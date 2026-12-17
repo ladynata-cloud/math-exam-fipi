@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Стереометрия · Задание 3 ЕГЭ — тренажёр</title>
 <link rel="canonical" href="https://mathexam.space/ege-profil/trainers/stereo/trainer.html">
-<link rel="stylesheet" href="css/style.css?v=20261101-trainer-repair">
+<link rel="stylesheet" href="css/style.css?v=20261215-practice">
+<link rel="stylesheet" href="css/practice.css?v=20261215">
 <link rel="stylesheet" href="../../start/course-links.css?v=20261101-trainer-repair"><script defer src="../../start/course-links.js?v=20261101-trainer-repair"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -20,33 +21,43 @@
   <!-- ============ панель задачи ============ -->
   <div class="panel">
     <div class="head">
-      <div class="title" id="pageTitle">Стереометрия · Задание 3</div>
+      <div class="title" id="pageTitle">Стереометрия</div>
       <div class="score" id="score">0 / 0</div>
     </div>
-    <div class="subtitle">ЕГЭ профиль · <span id="subKind">открытый банк и типовые модели задания 3</span> · тема: <b id="topicName"></b> · <a href="index.html">все тренажёры</a></div>
+    <div class="subtitle"><a href="index.html">Все темы</a> · <span id="subKind">задание 3</span> · <b id="topicName"></b></div>
 
-    <button class="btn nav-toggle" id="navToggle">
+    <button class="btn nav-toggle" id="navToggle" aria-controls="navPanel" aria-expanded="false">
       <span id="navToggleText">Задача</span><span>▾</span>
     </button>
     <div class="nav-panel" id="navPanel"><div id="navBody"></div></div>
 
-    <div class="prob-card">
+    <div class="prob-card" tabindex="-1" aria-labelledby="probCond">
       <div class="prob-meta" id="probMeta"></div>
       <div class="prob-cond" id="probCond"></div>
+      <details id="description" hidden><summary>Данные с рисунка</summary><span></span></details>
     </div>
 
     <div class="answer-row">
-      <input id="answer" type="text" inputmode="decimal" placeholder="Ответ (число)" autocomplete="off">
+      <input aria-label="Ответ задачи" id="answer" type="text" inputmode="decimal" placeholder="Ответ (число)" autocomplete="off">
       <button class="btn primary" id="btnCheck">Проверить</button>
     </div>
     <div class="feedback" id="feedback" role="status" aria-live="polite" style="display:none"></div>
 
     <div class="actions">
-      <button class="btn" id="btnConstruct" style="display:none">✦ Показать построение</button>
-      <button class="btn" id="btnHint">💡 Подсказка</button>
-      <button class="btn" id="btnSolution">Решение</button>
+      <button class="btn" id="btnConstruct" aria-pressed="false" style="display:none">✦ Показать построение</button>
+      <button class="btn" id="btnHint" aria-controls="hintBox" aria-expanded="false">💡 Подсказка</button>
+      <button class="btn" id="btnSolution" aria-controls="solBox" aria-expanded="false">Решение</button>
     </div>
-    <div class="hint-box" id="hintBox" style="display:none"></div>
+    <div class="hint-box" id="hintBox" style="display:none">
+      <div id="hintText"></div>
+      <div id="checkpoint" hidden>
+        <div class="answer-row">
+          <input id="stepValue" type="text" inputmode="decimal" aria-labelledby="hintText" placeholder="Число" autocomplete="off">
+          <button type="button" class="btn" id="checkStep">Проверить шаг</button>
+        </div>
+        <div id="stepResult" role="status"></div>
+      </div>
+    </div>
     <div class="sol-box" id="solBox" style="display:none"></div>
 
     <div class="measures" id="measures" style="display:none">
@@ -55,9 +66,14 @@
       <div class="measure-note" id="measureNote">Длины откроются после верного ответа или просмотра решения.</div>
     </div>
 
+    <div class="revisit" id="revisit" hidden>
+      <span id="workState" role="status"></span>
+      <button type="button" class="btn" id="restart">Решить без помощи</button>
+      <a class="btn" id="similar" hidden></a>
+    </div>
     <div class="nav-btns">
       <button class="btn" id="btnPrev">← Назад</button>
-      <button class="btn blue" id="btnNext">Следующая задача →</button>
+      <button class="btn blue" id="btnNext">Далее →</button>
     </div>
   </div>
 
@@ -65,14 +81,14 @@
   <div class="stage">
     <div id="viewport"></div>
     <div class="view-btns">
-      <button class="btn sq" id="btnRotate" title="Автовращение">⟳</button>
+      <button class="btn sq" id="btnRotate" aria-pressed="false" title="Автовращение">⟳</button>
       <button class="btn sq" id="btnHome" title="Сбросить вид">⌂</button>
     </div>
     <div class="legend">
       <span><i class="sw" style="background:#3d5a8f"></i>рёбра</span>
       <span><i class="sw" style="background:#DE8A0D"></i>построение</span>
       <span><i class="sw" style="background:#D93A6A"></i>выделено</span>
-      <span class="legend-help">Тяните — вращение · колесо/щипок — масштаб · клик по линии — длина · две точки — отрезок</span>
+      <span class="legend-help">Линия — измерить. Две точки — построить отрезок.</span>
     </div>
     <div class="pending" id="pendingHint" style="display:none"></div>
   </div>
@@ -80,8 +96,9 @@
 </div>
 <script src="js/three.min.js"></script>
 <script src="js/data.js"></script>
+<script src="js/practice.js?v=20261215"></script>
 <script src="js/visibility.js?v=20261030-projected-gaps"></script>
-<script src="js/trainer.js?v=20261030-hidden-lines"></script>
-<script src="js/progress-mail.js"></script>
+<script src="js/trainer.js?v=20261215-practice"></script>
+<script src="js/progress-mail.js?v=20261215-practice"></script>
 </body>
 </html>

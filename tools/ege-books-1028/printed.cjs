@@ -8,7 +8,7 @@ const registry = require('./printed-2027.json');
 const routes = [...new Set(Object.values(registry).flat())];
 
 function validate(root) {
-  for (const [group, count] of Object.entries({base:21, profile:19, guidedSecond:7, practice:20, workshops:8, previous:119})) {
+  for (const [group, count] of Object.entries({base:21, profile:19, guidedSecond:7, practice:20, workshops:8, previous:119, siteBase:31, siteProfile:40})) {
     assert.equal(new Set(registry[group]).size, count, group);
   }
   registry.guidedSecond.forEach((route, i) => {
@@ -134,6 +134,14 @@ async function check(page, address, revisit=false) {
       await shown('#guided');
       await shown('#independent');
     }
+  } else if (/^#fipi\/2027\/\d+$/.test(hash)) {
+    const number = Number(hash.split('/').at(-1));
+    assert.equal(pathname, number <= 12 ? '/ege-profil/start/index.html' : '/ege-profil/part-two/index.html');
+    await shown('main .eyebrow');
+    assert.equal((await text('main .eyebrow')).match(/№\s*(\d+)/)?.[1], String(number));
+    await shown(number <= 12 ? 'main a[href^="#learn/"], main a[href$="/guided"]'
+      : 'main a[href="../visual-steps/first.html#' + number + '"]');
+    action = 'printed-topic-' + number;
   } else if (hash.startsWith('#work19/')) {
     await shown('.condition-text');
     assert.equal(await at('.sub[aria-current=step]').getAttribute('href'), hash);
@@ -208,9 +216,11 @@ async function check(page, address, revisit=false) {
     assert((await text('#work-feedback')).trim().length > 0);
     await at('#work-value').fill('1');
     action = 'feedback+editable';
-  } else if (pathname.endsWith('/profile-extra.html')) {
+  } else if (pathname.endsWith('/profile-extra.html') || pathname === '/ege-profil/exam/variant.html') {
     await shown('#task-text');
-    assert((await text('#topic-group')).includes('№' + searchParams.get('m')));
+    assert.equal((await text('#topic-group')).match(/№\s*(\d+)/)?.[1], searchParams.get('m'));
+    assert((await text('#task-text')).trim());
+    action = 'printed-exercise-' + searchParams.get('m');
   } else if (hash === '#angles17' || hash === '#match18') {
     await shown(hash + ' form input');
     await shown(hash + ' .practice-bar button');

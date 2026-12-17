@@ -366,9 +366,10 @@ function exercise(t,exam,repeat){
    box.innerHTML=`<div class="choices">${pickOrder.map(i=>`<button type="button" data-choice="${i}">${math(s[i])}</button>`).join('')}</div>`;
    box.querySelectorAll('button').forEach(b=>b.onclick=()=>submit(s[+b.dataset.choice],b));
   }else{
-   box.innerHTML=`<form id="entry"><input id="answer" type="text" aria-labelledby="question" autocomplete="off" maxlength="512" spellcheck="false" placeholder="Твой ответ" value="${escape(d.value)}">
+   box.innerHTML=`<form id="entry"><input id="answer" type="text" aria-labelledby="question" aria-describedby="answer-format" autocomplete="off" maxlength="512" spellcheck="false" placeholder="Твой ответ" value="${escape(d.value)}">
+    <p class="muted" id="answer-format" style="margin:8px 0;line-height:1.5">Если в ответе несколько отдельных чисел, введи их через <strong>точку с запятой (;)</strong>. Например: <code>3;7</code> или <code>{3;7}</code>. Порядок не важен, фигурные скобки необязательны. Запятая используется для десятичных дробей.</p>
     <div class="keypad" aria-label="Символы для записи ответа">${keyboard}</div>
-    <details><summary class="muted">Как записать ответ</summary><p class="muted">Дробь можно ввести как 1/2 или 0,5. Для отдельных чисел используй {−2;1}, для промежутка (−∞;3]. Объединение обозначай ∪ или U. Можно писать 1 &lt; a ≤ 3 или |a| &lt; 2. Вычисли выражение до ввода.</p></details>
+    <details><summary class="muted">Другие форматы ответа</summary><p class="muted">Дробь можно ввести как 1/2 или 0,5. Для промежутка используй, например, (−∞;3]. Объединение обозначай ∪ или U. Можно писать 1 &lt; a ≤ 3 или |a| &lt; 2. Вычисли выражение до ввода.</p></details>
     <div class="actions"><button class="primary" type="submit">Проверить${exam?' ответ':''}</button>${exam?'':'<button type="button" class="flat" id="hint">Подсказка</button>'}</div></form>`;
    const input=$('answer');
    input.oninput=()=>{d.value=input.value;save();};

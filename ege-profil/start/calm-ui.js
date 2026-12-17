@@ -84,6 +84,52 @@ function create(A){
      :'<p class="small">Задачи ЕГЭ №2 откроются после тренировки по основам.</p>')+(classroom?'<p>'+classroom+'</p>':''));
   bindStarts();
  }
+ // An ungraded prediction. All layers come from the same unit grid.
+ function layers(){
+  const hero=main.querySelector('.lesson-head');
+  if(!hero||A.shared)return;
+  const sheet=document.createElement('section');
+  sheet.className='box-study';
+  sheet.setAttribute('aria-label','Как высота влияет на объём');
+  sheet.innerHTML=`<div class="layer-image"></div><div class="layer-question"><p>Проверь на модели</p>
+    <h2>Удвоим только высоту. Во сколько раз вырастет объём?</h2>
+    <div class="layer-answers">${[2,4,8].map(n=>`<button type="button" data-factor="${n}">В ${n} ${n===8?'раз':'раза'}</button>`).join('')}</div>
+    <div role="status">Основание остаётся прежним. Один слой состоит из 4 × 3 кубиков.</div></div>`;
+  const picture=sheet.firstElementChild, note=sheet.querySelector('[role=status]');
+  function draw(h){
+   // Project all three visible faces, separating the original and added layers.
+   const pt=(x,y,z)=>[37+44*x+31*y,168+12*x-18*y-33*z].join(',');
+   const face=(a,b,c,d,fill)=>`<polygon points="${[a,b,c,d].join(' ')}" fill="${fill}" stroke="#144d51" stroke-width="1.4" stroke-linejoin="round"/>`;
+   let mesh='';
+   for(let z=0;z<h;z++){
+    for(let x=0;x<4;x++)mesh+=face(pt(x,0,z),pt(x+1,0,z),pt(x+1,0,z+1),pt(x,0,z+1),z<2?'#61bcad':'#ffbf70');
+    for(let y=0;y<3;y++)mesh+=face(pt(4,y,z),pt(4,y+1,z),pt(4,y+1,z+1),pt(4,y,z+1),z<2?'#238f87':'#d87a3b');
+   }
+   for(let x=0;x<4;x++)for(let y=0;y<3;y++)mesh+=face(pt(x,y,h),pt(x+1,y,h),pt(x+1,y+1,h),pt(x,y+1,h),h===2?'#cef0d8':'#ffdc9f');
+   picture.innerHTML=`<svg viewBox="0 -36 344 293" role="img" aria-label="В основании 4 на 3 кубика. Число слоёв по высоте — ${h}.">
+    <ellipse cx="174" cy="199" rx="139" ry="21" fill="#0c282e" opacity=".46"/>${mesh}
+    <path d="M23 168v-${33*h}m-5 0h10M18 168h10" fill="none" stroke="#a5ddd1" stroke-width="1.5"/>
+    <g fill="#fff7df" text-anchor="middle" font-size="19" font-weight="650"><text x="10" y="${174-16.5*h}">${h}</text><text x="122" y="220">4</text><text x="276" y="211">3</text></g></svg>`;
+  }
+  draw(2);
+  sheet.addEventListener('click',event=>{
+   const pick=event.target.closest('[data-factor]');
+   if(!pick)return;
+   const n=Number(pick.dataset.factor);
+   for(const b of sheet.querySelectorAll('[data-factor]'))b.setAttribute('aria-pressed',String(b===pick));
+   draw(n===2?4:2);
+   note.textContent=n===2?'Верно. К двум слоям прибавились ещё два таких же. В каждом по 12 кубиков, так что вместо 24 стало 48.':
+     n===4?'Вчетверо объём вырос бы при удвоении двух измерений. Здесь меняется только число слоёв. Сравни четыре слоя с двумя.':
+     'Восемь получается при удвоении всех трёх измерений. Проверь, изменилось ли число кубиков в нижнем слое.';
+   if(n===2){
+    const reset=document.createElement('button');reset.type='button';reset.textContent='Сравнить с исходной фигурой';
+    reset.onclick=()=>{const old=reset.getAttribute('aria-pressed')==='true';draw(old?4:2);reset.setAttribute('aria-pressed',String(!old));reset.textContent=old?'Сравнить с исходной фигурой':'Показать добавленные слои';};
+    note.append(reset);
+   }
+  });
+  const text=document.createElement('div');text.className='layer-intro';
+  text.append(...hero.childNodes);hero.classList.add('stereo-welcome');hero.append(text,sheet);
+ }
  function route(number,{preserveView=false}={}){
   if(!preserveView)setEnabled(true);
   const e=typeof number==='object'&&number?number:D.fromLegacy(number);
@@ -94,6 +140,7 @@ function create(A){
    const classroom=e.part===1?A.board?.(D.hash(e),'Открыть на общей доске'):'';
    const related=e.aggregate?'<p class="note">Эта старая ссылка сохраняет все прежние темы. Отдельно доступны <a href="#fipi/2027/8">№8 · производная и первообразная</a> и <a href="#fipi/2027/12">№12 · наибольшее и наименьшее значение</a>.</p>':'';
    shell('<p class="breadcrumb"><a href="#calm">← Весь маршрут профиля</a></p><section class="lesson-head"><p class="eyebrow">ЕГЭ профиль · '+esc(currentLabel)+'</p><h1>'+esc(e.title)+'</h1><p class="lead">'+esc(e.goal)+'</p>'+choiceLink(next,e)+'<p class="small">'+esc(next.reason||'Выполните первый шаг и проверьте его. Для самостоятельного решения откроется другое условие.')+'</p>'+(e.coverage?'<p class="course-coverage">'+esc(e.coverage)+'</p>':'')+(classroom?'<p>'+classroom+'</p>':'')+'</section>'+related+'<details class="panel calm-start-help"><summary>Если решение не получается</summary><ol class="plain-steps"><li>Вспомните только нужное правило школьной математики или тригонометрии.</li><li>Вернитесь к той же задаче: условие и введённый ответ сохранятся.</li><li>После разбора попробуйте другое условие самостоятельно.</li></ol><p>Проходить весь школьный курс перед заданиями ЕГЭ не нужно.</p><a href="#example/'+e.entry+'">Посмотреть разобранный образец</a></details><details class="panel calm-number-foundations"><summary>Вспомнить основу, если трудно</summary>'+e.prerequisites.map(id=>item(id)).join('')+'</details>'+(e.legacyNumber===8?'<details class="panel calm-trig-foundations"><summary>Если трудно с тригонометрией</summary>'+D.trigFoundations.lessonIds.map(id=>item(id)).join('')+'</details>':'')+'<section class="panel"><h2>'+(numbered?'Все темы этого номера':'Все темы раздела')+'</h2><p>Попробуйте разные типы задач '+(numbered?'этого номера':'этой темы')+'.</p>'+e.lessonIds.map(id=>item(id,true)).join('')+'</section>'+root.ProfileCourse.resourcesFor(e)+'<a href="#checkpoint">Смешанная проверка первой части · №1–12</a>');
+   if(e.number===3)layers();
    bindStarts();return;
   }
   const snap=checkpoint.snapshot(),onlySecond=number==='second';

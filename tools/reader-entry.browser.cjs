@@ -57,11 +57,42 @@ const type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/jav
         count++;
       };
       for(const n of [4,5,10,12,31,34,38,51,63,65,75])await test(n);
+      for(const [n,lesson] of [[64,'d03'],[66,'d01'],[79,'52']]){
+        await p.goto(origin+src+'?room=ignore&token=ignore');
+        if(src.includes('course'))await p.locator('#book-readers > summary').tap();
+        const edition=p.locator('.oge-reader-page select[name=edition]'),field=p.locator('#oge-reader-p');
+        await field.fill('79');
+        assert.equal(await field.evaluate(e=>e.checkValidity()),false);
+        await edition.selectOption('79');
+        assert.equal(await field.evaluate(e=>e.checkValidity()),true);
+        await field.fill('80');
+        assert.equal(await field.evaluate(e=>e.checkValidity()),false);
+        await field.fill(String(n));
+        await Promise.all([p.waitForURL(u=>u.pathname===entry),field.press('Enter')]);
+        await p.locator('#task').waitFor();
+        const url=new URL(p.url());
+        assert.equal(url.searchParams.get('edition'),'79');
+        assert.equal(url.searchParams.get('p'),String(n));
+        assert.equal(url.searchParams.get('t'),lesson);
+        assert(!url.searchParams.has('room')&&!url.searchParams.has('token'));
+        assert.equal(await p.evaluate(()=>active),lesson);
+        count++;
+      }
       await p.goto(origin+src);
       if(src.includes('course'))await p.locator('#book-readers > summary').tap();
       await p.locator('a[href="/books/oge-practice/?edition=79"]').tap();
       await p.waitForURL(u=>u.pathname===entry);
       assert.equal(await p.locator('#edition').inputValue(),'79');
+    }
+    const registry=require('./ege-books-1028/printed-2027.json');
+    for(const [book,selector,form] of [['base','#ege-baza','#stepAnswerForm'],['profile','#ege-profil','#current-step']]){
+      await p.goto(origin+'/books/');
+      const first=p.locator(selector+' .first-lesson');
+      assert.equal(await first.getAttribute('href'),registry[book][0]);
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await first.tap();
+      await p.locator(form).waitFor();
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     }
     await p.goto(origin+'/trainers/oge-course/#book-readers');
     assert(await p.locator('#book-readers .oge-reader-page').isVisible());
@@ -86,8 +117,12 @@ const type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/jav
             $('answer').value=q.answer;$('form').requestSubmit();
             if(record.i!==2)$('next').click();
           }
-          const complete=$('course').href,secondary=$('deep').href,firstLink=$('more').querySelector('a').href;
-          const primary=$('course').classList.contains('primary');
+          // After task 3 the primary link moves next to the result. The old
+          // destination remains available below, inside the optional links.
+          const complete=$('course').href,secondary=$('deep').href;
+          const firstLink=$('task').querySelector('#continueLesson a, #more a').href;
+          const primary=$('course').classList.contains('primary') && !$('continueLesson').hidden &&
+            $('continueLesson').firstElementChild===$('course') && $('more').querySelector('a')===$('deep') && !$('deep').hidden;
           const overflow=document.documentElement.scrollWidth>innerWidth+1;
           openCard(k,c.pages[0],false,1);
           return {first,original,complete,secondary,firstLink,primary,overflow,later:$('recallFull').href};

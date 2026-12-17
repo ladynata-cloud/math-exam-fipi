@@ -2,6 +2,7 @@
 'use strict';
 const tasks=root.Profile19Examples;
 if(!Array.isArray(tasks)||!tasks.length)return;
+const explore=root.Profile19Explore;
 const byId=new Map(tasks.map(t=>[t.id,t]));
 const prefix='mathExam.nineteen.notebook.v1.';
 const groups={
@@ -49,7 +50,7 @@ function methods(t){
  const related={
   A6:['НОД и НОК'],C6:['НОД и НОК'],C3:['Разложение на множители'],C4:['Разложение на множители'],C5:['Разложение на множители'],
   A4:['Остатки'],A5:['Остатки'],B2:['Остатки'],B3:['Остатки'],G8:['Остатки'],
-  F1:['Локальная замена'],J1:['Локальная замена'],E2:['Чётность'],D3:['Арифметическая прогрессия'],G2:['Случай равенства']
+  F4:['Графы'],F1:['Локальная замена'],J1:['Локальная замена'],E2:['Чётность'],D3:['Арифметическая прогрессия'],G2:['Случай равенства']
  };
  return [...new Set([...t.methods.map(m=>aliases[m]||m),...(related[t.id]||[])])];
 }
@@ -153,7 +154,7 @@ function choose(pool){
 function entry(main){
  const anchor=main.querySelector('.n19-start');
  if(!anchor)return;
- anchor.insertAdjacentHTML('afterend','<a href="#work19" class="w19-entry"><span><strong>Большой практикум №19</strong>'+tasks.length+' задач с пунктами а, б, в · '+tasks.length+' задач для повторения</span><span>Выбрать задачу →</span></a>');
+ anchor.insertAdjacentHTML('afterend','<a href="#work19" class="w19-entry"><span><strong>Большой практикум №19</strong>'+(tasks.length+(root.Profile19Extensions?.length||0))+' задач с пунктами а, б, в · '+tasks.length+' задач для повторения</span><span>Выбрать задачу →</span></a>');
 }
 const recall=()=>blocked?'Сохранение недоступно. Работа останется до перезагрузки страницы.':'Черновик сохраняется в этом браузере.';
 const back='<a href="#work19">← В практикум</a>';
@@ -162,6 +163,21 @@ const pill=(link,text,current=false)=>'<a class="chip" href="'+link+'"'+(current
 const printQuestion=(t,i)=>'<div class="print-item"><b>Задача '+number(t)+(i===3?' · Повторение':'')+'</b>'+(i===3?'<p>'+esc(t.transfer.q)+'</p>':'<p>'+esc(t.intro)+'</p>'+t.parts.map((p,k)=>'<p>'+letters[k]+') '+esc(p.q)+'</p>').join(''))+'</div>';
 let filters={search:'',level:'0',status:'all',method:''};
 const norm=s=>String(s).toLowerCase().replaceAll('ё','е').trim();
+function markHelp(t,i){
+ const r=record(t,i);
+ if(!r.help){r.help=true;save(t,i,r)}
+}
+function entryPoints(){
+ if(!explore)return '';
+ const last=byId.get(read('recentTrial'));
+ const fresh=tasks.filter(t=>explore.has(t)&&!progress(t).began);
+ const challenge=explore.pick(fresh.length>1?fresh:tasks,read);
+ const start=explore.has(last)?last:byId.get('D1');
+ const n=tasks.filter(t=>read(explore.key(t))?.done).length;
+ return '<div class="x-start noprint"><div><b>Проверить идею на модели</b><small>Догадок проверено верно · '+n+' из '+tasks.length+'</small></div><div class="line">'+
+  pill(explore.route(start),explore.has(last)?'Продолжить опыт №'+number(start):'Опыт с жетонами')+
+  (challenge?'<a class="button" href="'+explore.route(challenge,'idea')+'">Как догадаться?</a>':'')+'</div></div>';
+}
 function catalogue(el){
  const info=new Map(tasks.map(t=>[t.id,progress(t)]));
  const sum=key=>[...info.values()].reduce((s,r)=>s+Number(r[key]),0);
@@ -170,8 +186,11 @@ function catalogue(el){
  const next=recent&&Number.isInteger(last.i)&&last.i>=0&&last.i<=3?url(recent,last.mode==='learn'?'learn':last.mode==='recall'?'recall':'solo',last.i):'';
  el.innerHTML=`<div class="path">${basics}<a href="#work19/lab/0">Как найти первый ход →</a></div>
  <section class="hero"><div><small>ЕГЭ · ПРОФИЛЬ · №19</small><h1>От догадки к доказательству</h1>
- <p>${tasks.length} задач по три пункта. Для каждой есть новая задача на ту же идею.</p></div>
- <div><a class="button" data-draw href="#work19">Задача без подсказок →</a></div></section>
+ <p>${tasks.length} основных задач, ${root.Profile19Extensions?.length||0} дополнительных и ${tasks.length} задач для повторения.</p></div>
+ <div class="pf-launch"><a class="button" data-draw href="#work19">Задача без подсказок →</a>
+ ${root.Profile19Proof?.start(read)||''}</div></section>
+ ${root.Profile19Bounds?.intro()||''}
+ ${entryPoints()}
  ${transferButton()}
  <div class="line">${next?pill(next,'Продолжить №'+number(recent)):pill('#work19/lab/0','Попробовать на малых числах')}
  ${pill('#work19/repeat','Повторение'+(due?' · пора решить '+due:''))}<button class="chip" data-sheet>Печать подборки</button></div>
@@ -181,6 +200,7 @@ function catalogue(el){
  <label>Сложность<select data-level>${levels.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')}</select></label>
  <label>Моя работа<select data-status><option value="all">Все задачи</option><option value="fresh">Ещё не начинал</option><option value="started">В процессе</option><option value="help">Была помощь</option><option value="ok">Три ответа готовы</option><option value="proof">Осталось сверить доводы</option><option value="model">Есть модель</option></select></label></div>
  <div class="line"><strong data-count role="status"></strong><button class="chip" data-clear>Все темы</button><button class="chip" data-open>Раскрыть темы</button></div>
+ <div data-extra-match class="noprint"></div>
  <details class="contrast noprint"><summary>Сравнение методов · похожие условия</summary>
  ${pairs.map(([a,b,idea])=>'<div class="pair"><p>'+esc(idea)+'</p><div class="line">'+[a,b].map(id=>byId.get(id)).filter(Boolean).map(t=>pill(url(t,'solo'),'№'+number(t)+' · '+esc(t.title))).join('')+'</div></div>').join('')}</details>
  <div class="decks"></div><p class="mut noprint">Условия авторские. Каждая задача допускает свой способ решения. Ответы проверяются автоматически, письменные доводы обсуждай с преподавателем.</p>
@@ -200,6 +220,8 @@ function catalogue(el){
   const count=el.querySelector('[data-count]');
   count.textContent=pool.length?'Задач в подборке · '+pool.length:'Совпадений нет. Попробуй часть слова или сними фильтр.';
   print.hidden=drawer.hidden=open.hidden=!pool.length;
+  const extra=el.querySelector('[data-extra-match]');
+  if(extra)extra.innerHTML=root.Profile19Bounds?.matches(search.value,method.value,level.value)||'';
   if(pool.length){const rnd=choose(pool);drawer.href=url(rnd,'solo',info.get(rnd.id).next%3);}
   el.querySelector('.decks').innerHTML=Object.entries(groups).map(([g,[title,desc]],k)=>{
    const ts=pool.filter(t=>group(t)===g);
@@ -208,7 +230,7 @@ function catalogue(el){
    return `<details class="tile" ${words.length||pool.length<tasks.length?'open':''}><summary><span class="num"><b>${String(k+1).padStart(2,'0')}</b> ${num} из ${ts.length} <i aria-hidden="true">＋</i></span><strong>${title}</strong><small>${desc}</small></summary>
    ${ts.sort((a,b)=>a.level-b.level).map(t=>{
     const r=info.get(t.id),part=status.value==='model'?2:status.value==='proof'?r.pending:r.n===3?0:r.next;
-    return `<div class="row"><a href="${url(t,'learn',part)}">№${number(t)} · ${esc(t.title)}<small>${levels[t.level]} · ответы ${r.n}/3 · сверка ${r.reviewed}/3${r.teacher?" · с учителем "+r.teacher+"/3":""}</small></a><div class="line">${pill(url(t,'learn',part),'По шагам')}${pill(url(t,'solo',part),'Самостоятельно')}</div></div>`;
+    return `<div class="row"><a href="${url(t,'learn',part)}">№${number(t)} · ${esc(t.title)}<small>${levels[t.level]} · ответы ${r.n}/3 · сверка ${r.reviewed}/3${r.teacher?" · с учителем "+r.teacher+"/3":""}</small></a><div class="line">${explore?.has(t)?pill(explore.route(t,'explore',methods(t).includes(filters.method)?filters.method:''),read(explore.key(t))?.done?'Опыт ✓':'Опыт'):''}${pill(url(t,'learn',part),'По шагам')}${pill(url(t,'solo',part),'Самостоятельно')}</div></div>`;
    }).join('')}</details>`;
   }).join('');
   el.querySelector('.print-only').innerHTML=pool.map(t=>printQuestion(t,0)).join('');
@@ -401,7 +423,7 @@ function diagnose(t,i,v){
  const first=item(t,i).steps?.[0];
  return first?'Проверь начало решения. '+first[0]+' '+first[2]:'';
 }
-function exercise(el,t,mode,i){
+function exercise(el,t,mode,i,resume=false){
  const p=item(t,i),seq=stages(t,i),repeat=i===3,solo=mode==='solo'||repeat;
  const delayed=repeat&&mode==='recall'&&progress(t).delayed;
  const slot=delayed?againKey:i;
@@ -450,22 +472,24 @@ function exercise(el,t,mode,i){
  }
  let hint=0,wrong=0,show=false,trap=false,method=false,notice='',ok=false;
  write('last',{id:t.id,mode,i});
+ if(!repeat&&explore)write('touched.'+t.id,true);
  // A stored guided action belongs to this item only. A prior unassisted
  // result remains on record if a learner later consults the worked example.
  function helped(){r.help=true;stash();}
- let guided=false,diagnosis='';
+ let guided=resume&&!solo,diagnosis='';
  const another=repeat&&typeof root.MathTransfer?.open==='function';
  const label=delayed?'Через три дня':repeat?'Повторение':solo?'Самостоятельно':'Свой ход и помощь';
  const title='Задача '+number(t);
  el.innerHTML=`<div class="path">${repeat?'<a href="#work19/repeat">← Все повторения</a>':back}<button class="chip" data-print>Распечатать условие</button></div>
  <div class="crumb noprint">ЕГЭ №19 · ${label}</div><h1 class="noprint">${title}</h1>
- <div class="line">${repeat?pill(url(t,'learn',0),'К исходной задаче')+(delayed&&(record(t,3).solved||record(t,3).draft)?'<a class="chip" data-prior href="'+url(t,'solo',3)+'">Сверить с первой попыткой · помощь</a>':''):pill(url(t,'learn',i),'Свой ход и помощь',!solo)+pill(url(t,'solo',i),'Самостоятельно',solo)}</div>
+ <div class="line">${repeat?pill(url(t,'learn',0),'К исходной задаче')+(delayed&&(record(t,3).solved||record(t,3).draft)?'<a class="chip" data-prior href="'+url(t,'solo',3)+'">Сверить с первой попыткой · помощь</a>':''):pill(url(t,'learn',i),'Свой ход и помощь',!solo)+pill(url(t,'solo',i),'Самостоятельно',solo)}${!repeat&&explore?.has(t)?pill(explore.route(t,'explore','p'+i+(solo?'s':guided?'g':'l')),'Опыт · с помощью'):''}</div>
  ${repeat?'<p class="mut noprint">'+(delayed?'Здесь повторяется то же условие. Попробуй восстановить решение без первой записи.':'Реши задачу без подсказок. Сравни свой первый ход с тем, что помог в исходной задаче.')+'</p>':''}
  ${another?'<button type="button" class="transfer19 noprint" data-near>Другая задача на близкую тему</button>':''}
  <button class="chip jump" data-jump-answer>К текущему шагу ↓</button><div class="workbench"><div><section class="box"><h2>${delayed?'Условие для повторения':repeat?'Новое условие':'Условие'}</h2><p class="condition-text">${esc(repeat?p.q:t.intro)}</p>
  ${repeat?'':t.parts.map((part,k)=>`<a class="sub" href="${url(t,mode,k)}" ${i===k?'aria-current="step"':''}><b>${letters[k]})</b> <span>${esc(part.q)}</span><b data-mark="${k}">${record(t,k).solved?'Ответ ✓':''}</b></a>`).join('')}</section>
  ${repeat?'':'<div class="box" data-method></div>'}</div>
  <section class="box" data-body></section></div>
+ ${repeat?'':root.Profile19Proof?.action(tasks.indexOf(t)+1,'from'+i+(solo?'s':''))||''}
  <div class="print-only">${printQuestion(t,i)}</div>`;
  if(another)el.querySelector('[data-near]').onclick=()=>root.MathTransfer.open(19,t.id,'','near');
  const body=el.querySelector('[data-body]'),side=el.querySelector('[data-method]');
@@ -512,6 +536,7 @@ function exercise(el,t,mode,i){
    <p data-mode class="mut"></p>
    ${first?draft:''}
    ${design?'<div class="build19"><button class="quiet" type="button" data-construct>'+esc(i===1?'Проверить достижимость пары':designs[t.id])+'</button><small '+(i===2?'data-built="'+t.id+'"':'')+' role="status">'+(i===2&&constructed(t)?'Пример проверен. Почему улучшить границу нельзя?':'Откроется модель с опорой.')+'</small></div>':''}
+   ${!repeat&&root.Profile19Witness?.[t.id+i]?'<div class="line"><a class="chip" href="#work19/more/'+t.id+i+(solo?'/solo':'')+'">Проверить свой пример →</a></div>':''}
    ${first&&support?'<div class="line">'+support+'</div>':''}
    ${guided&&r.step?'<p class="ok" data-prev>'+esc(seq[r.step-1][4])+'</p>':''}
    <form autocomplete="off"><label class="question" for="w19-answer">${esc(prompt)}</label>
@@ -544,7 +569,10 @@ function exercise(el,t,mode,i){
   const prior=el.querySelector('[data-prior]');
   if(prior)prior.onclick=()=>{helped();showStatus();};
   const start=body.querySelector('[data-start-steps]');
-  if(start)start.onclick=()=>{guided=true;diagnosis='';notice='';helped();paint(true);};
+  if(start)start.onclick=()=>{guided=true;
+    const exit=el.querySelector('a[href^="#work19/explore/"]');
+    if(exit)exit.href=explore.route(t,'explore','p'+i+'g');
+    diagnosis='';notice='';helped();paint(true);};
   const build=body.querySelector('[data-construct]');
   if(build)build.onclick=()=>{helped();showStatus();root.MathConstruct.open(t.id,i);};
   const why=body.querySelector('[data-reason]');
@@ -700,9 +728,12 @@ function render(main,route){
  main.innerHTML='<div class="w19"></div>';
  const el=main.firstElementChild,[page,mode,part]=route;
  const t=byId.get(page);
+ if(page==='proof'&&root.Profile19Proof){root.Profile19Proof.render(el,route,{tasks,number,methods,letters,url,read,write,recall,markHelp});return;}
+ if(page==='more'&&root.Profile19Bounds){root.Profile19Bounds.render(el,route,{tasks,number,methods,letters,url,read,write,recall,markHelp});return;}
+ if((page==='idea'||page==='explore')&&explore?.render(el,route,{tasks,number,methods,letters,url,read,write,recall,markHelp}))return;
  if(page==='lab')lab(el,/^\d+$/.test(mode)&&Number(mode)<labs.length?Number(mode):0);
  else if(page==='repeat')review(el);
- else if(t)exercise(el,t,mode==='solo'||mode==='recall'&&part==='3'?mode:'learn',/^[0-3]$/.test(part)?Number(part):0);
+ else if(t)exercise(el,t,mode==='solo'||mode==='recall'&&part==='3'?mode:'learn',/^[0-3]$/.test(part)?Number(part):0,route[3]==='steps');
  else catalogue(el);
 }
 root.Profile19Workshop={entry,render};

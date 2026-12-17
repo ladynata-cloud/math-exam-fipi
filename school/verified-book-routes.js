@@ -19,16 +19,30 @@
     [15,98,'Бактерии в модели деления','Свяжи число полных циклов с показателем степени.','sec-powers'],
     [16,103,'Раздели большую сетку','Выбери правило степеней, подходящее к площади и числу копий.','sec-powers'],
     [17,108,'Собери одночлен','Перейди от размера двух сторон к площади и обратно.','sec-polynomial'],
-    [18,111,'Сократи дробь с переменной','Раздели на общий множитель, сохрани допустимые значения и проверь числом.','core-fraction-reduce']
+    [18,111,'Сократи дробь с переменной','Раздели на общий множитель, сохрани допустимые значения и проверь числом.','core-fraction-reduce'],
+    [19,116,'Собери подобные слагаемые','Проверь коэффициенты и свободный член подстановкой.','sec-polynomial'],
+    [20,122,'Умножь многочлен на одночлен','Умножь каждое слагаемое и проверь результат при x = 2.','sec-polynomial'],
+    [21,126,'Вынеси общий множитель','Найди общий делитель, раздели на него каждый член и найди нуль выражения.','sec-polynomial'],
+    [22,131,'Перемножь два двучлена','Определи коэффициенты по четырём произведениям и найди корень.','sec-polynomial'],
+    [23,135,'Сгруппируй слагаемые','Получи одинаковую скобку в двух группах и выдели оба множителя.','sec-polynomial'],
+    [24,139,'Квадрат суммы и разность квадратов','Сопоставь две похожие формулы и примени одну для устного счёта.','sec-square'],
+    [25,150,'Узнай формулу по корням','Восстанови множители по свободному члену и проверь знаки.','sec-difference'],
+    [26,155,'Равные шансы для каждого номера','Посчитай все исходы и подходящие номера на карточках.','sec-outcomes'],
+    [27,158,'Шанс вытащить нужный жетон','Сравни шансы двух цветов и проследи за изменением состава мешка.','sec-outcomes'],
+    [28,163,'Составь все варианты','Соедини каждый вариант первого выбора с каждым вариантом второго.','sec-outcomes'],
+    [29,175,'Повтори порядок действий','Разбери запись вычислений и проверь, что изменится без скобок.','alg-order'],
+    [30,182,'Восстанови прямую по двум точкам','Найди начальный уровень и скорость роста, прочитай новое значение.','sec-line'],
+    [31,194,'Проверь тождество со скобками','Раскрой квадраты, сохрани знак перед второй скобкой и собери подобные члены.','alg-identity'],
+    [32,199,'Составь систему и проверь цену','Восстанови цены двух товаров по двум чекам.','sec-system']
   ];
   root.Muravin7Topics = topics;
   const book = root.WorkshopCurriculum?.books.find(item => item.id === 'source-98');
   if (!book) return;
   book.verifiedSource = 'https://my-uchebnik.ru/book/algebra/5/algebra-00000060.htm';
   book.sourceLabel = 'Оглавление издания и печатные страницы';
-  book.status = 'Первое полугодие · пункты 1–18';
-  book.note = 'Начни с нужного пункта. В каждом занятии есть пример, тренировка и три вопроса на новых данных. Для плана на 16 недель объедини пункты 7–8 и 11–12 попарно.';
-  book.remaining = 'Маршрут проходит первые три главы до сокращения дробей. Пункты 19–32 отведены следующим главам и повторению.';
+  book.status = 'Практика по 32 из 32 пунктов';
+  book.note = 'Начни с нужного пункта. В каждом занятии есть пример, тренировка и три вопроса на новых данных. В пунктах 29–32 можно повторить изученное за год.';
+  book.remaining = 'Указатель следует за темами учебника. В практикуме — авторские задачи MathExam. Разборы отдельных номеров из книги сюда не входят.';
   book.totalPoints = 32;
   book.mapping = topics.map(([section,page,title,focus,skill]) => {
     const url = '/trainers/muravin7/index.html#lesson/98-' + section;
@@ -114,24 +128,23 @@
     'prob-distribution':'random-variables','prob-variance':'random-variables','prob-continuous':'random-variables'
   };
   const group = 'https://ptlab.mccme.ru/sites/ptlab.mccme.ru/files/';
-  function install(id,rows,total,file,lastChapter) {
+  function install(id,rows,total,file) {
     const b=C.books.find(entry=>entry.id===id);
     b.verifiedSource=group+file+'.pdf'; b.sourceLabel='Открыть пособие на сайте МЦНМО'; b.workshopRoute='probability'; b.totalPoints=total;
     b.status='Практика по '+rows.length+' из '+total+' пунктов';
     b.note='Выбери пункт по номеру и печатной странице. В каждой карточке указано, какую часть темы можно отработать.';
-    b.remaining=lastChapter;
+
     b.mapping=rows.map(([section,page,skill,focus,seed])=>{
       const sharedTrainer=shared[skill];
       const inside={'prob-count':'sec-outcomes','prob-complement':'core-independence','prob-distribution':'sec-expectation','prob-variance':'sec-expectation','prob-continuous':'probability'};
       const externalPath=sharedTrainer?'../ege-profil/start/index.html#lesson/'+skill:null;
-      const boardPath=sharedTrainer?'/trainers/ege-profile-'+sharedTrainer+'.html#lesson/'+skill:null;
-      return {section,page,skill:inside[skill]||skill,focus,seed:seed??0,part:1,coverage:'partial',externalPath,boardPath};
+      const boardPath='/trainers/tyurin-statistics/index.html#lesson/'+id.slice(7)+'-'+section;
+      return {section,page,skill:inside[skill]||skill,focus,seed:seed??0,part:1,coverage:'module',
+        relatedPractice:externalPath,externalPath:'..'+boardPath,boardPath};
     });
   }
-  install('source-113',lower,67,'uchebnoe_posobie_teoriya_veroyatnostey_i_statistika_tyurin_2011_0',
-    'Из ещё не охваченных тем — диаграмма рассеивания, геометрическая вероятность на плоскости, оценка точности и закон больших чисел.');
-  install('source-114',upper,29,'eksperimentalnoe_uchebnoe_posobie_dlya_10_i_11_klassov_2014_0',
-    'Из ещё не охваченных тем — совместные распределения, число испытаний до первого успеха, неравенство Чебышёва и линейная регрессия.');
+  install('source-113',lower,67,'uchebnoe_posobie_teoriya_veroyatnostey_i_statistika_tyurin_2011_0');
+  install('source-114',upper,29,'eksperimentalnoe_uchebnoe_posobie_dlya_10_i_11_klassov_2014_0');
 
   const independent = {
     113: [
@@ -180,7 +193,7 @@
     }
     b.mapping.sort((a,b)=>a.section-b.section);
     b.status='Практика по '+b.mapping.length+' из '+b.totalPoints+' пунктов';
-    b.remaining='Для '+lessons.length+' пунктов есть отдельные практикумы с моделью и проверкой. Остальные карточки ведут к указанному навыку. Указатель составлен по темам пособия.';
+    b.remaining='В каждом пункте есть пример, тренировка на других данных и три вопроса для проверки. Для работы вдвоём откройте пункт на доске.';
   });
 
   const algebra=C.books.find(b=>b.id==='source-64');

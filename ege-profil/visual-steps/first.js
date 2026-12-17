@@ -1,7 +1,7 @@
 'use strict';
 (() => {
  const $=id=>document.getElementById(id);
- const {topics,norm}=firstPractice;
+ const {topics,norm,equal}=firstPractice;
  const names=['Уравнения','Стереометрия','Неравенства','Кредит','Планиметрия','Параметры','Целые числа'];
  const prefix='mx.firstPractice.1.';
  const mem=new Map();
@@ -62,6 +62,14 @@
    window.scrollTo(0,0);
  }
  function figure(){
+   const solo=independent()&&!P.done;
+   // Условие задачи по геометрии сохраняет исходный чертёж. Подсказки модели —
+   // только в разборе или после проверки самостоятельной попытки.
+   const hide=solo && n!==14 && n!==17;
+   $('workspace').classList.toggle('solo',hide);
+   $('picture').closest('.visual').hidden=hide;
+   if(hide)return;
+   $('caption').hidden=solo;
    const probe=n===19&&q===T.last?P.value:'';
    const [pic,msg]=firstModels.draw(n,v,depth(),S.x,probe,S.slice);
    $('picture').innerHTML=pic;
@@ -70,7 +78,8 @@
    $('x').value=S.x;
    $('x').setAttribute('aria-valuetext',$('readout').textContent);
    $('less').disabled=S.x<=range.min;$('more').disabled=S.x>=range.max;
-   $('ctrl').hidden=n===19&&probe.includes(';')&&!v;
+   $('ctrl').hidden=solo||n===19&&probe.includes(';')&&!v;
+   $('resetFig').hidden=solo;
    $('slice').hidden=n!==14||v!==1||depth()<3;
    $('slice').textContent=S.slice?'Вернуться к пирамиде':'Показать сечение SAM';
    $('slice').setAttribute('aria-pressed',!!S.slice);
@@ -88,16 +97,47 @@
    const r=$('x');r.min=range.min;r.max=range.max;r.step=range.step;
    figure();
  }
+ function formatError(){
+   if(!P.value.trim())return '';
+   if(q.setVariable&&!compareNumberSets(P.value,P.value,q.setVariable))return q.format;
+   if(q.numeric&&!stepNumber(P.value))return 'Введи одно число. Дробь запиши через /, десятичную часть отдели запятой. В знаменателе нужен ненулевой делитель.';
+   if(q.keys?.includes(';')&&!q.keys.includes('∪')&&/;\s*;|^;|;$/.test(P.value.trim()))return 'Между значениями ставь один знак «;». После последнего числа знак не нужен.';
+   return '';
+ }
  function diagnostic(){
    if((q.written||independent())&&!P.proof.trim()&&!P.paper)return 'Добавь свою запись или отметь, что решение есть в тетради.';
    if(!P.value.trim())return 'Введи свой ответ.';
+   if(formatError())return formatError();
    if(independent())return 'Ответ пока не совпал. Проверь вычисления или перейди в режим «По шагам».';
    const raw=norm(P.value);
-   if(q.errors&&Object.hasOwn(q.errors,raw))return q.errors[raw];
+   if(q.errors)for(const [key,help] of Object.entries(q.errors))if(raw===key||q.numeric&&equal(raw,key))return help;
+   if(n===13&&!v&&P.pos===0&&/^sin\s*\(?x\)?$/.test(raw))return 'Проверь правую часть. Есть ли sin x в отдельном слагаемом −cos x? Раскрой sin 2x и сравни множители.';
+   if(n===13&&v&&P.pos===1&&raw==='-1;1/2')return 'Сравни сумму твоих корней с коэффициентами. Разложи 2t² − t − 1 на множители, сохрани знак перед t.';
+   if(n===14&&!v&&P.pos===0&&/^(sb|bs)$/.test(raw))return 'SB — сама наклонная. Точка B уже в основании. Найди второй конец проекции, опустив перпендикуляр из S.';
+   if(n===14&&v&&P.pos===2&&/^(∠)?(asm|msa)$/.test(raw))return 'В этой записи вершина S. Найди общую точку наклонной SM и её проекции AM. Её буква должна стоять посередине.';
+   if(n===16&&!v&&P.pos===1){
+     const row=raw.split(';');
+     if(row.length!==3)return 'Введи три остатка по порядку лет, разделяя их знаком «;».';
+     const i=row.findIndex((x,j)=>!equal(x,1200-400*j));
+     if(i===0)return 'До первого января ещё не было платежей. Начни с полной суммы кредита.';
+     if(i>0)return 'Проверь '+(i+1)+'-й год. Из предыдущего остатка вычти 400 тыс. рублей основного долга. Проценты погашены отдельно.';
+   }
+   if(n===16&&v&&P.pos===0&&/^3310\s*[-−]\s*[pр]$/.test(raw))return 'Из кредита уже вычтен платёж. Сначала увеличь 3310 на 10%, только затем вычитай P.';
+   if(n===17&&!v&&P.pos===1&&/^(δ|△)?(ahc|ach)$/.test(raw))return 'Ты нашёл нужный треугольник. Запиши вершины по порядку. Углу B соответствует угол A, прямому углу H — угол H.';
+   if(n===17&&v&&P.pos===3&&/^(ab|ba)$/.test(raw))return 'AB — диаметр окружности. Рассмотри только BKC. Какая сторона лежит напротив угла K?';
    if(n===13&&q.keys?.includes('π')){
      if(new Set(raw.split(';').map(s=>s.trim())).size!==raw.split(';').length)return 'Одно значение записано несколько раз.';
      if(raw.split(';').length<q.key.split(';').length)return 'Не все корни отобраны. Проверь границы и все серии.';
      return 'Проверь длину периода и единицы измерения. Записывай либо все k, либо сами углы с π.';
+   }
+   if(n===15){
+     if(!v&&P.pos===0&&(equal(raw,'-3')||equal(raw,'1')))return 'В этой точке обнулился числитель. Проверь значение знаменателя x − 4. Когда деление невозможно?';
+     if(v&&P.pos===0&&(equal(raw,'-2')||equal(raw,'2')))return 'Один запрет найден. Какое ещё число при возведении в квадрат даёт 4?';
+     if(P.pos===2&&/^[+\-]{4}$/.test(raw)){
+       const i=Array.from(raw).findIndex((x,i)=>x!==q.key[i]);
+       const point=(v?[-3,-1.5,0,3]:[-4,0,2,5])[i];
+       return 'Проверь '+(i+1)+'-й знак слева при x = '+String(point).replace('.',',').replace('-','−')+'. Сравни знаки числителя и знаменателя.';
+     }
    }
    if(n===15&&q===T.last){
      if(v&&compareNumberSets(raw,'(-∞;-2)∪[-1;+∞)','x'))return 'При сокращении потерян запрет x = 2. Проверь исходный знаменатель.';
@@ -109,11 +149,18 @@
    }
    if(n===19&&q===T.last){
      const a=raw.split(';').map(Number);
-     if(a.length!==(v?11:8))return 'Количество чисел не совпадает с условием.';
+     if(a.length!==(v?11:8))return 'Разделяй числа знаком «;». Сейчас позиций '+a.length+', нужно '+(v?11:8)+'.';
      if(a.some(z=>!Number.isInteger(z)||z<1||z>(v?11:82))||new Set(a).size!==a.length)return 'Нужны разные натуральные числа в пределах условия.';
      if(v&&a[0]+a[10]>13)return 'Проверь сумму последнего и первого чисел. Они тоже соседи.';
-     if(!v&&a.reduce((s,b)=>s+b,0)!==82)return 'Проверь сумму восьми чисел.';
-     return 'Пример не достигает нижней границы. Проверь максимум и формат записи.';
+     if(v){
+       const i=a.findIndex((z,j)=>z+a[(j+1)%11]>13);
+       if(i>=0)return 'Пара '+a[i]+' и '+a[i+1]+' даёт '+(a[i]+a[i+1])+'. Попробуй поставить рядом с большим числом меньшего соседа.';
+     }else{
+       const sum=a.reduce((s,b)=>s+b,0);
+       if(sum!==82)return 'Сумма равна '+sum+'. До нужной суммы разница '+Math.abs(82-sum)+'. Какие числа можно изменить, сохранив их различными?';
+       if(Math.max(...a)>14)return 'Сумма подходит. Проверь, можно ли уменьшить максимум. Начни с восьми чисел от 7 до 14 и сравни сумму с 82.';
+     }
+     return 'Запиши каждое натуральное число цифрами, без десятичной части.';
    }
    return q.hint;
  }
@@ -157,7 +204,7 @@
    $('submission').innerHTML='';
    control();
    if(P.done){
-     $('work').innerHTML='<div class="label">'+(P.help?'С подсказкой или разбором':independent()?'Итоговый ответ совпал':'Все шаги пройдены')+'</div>'+
+     $('work').innerHTML='<div class="label">'+(P.help?'С подсказкой или разбором':independent()?(P.attempts?'Исправлено самостоятельно':'Ответ совпал с первой попытки'):'Все шаги пройдены')+'</div>'+
        '<h3>Сверь своё обоснование</h3><div class="fb">'+T.last.why+'</div>'+
        '<p class="small">Образец ниже. Программа не ставит балл за доказательство.</p>'+
        '<div class="actions">'+button('solution','К решению ↓')+button('other',v?'К задаче А':'К задаче Б →','primary')+'</div>';
@@ -198,7 +245,22 @@
    const missing=(q.written||independent())&&!P.proof.trim()&&!P.paper;
    if(missing||(!q.written&&!q.check(P.value))){
      P.error=true;
-     if(!missing&&P.value.trim()){P.attempts++;if(!independent())P.help=true}
+     if(!missing&&P.value.trim()&&!formatError()){
+       P.attempts++;
+       if(!independent()){
+         P.help=true;
+         // Показываем первую точку, где расходятся знак в записи и знак на прямой.
+         if(n===15&&P.pos===2&&/^[+\-]{4}$/.test(norm(P.value))){
+           const i=Array.from(norm(P.value)).findIndex((x,i)=>x!==q.key[i]);
+           if(i>=0)move((v?[-3,-1.5,0,3]:[-4,0,2,5])[i]);
+         }
+         if(n===16&&!v&&P.pos===1){
+           const row=norm(P.value).split(';');
+           const i=row.findIndex((x,j)=>!equal(x,1200-400*j));
+           if(row.length===3&&i>=0)move(i+1);
+         }
+       }
+     }
      feedback();save();
      if(missing)$('draft').open=true;
      if($('feedback').getBoundingClientRect().bottom>innerHeight)$('feedback').scrollIntoView({block:'nearest'});
@@ -255,7 +317,7 @@
  $('print').onclick=()=>window.print();
  window.addEventListener('beforeprint',()=>{
    const d=P.done?sequence.length:0;
-   const [pic]=firstModels.draw(n,v,d,range.start);
+   const [pic]=!P.done&&independent()&&n!==14&&n!==17 ? [''] : firstModels.draw(n,v,d,range.start);
    $('prints').innerHTML='<section class="printPage"><div class="phead"><b>MathExam</b>ЕГЭ · №'+n+' · Задача '+(v?'Б':'А')+'</div>'+
      '<h2>'+T.title+'</h2><p>'+T.task+'</p><div class="mini">'+pic+'</div>'+
      (P.done?solution(selected(),d):'<div class="lines">'+'<div></div>'.repeat(12)+'</div>')+

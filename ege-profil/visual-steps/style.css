@@ -156,3 +156,15 @@ header .line{gap:7px;min-height:54px}.brand{font-size:19px;gap:5px}.brand svg{wi
  .mini svg{height:55mm}
  .printPage .appear{animation:none}
 }
+
+#workspace.solo{grid-template-columns:minmax(0,740px);justify-content:center}
+#workspace .sheet,#notes,#task{overflow-wrap:anywhere}
+@media(max-width:760px){
+ #workspace button,#path button,#workspace .plain{min-height:44px}
+ #workspace .keys button{min-width:42px}
+ #workspace .entry input{flex-basis:100%}
+}
+@media(max-width:345px){
+ #subjects:has(button[data-sub]){grid-template-columns:repeat(2,1fr)}
+ #subjects button[data-sub]{display:flex;min-height:40px}
+}

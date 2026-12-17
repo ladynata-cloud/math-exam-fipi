@@ -93,10 +93,15 @@ function diagnose(){
  document.getElementById('diagnostic-skip').onclick=()=>{if(diagnostic.accepted)return;diagnostic.results[q.id]=false;diagnostic.accepted=true;saveDiagnostic();show();next.focus();};
  next.onclick=()=>{if(!diagnostic.accepted)return;diagnostic.index++;diagnostic.accepted=false;diagnostic.draft='';saveDiagnostic();diagnose();};if(diagnostic.accepted)show();
 }
-function prerequisiteIds(l){const exact=globalThis.ProfileReadiness?.prerequisites[l.id];const exam=globalThis.ProfileCalmData?.exams.find(e=>e.number===l.position);return [...new Set(exact||exam?.prerequisites||[])].filter(id=>id!==l.id&&byId.has(id));}
+function prerequisiteIds(l){if(l.id==='geo-angles'&&!boardAdapter&&!boardSession)return [];const exact=globalThis.ProfileReadiness?.prerequisites[l.id];const exam=globalThis.ProfileCalmData?.exams.find(e=>e.number===l.position);return [...new Set(exact||exam?.prerequisites||[])].filter(id=>id!==l.id&&byId.has(id));}
 function prerequisiteChoices(l){return prerequisiteIds(l).map(id=>'<p><a class="prerequisite-link" href="#lesson/'+id+'">'+esc(byId.get(id).title)+'</a></p>').join('');}
 function prerequisiteLinks(l){const links=prerequisiteChoices(l);return links?'<section class="panel"><h2>Если мешает забытое правило</h2><p>Откройте только то, что сейчас нужно. Затем вернитесь к задаче.</p>'+links+'</section>':'';}
-function difficultyHelp(l,mode,s,solved){return '<section id="difficulty-help" class="difficulty-help" '+(!s.wrong||solved?'hidden':'')+'><h2>Нужно вспомнить основу?</h2><p>Одна ошибка ещё не означает пробел. Можно исправить ответ или разобрать нужное правило:</p>'+prerequisiteChoices(l)+'<a class="difficulty-repair" href="#repair/'+l.id+'/'+mode+'">Разобраться с правилом этой задачи</a><p class="small">После повторения вернётесь к этой же задаче. Ответ и текущий шаг сохраняются.</p></section>';}
+function difficultyHelp(l,mode,s,solved){
+ if(!boardAdapter&&!boardSession&&l.id==='geo-angles'){
+  return '<section id="difficulty-help" class="difficulty-help" '+(!s.wrong||solved?'hidden':'')+'><button type="button" class="button quiet" id="angle-current-help">Разобрать этот шаг</button></section>';
+ }
+ const here=!boardAdapter&&!boardSession?'<button type="button" class="button quiet" id="current-help">К подсказке этого шага</button>':'';
+ return '<section id="difficulty-help" class="difficulty-help" '+(!s.wrong||solved?'hidden':'')+'>'+here+'<h2>Нужно вспомнить основу?</h2><p>Одна ошибка ещё не означает пробел. Можно исправить ответ или разобрать нужное правило:</p>'+prerequisiteChoices(l)+'<a class="difficulty-repair" href="#repair/'+l.id+'/'+mode+'">Разобраться с правилом этой задачи</a><p class="small">После повторения вернётесь к этой же задаче. Ответ и текущий шаг сохраняются.</p></section>';}
 function position(l){const entry=examMap?.forLesson(l.id);return entry?(entry.number?'ЕГЭ 2027 · №'+entry.number:'Дополнительная тема · '+esc(entry.title)):esc(typeof l.position==='string'?l.position:'Основа для профиля');}
 function breadcrumb(l){
  if(boardAdapter?.marker==='log-trig')return '<p class="breadcrumb"><a href="#course">← Логарифмы и тригонометрия</a></p>';
@@ -234,7 +239,7 @@ function lesson(l){
  formatDisplay();
  for(const mode of ['guided','plan','independent'])document.getElementById(mode).onclick=()=>{state.start(l.id,mode,!!state.data.sessions[l.id+':'+mode]?.done);location.hash='practice/'+l.id+'/'+mode;};
 }
-function current(l,mode){const s=state.start(l.id,mode),t=l.tasks.find(t=>t.id===s.taskId);return {s,t};}
+function current(l,mode){const s=state.start(l.id,mode),t=l.tasks.find(t=>t.id===s.taskId);return {s,t:!boardSession&&t?.conditionVersion&&globalThis.ProfileVectorCondition?ProfileVectorCondition(t,s):t};}
 function questionInput(q,draft){
  const answerUnit=ProfileTaskFirst.unit?.(q)||q.unit;
  const unit=answerUnit?'<p class="answer-unit-label">Единица ответа: <strong id="answer-unit" data-answer-unit>'+esc(answerUnit)+'</strong></p>':'';
@@ -242,9 +247,53 @@ function questionInput(q,draft){
  return '<label class="answer-label" for="answer">Запишите ответ на вопрос выше<input id="answer" name="answer" type="text" autocomplete="off" inputmode="text" value="'+esc(draft)+'" aria-describedby="input-note'+(answerUnit?' answer-unit':'')+'"></label>'+unit+'<p class="small muted" id="input-note">Введите число. Дробь — например, 3/4. Можно с запятой: 0,75.</p><details class="number-help"><summary>Как ввести корень или π</summary><p>Корень: √2 или sqrt(2). Число π: π или pi. Например, 3π/4. Если в знаменателе произведение, нужны скобки: 3/(4π).</p></details>';
 }
 function answerFeedback(q,input,l,t,mode,step){
+ if(t.id==='geo-angles-ratio'&&!boardSession&&!boardAdapter){
+  const n=ProfileCheck.number(input);
+  if(mode==='guided'&&step===0)return 'Углов три, а долей у каждого своё количество. Сложи 2, 3 и 4.';
+  if(mode==='guided'&&step===1)return 'Раздели 180° на 9. Умножь результат на 9 для проверки.';
+  if(n===9)return 'Ты нашёл число долей. Раздели 180° на это число, чтобы узнать величину одной доли.';
+  if(n===20)return 'Это одна доля. В самом большом угле четыре такие доли. Умножь свой результат на 4.';
+  if(n===40||n===60)return 'Это угол из '+(n===40?'двух':'трёх')+' долей. Найди угол из четырёх долей.';
+  if(n===4)return 'Четыре — число долей в угле C. Сколько градусов в одной доле?';
+  return 'Сначала сложи 2, 3 и 4. Все эти доли вместе составляют 180°. Найди одну долю, затем четыре.';
+ }
+ if(!boardSession&&!boardAdapter&&angleSteps[t.id]){
+  const n=ProfileCheck.number(input),guided=mode==='guided',first=guided&&step===0;
+  // A correct intermediate result can be a wrong answer to a different question.
+  switch(t.id){
+   case 'geo-angles-sum':
+    if(first&&(n===48||n===67))return 'Это один известный угол. Прибавь к нему второй.';
+    if(!first&&n===115)return 'Это сумма углов A и B. Вычти её из 180°, чтобы найти угол C.';
+    break;
+   case 'geo-angles-isosceles':
+    if(n===38)return 'Это угол при вершине A. Вычти его из 180°, чтобы найти сумму углов при основании.';
+    if(!first&&n===142)return 'Это сумма двух равных углов при основании. Раздели её пополам.';
+    break;
+   case 'geo-angles-exterior':
+    if(n===124)return first?'Это внешний угол ACD. Вычти его из 180°, чтобы получить внутренний угол ACB.':
+     'Внешний угол 124° равен сумме углов A и B. Вычти угол A, чтобы найти B.';
+    if(!first&&n===56)return 'Это внутренний угол C. Вычти из 180° его и угол A.';
+    break;
+   case 'geo-angles-bisector':
+    if((first||!guided)&&n===110)return 'Это сумма углов A и B. Вычти её из 180°, чтобы найти угол C.';
+    if((!guided||step===1)&&n===64)return 'Это весь угол A. Биссектриса делит его пополам. Найди угол DAC.';
+    if((!guided||step===2)&&n===32)return 'Это угол DAC. В треугольнике ADC вычти из 180° углы DAC и ACD.';
+    if((!guided||step===2)&&n===70)return 'Это угол C. Чтобы найти угол ADC, вычти из 180° угол C и половину угла A.';
+    break;
+   case 'geo-angles-parallel':
+    if(first&&n===73)return 'Это угол A. Найди при B угол, соответствующий углу ADE при параллельных DE и BC.';
+    if(!first&&n===58)return 'Это угол B, равный углу ADE. Вычти из 180° углы B и A, чтобы найти C.';
+    break;
+  }
+  return angleSteps[t.id][guided?step:0];
+ }
  if(!boardSession&&globalThis.ProfilePracticeFeedback){
   const specific=ProfilePracticeFeedback.forAnswer({lesson:l,task:t,question:q,step,mode,input});
   if(specific)return specific;
+ }
+ if(!boardSession&&!boardAdapter&&mode==='guided'&&!q.strictNumeric&&!q.retry){
+  const cue=shortCue(t,step,mode)||q.hint;
+  if(cue&&!/<[a-z]/i.test(cue))return cue;
  }
  if(!q.strictNumeric)return q.retry||'Попробуйте ещё раз. Если трудно — откройте подсказку к этому шагу.';
  const value=ProfileCheck.number(input);
@@ -264,7 +313,7 @@ function history(t,s,mode){
  return '<section id="solution-history" class="solution-history" '+(!count?'hidden':'')+'><h2>Уже нашли</h2><ol>'+t.steps.slice(0,count).map((q,i)=>'<li data-step="'+i+'"><span class="earned-number">'+(i+1)+'</span><div><p>'+q.prompt+'</p><strong>'+esc(q.choiceLabels?.[q.answer]||format(q.answerExact??q.answer))+(q.unit?' '+esc(q.unit):'')+'</strong>'+('<details class="earned-explanation"><summary>Почему так</summary><p>'+q.why+'</p></details>')+'</div></li>').join('')+'</ol></section>';
 }
 const firstQuestions=Object.freeze({
- "geo-angles": "Какие лучи образуют известный угол и какой угол связан с ним общей стороной или вершиной?",
+ "geo-angles": "Какое условие связывает углы именно в этом треугольнике?",
  "geo-right": "Отметь прямой угол. Где гипотенуза и какие катеты нужны для выбранного отношения?",
  "geo-similarity": "Какие вершины соответствуют друг другу? Запиши две пары сторон в одном порядке.",
  "geo-area": "Какое основание удобнее выбрать и откуда опустить к нему высоту?",
@@ -318,7 +367,7 @@ const firstQuestions=Object.freeze({
  "expr-logarithms": "Как выразить аргумент в виде степени основания? Проверь, допустимы ли оба числа.",
  "calc-tangent": "На сколько изменились координаты при движении по касательной слева направо?",
  "calc-sign": "Где производная меняет знак? Отметь отдельно нули и промежутки между ними.",
- "calc-graph": "Какой график перед тобой — функции или производной? Что означает положение выше оси?",
+ "calc-graph": "Следи за наклоном графика функции слева направо. В каких точках он идёт вниз?",
  "calc-value": "Как изменятся коэффициент и показатель степени после дифференцирования?",
  "calc-special": "Выпиши производную каждой функции отдельно. В какой точке её нужно вычислить?",
  "calc-extreme": "Где производная равна нулю или не существует? Какие точки принадлежат заданному промежутку?",
@@ -408,18 +457,80 @@ function vectorRows(id){
  }[id];
  return typeof build==='function'?Array.from({length:5},(_,i)=>build(i)):null;
 }
+const angleSteps={
+ 'geo-angles-sum':['Сколько градусов вместе занимают известные углы 48° и 67°?', 'Три угла составляют 180°. Сколько останется, если убрать уже найденную сумму?'],
+ 'geo-angles-isosceles':['Против равных сторон AB и AC лежат равные углы. Сколько градусов остаётся им вместе после вычитания 38°?', 'При основании два равных угла. Как разделить между ними оставшуюся сумму?'],
+ 'geo-angles-exterior':['Лучи CB и CD противоположны. Как найти угол ACB, если смежный с ним угол равен 124°?', 'Сложи найденный угол C с углом A. Сколько градусов не хватает до 180°?'],
+ 'geo-angles-ratio':['Угол A занимает 2 равные доли, B — 3, C — 4. Сколько всего таких долей в 180°?', 'Все три угла вместе составляют 180°. Раздели эту сумму на найденное число равных долей.', 'У наибольшего угла четыре доли. Сколько раз надо взять градусную меру одной доли?'],
+ 'geo-angles-bisector':['Сначала посмотри на весь треугольник ABC. Сколько градусов остаётся углу C после вычитания 64° и 46°?', 'Биссектриса AD делит угол A поровну. Сколько градусов из 64° приходится на угол DAC?', 'В треугольнике ADC уже известны углы при A и C. Вычти их сумму из 180°.'],
+ 'geo-angles-parallel':['Прямая AB пересекает параллельные DE и BC. Какой угол при B равен углу ADE?', 'Вычти из 180° угол A и найденный угол B.']
+};
+function ratioGuide(task){
+ const parts=task.meta.ratio;
+ const blocks=parts.map((n,i)=>'<span style="display:flex;flex:'+n+';gap:2px">'+
+  ('<i style="flex:1;height:22px;border-radius:3px;background:'+['#29766b','#396197','#ae5318'][i]+'"></i>').repeat(n)+'</span>').join('');
+ return '<div data-ratio-guide><div aria-hidden="true" style="display:flex;gap:7px;margin:12px 0">'+blocks+'</div>'+
+  '<div aria-hidden="true" style="display:flex;text-align:center;font-weight:650">'+parts.map((n,i)=>'<span style="flex:'+n+'">'+('ABC'[i])+'</span>').join('')+'</div>'+
+  '<form id="ratio-work" style="margin-top:12px"><label for="ratio-number">Число долей</label> <input id="ratio-number" type="text" autocomplete="off" maxlength="50" inputmode="numeric" style="width:6em;max-width:100%;min-height:44px;font:inherit">'+
+  ' <button class="button quiet" type="submit">Проверить шаг</button></form><p data-ratio-note role="status"></p></div>';
+}
+function bindRatioGuide(task,ensureCurrent){
+ const form=main.querySelector('#ratio-work');
+ if(!form)return;
+ const field=form.querySelector('input'),note=main.querySelector('[data-ratio-note]');
+ let i=0;
+ form.onsubmit=e=>{
+  e.preventDefault();
+  if(!ensureCurrent()||i>=2)return;
+  const n=ProfileCheck.number(field.value);
+  if(!Number.isFinite(n))note.textContent='Введи число для этого шага.';
+  else if(n!==task.steps[i].answer){
+   note.textContent=i===0?(n===3?'Три — это число углов. Посчитай все цветные деления.':'Сложи доли всех углов. Сколько получится, если к 2 прибавить 3 и ещё 4?'):
+    'Раздели 180° поровну между девятью долями. Если умножить твой ответ на 9, должно получиться 180°.';
+  }else if(i===0){
+   i++;field.value='';form.querySelector('label').textContent='Градусов в одной доле';
+   note.textContent='Верно, 2 + 3 + 4 = 9 долей. Теперь раздели 180° на 9.';
+  }else{
+   i++;form.hidden=true;
+   note.textContent='Одна доля равна 180° : 9 = 20°. Угол C занимает четыре доли. Вычисли 4 · 20° и введи результат в поле ответа.';
+   const back=document.createElement('button');back.type='button';back.className='button quiet';back.textContent='К полю ответа';
+   back.onclick=()=>{if(ensureCurrent())document.getElementById('answer')?.focus();};note.after(back);
+   return;
+  }
+  field.focus();field.select();
+ };
+}
+function shortCue(task,index,mode){
+ if(index!==0)return '';
+ const m=task.meta;
+ if(m?.kind!=='motion'&&m?.kind!=='production')return '';
+ const amount=m.kind==='motion'?m.distance:m.amount;
+ if(mode==='guided')return 'Умножь '+amount+' на '+m.difference+' и раздели произведение на '+String(m.gap).replace('.',',')+'.';
+ return (m.kind==='motion'?'Обозначь меньшую скорость через x.':'Пусть второй мастер делает x деталей в час.')+
+  ' Сравни времена '+amount+'/x и '+amount+'/(x + '+m.difference+'). Из большего времени вычти меньшее.';
+}
 function helpForStep(lesson,task,record,mode,original){
  // Keep the board's existing synchronised panel and field identities.
- if(boardSession||boardAdapter||!firstQuestions[lesson.id])return original;
+ if(boardSession||boardAdapter)return original;
  const index=mode==='guided'?record.step:0;
- const ask=!index&&task.id==='geo-right-hypotenuse'
-  ?'Что даёт сумма квадратов катетов — длину гипотенузы или её квадрат?':
-  !index&&['geo-right-leg','geo-right-perimeter'].includes(task.id)
-  ?'Как найти квадрат недостающего катета, если известны гипотенуза и другой катет?':
-  !index?firstQuestions[lesson.id]:
-  task.id==='stereo-box-diagonal'&&index===2?'Между какими соседними десятками находится длина? Проверь предполагаемое число возведением в квадрат.':
-  'Сверь единицы и знак с предыдущим шагом. Какой результат понадобится дальше?';
- return '<p data-method-question>'+esc(ask)+'</p><details><summary>Посмотреть подсказку к вычислению</summary><div>'+original+'</div></details>';
+ // For geometry use the current condition and the actual step, even in a mixed lesson.
+ let ask=angleSteps[task.id]?.[index];
+ if(!index&&task.id==='geo-right-hypotenuse')ask='Что даёт сумма квадратов катетов — длину гипотенузы или её квадрат?';
+ if(!index&&['geo-right-leg','geo-right-perimeter'].includes(task.id))ask='Как найти квадрат недостающего катета, если известны гипотенуза и другой катет?';
+ if(task.id==='stereo-box-diagonal'&&index===2){
+  ask='Между какими соседними десятками находится длина? Проверь предполагаемое число возведением в квадрат.';
+  original='Квадрат 12 равен 144. Увеличь основание на единицу и сравни полученный квадрат со 169.';
+ }
+ if(!ask&&/^(geo-|stereo-)/.test(lesson.id)){
+  if(mode==='guided')return original;
+  ask=task.steps[0].prompt;
+ }
+ // A prompt about the whole chapter can contradict the action in this question.
+ // Start with its own cue. Keep a longer derivation behind an explicit request.
+ if(!ask)ask=shortCue(task,index,mode);
+ if(!ask)return original||esc(firstQuestions[lesson.id]);
+ const guide=task.id==='geo-angles-ratio'&&mode!=='guided'?ratioGuide(task):'';
+ return '<p data-method-question>'+esc(ask)+'</p>'+guide+'<details><summary>Посмотреть подсказку к вычислению</summary><div>'+original+'</div></details>';
 }
 // These four lessons have no dedicated task drawing. Show the relation
 // to complete, using the current condition and leaving the answer open.
@@ -490,7 +601,7 @@ function practice(l,mode){
   if(boardSession)container.replaceChildren();
   const rememberControl=e=>{const control=e.target.closest('button,summary');if(control&&container.contains(control))controlIndex=[...container.querySelectorAll('button,summary')].indexOf(control);};
   container.addEventListener('click',rememberControl,true);
-  const dispose=globalThis.ProfileTaskModels[t.id](container,t,{step:s.step,solved:mode==='guided'?s.answers.length>s.step:s.answers.length>0,mode:mode==='plan'?'independent':mode,completed:s.answers.length,isCurrent:ensureCurrent,onHelp(){
+  const dispose=globalThis.ProfileTaskModels[t.id](container,t,{vectorForm:!boardSession&&t.conditionVersion?document.getElementById('answer-form'):null,step:s.step,solved:mode==='guided'?s.answers.length>s.step:s.answers.length>0,mode:mode==='plan'?'independent':mode,completed:s.answers.length,isCurrent:ensureCurrent,onHelp(){
    if(applyingBoardState)return true;if(!ensureCurrent())return false;markHelp(s,mode);helpLink('model',controlIndex);return true;
   },onExplain(){
    if(applyingBoardState)return true;if(!ensureCurrent())return false;helpLink('model',controlIndex);return true;
@@ -544,9 +655,26 @@ function practice(l,mode){
   }else{s.wrong=true;document.getElementById('difficulty-help').hidden=false;save();}
  };
  const hintButton=document.getElementById('hint'),hintBox=document.getElementById('hint-box');
+ if(t.id==='geo-angles-ratio'&&!boardSession&&!boardAdapter)bindRatioGuide(t,ensureCurrent);
  hintButton.setAttribute('aria-controls','hint-box');hintButton.setAttribute('aria-expanded','false');
  function showHint(opening){hintBox.hidden=!opening;hintButton.setAttribute('aria-expanded',String(opening));hintButton.textContent=opening?'Убрать подсказку':'Хочешь подсказку?';document.getElementById('hint-credit').textContent=opening&&mode==='independent'&&!s.answers.length?'Это решение сохранится как работа с помощью. Затем можно решить новую задачу самостоятельно.':'';}
  boardRenderHint=showHint;
+ const here=document.getElementById('angle-current-help')||document.getElementById('current-help');
+ if(here){
+  const back=document.createElement('button');
+  back.type='button';back.className='button quiet';back.id='back-to-answer';back.textContent='К моему ответу';
+  back.onclick=()=>{
+   if(!ensureCurrent())return;
+   const target=!next.disabled?next:form.querySelector('input:checked')||form.querySelector('input');
+   target?.focus();target?.scrollIntoView({block:'center'});
+  };
+  hintBox.querySelector('.short-hint').after(back);
+ }
+ if(here)here.onclick=()=>{
+  if(!ensureCurrent())return;
+  if(hintBox.hidden)hintButton.click();
+  hintBox.tabIndex=-1;hintBox.focus();hintBox.scrollIntoView({block:'start'});
+ };
  hintButton.onclick=()=>{if(!ensureCurrent())return;const opening=hintBox.hidden;if(opening)markHelp(s,mode);showHint(opening);};
  document.getElementById('repair').onclick=()=>{if(!ensureCurrent())return;markHelp(s,mode);location.hash='repair/'+l.id+'/'+mode;};
  for(const link of main.querySelectorAll('#difficulty-help .prerequisite-link,#difficulty-help .difficulty-repair'))link.onclick=e=>{if(!ensureCurrent()){e.preventDefault();return;}markHelp(s,mode);if(!boardSession||link.target!=='_blank')setReturn('#practice/'+l.id+'/'+mode);};

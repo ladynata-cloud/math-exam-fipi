@@ -320,6 +320,106 @@ test("retry-help-and-return-do-not-claim-an-independent-solution",()=>fixture({}
   h.solve();h.click('.task [data-action="next"]');
   assert.match(h.query(".ordinary-result").textContent,/Без подсказки приложения — 0/);
 }));
+// Read the square back from the SVG. Test its geometry, not just the marker count.
+function rightCorners(h,expected){
+  svgValid(h);
+  const markers=Array.from(h.document.querySelectorAll('.task [data-mark="right"]'));
+  assert.equal(markers.length,expected,h.api.task().id);
+  return markers.map(marker=>{
+    const [p,q,r]=marker.getAttribute("d").split(" ").map(s=>s.slice(1).split(",").map(Number));
+    const u=[p[0]-q[0],p[1]-q[1]],v=[r[0]-q[0],r[1]-q[1]];
+    assert(Math.abs(u[0]*v[0]+u[1]*v[1])<1e-6,"Perpendicular marker sides");
+    assert(Math.hypot(...u)>2&&Math.abs(Math.hypot(...u)-Math.hypot(...v))<1e-6,"Equal, visible marker sides");
+    return {corner:[p[0]+r[0]-q[0],p[1]+r[1]-q[1]],first:p,last:r};
+  });
+}
+function vertices(h){
+  return Array.from(h.document.querySelectorAll('.task svg circle[r="3"][fill="var(--accent)"]'),
+    p=>[+p.getAttribute("cx"),+p.getAttribute("cy")]);
+}
+function samePoint(a,b){assert(Math.hypot(a[0]-b[0],a[1]-b[1])<1e-6,"Marker must touch the intended vertex");}
+function onRay(at,mark,to){
+  const x=mark[0]-at[0],y=mark[1]-at[1],dx=to[0]-at[0],dy=to[1]-at[1];
+  assert(Math.abs(x*dy-y*dx)<1e-6&&x*dx+y*dy>0,"Marker must lie on the intended ray");
+}
+for(const width of [320,736])test("geometry-marks-match-rays-and-constructions-"+width,()=>fixture({width},({h})=>{
+  h.openStatic("n23-q-height");
+  const [a,foot,b,c]=vertices(h),[top,base]=rightCorners(h,2);
+  samePoint(top.corner,c);onRay(c,top.first,a);onRay(c,top.last,b);
+  samePoint(base.corner,foot);onRay(foot,base.first,c);onRay(foot,base.last,b);
+  h.openStatic("n15-c-outside-height");
+  const [left,,apex]=vertices(h),[outside]=rightCorners(h,1);
+  samePoint(outside.corner,[apex[0],left[1]]);
+  const extension=h.query('[data-construction="extension"] line');
+  assert(extension.hasAttribute("stroke-dasharray"));
+  samePoint([+extension.getAttribute("x2"),+extension.getAttribute("y2")],outside.corner);
+  assert(Array.from(h.document.querySelectorAll(".task svg text")).some(t=>t.textContent==="D"));
+  h.openStatic("n17-c-tilt-area");
+  for(const skew of [-2,0,2]){
+    h.input("#area-skew",skew);const [bottom,upper]=rightCorners(h,2);
+    assert(Math.abs(bottom.corner[0]-upper.corner[0])<1e-6);
+    assert.equal(!!h.document.querySelector('[data-construction="extension"]'),skew<0);
+  }
+  h.openStatic("n18-c-move-apex");rightCorners(h,0);h.click('[data-action="hint"]');
+  for(const x of [-4,0,2,6,10]){
+    h.input("#build-x",x);const [a,,c]=vertices(h);
+    samePoint(rightCorners(h,1)[0].corner,[c[0],a[1]]);
+    assert.equal(!!h.document.querySelector('[data-construction="extension"]'),x<0||x>6);
+  }
+  h.openStatic("n25-q-height");rightCorners(h,4);
+  h.openStatic("n25-c-incircle");rightCorners(h,1);h.click('[data-action="hint"]');
+  const radiusEnd=rightCorners(h,2)[1].corner,circle=h.query("[data-geometry-circle]");
+  const [A,B]=vertices(h);onRay(A,radiusEnd,B);
+  assert(Math.abs(Math.hypot(radiusEnd[0]-circle.getAttribute("cx"),radiusEnd[1]-circle.getAttribute("cy"))-circle.getAttribute("r"))<1e-6);
+}));
+test("geometry-guides-do-not-give-away-the-proof-or-independent-credit",()=>fixture({},context=>{
+  let h=context.h;
+  for(const id of ["exp-n15-right-entry","n24-c-proof-order"]){
+    h.openStatic(id);rightCorners(h,0);
+    h.click('[data-action="hint"]');rightCorners(h,0);
+    h.click('[data-action="solution"]');rightCorners(h,1);
+    h.click('[data-action="solution"]');rightCorners(h,0);
+    h.solve();rightCorners(h,1);assert.equal(h.api.progress[id].independent,0);
+  }
+  h.openStatic("exp-n15-right-exit");rightCorners(h,0);h.solve();rightCorners(h,1);
+  h=context.reload();rightCorners(h,1);assert.equal(h.api.progress["exp-n15-right-exit"].independent,1);
+  h.input("#skill-answer","89");rightCorners(h,0);
+}));
+test("geometry-help-tracks-the-checked-answer-and-clears-on-edit",()=>fixture({},({h})=>{
+  h.openStatic("n23-c-area");
+  h.input("#build-S",30);h.input("#build-h","30/13");h.click('[data-action="check"]');
+  const advice=h.query(".feedback.bad").textContent;
+  assert.match(advice,/Площадь верна.*13h = 30/);
+  h.click('[data-action="hint"]');assert.equal(h.query("[data-current-hint]").textContent,advice);
+  h.input("#build-S",20);
+  assert(!h.document.querySelector(".feedback.bad"));
+  assert(!h.query("[data-current-hint]").textContent.includes("Площадь верна"));
+  h.click('[data-action="check"]');assert.match(h.query(".feedback.bad").textContent,/2S = 40/);
+  h.click('[data-action="solution"]');assert(!h.document.querySelector("[data-current-hint]"));
+  h.solve();assert.equal(h.api.progress["n23-c-area"].independent,0);
+}));
+test("geometry-shows-only-relevant-conclusions",()=>fixture({},({h})=>{
+  h.openStatic("n23-q-similarity");h.click('[data-action="solution"]');rightCorners(h,0);
+  h.openStatic("n23-q-chord");rightCorners(h,1);
+  h.openStatic("n23-q-tangent");rightCorners(h,0);h.click('[data-action="hint"]');rightCorners(h,1);
+  h.openStatic("n24-q-circle");
+  assert(!h.document.querySelector('[data-mark="shared-arc"]'));
+  h.click('[data-action="hint"]');h.query('[data-mark="shared-arc"]');
+  assert(!h.document.querySelector('[data-mark="arc"]'));
+  h.click('[data-action="solution"]');assert.equal(h.document.querySelectorAll('[data-mark="arc"]').length,2);
+  h.openStatic("n25-q-bisector");rightCorners(h,0);
+  assert.equal(h.document.querySelectorAll('[data-mark="arc"]').length,2);
+  h.openStatic("n17-c-diagonals-counterexample");h.click('[data-action="hint"]');rightCorners(h,1);
+  h.input("#build-s",1);rightCorners(h,0);
+  assert.match(h.query("[data-geometry-note]").textContent,/AC² = 34, BD² = 18/);
+  for(const id of ["exp-n16-center-entry","exp-n16-center-exit","exp-n16-center-creative"]){
+    h.openStatic(id);h.click('[data-action="hint"]');rightCorners(h,0);
+    h.solve();
+    const marks=rightCorners(h,id==="exp-n16-center-entry"?2:4);
+    const center=h.query('.task [data-geometry-step="solution"] circle[r="4"]');
+    samePoint(marks[marks.length-1].corner,[+center.getAttribute("cx"),+center.getAttribute("cy")]);
+  }
+}));
 report.status=report.failed?"failed":"passed";report.passedCases=report.passed.length;
 fs.writeFileSync(path.join(__dirname,"QA_EXPANSION_DOM.json"),JSON.stringify(report,null,2)+"\n");
 console.log(JSON.stringify({status:report.status,passed:report.passedCases,failed:report.failed}));

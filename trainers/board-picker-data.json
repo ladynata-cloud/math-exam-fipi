@@ -7947,7 +7947,7 @@
       "href": "/trainers/school-workshop-check/index.html"
     },
     {
-      "title": "Муравин · алгебра 7 · первое полугодие",
+      "title": "Муравин · алгебра 7 · 32 темы",
       "group": "Школьная мастерская",
       "href": "/trainers/muravin7/index.html"
     },
@@ -8010,6 +8010,16 @@
       "title": "ЕГЭ профиль №14 · Стереометрия, векторы в пространстве и метод координат",
       "group": "Геометрия / ЕГЭ",
       "href": "/trainers/ege-profile-space-methods.html"
+    },
+    {
+      "title": "Дроби и проценты · Фруктовый сад · вариант А",
+      "group": "Школа · математика · 5 класс",
+      "href": "/trainers/lesson-practice/fractions-orchard.html?set=a"
+    },
+    {
+      "title": "Дроби и проценты · Фруктовый сад · вариант Б",
+      "group": "Школа · математика · 5 класс",
+      "href": "/trainers/lesson-practice/fractions-orchard.html?set=b"
     }
   ]
 }

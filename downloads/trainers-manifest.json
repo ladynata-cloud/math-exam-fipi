@@ -1,6 +1,6 @@
 {
   "stage": "8",
-  "updated": "2026-12-13",
+  "updated": "2026-12-15",
   "notes": "Этап 8 добавляет курс «Делимость, остатки и инварианты» и 186 карточек «Сечения с нуля».",
   "trainers": [
     {
@@ -59,6 +59,15 @@
       "mode": "single",
       "assets": [],
       "public": true,
+      "inlineAssets": [
+        "/trainers/board-bridge.js",
+        "/trainers/negative-line-practice.js"
+      ],
+      "inlineInPlace": true,
+      "offlineOmitAssets": [
+        "/assets/oge-wayfinding.js",
+        "/assets/oge-wayfinding.css"
+      ],
       "downloadHtml": "/downloads/trainers/negative-numbers-line/negative-numbers-line.html",
       "prompt": "/downloads/trainers/negative-numbers-line/negative-numbers-line-deepseek-prompt.md",
       "package": "/downloads/trainers/negative-numbers-line/negative-numbers-line-package.zip"
@@ -773,6 +782,22 @@
         "/ege-profil/part-two/numbers-construct.js",
         "/ege-profil/part-two/numbers-transfer.js",
         "/ege-profil/method-transfer.js",
+        "/ege-profil/part-two/numbers-explore.css",
+        "/ege-profil/part-two/numbers-explore-ab.js",
+        "/ege-profil/part-two/numbers-explore-cd.js",
+        "/ege-profil/part-two/numbers-explore-ef.js",
+        "/ege-profil/part-two/numbers-explore-gh.js",
+        "/ege-profil/part-two/numbers-explore-ijk.js",
+        "/ege-profil/part-two/numbers-techniques.js",
+        "/ege-profil/part-two/numbers-explore.js",
+        "/ege-profil/part-two/numbers-bounds.css",
+        "/ege-profil/part-two/numbers-extensions.js",
+        "/ege-profil/part-two/numbers-witness.js",
+        "/ege-profil/part-two/numbers-proof.css",
+        "/ege-profil/part-two/numbers-proof-data.js",
+        "/ege-profil/part-two/numbers-proof-labs.js",
+        "/ege-profil/part-two/numbers-proof.js",
+        "/ege-profil/part-two/numbers-bounds.js",
         "/ege-profil/part-two/numbers-workshop.js",
         "/ege-profil/part-two/app.js",
         "/ege-profil/part-two/radical-substitution.css",
@@ -1999,6 +2024,7 @@
       "assets": [],
       "public": true,
       "inlineAssets": [
+        "/ege-profil/trainers/course-catalog.css",
         "/ege-profil/exam-map.js",
         "/ege-profil/skill-map.css",
         "/ege-profil/skill-map-data.js",

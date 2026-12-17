@@ -24,27 +24,8 @@
   <meta name="twitter:image:alt" content="Куб с тремя отмеченными серединами рёбер M, N и P. Какие точки соединить?">
   <link rel="stylesheet" href="/assets/site.css">
   <link rel="stylesheet" href="/assets/topic-pages.css">
+  <link rel="stylesheet" href="cube.css">
   <script defer src="/assets/lesson-funnel.js?v=20261026"></script>
-  <style>
-    .site-header [data-mathexam-home-link] {min-height:44px;display:inline-flex;align-items:center}
-    .cube-task {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(240px,1fr);gap:1rem;align-items:center}
-    .cube-task svg {display:block;width:100%;max-width:340px;margin:auto;height:auto}
-    .cube-task svg text {font:16px system-ui,sans-serif;fill:#193c32}
-    .cube-answer summary {cursor:pointer;font-size:1.12rem;font-weight:700;padding:.8rem 0}
-    .cube-pair {border:0;padding:0;margin:1rem 0;min-width:0}
-    .cube-pair legend {font-weight:700;margin-bottom:.4rem}
-    .cube-choice {margin:.2rem 0}
-    .cube-choice label {display:inline-block;cursor:pointer;padding:.35rem .4rem}
-    .cube-choice input {accent-color:#24684f}
-    .cube-choice p {display:none;margin:.15rem 0 .5rem 1.7rem}
-    .cube-choice input:checked ~ p {display:block}
-    .cube-invite {max-width:52ch;margin:1.1rem 0 0;padding-left:.9rem;border-left:3px solid #b9cbbf}
-    .cube-invite a {display:inline-flex;align-items:center;min-height:44px}
-    @supports selector(:has(*)) {
-      .topic-hero:not(:has(.cube-choice input:checked)) .cube-invite {display:none}
-    }
-    @media(max-width:680px){.cube-task {grid-template-columns:1fr}}
-  </style>
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -54,57 +35,218 @@
 <a class="skip-link" href="#content">К задаче</a>
 <header class="site-header"><div class="container">
   <a class="logo" href="/" target="_self" data-mathexam-home-link><span class="logo-mark">∑</span><span>MathExam</span></a>
-  <nav class="site-nav" aria-label="Разделы сайта"><a href="/topics/">Разборы тем</a><a href="/stereo-course/textbook/">Атанасян 10–11</a></nav>
+  <nav class="site-nav" aria-label="Разделы сайта"><a href="/topics/" aria-label="Разборы тем">Темы</a><a href="/stereo-course/textbook/">Атанасян 10–11</a></nav>
 </div></header>
 <main id="content" class="topic-main">
   <header class="topic-hero">
     <p class="kicker">Стереометрия · 10–11 класс · 5 минут</p>
     <h1>Может ли сечение куба быть шестиугольником?</h1>
-    <div class="cube-task">
-      <p class="lead">В кубе ABCDA₁B₁C₁D₁ точки M, N и P — середины рёбер BB₁, DD₁ и A₁B₁. Через эти точки проходит плоскость. Сколько сторон у сечения?</p>
-      <svg viewBox="0 0 280 285" role="img" aria-labelledby="cube-title cube-desc">
-        <title id="cube-title">Куб и три заданные середины рёбер</title>
-        <desc id="cube-desc">M на BB₁, N на DD₁, P на A₁B₁. Пунктиром показаны три скрытых ребра куба, сходящиеся в точке A.</desc>
-        <g fill="none" stroke="#758a83" stroke-width="2.4" stroke-dasharray="5 5">
-          <path d="M110 152 L215 185 M110 152 L55 207 M110 152 L110 47"/>
-        </g>
-        <g fill="none" stroke="#36574b" stroke-width="2.4" stroke-linejoin="round">
-          <path d="M110 47 L215 80 L160 135 L55 102 Z M215 80 V185 L160 240 L55 207 V102 M160 135 V240"/>
-        </g>
-        <g fill="#aa492e" stroke="white" stroke-width="1.5"><circle cx="215" cy="132.5" r="5"/><circle cx="55" cy="154.5" r="5"/><circle cx="162.5" cy="63.5" r="5"/></g>
-        <g><text x="87" y="154">A</text><text x="221" y="194">B</text><text x="156" y="260">C</text><text x="34" y="218">D</text><text x="94" y="35">A₁</text><text x="220" y="83">B₁</text><text x="165" y="129">C₁</text><text x="29" y="102">D₁</text><text x="224" y="136">M</text><text x="30" y="160">N</text><text x="165" y="55">P</text></g>
-      </svg>
+    <form class="cube-task" autocomplete="off">
+      <figure class="cube-figure">
+        <svg viewBox="0 0 284 290" role="img" aria-labelledby="cube-title cube-desc">
+          <title id="cube-title">Куб и три заданные середины рёбер</title>
+          <desc id="cube-desc">M на BB₁, N на DD₁, P на A₁B₁. Три скрытых ребра сходятся в точке A. Видны верхняя грань и две боковые грани у ребра CC₁.</desc>
+          <defs>
+            <!-- A = (110,159). Projected basis AB = (128,46), AD = (-65,56), AA₁ = (0,-120). -->
+            <g id="cube-frame" stroke-width="2.2" stroke="#344d63" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path stroke="#778695" stroke-dasharray="4 5" d="M110 159 238 205 M110 159 45 215 M110 159V39"/>
+              <path d="M110 39 238 85 173 141 45 95Z M238 85V205L173 261 45 215V95 M173 141V261"/>
+              <path stroke-width="1.5" d="M160.2 256.4v-12L173 249"/>
+              <g stroke="none" fill="var(--ink)">
+                <text x="114" y="178">A</text><text x="246" y="213">B</text>
+                <text x="167" y="282">C</text><text x="22" y="225">D</text>
+                <text x="99" y="26">A₁</text><text x="244" y="89">B₁</text>
+                <text x="158" y="128">C₁</text><text x="16" y="97">D₁</text>
+              </g>
+            </g>
+            <g id="cube-givens" fill="var(--rust)" font-weight="700">
+              <circle cx="238" cy="145" r="5.3" stroke="white" stroke-width="1.6"/><text x="248" y="151">M</text>
+              <circle cx="45" cy="155" r="5.3" stroke="white" stroke-width="1.6"/><text x="18" y="161">N</text>
+              <circle cx="174" cy="62" r="5.3" stroke="white" stroke-width="1.6"/><text x="180" y="54">P</text>
+            </g>
+            <g id="cube-found" fill="var(--green)" font-weight="700">
+              <circle cx="77.5" cy="67" r="5.3" stroke="white" stroke-width="1.6"/><text x="54" y="61">Q</text>
+              <circle cx="109" cy="238" r="5.3" stroke="white" stroke-width="1.6"/><text x="91" y="255">R</text>
+              <circle cx="205.5" cy="233" r="5.3" stroke="white" stroke-width="1.6"/><text x="211" y="251">S</text>
+            </g>
+            <g id="cube-section" stroke="var(--green)" stroke-width="3.5" stroke-linecap="round" fill="none">
+              <path fill="#29ad83" fill-opacity=".22" stroke="none" d="M174 62 238 145 205.5 233 109 238 45 155 77.5 67Z"/>
+              <path stroke-dasharray="5 5" d="M174 62 238 145 M205.5 233 109 238 M45 155 77.5 67"/>
+              <path d="M238 145 205.5 233 M109 238 45 155 M77.5 67 174 62"/>
+            </g>
+          </defs>
+          <use href="#cube-frame"/>
+          <path class="auxiliary show-p-edge" d="M110 39 238 85"/>
+          <path class="trial hidden show-pn" d="M174 62 45 155"/>
+          <path class="trial hidden show-mn" d="M238 145 45 155"/>
+          <g class="show-pm">
+            <path class="auxiliary show-m-edge" d="M238 85V205"/>
+            <path class="side hidden" d="M174 62 238 145"/>
+            <path class="face show-top" d="M110 39 238 85 173 141 45 95Z"/>
+            <path class="face show-right" d="M238 85 173 141 173 261 238 205Z"/>
+            <g class="show-common">
+              <path class="face common-face" d="M110 39 238 85V205L110 159Z"/>
+              <path class="auxiliary hidden" d="M238 145 45 155"/>
+              <path class="auxiliary show-diagonal" d="M238 85 45 95"/>
+              <path class="trial show-bc" d="M238 85 173 141"/>
+              <path class="trial show-cd" d="M173 141 45 95"/>
+              <g class="show-q">
+                <path class="face show-next" d="M238 85 173 141 173 261 238 205Z"/>
+                <path class="side" d="M77.5 67 174 62"/>
+                <path class="side hidden" d="M45 155 77.5 67"/>
+                <use class="show-result" href="#cube-section"/>
+                <use href="#cube-found"/>
+              </g>
+            </g>
+          </g>
+          <use href="#cube-givens"/>
+        </svg>
+        <figcaption>Пунктиром показаны скрытые линии.</figcaption>
+      </figure>
+      <div class="cube-work">
+        <p class="lead">В кубе ABCDA₁B₁C₁D₁ точки <b>M, N, P</b> — середины рёбер BB₁, DD₁, A₁B₁ соответственно. Сколько сторон у сечения плоскостью MNP?</p>
+        <fieldset id="cube-first-step" class="cube-step">
+          <legend>1. Какие две точки можно соединить на одной грани?</legend>
+          <div class="cube-options" aria-live="polite">
+            <input type="radio" id="pair-pm" name="cube-face-pair" class="correct"><label for="pair-pm">P и M</label>
+            <p id="hint-pm"><strong>Верно.</strong> Проведите PM пунктиром. Первая сторона сечения лежит на скрытой грани.</p>
+            <input type="radio" id="pair-pn" name="cube-face-pair"><label for="pair-pn">P и N</label>
+            <p id="hint-pn">Отрезок PN проходит внутри куба. Ребро DD₁ с точкой N не входит ни в верхнюю грань, ни в грань ABB₁A₁. Найдите на одной из них вторую точку для P.</p>
+            <input type="radio" id="pair-mn" name="cube-face-pair"><label for="pair-mn">M и N</label>
+            <p id="hint-mn">BB₁ и DD₁ выходят из противоположных вершин основания. Середина MN окажется в центре куба. Проверьте, какое из этих рёбер встречается с A₁B₁.</p>
+          </div>
+          <details class="cue"><summary>Как найти грань?</summary>
+            <p>Начните с P. Обведите две грани, у которых есть ребро A₁B₁. На их границах ищите M или N.</p>
+          </details>
+        </fieldset>
+        <fieldset class="cube-step" id="cube-face">
+          <legend>2. Какой грани принадлежит PM?</legend>
+          <div class="cube-options face-options" aria-live="polite">
+            <input type="radio" id="face-top" name="face"><label for="face-top">A₁B₁C₁D₁</label>
+            <p>На верхней грани есть P, но M ниже B₁. Спуститесь по BB₁ и найдите грань, которая содержит и это ребро, и P.</p>
+            <input type="radio" id="face-common" name="face" class="correct"><label for="face-common">ABB₁A₁</label>
+            <p><strong>Верно.</strong> Рёбра A₁B₁ и BB₁ лежат на грани ABB₁A₁. Обе точки принадлежат и этой грани, и секущей плоскости. Поэтому PM — сторона сечения.</p>
+            <input type="radio" id="face-right" name="face"><label for="face-right">BCC₁B₁</label>
+            <p>Грань BCC₁B₁ содержит M, но её верхнее ребро — B₁C₁. Проследите от B₁ другое верхнее ребро, на котором лежит P.</p>
+          </div>
+          <details class="cue"><summary>Как проверить название?</summary>
+            <p>В названии грани должны встретиться оба конца ребра с M и оба конца ребра с P. Сравните эти вершины с каждым вариантом.</p>
+          </details>
+        </fieldset>
+        <fieldset class="cube-step" id="cube-parallel">
+          <legend>3. Где закончится сторона на верхней грани?</legend>
+          <p>Проведите через P прямую, параллельную MN. Какое ещё ребро верхней грани она пересечёт?</p>
+          <div class="cube-options" aria-live="polite">
+            <input type="radio" id="edge-bc" name="edge"><label for="edge-bc">B₁C₁</label>
+            <p>От P до B₁C₁ пришлось бы дойти до диагонали B₁D₁ или пересечь её. Проверьте, возможно ли это для прямой, параллельной B₁D₁.</p>
+            <input type="radio" id="edge-cd" name="edge"><label for="edge-cd">C₁D₁</label>
+            <p>Ребро C₁D₁ лежит в треугольнике B₁C₁D₁. Прямая через P параллельна B₁D₁ и туда не попадёт. Ищите вторую точку на границе треугольника A₁B₁D₁.</p>
+            <input type="radio" id="edge-ad" name="edge" class="correct"><label for="edge-ad">A₁D₁</label>
+            <p><strong>Верно.</strong> Назовём точку пересечения Q. Поскольку PQ ∥ MN ∥ B₁D₁ и P — середина A₁B₁, отрезок PQ — средняя линия треугольника A₁B₁D₁. Значит, Q — середина A₁D₁. Соедините Q с N на грани ADD₁A₁.</p>
+          </div>
+          <details class="cue"><summary>Почему берём направление MN?</summary>
+            <p>Перенесите M и N вверх на половину ребра. Получатся B₁ и D₁, поэтому MN ∥ B₁D₁. Через P в плоскости MNP и на верхней грани проходит одна и та же прямая этого направления. Найдите её в треугольнике A₁B₁D₁.</p>
+          </details>
+        </fieldset>
+        <fieldset class="cube-step" id="cube-count">
+          <legend>4. Сколько сторон у сечения?</legend>
+          <p>Середина MN — центр куба. Плоскость сечения проходит через него. При центральной симметрии P переходит в середину R ребра CD, а Q — в середину S ребра BC.</p>
+          <p>Замкните контур от M до N через новые точки. У каждой соседней пары должна быть общая грань.</p>
+          <div class="cube-options count-options" aria-live="polite">
+            <input type="radio" id="count-3" name="count"><label for="count-3">3</label>
+            <p>Три стороны уже проведены, но линия ещё не замкнута. MN проходит через центр. Найдите на грани BCC₁B₁ вторую точку для M.</p>
+            <input type="radio" id="count-4" name="count"><label for="count-4">4</label>
+            <p>Чтобы замкнуть контур четвёртой стороной, пришлось бы соединить M и N через центр куба. Пройдите от M к N по поверхности через обе точки нижнего основания.</p>
+            <input type="radio" id="count-5" name="count"><label for="count-5">5</label>
+            <p>Проверьте нижнюю грань ABCD. Какие две точки лежат на её рёбрах? Учтите и скрытую сторону между ними.</p>
+            <input type="radio" id="count-6" name="count" class="correct"><label for="count-6">6</label>
+            <p><strong>Да, это шестиугольник!</strong> Обойдите его по порядку P–M–S–R–N–Q–P. Отрезки PM, SR и NQ скрыты, остальные три видны.</p>
+          </div>
+          <details class="cue"><summary>Как не пропустить сторону?</summary>
+            <p>От M идите по грани BCC₁B₁ до следующей отметки. Каждый раз, когда пересекаете ребро, называйте новую грань. Дойдите так до N и проверьте весь контур.</p>
+          </details>
+        </fieldset>
+        <button class="reset" type="reset">Снять отметки</button>
+      </div>
+    </form>
+    <details class="cube-answer">
+      <summary>Открыть построение и ответ</summary>
+      <div class="cube-task">
+        <figure class="cube-figure">
+          <svg viewBox="0 0 284 290" role="img" aria-label="Граница P–M–S–R–N–Q–P. Отрезки PM, SR и NQ на скрытых гранях показаны пунктиром.">
+            <use href="#cube-frame"/><use href="#cube-section"/><use href="#cube-found"/><use href="#cube-givens"/>
+          </svg>
+          <figcaption>Сечение плоскостью MNP</figcaption>
+        </figure>
+        <div>
+          <ol>
+            <li>На грани ABB₁A₁ соедините P и M. Отрезок MN проходит через центр куба, поэтому стороной быть не может.</li>
+            <li>Точки M и N на одной высоте, поэтому MN ∥ B₁D₁. Прямая через P, параллельная MN, лежит и в плоскости MNP, и в верхней грани. В треугольнике A₁B₁D₁ она проходит через середину P стороны A₁B₁, значит, отсекает середину Q на A₁D₁. Соедините Q и N.</li>
+            <li>При симметрии относительно центра куба M и N меняются местами. Значит, центр лежит на MN и плоскость MNP переходит в себя. Образы P и Q — середины R и S рёбер CD и BC. Проведите MS, SR и RN.</li>
+          </ol>
+          <p><strong>Ответ — шестиугольник PMSRNQ.</strong> Каждая грань даёт одну сторону. Больше шести сторон получить нельзя, ведь пересечение плоскости с квадратной гранью даёт не более одного отрезка, если плоскости различны.</p>
+        </div>
+      </div>
+    </details>
+    <div class="model">
+      <p>Наклонная плоскость в модели перпендикулярна диагонали куба. Сдвигайте её к центру до <i>t</i> = 1,5. Сколько рёбер она пересекала в начале и сколько теперь?</p>
+      <a class="btn secondary" href="/trainers/discovery-workshop.html?topic=section">Продолжить задачу в 3D-модели →</a>
     </div>
-    <fieldset id="cube-first-step" class="cube-pair">
-      <legend>Какие две заданные точки можно соединить на одной грани?</legend>
-      <div class="cube-choice"><input type="radio" id="pair-pm" name="cube-face-pair" aria-describedby="hint-pm"><label for="pair-pm">P и M</label>
-        <p id="hint-pm"><strong>Верно.</strong> Обе точки лежат на грани ABB₁A₁. Проведите в тетради отрезок PM — это первая сторона сечения.</p></div>
-      <div class="cube-choice"><input type="radio" id="pair-pn" name="cube-face-pair" aria-describedby="hint-pn"><label for="pair-pn">P и N</label>
-        <p id="hint-pn">У ребра A₁B₁ две грани — верхняя и ABB₁A₁. Ребро DD₁, на котором лежит N, не принадлежит ни одной из них. Попробуйте другую пару.</p></div>
-      <div class="cube-choice"><input type="radio" id="pair-mn" name="cube-face-pair" aria-describedby="hint-mn"><label for="pair-mn">M и N</label>
-        <p id="hint-mn">Рёбра BB₁ и DD₁ находятся в противоположных углах основания. Отрезок MN проходит внутри куба. Попробуйте другую пару.</p></div>
-    </fieldset>
-    <div class="topic-actions"><a class="btn" href="/trainers/discovery-workshop.html?topic=section">Продолжить задачу в 3D-модели →</a></div>
+  </header>
+
+  <section class="transfer" aria-labelledby="transfer-heading">
+    <h2 id="transfer-heading">Тот же куб, другие точки</h2>
+    <div class="cube-task">
+      <figure class="cube-figure">
+        <svg viewBox="0 0 284 290" role="img" aria-label="Вторая задача. M на BC, N на CD, P на DD₁.">
+          <use href="#cube-frame"/>
+          <path class="side hidden transfer-mn" d="M205.5 233 109 238"/>
+          <path class="side transfer-np" d="M109 238 45 155"/>
+          <path class="trial hidden transfer-mp" d="M205.5 233 45 155"/>
+          <g fill="var(--rust)" font-weight="700">
+            <circle cx="205.5" cy="233" r="5.3" stroke="white" stroke-width="1.6"/><text x="211" y="250">M</text>
+            <circle cx="109" cy="238" r="5.3" stroke="white" stroke-width="1.6"/><text x="91" y="255">N</text>
+            <circle cx="45" cy="155" r="5.3" stroke="white" stroke-width="1.6"/><text x="21" y="161">P</text>
+          </g>
+        </svg>
+      </figure>
+      <div class="cube-work">
+        <p class="lead">Ребро куба равно 6. Теперь M, N и P — середины рёбер <b>BC, CD и DD₁</b> соответственно.</p>
+        <fieldset class="cube-step">
+          <legend>Какой отрезок проходит внутри куба и не может быть стороной сечения?</legend>
+          <div class="cube-options" aria-live="polite">
+            <input type="radio" id="new-mn" name="new-pair"><label for="new-mn">MN</label>
+            <p>Теперь MN лежит на нижней грани ABCD. Пунктир означает, что она скрыта. Проверьте, есть ли общая грань у M и P.</p>
+            <input type="radio" id="new-mp" name="new-pair" class="correct"><label for="new-mp">MP</label>
+            <p><strong>Верно.</strong> У BC и DD₁ нет общей грани. MP проходит внутри куба, а MN и NP — стороны сечения. Назовите вслух грань для каждой стороны. Почему теперь можно провести MN?</p>
+            <input type="radio" id="new-np" name="new-pair"><label for="new-np">NP</label>
+            <p>Рёбра CD и DD₁ сходятся в D. Обведите грань CDD₁C₁, на которой лежит NP. Проверьте две оставшиеся пары.</p>
+          </div>
+          <details class="cue"><summary>С чего начать проверку?</summary>
+            <p>Для каждой пары назовите рёбра с точками. Проверьте, какие два ребра входят в одну грань. Буквы точек те же, но их положение изменилось.</p>
+          </details>
+        </fieldset>
+        <details class="explanation">
+          <summary>Сверить своё объяснение</summary>
+          <p>В первой задаче M и N лежали на противоположных рёбрах BB₁ и DD₁. Теперь они на рёбрах BC и CD одной грани ABCD, поэтому MN — сторона сечения. Точки N и P лежат на грани CDD₁C₁, значит, NP — ещё одна сторона.</p>
+        </details>
+        <a class="btn" href="/stereo-course/sections/#auth-metric-04">Достроить сечение и найти площадь →</a>
+      </div>
+    </div>
+  </section>
+
+  <article class="lesson-copy">
+    <h2>Материалы для урока</h2>
+    <ul>
+      <li><a href="worksheet.pdf">Скачать пятиминутку для печати (PDF)</a></li>
+      <li><a href="teacher.pdf">Построение и ответ для учителя (PDF)</a></li>
+      <li><a href="card.png">Карточка задачи для показа (PNG)</a></li>
+    </ul>
+    <p><a href="/stereo-course/sections/">Продолжить курс «Сечения с нуля»</a> · <a href="/lessons/">Занятия с Натальей Михайловной</a></p>
     <aside class="cube-invite" aria-label="Помощь преподавателя">
       <p>Готовый чертёж понятен, а первую линию провести трудно? На занятии я помогу найти её, а затем предложу похожую задачу для самостоятельной проверки.</p>
       <a href="/lessons/#contact">Обсудить стереометрию с Натальей Михайловной</a>
     </aside>
-  </header>
-  <article class="lesson-copy">
-    <section><h2>Проверьте гипотезу</h2>
-      <p>В модели движется плоскость, перпендикулярная пространственной диагонали. В начале виден треугольник. Постепенно сдвигайте плоскость к центру и считайте точки встречи с рёбрами. Значение <i>t</i> = 1,5 соответствует сечению через середины.</p>
-    </section>
-    <details class="cube-answer"><summary>Открыть построение и ответ</summary>
-      <ol>
-        <li>На грани ABB₁A₁ соедините P и M. Через P на верхней грани проведите прямую, параллельную MN. Она попадёт в середину Q ребра A₁D₁: ведь MN параллельна диагонали B₁D₁, а PQ — средняя линия треугольника A₁B₁D₁.</li>
-        <li>Середина отрезка MN — центр куба. При отражении относительно центра плоскость сечения переходит в себя. Точка P переходит в середину R ребра CD, а Q — в середину S ребра BC.</li>
-        <li>Соедините точки в порядке <strong>P–M–S–R–N–Q–P</strong>. Каждая сторона лежит на своей грани. Получился шестиугольник.</li>
-      </ol>
-      <p>У куба шесть граней, а сечение может получить от одной грани не больше одной стороны. Шесть — наибольшее возможное число сторон.</p>
-    </details>
-    <h2>Материалы для урока</h2>
-    <ul><li><a href="worksheet.pdf">Скачать пятиминутку для печати (PDF)</a></li><li><a href="teacher.pdf">Построение и ответ для учителя (PDF)</a></li><li><a href="card.png">Карточка задачи для показа (PNG)</a></li></ul>
-    <p><a href="/stereo-course/sections/">Продолжить курс «Сечения с нуля»</a> · <a href="/lessons/">Занятия с Натальей Михайловной</a></p>
   </article>
 </main>
 </body>
