@@ -91,6 +91,24 @@
   .dots span.ok{background:var(--ink)}
   .dots span.bad{background:var(--red);border-color:var(--red)}
   .bigscore{font:800 34px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink-strong)}
+  .prediction button[aria-pressed="true"],.group-row[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .prediction button,.group-row,.pool button{font-family:inherit;font-weight:600;font-size:16px;line-height:1.35;min-height:44px}
+  .group-row{display:flex;align-items:center;gap:6px;justify-content:space-between;width:100%;margin:6px 0}
+  .group-row strong{white-space:nowrap}
+  .pool{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}
+  .pool button{min-width:0;padding:5px 0;text-align:center;font-size:17px}
+  .pool small{display:block;font-size:12px}
+  .pool .placed{border-style:dashed;background:#edf1fb}
+  .point,.card,.plist>*{min-width:0;overflow-wrap:anywhere}
+  .moves{font-variant-numeric:tabular-nums}
+  @media(max-width:500px){
+    .wrap{padding:18px 10px 40px}
+    .card{padding:12px}
+    .point{padding:10px 8px}
+    .anatomy,.plist{grid-template-columns:minmax(0,1fr)}
+    .pool{grid-template-columns:repeat(4,1fr)}
+    .group-row{padding:8px}
+  }
   .view{display:none}
   .view.on{display:block}
 </style>
@@ -109,33 +127,44 @@
   <a class="back" href="../index.html">← Курс</a>
   <p class="eyebrow">задание 19 · развёрнутый ответ · 4 балла</p>
   <h1>Числа и их свойства</h1>
-  <p class="lede">Самая «нешкольная» задача варианта: здесь не подставляют в формулу, а ищут инвариант, строят пример и доказывают оценку. Три пункта — три разных жанра работы, и каждый оценивается отдельно.</p>
+  <p class="lede">Сначала поэкспериментируйте с числами на доске. Затем объясните, почему ваш вывод верен при любом выборе ходов.</p>
 
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-view="idea">Идея</button>
     <button class="tab" role="tab" aria-selected="false" data-view="tricks">Приёмы</button>
     <button class="tab" role="tab" aria-selected="false" data-view="tasks">Задачи</button>
-    <button class="tab" role="tab" aria-selected="false" data-view="drill">Дриллы и зачёт</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="drill">Тренировка и зачёт</button>
   </div>
 
   <!-- ИДЕЯ -->
   <section class="view on" id="view-idea">
     <div class="card">
-      <h2>Анатомия задачи 19</h2>
-      <div class="anatomy">
-        <div class="rule"><b>а) «Можно ли…?»</b> Почти всегда ответ «да». Ничего доказывать не нужно — предъявите один пример и проверьте его. Экономьте время: это самый дешёвый балл в задаче.</div>
-        <div class="rule"><b>б) Тот же вопрос, другое число.</b> Почти всегда ответ «нет». Значит, ищем инвариант: чётность, остаток при делении, оценку снизу. Ответ «нет» без доказательства не стоит ничего.</div>
-        <div class="rule"><b>в) «Наибольшее / наименьшее».</b> Две независимые половины: <i>оценка</i> — доказать, что больше не бывает, и <i>пример</i> — показать, что столько бывает. За каждую половину дают отдельный результат.</div>
+      <h2>Может ли в конце остаться тройка?</h2>
+      <p>На доске числа от 1 до 7. За ход выберите любые два числа. Вместо них появится модуль их разности. Например, вместо 2 и 7 получится 5. Играйте до одного числа.</p>
+      <div class="opts prediction" id="prediction" role="group" aria-label="Ваш прогноз">
+        <button class="opt" aria-pressed="false" data-guess="yes">Думаю, да</button>
+        <button class="opt" aria-pressed="false" data-guess="no">Думаю, нет</button>
+        <button class="opt" aria-pressed="false" data-guess="try">Сначала попробую</button>
       </div>
-      <p class="small muted" style="margin-top:12px">В критериях перечислены четыре результата: ответ в а), ответ в б), оценка в в), пример в в). Четыре результата — 4 балла, три — 3, два — 2, один — 1. Поэтому даже «не решил» почти всегда стоит 1–2 балла, если написать то, что видно сразу.</p>
+      <div class="board" id="board" role="group" aria-label="Числа на доске"></div>
+      <p class="liveinfo" id="boardInfo" role="status"></p>
+      <p class="row"><button class="btn ghost" id="boardUndo" disabled>Отменить ход</button><button class="btn ghost" id="boardReset">Начать заново</button></p>
+      <details class="support" id="boardProof">
+        <summary>Что сохраняется при любом ходе?</summary>
+        <p id="predictionResult"></p>
+        <p>Пусть a ≥ b. Вместо суммы двух чисел a + b остаётся a − b. Сумма на доске уменьшается на 2b, то есть на чётное число.</p>
+        <p>Изначально сумма равна 28. Она всегда чётная. В конце останется одно число, и оно тоже чётное. Значит, тройка невозможна.</p>
+        <p><b>Инвариант</b> — свойство, которое сохраняется при каждом ходе. Здесь это чётность суммы.</p>
+        <p><button class="btn" id="boardTransfer">А если начать с чисел от 1 до 10?</button></p>
+      </details>
     </div>
     <div class="card">
-      <h2>Инвариант: то, что не меняется</h2>
-      <p>На доске числа от 1 до 7. Выберите любые два — они заменятся модулем своей разности. Так до последнего числа. Следите за нижней строкой: сумма скачет, а вот её чётность…</p>
-      <div class="board" id="board"></div>
-      <p class="liveinfo" id="boardInfo"></p>
-      <p style="margin-top:12px"><button class="btn ghost" id="boardReset">Начать заново</button></p>
-      <p class="small muted" style="margin-top:10px">Почему так: |a − b| и a + b всегда одной чётности, поэтому каждый ход меняет сумму на чётное число. Чётность суммы — инвариант, и именно он отвечает на вопрос «а может ли получиться…».</p>
+      <h2>Как обосновать ответ</h2>
+      <div class="anatomy">
+        <div class="rule"><b>«Да, возможно».</b> Постройте один пример. Проверьте каждое условие задачи на этом примере.</div>
+        <div class="rule"><b>«Нет, невозможно».</b> Найдите причину, которая исключает все варианты. Даже десяти неудачных попыток для этого мало.</div>
+        <div class="rule"><b>«Каков максимум?»</b> Объясните, почему больше получить нельзя. Постройте пример, на котором граница достигается. Для минимума докажите, почему меньше получить нельзя, и тоже приведите пример.</div>
+      </div>
     </div>
   </section>
 
@@ -146,12 +175,12 @@
       <p class="small muted">Развернуть и проговорить своими словами. Почти любая задача 19 собирается из двух-трёх таких кирпичей.</p>
       <details class="support"><summary>Инвариант</summary><p>Спросите: что не меняется при разрешённой операции? Сумма, её чётность, остаток при делении на 3, количество нечётных чисел, произведение знаков. Если у начальной и требуемой конфигурации инварианты разные — ответ «нет», и это готовое доказательство.</p></details>
       <details class="support"><summary>Сумма цифр и остаток по модулю 9</summary><p>Число и сумма его цифр дают одинаковый остаток при делении на 9: N ≡ S(N) (mod 9). Отсюда: разность N − S(N) всегда делится на 9; число делится на 9 тогда и только тогда, когда делится его сумма цифр; при перестановке цифр остаток по модулю 9 не меняется.</p></details>
-      <details class="support"><summary>Оценка + пример</summary><p>В пункте в) нужны обе половины. Оценка: цепочка неравенств, доказывающая «больше нельзя». Пример: конкретный набор, на котором достигается. Ответ без примера — недоказанный ответ, пример без оценки — недоказанная максимальность.</p></details>
+      <details class="support"><summary>Оценка + пример</summary><p>Ищете максимум? Сначала ограничьте ответ сверху для всех допустимых случаев. Затем проверьте, можно ли достичь границы. Если подходящего примера нет, попробуйте усилить оценку.</p></details>
       <details class="support"><summary>Минимальная сумма различных чисел</summary><p>k различных натуральных чисел в сумме дают не меньше 1 + 2 + … + k = k(k + 1)/2. Главное неравенство всех задач про наборы: оно ограничивает и количество чисел, и величину наибольшего из них.</p></details>
-      <details class="support"><summary>Крайний элемент</summary><p>Посмотрите на наибольшее число набора. Группа, в которую оно попало, имеет сумму не меньше него; набор, в котором оно лежит, не короче его самого. Крайний элемент почти всегда даёт оценку в пункте в).</p></details>
+      <details class="support"><summary>Крайний элемент</summary><p>При разбиении натуральных чисел на группы с равными суммами найдите самое большое число. Сумма его группы не меньше этого числа. Значит, и сумма каждой другой группы не меньше него.</p></details>
       <details class="support"><summary>Чётность суммы и разности</summary><p>a + b и a − b всегда одной чётности. Отсюда: a² − b² = (a − b)(a + b) либо нечётно, либо делится на 4; сумма двух чисел чётна ровно тогда, когда они одной чётности.</p></details>
       <details class="support"><summary>Сумма подряд идущих чисел</summary><p>Сумма k подряд идущих натуральных чисел, начиная с a, равна ka + k(k − 1)/2. Удвоив: 2N = k(2a + k − 1), причём множители k и 2a + k − 1 разной чётности. Отсюда сразу видно, какие k возможны.</p></details>
-      <details class="support"><summary>Перебор после оценки</summary><p>Сначала сужаем диапазон неравенством (обычно до десятка вариантов), потом честно перебираем оставшееся. Перебор без оценки — не решение; оценка без перебора — не доведённое решение.</p></details>
+      <details class="support"><summary>Перебор после оценки</summary><p>Сначала сужаем диапазон неравенством (обычно до десятка вариантов), потом честно перебираем оставшееся. Объясните, почему рассмотрели все возможные случаи.</p></details>
     </div>
   </section>
 
@@ -167,10 +196,11 @@
       </div>
       <div id="tPoints"></div>
       <div class="card red">
-        <h3>Самооценка по критериям</h3>
-        <p class="small muted">Запишите все три пункта на бумаге, сверьтесь с разбором и поставьте балл, как поставил бы эксперт.</p>
+        <h3>Проверка письменного решения</h3>
+        <p class="small muted">Запишите решение на бумаге и сравните с разбором. Сколько из четырёх шагов вы обосновали самостоятельно?</p>
+        <ol id="selfSteps"><li>Обоснован ответ в пункте а).</li><li>Обоснован ответ в пункте б).</li><li id="selfReason"></li><li id="selfExample"></li></ol>
         <div class="selfrow" id="tSelf"></div>
-        <p class="crit">Считаются четыре результата: обоснованный ответ в а), обоснованный ответ в б), оценка в в), пример в в). 4 — верны все четыре · 3 — три · 2 — два · 1 — один · 0 — ни одного.</p>
+        <p class="crit">Это учебная самооценка. Тренажёр не выставляет экзаменационный балл за письменное решение.</p>
       </div>
     </div>
   </section>
@@ -179,7 +209,7 @@
   <section class="view" id="view-drill">
     <div class="card">
       <h2>Быстрые вопросы</h2>
-      <p class="small muted">Шесть типов реакций, из которых собираются пункты а) и б). Считать нужно в уме или на полях — большие числа здесь не встречаются.</p>
+      <p class="small muted">Выберите один из шести приёмов или решайте вперемешку. Если ответили неверно, попробуйте ещё раз или откройте разбор.</p>
       <div class="chips" id="drillChips"></div>
       <p id="dText" style="font-size:17px"></p>
       <div class="row" id="dNum">
@@ -350,7 +380,7 @@ var N19 = (function(){
         { id:"a", kind:"pred", prompt:"а) Существует ли N, для которого N − S(N) = 2025? Если да — введите пример такого N.",
           placeholder:"пример N", pred:"p1a",
           steps:[
-            "В пункте а) обосновывать нечего: достаточно предъявить одно число и проверить его.",
+            "Чтобы доказать существование, достаточно предъявить одно число и проверить равенство.",
             "Ищем N чуть больше 2025. Возьмём N = 2030: сумма цифр 2 + 0 + 3 + 0 = 5, и 2030 − 5 = 2025."
           ],
           ans:"Ответ: да. Например, N = 2030 (подойдёт любое число от 2030 до 2039)." },
@@ -415,12 +445,12 @@ var N19 = (function(){
       points:[
         { id:"a", kind:"yn", prompt:"а) Может ли наибольшее из этих чисел равняться 100?", answer:true,
           why:{ q:"Почему?", options:[
-            "Сумма равна 160, на девять остальных остаётся 60 — это не меньше минимальной суммы 1 + 2 + … + 9 = 45",
+            "Вместе с 100 можно взять числа от 1 до 8 и число 24. Их общая сумма с сотней равна 160",
             "100 меньше суммы 160, поэтому такое число возможно всегда",
             "Среднее 16 меньше 100, значит наибольшее может быть любым"], correct:0 },
           steps:[
             "Сумма всех десяти чисел равна 10 · 16 = 160.",
-            "Если наибольшее равно 100, то на остальные девять остаётся 60. Девять различных натуральных чисел дают в сумме не меньше 1 + 2 + … + 9 = 45, а 60 ≥ 45 — значит набор подобрать можно.",
+            "Если наибольшее равно 100, то на остальные девять остаётся 60. Девять различных натуральных чисел дают в сумме не меньше 1 + 2 + … + 9 = 45, а 60 − 45 = 15. Прибавим эти 15 к числу 9, сохранив остальные восемь чисел.",
             "Пример: 1, 2, 3, 4, 5, 6, 7, 8, 24, 100. Все числа различны, сумма равна 160."
           ],
           ans:"Ответ: да." },
@@ -449,12 +479,13 @@ var N19 = (function(){
       points:[
         { id:"a", kind:"yn", prompt:"а) Можно ли разбить их на 3 группы?", answer:true,
           why:{ q:"Почему?", options:[
-            "Сумма всех чисел равна 78, она делится на 3, и разбиение с суммой 26 в каждой группе существует",
+            "Можно объединить шесть пар по 13 в три группы по 26, взяв по две пары в каждую группу",
             "Количество чисел 12 делится на 3, поэтому группы равной суммы найдутся всегда",
             "Любой набор подряд идущих чисел разбивается на три равные группы"], correct:0 },
           steps:[
             "Сумма всех чисел равна 1 + 2 + … + 12 = 78, значит в каждой из трёх групп должно быть 78 : 3 = 26.",
-            "Пример: {12, 11, 3}, {10, 9, 7}, {8, 6, 5, 4, 2, 1} — суммы равны 26, 26 и 26."
+            "Попробуем получить 26 из двух одинаковых сумм. Соединим крайние числа в пары по 13, начиная с 1 + 12 и 2 + 11.",
+            "Объединим по две пары. Получатся группы {1, 12, 2, 11}, {3, 10, 4, 9}, {5, 8, 6, 7}. Сумма каждой равна 26. Все двенадцать чисел использованы по одному разу."
           ],
           ans:"Ответ: да." },
         { id:"b", kind:"yn", prompt:"б) Можно ли разбить их на 5 групп?", answer:false,
@@ -503,7 +534,8 @@ var N19 = (function(){
           steps:[
             "Пусть слагаемых k, первое равно a ≥ 1. Тогда 2025 = ka + k(k − 1)/2, то есть 4050 = k(2a + k − 1).",
             "Оценка. Из a ≥ 1 следует 2025 ≥ k + k(k − 1)/2 = k(k + 1)/2, значит k(k + 1) ≤ 4050 и k ≤ 63.",
-            "Число k должно делить 4050 = 2 · 3⁴ · 5². Наибольший делитель, не превосходящий 63, — это 54.",
+            "Число k должно делить 4050 = 2 · 3⁴ · 5². Проверим числа от 63 до 55. У 63 и 56 есть множитель 7, у 55 — 11. Числа 62, 61, 59, 58 и 57 содержат простые множители больше 5, а 60 делится на 4. Ни одно из них не делит 4050.",
+            "Зато 54 = 2 · 3³ делит 4050. Проверим, даёт ли этот делитель натуральное первое слагаемое.",
             "Проверка: 4050 : 54 = 75 = 2a + 53, откуда a = 11. Пример: 11 + 12 + … + 64 = 2025."
           ],
           ans:"Ответ: 54." }
@@ -515,7 +547,7 @@ var N19 = (function(){
         { id:"a", kind:"pred", prompt:"а) Является ли красивым число 2025? Если да — введите большее из двух чисел, квадраты которых вы возьмёте.",
           placeholder:"большее число", pred:"p6a",
           steps:[
-            "Разность квадратов соседних чисел даёт любое нечётное число: (n + 1)² − n² = 2n + 1.",
+            "Разность квадратов соседних натуральных чисел даёт любое нечётное число начиная с 3, ведь (n + 1)² − n² = 2n + 1 при n ≥ 1.",
             "2025 = 2 · 1012 + 1, поэтому 2025 = 1013² − 1012². Годятся и другие пары, например 205² − 200² = 42025 − 40000 = 2025."
           ],
           ans:"Ответ: да, например 2025 = 1013² − 1012²." },
@@ -588,41 +620,179 @@ if (typeof module !== "undefined") module.exports = N19;
     });
   });
 
-  /* ---------- доска на вкладке «Идея» ---------- */
-  var boardNums = [1,2,3,4,5,6,7], sel = -1;
-  function renderBoard(){
-    var host = document.getElementById("board");
-    host.innerHTML = "";
-    boardNums.forEach(function(v, i){
-      var b = document.createElement("button");
-      b.textContent = v;
-      b.setAttribute("aria-pressed", sel === i ? "true" : "false");
-      b.addEventListener("click", function(){
-        if (boardNums.length === 1) return;
-        if (sel === -1){ sel = i; }
-        else if (sel === i){ sel = -1; }
-        else {
-          var res = Math.abs(boardNums[sel] - boardNums[i]);
-          var keep = boardNums.filter(function(_, j){ return j !== sel && j !== i; });
-          keep.push(res);
-          boardNums = keep; sel = -1;
-        }
-        renderBoard();
-      });
-      host.appendChild(b);
-    });
-    var S = boardNums.reduce(function(a, b){ return a + b; }, 0);
-    var info = document.getElementById("boardInfo");
-    if (boardNums.length === 1){
-      info.textContent = "Осталось число " + boardNums[0] + " — чётное. Иначе и быть не могло: сумма 1 + 2 + … + 7 = 28 чётна, а её чётность не менялась ни разу.";
-    } else {
-      info.textContent = "чисел на доске: " + boardNums.length + " · сумма: " + S + " — " + (S % 2 ? "нечётная" : "чётная");
-    }
+  function feedback(fb, type, message){
+    fb.className = "feedback on " + type;
+    fb.textContent = message;
   }
-  document.getElementById("boardReset").addEventListener("click", function(){
-    boardNums = [1,2,3,4,5,6,7]; sel = -1; renderBoard();
+
+  /* История хранит состояние до хода, чтобы можно было исправить любой выбор пары. */
+  function differenceBoard(host, n, info, undo, reset, update){
+    var numbers, selected, history;
+    function start(){
+      numbers = Array.from({length:n}, function(_, i){ return i+1; });
+      selected = -1;
+      history = [];
+      draw();
+    }
+    function draw(){
+      host.replaceChildren();
+      numbers.forEach(function(value, i){
+        var button = document.createElement("button");
+        button.textContent = value;
+        button.disabled = numbers.length === 1;
+        button.setAttribute("aria-pressed", String(selected === i));
+        button.onclick = function(){
+          if (selected < 0 || selected === i){
+            selected = selected === i ? -1 : i;
+            button.setAttribute("aria-pressed", String(selected === i));
+            return;
+          }
+          var a = numbers[selected], b = numbers[i], diff = Math.abs(a-b);
+          history.push({before:numbers, move:"|" + a + " − " + b + "| = " + diff});
+          numbers = numbers.filter(function(_, k){ return k !== selected && k !== i; });
+          numbers.push(diff);
+          selected = -1;
+          draw();
+          (numbers.length > 1 ? host.firstChild : undo).focus({preventScroll:true});
+        };
+        host.appendChild(button);
+      });
+      undo.disabled = !history.length;
+      var total = numbers.reduce(function(a,b){ return a+b; }, 0);
+      var last = history.length ? history[history.length-1].move + ". " : "";
+      info.textContent = last + (numbers.length === 1 ? "Осталось " + numbers[0] + "." :
+        "Сумма " + total + " · " + (total % 2 ? "нечётная" : "чётная"));
+      update(numbers, history);
+    }
+    undo.onclick = function(){
+      if (!history.length) return;
+      numbers = history.pop().before;
+      selected = -1;
+      draw();
+    };
+    reset.onclick = start;
+    start();
+  }
+
+  var proof = document.getElementById("boardProof");
+  var prediction = document.querySelectorAll("#prediction button");
+  var forecast = document.getElementById("predictionResult");
+  prediction.forEach(function(button){
+    button.onclick = function(){
+      prediction.forEach(function(b){ b.setAttribute("aria-pressed", String(b === button)); });
+      forecast.textContent = {
+        yes:"Проверим, что мешает получить 3.",
+        no:"Прогноз верен. Почему это гарантировано при любом выборе чисел?",
+        try:"Объясним результат для всех возможных ходов."
+      }[button.dataset.guess];
+    };
   });
-  renderBoard();
+  differenceBoard(document.getElementById("board"), 7, document.getElementById("boardInfo"),
+    document.getElementById("boardUndo"), document.getElementById("boardReset"), function(nums, history){
+      if (!history.length){
+        prediction.forEach(function(b){ b.setAttribute("aria-pressed", "false"); });
+        forecast.textContent = "";
+        proof.open = false;
+      }
+      if (history.length === 2 || nums.length === 1) proof.open = true;
+    });
+  document.getElementById("boardTransfer").onclick = function(){
+    document.querySelector('[data-view="tasks"]').click();
+    openTask(N19.PROBLEMS.find(function(task){ return task.id === "p2"; }));
+  };
+
+  function buildFive(box, fb, done){
+    var game = document.createElement("div");
+    game.innerHTML = '<p>Выберите два числа для каждого хода. Цель — оставить на доске только пятёрку.</p>' +
+      '<div class="board" id="boardTen" role="group" aria-label="Доска от 1 до 10"></div>' +
+      '<p class="liveinfo" role="status"></p><p class="row"><button class="btn ghost undo">Отменить ход</button>' +
+      '<button class="btn ghost reset">Начать заново</button></p>' +
+      '<details class="support"><summary>Мои ходы</summary><ol class="moves"></ol></details>';
+    box.appendChild(game);
+    var moves = game.querySelector(".moves");
+    differenceBoard(game.querySelector(".board"), 10, game.querySelector(".liveinfo"),
+      game.querySelector(".undo"), game.querySelector(".reset"), function(nums, history){
+        moves.replaceChildren();
+        history.forEach(function(step){
+          var li = document.createElement("li");
+          li.textContent = step.move;
+          moves.appendChild(li);
+        });
+        fb.className = "feedback";
+        if (nums.length === 1 && nums[0] === 5){
+          feedback(fb, "ok", "Да! Пятёрка осталась после девяти ходов. В разделе «Мои ходы» готов ваш пример. Перенесите его в тетрадь.");
+          moves.parentNode.open = true;
+          done();
+        } else if (nums.length === 1){
+          feedback(fb, "hint", "Этот путь дал " + nums[0] + ". Попробуйте сохранить 5, а остальные числа объединить в пары с одинаковыми разностями. Две равные разности дадут ноль.");
+        } else if (Math.max.apply(null, nums) < 5){
+          feedback(fb, "hint", "Все числа стали меньше 5. Модуль разности двух неотрицательных чисел не превышает большего. Отмените последний ход.");
+        }
+      });
+  }
+
+  function buildGroups(box, fb, done){
+    var game = document.createElement("div");
+    game.innerHTML = '<p>Выберите группу и нажмите на числа. Повторное нажатие убирает число из этой группы. Сумма всех чисел равна 78, поэтому каждой группе нужно 26.</p>' +
+      '<div class="groups" role="group" aria-label="Куда положить число"></div><div class="pool"></div>' +
+      '<div class="row"><button class="btn check">Проверить группы</button><button class="btn ghost reset">Очистить</button></div>';
+    box.appendChild(game);
+    var chosen = 0, assignment = Array(12).fill(-1), sums;
+    var labels = ["А","Б","В"];
+    var rows = labels.map(function(label, i){
+      var row = document.createElement("button");
+      row.className = "opt group-row";
+      row.innerHTML = "<span></span><strong></strong>";
+      row.onclick = function(){ chosen = i; draw(); };
+      game.querySelector(".groups").appendChild(row);
+      return row;
+    });
+    var tiles = assignment.map(function(_, i){
+      var tile = document.createElement("button");
+      tile.className = "opt";
+      tile.innerHTML = (i+1) + "<small></small>";
+      tile.onclick = function(){
+        assignment[i] = assignment[i] === chosen ? -1 : chosen;
+        draw();
+        if (sums[chosen] > 26) feedback(fb, "hint", "В группе " + labels[chosen] + " сумма больше 26 на " + (sums[chosen]-26) + ". Уберите число или перенесите его в другую группу.");
+        else if (sums.every(function(v){ return v === 26; })) check();
+      };
+      game.querySelector(".pool").appendChild(tile);
+      return tile;
+    });
+    function draw(){
+      fb.className = "feedback";
+      sums = [0,0,0];
+      var sets = [[],[],[]];
+      assignment.forEach(function(g, i){
+        var tile = tiles[i];
+        tile.classList.toggle("placed", g >= 0);
+        tile.querySelector("small").textContent = g < 0 ? "·" : labels[g];
+        tile.setAttribute("aria-label", (i+1) + (g < 0 ? ", свободно" : ", группа " + labels[g]));
+        if (g >= 0){ sums[g] += i+1; sets[g].push(i+1); }
+      });
+      rows.forEach(function(row,i){
+        row.setAttribute("aria-pressed", String(chosen === i));
+        row.firstChild.textContent = labels[i] + " · " + (sets[i].join(" + ") || "пусто");
+        row.lastChild.textContent = sums[i] + " / 26";
+      });
+    }
+    function check(){
+      var over = sums.findIndex(function(v){ return v > 26; });
+      var free = assignment.filter(function(v){ return v < 0; }).length;
+      if (over >= 0) feedback(fb, "hint", "В группе " + labels[over] + " сумма " + sums[over] + ". Нужно уменьшить её на " + (sums[over]-26) + ". Попробуйте переложить одно или несколько чисел.");
+      else if (free) {
+        var i = sums.findIndex(function(v){ return v < 26; });
+        feedback(fb, "hint", "Осталось распределить чисел — " + free + ". В группе " + labels[i] + " до 26 не хватает " + (26-sums[i]) + ". Попробуйте объединить наименьшее и наибольшее свободные числа.");
+      } else {
+        feedback(fb, "ok", "Да! Каждое число использовано один раз. Все три суммы равны 26. Запишите свои группы как доказательство.");
+        done();
+      }
+    }
+    game.querySelector(".check").onclick = check;
+    game.querySelector(".reset").onclick = function(){ assignment.fill(-1); chosen = 0; draw(); };
+    draw();
+  }
 
   /* ---------- список задач ---------- */
   var listHost = document.getElementById("taskList");
@@ -669,13 +839,40 @@ if (typeof module !== "undefined") module.exports = N19;
 
       var fb = document.createElement("div");
       fb.className = "feedback";
+      fb.setAttribute("role", "status");
+
+      function pointHint(){
+        var hints = {
+          p1a:"Вычтите сумму цифр вашего числа из самого числа. Результат должен равняться 2025.",
+          p1b:"Сравните остатки числа и суммы его цифр при делении на 9. Делится ли 2026 на 9?",
+          p1c:"Что изменится в разности, если увеличить последнюю цифру на 1 без перехода через десяток?",
+          p2a:"Сумма в начале равна 55. Может ли один ход изменить её чётность?",
+          p2c:"Может ли разность вырасти больше 10? Проверьте ещё и чётность результата.",
+          p3a:"На девять чисел осталось 60. Попробуйте взять первые восемь натуральных чисел и вычислить девятое.",
+          p3b:"Сколько останется из 160 после вычитания 116? Сравните с суммой от 1 до 9.",
+          p3c:"Минимизируйте сумму остальных девяти различных натуральных чисел.",
+          p4b:"При равных целых суммах 78 должно делиться на число групп. Проверьте делимость на 5.",
+          p4c:"Сумма группы с числом 12 не меньше 12. Сколько таких групп поместится в 78?",
+          p5a:"Какое число должно оказаться в середине пятёрки? Разделите 2025 на 5.",
+          p5b:"Сколько среди четырёх соседних чисел нечётных? Какой будет чётность суммы?",
+          p5c:"Даже при начале с 1 сумма не должна превосходить 2025. Затем проверьте, делит ли количество слагаемых число 4050.",
+          p6a:"Вычтите 2025 из квадрата введённого числа. Должен получиться квадрат положительного целого числа.",
+          p6b:"Сравните чётность множителей a − b и a + b. Если оба чётны, делится ли их произведение на 4?",
+          p6c:"Отдельно проверьте 1 и 4. Можно ли использовать ноль по условию?"
+        };
+        return hints[cur.id + pt.id];
+      }
 
       function markSolved(){
         save(function(s){ (s.tasks[cur.id] = s.tasks[cur.id] || {})[pt.id] = true; });
         box.classList.add("solved");
       }
 
-      if (pt.kind === "yn"){
+      if (cur.id === "p4" && pt.id === "a"){
+        buildGroups(box, fb, markSolved);
+      } else if (cur.id === "p2" && pt.id === "b"){
+        buildFive(box, fb, markSolved);
+      } else if (pt.kind === "yn"){
         var row = document.createElement("div");
         row.className = "opts";
         [["Да", true], ["Нет", false]].forEach(function(o){
@@ -690,7 +887,7 @@ if (typeof module !== "undefined") module.exports = N19;
               row.querySelectorAll(".opt").forEach(function(x){ x.disabled = true; });
               if (pt.why){
                 fb.className = "feedback on hint";
-                fb.textContent = "Ответ верный. Осталось назвать причину — она и есть доказательство.";
+                fb.textContent = "Ответ верный. Выберите обоснование и запишите его своими словами.";
                 askWhy();
               } else {
                 fb.className = "feedback on ok"; fb.textContent = "Верно.";
@@ -699,7 +896,7 @@ if (typeof module !== "undefined") module.exports = N19;
             } else {
               b.classList.add("bad");
               fb.className = "feedback on bad";
-              fb.textContent = "Пока нет. Загляните в приёмы или раскройте разбор.";
+              fb.textContent = pointHint();
             }
           });
           row.appendChild(b);
@@ -725,7 +922,7 @@ if (typeof module !== "undefined") module.exports = N19;
           fb.className = "feedback on " + (ok ? "ok" : "bad");
           fb.textContent = ok
             ? (pt.kind === "pred" ? "Верно — пример подходит." : "Верно.")
-            : "Пока нет. Раскройте разбор по шагам.";
+            : pointHint();
           if (ok) markSolved();
         }
         btn.addEventListener("click", check);
@@ -754,12 +951,12 @@ if (typeof module !== "undefined") module.exports = N19;
               b.classList.add("ok");
               opts.querySelectorAll(".opt").forEach(function(x){ x.disabled = true; });
               fb.className = "feedback on ok";
-              fb.textContent = "Точно. Пункт засчитан.";
+              fb.textContent = "Верно. Теперь запишите обоснование самостоятельно.";
               markSolved();
             } else {
               b.classList.add("bad");
               fb.className = "feedback on bad";
-              fb.textContent = "Это не доказательство. Посмотрите разбор.";
+              fb.textContent = pointHint();
             }
           });
           opts.appendChild(b);
@@ -815,6 +1012,12 @@ if (typeof module !== "undefined") module.exports = N19;
   function renderSelf(){
     var host = document.getElementById("tSelf");
     host.innerHTML = "";
+    var checks = {
+      p1:["В пункте в) ограничен диапазон N и найдены все подходящие числа.", "Проверено наибольшее из найденных чисел."],
+      p6:["В пункте в) объяснено, какие числа подходят и почему исключены остальные.", "Перечислены и подсчитаны все подходящие числа от 1 до 20."]
+    }[cur.id] || ["В пункте в) доказано, что больше получить нельзя.", "Построен и проверен пример достижения максимума."];
+    document.getElementById("selfReason").textContent = checks[0];
+    document.getElementById("selfExample").textContent = checks[1];
     var chosen = ((st().tasks || {})[cur.id] || {}).self;
     for (var i = 0; i <= 4; i++)(function(i){
       var b = document.createElement("button");

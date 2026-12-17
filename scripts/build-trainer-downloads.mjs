@@ -145,6 +145,11 @@ function inlineTrainerAssets(html, entry) {
     if (key === "/trainers/learning-bridge.js" || key === "/trainers/oge-learning.js") return "";
     if (!sources.has(key)) return tag;
     used.add(key);
+    // Some classic scripts must run before an inline register() call.
+    if (entry.inlineInPlace) {
+      if (/\s(?:async|defer|type|integrity)\b/i.test(tag)) throw new Error(`Expected a blocking classic script: ${tag}`);
+      return `<script data-inline-source="${key}">\n${sources.get(key).replace(/<\/script/gi, "<\\/script")}\n</script>`;
+    }
     return "";
   });
   // Removed indented tags must not leave whitespace-only lines in generated HTML.
@@ -159,7 +164,7 @@ function inlineTrainerAssets(html, entry) {
   for (const key of sources.keys()) {
     if (!used.has(key)) throw new Error(`Inline asset is not referenced by ${entry.sourceHtml}: ${key}`);
   }
-  const scripts = entry.inlineAssets.filter(key => key.endsWith(".js")).map(key =>
+  const scripts = entry.inlineAssets.filter(key => !entry.inlineInPlace && key.endsWith(".js")).map(key =>
     `<script data-inline-source="${key}">\n${sources.get(key).replace(/<\/script/gi, "<\\/script")}\n</script>`
   ).join("\n");
   html = html.replace(/<\/body>/i, () => `${scripts}\n</body>`);

@@ -1,0 +1,69 @@
+{
+  "base": "80ca03e233b9130e4b04e2f66cde555a3f34d006",
+  "files": {
+    "stereo-course/textbook/assets/engine.js": {
+      "before": "f12b6f87a4bdf2a440becd420a39b2260926dd1239f586663f52100e2adb3de5",
+      "after": "2fd65d37fecc61464afb5963b75a946da9e6b464e3ad3db2925f24de46b9db5d",
+      "operations": [
+        [
+          " const early=options.earlyCourse?.create({doc,catalog,available,open,home,storage,math:{classifyAnswer}})||null;\n",
+          " // Keep the scene viewer's reviewed set separate from the self-study collection.\n const reader=options.reader?.create({data:options.study,catalog,storage,math:{numericAnswer,classifyAnswer},open,home,paragraphFor});\n const published=id=>available.has(id)||!!reader?.cards.has(id);\n const display=entry=>reader?.cards.has(entry.id)?{...entry,title:reader.cards.get(entry.id).heading}:entry;\n const early=options.earlyCourse?.create({doc,catalog,available,open,home,storage,math:{classifyAnswer},reader})||null;\n"
+        ],
+        [
+          "  if(destroyed||locked)return false;const lesson=available.get(id);if(!lesson){status('Этот материал ещё не прошёл все проверки.');return false;}\n",
+          "  if(destroyed||locked)return false;const lesson=available.get(id)||reader?.cards.get(id);if(!lesson){status('Этот материал ещё не прошёл все проверки.');return false;}\n"
+        ],
+        [
+          "",
+          "  }\n  reader?.close();\n  if(reader?.cards.has(id)){\n   destroyScene();if(navigation)root.after(navigation);current=null;state=null;\n   win.history?.replaceState(null,'','#'+id);\n   reader.show(view,id);\n   return true;\n"
+        ],
+        [
+          " function home(){if(destroyed||locked)return;destroyScene();if(navigation)root.before(navigation);current=null;state=null;view.replaceChildren();win.history?.replaceState(null,'',win.location.pathname+win.location.search);\n",
+          " function home(){if(destroyed||locked)return;reader?.close();destroyScene();if(navigation)root.before(navigation);current=null;state=null;view.replaceChildren();win.history?.replaceState(null,'',win.location.pathname+win.location.search);\n"
+        ],
+        [
+          "   view.append(el('p','В учебнике учтено задач: '+coverage.exercises+'; пунктов теории: '+coverage.theoryPoints+(coverage.selfchecks?'; вопросов самопроверки: '+coverage.selfchecks:'')+(coverage.appendices?'; приложений: '+coverage.appendices:'')+'. Полностью доступны задачи: '+coverage.availableExercises+'; пункты теории: '+coverage.availableTheoryPoints+(coverage.availableSelfchecks?'; вопросы самопроверки: '+coverage.availableSelfchecks:'')+'.'),el('p','Доступно разборов и частей задач: '+coverage.available+'. Остальные материалы готовятся.'));\n",
+          "   if(reader){\n    view.append(el('p','В книге '+coverage.exercises+' задач, '+coverage.theoryPoints+' пунктов теории, '+coverage.selfchecks+' вопросов для самопроверки и '+coverage.appendices+' приложения. Выбери номер или тему.'));\n   }else view.append(el('p','В учебнике учтено задач: '+coverage.exercises+'; пунктов теории: '+coverage.theoryPoints+(coverage.selfchecks?'; вопросов самопроверки: '+coverage.selfchecks:'')+(coverage.appendices?'; приложений: '+coverage.appendices:'')+'. Полностью доступны задачи: '+coverage.availableExercises+'; пункты теории: '+coverage.availableTheoryPoints+(coverage.availableSelfchecks?'; вопросы самопроверки: '+coverage.availableSelfchecks:'')+'.'),el('p','Доступно разборов и частей задач: '+coverage.available+'. Остальные материалы готовятся.'));\n"
+        ],
+        [
+          "   const filtered=catalog.entries.filter(entry=>{const s=entry.source;if(kind.value&&entry.kind!==kind.value||collection.value&&s.collection!==collection.value||chapter.value&&s.chapter!==chapter.value||paragraph.value&&paragraphFor(s)?.key!==paragraph.value)return false;if(!q)return true;if(number)return (entry.kind==='theory'?s.point:s.exercise)===number;return [entry.title,s.exercise,s.point,s.subpart,s.chapter,collectionNames[s.collection],s.examTask?'ЕГЭ '+s.examTask:'',companionIdentity(s),companionLocation(s)].filter(Boolean).join(' ').toLocaleLowerCase('ru').replace(/ё/g,'е').includes(q);});\n   const ready=filtered.filter(entry=>available.has(entry.id)),pending=filtered.filter(entry=>!available.has(entry.id)),groups=new Map();for(const entry of pending){const group=sourceGroup(entry);if(!groups.has(group))groups.set(group,[]);groups.get(group).push(entry);}\n",
+          "   const filtered=catalog.entries.filter(entry=>{const s=entry.source;if(kind.value&&entry.kind!==kind.value||collection.value&&s.collection!==collection.value||chapter.value&&s.chapter!==chapter.value||paragraph.value&&paragraphFor(s)?.key!==paragraph.value)return false;if(!q)return true;if(number)return (entry.kind==='theory'?s.point:s.exercise)===number;if(reader&&/^с(?:тр)?\\.?(?:\\s*)\\d+$/u.test(q))return s.printedPages.includes(Number(q.match(/\\d+/)[0]));return [entry.title,display(entry).title,s.exercise,s.point,s.subpart,s.chapter,collectionNames[s.collection],s.examTask?'ЕГЭ '+s.examTask:'',companionIdentity(s),companionLocation(s)].filter(Boolean).join(' ').toLocaleLowerCase('ru').replace(/ё/g,'е').includes(q);});\n   const ready=filtered.filter(entry=>published(entry.id)).map(display),pending=filtered.filter(entry=>!published(entry.id)),groups=new Map();for(const entry of pending){const group=sourceGroup(entry);if(!groups.has(group))groups.set(group,[]);groups.get(group).push(entry);}\n"
+        ],
+        [
+          "   results.append(el('p','Найдено карточек: '+filtered.length+'. Доступно: '+ready.length+'. Ещё готовятся: '+pending.length+'.'));\n",
+          "   if(reader&&!pending.length)results.append(el('p',ready.length?'Найдено материалов — '+ready.length:'Попробуй другой номер или убери один из фильтров.'));\n   else results.append(el('p','Найдено карточек: '+filtered.length+'. Доступно: '+ready.length+'. Ещё готовятся: '+pending.length+'.'));\n"
+        ],
+        [
+          "   for(const entry of ready.slice(readyPage*24,(readyPage+1)*24)){const article=el('article'),button=el('button',entry.title,{type:'button','data-lesson':entry.id});button.addEventListener('click',()=>open(entry.id));article.append(companionNode(entry),button);readySection.append(article);}pager(readySection,ready.length,readyPage,page=>{readyPage=page;renderResults();});results.append(readySection);\n",
+          "   for(const entry of ready.slice(readyPage*24,(readyPage+1)*24)){const article=el('article'),button=el('button',entry.title,{type:'button','data-lesson':entry.id});button.addEventListener('click',()=>open(entry.id));article.append(companionNode(entry),button);if(reader?.cards.has(entry.id))article.append(el('small','С. '+entry.source.printedPages[0]+' · Разбор по шагам'));readySection.append(article);}pager(readySection,ready.length,readyPage,page=>{readyPage=page;renderResults();});results.append(readySection);\n"
+        ],
+        [
+          " win.addEventListener('storage',onStorage);const start=win.location.hash.slice(1);if(start&&available.has(start))open(start);else home();\n return {open,home,coverage,issues,destroy(){destroyed=true;catalogReturn=null;destroyScene();if(navigation)root.before(navigation);root.classList.remove('textbook-reading');win.removeEventListener('storage',onStorage);root.replaceChildren();}};\n",
+          " win.addEventListener('storage',onStorage);const start=win.location.hash.slice(1);if(start&&published(start))open(start);else home();\n return {open,home,coverage,issues,destroy(){destroyed=true;catalogReturn=null;reader?.close();destroyScene();if(navigation)root.before(navigation);root.classList.remove('textbook-reading');win.removeEventListener('storage',onStorage);root.replaceChildren();}};\n"
+        ]
+      ]
+    },
+    "stereo-course/textbook/index.html": {
+      "before": "52f253621a0e2243ee88cc948cbd9c34ea149bafe20a07ddb55c11ad22f7a9c9",
+      "after": "47daf4ec37bb7d088b81d27bc903c0354c412963d1dc7177b0f843d925c3b7b9",
+      "operations": [
+        [
+          "",
+          "<link rel=\"stylesheet\" href=\"../reader/reader.css?v=20261215\">\n"
+        ],
+        [
+          "</head><body><details class=\"textbook-navigation\"><summary>Другие курсы</summary><nav class=\"course-nav\"><a href=\"../\">Курсы геометрии</a><a href=\"/topics/sechenie-kuba/\">Задача о сечении куба</a><a href=\"/ege-profil/atanasyan-10-11/\">К профильной математике</a></nav></details>\n",
+          "</head><body><details class=\"textbook-navigation\"><summary>Другие курсы</summary><nav class=\"course-nav\"><a href=\"../\">Курсы геометрии</a><a href=\"../pogorelov-10-11/\">Погорелов 10–11</a><a href=\"/topics/sechenie-kuba/\">Задача о сечении куба</a><a href=\"/ege-profil/atanasyan-10-11/\">К профильной математике</a></nav></details>\n"
+        ],
+        [
+          "<script src=\"../assets/math-text.js\"></script><script src=\"../assets/task-scene-viewer.js\"></script><script src=\"assets/early-practice-data.js?v=20261201b\"></script><script src=\"assets/early-practice.js?v=20261201b\"></script><script src=\"assets/early-course.js?v=20261201b\"></script><script src=\"assets/engine.js?v=20261201b\"></script>\n",
+          "<script src=\"../assets/math-text.js\"></script><script src=\"../assets/task-scene-viewer.js\"></script><script src=\"assets/early-practice-data.js?v=20261201b\"></script><script src=\"assets/early-practice.js?v=20261201b\"></script><script src=\"assets/early-course.js?v=20261215\"></script><script src=\"assets/engine.js?v=20261215\"></script>\n<script src=\"../reader/reader.js?v=20261215\"></script>\n<script src=\"../reader/figures.js?v=20261215\"></script>\n<script src=\"../reader/extra.js?v=20261215\"></script>\n<script src=\"../reader/scenes.js?v=20261215\"></script>\n"
+        ],
+        [
+          "fetch('data/course.json',{cache:'no-cache'}).then(response=>{if(!response.ok)throw Error('Не удалось загрузить курс');return response.json();}).then(bundle=>{\n window.textbookApp=StereoTextbook.createApp(textbookRoot,{...bundle,earlyCourse:window.AtanasyanEarly});\n",
+          "async function loadBook(url){\n const response=await fetch(url,{cache:'no-cache'});\n if(!response.ok)throw Error('Не удалось загрузить курс');\n return response.json();\n}\nPromise.all([loadBook('data/course.json'),loadBook('../reader/atanasyan.json').catch(()=>null)]).then(([bundle,study])=>{\n window.textbookApp=StereoTextbook.createApp(textbookRoot,{...bundle,earlyCourse:window.AtanasyanEarly,reader:study&&window.BookReader,study});\n window.addEventListener('hashchange',()=>{\n  const id=location.hash.slice(1);\n  if(id)window.textbookApp.open(id);\n  else window.textbookApp.home();\n });\n if(!study||!window.BookReader)textbookRoot.prepend(Object.assign(document.createElement('p'),{textContent:'Часть разборов не загрузилась. Обнови страницу, чтобы открыть их.'}));\n"
+        ]
+      ]
+    }
+  }
+}

@@ -42,7 +42,7 @@ button{max-width:100%;white-space:normal}
 
 /* #384: reserve the first viewport for the complete problem and its drawing.
    Viewer widths, zoom, SVG minimum heights and label sizing stay unchanged. */
-.course-nav:has(+ #textbook-app .textbook-lesson-header){padding-block:.35rem;gap:.2rem 1.5rem}
+.course-nav:has(~ #textbook-app .textbook-lesson-header){padding-block:.35rem;gap:.2rem 1.5rem}
 .textbook-lesson-header{margin:.35rem 0 .65rem}
 .textbook-lesson-header>button{padding:.4rem .7rem}
 .textbook-lesson-header h1{font-size:1.4rem;margin:.45rem 0 0;line-height:1.25}

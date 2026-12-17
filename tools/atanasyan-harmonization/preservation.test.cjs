@@ -16,7 +16,8 @@ const supplements = [
   require('./preservation-supplement-651-legacy-segments.json'),
   require('./preservation-supplement-693-board.json'),
   require('./preservation-supplement-incident-edges.json'),
-  require('./preservation-supplement-810-route.json')
+  require('./preservation-supplement-810-route.json'),
+  require('./preservation-supplement-stereometry.json')
 ];
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 assert.equal(baseline.schemaVersion, 1);
@@ -57,6 +58,12 @@ assert.equal(gradeRoute.sourceCommit, '229222e32e49440d0b594597c8e9779f23fa4097'
 assert.equal(gradeRoute.task, 'ATANASYAN_7_8_ROUTE_BOARD_20261201');
 assert.deepEqual(Object.keys(gradeRoute.files), ['geometry-course/textbook/assets/grade7-board-session.js']);
 assert.deepEqual(Object.keys(gradeRoute.additions), ['geometry-course/textbook/assets/grade-routes.js']);
+const stereometry = supplements[7];
+assert.equal(stereometry.sourceCommit, 'c7acfb66b6d7a28a148d5944b973c0dcbf335b2a');
+assert.equal(stereometry.task, 'STEREOMETRY_COURSE_QUALITY_20261215');
+assert.deepEqual(Object.keys(stereometry.files).sort(),
+  ['course.css', 'course.js', 'lesson-model.js', 'lesson.css', 'lesson.html', 'lessons-a.js', 'lessons-b.js']
+    .map(name => 'ege-profil/atanasyan-10-11/' + name).sort());
 const sphere = require('./preservation-sphere-414.json');
 const { ids: sphereIds } = require('../stereo-textbook/additional414-baseline.cjs');
 assert.deepEqual(Object.keys(sphere.additions).sort(), [...sphereIds].map(id => 'stereo-course/textbook/lessons/' + id + '.json').sort());
@@ -103,6 +110,16 @@ const midpointCorrection = {
 };
 assert.equal(approvedAreaFiles[midpointCorrection.file], midpointCorrection.beforeSHA256);
 const newGroups = {geometry_textbook: {...approvedAreaFiles, ...gradeRoute.additions}, stereo_textbook: {...sphere.additions, ...extraCards}};
+const viewportStyle = 'geometry-course/textbook/assets/style.css';
+function restoreViewportSelector(bytes) {
+  // #828 allows the grade navigation between the course nav and textbook.
+  const selector = '.course-nav:has(~ #textbook-app .textbook-lesson-header)';
+  const css = bytes.toString('utf8');
+  assert.equal(css.split(selector).length, 2, 'expected one reviewed textbook navigation selector');
+  const restored = Buffer.from(css.replace(selector, '.course-nav:has(+ #textbook-app .textbook-lesson-header)'));
+  assert.equal(hash(restored), 'b7f5ef3408a2cd8c0fe82ba33f5a3bddc076b6b7bd6dd5f5424f6f9406dedee5', 'restore the exact pre-828 textbook stylesheet');
+  return restored;
+}
 function verify(group, read = file => fs.readFileSync(path.join(root, file)), extra = []) {
   const files = [...new Set(group.paths.flatMap(filesAt).concat(extra))].filter(file => !group.excluded.includes(file)).sort();
   const additions = newGroups[group.group] || {};
@@ -110,7 +127,8 @@ function verify(group, read = file => fs.readFileSync(path.join(root, file)), ex
   for (const file of Object.keys(additions)) assert(files.includes(file), 'required reviewed addition: ' + file);
   const digest = crypto.createHash('sha256');
   for (const file of files) {
-    const current = hash(read(file)), chain = amendmentChains[file];
+    const bytes = read(file);
+    const current = hash(file === viewportStyle ? restoreViewportSelector(bytes) : bytes), chain = amendmentChains[file];
     if (Object.hasOwn(additions, file)) {
       const expected = file === midpointCorrection.file ? midpointCorrection.afterSHA256 : additions[file];
       assert.equal(current, expected, 'exact reviewed new source: ' + file);
@@ -153,8 +171,12 @@ for (const group of baseline.groups.filter(group => newGroups[group.group])) {
   assert.throws(() => verify(group, file => file === sample ? Buffer.from('CHANGED') : fs.readFileSync(path.join(root, file))), /exact reviewed new source/);
 }
 const geometryGroup = baseline.groups.find(group => group.group === 'geometry_textbook');
+const stylesheet = fs.readFileSync(path.join(root, viewportStyle), 'utf8');
+const readModifiedStyle = css => file => file === viewportStyle ? Buffer.from(css) : fs.readFileSync(path.join(root, file));
+assert.throws(() => verify(geometryGroup, readModifiedStyle(stylesheet + '\n')), /restore the exact pre-828 textbook stylesheet/);
+assert.throws(() => verify(geometryGroup, readModifiedStyle(stylesheet.replace('.course-nav:has(~ #textbook-app', '.course-nav:has(> #textbook-app'))), /expected one reviewed textbook navigation selector/);
 const routeFile = Object.keys(gradeRoute.additions)[0];
 for (const amended of [routeFile, midpointCorrection.file]) {
   assert.throws(() => verify(geometryGroup, file => file === amended ? Buffer.from('CHANGED') : fs.readFileSync(path.join(root, file))), /exact reviewed new source/);
 }
-console.log('ATANASYAN_HARMONIZATION_PRESERVATION_OK ' + JSON.stringify({geometryCards: 1425, stereoCards: currentStereo.lessons.length, preservedStereoCards: stereo.lessons.length, firstSteps: 255, literacy: 36, legacy: 70, protectedFiles: baseline.groups.reduce((n, group) => n + group.fileCount, 0), exactReviewedAmendments: Object.values(amendmentChains).reduce((n, chain) => n + chain.length, 0), amendedFiles: Object.keys(amendmentChains).length, negativeControls: 2 + Object.keys(amendmentChains).length + Object.keys(newGroups).length}));
+console.log('ATANASYAN_HARMONIZATION_PRESERVATION_OK ' + JSON.stringify({geometryCards: 1425, stereoCards: currentStereo.lessons.length, preservedStereoCards: stereo.lessons.length, firstSteps: 255, literacy: 36, legacy: 70, protectedFiles: baseline.groups.reduce((n, group) => n + group.fileCount, 0), exactReviewedAmendments: Object.values(amendmentChains).reduce((n, chain) => n + chain.length, 0), amendedFiles: Object.keys(amendmentChains).length, negativeControls: 4 + Object.keys(amendmentChains).length + Object.keys(newGroups).length}));

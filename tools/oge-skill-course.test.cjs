@@ -616,3 +616,98 @@ test('checking, help and map renders preserve a usable focus target', {timeout: 
 });
 
 after(() => console.log('OGE_SKILL_COURSE_DOM_CHECKS_COMPLETE'));
+
+test('each of the eight №5 and №19 starter cards offers a different task on the same skill after help', () => {
+  for (const topicId of ['n5', 'n19']) {
+    const h = open('?topic=' + topicId);
+    try {
+      const topic = h.api.data.topics.find(item => item.id === topicId);
+      for (const id of topic.overviewTaskIds) {
+        const anchor = h.api.task();
+        assert.equal(anchor.id, id);
+        h.click('button[data-action="solution"]');
+        const retry = h.query('.task .help-links button[data-action="variant"]');
+        const familyId = retry.dataset.family;
+        h.click(retry);
+        const other = h.api.task();
+        assert.equal(other.familyId, familyId);
+        assert.equal(other.skillId, anchor.skillId);
+        assert.notEqual(other.id, anchor.id);
+        assert.notEqual(other.prompt, anchor.prompt);
+        h.solve();
+        assert.equal(h.api.progress[other.id].independent, 1);
+        h.click('.after button[data-action="next"]');
+        h.click('.completed button[data-action="return"]');
+        assert.equal(h.api.task().id, anchor.id);
+        h.solve();
+        assert.equal(h.api.progress[anchor.id].independent, 0);
+        assert.equal(h.api.progress[anchor.id].helped, 1);
+        // Two starting cards share the quadrilateral-class skill and its queue.
+        const queue = h.document.querySelector('.after-options button[data-action="queue-review"]');
+        if (queue) h.click(queue);
+        assert(h.api.state.reviews[familyId].pending);
+        h.click('.after button[data-action="next"]');
+      }
+      assert.match(h.query('.ordinary-result').textContent, /4 из 4/);
+    } finally { h.close(); }
+  }
+});
+
+test('independent minimum, interval and tariff checks for every generated №5 practice card', () => {
+  const {families} = require('../oge/skills/series-practical-claims.js');
+  const digits = value => value.match(/\d+(?:,\d+)?/g).map(n => Number(n.replace(',', '.')));
+  for (const family of families.filter(item => item.topicId === 'n5')) {
+    for (let seed = 0; seed < 1000; seed++) {
+      const task = family.generate(seed);
+      const n = digits(task.prompt);
+      if (family.skillId === 'n5-whole-packages') {
+        // Make the comparisons in whole tenths of a square metre.
+        const [area, pack] = n.map(value => Math.round(value * 10));
+        assert((task.answer - 1) * pack < area && area <= task.answer * pack);
+      } else if (family.skillId === 'n5-paper-cutting') {
+        const [width, height, side, order] = n;
+        assert.equal(width % side, 0);
+        assert.equal(height % side, 0);
+        const capacity = width * height / (side * side);
+        assert((task.answer - 1) * capacity < order && order <= task.answer * capacity);
+      } else if (family.skillId === 'n5-compare-tariffs') {
+        const bills = task.table.rows.map(([, fee, limit, rate]) => {
+          let cost = fee;
+          for (let minute = limit + 1; minute <= n[0]; minute++) cost += rate;
+          return cost;
+        });
+        assert.equal(task.answer, Math.min(...bills));
+      } else {
+        assert.equal(family.skillId, 'n5-range');
+        const applicable = task.table.rows.filter(([, range]) => {
+          const [low, high] = digits(range);
+          return low <= n[0] && n[0] <= high;
+        });
+        assert.equal(applicable.length, 2);
+        applicable.sort((a, b) => a[2] - b[2]);
+        assert(applicable[0][2] < applicable[1][2]);
+        assert.deepEqual(task.options.filter(opt => opt.correct).map(opt => opt.text), ['Печь ' + applicable[0][0]]);
+      }
+    }
+  }
+});
+
+test('constructed geometry counterexamples accept different valid answers and reject the equality and out-of-range inputs', () => {
+  const {families} = require('../oge/skills/series-practical-claims.js');
+  const {checkTask} = require('../oge/skills/engine.js');
+  const domains = {
+    'n19-triangle-facts': {max: 89, equality: 60},
+    'n19-quad-classes': {max: 10, equality: 4},
+    'n19-circle-facts': {max: 10, equality: 10}
+  };
+  for (const family of families.filter(item => item.topicId === 'n19')) {
+    const task = family.generate(0);
+    const {max, equality} = domains[family.skillId];
+    for (let half = 2; half <= 2 * max; half++) {
+      assert.equal(checkTask(task, {answer: String(half / 2)}).ok, half / 2 !== equality);
+    }
+    for (const wrong of [0, max + 1]) {
+      assert.throws(() => checkTask(task, {answer: String(wrong)}), /допустимые значения/);
+    }
+  }
+});

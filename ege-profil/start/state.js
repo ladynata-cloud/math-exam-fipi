@@ -43,6 +43,12 @@ function create(lessons,storage,{publicAttempts=false}={}){
   trace.steps.sort((a,b)=>a.step-b.step);if(current!==s)s.submissions=JSON.parse(JSON.stringify(trace));persist();return true;
  }
  const sameAttempt=(a,b)=>!!a&&!!b&&a.taskId===b.taskId&&a.started===b.started;
+ // Only changed, versioned public conditions need an edition stamp. Keep
+ // other records and the separate shared-board protocol untouched.
+ function condition(t,source){
+  if(!publicAttempts||!t.conditionVersion)return {};
+  return {conditionVersion:source&&source.conditionVersion!==t.conditionVersion?1:t.conditionVersion};
+ }
  function sessionFor(key,s){const [id,mode,extra]=key.split(':');const l=known.get(id);const t=l?.tasks.find(t=>t.id===s?.taskId);if(extra!==undefined||!t||!['guided','plan','independent'].includes(mode)||!Number.isInteger(s.step)||s.step<0||s.step>t.steps.length)return null;
   let submissions;if(publicAttempts&&Object.hasOwn(s,'submissions')){
    submissions=cleanTrace(s.submissions,mode==='guided'?t.steps.length:1,s);
@@ -52,7 +58,7 @@ function create(lessons,storage,{publicAttempts=false}={}){
    const historical=!submissions&&traceTask&&typeof traceStarted==='string'&&traceStarted.length<=32&&Number.isFinite(Date.parse(traceStarted))&&cleanTrace(s.submissions,mode==='guided'?traceTask.steps.length:1,{taskId:traceTask.id,started:traceStarted});
    if(!submissions&&!historical){traceBlocked.add(key);traceWarning='История первых ответов повреждена и оставлена без изменений. Новые отправки этой темы пока не записываются.';}
   }
-  return {...(submissions?{submissions}:{}),taskId:t.id,step:s.step,wrong:!!s.wrong,assisted:!!s.assisted,familiar:!!s.familiar,done:!!s.done,draft:typeof s.draft==='string'?s.draft.slice(0,200):'',answers:Array.isArray(s.answers)?s.answers.slice(0,15).map(String):[],started:typeof s.started==='string'?s.started:'',registered:!!s.registered};}
+  return {...(submissions?{submissions}:{}),...condition(t,s),taskId:t.id,step:s.step,wrong:!!s.wrong,assisted:!!s.assisted,familiar:!!s.familiar,done:!!s.done,draft:typeof s.draft==='string'?s.draft.slice(0,200):'',answers:Array.isArray(s.answers)?s.answers.slice(0,15).map(String):[],started:typeof s.started==='string'?s.started:'',registered:!!s.registered};}
  function mergeSessions(saved){const merged=Object.fromEntries(Object.entries(data.sessions).map(([key,s])=>[key,copy(s)]));for(const [key,value]of Object.entries(saved)){const incoming=sessionFor(key,value);if(!incoming)continue;const own=data.sessions[key],previous=syncedSessions[key];
   if(!own){data.sessions[key]=incoming;merged[key]=copy(incoming);continue;}
   if(!sameAttempt(own,incoming)){
@@ -110,7 +116,7 @@ function create(lessons,storage,{publicAttempts=false}={}){
  function record(id){return data.records[id]||(data.records[id]={guided:[],independent:[],attempts:0});}
  function start(id,mode,fresh=false){const l=known.get(id);if(!l||!['guided','plan','independent'].includes(mode))throw Error('Unknown lesson or mode');const key=id+':'+mode,hadSession=!!data.sessions[key];const saved=persist();const old=saved?refreshSession(key):data.sessions[key];if(old&&!fresh&&(hadSession||!old.done))return old;
  const pool=mode!=='independent'?l.tasks.slice(0,-3):l.tasks.slice(-3);let t=pool.find(t=>!data.seen[t.id]);if(!t)t=pool.reduce((a,b)=>(data.seen[a.id]||0)<=(data.seen[b.id]||0)?a:b);
- const s={taskId:t.id,step:0,wrong:false,assisted:mode!=='independent',familiar:!!data.seen[t.id],done:false,draft:'',answers:[],started:startedAt(),registered:false};
+ const s={...condition(t),taskId:t.id,step:0,wrong:false,assisted:mode!=='independent',familiar:!!data.seen[t.id],done:false,draft:'',answers:[],started:startedAt(),registered:false};
  data.seen[t.id]=(data.seen[t.id]||0)+1;initTrace(s,key,true);data.sessions[key]=s;persist();return s;}
  // Public result handoff: looking ahead does not open a condition. Execute
  // the choice again on click, after merging any work saved by another tab.
@@ -130,7 +136,7 @@ function create(lessons,storage,{publicAttempts=false}={}){
   const t=pool.find(t=>!knownTask(t))||pool.reduce((a,b)=>(data.seen[a.id]||0)<=(data.seen[b.id]||0)?a:b),familiar=knownTask(t);
   const choice={kind:familiar?'familiar':'new',taskId:t.id,familiar,assisted:false};
   if(!begin)return choice;
-  const s={taskId:t.id,step:0,wrong:false,assisted:false,familiar,done:false,draft:'',answers:[],started:startedAt(),registered:false};
+  const s={...condition(t),taskId:t.id,step:0,wrong:false,assisted:false,familiar,done:false,draft:'',answers:[],started:startedAt(),registered:false};
   data.seen[t.id]=(data.seen[t.id]||0)+1;initTrace(s,key,true);data.sessions[key]=s;persist();
   return {...choice,session:s};
  }
@@ -152,7 +158,7 @@ function create(lessons,storage,{publicAttempts=false}={}){
  }
  function remediate(id,taskId){const l=known.get(id),t=l?.tasks.find(t=>t.id===taskId);if(!t)throw Error('Unknown remediation task');const saved=persist();const source=saved?refreshSession(id+':independent'):data.sessions[id+':independent'];if(source?.taskId===taskId&&!source.answers.length&&!source.done&&!source.registered){source.assisted=true;}
  const key=id+':guided',old=saved?refreshSession(key):data.sessions[key];if(old?.taskId===taskId&&!old.done){persist();return old;}
- const s={taskId,step:0,wrong:false,assisted:true,familiar:!!data.seen[taskId],done:false,draft:'',answers:[],started:startedAt(),registered:false};data.seen[taskId]=Math.max(1,data.seen[taskId]||0);initTrace(s,key,true);data.sessions[key]=s;persist();return s;}
+ const s={...condition(t,source?.taskId===taskId?source:null),taskId,step:0,wrong:false,assisted:true,familiar:!!data.seen[taskId],done:false,draft:'',answers:[],started:startedAt(),registered:false};data.seen[taskId]=Math.max(1,data.seen[taskId]||0);initTrace(s,key,true);data.sessions[key]=s;persist();return s;}
  return {KEY,data,record,start,noteHelp,submitTrace,independentHandoff,finish,remediate,canAdvance,creditCheckpoint,persist,get warning(){return [warning,traceWarning].filter(Boolean).join(' ');},get original(){return raw;},export(){return {kind:'mathexam-profile-start',exportedAt:new Date().toISOString(),storage:'local-browser',...snapshot(mergeSessions(latestSessions))};}};
 }
 const api={KEY,create};root.ProfileState=api;if(typeof module!=='undefined')module.exports=api;

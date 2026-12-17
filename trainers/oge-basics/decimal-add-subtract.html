@@ -38,6 +38,36 @@ button,input{font:inherit}button{touch-action:manipulation}a{color:inherit}[hidd
 .footer-note{margin-top:22px;text-align:center;color:var(--muted);font-size:12.5px}.footer-note a{color:var(--blue-deep);font-weight:850}
 @media(max-width:850px){.hero,.learn-layout,.task-layout{grid-template-columns:1fr}.hero-art{min-height:230px}.side{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard{grid-template-columns:1fr}.route-grid{grid-template-columns:1fr}.route p{min-height:0}.stats{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:560px){.wrap{padding:22px 12px 62px}.topbar-in{padding:8px 11px}.brand-copy{display:none}.hero-copy,.lesson,.task-card,.check-card,.result{padding:19px}.hero{gap:13px}.hero-art{min-height:190px}.big-symbol{width:145px;height:145px;font-size:58px}.side{grid-template-columns:1fr}.choice-grid{grid-template-columns:1fr}.stats,.status-row,.result-grid{grid-template-columns:1fr}.dashboard-main{align-items:flex-start}.ring{width:90px;height:90px}.task-prompt{font-size:18px}.head{align-items:flex-start;flex-direction:column}.practice-head{align-items:flex-start;flex-direction:column}.meter{width:100%}.number-line{min-width:410px}.route-grid{gap:10px}}
+.dc-table{border-collapse:collapse;margin:8px auto;table-layout:fixed;font-variant-numeric:tabular-nums}
+.dc-table th,.dc-table td{border:1px solid #cadfd4;text-align:center;padding:2px 8px}
+.dc-table th{font-size:14px;font-weight:700}
+.dc-table td{font-size:23px;font-weight:750}
+.dc-table td:first-child,.dc-table th:first-child{border:0}
+.dc-table tr:last-child td{border-top:2px solid var(--ink)}
+.dc-table .dc-current{background:#fff2cf;border-inline:2px solid #a06513;color:#694107}
+.dc-table sup{font-size:14px;margin-right:5px}
+.dc-strip{display:flex;height:30px;border:1px solid #375949;margin:10px 0}
+.dc-strip i{flex:1;border-right:1px solid #375949}
+.dc-strip i:last-child{border:0}
+.dc-strip i.on{background-color:var(--accent)}
+.dc-strip.fine i{background-image:repeating-linear-gradient(to right,transparent 0 calc(10% - 1px),#b4d6c1 calc(10% - 1px) 10%)}
+#decimalSteps{padding:12px;border:1px solid #b4d6c1;border-radius:14px;background:var(--accent-soft);scroll-margin-top:72px}
+#decimalSteps p:not(:empty){margin-block:6px}
+#decimalSteps .input-row{margin-top:6px}
+#dcValue{font-size:20px;font-weight:800;max-width:72px;padding:6px;border:1px solid #80ab90;border-radius:7px}
+#decimalSteps [role=status]{color:#7a4510}
+#view-practice[data-op=sub] [data-bh-node=root] .bh-prerequisites{display:none}
+#practicePrompt strong,#checkPrompt strong{display:inline-block}
+#reviewList{overflow-wrap:anywhere}
+#view-learn .place-table th,#view-learn .place-table td{padding:4px}
+@media(max-width:420px){
+ .dc-table th,.dc-table td{padding:2px 4px}
+ .dc-table th{font-size:12px}
+ .dc-table td{font-size:20px}
+ #decimalSteps{padding:8px}
+ #view-learn .place-table th{font-size:11px;padding:2px}
+}
+#lessonQuestion > .feedback{display:none!important}
 </style>
 <script src="learning-loader.js?v=base-checkpoints-20261118"></script><link rel="stylesheet" href="/assets/oge-wayfinding.css?v=20261104">
 <script defer src="/assets/oge-wayfinding.js"></script>
@@ -207,5 +237,6 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
 
 }
 </script>
+<script src="decimal-practice.js?v=20261214"></script>
 <script src="../../ege-baza/return-to-course.js"></script>
 </body></html>
