@@ -1189,21 +1189,36 @@ const byKey=new Map(all.map(item=>[item.key,item]));
 const $=id=>document.getElementById(id);
 const prefix='mathexam.oge.collection26.v1.';
 const mem=new Map();
+let storageBlocked=false;
+function blockStorage(message='Хранилище недоступно. Новая работа останется только в открытой вкладке.'){
+  storageBlocked=true;
+  $('saveNote').textContent=message;
+}
 function read(key){
-  if(mem.has(key))return mem.get(key);
-  try{return JSON.parse(localStorage.getItem(prefix+key));}
-  catch{return mem.get(key);}
+  if(!storageBlocked){
+    let raw;
+    try{raw=localStorage.getItem(prefix+key);}
+    catch{blockStorage();return mem.get(key);}
+    try{const value=JSON.parse(raw);mem.set(key,value);return value;}
+    catch{return undefined;}
+  }
+  return mem.get(key);
 }
 function put(key,v){
   mem.set(key,v);
-  try{localStorage.setItem(prefix+key,JSON.stringify(v));}
-  catch{$('saveNote').textContent='Хранилище недоступно. Прогресс останется только в открытой вкладке.';}
+  if(storageBlocked)return false;
+  try{localStorage.setItem(prefix+key,JSON.stringify(v));return true;}
+  catch{blockStorage();return false;}
 }
 const progress=new Map();
-for(const {key} of all){
-  const v=read('mark.'+key);
-  if(v===1||v===2)progress.set(key,v);
+function refreshProgress(){
+  for(const {key} of all){
+    const v=read('mark.'+key);
+    if(v===1||v===2)progress.set(key,v);
+    else if(!storageBlocked)progress.delete(key);
+  }
 }
+refreshProgress();
 function parseNumber(raw){
   const terms=String(raw).trim().replaceAll('−','-').replaceAll(',','.').split('/');
   if(terms.length>2||terms.some(x=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x.trim())))return NaN;
@@ -1268,26 +1283,50 @@ function shuffle(s){
   }
   return ids;
 }
-let current,state,step;
-function save(){put('work.'+current.key,state);}
+let current,state,step,lastWork;
+function save(){
+  if(put('work.'+current.key,state))lastWork=JSON.stringify(state);
+}
 function begin(solo,assisted=false){
   const k=solo?current.t.steps.length-1:0;
   step=current.t.steps[k];
   state={solo,k,assisted,ok:false,hint:false,shown:false,values:blank(step),order:shuffle(step)};
   save();
 }
-function restore(){
-  const x=read('work.'+current.key);
+function validStep(x){
   const s=current.t.steps[x?.k];
   if(!s||!Number.isInteger(x.k)||!Array.isArray(x.values)||x.values.length!==blank(s).length||
     (s.c&&(!Array.isArray(x.order)||x.order.length!==s.c.length||new Set(x.order).size!==s.c.length||x.order.some(i=>!Number.isInteger(i)||i<0||i>=s.c.length)))||
     ((s.line||s.euler)&&!x.values.every(v=>v===0||v===1))||
-    (x.ok&&getFeedback(s,x.values)[0]!==true)){begin(read('mode')===true);return;}
-  state=x;step=s;
+    (x.ok&&getFeedback(s,x.values)[0]!==true))return null;
+  return s;
+}
+function restore(){
+  const x=read('work.'+current.key),s=validStep(x);
+  if(!s){begin(read('mode')===true);return;}
+  state=x;step=s;lastWork=JSON.stringify(x);
+}
+// Compare this task immediately before accepting an edit, submitting an answer
+// or opening help. A stale action must not overwrite a newer draft/help mark.
+function fresh(){
+  if(storageBlocked)return true;
+  try{
+    const raw=localStorage.getItem(prefix+'work.'+current.key);
+    if(raw===lastWork)return true;
+    const next=JSON.parse(raw),s=validStep(next);
+    if(!s)throw Error('Cannot restore changed work');
+    state=next;step=s;lastWork=raw;mem.set('work.'+current.key,next);
+    refreshProgress();render();
+    feedback(false,'В другой вкладке работа изменилась. Открыт сохранённый шаг. Проверьте его и повторите действие.');
+    return false;
+  }catch{
+    blockStorage('Не удалось сверить сохранённую работу. Новые ответы останутся только в этой вкладке.');
+    return true;
+  }
 }
 function loadTask(item){
   current=item;put('last',item.key);
-  restore();render();
+  refreshProgress();restore();render();
   $('copybox').hidden=true;$('share').textContent='Ссылка на задачу';
   if(window.scrollY>120)$('source').scrollIntoView({block:'start'});
 }
@@ -1415,7 +1454,7 @@ function render(){
   showAssistance();
 }
 function selectValue(i){
-  if(state.ok)return;
+  if(!fresh()||state.ok)return;
   if(step.c)state.values[0]=i;
   else state.values[i]=1-state.values[i];
   feedback(false,'');sync();save();
@@ -1429,6 +1468,7 @@ $('art').onclick=e=>{
   if(el&&step.euler)selectValue(Number(el.dataset.zone));
 };
 $('answer').oninput=()=>{
+  if(!fresh())return;
   state.values=Array.from($('answer').querySelectorAll('input'),x=>x.value);
   feedback(false,'');save();
 };
@@ -1438,6 +1478,7 @@ function changeTask(d=1){
 }
 $('form').onsubmit=e=>{
   e.preventDefault();
+  if(!fresh())return;
   if(state.ok){
     if(state.k===current.t.steps.length-1){changeTask();return;}
     step=current.t.steps[++state.k];
@@ -1456,6 +1497,7 @@ $('form').onsubmit=e=>{
   state.ok=true;state.hint=false;
   if(state.k===current.t.steps.length-1){
     const key=current.key;
+    refreshProgress();
     const mark=Math.max(state.solo&&!state.assisted&&!progress.has(key)?2:1,progress.get(key)||0,read('mark.'+key)===2?2:0);
     put('mark.'+key,mark);progress.set(key,mark);
   }
@@ -1464,6 +1506,7 @@ $('form').onsubmit=e=>{
   $('result').scrollIntoView({block:'nearest'});
 };
 function help(kind){
+  if(!fresh())return;
   state[kind]=!state[kind];
   if(state[kind]){
     state.assisted=true;
@@ -1475,14 +1518,14 @@ function help(kind){
 $('hint').onclick=()=>help('hint');
 $('explain').onclick=()=>help('shown');
 function mode(solo){
-  if(state.solo===solo)return;
+  if(!fresh()||state.solo===solo)return;
   put('mode',solo);
   begin(solo,state.assisted||state.k>0&&!state.solo||state.ok);
   render();
 }
 $('guide').onclick=()=>mode(false);
 $('alone').onclick=()=>mode(true);
-$('restart').onclick=()=>{begin(state.solo,state.assisted||state.ok||(!state.solo&&state.k>0));render();};
+$('restart').onclick=()=>{if(!fresh())return;begin(state.solo,state.assisted||state.ok||(!state.solo&&state.k>0));render();};
 $('prev').onclick=()=>changeTask(-1);
 $('next').onclick=()=>changeTask();
 $('mobile').onchange=e=>go(e.target.value);
