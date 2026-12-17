@@ -2302,10 +2302,10 @@
       "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/peterson5/index.html": {
-      "beforeSha256": "39ba97a595e9c2d3427bc63558b3d2645f866c816e03735e19d7a6b6630d7b31",
-      "afterSha256": "316b7a2feb84836d2383a320057172f5608a2fe602917eeebd55af5f10a0b7ca",
+      "beforeSha256": "05fbfaf31871ca0a723c9a9dfdb49a39262c1f413dbfc08d5816700dd5980de1",
+      "afterSha256": "c812476d8682083eee0400af6243b6093fa9c55c47684fc1c709dde474843773",
       "placement": "before-head-close",
-      "sourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a"
+      "sourceSha": "73020eb59cea3f60526c6a4aef81714838282468"
     },
     "school/peterson6/topics/droby-i-desyatichnye/index.html": {
       "beforeSha256": "922041dbe60ea1a11cc16b1b25fd587356563378d2f3c3c122145fb98f2be143",
@@ -8983,6 +8983,22 @@
       },
       "reason": "Illustrated course entrance and direct access to an existing exam lab.",
       "bindingScope": "Single course entrance. Navigator scripts and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "73020eb59cea3f60526c6a4aef81714838282468",
+      "task": "docs/tasks/PETERSON5_INDEPENDENT_WORK_20261217.md",
+      "changedPaths": [
+        "school/peterson5/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "39ba97a595e9c2d3427bc63558b3d2645f866c816e03735e19d7a6b6630d7b31",
+        "afterSha256": "316b7a2feb84836d2383a320057172f5608a2fe602917eeebd55af5f10a0b7ca",
+        "placement": "before-head-close",
+        "sourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a"
+      },
+      "reason": "Add independent problem sets, reasoning aids, topic search and personal history to Peterson 5.",
+      "bindingScope": "Peterson 5 course entrance only. Navigator scripts and global base unchanged."
     }
   ],
   "coverageUpdates": [
