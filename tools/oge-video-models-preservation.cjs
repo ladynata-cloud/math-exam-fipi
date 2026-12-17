@@ -3,9 +3,12 @@
 // candidate/engine hashes remain the authority for every other byte.
 const assert = require('node:assert/strict');
 const {restoreTrainerDownload} = require('./trainer-download-preservation.cjs');
+const {restoreIndependentLesson} = require('./oge-independent-preservation.cjs');
 const {graphScale} = require('./fixtures/oge-video-models-native-bytes.json');
+const heightLesson = require('./fixtures/oge22-height-lesson.json');
 const graphIntersections = require('./fixtures/oge22-intersections-display.json');
 const quadrilateralAngles = require('./fixtures/oge17-right-angles-display.json');
+const proofAngles = require('./fixtures/oge24-proof-angles-display.json');
 const entries = Object.freeze({
   11: 'trainers/oge-task11-graphs-trainer.html',
   15: 'trainers/oge-task15-triangles.html',
@@ -47,12 +50,16 @@ function restoreGraphScale(file, source) {
   if (file !== graphScale.file) return source;
   const parts = source.split(graphScale.after);
   // An ambiguous projection must remain untouched, including any later delta.
-  return parts.length === 2 ? restoreGraphIntersections(file, parts.join(graphScale.before)) : source;
+  if (parts.length !== 2) return source;
+  const drawing = restoreGraphIntersections(file, parts.join(graphScale.before));
+  return restoreDisplayFragments(file, drawing, heightLesson);
 }
 function restoreGraphIntersections(file, source) {
   return restoreDisplayFragments(file, source, graphIntersections);
 }
 function restoreReviewedDrawing(file, source) {
+  source = restoreIndependentLesson(file, source);
+  if (file === proofAngles.file) return restoreDisplayFragments(file, source, proofAngles);
   return file === quadrilateralAngles.file
     ? restoreDisplayFragments(file, source, quadrilateralAngles)
     : restoreGraphScale(file, source);

@@ -1,0 +1,47 @@
+// Chapter links from tools/ege-books-1028/printed-2027.json.
+globalThis.MERepeatRoutes = {
+  "base": [
+    "/ege-baza/path/index.html?guide=steps#lesson=practice-change",
+    "/ege-baza/path/index.html?guide=steps#lesson=practice-units-match",
+    "/ege-baza/path/index.html?guide=steps#lesson=data",
+    "/ege-baza/path/index.html?guide=steps#lesson=practice-temperature",
+    "/ege-baza/path/index.html?guide=steps#lesson=probability",
+    "/ege-baza/path/index.html?guide=steps#lesson=choice",
+    "/ege-baza/path/index.html?guide=steps#lesson=practice-graph-match",
+    "/ege-baza/path/index.html?guide=steps#lesson=practice-logic-order",
+    "/ege-baza/path/index.html?guide=steps#lesson=practice-grid-cut",
+    "/ege-baza/path/index.html?guide=steps#lesson=practical",
+    "/ege-baza/path/index.html?guide=steps#lesson=practice-pour",
+    "/ege-baza/path/index.html?guide=steps#lesson=triangle",
+    "/ege-baza/path/index.html?guide=steps#lesson=scale",
+    "/ege-baza/path/index.html?guide=steps#lesson=fractions",
+    "/ege-baza/path/index.html?guide=steps#lesson=percent",
+    "/ege-baza/path/index.html?guide=steps#lesson=practice-power-rules",
+    "/ege-baza/path/index.html?guide=steps#lesson=equations",
+    "/ege-baza/path/index.html?guide=steps#lesson=practice-number-match",
+    "/ege-baza/path/index.html?guide=steps#lesson=practice-digits-multiple",
+    "/ege-baza/path/index.html?guide=steps#lesson=motion",
+    "/ege-baza/path/index.html?guide=steps#lesson=practice-integer-budget"
+  ],
+  "profile": [
+    "/ege-profil/start/index.html?guide=steps#lesson/geo-angles",
+    "/ege-profil/start/index.html?guide=steps#lesson/vec-length",
+    "/ege-profil/start/index.html?guide=steps#lesson/stereo-cube",
+    "/ege-profil/start/index.html?guide=steps#lesson/prob-count",
+    "/ege-profil/start/index.html?guide=steps#lesson/prob-independent",
+    "/ege-profil/start/index.html?guide=steps#lesson/algebra-exponential",
+    "/ege-profil/start/index.html?guide=steps#lesson/expr-powers",
+    "/ege-profil/start/index.html?guide=steps#lesson/calc-tangent",
+    "/ege-profil/start/index.html?guide=steps#lesson/applied-formula-limit",
+    "/ege-profil/start/index.html?guide=steps#lesson/applied-motion",
+    "/ege-profil/start/index.html?guide=steps#lesson/fn-line",
+    "/ege-profil/start/index.html?guide=steps#lesson/calc-extreme",
+    "/ege-profil/part-two/index.html#lesson/p14-circle-selection",
+    "/ege-profil/part-two/index.html#lesson/p2-15-projection",
+    "/ege-profil/part-two/index.html#lesson/p16-cancelled-hole",
+    "/ege-profil/part-two/index.html#lesson/h12-two-stage-balance",
+    "/ege-profil/part-two/index.html#lesson/p2-18-altitude",
+    "/ege-profil/part-two/index.html#lesson/param-positive-roots",
+    "/ege-profil/part-two/index.html#lesson/numbers-extremum"
+  ]
+};

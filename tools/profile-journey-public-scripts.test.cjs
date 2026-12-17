@@ -3,12 +3,13 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {canonicalProfileLearningScripts}=require('./public-page-script.cjs');
 const shared=['../exam-map.js?v=20261115-fipi-map'];
 const map=['../skill-map-data.js?v=20261115-fipi-map','../azbuka-metodov/catalog.js?v=20261115-fipi-map','../skill-map.js?v=20261115-fipi-map','journey.js?v=20261115-fipi-map',
- 'second-part.js?v=20261117-equation-sets','practice-feedback.js?v=20261109-active','practice-coach.js?v=20261109-integrity',
- 'vector-basics-data.js?v=20261118-opposites','vector-basics-models.js?v=20261112-vectors','/assets/trainer-skill-gif.js?v=20261117-research'];
+ 'second-part.js?v=20261117-equation-sets','practice-feedback.js?v=20261215-space','practice-coach.js?v=20261109-integrity',
+ 'vector-basics-data.js?v=20261215-vectors','vector-basics-models.js?v=20261215-vectors','/assets/trainer-skill-gif.js?v=20261117-research'];
 const publicCourseLinks='course-links.js?v=20261117-h12';
 const boardCourseLinks='course-links.js?v=20261115-fipi-map';
-const runtime=['geometry-data.js?v=20261112-vectors','state.js?v=20261109-integrity',publicCourseLinks,'calm-data.js?v=20261115-fipi-map','calm-ui.js?v=20261118-opposites','app.js?v=20261118-opposites','checks.js?v=20261114-numeric-domain'];
-const boardRuntime=[...shared,'geometry-data.js','state.js?v=20261101-trainer-repair',boardCourseLinks,'calm-data.js?v=20261115-fipi-map','calm-ui.js?v=20261115-fipi-map','app.js?v=20261115-fipi-map','checks.js?v=20261101-trainer-repair'].map(src=>'/ege-profil/start/'+src);
+const extreme='extreme-practice.js?v=20261213',app='app.js?v=20261215-vectors',functions='functions-data.js?v=20261213-extreme';
+const runtime=['geometry-data.js?v=20261112-vectors','state.js?v=20261215-vectors',functions,publicCourseLinks,'calm-data.js?v=20261115-fipi-map','calm-ui.js?v=20261215-space',extreme,app,'checks.js?v=20261114-numeric-domain'];
+const boardRuntime=[...shared,'geometry-data.js','state.js?v=20261101-trainer-repair','functions-data.js?v=20261007',boardCourseLinks,'calm-data.js?v=20261115-fipi-map','calm-ui.js?v=20261115-fipi-map','app.js?v=20261115-fipi-map','checks.js?v=20261101-trainer-repair'].map(src=>'/ege-profil/start/'+src);
 const html=sources=>sources.map(src=>'<script defer src="'+src+'"></script>').join('\n');
 const canonical=html([...shared,...map,...runtime]),wrapper=html(boardRuntime);
 function parity(page=canonical,board=wrapper){
@@ -45,8 +46,23 @@ test('public-only modules must appear once, first, in order and as exact deferre
   assert.throws(()=>canonicalProfileLearningScripts(canonical.replace('<script defer src="'+src,'<script async src="'+src),wrapper));
  }
 });
+test('personal extremum practice is required exactly once, deferred and immediately before the reviewed app',()=>{
+ const tag=html([extreme]);
+ for(const changed of [
+  canonical.replace(tag,''),canonical+tag,canonical+html(['./'+extreme]),
+  canonical+tag.replaceAll('"',"'"),canonical.replace('defer src="'+extreme,'async src="'+extreme),
+  canonical.replace(tag,tag.replace(' defer','')),canonical.replace(tag,tag.replace(' defer',' defer defer')),
+  canonical.replace(html([extreme,app]),html([app,extreme])),
+  canonical.replace(tag,tag+'<script></script>'),
+  canonical.replace(extreme,extreme+'-other'),canonical.replace(extreme,'./'+extreme),
+  canonical.replace(app,'app.js?v=20261213-extreme'),canonical.replace(app,'app.js?v=20261118-opposites'),canonical.replace(functions,'functions-data.js?v=20261007'),
+  canonical+html([app]),canonical+html([functions]),canonical.replace(html([functions]),'')
+ ])assert.throws(()=>canonicalProfileLearningScripts(changed,wrapper));
+ for(const injected of [tag.replaceAll('"',"'"),'<script src='+extreme+'></script>'])
+  assert.throws(()=>canonicalProfileLearningScripts(canonical,wrapper+injected),/reviewed include syntax/);
+});
 test('board wrappers explicitly reject any public-only module, including equivalent local paths',()=>{
- for(const src of map){
+ for(const src of [...map,extreme]){
   const filename=src.split('?')[0];
   const aliases=filename.startsWith('/')?[filename,'../../'+filename.slice(1)]:[new URL(src,'https://mathexam.space/ege-profil/start/index.html').pathname,'./'+filename,'../start/'+filename];
   for(const alias of aliases)

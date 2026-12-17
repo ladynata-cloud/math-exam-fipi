@@ -17,7 +17,7 @@ const HOUR = 60 * 60 * 1000;
 const html = fs.readFileSync(DEFAULT_HTML, "utf8");
 const sourceNames = [
   "series-arithmetic.js", "series-equations.js", "series-functions.js",
-  "series-exam-bridges.js", "series-foundation-bridges.js", "series-runtime.js", "exam-format.js", "engine.js"
+  "series-exam-bridges.js", "series-foundation-bridges.js", "series-practical-claims.js", "series-runtime.js", "exam-format.js", "engine.js"
 ];
 const parts = sourceNames.filter(name=>name.startsWith("series-")&&name!=="series-runtime.js").map(name => require("./" + name));
 const data = JSON.parse(fs.readFileSync(path.join(__dirname, "course-data.json"), "utf8"));
@@ -318,7 +318,7 @@ test("built-html-matches-current-sources", () => {
       "Built HTML is stale for " + name + ". Rebuild before running the DOM gate.");
   }
   assert.equal(routes.length, 64, "Preserve the original 39 routes and add 25 practical, second-part and division routes.");
-  assert.equal(parts.reduce((sum, part) => sum + part.families.length, 0), 46);
+  assert.equal(parts.reduce((sum, part) => sum + part.families.length, 0), 53);
   assert(!/<script\b[^>]*\bsrc\s*=/i.test(html), "The offline build unexpectedly loads an external script.");
 });
 
@@ -331,7 +331,7 @@ test("default-quick-practice-and-collapsed-map", () => fixture({}, ({h}) => {
   assert.equal(h.document.querySelector("section.map"), null);
   assert.equal(h.document.querySelectorAll(".progress-dots span").length, 4);
   assert.equal(h.api.series.routes.length, 64);
-  assert.equal(h.api.series.families.length, 46);
+  assert.equal(h.api.series.families.length, 53);
 }));
 
 for (const route of routes) {

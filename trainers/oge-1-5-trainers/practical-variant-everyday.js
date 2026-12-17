@@ -19,13 +19,70 @@ function roomFigure(a,b,h,door){
  return `<svg class="pv-room-diagram" viewBox="0 0 ${width} ${height}" style="min-width:470px" role="img" aria-label="Парная: длина ${decimal(a)} м, ширина ${decimal(b)} м, высота ${decimal(h)} м" data-room-a="${a}" data-room-b="${b}" data-room-h="${h}" xmlns="http://www.w3.org/2000/svg"><g stroke="#29483c" stroke-width="2.5" stroke-linejoin="round"><polygon points="${A} ${B} ${C} ${D}" fill="#f5eddc"/><polygon points="${D} ${C} ${Ct} ${Dt}" fill="#e2eee7"/><polygon points="${B} ${C} ${Ct} ${Bt}" fill="#d0e3d8"/><path d="M${At} L${A} M${At} L${Bt} M${At} L${Dt}" fill="none" stroke-dasharray="6 5"/>${doorShape}</g><g fill="#173c2d" font-family="sans-serif" font-size="20"><text x="${x+ax/2}" y="${y+35}" text-anchor="middle">${decimal(a)} м</text><text x="${x+ax+bx+12}" y="${y-by/2+15}">${decimal(b)} м</text><text x="${x-16}" y="${y-hy/2}" text-anchor="end">${decimal(h)} м</text>${door?`<text x="${x}" y="${height-12}">Дверь: ${esc(door)} м. Окон нет.</text>`:''}</g></svg>`;
 }
 function arcFigure(kind,a,b){
- const half=kind==='rect'?a/2:a/2, radius=kind==='rect'?Math.hypot(half,b):(half*half+b*b)/(2*b), rise=kind==='rect'?radius-b:b;
- const k=Math.min(260/(2*half),245/radius),cx=190,cy=300,r=radius*k,ey=kind==='rect'?cy-b*k:cy-(radius-b)*k,ty=cy-r,left=cx-half*k,right=cx+half*k;
+ const half=a/2, radius=kind==='rect'?Math.hypot(half,b):(half*half+b*b)/(2*b), rise=kind==='rect'?radius-b:b;
+ const k=Math.min(260/(2*half),245/radius),cx=208,cy=300,r=radius*k,ey=kind==='rect'?cy-b*k:cy-(radius-b)*k,ty=cy-r,left=cx-half*k,right=cx+half*k;
  const body=`<path d="M${left} ${ey} A${r} ${r} 0 0 1 ${right} ${ey}" fill="none" stroke="#176747" stroke-width="4"/><path d="M${left} ${ey}H${right}" fill="none" stroke="#506b60" stroke-width="2"/><path d="M${left} ${ey}L${cx} ${cy}L${cx} ${ty}" fill="none" stroke="#506b60" stroke-width="2" stroke-dasharray="6 5"/><circle cx="${cx}" cy="${cy}" r="4" fill="#173c2d"/>`;
- const dimensions=kind==='rect'?`<path d="M${left} ${ey}V${cy}H${right}V${ey}" fill="none" stroke="#506b60" stroke-width="2"/><text x="${cx}" y="${cy+29}" text-anchor="middle">Ширина ${decimal(a)} см</text><text x="${left-10}" y="${(ey+cy)/2}" text-anchor="end">${decimal(b)} см</text>`:`<path d="M${cx+12} ${ey}V${ty}" fill="none" stroke="#a95613" stroke-width="3"/><text x="${cx+23}" y="${(ey+ty)/2+6}">h = ${decimal(b)} см</text><text x="${cx}" y="${ey+28}" text-anchor="middle">w = ${decimal(a)} см</text>`;
- return `<svg class="pv-arc-diagram" viewBox="0 0 440 350" style="min-width:440px" data-arc-kind="${kind}" data-width="${a}" data-height="${b}" data-arc-radius="${radius}" data-arc-rise="${rise}" role="img" aria-label="Дуга окружности и её центр. Даны ширина ${decimal(a)} см и высота ${decimal(b)} см; радиус требуется найти" xmlns="http://www.w3.org/2000/svg">${body}<g fill="#173c2d" font-family="sans-serif" font-size="20">${dimensions}<text x="${cx+12}" y="${cy+2}">${kind==='rect'?'C':'O'}</text><text x="${(left+cx)/2-15}" y="${(ey+cy)/2-6}">R</text></g></svg>`;
+ // Two interior sides at the foot of the wall or at the chord midpoint.
+ const corner=kind==='rect'?`M${left+11} ${cy}v-11h-11`:`M${cx-11} ${ey}v11h11`;
+ const dimensions=kind==='rect'?`<path d="M${left} ${ey}V${cy}H${right}V${ey}" fill="none" stroke="#506b60" stroke-width="2"/><text x="${cx}" y="${cy+29}" text-anchor="middle">Ширина ${decimal(a)} см</text><text x="${left-10}" y="${(ey+cy)/2}" text-anchor="end">${decimal(b)} см</text>`:`<path d="M${cx} ${ey}V${ty}" fill="none" stroke="#a95613" stroke-width="3"/><text x="${cx}" y="${ty-13}" text-anchor="middle" fill="#8f4211">h = ${decimal(b)} см</text><text x="${right+5}" y="${ey+7}">w = ${decimal(a)} см</text>`;
+ return `<svg class="pv-arc-diagram" viewBox="0 0 440 350" style="min-width:440px" data-arc-kind="${kind}" data-width="${a}" data-height="${b}" data-arc-radius="${radius}" data-arc-rise="${rise}" role="img" aria-label="Дуга окружности и её центр. Даны ширина ${decimal(a)} см и высота ${decimal(b)} см; радиус требуется найти" xmlns="http://www.w3.org/2000/svg">${body}<g fill="#173c2d" font-family="sans-serif" font-size="20">${dimensions}<path data-pv-right="true" d="${corner}" fill="none" stroke="#176747" stroke-width="2.5"/><text x="${cx+12}" y="${cy+(kind==='rect'?-8:5)}">${kind==='rect'?'C':'O'}</text><text x="${(left+cx)/2+10}" y="${(ey+cy)/2-6}">R</text></g></svg>`;
 }
 
+// The question never asks to round. Work in centimetres so neither the
+// volume nor a door with sides in steps of 5 cm loses any significant digits.
+function exactRoom(s,kind,vals){
+ const cm=x=>Math.round(parseFloat(x.replace(',','.'))*100);
+ const metres=n=>String(n).replace('.',',');
+ const [a,b,h]=vals.slice(0,3).map(cm);
+ const [l,w,c]=[a,b,h].map(x=>metres(x/100));
+ if(kind===0){
+  s.answer=a*b*h/1000000;
+  s.hint=[`Сначала найди площадь пола. Перемножь длину ${l} м и ширину ${w} м.`,
+   `Это основание парной. Умножь его площадь на высоту ${c} м, чтобы получить объём.`];
+  s.solution=[`Площадь пола ${l} · ${w} = ${metres(a*b/10000)} м².`,
+   `Объём ${metres(a*b/10000)} · ${c} = ${metres(s.answer)} м³.`];
+ }else{
+  const [dw,dh]=vals[3].split('×').map(cm);
+  const walls=2*(a+b)*h,door=dw*dh;
+  s.answer=(walls-door)/10000;
+  s.hint=[`Разверни четыре стены в один прямоугольник. Его длина равна периметру пола 2 · (${l} + ${w}).`,
+   `Умножь периметр на высоту ${c} м. Дверь пока тоже входит в эту площадь.`,
+   `Вычти площадь двери ${metres(dw/100)} · ${metres(dh/100)} без промежуточного округления.`];
+  s.solution=[`Четыре стены вместе с дверью занимают 2 · (${l} + ${w}) · ${c} = ${metres(walls/10000)} м².`,
+   `Площадь двери ${metres(dw/100)} · ${metres(dh/100)} = ${metres(door/10000)} м².`,
+   `Без двери ${metres(walls/10000)} − ${metres(door/10000)} = ${metres(s.answer)} м².`];
+ }
+ s.worked=s.solution.slice();
+ s.answerDisplay=`Ответ ${metres(s.answer)} ${s.unit}`;
+}
+
+function roomAdvice(rec,vals){
+ const [a,b,h]=vals.map(parseFloat);
+ if(rec.t===0)return [
+  [a*b,`${decimal(a)} · ${decimal(b)} — площадь пола в м². Умножь её на высоту ${decimal(h)} м, чтобы получить объём.`],
+  [2*(a+b)*h,`Получилась площадь стен. Для объёма сначала найди площадь пола ${decimal(a)} · ${decimal(b)}.`]
+ ];
+ if(rec.t===1)return [
+  [2*(a+b),`Получился периметр в метрах. Для площади прямоугольного пола перемножь ${decimal(a)} и ${decimal(b)}.`],
+  [a*b*ROOM.c,`Получился объём. Вычисли только произведение горизонтальных размеров ${decimal(a)} м и ${decimal(b)} м.`]
+ ];
+ return [
+  [2*(a+b)*h,`Получилась площадь стен вместе с дверью. Вычти площадь проёма ${vals[3].replace('.',',').replace('×',' · ')} м².`],
+  [2*(a+b),`Это периметр пола. Умножь его на высоту ${decimal(h)} м, чтобы узнать площадь стен с дверью.`]
+ ];
+}
+function arcAdvice(kind,width,height){
+ const half=width/2;
+ if(kind===0)return [
+  [half,`Это только половина основания. На рисунке отрезок R лежит напротив прямого угла. Сложи квадраты катетов ${decimal(half)} и ${decimal(height)}.`],
+  [half+height,`Получилась сумма катетов. Для гипотенузы R извлеки корень из ${decimal(half)}² + ${decimal(height)}².`],
+  [half**2+height**2,'Получился квадрат радиуса в см². Извлеки квадратный корень, чтобы найти радиус в см.']
+ ];
+ return [
+  [half,`Это половина хорды. Запиши по рисунку второй катет как R − ${decimal(height)} и составь равенство по теореме Пифагора.`],
+  [height,`Это высота дуги над хордой. Проследи радиус от центра O до вершины и обозначь часть ниже хорды как R − ${decimal(height)}.`]
+ ];
+}
 V.register('stoves',function(){
  const roots=[q('.wrap'),q('.topnav')].filter(Boolean),sets=[[[0,0],[0,1],[0,2]],[[1,0],[1,1],[1,2]],[[2,0],[2,1],[2,2]],[[2,3],[2,4],[2,5]],[[3,0],[3,1]]];
  let records=[],selected=[0,0,0,0,0],serial=0;
@@ -34,13 +91,26 @@ V.register('stoves',function(){
  function check(rec,values){
   state.g=rec.g;state.t=rec.t;state.current=rec.spec;renderCard(rec.spec);
   if(rec.spec.match)all('#task-card .stove-select').forEach((s,i)=>s.value=values['match'+i]||'');else q('#answer-input').value=values.answer||'';
-  q('#check-btn').click();const feedback=q('#feedback'),ok=feedback.classList.contains('correct');rec.passed=rec.passed||ok;rec.draft={...values};return rec.result={ok,html:feedback.innerHTML};
+  q('#check-btn').click();const feedback=q('#feedback'),ok=feedback.classList.contains('correct');rec.passed=rec.passed||ok;rec.draft={...values};
+  if(!ok&&rec.advice){
+   const value=Number(String(values.answer).replace(/\s/g,'').replace(',','.'));
+   const error=rec.advice.find(([trap])=>Math.abs(trap-value)<1e-9);
+   if(error)return rec.result={ok,message:error[1]};
+  }
+  return rec.result={ok,html:feedback.innerHTML};
  }
  function card(slot){
   const rec=ensure(slot),s=rec.spec,condition=V.el('div');condition.append(node(s.prompt.replace('в карточках печей выше','в общей таблице печей')));
   if(s.givens)condition.append(node('<div class="pv-givens">'+s.givens+'</div>'));
-  if(rec.g===1){const tmp=node('<div>'+s.givens+'</div>'),vals=all('.g',tmp).map(e=>text(e.querySelector('.v')?.innerHTML).replace(',','.'));condition.append(scrollFigure(roomFigure(parseFloat(vals[0]),parseFloat(vals[1]),rec.t===1?ROOM.c:parseFloat(vals[2]),rec.t===2?vals[3]?.replace('.',','):null),'Размеры парной для этой задачи'));}
-  if(rec.g===3){const nums=text(s.prompt).match(/\d+(?:[,.]\d+)?/g).map(Number);condition.append(scrollFigure(arcFigure(rec.t===0?'rect':'sag',nums[0],nums[1]),'Арка кожуха — дуга окружности'));}
+  if(rec.g===1){const tmp=node('<div>'+s.givens+'</div>'),vals=all('.g',tmp).map(e=>text(e.querySelector('.v')?.innerHTML).replace(',','.'));
+   if(!global.OgeCourseSharedMode){
+    if(rec.fresh&&rec.t!==1)exactRoom(s,rec.t,vals);
+    rec.advice=roomAdvice(rec,vals);
+   }
+   condition.append(scrollFigure(roomFigure(parseFloat(vals[0]),parseFloat(vals[1]),rec.t===1?ROOM.c:parseFloat(vals[2]),rec.t===2?vals[3]?.replace('.',','):null),'Размеры парной для этой задачи'));}
+  if(rec.g===3){const nums=text(s.prompt).match(/\d+(?:[,.]\d+)?/g).map(Number);
+   if(!global.OgeCourseSharedMode)rec.advice=arcAdvice(rec.t,nums[0],nums[1]);
+   condition.append(scrollFigure(arcFigure(rec.t===0?'rect':'sag',nums[0],nums[1]),'Арка кожуха — дуга окружности'));}
   if(rec.g===1&&rec.t===2)condition.append(V.el('p','Окон в парной нет.'));
   const fields=s.match?s.match.map((r,i)=>({key:'match'+i,label:r.label+' — номер печи',value:rec.draft['match'+i]||'',type:'select',options:[['','Выбери номер'],...s.options.map(o=>[o.v,o.t])]})):[{key:'answer',label:(s.meta.split('·').pop().trim())+(s.unit?' ('+s.unit+')':''),value:rec.draft.answer||''}];
   const c=V.question({id:'stoves-'+slot+'-'+serial,number:slot+1,page:'stoves',title:s.meta,condition,fields,helpType:s.meta,helpNative:()=>'<ol>'+s.hint.map(x=>'<li>'+x+'</li>').join('')+'</ol><details><summary>Полный разбор</summary>'+s.solution.map(x=>'<p>'+x+'</p>').join('')+'</details>',onDraft:values=>{rec.draft={...values};rec.result=null;},check:values=>check(rec,values),status:rec.result});

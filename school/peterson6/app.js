@@ -35,14 +35,17 @@
   const HELP_KEY = KEY + '.help';
   const taskHelp=!boardSession&&(window.self===window.top||new URLSearchParams(location.search).get('cabinet')==='peterson-helper')
   ? window.PetersonTaskHelp?.mount({getTask:assistantTask}) : null;
+  if(taskHelp&&new URLSearchParams(location.search).get('cabinet')==='peterson-helper'){
+    document.body.classList.add('peterson-cabinet-help');
+  }
   function assistantTask(){
- if(!active||boardSession)return null;
+ if(!active||active.checking||boardSession)return null;
  const selected=active,t=selected.task,s=ts(t.id);
  const expected=selected.practice?'#practice/'+selected.skill+'/'+selected.level:'#lesson/'+selected.lesson.id+'/'+selected.index;
  if(validRoute(location.hash)!==expected)return null;
  return {id:t.id,title:t.title,condition:t.prompt,hint:t.hint,stepIndex:s.step,complete:s.correct,
   steps:t.steps.map(q=>({title:q.prompt,hint:q.hint,explanation:q.explanation,answer:displayValue(q.answer,q.answerFormat)})),
-  explanation:(t.explanation||'')+'\nОтвет: '+displayValue(t.answer,t.answerFormat),
+  explanation:(t.explanation||'')+(t.kind==='manual'?'\nСверь шаги и покажи своё решение учителю.':'\nОтвет: '+displayValue(t.answer,t.answerFormat)),
   onHelp(){if(active!==selected||validRoute(location.hash)!==expected)return false;markAssisted(s);save();return true;}};
 }
   let applyingBoardState=false,boardNotifyTimer=null,boardNotify=()=>{},lastBoardSnapshot=null;
@@ -244,7 +247,7 @@ function firstErrorsHTML(t,s){
  if(!prior.size)return '';
  let completed=0;const links=[];
  for(const [id,rows]of prior){if(rows.some(r=>r.correct))completed++;let hash,label,attributes='';
-  if(id.startsWith('practice:')){const [,skill,level,seed]=id.split(':');hash='#practice/'+skill+'/'+level;label=skills[skill].title+' · пример '+seed;attributes=' data-action="saved-practice" data-task="'+e(id)+'"';}
+  if(isGenerated(id)){const [mode,skill,level,seed]=id.split(':');hash='#'+mode+'/'+skill+'/'+level;label=skills[skill].title+' · '+(mode==='check'?'проверка ':'пример ')+seed;attributes=' data-action="saved-practice" data-task="'+e(id)+'"';}
   else {const lesson=D.lessons.find(l=>l.tasks.some(t=>t.id===id)),index=lesson.tasks.findIndex(t=>t.id===id);hash='#lesson/'+lesson.id+'/'+index;label=lesson.title+' · задача '+(index+1);}
   links.push('<li><a href="'+e(hash)+'"'+attributes+'>'+e(label)+'</a> — '+(rows.some(r=>r.correct)?'завершена ранее':'сохранены записи')+'</li>');
  }
@@ -308,6 +311,42 @@ function firstErrorsHTML(t,s){
   function independent(lesson){return lesson.tasks.filter(t=>currentCredit(t)&&ts(t.id).independent).length;}
   function returnBanner(){return state.origin?'<div class="return-banner"><div><strong>Тренируем отдельный навык</strong><br><span class="small">Условие, ответы и шаги исходной задачи сохранены.</span></div>'+button('← Вернуться к задаче','return')+'</div>':'';}
   function skillLinks(ids){return (ids||[]).filter(id=>skills[id]).map(id=>button(e(skills[id].title),'detour','data-skill="'+id+'"',true)).join('');}
+  // Search and return focus stay local to this tab, outside saved work and board state.
+  const catalogue={text:'',card:''};
+  const lastPractice=new Map();
+  function bindTopicSearch(){
+    const search=document.getElementById('topic-filter');
+    if(!search||!main.querySelectorAll)return;
+    const cards=[...main.querySelectorAll('.lesson-card[data-topic]')];
+    const sections=[...main.querySelectorAll('[data-topic-part]')];
+    const normalize=text=>text.toLowerCase().replace(/ё/g,'е');
+    function apply(){
+      catalogue.text=search.value;
+      const terms=normalize(search.value).trim().split(/\s+/).map(word=>word
+        .replace(/^процент(ы|а|ов|ах|ами)?$/,'процент')
+        .replace(/^дроб(и|ей|ями|ях)$/,'дроб')
+        .replace(/^уравнени(е|я|й)$/,'уравнени'));
+      let count=0;
+      for(const card of cards){
+        const l=byId[card.dataset.topic];
+        const title=normalize(l.title);
+        card.hidden=!terms.every(term=>title.includes(term));
+        if(!card.hidden)count++;
+      }
+      for(const section of sections)section.hidden=!section.querySelector('[data-topic]:not([hidden])');
+      document.getElementById('topic-count').textContent=count?'Показано тем: '+count:'Тем с таким названием пока нет. Попробуй одно слово или номер упражнения.';
+    }
+    search.value=catalogue.text;
+    search.oninput=apply;
+    apply();
+    for(const card of cards)card.onclick=()=>{catalogue.card=card.dataset.topic;};
+    const target=cards.find(card=>card.dataset.topic===catalogue.card);
+    catalogue.card='';
+    if(target)window.requestAnimationFrame(()=>{
+      if(!target.isConnected||target.hidden)return;
+      target.focus({preventScroll:true});target.scrollIntoView?.({block:'center'});
+    });
+  }
   function home() {
     const total=D.lessons.reduce((n,l)=>n+l.tasks.length,0),done=D.lessons.reduce((n,l)=>n+count(l),0);
     main.innerHTML = `
@@ -315,10 +354,11 @@ function firstErrorsHTML(t,s){
 <div class="stats"><div class="stat"><strong>${D.lessons.length}</strong><span>тем учебника</span></div><div class="stat"><strong>${total}</strong><span>учебных заданий</span></div><div class="stat"><strong>${M.skills.length}</strong><span>отдельных тренировок</span></div><div class="stat"><strong>${done}</strong><span>${boardSession ? 'решено на этом уроке' : 'решено в этом браузере'}</span></div></div>
 ${legacySummaryHTML()}
 <section class="panel section"><h2>Занимаешься по учебнику?</h2><form id="number-form" class="number-form"><label for="book-part">Часть<select id="book-part"><option value="1">Часть 1</option><option value="2">Часть 2</option><option value="3">Часть 3</option></select></label><label for="exercise-number">Номер упражнения<input id="exercise-number" type="number" min="1" max="497" required inputmode="numeric"></label><button>Найти тему и разбор</button></form><div id="number-result" class="search-results" aria-live="polite"></div><p class="small">Подробные разборы есть для выбранных упражнений. Номер относится к выбранной части учебника.</p></section>
+${boardSession?'':'<label for="topic-filter" class="topic-search">Найти тему во всех трёх частях<input id="topic-filter" type="search" autocomplete="off" placeholder="Проценты, дроби, уравнения"></label><p id="topic-count" role="status" class="small"></p>'}
 ${[1, 2, 3]
   .map(
     (part) =>
-      '<section class="section"><p class="eyebrow">Часть ' +
+      '<section class="section" data-topic-part><p class="eyebrow">Часть ' +
       part +
       '</p><h2>' +
       {
@@ -331,7 +371,7 @@ ${[1, 2, 3]
         .filter((l) => partOf(l) === part)
         .map(
           (l) =>
-            '<a class="lesson-card" href="#lesson/' +
+            '<a class="lesson-card" data-topic="'+l.id+'" href="#lesson/' +
             l.id +
             '"><span class="lesson-number">' +
             String(l.order).padStart(2, '0') +
@@ -370,7 +410,10 @@ ${[1, 2, 3]
       boardNumber={part,draft:numberInput.value,submitted:Number.isInteger(n)&&n>=1&&n<=sourceLimit(part)?n:'invalid'};
       findNumber(n, part);
     });
-    if(!boardSession)window.MathExamCourseExamples?.catalogue(main,'peterson6');
+    if(!boardSession){
+      bindTopicSearch();
+      window.MathExamCourseExamples?.catalogue(main,'peterson6');
+    }
   }
   function findNumber(n, part = 1) {
     const r=document.getElementById('number-result');
@@ -447,8 +490,14 @@ ${[1, 2, 3]
     if(!saved.signature){saved.signature=t.signature;saved.repeated=savedSignatures(t.id).has(t.signature);}
     active={task:t,practice:true,checking,skill:id,level,key};
     if(checking||!state.origin)state.last={hash};
+    if(!checking&&!boardSession)lastPractice.set(key,t.id);
+    const priorId=lastPractice.get(key);
+    const previous=checking&&!boardSession&&(state.tasks[priorId]?priorId:
+      Object.keys(state.tasks).reverse().find(k=>k.startsWith('practice:'+key+':')));
+    const returnLink='<a class="button quiet" href="#practice/'+id+'/'+level+'"'+
+      (previous?' data-action="saved-practice" data-task="'+e(previous)+'"':'')+'>Вернуться к тренировке</a>';
     save();
-    main.innerHTML=returnBanner()+'<div class="breadcrumb"><a href="#skills">← Выбрать другой навык</a><a href="#diagnostic">С чего начать?</a></div><p class="eyebrow">'+(checking?'Новая проверка без подсказок':'Отдельная тренировка')+' · пример '+p.seed+'</p><h1 class="lesson-title">'+e(skills[id].title)+'</h1><div class="row"><label for="level">Сложность</label><select id="level" class="level-select"><option value="1">1 · Начинаем с простого</option><option value="2">2 · Закрепляем</option><option value="3">3 · Проверяем себя</option></select><span class="small">Без ограничения времени</span></div><div id="problem" class="section"></div><div class="navigation">'+button(checking?'Другая новая проверка →':'Новый пример →','new')+(checking?'<a class="button quiet" href="#practice/'+id+'/'+level+'">Вернуться к тренировке</a>':button('Проверить себя без подсказок','start-check','data-skill="'+id+'" data-level="'+level+'"',true))+(state.origin?button('Вернуться к исходной задаче','return','',true):'')+'</div><p class="small">'+(checking?(boardSession?'Это общая проверка на уроке. Она не записывает личный результат.':'Подсказки здесь закрыты. Старая работа с помощью остаётся в результатах, а это новое условие проверяет самостоятельность.'):'Для самостоятельного результата проверь себя на новом условии после тренировки.')+'</p>';
+    main.innerHTML=returnBanner()+'<div class="breadcrumb"><a href="#skills">← Выбрать другой навык</a><a href="#diagnostic">С чего начать?</a></div><p class="eyebrow">'+(checking?'Новая проверка без подсказок':'Отдельная тренировка')+' · пример '+p.seed+'</p><h1 class="lesson-title">'+e(skills[id].title)+'</h1><div class="row"><label for="level">Сложность</label><select id="level" class="level-select"><option value="1">1 · Начинаем с простого</option><option value="2">2 · Закрепляем</option><option value="3">3 · Проверяем себя</option></select><span class="small">Без ограничения времени</span></div><div id="problem" class="section"></div><div class="navigation">'+button(checking?'Другая новая проверка →':'Новый пример →','new')+(checking?returnLink:button('Проверить себя без подсказок','start-check','data-skill="'+id+'" data-level="'+level+'"',true))+(state.origin?button('Вернуться к исходной задаче','return','',true):'')+'</div><p class="small">'+(checking?(boardSession?'Это общая проверка на уроке. Она не записывает личный результат.':'Подсказки здесь закрыты. Старая работа с помощью остаётся в результатах, а это новое условие проверяет самостоятельность.'):'Для самостоятельного результата проверь себя на новом условии после тренировки.')+'</p>';
     document.getElementById('level').value=level;
     document.getElementById('level').onchange=ev=>checking?startCheck(id,Number(ev.target.value)):go('#practice/'+id+'/'+ev.target.value);
     renderProblem();
@@ -468,6 +517,12 @@ ${[1, 2, 3]
         integer: 'Введи целое число.',
       }[f] || 'Можно ввести 3/4, 0,75 или 2 1/3. Единицы измерения не вводи.'
     );
+  }
+  function representationCue(q,value){
+   if(!q.answerFormat||!M.equal(value,q.answer))return '';
+   if(q.answerFormat==='reduced-fraction'&&/^[+−-]?\d+\s*\/\s*\d+$/.test(value.trim()))
+    return 'Значение верно. Сократи числитель и знаменатель на общий делитель. Если знаменатель равен единице, запиши целое число.';
+   return 'Значение верно. '+inputNote(q);
   }
   const ratioExamples = {
     'p15-t01': [15, 30], 'p15-t02': [48, 112],
@@ -523,12 +578,103 @@ ${[1, 2, 3]
         e(factor + ' × (' + two + ')') + '</li>').join('') +
       '</ul><p>Проверь знак числа или коэффициента в каждом произведении. Слагаемые за скобками перепиши со своими знаками.</p></figure>';
   }
+  // One plausible intermediate result per problem. Match the value exactly,
+  // including fractions and decimal commas, without changing a stored answer.
+  const percentMistakes={
+    'p11-t01':[36,'Это десятая часть длины. На сколько равных частей делят ленту, чтобы получить один процент?'],
+    'p11-t02':[5,'Столько бусин приходится на один процент. Сколько таких долей нужно взять?'],
+    'p11-t03':[150,'Так получается при умножении на 0,6. Здесь 0,6% меньше одного процента. Вырази процент в долях единицы.'],
+    'p11-t04':[20,'Это прибавка сверх прошлой недели. Сколько страниц приходится на все 125%?'],
+    'p11-t05':['3/8','Это доля полоски. Вырази её в сотых долях целого.'],
+    'p11-t06':['0,045','Доля уже дана. Сколько процентов в единице? Во столько раз увеличь запись доли.'],
+    'p11-t07':['2,4','Записано число процентов. Один процент равен сотой доле, переведи все проценты в доли единицы.'],
+    'p11-t08':[180,'Это только 50% длины. Добавь длину, принятую за 100%.'],
+    'p11-t09':['0,25','Это доля зелёных карточек. Вырази её в процентах.'],
+    'p11-t10':[28,'Это израсходованная длина. Сколько останется, если её вычесть из исходной длины?'],
+    'p11-t11':[50,'Это число новых марок. Прибавь их к прежнему количеству.'],
+    'p11-t12':[300,'Таков процент нового числа от старого. Какая часть этих процентов приходится только на прирост?'],
+    'p11-t13':['0,5','Получилась доля потерянной массы. Переведи её в проценты.'],
+    'p11-t14':[10,'Это разность в процентных пунктах. В коробках разное количество деталей. Сравни числа синих деталей.'],
+    'p11-t15':['0,125','Это доля длины. Найди, сколько метров ей соответствует.'],
+    'p11-t16':[15,'Это изменение в процентных пунктах. Сравни прибавку с прежней долей 30%.'],
+    'p11-t17':[15,'Это разность в процентных пунктах. Найди число шахматистов в каждой группе и сравни их.'],
+    'p11-t18':['0,08','Это длина одного процента. Сколько таких отрезков во всей дорожке?'],
+    'p12-t01':['2,4','Это один процент от поступивших книг. Сколько таких долей дают сборники задач?'],
+    'p12-t02':['1,5','Это число страниц на один процент. Сколько таких долей в книге?'],
+    'p12-t03':['0,6','Это доля верных ответов. Переведи её в проценты.'],
+    'p12-t04':[120,'Это размер скидки в рублях. Вычти скидку из прежней цены.'],
+    'p12-t05':[768,'Так получается, если прибавить 20% к новой цене. От какой цены считали скидку? Какую долю прежней цены составляют 640 рублей?'],
+    'p12-t06':[90,'Это прибавка в открытках. Какую долю первоначальных 450 открыток она составляет?'],
+    'p12-t07':[50,'Это разность объёмов в литрах. Сравни её с начальным объёмом воды.'],
+    'p12-t08':[20,'Получится столько, если принять за 100% длинную ленту. С какой лентой сравнивают длинную?'],
+    'p12-t09':[10,'Такое среднее подходит для равных масс. Здесь найди массу соли в каждом растворе и сложи их.'],
+    'p12-t10':[40,'Это масса соли в граммах. Какова масса всего раствора после испарения?'],
+    'p12-t11':[2,'Это масса сухого вещества. Какую долю высушенных плодов оно составляет?'],
+    'p12-t12':[22,'Это все девочки кружка. Какая часть из них участвует в выставке?'],
+    'p12-t13':[30,'Сумма процентов не учитывает изменение обеих сторон. Запиши новую площадь как произведение новых длины и ширины.'],
+    'p12-t14':[56,'Столько оставалось после первой продажи. Теперь вычисли четверть этого остатка.'],
+    'p12-t15':[8,'Это масса одного процента. Сколько таких долей в целом грузе?'],
+    'p12-t16':[25,'Так получается при сравнении с первым результатом. Меньше второго — какой результат здесь принимают за 100%?'],
+    'p12-t17':[42,'Это цена доставки. Что ещё входит в общую стоимость?'],
+    'p12-t18':[280,'Так получается, если 84 м принять за израсходованные 30%. Какой процент ткани остался?'],
+    'p13-t01':[240,'Это весь прирост за три года. Сколько баллов было до первой прибавки?'],
+    'p13-t02':[500,'Это сумма всех прибавок. Учти первоначальный взнос.'],
+    'p13-t03':[240,'Это прирост за шесть месяцев. Найди количество после всех прибавок.'],
+    'p13-t04':[1440,'Получилось итоговое количество. Вычти исходное, чтобы оставить только прирост.'],
+    'p13-t05':[1092,'Так получается, если вычесть 30% из конечного числа. Каждый раз прибавляли 6% от начального числа. Сколько процентов от него получилось через пять лет?'],
+    'p13-t06':[15,'Это процент прироста за три периода вместе. Как распределить его поровну?'],
+    'p13-t07':[30,'Это прибавка за один период. Сколько раз она помещается в общем приросте?'],
+    'p13-t08':[16,'Для удвоения нужно добавить ещё одну исходную величину. Раздели именно процент прибавки за всё время на годовой.'],
+    'p13-t09':[60,'Утроенный итог включает и начальное количество. Сколько процентов нужно прибавить сверх начальных 100%?'],
+    'p13-t10':[30,'Это прибавка за все дни. Учти исходные 5000 единиц.'],
+    'p13-t11':[54,'Это прирост за шесть месяцев. Сколько месяцев отделяет шестой месяц от четвёртого?'],
+    'p13-t12':[90,'Это расход за пять дней. Как найти остаток?'],
+    'p13-t13':[360,'Столько литров отлили. Вычти их из начального объёма.'],
+    'p13-t14':[25,'Это процент, соответствующий четверти. Сколько раз за это время прибавили по 5%?'],
+    'p13-t15':[1308,'Такова сумма за целый год. Возьми только половину годовой прибавки.'],
+    'p13-t16':[152,'Это сумма прибавок за пять периодов. К чему её нужно прибавить?'],
+    'p13-t17':[240,'Таков прирост в первой модели. Сравни его с прибавкой во второй за восемь периодов.'],
+    'p13-t18':[80,'Столько единиц добавляли каждый период. Сравни с общим приростом.'],
+    'p14-t01':[1200,'Так получается при двух одинаковых прибавках. От какого количества считают вторые 10%?'],
+    'p14-t02':[5600,'Так получается при простом росте. После каждого периода пересчитай величину, от которой берут 4%.'],
+    'p14-t03':[480,'Так получается при двух вычитаниях от начальных 800 л. Сколько воды останется перед вторым уменьшением?'],
+    'p14-t04':[420,'Сумма изменений в процентах использует одну базу. От какого нового числа вычитают 20%?'],
+    'p14-t05':[1000,'Проценты одинаковые, а цены для их расчёта разные. Найди цену перед снижением.'],
+    'p14-t06':[270,'Так получается при сложении процентов. От какого количества берут 15% после первой прибавки?'],
+    'p14-t07':[1200,'Один шаг роста уже отменён. Как вернуться ещё на один шаг к исходному числу?'],
+    'p14-t08':['10,5','Это половина общего прироста в процентах. При втором увеличении база меняется. Какой множитель, взятый дважды, даст 1,21?'],
+    'p14-t09':[100,'Это итог после двух удвоений. Проверь, все ли периоды учтены.'],
+    'p14-t10':[40,'Сторона увеличилась в 1,2 раза. Оба множителя в формуле площади изменились. Найди их произведение.'],
+    'p14-t11':[40,'Когда каждая сторона растёт в одинаковое число раз, во сколько раз растёт сумма длин?'],
+    'p14-t12':[600,'Такова прибавка в первой модели. Для второй пересчитай 10% после каждого периода и сравни итоги.'],
+    'p14-t13':[1680,'Так получится при одинаковых прибавках. Сколько единиц будет перед вторым начислением?'],
+    'p14-t14':[40400,'Так получится при двух прибавках от 40000. Для второй прибавки возьми обновлённое количество.'],
+    'p14-t15':[70,'Это масса после первого уменьшения. Сколько килограммов было до первого уменьшения вдвое?'],
+    'p14-t16':[45,'Скидки в процентах рассчитаны от разных цен. Сравни общую экономию с первоначальной ценой.'],
+    'p14-t17':[1760,'Так получается при двух прибавках по 5% от 1600. Для второго года возьми численность после первого.'],
+    'p14-t18':[8,'Это отношение конечного количества к начальному. Сколько удвоений потребуется для такого роста?']
+  };
+  function percentCue(t,value){
+    const known=percentMistakes[t.id];
+    if(known&&M.equal(value,known[0]))return known[1];
+    if(!active.practice||!t.calculation)return '';
+    const {left,right}=t.calculation;
+    if(active.skill==='percent-ratio'&&M.equal(value,left))
+      return 'Получилась доля. Сколько процентов соответствует целой единице?';
+    if(active.skill==='percent-whole'&&M.equal(value,M.operation('multiply',left,right)))
+      return 'Так получается при поиске части. Здесь известна часть. Как из равенства «доля · целое = часть» найти целое?';
+    if(active.skill==='percent-part'&&M.equal(value,right))
+      return 'Это доля в единицах. На какое число из условия нужно её умножить?';
+    return '';
+  }
   function wrongAnswerCue(t,value) {
     if (check(value,t)) return '';
     if (t.errorCues) {
       const cue=t.errorCues.find(([answer])=>t.kind==='choice'?answer===value:M.equal(answer,value));
       if (cue) return cue[1];
     }
+    const guidance=percentCue(t,value)||representationCue(t,value);
+    if(guidance)return guidance;
     const pair = ratioPair(t);
     if (pair) {
       const [first,second] = pair;
@@ -538,9 +684,6 @@ ${[1, 2, 3]
         return '';
       }
       const percent = t.answerFormat !== 'reduced-fraction';
-      if (!percent && M.equal(value,t.answer))
-        return /\//.test(value) ? 'Значение верно. Проверь, есть ли у числителя и знаменателя общий делитель больше единицы.' :
-          'Значение верно. Запиши его несократимой обыкновенной дробью или целым числом.';
       if (percent && M.equal(value,M.operation('divide',first,second)))
         return 'Ты нашёл долю. Сколько процентов соответствует целой единице?';
       const reverse = M.operation('divide',second,first);
@@ -676,7 +819,7 @@ ${[1, 2, 3]
       if (boardSession) inp.maxLength=200;
       inp.oninput=()=>{
         if (s.correct) return;
-        if (!checking && s.feedback.startsWith('Пока не совпало.') && (t.errorCues || ratioPair(t) || bracketTerms(t))) {
+        if (s.feedback) {
           s.feedback='';
           host.querySelector('.answer-form .feedback').textContent='';
         }
@@ -688,8 +831,18 @@ ${[1, 2, 3]
     }
     const notebook=document.getElementById('notebook');
     if(boardSession)notebook.maxLength=2000;
-    notebook.oninput=ev=>{s.note=boardText(ev.target,2000);if(manual&&!s.note.trim()){s.value='';s.feedback='';host.querySelector('[data-action="record-manual"]').textContent='Отметить: записано для проверки';host.querySelector('.task-heading .tag').textContent='Твоя задача';host.querySelector('.feedback').textContent='';main.querySelector('.side-list .current .status').textContent='';}save();};
-    host.querySelectorAll('[data-step-input]').forEach(el=>{if(boardSession)el.maxLength=200;el.oninput=()=>{s.values[Number(el.dataset.stepInput)]=boardText(el,200);save();};});
+    notebook.oninput=ev=>{
+      s.note=boardText(ev.target,2000);
+      if(manual&&(!boardSession||!s.note.trim())){
+        s.value='';s.feedback='';
+        host.querySelector('[data-action="record-manual"]').textContent='Отметить: записано для проверки';
+        host.querySelector('.task-heading .tag').textContent='Твоя задача';
+        host.querySelector('.problem > .feedback[role="status"]').textContent='';
+        main.querySelector('.side-list .current .status').textContent='';
+      }
+      save();
+    };
+    host.querySelectorAll('[data-step-input]').forEach(el=>{if(boardSession)el.maxLength=200;el.oninput=()=>{s.values[Number(el.dataset.stepInput)]=boardText(el,200);boardStepFeedback='';document.getElementById('step-feedback-'+el.dataset.stepInput).textContent='';save();};});
     host.querySelectorAll('[data-step-form]').forEach(el=>bindLocalForm(el,()=>checkStep(Number(el.dataset.stepForm))));
     taskHelp?.sync();
   }
@@ -707,7 +860,32 @@ ${[1, 2, 3]
   }
   function check(user,q){if(typeof q==='string'||q?.kind==='instruction')return user==='done';if(!q||q.kind==='manual')return false;return q.kind==='choice'?user===q.answer:M.check?M.check(user,q.answer,q.answerFormat):M.equal(user,q.answer);}
   function checkFinal(){captureLessonHelp();const t=active.task,s=ts(t.id);if(s.correct||t.kind==='manual')return;if(!s.value.trim()){s.feedback=t.kind==='choice'?'Сначала выбери ответ.':'Сначала введи результат.';renderProblem();return;}if(!boardSession&&invalidNumber(s.value,t)){s.feedback=FORMAT_FEEDBACK;save();renderProblem();return;}s.attempts++;if(check(s.value,t)){s.correct=true;s.independent=!boardSession&&!s.assisted&&!s.repeated&&s.attempts===1;s.completion={attempts:s.attempts,assisted:s.assisted,independent:s.independent};s.feedback='';}else{rememberFirstError(s,t,s.value);s.feedback='Пока не совпало. '+(t.kind==='choice'?'Проверь смысл каждого варианта.':t.answerFormat?'Проверь вычисление и требуемую запись ответа.':active.checking?'Проверь действие и вычисление. Для помощи вернись к тренировке.':'Проверь действие и вычисление. Можно открыть подсказку или отдельную тренировку.');}save();renderProblem();}
-  function checkStep(i){const t=active.task,s=ts(t.id),q=t.steps[i];if(i!==s.step)return;const v=s.values[i]||'';if(!v.trim()){boardStepFeedback='empty';document.getElementById('step-feedback-'+i).textContent='Сначала введи результат этого шага.';return;}if(!boardSession&&invalidNumber(v,q)){document.getElementById('step-feedback-'+i).textContent=FORMAT_FEEDBACK;return;}if(check(v,q)){s.step++;save();renderProblem();}else{rememberFirstError(s,q,v,i);save();boardStepFeedback='wrong';document.getElementById('step-feedback-'+i).textContent='Проверь вычисление в этом шаге. Подсказка поможет выбрать действие.';}}
+  function checkStep(i){const t=active.task,s=ts(t.id),q=t.steps[i];if(i!==s.step)return;const v=s.values[i]||'';if(!v.trim()){boardStepFeedback='empty';document.getElementById('step-feedback-'+i).textContent='Сначала введи результат этого шага.';return;}if(!boardSession&&invalidNumber(v,q)){document.getElementById('step-feedback-'+i).textContent=FORMAT_FEEDBACK;return;}if(check(v,q)){s.step++;save();renderProblem();}else{rememberFirstError(s,q,v,i);save();boardStepFeedback='wrong';document.getElementById('step-feedback-'+i).textContent=(!boardSession&&representationCue(q,v))||'Проверь вычисление в этом шаге. Подсказка поможет выбрать действие.';}}
+  function writtenWork(){
+   const rows=[];
+   for(const lesson of D.lessons)lesson.tasks.forEach((task,index)=>{
+    const s=state.tasks[task.id];
+    if(task.kind!=='manual'||!s?.note.trim())return;
+    const title=lesson.title+' · '+task.title;
+    const label=s.value==='recorded'?'Записано для проверки':'Черновик';
+    rows.push('<li><a href="#lesson/'+lesson.id+'/'+index+'">'+e(title)+'</a><span class="small">'+label+'</span></li>');
+   });
+   return rows.length?'<details class="panel section written-work"><summary>Рассуждения и построения ('+rows.length+')</summary>'+
+    '<p class="small">Открой свою запись и обсуди решение с учителем. Эти работы проверяет человек.</p><ul>'+rows.join('')+'</ul></details>':'';
+  }
+  function savedExercises(){
+   const rows=[];
+   for(const [id,s] of Object.entries(state.tasks)){
+    if(!isGenerated(id) || !(s.note||s.value||s.attempts||s.step||s.values.some(Boolean)))continue;
+    const [mode,skill,level,seed]=id.split(':');
+    const title=skills[skill].title+' · уровень '+level+' · '+(mode==='check'?'проверка ':'пример ')+seed;
+    const label=s.correct?(s.independent?'С первой попытки':s.assisted?'С помощью':s.repeated?'Повторный пример':'После исправления'):
+      s.attempts?'Можно исправить':'Черновик';
+    rows.push('<li><a href="#'+mode+'/'+skill+'/'+level+'" data-action="saved-practice" data-task="'+e(id)+'">'+e(title)+'</a><span class="small">'+label+'</span></li>');
+   }
+   return rows.length?'<details class="panel section saved-exercises"><summary>Мои примеры и черновики ('+rows.length+')</summary>'+
+    '<p class="small">Открой тот же пример со своими вычислениями. Первая попытка сохранится.</p><ul>'+rows.reverse().join('')+'</ul></details>':'';
+  }
   function progress() {
     if(boardSession)return boardProgress();
     const lessonRows = D.lessons
@@ -731,7 +909,7 @@ ${[1, 2, 3]
       );
     main.innerHTML =
       '<p class="eyebrow">Мои результаты</p><h1>Виден каждый шаг</h1><p class="lead">Самостоятельно — с первой попытки, без открытого разбора и подсказок. Решение с помощью тоже полезно: оно учитывается отдельно.</p>' +
-      legacySummaryHTML() +
+      legacySummaryHTML() + writtenWork() + savedExercises() +
       '<div class="panel table-scroll" role="region" aria-label="Результаты по темам" tabindex="0"><table class="progress-table"><thead><tr><th>Тема</th><th>Сам</th><th>С помощью / после попыток</th><th>Всего задач</th></tr></thead><tbody>' +
       lessonRows +
       '</tbody></table></div><p class="small">Записано для проверки: ' +
@@ -791,7 +969,18 @@ ${[1, 2, 3]
     }
     if(action==='detour'){openDetour(b.dataset.skill);return;}
     if(action==='return'){const origin=state.origin;state.origin=null;save();if(origin){go(origin.hash);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,origin.scroll||0)));}else go('#home');return;}
-    if(action==='saved-practice'){ev.preventDefault();if(boardSession)return;const id=b.dataset.task,m=/^practice:([a-z-]+):([123]):(\d+)$/.exec(id||'');if(m&&resolveTask(id)&&(state.tasks[id]||state.history[id])){state.practice[m[1]+':'+m[2]]={seed:Number(m[3])};save();go('#practice/'+m[1]+'/'+m[2]);}return;}
+    if(action==='saved-practice'){
+      ev.preventDefault();if(boardSession)return;
+      const id=b.dataset.task,m=/^(practice|check):([a-z-]+):([123]):(\d+)$/.exec(id||'');
+      if(m&&resolveTask(id)&&(state.tasks[id]||state.history[id])){
+        const hash='#'+m[1]+'/'+m[2]+'/'+m[3];
+        state.practice[m[2]+':'+m[3]]={seed:Number(m[4])};
+        // Opening a specific saved check must not allocate a fresh one.
+        if(m[1]==='check')state.last={hash};
+        save();go(hash);
+      }
+      return;
+    }
     if(action==='export'){download();return;}
     if(action==='current-method'){startCurrentMethod();return;}
     if (!active) return;

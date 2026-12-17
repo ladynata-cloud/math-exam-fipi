@@ -18,3 +18,33 @@
 .sine-model [data-observation]:empty { margin: 0; }
 .sine-transfer { margin-top: 1rem; border-top: 1px solid var(--line); }
 .sine-transfer h4 { font-size: 1.15rem; margin-bottom: .5rem; }
+
+/* Keep the student's work visible while opening one step at a time. */
+#lesson .answer-format{margin:4px 0 12px;padding-top:4px;font-size:.82rem}
+#lesson .answer-format summary{font-weight:500;min-height:36px;display:flex;align-items:center}
+#lesson .answer-format summary::before{content:'▸';margin-right:7px}
+#lesson .answer-format[open] summary::before{content:'▾'}
+#lesson .answer-row{margin:8px 0}
+#lesson #answer-feedback:empty{min-height:0;padding:0;margin:0}
+#lesson .attempt-summary{padding:10px 12px;background:var(--soft);border-radius:10px;font-size:.86rem;line-height:1.5}
+#lesson .support-actions{margin:12px 0}
+#lesson .support-actions button,#lesson .help-steps button{font-size:.84rem}
+#lesson .help-steps:empty{margin:0}
+#lesson .help-steps li{font-size:.92rem;padding:12px 14px}
+#lesson .help-steps button{margin-top:10px}
+#lesson .help-steps p{margin:.5rem 0}
+#lesson #attempt-totals,#lesson #attempt-history{font-size:.82rem}
+#lesson .attempt-record{padding:12px 0;border-bottom:1px solid var(--line)}
+#lesson .attempt-record p{margin:.4rem 0;white-space:pre-wrap}
+#lesson .help-offer{font-size:.86rem}
+#lesson .attempt-record,#lesson .callout,#lesson .task-question{overflow-wrap:anywhere}
+#lesson .support-actions button,#lesson .help-steps button,#lesson summary{min-height:44px}
+@media(max-width:480px){
+ .lesson-head h1{font-size:1.45rem;line-height:1.22;overflow-wrap:anywhere}
+ #lesson{padding:16px 12px}
+ #lesson h2{font-size:1.25rem;line-height:1.25}
+ #lesson .task-question{font-size:1rem;line-height:1.5}
+ #lesson .answer-row input{min-width:0;width:100%}
+ #lesson .support-actions{gap:8px}
+ #lesson .support-actions button{width:100%}
+}

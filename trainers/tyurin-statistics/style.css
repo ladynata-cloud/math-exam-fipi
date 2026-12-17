@@ -13,3 +13,11 @@ input[type=text] { min-width: 0; max-width: 100%; width: 13rem; }
 .feedback { min-height: 1.4em; font-weight: 650; }
 #work li + li { margin-top: .45rem; }
 @media(max-width:520px) { .data-table { font-size: .89rem; } .panel { padding: .8rem; } }
+
+#work summary {cursor:pointer;color:#125e56;padding:.65rem 0;text-decoration:underline;text-underline-offset:.18em}
+#work summary:focus-visible {outline:3px solid #91590f;outline-offset:3px}
+#work .book-results {padding-left:1.4rem}
+#work .book-results li {padding:.45rem 0;border-top:1px solid #d2e2de}
+#work .book-results details[open] {padding-bottom:.7rem}
+#work .book-results .data-table {font-size:.94em;table-layout:fixed}
+#work .book-results .data-table :is(th,td) {padding:.4em .2em}
