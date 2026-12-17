@@ -56,8 +56,12 @@
   .skip-link { position:fixed; left:16px; top:-80px; z-index:30; background:white; padding:10px; }
   .skip-link:focus { top:10px; }
   .entry-grid { grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); }
+  .oge-reader .reader-edition { flex-wrap:nowrap; margin-bottom:8px; }
+  .reader-edition a { display:flex; align-items:center; min-height:44px; font-weight:650; line-height:1.25; text-underline-offset:3px; }
+  .reader-edition select { flex:auto; min-height:44px; font:inherit; font-size:16px; padding:6px; color:var(--home-ink); background:white; border:1px solid #809b87; border-radius:7px; }
   @media (max-width:520px) {
     .site-header { position:static; }
+    .oge-home .oge-hero .exam-intro .reader-start a { font-size:15px; }
     .hero { padding-top:28px; }
     .hero-inner { padding-left:16px; }
     .author { flex-wrap:wrap; padding:18px; }
@@ -99,19 +103,25 @@
       <div class="exam-brief">
         <p class="exam-level">9 класс · Бесплатно без регистрации</p>
         <h1 id="oge-heading">ОГЭ по математике</h1>
-        <p class="exam-lead">Попробуй четыре коротких задания по основам. Если ошибёшься, подсказка покажет, что проверить.</p>
+        <p class="exam-lead">Проверь основы в четырёх заданиях с подсказками.</p>
         <div class="reader-start">
           <a href="#all-topics">Весь курс ОГЭ — 25 заданий</a>
           <a href="/oge/skills/?topic=base">Начать с основ вычислений</a>
         </div>
         <form class="oge-reader" action="/books/oge-links.html#find-topic" method="get" aria-label="Найти упражнение по странице книги">
-          <a href="/books/oge-links.html">Указатель книги</a> · Литрес
-          <input type="hidden" name="edition" value="75">
+          <div class="reader-edition">
+            <a href="/books/oge-links.html" referrerpolicy="no-referrer">Указатель книги</a>
+            <select name="edition" aria-label="Издание книги">
+              <option value="75">Литрес · 75 стр.</option>
+              <option value="79">PDF · 79 стр.</option>
+            </select>
+          </div>
           <input type="hidden" name="open" value="1">
           <div><label for="oge-reader-page">Страница</label>
-            <input id="oge-reader-page" name="p" type="text" inputmode="numeric" pattern="[1-9]|[1-6][0-9]|7[0-5]" title="Введи номер от 1 до 75 без нуля в начале" placeholder="1–75" required>
+            <input id="oge-reader-page" name="p" type="text" inputmode="numeric" pattern="[1-9]|[1-7][0-9]" title="Введи номер страницы без нуля в начале" placeholder="№" required>
             <button type="submit">Открыть</button>
           </div>
+          <noscript>Откроется весь указатель. Для PDF сверь номера в разделе «Страницы в разных изданиях».</noscript>
         </form>
       </div>
       <div class="actions">
@@ -602,6 +612,31 @@
   </div>
 </footer>
 
+<script>
+(() => {
+  const form = document.querySelector('.oge-reader');
+  const {edition, p} = form.elements;
+  const index = form.querySelector('.reader-edition a');
+  if (new URLSearchParams(location.search).get('edition') === '79') edition.value = '79';
+  const validate = () => {
+    const beyondLitres = edition.value === '75' && /^7[6-9]$/.test(p.value);
+    p.setCustomValidity(beyondLitres ? 'В Литрес 75 страниц. Для страниц 76–79 выбери PDF.' :
+      p.validity.patternMismatch ? p.title : '');
+  };
+  const update = () => {
+    const pdf = edition.value === '79';
+    p.pattern = pdf ? '[1-9]|[1-7][0-9]' : '[1-9]|[1-6][0-9]|7[0-5]';
+    p.placeholder = '1–' + edition.value;
+    p.title = 'Введи номер от 1 до ' + edition.value + ' без нуля в начале';
+    index.href = '/books/oge-links.html' + (pdf ? '?edition=79' : '');
+    validate();
+  };
+  p.addEventListener('input', validate);
+  edition.addEventListener('change', update);
+  window.addEventListener('pageshow', update);
+  update();
+})();
+</script>
 
 <!-- MathExam public navigator -->
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
