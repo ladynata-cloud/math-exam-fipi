@@ -58,7 +58,8 @@ const cases = [
 async function run() {
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM_BIN || undefined});
   try {
-    const page = await browser.newPage({viewport: {width: 320, height: 740}});
+    const context = await browser.newContext({viewport: {width: 320, height: 740}});
+    const page = await context.newPage();
     const errors = [];
     let requests = 0;
     page.on('pageerror', error => errors.push(error.message));
@@ -73,7 +74,8 @@ async function run() {
       return route.fulfill({path: path.join(root, file)});
     });
     for (const test of cases) {
-      await page.goto(origin + entry + '?track=' + test.track);
+      await page.goto(origin + entry);
+      await page.locator('.tracks a[href="?track=' + test.track + '"]').click();
       await page.locator('#submit').click();
       assert.match(await page.locator('#validation').innerText(), /Выберите ответ/);
       for (const answer of test.answers) {
@@ -96,6 +98,46 @@ async function run() {
       assert.equal(await page.locator('#practice').getAttribute('href'), test.practice);
       assert.ok(await page.locator('#contact').isVisible());
       assert.equal(await page.locator('#contact').getAttribute('href'), '/lessons/#contact');
+      const probe = page.locator('#decimal-probe');
+      const isComparison = test.practice.includes('v5f-decimal-compare');
+      assert.equal(await probe.count(), Number(isComparison));
+      if (isComparison) {
+        const initialReview = await review.locator('summary').allInnerTexts();
+        const beforeProbe = requests;
+        const input = probe.getByRole('textbox');
+        const feedback = probe.getByRole('status');
+        await input.fill('0,68abc');
+        await input.press('Enter');
+        assert.match(await feedback.innerText(), /Введи одно из двух чисел/);
+        assert.equal(await probe.locator('figure').count(), 0);
+        await input.fill('0.680');
+        await input.press('Enter');
+        assert.match(await feedback.innerText(), /два одинаковых квадрата/);
+        assert.deepEqual(await probe.locator('figure').evaluateAll(figures =>
+          figures.map(figure => [figure.querySelectorAll('i').length, figure.querySelectorAll('.filled').length])), [[100,70],[100,68]]);
+        assert.equal(requests, beforeProbe, 'Immediate practice must stay on the device');
+        await page.reload();
+        assert.equal(await page.locator('#review details').count(), 4);
+        assert.match(await feedback.innerText(), /два одинаковых квадрата/);
+        await input.fill(',700');
+        await input.press('Enter');
+        assert.match(await feedback.innerText(), /Верно после работы с квадратами/);
+        assert.deepEqual(await review.locator('summary').allInnerTexts(), initialReview);
+        await page.goto('about:blank');
+        await page.goBack();
+        await page.reload();
+        assert.match(await feedback.innerText(), /после работы с квадратами/);
+        assert.ok(await page.locator('#contact').isVisible());
+        const other = await page.context().newPage();
+        await other.route('**/*', route => {
+          const file = files.get(new URL(route.request().url()).pathname);
+          return file ? route.fulfill({path:path.join(root,file)}) : route.abort();
+        });
+        await other.goto(origin + entry + '?track=school');
+        assert.ok(await other.locator('#quiz').isVisible());
+        await other.close();
+        assert.ok(await probe.isVisible());
+      }
     }
     const navigator = page.locator('#maxexam-public-assistant');
     await navigator.getByRole('button', {name:'Открыть навигатор по MathExam'}).click();
