@@ -43,11 +43,30 @@ async function run(){
         const home=el('a[data-mathexam-home-link]');
         assert.equal(await home.getAttribute('href'),'/');
         const size=await home.boundingBox();assert.ok(size&&size.width>=44&&size.height>=44,'home target');
+        const labelsApart=async()=>assert.deepEqual(await el('#stage svg text').evaluateAll(nodes=>{
+          const collisions=[];
+          nodes.forEach((node,i)=>{
+            const a=node.getBoundingClientRect();
+            for(const other of nodes.slice(i+1)){
+              const b=other.getBoundingClientRect();
+              if(Math.min(a.right,b.right)>Math.max(a.left,b.left)&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top))
+                collisions.push([node.textContent,other.textContent]);
+            }
+          });
+          return collisions;
+        }),[],'separate diagram labels');
         await el('[data-m="1"]').click();assert.match(await el('#labResult').textContent(),/√16 = 4/);
         await el('#distance').press('Home');assert.match(await el('#observation').textContent(),/большой круг/);
         await el('#distance').press('End');assert.match(await el('#observation').textContent(),/точку/);
+        await el('#rad').press('End');await el('#distance').press('End');await el('#distance').press('ArrowLeft');
+        await labelsApart();assert.match(await el('#labResult').textContent(),/√23 ≈ 4,796/);
+        assert.doesNotMatch(await el('#viz').textContent(),/r = 4,796/);
+        await el('#distance').press('Home');await el('#distance').press('ArrowRight');await labelsApart();
         await el('[data-m="2"]').click();await el('#distance').press('End');
         assert.match(await el('#labResult').textContent(),/Общих точек нет/);
+        assert.match(await el('#stage .legend').textContent(),/след плоскости/);
+        assert.equal(await el('svg [data-right-angle="distance"]').count(),1);
+        await labelsApart();
         await el('#distance').press('ArrowLeft');await el('#distance').press('ArrowLeft');
         assert.match(await el('#labResult').textContent(),/касание/);
         assert.equal(await el('svg [data-right-angle="tangent"]').count(),1);
@@ -57,6 +76,7 @@ async function run(){
           for(let q=0;q<answers[m].length;q++){
             const [kind,v]=answers[m][q];
             assert.match(await el('#stage .label').textContent(),new RegExp('Задание '+(q+1)+' из 4'));
+            await labelsApart();
             if(m===0&&q===0){await el('#check').click();assert.match(await el('#feedback').textContent(),/Выбери или введи/);}
             if(m===0&&q===2){await el('#ans').fill('1e2');await el('#check').click();assert.match(await el('#feedback').textContent(),/Выбери или введи/);await choose('n',18);assert.match(await el('#feedback').textContent(),/18 см — это диаметр, не радиус/);}
             if(m===5&&q===0){await choose('n',196);assert.match(await el('#feedback').textContent(),/для поверхности сферы/);}

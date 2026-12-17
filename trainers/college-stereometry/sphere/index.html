@@ -22,7 +22,7 @@ N('Радиус шара 5 см, расстояние до секущей пло
 {title:'Касательная плоскость',short:'Радиус и перпендикуляр',desc:'Касательная плоскость имеет со сферой ровно одну общую точку.',tasks:[
 C('Радиус сферы 6 см, расстояние от центра до плоскости тоже 6 см. Как расположена плоскость?',['Пересекает шар по кругу','Касается сферы','Не имеет общих точек'],1,['Сравни d и R.'],'При d = R плоскость касается сферы в одной точке.',{type:'plane',R:6,d:6}),
 C('Радиус сферы 8 см, расстояние от центра до плоскости 10 см. Как расположена плоскость?',['Секущая','Касательная','Не пересекает сферу'],2,['Расстояние до любой точки плоскости не меньше расстояния до самой плоскости.'],'d > R, общих точек со сферой нет.',{type:'plane',R:8,d:10}),
-C('Плоскость касается сферы в точке A. Что верно для радиуса OA?',['Параллелен плоскости','Перпендикулярен плоскости','Лежит в плоскости'],1,['Точка касания — основание перпендикуляра из центра.'],'Радиус OA перпендикулярен касательной плоскости.',{type:'plane',R:6,d:6}),
+C('Плоскость касается сферы в точке A. Что верно для радиуса OA?',['Параллелен плоскости','Перпендикулярен плоскости','Лежит в плоскости'],1,['Где окажется основание перпендикуляра из O, если у плоскости и сферы только одна общая точка A?'],'Радиус OA перпендикулярен касательной плоскости.',{type:'plane',R:6,d:6}),
 N('Радиус сферы 9 см. Каково расстояние от её центра до касательной плоскости?',9,['Расстояние равно длине перпендикуляра из центра.'],'d = R = 9 см.','см',{type:'plane',R:9,d:9,unknown:'d'})]},
 {title:'Площадь сферы',short:'S = 4πR²',desc:'Площадь всей сферической поверхности в четыре раза больше площади большого круга.',tasks:[
 N('Радиус сферы равен 3 см. Найди площадь сферы. Введи коэффициент перед π.',36,['S = 4πR².','4 · 3² = ?'],'S = 4π · 9 = 36π см².','· π см²',{type:'sphere',R:3}),
@@ -45,18 +45,19 @@ let state={m:0,mode:'research',pos:[0,0,0,0,0,0],records:{}};try{const v=JSON.pa
 let lab={R:5,d:3,solid:true};function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}function rec(){const id=state.m+'-'+state.pos[state.m];return state.records[id]||(state.records[id]={input:'',selected:null,correct:false,assisted:false,hints:0,feedback:'',kind:'',solution:false})}
 function fmt(x){return Number.isInteger(x)?String(x):Number(x.toFixed(3)).toString().replace('.',',')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function text(x,y,s,fill='#18352f',size=17,anchor='start'){return `<text x="${x}" y="${y}" fill="${fill}" font-family="system-ui,Arial" font-size="${size}" font-weight="650" text-anchor="${anchor}">${esc(s)}</text>`}
+function text(x,y,s,fill='#18352f',size=17,anchor='start'){return `<text x="${x}" y="${y}" fill="${fill}" font-family="system-ui,Arial" font-size="${size}" font-weight="650" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" text-anchor="${anchor}">${esc(s)}</text>`}
 function diagram(f={},research=false){const type=f.type||'sphere',R=f.R||5,d=f.d!=null?f.d:(f.r!=null?Math.sqrt(R*R-f.r*f.r):0),r=f.r!=null?f.r:Math.sqrt(Math.max(0,R*R-d*d));const cx=185,cy=150,S=108,sc=S/R;let a=`<svg viewBox="0 0 370 300" role="img" aria-label="Схема шара и его элементов"><defs><radialGradient id="glow" cx="32%" cy="27%" r="78%"><stop stop-color="#fff"/><stop offset="1" stop-color="#d7ebdf"/></radialGradient></defs>`; const cir=`<circle cx="${cx}" cy="${cy}" r="${S}" fill="${f.solid===false?'#fff':'url(#glow)'}" stroke="#39735c" stroke-width="2.4"/>`; a+=cir;
 const line=(x1,y1,x2,y2,col='#2465a7',dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2.5" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;const dot=(x,y,col='#17352f')=>`<circle cx="${x}" cy="${y}" r="4" fill="${col}"/>`;
 if(type==='section'||type==='plane'){
 // An axial section is a true 2D construction, not a perspective view.
 const scale=108/Math.max(R,d),radius=R*scale,y=cy-d*scale,xx=cx+r*scale,xx0=cx-r*scale;
 a=a.slice(0,-cir.length)+`<circle cx="${cx}" cy="${cy}" r="${radius}" fill="#edf5ef" stroke="#39735c" stroke-width="2.4"/>`;
-a+=text(185,19,'Осевое сечение','#526d66',13,'middle');
+a+=text(185,287,'Осевое сечение','#526d66',13,'middle');
 a+=line(42,y,328,y,'#2465a7');
 if(d>0){
  a+=line(cx,cy,cx,y,'#9b5819');
- a+=text(cx-12,(cy+y)/2,f.unknown==='d'?'d = ?':`d = ${fmt(d)}`,'#9b5819',15,'end');
+ const short=cy-y<32;
+ a+=text(short?cx-34:cx-12,d>R?cy-25:short?y+18:(cy+y)/2+4,f.unknown==='d'?'d = ?':`d = ${fmt(d)}`,'#9b5819',15,'end');
 }
 if(d<R&&d>0){
  a+=line(cx,cy,xx,y,'#176b52');
@@ -64,27 +65,28 @@ if(d<R&&d>0){
  a+=`<path d="M${cx} ${y+corner}h${corner}v-${corner}" fill="none" stroke="#9b5819" stroke-width="1.5"/>`;
  a+=dot(cx,y,'#9b5819')+text(cx-8,y-9,'H','#9b5819',14,'end');
  a+=dot(xx,y,'#2465a7')+text(xx+8,y-7,'A','#2465a7',14);
- a+=text((cx+xx)/2,y-9,research||f.r!=null?`r = ${fmt(r)}`:'r','#2465a7',14,'middle');
+ a+=text((cx+xx)/2,y-9,f.r!=null?`r = ${fmt(r)}`:'r','#2465a7',14,'middle');
  a+=text((cx+xx)/2+12,(cy+y)/2+22,f.R!=null?`R = ${fmt(R)}`:'R','#176b52',15);
 }else if(d===0){
  a+=line(cx,cy,xx,cy,'#176b52')+dot(xx,cy,'#2465a7')+text(xx+8,cy-8,'A','#2465a7',14);
  a+=text((cx+xx)/2,cy-12,research?`r = R = ${fmt(R)}`:'r = R','#176b52',14,'middle');
- a+=text(cx+9,cy-29,'H = O','#9b5819',14);
+ a+=text(cx+9,cy-35,'H = O','#9b5819',14);
 }else if(d===R){
  // Research establishes the tangent-radius right angle; do not reveal the practice answer.
  if(research){const corner=Math.min(10,R*scale/3);a+=`<path data-right-angle="tangent" d="M${cx} ${y+corner}h${corner}v-${corner}" fill="none" stroke="#9b5819" stroke-width="1.5"/>`;}
  a+=dot(cx,y,'#2465a7')+text(cx+10,y-8,'A','#2465a7',14);
  a+=text(cx+12,(cy+y)/2+12,`R = ${fmt(R)}`,'#176b52',14);
 }else{
+ a+=`<path data-right-angle="distance" d="M${cx} ${y+10}h10v-10" fill="none" stroke="#9b5819" stroke-width="1.5"/>`;
  a+=dot(cx,y,'#9b5819')+text(cx+10,y-8,'H','#9b5819',14);
  a+=line(cx,cy,cx+radius,cy,'#176b52')+text(cx+radius/2,cy-9,`R = ${fmt(R)}`,'#176b52',14,'middle');
 }
 }
-else if(type==='point'){const x=cx+d*sc;a+=line(cx,cy,cx+S,cy,'#176b52');a+=dot(x,cy,'#2465a7')+text(x,cy-10,'M','#2465a7',15,'middle')+text(cx+S/2,cy+23,`OM = ${d}`,'#2465a7',14,'middle')+text(cx+S-4,cy-12,`R = ${R}`,'#176b52',15,'end');}
+else if(type==='point'){const x=cx+d*sc;a+=line(cx,cy,cx+S,cy,'#176b52');a+=dot(x,cy,'#2465a7')+text(x,cy-10,'M','#2465a7',15,'middle')+text(cx+S/2,cy+23,`OM = ${d}`,'#2465a7',14,'middle')+text(cx+S/3,cy-12,`R = ${R}`,'#176b52',15,'end');}
 else{if(type!=='cube'){a+=`<path d="M${cx-S} ${cy} A${S} 28 0 0 1 ${cx+S} ${cy}" fill="none" stroke="#39735c" stroke-width="1.5" stroke-dasharray="5 5"/><path d="M${cx-S} ${cy} A${S} 28 0 0 0 ${cx+S} ${cy}" fill="none" stroke="#39735c" stroke-width="1.5"/>`;}else{a+=text(185,19,'Осевое сечение куба и шара','#526d66',13,'middle');}if(type==='cube'){a+=`<rect x="${cx-S}" y="${cy-S}" width="${2*S}" height="${2*S}" fill="none" stroke="#2465a7" stroke-width="2.5"/>`;a+=text(cx,cy+S+23,'Ребро куба = D','#2465a7',15,'middle');}if(f.D!=null){a+=line(cx-S,cy,cx+S,cy,'#2465a7')+text(cx,cy-12,`D = ${f.D}`,'#2465a7',16,'middle');}else{a+=line(cx,cy,cx+S,cy,'#176b52')+text(cx+S/2,cy-12,f.R!=null?`R = ${fmt(R)}`:'R','#176b52',16,'middle');}}
 a+=dot(cx,cy)+text(cx-10,cy+19,'O','#18352f',14,'end');return a+'</svg>'}
 function overview(){let n=Object.values(state.records).filter(r=>r&&r.correct).length;$('fill').style.width=(n/24*100)+'%';$('progressText').textContent=`Выполнено ${n} из 24 заданий`;$('fill').parentElement.setAttribute('aria-valuenow',n);$('nav').innerHTML=modules.map((m,i)=>`<button data-m="${i}" class="${i===state.m?'active':''}" aria-current="${i===state.m?'page':'false'}"><span class="num">0${i+1}</span><span>${m.title}<small>${m.short} · ${m.tasks.filter((_,j)=>state.records[i+'-'+j]?.correct).length}/4</small></span></button>`).join('');$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.m=+b.dataset.m;lab={R:5,d:3,solid:true};save();render()});$('researchBtn').classList.toggle('active',state.mode==='research');$('practiceBtn').classList.toggle('active',state.mode==='practice')}
-function research(){const m=modules[state.m],i=state.m;let type=i===1?'section':i===2?'plane':'sphere';$('stage').innerHTML=`<div class="label">Исследование · ${i+1} из 6</div><h2>${m.title}</h2><div class="cols"><div class="diagram"><div id="viz"></div><div class="legend">O — центр. R — радиус шара.${i===1?' H — центр сечения; r — радиус сечения.':i===2?' Синяя линия показывает секущую или касательную плоскость.':''}</div></div><div><p class="big">${m.desc}</p><div class="controls"><label for="rad">Радиус R <input type="range" id="rad" min="3" max="12" step="1" value="${lab.R}"><span class="value" id="rval"></span></label>${i===1||i===2?`<label for="distance">Расстояние d <input type="range" id="distance" min="0" max="${i===1?lab.R:lab.R+2}" step="1" value="${lab.d}"><span class="value" id="dval"></span></label>`:''}${i===0?`<button id="toggleSolid">Показать только сферу</button>`:''}</div><div id="labResult" class="formula"></div><p class="muted" id="observation"></p><button class="primary" id="startPractice">Перейти к заданиям →</button></div></div>`;
+function research(){const m=modules[state.m],i=state.m;let type=i===1?'section':i===2?'plane':'sphere';$('stage').innerHTML=`<div class="label">Исследование · ${i+1} из 6</div><h2>${m.title}</h2><div class="cols"><div class="diagram"><div id="viz"></div><div class="legend">O — центр. R — радиус шара.${i===1?' H — центр сечения; r — радиус сечения.':i===2?' Синяя линия — след плоскости в осевом сечении. Сравни d и R.':''}</div></div><div><p class="big">${m.desc}</p><div class="controls"><label for="rad">Радиус R <input type="range" id="rad" min="3" max="12" step="1" value="${lab.R}"><span class="value" id="rval"></span></label>${i===1||i===2?`<label for="distance">Расстояние d <input type="range" id="distance" min="0" max="${i===1?lab.R:lab.R+2}" step="1" value="${lab.d}"><span class="value" id="dval"></span></label>`:''}${i===0?`<button id="toggleSolid">Показать только сферу</button>`:''}</div><div id="labResult" class="formula"></div><p class="muted" id="observation"></p><button class="primary" id="startPractice">Перейти к заданиям →</button></div></div>`;
 function update(){const R=lab.R,d=lab.d,r=Math.sqrt(Math.max(0,R*R-d*d));$('rval').textContent=R+' см';if($('dval'))$('dval').textContent=d+' см';$('viz').innerHTML=diagram({type,R,d,solid:lab.solid},true);let result='',note='';if(i===0){result=`<div class="math">D = 2R = ${2*R} см</div><p>${lab.solid?'Шар: поверхность и все внутренние точки.':'Сфера: только поверхность.'}</p>`;note='Изменяй радиус и наблюдай, как меняется диаметр.';}if(i===1){result=`<div class="math">r² = R² − d²</div><div class="math">r = √${R*R-d*d} ${Number.isInteger(r)?'=':'≈'} ${fmt(r)} см</div>`;note=d===R?'При d = R сечение вырождается в точку.':d===0?'Плоскость через центр: большой круг.':'Чем дальше плоскость от центра, тем меньше сечение.';}if(i===2){result=`<div class="math">d ${d<R?'&lt;':d===R?'=':'&gt;'} R</div><p>${d<R?'Плоскость пересекает шар по кругу.':d===R?'Одна общая точка: касание.':'Общих точек нет.'}</p>`;note='Передвинь ползунок d до значения R, затем ещё правее.';}if(i===3){result=`<div class="math">S = 4πR² = ${4*R*R}π см²</div><p>Большой круг: ${R*R}π см².</p>`;note='Сравни площади сферы и большого круга.';}if(i===4){result=`<div class="math">V = 4πR³ / 3</div><div class="math">V = ${4*R**3%3===0?4*R**3/3:`(${4*R**3}/3)`}π см³</div>`;note='Увеличь радиус вдвое: объём возрастает в восемь раз.';}if(i===5){result=`<div class="math">S = ${4*R*R}π см²</div><div class="math">V = ${4*R**3%3===0?4*R**3/3:`(${4*R**3}/3)`}π см³</div><p>Большой круг: ${R*R}π см².</p>`;note='Выбирай формулу по величине, которую требуется найти.';}$('labResult').innerHTML=result;$('observation').textContent=note;if($('toggleSolid'))$('toggleSolid').textContent=lab.solid?'Показать только сферу':'Показать шар';}
 $('rad').oninput=e=>{lab.R=+e.target.value;if($('distance')){$('distance').max=i===1?lab.R:lab.R+2;lab.d=Math.min(lab.d,+$('distance').max);$('distance').value=lab.d;}update()};if($('distance'))$('distance').oninput=e=>{lab.d=+e.target.value;update()};if($('toggleSolid'))$('toggleSolid').onclick=()=>{lab.solid=!lab.solid;update()};$('startPractice').onclick=()=>{state.mode='practice';save();render()};update()}
 function number(s){s=s.trim().replace(/,/g,'.').replace(/\s/g,'');return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)?Number(s):NaN}
