@@ -182,8 +182,15 @@
     document.getElementById("transfer-form").hidden = false;
     const tryExterior = document.getElementById("try-exterior");
     const tryAlone = document.getElementById("try-alone");
-    function showResult(feedback, next) {
+    // A pending result must not scroll the student back after a history jump.
+    function afterAnswer(callback) {
+      const submittedAt = location.hash;
       requestAnimationFrame(() => {
+        if (location.hash === submittedAt) callback();
+      });
+    }
+    function showResult(feedback, next) {
+      afterAnswer(() => {
         const end = next.hidden ? feedback : next;
         if (end.getBoundingClientRect().bottom > innerHeight - 80) end.scrollIntoView({block: "end"});
         else if (feedback.getBoundingClientRect().top < 0) feedback.scrollIntoView({block: "start"});
@@ -253,7 +260,7 @@
       else if (angle === 58.5) soloFeedback.textContent = "Вы разделили сумму поровну. Угол A занимает одну часть, а угол C — две.";
       else if (angle === 117) soloFeedback.textContent = "117° — сумма углов A и C. Сколько равных частей в этой сумме?";
       else soloFeedback.textContent = "Удвойте свой ответ, чтобы получить угол C. Сложите оба угла и сравните с 117°.";
-      requestAnimationFrame(() => soloFeedback.scrollIntoView({block: "nearest"}));
+      afterAnswer(() => soloFeedback.scrollIntoView({block: "nearest"}));
     });
 
     const offlineHosts = ["geogebra.org", "cdn.geogebra.org"];
