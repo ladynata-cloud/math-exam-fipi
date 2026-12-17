@@ -1,4 +1,6 @@
 /* Only the three course entrances. The lesson and progress views keep their native styles. */
+/* Keyboard focus and a section jump must not start competing smooth scrolls. */
+html:has(body.oge-home) { scroll-behavior:auto; }
 .exam-intro {
   display:grid;
   grid-template-columns:minmax(0, .92fr) minmax(0, 1.08fr);
@@ -54,7 +56,6 @@
   text-underline-offset:4px;
   text-decoration-color:#8fb4a6;
 }
-.exam-routes a::after { content:'→'; margin-left:8px; }
 .exam-home { margin:0 0 16px; }
 .exam-intro + .facts { margin:24px 0 8px; max-width:none; }
 .exam-library { gap:0 22px; border-block:1px solid #cfded6; padding:6px 0; }
