@@ -138,7 +138,7 @@
     });
     const header = element('header', undefined, { class: 'header' });
     const title = element('div');
-    title.append(element('h2', 'Навигатор MathExam', { id: 'maxexam-public-title' }), element('p', 'Навигатор по материалам сайта', { class: 'role-label' }));
+    title.append(element('h2', 'Навигатор MathExam', { id: 'maxexam-public-title' }), element('p', 'Поиск по учебникам и тренажёрам', { class: 'role-label' }));
     const close = element('button', '×', { type: 'button', class: 'icon-button', 'aria-label': 'Закрыть помощника' });
     header.append(title, close);
     const log = element('div', undefined, {
@@ -149,12 +149,12 @@
     const label = element('label', 'Что хотите найти?', { for: 'maxexam-public-question' });
     const input = element('textarea', undefined, {
       id: 'maxexam-public-question', name: 'navigation-question', rows: '2', maxlength: '400',
-      placeholder: 'Например: 6 класс, путаюсь в дробях', autocomplete: 'off', spellcheck: 'false',
+      placeholder: 'Например, проценты в 6 классе', autocomplete: 'off', spellcheck: 'false',
       class: 'ym-disable-keys ' + privateClasses
     });
     const submit = element('button', 'Найти материал', { type: 'button', class: 'send' });
     const controls = element('div', undefined, { class: 'form-controls' });
-    controls.append(element('small', 'Достаточно темы и класса.'), submit);
+    controls.append(element('small', 'Без имени и контактов'), submit);
     const status = element('p', '', { role: 'status', class: 'status', 'aria-live': 'polite' });
     const useService = element('input', undefined, {type:'checkbox'});
     const serviceChoice = element('label', undefined, {hidden:''});
@@ -162,7 +162,11 @@
     function serviceAvailable() {
       return root.SiteDialogueClient?.enabled === true && typeof root.SiteDialogueClient.ask === 'function';
     }
-    function updateServiceChoice() { serviceChoice.hidden = !serviceAvailable(); }
+    function updateServiceChoice() {
+      serviceChoice.hidden = !serviceAvailable();
+      title.querySelector('.role-label').textContent = !serviceChoice.hidden && useService.checked
+        ? 'Поиск по сайту · сервер разрешён' : 'Поиск по сайту · в браузере';
+    }
     updateServiceChoice();
     root.addEventListener('site-dialogue-ready', updateServiceChoice);
     form.append(label, input, controls, serviceChoice, status);
@@ -195,6 +199,7 @@
           // A chosen lesson can be a route within the current document. Give
           // its workspace back to the visitor without changing the link action.
           link.addEventListener('click', () => setOpen(false));
+          if (response.curated && links.childElementCount === 0) link.dataset.topChoice = '';
           links.append(link);
         }
         if (links.childElementCount) article.append(links);
@@ -241,6 +246,7 @@
       if (showLocal) showResponse(request.local);
     }
     useService.addEventListener('change', () => {
+      updateServiceChoice();
       cancelPending(true);
       serverState = null;
     });
@@ -274,7 +280,7 @@
         }
         addMessage(response?.kind === 'privacy' ? 'Сообщение с личными данными скрыто.' : text, true);
         // The local boundary runs first, including the filter for credentials and private links.
-        if (!useService.checked || !serviceAvailable() || response.kind === 'privacy' || response.kind === 'cabinet' || /(?:https?:\/\/|пароль|password|логин|пин[- ]?код|bearer |токен|api[-_ ]?key)/i.test(text)) {
+        if (response.curated === true || !useService.checked || !serviceAvailable() || response.kind === 'privacy' || response.kind === 'cabinet' || /(?:https?:\/\/|пароль|password|логин|пин[- ]?код|bearer |токен|api[-_ ]?key)/i.test(text)) {
           serverState = null;
           reply = showResponse(response);
         } else {
@@ -296,8 +302,18 @@
             const remoteLinks = (Array.isArray(remote.links) ? remote.links : []).map(link => ({
               title:link?.label, url:safeLink(link?.url)
             })).filter(link => link.url && data.catalogue.some(row => row.url === link.url));
-            reply = showResponse({...response, text:remote.reply, links:remoteLinks, actions:remote.actions || []});
-            status.textContent = '';
+            // The optional server may still be on an older release. Never lose a
+            // reviewed first exercise to an empty or unrelated set of links.
+            const wanted = response.links?.[0]?.url;
+            const agrees = !wanted || response.kind === 'unknown' || remoteLinks[0]?.url === wanted;
+            if ((!remoteLinks.length && wanted) || !agrees) {
+              serverState = null;
+              reply = showResponse(response);
+              status.textContent = 'Показаны занятия из справочника сайта.';
+            } else {
+              reply = showResponse({...response, text:remote.reply, links:remoteLinks, actions:remote.actions || []});
+              status.textContent = '';
+            }
           } else {
             serverState = null;
             reply = showResponse(response);
@@ -321,6 +337,7 @@
       cancelPending(false);
       serverState = null;
       useService.checked = false;
+      updateServiceChoice();
       input.value = ''; log.replaceChildren(); status.textContent = '';
       greeted = false; difficultyCount = 0; referralShown = false; dialog = null; welcomeCard = null;
       if (showWelcome) greet();
@@ -782,11 +799,87 @@
       element('script', undefined, {id:'oge-book-geometry',src:'/assets/oge-book-geometry.js?v=20261214','data-task':number})
     );
   }
+  // Page selection belongs here so that private, framed and book views never
+  // acquire a second public search box, a different layout or a new dependency.
+  function enhanceSchoolPages() {
+    // Only the school's own catalogue may run the search UI inside the picker.
+    // The assistant, lesson controls and standalone return stay top-level only.
+    let shelf = false;
+    try {
+      shelf = root.top === root.parent && root.parent !== root && root.frameElement?.dataset.mxShelf === 'catalog' &&
+        root.parent.location.origin === location.origin && root.parent.location.hash === '#otkryt-1' &&
+        root.location.pathname === '/trainers/' && !root.location.search;
+    } catch (_) { return; }
+    if ((!shelf && !standaloneTrainer()) || !permittedPath(root.location.pathname)) return;
+    const params = new URLSearchParams(root.location.search);
+    if (['embed','embedded','board','print','preview','offline','room','teacher','learning','groupLesson','g7-board','exam'].some(key => params.has(key))) return;
+    const path = root.location.pathname.replace(/\/index\.html$/, '/');
+    // Only the web versions of the courses share topic links. Keep boards,
+    // account work, downloads and other subjects independent of the guide.
+    if (!shelf && !document.getElementById('sg-paths') &&
+        (/^\/stereo-course\/(?:(?:literacy|textbook|sections|pogorelov-10-11|merzlyak-1[01]-(?:base|advanced))\/)?$/.test(path) ||
+         /^\/trainers\/college-stereometry\//.test(path) ||
+         (path === '/trainers/discovery-workshop.html' && params.get('topic') === 'section') ||
+         ['/ege-profil/space-methods/', '/ege-profil/atanasyan-10-11/lesson.html',
+          '/ege-profil/trainers/stereo-t14.html', '/ege-profil/trainers/stereo/', '/ege-profil/trainers/stereo/trainer.html',
+          '/ege-profil/start/', '/ege-profil/part-two/', '/ege-baza/path/', '/ege-baza/labs/'].includes(path))) {
+      const maps = element('script', undefined, {id:'sg-paths', src:'/stereo-course/guide/paths.js?v=20261216'});
+      maps.addEventListener('load', () => document.head.append(
+        element('script', undefined, {src:'/stereo-course/guide/bridge.js?v=20261216'})
+      ), {once:true});
+      document.head.append(maps);
+    }
+    const selectedGrade = path === '/geometry-merzlyak/' && /^\?grade=[789]$/.test(root.location.search);
+    const textbook = path === '/geometry-course/textbook/';
+    const planes = /^\/geometry-(?:course|merzlyak|pogorelov)\/(?:atlas\/(?:triangle-(?:signs|sas)|merzlyak-base-7-(?:8|11)|pogorelov-base-7-(?:20|27)|similarity(?:-signs|-method)?|trapezoid|inscribed|area-triangle|merzlyak-base-8-(?:8|9|12|13|14|22|23)|pogorelov-base-(?:8-59|9-(?:103|106|107|126|130)))\.html)?$/.test(path)
+      || ['/oge/','/topics/oge-geometriya/','/ege-baza/','/ege-profil/'].includes(path);
+    if ((planes || textbook) && !shelf && (!root.location.search || selectedGrade) && !root.MathExamBookEdition &&
+        !document.getElementById('mx-planimetry-script')) {
+      document.head.append(element('script', undefined, {
+        id:'mx-planimetry-script',
+        src:'/assets/assistant/planimetry' + (textbook ? '-textbook' : '') + '.js?v=20261215r'
+      }));
+    }
+    const hub = new Map([
+      ['/', 'home'], ['/trainers/', 'catalog'], ['/courses/', 'courses'],
+      ['/foundations/', 'basics'], ['/topics/procenty/', 'percent'],
+      ['/topics/', 'topics'], ['/pedagogam/', 'teacher'], ['/vpr/', 'vpr']
+    ]).get(path);
+    const common = document.querySelector('.site-header .site-nav') &&
+      document.querySelector('link[href^="/assets/site.css"]') &&
+      !document.body.classList.contains('arz-method') &&
+      !/^\/(?:trainers|book|b|learning)\//.test(path);
+    const publicGrade = root.MathExamPublicAssistantData?.publicGradeRoute?.(root.location.pathname,root.location.search);
+    if (!shelf && (selectedGrade || publicGrade || /^(?:|\?start=(?:part|strips))$/.test(root.location.search)) &&
+        (hub || planes || path.startsWith('/pedagogam/') || document.referrer?.startsWith(root.location.origin + '/')) &&
+        !document.getElementById('mx-school-return-script')) {
+      document.head.append(element('script', undefined, {
+        id:'mx-school-return-script', src:'/assets/assistant/school-return.js?v=20261215r'
+      }));
+    }
+    if (!hub && !common) return;
+    if (shelf) document.body.dataset.mxShelf = 'catalog';
+    if (document.getElementById('mx-school-style')) return;
+    document.body.dataset.mxSchool = hub || 'common';
+    document.head.append(element('link', undefined, {
+      id: 'mx-school-style', rel: 'stylesheet', href: '/assets/assistant/school-navigation.css?v=20261215d'
+    }));
+    if (hub === 'teacher' && !root.location.search && !document.getElementById('mx-lesson-desk')) {
+      document.head.append(element('script', undefined, {
+        id: 'mx-lesson-desk', src: '/pedagogam/lesson-desk.js?v=20261215'
+      }));
+    }
+    if (!hub || !root.MathExamPublicAssistantData) return;
+    document.head.append(element('script', undefined, {
+      id: 'mx-school-script', src: '/assets/assistant/school-discovery.js?v=20261216a'
+    }));
+  }
   function start() {
     mount();
     mountLessonChoices();
     mountTrainerEntrances();
     bookGeometry();
+    enhanceSchoolPages();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();

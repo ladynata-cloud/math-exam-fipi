@@ -10,6 +10,7 @@ const {execFileSync}=require('node:child_process');
 const {JSDOM}=require('jsdom');
 const {restoreReviewedDrawing,restoreVideoModels,assets}=require('./oge-video-models-preservation.cjs');
 const {receipt}=require('./oge-video-models-book-context.cjs');
+const {restoreIndependentLesson}=require('./oge-independent-preservation.cjs');
 const delta=require('./fixtures/oge24-proof-angles-display.json');
 const ROOT=path.resolve(__dirname,'..');
 const file='trainers/oge-task24-proofs.html';
@@ -61,13 +62,20 @@ test('24: the only changes are the precise proof drawings and guidance on five t
   assert.equal(sha(original),'44d9b6045ddf882c39f1418b13832caa97a6ac92ee701275939b657c36b778a5');
   assert.equal(reviewed(current),original);
   const inline=raw=>raw.slice(raw.indexOf('const DATA = ')).split('</script>')[0];
-  assert.equal(restoreReviewedDrawing(file,inline(current)),inline(historical));
+  const previous=restoreIndependentLesson(file,current);
+  assert.equal(restoreReviewedDrawing(file,inline(previous)),inline(historical));
   assert.equal(restoreReviewedDrawing('unrelated.html',current),current);
-  // Keep every original coordinate and the entire proof bank, including lit.
+  // Only t10 clarifies which rays meet. Every coordinate, highlight,
+  // proof dependency and all other text stay identical to the prior bank.
+  const revised=structuredClone(old.data),t10=task(revised,10);
+  t10.given='Около <b>ABCD</b> описана окружность; стороны <b>AD</b> и <b>BC</b> продолжили за точки <b>A</b> и <b>B</b> соответственно до пересечения в точке <b>K</b>.';
+  t10.steps[2].t='∠KAB = 180° − ∠BAD (смежные, так как A лежит между K и D), значит ∠KAB = ∠BCD.';
+  t10.steps[3].why='B лежит между K и C, поэтому угол ∠KCD — тот же, что ∠BCD. Так замыкаем: ∠KAB = ∠KCD.';
+  t10.traps[1].msg='Лучи AK и AD противоположны. Эти углы смежные. Для их равенства нужно ещё доказать, что оба прямые.';
   // Independently check the drawing projection for every step and zoom state.
-  assert.deepEqual(live.data,old.data);
+  assert.deepEqual(live.data,revised);
   const sourceData=raw=>/^const DATA = (.*);$/m.exec(raw)[1];
-  assert.equal(sourceData(current),sourceData(historical));
+  assert.equal(sourceData(previous),sourceData(historical));
   const expected=structuredClone(old.data);
   for(const n of [14,15,18,19,20])expected.figs['f'+n].right=[];
   expected.figs.f14.tick=[];
@@ -89,7 +97,7 @@ test('24: the only changes are the precise proof drawings and guidance on five t
       assert.equal(live.render(fig,i?proof(n,i):null,true),live.render(fig,i?proof(n,i):null,false));
     }
   }
-  assert.deepEqual(live.data,old.data);
+  assert.deepEqual(live.data,revised);
   for(const t of live.data.tasks){
     if(['t14','t15','t18','t19','t20'].includes(t.id))continue;
     for(const lit of [null,...t.steps.map(step=>step.lit)])for(const shown of [true,false]){
@@ -104,22 +112,27 @@ test('24: every missing, edited or duplicate fragment fails the original histori
   const assetHashes=Object.fromEntries(assets.map(f=>['/'+f,sha(read(f))]));
   const emit=raw=>receipt({file,raw,id:'65',prefix:'',visible:label,dom,assetHashes});
   assert.equal(emit(current).nativeSha256,sha(original));
+  // Two of the old fragments contain the guidance and step selector that
+  // changed in this edition. Test all ten on their exact preceding revision.
+  const previous=restoreIndependentLesson(file,current);
+  assert.equal(emit(previous).nativeSha256,sha(original));
   for(const {before,after} of delta.fragments){
-    assert.equal(current.split(after).length,2);
+    assert.equal(previous.split(after).length,2);
     for(const replacement of [before,after+after,'!'+after.slice(1)]){
-      const changed=current.replace(after,()=>replacement);
-      assert.notEqual(changed,current);
+      const changed=previous.replace(after,()=>replacement);
+      assert.notEqual(changed,previous);
       assert.equal(restoreReviewedDrawing(file,changed),changed);
       assert.notEqual(sha(reviewed(changed)),sha(original));
       assert.throws(()=>emit(changed));
+      if(current.includes(after))assert.throws(()=>emit(current.replace(after,()=>replacement)));
     }
   }
   for(const subset of [delta.fragments.slice(0,3),delta.fragments.slice(3)]){
-    const partial=subset.reduce((s,part)=>s.replace(part.after,()=>part.before),current);
+    const partial=subset.reduce((s,part)=>s.replace(part.after,()=>part.before),previous);
     assert.equal(restoreReviewedDrawing(file,partial),partial);
     assert.throws(()=>emit(partial));
   }
-  for(const [before,after] of [['120° − 30° = 90°','120° − 30° = 80°'],['ST.placed++;','ST.placed+=2;'],['Какой признак использует сразу оба свойства','Какой признак использует только одно из свойств']]){
+  for(const [before,after] of [['120° − 30° = 90°','120° − 30° = 80°'],['ST.placed=ST.order.length;','ST.placed=ST.order.length+1;'],['Какой признак использует сразу оба свойства','Какой признак использует только одно из свойств']]){
     const changed=current.replace(before,after);
     assert.notEqual(changed,current);
     assert.notEqual(sha(reviewed(changed)),sha(original));

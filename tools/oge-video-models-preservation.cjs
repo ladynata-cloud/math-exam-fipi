@@ -3,6 +3,7 @@
 // candidate/engine hashes remain the authority for every other byte.
 const assert = require('node:assert/strict');
 const {restoreTrainerDownload} = require('./trainer-download-preservation.cjs');
+const {restoreIndependentLesson} = require('./oge-independent-preservation.cjs');
 const {graphScale} = require('./fixtures/oge-video-models-native-bytes.json');
 const heightLesson = require('./fixtures/oge22-height-lesson.json');
 const graphIntersections = require('./fixtures/oge22-intersections-display.json');
@@ -57,6 +58,7 @@ function restoreGraphIntersections(file, source) {
   return restoreDisplayFragments(file, source, graphIntersections);
 }
 function restoreReviewedDrawing(file, source) {
+  source = restoreIndependentLesson(file, source);
   if (file === proofAngles.file) return restoreDisplayFragments(file, source, proofAngles);
   return file === quadrilateralAngles.file
     ? restoreDisplayFragments(file, source, quadrilateralAngles)

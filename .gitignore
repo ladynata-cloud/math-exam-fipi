@@ -1,4 +1,6 @@
 *.pdf
+!/trainers/lesson-practice/orchard/practice-a.pdf
+!/trainers/lesson-practice/orchard/practice-b.pdf
 !/trainers/college-exam/homework.pdf
 !/trainers/college-exam/practice.pdf
 !/trainers/college-exam/teacher-answers.pdf

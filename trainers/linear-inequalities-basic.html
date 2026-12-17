@@ -18,34 +18,91 @@
 const KEY='mathExamCourseProgress.v1',TOPIC='linearInequalitiesBasic';
 const TASKS=[
 {e:'3 − 2x ≥ 8x − 1',mid:'−10x ≥ −4',ans:'x ≤ 0,4',b:0.4,lab:'0,4',dir:'left',closed:true,opts:['x ≥ 0,4','x ≤ 0,4','x ≥ −0,4','x ≤ −0,2'],mids:['−10x ≥ −4','10x ≥ −4','−10x ≥ 4','−6x ≥ −4'],hint:'Переносим 8x влево, 3 вправо: −2x − 8x ≥ −1 − 3.'},
-{e:'4x − 4 ≥ 9x + 6',mid:'−5x ≥ 10',ans:'x ≤ −2',b:-2,lab:'−2',dir:'left',closed:true,opts:['x ≥ −2','x ≤ −2','x ≤ −0,4','x ≥ −0,4'],mids:['−5x ≥ 10','5x ≥ 10','−5x ≥ −10','−13x ≥ 2'],hint:'Получается −5x ≥ 10. Делим на −5, знак меняется.'},
+{e:'4x − 4 ≥ 9x + 6',mid:'−5x ≥ 10',ans:'x ≤ −2',b:-2,lab:'−2',dir:'left',closed:true,opts:['x ≥ −2','x ≤ −2','x ≤ −0,4','x ≥ −0,4'],mids:['−5x ≥ 10','5x ≥ 10','−5x ≥ −10','−13x ≥ 2'],hint:'Вычти 9x из обеих частей и прибавь 4. Слева вычисли 4 − 9, справа 6 + 4.'},
 {e:'6 − 7x ≤ 3x − 7',mid:'−10x ≤ −13',ans:'x ≥ 1,3',b:1.3,lab:'1,3',dir:'right',closed:true,opts:['x ≤ 1,3','x ≥ 1,3','x ≤ 0,1','x ≥ −1,3'],mids:['−10x ≤ −13','−4x ≤ −1','10x ≤ −13','−10x ≤ 13'],hint:'После переноса: −7x − 3x ≤ −7 − 6.'},
-{e:'5x + 4 < x + 6',mid:'4x < 2',ans:'x < 0,5',b:0.5,lab:'0,5',dir:'left',closed:false,opts:['x < 0,5','x > 0,5','x < 2,5','x > 2,5'],mids:['4x < 2','6x < 10','4x < 10','−4x < 2'],hint:'5x − x < 6 − 4, значит 4x < 2.'},
+{e:'5x + 4 < x + 6',mid:'4x < 2',ans:'x < 0,5',b:0.5,lab:'0,5',dir:'left',closed:false,opts:['x < 0,5','x > 0,5','x < 2,5','x > 2,5'],mids:['4x < 2','6x < 10','4x < 10','−4x < 2'],hint:'Вычти x и 4 из обеих частей. Что получится при 5x − x и при 6 − 4?'},
 {e:'5x − 3(5x − 8) < −7',mid:'−10x < −31',ans:'x > 3,1',b:3.1,lab:'3,1',dir:'right',closed:false,opts:['x < 3,1','x > 3,1','x < −3,1','x > −1,7'],mids:['−10x < −31','−10x < 31','20x < −31','−15x < −31'],hint:'Сначала раскрываем скобки: 5x − 15x + 24 < −7.'},
-{e:'6x − 3(4x + 1) > 6',mid:'−6x > 9',ans:'x < −1,5',b:-1.5,lab:'−1,5',dir:'left',closed:false,opts:['x > −1,5','x < −1,5','x < −0,5','x > −0,5'],mids:['−6x > 9','−6x > −9','18x > 9','−6x > 3'],hint:'6x − 12x − 3 > 6, значит −6x > 9.'},
-{e:'2x − 3(x − 7) ≤ 3',mid:'−x ≤ −18',ans:'x ≥ 18',b:18,lab:'18',dir:'right',closed:true,opts:['x ≤ 18','x ≥ 18','x ≥ −24','x ≤ −24'],mids:['−x ≤ −18','−x ≤ 18','5x ≤ −18','−x ≤ −24'],hint:'2x − 3x + 21 ≤ 3, значит −x ≤ −18.'},
-{e:'8x − 3(x + 9) ≥ −9',mid:'5x ≥ 18',ans:'x ≥ 3,6',b:3.6,lab:'3,6',dir:'right',closed:true,opts:['x ≥ 3,6','x ≤ 3,6','x ≥ 7,2','x ≤ 7,2'],mids:['5x ≥ 18','5x ≥ −18','11x ≥ 18','5x ≥ 36'],hint:'8x − 3x − 27 ≥ −9, значит 5x ≥ 18.'},
-{e:'2 + x ≤ 5x − 8',mid:'−4x ≤ −10',ans:'x ≥ 2,5',b:2.5,lab:'2,5',dir:'right',closed:true,opts:['x ≤ 2,5','x ≥ 2,5','x ≤ 1,5','x ≥ 1,5'],mids:['−4x ≤ −10','4x ≤ −10','−4x ≤ 10','−6x ≤ −10'],hint:'x − 5x ≤ −8 − 2, значит −4x ≤ −10.'},
-{e:'x + 4 ≥ 4x − 5',mid:'−3x ≥ −9',ans:'x ≤ 3',b:3,lab:'3',dir:'left',closed:true,opts:['x ≥ 3','x ≤ 3','x ≥ −0,2','x ≤ −0,2'],mids:['−3x ≥ −9','3x ≥ −9','−3x ≥ 9','−5x ≥ −1'],hint:'x − 4x ≥ −5 − 4, значит −3x ≥ −9.'},
+{e:'6x − 3(4x + 1) > 6',mid:'−6x > 9',ans:'x < −1,5',b:-1.5,lab:'−1,5',dir:'left',closed:false,opts:['x > −1,5','x < −1,5','x < −0,5','x > −0,5'],mids:['−6x > 9','−6x > −9','18x > 9','−6x > 3'],hint:'Умножь 4x и 1 на −3. Собери слагаемые с x и прибавь 3 к обеим частям.'},
+{e:'2x − 3(x − 7) ≤ 3',mid:'−x ≤ −18',ans:'x ≥ 18',b:18,lab:'18',dir:'right',closed:true,opts:['x ≤ 18','x ≥ 18','x ≥ −24','x ≤ −24'],mids:['−x ≤ −18','−x ≤ 18','5x ≤ −18','−x ≤ −24'],hint:'Умножь оба слагаемых на −3. Произведение (−3) · (−7) положительно. Вычти его из обеих частей.'},
+{e:'8x − 3(x + 9) ≥ −9',mid:'5x ≥ 18',ans:'x ≥ 3,6',b:3.6,lab:'3,6',dir:'right',closed:true,opts:['x ≥ 3,6','x ≤ 3,6','x ≥ 7,2','x ≤ 7,2'],mids:['5x ≥ 18','5x ≥ −18','11x ≥ 18','5x ≥ 36'],hint:'Умножь x и 9 на −3. После раскрытия скобок прибавь 27 к обеим частям.'},
+{e:'2 + x ≤ 5x − 8',mid:'−4x ≤ −10',ans:'x ≥ 2,5',b:2.5,lab:'2,5',dir:'right',closed:true,opts:['x ≤ 2,5','x ≥ 2,5','x ≤ 1,5','x ≥ 1,5'],mids:['−4x ≤ −10','4x ≤ −10','−4x ≤ 10','−6x ≤ −10'],hint:'Вычти 5x и 2 из обеих частей. Слева будет x − 5x, справа −8 − 2.'},
+{e:'x + 4 ≥ 4x − 5',mid:'−3x ≥ −9',ans:'x ≤ 3',b:3,lab:'3',dir:'left',closed:true,opts:['x ≥ 3','x ≤ 3','x ≥ −0,2','x ≤ −0,2'],mids:['−3x ≥ −9','3x ≥ −9','−3x ≥ 9','−5x ≥ −1'],hint:'Вычти 4x и 4 из обеих частей. Вычисли x − 4x и −5 − 4.'},
 {e:'−2x + 5 ≤ −3x − 3',mid:'x ≤ −8',ans:'x ≤ −8',b:-8,lab:'−8',dir:'left',closed:true,opts:['x ≥ −8','x ≤ −8','x ≥ −0,4','x ≤ −0,4'],mids:['x ≤ −8','−5x ≤ −8','x ≤ 8','−x ≤ −8'],hint:'Прибавим 3x к обеим частям: x + 5 ≤ −3.'}
 ];
-let screen='menu',mode='learn',tasks=[],idx=0,stage=1,midChoice=null,ansChoice=null,checked=false,hint=false,okCount=0,total=0;
+let screen='menu',mode='learn',tasks=[],idx=0,stage=1,midChoice=null,ansChoice=null,checked=false,hint=false,assisted=false,attempted=false,options=[];
 const $=id=>document.getElementById(id);function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function loadStats(){try{let d=JSON.parse(localStorage.getItem(KEY)||'{}');return d[TOPIC]||{solved:0,correct:0,streak:0,bestStreak:0,history:[]}}catch{return{solved:0,correct:0,streak:0,bestStreak:0,history:[]}}}function saveStats(s){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}d[TOPIC]=s;localStorage.setItem(KEY,JSON.stringify(d))}function record(ok){let s=loadStats();s.solved++;if(ok){s.correct++;s.streak++;s.bestStreak=Math.max(s.bestStreak||0,s.streak)}else{s.streak=0}s.history=[ok?1:0,...(s.history||[])].slice(0,10);saveStats(s)}function resetStats(){if(confirm('Сбросить статистику?')){let d=JSON.parse(localStorage.getItem(KEY)||'{}');d[TOPIC]={solved:0,correct:0,streak:0,bestStreak:0,history:[]};localStorage.setItem(KEY,JSON.stringify(d));render()}}
-function start(m){mode=m;screen='task';tasks=m==='learn'?TASKS.slice(0,8):shuffle(TASKS).slice(0,10);idx=0;stage=1;midChoice=null;ansChoice=null;checked=false;hint=false;okCount=0;total=0;render()}function cur(){return tasks[idx]}function fmt(n){return String(n).replace('-', '−').replace('.', ',')}
-function render(){let root=$('app');if(screen==='menu'){root.innerHTML=menuHTML();return}root.innerHTML=taskHTML();drawBoard();renderStats();paintChoices()}
-function menuHTML(){let s=loadStats(),pct=s.solved?Math.round(100*s.correct/s.solved):0;return `<div class="menu"><h2>Линейные неравенства</h2><p>Тренажёр учит переносить слагаемые, раскрывать скобки, делить на коэффициент и не забывать менять знак при делении на отрицательное число.</p><div class="menuGrid"><button class="menuBtn" onclick="start('learn')"><div class="menuIcon">📘</div><div class="menuName">Обучение</div><div class="menuDesc">8 задач по шагам</div></button><button class="menuBtn" onclick="start('practice')"><div class="menuIcon">⚡</div><div class="menuName">Тренировка</div><div class="menuDesc">10 случайных задач</div></button></div>${s.solved?`<div class="card" style="margin-top:18px;text-align:center"><b>Статистика:</b> решено ${s.solved}, верно ${s.correct}, точность ${pct}%, серия ${s.streak}<br><button class="danger" style="margin-top:10px" onclick="resetStats()">Сбросить статистику</button></div>`:''}</div>`}
-function taskHTML(){let t=cur(),pct=Math.round(idx/tasks.length*100);return `<div class="main"><div class="boardWrap"><div class="topline"><span class="small"><b>${idx+1}</b> / ${tasks.length}</span><span class="small">${mode==='learn'?'Обучение':'Тренировка'}</span></div><div class="progress"><span style="width:${pct}%"></span></div><svg id="board" class="board" viewBox="0 0 720 520" xmlns="http://www.w3.org/2000/svg"></svg></div><aside class="panel"><div class="card"><h2>Задание</h2><div class="task">${t.e}</div><p class="small">Сначала выбери строку после переноса и упрощения. Потом выбери ответ.</p></div><div class="card"><h2>Шаг ${stage} из 2</h2>${stepsHTML(t)}</div><div id="msg" class="msg info">${stage===1?'Выберите, что получится после переноса и упрощения.':'Теперь выберите окончательный ответ.'}</div><div id="hintBox" class="hintBox ${hint?'on':''}">${hintText(t)}</div><div class="card"><h2>Статистика</h2><p class="statLine">Решено: <b id="solved">0</b> · верно: <b id="correct">0</b> · серия: <b id="streak">0</b></p><button class="danger" onclick="resetStats()">Сбросить статистику</button></div></aside></div><div class="bar"><button class="primary" onclick="checkAnswer()">Проверить</button><button class="warnBtn" onclick="toggleHint()">Подсказка</button><button onclick="showSolution()">Показать решение</button><button class="good" onclick="nextTask()">Следующее задание</button><button onclick="screen='menu';render()">В меню</button></div>`}
-function stepsHTML(t){if(stage===1){let opts=shuffle(t.mids);return `<div class="choices">${opts.map(o=>`<button class="choice ${midChoice===o?'on':''}" onclick="midChoice='${o}';render()"><span class="formula">${o}</span></button>`).join('')}</div>`}return `<div class="choices">${t.opts.map(o=>`<button class="choice ${ansChoice===o?'on':''}" onclick="ansChoice='${o}';render()"><span class="formula">${o}</span></button>`).join('')}</div>`}
-function hintText(t){if(stage===1)return t.hint;let flip=t.mid.trim().startsWith('−')?' Здесь при делении на отрицательное число знак неравенства меняется.':'';return 'Смотри на коэффициент перед x.'+flip+' Затем выбери направление луча на числовой прямой.'}
+function start(m){mode=m;screen='task';tasks=m==='learn'?TASKS.slice(0,8):shuffle(TASKS).slice(0,10);idx=0;beginTask()}function cur(){return tasks[idx]}function fmt(n){return String(n).replace('-', '−').replace('.', ',')}
+function render(){let root=$('app');if(screen==='menu'){root.innerHTML=menuHTML();return}root.innerHTML=taskHTML();drawBoard();renderStats();if(checked)paintChoices(true)}
+function menuHTML(){let s=loadStats(),pct=s.solved?Math.round(100*s.correct/s.solved):0;return `<div class="menu"><h2>Линейные неравенства</h2><p>Тренажёр учит переносить слагаемые, раскрывать скобки, делить на коэффициент и не забывать менять знак при делении на отрицательное число.</p><div class="menuGrid"><button class="menuBtn" onclick="start('learn')"><div class="menuIcon">📘</div><div class="menuName">Обучение</div><div class="menuDesc">8 задач по шагам</div></button><button class="menuBtn" onclick="start('practice')"><div class="menuIcon">⚡</div><div class="menuName">Тренировка</div><div class="menuDesc">10 случайных задач без подсказок</div></button></div>${s.solved?`<div class="card" style="margin-top:18px;text-align:center"><b>Статистика:</b> решено ${s.solved}, верно ${s.correct}, точность ${pct}%, серия ${s.streak}<br><button class="danger" style="margin-top:10px" onclick="resetStats()">Сбросить статистику</button></div>`:''}</div>`}
+function taskHTML(){let t=cur(),pct=Math.round(idx/tasks.length*100);return `<div class="main"><div class="boardWrap"><div class="topline"><span class="small"><b>${idx+1}</b> / ${tasks.length}</span><span class="small">${mode==='learn'?'Обучение':'Тренировка'}</span></div><div class="progress"><span style="width:${pct}%"></span></div><svg id="board" class="board" viewBox="0 0 720 520" xmlns="http://www.w3.org/2000/svg"></svg></div><aside class="panel"><div class="card"><h2>Задание</h2><div class="task">${t.e}</div><p class="small">Сначала выбери строку после переноса и упрощения. Потом выбери ответ.</p></div><div class="card"><h2>Шаг ${stage} из 2</h2>${stepsHTML(t)}</div><div id="msg" class="msg info" role="status">${stage===1?'Выберите, что получится после переноса и упрощения.':'Теперь выберите окончательный ответ.'}</div><div id="hintBox" class="hintBox ${hint?'on':''}">${hintText(t)}</div><div class="card"><h2>Статистика</h2><p class="statLine">Решено: <b id="solved">0</b> · верно: <b id="correct">0</b> · серия: <b id="streak">0</b></p><button class="danger" onclick="resetStats()">Сбросить статистику</button></div></aside></div><div class="bar"><button class="primary" onclick="checkAnswer()" ${checked?'disabled':''}>Проверить</button>${mode==='learn'&&!checked?'<button class="warnBtn" onclick="toggleHint()">Подсказка</button><button onclick="showSolution()">Показать решение</button>':''}<button class="good" onclick="nextTask()">Следующее задание</button><button onclick="screen='menu';render()">В меню</button></div>`}
+
+function beginTask(){
+ stage=1;midChoice=null;ansChoice=null;checked=false;hint=false;assisted=false;attempted=false;
+ options=shuffle(cur().mids);render();
+}
+function stepsHTML(){
+ const selected=stage===1?midChoice:ansChoice;
+ return `<div class="choices">${options.map((o,i)=>`<button class="choice ${selected===o?'on':''}" aria-pressed="${selected===o}" onclick="selectOption(${i})" ${checked?'disabled':''}><span class="formula">${o}</span></button>`).join('')}</div>`;
+}
+function selectOption(i){
+ if(checked)return;
+ if(stage===1)midChoice=options[i];else ansChoice=options[i];
+ render();
+}
+function hintText(t){
+ if(stage===1)return t.hint;
+ const coefficient=t.mid.split('x')[0]||'1', divisor=coefficient==='−'?'−1':coefficient;
+ if(divisor==='1')return 'Слева уже стоит x. Перепиши знак и число справа без изменений.';
+ return 'Раздели обе части на '+divisor+'. '+(divisor.startsWith('−')?'Делитель отрицательный, поэтому знак неравенства меняется.':'Делитель положительный. Сохрани знак неравенства.');
+}
 function renderStats(){let s=loadStats();$('solved').textContent=s.solved||0;$('correct').textContent=s.correct||0;$('streak').textContent=s.streak||0}
-function make(tag,a){let e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(let k in a)e.setAttribute(k,a[k]);return e}function drawBoard(){let t=cur(),svg=$('board');svg.innerHTML='';svg.appendChild(make('rect',{x:0,y:0,width:720,height:520,fill:'#fffdf7'}));svg.appendChild(make('text',{x:360,y:58,'text-anchor':'middle',class:'bigEq'})).textContent=t.e;drawStep(svg,105,'1','Исходное неравенство',t.e,true);drawStep(svg,180,'2','После переноса и упрощения',midChoice||'выберите строку справа',stage>1||midChoice===t.mid);drawStep(svg,255,'3','Ответ',ansChoice||'выберите ответ справа',checked&&ansChoice===t.ans);drawLine(svg,t,390,checked||stage>1);}
+function make(tag,a){let e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(let k in a)e.setAttribute(k,a[k]);return e}function drawBoard(){let t=cur(),svg=$('board');svg.innerHTML='';svg.appendChild(make('rect',{x:0,y:0,width:720,height:520,fill:'#fffdf7'}));svg.appendChild(make('text',{x:360,y:58,'text-anchor':'middle',class:'bigEq'})).textContent=t.e;drawStep(svg,105,'1','Исходное неравенство',t.e,true);drawStep(svg,180,'2','После переноса и упрощения',midChoice||'выберите строку справа',stage>1);drawStep(svg,255,'3','Ответ',ansChoice||'выберите ответ справа',checked&&ansChoice===t.ans);if(checked)drawLine(svg,t,390,true);}
 function drawStep(svg,y,n,label,text,done){let col=done?'#15803d':'#94a3b8';svg.appendChild(make('circle',{cx:78,cy:y,r:17,fill:col}));let num=make('text',{x:78,y:y+5,'text-anchor':'middle','font-size':14,'font-weight':'900',fill:'#fff'});num.textContent=n;svg.appendChild(num);let lab=make('text',{x:110,y:y-7,'font-size':13,'font-weight':'900',fill:'#64748b'});lab.textContent=label;svg.appendChild(lab);let tx=make('text',{x:110,y:y+20,'font-family':'Georgia,serif','font-size':22,'font-weight':'900',fill:'#111827'});tx.textContent=text;svg.appendChild(tx)}
 function drawLine(svg,t,y,show){let l=70,r=650,min=Math.min(-10,t.b-4),max=Math.max(10,t.b+4),xp=v=>l+(v-min)/(max-min)*(r-l),p=xp(t.b);svg.appendChild(make('text',{x:360,y:y-50,'text-anchor':'middle','font-size':15,'font-weight':'900',fill:'#374151'})).textContent='Числовая прямая';svg.appendChild(make('line',{x1:l,y1:y,x2:r,y2:y,stroke:'#475569','stroke-width':3,'stroke-linecap':'round'}));svg.appendChild(make('polygon',{points:`${r},${y} ${r-12},${y-6} ${r-12},${y+6}`,fill:'#475569'}));for(let k=Math.ceil(min);k<=Math.floor(max);k++){let x=xp(k);svg.appendChild(make('line',{x1:x,y1:y-6,x2:x,y2:y+6,stroke:'#94a3b8','stroke-width':1}));if(k%2===0){let lab=make('text',{x:x,y:y+28,'text-anchor':'middle','font-size':10,fill:'#64748b'});lab.textContent=fmt(k);svg.appendChild(lab)}}if(show){let x1=t.dir==='left'?l:p,x2=t.dir==='left'?p:r;svg.appendChild(make('rect',{x:x1,y:y-20,width:x2-x1,height:40,rx:10,fill:'#16a34a',opacity:.42}))}svg.appendChild(make('circle',{cx:p,cy:y,r:8,fill:t.closed?'#111827':'#fff',stroke:'#111827','stroke-width':3}));let bl=make('text',{x:p,y:y+36,'text-anchor':'middle','font-family':'Georgia,serif','font-size':15,'font-weight':'900',fill:'#374151'});bl.textContent=t.lab;svg.appendChild(bl)}
-function checkAnswer(){let t=cur();if(stage===1){if(midChoice===t.mid){stage=2;setTimeout(render,50)}else{setMsg('Пока ошибка в переносе или раскрытии скобок. Проверь знаки у слагаемых.','err');paintChoices()}return}let ok=ansChoice===t.ans;checked=true;record(ok);total++;if(ok){okCount++;setMsg('Верно. Ответ выбран правильно.','ok')}else setMsg(diag(t),'err');render()}
-function setMsg(txt,cls){let m=$('msg');if(m){m.innerHTML=txt;m.className='msg '+cls}}function diag(t){if(t.mid.trim().startsWith('−'))return 'Проверь последний шаг: если делим на отрицательный коэффициент, знак неравенства меняется.';return 'Проверь направление луча и тип точки: строгий знак — пустая, нестрогий — закрашенная.'}
-function paintChoices(){let t=cur();[...document.querySelectorAll('.choice')].forEach(b=>{let txt=b.textContent.trim();if(stage===1&&txt===t.mid)b.classList.add('goodC');else if(stage===1&&txt===midChoice)b.classList.add('badC');if(stage===2&&txt===t.ans)b.classList.add('goodC');else if(stage===2&&txt===ansChoice)b.classList.add('badC')})}
-function toggleHint(){hint=!hint;let h=$('hintBox');if(h)h.className='hintBox '+(hint?'on':'')}function showSolution(){let t=cur();midChoice=t.mid;ansChoice=t.ans;stage=2;checked=true;record(false);setMsg('Показано решение. Разберите цепочку слева.','warn');render()}function nextTask(){idx++;if(idx>=tasks.length){screen='menu';render();return}stage=1;midChoice=null;ansChoice=null;checked=false;hint=false;render()}render();
+
+function checkAnswer(){
+ if(checked)return;
+ const t=cur(),selected=stage===1?midChoice:ansChoice;
+ if(!selected){setMsg('Сначала выбери одну из четырёх строк.','info');return}
+ if(stage===1&&selected===t.mid){
+  stage=2;hint=false;options=shuffle(t.opts);render();return;
+ }
+ const ok=stage===2&&selected===t.ans;
+ if(stage===2&&!attempted){
+  if(!assisted)record(ok);
+  attempted=true;renderStats();
+ }
+ if(!ok){
+  if(stage===1)assisted=true;
+  paintChoices(false);
+  const message=stage===1?t.hint:hintText(t);
+  setMsg(mode==='learn'?message+' Попробуй ещё раз.':'Пока неверно. Проверь выбранную строку ещё раз.','err');
+  return;
+ }
+ checked=true;hint=false;render();
+ setMsg('Верно. Сверь луч и точку на прямой с выбранным знаком.','ok');
+}
+function setMsg(txt,cls){const m=$('msg');m.textContent=txt;m.className='msg '+cls}
+function paintChoices(ok){
+ const selected=document.querySelector('.choice.on');
+ if(selected)selected.classList.add(ok?'goodC':'badC');
+}
+function toggleHint(){
+ if(checked||mode!=='learn')return;
+ hint=!hint;assisted=true;$('hintBox').classList.toggle('on',hint);
+}
+function showSolution(){
+ if(checked||mode!=='learn')return;
+ const t=cur();midChoice=t.mid;ansChoice=t.ans;stage=2;options=shuffle(t.opts);
+ checked=true;assisted=true;hint=false;render();
+ setMsg('Решение показано. '+hintText(t)+' Попробуй следующее задание самостоятельно.','warn');
+}
+function nextTask(){
+ idx++;if(idx>=tasks.length){screen='menu';render();return}
+ beginTask();
+}
+render();
 </script>
 </body>
 </html>

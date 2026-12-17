@@ -126,10 +126,10 @@ function model(scene) {
 
 // Labels occupy free space near their vertices. When several points coincide
 // in an axial view, separate clickable labels retain the original identities.
-function placeLabels(refs,lines) {
+function placeLabels(refs,lines,compact) {
  const occupied=[];
  return refs.map(({p,text,axis})=>{
-  const size=axis?16:19,half=(text.length>1?13:8)+Math.max(0,text.length-2)*5;
+  const size=axis?(compact?19:16):(compact?23:19),half=(text.length>1?13:8)+Math.max(0,text.length-2)*5+(compact?3:0);
   let best=Infinity,q=p;
   for(const r of [21,30,42,54])for(let j=0;j<12;j++){
    const a=j*PI/6, u=clamp(p[0]+r*Math.cos(a),half+5,W-half-5), v=clamp(p[1]+r*Math.sin(a),16,H-16), s=[u,v];
@@ -137,7 +137,7 @@ function placeLabels(refs,lines) {
    let score=(r-21)*.24+Math.abs(d-r)-.009*delta(s,[W/2,H/2]);
    if(score>=best)continue;
    for(const t of occupied){
-    const ax=Math.max(0,half+t.half+7-Math.abs(t.x-u)),ay=Math.max(0,27-Math.abs(t.y-v));
+    const ax=Math.max(0,half+t.half+7-Math.abs(t.x-u)),ay=Math.max(0,(compact?30:27)-Math.abs(t.y-v));
     score+=ax*ay;
    }
    if(score>=best)continue;
@@ -161,7 +161,12 @@ function draw(m,view,opts) {
  const revealed=new Set(['segments','arrows','angles','shade'].flatMap(k=>(mark[k]||[]).flat()));
  const visible=k=>!m.scene.hidden?.includes(k)||revealed.has(k);
  const lines=[],refs=names.filter(visible).map(text=>({p:pick(text),text,axis:false})).filter(t=>t.p[0]>=0&&t.p[0]<=W&&t.p[1]>=0&&t.p[1]<=H);
- for(const [i,p] of polygons.entries())base+=poly(p,i%3===0?'#aed5ca':i%3===1?'#aad1e0':'#e1f2ed','fill-opacity=".14"');
+ // Attach the tint to the face, not its depth rank, so a turn keeps
+ // each edge and its neighbouring faces easy to follow.
+ for(const [i,face] of faces.entries()){
+  const fill=['#b0dfcf','#84d7c9','#58b9ab','#8cbad3','#b8dfd6','#9dd4ca'][i%6];
+  base+=poly(face.map(pick),fill,'fill-opacity="'+(opts.origin?'.29':'.19')+'"');
+ }
  const shade=mark.shade||m.scene.shade;
  if(valid(shade)&&shade.length>=3)base+=poly(shade.map(pick),'#17a388','fill-opacity=".20" stroke="'+green+'" stroke-opacity=".48" stroke-width="1.2"');
  function stroke(a,b,col,w,hideCol=col,isArrow=false,space=0) {
@@ -195,7 +200,7 @@ function draw(m,view,opts) {
   const id=a+' '+b;
   if(drawn.has(id))continue;
   drawn.add(id);
-  stroke(pick(a),pick(b),orange,3.3,orange,true,5);
+  stroke(pick(a),pick(b),orange,opts.origin?4.6:3.3,orange,true,5);
  }
  for(const [a,b,c] of merge('angles')){
   const u=sub(points[a],points[b]),v=sub(points[c],points[b]);
@@ -209,7 +214,7 @@ function draw(m,view,opts) {
   const a=pick(sel[i-1]),b=pick(sel[i]);
   extras+=line(a,b,'#ad411a',2.6,'stroke-dasharray="3 6"');
  }
- const offsets=placeLabels(refs,lines);
+ const offsets=placeLabels(refs,lines,opts.compact);
  for(let i=0;i<refs.length;i++){
   const {p,text,axis}=refs[i],{q,size,half}=offsets[i],checked=!axis&&(sel.includes(text)||!!opts.focus?.includes(text));
   const interactive=opts.interactive&&!axis;
@@ -218,7 +223,8 @@ function draw(m,view,opts) {
   const ext=checked?half+7:half+4;
   let g='<g'+hit+'>';
   if(delta(p,q)>26)g+=line(p,q,checked?orange:'#719092',1.1);
-  if(!axis&&interactive)g+=circle(p,11,'#fff','fill-opacity="0"');
+  if(text===opts.origin)g+=circle(p,11,'#e2fff3','stroke="'+green+'" stroke-width="2.3"');
+  if(!axis&&interactive)g+=circle(p,14,'#fff','fill-opacity="0"');
   if(!axis)g+=circle(p,checked?7.2:interactive?5:3.7,checked?orange:interactive?green:ink,'stroke="#fff" stroke-width="1.55"');
   if(checked||interactive)g+='<rect class="me-point-pad" x="'+f(q[0]-ext)+'" y="'+f(q[1]-13)+'" width="'+(2*ext)+'" height="26" rx="7" fill="'+(checked?orange:soft)+'" fill-opacity="'+(checked?'1':'.94')+'"/>';
   g+=label(q,text,size,checked?'#fff':color,checked||interactive?'':'stroke="'+soft+'" stroke-width="4" paint-order="stroke"');
@@ -244,7 +250,7 @@ function mount(el,scene,options={}) {
  const repaint=()=>{
   if(destroyed)return;
   const focus=el.ownerDocument?.activeElement,retain=focus&&svg.contains(focus)&&focus.getAttribute('data-me-point');
-  g.innerHTML=draw(m,view,opts);
+  g.innerHTML=draw(m,view,{...opts,compact:!!el.clientWidth&&el.clientWidth<365});
   if(retain)for(const node of g.querySelectorAll('[data-me-point]'))if(node.getAttribute('data-me-point')===retain)node.focus({preventScroll:true});
  };
  function schedule(){

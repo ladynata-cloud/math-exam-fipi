@@ -3,12 +3,12 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {canonicalProfileLearningScripts}=require('./public-page-script.cjs');
 const shared=['../exam-map.js?v=20261115-fipi-map'];
 const map=['../skill-map-data.js?v=20261115-fipi-map','../azbuka-metodov/catalog.js?v=20261115-fipi-map','../skill-map.js?v=20261115-fipi-map','journey.js?v=20261115-fipi-map',
- 'second-part.js?v=20261117-equation-sets','practice-feedback.js?v=20261109-active','practice-coach.js?v=20261109-integrity',
- 'vector-basics-data.js?v=20261118-opposites','vector-basics-models.js?v=20261112-vectors','/assets/trainer-skill-gif.js?v=20261117-research'];
+ 'second-part.js?v=20261117-equation-sets','practice-feedback.js?v=20261215-space','practice-coach.js?v=20261109-integrity',
+ 'vector-basics-data.js?v=20261215-vectors','vector-basics-models.js?v=20261215-vectors','/assets/trainer-skill-gif.js?v=20261117-research'];
 const publicCourseLinks='course-links.js?v=20261117-h12';
 const boardCourseLinks='course-links.js?v=20261115-fipi-map';
-const extreme='extreme-practice.js?v=20261213',app='app.js?v=20261214-angle-steps',functions='functions-data.js?v=20261213-extreme';
-const runtime=['geometry-data.js?v=20261112-vectors','state.js?v=20261109-integrity',functions,publicCourseLinks,'calm-data.js?v=20261115-fipi-map','calm-ui.js?v=20261118-opposites',extreme,app,'checks.js?v=20261114-numeric-domain'];
+const extreme='extreme-practice.js?v=20261213',app='app.js?v=20261215-vectors',functions='functions-data.js?v=20261213-extreme';
+const runtime=['geometry-data.js?v=20261112-vectors','state.js?v=20261215-vectors',functions,publicCourseLinks,'calm-data.js?v=20261115-fipi-map','calm-ui.js?v=20261215-space',extreme,app,'checks.js?v=20261114-numeric-domain'];
 const boardRuntime=[...shared,'geometry-data.js','state.js?v=20261101-trainer-repair','functions-data.js?v=20261007',boardCourseLinks,'calm-data.js?v=20261115-fipi-map','calm-ui.js?v=20261115-fipi-map','app.js?v=20261115-fipi-map','checks.js?v=20261101-trainer-repair'].map(src=>'/ege-profil/start/'+src);
 const html=sources=>sources.map(src=>'<script defer src="'+src+'"></script>').join('\n');
 const canonical=html([...shared,...map,...runtime]),wrapper=html(boardRuntime);

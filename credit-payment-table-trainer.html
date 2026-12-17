@@ -888,9 +888,35 @@ body.teacher-mode .teacher-banner { display: block; }
   border-left: 3px solid var(--gold);
 }
 
+.problem-grid > .card { min-width: 0; }
+.equation-display { display: block; overflow-wrap: anywhere; }
+.table-wrap { max-width: 100%; }
+.table-wrap:focus-visible { outline: 2px solid var(--accent); }
+.task-bar-section { max-width: 100%; flex-wrap: wrap; }
+.data-item { flex-wrap: wrap; }
+.numeric-input { max-width: 100%; }
+.step.revealed .teacher-revealed { display: block; }
+body:not(.teacher-mode) .step.locked { display: none; }
+@media (max-width: 640px) {
+  body main, body .app-header { padding-inline: .75rem; }
+  .brand { flex-wrap: wrap; gap: .4rem; }
+  .card, .task-bar, .stats-card { padding: .85rem; overflow-wrap: anywhere; }
+  .card-title { flex-wrap: wrap; gap: .25rem; }
+  .step { padding: .8rem; }
+  .table-wrap table { min-width: 34rem; }
+  .table-wrap td.year-col, .table-wrap th:first-child {
+    position: sticky; left: 0; background: var(--bg);
+  }
+  .step-actions .btn, .task-bar .btn { min-height: 44px; }
+  .stats-divider { display: none; }
+}
+@media (max-width: 355px) {
+  .mode-switcher .mode-btn { padding-inline: .2rem; font-size: .8rem; }
+}
+
 /* ====== Responsive ====== */
 @media (max-width: 980px) {
-  .problem-grid { grid-template-columns: 1fr; }
+  .problem-grid { grid-template-columns: minmax(0, 1fr); }
   .app-header { padding: 1rem 1.25rem; }
   main { padding: 0 1.25rem; }
   .brand h1 { font-size: 1.35rem; }
@@ -984,7 +1010,7 @@ body.teacher-mode .teacher-banner { display: block; }
 
       <div id="table-section">
         <div class="block-heading">Таблица движения долга</div>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Таблица движения долга. Можно прокручивать вправо.">
           <table class="debt-table" id="debt-table"></table>
         </div>
       </div>
@@ -1086,6 +1112,7 @@ function qExpr(qStr, exp, varName) {
   varName = varName || M.S;
   const qDisp = `<span class="num">${qStr}</span>`;
   if (exp === 0) return varName;
+  if (varName.startsWith('<span')) varName = ' · ' + varName;
   if (exp === 1) return qDisp + varName;
   return qDisp + `<sup>${exp}</sup>` + varName;
 }
@@ -1095,6 +1122,7 @@ function xqExpr(qStr, exp, varName) {
   varName = varName || M.x;
   const qDisp = `<span class="num">${qStr}</span>`;
   if (exp === 0) return varName;
+  if (varName.startsWith('<span')) varName = ' · ' + varName;
   if (exp === 1) return qDisp + varName;
   return qDisp + `<sup>${exp}</sup>` + varName;
 }
@@ -1215,12 +1243,12 @@ const TASKS = {
       key: '2_v3',
       story: `<p>Кредит на сумму <b>121 000 рублей</b> взят под <b>10%</b> годовых.</p>
               <p>Каждый год после начисления процентов заёмщик вносит одинаковый платёж <i>x</i> рублей.</p>
-              <p>Известно, что кредит был погашен за <b>два года</b>. Найдите ежегодный платёж.</p>`,
+              <p>Известно, что кредит был погашен за <b>два года</b>. Найдите ежегодный платёж. Округлите результат до копеек, промежуточные вычисления выполняйте без округления.</p>`,
       data: { rate: 10, qStr: '1,1', qNum: 1.1, S: 121000, x: 'x' },
       goal: 'find_x',
-      numericAnswer: 69300,
-      answerHTML: `<span class="num">69 300</span> рублей`,
-      conclusion: `Ежегодный платёж составил <span class="ans">69 300 рублей</span>.`,
+      numericAnswer: 69719.05,
+      answerHTML: `<span class="num">69 719,05</span> рублей`,
+      conclusion: `Ежегодный платёж составил <span class="ans">69 719,05 рублей</span>.`,
     },
   ],
 
@@ -1239,18 +1267,18 @@ const TASKS = {
     },
     {
       key: '3_v2',
-      story: `<p>Кредит на сумму <i>S</i> млн рублей взят на следующих условиях:</p>
+      story: `<p>Кредит на сумму <i>S</i> рублей взят на следующих условиях:</p>
               <ul>
                 <li>каждый январь долг возрастает на <b>12,5%</b>;</li>
-                <li>с февраля по июнь каждого года выплачивается <b>1,458 млн рублей</b>.</li>
+                <li>с февраля по июнь каждого года выплачивается <b>1 458 000 рублей</b> (1,458 млн).</li>
               </ul>
-              <p>Сколько миллионов рублей было взято в банке, если кредит был полностью погашен <b>тремя равными платежами</b>?</p>`,
+              <p>Найдите сумму кредита в рублях, если кредит погашен <b>тремя равными платежами</b>. Выразите результат также в миллионах рублей.</p>`,
       data: { rate: 12.5, qStr: '1,125', qNum: 1.125, S: 'S', x: 1458000 },
       goal: 'find_S',
       numericAnswer: 3472000,
       // Часто записывается как 3,472 млн
       answerHTML: `<span class="num">3 472 000</span> рублей (3,472 млн)`,
-      conclusion: `Сумма кредита: <span class="ans">3 472 000 рублей</span>, то есть <i>S</i> = 3,472 млн.`,
+      conclusion: `Сумма кредита: <span class="ans">3 472 000 рублей</span>, то есть 3,472 млн рублей.`,
     },
     {
       key: '3_v3',
@@ -1362,11 +1390,11 @@ function stepsForType1(task) {
   const steps = [
     {
       kind: 'choose',
-      prompt: `Найдите коэффициент роста <i>q</i> для ставки ${d.rate}% годовых.`,
+      prompt: `Найдите коэффициент роста <i>q</i> для ставки ${ruDec(d.rate)}% годовых.`,
       detail: `<i>q</i> = 1 + r/100`,
       options: makeQOptions(d.rate, qStr),
       correctIndex: 0,
-      hint: `При ставке ${d.rate}% коэффициент <i>q</i> = 1 + ${d.rate}/100 = ${qStr}.`,
+      hint: `Раздели ${ruDec(d.rate)} на 100. Получится доля прироста. Прибавь единицу, чтобы учесть и начальный долг.`,
       onCorrect: (ctx) => {
         ctx.table[0].afterInterest = '?';
       },
@@ -1428,7 +1456,6 @@ function stepsForType1(task) {
       prompt: `Сколько рублей будет должен заёмщик через год? (без выплат)`,
       detail: `<i>S</i> · <i>q</i> = ${ruNum(d.S)} · ${qStr}`,
       unit: 'рублей',
-      tolerance: 0.5,
       correctValue: task.numericAnswer,
       hint: `Умножьте сумму кредита на <i>q</i>: ${ruNum(d.S)} · ${qStr} = ?`,
       errorMsg: `Проверьте умножение: ${ruNum(d.S)} · ${qStr}.`,
@@ -1471,11 +1498,11 @@ function stepsForType2(task) {
   const steps = [
     {
       kind: 'choose',
-      prompt: `Найдите коэффициент роста <i>q</i> для ставки ${d.rate}%.`,
+      prompt: `Найдите коэффициент роста <i>q</i> для ставки ${ruDec(d.rate)}%.`,
       detail: `<i>q</i> = 1 + r/100.`,
       options: makeQOptions(d.rate, qStr),
       correctIndex: 0,
-      hint: `<i>q</i> = 1 + ${d.rate}/100 = ${qStr}.`,
+      hint: `К единице прибавь долю прироста. Для этого раздели ${ruDec(d.rate)} на 100.`,
       onCorrect: () => {},
       teacherComment: `Долг каждый год умножается на ${qStr}.`,
     },
@@ -1540,7 +1567,7 @@ function stepsForType2(task) {
       options: shuffle([
         { html: `${qExpr(qStr, 2, Svar)}${M.minus}${xqExpr(qStr, 1, xvar)}${M.minus}${xvar}`, correct: true },
         { html: `${qExpr(qStr, 2, Svar)}${M.minus}${xvar}${M.minus}${xvar}`, correct: false },
-        { html: `${qExpr(qStr, 2, Svar)}${M.minus}${M.num('2')}${xvar}`, correct: false },
+        { html: `${qExpr(qStr, 2, Svar)}${M.minus}${M.num('2')} · ${xvar}`, correct: false },
         { html: `${qExpr(qStr, 2, Svar)}${M.plus}${xqExpr(qStr, 1, xvar)}${M.plus}${xvar}`, correct: false },
       ], task.key + '_y2_rem'),
       hint: `Из ${qExpr(qStr, 2, Svar)} − ${xqExpr(qStr, 1, xvar)} вычитаем ещё один платёж <i>x</i>.`,
@@ -1560,7 +1587,7 @@ function stepsForType2(task) {
         { html: `${qExpr(qStr, 2, Svar)}${M.minus}${xqExpr(qStr, 1, xvar)}${M.minus}${xvar}${M.eq}0`, correct: true },
         { html: `${qExpr(qStr, 2, Svar)}${M.plus}${xqExpr(qStr, 1, xvar)}${M.plus}${xvar}${M.eq}0`, correct: false },
         { html: `${qExpr(qStr, 1, Svar)}${M.minus}${xvar}${M.eq}0`, correct: false },
-        { html: `${qExpr(qStr, 2, Svar)}${M.minus}${M.num('2')}${xvar}${M.eq}0`, correct: false },
+        { html: `${qExpr(qStr, 2, Svar)}${M.minus}${M.num('2')} · ${xvar}${M.eq}0`, correct: false },
       ], task.key + '_eq'),
       hint: `Возьмите выражение для остатка из последней строки и приравняйте к нулю.`,
       errorMsg: `При полном погашении остаток долга равен 0.`,
@@ -1575,10 +1602,9 @@ function stepsForType2(task) {
   if (task.goal === 'find_S' || task.goal === 'find_x') {
     steps.push({
       kind: 'input',
-      prompt: task.goal === 'find_S' ? `Найдите сумму кредита <i>S</i> (в рублях).` : `Найдите ежегодный платёж <i>x</i> (в рублях).`,
+      prompt: task.goal === 'find_S' ? `Найдите сумму кредита <i>S</i> (в рублях).` : `Найдите ежегодный платёж <i>x</i> (в рублях, с точностью до копеек).`,
       detail: `Подставьте в уравнение известные числа и решите.`,
       unit: 'рублей',
-      tolerance: 1,
       correctValue: task.numericAnswer,
       hint: task.goal === 'find_S'
         ? `Из уравнения ${qExpr(qStr, 2, M.S)} = ${xqExpr(qStr, 1, M.x)} + <i>x</i>. Подставьте <i>x</i> = ${ruNum(d.x)} и найдите <i>S</i>.`
@@ -1586,7 +1612,7 @@ function stepsForType2(task) {
       onCorrect: (ctx) => { ctx.solved = true; },
       teacherComment: task.goal === 'find_S'
         ? `Подстановка <i>x</i> = ${ruNum(d.x)} даёт <i>S</i> = ${ruNum(task.numericAnswer)}.`
-        : `Подстановка <i>S</i> = ${ruNum(d.S)} даёт <i>x</i> = ${ruNum(task.numericAnswer)}.`,
+        : `Получаем 2,1<i>x</i> = 1,1² · 121 000 = 146 410. Делим на 2,1 и округляем до копеек. Платёж ≈ 69 719,05 руб.`,
     });
   }
 
@@ -1603,11 +1629,11 @@ function stepsForType3(task) {
   const steps = [
     {
       kind: 'choose',
-      prompt: `Найдите коэффициент <i>q</i> для ставки ${d.rate}%.`,
+      prompt: `Найдите коэффициент <i>q</i> для ставки ${ruDec(d.rate)}%.`,
       detail: `<i>q</i> = 1 + r/100.`,
       options: makeQOptions(d.rate, qStr),
       correctIndex: 0,
-      hint: `<i>q</i> = 1 + ${d.rate}/100 = ${qStr}.`,
+      hint: `К единице прибавь долю прироста. Для этого раздели ${ruDec(d.rate)} на 100.`,
       onCorrect: () => {},
       teacherComment: `Долг ежегодно умножается на ${qStr}.`,
     },
@@ -1639,8 +1665,8 @@ function stepsForType3(task) {
       options: shuffle([
         { html: `${qExpr(qStr, 2, Svar)}${M.minus}${xqExpr(qStr, 1, xvar)}${M.minus}${xvar}`, correct: true },
         { html: `${qExpr(qStr, 2, Svar)}${M.minus}${xvar}${M.minus}${xvar}`, correct: false },
-        { html: `${qExpr(qStr, 2, Svar)}${M.minus}${M.num('2')}${xvar}`, correct: false },
-        { html: `${qExpr(qStr, 1, Svar)}${M.minus}${M.num('2')}${xvar}`, correct: false },
+        { html: `${qExpr(qStr, 2, Svar)}${M.minus}${M.num('2')} · ${xvar}`, correct: false },
+        { html: `${qExpr(qStr, 1, Svar)}${M.minus}${M.num('2')} · ${xvar}`, correct: false },
       ], task.key + '_y2'),
       hint: `<i>q</i> · (${qExpr(qStr, 1, Svar)} − ${xvar}) − ${xvar} = ${qExpr(qStr, 2, Svar)} − ${xqExpr(qStr, 1, xvar)} − ${xvar}.`,
       errorMsg: `Платёж первого года при умножении на <i>q</i> превращается в <i>xq</i>!`,
@@ -1658,7 +1684,7 @@ function stepsForType3(task) {
       detail: `Аналогично: проценты, потом платёж.`,
       options: shuffle([
         { html: `${qExpr(qStr, 3, Svar)}${M.minus}${xqExpr(qStr, 2, xvar)}${M.minus}${xqExpr(qStr, 1, xvar)}${M.minus}${xvar}`, correct: true },
-        { html: `${qExpr(qStr, 3, Svar)}${M.minus}${M.num('3')}${xvar}`, correct: false },
+        { html: `${qExpr(qStr, 3, Svar)}${M.minus}${M.num('3')} · ${xvar}`, correct: false },
         { html: `${qExpr(qStr, 3, Svar)}${M.minus}${xqExpr(qStr, 1, xvar)}${M.minus}${xvar}`, correct: false },
         { html: `${qExpr(qStr, 3, Svar)}${M.minus}${xqExpr(qStr, 2, xvar)}${M.minus}${xvar}`, correct: false },
       ], task.key + '_y3'),
@@ -1678,7 +1704,7 @@ function stepsForType3(task) {
       detail: `После третьего платежа долг равен 0.`,
       options: shuffle([
         { html: `${qExpr(qStr, 3, Svar)}${M.minus}${xqExpr(qStr, 2, xvar)}${M.minus}${xqExpr(qStr, 1, xvar)}${M.minus}${xvar}${M.eq}0`, correct: true },
-        { html: `${qExpr(qStr, 3, Svar)}${M.minus}${M.num('3')}${xvar}${M.eq}0`, correct: false },
+        { html: `${qExpr(qStr, 3, Svar)}${M.minus}${M.num('3')} · ${xvar}${M.eq}0`, correct: false },
         { html: `${qExpr(qStr, 2, Svar)}${M.minus}${xqExpr(qStr, 1, xvar)}${M.minus}${xvar}${M.eq}0`, correct: false },
         { html: `${qExpr(qStr, 3, Svar)}${M.plus}${xqExpr(qStr, 2, xvar)}${M.plus}${xqExpr(qStr, 1, xvar)}${M.plus}${xvar}${M.eq}0`, correct: false },
       ], task.key + '_eq'),
@@ -1696,10 +1722,9 @@ function stepsForType3(task) {
       prompt: task.goal === 'find_S' ? `Найдите сумму кредита <i>S</i> (в рублях).` : `Найдите ежегодный платёж <i>x</i> (в рублях).`,
       detail: `Подставьте известные числа и решите уравнение.`,
       unit: 'рублей',
-      tolerance: 1,
       correctValue: task.numericAnswer,
       hint: task.goal === 'find_S'
-        ? `Перенесите все <i>x</i> в правую часть и поделите.`
+        ? `Вынеси платёж 1 458 000 за скобки. Умножь его на сумму 1,125² + 1,125 + 1 и раздели на 1,125³.`
         : `Перенесите все <i>x</i> в правую часть, вычислите коэффициент и поделите ${qExpr(qStr, 3, M.S)} на него.`,
       onCorrect: (ctx) => { ctx.solved = true; },
       teacherComment: task.goal === 'find_S'
@@ -1816,7 +1841,6 @@ function stepsForType6(task) {
       prompt: `Решите квадратное уравнение и найдите <i>r</i> (в процентах).`,
       detail: `Подставьте числа, решите квадратное уравнение относительно <i>q</i>, затем найдите <i>r</i> = (<i>q</i> − 1) · 100.`,
       unit: '%',
-      tolerance: 0.05,
       correctValue: task.numericAnswer,
       hint: `Уравнение: ${ruNum(d.S)}<i>q</i><sup>2</sup> − ${ruNum(d.a)}<i>q</i> − ${ruNum(d.b)} = 0. Решите как квадратное относительно <i>q</i>, возьмите положительный корень и переведите в <i>r</i>%.`,
       onCorrect: (ctx) => { ctx.solved = true; },
@@ -1830,108 +1854,92 @@ function stepsForType6(task) {
 /* ---- Тип 9: минимальный срок ---- */
 function stepsForType9(task) {
   const d = task.data;
-  const isMonthly = task.goal === 'min_term';
-  const periodWord = isMonthly ? 'месяцев' : 'лет';
-  const periodAdj = isMonthly ? 'месяцев' : 'лет';
-  const rateNum = isMonthly ? d.monthlyRatePct : d.yearlyRatePct;
-  const rateFrac = rateNum / 100;
-  const Svar = d.S;
-  const Sfmt = isMonthly ? ruNum(Svar) : (ruDec(Svar) + ' млн');
-  const maxP = d.maxPayment;
-  const maxPfmt = isMonthly ? ruNum(maxP) : (ruDec(maxP) + ' млн');
-
-  // Логика: ответ = task.numericAnswer (например, 8).
-  // "Минимум" определяется через два условия:
-  //   n-1 платежей по maxP меньше тела (или равно), и проценты "не помещаются"
-  //   n платежей по maxP покрывают тело + максимально возможные проценты.
-  // В обоих стандартных задачах ответ — 8.
-
-  const nMin = task.numericAnswer;
-  const nLess = nMin - 1;
-  const totalLess = nLess * maxP;
-  const totalFull = nMin * maxP;
-  const maxInterest = nMin * Svar * rateFrac;
-  const needed = Svar + maxInterest;
-
-  const steps = [
+  if (task.goal === 'min_term_yearly') {
+    // Основной долг убывает равномерно, максимальный платёж приходится на первый год.
+    const interest = d.S * d.yearlyRatePct / 100;
+    const limit = +(d.maxPayment - interest).toFixed(3);
+    const years = Math.ceil(d.S / limit);
+    return [
+      {
+        kind: 'input', prompt: 'Сколько миллионов рублей составят проценты за первый год?',
+        unit: 'млн руб.', correctValue: interest,
+        hint: 'Найди 15% от 5 млн. Умножь 5 на 15 и раздели на 100.',
+        teacherComment: 'В первый январь долг ещё не уменьшился. Проценты составят 5 · 0,15 = 0,75 млн руб.'
+      },
+      {
+        kind: 'input', prompt: 'Какую часть основного долга можно погасить за первый год при платеже 1,4 млн?',
+        unit: 'млн руб.', correctValue: limit,
+        hint: 'Из лимита 1,4 млн вычти начисленные в январе проценты. Оставшаяся сумма идёт на погашение долга.',
+        teacherComment: 'На основной долг остаётся не больше 1,4 − 0,75 = 0,65 млн. В следующие годы та же часть долга возвращается с меньшими процентами.'
+      },
+      {
+        kind: 'yesno', prompt: 'Удастся ли вернуть все 5 млн за семь лет при одинаковом уменьшении долга?',
+        correctAnswer: 'no',
+        hint: 'Сравни 7 · 0,65 с 5. Считай только погашение основного долга.',
+        teacherComment: 'За семь лет основной долг уменьшится не более чем на 4,55 млн. Этого мало. За меньший срок тем более не успеть.'
+      },
+      {
+        kind: 'input', prompt: 'Какое минимальное целое число лет позволяет вернуть 5 млн?',
+        unit: 'лет', correctValue: years,
+        hint: 'Раздели 5 на 0,65. В какую сторону округлить, чтобы хватило платежей?',
+        teacherComment: 'Из 0,65n ≥ 5 получаем n ≥ 100/13. Наименьшее целое n равно 8.'
+      },
+      {
+        kind: 'input', prompt: 'Проверь найденный срок. Каким будет первый платёж?',
+        unit: 'млн руб.', correctValue: interest + d.S / years,
+        hint: 'Раздели 5 млн на восемь равных частей. К одной части прибавь проценты за первый год.',
+        teacherComment: 'При восьми платежах основной долг убывает на 0,625 млн за год. Первый платёж равен 1,375 млн. Все следующие меньше.',
+        onCorrect: ctx => {
+          ctx.finalEquation = '5 : 8 + 0,75 = 1,375 ≤ 1,4 млн руб.';
+          ctx.solved = true;
+        }
+      }
+    ];
+  }
+  const n = task.numericAnswer;
+  const maxInterest = n * d.S * d.monthlyRatePct / 100;
+  return [
     {
       kind: 'choose',
-      prompt: `Чтобы число ${periodAdj} было минимальным, нужно платить…`,
-      detail: `Подумайте о стратегии.`,
+      prompt: 'Как быстрее всего уменьшить долг?',
       options: shuffle([
-        { html: `…<b>максимально возможный</b> платёж (${maxPfmt} в ${isMonthly ? 'месяц' : 'год'}).`, correct: true },
-        { html: `…<b>минимально возможный</b> платёж.`, correct: false },
-        { html: `…только начисленные проценты.`, correct: false },
-        { html: `…произвольную сумму каждый ${isMonthly ? 'месяц' : 'год'}.`, correct: false },
+        { html: 'Платить по 100 000 руб., а если долг меньше — погасить остаток.', correct: true },
+        { html: 'Платить как можно меньше.', correct: false },
+        { html: 'Оплачивать только начисленные проценты.', correct: false },
+        { html: 'Отложить основную выплату на последний месяц.', correct: false },
       ], task.key + '_s1'),
-      hint: `Чем больше каждый платёж, тем быстрее погашаем долг.`,
-      onCorrect: () => {},
-      teacherComment: `Чтобы срок был минимальным, нужно вносить максимально допустимые платежи — по ${maxPfmt}.`,
+      hint: 'Сравни два платежа за первый месяц. Когда остаток меньше и на какую сумму в следующий раз начислят проценты?',
+      teacherComment: 'Максимальный платёж уменьшает и остаток, и следующие проценты. Последний платёж может быть меньше лимита.'
     },
     {
-      kind: 'input',
-      prompt: `Если платежей будет <b>${nLess}</b>, то общая сумма выплат составит (без процентов)…`,
-      detail: `${nLess} · ${maxPfmt} = ?${isMonthly ? ' рублей' : ' млн руб.'}`,
-      unit: isMonthly ? 'рублей' : 'млн',
-      tolerance: isMonthly ? 1 : 0.01,
-      correctValue: totalLess,
-      hint: `Просто умножьте: ${nLess} · ${ruNum(maxP)}.`,
-      onCorrect: () => {},
-      teacherComment: `${nLess} · ${maxPfmt} = ${isMonthly ? ruNum(totalLess) + ' рублей' : ruDec(totalLess) + ' млн'} — равно телу кредита, но проценты не оплачены.`,
+      kind: 'input', prompt: 'Сколько всего можно выплатить за семь месяцев при ежемесячном лимите?',
+      unit: 'рублей', correctValue: (n - 1) * d.maxPayment,
+      hint: 'Умножь лимит 100 000 рублей на семь месяцев.',
+      teacherComment: 'За семь месяцев можно внести не более 7 · 100 000 = 700 000 рублей.'
     },
     {
-      kind: 'yesno',
-      prompt: `Хватит ли ${isMonthly ? ruNum(totalLess) + ' рублей' : ruDec(totalLess) + ' млн'} на погашение кредита <b>с процентами</b>?`,
-      detail: `Сравните с телом кредита (${Sfmt} ${isMonthly ? 'рублей' : ''}).`,
+      kind: 'yesno', prompt: 'Хватит ли семи платежей на погашение кредита с процентами?',
       correctAnswer: 'no',
-      hint: `Сумма выплат равна телу кредита. Но проценты тоже надо оплатить → не хватит.`,
-      onCorrect: () => {},
-      teacherComment: `Нет: ${nLess} платежей покрывают только тело кредита, проценты остаются неоплаченными.`,
+      hint: 'Сравни сумму семи платежей с исходным долгом. Останется ли что-нибудь на проценты за первый месяц?',
+      teacherComment: 'Даже семь максимальных платежей покрывают только исходные 700 000 рублей. Начисленные проценты положительны.'
     },
     {
-      kind: 'input',
-      prompt: `Если платежей будет <b>${nMin}</b>, то <b>максимально возможные</b> проценты не превысят…`,
-      detail: isMonthly
-        ? `Каждый ${isMonthly ? 'месяц' : 'год'} проценты начисляются на сумму, не превышающую ${Sfmt} (исходный долг). Тогда за ${nMin} ${periodAdj} максимум: ${nMin} · ${ruNum(Svar)} · ${rateFrac}.`
-        : `Максимальный платёж — первый: <i>x</i> + ${rateFrac}·${ruDec(Svar)} ⩽ ${ruDec(maxP)}.`,
-      unit: isMonthly ? 'рублей' : 'млн',
-      tolerance: isMonthly ? 1 : 0.001,
-      correctValue: isMonthly ? maxInterest : (maxP - (Svar / nMin)),
-      // Только для месячной задачи используем эту схему оценки сверху
-      skipIf: !isMonthly,
-      hint: isMonthly
-        ? `Максимум за ${nMin} ${periodAdj}: ${nMin} · ${ruNum(Svar)} · ${rateFrac} = ?`
-        : ``,
-      onCorrect: () => {},
-      teacherComment: isMonthly
-        ? `Максимальные проценты за ${nMin} месяцев: ${nMin} · ${ruNum(Svar)} · 0,01 = ${ruNum(maxInterest)} рублей.`
-        : ``,
+      kind: 'input', prompt: 'Оцени проценты за восемь месяцев сверху. Сколько вышло бы, если бы их всегда начисляли на исходную сумму?',
+      unit: 'рублей', correctValue: maxInterest,
+      hint: 'Сначала вычисли 1% от 700 000 рублей. Умножь результат на восемь.',
+      teacherComment: 'Проценты за месяц не более 7 000 рублей. При платеже 100 000 долг уменьшается, значит за восемь месяцев проценты не превысят 56 000 рублей.'
     },
     {
-      kind: 'yesno',
-      prompt: isMonthly
-        ? `Хватит ли ${nMin} · ${ruNum(maxP)} = ${ruNum(totalFull)} рублей на ${ruNum(Svar)} + ${ruNum(maxInterest)} = ${ruNum(needed)} рублей?`
-        : `Можно ли подобрать <i>x</i> ⩽ ${ruDec(maxP)} млн, чтобы ${nMin} платежей покрыли кредит ${ruDec(Svar)} млн с процентами?`,
-      detail: isMonthly
-        ? `Если хватит — то ${nMin} ${periodAdj} достаточно.`
-        : `Из таблицы платежи убывают, максимум — первый платёж. Условие на первый платёж даёт оценку срока.`,
+      kind: 'yesno', prompt: 'Хватит ли восьми платежей с лимитом 100 000 рублей, чтобы вернуть долг с процентами?',
       correctAnswer: 'yes',
-      hint: isMonthly
-        ? `${ruNum(totalFull)} ⩾ ${ruNum(needed)}, значит ${nMin} ${periodAdj} достаточно.`
-        : `Да, при <i>n</i> = ${nMin}: <i>x</i> = ${ruDec(Svar)}/${nMin} ≈ ${ruDec(Svar/nMin)} млн, плюс проценты ${rateFrac}·${ruDec(Svar)} = ${ruDec(rateFrac*Svar)} млн → ${ruDec(Svar/nMin + rateFrac*Svar)} ⩽ ${ruDec(maxP)}.`,
-      onCorrect: (ctx) => {
-        ctx.finalEquation = isMonthly
-          ? `${nMin} · <span class="num">${ruNum(maxP)}</span>${M.eq}<span class="num">${ruNum(totalFull)}</span> ⩾ <span class="num">${ruNum(needed)}</span> → ответ <b>${nMin}</b>`
-          : `<i>n</i> ⩾ ${ruDec(d.S / d.maxPayment)} · нечто → минимум <b>${nMin}</b>`;
+      hint: 'Сложи исходный долг и верхнюю оценку процентов. Сравни результат с лимитом восьми выплат.',
+      teacherComment: 'После семи платежей по 100 000 рублей к восьмому платежу останется не больше 56 000 рублей с учётом всех процентов. Лимит соблюдён.',
+      onCorrect: ctx => {
+        ctx.finalEquation = '700 000 + 56 000 = 756 000 ≤ 8 · 100 000';
         ctx.solved = true;
-      },
-      teacherComment: isMonthly
-        ? `${ruNum(totalFull)} ⩾ ${ruNum(needed)} → ${nMin} ${periodAdj} достаточно. Ответ: ${nMin}.`
-        : `Минимальное <i>n</i>, при котором первый платёж не превышает ${ruDec(maxP)} млн: ${nMin}.`,
-    },
+      }
+    }
   ];
-
-  return steps.filter(s => !s.skipIf);
 }
 
 /* =========================================================================
@@ -2017,7 +2025,8 @@ function currentTask() {
 
 function currentTaskKey() {
   const task = currentTask();
-  return task ? `${state.currentType}::${task.key}` : '';
+  // Годовая задача получила другую последовательность шагов. Старую попытку сохраняем отдельно.
+  return task ? `${state.currentType}::${task.key}${task.key === '9_v2' ? '_annual' : ''}` : '';
 }
 
 function ensureProgressForCurrent() {
@@ -2030,7 +2039,13 @@ function ensureProgressForCurrent() {
       solved: false,
     };
   }
-  return state.progress[key];
+  const prog = state.progress[key];
+  // Старая версия засчитывала ошибочную сумму в последнем шаге 2_v3.
+  if (currentTask().key === '2_v3' && prog.solved && decimalAnswer(prog.selections[6]) !== '69719.05') {
+    prog.completedSteps = prog.completedSteps.filter(i => i !== 6);
+    prog.solved = false;
+  }
+  return prog;
 }
 
 function renderAll() {
@@ -2083,7 +2098,7 @@ function buildDataItems(task) {
   const items = [];
   if (d.rate !== undefined && d.rate !== '?') items.push({ label: '<i>r</i>', value: `${ruDec(d.rate)}%` });
   if (d.rate === '?') items.push({ label: '<i>r</i>', value: '?' });
-  if (d.qStr) items.push({ label: '<i>q</i>', value: `<span class="num">${d.qStr}</span>` });
+  if (d.qStr && (state.mode === 'teacher' || ensureProgressForCurrent().completedSteps.includes(0))) items.push({ label: '<i>q</i>', value: `<span class="num">${d.qStr}</span>` });
   if (d.S !== undefined) items.push({ label: '<i>S</i>', value: typeof d.S === 'number' ? `<span class="num">${ruNum(d.S)}</span>` : d.S });
   if (d.x !== undefined && d.x !== 0) items.push({ label: '<i>x</i>', value: typeof d.x === 'number' ? `<span class="num">${ruNum(d.x)}</span>` : d.x });
   if (d.a !== undefined) items.push({ label: '<i>a</i>', value: typeof d.a === 'number' ? `<span class="num">${ruNum(d.a)}</span>` : d.a });
@@ -2101,6 +2116,8 @@ function renderTable(task) {
   // Тип 9 — не строим обычную таблицу, показываем блок оценки
   if (type === '9') {
     el('table-section').style.display = 'none';
+    runtimeCtx = {table: []};
+    replayTable(task);
     return;
   }
   el('table-section').style.display = 'block';
@@ -2172,7 +2189,8 @@ function replayTable(task) {
   }
   runtimeCtx.finalEquation = null;
   runtimeCtx.solved = prog.solved;
-  for (const stepIdx of prog.completedSteps) {
+  const shown = state.mode === 'teacher' ? steps.map((_,i) => i) : prog.completedSteps;
+  for (const stepIdx of shown) {
     const step = steps[stepIdx];
     if (step && step.onCorrect) {
       step.onCorrect(runtimeCtx);
@@ -2201,6 +2219,7 @@ function renderSteps() {
     const div = document.createElement('div');
     div.className = 'step' + (isComplete ? ' complete' : '') + (isActive ? ' active' : '') + (isLocked ? ' locked' : '');
     div.dataset.stepIdx = i;
+    if (prog.revealed?.includes(i)) div.classList.add('revealed');
 
     let html = '';
     html += `<div class="step-header">
@@ -2261,7 +2280,7 @@ function renderSteps() {
   if (prog.solved) {
     const finished = document.createElement('div');
     finished.className = 'feedback success show';
-    finished.innerHTML = `✓ <b>Задача решена!</b> Сверьтесь с итоговым уравнением и ответом ниже. Нажмите «Следующая задача», чтобы перейти к новому варианту.`;
+    finished.innerHTML = `✓ <b>${prog.revealed?.length ? 'Задача разобрана с помощью.' : 'Задача решена!'}</b> Сверьтесь с итоговым уравнением и ответом ниже. Нажмите «Следующая задача», чтобы перейти к новому варианту.`;
     container.appendChild(finished);
   }
 
@@ -2292,7 +2311,7 @@ function renderEquation() {
     eqEl.innerHTML = runtimeCtx.finalEquation;
     eqEl.classList.add('filled');
   } else {
-    eqEl.innerHTML = 'Уравнение появится после заполнения таблицы…';
+    eqEl.textContent = state.currentType === '9' ? 'Проверка срока появится после последнего шага.' : 'Уравнение появится после заполнения таблицы…';
     eqEl.classList.remove('filled');
   }
 
@@ -2398,6 +2417,15 @@ function attachStepHandlers() {
   });
 }
 
+// Допускаем пробелы между разрядными группами, но не склеиваем произвольные числа.
+function decimalAnswer(value) {
+  const text = String(value).trim().replace(/[\u00a0\u202f]/g,' ');
+  if (!/^\+?(?:\d+|\d{1,3}(?: \d{3})+)(?:[,.]\d+)?$/.test(text)) return null;
+  const [whole, part=''] = text.replace(/[ +]/g,'').split(/[,.]/);
+  const tail = part.replace(/0+$/, '');
+  return whole.replace(/^0+(?=\d)/,'') + (tail ? '.'+tail : '');
+}
+
 function checkStep(stepIdx) {
   const task = currentTask();
   const steps = getStepsForTask(state.currentType, task);
@@ -2406,8 +2434,7 @@ function checkStep(stepIdx) {
   const feedbackEl = el('feedback-' + stepIdx);
   if (!feedbackEl) return;
 
-  prog.stepAttempts[stepIdx] = (prog.stepAttempts[stepIdx] || 0) + 1;
-  state.stats.attempts++;
+  if (prog.completedSteps.includes(stepIdx)) return;
 
   let correct = false;
 
@@ -2424,12 +2451,12 @@ function checkStep(stepIdx) {
       showFeedback(feedbackEl, 'hint', 'Введи число.');
       return;
     }
-    const num = parseFloat(String(val).replace(',', '.').replace(/\s/g, ''));
-    if (isNaN(num)) {
-      showFeedback(feedbackEl, 'error', 'Это не число. Попробуй ещё раз.');
+    const num = decimalAnswer(val);
+    if (num === null) {
+      showFeedback(feedbackEl, 'hint', 'Введи одно число без единиц измерения, например 12,5. Разряды можно отделить пробелами по три цифры.');
       return;
     }
-    correct = Math.abs(num - step.correctValue) <= (step.tolerance || 0.5);
+    correct = num === decimalAnswer(step.correctValue);
   } else if (step.kind === 'yesno') {
     const val = prog.selections[stepIdx];
     if (val === undefined) {
@@ -2439,6 +2466,8 @@ function checkStep(stepIdx) {
     correct = (val === step.correctAnswer);
   }
 
+  prog.stepAttempts[stepIdx] = (prog.stepAttempts[stepIdx] || 0) + 1;
+  state.stats.attempts++;
   if (correct) {
     state.stats.correct++;
     prog.completedSteps.push(stepIdx);
@@ -2451,8 +2480,7 @@ function checkStep(stepIdx) {
       if (!runtimeCtx.solved) runtimeCtx.solved = true;
       prog.solved = true;
       // Учёт в статистике
-      const wasSolvedBefore = state.progress[currentTaskKey()].solved;
-      if (!wasSolvedBefore || true) {
+      if (!prog.revealed?.length) {
         // увеличиваем счётчик решённых только один раз
         if (!state.progress['__solvedRecord_' + currentTaskKey()]) {
           state.stats.solved++;
@@ -2464,7 +2492,7 @@ function checkStep(stepIdx) {
     saveState(state);
     setTimeout(() => renderAll(), 500);
   } else {
-    const msg = step.errorMsg || 'Это неверный ответ. Попробуй ещё раз или нажми «Подсказка».';
+    const msg = step.errorMsg || step.hint;
     showFeedback(feedbackEl, 'error', msg);
     saveState(state);
   }
@@ -2492,6 +2520,7 @@ function showSolution(stepIdx) {
   // Помечаем шаг как выполненный (но не засчитываем в "верно")
   if (!prog.completedSteps.includes(stepIdx)) {
     prog.completedSteps.push(stepIdx);
+    (prog.revealed ||= []).push(stepIdx);
     // Записываем правильный выбор
     if (step.kind === 'choose') {
       prog.selections[stepIdx] = step.options.findIndex(o => o.correct);

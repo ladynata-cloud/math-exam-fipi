@@ -711,6 +711,13 @@ function finish(){
   next.className='btn main';next.id='courseNext';next.href=course.next;next.textContent=course.action+' →';
   $('review').parentElement.before(next);
   $('again').className='btn secondary';
+ } else {
+  const practice=document.createElement('a');
+  practice.className='btn main';practice.id='gridPractice';practice.href='./procenty-cherez-1.html';
+  practice.style.cssText='max-width:fit-content;margin:20px auto;text-align:center;text-decoration:none';
+  practice.textContent='Дальше · Задачи через 1 % →';
+  $('review').parentElement.before(practice);
+  $('again').className='btn secondary';
  }
  addPartTwo($('done'),$('review').parentElement);
  $('review').onclick=list;$('again').onclick=reset;progress();save();$('result').focus({preventScroll:true});window.scrollTo(0,0);

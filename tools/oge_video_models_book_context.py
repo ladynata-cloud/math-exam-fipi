@@ -11,6 +11,7 @@ HEIGHT_LESSON = json.loads((ROOT / 'tools/fixtures/oge22-height-lesson.json').re
 GRAPH_INTERSECTIONS = json.loads((ROOT / 'tools/fixtures/oge22-intersections-display.json').read_text())
 QUADRILATERAL_ANGLES = json.loads((ROOT / 'tools/fixtures/oge17-right-angles-display.json').read_text())
 PROOF_ANGLES = json.loads((ROOT / 'tools/fixtures/oge24-proof-angles-display.json').read_text())
+INDEPENDENT = json.loads((ROOT / 'tools/fixtures/oge-independent-lessons.json').read_text())
 LABEL = 'Разобраться на модели'
 SUMMARY_HTML = '<summary data-ovm-open="">' + LABEL + '</summary>'
 ASSETS = ['/trainers/oge-video-models.css', '/trainers/oge-video-graphs.js',
@@ -25,6 +26,36 @@ DOWNLOAD_PAGES = {row['sourceHtml'][1:]: row['slug'] for row in
 
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
+
+
+def restore_independent_lesson(file, raw):
+    """Reverse a complete reviewed page, checking both page and script hashes."""
+    rule = INDEPENDENT.get(file)
+    if not rule or sha(raw) != rule['afterSha256']:
+        return raw
+
+    def reverse(data, changes):
+        for fragment in changes:
+            after = fragment['after'].encode()
+            if not after or data.count(after) != 1:
+                return None
+            data = data.replace(after, fragment['before'].encode(), 1)
+        return data
+
+    scripts = re.findall(rb'<script>([\s\S]*?)</script>', raw)
+    if len(scripts) != len(rule['scripts']):
+        return raw
+    result = raw
+    for script, pin in zip(scripts, rule['scripts']):
+        if sha(script) != pin['afterSha256']:
+            return raw
+        original = reverse(script, pin['fragments'])
+        if original is None or sha(original) != pin['beforeSha256']:
+            return raw
+        result = result.replace(b'<script>' + script + b'</script>',
+                                b'<script>' + original + b'</script>', 1)
+    result = reverse(result, rule['html'])
+    return result if result is not None and sha(result) == rule['beforeSha256'] else raw
 
 
 def restore_graph_intersections(file, raw):
@@ -87,7 +118,7 @@ def verified_context(record):
         if context['kind'] != 'oge-video-models-closed-v1' or context['closed'] is not True: return None
         if context['label'] != LABEL or context['summaryHtml'] != SUMMARY_HTML: return None
         raw = (ROOT / file).read_bytes()
-        teaching = without_download_controls(file, raw)
+        teaching = without_download_controls(file, restore_independent_lesson(file, raw))
         block = ('<!-- OGE video-model investigations: standalone practice -->\n'
                  '<link rel="stylesheet" href="oge-video-models.css">\n'
                  '<script defer src="oge-video-graphs.js"></script>\n'
