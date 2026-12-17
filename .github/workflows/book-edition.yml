@@ -8,6 +8,8 @@ on:
       - 'scripts/oge-book-edition/**'
       - 'tools/book-edition/**'
       - 'docs/book-archive/oge26-2-originals/**'
+      - 'docs/book-archive/oge26-2-original/**'
+      - 'docs/book-archive/oge26-2-live-contract.json'
       - 'tools/task6-scope*'
       - 'tools/division-lab.test.cjs'
       - 'tools/oge-book-*'
@@ -59,9 +61,9 @@ jobs:
         env:
           BOOK_BASE: ${{ github.event.pull_request.base.sha || github.sha }}
         run: |
-          # Keep real base append-only checks. Run the unchanged base, anchor
-          # and candidate verifiers against the two original editions.
-          python3 tools/book-edition/division_errata.py --base "$BOOK_BASE"
+          # Exact live and base trees must match approved byte sets before
+          # reconstruction. Keep the two errata receipts plus all alias checks.
+          python3 tools/book-edition/live_entry_preflight.py --contract --base "$BOOK_BASE"
           python3 tools/book-edition/test_division_errata.py
           python3 tools/book-edition/test_package.py
           python3 tools/book-edition/test_generator.py

@@ -213,6 +213,52 @@ async function check(browser, width) {
   await href('[data-skill-link="course"]','/trainers/oge-course/?edition=79');
   await follow('[data-skill-link="trainer"]','/trainers/oge-task25-geometry.html?edition=79');
   await href('[data-oge-reader-path] a.lesson','/books/oge-practice/?edition=79&t=d01&p=66');
+  // The new lesson after the third answer can be a specific skills task.
+  // Verify the actual popup, refresh and return path, including a spaced review.
+  if (width===320) for (const [key,n,topic,task,answers] of [
+    ['07',14,'n5','n5-q-paper-cutting',[12,24,32]],
+    ['52',79,'n6','n6-q-actions',[14,12,16]],
+    ['d04',5,'n9','n9-q-linear',[5,7,9]]
+  ]) {
+    const practice='/books/oge-practice/?edition=79&t='+key+'&p='+n;
+    const target='/oge/skills/?topic='+topic+'&route=task:'+task+'&edition=79';
+    await visit(practice);
+    await href('#more #deep',target);
+    for (const [i,answer] of answers.entries()) {
+      await page.fill('#answer',String(answer));
+      await page.press('#answer','Enter');
+      if (i<2) await page.click('#next');
+    }
+    await href('#continueLesson #course',target);
+    const [next]=await Promise.all([page.waitForEvent('popup'),page.click('#continueLesson #course')]);
+    await next.locator('[data-skill-link="trainer"]').waitFor();
+    await next.reload();
+    const url=new URL(next.url());
+    assert.equal(url.pathname,'/oge/skills/');
+    assert.equal(url.searchParams.get('topic'),topic);
+    assert.equal(url.searchParams.get('route'),'task:'+task);
+    assert.equal(url.searchParams.get('edition'),'79');
+    assert.equal(await next.locator('[data-skill-link="course"]').getAttribute('href'),'/trainers/oge-course/?edition=79');
+    assert.equal(await next.locator('[data-skill-link="trainer"]').evaluate(a=>new URL(a.href).searchParams.get('edition')),'79');
+    await next.close();
+    await visit(practice+'&review=1');
+    await href('#recallFull',target);
+    // Completing early and reopening the result must not label it as a new attempt.
+    const step=page.locator('#recallStep');
+    assert.equal(await step.innerText(),'Тренировка · 1 из 2');
+    await page.click('#recallHelp');
+    await page.click('#recallReveal');
+    const grade=await page.locator('#recallFeedback').innerText();
+    assert.match(grade,/С разбором/);
+    await page.reload();
+    assert.equal(await step.innerText(),'Итог повторения · 1 из 2');
+    assert.equal(await page.locator('#recallFeedback').innerText(),grade);
+    await href('#recallFull',target);
+    await page.click('#recallNext');
+    assert.equal(await step.innerText(),'Итог повторения · 1 из 2');
+    await page.click('#recallRetry');
+    assert.equal(await step.innerText(),'Повтор знакомой задачи');
+  }
   const cases = [
     ['d01',65,66,'/geometry-course/atlas/chords-tangent.html','/trainers/oge-task25-geometry.html',['8','12','24']],
     ['d03',63,64,'/geometry-course/trainers/ch2-p1-t3-proof-sas.html','/trainers/oge-task24-proofs.html',['7','11','16']],

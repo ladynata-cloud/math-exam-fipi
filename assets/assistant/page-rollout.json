@@ -3265,10 +3265,10 @@
       "placement": "before-head-close"
     },
     "trainers/rounding-stepwise.html": {
-      "beforeSha256": "aa44540c2ee5a465fa36336f31d299418e01d38e17c4225b463a918247dfc18f",
-      "afterSha256": "f7c64e2bd5bea3d80cd9e11e418e606cac4c8e954b7b59aadc785af45f516aac",
+      "beforeSha256": "b9cbaefcc141f49dc0c812ebc9b8b0fffafef30f3b35286fcc2011c83f1c639e",
+      "afterSha256": "e99cdb6569b36a292068795d251396c738d35f262bfda74816557cf5ddd54743",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "b72e3b4eb4a376e1794ba8ebe8cef410b5a971b8"
     },
     "trainers/simple-equations-stepwise.html": {
       "beforeSha256": "c1dc727804de1128d2b061522d78b18a40462bef1f2a975d2b394f41e569da64",

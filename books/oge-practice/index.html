@@ -437,7 +437,10 @@ const blank=()=>({i:0,help:false,matched:false,fail:0,grades:[]});
 // Start with the reviewed destination, never with a reader's query or free text.
 function lessonUrl(path){
   const u=new URL(path,origin);
-  if(edition==='79' && u.origin===origin && u.pathname!=='/oge/skills/')u.searchParams.set('edition','79');
+  // Keep the reviewed task:… route and its topic intact on the way to skills.
+  if(edition==='79' && u.origin===origin && !u.searchParams.has('edition')){
+    u.search+=(u.search?'&':'?')+'edition=79';
+  }
   return u.href;
 }
 function linkCourse(){
@@ -808,7 +811,8 @@ const recall=(()=>{
     const finished=!!a.finish,show=finished&&v.show;
     text('overall','');
     text('recallTitle',c.title);
-    text('recallStep',v.replay?'Повтор знакомой задачи':v.delayed?'После перерыва · '+v.i+' из 2':'Тренировка · '+v.i+' из 2');
+    const stage=finished?'Итог повторения':v.delayed?'После перерыва':'Тренировка';
+    text('recallStep',v.replay?'Повтор знакомой задачи':stage+' · '+v.i+' из 2');
     text('recallPage','Стр. '+v.p+' · '+edition+' стр.');
     text('recallWritten',written[v.k]?'Здесь проверяется один шаг. Обоснуй решение в тетради.':'');
     formula('recallQuestion',q.question);
