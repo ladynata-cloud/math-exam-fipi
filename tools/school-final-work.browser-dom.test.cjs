@@ -94,6 +94,35 @@ function verifyOldDecimalDraft() {
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
 verifyOldDecimalDraft();
+// The old parser also rejected abbreviated endpoints inside interval unions.
+// Task 0 has the solution (-7;0) ∪ (2;+∞). A split at -0.5 is equivalent
+// only when the split point is included in at least one part of the union.
+function verifyOldIntervalDraft() {
+ const course='makarychev9', key='mathexam:school-final:v1:'+course;
+ for(const split of ['(-7;-0.5]∪(-.5;0)', '(-7;-0.5)∪[−,5;0)', '(-7;-0.5)∪{–.5}∪(-0.5;0)']){
+  const draft=split+'∪(2;+∞)';
+  const record={course,items:['m9f-interval-product'],variant:0,results:[],draft,tries:1,hint:1,modelPosition:null,stage:'wrong'};
+  const raw=JSON.stringify(record);
+  const w=standalone(course,[key,raw]).window,d=w.document;
+  assert.equal(d.querySelector('#storage-note').textContent,'',draft);
+  assert.equal(d.querySelector('#answer').value,draft);
+  assert.equal(w.localStorage.getItem(key),raw);
+  assert.equal(d.querySelector('[data-action=next]'),null);
+  submit(w);
+  assert.equal(JSON.parse(w.localStorage.getItem(key)).stage,'correct');
+  click(w,'[data-action=next]');
+  assert.deepEqual(JSON.parse(w.localStorage.getItem(key)).results,['helped']);
+  w.close();
+ }
+ const draft='(-7;-0.5)∪(-.5;0)∪(2;+∞)';
+ const bad={course,items:['m9f-interval-product'],variant:0,results:[],draft,tries:1,hint:1,modelPosition:null,stage:'wrong'};
+ const w=standalone(course,[key,JSON.stringify(bad)]).window;
+ assert.equal(w.document.querySelector('#answer').value,draft);
+ submit(w);
+ assert.equal(JSON.parse(w.localStorage.getItem(key)).stage,'wrong');
+ w.close();
+}
+verifyOldIntervalDraft();
 let checks=0,figures=0;
 for(const course of ['5','6','7','8','9','10','11','foundation','probability','vilenkin5','vilenkin6','makarychev7-start','makarychev9','makarychev9-semester1']){
  let dom=standalone(course),w=dom.window;const key='mathexam:school-final:v1:'+course;
