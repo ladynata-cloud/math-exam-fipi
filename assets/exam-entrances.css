@@ -1,0 +1,250 @@
+/* Only the three course entrances. The lesson and progress views keep their native styles. */
+.exam-intro {
+  display:grid;
+  grid-template-columns:minmax(0, .92fr) minmax(0, 1.08fr);
+  align-items:center;
+  gap:clamp(24px, 3.2vw, 52px);
+  color:#183e36;
+  font:17px/1.53 system-ui, sans-serif;
+}
+.exam-copy .exam-level, exam-experiment .sample-heading p {
+  margin:0;
+  color:#287158;
+  font:700 12px/1.45 system-ui, sans-serif;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+.exam-intro .exam-copy h1 {
+  margin:12px 0 16px;
+  color:#143f36;
+  font:700 clamp(38px, 4vw, 58px)/1.07 "PT Serif", Georgia, serif;
+  letter-spacing:-.04em;
+  text-wrap:balance;
+}
+.exam-intro .exam-lead {
+  margin:0 0 20px;
+  max-width:49ch;
+  line-height:1.55;
+  color:#38554d;
+  text-wrap:pretty;
+}
+.exam-actions, .exam-library, .exam-routes { display:flex; flex-wrap:wrap; gap:9px; }
+.exam-actions a {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  min-height:46px;
+  padding:10px 15px;
+  border-radius:9px;
+  background:#e2eee6;
+  color:#165642;
+  text-align:center;
+  font:650 16px/1.35 system-ui, sans-serif;
+  text-decoration:none;
+}
+.exam-actions a:first-child { color:white; background:#126149; }
+.exam-actions a:hover { text-decoration:underline; text-underline-offset:4px; }
+.exam-routes { flex-direction:column; gap:0; align-items:flex-start; margin-top:14px; }
+.exam-routes a, .exam-library a, .exam-home {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  font:600 16px/1.4 system-ui, sans-serif;
+  text-underline-offset:4px;
+  text-decoration-color:#8fb4a6;
+}
+.exam-routes a::after { content:'→'; margin-left:8px; }
+.exam-home { margin:0 0 16px; }
+.exam-intro + .facts { margin:24px 0 8px; max-width:none; }
+.exam-library { gap:0 22px; border-block:1px solid #cfded6; padding:6px 0; }
+.exam-library a { font-size:15px; }
+.exam-more { margin-top:42px; }
+.exam-more .oge-skill-course-entry { padding:0; margin:0; }
+.exam-more .oge-skill-course-entry-inner { padding:0; border:0; background:none; }
+.exam-more .oge-skill-course-topics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.oge-home .exam-intro .reader-start { margin-bottom:22px; }
+.oge-home .exam-intro .oge-reader { margin:0 0 10px; }
+.oge-home .exam-intro .actions { margin:4px 0 0; display:flex; flex-wrap:wrap; }
+.exam-books { margin:0 0 14px; }
+.exam-heading .exam-intro { margin:12px 0 28px; }
+.exam-heading .exam-intro .chip-list { gap:5px 16px; }
+.exam-heading .exam-intro .chip-list a {
+  border:none;
+  padding:0;
+  min-height:44px;
+  text-decoration:underline;
+  text-underline-offset:4px;
+  background:transparent;
+  color:#145d4a;
+  font-size:15px;
+}
+.exam-heading .exam-jump { margin-top:12px; }
+.exam-heading h2 { font-size:24px; }
+
+/* The drawing and its fixed-size background use the same coordinate system. */
+exam-experiment {
+  --night:#0b3534;
+  --landscape:url(exam-forest.svg);
+  --gold:#ffda8b;
+  display:block;
+  min-width:0;
+  width:100%;
+  margin:auto;
+  padding:22px 0 0;
+  color:white;
+  background:var(--night);
+  box-shadow:0 12px 26px #162b2a1c;
+  border-radius:22px;
+  overflow:hidden;
+  text-align:center;
+  container-type:inline-size;
+}
+exam-experiment[data-model=digits] { --night:#082e40; --landscape:url(exam-deep-sea.svg); }
+exam-experiment[data-model=sine] { --night:#132b42; --landscape:url(exam-observatory.svg); }
+exam-experiment .sample-heading p { color:var(--gold); }
+exam-experiment .sample-heading h2 {
+  margin:6px auto 0;
+  padding:0 16px;
+  font:700 clamp(21px,5.1cqw,29px)/1.14 "PT Serif", Georgia, serif;
+  color:#fffbef;
+  text-wrap:balance;
+  letter-spacing:-.018em;
+}
+exam-experiment > svg {
+  display:block;
+  width:100%;
+  height:auto;
+  margin:6px auto 0;
+  background:var(--landscape) center/100% 100% no-repeat;
+}
+exam-experiment[data-model=gate] text {
+  font:700 23px Georgia, serif;
+  paint-order:stroke;
+  stroke:#103738;
+  stroke-width:4;
+  fill:#fff6e2;
+}
+exam-experiment .sample-reading {
+  font:650 clamp(20px,4.7cqw,26px)/1.25 system-ui, sans-serif;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.01em;
+  color:#fff5da;
+  padding:6px 0;
+}
+exam-experiment .sample-controls:not([hidden]) {
+  display:flex;
+  align-items:center;
+  gap:16px;
+  margin:4px 6% 8px;
+  text-align:left;
+}
+.sample-controls label { flex:1; min-width:0; color:#e4f6f4; font:500 15px/1.35 system-ui, sans-serif; }
+.sample-controls input {
+  display:block;
+  width:100%;
+  height:44px;
+  margin:0;
+  cursor:ew-resize;
+  accent-color:var(--gold);
+}
+.sample-controls button {
+  flex:none;
+  border:1px solid #94b5b7;
+  background:#ffffff0b;
+  color:white;
+  font:600 15px/1.2 system-ui, sans-serif;
+  min-width:105px;
+  min-height:44px;
+  border-radius:10px;
+  padding:7px;
+  cursor:pointer;
+}
+.sample-controls button::before { content:'▶︎'; font-size:12px; margin-right:6px; }
+.sample-controls button[data-playing]::before { content:'Ⅱ'; }
+.exam-intro .sample-open {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:9px;
+  padding:14px 18px;
+  min-height:52px;
+  border-top:1px solid #ffffff3b;
+  background:#ffffff09;
+  font:650 16px/1.35 system-ui, sans-serif;
+  color:var(--gold);
+  text-decoration:none;
+}
+.sample-open span { font-size:1.25em; }
+.sample-controls button:hover, .exam-intro .sample-open:hover { background:#ffffff1a; }
+.exam-intro exam-experiment :focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+.exam-intro .sample-open:focus-visible { outline-offset:-5px; }
+@container (max-width:370px) {
+  exam-experiment .sample-controls:not([hidden]) { gap:10px; margin-inline:14px; }
+  .sample-controls button { font-size:14px; min-width:83px; }
+  .sample-controls button::before { display:none; }
+  .sample-controls label { font-size:14px; }
+  .exam-intro .sample-open { font-size:15px; padding:10px 14px; }
+}
+@media (min-width:751px) and (max-width:1099px) {
+  .exam-heading .exam-intro { grid-template-columns:1fr; gap:20px; }
+  .exam-heading exam-experiment { max-width:570px; }
+}
+@media (max-width:849px) {
+  .exam-intro { grid-template-columns:1fr; gap:20px; }
+  .exam-copy, exam-experiment { max-width:610px; margin-inline:auto; width:100%; }
+  .exam-more { margin-top:26px; }
+}
+@media (max-width:600px) {
+  .exam-home { margin-bottom:6px; }
+  .exam-copy .exam-level { font-size:11px; letter-spacing:.08em; }
+  .exam-intro .exam-copy h1, .oge-home .oge-hero .exam-intro h1 { font-size:clamp(29px,8vw,40px); margin:8px 0 12px; }
+  .exam-intro .exam-lead { font-size:16px; line-height:1.44; margin-bottom:14px; }
+  .exam-intro .exam-actions a { flex:auto; font-size:15px; padding:9px; }
+  .exam-routes { margin-top:8px; }
+  .exam-routes a, .exam-library a { font-size:15px; }
+  .oge-home .exam-intro .reader-start { margin-bottom:14px; }
+  .exam-more .oge-skill-course-topics { grid-template-columns:1fr; }
+  .exam-heading .exam-intro { margin-bottom:22px; }
+  .exam-heading .exam-intro .chip-list { gap:2px 12px; margin-top:8px; }
+  .exam-heading .exam-intro .chip-list a { font-size:14px; }
+  exam-experiment { padding-top:16px; border-radius:16px; }
+}
+.sample-controls [data-distance] { display:inline-block; margin-left:6px; color:var(--gold); font-variant-numeric:tabular-nums; }
+.sample-controls button { scroll-margin-block:110px; }
+exam-experiment .sample-tip {
+  margin:0;
+  padding:0;
+  color:#e4f6f4;
+  font:400 15px/1.44 system-ui, sans-serif;
+  background:none;
+  border:none;
+}
+.sample-tip summary {
+  display:list-item;
+  width:fit-content;
+  max-width:90%;
+  min-height:44px;
+  padding:10px 0;
+  margin:0 auto;
+  font-weight:500;
+  cursor:pointer;
+  text-decoration:underline;
+  text-underline-offset:4px;
+  text-decoration-color:#9cbdbe;
+}
+.sample-tip p { margin:0 auto; padding:2px 6% 16px; max-width:50ch; text-wrap:pretty; }
+exam-experiment .sample-controls:not([hidden]) { margin-bottom:0; }
+@media (max-width:849px) {
+  .oge-home .exam-intro .exam-copy { display:contents; }
+  .oge-home .exam-intro .exam-brief { width:100%; max-width:610px; margin:auto; }
+  .oge-home .exam-intro .actions { order:1; margin:0; justify-content:center; }
+  .oge-home .exam-intro .oge-reader { margin:0; max-width:none; }
+}
+@media (max-width:600px) {
+  .oge-home .site-header .container { padding-block:8px; }
+  .oge-home .site-header .site-nav { row-gap:1px; }
+  .oge-home .site-header .site-nav a { padding-block:4px; }
+  .exam-books { margin-bottom:0; font-size:14px; }
+  .exam-heading .exam-intro { margin-top:0; }
+}
