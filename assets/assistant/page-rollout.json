@@ -3364,10 +3364,10 @@
       "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "trainers/college-stereometry/index.html": {
-      "beforeSha256": "f3ad3dc1c0411d90682eaf5c67ab598fdf1093af8f4938487fe5eebdaa714dfb",
-      "afterSha256": "b2d25756feb8d57e76ac907307cc4cb84d1dc067477520dfa2ef9cfd8c414c98",
+      "beforeSha256": "c8b99ef94f02ef32c13c6ee0be18ceae6aa69675125467473b37010731b6bea8",
+      "afterSha256": "5092ce973c2e96a88e4afe58ad9544aa3dc82cb31b90b38d7e1e0bdf6b428e8d",
       "placement": "before-head-close",
-      "sourceSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f"
+      "sourceSha": "dfb78c3804aa257c3f31751bcadea10c9561197c"
     },
     "trainers/college-stereometry/lessons/index.html": {
       "beforeSha256": "8b5eab7a58995b900fcd9546efcbab02013393dbd1da2d250df90cd6664cd320",
@@ -3500,6 +3500,12 @@
       "afterSha256": "297e88aa8dae7a09f1b7ef80e5169acbc5879ebabd0e414b44b744edb3cd29cb",
       "placement": "before-head-close",
       "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+    },
+    "trainers/college-stereometry/sphere/index.html": {
+      "beforeSha256": "95b5a95df6150188e2c901c87bf91be8ba3231c9916d110e9d98107ed3449cbe",
+      "afterSha256": "2d0f8ef63bba13d0197ee36712bba82f81430721dfe426c23dd0e78a72a0dc62",
+      "placement": "before-head-close",
+      "sourceSha": "bc572c932047f6e28921c960468bdda987f9e06e"
     }
   },
   "provenance": {
@@ -4185,7 +4191,8 @@
     "stereo-course/merzlyak-11-base/index.html": "sitemap",
     "school/merzlyak/index.html": "sitemap; courses/index.html; trainers/index.html",
     "school/nikolsky11/index.html": "sitemap; courses/index.html; trainers/index.html",
-    "stereo-course/guide/index.html": "sitemap"
+    "stereo-course/guide/index.html": "sitemap",
+    "trainers/college-stereometry/sphere/index.html": "sitemap; trainers/college-stereometry/index.html"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -8896,6 +8903,54 @@
         "school/peterson5/index.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousSourceSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f",
+      "sourceBaseSha": "dfb78c3804aa257c3f31751bcadea10c9561197c",
+      "task": "docs/tasks/COLLEGE_STEREOMETRY_SPHERE_20261206.md",
+      "changedPaths": [
+        "trainers/college-stereometry/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "f3ad3dc1c0411d90682eaf5c67ab598fdf1093af8f4938487fe5eebdaa714dfb",
+        "afterSha256": "b2d25756feb8d57e76ac907307cc4cb84d1dc067477520dfa2ef9cfd8c414c98",
+        "placement": "before-head-close",
+        "sourceSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f"
+      },
+      "reason": "Retain current 90-task vector practice and add the ninth sphere lesson.",
+      "bindingScope": "Catalog only; existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "dfb78c3804aa257c3f31751bcadea10c9561197c",
+      "sourceBaseSha": "44d1321b66006b5a25964b7997c192abc2faa080",
+      "task": "docs/tasks/COLLEGE_STEREOMETRY_SPHERE_20261206.md",
+      "changedPaths": [
+        "trainers/college-stereometry/sphere/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "9ccf1ce24f44d0afa3f3f9f024908d9ac0db67b38fd76112f87e1b222f4fe473",
+        "afterSha256": "80ef9c0c7006e6a60a51820d72f7ae63730bd16381ab55a3cb9170f9b70bb602",
+        "placement": "before-head-close",
+        "sourceSha": "dfb78c3804aa257c3f31751bcadea10c9561197c"
+      },
+      "reason": "Differentiate diameter and sphere surface mistakes; preserve the answer bank and verify first-hint context.",
+      "bindingScope": "Sphere lesson only; existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "44d1321b66006b5a25964b7997c192abc2faa080",
+      "sourceBaseSha": "bc572c932047f6e28921c960468bdda987f9e06e",
+      "task": "docs/tasks/COLLEGE_STEREOMETRY_SPHERE_20261206.md",
+      "changedPaths": [
+        "trainers/college-stereometry/sphere/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "4e07c833b1f2c017f75636a1e59a9ca7fe089c5e1902bf684d1a77ea9ae22232",
+        "afterSha256": "f1f65245ed55a47e49fc8a497bba8ab2ffb0289a6bd6568ed405843d60a1f885",
+        "placement": "before-head-close",
+        "sourceSha": "44d1321b66006b5a25964b7997c192abc2faa080"
+      },
+      "reason": "Separate diagram labels, mark the distance to an external plane, and clarify the tangent hint.",
+      "bindingScope": "Sphere lesson only. No global navigator or other lesson changes."
     }
   ],
   "coverageUpdates": [
@@ -9144,6 +9199,14 @@
         "stereo-course/guide/index.html"
       ],
       "reason": "Stereometry by topic. Public entry to 15 skills, school courses and exam practice."
+    },
+    {
+      "sourceBaseSha": "dfb78c3804aa257c3f31751bcadea10c9561197c",
+      "task": "docs/tasks/COLLEGE_STEREOMETRY_SPHERE_20261206.md",
+      "addedPages": [
+        "trainers/college-stereometry/sphere/index.html"
+      ],
+      "reason": "Owner-approved sphere lesson with contextual error feedback and dedicated browser acceptance."
     }
   ]
 }
