@@ -166,7 +166,7 @@ for(const p of routes.pages){
     // Verify the complete current source before reversing the exact reviewed
     // blocks. Still compare every other byte and every control to the old page.
     assert.equal(createHash('sha256').update(actualScripts[0]).digest('hex'),
-      '8836030f6c44364f98eb133ea5b94a6f1a0a226beae6a3ad1fe7405338c8dc08',p+' exact reviewed explicit-zero script');
+      'c74956f92e6b58fc7bb693d80cd9cdd52e4045d2ecc60426eee37c59886f7381',p+' exact reviewed explicit-zero script');
     actualScripts[0]=actualScripts[0].replace(display,()=>old[0]);
     function section(source,first,last){
       const start=source.indexOf('\nfunction '+first+'('),end=source.indexOf('\nfunction '+last+'(',start+1);
@@ -175,7 +175,9 @@ for(const p of routes.pages){
     }
     for(const [start,previousStart,end] of [
       ['stepNumber','stepMatches','finalMatches'],
-      ['checkPhase','checkPhase','bringNext']
+      ['chooseDigit','chooseDigit','checkPhase'],
+      ['checkPhase','checkPhase','bringNext'],
+      ['currentHint','showHint','startCheck']
     ]){
       const current=section(actualScripts[0],start,end);
       actualScripts[0]=actualScripts[0].replace(current,()=>section(previous[0],previousStart,end));

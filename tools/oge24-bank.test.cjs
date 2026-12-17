@@ -21,7 +21,11 @@ test('zero must be explicit and exact across 100 division examples',()=>{
     const {answerEqual,task}=bank['multiplication-division/division-append-zeros'](seed);
     for(const invalid of ['','  ','()','0x0','0e0','0 0','0,','0.000000000001'])
       assert.equal(answerEqual(invalid,0),false);
-    for(const valid of ['0','00','0,0','0.00'])assert.equal(answerEqual(valid,0),true);
+    for(const valid of ['0','00','0,0','0.00','+0,0','-0','−0.00'])assert.equal(answerEqual(valid,0),true);
+    assert.equal(answerEqual('−1',0),false);
+    assert.equal(answerEqual('−1','-1'),true);
+    assert.equal(answerEqual('-.2',0),false);
+    assert.equal(answerEqual('0,00.0',0),false);
     assert.equal(answerEqual(task.expected,task.expected),true);
     assert.equal(answerEqual(task.expected.replace(',','.'),task.expected),true);
     assert.equal(answerEqual(task.expected+'1',task.expected),false);

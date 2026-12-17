@@ -36,11 +36,12 @@ function gen(mode){
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
 function stepNumber(raw){
- const value=String(raw??'').trim().replace(',','.');
- if(!/^[+]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
- const [whole,decimal='']=value.replace(/^\+/,'').split('.');
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
  const tail=decimal.replace(/0+$/,'');
- return (whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
 }
 function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
@@ -68,17 +69,108 @@ function phaseText(){const t=state.task,s=currentStep();if(state.phase==='shiftC
 function renderPractice(){const t=state.task;if(!t)return;$('#practiceTitle').textContent=CONFIG.meta[state.level].title;$('#taskTitle').textContent=t.original;$('#taskCaption').textContent=CONFIG.meta[state.level].lead;$('#normalize').hidden=t.mode!=='decimalDivisor'||!['shiftCount','shiftDividend','shiftDivisor'].includes(state.phase);if(!$('#normalize').hidden)$('#normalizeText').textContent=phaseText();const s=currentStep();$('#dividendDisplay').innerHTML=renderDigits(t,s);$('#divisorDisplay').textContent=t.mode==='decimalDivisor'&&['shiftCount','shiftDividend','shiftDivisor'].includes(state.phase)?t.origDivisor:t.d;$('#quotientDisplay').textContent=builtQuotient();$('#partialValue').textContent=s?s.partial:'—';$('#phaseText').textContent=phaseText();$('#worklog').innerHTML=state.work.map(w=>`<div class="workitem">${w}</div>`).join('');$('#answerArea').innerHTML='';$('#feedback').className='feedback';$('#feedback').innerHTML='';$('#hintStack').innerHTML='';$('#nextTask').hidden=true;$('#actionButtons').innerHTML='';$('#multiplesWrap').hidden=!(s&&state.phase==='digit');if(s&&state.phase==='digit')renderMultiples(t,s);renderInputForPhase();$('#independent').textContent=state.independent;$('#supported').textContent=state.supported;$('#reviewed').textContent=state.reviewed}
 function renderInputForPhase(){const t=state.task,s=currentStep(),box=$('#answerArea'),acts=$('#actionButtons');if(state.phase==='digit')return;if(state.phase==='bring'){acts.innerHTML='<button class="btn primary" id="bringBtn">Снести следующую цифру →</button>';$('#bringBtn').onclick=bringNext;return}if(state.phase==='done'){acts.innerHTML='<button class="btn green" id="nextBtn">Новый пример →</button>';$('#nextBtn').onclick=makeNewTask;$('#nextTask').hidden=false;return}if(state.phase==='comma'){acts.innerHTML='<button class="btn primary" id="commaBtn">Поставить запятую в частном</button>';$('#commaBtn').onclick=()=>{state.commaPlaced=true;state.phase='digit';renderPractice()};return}const expected=state.phase==='shiftCount'?t.shift:state.phase==='shiftDividend'?t.display:state.phase==='shiftDivisor'?t.d:state.phase==='product'?s.prod:state.phase==='remainder'?s.rem:'';box.innerHTML='<div class="input-row"><input class="answer-input" inputmode="decimal" placeholder="ответ" aria-label="Ваш ответ"><button class="btn primary">Проверить</button></div>';const inp=box.querySelector('input'),go=()=>checkPhase(inp.value,expected);box.querySelector('button').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>inp.focus(),0)}
 function markHelp(){state.help=Math.max(state.help,1);state.clean=false}
-function chooseDigit(q,b){const s=currentStep(),t=state.task;state.attempts++;if(q!==s.qd){state.clean=false;markHelp();b.classList.add('chosen-wrong');$('#feedback').className='feedback show bad';$('#feedback').textContent=q<s.qd?`Цифра ${q} мала: остаток ${s.partial-q*t.d} не меньше делителя ${t.d}.`:`Цифра ${q} велика: ${q} · ${t.d} = ${q*t.d}, это больше ${s.partial}.`;return}b.classList.add('correct');state.quotient+=String(q);state.phase='product';renderPractice()}
-function checkPhase(raw,expected){
- if(stepNumber(raw)===null){
+function chooseDigit(q,b){
+ if(state.phase!=='digit')return;
+ const s=currentStep(),t=state.task;
+ state.attempts++;
+ if(q!==s.qd){
+  markHelp();
+  b.classList.add('chosen-wrong');
   $('#feedback').className='feedback show bad';
-  $('#feedback').textContent=state.phase==='remainder'?'Введите число. Если остатка нет, запишите 0.':'Введите число.';
+  $('#feedback').textContent=q<s.qd
+   ?`С цифрой ${q} останется ${s.partial-q*t.d}. Это не меньше делителя ${t.d}. Попробуйте взять ещё одну группу по ${t.d}.`
+   :`Получится ${q} · ${t.d} = ${q*t.d}. Это больше ${s.partial}. Выберите цифру поменьше.`;
   return;
  }
- state.attempts++;let ok=stepMatches(raw,expected);if(!ok){state.clean=false;markHelp();$('#feedback').className='feedback show bad';$('#feedback').textContent='Проверьте шаг и попробуйте ещё раз.';return}const t=state.task,s=currentStep();if(state.phase==='shiftCount'){state.phase='shiftDividend';renderPractice();return}if(state.phase==='shiftDividend'){state.phase='shiftDivisor';renderPractice();return}if(state.phase==='shiftDivisor'){state.phase=(t.commaBefore===0?'comma':'digit');renderPractice();return}if(state.phase==='product'){state.phase='remainder';renderPractice();return}if(state.phase==='remainder'){state.work.push(`${s.partial} : ${t.d} → <strong>${s.qd}</strong>; ${s.qd} · ${t.d} = ${s.prod}; остаток ${s.rem}`);if(state.stepIndex>=t.steps.length-1){finishTask();return}state.phase='bring';renderPractice()}}
+ b.classList.add('correct');
+ state.quotient+=String(q);
+ state.phase='product';
+ renderPractice();
+}
+function checkPhase(raw,expected){
+ const value=stepNumber(raw),s=currentStep(),t=state.task;
+ const feedback=$('#feedback');
+ if(value===null){
+  feedback.className='feedback show bad';
+  feedback.textContent=String(raw).trim()
+   ?'Запишите число цифрами. В десятичной дроби используйте одну запятую или точку.'
+   :state.phase==='remainder'
+    ?`Вычтите ${s.prod} из ${s.partial} и запишите получившееся число, даже если ничего не осталось.`
+    :`Введите число, которое получится при умножении ${s.qd} на ${t.d}.`;
+  return;
+ }
+ state.attempts++;
+ if(!stepMatches(raw,expected)){
+  markHelp();
+  feedback.className='feedback show bad';
+  const entered=value.replace('.',',');
+  if(state.phase==='remainder'){
+   feedback.textContent=value.startsWith('-')
+    ?`Остаток не может быть отрицательным. Проверьте порядок вычитания. Из ${s.partial} вычтите ${s.prod}.`
+    :`Если остаток равен ${entered}, сумма ${s.prod} + ${entered} должна равняться ${s.partial}. Проверьте сложением.`;
+  }else{
+   feedback.textContent=`Вы ввели ${entered}. Для проверки разделите это число на ${t.d}. Должна получиться цифра ${s.qd} без остатка.`;
+  }
+  return;
+ }
+ if(state.phase==='shiftCount'){state.phase='shiftDividend';renderPractice();return}
+ if(state.phase==='shiftDividend'){state.phase='shiftDivisor';renderPractice();return}
+ if(state.phase==='shiftDivisor'){state.phase=(t.commaBefore===0?'comma':'digit');renderPractice();return}
+ if(state.phase==='product'){state.phase='remainder';renderPractice();return}
+ if(state.phase==='remainder'){
+  state.work.push(`${s.partial} : ${t.d} → <strong>${s.qd}</strong>; ${s.qd} · ${t.d} = ${s.prod}; остаток ${s.rem}`);
+  if(state.stepIndex>=t.steps.length-1){finishTask();return}
+  state.phase='bring';
+  renderPractice();
+ }
+}
 function bringNext(){state.stepIndex++;if(state.task.commaBefore===state.stepIndex&&!state.commaPlaced)state.phase='comma';else state.phase='digit';renderPractice()}
 function finishTask(){state.phase='done';const independent=state.clean&&state.help===0;if(independent)state.independent++;else state.supported++;save();renderPractice();$('#feedback').className='feedback show good';$('#feedback').innerHTML=`Готово. Ответ: <strong>${state.task.expected}</strong>. ${independent?'Самостоятельно — отлично.':'Получилось с поддержкой.'}`}
-function showHint(n){if(!state.task)return;markHelp();const t=state.task,s=currentStep(),stack=$('#hintStack');if(n===1){stack.innerHTML+='<div class="hint">'+(state.phase==='digit'?`Смотрите на ряд кратных ${t.d}. Нужна самая большая цифра, произведение которой не превышает ${s.partial}.`:`Следуйте текущей инструкции: ${phaseText()}`)+'</div>'}else if(n===2){stack.innerHTML+='<div class="hint">'+(state.phase==='digit'?`Правильная граница: ${s.qd} · ${t.d} = ${s.prod}, а ${(s.qd+1)} · ${t.d} = ${(s.qd+1)*t.d}.`:`Ожидаемый результат текущего шага можно получить прямым вычислением.`)+'</div>';if(state.phase==='digit')$$('.multiple').forEach((b,i)=>b.classList.toggle('reveal',i===s.qd))}else{if(!state.task.reviewCounted){state.task.reviewCounted=true;state.reviewed++;save()}$('#solution').disabled=true;stack.innerHTML='<div class="solution"><strong>Полный разбор</strong><br>'+t.steps.map(x=>`${x.partial} : ${t.d} → ${x.qd}; ${x.qd} · ${t.d} = ${x.prod}; остаток ${x.rem}`).join('<br>')+`<br><strong>Ответ: ${t.expected}</strong></div>`;state.phase='done';renderInputForPhase()}}
+function currentHint(n){
+ const t=state.task,s=currentStep();
+ switch(state.phase){
+  case 'digit':
+   if(n===1)return `Найдите в ряду последнее произведение с множителем ${t.d}, которое не больше ${s.partial}.`;
+   return `Вычтите выбранное произведение из ${s.partial}. Проверьте, что остаток меньше ${t.d}. Если он больше или равен ${t.d}, увеличьте цифру.`;
+  case 'product':
+   if(n===1)return `Цифра частного уже выбрана. Вычислите ${s.qd} · ${t.d}. Пока не вычитайте.`;
+   if(s.qd===0)return `Не взяли ни одной группы по ${t.d}. Что нужно вычесть, чтобы число ${s.partial} не изменилось?`;
+   if(s.qd===1)return `Взяли одну группу из ${t.d} единиц. Сколько единиц нужно вычесть?`;
+   return `Вычислите ${s.qd-1} · ${t.d} и прибавьте ещё ${t.d}.`;
+  case 'remainder':
+   if(n===1)return `Произведение уже найдено. Чтобы найти остаток, вычислите ${s.partial} − ${s.prod}.`;
+   return s.partial===s.prod
+    ?`Было ${s.partial} единиц. Убрали столько же. Сколько осталось, если убрали всё?`
+    :`Проверьте сложением. Сколько нужно прибавить к ${s.prod}, чтобы получить ${s.partial}?`;
+  case 'bring':return `К остатку ${s.rem} припишите справа следующую цифру делимого. Нажмите «Снести следующую цифру».`;
+  case 'comma':return 'Целая часть закончилась. Поставьте запятую в частном перед первой цифрой дробной части.';
+  default:return phaseText();
+ }
+}
+function showHint(n){
+ if(!state.task||state.task.reviewCounted)return;
+ markHelp();
+ const t=state.task,stack=$('#hintStack');
+ if(n===1||n===2){
+  const hint=document.createElement('div');
+  hint.className='hint';
+  hint.textContent=currentHint(n);
+  stack.replaceChildren(hint);
+  return;
+ }
+ t.reviewCounted=true;
+ state.reviewed++;
+ save();
+ $('#solution').disabled=true;
+ stack.innerHTML='<div class="solution"><strong>Полный разбор</strong><br>'+t.steps.map(x=>`${x.partial} : ${t.d} → ${x.qd}; ${x.qd} · ${t.d} = ${x.prod}; остаток ${x.rem}`).join('<br>')+`<br><strong>Ответ: ${t.expected}</strong></div>`;
+ state.phase='done';
+ $('#multiplesWrap').hidden=true;
+ $('#multiples').replaceChildren();
+ $('#answerArea').replaceChildren();
+ $('#feedback').className='feedback';
+ $('#reviewed').textContent=state.reviewed;
+ renderInputForPhase();
+}
 function startCheck(){renderLevels();const modes=CONFIG.levels.filter(x=>x!=='quotientDigit');const count=3;state.check={tasks:Array.from({length:count},()=>gen(CONFIG.levels.length>1?pick(modes):state.level)),i:0,answers:[],started:Date.now()};renderCheck()}
 function renderCheck(){const C=state.check,t=C.tasks[C.i];$('#checkIndex').textContent=`Задание ${C.i+1} из ${C.tasks.length}`;$('#checkPrompt').innerHTML=`Вычислите: <strong>${t.original}</strong>${t.mode==='remainder'?'<br><small>Ответ запишите как «частное, остаток».</small>':''}`;$('#checkAnswer').innerHTML='<div class="input-row"><input class="answer-input" inputmode="decimal" placeholder="ответ" aria-label="Ваш ответ"><button class="btn blue">Ответить →</button></div>';const inp=$('#checkAnswer input'),go=()=>{if(!inp.value.trim())return;C.answers.push({raw:inp.value,ok:finalMatches(inp.value,t),task:t});if(C.i<C.tasks.length-1){C.i++;renderCheck()}else finishCheck()};$('#checkAnswer button').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};$('#checkDots').innerHTML=C.tasks.map((_,i)=>`<span style="display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 3px;background:${i<C.i?'#2e8a62':i===C.i?'#4f61c8':'#dfe4ec'}"></span>`).join('')}
 function finishCheck(){const C=state.check,score=C.answers.filter(a=>a.ok).length;state.best=Math.max(state.best,score);state.report=`${CONFIG.title}: ${score} из ${C.tasks.length}. Самостоятельная практика: ${state.independent}.`;save();$('#checkCard').hidden=true;$('#checkResult').hidden=false;$('#resultScore').textContent=`${score}/${C.tasks.length}`;$('#resultTitle').textContent=score===3?'Уверенно':score===2?'Основа есть':'Нужна тренировка';$('#resultText').textContent=score===3?'Можно переходить к следующей ступени.':score===2?'Повторите один трудный тип и попробуйте ещё раз.':'Откройте «Разобраться», затем решите несколько примеров пошагово.';$('#reviewList').innerHTML=C.answers.map((a,i)=>`<div class="review-item ${a.ok?'good':'bad'}"><b>${i+1}. ${a.ok?'Верно':'Повторить'}</b><p>${a.task.original}<br>Ответ: <strong>${a.task.expected}</strong></p></div>`).join('')}

@@ -433,11 +433,12 @@ function gen(mode){
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
 function stepNumber(raw){
- const value=String(raw??'').trim().replace(',','.');
- if(!/^[+]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
- const [whole,decimal='']=value.replace(/^\+/,'').split('.');
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
  const tail=decimal.replace(/0+$/,'');
- return (whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
 }
 function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
