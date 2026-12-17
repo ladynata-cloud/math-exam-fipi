@@ -134,6 +134,20 @@ function restoreOrderInput(source) {
   return source.replace(current, () => original);
 }
 
+function restoreAppendZeroParser(source) {
+  const tag = 'definitions["multiplication-division/division-append-zeros"]=';
+  assert.equal(source.split(tag).length, 2, 'exactly one append-zero exercise');
+  const start = source.indexOf('\nfunction stepNumber(', source.indexOf(tag));
+  const end = source.indexOf('\nfunction finalMatches(', start);
+  assert(start > 0 && end > start && end < source.indexOf('definitions[', source.indexOf(tag) + tag.length),
+    'missing or moved append-zero validator');
+  assert.equal(createHash('sha256').update(source.slice(start, end)).digest('hex'),
+    '2e6f19e323fba63733f4324480d5fd203c8a986d3a2f942f14df7a4a9a3a0e42',
+    'only the exact explicit-zero validator tested on book route 24 is permitted');
+  const before = "\nfunction stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}";
+  return source.slice(0, start) + before + source.slice(end);
+}
+
 function restoreHistoricalBytes(file, source) {
   const permitted = file === 'trainers/oge-basics/learning-bank.js'
     ? ['negativeComparison', 'percentDecrease']
@@ -145,7 +159,7 @@ function restoreHistoricalBytes(file, source) {
     assert.equal(restored.split(include).length, 2, 'one exact first-task script include');
     restored = restorePercentPartScript(restored.replace(include, ''));
   }
-  if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreAreaBankBytes(restoreFractionMeaningBytes(restoreOrderInput(restored)));
+  if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreAreaBankBytes(restoreFractionMeaningBytes(restoreOrderInput(restoreAppendZeroParser(restored))));
   if (file === 'trainers/oge-basics/learning-contracts.js') restored = inverseFragments(restored, areaContracts);
   for (const key of permitted) {
     const {before, after} = corrections[key];
