@@ -56,8 +56,12 @@
   .skip-link { position:fixed; left:16px; top:-80px; z-index:30; background:white; padding:10px; }
   .skip-link:focus { top:10px; }
   .entry-grid { grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); }
+  .oge-reader .reader-edition { flex-wrap:nowrap; margin-bottom:8px; }
+  .reader-edition a { display:flex; align-items:center; min-height:44px; font-weight:650; line-height:1.25; text-underline-offset:3px; }
+  .reader-edition select { flex:auto; min-height:44px; font:inherit; font-size:16px; padding:6px; color:var(--home-ink); background:white; border:1px solid #809b87; border-radius:7px; }
   @media (max-width:520px) {
     .site-header { position:static; }
+    .oge-home .oge-hero .exam-intro .reader-start a { font-size:15px; }
     .hero { padding-top:28px; }
     .hero-inner { padding-left:16px; }
     .author { flex-wrap:wrap; padding:18px; }
@@ -68,8 +72,8 @@
 <script defer src="/assets/lesson-funnel.js?v=20261026"></script>
 <link rel="stylesheet" href="../assets/trainer-previews.css?v=20261105">
 <script defer src="../assets/trainer-previews.js?v=20261105"></script>
-<link rel="stylesheet" href="/assets/exam-entrances.css?v=20261217">
-<script defer src="/assets/exam-entrances.js?v=20261217"></script>
+<link rel="stylesheet" href="/assets/exam-entrances.css?v=20261217-art">
+<script defer src="/assets/exam-entrances.js?v=20261217-art"></script>
 </head>
 <body class="oge-home">
 <a class="skip-link" href="#main-content">К содержанию</a>
@@ -99,19 +103,25 @@
       <div class="exam-brief">
         <p class="exam-level">9 класс · Бесплатно без регистрации</p>
         <h1 id="oge-heading">ОГЭ по математике</h1>
-        <p class="exam-lead">Попробуй четыре коротких задания по основам. Если ошибёшься, подсказка покажет, что проверить.</p>
+        <p class="exam-lead">Проверь основы в четырёх заданиях с подсказками.</p>
         <div class="reader-start">
           <a href="#all-topics">Весь курс ОГЭ — 25 заданий</a>
           <a href="/oge/skills/?topic=base">Начать с основ вычислений</a>
         </div>
         <form class="oge-reader" action="/books/oge-links.html#find-topic" method="get" aria-label="Найти упражнение по странице книги">
-          <a href="/books/oge-links.html">Указатель книги</a> · Литрес
-          <input type="hidden" name="edition" value="75">
+          <div class="reader-edition">
+            <a href="/books/oge-links.html" referrerpolicy="no-referrer">Указатель книги</a>
+            <select name="edition" aria-label="Издание книги">
+              <option value="75">Литрес · 75 стр.</option>
+              <option value="79">PDF · 79 стр.</option>
+            </select>
+          </div>
           <input type="hidden" name="open" value="1">
           <div><label for="oge-reader-page">Страница</label>
-            <input id="oge-reader-page" name="p" type="text" inputmode="numeric" pattern="[1-9]|[1-6][0-9]|7[0-5]" title="Введи номер от 1 до 75 без нуля в начале" placeholder="1–75" required>
+            <input id="oge-reader-page" name="p" type="text" inputmode="numeric" pattern="[1-9]|[1-7][0-9]" title="Введи номер страницы без нуля в начале" placeholder="№" required>
             <button type="submit">Открыть</button>
           </div>
+          <noscript>Откроется весь указатель. Для PDF сверь номера в разделе «Страницы в разных изданиях».</noscript>
         </form>
       </div>
       <div class="actions">
@@ -124,33 +134,65 @@
         <p>№25 · Геометрия</p>
         <h2 id="sample-title">Где поставить ворота, чтобы сократить путь?</h2>
       </div>
-      <svg viewBox="0 0 520 230" role="img" aria-label="Путь от дома A до дома B проходит через ворота M на прямой ограде HK. Расстояния до ограды AH = 6 и BK = 9, HK = 20.">
+      <svg viewBox="0 -38 520 280" role="img" aria-label="Путь от дома A до дома B проходит через ворота M на прямой ограде HK. Расстояния до ограды AH = 6 и BK = 9, HK = 20.">
         <defs>
-          <pattern id="pickets" width="12" height="24" patternUnits="userSpaceOnUse" y="188">
-            <path d="M0 10h12v4H0zM0 18h12v3H0z" fill="#aa7957"/>
-            <path d="M3 22V6l3-4 3 4v16" fill="#f3bc75"/><path d="M7 6h2v16H7z" fill="#c88751"/>
+          <linearGradient id="cedar" x2=".15" y2="1">
+            <stop stop-color="#ffe3a4"/><stop offset=".35" stop-color="#cd8141"/><stop offset="1" stop-color="#76422a"/>
+          </linearGradient>
+          <radialGradient id="lantern"><stop stop-color="#fff4b3"/><stop offset=".23" stop-color="#ffc248" stop-opacity=".74"/><stop offset="1" stop-color="#ff9c23" stop-opacity="0"/></radialGradient>
+          <pattern id="pickets" width="40" height="26" patternUnits="userSpaceOnUse" y="187">
+            <path d="M0 10h40v4H0zM0 18h40v3H0z" fill="#a56239" stroke="#492d20"/>
+            <path d="M0 10h40M0 18h40" stroke="#f7c685" stroke-width="1.4"/>
+            <path d="M-3 24V5L0 2l3 3v19M37 24V5l3-3 3 3v19M17 23V8l3-3 3 3v15" fill="url(#cedar)"/>
+            <path d="M-2 23V5L0 3M38 23V5l2-2M18 22V8l2-2" fill="none" stroke="#ffda9c" stroke-width="1.6"/>
           </pattern>
+          <mask id="fence-gap" maskUnits="userSpaceOnUse" x="0" y="180" width="520" height="40">
+            <rect y="180" width="520" height="40" fill="white"/>
+            <rect data-gap x="304" y="180" width="40" height="40" fill="black"/>
+          </mask>
+          <g id="gate-post">
+            <path d="M-3-10h6v22h-6z" stroke="#603e2a" fill="url(#cedar)"/>
+            <path d="M-4-10H4l-1-7h-6z" stroke="#643c1a" fill="#fff5bd"/>
+            <path d="M-5-17h10l-5-4zM-5-10h10v2H-5z" fill="#ecae5d"/>
+            <circle cy="-14" r="13" fill="url(#lantern)"/>
+          </g>
+          <g id="gate-door">
+            <use href="#gate-post" x="-20"/>
+            <path d="M-17 10l9 5V0l-9-5z" fill="url(#cedar)" stroke="#ffc877" stroke-width="1.8"/>
+            <path d="M-17 9l9-9" stroke="#84502e" stroke-width="2"/>
+          </g>
+          <path id="gate-corners" d="M100 185H84V201H100ZM420 185H436V201H420Z"/>
         </defs>
-        <rect x="17" y="188" width="486" height="24" fill="url(#pickets)"/>
+        <g fill="#fff6a1">
+          <circle class="scene-spark" cx="52" cy="144" r="1.8"/>
+          <circle class="scene-spark" cx="160" cy="99" r="1.6" style="--delay:-1s"/>
+          <circle class="scene-spark" cx="355" cy="88" r="1.3" style="--delay:-.5s"/>
+          <circle class="scene-spark" cx="478" cy="104" r="1.7" style="--delay:-1.5s"/>
+        </g>
+        <rect y="187" width="520" height="26" fill="url(#pickets)" mask="url(#fence-gap)"/>
         <g data-gate transform="translate(324 201)">
-          <path d="M-19-13h38v25h-38z" fill="#0b3534"/>
-          <path d="M-19 10v-24m38 24v-24" stroke="#ffe2a3" stroke-width="6"/>
-          <path d="M-16 10l9 5V-2l-9-5zm32 0-9 5V-2l9-5z" fill="#b46b39" stroke="#ffd99b" stroke-width="1.5"/>
-          <text x="0" y="28" text-anchor="middle">M</text>
+          <use href="#gate-door"/><use href="#gate-door" transform="scale(-1 1)"/>
+          <text x="0" y="34" text-anchor="middle">M</text>
         </g>
-        <path d="M100 105V201H420V57" fill="none" stroke="#fff0ca" stroke-width="2" stroke-dasharray="5 4"/>
-        <g fill="none" stroke-width="2.5">
-          <defs><path id="gate-corners" d="M100 183H82V201H100ZM420 183H438V201H420Z"/></defs>
-          <use href="#gate-corners" stroke="#153939" stroke-width="5"/>
-          <use href="#gate-corners" stroke="#fff4c4"/>
+        <path d="M100 105V201H420V57" fill="none" stroke="#fff5ce" stroke-width="2" stroke-dasharray="5 4"/>
+        <g fill="none">
+          <use href="#gate-corners" stroke="#122f35" stroke-width="5"/>
+          <use href="#gate-corners" stroke="#fffae4" stroke-width="2.5"/>
         </g>
-        <text x="60" y="185">H</text><text x="444" y="185">K</text>
-        <text x="75" y="153">6</text><text x="431" y="134">9</text>
-        <path data-route d="M100 105L324 201 420 57" fill="none" stroke="#ffe299" stroke-width="4" stroke-linejoin="round"/>
-        <g fill="#fff6ca" stroke="#583f23" stroke-width="1.5">
-          <circle cx="100" cy="105" r="6"/><circle cx="420" cy="57" r="6"/><circle data-point cx="324" cy="201" r="5"/>
+        <text x="55" y="184">H</text><text x="447" y="184">K</text>
+        <text x="72" y="151">6</text><text x="433" y="128">9</text>
+        <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <defs><path data-route id="cottage-route" d="M100 105L324 201 420 57" pathLength="100"/></defs>
+          <use href="#cottage-route" stroke="#162728" stroke-opacity=".8" stroke-width="7"/>
+          <use href="#cottage-route" stroke="#ffbf51" stroke-width="5"/>
+          <use href="#cottage-route" stroke="#fff2b0" stroke-width="2.4"/>
+          <use href="#cottage-route" class="scene-trace" stroke="#fffde6" stroke-width="5" stroke-dasharray="4 100" stroke-dashoffset="5"/>
         </g>
-        <text x="116" y="98">A</text><text x="390" y="49">B</text>
+        <g fill="#fff9d4" stroke="#613d23" stroke-width="1.8">
+          <circle cx="100" cy="105" r="6"/><circle cx="420" cy="57" r="6"/>
+          <circle data-point cx="324" cy="201" r="7" stroke="#fffbe5" stroke-width="3" fill="#f59822"/>
+        </g>
+        <text x="111" y="98">A</text><text x="390" y="52">B</text>
       </svg>
       <div class="sample-reading">AM + MB ≈ 26,05</div>
       <div class="sample-controls" hidden>
@@ -570,6 +612,31 @@
   </div>
 </footer>
 
+<script>
+(() => {
+  const form = document.querySelector('.oge-reader');
+  const {edition, p} = form.elements;
+  const index = form.querySelector('.reader-edition a');
+  if (new URLSearchParams(location.search).get('edition') === '79') edition.value = '79';
+  const validate = () => {
+    const beyondLitres = edition.value === '75' && /^7[6-9]$/.test(p.value);
+    p.setCustomValidity(beyondLitres ? 'В Литрес 75 страниц. Для страниц 76–79 выбери PDF.' :
+      p.validity.patternMismatch ? p.title : '');
+  };
+  const update = () => {
+    const pdf = edition.value === '79';
+    p.pattern = pdf ? '[1-9]|[1-7][0-9]' : '[1-9]|[1-6][0-9]|7[0-5]';
+    p.placeholder = '1–' + edition.value;
+    p.title = 'Введи номер от 1 до ' + edition.value + ' без нуля в начале';
+    index.href = '/books/oge-links.html' + (pdf ? '?edition=79' : '');
+    validate();
+  };
+  p.addEventListener('input', validate);
+  edition.addEventListener('change', update);
+  window.addEventListener('pageshow', update);
+  update();
+})();
+</script>
 
 <!-- MathExam public navigator -->
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>

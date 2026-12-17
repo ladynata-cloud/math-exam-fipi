@@ -165,7 +165,25 @@ for(const p of routes.pages){
       const state={quotient,task:{commaBefore:boundary},commaPlaced};
       assert.equal(render.runInNewContext({state}),expected,p+' stable comma in '+expected);
     }
+    // Verify the complete current source before reversing the exact reviewed
+    // blocks. Still compare every other byte and every control to the old page.
+    assert.equal(createHash('sha256').update(actualScripts[0]).digest('hex'),
+      'c74956f92e6b58fc7bb693d80cd9cdd52e4045d2ecc60426eee37c59886f7381',p+' exact reviewed explicit-zero script');
     actualScripts[0]=actualScripts[0].replace(display,()=>old[0]);
+    function section(source,first,last){
+      const start=source.indexOf('\nfunction '+first+'('),end=source.indexOf('\nfunction '+last+'(',start+1);
+      assert(start>=0&&end>start,p+' missing '+first+' or '+last);
+      return source.slice(start,end);
+    }
+    for(const [start,previousStart,end] of [
+      ['stepNumber','stepMatches','finalMatches'],
+      ['chooseDigit','chooseDigit','checkPhase'],
+      ['checkPhase','checkPhase','bringNext'],
+      ['currentHint','showHint','startCheck']
+    ]){
+      const current=section(actualScripts[0],start,end);
+      actualScripts[0]=actualScripts[0].replace(current,()=>section(previous[0],previousStart,end));
+    }
   }
   if(p==='trainers/oge-basics/percentages/percent-of-number-and-whole.html'){
     assert.equal(actualScripts.length,1,p+' one reviewed inline engine');

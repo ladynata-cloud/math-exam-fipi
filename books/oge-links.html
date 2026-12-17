@@ -221,7 +221,20 @@ body.filtering section:has(> .routes) > h2{font-size:1rem;margin:12px 4px 6px}
     var label=card.querySelector('.pages');
     alternateLabels.push({element:label,book75:label.textContent,book79:label79});
   });
+  // The exercise and the index share printed URLs. Only the selected numbering travels onward.
+  var destinations=Array.from(document.querySelectorAll(
+    'article[data-lesson] a.go,.reader-full-course,a[href^="/oge/"],a[href^="/trainers/oge-basics/"],'+
+    'a[href="/trainers/oge-course/"],a[href="/trainers/oge-task11-graphs-trainer.html"],'+
+    'a[href="/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html"]'
+  ),function(a){
+    return {link:a,href:a.getAttribute('href')};
+  });
   function updateEdition(){
+    destinations.forEach(function(item){
+      var url=new URL(item.href,'https://mathexam.space');
+      if(edition.value==='79')url.searchParams.set('edition','79');
+      item.link.setAttribute('href',url.pathname+url.search+url.hash);
+    });
     alternateLabels.forEach(function(row){
       row.element.textContent=edition.value==='79'?row.book79:row.book75;
     });
@@ -303,6 +316,11 @@ body.filtering section:has(> .routes) > h2{font-size:1rem;margin:12px 4px 6px}
       var p=page||pages[0];
       if(k==='40'){
         if(!page)p=/отрицатель|модул|сравн/.test(q)?11:31;
+        var roots=p===31&&!!q;
+        var full=card.querySelector('.go');
+        full.href=(roots?'/trainers/oge-task7-number-line.html':'/trainers/oge-basics/negative-number-line.html')+
+          (edition.value==='79'?'?edition=79':'');
+        full.textContent=roots?'Стр. 31 · Задание №7 целиком':'Стр. 11, 13 · Отрицательные числа';
         start.textContent=p===31?'Стр. 31 · Корни на прямой →':'Стр. '+p+' · Расстояние на прямой →';
         card.querySelector('h3').textContent=p===31?'Корни и числа на прямой · №7':'Числа на прямой и модуль · №7';
       }

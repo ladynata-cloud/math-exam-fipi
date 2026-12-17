@@ -28,6 +28,9 @@ const reasons={
   hexang:['Угол BCD расположен','среди лучей CB и CD','вершина угла BCD','равных углов']
 };
 const button=(type,index)=>'#view .pool button[onclick="pickCard({type:\''+type+'\',i:'+index+'})"]';
+// These cards are already justified by the givens, even when chosen first.
+// For t14 and t19 the first two facts may swap, for t20 the third is independent.
+const independent={14:1,19:1,20:2};
 const clean=t=>t.replace(/[\s/]/g,'');
 const text=async e=>clean(await e.innerText());
 async function checkFigure(svg,n,step,where){
@@ -67,7 +70,10 @@ async function checkStep(page,n,step,width){
   assert.doesNotMatch(question,/90°|120°|30°|⟂|⊥|ACD=/);
   assert.equal(await page.locator('.hintglow').count(),0);
   if(step<4){
-    await page.locator(button('s',step)).click();
+    const early=independent[n]===step?step+1:step;
+    await page.locator(button('s',early)).click();
+    assert.equal(await page.evaluate(()=>ST.err),1);
+    assert.equal(await page.evaluate(()=>ST.placed),step-1);
     assert((await text(page.locator('.diag.show'))).includes(question));
     assert.equal(await checkFigure(drawing,n,step-1,'early card'),scene);
   }
@@ -123,6 +129,19 @@ async function checkStep(page,n,step,width){
     await page.locator('button[onclick="restartTask()"]').click();
     await checkFigure(drawing,n,0,'restarted');
   }
+}
+async function checkIndependent(page,n){
+  const first=independent[n];
+  if(first===undefined)return;
+  await page.evaluate(n=>startStudy('t'+n),n);
+  await page.locator(button('s',first)).click();
+  assert.deepEqual(await page.evaluate(()=>[ST.order,ST.err]),[[first],0]);
+  const drawing=await checkFigure(page.locator('#view .figbox svg'),n,first+1,'independent card');
+  const reason=page.locator('.chain .ocp-step-reason');
+  await reason.locator(':scope > summary').click();
+  assert.equal(await checkFigure(reason.locator('svg'),n,first+1,'independent reason'),drawing);
+  for(const i of [0,1,2,3].filter(i=>i!==first))await page.locator(button('s',i)).click();
+  assert.deepEqual(await page.evaluate(()=>[ST.placed,ST.err,ST.solvedNow]),[4,0,true]);
 }
 async function checkJustification(page,n){
   await page.evaluate(n=>{startStudy('t'+n);ST.mode='justify';renderTask();},n);
@@ -191,6 +210,7 @@ async function checkExam(page,n){
             await writing.locator(':scope > summary').click();
             await checkStep(page,n,step,width);
           }
+          await checkIndependent(page,n);
           await checkJustification(page,n);
           await checkExam(page,n);
           console.log('PASS task 24',width,'t'+n);

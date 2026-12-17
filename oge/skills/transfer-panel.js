@@ -310,7 +310,7 @@
     }
   };
 
-  function foundationReturn(root,owner){
+  function foundationReturn(root,owner,bookHref){
     const lab=window.OGESkillLab;
     if(!lab||lab.state.activeRun||!Object.prototype.hasOwnProperty.call(foundations,owner))return;
     const task=root.querySelector(".task"),attempt=lab.state.taskStates[owner],progress=lab.progress[owner];
@@ -359,7 +359,7 @@
       if(original.tagName==="INPUT")original.select();
     },"ghost");
     const link=element("a","foundation-link","Тренажёр · "+item.title+" ↗");
-    link.href=item.path.startsWith("/")?item.path:"/trainers/oge-basics/"+item.path;
+    link.href=item.path.startsWith("/")?item.path:bookHref("/trainers/oge-basics/"+item.path);
     link.target="_blank";link.rel="noopener noreferrer";
     link.setAttribute("aria-describedby","foundation-return-note");
     const note=element("p","status-note","Тренажёр откроется в новой вкладке. Реши один пример и закрой её. Твой ответ останется здесь.");
@@ -395,7 +395,7 @@
 
   window.OGE_TRANSFER_PANEL=function ({root,topic,owner,ui}){
     if(isolated)return;
-    if(topic==="base"||topic==="n6")foundationReturn(root,owner);
+    if(topic==="base"||topic==="n6")foundationReturn(root,owner,ui.bookHref);
     const course=lesson(topic,0);
     if(!course)return;
     const after=root.querySelector(".task .after");

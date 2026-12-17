@@ -2,7 +2,8 @@
 (() => {
   'use strict';
   const selectedGrade = /^\/geometry-merzlyak\/(?:index\.html)?$/.test(location.pathname) && /^\?grade=[789]$/.test(location.search);
-  if (top !== window || (location.search && !selectedGrade) || !/^https?:$/.test(location.protocol) ||
+  const readerEdition = /^(?:\/oge\/(?:index\.html)?|\/geometry-course\/atlas\/inscribed\.html)$/.test(location.pathname) && /^\?edition=(75|79)$/.test(location.search);
+  if (top !== window || (location.search && !selectedGrade && !readerEdition) || !/^https?:$/.test(location.protocol) ||
       document.getElementById('planimetry') || window.MathExamBookEdition) return;
   const path = location.pathname.replace(/\/index\.html$/, '/');
   const books = [
@@ -113,6 +114,16 @@
   }
   // The host can keep its own app router and its own typography.
   root.innerHTML = '<link rel="stylesheet" href="/assets/assistant/planimetry.css?v=20261215r">'+content();
+  const edition = path === '/oge/' && at('.oge-reader select[name="edition"]');
+  if (edition) {
+    const lessons = [...root.querySelectorAll('a[href^="/trainers/"]')].filter(a => !a.hash);
+    const sync = () => {
+      for (const link of lessons) link.setAttribute('href', link.pathname + (edition.value === '79' ? '?edition=79' : ''));
+    };
+    edition.addEventListener('change', sync);
+    addEventListener('pageshow', sync);
+    sync();
+  }
   if (base) host.style.removeProperty('display');
   if (base || topic) anchor.before(host);
   else anchor.after(host);
