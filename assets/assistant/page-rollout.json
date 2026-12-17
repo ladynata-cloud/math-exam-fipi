@@ -3365,10 +3365,10 @@
       "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "trainers/college-stereometry/index.html": {
-      "beforeSha256": "8a1a40e1e5ba1774d465aaf8a39cd028b8350ec0f60160057bd0d129e7d60f45",
-      "afterSha256": "99f122d72fc91fa1fd6d333d043c0ba89bef98e584a6ab2bf9d80253fe237b65",
+      "beforeSha256": "7a1e6b5f35a5a119f60db566eac9a002e0f2ad85f4e7353175e44aa706831da1",
+      "afterSha256": "01f6c0b76c8b8a180c0855006a7005e85b1a693785e78151293c6f5711d1d205",
       "placement": "before-head-close",
-      "sourceSha": "87e2c80e636e8f92da35f985c63c42b8bca676ce"
+      "sourceSha": "15ebb3e7b69880ed0cc791692c74651c19c1999f"
     },
     "trainers/college-stereometry/lessons/index.html": {
       "beforeSha256": "8b5eab7a58995b900fcd9546efcbab02013393dbd1da2d250df90cd6664cd320",
@@ -9227,7 +9227,7 @@
     },
     {
       "previousSourceSha": "5529e55930ca9e83ed178bbc9cdb2ffbe491290a",
-      "sourceBaseSha": "87e2c80e636e8f92da35f985c63c42b8bca676ce",
+      "sourceBaseSha": "15ebb3e7b69880ed0cc791692c74651c19c1999f",
       "task": "docs/tasks/COLLEGE_STEREOMETRY_VECTORS_20261217.md",
       "changedPaths": [
         "trainers/college-stereometry/index.html"
