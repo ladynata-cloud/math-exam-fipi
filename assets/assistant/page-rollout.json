@@ -526,10 +526,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trigonometry/index.html": {
-      "beforeSha256": "40daaebdf51adc9dc4648376cbf426eb486ce49bed121325dd33cacd390a30b0",
-      "afterSha256": "750c95238732f923fe0565f9011daa76488cb84f83ade38c32742fa6af39915c",
+      "beforeSha256": "69b68f0bddfdaa05b8a46b650f52c5a636d174c57accbd8e96536824caa85862",
+      "afterSha256": "e9ca32cadf3e510c9eacd0dd9f3e4d8d795c03949278114bea306d272f9b88d0",
       "placement": "before-head-close",
-      "sourceSha": "d913403f4635eec52a8bd65bcf92d0772be97434"
+      "sourceSha": "4a46978fc345584b1f5bd0969317e7599185d954"
     },
     "equations/index.html": {
       "beforeSha256": "4a48e546aad426c305691a297de62227e4a95a44ff1fa7975f27f3a7244659bf",
@@ -2381,10 +2381,10 @@
       "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
     },
     "topics/oge-geometriya/index.html": {
-      "beforeSha256": "a442ca055c4c31aa7e26393f05d4715cc3575bb75682f3a14ac31282b590c0a9",
-      "afterSha256": "6a822fdbd1e518d382f2582e6ab77043fdaf4d4c32ca96b15552f5c2e5908f08",
+      "beforeSha256": "600faba07a1419b1fceb14576bb1490214aa3a2d043ac01d36f45b5e59c04cc6",
+      "afterSha256": "c2e4243194b9527cbf289cc3db2d25f8fdf7a6cb6a7d4258584dcc2877f43954",
       "placement": "before-head-close",
-      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      "sourceSha": "4a46978fc345584b1f5bd0969317e7599185d954"
     },
     "topics/procenty/index.html": {
       "beforeSha256": "c73bc7721add61237708258005c4db5099b4c815d87044f6dac922c551af977c",
@@ -9096,6 +9096,38 @@
       },
       "reason": "One searchable geometry example linking the book, a separate practice problem and proof.",
       "bindingScope": "Textbook entrance only. Global base, lesson content and navigator pair unchanged."
+    },
+    {
+      "previousSourceSha": "d913403f4635eec52a8bd65bcf92d0772be97434",
+      "sourceBaseSha": "4a46978fc345584b1f5bd0969317e7599185d954",
+      "task": "docs/tasks/1133-exam-start.md",
+      "changedPaths": [
+        "ege-profil/trigonometry/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "40daaebdf51adc9dc4648376cbf426eb486ce49bed121325dd33cacd390a30b0",
+        "afterSha256": "750c95238732f923fe0565f9011daa76488cb84f83ade38c32742fa6af39915c",
+        "placement": "before-head-close",
+        "sourceSha": "d913403f4635eec52a8bd65bcf92d0772be97434"
+      },
+      "reason": "Check method choice on the existing exam entrance before showing a worked solution.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180",
+      "sourceBaseSha": "4a46978fc345584b1f5bd0969317e7599185d954",
+      "task": "docs/tasks/1133-exam-start.md",
+      "changedPaths": [
+        "topics/oge-geometriya/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a442ca055c4c31aa7e26393f05d4715cc3575bb75682f3a14ac31282b590c0a9",
+        "afterSha256": "6a822fdbd1e518d382f2582e6ab77043fdaf4d4c32ca96b15552f5c2e5908f08",
+        "placement": "before-head-close",
+        "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      },
+      "reason": "Check method choice on the existing exam entrance before showing a worked solution.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
     }
   ],
   "coverageUpdates": [
