@@ -63,6 +63,13 @@
       saved=localStorage.getItem(key(id));
       if (saved) {
         const value=JSON.parse(saved);
+        // Older versions rejected a correct decimal such as ",04". Only reopen
+        // that draft if it passes all current checks for a correct answer.
+        // Keep the attempt and help history, and let the pupil submit it again.
+        if (value?.stage === 'wrong' && typeof value.draft === 'string'
+          && /(?:^|;)\s*[+−-]?[.,]\d/.test(value.draft) && valid({...value, stage:'correct'})) {
+          value.stage='answer';
+        }
         if (!valid(value) || value.course !== id) throw Error();
         return value;
       }

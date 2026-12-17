@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'school/math.js'
+      - 'trainers/school-workshop-check/check.js'
+      - 'tools/school-final-work.browser-dom.test.cjs'
       - 'trainers/discovery-workshop.js'
       - 'trainers/motion-grade6/course-core.js'
       - 'trainers/tyurin-statistics/condition-data.js'
@@ -19,3 +21,7 @@ jobs:
         with:
           persist-credentials: false
       - run: node --test tools/numeric-answer-regression.test.cjs
+      - name: Check saved work across decimal input changes
+        run: |
+          npm install --prefix "$RUNNER_TEMP/school-final-test" --ignore-scripts --no-audit --no-fund jsdom@26.1.0
+          NODE_PATH="$RUNNER_TEMP/school-final-test/node_modules" node tools/school-final-work.browser-dom.test.cjs

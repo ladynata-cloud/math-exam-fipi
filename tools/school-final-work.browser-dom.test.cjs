@@ -53,8 +53,47 @@ function verifySemesterAnswers(w, skills) {
   }
  }
 }
+function verifyOldDecimalDraft() {
+ const course='makarychev9-semester1',key='mathexam:school-final:v1:'+course;
+ const first=standalone(course).window;
+ const skills=Array.from(first.WorkshopCurriculum.pathById.makarychev9.ids);
+ assert(skills.includes('m9f-absolute-error'));
+ const variant=37, data=first.WorkshopMath.generate('m9f-absolute-error',variant).data;
+ const cents=String(Math.abs(data.exact-data.approx)).padStart(2,'0');
+ first.close();
+ const old={course,items:['m9f-absolute-error','m9f-quadratic-vertex'],variant,results:[],
+  draft:','+cents,tries:1,hint:1,modelPosition:null,stage:'wrong'};
+ for(const separator of [',','.']){
+  const draft=separator+cents,raw=JSON.stringify({...old,draft});
+  const w=standalone(course,[key,raw]).window,d=w.document;
+  assert.equal(d.querySelector('#storage-note').textContent,'');
+  assert.equal(d.querySelector('#answer').value,draft);
+  assert.equal(d.querySelector('.steps-list li').textContent.includes('модуль'),true);
+  assert.equal(d.querySelector('[data-action=next]'),null);
+  assert.equal(d.querySelector('#feedback').textContent,'');
+  assert.equal(w.localStorage.getItem(key),raw,'loading must not overwrite the old record');
+  submit(w);
+  assert.match(d.querySelector('#feedback').textContent,/Верно.+опорой/);
+  click(w,'[data-action=next]');
+  const after=JSON.parse(w.localStorage.getItem(key));
+  assert.equal(after.variant,variant);
+  assert.deepEqual(after.items,old.items);
+  assert.deepEqual(after.results,['helped']);
+  w.close();
+ }
+ // Preserve invalid-record protection, even with a value the new parser accepts.
+ for(const invalid of [{tries:0},{draft:'0,'+cents},{draft:',99',stage:'correct'},{variant:-1}]){
+  const raw=JSON.stringify({...old,...invalid}),w=standalone(course,[key,raw]).window;
+  assert.match(w.document.querySelector('#storage-note').textContent,/недоступно/);
+  assert.equal(w.document.querySelector('[data-action=next]'),null);
+  input(w,'#answer',',99');submit(w);
+  assert.equal(w.localStorage.getItem(key),raw);
+  w.close();
+ }
+}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
+verifyOldDecimalDraft();
 let checks=0,figures=0;
 for(const course of ['5','6','7','8','9','10','11','foundation','probability','vilenkin5','vilenkin6','makarychev7-start','makarychev9','makarychev9-semester1']){
  let dom=standalone(course),w=dom.window;const key='mathexam:school-final:v1:'+course;
