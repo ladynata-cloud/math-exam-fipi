@@ -34,9 +34,23 @@ class WorkedStepContext(unittest.TestCase):
     def test_pins_bind_only_the_three_committed_pages_and_two_figure_assets(self):
         self.assertEqual(set(PINS['pages']), {'58', '59', '60'})
         self.assertEqual(set(PINS['assets']), {'/trainers/oge-course-geometry.css', '/trainers/oge-course-geometry.js'})
-        for route, expected in {**{v['route']: v['sha256'] for v in PINS['pages'].values()}, **PINS['assets']}.items():
+        pins = {**{v['route']: v['sha256'] for v in PINS['pages'].values()}, **PINS['assets']}
+        update = PINS['geometryModelUpdate']
+        self.assertEqual(update['route'], '/trainers/oge-course-geometry.js')
+        revision = update['sourceCommit']
+        paths = [route[1:] for route in pins]
+        changed = subprocess.check_output(['git', 'diff', '--name-only', revision + '^', revision, '--', *paths], cwd=ROOT)
+        self.assertEqual(changed.decode().splitlines(), [update['route'][1:]])
+        for route, expected in pins.items():
             committed = subprocess.check_output(['git', 'show', PINS['sourceCommit'] + ':' + route[1:]], cwd=ROOT)
             self.assertEqual(hashlib.sha256(committed).hexdigest(), expected)
+            if route == update['route']:
+                before = subprocess.check_output(['git', 'show', revision + '^:' + route[1:]], cwd=ROOT)
+                self.assertEqual(before, committed)
+                self.assertEqual(expected, update['previousSha256'])
+                committed = subprocess.check_output(['git', 'show', revision + ':' + route[1:]], cwd=ROOT)
+                self.assertNotEqual(committed, before)
+                self.assertEqual(hashlib.sha256(committed).hexdigest(), update['sha256'])
             raw = (ROOT / route[1:]).read_bytes()
             restored = without_download_controls(route[1:], raw)
             self.assertEqual(restore_quadrilateral_angles(route[1:], restored), committed)
@@ -46,6 +60,27 @@ class WorkedStepContext(unittest.TestCase):
                     self.assertNotEqual(changed, restored)
                     self.assertEqual(restore_quadrilateral_angles(route[1:], changed), changed)
                     self.assertNotEqual(changed, committed)
+
+    def test_model_pin_rejects_stale_and_locally_modified_assets_even_if_served_verbatim(self):
+        record, text, original, _ = case('58', 320)
+        update = PINS['geometryModelUpdate']
+        route = update['route']
+        self.assertTrue(matches_worked_steps_ui(record, text, [original]))
+        old = subprocess.check_output(['git', 'show', PINS['sourceCommit'] + ':' + route[1:]], cwd=ROOT)
+        stale = copy.deepcopy(record)
+        stale['resources'][route]['sha256'] = hashlib.sha256(old).hexdigest()
+        self.assertFalse(matches_worked_steps_ui(stale, text, [original]))
+        for asset in PINS['assets']:
+            file = ROOT / asset[1:]
+            read = type(file).read_bytes
+            for changed in [file.read_bytes() + b'\n', old]:
+                altered = copy.deepcopy(record)
+                altered['resources'][asset]['sha256'] = hashlib.sha256(changed).hexdigest()
+                with patch.object(type(file), 'read_bytes', lambda p: changed if p == file else read(p)):
+                    self.assertFalse(matches_worked_steps_ui(altered, text, [original]))
+        for key, altered in [('previousSha256', '0' * 64), ('route', '/trainers/oge-course-geometry.css')]:
+            with patch.dict(update, {key: altered}):
+                self.assertFalse(matches_worked_steps_ui(record, text, [original]))
 
     def test_receipt_requires_served_bytes_and_original_exercise(self):
         record, text, original, _ = case('59', 320)
