@@ -31,3 +31,53 @@ test('board uses canonical source and does not read/write cabinet or browser pro
   const catalog=require('../../learning/vilenkin6-textbook-catalog');assert.deepEqual(catalog.filter(row=>row.unitId===2).map(row=>row.contentId),unit.tasks.map(t=>t.id));
   const manifest=require('../board-compat.json').trainers.find(t=>t.trainerId==='vilenkin6-percent');assert.equal(manifest.file,'trainers/vilenkin6-percent/index.html');assert.equal(manifest.supportsBoardMirror,true);
 });
+
+test('feedback distinguishes the unit of the submitted quantity and keeps the normal retry path', () => {
+  const cases = [
+    [0, 'independent', [], '37', /меньше единицы/],
+    [0, 'independent', [], '3,7', /один разряд/],
+    [0, 'guided', [], '0,37', /Величина верная.*обычную дробь/],
+    [1, 'independent', [], '17/5', /один процент поля/],
+    [2, 'independent', [], '3/4', /доля/],
+    [3, 'independent', [], '4', /посетителей в одном проценте/],
+    [4, 'guided', [], '5', /знаменателе/],
+    [4, 'independent', [], '1/5', /доля экспонатов/],
+    [5, 'guided', [], '60', /израсходовали/],
+    [5, 'independent', [], '270', /израсходовали/],
+    [6, 'independent', [], '5', /страниц в одном проценте/],
+    [7, 'guided', ['6'], '50', /знаменателе/],
+    [7, 'independent', [], '6', /количество непишущих/],
+    [7, 'independent', [], '98', /пишущих ручек/],
+    [7, 'independent', [], '0,02', /доля непишущих/]
+  ];
+  for (const [index, mode, prior, wrong, expectedText] of cases) {
+    let s = C.change(C.initial(unit.tasks[index].id), 'mode', mode);
+    for (const value of prior) s = C.change(C.change(s, 'input', value), 'check');
+    s = C.change(C.change(s, 'input', wrong), 'check');
+    assert.match(C.feedbackText(s), expectedText, unit.tasks[index].id);
+    assert.equal(C.current(s).work.complete, false);
+    assert.equal(C.feedbackText(C.normalize(JSON.parse(JSON.stringify(s)))), C.feedbackText(s));
+    s = C.change(s, 'input', C.current(s).item.answer);
+    assert.equal(C.feedbackText(s), '');
+    s = C.change(s, 'check');
+    assert.match(C.feedbackText(s), /Верно/);
+    if (mode === 'independent') assert.match(C.feedbackText(s), /после исправления/);
+  }
+  const task = unit.tasks[7];
+  let clean = C.change(C.initial(task.id), 'input', task.answer);
+  assert.match(C.feedbackText(C.change(clean, 'check')), /с первой проверки/);
+});
+
+test('water feedback is derived from the actual percentage and volume in a second condition', () => {
+  const changed = JSON.parse(JSON.stringify(unit));
+  const water = changed.tasks[5];
+  water.steps[0].answer = '37,5';
+  water.steps[1].answer = '8';
+  water.answer = '300';
+  const variant = require('./core')(changed, math);
+  let s = variant.initial(water.id);
+  s = variant.change(variant.change(s, 'input', '500'), 'check');
+  assert.match(variant.feedbackText(s), /израсходовали/);
+  s = variant.change(variant.change(s, 'input', '270'), 'check');
+  assert.doesNotMatch(variant.feedbackText(s), /израсходовали/);
+});

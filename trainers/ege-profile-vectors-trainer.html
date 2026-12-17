@@ -88,7 +88,7 @@
 
   /* ---------- Layout ---------- */
   .grid{display:grid;grid-template-columns:1.45fr .92fr;gap:18px;align-items:start}
-  @media (max-width:880px){ .grid{grid-template-columns:1fr} }
+  @media (max-width:880px){ .grid{grid-template-columns:minmax(0,1fr)} }
 
   .card{
     background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);

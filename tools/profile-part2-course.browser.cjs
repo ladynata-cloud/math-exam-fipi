@@ -4,6 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
 const {chromium}=require('playwright');
 const examMap=require('../ege-profil/exam-map.js');
+const setState=require('../ege-profil/part-two/state.js');
 const equationFields=require('../ege-profil/part-two/equation-fields.js');
 const lessons=['algebra','geometry','models'].flatMap(n=>require('../ege-profil/part-two/content-'+n+'.js'));
 const root=path.resolve(__dirname,'..'),shots='/tmp/profile-part2-shots',errors=[],bad=[];
@@ -21,7 +22,7 @@ const server=http.createServer((req,res)=>{try{let file=path.resolve(root,'.'+de
    async function fill(task){
     const lesson=lessons.find(item=>item.tasks.includes(task));
     const exact=equationFields.forTask(lesson,task,'independent',lesson.tasks.indexOf(task)>=3);
-    const fields=task.independentFinal?[task.independentFinal]:task.final;
+    const fields=(lesson.tasks.indexOf(task)>=3&&setState.independentSet(task))||(task.independentFinal?[task.independentFinal]:task.final);
     let values=fields.map(field=>String(field.answers[0]));
     if(exact){
      const {answer}=exact,unit=answer.type==='finite-pi'?'π':'';

@@ -10,6 +10,15 @@
   <link rel="stylesheet" href="/assets/topic-pages.css">
   <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
   <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+  <style>
+    .book-index details{border:1px solid var(--line);border-radius:10px;margin-block:12px;padding-inline:14px}
+    .book-index summary,.worked-example summary{cursor:pointer;padding-block:10px;font-weight:650}
+    .book-index ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 24px;padding:0;margin-block:0 12px}
+    .book-index ol li{margin:0;border-top:1px solid var(--line)}
+    .book-index li a{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-height:44px;padding-block:9px;line-height:1.35;overflow-wrap:anywhere}
+    .book-index small{white-space:nowrap;color:var(--ink-soft)}
+    .book-index a:focus-visible,summary:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+  </style>
 </head>
 <body class="topic-page">
   <a class="skip-link" href="#content">К содержанию</a>
@@ -29,6 +38,8 @@
       <div class="topic-actions">
         <a class="btn" href="/school/index.html?course=vilenkin6#course/vilenkin6">Открыть курс</a>
         <a class="btn secondary" href="#topics">Посмотреть темы</a>
+        <a class="btn secondary" href="#year-map">По пункту учебника</a>
+        <a class="btn secondary" href="#percent">Задачи на проценты</a>
       </div>
     </header>
     <article class="lesson-copy">
@@ -36,10 +47,82 @@
         <h2 id="topics-title">Какие темы можно изучить</h2>
         <ul>
           <li><strong>Делимость и дроби.</strong> Простые множители, НОД, <a href="/school/index.html?course=vilenkin6#v6-unit/8">НОК</a> и вычисления с дробями.</li>
-          <li><strong>Проценты и пропорции.</strong> Часть и целое, <a href="/school/index.html?course=vilenkin6#v6-unit/19">пропорции</a>, прямая и обратная зависимость, масштаб. <a href="/trainers/vilenkin6-proportion/">32 задания по отношениям и пропорциям на общей доске</a>.</li>
+          <li><strong>Проценты и пропорции.</strong> Часть и целое, <a href="/school/index.html?course=vilenkin6#v6-unit/19">пропорции</a>, прямая и обратная зависимость, масштаб. <a href="/learning/grade6-proportions-course.html"><strong>Полный курс «Пропорции с нуля» — 42 урока и 478 задач</strong></a>. <a href="/trainers/vilenkin6-proportion/">32 задания по отношениям и пропорциям на общей доске</a>.</li>
           <li><strong>Числа со знаками и алгебра.</strong> <a href="/school/index.html?course=vilenkin6#v6-unit/24">Положительные и отрицательные числа</a>, модуль, преобразование выражений и уравнения.</li>
           <li><strong>Геометрия и данные.</strong> Симметрия, <a href="/school/index.html?course=vilenkin6#v6-unit/43">координатная плоскость</a>, чтение диаграмм и графиков.</li>
         </ul>
+      </section>
+      <section id="percent" aria-labelledby="percent-title">
+        <h2 id="percent-title">Проценты. Что дано и что найти?</h2>
+        <ul>
+          <li>Известно всё количество. <a href="/school/index.html?course=vilenkin6#lesson/v6f-percent-part">Найди его часть</a>.</li>
+          <li>Известна часть. <a href="/school/index.html?course=vilenkin6#lesson/v6f-percent-whole">Восстанови целое</a> или <a href="/courses/vilenkin-6-part-1/textbook.html#unit/2/task/v6-book-2-1-54">реши № 1.54 о посетителях выставки</a>.</li>
+          <li>Известны часть и целое. <a href="/school/index.html?course=vilenkin6#lesson/v6f-percent-ratio">Определи процент</a>.</li>
+        </ul>
+        <div class="worked-example">
+          <strong>Цена выросла на 20&nbsp;%, затем снизилась на 20&nbsp;%. Что получится?</strong>
+          <p>Сделай прогноз, затем <a href="/school/index.html?course=vilenkin6#lesson/v6f-percent-chain">проверь его на модели</a>. Установи оба процента на 20. Перед каждым действием назови, что принимаешь за 100&nbsp;%.</p>
+          <details><summary>Учителю · как продолжить</summary>
+            <p>Попросите сравнить две полосы цен до и после роста. Предложите ученику объяснить, от какой суммы он считает скидку. Для самостоятельной работы дайте <a href="/school/index.html?course=vilenkin6#lesson/v6f-percent-reverse">обратную задачу о цене до скидки</a>. В уроке выберите «Проверить себя».</p>
+          </details>
+        </div>
+      </section>
+      <section class="book-index" id="year-map" aria-labelledby="year-map-title">
+        <h2 id="year-map-title">Оглавление по учебнику</h2>
+        <p>Выбери часть и пункт издания 2024 года. Справа указана страница, с которой начинается тема. В каждом пункте есть несколько занятий с разбором и проверкой.</p>
+        <details><summary>Часть 1 · пункты 1–23</summary>
+          <ol start="1">
+            <li data-v6-point="1"><a href="/school/index.html?course=vilenkin6#v6-unit/1"><span>1. Среднее арифметическое</span><small>с. 14</small></a></li>
+            <li data-v6-point="2"><a href="/school/index.html?course=vilenkin6#v6-unit/2"><span>2. Проценты</span><small>с. 19</small></a></li>
+            <li data-v6-point="3"><a href="/school/index.html?course=vilenkin6#v6-unit/3"><span>3. Круговые диаграммы</span><small>с. 27</small></a></li>
+            <li data-v6-point="4"><a href="/school/index.html?course=vilenkin6#v6-unit/4"><span>4. Виды треугольников</span><small>с. 32</small></a></li>
+            <li data-v6-point="5"><a href="/school/index.html?course=vilenkin6#v6-unit/5"><span>5. Множества</span><small>с. 37</small></a></li>
+            <li data-v6-point="6"><a href="/school/index.html?course=vilenkin6#v6-unit/6"><span>6. Разложение на простые множители</span><small>с. 43</small></a></li>
+            <li data-v6-point="7"><a href="/school/index.html?course=vilenkin6#v6-unit/7"><span>7. НОД и взаимно простые числа</span><small>с. 50</small></a></li>
+            <li data-v6-point="8"><a href="/school/index.html?course=vilenkin6#v6-unit/8"><span>8. Наименьшее общее кратное</span><small>с. 55</small></a></li>
+            <li data-v6-point="9"><a href="/school/index.html?course=vilenkin6#v6-unit/9"><span>9. Наименьший общий знаменатель</span><small>с. 60</small></a></li>
+            <li data-v6-point="10"><a href="/school/index.html?course=vilenkin6#v6-unit/10"><span>10. Сравнение, сложение и вычитание дробей</span><small>с. 64</small></a></li>
+            <li data-v6-point="11"><a href="/school/index.html?course=vilenkin6#v6-unit/11"><span>11. Сложение и вычитание смешанных чисел</span><small>с. 71</small></a></li>
+            <li data-v6-point="12"><a href="/school/index.html?course=vilenkin6#v6-unit/12"><span>12. Умножение смешанных чисел</span><small>с. 80</small></a></li>
+            <li data-v6-point="13"><a href="/school/index.html?course=vilenkin6#v6-unit/13"><span>13. Дробь от числа</span><small>с. 87</small></a></li>
+            <li data-v6-point="14"><a href="/school/index.html?course=vilenkin6#v6-unit/14"><span>14. Распределительное свойство</span><small>с. 93</small></a></li>
+            <li data-v6-point="15"><a href="/school/index.html?course=vilenkin6#v6-unit/15"><span>15. Деление смешанных чисел</span><small>с. 99</small></a></li>
+            <li data-v6-point="16"><a href="/school/index.html?course=vilenkin6#v6-unit/16"><span>16. Число по его дроби</span><small>с. 106</small></a></li>
+            <li data-v6-point="17"><a href="/school/index.html?course=vilenkin6#v6-unit/17"><span>17. Дробные выражения</span><small>с. 110</small></a></li>
+            <li data-v6-point="18"><a href="/school/index.html?course=vilenkin6#v6-unit/18"><span>18. Отношения</span><small>с. 119</small></a></li>
+            <li data-v6-point="19"><a href="/school/index.html?course=vilenkin6#v6-unit/19"><span>19. Пропорция</span><small>с. 125</small></a></li>
+            <li data-v6-point="20"><a href="/school/index.html?course=vilenkin6#v6-unit/20"><span>20. Прямая и обратная пропорциональность</span><small>с. 130</small></a></li>
+            <li data-v6-point="21"><a href="/school/index.html?course=vilenkin6#v6-unit/21"><span>21. Масштаб</span><small>с. 136</small></a></li>
+            <li data-v6-point="22"><a href="/school/index.html?course=vilenkin6#v6-unit/22"><span>22. Осевая и центральная симметрия</span><small>с. 142</small></a></li>
+            <li data-v6-point="23"><a href="/school/index.html?course=vilenkin6#v6-unit/23"><span>23. Окружность, круг и шар</span><small>с. 149</small></a></li>
+          </ol>
+        </details>
+        <details><summary>Часть 2 · пункты 24–44</summary>
+          <ol start="24">
+            <li data-v6-point="24"><a href="/school/index.html?course=vilenkin6#v6-unit/24"><span>24. Положительные и отрицательные числа</span><small>с. 6</small></a></li>
+            <li data-v6-point="25"><a href="/school/index.html?course=vilenkin6#v6-unit/25"><span>25. Противоположные числа</span><small>с. 15</small></a></li>
+            <li data-v6-point="26"><a href="/school/index.html?course=vilenkin6#v6-unit/26"><span>26. Модуль числа</span><small>с. 19</small></a></li>
+            <li data-v6-point="27"><a href="/school/index.html?course=vilenkin6#v6-unit/27"><span>27. Сравнение чисел со знаками</span><small>с. 23</small></a></li>
+            <li data-v6-point="28"><a href="/school/index.html?course=vilenkin6#v6-unit/28"><span>28. Изменение величин</span><small>с. 28</small></a></li>
+            <li data-v6-point="29"><a href="/school/index.html?course=vilenkin6#v6-unit/29"><span>29. Сложение на координатной прямой</span><small>с. 33</small></a></li>
+            <li data-v6-point="30"><a href="/school/index.html?course=vilenkin6#v6-unit/30"><span>30. Сложение отрицательных чисел</span><small>с. 37</small></a></li>
+            <li data-v6-point="31"><a href="/school/index.html?course=vilenkin6#v6-unit/31"><span>31. Сложение чисел с разными знаками</span><small>с. 41</small></a></li>
+            <li data-v6-point="32"><a href="/school/index.html?course=vilenkin6#v6-unit/32"><span>32. Вычитание чисел со знаками</span><small>с. 46</small></a></li>
+            <li data-v6-point="33"><a href="/school/index.html?course=vilenkin6#v6-unit/33"><span>33. Умножение чисел со знаками</span><small>с. 51</small></a></li>
+            <li data-v6-point="34"><a href="/school/index.html?course=vilenkin6#v6-unit/34"><span>34. Деление чисел со знаками</span><small>с. 56</small></a></li>
+            <li data-v6-point="35"><a href="/school/index.html?course=vilenkin6#v6-unit/35"><span>35. Рациональные числа</span><small>с. 62</small></a></li>
+            <li data-v6-point="36"><a href="/school/index.html?course=vilenkin6#v6-unit/36"><span>36. Свойства действий с рациональными числами</span><small>с. 67</small></a></li>
+            <li data-v6-point="37"><a href="/school/index.html?course=vilenkin6#v6-unit/37"><span>37. Раскрытие скобок</span><small>с. 76</small></a></li>
+            <li data-v6-point="38"><a href="/school/index.html?course=vilenkin6#v6-unit/38"><span>38. Коэффициент</span><small>с. 81</small></a></li>
+            <li data-v6-point="39"><a href="/school/index.html?course=vilenkin6#v6-unit/39"><span>39. Подобные слагаемые</span><small>с. 85</small></a></li>
+            <li data-v6-point="40"><a href="/school/index.html?course=vilenkin6#v6-unit/40"><span>40. Решение уравнений</span><small>с. 90</small></a></li>
+            <li data-v6-point="41"><a href="/school/index.html?course=vilenkin6#v6-unit/41"><span>41. Перпендикулярные прямые</span><small>с. 98</small></a></li>
+            <li data-v6-point="42"><a href="/school/index.html?course=vilenkin6#v6-unit/42"><span>42. Параллельные прямые</span><small>с. 101</small></a></li>
+            <li data-v6-point="43"><a href="/school/index.html?course=vilenkin6#v6-unit/43"><span>43. Координатная плоскость</span><small>с. 105</small></a></li>
+            <li data-v6-point="44"><a href="/school/index.html?course=vilenkin6#v6-unit/44"><span>44. Чтение и построение графиков</span><small>с. 110</small></a></li>
+          </ol>
+        </details>
+        <p>После учебника можно <a href="/school/index.html?course=vilenkin6#v6-unit/45">проверить себя по разделам</a> и выбрать <a href="/school/index.html?course=vilenkin6#v6-unit/46">проект про покупки, огород или поездку</a>.</p>
       </section>
       <section aria-labelledby="study-title">
         <h2 id="study-title">Как заниматься и проверить себя</h2>

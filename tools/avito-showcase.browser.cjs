@@ -179,7 +179,8 @@ async function metadataAndLinks(page) {
   }
   const studyLinks = [...examSamples.map(sample => sample.route + '?from=lessons'), '/widgets/', '/widgets/play.html?kind=price&variant=a&theme=pine'];
   for (const href of studyLinks) {
-    assert.equal(links.filter(link => link.href === href).length, 1, 'one reviewed MathExam activity link: ' + href);
+    const expectedEntries = href === '/exam-lab/rescue.html?from=lessons' ? 2 : 1;
+    assert.equal(links.filter(link => link.href === href).length, expectedEntries, 'reviewed MathExam activity links: ' + href);
     allowed.add(href);
   }
   const entryDemos = ['fractions', 'decimals', 'percent', 'probability', 'trig', 'oge25', 'profile18', 'section', 'equations'];
@@ -251,6 +252,15 @@ async function responsiveCase(browser, width) {
     await homeReturns(page, width);
     await page.goto(base + '/lessons/', {waitUntil:'load'});
     await metadataAndLinks(page);
+    await page.goto(base + '/lessons/?utm_source=avito&utm_medium=listing&utm_campaign=dec7_math&utm_content=profile#start-profile');
+    const profile = page.locator('#start-profile');
+    const firstPart = profile.getByRole('link', {name:/Первая часть.*Векторы/});
+    assert(await firstPart.isVisible());
+    assert.equal(await firstPart.getAttribute('href'), '/exam-lab/rescue.html?from=lessons');
+    assert(await profile.getByRole('link', {name:/Вторая часть.*второй угол/}).isVisible());
+    assert.equal(await page.locator('#exam-samples').isVisible(), false);
+    await fits(page, 'profile campaign ' + width);
+    await page.goto(base + '/lessons/', {waitUntil:'load'});
     await inViewport(page, '#hero-title', 'initial heading');
     await inViewport(page, '.hero-subjects', 'grades and exam offer');
     await inViewport(page, '.hero .button[href="#contact"]', 'initial booking action');
@@ -488,8 +498,26 @@ async function homepageEntry(browser, width) {
     await fits(page, 'homepage ' + width);
     assert.match(await page.locator('.home-picker .picker-kicker').innerText(), /5–11 классы.*Бесплатно/i);
     assert.equal(await page.locator('.home-directions article').count(),7);
+    // The school header introduced in #1099 collapses its course links on
+    // phones. The actual direction cards must remain visible even before opening it.
+    const menu = page.locator('header .mx-menu-toggle');
+    for (const href of ['/foundations/','/courses/','/oge/','/ege-baza/','/ege-profil/','/geometry-course/']) {
+      const direction = page.locator('.home-directions h3 a[href="'+href+'"]');
+      assert.equal(await direction.count(),1,'one homepage course heading '+href);
+      assert(await direction.isVisible(),'direct route with the menu closed '+href);
+    }
+    if(width<=760){
+      assert.equal(await menu.getAttribute('aria-expanded'),'false');
+      assert(await page.locator('header a[href="/trainers/"]').isVisible());
+      await menu.click();
+      assert.equal(await menu.getAttribute('aria-expanded'),'true');
+    }
     for(const href of ['/trainers/','/foundations/','/courses/','/oge/','/ege-baza/','/ege-profil/','/geometry-course/']) {
       assert(await page.locator('a[href="'+href+'"]').first().isVisible(), 'home direction '+href);
+    }
+    if(width<=760){
+      await menu.press('Escape');
+      assert.equal(await menu.getAttribute('aria-expanded'),'false');
     }
     const vprCard = page.locator('.home-directions article').filter({has:page.locator('h3 a[href="/vpr/"]')});
     assert.equal(await vprCard.count(), 1, 'one new VPR direction alongside all previous directions');

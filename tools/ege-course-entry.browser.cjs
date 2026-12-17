@@ -272,7 +272,7 @@ async function checkParameterGraphs(page, origin) {
  const fit=()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
  const proof=page.locator('#proof-draft');
  const first=page.locator('#final-0'), second=page.locator('#final-1');
- const check=page.getByRole('button',{name:'Проверить ответы'});
+ const check=page.getByRole('button',{name:/^Проверить ответ(?:ы)?$/});
  const help=page.getByRole('button',{name:'Посмотреть подсказку на графике'});
  const checkCount=async expected=>{
   assert.equal(await answerCount.isVisible(),false);
@@ -293,6 +293,7 @@ async function checkParameterGraphs(page, origin) {
  assert(await fit());
  await page.getByRole('link',{name:'К самостоятельному условию'}).click();
  assert.match(page.url(),/#task\/param-modules-4\/independent$/);
+ assert.equal(await check.innerText(),'Проверить ответы');
  await first.fill('a>10');
  await second.fill('∞');
  await proof.fill('Сравниваю уровни ниже, на участке и выше.');
@@ -310,8 +311,8 @@ async function checkParameterGraphs(page, origin) {
  await checkCount(/равно 1\./);
  await page.getByRole('link',{name:'К самостоятельному условию'}).click();
  assert.match(page.url(),/#task\/param-hole-4\/independent$/);
- await first.fill('4');
- await second.fill('9');
+ assert.equal(await check.innerText(),'Проверить ответ');
+ await first.fill('(4;9) ∪ (9;+∞)');
  const draft='Записываю ОДЗ до сокращения.';
  await proof.fill(draft);
  await check.click();
@@ -322,13 +323,14 @@ async function checkParameterGraphs(page, origin) {
  await hole.getByRole('link',{name:'Продолжить условие'}).click();
  await page.getByText('№ 18 · условие 4 из 6',{exact:true}).waitFor();
  const firstScreen=await page.locator('.condition').evaluate(condition=>{
-  const figure=condition.querySelector('svg').getBoundingClientRect();
+  const figure=condition.getBoundingClientRect();
   return {top:condition.getBoundingClientRect().top,bottom:figure.bottom,viewport:innerHeight,scroll:scrollY};
  });
+ assert.equal(await page.locator('.condition svg').count(),0,'independent work does not reveal a graph');
  assert.equal(firstScreen.scroll,0,'a hash link opens the beginning of the condition');
- assert(firstScreen.top>=0&&firstScreen.bottom<=firstScreen.viewport,'condition and diagram fit the first screen '+JSON.stringify(firstScreen));
+ assert(firstScreen.top>=0&&firstScreen.bottom<=firstScreen.viewport,'independent condition fits the first screen '+JSON.stringify(firstScreen));
  assert.equal(await proof.inputValue(),draft);
- await first.fill('5');
+ await first.fill('(5;9) ∪ (9;+∞)');
  await check.click();
  await help.waitFor();
  assert.equal((await record('param-hole-4')).helped,false);
@@ -339,11 +341,11 @@ async function checkParameterGraphs(page, origin) {
  assert.doesNotMatch(await page.locator('#alphabet-main .az-hint').textContent(),/кандидат равен нулю/);
  assert(await fit());
  await page.getByRole('link',{name:'Вернуться к своему условию'}).click();
- assert.equal(await first.inputValue(),'5');
- assert.equal(await second.inputValue(),'9');
+ assert.equal(await first.inputValue(),'(5;9) ∪ (9;+∞)');
+ assert.equal(await second.count(),0);
  assert.equal(await proof.inputValue(),draft);
  assert.equal((await record('param-hole-4')).helped,true);
- await second.fill('10');
+ await first.fill('(5;10) ∪ (10;+∞)');
  await check.click();
  await page.locator('#feedback.ok').waitFor();
  assert.equal((await record('param-hole-4')).independent,false);
@@ -351,15 +353,13 @@ async function checkParameterGraphs(page, origin) {
  assert.match(page.url(),/#task\/param-hole-5\/independent$/);
  await page.getByText('№ 18 · условие 5 из 6',{exact:true}).waitFor();
  assert.equal(await proof.inputValue(),'');
- await first.fill('6');
- await second.fill('12');
+ await first.fill('(6;12) ∪ (12;+∞)');
  await check.click();
  await page.locator('#feedback.ok').waitFor();
  assert.equal((await record('param-hole-5')).independent,true);
  await page.getByRole('link',{name:/Другое условие самостоятельно/}).click();
  await page.getByText('№ 18 · условие 6 из 6',{exact:true}).waitFor();
- await first.fill('7');
- await second.fill('14');
+ await first.fill('(7;14) ∪ (14;+∞)');
  await check.click();
  await page.locator('#feedback.ok').waitFor();
  await page.getByRole('link',{name:'Все темы · № 18',exact:true}).click();
@@ -383,12 +383,13 @@ async function checkParameterProofReview(page,origin,width){
  await page.reload();
  const jump=page.locator('#proof-jump'),criteria=page.locator('#proof-review'),proof=page.locator('#proof-draft');
  const first=page.locator('#final-0'),second=page.locator('#final-1');
- const check=page.getByRole('button',{name:'Проверить ответы',exact:true});
+ const check=page.getByRole('button',{name:/^Проверить ответ(?:ы)?$/});
  await proof.waitFor();
  await proof.fill('На среднем отрезке левая часть постоянна.');
  assert.equal(await criteria.isVisible(),false);
  await check.click();
  assert.equal(await jump.isVisible(),false,'blank submission does not open the review');
+ assert.equal(await check.innerText(),'Проверить ответы');
  await first.fill('a>10');
  await second.fill('∞');
  await check.click();
@@ -424,8 +425,8 @@ async function checkParameterProofReview(page,origin,width){
  assert.equal(await criteria.isVisible(),false);
 
  await page.goto(partTwo+'#task/'+hole+'/independent');
- await first.fill('5');
- await second.fill('9');
+ await page.getByRole('button',{name:'Проверить ответ',exact:true}).waitFor();
+ await first.fill('(5;9) ∪ (9;+∞)');
  await check.click();
  await page.locator('#feedback.error').waitFor();
  assert.equal(await criteria.isVisible(),false,'an answer alone does not open the criteria');
@@ -443,13 +444,13 @@ async function checkParameterProofReview(page,origin,width){
  await page.getByRole('heading',{name:'Исключаю выколотую точку',exact:true}).waitFor();
  await page.getByRole('link',{name:'Вернуться к исходному заданию'}).click();
  assert.equal(await proof.inputValue(),'Я сократил дробь и получил x = a − 5.');
- await second.fill('10');
+ await first.fill('(5;10) ∪ (10;+∞)');
  await check.click();
  await page.locator('#feedback.ok').waitFor();
  const saved=await record(hole);
  assert(saved.completed&&saved.helped&&!saved.independent);
  assert.equal(saved.attemptCount,2);
- assert.equal(saved.attempts[0].answers[1],'9');
+ assert.deepEqual(saved.attempts[0].answers,['(5;9) ∪ (9;+∞)']);
 }
 
 (async()=>{let browser;try{
@@ -518,5 +519,6 @@ async function checkParameterProofReview(page,origin,width){
  await page.goto(origin+'/ege-profil/#%');assert(await page.locator('#myCode').textContent(),'malformed anchor does not prevent progress UI');
  await page.goto(origin+'/ege-baza/#today');await page.locator('.course-recommendation summary').click();assert(await page.locator('[data-recommendation] a.btn').first().isVisible(),'old module recommendations remain accessible');
  await checkClockWithoutMediaEvent(page, origin);
+ await require('./ege-books-1028/printed.cjs')(browser, origin);
  assert.deepEqual(errors,[]);console.log('EGE_COURSE_ENTRIES_OK: 2027, all 19 official profile routes and expanded legacy links, restored first-part draft, all 21 base numbers and optional checks, preserved deep links, 320/1280px');
 }finally{await browser?.close();if(server.listening)await new Promise(r=>server.close(r));}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -30,34 +30,95 @@ function mount(host){
  function reset(i){index=i;p=plan(exercises[i]);rows=[[],[]];rem=[p.b,p.d];div=null;side=0;stage='factor';chosen=new Set();pairs=[];pending=[null,null];help=false;draft={};render()}
  const result=(s,ok=false)=>{const box=$('feedback');box.textContent=s;box.className='fg-feedback '+(ok?'fg-ok':'fg-error')};
  function value(id){const raw=$(id)?.value.trim()||'';return /^\d+$/.test(raw)?Number(raw):NaN}
+ function unpaired(j) {
+   return rows[j].filter((_,i) => !pairs.some(pair => pair[j] === i));
+ }
+ function nextHint() {
+   if (stage === 'factor') {
+     const n = rem[side];
+     if (div !== null) return 'Какое число при умножении на ' + div + ' даёт ' + n + '?';
+     if (prime(n)) return n + ' — простое число. На какое число, кроме единицы, оно делится?';
+     if (n%2 === 0) return 'Последняя цифра числа ' + n + ' чётная. Проверь делимость на 2.';
+     if (n%3 === 0) return 'Сложи цифры числа ' + n + '. Делится ли их сумма на 3?';
+     if (n%5 === 0) return 'Проверь последнюю цифру числа ' + n + '. Делится ли оно на 5?';
+     return 'Проверь делимость числа ' + n + ' на ' + factors(n)[0] + '.';
+   }
+   if (stage === 'pair') {
+     const selected = pending.findIndex(i => i !== null);
+     if (selected >= 0) {
+       const v = rows[selected][pending[selected]];
+       return unpaired(1-selected).includes(v) ? 'Выбрано ' + v + '. Найди свободное такое же число в другой строке.' :
+         'Для числа ' + v + ' свободной пары нет. Нажми на него ещё раз, чтобы снять выбор.';
+     }
+     const same = unpaired(0).find(v => unpaired(1).includes(v));
+     return same ? 'В обеих строках ещё есть ' + same + '. Выбери по одному такому множителю в каждой строке.' :
+       'Одинаковых свободных множителей в двух строках уже нет. Нажми «Все пары найдены».';
+   }
+   if (stage === 'build') {
+     const j = p.b >= p.d ? 1 : 0;
+     const extra = unpaired(j);
+     if (!extra.length) return p.base + ' уже делится на ' + Math.min(p.b,p.d) + '. Дополнительных множителей нет. Запиши большее число.';
+     const missingIndex = rows[j].findIndex((_,i) => !chosen.has(i) && !pairs.some(pair => pair[j] === i));
+     if (missingIndex >= 0) return 'В разложении числа ' + Math.min(p.b,p.d) + ' остался множитель ' + rows[j][missingIndex] + ' без пары. Выбери его.';
+     return 'Всё нужное выбрано. Вычисли ' + p.base + ' · ' + extra.join(' · ') + '.';
+   }
+   if (stage === 'multipliers' || stage === 'convert') {
+     const divide = stage === 'multipliers';
+     const first = divide ? value('m') !== p.m : value('u') !== p.u;
+     if (!first && (divide ? value('k') === p.k : value('v') === p.v)) return 'Оба числа подходят. Нажми «Проверить шаг».';
+     const start = first ? 'Первая дробь. ' : 'Первая строка верна. Вторая дробь. ';
+     const [n,d,k] = first ? [p.a,p.b,p.m] : [p.c,p.d,p.k];
+     if (divide) return start + 'На что умножить ' + d + ', чтобы получить ' + p.L + '? Вычисли ' + p.L + ' : ' + d + '.';
+     return start + (k === 1 ? 'Знаменатель уже равен ' + p.L + '. Оставь числитель без изменения.' :
+       'Знаменатель умножили на ' + k + '. Вычисли новый числитель: ' + n + ' · ' + k + '.');
+   }
+   if (stage === 'operate') {
+     if (p.op === '<') return 'Обе дроби со знаменателем ' + p.L + '. Сравни ' + p.u + ' и ' + p.v + '. Направь острый угол знака к меньшему числу.';
+     return 'Под чертой остаётся ' + p.L + '. Над чертой вычисли ' + p.u + ' ' + p.op + ' ' + p.v + '.';
+   }
+   if (stage === 'reduce') {
+     const a = value('rn'), b = value('rd');
+     if (a > 0 && b > 0 && a*p.L === b*p.N) {
+       if (gcd(a,b) === 1) return 'Дробь сокращена до конца. Нажми «Проверить шаг».';
+       return 'Значение верно. Раздели ещё раз оба введённых числа, ' + a + ' и ' + b + ', на ' + factors(gcd(a,b))[0] + '.';
+     }
+     return 'Попробуй разделить ' + p.N + ' и ' + p.L + ' на ' + factors(p.g)[0] + '. Проверь, можно ли сократить ещё.';
+   }
+   return '';
+ }
  function col(j){let n=j?p.d:p.b;let r=rows[j].map(f=>{const html=`<tr><td>${n}</td><td>${f}</td></tr>`;n/=f;return html}).join('');return `<div class="fg-column ${stage==='factor'&&side===j?'active':''}"><table aria-label="Разложение числа ${j?p.d:p.b}">${r}<tr><td>${n}</td><td>${stage==='factor'&&side===j&&div!==null?div:''}</td></tr></table></div>`}
  function advance(next){stage=next;draft={};help=false;render(true)}
- function render(focus=false){const step={factor:1,pair:2,build:3,multipliers:4,convert:5,operate:6,reduce:7,finish:7}[stage];let body='',title='',hint='',action='Проверить шаг';const fs=rows[0],gs=rows[1];const big=p.b>=p.d?fs:gs,small=p.b>=p.d?gs:fs;const common=`${frac(p.u,p.L)} <span>${p.op==='<'?'□':p.op}</span> ${frac(p.v,p.L)}`;
- if(stage==='factor'){title='Разложи знаменатели столбиком';body=`<div class="fg-columns">${col(0)}${col(1)}</div>`;if(div===null){body+=`<p>На какой простой делитель разделим <b>${rem[side]}</b>?</p><div class="fg-primes">${[2,3,5,7,11,13].map(q=>`<button type="button" data-prime="${q}">${q}</button>`).join('')}${blank('div','Простой делитель')}</div>`;hint=`Проверь делимость ${rem[side]} на простые числа, начиная с 2.`}else{body+=`<div class="fg-math">${rem[side]} : ${div} = ${blank('quot','Частное')}</div>`;hint=`Какое число при умножении на ${div} даёт ${rem[side]}?`}}
- if(stage==='pair'){title='Найди одинаковые множители';const row=(j)=>`<div class="fg-pair-row"><b>${j?p.d:p.b}</b><div class="fg-chips">${rows[j].map((v,i)=>{const pair=pairs.findIndex(q=>q[j]===i);return `<button type="button" data-pair-side="${j}" data-pair-index="${i}" ${pair>=0?'disabled':''} aria-pressed="${pending[j]===i}" ${pair>=0?`class="fg-paired" style="--fg-pair-color:${['#dcebd7','#ffebc8','#e2e8fc','#f4dce9','#d6eeee'][pair%5]}"`:''}>${v}${pair>=0?' ✓':''}</button>`}).join('')}</div></div>`;body=`<div class="fg-columns">${col(0)}${col(1)}</div><p>Соедини одинаковые простые множители: нажми число в одной строке, затем такое же в другой.</p>${row(0)}${row(1)}`;hint='Каждое вхождение простого множителя участвует не более чем в одной паре. Если в одной строке одинаковые множители закончились, оставшиеся в другой не имеют пары.';action='Все пары найдены'}
- if(stage==='build'){title='Собери НОК';body=`<div class="fg-columns">${col(0)}${col(1)}</div><p>Берём большее число <b>${p.base}</b>. Выбери множители меньшего числа, которые остались без пары.</p><div class="fg-math">${p.base}${[...chosen].map(i=>' · '+small[i]).join('')}</div><div class="fg-chips">${small.map((v,i)=>`<button type="button" data-chip="${i}" ${pairs.some(q=>q[p.b>=p.d?1:0]===i)?'disabled class="fg-paired"':''} aria-pressed="${chosen.has(i)}">${v}${pairs.some(q=>q[p.b>=p.d?1:0]===i)?' ✓':''}</button>`).join('')}</div><div class="fg-math">НОК = ${blank('lcm','Наименьшее общее кратное')}</div>`;hint=`У большего числа множители: ${big.join(' · ')}. У меньшего: ${small.join(' · ')}. Сопоставь одинаковые по одному; добавь только оставшиеся у меньшего.`}
- if(stage==='multipliers'){title='Найди дополнительные множители';body=`<div class="fg-math">НОК(${p.b}; ${p.d}) = ${p.L}</div><div class="fg-math">${p.L} : ${p.b} = ${blank('m','Первый дополнительный множитель')}</div><div class="fg-math">${p.L} : ${p.d} = ${blank('k','Второй дополнительный множитель')}</div>`;hint='Общий знаменатель раздели по очереди на каждый старый знаменатель.'}
- if(stage==='convert'){title='Приведи обе дроби к общему знаменателю';body=`<div class="fg-math">${frac(p.a+' · '+p.m,p.b+' · '+p.m)} = ${frac(blank('u','Новый числитель первой дроби'),p.L)}</div><div class="fg-math">${frac(p.c+' · '+p.k,p.d+' · '+p.k)} = ${frac(blank('v','Новый числитель второй дроби'),p.L)}</div>`;if(p.L<=36&&p.a<=p.b&&p.c<=p.d)body+=`<div aria-label="Две дробные полоски с общей сеткой">${[p.a/p.b,p.c/p.d].map((f,i)=>`<div class="fg-bar" style="--fg-parts:${p.L}"><span style="width:${100*f}%;${i?'background:#d8a070':''}"></span></div>`).join('')}</div>`;hint='Умножь числитель на тот же дополнительный множитель, на который умножили знаменатель.'}
- if(stage==='operate'){title=p.op==='<'?'Сравни числители':p.op==='+'?'Сложи числители':'Вычти числители';if(p.op==='<'){body=`<div class="fg-math">${common}</div><div class="fg-chips">${['<','=','>'].map(q=>`<button type="button" data-sign="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;hint='Знаменатели одинаковые. Больше та дробь, у которой больше числитель.';action=''}else{body=`<div class="fg-math">${common} = ${frac(blank('n','Числитель результата'),p.L)}</div>`;hint='Знаменатель не меняется. Выполни действие только над числителями.'}}
- if(stage==='reduce'){title='Сократи результат';body=`<div class="fg-math">${frac(p.N,p.L)} = ${frac(blank('rn','Числитель сокращённой дроби'),blank('rd','Знаменатель сокращённой дроби'))}</div>`;hint='Найди общий делитель числителя и знаменателя. Раздели оба числа на него.'}
- if(stage==='finish'){title='Пример решён!';body=`<div class="fg-math">${p.op==='<'?`${frac(p.a,p.b)} ${esc(p.compare)} ${frac(p.c,p.d)}`:`${common} = ${frac(p.N,p.L)}${p.g>1?' = '+frac(p.N/p.g,p.L/p.g):''}`}</div><p class="fg-mark">Все шаги выполнены.</p>`;action='Следующий пример →'}
- host.innerHTML=`<div class="fg-top"><span class="fg-count">Пример ${index+1} из ${exercises.length} · решено ${solved.size}</span><select id="fg-select" aria-label="Выбрать пример">${exercises.map((_,i)=>`<option value="${i}" ${i===index?'selected':''}>Пример ${i+1}${i>=8&&i<=9?' · большие знаменатели':''}</option>`).join('')}</select></div><div class="fg-math fg-expression" aria-label="Исходные дроби">${eq(p)}</div><section class="fg-panel"><p class="fg-stage">${stage==='finish'?'Готово':`Шаг ${step} из ${p.op==='<'?6:p.g>1?7:6}`}</p><h2>${title}</h2>${body}<p id="fg-feedback" class="fg-feedback" role="status" aria-live="polite"></p><div class="fg-actions">${action?`<button type="button" class="primary" id="fg-check">${action}</button>`:''}${stage!=='finish'?`<button type="button" id="fg-help" aria-expanded="${help}">${help?'Скрыть подсказку':'Подсказка'}</button>`:''}</div><p id="fg-hint" class="fg-note" ${help?'':'hidden'}>${hint}</p></section>`;
+ function render(focus=false){const step={factor:1,pair:2,build:3,multipliers:4,convert:5,operate:6,reduce:7,finish:7}[stage];let body='',title='',action='Проверить шаг';const fs=rows[0],gs=rows[1];const big=p.b>=p.d?fs:gs,small=p.b>=p.d?gs:fs;const common=`${frac(p.u,p.L)} <span>${p.op==='<'?'□':p.op}</span> ${frac(p.v,p.L)}`;
+ if(stage==='factor'){title='Разложи знаменатели столбиком';body=`<div class="fg-columns">${col(0)}${col(1)}</div>`;if(div===null){body+=`<p>На какой простой делитель разделим <b>${rem[side]}</b>?</p><div class="fg-primes">${[2,3,5,7,11,13].map(q=>`<button type="button" data-prime="${q}">${q}</button>`).join('')}${blank('div','Простой делитель')}</div>`}else{body+=`<div class="fg-math">${rem[side]} : ${div} = ${blank('quot','Частное')}</div>`}}
+ if(stage==='pair'){title='Найди одинаковые множители';const row=(j)=>`<div class="fg-pair-row"><b>${j?p.d:p.b}</b><div class="fg-chips">${rows[j].map((v,i)=>{const pair=pairs.findIndex(q=>q[j]===i);return `<button type="button" data-pair-side="${j}" data-pair-index="${i}" ${pair>=0?'disabled':''} aria-pressed="${pending[j]===i}" ${pair>=0?`class="fg-paired" style="--fg-pair-color:${['#dcebd7','#ffebc8','#e2e8fc','#f4dce9','#d6eeee'][pair%5]}"`:''}>${v}${pair>=0?' ✓':''}</button>`}).join('')}</div></div>`;body=`<div class="fg-columns">${col(0)}${col(1)}</div><p>Соедини одинаковые простые множители: нажми число в одной строке, затем такое же в другой.</p>${row(0)}${row(1)}`;action='Все пары найдены'}
+ if(stage==='build'){title='Собери НОК';body=`<div class="fg-columns">${col(0)}${col(1)}</div><p>Берём большее число <b>${p.base}</b>. Выбери множители меньшего числа, которые остались без пары.</p><div class="fg-math">${p.base}${[...chosen].map(i=>' · '+small[i]).join('')}</div><div class="fg-chips">${small.map((v,i)=>`<button type="button" data-chip="${i}" ${pairs.some(q=>q[p.b>=p.d?1:0]===i)?'disabled class="fg-paired"':''} aria-pressed="${chosen.has(i)}">${v}${pairs.some(q=>q[p.b>=p.d?1:0]===i)?' ✓':''}</button>`).join('')}</div><div class="fg-math">НОК = ${blank('lcm','Наименьшее общее кратное')}</div>`}
+ if(stage==='multipliers'){title='Найди дополнительные множители';body=`<div class="fg-math">НОК(${p.b}; ${p.d}) = ${p.L}</div><div class="fg-math">${p.L} : ${p.b} = ${blank('m','Первый дополнительный множитель')}</div><div class="fg-math">${p.L} : ${p.d} = ${blank('k','Второй дополнительный множитель')}</div>`}
+ if(stage==='convert'){title='Приведи обе дроби к общему знаменателю';body=`<div class="fg-math">${frac(p.a+' · '+p.m,p.b+' · '+p.m)} = ${frac(blank('u','Новый числитель первой дроби'),p.L)}</div><div class="fg-math">${frac(p.c+' · '+p.k,p.d+' · '+p.k)} = ${frac(blank('v','Новый числитель второй дроби'),p.L)}</div>`;if(p.L<=36&&p.a<=p.b&&p.c<=p.d)body+=`<div aria-label="Две дробные полоски с общей сеткой">${[p.a/p.b,p.c/p.d].map((f,i)=>`<div class="fg-bar" style="--fg-parts:${p.L}"><span style="width:${100*f}%;${i?'background:#d8a070':''}"></span></div>`).join('')}</div>`}
+ if(stage==='operate'){title=p.op==='<'?'Сравни числители':p.op==='+'?'Сложи числители':'Вычти числители';if(p.op==='<'){body=`<div class="fg-math">${common}</div><div class="fg-chips">${['<','=','>'].map(q=>`<button type="button" data-sign="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;action=''}else{body=`<div class="fg-math">${common} = ${frac(blank('n','Числитель результата'),p.L)}</div>`}}
+ if(stage==='reduce'){title='Сократи результат';body=`<div class="fg-math">${frac(p.N,p.L)} = ${frac(blank('rn','Числитель сокращённой дроби'),blank('rd','Знаменатель сокращённой дроби'))}</div>`}
+ if(stage==='finish'){title='Пример решён!';body=`<div class="fg-math">${p.op==='<'?`${frac(p.a,p.b)} ${esc(p.compare)} ${frac(p.c,p.d)}`:`${common} = ${frac(p.N,p.L)}${p.g>1?' = '+frac(p.N/p.g,p.L/p.g):''}`}</div><p class="fg-mark">Все шаги выполнены.</p>`;action=solved.size===exercises.length?'Решить пять заданий без подсказок':'Следующий пример →'}
+ host.innerHTML=`<div class="fg-top"><span class="fg-count">Пример ${index+1} из ${exercises.length} · решено ${solved.size}</span><select id="fg-select" aria-label="Выбрать пример">${exercises.map((_,i)=>`<option value="${i}" ${i===index?'selected':''}>Пример ${i+1}${i>=8&&i<=9?' · большие знаменатели':''}</option>`).join('')}</select></div><div class="fg-math fg-expression" aria-label="Исходные дроби">${eq(p)}</div><section class="fg-panel"><p class="fg-stage">${stage==='finish'?'Готово':`Шаг ${step} из ${p.op==='<'?6:p.g>1?7:6}`}</p><h2>${title}</h2>${body}<p id="fg-feedback" class="fg-feedback" role="status" aria-live="polite"></p><div class="fg-actions">${action?`<button type="button" class="primary" id="fg-check">${action}</button>`:''}${stage!=='finish'?`<button type="button" id="fg-help" aria-expanded="${help}">${help?'Скрыть подсказку':'Подсказка'}</button>`:''}</div><p id="fg-hint" class="fg-note" ${help?'':'hidden'}>${nextHint()}</p></section>`;
  for(const [id,v] of Object.entries(draft))if($(id))$(id).value=v;
- host.querySelectorAll('input').forEach(el=>{el.oninput=()=>{draft[el.id.slice(3)]=el.value};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}}});
- $('select').onchange=()=>reset(Number($('select').value));if($('check'))$('check').onclick=check;if($('help'))$('help').onclick=()=>{help=!help;$('hint').hidden=!help;$('help').textContent=help?'Скрыть подсказку':'Подсказка';$('help').setAttribute('aria-expanded',String(help))};
- host.querySelectorAll('[data-prime]').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.prime);choosePrime(n)});host.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.chip);if(chosen.has(i))chosen.delete(i);else chosen.add(i);render();host.querySelector('[data-chip="'+i+'"]').focus()});host.querySelectorAll('[data-pair-side]').forEach(b=>b.onclick=()=>pairClick(Number(b.dataset.pairSide),Number(b.dataset.pairIndex)));host.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>{if(b.dataset.sign!==p.compare){result('Сравни новые числители ещё раз.');return}finish()});
+ host.querySelectorAll('input').forEach(el=>{el.oninput=()=>{draft[el.id.slice(3)]=el.value;if(help)$('hint').textContent=nextHint()};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}}});
+ $('select').onchange=()=>reset(Number($('select').value));if($('check'))$('check').onclick=check;if($('help'))$('help').onclick=()=>{help=!help;$('hint').textContent=nextHint();$('hint').hidden=!help;$('help').textContent=help?'Скрыть подсказку':'Подсказка';$('help').setAttribute('aria-expanded',String(help))};
+ host.querySelectorAll('[data-prime]').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.prime);choosePrime(n)});host.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.chip);if(chosen.has(i))chosen.delete(i);else chosen.add(i);render();host.querySelector('[data-chip="'+i+'"]').focus()});host.querySelectorAll('[data-pair-side]').forEach(b=>b.onclick=()=>pairClick(Number(b.dataset.pairSide),Number(b.dataset.pairIndex)));host.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>{if(b.dataset.sign!==p.compare){result(nextHint());return}finish()});
  if(focus)host.querySelector('input:not([disabled]),[data-sign],#fg-check')?.focus({preventScroll:true});
  }
- function choosePrime(n){if(!prime(n)){result('Нужно простое число.');return}if(rem[side]%n!==0){result(`${rem[side]} не делится на ${n} без остатка.`);return}div=n;draft={};render(true)}
- function pairClick(j,i){if(pairs.some(q=>q[j]===i))return;pending[j]=pending[j]===i?null:i;if(pending.every(x=>x!==null)){if(rows[0][pending[0]]!==rows[1][pending[1]]){pending=[null,null];render();result('Для пары нужны одинаковые простые множители.');return}pairs.push(pending.slice());pending=[null,null]}render();host.querySelector('[data-pair-side="'+j+'"]:not([disabled])')?.focus({preventScroll:true})}
+ function choosePrime(n){if(!prime(n)){result((Number.isInteger(n)?'Нужно простое число. ':'Введи делитель или выбери его кнопкой. ')+nextHint());return}if(rem[side]%n!==0){result(`${rem[side]} не делится на ${n} без остатка. `+nextHint());return}div=n;draft={};help=false;render(true)}
+ function pairClick(j,i){if(pairs.some(q=>q[j]===i))return;pending[j]=pending[j]===i?null:i;if(pending.every(x=>x!==null)){if(rows[0][pending[0]]!==rows[1][pending[1]]){pending=[null,null];render();result('Для пары нужны одинаковые простые множители. '+nextHint());return}pairs.push(pending.slice());pending=[null,null]}render();host.querySelector('[data-pair-side="'+j+'"]:not([disabled])')?.focus({preventScroll:true})}
  function finish(){solved.add(index);advance('finish')}
- function check(){if(stage==='finish'){reset((index+1)%exercises.length);return}if(stage==='factor'){if(div===null){choosePrime(value('div'));return}if(value('quot')!==rem[side]/div){result('Проверь частное: умножь свой ответ на делитель.');return}rows[side].push(div);rem[side]/=div;div=null;draft={};if(rem[side]===1){if(side===0)side=1;else{advance('pair');return}}render(true);return}
- if(stage==='pair'){const left=rows[0].filter((_,i)=>!pairs.some(q=>q[0]===i)),right=rows[1].filter((_,i)=>!pairs.some(q=>q[1]===i));if(left.some(v=>right.includes(v))){result('Ещё остались одинаковые множители в обеих строках.');return}advance('build');return}
- if(stage==='build'){const big=p.b>=p.d?rows[0]:rows[1],small=p.b>=p.d?rows[1]:rows[0],need=missing(big,small).sort((a,b)=>a-b),picked=[...chosen].map(i=>small[i]).sort((a,b)=>a-b);if(need.join(',')!==picked.join(',')){result('Выбери только недостающие множители. Общие второй раз не берём.');return}if(value('lcm')!==p.L){result('Перемножь большее число и выбранные множители.');return}advance('multipliers');return}
- if(stage==='multipliers'){if(value('m')!==p.m||value('k')!==p.k){result('Проверь оба деления общего знаменателя.');return}advance('convert');return}
- if(stage==='convert'){if(value('u')!==p.u||value('v')!==p.v){result('Проверь умножение каждого числителя.');return}advance('operate');return}
- if(stage==='operate'){if(p.op==='<')return;if(value('n')!==p.N){result('Проверь действие над числителями.');return}if(p.g>1)advance('reduce');else finish();return}
- if(stage==='reduce'){if(value('rn')!==p.N/p.g||value('rd')!==p.L/p.g){result('Дробь должна быть равной исходной и несократимой.');return}finish()}}
+ function check(){if(stage==='finish'){
+   const assessment = doc.querySelector('#view-practice [data-route="check"]');
+   if(solved.size === exercises.length && assessment) assessment.click();
+   else reset((index+1)%exercises.length);
+   return;
+ }if(stage==='factor'){if(div===null){choosePrime(value('div'));return}if(value('quot')!==rem[side]/div){result(nextHint());return}rows[side].push(div);rem[side]/=div;div=null;draft={};help=false;if(rem[side]===1){if(side===0)side=1;else{advance('pair');return}}render(true);return}
+ if(stage==='pair'){const left=rows[0].filter((_,i)=>!pairs.some(q=>q[0]===i)),right=rows[1].filter((_,i)=>!pairs.some(q=>q[1]===i));if(left.some(v=>right.includes(v))){result('Одинаковые множители ещё остались. '+nextHint());return}advance('build');return}
+ if(stage==='build'){const big=p.b>=p.d?rows[0]:rows[1],small=p.b>=p.d?rows[1]:rows[0],need=missing(big,small).sort((a,b)=>a-b),picked=[...chosen].map(i=>small[i]).sort((a,b)=>a-b);if(need.join(',')!==picked.join(',')){result(nextHint());return}if(value('lcm')!==p.L){result(nextHint());return}advance('multipliers');return}
+ if(stage==='multipliers'){if(value('m')!==p.m||value('k')!==p.k){result(nextHint());$(value('m')!==p.m?'m':'k').select();return}advance('convert');return}
+ if(stage==='convert'){if(value('u')!==p.u||value('v')!==p.v){result(nextHint());$(value('u')!==p.u?'u':'v').select();return}advance('operate');return}
+ if(stage==='operate'){if(p.op==='<')return;if(value('n')!==p.N){result(nextHint());return}if(p.g>1)advance('reduce');else finish();return}
+ if(stage==='reduce'){if(value('rn')!==p.N/p.g||value('rd')!==p.L/p.g){result(nextHint());return}finish()}}
  reset(0);
 }
 // Turn visible textual fraction notation into stacked notation, without changing source strings or inputs.

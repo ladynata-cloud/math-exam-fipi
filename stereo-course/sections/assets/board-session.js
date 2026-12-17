@@ -87,7 +87,19 @@
             !(recall.variant ? ['', 'N','P','Q'] : ['', 'M','P','Q']).includes(recall.point) ||
             !['','AEFB','BFGC','CGHD','DHEA'].includes(recall.face) ||
             (recall.face && !(recall.variant ? ['N','Q'].includes(recall.point) : recall.point==='P')))) return false;
-        if (!lesson || !fields(w, recall === undefined ? WORK_FIELDS : [...WORK_FIELDS,'recall']) || !BOOLEAN_FIELDS.every(key => typeof w[key] === 'boolean')) return false;
+        const keys = [...WORK_FIELDS];
+        if (recall !== undefined) keys.push('recall');
+        if (w?.interactive !== undefined) {
+          if (w.interactive !== true || w.mode !== 'practice' || w.justBuilt || w.questionApproved !== -1 ||
+              (w.approved !== -1 && !lesson?.steps[w.revealed]?.question)) return false;
+          keys.push('interactive');
+        }
+        if (w?.lineError !== undefined) {
+          const question = lesson && w.interactive && api.lineChoice(lesson,w.revealed);
+          if (!question || !question.options.includes(w.lineError) || w.lineError === question.answer) return false;
+          keys.push('lineError');
+        }
+        if (!lesson || !fields(w, keys) || !BOOLEAN_FIELDS.every(key => typeof w[key] === 'boolean')) return false;
         const count = lesson.steps.length, calculations = (lesson.calculationSteps || []).length;
         if (!['choose', 'study', 'practice'].includes(w.mode) || !integer(w.revealed, 0, count) ||
             !integer(w.viewCount, 0, w.revealed) || !integer(w.calculationRevealed, 0, calculations) ||
@@ -149,8 +161,17 @@
         if (!fields(c, ['query', 'module', 'level', 'origin', 'open']) || !draft(c.query, 200) ||
             !(c.module === '' || modules.has(c.module)) || !['', 'A', 'B', 'C'].includes(c.level) ||
             !['', 'author', 'source'].includes(c.origin) || typeof c.open !== 'boolean') return false;
-        if (!fields(u, ['principleOpen', 'modeOptionsOpen', 'repeatOptionsOpen', 'metadataOpen']) ||
-            !Object.values(u).every(flag => typeof flag === 'boolean')) return false;
+        const flags = ['principleOpen', 'modeOptionsOpen', 'repeatOptionsOpen', 'metadataOpen'];
+        const panels = ['view'];
+        if (!lesson.starter && !lesson.scaffold && (lesson.source || lesson.level || lesson.skill || lesson.skills?.length)) panels.push('info');
+        if (w.interactive && !recall?.open && w.viewCount === w.revealed) panels.push('tools');
+        if (w.interactive && !recall?.open && w.revealed) {
+          panels.push('history');
+          if(w.viewCount === w.revealed) panels.push('why');
+        }
+        if (!fields(u, u?.panels === undefined ? flags : [...flags,'panels']) ||
+            !flags.every(key => typeof u[key] === 'boolean') ||
+            (u.panels !== undefined && !unique(u.panels, panels.length, key => panels.includes(key)))) return false;
         const guidance = lesson.starter || lesson.scaffold;
         if ((u.modeOptionsOpen && (!guidance || w.mode !== 'choose')) ||
             (u.repeatOptionsOpen && (!guidance || w.mode === 'choose')) ||

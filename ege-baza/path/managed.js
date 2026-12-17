@@ -122,7 +122,7 @@
       if (scope === 'step') {
         work.help = true;
         if (correct) { work.answers.push(answer); work.step++; work.done = work.step === task.steps.length; work.draft = ''; state.view.hintText = ''; state.view.feedback = ''; state.view.feedbackKind = ''; render(); showFeedback(work.step === task.steps.length ? (photoTask() ? 'Разбор завершён. Объясни доказательство своими словами; для нового условия выбери похожий урок в маршруте.' : 'Разбор завершён. Для самостоятельной проверки возьми новый вариант.') : 'Верно. Продолжай со следующего шага.', 'good'); document.getElementById('answer')?.focus(); }
-        else showFeedback(root.PathPracticeView.wrongFeedback(task.steps[step], answer, 'Проверь именно этот шаг. ' + task.steps[step].why), 'bad');
+        else showFeedback(root.PathPracticeView.diagnosis?.(task,step,answer)||root.PathPracticeView.wrongFeedback(task.steps[step], answer, 'Проверь именно этот шаг. ' + task.steps[step].why), 'bad');
       } else {
         if (correct) { work.done = true; showFeedback(work.help ? 'Верно. Этот вариант решён после разбора или помощи.' : 'Верно! Ответ принят.', 'good'); }
         else showFeedback(root.PathPracticeView.wrongFeedback(task, answer, 'Пока неверно. Проверь знак, единицы и то, что спрашивается. Можно разобрать этот вариант по шагам.'), 'bad');
@@ -191,12 +191,16 @@
     main.querySelector('[data-geometry-explore]')?.addEventListener('click', () => changeStage(1));
     main.querySelector('[data-geometry-check]')?.addEventListener('click', () => changeStage(3));
     const box = document.getElementById('lesson');
+    const guide=root.PathPracticeView.study?.(task);
     const condition = `<p class="task">${M(task.q)}</p>`;
     const support = task.id === 'practice-pour' && work.stage !== 1 && root.PathStereoFigures?.supports(task)
       ? root.PathStereoFigures.visual(task)
       : root.PathPracticeView.markup(task, work.stage === 1 && ['polygon-build','pre7-lab','grade7-construction'].includes(task.model.kind));
     if (work.stage === 0) {
-      box.innerHTML = `<section class="panel"><h2>Главная идея</h2><p class="lead">${M(meta.idea)}</p><div class="callout"><b>Перед вычислением спроси себя</b><p>Что дано, что неизвестно и какая связь между ними? Какие единицы нужны в ответе?</p></div>${condition}${support}<button id="next" class="primary">Исследовать модель →</button></section>`;
+      if(guide){
+        box.innerHTML=`<section class="panel">${condition}${support}${root.PathPracticeView.entry(task,guide)}<button id="next" class="primary">Исследовать модель →</button></section>`;
+        root.PathPracticeView.bindEntry(box,guide);
+      }else box.innerHTML = `<section class="panel"><h2>Главная идея</h2><p class="lead">${M(meta.idea)}</p><div class="callout"><b>Перед вычислением спроси себя</b><p>Что дано, что неизвестно и какая связь между ними? Какие единицы нужны в ответе?</p></div>${condition}${support}<button id="next" class="primary">Исследовать модель →</button></section>`;
       document.getElementById('next').onclick = () => changeStage(1);
     } else if (work.stage === 1) {
       box.innerHTML = `<section class="panel">${condition}${support}${task.model.expansion ? `<p class="callout">${M(task.model.expansion)}</p>` : ''}<div id="model"></div><button id="next" class="primary">Перейти к решению →</button></section>`;
@@ -219,8 +223,9 @@
       if (finished) document.getElementById('new').onclick = () => newTask();
       else {
         bindAnswer('step');
-        if (state.view.hintText) document.getElementById('hintText').innerHTML = M(task.steps[work.step].why);
-        document.getElementById('hint').onclick = () => { work.help = true; state.view.hintText = task.steps[work.step].why; document.getElementById('hintText').innerHTML = M(state.view.hintText); emit('hint', { level: 1, step: work.step }); };
+        const help=()=>{document.getElementById('hintText').innerHTML = guide?root.PathPracticeView.guidedHint(task,work.step):M(task.steps[work.step].why);};
+        if (state.view.hintText)help();
+        document.getElementById('hint').onclick = () => { work.help = true; state.view.hintText = guide?guide.rows[work.step].ask:task.steps[work.step].why; help(); emit('hint', { level: 1, step: work.step }); };
       }
       const gap = document.getElementById('gap'); gap.open = state.view.gapOpen;
       gap.ontoggle = () => { if (applying || !gap.isConnected || gap.open === state.view.gapOpen) return; state.view.gapOpen = gap.open; emit('navigate', { panel: 'gap', open: gap.open }); };

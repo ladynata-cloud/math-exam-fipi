@@ -151,7 +151,25 @@ const server = http.createServer((req, res) => {
         };
         try {
           await page.goto(origin+'/foundations/fraction-studio.html#ribbon-play');
-          await page.locator('#ribbon-handle').waitFor();
+          const handle = page.locator('#ribbon-handle');
+          await handle.waitFor();
+          if (first === 'correct') {
+            const checkBoundary = async (buttonId, edgeKey, awayKey, boundary, adjacent) => {
+              await handle.press(edgeKey);
+              await handle.press(awayKey);
+              const button = page.locator(buttonId);
+              await button.press('Enter');
+              eq(await button.isDisabled(), true, buttonId + ' disabled at boundary');
+              eq(await handle.evaluate(node => node === document.activeElement), true, 'focus returns to slider');
+              eq(await handle.getAttribute('aria-valuenow'), String(boundary), 'at requested boundary');
+              await page.keyboard.press(awayKey);
+              eq(await handle.getAttribute('aria-valuenow'), String(adjacent), 'arrow reverses immediately');
+            };
+            const maximum = Number(await handle.getAttribute('aria-valuemax'));
+            await checkBoundary('#ribbon-left', 'Home', 'ArrowRight', 0, 1);
+            await checkBoundary('#ribbon-right', 'End', 'ArrowLeft', maximum, maximum - 1);
+            await handle.press('End');
+          }
           await page.locator('#ribbon-left').click();
           await page.locator('#ribbon-next').click();
           for(let i=0;i<3;i++) await page.locator('#ribbon-right').click();
@@ -193,6 +211,118 @@ const server = http.createServer((req, res) => {
           evidence.ribbonFirstAttempt.push({viewport,first,checks,nativeReload:true});
         } finally {await context.close();}
       }
+    }
+    // Verify that visiting the demonstration is not a new independent attempt.
+    for (const viewport of [{width:320,height:820},{width:390,height:844},{width:768,height:946},{width:1280,height:900}]) {
+      const {context,page}=await open(viewport);
+      const find=s=>page.locator(s);
+      const click=s=>find(s).click();
+      const caption=async(id,re)=>assert.match(await find(id).innerText(),re);
+      const noOverflow=async name=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'fraction layout '+name+' '+viewport.width);
+      const fillRibbon=async answer=>{
+        await find('#ribbon-value').fill(answer);
+        await click('#ribbon-answer button');
+      };
+      try {
+        const url=origin+'/foundations/fraction-studio.html';
+        await page.goto(url+'#ribbon-play');
+        await find('#ribbon-handle').press('ArrowLeft');
+        await click('#ribbon-next');
+        for(let i=0;i<3;i++)await find('#ribbon-handle').press('ArrowRight');
+        await fillRibbon('5/0');
+        await caption('#ribbon-result',/ноль делить/);
+        await fillRibbon('2/12');
+        await caption('#ribbon-result',/Лент две/);
+        await noOverflow('hint');
+        await click('#scene-initial [onclick="startProblem()"]');
+        await click('[onclick="selectDivisor(6, event)"]');
+        await click('[onclick="confirmDivisor()"]');
+        await click('#composeButton');
+        await find('#ribbon-handle').press('ArrowLeft');
+        await page.reload();
+        await click('#ribbon-next');
+        assert.equal(await find('#ribbon-value').inputValue(),'2/12');
+        await fillRibbon('10/24');
+        await caption('#ribbon-result',/После исправления/);
+        await click('#scene-initial [onclick="startProblem()"]');
+        await find('#customDivisor').fill('18');
+        await click('[onclick="confirmDivisor()"]');
+        await click('#composeButton');
+        assert.equal(await find('#composeCanvas').isVisible(),true);
+        await find('#ribbon-handle').press('ArrowLeft');
+        await click('#ribbon-next');
+        assert.equal(await find('#composeCanvas').isVisible(),false);
+        assert.equal(await find('#addGreen').isVisible(),false);
+        await caption('#ribbon-caption',/1\/12/);
+        await caption('#ribbon-result',/После исправления/);
+        await click('#ribbon-extra button');
+        await caption('#transfer-format',/десятичной/);
+        assert.equal(await find('#answer-model').isVisible(),false);
+        assert.equal(await find('#answerInput').inputValue(),'');
+        await find('#answerInput').fill('1/2');
+        await find('#answerInput').press('Enter');
+        await click('#answerHelp');
+        await find('#answerInput').fill('0,75');await page.reload();
+        assert.equal(await find('#answerInput').inputValue(),'0,75');
+        assert.equal(await find('#answer-model').isVisible(),true);
+        assert.equal(await find('#nextTransfer').isVisible(),false);
+        await find('#answerInput').press('Enter');
+        await caption('#feedback-answer',/с подсказкой/);
+        await click('#nextTransfer');
+        assert.ok(!(await find('#transfer-format').innerText()).includes('десятич'));
+        assert.equal(await find('#answer-model').isVisible(),false);
+        await find('#answerInput').fill('6/12');
+        await page.goto('about:blank');
+        await page.goto(url+'#ribbon-play');
+        await find('#ribbon-value').fill('10/24');
+        await page.reload();
+        await find('#ribbon-answer').waitFor();
+        assert.equal(await find('#answerInput').isVisible(),false);
+        await click('#ribbon-answer button');
+        await click('#ribbon-extra button');
+        await click('#nextTransfer');
+        assert.equal(await find('#answerInput').inputValue(),'6/12');
+        await find('#answerInput').fill('14/24');
+        await find('#answerInput').press('Enter');
+        await caption('#feedback-answer',/Первый ответ был верным/);
+        await click('#transfer-done a');
+        await find('#park-value').waitFor();
+        await caption('#studio-title',/Задача о парке/);
+        assert.equal(await find('#park-explain').isVisible(),false);
+        assert.equal(await find('#park-help').isVisible(),false);
+        assert.ok(!(await find('#ribbon-park').innerText()).includes('13/18'));
+        await click('#park-form button');
+        assert.equal(await find('#park-help').isVisible(),false);
+        await find('#park-value').fill('5/18');await click('#park-form button');
+        await caption('#park-status',/уже привели в порядок/);
+        await click('#park-help');
+        await page.reload();
+        await find('#park-hint').waitFor();
+        assert.equal(await find('#park-value').inputValue(),'5/18');
+        for(const [value,reason] of [['13/15',/15 клеток/],['5/6',/после понедельника/],['-8\/-9',/только вторник/],['1',/целым парком/],['0',/ноль/]]) {
+          await find('#park-value').fill(value);await click('#park-form button');
+          await caption('#park-status',reason);
+          assert.equal(await find('#park-explain').isVisible(),false);
+        }
+        await find('#park-value').fill('0,7222222222222222');await click('#park-form button');
+        assert.equal(await find('#park-explain').isVisible(),false);
+        await find('#park-value').fill('26/36');await click('#park-form button');
+        await caption('#park-status',/с подсказкой/);
+        assert.equal(await find('#park-grid span').count(),18);
+        await noOverflow('park');
+        await click('#ribbon-park a[href="#ribbon-play"]');
+        await find('#ribbon-answer').waitFor();
+        await caption('#ribbon-result',/После исправления/);
+        await click('[onclick="restart()"]');
+        await page.goto(url+'#ribbon-park');
+        await find('#park-value').waitFor();
+        assert.equal(await find('#park-value').inputValue(),'');
+        assert.equal(await find('#park-hint').isVisible(),false);
+        await find('#park-value').fill('13/18');
+        await click('#park-form button');
+        await caption('#park-status',/Первый ответ был верным/);
+        console.log('RIBBON_PARK_CHECKED',viewport.width);
+      } finally {await context.close()}
     }
     console.log('PUBLIC_HOME_REGRESSIONS_PASS', JSON.stringify(evidence));
   } finally {

@@ -18,11 +18,15 @@
     },
     "assets/style.css": {
       "beforeSha256": "2cd55ecb80028ae9160028c59bf5120047801e9d05a1f86a885d2abb0d0b577b",
-      "afterSha256": "b7f5ef3408a2cd8c0fe82ba33f5a3bddc076b6b7bd6dd5f5424f6f9406dedee5",
+      "afterSha256": "998b1180d34534b6011d48813aa0c1db660cec6ca922a7960e90e22da0ee4e59",
       "changes": [
         {
           "before": "",
           "after": "\n/* #384: reserve the first viewport for the complete problem and its drawing.\n   Viewer widths, zoom, SVG minimum heights and label sizing stay unchanged. */\n.course-nav:has(+ #textbook-app .textbook-lesson-header){padding-block:.35rem;gap:.2rem 1.5rem}\n.textbook-lesson-header{margin:.35rem 0 .65rem}\n.textbook-lesson-header>button{padding:.4rem .7rem}\n.textbook-lesson-header h1{font-size:1.4rem;margin:.45rem 0 0;line-height:1.25}\n.textbook-lesson-header+.textbook-layout .textbook-main{padding-top:.65rem}\n.textbook-problem>.textbook-condition{margin:0 0 .6rem}\n.textbook-problem>ul{margin:.4rem 0 .6rem;padding-left:1.25rem}\n.textbook-problem li{margin:.35rem 0}\n.textbook-problem>.textbook-goal{margin:.5rem 0 .6rem}\n.textbook-problem+[data-main-model]{margin-top:.35rem}\n.textbook-source .lesson-permalink{margin:0 0 .5rem}\n.textbook-layout [data-main-model] .planar-viewer{display:flex;flex-direction:column}\n.textbook-layout [data-main-model] .planar-viewport{order:-1;max-height:none}\n.textbook-layout [data-main-model] .planar-tools{border-top:1px solid #dce7df;border-bottom:0}\n/* At requested zoom, retain the original inner scroll area. */\n.textbook-layout [data-main-model] .planar-viewer:not(:fullscreen):not(.planar-expanded):has(.planar-tools button[aria-label=\"Уменьшить чертёж\"]:enabled) .planar-viewport{max-height:70vh}\n@media(min-width:851px){\n .textbook-lesson-header{display:flex;align-items:flex-start;gap:.8rem}\n .textbook-lesson-header>button{flex-shrink:0}\n .textbook-lesson-header h1{margin:.3rem 0 0;flex:1}\n}\n"
+        },
+        {
+          "before": ".course-nav:has(+ #textbook-app .textbook-lesson-header)",
+          "after": ".course-nav:has(~ #textbook-app .textbook-lesson-header)"
         }
       ]
     }

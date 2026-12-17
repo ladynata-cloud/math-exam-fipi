@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/pedagogam/workshop.css?v=20261215">
 </head>
 <body>
 
@@ -39,15 +40,60 @@
   </div>
 </header>
 
+<main class="workshop-school">
 <section class="hero">
   <div class="container">
     <div class="hero-inner">
-      <h1>Педагогам</h1>
-      <p class="lead">
-        Готовые задания для урока, ответы для проверки и тренажёры для работы
-        над ошибками. Материалы можно распечатать или открыть на экране.
-      </p>
-      <p><a class="btn" style="background:#246246" href="/pedagogam/raboty/">Самостоятельные и контрольные · PDF</a></p><p><a href="#materialy">Рабочие листы и другие материалы для урока</a></p>
+      <div class="teaching-lead">
+      <div>
+        <p class="work-label">Учителю математики</p>
+        <h1>Цифровая мастерская учителя</h1>
+        <p class="work-intro">Что нужно для следующего урока?</p>
+      </div>
+      <div class="work-search"></div>
+      </div>
+      <nav class="work-map" aria-label="Задачи учителя">
+        <a href="#materialy"><span>Подобрать задания</span><small>Листы с ответами и работы по учебникам</small></a>
+        <a href="#lesson-board"><span>Провести урок</span><small>Один ученик или группа, доска и тренажёр</small></a>
+        <a href="#teacher-workshop"><span>Создать тренажёр</span><small>С нуля или по образцу, без опыта программирования</small></a>
+        <a href="/articles/pedagogicheskiy-webcoding/"><span>Изучить методику</span><small>Как превратить ошибку ученика в упражнение</small></a>
+      </nav>
+      <section id="teacher-workshop" aria-labelledby="workshop-title">
+        <p class="kicker">Педагогический веб-кодинг · бесплатно</p>
+        <h2 id="workshop-title">Давайте создавать тренажёры!</h2>
+        <p class="lead"><strong>Вы умеете учить. Нейросеть поможет воплотить ваши педагогические идеи.</strong></p>
+        <p>От идеи в тетради до собственного интерактивного задания. Опыт программирования не нужен.</p>
+        <h3 id="school-title">Школа создания интерактивных тренажёров</h3>
+        <p>В курсе с DeepSeek десять коротких уроков. Выберите один из двух путей и проверьте результат на примерах.</p>
+        <div class="work-steps">
+          <article>
+            <span class="kicker">Путь А · с нуля</span>
+            <h3>Создаём свой тренажёр</h3>
+            <p>Выберите одно действие и типичную ошибку. В первом уроке составьте задание для нейросети.</p>
+            <a class="btn" href="/pedagogam/deepseek/#start-a">Создать первый тренажёр →</a>
+          </article>
+          <article>
+            <span class="kicker">Путь Б · адаптация</span>
+            <h3>Переделываем готовый тренажёр</h3>
+            <p>Скачайте образец. Чтобы изменить его, приложите к запросу сам файл HTML или его текст. Данные учеников не нужны.</p>
+            <a class="btn" href="/pedagogam/deepseek/#start-b">Научиться адаптировать →</a>
+          </article>
+        </div>
+        <div class="work-try"><div><strong>Попробуйте за минуту</strong><p>Ученик округлил 12,46 до десятых и получил 12,4. Что подсказать, чтобы он сам заметил ошибку?</p></div><a href="/pedagogam/deepseek/#hint-lab">Проверить свою подсказку →</a></div>
+        <p><a href="/pedagogam/deepseek/">Вся программа курса</a> · <a href="/pedagogam/50-trenazherov/">Выбрать готовый образец</a></p>
+        <details><summary>Приглашение Натальи Михайловны</summary>
+          <p>Представьте: ещё вчера у вас была только идея интересного задания, рисунок в тетради или набросок объяснения. А сегодня — собственный интерактивный тренажёр, который помогает ребёнку понять сложную тему.</p>
+          <p>Приглашаю вас в бесплатную цифровую мастерскую MathExam. Здесь мы будем учиться создавать, изменять и совершенствовать интерактивные учебные материалы с помощью нейросетей, собирать личные библиотеки тренажёров и создавать собственные образовательные сайты.</p>
+          <p>Попробуйте. Творите. Экспериментируйте. Делитесь своими открытиями с коллегами.</p>
+          <p>С теплом к коллегам,<br>Наталья Михайловна, автор MathExam.</p>
+        </details>
+        <p><strong>Свобода творчества — право учителя.</strong></p>
+        <p>MathExam — независимый образовательный проект, не связан с компанией DeepSeek и не действует от её имени.</p>
+      </section>
+      <h2>Готовые материалы для вашей работы</h2>
+      <p class="lead">Готовые задания для урока, ответы для проверки и тренажёры для работы над ошибками. Материалы можно распечатать или открыть на экране.</p>
+      <p><a class="btn" style="background:#246246;white-space:normal" href="/pedagogam/raboty/">Самостоятельные и контрольные · PDF</a></p>
+      <p><a href="#materialy">Рабочие листы и другие материалы для урока</a> · <a href="/pedagogam/kak-skachat-i-adaptirovat-trenazher/">Как скачать HTML и промпты</a></p>
       <p id="slozhnye-zadachi"><strong>Что открыть на уроке ОГЭ или ЕГЭ?</strong>
         Выберите задачу в <a href="/exam-lab/">Школе решения сложных задач</a>
         и предложите ученику записать свой первый ход. Если начать трудно,
@@ -89,6 +135,22 @@
 </section>
 
 <!-- textbook-works:start -->
+<section class="section" id="lesson-board" aria-labelledby="board-title">
+  <div class="container">
+    <p class="work-label">Провести урок</p>
+    <h2 id="board-title">Дайте ученику сделать первый ход</h2>
+    <div class="work-steps">
+      <article><h3>С одним учеником</h3>
+        <p>Выберите на доске тренажёр. Сначала попросите ученика показать первый шаг и объяснить его. Если нужна подсказка, укажите одно действие.</p>
+        <a href="/trainers/trainer-board.html">Открыть доску с тренажёром →</a></article>
+      <article><h3>С группой</h3>
+        <p>Подготовьте задание до приглашения участников. Сначала дайте каждому время на решение. Затем сравните два разных хода на общей доске.</p>
+        <a href="/trainers/group-board.html">Перейти к групповой доске →</a></article>
+    </div>
+    <p>К следующей встрече предложите <a href="/pedagogam/materialy/pervyi-hod-i-dokazatelstvo/">новую задачу для самостоятельной проверки</a>.</p>
+  </div>
+</section>
+
 <section class="section" id="raboty"><div class="container">
 <h2>Самостоятельные и контрольные по учебникам</h2>
 <p>Математика 5–6 классов, алгебра и геометрия 7–11 классов, вероятность и статистика. Четыре равноценных варианта каждой работы: небольшие числа и базовые задания.</p>
@@ -113,6 +175,7 @@
 <!-- ready-materials:start -->
 <section class="section alt" id="materialy"><div class="container">
 <h2>Готовые материалы для урока</h2>
+<p class="work-crosslink"><a href="/pedagogam/raboty/#search">Выбрать контрольную по классу и учебнику →</a></p>
 <p>Выберите тему, распечатайте задания и после проверки дайте ученику подходящую тренировку. В каждом комплекте — два варианта, отдельные ответы, критерии проверки и рекомендации по работе с ошибками.</p>
 <p><strong>5 комплектов · 64 задания · бесплатно и без регистрации.</strong> На страницах есть версия для просмотра, печати и скачивания в HTML. Её можно адаптировать под свой класс.</p>
 <div class="entry-grid"><article class="entry"><span class="kicker">5–7 классы · 15–20 минут</span><h3><a href="/pedagogam/materialy/diagnostika-vychisleniy/">Диагностика вычислений</a></h3><p>Восемь коротких заданий помогут увидеть, какой вычислительный шаг стоит повторить. Это проверка отдельных навыков, а не итоговая оценка по математике.</p><p class="byline">Диагностика · 2 варианта · ответы отдельно</p><a class="go" href="/pedagogam/materialy/diagnostika-vychisleniy/">Открыть комплект →</a><p><a href="/pedagogam/materialy/diagnostika-vychisleniy/zadaniya.pdf" download>Задания PDF</a> · <a href="/pedagogam/materialy/diagnostika-vychisleniy/otvety.pdf" download>Ответы PDF</a></p></article><article class="entry"><span class="kicker">5–6 классы · 20–25 минут</span><h3><a href="/pedagogam/materialy/obyknovennye-drobi/">Дроби без путаницы</a></h3><p>От смысла доли к сравнению, сложению и вычитанию дробей. В конце — объяснение чужой ошибки и небольшая задача.</p><p class="byline">Рабочий лист · 2 варианта · ответы отдельно</p><a class="go" href="/pedagogam/materialy/obyknovennye-drobi/">Открыть комплект →</a><p><a href="/pedagogam/materialy/obyknovennye-drobi/zadaniya.pdf" download>Задания PDF</a> · <a href="/pedagogam/materialy/obyknovennye-drobi/otvety.pdf" download>Ответы PDF</a></p></article><article class="entry"><span class="kicker">6–9 классы · 20–25 минут</span><h3><a href="/pedagogam/materialy/procenty/">Проценты и целое</a></h3><p>Три основных вопроса: найти часть, найти целое и узнать процент. Затем — скидка и последовательное изменение цены.</p><p class="byline">Самостоятельная работа · 2 варианта · ответы отдельно</p><a class="go" href="/pedagogam/materialy/procenty/">Открыть комплект →</a><p><a href="/pedagogam/materialy/procenty/zadaniya.pdf" download>Задания PDF</a> · <a href="/pedagogam/materialy/procenty/otvety.pdf" download>Ответы PDF</a></p></article><article class="entry"><span class="kicker">6–7 классы · 20–25 минут</span><h3><a href="/pedagogam/materialy/lineynye-uravneniya/">Линейные уравнения по шагам</a></h3><p>Обратное действие, скобки, неизвестные в обеих частях и проверка корня. Задания №1–5 можно выдавать отдельно как короткие карточки.</p><p class="byline">Карточки и работа над ошибками · 2 варианта · ответы отдельно</p><a class="go" href="/pedagogam/materialy/lineynye-uravneniya/">Открыть комплект →</a><p><a href="/pedagogam/materialy/lineynye-uravneniya/zadaniya.pdf" download>Задания PDF</a> · <a href="/pedagogam/materialy/lineynye-uravneniya/otvety.pdf" download>Ответы PDF</a></p></article><article class="entry"><span class="kicker">7 класс · 30–35 минут</span><h3><a href="/pedagogam/materialy/ravenstvo-treugolnikov/">Учимся доказывать равенство треугольников</a></h3><p>Три признака равенства, соответствие вершин и переход от равенства треугольников к равенству их элементов. Каждый вариант занимает два листа.</p><p class="byline">Геометрический практикум · 2 варианта · ответы отдельно</p><a class="go" href="/pedagogam/materialy/ravenstvo-treugolnikov/">Открыть комплект →</a><p><a href="/pedagogam/materialy/ravenstvo-treugolnikov/zadaniya.pdf" download>Задания PDF</a> · <a href="/pedagogam/materialy/ravenstvo-treugolnikov/otvety.pdf" download>Ответы PDF</a></p></article></div>
@@ -215,6 +278,7 @@
 <section class="section alt">
   <div class="container">
     <h2>Скачивайте и адаптируйте</h2>
+    <p><a class="btn" href="/pedagogam/deepseek/">Бесплатный курс: создаём тренажёры с DeepSeek</a> · 10 коротких уроков, от первого HTML до собственной версии MathExam.</p>
     <div class="entry-grid">
       <article class="entry">
         <span class="kicker">открытая библиотека</span>
@@ -280,6 +344,7 @@
   </div>
 </section>
 
+</main>
 <footer class="site-footer">
   <div class="container">
     <div>

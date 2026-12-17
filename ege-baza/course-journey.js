@@ -66,6 +66,8 @@
       (value.model === null || plain(value.model) && JSON.stringify(value.model).length <= 16000);
   }
   const roundVersionValid = (value, id) => value.roundVersion === undefined || id === 'round' && value.roundVersion === 2;
+  const savedTask = (id, seed, owner) => root.PathData.replayTask
+    ? root.PathData.replayTask(id, seed, owner.bankVersion) : root.PathData.task(id, seed);
   function lessonValid(value, id) {
     if (!plain(value) || !roundVersionValid(value, id) || !integer(value.seed) || !integer(value.stage, 4) || !integer(value.step, 20) || !integer(value.independent) || !integer(value.guided) ||
       !string(value.note) || !string(value.draft) || typeof value.help !== 'boolean' || typeof value.attempted !== 'boolean' ||
@@ -73,7 +75,7 @@
     try {
       // The writer keeps done/checks when a pupil edits the input after success.
       // This editable draft is not the historical answer that earned the count.
-      const task = value.roundVersion === 2 ? root.PathData.roundPractice(value.seed) : root.PathData.task(id, value.seed);
+      const task = value.roundVersion === 2 ? root.PathData.roundPractice(value.seed) : savedTask(id, value.seed, value);
       return value.step <= task.steps.length;
     } catch (error) { return false; }
   }
@@ -121,7 +123,7 @@
     return run.answers.every((answer, index) => {
       if (!plain(answer) || answer.id !== run.ids[index] || answer.seed !== run.seed + index || !string(answer.value) || typeof answer.correct !== 'boolean' ||
         answer.previouslySeen !== undefined && typeof answer.previouslySeen !== 'boolean' || answer.skipped !== undefined && typeof answer.skipped !== 'boolean') return false;
-      try { return answer.correct === (answer.value.trim() !== '' && root.PathData.correct(root.PathData.task(answer.id, answer.seed), answer.value)); }
+      try { return answer.correct === (answer.value.trim() !== '' && root.PathData.correct(savedTask(answer.id, answer.seed, run), answer.value)); }
       catch (error) { return false; }
     });
   }
@@ -241,7 +243,13 @@
     const pendingLine = lines.find(line => line.next.kind === 'resume');
     const reviewLine = lines.find(line => line.next.kind === 'review');
     const learnedLine = lines.slice(0, 6).find(line => line.items.some(item => item.started === true));
-    const recommendation = activeCheck || oldCheck || pendingLine?.next || reviewLine?.next || unfinishedLine?.next || learnedLine?.next || lines[0].next;
+    const latest = runs.at(-1);
+    const missed = canResume && !checksUnknown && latest
+      ? latest.answers.findIndex(answer => !answer.skipped && !answer.correct && !answer.corrected) : -1;
+    const issue = missed>=0 && lines.flatMap(line=>line.items).find(item=>item.id===latest.answers[missed].id);
+    const correction = issue && {href:checkHref('review='+(missed+1)), title:issue.title, label:'Исправить в том же условии',
+      reason:'В последней работе возникла трудность в №'+(missed+1)+'. Условие и твой ответ сохранены.',kind:'review'};
+    const recommendation = activeCheck || oldCheck || correction || pendingLine?.next || reviewLine?.next || unfinishedLine?.next || learnedLine?.next || lines[0].next;
     return { status: sourceStatus(Object.values(sources).map(value => value.status)), lines, recommendation,
       sources: Object.fromEntries(Object.entries(sources).map(([key, value]) => [key, { status: value.status,
         ...(key === 'path' ? { resumeCompatible: canResume, resumeStatus: compatibility === 'compatible' && !canResume ? 'unverified' : compatibility } : {}) }])),

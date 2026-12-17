@@ -69,6 +69,85 @@ test('task21: all 11 types keep exact current data in optional help and leave sa
  }finally{t.close();}
 });
 
+test('task21: the Learn road model follows the worked example, including the next one',async()=>{
+ const t=await boot(21);
+ try{
+  t.d.querySelector('[data-mode="learn"]').click();
+  const content=t.d.querySelector('#content');
+  function checkExample(){
+   const statement=content.querySelector('[data-slot="stmt"]');
+   const [stop,distance,speedA,speedB]=[...statement.querySelectorAll('b')].map(el=>parseInt(el.textContent,10));
+   const model=content.querySelector('.vizcard');
+   assert(model.querySelector('.vizsub').textContent.includes('стоит '+stop+' мин;'),'the stop in the model matches the statement');
+   assert([...model.querySelectorAll('svg text')].some(label=>label.textContent===distance+' км'),'the model uses the same road length');
+   const slider=model.querySelector('input[type=range]');
+   const hours=Number(slider.max);
+   assert.equal(60*distance+speedA*stop,60*(speedA+speedB)*hours,'meeting time includes the first rider’s stop');
+   slider.value=slider.max;
+   slider.dispatchEvent(new t.w.Event('input'));
+   const fromB=hours*speedB;
+   assert.equal(model.querySelector('.vcap').textContent,'Встретились: '+fromB+' км от B ('+(distance-fromB)+' км от A).');
+   return statement.textContent;
+  }
+  const first=checkExample();
+  const demo=content.querySelector('[data-slot="stmt"]').parentElement;
+  byText(demo,'Показать').click();
+  const next=byText(demo,'Ещё пример этой темы →');
+  assert(visible(next));
+  next.click();
+  assert.notEqual(checkExample(),first);
+  assert.deepEqual(t.errors,[]);
+ }finally{t.close();}
+});
+
+test('task21: either meeting method works, including a first-rider stop and both answer cities',async()=>{
+ const t=await boot(21);
+ try{
+  const m=t.w.__T.MODULES[0],generate=m.gen.bind(m);
+  // Run transitions synchronously, as the native shared-room view does.
+  t.w.OgeCourseSharedMode=true;
+  const help=t.d.getElementById('content');
+  const active=()=>help.querySelector('.stepcard.active');
+  const option=text=>[...active().querySelectorAll('.opt')].find(o=>o.textContent.startsWith(text));
+  function number(value){
+   const card=active();card.querySelector('input').value=String(value);byText(card,'Проверить').click();
+   assert(card.querySelector('.af.ok'));
+  }
+  for(const askSecond of [false,true]){
+   // 156 km, first rider 20 km/h with a 48 min stop, second 23 km/h.
+   const values=[12.5/13,11.5/24,0.35,0.625,askSecond?0.25:0.75];
+   t.w.Math.random=()=>values.shift()??0.5;
+   const p=generate();
+   assert.equal(p.D,156);assert.equal(p.tau,48);assert.equal(p.viz.T,4);
+   m.gen=()=>p;
+   t.d.querySelector('.chip[data-idx="0"]').click();
+   byText(t.d,'Хочешь подсказку?').click();
+   option('Через время').click();
+   assert.match(active().textContent,/в движении/);
+   option('t +').click();assert.match(active().querySelector('.whyline').textContent,/Остановка/);
+   option('t −').click();
+   assert.equal(active().querySelector('table tr:nth-child(1) td')?.textContent,'20');
+   option('20t').click();assert.match(active().querySelector('.whyline').textContent,/Первый/);
+   option('20·(t −').click();
+   number(4);
+   assert.match(active().textContent,askSecond?/второго/:/первого/);
+   const card=active();card.querySelector('input').value='4';byText(card,'Проверить').click();
+   assert(card.querySelector('.af.bad'));assert.match(card.textContent,/скорость/);
+   number(askSecond?92:64);
+   assert(!active());assert(help.querySelector('.stepdone-msg'));
+   assert.equal(t.w.__T.progTotal(),0);
+   t.d.querySelector('[data-mode="steps"]').click();
+   option('Через расстояние').click();
+   assert.match(active().textContent,/перевести 48 мин/);
+   const fraction=[...active().querySelectorAll('.opt')].find(o=>
+    o.querySelector('.frn').textContent==='48' && o.querySelector('.frd').textContent==='60');
+   fraction.click();
+   assert(active().querySelector('table .tslot'));
+  }
+  assert.deepEqual(t.errors,[]);
+ }finally{t.close();}
+});
+
 test('task21: 11 synthetic learners solve every type, and answers revealed never earn independent credit',async()=>{
  const t=await boot(21);try{
   for(let i=0;i<11;i++){

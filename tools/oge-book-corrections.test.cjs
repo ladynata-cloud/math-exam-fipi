@@ -116,3 +116,17 @@ test('preservation normalization rejects rollback, duplicates and any unrelated 
     }
   }
 });
+
+test('order of operations keeps exact numeric input in the classroom and rejects malformed values', () => {
+  for (let i=1;i<=240;i++) {
+    const {task,answerEqual} = bank['order-of-operations'](i);
+    const n = task.answer;
+    assert(Number.isInteger(n));
+    for (const v of [String(n),n+',00',(n*3)+' / 3']) assert(answerEqual(v,n),String(v));
+    for (const v of ['0/0','1/0',n+'.0000000001','0 '+n,'',n+'abc']) assert(!answerEqual(v,n),String(v));
+  }
+  const {original,current} = require('../scripts/oge-book-edition/number-input.json')['trainers/oge-basics/order-of-operations.html'].changes[0];
+  const source=read(bankFile);
+  for (const value of [original,current+current,current.replace('BigInt','Number')])
+    assert.throws(()=>restoreHistoricalBytes(bankFile,source.replace(current,()=>value)),{name:'AssertionError'});
+});

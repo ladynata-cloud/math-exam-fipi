@@ -27,6 +27,16 @@ async function action(a,b,run){const before=JSON.stringify(await state(a));await
  await action(a,b,()=>a.locator('#answer').fill('1'));await action(a,b,()=>a.locator('#check').click());assert(await a.locator('#hint').isHidden());
  await action(a,b,()=>a.locator('#check').click());assert(await b.locator('#hint').isVisible());await action(a,b,()=>a.locator('#hint').click());
  await action(a,b,()=>a.locator('#notes').fill('37 % = 37/100'));await action(a,b,()=>a.locator('#rules > summary').click());
+ // Both participants receive the same diagnosis from their matching source data.
+ await action(a,b,()=>a.locator('#task').selectOption(D.tasks[5].id));
+ await action(a,b,()=>a.locator('#answer').fill('270'));
+ await action(a,b,()=>a.locator('#check').click());
+ assert.match(await b.locator('#feedback').innerText(),/израсходовали/);
+ await action(a,b,()=>a.locator('#answer').fill('180'));
+ await action(a,b,()=>a.locator('#check').click());
+ assert.match(await b.locator('#feedback').innerText(),/после исправления/);
+ await action(a,b,()=>a.locator('#repeat').click());
+ await action(a,b,()=>a.locator('#task').selectOption(D.tasks[0].id));
  const expected=[['37/100','0,37'],['3,4','85'],['0,75','75'],['4','400'],['0,2','20'],['40','4,5','180'],['5','500'],['6','0,02','2']];
  for(let i=0;i<D.tasks.length;i++){
   if(i)await action(a,b,()=>a.locator('#task').selectOption(D.tasks[i].id));assert.equal(await b.locator('#condition').innerHTML(),await b.evaluate(prompt=>TextbookMath.fmt(prompt),D.tasks[i].prompt));
@@ -44,6 +54,16 @@ async function action(a,b,run){const before=JSON.stringify(await state(a));await
  for(const width of [320,390,1280]){
   await mobile.setViewportSize({width,height:900});await mobile.goto(origin+'/trainers/vilenkin6-percent/index.html?task='+D.tasks[4].id);await mobile.locator('#workspace').waitFor({state:'visible'});
   assert(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));const condition=await mobile.locator('#condition').boundingBox();assert(condition.y+condition.height<900);
+  await mobile.locator('#answer').fill('0,2');
+  await mobile.locator('#check').click();
+  assert.match(await mobile.locator('#feedback').innerText(),/доля экспонатов/);
+  await mobile.locator('#answer').fill('20');
+  await mobile.locator('#check').click();
+  assert.match(await mobile.locator('#feedback').innerText(),/после исправления/);
+  await mobile.locator('#repeat').click();
+  await mobile.locator('#answer').fill('20');
+  await mobile.locator('#check').click();
+  assert.match(await mobile.locator('#feedback').innerText(),/с первой проверки/);
   if(process.env.PERCENT_SCREENSHOT_DIR){fs.mkdirSync(process.env.PERCENT_SCREENSHOT_DIR,{recursive:true});await mobile.screenshot({path:path.join(process.env.PERCENT_SCREENSHOT_DIR,'percent-'+width+'.png')});}
  }
  assert.deepEqual(errors,[]);console.log('VILENKIN6_PERCENT_BOARD_OK: 8 exact source tasks, 18 steps, real paired Socket.IO boards, hints, notes, rules, reverse control, ink, reload, no personal progress writes, 320/390/1280 layout');

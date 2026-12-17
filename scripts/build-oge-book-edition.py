@@ -56,6 +56,9 @@ REMOVED = {
     "assets/assistant/widget.css",
     "assets/oge-fractions-return.js",
     "trainers/oge-basics/fraction-strips.js",
+    # Only on the live site. Restore the paired HTML before dependency collection.
+    "trainers/oge-basics/decimal-practice.js",
+    "assets/oge-reader-page.js", "assets/oge-reader-page.css",
     # Live prerequisite detours may leave the fixed inventory. They are public
     # navigation, like the navigator above; the original in-trainer help stays.
     "trainers/oge-basics/skill-support.js",
@@ -170,7 +173,9 @@ def restore_book_home_hero(text):
     return text
 
 
-PUBLIC_PICKER_ASSETS = ('<link rel="stylesheet" href="/assets/home-topic-picker.css?v=20261201">\n'
+PUBLIC_PICKER_LEGACY_ASSETS = ('<link rel="stylesheet" href="/assets/home-topic-picker.css?v=20261201">\n'
+                               '<script defer src="/assets/home-topic-picker.js?v=20261204"></script>\n')
+PUBLIC_PICKER_ASSETS = ('<link rel="stylesheet" href="/assets/home-topic-picker.css?v=20261204">\n'
                         '<script defer src="/assets/home-topic-picker.js?v=20261204"></script>\n')
 PUBLIC_PICKER_MENU = '<a href="/trainers/" data-home-view>Все тренажёры</a>'
 PUBLIC_PICKER_VIEWER = '''<section id="home-viewer" class="home-viewer" aria-labelledby="home-view-title" hidden>
@@ -189,7 +194,30 @@ PUBLIC_PICKER_VIEWER = '''<section id="home-viewer" class="home-viewer" aria-lab
 '''
 PUBLIC_PICKER_START = '<div class="container home-picker" id="home-picker">\n'
 PUBLIC_PICKER_END = '<nav aria-label="Семье и учителю"><a href="/lessons/">Семьям</a><a href="/pedagogam/">Педагогам</a></nav>\n  </div>\n</div>\n'
-PUBLIC_PICKER_SHA = '122bfe2feb138feb9540212bdf2c1ce20ca5783ecc69d3e14f657a99c69fbab4'
+PUBLIC_PICKER_LEGACY_SHA = '122bfe2feb138feb9540212bdf2c1ce20ca5783ecc69d3e14f657a99c69fbab4'
+PUBLIC_PICKER_SHA = '83b7bdcdf3281381bb93b4308e8a9484bf06fd9789d3f27fac60ed1908ad1e31'
+PUBLIC_PERCENT_PICKER_SHA = 'd2a6fcdb286c03adafa37f11a5364f60ada53c3888e585a81954a5af6ea6a2d6'
+PUBLIC_PERCENT_ROW = '        <li><a href="/trainers/prosto-procenty-6.html" style="display:block;padding:.9rem 1rem;border:1px solid var(--picker-line);border-radius:1rem;background:#fff;color:var(--picker-ink);text-decoration:none"><span class="lesson-title">Просто проценты с нуля · 6 класс</span><span class="lesson-note">Выбери 1% шоколадки, половину и четверть. 20 заданий с подсказками.</span></a></li>\n'
+BOOK_HOME_SHA = '761f71864835bbfc13f72bb6c56513043690f2cd0adea4ed9169deafc514689c'
+# Exact public-only deltas reviewed against 85a99711:index.html.
+# Normalize the future-build source to the same old book home. No existing
+# frozen edition, alias, manifest or historical verifier is changed.
+PUBLIC_HOME_DELTA_20261210 = (
+    ("  .math-home > .mathexam-mission { padding:16px 0 18px; }\n  .math-home.home-view-open > .mathexam-mission { display:none; }\n  .mathexam-mission #mission-title { margin:0; font-size:clamp(1.25rem, 2.1vw, 1.6rem); }\n  .mathexam-mission .mission-principles { list-style:none; margin:.75rem 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem 1.5rem; }\n  .mathexam-mission .mission-principles li { border-inline-start:3px solid #b87942; padding:.2rem 0 .2rem .75rem; font-family:\"PT Serif\", Georgia, serif; font-size:clamp(1rem, 1.8vw, 1.3rem); font-weight:700; line-height:1.35; overflow-wrap:break-word; min-width:0; }\n",
+     ""),
+    ("    .mathexam-mission .mission-principles { gap:.5rem .65rem; }\n    .mathexam-mission .mission-principles li { padding-inline-start:.5rem; }\n  }\n\n  @media (max-width:520px) {\n",
+     ""),
+    ("<script defer src=\"/assets/study-events.js\"></script>\n<script defer src=\"/assets/showcase-events.js\"></script>\n",
+     ""),
+    ("<section class=\"section mathexam-mission\" id=\"mission\" aria-labelledby=\"mission-title\">\n  <div class=\"container\">\n    <h2 id=\"mission-title\">Миссия MathExam</h2>\n    <ul class=\"mission-principles\">\n      <li>Знания — достояние каждого.</li>\n      <li>Свобода творчества — право учителя.</li>\n      <li>Технологии служат человеку.</li>\n      <li>Ни один ребёнок не должен считать себя безнадёжным.</li>\n    </ul>\n  </div>\n</section>\n\n",
+     ""),
+    ("      <a href=\"/pedagogam/\">Учителям</a>\n",
+     ""),
+    ("  <p class=\"home-catalog-link\"><a href=\"/books/oge-links.html\">Читателям «Курса молодого ОГЭшника»: открыть тренажёры и наглядные модели →</a></p>\n",
+     ""),
+    ("  <div class=\"actions\"><a class=\"btn\" href=\"/lessons/\">Форматы и стоимость занятий</a><a class=\"btn secondary\" href=\"/lessons/#examples\">Попробовать задания</a><a class=\"btn secondary\" href=\"/lessons/#contact\">Обсудить занятия</a></div>\n",
+     "  <div class=\"actions\"><a class=\"btn\" href=\"/lessons/\">Занятия для 5–11 классов</a><a class=\"btn secondary\" href=\"/lessons/#examples\">Попробовать задания</a><a class=\"btn secondary\" href=\"/lessons/#contact\">Обсудить занятия</a></div>\n"),
+)
 
 
 def strip_public_topic_picker(text):
@@ -197,23 +225,51 @@ def strip_public_topic_picker(text):
     if not any(marker in text for marker in markers):
         return text, False
     error = "Public school journey changed; review the topic picker before packaging"
-    for marker in (PUBLIC_PICKER_START, PUBLIC_PICKER_END, PUBLIC_PICKER_ASSETS, PUBLIC_PICKER_MENU, PUBLIC_PICKER_VIEWER):
+    variants = [(PUBLIC_PICKER_ASSETS, PUBLIC_PICKER_SHA, True),
+                (PUBLIC_PICKER_LEGACY_ASSETS, PUBLIC_PICKER_LEGACY_SHA, False)]
+    matched = [(assets, sha, current) for assets, sha, current in variants if text.count(assets) == 1]
+    if len(matched) != 1:
+        raise ValueError(error)
+    assets, picker_sha, current = matched[0]
+    for marker in (PUBLIC_PICKER_START, PUBLIC_PICKER_END, PUBLIC_PICKER_MENU, PUBLIC_PICKER_VIEWER):
         if text.count(marker) != 1:
             raise ValueError(error)
     start = text.index(PUBLIC_PICKER_START)
     end = text.index(PUBLIC_PICKER_END) + len(PUBLIC_PICKER_END)
     # The reviewed block may be stripped only in its original order and exact bytes.
-    if hashlib.sha256(text[start:end].encode('utf-8')).hexdigest() != PUBLIC_PICKER_SHA:
+    picker = text[start:end]
+    if current and sha(picker.encode()) == PUBLIC_PERCENT_PICKER_SHA:
+        if picker.count(PUBLIC_PERCENT_ROW) != 1:
+            raise ValueError(error)
+        picker = picker.replace(PUBLIC_PERCENT_ROW, "", 1)
+    if sha(picker.encode()) != picker_sha:
         raise ValueError(error)
-    restored = (text[:start] + text[end:]).replace(PUBLIC_PICKER_ASSETS, '', 1)
+    restored = (text[:start] + text[end:]).replace(assets, '', 1)
     restored = restored.replace(PUBLIC_PICKER_VIEWER, '', 1)
     restored = restored.replace(PUBLIC_PICKER_MENU, PUBLIC_PICKER_MENU.replace(' data-home-view', ''), 1)
+    if current:
+        for live, historical in PUBLIC_HOME_DELTA_20261210:
+            if restored.count(live) != 1:
+                raise ValueError(error)
+            restored = restored.replace(live, historical, 1)
+    if any(marker in restored for marker in ("mathexam-mission", "study-events.js", "showcase-events.js",
+                                             'href="/books/oge-links.html"', 'href="/pedagogam/">Учителям',
+                                             "Форматы и стоимость занятий")):
+        raise ValueError(error)
     if any(marker in restored for marker in markers):
         raise ValueError(error)
     return restored, True
 
 
 def strip_public_school_home(text):
+    current_picker = PUBLIC_PICKER_ASSETS in text
+    text = remove_school_journey(text)
+    if current_picker and sha(text.encode()) != BOOK_HOME_SHA:
+        raise ValueError("Public school journey changed; restored historical home differs")
+    return text
+
+
+def remove_school_journey(text):
     text, removed_picker = strip_public_topic_picker(text)
     markers = ('id="learning-journey"', 'href="#learning-journey"',
                "assets/school-journey-home.", "learning/school-journey.js",
@@ -235,7 +291,121 @@ def strip_public_school_home(text):
     return restore_book_home_hero(text)
 
 
+# The graph lesson's live contact action must not be imported into a fixed
+# book build. Retain the exact versions before and after the optional percent entry.
+PRE_PERCENT_GRAPH_WAYFINDING = "/* The board/cabinet owns navigation inside its embedded trainer. */\n(function () {\n  'use strict';\n  const nav = document.querySelector('nav.oge-wayfinding');\n  if (!nav) return;\n  if (window.self !== window.top || new URLSearchParams(location.search).get('board') === '1') {\n    nav.hidden = true;\n    return;\n  }\n\n  // This route is opened only by the graph example on the teacher's page.\n  if (location.pathname !== '/trainers/oge-task11-graphs-trainer.html' ||\n      location.search !== '?from=lessons' || location.protocol === 'file:') return;\n  const check = document.getElementById('m4-check');\n  const explanation = document.getElementById('m4-show');\n  const success = document.getElementById('m4-good');\n  const next = document.getElementById('m4-next');\n  if (!check || !explanation || !success || !next) return;\n  function showAfterAttempt() {\n    // The exercise reveals its explanation on an accepted wrong attempt and\n    // its success panel on a correct one. Empty or repeated choices do neither.\n    if (explanation.hidden && !success.classList.contains('show')) return;\n    const link = document.createElement('a');\n    link.className = 'btn btn-ghost';\n    link.href = '/lessons/#contact-graphs';\n    link.rel = 'noreferrer';\n    link.textContent = 'Обсудить графики ОГЭ с Натальей Михайловной';\n    next.after(link);\n    // The local-copy button serializes the live document in its click handler.\n    document.getElementById('dl-html').addEventListener('click', () => {\n      link.remove();\n      window.setTimeout(() => next.after(link), 0);\n    }, {capture: true});\n    check.removeEventListener('click', showAfterAttempt);\n  }\n  check.addEventListener('click', showAfterAttempt);\n})();\n"
+PUBLIC_PERCENT_ENTRY = r'''  // Keep the six assessed items and their progress intact. The optional primer
+  // is outside #map, which the module replaces when marks change.
+  const path = (location.pathname || '').replace(/index\.html$/, '');
+  const percentStart = {
+    '/trainers/oge-basics/': ['#percentages .percent-card .actions', 'oge-basics'],
+    '/trainers/oge-basics/percentages/': ['header.card', 'oge-percent'],
+    '/trainers/oge-basics/percentages/percent-meaning.html': ['#view-home', 'oge-meaning']
+  }[path];
+  if (percentStart && /^https?:$/.test(location.protocol) && !window.MathExamBookEdition) {
+    const params = new URLSearchParams(location.search);
+    const parent = document.querySelector(percentStart[0]);
+    if (parent && !['board','learning','embed','embedded','groupLesson','room','exam','teacher'].some(k => params.has(k))
+        && !params.getAll('mode').includes('exam') && !parent.querySelector('[data-percent-intro]')) {
+      const intro = document.createElement('a');
+      intro.dataset.percentIntro = percentStart[1];
+      intro.href = '/trainers/prosto-procenty-6.html?from=' + percentStart[1];
+      intro.className = 'btn ' + (percentStart[1] === 'oge-basics' ? 'secondary' : 'ghost');
+      intro.textContent = 'Просто проценты с нуля';
+      if (percentStart[1] === 'oge-basics') parent.prepend(intro);
+      else {
+        const lead = document.createElement('p');
+        lead.append('Трудно представить 1%? ', intro);
+        if (percentStart[1] === 'oge-percent') parent.append(lead);
+        else parent.prepend(lead);
+      }
+    }
+  }
+
+'''
+GRAPH_INSERT_AT = "  // This route is opened only by the graph example on the teacher's page."
+PUBLIC_GRAPH_WAYFINDING = PRE_PERCENT_GRAPH_WAYFINDING.replace(
+    GRAPH_INSERT_AT, PUBLIC_PERCENT_ENTRY + GRAPH_INSERT_AT, 1)
+BOOK_GRAPH_WAYFINDING = "/* The board/cabinet owns navigation inside its embedded trainer. */\n(function(){\n  'use strict';\n  const nav=document.querySelector('nav.oge-wayfinding');\n  if(nav&&(window.self!==window.top||new URLSearchParams(location.search).get('board')==='1'))nav.hidden=true;\n})();\n"
+
+
+# The public reader and decimal controls need scripts that are deliberately
+# absent in a book. Restore their matching HTML and CSS from 5ccb4f47 too.
+READER_INCLUDES = '''  <link rel="stylesheet" href="/assets/oge-reader-page.css">
+  <script defer src="/assets/oge-reader-page.js"></script>
+'''
+BOOK_READER_STYLE = '''<style>
+    .oge-reader-page { color:#143c3b; background:#e9f4f1; padding:12px; border-radius:14px; margin:14px 0 0; max-width:32rem }
+    .oge-reader-page label { display:block; font-size:16px; font-weight:700; line-height:1.35 }
+    .oge-reader-page div { display:flex; flex-wrap:wrap; gap:8px; margin-top:9px }
+    .oge-reader-page input, .oge-reader-page button { box-sizing:border-box; font:inherit; font-size:17px; min-height:46px; border-radius:10px; padding:7px 10px; line-height:1.2; margin:0 }
+    .oge-reader-page input[type="number"] { flex:1 1 4rem; width:4rem; min-width:0; border:1px solid #61827f; background:white; color:#122f34 }
+    .oge-reader-page button { flex:2 1 7rem; color:white; background:#10594d; border:1px solid #10594d; font-weight:700; cursor:pointer }
+    .oge-reader-page :focus-visible { outline:3px solid #ad580b; outline-offset:2px }
+</style>
+'''
+BOOK_READER_FIELDS = '''            <label for="oge-reader-p">Страница в Литрес · от 1 до 75</label>
+            <div>
+              <input type="hidden" name="edition" value="75">
+              <input type="hidden" name="open" value="1">
+              <input type="number" id="oge-reader-p" name="p" min="1" max="75" step="1" inputmode="numeric" placeholder="№" required>
+              <button type="submit">К задачам</button>
+            </div>
+          </form>
+'''
+DECIMAL_INCLUDE = '<script src="decimal-practice.js?v=20261214"></script>\n'
+
+
+# These public pages have exact-input grading. Accept the whole reviewed source
+# before or after the fix, and keep the old bytes for both fixed editions.
+NUMBER_INPUT = json.loads((DATA / "number-input.json").read_text())
+
+
+def restore_public_controls(source, text):
+    if source in NUMBER_INPUT:
+        record = NUMBER_INPUT[source]
+        if sha(text.encode()) == record["before"]:
+            return text
+        if sha(text.encode()) != record["after"]:
+            raise ValueError(f"Public number input changed in {source}")
+        for delta in record["changes"]:
+            if text.count(delta["current"]) != 1:
+                raise ValueError(f"Public number input fragment changed in {source}")
+            text = text.replace(delta["current"], delta["original"], 1)
+        if sha(text.encode()) != record["before"]:
+            raise ValueError(f"Public number input did not restore {source}")
+        return text
+    if source == "trainers/oge-course/index.html" and (
+            "oge-reader-page." in text or "oge-reader-edition" in text):
+        if (text.count(READER_INCLUDES) != 1 or text.count("oge-reader-page.") != 2
+                or text.count('      <label for="oge-reader-edition">') != 1):
+            raise ValueError("Public reader includes changed")
+        start = text.index('      <label for="oge-reader-edition">')
+        end = text.find("</form>\n", start)
+        fields = text[start:end + len("</form>\n")]
+        if end < 0 or sha(fields.encode()) != '383df7bd421dc553afb817e51a91086a314565730c951a900314aac050cbc512':
+            raise ValueError("Public reader fields changed")
+        return text.replace(READER_INCLUDES, BOOK_READER_STYLE, 1).replace(fields, BOOK_READER_FIELDS, 1)
+    if source == "trainers/oge-basics/decimal-add-subtract.html" and (
+            "decimal-practice.js" in text or ".dc-table" in text or "#decimalSteps" in text):
+        start = text.find(".dc-table{border-collapse:")
+        end = "#lessonQuestion > .feedback{display:none!important}\n"
+        if (text.count(DECIMAL_INCLUDE) != 1 or text.count("decimal-practice.js") != 1
+                or start < 0 or text.count(end) != 1):
+            raise ValueError("Public decimal controls changed")
+        style = text[start:text.index(end) + len(end)]
+        if sha(style.encode()) != '252bcd06856a25b664ea9efc233a644c293b7afadf79b774d85d5f183c436f00':
+            raise ValueError("Public decimal style changed")
+        return text.replace(style, "", 1).replace(DECIMAL_INCLUDE, "", 1)
+    return text
+
+
 def sanitize(source, text, edition):
+    text = restore_public_controls(source, text)
+    if source == "assets/oge-wayfinding.js":
+        if text not in (PRE_PERCENT_GRAPH_WAYFINDING, PUBLIC_GRAPH_WAYFINDING, BOOK_GRAPH_WAYFINDING):
+            raise ValueError("Public graph wayfinding changed; review before packaging")
+        text = BOOK_GRAPH_WAYFINDING
     if source == "index.html":
         text = strip_public_school_home(text)
     # External font services are decoration, not a learning dependency. Existing
@@ -486,7 +656,7 @@ def build(edition=Edition()):
         "retainedLocalBoundary": "Roads-grid requires the original state validator; its copied board register is always inert, including inside an iframe.",
         "redirectContract": "Short aliases and the task-13 legacy redirect preserve the complete query and fragment; the original public redirect is unchanged.",
         "sourceFiles": [{"path": p, "sha256": sha(info["raw"]), "dependencies": dependencies[p], **({"canonical": info["canonical"]} if info["canonical"] else {})} for p, info in sorted(files.items())],
-        "generatorInputs": [{"path": p.relative_to(ROOT).as_posix(), "sha256": sha(p.read_bytes())} for p in [Path(__file__), DATA / "urls.json", DATA / "bootstrap.js", DATA / "edition.css"]],
+        "generatorInputs": [{"path": p.relative_to(ROOT).as_posix(), "sha256": sha(p.read_bytes())} for p in [Path(__file__), DATA / "urls.json", DATA / "number-input.json", DATA / "bootstrap.js", DATA / "edition.css"]],
         "files": [{"path": p, "bytes": len(data), "sha256": sha(data)} for p, data in sorted(output.items())],
         "verificationLimit": "Hashes and closure do not establish learner completion; see the separate per-page audit registry."
     }

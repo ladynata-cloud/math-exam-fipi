@@ -42,5 +42,62 @@
     else fail();
     return normalize(next);
   }
-  return Object.freeze({tasks,initial,normalize,current,change,clone});
+  // Each prompt describes an intermediate quantity, in the order of the source
+  // steps. Match its value against the actual task instead of copying operands.
+  const quantities = {
+    'v6-book-2-1-47': ['площадь, которую составляет один процент поля. Сколько таких долей убрали?'],
+    'v6-book-2-1-42-d': ['доля, записанная числом. Сколько в этой доле сотых?'],
+    'v6-book-2-1-54': ['число посетителей в одном проценте. Сколько таких групп составляют всю выставку?'],
+    'v6-book-2-1-60': ['доля экспонатов робототехники. Теперь вырази её в сотых долях.'],
+    'v6-book-2-1-49': ['процент оставшейся воды. Проверь, просит ли вопрос процент или объём в литрах.', 'объём одного процента воды. Сколько таких долей осталось в бочке?'],
+    'v6-book-2-1-87': ['число страниц в одном проценте книги. Сколько таких частей приходится на целую книгу?'],
+    'v6-book-2-1-93': ['количество непишущих ручек. Сравни эту часть со всей партией.', 'доля непишущих ручек. Сколько это процентов от всей партии?']
+  };
+
+  function feedbackText(state) {
+    const {task,work,index,item} = current(state);
+    const guided = work.mode === 'guided';
+    if (work.complete) {
+      if (guided) return 'Верно. Все шаги выполнены.';
+      return work.wrong[index] ? 'Верно. Итоговый ответ принят после исправления.' : 'Верно. Итоговый ответ принят с первой проверки.';
+    }
+    if (work.feedback === 'correct') return 'Верно. Продолжим.';
+    if (!work.feedback) return '';
+    const answer = guided ? work.answers[index] : work.final;
+    const sameValue = value => math.check(answer, value, 'number').ok;
+    if (work.feedback === 'format' && sameValue(item.answer)) {
+      return 'Величина верная. ' + math.formats[item.answerType];
+    }
+
+    // Consider only completed concepts. A number from a future step must
+    // never confirm its result before the learner has reached it.
+    const prior = (quantities[task.id] || []).slice(0, index);
+    const matched = prior.findIndex((_, i) => sameValue(task.steps[i].answer));
+    if (matched >= 0) return 'Это ' + prior[matched];
+
+    const target = math.parse(item.answer);
+    const finalQuestion = !guided || index === task.steps.length - 1;
+    if (target && task.id === 'v6-book-2-1-41-v') {
+      if (sameValue((100n * target.n) + '/' + target.d)) return 'Это число процентов. Их меньше ста, поэтому доля целого должна быть меньше единицы.';
+      if (sameValue((10n * target.n) + '/' + target.d)) return 'Запятая сдвинулась на один разряд. Процент — сотая часть: сколько разрядов нужно пройти?';
+    }
+    if (target && finalQuestion && task.unit === '%' && sameValue(target.n + '/' + (100n * target.d))) {
+      return 'Ты нашёл долю от единицы. Сколько это сотых, то есть процентов от целого?';
+    }
+    if (target && (task.id === 'v6-book-2-1-60' || task.id === 'v6-book-2-1-93') &&
+        guided && index === task.steps.length - 2 && sameValue(target.d + '/' + target.n)) {
+      return 'Получилось больше единицы, хотя предметов в части меньше, чем во всей группе. Что должно стоять в знаменателе?';
+    }
+    if (task.id === 'v6-book-2-1-49' && (finalQuestion || index === 0)) {
+      const percent = math.parse(task.steps[0].answer), onePercent = math.parse(task.steps[1].answer);
+      const used = 100n * percent.d - percent.n;
+      const amount = finalQuestion ? (used * onePercent.n) + '/' + (percent.d * onePercent.d) : used + '/' + percent.d;
+      if (sameValue(amount)) return 'Ты нашёл, сколько воды израсходовали. Вопрос об оставшейся воде: как связаны эти две части?';
+    }
+    if (target && task.id === 'v6-book-2-1-93' && finalQuestion && sameValue((100n * target.d - target.n) + '/' + target.d)) {
+      return 'Это процент пишущих ручек. Какую часть от ста процентов займут остальные?';
+    }
+    return work.feedback === 'format' ? math.formats[item.answerType || 'number'] : 'Проверь, какое количество в этой задаче принято за 100 %.';
+  }
+  return Object.freeze({tasks,initial,normalize,current,change,clone,feedbackText});
 });

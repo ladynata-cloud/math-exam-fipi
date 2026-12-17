@@ -1,0 +1,226 @@
+{
+  "trainers/oge-task11-graphs-trainer.html": {
+    "beforeSha256": "2c1ebad6ccb72b90dde6a3738fa7c5e103f82036971448f879c220e88c3c313d",
+    "afterSha256": "851ac37c2afdff4343df1a25e56d3bbab42c996a1abae597bcd687700a6f7d67",
+    "scripts": [
+      {
+        "beforeSha256": "2e90bc35ebb393c35b862be7b440e3b8e98fb6d4b9b6afe1d2985ad8f61110d2",
+        "afterSha256": "657637236de79867c7c21da56c89e46e884e5a77a1267499e1c9dd291d13dde3",
+        "fragments": [
+          {
+            "before": "",
+            "after": "// Count each submitted task once, including a wrong first answer even if the\n// learner moves on. Opening a hint alone must not write progress. Earlier\n// totals lack help information and remain in the practice column only.\nconst checks11Seen = new WeakSet(), checks11Help = new WeakSet();\nfunction checkSkill11(task, skill, correct, assisted=false){\n  if (!task || checks11Seen.has(task)) return;\n  checks11Seen.add(task);\n  if (assisted || checks11Help.has(task)) return;\n  CP.saveExt(e => {\n    if (!CP.isObj(e.withoutHelp)) e.withoutHelp = {};\n    const s = cleanSkills(e.withoutHelp)[skill] || {total:0, first:0};\n    e.withoutHelp[skill] = {total:s.total+1, first:s.first+(correct?1:0)};\n  });\n}\n"
+          }
+        ]
+      },
+      {
+        "beforeSha256": "579e6c6ca36365030b875dfad7a5bcef0d176abdf6f7dde67205653d11c0a527",
+        "afterSha256": "b65981b77a83c81b0c3c9dc7299527011e4ecd566c6d75e2f2ac49c6aca68430",
+        "fragments": [
+          {
+            "before": "",
+            "after": "  if (!q.done) checkSkill11(q,q.skill,op.ok,M1.hintStep>0);\n"
+          },
+          {
+            "before": "",
+            "after": "  checks11Help.add(p);\n"
+          },
+          {
+            "before": "",
+            "after": "  if (!M2G.done) checkSkill11(p,\"par_vertex\",M2G.picked===truth);\n"
+          }
+        ]
+      },
+      {
+        "beforeSha256": "1e1d435977936ab26e80cc35d2d60ce3ea8141b899e60123ba17cc83d62bbef4",
+        "afterSha256": "793e324576de8dc746cdeda3f00675f443192f3af47606ea6da80734077f642f",
+        "fragments": [
+          {
+            "before": "        if (!M3.wrongs) recordError(\"x0\");\n",
+            "after": "        if (!M3.wrongs) { checkSkill11(M3.task,\"build\",false,M3.shown); recordError(\"x0\"); }\n"
+          },
+          {
+            "before": "          if (!M3.wrongs) recordError(\"b\");\n",
+            "after": "          if (!M3.wrongs) { checkSkill11(M3.task,\"build\",false,M3.shown); recordError(\"b\"); }\n"
+          },
+          {
+            "before": "          if (!M3.wrongs) recordError(\"hypq\");\n",
+            "after": "          if (!M3.wrongs) { checkSkill11(M3.task,\"build\",false,M3.shown); recordError(\"hypq\"); }\n"
+          },
+          {
+            "before": "          if (!M3.wrongs) recordError(\"start\");\n",
+            "after": "          if (!M3.wrongs) { checkSkill11(M3.task,\"build\",false,M3.shown); recordError(\"start\"); }\n"
+          },
+          {
+            "before": "",
+            "after": "    if (!t.recorded && !r.empty) checkSkill11(t,\"build\",r.ok&&!M3.wrongs,M3.shown);\n"
+          },
+          {
+            "before": "",
+            "after": "  checkSkill11(T,\"oge\",!d.wrong.length,M4.shown);\n"
+          },
+          {
+            "before": "",
+            "after": "  if (opening) checks11Help.add(M4.task);\n"
+          },
+          {
+            "before": "",
+            "after": "    checks11Help.add(M4.task);\n"
+          },
+          {
+            "before": "",
+            "after": "  const checks = cleanSkills(CP.ext().withoutHelp);\n"
+          },
+          {
+            "before": "    const rate = s.total ? s.first / s.total : 0;\n    let stClass = \"todo\", stText = \"мало данных — реши хотя бы 3 задания\";\n    if (s.total >= 3 && rate >= 0.8){ stClass = \"done\"; stText = \"освоено — решается уверенно\"; }\n    else if (s.total >= 3 && rate >= 0.5){ stClass = \"mid\"; stText = \"почти получается — закрепи ещё немного\"; }\n    else if (s.total >= 3){ stClass = \"mid\"; stText = \"нужно повторить — загляни в модули 1–3\"; }\n",
+            "after": "    const test = checks[id] || {total:0,first:0};\n    const rate = test.total ? test.first / test.total : 0;\n    let stClass = \"todo\", stText = \"мало данных — попробуй 3 задания без помощи\";\n    if (test.total >= 3 && rate >= 0.8){ stClass = \"done\"; stText = \"освоено — решается уверенно\"; }\n    else if (test.total >= 3 && rate >= 0.5){ stClass = \"mid\"; stText = \"почти получается — закрепи ещё немного\"; }\n    else if (test.total >= 3){ stClass = \"mid\"; stText = \"нужно повторить — загляни в модули 1–3\"; }\n"
+          },
+          {
+            "before": "      '<div class=\"note\">решено: ' + s.total + \" · с первого выбора: \" + s.first + \"</div>\" +\n",
+            "after": "      '<div class=\"note\">Тренировка · решено ' + s.total + '</div>' +\n      '<div class=\"note\">Без помощи · с первого раза ' + test.first + ' из ' + test.total + '</div>' +\n"
+          },
+          {
+            "before": "    \"<p>Всего решено: <b>\" + totalAll + \"</b>, из них с первого выбора: <b>\" + firstAll + \"</b>.</p>\" :\n",
+            "after": "    \"<p>Всего в тренировке решено: <b>\" + totalAll + \"</b>, из них с первого выбора: <b>\" + firstAll + \"</b>.</p>\" :\n"
+          }
+        ]
+      }
+    ],
+    "html": [
+      {
+        "before": "      <p class=\"note\">Результаты сохраняются в этом браузере. Подсказка не снижает результат.</p>\n",
+        "after": "      <p class=\"note\">Результаты сохраняются в этом браузере. Задача с подсказкой остаётся в тренировке. Для самостоятельной проверки возьми новый график без помощи.</p>\n"
+      },
+      {
+        "before": "      «Освоено» — когда задания навыка решаются уверенно, с первого выбора. Подсказки ничего не отнимают; открытый кнопкой ответ решением не считается.</p>\n",
+        "after": "      В тренировке можно пользоваться подсказками. Для отметки «освоено» нужно не менее трёх задач без помощи и не менее 80% верных первых ответов на них. Ошибка учитывается даже после исправления. Старые результаты остаются в тренировке.</p>\n"
+      }
+    ]
+  },
+  "trainers/oge-task24-proofs.html": {
+    "beforeSha256": "5d2f81cf8c985953d0006646db572056699323dfd44036f2f5be26938130b075",
+    "afterSha256": "c4fc88e960227db15a77e2fff8091a3e1ec086dabb7e83bb93aeae583603e292",
+    "scripts": [
+      {
+        "beforeSha256": "fa3c840fadf24e5eb33d52d27161d00e561f670d6fb1f58cda020a41acfeafcb",
+        "afterSha256": "3e86afb4272442bfdc656f1f4fd49f378da8cbd9b6c88bcf8462ed45bcf487a6",
+        "fragments": [
+          {
+            "before": "продолжения сторон <b>AD</b> и <b>BC</b> пересекаются в точке <b>K</b>.",
+            "after": "стороны <b>AD</b> и <b>BC</b> продолжили за точки <b>A</b> и <b>B</b> соответственно до пересечения в точке <b>K</b>."
+          },
+          {
+            "before": "смежные, т.к. K, A, D на одной прямой",
+            "after": "смежные, так как A лежит между K и D"
+          },
+          {
+            "before": "Точки K, B, C на одной прямой, поэтому угол",
+            "after": "B лежит между K и C, поэтому угол"
+          },
+          {
+            "before": "Это смежные углы (K, A, D на одной прямой) — они дают 180°, а не равны.",
+            "after": "Лучи AK и AD противоположны. Эти углы смежные. Для их равенства нужно ещё доказать, что оба прямые."
+          },
+          {
+            "before": "  ST.placed=0; ST.dead=new Set(); ST.early=new Set(); ST.err=0; ST.hints=0; ST.revealed=false; ST.solvedNow=false; ST.gaveUp=false; ST.glows=0; ST.placedByHint=0; ST.missed=false; ST.phase=0; ST.awaitJust=null; ST.justPool=null; ST.justDead=new Set();\n",
+            "after": "  ST.order=[]; ST.placed=0; ST.dead=new Set(); ST.early=new Set(); ST.err=0; ST.hints=0; ST.revealed=false; ST.solvedNow=false; ST.gaveUp=false; ST.glows=0; ST.placedByHint=0; ST.missed=false; ST.phase=0; ST.awaitJust=null; ST.justPool=null; ST.justDead=new Set();\n"
+          },
+          {
+            "before": "function activeLit(){const t=curTask();return ST.placed>0?t.steps[ST.placed-1].lit:null;}\n",
+            "after": "// Stable step ids are also used by replay, figures and the proof notebook.\n// Unlisted steps follow the authored order. A phase ends after all its facts.\nconst proofNeeds={\n  t1:{2:[]}, t2:{1:[],2:[]}, t3:{1:[]}, t4:{2:[]}, t5:{1:[]},\n  t8:{1:[],2:[1],3:[2]}, t9:{2:[]}, t10:{1:[],2:[1]}, t13:{3:[0,1],4:[3]},\n  t14:{1:[]}, t17:{1:[]}, t19:{1:[]}, t20:{2:[]}\n};\nfunction canPlace(t,i){\n  if(ST.order.includes(i)||!phasesOf(t)[ST.phase].s.includes(i))return false;\n  const needs=proofNeeds[t.id]?.[i];\n  return needs?needs.every(n=>ST.order.includes(n)):i===nextProofStep(t);\n}\nfunction nextProofStep(t){return t.steps.findIndex((_,i)=>!ST.order.includes(i));}\nfunction addProofStep(i){\n  ST.order.push(i);\n  ST.placed=ST.order.length;\n  ST.early.delete(i);\n  if(curTask().steps[i].lit?.showcirc)ST.revealed=true;\n}\nfunction activeLit(){const t=curTask();return ST.placed>0?t.steps[ST.order[ST.placed-1]].lit:null;}\n"
+          },
+          {
+            "before": "  if(cur.s.every(si=>si<ST.placed) && ST.phase<phs.length-1){ ST.phase++; return true; }\n",
+            "after": "  if(cur.s.every(si=>ST.order.includes(si)) && ST.phase<phs.length-1){ ST.phase++; return true; }\n"
+          },
+          {
+            "before": "  return prompts.steps[ST.placed];\n",
+            "after": "  return prompts.steps[nextProofStep(t)];\n"
+          },
+          {
+            "before": "    if(item.i===ST.placed){\n",
+            "after": "    if(ST.order.includes(item.i))return;\n    if(canPlace(t,item.i)){\n"
+          },
+          {
+            "before": "      if(st.lit&&st.lit.showcirc)ST.revealed=true;\n      ST.early.delete(item.i);\n      ST.placed++;\n",
+            "after": "      addProofStep(item.i);\n"
+          },
+          {
+            "before": "  ST.awaitJust=null; ST.justPool=null; ST.justDead=new Set();\n  const st=t.steps[i];\n  if(st.lit&&st.lit.showcirc)ST.revealed=true;\n  ST.early.delete(i);\n  ST.placed++;\n",
+            "after": "  ST.awaitJust=null; ST.justPool=null; ST.justDead=new Set();\n  addProofStep(i);\n"
+          },
+          {
+            "before": "  rec({e:'hint_glow',task:curTask().id,step:ST.placed});\n",
+            "after": "  rec({e:'hint_glow',task:curTask().id,step:nextProofStep(curTask())});\n"
+          },
+          {
+            "before": "  const st=t.steps[ST.placed];\n",
+            "after": "  const i=nextProofStep(t),st=t.steps[i];\n"
+          },
+          {
+            "before": "  if(ST.mode==='justify'&&st.jc){ enterJust(ST.placed); renderTask(); return; } // сначала обоснование\n  if(st.lit&&st.lit.showcirc)ST.revealed=true;\n  ST.placed++;\n  rec({e:'hint_place',task:t.id,step:ST.placed-1,last:willFinish});\n",
+            "after": "  if(ST.mode==='justify'&&st.jc){ enterJust(i); renderTask(); return; } // сначала обоснование\n  addProofStep(i);\n  rec({e:'hint_place',task:t.id,step:i,last:willFinish});\n"
+          },
+          {
+            "before": "  while(ST.placed<t.steps.length){const st=t.steps[ST.placed];if(st.lit&&st.lit.showcirc)ST.revealed=true;ST.placed++;}\n",
+            "after": "  while(ST.placed<t.steps.length)addProofStep(nextProofStep(t));\n"
+          },
+          {
+            "before": "  let h='<p class=\"lead\">Собирай доказательства подряд. Ловушки и «рано» считаются как промахи; после разбора можно перейти к следующей задаче. Подсказки доступны, но лучше сначала подумать.</p>'+PNOTE24+'<div class=\"menu\">';\n",
+            "after": "  let h='<p class=\"lead\">Собирай доказательства подряд. Независимые факты можно выбирать в любом порядке. Ловушка или вывод без основания считаются промахом, после разбора можно перейти к следующей задаче. Подсказки доступны, но лучше сначала подумать.</p>'+PNOTE24+'<div class=\"menu\">';\n"
+          },
+          {
+            "before": "",
+            "after": "  // Older previews restore only the number of consecutive accepted steps.\n  if(ST.placed&&!ST.order?.length)ST.order=t.steps.slice(0,ST.placed).map((_,i)=>i);\n"
+          },
+          {
+            "before": "  const capText = ST.solvedNow?'▮ Что и требовалось доказать':(ST.placed>0?stripTags(t.steps[ST.placed-1].t):'Собери доказательство по шагам →');\n",
+            "after": "  const capText = ST.solvedNow?'▮ Что и требовалось доказать':(ST.placed>0?stripTags(t.steps[ST.order[ST.placed-1]].t):'Собери доказательство по шагам →');\n"
+          },
+          {
+            "before": "    for(let i=0;i<ST.placed;i++){\n",
+            "after": "    for(let pos=0;pos<ST.placed;pos++){\n      const i=ST.order[pos];\n"
+          },
+          {
+            "before": "      h.push(`<div class=\"citem\"><span class=\"cnum\">${i+1}</span><div class=\"ctext\">${t.steps[i].t}${showWhy?`<span class=\"why\">${t.steps[i].why}</span>`:''}</div></div>`);\n",
+            "after": "      h.push(`<div class=\"citem\" data-proof-step=\"${i}\"><span class=\"cnum\">${pos+1}</span><div class=\"ctext\">${t.steps[i].t}${showWhy?`<span class=\"why\">${t.steps[i].why}</span>`:''}</div></div>`);\n"
+          },
+          {
+            "before": "    h.push(`<div class=\"justclaim\"><span class=\"jnum\">${ST.awaitJust+1}</span>${st.claim||claimOf(st.t)}</div>`);\n",
+            "after": "    h.push(`<div class=\"justclaim\"><span class=\"jnum\">${ST.placed+1}</span>${st.claim||claimOf(st.t)}</div>`);\n"
+          },
+          {
+            "before": "    h.push('<div class=\"pooltitle\">Карточки — выбирай по порядку <span class=\"poolhint\">среди них есть лишние — их не бери</span></div><div class=\"pool\">');\n",
+            "after": "    h.push('<div class=\"pooltitle\">Какие утверждения уже можно обосновать? <span class=\"poolhint\">среди них есть лишние — их не бери</span></div><div class=\"pool\">');\n"
+          },
+          {
+            "before": "        if(item.i<ST.placed)return; // уже поставлен\n",
+            "after": "        if(ST.order.includes(item.i))return; // уже поставлен\n"
+          },
+          {
+            "before": "        const glow=(opts.hint&&item.i===ST.placed)?' hintglow':'';\n        const earlyCls=(ST.early.has(item.i)&&item.i>ST.placed)?' early':'';\n",
+            "after": "        const glow=(opts.hint&&item.i===nextProofStep(t))?' hintglow':'';\n        const earlyCls=(ST.early.has(item.i)&&!canPlace(t,item.i))?' early':'';\n"
+          },
+          {
+            "before": "    const help=MinimalGeometry.hint(given,'<p>Собирай рассуждение по порядку. Верный шаг останется в доказательстве и подсветится на чертеже.</p>',!!keepOpen);\n",
+            "after": "    const help=MinimalGeometry.hint(given,'<p>Начни с факта, который следует из условия. Независимые шаги можно переставлять. Для вывода сначала собери его основания.</p>',!!keepOpen);\n"
+          },
+          {
+            "before": "  if(!CP.REVIEW)startTrain('all');else if(!ST.queue)startTrain('all');else renderTask();\n",
+            "after": "  if(!CP.REVIEW&&location.hash==='#sas')startStudy('t16');\n  else if(!CP.REVIEW)startTrain('all');else if(!ST.queue)startTrain('all');else renderTask();\n"
+          }
+        ]
+      }
+    ],
+    "html": [
+      {
+        "before": "<script src=\"oge-course-proof.js?v=20261114-figures\"></script>\n",
+        "after": "<script src=\"oge-course-proof.js?v=20261215-steps\"></script>\n"
+      },
+      {
+        "before": "</html>",
+        "after": "</html>\n"
+      }
+    ]
+  }
+}

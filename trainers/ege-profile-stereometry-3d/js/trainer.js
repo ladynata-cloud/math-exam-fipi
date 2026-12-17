@@ -11,40 +11,91 @@ const topicOf = p => p.topic || "Параллелепипед";
 
 /* ---------- список задач (фильтр по теме из URL) ---------- */
 const urlp = new URLSearchParams(location.search);
-const topicFilter = urlp.get("topic");
-const LIST = topicFilter ? PROBLEMS.filter(p => topicOf(p) === topicFilter) : PROBLEMS;
-if (!LIST.length) {
-  document.body.innerHTML = '<p style="padding:40px;font-family:sans-serif">Тема не найдена. <a href="index.html">К списку тренажёров</a></p>';
+
+/* Строгий разбор всего ввода вместо parseFloat из исторического банка. */
+function parseAns(v) {
+  const s = String(v).trim().replace(/−/g, "-").replace(/,/g, ".");
+  const m = s.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:\s*\/\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)))?$/);
+  if (!m) return NaN;
+  const d = m[2] === undefined ? 1 : Number(m[2]);
+  return Number.isFinite(d) && d !== 0 ? Number(m[1]) / d : NaN;
+}
+/* ---------- прогресс (localStorage) ---------- */
+const LS = "stereo3.status";
+/* прочитать прогресс; не объект — мусор, отбрасываем; хранилище недоступно —
+   работаем с тем, что в памяти (fallback) */
+const readStatus = fallback => {
+  let raw;
+  try { raw = localStorage.getItem(LS); } catch (e) { return fallback; }
+  let s = null;
+  try { s = JSON.parse(raw); } catch (e) { s = null; }
+  return s && typeof s === "object" && !Array.isArray(s) ? s : {};
+};
+let status = readStatus({});
+const recOf = id => { const r = status[id]; return r && typeof r === "object" && !Array.isArray(r) ? r : {}; };
+const cnt = v => (typeof v === "number" && isFinite(v) && v >= 0 ? v : 0);
+/* записать одну задачу: перед записью прогресс перечитывается — другая вкладка
+   или опубликованная линейка (ключ общий) могли его обновить */
+const saveRec = (id, make) => {
+  status = readStatus(status);
+  status[id] = make(recOf(id));
+  try { localStorage.setItem(LS, JSON.stringify(status)); } catch (e) {}
+};
+
+const requested = urlp.get("id");
+const target = PROBLEMS.find(p => p.id === requested);
+const review = urlp.get("review") === "1";
+const topicFilter = urlp.get("topic") || (target && !review ? topicOf(target) : null);
+const LIST = PROBLEMS.filter(p => (!topicFilter || topicOf(p) === topicFilter) &&
+  (!review || (topicOf(p) !== "Развёртки" && recOf(p.id).st === "fail")));
+if (!LIST.length || (requested && !LIST.includes(target))) {
+  const note = review && !LIST.length ? "Пока нет задач № 3 для повторения." :
+    requested ? "В этой подборке нет такой задачи." : "Тема не найдена.";
+  document.body.innerHTML = '<main class="hub">' + note + ' <a href="index.html">К выбору темы</a></main>';
   return;
 }
 document.title = (topicFilter ? topicFilter + " · " : "") + "Стереометрия · Задание 3 ЕГЭ";
 $("topicName").textContent = topicFilter || "Все темы";
 
-/* ---------- прогресс (localStorage) ---------- */
-const LS = "stereo3.status";
-let status = {};
-try { status = JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { status = {}; }
-const saveStatus = () => { try { localStorage.setItem(LS, JSON.stringify(status)); } catch (e) {} };
-
 /* ---------- состояние ---------- */
 let idx = 0;
 const lastKey = "stereo3.last." + (topicFilter || "all");
-try { const v = +localStorage.getItem(lastKey); if (v >= 0 && v < LIST.length) idx = v; } catch (e) {}
+/* позиция — только целое число в пределах темы; дробь, минус, текст — мусор:
+   молча начинаем с первой задачи */
+try {
+  const raw = review ? null : localStorage.getItem(lastKey);
+  if (typeof raw === "string" && /^\s*\d+\s*$/.test(raw)) {
+    const v = Number(raw);
+    if (Number.isSafeInteger(v) && v < LIST.length) idx = v;
+  }
+} catch (e) {}
+
+if (target) idx = LIST.indexOf(target);
+if (review) $("topicName").textContent = "Повторение без помощи";
+let lengthsOpen = false;
 let selected = [];      // [{key,label,user}]
 let pending = null;
 let constructOn = false;
 let autoRot = false;
+let courseHelpUsed = false;
+document.addEventListener('profile-course-help-requested',()=>{courseHelpUsed=true;});
 
 const prob = () => LIST[idx];
-const revealed = () => !!status[prob().id]?.revealed;
 
+const revealed = () => lengthsOpen;
 /* ============================================================
    THREE.JS
    ============================================================ */
 const T = {};
 function initThree() {
   const mount = $("viewport");
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+  catch (error) {
+    mount.parentNode.classList.add("model-unavailable");
+    mount.textContent = "3D-чертёж недоступен. В полном курсе можно открыть текстовые данные с рисунка.";
+    return;
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   mount.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
@@ -453,6 +504,7 @@ function displayLen(key, rec) {
 }
 
 function paintSelection() {
+  if (!T.renderer) return;
   const selKeys = new Set(selected.map(x => x.key));
   for (const [k, rec] of Object.entries(T.segMap))
     rec.mat.color.setHex(selKeys.has(k) ? COL.select : rec.base);
@@ -496,7 +548,7 @@ const stColor = st => st === "ok" ? PAL.green : st === "fail" ? PAL.red : "#C9CB
 function renderNav() {
   const grid = $("navBody");
   grid.innerHTML = "";
-  const topics = topicFilter ? [topicFilter] : TOPICS;
+  const topics = topicFilter ? [topicFilter] : TOPICS.filter(tp => LIST.some(p => topicOf(p) === tp));
   for (const tp of topics) {
     if (!topicFilter) {
       const h = document.createElement("div");
@@ -513,23 +565,45 @@ function renderNav() {
       const st = status[p.id]?.st;
       b.style.background = stColor(st);
       if (st) b.style.color = "#fff";
-      if (i === idx) b.style.border = "2px solid " + PAL.ink;
-      b.onclick = () => { idx = i; $("navPanel").style.display = "none"; showProblem(); };
+      const label = st === "ok" ? "решено" : st === "fail" ? "повторить" : "без попыток";
+      b.setAttribute("aria-description", "№ " + p.id + " · " + label);
+      if (i === idx) {
+        b.style.border = "2px solid " + PAL.ink;
+        b.setAttribute("aria-current", "true");
+      }
+      b.onclick = () => { idx = i; $("navPanel").style.display = "none"; $("navToggle").setAttribute("aria-expanded","false"); showProblem(true); };
       row.appendChild(b);
     });
     grid.appendChild(row);
   }
   const solved = LIST.filter(p => status[p.id]?.st === "ok").length;
   $("score").textContent = solved + " / " + LIST.length;
+  $("score").setAttribute("aria-label", "Решено " + solved + " из " + LIST.length);
   $("navToggleText").textContent = "Задача " + (idx + 1) + " из " + LIST.length + " · " + topicOf(prob()) + (prob().group ? " · " + prob().group : "");
 }
 
-function showProblem() {
+function showProblem(moveFocus = false) {
+  lengthsOpen = false;
+  courseHelpUsed = false;
   const p = prob();
-  try { localStorage.setItem(lastKey, idx); } catch (e) {}
+  try {
+    if (!review) localStorage.setItem(lastKey, idx);
+    localStorage.setItem("stereo3.resume", p.id);
+  } catch (e) {}
+  // Адрес с номером всегда указывает на видимое условие, в том числе после «Далее».
+  if (requested) {
+    const url = new URL(location.href);
+    if (review) url.searchParams.delete("id");
+    else url.searchParams.set("id", p.id);
+    try { history.replaceState(null, "", url); } catch (e) {}
+  }
   selected = []; setPending(null); constructOn = false; autoRot = false;
   $("btnRotate").classList.remove("on");
-  buildScene(p);
+  if (T.renderer) buildScene(p);
+  $("btnRotate").setAttribute("aria-pressed", "false");
+  $("btnConstruct").setAttribute("aria-pressed", "false");
+  $("btnHint").setAttribute("aria-expanded", "false");
+  $("btnSolution").setAttribute("aria-expanded", "false");
 
   $("probMeta").innerHTML = topicOf(p) + " · № " + p.id +
     ' · <a href="https://math-ege.sdamgia.ru/problem?id=' + p.id + '" target="_blank" rel="noreferrer">открыть на Решу ЕГЭ</a>';
@@ -539,54 +613,111 @@ function showProblem() {
   $("hintBox").style.display = "none";
   $("solBox").style.display = "none";
   $("measures").style.display = "none";
-  $("btnConstruct").style.display = p.construct ? "inline-block" : "none";
+  $("btnConstruct").style.display = T.renderer && p.construct ? "inline-block" : "none";
   $("btnConstruct").classList.remove("on");
   $("btnConstruct").textContent = "✦ Показать построение";
   $("btnPrev").disabled = idx === 0;
   $("btnNext").disabled = idx === LIST.length - 1;
+  $("btnHint").textContent = "Подсказка";
+  $("btnSolution").textContent = "Решение";
+  $("revisit").hidden = true;
+  $("restart").hidden = true;
+  $("extended").href = "../../ege-profil/trainers/stereo/trainer.html?id=" + encodeURIComponent(p.id);
+
   renderNav();
-  paintSelection();
+  if (moveFocus) {
+    const card = $("probCond").parentElement;
+    card.focus({preventScroll: true});
+    card.scrollIntoView({block: "nearest"});
+  }
+}
+
+function showFollowUp(done = false) {
+  const p = prob();
+  const solved = recOf(p.id).st === "ok";
+  $("revisit").hidden = false;
+  $("restart").hidden = !courseHelpUsed;
+  $("workState").textContent =
+    review && LIST.every(item => recOf(item.id).st === "ok") ? "Все задачи подборки решены. Можно вернуться к выбору темы." :
+    courseHelpUsed ? (solved ? "Прежний результат сохранён. Сейчас вы решаете с помощью." :
+      "Сейчас вы решаете с помощью. Для зачёта повторите задачу самостоятельно.") :
+    done ? "Задача зачтена." : "Попробуйте ещё раз.";
+
+}
+
+function useHelp() {
+  courseHelpUsed = true;
+  saveRec(prob().id, prev => ({
+    ...prev, st: prev.st === "ok" ? "ok" : "fail", usedHelp: true,
+    topic: topicOf(prob()), updatedAt: Date.now()
+  }));
+  showFollowUp();
+}
+
+function wrongAnswer(p, value) {
+
+  if (value <= 0) return "Искомая величина положительна. Проверьте знак и вычисления.";
+  if (/синус|косинус/i.test(p.cond) && value > 1) return "Синус и косинус не превышают единицы. Проверьте, что гипотенуза стоит в знаменателе.";
+  const question = p.cond.match(/(?:Найдите|Во сколько|На сколько|Чему рав)[^.!?]+[.!?]?$/i);
+  return question ? "Сверьте, какая величина требуется. «" + question[0] + "»" :
+    "Перечитайте вопрос и сверьте вычисления. Если нужно, откройте подсказку.";
 }
 
 function check() {
   const p = prob();
-  const val = $("answer").value;
-  if (!val.trim()) return;
-  const ok = Math.abs(parseAns(val) - parseAns(p.ans)) < 1e-9;
-  const prev = status[p.id] || {};
-  status[p.id] = {
-    st: ok ? "ok" : (prev.st === "ok" ? "ok" : "fail"),
-    revealed: ok || prev.revealed,
-    attempts: (prev.attempts || 0) + 1,
-    wrong: (prev.wrong || 0) + (ok ? 0 : 1),
-    topic: topicOf(p),
-    updatedAt: Date.now()
-  };
-  saveStatus();
+  const value = parseAns($("answer").value);
   const fb = $("feedback");
   fb.style.display = "block";
+  if (!Number.isFinite(value)) {
+    fb.className = "feedback bad";
+    fb.textContent = "Введите число или дробь с ненулевым знаменателем. Единицы измерения писать не нужно.";
+    return;
+  }
+  const expected = parseAns(p.ans);
+  const ok = Math.abs(value - expected) <= 8 * Number.EPSILON * Math.max(1, Math.abs(expected));
+  saveRec(p.id, prev => ({
+    ...prev,
+    st: ok && !courseHelpUsed ? "ok" : (prev.st === "ok" ? "ok" : "fail"),
+    assisted: courseHelpUsed,
+    usedHelp: courseHelpUsed || !!prev.usedHelp,
+    revealed: ok || !!prev.revealed,
+    attempts: cnt(prev.attempts) + 1,
+    wrong: cnt(prev.wrong) + (ok ? 0 : 1),
+    topic: topicOf(p),
+    updatedAt: Date.now()
+  }));
   fb.className = "feedback " + (ok ? "ok" : "bad");
-  fb.textContent = ok
-    ? "Верно! Ответ: " + p.ans + ". Длины на чертеже открыты — проверьте себя."
-    : "Пока неверно. Попробуйте ещё раз или откройте подсказку.";
+  if (ok) {
+    fb.textContent = courseHelpUsed ? "Верно с помощью. Повторите задачу с чистого листа." :
+      "Верно! Ответ " + p.ans + ".";
+  } else {
+    fb.textContent = "Пока неверно. " + wrongAnswer(p, value);
+  }
   renderNav();
-  paintSelection();
+  return ok;
 }
 
 function revealSolution() {
+  const open = $("solBox").style.display !== "block";
+  $("btnSolution").setAttribute("aria-expanded", String(open));
+  $("btnSolution").textContent = open ? "Скрыть решение" : "Решение";
+  if (!open) { $("solBox").style.display = "none"; return; }
+  courseHelpUsed = true;
+  lengthsOpen = true;
   const p = prob();
-  const prev = status[p.id] || {};
-  status[p.id] = {
+  saveRec(p.id, prev => ({
+    ...prev,
     st: prev.st === "ok" ? "ok" : "fail",
-    revealed: true,
-    attempts: prev.attempts || 0,
-    wrong: prev.wrong || 0,
+    revealed: true, usedHelp: true,
+    attempts: cnt(prev.attempts),
+    wrong: cnt(prev.wrong),
     topic: topicOf(p),
     updatedAt: Date.now()
-  };
-  saveStatus();
+  }));
+  showFollowUp();
   const box = $("solBox");
   box.style.display = "block";
+  /* строки решения — разметка банка (<b>…</b>), ответ — текст */
   box.innerHTML = '<div class="sol-title">Решение</div>' +
     p.sol.map(l => '<div class="sol-line">' + l + "</div>").join("") +
     '<div class="sol-ans">Ответ: ' + p.ans + ".</div>";
@@ -594,32 +725,57 @@ function revealSolution() {
   paintSelection();
 }
 
+function submitAnswer() {
+  const ok = check();
+  if (ok === undefined) return;
+  if (ok) {
+    lengthsOpen = true;
+    if (T.renderer) paintSelection();
+  }
+  if (ok || courseHelpUsed) showFollowUp(ok);
+  else $("revisit").hidden = true;
+}
+
 /* ---------- события ---------- */
 function bind() {
-  $("btnCheck").onclick = check;
-  $("answer").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  $("btnCheck").onclick = submitAnswer;
+  $("answer").addEventListener("keydown", e => { if (e.key === "Enter") submitAnswer(); });
   $("btnHint").onclick = () => {
     const b = $("hintBox");
-    b.style.display = b.style.display === "block" ? "none" : "block";
-    b.textContent = prob().hint;
+    const open = b.style.display !== "block";
+    b.style.display = open ? "block" : "none";
+    $("btnHint").setAttribute("aria-expanded", String(open));
+    $("btnHint").textContent = open ? "Скрыть подсказку" : "Подсказка";
+    if (open) useHelp();
+    const p = prob();
+    b.textContent = p.id === "27079" ? "Два известных ребра задают прямоугольную грань. Найдите её площадь и возьмите искомое ребро за высоту. Используйте V = S · h." :
+      p.id === "27173" ? "В осевом сечении ширина прямоугольника равна диаметру, а в развёртке — длине окружности. Сравните площади этих прямоугольников одинаковой высоты." : p.hint;
   };
+  $("restart").onclick = () => showProblem(true);
   $("btnSolution").onclick = revealSolution;
   $("btnConstruct").onclick = () => {
     constructOn = !constructOn;
     const b = $("btnConstruct");
     b.classList.toggle("on", constructOn);
+    b.setAttribute("aria-pressed", String(constructOn));
     b.textContent = constructOn ? "✦ Скрыть построение" : "✦ Показать построение";
     if (constructOn && T.constructBuild) T.constructBuild();
     else if (!constructOn && T.constructHide) T.constructHide();
   };
-  $("btnPrev").onclick = () => { if (idx > 0) { idx--; showProblem(); } };
-  $("btnNext").onclick = () => { if (idx < LIST.length - 1) { idx++; showProblem(); } };
+  $("btnPrev").onclick = () => { if (idx > 0) { idx--; showProblem(true); } };
+  $("btnNext").onclick = () => { if (idx < LIST.length - 1) { idx++; showProblem(true); } };
   $("navToggle").onclick = () => {
     const p = $("navPanel");
     p.style.display = p.style.display === "block" ? "none" : "block";
+    $("navToggle").setAttribute("aria-expanded", String(p.style.display === "block"));
   };
-  $("btnRotate").onclick = () => { autoRot = !autoRot; $("btnRotate").classList.toggle("on", autoRot); };
-  $("btnHome").onclick = () => T.goHome();
+  $("btnRotate").onclick = () => { autoRot = !autoRot; $("btnRotate").classList.toggle("on", autoRot); $("btnRotate").setAttribute("aria-pressed", String(autoRot)); };
+  $("btnHome").onclick = () => {
+    autoRot = false;
+    $("btnRotate").classList.remove("on");
+    $("btnRotate").setAttribute("aria-pressed", "false");
+    T.goHome?.();
+  };
 }
 
 /* ---------- запуск ---------- */

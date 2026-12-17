@@ -174,5 +174,132 @@ case'solid-round':return T(`Радиус цилиндра ${x}, высота ${k
 case'space-axioms':return T('Три точки лежат на одной прямой. Определяют ли они единственную плоскость? Ответ: да или нет.','нет',[['Нужна ли неколлинеарность в аксиоме?','да','Это существенное условие.'],['Получаем ли единственность в данном случае?','нет','Через прямую проходит бесконечно много плоскостей.']]);
 case'space-perp':return T(`Перпендикуляр AH к плоскости равен ${3*k}, проекция наклонной HB равна ${4*k}. Найди AB.`,5*k,[['Найди квадрат наклонной.',25*k*k,'AH⊥HB, применяем Пифагора.'],['Извлеки положительный корень.',5*k,'Длина положительна.']]);
 default:return original(kind,seed);}}
-GeoTasks.task=make;if(typeof module!=='undefined')module.exports=GeoTasks;
+const logicGroups={
+ 'merzlyak-base-7-6':[
+  ['В курсе договорились принять факт о единственной прямой через две разные точки без доказательства. Это аксиома?',true,'Требуется ли вывести этот факт из предыдущих теорем?',false,'В условии прямо сказано, как вводится этот факт.','В этой системе он служит исходным утверждением.'],
+  ['«Равные отрезки — отрезки, которые совмещаются наложением». Здесь объясняют термин. Это аксиома?',false,'Вводит ли фраза значение слова «равные»?',true,'Отдели название объекта от утверждения о его свойствах.','Объяснение термина служит определением.'],
+  ['Из двух разных точек A и B провели прямую. Можно ли провести через обе точки ещё одну отличную от неё прямую?',false,'Известно ли, что A и B различны?',true,'Для аксиомы важно число различных точек.','Две различные точки определяют ровно одну прямую.'],
+  ['Через разные точки M и N проходят прямые a и b. Можно ли утверждать, что a и b совпадают?',true,'Должны ли обе прямые содержать одну и ту же пару различных точек?',true,'Проверь, сколько общих точек дано.','Единственность прямой через M и N исключает две разные прямые.']
+ ],
+ 'merzlyak-base-7-12':[
+  ['Утверждают, что любые два равных угла вертикальные. Опровергнут ли это два прямых угла с разными вершинами?',true,'Могут ли вертикальные углы иметь разные вершины?',false,'Найди общую вершину у вертикальных углов.','Углы равны, а требование общей вершины нарушено. Одного примера достаточно.'],
+  ['Из теоремы о равенстве вертикальных углов автоматически следует, что любые равные углы вертикальные?',false,'При переходе к обратному утверждению меняются ли местами условие и вывод?',true,'Сравни, что дано и что нужно доказать.','У равных углов могут быть разные вершины. Обратное утверждение здесь ложно.'],
+  ['Сумма двух углов равна 180°. Обязательно ли они смежные?',false,'Можно ли начертить углы в 70° и 110° с разными вершинами?',true,'Попробуй разнести вершины углов.','Для смежных углов требуются общая сторона и два дополнительных луча.'],
+  ['Если у треугольника две стороны равны, то углы при основании равны. Будет ли утверждение «если два угла равны, то противолежащие им стороны равны» обратным?',true,'Стало ли условием то, что требовалось доказать?',true,'Выдели в каждой фразе условие и заключение.','В обратной теореме условие и заключение меняются местами. Ей нужно собственное доказательство.']
+ ],
+ 'merzlyak-advanced-8-4':[
+  ['Для выпуклого четырёхугольника равенство всех сторон достаточно, чтобы он был квадратом?',false,'Может ли ромб иметь угол 60°?',true,'Попробуй изменить угол, сохраняя длины сторон.','Такой ромб имеет равные стороны, но углы по 60° и 120°.'],
+  ['Для того чтобы выпуклый четырёхугольник был квадратом, необходимо ли равенство диагоналей?',true,'Обладает ли любой квадрат всеми свойствами прямоугольника?',true,'Проверь направление вывода от квадрата к его свойству.','У всякого прямоугольника диагонали равны, значит и у квадрата.'],
+  ['Достаточно ли равенства диагоналей, чтобы параллелограмм был квадратом?',false,'У прямоугольника со сторонами 2 и 5 диагонали равны?',true,'Проверь прямоугольник с разными соседними сторонами.','Этот прямоугольник удовлетворяет условию и опровергает вывод.'],
+  ['Достаточно ли одного прямого угла, чтобы ромб был квадратом?',true,'Соседние углы ромба в сумме дают 180°?',true,'Вспомни свойства углов параллелограмма.','Все четыре угла прямые, а стороны равны по определению ромба.']
+ ]
+};
+// Keep the public task(kind, seed) contract for offline replays. Disjoint
+// seed ranges identify the subject of a logic exercise in a saved attempt.
+// The order of these groups is persisted. Append new groups at the end.
+const lessonIds=Object.keys(logicGroups);
+function initialSeed(id,seed){
+ const i=lessonIds.indexOf(id);
+ return i===-1?seed:(i+1)*10000+i%4;
+}
+function logicTask(seed){
+ const group=Math.floor(seed/10000)-1;
+ const cards=logicGroups[lessonIds[group]];
+ const [question,yes,check,checkYes,tip,why]=cards?cards[seed%cards.length]:Object.values(logicGroups).flat()[seed%(lessonIds.length*4)];
+ return {question:question+' Ответь «да» или «нет».',answer:yes?'да':'нет',tip,steps:[
+  {question:check+' Ответь «да» или «нет».',answer:checkYes?'да':'нет',reason:tip},
+  {question:'Вернись к исходному вопросу. Какой ответ следует из проверки?',answer:yes?'да':'нет',reason:why}
+ ]};
+}
+function practice(kind,seed,legacy=false){
+ if(legacy)return make(kind,seed);
+ if(kind==='logic')return logicTask(seed);
+ const step=(question,answer,reason)=>({question,answer,reason});
+ if(kind==='parallel'&&seed%4>=2){
+  const a=25+5*(seed%9),b=a+5*(1+seed%3);
+  return {question:'Накрест лежащие углы при двух прямых и секущей равны '+a+'° и '+b+'°. Параллельны ли прямые? Ответь «да» или «нет».',answer:'нет',tip:'Что было бы верно для этих двух углов, если бы прямые были параллельны?',steps:[
+   step('На сколько градусов различаются данные углы?',b-a,'Вычти меньшую величину из большей.'),
+   step('Могут ли такие углы получиться при параллельных прямых?','нет','При параллельных прямых накрест лежащие углы равны. Получилось противоречие.')
+  ]};
+ }
+ if(kind==='movement'&&seed%4>=2){
+  const k=2+seed%7;
+  return {question:'Каждую точку (x; y) переводят в (x + '+k+'; −y). Это движение? Ответь «да» или «нет».',answer:'да',tip:'Сравни разности координат двух точек до и после преобразования.',steps:[
+   step('Изменится ли квадрат разности абсцисс двух точек?','нет','Одинаковое слагаемое исчезает при вычитании.'),
+   step('Сохранится ли расстояние между любыми двумя точками?','да','Разность ординат меняет знак, а её квадрат сохраняется. Сумма квадратов разностей остаётся той же.')
+  ]};
+ }
+ return additional(kind,seed,step);
+}
+
+function additional(kind,seed,step){
+ if(kind==='dot'&&seed%3){
+  const x=2+seed%7,y=3+seed%5,b=seed%3===1?y:-y,a=seed%3===1?x:-x;
+  return {question:'u=('+x+'; '+y+'), v=('+b+'; '+a+'). Найди скалярное произведение.',answer:x*b+y*a,tip:'Сначала сохрани знаки у соответствующих координат. Вспомни, как складываются два произведения.',steps:[
+   step('Найди произведение первых координат.',x*b,'Сопоставь первые координаты векторов.'),
+   step('Найди произведение вторых координат.',y*a,'Учитывай оба знака в произведении.'),
+   step('Сложи произведения.',x*b+y*a,'Скалярное произведение равно сумме произведений соответствующих координат.')
+  ]};
+ }
+ return make(kind,seed);
+}
+
+// A malformed expression costs no try. Keep the established grading of
+// complete verbal responses, including an incorrect verbal answer.
+function checkTask(t,value,index=null){
+ const target=index===null?t:t.steps[index],expected=target.answer;
+ const raw=String(value).trim();
+ const invalid=message=>({status:'format',message:message+' Число попыток не изменилось.'});
+ if(!raw)return invalid('Сначала введи ответ.');
+ if(typeof expected==='string'){
+  const options=['да','нет'];
+  if(/недостаточно данных/i.test(target.question))options.push('недостаточно данных');
+  if(options.includes(expected)&&!options.includes(raw.toLowerCase().replace(/\s+/g,' '))&&!target.accepted?.includes(raw)){
+   return invalid(options.length===2?'Ответь «да» или «нет».':'Введи «да», «нет» или «недостаточно данных».');
+  }
+  if(/^[-+0-9.,()*/\s]+$/.test(raw)&&raw.includes('/')){
+   try{GeoTasks.number(raw);}catch{return invalid('Проверь запись ответа и условие задания.');}
+  }
+ }else{
+  const parts=raw.split(';'),size=Array.isArray(expected)?expected.length:1;
+  if(parts.length!==size||parts.some(part=>!part.trim()))return invalid(size===1?'Введи одно число.':'Запиши координаты через точку с запятой, например 2; −3.');
+  for(const part of parts){
+   if(/^[а-яё\s]+$/i.test(part))return {status:'wrong'};
+   try{GeoTasks.number(part);}catch(error){
+    return invalid(error.message==='Выражение не определено.'?'Проверь, что знаменатель не равен нулю и все действия определены.':error.message);
+   }
+  }
+ }
+ const correct=GeoTasks.equalTask?GeoTasks.equalTask(t,raw,index):GeoTasks.equal(raw,expected);
+ return {status:correct?'correct':'wrong'};
+}
+function practiceAdvice(kind,t,value,index=null){
+ const known=GeoTasks.diagnose?.(kind,t,value,index);
+ if(known)return known;
+ const end=index===null||index===t.steps.length-1;
+ const hint=(code,message)=>({code,message});
+ if(t.tip&&end)return hint('condition',t.tip);
+ if(!end||typeof t.answer!=='number'||GeoTasks.equal(value,t.answer))return null;
+ const is=n=>Number.isFinite(n)&&GeoTasks.equal(value,n);
+ const a=t.answer;
+ if(['trig','acute-cosine','acute-sine'].includes(kind)){
+  const top=t.steps[0].answer,bottom=kind==='trig'?top/a:t.steps[1].answer;
+  if(is(1/a))return hint('inverted-ratio','Проверь порядок деления. Какой отрезок входит в числитель по определению нужной функции?');
+  if(is(top)||is(bottom))return hint('length-vs-ratio','Проверь, что получилось. Для значения функции нужны длины двух сторон и их отношение.');
+  if(a<1&&is(Math.sqrt(1-a*a))&&!/tg/.test(t.question))return hint('other-leg','Сначала отметь выбранный угол. Какой катет лежит напротив него и какой к нему прилегает?');
+ }
+ switch(kind){
+  case 'segment': if(is(a/2))return hint('part-vs-whole','Отметь M между A и B. Длина какой части уже дана и сколько таких частей в AB?');break;
+  case 'adjacent': if(is(180-a))return hint('adjacent-vs-vertical','Равными бывают вертикальные углы. Какую сумму образуют два смежных угла?');break;
+  case 'triangle-angle': if(is(180-a))return hint('inside-vs-outside','Проверь, какой угол ты нашёл. Что получится, если продолжить сторону за вершину?');break;
+  case 'area-triangle': if(is(2*a))return hint('triangle-area-half','Дострой треугольник до параллелограмма с тем же основанием и высотой. Какую долю его площади ищем?');break;
+  case 'parallelogram': if(is(a/2))return hint('diagonals','Найди на рисунке точку пересечения диагоналей. Сколько раз каждая из данных длин входит в сумму диагоналей?');break;
+  case 'pythagoras': if(is(a*a))return hint('length-vs-square','Проверь единицы. Квадрат длины уже найден? Как перейти к положительной длине?');break;
+  case 'trig-circle': if(is(-a))return hint('cosine-quadrant-sign','Отметь на единичной окружности точку, отвечающую тупому углу. Какой знак у её абсциссы?');break;
+  case 'vector-scale': if(is(-a))return hint('length-sign','Отрицательный множитель меняет направление. Как меняется длина вектора?');break;
+ }
+ return null;
+}
+Object.assign(GeoTasks,{task:practice,initialSeed,checkTask,practiceAdvice});
+if(typeof module!=='undefined')module.exports=GeoTasks;
 })(typeof window!=='undefined'?window:globalThis);

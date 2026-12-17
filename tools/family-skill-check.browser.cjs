@@ -19,6 +19,12 @@ const files = new Map([
 ]);
 const cases = [
   {
+    track: 'school', answers: ['1', '2', '0', '1'],
+    statuses: ['Верно', 'Верно', 'Стоит разобрать', 'Верно'],
+    feedback: 'Сравните 75 сотых и 80 сотых',
+    practice: '/school/index.html?course=vilenkin5#lesson/v5f-decimal-compare'
+  },
+  {
     track: 'oge', answers: ['0', '0', '?', '0'],
     statuses: ['Стоит разобрать', 'Верно', 'Пропущено', 'Верно'],
     feedback: 'сложены и числители, и знаменатели',
@@ -29,6 +35,18 @@ const cases = [
     statuses: ['Верно', 'Стоит разобрать', 'Верно', 'Пропущено'],
     feedback: 'вычесть 10% от новой цены',
     practice: '/trainers/oge-basics/percentages/percent-of-number-and-whole.html'
+  },
+  {
+    track: 'profile', answers: ['1', '0', '0', '1'],
+    statuses: ['Верно', 'Верно', 'Стоит разобрать', 'Верно'],
+    feedback: 'только когда сама дробь определена',
+    practice: '/ege-profil/trainers/interval-method.html#t2'
+  },
+  {
+    track: 'profile', answers: ['1', '0', '2', '2'],
+    statuses: ['Верно', 'Верно', 'Верно', 'Стоит разобрать'],
+    feedback: 'оба множителя положительны',
+    practice: '/ege-profil/trainers/interval-method.html#t1'
   },
   {
     track: 'school', answers: ['?', '?', '?', '?'],

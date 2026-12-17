@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { checkSectionWorkshop } = require('./sections-workshop-entry.cjs');
 const root = path.resolve(__dirname, '..');
 const targets = [
   '/trainers/oge-basics/multiplication-division/multiplication-mixed.html',
@@ -45,11 +46,7 @@ async function checkWorkshopEntrance(page, origin, javaScriptEnabled) {
   assert.equal(page.url(), origin + '/trainers/');
   if (!javaScriptEnabled) return;
 
-  await page.goto(origin + '/topics/sechenie-kuba/');
-  await page.locator('a[href="' + path + '?topic=section"]').click();
-  assert.equal(await page.locator('#title').innerText(), 'Сечения куба');
-  assert.equal(await page.locator('#discovery').isVisible(), true);
-  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), canonical);
+  await checkSectionWorkshop(page, origin, path, canonical);
 
   await page.goto(origin + '/');
   const practice = await page.locator('a[href="' + path + '?topic=section&start=practice"]').getAttribute('href');

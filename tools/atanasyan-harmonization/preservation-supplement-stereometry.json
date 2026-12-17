@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "base": "5f25f75b6e7178ad1d492c7bcb28ed9e63c97bae",
+  "sourceCommit": "c7acfb66b6d7a28a148d5944b973c0dcbf335b2a",
+  "task": "STEREOMETRY_COURSE_QUALITY_20261215",
+  "files": {
+    "ege-profil/atanasyan-10-11/course.css": {
+      "beforeSHA256": "badc5bc58f21e06a5660a86f6f4d35a1aaff3d7e2dfbc00d224db6c5f055e116",
+      "afterSHA256": "5cda60967192bbf31f622394e868ae7b35ca7642b385b3d29750fc3eed411e7d"
+    },
+    "ege-profil/atanasyan-10-11/course.js": {
+      "beforeSHA256": "d0c7bbb95b5c12d9cccd7ab4eba569129024d501f6ea0b65db92ffd3a8b2a0ff",
+      "afterSHA256": "aebf8a914502b6ca8d5eb05599f44f2efd34bfb89a0a840e6193b1bded06f13b"
+    },
+    "ege-profil/atanasyan-10-11/lesson-model.js": {
+      "beforeSHA256": "ee54410f0965cb2b5e7e8cd829b8ff434e62de90714148865b54107e846643c9",
+      "afterSHA256": "9a3b0427b33ae69116d786d54ede58aebb2d6abb6b752b3c7b9e26d84f35e83d"
+    },
+    "ege-profil/atanasyan-10-11/lesson.css": {
+      "beforeSHA256": "bcdeeeedf65b80e0a9ac152f95838c600d3cda3b4222e6a8707612e6db3a055a",
+      "afterSHA256": "d7313320826ca16e94ddf04f335e8465456784811264ab0e3ac5f7711aa873ab"
+    },
+    "ege-profil/atanasyan-10-11/lesson.html": {
+      "beforeSHA256": "2b64087a1659d4c953b21f0ca61298f84b3af0e34f3f525d07b57a2587d4a4cc",
+      "afterSHA256": "09590abacc38ceaa9a7146eadf4c3c8c35dcca2cbe70da81f5c1e7f2d81f4d87"
+    },
+    "ege-profil/atanasyan-10-11/lessons-a.js": {
+      "beforeSHA256": "a870370b3050a979f34fda59e636c0adbfa366fdaa266bcdb4fec13bca7d3554",
+      "afterSHA256": "de3fdb4e4b248392a5a904ba077dea9113bb905e00fbc926926f2172739e0648"
+    },
+    "ege-profil/atanasyan-10-11/lessons-b.js": {
+      "beforeSHA256": "5642d8da271447d3153ea49c5670a18fd97a2955c89e58dc2bbfa953ce68e4bc",
+      "afterSHA256": "48d8c0f6f69341cca61b6df132727ec6497c8ccda0a17d706a7e5eac7b85cf8c"
+    }
+  }
+}
