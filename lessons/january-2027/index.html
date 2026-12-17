@@ -135,8 +135,14 @@ el('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(actual);el('status').textContent='Текст скопирован. Вставьте его в переписку.'}
  catch(e){const sel=window.getSelection();const range=document.createRange();range.selectNodeContents(preview);sel.removeAllRanges();sel.addRange(range);el('status').textContent='Текст выделен. Выберите «Копировать» в меню устройства.'}
 };
-if(['#a','#b'].includes(location.hash))course.value=location.hash.slice(1);
-choices();
+function readDirection(){
+ if(!['#a','#b',''].includes(location.hash))return;
+ course.value=location.hash.slice(1)||'help';
+ choices();
+}
+window.addEventListener('hashchange',readDirection);
+if(['#a','#b'].includes(location.hash))readDirection();
+else choices();
 const deadline = Date.parse('2027-01-04T15:00:00+07:00');
 function checkDates(){
  const expired=Date.now()>=deadline;
