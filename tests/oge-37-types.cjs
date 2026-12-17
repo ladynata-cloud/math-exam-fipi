@@ -82,34 +82,33 @@ for (const g of groups) {
 }
 assert.equal(count,247);
 assert(read('oge/index.html').includes('href="'+route+'"'));
-assert(read('trainers/oge-course/index.html').includes('src="/assets/oge-reader-page.js"'));
-const added=[], self={};
-vm.runInNewContext(read('assets/oge-reader-page.js'), {
-  window:{self,top:self},location:{pathname:'/trainers/oge-course/'},
-  document:{querySelectorAll:()=>[],createElement:()=>({}),
-    querySelector:q=>q==='.oge-section-nav'?{querySelector:()=>null,append:a=>added.push(a.href)}:null}
-});
-assert.deepEqual(added,[route]);
 for(const name of ['navigator-data','navigator-widget']){
   assert(read(route+'index.html').includes('<script defer src="/assets/assistant/'+name+'.js?v=20261105-site1"></script>'));
 }
 const subjects = {6:'fractions',8:'powers-roots',9:'equations',10:'probability',15:'triangles',16:'circle',17:'quadrilaterals',20:'equations'};
-const wayfinding=read('assets/oge-wayfinding.js');
+const source=read('assets/assistant/navigator-widget.js');
+const start=source.indexOf('/* OGE worksheet entrances.');
+assert(start>0);
+const wayfinding=source.slice(start,source.indexOf('\n})();',start)+6);
 function entry(file, search='', embedded=false) {
   const self={}, window={self,top:embedded?{}:self};
   const location={pathname:'/'+file,protocol:'https:',search};
   let inserted;
-  const nav={after:link=>{inserted=link.href;}};
+  const nav={after:link=>{inserted=link.href;},append:link=>{inserted=link.href;}};
   const document={
-    querySelector:q=>q==='nav.oge-wayfinding'?nav:null,
+    querySelector:q=>['nav.oge-wayfinding','.oge-section-nav'].includes(q)?nav:null,
     createElement:()=>({dataset:{},style:{}})
   };
   vm.runInNewContext(wayfinding,{window,document,location,URLSearchParams});
   return inserted;
 }
+const widgetTag='src="/assets/assistant/navigator-widget.js?v=20261105-site1"';
+assert(read('trainers/oge-course/index.html').includes(widgetTag));
+assert.equal(entry('trainers/oge-course/'),route);
+assert.equal(entry('trainers/oge-course/index.html'),route);
 for (const [n,slug] of Object.entries(subjects)) {
   const file='trainers/oge-task'+n+'-'+slug+'.html', first=groups.find(g=>g.n===n);
-  assert(read(file).includes('src="/assets/oge-wayfinding.js"'),file);
+  assert(read(file).includes(widgetTag),file);
   assert.equal(entry(file),route+'#'+first.id+'/1',file);
   for (const q of ['?board=1','?learning=1','?mode=exam','?room=42']) assert.equal(entry(file,q),undefined);
   assert.equal(entry(file,'',true),undefined);

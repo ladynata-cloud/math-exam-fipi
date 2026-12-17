@@ -9,15 +9,3 @@ for (const form of document.querySelectorAll('.oge-reader-page')) {
   window.addEventListener('pageshow', update);
   update();
 }
-
-// Separate worksheet page numbers must not enter the book lookup form.
-if (window.self === window.top && !window.MathExamBookEdition &&
-    /^\/trainers\/oge-course\/(?:index\.html)?$/.test(location.pathname)) {
-  const sections = document.querySelector('.oge-section-nav');
-  if (sections && !sections.querySelector('a[href="/oge/novye-zadaniya/"]')) {
-    const link = document.createElement('a');
-    link.href = '/oge/novye-zadaniya/';
-    link.textContent = 'Новые задания ОГЭ-2026 · 37 типов';
-    sections.append(link);
-  }
-}
