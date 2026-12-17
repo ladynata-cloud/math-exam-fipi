@@ -342,10 +342,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "cafb695d502d49e864853ac7e098d066cfe3a6695a07e45dabbb446edc9b8c1b",
-      "afterSha256": "73263eec48576723a6ec3439882dd8658348740faba539820af34318810b90f5",
+      "beforeSha256": "df0a0b24e3a83d6d4e0b36ee84c19c78bb1880c5d6c191196997ba3ef3ba4894",
+      "afterSha256": "458e467c25bbaa50a2022936276f372d664bbb8fdceccbddb8c10d27ca9e6354",
       "placement": "before-head-close",
-      "sourceSha": "808437d33acffeb9e31e16291a89e16cefa59af8"
+      "sourceSha": "09f787946b12f61ceea8a156d3a82fa2a0d86ed6"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -9207,6 +9207,22 @@
         "sourceSha": "dfb78c3804aa257c3f31751bcadea10c9561197c"
       },
       "reason": "Link the unified nine-lesson course, rotation lab and its homework from the existing college catalog.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "808437d33acffeb9e31e16291a89e16cefa59af8",
+      "sourceBaseSha": "09f787946b12f61ceea8a156d3a82fa2a0d86ed6",
+      "task": "docs/tasks/EGE_JANUARY_GROUPS_2027.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "cafb695d502d49e864853ac7e098d066cfe3a6695a07e45dabbb446edc9b8c1b",
+        "afterSha256": "73263eec48576723a6ec3439882dd8658348740faba539820af34318810b90f5",
+        "placement": "before-head-close",
+        "sourceSha": "808437d33acffeb9e31e16291a89e16cefa59af8"
+      },
+      "reason": "Time-limited January 2027 profile maths enrollment link. No changes to training or navigation scripts.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
     }
   ],
