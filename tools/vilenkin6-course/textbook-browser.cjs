@@ -27,6 +27,12 @@ let browser;
    await page.setViewportSize({width,height:900});
    for(const u of units){
      await nav(u);assert.equal(await page.locator('.task-groups').count(),1);
+     const annual = page.getByRole('link', { name: 'К урокам по этой теме' });
+     if (u.id === 0) {
+       assert.equal(await annual.count(), 0, 'intro review has no numbered annual point');
+     } else {
+       assert.equal(await annual.getAttribute('href'), '/school/index.html?course=vilenkin6#v6-unit/' + u.id);
+     }
      for(const t of u.tasks){
        await nav(u,t);views++;
        assert.equal(await page.locator('.condition .prompt').count(),1,t.id);
@@ -105,9 +111,43 @@ let browser;
    await page.setViewportSize({width:1280,height:900});await nav(unit,task);
    await page.locator('.task-image').waitFor();await page.screenshot({path:path.join(out,name+'.png'),fullPage:true});
  }
+ // Check that each annual topic opens its own exercises in the same tab.
+ await page.setViewportSize({width:320,height:860});
+ const workshop='/school/index.html?course=vilenkin6#v6-unit/';
+ const book='/courses/vilenkin-6-part-1/textbook.html#unit/';
+ await page.goto(new URL('/courses/vilenkin-6/#program',base).href);
+ for(const summary of await page.locator('#program summary').all())await summary.press('Enter');
+ const topics=await page.locator('#program ol li').evaluateAll(rows=>rows.map(row=>({
+   paths:Array.from(row.querySelectorAll('a'),link=>link.getAttribute('href')),
+   lessons:parseInt(row.querySelector('.unit-options').textContent,10)
+ })));
+ assert.equal(topics.length,44);
+ assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),'annual topics fit the phone');
+ for(const [i,topic] of topics.entries()){
+   const n=i+1;
+   assert.deepEqual(topic.paths,n<=23?[workshop+n,book+n]:[workshop+n],'point '+n);
+ }
+ await page.locator('a[href="'+book+'19"]').press('Enter');
+ await page.getByRole('link',{name:'К урокам по этой теме'}).press('Enter');
+ await page.locator('#main .skill-row').first().waitFor();
+ assert.equal(page.url(),new URL(workshop+'19',base).href);
+ const counts=await page.evaluate(()=>window.WorkshopCurriculum.pathById.vilenkin6.units.slice(0,44).map(unit=>unit.ids.length));
+ assert.deepEqual(topics.map(topic=>topic.lessons),counts);
+ await page.locator('a[href="'+book+'19"]').press('Enter');
+ await page.locator('.task-groups').waitFor();
+ assert.equal(page.url(),new URL(book+'19',base).href);
+ for(const unit of units){
+   await page.goto(new URL(book+unit.id,base).href);
+   await page.waitForFunction(title=>document.querySelector('#main h1')?.textContent===title,unit.title);
+   const fits=await page.evaluate(()=>{
+     const heading=document.querySelector('#main h1');
+     return document.documentElement.scrollWidth<=innerWidth+1&&heading.scrollWidth<=heading.clientWidth+1;
+   });
+   assert(fits,'textbook topic '+unit.id+' fits at 320px');
+ }
  await page.goto(base+'?learning=1');await page.waitForLoadState('domcontentloaded');
  assert(!page.url().includes('textbook.html'),'managed entry must retain legacy contract');
  assert.deepEqual(errors,[]);
- const result={status:'PASS',gate:'VILENKIN6_TEXTBOOK_BROWSER_OK',viewports:[1280,390],taskViews:views,flows:['public default','all source figures load','no page overflow','keyboard skip preserves task','step/hint/draft reload','optional help after two mistakes','self-correction stays independent','post-answer solution review reload','managed entry preserved','separate fraction fields, mixed draft reload and exact denominator pair'],screenshots:5};
+ const result={status:'PASS',gate:'VILENKIN6_TEXTBOOK_BROWSER_OK',viewports:[1280,390],topicViewport:320,taskViews:views,flows:['public default','annual 44 topics, 23 textbook links and keyboard round trip','all source figures load','no page overflow','keyboard skip preserves task','step/hint/draft reload','optional help after two mistakes','self-correction stays independent','post-answer solution review reload','managed entry preserved','separate fraction fields, mixed draft reload and exact denominator pair'],screenshots:5};
  fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{if(browser)await browser.close();server.close()});
