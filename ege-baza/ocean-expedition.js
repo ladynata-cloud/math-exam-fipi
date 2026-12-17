@@ -5,10 +5,10 @@
   const width = 1040;
   const height = 496;
   const detailZoom = 3.35;
-  const atlas = 'ocean-atlas.webp?v=20261112-dive';
+  const atlas = 'ocean-atlas.webp?v=20261217-map';
   const regions = [
     {
-      name: 'Поверхность океана', color: '#ffe6a9', label: [209, 32], places: [
+      name: 'Поверхность океана', color: '#ffe6a9', label: [188, 26], plate: 'surface', places: [
         {
           name: 'Плавучая база', x: 126, y: 85, view: [90, 18],
           scene: 'Утреннее солнце освещает причал. Загрузи припасы, пока лодка у поверхности.',
@@ -37,7 +37,7 @@
       ]
     },
     {
-      name: 'Коралловый риф', color: '#ffc5aa', label: [112, 133], places: [
+      name: 'Коралловый риф', color: '#ffc5aa', label: [91, 133], plate: 'reef', places: [
         {
           name: 'Черепаший грот', x: 257, y: 163,
           scene: 'Черепаха проплывает над розовым рифом. Камера спускается вслед за ней к входу в грот.',
@@ -66,7 +66,7 @@
       ]
     },
     {
-      name: 'Водоворот', color: '#97edff', label: [493, 69], places: [
+      name: 'Водоворот', color: '#97edff', label: [490, 40], plate: 'vortex', places: [
         {
           name: 'Граница течений', x: 402, y: 124,
           scene: 'Вода закручивается над лодкой. Глубиномер записывает, с какой скоростью идёт спуск.',
@@ -97,7 +97,7 @@
       ]
     },
     {
-      name: 'Затонувшие корабли', color: '#ffd696', label: [217, 275], places: [
+      name: 'Затонувшие корабли', color: '#ffd696', label: [215, 285], plate: 'wreck', places: [
         {
           name: 'Карта фрегата', x: 228, y: 238,
           scene: 'Из песка выступает накренившийся фрегат. В архиве экспедиции сохранился его план.',
@@ -125,7 +125,7 @@
       ]
     },
     {
-      name: 'Атлантида', color: '#a3f3cd', label: [683, 159], places: [
+      name: 'Атлантида', color: '#a3f3cd', label: [725, 181], plate: 'atlantis', places: [
         {
           name: 'Купол Атлантиды', x: 594, y: 170,
           scene: 'Над колоннами поднимаются два купола. Их радиусы подсказывают, как сравнить объёмы.',
@@ -153,7 +153,7 @@
       ]
     },
     {
-      name: 'Логово чудовищ', color: '#e6cbff', label: [897, 83], places: [
+      name: 'Логово чудовищ', color: '#e6cbff', label: [888, 65], plate: 'cavern', places: [
         {
           name: 'След морского змея', x: 860, y: 137, view: [816, 139],
           scene: 'В дальней пещере мелькнул морской змей. На камне осталась светящаяся надпись.',
@@ -181,7 +181,7 @@
       ]
     },
     {
-      name: 'Марианская впадина', color: '#baf4b4', label: [895, 291], places: [
+      name: 'Марианская впадина', color: '#baf4b4', label: [883, 291], plate: 'trench', places: [
         {
           name: 'Зонд у кромки', x: 800, y: 325,
           scene: 'На краю впадины экспедиция переходит в батискаф. Для запуска зонда нужен код.',
@@ -219,7 +219,12 @@
   const coordinates = (x, y) => '--x:' + x / width * 100 + '%;--y:' + y / height * 100 + '%';
   const markerStyle = place => coordinates(place.x, place.y) + ';--ocean-accent:' + place.region.color;
   const detailCenter = place => place.view || [place.x, place.y];
-  const detailStyle = place => coordinates(...detailCenter(place)) + ';--ocean-accent:' + place.region.color;
+  // Each plate has three equal panoramas. Show the middle 10/11 of a row
+  // so fractional pixel rounding cannot bleed the adjacent shot into view.
+  const detailStyle = place => coordinates(...detailCenter(place)) +
+    ';--ocean-accent:' + place.region.color +
+    ';--ocean-plate:url(/ege-baza/dive/' + place.region.plate + '.webp)' +
+    ';--ocean-row:' + [2.174, 50, 97.826][place.index % 3] + '%';
 
   let selected = 0;
   let motionChoice;
@@ -236,22 +241,30 @@
         </button>
       </div>
       <div class="ocean-expedition-chart">
-        <img class="ocean-expedition-atlas" src="${atlas}" width="1440" height="687" alt="" decoding="async">
-        <canvas aria-hidden="true"></canvas>
-        <div class="ocean-expedition-regions" aria-hidden="true">
-          ${regions.map(region => `<span style="${coordinates(...region.label)};--ocean-accent:${region.color}"
-            data-current="${region === place.region}">${region.name}</span>`).join('')}
+        <div class="ocean-expedition-world">
+          <img class="ocean-expedition-atlas" src="${atlas}" width="1440" height="687" alt="" decoding="async">
+          <canvas aria-hidden="true"></canvas>
+          <div class="ocean-expedition-regions" aria-hidden="true">
+            ${regions.map(region => `<span style="${coordinates(...region.label)};--ocean-accent:${region.color}"
+              data-current="${region === place.region}">${region.name}</span>`).join('')}
+          </div>
+          <div class="ocean-expedition-pins" role="group" aria-label="Точки погружения №1–21">
+            ${waypoints.map((point, index) => `<button type="button" class="ocean-expedition-pin"
+              style="${markerStyle(point)}" data-ocean-point="${index}" aria-pressed="${index === selected}"
+              tabindex="${index === selected ? 0 : -1}" aria-label="№${index + 1} · ${point.name} · ${escape(tasks[index].title)}">
+              <span aria-hidden="true">${index + 1}</span>
+            </button>`).join('')}
+          </div>
+          <span class="ocean-expedition-mobile-pin" aria-hidden="true" style="${markerStyle(place)}">${selected + 1}</span>
         </div>
-        <div class="ocean-expedition-pins" role="group" aria-label="Точки погружения №1–21">
-          ${waypoints.map((point, index) => `<button type="button" class="ocean-expedition-pin"
-            style="${markerStyle(point)}" data-ocean-point="${index}" aria-pressed="${index === selected}"
-            tabindex="${index === selected ? 0 : -1}" aria-label="№${index + 1} · ${point.name} · ${escape(tasks[index].title)}">
-            <span aria-hidden="true">${index + 1}</span>
-          </button>`).join('')}
-        </div>
-        <span class="ocean-expedition-mobile-pin" aria-hidden="true" style="${markerStyle(place)}">${selected + 1}</span>
       </div>
       <div class="ocean-expedition-controls">
+        <button type="button" class="ocean-expedition-zoom">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="6.2"/><path d="M13 13L18 18M6 8.5H11"/><path class="ocean-zoom-plus" d="M8.5 6V11"/>
+          </svg>
+          <span>Приблизить</span>
+        </button>
         <label class="ocean-expedition-select">Точка погружения
           <select>
             ${regions.map(region => `<optgroup label="${region.name}">
@@ -300,7 +313,7 @@
       <p class="ocean-expedition-region">${place.region.name} <span aria-hidden="true">·</span> <span class="ocean-expedition-craft">${place.deep ? 'Батискаф' : 'Подводная лодка'}</span></p>
       <h3>${place.name}</h3><p class="ocean-expedition-description">${place.scene}</p>
       <a class="ocean-expedition-task" href="${escape(task.href)}" aria-label="Открыть задание №${task.pos} · ${escape(task.title)}">
-        <span class="ocean-expedition-task-number">№${task.pos}</span><span>${escape(task.title)}</span><span aria-hidden="true">↗</span>
+        <span class="ocean-expedition-task-number">№${task.pos}</span><span>${escape(task.title)}</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12"/></svg>
       </a>
       ${progress}
     </div>
@@ -322,6 +335,8 @@
     const chart = section.querySelector('.ocean-expedition-chart');
     const canvas = chart.querySelector('canvas');
     const image = chart.querySelector('img');
+    const zoom = section.querySelector('.ocean-expedition-zoom');
+    const world = chart.querySelector('.ocean-expedition-world');
     const context = craft && typeof CanvasRenderingContext2D === 'function' ? canvas.getContext('2d') : null;
     const pins = [...section.querySelectorAll('[data-ocean-point]')];
     const regionLabels = [...section.querySelectorAll('.ocean-expedition-regions span')];
@@ -331,7 +346,7 @@
     const detailCanvas = detail.querySelector('canvas');
     const copy = info.querySelector('.ocean-expedition-info-copy');
     const drawEnvironment = context && globalThis.EgeBazaOceanMotion?.create(image, width, height);
-    const detailContext = drawEnvironment && detailCanvas.getContext('2d');
+    const detailContext = context && detailCanvas.getContext('2d');
     const announcement = section.querySelector('.ocean-expedition-announcement');
     const motion = section.querySelector('.ocean-expedition-motion');
     const motionLabel = motion.querySelector('.ocean-expedition-motion-label');
@@ -342,7 +357,12 @@
     const paused = () => motionChoice ?? preference?.matches ?? false;
     const listeners = new AbortController();
     const options = { signal: listeners.signal };
-    let position = craftPosition(waypoints[selected]);
+    let chartWidth = canvas.clientWidth;
+    let position = craftPosition(waypoints[selected], chartWidth);
+    let origin = position;
+    let destination = position;
+    let departed = 0;
+    let duration = 0;
     let animation = 0;
     let lastTime = 0;
     let time = 0;
@@ -353,6 +373,7 @@
       const state = String(isPaused);
       if (motion.dataset.paused === state) return;
       motion.dataset.paused = state;
+      world.dataset.paused = state;
       motionLabel.textContent = isPaused ? 'Включить анимацию' : 'Пауза анимации';
       motion.title = motionLabel.textContent;
     }
@@ -363,22 +384,29 @@
       const showDetail = detailContext && detailCanvas.width && detailCanvas.height && (detailVisible || refresh);
       if (!showChart && !showDetail) return;
       const dt = lastTime ? Math.min(40, now - lastTime) : 0;
+      // Cap idle motion on high-refresh screens. Selection travel stays smooth.
+      if (!refresh && dt < (duration ? 14 : 30)) {
+        animation = requestAnimationFrame(paint);
+        return;
+      }
       lastTime = now;
       const playing = !paused();
       updateMotionControl(!playing);
       if (playing) time += dt / 1000;
       const point = waypoints[selected];
-      const target = craftPosition(point);
-      const speed = playing ? 1 - Math.exp(-dt / 190) : 1;
-      position = position.map((value, index) => value + (target[index] - value) * speed);
-      const environment = drawEnvironment?.(time);
+      if (duration) {
+        const progress = playing ? Math.min(1, (time - departed) / duration) : 1;
+        const ease = progress * progress * (3 - 2 * progress);
+        position = origin.map((v, i) => v + (destination[i] - v) * ease);
+        if (progress === 1) duration = 0;
+      }
       if (showChart) {
         context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
         context.clearRect(0, 0, width, height);
-        if (environment) context.drawImage(environment, 0, 0);
+        drawEnvironment?.(time, position, context);
         drawRoute(context, time, position, point);
       }
-      if (showDetail) paintDetail(detailContext, detailCanvas, environment, point);
+      if (showDetail) paintDetail(detailContext, detailCanvas, time, point);
       if (playing && (chartVisible || detailVisible) && !document.hidden) animation = requestAnimationFrame(paint);
     }
 
@@ -390,6 +418,11 @@
     }
 
     function resize() {
+      if (chartWidth !== canvas.clientWidth) {
+        chartWidth = canvas.clientWidth;
+        position = destination = craftPosition(waypoints[selected], chartWidth);
+        duration = 0;
+      }
       const scale = Math.min(devicePixelRatio || 1, 2);
       for (const surface of detailContext ? [canvas, detailCanvas] : [canvas]) {
         const w = Math.round(surface.clientWidth * scale);
@@ -409,6 +442,9 @@
         pin.tabIndex = index === selected ? 0 : -1;
       }
       for (const [index, label] of regionLabels.entries()) label.dataset.current = String(regions[index] === place.region);
+      // Center the magnified view between the destination and its mooring.
+      const [x, y] = craftPosition(place);
+      world.style.cssText = coordinates((x + place.x) / 2, (y + place.y) / 2);
       mobilePin.style.cssText = markerStyle(place);
       mobilePin.textContent = selected + 1;
       selector.value = selected;
@@ -419,11 +455,15 @@
     function choose(index) {
       if (index === selected || !waypoints[index]) return;
       selected = index;
+      origin = position;
+      destination = craftPosition(waypoints[selected], chartWidth);
+      departed = time;
+      duration = .45 + Math.hypot(destination[0] - origin[0], destination[1] - origin[1]) / 1150;
       updateControls();
       detail.style.cssText = detailStyle(waypoints[selected]);
       copy.innerHTML = waypointMarkup(tasks, selected);
       announcement.textContent = '№' + tasks[index].pos + ' · ' + waypoints[index].name + ' · ' + tasks[index].title;
-      if (paused() || !animation) refreshMotion();
+      refreshMotion();
     }
 
     for (const pin of pins) pin.addEventListener('click', () => choose(Number(pin.dataset.oceanPoint)), options);
@@ -440,6 +480,12 @@
       pins[index].focus();
     }, options);
     for (const step of [previous, next]) step.addEventListener('click', () => choose(selected + Number(step.dataset.oceanStep)), options);
+    zoom.addEventListener('click', () => {
+      const close = section.dataset.close !== 'true';
+      section.dataset.close = String(close);
+      zoom.querySelector('span').textContent = close ? 'Вся карта' : 'Приблизить';
+      if (context) resize();
+    }, options);
     selector.addEventListener('change', () => choose(Number(selector.value)), options);
     info.addEventListener('submit', event => {
       if (!event.target.matches('[data-ocean-mission]')) return;
@@ -485,35 +531,211 @@
     };
   }
 
-  function paintDetail(ctx, surface, environment, point) {
-    const [x, y] = detailCenter(point);
-    const sourceWidth = width / detailZoom;
-    const sourceHeight = sourceWidth * surface.height / surface.width;
-    const left = (width - sourceWidth) * x / width;
-    const top = (height - sourceHeight) * y / height;
-    ctx.clearRect(0, 0, surface.width, surface.height);
-    ctx.drawImage(environment, left, top, sourceWidth, sourceHeight, 0, 0, surface.width, surface.height);
+  function light(ctx, x, y, radius, color, intensity) {
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    glow.addColorStop(0, color);
+    glow.addColorStop(.34, color + '72');
+    glow.addColorStop(1, color + '00');
+    const alpha = ctx.globalAlpha;
+    ctx.globalAlpha = alpha * intensity;
+    ellipse(ctx, x, y, radius, radius, glow);
+    ctx.globalAlpha = alpha;
   }
 
-  function craftPosition(point) {
-    return [Math.max(60, point.x - 52), point.y + (point.y > 395 ? -35 : 39), Number(point.deep)];
+  function bubble(ctx, x, y, r, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.strokeStyle = '#c1fffaad';
+    ctx.lineWidth = .8;
+    ctx.stroke();
+    ellipse(ctx, x - r * .35, y - r * .45, r * .32, r * .23, '#f6ffff');
+    ctx.restore();
+  }
+
+  // Positions within the art, before the 110% crop. One set of light sources
+  // per shot, from the base's sunrise to the lights along the thermal vents.
+  const lights = [
+    [[473, 68], [67, 61]], [[137, 48], [240, 91]], [[54, 38], [387, 206]],
+    [[374, 91]], [[340, 72]], [[257, 85]],
+    [[240, 119]], [[157, 97], [251, 120]], [[125, 209]],
+    [[106, 105], [79, 119]], [[284, 131]], [[310, 145]],
+    [[303, 56], [340, 148]], [[183, 156], [364, 162]], [[263, 97], [259, 180]],
+    [[92, 179], [364, 107]], [[143, 58], [402, 83], [187, 142]], [[476, 72], [179, 183]],
+    [[174, 52], [182, 122]], [[253, 90], [253, 189]], [[51, 134], [119, 163], [159, 184]]
+  ];
+
+  function surfaceDetail(ctx, t, shot) {
+    if (shot === 2) return;
+    for (let i = 0; i < 34; i++) {
+      const phase = (t * .53 + i * .31) % 1;
+      const x = (i * 137 + 12 * phase) % 512;
+      const y = 166 + i * 47 % 85 + 2 * Math.sin(t * 2 + i);
+      const size = Math.sin(phase * Math.PI);
+      ctx.globalAlpha = size * .84;
+      ellipse(ctx, x, y, (2 + i % 9) * size, .95, '#fffad9');
+    }
+    ctx.globalAlpha = 1;
+    if (shot === 1) {
+      light(ctx, 137, 48, 55, '#ff9f33', .83 * Math.pow(Math.cos(t * 1.6), 8));
+      return;
+    }
+    // A changing angle of attack, with a longer glide than upstroke.
+    for (let i = 0; i < 3; i++) {
+      const u = (t / 26 + i * .045) % 1;
+      const x = u * 610 - 38;
+      const y = 49 - 24 * Math.sin(u * 3.14) + 8 * Math.sin(i * 5 + u * 10);
+      const tip = 4 * Math.sin(t * 5 + i * 4) ** 3;
+      ctx.beginPath();
+      ctx.moveTo(x - 11, y + tip);
+      ctx.quadraticCurveTo(x - 4, y - 4, x, y + 1);
+      ctx.quadraticCurveTo(x + 4, y - 4, x + 11, y + tip);
+      ctx.lineWidth = 1.45;
+      ctx.strokeStyle = '#122c46';
+      ctx.stroke();
+    }
+  }
+
+  function currentDetail(ctx, t, shot) {
+    if (shot === 6) {
+      ctx.save();
+      ctx.translate(240, 118);
+      ctx.scale(1, .53);
+      ctx.rotate(-.36);
+      for (let i = 0; i < 24; i++) {
+        const u = (i / 24 + t / 5) % 1;
+        const a = i * 2.4 - 9 * u;
+        ctx.beginPath();
+        for (let n = 0; n <= 16; n++) {
+          const angle = a + n * .045;
+          const r = 20 + 212 * (1 - u) + n * .85;
+          ctx.lineTo(r * Math.cos(angle), r * Math.sin(angle));
+        }
+        ctx.strokeStyle = '#deffff';
+        ctx.globalAlpha = .45 * Math.sin(Math.PI * u);
+        ctx.lineWidth = 1 + i % 3;
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (shot === 16 || shot === 18 || shot === 19) {
+      // Sound spreads from the echo chamber, then from the probe.
+      const [x, y] = lights[shot].at(-1);
+      for (let i = 0; i < 3; i++) {
+        const k = (t / 3.2 + i / 3) % 1;
+        ctx.beginPath();
+        ctx.arc(x, y, 14 + 120 * k, 0, Math.PI * 2);
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = '#b5e9fc';
+        ctx.globalAlpha = .61 * (1 - k);
+        ctx.stroke();
+      }
+    } else if (shot === 20) {
+      for (let i = 0; i < 30; i++) {
+        const u = (t * .25 + i * .13) % 1;
+        const x = (i % 2 ? 375 : 216) + Math.sin(t + i + 6 * u) * u * 45;
+        light(ctx, x, 140 - u * 166, 9 + u * 36, '#8afff5', .23 * Math.sin(Math.PI * u));
+      }
+    } else if (shot === 3 || shot === 4 || shot === 5 || shot === 7 || shot === 11 || shot === 12) {
+      // Small fish swim in loose formation across the foreground.
+      const center = 740 * ((t / 18 + shot * .369) % 1) - 110;
+      for (let i = 0; i < 7; i++) {
+        const x = center - 23 * (i % 4) + 6 * Math.sin(t + i);
+        const y = 171 + i * 13 % 47 + 16 * Math.sin(i * .67 + t * .62);
+        const flick = Math.sin(i + t * 10);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(.14 * Math.cos(i * .67 + t * .62));
+        ctx.scale(.55 + (i % 3) * .21, .7 + i % 2 * .3);
+        ctx.fillStyle = '#054362';
+        ctx.beginPath();
+        ctx.moveTo(-6, 0);
+        ctx.lineTo(-14, -4 + 2 * flick);
+        ctx.lineTo(-14, 4 - 2 * flick);
+        ctx.fill();
+        ellipse(ctx, 0, 0, 9, 3.6, '#054362');
+        ellipse(ctx, 1, -.9, 8.2, 2.5, shot === 7 ? '#98eaf7' : '#ffc35f');
+        ellipse(ctx, 5, -.8, 1, 1, '#02253c');
+        ctx.restore();
+      }
+    }
+  }
+
+  function paintDetail(ctx, surface, time, point) {
+    ctx.save();
+    ctx.setTransform(surface.width / 512, 0, 0, surface.height / 256, 0, 0);
+    ctx.clearRect(0, 0, 512, 256);
+    ctx.translate(-25.6, -12.8);
+    ctx.scale(1.1, 1.1);
+    const shot = point.index;
+    if (shot < 3) surfaceDetail(ctx, time, shot);
+    else currentDetail(ctx, time, shot);
+    const color = shot < 3 || shot >= 18 ? '#ffcf73' : shot === 16 ? '#ffb8fa' : '#9efbf8';
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = 1;
+    for (const [x, y] of lights[shot]) {
+      const shine = .5 + .5 * Math.sin(time * 2.4 + x);
+      light(ctx, x, y, 26 + 33 * shine, color, .19 + .53 * shine);
+    }
+    if (shot >= 2) {
+      for (let i = 0; i < 50; i++) {
+        const k = (i * .139 + time * (.032 + .01 * (i % 5))) % 1;
+        const x = (i * 191 + shot * 51) % 512 + 9 * Math.sin(i + k * 9);
+        const y = 260 * (1 - k);
+        const alpha = Math.sin(Math.PI * k);
+        if (i % 5 === 0 && shot !== 2 && shot !== 13) {
+          bubble(ctx, x, y, 1.5 + i % 3, alpha);
+        } else {
+          ctx.globalAlpha = alpha * (.46 + .38 * Math.sin(time * 2 + i));
+          ellipse(ctx, x, y, .75 + i % 3 * .35, 1.1, '#e2ffff');
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  // Moorings leave the flag, place name and subject of the illustration clear.
+  // The last three include a separate descent point for the bathyscaphe.
+  const moorings = [
+    [181, 117], [296, 106], [394, 69], [326, 169], [93, 177], [55, 270],
+    [380, 182], [467, 182], [462, 228], [305, 212], [63, 366], [361, 386],
+    [570, 110], [589, 266], [810, 196], [845, 209], [920, 215], [860, 250],
+    [566, 292, 734, 326], [555, 309, 627, 399], [642, 326, 807, 435]
+  ];
+  function craftPosition(point, pixels = width) {
+    const [x, y, bathX = x, bathY = y] = moorings[point.index];
+    const position = [x, y, Number(point.deep), bathX, bathY];
+    if (pixels > 0 && pixels < 500) {
+      // The mobile pin is in CSS pixels, while the craft scales with the map.
+      const dx = bathX - point.x, dy = bathY - point.y;
+      const radius = 14 * width / pixels + (point.deep ? 25 : 40);
+      const gap = Math.max(0, radius / Math.hypot(dx, dy) - 1);
+      const index = point.deep ? 3 : 0;
+      position[index] = Math.max(52, Math.min(width - 52, bathX + dx * gap));
+      position[index + 1] = Math.max(35, Math.min(height - 27, bathY + dy * gap));
+    }
+    return position;
   }
 
   const path = shape => new Path2D(shape);
   const craft = typeof Path2D === 'function' ? {
-    submarine: path('M-40 3 Q-32-13-8-16 L18-15 Q34-15 41-5 Q49 3 41 11 Q33 19 11 19 H-13 Q-35 17-40 7 Z'),
-    face: path('M-4 4 Q0 1 4 4 L6 9 H-6 Z'),
-    hair: path('M-4-2 Q-6-7 0-7 Q6-7 4-1 Q3-5 1-4 Q-2-2-4-2 Z'),
-    subBeam: path('M39-5 L138-23 L145 43 L39 11 Z'),
-    subTail: path('M-40-4 L-54-11 L-54 14 L-39 9 Z'),
-    subShade: path('M-35 10 Q-21 13 7 12 Q30 10 39 4 Q37 17 11 19 H-13 Q-29 18-35 10 Z'),
-    subBridge: path('M-16-15 V-22 Q-15-26-10-26 H7 Q12-26 12-22 V-15 Z'),
-    bathBeam: path('M10-3 L89 0 L86 50 L10 6 Z')
+    hull: path('M-43 -3 Q-39 -13 -21 -17 C-5 -21 24 -22 36 -12 C48 -3 44 13 29 17 Q-2 25 -29 15 Q-39 12 -43 6Z'),
+    keel: path('M-40 7 Q-18 14 17 11 Q39 10 42 1 Q42 18 20 19 Q-30 23 -40 7Z'),
+    beam: path('M39 -2 L168 -15 L158 58 L39 7Z'),
+    tail: path('M-36 -4 L-51 -20 L-58 -20 L-54 0 L-56 15 L-49 15 L-36 8Z'),
+    cabin: path('M-18 -15 L-15 -25 Q-15 -28 -10 -28 H4 Q9 -28 11 -17Z'),
+    runner: path('M-12 16 L-15 22 L17 22 L14 16'),
+    highlight: path('M-33 -10 Q-10 -21 20 -15 Q-12 -14 -33 -10Z')
   } : null;
 
-  function fill(ctx, color, shape) {
+  function fill(ctx, color, shape, outline) {
     ctx.fillStyle = color;
     ctx.fill(shape);
+    if (outline) {
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 1.7;
+      ctx.stroke(shape);
+    }
   }
 
   function ellipse(ctx, x, y, rx, ry, color) {
@@ -523,100 +745,150 @@
     ctx.fill();
   }
 
-  function line(ctx, color, lineWidth, points) {
-    ctx.beginPath();
-    ctx.moveTo(...points[0]);
-    for (const point of points.slice(1)) ctx.lineTo(...point);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = lineWidth;
-    ctx.stroke();
+  function metal(ctx, top, bottom, colors) {
+    const paint = ctx.createLinearGradient(0, top, 0, bottom);
+    colors.forEach((color, i) => paint.addColorStop(i / (colors.length - 1), color));
+    return paint;
   }
 
-  function pilot(ctx, x, y, radius) {
-    ellipse(ctx, x, y, radius + 2.7, radius + 2.7, '#85583c');
-    ellipse(ctx, x, y, radius, radius, '#233d55');
+  const brass = ['#fffddc', '#ffd25b', '#ffae14', '#c7780a', '#713c1d'];
+  const steel = ['#d4fff7', '#85afbc', '#244359', '#102334', '#82a8ad'];
+
+  function glass(ctx, x, y, radius) {
+    ellipse(ctx, x, y, radius + 3.6, radius + 3.6, '#442627');
+    ellipse(ctx, x, y, radius + 2.4, radius + 2.4, metal(ctx, y - radius, y + radius, steel));
+    const dome = ctx.createRadialGradient(x - radius * .29, y - radius * .4, 0, x, y, radius);
+    dome.addColorStop(0, '#bafcff');
+    dome.addColorStop(.28, '#31c4df');
+    dome.addColorStop(.74, '#043657');
+    dome.addColorStop(1, '#0a1c37');
+    ellipse(ctx, x, y, radius, radius, dome);
+    ellipse(ctx, x - .28 * radius, y - .49 * radius, radius * .34, radius * .15, '#e9ffff');
+    ellipse(ctx, x + .47 * radius, y + .34 * radius, radius * .14, radius * .14, '#66cdda');
+  }
+
+  function lamp(ctx, t, x, y, angle) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.scale(radius / 10, radius / 10);
-    fill(ctx, '#65b4c2', craft.face);
-    ellipse(ctx, 0, -2, 4, 5, '#f1b888');
-    fill(ctx, '#694d58', craft.hair);
-    ellipse(ctx, -4.5, -6, 1.25, 1.25, '#9fdee5');
+    ctx.rotate(angle);
+    ctx.translate(-40, -3);
+    const beam = ctx.createLinearGradient(40, 2, 161, 12);
+    beam.addColorStop(0, '#ffffbdc9');
+    beam.addColorStop(.4, '#fff7a852');
+    beam.addColorStop(1, '#ffffa500');
+    fill(ctx, beam, craft.beam);
+    ellipse(ctx, 40, 3, 5.5, 6, '#6c4617');
+    ellipse(ctx, 42, 3, 3, 4.5, '#fffedd');
+    light(ctx, 44, 3, 19 + 2 * Math.sin(t * 3), '#fff390', .87);
     ctx.restore();
   }
 
-  function vessel(ctx, position, time) {
-    const [x, baseY, deployment] = position;
-    const y = baseY + Math.sin(time * 2.1) * 3;
-    const subX = x - 36 * deployment;
-    const subY = y - 62 * deployment;
-    const bathX = x - 7 + 25 * deployment;
-    const bathY = y + 25 - 11 * deployment;
+  function vessel(ctx, position, time, point) {
+    const [x, baseY, deployment, anchorX, anchorY] = position;
+    const y = baseY + 2.6 * Math.sin(time * 1.7);
+    const facing = point.x < moorings[point.index][0] ? -1 : 1;
+    const swing = Math.sin(time * 1.38);
+    const bathX = anchorX + 4 * swing * deployment;
+    const bathY = y + 11 + (anchorY - baseY) * deployment;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (deployment > .01) {
+      ctx.beginPath();
+      ctx.moveTo(x, y + 9);
+      ctx.quadraticCurveTo(x + swing * 14, bathY + 8, bathX, bathY);
+      ctx.strokeStyle = '#0a2345';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.strokeStyle = '#d5e0d0';
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(bathX, bathY);
+      ctx.scale(.96 * deployment, .96 * deployment);
+      ctx.rotate(.07 * swing);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffdf85';
+      ctx.stroke(craft.runner);
+      ellipse(ctx, 0, 0, 22, 20, '#142a46');
+      ellipse(ctx, 0, 0, 20, 18, metal(ctx, -18, 18, brass));
+      glass(ctx, 2, -1, 11.3);
+      lamp(ctx, time, 15, 11, .42 + swing * .09);
+      ctx.restore();
+    }
+    ctx.translate(x, y);
+    ctx.scale(facing * .79, .79);
+    ctx.rotate(.046 * swing);
+    for (let i = 0; i < 11; i++) {
+      const u = (time * .57 + i / 11) % 1;
+      bubble(ctx, -60 - u * 51, 1 - u * u * 52 + 4 * Math.sin(12 * u + i), 1.7 + i % 4, 1 - u);
+    }
+    const edge = '#312935';
+    fill(ctx, metal(ctx, -20, 15, steel), craft.tail, edge);
+    const blade = Math.sin(time * 10);
+    ellipse(ctx, -59, 0, 3.5, 3 + 11 * Math.abs(blade), metal(ctx, -12, 12, brass));
+    ellipse(ctx, -57, 0, 6, 4, '#c7e6df');
     ctx.beginPath();
-    ctx.moveTo(subX - 8, subY + 13);
-    ctx.quadraticCurveTo(subX - 1, bathY + 4, bathX, bathY);
-    ctx.strokeStyle = '#9ac5c7';
-    ctx.lineWidth = 1.5;
+    ctx.moveTo(-8, -21);
+    ctx.lineTo(-8, -37);
+    ctx.lineTo(0, -37);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = edge;
     ctx.stroke();
-
-    ctx.save();
-    ctx.translate(subX, subY);
-    const beam = ctx.createLinearGradient(41, 0, 131, 11);
-    beam.addColorStop(0, 'rgba(255,235,162,.46)');
-    beam.addColorStop(1, 'rgba(255,235,162,0)');
-    fill(ctx, beam, craft.subBeam);
-    fill(ctx, '#ac7049', craft.subTail);
-    fill(ctx, '#ffdc92', craft.submarine);
-    fill(ctx, '#d09058', craft.subShade);
-    fill(ctx, '#ffdc92', craft.subBridge);
-    line(ctx, '#f4bb71', 3, [[-4, -26], [-4, -37], [4, -37]]);
-    ellipse(ctx, -18, 0, 5, 5, '#3e5869');
-    if (deployment < .55) pilot(ctx, 12, 0, 10);
-    else ellipse(ctx, 12, 0, 10, 10, '#526979');
-    ellipse(ctx, 40, 1, 3, 4, '#fff7cb');
-    ctx.restore();
-
-    ctx.save();
-    ctx.translate(bathX, bathY);
-    const bathBeam = ctx.createLinearGradient(10, 1, 85, 25);
-    bathBeam.addColorStop(0, 'rgba(171,242,239,.43)');
-    bathBeam.addColorStop(1, 'rgba(171,242,239,0)');
-    fill(ctx, bathBeam, craft.bathBeam);
-    ellipse(ctx, 0, 0, 15, 12, '#d7a66f');
-    if (deployment >= .55) pilot(ctx, 2, 0, 8);
-    else ellipse(ctx, 2, 0, 7, 6, '#476377');
-    ellipse(ctx, 14, 1, 3, 3, '#e6ffed');
-    line(ctx, '#edbf83', 2, [[-9, 11], [-11, 15], [11, 15]]);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#dbf6f4';
+    ctx.stroke();
+    fill(ctx, metal(ctx, -28, -16, brass), craft.cabin, edge);
+    ellipse(ctx, -2, -22, 8, 2, '#123951');
+    fill(ctx, metal(ctx, -19, 20, brass), craft.hull, edge);
+    fill(ctx, metal(ctx, 5, 20, steel), craft.keel);
+    fill(ctx, '#fffddc', craft.highlight);
+    for (let i = -30; i <= 24; i += 6) ellipse(ctx, i, 9, 1, 1, '#7f4413');
+    glass(ctx, -21, 0, 4.8);
+    glass(ctx, -5, -1, 5.2);
+    glass(ctx, 21, -1, 13.8);
+    lamp(ctx, time, 40, 5, .04 * swing);
     ctx.restore();
   }
 
-  const route = waypoints.map(point => [point.x, point.y]);
+  const route = craft && new Path2D();
+  if (route) {
+    route.moveTo(waypoints[0].x, waypoints[0].y);
+    for (const point of waypoints.slice(1)) {
+      const start = waypoints[point.index - 1];
+      const bow = point.index % 2 ? .06 : -.06;
+      route.quadraticCurveTo((start.x + point.x) / 2 + (start.y - point.y) * bow,
+        (start.y + point.y) / 2 + (point.x - start.x) * bow, point.x, point.y);
+    }
+  }
+
   function drawRoute(ctx, time, position, point) {
     ctx.save();
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
-    line(ctx, '#061e36a8', 5, route);
-    ctx.setLineDash([3, 9]);
-    line(ctx, '#f1fafaab', 2.3, route);
+    ctx.strokeStyle = '#04192e94';
+    ctx.lineWidth = 5.4;
+    ctx.stroke(route);
+    ctx.setLineDash([3, 8]);
+    ctx.strokeStyle = '#e3ffffd6';
+    ctx.lineWidth = 2;
+    ctx.stroke(route);
     ctx.restore();
     for (const waypoint of waypoints) {
-      ellipse(ctx, waypoint.x, waypoint.y, 4.5, 4.5, waypoint.region.color);
+      ellipse(ctx, waypoint.x, waypoint.y, 6, 6, '#04192ed1');
+      ellipse(ctx, waypoint.x, waypoint.y, 3.9, 3.9, waypoint.region.color);
     }
-
-    const glow = ctx.createRadialGradient(point.x, point.y, 14, point.x, point.y, 53);
-    glow.addColorStop(0, point.region.color + '65');
-    glow.addColorStop(1, point.region.color + '00');
-    ellipse(ctx, point.x, point.y, 53, 53, glow);
-
-    const [x, y, dive] = position;
-    for (let index = 0; index < 7; index++) {
-      const rise = (time * (20 + index % 3 * 5) + index * 11) % 70;
-      const bubbleX = x - 21 + dive * 36 + 7 * Math.sin(index + rise / 13);
-      const bubbleY = y - 13 + dive * 20 - rise;
-      const size = 1.4 + index % 3;
-      ellipse(ctx, bubbleX, bubbleY, size, size, '#c7fbf87a');
-    }
-    vessel(ctx, position, time);
+    const pulse = .5 - .5 * Math.cos(time * 2.5);
+    light(ctx, point.x, point.y, 48 + pulse * 21, point.region.color, .65);
+    ctx.save();
+    ctx.strokeStyle = point.region.color;
+    ctx.lineWidth = 1.5;
+    ctx.globalAlpha = .85 - pulse * .62;
+    ctx.beginPath();
+    ctx.arc(point.x, point.y, 24 + pulse * 10, 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.restore();
+    vessel(ctx, position, time, point);
   }
 
   globalThis.EgeBazaOceanExpedition = Object.freeze({ markup, mount });

@@ -250,10 +250,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/index.html": {
-      "beforeSha256": "eb833b62b09facaefda4f64a8f8da10c7c42e66b4cce4040b01c2000de6ae4ea",
-      "afterSha256": "e5d3961be47e2f7bdf1553e3b74894b18cab58398fcfcc869e738c5d44d6f60c",
+      "beforeSha256": "3e0f93fe71757a0ec398005406b4b5931c7f0a316b4ac30a9c7e1790c6342675",
+      "afterSha256": "fdab46faf80410d8978d0c6dd9b6fcfcc198c6eab9fd853599769c67bd1423d8",
       "placement": "before-head-close",
-      "sourceSha": "808437d33acffeb9e31e16291a89e16cefa59af8"
+      "sourceSha": "ba7152ba7a302f3ea1d1a04c0e3f65d744dc2479"
     },
     "ege-baza/labs/index.html": {
       "beforeSha256": "736645083dddfef4acae86a6de986faefea95f39b505f8615516ad3b2c5ea2c2",
@@ -342,10 +342,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "cafb695d502d49e864853ac7e098d066cfe3a6695a07e45dabbb446edc9b8c1b",
-      "afterSha256": "73263eec48576723a6ec3439882dd8658348740faba539820af34318810b90f5",
+      "beforeSha256": "f94746692bdfc57040bc35a3d79950db588dd8bc21b16e97a9567d3f3e3a8a8f",
+      "afterSha256": "84e67e6def51e02144b290e7006be67f196da9d33223d6b8860c19ab753d12df",
       "placement": "before-head-close",
-      "sourceSha": "808437d33acffeb9e31e16291a89e16cefa59af8"
+      "sourceSha": "ba7152ba7a302f3ea1d1a04c0e3f65d744dc2479"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -9030,6 +9030,38 @@
         "sourceSha": "9246b50e86a71d2eadea7c815943519651cec0e3"
       },
       "reason": "Higher-resolution artwork and animated SVG for the existing interactive preview.",
+      "bindingScope": "Single course entrance. Navigator scripts and global base unchanged."
+    },
+    {
+      "previousSourceSha": "808437d33acffeb9e31e16291a89e16cefa59af8",
+      "sourceBaseSha": "ba7152ba7a302f3ea1d1a04c0e3f65d744dc2479",
+      "task": "docs/tasks/EXAM_MAP_ART_20261217.md",
+      "changedPaths": [
+        "ege-baza/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "eb833b62b09facaefda4f64a8f8da10c7c42e66b4cce4040b01c2000de6ae4ea",
+        "afterSha256": "e5d3961be47e2f7bdf1553e3b74894b18cab58398fcfcc869e738c5d44d6f60c",
+        "placement": "before-head-close",
+        "sourceSha": "808437d33acffeb9e31e16291a89e16cefa59af8"
+      },
+      "reason": "Illustrations and animation for the exam course maps and topic catalog.",
+      "bindingScope": "Single course entrance. Navigator scripts and global base unchanged."
+    },
+    {
+      "previousSourceSha": "808437d33acffeb9e31e16291a89e16cefa59af8",
+      "sourceBaseSha": "ba7152ba7a302f3ea1d1a04c0e3f65d744dc2479",
+      "task": "docs/tasks/EXAM_MAP_ART_20261217.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "cafb695d502d49e864853ac7e098d066cfe3a6695a07e45dabbb446edc9b8c1b",
+        "afterSha256": "73263eec48576723a6ec3439882dd8658348740faba539820af34318810b90f5",
+        "placement": "before-head-close",
+        "sourceSha": "808437d33acffeb9e31e16291a89e16cefa59af8"
+      },
+      "reason": "Illustrations and animation for the exam course maps and topic catalog.",
       "bindingScope": "Single course entrance. Navigator scripts and global base unchanged."
     }
   ],
