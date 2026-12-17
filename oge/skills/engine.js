@@ -150,9 +150,18 @@
     if(id.indexOf("task:")===0&&owns(series.taskIndex,target))return {id:id,kind:"task",target:target,topicId:series.taskIndex[target].topicId};
     return null;
   }
+  // Only the current history entry can opt into the PDF numbering.
+  var pdfEdition=false;
   function applyLocation(){
     var params;
+    pdfEdition=false;
     try{params=new URL(window.location.href).searchParams;}catch(_){return;}
+    pdfEdition=params.get("edition")==="79"&&params.getAll("edition").length===1
+      && window.self===window.top&&/^https?:$/.test(window.location.protocol)
+      && /^\/oge\/skills\/(?:index\.html)?$/.test(window.location.pathname)
+      && !window.history?.state?.ogeSkillsNoTransfer
+      && !["board","learning","embed","embedded","room","groupLesson","g7-board","practice","training","training-only","exam","teacher","preview","offline","print"].some(function(k){return params.has(k);})
+      && params.getAll("mode").every(function(m){return m==="quick"||m==="creative";});
     var selected=topics.find(function(t){return t.id===params.get("topic");});
     var entry=routeEntry(params.get("route")),mode=params.get("mode"),map=params.get("map");
     var validMode=mode==="quick"||mode==="creative";
@@ -180,6 +189,7 @@
       if(routeEntry(state.activeRun))params.set("route",state.activeRun);
       else if(state.mode==="creative")params.set("mode","creative");
       if(state.map)params.set("map","1");
+      if(pdfEdition)params.set("edition","79");
       url.search=params.toString();url.hash="";
       if(url.href!==window.location.href)window.history.replaceState(window.history.state,"",url.href);
     }catch(_){}
@@ -188,9 +198,26 @@
     var href=topic().sourceHref;
     return typeof href==="string"&&/^\/trainers\/[a-z0-9/_-]+(?:\.html)?$/i.test(href)?href:"/trainers/oge-course/";
   }
+  function bookHref(href){
+    if(!pdfEdition)return href;
+    var url=new URL(href,window.location.href);
+    url.searchParams.set("edition","79");
+    return url.pathname+url.search+url.hash;
+  }
+  function supportHref(href){
+    if(!pdfEdition)return href;
+    if(topics.some(function(t){return t.sourceHref===href;})
+        || /^\/trainers\/oge-1-5-trainers\/practice-1-5-[a-z-]+\.html$/.test(href)
+        || /^\/trainers\/oge-basics\/multiplication-division\/(?:multiplication-meaning|long-division-quotient-digit|quotient-estimate)\.html$/.test(href)
+        || href==="/trainers/oge-basics/multiplication-division/quotient-estimate.html?round=hundreds"
+        || /^\/trainers\/rounding-stepwise\.html\?place=[12]&from=division$/.test(href))return bookHref(href);
+    return href;
+  }
   function updateNavigation(){
     var link=document.querySelector('[data-skill-link="trainer"]');
-    if(link)link.setAttribute("href",trainerHref());
+    if(link)link.setAttribute("href",bookHref(trainerHref()));
+    var back=document.querySelector('[data-skill-link="course"]');
+    if(back)back.setAttribute("href",bookHref("/trainers/oge-course/"));
     syncLocation();
   }
   function esc(s){return String(s===undefined?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
@@ -199,7 +226,7 @@
       return link&&typeof link.label==="string"&&typeof link.href==="string"&&/^\/trainers\/[a-z0-9/_-]+(?:\.html)?(?:\?[a-z0-9_.~=&%-]+)?(?:#[a-z0-9_-]+)?$/i.test(link.href);
     }).map(function(link){
       var newTab=link.newTab||!storageAvailable;
-      return '<a class="support-link cursor-interaction" href="'+esc(link.href)+'"'+(newTab?' target="_blank" rel="noopener"':'')+'>'+esc(link.label)+(newTab?'<span class="support-link-note">Новая вкладка</span>':'')+'</a>';
+      return '<a class="support-link cursor-interaction" href="'+esc(supportHref(link.href))+'"'+(newTab?' target="_blank" rel="noopener"':'')+'>'+esc(link.label)+(newTab?'<span class="support-link-note">Новая вкладка</span>':'')+'</a>';
     }).join("");
   }
   // syncLocation normalizes the URL after the first render.
@@ -719,7 +746,7 @@
     '<button type="button" class="ghost map-toggle cursor-interaction" data-action="map" aria-expanded="'+state.map+'">'+(state.map?"Свернуть карту навыков":"Открыть карту навыков")+'</button>'+(state.map?mapHTML():"")+seriesPickerHTML()+
     reviewsHTML()+'<footer class="footer"><span>'+(storageAvailable?"Ответы и подсказки сохраняются в этом браузере. В кабинет они не передаются.":"Ответы и подсказки доступны в этой открытой вкладке.")+'</span></footer>'+teacherHTML();
     if(window.OGE_TRANSFER_PANEL&&(!t||(t.learningMode||state.mode)!=="creative")){
-      window.OGE_TRANSFER_PANEL({root:root,topic:top.id,owner:t&&t.id,ui:{esc:esc,fmt:fmt,svgWrap:svgWrap,line:line}});
+      window.OGE_TRANSFER_PANEL({root:root,topic:top.id,owner:t&&t.id,ui:{esc:esc,fmt:fmt,svgWrap:svgWrap,line:line,bookHref:bookHref}});
     }
     saveSession();
     updateNavigation();

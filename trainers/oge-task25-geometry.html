@@ -1319,12 +1319,23 @@ function switchTab(t){
   $('modeBadge').textContent = {learn:'Разбор',train:'Тренировка',exam:'Зачёт',ref:'Справочник'}[t];
   if(t==='learn') renderLearn();
   if(t==='train') renderTrain();
-  if(t==='exam') renderExamIntro();
+  // This tab keeps its DOM while hidden. Rebuilding it would lose a draft,
+  // the locked answer and Next button, or the completed quiz summary.
+  if(t==='exam'&&!exS&&!$('panel-exam').querySelector('[data-act="exam-again"]')) renderExamIntro();
   if(t==='ref') renderRef();
 }
 
 /* -------------------- РАЗБОР -------------------- */
 let learnType=null;
+// Keep the eight exam questions fixed. Some different givens yield the
+// same answer, so exclude those examples too, including rounded answers.
+function reservedForExam(id,b){
+  return exS && exS.list.some(q=>q.id===id && q.b.ans.every((a,i)=>
+    finalAnswerEq(b.ans[i].v,a.v) || finalAnswerEq(Number(b.ans[i].v.toFixed(2)),a.v)));
+}
+function practicePool(T){
+  return exS ? T.pool.filter(p=>!reservedForExam(T.id,T.build(p))) : T.pool;
+}
 function renderLearn(){ learnType==null ? renderLearnGrid() : renderLearnDetail(learnType); }
 function renderLearnGrid(){
   const err=getErrByType();
@@ -1343,7 +1354,7 @@ function renderLearnGrid(){
   $('panel-learn').innerHTML=h;
 }
 function renderLearnDetail(id){
-  const T=byId(id); const p=T.pool[0]; const b=T.build(p);
+  const T=byId(id); const p=practicePool(T)[0]; const b=T.build(p);
   const ansTxt=b.ans.map(a=>`<b>${a.label} = ${a.exact}</b>`).join(', &nbsp; ');
   let h=`<div class="backline"><button class="link" data-act="learn-back">← ко всем типам</button></div>
     <div class="row">
@@ -1382,6 +1393,12 @@ function reviewNote(){
 function renderTrain(){
   if(!trS){ if(trReview){ nextReviewTask(); return; } renderTrainPicker(); return; }
   const T=byId(trS.id), b=trS.b;
+  if(reservedForExam(trS.id,b)){
+    $('panel-train').innerHTML=`<div class="law"><p>Этот пример можно продолжить после зачёта. Если выбрать другой пример, он заменит текущий.</p>
+      <div class="ansrow"><button class="btn blue" data-act="exam-return">Вернуться к зачёту</button>
+      <button class="btn ghost" data-act="train-this" data-id="${T.id}">Взять другой пример</button></div></div>`;
+    return;
+  }
   const inputs=b.ans.map((a,i)=>`<label style="font-size:13.5px;font-weight:700">${a.label} =
      <input class="num" data-ai="${i}" inputmode="decimal" placeholder="число" value="${esc((trS.inp&&trS.inp[i])||'')}" ${trS.done?'disabled':''}></label>`).join(' ');
   let h=reviewNote()+`<div class="backline"><button class="link" data-act="train-pick">← выбрать другой тип</button>
@@ -1495,7 +1512,7 @@ function renderTrainPicker(){
 }
 function startTrain(id){ newTrainTask(id); switchTab('train'); }
 function newTrainTask(id){
-  const T=byId(id); const p=rnd(T.pool);
+  const T=byId(id); const p=rnd(practicePool(T));
   trS={id, p, b:T.build(p), hints:0, wrong:0, reveal:0, done:false, surrender:false, fb:null,
        gmode:false, gstep:0, gres:[], gDrafts:[], inp:[], gfb:null, gtip:false, missed:false, shown:false};
   trS.traps=trapsFor(T, p, trS.b);
@@ -1673,12 +1690,11 @@ function buildExam(){
   return shuffle(qs);
 }
 function renderExamIntro(){
-  if(exS){ renderExam(); return; }
   const weak=topWeak(3);
   const st=myRec(), best=CP.num(st.best), runs=CP.num(st.runs);
   let h=`<h2>Зачёт по заданию 25</h2>
     <div class="muted" style="margin-bottom:12px">${Object.values(EXAM_QUOTA).reduce((a,b)=>a+b,0)} задач с квотами по темам (треугольник, трапеция, параллелограмм, четырёхугольник, окружность). Режим зачёта: <b>без подсказок, одна попытка на задачу</b>. Числа случайные. Зачёт сдан при ${PASS_AT} верных из ${QUIZ_TOTAL}.</div>`;
-  if(weak.length){ h+='<div class="law" style="margin-bottom:14px"><h3>Ваши слабые места (по тренировке)</h3><div class="muted" style="margin-bottom:6px">Эти типы стоит повторить в «Разборе» перед зачётом:</div><div>'+weak.map(T=>`<span class="pill ${T.pill}" style="margin:2px 4px 2px 0">№${T.id} · ${T.title}</span>`).join('')+'</div></div>'; }
+  if(weak.length){ h+='<div class="law" style="margin-bottom:14px"><h3>Что повторить по результатам тренировки и зачёта</h3><div class="muted" style="margin-bottom:6px">Эти типы стоит повторить в «Разборе» перед зачётом:</div><div>'+weak.map(T=>`<span class="pill ${T.pill}" style="margin:2px 4px 2px 0">№${T.id} · ${T.title}</span>`).join('')+'</div></div>'; }
   if(best>0||runs>0){ h+=`<div class="stat">Лучший результат: <b>${best} из ${QUIZ_TOTAL}</b> · попыток зачёта: ${runs}${st.passed===true?' · зачёт сдан':''}</div>`; }
   h+='<div class="ansrow"><button class="btn blue" data-act="exam-start">Начать зачёт →</button></div>';
   $('panel-exam').innerHTML=h;
@@ -1740,7 +1756,7 @@ function renderExamFin(){
   if(wrongList.length){ rev='<div class="review"><h3 style="font-size:14px;margin:14px 0 6px">Разобрать ошибки:</h3>'+
     wrongList.map(({q,k})=>{ const T=byId(q.id), d=exS.res[k]&&exS.res[k].diag; return `<div class="rline">№${T.id}. ${T.title} — <button class="link" data-act="train-this" data-id="${T.id}">тренировать этот тип →</button>${d?`<div class="muted" style="margin-top:4px">${d}</div>`:''}</div>`; }).join('')+'</div>'; }
   const law = score===total
-    ? 'Отличный результат! Все ключевые теоремы вне листа справочных материалов вы применяете уверенно.'
+    ? 'Все числовые ответы верны. Выберите одну задачу и запишите решение на бумаге. Обоснуйте каждый переход и проверьте, что выполнены условия теоремы.'
     : 'Задание 25 держится на теоремах, которых нет на листе справочных материалов. Повторите отмеченные типы в «Разборе» — там для каждого объяснено, <i>почему</i> работает ключевой шаг.';
   let h=`<h2>Зачёт завершён</h2>
     <div style="font-size:40px;font-weight:800;color:${score===total?'var(--green)':'var(--ink)'}">${score} / ${total}</div>
@@ -1859,6 +1875,7 @@ document.addEventListener('click', function(ev){
     case 'g-tip': trS.gtip=!trS.gtip; renderTrain(); break;
     case 'tr-next': if(trReview) nextReviewTask(); else newTrainTask(id); break;
     case 'exam-start': startExam(); break;
+    case 'exam-return': switchTab('exam'); break;
     case 'exam-answer': examAnswer(); break;
     case 'exam-next': examNext(); break;
     case 'exam-again': exS=null; renderExamIntro(); break;

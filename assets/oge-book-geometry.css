@@ -89,3 +89,13 @@
  .thematic-lesson #oge-book-step:not([open])~.layout #lesson>h2{font-size:1.2rem}
  .thematic-lesson:has(#oge-book-step:not([open])) .topbar{row-gap:4px;padding-block:6px}
 }
+
+/* Same printed lesson, two page numberings. Keep the return beside the selector. */
+#oge-book-step + .bk-course .bk-return{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;max-width:100%;margin:auto 0}
+#oge-book-step + .bk-course .bk-return select{min-width:0;max-width:100%;min-height:44px;background:white;color:#11584e;border:1px solid #82ab9e;border-radius:8px;font:16px system-ui,sans-serif;padding:3px}
+#oge-book-step + .bk-course .bk-return a{width:auto;min-width:44px;font-size:15px}
+#oge-book-step + .bk-course .bk-return select:focus-visible{outline:3px solid #99560b;outline-offset:2px}
+@media(max-width:480px){
+  #oge-book-step + .bk-course .bk-return{width:100%;margin:4px auto 0}
+  #oge-book-step + .bk-course .bk-return select{font-size:14px;padding:0}
+}
