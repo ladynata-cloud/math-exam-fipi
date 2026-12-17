@@ -6,6 +6,7 @@ from pathlib import Path
 from os import environ
 from shutil import which
 from threading import Thread
+from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -39,6 +40,23 @@ def mathematics():
                 cost = sum(payments((900, 900 - first, last, 0), (10, 20, 5)))
                 assert cost >= 1100
                 assert (cost == 1100) == (first == 400 and second == 300)
+
+
+def packaged_copies():
+    html = 'docs/exam-lab/profile16-repayment-plans.html'
+    pack = 'docs/exam-lab/downloads/profile16-repayment-plans.zip'
+    source = (ROOT / html).read_bytes()
+    with ZipFile(ROOT / pack) as single:
+        assert single.testzip() is None
+        assert single.read('Тренажёр.html') == source.replace(
+            b'../../ege-profil/trainers/finance.html', b'https://mathexam.space/ege-profil/trainers/finance.html')
+        for name in ('01_Ученик.pdf', '02_Учителю.pdf'):
+            assert single.read(name).startswith(b'%PDF-')
+    with ZipFile(ROOT / 'downloads/exam-lab/MathExam_School_Labs.zip') as school:
+        assert school.testzip() is None
+        assert school.read(pack) == (ROOT / pack).read_bytes()
+        # The school builder changes only the navigation above the exercise.
+        assert school.read(html).split(b'<script>', 1)[1] == source.split(b'<script>', 1)[1]
 
 
 class QuietFiles(SimpleHTTPRequestHandler):
@@ -88,6 +106,7 @@ def browser_checks(base):
             el('#relation').select_option('gt')
             answer('12')
             assert 'Граница найдена' in el('#feedback').inner_text()
+            assert 'общие выплаты за три года' in el('#feedback').inner_text()
             for _ in range(3):
                 el('#help').click()
             assert not el('#help').is_enabled() and el('#sketch').is_visible()
@@ -104,6 +123,10 @@ def browser_checks(base):
             assert not el('#solved').is_visible() and not el('#help').is_enabled()
             assert 'оба платежа' in el('#feedback').inner_text()
             el('#paymentV').fill('360/2')
+            page.reload()
+            assert el('#paymentV').input_value() == '360/2' and not el('#paymentG').input_value()
+            answer('0')
+            assert not el('#help').is_enabled() and not el('#solved').is_visible()
             el('#paymentG').fill('500,00')
             answer('−0')
             el('#next').click()
@@ -140,11 +163,30 @@ def browser_checks(base):
             el('#help').click()
             page.goto(address+'#lesson');expect(el('#heading')).to_have_text('Сравните два плана')
             page.goto(address+'#transfer');expect(el('#guidance')).to_contain_text('остаток')
+            el('#paymentV').fill('180');el('#paymentG').fill('400')
+            answer('0')
+            expect(el('#feedback')).to_contain_text('плану Г')
+            expect(el('#guidance')).to_contain_text('плану Г')
+            page.reload()
+            expect(el('#feedback')).to_contain_text('плану Г')
+            el('#paymentG').fill('100')
+            assert not el('#feedback').inner_text()
+            answer('0')
+            expect(el('#feedback')).to_contain_text('только проценты')
+            el('#help').click()
+            expect(el('#guidance')).to_contain_text('20%')
+            el('#paymentV').fill('500');el('#paymentG').fill('180')
+            answer('0')
+            expect(el('#feedback')).to_contain_text('местами')
             el('#paymentV').fill('180');el('#paymentG').fill('500.000000000000001')
             answer('0');assert not el('#solved').is_visible()
             el('#paymentG').fill('500')
             answer('1');assert 'за все три года' in el('#feedback').inner_text()
+            el('#help').click()
+            assert 'за все три года' in el('#guidance').inner_text()
+            assert '974' not in el('#guidance').inner_text()
             answer('0')
+            assert not el('#guidance').inner_text()
             first=page.evaluate("JSON.parse(sessionStorage.getItem('mathexam.profile16.repayment.v1')).records[2].firstTransfer")
             assert first=={'paymentV':'100','paymentG':'400','difference':'0'}
             el('#next').click();page.reload()
@@ -164,13 +206,26 @@ def browser_checks(base):
             assert el('#homework section:visible').count()==2
             raw=page.evaluate("JSON.parse(sessionStorage.getItem('mathexam.profile16.repayment.v1'))")
             old=raw['records'][2]
-            for field in ('paymentV','paymentG','firstTransfer'):old.pop(field,None)
+            for field in ('paymentV','paymentG','firstTransfer','checkedTransfer','focus'):old.pop(field,None)
             page.evaluate("(state)=>sessionStorage.setItem('mathexam.profile16.repayment.v1',JSON.stringify(state))",raw)
             page.reload();page.goto(address+'#transfer')
             expect(el('#feedback')).to_contain_text('Ранее')
             assert el('#yearPayments').is_hidden() and 'Ранее' in el('#feedback').inner_text()
             el('#next').click()
             assert 'только итоговая разность' in el('#results li').nth(2).inner_text()
+            # An unfinished attempt from the previous version still needs both payments.
+            old.update(done=False, independent=False, attempts=1, hints=0, value='0')
+            raw['index']=2
+            page.evaluate("(state)=>sessionStorage.setItem('mathexam.profile16.repayment.v1',JSON.stringify(state))",raw)
+            page.reload()
+            page.goto(address+'#transfer')
+            expect(el('#yearPayments')).to_be_visible()
+            answer('0')
+            assert not el('#solved').is_visible()
+            el('#paymentV').fill('180')
+            el('#paymentG').fill('500')
+            answer('0')
+            assert el('#solved').is_visible()
             assert not errors, errors
             page.close()
         browser.close()
@@ -178,6 +233,7 @@ def browser_checks(base):
 
 if __name__ == '__main__':
     mathematics()
+    packaged_copies()
     with ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietFiles, directory=ROOT)) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:

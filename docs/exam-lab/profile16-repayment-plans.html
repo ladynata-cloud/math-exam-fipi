@@ -77,7 +77,7 @@ const tasks = [
       'Сопоставьте разность процентов второго года с разностью процентов третьего. Учитывайте знак каждой.'],
     worked:'А: проценты 100 + 72 + 45 = 217. Б: 100 + 84 + 30 = 214. Основной долг одинаков, поэтому план Б дешевле на 3.'
   },{
-    title:'Найдите границу', intro:'Кредит и остатки прежние. Теперь ставка третьего года меняется и может быть любым неотрицательным числом процентов.',
+    title:'Найдите границу', intro:'Кредит 1000. Ставка третьего года может быть любым неотрицательным числом процентов.',
     caption:'Ставки и остатки после платежа', rows:[['Ставка','10%','12%','r%'],['План А',600,300,0],['План Б',700,200,0]],
     question:'При какой ставке третьего года расходы сравняются? Введите число процентов.',answer:12,
     hints:['Сравните расходы отдельно по каждому году. Что изменится при росте ставки?',
@@ -88,9 +88,9 @@ const tasks = [
     title:'Самостоятельный перенос', intro:'Кредит 800. В таблице показано, на сколько уменьшается основной долг за каждый год.',
     caption:'Ставки и уменьшение основного долга', rows:[['Ставка','8%','20%','10%'],['План В',400,100,300],['План Г',300,400,100]],
     question:'Чему равна разность общих выплат В − Г?', answer:0,
-    hints:['Как получить остаток на конец первого года из суммы кредита и уменьшения основного долга?',
-      'После первого года в плане В останется 400. Найдите оставшийся долг ещё через год.',
-      'Найдите проценты по остаткам на начало каждого года. Сравните их суммы.'],
+    hints:['За первый год проценты одинаковы. С каких остатков банк начисляет проценты во втором году?',
+      'Для каждого плана вычтите из 800 два первых уменьшения долга. На полученный остаток начислят 10%.',
+      'Сравните суммы процентов за все три года. Погашенные 800 одинаковы в обоих планах. Из суммы для В вычтите сумму для Г.'],
     worked:'Во втором году в плане В платёж 100 + 0,20 · 400 = 180, в плане Г — 400 + 0,20 · 500 = 500. Проценты В равны 64 + 80 + 30 = 174, Г — 64 + 100 + 10 = 174. Оба плана стоят 974, разность выплат равна 0.'
   }
 ];
@@ -135,6 +135,33 @@ window.addEventListener('hashchange',openFragment);
 function earlierTransfer(record){
   return record.done && !Object.hasOwn(record,'paymentV');
 }
+function transferHint(r) {
+  if (r.done || !r.hints) return '';
+  if (r.focus === 'total') return tasks[2].hints[r.hints - 1];
+  const isG = r.focus === 'G';
+  const plan = isG ? 'Г' : 'В';
+  return [
+    'Найдите остаток на начало второго года по плану ' + plan + '. Из 800 вычтите уменьшение долга за первый год (' + (isG ? 300 : 400) + ').',
+    'По плану ' + plan + ' найдите 20% от остатка после первого года. Это только проценты за второй год.',
+    'По плану ' + plan + ' прибавьте к уменьшению долга за второй год (' + (isG ? 400 : 100) + ') проценты за этот год.'
+  ][r.hints - 1];
+}
+function transferFeedback(r) {
+  if (!r.checkedTransfer || r.done) return '';
+  const v = exactValue(r.paymentV), g = exactValue(r.paymentG);
+  if (!v || !g) return '';
+  if (r.focus === 'total') return 'Оба платежа второго года верны. Сравните выплаты за все три года.';
+  if (equals(v,500) && equals(g,180)) return 'Платежи поменялись местами. Проверьте, в какую строку записана сумма по каждому плану.';
+  const isG = r.focus === 'G';
+  const payment = isG ? g : v;
+  const plan = isG ? 'Г' : 'В';
+  const other = isG ? 'Платёж по плану В верен. ' : equals(g,500) ? 'Платёж по плану Г верен. ' : '';
+  const label = other + 'По плану ' + plan + ' ';
+  if (equals(payment, isG ? 400 : 100)) return label + 'вы записали только уменьшение долга. Сколько получит банк вместе с процентами?';
+  if (equals(payment, isG ? 100 : 80)) return label + 'вы записали только проценты. Добавьте погашение основного долга за второй год.';
+  if (equals(payment, isG ? 560 : 260)) return label + 'проценты посчитаны со всех 800. Сколько осталось после первого года?';
+  return label + 'проверьте, сколько получит банк. К погашению долга добавьте проценты на остаток в начале второго года.';
+}
 function show(){
   const i=state.index;const end=i===tasks.length;
   byId('task').hidden=end;byId('summary').hidden=!end;
@@ -158,11 +185,16 @@ function show(){
   byId('help').disabled=r.done||r.attempts===0||r.hints===t.hints.length;
   byId('help').textContent='Подсказка'+(r.hints?' · '+r.hints+' из 3':'');
   byId('feedback').textContent=legacy?'Ранее проверена итоговая разность.':r.done?'Верно.':'';byId('guidance').textContent=r.hints?t.hints[r.hints-1]:'';
+  if(i===2){
+    byId('guidance').textContent=transferHint(r);
+    if(!r.done)byId('feedback').textContent=transferFeedback(r);
+  }
   byId('explore').hidden=i!==1||r.hints<3||r.done;if(!byId('explore').hidden)totals();
   byId('solved').hidden=!r.done;byId('derivation').textContent=r.done?t.worked:'';
   byId('worked').open=!!r.worked;byId('reason').value=r.reason;byId('next').textContent=i===tasks.length-1?'Посмотреть результат':'Следующая задача →';
 }
 function exactValue(raw){
+  if(typeof raw!=='string')return null;
   const text=raw.trim().replace(/−/g,'-').replace(',','.');
   const fractional=/^([+-]?\d{1,40})\/([+-]?\d{1,40})$/.exec(text);
   if(fractional){
@@ -186,19 +218,30 @@ byId('answer').addEventListener('submit',e=>{
     r.paymentV=byId('paymentV').value;r.paymentG=byId('paymentG').value;
     if(!r.firstTransfer)r.firstTransfer={paymentV:r.paymentV,paymentG:r.paymentG,difference:byId('value').value};
     paymentsOK=equals(v,180)&&equals(g,500);
+    // Adapt help only after a complete attempt, never while the pupil is typing.
+    r.focus=paymentsOK?'total':equals(v,180)?'G':'V';
+    r.checkedTransfer=true;
   }
   r.value=byId('value').value;r.relation=byId('relation').value;r.attempts++;
   r.done=paymentsOK&&equals(n,tasks[i].answer)&&(i!==1||r.relation==='lt');
   if(r.done)r.independent=r.attempts===1&&r.hints===0&&!r.keys&&!teacher.open;
   save();show();
-  if(!r.done)byId('feedback').textContent=i===0&&equals(n,-3)?'Проверьте порядок вычитания: требуется А минус Б.':
-    i===1&&equals(n,12)?'Граница найдена. Проверьте, чей платёж меньше при более низкой ставке.':
-    i===2?(paymentsOK?'Оба платежа второго года верны. Сравните выплаты за все три года.':'Проверьте, какие суммы во втором году получит банк. Учтены ли проценты?'):'Проверьте, на какой остаток начислены проценты каждого года.';
+  if(!r.done && i!==2)byId('feedback').textContent=i===0&&equals(n,-3)?'Проверьте порядок вычитания: требуется А минус Б.':
+    i===1&&equals(n,12)?'Граница найдена. Возьмите ставку третьего года ниже найденной и сравните общие выплаты за три года.':
+    'Проверьте, на какой остаток начислены проценты каждого года.';
 });
 byId('help').addEventListener('click',()=>{state.records[state.index].hints++;save();show();});
 byId('worked').querySelector('summary').addEventListener('click',()=>{const r=state.records[state.index];r.worked=!byId('worked').open;save();});
 for(const id of ['value','paymentV','paymentG']){
-  byId(id).addEventListener('input',()=>{state.records[state.index][id]=byId(id).value;save();});
+  byId(id).addEventListener('input',()=>{
+    const r=state.records[state.index];
+    r[id]=byId(id).value;
+    if(state.index===2){
+      r.checkedTransfer=false;
+      byId('feedback').textContent='';
+    }
+    save();
+  });
 }
 byId('relation').addEventListener('change',()=>{state.records[state.index].relation=byId('relation').value;save();});
 byId('sketch').addEventListener('input',totals);
