@@ -434,6 +434,7 @@
     ["catalog-stereo-course-literacy","Стереометрическая грамота и сечения · Атанасян 10–11","/stereo-course/literacy/","Практика",[]],
     ["catalog-topics-delenie-ugolkom","Деление столбиком (уголком) — три примера по шагам","/topics/delenie-ugolkom/","Разбор",[]],
     ["catalog-topics-lineynye-uravneniya","Линейные уравнения — найди x на весах","/topics/lineynye-uravneniya/","Разбор",[]],
+    ["catalog-trainers-angles-7","Углы и секущие — тренажёр по геометрии для 7 класса","/trainers/angles-7.html","Практика",[]],
     ["catalog-trainers-arifmetika","Арифметика 1–5 класс — тренажёр","/trainers/arifmetika.html","Практика",[]],
     ["catalog-trainers-credit-differential-payment-trainer","Дифференцированные платежи — табличный тренажёр","/trainers/credit-differential-payment-trainer.html","Практика",[]],
     ["catalog-trainers-desyatichnye-drobi-level-1","Действия с десятичными дробями: 12 заданий","/trainers/desyatichnye-drobi-level-1.html","Практика",[]],
