@@ -10,6 +10,7 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+from search_entry import before_search_entry
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from public_navigator_preservation import SNIPPET, restore_public_navigator
 
@@ -24,6 +25,7 @@ def sha(raw):
 
 def before_grade_routes(raw):
     """Restore the textbook entry that preceded the routes for grades 7–8."""
+    raw = before_search_entry(raw)
     if sha(raw) != '7a25c96d1dcdc869dc022a4f5bb7431abd1890cc2a7168a577a92ef19b2fda4b':
         return raw
 

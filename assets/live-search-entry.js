@@ -154,3 +154,98 @@ function log(el,w){
 const modes={fraction,division,percent,equation,geometry,log};
 document.querySelectorAll('[data-live-lesson]').forEach(el=>{const w=el.querySelector('.me-live-work'),fn=modes[el.dataset.liveLesson];if(!w||!fn)return;if(el.hasAttribute('data-root-only')){const visibility=()=>{const q=new URLSearchParams(location.search);el.hidden=window.self!==window.top||q.has('board')||q.has('embed')||q.has('embedded')||Boolean(location.hash&&location.hash!=='#home'&&location.hash!=='#book');};visibility();window.addEventListener('hashchange',visibility);window.addEventListener('popstate',visibility);const app=document.getElementById('textbook-app')||document.getElementById('main');if(app&&typeof MutationObserver==='function'){new MutationObserver(visibility).observe(app,{childList:true,subtree:true});}}try{fn(el,w);el.classList.add('is-ready');}catch(e){console.warn('MathExam: preview unavailable');}});
 })();
+
+// Short decisions on the two public exam entrances. No progress or score is written.
+(() => {
+  'use strict';
+
+  const cards = document.querySelectorAll('[data-exam-start]');
+  if (!cards.length) return;
+  // An earlier smooth scroll from the experiment can override fragment navigation.
+  const angle = document.getElementById('outside-angle');
+  if (angle) {
+    document.querySelector('a[href="#outside-angle"]')?.addEventListener('click', () => {
+      requestAnimationFrame(() => {
+        if (location.hash !== '#outside-angle') return;
+        angle.focus({preventScroll: true});
+        angle.scrollIntoView({behavior: 'instant', block: 'start'});
+      });
+    });
+  }
+  const decisions = {
+    angle: {
+      correct: 'sum',
+      sum: 'Верно. Внешний угол равен сумме углов A и C. Какое слагаемое неизвестно?',
+      inside: 'Дуга 116° лежит снаружи. В сумму 180° входит угол ABC. Посмотри, с каким углом он образует развёрнутый угол.',
+      adjacent: 'Для смежных углов нужна общая вершина. Угол ABD при B, а искомый угол при C. Какие два угла не смежны с внешним?'
+    },
+    circle: {
+      correct: 'cosine',
+      cosine: 'Верно. Проведём вертикаль через ½. Получились две точки.',
+      sine: 'Ордината — это синус. Посмотрите на функцию в уравнении. По какой оси откладывают косинус?',
+      one: 'При абсциссе 1 левая часть равна 2. Сначала разделите обе части уравнения на 2.'
+    }
+  };
+
+  function angleResponse(raw) {
+    const s = raw.replace(/\s*°$/, '');
+    if (!/^\+?\d+(?:[,.]\d+)?$/.test(s)) return 'Нужна одна градусная мера. Введи положительное число.';
+    const value = Number(s.replace(',', '.'));
+    if (value === 64) return '64° — это внутренний угол B. Вычти из 180° оба известных внутренних угла.';
+    if (value === 17) return 'Ты использовал 116° как внутренний угол. Вернись к выбранному равенству и вычти 47° из правой части.';
+    if (value === 58) return 'Делить пополам можно при равных углах. Здесь одно слагаемое уже известно — 47°.';
+    if (value >= 116 || value <= 0) return 'Угол C должен быть больше нуля и меньше суммы 116°.';
+    if (!/^\+?0*69(?:[,.]0+)?$/.test(s)) return 'Прибавь к своему числу 47°. Должно получиться 116°.';
+    return '';
+  }
+
+  function circleResponse(a, b) {
+    if (!a || !b) return 'Запишите коэффициенты для обеих точек. Один полный оборот содержит шесть шагов по π/3.';
+    if (![a,b].every(x => /^[+-]?\d+$/.test(x))) return 'Введите только целые числа со знаками, без π и знаменателя.';
+    const [x,y] = [Number(a), Number(b)];
+    if (x > 0 || y > 0) return 'На отрезке от −2π до 0 нет положительных углов. Начните справа и считайте шаги по часовой стрелке со знаком минус.';
+    if (x < -6 || y < -6) return 'Проверьте границы. После деления на π/3 получаем −6 ≤ k ≤ 0.';
+    if ([x,y].some(k => k === 0 || k === -6)) return 'На концах отрезка мы в точке (1, 0). Подставьте её абсциссу в 2 cos x.';
+    if (x === y) return 'Один и тот же поворот дважды даёт одну точку. Найдите второе пересечение вертикали с окружностью.';
+    if (![x,y].every(k => k === -1 || k === -5)) return 'Нужны две точки справа от вертикальной оси. Отметьте каждый свой поворот шагами по π/3 и проверьте знак косинуса.';
+    return '';
+  }
+
+  function show(node, text, correct) {
+    node.classList.toggle('correct', correct);
+    node.textContent = text;
+    requestAnimationFrame(() => {
+      if (node.getBoundingClientRect().bottom > innerHeight - 80) node.scrollIntoView({block: 'end'});
+    });
+  }
+
+  for (const card of cards) {
+    const type = card.dataset.examStart;
+    const task = decisions[type];
+    const form = card.querySelector('form');
+    const fields = [...form.querySelectorAll('input')];
+    const buttons = card.querySelectorAll('button[data-choice]');
+    const [reason, feedback] = card.querySelectorAll('[role="status"]');
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', 'false');
+      button.addEventListener('click', () => {
+        for (const option of buttons) option.setAttribute('aria-pressed', String(button === option));
+        const choice = button.dataset.choice;
+        form.hidden = choice !== task.correct;
+        feedback.textContent = '';
+        show(reason, task[choice], !form.hidden);
+      });
+    }
+    form.addEventListener('input', () => { feedback.textContent = ''; });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const answers = fields.map(field => field.value.trim().replace(/^−/, '-'));
+      const message = type === 'angle' ? angleResponse(answers[0]) : circleResponse(...answers);
+      const success = type === 'angle'
+        ? 'Верно! 47° + 69° = 116°. На следующем чертеже внешний угол уже при C.'
+        : 'Верно! Корни −5π/3 и −π/3. В следующей задаче проверьте также оба конца отрезка.';
+      show(feedback, message || success, !message);
+    });
+    card.hidden = false;
+  }
+})();
