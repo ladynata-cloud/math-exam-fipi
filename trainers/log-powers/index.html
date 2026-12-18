@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Логарифмы и степени по шагам | ЕГЭ по математике | MathExam</title>
+<meta name="description" content="Учимся вычислять логарифмы, узнавать степени и выбирать правило для суммы или разности. Пошаговый тренажёр с разбором ошибок, памяткой и домашней работой.">
+<link rel="canonical" href="https://mathexam.space/trainers/log-powers/">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#172f41;font:17px/1.45 system-ui,sans-serif;--ink:#142f41;--teal:#006b60;--line:#dbe4df;--blue:#2456a0;--coral:#ad430c}
+header{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:1080px;margin:auto;padding:0 24px}.bar,.row,nav,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bar,.row{justify-content:space-between}.bar{min-height:70px}a{color:var(--teal);text-underline-offset:4px}.logo{min-height:48px;display:inline-flex;align-items:center;font-size:22px;color:var(--ink);font-weight:850;text-decoration:none;letter-spacing:-1px}.logo span{color:var(--teal)}
+button,input,select{font:inherit;color:inherit;border-radius:12px;border:1px solid #c7d5d3;background:white;padding:10px 15px;max-width:100%}button,select{cursor:pointer}select{appearance:none;min-height:46px;line-height:1.3;padding:8px 25px 8px 10px;background:linear-gradient(45deg,transparent 50%,#24665e 50%) calc(100% - 16px) 50% / 6px 6px no-repeat,linear-gradient(135deg,#24665e 50%,transparent 50%) calc(100% - 10px) 50% / 6px 6px no-repeat}button{font-weight:650;min-height:44px}button:hover{background:#eaf5f0;border-color:#579e92}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #dfa627;outline-offset:2px}button.active,.go{background:var(--teal);color:#fff;border-color:var(--teal)}.go:hover,button.active:hover{background:#00524b}nav button,.small{font-size:15px}nav button:not(.active){border-color:transparent}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,39px);letter-spacing:-1.2px;line-height:1.14}h2{font-size:21px;line-height:1.3}.hero{padding:26px 0 20px}.over{font-weight:780;color:var(--teal);font-size:13px;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px}.muted,footer{color:#526977;font-size:15px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 298px;gap:20px;align-items:start}.box{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 6px 16px #173c3710;min-width:0}.panel{display:grid;gap:16px}.math{font:1.24em/1.6 Georgia,'Times New Roman',serif;font-variant-numeric:lining-nums}.math sub,.math sup{font-size:.66em;line-height:0;position:relative}.log{white-space:nowrap;display:inline-block}.base{color:var(--blue)}.arg{color:var(--coral)}.frac{display:inline-flex;vertical-align:middle;flex-direction:column;align-items:stretch;line-height:1.12;text-align:center;font-size:.9em;margin:0 .13em}.frac>span{padding:0 .13em}.frac>span+span{border-top:1.4px solid}
+.stage{background:#f0f5fa;border-radius:17px;padding:20px 8px;text-align:center;font-size:clamp(24px,3.1vw,32px);overflow-wrap:anywhere}.stage .math{line-height:1.95}.stage .log sub,.log sub{vertical-align:sub}.log sub sup{font-size:.78em}.log .frac{font-size:.84em}.log .frac>span{line-height:1.08}.power output .math{font-size:1.03em}.bridge{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;background:#f3f7f6;padding:14px;border-radius:14px}.bridge .math{font-size:25px}.bridge .frac>span:first-child{animation:drop .45s ease}.bridge .frac>span+span{animation:drop .65s ease}@keyframes drop{from{opacity:0;transform:translateX(-28px)}}.stack summary{font-size:15px}.stack{padding:5px 0;border:0}.stack .known{margin-top:7px}.stage .base,.stage .arg{font-weight:bold}.tag{display:inline-block;color:#526977;font-size:14px;font-family:system-ui,sans-serif;line-height:1.4}.step{font-weight:600;font-size:19px}.steps{display:grid;gap:7px}.known,.good,.help,.warn{padding:11px 14px;border-radius:12px;background:#e7f6ef;color:#135743}.known{font-size:16px;border-left:4px solid #23927b}.help{background:#fff6da;color:#694913}.warn{background:#fff0e7;color:#8a3309}.help p+p,.warn p+p{margin-top:9px}.go{padding-inline:24px}.answer{width:155px;flex:1;min-width:96px;font-size:21px;line-height:1.2}.keys{display:flex;gap:6px}.keys button{padding:5px 13px;min-width:44px}.meter{height:6px;border-radius:5px;background:#e8eeea;overflow:hidden;margin-top:10px}.meter span{background:#138675;height:100%;display:block;transition:width .35s}
+aside .box{padding:18px}.map{display:grid;gap:6px;margin:12px 0}.map button{font-size:15px;display:flex;gap:8px;text-align:left;align-items:center;justify-content:space-between;padding:9px 10px;line-height:1.25}.count{font-weight:500;font-size:14px;white-space:nowrap}.dots{display:flex;gap:6px;flex-wrap:wrap}.dots button{min-height:39px;width:39px;padding:4px;font-size:15px;border-radius:11px}.dots .solved{background:#d7f3e6;color:#075449}.dots .repeat{background:#fff0cd;color:#704809}.dots .here{box-shadow:inset 0 0 0 2px var(--ink)}.thin{background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;color:var(--teal);font-weight:600;font-size:15px;padding:6px 2px}details{border-top:1px solid var(--line);padding-top:13px}summary{cursor:pointer;font-weight:bold;color:var(--teal)}details p{margin:10px 0}.rule{padding:12px 0}.rule+.rule{border-top:1px solid var(--line)}.rule h2{margin-bottom:8px}.rule p+p{margin-top:8px}.rule .math{font-size:22px}.rule small{font-size:15px;color:#526977}.power{display:flex;justify-content:center;align-items:center;gap:22px;padding:12px;background:#f0f5fa;border-radius:12px}.power output{font-size:22px;min-width:115px;text-align:center}footer{padding:22px 0 35px}dialog{color:inherit;border:0;box-shadow:0 12px 90px #142f4140;padding:0 22px 20px;border-radius:20px;width:min(610px,95vw);max-height:88dvh}dialog::backdrop{background:#142f4177}dialog .row{position:sticky;top:0;background:white;z-index:5;padding:15px 0}#picker{display:none}.sm{font-size:15px}.pop{animation:pop .28s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:.45}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:820px){.layout{grid-template-columns:1fr}#picker{display:block;width:100%}.hero{padding:16px 0 12px}.wrap{padding:0 14px}.box{padding:17px}.panel{gap:12px}.bar{padding:10px 0;min-height:56px}nav{gap:3px}nav button{padding:7px 10px}.map{grid-template-columns:repeat(2,1fr)}.stage{padding:12px 4px}.step{font-size:18px}}
+@media(max-width:540px){.bar{gap:5px}.logo{font-size:19px}nav{width:100%;justify-content:space-between}nav button{font-size:14px;min-height:38px}.wrap{padding:0 10px}.box{padding:14px}.stage{font-size:clamp(17px,5.6vw,24px)}.controls{gap:7px}.go{padding-inline:12px}.keys button{padding:5px 8px;min-width:36px}.answer{width:95px}.map{grid-template-columns:1fr}.rule .math{font-size:19px}.step{font-size:17px}.hero .over{font-size:11px}.power{gap:10px}}
+@media print{header,footer,aside,.hero,#picker,.noprint,dialog{display:none!important}.layout{display:block}.box{box-shadow:none;border:0;padding:0}.printline{break-inside:avoid;padding:5px 0;border-bottom:1px solid #ccc}body{font-size:14px;background:white}.printline .math{font-size:20px}}
+</style>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+<header><div class="wrap bar"><a class="logo" data-mathexam-home-link href="/" target="_self" aria-label="На главную MathExam">Math<span>Exam</span></a><nav aria-label="Режимы"><button id="lesson">Урок</button><button id="hw">Домашняя работа</button><button id="ref">Шпаргалки</button></nav></div></header>
+<div class="wrap">
+<div class="hero"><div class="over">Математика ЕГЭ / Базовый уровень / № 16</div><h1>Логарифмы и степени</h1></div>
+<div class="layout">
+<main id="main" class="box panel" tabindex="-1"></main>
+<aside class="panel"><div class="box" id="route"></div>
+<div class="box"><h2>Как читать логарифм</h2><p class="math" style="margin:8px 0"><span class="log">log<sub class="base">a</sub> <span class="arg">b</span></span> = x &nbsp;⇔&nbsp; <span class="base">a</span><sup>x</sup> = <span class="arg">b</span></p><p class="sm">В какую степень возвести <b class="base">основание</b>, чтобы получить <b class="arg">аргумент</b>?</p><details style="margin-top:14px"><summary>Попробуй менять степень</summary><p class="muted">Убавь показатель на 1. Что стало с числом справа?</p><div class="power"><button id="down" aria-label="Уменьшить показатель">−</button><output id="demo"></output><button id="up" aria-label="Увеличить показатель">+</button></div><p id="reverse" class="math"></p></details></div></aside>
+</div>
+<footer>Результаты видны до перезагрузки страницы. Отправь учителю фото решений. &nbsp; <a href="https://mathexam.space/trainers/college-logarithms/">Продолжить изучение логарифмов</a></footer></div>
+<dialog id="memo"><div class="row"><h2>Шпаргалки</h2><button id="close">Закрыть</button></div><div id="rules"></div></dialog>
+<noscript>Включи JavaScript, чтобы решать задания по шагам.</noscript>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const num=x=>String(x).replace('.',',').replaceAll('-','−');
+const f=(x,y)=>'<span class="frac"><span>'+x+'</span><span>'+y+'</span></span>';
+const pow=(a,n)=>a+'<sup>'+n+'</sup>';
+const M=x=>'<span class="math">'+x+'</span>';
+const blue=x=>'<span class="base">'+x+'</span>',orange=x=>'<span class="arg">'+x+'</span>';
+const L=(a,b)=>'<span class="log">log<sub class="base">'+num(a)+'</sub> '+orange(num(b))+'</span>';
+
+function nice(x){
+ const d=[1,2,3,4,5,6,8,9,10,12,16,25,27,32,64,81,100,125,243,625,1000,3125].find(d=>Math.abs(x*d-Math.round(x*d))<1e-8);
+ return d&&d>1?f(num(Math.round(x*d)),d):num(+x.toFixed(6));
+}
+const val=(a,k)=>k<0?f(1,pow(a,-k)):pow(a,k);
+function step(q,a,h,why,errors={},opts=null){return {q,a,h,why,errors,opts}}
+function task(expr,steps,rule){return {expr,steps,rule,answer:steps.at(-1).a}}
+function exponent(a,k,raw,role){
+ const str=num(raw),positive=Math.round(a**Math.abs(k)),h=k<0?
+ 'Запиши '+str+' как '+M(f(1,positive))+'. Найди степень числа '+a+' в знаменателе и смени знак показателя.':
+ k===0?'Сравни '+M(pow(a,1))+' и '+M(pow(a,1)+' : '+pow(a,1))+'. Что получится при вычитании показателей?':
+ 'Начни с '+M(pow(a,1)+' = '+a)+'. Умножай на '+a+', пока не получишь '+str+'. Считай множители.';
+ return step(role+' '+M(str+' = '+pow(a,'?'))+'. Какой показатель нужен?',k,h,
+ M(str+' = '+(k<0?val(a,k)+' = ':'')+pow(a,num(k))),{
+ [-k]:k===0?'':k<0?'Степень с плюсом даёт '+positive+'. Нам нужно обратное число.':'Отрицательная степень дала бы число меньше единицы. Сравни с '+str+'.',
+ [raw]:'Ты ввёл само число. Впиши показатель степени над '+a+'.'
+ });
+}
+function meaning(a,k){
+ let b=+(a**k).toFixed(9);
+ return task(L(a,b),[step('Что нужно найти?',0,'У '+a+' в записи '+M(pow(a,'?')+' = '+num(b))+' пропущено маленькое число сверху.',
+ M(pow(a,'x')+' = '+num(b)),{1:'Основание уже записано внизу возле log. Оно равно '+a+'.',2:'Аргумент уже дан. Это '+num(b)+'.'},['Показатель степени','Основание','Аргумент']),exponent(a,k,b,'Найди x.')],0)
+}
+function identity(a,b,n=1,c=1){
+ const outer=a**n, mult=c===1?'':c+' · ',log=L(a,b),expr=mult+pow(outer,log),steps=[];
+ if(n!==1)steps.push(exponent(a,n,outer,'Представь основание степени иначе.'));
+ steps.push(step('Чему равно '+M(pow(a,log))+'?',b,'Если '+M('x = '+log)+', то чему по определению равно '+M(pow(a,'x'))+'?',
+ M(pow(a,log)+' = '+b),{[a]:'Это основание. Посмотри, какое число стоит справа от log.'}));
+ if(n!==1)steps.push(step('Осталась внешняя степень. Вычисли '+M(pow(b,n))+'.',b**n,
+ 'Распиши '+M(pow(b,n))+' как произведение '+n+' одинаковых множителей.',
+ M(pow(outer,log)+' = ('+pow(a,log)+')<sup>'+n+'</sup> = '+pow(b,n)+' = '+b**n),
+ {[b]:'Ты вычислил внутреннюю степень. Остался показатель '+n+'.',[b*n]:'Степень означает повторное умножение числа на себя.'}));
+ if(c!==1)steps.push(step('Теперь умножь результат на '+c+'.',c*b,'В исходном выражении '+c+' стоит перед степенью. Умножь его на '+b+'.',M(c+' · '+b+' = '+c*b),{[b]:'Остался множитель перед степенью.'}));
+ return task(expr,steps,1)
+}
+function ratio(a,m,n){
+ const x=+(a**m).toFixed(9),y=+(a**n).toFixed(9),q=n/m,expr=L(x,y);
+ const t=task(expr,[exponent(a,m,x,'Основание.'),exponent(a,n,y,'Аргумент.'),
+ step(M(pow('('+pow(a,num(m))+')','x')+' = '+pow(a,num(n)))+'. Чему равен x?',
+ q,'При возведении степени в степень показатели умножаются. В равенстве '+M('('+num(m)+') · x = '+num(n))+' раздели правую часть на коэффициент при x.',
+ M(expr+' = '+L(pow(a,num(m)),pow(a,num(n)))+' = '+f(num(n),num(m))+' = '+nice(q)),
+ {[m/n]:'Дробь перевёрнута. Показатель аргумента идёт в числитель, основания — в знаменатель.',[-q]:'Проверь знаки у показателей '+num(n)+' и '+num(m)+'.'})],2);
+ t.steps[2].diagram='<div class="bridge">'+M(L(pow(a,num(m)),pow(a,num(n))))+'<span> = </span>'+M(f(orange(num(n)),blue(num(m))))+'</div>';return t;
+}
+function combine(a,b,c,op,z){
+ const plus=op==='+',r=plus?b*c:b/c,sign=plus?' · ':' : ',formatted=plus?num(b)+' · '+num(c):f(num(b),num(c)),expr=L(a,b)+' '+op+' '+L(a,c);
+ const msgs={0:'Произведение стоит внутри логарифма суммы. Проверь знак между логарифмами.',1:'Частное соответствует разности. Посмотри на знак между логарифмами.',2:'Основания одинаковые. Можно получить один логарифм.'};
+ return task(expr,[step('Какой первый шаг подходит?',plus?0:1,'Сравни нижние индексы. Одинаковые основания позволяют объединить логарифмы. Какому действию соответствует знак «'+op+'»?',
+ M(expr+' = '+L(a,'('+formatted+')')),msgs,['Умножить аргументы','Разделить первый на второй','Вычислять отдельно']),
+ step('Найди новый аргумент '+M(num(b)+sign+num(c))+'.',r,plus?'Умножь '+num(b)+' на '+num(c)+'. Если есть запятая, сначала умножь без неё, затем верни на место.':'Запиши первое число в числителе, второе в знаменателе. Можно ввести обыкновенную дробь.',
+ M(L(a,'('+formatted+')')+' = '+L(a,nice(r))),{[plus?b+c:b-c]:'Ты перенёс знак внутрь логарифма. Здесь требуется '+(plus?'произведение.':'частное.'),[c/b]:plus?'Нужна операция умножения.':'Сохрани порядок. Первым идёт '+num(b)+'.'}),
+ step('В какую степень возвести '+num(a)+', чтобы получить '+M(nice(r))+'?',z,z===-1?'Запиши основание дробью. При каком показателе числитель и знаменатель меняются местами?':'Сравни '+M(nice(r))+' с последовательными степенями числа '+num(a)+', начиная с нулевой.',
+ M(pow('('+num(a)+')',num(z))+' = '+nice(r)+' ⇒ '+L(a,nice(r))+' = '+num(z)),{[-z]:'Отрицательный показатель обращает дробь. Проверь результат возведением в степень.'})],3)
+}
+function pair(a,m,n,b,u,v,op='+'){
+ const x=ratio(a,m,n),y=ratio(b,u,v),p=x.answer,q=y.answer,r=op==='+'?p+q:p-q;
+ const format=t=>t<0?'('+nice(t)+')':nice(t);
+ const expr=x.expr+' '+op+' '+y.expr;
+ return task(expr,[step('Можно ли сразу объединить логарифмы?',1,'Посмотри на два нижних индекса. Для объединения они должны совпадать.',
+ 'Основания различны. Вычислим каждый логарифм отдельно.',{0:'У этих логарифмов разные основания. Правило объединения здесь неприменимо.'},['Да','Нет']),
+ ...[x,y].flatMap((t,i)=>t.steps.map(s=>({...s,q:'<span class="tag">'+(i?'Второй':'Первый')+' логарифм</span><br>'+s.q}))),
+ step('Собери ответ. '+M(nice(p)+' '+op+' '+format(q))+' = ?',r,'Запиши оба значения со своими знаками. '+(op==='−'&&q<0?'Вычитание отрицательного числа замени сложением.':op==='+'&&p*q<0?'Сравни модули и учти знак большего по модулю слагаемого.':'Приведи дроби к общему знаменателю и выполни действие.'),
+ M(nice(p)+' '+op+' '+format(q)+' = '+nice(r)),{[p]:'Это значение первого логарифма. Осталось учесть второй.',[q]:'Это только второй логарифм. Вернись к первому.'})],4)
+}
+const names=['Смысл логарифма','Степень с логарифмом','Два показателя','Одинаковые основания','Разные основания','Самопроверка'];
+const lessons=[
+ [meaning(2,3),meaning(3,1),meaning(5,0),meaning(2,-2)],
+ [identity(2,3),identity(5,4,1,7),identity(6,5,2),identity(3,2,3),identity(7,3,2)],
+ [ratio(2,2,3),ratio(2,-2,1),ratio(3,-2,1),ratio(2,3,2),ratio(5,-1,3),ratio(2,-2,-3)],
+ [combine(5,60,12,'−',1),combine(3,1.8,5,'+',2),combine(.3,10,3,'−',-1),combine(2,1.6,5,'+',3),combine(7,14,2,'−',1)],
+ [pair(5,1,-1,2,-1,2),pair(2,2,1,2,-2,3),pair(5,2,5,5,-2,-3),pair(5,2,2,5,-1,4),pair(2,-1,2,3,2,1,'−')],
+ [meaning(5,-2),identity(4,3,2),ratio(2,-3,2),combine(4,1.6,10,'+',2),combine(.2,15,3,'−',-1),pair(3,2,3,2,-2,1)]
+];
+const homework=[
+ meaning(3,3),meaning(7,0),meaning(5,-1),
+ identity(3,7,1,4),identity(5,3,2),identity(2,5,3),
+ ratio(3,2,3),ratio(2,-2,3),ratio(5,-2,-1),
+ combine(7,84,12,'−',1),combine(2,3.2,5,'+',4),combine(.4,15,6,'−',-1),
+ pair(2,2,3,2,-1,2),pair(5,-1,-2,5,2,3),pair(2,-3,-2,3,2,3,'−')
+];
+const rules=[
+ ['Смысл логарифма',M(L('a','b')+' = x ⇔ '+pow('a','x')+' = b'),'Ищи показатель. '+M(L(2,16)+' = 4')+', потому что '+M(pow(2,4)+' = 16')+'. '+M(L('a',1)+' = 0')+', '+M(L('a','a')+' = 1')+'.'],
+ ['Степень с логарифмом',M(pow('a',L('a','b'))+' = b'),'У степени и логарифма одинаковые основания. Если основание скрыто, раскрой его. '+M(pow(9,L(3,5))+' = ('+pow(3,L(3,5))+')² = 25')+'.'],
+ ['Два показателя',M(L(pow('a','m'),pow('a','n'))+' = '+f('n','m'))+' при m ≠ 0','Аргумент сверху, основание снизу. '+M(L(8,4)+' = '+f(2,3))+'. Отрицательный показатель даёт обратное число. '+M('0,25 = '+f(1,4)+' = '+pow(2,'−2'))+'.'],
+ ['Одинаковые основания',M(L('a','x')+' + '+L('a','y')+' = '+L('a','(xy)'))+'<br>'+M(L('a','x')+' − '+L('a','y')+' = '+L('a',f('x','y'))),'При сложении перемножай аргументы, при вычитании дели первый на второй. '+M(L(3,45)+' − '+L(3,5)+' = '+L(3,9)+' = 2')+'.'],
+ ['Разные основания',M(L(9,3)+' + '+L('0,5',8)+' = '+f(1,2)+' − 3'),'Считай по отдельности. В первом логарифме '+M('9 = 3²')+', во втором '+M('0,5 = '+pow(2,'−1'))+' и '+M('8 = 2³')+'. Ответ '+M('−'+f(5,2))+'.']
+];
+$('rules').innerHTML='<p class="muted">Основание положительно и не равно 1. Аргументы положительны.</p>'+rules.map(([title,formula,ex],i)=>'<div class="rule"><h2>'+(i+1)+'. '+title+'</h2><p>'+formula+'</p><p>'+ex+'</p></div>').join('')+'<div class="rule"><h2>Ещё два свойства</h2><p>'+M(L('a',pow('b','k'))+' = k · '+L('a','b'))+'</p><p>'+M(L(pow('a','m'),'b')+' = '+f(1,'m')+' · '+L('a','b'))+' при m ≠ 0</p></div>';
+function parse(s){
+ const raw=s.trim().replace(/[−–]/g,'-').replaceAll(',','.').replace(/\s*\/\s*/g,'/');
+ if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\/[+-]?\d+)?$/.test(raw))return null;
+ const [n,d='1']=raw.split('/');
+ return Number(d)&&Number.isFinite(+n/+d)?+n/+d:null;
+}
+const same=(a,b)=>Math.abs(a-b)<1e-9;
+let group=0,index=0,at=0,solo=false,helped=false,done=false,touched=false,prev=0,last=0;
+const result=new Map(),todo=new Set();
+const all=[...lessons,homework], key=()=>group+'-'+index,items=()=>all[group],cur=()=>items()[index],isHW=()=>group===6;
+const count=g=>all[g].filter((_,i)=>result.has(g+'-'+i)).length;
+function selector(){
+ return '<select id="picker" aria-label="Выбери тему">'+[...names,'Домашняя работа'].map((x,i)=>'<option value="'+i+'" '+(group===i?'selected':'')+'>'+x+'</option>').join('')+'</select>'
+}
+function route(){
+ const total=all.slice(0,6).reduce((s,l)=>s+l.length,0),n=lessons.reduce((s,l,i)=>s+count(i),0);
+ $('lesson').className=isHW()?'':'active';$('hw').className=isHW()?'active':'';
+ $('route').innerHTML='<div class="row"><h2>Урок</h2><b>'+n+' из '+total+'</b></div><div class="meter"><span style="width:'+100*n/total+'%"></span></div><div class="map">'+[...names,'Домашняя работа'].map((t,i)=>'<button data-group="'+i+'" class="'+(group===i?'active':'')+'"><span>'+(i<6?i+1+'. ':'')+t+'</span><span class="count">'+count(i)+'/'+all[i].length+'</span></button>').join('')+'</div><div id="revision">'+(todo.size?'<button id="retry" class="small">Повторить трудные ('+todo.size+')</button>':'')+'</div><p class="muted" style="margin-top:9px">Зелёный — верно без помощи. Жёлтый — реши ещё раз самостоятельно.</p>';
+ $('route').querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>start(+b.dataset.group,0));
+ if($('retry'))$('retry').onclick=()=>start(...[...todo][0].split('-').map(Number),true);
+}
+function dots(){
+ return '<div class="dots" aria-label="Задачи раздела">'+items().map((_,i)=>'<button data-i="'+i+'" class="'+(result.get(group+'-'+i)||'')+(index===i?' here':'')+'" '+(i===index?'aria-current="step"':'')+' aria-label="Задача '+(i+1)+'">'+(i+1)+'</button>').join('')+'</div>';
+}
+function start(g,i,independent=g>=5){
+ group=g;index=i;solo=independent;at=0;done=false;helped=false;touched=false;
+ if(g<6){last=g;prev=i}
+ try{history.replaceState(null,'','#'+(g===6?'homework':g+1)+'-'+(i+1))}catch{}
+ render();if(window.scrollY>90)window.scrollTo(0,0);
+}
+function trail(t){
+ if(solo||!at)return '';
+ const show=s=>'<div class="known">'+s.why+'</div>';
+ const prev=t.steps.slice(0,at);
+ const last=prev.pop();
+ const history=prev.length?'<details class="stack"><summary>Предыдущие шаги ('+prev.length+')</summary>'+prev.map(show).join('')+'</details>':'';
+ return history+show(last);
+}
+function paintStep(){
+ const t=cur(),s=t.steps[at],q=solo?'Вычисли значение выражения.':s.q;
+ $('part').innerHTML='<div class="panel pop"><div class="steps">'+trail(t)+'</div>'+
+ (!solo&&s.diagram?s.diagram:'')+'<div class="step">'+q+'</div>'+
+ ((!solo&&s.opts)?'<div class="controls">'+s.opts.map((label,i)=>'<button data-pick="'+i+'">'+label+'</button>').join('')+'</div>':
+ '<form id="form" class="panel" novalidate><div class="controls"><input type="text" id="ans" class="answer" maxlength="30" inputmode="decimal" autocomplete="off" placeholder="Ответ" aria-label="Числовой ответ"><div class="keys"><button type="button" id="neg" aria-label="Сменить знак">−</button><button type="button" id="slash" aria-label="Черта дроби">/</button></div><button class="go" id="check">Проверить</button></div><div class="muted">Например, −1,5 или −3/2. Можно использовать точку.</div></form>')+
+ '<div id="msg" role="status"></div><div class="row">'+(solo?'<button class="thin" id="learn">Разобрать по шагам</button>':'<button id="hint" class="small">Подсказка к шагу</button><button class="thin" id="show">Показать этот шаг</button>')+'</div></div>';
+ if($('form')){
+ $('form').onsubmit=e=>{e.preventDefault();respond(parse($('ans').value))};
+ $('neg').onclick=()=>{let a=$('ans');a.value=/^[−-]/.test(a.value)?a.value.slice(1):'−'+a.value;a.focus()};
+ $('slash').onclick=()=>{let a=$('ans');if(!a.value.includes('/'))a.value+='/';a.focus()};
+ }
+ $('part').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>respond(+b.dataset.pick));
+ if(solo)$('learn').onclick=()=>{solo=false;helped=true;render()};
+ else{
+ $('hint').onclick=()=>{helped=true;$('msg').innerHTML='<div class="help">'+s.h+'</div>'};
+ $('show').onclick=()=>{helped=true;reveal(false)};
+ }
+}
+function respond(v){
+ const t=cur(),s=t.steps[at],expected=solo?t.answer:s.a;
+ if(v===null){$('msg').innerHTML='<div class="warn">Введи одно число. У дроби знаменатель должен отличаться от нуля.</div>';return}
+ if(same(v,expected)){reveal(true);return}
+ touched=true;
+ let error=solo?'':Object.entries(s.errors).find(([k])=>same(+k,v))?.[1];
+ if(!error&&same(v,-expected)&&expected!==0&&(solo||!s.opts))error='Модуль совпал. Проверь, где изменился знак.';
+ if(!error&&same(v*expected,1)&&Math.abs(expected)!==1&&(solo||!s.opts))error='Ты получил обратное число. Проверь порядок деления.';
+ if(solo&&!error&&t.rule===4&&t.steps.slice(1,-1).some(x=>same(x.a,v)&&x.q.includes('Чему равен x')))error='Получено значение одного логарифма. Учти оба слагаемых и знак между ними.';
+ if(!error)error=solo?['Возведи основание в полученную степень и сравни с аргументом.','Сверь основания степени и логарифма. Учти оставшийся множитель или внешнюю степень.','Сравни показатели степеней аргумента и основания.','Проверь, какой знак между логарифмами и в каком порядке записаны аргументы.','Вычисли два логарифма отдельно и проверь знак каждого.'][t.rule]:'Проверь этот шаг ещё раз.';
+ $('msg').innerHTML='<div class="warn"><p>'+error+'</p>'+(!solo?'<p>'+s.h+'</p>':'')+'</div>';
+ if($('ans'))$('ans').select();
+}
+function reveal(correct){
+ const t=cur(),finish=solo||at===t.steps.length-1;
+ if(finish){
+ done=true;
+ const repeat=helped||touched;
+ result.set(key(),repeat?'repeat':'solved');
+ if(repeat)todo.add(key());else todo.delete(key());
+ route();
+ let btn=document.querySelector('[data-i="'+index+'"]');btn.className=(repeat?'repeat':'solved')+' here';
+ }
+ let msg=finish?(correct?'Верно!':'Решение по шагам'):(correct?'Верно':'Разберём этот шаг');
+ const next=index===items().length-1;
+ $('part').innerHTML='<div class="panel pop"><div class="good" role="status"><b>'+msg+'</b><div>'+(!finish?t.steps[at].why:M(t.expr+' = '+nice(t.answer)))+'</div></div>'+
+ (finish?'<details '+(!solo?'open':'')+'><summary>Запись решения</summary>'+t.steps.map(s=>'<p>'+s.why+'</p>').join('')+'</details>':'')+
+ '<div class="controls"><button class="go" id="next">'+(finish?(next?'Итоги раздела':'Следующая задача'):'Следующий шаг')+'</button>'+(finish?'<button id="again">Решить самому</button>':'')+'</div></div>';
+ $('next').onclick=()=>{if(!finish){at++;render();if($('part').getBoundingClientRect().top<0)$('part').scrollIntoView({block:'start'})}else if(!next)start(group,index+1);else summary()};
+ if($('again'))$('again').onclick=()=>start(group,index,true);
+ $('next').focus({preventScroll:true});
+}
+function summary(){
+ const left=items().findIndex((_,i)=>!result.has(group+'-'+i)),n=count(group),clean=items().filter((_,i)=>result.get(group+'-'+i)==='solved').length;
+ $('main').innerHTML='<h2>'+(names[group]||'Домашняя работа')+'</h2><p>Завершено '+n+' из '+items().length+'. Без помощи в последней попытке — '+clean+'.</p>'+dots()+'<div class="controls">'+(left>=0?'<button id="rest" class="go">К пропущенной задаче</button>':'')+(group<6?'<button id="forward">'+(group===5?'Перейти к домашней работе':'Следующая тема')+'</button>':'<p>Сверь запись в тетради и отправь преподавателю фото решений.</p>')+'</div>';
+ if($('rest'))$('rest').onclick=()=>start(group,left);if($('forward'))$('forward').onclick=()=>start(group+1,0);bindDots();window.scrollTo(0,0)
+}
+function bindDots(){document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>start(group,+b.dataset.i))}
+function render(){
+ const t=cur();
+ $('main').innerHTML=selector()+'<div class="row"><h2>'+(isHW()?'Дома. № '+(index+1):names[group])+'</h2><span class="muted">'+(solo?'Самостоятельно':'Шаг '+(at+1)+' из '+t.steps.length)+'</span></div>'+dots()+
+ (isHW()?'<div class="row"><span class="muted">Сначала реши в тетради. № 13–15 по желанию.</span><button class="thin" id="print">Лист для печати</button></div>':'')+
+ '<div class="stage">'+M(t.expr)+'<br><span class="tag">'+(solo?'Найди значение':group===0?'Логарифм ищет показатель степени':'Синий — основание логарифма, рыжий — аргумент')+'</span></div><div id="part"></div>';
+ $('picker').onchange=e=>start(+e.target.value,0);bindDots();route();paintStep();
+ if($('print'))$('print').onclick=()=>{let page=document.createElement('div');page.innerHTML='<h2>Логарифмы и степени. Домашняя работа</h2><p>Покажи преобразования и запиши ответ. Задания 13–15 по желанию.</p>'+homework.map((t,i)=>'<div class="printline">'+(i+1)+'. &nbsp; '+M(t.expr)+'</div>').join('');const old=[...$('main').childNodes];$('main').replaceChildren(page);window.print();$('main').replaceChildren(...old)};
+}
+$('lesson').onclick=()=>{if(isHW())start(last,prev);else if(!$('part'))start(group,0)};
+$('hw').onclick=()=>{if(!isHW()||!$('part'))start(6,0)};
+$('ref').onclick=()=>{if(!done)helped=true;$('memo').showModal();$('memo').scrollTop=0};
+$('close').onclick=()=>$('memo').close();
+let k=2;
+function demo(n){
+ k=Math.min(6,Math.max(-5,n));const v=nice(2**k);
+ $('demo').innerHTML=M(pow(blue(2),num(k))+' = '+orange(v));$('reverse').innerHTML=L(2,v)+' = '+num(k);
+ $('down').disabled=k===-5;$('up').disabled=k===6;
+}
+$('down').onclick=()=>demo(k-1);$('up').onclick=()=>demo(k+1);demo(2);
+function openPath(){
+const entry=location.hash.match(/^#(homework|[1-6])(?:-(\d{1,2}))?$/);
+const g=entry?(entry[1]==='homework'?6:Number(entry[1])-1):0;
+start(g,entry&&entry[2]>0&&entry[2]<=all[g].length?entry[2]-1:0);
+}
+window.addEventListener("hashchange",openPath);openPath();
+</script>
+</body></html>

@@ -115,9 +115,34 @@ function fixLocalAssetLinks(html) {
     .replace(/href="\/assets\/download-panel\.css"/g, 'href="assets/download-panel.css"');
 }
 
+// Rounding is a single file. The public catalogue and OGE menu require the
+// website, and ../index.html would resolve to an unrelated file after download.
+// offlineHtml has already verified this source against the navigator manifest.
+function standaloneRounding(html) {
+  const online = [
+    '<link rel="stylesheet" href="/assets/oge-wayfinding.css?v=20261104">\n',
+    '<script defer src="/assets/oge-wayfinding.js"></script>\n',
+    '<script src="/books/ege/shared-catalog.js" defer></script>\n',
+    /<style>\.reader-map\{[^<]*<\/style>\n/,
+    /<nav class="oge-wayfinding" [^\n]*<\/nav>\n\n/,
+    /<details class="reader-routes" hidden [^>]*>\n<summary [^\n]*<\/summary>\n<div [^\n]*<\/div>\n<\/details>\n/
+  ];
+  for (const fragment of online) {
+    const clean = html.replace(fragment, "");
+    if (clean === html) throw new Error("Unexpected online navigation in the rounding trainer");
+    html = clean;
+  }
+  const home = '<a class="back" href="../index.html">';
+  if (html.split(home).length !== 2 || /<script\b[^>]*\bsrc=|<link rel="stylesheet"/i.test(html)) {
+    throw new Error("Check the rounding home link and standalone dependencies");
+  }
+  return html.replace(home, '<a class="back" href="https://mathexam.space/">');
+}
+
 // Opt-in bundles keep the downloadable HTML usable by itself, including file://.
 // Scripts are appended in manifest order after the DOM, preserving deferred startup.
 function inlineTrainerAssets(html, entry) {
+  if (entry.slug === "rounding-stepwise") return standaloneRounding(html);
   if (!Array.isArray(entry.inlineAssets) || !entry.inlineAssets.length) return html;
   const sources = new Map(entry.inlineAssets.map(sitePath => [sitePath, fs.readFileSync(repoPath(sitePath), "utf8")]));
   // Explicit online-only enhancements must not leave broken file:// requests.
@@ -145,6 +170,11 @@ function inlineTrainerAssets(html, entry) {
     if (key === "/trainers/learning-bridge.js" || key === "/trainers/oge-learning.js") return "";
     if (!sources.has(key)) return tag;
     used.add(key);
+    // Some classic scripts must run before an inline register() call.
+    if (entry.inlineInPlace) {
+      if (/\s(?:async|defer|type|integrity)\b/i.test(tag)) throw new Error(`Expected a blocking classic script: ${tag}`);
+      return `<script data-inline-source="${key}">\n${sources.get(key).replace(/<\/script/gi, "<\\/script")}\n</script>`;
+    }
     return "";
   });
   // Removed indented tags must not leave whitespace-only lines in generated HTML.
@@ -159,7 +189,7 @@ function inlineTrainerAssets(html, entry) {
   for (const key of sources.keys()) {
     if (!used.has(key)) throw new Error(`Inline asset is not referenced by ${entry.sourceHtml}: ${key}`);
   }
-  const scripts = entry.inlineAssets.filter(key => key.endsWith(".js")).map(key =>
+  const scripts = entry.inlineAssets.filter(key => !entry.inlineInPlace && key.endsWith(".js")).map(key =>
     `<script data-inline-source="${key}">\n${sources.get(key).replace(/<\/script/gi, "<\\/script")}\n</script>`
   ).join("\n");
   html = html.replace(/<\/body>/i, () => `${scripts}\n</body>`);
@@ -422,7 +452,8 @@ function prepareTrainer(entry) {
   const zipName = `${entry.slug}-package.zip`;
   createZip(pkgDir, path.join(destDir, zipName));
 
-  if (!downloadsOnly) injectPanel(sourceFile, entry);
+  // Rounding already has its own collapsible download panel on the public page.
+  if (!downloadsOnly && entry.slug !== "rounding-stepwise") injectPanel(sourceFile, entry);
 
   entry.downloadHtml = `/downloads/trainers/${entry.slug}/${htmlName}`;
   entry.prompt = `/downloads/trainers/${entry.slug}/${promptName}`;

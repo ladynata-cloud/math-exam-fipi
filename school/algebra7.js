@@ -40,7 +40,10 @@
    l.claimTrue=r[7];C.lessons.push(l);C.byId[l.id]=l;
   });
   C.books.push({id:'makarychev7-2024',title:'Макарычев и соавторы · 7 класс',edition:'2024, 16-е стереотипное издание, базовый уровень',grade:7,status:'Первый модуль: 6 тем',note:'Прочитаны оглавление и начало главы I. Подробные авторские уроки по отдельным навыкам пунктов 1–6. Остальные пункты и полный набор упражнений учебника ещё не представлены.',mapping:rows.map(r=>({section:r[2],part:1,page:r[3],skill:'alg-'+r[0],coverage:'partial',note:'Авторские упражнения по ключевым навыкам пункта.'}))});
-  for(const b of C.books){if(b.id==='merzlyak'||b.id==='peterson'){b.status='Источники получены; привязка готовится';b.edition=b.id==='merzlyak'?'Учебники 5 и 6 классов, 2022':'Учебники 5 и 6 классов, 2019';b.note='Файлы получены. Точное соответствие пунктам этого издания ещё не составлено. Общие математические навыки уже можно тренировать.';}}
+  for(const b of C.books){
+   if(b.id==='merzlyak')Object.assign(b,{status:'Практика по 85 параграфам',edition:'Математика 5 и 6 классов, 2022',note:'Занятия по темам двух книг с поиском по печатным страницам.'});
+   if(b.id==='peterson')Object.assign(b,{status:'101 тема',edition:'Математика 5 и 6 классов, 2019',note:'Обе части для 5 класса и три части для 6 класса.'});
+  }
   const originalGenerate=M.generate;
   const step=(prompt,answer,why)=>({prompt,answer,why});
   const signed=n=>n<0?'− '+Math.abs(n):'+ '+n;

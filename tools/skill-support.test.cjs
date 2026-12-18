@@ -27,6 +27,25 @@ function click(f, link) {
   link.dispatchEvent(new f.w.MouseEvent('click', {bubbles:true, cancelable:true}));
 }
 
+test('a book support lesson keeps PDF numbering and the original return, including in a new tab', () => {
+  const origin = 'https://mathexam.space';
+  const page = '/' + sub + 'quotient-estimate.html?round=hundreds&edition=79';
+  for (const saved of [true,false]) {
+    const link = new URL(S.linksFor(origin + page,saved).urlFor(S.skills[0].url),origin);
+    assert.equal(link.searchParams.get('edition'),'79');
+    assert.equal(link.hash,'#sub-columns');
+    assert.equal(link.searchParams.get('skillReturn'),saved ? page : null);
+    assert.equal(link.searchParams.get('skillReturnMode'),saved ? null : 'tab');
+    const nested = new URL(S.linksFor(link.href,saved).urlFor(S.skills[1].url),origin);
+    assert.equal(nested.searchParams.get('edition'),'79');
+    assert.equal(nested.searchParams.get('skillReturn'),saved ? page : null);
+  }
+  for (const url of [page+'&board=1',page+'&embed=1',page+'&learning=1',page.replace('79','75')]) {
+    const link = new URL(S.linksFor(origin+url,true).urlFor(S.skills[0].url),origin);
+    assert(!link.searchParams.has('edition'));
+  }
+});
+
 test('return destinations preserve a local exercise and reject external or malformed navigation', () => {
   const origin = 'https://mathexam.space';
   const source = '/trainers/long-division-stepwise.html?course=preoge&multiples=build#twoDigit';
@@ -137,6 +156,36 @@ test('support destinations show a real local return link and never render an uns
   assert.equal(f.d.querySelector('[data-skill-return] a').getAttribute('href'), original);
   const unsafe = open(t, '<main></main>', origin + '/' + sub + 'multiplication-mixed.html?skillReturn=' + encodeURIComponent('//evil.test'), [base + 'skill-support.js']);
   await tick(); assert.equal(unsafe.d.querySelector('[data-skill-return]'), null);
+});
+
+test('return-only support accepts one local destination or a tab, with no prerequisite list', async t => {
+  async function lesson(query) {
+    const f = open(t, '<main>Задание</main><script data-skill-support-loader="return"></script>',
+      'https://mathexam.space/' + sub + 'multiplication-tricks.html?' + query);
+    Object.defineProperty(f.d, 'currentScript', {value: f.d.querySelector('script')});
+    S.mount(f.w);
+    await tick();
+    assert.equal(f.d.querySelector('[data-skill-support]'), null);
+    assert.equal(f.w.sessionStorage.length + f.w.localStorage.length, 0);
+    return f;
+  }
+  const source = '/' + sub + 'arithmetic-foundations.html?edition=79#sub-borrow';
+  const same = 'skillReturn=' + encodeURIComponent(source);
+  const f = await lesson('edition=79&' + same);
+  assert.equal(f.d.querySelector('[data-skill-return] a').getAttribute('href'), source);
+  const tab = await lesson('skillReturnMode=tab');
+  const close = tab.w.close;
+  try {
+    tab.w.close = () => {}; // A browser may refuse to close a manually opened tab.
+    tab.d.querySelector('[data-skill-return] button').click();
+    assert.match(tab.d.querySelector('[data-skill-return] [role="status"]').textContent, /Если вкладка не закрылась/);
+  } finally { tab.w.close = close; }
+  for (const query of ['edition=79','skillReturnMode=other',same+'&'+same,same+'&skillReturnMode=tab',
+    'skillReturnMode=tab&skillReturnMode=tab','skillReturn=%2F%2Fevil.test','skillReturn=javascript%3Aalert(1)',
+    'skillReturn=%2Ftrainers%2F..%2Fadmin','skillReturn=%2Ftrainers%2F%2500']) {
+    const invalid = await lesson(query);
+    assert.equal(invalid.d.querySelector('[data-skill-return],link[data-skill-support-style]'), null, query);
+  }
 });
 
 test('the helper does not touch an authenticated managed trainer or its progress', async t => {

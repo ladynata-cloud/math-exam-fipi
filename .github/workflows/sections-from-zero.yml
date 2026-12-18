@@ -335,7 +335,7 @@ jobs:
           node-version: '24.21.0'
       - name: Install the pinned navigator browser
         run: |
-          npm install --prefix "$RUNNER_TEMP/sections-navigator-browser" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+          npm install --prefix "$RUNNER_TEMP/sections-navigator-browser" --no-save --no-package-lock --ignore-scripts playwright@1.62.1 jsdom@26.1.0
           "$RUNNER_TEMP/sections-navigator-browser/node_modules/.bin/playwright" install --with-deps chromium
           echo "NODE_PATH=$RUNNER_TEMP/sections-navigator-browser/node_modules" >> "$GITHUB_ENV"
       - name: All inventoried pages on desktop, mobile and landscape

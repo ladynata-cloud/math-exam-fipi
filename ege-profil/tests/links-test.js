@@ -172,14 +172,14 @@ function jsTable(src, name){
 /* ================= 4в. Оглавление мини-курса: JS-таблица href:"…" ================= */
 {
   /* Карточки оглавления trainers/parameters-18/index.html собираются
-     скриптом из таблицы { …, href:"intro.html", ready:true } (el.href=t.href) —
-     в разметке этих ссылок может не быть. Готовых записей восемь:
-     шесть глав, урок о плоскости (x, a) и вариант по прежней линии 18. */
+     скриптом из таблицы { …, href:"intro.html" } (el.href=t.href) —
+     в разметке этих ссылок может не быть. Готовых записей двенадцать:
+     шесть глав, четыре новых входа, урок о плоскости (x, a) и вариант по линии 18. */
   const file = 'trainers/parameters-18/index.html';
   const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
   const hrefs = Array.from(src.matchAll(/\bhref\s*:\s*(["'])([^"']+)\1/g)).map(m => m[2]);
   const nulls = (src.match(/\bhref\s*:\s*null\b/g) || []).length;
-  ok(hrefs.length === 8, file + ': восемь записей с адресом в оглавлении, найдено ' + hrefs.length + ': ' + hrefs.join(', '));
+  ok(hrefs.length === 12, file + ': двенадцать записей с адресом в оглавлении, найдено ' + hrefs.length + ': ' + hrefs.join(', '));
   const chapters = hrefs.filter(h => /^[a-z0-9-]+\.html$/.test(h));
   ok(chapters.length === 6, file + ': шесть глав рядом с оглавлением: ' + chapters.join(', '));
   ok(hrefs.includes('../../exam/variant.html?m=18'), file + ': оглавление ведёт в вариант по линии 18');
@@ -188,7 +188,10 @@ function jsTable(src, name){
     url.hash === '#/parameter-methods/plane');
   ok(plane?.searchParams.get('back') === '/ege-profil/' + file + '#gMethods',
     file + ': урок о плоскости (x, a) возвращает к оглавлению');
-  ok(nulls >= 1, file + ': неготовые главы без адреса (href:null) — ' + nulls);
+  ok(nulls === 0, file + ': у каждой главы должен быть адрес');
+  for(const route of ['abs1','geo1','alg1','solo/length']){
+    ok(hrefs.includes('workshop.html#' + route), file + ': отсутствует маршрут ' + route);
+  }
   hrefs.forEach(h => note(h, file + ' [оглавление]', 'trainers/parameters-18'));
   chapters.forEach(h => ok(seen.has('trainers/parameters-18/' + h), 'глава мини-курса учтена в проверке ссылок: ' + h));
 }

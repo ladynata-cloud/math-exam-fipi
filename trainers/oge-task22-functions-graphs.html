@@ -1019,27 +1019,28 @@ const THEORY={
 m1:`
 <div class="card"><div class="cnum">1</div><div class="cbody">
 <h3>Что требуется</h3>
-<p>Дана функция из двух кусков — <b>парабола</b> и <b>прямая</b>, склеенные в точке-границе. Прямая <b>y = m</b> горизонтальна. Нужно найти все <i>m</i>, при которых у неё с графиком <b>ровно N</b> общих точек.</p>
-<p class="idea">Главная идея: построить график и мысленно вести горизонтальную прямую снизу вверх, считая точки пересечения. Число меняется скачком только на «особых» высотах.</p>
+<p>График состоит из части параболы и луча или ветви гиперболы. Сколько раз прямая <b>y = m</b> пересекает весь график?</p>
+<p class="idea">Поднимайте прямую снизу вверх. Отмечайте высоты, на которых получилось нужное число общих точек.</p>
 </div></div>
 <div class="card"><div class="cnum">2</div><div class="cbody">
 <h3>Строим каждый кусок</h3>
-<p><b>Парабола</b> y=ax²+bx+c: ветви вверх при a&gt;0, вниз при a&lt;0; вершина x<sub>в</sub> = −b/2a, затем y<sub>в</sub>. <b>Прямая</b> — по двум точкам.</p>
-<p>Каждый кусок рисуем <b>только на своей области</b> (x≥x₀ или x&lt;x₀). Ссылка на карточку 3 — про границу.</p>
+<p>Для параболы y = ax² + bx + c найдите вершину, подставив x = −b/(2a). Для прямой отметьте две точки. У гиперболы отметьте горизонтальную асимптоту.</p>
+<p>Оставьте у каждой линии только ту часть, где выполнено условие на x.</p>
 </div></div>
 <div class="card"><div class="cnum">3</div><div class="cbody">
-<h3>Выколотая точка на границе</h3>
-<p>На границе x₀ один кусок задан с «≥» или «≤» — его крайняя точка <b>закрашена</b> (● входит в график). Второй задан со строгим «&lt;» или «&gt;» — его крайняя точка <b>выколота</b> (○ не входит).</p>
-<p>Именно это определяет <b>квадратные</b> [ ] или <b>круглые</b> ( ) скобки в ответе. Не путать!</p>
+<h3>Что означает кружок?</h3>
+<p>При x ≤ x₀ или x ≥ x₀ крайняя точка входит в эту часть графика (●). При строгом неравенстве крайняя точка исключена (○). Если две части сходятся в одной точке и одна её включает, считаем её один раз.</p>
+<p>Проведите прямую через пустой кружок. Какие <b>другие точки</b> на ней видны?</p>
 </div></div>
 <div class="card explorer"><div class="cnum">4</div><div class="cbody">
 <h3>Двигаем прямую — считаем точки</h3>
-<p>Тяните ползунок: горизонтальная прямая едет вверх-вниз, счётчик показывает число общих точек. Заметьте: число меняется на высоте <b>вершины</b>, <b>выколотой</b> точки и <b>значения на границе</b>.</p>
+<p>В этом примере ищем <b>ровно две точки</b>. Установите m = 2. Сколько точек даёт парабола, а сколько луч? Проверьте также m = 0, 3 и 4.</p>
 <div class="explorer-slot"></div>
 </div></div>
 <div class="card"><div class="cnum">5</div><div class="cbody">
 <h3>Записываем ответ</h3>
-<p>Ответ — объединение промежутков и отдельных значений, например <code>m∈[0;2] и m=4</code>. Следим за скобками: закрашенный конец → <code>[</code> или <code>]</code>, выколотый → <code>(</code> или <code>)</code>.</p>
+<p>Проверьте высоты концов, вершины и асимптоты, а также по одной высоте между ними, ниже всех и выше всех. Каждый раз считайте точки <b>на всём графике</b>.</p>
+<p>У конечной границы ставим квадратную скобку, если при этом m получилось нужное число точек. Иначе ставим круглую. Если подходит только сама высота, запишите её отдельно.</p>
 <div class="quiz-slot"></div>
 </div></div>`,
 m2:`
@@ -1093,6 +1094,22 @@ m3:`
 /* ============================================================
    STEP PLANS
    ============================================================ */
+function heightStep(P,level,draw){
+  const quad=P.pieces.find(s=>s.kind==='quad'), other=P.pieces.find(s=>s.kind!=='quad');
+  const name=other.kind==='lin'?'луч':'гипербола';
+  const total=countH(P.pieces,level);
+  return {title:'Проверяем особую высоту',kind:'value',
+    draw:g=>{
+      const m=level.toNum(), xs=g.intersectH(P.pieces,m);
+      const left=Math.floor(Math.min(g.xmin,...xs.map(x=>x-1))), right=Math.ceil(Math.max(g.xmax,...xs.map(x=>x+1)));
+      g.setRange(left,right,Math.min(g.ymin,Math.floor(m)-1),Math.max(g.ymax,Math.ceil(m)+1));
+      g.clear();g.drawAxes();draw(g);g.drawHLine(m);
+    },
+    promptHtml:`Сколько общих точек у <b>y = ${level}</b> со всем графиком? Сначала проверьте параболу, затем ${other.kind==='lin'?'луч':'гиперболу'}.`,
+    answer:Fr(total),
+    hintHtml:'Проверьте каждое решение по условию на x. Вершину при касании считайте один раз.',
+    showHtml:`При m = ${level} парабола даёт ${segCount(quad,level)}, ${name} — ${segCount(other,level)}. Всего ${total}, требуется ${P.target}. Это значение m ${total===P.target?'подходит':'не подходит'}.`};
+}
 function stepPlan(problem){
   const P=problem;
 
@@ -1117,8 +1134,9 @@ function stepPlan(problem){
          promptHtml:`Второй кусок — ветвь гиперболы. К какой горизонтальной прямой y = ? она приближается (её асимптота)?`,answer:asymY,
          hintHtml:`В записи ${fracFromParts('k','x − a',false)} + b горизонтальная асимптота — это y = b.`,
          showHtml:`Горизонтальная асимптота y = <b>${asymY.toString()}</b>. График построен полностью.`},
+        heightStep(P,asymY,dBoth),
         {title:'Считаем точки',kind:'atoms',draw:dBoth,
-         promptHtml:`График готов. Двигайте прямую ползунком снизу вверх — счётчик показывает число общих точек. При каких m их ровно <b>${P.target}</b>?`,answer:P.atoms,
+         promptHtml:`Проверьте остальные особые высоты и промежутки между ними. При каких m число общих точек равно <b>${P.target}</b>?`,answer:P.atoms,
          showHtml:`Ответ: <b>${P.answer}</b>.`}
       ];
     }
@@ -1140,8 +1158,9 @@ function stepPlan(problem){
        promptHtml:`Достраиваем второй кусок — прямую (x ${P.paraRight?'&lt;':'&gt;'} ${bp.toString()}). На границе x = ${bp.toString()} её конец <b>выколот</b> ○. Чему равна ордината этой точки?`,answer:openY,
        hintHtml:`Подставьте x = ${bp.toString()} в формулу прямой.`,
        showHtml:`Выколота точка (${bp.toString()}; ${openY.toString()}). График построен полностью.`},
+      heightStep(P,openY,dBoth),
       {title:'Считаем точки',kind:'atoms',draw:dBoth,
-       promptHtml:`График готов. Двигайте прямую ползунком снизу вверх — счётчик показывает число общих точек. При каких m их ровно <b>${P.target}</b>?`,answer:P.atoms,
+       promptHtml:`Проверьте остальные особые высоты и промежутки между ними. При каких m число общих точек равно <b>${P.target}</b>?`,answer:P.atoms,
        showHtml:`Ответ: <b>${P.answer}</b>.`}
     ];
   }
@@ -1454,7 +1473,11 @@ function renderMarathon(mod,host){
   function newProblem(){problem=genProblemFiltered(mod,subFilter);host.__problem=problem;peeked=false;solvedThis=false;checkButton.disabled=false;helpBuilt=false;stepsBuilt=false;stmt.innerHTML=statementHtml(problem);makeInput();fb.className='fb';fb.textContent='';retryRow.innerHTML='';helpPanel.hidden=true;hint.setAttribute('aria-expanded','false');solDetails.open=false;stepsHost.innerHTML='';stepsBtn.hidden=false;}
   hint.onclick=()=>{const opening=helpPanel.hidden;helpPanel.hidden=!opening;hint.setAttribute('aria-expanded',String(opening));if(opening&&!helpBuilt){gv.show(problem);helpBuilt=true;}};
   stepsBtn.onclick=()=>{if(!stepsBuilt){renderStep(mod,stepsHost,problem,newProblem,()=>{peeked=true;});stepsBuilt=true;stepsBtn.hidden=true;}};
-  const checkButton=btn('btn-check','Проверить',()=>{if(solvedThis)return;const r=grade();if(r===null){feedback(fb,false,'','Собери ответ выше.');return;}score.tries++;if(r){solvedThis=true;ansHost.querySelectorAll('input,select,button').forEach(b=>b.disabled=true);checkButton.disabled=true;if(!peeked)score.solved++;feedback(fb,true,peeked?'Верно (ответ был показан).':'Верно!','');}else feedback(fb,false,'','Пока не совпадает — проверь концы промежутков и значения.');updScore();});row.appendChild(checkButton);
+  const checkButton=btn('btn-check','Проверить',()=>{if(solvedThis)return;const r=grade();if(r===null){feedback(fb,false,'','Собери ответ выше.');return;}score.tries++;if(r){solvedThis=true;ansHost.querySelectorAll('input,select,button').forEach(b=>b.disabled=true);checkButton.disabled=true;if(!peeked)score.solved++;feedback(fb,true,peeked?'Верно (ответ был показан).':'Верно!','');}else if(problem.kind==='piecewise'){
+      const given=input.getAtoms();
+      const m=criticalMs(problem.pieces).find(v=>memberPoint(given,v)!==memberPoint(problem.atoms,v));
+      feedback(fb,false,'',m?`Пока не совпадает. Проверь m = ${m}. Сколько точек даёт каждая часть графика? Сравни сумму с условием.`:'Пока не совпадает. Проверь по одной высоте между соседними особыми значениями и по обе стороны от крайних.');
+    }else feedback(fb,false,'','Пока не совпадает — проверь значения.');updScore();});row.appendChild(checkButton);
   solDetails.appendChild(btn('btn-show','Показать ответ',()=>{peeked=true;feedbackPeek(fb,'');fb.innerHTML='Ответ: <b>'+mathDisplay(problem.answer)+'</b>';if(!retryRow.querySelector('.btn-retry'))retryRow.appendChild(retryBtn(newProblem));}));
   row.appendChild(btn('btn-new','Другая задача →',newProblem));updScore();newProblem();
 }
@@ -1470,23 +1493,32 @@ function renderTheory(mod,host){
   if(qslot&&mod.quiz)buildQuiz(qslot);
 }
 function buildQuiz(host){
-  // simple: given a described graph feature, choose correct bracket usage
   const items=[
-    {q:'Прямая совпадает с высотой <b>выколотой</b> точки на границе промежутка. Какой конец?',opts:['закрашенный [ ]','выколотый ( )'],a:1,
-     exp:'Выколотая точка в график не входит ⇒ конец круглый ( ).'},
-    {q:'Прямая на уровне <b>вершины</b> параболы (ветви вверх): сколько точек добавляет сама вершина?',opts:['одну','две'],a:0,
-     exp:'Вершина — одна точка касания; выше неё появляются две ветви.'},
-    {q:'Значение m равно ординате на границе, и эта точка <b>закрашена</b>. Конец промежутка?',opts:['[ ] включаем','( ) исключаем'],a:0,
-     exp:'Закрашенная точка входит в график ⇒ конец квадратный [ ].'}
+    {q:'На рисунке выше при <b>m = 2</b> луч начинается с пустого кружка. Сколько общих точек с графиком?',opts:['одна','две','три'],a:1,
+     exp:'Луч не даёт точек при m = 2. На параболе две точки, по одной с каждой стороны от вершины. Значение 2 подходит.'},
+    {q:'При <b>m = 3</b> на параболе две точки и на луче одна. Как закончить промежуток, если требуется ровно две точки?',opts:['[0; 2]','[0; 2)'],a:0,
+     exp:'При m = 0 есть закрашенный конец и ещё одна точка параболы. От 0 до 2 включительно точек две. Выше 2 и ниже 4 их уже три.'},
+    {q:'На высоте <b>m = 4</b> остались вершина и точка луча. Чуть ниже три точки, чуть выше одна. Как добавить 4 к ответу?',opts:['продлить промежуток до 4','записать 4 отдельно'],a:1,
+     exp:'Только на этой высоте снова две точки. Весь ответ для рисунка выше — m ∈ [0; 2] ∪ {4}.'},
+    {q:'Изменим условие. Теперь нужна <b>одна</b> точка. Подойдёт ли m = 0, где есть закрашенный конец?',opts:['да','нет'],a:1,
+     exp:'На высоте 0 парабола пересекает ось в двух точках, при x = −1 и x = 3. Поэтому для одной точки m = 0 не подходит.'}
   ];
   let i=0;const card=el('div','quiz');host.appendChild(card);
   function draw(){const it=items[i];card.innerHTML='';const q=el('div','quiz-q');q.innerHTML=it.q;card.appendChild(q);
     const opts=el('div','choices');it.opts.forEach((o,k)=>{const lab=el('label','choice');const r=el('input');r.type='radio';r.name='q'+i;r.value=k;lab.append(r,el('span',null,o));opts.appendChild(lab);});card.appendChild(opts);
     const fb=el('div','fb');card.appendChild(fb);const row=el('div','btn-row');card.appendChild(row);
-    row.appendChild(btn('btn-check','Проверить',()=>{const s=opts.querySelector('input:checked');if(!s){feedback(fb,false,'','Выберите вариант.');return;}
-      if(+s.value===it.a){feedback(fb,true,'Верно!','');}else{feedback(fb,false,'','Не то — см. пояснение по кнопке.');}}));
-    row.appendChild(btn('btn-show','Пояснение',()=>{feedbackPeek(fb,'');fb.innerHTML=it.exp;
-      if(!row.querySelector('.btn-retry'))row.appendChild(btn('btn-retry',i<items.length-1?'Следующий →':'Сначала',()=>{i=(i+1)%items.length;draw();}));}));}
+    function explain(){
+      fb.textContent+=it.exp;
+      if(!row.querySelector('.btn-retry'))row.appendChild(btn('btn-retry',i<items.length-1?'Следующий →':'Сначала',()=>{i=(i+1)%items.length;draw();}));
+    }
+    row.appendChild(btn('btn-check','Проверить',()=>{
+      const s=opts.querySelector('input:checked');
+      if(!s){feedback(fb,false,'','Выберите вариант.');return;}
+      if(+s.value===it.a){feedback(fb,true,'Верно! ','');explain();}
+      else feedback(fb,false,'','Проверьте высоту на рисунке. Посчитайте точки каждой части отдельно и попробуйте ещё раз.');
+    }));
+    row.appendChild(btn('btn-show','Пояснение',()=>{feedbackPeek(fb,'');explain();}));
+  }
   draw();
 }
 

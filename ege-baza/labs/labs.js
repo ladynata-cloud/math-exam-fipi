@@ -17,13 +17,90 @@ function showTab(t){stop();if(quizState){quizState.assisted=true;}if(solid){soli
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 const answerBlock=(id,label='Ваш ответ')=>`<div class="row"><label>${label}: <input id="${id}" class="num" inputmode="decimal" type="text" autocomplete="off"></label><button class="primary" id="${id}Check">Проверить</button></div>`;
 function bindNumber(id,expected,success,wrong){$(id+'Check').onclick=()=>{const n=number($(id).value);if(n===null){wrong('Введите число. Можно использовать запятую.');return;}if(Math.abs(n-expected)<1e-6)success();else wrong();};$(id).onkeydown=e=>{if(e.key==='Enter')$(id+'Check').click();};}
-let stereoMode='water',solidValue=0;
+// Begin with a different section from the prediction question (k = 1/2).
+function linkedSolid(){return ['#water','#cone'].includes(location.hash)?location.hash.slice(1):'';}
+let stereoMode=linkedSolid()||'water',solidValue=stereoMode==='water'?0:40;
+function chooseSolid(mode){
+ if(stereoMode!==mode){
+  stop();
+  stereoMode=mode;
+  solidValue=mode==='water'?0:40;
+  if(tab==='stereo'&&!$('lab').hidden){
+   $('solidMode').value=mode;
+   configureSolid();
+   attachSkillMap();
+   return;
+  }
+ }
+ if(tab!=='stereo'||$('lab').hidden)showTab('stereo');
+}
+window.addEventListener('hashchange',()=>{
+ const mode=linkedSolid();
+ if(mode)chooseSolid(mode);
+});
 function renderStereo(){layout(`<div id="solid" class="canvas3d"></div><div class="controls"><div class="row"><button id="turnLeft" aria-label="Повернуть модель влево">↶ Повернуть</button><button id="turnRight" aria-label="Повернуть модель вправо">Повернуть ↷</button><button id="turnUp">Вид выше</button><button id="home">Начальный вид</button><button id="zoomIn">Приблизить</button><button id="zoomOut">Отдалить</button></div><label for="solidMode">Ситуация</label><select id="solidMode"><option value="water">Погружение детали — вытеснение воды</option><option value="cone">Сечение конуса — подобие и объём</option></select><label id="parameterLabel" for="solidParameter"></label><input type="range" id="solidParameter" min="0" max="100" step="1" value="0"><div class="row"><button id="animateSolid">▶ Запустить движение</button></div><p class="note">Модель можно вращать мышью или пальцем. Сосуд показан прозрачным, чтобы были видны вода и деталь.</p></div>`,`<span class="badge">ИССЛЕДУЕМ ОБЪЁМ</span><h2 id="solidTitle"></h2><p id="solidTask"></p><div class="facts" id="solidFacts"></div><p id="solidMeaning"></p><div class="formula" id="solidFormula"></div><div id="solidQuestion"></div><div id="solidFeedback" class="feedback" role="status"></div><details><summary>Связь с задачей на экзамене</summary><p id="solidExam"></p></details>`);
  solid=new SolidView($('solid'));$('solidMode').value=stereoMode;$('turnLeft').onclick=()=>solid.rotate(-.25);$('turnRight').onclick=()=>solid.rotate(.25);$('turnUp').onclick=()=>solid.rotate(0,-.15);$('home').onclick=()=>solid.home();$('zoomIn').onclick=()=>solid.zoom(.9);$('zoomOut').onclick=()=>solid.zoom(1.1);
- $('solidMode').onchange=()=>{stop();stereoMode=$('solidMode').value;solidValue=stereoMode==='water'?0:50;configureSolid();attachSkillMap();};$('solidParameter').oninput=()=>{stop();solidValue=+$('solidParameter').value;updateSolid();};$('animateSolid').onclick=()=>{if(animation){stop();return;}let previous=0;solidValue=stereoMode==='water'?0:10;$('animateSolid').textContent='❚❚ Остановить';const tick=time=>{if(!previous)previous=time;solidValue=Math.min(100,solidValue+Math.min(time-previous,100)*.012);previous=time;updateSolid();if(solidValue>=100){stop();return;}animation=requestAnimationFrame(tick);};animation=requestAnimationFrame(tick);};configureSolid();
+ $('solidMode').onchange=()=>{
+  chooseSolid($('solidMode').value);
+  if(linkedSolid())history.replaceState(history.state,'','#'+stereoMode);
+ };
+ $('solidParameter').oninput=()=>{stop();solidValue=+$('solidParameter').value;updateSolid();};$('animateSolid').onclick=()=>{if(animation){stop();return;}let previous=0;solidValue=stereoMode==='water'?0:10;$('animateSolid').textContent='❚❚ Остановить';const tick=time=>{if(!previous)previous=time;solidValue=Math.min(100,solidValue+Math.min(time-previous,100)*.012);previous=time;updateSolid();if(solidValue>=100){stop();return;}animation=requestAnimationFrame(tick);};animation=requestAnimationFrame(tick);};configureSolid();
 attachSkillMap();}
-function configureSolid(){const water=stereoMode==='water';$('solidParameter').min=water?0:10;$('solidParameter').max=100;$('solidParameter').value=solidValue;$('solidTitle').textContent=water?'Куда поднимается вода?':'Почему объём меняется в кубе?';$('solidTask').textContent=water?'В сосуде с площадью дна 100 см² налито 400 см³ воды. Медленно погружайте куб с ребром 4 см. Количество воды не меняется.':'Радиус исходного конуса 3 см, высота 6 см. Передвигайте параллельное основанию сечение. k — доля высоты малого конуса от вершины.';$('parameterLabel').textContent=water?'Погружение детали':'k: доля высоты от вершины';$('solidQuestion').innerHTML=(water?'<h3>Теперь другая задача</h3><p>Площадь дна 80 см². После полного погружения детали уровень поднялся на 1,5 см. Найдите объём детали в см³.</p>':'<h3>Предскажите без движения</h3><p>Малый конус имеет половину высоты исходного. Во сколько раз его объём меньше?</p>')+answerBlock('solidAnswer');bindNumber('solidAnswer',water?120:8,()=>feedback('solidFeedback',water?'Верно: 80 · 1,5 = 120 см³. Дополнительный объём под уровнем воды заняла деталь.':'Верно: (1/2)³ = 1/8. Уменьшились и высота, и две линейные величины, задающие площадь основания.'),message=>feedback('solidFeedback',message||(water?'Нужно умножить площадь дна на подъём уровня, а не на полную высоту воды.':'При k = 1/2 радиус тоже уменьшается вдвое. Во сколько раз уменьшится площадь основания?'),true));$('solidExam').textContent=water?'При полном погружении объём детали равен Sдна · Δh. Для неполного погружения это объём только погружённой части. Сосуд должен вмещать воду без перелива.':'Считать отношение высот нужно от общей вершины. Если высоту разделили 1 : 2 от вершины, k = 1/3, а отношение объёмов равно 1/27. Это не 1/2 и не 1/3.';feedback('solidFeedback','');solid.mode=stereoMode;solid.home();updateSolid();}
-function updateSolid(){const k=solidValue/100;$('solidParameter').value=solidValue;solid.set(stereoMode,k);if(stereoMode==='water'){const b=7*(1-k),level=M.water(b),submerged=16*Math.max(0,Math.min(4,level-b));$('solidFacts').innerHTML=`<div>Уровень воды<b>${fmt(level)} см</b></div><div>Подъём уровня<b>${fmt(level-4)} см</b></div>`;$('solidMeaning').textContent=submerged<1e-6?'Деталь пока не касается воды. Уровень остаётся прежним.':submerged<64-1e-6?'В воде только часть детали. Уровень растёт по мере погружения.':'Вся деталь под водой. Дальнейшее опускание не меняет уровень.';$('solidFormula').textContent=`Погружённая часть: ${fmt(submerged)} см³ = 100 · ${fmt(level-4)} см³ (округлённо).`;}else{const c=M.cone(k);$('solidFacts').innerHTML=`<div>Доля высоты k<b>${fmt(k)}</b></div><div>Доля объёма k³<b>${fmt(c.volumeRatio)}</b></div>`;$('solidMeaning').textContent=`Высота малого конуса ${fmt(c.height)} см, радиус ${fmt(c.radius)} см. Площадь основания меняется в k² раз, затем ещё умножается на k из-за высоты.`;$('solidFormula').textContent=`Vмал / Vбольш = k² · k = k³ = ${fmt(c.volumeRatio,5)}.`;}}
+function solidHint(water){
+ const raw=$('solidAnswer').value.trim(),n=number(raw);
+ if(!water&&/^1\s*\/\s*8$/.test(raw))return 'Это доля объёма малого конуса. Разделите объём большого на объём малого. Какое целое число получится?';
+ if(n===null)return 'Введите число. Десятичную дробь можно записать с запятой.';
+ if(water){
+  if(n===64)return '64 см³ — объём куба в опыте. В задаче другая деталь. Используйте площадь нового дна 80 см² и подъём воды 1,5 см.';
+  if(n===80)return '80 см² — площадь дна. Какой объём занимает слой воды над этим дном толщиной 1,5 см?';
+  if(n===1.5)return '1,5 см — подъём воды. Умножьте его на площадь дна, чтобы перейти от сантиметров к кубическим сантиметрам.';
+  if(n===150)return 'Проверьте площадь дна. В опыте она равна 100 см², а в этом условии — 80 см². Умножьте 80 на 1,5.';
+  if(n===40)return 'Это объём слоя толщиной 0,5 см. Добавьте к нему объём ещё одного сантиметра над дном площадью 80 см².';
+  return 'Один сантиметр подъёма даёт 80 см³. Сколько даст ещё половина сантиметра? Сложите оба объёма.';
+ }
+ if(n===.125)return '0,125 — доля объёма малого конуса. Чтобы узнать, во сколько раз он меньше, разделите 1 на эту долю.';
+ if(n===.5||n===2)return 'Вдвое уменьшилась высота. Радиус тоже уменьшился вдвое. Во сколько раз уменьшилась площадь основания?';
+ if(n===.25||n===4)return 'Площадь основания уменьшилась в 4 раза. Для объёма учтите ещё и уменьшение высоты вдвое.';
+ if(n===.064||n===15.625)return 'Это соответствует доле высоты 0,4. В вопросе высота уменьшилась вдвое. Сравните радиусы, затем площади оснований.';
+ return 'У подобных конусов радиус меняется так же, как высота. Во сколько раз уменьшится квадрат радиуса, если радиус уменьшить вдвое?';
+}
+function configureSolid(){
+ const water=stereoMode==='water';
+ $('solidParameter').min=water?0:10;
+ $('solidParameter').max=100;
+ $('solidParameter').value=solidValue;
+ $('solidTitle').textContent=water?'Как меняется уровень воды?':'Как сечение меняет объём малого конуса?';
+ $('solidTask').textContent=water?'В сосуд с площадью дна 100 см² налито 400 см³ воды. Медленно погружайте куб с ребром 4 см. Когда вода перестанет подниматься?':'Радиус конуса 3 см, высота 6 см. Сечение параллельно основанию. Доля k показывает, какую часть высоты занимает малый конус, считая от вершины.';
+ $('parameterLabel').textContent=water?'Погружение детали':'Доля высоты k от вершины';
+ $('solidQuestion').innerHTML=(water?'<h3>Теперь другая задача</h3><p>В бак с площадью дна 80 см² полностью погрузили деталь. Уровень воды поднялся на 1,5 см. Вода не вылилась. Стенки бака вертикальны. Найдите объём детали в см³.</p>':'<h3>Сначала сделайте прогноз</h3><p>Представьте, что высота малого конуса равна половине исходной. Во сколько раз его объём меньше объёма большого конуса?</p>')+answerBlock('solidAnswer');
+ bindNumber('solidAnswer',water?120:8,
+  ()=>feedback('solidFeedback',water?'Верно. Деталь вытеснила 80 · 1,5 = 120 см³ воды.':'Верно. Площадь основания уменьшилась в 4 раза, высота — в 2 раза. Объём уменьшился в 4 · 2 = 8 раз. Проверьте на модели при k = 0,5.'),
+  ()=>feedback('solidFeedback',solidHint(water),true));
+ $('solidAnswer').addEventListener('input',()=>feedback('solidFeedback',''));
+ $('solidExam').textContent=water?'В сосуде с вертикальными стенками умножьте площадь дна на подъём уровня воды. Если вода не перелилась, получите объём погружённой части детали.':'Если высоту разделили в отношении 1 ∶ 2 от вершины, то малая высота занимает одну из трёх долей. Радиус уменьшился втрое, площадь основания — в 9 раз, а объём — в 27 раз.';
+ feedback('solidFeedback','');
+ solid.mode=stereoMode;
+ solid.home();
+ updateSolid();
+}
+function updateSolid(){
+ const k=solidValue/100;
+ $('solidParameter').value=solidValue;
+ solid.set(stereoMode,k);
+ if(stereoMode==='water'){
+  const b=7*(1-k),level=M.water(b),submerged=16*Math.max(0,Math.min(4,level-b));
+  $('solidParameter').setAttribute('aria-valuetext','Нижняя грань куба на высоте '+fmt(b)+' см от дна');
+  $('solidFacts').innerHTML=`<div>Уровень воды<b>${fmt(level)} см</b></div><div>Подъём уровня<b>${fmt(level-4)} см</b></div>`;
+  $('solidMeaning').textContent=submerged<1e-6?'Куб пока над водой. Уровень остаётся прежним.':submerged<64-1e-6?'В воде только часть куба. Уровень растёт по мере погружения.':'Вся деталь под водой. Дальнейшее опускание не меняет уровень.';
+  $('solidFormula').textContent=`Объём погружённой части равен площади дна, умноженной на подъём уровня. Сейчас это ${submerged>1e-6&&submerged<64-1e-6?'около ':''}${fmt(submerged)} см³.`;
+ }else{
+  const c=M.cone(k);
+  $('solidParameter').setAttribute('aria-valuetext',fmt(k)+' от полной высоты');
+  $('solidFacts').innerHTML=`<div>Доля высоты k<b>${fmt(k)}</b></div><div>Доля объёма k³<b>${fmt(c.volumeRatio,6)}</b></div>`;
+  $('solidMeaning').textContent=`Высота малого конуса ${fmt(c.height)} см, радиус ${fmt(c.radius)} см. Доля площади основания равна k², для объёма её нужно умножить ещё на k.`;
+  $('solidFormula').textContent=`Vмал / Vбольш = k² · k = k³ ${Number.isInteger(solidValue)?'=':'≈'} ${fmt(c.volumeRatio,6)}.`;
+ }
+}
 let planeMode='median',planeVariant=0,planeStep=0,planeTool='midpoint',chosenPoints=[],planeLog=[],planePlan=false,planeMethod='median';
 const triangles=[[10,12],[13,10],[17,16]],circles=[[5,6],[6.5,5],[8.5,8]];
 function renderPlane(){planePlan=false;planeMethod='median';planeStep=0;planeLog=[];chosenPoints=[];planeTool=planeMode==='median'?'midpoint':'segment';layout(`<svg id="planeSvg" class="drawing" viewBox="0 0 420 340" role="img" aria-label="Чертёж задачи. Для выбора точек также доступны кнопки ниже."></svg><div class="controls"><label for="planeMode">Задача с построением</label><select id="planeMode"><option value="median">Равнобедренный треугольник: медиана и площадь</option><option value="circle">Хорды и прямой угол</option></select><div class="tools"><button data-tool="midpoint">Середина двух точек</button><button data-tool="segment">Отрезок по двум точкам</button><button data-tool="perpendicular">Перпендикуляр к прямой</button></div><p id="constructionHelp" class="note"></p><div class="row pointcontrols" id="pointButtons"></div><div class="row" style="margin-top:12px"><button id="resetPlane">Начать построение заново</button><button id="newPlane">Другие размеры</button></div></div>`,`<span class="badge">ПОСТРОЙТЕ СВОИМИ РУКАМИ</span><h2 id="planeTitle"></h2><p id="planeGiven"></p><div class="pill" id="planeStep"></div><div id="planeInstruction"></div><div class="feedback" id="planeFeedback" role="status"></div><div class="steps" id="planeLog"></div>`);$('planeMode').value=planeMode;$('planeMode').onchange=()=>{planeMode=$('planeMode').value;renderPlane();};$('resetPlane').onclick=renderPlane;$('newPlane').onclick=()=>{planeVariant=(planeVariant+1)%3;renderPlane();};document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{planeTool=b.dataset.tool;chosenPoints=[];drawPlane();});planeInstruction();drawPlane();attachSkillMap();}

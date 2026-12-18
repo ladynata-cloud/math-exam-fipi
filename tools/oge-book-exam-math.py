@@ -117,8 +117,20 @@ def graph_atoms(expected):
     return sorted([('point',number(x['v'])) if x['type']=='point' else ('interval',number(x['lo']),number(x['hi']),x['loCl'],x['hiCl']) for x in expected])
 
 
+# A fresh assessment now excludes the immediately rehearsed trapezoid.
+# Bind the replacement to the single reviewed source case. The signature
+# covers the exact prompt, four statements, reasons and all figure highlights.
+def reviewed_parallelogram(record, item):
+    if (record['id'] != '65' or record['prefix'] != '' or record['width'] != 1280 or
+            record.get('randomSeed') != 3193760306 or
+            item['prompt'] != 'Дано. Внутри параллелограмма ABCD выбрана точка E. Доказать. Сумма площадей треугольников BEC и AED равна половине площади параллелограмма.'):
+        return False
+    exact = json.dumps(item, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
+    return hashlib.sha256(exact).hexdigest() == 'd3081c87102f89a66fe0e4f5e9f213d346b172121081b1bb9cc0c32a1c2ec9d8'
+
+
 def matches_proof_figure_ui(record, text, fixture_texts, item, fixture_oracles):
-    """Replay only the changed drawing controls on the verified source route."""
+    """Replay only the drawing controls and card heading of the live proof."""
     route = '/trainers/oge-task24-proofs.html'
     if (record['id'] != '65' or record['prefix'] or record.get('route') != route or
             record.get('finalPath') != route or (record.get('videoModelContext') or {}).get('sourceBase') !=
@@ -139,14 +151,30 @@ def matches_proof_figure_ui(record, text, fixture_texts, item, fixture_oracles):
     }
     for path, expected in assets.items():
         loaded = record.get('resources', {}).get(path, {})
-        if loaded.get('status') != 200 or loaded.get('sha256') != expected:
+        payload = (ROOT / path[1:]).read_bytes()
+        if loaded.get('status') != 200 or loaded.get('sha256') != digest(payload):
             return False
-        if digest((ROOT / path[1:]).read_bytes()) != expected:
+        if path == '/trainers/oge-course-proof.js':
+            # Only the index used for a reordered step changed. Reconstruct
+            # the reviewed callback before checking the original asset pin.
+            indexed = (b" qa('.chain .citem',main).forEach((node,position)=>{\n"
+                       b"  const i=Number(node.dataset.proofStep??position);\n")
+            if payload.count(indexed) != 1:
+                return False
+            payload = payload.replace(indexed, b" qa('.chain .citem',main).forEach((node,i)=>{\n", 1)
+        if digest(payload) != expected:
             return False
-    return (any(original.count(old) == 1 and text == original.replace(old, caption, 1)
+    # Both controls belong to the first screen. Later prompts contain only
+    # the condition, so their exact reviewed text is carried over unchanged.
+    old_heading = 'КАРТОЧКИ — ВЫБИРАЙ ПО ПОРЯДКУ'
+    new_heading = 'КАКИЕ УТВЕРЖДЕНИЯ УЖЕ МОЖНО ОБОСНОВАТЬ?'
+    def current_prompt(original):
+        return original.replace(old, caption, 1).replace(old_heading, new_heading, 1)
+
+    return (any(original.count(old) == original.count(old_heading) == 1 and text == current_prompt(original)
                 for original in fixture_texts) and
-            any(item == dict(oracle, prompt=oracle['prompt'].replace(old, caption, 1))
-                for oracle in fixture_oracles))
+            (any(item == dict(oracle, prompt=current_prompt(oracle['prompt']))
+                 for oracle in fixture_oracles) or reviewed_parallelogram(record, item)))
 
 
 def exact_reviewed_context(record, oracle, fixtures):
@@ -445,6 +473,13 @@ def reviewed(record, oracle, index):
         result=[('point',-4.0),('interval',0.0,10.5,False,True)]
         why='Парабола y=(x−3)²−4 наx≤5: ниже−4 пересечений0, при−4 одно, на(−4;0] два, приm>0 одно (правый корень выходит за5). Линейная ветвьy=3x/2+3 наx>5 даёт одно пересечение только приm>21/2; при21/2 точкаx=5 исключена. Итого ровно одно: m=−4 или0<m≤21/2. Проверены все открытые диапазоны и критические границы−4,0,21/2.'
         return result,why,'PASS',None
+    if ident == '65' and reviewed_parallelogram(record, {'prompt':oracle['prompt'], 'expected':oracle['expected']}):
+        assert index == 3 and oracle.get('assessmentQuestion') == 3
+        why = ('Независимое доказательство. Пусть BC = AD = a. Опустим из E перпендикуляры '
+               'к прямым BC и AD. Поскольку E внутри параллелограмма, основания перпендикуляров '
+               'лежат по разные стороны от E. Сумма расстояний h₁ + h₂ равна высоте h. '
+               'Поэтому S(BEC) + S(AED) = a(h₁ + h₂)/2 = ah/2 = S(ABCD)/2.')
+        return 'proof-chain-valid',why,'PASS',None
     if ident=='65' and 'На средней линии трапеции ABCD' in p:
         why='Пусть основанияb=BC,a=AD, высотаh. Средняя линия лежит на расстоянииh/2 от каждого основания: это следует, например, из линейности координаты высоты вдоль боковых сторон и определения их середин. Поэтому для любойE на ней S(BEC)=b·h/4 иS(AED)=a·h/4. Сумма(a+b)h/4 равна половине S(ABCD)=(a+b)h/2. Все четыре предъявленных шага последовательно устанавливают именно эти факты; обе лишние карточки ошибочно заменяютh/2 наh.'
         assert len(oracle['expected'])==4

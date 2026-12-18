@@ -2,8 +2,16 @@
 // Every intermediate operation is checked in the real domain.
 function fail(reason,message){const error=new Error(message);error.reason=reason;throw error;}
 function number(value){
- const s=String(value).toLowerCase().replace(/\s/g,'').replace(/,/g,'.').replace(/[−–]/g,'-').replace(/π/g,'pi').replace(/√/g,'sqrt');
+ let s=String(value).trim().toLowerCase().replace(/,/g,'.').replace(/[−–]/g,'-');
  if(!s)throw Error('Впиши число или выражение.');if(s.length>120)throw Error('Слишком длинная запись.');
+ // Never turn "1 2" into twelve. Mixed fractions have a strict whole,
+ // numerator and denominator; all evaluation stays in the bounded parser.
+ const mixed=s.match(/^([+-]?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+ if(mixed)s=mixed[1]+'('+mixed[2]+'+'+mixed[3]+'/'+mixed[4]+')';
+ if(/\d\s+\d/.test(s))throw Error('Между числами пропущен знак действия.');
+ s=s.replace(/\s/g,'').replace(/[·×]/g,'*').replace(/:/g,'/').replace(/²/g,'^2').replace(/³/g,'^3')
+  .replace(/π/g,'pi').replace(/√(\d+(?:\.\d+)?|pi)/g,'sqrt($1)').replace(/√/g,'sqrt')
+  .replace(/(\d|pi|\))(?=sqrt|pi|\()/g,'$1*');
  const tokens=s.match(/sqrt|pi|\d+(?:\.\d+)?|[()+\-*/^]/g)||[];if(tokens.join('')!==s)throw Error('Используй числа, дроби, sqrt(...) или pi.');let at=0,depth=0;
  const checked=n=>{if(!Number.isFinite(n)||Math.abs(n)>1e12)fail('domain','Промежуточное значение не является допустимым конечным числом.');return n;};
  function atom(){if(++depth>20)throw Error('Слишком сложная запись.');const t=tokens[at++];let n;
@@ -20,7 +28,7 @@ function number(value){
 }
 function inspect(value,answer){const s=String(value).trim();if(!s)return {kind:'empty',message:'Впиши ответ на вопрос над полем.'};
  if(Array.isArray(answer)){const parts=s.split(';');if(parts.length!==answer.length)return {kind:'invalid',reason:parts.length<answer.length?'incomplete':'syntax',message:'Запиши '+answer.length+' координаты или числа через точку с запятой.'};const checks=parts.map((p,i)=>inspect(p,answer[i])),bad=checks.find(x=>x.kind==='invalid'||x.kind==='empty');return bad?.kind==='empty'?{kind:'invalid',reason:'incomplete',message:'Заполни каждую координату или число.'}:bad||{kind:checks.every(x=>x.kind==='correct')?'correct':'wrong'};}
- if(typeof answer==='string'){const normalize=x=>String(x).trim().toLowerCase().replace(/[′']/g,'').replace(/\s+/g,' ');return {kind:normalize(s)===normalize(answer)?'correct':'wrong'};}
+ if(typeof answer==='string'){const normalize=x=>String(x).trim().toLowerCase().replace(/[′']/g,'').replace(/\s+/g,' ');const aliases={'ни одной':['0','ноль','нет общих точек'],'одна':['1','одна точка'],'бесконечно':['бесконечно много','∞'],'пустое':['пустое множество','∅','нет точек'],'скрещиваются':['скрещивающиеся'],'пересекаются':['пересекающиеся'],'параллельны':['параллельные']};return {kind:[answer,...(Object.hasOwn(aliases,answer)?aliases[answer]:[])].some(v=>normalize(s)===normalize(v))?'correct':'wrong'};}
  try{const n=number(s);return {kind:Math.abs(n-answer)<=(Number.isInteger(answer)?1e-8:.00051)?'correct':'wrong'};}catch(error){return {kind:'invalid',reason:error.reason||'syntax',message:error.message};}
 }
 const equal=(value,answer)=>inspect(value,answer).kind==='correct';

@@ -53,18 +53,54 @@ for (const item of catalogue) {
   }
   async function assertLauncherLayout(page,filename,viewport){
     const host=page.locator('#maxexam-public-assistant'),launcher=host.locator('.launcher');
+    const bookGeometry=['geometry-course/atlas/chords-tangent.html','geometry-course/atlas/inscribed.html','geometry-course/trainers/ch2-p1-t3-proof-sas.html'].includes(filename);
+    if(bookGeometry && viewport.width<=600) await page.locator('#maxexam-public-assistant[data-oge-inline="geometry"] .launcher').waitFor();
     const inPartOne=filename==='courses/vilenkin-5-part-1/index.html';
     const inArzhenikovGuide=filename==='topics/metod-arzhenikova/index.html';
-    const flow=inPartOne||inArzhenikovGuide||filename==='school/peterson5/index.html'||(filename==='school/index.html'&&await page.locator('body.v5-quality-active').count()===1);
+    const inTeacherWorkshop=filename==='pedagogam/index.html';
+    if (inTeacherWorkshop) await page.locator('header.md-head #maxexam-public-assistant .launcher').waitFor({state:'visible'});
+    const flow=inTeacherWorkshop||inPartOne||inArzhenikovGuide||filename==='school/peterson5/index.html'||(filename==='school/index.html'&&await page.locator('body.v5-quality-active').count()===1);
     const box=await launcher.boundingBox();
     assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=viewport.width&&box.y+box.height<=viewport.height);
+    const book=await host.getAttribute('data-oge-inline');
+    if(viewport.width<=600 && (bookGeometry || await page.locator('[data-oge-reader-path]').count() ||
+        ['trainers/oge-task9-equations.html','trainers/oge-basics/multiplication-division/quotient-estimate.html'].includes(filename))){
+      assert.equal(book,bookGeometry?'geometry':'bar',filename+' joins the mobile book row');
+    }
+    if(book!==null){
+      assert.ok(viewport.width<=600);
+      assert.equal(book,bookGeometry?'geometry':'bar');
+      assert.ok(box.width>=44&&box.width<=48&&box.height>=44&&box.height<=48);
+      assert.equal(await launcher.evaluate(e=>getComputedStyle(e).position),bookGeometry?'static':'absolute');
+      await host.evaluate(el=>{
+        const row=el.dataset.ogeInline==='bar'?el.nextElementSibling:el.parentElement;
+        const b=el.shadowRoot.querySelector('.launcher').getBoundingClientRect();
+        const r=row.getBoundingClientRect();
+        if(el.dataset.ogeInline==='bar'){
+          if(!row.matches('nav.oge-wayfinding')||r.height>58||!document.querySelector('[data-oge-reader-path],[data-oge-book-entry]:not([hidden])'))throw Error('Expected a single OGE navigation row');
+        }else if(!row.matches('#oge-book-step+.bk-course .bk-return')) throw Error('Expected printed geometry controls');
+        if(b.left<r.left-1||b.right>r.right+1||b.top<r.top-1||b.bottom>r.bottom+1) throw Error('Launcher outside the book row');
+        if(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)!==el) throw Error('Book launcher cannot be tapped');
+        for(const control of document.querySelectorAll('input,button,select,textarea,a[href],summary')){
+          if(!control.checkVisibility()||control.closest('details:not([open]) > :not(summary)')) continue;
+          const c=control.getBoundingClientRect();
+          if(c.width&&c.height&&b.left<c.right&&b.right>c.left&&b.top<c.bottom&&b.bottom>c.top)throw Error('Launcher covers '+(control.id||control.tagName));
+        }
+        if(document.documentElement.scrollWidth>innerWidth+1)throw Error('Horizontal overflow on a book lesson');
+      });
+      return box;
+    }
     if(!flow){
       assert.ok(box.x>viewport.width/2&&box.y>viewport.height/2);
       assert.equal(await launcher.evaluate(e=>getComputedStyle(e).position),'fixed');
       if(viewport.width<=600)assert.ok(box.width<=56,'Mobile launcher must leave answer columns reachable');
       return box;
     }
-    assert.equal(await host.evaluate((element,guide)=>guide
+    if(inTeacherWorkshop){
+      assert.equal(await host.evaluate(element=>element.parentElement?.matches('main.workshop-school .hero header.md-head')),true,'The teacher navigator belongs to the workshop header');
+      await page.locator('.md-feature a[href="#materialy-webcoding"]').waitFor({state:'visible'});
+      await page.locator('#md-hint').waitFor({state:'visible'});
+    } else assert.equal(await host.evaluate((element,guide)=>guide
       ?element.parentElement?.matches('header.site-header nav.site-nav')
       :!!element.closest('header.topbar,header.top'),inArzhenikovGuide),true,'Scoped navigator belongs to its header');
     assert.equal(await launcher.evaluate(element=>getComputedStyle(element).position),'static','Scoped course launcher occupies layout space');
@@ -74,7 +110,9 @@ for (const item of catalogue) {
     }));
     assert.equal(label.text,'Навигатор');assert.equal(label.clip,'none');
     assert.ok(label.width>60&&label.font>=15&&box.width>=100&&box.height>=44,'Scoped launcher keeps a readable label and accessible target');
-    const targets=page.locator(inArzhenikovGuide
+    const targets=page.locator(inTeacherWorkshop
+      ?'.md-head .work-label,.workshop-school h1,.work-search input,.md-feature a,.work-map a,.md-code-link,.md-topics button,.md-example,.md-question,#md-hint,.md-press button'
+      :inArzhenikovGuide
       ?'main h1,main h2,main .topic-byline,main .topic-actions a,main .practice-panel,#practice .topic-card a,#discoveries a,#offline a'
       :'#workshop-question,[data-w-form] [data-w-value],[data-w-form] button[type="submit"],#task-panel .question,#answer,#answer-form button[type="submit"],#answerForm button[type="submit"]');
     for(const target of await targets.all()){
@@ -86,7 +124,7 @@ for (const item of catalogue) {
       });
       assert.equal(overlaps,false,inArzhenikovGuide?'Guide navigator does not overlap text or an activity link':'Scoped navigator does not overlap the current question or answer');
     }
-    if(inArzhenikovGuide)await page.evaluate(()=>{
+    if(inArzhenikovGuide||inTeacherWorkshop)await page.evaluate(()=>{
       window.scrollTo({top:0,behavior:'instant'});
       return new Promise(resolve=>requestAnimationFrame(resolve));
     });
@@ -94,6 +132,10 @@ for (const item of catalogue) {
     return box;
   }
   try {
+    if (process.env.NAV_LOCAL_SERVER==='1') {
+      await require('./public-navigator-planimetry.browser.cjs')(browser,origin,out,pages);
+    }
+    if (pages.includes('index.html')) await require('./public-navigator-school.browser.cjs')(browser,origin,out);
     for (const viewport of [{width:1280,height:900}, {width:320,height:640}, {width:844,height:390}]) {
       const context = await browser.newContext({ viewport });
       // Do not send synthetic QA text or page visits to production analytics.

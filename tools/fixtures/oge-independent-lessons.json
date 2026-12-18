@@ -1,0 +1,334 @@
+{
+  "trainers/oge-task11-graphs-trainer.html": {
+    "beforeSha256": "2c1ebad6ccb72b90dde6a3738fa7c5e103f82036971448f879c220e88c3c313d",
+    "afterSha256": "2a427924b03ce43a85348fc1cab9df234cf55bc8b5ca7209f119f4ca465ecc78",
+    "scripts": [
+      {
+        "beforeSha256": "2e90bc35ebb393c35b862be7b440e3b8e98fb6d4b9b6afe1d2985ad8f61110d2",
+        "afterSha256": "9b2bb99f066d58195db3ab104ff28605c7c606dbc22d4b86794a938d2dd5318b",
+        "fragments": [
+          {
+            "before": "",
+            "after": "const MATCH_NAMES11 = {t41:\"Знаки a и c\",t42:\"Формулы парабол\",t43:\"Прямые\",t44:\"Гиперболы\",t45:\"Смешанные функции\"};\n"
+          },
+          {
+            "before": "",
+            "after": "// Count each submitted task once, including a wrong first answer even if the\n// learner moves on. Opening a hint alone must not write progress. Earlier\n// totals lack help information and remain in the practice column only.\nconst checks11Seen = new WeakSet(), checks11Help = new WeakSet();\nfunction checkSkill11(task, skill, correct, assisted=false){\n  if (!task || checks11Seen.has(task)) return;\n  checks11Seen.add(task);\n  if (assisted || checks11Help.has(task)) return;\n  CP.saveExt(e => {\n    if (skill === \"oge\" && correct && Object.hasOwn(MATCH_NAMES11,task.type)) {\n      if (!CP.isObj(e.matchFirst)) e.matchFirst = {};\n      e.matchFirst[task.type] = true;\n    }\n    if (!CP.isObj(e.withoutHelp)) e.withoutHelp = {};\n    const s = cleanSkills(e.withoutHelp)[skill] || {total:0, first:0};\n    e.withoutHelp[skill] = {total:s.total+1, first:s.first+(correct?1:0)};\n  });\n}\n"
+          }
+        ]
+      },
+      {
+        "beforeSha256": "579e6c6ca36365030b875dfad7a5bcef0d176abdf6f7dde67205653d11c0a527",
+        "afterSha256": "b65981b77a83c81b0c3c9dc7299527011e4ecd566c6d75e2f2ac49c6aca68430",
+        "fragments": [
+          {
+            "before": "",
+            "after": "  if (!q.done) checkSkill11(q,q.skill,op.ok,M1.hintStep>0);\n"
+          },
+          {
+            "before": "",
+            "after": "  checks11Help.add(p);\n"
+          },
+          {
+            "before": "",
+            "after": "  if (!M2G.done) checkSkill11(p,\"par_vertex\",M2G.picked===truth);\n"
+          }
+        ]
+      },
+      {
+        "beforeSha256": "1e1d435977936ab26e80cc35d2d60ce3ea8141b899e60123ba17cc83d62bbef4",
+        "afterSha256": "fb8234f9bc811de4694e18bc316b5577b726509336559ae63a9ab224fb892b59",
+        "fragments": [
+          {
+            "before": "        if (!M3.wrongs) recordError(\"x0\");\n",
+            "after": "        if (!M3.wrongs) { checkSkill11(M3.task,\"build\",false,M3.shown); recordError(\"x0\"); }\n"
+          },
+          {
+            "before": "          if (!M3.wrongs) recordError(\"b\");\n",
+            "after": "          if (!M3.wrongs) { checkSkill11(M3.task,\"build\",false,M3.shown); recordError(\"b\"); }\n"
+          },
+          {
+            "before": "          if (!M3.wrongs) recordError(\"hypq\");\n",
+            "after": "          if (!M3.wrongs) { checkSkill11(M3.task,\"build\",false,M3.shown); recordError(\"hypq\"); }\n"
+          },
+          {
+            "before": "          if (!M3.wrongs) recordError(\"start\");\n",
+            "after": "          if (!M3.wrongs) { checkSkill11(M3.task,\"build\",false,M3.shown); recordError(\"start\"); }\n"
+          },
+          {
+            "before": "",
+            "after": "    if (!t.recorded && !r.empty) checkSkill11(t,\"build\",r.ok&&!M3.wrongs,M3.shown);\n"
+          },
+          {
+            "before": "",
+            "after": "  checkSkill11(T,\"oge\",!d.wrong.length,M4.shown);\n"
+          },
+          {
+            "before": "",
+            "after": "  if (opening) checks11Help.add(M4.task);\n"
+          },
+          {
+            "before": "",
+            "after": "    checks11Help.add(M4.task);\n"
+          },
+          {
+            "before": "",
+            "after": "  const history = CP.ext(), checks = cleanSkills(history.withoutHelp);\n  const types = Object.keys(MATCH_NAMES11);\n  const missing = types.filter(id => history.matchFirst?.[id] !== true);\n  // Never infer the last attempt from a historical best. Each type has two questions.\n  const last = history.lastQuiz;\n  const hasQuiz = CP.isObj(last) && types.every(id => [0,1,2].includes(last[id]));\n  const score = hasQuiz ? types.reduce((n,id) => n + last[id],0) : 0;\n  const gaps = hasQuiz ? types.filter(id => last[id] < 2) : [];\n  $(\"m5-quiz\").innerHTML = '<h3>Последний зачёт</h3>' + (hasQuiz ?\n    '<p><b>' + score + ' из ' + QUIZ_TOTAL + '</b> · ' + (score >= PASS_AT ? 'сдан' : 'пока не сдан') +\n    ' (нужно ' + PASS_AT + ').</p>' +\n    (gaps.length ? '<p>Повтори эти типы заданий</p><ul class=\"errlist\">' +\n      gaps.map(id => '<li>' + MATCH_NAMES11[id] + ' — верно ' + last[id] + ' из 2</li>').join('') + '</ul>'\n      : '<p>По каждому типу верны оба ответа.</p>') :\n    '<p class=\"note\">Пока нет подробного результата. Пройди зачёт из 10 заданий.</p>');\n"
+          },
+          {
+            "before": "    const rate = s.total ? s.first / s.total : 0;\n    let stClass = \"todo\", stText = \"мало данных — реши хотя бы 3 задания\";\n    if (s.total >= 3 && rate >= 0.8){ stClass = \"done\"; stText = \"освоено — решается уверенно\"; }\n    else if (s.total >= 3 && rate >= 0.5){ stClass = \"mid\"; stText = \"почти получается — закрепи ещё немного\"; }\n    else if (s.total >= 3){ stClass = \"mid\"; stText = \"нужно повторить — загляни в модули 1–3\"; }\n",
+            "after": "    const test = checks[id] || {total:0,first:0};\n    const rate = test.total ? test.first / test.total : 0;\n    let stClass = \"todo\", stText = \"мало данных — попробуй 3 задания без помощи\";\n    if (test.total >= 3 && rate >= 0.8){ stClass = \"done\"; stText = \"освоено — решается уверенно\"; }\n    else if (test.total >= 3 && rate >= 0.5){ stClass = \"mid\"; stText = \"почти получается — закрепи ещё немного\"; }\n    else if (test.total >= 3){ stClass = \"mid\"; stText = \"нужно повторить — загляни в модули 1–3\"; }\n    if (id === \"oge\") {\n      if (hasQuiz && (score < PASS_AT || gaps.some(type => !last[type]))) {\n        stClass = \"mid\";\n        stText = \"Повтори типы с ошибками и снова пройди зачёт\";\n      } else if (stClass === \"done\" && missing.length) {\n        stClass = \"mid\";\n        stText = \"Попробуй без помощи ещё и эти типы — \" + missing.map(type => MATCH_NAMES11[type]).join(\", \");\n      }\n    }\n"
+          },
+          {
+            "before": "      '<div class=\"note\">решено: ' + s.total + \" · с первого выбора: \" + s.first + \"</div>\" +\n",
+            "after": "      '<div class=\"note\">Тренировка · решено ' + s.total + '</div>' +\n      '<div class=\"note\">Без помощи · с первого раза ' + test.first + ' из ' + test.total + '</div>' +\n      (id === \"oge\" ? '<div class=\"note\">Типов с верным первым ответом без помощи · ' + (types.length - missing.length) + ' из ' + types.length + '</div>' : '') +\n"
+          },
+          {
+            "before": "",
+            "after": "    if (id === \"oge\") {\n      const nextType = gaps.find(type => last[type] === 0) || missing[0] || gaps[0];\n      if (nextType) {\n        div.innerHTML += '<button type=\"button\" class=\"btn\" data-practice-type=\"' + nextType + '\">Новая задача · ' + MATCH_NAMES11[nextType] + '</button>';\n      }\n    }\n"
+          },
+          {
+            "before": "    \"<p>Всего решено: <b>\" + totalAll + \"</b>, из них с первого выбора: <b>\" + firstAll + \"</b>.</p>\" :\n",
+            "after": "    \"<p>Всего в тренировке решено: <b>\" + totalAll + \"</b>, из них с первого выбора: <b>\" + firstAll + \"</b>.</p>\" :\n"
+          },
+          {
+            "before": "    '<p class=\"note\">Ошибок пока не зафиксировано — так держать.</p>';\n",
+            "after": "    '<p class=\"note\">В тренировке ошибок пока не зафиксировано.</p>';\n"
+          },
+          {
+            "before": "  $(\"m5-yes\").addEventListener(\"click\", () => { CP.resetOwn(); $(\"m5-confirm\").innerHTML = \"\"; renderDiagnostics(); renderProgressNotes(); });\n",
+            "after": "  $(\"m5-yes\").addEventListener(\"click\", () => { CP.resetOwn(); renderQuizIntro(); $(\"m5-confirm\").innerHTML = \"\"; renderDiagnostics(); renderProgressNotes(); });\n"
+          },
+          {
+            "before": "",
+            "after": "$(\"m5-map\").addEventListener(\"click\", event => {\n  const type = event.target.dataset.practiceType;\n  if (!Object.hasOwn(MATCH_NAMES11, type)) return;\n  document.querySelector('#tabs [data-m=\"m4\"]').click();\n  document.querySelector('#m4-chips [data-t=\"' + type + '\"]').click();\n  const heading = $(\"m4-heading\");\n  heading.tabIndex = -1;\n  heading.focus();\n});\n"
+          },
+          {
+            "before": "",
+            "after": "  const counts = Object.fromEntries(TYPE_IDS.map(type => [type,0]));\n  for (const r of res) if (r.ok) counts[r.T.type]++;\n  CP.saveExt(e => { e.lastQuiz = counts; });\n"
+          }
+        ]
+      }
+    ],
+    "html": [
+      {
+        "before": "      <p class=\"note\">Результаты сохраняются в этом браузере. Подсказка не снижает результат.</p>\n",
+        "after": "      <p class=\"note\">Результаты сохраняются в этом браузере. Задача с подсказкой остаётся в тренировке. Для самостоятельной проверки возьми новый график без помощи.</p>\n"
+      },
+      {
+        "before": "      «Освоено» — когда задания навыка решаются уверенно, с первого выбора. Подсказки ничего не отнимают; открытый кнопкой ответ решением не считается.</p>\n",
+        "after": "      Для отметки «освоено» реши хотя бы три задачи без подсказок. Не менее 80% первых ответов должны быть верными. Исправленная ошибка тоже учитывается.</p>\n    <p>В сопоставлении нужен верный первый ответ без помощи по каждому из пяти типов. Если уже проходил зачёт, важен последний результат. Нужно не меньше 8 из 10 и хотя бы один верный ответ каждого типа.</p>\n"
+      },
+      {
+        "before": "",
+        "after": "    <div id=\"m5-quiz\"></div>\n    <h3>Тренировка</h3>\n"
+      },
+      {
+        "before": "    <h3>На что чаще всего попадаются ошибки</h3>\n",
+        "after": "    <h3>Ошибки в тренировке</h3>\n"
+      }
+    ]
+  },
+  "trainers/oge-task24-proofs.html": {
+    "beforeSha256": "5d2f81cf8c985953d0006646db572056699323dfd44036f2f5be26938130b075",
+    "afterSha256": "36020eba08cf9d1e7815ba86240026d37171a3ba810acf3b90b6a80febb48981",
+    "scripts": [
+      {
+        "beforeSha256": "fa3c840fadf24e5eb33d52d27161d00e561f670d6fb1f58cda020a41acfeafcb",
+        "afterSha256": "52a2e08e3d0e5acfc635c89862c5fb9af493abb59ebce97812d3e30c02c2b35f",
+        "fragments": [
+          {
+            "before": "продолжения сторон <b>AD</b> и <b>BC</b> пересекаются в точке <b>K</b>.",
+            "after": "стороны <b>AD</b> и <b>BC</b> продолжили за точки <b>A</b> и <b>B</b> соответственно до пересечения в точке <b>K</b>."
+          },
+          {
+            "before": "смежные, т.к. K, A, D на одной прямой",
+            "after": "смежные, так как A лежит между K и D"
+          },
+          {
+            "before": "Точки K, B, C на одной прямой, поэтому угол",
+            "after": "B лежит между K и C, поэтому угол"
+          },
+          {
+            "before": "Это смежные углы (K, A, D на одной прямой) — они дают 180°, а не равны.",
+            "after": "Лучи AK и AD противоположны. Эти углы смежные. Для их равенства нужно ещё доказать, что оба прямые."
+          },
+          {
+            "before": "  ST.placed=0; ST.dead=new Set(); ST.early=new Set(); ST.err=0; ST.hints=0; ST.revealed=false; ST.solvedNow=false; ST.gaveUp=false; ST.glows=0; ST.placedByHint=0; ST.missed=false; ST.phase=0; ST.awaitJust=null; ST.justPool=null; ST.justDead=new Set();\n",
+            "after": "  ST.order=[]; ST.placed=0; ST.dead=new Set(); ST.early=new Set(); ST.err=0; ST.hints=0; ST.revealed=false; ST.solvedNow=false; ST.gaveUp=false; ST.glows=0; ST.placedByHint=0; ST.missed=false; ST.phase=0; ST.awaitJust=null; ST.justPool=null; ST.justDead=new Set();\n"
+          },
+          {
+            "before": "function activeLit(){const t=curTask();return ST.placed>0?t.steps[ST.placed-1].lit:null;}\n",
+            "after": "// Stable step ids are also used by replay, figures and the proof notebook.\n// Unlisted steps follow the authored order. A phase ends after all its facts.\nconst proofNeeds={\n  t1:{2:[]}, t2:{1:[],2:[]}, t3:{1:[]}, t4:{2:[]}, t5:{1:[]},\n  t8:{1:[],2:[1],3:[2]}, t9:{2:[]}, t10:{1:[],2:[1]}, t13:{3:[0,1],4:[3]},\n  t14:{1:[]}, t17:{1:[]}, t19:{1:[]}, t20:{2:[]}\n};\nfunction canPlace(t,i){\n  if(ST.order.includes(i)||!phasesOf(t)[ST.phase].s.includes(i))return false;\n  const needs=proofNeeds[t.id]?.[i];\n  return needs?needs.every(n=>ST.order.includes(n)):i===nextProofStep(t);\n}\nfunction nextProofStep(t){return t.steps.findIndex((_,i)=>!ST.order.includes(i));}\nfunction addProofStep(i){\n  ST.order.push(i);\n  ST.placed=ST.order.length;\n  ST.early.delete(i);\n  if(curTask().steps[i].lit?.showcirc)ST.revealed=true;\n}\nfunction activeLit(){const t=curTask();return ST.placed>0?t.steps[ST.order[ST.placed-1]].lit:null;}\n"
+          },
+          {
+            "before": "  if(cur.s.every(si=>si<ST.placed) && ST.phase<phs.length-1){ ST.phase++; return true; }\n",
+            "after": "  if(cur.s.every(si=>ST.order.includes(si)) && ST.phase<phs.length-1){ ST.phase++; return true; }\n"
+          },
+          {
+            "before": "  return prompts.steps[ST.placed];\n",
+            "after": "  return prompts.steps[nextProofStep(t)];\n"
+          },
+          {
+            "before": "  const prompts=proofPrompts[t.id];\n  if(!prompts)return t.traps[index].msg;\n  return ST.mode==='exam'?'Эта карточка не подходит.':prompts.traps[index];\n",
+            "after": "  if(ST.mode==='exam'&&!ST.solvedNow)return 'Эта карточка не подходит.';\n  return proofPrompts[t.id]?.traps[index] || t.traps[index].msg;\n"
+          },
+          {
+            "before": "    if(item.i===ST.placed){\n",
+            "after": "    if(ST.order.includes(item.i))return;\n    if(canPlace(t,item.i)){\n"
+          },
+          {
+            "before": "      if(st.lit&&st.lit.showcirc)ST.revealed=true;\n      ST.early.delete(item.i);\n      ST.placed++;\n",
+            "after": "      addProofStep(item.i);\n"
+          },
+          {
+            "before": "",
+            "after": "      if(ST.mode==='exam'){\n        announce('Этот шаг пока нельзя обосновать.');\n        renderTask({shakeKey:'s'+item.i,diag:'Этот шаг пока нельзя обосновать.'});\n        return;\n      }\n"
+          },
+          {
+            "before": "  ST.awaitJust=null; ST.justPool=null; ST.justDead=new Set();\n  const st=t.steps[i];\n  if(st.lit&&st.lit.showcirc)ST.revealed=true;\n  ST.early.delete(i);\n  ST.placed++;\n",
+            "after": "  ST.awaitJust=null; ST.justPool=null; ST.justDead=new Set();\n  addProofStep(i);\n"
+          },
+          {
+            "before": "  if(self){markSolved(t.id);CP.solvedOne(t.id);if(!ST.missed)CP.mlog(t.id,true);}\n",
+            "after": "  if(self&&(ST.mode!=='exam'||ST.err<=1)){markSolved(t.id);CP.solvedOne(t.id);if(!ST.missed)CP.mlog(t.id,true);}\n"
+          },
+          {
+            "before": "function useHint(){\n  if(ST.solvedNow)return;\n",
+            "after": "function useHint(){\n  if(ST.mode==='exam'||ST.solvedNow)return;\n"
+          },
+          {
+            "before": "  rec({e:'hint_glow',task:curTask().id,step:ST.placed});\n",
+            "after": "  rec({e:'hint_glow',task:curTask().id,step:nextProofStep(curTask())});\n"
+          },
+          {
+            "before": "function hintPlace(){\n  if(ST.solvedNow)return;\n",
+            "after": "function hintPlace(){\n  if(ST.mode==='exam'||ST.solvedNow)return;\n"
+          },
+          {
+            "before": "  const st=t.steps[ST.placed];\n",
+            "after": "  const i=nextProofStep(t),st=t.steps[i];\n"
+          },
+          {
+            "before": "  if(ST.mode==='justify'&&st.jc){ enterJust(ST.placed); renderTask(); return; } // сначала обоснование\n  if(st.lit&&st.lit.showcirc)ST.revealed=true;\n  ST.placed++;\n  rec({e:'hint_place',task:t.id,step:ST.placed-1,last:willFinish});\n",
+            "after": "  if(ST.mode==='justify'&&st.jc){ enterJust(i); renderTask(); return; } // сначала обоснование\n  addProofStep(i);\n  rec({e:'hint_place',task:t.id,step:i,last:willFinish});\n"
+          },
+          {
+            "before": "function surrender(){\n",
+            "after": "function surrender(){\n  if(ST.mode==='exam'||ST.solvedNow)return;\n"
+          },
+          {
+            "before": "  while(ST.placed<t.steps.length){const st=t.steps[ST.placed];if(st.lit&&st.lit.showcirc)ST.revealed=true;ST.placed++;}\n",
+            "after": "  while(ST.placed<t.steps.length)addProofStep(nextProofStep(t));\n"
+          },
+          {
+            "before": "  if(k==='sheet'){ST={mode:'sheet'};badge().textContent='Справочник';renderTabs();renderSheet();return;}\n",
+            "after": "  // Only the reference sheet is part of the exam. Keep the same cards and\n  // mistakes on return. Opening a worked proof still leaves the exam.\n  if(k==='exam'&&ST?.mode==='exam'&&ST.queue&&!ST.summary)return;\n  if(k==='sheet'){\n    const exam=ST?.mode==='exam'&&ST.queue?ST:ST?.exam;\n    ST={mode:'sheet',exam};badge().textContent='Справочник';renderTabs();renderSheet();return;\n  }\n  if(k==='exam'&&ST?.mode==='sheet'&&ST.exam){\n    ST=ST.exam;badge().textContent='Зачёт';renderTabs();\n    if(ST.summary)renderExamResult();else renderTask();\n    return;\n  }\n"
+          },
+          {
+            "before": "  let h='<p class=\"lead\">Собирай доказательства подряд. Ловушки и «рано» считаются как промахи; после разбора можно перейти к следующей задаче. Подсказки доступны, но лучше сначала подумать.</p>'+PNOTE24+'<div class=\"menu\">';\n",
+            "after": "  let h='<p class=\"lead\">Собирай доказательства подряд. Независимые факты можно выбирать в любом порядке. Ловушка или вывод без основания считаются промахом, после разбора можно перейти к следующей задаче. Подсказки доступны, но лучше сначала подумать.</p>'+PNOTE24+'<div class=\"menu\">';\n"
+          },
+          {
+            "before": "  let h='<p class=\"lead\">Зачёт: по одной задаче из каждой темы (квота по темам, а не случайно), режим экзамена — <b>без подсказок</b>. Каждый неверный клик — промах. В конце — счёт, «светофор» и маршрут повторения слабых мест.</p>';\n",
+            "after": "  let h='<p class=\"lead\">Зачёт: по одной задаче из каждой темы (квота по темам, а не случайно), режим экзамена — <b>без подсказок</b>. Один промах в доказательстве допустим. Отдельно покажем, сколько задач решено без ошибок. В следующем зачёте условия сменятся.</p>';\n"
+          },
+          {
+            "before": "  if(weak.length){h+=`<div class=\"arsnote\"><b>Твои слабые места</b> (по прошлым прогонам): ${weak.map(w=>byId[w].title).join(' · ')}. В зачёте они попадутся в первую очередь.</div>`;}\n",
+            "after": "  if(weak.length){h+=`<div class=\"arsnote\"><b>Твои слабые места</b> (по прошлым прогонам): ${weak.map(w=>byId[w].title).join(' · ')}. Повтори эти доказательства. На зачёте проверь, работает ли приём в другой задаче.</div>`;}\n"
+          },
+          {
+            "before": "  const ev=(STORE[TID].events||[]).filter(e=>e.e==='solved');\n  const score={};\n  ev.forEach(e=>{score[e.task]=(score[e.task]||0)+(e.mistakes||0)+(e.hints||0)+(e.via==='surrender'?3:0);});\n  return Object.keys(score).filter(k=>score[k]>0).sort((a,b)=>score[b]-score[a]).slice(0,3);\n",
+            "after": "  // Only the last three completed attempts per task contribute. Each clean\n  // solution halves the weight, two consecutive clean solutions retire it.\n  const recent=new Map();\n  for(const e of STORE[TID].events){\n    if(e.e!=='solved'||!TYPE_IDS.includes(e.task))continue;\n    const weight=CP.num(e.mistakes)+CP.num(e.hints)+(e.via==='surrender'?3:0);\n    recent.set(e.task,[...(recent.get(e.task)||[]).slice(-2),weight]);\n  }\n  const scores=[];\n  for(const [id,attempts] of recent){\n    if(!attempts.slice(-2).some(Boolean))continue;\n    scores.push([id,attempts.reduce((sum,weight)=>sum/2+weight,0)]);\n  }\n  return scores.sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id])=>id);\n"
+          },
+          {
+            "before": "",
+            "after": "let lastExamQueue;\n"
+          },
+          {
+            "before": "",
+            "after": "  const history=STORE[TID].events.slice().reverse();\n  const previous=lastExamQueue || history.find(e=>e.e==='start'&&e.mode==='exam'&&Array.isArray(e.queue))?.queue;\n"
+          },
+          {
+            "before": "    const w=th.tasks.filter(id=>weak.has(id));\n    const pickFrom=w.length?w:th.tasks;\n    return pickFrom[Math.floor(Math.random()*pickFrom.length)];\n",
+            "after": "    const last=history.find(e=>e.e==='solved'&&th.tasks.includes(e.task));\n    // Change the problem on a retake and avoid an immediately rehearsed proof.\n    const fresh=th.tasks.filter(id=>!previous?.includes(id));\n    const unseen=fresh.filter(id=>id!==last?.task);\n    const pool=unseen.length?unseen:(fresh.length?fresh:th.tasks);\n    const weighted=pool.concat(pool.filter(id=>weak.has(id)));\n    return weighted[Math.floor(Math.random()*weighted.length)];\n"
+          },
+          {
+            "before": "  rec({e:'start',mode:'exam'});\n",
+            "after": "  lastExamQueue=q;\n  rec({e:'start',mode:'exam',queue:q});\n"
+          },
+          {
+            "before": "",
+            "after": "  if(ST.summary)return;\n"
+          },
+          {
+            "before": "  /* счёт зачёта: доказательства, собранные самостоятельно, с не больше чем одним\n     промахом (зелёные и жёлтые — целиком: подсказки ничего не отнимают) */\n",
+            "after": "  // Зачёт допускает один промах. Безошибочные решения считаем отдельно.\n"
+          },
+          {
+            "before": "",
+            "after": "  ST.summary={score,total,good};\n  renderExamResult();\n}\nfunction renderExamResult(){\n  const {score,total,good}=ST.summary;\n"
+          },
+          {
+            "before": "  h+=`<div style=\"font-size:12.5px;color:#8a8474\">🟢 без промахов · 🟠 один промах или подсказка · 🔴 больше промахов или шаг поставлен тренажёром${STORE[TID].best?` · лучший зачёт ${STORE[TID].best} из ${total}`:''}</div>`;\n",
+            "after": "  h+=`<div style=\"font-size:12.5px;color:#8a8474\"><b>Без промахов — ${good} из ${total}.</b> 🟢 без промахов · 🟠 один промах · 🔴 два и более${STORE[TID].best?` · лучший зачёт ${STORE[TID].best} из ${total}`:''}</div>`;\n"
+          },
+          {
+            "before": "",
+            "after": "  // Older previews restore only the number of consecutive accepted steps.\n  if(ST.placed&&!ST.order?.length)ST.order=t.steps.slice(0,ST.placed).map((_,i)=>i);\n"
+          },
+          {
+            "before": "  const capText = ST.solvedNow?'▮ Что и требовалось доказать':(ST.placed>0?stripTags(t.steps[ST.placed-1].t):'Собери доказательство по шагам →');\n",
+            "after": "  const capText = ST.solvedNow?'▮ Что и требовалось доказать':(ST.placed>0?stripTags(t.steps[ST.order[ST.placed-1]].t):'Собери доказательство по шагам →');\n"
+          },
+          {
+            "before": "    for(let i=0;i<ST.placed;i++){\n",
+            "after": "    for(let pos=0;pos<ST.placed;pos++){\n      const i=ST.order[pos];\n"
+          },
+          {
+            "before": "      h.push(`<div class=\"citem\"><span class=\"cnum\">${i+1}</span><div class=\"ctext\">${t.steps[i].t}${showWhy?`<span class=\"why\">${t.steps[i].why}</span>`:''}</div></div>`);\n",
+            "after": "      h.push(`<div class=\"citem\" data-proof-step=\"${i}\"><span class=\"cnum\">${pos+1}</span><div class=\"ctext\">${t.steps[i].t}${showWhy?`<span class=\"why\">${t.steps[i].why}</span>`:''}</div></div>`);\n"
+          },
+          {
+            "before": "    h.push(`<div class=\"justclaim\"><span class=\"jnum\">${ST.awaitJust+1}</span>${st.claim||claimOf(st.t)}</div>`);\n",
+            "after": "    h.push(`<div class=\"justclaim\"><span class=\"jnum\">${ST.placed+1}</span>${st.claim||claimOf(st.t)}</div>`);\n"
+          },
+          {
+            "before": "    h.push('<div class=\"pooltitle\">Карточки — выбирай по порядку <span class=\"poolhint\">среди них есть лишние — их не бери</span></div><div class=\"pool\">');\n",
+            "after": "    h.push('<div class=\"pooltitle\">Какие утверждения уже можно обосновать? <span class=\"poolhint\">среди них есть лишние — их не бери</span></div><div class=\"pool\">');\n"
+          },
+          {
+            "before": "        if(item.i<ST.placed)return; // уже поставлен\n",
+            "after": "        if(ST.order.includes(item.i))return; // уже поставлен\n"
+          },
+          {
+            "before": "        const glow=(opts.hint&&item.i===ST.placed)?' hintglow':'';\n        const earlyCls=(ST.early.has(item.i)&&item.i>ST.placed)?' early':'';\n",
+            "after": "        const glow=(opts.hint&&item.i===nextProofStep(t))?' hintglow':'';\n        const earlyCls=(ST.early.has(item.i)&&!canPlace(t,item.i))?' early':'';\n"
+          },
+          {
+            "before": "",
+            "after": "    if(ST.mode==='exam'&&ST.dead.size){\n      const reasons=Array.from(ST.dead,i=>'<li>'+proofTrap(t,i)+'</li>').join('');\n      h.push('<div class=\"law show\"><h4>Разбор ошибок</h4><ul>'+reasons+'</ul></div>');\n    }\n"
+          },
+          {
+            "before": "    const help=MinimalGeometry.hint(given,'<p>Собирай рассуждение по порядку. Верный шаг останется в доказательстве и подсветится на чертеже.</p>',!!keepOpen);\n",
+            "after": "    const help=MinimalGeometry.hint(given,'<p>Начни с факта, который следует из условия. Независимые шаги можно переставлять. Для вывода сначала собери его основания.</p>',!!keepOpen);\n"
+          },
+          {
+            "before": "  if(!CP.REVIEW)startTrain('all');else if(!ST.queue)startTrain('all');else renderTask();\n",
+            "after": "  if(!CP.REVIEW&&location.hash==='#sas')startStudy('t16');\n  else if(!CP.REVIEW)startTrain('all');else if(!ST.queue)startTrain('all');else renderTask();\n"
+          }
+        ]
+      }
+    ],
+    "html": [
+      {
+        "before": "<script src=\"oge-course-proof.js?v=20261114-figures\"></script>\n",
+        "after": "<script src=\"oge-course-proof.js?v=20261215-steps\"></script>\n"
+      },
+      {
+        "before": "</html>",
+        "after": "</html>\n"
+      }
+    ]
+  }
+}

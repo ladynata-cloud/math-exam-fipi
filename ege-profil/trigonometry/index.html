@@ -1,21 +1,52 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тригонометрия для ЕГЭ №13 — окружность и отбор корней | MathExam</title><link rel="canonical" href="https://mathexam.space/ege-profil/trigonometry/"><meta name="description" content="Как найти оба корня тригонометрического уравнения на отрезке? Отметьте точки на окружности, проверьте границы и решите похожую задачу самостоятельно."><link rel="stylesheet" href="../learning/style.css"><script defer src="../learning/data.js"></script><script defer src="../learning/route.js"></script><script defer src="../learning/page.js?v=20261204-root-selection"></script><link rel="stylesheet" href="../start/course-links.css?v=20261101-trainer-repair"><script defer src="../start/course-links.js?v=20261101-trainer-repair"></script>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тригонометрия для ЕГЭ №13 — окружность и отбор корней | MathExam</title><link rel="canonical" href="https://mathexam.space/ege-profil/trigonometry/"><meta name="description" content="Как найти оба корня тригонометрического уравнения на отрезке? Отметьте точки на окружности, проверьте границы и решите похожую задачу самостоятельно."><link rel="stylesheet" href="../learning/style.css"><script defer src="../learning/data.js"></script><script defer src="../learning/route.js"></script><script defer src="/assets/live-search-entry.js?v=20261217-exam"></script>
+<script defer src="../learning/page.js?v=20261204-root-selection"></script><link rel="stylesheet" href="../start/course-links.css?v=20261101-trainer-repair"><script defer src="../start/course-links.js?v=20261101-trainer-repair"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
 <link rel="stylesheet" href="../skill-map.css?v=20261111-skills">
 <script defer src="../skill-map-data.js?v=20261111-skills"></script>
 <script defer src="../skill-map.js?v=20261111-skills" data-profile-skill-map="trigonometry-course" data-profile-skill-target="#profile-course-nav"></script>
+<link rel="stylesheet" href="/assets/exam-start.css">
 </head>
 <body class="route-page" data-route="trigonometry"><a class="skip" href="#main">К содержанию</a><header class="topbar"><a class="brand" href="/">m · MathExam</a><a href="../start/index.html">Все темы профиля</a></header><main id="main">
   <h1>Тригонометрия: от окружности к ЕГЭ</h1>
   <section class="assignment" id="root-selection" aria-labelledby="root-selection-title">
     <h2 id="root-selection-title">ЕГЭ №13. Как отобрать корни на отрезке?</h2>
     <p><strong>Решите 2 cos x = 1 на отрезке [−2π; 0].</strong>
-      На единичной окружности отметьте обе точки, у которых абсцисса равна половине.</p>
+      Какие точки нужно отметить на единичной окружности?</p>
+    <div class="exam-start" data-exam-start="circle" hidden>
+      <div class="decision" role="group" aria-label="Выберите условие для точек">
+        <button type="button" data-choice="sine">Ордината ½</button>
+        <button type="button" data-choice="one">Абсцисса 1</button>
+        <button type="button" data-choice="cosine">Абсцисса ½</button>
+      </div>
+      <p role="status"></p>
+      <form hidden>
+        <div class="with-figure">
+          <svg viewBox="0 0 210 192" role="img" aria-label="Вертикаль через половину на горизонтальной оси пересекает окружность справа вверху и справа внизу. Начало отсчёта справа.">
+            <circle cx="94" cy="96" r="76" fill="white" stroke="#235953" stroke-width="2"/>
+            <path d="M6 96H191M94 6V186" stroke="#557674"/>
+            <path d="M132 18V174" stroke="#a04411" stroke-dasharray="4 3" stroke-width="2"/>
+            <g fill="#a04411"><circle cx="132" cy="30.182" r="5"/><circle cx="132" cy="161.818" r="5"/></g>
+            <g fill="#153c36" font-size="15"><text x="78" y="113">0</text><text x="137" y="113">½</text>
+              <text x="176" y="89">1</text><text x="194" y="101">x</text><text x="103" y="16">y</text></g>
+          </svg>
+          <div>
+            <p>Начните справа и двигайтесь по часовой стрелке. Запишите оба корня в виде kπ/3. Введите целые значения k в любом порядке.</p>
+            <div class="entry-row">
+              <label>k₁ <input autocomplete="off" aria-label="Первый коэффициент при π/3"></label>
+              <label>k₂ <input autocomplete="off" aria-label="Второй коэффициент при π/3"></label>
+              <button type="submit">Проверить</button>
+            </div>
+          </div>
+        </div>
+        <p role="status"></p>
+      </form>
+    </div>
     <details>
       <summary>Как увидеть оба угла?</summary>
-      <p>Отметьте на горизонтальной оси середину отрезка от 0 до 1 и проведите через неё вертикаль.
+      <p>После деления на 2 получаем cos x = ½. Косинус — абсцисса точки. Отметьте на горизонтальной оси середину отрезка от 0 до 1 и проведите через неё вертикаль.
         Она пересекает окружность выше и ниже горизонтальной оси.
         От точки (1; 0) дойдите до каждого пересечения по часовой стрелке.
         Какой из двух поворотов длиннее?</p>
@@ -27,9 +58,36 @@
           При x = −2π и x = 0 левая часть равна 2.</p>
       </details>
     </details>
+    <noscript>
+      <p>Для тренажёра нужен JavaScript. Самостоятельную задачу можно решить здесь.</p>
+    </noscript>
     <div class="actions">
+      <noscript><a class="button" style="display:inline-block" href="#paper-interval">Решить на бумаге</a></noscript>
       <a class="button" href="../part-two/index.html#fipi/2027/13/school/interval">Тренировать отбор корней</a>
       <a class="button quiet" href="otbor-korney.pdf" download>Скачать лист и ключ (PDF, 2 страницы)</a>
     </div>
   </section>
-</main><noscript><p>Для интерактивной работы нужен JavaScript. <a href="../start/index.html">Открыть темы профиля</a></p></noscript><footer>Модели → объяснение → собственное решение. Результаты сохраняются в вашем браузере.</footer></body></html>
+  <noscript>
+    <section class="assignment" id="paper-interval" tabindex="-1" aria-labelledby="paper-title">
+      <h2 id="paper-title">Самостоятельно. Какие корни попадут на отрезок?</h2>
+      <p>Решите <strong>2 sin x = 1</strong> на отрезке <strong>[π/6; 13π/6]</strong>.
+        Отметьте точки на окружности и выпишите все подходящие значения x по возрастанию.</p>
+      <details>
+        <summary>С чего начать?</summary>
+        <p>Разделите обе части уравнения на 2. Синус — ордината точки.
+          Проведите горизонталь на высоте ½. Начните с левого конца отрезка
+          и двигайтесь против часовой стрелки. Проверьте и правый конец.</p>
+      </details>
+      <details>
+        <summary>Сверить корни</summary>
+        <p>За первый оборот от нуля синус равен ½ при π/6 и 5π/6.
+          Прибавим к каждому углу 2π. Получим 13π/6 и 17π/6.
+          Последнее значение уже за правой границей.</p>
+        <p><strong>Ответ: π/6, 5π/6, 13π/6.</strong> Оба конца входят в отрезок.
+          Углы π/6 и 13π/6 задают одну точку, но это два разных числа.
+          Поэтому точек две, а корней три.</p>
+      </details>
+      <p><a href="#root-selection">Вернуться к примеру с косинусом</a></p>
+    </section>
+  </noscript>
+</main><noscript><p><a href="../start/index.html">Открыть темы профиля</a></p></noscript><footer>Модели → объяснение → собственное решение. Результаты сохраняются в вашем браузере.</footer></body></html>

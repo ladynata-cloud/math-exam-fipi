@@ -222,6 +222,103 @@ function activeFrame(page) { return page.locator('.bh-frame:visible'); }
 function helper(page) { return page.locator('.bh-toggle:visible').first(); }
 
 
+// Keep the real pointer/keyboard scenario below. Traverse all 12 examples in
+// the browser as well, deriving common denominators without the trainer API.
+async function checkGuidedHints(page) {
+  const solved = await page.evaluate(() => {
+    const tasks = [
+      [7,16,3,8,'+'], [7,8,5,6,'−'], [14,75,13,30,'<'], [17,20,7,25,'+'],
+      [25,42,55,147,'−'], [13,55,3,22,'+'], [13,105,17,42,'+'], [17,80,4,56,'−'],
+      [21,225,14,375,'+'], [13,750,7,450,'−'], [3,20,1,4,'+'], [5,18,1,6,'−']
+    ];
+    const host = document.querySelector('#fraction-guided');
+    const el = id => host.querySelector('#fg-' + id);
+    const put = (id,n) => {
+      el(id).value = String(n);
+      el(id).dispatchEvent(new Event('input'));
+    };
+    const check = () => el('check').click();
+    const has = (id,fragment) => {
+      if (!el(id).textContent.includes(fragment)) throw new Error(fragment + ' missing from ' + el(id).textContent);
+    };
+    const hint = fragment => {
+      if (el('hint').hidden) el('help').click();
+      has('hint',fragment);
+      el('help').click();
+    };
+    for (const [i,[a,b,c,d,op]] of tasks.entries()) {
+      el('select').value = String(i);
+      el('select').dispatchEvent(new Event('change'));
+      let m = Math.max(b,d);
+      while (m % b || m % d) m++;
+      const x = a*m/b, y = c*m/d;
+      for (let n of [b,d]) {
+        while (n > 1) {
+          let k = 2;
+          while (n % k) k++;
+          hint(String(n));
+          put('div',k); check();
+          hint('на ' + k + ' даёт ' + n);
+          put('quot',n/k); check();
+          n /= k;
+        }
+      }
+      for (const old of host.querySelectorAll('[data-pair-side="0"]')) {
+        const item = host.querySelector('[data-pair-side="0"][data-pair-index="' + old.dataset.pairIndex + '"]');
+        if (item.disabled) continue;
+        const match = [...host.querySelectorAll('[data-pair-side="1"]:not(:disabled)')].find(other => other.textContent === item.textContent);
+        if (match) {
+          hint('обеих строках');
+          item.click();
+          hint('Выбрано ' + item.textContent);
+          host.querySelector('[data-pair-side="1"][data-pair-index="' + match.dataset.pairIndex + '"]').click();
+        }
+      }
+      hint('уже нет'); check();
+      for (const chip of host.querySelectorAll('[data-chip]:not(:disabled)')) {
+        hint('без пары');
+        host.querySelector('[data-chip="' + chip.dataset.chip + '"]').click();
+      }
+      hint(m === Math.max(b,d) ? 'уже делится' : 'Вычисли');
+      put('lcm',m); check();
+      hint(m + ' : ' + b);
+      put('m',m/b); put('k',0); check();
+      has('feedback',m + ' : ' + d);
+      put('k',m/d); check();
+      hint(m === b ? 'без изменения' : a + ' · ' + m/b);
+      put('u',x); put('v',0); check();
+      has('feedback','Первая строка верна');
+      has('feedback',m === d ? 'без изменения' : c + ' · ' + m/d);
+      put('v',y); check();
+      if (op === '<') {
+        hint(x + ' и ' + y);
+        host.querySelector('[data-sign="="]').click();
+        has('feedback',x + ' и ' + y);
+        host.querySelector('[data-sign="' + (a*d < c*b ? '<' : '>') + '"]').click();
+      } else {
+        const n = op === '+' ? x+y : x-y;
+        hint(x + ' ' + op + ' ' + y);
+        put('n',m); check(); has('feedback',x + ' ' + op + ' ' + y);
+        put('n',n); check();
+        let g = Math.min(n,m);
+        while (m % g || n % g) g--;
+        if (g > 1) {
+          hint(n + ' и ' + m);
+          put('rn',n); put('rd',m); check(); has('feedback','Значение верно');
+          put('rn',n/g); put('rd',m/g); check();
+        }
+      }
+      if (!host.querySelector('h2').textContent.includes('Пример решён')) throw new Error('Unfinished example ' + (i+1));
+    }
+    const count = host.querySelector('.fg-count').textContent;
+    check();
+    return count;
+  });
+  assert.match(solved,/решено 12/);
+  await page.locator('#checkPrompt').waitFor({state:'visible'});
+  assert(await page.locator('#fg-help').isHidden());
+}
+
 async function guidedCommonDenominator(page) {
   await open(page, 'fraction-common-denominator.html');
   await page.locator('#fraction-guided').waitFor({state:'visible'});
@@ -257,6 +354,10 @@ async function guidedCommonDenominator(page) {
   assert(await page.locator('#fraction-guided').isVisible());
   await page.locator('#fg-toggle').click();
   assert.equal(await original.inputValue(),'7/');
+  if (page.viewportSize().width === 320) {
+    await page.locator('#fg-toggle').click();
+    await checkGuidedHints(page);
+  }
 }
 
 async function fractionControls(page, pointerAction = 'click') {
@@ -634,6 +735,8 @@ async function supplementalDivisionContracts(page) {
         await fractionControls(page, 'tap');
       } finally { await context.close(); }
     }
+    reports.push(...await require('./oge-basics-stale-tabs.browser.cjs').checkStaleTabs(browser, origin));
+    reports.push(...await require('./oge-basics-ladder-return.browser.cjs').checkLadderReturns(browser, origin));
     assert.deepEqual(errors, [], 'No browser runtime errors');
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify({routes:inventory.total,
       contextualRoutes:inventory.contextualRoutes, supplementalRoutes:inventory.supplementalRoutes,

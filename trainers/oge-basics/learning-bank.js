@@ -432,7 +432,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -1183,27 +1191,33 @@ function makePracticeTask(){
 function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length<5&&guard++<200){const t=makePracticeTask();const k=t.prompt+'|'+(t.options?t.options.map(o=>o.html).join(','):'');if(seen.has(k))continue;seen.add(k);out.push(t)}while(out.length<5)out.push(makePracticeTask());return out}
 
   const esc=s=>String(s).replace(/[&<>\"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[m]));
-  const normalize=s=>String(s??'').trim().replace(/\s+/g,'').replace(',','.').replace('−','-');
+  // Answers in every exercise here are integers. Keep fractions and decimals exact.
   function parseValue(raw){
-    const s=normalize(raw);
-    if(!s) return null;
-    if(/^[-+]?\d+\/[-+]?\d+$/.test(s)){
-      let [n,d]=s.split('/').map(Number);if(!d)return null;return {type:'rat',...simplify(n,d)};
-    }
-    if(!/^[-+]?\d+(?:\.\d+)?$/.test(s))return null;const v=Number(s);return Number.isFinite(v)?{type:'num',v}:null;
+    if(String(raw).length>80)return null;
+    const s=String(raw??'').trim().replace(/\s*\/\s*/g,'/').replace(',','.').replace(/−/g,'-');
+    if(!s||s.length>40)return null;
+    const fraction=s.match(/^([+-]?\d+)\/([+-]?\d+)$/);
+    if(fraction&&BigInt(fraction[2])!==0n)return [BigInt(fraction[1]),BigInt(fraction[2])];
+    const decimal=s.match(/^([+-]?\d+)(?:\.(\d+))?$/);
+    if(!decimal)return null;
+    const digits=decimal[2]||'';
+    return [BigInt(decimal[1]+digits),10n**BigInt(digits.length)];
   }
   function answerEqual(raw,answer){
-    if(answer && typeof answer==='object' && 'n' in answer){
-      const p=parseValue(raw);if(!p)return false;
-      const target=simplify(answer.n,answer.d);
-      if(p.type==='rat')return p.n===target.n&&p.d===target.d;
-      return Math.abs(p.v-target.n/target.d)<1e-8;
-    }
-    if(typeof answer==='number'){
-      const p=parseValue(raw);if(!p)return false;
-      const v=p.type==='rat'?p.n/p.d:p.v;return Math.abs(v-answer)<1e-8;
-    }
-    return normalize(raw)===normalize(answer);
+    const value=parseValue(raw);
+    if(!value)return false;
+    if(answer&&typeof answer==='object'&&'n' in answer)
+      return answer.d!==0&&value[0]*BigInt(answer.d)===BigInt(answer.n)*value[1];
+    const expected=parseValue(answer);
+    return !!expected&&value[0]*expected[1]===expected[0]*value[1];
+  }
+  function validEntry(raw,feedback){
+    if(parseValue(raw))return true;
+    feedback.className='feedback show bad';
+    feedback.textContent=/\/\s*[+−-]?0+\s*$/.test(raw)?'Делить на ноль нельзя. Исправьте знаменатель дроби.':
+      /\d\s+\d/.test(raw)?'Между цифрами пробел. Запишите ответ одним числом.':
+      'Введите одно число, например 12, 0,5 или 3/4.';
+    return false;
   }
   function fmtAnswer(a){
     if(a&&typeof a==='object'&&'n'in a){const s=simplify(a.n,a.d);return s.d===1?String(s.n):`${s.n}/${s.d}`}

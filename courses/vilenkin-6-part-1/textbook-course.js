@@ -4,6 +4,14 @@
   const managed=window.MathExamLearning?.managed===true||new URLSearchParams(location.search).get('learning')==='1';
   let managedContracts=null,managedSpec=null,managedReady=false,managedReadonly=true,managedApplying=false,managedNotify=()=>{},managedUnits=[];
   const main=document.getElementById('main');
+  const bookNav=!managed&&document.querySelector('.site-header nav');
+  if(bookNav){
+    const catalogue=document.createElement('a');
+    catalogue.href='/courses/';
+    catalogue.textContent='Все курсы';
+    bookNav.classList.add('book-path');
+    bookNav.append(catalogue);
+  }
   document.querySelector('.skip-link')?.addEventListener('click',event=>{event.preventDefault();main.focus();main.scrollIntoView?.({block:'start'});});
   const statusLabels={independent:'Решено самостоятельно',assisted:'Решено с помощью',learned:'Разобрано по шагам',manual:'Проверено по памятке',repeated:'Решено повторно'};
   const roleLabels={learn:'Разбираем вместе',practice:'Тренируемся',check:'Проверяем себя'};
@@ -143,7 +151,7 @@
   }
   function supplementTasksHTML(unit) {
     const names={example:'Пример',practice:'Тренировка',check:'Проверка'};
-    return Object.entries(supplementStages).map(([stage,title])=>`<section class="supplement-stage" data-lcm-stage="${stage}"><h2>${title}</h2>${stage==='check'?'<p class="muted">Это новые условия. Реши выбранным в задании способом на листе или в уме и введи ответ. Подсказку можно открыть, если понадобится.</p>':'<p class="muted">У каждого условия два способа. Пройди один, затем сравни со вторым. Шаги каждого способа сохраняются отдельно.</p>'}<div class="supplement-cases">${supplementGroups(unit,stage).map((group,index)=>`<article class="card lcm-group" data-lcm-group="${text(group.id)}"><h3>${names[stage]} ${index+1}</h3><p>Найди НОК чисел <strong>${group.numbers.map(text).join(', ')}</strong>.</p><div class="lcm-methods">${group.tasks.map(task=>`<div><a class="button-link${task.method==='factors'?' secondary':''}" data-lcm-method="${text(task.method)}" href="${taskURL(unit,task)}">${text(methodLabels[task.method])}${stage==='check'?' · проверить себя':''}</a><small>${text(statusLabels[state.tasks[task.id]?.status]||(hasPriorWork(state.tasks[task.id])||state.tasks[task.id]?.draft||state.tasks[task.id]?.stepDrafts?.some(Boolean)?'Продолжить сохранённые шаги':stage==='check'?'Ещё не решали':'Начать по шагам'))}</small></div>`).join('')}</div></article>`).join('')}</div></section>`).join('');
+    return Object.entries(supplementStages).map(([stage,title])=>`<section class="supplement-stage" data-lcm-stage="${stage}"><h2>${title}</h2>${stage==='check'?'<p class="muted">Это новые условия. Реши выбранным в задании способом на листе или в уме и введи ответ. Подсказку можно открыть, если понадобится.</p>':'<p class="muted">У каждого условия два способа. Пройди один, затем сравни со вторым. Шаги каждого способа сохраняются отдельно.</p>'}<div class="supplement-cases">${supplementGroups(unit,stage).map((group,index)=>`<article class="card lcm-group" data-lcm-group="${text(group.id)}"><h3>${names[stage]} ${index+1}</h3><p>Найди НОК чисел <strong>${group.numbers.map(text).join(', ')}</strong>.</p><div class="lcm-methods">${group.tasks.map(task=>`<div><a class="button-link${task.method==='factors'?' secondary':''}" data-lcm-method="${text(task.method)}" href="${taskURL(unit,task)}">${text(methodLabels[task.method])}${stage==='check'?' · проверить себя':''}</a><small>${text(progressLabel(state.tasks[task.id])||(hasPriorWork(state.tasks[task.id])||state.tasks[task.id]?.draft||state.tasks[task.id]?.stepDrafts?.some(Boolean)?'Продолжить сохранённые шаги':stage==='check'?'Ещё не решали':'Начать по шагам'))}</small></div>`).join('')}</div></article>`).join('')}</div></section>`).join('');
   }
   function renderSupplementUnit(unit) {
     setSupplementView(false);
@@ -172,7 +180,13 @@
     setSupplementView(false);
     const epoch=++renderEpoch,hash=location.hash,live=()=>viewIsCurrent(epoch,hash);
     const progress=progressSummary(unit), next=unit.tasks.find(t=>!state.tasks[t.id]?.status) || unit.tasks[0];
-    main.innerHTML=`<nav class="breadcrumb" aria-label="Путь"><a href="#">Все темы</a><span>›</span><span>${text(Sources.pointLabel(unit.id))}</span></nav><p class="eyebrow">${text(Sources.sectionLabel(unit.id))} · с. ${unit.page}–${unit.endPage}</p><h1>${text(unit.title)}</h1><p class="intro">${fmt(unit.goal)}</p>${!managed && [18,19,20].includes(unit.id)?'<div data-ratio-board-links></div>':''}${unit.prereq?.length?`<p class="unit-rule-link">Пригодится: ${unit.prereq.map(id=>unitMap.get(id)).filter(Boolean).map(u=>`<a href="${unitURL(u)}">${text(u.title)}</a>`).join(' · ')}.</p>`:''}<section class="card rules" aria-label="Коротко о главном">${unit.rules.map(r=>`<article><h2>${text(r.title)}</h2><p>${fmt(r.text)}</p></article>`).join('')}${unit.pitfalls?.length?`<details data-disclosure="pitfalls"><summary>Где легко ошибиться</summary><ul>${unit.pitfalls.map(p=>`<li>${fmt(p)}</li>`).join('')}</ul></details>`:''}</section><aside class="card" data-study-support aria-label="Справка и повторение"></aside><a class="button-link" href="${taskURL(unit,next)}">${progress.total?'Продолжить задания':'Начать с решения по шагам'}</a><div class="task-groups">${['learn','practice','check'].map(role=>`<section class="card"><h2>${roleLabels[role]}</h2><ol>${unit.tasks.filter(t=>t.role===role).map(t=>`<li><a href="${taskURL(unit,t)}">${fmt(Sources.taskLabel(t))}</a><small>${statusLabels[state.tasks[t.id]?.status] || (role==='learn'?'Один шаг за другим':'Попробуй решить сам')}</small></li>`).join('')}</ol></section>`).join('')}</div>${progress.total?`<p class="status-detail">Выполнено ${progress.total} из ${unit.tasks.length}. Самостоятельно с первого прохождения: ${progress.counts.independent}. По шагам и с помощью: ${progress.counts.learned+progress.counts.assisted}. По памятке: ${progress.counts.manual}. Повторно: ${progress.counts.repeated}.</p>`:''}<p class="muted">После этой подборки попробуй ещё одно задание того же вида в учебнике. Не торопись переходить дальше, если пока нужна помощь.</p><div class="reset"><button type="button" data-action="ask-reset">Начать эту тему заново</button>${resetPending?`<div class="reset-confirm"><p>Очистить только ответы и отметки этой темы в этом браузере?</p><button type="button" data-action="confirm-reset">Да, начать заново</button> <button type="button" data-action="cancel-reset">Отмена</button></div>`:''}</div>`;
+    main.innerHTML=`<nav class="breadcrumb" aria-label="Путь"><a href="#">Все темы</a><span>›</span><span>${text(Sources.pointLabel(unit.id))}</span></nav><p class="eyebrow">${text(Sources.sectionLabel(unit.id))} · с. ${unit.page}–${unit.endPage}</p><h1>${text(unit.title)}</h1><p class="intro">${fmt(unit.goal)}</p>${!managed && [18,19,20].includes(unit.id)?'<div data-ratio-board-links></div>':''}${unit.prereq?.length?`<p class="unit-rule-link">Пригодится: ${unit.prereq.map(id=>unitMap.get(id)).filter(Boolean).map(u=>`<a href="${unitURL(u)}">${text(u.title)}</a>`).join(' · ')}.</p>`:''}<section class="card rules" aria-label="Коротко о главном">${unit.rules.map(r=>`<article><h2>${text(r.title)}</h2><p>${fmt(r.text)}</p></article>`).join('')}${unit.pitfalls?.length?`<details data-disclosure="pitfalls"><summary>Где легко ошибиться</summary><ul>${unit.pitfalls.map(p=>`<li>${fmt(p)}</li>`).join('')}</ul></details>`:''}</section><aside class="card" data-study-support aria-label="Справка и повторение"></aside><a class="button-link" href="${taskURL(unit,next)}">${progress.total?'Продолжить задания':'Начать с решения по шагам'}</a><div class="task-groups">${['learn','practice','check'].map(role=>`<section class="card"><h2>${roleLabels[role]}</h2><ol>${unit.tasks.filter(t=>t.role===role).map(t=>`<li><a href="${taskURL(unit,t)}">${fmt(Sources.taskLabel(t))}</a><small>${progressLabel(state.tasks[t.id]) || (role==='learn'?'Один шаг за другим':'Попробуй решить сам')}</small></li>`).join('')}</ol></section>`).join('')}</div>${progress.total?`<p class="status-detail">Выполнено ${progress.total} из ${unit.tasks.length}. Без подсказки, включая исправления: ${progress.counts.independent}. По шагам и с помощью: ${progress.counts.learned+progress.counts.assisted}. По памятке: ${progress.counts.manual}. Повторно: ${progress.counts.repeated}.</p>`:''}<p class="muted">После этой подборки попробуй ещё одно задание того же вида в учебнике. Не торопись переходить дальше, если пока нужна помощь.</p><div class="reset"><button type="button" data-action="ask-reset">Начать эту тему заново</button>${resetPending?`<div class="reset-confirm"><p>Очистить только ответы и отметки этой темы в этом браузере?</p><button type="button" data-action="confirm-reset">Да, начать заново</button> <button type="button" data-action="cancel-reset">Отмена</button></div>`:''}</div>`;
+    if (!managed && window.self === window.top && unit.id >= 1 && unit.id <= 23) {
+      const annualLink = document.createElement('a');
+      annualLink.href = '/school/index.html?course=vilenkin6#v6-unit/' + unit.id;
+      annualLink.textContent = 'К урокам по этой теме';
+      main.querySelector('.breadcrumb').prepend(annualLink, document.createTextNode(' › '));
+    }
     const boardLinks=main.querySelector('[data-ratio-board-links]');
     if(boardLinks){
       const showBoardLinks=()=>{
@@ -193,6 +207,66 @@
   }
   function itemKey(p) {return p.mode==='guided'?p.step:'final';}
   function activeItem(task,p) {return p.mode==='guided'?task.steps[p.step]:task;}
+  // These are observable quantities in the question, not an inferred diagnosis.
+  // Match exact rational values, including equivalent fractions and comma notation.
+  const partialAnswers={
+    'v6-book-1-1-3-v':[['8,9','Это сумма. На сколько измерений нужно разделить её, чтобы найти среднее?']],
+    'v6-book-1-1-5':[['42','Это сумма оценок. Посчитай все отметки, включая повторяющиеся.']],
+    'v6-book-1-1-11':[['10,6','Это сумма двух чисел. Одно из них известно. Как найти другое?']],
+    'v6-book-1-1-7':[['24,5','Это путь в километрах. Сколько времени заняли все участки вместе?']],
+    'v6-book-1-1-29-a':[['42,7375','Среднее найдено. До какого разряда его просят округлить?']],
+    'v6-book-1-1-33':[['6,4','Это сумма двух чисел. Какое из слагаемых известно?']],
+    'v6-book-2-1-42-d':[['0,75','Так записывается сама доля. Сколько в ней сотых?']],
+    'v6-book-2-1-54':[['4','Это число посетителей, соответствующее 1 %. Сколько таких частей во всей группе?'],['16','Столько человек было бы в двух группах по восемь. Здесь восемь человек уже составляют 2 %. Найди сначала 1 %.']],
+    'v6-book-2-1-60':[['0,2','Это доля экспонатов. Вырази её в сотых, чтобы получить число процентов.']],
+    'v6-book-2-1-49':[['270','Столько литров ушло на полив. Найди, сколько осталось от 450 л.'],['40','Столько процентов воды осталось. В вопросе нужны литры.']],
+    'v6-book-2-1-87':[['5','Это число страниц, соответствующее 1 %. Сколько таких частей во всей книге?']],
+    'v6-book-2-1-93':[['98','Столько процентов ручек пишут. Какая часть от 100 % остаётся?'],['6','Столько ручек не пишут. Как выразить их долю от всех 300 ручек в процентах?'],['0,02','Это доля бракованных ручек. Запиши её в процентах.']],
+    'v6-book-2-322-b':[['52','Столько литров осталось. В вопросе нужна та часть, которую израсходовали.']],
+    'v6-book-2-323':[['9','Столько было иномарок. Какие машины составляют оставшуюся часть из 20?']],
+    'v6-book-2-328':[['12,75','Это объём израсходованного бензина. Как найти остаток в баке?']],
+    'v6-book-2-330':[['7200','Столько рублей составляют дополнительные 20 %. Какова цена с учётом прибавки?']],
+    'v6-book-2-473':[['0,961','Так получается 0,62 от первой части. Сравни свой ответ с продолжительностью этой части.']],
+    'v6-book-2-481':[['10,8','Это треть числа. Сколько таких частей в целом?']],
+    'v6-book-2-499':[['397,44','Здесь вычтены 8 % от фактической площади. По условию 8 % взяты от плана. Какому проценту плана соответствует 432?']],
+    'v6-book-2-476':[['81','Остаток сена соответствует оставшейся доле. Найди её, вычтя из целого израсходованную часть.']],
+    'v6-book-2-483':[['15','Это доля никеля в процентах. Сколько килограммов соответствует 1 %?']],
+    'v6-book-3-13-b':[['2','Таков процент невзошедших семян. Какую часть из ста составляют остальные?'],['980','Это количество взошедших семян. Вырази их долю от тысячи семян в процентах.']],
+    'v6-book-3-101-a':[['250000','Проверь единицы длины. На карте даны миллиметры. Вырази в них и расстояние на местности.']],
+    'v6-book-3-124':[['450000','Это расстояние в сантиметрах. Сколько сантиметров приходится на один километр?'],['4500','Это расстояние в метрах. Вырази его в километрах.']]
+  };
+  const numericTypes=new Set(['number','integer','decimal','fraction','reduced-fraction','improper-fraction','mixed','reduced-mixed']);
+  function answerObservation(item,raw,key){
+    if(item.answerType==='ordered-pair'||item.answerType==='fixed-denominator-pair'){
+      const reversed=String(raw).split(';').reverse().join(';');
+      if(M.check(reversed,item.answer,item.answerType).ok)return 'Оба значения найдены. Проверь, в каком порядке они требуются в условии.';
+      if(item.answerType==='fixed-denominator-pair'){
+        if(M.check(raw,item.answer,'ordered-pair').ok)return 'Значения дробей сохранены. Проверь, что у обеих дробей один и тот же наименьший общий знаменатель.';
+        const inputs=String(raw).split(';'),expected=String(item.answer).split(';');
+        const right=expected.map((v,i)=>M.check(inputs[i],v,'number').ok);
+        if(right[0]!==right[1])return (right[0]?'У второй':'У первой')+' дроби проверь, что числитель и знаменатель умножены на один и тот же множитель.';
+      }
+    }
+    if(key!=='final')return '';
+    const observed=partialAnswers[item.id]?.find(([value])=>M.check(raw,value,'number').ok);
+    if(observed)return observed[1];
+    const operation=item.prompt.match(/^Найдите (наибольший общий делитель|наименьшее общее кратное) чисел ([0-9, и]+)\.$/);
+    if(operation&&item.answerType==='integer'){
+      const parsed=M.parse(raw);
+      if(!parsed||parsed.d!==1n)return '';
+      const values=operation[2].match(/\d+/g).map(BigInt),n=parsed.n;
+      if(n<=0n)return 'Ищем положительное натуральное число.';
+      const divisor=operation[1].startsWith('наибольший');
+      const failed=values.find(v=>divisor?v%n:n%v);
+      if(failed)return divisor?'Проверь, делится ли '+failed+' на твой ответ без остатка.':'Проверь, делится ли твой ответ на '+failed+' без остатка.';
+      return divisor?'Это общий делитель. Можно ли взять ещё один общий простой множитель?':'Это общее кратное, но есть меньшее. Проверь, не взят ли один из множителей лишний раз.';
+    }
+    return '';
+  }
+  function progressLabel(p){
+    if(!p?.status)return '';
+    return statusLabels[p.status]+(p.status==='independent'&&p.wrongCounts?.final?' · после исправления':'');
+  }
   function feedbackHTML(item,p,key,author=false) {
     const f=p.feedback[String(key)]; if(!f)return '';
     const hintVisible=p.hintKeys.includes(key)&&!p.hiddenHints.includes(key);
@@ -200,6 +274,16 @@
     let message=f.kind==='format'?`Проверь запись ответа. ${M.formats[item.answerType || 'number']}`:f.kind==='manual'?'Проверь каждый пункт памятки и поставь отметку, когда он выполнен.':`Пока не получилось. ${help}`;
     const operands=Array.isArray(item.lcmInputs)?item.lcmInputs:key==='final'&&item.source?.kind==='author'?item.numbers:null;
     const raw=key==='final'?p.draft:p.stepDrafts[key],answer=Number(raw),expected=Number(item.answer);
+    const type=item.answerType||'number';
+    if(f.kind==='format'&&numericTypes.has(type)){
+      if(M.check(raw,item.answer,'number').ok)message='Значение верное. Осталось изменить запись. '+M.formats[type];
+      else if(/\/\s*0+\s*$/.test(raw))message='Знаменатель не может быть нулём. Проверь число под чертой дроби.';
+      else if(!M.parse(raw))message='Запись пока не распознана. '+M.formats[type];
+    }
+    if(!author&&f.kind==='wrong'){
+      const observation=answerObservation(item,raw,key);
+      if(observation)message=observation+((p.wrongCounts[String(key)]||0)>=2?' '+help:'');
+    }
     if(author&&f.kind==='wrong'&&item.answerType==='integer'&&typeof raw==='string'&&/^\+?\d+$/.test(raw.trim())&&Number.isSafeInteger(answer)&&Number.isSafeInteger(expected)&&answer>expected&&Array.isArray(operands)&&operands.length>=2&&operands.every(number=>Number.isSafeInteger(number)&&number>0&&answer%number===0)){
       message='Это общее кратное, но есть меньшее. Найди наименьшее.'+((p.wrongCounts[String(key)]||0)>=2?' '+help:'');
     }
@@ -336,7 +420,7 @@
     const doneSteps=guided?task.steps.slice(0,p.step):[];
     const live=()=>viewIsCurrent(epoch,hash)&&state.tasks[task.id]===p&&!p.status&&p.mode===(guided?'guided':'independent')&&itemKey(p)===key;
     const hintVisible=p.hintKeys.includes(key)&&!p.hiddenHints.includes(key);
-    main.innerHTML=`<nav class="breadcrumb" aria-label="Путь"><a href="#">Все темы</a><span>›</span><a href="${unitURL(unit)}">${text(unit.title)}</a></nav><p class="eyebrow">${author?supplementStages[task.stage]:roleLabels[task.role]} · задание ${managed?(managedUnits.find(u=>u.id===unit.id)?.tasks.findIndex(t=>t.id===task.id)??idx)+1:idx+1} из ${managed?(managedUnits.find(u=>u.id===unit.id)?.tasks.length??unit.tasks.length):unit.tasks.length}</p><div class="task-layout"><section class="card condition">${author?`<h1>Найди НОК</h1><p class="prompt">${fmt(task.prompt)}</p>${sourceHTML(task,unit)}`:`<h1>Условие задания</h1>${sourceHTML(task,unit)}<p class="prompt">${fmt(task.prompt)}</p>`}${visualHTML(task.visual)}<details data-disclosure="rule" ${p.ruleOpen?'open':''}><summary>Вспомнить правило</summary>${unit.rules.map(r=>`<h3>${text(r.title)}</h3><p>${fmt(r.text)}</p>`).join('')}</details>${author?'<details class="supplement-support"><summary>Вспомнить простые числа и действия</summary><aside data-study-support aria-label="Справка и повторение"></aside></details>':'<aside data-study-support aria-label="Справка и повторение"></aside>'}</section><section class="card work" aria-label="Решение">${p.repeated?'<p class="pill">Повторное решение знакомого задания</p>':''}${doneSteps.length?`<ol class="step-history">${doneSteps.map((step,i)=>`<li><span class="step-label">Шаг ${i+1} ${p.revealedSteps.includes(i)?'разобран с объяснением':'выполнен'}</span><p>${fmt(step.prompt)}</p><p class="equation">${fmt(step.explain || p.stepDrafts[i] || '')}</p>${step.answerType==='self-check'?'<small>Отмечено по памятке, без автоматической проверки рисунка.</small>':''}</li>`).join('')}</ol>`:''}${isComplete?`<h2>${text(statusLabels[p.status])}</h2>${!guided&&task.answerType!=='self-check'?`<p>Твой ответ: <strong>${fmt(p.draft)}</strong>${task.unit?` ${text(task.unit)}`:''}.</p>`:''}<p class="status-detail">${p.status==='independent'?'Ты справился без подсказки в этом задании.':p.status==='manual'?'Сохранена твоя отметка самопроверки. Правильность рисунка программа не оценивала.':p.status==='repeated'?'Это повтор знакомого задания. Для проверки темы реши ещё одно из учебника.':p.status==='learned'?'Теперь попробуй похожее задание самостоятельно.':'Подсказки помогли выполнить задание. Позже попробуй ещё одно без помощи.'}</p><div class="actions">${next?`<a class="button-link" href="${taskURL(unit,next)}">${next.role!==task.role?roleLabels[next.role]:'Следующее задание'}</a>`:`<a class="button-link" href="${unitURL(unit)}">К итогам темы</a>`}<button type="button" data-action="repeat">Решить ещё раз</button>${task.solution.length&&!p.solution?`<button type="button" data-action="review-solution">${p.reviewedAfter?'Скрыть решение':'Посмотреть решение после ответа'}</button>`:''}</div>`:`<h2>${guided?`Шаг ${p.step+1} из ${task.steps.length}`:task.answerType==='self-check'?'Выполни и проверь построение':'Попробуй решить самостоятельно'}</h2>${guided&&item.answerType==='self-check'?`<p>${fmt(item.prompt)}</p>`:''}<div data-fraction-coach></div><form id="answer-form" novalidate>${entryHTML(item,p,key)}</form>${feedbackHTML(item,p,key,author)}${hintVisible&&item.hint?`<div class="hint"><strong>Подсказка.</strong> ${fmt(item.hint)}</div>`:''}<div class="help-actions">${item.hint?`<button type="button" data-action="hint">${hintVisible?'Скрыть подсказку':'Подсказка к этому шагу'}</button>`:''}${guided&&item.answerType!=='self-check'?'<button type="button" data-action="reveal-step">Показать этот шаг</button>':''}${!guided&&task.steps.length?'<button type="button" data-action="guide">Разобрать по шагам</button>':''}${p.hintKeys.includes(key)||guided&&p.step>0?'<button type="button" data-action="solution">Посмотреть всё решение</button>':''}</div>${guided&&p.revealedSteps.includes(key)?`<div class="solution"><h3>Разбор этого шага</h3><p>${fmt(item.explain || `Ответ: ${Array.isArray(item.answer)?item.answer[0]:item.answer}`)}</p><button type="button" data-action="continue-step">Понятно, перейти дальше</button></div>`:''}${p.helped?'<p class="status-detail">Это задание выполняется с помощью.</p>':''}`}${p.solution||p.reviewedAfter?`<div class="solution"><h3>Решение для проверки</h3>${p.reviewedAfter?'<p class="status-detail">Ты открыл решение после ответа. Отметка за выполненное задание сохранена.</p>':''}${task.solution.map(line=>`<p>${fmt(line)}</p>`).join('')}</div>`:''}</section></div>${alternativeMethodHTML(unit,task)}<div class="actions">${idx>0?`<a class="button-link secondary" href="${taskURL(unit,unit.tasks[idx-1])}">Предыдущее задание</a>`:''}<a href="${unitURL(unit)}">К правилу и списку заданий</a>${!isComplete&&next?`<a href="${taskURL(unit,next)}">Пропустить пока</a>`:''}</div>`;
+    main.innerHTML=`<nav class="breadcrumb" aria-label="Путь"><a href="#">Все темы</a><span>›</span><a href="${unitURL(unit)}">${text(unit.title)}</a></nav><p class="eyebrow">${author?supplementStages[task.stage]:roleLabels[task.role]} · задание ${managed?(managedUnits.find(u=>u.id===unit.id)?.tasks.findIndex(t=>t.id===task.id)??idx)+1:idx+1} из ${managed?(managedUnits.find(u=>u.id===unit.id)?.tasks.length??unit.tasks.length):unit.tasks.length}</p><div class="task-layout"><section class="card condition">${author?`<h1>Найди НОК</h1><p class="prompt">${fmt(task.prompt)}</p>${sourceHTML(task,unit)}`:`<h1>Условие задания</h1>${sourceHTML(task,unit)}<p class="prompt">${fmt(task.prompt)}</p>`}${visualHTML(task.visual)}<details data-disclosure="rule" ${p.ruleOpen?'open':''}><summary>Вспомнить правило</summary>${unit.rules.map(r=>`<h3>${text(r.title)}</h3><p>${fmt(r.text)}</p>`).join('')}</details>${author?'<details class="supplement-support"><summary>Вспомнить простые числа и действия</summary><aside data-study-support aria-label="Справка и повторение"></aside></details>':'<aside data-study-support aria-label="Справка и повторение"></aside>'}</section><section class="card work" aria-label="Решение">${p.repeated?'<p class="pill">Повторное решение знакомого задания</p>':''}${doneSteps.length?`<ol class="step-history">${doneSteps.map((step,i)=>`<li><span class="step-label">Шаг ${i+1} ${p.revealedSteps.includes(i)?'разобран с объяснением':'выполнен'}</span><p>${fmt(step.prompt)}</p><p class="equation">${fmt(step.explain || p.stepDrafts[i] || '')}</p>${step.answerType==='self-check'?'<small>Отмечено по памятке, без автоматической проверки рисунка.</small>':''}</li>`).join('')}</ol>`:''}${isComplete?`<h2>${text(progressLabel(p))}</h2>${!guided&&task.answerType!=='self-check'?`<p>Твой ответ: <strong>${fmt(p.draft)}</strong>${task.unit?` ${text(task.unit)}`:''}.</p>`:''}<p class="status-detail">${p.status==='independent'?'Ты справился без подсказки в этом задании.':p.status==='manual'?'Сохранена твоя отметка самопроверки. Правильность рисунка программа не оценивала.':p.status==='repeated'?'Это повтор знакомого задания. Для проверки темы реши ещё одно из учебника.':p.status==='learned'?'Теперь попробуй похожее задание самостоятельно.':'Подсказки помогли выполнить задание. Позже попробуй ещё одно без помощи.'}</p><div class="actions">${next?`<a class="button-link" href="${taskURL(unit,next)}">${next.role!==task.role?roleLabels[next.role]:'Следующее задание'}</a>`:`<a class="button-link" href="${unitURL(unit)}">К итогам темы</a>`}<button type="button" data-action="repeat">Решить ещё раз</button>${task.solution.length&&!p.solution?`<button type="button" data-action="review-solution">${p.reviewedAfter?'Скрыть решение':'Посмотреть решение после ответа'}</button>`:''}</div>`:`<h2>${guided?`Шаг ${p.step+1} из ${task.steps.length}`:task.answerType==='self-check'?'Выполни и проверь построение':'Попробуй решить самостоятельно'}</h2>${guided&&item.answerType==='self-check'?`<p>${fmt(item.prompt)}</p>`:''}<div data-fraction-coach></div><form id="answer-form" novalidate>${entryHTML(item,p,key)}</form>${feedbackHTML(item,p,key,author)}${hintVisible&&item.hint?`<div class="hint"><strong>Подсказка.</strong> ${fmt(item.hint)}</div>`:''}<div class="help-actions">${item.hint?`<button type="button" data-action="hint">${hintVisible?'Скрыть подсказку':'Подсказка к этому шагу'}</button>`:''}${guided&&item.answerType!=='self-check'?'<button type="button" data-action="reveal-step">Показать этот шаг</button>':''}${!guided&&task.steps.length?'<button type="button" data-action="guide">Разобрать по шагам</button>':''}${p.hintKeys.includes(key)||guided&&p.step>0?'<button type="button" data-action="solution">Посмотреть всё решение</button>':''}</div>${guided&&p.revealedSteps.includes(key)?`<div class="solution"><h3>Разбор этого шага</h3><p>${fmt(item.explain || `Ответ: ${Array.isArray(item.answer)?item.answer[0]:item.answer}`)}</p><button type="button" data-action="continue-step">Понятно, перейти дальше</button></div>`:''}${p.helped?'<p class="status-detail">Это задание выполняется с помощью.</p>':''}`}${p.solution||p.reviewedAfter?`<div class="solution"><h3>Решение для проверки</h3>${p.reviewedAfter?'<p class="status-detail">Ты открыл решение после ответа. Отметка за выполненное задание сохранена.</p>':''}${task.solution.map(line=>`<p>${fmt(line)}</p>`).join('')}</div>`:''}</section></div>${alternativeMethodHTML(unit,task)}<div class="actions">${idx>0?`<a class="button-link secondary" href="${taskURL(unit,unit.tasks[idx-1])}">Предыдущее задание</a>`:''}<a href="${unitURL(unit)}">К правилу и списку заданий</a>${!isComplete&&next?`<a href="${taskURL(unit,next)}">Пропустить пока</a>`:''}</div>`;
     if(author){
       // Keep the condition and active entry first on small screens. Help remains
       // available below the work area and still records assistance normally.
@@ -370,11 +454,15 @@
     main.querySelector('[data-action="review-solution"]')?.addEventListener('click',()=>{if(!viewIsCurrent(epoch,hash)||state.tasks[task.id]!==p||!p.status)return;p.reviewedAfter=!p.reviewedAfter;save();renderTask(unit,task);});
     guardLinks(epoch,hash);
     if(isComplete)return;
+    function clearFeedback(){
+      delete p.feedback[String(key)];
+      main.querySelector('.work .feedback')?.remove();
+    }
     const input=main.querySelector('#answer');
     mountFractionEntry(input, item.answerType || 'number');
-    input?.addEventListener('input',()=>{if(!live())return;input.value=input.value.slice(0,180);if(key==='final')p.draft=input.value;else p.stepDrafts[key]=input.value;delete p.feedback[String(key)];save();});
+    input?.addEventListener('input',()=>{if(!live())return;input.value=input.value.slice(0,180);if(key==='final')p.draft=input.value;else p.stepDrafts[key]=input.value;clearFeedback();save();});
     main.querySelectorAll('[data-option]').forEach(button=>button.addEventListener('click',()=>{if(!live())return;const v=button.dataset.option;if(key==='final')p.draft=v;else p.stepDrafts[key]=v;delete p.feedback[String(key)];save();renderTask(unit,task,true);}));
-    main.querySelectorAll('[data-criterion]').forEach(box=>box.addEventListener('change',()=>{if(!live())return;const previous=p.manualChecks[String(key)] || [],list=Array.from({length:(item.selfCheck||[]).length},(_,i)=>previous[i]===true);list[Number(box.dataset.criterion)]=box.checked;p.manualChecks[String(key)]=list;delete p.feedback[String(key)];save();}));
+    main.querySelectorAll('[data-criterion]').forEach(box=>box.addEventListener('change',()=>{if(!live())return;const previous=p.manualChecks[String(key)] || [],list=Array.from({length:(item.selfCheck||[]).length},(_,i)=>previous[i]===true);list[Number(box.dataset.criterion)]=box.checked;p.manualChecks[String(key)]=list;clearFeedback();save();}));
     const answerForm=main.querySelector('#answer-form');
     const submitAnswer=event=>{
       event.preventDefault();
@@ -384,9 +472,21 @@
         const criteria=item.selfCheck || [],checks=p.manualChecks[String(key)] || [];ok=criteria.length>0&&criteria.every((_,i)=>checks[i]);
         if(!ok)p.feedback[String(key)]={kind:'manual'};
       }else{
-        const value=input.value.slice(0,180);input.value=value;if(!value.trim()){let note=main.querySelector('.work .feedback');if(!note){note=document.createElement('div');note.className='feedback';note.setAttribute('role','status');answerForm.after(note);}note.textContent='Сначала запиши ответ. Пустое поле не считается попыткой.';input.focus();return;}p.attempts=Math.min(10000,p.attempts+1);if(key==='final')p.draft=value;else p.stepDrafts[key]=value;
+        const value=input.value.slice(0,180);input.value=value;if(!value.trim()){let note=main.querySelector('.work .feedback');if(!note){note=document.createElement('div');note.className='feedback';note.setAttribute('role','status');answerForm.after(note);}note.textContent='Сначала запиши ответ. Пустое поле не считается попыткой.';input.focus();return;}
+        if(key==='final')p.draft=value;else p.stepDrafts[key]=value;
         const result=M.check(value,item.answer,item.answerType || 'number');ok=result.ok;
-        if(!ok){p.feedback[String(key)]={kind:result.format?'wrong':'format'};if(result.format)p.wrongCounts[String(key)]=Math.min(10000,(p.wrongCounts[String(key)]||0)+1);}
+        // Keep an unreadable draft or a correct value in the wrong notation
+        // as input. A readable, unequal number is still a mathematical attempt.
+        const numeric=numericTypes.has(item.answerType||'number');
+        if(!result.format&&(!numeric||!M.parse(value)||M.check(value,item.answer,'number').ok)){
+          p.feedback[String(key)]={kind:'format'};
+          save('input');renderTask(unit,task,true);return;
+        }
+        p.attempts=Math.min(10000,p.attempts+1);
+        if(!ok){
+          p.feedback[String(key)]={kind:result.format?'wrong':'format'};
+          p.wrongCounts[String(key)]=Math.min(10000,(p.wrongCounts[String(key)]||0)+1);
+        }
       }
       if(ok){delete p.feedback[String(key)];if(guided){p.step++;if(p.step>=task.steps.length)complete(task,p,task.answerType==='self-check'||item.answerType==='self-check');}else complete(task,p,task.answerType==='self-check');}
       save(item.answerType==='self-check'&&!ok?'input':'check',{scope:item.answerType==='self-check'?'manual':guided?'step':'final',...(item.answerType==='self-check'?{}:guided?{step:key,answer:input.value.slice(0,180)}:{answer:input.value.slice(0,180)})});renderTask(unit,task,true);
@@ -413,7 +513,7 @@
     setSupplementView(false);
     const epoch=++renderEpoch,hash=location.hash;
     const practiced=units.filter(u=>progressSummary(u).total>0);
-    main.innerHTML=`<nav class="breadcrumb" aria-label="Путь"><a href="#">Все темы</a></nav><h1>Моя работа</h1><p class="intro">Здесь видны выполненные задания. Отдельно отмечены решения с помощью, самопроверка рисунков и повторные решения знакомых примеров. Эти отметки не заменяют проверку понимания всей темы.</p>${practiced.length?practiced.map(u=>`<section class="card rules"><h2><a href="${unitURL(u)}">${text(u.title)}</a></h2><ul>${u.tasks.filter(t=>state.tasks[t.id]?.status).map(t=>`<li><a href="${taskURL(u,t)}">${t.source.kind==='author'?fmt(Sources.taskLabel(t)):t.source.number?`№ ${text(t.source.number)}`:text(t.source.kind==='question'?'Вопрос из учебника':t.source.kind==='check'?'Проверочная работа из учебника':'Пример из учебника')}${t.source.part?` · ${fmt(t.source.part)}`:''}</a> — ${text(statusLabels[state.tasks[t.id].status])}</li>`).join('')}</ul></section>`).join(''):'<p>Пока нет выполненных заданий. Начни с нужной темы — ответы сохранятся в этом браузере.</p>'}<a class="button-link" href="#">Выбрать тему</a>`;
+    main.innerHTML=`<nav class="breadcrumb" aria-label="Путь"><a href="#">Все темы</a></nav><h1>Моя работа</h1><p class="intro">Здесь видны выполненные задания. Отдельно отмечены решения с помощью, самопроверка рисунков и повторные решения знакомых примеров. Эти отметки не заменяют проверку понимания всей темы.</p>${practiced.length?practiced.map(u=>`<section class="card rules"><h2><a href="${unitURL(u)}">${text(u.title)}</a></h2><ul>${u.tasks.filter(t=>state.tasks[t.id]?.status).map(t=>`<li><a href="${taskURL(u,t)}">${t.source.kind==='author'?fmt(Sources.taskLabel(t)):t.source.number?`№ ${text(t.source.number)}`:text(t.source.kind==='question'?'Вопрос из учебника':t.source.kind==='check'?'Проверочная работа из учебника':'Пример из учебника')}${t.source.part?` · ${fmt(t.source.part)}`:''}</a> — ${text(progressLabel(state.tasks[t.id]))}</li>`).join('')}</ul></section>`).join(''):'<p>Пока нет выполненных заданий. Начни с нужной темы — ответы сохранятся в этом браузере.</p>'}<a class="button-link" href="#">Выбрать тему</a>`;
     guardLinks(epoch,hash);
   }
   function renderBook() {

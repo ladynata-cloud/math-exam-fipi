@@ -30,6 +30,7 @@
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
+  html:has(#course-catalog:target){scroll-behavior:auto}
   @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
   body{
     margin:0;
@@ -243,22 +244,123 @@
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<script defer src="/books/ege/repeat/schedule.js"></script>
+<script defer src="/books/ege/repeat/entry.js"></script>
+<link rel="stylesheet" href="/assets/exam-entrances.css?v=20261217-art">
+<script defer src="/assets/exam-entrances.js?v=20261217-art"></script>
 </head>
 <body>
 <div class="sheet">
 
   <header>
-    <p><a href="/">← На главную MathExam</a></p>
-    <p class="eyebrow">Подготовка к ЕГЭ · 2027</p>
-    <h1>Профильный <span class="mark">ЕГЭ<svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8 Q 12 2, 24 8 T 46 8 T 68 8 T 90 8 T 114 7" fill="none" stroke="#C22F2A" stroke-width="3.4" stroke-linecap="round"/></svg></span> · математика</h1>
-    <p class="lede">Открой задачу и попробуй решить. Если трудно — нажми «Хочешь подсказку?». Объяснение появится рядом, а твоя работа останется на месте.</p>
+    <a class="exam-home" href="/">← На главную MathExam</a>
+    <div class="exam-intro">
+      <div class="exam-copy">
+        <p class="exam-level">Математика · 2027 · Бесплатно</p>
+        <h1>Профильный ЕГЭ</h1>
+        <p class="exam-lead">В первой части разбери трудный шаг с подсказкой. Во второй запиши решение и сверь его с критериями.</p>
+        <div class="exam-actions">
+          <a href="#course-catalog">Каталог курса · №1–19</a>
+          <a href="start/index.html#calm">Продолжить подготовку</a>
+        </div>
+        <nav class="exam-routes" aria-label="Быстрые входы">
+          <a href="/books/ege/profile.html">Занятия по книге · №1–19</a>
+          <a href="part-two/index.html">Развёрнутые решения · №13–19</a>
+          <a href="/trainers/ege-methods.html">Оценка плюс пример · №19</a>
+        </nav>
+        <div id="jan-ege-2027" hidden style="margin-top:12px"><a style="color:#125743;font:600 16px/1.45 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px" href="/lessons/january-2027/">Профильный ЕГЭ · январские интенсивы · 4 400 ₽ за курс →</a></div>
+        <script>if (Date.now() < Date.parse('2027-01-04T15:00:00+07:00')) document.getElementById('jan-ege-2027').hidden = false;</script>
+      </div>
+    <exam-experiment data-model="sine" role="group" aria-labelledby="sample-title">
+      <div class="sample-heading">
+        <p>№13 · Тригонометрия</p>
+        <h2 id="sample-title">У каких углов одинаковый синус?</h2>
+      </div>
+      <svg viewBox="0 0 520 260" role="img" aria-label="Два радиуса единичной окружности. Их концы лежат на одной высоте. Углы отсчитываются от правого горизонтального луча против часовой стрелки.">
+        <defs>
+          <linearGradient id="dial-rim" x1=".1" y1="0" x2=".85" y2="1">
+            <stop stop-color="#a5552b"/><stop offset=".14" stop-color="#fffac2"/>
+            <stop offset=".32" stop-color="#e39a47"/><stop offset=".52" stop-color="#91401e"/>
+            <stop offset=".73" stop-color="#ffcd72"/><stop offset=".84" stop-color="#fff5b1"/>
+            <stop offset="1" stop-color="#9a4424"/>
+          </linearGradient>
+          <radialGradient id="dial-face" cx=".42" cy=".39" r=".64">
+            <stop stop-color="#265481"/><stop offset=".72" stop-color="#102446"/><stop offset="1" stop-color="#060f26"/>
+          </radialGradient>
+          <linearGradient id="dial-reflection" x2=".22" y2="1">
+            <stop stop-color="#bdefff" stop-opacity=".27"/><stop offset="1" stop-color="#acd6ff" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="dial-aura">
+            <stop stop-color="#fff"/><stop offset=".32" stop-color="#94caff" stop-opacity=".45"/>
+            <stop offset="1" stop-color="#6fa3ff" stop-opacity="0"/>
+          </radialGradient>
+          <g id="dial-spark">
+            <circle r="11" fill="url(#dial-aura)"/>
+            <path d="M0-8Q.45-.5 5 0 .45.5 0 8-.45.5-5 0-.45-.5 0-8" fill="#fff9dc"/>
+          </g>
+          <g id="dial-needle">
+            <path d="M0-4 66-2.5 65-7 89 0 65 7 66 2.5 0 4Z" stroke="#0a1d33" stroke-width="1.5"/>
+            <path d="M0 0 86 0 67-5 68-1.6 0-3Z" fill="#fffce3" opacity=".8"/>
+            <circle cx="89" r="9" fill-opacity=".23"/>
+            <circle cx="89" r="5.4" stroke="#082542" stroke-width="1.6"/>
+            <circle cx="89" r="2.5" fill="#fffde3"/>
+          </g>
+        </defs>
+        <g aria-hidden="true">
+          <use class="scene-spark" href="#dial-spark" x="54" y="36" style="--delay:-.7s"/>
+          <use class="scene-spark" href="#dial-spark" x="118" y="143" style="--delay:-1.9s"/>
+          <use class="scene-spark" href="#dial-spark" x="408" y="62" style="--delay:-1.2s"/>
+          <use class="scene-spark" href="#dial-spark" x="478" y="95" style="--delay:-.3s"/>
+        </g>
+        <g transform="translate(260 130)">
+          <circle cy="4" r="119" fill="#070d24" opacity=".65"/>
+          <circle r="118" fill="url(#dial-rim)" stroke="#613521" stroke-width="2"/>
+          <circle r="116" fill="none" stroke="#ffecad" stroke-width="1.5"/>
+          <circle r="111" fill="#10213d" stroke="#62341b" stroke-width="2"/>
+          <!-- The scale has one tick per 5 degrees and a larger tick per 30 degrees. -->
+          <g fill="none" stroke="#ffd088">
+            <circle r="109" stroke-width="1"/>
+            <circle r="103" pathLength="72" stroke-dasharray=".18 .82" stroke-dashoffset=".09" stroke-width="6"/>
+            <circle r="101" pathLength="12" stroke-dasharray=".056 .944" stroke-dashoffset=".028" stroke-width="12"/>
+          </g>
+          <circle r="94" fill="url(#dial-face)" stroke="url(#dial-rim)" stroke-width="3"/>
+          <path d="M-87 19A89 89 0 0 1 76-46Q19 18-87 19" fill="url(#dial-reflection)"/>
+          <circle r="89" fill="none" stroke="#ffedc3" stroke-width="2"/>
+          <path data-projection d="M0 0L-77.08-44.5H77.08Z" fill="#76e4ff" opacity=".15"/>
+          <path d="M-96 0H96m-96 96V-96" stroke="#b8d5f2" stroke-width="1.6" opacity=".86"/>
+          <path data-height d="M-77.08-44.5H77.08" stroke="#fffbea" stroke-width="2.4" stroke-dasharray="5 3" fill="none"/>
+          <path data-square d="M0-35.5H9v-9" fill="none" stroke="#fffbea" stroke-width="2"/>
+          <g data-hand transform="rotate(-30)" fill="#ffb239"><use href="#dial-needle"/></g>
+          <g data-hand transform="rotate(-150)" fill="#5af1ed"><use href="#dial-needle"/></g>
+          <circle r="10" fill="url(#dial-rim)" stroke="#071729" stroke-width="2"/>
+          <circle r="5.5" fill="#133862" stroke="#ffecaf" stroke-width="1.6"/>
+          <circle cx="-1.4" cy="-1.5" r="2" fill="#9ce6ff"/>
+          <g text-anchor="middle" font-size="22" font-family="system-ui" font-weight="700">
+            <text data-angle x="36" y="41" fill="#ffd177">30°</text>
+            <text data-angle x="-36" y="41" fill="#7bfffa">150°</text>
+          </g>
+        </g>
+      </svg>
+      <div class="sample-reading">sin 30° = sin 150°</div>
+      <div class="sample-controls" hidden>
+        <button type="button">Показать</button>
+        <label>Поверни стрелки <input type="range" min="0" max="90" value="30"></label>
+      </div>
+      <details class="sample-tip">
+        <summary>Подсказка к рисунку</summary>
+        <p>Синус угла — это вторая координата точки на единичной окружности. Сравни высоты концов стрелок.</p>
+      </details>
+      <a class="sample-open" href="/exam-lab/profile13.html">Решить sin(3x) = cos x <span aria-hidden="true">→</span></a>
+    </exam-experiment>
+    </div>
     <p class="facts">По спецификации ФИПИ 2027: 19 заданий, первая часть №1–12 и вторая часть №13–19. Максимум — 32 первичных балла.</p>
-    <nav aria-label="Быстрые входы">
-      <a class="pill method-entry" href="/trainers/ege-methods.html">Оценка плюс пример · №19</a>
-      <a class="pill" href="#profile-2027">Все 19 номеров</a>
-      <a class="pill" href="#legacy-course">Курс и тренажёры 2026</a>
-      <a class="pill" href="trigonometry/index.html">Курс тригонометрии</a>
-      <a class="pill" href="atanasyan-10-11/index.html">Атанасян 10–11</a>
+    <nav class="exam-library" aria-label="Отдельные темы и материалы">
+      <a href="/books/ege/repeat/?level=profile">Повторить три темы</a>
+      <a href="trigonometry/index.html">Курс тригонометрии</a>
+      <a href="atanasyan-10-11/index.html">Атанасян 10–11</a>
+      <a href="/ege-profil/space-methods/">№14 · Векторы и координаты в пространстве</a>
+      <a href="/books/ege/profile-19.html">№19 · Синие и красные карточки</a>
+      <a href="#legacy-course">Курс и тренажёры 2026</a>
     </nav>
   </header>
 
@@ -287,7 +389,7 @@
       <span class="profile-clock-topic" aria-hidden="true"></span>
       <a class="profile-clock-topic-alphabets" href="/ege-profil/azbuka-metodov/" hidden></a>
       <a href="/trainers/ege-methods.html">Оценка плюс пример · №19</a>
-      <a href="#profile-2027">Все темы списком ↓</a>
+      <a href="#course-catalog">Все темы списком ↓</a>
     </div>
     <div class="profile-clock-alphabet-panel">
       <a class="profile-clock-alphabet-title" href="/ege-profil/azbuka-metodov/">Основы и методы</a>
@@ -304,6 +406,8 @@
     <p><a class="btn" href="start/index.html#calm">Продолжить первую часть →</a> <a class="btn" href="part-two/index.html">Вторая часть: задания №13–19 →</a></p>
     <p><a class="btn" href="exam/full-exam.html?edition=2027">Написать пробный ЕГЭ-2027</a></p>
     <p><a class="btn" href="atanasyan-10-11/index.html">Атанасян 10–11: отдельный курс к стереометрии №14 →</a></p>
+    <h2 id="course-catalog" tabindex="-1" style="scroll-margin-top:80px">Каталог курса · №1–19</h2>
+    <p><a data-mixed="profile" href="/books/ege/repeat/?level=profile" style="font-weight:700;text-decoration:underline;text-underline-offset:3px">Три задачи из разных тем</a></p>
     <nav class="first-three-links" aria-label="Первые три задания профильного ЕГЭ">
       <a class="first-three-link" data-exam-number="1" href="start/index.html#fipi/2027/1"><strong>1. Планиметрия</strong><span>Углы, стороны и площади. Нужные линии видны на чертеже.</span></a>
       <a class="first-three-link" data-exam-number="2" href="start/index.html#fipi/2027/2"><strong>2. Векторы с нуля</strong><span>Стрелки, сложение и другие действия на чертеже. Затем задачи ЕГЭ.</span></a>
@@ -382,7 +486,7 @@
   <details class="legacy-course" id="legacy-course" open><summary>Ранее созданные курсы, тренажёры и варианты</summary>
   <section id="start" aria-labelledby="start-h">
     <h2 id="start-h">Сохранённый маршрут · формат 2026</h2><p class="section-note">Подборка и шкала перевода баллов в пробном экзамене сохранены для 2026 года. Нумерация 1–19 совпадает с ФИПИ 2027; шкала 2026 не является прогнозом тестового балла за ЕГЭ 2027.</p>
-    <p class="facts" id="legacy-facts">19 тренажёров в сохранённой подборке 2026 · 281 задача стереометрии в 3D и 7 «Развёрток» · финансовая математика: 14 задач, 11 схем</p>
+    <p class="facts" id="legacy-facts">20 тренажёров в сохранённой подборке 2026 · 281 задача стереометрии в 3D и 7 «Развёрток» · финансовая математика: 14 задач, 11 схем</p>
     <ol class="route-steps" id="routeSteps">
       <li data-step="1"><b>Диагностика.</b> Напишите <a href="exam/full-exam.html" target="_blank" rel="noopener">пробный экзамен</a> — можно решить только первую часть и завершить досрочно. Он покажет, какие линии проседают, и заполнит журнал ошибок.</li>
       <li data-step="2"><b>Первая часть до автоматизма.</b> В формате 2026 задания 1–12 — это 12 первичных баллов. Шкала конкретного года не является прогнозом баллов за ЕГЭ 2027. Пройдите зачёты в тренажёрах первой части: серия без промахов важнее количества решённого.</li>
@@ -460,7 +564,7 @@
       </li>
       <li class="line"><span class="num">15</span>
         <div><div class="line-name">Неравенство</div><div class="line-proto">рациональные, показательные, логарифмические, комбинированные</div></div>
-        <div class="line-links"><a class="pill" target="_blank" rel="noopener" href="trainers/interval-method.html">1 · Метод интервалов</a><a class="pill" target="_blank" rel="noopener" href="trainers/inequalities.html">2 · Курс по неравенствам</a><a class="pill" target="_blank" rel="noopener" href="trainers/inequalities.html#m8">3 · Рационализация</a><a class="ghostlink" target="_blank" rel="noopener" href="exam/variant.html?m=15">вариант</a></div>
+        <div class="line-links"><a class="pill" target="_blank" rel="noopener" href="trainers/interval-method.html">1 · Метод интервалов</a><a class="pill" target="_blank" rel="noopener" href="trainers/inequalities.html">2 · Курс по неравенствам</a><a class="pill" target="_blank" rel="noopener" href="trainers/inequalities.html#m8">3 · Рационализация</a><a class="pill" target="_blank" rel="noopener" href="trainers/racionalizaciya-68.html">Практика · 68 задач</a><a class="ghostlink" target="_blank" rel="noopener" href="exam/variant.html?m=15">вариант</a></div>
       </li>
       <li class="line"><span class="num">16</span>
         <div><div class="line-name">Финансовая математика</div><div class="line-proto">кредиты, вклады, платежи, нестандартные схемы</div></div>
@@ -582,7 +686,7 @@
         <p>Как заменить логарифмическое неравенство на рациональное: знак log<sub>a</sub>b — это знак (a−1)(b−1). С нуля и до выбора верной замены.</p>
         <p class="meta">продвинутый приём · разобран модулем 9 курса неравенств — ссылка открывает его сразу</p>
         <div class="progress" data-progress="none"></div>
-        <p class="open"><a class="btn" target="_blank" rel="noopener" href="trainers/inequalities.html#m8">Открыть</a></p>
+        <p class="open"><a class="btn" target="_blank" rel="noopener" href="trainers/inequalities.html#m8">Открыть</a> <a class="btn" target="_blank" rel="noopener" href="trainers/racionalizaciya-68.html">Практика · 68 задач</a></p>
       </article>
 
       <article class="card">

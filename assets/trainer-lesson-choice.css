@@ -111,3 +111,40 @@
 
 .trainer-entry-examples .trainer-skill-gif { margin: 0; }
 @media print { .trainer-entry-examples { display: none; } }
+
+/* Keep the first book exercise in view. Only these standalone pages have the
+   entry bar. The regular return links and practice controls stay in place. */
+[data-oge-book-entry] + main.page .hero > .back[href="../index.html"] {display:none}
+[data-oge-book-entry] + main.page .hero h1 {margin:0 0 12px}
+[data-oge-book-entry] + main.page #rounding-options {margin-top:0}
+[data-oge-book-entry] + main.page .digit small {overflow-wrap:anywhere}
+[data-oge-book-entry] + div.wrap > header {padding-block:0;margin-block:0}
+[data-oge-book-entry] + div.wrap > header h1 {margin:0 0 12px!important}
+@media (max-width:600px) {
+  [data-oge-book-entry] + main.estimate-page {padding-top:0}
+  [data-oge-book-entry] + main.estimate-page > header h1 {margin:6px 0;font-size:22px}
+  [data-oge-book-entry] + main.estimate-page .estimate-modes {margin:6px 0;gap:6px}
+  [data-oge-book-entry] + main.estimate-page .estimate-modes a {
+    flex:1;min-width:0;min-height:44px;font-size:17px;line-height:1.3;text-align:center
+  }
+  [data-oge-book-entry] + main.estimate-page #view-practice {margin-top:12px}
+  [data-oge-book-entry] + main.estimate-page #estimate-count {margin:0 0 6px}
+  [data-oge-book-entry] + main.estimate-page #estimate-answer {width:120px;font-size:17px}
+  [data-oge-book-entry] + main.estimate-page #estimate-check {font-size:17px;padding-inline:10px}
+  [data-oge-book-entry] + main.estimate-page #estimate-task {font-size:20px;line-height:1.35}
+  [data-oge-book-entry] + main.estimate-page #estimate-prompt {margin-top:10px;line-height:1.45}
+}
+[data-oge-book-entry] + header.site {padding-block:10px}
+[data-oge-book-entry] + header.site + main.wrap {padding-top:6px}
+[data-oge-book-entry] ~ main.wrap #m4 > .card {margin-top:0;padding-top:12px}
+[data-oge-book-entry] ~ main.wrap #m4 :is(#m4-title,#m4-heading,#m4-taskline,#m4-hint) {margin-bottom:8px}
+@media(max-width:420px) {
+  /* Leave room for the full quadratic formula and the original topic label. */
+  [data-oge-book-entry] + header.site h1 {font-size:17px}
+  [data-oge-book-entry] ~ main.wrap #m4-heading {font-size:20px;line-height:1.25}
+  [data-oge-book-entry] ~ main.wrap #m4-taskline {font-size:17px;line-height:1.35}
+  [data-oge-book-entry] + main.estimate-page > header h1 {font-size:20px}
+  [data-oge-book-entry] + main.estimate-page #estimate-task {font-size:18px;margin-bottom:8px}
+  [data-oge-book-entry] + main.estimate-page #estimate-prompt {font-size:18px;line-height:1.35}
+  [data-oge-book-entry] + main.estimate-page .estimate-answer-row {margin-top:10px;gap:8px}
+}

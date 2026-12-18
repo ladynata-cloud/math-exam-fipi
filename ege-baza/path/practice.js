@@ -6,6 +6,21 @@ const factories={},catalog=[];
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
 const fraction=(a,b)=>{const g=gcd(a,b);return b/g===1?String(a/g):`${a/g}/${b/g}`;};
 const rotate=(a,s)=>a.slice(s%a.length).concat(a.slice(0,s%a.length));
+// A reproducible Fisher–Yates permutation with a distinct stream per
+// matching family. Adjacent exam slots must not share a cyclic answer key.
+function matchingOrder(seed,stream,original){
+ if(original)return rotate([0,1,2,3],seed);
+ let state=seed^stream;
+ const order=[0,1,2,3];
+ for(let i=3;i>0;i--){
+  state=(state+0x9e3779b9)|0;
+  let x=Math.imul(state^(state>>>16),0x21f0aaad);
+  x=Math.imul(x^(x>>>15),0x735a2d97);
+  const j=((x^(x>>>15))>>>0)%(i+1);
+  [order[i],order[j]]=[order[j],order[i]];
+ }
+ return order;
+}
 function add(id,pos,title,idea,gap,page,make){const m={id:'practice-'+id,pos,title,idea,gap,sourcePage:page,expanded:true};catalog.push(m);factories[m.id]=make;}
 function make(q,answer,ss,ref,p,extra={}){return {q,answer,steps:ss,reference:ref,params:p,model:{kind:'plan'},...extra};}
 const table=(headers,rows)=>({kind:'table',headers,rows});
@@ -21,7 +36,7 @@ add('change',1,'Покупка и сдача','Стоимость равна ц�
 add('afford',1,'На сколько покупок хватит денег','Частично купить билет нельзя. При ограниченном бюджете оставляем целое число покупок.','division',4,k=>{let n=4+k%12,price=35+5*(k%7),money=n*price+price-5;return make(`Билет стоит ${price} рублей. Сколько билетов можно купить на ${money} рублей?`,n,steps(['Сколько стоят '+n+' билетов?',n*price,'Проверяем целое количество.'],['Сколько останется рублей?',money-n*price,'Остатка не хватает на следующий билет.'],['Сколько билетов можно купить?',n,'Округление вниз: нельзя потратить больше имеющейся суммы.']),'afford',{money,price});});
 add('transport',1,'Места для всех пассажиров','При подсчёте транспорта учитывай всех людей. Неполный последний автобус всё равно нужен.','division',4,k=>{let seats=18+2*(k%7),adults=3+k%4,children=seats*(2+k%5)-adults+1;return make(`Нужно перевезти ${children} детей и ${adults} взрослых. В автобусе ${seats} пассажирских мест. Какое наименьшее число автобусов потребуется?`,Math.ceil((children+adults)/seats),steps(['Всего пассажиров?',children+adults,'Взрослые тоже занимают места.'],['Наименьшее число автобусов?',Math.ceil((children+adults)/seats),'Если после деления остался хотя бы один пассажир, нужен ещё автобус.']),'transport',{seats,adults,children});});
 
-add('units-match',2,'Соотнести величину и единицу','Сначала оцени порядок величины, затем сравни единицы. Миллиметры и метры отличаются в тысячу раз.','units',5,k=>{let labels=['Толщина листа бумаги','Высота письменного стола','Длина железнодорожного вагона','Глубина океанской впадины'],values=['0,1 мм','75 см','24 м','11 км'],order=rotate([0,1,2,3],k),choices=order.map(i=>values[i]),answer=values.map(v=>choices.indexOf(v)+1).join('');return make('Установи соответствие. Запиши четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Это малая доля миллиметра.','Высота стола меньше метра.','В вагоне помещается много рядов мест.','Здесь расстояние измеряется километрами.']).steps,'units-match',{order},{answerKind:'match',labels,choices});});
+add('units-match',2,'Соотнести величину и единицу','Сначала оцени порядок величины, затем сравни единицы. Миллиметры и метры отличаются в тысячу раз.','units',5,(k,original=false)=>{let labels=['Толщина листа бумаги','Высота письменного стола','Длина железнодорожного вагона','Глубина океанской впадины'],values=['0,1 мм','75 см','24 м','11 км'],order=matchingOrder(k,0x27d4eb2d,original),choices=order.map(i=>values[i]),answer=values.map(v=>choices.indexOf(v)+1).join('');return make('Установи соответствие. Запиши четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Это малая доля миллиметра.','Высота стола меньше метра.','В вагоне помещается много рядов мест.','Здесь расстояние измеряется километрами.']).steps,'units-match',{order},{answerKind:'match',labels,choices});});
 add('time',2,'Часы, минуты и секунды','В одном часе 60 минут, а не 100. Десятичная часть часа — доля от 60 минут.','units',5,k=>{let h=1+k%4,m=5*(1+k%11);return make(`Фильм длится ${h} ч ${m} мин. Сколько всего минут длится фильм?`,60*h+m,steps(['Переведи часы в минуты.',60*h,'Каждый час содержит 60 минут.'],['Прибавь оставшиеся минуты.',60*h+m,'Складываем величины в одинаковых единицах.']),'time',{h,m});});
 add('area-units',2,'Перевод единиц площади','В 1 м² помещается 100·100 квадратных сантиметров. Для площади коэффициент длины нужно возвести в квадрат.','units',5,k=>{let a=2+k%19;return make(`Площадь листа равна ${F(a/10)} м². Сколько это квадратных сантиметров?`,a*1000,steps(['Сколько сантиметров в метре?',100,'Это перевод длины.'],['Сколько см² в 1 м²?',10000,'100 рядов по 100 квадратов.'],['Площадь листа в см²?',a*1000,'Умножь число квадратных метров на 10 000.']),'area-units',{a});});
 
@@ -41,6 +56,54 @@ add('luggage',6,'Отбор по нескольким ограничениям',
 add('rental',6,'Аренда плюс расход топлива','Расход на 100 км сначала пересчитывают на всю поездку. Затем прибавляют аренду.','proportion',8,k=>{let km=100*(2+k%6),rows=[['А',7,68,4500],['Б',10,72,4000],['В',12,55,4300]],cost=rows.map(r=>km/100*r[1]*r[2]+r[3]);return make(`Поездка длится сутки, длина маршрута ${km} км. Найди наименьшую сумму аренды и топлива.`,Math.min(...cost),steps(...rows.map((r,i)=>[`Итого для машины ${r[0]}?`,cost[i],'Расстояние/100 · расход · цена топлива + аренда.']),['Минимальная стоимость?',Math.min(...cost),'Сравни полные расходы.']),'rental',{km,rows},{display:table(['Машина','Л/100 км','Цена литра, ₽','Аренда, ₽'],rows),model:{kind:'data-read'}});});
 
 add('graph-match',7,'Соотнести участки графика и изменение','Отделяй высоту графика от изменения. На одинаковых промежутках больший подъём означает больший рост.','signs',8,k=>{let b=10+2*(k%9),values=[b,b+2,b-2,b-2,b+4],labels=['А: от 0 до 1','Б: от 1 до 2','В: от 2 до 3','Г: от 3 до 4'],concepts=['Небольшой рост','Убывание','Без изменения','Наибольший рост'],order=rotate([0,1,2,3],k),choices=order.map(i=>concepts[i]),answer=concepts.map(v=>choices.indexOf(v)+1).join('');return make('Соотнеси каждый промежуток с характеристикой графика. В ответе — четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Конечное значение больше начального на 2.','Конечное значение меньше начального.','Значения совпадают и отрезок горизонтален.','Подъём 6 — самый большой.']).steps,'graph-match',{values,order},{answerKind:'match',labels,choices,display:{kind:'graph',values,labels:['0','1','2','3','4'],yLabel:'Значение'},model:{kind:'data-read'}});});
+// The exam, managed assignments and older drafts still use the original seed above.
+// Personal practice has four questions, 24 orders of the intervals and two scales.
+function intervalOrder(index) {
+ const pool=[0,1,2,3], out=[];
+ while(pool.length){
+  const pos=index%pool.length;
+  index=Math.floor(index/pool.length);
+  out.push(pool.splice(pos,1)[0]);
+ }
+ return out;
+}
+D.graphMatchPractice=function(seed=1){
+ const k=Math.abs(Math.trunc(seed))%192, mode=(k+1)%4, variant=Math.floor(k/4)%24, scale=1+Math.floor(k/96);
+ const hours=mode===3?2:1, times=[0,1,2,3,4].map(i=>String(i*hours));
+ const changes=[
+  [1,3,-2,0],[-1,-3,2,0],[1,-2,3,-4],[-2,1,-3,3]
+ ][mode].map(v=>v*scale);
+ const descriptions=[
+  ['Меньший из двух подъёмов','Больший из двух подъёмов','Уровень понизился','Уровень не менялся'],
+  ['Меньший из двух спадов','Больший из двух спадов','Уровень повысился','Уровень не менялся']
+ ][mode] || changes.map(v=>(v>0?'Подъём':'Спад')+' на '+Math.abs(v)+' см'+(hours===2?' за час':''));
+ const letters=['А','Б','В','Г'], labels=letters.map((letter,i)=>letter+': от '+times[i]+' до '+times[i+1]+' ч');
+ const segments=intervalOrder((variant*7+(mode===3?2:mode)*5+scale*11)%24);
+ const slots=intervalOrder((variant*11+mode*7+scale*5)%24);
+ const values=[24+((k*7)%13)], order=[];
+ segments.forEach((s,i)=>{
+  values.push(values[i]+changes[s]*hours);
+  order[slots[i]]=s;
+ });
+ const choices=order.map(s=>descriptions[s]), answer=slots.map(n=>n+1).join('');
+ const why=segments.map((s,i)=>{
+  const change=changes[s]*hours;
+  const diff=values[i+1]+' − '+values[i]+' = '+(change<0?'−':'')+Math.abs(change)+' см.';
+  const compared=mode<2&&s<2?' Сравни '+Math.abs(change)+' см и '+Math.abs(changes[1-s])+' см.':'';
+  const speed=hours===2?' За один час уровень менялся на '+Math.abs(change)+' : 2 = '+Math.abs(changes[s])+' см.':'';
+  return diff+compared+speed+' '+descriptions[s]+'.';
+ });
+ const rows=seq('',labels,choices,answer,why).steps;
+ rows.forEach(row=>{row.strict=true;});
+ const q=(hours===2?'Каждый участок длится два часа. Сравни изменения уровня воды за один час.':'Сравни изменения уровня воды на четырёх участках.')+
+  ' Используй каждую характеристику один раз. Запиши четыре цифры в порядке А, Б, В, Г.';
+ return make(q,answer,rows,'graph-match',{values,order,hours},{
+  id:'practice-graph-match',pos:7,seed,strict:true,answerKind:'match',labels,choices,
+  display:{kind:'graph',values,labels:times,yLabel:'Уровень воды, см',intervals:letters},
+  model:{kind:'data-read'}
+ });
+};
+
 add('graph-slope',7,'Наклон прямой по двум точкам','Изменение y делится на изменение x. Знак показывает направление изменения.','signs',9,k=>{let x1=1,x2=3+k%3,y1=2+k%4,slope=(k%7)-3,y2=y1+slope*(x2-x1);return make(`Прямая проходит через точки (${x1}; ${y1}) и (${x2}; ${y2}). Найди её угловой коэффициент.`,slope,steps(['Изменение y?',y2-y1,'Конечная ордината минус начальная.'],['Изменение x?',x2-x1,'Разность абсцисс в том же порядке.'],['Угловой коэффициент?',slope,'Дели изменение y на изменение x.']),'graph-slope',{x1,x2,y1,y2},{display:{kind:'graph',values:[y1,y2],labels:[String(x1),String(x2)],yLabel:'y'},model:{kind:'data-read'}});});
 
 add('logic-order',8,'Что обязательно следует из сравнения','Цепочка A>B>C позволяет сравнить A и C. Если между величинами нет связи, нельзя домысливать её.','logic',10,k=>{let names=rotate(['Аня','Борис','Вера','Глеб'],k),[a,b,c,d]=names,claims=[`${a} выше, чем ${c}.`,`${c} ниже всех остальных.`,`${d} выше, чем ${a}.`,`${b} и ${d} одного роста.`],truth=[true,true,false,false],order=rotate([0,1,2,3],k+1),choices=order.map(i=>claims[i]),answer=order.flatMap((v,i)=>truth[v]?[i+1]:[]).join('');return make(`${a} выше, чем ${b}; ${b} выше, чем ${c}; ${d} выше, чем ${c}. Выбери утверждения, которые обязательно верны. Запиши их номера.`,answer,steps(...order.map((v,i)=>[`Утверждение ${i+1} обязательно верно? 1 — да, 0 — нет.`,truth[v]?1:0,truth[v]?'Это следует из цепочки сравнений.':'Условия не устанавливают такую связь. Возможны разные примеры.'])),'logic-order',{truth,order},{answerKind:'multi',choices,model:{kind:'statements'}});});
@@ -71,15 +134,33 @@ add('pour',11,'Переливание: радиус и уровень','Объё
 add('joined-surface',11,'Поверхность склеенных тел','После склеивания две соприкасающиеся грани становятся внутренними и не входят во внешнюю поверхность.','units',12,k=>{let a=2+k%9;return make(`Два одинаковых куба с ребром ${a} см склеили целыми гранями. Найди площадь поверхности полученного тела в см².`,10*a*a,steps(['Площадь грани одного куба?',a*a,'Грань — квадрат.'],['Сколько квадратов от граней исходных кубов осталось снаружи?',10,'У двух кубов было 12 квадратов; два склеенных квадрата оказались внутри. У полученного параллелепипеда 6 граней, четыре из них состоят из двух таких квадратов.'],['Внешняя площадь?',10*a*a,'Сложи площади открытых частей поверхности.']),'joined-surface',{a},{model:{kind:'solid',body:'box',a:2*a,b:a,h:a}});});
 add('faces',11,'Считать внешние грани','Грань — плоская часть поверхности. Общую грань склеенных тел снаружи не видно.','logic',12,k=>{const cube=k%2===0,n=cube?4:3;return make(`К основанию ${cube?'прямоугольного параллелепипеда':'треугольной призмы'} приклеили ${cube?'четырёхугольную':'треугольную'} пирамиду; основания полностью совпали. Никакие соседние внешние грани не лежат в одной плоскости. Сколько внешних граней у тела?`,2*n+1,steps(['Граней у исходной призмы?',n+2,'Два основания и по одной боковой грани на сторону основания.'],['Граней у пирамиды?',n+1,'Одно основание и треугольные боковые грани.'],['Всего внешних граней после склеивания?',2*n+1,'Вычти две совпавшие внутренние грани.']),'faces',{n});});
 
-add('right-ratio',12,'Синус и косинус в прямоугольном треугольнике','Гипотенуза лежит против прямого угла. Косинус — прилежащий катет, делённый на гипотенузу.','fraction',13,k=>{
- const s=1+k%9, a=3*s, b=4*s, c=5*s, ask=k%2;
+add('right-ratio',12,'Синус и косинус в прямоугольном треугольнике','Гипотенуза лежит напротив прямого угла. Для синуса раздели противолежащий катет на гипотенузу, для косинуса — прилежащий катет на гипотенузу.','fraction',13,k=>{
+ const s=1+k%9;
+ return rightRatio(3*s,4*s,5*s,k%2);
+});
+// A new personal attempt changes the shape and the requested ratio. The
+// unversioned task above remains the source for exams and issued assignments.
+const ratioForms=[
+ [24,7,25,0],[3,4,5,1],[7,24,25,0],[4,3,5,1],
+ [7,24,25,1],[3,4,5,0],[24,7,25,1],[4,3,5,0]
+];
+D.rightRatioPractice=function(seed=1){
+ const k=Math.abs(Math.trunc(seed)), [a,b,c,ask]=ratioForms[k%ratioForms.length];
+ const s=1+Math.floor(k/ratioForms.length)%5;
+ const task=rightRatio(a*s,b*s,c*s,ask);
+ for(const step of task.steps)step.strict=true;
+ return {...task,id:'practice-right-ratio',pos:12,seed,strict:true};
+};
+D.rightRatioPractice.count=5*ratioForms.length;
+
+function rightRatio(a,b,c,ask){
  const fn=ask?'sin':'cos', leg=ask?'BC':'AC', length=ask?b:a;
  return make(`В прямоугольном треугольнике ABC угол C прямой, AC=${a}, BC=${b}, AB=${c}. Найди ${fn} A.`,length/c,steps(
   ['Чему равна длина гипотенузы?',c,'Гипотенуза лежит напротив прямого угла C. Найди на чертеже длину AB.'],
   [ask?'Чему равна длина катета, лежащего напротив угла A?':'Чему равна длина катета, прилежащего к углу A?',length,ask?'Напротив угла A лежит BC. Введи длину BC.':'Угол A образуют AB и AC. Из них катет — AC. Введи его длину.'],
   [`Чему равен ${fn} A?`,length/c,`${fn} A = ${leg}/AB. Раздели длину катета ${leg} (${length}) на длину гипотенузы AB (${c}).`]
  ),'right-ratio',{a,b,c,ask},{display:{kind:'triangle-label',a,b,c},model:{kind:'triangle',a,b}});
-});
+}
 add('triangle-angle',12,'Углы треугольника','Сумма внутренних углов треугольника равна 180°.','add',13,k=>{let a=30+5*(k%8),b=40+5*(k%6);return make(`Два угла треугольника равны ${a}° и ${b}°. Найди третий угол.`,180-a-b,steps(['Сумма известных углов?',a+b,'Складываем углы внутри треугольника.'],['Третий угол?',180-a-b,'Вычитаем из 180°.']),'triangle-angle',{a,b});});
 add('parallelogram',12,'Площадь через высоту','Высота должна быть проведена именно к выбранному основанию.','fraction',13,k=>{let a=5+k%9,h=3+k%7;return make(`Основание параллелограмма равно ${a}, высота к нему — ${h}. Найди площадь.`,a*h,steps(['Какая высота соответствует основанию?',h,'Берём указанную перпендикулярную высоту.'],['Площадь?',a*h,'S=a·h.']),'parallelogram',{a,h},{display:{kind:'polygon',points:[[0,0],[a,0],[a+2,h],[2,h]],grid:true},model:{kind:'polygon-build'}});});
 add('diameter-chord',12,'Треугольник на диаметре','Угол, опирающийся на диаметр, прямой. Поэтому диаметр становится гипотенузой.','powers',12,k=>{let s=1+k%9,r=5*s,chord=6*s;return make(`AB — диаметр окружности радиуса ${r}. Точка C на окружности, AC=${chord}. Найди BC.`,8*s,steps(['Чему равен диаметр AB?',2*r,`AB = 2 · ${r} = ${2*r}.`],['Найди BC² в треугольнике ABC.',64*s*s,`AB — гипотенуза. BC² = AB² − AC² = ${2*r}² − ${chord}² = ${64*s*s}.`],['Какова длина хорды BC?',8*s,`BC = √${64*s*s} = ${8*s}.`]),'diameter-chord',{r,chord});});
@@ -132,8 +213,8 @@ add('log-equation',17,'Логарифмическое уравнение','Пе�
 add('exponential-equation',17,'Показательное уравнение','Для одного основания, положительного и не равного 1, равные степени имеют равные показатели.','equations',14,k=>{let a=2+k%4,b=1+k%7,p=b+2+k%5;return make(`Реши ${a}^(x+${b})=${a**p}.`,p-b,steps(['Показатель степени справа при основании '+a+'?',p,'Представь правую часть как степень того же основания.'],['Значение x?',p-b,'Приравняй показатели и вычти '+b+'.']),'exponential-equation',{a,b,p});});
 add('rational-equation',17,'Дробное уравнение и запрет нуля','Знаменатель не может равняться нулю. Проверка ограничения нужна до и после преобразования.','equations',14,k=>{let a=1+k%6,b=2+k%7,c=2+k%5,num=b*c;return make(`Реши ${num}/(x−${a})=${b}.`,a+c,steps(['Какое значение x запрещено?',a,'При нём знаменатель равен нулю.'],['Чему равен знаменатель?',c,'Числитель раздели на правую часть.'],['Корень уравнения?',a+c,'Прибавь '+a+'; полученный корень не равен запрещённому.']),'rational-equation',{a,b,num});});
 
-add('number-match',18,'Числа на оси: корни и логарифмы','Сравнивай корни с квадратами целых чисел, логарифмы — со степенями основания.','powers',15,k=>{let shift=k%3,values=[1.5+shift,Math.sqrt((3+shift)**2+1),4+shift,Math.log2(2**(5+shift)+1)],names=[F(1.5+shift),`√${(3+shift)**2+1}`,String(4+shift),`log_2(${2**(5+shift)+1})`],order=rotate([0,1,2,3],k),choices=order.map(i=>names[i]),answer=names.map(v=>choices.indexOf(v)+1).join('');return make('На оси точки А, Б, В, Г идут слева направо. Соотнеси каждую точку с числом. Запиши четыре цифры в порядке точек.',answer,seq('', ['А','Б','В','Г'],choices,answer,['Полтора с указанным сдвигом.','Корень чуть больше '+(3+shift)+'.','Это целое число.','Логарифм чуть больше '+(5+shift)+'.']).steps,'number-match',{values,order},{answerKind:'match',labels:['А','Б','В','Г'],choices,display:{kind:'numberline',values,names:['А','Б','В','Г']},model:{kind:'data-read'}});});
-add('inequality-match',18,'Сопоставить неравенства и промежутки','При умножении на отрицательное число знак меняется. Для дроби отмечай нули и запрещённые точки.','signs',15,k=>{let a=1+k%4,b=a+4,labels=[`А: x−${a}>0`,`Б: −2x>−${2*b}`,`В: (x−${a})(x−${b})<0`,`Г: (x−${a})/(x−${b})>0`],values=[`x>${a}`,`x<${b}`,`${a}<x<${b}`,`x<${a} или x>${b}`],order=rotate([0,1,2,3],k),choices=order.map(i=>values[i]),answer=values.map(v=>choices.indexOf(v)+1).join('');return make('Соотнеси неравенства с множествами решений. Запиши четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Перенеси постоянное слагаемое.','При делении на −2 знак разворачивается.','Произведение отрицательно между различными корнями.','Дробь положительна снаружи корней; знаменатель не равен нулю.']).steps,'inequality-match',{a,b,order},{answerKind:'match',labels,choices,model:{kind:'interval-signs',a,b}});});
+add('number-match',18,'Числа на оси: корни и логарифмы','Сравнивай корни с квадратами целых чисел, логарифмы — со степенями основания.','powers',15,(k,original=false)=>{let shift=k%3,values=[1.5+shift,Math.sqrt((3+shift)**2+1),4+shift,Math.log2(2**(5+shift)+1)],names=[F(1.5+shift),`√${(3+shift)**2+1}`,String(4+shift),`log_2(${2**(5+shift)+1})`],order=matchingOrder(k,0x165667b1,original),choices=order.map(i=>names[i]),answer=names.map(v=>choices.indexOf(v)+1).join('');return make('На оси точки А, Б, В, Г идут слева направо. Соотнеси каждую точку с числом. Запиши четыре цифры в порядке точек.',answer,seq('', ['А','Б','В','Г'],choices,answer,['Полтора с указанным сдвигом.','Корень чуть больше '+(3+shift)+'.','Это целое число.','Логарифм чуть больше '+(5+shift)+'.']).steps,'number-match',{values,order},{answerKind:'match',labels:['А','Б','В','Г'],choices,display:{kind:'numberline',values,names:['А','Б','В','Г']},model:{kind:'data-read'}});});
+add('inequality-match',18,'Сопоставить неравенства и промежутки','При умножении на отрицательное число знак меняется. Для дроби отмечай нули и запрещённые точки.','signs',15,(k,original=false)=>{let a=1+k%4,b=a+4,labels=[`А: x−${a}>0`,`Б: −2x>−${2*b}`,`В: (x−${a})(x−${b})<0`,`Г: (x−${a})/(x−${b})>0`],values=[`x>${a}`,`x<${b}`,`${a}<x<${b}`,`x<${a} или x>${b}`],order=matchingOrder(k,0x85ebca77,original),choices=order.map(i=>values[i]),answer=values.map(v=>choices.indexOf(v)+1).join('');return make('Соотнеси неравенства с множествами решений. Запиши четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Перенеси постоянное слагаемое.','При делении на −2 знак разворачивается.','Произведение отрицательно между различными корнями.','Дробь положительна снаружи корней; знаменатель не равен нулю.']).steps,'inequality-match',{a,b,order},{answerKind:'match',labels,choices,model:{kind:'interval-signs',a,b}});});
 
 add('digits-multiple',19,'Число по признакам делимости','Одновременно проверяй длину записи, разрешённые цифры, их различие и делимость. Подходящий ответ может быть не один.','divisibility',15,k=>{let divisor=k%2?45:15,solutions=[];for(let n=1000;n<10000;n++){let s=String(n);if(n%divisor===0&&new Set(s).size===4&&[...s].every(c=>+c%2===0))solutions.push(s);}return make(`Найди четырёхзначное число, кратное ${divisor}, все цифры которого различны и чётны. Укажи любое такое число.`,solutions[0],steps(['Последняя цифра?',0,'Кратность 5 требует 0 или 5; из них чётный только 0.'],['На какое число должна делиться сумма цифр?',divisor===45?9:3,'Применяем признак делимости на 9 или на 3.'],['Введи подходящее четырёхзначное число.',solutions[0],'Проверь все ограничения.']),'digits-multiple',{divisor},{answerKind:'solutions',solutions,model:{kind:'digit-work'}});});
 add('digits-product',19,'Делимость и произведение цифр','Разложи произведение на цифры. Затем переставь их так, чтобы выполнялись признаки делимости.','divisibility',15,k=>{let target=[10,24,40,64][k%4],solutions=[];for(let n=1000;n<10000;n++){let s=String(n);if(n%12===0&&[...s].reduce((a,c)=>a*+c,1)===target)solutions.push(s);}return make(`Найди четырёхзначное число, кратное 12, произведение цифр которого равно ${target}. Укажи любой подходящий ответ.`,solutions[0],steps(['На какое число, кроме 3, проверяем делимость?',4,'3 и 4 взаимно просты и дают произведение 12.'],['Введи найденное число.',solutions[0],'Сумма цифр кратна 3, последние две цифры образуют число, кратное 4; проверь произведение.']),'digits-product',{target},{answerKind:'solutions',solutions,model:{kind:'digit-work'}});});
@@ -279,10 +360,52 @@ catalog.at(-1).trainingOnly = true;
 
 D.meta.push(...catalog);
 D.F=F;
-D.task=function(id,seed=1){if(!factories[id])return oldTask(id,seed);let t=factories[id](Math.abs(Math.trunc(seed)));Object.assign(t,{id,seed,pos:catalog.find(m=>m.id===id).pos,strict:true});for(const step of t.steps)step.strict=true;
+D.revisedFamily=id=>['probability','motion','mixtures','practice-units-match','practice-number-match','practice-inequality-match'].includes(id);
+D.replayTask=(id,seed,version)=>version===2||!D.revisedFamily(id)?D.task(id,seed):makePractice(id,seed,true);
+D.task=(id,seed=1)=>makePractice(id,seed,false);
+function makePractice(id,seed,original){
+ if(!factories[id])return (original?D.originalTask:oldTask)(id,seed);
+ let t=factories[id](Math.abs(Math.trunc(seed)),original);Object.assign(t,{id,seed,pos:catalog.find(m=>m.id===id).pos,strict:true});for(const step of t.steps)step.strict=true;
  if(t.answerKind==='solutions'){const last=t.steps[t.steps.length-1];last.answerKind='solutions';last.solutions=t.solutions;}
- return t;};
-D.correct=function(t,value){let s=String(value??'').trim();if(t.answerKind==='solutions')return /^\d+$/.test(s)&&t.solutions.includes(s);if(t.answerKind==='match')return /^\d{4}$/.test(s)&&s===String(t.a??t.answer);if(t.answerKind==='multi')return /^\d+$/.test(s)&&new Set(s).size===s.length&&[...s].sort().join('')===[...String(t.a??t.answer)].sort().join('');if(typeof t.a==='string'){let x=D.parse(value),a=D.parse(t.a);return x!==null&&a!==null&&Math.abs(x-a)<1e-8*Math.max(1,Math.abs(a));}if(t.strict){const x=D.parse(value),a=t.a??t.answer;return x!==null&&Number.isFinite(a)&&Math.abs(x-a)<1e-8;}return oldCorrect(t,value);};
+ return t;
+}
+
+// New arithmetic assignments opt in. An archived assignment must still accept its saved answers.
+function rationalParts(input){
+ const s=String(input??'').trim().replaceAll('−','-').replaceAll(',','.');
+ if(!s || s.length>80)return null;
+ const mixed=s.match(/^([+-]?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+ if(mixed){
+  const [,sign,w,n,d]=mixed;
+  if(BigInt(n)>=BigInt(d))return null;
+  return [(sign==='-'?-1n:1n)*(BigInt(w)*BigInt(d)+BigInt(n)),BigInt(d)];
+ }
+ const parts=s.split('/');
+ if(parts.length>2)return null;
+ function decimal(token){
+  token=token.trim();
+  if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(token))return null;
+  return [BigInt(token.replace('.','')),10n**BigInt(token.split('.')[1]?.length||0)];
+ }
+ const a=decimal(parts[0]),b=decimal(parts[1]??'1');
+ if(!a || !b || b[0]===0n)return null;
+ return [a[0]*b[1],a[1]*b[0]];
+}
+D.rationalParts=rationalParts;
+function exactMatch(item,value){
+ const a=rationalParts(item.a),b=rationalParts(value);
+ if(!a||!b||a[0]*b[1]!==a[1]*b[0])return false;
+ if(item.form==='decimal')return !String(value).includes('/');
+ if(item.form==='reduced'){
+  if(!/^[+−-]?\d+(?:\s*\/\s*\d+)?$/.test(String(value).trim()))return false;
+  let n=b[0]<0n?-b[0]:b[0],d=b[1];
+  while(d){[n,d]=[d,n%d];}
+  return n===1n;
+ }
+ return true;
+}
+
+D.correct=function(t,value){if(t.exactValue)return exactMatch(t,value);let s=String(value??'').trim();if(t.answerKind==='solutions')return /^\d+$/.test(s)&&t.solutions.includes(s);if(t.answerKind==='match')return /^\d{4}$/.test(s)&&s===String(t.a??t.answer);if(t.answerKind==='multi')return /^\d+$/.test(s)&&new Set(s).size===s.length&&[...s].sort().join('')===[...String(t.a??t.answer)].sort().join('');if(typeof t.a==='string'){let x=D.parse(value),a=D.parse(t.a);return x!==null&&a!==null&&Math.abs(x-a)<1e-8*Math.max(1,Math.abs(a));}if(t.strict){const x=D.parse(value),a=t.a??t.answer;return x!==null&&Number.isFinite(a)&&Math.abs(x-a)<1e-8;}return oldCorrect(t,value);};
 const task21PracticeIds = catalog.filter(item => item.pos === 21 && item.trainingOnly).map(item => item.id);
 // The prior version validates every lesson ID. Keep the new practice rows in
 // the same save, outside its lesson list, so rollback can read the old work.

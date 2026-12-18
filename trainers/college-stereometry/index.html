@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Восемь занятий по стереометрии для колледжа с интерактивными чертежами, проверкой ответов и домашними заданиями. От точек и плоскостей до тел вращения.">
-  <title>Стереометрия для колледжа · Восемь уроков | MathExam</title>
+  <meta name="description" content="Десять занятий по стереометрии для колледжа с интерактивными чертежами, проверкой ответов и домашними заданиями. От точек и плоскостей до тел вращения и векторов в пространстве.">
+  <title>Стереометрия для колледжа · Десять уроков | MathExam</title>
   <link rel="canonical" href="https://mathexam.space/trainers/college-stereometry/">
   <link rel="stylesheet" href="pyramids/lesson.css?v=1">
   <style>
@@ -19,6 +19,10 @@
     .course-card.latest { background: #e5f4ec; border-color: #9ebfb2; }
     @media (max-width: 850px) { .course-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 520px) { .course-list { grid-template-columns: 1fr; gap: 8px; } .course-card { padding: 12px; } }
+    .full-course { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; padding:16px; margin:0 0 18px; background:#e5f4ec; border:1px solid #a3c8b7; border-radius:14px; }
+    .full-course a { display:inline-flex; min-height:44px; align-items:center; color:#14584a; font-weight:650; }
+    .full-course .launch { background:#125e52; color:#fff; padding:10px 16px; border-radius:10px; text-decoration:none; }
+    .full-course .launch:hover { background:#0a4b41; }
   </style>
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
@@ -34,8 +38,14 @@
   <main class="wrap">
     <div class="intro course-intro">
       <h1>Стереометрия для колледжа</h1>
-      <p>Восемь занятий с интерактивными чертежами, разбором с преподавателем и домашней работой.</p>
+      <p>Десять занятий с интерактивными чертежами, разбором с преподавателем и домашней работой. <a href="course/#lesson-10-lab">Векторы в 3D</a></p>
     </div>
+    <nav class="full-course" aria-label="Единый тренажёр по стереометрии">
+      <a class="launch" href="course/">Все 10 уроков в одном тренажёре →</a>
+      <a href="course/#lesson-10">Векторы в пространстве</a>
+      <a href="course/#lesson-8">Тела вращения</a>
+      <a href="course/#lesson-8-homework">Домашняя работа к уроку 8</a>
+    </nav>
     <ol class="course-list">
       <li><a class="course-card" href="lessons/#lesson-1"><div><span class="eyebrow">Урок 1</span><h2>Основы стереометрии</h2></div><p>Точки, прямые, плоскости и первые доказательства.</p><span class="open" aria-hidden="true">Открыть →</span></a></li>
       <li><a class="course-card" href="lessons/#lesson-2"><div><span class="eyebrow">Урок 2</span><h2>Параллельные плоскости</h2></div><p>Признак параллельности и линии пересечения с третьей плоскостью.</p><span class="open" aria-hidden="true">Открыть →</span></a></li>
@@ -44,8 +54,16 @@
       <li><a class="course-card" href="lessons/#lesson-5"><div><span class="eyebrow">Урок 5</span><h2>Многогранники и призмы</h2></div><p>Грани, рёбра, сечения, развёртки и площадь поверхности призмы.</p><span class="open" aria-hidden="true">Открыть →</span></a></li>
       <li><a class="course-card" href="pyramids/"><div><span class="eyebrow">Урок 6</span><h2>Пирамиды и усечённые пирамиды</h2></div><p>Параллельное сечение, апофема, боковая площадь и задача №239.</p><span class="open" aria-hidden="true">Открыть →</span></a></li>
       <li><a class="course-card" href="polyhedra-sections/"><div><span class="eyebrow">Урок 7</span><h2>Правильные многогранники и сечения</h2></div><p>Сечения куба, призмы и тетраэдра, симметрия, 36 учебных карточек и домашняя работа.</p><span class="open" aria-hidden="true">Открыть →</span></a></li>
-      <li><a class="course-card latest" href="solids-of-revolution/"><div><span class="eyebrow">Урок 8</span><h2>Цилиндр, конус и усечённый конус</h2></div><p>Осевые сечения, развёртки, площади, объёмы, 31 задача и 12 домашних заданий.</p><span class="open" aria-hidden="true">Открыть →</span></a></li>
+      <li><a class="course-card" href="solids-of-revolution/"><div><span class="eyebrow">Урок 8</span><h2>Цилиндр, конус и усечённый конус</h2></div><p>Осевые сечения, развёртки, площади, объёмы, 31 задача и 12 домашних заданий.</p><span class="open" aria-hidden="true">Открыть →</span></a></li>
+      <li><a class="course-card latest" href="sphere/"><div><span class="eyebrow">Урок 9</span><h2>Шар и сфера</h2></div><p>Сечения шара, касательная плоскость, площадь сферы и объём шара. 6 интерактивных тренажёров, 24 задания.</p><span class="open" aria-hidden="true">Открыть →</span></a></li>
     </ol>
+    <section style="margin-top:14px" aria-label="Урок 10">
+      <a class="course-card latest" href="course/#lesson-10"><div><span class="eyebrow">Урок 10 · Аналитическая геометрия</span><h2>Векторы в пространстве</h2></div><p>Меняй координаты и вращай 3D-модель. От координат и длин до углов, площадей и объёмов. 27 разборов, 144 задачи по шагам и 9 заданий зачёта.</p><span class="open" aria-hidden="true">Открыть урок 10 →</span></a>
+      <p><a href="course/#lesson-10-homework">Домашняя работа к уроку 10</a></p>
+    </section>
+    <section style="margin-top:20px" aria-labelledby="vector-practicum"><h2 id="vector-practicum">Для занятий на доске</h2>
+      <a class="course-card" href="../college-vectors/"><div><span class="eyebrow">Колледж · отдельный практикум</span><h2>Векторы в пространстве</h2></div><p>90 пошаговых задач от координат до углов в кубе. Из них 18 на площади, высоты и объёмы. Ещё 9 задач в зачёте и 18 для работы в тетради.</p><span class="open" aria-hidden="true">Открыть практикум →</span></a>
+    </section>
     <footer class="footer"><a href="/">На главную</a><a href="../">Все тренажёры</a></footer>
   </main>
 </body>

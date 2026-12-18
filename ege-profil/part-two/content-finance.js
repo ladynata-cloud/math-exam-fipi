@@ -20,7 +20,7 @@ const lesson=(id,title,goal,theory,tasks)=>({
  id,exam:16,title,goal,theory,prerequisites,tasks:tasks.map((task,index)=>({...task,id:id+'-'+(index+1)}))
 });
 const result=(label,answer,prompt,steps,solution)=>({
- prompt,steps,final:[{label,answers:[answer],answerFormat:'number'}],
+ prompt,steps,finalHints:[steps.at(-1).hint],final:[{label,answers:[answer],answerFormat:'number'}],
  proof:{prompt:'Запишите календарь начислений, модель платежей и расчёт ответа.',criteria},
  solution
 });
@@ -59,13 +59,25 @@ function calendar({principal,phases,first,last,ask}){
  const finalLine=ask==='rate'
   ?'Из общей выплаты вычтем погашение основного долга: '+amount(paymentCents)+' − '+amount(principalCents)+' = '+amount(interestCents)+'. Поэтому ('+selected.map(row=>row.before).join(' + ')+') · r/100 = '+amount(interestCents)+'. Получаем r = '+wanted+'%.'
   :'Сумма процентов равна '+selected.map(row=>row.before+' · '+format(row.rate/100)).join(' + ')+' = '+amount(interestCents)+' '+money+'. '+(ask==='interest'?'Это искомая сумма.':'Общая выплата равна '+amount(principalCents)+' + '+amount(interestCents)+' = '+amount(paymentCents)+' '+money+'.');
+ const firstPhase=phases[0];
+ const firstHint=phases.length===1
+  ?`Разделите сумму кредита ${principal} на число месяцев ${n}. Проценты пока не учитывайте.`
+  :`Вычтите из ${principal} остаток ${firstPhase.end} и разделите разность на число платежей первого этапа (${firstPhase.count}).`;
+ const initialChange=`За ${firstPhase.count} мес. основной долг уменьшился с ${principal} до ${firstPhase.end} тыс. рублей. За один месяц он уменьшается на ${reductions[0]} тыс. рублей.`;
+ const balanceHint=first===1?'До первого начисления выплат ещё не было. Найдите в условии долг на дату выдачи кредита.'
+  :`Отметьте платёж №${first-1}. Какой долг остался сразу после него, до начисления процентов за месяц №${first}?`;
+ const lastHint=ask==='rate'
+  ?`Из суммы выплат ${amount(paymentCents)} вычтите снижение основного долга за тот же период. Какую долю от суммы начальных остатков составляют проценты? Ответ дайте в процентах.`
+  :ask==='interest'
+   ?`Сложите только проценты ${span}. Для каждого месяца умножайте долг до начисления на ставку этого месяца в долях единицы.`
+   :`К снижению долга ${span} прибавьте проценты за те же месяцы. Начисляйте их на остаток до платежа каждого месяца.`;
  return result(ask==='rate'?'Ставка, в процентах':'Сумма, тыс. рублей',wanted,prompt,[
   step('На сколько тысяч рублей уменьшается основной долг за первый месяц?',reductions[0],
-   'Разделите снижение остатка первого этапа на число платежей этого этапа.',balanceLine),
-  step('Каков остаток долга перед начислением в первом из нужных месяцев, в тысячах рублей?',selected[0].before,
-   'Возьмите остаток после предыдущего платежа. Для первого месяца это сумма кредита.',model+' '+details),
-  step(ask==='rate'?'Найдите ставку, в процентах.':'Вычислите требуемую сумму, в тысячах рублей.',wanted,
-   'Сначала выделите часть платежей, которая ушла на основной долг.',finalLine)
+   firstHint,initialChange),
+  step(`Каков остаток долга перед начислением за месяц №${first}, в тысячах рублей?`,selected[0].before,
+   balanceHint,model+' '+details),
+  step(ask==='rate'?'Найдите месячную ставку в процентах.':question,wanted,
+   lastHint,finalLine)
  ],[balanceLine,model,details,finalLine]);
 }
 
@@ -84,11 +96,11 @@ function principalFromSelectedPayments(){
  const finalLine='По условию '+amount(coefficientCents)+'d = '+amount(totalCents)+'. Отсюда d = '+share+' тыс. рублей. Сумма кредита равна '+months+' · '+share+' = '+principal+' тыс. рублей.';
  return result('Сумма, тыс. рублей',principal,prompt,[
   step('Сколько долей основного долга остаётся перед майским начислением?',weights[0],
-   'Отсчитайте расчётные месяцы от октября 2028 года. Из 18 долей уже погашены доли за все предыдущие месяцы.',calendarLine),
+   'Сосчитайте платежи с октября 2028 года по апрель 2029 года включительно. Вычтите их число из 18. Майский платёж ещё впереди.',calendarLine),
   step('Каким числом надо умножить долю основного долга, чтобы получить сумму шести нужных платежей?',coefficientCents/100,
-   'Сложите шесть единиц основного долга и 2% от числа долей, оставшихся перед каждым начислением.',paymentLine+' '+sumLine),
+   'Сложите числа непогашенных долей перед шестью начислениями. К шести долям основного долга добавьте 2% этой суммы.',paymentLine+' '+sumLine),
   step('Какую сумму взяли в кредит, в тысячах рублей?',principal,
-   'Найдите сначала одну долю, разделив сумму платежей на найденный коэффициент.',finalLine)
+   `Пусть d — ежемесячное погашение основного долга. Разделите ${amount(totalCents)} на коэффициент при d в сумме шести платежей. Сколько долей d в кредите?`,finalLine)
  ],[calendarLine,paymentLine,sumLine,finalLine]);
 }
 
@@ -97,10 +109,10 @@ function equalPayments({rate,base,ask}){
  const cents=(100+rate)**2*base;
  const prior=initial*(100+rate),interest=2*cents-initial*100;
  const asked={
-  payment:{answer:cents/100,sentence:'Вычислите величину одного платежа.'},
-  balance:{answer:after,sentence:'Каков остаток долга сразу после первого платежа?'},
-  interest:{answer:interest/100,sentence:'На сколько суммарные выплаты больше суммы кредита?'},
-  principal:{answer:initial,sentence:'Какую сумму банк первоначально выдал?'}
+  payment:{answer:cents/100,hint:'Обозначьте одинаковый платёж через P. Решите уравнение k(kS − P) = P, где S — сумма кредита, k — коэффициент начисления.',sentence:'Вычислите величину одного платежа.'},
+  balance:{answer:after,hint:'Пусть B — долг после первого платежа. Приравняйте первый платёж kS − B ко второму kB, где k — коэффициент начисления, S — сумма кредита.',sentence:'Каков остаток долга сразу после первого платежа?'},
+  interest:{answer:interest/100,hint:'Из равенства k(kS − P) = P найдите платёж P. Из двух платежей вычтите сумму кредита S. Здесь k — коэффициент начисления.',sentence:'На сколько суммарные выплаты больше суммы кредита?'},
+  principal:{answer:initial,hint:'К остатку после первого платежа прибавьте сам платёж. Чтобы вернуться к сумме кредита, разделите результат на коэффициент начисления.',sentence:'Какую сумму банк первоначально выдал?'}
  }[ask];
  const given=ask==='principal'?'Каждый платёж составляет '+amount(cents)+' '+money+'.':'Первоначальная сумма кредита равна '+initial+' '+money+'.';
  const prompt='<p>Кредит выдан на два года. В конце каждого года остаток сначала увеличивают на '+rate+'%, затем в тот же день вносят платёж. Размер обоих платежей одинаков. После второго платежа остаток равен нулю.</p><p>'+given+' <strong>'+asked.sentence+' Ответ дайте в тысячах рублей.</strong></p>';
@@ -112,13 +124,13 @@ function equalPayments({rate,base,ask}){
  const check='Перед первым платежом долг равен '+amount(prior)+'. После первого платежа остаётся '+amount(prior)+' − '+amount(cents)+' = '+after+'. После следующего начисления он равен '+amount(cents)+', поэтому ровно закрывается вторым платежом. Переплата 2P − S = '+amount(interest)+' '+money+'.';
  return result('Сумма, тыс. рублей',asked.answer,prompt,[
   step('Во сколько раз увеличивается долг перед каждым платежом?',Number(k.replace(',','.')),
-    'Увеличение на r% означает умножение на 1 + r/100.',description),
+    `Первоначальный долг примите за 100%. Прибавьте ${rate}% и переведите полученное число процентов в доли единицы.`,description),
   step(ask==='principal'?'Сколько тысяч рублей остаётся сразу после первого платежа?':'Сколько тысяч рублей должен заёмщик перед первым платежом?',
    ask==='principal'?after:prior/100,
-    ask==='principal'?'Перед последним платежом весь долг равен P. Разделите его на k.':'Умножьте первоначальный долг на коэффициент начисления.',
+    ask==='principal'?`Перед вторым платежом долг равен ${amount(cents)} тыс. рублей. Разделите эту сумму на коэффициент начисления.`:`Умножьте ${initial} на коэффициент начисления. Платёж пока не вычитайте.`,
    expression),
-  step('Найдите сумму, которую спрашивают в условии, в тысячах рублей.',asked.answer,
-   'Используйте уравнение для нулевого остатка после второго платежа.',calculation+' '+check)
+  step(asked.sentence+' Ответ дайте в тысячах рублей.',asked.answer,
+   asked.hint,calculation+' '+check)
  ],[description,expression,calculation,check]);
 }
 

@@ -6,7 +6,6 @@
   <title>GeoGebra Classic — треугольник с углом 142° | MathExam</title>
   <meta name="description" content="Найдите сумму двух углов, когда третий равен 142°. Передвиньте вершину, сравните углы и решите задачу с внешним углом. Исходный чертёж для GeoGebra Classic можно скачать.">
   <link rel="canonical" href="https://mathexam.space/ggb/15/">
-  <script defer src="../../GeoGebra/deployggb.js"></script>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; color: #152e34; background: #f5f8f7; font: 1.12rem/1.5 system-ui, sans-serif; }
@@ -15,7 +14,23 @@
     a:focus-visible, summary:focus-visible, input:focus-visible, button:focus-visible { outline: 3px solid #185bb0; outline-offset: 3px; }
     h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.17; margin: 1.1rem 0 .45rem; }
     p { margin: .55rem 0; }
-    article { margin: 1.15rem 0; padding: clamp(.85rem, 3vw, 1.5rem); border: 1px solid #cddcd7; border-radius: .75rem; background: white; }
+    article, #independent { margin: 1.15rem 0; padding: clamp(.85rem, 3vw, 1.5rem); border: 1px solid #cddcd7; border-radius: .75rem; background: white; }
+    #independent { scroll-margin-top: .8rem; }
+    #independent h2 { margin: 0; }
+    #transfer:focus-visible, #independent:focus-visible { outline: 3px solid #185bb0; }
+    .parts { display: grid; grid-template-columns: repeat(3, 1fr); margin: .6rem auto; max-width: 24rem; gap: .15rem; text-align: center; }
+    .parts span { background: #d6e9ee; padding: .25rem; }
+    .parts span:first-child { background: #f8e6d9; }
+    .parts strong:last-child { grid-column: span 2; }
+    #proof, #independent details { padding-block: .3rem; scroll-margin-bottom: 5rem; }
+    #independent summary { padding-block: .4rem; }
+    .crumbs { display:flex; flex-wrap:wrap; gap:.55rem 1.3rem; }
+    .next-step { display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; margin-block:1rem; }
+    .next-step a { display:inline-flex; align-items:center; min-height:44px; }
+    #transfer { border-top:1px solid #cddcd7; margin-top:1.2rem; }
+    #try-exterior, #try-alone { scroll-margin-bottom: 5rem; }
+    #try-exterior a, #try-alone a { display: inline-flex; align-items: center; min-height: 44px; }
+    #transfer .drawing { max-width:21rem; }
     .drawing { display: block; width: min(100%, 30rem); height: auto; margin: 0 auto .8rem; }
     .drawing text { font-family: system-ui, sans-serif; font-size: 15px; fill: #17333c; }
     .drawing .angle-label { fill: #9c3815; font-weight: 700; }
@@ -23,7 +38,7 @@
     input, button { font: inherit; border-radius: .4rem; padding: .4rem .7rem; }
     input { width: 6rem; border: 1px solid #657a7a; }
     button { border: 1px solid #15594e; background: #15594e; color: white; cursor: pointer; }
-    output { display: block; font-weight: 600; }
+    output { display: block; font-weight: 600; scroll-margin-bottom: 5rem; }
     .experiment { max-width: 34rem; margin: 1rem auto; padding: .75rem 1rem; border-left: .25rem solid #368472; background: #edf7f1; }
     .experiment input { display: block; width: 100%; min-height: 44px; padding: 0; }
     .experiment label { display: block; font-weight: 600; }
@@ -35,7 +50,10 @@
 </head>
 <body>
   <main>
-    <a href="../../">MathExam</a>
+    <nav class="crumbs" aria-label="К курсам">
+      <a href="../../">MathExam</a>
+      <a href="../../geometry-course/textbook/">Геометрия 7–9 по Атанасяну</a>
+    </nav>
     <h1>Как найти сумму двух углов треугольника?</h1>
     <p>В треугольнике <i>ABC</i> угол при вершине <i>B</i> равен 142°. Сколько градусов в сумме дают углы <i>A</i> и <i>C</i>?</p>
     <article aria-label="Задача по чертежу">
@@ -49,12 +67,6 @@
         <text x="321" y="40">A</text><text x="214" y="141">B</text><text id="label-c" x="40" y="139">C</text>
         <text class="angle-label" x="195" y="95">142°</text>
       </svg>
-      <div class="experiment" id="experiment" hidden>
-        <label for="side-length">Передвиньте точку C</label>
-        <input id="side-length" type="range" min="40" max="190" value="170" aria-describedby="angle-readings">
-        <output id="angle-readings" for="side-length"></output>
-        <p>Могут ли углы A и C стать равными? Объясните, почему при движении точки сумма остаётся прежней.</p>
-      </div>
       <form id="answer-form" hidden>
         <label for="answer">Сумма углов A и C в градусах</label>
         <div class="answer-row">
@@ -63,21 +75,72 @@
         </div>
         <output id="feedback" for="answer" aria-live="polite"></output>
       </form>
+      <p id="try-exterior" hidden><a href="#transfer">Перейти к внешнему углу</a></p>
+      <div class="experiment" id="experiment" hidden>
+        <label for="side-length">Передвиньте точку C</label>
+        <input id="side-length" type="range" min="40" max="190" value="170" aria-describedby="angle-readings">
+        <output id="angle-readings" for="side-length"></output>
+        <p>Могут ли углы A и C стать равными? Объясните, почему при движении точки сумма остаётся прежней.</p>
+      </div>
       <details>
         <summary>Показать решение</summary>
         <p>Три угла треугольника вместе дают 180°. Вычтем известный угол при B. На углы A и C остаётся <strong>180° − 142° = 38°</strong>.</p>
       </details>
-      <div id="transfer" hidden>
-        <h2>Теперь дан внешний угол</h2>
-        <p>Сторону AB продолжили за точку B. Получился внешний угол величиной 126°. Какова сумма внутренних углов при A и C?</p>
-        <form id="transfer-form">
+      <div id="transfer" tabindex="-1">
+        <h2>А если известен внешний угол?</h2>
+        <p>В другом треугольнике продолжили сторону <i>CB</i> за точку <i>B</i> до точки <i>D</i>. Внешний угол <i>ABD</i> равен 126°. Найдите сумму внутренних углов при <i>A</i> и <i>C</i>.</p>
+        <svg class="drawing" viewBox="0 0 300 155" role="img" aria-label="Новый треугольник ABC. Точки C, B и D лежат по порядку на одной прямой. Угол между лучами BA и BD равен 126 градусам.">
+          <path d="M30 125L144.169 34.390L210 125Z" fill="#eaf4ef" stroke="#255355" stroke-width="2"/>
+          <path d="M210 125H283" stroke="#255355" stroke-width="2"/>
+          <path d="M193.54 102.35A28 28 0 0 1 238 125" fill="none" stroke="#aa481e" stroke-width="2"/>
+          <circle cx="275" cy="125" r="3" fill="#255355"/>
+          <text x="140" y="26">A</text><text x="205" y="145">B</text>
+          <text x="22" y="145">C</text><text x="269" y="145">D</text>
+          <text class="angle-label" x="218" y="92">126°</text>
+        </svg>
+        <form id="transfer-form" hidden>
           <label for="transfer-answer">Сумма в градусах</label>
           <div class="answer-row"><input id="transfer-answer" inputmode="decimal" autocomplete="off"><button>Проверить</button></div>
           <output id="transfer-feedback" for="transfer-answer" aria-live="polite"></output>
         </form>
+        <p id="try-alone" hidden><a href="#independent">Решить самостоятельно</a></p>
       </div>
     </article>
-    <p><a href="../../geometry-course/trainers/ch4-p1-t1-angle-sum-lab.html">Исследовать сумму углов в другом треугольнике</a></p>
+    <details id="proof">
+      <summary>Как связаны внешний угол при B и углы A и C?</summary>
+      <p>Продлим сторону CB за B до точки D. Угол ABC и внешний угол ABD вместе дают 180°. Все три внутренних угла треугольника тоже дают 180°.</p>
+      <p>Вычтем из обеих сумм один и тот же угол ABC. От первой останется внешний угол ABD, от второй — углы A и C. Значит, <strong>∠ABD = ∠A + ∠C</strong>.</p>
+      <p>Например, если ∠ABD = 126°, то ∠ABC = 54°. Проверка даёт 180° − 54° = 126°.</p>
+    </details>
+    <nav class="next-step" aria-label="Продолжить занятие">
+      <a href="../../geometry-course/trainers/ch4-p1-t1-angle-sum-lab.html">Опыт с подвижной вершиной</a>
+      <a href="../../geometry-course/trainers/ch4-p1-t2-proof-angle-sum.html">Доказать, что сумма углов равна 180°</a>
+    </nav>
+    <section id="independent" aria-labelledby="independent-title" tabindex="-1">
+      <h2 id="independent-title">Самостоятельно</h2>
+      <p>В новом треугольнике ABC внешний угол при B равен <strong>117°</strong>. Угол C вдвое больше угла A. Чему равен угол A?</p>
+      <form id="solo-form" hidden>
+        <label for="solo-answer">Угол A в градусах</label>
+        <div class="answer-row"><input id="solo-answer" inputmode="decimal" autocomplete="off"><button>Проверить</button></div>
+        <output id="solo-feedback" for="solo-answer" aria-live="polite"></output>
+      </form>
+      <details id="solo-hint">
+        <summary>Подсказка с рисунком</summary>
+        <p>Примите угол A за одну часть. Сколько таких частей в угле C? А в сумме 117°?</p>
+        <div class="parts" role="img" aria-label="Угол A занимает одну часть, угол C — две такие же части. Вместе 117 градусов.">
+          <span>x</span><span>x</span><span>x</span><strong>∠A</strong><strong>∠C</strong>
+        </div>
+      </details>
+      <details id="solo-solution">
+        <summary>Сверить решение</summary>
+        <p>Внешний угол при B равен сумме углов A и C. Пусть ∠A = x, тогда ∠C = 2x. Получаем x + 2x = 117°, откуда <strong>∠A = 39°</strong>.</p>
+        <p>Проверка. Угол C равен 78°, угол B равен 180° − 117° = 63°. Сумма всех трёх углов равна 39° + 78° + 63° = 180°.</p>
+      </details>
+      <nav class="next-step" aria-label="После самостоятельной задачи">
+        <a href="../../oge/geometry/task-15-external-angle.html#practiceSection">ОГЭ №15. Выбрать углы на чертеже с внешним углом при C</a>
+        <a href="../../geometry-course/trainers/ch4-p1-t3-exterior-angle.html">Повторить тему «Внешний угол»</a>
+      </nav>
+    </section>
     <p><a href="../../15.ggb" download="15.ggb">Скачать чертёж для GeoGebra (.ggb)</a>. Откройте файл в GeoGebra Classic. Передвиньте точку C вдоль луча из B, оставив C и B разными точками. Проверьте, как меняется форма треугольника при том же угле B.</p>
     <div class="ggb-wrapper" id="ggb-wrapper" hidden>
       <div id="ggb-element" class="ggb-element"></div>
@@ -106,9 +169,37 @@
       readings.textContent = `С точностью до десятой градуса: ∠A = ${angleFormat.format(38 - angleC)}°, ∠C = ${angleFormat.format(angleC)}°.`;
     }
     sideLength.addEventListener("input", movePoint);
+    const transfer = document.getElementById("transfer");
+    transfer.hidden = location.hash !== "#transfer";
+    // Back after reloading #independent can target a still-hidden section.
+    window.addEventListener("hashchange", () => {
+      if (location.hash !== "#transfer" && location.hash !== "#independent") return;
+      const step = document.getElementById(location.hash.slice(1));
+      if (step === transfer) transfer.hidden = false;
+      step.focus({preventScroll: true});
+      step.scrollIntoView({block: "start"});
+    });
+    document.getElementById("transfer-form").hidden = false;
+    const tryExterior = document.getElementById("try-exterior");
+    const tryAlone = document.getElementById("try-alone");
+    // A pending result must not scroll the student back after a history jump.
+    function afterAnswer(callback) {
+      const submittedAt = location.hash;
+      requestAnimationFrame(() => {
+        if (location.hash === submittedAt) callback();
+      });
+    }
+    function showResult(feedback, next) {
+      afterAnswer(() => {
+        const end = next.hidden ? feedback : next;
+        if (end.getBoundingClientRect().bottom > innerHeight - 80) end.scrollIntoView({block: "end"});
+        else if (feedback.getBoundingClientRect().top < 0) feedback.scrollIntoView({block: "start"});
+      });
+    }
     form.hidden = false;
     form.addEventListener("submit", (event) => {
       event.preventDefault();
+      showResult(feedback, tryExterior);
       const value = inputNumber(answer);
       if (!Number.isFinite(value)) {
         feedback.textContent = "Введите одно число в градусах.";
@@ -119,7 +210,8 @@
         movePoint();
       }
       if (value === 38) {
-        document.getElementById("transfer").hidden = false;
+        transfer.hidden = false;
+        tryExterior.hidden = false;
         feedback.textContent = "Верно! 142° + 38° = 180°.";
       } else if (value === 19) {
         feedback.textContent = "Нужна сумма двух углов. Делить её пополам не требуется.";
@@ -127,19 +219,49 @@
         feedback.textContent = "Сумма всех трёх углов равна 180°. Вычтите угол при B и попробуйте ещё раз.";
       }
     });
-    answer.addEventListener("input", () => { feedback.textContent = ""; });
+    answer.addEventListener("input", () => { feedback.textContent = ""; tryExterior.hidden = true; });
 
     const transferAnswer = document.getElementById("transfer-answer");
     const transferFeedback = document.getElementById("transfer-feedback");
     document.getElementById("transfer-form").addEventListener("submit", (event) => {
       event.preventDefault();
+      showResult(transferFeedback, tryAlone);
       const value = inputNumber(transferAnswer);
+      tryAlone.hidden = value !== 126;
       if (!Number.isFinite(value)) transferFeedback.textContent = "Введите одно число в градусах.";
       else if (value === 126) transferFeedback.textContent = "Верно. Внутренний угол при B равен 54°, а на два других остаётся 126°.";
-      else if (value === 54) transferFeedback.textContent = "54° — внутренний угол при B. Сколько остаётся на A и C?";
-      else transferFeedback.textContent = "Найдите внутренний угол рядом с внешним. Затем используйте сумму трёх углов треугольника.";
+      else if (value === 54) transferFeedback.textContent = "54° — внутренний угол при B. Вычтите его из 180°, чтобы найти сумму углов A и C.";
+      else if (value === 38) transferFeedback.textContent = "В этом треугольнике другой угол при B. Сколько градусов нужно добавить к 126°, чтобы получить развёрнутый угол CBD?";
+      else transferFeedback.textContent = "Углы ABC и ABD вместе образуют развёрнутый угол. Сначала найдите внутренний угол ABC.";
     });
-    transferAnswer.addEventListener("input", () => { transferFeedback.textContent = ""; });
+    transferAnswer.addEventListener("input", () => {
+      transferFeedback.textContent = "";
+      tryAlone.hidden = true;
+    });
+
+    const soloForm = document.getElementById("solo-form");
+    for (const detail of document.querySelectorAll("#proof, #independent details")) {
+      detail.addEventListener("toggle", () => {
+        if (detail.open) detail.scrollIntoView({block: "nearest"});
+      });
+    }
+    const soloAnswer = document.getElementById("solo-answer");
+    const soloFeedback = document.getElementById("solo-feedback");
+    soloForm.hidden = false;
+    soloAnswer.addEventListener("input", () => { soloFeedback.textContent = ""; });
+    soloForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const angle = inputNumber(soloAnswer);
+      if (!Number.isFinite(angle)) soloFeedback.textContent = "Введите градусную меру угла A одним числом.";
+      else if (angle <= 0 || angle >= 180) soloFeedback.textContent = "Внутренний угол треугольника больше 0° и меньше 180°.";
+      else if (angle === 39) soloFeedback.textContent = "Верно! Удвоим 39° и получим 78°. Вместе они дают 117°.";
+      else if (angle === 63) soloFeedback.textContent = "Это внутренний угол B. Вспомните, какие два угла в сумме дают 117°.";
+      else if (angle === 78) soloFeedback.textContent = "Вы нашли больший угол C. Угол A вдвое меньше.";
+      else if (angle === 58.5) soloFeedback.textContent = "Вы разделили сумму поровну. Угол A занимает одну часть, а угол C — две.";
+      else if (angle === 117) soloFeedback.textContent = "117° — сумма углов A и C. Сколько равных частей в этой сумме?";
+      else soloFeedback.textContent = "Удвойте свой ответ, чтобы получить угол C. Сложите оба угла и сравните с 117°.";
+      afterAnswer(() => soloFeedback.scrollIntoView({block: "nearest"}));
+    });
 
     const offlineHosts = ["geogebra.org", "cdn.geogebra.org"];
     const warnIfRemote = (url) => {
@@ -164,6 +286,8 @@
       }
     }
 
+    // Use an applet only when the host already provides it. The published
+    // lesson and its downloadable construction work without a GeoGebra runtime.
     window.addEventListener("load", () => {
       if (typeof GGBApplet !== "function") return;
       const wrapper = document.getElementById("ggb-wrapper");
@@ -184,6 +308,7 @@
       }
     });
   </script>
-  <script defer src="/assets/assistant/home-link.js?v=20261110"></script>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </body>
 </html>

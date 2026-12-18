@@ -10,6 +10,7 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+from search_entry import before_search_entry
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from public_navigator_preservation import SNIPPET, restore_public_navigator
 
@@ -24,6 +25,7 @@ def sha(raw):
 
 def before_grade_routes(raw):
     """Restore the textbook entry that preceded the routes for grades 7–8."""
+    raw = before_search_entry(raw)
     if sha(raw) != '7a25c96d1dcdc869dc022a4f5bb7431abd1890cc2a7168a577a92ef19b2fda4b':
         return raw
 
@@ -63,6 +65,17 @@ def advanced8_binding_bytes(path):
     raw = path.read_bytes()
     if path.name == 'index.html':
         return historical_bytes(path, raw)
+    if path.parts[-2:] == ('assets', 'style.css'):
+        # This review used the compact header before a navigator panel was
+        # inserted between the course nav and the textbook.
+        style = json.loads(PATCH.read_text())['files']['assets/style.css']
+        if sha(raw) == style['afterSha256']:
+            selector = style['changes'][-1]
+            new, old = selector['after'].encode(), selector['before'].encode()
+            assert raw.count(new) == 1
+            raw = raw.replace(new, old, 1)
+            assert sha(raw) == 'b7f5ef3408a2cd8c0fe82ba33f5a3bddc076b6b7bd6dd5f5424f6f9406dedee5'
+        return raw
     if path.parts[-3:] == ('tools', 'geometry-textbook', 'advanced8_release.py'):
         gate = json.loads(PATCH.with_name('quantity-amendment.json').read_text())['releaseGate']
         if sha(raw) == gate['afterSha256']:

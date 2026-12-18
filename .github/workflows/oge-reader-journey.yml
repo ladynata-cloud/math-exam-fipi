@@ -1,0 +1,86 @@
+name: OGE book — reader journey
+on:
+  pull_request:
+    paths:
+      - 'oge/index.html'
+      - 'books/oge-links.html'
+      - 'books/oge-practice/index.html'
+      - 'b/oge26-2/**'
+      - 'assets/oge-book-geometry.*'
+      - 'assets/oge-reader-page.js'
+      - 'assets/assistant/navigator-widget.js'
+      - 'assets/assistant/planimetry.js'
+      - 'assets/assistant/widget.css'
+      - 'geometry-course/trainers/ch2-p1-t3-proof-sas.html'
+      - 'geometry-course/atlas/chords-tangent.html'
+      - 'geometry-course/atlas/inscribed.html'
+      - 'docs/reports/oge-published-20261118-links.json'
+      - 'tools/fixtures/oge25-exam-recovery.json'
+      - 'trainers/oge-course/index.html'
+      - 'trainers/oge-task11-graphs-trainer.html'
+      - 'trainers/oge-task20-equations.html'
+      - 'trainers/oge-task21-word-problems.html'
+      - 'trainers/oge-task24-proofs.html'
+      - 'trainers/oge-task25-geometry.html'
+      - 'trainers/rounding-stepwise.html'
+      - 'tools/oge-book-fallback.browser.cjs'
+      - 'tools/oge-book-next-question.browser.cjs'
+      - 'tools/oge-honest-results.browser.cjs'
+      - 'tools/oge-print-*.browser.cjs'
+      - 'tools/oge-reader-*.browser.cjs'
+      - 'tools/reader-*.browser.cjs'
+      - 'tools/oge24-proof-angles.browser.cjs'
+      - 'tools/oge25-exam-recovery.test.mjs'
+      - '.github/workflows/oge-reader-journey.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [routes, practice, exams]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.21.0'
+      - name: Install browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/reader" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/reader/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/reader/node_modules" >> "$GITHUB_ENV"
+      - name: Both editions, page lookup, direct URLs and returning to the course
+        if: matrix.group == 'routes'
+        run: |
+          node tools/oge-book-fallback.browser.cjs
+          node tools/oge-reader-edition.browser.cjs
+          node tools/oge-print-geometry.browser.cjs
+          node tools/oge-print-algebra.browser.cjs
+          node tools/oge-reader-course.browser.cjs
+          node tools/oge-print-return.browser.cjs
+          node tools/oge-reader-paths.browser.cjs
+      - name: Answers, targeted hints, file access and delayed practice
+        if: matrix.group == 'practice'
+        run: |
+          node tools/reader-practice.browser.cjs
+          node tools/reader-recall.browser.cjs
+          node tools/reader-practice-search.browser.cjs
+          node tools/reader-entry.browser.cjs
+          node tools/oge-reader-steps.browser.cjs
+      - name: Independent credit, alternate proof order and returning from reference
+        if: matrix.group == 'exams'
+        run: |
+          node --test tools/oge25-exam-recovery.test.mjs
+          node tools/oge-honest-results.browser.cjs
+          node tools/oge-book-next-question.browser.cjs
+          python3 -m http.server 8080 --bind 127.0.0.1 > "$RUNNER_TEMP/oge-reader-http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused --fail --silent --show-error -o /dev/null http://127.0.0.1:8080/trainers/oge-task24-proofs.html
+          node tools/oge24-proof-angles.browser.cjs

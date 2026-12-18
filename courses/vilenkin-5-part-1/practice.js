@@ -109,6 +109,53 @@ function generate(skill,level,seed){
  const solution=steps.map(s=>s.explain);solution.push(`Ответ: ${answer}${skill==='units'?' '+meta.to:''}.`);
  return {skill,level,seed,prompt,answer:String(answer),hint,steps,solution,meta,...(model?{model}:{})};
 }
+function arithmeticFeedback(task,raw){
+ const {skill,level,meta:m}=task,{a,b,c,q}=m;
+ if(skill==='divisibility')return b===3||b===9?'Сложи цифры числа '+m.n+'. Делится ли сумма на '+b+'?':'Посмотри на последнюю цифру числа '+m.n+'. Какими цифрами могут оканчиваться числа, кратные '+b+'?';
+ const v=Number(naturalInput(raw));
+ if(!Number.isSafeInteger(v))return 'Проверь число разрядов. Оцени порядок результата, прежде чем снова считать.';
+ if(skill==='divide'){
+  if(String(q).includes('0')&&v===Number(String(q).replace(/0/g,'')))return 'Проверь, все ли разряды есть в частном. Если даже одной группы по '+b+' нет, какую цифру запишешь в этом разряде?';
+  return 'Умножь свой ответ на '+b+'. Сравни с '+a+'. В какую сторону нужно изменить частное?';
+ }
+ if(skill==='table'){
+  if(m.reverse)return 'Подставь свой ответ на место окошка. Сколько получится, если взять по '+a+' столько раз?';
+  if(v===a+b)return 'Такова сумма двух чисел. Здесь нужно взять '+b+' групп по '+a+'.';
+  return 'Возьми на одну группу по '+a+' меньше. Сколько нужно добавить к этому произведению?';
+ }
+ if(skill==='remainder'){
+  if(v===q)return 'Это неполное частное. Вычисли, сколько осталось от '+a+' после выделения '+q+' групп по '+b+'.';
+  if(v>=b)return 'Остаток должен быть меньше '+b+'. Проверь, можно ли собрать ещё одну группу.';
+  return 'Вычти свой остаток из '+a+'. Должно получиться число, которое делится на '+b+' без остатка.';
+ }
+ if(skill==='order'){
+  if(level===1&&v===(a+b)*c)return 'Так получилось бы со скобками вокруг суммы. Какая пара чисел связана знаком умножения?';
+  if(level===2&&v===a+b*c)return 'Проверь, что нужно умножить на '+c+' по условию. Какую сумму объединяют скобки?';
+  if(level===3&&v===(a+b)*c)return 'Это значение произведения. Посмотри, какое частное нужно из него вычесть.';
+ }
+ if(skill==='power'){
+  if(level===3){
+   if(v===a**3||v===b*b)return 'Это значение одного слагаемого. Найди второе и вернись к знаку между ними.';
+   return 'Запиши куб первого числа в виде трёх множителей, а квадрат второго в виде двух. Как объединить результаты?';
+  }
+  if(m.exp===3&&v===a*a)return 'Это квадрат числа '+a+'. Сколько раз это число встречается множителем в кубе?';
+  return 'Запиши ряд из '+m.exp+' одинаковых множителей, каждый из которых равен '+a+'. Какое действие соединяет их?';
+ }
+ if(skill==='place'){
+  if(level===1&&v>9)return 'В одном разряде пишут одну цифру. Начни отсчёт разрядов с единиц справа.';
+  if(level===3&&v===m.thousands*100+m.tens*10+m.ones)return 'Проверь место сотен между тысячами и десятками. Как показать, что сотен нет?';
+  if(level===2&&v===Math.floor(m.n/10**m.p)%10)return 'Это цифра разряда. Сколько всего полных групп по '+10**m.p+' в числе '+m.n+'?';
+ }
+ if(skill==='units'&&(m.reverse?v>=a:v<=a))return 'Вспомни, какая единица крупнее. При переходе от '+m.from+' к '+m.to+' число должно '+(m.reverse?'уменьшиться.':'увеличиться.');
+ if(skill==='units'&&m.from.endsWith('²')&&m.to.endsWith('²'))return 'Найди, во сколько раз различаются единицы длины. Для площади учти этот множитель и по длине, и по ширине.';
+ if(skill==='units'&&m.from.endsWith('³')&&m.to.endsWith('³'))return 'Представь куб. Учти изменение по длине, по ширине и по высоте.';
+ if(skill==='multiply'&&level===3&&v===a*(b%10+Math.floor(b/10)))return 'Вторая строка относится к десяткам. С какого разряда нужно начать её запись?';
+ if(['add','subtract','multiply'].includes(skill)){
+  if(v%10!==Number(task.answer)%10)return 'Начни с единиц. Проверь последнюю цифру результата, учитывая действие и размен, если он нужен.';
+  return 'Последняя цифра верна. Сравни остальные разряды справа налево и проверь переносы или размен.';
+ }
+ return 'Пока не совпало. Проверь вычисление или разбери пример по шагам.';
+}
 function fresh(seed){return{seed,step:0,draft:'',stepDraft:'',help:false,hintVisible:false,stepOpen:false,stepHint:false,revealed:false,attempts:0,solved:false,result:null}}
 function initial(){return{version:1,active:{skill:'add',level:1},counter:(Date.now()%1000000000)>>>0,sessions:{},stats:{}}}
 function validateState(raw){
@@ -163,12 +210,12 @@ function render(shouldFocus=false){
  $('#arithmeticSkill').onchange=e=>{if(!current()||!ids.has(e.target.value))return;state.active.skill=e.target.value;render()};$('#arithmeticLevel').onchange=e=>{if(!current()||!integer(Number(e.target.value),1,3))return;state.active.level=Number(e.target.value);render()};
  const newTask=()=>{if(!current())return;let next,attempt=0;do{state.counter=(state.counter+1)>>>0;next=generate(skill,level,state.counter)}while(next.prompt===task.prompt&&++attempt<500);state.sessions[key]=fresh(state.counter);render(true)};$('#arithmeticNew').onclick=newTask;if($('#arithmeticFreshCheck'))$('#arithmeticFreshCheck').onclick=newTask;
  if(!st.solved){
-  const input=$('#arithmeticAnswer');input.oninput=()=>{if(!current())return;input.value=input.value.slice(0,80);st.draft=input.value;save()};
-  $('#arithmeticAnswerForm').onsubmit=e=>{e.preventDefault();if(!current()||st.solved)return;st.draft=input.value.slice(0,80);if(!valid(st.draft,task.answer))return;st.attempts=Math.min(1000000,st.attempts+1);if(equal(st.draft,task.answer)){st.solved=true;st.result=st.help?'assisted':st.attempts===1?'independent':'corrected';const stats=state.stats[skill]||(state.stats[skill]={independent:0,corrected:0,assisted:0});stats[st.result]=Math.min(1000000,stats[st.result]+1);save();render()}else{save();say('Пока не совпало. Проверь вычисление; можно открыть подсказку или разобрать пример по шагам.','error')}};
+  const input=$('#arithmeticAnswer');input.oninput=()=>{if(!current())return;input.value=input.value.slice(0,80);st.draft=input.value;say('');save()};
+  $('#arithmeticAnswerForm').onsubmit=e=>{e.preventDefault();if(!current()||st.solved)return;st.draft=input.value.slice(0,80);if(!valid(st.draft,task.answer))return;st.attempts=Math.min(1000000,st.attempts+1);if(equal(st.draft,task.answer)){st.solved=true;st.result=st.help?'assisted':st.attempts===1?'independent':'corrected';const stats=state.stats[skill]||(state.stats[skill]={independent:0,corrected:0,assisted:0});stats[st.result]=Math.min(1000000,stats[st.result]+1);save();render()}else{save();say(arithmeticFeedback(task,st.draft),'error')}};
   $('#arithmeticHint').onclick=()=>{if(!current())return;st.help=true;st.hintVisible=true;save();render()};$('#arithmeticSteps').onclick=()=>{if(!current())return;st.help=true;st.stepOpen=true;save();render()};
  }
  if(st.stepOpen&&st.step<task.steps.length){
-  const s=task.steps[st.step],index=st.step,input=$('#arithmeticStepAnswer');input.oninput=()=>{if(!current())return;input.value=input.value.slice(0,80);st.stepDraft=input.value;save()};
+  const s=task.steps[st.step],index=st.step,input=$('#arithmeticStepAnswer');input.oninput=()=>{if(!current())return;input.value=input.value.slice(0,80);st.stepDraft=input.value;say('');save()};
   const advance=()=>{if(!current()||st.step!==index)return;st.step++;st.stepDraft='';st.stepHint=false;st.revealed=false;save();render(true)};
   $('#arithmeticStepAnswerForm').onsubmit=e=>{e.preventDefault();if(!current()||st.step!==index)return;st.stepDraft=input.value.slice(0,80);if(!valid(st.stepDraft,s.answer))return;if(equal(st.stepDraft,s.answer))advance();else{save();say('Проверь именно это действие. Подсказка относится к текущему шагу.','error')}};
   $('#arithmeticStepHint').onclick=()=>{if(!current())return;st.stepHint=true;save();render()};$('#arithmeticReveal').onclick=()=>{if(!current())return;st.revealed=true;save();render()};if($('#arithmeticContinue'))$('#arithmeticContinue').onclick=advance;

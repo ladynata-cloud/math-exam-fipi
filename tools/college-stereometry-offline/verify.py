@@ -12,7 +12,7 @@ from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
 
-from build import DOWNLOAD_PATH, LESSON, PACKAGE, ROOT
+from build import DOWNLOAD_PATH, LESSON, PACKAGE, ROOT, SECTIONS_PDF, SECTIONS_ZIP
 
 
 def exercise(page, index):
@@ -88,6 +88,53 @@ def mobile(page, index):
             assert page.evaluate("document.documentElement.scrollWidth === innerWidth"), (width, stage)
 
 
+def exercise_sections(page, directory):
+    with ZipFile(SECTIONS_ZIP) as archive:
+        assert archive.testzip() is None
+        assert sorted(archive.namelist()) == ["Homework.pdf", "README.txt", "Trainer.html"]
+        archive.extractall(directory)
+    index = (directory / "Trainer.html").as_uri()
+    page.goto(index)
+    expect(page.locator("#research")).to_be_visible()
+    page.locator("#lab-n").press("End")
+    page.locator('[data-lab="prism-cut"]').click()
+    expect(page.locator("#lab-m")).to_have_value("0.5")
+    expect(page.locator("#lab-k")).to_have_value("0.5")
+    page.locator("#step-next").click()
+    expect(page.locator("#step-title")).to_contain_text("Соедини M и N")
+    page.locator('[data-tab="practice"]').click()
+    expect(page.locator("#task-title")).to_contain_text("Найди наклонную")
+    page.locator("#field-0").fill("12")
+    page.locator("#check-actions button").click()
+    expect(page.locator("#feedback")).to_contain_text("0 из 1")
+    page.locator("#hint-button").click()
+    expect(page.locator("#hints")).to_contain_text("прямой угол")
+    page.locator("#field-0").fill("13")
+    page.locator("#check-actions button").click()
+    expect(page.locator("#feedback")).to_contain_text("Все ответы верны")
+    page.reload()
+    expect(page.locator("#field-0")).to_have_value("13")
+    for width in (320, 390):
+        page.set_viewport_size({"width": width, "height": 850})
+        for tab in ("research", "practice", "rules", "homework"):
+            page.locator(f'[data-tab="{tab}"]').click()
+            expect(page.locator("#" + tab)).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth"), (width, tab)
+    expect(page.locator("#home-list li")).to_have_count(12)
+    link = page.locator("#homework a[download]")
+    expect(link).to_have_attribute("href", "./Homework.pdf")
+    assert (directory / "Homework.pdf").read_bytes() == SECTIONS_PDF.read_bytes()
+    # Chromium hands the local PDF to its download manager and aborts the
+    # corresponding navigation. Exercise that handoff on its own offline page.
+    download_page = page.context.new_page()
+    download_page.goto(index + "#homework")
+    with download_page.expect_download() as download:
+        download_page.locator("#homework a[download]").click()
+    assert download.value.suggested_filename == "Homework.pdf"
+    assert download.value.path().read_bytes() == SECTIONS_PDF.read_bytes()
+    download_page.close()
+
+
 def run(chromium):
     with TemporaryDirectory() as temp, sync_playwright() as playwright:
         directory = Path(temp) / "Урок 6"
@@ -132,6 +179,7 @@ def run(chromium):
         expect(page.locator("#answer-1")).to_have_value("624")
         expect(page.locator("#answer-1")).to_be_disabled()
         mobile(page, index)
+        exercise_sections(page, Path(temp) / "Урок 7")
         assert not (external or failed or errors), (external, failed, errors)
         offline.close()
 

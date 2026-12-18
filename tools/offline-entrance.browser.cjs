@@ -23,7 +23,36 @@ const extract = [
   '    target.write_bytes(data)'
 ].join('\n');
 
+// Build in a disposable workspace using the canonical source and manifest.
+// The builder resolves its inputs relative to its process working directory.
+function verifyRoundingBuild(dir) {
+  const entry = manifest.trainers.find(item => item.slug === 'rounding-stepwise');
+  const local = href => path.join(dir, href.slice(1));
+  for (const href of ['/downloads/trainers-manifest.json', entry.sourceHtml]) {
+    fs.mkdirSync(path.dirname(local(href)), {recursive:true});
+    fs.copyFileSync(disk(href), local(href));
+  }
+  execFileSync(process.execPath, [path.join(root,'scripts/build-trainer-downloads.mjs'), '--only=rounding-stepwise'], {cwd:dir});
+  for (const href of [entry.sourceHtml, entry.downloadHtml, entry.prompt]) {
+    assert.deepEqual(fs.readFileSync(local(href)), fs.readFileSync(disk(href)), href);
+  }
+  execFileSync('python3', ['-c', [
+    'import sys, pathlib, zipfile',
+    'html, prompt, *archives = map(pathlib.Path, sys.argv[1:])',
+    'for archive in archives:',
+    '    with zipfile.ZipFile(archive) as z:',
+    '        assert z.testzip() is None, archive',
+    '        assert sorted(z.namelist()) == sorted([html.name, prompt.name]), archive',
+    '        for item in (html, prompt): assert z.read(item.name) == item.read_bytes(), item'
+  ].join('\n'), disk(entry.downloadHtml), disk(entry.prompt), disk(entry.package), local(entry.package)]);
+  console.log('ROUNDING_BUILD_OK: page preserved, standalone and both ZIP members match');
+}
+
 async function rounding(page) {
+  const home = page.getByRole('link', { name: 'На главную' });
+  assert(await home.isVisible(), 'visible home link in the standalone trainer');
+  assert.equal(await home.getAttribute('href'), 'https://mathexam.space/');
+  assert.equal(await page.locator('script[src], link[rel="stylesheet"]').count(), 0);
   await page.locator('#rounding-options summary').click();
   await page.locator('#place').selectOption('1');
   const prompt = await page.locator('#prompt').innerText();
@@ -88,6 +117,7 @@ const scenarios={'rounding-stepwise':rounding,'simple-equations-stepwise':equati
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'math-offline-entrance-'));
   let browser;
   try {
+    verifyRoundingBuild(path.join(dir,'rounding-build'));
     browser=await chromium.launch({headless:true});
     for(const slug of slugs){
       const entry=manifest.trainers.find(e=>e.slug===slug);

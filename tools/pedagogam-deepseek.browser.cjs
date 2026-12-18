@@ -124,9 +124,106 @@ async function verifyDeepSeekCourse(browser,artifactDir){
     await p.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Текст выделен'));
     check(await p.locator('#a1 textarea').evaluate(e=>e.selectionStart===0&&e.selectionEnd===e.value.length),'Manual copy fallback selects whole prompt');
   }finally{await fallback.close();}
+  await verifyAuthorPaths(browser,origin,out);
   const result={result:'PASS',assertions,widths:visited,externalChat:'not invoked'};
   fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(result,null,2)+'\n');
   console.log('DEEPSEEK_COURSE_BROWSER '+JSON.stringify(result));
   return result;
 }
 module.exports={verifyDeepSeekCourse};
+
+async function verifyAuthorPaths(browser,origin,out){
+  const route='/pedagogam/deepseek/', key='mathexam-deepseek-workshop-v1';
+  for(const width of [320,390,768,1280]){
+    const context=await browser.newContext({viewport:{width,height:856},acceptDownloads:true,reducedMotion:'reduce'});
+    await context.grantPermissions(['clipboard-read','clipboard-write'],{origin});
+    const errors=[],outbound=[];
+    await context.route('**/*',req=>{
+      const url=new URL(req.request().url());
+      if(url.origin===origin)return req.continue();
+      outbound.push(url.origin);return req.abort();
+    });
+    const page=await context.newPage();
+    page.on('pageerror',err=>errors.push(String(err)));
+    const one=sel=>page.locator(sel);
+    const state=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'[]'),key);
+    const check=async id=>{
+      await page.waitForURL(origin+route+'#'+id);
+      await one('#'+id+'[open] summary').waitFor();
+      await one('#'+id+' [data-done]').check();
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'overflow '+id+' '+width);
+      await one('#'+id+' .next-step').click();
+    };
+    const compare=async id=>{
+      const href=await one('#'+id+' a[download][href$=".html"]').getAttribute('href');
+      const [download]=await Promise.all([
+        page.waitForEvent('download'),
+        one('#'+id+' button[data-source-text]').click()
+      ]);
+      assert.equal(download.suggestedFilename(),path.basename(href,'.html')+'.txt');
+      assert.deepEqual(fs.readFileSync(await download.path()),fs.readFileSync(path.join(process.cwd(),href.slice(1))));
+    };
+    try {
+      page.setDefaultTimeout(7000);
+      await page.goto(origin+route+'#start-b');
+      await one('#b1[open] summary').waitFor();
+      assert.deepEqual(await state(),[]);
+      await compare('b1');
+      await one('#path-b').click();
+      await check('b1');
+      await page.reload();
+      assert.equal(await one('#path-b').getAttribute('href'),'#b2');
+      assert.deepEqual(await state(),['b1']);
+      await compare('b2');
+      const prompt=await one('#p-b2').inputValue();
+      assert.ok(prompt.includes('9,95')&&prompt.includes('12,44'));
+      assert.ok(fs.readFileSync('pedagogam/deepseek/prompts.txt','utf8').includes(prompt));
+      for(const id of ['b3','b4']) {
+        const edit=await one('#p-'+id).inputValue();
+        assert.match(edit,/округлен/);
+        assert.ok(edit.includes('9,95')&&edit.includes('9,94'));
+        assert.ok(fs.readFileSync('pedagogam/deepseek/prompts.txt','utf8').includes(edit));
+      }
+      for(const id of ['b2','b3','b4','c1'])await check(id);
+      await page.waitForURL(origin+route+'#c2');
+      assert.equal(await one('#from-b').isVisible(),true);
+      assert.equal(await one('#from-a').isVisible(),false);
+      await one('#c2 [data-copy="student-message"]').click();
+      await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Инструкция скопирована'));
+      assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),await one('#student-message').textContent());
+      await one('#c2 [data-done]').check();
+      assert.match(await one('#c2 [data-path-note]').textContent(),/Путь Б пройден/);
+      assert.match(await one('#count-b').textContent(),/6 из 6/);
+      assert.match(await one('#count-a').textContent(),/2 из 6/);
+      assert.deepEqual(await state(),['b1','b2','b3','b4','c1','c2']);
+      await one('#c2 a[href="#choose-path"]').click();
+      await page.screenshot({path:path.join(out,'author-path-'+width+'.png')});
+      await one('#path-a').click();
+      await one('#a1[open] summary').waitFor();
+      await compare('a1');
+      for(const id of ['a1','a2','a3','a4'])await check(id);
+      await page.waitForURL(origin+route+'#c1');
+      await page.waitForFunction(()=>!document.querySelector('#from-a').hidden);
+      assert.match(await one('#c1 [data-path-note]').textContent(),/Путь А пройден/);
+      assert.equal(await one('#progress').evaluate(el=>el.value),10);
+      await page.reload();
+      assert.equal(await one('#progress').evaluate(el=>el.value),10);
+      await one('#c1 [data-done]').uncheck();
+      assert.match(await one('#count-b').textContent(),/5 из 6/);
+      assert.match(await one('#count-a').textContent(),/5 из 6/);
+      assert.equal(await one('#path-a').getAttribute('href'),'#c1');
+      assert.deepEqual(errors,[]);assert.deepEqual(outbound,[]);
+      console.log('TEACHER_PATHS_OK',width);
+    }finally{await context.close()}
+  }
+  const isolated=await browser.newContext();
+  try {
+    await isolated.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('blocked')}}));
+    await isolated.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+    const p=await isolated.newPage();
+    await p.goto(origin+route+'#b2');
+    await p.locator('#b2 [data-done]').check();
+    assert.match(await p.locator('#progress-note').textContent(),/вкладке/);
+    assert.match(await p.locator('#count-b').textContent(),/1 из 6/);
+  } finally {await isolated.close()}
+}

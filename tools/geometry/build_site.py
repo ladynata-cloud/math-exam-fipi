@@ -68,7 +68,13 @@ for u in units:
  if u['id']=='midline': lesson_assets.append('midline-diagram.js')
  if u['id']=='area-triangle': lesson_assets.append('area-triangle-proof.js')
  if u['id']=='angles': lesson_assets.append('angle-notation.js')
- scripts=data('COURSE_CONFIG',cfg)+''.join(js(f) for f in lesson_assets + ['lesson.js'])
+ # Embed the topic's optional paper exercise into the finish screen, including offline.
+ continuation=''
+ if u['id']=='chords-tangent':
+  fragment=(Path(__file__).parent/'templates/tangent-book-practice.html').read_text()
+  continuation=' '.join(line.strip() for line in fragment.splitlines()).replace('\\','\\\\').replace("'", "\\'")
+ lesson=js('lesson.js').replace('<!--written-continuation-->',continuation)
+ scripts=data('COURSE_CONFIG',cfg)+''.join(js(f) for f in lesson_assets)+lesson
  page=shell(u['title'],body,scripts,True)
  if u['id']=='area-triangle':
   page=page.replace('</style>','@media(max-width:420px){.lesson-head h1{font-size:clamp(25px,7vw,30px);overflow-wrap:anywhere}}</style>',1)

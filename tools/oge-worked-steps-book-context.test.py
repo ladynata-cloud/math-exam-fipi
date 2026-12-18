@@ -34,9 +34,23 @@ class WorkedStepContext(unittest.TestCase):
     def test_pins_bind_only_the_three_committed_pages_and_two_figure_assets(self):
         self.assertEqual(set(PINS['pages']), {'58', '59', '60'})
         self.assertEqual(set(PINS['assets']), {'/trainers/oge-course-geometry.css', '/trainers/oge-course-geometry.js'})
-        for route, expected in {**{v['route']: v['sha256'] for v in PINS['pages'].values()}, **PINS['assets']}.items():
+        pins = {**{v['route']: v['sha256'] for v in PINS['pages'].values()}, **PINS['assets']}
+        update = PINS['geometryModelUpdate']
+        self.assertEqual(update['route'], '/trainers/oge-course-geometry.js')
+        revision = update['sourceCommit']
+        paths = [route[1:] for route in pins]
+        changed = subprocess.check_output(['git', 'diff', '--name-only', revision + '^', revision, '--', *paths], cwd=ROOT)
+        self.assertEqual(changed.decode().splitlines(), [update['route'][1:]])
+        for route, expected in pins.items():
             committed = subprocess.check_output(['git', 'show', PINS['sourceCommit'] + ':' + route[1:]], cwd=ROOT)
             self.assertEqual(hashlib.sha256(committed).hexdigest(), expected)
+            if route == update['route']:
+                before = subprocess.check_output(['git', 'show', revision + '^:' + route[1:]], cwd=ROOT)
+                self.assertEqual(before, committed)
+                self.assertEqual(expected, update['previousSha256'])
+                committed = subprocess.check_output(['git', 'show', revision + ':' + route[1:]], cwd=ROOT)
+                self.assertNotEqual(committed, before)
+                self.assertEqual(hashlib.sha256(committed).hexdigest(), update['sha256'])
             raw = (ROOT / route[1:]).read_bytes()
             restored = without_download_controls(route[1:], raw)
             self.assertEqual(restore_quadrilateral_angles(route[1:], restored), committed)
@@ -46,6 +60,27 @@ class WorkedStepContext(unittest.TestCase):
                     self.assertNotEqual(changed, restored)
                     self.assertEqual(restore_quadrilateral_angles(route[1:], changed), changed)
                     self.assertNotEqual(changed, committed)
+
+    def test_model_pin_rejects_stale_and_locally_modified_assets_even_if_served_verbatim(self):
+        record, text, original, _ = case('58', 320)
+        update = PINS['geometryModelUpdate']
+        route = update['route']
+        self.assertTrue(matches_worked_steps_ui(record, text, [original]))
+        old = subprocess.check_output(['git', 'show', PINS['sourceCommit'] + ':' + route[1:]], cwd=ROOT)
+        stale = copy.deepcopy(record)
+        stale['resources'][route]['sha256'] = hashlib.sha256(old).hexdigest()
+        self.assertFalse(matches_worked_steps_ui(stale, text, [original]))
+        for asset in PINS['assets']:
+            file = ROOT / asset[1:]
+            read = type(file).read_bytes
+            for changed in [file.read_bytes() + b'\n', old]:
+                altered = copy.deepcopy(record)
+                altered['resources'][asset]['sha256'] = hashlib.sha256(changed).hexdigest()
+                with patch.object(type(file), 'read_bytes', lambda p: changed if p == file else read(p)):
+                    self.assertFalse(matches_worked_steps_ui(altered, text, [original]))
+        for key, altered in [('previousSha256', '0' * 64), ('route', '/trainers/oge-course-geometry.css')]:
+            with patch.dict(update, {key: altered}):
+                self.assertFalse(matches_worked_steps_ui(record, text, [original]))
 
     def test_receipt_requires_served_bytes_and_original_exercise(self):
         record, text, original, _ = case('59', 320)
@@ -107,6 +142,8 @@ class WorkedStepContext(unittest.TestCase):
         route = '/trainers/oge-task24-proofs.html'
         fixture = FIXTURES['65']
         old = fixture['oracles'][0]['prompt'].split(' A B C D E ', 1)[0]
+        old_heading = 'КАРТОЧКИ — ВЫБИРАЙ ПО ПОРЯДКУ'
+        new_heading = 'КАКИЕ УТВЕРЖДЕНИЯ УЖЕ МОЖНО ОБОСНОВАТЬ?'
         phone = 'Увеличить подписи Чертёж целиком.'
         desktop = 'Показать целиком Крупный чертёж: прокручивай его стрелками после выбора рисунка.'
         assets = ['/trainers/oge-course-proof.css', '/trainers/oge-course-proof.js']
@@ -115,14 +152,20 @@ class WorkedStepContext(unittest.TestCase):
         for width, caption in [(320, phone), (390, phone), (1280, desktop)]:
             record = dict(id='65', prefix='', route=route, finalPath=route, width=width, resources=resources,
                           videoModelContext=dict(sourceBase='18b44244753ac806d449a2040ad4b8c8af9acaf3'))
-            text = fixture['visibleText'].replace(old, caption, 1)
+            old_screen = fixture['visibleText'].replace(old, caption, 1)
+            text = old_screen.replace(old_heading, new_heading, 1)
             oracle = fixture['oracles'][0]
-            updated = dict(oracle, prompt=oracle['prompt'].replace(old, caption, 1))
+            old_prompt = oracle['prompt'].replace(old, caption, 1)
+            updated = dict(oracle, prompt=old_prompt.replace(old_heading, new_heading, 1))
+            self.assertEqual(text.count(new_heading), 1)
+            self.assertEqual(updated['prompt'].count(new_heading), 1)
             with (patch.object(math, 'verified_context', return_value=(text, [])),
                   patch.object(math, 'geom', return_value=fixture['geometrySha256'])):
                 self.assertTrue(math.exact_reviewed_context(record, updated, FIXTURES))
-                self.assertTrue(math.exact_reviewed_context(record, fixture['oracles'][1], FIXTURES))
+                for later in fixture['oracles'][1:]:
+                    self.assertTrue(math.exact_reviewed_context(record, later, FIXTURES))
                 self.assertFalse(math.exact_reviewed_context(record, oracle, FIXTURES))
+                self.assertFalse(math.exact_reviewed_context(record, dict(oracle, prompt=old_prompt), FIXTURES))
                 self.assertFalse(math.exact_reviewed_context(record, dict(updated, prompt=updated['prompt']+' changed'), FIXTURES))
                 self.assertFalse(math.exact_reviewed_context(record, dict(updated, expected=[]), FIXTURES))
                 for field, value in [('width', 360), ('route', '/other'), ('finalPath', '/other'),
@@ -132,9 +175,21 @@ class WorkedStepContext(unittest.TestCase):
                     changed = copy.deepcopy(record)
                     changed['resources'][asset]['sha256'] = '0' * 64
                     self.assertFalse(math.exact_reviewed_context(changed, updated, FIXTURES))
-            with (patch.object(math, 'verified_context', return_value=(text+' changed', [])),
-                  patch.object(math, 'geom', return_value=fixture['geometrySha256'])):
-                self.assertFalse(math.exact_reviewed_context(record, updated, FIXTURES))
+                script = ROOT / 'trainers/oge-course-proof.js'
+                raw = script.read_bytes()
+                read = type(script).read_bytes
+                for altered in (raw.replace(b'proofStep??position', b'proofStep??0', 1), raw + b'\n'):
+                    self.assertNotEqual(altered, raw)
+                    changed = copy.deepcopy(record)
+                    changed['resources'][assets[1]]['sha256'] = hashlib.sha256(altered).hexdigest()
+                    with patch.object(type(script), 'read_bytes', lambda p: altered if p == script else read(p)):
+                        self.assertFalse(math.exact_reviewed_context(changed, updated, FIXTURES))
+            for altered in (text+' changed', old_screen, text.replace(new_heading, new_heading*2),
+                            text.replace('половине площади', 'трети площади', 1)):
+                self.assertNotEqual(text, altered)
+                with (patch.object(math, 'verified_context', return_value=(altered, [])),
+                      patch.object(math, 'geom', return_value=fixture['geometrySha256'])):
+                    self.assertFalse(math.exact_reviewed_context(record, updated, FIXTURES))
             with (patch.object(math, 'verified_context', return_value=(text, [])),
                   patch.object(math, 'geom', return_value='0' * 64)):
                 self.assertFalse(math.exact_reviewed_context(record, updated, FIXTURES))

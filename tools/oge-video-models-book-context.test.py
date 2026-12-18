@@ -4,6 +4,7 @@ import importlib.util
 import json
 import subprocess
 import unittest
+from oge_video_models_book_context import INDEPENDENT, restore_independent_lesson
 from unittest.mock import patch
 from oge_video_models_book_context import ROOT, PINS, UPDATES, LABEL, SUMMARY_HTML, ASSETS, GRAPH_INTERSECTIONS, sha, restore_graph_intersections, without_closed_video_summary, without_closed_video_geometry
 
@@ -13,6 +14,23 @@ spec.loader.exec_module(math)
 
 
 class ContextTests(unittest.TestCase):
+    def test_independent_lesson_inverse_requires_both_complete_page_hashes(self):
+        self.assertEqual(set(INDEPENDENT), {'trainers/oge-task11-graphs-trainer.html',
+                                            'trainers/oge-task24-proofs.html'})
+        for name, rule in INDEPENDENT.items():
+            raw = (ROOT / name).read_bytes()
+            self.assertEqual(sha(raw), rule['afterSha256'])
+            restored = restore_independent_lesson(name, raw)
+            self.assertEqual(sha(restored), rule['beforeSha256'])
+            self.assertNotEqual(restored, raw)
+            self.assertEqual(restore_independent_lesson('wrong.html', raw), raw)
+            for fragment in rule['html'] + [part for script in rule['scripts'] for part in script['fragments']]:
+                after = fragment['after'].encode()
+                for replacement in (fragment['before'].encode(), after * 2, b'!' + after[1:]):
+                    changed = raw.replace(after, replacement, 1)
+                    self.assertNotEqual(changed, raw)
+                    self.assertEqual(restore_independent_lesson(name, changed), changed)
+
     def setUp(self):
         self.fixtures = json.loads((ROOT / 'tools/fixtures/oge-book-exam-math.json').read_text())['fixtures']
         fixture = self.fixtures['63'].get('sourceVariant', self.fixtures['63'])

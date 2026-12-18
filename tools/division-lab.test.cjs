@@ -121,11 +121,28 @@ function checkManaged(file,html){
  assert.equal(nodes[1].attrs.trim(),'',file+': legacy fallback must remain an ordinary guarded script');
  new vm.Script(nodes[1].body,{filename:file});
  let body=unwrapManaged(nodes[1].body,file);
- if(file===prefix+'decimal-division-natural.html'){
+ // Both exercises now share the exact decimal display approved in 3d9c4724.
+ // Pin that one function and compare the rest of each engine to its own baseline.
+ if(file===prefix+'decimal-division-natural.html'||file===prefix+'division-append-zeros.html'){
   const display=block(body,'builtQuotient','renderDigits',file);
   assert.equal(require('node:crypto').createHash('sha256').update(display).digest('hex'),
     'ddafc50194f1a58d24c46def4b9754cb6afd03e880ab4782f6530b31d12d78bc',file+': reviewed decimal placement on the quotient display');
   body=body.replace(display,()=>block(originals.get(file),'builtQuotient','renderDigits',file));
+ }
+ if(file===prefix+'division-append-zeros.html'){
+  // Pin the parser, live validation and contextual help. Keep comparing the
+  // rest of the original engine and the entire mathematical generator.
+  for(const [start,oldStart,end,expected] of [
+   ['stepNumber','stepMatches','finalMatches','2e6f19e323fba63733f4324480d5fd203c8a986d3a2f942f14df7a4a9a3a0e42'],
+   ['chooseDigit','chooseDigit','checkPhase','0221eb8bd6b05457fed8fbe2fb4067d4bb6b72e1e3d34d30ac2f7ab2e0a99c41'],
+   ['checkPhase','checkPhase','bringNext','5d65eb89379f5b7998415eaca895327225a7647a35fc36e81adc04286a643531'],
+   ['currentHint','showHint','startCheck','f062b3f8699424c9cfcdfd7b9daea31ec7baf24fcab98cd4f6c6c7cdccaac6e1']
+  ]){
+   const change=block(body,start,end,file);
+   assert.equal(require('node:crypto').createHash('sha256').update(change).digest('hex'),expected,
+     file+': unexpected '+start+' change');
+   body=body.replace(change,()=>block(originals.get(file),oldStart,end,file));
+  }
  }
  if(file===decimalEntry)body=restoredDecimal(body);
  assert.equal(body,originals.get(file),file+': historical mathematical engine and teaching bank changed');
@@ -163,11 +180,21 @@ for(const file of linked){
 // Exercise the protection itself: a new runtime contract must still reject
 // mathematical edits, a missing guard, broken dependencies and active old code.
 let mutations=0;
+rejects(prefix+'division-append-zeros.html','digits.slice(0,boundary)','digits.slice(0,boundary+1)','reject moving the comma');
+rejects(prefix+'division-append-zeros.html','Math.floor(cur/d)','Math.ceil(cur/d)','reject changing division outside the display');
 function rejects(file,from,to,reason){
  const html=read(file);assert(html.includes(from),'mutation fixture missing: '+reason);
  assert.throws(()=>guidedSources[file]?checkGuided(file,html.replace(from,to)):checkManaged(file,html.replace(from,to)),reason);
  mutations++;
 }
+const appendZeros=prefix+'division-append-zeros.html';
+rejects(appendZeros,'value!==null&&','value===null||','reject implicit zero');
+rejects(appendZeros,'if(value===null)','if(false)','reject removed validation');
+rejects(appendZeros,'if(q!==s.qd)','if(false)','reject unverified quotient digit');
+rejects(appendZeros,'hint.textContent=currentHint(n)','hint.textContent=t.expected','reject answer disclosure in help');
+rejects(appendZeros,'state.reviewed++;','state.independent++;','reject credit for a worked solution');
+rejects(appendZeros,'digits.slice(0,boundary)','digits.slice(0,0)','reject displaced comma');
+rejects(appendZeros,'Math.floor(cur/d)','Math.floor(cur/d)+1','reject changed quotient digit');
 const oneDigit=prefix+'long-division-one-digit.html';
 rejects(oneDigit,'Math.floor(cur/d)','Math.ceil(cur/d)','reject changed mathematical generator');
 rejects(oneDigit,'"answer": "147"','"answer": "148"','reject changed teaching answer');
@@ -201,3 +228,5 @@ for(const file of [oneDigit,course,searchEntry]){
 }
 for(const file of [course,searchEntry]){assert.throws(()=>checkGuided(file,legacy.get(file)),file+': reject restoration of obsolete UI');mutations++;}
 console.log(count+' generated plans, edge cases, exact input, state validation, evidence flags; 8 guarded legacy engines, 2 guided entries, retained historical teaching/math and '+mutations+' negative controls: PASS');
+// The exact bank check must also run in the existing fixed-edition job.
+require('./oge24-bank.test.cjs');

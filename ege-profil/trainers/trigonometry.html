@@ -120,8 +120,9 @@
   .def .name{font-weight:900;font-size:1.05rem;min-width:118px}
   .def .name small{display:block;color:var(--ink-faint);font-weight:700;font-size:.72rem;letter-spacing:.04em}
   .def .formula{font-weight:700;font-size:1.02rem}
-  #sine-wave{scroll-margin-top:16px}
-  @media(min-width:601px){#sine-wave{scroll-margin-top:9rem}}
+  #sine-wave,#g10{scroll-margin-top:16px}
+  @media(min-width:601px){#sine-wave,#g10{scroll-margin-top:9rem}}
+  @media(min-width:601px) and (max-width:800px){#g10{scroll-margin-top:13rem}}
   @media(max-width:500px){
     #func .def{grid-template-columns:minmax(0,1fr);gap:4px}
     #sine-wave{padding:16px}
@@ -364,6 +365,7 @@
 <link rel="stylesheet" href="/assets/download-panel.css">
 <link rel="stylesheet" href="/assets/download-adaptation.css">
 <script defer src="/assets/download-adaptation.js"></script>
+<link rel="stylesheet" href="course-catalog.css">
 </head>
 <body>
 <div class="wrap">
@@ -582,6 +584,7 @@
 
   <!-- ============ GRADE 10 ============ -->
   <section class="panel" id="g10" role="tabpanel">
+    <a class="trainer-catalog" href="/ege-profil/#course-catalog">Каталог курса · №1–19</a>
     <div class="card lg">
       <div class="sec-head"><div class="ico" style="background:var(--rad-soft)">⭕</div>
         <div><h2>Числовая окружность</h2><p>Три оси, три переменные и угол-число</p></div></div>
