@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Осевая и центральная симметрия — тренажёр для 6 класса | MathExam</title>
-<meta name="description" content="Отрази крыло бабочки, построй симметричные точки и поверни треугольник на 180°. 12 заданий для 6 класса с клетчатым полем, подсказками и проверкой каждого шага.">
+<meta name="description" content="Отрази крыло бабочки, построй симметричные точки и поверни треугольник на 180°. 48 заданий для 6 класса с клетчатым полем, подсказками и проверкой каждого шага.">
 <link rel="canonical" href="https://mathexam.space/trainers/symmetry-6.html">
 <meta property="og:title" content="Осевая и центральная симметрия · 6 класс | MathExam">
-<meta property="og:description" content="12 заданий на клетчатом поле с подсказками и проверкой каждого шага.">
+<meta property="og:description" content="48 заданий на клетчатом поле с подсказками и проверкой каждого шага.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mathexam.space/trainers/symmetry-6.html">
 <!-- Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
@@ -234,6 +234,24 @@ html{scroll-padding-bottom:82px}
 }
 @media(max-width:385px){#step .actions .ic,#base .quiet .ic{display:none}}
 @media(min-width:601px) and (max-width:1450px){#base .row{justify-content:flex-start;gap:18px;flex-wrap:wrap}}
+.head .number{font-size:12px;letter-spacing:.6px;padding:7px 8px;color:var(--blue);background:var(--mist);border-radius:8px;gap:4px}
+.head .number .ic{width:16px;height:16px}
+.head .share{font-size:13px;font-weight:700;color:#4059bd;padding:7px 5px}
+.jump{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:sticky;top:-2px;z-index:1;background:white;padding:5px 0 10px}
+.jump button{padding:9px 2px;font-size:14px;color:var(--blue)}
+dialog h3.round{scroll-margin-top:60px;font-size:20px;margin-top:12px}
+dialog h4{margin:14px 0 5px 8px;font-size:13px;color:var(--muted)}
+dialog .item small{display:flex;align-items:center;gap:5px}
+.item span{flex:none}.item.done small{color:var(--green)}.item.done .ic{width:16px}
+#linkValue{width:100%;margin-top:12px;padding:12px;font-size:16px}
+@media(max-width:440px){
+ .head{gap:4px;flex-wrap:wrap}
+ .head .number{font-size:12px;padding:7px 6px;letter-spacing:0}
+ .head .share{padding:7px 2px;font-size:12px}
+ .head .square{width:31px;height:31px}
+ dialog .jump{gap:4px}.jump button{font-size:13px}
+}
+@media(max-width:350px){.head .number .ic{display:none}.head .number{font-size:11px}}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -278,6 +296,7 @@ function flip(p,t){
  if(t.axis==='v')return [2*t.m-x,y];
  if(t.axis==='h')return [x,2*t.m-y];
  if(t.axis==='d')return [11-y,11-x];
+ if(t.axis==='a')return [y+1,x-1];
  return [2*t.o[0]-x,2*t.o[1]-y]
 }
 function move(a,b){
@@ -293,9 +312,10 @@ function imageStep(n,p,t,q){
  if(fixed){
   h=a?'Представь сгиб листа по оси. Двигаются ли точки на самом сгибе?':'Представь, что лист приколот в точке O. Куда переместится прокол при повороте?';
   ok=a?'Точка на оси остаётся на месте. '+name+' совпадает с '+n+'.':'Центр поворота остаётся на месте. O′ совпадает с O.';
- }else if(a==='d'){
-  h='Продолжи AH за H. Повтори от H тот же путь по диагонали.';
-  ok='AH = HA′. Отрезок AA′ пересекает ось под прямым углом.';
+ }else if(diagonalAxis(a)){
+  let path=move(p,mid);
+  h='Из '+n+' пройди по диагонали к оси ('+path+'). Повтори тот же путь за осью.';
+  ok='От оси до '+name+' — '+move(mid,ans)+'. Ось делит '+n+name+' пополам под прямым углом.';
  }else if(a){
   h='От '+n+' до оси пройди '+move(p,mid)+'. От оси продолжай в том же направлении на такое же расстояние.';
   ok='От оси до '+name+' нужно пройти '+move(mid,ans)+'. Расстояния до оси равны.';
@@ -303,7 +323,7 @@ function imageStep(n,p,t,q){
   h='От '+n+' до O пройди '+move(p,mid)+'. Повтори этот путь от O.';
   ok='От O до '+name+' нужно пройти '+move(mid,ans)+'. Теперь O — середина '+n+name+'.';
  }
- return point(name,ans,q,h,ok,{src:p,mid,mode:a||'o',fixed});
+ return point(name,ans,q,h,ok,{src:p,mid,mode:a||'o',fixed,m:t.m});
 }
 const T=[];
 function build(title,desc,c,pts,questions,kind){
@@ -359,10 +379,245 @@ T.push({title:'Симметрия фигур',desc:'Какие виды симм
 T.push({title:'Два действия подряд',desc:'Сначала выполни отражение, затем поверни полученную точку.',pts:[[3,2]],axis:'h',m:5,o:[6,6],
  s:[imageStep('A',[3,2],{axis:'h',m:5},'Отрази A относительно m. Отметь точку A′.'),
  {...imageStep('A′',[3,8],{o:[6,6]},'Поверни A′ на 180° вокруг O. Отметь итоговую точку A″.'),name:'A″',ok:'От A′ до O и от O до A″ — три клетки вправо и две вверх. Обе симметрии выполнены!'}]});
+// Keep the first twelve identifiers stable for saved lessons and links.
+const vertical=m=>({axis:'v',m}), horizontal=m=>({axis:'h',m}), around=o=>({o});
+function drawTask(title,desc,transform,pts,kind='path'){
+ const steps=pts.map((p,j)=>{
+  let n='ABCDE'[j],a=transform.axis;
+  let prompt='Построй '+n+'′.';
+  if(!j)prompt=a?'Отрази точку A относительно m. Отметь A′.':'Поверни A на 180° вокруг O. Отметь A′.';
+  else if(j===pts.length-1){
+   if(pts.length===2)prompt='Построй B′. Сравни длины отрезков AB и A′B′.';
+   else if(kind==='polygon')prompt='Построй '+n+'′, чтобы замкнуть контур.';
+   else prompt='Отметь последнюю вершину ломаной — '+n+'′.';
+  }
+  if(same(p,flip(p,transform)))prompt='Где окажется точка '+n+'? Отметь её образ '+n+'′.';
+  return imageStep(n,p,transform,prompt);
+ });
+ T.push({title,desc,...transform,pts,kind,s:steps});
+}
+function hiddenCenter(title,pts){
+ let [p,b,...rest]=pts,o=midway(p,b),labels=['P','P′','K','L'];
+ T.push({title,desc:'При повороте на 180° точка P перешла в P′. Найди центр и поверни '+(rest.length===1?'точку K.':'отрезок KL.'),
+  kind:'findO',pts,labels,s:[
+   point('O',o,'Отметь центр поворота O.','Найди середину PP′. Путь от P до P′ — '+move(p,b)+'. Сократи каждое расстояние вдвое.','От P до O и от O до P′ нужно пройти один и тот же путь — '+move(p,o)+'.',{mode:'mid'}),
+   ...rest.map((q,j)=>imageStep(labels[j+2],q,around(o),'Поверни точку '+labels[j+2]+' вокруг найденного центра. Отметь '+labels[j+2]+'′.'))
+  ]});
+}
+function diagonal(title,a,p){
+ let transform={axis:a},mid=midway(p,flip(p,transform));
+ let direction=(p[0]<mid[0]?'вправо':'влево')+' и '+(p[1]<mid[1]?'вниз':'вверх');
+ T.push({title,desc:'Построй отражение точки A. Сначала опусти перпендикуляр на наклонную ось m.',axis:a,pts:[p],s:[
+  point('H',mid,'Отметь точку H, в которой перпендикуляр из A встречает ось m.','Из A двигайся по диагонали '+direction+' до пересечения с m.','AH образует с осью прямой угол. Путь от A до H — '+move(p,mid)+'.',{src:p,mode:'foot'}),
+  imageStep('A',p,transform,'Теперь отметь A′. Проверь, что H лежит посередине между A и A′.')
+ ]});
+}
+function hiddenAxis(title,p,b,k,transform){
+ let mid=midway(p,b),v=transform.axis==='v',diag=transform.axis==='d';
+ let opts=['По горизонтали','По диагонали снизу слева вверх направо','По вертикали'];
+ let orientation=diag?'по диагонали снизу слева вверх направо':v?'по вертикали':'по горизонтали';
+ T.push({title,desc:'Точки P и P′ симметричны относительно прямой m. Найди эту прямую и отрази точку K.',
+  pts:[p,b,k],kind:'findAxis',labels:['P','P′','K'],reveal:transform,s:[
+   point('H',mid,'Отметь середину H отрезка PP′.','Пройди половину пути от P до P′, не сходя с отрезка.','От P до H и от H до P′ — '+move(p,mid)+'.',{mode:'mid'}),
+   choice('Как проходит ось m через H?',opts,diag?1:v?2:0,'Представь угольник. Одну сторону прямого угла приложи к PP′, другая покажет направление оси.','Ось проходит через H '+orientation+'. Она перпендикулярна PP′.'),
+   imageStep('K',k,transform,'Отрази точку K относительно найденной оси. Отметь K′.')
+  ]});
+}
+function centerFigure(title,pts,j){
+ let center=midway(pts[0],pts[2]),n='ABCD'[j],others=[0,1,2,3].filter(i=>i!==j),k=(j+2)%4;
+ T.push({title,desc:'При повороте на пол-оборота параллелограмм ABCD совпадает с собой.',pts,kind:'para',s:[
+  point('O',center,'Покажи центр симметрии O.','Найди середину AC. Проверь, что она делит и BD пополам.','Обе диагонали пересекаются в центре симметрии.',{mode:'mid'}),
+  choice('В какую вершину перейдёт '+n+'?',others.map(i=>'В '+'ABCD'[i]),others.indexOf(k),'Продолжи отрезок '+n+'O за O. Найди вершину на этой же прямой.',n+' и '+'ABCD'[k]+' лежат на одной диагонали по разные стороны от O.',{origin:n})
+ ]});
+}
+// 13–24. Work with paths, segments, and familiar shapes.
+drawTask('Зигзаг за зеркалом','Отрази ломаную ABCD относительно вертикальной оси m.',vertical(6),[[11,2],[8,4],[10,6],[7,8]]);
+drawTask('Отражение в озере','Линия воды m горизонтальна. Построй отражение паруса ABC.',horizontal(5),[[2,4],[9,1],[7,4]],'polygon');
+drawTask('Сквозь ось','Концы отрезка AB лежат по разные стороны от m. Построй отрезок A′B′.',vertical(5),[[2,3],[7,8]]);
+drawTask('Воздушный змей','Отрази четырёхугольник ABCD. Проследи за вершиной B на оси.',horizontal(5),[[3,3],[6,5],[9,3],[6,1]],'polygon');
+drawTask('На одной строке','Один конец отрезка AB находится на одной горизонтали с O. Поверни отрезок на пол-оборота.',around([6,5]),[[2,5],[4,2]]);
+drawTask('Флажок на ветру','Поверни флажок ABC вокруг точки O на 180°.',around([5,4]),[[6,1],[9,2],[6,3]],'polygon');
+drawTask('Центр сбоку','Поверни ломаную ABC на пол-оборота. Найди O на рисунке, прежде чем начинать.',around([7,6]),[[7,9],[4,8],[3,5]]);
+hiddenCenter('Где закрепили лист?',[[10,2],[2,8],[3,3]]);
+function shapeQuiz(title,desc,fig,steps){
+ T.push({title,desc,kind:'shapeQuiz',fig,s:steps});
+}
+
+shapeQuiz('Прямоугольник и сгиб','У прямоугольника ABCD сторона AB вдвое длиннее AD.','rect',[
+ choice('Можно ли сложить прямоугольник по AC так, чтобы половины совпали?',
+  ['Да, получатся равные треугольники','Нет, стороны AB и AD не совпадут'],1,
+  'Точка A останется на сгибе. Сравни длины двух сторон, выходящих из A.',
+  'Треугольники равны, но при сгибе по AC длинная сторона AB не наложится на короткую AD.',
+  {errors:['Треугольники действительно равны. При сгибе B должна попасть в D. Сравни AB и AD.','']}),
+ choice('Сколько осей симметрии у этого прямоугольника?',['Одна','Четыре','Две'],2,
+  'Попробуй совместить верхнюю сторону с нижней, затем левую с правой. Где пройдут сгибы?',
+  'Обе оси проходят через середины противоположных сторон. Одна вертикальная, другая горизонтальная.',
+  {errors:['Проверь ещё один сгиб через середины другой пары сторон.','Четыре оси есть у квадрата. Вспомни, что получилось при сгибе по AC.','']}),
+ choice('Куда перейдёт B при повороте на 180° вокруг центра прямоугольника?',['В D','В A','В C'],0,
+  'Найди точку пересечения диагоналей. Проведи прямую из B через эту точку.',
+  'Центр O делит диагональ BD пополам. При повороте B и D меняются местами.',
+  {errors:['','Из B в A можно попасть отражением относительно вертикальной оси. При повороте измени и высоту.','C лежит под B. Пройдёт ли отрезок BC через центр прямоугольника?']})
+]);
+
+shapeQuiz('Ромб и его диагонали','У ромба ABCD все стороны равны. Диагональ AC длиннее BD.','rhombus',[
+ choice('Согни ромб мысленно по AC. Куда попадёт вершина B?',['В D','В C','Останется в B'],0,
+  'Точки A и C останутся на сгибе. Посмотри, какая вершина находится прямо под B по другую сторону AC.',
+  'Вершины B и D совпадут. Прямая AC делит BD пополам под прямым углом.',
+  {errors:['','Вершина C лежит на самом сгибе. Сравни расстояния от B и C до AC.','На месте остаются только точки сгиба. Лежит ли B на AC?']}),
+ choice('Какие диагонали ромба лежат на осях симметрии?',['Только AC','Только BD','Обе диагонали'],2,
+  'Теперь представь сгиб по короткой диагонали. Смогут ли A и C совпасть?',
+  'При сгибе по AC совпадают B и D, а при сгибе по BD совпадают A и C. Обе прямые служат осями.',
+  {errors:['Сравни расстояния от A и C до короткой диагонали BD.','Вспомни первый сгиб. Какие вершины он совместил?','']})
+]);
+
+shapeQuiz('Равнобедренная трапеция','У трапеции ABCD боковые стороны AB и CD равны. Верхнее основание BC короче нижнего AD.','trap',[
+ choice('Где проходит ось симметрии этой трапеции?',
+  ['Через A и C','Через середины BC и AD','Через середины AB и CD'],1,
+  'Совмести A с D, а B с C. Через какие точки пройдёт сгиб?',
+  'Вертикальный сгиб делит каждое основание пополам. Боковые стороны совпадают.',
+  {errors:['При сгибе по AC вершины A и C останутся на месте. Совпадут ли AB и AD?','','При таком сгибе короткое основание должно совпасть с длинным. Сравни их длины.']}),
+ choice('Есть ли у трапеции центр симметрии?',
+  ['Да, в середине AD','Да, на пересечении диагоналей','Нет'],2,
+  'При повороте на 180° верхнее основание должно занять место нижнего. Что произойдёт с его длиной?',
+  'Поворот сохраняет длину. Короткое основание BC не может занять всё место длинного AD.',
+  {errors:['При повороте вокруг середины AD обе верхние вершины окажутся ниже AD. Проверь, есть ли там вершины.','Проверь, делит ли точка пересечения диагоналей каждую из них пополам.','']})
+]);
+
+shapeQuiz('Зигзаг','Ломаная ABCD похожа на букву Z. Отрезки AB и CD горизонтальны и равны. Точка O — середина BC.','zigzag',[
+ choice('Что произойдёт с ломаной при повороте на 180° вокруг O?',
+  ['Вся ломаная совпадёт с собой','Совпадёт только отрезок BC','Точка A перейдёт в C'],0,
+  'B и C поменяются местами. Посмотри, куда от точки C пойдёт отрезок, который шёл от B влево.',
+  'A переходит в D, а B в C. Верхний отрезок и нижний меняются местами, средний совпадает с собой.',
+  {errors:['','Поверни вместе с точкой B и отрезок BA. В какую сторону он будет направлен после поворота?','Проверь, лежит ли O на отрезке AC.']}),
+ choice('Есть ли у этой ломаной ось симметрии?',
+  ['Да, вертикальная','Нет','Да, горизонтальная'],1,
+  'Представь сгиб через O. Проследи за наклонным отрезком BC. Совпадёт ли он с собой?',
+  'Чтобы два параллельных отрезка остались горизонтальными, сгиб должен идти вдоль них или поперёк. В обоих случаях BC ляжет на пунктир AD.',
+  {errors:['При вертикальном сгибе B попадёт в A, а C в D. Есть ли в ломаной отрезок AD?','','При горизонтальном сгибе B попадёт в D, а C в A. Проверь, куда ляжет BC.']})
+]);
+
+function quizDrawing(){
+ let f=t.fig,ps={
+  rect:[[1,2.5],[11,2.5],[11,7.5],[1,7.5]],
+  rhombus:[[1,5],[6,2],[11,5],[6,8]],
+  trap:[[1,8],[3.5,2],[8.5,2],[11,8]],
+  zigzag:[[2,2],[10,2],[2,8],[10,8]]
+ }[f];
+ let [A,B,C,D]=ps,O=[6,5],show=correct||help===2;
+ let g=f==='zigzag'?line(A,B,blue,5)+line(B,C,blue,5)+line(C,D,blue,5):poly(ps,'#d4deff',blue,3);
+ if(f==='rect'){
+  ps.forEach(p=>g+=squareMark(p,p[0]<6?1:-1,p[1]<5?1:-1));
+  if(idx===0)g+=line(A,C,faint,2.5,'7 5');
+  if(show&&idx===1){
+   g+=line([6,1],[6,9])+line([0,5],[12,5])+squareMark(O);
+   g+=squareMark([6,2.5],1,1)+squareMark([6,7.5])+squareMark([1,5])+squareMark([11,5],-1,-1);
+  }
+  if(show&&idx===2)g+=line(A,C,faint,2,'6 5')+line(B,D,green,3)+dot(O,'O',green,false,0,-23);
+ }
+ if(f==='rhombus'){
+  g+=line(A,C,orange,3);
+  if(show||idx===1)g+=line(B,D,show&&idx===1?orange:faint,2.5,show&&idx===1?'':'7 5')+squareMark(O);
+ }
+ if(f==='trap'&&show){
+  if(idx===0)g+=line([6,1],[6,9],orange,3)+squareMark([6,2],1,1)+squareMark([6,8]);
+  else g+=line(B,C,orange,4)+line(A,D,green,4);
+ }
+ if(f==='zigzag'){
+  if(show&&idx===0)g+=line(A,B,green,5)+line(C,D,green,5);
+  if(show&&idx===1)g+=line(A,D,orange,3,'7 6');
+  g+=dot(O,'O',green,false,0,-24);
+ }
+ ps.forEach((p,j)=>{
+  let dx=f==='rhombus'&&p[1]===5?(p[0]<6?-24:24):0;
+  g+=dot(p,'ABCD'[j],blue,false,dx,dx?0:p[1]<5?-24:24);
+ });
+ return g;
+}
+
+// 25–36. Inverse problems and error analysis.
+diagonal('С другой стороны оси','d',[10,7]);
+diagonal('Новый наклон зеркала','a',[3,8]);
+hiddenAxis('Ось между этажами',[4,1],[4,9],[9,7],horizontal(5));
+hiddenAxis('Зеркало между точками',[1,6],[7,6],[6,2],vertical(4));
+hiddenCenter('Поверни отрезок KL',[[2,1],[10,7],[3,6],[6,7]]);
+centerFigure('Косой параллелограмм',[[1,8],[3,4],[9,2],[7,6]],0);
+hiddenCenter('Центр на вертикали',[[5,9],[5,1],[1,4],[3,7]]);
+drawTask('Треугольник вокруг O','Точка O находится внутри треугольника. Построй образ треугольника при повороте на 180°.',around([6,5]),[[2,3],[10,2],[7,9]],'polygon');
+function checkWork(title,tr,p,k,q,opts,answer,h,ok,errors){
+ T.push({title,desc:tr.axis?'Ученик отметил K как отражение A относительно прямой m.':'Ученик отметил K как образ A при повороте на 180° вокруг O.',
+  pts:[p,k],labels:['A','K'],kind:'audit',...tr,atCenter:same(k,tr.o),s:[
+   choice(q,opts,answer,h,ok,{errors}),imageStep('A',p,tr,'Отметь правильное положение A′.')
+  ]});
+}
+checkWork('Равные расстояния',vertical(6),[2,2],[10,5],'Расстояния до оси равны. Что ещё надо проверить?',
+ ['Лежат ли A и K на одной горизонтали','Лежат ли A и K на одной вертикали','Равны ли расстояния до края сетки'],0,
+ 'Мысленно соедини A и K. Как должен пересекать вертикальную ось отрезок между симметричными точками?',
+ 'Отрезок AK наклонён. У верного отражения AA′ перпендикулярен оси, поэтому A и A′ на одной горизонтали.',
+ ['','Линия через A по вертикали параллельна m. Какая прямая образует с m прямой угол?','Край сетки можно передвинуть. Проверь угол между AK и осью.']);
+checkWork('Проверка по клеткам',horizontal(5),[4,2],[4,9],'Как исправить положение K?',
+ ['Сдвинуть на клетку вниз','Оставить как есть','Сдвинуть на клетку вверх'],2,
+ 'Сосчитай промежутки от A до оси и от оси до K. В каком отрезке их больше?',
+ 'От A до оси 3 клетки, а от оси до K целых 4. Нужно приблизить K к оси на одну клетку.',
+ ['Так расстояние от K до оси увеличится. Сравни его с расстоянием от A до m.','Проверь равенство расстояний до оси. Считай клетки, а не линии.','']);
+checkWork('Три точки на прямой',around([6,5]),[2,3],[8,6],'A, O и K лежат на одной прямой. Достаточно ли этого?',
+ ['Да, O между A и K','Нет, отрезок OK короче AO','Нет, отрезок OK длиннее AO'],1,
+ 'Сравни, сколько клеток вправо ты проходишь от A до O и от O до K.',
+ 'До O нужно пройти 4 клетки вправо и 2 вниз. До K от центра пройдена лишь половина этого пути.',
+ ['Проверь, делит ли O отрезок AK пополам.','', 'Сравни горизонтальные отрезки пути до и после O. На каком участке клеток меньше?']);
+checkWork('Остановились в центре',around([5,5]),[8,2],[5,5],'Ученик прошёл от A до O и остановился. Что делать дальше?',
+ ['Вернуться в A','Остаться в O','От O повторить путь от A до O'],2,
+ 'При повороте на пол-оборота O становится серединой отрезка AA′. Где должен быть второй конец?',
+ 'Путь от A до O — только половина пути до A′. Нужно пройти столько же в том же направлении.',
+ ['Точка A не совпадает с центром. После полуоборота она окажется с другой стороны от O.','Тогда от O до образа было бы ноль клеток. Сравни с расстоянием OA.','']);
+
+// 37–48. Mixed constructions and transformations in sequence.
+drawTask('Отрезок у косой оси','Построй отражение отрезка AB. Для каждой точки найди свой перпендикуляр к m.',{axis:'d'},[[2,3],[6,1]]);
+drawTask('Треугольник и диагональ','Отрази треугольник ABC относительно наклонной прямой m.',{axis:'a'},[[5,2],[10,1],[9,6]],'polygon');
+hiddenAxis('Пропавшая диагональ',[3,2],[9,8],[2,7],{axis:'d'});
+drawTask('Вторая половина короны','Отрази ломаную ABCDE. Обе половины короны соединятся на оси m.',vertical(6),[[6,2],[4,5],[1,3],[2,8],[6,8]]);
+drawTask('Стрела меняет направление','Поверни контур стрелы ABCD на пол-оборота вокруг O.',around([6,5]),[[1,2],[5,5],[1,8],[2,5]],'polygon');
+hiddenCenter('Центр на горизонтали',[[2,4],[10,4],[9,1],[4,2]]);
+centerFigure('Где пересекутся диагонали?',[[3,8],[4,2],[11,2],[10,8]],3);
+drawTask('Поворот пятиугольника','Построй образ пятиугольника ABCDE при центральной симметрии.',around([6,5]),[[2,2],[5,1],[8,3],[6,4],[3,4]],'polygon');
+function chain(title,p,axis,o,rotateFirst,extra){
+ let turn=around(o),a=rotateFirst?turn:axis,b=rotateFirst?axis:turn,mid=flip(p,a);
+ let action=(n,tr)=>tr.o?'Поверни '+n+' на 180° вокруг O.':'Отрази '+n+' относительно m.';
+ let last=imageStep('A′',mid,b,action('A′',b)+' Отметь A″.');
+ last.name='A″';last.ok=last.ok.replaceAll('A′′','A″');
+ T.push({title,desc:'Выполни два действия. Во втором действии используй точку A′.',pts:[p],...axis,o,kind:'chain',
+ s:[imageStep('A',p,a,action('A',a)+' Отметь A′.'),last,...(extra?[extra]:[])]});
+}
+chain('Сначала поворот',[3,2],vertical(5),[6,5],true);
+chain('Сначала отражение',[3,2],vertical(5),[6,5],false);
+chain('Зеркало и пол-оборота',[2,8],horizontal(5),[6,5],false,
+ choice('Какая прямая могла бы сразу отразить A в A″?',['Прямая m','Вертикальная прямая через O','Прямая AA″'],1,
+ 'Соедини исходную и конечную точки. Где середина этого отрезка? Как должна пройти ось?',
+ 'A и A″ лежат на одной горизонтали. Середина AA″ находится точно под O. Синяя ось n проходит через неё перпендикулярно AA″.',
+ {errors:['Отражение в m уже дало A′. Сравни высоту A′ и A″.','','Каждая точка на оси при отражении остаётся на месте. Проверь, совпали ли A и A″.']}));
+chain('Два действия вместо одного',[9,2],vertical(6),[6,5],true,
+ choice('Как одним действием перевести A в A″?',['Отразить в горизонтальной прямой через O','Ещё раз повернуть A вокруг O на 180°','Отразить в прямой m'],0,
+ 'Сравни, на каких вертикалях лежат A и A″. Проведи мысленно перпендикуляр через середину AA″.',
+ 'A и A″ на одной вертикали, на три клетки выше и ниже горизонтали через O. Эта горизонталь и есть ось отражения n.',
+ {errors:['','Этот поворот уже дал A′. В каком столбце теперь нужна точка?','Отражение в m сохраняет высоту. Сравни высоту A и A″.']}));
 const key='mathexam-symmetry-6-v1',fresh=()=>({id:0,ns:T.map(()=>0),mistakes:{},helps:{}});
 let data=fresh();
-try{let v=JSON.parse(localStorage.getItem(key));if(v&&T[v.id]&&v.ns.length===T.length&&v.ns.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=T[i].s.length))data=v}catch{}
-let id=data.id,t,idx,s,correct=false,pick=null,feedback='',help=0,wrong=false,cursor=[6,5];
+try{
+ const v=JSON.parse(localStorage.getItem(key));
+ if(v&&Number.isInteger(v.id)&&T[v.id]&&Array.isArray(v.ns)&&v.id<v.ns.length&&v.ns.length<=T.length&&
+    v.ns.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=T[i].s.length)){
+  data.id=v.id;
+  data.ns.splice(0,v.ns.length,...v.ns);
+  for(const k of ['helps','mistakes']){
+   if(v[k]&&typeof v[k]==='object'&&!Array.isArray(v[k]))data[k]=v[k];
+  }
+ }
+}catch{}
+function linkedTask(){
+ let match=/^#task-(\d+)$/.exec(location.hash),index=match?Number(match[1])-1:-1;
+ return T[index]?index:null;
+}
+addEventListener('hashchange',()=>{let n=linkedTask();if(n!==null)go(n)});
+let id=linkedTask()??data.id,t,idx,s,correct=false,pick=null,feedback='',help=0,wrong=false,cursor=[6,5];
 function count(){return T.filter((task,j)=>data.ns[j]===task.s.length).length}
 function start(){
  t=T[id];idx=Math.min(t.s.length-1,data.ns[id]);s=t.s[idx];correct=data.ns[id]>idx;
@@ -387,7 +642,7 @@ function dot(p,n,c,active=false,dx,dy){
  return (active?'<g class="source">'+circle(p,16,c+'20',c,1.5)+'</g>':'')+circle(p,active?8:6.8,c,'white',2.4)+label(p,n,c,dx,dy);
 }
 function axis(a,m){
- let p=a==='v'?[m,-.5]:a==='h'?[-.5,m]:[.55,10.45],b=a==='v'?[m,10.5]:a==='h'?[12.5,m]:[11.45,-.45];
+ let p=a==='v'?[m,-.5]:a==='h'?[-.5,m]:a==='a'?[.55,-.45]:[.55,10.45],b=a==='v'?[m,10.5]:a==='h'?[12.5,m]:a==='a'?[11.45,10.45]:[11.45,-.45];
  return line(p,b,orange,3.2)+label(a==='h'?b:a==='d'?b:p,'m',orange,a==='h'?-10:20,a==='h'?-19:13)
 }
 function wing(ps,right){
@@ -415,9 +670,72 @@ function shapes(){
  }
  return g
 }
+function strokePath(ps,c,w=3){
+ return ps.slice(1).map((p,j)=>line(ps[j],p,c,w)).join('');
+}
+function diagonalGuide(src,mode){
+ let dy=mode==='d'?1:-1;
+ let [x,y]=src,left=Math.min(x,dy===1?y:10-y),right=Math.min(12-x,dy===1?10-y:y);
+ return line([x-left,y-dy*left],[x+right,y+dy*right],blue,2,'6 5');
+}
+// Orient both sides of the little square along the actual rays.
+function angleMark(h,src){
+ let dx=src[0]-h[0],dy=src[1]-h[1],norm=Math.hypot(dx,dy);
+ if(!norm)return '';
+ let u=dx*.4/norm,v=dy*.4/norm,[x,y]=h;
+ return strokePath([[x+u,y+v],[x+u-v,y+v+u],[x-v,y+u]],ink,2.2);
+}
+function diagonalAxis(a){
+ return a==='d'||a==='a';
+}
+function construction(srcs,ans,solved,live){
+ let g='',axisInfo=t.axis?t:t.reveal,shown=t.axis||t.reveal&&(idx>1||idx===1&&(correct||help===2));
+ if(t.kind==='path'||t.kind==='polygon'){
+  let closed=t.kind==='polygon';
+  g+=closed?poly(srcs,'#d5dfffcd',blue,3):strokePath(srcs,blue);
+  g+=closed&&ans.length===srcs.length?poly(ans,'#b3eadbd6',green,3):strokePath(ans,green);
+ }
+ if(shown)g+=axis(axisInfo.axis,axisInfo.m);
+ let find=t.kind==='findAxis',findO=t.kind==='findO';
+ if(find||findO||(['error','audit'].includes(t.kind)&&(help||correct||idx)))g+=line(srcs[0],srcs[1],faint,2.5,'7 6');
+ if(find&&(idx>1||idx===1&&(correct||help===2))){
+  let h=t.s[0].ans;
+  if(!t.reveal)g+=axis('v',h[0]);
+  g+=angleMark(h,srcs[0]);
+ }
+ if(findO&&srcs.length===4){
+  g+=line(srcs[2],srcs[3],blue,3);
+  if(ans.length===3)g+=line(ans[1],ans[2],green,3);
+ }
+ if(id===4&&(idx===1||idx===0&&correct))g+=line([2,3],[5,3],blue,2.3,'5 5')+line([5,3],[5,5],blue,2.3,'5 5')+squareMark([5,3],-1,1);
+ if(t.kind==='chain'&&s.opts&&(correct||help===2)){
+  const a=srcs[0],b=ans[1],h=midway(a,b),vertical=a[1]===b[1];
+  const end=vertical?[h[0],.25]:[11.75,h[1]];
+  g+=line(a,b,green,2.2,'7 5')+line(vertical?[h[0],9.75]:[.25,h[1]],end,blue,3)+label(end,'n',blue,vertical?23:0,vertical?0:-20)+angleMark(h,a);
+ }
+ for(let z of solved){
+  if(!z.src||z.fixed||!(z===s||[4,8,11].includes(id)||t.kind==='chain'||z.mode==='foot'))continue;
+  g+=line(z.src,z.ans,green,2.4,'7 6');
+  if(['v','h','a','d'].includes(z.mode)&&t.s[0].mode!=='foot')g+=angleMark(z.mid,z.src);
+  if(z.mode==='foot')g+=angleMark(z.ans,z.src);
+ }
+ if(help&&live&&s.src&&!s.fixed){
+  if(s.mode==='v')g+=line([0,s.src[1]],[12,s.src[1]],blue,2,'5 6');
+  if(s.mode==='h')g+=line([s.src[0],0],[s.src[0],10],blue,2,'5 6');
+  if(diagonalAxis(s.mode)||s.mode==='foot')g+=diagonalGuide(s.src,s.mode==='foot'?t.axis:s.mode);
+  if(s.mode==='o'){
+   let corner=[s.mid[0],s.src[1]];
+   g+=line(s.src,corner,blue,2.4,'5 5')+line(corner,s.mid,blue,2.4,'5 5');
+   if(corner[0]!==s.src[0]&&corner[1]!==s.mid[1])g+=squareMark(corner,Math.sign(s.src[0]-corner[0]),Math.sign(s.mid[1]-corner[1]));
+  }
+  else if(t.s[0].mode!=='foot'||idx===0)g+=angleMark(s.mode==='foot'?s.ans:s.mid,s.src);
+ }
+ return g;
+}
 function diagram(){
  let live=!correct&&!s.opts,g='',solved=t.s.slice(0,idx+Number(correct)).filter(z=>!z.opts),srcs=t.pts||[],ans=solved.map(z=>z.ans);
  if(t.kind==='shapes')g=shapes();
+ else if(t.kind==='shapeQuiz')g=quizDrawing();
  else{
   g='<defs><pattern id="mesh" patternUnits="userSpaceOnUse" x="10" y="10" width="40" height="40"><path d="M0 20H40M20 0V40" stroke="#d0dcec" stroke-width="1.15"/><circle cx="20" cy="20" r="1.8" fill="#a7b9d2"/></pattern></defs><rect width="540" height="460" fill="url(#mesh)"/>';
   if(t.kind==='wing'){
@@ -434,38 +752,31 @@ function diagram(){
    }
    if(t.kind==='para'&&(help||ans.length))g+=line(srcs[0],srcs[2],green,2,'7 5')+line(srcs[1],srcs[3],green,2,'7 5')
   }
-  if(t.axis)g+=axis(t.axis,t.m);
-  if(t.kind==='findAxis'||t.kind==='findO'||(t.kind==='error'&&(help||correct||idx)))g+=line(srcs[0],srcs[1],faint,2.5,'7 6');
-  if(t.kind==='findAxis'&&correct&&idx===1)g+=axis('v',5);
-  if(t.axis==='d'&&idx===1)g+=line([3,2],[6,5],green,2.4,'6 4');
-  if(id===4&&(idx===1||idx===0&&correct))g+=line([2,3],[5,3],blue,2.3,'5 5')+line([5,3],[5,5],blue,2.3,'5 5');
-  for(let z of solved){
-   if(z.src&&!z.fixed&&(z===s||id===8||id===11||id===4))g+=line(z.src,z.ans,green,2.4,'7 6')
-  }
-  if(help&&live&&s.src&&!s.fixed){
-   if(s.mode==='v')g+=line([0,s.src[1]],[12,s.src[1]],blue,2,'5 6');
-   if(s.mode==='h')g+=line([s.src[0],0],[s.src[0],10],blue,2,'5 6');
-   if(s.mode==='d'||s.mode==='foot')g+=line([1,0],[11,10],blue,2,'6 5');
-   if(s.mode==='o')g+=line(s.src,[s.mid[0],s.src[1]],blue,2.4,'5 5')+line([s.mid[0],s.src[1]],s.mid,blue,2.4,'5 5');
-  }
-  if(t.axis==='d'&&(correct||idx>0||help))g+=line([5.72,4.72],[5.44,5],ink,2.2)+line([5.44,5],[5.72,5.28],ink,2.2);
-  if(t.kind==='findAxis'&&correct&&idx===1)g+=squareMark([5,4],-1,-1);
-  for(let z of solved.concat(help&&live?[s]:[])){
-   if(z.fixed||!['v','h'].includes(z.mode))continue;
-   if(z===s||id===8||id===11)g+=squareMark(z.mid,z.mode==='v'?1:-1,-1);
-  }
+  g+=construction(srcs,ans,solved,live);
   srcs.forEach((p,j)=>{
+   if(t.atCenter&&j===1)return;
    let n=t.labels?t.labels[j]:'ABCDE'[j];
    let offsets=t.kind==='wing'?[[-10,-23],[-19,-4],[-20,1],[-20,6],[-6,23]]:t.kind==='para'?[[-15,21],[-9,-22],[14,-21],[10,22]]:null;
    let offset=offsets?offsets[j]:t.axis==='h'&&j===2?[18,-18]:[0,-23];
-   if(solved.some(z=>z.fixed&&same(z.ans,p)))n+=' = '+n+'′';
+   if(t.kind==='polygon'&&p[1]===9)offset=[0,23];
+   if(t.kind==='audit'&&j===1&&srcs[0][0]===p[0])offset=[-23,5];
+   if(solved.some(z=>z.fixed&&same(z.ans,p))){
+    n+=' = '+n+'′';
+    if(t.kind==='polygon'&&t.axis==='h')offset=[41,-17];
+   }
    g+=dot(p,n,blue,live&&same(s.src,p),...offset)
   });
-  if(t.o)g+=dot(t.o,solved.some(z=>z.fixed)?'O = O′':'O',orange,live&&s.fixed,id===5?-15:solved.some(z=>z.fixed)?39:23,id===5?-20:-14);
+  if(t.o){
+   const fixed=solved.some(z=>z.fixed&&same(z.ans,t.o));
+   g+=dot(t.o,t.atCenter?'K = O':fixed?'O = O′':'O',orange,live&&s.fixed,id===5?-15:fixed||t.atCenter?39:23,id===5?-20:-14);
+  }
   solved.forEach((z,j)=>{
    if(z.fixed)return;
    let offset=t.kind==='wing'?[[10,-23],[19,-4],[20,1],[20,6],[6,23]][j]:z.name==='H'||z.name==='O'?[21,-13]:[0,23];
    if(id===5&&j===2)offset=[0,-23];
+   if(t.kind==='audit'&&srcs[1][0]===z.ans[0])offset=[27,-12];
+   if(t.kind==='polygon'&&z.ans[1]===1)offset=[0,-23];
+   if(t.kind==='findO'&&z.name==='L′')offset=[-21,-16];
    if(id===8&&j===0)offset=[0,-22];
    if(id===11&&j===1)offset=[0,-22];
    g+=dot(z.ans,z.name,z.name==='O'?orange:green,live&&same(s.src,z.ans),...offset)
@@ -498,7 +809,27 @@ function diagram(){
  }
 }
 const names=['Осевая','Центральная','Самопроверка'],parts=['Осевая симметрия','Центральная симметрия','Самопроверка'];
+const rounds=['Первые шаги','Фигуры и их свойства','Поиск и проверка','Сложные построения'];
+const group=i=>Math.floor(i/4)%parts.length, roundSize=parts.length*4;
+const groups=parts.map((_,j)=>T.map((_,i)=>i).filter(i=>group(i)===j));
 const done=j=>data.ns[j]===T[j].s.length;
+const score=j=>groups[j].filter(done).length+' / '+groups[j].length;
+function taskUrl(){
+ const url=new URL(location.pathname||location.href,location.href);
+ url.hash='task-'+(id+1);
+ return url.href;
+}
+async function shareTask(button){
+ const url=taskUrl();
+ try{
+  await navigator.clipboard.writeText(url);
+  button.textContent='Скопировано';
+  setTimeout(()=>{button.textContent='Ссылка'},2000);
+ }catch{
+  dialog('Ссылка на задание','<p>Скопируй адрес, чтобы открыть это задание на другом устройстве.</p><input readonly id="linkValue" aria-label="Адрес задания">');
+  $('linkValue').value=url;$('linkValue').select();
+ }
+}
 function save(){
  data.id=id;
  try{localStorage.setItem(key,JSON.stringify(data));$('storage').innerHTML=icon('save')+'Прогресс сохранён в браузере'}
@@ -506,9 +837,9 @@ function save(){
 }
 function render(){
  save();
- $('progress').innerHTML='<div class="meter"><i style="width:'+count()/12*100+'%"></i></div><span aria-label="Решено заданий">'+count()+' / 12</span>';
- $('nav').innerHTML=names.map((n,j)=>'<button class="part" aria-current="'+(Math.floor(id/4)===j)+'" onclick="section('+j+')">'+icon(['mirror','turn','test'][j])+'<div>'+n+(j<2?'<em> симметрия</em>':'')+'</div><span>'+[0,1,2,3].filter(k=>done(4*j+k)).length+' / 4</span></button>').join('');
- $('info').innerHTML='<div class="head"><b>Задание '+(id+1)+' из 12</b><div class="spacer"></div><button class="square" aria-label="Предыдущее задание" '+(!id?'disabled':'')+' onclick="go(id-1)">'+icon('back')+'</button><button class="square" aria-label="Следующее задание" '+(id===11?'disabled':'')+' onclick="go(id+1)">'+icon('next')+'</button></div><h2>'+t.title+'</h2><p class="description">'+t.desc+'</p>';
+ $('progress').innerHTML='<div class="meter"><i style="width:'+count()/T.length*100+'%"></i></div><span aria-label="Решено заданий">'+count()+' / '+T.length+'</span>';
+ $('nav').innerHTML=names.map((n,j)=>'<button class="part" aria-current="'+(group(id)===j)+'" onclick="section('+j+')">'+icon(['mirror','turn','test'][j])+'<div>'+n+(j<2?'<em> симметрия</em>':'')+'</div><span>'+score(j)+'</span></button>').join('');
+ $('info').innerHTML='<div class="head"><button class="number" onclick="menu()">'+icon('menu')+'Задание '+(id+1)+' из '+T.length+'</button><button class="share" aria-label="Скопировать ссылку на задание" onclick="shareTask(this)">Ссылка</button><div class="spacer"></div><button class="square" aria-label="Предыдущее задание" '+(!id?'disabled':'')+' onclick="go(id-1)">'+icon('back')+'</button><button class="square" aria-label="Следующее задание" '+(id===T.length-1?'disabled':'')+' onclick="go(id+1)">'+icon('next')+'</button></div><h2>'+t.title+'</h2><p class="description">'+t.desc+'</p>';
  $('base').innerHTML='<div class="row"><button class="quiet" onclick="menu()">'+icon('menu')+'Все задания</button><button class="quiet" onclick="results()">'+icon('chart')+'Мой результат</button></div>';
  diagram();controls()
 }
@@ -516,7 +847,7 @@ function controls(){
  let status='<div class="steps"><span>Шаг '+(idx+1)+' из '+t.s.length+'</span>'+t.s.map((z,j)=>'<i class="'+(j<data.ns[id]?'past':idx===j?'now':'')+'"></i>').join('')+'</div>';
  let body=status+'<p class="question">'+s.q+'</p>';
  if(correct){
-  body+='<div class="feedback good" role="status"><b>'+icon('save')+(done(id)?'Задание выполнено!':'Верно!')+'</b>'+s.ok+'</div><div class="actions"><button id="advance" class="primary" onclick="advance()">'+(!done(id)?'Следующий шаг':count()===12?'К результатам':'Следующее задание')+icon('go')+'</button>';
+  body+='<div class="feedback good" role="status"><b>'+icon('save')+(done(id)?'Задание выполнено!':'Верно!')+'</b>'+s.ok+'</div><div class="actions"><button id="advance" class="primary" onclick="advance()">'+(!done(id)?'Следующий шаг':count()===T.length?'К результатам':'Следующее задание')+icon('go')+'</button>';
   if(done(id))body+='<button class="outline" onclick="retry()">'+icon('reset')+'Повторить</button>';
   body+='</div>';
  }else{
@@ -547,9 +878,15 @@ function hint(){
 }
 function explain(){
  if(s.opts){
+  if(s.errors)return s.errors[pick];
+  if(t.kind==='findAxis'&&t.reveal){
+   const diag=t.reveal.axis==='d';
+   if((diag&&pick!==1)||(!diag&&pick===1))return 'Получится угол 45°. Найди направление, которое даёт угол 90° с PP′.';
+   return 'Такая прямая пройдёт вдоль PP′. Выбери перпендикулярное направление.';
+  }
   if(t.kind==='findAxis')return pick===0?'Такая прямая пройдёт вдоль PP′. Проведи её под углом 90° к PP′.':'Диагональ клетки образует с PP′ угол 45°. Как получить угол 90°?';
   if(id===4)return pick===1?'По горизонтали верно. Посмотри, выше или ниже A находится O.':'Ты поменял местами число клеток по горизонтали и вертикали. Сначала посчитай столбцы.';
-  if(t.kind==='para')return 'Вершины B и '+s.opts[pick].slice(-1)+' — соседние. Проведи прямую из B через O и найди вершину на её продолжении.';
+  if(t.kind==='para')return 'Вершины '+(s.origin||'B')+' и '+s.opts[pick].slice(-1)+' — соседние. Проведи прямую из '+(s.origin||'B')+' через O и найди вершину на её продолжении.';
   if(t.kind==='error')return pick===0?'Расстояния действительно равны. Проверь ещё одно условие — проходит ли отрезок AK через O?':'Посчитай клетки. От O до каждой точки по горизонтали 4 клетки, по вертикали 2. Сравни расстояния ещё раз.';
   if(t.kind==='shapes'){
    let hasAxis=pick===0||pick===2, needsAxis=s.ans===0||s.ans===2;
@@ -558,16 +895,18 @@ function explain(){
   }
   return s.h;
  }
- if(s.fixed)return s.h;
+ if(s.fixed)return s.mode==='o'?'Место прокола при повороте не перемещается. Отметь сам центр.':'Точка на сгибе остаётся на месте. Нажми на исходную вершину.';
  let [x,y]=pick,[u,v]=s.ans;
  if(s.mode==='v'||s.mode==='h'){
-  let i=s.mode==='v'?0:1;
+  let i=s.mode==='v'?0:1,m=s.mid[i];
   if(pick[1-i]!==s.ans[1-i])return i===0?'Оставь точку на той же горизонтали, что и исходная.':'Двигайся строго по вертикали от исходной точки.';
-  if((pick[i]-t.m)*(s.src[i]-t.m)>=0)return 'Точка должна оказаться по другую сторону оси.';
-  return 'Направление верное. '+(Math.abs(pick[i]-t.m)>Math.abs(s.src[i]-t.m)?'Подвинь точку ближе к оси.':'Отодвинь точку дальше от оси.')
+  if((pick[i]-m)*(s.src[i]-m)>=0)return 'Точка должна оказаться по другую сторону оси.';
+  return 'Направление верное. '+(Math.abs(pick[i]-m)>Math.abs(s.src[i]-m)?'Подвинь точку ближе к оси.':'Отодвинь точку дальше от оси.')
  }
  if(s.mode==='o'){
   if(same(pick,s.mid))return 'Ты отметил центр. Продолжи движение за него на такое же расстояние.';
+  if(s.src[0]===s.mid[0]&&x!==u)return 'Исходная точка и O на одной вертикали. Вернись в их столбец и продолжи путь за O.';
+  if(s.src[1]===s.mid[1]&&y!==v)return 'Исходная точка и O на одной горизонтали. Останься в их строке и продолжи путь за O.';
   if(x===u&&y===s.src[1])return 'По горизонтали верно. Проверь, с какой стороны от O должна быть точка по вертикали. Перенеси её на такое же расстояние за центр.';
   if(y===v&&x===s.src[0])return 'Высота верная. От центра отложи столько же клеток по горизонтали в противоположную сторону.';
   if(x===u)return 'По горизонтали верно. Проверь, сколько клеток нужно пройти от центра вверх или вниз.';
@@ -575,10 +914,24 @@ function explain(){
   if((x-s.mid[0])*(s.src[1]-s.mid[1])===(y-s.mid[1])*(s.src[0]-s.mid[0]))return 'Точка лежит на нужной прямой. Проверь, что O находится ровно посередине между точкой и её образом.';
   return 'Проведи мысленно прямую через исходную точку и O. Образ должен лежать на этой прямой с другой стороны от O.'
  }
- if(s.mode==='mid'&&t.kind==='findAxis'&&y!==4)return 'Середина PP′ должна лежать на самом отрезке. Выбери узел на его горизонтали.';
- if(s.mode==='mid'&&t.kind==='findO'&&x===7)return 'По горизонтали верно. Сравни расстояния от выбранного ряда до P и до P′ по вертикали.';
- if(s.mode==='foot'&&x+y!==11)return 'H должна лежать на оранжевой прямой m.';
- if(s.mode==='d'&&x-y!==1)return 'Продолжи диагональ, которая проходит через A и H.';
+ if(s.mode==='mid'){
+  let a=t.pts[0],b=t.pts[t.kind==='para'?2:1],name=t.kind==='para'?'AC':'PP′';
+  if(a[1]===b[1]&&y!==v)return 'Точки отрезка '+name+' лежат на одной горизонтали. Вернись на неё и раздели отрезок пополам.';
+  if(a[0]===b[0]&&x!==u)return 'Середина должна быть на той же вертикали, что и концы '+name+'. Проверь, в каком столбце стоит твоя точка.';
+  if(x===u)return 'По горизонтали верно. Сравни число клеток по вертикали от выбранной строки до концов '+name+'.';
+  if(y===v)return 'По вертикали верно. Сравни число клеток от выбранного столбца до концов '+name+' по горизонтали.';
+  if((x-a[0])*(b[1]-a[1])!==(y-a[1])*(b[0]-a[0]))return 'Эта точка вне прямой '+name+'. Ищи середину на самом отрезке.';
+  return 'Направление верное. Раздели расстояние между концами '+name+' на две равные части.';
+ }
+ if(s.mode==='foot'||diagonalAxis(s.mode)){
+  let a=s.mode==='foot'?t.axis:s.mode,onAxis=a==='d'?x+y===11:x-y===1;
+  let aligned=a==='d'?x-s.src[0]===y-s.src[1]:x-s.src[0]===s.src[1]-y;
+  if(s.mode==='foot')return onAxis?'Точка на оси. Теперь проверь, проходит ли через неё диагональ из A, перпендикулярная m.':'Точка H должна лежать на оранжевой прямой m.';
+  if(!aligned)return 'Из точки '+s.name[0]+' иди по диагонали, которая пересекает ось под прямым углом.';
+  if(onAxis)return 'Ты дошёл до оси. Теперь повтори за ней столько же шагов по диагонали.';
+  if((x-s.mid[0])*(s.src[0]-s.mid[0])>0)return 'Ты остался по ту же сторону оси. Продолжи диагональ за m.';
+  return 'Направление верное. Посчитай, сколько диагоналей клеток пройдено до оси и после неё.';
+ }
  return s.h
 }
 function check(){
@@ -593,11 +946,13 @@ function check(){
 }
 function go(n){
  if($('modal').open)$('modal').close();
- id=n;start();
+ id=n;
+ if(linkedTask()!==null&&linkedTask()!==n){try{history.replaceState(null,'',taskUrl())}catch{}}
+ start();
  if(document.querySelector('.shell').getBoundingClientRect().top<0)document.querySelector('.shell').scrollIntoView({block:'start'})
 }
 function section(j){
- let k=[0,1,2,3].map(x=>x+j*4).find(x=>!done(x));go(k??j*4)
+ let k=groups[j].find(x=>!done(x));go(k??groups[j][0])
 }
 function advance(){
  if(!done(id)){
@@ -606,8 +961,8 @@ function advance(){
   if(!s.opts)$('field').focus({preventScroll:true});
   return
  }
- if(count()===12)return results();
- for(let i=1;i<13;i++)if(!done((id+i)%12))return go((id+i)%12)
+ if(count()===T.length)return results();
+ for(let i=1;i<=T.length;i++)if(!done((id+i)%T.length))return go((id+i)%T.length)
 }
 function retry(){
  data.ns[id]=0;
@@ -619,7 +974,17 @@ function dialog(title,body){
  if(!el.open)el.showModal();el.scrollTop=0
 }
 function menu(){
- dialog('Все задания',T.map((z,j)=>(j%4===0?'<h3>'+parts[j/4]+'</h3>':'')+'<button class="item '+(j===id?'current ':'')+(done(j)?'done':'')+'" onclick="go('+j+')"><span>'+(done(j)?icon('check'):j+1)+'</span>'+z.title+'<small>'+data.ns[j]+' / '+z.s.length+'</small></button>').join(''))
+ let links=rounds.map((name,i)=>{
+  let start=i*roundSize+1,end=Math.min(T.length,start+roundSize-1);
+  return '<button class="outline" aria-label="'+name+', задания '+start+'–'+end+'" onclick="document.getElementById(\'round'+i+'\').scrollIntoView({block:\'start\'})">'+start+'–'+end+'</button>';
+ }).join('');
+ let items=T.map((z,j)=>{
+  let k=Math.floor(j/roundSize);
+  let title=j%roundSize===0?'<h3 class="round" id="round'+k+'">'+rounds[k]+'</h3>':'';
+  if(j%4===0)title+='<h4>'+parts[group(j)]+'</h4>';
+  return title+'<button class="item '+(j===id?'current ':'')+(done(j)?'done':'')+'" onclick="go('+j+')" '+(j===id?'aria-current="step"':'')+'><span>'+(j+1)+'</span>'+z.title+'<small>'+(done(j)?icon('check'):'')+data.ns[j]+' / '+z.s.length+'</small></button>';
+ }).join('');
+ dialog('Все задания','<div class="jump">'+links+'</div>'+items);
 }
 function demo(rot){
  let shape='<path d="M18 23H59V54H47V36H18Z"/>';
@@ -632,10 +997,10 @@ function results(){
  let all=T.reduce((v,z)=>v+z.s.length,0),n=data.ns.reduce((a,b)=>a+b,0),clean=0,review=[];
  data.ns.forEach((m,j)=>{for(let i=0;i<m;i++){let k=j+'-'+i;if(!data.helps[k]&&!data.mistakes[k])clean++;else if(!review.includes(j))review.push(j)}});
  let left=T.findIndex((z,j)=>!done(j));
- dialog(left===-1?'Все задания выполнены!':'Мой результат','<div class="result"><strong>'+n+' из '+all+' шагов</strong>С первой попытки без подсказок — '+clean+'</div>'+parts.map((x,j)=>'<div class="row" style="margin:10px 0">'+x+'<b class="spacer"></b><b>'+[0,1,2,3].filter(k=>done(4*j+k)).length+' / 4</b></div>').join('')+(review.length?'<h3>Стоит повторить</h3><p>На этих заданиях были ошибки или подсказки. Повторная попытка заменит результат задания.</p>'+review.map(j=>'<button class="item" onclick="go('+j+');retry()"><span>'+icon('reset')+'</span>'+T[j].title+'</button>').join(''):'')+'<div class="actions"><button class="primary" onclick="'+(left===-1?'askReset()':'go('+left+')')+'">'+(left===-1?'Начать заново':'Продолжить')+icon('go')+'</button></div>')
+ dialog(left===-1?'Все задания выполнены!':'Мой результат','<div class="result"><strong>'+n+' из '+all+' шагов</strong>С первой попытки без подсказок — '+clean+'</div>'+parts.map((x,j)=>'<div class="row" style="margin:10px 0">'+x+'<b class="spacer"></b><b>'+score(j)+'</b></div>').join('')+(review.length?'<h3>Стоит повторить</h3><p>На этих заданиях были ошибки или подсказки. Повторная попытка заменит результат задания.</p>'+review.map(j=>'<button class="item" onclick="go('+j+');retry()"><span>'+icon('reset')+'</span>'+T[j].title+'</button>').join(''):'')+'<div class="actions"><button class="primary" onclick="'+(left===-1?'askReset()':'go('+left+')')+'">'+(left===-1?'Начать заново':'Продолжить')+icon('go')+'</button></div>')
 }
 function askReset(){
- dialog('Начать заново?','<p>Предыдущие ответы и результаты всех 12 заданий будут удалены из этого тренажёра.</p><div class="actions"><button class="outline" onclick="this.closest(\'dialog\').close()">Отмена</button><button class="primary" onclick="data=fresh();go(0)">Начать заново</button></div>')
+ dialog('Начать заново?','<p>Предыдущие ответы и результаты всех '+T.length+' заданий будут удалены из этого тренажёра.</p><div class="actions"><button class="outline" onclick="this.closest(\'dialog\').close()">Отмена</button><button class="primary" onclick="data=fresh();go(0)">Начать заново</button></div>')
 }
 $('rules').innerHTML=icon('book')+'Правила';
 $('reset').innerHTML=icon('reset')+'Начать заново';
