@@ -74,6 +74,30 @@ test('periodic unions handle equal refinements, flipped steps and isolated point
   check('∅', 'periodic-pi', { general: [] }, 'correct');
 });
 
+test('factoring pi and parenthesizing a signed alternating angle preserve the full solution set', () => {
+  for (const text of ['π(n+1)', 'pi * (1 + k), k ∈ Z', 'π(1-n)']) {
+    check(text, 'periodic-pi', integers, 'correct');
+  }
+  check('π(2n+1)', 'periodic-pi', integers, 'missing');
+  check('π(n+1/2)', 'periodic-pi', integers, 'missing-extra');
+  for (const text of ['π(n²+1)', 'π(sin(n)+1)', 'π(πn+1)', 'π(n+1), n∈R']) {
+    check(text, 'periodic-pi', integers, 'format');
+  }
+  const oddHalves = { general: [['1/2', '1']] };
+  check('π(2n+1)/2', 'periodic-pi', oddHalves, 'correct');
+  check('π(1/2+n)', 'periodic-pi', oddHalves, 'correct');
+  check('π(2n+1)/0', 'periodic-pi', oddHalves, 'format');
+  check('π(2n+1)/2', 'periodic-pi', integers, 'missing-extra');
+  const negativeHalf = answerById.get('p14-circle-selection-7');
+  check('(−1)^n(−π/6)+πn', 'periodic-pi', negativeHalf, 'correct');
+  for (const text of ['(-1)^n*(-π/6)+πn', 'πk+(-1)^k*(-π/6)', 'πn-(-1)^n*(+π/6)']) {
+    check(text, 'periodic-pi', negativeHalf, 'correct');
+  }
+  check('πn-(-1)^n*(-π/6)', 'periodic-pi', negativeHalf, 'missing-extra');
+  check('πn+(-1)^k*(-π/6)', 'periodic-pi', negativeHalf, 'format');
+  check('πn+(-1)^n*(-π/0)', 'periodic-pi', negativeHalf, 'format');
+});
+
 test('e and i need an explicit integer declaration to denote a family of roots', () => {
   for (const name of ['e', 'i', 'E', 'I']) {
     check('х=pi*' + name, 'periodic-pi', integers, 'format');
@@ -210,3 +234,42 @@ test('first guided sine task accepts both general forms via its practice view', 
     assert.equal(compare(parse(text, 'periodic-pi'), model.answer).correct, true);
   }
 });
+
+// Entries submitted through the pupil interface on 2026-11-29.
+const reviewedAnswers = [
+  ["p14-circle-selection-7", "−π/6 + 2πn или 7π/6 + 2πn, n ∈ ℤ", "−17π/6; −13π/6; −5π/6", true],
+  ["p14-circle-selection-7", "7pi/6 + 2pi*k или -pi/6 + 2pi*k, k ∈ Z", "-5pi/6; -17pi/6; -13pi/6", true],
+  ["p14-circle-selection-7", "−π/6 + 2πn или 7π/6 + 2πn, n ∈ ℤ", "−13π/6; −5π/6", false],
+  ["p14-circle-selection-7", "−π/6 + 2πn или 7π/6 + 2πn, n ∈ ℤ", "−17π/6; −13π/6; −5π/6; −π/6", false],
+  ["p14-circle-selection-7", "−π/6 + 2πn", "−17π/6; −13π/6; −5π/6", false],
+  ["p14-circle-selection-7", "x = (-1)^n*(-π/6) + πn, n ∈ ℤ", "−17π/6; −13π/6; −5π/6", true],
+  ["p14-trig-factors-7", "x=πn, n∈ℤ", "−2π; −π; 0; π; 2π; 3π", true],
+  ["p14-trig-factors-7", "x = pi*k, k ∈ Z", "3pi; 2pi; pi; 0; -pi; -2pi", true],
+  ["p14-trig-factors-7", "x=2πn, n∈ℤ", "−2π; 0; 2π", false],
+  ["p14-trig-factors-7", "x=πn, n∈ℤ", "−2π; −π; 0; π; 2π", false],
+  ["p14-trig-factors-7", "x = π + πn, n ∈ ℤ", "−2π; −π; 0; π; 2π; 3π", true],
+  ["p14-trig-factors-7", "x = π(n + 1), n ∈ ℤ", "−2π; −π; 0; π; 2π; 3π", true],
+  ["p14-trig-factors-7", "x=πn/2, n∈ℤ", "−2π; −π; 0; π; 2π; 3π", false],
+  ["p14-trig-factors-7", "x=πn или π/2 + 2πn", "−2π; −π; 0; π; 2π; 3π", false],
+  ["p14-trig-factors-7", "x=πn или x=2πk, n, k ∈ ℤ", "−2π; −π; 0; π; 2π; 3π", true],
+  ["p14-trig-factors-7", "x=πn, n∈ℤ", "−2π; −π; 0; π; 2π; 3π; 0", true],
+  ["p14-trig-factors-4", "x=πn или x=±π/4+2πk, n, k ∈ ℤ", "0; π/4; π; 7π/4; 2π", true],
+  ["p14-trig-factors-4", "±π/4+2πk", "π/4; 7π/4", false],
+  ["p14-trig-factors-4", "πn", "0; π; 2π", false],
+  ["p14-trig-factors-4", "x=πn или x=±π/4+2πk, n, k ∈ ℤ", "2π; π; 7π/4; 0; π/4", true],
+  ["p14-trig-factors-4", "x=πn или x=±π/4+2πk, n, k ∈ ℤ", "0; π/4; π; 7π/4", false],
+  ["p14-circle-selection-7", "x=-(-1)^n*π/6+πn, n ∈ ℤ", "−17π/6; −13π/6; −5π/6", true],
+  ["p14-circle-selection-7", "−π/6 + 2πn или 7π/6 + 2πn, n ∈ ℤ", "−17π/6; −13π/6; −5π/6; −π", false],
+];
+for (const [id, general, finite, accepted] of reviewedAnswers) {
+  test('ЕГЭ №13 · ' + id + ' · ' + general + ' · ' + finite, () => {
+    const lesson = algebra.find(item => id.startsWith(item.id + '-'));
+    const task = lesson.tasks.find(item => item.id === id);
+    const spec = forTask(lesson, task, 'independent', true).answer;
+    const first = compare(parse(general, 'periodic-pi'), spec);
+    const second = compare(parse(finite, spec.type), spec);
+    assert.equal(first.recognized, true);
+    assert.equal(second.recognized, true);
+    assert.equal(first.correct && second.correct, accepted);
+  });
+}

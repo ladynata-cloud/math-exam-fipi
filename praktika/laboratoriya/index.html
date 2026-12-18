@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Наглядная математика · 35 занятий | MathExam</title>
+<meta name="description" content="Попробуйте 35 интерактивных разборов и тренировок по математике для 5–11 классов, ОГЭ и ЕГЭ. Две серии по 12 карточек можно распечатать.">
+<link rel="canonical" href="https://mathexam.space/praktika/laboratoriya/">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color:#16334a;background:#f1f6f7;--green:#116850;--line:#cedddd;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0}
+main,nav{width:min(1140px,94%);margin:auto}
+nav,.buttons,.filters,.heading,.deck{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+nav{padding:16px 0;gap:22px}
+nav a:first-child{font-size:1.26rem;font-weight:850;letter-spacing:-.04em;text-decoration:none;color:#16334a}
+nav a:first-child span{color:var(--green)}
+a{color:var(--green);text-underline-offset:4px}
+input,select,button,.button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:9px 14px;color:inherit;max-width:100%;background:white}
+button,.button{cursor:pointer;text-decoration:none;min-height:44px;text-align:center;font-weight:600}
+button:hover,.button:hover,.card:hover{border-color:var(--green)}
+button[aria-pressed=true],.primary{color:#fff;border-color:var(--green);background:var(--green)}
+:focus-visible{outline:3px solid #e59737;outline-offset:4px}
+h1,h2{line-height:1.17;margin:0;text-wrap:balance}h1{font-size:clamp(1.75rem,4vw,2.65rem);letter-spacing:-.03em}h2{font-size:1.38rem;margin-bottom:14px}
+.heading{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,32px);justify-content:space-between;gap:18px}
+.heading p{margin:8px 0 0;max-width:58ch}
+.heading label{display:grid;width:min(100%,305px);gap:5px;font-weight:600}
+input{font-weight:400;width:100%}
+.filters{margin:22px 0 12px;gap:7px}.filters button{font-size:.93rem;padding:7px 12px}
+#result,#note,.buttons span{color:#465e70;font-size:.92rem}
+.group{margin-top:32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px}
+.card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:165px;padding:20px;background:white;border:1px solid var(--line);border-radius:15px;color:inherit;text-decoration:none}
+.card strong{font-size:1.11rem;line-height:1.24}
+.card span:last-child{color:#3f5967;font-size:.945rem}
+.tag{background:#e3f4ec;color:#115440;border-radius:6px;font-weight:600;font-size:.84rem;padding:3px 8px}
+.card.done .tag::before{content:'✓ Пройдено · '}
+.deck{justify-content:space-between;margin-top:14px}
+.deck h1{font-size:1.42rem;flex:1;min-width:min(300px,100%)}
+iframe{border:1px solid var(--line);width:100%;height:clamp(500px,76vh,1000px);display:block;border-radius:14px;background:white}
+#manual{margin:8px 0;color:var(--green)}
+#manual input{width:100%;background:white}
+#extras{margin:8px 0 12px}
+#extras:empty{display:none}
+footer{margin:32px auto;color:#465e70;max-width:75ch;text-align:center;font-size:.92rem}
+#self{margin-top:14px}
+@media(max-width:600px){nav{padding:10px 0;gap:12px}.deck{gap:8px}.deck h1{font-size:1.18rem}.grid{gap:10px}.card{min-height:0;padding:14px}.buttons,.filters{gap:6px}button,.button{font-size:.94rem;padding:8px 10px}.filters{margin:15px 0}.filters button{font-size:.9rem;padding:7px 10px}.group{margin-top:25px}}
+#paper{display:none}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:white;color:#111}
+ body.sheet nav,body.sheet main{display:none}
+ body.sheet #paper{display:block}
+ .worksheet{font-size:11pt}
+ .problems{display:grid;grid-template-columns:1fr 1fr;gap:3mm 8mm}
+ .problems section{break-inside:avoid;border-bottom:1px solid #aaa;padding:2mm 0;min-height:35mm}
+ .problems math,.problems p{margin:2mm 0;text-align:left;font-size:15pt}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Путь"><a href="/">Math<span>Exam</span></a><a href="/praktika/">← Практикум</a></nav>
+<main>
+<section id="catalog">
+ <div class="heading">
+  <div><h1>Наглядная математика</h1>
+   <p>Выбери тему, попробуй пример по шагам и проверь себя. Для занятий на бумаге подойдут карточки с пометкой «Печать».</p></div>
+  <label>Найти занятие<input type="search" id="query" placeholder="Например, дроби или № 14"></label>
+ </div>
+ <div class="filters" role="group" aria-label="Темы"><button data-filter="all" aria-pressed="true">Все</button><button data-filter="0" aria-pressed="false">Числа и делимость</button><button data-filter="1" aria-pressed="false">Дроби</button><button data-filter="2" aria-pressed="false">Деление и десятичные дроби</button><button data-filter="3" aria-pressed="false">Отношения и пропорции</button><button data-filter="4" aria-pressed="false">ОГЭ</button><button data-filter="5" aria-pressed="false">ЕГЭ и стереометрия</button></div>
+ <div role="status" id="result"></div>
+ <button id="clear" hidden>Показать все занятия</button>
+ <section class="group" data-group="0"><h2>Числа и делимость</h2><div class="grid"><a class="card" href="#first"><span class="tag">Разбор</span><strong>Три способа записи</strong><span>Приведи дроби к общему знаменателю, сдвинь запятые или раздели уголком.</span></a><a class="card" href="#petersen"><span class="tag">Разбор</span><strong>Разложи по шесть</strong><span>Проверь два признака делимости и узнай, останутся ли лишние фишки.</span></a><a class="card" href="#vilenkin"><span class="tag">Разбор</span><strong>Две ленты. НОД и НОК</strong><span>Выбери общую мерку для двух лент, а затем найди общую длину дорожек.</span></a><a class="card" href="#lcm"><span class="tag">Разбор</span><strong>Первое общее кратное</strong><span>В двух рядах чисел найди первое совпадение. Проверь ответ с помощью НОД.</span></a></div></section>
+<section class="group" data-group="1"><h2>Дроби</h2><div class="grid"><a class="card" href="#fraction-common"><span class="tag">Разбор</span><strong>Общий знаменатель</strong><span>Раздели две одинаковые полоски на равные доли и сравни записи.</span></a><a class="card" href="#fraction-add"><span class="tag">Разбор</span><strong>Переход через единицу</strong><span>Сложи или вычти дроби с опорой на клетчатую полоску.</span></a><a class="card" href="#fraction-mixed"><span class="tag">Разбор</span><strong>Вычитание смешанных чисел</strong><span>Размени одно целое на доли и проследи, как меняется запись.</span></a><a class="card" href="#mixed-practice"><span class="tag">12 задач</span><strong>Вычитание по шагам</strong><span>Потренируйся вычитать смешанные числа и сокращать ответы.</span></a><a class="card" href="#fraction-cards"><span class="tag">12 карточек · печать</span><strong>Дроби на бумаге и на экране</strong><span>Найди НОК, заполни пропуски в числителях и сложи дроби.</span></a></div></section>
+<section class="group" data-group="2"><h2>Деление и десятичные дроби</h2><div class="grid"><a class="card" href="#long-division"><span class="tag">Разбор</span><strong>Ноль в частном</strong><span>Покажи, где нужен ноль, и вычисли остаток.</span></a><a class="card" href="#division-practice"><span class="tag">12 задач</span><strong>Деление уголком</strong><span>Сначала проверь каждое действие, затем раздели самостоятельно.</span></a><a class="card" href="#decimal-product"><span class="tag">Разбор</span><strong>Умножение столбиком</strong><span>Умножь числа без запятых. Определи, куда поставить запятую в ответе.</span></a><a class="card" href="#decimal-shift"><span class="tag">Разбор</span><strong>Сдвигаем обе запятые</strong><span>Сделай делитель натуральным и проверь частное умножением.</span></a><a class="card" href="#decimal-cards"><span class="tag">12 карточек · печать</span><strong>Деление на десятичную дробь</strong><span>Выполни сдвиг в обеих записях. В конце найди и частное.</span></a></div></section>
+<section class="group" data-group="3"><h2>Отношения и пропорции</h2><div class="grid"><a class="card" href="#ratio"><span class="tag">Разбор</span><strong>Лента как мерка</strong><span>Сравни длины двух лент и определи их отношение.</span></a><a class="card" href="#prop-check"><span class="tag">Разбор</span><strong>Равны ли отношения?</strong><span>Проверь пропорцию для двух смесей красок и исправь ошибку.</span></a><a class="card" href="#prop-model"><span class="tag">Разбор</span><strong>Краны и бак</strong><span>Измени число кранов и посмотри, как меняются время и объём воды.</span></a><a class="card" href="#prop-solve"><span class="tag">Разбор</span><strong>Пропуски в цепочке дробей</strong><span>Восстанови числитель и знаменатель по известной дроби.</span></a><a class="card" href="#prop-practice"><span class="tag">12 задач</span><strong>Неизвестный член пропорции</strong><span>Найди x, меняй местами части равенства и проверяй каждый шаг.</span></a></div></section>
+<section class="group" data-group="4"><h2>ОГЭ</h2><div class="grid"><a class="card" href="#oge-6"><span class="tag">Разбор</span><strong>№ 6. Сколько долей останется?</strong><span>Вычти десятичную дробь из обыкновенной с опорой на рисунок.</span></a><a class="card" href="#oge-6-practice"><span class="tag">12 задач</span><strong>№ 6. Точные вычисления</strong><span>Проверь порядок действий, выполни вычисления и сократи дроби.</span></a><a class="card" href="#oge-7"><span class="tag">Разбор</span><strong>№ 7. Входит ли граница?</strong><span>На числовой прямой отметь границы и проверь крайние точки.</span></a><a class="card" href="#oge-8"><span class="tag">Разбор</span><strong>№ 8. Под корнем</strong><span>Проверь, при каких x выражение имеет смысл. Учти знак x.</span></a><a class="card" href="#linear-eq"><span class="tag">Разбор</span><strong>№ 9. Перенос через знак равенства</strong><span>Выбери действие для обеих частей уравнения и проверь корень.</span></a><a class="card" href="#oge-functions"><span class="tag">Разбор</span><strong>№ 11. Формула прямой</strong><span>Найди точку на оси ординат и проследи за изменением высоты.</span></a><a class="card" href="#functions-practice"><span class="tag">12 задач</span><strong>№ 11. Сопоставь графики и формулы</strong><span>Различай прямые, параболы и гиперболы по двум признакам.</span></a><a class="card" href="#oge-12"><span class="tag">Разбор</span><strong>№ 12. Уровень воды</strong><span>Переведи секунды в минуты и подставь значения в формулу.</span></a><a class="card" href="#oge-13"><span class="tag">Разбор</span><strong>№ 13. Два условия</strong><span>Реши систему неравенств и найди общую часть промежутков.</span></a><a class="card" href="#oge-progression"><span class="tag">Разбор</span><strong>№ 14. Фонари к празднику</strong><span>Сравни, как растут два ряда. Различай прибавление и умножение.</span></a><a class="card" href="#progression-practice"><span class="tag">12 задач</span><strong>№ 14. Задачи на прогрессии</strong><span>Проверь номер члена, правило изменения и вопрос задачи.</span></a><a class="card" href="#oge-19"><span class="tag">Разбор</span><strong>№ 19. Когда прямоугольник — квадрат?</strong><span>Измени высоту фигуры и проверь, достаточно ли равенства диагоналей.</span></a></div></section>
+<section class="group" data-group="5"><h2>ЕГЭ и стереометрия</h2><div class="grid"><a class="card" href="#base-18"><span class="tag">Разбор</span><strong>База № 18. Собери промежуток</strong><span>Учти область определения логарифма и строгость неравенства.</span></a><a class="card" href="#ege-profile"><span class="tag">Разбор</span><strong>Профиль. Вероятность</strong><span>Проверь знак функции на шести карточках и посчитай вероятность.</span></a><a class="card" href="#stereo-sections"><span class="tag">Разбор</span><strong>Сечение по граням</strong><span>Соедини три данные точки и проведи след секущей плоскости на задней грани.</span></a><a class="card" href="#stereo-shafts"><span class="tag">Разбор</span><strong>Две сквозные шахты</strong><span>Сравни виды сверху и спереди. Найди объём общей части шахт.</span></a></div></section>
+
+</section>
+<section id="lesson" hidden>
+ <div class="deck"><a class="button" href="#catalog">← Все занятия</a>
+ <h1 tabindex="-1" id="title"></h1><button id="copy">Скопировать ссылку</button></div>
+ <div id="manual" role="status"></div>
+ <div class="buttons" id="extras"></div>
+ <iframe id="scene" title="Упражнение" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe>
+ <div class="buttons" id="self"><button id="mark" aria-pressed="false">Отметить как пройденное</button><button id="restart">Начать заново</button><a class="button primary" id="next" href="#catalog">Дальше →</a></div>
+ <p id="note">Отметка относится ко всему занятию. Введённые ответы действуют до смены занятия или перезагрузки страницы.</p>
+</section>
+<footer><span id="storage">Отметки сохраняются в этом браузере.</span> <a href="/praktika/">Вернуться в практикум</a></footer>
+<noscript>Включите JavaScript для занятий с проверкой ответов.</noscript>
+</main>
+<div id="paper"><section class="worksheet"  id="paper-decimal-cards" hidden><h2>MathExam · Деление десятичных дробей</h2><p>В каждом примере сдвинь обе запятые вправо до первого натурального делителя. В заданиях 9–12 также найди частное.</p><div class="problems"><section><strong>Задание 1</strong><p class="expression">2,4 : 0,6</p><div>После сдвига _______ : _______</div></section><section><strong>Задание 2</strong><p class="expression">3,45 : 1,5</p><div>После сдвига _______ : _______</div></section><section><strong>Задание 3</strong><p class="expression">0,056 : 0,7</p><div>После сдвига _______ : _______</div></section><section><strong>Задание 4</strong><p class="expression">12,8 : 0,4</p><div>После сдвига _______ : _______</div></section><section><strong>Задание 5</strong><p class="expression">0,3 : 0,04</p><div>После сдвига _______ : _______</div></section><section><strong>Задание 6</strong><p class="expression">3 : 0,08</p><div>После сдвига _______ : _______</div></section><section><strong>Задание 7</strong><p class="expression">1,2 : 0,75</p><div>После сдвига _______ : _______</div></section><section><strong>Задание 8</strong><p class="expression">0,9 : 1,25</p><div>После сдвига _______ : _______</div></section><section><strong>Задание 9</strong><p class="expression">0,015 : 0,12</p><div>После сдвига _______ : _______<br>Частное __________</div></section><section><strong>Задание 10</strong><p class="expression">7,35 : 0,35</p><div>После сдвига _______ : _______<br>Частное __________</div></section><section><strong>Задание 11</strong><p class="expression">18,9 : 2,4</p><div>После сдвига _______ : _______<br>Частное __________</div></section><section><strong>Задание 12</strong><p class="expression">0,084 : 0,016</p><div>После сдвига _______ : _______<br>Частное __________</div></section></div></section><section class="worksheet"  id="paper-fraction-cards" hidden><h2>MathExam · Общий знаменатель и сложение дробей</h2><p>Найди НОК, заполни пропуски и сложи дроби. Сократи дроби в ответах на задания 9–12, где это возможно.</p><div class="problems"><section><strong>Задание 1</strong><math display="block"><mi>НОК</mi><mo>(</mo><mn>6</mn><mo>,</mo><mn>8</mn><mo>)</mo><mo>=</mo><mo>□</mo></math><div>Ответ __________________</div></section><section><strong>Задание 2</strong><math display="block"><mi>НОК</mi><mo>(</mo><mn>4</mn><mo>,</mo><mn>9</mn><mo>)</mo><mo>=</mo><mo>□</mo></math><div>Ответ __________________</div></section><section><strong>Задание 3</strong><math display="block"><mi>НОК</mi><mo>(</mo><mn>5</mn><mo>,</mo><mn>15</mn><mo>)</mo><mo>=</mo><mo>□</mo></math><div>Ответ __________________</div></section><section><strong>Задание 4</strong><math display="block"><mi>НОК</mi><mo>(</mo><mn>9</mn><mo>,</mo><mn>12</mn><mo>)</mo><mo>=</mo><mo>□</mo></math><div>Ответ __________________</div></section><section><strong>Задание 5</strong><math display="block"><mfrac><mn>1</mn><mn>6</mn></mfrac><mo>=</mo><mfrac><mo>□</mo><mn>24</mn></mfrac></math><div>Ответ __________________</div></section><section><strong>Задание 6</strong><math display="block"><mfrac><mn>2</mn><mn>5</mn></mfrac><mo>=</mo><mfrac><mo>□</mo><mn>15</mn></mfrac></math><div>Ответ __________________</div></section><section><strong>Задание 7</strong><math display="block"><mfrac><mn>3</mn><mn>8</mn></mfrac><mo>=</mo><mfrac><mo>□</mo><mn>32</mn></mfrac></math><div>Ответ __________________</div></section><section><strong>Задание 8</strong><math display="block"><mfrac><mn>5</mn><mn>12</mn></mfrac><mo>=</mo><mfrac><mo>□</mo><mn>36</mn></mfrac></math><div>Ответ __________________</div></section><section><strong>Задание 9</strong><math display="block"><mfrac><mn>1</mn><mn>6</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>8</mn></mfrac><mo>=</mo><mo>□</mo></math><div>Ответ __________________</div></section><section><strong>Задание 10</strong><math display="block"><mfrac><mn>2</mn><mn>5</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>=</mo><mo>□</mo></math><div>Ответ __________________</div></section><section><strong>Задание 11</strong><math display="block"><mfrac><mn>1</mn><mn>6</mn></mfrac><mo>+</mo><mfrac><mn>2</mn><mn>3</mn></mfrac><mo>=</mo><mo>□</mo></math><div>Ответ __________________</div></section><section><strong>Задание 12</strong><math display="block"><mfrac><mn>5</mn><mn>6</mn></mfrac><mo>+</mo><mfrac><mn>5</mn><mn>12</mn></mfrac><mo>=</mo><mo>□</mo></math><div>Ответ __________________</div></section></div></section></div>
+<script>window.labContent = Object.create(null);</script>
+<script src="models.js"></script>
+<script src="lessons.js"></script>
+<script>
+(() => {
+ 'use strict';
+ const $ = id => document.getElementById(id);
+ const catalog = [...document.querySelectorAll('.card')];
+ const code = a => a.hash.slice(1);
+ const current = () => catalog.find(a => a.hash===location.hash);
+ const tabs = [...document.querySelectorAll('[data-filter]')];
+ const variants = {
+   lcm: [['9 и 15','para=9-15'],['15 и 9','para=15-9'],['4 и 7','para=4-7'],['18 и 6','para=18-6'],['7 и 7','para=7-7'],['1 и 5','para=1-5']],
+   'decimal-shift':['5,4 : 0,06','9 : 0,12','6,24 : 0,8','0,84 : 0,07','1,2 : 0,03','0 : 0,04'].map((t,i)=>[t,'ex='+(i+1)])
+ };
+ const storageKey = 'mathexam.lab.completed.v1';
+ const done = new Set();
+ function localOnly(){ $('storage').textContent='Отметки действуют только в открытой вкладке.'; }
+ try {
+  const stored=JSON.parse(localStorage.getItem(storageKey)||'[]');
+  if(Array.isArray(stored)) catalog.forEach(a=>{if(stored.includes(code(a))) done.add(code(a));});
+ } catch {localOnly();}
+ let active='all', previous=null, variant='';
+ const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/[\s№.,]+/g,'');
+ function filter(){
+   const q=normalize($('query').value);
+   let count=0;
+   for(const g of document.querySelectorAll('.group')){
+     for(const a of g.querySelectorAll('.card')){
+       a.hidden=(active!=='all' && active!==g.dataset.group)||!normalize(g.querySelector('h2').textContent+' '+a.textContent).includes(q);
+       if(!a.hidden)count++;
+       a.classList.toggle('done',done.has(code(a)));
+     }
+     g.hidden=!g.querySelector('.card:not([hidden])');
+   }
+   for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.filter===active));
+   $('result').textContent=(count?'Показано '+count+' из '+catalog.length:'По этому запросу занятий не найдено.')+' · Пройдено '+done.size+' из '+catalog.length;
+   $('clear').hidden=!!count;
+ }
+ $('query').oninput=filter;
+ $('clear').onclick=()=>{active='all';$('query').value='';filter();$('query').focus()};
+ tabs.forEach(b=>b.onclick=()=>{active=b.dataset.filter;filter()});
+ function load(){
+   const a=current();
+   if(!a)return;
+   const src=window.labContent[code(a)];
+   if(typeof src!=='string'){
+     $('scene').srcdoc='<!doctype html><html lang="ru"><p>Не удалось загрузить занятие. Обновите страницу или вернитесь к списку.</p></html>';return;
+   }
+   $('scene').srcdoc=src.replace('__LAB_VARIANT__',variant);
+ }
+ function mark(){
+   const a=current(); if(!a)return;
+   const yes=done.has(code(a));
+   $('mark').setAttribute('aria-pressed',String(yes));
+   $('mark').textContent=yes?'✓ Пройдено · снять отметку':'Отметить как пройденное';
+ }
+ $('mark').onclick=()=>{
+   const k=code(current());
+   if(done.has(k))done.delete(k);else done.add(k);
+   mark();filter();
+   try{localStorage.setItem(storageKey,JSON.stringify([...done]))}catch{localOnly()}
+ };
+ $('copy').onclick=async()=>{
+   const link=location.origin+location.pathname+location.hash;
+   try{await navigator.clipboard.writeText(link);$('manual').textContent='Ссылка на занятие скопирована.'}
+   catch{
+    const field=document.createElement('input');
+    field.readOnly=true; field.value=link;
+    field.setAttribute('aria-label','Ссылка на занятие');
+    $('manual').replaceChildren('Скопируйте ссылку на занятие.',field);field.select();
+   }
+ };
+ $('restart').onclick=()=>{load();$('title').focus()};
+ function render(){
+   const a=current();
+   $('lesson').hidden=!a;$('catalog').hidden=!!a;
+   $('manual').replaceChildren();$('extras').replaceChildren();
+   document.body.classList.remove('sheet');
+   document.querySelectorAll('.worksheet').forEach(s=>s.hidden=true);
+   if(!a){
+     $('scene').removeAttribute('srcdoc');document.title='Наглядная математика · 35 занятий | MathExam';
+     filter();
+     if(previous && !previous.hidden){previous.focus({preventScroll:true});previous.scrollIntoView({block:'center'})}
+     return;
+   }
+   const k=code(a);
+   previous=a;
+   const title=a.querySelector('strong').textContent;
+   document.title=title+' | MathExam';$('title').textContent=title;$('scene').title=title;
+   const visible=catalog.filter(b=>!b.hidden);
+   const next=visible[visible.indexOf(a)+1];
+   $('next').href=next?next.hash:'#catalog';
+   $('next').textContent=next?'Дальше →':'Все занятия';
+   variant='';
+   if(variants[k]){
+     const choices=document.createElement('select');
+     variants[k].forEach(([t,v])=>choices.add(new Option(t,v)));
+     const label=document.createElement('label');label.append('Пример ',choices);
+     $('extras').append(label);variant=choices.value;
+     choices.onchange=()=>{variant=choices.value;load()};
+   }
+   const sheet=$('paper-'+k);
+   if(sheet){
+     const print=document.createElement('button');
+     print.textContent='Распечатать 12 карточек';
+     document.body.classList.add('sheet');sheet.hidden=false;
+     print.onclick=()=>window.print();$('extras').append(print);
+   }
+   mark();load();window.scrollTo(0,0);
+ }
+ window.addEventListener('hashchange',render);
+ filter();render();
+})();
+</script>
+</body>
+</html>
