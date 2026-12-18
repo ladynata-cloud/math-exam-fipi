@@ -89,6 +89,16 @@ assert(!lab.querySelector('meta[name="robots"][content*="noindex"]'), 'The lab r
 
 for (const file of ['index.html', 'oge/index.html', 'trainers/oge-course/index.html']) {
   const page = doc(file);
+  // PR #1159 published one updates link in the main home menu only.
+  const news = page.querySelectorAll('.site-nav a[href="/novinki/"], footer a[href="/novinki/"]');
+  assert.equal(news.length, file === 'index.html' ? 1 : 0, file + ' updates navigation count');
+  if (file === 'index.html') {
+    assert(news[0].matches('nav.site-nav > a'), 'Updates link belongs in the main home menu');
+    assert.equal(news[0].textContent.trim(), 'Новинки');
+    const updates = doc('novinki/index.html');
+    assert.equal(updates.querySelector('link[rel="canonical"]').href, 'https://mathexam.space/novinki/');
+    assert.equal(updates.querySelector('h1').textContent.trim(), 'Новинки MathExam');
+  }
   // PR #1147 added exactly one partner link to the home footer, never to the OGE menus.
   const partnerLinks = page.querySelectorAll('.site-nav a[href="/partners/"], footer a[href="/partners/"]');
   assert.equal(partnerLinks.length, file === 'index.html' ? 1 : 0, file + ' partner navigation count');
@@ -103,6 +113,7 @@ for (const file of ['index.html', 'oge/index.html', 'trainers/oge-course/index.h
     // The teacher-material entry is already published on the general home (PR441).
     // Keep it scoped to home; OGE navigation retains its narrower allowlist.
     const permitted = file === 'index.html' ? new Set([...allowedNav, '/courses/', '/ege-baza/', '/ege-profil/', '/pedagogam/']) : allowedNav;
+    if (file === 'index.html' && anchor === news[0]) permitted.add('/novinki/');
     if (file === 'index.html' && anchor === partnerLinks[0]) permitted.add('/partners/');
     assert(permitted.has(href), file + ' has an unexpected navigation destination: ' + href);
   }
