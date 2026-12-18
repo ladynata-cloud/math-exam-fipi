@@ -1,0 +1,51 @@
+{
+  "trainers/oge-task25-geometry.html": {
+    "beforeSha256": "68d8104b7c6729e7ba8008c3b61d0df97141f0e6adfba60e1fd8f862e18cf97e",
+    "afterSha256": "f1e383db44d939f7e178fa7f347144b834dc09df5f15b3807df1199d93a5cd7a",
+    "scripts": [
+      {
+        "beforeSha256": "fe246b1d188a53ff3e88245a483edc3cb7321bac034fa9068d8dd2d7cad8e133",
+        "afterSha256": "afd9528a4c10342e186c86d92bcb08d602af60e538dd42031e716516dd30a5fa",
+        "fragments": [
+          {
+            "before": "  if(t==='exam') renderExamIntro();\n",
+            "after": "  // This tab keeps its DOM while hidden. Rebuilding it would lose a draft,\n  // the locked answer and Next button, or the completed quiz summary.\n  if(t==='exam'&&!exS&&!$('panel-exam').querySelector('[data-act=\"exam-again\"]')) renderExamIntro();\n"
+          },
+          {
+            "before": "function renderExamIntro(){\n  if(exS){ renderExam(); return; }\n",
+            "after": "function renderExamIntro(){\n"
+          },
+          {
+            "before": "",
+            "after": "    case 'exam-return': switchTab('exam'); break;\n"
+          },
+          {
+            "before": "  const T=byId(id); const p=rnd(T.pool);\n",
+            "after": "  const T=byId(id); const p=rnd(practicePool(T));\n"
+          },
+          {
+            "before": "",
+            "after": "  if(reservedForExam(trS.id,b)){\n    $('panel-train').innerHTML=`<div class=\"law\"><p>Этот пример можно продолжить после зачёта. Если выбрать другой пример, он заменит текущий.</p>\n      <div class=\"ansrow\"><button class=\"btn blue\" data-act=\"exam-return\">Вернуться к зачёту</button>\n      <button class=\"btn ghost\" data-act=\"train-this\" data-id=\"${T.id}\">Взять другой пример</button></div></div>`;\n    return;\n  }\n"
+          },
+          {
+            "before": "  const T=byId(id); const p=T.pool[0]; const b=T.build(p);\n",
+            "after": "  const T=byId(id); const p=practicePool(T)[0]; const b=T.build(p);\n"
+          },
+          {
+            "before": "",
+            "after": "// Keep the eight exam questions fixed. Some different givens yield the\n// same answer, so exclude those examples too, including rounded answers.\nfunction reservedForExam(id,b){\n  return exS && exS.list.some(q=>q.id===id && q.b.ans.every((a,i)=>\n    finalAnswerEq(b.ans[i].v,a.v) || finalAnswerEq(Number(b.ans[i].v.toFixed(2)),a.v)));\n}\nfunction practicePool(T){\n  return exS ? T.pool.filter(p=>!reservedForExam(T.id,T.build(p))) : T.pool;\n}\n"
+          },
+          {
+            "before": "  if(weak.length){ h+='<div class=\"law\" style=\"margin-bottom:14px\"><h3>Ваши слабые места (по тренировке)</h3><div class=\"muted\" style=\"margin-bottom:6px\">Эти типы стоит повторить в «Разборе» перед зачётом:</div><div>'+weak.map(T=>`<span class=\"pill ${T.pill}\" style=\"margin:2px 4px 2px 0\">№${T.id} · ${T.title}</span>`).join('')+'</div></div>'; }\n",
+            "after": "  if(weak.length){ h+='<div class=\"law\" style=\"margin-bottom:14px\"><h3>Что повторить по результатам тренировки и зачёта</h3><div class=\"muted\" style=\"margin-bottom:6px\">Эти типы стоит повторить в «Разборе» перед зачётом:</div><div>'+weak.map(T=>`<span class=\"pill ${T.pill}\" style=\"margin:2px 4px 2px 0\">№${T.id} · ${T.title}</span>`).join('')+'</div></div>'; }\n"
+          },
+          {
+            "before": "    ? 'Отличный результат! Все ключевые теоремы вне листа справочных материалов вы применяете уверенно.'\n",
+            "after": "    ? 'Все числовые ответы верны. Выберите одну задачу и запишите решение на бумаге. Обоснуйте каждый переход и проверьте, что выполнены условия теоремы.'\n"
+          }
+        ]
+      }
+    ],
+    "html": []
+  }
+}

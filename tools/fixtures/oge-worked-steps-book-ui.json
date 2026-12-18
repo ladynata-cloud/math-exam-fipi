@@ -18,5 +18,12 @@
   "assets": {
     "/trainers/oge-course-geometry.css": "9668d1ace3275222c95403d1c292cbaa5856e7d555b77187ce04f0b00ea3754c",
     "/trainers/oge-course-geometry.js": "93fcfa0b454746cb9fc139475daacfbae80c58273240c8f55986dd5c426cdb02"
+  },
+  "geometryModelUpdate": {
+    "task": "docs/tasks/PLANIMETRY_SCHOOL_TO_EXAM_20261215.md",
+    "sourceCommit": "de85c204e625b9ef962a4ec6bf9a791bd66111b2",
+    "route": "/trainers/oge-course-geometry.js",
+    "previousSha256": "93fcfa0b454746cb9fc139475daacfbae80c58273240c8f55986dd5c426cdb02",
+    "sha256": "34e71ddb538f068c2de0276ed9ae140f3bfa97c738f95ff568b0ff5b90d624dc"
   }
 }

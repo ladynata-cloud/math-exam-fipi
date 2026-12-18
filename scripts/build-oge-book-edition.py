@@ -197,6 +197,8 @@ PUBLIC_PICKER_END = '<nav aria-label="Семье и учителю"><a href="/le
 PUBLIC_PICKER_LEGACY_SHA = '122bfe2feb138feb9540212bdf2c1ce20ca5783ecc69d3e14f657a99c69fbab4'
 PUBLIC_PICKER_SHA = '83b7bdcdf3281381bb93b4308e8a9484bf06fd9789d3f27fac60ed1908ad1e31'
 PUBLIC_PERCENT_PICKER_SHA = 'd2a6fcdb286c03adafa37f11a5364f60ada53c3888e585a81954a5af6ea6a2d6'
+PUBLIC_GEOMETRY_PICKER_SHA = '1cb32b6555567a62b59d3d00c102d83583eb5f9678eacc1350a91cab2f12f3ca'
+PUBLIC_GEOMETRY_ROW = '        <li><a class="picker-card" href="/geometry-memory/"><span><span class="card-title">Геометрия по памяти</span><span class="card-note">Вспомни теорему, посмотри построение и реши задачу · 7–11 классы</span></span></a></li>\n'
 PUBLIC_PERCENT_ROW = '        <li><a href="/trainers/prosto-procenty-6.html" style="display:block;padding:.9rem 1rem;border:1px solid var(--picker-line);border-radius:1rem;background:#fff;color:var(--picker-ink);text-decoration:none"><span class="lesson-title">Просто проценты с нуля · 6 класс</span><span class="lesson-note">Выбери 1% шоколадки, половину и четверть. 20 заданий с подсказками.</span></a></li>\n'
 BOOK_HOME_SHA = '761f71864835bbfc13f72bb6c56513043690f2cd0adea4ed9169deafc514689c'
 # Exact public-only deltas reviewed against 85a99711:index.html.
@@ -238,6 +240,13 @@ def strip_public_topic_picker(text):
     end = text.index(PUBLIC_PICKER_END) + len(PUBLIC_PICKER_END)
     # The reviewed block may be stripped only in its original order and exact bytes.
     picker = text[start:end]
+    # The public-only geometry link in #1129 must reduce to the exact preceding picker.
+    if current and sha(picker.encode()) == PUBLIC_GEOMETRY_PICKER_SHA:
+        if picker.count(PUBLIC_GEOMETRY_ROW) != 1:
+            raise ValueError(error)
+        picker = picker.replace(PUBLIC_GEOMETRY_ROW, "", 1)
+        if sha(picker.encode()) != PUBLIC_PERCENT_PICKER_SHA:
+            raise ValueError(error)
     if current and sha(picker.encode()) == PUBLIC_PERCENT_PICKER_SHA:
         if picker.count(PUBLIC_PERCENT_ROW) != 1:
             raise ValueError(error)

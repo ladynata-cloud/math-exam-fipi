@@ -715,9 +715,8 @@ function proofQuestion(t){
   return prompts.steps[nextProofStep(t)];
 }
 function proofTrap(t,index){
-  const prompts=proofPrompts[t.id];
-  if(!prompts)return t.traps[index].msg;
-  return ST.mode==='exam'?'Эта карточка не подходит.':prompts.traps[index];
+  if(ST.mode==='exam'&&!ST.solvedNow)return 'Эта карточка не подходит.';
+  return proofPrompts[t.id]?.traps[index] || t.traps[index].msg;
 }
 function proofReason(t,text){
   const prompts=proofPrompts[t.id];
@@ -746,6 +745,11 @@ function pickCard(item){
       ST.early.add(item.i);
       if(isNew){ST.err++;missOnce();}
       rec({e:'early',task:t.id,step:item.i});
+      if(ST.mode==='exam'){
+        announce('Этот шаг пока нельзя обосновать.');
+        renderTask({shakeKey:'s'+item.i,diag:'Этот шаг пока нельзя обосновать.'});
+        return;
+      }
       const question=proofQuestion(t);
       const missing=question?'Этот шаг пригодится позже. '+question:'';
       announce(missing||'Этот шаг верный, но не сейчас — сначала предыдущий.');
@@ -787,7 +791,7 @@ function onSolved(){
   /* собрано самостоятельно: без «Сдаюсь», без «Поставить шаг» и не больше одной
      подсветки (решение F8 делегата владельца); только такая задача «решена» */
   const self=selfSolved(ST);
-  if(self){markSolved(t.id);CP.solvedOne(t.id);if(!ST.missed)CP.mlog(t.id,true);}
+  if(self&&(ST.mode!=='exam'||ST.err<=1)){markSolved(t.id);CP.solvedOne(t.id);if(!ST.missed)CP.mlog(t.id,true);}
   let grade='g';
   if(!self||ST.err>=2)grade='r';
   else if(ST.err>=1||ST.hints>=1)grade='y';
@@ -795,14 +799,14 @@ function onSolved(){
   rec({e:'solved',task:t.id,mistakes:ST.err,hints:ST.hints,via:ST.gaveUp?'surrender':(ST.placedByHint?'placed':'self')});
 }
 function useHint(){
-  if(ST.solvedNow)return;
+  if(ST.mode==='exam'||ST.solvedNow)return;
   ST.hints++; ST.glows++;   // подсветка — подсказка, но вторая уже означает сборку не самостоятельно
   if(ST.mode==='justify'&&ST.awaitJust!=null){ rec({e:'hint_just',task:curTask().id}); renderTask({hintJust:true}); return; }
   rec({e:'hint_glow',task:curTask().id,step:nextProofStep(curTask())});
   renderTask({hint:true});
 }
 function hintPlace(){
-  if(ST.solvedNow)return;
+  if(ST.mode==='exam'||ST.solvedNow)return;
   const t=curTask();
   if(ST.mode==='justify'&&ST.awaitJust!=null){ ST.hints++; ST.placedByHint++; resolveJust(); return; } // авто-обоснование — показ
   const willFinish=(ST.placed===t.steps.length-1);
@@ -817,6 +821,7 @@ function hintPlace(){
   renderTask();
 }
 function surrender(){
+  if(ST.mode==='exam'||ST.solvedNow)return;
   const t=curTask();
   ST.gaveUp=true; ST.awaitJust=null; ST.justPool=null;
   // достроить всё доказательство
@@ -843,7 +848,18 @@ function renderTabs(){
 }
 function switchMode(k){
   document.getElementById('succ').className='success';
-  if(k==='sheet'){ST={mode:'sheet'};badge().textContent='Справочник';renderTabs();renderSheet();return;}
+  // Only the reference sheet is part of the exam. Keep the same cards and
+  // mistakes on return. Opening a worked proof still leaves the exam.
+  if(k==='exam'&&ST?.mode==='exam'&&ST.queue&&!ST.summary)return;
+  if(k==='sheet'){
+    const exam=ST?.mode==='exam'&&ST.queue?ST:ST?.exam;
+    ST={mode:'sheet',exam};badge().textContent='Справочник';renderTabs();renderSheet();return;
+  }
+  if(k==='exam'&&ST?.mode==='sheet'&&ST.exam){
+    ST=ST.exam;badge().textContent='Зачёт';renderTabs();
+    if(ST.summary)renderExamResult();else renderTask();
+    return;
+  }
   if(k==='arsenal'){ST={mode:'arsenal'};badge().textContent='Арсенал';renderTabs();renderArsenal();return;}
   ST={mode:k,results:[]};
   badge().textContent={study:'Разбор',train:'Тренировка',recall:'По памяти',justify:'Обоснуй',exam:'Зачёт'}[k];
@@ -922,39 +938,62 @@ function startMode(mode,which){
 /* --- меню Зачёт --- */
 function menuExam(){
   ST.results=[];
-  let h='<p class="lead">Зачёт: по одной задаче из каждой темы (квота по темам, а не случайно), режим экзамена — <b>без подсказок</b>. Каждый неверный клик — промах. В конце — счёт, «светофор» и маршрут повторения слабых мест.</p>';
+  let h='<p class="lead">Зачёт: по одной задаче из каждой темы (квота по темам, а не случайно), режим экзамена — <b>без подсказок</b>. Один промах в доказательстве допустим. Отдельно покажем, сколько задач решено без ошибок. В следующем зачёте условия сменятся.</p>';
   // топ слабых мест по журналу
   const weak=weakTop();
-  if(weak.length){h+=`<div class="arsnote"><b>Твои слабые места</b> (по прошлым прогонам): ${weak.map(w=>byId[w].title).join(' · ')}. В зачёте они попадутся в первую очередь.</div>`;}
+  if(weak.length){h+=`<div class="arsnote"><b>Твои слабые места</b> (по прошлым прогонам): ${weak.map(w=>byId[w].title).join(' · ')}. Повтори эти доказательства. На зачёте проверь, работает ли приём в другой задаче.</div>`;}
   const nq=THEMES.length, nw=(nq%10===1&&nq%100!==11)?'задача':((nq%10>=2&&nq%10<=4&&(nq%100<10||nq%100>=20))?'задачи':'задач');
   h+=`<div class="menu"><div class="mcard" onclick="startExam()"><h3>Начать зачёт · ${nq} ${nw}</h3><div class="cnt">по одной из каждой темы</div></div></div>`;
   view().innerHTML=h;
 }
 function weakTop(){
-  const ev=(STORE[TID].events||[]).filter(e=>e.e==='solved');
-  const score={};
-  ev.forEach(e=>{score[e.task]=(score[e.task]||0)+(e.mistakes||0)+(e.hints||0)+(e.via==='surrender'?3:0);});
-  return Object.keys(score).filter(k=>score[k]>0).sort((a,b)=>score[b]-score[a]).slice(0,3);
+  // Only the last three completed attempts per task contribute. Each clean
+  // solution halves the weight, two consecutive clean solutions retire it.
+  const recent=new Map();
+  for(const e of STORE[TID].events){
+    if(e.e!=='solved'||!TYPE_IDS.includes(e.task))continue;
+    const weight=CP.num(e.mistakes)+CP.num(e.hints)+(e.via==='surrender'?3:0);
+    recent.set(e.task,[...(recent.get(e.task)||[]).slice(-2),weight]);
+  }
+  const scores=[];
+  for(const [id,attempts] of recent){
+    if(!attempts.slice(-2).some(Boolean))continue;
+    scores.push([id,attempts.reduce((sum,weight)=>sum/2+weight,0)]);
+  }
+  return scores.sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id])=>id);
 }
+let lastExamQueue;
 function startExam(){
   const weak=new Set(weakTop());
+  const history=STORE[TID].events.slice().reverse();
+  const previous=lastExamQueue || history.find(e=>e.e==='start'&&e.mode==='exam'&&Array.isArray(e.queue))?.queue;
   const q=THEMES.map(th=>{
-    const w=th.tasks.filter(id=>weak.has(id));
-    const pickFrom=w.length?w:th.tasks;
-    return pickFrom[Math.floor(Math.random()*pickFrom.length)];
+    const last=history.find(e=>e.e==='solved'&&th.tasks.includes(e.task));
+    // Change the problem on a retake and avoid an immediately rehearsed proof.
+    const fresh=th.tasks.filter(id=>!previous?.includes(id));
+    const unseen=fresh.filter(id=>id!==last?.task);
+    const pool=unseen.length?unseen:(fresh.length?fresh:th.tasks);
+    const weighted=pool.concat(pool.filter(id=>weak.has(id)));
+    return weighted[Math.floor(Math.random()*weighted.length)];
   });
   ST={mode:'exam',queue:q,qi:0,results:[]};
-  rec({e:'start',mode:'exam'});
+  lastExamQueue=q;
+  rec({e:'start',mode:'exam',queue:q});
   loadTask();
 }
 function finishExam(){
+  if(ST.summary)return;
   const total=ST.results.length;
   const good=ST.results.filter(r=>r.grade==='g').length;
-  /* счёт зачёта: доказательства, собранные самостоятельно, с не больше чем одним
-     промахом (зелёные и жёлтые — целиком: подсказки ничего не отнимают) */
+  // Зачёт допускает один промах. Безошибочные решения считаем отдельно.
   const score=ST.results.filter(r=>r.self&&r.err<=1).length;
   CP.finishQuiz(score,total);   // passed — только при PASS_AT из total и не снимается
   rec({e:'finish',score:score,total:total});
+  ST.summary={score,total,good};
+  renderExamResult();
+}
+function renderExamResult(){
+  const {score,total,good}=ST.summary;
   const succ=document.getElementById('succ');succ.className='success show';
   succ.textContent=score>=PASS_AT
     ?`Зачёт сдан: ${score} из ${total} (нужно ${PASS_AT}); без единого промаха — ${good}.`
@@ -962,7 +1001,7 @@ function finishExam(){
   const weakIds=ST.results.filter(r=>r.grade!=='g').map(r=>r.id);
   let h='<div class="fin"><div style="font-size:14px;color:#8a8474">Итог зачёта</div>';
   h+=`<div class="score">${score} / ${total}</div><div class="dots">${ST.results.map(r=>`<span class="dot ${r.grade}"></span>`).join('')}</div>`;
-  h+=`<div style="font-size:12.5px;color:#8a8474">🟢 без промахов · 🟠 один промах или подсказка · 🔴 больше промахов или шаг поставлен тренажёром${STORE[TID].best?` · лучший зачёт ${STORE[TID].best} из ${total}`:''}</div>`;
+  h+=`<div style="font-size:12.5px;color:#8a8474"><b>Без промахов — ${good} из ${total}.</b> 🟢 без промахов · 🟠 один промах · 🔴 два и более${STORE[TID].best?` · лучший зачёт ${STORE[TID].best} из ${total}`:''}</div>`;
   if(weakIds.length){h+=`<div class="route"><h4>Что повторить</h4>${weakIds.map(id=>`• ${byId[id].title} <span class="chip jump" onclick="switchMode('study');setTimeout(()=>startStudy('${id}'),0)">разобрать →</span>`).join('<br>')}</div>`;}
   else{h+='<div class="route"><h4>Чисто!</h4>Все доказательства собраны без единого промаха. Теперь запиши одно из них самостоятельно, без карточек, и обсуди обоснования с учителем.</div>';}
   h+=`<div class="bar" style="justify-content:center"><button class="btn dark" onclick="switchMode('exam')">Пройти ещё раз</button></div></div>`;
@@ -1056,6 +1095,10 @@ function renderTask(opts){
   }
   // закон + управление
   if(ST.solvedNow){
+    if(ST.mode==='exam'&&ST.dead.size){
+      const reasons=Array.from(ST.dead,i=>'<li>'+proofTrap(t,i)+'</li>').join('');
+      h.push('<div class="law show"><h4>Разбор ошибок</h4><ul>'+reasons+'</ul></div>');
+    }
     h.push(`<div class="law show"><h4>Приём этого типа</h4><p>${t.law}</p></div>`);
     h.push(`<details class="blank"><summary>📝 Как это записать на бланке ОГЭ</summary><div class="blanktext">${genBlank(t)}</div></details>`);
   }

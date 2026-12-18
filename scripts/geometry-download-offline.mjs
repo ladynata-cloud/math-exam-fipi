@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 import supplements from '../geometry-course/textbook/assets/additional-lessons.js';
 
@@ -18,6 +19,12 @@ export function prepareGeometryFolder(root, sourceDir, packageDir) {
   for (const file of htmlFiles) {
     const sourceFile = path.join(sourceDir, relative(file));
     let html = fs.readFileSync(file, 'utf8');
+    if (relative(file) === 'textbook/index.html') {
+      // The web card links to a separate online activity. Keep the original
+      // offline entry and its embedded lesson bank, with a strict byte check.
+      html = execFileSync('python3', [path.join(root, 'tools/geometry-textbook/search_entry.py')],
+        {input: html, encoding: 'utf8'});
+    }
     const assets = text => text.replace(/<(?:script|link)\b[^>]*\b(?:src|href)=(["'])([^"']+)\1[^>]*>/gi, (tag, quote, ref) => {
       if (/^(?:https?:|data:|#|\/\/)/i.test(ref)) return tag;
       const [, pathname, suffix = ''] = ref.match(/^([^?#]+)([?#].*)?$/);

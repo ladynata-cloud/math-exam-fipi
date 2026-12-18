@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сумма и разность двух чисел · Задача № 759 и тренажёр | MathExam</title>
+<meta name="description" content="Найди два числа, если их сумма равна 3500, а разность составляет 12 % суммы. Схема отрезков, решение по действиям и ещё 11 задач для 5–6 классыов.">
+<link rel="canonical" href="https://mathexam.space/trainers/summa-raznost-759.html">
+<meta name="theme-color" content="#f5f7fb">
+<style>
+:root{--ink:#172949;--dim:#536582;--accent:#284ec7;--blue:#315bda;--paper:#f5f7fb;--line:#dbe3ef;--mint:#06745f;--honey:#995000}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+button,input{font:inherit;color:inherit;min-height:44px}
+button{display:inline-flex;gap:9px;align-items:center;justify-content:center;cursor:pointer;background:white;border:1px solid var(--line);border-radius:12px;padding:9px 15px;line-height:1.32;font-weight:640;touch-action:manipulation}
+button:hover{background:#f0f5ff;border-color:#9bb5f6}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #285be6;outline-offset:3px}
+button:disabled{cursor:default;opacity:.4;transform:none}
+svg{flex:none;display:block}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.wrap{width:min(1072px,93%);margin-inline:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+header .wrap{min-height:74px;gap:8px}
+#actions{gap:8px}
+@media(max-width:390px){#openList .icon{display:none}#actions{gap:5px}}
+.brand{font-size:21px;letter-spacing:-.9px;font-weight:800;gap:9px}
+.brand svg{width:35px;height:35px}
+.crumb{font-size:15px;font-weight:550;color:var(--dim)}
+.crumb:before{content:"/";margin-right:12px;color:#a0aec0}
+.count{color:var(--accent);font-size:14px}
+main{min-height:calc(100vh - 74px);padding:34px 0 105px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(29px,3.6vw,41px);letter-spacing:-.042em;line-height:1.16}
+.title{margin:0 0 24px}
+.tag{color:var(--accent);font-size:14px;letter-spacing:.045em;font-weight:750}
+.title .tag{display:block;margin-bottom:7px}
+.square{width:44px;padding:0}
+.paging{gap:8px}
+#position{color:var(--dim);font-weight:600;margin-right:6px;font-size:15px}
+.layout{display:grid;grid-template-columns:1.14fr 1fr;gap:22px;align-items:start}
+.panel{border:1px solid var(--line);background:#fff;border-radius:24px;box-shadow:0 4px 16px #283f6606;min-width:0;padding:clamp(20px,2.4vw,30px)}
+.statement{font-size:clamp(19px,1.85vw,22px);line-height:1.48;letter-spacing:-.015em;margin-bottom:24px}
+.statement strong{white-space:nowrap;color:var(--accent)}
+.statement .diff{color:var(--honey)}
+figure{border-radius:17px;background-color:#f4f7ff;background-image:radial-gradient(circle,#d7e1f5 1px,transparent 1.2px);background-size:17px 17px;border:1px solid #dce5f8;padding:20px 22px 17px}
+.sum{display:flex;align-items:center;gap:11px;justify-content:center;font-weight:750;color:#1f3e94;font-size:17px}
+.sum:before,.sum:after{content:"";height:1px;flex:1;background:#b9cbed}
+.bars{margin:17px 0 14px;display:grid;grid-template-columns:var(--short) 1fr;row-gap:7px}
+.label{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:15px;color:#324874;gap:4px;font-weight:650}
+.label b{color:#1e3f9a;font-size:17px}
+.bar{background:var(--blue);border:1px solid #264aba;box-shadow:inset 0 -3px #213f9e3d;border-radius:7px;height:35px;position:relative;display:grid;place-items:center;color:white;font-size:19px;font-weight:750}
+.bar.short{grid-column:1}
+.bar.long{border-radius:7px 0 0 7px}
+.bar.short:after{content:"";position:absolute;top:calc(100% + 2px);right:-2px;height:46px;border-right:2px dashed #8194bc}
+.strip{height:35px;background:repeating-linear-gradient(-55deg,#ffc75b 0 7px,#ffe29b 7px 12px);border:1px solid #cc8616;border-left:2px solid #a86a0f;border-radius:0 7px 7px 0;transition:opacity .45s,transform .45s}
+.removed .strip{opacity:.16;transform:translate(3px,5px)}
+.removed .long{border-radius:7px}
+#secondLabel{margin-top:10px}
+.diffLabel{display:flex;gap:7px;align-items:center;justify-content:flex-end;color:var(--honey);font-weight:700;font-size:15px}
+.diffLabel:before{content:"";display:inline-block;width:20px;height:14px;border-radius:4px;background:repeating-linear-gradient(-55deg,#ffc75b 0 4px,#ffe29b 4px 8px);border:1px solid #cc8616}
+figcaption{color:var(--dim);font-size:15px;margin-top:14px;min-height:2.96em}
+#work{border-top:4px solid var(--blue);padding-top:23px}
+#stage{font-weight:750;font-size:15px;color:var(--accent)}
+.link{color:var(--accent);background:none;border:0;font-size:15px;padding:4px 5px;min-height:40px}
+.link:hover{text-decoration:underline;background:none}
+.progress{display:flex;gap:6px;margin:7px 0 20px}
+.progress i{flex:1;background:#e3e9f4;height:5px;border-radius:6px}
+.progress .on{background:var(--blue)}
+.progress .done{background:#15977f}
+h2{font-size:clamp(21px,2.1vw,25px);line-height:1.27;letter-spacing:-.027em}
+h3{font-size:19px;line-height:1.32}
+#question:focus{outline:0}
+#context{color:var(--dim);font-size:16px;margin-top:10px}
+#form{display:grid;gap:10px;margin-top:20px}
+.option{justify-content:flex-start;gap:14px;min-height:58px;text-align:left;border-radius:14px;font-weight:600;font-size:17px}
+.option span{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;color:var(--accent);background:#edf2ff;font-weight:700;font-size:14px;flex:none}
+.option.wrong{border-color:#d69e59;background:#fff8e9}
+.primary{color:white;background:var(--blue);border-color:var(--blue);min-height:51px;font-size:17px}
+.primary:hover{color:white;background:#244abe;border-color:#244abe}
+.answers{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+label{display:grid;gap:7px;color:var(--dim);font-size:15px;min-width:0;font-weight:600}
+input{width:100%;padding:10px 14px;min-height:54px;background:#fff;border-radius:12px;border:1.5px solid #a7b7d1;font-size:21px;font-weight:650;color:var(--ink)}
+input::placeholder{color:#7c8da7;font-weight:450;font-size:18px}
+input[aria-invalid=true]{border-color:#be6713}
+#notice,#tip{font-size:16px;line-height:1.45;padding:12px 15px;border-radius:12px;margin-top:14px}
+#notice:empty{display:none}
+#notice{background:#fff4df;color:#814405}
+#tip{color:#264489;background:#eff4ff}
+#hint{margin-top:13px;gap:7px}
+#previous{color:var(--mint);font-size:15px;margin-bottom:12px;font-weight:620}
+#previous:empty{display:none}
+#checks{display:grid;gap:7px;font-size:16px;border-radius:14px;background:#e9f8f2;color:#085f4c;padding:16px;margin:16px 0}
+#checks b{font-size:18px}
+#work.success{border-top-color:var(--mint)}
+#work.success #stage{color:var(--mint)}
+.tools{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.tools button{font-size:15px}
+.tools .link{color:var(--dim)}
+dialog{width:min(560px,94vw);max-height:90dvh;overflow:auto;padding:26px;border-radius:22px;border:1px solid var(--line);color:var(--ink);box-shadow:0 18px 70px #12275630}
+dialog::backdrop{background:#11244270}
+dialog .row{margin-bottom:16px}
+dialog h3{margin:20px 0 9px}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#list button{display:grid;gap:3px;justify-items:start;text-align:left;justify-content:stretch;font-size:15px;padding:12px}
+#list button[aria-current=true]{background:#f1f5ff;border-color:var(--blue)}
+#list small{color:var(--dim);font-weight:500;font-size:14px}
+#list .ok{color:var(--mint)}
+.info{color:var(--dim);font-size:14px;margin-top:14px}
+#solution ol{padding-left:23px}
+#solution li{padding:5px 0}
+#solution b{color:#2145ac}
+details{border-top:1px solid var(--line);margin-top:20px;padding-top:13px}
+summary{color:var(--accent);font-weight:680;cursor:pointer;padding:6px 0}
+details p{margin-top:8px}
+@media(max-width:800px){
+ .layout{grid-template-columns:1fr;gap:14px}
+ .wrap{width:min(600px,94%)}
+ header .wrap{min-height:62px}
+ .title{margin:0 0 16px}
+ main{padding-top:20px}
+ .panel{padding:20px;border-radius:19px}
+ .statement{font-size:19px;margin:0 0 14px}
+ figure{padding:12px 17px}
+ .bars{margin:7px 0 6px;row-gap:4px}
+ .bar,.strip{height:28px;font-size:17px}
+ .bar.short:after{height:35px}
+ #secondLabel{margin-top:4px}
+ figcaption{min-height:0;margin-top:8px;font-size:14px}
+ #work{padding-top:11px}
+ .progress{margin:6px 0 14px}
+ #form{margin-top:15px}
+ #position{display:none}
+ .option{min-height:48px}
+}
+@media(max-width:550px){
+ .crumb,.paging{display:none}
+ h1{font-size:27px}
+ .brand{font-size:18px;gap:6px}
+ .brand svg{width:29px;height:29px}
+ .tag{font-size:13px}
+ .title .tag{margin-bottom:4px}
+ .panel{padding:15px}
+ #openList{padding:8px 10px;font-size:14px;gap:7px}
+ .statement{font-size:18px}
+ .bar.short:after{height:34px}
+ .label,.diffLabel{font-size:14px}
+ .sum{font-size:16px}
+ .tools{gap:8px}
+ .tools button{font-size:14px;padding:8px}
+ dialog{padding:16px}
+ #list button{font-size:14px;padding:10px}
+ #list small{font-size:13px}
+}
+@media(max-width:355px){#openList .icon{display:none}.brand{font-size:16px}#stage,.link{font-size:14px}.tools{justify-content:center}#list{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<noscript><style>#openList,.paging,.tools{display:none}</style></noscript>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+<defs>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+ <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></symbol>
+ <symbol id="light" viewBox="0 0 24 24"><path d="M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4M12 17v-6m-2-2 2 2 2-2"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+ <symbol id="redo" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+ <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+</defs></svg>
+<header><div class="wrap row between">
+ <div class="row"><a href="/" class="brand row"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#315bda" rx="11"/><path d="M8 11h12M8 18h20M8 25h12" stroke="white" stroke-width="3.5" stroke-linecap="round"/><circle cx="27" cy="11" r="2.8" fill="#ffce6b"/></svg>MathExam</a><a class="crumb" href="/trainers/#procenty">Проценты</a></div>
+ <div class="row" id="actions"><button id="openList" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#grid"/></svg>Задачи <span class="count" id="count">0 из 12</span></button></div>
+</div></header>
+<main class="wrap">
+ <div class="row title between">
+  <div><span class="tag" id="tag">№ 759 · 5–6 классы</span><h1>Сумма и разность</h1></div>
+  <div class="row paging"><span id="position">Задача 1 из 12</span>
+   <button class="square" id="prev" aria-label="Предыдущая задача"><svg class="icon" style="transform:rotate(180deg)" aria-hidden="true"><use href="#arrow"/></svg></button>
+   <button class="square" id="next" aria-label="Следующая задача"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+  </div>
+ </div>
+ <div class="layout">
+  <section class="panel" aria-label="Условие и схема">
+   <p class="statement" id="story">Сумма двух чисел равна <strong>3500</strong>, а разность составляет <strong class="diff">12 %</strong> суммы. Какие это числа?</p>
+   <noscript>Для проверки ответов включи JavaScript. Разность равна 3500 : 100 · 12 = 420. Уберём разность, тогда останутся два одинаковых числа. Меньшее число равно (3500 − 420) : 2 = 1540, большее равно 1540 + 420 = 1960.</noscript>
+   <figure id="model" hidden>
+    <div id="sum" class="sum"></div>
+    <div class="bars" id="bars">
+     <span class="label" id="firstLabel"></span>
+     <div class="bar short" id="short"></div>
+     <span class="label" id="secondLabel"></span>
+     <div class="bar long" id="long"></div><div class="strip" aria-hidden="true"></div>
+    </div>
+    <div id="difference" class="diffLabel"></div>
+    <figcaption id="explain"></figcaption>
+   </figure>
+  </section>
+  <section class="panel" id="work" aria-labelledby="question" hidden>
+   <div class="row between"><span id="stage"></span><button id="mode" class="link"></button></div>
+   <div class="progress" aria-hidden="true" id="progress"></div>
+   <p id="previous"></p>
+   <h2 tabindex="-1" id="question"></h2>
+   <p id="context"></p>
+   <div id="checks" hidden></div>
+   <form id="form" autocomplete="off" novalidate></form>
+   <div id="notice" role="status"></div>
+   <button id="hint" aria-expanded="false" aria-controls="tip" class="link"><svg class="icon" aria-hidden="true"><use href="#light"/></svg><span>Подсказка</span></button>
+   <div id="tip" hidden></div>
+  </section>
+ </div>
+ <div class="tools">
+  <button id="notebook" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Решение для тетради</button>
+  <button id="again" class="link"><svg class="icon" aria-hidden="true"><use href="#redo"/></svg>Сначала</button>
+ </div>
+ <p class="info"><a href="/trainers/#procenty">← К задачам на проценты</a></p>
+</main>
+<dialog id="picker" aria-labelledby="pickerTitle">
+ <div class="row between"><h2 id="pickerTitle">Выбери задачу</h2><button class="square" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button></div>
+ <div id="list"></div>
+ <p class="info" id="storage"></p>
+</dialog>
+<dialog id="notes" aria-labelledby="notesTitle">
+ <div class="row between"><h2 id="notesTitle">Решение для тетради</h2><button class="square" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button></div>
+ <div id="solution"></div>
+</dialog>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const examples = [
+  [3500,12,'№ 759'],
+  [600,20,'Два числа'],
+  [800,10,'Два числа'],
+  [1200,30,'Лента','см','Ленту длиной @ см разрезали на две части. Одна часть длиннее другой на # всей длины ленты. Найди длину каждой части в сантиметрах.'],
+  [900,16,'Книги','кн.','В двух залах библиотеки всего @ книг. В одном зале книг больше, чем в другом, на # общего количества книг. Сколько книг в каждом зале?'],
+  [2400,25,'Маршрут','м','За два дня туристы прошли @ м. В первый день они прошли меньше, чем во второй. Разница составила # всего пути. Сколько метров прошли в каждый из дней?'],
+  [400,14,'Марки','шт.','В двух альбомах @ марок. В одном альбоме на # общего числа марок больше, чем в другом. Сколько марок в каждом альбоме?'],
+  [1500,8,'Два числа'],
+  [3200,15,'Покупки','₽','За рюкзак и сумку заплатили @ ₽. Рюкзак дороже сумки на # всей суммы покупки. Сколько стоит каждая вещь?'],
+  [2500,18,'Урожай','кг','С двух участков собрали @ кг картофеля. Урожай с первого участка больше урожая со второго на # всего урожая. Сколько килограммов собрали с каждого участка?'],
+  [1800,35,'Два числа'],
+  [4800,7,'Два числа']
+];
+const problems = examples.map(([s,p,name,unit='',story='Сумма двух чисел равна @, а разность составляет # суммы. Какие это числа?'], i) => {
+  const one=s/100, d=one*p, rest=s-d, a=rest/2, b=a+d;
+  const [small,big]=({
+    3:['Короткая часть','Длинная часть'],
+    4:['Меньше книг','Больше книг'],
+    5:['Первый день','Второй день'],
+    6:['Меньше марок','Больше марок'],
+    8:['Сумка','Рюкзак'],
+    9:['Второй участок','Первый участок']
+  })[i] || ['Меньшее число','Большее число'];
+  return {s,p,one,d,rest,a,b,name,unit,small,big,
+    story:story.replace('@',`<strong>${s}</strong>`).replace('#',`<strong class="diff">${p} %</strong>`)};
+});
+const key='mathexam:sum-difference:759:v1';
+let saved=true;
+let states=problems.map((_,i)=>({step:0,direct:i>=3,solved:false}));
+try {
+  const prior=JSON.parse(localStorage.getItem(key));
+  if(Array.isArray(prior)) states.forEach((v,i)=>{
+    const r=prior[i];
+    if(r && Number.isInteger(r.step) && r.step>=0 && r.step<=7){
+      v.step=r.step;
+      v.direct=r.direct===true;
+      v.solved=r.solved===true || v.step===7;
+    }
+  });
+} catch {saved=false}
+const fromHash=()=>{
+  const m=location.hash.match(/^#task-(\d+)$/);
+  return m && +m[1]>=1 && +m[1]<=problems.length ? +m[1]-1 : 0;
+};
+let index=fromHash();
+const total=()=>states.filter(v=>v.solved).length;
+const unitOf=t=>t.unit?' '+t.unit:'';
+const htmlArrow='<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>';
+function save(){
+  try { localStorage.setItem(key, JSON.stringify(states)) } catch { saved=false }
+}
+function choose(i){
+  if(i<0 || i>=problems.length)return;
+  index=i;
+  if(fromHash()!==i)location.hash='task-'+(i+1);
+  render();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',()=>{
+  if(index!==fromHash())choose(fromHash());
+});
+function updateModel(t,step){
+  const {s,p,d,a,b,small,big,rest}=t;
+  const cut=step>=4 && step<6;
+  const finished=step===7;
+  const u=unitOf(t);
+  $('model').hidden=false;
+  $('model').classList.toggle('removed',cut);
+  $('bars').style.setProperty('--short',100*a/b+'%');
+  $('sum').textContent=cut ? (step===4 ? 'Осталось ?' : `Осталось ${rest}${u}`) : `Сумма ${s}${u}`;
+  $('firstLabel').textContent=small;
+  $('secondLabel').textContent=cut?'Вторая равная часть':big;
+  $('short').textContent=step>=6?a+u:'?';
+  $('long').textContent=step>=6?a+u:'?';
+  if(finished)$('secondLabel').innerHTML=big+`<b>${b}${u}</b>`;
+  $('difference').textContent=(cut?'Убрали ':'Разность ')+(step>=3?d+u:`${p} % суммы`);
+  $('explain').textContent=[
+    'Сравни два отрезка. Заштрихованная часть показывает, на сколько одно число больше другого.',
+    'Оба отрезка вместе составляют 100 % суммы.',
+    `Уже известно, чему равен 1 %. Заштрихованная часть в ${p} раз больше.`,
+    'Синие части равны. Что мешает двум отрезкам совпасть по длине?',
+    'Заштрихованную часть убрали. Теперь оба отрезка одинаковые.',
+    `Два равных отрезка вместе составляют ${rest}${u}.`,
+    'Вернули разность. Больший отрезок состоит из синей и заштрихованной частей.',
+    `Проверка по схеме. Две равные части и разность дают ${a} + ${a} + ${d} = ${s}.`
+  ][step];
+}
+function steps(t){
+  const {s,p,one,d,a,rest,small,big}=t;
+  const u=unitOf(t);
+  return [
+    {q:'Что в задаче принято за 100 %?',
+     options:[
+       ['Сумма двух чисел',''],
+       ['Большее число',`Большее число — только одно из двух слагаемых. От какой общей величины взяли ${p} %?`],
+       ['Разность',`Разность составляет только ${p} %. Прочитай, от какой величины отсчитаны эти проценты.`]
+     ],
+     hint:`Найди в условии слова после «${p} %». От чего взяли эту долю?`},
+    {q:'Чему равен 1 % суммы?',prev:`100 % — это ${s}${u}.`,answer:one,
+     hint:`Раздели ${s} на 100 равных частей. Сколько приходится на одну часть?`,
+     error:n=>n===s?`${s} — это все 100 %. Нужна одна сотая.`:
+       n===d?`Ты уже нашёл ${p} % суммы. Раздели это число на ${p}, чтобы получить 1 %.`:
+       n===s/10?'Ты нашёл 10 %. Уменьши результат ещё в 10 раз.':`Проверим умножением. ${n} · 100 = ${n*100}, а должно получиться ${s}.`},
+    {q:'Чему равна разность?',prev:`1 % суммы — это ${one}${u}.`,answer:d,
+     hint:`Возьми по ${one} ровно ${p} раз. Столько составляет заштрихованная часть.`,
+     error:n=>n===one?`Это только 1 %. Сколько будет ${p} таких частей?`:
+       n===p?`${p} показывает, сколько процентов берём. В каждом проценте ${one}${u}.`:
+       n===s/2?`Ты разделил сумму пополам. Найди ${p} % от ${s}.`:
+       n===s*p?`Ты взял всю сумму ${p} раз. Возьми столько же раз по ${one}.`:
+       `Проверь произведение ${one} · ${p}. Оно должно дать разность.`},
+    {q:'Что убрать из суммы, чтобы остались два равных синих отрезка?',prev:`Разность равна ${d}${u}.`,
+     options:[
+       [`Разность (${d}${u})`,''],
+       [`Половину суммы (${s/2}${u})`,'Половина суммы делит всё поровну. Посмотри, какая часть выступает за пунктирную линию.'],
+       ['Всё меньшее число','Тогда останется только больший отрезок. Сохрани оба синих отрезка и убери то, чем они различаются.']
+     ],hint:`Оставь обе синие части. Как называется заштрихованный отрезок длиной ${d}${u}?`},
+    {q:'Чему равна сумма двух синих частей?',prev:`Из ${s}${u} убрали ${d}${u}.`,answer:rest,
+     hint:`В сумме ${s} была и разность ${d}. Вычти её один раз.`,
+     error:n=>n===a?`Это одна синяя часть. Сейчас нужны две такие части вместе.`:
+       n===s/2?`Это половина исходной суммы. Сначала вычти заштрихованную часть ${d}.`:
+       n===s+d?`Ты прибавил ${d}. Когда часть убирают, сумма уменьшается.`:
+       n===s-2*d?`Ты вычел разность дважды. Заштрихован только один участок.`:
+       `Верни убранную часть для проверки. ${n} + ${d} = ${n+d}, а должно быть ${s}.`},
+    {q:'Чему равно меньшее число?',prev:`Осталось ${rest}${u}.`,answer:a,
+     hint:`Два одинаковых синих отрезка вместе дают ${rest}. Раздели это число на 2.`,
+     error:n=>n===rest?'Это обе равные части вместе. Найди одну из двух.':
+       n===s/2?`Это половина ${s}. Теперь поровну делим остаток ${rest}.`:
+       `Сложи две такие части. ${n} + ${n} = ${n*2}, а нужно ${rest}.`},
+    {q:'Чему равно большее число?',prev:`${small} — ${a}${u}.`,answer:t.b,
+     hint:`Больший отрезок длиннее на ${d}. Прибавь эту разность к ${a}.`,
+     error:n=>n===a?`При равных числах разность равна нулю. Увеличь ${a} на ${d}.`:
+       n===a-d?`Получилось меньше ${a}. Верни заштрихованную часть длиной ${d}.`:
+       n===d?`Это разность. Больший отрезок включает ещё и синюю часть ${a}.`:
+       `Проверь сумму. ${a} + ${n} = ${a+n}, а нужно ${s}.`}
+  ];
+}
+function field(id,label){
+  return `<label>${label}<input id="${id}" inputmode="numeric" maxlength="12" placeholder="Ответ" aria-describedby="notice"></label>`;
+}
+function tip(show){
+  $('hint').setAttribute('aria-expanded',String(show));
+  $('hint').querySelector('span').textContent=show?'Скрыть подсказку':'Подсказка';
+  $('tip').hidden=!show;
+}
+function advance(){
+  const st=states[index];
+  st.step=st.direct?7:st.step+1;
+  if(st.step===7)st.solved=true;
+  st.direct=false;
+  save();
+  render(true);
+}
+function render(focus=false){
+  const t=problems[index],st=states[index],done=st.step===7,solo=st.direct&&!done;
+  const step=st.step, task=steps(t)[step], u=unitOf(t);
+  const form=$('form');
+  $('work').hidden=false;
+  $('work').classList.toggle('success',done);
+  $('tag').textContent=(index===0?'№ 759':`Задача ${index+1} · ${t.name}`)+' · 5–6 классы';
+  $('position').textContent=`Задача ${index+1} из ${problems.length}`;
+  $('count').textContent=`${total()} из ${problems.length}`;
+  $('prev').disabled=index===0;
+  $('next').disabled=index===problems.length-1;
+  $('story').innerHTML=t.story;
+  updateModel(t,solo?0:step);
+  $('stage').textContent=done?'Верно!':solo?'Самостоятельно':`Шаг ${step+1} из 7`;
+  $('mode').hidden=done;
+  $('mode').textContent=solo?'Решить по шагам':'Сразу к ответу';
+  $('progress').hidden=done||solo;
+  $('progress').innerHTML=Array.from({length:7},(_,i)=>`<i class="${i<step?'done':i===step?'on':''}"></i>`).join('');
+  $('notice').textContent='';
+  $('hint').hidden=done;
+  tip(false);
+  $('previous').textContent=done||solo?'':task.prev||'';
+  $('context').textContent=solo?'Введи оба числа от меньшего к большему.':'';
+  $('checks').hidden=!done;
+  $('checks').innerHTML='';
+  form.innerHTML='';
+  if(done){
+    $('question').textContent=`Ответ — ${t.a}${u} и ${t.b}${u}`;
+    $('checks').innerHTML=`<b>Проверка</b><span>Сумма ${t.a} + ${t.b} = ${t.s}</span><span>Разность ${t.b} − ${t.a} = ${t.d}</span><span>${t.p} % суммы равны ${t.s} : 100 · ${t.p} = ${t.d}</span>`;
+    const remaining=states.findIndex((other,i)=>i>index&&!other.solved);
+    const next=remaining>=0?remaining:states.findIndex(other=>!other.solved);
+    $('context').textContent=next===-1?'Все 12 задач решены. Можно повторить любую из них.':`Решено задач — ${total()} из ${problems.length}.`;
+    form.innerHTML=`<button type="button" class="primary">${next===-1?'Выбрать задачу':'Следующая задача'} ${htmlArrow}</button>`;
+    form.firstChild.onclick=()=>next===-1?openList():choose(next);
+  }else if(solo){
+    $('question').textContent='Какие два числа получились?';
+    $('tip').textContent=`Сначала найди ${t.p} % от ${t.s}. Убери эту разность из суммы, чтобы получить две равные части.`;
+    form.innerHTML=`<div class="answers">${field('smaller',t.small+u.replace(' ',', '))}${field('larger',t.big+u.replace(' ',', '))}</div><button type="submit" class="primary">Проверить</button>`;
+  }else{
+    $('question').textContent=task.q;
+    $('tip').textContent=task.hint;
+    if(task.options){
+      const offset=(index+1+Number(step===3))%3;
+      task.options.forEach((_,pos)=>{
+        const [label,feedback]=task.options[(pos+offset)%3];
+        const button=document.createElement('button');
+        button.className='option';
+        button.type='button';
+        button.innerHTML=`<span>${'АБВ'[pos]}</span>${label}`;
+        button.onclick=()=>{
+          if(!feedback)return advance();
+          button.classList.add('wrong');
+          $('notice').textContent=feedback;
+        };
+        form.append(button);
+      });
+    }else{
+      form.innerHTML=field('value',u?'Введи число ('+t.unit+')':'Введи число')+`<button type="submit" class="primary">Проверить ${htmlArrow}</button>`;
+    }
+  }
+  if(focus){
+    $('question').focus({preventScroll:true});
+    const r=$('work').getBoundingClientRect();
+    if(r.top<0 || r.bottom>innerHeight-60)$('work').scrollIntoView({block:'center'});
+  }
+}
+$('form').onsubmit=event=>{
+  event.preventDefault();
+  const st=states[index],t=problems[index];
+  const inputs=Array.from($('form').querySelectorAll('input'));
+  if(!inputs.length)return;
+  const values=inputs.map(el=>{
+    const raw=el.value.trim();
+    return /^\d{1,3}(?:[ \u00a0\u202f]\d{3})+$/.test(raw) ? raw.replace(/\s/g,'') : raw;
+  });
+  for(let i=0;i<inputs.length;i++){
+    if(!/^\d{1,7}([,.]0+)?$/.test(values[i])){
+      $('notice').textContent='Введи целое неотрицательное число без единиц измерения.';
+      inputs[i].setAttribute('aria-invalid','true');
+      inputs[i].focus();
+      return;
+    }
+  }
+  const [x,y]=values.map(v=>Number(v.replace(',','.')));
+  let error='';
+  if(st.direct){
+    if(x===t.b&&y===t.a)error='Числа найдены верно. Поменяй их местами, чтобы меньшее было слева.';
+    else if(x>y)error='Слева запиши меньшее число, справа — большее.';
+    else if(x+y!==t.s)error=`Проверим сумму. ${x} + ${y} = ${x+y}, а нужно ${t.s}. Если первое число верно, вычти его из ${t.s}, чтобы найти второе.`;
+    else if(y-x!==t.d)error=`Сумма верна. Разность получилась ${y-x}. Сравни её с ${t.p} % от ${t.s}.`;
+  }else{
+    const task=steps(t)[st.step];
+    if(x!==task.answer)error=task.error(x);
+  }
+  if(!error)return advance();
+  $('notice').textContent=error;
+  if(inputs.length===1){
+    inputs[0].setAttribute('aria-invalid','true');
+    inputs[0].select();
+  }
+};
+$('form').oninput=e=>{
+  e.target.removeAttribute('aria-invalid');
+  $('notice').textContent='';
+};
+$('mode').onclick=()=>{
+  const st=states[index];
+  st.direct=!st.direct;
+  save();
+  render(true);
+};
+$('hint').onclick=()=>tip($('tip').hidden);
+$('prev').onclick=()=>choose(index-1);
+$('next').onclick=()=>choose(index+1);
+$('again').onclick=()=>{
+  states[index].step=0;
+  states[index].direct=false;
+  save();
+  render();
+  window.scrollTo(0,0);
+};
+function openList(){
+  $('list').innerHTML='';
+  problems.forEach((t,i)=>{
+    const st=states[i],button=document.createElement('button');
+    button.setAttribute('aria-current',String(i===index));
+    button.innerHTML=`<span>${i+1}. ${t.name}</span><small>${t.s} · ${t.p} %</small><small class="${st.solved?'ok':''}">${st.solved?'✓ Решено':st.step>0?'Шаг '+(st.step+1):st.direct?'Самостоятельно':'По шагам'}</small>`;
+    button.onclick=()=>{$('picker').close();choose(i)};
+    $('list').append(button);
+  });
+  $('storage').textContent=saved?'Пройденные шаги и отметки о решении сохраняются в этом браузере.':'Сохранение недоступно. Результаты видны до закрытия страницы.';
+  $('picker').showModal();
+}
+$('openList').onclick=openList;
+$('notebook').onclick=()=>{
+  const t=problems[index];
+  const {s,p,one,d,rest,a,b,small,big}=t, u=unitOf(t);
+  const pa=(100-p)/2,pb=100-pa;
+  const f=n=>String(n).replace('.',',');
+  $('solution').innerHTML=`
+    <p>${t.story}</p>
+    <ol>
+      <li><b>${s} : 100 = ${one}</b> — это 1 % суммы.</li>
+      <li><b>${one} · ${p} = ${d}</b> — разность чисел.</li>
+      <li><b>${s} − ${d} = ${rest}</b> — сумма двух одинаковых частей. Если из большего числа вычесть разность, оно станет равно меньшему.</li>
+      <li><b>${rest} : 2 = ${a}</b> — меньшее число.</li>
+      <li><b>${a} + ${d} = ${b}</b> — большее число.</li>
+    </ol>
+    <p><b>Проверка.</b> ${a} + ${b} = ${s}, ${b} − ${a} = ${d}. Разность совпадает с ${p} % суммы.</p>
+    <h3>Ответ</h3><p>${index===4||index===6?a+u+' и '+b+u:small+' — '+a+u+'. '+big+' — '+b+u}${u.endsWith('.')?'':'.'}</p>
+    <details><summary>Другой способ через проценты</summary>
+      <p>Уберём ${p} % из 100 %. На две одинаковые части останется ${100-p} % суммы.</p>
+      <p>Меньшая часть составляет ${100-p} % : 2 = ${f(pa)} % суммы. Большая часть составляет ${f(pa)} % + ${p} % = ${f(pb)} % суммы.</p>
+      <p>${s} : 100 · ${f(pa)} = ${a}<br>${s} : 100 · ${f(pb)} = ${b}</p>
+    </details>`;
+  $('notes').showModal();
+};
+for(const dialog of document.querySelectorAll('dialog')){
+  dialog.querySelector('.square').onclick=()=>dialog.close();
+  dialog.addEventListener('click',e=>{
+    const r=dialog.getBoundingClientRect();
+    if(e.target===dialog && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close();
+  });
+}
+// Keep the site navigator beside the task list so it cannot cover answers.
+window.addEventListener('DOMContentLoaded',()=>{
+  const host=$('maxexam-public-assistant');
+  if(!host?.shadowRoot)return;
+  const style=document.createElement('style');
+  style.textContent=`
+    .launcher{position:static;min-height:44px;height:44px;padding:6px 12px;box-shadow:none}
+    .launcher-label>span{display:none}
+    .launcher-mark{width:28px;height:28px;font-size:19px}
+    .panel{bottom:12px;max-height:calc(100dvh - 24px)}
+    @media(max-width:800px){
+      .launcher{width:44px;padding:7px;gap:0;border-radius:50%}
+      .launcher-label{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+    }`;
+  host.shadowRoot.append(style);
+  $('actions').append(host);
+});
+render();
+})();
+</script>
+</body>
+</html>

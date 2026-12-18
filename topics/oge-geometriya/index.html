@@ -26,6 +26,7 @@
 
 <link rel="stylesheet" href="/assets/live-search-entry.css?v=20261201b">
 <script defer src="/assets/live-search-entry.js?v=20261201b"></script>
+<link rel="stylesheet" href="/assets/exam-start.css">
 </head>
 <body class="topic-page">
 <a class="skip-link" href="#content">К содержанию</a>
@@ -35,7 +36,46 @@
 </div></header>
 <main id="content" class="topic-main">
 <nav class="breadcrumbs" aria-label="Путь к странице"><ol><li><a href="/">Главная</a></li><li><a href="/topics/">Разборы тем</a></li><li aria-current="page">Геометрия ОГЭ</li></ol></nav>
-<header class="topic-hero"><p class="kicker">MathExam · бесплатно</p><h1>Геометрия ОГЭ — исследуй чертёж</h1><p class="lead">Измени рисунок, сформулируй догадку и проверь её.</p><section class="me-live" data-live-lesson="geometry" aria-labelledby="me-live-heading"><h2 id="me-live-heading">Можно ли изменить сумму углов треугольника?</h2><p>Передвигай ползунок, затем сложи углы рядом.</p><p class="me-live-fallback">При углах 48° и 67° третий угол равен 65°. Сумма углов любого треугольника — 180°.</p><div class="me-live-work"></div><div class="me-live-answer" role="status" aria-live="polite"></div><div class="me-live-links"><a class="me-live-primary" href="/geometry-course/trainers/ch4-p1-t1-angle-sum-lab.html">Исследовать сумму углов →</a><a href="/trainers/oge-task15-triangles.html">Задачи №15 ОГЭ</a><a href="#explanation">Правило и разобранные примеры</a></div></section></header>
+<header class="topic-hero"><p class="kicker">MathExam · бесплатно</p><h1>Геометрия ОГЭ — исследуй чертёж</h1><p class="lead">Измени рисунок, сформулируй догадку и проверь её.</p><section class="me-live" data-live-lesson="geometry" aria-labelledby="me-live-heading"><h2 id="me-live-heading">Можно ли изменить сумму углов треугольника?</h2><p>Передвигай ползунок, затем сложи углы рядом.</p><p class="me-live-fallback">При углах 48° и 67° третий угол равен 65°. Сумма углов любого треугольника — 180°.</p><div class="me-live-work"></div><div class="me-live-answer" role="status" aria-live="polite"></div><div class="me-live-links"><a class="me-live-primary" href="/geometry-course/trainers/ch4-p1-t1-angle-sum-lab.html">Исследовать сумму углов →</a><a href="/trainers/oge-task15-triangles.html">Задачи №15 ОГЭ</a><a href="#outside-angle">№15. Если известен внешний угол</a><a href="#explanation">Правило и разобранные примеры</a></div></section></header>
+<section class="exam-start" id="outside-angle" tabindex="-1" aria-labelledby="outside-title">
+  <h2 id="outside-title">ОГЭ №15. Какой угол дан на рисунке?</h2>
+  <div class="with-figure">
+    <svg viewBox="30 6 230 157" role="img" aria-label="Точки C, B и D лежат по порядку на прямой. Дуга снаружи треугольника отмечает угол ABD в 116 градусов. Угол A равен 47 градусам.">
+      <path d="M67.261 135 L105.902 34.335 L155 135 Z" fill="#def0e9" stroke="#235953" stroke-width="2"/>
+      <path d="M155 135H246" stroke="#235953" stroke-width="2"/>
+      <path d="M155 135L141.849 108.036A30 30 0 0 1 185 135Z" fill="#f5dcc6"/>
+      <path d="M141.849 108.036A30 30 0 0 1 185 135" fill="none" stroke="#9e400d" stroke-width="2"/>
+      <g font-size="15" fill="#153c36"><text x="100" y="27">A</text><text x="151" y="155">B</text>
+        <text x="58" y="155">C</text><text x="237" y="155">D</text>
+        <text x="97" y="85">47°</text><text x="176" y="102" fill="#913306">116°</text><text x="84" y="126">?</text>
+      </g>
+    </svg>
+    <div>
+      <p>Сторону CB продолжили за B до точки D. Угол ABD равен 116°, угол A равен 47°. Найди угол C.</p>
+      <div data-exam-start="angle" hidden>
+        <p>Выбери равенство для угла C.</p>
+        <div class="decision" role="group" aria-label="Как связаны углы?">
+          <button type="button" data-choice="inside">47° + ∠C + 116° = 180°</button>
+          <button type="button" data-choice="sum">47° + ∠C = 116°</button>
+          <button type="button" data-choice="adjacent">∠C + 116° = 180°</button>
+        </div>
+        <p role="status"></p>
+        <form hidden>
+          <div class="entry-row">
+            <label>∠C <input inputmode="decimal" autocomplete="off"> °</label>
+            <button type="submit">Проверить</button>
+          </div>
+          <p role="status"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+  <details><summary>Сверить решение</summary>
+    <p>Угол ABD внешний. Вместе с углом ABC он даёт 180°. Углы A, B и C тоже дают 180°. Вычтем угол ABC из обеих сумм и получим ∠A + ∠C = ∠ABD.</p>
+    <p>∠C = 116° − 47° = <strong>69°</strong>. Проверка по трём внутренним углам даёт 47° + 64° + 69° = 180°.</p>
+  </details>
+  <a href="/oge/geometry/task-15-external-angle.html#practiceSection">Выбери углы для внешнего угла при C →</a>
+</section>
 <p class="topic-byline"><a href="#practice-title">Все упражнения по теме</a> · <a href="/topics/">Все разборы</a> · <a href="/">Главная MathExam</a></p>
 <div class="topic-layout"><article class="lesson-copy" id="explanation">
 <section aria-labelledby="start"><h2 id="start">Как читать условие и чертёж</h2>

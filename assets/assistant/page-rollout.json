@@ -342,10 +342,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "cafb695d502d49e864853ac7e098d066cfe3a6695a07e45dabbb446edc9b8c1b",
-      "afterSha256": "73263eec48576723a6ec3439882dd8658348740faba539820af34318810b90f5",
+      "beforeSha256": "7e29958ca1daaf0c25c0fea39e4e222b26681aef1a6b2ca91d1073f58b550376",
+      "afterSha256": "5663402d8b595a2fca61fd739ce2e2f4ec1a2501843fe680f29801660b70432b",
       "placement": "before-head-close",
-      "sourceSha": "808437d33acffeb9e31e16291a89e16cefa59af8"
+      "sourceSha": "b7ee6bcaab5b784359e22bbcf0f02dbae2223ea7"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -526,10 +526,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trigonometry/index.html": {
-      "beforeSha256": "40daaebdf51adc9dc4648376cbf426eb486ce49bed121325dd33cacd390a30b0",
-      "afterSha256": "750c95238732f923fe0565f9011daa76488cb84f83ade38c32742fa6af39915c",
+      "beforeSha256": "200fe607e581e9d4f5b2cbae33a2bc7dcd3196e72faae62f0477313fbb795511",
+      "afterSha256": "12ce6c822a74579fd2dd37b8ffa5800b9d4ddb81cbd42a0a7d80cfc3af14e6c0",
       "placement": "before-head-close",
-      "sourceSha": "d913403f4635eec52a8bd65bcf92d0772be97434"
+      "sourceSha": "d2ebbf7daee1b688dff3ffad9587094c398d2b5b"
     },
     "equations/index.html": {
       "beforeSha256": "4a48e546aad426c305691a297de62227e4a95a44ff1fa7975f27f3a7244659bf",
@@ -940,10 +940,10 @@
       "placement": "before-head-close"
     },
     "geometry-course/textbook/index.html": {
-      "beforeSha256": "7a25c96d1dcdc869dc022a4f5bb7431abd1890cc2a7168a577a92ef19b2fda4b",
-      "afterSha256": "d01e20adc325590b7e8e425be211796b0ae985ad569210dd3500c309b3c29c65",
+      "beforeSha256": "cc4df22a424a30926532aba717cca06f722ffa24c71900a977d25267e90ab1ba",
+      "afterSha256": "034bc0308250321b77f212517c7f32c1d7d61feeb45b099d7d72b557c162b561",
       "placement": "before-head-close",
-      "sourceSha": "229222e32e49440d0b594597c8e9779f23fa4097"
+      "sourceSha": "30a6a44d818ba543c14587aaa723e5ee5475380e"
     },
     "geometry-course/trainers/ch1-p3-t2-fold-imprint.html": {
       "beforeSha256": "b79e90862fdcfead5543fb6bf42bd031913635f28e3896f7d4951d6004c8bc61",
@@ -2206,10 +2206,10 @@
       "placement": "before-head-close"
     },
     "pedagogam/kak-skachat-i-adaptirovat-trenazher/index.html": {
-      "beforeSha256": "3e1d187946f945ca9bef6ff3c1ff8b90001a430b10ba7259759c41147826c81b",
-      "afterSha256": "2b2632106397f85425280e2e6441180b611b6ef7f721ef3c0da96db458dd32ce",
+      "beforeSha256": "ee6394a02829e0b60426d18a8a0ec4ed1e873b498110aaf89f569dddea57a4a0",
+      "afterSha256": "f9b4b101b24ad24f4dbcd7e204f2c6cc2ec861f9934ba61ce06cb4e8d0bc6965",
       "placement": "before-head-close",
-      "sourceSha": "4556327db8bc4fd5dd2372e492563e0bdec6f80c"
+      "sourceSha": "791b455dd5e67b5029f9fb6d5c9a99ff2212ce6d"
     },
     "pedagogam/materialy/diagnostika-vychisleniy/index.html": {
       "beforeSha256": "8a31aa8c60822cd340f52a129996f8917c019565e5d898bcd3de02ba6c90997b",
@@ -2302,10 +2302,10 @@
       "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/peterson5/index.html": {
-      "beforeSha256": "39ba97a595e9c2d3427bc63558b3d2645f866c816e03735e19d7a6b6630d7b31",
-      "afterSha256": "316b7a2feb84836d2383a320057172f5608a2fe602917eeebd55af5f10a0b7ca",
+      "beforeSha256": "05fbfaf31871ca0a723c9a9dfdb49a39262c1f413dbfc08d5816700dd5980de1",
+      "afterSha256": "c812476d8682083eee0400af6243b6093fa9c55c47684fc1c709dde474843773",
       "placement": "before-head-close",
-      "sourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a"
+      "sourceSha": "73020eb59cea3f60526c6a4aef81714838282468"
     },
     "school/peterson6/topics/droby-i-desyatichnye/index.html": {
       "beforeSha256": "922041dbe60ea1a11cc16b1b25fd587356563378d2f3c3c122145fb98f2be143",
@@ -2375,22 +2375,22 @@
       "sourceSha": "d24288ed93b68d1826fead92e2bd7afe3bec098e"
     },
     "topics/obyknovennye-drobi/index.html": {
-      "beforeSha256": "97a931349acf72f5c3fd5a180c6a41dd9ae6e09adb03dbdc6b89a77076571920",
-      "afterSha256": "8c67a8be19a7ad180d79d7ec472cde9f65bc6c933232679451d6e50bf1890c3a",
+      "beforeSha256": "0746fefee796474ee80a2a7381770af81dea39d41473922a9df7418549c7fac9",
+      "afterSha256": "f19c11d7604995b5047ac3ab53b99db9eef40220ec09c450c40a5368fd39f807",
       "placement": "before-head-close",
-      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      "sourceSha": "090bdd5b099707853bca304765266c210dceb3db"
     },
     "topics/oge-geometriya/index.html": {
-      "beforeSha256": "a442ca055c4c31aa7e26393f05d4715cc3575bb75682f3a14ac31282b590c0a9",
-      "afterSha256": "6a822fdbd1e518d382f2582e6ab77043fdaf4d4c32ca96b15552f5c2e5908f08",
+      "beforeSha256": "600faba07a1419b1fceb14576bb1490214aa3a2d043ac01d36f45b5e59c04cc6",
+      "afterSha256": "c2e4243194b9527cbf289cc3db2d25f8fdf7a6cb6a7d4258584dcc2877f43954",
       "placement": "before-head-close",
-      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      "sourceSha": "4a46978fc345584b1f5bd0969317e7599185d954"
     },
     "topics/procenty/index.html": {
-      "beforeSha256": "c73bc7721add61237708258005c4db5099b4c815d87044f6dac922c551af977c",
-      "afterSha256": "ab6b9bd3758f4d449f512a3a0438ecb65c56bfe5beac08904894b79cd91ba1be",
+      "beforeSha256": "3c5e441882350014f010c797d1dbc0ccc73b5cf7f402609998dae2807d73e22e",
+      "afterSha256": "1dac9068e70a62469400216e44f24c2452039dfff7d523a6d77771fbcfbb81ad",
       "placement": "before-head-close",
-      "sourceSha": "aa2de334e43531301deabd3268d1ea1d5d971ab3"
+      "sourceSha": "090bdd5b099707853bca304765266c210dceb3db"
     },
     "trainers/algebra-7/control-work.html": {
       "beforeSha256": "12462aed566a3b12881d6ae49e4cf8bec6690de4f71c92e04e49dcbee6d9b5c8",
@@ -2501,9 +2501,10 @@
       "placement": "before-head-close"
     },
     "trainers/ege-profile/inequalities/index.html": {
-      "beforeSha256": "07e930e920b0787c7c3106aa55b4785d2124e39a78410105ad23bebffd48cdec",
-      "afterSha256": "312235cf5107a46cfe8a034aa108aeea5c3c522c2163bed60fb2a84ffdaf8b1a",
-      "placement": "before-head-close"
+      "beforeSha256": "417b53beac6f01998b0a262c2a127df8c97588f130be71c24ec1e2d8d99c592a",
+      "afterSha256": "faa14634b8ffc3296d79dab61eb47230a29e5c0b862b7131c78e6a894fa1835b",
+      "placement": "before-head-close",
+      "sourceSha": "b7ee6bcaab5b784359e22bbcf0f02dbae2223ea7"
     },
     "trainers/ege-profile/inequalities/lesson.html": {
       "beforeSha256": "6c57c19c9bcc10a04bcf48451f2dde86cf3c595cedfc0f12de86541e84912bf9",
@@ -2949,10 +2950,10 @@
       "sourceSha": "fbefba35ec96226f197f37e37f9245bace039822"
     },
     "trainers/oge-basics/multiplication-division/division-append-zeros.html": {
-      "beforeSha256": "536915655b122a9005c433ad58f4c289e38b739ef4aa351aaf38ed8c1a4d8d7a",
-      "afterSha256": "c8e8b32864fd17879ed5fa8744ae3cc8470dfa5f624fe8c644663d581da7b7b8",
+      "beforeSha256": "36eb04a1f42e1c7b77bb08ae60413caa886067f24b627212b5c058a6d434c538",
+      "afterSha256": "9c2ce4e7a056a0405bc3b8c5df254bd8bc884d597a7f8950aed4b5eb459d46ce",
       "placement": "before-head-close",
-      "sourceSha": "3d9c4724a6878467b9e5dba10ecdfa72ded25255"
+      "sourceSha": "8a499b3cf4d0deea06e1aa900b1d1c473e786a7d"
     },
     "trainers/oge-basics/multiplication-division/division-course.html": {
       "beforeSha256": "559813167ab09af875138dd62c266abb4eef8d6e00201350c592d95faf52699e",
@@ -3134,10 +3135,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task11-graphs-trainer.html": {
-      "beforeSha256": "b4672373766fa7f0db3732cdfa469f28b03b8855c00f193536788f20bb5fe90e",
-      "afterSha256": "851ac37c2afdff4343df1a25e56d3bbab42c996a1abae597bcd687700a6f7d67",
+      "beforeSha256": "c83105225e2d333ba3ed5d268e86bb4802b78f95a6ff98299cf66e282eaf4c56",
+      "afterSha256": "2a427924b03ce43a85348fc1cab9df234cf55bc8b5ca7209f119f4ca465ecc78",
       "placement": "before-head-close",
-      "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142"
+      "sourceSha": "f9e25fab7000a169385717842b56b49240c74cbe"
     },
     "trainers/oge-task12-formulas-trainer.html": {
       "beforeSha256": "18c3afc02af9ac2c637655b8cb444c5341b0e6f43138e4c30fc437afed7ad7fb",
@@ -3197,15 +3198,16 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task24-proofs.html": {
-      "beforeSha256": "c1100f3f3a5493488528db4012f802feeff9840618e68cccd8666d6a4557f47b",
-      "afterSha256": "c4fc88e960227db15a77e2fff8091a3e1ec086dabb7e83bb93aeae583603e292",
+      "beforeSha256": "21e3716c5911675de85ce3db21e4ca92826fcf9f92009e3cc2aa543d74c59403",
+      "afterSha256": "36020eba08cf9d1e7815ba86240026d37171a3ba810acf3b90b6a80febb48981",
       "placement": "before-head-close",
-      "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142"
+      "sourceSha": "1141ab9a58b19d20c60d9cdf249b26691d4c856c"
     },
     "trainers/oge-task25-geometry.html": {
-      "beforeSha256": "075163e380df8c7c3c830f4b2c7d0893a1e7b048c9b68c1863cafe1c66f01ee4",
-      "afterSha256": "68d8104b7c6729e7ba8008c3b61d0df97141f0e6adfba60e1fd8f862e18cf97e",
-      "placement": "before-head-close"
+      "beforeSha256": "38e163faa784cbf6d5ea1e3c996cdeddbdad64bb9e4171236b8bad4bd6b90dc4",
+      "afterSha256": "f1e383db44d939f7e178fa7f347144b834dc09df5f15b3807df1199d93a5cd7a",
+      "placement": "before-head-close",
+      "sourceSha": "1141ab9a58b19d20c60d9cdf249b26691d4c856c"
     },
     "trainers/oge-task6-fractions.html": {
       "beforeSha256": "39b0cb433507e6f4a411825516b766a9dde02296edf4ebfeb672b0acbec34ea4",
@@ -3264,10 +3266,10 @@
       "placement": "before-head-close"
     },
     "trainers/rounding-stepwise.html": {
-      "beforeSha256": "aa44540c2ee5a465fa36336f31d299418e01d38e17c4225b463a918247dfc18f",
-      "afterSha256": "f7c64e2bd5bea3d80cd9e11e418e606cac4c8e954b7b59aadc785af45f516aac",
+      "beforeSha256": "b9cbaefcc141f49dc0c812ebc9b8b0fffafef30f3b35286fcc2011c83f1c639e",
+      "afterSha256": "e99cdb6569b36a292068795d251396c738d35f262bfda74816557cf5ddd54743",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "b72e3b4eb4a376e1794ba8ebe8cef410b5a971b8"
     },
     "trainers/simple-equations-stepwise.html": {
       "beforeSha256": "c1dc727804de1128d2b061522d78b18a40462bef1f2a975d2b394f41e569da64",
@@ -3364,10 +3366,10 @@
       "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "trainers/college-stereometry/index.html": {
-      "beforeSha256": "c8b99ef94f02ef32c13c6ee0be18ceae6aa69675125467473b37010731b6bea8",
-      "afterSha256": "5092ce973c2e96a88e4afe58ad9544aa3dc82cb31b90b38d7e1e0bdf6b428e8d",
+      "beforeSha256": "7a1e6b5f35a5a119f60db566eac9a002e0f2ad85f4e7353175e44aa706831da1",
+      "afterSha256": "01f6c0b76c8b8a180c0855006a7005e85b1a693785e78151293c6f5711d1d205",
       "placement": "before-head-close",
-      "sourceSha": "dfb78c3804aa257c3f31751bcadea10c9561197c"
+      "sourceSha": "15ebb3e7b69880ed0cc791692c74651c19c1999f"
     },
     "trainers/college-stereometry/lessons/index.html": {
       "beforeSha256": "8b5eab7a58995b900fcd9546efcbab02013393dbd1da2d250df90cd6664cd320",
@@ -8985,6 +8987,22 @@
       "bindingScope": "Single course entrance. Navigator scripts and global base unchanged."
     },
     {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "73020eb59cea3f60526c6a4aef81714838282468",
+      "task": "docs/tasks/PETERSON5_INDEPENDENT_WORK_20261217.md",
+      "changedPaths": [
+        "school/peterson5/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "39ba97a595e9c2d3427bc63558b3d2645f866c816e03735e19d7a6b6630d7b31",
+        "afterSha256": "316b7a2feb84836d2383a320057172f5608a2fe602917eeebd55af5f10a0b7ca",
+        "placement": "before-head-close",
+        "sourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a"
+      },
+      "reason": "Add independent problem sets, reasoning aids, topic search and personal history to Peterson 5.",
+      "bindingScope": "Peterson 5 course entrance only. Navigator scripts and global base unchanged."
+    },
+    {
       "previousSourceSha": "9246b50e86a71d2eadea7c815943519651cec0e3",
       "sourceBaseSha": "808437d33acffeb9e31e16291a89e16cefa59af8",
       "task": "docs/tasks/EXAM_ART_20261217.md",
@@ -9015,6 +9033,245 @@
       },
       "reason": "Higher-resolution artwork and animated SVG for the existing interactive preview.",
       "bindingScope": "Single course entrance. Navigator scripts and global base unchanged."
+    },
+    {
+      "previousSourceSha": "3d9c4724a6878467b9e5dba10ecdfa72ded25255",
+      "sourceBaseSha": "1f73c7d942a3107079ff764f33482ba2f2c30971",
+      "task": "docs/tasks/OGE24_ZERO_STEP_20261212.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/division-append-zeros.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "536915655b122a9005c433ad58f4c289e38b739ef4aa351aaf38ed8c1a4d8d7a",
+        "afterSha256": "c8e8b32864fd17879ed5fa8744ae3cc8470dfa5f624fe8c644663d581da7b7b8",
+        "placement": "before-head-close",
+        "sourceSha": "3d9c4724a6878467b9e5dba10ecdfa72ded25255"
+      },
+      "reason": "Bind the current append-zeros display and explicit numeric input validation on book route 24.",
+      "bindingScope": "Only the per-page sourceSha changes. Shared navigator includes are unchanged."
+    },
+    {
+      "previousSourceSha": "1f73c7d942a3107079ff764f33482ba2f2c30971",
+      "sourceBaseSha": "36f065da51b7006b44c3bcb45b0e785168f9435b",
+      "task": "docs/tasks/OGE24_ZERO_STEP_20261212.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/division-append-zeros.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "e4740e2e494d1cad7bd7b2d549adbf4f1d41cc6f1854bf7891bd5a95a61b4116",
+        "afterSha256": "fd98ea32c948ca0361bf4e36931381d03708a98010f8ad476ef092a8a1678dc4",
+        "placement": "before-head-close",
+        "sourceSha": "1f73c7d942a3107079ff764f33482ba2f2c30971"
+      },
+      "reason": "Context-specific feedback and checks for an explicit remainder on the modern page.",
+      "bindingScope": "Only the modern practice page. Both fixed editions and navigator scripts are unchanged."
+    },
+    {
+      "previousSourceSha": "36f065da51b7006b44c3bcb45b0e785168f9435b",
+      "sourceBaseSha": "8a499b3cf4d0deea06e1aa900b1d1c473e786a7d",
+      "task": "docs/tasks/OGE24_ZERO_STEP_20261212.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/division-append-zeros.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7cda52bd2517d85713934b8ce969ed35fdc9cc3e45543d2460605e524b8e8313",
+        "afterSha256": "3f11d19937826ef3afc948a0acffcf158a9464b4923b55a34919803155a7a038",
+        "placement": "before-head-close",
+        "sourceSha": "36f065da51b7006b44c3bcb45b0e785168f9435b"
+      },
+      "reason": "Wrap long numerical feedback on the modern exercise without changing the answer checker.",
+      "bindingScope": "Only the modern practice page. Both fixed editions and navigator scripts are unchanged."
+    },
+    {
+      "previousSourceSha": "229222e32e49440d0b594597c8e9779f23fa4097",
+      "sourceBaseSha": "30a6a44d818ba543c14587aaa723e5ee5475380e",
+      "task": "docs/tasks/SEARCH_GEOMETRY_1133.md",
+      "changedPaths": [
+        "geometry-course/textbook/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7a25c96d1dcdc869dc022a4f5bb7431abd1890cc2a7168a577a92ef19b2fda4b",
+        "afterSha256": "d01e20adc325590b7e8e425be211796b0ae985ad569210dd3500c309b3c29c65",
+        "placement": "before-head-close",
+        "sourceSha": "229222e32e49440d0b594597c8e9779f23fa4097"
+      },
+      "reason": "One searchable geometry example linking the book, a separate practice problem and proof.",
+      "bindingScope": "Textbook entrance only. Global base, lesson content and navigator pair unchanged."
+    },
+    {
+      "previousSourceSha": "d913403f4635eec52a8bd65bcf92d0772be97434",
+      "sourceBaseSha": "4a46978fc345584b1f5bd0969317e7599185d954",
+      "task": "docs/tasks/1133-exam-start.md",
+      "changedPaths": [
+        "ege-profil/trigonometry/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "40daaebdf51adc9dc4648376cbf426eb486ce49bed121325dd33cacd390a30b0",
+        "afterSha256": "750c95238732f923fe0565f9011daa76488cb84f83ade38c32742fa6af39915c",
+        "placement": "before-head-close",
+        "sourceSha": "d913403f4635eec52a8bd65bcf92d0772be97434"
+      },
+      "reason": "Check method choice on the existing exam entrance before showing a worked solution.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180",
+      "sourceBaseSha": "4a46978fc345584b1f5bd0969317e7599185d954",
+      "task": "docs/tasks/1133-exam-start.md",
+      "changedPaths": [
+        "topics/oge-geometriya/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a442ca055c4c31aa7e26393f05d4715cc3575bb75682f3a14ac31282b590c0a9",
+        "afterSha256": "6a822fdbd1e518d382f2582e6ab77043fdaf4d4c32ca96b15552f5c2e5908f08",
+        "placement": "before-head-close",
+        "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      },
+      "reason": "Check method choice on the existing exam entrance before showing a worked solution.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "aa2de334e43531301deabd3268d1ea1d5d971ab3",
+      "sourceBaseSha": "090bdd5b099707853bca304765266c210dceb3db",
+      "task": "docs/tasks/1133-ratio-practice.md",
+      "changedPaths": [
+        "topics/procenty/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c73bc7721add61237708258005c4db5099b4c815d87044f6dac922c551af977c",
+        "afterSha256": "ab6b9bd3758f4d449f512a3a0438ecb65c56bfe5beac08904894b79cd91ba1be",
+        "placement": "before-head-close",
+        "sourceSha": "aa2de334e43531301deabd3268d1ea1d5d971ab3"
+      },
+      "reason": "Direct paths to the existing fraction and percent exercises.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180",
+      "sourceBaseSha": "090bdd5b099707853bca304765266c210dceb3db",
+      "task": "docs/tasks/1133-ratio-practice.md",
+      "changedPaths": [
+        "topics/obyknovennye-drobi/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "97a931349acf72f5c3fd5a180c6a41dd9ae6e09adb03dbdc6b89a77076571920",
+        "afterSha256": "8c67a8be19a7ad180d79d7ec472cde9f65bc6c933232679451d6e50bf1890c3a",
+        "placement": "before-head-close",
+        "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      },
+      "reason": "Direct paths to the existing fraction and percent exercises.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "4a46978fc345584b1f5bd0969317e7599185d954",
+      "sourceBaseSha": "d2ebbf7daee1b688dff3ffad9587094c398d2b5b",
+      "task": "docs/tasks/1133-interval-paper.md",
+      "changedPaths": [
+        "ege-profil/trigonometry/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "69b68f0bddfdaa05b8a46b650f52c5a636d174c57accbd8e96536824caa85862",
+        "afterSha256": "e9ca32cadf3e510c9eacd0dd9f3e4d8d795c03949278114bea306d272f9b88d0",
+        "placement": "before-head-close",
+        "sourceSha": "4a46978fc345584b1f5bd0969317e7599185d954"
+      },
+      "reason": "Paper exercise for the no-script root selection path.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "4556327db8bc4fd5dd2372e492563e0bdec6f80c",
+      "sourceBaseSha": "791b455dd5e67b5029f9fb6d5c9a99ff2212ce6d",
+      "task": "docs/tasks/KOLLEGAM_20261217.md",
+      "changedPaths": [
+        "pedagogam/kak-skachat-i-adaptirovat-trenazher/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "3e1d187946f945ca9bef6ff3c1ff8b90001a430b10ba7259759c41147826c81b",
+        "afterSha256": "2b2632106397f85425280e2e6441180b611b6ef7f721ef3c0da96db458dd32ce",
+        "placement": "before-head-close",
+        "sourceSha": "4556327db8bc4fd5dd2372e492563e0bdec6f80c"
+      },
+      "reason": "Clarify the difference between sharing a link and posting a copy in section 8 and link to the author credit.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "dfb78c3804aa257c3f31751bcadea10c9561197c",
+      "sourceBaseSha": "5529e55930ca9e83ed178bbc9cdb2ffbe491290a",
+      "task": "docs/tasks/COLLEGE_STEREOMETRY_COURSE_20261217.md",
+      "changedPaths": [
+        "trainers/college-stereometry/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c8b99ef94f02ef32c13c6ee0be18ceae6aa69675125467473b37010731b6bea8",
+        "afterSha256": "5092ce973c2e96a88e4afe58ad9544aa3dc82cb31b90b38d7e1e0bdf6b428e8d",
+        "placement": "before-head-close",
+        "sourceSha": "dfb78c3804aa257c3f31751bcadea10c9561197c"
+      },
+      "reason": "Link the unified nine-lesson course, rotation lab and its homework from the existing college catalog.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "808437d33acffeb9e31e16291a89e16cefa59af8",
+      "sourceBaseSha": "09f787946b12f61ceea8a156d3a82fa2a0d86ed6",
+      "task": "docs/tasks/EGE_JANUARY_GROUPS_2027.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "cafb695d502d49e864853ac7e098d066cfe3a6695a07e45dabbb446edc9b8c1b",
+        "afterSha256": "73263eec48576723a6ec3439882dd8658348740faba539820af34318810b90f5",
+        "placement": "before-head-close",
+        "sourceSha": "808437d33acffeb9e31e16291a89e16cefa59af8"
+      },
+      "reason": "Time-limited January 2027 profile maths enrollment link. No changes to training or navigation scripts.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "5529e55930ca9e83ed178bbc9cdb2ffbe491290a",
+      "sourceBaseSha": "15ebb3e7b69880ed0cc791692c74651c19c1999f",
+      "task": "docs/tasks/COLLEGE_STEREOMETRY_VECTORS_20261217.md",
+      "changedPaths": [
+        "trainers/college-stereometry/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "79b4778e3727cb367287a74d0651918aa936e357133979563085ccbb0002fc17",
+        "afterSha256": "4db8e1c9f0feec9747b33870e10ce54b8d31343dc9da74737967236dbb097631",
+        "placement": "before-head-close",
+        "sourceSha": "5529e55930ca9e83ed178bbc9cdb2ffbe491290a"
+      },
+      "reason": "Add lesson 10, its interactive 3D vector model and homework to the college catalog.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "09f787946b12f61ceea8a156d3a82fa2a0d86ed6",
+      "sourceBaseSha": "b7ee6bcaab5b784359e22bbcf0f02dbae2223ea7",
+      "task": "docs/tasks/EGE15_RATIONALIZATION_68_20261217.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "df0a0b24e3a83d6d4e0b36ee84c19c78bb1880c5d6c191196997ba3ef3ba4894",
+        "afterSha256": "458e467c25bbaa50a2022936276f372d664bbb8fdceccbddb8c10d27ca9e6354",
+        "placement": "before-head-close",
+        "sourceSha": "09f787946b12f61ceea8a156d3a82fa2a0d86ed6"
+      },
+      "reason": "Link the 68-problem rationalization trainer from the profile EGE course.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "b7ee6bcaab5b784359e22bbcf0f02dbae2223ea7",
+      "task": "docs/tasks/EGE15_RATIONALIZATION_68_20261217.md",
+      "changedPaths": [
+        "trainers/ege-profile/inequalities/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "07e930e920b0787c7c3106aa55b4785d2124e39a78410105ad23bebffd48cdec",
+        "afterSha256": "312235cf5107a46cfe8a034aa108aeea5c3c522c2163bed60fb2a84ffdaf8b1a",
+        "placement": "before-head-close"
+      },
+      "reason": "Link the rationalization trainer next to the inequality practice sets.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
     }
   ],
   "coverageUpdates": [
