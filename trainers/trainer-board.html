@@ -72,7 +72,7 @@
 
       <div class="canvas-wrap" id="wrap"><canvas id="canvas" tabindex="0" aria-label="Рисунки и записи на доске"></canvas><textarea id="editor" class="editor hidden" aria-label="Текст на доске"></textarea></div>
       <div class="ink-delivery" id="inkDeliveryPanel" hidden><p id="inkSaveStatus" class="status" role="status" aria-live="polite" style="margin:0">Локальная доска</p>
-    <span id="inkRetentionNote" hidden style="font-size:14px;line-height:1.4"></span><div class="panel-buttons"><button class="btn" id="downloadPendingInk" type="button" hidden>Скачать локальные записи</button><button class="btn" id="archiveRejectedInk" type="button" hidden title="Отклонённые записи останутся в локальной копии и в скачиваемом файле">Оставить копию и продолжить</button><button class="btn" id="retryPendingInk" type="button" hidden>Повторить сохранение</button></div></div>
+    <span id="inkRetentionNote" hidden style="font-size:14px;line-height:1.4"></span><div class="panel-buttons"><button class="btn" id="downloadPendingInk" type="button" hidden>Скачать локальные записи</button><button class="btn" id="archiveRejectedInk" type="button" hidden title="Неотправленные записи останутся в локальной копии и в скачиваемом файле">Оставить копию и продолжить</button><button class="btn" id="retryPendingInk" type="button" hidden>Повторить сохранение</button></div></div>
       <div class="board-viewbar" aria-label="Вид доски" title="Масштаб и положение записей меняются только у вас">
         <button class="tool" data-tool="hand" aria-pressed="false" type="button" title="Перемещать лист (H)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v7c0 4-3 6-6 6-3 0-4-1-6-3l-4-5a1.5 1.5 0 0 1 2-2l2 2"/></svg><span>Двигать</span></button>
         <div class="zoom-controls" role="group" aria-label="Масштаб"><button class="btn" id="zoomOut" type="button" aria-label="Уменьшить масштаб">−</button><button class="btn" id="zoomReset" type="button" title="Исходный масштаб и положение">100%</button><button class="btn" id="zoomIn" type="button" aria-label="Увеличить масштаб">+</button></div>
@@ -148,8 +148,8 @@
   <script src="board-bridge.js"></script>
   <script src="board-ink.js?v=20261024-writing-1"></script>
   <script src="board-images.js?v=20261024-writing-1"></script>
-  <script src="board-delivery.js?v=20261120"></script>
-  <script src="board-delivery-ui.js?v=20261203-snapshot"></script>
+  <script src="board-delivery.js?v=20261218"></script>
+  <script src="board-delivery-ui.js?v=20261218"></script>
   <script src="board-writing.js?v=20261203-durable-visible-lines"></script>
   <script>
     const KEY='mathexam.trainerBoard.v1';
@@ -854,6 +854,7 @@
     function handleRoomError(error){
       const message=String(error?.message||'нет доступа');
       if(!isTerminalRoomError(message)){clearPendingHistory();pruneSharedRedo();buttons();setStatus(message,'bad');return}
+      recoverLostInk();
       if(shared.role==='teacher'){
         captureInterruptedBoard();finishRecoveryForLostRoom();clearTimeout(timer);persistLocalBoard();
         clearTeacherRoomSession(shared.roomId);privateDraftId=storePrivateSheet(state,false);sheetRoom=null;
@@ -872,6 +873,7 @@
       shared.roomId='';shared.token='';shared.studentToken='';shared.studentLink='';shared.me=null;shared.control='';shared.controlVersion=0;studentLink.value='';
       const socket=shared.socket;shared.socket=null;
       detachRoomSocket(socket);
+      finishRoomDelivery();
       setParticipants([]);applyRole();setMirrorStatus('room-unavailable');
       guestConnectionHint(message+'. Попросите учителя прислать новую ссылку.');
       setStatus(restoredTeacher?'Сессия учителя недействительна. Создайте новую комнату.':message,'bad')

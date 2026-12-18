@@ -5,7 +5,7 @@
 // transport, storage, handlers and browser input are not replaced by mocks.
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
-const { createReadStream, mkdirSync, mkdtempSync, rmSync, statSync } = require('node:fs');
+const { createReadStream, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } = require('node:fs');
 const { createServer } = require('node:http');
 const { createServer: createNetServer } = require('node:net');
 const { tmpdir } = require('node:os');
@@ -157,10 +157,10 @@ async function diagnostics() {
         await new Promise((resolveListen, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolveListen); });
         const siteOrigin = 'http://127.0.0.1:' + server.address().port;
         const boardPort = await freePort(), boardOrigin = 'http://127.0.0.1:' + boardPort;
-        async function startBackend() {
+        async function startBackend(store = 'rooms') {
           const env = { ...process.env, HOST: '127.0.0.1', PORT: String(boardPort), NODE_ENV: 'test', CORS_ALLOWED_ORIGINS: siteOrigin };
           for (const key of Object.keys(env)) if (/^(LEARNING_|PROGRESS_|GROUP_LESSON_|BOARD_ROOM_|TRAINER_REGISTRY_PATH$)/.test(key)) delete env[key];
-          env.BOARD_ROOM_STORE_DIR = join(directory, 'rooms');
+          env.BOARD_ROOM_STORE_DIR = join(directory, store);
           child = spawn(process.execPath, ['index.js'], { cwd: join(ROOT, 'board-server'), env,
             stdio: ['ignore', 'ignore', 'pipe'] });
           child.stderr.on('data', chunk => { backendErrors = (backendErrors + String(chunk)).slice(-3000); });
@@ -246,8 +246,39 @@ async function diagnostics() {
         assert.ok(await teacher.evaluate(previous => page().pageEpoch > previous, oldEpoch));
         await pen(teacher, 180); await saved(teacher, 1); await equalBoards(teacher, student);
         await shot(teacher, 'delivery-saved-teacher'); await shot(student, 'delivery-saved-student');
+        phase = 'offline reload and an unavailable old room allow an explicit local archive';
+        await pen(teacher, 235, true);
+        await stopBackend();
+        await teacher.waitForFunction(() => !shared.connected && inkOutbox?.pending().length === 1);
+        await teacher.mouse.up();
+        const stranded = await teacher.evaluate(() => inkOutbox.pending()[0]);
+        await teacher.reload({ waitUntil: 'domcontentloaded' });
+        await teacher.waitForFunction(() => typeof publicSnapshot === 'function');
+        // A replacement service with an empty directory cannot accept this
+        // invitation. Keep the original isolated store untouched for recovery.
+        await startBackend('different-rooms');
+        await teacher.locator('#openShare').click(); await teacher.locator('#connectRoom').click();
+        await teacher.locator('#sharePanel [data-close-panel]').click();
+        await teacher.waitForFunction(() => !shared.roomId && shared.roomError);
+        assert.equal(await teacher.locator('#archiveRejectedInk').isVisible(), true);
+        assert.equal(await teacher.locator('#retryPendingInk').isVisible(), false);
+        assert.equal(await teacher.locator('[data-tool="pen"]').isDisabled(), true);
+        const download = teacher.waitForEvent('download');
+        await teacher.locator('#downloadPendingInk').click();
+        const local = JSON.parse(readFileSync(await (await download).path(), 'utf8'));
+        assert.deepEqual(local.records, [stranded]);
+        assert.equal(JSON.stringify(local).includes(new URL(invite).searchParams.get('token')), false);
+        await teacher.locator('#archiveRejectedInk').click();
+        await teacher.waitForFunction(() => canWrite() && !deliveryPending());
+        assert.equal(await teacher.evaluate(() => inkOutbox.export().records[0].status), 'archived');
+        await teacher.locator('#openShare').click(); await teacher.locator('#createRoom').click();
+        await connected(teacher); await saved(teacher, 0);
+        assert.notEqual(teacher.url(), teacherUrl);
+        await teacher.locator('#sharePanel [data-close-panel]').click();
+        await pen(teacher, 140); await saved(teacher, 1);
+        assert.notEqual((await snapshot(teacher))[0].strokes[0].objectId, stranded.stroke.objectId);
         assert.deepEqual(errors, [], 'no browser runtime errors or external requests');
-        console.log('BOARD_DELIVERY_BROWSER_OK: native teacher pen/student text; durable ACK; exact reload; real backend outage; pending local queue; offline reload; restart and one delivery; clear then new ink; two browser contexts');
+        console.log('BOARD_DELIVERY_BROWSER_OK: native teacher pen/student text; durable ACK; exact reload; real backend outage; pending local queue; offline reload; restart and one delivery; clear then new ink; expired room, local export and replacement; two browser contexts');
       })(),
       new Promise((_, reject) => { watchdog = setTimeout(() => reject(new Error('Durable board gate exceeded 150 seconds at ' + phase)), 150000); })
     ]);

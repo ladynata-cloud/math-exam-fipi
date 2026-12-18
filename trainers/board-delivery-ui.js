@@ -17,12 +17,26 @@ function deliveryContext() {
   } : null;
 }
 function deliveryPending() { return !!inkOutbox && (!!inkOutbox.fault || inkOutbox.active().length > 0); }
+// Only leaveRoom removes the active room. A transient disconnect retains
+// its id and must never turn pending operations into an abandoned archive.
+function deliveryRoomEnded() { return !!inkOutbox && !shared.roomId && !!shared.roomError; }
+function finishRoomDelivery() {
+  clearTimeout(inkDeliveryTimer);
+  inkDeliveryTimer = null;
+  inkStructurePending = inkSnapshotConfirmed = inkDeliveryCapability = inkDeliveryUnavailable = false;
+  inkRoomTtlMs = null;
+  updateInkDeliveryStatus();
+}
 function deliveryBlocksWriting() {
   return inkStructurePending || (!!inkOutbox && (inkOutbox.blocked() || inkDeliveryUnavailable
     || (deliveryPending() && (!deliveryScopeMatches() || !inkDeliveryCapability))));
 }
 function deliveryAllowsHistory() {
   if (deliveryPending()) {
+    if (deliveryRoomEnded()) {
+      boardMessage('Скачайте записи и нажмите «Оставить копию и продолжить» под доской.');
+      return false;
+    }
     boardMessage('Дождитесь сохранения штрихов. Если отправка отклонена, скачайте локальную копию.');
     return false;
   }
@@ -34,6 +48,7 @@ function updateInkDeliveryStatus() {
   let message = '', kind = '';
   if (inkDeliveryUnavailable) { message = 'Сервер не подтверждает сохранение. Записи остаются в локальной копии.'; kind = 'bad'; }
   else if (inkOutbox?.fault) { message = 'Локальная копия не записана. Оставьте вкладку открытой или скачайте записи.'; kind = 'bad'; }
+  else if (deliveryRoomEnded() && deliveryPending()) { message = 'Комната недоступна. Скачайте неотправленные записи и нажмите «Оставить копию и продолжить».'; kind = 'bad'; }
   else if (inkOutbox?.rejected().length) { message = 'Есть неотправленные записи: лист или право писать изменились. Скачайте копию.'; kind = 'bad'; }
   else if (inkOutbox?.pending().length) { message = `Ждут сохранения: ${inkOutbox.pending().length}`; kind = 'wait'; }
   else if (drawing || (!editor.classList.contains('hidden') && editor.value.trim())) { message = 'Запись ещё не завершена'; kind = 'wait'; }
@@ -51,8 +66,30 @@ function updateInkDeliveryStatus() {
   output.textContent = message; output.className = `status ${kind}`.trim();
   output.dataset.delivery = kind === 'ok' ? 'saved' : kind === 'bad' ? 'blocked' : 'pending';
   document.getElementById('downloadPendingInk').hidden = !(inkOutbox?.records.size || inkOutbox?.fault);
-  document.getElementById('retryPendingInk').hidden = !deliveryPending();
-  document.getElementById('archiveRejectedInk').hidden = !inkOutbox?.rejected().length;
+  document.getElementById('retryPendingInk').hidden = !deliveryPending() || (deliveryRoomEnded() && !inkOutbox.fault);
+  document.getElementById('archiveRejectedInk').hidden = !inkOutbox?.rejected().length
+    && !(deliveryRoomEnded() && inkOutbox.pending().length);
+}
+function inkParticipantKey() {
+  return 'mathexam.inkParticipant.v1.' + JSON.stringify([shared.server, shared.roomId, shared.role]);
+}
+function openInkOutbox(participantId) {
+  return new BoardDelivery.Outbox({
+    storage: { get length() { return localStorage.length; }, key: i => localStorage.key(i),
+      getItem: key => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value),
+      removeItem: key => localStorage.removeItem(key) },
+    scope: { server: shared.server, roomId: shared.roomId, participantId },
+    id: genObjectId, changed: () => { updateInkDeliveryStatus(); scheduleRender(); }
+  });
+}
+// An expired room can reject a reloaded tab before its first room:state.
+// Only the participant previously accepted in this tab may see their copy.
+// This hint is never used to join a room, grant control or send operations.
+function recoverLostInk() {
+  if (inkOutbox || !shared.roomId || !shared.token) return;
+  let participant;
+  try { participant = sessionStorage.getItem(inkParticipantKey()); } catch (_) { return; }
+  if (participant && /^[A-Za-z0-9_-]{6,96}$/.test(participant)) inkOutbox = openInkOutbox(participant);
 }
 function activateInkDelivery(payload) {
   inkSnapshotConfirmed = !!payload?.state;
@@ -66,13 +103,8 @@ function activateInkDelivery(payload) {
     // A failed room's memory-only records must remain exportable.
     if (deliveryPending()) { updateInkDeliveryStatus(); return; }
     inkOutbox?.close();
-    inkOutbox = new BoardDelivery.Outbox({
-      storage: { get length() { return localStorage.length; }, key: i => localStorage.key(i),
-        getItem: key => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value),
-        removeItem: key => localStorage.removeItem(key) },
-      scope: { server: shared.server, roomId: shared.roomId, participantId: shared.me.participantId },
-      id: genObjectId, changed: () => { updateInkDeliveryStatus(); scheduleRender(); }
-    });
+    inkOutbox = openInkOutbox(shared.me.participantId);
+    try { sessionStorage.setItem(inkParticipantKey(), shared.me.participantId); } catch (_) {}
   }
   updateInkDeliveryStatus();
   if (payload?.state && !inkDeliveryTimer) flushPendingInk();
@@ -101,11 +133,11 @@ function strokesWithPendingInk(sheet) {
     && record.pageEpoch === (sheet.pageEpoch || 0) && !ids.has(record.stroke.objectId)).map(record => record.stroke));
 }
 async function flushPendingInk() {
-  clearTimeout(inkDeliveryTimer);
+  clearTimeout(inkDeliveryTimer); inkDeliveryTimer = null;
   if (!inkDeliveryCapability || !deliveryScopeMatches() || !shared.connected || !roomStateReceived || !inkSnapshotConfirmed
     || inkOutbox.busy || inkOutbox.closed || inkOutbox.fault || !inkOutbox.pending().length) return;
   const queue = inkOutbox, socket = shared.socket, roomId = shared.roomId;
-  await queue.flush(record => new Promise((resolve, reject) => {
+  const batchDelivered = await queue.flush(record => new Promise((resolve, reject) => {
     if (shared.socket !== socket || !shared.connected || shared.roomId !== roomId || !deliveryScopeMatches()) { reject(new Error('disconnected')); return; }
     const { opId, pageId, pageEpoch, controlVersion, eventName, stroke } = record;
     socket.timeout(5000).emit('board:ink-commit', roomPayload({ role: shared.role,
@@ -126,7 +158,9 @@ async function flushPendingInk() {
     if (deliveryScopeMatches()) inkDeliveryTimer = setTimeout(() => { inkDeliveryTimer = null; flushPendingInk(); }, 0);
     return;
   }
-  if (queue.pending().length && !queue.fault) inkDeliveryTimer = setTimeout(() => { inkDeliveryTimer = null; flushPendingInk(); }, 2500);
+  // New strokes written during a successful batch should leave on the next
+  // room snapshot immediately. Only a failed attempt needs a retry delay.
+  if (!batchDelivered && queue.pending().length && !queue.fault) inkDeliveryTimer = setTimeout(() => { inkDeliveryTimer = null; flushPendingInk(); }, 2500);
   socket.emit('room:state');
 }
 function downloadPendingInk() {
@@ -138,8 +172,17 @@ function downloadPendingInk() {
 }
 function bindInkDelivery() {
   document.getElementById('downloadPendingInk').onclick = downloadPendingInk;
-  document.getElementById('retryPendingInk').onclick = () => { inkOutbox?.retryStorage(); flushPendingInk(); };
-  document.getElementById('archiveRejectedInk').onclick = () => { inkOutbox?.archiveRejected(); updateInkDeliveryStatus(); scheduleRender(); };
+  document.getElementById('retryPendingInk').onclick = () => {
+    inkOutbox?.retryStorage(); updateControlUi(); flushPendingInk();
+  };
+  document.getElementById('archiveRejectedInk').onclick = () => {
+    if (deliveryRoomEnded()) {
+      inkOutbox.archiveClosedRoom();
+      if (!deliveryPending()) boardMessage('');
+    }
+    else inkOutbox?.archiveRejected();
+    updateControlUi(); updateInkDeliveryStatus(); scheduleRender();
+  };
   editor.addEventListener('input', updateInkDeliveryStatus);
   addEventListener('storage', event => {
     if (inkOutbox && (!event.key || event.key.startsWith(inkOutbox.prefix))) {

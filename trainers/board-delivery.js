@@ -43,8 +43,10 @@
     rejected() { return this.list().filter(item => item.status === 'rejected'); }
     active() { return this.list().filter(item => item.status !== 'archived'); }
     blocked() { return !!this.fault || this.active().length >= 256; }
-    archiveRejected() {
-      for (const record of this.rejected()) {
+    archiveRejected() { this.archive(this.rejected()); }
+    archiveClosedRoom() { this.archive(this.active().filter(record => record.status !== 'acknowledged')); }
+    archive(records) {
+      for (const record of records) {
         try {
           const archived = { ...record, status: 'archived' };
           this.storage.setItem(this.key(record.opId), JSON.stringify(archived));
@@ -102,9 +104,10 @@
         for (const record of this.pending()) {
           if (this.closed || this.fault) break;
           let ack;
-          try { ack = await send(copy(record)); } catch (_) { break; }
-          if (!this.accept(record, ack) && record.status === 'pending') break;
+          try { ack = await send(copy(record)); } catch (_) { return false; }
+          if (!this.accept(record, ack) && record.status === 'pending') return false;
         }
+        return true;
       } finally { this.busy = false; this.changed(); }
     }
     export() {

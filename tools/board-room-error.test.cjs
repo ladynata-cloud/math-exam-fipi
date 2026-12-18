@@ -643,6 +643,59 @@ test('interrupted teacher text has one identity in local recovery, the outbox an
   } finally { f.close(); }
 });
 
+for (const reason of TERMINAL_ERRORS) {
+  test(`an undelivered stroke can be kept locally after “${reason}” without blocking the next room`, async () => {
+    const f = await createBoardFixture({ role: 'teacher' });
+    try {
+      const socket = await f.connect();
+      const you = { participantId: 'fixture-teacher', role: 'teacher' };
+      const state = { ...f.snapshot(), control: you.participantId, controlVersion: 4,
+        participants: [{ id: you.participantId, role: you.role }], inkDelivery: { version: 1, durable: true } };
+      socket.deliver('room:state', { state, you });
+      const element = id => f.w.document.getElementById(id);
+      const archive = element('archiveRejectedInk');
+      f.evaluate("addStroke({ objectId: 'last-stroke', kind: 'text', text: 'Пометка учителя', x: 32, y: 48 })");
+      await tick();
+      const key = f.evaluate('inkOutbox.key(inkOutbox.pending()[0].opId)');
+      const original = JSON.parse(f.w.localStorage.getItem(key));
+      socket.deliver('disconnect');
+      f.evaluate('updateInkDeliveryStatus()');
+      assert.equal(archive.hidden, true, 'temporary disconnect must keep automatic re-delivery');
+      archive.click();
+      assert.equal(f.evaluate('inkOutbox.pending().length'), 1);
+      assert.equal(f.evaluate('deliveryAllowsHistory()'), false);
+      socket.deliver('connect');
+      socket.deliver('room:error', { message: reason });
+      await tick();
+      assert.equal(f.evaluate('shared.roomId'), '');
+      assert.equal(element('downloadPendingInk').hidden, false);
+      assert.equal(element('retryPendingInk').hidden, true, 'no false retry action after losing the room');
+      assert.equal(archive.hidden, false);
+      assert.equal(f.evaluate('canWrite()'), false, 'require explicit archive first');
+      assert.equal(f.evaluate('deliveryAllowsHistory()'), false);
+      assert.equal(element('inkSaveStatus').dataset.delivery, 'blocked');
+      archive.click();
+      const saved = JSON.parse(f.w.localStorage.getItem(key));
+      assert.deepEqual(saved, { ...original, status: 'archived' });
+      assert.equal(f.evaluate('inkOutbox.export().records[0].stroke.text'), 'Пометка учителя');
+      assert.equal(f.evaluate('canWrite() && deliveryAllowsHistory()'), true);
+      assert.equal(f.frame.inert, false, 'the local trainer also becomes editable again');
+      assert.equal(f.frame.tabIndex, 0);
+      assert.equal(f.w.document.body.classList.contains('viewer'), false);
+      assert.notEqual(element('inkSaveStatus').dataset.delivery, 'saved');
+      assert.equal(element('inkRetentionNote').hidden, true);
+      const next = await f.clickCreateRoom(true);
+      assert.notEqual(next, socket);
+      next.deliver('connect');
+      next.deliver('room:state', { state: null, you, inkDelivery: { version: 1, durable: true } });
+      await tick();
+      assert.equal(f.evaluate('inkOutbox.active().length'), 0);
+      assert.equal(JSON.stringify(next.sent).includes('Пометка учителя'), false);
+      assert.deepEqual(JSON.parse(f.w.localStorage.getItem(key)), saved);
+    } finally { f.close(); }
+  });
+}
+
 test('a room creation response leaves a newly started text or pen stroke on the original sheet', async () => {
   for (const tool of ['text', 'pen']) {
     const f = await createBoardFixture({ role: 'teacher' });

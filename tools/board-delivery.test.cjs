@@ -630,6 +630,45 @@ test('UI archive action releases history while leaving the local export availabl
   assert.equal(f.queue.export().records[0].status, 'archived');
 });
 
+for (const count of [2, 3]) {
+  test(`a burst of ${count} strokes resumes on the confirmed snapshot without waiting for another gesture`, async () => {
+    const f = deliveryUiFixture(), sent = [], timers = new Map(), records = [];
+    let reply, timer = 0;
+    f.context.setTimeout = (fn, delay) => { timers.set(++timer, { fn, delay }); return timer; };
+    f.context.clearTimeout = id => timers.delete(id);
+    f.context.roomPayload = extra => ({ roomId: f.queue.scope.roomId, ...extra });
+    f.context.shared.socket = {
+      emit(name) { assert.equal(name, 'room:state'); },
+      timeout() { return { emit(name, payload, callback) {
+        assert.equal(name, 'board:ink-commit');
+        sent.push(payload.opId);
+        const record = records.find(item => item.opId === payload.opId);
+        if (sent.length === 1) reply = () => callback(null, acknowledgement(record));
+        else callback(null, acknowledgement(record));
+      } }; }
+    };
+    // Distinct millisecond timestamps, as with separate pen gestures.
+    function write() {
+      const record = f.queue.enqueue(entry());
+      record.createdAt = 1000 + records.length;
+      records.push(record);
+      return f.run('flushPendingInk()');
+    }
+    const first = write();
+    await write(); // while the first delivery is in flight
+    reply();
+    await first;
+    assert.equal(f.run('inkSnapshotConfirmed'), false);
+    if (count === 3) await write(); // receipt arrived, matching snapshot has not
+    assert.equal(sent.length, 1);
+    f.run('activateInkDelivery({state:{inkDelivery:{version:1,durable:true}}})');
+    for (let i = 0; i < 16; i++) await Promise.resolve();
+    assert.deepEqual(sent, records.map(record => record.opId));
+    assert.equal(f.queue.pending().length, 0);
+    assert.equal(timers.size, 0);
+  });
+}
+
 test('replacement socket resumes an outstanding queue after the old connection ACK times out', async () => {
   const f = deliveryUiFixture(), record = f.queue.enqueue(entry()), timers = [];
   let oldCallback, deliveries = 0;
