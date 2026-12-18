@@ -650,16 +650,13 @@ del:after{position:absolute;inset:51% -1px auto;content:'';height:.064em;backgro
 .tile.picked{background:#f4f0ff;color:#5833c4;box-shadow:0 2px 0 #dbd3ff;border-color:#855cf0}
 .words .tile.picked:before{border-color:#7751e6;background:#7751e6;box-shadow:inset 0 0 0 3px #fff}
 @media(hover:hover){.tile:hover{background:#f5f3ff;border-color:#b3a5f8}}
-.scheme,.parts,.contrast,.trialbox{display:flex;width:100%;gap:11px;justify-content:center;margin-top:11px}
-.scheme>div,.parts>div,.contrast>div,.trialbox>div{border-radius:13px;background:#f3f1fd;padding:14px 12px;color:#6138c7;line-height:1.4;flex:1;font-size:22px;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0}
+.scheme,.contrast,.trialbox{display:flex;width:100%;gap:11px;justify-content:center;margin-top:11px}
+.scheme>div,.contrast>div,.trialbox>div{border-radius:13px;background:#f3f1fd;padding:14px 12px;color:#6138c7;line-height:1.4;flex:1;font-size:22px;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0}
 .scheme>div+div,.contrast>div+div,.trialbox>div+div{background:#e8faf6;color:#087b6d}
 .settled{font-size:1em;font-weight:600}
 .hole{flex:none;display:inline-grid;place-items:center;font:650 17px Onest,sans-serif;line-height:1;background:#ffffffaf;border-radius:9px;border:1.5px dashed #c5bfe2;min-width:42px;padding:4px;min-height:37px;color:#9789c8}
 .hole.focus{border-color:currentColor;color:inherit;background:white}
-.parts{max-width:440px;margin-top:14px;align-items:stretch}
-.parts>div{flex-direction:column;background:#f5f3ff}
-.parts .settled{min-height:37px;display:flex;align-items:center}
-.parts small,.contrast small{font-size:14px;font-weight:530;color:#646782}
+.contrast small{font-size:14px;font-weight:530;color:#646782}
 .contrast{margin-top:0;gap:7px;flex-direction:column;max-width:490px}
 .contrast>div{display:block;font-size:24px;padding:12px}
 .contrast small{display:block;margin-bottom:3px}
@@ -711,8 +708,6 @@ footer button:hover{color:var(--purple)}
  .guided h2{font-size:19px;margin-bottom:15px}
  .trialbox>div{font-size:14px;padding-inline:5px}
  .contrast>div{font-size:clamp(18px,5.25vw,23px)}
- .parts>div{padding:9px 5px;font-size:20px}
- .parts small{font-size:13px}
  .restore,.exeq{font-size:clamp(17px,5.15vw,24px)}
  .restore .hole{width:39px;min-width:34px;min-height:31px;font-size:16px}
  .hole{min-height:34px}
@@ -759,7 +754,6 @@ footer button:hover{color:var(--purple)}
  .textgrid .tile{font-size:15px;padding-inline:6px}
  .mobile-route{font-size:13px}
  .duo{grid-template-columns:1fr}
- .parts small{font-size:12px}
 }
 
 
@@ -804,6 +798,33 @@ html{scroll-padding-bottom:84px}
  .report-numbers span{font-size:12px}
  #reportText{font-size:16px}
  .report-compose{gap:9px}
+}
+.guided.k-pieces{margin:14px 0;gap:13px}
+.k-pieces .stageindex{margin:0;font-size:15px}
+.k-pieces .eqbox{margin:0}
+.k-pieces .equation.single{font-size:37px}
+.only-second .inner1,.only-first .inner2{color:#737993}
+.only-second .inner2,.only-first .inner1{color:#643adb}
+.only-first .outer,.only-second .outer{color:#643adb}
+.product-line{display:flex;justify-content:center;align-items:center;gap:5px;padding:14px 22px 11px;border-radius:17px;background:#f5f3ff;font-size:30px;line-height:1.15;color:#32245f}
+.product-line>span:first-child{margin-right:5px;padding-bottom:23px}
+.slot{display:grid;text-align:center;gap:5px;color:#8886a4}
+.slot>span{display:grid;place-items:center;width:58px;height:47px;background:#ffffffb8;border:1px solid #e1ddf5;border-radius:11px}
+.slot small{font-size:13px;line-height:18px;font-weight:540;color:#65617e}
+.slot.ready>span{background:#e2f7f1;color:#056958;border-color:#b4e9de}
+.slot.current>span{border:2px dashed #7548e7;color:#6237d5;background:white;font-weight:680}
+.slot.current small{color:#6237d5;font-weight:680}
+.k-pieces h2{margin:2px 0 0}
+.product-cue{margin:0;color:#5e36c8;font-size:16px;font-weight:560;text-align:center}
+.product-cue .m{font-size:1.2em}
+@media(max-width:570px){
+ .guided.k-pieces{gap:11px;margin:13px 0}
+ .k-pieces .stageindex{font-size:13px}
+ .k-pieces .equation.single{font-size:32px}
+ .product-line{width:100%;padding:10px 4px 8px;gap:4px;font-size:clamp(20px,6vw,26px)}
+ .slot>span{height:41px;width:clamp(41px,12vw,55px);border-radius:9px}
+ .slot small{font-size:12px}
+ .product-line>span:first-child{margin-right:0}
 }
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
@@ -1447,6 +1468,71 @@ function makeProduct(prob,left){
  const hint=left?'Сначала перемножь числа. При умножении степеней с одинаковым основанием показатели складываются.':'Сохрани всю буквенную часть множителя перед скобками. Перемножь числа с учётом знаков.';
  return step(left?'Найди первое произведение':'Найди второе произведение',left?h:j,q.opts.map(o=>o.label),hint,left?'power':'factor')
 }
+function productSteps(prob){
+ const {v,k,b,n}=prob,{f,d,second}=details(prob);
+ const l=Math.abs(k),r=Math.abs(b),num=l*r;
+ const sign=k*b<0?'минус':'плюс';
+ const unit=l===1?`Перед ${fmt(1,n,v)} число 1 обычно не пишут. `:'';
+ const same=k*b>0?'одинаковые':'разные';
+ return {
+  steps:[
+   {title:'Какой знак будет у произведения?',
+    hint:`Сравни знаки у ${f} и ${d}. Одинаковые знаки дают плюс, разные — минус.`,
+    solution:`В произведении ${second} знаки ${same}. Ставим ${sign}.`},
+   {title:`Сколько будет ${l} · ${r}?`,
+    hint:`${unit}Знак уже выбран. Умножь ${l} на ${r}, пока без букв.`,
+    solution:`Умножаем только числа. ${l} · ${r} = ${num}. Знак уже выбран.`},
+   {title:`Что дописать после ${num}?`,
+    hint:`Посмотри на ${f}. В числе ${d} нет буквы ${v}. Выбери ту же буквенную часть, что и в ${f}.`,
+    solution:`В ${f} ${n===1?'один множитель '+v:'два множителя '+v+' · '+v}. В числе ${d} букв нет. После ${num} пишем ${fmt(1,n,v)}.`}
+  ],
+  tip:`В первом произведении есть ${v} в обоих множителях. Во втором умножаем ${f} на число ${d}, поэтому ${fmt(1,n,v)} сохраняется.`+
+    (num===1?' Число 1 перед буквой не пишем.':'')
+ }
+}
+function pieceMistake(prob,t,choice){
+ const {k,n,v,b}=prob,{f,d,first,second}=details(prob);
+ if(t===0)return `Ты выбрал ${choice==='+'?'плюс':'минус'}. `+productSteps(prob).steps[0].hint;
+ if(t===1){
+  const l=Math.abs(k),r=Math.abs(b);
+  const why=Number(choice)===l+r?'Ты сложил числа. ':Number(choice)===l||Number(choice)===r?'Ты выбрал один из множителей. ':'Проверь вычисление. ';
+  return why+`В ${second} нужно умножить ${l} на ${r}. Знак уже выбран.`
+ }
+ const chosen=choice===v?1:choice===v+'²'?2:3;
+ const why=chosen===n+1?`В первом произведении ${first} есть ${fmt(1,n,v)} · ${v} = ${choice}.`:
+  chosen<n?`В ${f} уже есть ${v}², то есть ${v} · ${v}.`:`Для ${choice} нужны три множителя ${v}.`;
+ return why+` Сейчас считаем ${second}. В числе ${d} нет ${v}, поэтому степень не меняется.`
+}
+// Refresh text in saved rounds too, without reshuffling choices or replaying attempts.
+function refreshProductPrompts(saved){
+ const rounds=[...saved.rounds,...saved.shelf.flatMap(group=>Object.values(group||{}))];
+ for(const r of rounds)for(const q of r?.qs||[]){
+  if(q.kind!=='pieces')continue;
+  const next=productSteps(q.p);
+  q.tip=next.tip;
+  q.frames.forEach((frame,t)=>Object.assign(frame,next.steps[t]));
+  if(q.err&&q.wrong.length){
+   const choice=q.opts[q.wrong.at(-1)]?.label;
+   if(choice)q.err=pieceMistake(q.p,q.at,choice)
+  }
+ }
+}
+function productView(q){
+ const {p,at:t}=q,{v,k,n,b}=p,{second}=details(p);
+ const values=[sgn(k*b),Math.abs(k*b),fmt(1,n,v)];
+ const slots=['Знак','Число','Буквы'].map((label,i)=>{
+  const active=i===t;
+  const chosen=active&&q.opts[q.sel];
+  const value=i<t?m(values[i]):chosen?m(chosen.label):active?'?':'…';
+  return `<span class="slot ${active?'current':i<t?'ready':''}"><span>${value}</span><small>${label}</small></span>`
+ }).join('');
+ return `<div class="guided k-pieces">
+  <div class="stageindex">Второе слагаемое · Шаг ${t+1} из 3</div>
+  ${formula(q,true)}
+  <div class="product-line"><span>${m(second+'=')}</span>${slots}</div>
+  <h2>${esc(q.frames[t].title)}</h2>
+ </div>`
+}
 function newQ(prob,kind,bad=null,prev=null,seed=0){
  const {v,k,n,a,b}=prob,{f,u,d,h,j,z,first,second,answer,orig}=details(prob);
  const c1=k*a, c2=k*b;
@@ -1464,11 +1550,16 @@ function newQ(prob,kind,bad=null,prev=null,seed=0){
   ],`В каждой строке один и тот же множитель ${f}. Результат — сумма двух произведений с учётом их знаков.`);
  case 'pieces':{
   const num=Math.abs(c2),digits=[Math.abs(b),Math.abs(k),Math.abs(k)+Math.abs(b),num+1,num+2];
-  return staged(prob,kind,[
-   step('Какой знак поставить перед вторым слагаемым?',sign,['+','−'],signHint,'sign'),
-   step('Какое число получится без знака?',num,[...new Set(digits.filter(x=>x!==num))].slice(0,2),`Перемножь ${Math.abs(k)} и ${Math.abs(b)}. Знак уже выбран.`,'coef'),
-   step('Какая буквенная часть останется?',letter,[v,v+'²',v+'³'],`Сколько букв ${v} было в множителе перед скобками? Добавляет ли число ${d} ещё одну букву?`,'power')
-  ],'Соедини знак, число и буквенную часть. Если коэффициент равен 1 или −1, единицу перед буквой обычно не пишут.')
+  const {steps,tip}=productSteps(prob);
+  const options=[
+   [sign,['+','−'],'sign'],
+   [num,[...new Set(digits.filter(x=>x!==num))].slice(0,2),'coef'],
+   [letter,[v,v+'²',v+'³'],'power']
+  ];
+  return staged(prob,kind,steps.map(({title,hint,solution},i)=>{
+   const [right,wrong,skill]=options[i];
+   return {...step(title,right,wrong,hint,skill),solution}
+  }),tip)
  }
  case 'reverse':{
   const B=sgn(b)+Math.abs(b),bb=[-b,c2,-c2,b+Math.sign(b),b+Math.sign(b)*2].map(x=>sgn(x)+Math.abs(x));
@@ -1556,12 +1647,11 @@ function frameView(q){
  let scene='';
  switch(kind){
  case 'chain':
-  scene=expression(obj,true)+`<div class="scheme">
+  scene=formula(q,true)+`<div class="scheme">
    <div class="${t===0||t===2?'hot':''}">${gap(0,f)} ${m('·')} ${m(neg(u))} ${m('=')} ${gap(2,h)}</div>
    <div class="${t===1||t===3?'hot':''}">${gap(1,f)} ${m('·')} ${m(neg(d))} ${m('=')} ${gap(3,z)}</div>
   </div>`;break;
- case 'pieces':
-  scene=expression(obj,true)+`<div class="parts"><div>${gap(0,sgn(k*b))}<small>Знак</small></div><div>${gap(1,Math.abs(k*b))}<small>Число</small></div><div>${gap(2,fmt(1,n,v))}<small>Буква</small></div></div>`;break;
+ case 'pieces':return productView(q);
  case 'reverse':
   scene=`<div class="restore">${m(f+'('+u)} ${gap(0,'')} ${m(')')} ${m('=')} ${m(answer)}</div>`;break;
  case 'compare':{
@@ -1592,7 +1682,7 @@ function stageChoices(q){
  }).join('')}</div>`
 }
 function stageFeedback(q){
- if(!q.err&&q.did)return `<div class="checkpoint goodstep">${icon('check',18)}${esc(q.did)}</div>`;
+ if(!q.err&&q.did&&q.kind!=='pieces')return `<div class="checkpoint goodstep">${icon('check',18)}${esc(q.did)}</div>`;
  return feedback(q)
 }
 function choiceIssue(q,frame,choice){
@@ -1610,7 +1700,7 @@ function choiceIssue(q,frame,choice){
   else if(choice.startsWith('−')!==(q.p.k<0))message='Проверь знак перед скобками. Он относится ко всему множителю.';
   else message='Сравни выбранный множитель с тем, что стоит перед скобками. Все ли числа и степени совпадают?';
  }
- if(q.kind==='pieces'&&q.at===1)message='Проверь число '+choice+' обратным действием. Раздели его на '+Math.abs(q.p.k)+' и сравни с '+Math.abs(q.p.b)+'.';
+ if(q.kind==='pieces')message=pieceMistake(q.p,q.at,choice);
  if(q.kind==='reverse')message='Подставь '+choice+' обратно в скобки. Умножь его на '+fmt(q.p.k)+' и сравни с коэффициентом второго слагаемого.';
  if(q.kind==='locate'&&q.at===0)message=choice.startsWith('Оба')?'Проверь по порядку знак, число и степень в каждом слагаемом. Найди одно расхождение.':'Проверь выбранное слагаемое ещё раз. Если совпали знак, число и степень, проверь соседнее.';
  return {code:frame.skill,message,part:0}
@@ -1644,7 +1734,7 @@ function trialWork(q){
 }
 function stageHint(q){
  if(!q.help||q.collapsed||q.done)return '';
- return `<div class="note hintbox"><div class="notehead">${icon('bulb',18)}Подсказка<button class="minix" data-act="hideHint" aria-label="Свернуть подсказку">${icon('close',17)}</button></div>${q.help===1?esc(q.frames[q.at].hint):trialWork(q)+reason(q,2)+`<div>${esc(q.tip)}</div>`}${q.help===1?act('Посмотреть решение','reveal','','link'):''}</div>`
+ return `<div class="note hintbox"><div class="notehead">${icon('bulb',18)}Подсказка<button class="minix" data-act="hideHint" aria-label="Свернуть подсказку">${icon('close',17)}</button></div>${q.help===1?esc(q.frames[q.at].hint):q.kind==='pieces'?esc(q.frames[q.at].solution):trialWork(q)+reason(q,2)+`<div>${esc(q.tip)}</div>`}${q.help===1?act(q.kind==='pieces'?'Показать этот шаг':'Посмотреть решение','reveal','','link'):''}</div>`
 }
 // A bounded, local record of checked work. No drafts, names or arbitrary input.
 const reportSkills={
@@ -1720,6 +1810,7 @@ function reportError(q){
  if(q.frames){
   const frame=q.frames[q.at];
   step=frame.title;
+  if(q.kind==='pieces')step='Второе произведение '+details(q.p).second+'. '+step;
   wrong=q.opts[q.sel].label;
   right=frame.opts.find(x=>x.ok).label;
   if(q.kind==='reverse')expression=f+'('+u+' □) = '+answer;
@@ -1985,7 +2076,7 @@ try{
  });
  if(obj && Number.isInteger(obj.i) && obj.i>=0 && obj.i<=5 && Array.isArray(obj.rounds)
   && obj.rounds[obj.i] && obj.rounds.every(r=>r?.qs?.[r.idx]?.p)
-  && [obj.shelf,obj.completed,obj.results,obj.recent,obj.best].every(Array.isArray) && obj.needs){restoreJournal(obj);state=obj}
+  && [obj.shelf,obj.completed,obj.results,obj.recent,obj.best].every(Array.isArray) && obj.needs){restoreJournal(obj);refreshProductPrompts(obj);state=obj}
 }catch{persist=false}
 function save(){
  try{localStorage.setItem(key,JSON.stringify(state));persist=true}catch{persist=false}
@@ -2076,8 +2167,10 @@ function formula(q,arrows=true){
  if(kind==='fix1')rhs='<del>'+m(q.bad)+'</del> '+m(j);
  if(kind==='fix2')rhs=m(h)+' <del>'+m((q.bad.startsWith('−')?'':'+')+q.bad)+'</del>';
  if(kind==='signs')rhs=ask+'<span class="apair">'+m(fmt(Math.abs(q.p.k*q.p.a),q.p.n+1,q.p.v))+'</span> '+ask+'<span class="apair">'+m(fmt(Math.abs(q.p.k*b),q.p.n,q.p.v))+'</span>';
- if(kind==='input')rhs='';
- return `<div class="eqbox ${arrows?'with-arrows':''}"><div class="equation ${rhs===ask?'short':!rhs?'single':'long'}">${outer}${rhs?'<span class="equals">'+m('=')+'</span><span class="rhs">'+rhs+'</span>':''}</div></div>`
+ if(['input','pieces','chain'].includes(kind))rhs='';
+ const focus=kind==='chain'?(q.at%2===0?'only-first':'only-second'):
+  ['first','fix1'].includes(kind)?'only-first':['second','fix2','pieces'].includes(kind)?'only-second':'';
+ return `<div class="eqbox ${focus} ${arrows?'with-arrows':''}"><div class="equation ${rhs===ask?'short':!rhs?'single':'long'}">${outer}${rhs?'<span class="equals">'+m('=')+'</span><span class="rhs">'+rhs+'</span>':''}</div></div>`
 }
 function redrawArrows(){
  root.querySelectorAll('.eqbox').forEach(box=>{
@@ -2096,7 +2189,7 @@ function redrawArrows(){
    const ty=height-1;
    return `<path d="M${a} ${ty-1} C ${a+1} ${ty-h*1.26},${b-4} ${ty-h*1.26},${b} ${ty}" fill="none" stroke="${col}"/><path d="M${b-arrow} ${ty-arrow*.94} L ${b} ${ty} l ${arrow*.76} ${-arrow*1.2}" fill="none" stroke="${col}"/>`
   }
-  line.insertAdjacentHTML('beforeend',`<svg class="arcs" width="${w}" height="${height+2}" viewBox="0 0 ${w} ${height+2}" stroke-linecap="round" stroke-linejoin="round" stroke-width="${Math.max(2,tall*.055)}" aria-hidden="true">${arc(x-4,z,height-1,'#169f94')}${arc(x+3,y,height*.54,'#8250f3')}</svg>`)
+  line.insertAdjacentHTML('beforeend',`<svg class="arcs" width="${w}" height="${height+2}" viewBox="0 0 ${w} ${height+2}" stroke-linecap="round" stroke-linejoin="round" stroke-width="${Math.max(2,tall*.055)}" aria-hidden="true">${box.classList.contains('only-first')?'':arc(x-4,z,height-1,box.classList.contains('only-second')?'#7144e3':'#169f94')}${box.classList.contains('only-second')?'':arc(x+3,y,height*.54,'#8250f3')}</svg>`)
  })
 }
 function reason(q,step=1){
@@ -2126,7 +2219,7 @@ function setupTutor(q){
  return {
   step:0,feedback:'',
   stages:[
-   {title:'Как получить '+part+' слагаемое?',options:shuffle([
+   {title:'Как получить '+part+' слагаемое ответа?',options:shuffle([
     {label:product},
     {label:fmt(k)+'·'+neg(source),tip:'Перед скобками стоит '+f+'. Возьми и число, и буквенную часть.'},
     {label:left?second:first,tip:'Здесь множитель взят верно. Теперь выбери '+part+' слагаемое в скобках вместе со знаком.'}
@@ -2161,8 +2254,15 @@ function hints(q){
  return `<div class="note hintbox"><div class="notehead">${icon('bulb',20)}${q.help===1?'Подсказка':q.help===2?'Решаем вместе':q.tutorPassed?'Получилось! Собери ответ':'Решение по шагам'}<button class="minix" data-act="hideHint" aria-label="Свернуть">${icon('close',17)}</button></div>
  ${q.help===2?showTutor(q):reason(q,q.help)}${q.help===1?'<button class="link" data-act="more">Разобрать по шагам '+''+'</button>':''}</div>`
 }
+function productCue(q){
+ if(q.done)return '';
+ const left=['first','fix1'].includes(q.kind);
+ if(!left&&!['second','fix2'].includes(q.kind))return '';
+ const {first,second}=details(q.p);
+ return `<p class="product-cue">Вычисли ${m(left?first:second)}</p>`
+}
 function instruction(q){
- return {full:'Раскрой скобки',input:'Раскрой скобки',second:'Выбери второе слагаемое',first:'Выбери первое слагаемое',fix1:'Замени зачёркнутое слагаемое',fix2:'Замени зачёркнутое слагаемое',signs:'Какие знаки пропущены?'}[q.kind]
+ return {full:'Раскрой скобки',input:'Раскрой скобки',second:'Выбери второе слагаемое ответа',first:'Выбери первое слагаемое ответа',fix1:'Замени зачёркнутое слагаемое',fix2:'Замени зачёркнутое слагаемое',signs:'Какие знаки пропущены?'}[q.kind]
 }
 function choices(q){
  return `<div class="choices" role="group" aria-label="Варианты ответа">${q.opts.map((item,i)=>{
@@ -2215,7 +2315,7 @@ function draw(scroll=false){
  else if(!q)html='';
  else if(q.frames){
   html=setNav()+questionHead(r,q)+(q.done?'':frameView(q)+stageHint(q)+stageChoices(q))
-    +(q.done?'<div class="frame-end"><h2>'+esc(q.frames[q.at].title)+'</h2><p>'+esc(q.opts[q.sel].label)+'</p></div>':'')
+    +(q.done&&q.kind!=='pieces'?'<div class="frame-end"><h2>'+esc(q.frames[q.at].title)+'</h2><p>'+esc(q.opts[q.sel].label)+'</p></div>':'')
     +stageFeedback(q)+actions(q,r)
  }
 
@@ -2224,6 +2324,7 @@ function draw(scroll=false){
   html=`${isCore()?setNav():''}${questionHead(r,q)}
   <div class="question"><h2>${instruction(q)}</h2>${prompt}
   ${formula(q,!isExam()&&(q.help&&!q.collapsed||q.kind!=='input'&&state.i<3&&r.seq<=2))}
+  ${productCue(q)}
   </div>
   ${!q.collapsed?hints(q):''}
   ${q.kind==='input'?keyboard(q):choices(q)}
@@ -2478,7 +2579,7 @@ root.addEventListener('click',e=>{
   draw();break;
  case 'hideHint':q.collapsed=true;draw();break;
  case 'mini':tutorAnswer(q,i);break;
- case 'reveal':q.help=3;recordHelp(q);draw();$('.hintbox')?.scrollIntoView({block:'nearest'});break;
+ case 'reveal':q.help=q.kind==='pieces'?2:3;recordHelp(q);draw();$('.hintbox')?.scrollIntoView({block:'nearest'});break;
  case 'more':q.help=2;q.collapsed=false;q.err='';q.tutorPassed=false;q.tutor=setupTutor(q);need(q,q.diag);recordHelp(q);draw();$('.hintbox')?.scrollIntoView({block:'nearest'});break;
  case 'opt':choose(i);break;
  case 'key':typeChar(arg);break;

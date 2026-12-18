@@ -17,6 +17,7 @@ function trainer(snapshot) {
     draw=()=>{};expose=()=>{};tone=()=>{};sparkle=()=>{};
     ({
       task, run, verify, submit, review, selectSet, recordHelp, reportScopes, reportMath,
+      view:()=>frameView(task()).replaceAll('<sup>2</sup>','²').replace(/<[^>]*>/g,''),
       reportSummary, reportEntry, details, initial, make, newQ, exams,
       save:()=>JSON.stringify(state), state:()=>state, setMode:i=>state.i=i,
       text:(key='current',name='')=>buildReport(reportScopes().find(g=>g.key===key),name)
@@ -131,4 +132,40 @@ t.reportEntry(t.make(t.exams[2]));
 assert.equal(t.state().journal.length,200);
 assert(t.state().journal.some(r=>r.id===first.reportId));
 assert.equal(trainer(t.save()).state().journal.length,200);
+
+// The same multiplication stays in view when a pupil resumes an old attempt.
+// Check the sign of both factors and the exponent in the worked example.
+for (const [index, product, sign, num, letter, wrong] of [
+  [2,'4y·3','+','12','y','y²'],
+  [1,'−2a·(−5)','+','10','a','a²'],
+  [3,'−5b·(−1)','+','5','b','b²'],
+  [4,'x²·4','+','4','x²','x']
+]) {
+  let app=trainer();
+  app.run().qs[0]=app.newQ(app.exams[index],'pieces');
+  const answer=label=>attempt(app,app.task().opts.findIndex(o=>o.label===label));
+  for(const part of [sign,num]){
+    assert(app.view().includes(product));
+    answer(part);
+  }
+  assert.equal(app.task().at,2);
+  assert(app.view().includes(product));
+  const old=app.task();
+  old.frames[2].title='Какая буквенная часть останется?';
+  old.frames[2].hint='Старая подсказка';
+  old.sel=old.opts.findIndex(o=>o.label===wrong);
+  old.wrong=[old.sel]; old.sel=-1; old.err='Старая подсказка'; old.miss=1;
+  app=trainer(app.save());
+  assert.equal(app.task().at,2);
+  assert.equal(app.task().miss,1);
+  assert.deepEqual(Array.from(app.task().opts,o=>o.label),Array.from(old.opts,o=>o.label));
+  assert(app.view().includes('Что дописать после '+num+'?'));
+  assert(app.task().err.includes(product));
+  assert(!app.task().frames[2].hint.includes('Старая'));
+  answer(wrong);
+  assert(app.text().includes(product));
+  answer(letter);
+  assert(app.task().done);
+  assert(app.text().includes(wrong+' → '+letter));
+}
 console.log('SKOBKI_REPORT_OK');
