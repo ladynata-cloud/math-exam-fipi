@@ -125,6 +125,7 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
     if(typeof a==='number')return niceNum(a);
     return String(a).replace('.',',');
   }
+  let state=freshState();
   const starterSteps = [
     ['lcm', [1, 4, 1, 6]],
     ['expand', [1, 4, 1, 6]],
@@ -133,7 +134,6 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
   ];
   const standaloneStarter = window.self === window.top && !window.MathExamBookEdition &&
     new URLSearchParams(location.search).get('board') !== '1';
-  let state = freshState();
   function freshState() {
     return {learnIndex:0, learnDone:[], independent:0, supported:0, reviewed:0, best:0,
       lastCheck:null, practiceBySkill:{}, current:null, attempts:0, help:0, check:null,
@@ -184,7 +184,7 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
 
   function makeStandalonePracticeTask(skill = pick(CHECK_SKILLS), example = null) {
     const fraction = example
-      ? (n, d) => `<math><mfrac><mn>${n}</mn><mn>${d}</mn></mfrac></math>`
+      ? (n, d) => `<span class="fg-frac"><math><mfrac><mn>${n}</mn><mn>${d}</mn></mfrac></math></span>`
       : (n, d) => `${n}/${d}`;
     if (skill === 'lcm') {
       const [d1, d2] = example ? [example[1], example[3]] : pick(DENOMINATORS);

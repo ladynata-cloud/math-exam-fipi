@@ -97,6 +97,19 @@ for (const file of ['index.html', 'oge/index.html', 'trainers/oge-course/index.h
     assert.match(partnerLinks[0].textContent.trim(), /^Партнёрам(?:\s|$)/u);
     assert.equal(doc('partners/index.html').querySelector('link[rel="canonical"]').href, 'https://mathexam.space/partners/');
   }
+  // Both entries belong to the general home only. Verify the exact entry and its destination.
+  const publicEntries = new Set();
+  for (const [url, label] of [['/novinki/', 'Новинки'], ['/praktika/', 'Практикум']]) {
+    const links = page.querySelectorAll('.site-nav a[href="' + url + '"], footer a[href="' + url + '"]');
+    assert.equal(links.length, file === 'index.html' ? 1 : 0, file + ' navigation count for ' + url);
+    if (file === 'index.html') {
+      assert(links[0].matches('.site-nav > a'), url + ' belongs in the main navigation');
+      assert.equal(links[0].textContent.trim(), label);
+      assert.equal(doc(url.slice(1) + 'index.html').querySelector('link[rel="canonical"]').href,
+        'https://mathexam.space' + url);
+      publicEntries.add(links[0]);
+    }
+  }
   for (const anchor of page.querySelectorAll('.site-nav a, footer a')) {
     const href = anchor.getAttribute('href');
     if (!href.startsWith('/') && href !== cabinet) continue;
@@ -104,6 +117,7 @@ for (const file of ['index.html', 'oge/index.html', 'trainers/oge-course/index.h
     // Keep it scoped to home; OGE navigation retains its narrower allowlist.
     const permitted = file === 'index.html' ? new Set([...allowedNav, '/courses/', '/ege-baza/', '/ege-profil/', '/pedagogam/']) : allowedNav;
     if (file === 'index.html' && anchor === partnerLinks[0]) permitted.add('/partners/');
+    if (publicEntries.has(anchor)) permitted.add(href);
     assert(permitted.has(href), file + ' has an unexpected navigation destination: ' + href);
   }
 }

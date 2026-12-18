@@ -61,3 +61,24 @@ test('draft, retry, lesson, transfer, return and share preserve only public task
  await go('?task=%3Cimg%20onerror%3Dalert%281%29%3E');assert.equal(get().key,'');assert.ok(!html().includes('onerror'));
  await go('?');assert.ok(html().includes('Повторить · 1'));
 });
+
+test('Every skill links to an existing topic, with optional model and homework destinations', async () => {
+ const {box,go,html}=start();await tick();
+ const paths=new Set(Array.from(read('../sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g),m=>new URL(m[1]).pathname));
+ const models=new Set(Array.from(read('laboratoriya/index.html').matchAll(/href="#([\w-]+)"/g),m=>m[1]));
+ const sets=vm.runInNewContext(read('domashka/sets.js')+';Object.keys(HW_SETS)');
+ for(const route of box.practiceCatalog) {
+   for(const entry of [route,...route.skills]) {
+     assert.ok(paths.has(entry.site),entry.site);
+     if(entry.lab)assert.ok(models.has(entry.lab),entry.lab);
+     if(entry.hw)assert.ok(sets.includes(entry.hw),entry.hw);
+     if(!entry.keys)continue;
+     await go('?skill='+entry.id);
+     assert.ok(html().includes('href="'+entry.site+'"'),entry.id);
+     await go('?task='+entry.keys[0]);
+     assert.ok(html().includes('href="'+entry.site+'"'),entry.id);
+     if(entry.lab)assert.ok(html().includes('/praktika/laboratoriya/#'+entry.lab+'"'),entry.id);
+     if(entry.hw)assert.ok(html().includes('/praktika/domashka/#'+entry.hw+'"'),entry.id);
+   }
+ }
+});

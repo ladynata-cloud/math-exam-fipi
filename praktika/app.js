@@ -42,9 +42,8 @@ const nDone=keys=>keys.filter(k=>progress[k]==='ok').length;
 const stat=k=>progress[k]==='ok'?'✓ ':progress[k]==='retry'?'↻ ':'';
 const grade=g=>g.length===1||g[0]===g[1]?g[0]+' класс':g.join('–')+' классы';
 const clearSearch=s=>s.toLocaleLowerCase('ru').replaceAll('ё','е').trim();
-const teacherLinks=['','vilenkin','fraction-common','prop-solve','','','oge-8','oge-13','oge-7','','','','','oge-functions','ege-profile','stereo-sections'];
-function tags(r,i){
-  return '<div class="actions private">'+btn(r.site,'Тренажёр по теме')+(r.lab?btn('/praktika/laboratoriya/#'+r.lab,'Наглядная модель'):'')+(teacherLinks[i]?btn('/praktika/domashka/#'+teacherLinks[i],'Готовая домашняя работа'):'')+'</div>';
+function tags(r){
+  return '<div class="actions private">'+btn(r.site,'Тренажёр по теме')+(r.lab?btn('/praktika/laboratoriya/#'+r.lab,'Наглядная модель'):'')+(r.hw?btn('/praktika/domashka/#'+r.hw,'Готовая домашняя работа'):'')+'</div>';
 }
 function tile(r,i,matches){
   const keys=r.skills.flatMap(s=>s.keys.slice(0,10)), done=nDone(keys), count=r.skills.reduce((a,s)=>a+s.keys.length-10,0);
@@ -77,7 +76,7 @@ function home(){
 function route(i){
   const r=routes[i];
   main.innerHTML='<div class="trail">'+link('?','← Все темы')+'</div><h1>'+esc(r.title)+'</h1><p>Выбери, что хочешь научиться делать.</p>'+
-    r.skills.map((s,j)=>'<a class="tile skill" href="?skill='+s.id+'"><span class="num">'+identity(j)+'</span><strong>'+esc(s.title)+'</strong><small>'+grade(s.grade)+' · решено '+nDone(s.keys.slice(0,10))+' из 10</small></a>').join('')+tags(r,i);
+    r.skills.map((s,j)=>'<a class="tile skill" href="?skill='+s.id+'"><span class="num">'+identity(j)+'</span><strong>'+esc(s.title)+'</strong><small>'+grade(s.grade)+' · решено '+nDone(s.keys.slice(0,10))+' из 10</small></a>').join('')+tags(r);
 }
 async function group(s){
   if(!cache.has(s.file)){
@@ -95,7 +94,7 @@ function skill(item,data){
   main.innerHTML=trail(item,false)+'<p class="eyebrow">'+grade(s.grade)+'</p><h1>'+esc(s.title)+'</h1><div class="actions">'+
     btn(query(s.keys.slice(0,10).find(k=>progress[k]!=='ok')||s.keys[0]),'Начать практику','primary')+s.keys.slice(10).map(k=>btn(query(k),data[k].format,'lesson')).join('')+'</div>'+
     '<div class="grid">'+s.keys.slice(0,10).map((k,j)=>'<a class="tile" href="?task='+k+'"><span class="eyebrow">'+identity(j)+' · '+esc(data[k].format)+'</span><strong>'+esc(data[k].title)+'</strong><small>'+({'ok':'✓ Решено самостоятельно','retry':'↻ Повторить'}[progress[k]]||'Открыть →')+'</small></a>').join('')+'</div>'+
-    '<section class="panel private"><h2>Собрать домашнюю работу</h2><p>Выделите номера задач. По ссылке ученик получит только выбранные задания. Личные записи и результаты не передаются.</p><div class="row">'+s.keys.slice(0,10).map((k,j)=>'<label class="choice"><input type="checkbox" name="pick" value="'+k+'" '+([0,5,7].includes(j)?'checked':'')+'> '+(j+1)+'</label>').join('')+'</div><div class="actions">'+button('assign','Открыть и скопировать ссылку','primary')+button('paper','Распечатать')+'</div></section>'+tags(r,i);
+    '<section class="panel private"><h2>Собрать домашнюю работу</h2><p>Выделите номера задач. По ссылке ученик получит только выбранные задания. Личные записи и результаты не передаются.</p><div class="row">'+s.keys.slice(0,10).map((k,j)=>'<label class="choice"><input type="checkbox" name="pick" value="'+k+'" '+([0,5,7].includes(j)?'checked':'')+'> '+(j+1)+'</label>').join('')+'</div><div class="actions">'+button('assign','Открыть и скопировать ссылку','primary')+button('paper','Распечатать')+'</div></section>'+tags(s);
 }
 function part(){
   return record.parts?record.parts[state.step]:record;
@@ -127,7 +126,7 @@ function draw(){
     '<details class="private noprint"><summary>Учителю · вопросы и разбор</summary>'+text(record.question)+(lesson?text(record.mistake):'')+'</details></article>'+
     '<aside><section class="panel private"><h3>Вместе с учителем</h3><div class="actions">'+btn(board.url(key),'Открыть на доске')+button('copy',packet.length?'Ссылка на работу':'Ссылка на задание')+button('print','Печать')+'</div></section>'+
     '<section class="panel"><h3>Мини-уроки</h3><div class="action-list">'+s.keys.slice(10).map(k=>link(query(k,lesson?ret:key),stat(k)+data[k].title,k===key?'active':'')).join('')+'</div><div class="line"><h3>Задачи по теме</h3><div class="action-list">'+s.keys.slice(0,10).map((k,n)=>link(query(k),stat(k)+(n+1)+'. '+data[k].format,k===key?'active':'')).join('')+'</div></div></section></aside></div>'+
-    tags(r,i);
+    tags(s);
   if(local){
     const note=get(draftId(),'');id('draft').value=note;
     if(note)id('draftbox').open=true;

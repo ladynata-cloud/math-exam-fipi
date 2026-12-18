@@ -444,10 +444,34 @@ class GeneratorTests(unittest.TestCase):
                     ValueError, "Public school journey"):
                 builder.strip_public_school_home(broken)
 
+    def test_latest_public_home_restores_the_reviewed_geometry_home(self):
+        raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(hashlib.sha256(raw.encode()).hexdigest(),
+                         "ad4eda53008dde7709a493a8885a710e0517c1f294f834fa4e6a6ccad1cfaed0")
+        main = raw.replace(builder.PUBLIC_PRACTICE_LINK, "", 1)
+        self.assertEqual(hashlib.sha256(main.encode()).hexdigest(),
+                         "acc513aa6bf17a5345901c7501fbec0cc717868137ddb6e2d6b252215e12c7dd")
+        for current in (raw, main):
+            restored = builder.restore_geometry_home(current)
+            self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(),
+                             "9508e854c1c3bb74077b5e236ce193c96955c5bfc1f3624d981620f12db63ee8")
+            self.assertEqual(builder.strip_public_school_home(current),
+                             builder.strip_public_school_home(restored))
+        for block in [builder.PUBLIC_PRACTICE_LINK] + [live for live, _ in builder.PUBLIC_HOME_DELTA_20261218]:
+            source = raw if block == builder.PUBLIC_PRACTICE_LINK else main
+            self.assertEqual(source.count(block), 1)
+            for replacement in (block * 2, block.replace("<", "<!-- changed -->", 1)):
+                with self.subTest(block=block[:60]), self.assertRaisesRegex(ValueError, "Public school journey"):
+                    builder.strip_public_school_home(source.replace(block, replacement, 1))
+        for changed in (raw.replace(builder.PUBLIC_GEOMETRY_ROW, "", 1),
+                        raw.replace(builder.PUBLIC_PRACTICE_LINK, "", 1) + builder.PUBLIC_PRACTICE_LINK):
+            with self.assertRaisesRegex(ValueError, "Public school journey"):
+                builder.strip_public_school_home(changed)
+
     def test_geometry_picker_matches_the_single_public_addition_in_1129(self):
         # The video-model workflow uses a shallow checkout. Pin the two reviewed
         # home files directly instead of relying on absent Git parents.
-        after = (ROOT / "index.html").read_text(encoding="utf-8")
+        after = builder.restore_geometry_home((ROOT / "index.html").read_text(encoding="utf-8"))
         row = builder.PUBLIC_GEOMETRY_ROW
         self.assertEqual(after.count(row), 1)
         before = after.replace(row, "", 1)
@@ -469,7 +493,7 @@ class GeneratorTests(unittest.TestCase):
 
     def test_percentage_entries_are_exact_public_only_variants(self):
         edition = builder.Edition("v2", builder.PUBLISHED_V1)
-        home = (ROOT / "index.html").read_text()
+        home = builder.restore_geometry_home((ROOT / "index.html").read_text())
         self.assertEqual(home.count(builder.PUBLIC_PERCENT_ROW), 1)
         # Test the two historical versions in their actual order, before the geometry addition.
         percent = home.replace(builder.PUBLIC_GEOMETRY_ROW, "", 1)
@@ -498,6 +522,8 @@ class GeneratorTests(unittest.TestCase):
 
     def test_live_number_inputs_preserve_both_origins_and_reject_other_changes(self):
         for path, expected in (
+            ("trainers/oge-task9-equations.html", "b941c4587339740271867642f456874d6cf555ab11d78f8899bbf7205f6bd68b"),
+            ("trainers/oge-basics/fraction-common-denominator.html", "deacb8da5ffdcd91b445a6d3d60af82da7de8d6f35345b554061205e0b58926a"),
             ("trainers/oge-task8-powers-roots.html", "b453f4135d42423949321b7fd97c6242e92a902338a96e88bddcbb90bed8a45b"),
             ("trainers/oge-basics/order-of-operations.html", "b9404d9dd8176bef43b7530111fc0ca624370b5b3bdbeb37e2aa7a86b16fe831"),
         ):

@@ -49,7 +49,8 @@ const reviewedSingleScripts={
   // The requested first percentage uses the existing table, visual model and grading.
   // The normal random route and the article example are exercised separately.
   'trainers/percent-part-whole-trainer.html':'1b1e2bbd1bc8a3f3ff60a584b183131ea1311ed2285d913f315266183ea0c631',
-  'trainers/oge-task9-equations.html':'a8cae46b2d9730ee6de05e14abf3bbd07a842b06c598264b86cfd9351c1d6c02',
+  // Mixed numbers keep the separator between the whole and fractional parts.
+  'trainers/oge-task9-equations.html':'1776c826091e27ebc1d27ed6c1f377f0c7ce01a59809ee953b653608169f204e',
   // Accepted external-angle transfer: bind its complete engine before the
   // historical no-control page is compared below.
   'oge/geometry/task-15-external-angle.html':'83c19ec398a577d779c7514e97ab76d6d033fb6d2be161459a8356225cf23bf3',
@@ -65,7 +66,8 @@ const foundationAuditScripts={
   'trainers/rounding-stepwise.html':'555961b2a62728567e15a1b338b79732bc5cf5e8d0cd63bee7e1e387fbf8afa8',
   "trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": "1fd0ad712d475a8ec0d209df540ccb547ca6d9a4947bc5cf3977598af6a3d69a",
   "trainers/oge-basics/decimal-add-subtract.html": "5b29dec7331f20a06d1b4d2f13e3b1cc1e8037176c61875e63cf22f9d5d35e82",
-  "trainers/oge-basics/fraction-common-denominator.html": "35d28ebf601603246777c91af8e46b7c23f54ccba32de45387acc9d57c90da5c",
+  // The four introductory fraction steps follow the unchanged saved-task generator.
+  "trainers/oge-basics/fraction-common-denominator.html": "f7524d2473636c578377c45a38a83904c3d616364211dceb37b8730eba2365ca",
   "trainers/oge-basics/fraction-meaning.html": "0de77144d86640682f0134832c4ac4ea26583ca6f08c55a8b9cde89b55e9f50b",
   "trainers/oge-basics/index.html": "bf06d6a1e1b657d1db183168bf9b8f647369b401a84e314e9b89543a7b3826bc",
   "trainers/oge-basics/multiplication-division.html": "13d8c60bdaadb67805ee7bc642af7a733d5c56a6782ea3fc60da0fc35a9ac193",
