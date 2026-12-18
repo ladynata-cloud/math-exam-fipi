@@ -769,6 +769,42 @@ html{scroll-padding-bottom:84px}
 #skobki-app{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 @media(max-width:480px){.brand .logo{width:35px;height:34px}.brand{font-size:22px}}
 
+.send-result{width:100%;min-height:48px;border:1px solid #e2d9ff}
+.dcontent>.send-result{margin-top:16px}
+.report-compose{display:grid;gap:11px;grid-template-columns:minmax(0,1fr)}
+.report-fields,.report-send{display:flex;gap:10px;align-items:center}
+.report-fields>label,.report-send>button{flex:1 1 0;min-width:0}
+.report-compose label{display:block;font-size:14px;font-weight:670}
+.report-compose label span{font-size:13px;color:#696780;font-weight:460}
+.report-fields input,.report-fields select,#reportText{
+ display:block;width:100%;min-width:0;border:1px solid #dcdceb;border-radius:13px;
+ color:var(--ink);background:#fff;padding:10px 12px;font:450 16px/1.4 Onest,sans-serif
+}
+.report-fields input,.report-fields select{margin-top:6px;min-height:46px;text-overflow:ellipsis}
+.report-compose :is(textarea,select):focus-visible{outline:3px solid #ab98ff;outline-offset:2px}
+.report-numbers{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:6px;line-height:1.25;text-align:center;margin:4px 0 2px}
+.report-numbers span{display:grid;align-content:start;gap:3px;color:#555171;background:#f5f2ff;padding:10px 3px;border-radius:14px;font-size:13px}
+.report-numbers span:first-child{background:#e4faf5}
+.report-numbers b{font-size:21px;color:var(--deep)}
+.report-numbers span:first-child b{color:#006e61}
+#reportText{font-size:15px;line-height:1.5;background:#fafaff;overflow-wrap:anywhere;resize:vertical;min-height:126px;height:clamp(154px,28dvh,320px);margin-top:-4px;user-select:text;-webkit-user-select:text}
+.report-compose .report-caption,.report-mail p,#reportStatus{font-size:13px;line-height:1.44;color:#62627c}
+#reportStatus{color:#493497;background:#f5f2ff;padding:10px 12px;border-radius:12px;font-weight:550}
+#reportStatus:empty,#reportNote:empty{display:none}
+.report-send>button{min-height:48px;font-size:15px;gap:7px;padding:11px 8px}
+.report-mail{border:1px solid var(--line);border-radius:14px;padding:0 12px}
+.report-mail summary{font-weight:600;font-size:14px;cursor:pointer;min-height:45px;line-height:1.45;padding:12px 0;color:#5134ae}
+.report-mail p{margin:0 0 8px}
+.report-mail a{display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;margin:10px 0 12px;font-size:14px}
+.empty-report{display:grid;justify-items:center;text-align:center;gap:12px;padding-top:10px}
+.empty-report>.ico{color:var(--purple)}
+.empty-report h3{margin:0}
+@media(max-width:520px){
+ .report-fields,.report-send{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+ .report-numbers span{font-size:12px}
+ #reportText{font-size:16px}
+ .report-compose{gap:9px}
+}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -1015,6 +1051,8 @@ const MathCheck = (() => {
 })();
 
 const lines = {
+ send:'<path d="M22 2 15 22l-4-9-9-4 20-7Z"/><path d="m11 13 11-11"/>',
+ copy:'<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v9a2 2 0 0 0 2 2h1"/>',
  game:'<path d="M7.6 5.8h8.8c3.8 0 4.6 4.5 5.6 10.2.6 3.8-2.2 5.7-4.8 3.1l-2.5-2.7H9.3l-2.5 2.7C4.2 21.7 1.4 19.8 2 16c1-5.7 1.8-10.2 5.6-10.2Z"/><path d="M6 11.1h4m-2-2v4m7-.5h.1m2.2-2.9h.1" stroke-width="2.3"/>',
  chart:'<path d="M3.5 19.5V12m5.7 7.5v-15m5.6 15v-10m5.7 10v-14" stroke-width="2.9"/>',
  book:'<path d="M12 6q-4-3-10-1v14c4-1.3 7-1 10 1 3-2 6-2.3 10-1V5q-6-2-10 1v14"/>',
@@ -1582,7 +1620,7 @@ function stagePlay(q){
  if(!chosen){q.err='Сначала выбери ответ.';draw();expose();return}
  if(!chosen.ok){
   q.miss++;q.did='';q.diag=choiceIssue(q,frame,chosen.label);q.err=q.diag.message;
-  q.wrong.push(q.sel);q.sel=-1;need(q,q.diag);tone('bad');draw();expose();return
+  recordMistake(q);q.wrong.push(q.sel);q.sel=-1;need(q,q.diag);tone('bad');draw();expose();return
  }
  q.err='';q.diag=null;
  if(q.at===q.frames.length-1){
@@ -1608,6 +1646,317 @@ function stageHint(q){
  if(!q.help||q.collapsed||q.done)return '';
  return `<div class="note hintbox"><div class="notehead">${icon('bulb',18)}Подсказка<button class="minix" data-act="hideHint" aria-label="Свернуть подсказку">${icon('close',17)}</button></div>${q.help===1?esc(q.frames[q.at].hint):trialWork(q)+reason(q,2)+`<div>${esc(q.tip)}</div>`}${q.help===1?act('Посмотреть решение','reveal','','link'):''}</div>`
 }
+// A bounded, local record of checked work. No drafts, names or arbitrary input.
+const reportSkills={
+ factor:['Множитель перед скобками','Записать оба произведения с одним и тем же множителем. «Два умножения», серия 2.'],
+ coef:['Коэффициенты','Перемножить числа отдельно от букв. «Два умножения», серия 4.'],
+ sign:['Знаки','Сначала поставить знаки обоих произведений. «Правила знаков», серия 3.'],
+ letter:['Буквенная часть','Обвести букву перед скобками и перенести её в оба произведения. «Два умножения», серия 4.'],
+ power:['Степени','Сравнить x²·x и x²·4. «Степени», серия 2.'],
+ compare:['Сравнение выражений','Менять по одному слагаемому и предсказывать, какое произведение изменится. «Два умножения», серия 3.'],
+ locate:['Поиск ошибки','Сравнить каждое произведение с предложенным ответом. «Найди ошибку», серия 2.'],
+ reverse:['Обратная задача','Разделить второй коэффициент на коэффициент перед скобками. «Найди ошибку», серия 4.'],
+ value:['Подстановка','Вычислить скобки и внешний множитель по отдельности при значении 2. «Найди ошибку», серия 3.'],
+ proof:['Проверка равенства','Сравнить обе части при двух значениях. Обсудить, почему одного совпадения мало. «Найди ошибку», серия 3.'],
+ format:['Запись ответа','Записать два слагаемых без скобок. Степень можно набрать клавишей ² или ³.']
+};
+const reportLimit=200;
+const teacherAddress='nata4os@bk.ru';
+function restoreJournal(saved){
+ // Discard invalid history independently of the original v1 progress.
+ const validId=id=>Number.isSafeInteger(id)&&id>0&&id<1e12;
+ const topic=k=>typeof k==='string'&&Object.hasOwn(reportSkills,k);
+ const short=v=>typeof v==='string'&&v.length<=250&&!/[\u0000-\u001f<>\ud800-\udfff]/u.test(v);
+ const validItem=x=>x&&topic(x.code)&&Number.isSafeInteger(x.count)&&x.count>0&&
+  [x.expression,x.step,x.wrong,x.right].every(short);
+ const valid=row=>row&&validId(row.id)&&Number.isFinite(row.time)&&row.time>0&&row.time<=8640000000000000&&
+  short(row.lesson)&&Array.isArray(row.mistakes)&&row.mistakes.length<=40&&row.mistakes.every(validItem)&&
+  Array.isArray(row.helpTopics)&&row.helpTopics.every(topic)&&(!row.mastered||topic(row.mastered))&&
+  [row.done,row.correct].every(b=>typeof b==='boolean')&&Number.isInteger(row.help)&&Number.isInteger(row.miss);
+ const ids=new Set();
+ const history=Array.isArray(saved.journal)?saved.journal.slice(-reportLimit):[];
+ saved.journal=history.filter(row=>{
+  if(!valid(row)||ids.has(row.id))return false;
+  ids.add(row.id);return true
+ });
+ saved.reportSeq=Math.max(validId(saved.reportSeq)?saved.reportSeq:0,...ids);
+ for(const round of [...saved.rounds,...saved.shelf.flatMap(x=>Object.values(x||{}))]){
+  if(!Array.isArray(round?.qs))continue;
+  for(const q of round.qs)if(q&&!ids.has(q.reportId))delete q.reportId
+ }
+}
+function reportTopic(q){
+ if(q.kind==='trial')return q.at?'proof':'value';
+ if(q.kind==='reverse'||(q.kind==='compare'||q.kind==='locate')&&!q.at)return q.kind;
+ const code=q.diag?.code;
+ if(code==='missing')return 'factor';
+ if(code==='variable')return 'letter';
+ if(Object.hasOwn(reportSkills,code))return code;
+ return skillOf(q,q.diag)
+}
+function reportLesson(i,r){
+ if(i===4)return 'Самостоятельная · вариант '+(r.variant+1);
+ if(i===5)return levels[i];
+ return r.seq===6?'Смешанная тренировка':levels[i]+' · серия '+(r.seq+1)
+}
+// Only re-emit short, parsed math terms. Non-mathematical text stays out of reports.
+function reportMath(raw){
+ const value=MathCheck.normalize(raw);
+ const terms=value.match(/[+-]?[^+-]+/g);
+ if(!terms||terms.length>2||terms.join('')!==value)return '';
+ const out=[];
+ for(const term of terms){
+  const parts=/^([+-]?)(?:(\d{1,4})\*?)?([a-z])(?:\^?([1-9]))?$/.exec(term);
+  if(parts)out.push((parts[1]==='-'?'−':parts[1])+(parts[2]||'')+parts[3]+(parts[4]?sup[Number(parts[4])]:''));
+  else if(/^[+-]?\d{1,4}$/.test(term))out.push(term.replace('-','−'));
+  else return ''
+ }
+ return out.join('')
+}
+function reportError(q){
+ const code=reportTopic(q);
+ const {f,u,orig,answer,h,j}=details(q.p);
+ let expression=orig,step='',wrong='',right=answer;
+ if(q.frames){
+  const frame=q.frames[q.at];
+  step=frame.title;
+  wrong=q.opts[q.sel].label;
+  right=frame.opts.find(x=>x.ok).label;
+  if(q.kind==='reverse')expression=f+'('+u+' □) = '+answer;
+  if(q.kind==='compare')expression=details(q.prev).orig+' → '+orig;
+  if(q.kind==='locate')expression+=' = '+q.candidate;
+  if(q.kind==='trial')expression+=' = '+q.proposed+' при '+q.p.v+' = 2'
+ }else if(q.opts){
+  wrong=q.opts[q.sel].label;
+  if(q.kind==='signs'){step='Знаки двух слагаемых';right=sgn(q.p.k*q.p.a)+sgn(q.p.k*q.p.b)}
+  if(['first','fix1'].includes(q.kind)){step='Первое слагаемое';right=h}
+  if(['second','fix2'].includes(q.kind)){step='Второе слагаемое';right=j}
+ }else if(code!=='format')wrong=reportMath(q.raw);
+ if(!step&&q.diag?.part){
+  const {first,second}=details(q.p);
+  step=q.diag.part===1?'первое произведение '+first:'второе произведение '+second
+ }
+ return {code,expression,step,wrong,right,count:1}
+}
+function reportEntry(q){
+ const rows=state.journal||(state.journal=[]);
+ const previous=q.reportId?rows.findIndex(x=>x.id===q.reportId):-1;
+ let row;
+ if(previous!==-1)row=rows.splice(previous,1)[0];
+ if(!row){
+  const id=(state.reportSeq||0)+1;
+  state.reportSeq=id;q.reportId=id;
+  row={id,lesson:reportLesson(state.i,run()),mode:state.i,
+   mistakes:[],helpTopics:[],help:0}
+ }
+ rows.push(row);
+ if(rows.length>reportLimit)rows.shift();
+ row.time=Date.now();
+ row.help=Math.max(row.help,q.help||0,q.usedHelp?1:0);
+ row.miss=q.miss;
+ row.done=q.done;
+ row.correct=q.done&&!q.examFail;
+ return row
+}
+function recordMistake(q){
+ const row=reportEntry(q);
+ const item=reportError(q);
+ const first=row.mistakes.find(x=>x.code===item.code&&x.step===item.step);
+ if(first)first.count++;
+ else row.mistakes.push(item)
+}
+function recordHelp(q){
+ const row=reportEntry(q);
+ const code=reportTopic(q);
+ if(!row.helpTopics.includes(code))row.helpTopics.push(code)
+}
+function recordResult(q,cleanAnswer){
+ const row=reportEntry(q);
+ row.clean=cleanAnswer&&!row.mistakes.length;
+ if(isReview()&&cleanAnswer&&q.skill&&!state.needs[q.skill])row.mastered=q.skill
+}
+function reportScopes(now=new Date()){
+ const rows=state.journal||[];
+ const day=new Date(now);day.setHours(0,0,0,0);
+ const week=new Date(day);week.setDate(day.getDate()-6);
+ const current=run().qs.map(q=>rows.find(row=>row.id===q.reportId)).filter(Boolean);
+ const groups=[
+  {key:'current',title:reportLesson(state.i,run()),rows:current,size:run().qs.length},
+  {key:'today',title:'Сегодня',rows:rows.filter(r=>r.time>=day.getTime())},
+  {key:'week',title:'Последние 7 дней',rows:rows.filter(r=>r.time>=week.getTime())},
+  {key:'history',title:'Весь журнал',rows}
+ ];
+ return groups.filter(g=>g.rows.length)
+}
+function reportSummary(rows){
+ const completed=rows.filter(r=>r.done);
+ const correct=completed.filter(r=>r.correct);
+ const solo=correct.filter(r=>r.clean);
+ const help=rows.filter(r=>r.help);
+ const corrected=correct.filter(r=>r.miss||r.mistakes.length);
+ const attempts=rows.reduce((n,r)=>n+r.mistakes.reduce((t,e)=>t+(e.code==='format'?0:e.count),0),0);
+ return {total:completed.length,correct:correct.length,solo:solo.length,help:help.length,
+  corrected:corrected.length,unfinished:rows.length-completed.length,attempts}
+}
+function reportDate(time){
+ return new Date(time).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'})
+}
+function reportExample(row,item){
+ const label=item.step?' · '+item.step:'';
+ const result=row.correct?(row.help?'исправлено с помощью':'исправлено без подсказки'):row.done?'ошибка в работе':'ещё решает';
+ const picked=item.code==='format'?'не удалось разобрать запись':item.wrong||'ответ вне формата отчёта';
+ return item.expression+label+'\n'+picked+(row.done?' → '+item.right:'')+' ('+result+')'
+}
+function buildReport(group,signature=''){
+ const rows=group.rows, summary=reportSummary(rows);
+ const dates=rows.map(x=>x.time);
+ const start=reportDate(Math.min(...dates)),end=reportDate(Math.max(...dates));
+ const name=Array.from(signature.trim().replace(/\s+/g,' ').replace(/[\ud800-\udfff]/gu,'')).slice(0,24).join('');
+ const lines=['Раскрываем скобки · 7 класс'+(name?' · '+name:''),
+  group.title+' · '+(start===end?end:start+' – '+end)];
+ const lessons=[...new Set(rows.map(r=>r.lesson))];
+ if(group.key!=='current')lines.push(lessons.slice(0,4).join(', ')+(lessons.length>4?' и ещё '+(lessons.length-4):''));
+ if(group.key==='current'&&group.size>summary.total)lines.push('В отчёте завершённых заданий — '+summary.total+' из '+group.size+'.');
+ if(summary.total)lines.push('Верно '+summary.correct+' из '+summary.total+'. С первой попытки без помощи — '+summary.solo+' из '+summary.total+'.');
+ if(summary.unfinished)lines.push('В процессе — '+summary.unfinished+'.');
+ lines.push('С подсказкой или разбором — '+summary.help+'. Исправлено заданий — '+summary.corrected+'.');
+ const reveals=rows.filter(r=>r.help===3).length;
+ if(reveals)lines.push('Просмотрено полных решений — '+reveals+'.');
+ const exams=rows.filter(r=>r.mode===4);
+ if(exams.length&&exams.length!==rows.length)lines.push('Самостоятельная — верно '+exams.filter(r=>r.correct).length+' из '+exams.length+'.');
+ const groups=new Map(),assisted=new Set(),mastered=new Set();
+ const examples=[];
+ for(const row of [...rows].sort((a,b)=>a.time-b.time)){
+  for(const key of row.helpTopics){assisted.add(key);mastered.delete(key)}
+  for(const item of row.mistakes){
+   const code=item.code;
+   if(!groups.has(code))groups.set(code,{code,n:0,samples:[]});
+   const issue=groups.get(code);
+   issue.n+=item.count;
+   issue.samples.push(reportExample(row,item));
+   mastered.delete(code)
+  }
+  if(row.mastered)mastered.add(row.mastered)
+ }
+ const ordered=[...groups.values()].sort((a,b)=>b.n-a.n);
+ const topic=code=>reportSkills[code][0];
+ const gaps=rows.filter(r=>r.miss>r.mistakes.reduce((n,e)=>n+e.count,0)).length;
+ if(gaps)lines.push('Заданий с неполной историей ошибок — '+gaps+'.');
+ if(ordered.length){
+  lines.push('','Ошибок в решении — '+summary.attempts+'.');
+  if(groups.has('format'))lines.push('Исправления записи учтены отдельно от ошибок в решении.');
+  lines.push(ordered.map(x=>topic(x.code)+' — '+x.n).join(' · '));
+  // Include different difficulties before repeating examples of the same type.
+  const limit=group.key==='current'?8:6;
+  for(let i=0;examples.length<limit&&ordered.some(g=>g.samples.length>i);i++){
+   for(const g of ordered){
+    if(g.samples.length<=i||examples.length>=limit)continue;
+    examples.push(g.samples[g.samples.length-1-i])
+   }
+  }
+  const n=ordered.reduce((a,g)=>a+g.samples.length,0);
+  lines.push('','Примеры ошибок'+(examples.length<n?' ('+examples.length+' из '+n+')':''));
+  examples.forEach((sample,i)=>lines.push((i+1)+'. '+sample))
+ }else if(summary.total&&!gaps)lines.push('Математических ошибок не зафиксировано.');
+ const helped=[...assisted].filter(k=>!groups.has(k));
+ if(helped.length)lines.push('Подсказки без ошибки по теме — '+helped.map(topic).join(', ')+'.');
+ if(mastered.size)lines.push('Закреплено в повторении (два верных подряд без помощи) — '+[...mastered].map(topic).join(', ')+'.');
+ const next=[...ordered.map(x=>x.code),...helped].filter(k=>!mastered.has(k));
+ lines.push('','Что отработать');
+ if(next.length){
+  next.slice(0,3).forEach(code=>lines.push('• '+topic(code)+'. '+reportSkills[code][1]));
+  if(next.length>3)lines.push('Затем — '+next.slice(3).map(topic).join(', ')+'.')
+ }else if(summary.unfinished)lines.push('Завершить начатые задания.');
+ else if(exams.length===rows.length)lines.push('Решить новый вариант самостоятельной работы без опоры на образец.');
+ else lines.push('Проверить навык в самостоятельной работе без подсказок.');
+ return lines.join('\n')
+}
+function reportButton(scope='today'){
+ return act('Отправить учителю','report',scope,'secondary send-result','send')
+}
+function showReport(scope){
+ const groups=reportScopes();
+ if(!groups.length){
+  const before=state.recent.length>0;
+  showModal('Отчёт учителю',`<div class="empty-report">${icon('send',32)}
+   <h3>${before?'Начни новую тренировку':'Сначала реши пример'}</h3>
+   <p>${before?'Старые результаты сохранены в прогрессе. Подробный отчёт начнётся с новых ответов.':isExam()?'Сначала заверши и проверь работу. Черновики в отчёт не попадают.':'После проверки ответа здесь появятся результаты, ошибки и план повторения.'}</p>
+   ${act('К заданиям','close','','mainbtn')}</div>`);
+  return
+ }
+ const group=groups.find(g=>g.key===scope)||groups.find(g=>g.key==='today')||groups[0];
+ const options=groups.map(g=>`<option value="${g.key}" ${g===group?'selected':''}>${esc(g.title)}</option>`).join('');
+ showModal('Отчёт учителю',`
+  <div class="report-compose">
+   <div class="report-fields">
+    <label>Что отправить<select id="reportScope">${options}</select></label>
+    <label>Подпись <span>· по желанию</span><input id="reportName" placeholder="Имя или инициалы" maxlength="24" autocomplete="off"></label>
+   </div>
+   <div class="report-numbers" id="reportNumbers"></div>
+   <label for="reportText">Текст отчёта</label>
+   <textarea id="reportText" readonly spellcheck="false" rows="8" dir="ltr"></textarea>
+   <p class="report-caption" id="reportNote"></p>
+   <div class="report-send">
+    ${typeof navigator.share==='function'?act('Поделиться','shareReport','','mainbtn','send'):''}
+    ${act('Скопировать текст','copyReport','',typeof navigator.share==='function'?'secondary':'mainbtn','copy')}
+   </div>
+   <div id="reportStatus" role="status" aria-live="polite"></div>
+   <details class="report-mail"><summary>Письмо учителю MathExam</summary>
+    <p>Получатель — <b>${teacherAddress}</b>. Проверь адрес перед отправкой.</p>
+    <p id="mailHint"></p>
+    <a class="secondary" id="mailDraft">Открыть письмо</a>
+   </details>
+   <p class="report-caption">Перед отправкой проверь текст и выбери учителя в приложении. В этом браузере хранится до 200 заданий. Подпись не сохраняется.</p>
+  </div>`,true);
+ const selector=$('#reportScope'),name=$('#reportName'),area=$('#reportText');
+ function preview(){
+  const selected=groups.find(g=>g.key===selector.value);
+  const rows=selected.rows,info=reportSummary(rows);
+  const metric=(n,title)=>`<span><b>${n}</b>${title}</span>`;
+  $('#reportNumbers').innerHTML=metric(info.total?info.correct+'/'+info.total:'—','Верно')+metric(info.solo,'Сразу без помощи')+metric(info.help,'С помощью');
+  area.value=buildReport(selected,name.value);
+  $('#reportStatus').textContent='';
+  const notes=[];
+  if(selected.key==='current'&&run().qs.some(q=>q.done&&!rows.some(r=>r.id===q.reportId)))notes.push('Показаны только задания, для которых есть запись в журнале.');
+  if(state.reportSeq>reportLimit&&selected.key!=='current')notes.push('Учтены записи из последних '+reportLimit+' заданий.');
+  if(isExam()&&!run().finish)notes.push('Текущая самостоятельная появится после проверки.');
+  if(!persist)notes.push('Журнал доступен только в этой вкладке.');
+  $('#reportNote').textContent=notes.join(' ');
+  const address='mailto:'+teacherAddress+'?subject='+encodeURIComponent('Раскрываем скобки · 7 класс');
+  const draft=address+'&body='+encodeURIComponent(area.value.replace(/\n/g,'\r\n'));
+  const long=draft.length>6000;
+  $('#mailDraft').href=long?address:draft;
+  $('#mailHint').textContent=long?'Текст длинный. Сначала скопируй его кнопкой выше, затем вставь в письмо.':'Текст уже будет в письме. Нажми «Отправить» в почтовом приложении.';
+  $('#mailDraft').textContent=long?'Открыть почту для вставки':'Открыть письмо с отчётом'
+ }
+ selector.addEventListener('change',preview);
+ name.addEventListener('input',preview);
+ preview()
+}
+async function sendReport(copy){
+ const text=$('#reportText'),status=$('#reportStatus');
+ if(!text||!status)return;
+ const payload=text.value;
+ const say=message=>{if(text.value===payload)status.textContent=message};
+ if(copy){
+  try{
+   await navigator.clipboard.writeText(payload);
+   say('Текст скопирован. Вставь его в чат с учителем или в письмо.')
+  }catch{
+   if(!text.isConnected||text.value!==payload)return;
+   text.focus();text.select();text.setSelectionRange(0,payload.length);
+   say('Выделенный текст можно скопировать вручную. Вставь его в чат с учителем.')
+  }
+ }else{
+  try{
+   await navigator.share({title:'Раскрываем скобки · отчёт',text:payload});
+   say('Проверь отправку в выбранном приложении.')
+  }catch(error){
+   say(error?.name==='AbortError'?'Отправка отменена.':'Не получилось открыть меню. Скопируй текст и отправь его в чате.')
+  }
+ }
+}
+
 function coreSummary(r){
  const {seq}=r,i=state.i,n=firstTry(r),errors=pending().length;
  const count=lessonTotal(i);
@@ -1616,14 +1965,14 @@ function coreSummary(r){
  return `<div class="outcome">${icon('star',49)}<div class="eyebrow">${seq===6?'Смешанная тренировка':levels[i]+' · Серия '+(seq+1)}</div><h2>${n===5?'Все пять с первой попытки!':'Серия пройдена!'}</h2>
  <p>${n===5?'Все ответы верны без подсказок.':`С первой попытки без подсказок — ${n} из 5.`}
  ${seq!==6?'В этой теме решено '+count+' из 30.':''}</p></div>
- <div class="summaryactions">${errors?act('Отработать ошибки','review','','mainbtn'):''}${forward}
+ <div class="summaryactions">${reportButton('current')}${errors?act('Отработать ошибки','review','','mainbtn'):''}${forward}
  ${act('Выбрать серию','picker','','secondary')}${seq===6?'':act(seq===5?'Ещё 5 примеров':'Повторить серию','repeatSet','','link')}</div>
  <h3>Разбор решений</h3>${reviewList(r)}`
 }
 
 
 function initial(){
- return {i:0,rounds:[0,1,2,3,4].map(i=>i<4?questionSet(i,0):round(i)),shelf:[{},{},{},{}],best:[{},{},{},{}],lastTopic:0,completed:[0,0,0,0,0],stars:0,sound:false,results:[],recent:[],needs:{},reviewed:0}
+ return {i:0,rounds:[0,1,2,3,4].map(i=>i<4?questionSet(i,0):round(i)),shelf:[{},{},{},{}],best:[{},{},{},{}],lastTopic:0,completed:[0,0,0,0,0],stars:0,sound:false,results:[],recent:[],needs:{},reviewed:0,journal:[],reportSeq:0}
 }
 const key='mathexam:skobki-7:v1';
 let state=initial(),persist=true;
@@ -1636,7 +1985,7 @@ try{
  });
  if(obj && Number.isInteger(obj.i) && obj.i>=0 && obj.i<=5 && Array.isArray(obj.rounds)
   && obj.rounds[obj.i] && obj.rounds.every(r=>r?.qs?.[r.idx]?.p)
-  && [obj.shelf,obj.completed,obj.results,obj.recent,obj.best].every(Array.isArray) && obj.needs)state=obj;
+  && [obj.shelf,obj.completed,obj.results,obj.recent,obj.best].every(Array.isArray) && obj.needs){restoreJournal(obj);state=obj}
 }catch{persist=false}
 function save(){
  try{localStorage.setItem(key,JSON.stringify(state));persist=true}catch{persist=false}
@@ -1669,6 +2018,7 @@ function count(q,correct){
  else if(correct&&isReview()&&state.needs[q.skill]){
   if(++state.needs[q.skill].score>=2){delete state.needs[q.skill];state.reviewed++}
  }
+ recordResult(q,correct)
 }
 let ctx;
 function tone(type){
@@ -1800,7 +2150,7 @@ function tutorAnswer(q,i){
   t.feedback=o.tip;o.bad=true;tone('bad')
  }else{
   tone('ok');t.feedback='';t.step++;
-  if(t.step===2){q.help=3;q.tutorPassed=true}
+  if(t.step===2){q.help=3;q.tutorPassed=true;recordHelp(q)}
  }
  draw();$('.hintbox')?.scrollIntoView({block:'nearest'})
 }
@@ -1915,7 +2265,7 @@ function summary(r){
  const desc=isExam()?n===total?'Оба умножения, знаки и степени на месте. Проверь себя на другом варианте.':'Открой разбор каждого решения и закрепи трудные места на новых примерах.':isReview()?need?'Чтобы закрепить навык, реши два примера подряд без подсказок.':'По каждой теме получилось два верных ответа подряд без подсказок.':`Самостоятельно с первой попытки — ${n} из ${total}. ${n===total?'Пора на следующий этап!':'Разбор каждого задания можно открыть ниже.'}`;
  return `<div class="outcome">${icon('star',56)}<div class="eyebrow">${levels[state.i]}${isExam()?' · Вариант '+(r.variant+1):''}</div>
  <h2>${head}</h2><p>${desc}</p></div>
- <div class="summaryactions">${need?act('Отработать ошибки','review','','mainbtn','forward'):''}
+ <div class="summaryactions">${reportButton('current')}${need?act('Отработать ошибки','review','','mainbtn','forward'):''}
  ${state.i<4?act('Дальше · '+levels[state.i+1],'go',state.i+1,need?'secondary':'mainbtn',need?'':'forward'):''}
  ${isReview()&&!need?act('К самостоятельной','go',4,'mainbtn','forward'):''}
  ${!isReview()?act(isExam()?'Новый вариант':'Ещё 5 примеров','again','next',isExam()&&!need?'mainbtn':'secondary')+act(isExam()?'Повторить примеры с карточки':'Повторить этап','again','base','link'):''}
@@ -1974,6 +2324,7 @@ function stats(){
  showModal('Мой прогресс',`
  <div class="stats"><div>${icon('star',24)} ${stars}<small>Звёзды</small></div><div>${all?Math.round(solo/all*100)+'%':'—'}<small>Без помощи</small></div><div>${results.length?Math.max(...results)+'/5':'—'}<small>Лучшая работа</small></div></div>
  <p class="minor">За каждый решённый пример даётся звезда. «Без помощи» — доля верных ответов с первой попытки без подсказок${all?' по '+all+' '+plural(all,'ответу','ответам','ответам'):''}.</p>
+ ${reportButton()}
  <div class="statrows">${report}</div>
  ${pending().length?'<h3>Что ещё повторить</h3>'+needsView()+act('Отработать ошибки','review','','mainbtn','forward'):''}
  ${state.reviewed?'<p class="minor">Отработано тем за всё время — '+state.reviewed+'.</p>':''}
@@ -2047,8 +2398,9 @@ function verify(){
   q.err=res.message;
   if(res.code!=='format'){
    q.miss++;need(q,res);
-   if(q.opts){if(!q.wrong.includes(q.sel))q.wrong.push(q.sel);q.sel=-1}
+   if(q.opts&&!q.wrong.includes(q.sel))q.wrong.push(q.sel);
   }
+  recordMistake(q);if(q.opts&&res.code!=='format')q.sel=-1;
   tone('bad')
  }
  draw();expose()
@@ -2059,7 +2411,7 @@ function submit(){
  run().qs.forEach(q=>{
   const res=check(q.raw,q.p);
   q.diag=res;q.examFail=!res.ok;
-  if(res.ok)state.stars++;else q.miss++;
+  if(res.ok)state.stars++;else{q.miss++;recordMistake(q)}
   q.done=true;count(q,res.ok)
  });
  finish()
@@ -2117,14 +2469,17 @@ root.addEventListener('click',e=>{
  case 'close':$('#modal').close();break;
  case 'rule':theory(i);break;
  case 'stats':stats();break;
+ case 'report':showReport(arg);break;
+ case 'shareReport':sendReport(false);break;
+ case 'copyReport':sendReport(true);break;
  case 'hint':
-  if(!q.help){q.help=1;q.collapsed=false;need(q,q.diag)}
+  if(!q.help){q.help=1;q.collapsed=false;need(q,q.diag);recordHelp(q)}
   else q.collapsed=!q.collapsed;
   draw();break;
  case 'hideHint':q.collapsed=true;draw();break;
  case 'mini':tutorAnswer(q,i);break;
- case 'reveal':q.help=3;draw();$('.hintbox')?.scrollIntoView({block:'nearest'});break;
- case 'more':q.help=2;q.collapsed=false;q.err='';q.tutorPassed=false;q.tutor=setupTutor(q);need(q,q.diag);draw();$('.hintbox')?.scrollIntoView({block:'nearest'});break;
+ case 'reveal':q.help=3;recordHelp(q);draw();$('.hintbox')?.scrollIntoView({block:'nearest'});break;
+ case 'more':q.help=2;q.collapsed=false;q.err='';q.tutorPassed=false;q.tutor=setupTutor(q);need(q,q.diag);recordHelp(q);draw();$('.hintbox')?.scrollIntoView({block:'nearest'});break;
  case 'opt':choose(i);break;
  case 'key':typeChar(arg);break;
  case 'check':verify();break;
@@ -2132,7 +2487,7 @@ root.addEventListener('click',e=>{
  case 'move':$('#modal').close();run().idx=i;draw(true);break;
  case 'review':review();break;
  case 'again':state.rounds[state.i]=round(state.i,arg==='base'?0:run().variant+1);draw(true);break;
- case 'reset':showModal('Начать с нуля?',`<p>Все ответы, звёзды и результаты на этом устройстве будут удалены.</p><div class="actions">${act('Отмена','stats')}${act('Сбросить','clear','','mainbtn')}</div>`);break;
+ case 'reset':showModal('Начать с нуля?',`<p>Ответы, звёзды и журнал для отчётов будут удалены из этого браузера.</p><div class="actions">${act('Отмена','stats')}${act('Сбросить','clear','','mainbtn')}</div>`);break;
  case 'clear':state=initial();go(0);break
  }
 });
