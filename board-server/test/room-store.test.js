@@ -181,3 +181,55 @@ test('durably expired rooms do not reappear after restart', t => {
   const reopened = new RoomStore({ directory }); t.after(() => reopened.close());
   assert.equal(reopened.available, true); assert.equal(reopened.rooms.size, 0);
 });
+
+test('restarts preserve idle deadlines and grant a crashed reader only one window to rejoin', t => {
+  const directory = fixture(t), ttl = 6 * 60 * 60 * 1000;
+  const start = Date.parse('2026-11-20T10:00:00Z');
+  t.mock.timers.enable({ apis: ['Date'], now: start });
+  let store = new RoomStore({ directory });
+  t.after(() => store.close());
+  const idle = room();
+  idle.lastActivityAt = new Date(start).toISOString();
+  for (const p of idle.participants) { p.connected = false; p.onlineCount = 0; }
+  const reader = { ...room(), roomId: 'room002ABCDE' };
+  reader.lastActivityAt = new Date(start - 2 * ttl).toISOString();
+  reader.pages[0].strokes.push({ objectId: 'object001', kind: 'text', text: 'x = 3' });
+  for (const value of [idle, reader]) { store.rooms.set(value.roomId, value); store.save(value); }
+  assert.equal(store.expireInactive(ttl), 0, 'a connected reader can be idle longer than the TTL');
+  function restart(at) {
+    store.close();
+    t.mock.timers.setTime(at);
+    store = new RoomStore({ directory });
+    assert.equal(store.available, true);
+    return store.expireInactive(ttl);
+  }
+  assert.equal(restart(start + ttl / 2), 0);
+  const restored = store.rooms.get(reader.roomId);
+  assert.equal(restored.pages[0].strokes[0].text, 'x = 3');
+  assert.ok(restored.participants.every(p => !p.connected && !p.onlineCount));
+  assert.equal(restart(start + ttl + 1), 1);
+  assert.equal(store.rooms.has(idle.roomId), false, 'restart did not renew the disconnected room');
+  assert.equal(store.rooms.has(reader.roomId), true);
+  assert.equal(restart(start + 1.5 * ttl + 1), 1, 'second restart did not renew the recovery window');
+  assert.equal(restart(start + 2 * ttl), 0);
+  assert.equal(store.rooms.size, 0);
+});
+
+test('a legacy snapshot with unknown presence receives a single recovery window', t => {
+  const directory = fixture(t), original = room(), ttl = 60_000;
+  const file = path.join(directory, original.roomId + '.json');
+  for (const p of original.participants) { p.connected = false; p.onlineCount = 0; }
+  fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, room: original }));
+  // The old snapshot can already fill its entire quota before migration.
+  const limits = { roomBytes: fs.statSync(file).size, totalBytes: fs.statSync(file).size };
+  const first = new RoomStore({ directory, limits });
+  t.after(() => first.close());
+  assert.equal(first.available, true);
+  assert.equal(first.expireInactive(ttl), 0);
+  const recoveredAt = Date.parse(first.rooms.get(original.roomId).lastActivityAt);
+  first.close();
+  const second = new RoomStore({ directory, limits });
+  t.after(() => second.close());
+  assert.equal(second.expireInactive(ttl, recoveredAt + ttl + 1), 1);
+  assert.equal(fs.existsSync(file), false);
+});

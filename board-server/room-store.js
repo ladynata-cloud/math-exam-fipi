@@ -20,7 +20,10 @@ function processIdentity(procPid = 'self') {
   return { procPid: Number(stat.slice(0, stat.indexOf(' '))), bootId,
     identity: `${bootId}:${stat.slice(stat.lastIndexOf(')') + 2).split(' ')[19]}` };
 }
-function storedRoom(room) {
+function hasOnlineParticipants(room) {
+  return room.participants.some(participant => participant.onlineCount > 0);
+}
+function restoredRoom(room) {
   const result = clone(room);
   // These counters belong to live sockets, never to a restored server process.
   for (const participant of result.participants || []) {
@@ -79,15 +82,27 @@ class RoomStore {
         snapshots.push({ name, file, size: stat.size });
       }
       // Reject oversized restores before allocating the room objects.
+      const interrupted = [];
       for (const { name, file, size } of snapshots) {
         const record = JSON.parse(io.readFileSync(file, 'utf8'));
         if (record.schemaVersion !== 1 || !validRoom(record.room) || `${record.room.roomId}.json` !== name) throw Error('Invalid room record');
-        this.rooms.set(record.room.roomId, storedRoom(record.room));
+        if (record.idle !== undefined && typeof record.idle !== 'boolean') throw Error('Invalid room presence');
+        const room = restoredRoom(record.room);
+        if (!record.idle) interrupted.push(room);
+        this.rooms.set(room.roomId, room);
         this.sizes.set(record.room.roomId, size);
       }
       this.available = true; this.reason = null;
+      // A reader may have stayed connected long after the last stroke. Start
+      // their idle time once, after validating every snapshot. Older snapshots
+      // have no presence marker and receive the same one-time grace period.
+      for (const room of interrupted) {
+        room.lastActivityAt = new Date().toISOString();
+        this.save(room);
+      }
     } catch (_) {
-      this.rooms.clear(); this.close();
+      this.available = false; this.reason ||= 'ROOM_STORAGE_UNAVAILABLE';
+      this.rooms.clear(); this.sizes.clear(); this.close();
     }
   }
   acquireLock() {
@@ -141,7 +156,10 @@ class RoomStore {
     if (!this.configured) return;
     this.ready();
     if (!validRoom(room)) throw new RoomStoreError('ROOM_PAYLOAD_INVALID');
-    const data = JSON.stringify({ schemaVersion: 1, room: storedRoom(room) }) + '\n';
+    // Omit transient socket fields so adding the idle marker also fits a
+    // legacy directory at its byte limit. Restores set both fields explicitly.
+    const participants = room.participants.map(({ onlineCount, connected, ...participant }) => participant);
+    const data = JSON.stringify({ schemaVersion: 1, idle: !hasOnlineParticipants(room), room: { ...room, participants } }) + '\n';
     const bytes = Buffer.byteLength(data), previous = this.sizes.get(room.roomId) || 0;
     if (bytes > this.limits.roomBytes || this.totalBytes() - previous + bytes > this.limits.totalBytes
       || (!this.sizes.has(room.roomId) && this.sizes.size >= this.limits.rooms)) {
@@ -167,6 +185,17 @@ class RoomStore {
       this.available = false; this.reason = 'ROOM_STORAGE_WRITE_FAILED';
       throw new RoomStoreError(this.reason);
     }
+  }
+  expireInactive(ttlMs, now = Date.now()) {
+    let removed = 0;
+    for (const [roomId, room] of this.rooms) {
+      const lastActivity = Date.parse(room.lastActivityAt || room.createdAt);
+      if (!Number.isFinite(lastActivity) || now - lastActivity <= ttlMs || hasOnlineParticipants(room)) continue;
+      try { this.remove(roomId); } catch (_) { continue; }
+      this.rooms.delete(roomId);
+      removed++;
+    }
+    return removed;
   }
   remove(roomId) {
     if (!this.configured) return;

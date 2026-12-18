@@ -122,9 +122,7 @@ process.once('exit', () => groupLessons.store.close());
 
 const roomStore = new RoomStore();
 const rooms = roomStore.rooms;
-// A crash cannot tell us when an online participant became inactive. Give
-// recovered rooms one full retention window to reconnect before expiring them.
-const roomRecoveryUntil = new Map([...rooms.keys()].map(id => [id, Date.now() + ROOM_TTL_MS]));
+roomStore.expireInactive(ROOM_TTL_MS);
 process.once('exit', () => roomStore.close());
 const progressCreateAttempts = new Map();
 
@@ -134,25 +132,6 @@ function nowIso() {
 
 function touchRoom(room, timestamp = nowIso()) {
   if (room) room.lastActivityAt = timestamp;
-}
-
-function hasOnlineParticipants(room) {
-  return (room?.participants || []).some(participant => Number(participant?.onlineCount || 0) > 0);
-}
-
-function cleanupRooms(now = Date.now()) {
-  let removed = 0;
-  for (const [roomId, room] of rooms) {
-    const lastActivity = Date.parse(room.lastActivityAt || room.createdAt || '') || 0;
-    if (now - lastActivity > ROOM_TTL_MS && !hasOnlineParticipants(room)
-      && now >= (roomRecoveryUntil.get(roomId) || 0)) {
-      try { roomStore.remove(roomId); } catch (_) { continue; }
-      rooms.delete(roomId);
-      roomRecoveryUntil.delete(roomId);
-      removed += 1;
-    }
-  }
-  return removed;
 }
 
 function makeId(size = 12) {
@@ -418,7 +397,6 @@ function markParticipantConnected(room, role, socket) {
     touchRoom(draft, now);
   }, socket)) return false;
   socket.data.participantId = participant.id;
-  roomRecoveryUntil.delete(room.roomId);
   return true;
 }
 
@@ -814,7 +792,7 @@ function emitControlChanged(room) {
 }
 
 app.get('/health', (_req, res) => {
-  cleanupRooms();
+  roomStore.expireInactive(ROOM_TTL_MS);
   res.json({
     ok: true,
     rooms: rooms.size,
@@ -1274,5 +1252,5 @@ io.on('connection', socket => {
   });
 });
 
-const cleanupTimer = setInterval(cleanupRooms, ROOM_CLEANUP_INTERVAL_MS);
+const cleanupTimer = setInterval(() => roomStore.expireInactive(ROOM_TTL_MS), ROOM_CLEANUP_INTERVAL_MS);
 cleanupTimer.unref?.();
