@@ -54,6 +54,11 @@ function normalize(value){
  // Alias only the literal same-origin course entry. Keep the registry's
  // trainers/ boundary and its rejection of encoded or traversing paths intact.
  const rawPath=raw.replace(/^(?:https?:)?\/\/[^/?#]*/i,'').split(/[?#]/,1)[0];
+ if(u.origin===location.origin&&rawPath===u.pathname&&['/praktika/','/praktika/index.html','/trainers/praktika.html'].includes(u.pathname)){
+  // Keep only the public task identifier when a link is pasted in the picker.
+  const key=u.searchParams.get('task');
+  return '/trainers/praktika.html'+(key&&/^(?:school|lesson-ext)-(?:foundation|applied|symbolic|geometry)-[0-9]{2}-[a-z]{1,16}$/.test(key)?'?task='+key:'');
+ }
  if(u.origin===location.origin&&rawPath===u.pathname&&['/ege-profil/space-methods/','/ege-profil/space-methods/index.html'].includes(u.pathname)){
   return '/trainers/ege-profile-space-methods.html'+u.hash;
  }
@@ -183,7 +188,7 @@ function mount(options){
  $('retryOpenedTrainer').onclick=()=>{if(!active)return;checks.delete(headerKey(active));loading();options.retry();};loading();
  function setEntries(list){const seen=new Set();entries=list.filter(x=>{try{const key=canonical(x.href);if(seen.has(key))return false;seen.add(key);return typeof x.title==='string';}catch(_){return false;}});const groups=[...new Set(entries.map(x=>x.group))];group.replaceChildren(new Option('Все разделы',''),new Option('Недавние','recent'),...groups.map(x=>new Option(x,x)));renderRecent();render();if(active)$('openedTrainerTitle').textContent=titleFor(active);}
  setEntries(options.fallback.map(x=>({href:'/'+x.file,title:x.title,group:x.group})));
- fetch('board-picker-data.json?v=20261214-space14').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{if(Array.isArray(data.entries))setEntries(data.entries);followLocation();}).catch(()=>{$('pickerCount').textContent='Полный каталог недоступен. Можно воспользоваться быстрым списком или ссылкой.';});
+ fetch('board-picker-data.json?v=20261218-praktika').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{if(Array.isArray(data.entries))setEntries(data.entries);followLocation();}).catch(()=>{$('pickerCount').textContent='Полный каталог недоступен. Можно воспользоваться быстрым списком или ссылкой.';});
  const query=new URLSearchParams(location.search).get('trainer');if(query&&options.role()==='teacher')choose(query);
 }
 root.BoardPicker={normalize,canonical,petersonSelection,mount,error,clearError};

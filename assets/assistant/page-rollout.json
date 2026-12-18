@@ -353,10 +353,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "987cfef2083466e71294d17684c51676a5e39e86d4ec72092b7ccb1080d8df48",
-      "afterSha256": "5f1f5a8e0e510c00bba6e4c48b4fcee64a9a635535f89e5bab3a065b9984fd17",
+      "beforeSha256": "dedfce173bc48f2dbff6f1038825edcc649c7306c026964e373364cedcd28e3d",
+      "afterSha256": "c2cffb5e2b6684d80382438121d8bdbe4f1a865ebf6f4532bd9d0c4047080707",
       "placement": "before-head-close",
-      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
+      "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -2754,9 +2754,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/fraction-common-denominator.html": {
-      "beforeSha256": "275ecb6b2255386da2086096c391f22bb04ecdad5f60957ebbdf4b29d358c13b",
-      "afterSha256": "64ec5e6018773b5f34370b7b189d20541f5444859e54dae415d08b25ce6a425c",
-      "placement": "before-head-close"
+      "beforeSha256": "cc9851e618e3dba36b9f9c3969029ec1e27a584c76223d485645fa642e183ac2",
+      "afterSha256": "11d94117dadd39aef82890d6bb7cfcec63a6a293d35cebb54758ddae08a62745",
+      "placement": "before-head-close",
+      "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
     },
     "trainers/oge-basics/fraction-meaning.html": {
       "beforeSha256": "8039ca6904e9caf5b416c96c803bc17a5a249d7d1000c1e89524eced0df4263d",
@@ -3225,9 +3226,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task9-equations.html": {
-      "beforeSha256": "c9282acf51910af3abfc070fa2002ce4291aa33aa75170e66ca8c3f97319a100",
-      "afterSha256": "b941c4587339740271867642f456874d6cf555ab11d78f8899bbf7205f6bd68b",
-      "placement": "before-head-close"
+      "beforeSha256": "2b91ea514ade0402c2a32287c083872aefe29403d39eece5c5722666626a1b51",
+      "afterSha256": "3edbd3652fbcbf69571066a5a577eb9c170d95981ec13a69449c059795132f12",
+      "placement": "before-head-close",
+      "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
     },
     "trainers/oge13-inequalities-series.html": {
       "beforeSha256": "fc3dc9bdc70ceff201fdd546b4cb867285c2dba56ce933f92a57ca004244c85e",
@@ -9271,6 +9273,52 @@
         "placement": "before-head-close"
       },
       "reason": "Link the rationalization trainer next to the inequality practice sets.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8",
+      "sourceBaseSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b",
+      "task": "docs/tasks/PRAKTIKA_160_20261218.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "987cfef2083466e71294d17684c51676a5e39e86d4ec72092b7ccb1080d8df48",
+        "afterSha256": "5f1f5a8e0e510c00bba6e4c48b4fcee64a9a635535f89e5bab3a065b9984fd17",
+        "placement": "before-head-close",
+        "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
+      },
+      "reason": "Integrate reviewed practice and update the answer checkers in the MathExam release.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b",
+      "task": "docs/tasks/PRAKTIKA_160_20261218.md",
+      "changedPaths": [
+        "trainers/oge-basics/fraction-common-denominator.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "275ecb6b2255386da2086096c391f22bb04ecdad5f60957ebbdf4b29d358c13b",
+        "afterSha256": "64ec5e6018773b5f34370b7b189d20541f5444859e54dae415d08b25ce6a425c",
+        "placement": "before-head-close"
+      },
+      "reason": "Integrate reviewed practice and update the answer checkers in the MathExam release.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b",
+      "task": "docs/tasks/PRAKTIKA_160_20261218.md",
+      "changedPaths": [
+        "trainers/oge-task9-equations.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c9282acf51910af3abfc070fa2002ce4291aa33aa75170e66ca8c3f97319a100",
+        "afterSha256": "b941c4587339740271867642f456874d6cf555ab11d78f8899bbf7205f6bd68b",
+        "placement": "before-head-close"
+      },
+      "reason": "Integrate reviewed practice and update the answer checkers in the MathExam release.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
     }
   ],
