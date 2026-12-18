@@ -6,7 +6,7 @@ header{background:white;border-bottom:1px solid var(--line)}
 nav,footer,.row,.actions,.split,.trail{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 nav{gap:8px 23px;padding-block:15px;font-size:15px}
 nav a,.trail a,footer a{text-decoration:none;font-weight:600}
-.logo{display:inline-flex;align-items:center;gap:9px;margin-right:auto;color:var(--ink);font-size:20px;font-weight:800}
+.logo{display:inline-flex;min-height:46px;align-items:center;gap:9px;margin-right:auto;color:var(--ink);font-size:20px;font-weight:800}
 .logo b,.num{border-radius:10px;background:var(--green);color:white;width:35px;height:35px;display:inline-grid;place-items:center;flex:none}
 a,button{color:var(--green);text-underline-offset:3px;cursor:pointer}
 a:hover{text-decoration:underline}
