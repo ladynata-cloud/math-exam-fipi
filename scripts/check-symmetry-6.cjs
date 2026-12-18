@@ -24,10 +24,11 @@ function load(saved, hash = '') {
     });
     return elements.get(id);
   }
+  const location = new URL('https://mathexam.space/trainers/symmetry-6.html' + hash);
   const context = vm.createContext({
     document: { getElementById: element, querySelector: element },
-    innerHeight: 800, location: { hash, search: '', href: 'https://mathexam.space/trainers/symmetry-6.html' },
-    URL, URLSearchParams, history: { replaceState() {} },
+    innerHeight: 800, location,
+    URL, URLSearchParams, history: { replaceState(_, title, url) { location.href = new URL(url, location); } },
     addEventListener() {},
     DOMPoint: class {
       constructor(x, y) { this.x = x; this.y = y; }
@@ -87,7 +88,7 @@ assert.equal(total, 48);
 assert.equal(steps, 130);
 assert(html.includes('48 заданий'));
 assert.deepEqual(JSON.parse(run('JSON.stringify(groups.map(g=>g.length))')), [16,16,16]);
-for (const n of [1,13,25,37,48]) {
+for (let n = 1; n <= total; n++) {
   const page = load(undefined, '#task-' + n);
   assert.equal(page.run('id'), n - 1);
   assert(page.run('taskUrl()').endsWith('#task-' + n));
@@ -117,6 +118,98 @@ assert.deepEqual(restored.read(), { ...legacy, ns: legacy.ns.concat(Array(total 
 assert.equal(restored.run('idx'), 1);
 assert.equal(restored.run('count()'), 2);
 
+// Execute the actual handlers rendered on cards, in the menu and in results.
+function buttons(page, area) {
+  return [...page.el(area).innerHTML.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)]
+    .map(([, attrs, body]) => ({
+      attrs, text: body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(),
+      disabled: /\bdisabled\b/.test(attrs),
+      click() {
+        assert(!this.disabled, attrs);
+        const handler = attrs.match(/onclick="([^"]+)"/);
+        assert(handler, attrs);
+        page.run(handler[1]);
+      }
+    }));
+}
+
+const nav = load(undefined, '#task-1');
+function checkPage(i) {
+  assert.equal(nav.run('id'), i);
+  assert.equal(nav.read().id, i);
+  assert.equal(nav.run('location.hash'), '#task-' + (i + 1));
+  assert(nav.el('info').innerHTML.includes(tasks[i].title));
+  assert.equal(nav.el('modal').open, false);
+}
+for (const delta of [1, -1]) {
+  for (let i = delta === 1 ? 0 : total - 1; ; i += delta) {
+    checkPage(i);
+    const arrow = buttons(nav, 'info').find(b => b.attrs.includes(
+      delta === 1 ? 'Следующее задание' : 'Предыдущее задание'));
+    assert(arrow, 'Missing arrow at #' + (i + 1));
+    const edge = i + delta < 0 || i + delta >= total;
+    assert.equal(arrow.disabled, edge);
+    if (edge) break;
+    arrow.click();
+  }
+}
+for (let i = total - 1; i >= 0; i--) {
+  nav.run('menu()');
+  const items = buttons(nav, 'modal').filter(b => /class="item\b/.test(b.attrs));
+  assert.equal(items.length, total);
+  assert(items[i].text.includes(tasks[i].title));
+  items[i].click();
+  checkPage(i);
+}
+for (const first of [0, 12, 24, 36]) {
+  nav.run('go(' + first + ')');
+  for (const group of [1, 2, 0]) {
+    buttons(nav, 'nav')[group].click();
+    checkPage(first + 4 * group);
+  }
+}
+nav.run('go(24);choose([4,6]);menu();go(id);section(0);results()');
+buttons(nav, 'modal').find(b => b.text === 'Продолжить').click();
+checkPage(24);
+assert.equal(nav.run('JSON.stringify(pick)'), '[4,6]');
+
+const lengths = tasks.map(t => t.s.length);
+const mixed = load({
+  id: 0, ns: lengths.map((n,i) => i === 2 || i === 29 ? 0 : n),
+  helps: { '0-0': 1 }, mistakes: { '0-1': 2 }
+});
+function nextButton(page) {
+  return buttons(page, 'step').find(b => b.attrs.includes('id="advance"'));
+}
+nextButton(mixed).click();
+assert.equal(mixed.run('id'), 1, 'Do not jump over a completed neighbour');
+mixed.run('results()');
+buttons(mixed, 'modal').find(b => b.text.includes(tasks[0].title)).click();
+assert.equal(mixed.run('id'), 0);
+assert.equal(mixed.read().ns[0], lengths[0], 'Opening review must not reset progress');
+assert.equal(mixed.read().mistakes['0-1'], 2);
+assert.equal(mixed.read().helps['0-0'], 1);
+mixed.run('go(24);section(1)');
+assert.equal(mixed.run('id'), 29, 'First unfinished task in the same series');
+mixed.run('section(2)');
+assert.equal(mixed.run('id'), 32, 'First task in a completed group');
+mixed.run('go(47)');
+nextButton(mixed).click();
+assert.equal(mixed.run('id'), 47, 'No silent wrap at the end');
+assert(mixed.el('modal').open);
+buttons(mixed, 'modal').find(b => b.attrs.includes('onclick="go(2)"')).click();
+assert.equal(mixed.run('id'), 2);
+const finished = load({ id: 1, ns: lengths, helps: {}, mistakes: {} });
+nextButton(finished).click();
+assert(finished.el('modal').open && finished.el('modal').innerHTML.includes('Все задания выполнены'));
+
+// Check student-facing text, including dynamically built feedback and optional rules.
+const terms = /поворот|поверн|поворач|пол[у\s-]*оборот|180\s*°|(?<!\p{L})образ(?:а|у|ом|е|ы|ов|ам|ами|ах)?(?!\p{L})/iu;
+assert.doesNotMatch(JSON.stringify(tasks), terms);
+assert.doesNotMatch(html.match(/<meta[^>]+>/g).join(' '), terms);
+nav.run('rules()');
+assert.doesNotMatch(nav.el('modal').innerHTML.replace(/<[^>]*>/g, ' '), terms);
+
 run('menu()');
 for (const task of tasks) assert(el('modal').innerHTML.includes(task.title), task.title);
 run('go(0)');
@@ -137,6 +230,7 @@ for (let n = 0; n < total; n++) {
       const field = el('drawing').innerHTML;
       assert(field.includes('id="field"'), where);
       assert.doesNotMatch(field + el('step').innerHTML, /NaN|undefined|Infinity|null/, where);
+      assert.doesNotMatch(el('step').innerHTML, terms, where);
     }
     function submit(v) {
       if (opts) run('choose(' + v + ')');
@@ -175,7 +269,7 @@ for (let n = 0; n < total; n++) {
     assert(run('correct && !wrong'), where);
     assert.equal(read().ns[i], j + 1, where);
     assert(el('step').innerHTML.includes(ok), where);
-    run('advance()');
+    nextButton(app).click();
   }
   assert.equal(run('count()'), n + 1);
 }
