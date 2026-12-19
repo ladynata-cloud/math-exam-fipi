@@ -254,10 +254,12 @@ const server=http.createServer((req,res)=>{
       await page.locator('[data-cmd=mode][data-value=practice]').click();
       const practice=await page.evaluate(()=>{
         const scene=Vilenkin5Quality.getState().scene,source=WorkshopMath.generate(scene.id,0),task=WorkshopMath.generate(scene.id,scene.seed);
-        return {id:scene.id,mode:scene.mode,seed:scene.seed,sourceKey:source.conditionKey,key:task.conditionKey,prompt:task.prompt};
+        const prompt=scene.id==='v5f-printed-check-4'?task.variantPrompt:task.prompt;
+        return {id:scene.id,mode:scene.mode,seed:scene.seed,sourceKey:source.conditionKey,key:task.conditionKey,prompt};
       });
       assert.equal(practice.id,id);assert.equal(practice.mode,'practice');assert(practice.seed>0);
       assert(practice.key);assert.notEqual(practice.key,practice.sourceKey,id+' uses new practice data');
+      if(id==='v5f-printed-check-4')assert.match(practice.prompt,/^Авторский вариант MathExam/);
       assert.equal(await page.locator('#task-panel .question').textContent(),practice.prompt);
       assert(await page.locator('#task-panel table').first().isVisible());
       if(id==='v5f-printed-1-119'){
