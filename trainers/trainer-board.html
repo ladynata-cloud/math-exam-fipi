@@ -1081,7 +1081,16 @@
             document.body.classList.remove('awaiting-room');
             applySnapshot(payload.state)
           }else if(shared.role==='teacher'){
-            emitSnapshot();if(prepared)emitWriter('board:trainer-state-change',prepared);shared.socket.emit('room:state')
+            emitSnapshot();if(prepared)emitWriter('board:trainer-state-change',prepared);shared.socket.emit('room:state');
+            // A new room first confirms membership without a sheet. Wait for
+            // the prepared exercise to return before accepting the first edit,
+            // or this second snapshot can overwrite an already published hint.
+            if(prepared?.trainerId==='skobki-7'){
+              roomStateReceived=false;
+              setMirrorStatus('pending');
+              updateControlUi();
+              return;
+            }
           }
           if(pausedTrainerBridge||bridgeReloadNeeded)reconcileTrainerMirror();
           recoverExpiredBridgeOnce();maybeHydrateTrainer();if(latestTrainerState&&!canWrite())applyTrainerStateToFrame(latestTrainerState);scheduleLegacyTrainerRequest();
