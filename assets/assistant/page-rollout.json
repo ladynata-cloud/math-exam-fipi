@@ -3211,10 +3211,10 @@
       "sourceSha": "1141ab9a58b19d20c60d9cdf249b26691d4c856c"
     },
     "trainers/oge-task6-fractions.html": {
-      "beforeSha256": "c2ef28b93e6dfbe0cdf7584798761bebd675c216178008cfaa68e5c49afb8dd2",
-      "afterSha256": "6f3648a70d491fa7c8a8bf485ff0d053ffe34444b32f47562284d0b3fafaa757",
+      "beforeSha256": "778bbba2c5252fa856c58910eca2147e9d6751753de09e8a9cbf8a415da2f118",
+      "afterSha256": "10d3e0eee07d1bd8666cc958609fc6800d2727e9c3383f59dd3b773c9766fe0e",
       "placement": "before-head-close",
-      "sourceSha": "273b425ccf5e2282b08afa6a0b1ccecdf819fc4b"
+      "sourceSha": "822ae956e73b6e92e9b29d6a28c289074080a523"
     },
     "trainers/oge-task7-number-line.html": {
       "beforeSha256": "7c4a2788375da7da39d111cda59458268c995c4cba98b4364f378c816886ae07",
@@ -9349,6 +9349,22 @@
         "beforeSha256": "5da322f7b08bdd2bfcd343ee834304e0ddbbb5afce5cf80628e8ba5d17024ce5",
         "afterSha256": "1906ed4631a43a1b6f47c15ace39d90307dc7c63fd8606feffdb87bcc0b2f6d1",
         "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "273b425ccf5e2282b08afa6a0b1ccecdf819fc4b",
+      "sourceBaseSha": "822ae956e73b6e92e9b29d6a28c289074080a523",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "trainers/oge-task6-fractions.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c2ef28b93e6dfbe0cdf7584798761bebd675c216178008cfaa68e5c49afb8dd2",
+        "afterSha256": "6f3648a70d491fa7c8a8bf485ff0d053ffe34444b32f47562284d0b3fafaa757",
+        "placement": "before-head-close",
+        "sourceSha": "273b425ccf5e2282b08afa6a0b1ccecdf819fc4b"
       },
       "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
