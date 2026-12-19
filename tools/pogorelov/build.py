@@ -165,12 +165,10 @@ for grade in [7,8,9]:
   if not subset:continue
   body+='<section class="chapter"><h2>'+str(grade)+' класс · '+('Основной маршрут' if track=='base' else 'Углубление')+'</h2><div class="cards">'
   for u in subset:
-   shortcut = ' id="podobie-krug" data-shortcut="#chords"' if u['id'] == 'pogorelov-base-9-108' else ''
-   body+='<article class="card course-card" data-id="'+u['id']+'"'+shortcut+'><p class="eyebrow">Пункт '+', '.join(map(str,u['points']))+'</p><h3><a href="atlas/'+u['id']+'.html">'+E(u['title'])+'</a></h3><p>'+E(u['investigation'].split('. ')[0])+'.</p><div class="card-bottom"><span class="status">Можно начать</span><a href="atlas/'+u['id']+'.html">Открыть →</a></div></article>'
+   body+='<article class="card course-card" data-id="'+u['id']+'"><p class="eyebrow">Пункт '+', '.join(map(str,u['points']))+'</p><h3><a href="atlas/'+u['id']+'.html">'+E(u['title'])+'</a></h3><p>'+E(u['investigation'].split('. ')[0])+'.</p><div class="card-bottom"><span class="status">Можно начать</span><a href="atlas/'+u['id']+'.html">Открыть →</a></div></article>'
   body+='</div></section>'
 body+='<section class="panel"><h2>Сохранить свою работу</h2><p>Скачай прогресс в верхнем меню. Для переноса выбери сохранённый файл. Более новые записи этого браузера сохранятся.</p><label>Загрузить файл прогресса<input id="import-progress" type="file" accept=".json,application/json"></label><p id="import-result" role="status"></p><a href="teacher.html">Посмотреть работы группы</a></section>'
-shortcut_script = (ROOT/'tools/geometry/templates/catalog-alias.html').read_text(encoding='utf-8')
-(D/'index.html').write_text(shell(COURSE_TITLE, body, shortcut_script+data('CATALOG',catalog)+scripts(['store.js','catalog.js']),
+(D/'index.html').write_text(shell(COURSE_TITLE, body, data('CATALOG',catalog)+scripts(['store.js','catalog.js']),
                                  metadata=course_metadata()))
 body='<div class="lesson-head"><p class="eyebrow">Для преподавателя</p><h1>Увидеть ход мысли.</h1><p>Загрузите файлы учеников. Данные остаются в этом браузере; это локальный просмотр работ, а не облачный журнал.</p></div><section class="panel"><label>Файлы работ<input id="report-files" type="file" accept=".json,application/json" multiple></label><div class="row"><button id="local-report">Показать работу этого браузера</button><button id="clear-reports">Очистить просмотр</button></div><p id="report-error" role="alert"></p><p>Собранное по карточкам доказательство — работа с опорой. Письменный текст оценивает преподаватель. Самостоятельный числовой ответ не подтверждает освоение всей темы.</p></section><div id="reports"></div>'
 (D/'teacher.html').write_text(shell(f'Работы учеников · {c["name"]} · MathExam', body,
