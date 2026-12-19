@@ -438,3 +438,304 @@ window.MathExamMerzlyak[8] = {
     }
   ]
 };
+
+// § 20. The printed reference and the three original steps above stay intact.
+// Each new set has a second, distinct set of numbers reserved for recovery.
+(function (topic) {
+  'use strict';
+  const key='8.20.roots';
+  const cases=['two','one','none','area'];
+  const labels=['Равносильный переход','Дискриминант','Все корни','Ответ по смыслу'];
+  const minus=n=>String(n).replace('-','−');
+  const join=n=>n>0?' + '+n:' − '+Math.abs(n);
+  const number=n=>minus(n).replace('.',',');
+  const term=n=>n===1?'x':n+'x';
+  const equation=(a,b,c)=>(a===1?'':a)+'x²'+join(b).replace(/ 1$/,' ')+'x'+join(c)+' = 0';
+
+  function repeat(round) {
+    const k=1+2*((round-1)%5), m=6+(round-1)%9;
+    // (2x + k)(x − m) = 0.
+    const b=k-2*m, c=-k*m, d=b*b-8*c;
+    const eq=equation(2,b,c);
+    const h=2+(round-1)%11, delta=[0,1,-1][(round-1)%3];
+    const other=equation(1,-2*h,h*h+delta);
+    const count=delta===0?1:delta>0?0:2;
+    return [
+      ['Найди дискриминант уравнения '+eq+'.',d,
+       'Здесь c = '+minus(c)+'. Какой знак получит слагаемое −4ac?',
+       'D = ('+minus(b)+')² + '+(-8*c)+' = '+d+'.',b*b+8*c,
+       'Ты вычел положительное число. Проверь знак −4ac при отрицательном c.'],
+      ['Найди меньший корень уравнения '+eq+'.',-k/2,
+       'Знаменатель 2a положителен. С каким знаком перед корнем из D получится меньшее число?',
+       'Меньший корень равен ('+(-b)+' − '+Math.sqrt(d)+') / 4 = '+number(-k/2)+'.',m,
+       'Найден больший корень. Вычти корень из D в числителе, сохрани знаменатель.'],
+      ['Сколько различных действительных корней имеет уравнение '+other+'?',count,
+       'Сравни квадрат числа '+(2*h)+' и произведение 4 · '+(h*h+delta)+'.',
+       'D = '+(4*h*h)+' − '+(4*(h*h+delta))+' = '+minus(-4*delta)+'. '+
+       ['Действительных корней нет.','Оба знака дают один корень.','Корней два.'][count],count===2?1:2,
+       count===2?'Один корень получился бы при D = 0. Проверь разность b² − 4ac.':
+       'Два различных корня возможны только при D > 0. Проверь знак разности b² − 4ac.']
+    ];
+  }
+
+  function build(kind,serial) {
+    const a=kind==='two'?2:1;
+    const n=2+serial%20, k=1+2*(serial%4), m=5+serial%11;
+    const gap=2+serial%5, area=n*(n+gap);
+    let b,c,roots,choices,why,reason,ask='Какой переход сохранит все корни?',story='';
+    if(kind==='two') {
+      b=2*m-k;c=-k*m;roots=[-m,k/2];
+      choices=['(2x − '+k+')(x + '+m+') = 0','(2x + '+k+')(x − '+m+') = 0','(2x + '+k+')(x + '+m+') = 0'];
+      reason='При раскрытии скобок получаем '+2*m+'x − '+term(k)+' = '+term(b)+' и свободный член '+minus(c)+'.';
+      why='Умножь каждый член первой скобки на каждый член второй. Сравни коэффициент при x и свободный член.';
+    } else if(kind==='one') {
+      b=2*n;c=n*n;roots=[-n];
+      choices=['(x + '+n+')² = 0','(x − '+n+')² = 0','x² = '+n*n];
+      reason='Квадрат суммы даёт средний член 2 · '+n+'x и свободный член '+c+'.';
+      why='Вспомни квадрат суммы. Какое удвоенное произведение даёт средний член '+b+'x?';
+    } else if(kind==='none') {
+      b=-2*n;c=n*n+gap;roots=[];
+      choices=['(x − '+n+')² = −'+gap,'(x − '+n+')² = '+gap,'(x + '+n+')² = 0'];
+      ask='Какое уравнение получится после выделения квадрата?';
+      reason='К квадрату разности надо прибавить '+gap+', чтобы получить исходную левую часть.';
+      why='Сравни свободный член с квадратом числа '+n+'. Что останется справа, если выделить полный квадрат?';
+    } else {
+      b=gap;c=-area;roots=[n,-n-gap];
+      story=serial%2?'Всего мест в зале — '+area+'. В каждом ряду мест на '+gap+' больше, чем рядов. Найди число рядов x.':'Площадь прямоугольника '+area+' м². Длина на '+gap+' м больше ширины. Найди ширину x в метрах.';
+      ask=serial%2?'Какое уравнение описывает число мест?':'Какое уравнение описывает площадь?';
+      choices=[equation(1,b,c),equation(1,-b,c),equation(1,b,-c)];
+      reason='Общее число получается умножением. Из x(x + '+gap+') = '+area+' получаем '+equation(1,b,c)+'.';
+      why=serial%2?'Запиши число мест в ряду через x. Умножь его на число рядов и сравни с общим числом мест.':'Вырази длину через ширину x, затем приравняй произведение сторон площади и перенеси всё влево.';
+    }
+    const eq=equation(a,b,c), d=b*b-4*a*c;
+    const correct=choices[0];
+    const rotation=(serial+cases.indexOf(kind))%3;
+    choices=choices.slice(rotation).concat(choices.slice(0,rotation));
+    const discriminant='D = ('+minus(b)+')² − 4 · '+a+' · ('+minus(c)+') = '+minus(d);
+    const solution=roots.length===2?
+      'x = ('+minus(-b)+' ± '+Math.sqrt(d)+') / '+2*a+'. Получаются '+roots.map(number).join(' и ')+'.':
+      roots.length===1?'D = 0. Оба знака дают x = '+minus(-b)+' / 2 = '+minus(-n)+'.':
+        'D < 0. Действительных корней нет.';
+    const hints=[why,'Возведи в квадрат весь коэффициент '+minus(b)+'. Затем вычти 4 · '+a+' · ('+minus(c)+').',
+      d<0?'Можно ли извлечь действительный квадратный корень из '+minus(d)+'?':
+        d===0?'Прибавь и вычти √0 в числителе. Сколько разных чисел получится?':
+          'Подставь в числитель сначала −b + √D, затем −b − √D. Раздели каждый результат на '+2*a+'.',
+      serial%2?'Каким числом можно обозначить число рядов?':'Какой знак должна иметь длина стороны?'];
+    return {kind,eq,story,choices,correct,d,roots,hints,
+      questions:[ask,'Вычисли D. Сохрани его знак.','Запиши все различные действительные корни.', serial%2?'Какой корень подходит для числа рядов?':'Какой корень подходит для ширины? Запиши число в метрах.'],
+      solutions:[correct+'. '+reason,discriminant+'.',solution,(serial%2?'Число рядов равно '+n+'.':'Ширина '+n+' м.')+
+        ' Отрицательное значение не подходит. Проверим умножением. '+n+' · '+(n+gap)+' = '+area+'.']};
+  }
+
+  // All expected values are integers or half-integers. Compare rational
+  // numbers by cross multiplication so even a very close decimal cannot pass.
+  function rational(raw) {
+    const s=raw.trim().replace(/−/g,'-').replace(/⁄/g,'/').replace(',','.');
+    if(!s || s.length>60)return null;
+    const f=s.match(/^([+-]?)(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/);
+    if(f) {
+      const q=BigInt(f[4]);
+      return q===0n?null:[(f[1]==='-'?-1n:1n)*(BigInt(f[2]||0)*q+BigInt(f[3])),q];
+    }
+    if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s))return null;
+    return [BigInt(s.replace('.','')),10n**BigInt((s.split('.')[1]||'').length)];
+  }
+  const equal=(f,v)=>2n*f[0]===f[1]*BigInt(2*v);
+  function check(task,step,raw) {
+    const {roots,d,hints}=task;
+    if(step===0)return !task.choices.includes(raw)?{invalid:'Выбери один переход.'}:
+      raw===task.correct?{}:{error:hints[0]};
+    if(step===2) {
+      const none=/^(?:нет(?: (?:действительных )?корней)?|корней нет|∅|ø)$/iu.test(raw.trim());
+      const values=none?[]:raw.split(';').map(x=>rational(x.trim().replace(/^[xх][12₁₂]?\s*=\s*/i,'')));
+      if(values.some(x=>x===null))return {invalid:'Проверь запись. Раздели корни точкой с запятой. Знаменатель не может быть нулём.'};
+      if(values.length>2)return {error:'У квадратного уравнения не больше двух различных корней.'};
+      if(values.length===2&&values[0][0]*values[1][1]===values[1][0]*values[0][1])
+        return {error:'Одно число записано дважды. Запиши каждый различный корень один раз.'};
+      if(roots.length===2&&values.length===1&&roots.some(x=>equal(values[0],x)))
+        return {error:'Один корень найден. Какой корень даёт другой знак перед √D?'};
+      if(values.length!==roots.length)return {error:hints[2]};
+      const bad=values.findIndex(v=>!roots.some(x=>equal(v,x)));
+      if(bad>=0)return {error:'Подставь '+(values.length===1?'свой ответ':bad===0?'первое число':'второе число')+' вместо x. Получается ли в левой части ноль?'};
+      return {};
+    }
+    const f=rational(raw);
+    if(!f)return {invalid:'Нужно одно число. Проверь запись дроби и знаменатель.'};
+    if(step===3)return equal(f,roots[0])?{}:{error:f[0]<=0n?'По условию нужно положительное число. Проверь второй корень.':'Подставь ответ в уравнение и проверь произведение.'};
+    if(equal(f,d))return {};
+    return {error:equal(f,-d)?'Получился противоположный знак. Из b² вычти произведение 4ac.':hints[1]};
+  }
+
+  const fresh=()=>({step:0,value:'',mistakes:0,hints:0,shown:0,checked:false});
+  const initial=()=>({version:1,revision:0,active:false,series:0,index:0,retry:false,
+    results:[],first:[],...fresh()});
+  const integer=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
+  function order(series) {
+    const start=series%3;
+    return [...cases.slice(start,3),...cases.slice(0,start),'area'];
+  }
+  function taskAt(s) {
+    return build(order(s.series)[s.index],2*(s.series%10)+Number(s.retry));
+  }
+  const validResult=r=>r&&cases.includes(r.kind)&&integer(r.serial,19)&&
+    [r.hints,r.shown,r.mistakes].every(n=>integer(n,15));
+  function saved(read) {
+    const s=read(key);
+    if(!s||s.version!==1||!integer(s.revision,Number.MAX_SAFE_INTEGER)||!integer(s.series,1000000)||
+       !integer(s.index,4)||!integer(s.step,s.index===3?3:2)||
+       ![s.active,s.checked,s.retry].every(v=>typeof v==='boolean')||
+       ![s.hints,s.shown,s.mistakes].every(n=>integer(n,15))||
+       typeof s.value!=='string'||s.value.length>125||
+       !Array.isArray(s.results)||s.results.length>8||!s.results.every(validResult)||
+       !Array.isArray(s.first)||s.first.length>4||!s.first.every(validResult))return initial();
+    return {...s};
+  }
+  const supported=r=>r.hints||r.mistakes||r.shown;
+  function open({read,write,esc,host,idea,sheet,share,focus,back}) {
+    const s=saved(read);
+    const $=selector=>host.querySelector(selector);
+    const previousToggle=idea.ontoggle;
+    function save() {
+      if(saved(read).revision!==s.revision) {
+        host.innerHTML='<h2>Работа изменилась в другой вкладке</h2><button class="primary">Открыть последнее сохранение</button>';
+        $('button').onclick=()=>location.reload();
+        return false;
+      }
+      s.revision++;
+      write(key,s);
+      return true;
+    }
+    const pageTitle=()=>'<p>MathExam · Мерзляк, 8 класс · § 20, с. 164 · Авторская практика · Вариант '+(s.series%10+1)+'</p>';
+    function printSheet(answers) {
+      const tasks=order(s.series).map(kind=>build(kind,2*(s.series%10)));
+      sheet.innerHTML=pageTitle()+'<h1>'+(answers?'Ключ для учителя':'Реши в тетради')+'</h1>'+
+        '<p>Выбери способ, вычисли D и запиши все действительные корни. В задаче объясни выбор ответа.</p>'+
+        tasks.map((t,i)=>'<section><h2>'+(i+1)+'. '+esc(t.story||t.eq)+'</h2>'+
+          (answers?'<p>'+esc([t.story?t.eq:t.correct,...t.solutions.slice(1,t.story?4:3)].join(' '))+'</p>':'<div class="lines"></div>')+'</section>').join('');
+    }
+    const teacherKey=document.createElement('button');
+    teacherKey.className='text';teacherKey.id='roots-key';
+    teacherKey.textContent='Ключ к варианту для печати';
+    const tools=share.querySelector('.line');
+    tools.append(teacherKey);
+    function setupSheet() {
+      printSheet(false);
+      teacherKey.onclick=()=>{
+        // Seeing the key also disqualifies later examples printed on it.
+        s.keySeen=true;
+        if(!save())return;
+        printSheet(true);
+        try {window.print();} finally {printSheet(false);}
+      };
+    }
+    function finishView() {
+      const entries=s.results.map(r=>{
+        const t=build(r.kind,r.serial);
+        const status=r.shown?'С разбором':r.hints?'С помощью':r.mistakes?'После исправления':
+          s.series>=10?'Повтор знакомого варианта':r.kind==='area'?'Применил в новой ситуации':'Самостоятельно';
+        const where=labels.filter((_,k)=>(r.hints|r.shown|r.mistakes)&(1<<k)).join(', ');
+        return '<li><b>'+status+'</b> · '+esc(t.story||t.eq)+(where?'<br>Проверить ещё раз — '+where.toLowerCase()+'.':'')+'</li>';
+      });
+      const again=s.results.some(supported);
+      host.innerHTML='<h2 tabindex="-1">Как прошла проверка</h2><ol>'+entries.join('')+'</ol>'+
+        '<p>'+(again?'Сначала объясни трудный шаг без подсказки. Затем реши ещё один вариант.':
+         'Через два дня реши другой вариант без подсказок. Объясни, почему знак D определяет число корней.')+'</p>'+
+        '<div class="line"><button class="primary" id="roots-again">Новый вариант</button>'+backButton+'</div>';
+      $('#roots-again').onclick=()=>{
+        Object.assign(s,fresh(),{index:0,series:s.series+1,retry:false,results:[],keySeen:false});
+        if(save()){setupSheet();render(true);}
+      };
+    }
+    const backButton='<button class="text" id="roots-back">К трём шагам § 20</button>';
+    function render(move) {
+      if(s.index===4)finishView();
+      else showTask(taskAt(s));
+      $('#roots-back').onclick=()=>{
+        s.active=false;
+        if(!save())return;
+        idea.ontoggle=previousToggle;
+        idea.open=false;
+        back();
+      };
+      if(move)$('h2').focus();
+    }
+    function advance(task) {
+      if(s.step<(task.story?3:2)) {
+        s.step++;s.value='';s.checked=false;
+      } else {
+        const result={kind:task.kind,serial:2*(s.series%10)+Number(s.retry),mistakes:s.mistakes,
+          hints:s.hints,shown:s.keySeen&&!s.retry?(task.story?15:7):s.shown};
+        s.results=[...s.results,result];
+        if(!s.first.some(r=>r.kind===task.kind))s.first=[...s.first,result];
+        if(!s.retry&&supported(result))s.retry=true;
+        else {s.index++;s.retry=false;}
+        Object.assign(s,fresh());
+      }
+      if(save())render(true);
+    }
+    function showTask(task) {
+      const step=s.step, mark=1<<step;
+      const intro=(s.retry?'Новое условие · ':'')+'Задача '+(s.index+1)+' из 4 · Вариант '+(s.series%10+1);
+      const prompt=task.story?'<p>'+esc(task.story)+'</p>':'';
+      const progress=(step>0||!task.story?'<p class="roots-equation">'+esc(task.eq)+'</p>':'')+
+        (step>=2?'<p>D = '+minus(task.d)+'</p>':'')+(step===3?'<p>'+esc(task.solutions[2])+'</p>':'');
+      const heading='<p class="overline">'+intro+'</p><h2 tabindex="-1">'+(task.story&&step===0?'Составь уравнение':labels[step])+'</h2>'+prompt+progress;
+      if(s.checked) {
+        const last=step===(task.story?3:2);
+        const retry=last&&!s.retry&&(s.keySeen||supported(s));
+        const label=!last?'Дальше →':retry?'Решить на других данных →':s.index===3?'Мой результат →':'Следующая задача →';
+        host.innerHTML=heading+'<p class="roots-note">Верно. '+esc(task.solutions[step])+'</p>'+
+          '<div class="line"><button class="primary" id="roots-next">'+label+'</button>'+backButton+'</div>';
+        $('#roots-next').onclick=()=>advance(task);
+        return;
+      }
+      const input=step===0?
+        '<select id="roots-input"><option value="">Выбери способ</option>'+
+        task.choices.map(c=>'<option>'+esc(c)+'</option>').join('')+'</select>':
+        '<input id="roots-input" class="ym-disable-keys ym-hide-content" autocomplete="off" type="text" maxlength="120" spellcheck="false">';
+      host.innerHTML=heading+'<form class="roots-form" novalidate><label for="roots-input">'+task.questions[step]+'</label>'+input+
+        '<small id="roots-format">'+(step===2?'Раздели корни точкой с запятой. Подойдут дроби и десятичные числа. Если корней нет, напиши «нет».':'')+'</small>'+
+        '<div class="line"><button class="primary" type="submit">Проверить</button>'+
+        '<button class="text" id="roots-hint" type="button">Подсказка</button></div></form>'+
+        '<div id="roots-feedback" role="status"></div><div class="line"><button class="text" id="roots-show">Разбор шага</button>'+backButton+'</div>';
+      const answer=$('#roots-input'), out=$('#roots-feedback');
+      answer.setAttribute('aria-describedby','roots-format roots-feedback');
+      answer.value=s.value;
+      answer.oninput=()=>{s.value=answer.value;answer.removeAttribute('aria-invalid');out.textContent='';save();};
+      const support=(kind,message)=>{
+        s[kind]|=mark;
+        if(save())out.textContent=message;
+      };
+      $('#roots-hint').onclick=()=>support('hints',task.hints[step]);
+      $('#roots-show').onclick=()=>support('shown',task.solutions[step]);
+      $('form').onsubmit=e=>{
+        e.preventDefault();
+        if(s.checked)return;
+        s.value=answer.value;
+        const {invalid,error}=check(task,step,s.value);
+        if(invalid||error) {
+          answer.setAttribute('aria-invalid','true');answer.focus();
+          if(error)s.mistakes|=mark;
+          if(save())out.textContent=invalid||error;
+          return;
+        }
+        if(idea.open)s.hints|=mark;
+        s.checked=true;
+        if(save()){render(false);$('#roots-next').focus();}
+      };
+    }
+    idea.ontoggle=()=>{if(idea.open&&s.index<4&&!s.checked){s.hints|=1<<s.step;save();}};
+    if(!s.active) {
+      s.active=true;
+      if(!save())return;
+    }
+    setupSheet();render(focus);
+  }
+  topic.extension={repeat,open,active:read=>saved(read).active,
+    label(read) {
+      const s=saved(read);
+      if(s.index===4)return 'Итог и новый вариант';
+      return s.index||s.step||s.value||s.checked||supported(s)?'Продолжить проверку корней':'Решить новые уравнения';
+    }
+  };
+})(window.MathExamMerzlyak[8].topics.find(t=>t.n===20));
