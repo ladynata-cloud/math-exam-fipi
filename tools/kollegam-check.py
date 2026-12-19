@@ -117,6 +117,8 @@ def check_target(route, href):
     anchor = unquote(url.fragment)
     if not anchor:
         return
+    if url.path == LIBRARY and (anchor.startswith('topic=') and 'case-' + anchor[6:] in page(LIBRARY).ids):
+        return
     if url.path == LIBRARY and (anchor == 'chosen' or re.fullmatch(r'grade=([5-9]|10|11)', anchor)):
         return  # JS filter and selection, not element IDs.
     target = page(url.path)
@@ -211,18 +213,113 @@ def check_lesson(n, library):
             require(positions == sorted(positions), f'{label}: task order')
 
 
-def main():
-    home, library = check_page(HOME), check_page(LIBRARY)
-    require(len(library.cases) == 21, 'Expected 21 cases')
+def destination(link):
+    # MuPDF exposes some internal Fit links as one-based named destinations.
+    page_number = link.get('page')
+    return int(page_number) if isinstance(page_number, str) else page_number + 1
+
+
+def check_book(n, tasks, library, qr):
+    route = LIBRARY + f'oshibki-{n}.pdf'
+    require(route in library.hrefs, f'{route}: missing download')
+    with fitz.open(local(route)) as book:
+        require(len(book) == len(tasks) + 1, f'{route}: wrong number of pages')
+        index = book[0]
+        bookmarks = book.get_toc()
+        require(bookmarks[0] == [1, 'Оглавление', 1], f'{route}: missing contents')
+        require([i for level, _, i in bookmarks if level == 2] == list(range(2, len(book) + 1)),
+                f'{route}: missing case bookmark')
+        titles = {i: title for level, title, i in bookmarks if level == 2}
+        seen = set()
+        topics = {}
+        for number in range(2, len(book) + 1):
+            sheet = book[number - 1]
+            require(abs(sheet.rect.width - 595) < 1 and abs(sheet.rect.height - 842) < 1, f'{route}: A4')
+            text = sheet.get_text()
+            m = re.search(r'Разбор № (\d+)', text)
+            require(m is not None, f'{route} p{number}: no number')
+            i = int(m.group(1))
+            require(1 <= i <= len(tasks) and i not in seen, f'{route}: unexpected ID {i}')
+            seen.add(i)
+            t = tasks[i - 1]
+            key = f'{n}-{i}'
+            require(titles[number] == t['skill'], f'{key}: title bookmark')
+            check_text(key, text, [t[k] for k in ('skill', 'problem', 'wrong', 'why', 'ask', 'solution',
+                                                   'practice', 'check', 'later', 'key')])
+            topics.setdefault(library.cases[key].attrs['data-subject'] + '/' + library.cases[key].text[3], number)
+            urls = sheet.get_links()
+            pupil = ORIGIN + HOME + 'list.html#set=' + key
+            require(Counter(l['uri'] for l in urls if 'uri' in l) ==
+                    Counter([pupil, pupil, ORIGIN + LIBRARY + '#case-' + key]), f'{key}: wrong links')
+            require([destination(l) for l in urls if 'page' in l] == [1], f'{key}: contents backlink')
+            if qr:
+                from PIL import Image
+                import zxingcpp
+                pix = sheet.get_pixmap(matrix=fitz.Matrix(2.5, 2.5), clip=fitz.Rect(480, 718, 565, 790))
+                code = zxingcpp.read_barcode(Image.frombytes('RGB', (pix.width, pix.height), pix.samples))
+                require(code and code.text == pupil, f'{key}: QR code')
+        require(sorted(destination(l) for l in index.get_links() if 'page' in l) == sorted(topics.values()),
+                f'{route}: topic destinations')
+
+
+def check_bank(library, qr):
     custom = check_page(HOME + 'list.html', pupil=True)
-    require(len(custom.slides) == 21, 'Expected 21 standalone practice questions')
+    require(set(custom.hrefs) == {'/', '#content'}, 'Unexpected pupil destination')
+    base = ROOT / 'tools' / 'kollegam'
+    subjects, all_prompts, expected = set(), [], {}
+    for n in GRADES:
+        packet = json.loads((base / f'{n}.json').read_text(encoding='utf-8'))['tasks']
+        extra = json.loads((base / 'oshibki' / f'{n}.json').read_text(encoding='utf-8'))
+        require(len(extra) >= 97, f'{n}: missing new cases')
+        require(len({t['topic'] for t in extra}) >= 15, f'{n}: topic coverage')
+        areas = {t['section'] for t in extra}
+        require({'equations', 'probability', 'stats'} <= areas, f'{n}: coverage')
+        require(('geometry' if n < 11 else 'stereo') in areas, f'{n}: geometry coverage')
+        subjects.update(areas)
+        for pos, t in enumerate(packet + extra, 1):
+            key = f'{n}-{pos}'
+            expected[key] = t
+            if pos <= 3:
+                continue  # check_lesson independently verifies all 21 original cross-links and texts.
+            card = library.cases[key]
+            require(t['id'] == pos and card.attrs['id'] == 'case-' + key, f'{key}: ID')
+            require(card.attrs['data-subject'] == t['section'] and card.attrs['data-grade'] == str(n),
+                    f'{key}: wrong filters')
+            require('#case-' + key in card.links and '?' in t['ask'], f'{key}: permalink or question')
+            check_text(key, ' '.join(card.text), [v for k, v in t.items() if k not in ('section', 'id')])
+        check_book(n, packet + extra, library, qr)
+    bundle = LIBRARY + 'oshibki-5-11.zip'
+    require(bundle in library.hrefs, 'Missing teacher PDF bundle')
+    with ZipFile(local(bundle)) as archive:
+        books = [f'oshibki-{n}.pdf' for n in GRADES]
+        require(archive.namelist() == books, 'Wrong PDF bundle')
+        for book in books:
+            require(archive.read(book) == local(LIBRARY + book).read_bytes(), f'Stale {book} in bundle')
+    require(len(subjects) == 13, 'Missing subject')
+    require(list(library.cases) == list(expected), 'Missing or reordered cases')
+    require(len(custom.slides) == len(expected), 'Wrong number of exercise sets')
     all_text = ' '.join(custom.text)
-    for j, slide in enumerate(custom.slides):
-        n, i = j // 3 + 5, j % 3
-        task = json.loads((ROOT / 'tools' / 'kollegam' / f'{n}.json').read_text(encoding='utf-8'))['tasks'][i]
-        require(slide.attrs['data-key'] == f'{n}-{i+1}', 'Unexpected selection order')
-        check_text('practice', ' '.join(slide.text), [task['practice']])
-        check_text('practice', all_text, [], [task[k] for k in ('wrong', 'check', 'key', 'solution', 'why', 'ask')])
+    for (key, task), slide in zip(expected.items(), custom.slides):
+        require(slide.attrs['data-key'] == key, f'{key}: unexpected selection order')
+        prompts = [task[k] for k in ('problem', 'practice', 'later')]
+        require(clean(' '.join(slide.text)) == clean(' '.join(['№ ' + key] + prompts)),
+                f'{key}: missing, extra or reordered pupil content')
+        all_prompts.extend(prompts)
+        if 'url' in task:
+            check_text('practice', all_text, [], [task[k] for k in ('wrong', 'check', 'key', 'solution', 'why', 'ask')])
+    repeated = [s for s, count in Counter(clean(t) for t in all_prompts).items() if count > 1]
+    require(not repeated, f'Repeated assignments: {repeated[:8]}')
+    return len(expected)
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--qr', action='store_true', help='Decode every printed QR with Pillow and zxing-cpp.')
+    home, library = check_page(HOME), check_page(LIBRARY)
+    total = check_bank(library, parser.parse_args().qr)
+    for route in [HOME, '/pedagogam/']:
+        check_text(route, ' '.join(page(route).text), [f'{total} разбор'])
     for link in (LIBRARY, HOME + 'uroki.zip', '/topics/procenty/', '/ege-profil/trigonometry/',
                  '/oge/geometry/task-15-external-angle.html', '/pedagogam/'):
         require(link in home.hrefs, f'Missing link on teacher landing page: {link}')
@@ -245,7 +342,7 @@ def main():
     urls = [e.text for e in ET.parse(ROOT / 'sitemap.xml').findall('.//{*}loc')]
     require(sorted(url for url in urls if url.startswith(ORIGIN + HOME)) == sorted(ORIGIN + r for r in public),
             'Wrong /kollegam/ sitemap entries')
-    print('KOLLEGAM_CHECK_OK: 7 lessons, 21 cases, 14 pupil views + practice sheet, 21 PDFs, 7 DOCX, ZIP and sitemap')
+    print(f'KOLLEGAM_CHECK_OK: 7 lessons, {total} cases, {3*total} tasks, 14 pupil views + bank, 28 PDFs, 7 DOCX, both ZIPs and sitemap')
 
 
 if __name__ == '__main__':
