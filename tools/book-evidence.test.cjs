@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const {audit} = require('./book-evidence.cjs');
+const {audit,summary,repeatEvidence} = require('./book-evidence.cjs');
 const report = audit(), {books,cards} = report;
 const root = path.resolve(__dirname,'..');
 const files = new Set();
@@ -39,6 +39,54 @@ for (const b of Object.values(books)) {
     else assert(n.items.length,b.id+' '+n.number);
   }
 }
+const read = file => fs.readFileSync(path.join(root,file),'utf8');
+const practice = read('school/topic-practice/course.js');
+const {repeat,constructions} = summary(report);
+assert.equal(Object.values(repeat).reduce((a,b) => a+b,0),261);
+assert(!repeat.unknown);
+const wired = practice.includes('function prepareRound()');
+for (const [id,point,file,next] of [
+  ['source-64',20,'school/merzlyak/grade8.js','/school/merzlyak/#g8/p21'],
+  ['nikolsky11-2022','4.1','school/nikolsky11/book.js','/school/nikolsky11/#u4.2']
+]) {
+  const t = books[id].points.find(t => t.id === point);
+  const generator = read(file).includes('function repeat(round)');
+  assert.equal(t.next,next);
+  assert.equal(t.repeat,!generator ? 'same-steps' : wired ? 'sampled-variants' : 'generator-only',id);
+}
+// A renamed task with identical answers, a stale second round and a missing
+// controller cannot earn the same mark as two distinct rounds.
+const steps = n => [1,2,3].map(i => ['q'+n+i,n+i]);
+const probe = fn => ({steps:steps(0),extension:{repeat:fn}});
+assert.equal(repeatEvidence('',probe(steps)),null);
+assert.equal(repeatEvidence(practice,probe(n => steps(n).map(([q],i) => [q,i+1]))),'generator-unverified');
+assert.equal(repeatEvidence(practice,probe(() => steps(1))),'generator-unverified');
+assert.equal(repeatEvidence(practice,probe(() => [])),'generator-unverified');
+assert.equal(repeatEvidence(practice,probe(steps)),wired ? 'sampled-variants' : 'generator-only');
+
+const whole = read('trainers/symmetry-6.html').includes('id="submitDrawing"');
+const entryPoints = [
+  ['merzlyak6-2022',44,'school/topic-practice/course.js','merzlyak'],
+  ['vilenkin6',22,'school/app.js','vilenkin'],
+  ['peterson6',55,'school/peterson6/app.js','peterson&item=0']
+];
+let linked = 0;
+for (const [id,n,file,query] of entryPoints) {
+  const t = books[id].points.find(t => t.id === n);
+  if (!read(file).includes('data-symmetry-lesson')) {
+    assert.equal(t.construction,undefined);
+    continue;
+  }
+  linked++;
+  assert.equal(t.construction.kind,'supplement');
+  assert.equal(t.construction.wholeDrawing,whole ? 'trainer-option' : null);
+  const tasks = t.construction.tasks;
+  assert.deepEqual(tasks.map(t => t.title),['Треугольник и ось','Точка и центр O','Треугольник и центр O']);
+  assert.deepEqual(tasks.map(t => t.url),[2,5,6].map(n => '/trainers/symmetry-6.html?book='+query+'#task-'+n));
+  for (const task of tasks) checkPath(task.url);
+}
+assert.equal(constructions.length,linked);
+console.log('BOOK_PRACTICE_OK',repeat,{linked,whole:linked && whole ? linked : 0});
 for (const f of files) assert(fs.statSync(path.join(root,f)).isFile(),f);
 assert.deepEqual([101,102,103].map(n => books['source-'+n].part),[1,2,3]);
 if (books['source-101'].toc === 'checked-edition') {

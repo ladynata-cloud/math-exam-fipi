@@ -21,6 +21,64 @@ function links(file) {
   return new Set([...read(file).matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)]
     .map(m => url(m[1].replace(/&amp;/g, '&'), '/' + file)));
 }
+// A data file can ship before its matching course controller. Changing the
+// round counter or restoring a draft does not establish a new set of tasks.
+function repeatEvidence(code, topic) {
+  const handler = code.match(/\$\('#repeat'\)\.onclick=\(\)=>\{([\s\S]*?)\};/u)?.[1];
+  if (!handler?.includes('state.round++;state.solved=0') || !code.includes('=t.steps[i]')) return null;
+  if (typeof topic.extension?.repeat !== 'function') return 'same-steps';
+  const rounds = [topic.steps,topic.extension.repeat(1),topic.extension.repeat(2)];
+  if (!rounds.every(steps => Array.isArray(steps) && steps.length === 3 &&
+      steps.every(s => typeof s?.[0] === 'string' && s[0].trim() && Number.isFinite(s[1])))) {
+    return 'generator-unverified';
+  }
+  // Check all three prompts and expected values. Keep no answers in the report.
+  for (const column of [0,1]) {
+    const values = rounds.map(steps => JSON.stringify(steps.map(s => s[column])));
+    if (new Set(values).size !== rounds.length) return 'generator-unverified';
+  }
+  const enabled = handler.includes('write(variantKey,state.round)') && handler.includes('prepareRound()') &&
+    code.includes('steps:baseTopic.extension.repeat(state.round)');
+  return enabled ? 'sampled-variants' : 'generator-only';
+}
+
+// These are routes to supplementary exercises, independent of the numbering
+// in the printed book. A standalone trainer does not establish a book link.
+function addConstructions(books) {
+  const file = 'trainers/symmetry-6.html', trainer = read(file);
+  const titles = Array.from(trainer.matchAll(/^(?:build\('|T\.push\(\{title:')([^']+)'/gm), m => m[1]);
+  const whole = trainer.includes('onclick="openPractice()"') && trainer.includes('onclick="checkDrawing()"') &&
+    trainer.includes('function checkDrawing()') && trainer.includes('if(drawingError())');
+  for (const [id,n,source,guard,key] of [
+    ['merzlyak6-2022',44,'school/topic-practice/course.js','g===6&&t.n===44','merzlyak'],
+    ['vilenkin6',22,'school/app.js',"parts[0]==='v6-unit'&&parts[1]==='22'",'vilenkin'],
+    ['peterson6',55,'school/peterson6/app.js',"id==='p55'",'peterson']
+  ]) {
+    const book = books[id], point = book.points.find(t => t.id === n);
+    const code = read(source), start = code.indexOf(guard);
+    if (start < 0) continue;
+    const block = code.slice(start).split(/\n\s*\}|\n\s*'<div class="practice">/u)[0];
+    if (!block.includes('data-symmetry-lesson')) continue;
+    // The Peterson lesson constructs its URL using the selected item. The
+    // audit follows the point's default item, as in point.url.
+    let html = block;
+    if (key === 'peterson') {
+      const prefix = block.match(/'(\/trainers\/symmetry-6\.html\?book=peterson&amp;item=)'\+index\+'#task-'/u);
+      assert(prefix, 'Check Peterson symmetry routing');
+      html = html.replaceAll("'+base+'", prefix[1] + point.url.split('/').at(-1) + '#task-');
+    }
+    const tasks = [];
+    for (const m of html.matchAll(/href="(\/trainers\/symmetry-6\.html\?book=[^"]+#task-(\d+))"/gu)) {
+      const href = m[1].replaceAll('&amp;','&'), task = +m[2];
+      assert.equal(new URL(href,'https://mathexam.space').searchParams.get('book'),key);
+      assert(titles[task-1],href);
+      tasks.push({task,url:href,title:titles[task-1]});
+    }
+    assert(tasks.length, 'Check symmetry routes for '+id);
+    book.files = uniq([...book.files,source,file]);
+    point.construction = {kind:'supplement', tasks, wholeDrawing:whole ? 'trainer-option' : null};
+  }
+}
 function audit() {
   const scripts = [...read('school/index.html').matchAll(/<script defer src="([^"?]+\.js)/g)].map(m => m[1]);
   // Use the same order as the workshop up to the first UI script.
@@ -105,19 +163,22 @@ function audit() {
     if (row.status === 'index-only') row.status = 'selected';
   }
   const practiceCode = read('school/topic-practice/course.js');
-  const fixedSteps = practiceCode.includes('state.round++;state.solved=0') && practiceCode.includes('=t.steps[i]');
   const nikolsky = 'С. М. Никольский, М. К. Потапов, Н. Н. Решетников, А. В. Шевкин';
   for (const g of [5,6,7,8,9,11]) {
     const senior = g === 11;
     const files = senior ? ['part1','part2','part3','part4','book'].map(f => 'school/nikolsky11/' + f + '.js')
       : ['school/merzlyak/grade' + g + '.js'];
+    const index = path.posix.dirname(files[0]) + '/index.html';
+    const scripts = [...read(index).matchAll(/<script defer src="([^"?]+)/g)].map(m => url(m[1],'/'+index).slice(1));
+    const controller = scripts.indexOf('school/topic-practice/course.js');
+    assert(controller > 0 && files.every(f => scripts.slice(0,controller).includes(f)),index);
     const source = load(files)[senior ? 'MathExamNikolsky' : 'MathExamMerzlyak'][g];
     const base = senior ? '/school/nikolsky11/' : '/school/merzlyak/#g' + g;
     const b = g === 8 ? books['source-64'] : book(senior ? 'nikolsky11-2022' : 'merzlyak' + g + '-2022',
       {card: g < 7 ? 'merzlyak' : null, grade: String(g), year: 2022, authors: source.authors || nikolsky,
         subject: g < 7 ? 'Математика' : senior ? 'Алгебра и начала анализа' : 'Алгебра'});
     Object.assign(b, {edition: source.edition || 'Просвещение, ISBN 978-5-09-101574-4', url: base,
-      toc: 'project-map', files});
+      toc: 'project-map', files:[...files,'school/topic-practice/course.js']});
     for (const t of source.topics) {
       const related = g === 8 && C.books.find(c => c.id === b.id).mapping.find(m => m.section === t.n);
       if (related) assert.equal(related.page, t.page);
@@ -126,7 +187,7 @@ function audit() {
         skills: uniq([related?.skill]), goal: t.steps.at(-1)[0], taskTypes: ['numeric'],
         explanation: !!t.idea, practice: t.steps.length, independent: 'third-step',
         help: t.steps.every(s => s[2] && s[3]) ? ['hint','explanation'] : [],
-        repeat: fixedSteps ? 'same-steps' : null, print: 'worksheet', related: related?.externalPath ? url(related.externalPath) : null,
+        repeat: repeatEvidence(practiceCode,t), print: 'worksheet', related: related?.externalPath ? url(related.externalPath) : null,
         board: related?.boardPath || null});
     }
   }
@@ -304,6 +365,8 @@ function audit() {
     }
   }
 
+  addConstructions(books);
+
   // Atlas lessons may cover several points, or serve different editions.
   const geometry = (id,authors,grade,year,level,dir,edition) => book(id,{
     subject:'Геометрия', authors, grade, year, level, edition, toc:'project-map', url:'/'+dir+'/',
@@ -445,16 +508,24 @@ function audit() {
     separate:separate.length,catalogue:catalogue.length},cards,separate,catalogue,search,books};
 }
 function summary(report) {
-  const result = {};
+  const result = {}, repeat = {}, constructions = [];
   for (const b of Object.values(report.books)) {
     if (!b.points.length && !b.numbers.length) continue;
     const counts = {points:b.points.length, numbers:b.numbers.length};
     for (const n of b.numbers) counts[n.status] = (counts[n.status] || 0) + 1;
     result[b.id] = counts;
+    for (const t of b.points) {
+      if (b.files.includes('school/topic-practice/course.js')) {
+        const status = t.repeat || 'unknown';
+        repeat[status] = (repeat[status] || 0) + 1;
+      }
+      if (t.construction) constructions.push({book:b.id,point:t.id,tasks:t.construction.tasks.length,
+        wholeDrawing:t.construction.wholeDrawing});
+    }
   }
-  return {summary:report.summary, editions:result, general:report.cards.filter(c => c.route === 'general').map(c => c.id)};
+  return {summary:report.summary, repeat, constructions, editions:result, general:report.cards.filter(c => c.route === 'general').map(c => c.id)};
 }
-module.exports = {audit,summary};
+module.exports = {audit,summary,repeatEvidence};
 if (require.main === module) {
   const report = audit(), key = process.argv[2];
   const result = key === '--summary' ? summary(report) : key ? report.books[key] : report;
