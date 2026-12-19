@@ -2786,19 +2786,19 @@
     "files": [
       {
         "path": "alg-roots/samostoyatelnaya.pdf",
-        "sha256": "fc5e4414a66b35c7d27a0c1f18b441aae311af94deda536b604a0e037456e510"
+        "sha256": "c6f719a6c253ba22cef01dd818d3ddb6f724634e4594c5258286953a2cb7b41a"
       },
       {
         "path": "alg-roots/samostoyatelnaya-otvety.pdf",
-        "sha256": "0247099b7a2360327b3139ed378d30d5d505fc1d20461a360b3b4d0b3b2f4e8b"
+        "sha256": "4772dd6600581508989baef8eb6d7ea08d18712d31047e4aa7f72dcb36f55662"
       },
       {
         "path": "alg-roots/kontrolnaya.pdf",
-        "sha256": "5df0531dda4909bcdc461225d8597b0e1dac71ea1125f4d59d00655c2ba30b6b"
+        "sha256": "46cafe744f6a19b131b8cac20440499e4da0a07b349485d172c90234afd531a9"
       },
       {
         "path": "alg-roots/kontrolnaya-otvety.pdf",
-        "sha256": "2fe89b83b8ab06efd8b301d1b170d7b6a9552a984794a8b1839037744a0bcc70"
+        "sha256": "83918ce56843d9acbb5108db22cbcafb4bd2bd2dcc4cdbe12b2f1c0762b05295"
       }
     ]
   },
