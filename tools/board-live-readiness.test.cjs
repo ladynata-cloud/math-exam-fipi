@@ -68,9 +68,10 @@ function fixture(t) {
       assert.equal(parallel, 4, 'all requests must start before the first response');
       assert.deepEqual(calls.map(request => request.url).sort(), Object.values(endpoints).sort());
     },
-    async failure(requireDurable = false) {
+    async failure(requireDurable = false, reason = null) {
       await assert.rejects(checkBoard({ fetchImpl, requireDurable }), error => {
         assert.ok(error instanceof Error);
+        if (reason) assert.match(error.message, reason);
         assert.ok(!String(error).includes(marker), 'error must not echo a response body');
         return true;
       });
@@ -191,4 +192,35 @@ test('a redirected 200 response with a valid page is not accepted', async t => {
   const f = fixture(t);
   f.overrides.page = headers => Object.defineProperty(new Response(page, { headers }), 'redirected', { value: true });
   await f.failure();
+});
+
+test('deployment lag identifies the missing public trainer, without dumping either response', async t => {
+  const f = fixture(t);
+  const old = structuredClone(manifest);
+  old.trainers = old.trainers.filter(row => row.trainerId !== 'praktika');
+  const previous = expectedMirrors(old);
+  assert.equal(previous.length, mirrors.length - 1);
+  f.data.registry = { schemaVersion: old.schemaVersion, trainers: previous, digest: expectedDigest(old) };
+  f.data.health.registryDigest = f.data.registry.digest;
+  f.data.health.registryEntryCount = previous.length;
+  await f.failure(false, new RegExp('На сайте ' + mirrors.length + ', на сервере ' + previous.length + '.*praktika'));
+});
+
+test('same-size catalogues with a different version identify the changed trainer', async t => {
+  const f = fixture(t);
+  f.data.registry.trainers.find(row => row.trainerId === 'praktika').version = '9.9.9';
+  await f.failure(false, /Различаются.*praktika/);
+});
+
+test('unrecognized response values are never used as diagnostic labels', async t => {
+  const f = fixture(t);
+  f.data.registry.trainers[0].trainerId = marker;
+  f.data.manifest.trainers.find(row => row.boardCompatibility === 'board-mirror').trainerId = marker + 'x';
+  await f.failure(false, /расходятся/);
+});
+
+test('null registry entries fail without a type error', async t => {
+  const f = fixture(t);
+  f.data.registry.trainers[0] = null;
+  await f.failure(false, /расходятся/);
 });
