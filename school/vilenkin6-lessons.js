@@ -219,9 +219,11 @@ function install(C,E){
  'project-budget':['percent-discount'],'project-garden':['scale-real','fraction-area','fraction-part'],'project-route':['mean-weighted','graph-speed']
  };
  for(const r of rows){const l=C.byId['v6f-'+r.key],u=units[r.point-1],i=u.ids.indexOf(l.id);l.next=u.ids[i+1]||units[r.point]?.ids[0]||'';l.related=(links[r.key]||[]).map(k=>'v6f-'+k);if(i)l.requires.unshift(u.ids[i-1]);}
- const p=C.pathById.vilenkin6;p.units=units;p.fullCourse=true;p.stages=units.map(u=>({title:(u.point<=44?'Пункт '+u.point+'. ':'')+u.title,ids:u.ids}));p.ids=units.flatMap(u=>u.ids);p.about='Подробный маршрут по двум частям Виленкина 2024: '+rows.length+' занятий, 44 пункта, проверки больших разделов и практические проекты. От наглядного смысла к самостоятельному решению.';
+ const topics=units.filter(u=>u.point<=44);
+ const summary=topics.reduce((count,u)=>count+u.ids.length,0)+' тематических занятий по '+topics.length+' пунктам, '+units[44].ids.length+' проверочных работ и '+units[45].ids.length+' проекта';
+ const p=C.pathById.vilenkin6;p.units=units;p.fullCourse=true;p.stages=units.map(u=>({title:(u.point<=44?'Пункт '+u.point+'. ':'')+u.title,ids:u.ids}));p.ids=units.flatMap(u=>u.ids);p.about='Годовой курс по двум частям учебника 2024 года. '+summary+'. В первой части отдельно разобраны выбранные номера.';
  p.diagnostic=['mean-calculate','percent-part','fraction-add','mixed-borrow','ratio-split','mixed-sign-add','equation-both','coordinates-read'].map(k=>'v6f-'+k);
- const b=C.books.find(b=>b.id==='vilenkin6');if(b){b.note='Подробные занятия по навыкам, моделям и типам задач; авторские упражнения. Индивидуальные решения каждого номера учебника не заявляются.';b.status=rows.length+' подробных занятий';}
+ const b=C.books.find(b=>b.id==='vilenkin6');if(b){b.note='Подробные занятия по навыкам, моделям и типам задач; авторские упражнения. Индивидуальные решения каждого номера учебника не заявляются.';b.status=summary;}
  return units;
 }
 const API={rows,install};if(typeof module!=='undefined'&&module.exports)module.exports=API;else{root.WorkshopV6Full=API;install(root.WorkshopCurriculum,root.WorkshopEditions);}
