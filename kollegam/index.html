@@ -3,33 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Бесплатные тренажёры по математике для учителей и репетиторов | MathExam</title>
-  <meta name="description" content="Три задания для урока математики и самостоятельная работа с ответами. Как дать ссылку ученикам, адаптировать тренажёр и указать автора при публикации копии.">
+  <title>Первый урок после каникул для 5–11 классов | MathExam</title>
+  <meta name="description" content="Короткие работы по математике, 21 разбор ученических ошибок и повторение через несколько дней. Ученикам — листы без ответов. Учителю — ключи и тренажёры.">
   <link rel="canonical" href="https://mathexam.space/kollegam/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="MathExam">
   <meta property="og:url" content="https://mathexam.space/kollegam/">
-  <meta property="og:title" content="Три задания для урока математики | MathExam">
-  <meta property="og:description" content="Скидка на клетчатом квадрате, внешний угол треугольника и корни на окружности. Бесплатно для учителей, репетиторов и учеников.">
-  <meta property="og:image" content="https://mathexam.space/kollegam/mathexam.png">
+  <meta property="og:title" content="Первый урок после каникул для 5–11 классов | MathExam">
+  <meta property="og:description" content="Короткие работы по математике, 21 разбор ученических ошибок и повторение через несколько дней. Ученикам — листы без ответов. Учителю — ключи и тренажёры.">
+  <meta property="og:image" content="https://mathexam.space/kollegam/pervyi-urok.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MathExam. Три задания для урока математики. Проценты, внешний угол, отбор корней.">
+  <meta property="og:image:alt" content="MathExam. Первый урок после каникул. Семь комплектов для 5–11 классов. У Ани и Ильи получилось ¼. Что спросить у каждого?">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Три задания для урока математики | MathExam">
-  <meta name="twitter:description" content="Скидка на клетчатом квадрате, внешний угол треугольника и корни на окружности. Бесплатно для учителей, репетиторов и учеников.">
-  <meta name="twitter:image" content="https://mathexam.space/kollegam/mathexam.png">
-  <meta name="twitter:image:alt" content="MathExam. Три задания для урока математики. Проценты, внешний угол, отбор корней.">
+  <meta name="twitter:title" content="Первый урок после каникул для 5–11 классов | MathExam">
+  <meta name="twitter:description" content="Короткие работы по математике, 21 разбор ученических ошибок и повторение через несколько дней. Ученикам — листы без ответов. Учителю — ключи и тренажёры.">
+  <meta name="twitter:image" content="https://mathexam.space/kollegam/pervyi-urok.png">
+  <meta name="twitter:image:alt" content="MathExam. Первый урок после каникул. Семь комплектов для 5–11 классов. У Ани и Ильи получилось ¼. Что спросить у каждого?">
   <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/kollegam/lessons.css">
   <style>
     :root { --ink:#15373b; --pen:#006456; --pen-dark:#00483d; --line:#cbded7; --muted:#415e61; --accent:#ae4927 }
     body { background:#f8f8f3; font:1.0625rem/1.5 "PT Sans","Segoe UI",Arial,sans-serif; overflow-wrap:anywhere }
     h1,h2,h3 { letter-spacing:-.025em; text-wrap:balance }
-    h1 { font-size:clamp(2rem,4.4vw,3.35rem); line-height:1.1; margin:.23em 0 }
+    h1 { font-size:clamp(2.15rem,4.7vw,3.85rem); line-height:1.1; margin:.23em 0 }
     .site-header { position:static }
-    .container { max-width:1032px }
+    .container { max-width:1152px }
     .site-nav a { font-weight:600 }
     .intro { padding:clamp(22px,4vw,46px) 0 24px }
     .eyebrow,.level { color:var(--pen); font-size:.84rem; font-weight:700; letter-spacing:.065em; text-transform:uppercase }
@@ -59,9 +60,9 @@
     .contact { background:#e6f2ec; padding:clamp(18px,3vw,28px); border-radius:14px }
     .contact p { max-width:72ch; margin-bottom:8px }
     .actions a { font-weight:700 }
-    details { margin:18px 0 32px; padding:8px 0; border-top:1px solid var(--line) }
-    summary { color:var(--pen); font-weight:700; padding:10px 0; cursor:pointer }
-    details p { max-width:70ch }
+    main > details { margin:18px 0 32px; padding:8px 0; border-top:1px solid var(--line) }
+    main > details summary { color:var(--pen); font-weight:700; padding:10px 0; cursor:pointer }
+    main > details p { max-width:70ch }
     [id] { scroll-margin-top:16px }
     @media(max-width:760px) {
       .examples,.terms { grid-template-columns:1fr; gap:14px }
@@ -91,28 +92,104 @@
     }
   </style>
 </head>
-<body>
+<body class="welcome">
+<a class="jump" href="#uroki">К выбору класса</a>
 <header class="site-header">
   <div class="container">
     <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">∑</span>MathExam</a>
     <nav class="site-nav" aria-label="Для учителя">
-      <a href="/pedagogam/">Учителям</a>
-      <a href="/trainers/">Каталог</a>
+      <a href="#uroki">Уроки</a>
+      <a href="/kollegam/oshibki/">Разбор ошибок</a>
+      <a href="/pedagogam/">Мастерская</a>
       <a href="#avtorstvo">Авторство</a>
-      <a href="/partners/">Партнёрам</a>
+      <a href="#contact-title">Написать</a>
     </nav>
   </div>
 </header>
 <main class="container">
-  <div class="intro">
-    <div class="eyebrow">Учителям и репетиторам</div>
-    <h1>Коллеги, пользуйтесь на здоровье!</h1>
-    <p class="lead">Я делаю тренажёры по математике для своих учеников. Буду рада, если они пригодятся и вашим ребятам. <strong>Все тренажёры бесплатны.</strong> Открывайте их на уроках, задавайте на дом и делитесь ссылками с коллегами.</p>
-    <div class="signature">
-      <img src="/lessons/natalya-alyabeva.webp" width="54" height="54" alt="">
-      <span><b>Наталья Михайловна Алябьева</b>Учитель математики, автор MathExam</span>
+  <div class="invitation">
+    <div class="intro">
+      <div class="eyebrow">Учителям математики · 5–11 классы</div>
+      <h1>Первый урок<br> после каникул</h1>
+      <p class="lead">Коллеги, предлагаю начать с трёх коротких задач. Посмотрим, как рассуждают ребята, разберём трудный шаг и через несколько дней дадим новую задачу.</p>
+      <div class="signature">
+        <img src="/lessons/natalya-alyabeva.webp" width="54" height="54" alt="">
+        <span><b>Наталья Михайловна Алябьева</b>Учитель математики, автор MathExam</span>
+      </div>
+      <div class="start-actions">
+        <a class="btn" href="#uroki">Выбрать класс ↓</a>
+        <a href="/kollegam/oshibki/">21 разбор ошибок →</a>
+      </div>
+      <p class="fine">Бесплатно, без регистрации. Можно менять под свой класс.</p>
     </div>
+    <section class="experiment" aria-labelledby="try">
+      <div class="experiment-top">
+        <span class="level">Вопрос коллеге</span>
+        <svg width="114" height="32" viewBox="0 0 114 32" aria-hidden="true">
+          <g fill="#b74932"><circle cx="14" cy="16" r="13"/><circle cx="43" cy="16" r="13"/></g>
+          <g fill="#276599"><circle cx="72" cy="16" r="13"/><circle cx="101" cy="16" r="13"/></g>
+          <g fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">
+            <text x="14" y="20">К₁</text><text x="43" y="20">К₂</text><text x="72" y="20">С₁</text><text x="101" y="20">С₂</text>
+          </g>
+        </svg>
+      </div>
+      <h2 id="try">У обоих получилось ¼. Дать одну и ту же подсказку?</h2>
+      <p>В мешке два красных и два синих шара. Наугад достают два шара подряд без возвращения. Какова вероятность, что оба красные?</p>
+      <p class="choose-note">Откройте по очереди обе записи и сравните вопросы.</p>
+      <details name="record">
+        <summary><span>Аня</span> ½ × ½ = ¼</summary>
+        <p><strong>«Первый красный уже на столе. Сколько шаров осталось в мешке и сколько среди них красных?»</strong></p>
+        <details class="proof">
+          <summary>Отложить один красный шар</summary>
+          <div class="sample-bag" aria-hidden="true"><span>К₁</span><strong>→</strong><span>К₂</span><span>С₁</span><span>С₂</span></div>
+          <p>Остался один красный шар из трёх. Во втором множителе теперь 1/3. Получаем 1/2 · 1/3 = 1/6.</p>
+        </details>
+      </details>
+      <details name="record">
+        <summary><span>Илья</span> КК, КС, СК, СС → ¼</summary>
+        <p><strong>«Сколькими способами можно достать два красных шара, а сколькими — сначала красный, потом синий?»</strong></p>
+        <details class="proof">
+          <summary>Показать пары по порядку</summary>
+          <dl class="pairs">
+            <dt>КК</dt><dd>К₁К₂ · К₂К₁</dd>
+            <dt>КС</dt><dd>К₁С₁ · К₁С₂ · К₂С₁ · К₂С₂</dd>
+            <dt>СК</dt><dd>С₁К₁ · С₁К₂ · С₂К₁ · С₂К₂</dd>
+            <dt>СС</dt><dd>С₁С₂ · С₂С₁</dd>
+          </dl>
+          <p>У четырёх цветовых записей разное число вариантов. Из 12 равновероятных пар с учётом порядка подходят 2. Получаем 1/6.</p>
+        </details>
+      </details>
+      <a class="next" href="/pedagogam/materialy/pervyi-hod-i-dokazatelstvo/?lesson=diagnosis">Провести этот разбор с классом →</a>
+    </section>
   </div>
+  <section class="kits" id="uroki" aria-labelledby="choose">
+    <div class="section-top">
+      <div>
+        <h2 id="choose">Выберите класс</h2>
+        <p>На первую работу отведите 10–15 минут. Выбирайте тему, которую уже проходили.</p>
+      </div>
+      <a class="bundle" href="/kollegam/uroki.zip" download>↓ Все 7 комплектов · ZIP</a>
+    </div>
+    <nav class="kits-list" aria-label="Готовые работы по классам">
+      <!-- grades -->
+      <a href="/kollegam/urok/5/"><span>5 класс</span><strong>Считаем бусины для мастерской</strong></a>
+      <a href="/kollegam/urok/6/"><span>6 класс</span><strong>Дроби на ленте</strong></a>
+      <a href="/kollegam/urok/7/"><span>7 класс</span><strong>Линейные уравнения и проверка корня</strong></a>
+      <a href="/kollegam/urok/8/"><span>8 класс</span><strong>Квадратные корни и знаки</strong></a>
+      <a href="/kollegam/urok/9/"><span>9 класс</span><strong>Проценты. Что принять за 100%?</strong></a>
+      <a href="/kollegam/urok/10/"><span>10 класс</span><strong>Вероятность. Как считать исходы</strong></a>
+      <a href="/kollegam/urok/11/"><span>11 класс</span><strong>Отбор корней на отрезке</strong></a>
+      <!-- /grades -->
+      <a class="all-topics" href="/pedagogam/raboty/"><span>Другие темы</span><strong>Выбрать работу по учебнику</strong></a>
+    </nav>
+    <p class="fine">В каждом комплекте — два листа для учеников, ключ с разбором для учителя и задания в Word. На сайте можно показать задачи по одной.</p>
+  </section>
+  <section class="more" aria-labelledby="more">
+    <div><h2 id="more">Что спросить, если ученик ошибся?</h2>
+      <p>Найдите похожую запись в библиотеке. Обсудите её с учеником, выберите короткое упражнение и проверьте, сможет ли он решить новую задачу сам.</p>
+    </div>
+    <a class="btn secondary" href="/kollegam/oshibki/">Открыть библиотеку →</a>
+  </section>
   <section aria-labelledby="samples">
     <h2 id="samples">Три задания для урока математики</h2>
     <div class="examples">
@@ -164,6 +241,16 @@
       <a href="/pedagogam/#materialy">Выбрать другие материалы для урока</a>
     </div>
   </section>
+  <section class="workbench" aria-labelledby="desk">
+    <h2 id="desk">Соберите свой урок</h2>
+    <div>
+      <a href="/pedagogam/raboty/"><strong>По учебнику</strong>Самостоятельные и контрольные в четырёх вариантах</a>
+      <a href="/praktika/domashka/"><strong>Домашняя работа</strong>Выберите задания для печати или отправки по ссылке</a>
+      <a href="/pedagogam/deepseek/#hint-lab"><strong>Своя подсказка</strong>Запишите вопрос и посмотрите, как его увидит ученик</a>
+      <a href="/pedagogam/50-trenazherov/"><strong>Изменить тренажёр</strong>Выберите образец для своего класса из пятидесяти примеров</a>
+    </div>
+    <a href="/trainers/">Все тренажёры</a> · <a href="/pedagogam/">Цифровая мастерская учителя</a> · <a href="/partners/">Партнёрам</a>
+  </section>
   <section class="terms" aria-label="Условия использования">
     <article>
       <h2>Если даёте ссылку</h2>
@@ -181,7 +268,7 @@
   </section>
   <section class="contact" aria-labelledby="contact-title">
     <h2 id="contact-title">Какой темы вам не хватает?</h2>
-    <p>Напишите, в каком классе вы работаете и на каком шаге ребята чаще всего останавливаются. Если уже пробовали тренажёр, мне очень интересно, что получилось и что стоит изменить.</p>
+    <p>Напишите, в каком классе вы работаете и на каком шаге ребята останавливаются. Если пробовали материалы, мне интересно, что вы взяли на урок и что изменили бы. Пожалуйста, без имён и личных данных учеников.</p>
     <div class="actions">
       <a href="https://vk.ru/ladynata3000" rel="noopener noreferrer">Написать во ВКонтакте</a>
       <a href="https://t.me/ladynata3000" rel="noopener noreferrer">В Telegram</a>
@@ -190,7 +277,7 @@
   </section>
   <details>
     <summary>Поделиться с коллегами</summary>
-    <p id="message">Коллеги, делюсь тремя бесплатными заданиями по математике. Можно показать скидку на квадрате из 100 клеток, разобрать внешний угол треугольника и потренироваться отбирать корни на окружности. К каждому заданию есть вопрос для обсуждения с классом. https://mathexam.space/kollegam/</p>
+    <p id="message">Коллеги, на MathExam есть бесплатные работы для 5–11 классов. Можно показать задачи на экране или распечатать, разобрать трудный шаг и через несколько дней дать новое задание. Ключи для учителя отдельно. https://mathexam.space/kollegam/</p>
     <div class="copy-tools" data-copy="message" data-button="Скопировать текст со ссылкой"></div>
   </details>
 </main>
