@@ -150,14 +150,31 @@ let cat='bank', order=[], pos=0, shuffle=false;
 let records={}, streak=0, answeredCur=false;
 let hintSessions={};
 const PROGRESS_KEY='mathExam.oge6.practice.v1';
+let savedPractice;
 function saveProgress(){
   if(window.OgeCourseSharedMode)return;
-  try{localStorage.setItem(PROGRESS_KEY,JSON.stringify({v:1,cat,order,pos,shuffle,records,streak}));}catch(e){}
+  try{
+    const raw=JSON.stringify({v:1,cat,order,pos,shuffle,records,streak});
+    localStorage.setItem(PROGRESS_KEY,raw);
+    savedPractice=raw;
+  }catch(e){}
 }
-function restoreProgress(){
+// The old status vocabulary stays intact for other readers of the v1 course key.
+// Only a checked main answer completes the task. A guide records the separate route.
+function restoredGuide(value){
+  if(!value||typeof value!=='object')return {};
+  return {guide:{
+    index:Number.isSafeInteger(value.index)&&value.index>=0?value.index:0,
+    mistakes:Number.isSafeInteger(value.mistakes)&&value.mistakes>=0?value.mistakes:0,
+    solved:value.solved===true
+  }};
+}
+function restoreProgress(merge=false){
   if(window.OgeCourseSharedMode)return false;
   try{
-    const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||'null');
+    const raw=localStorage.getItem(PROGRESS_KEY);
+    if(merge&&raw===savedPractice)return true;
+    const saved=JSON.parse(raw||'null');
     if(!saved||saved.v!==1||!CATS.some(c=>c[0]===saved.cat)||!Array.isArray(saved.order)||!saved.order.length)return false;
     const expected=TASKS.map((task,index)=>saved.cat==='all'||task.cat===saved.cat?index:null).filter(index=>index!==null);
     if(saved.order.length!==expected.length||new Set(saved.order).size!==expected.length||!saved.order.every(index=>expected.includes(index)))return false;
@@ -166,9 +183,32 @@ function restoreProgress(){
     if(saved.records&&typeof saved.records==='object')for(const [key,value] of Object.entries(saved.records)){
       if(!expected.includes(Number(key))||!value||!Number.isSafeInteger(value.wrongAttempts)||value.wrongAttempts<0)continue;
       if(value.status!==null&&!['solved-first','solved-retry','revealed','skipped'].includes(value.status))continue;
-      kept[key]={wrongAttempts:value.wrongAttempts,answerWasRevealed:value.answerWasRevealed===true,status:value.status,lastInput:String(value.lastInput||'').slice(0,128)};
+      kept[key]={wrongAttempts:value.wrongAttempts,answerWasRevealed:value.answerWasRevealed===true,status:value.status,lastInput:String(value.lastInput||'').slice(0,128),...restoredGuide(value.guide)};
     }
-    cat=saved.cat;order=saved.order;pos=saved.pos;shuffle=saved.shuffle===true;records=kept;streak=Number.isSafeInteger(saved.streak)&&saved.streak>=0?saved.streak:0;
+    const savedStreak=Number.isSafeInteger(saved.streak)&&saved.streak>=0?saved.streak:0;
+    if(merge){
+      // A second tab may have revealed the answer or started a guide since this one loaded.
+      // Keep local drafts and never reset a previously earned result on a revisit.
+      if(cat!==saved.cat||order.some((id,i)=>saved.order[i]!==id))return false;
+      for(const [id,fresh] of Object.entries(kept)){
+        const prior=records[id];
+        if(!prior){records[id]=fresh;continue;}
+        if(isIndependent(prior.status)||prior.status==='revealed')continue;
+        if(!fresh.guide&&!fresh.status&&fresh.wrongAttempts<=prior.wrongAttempts)continue;
+        const guide=prior.guide||fresh.guide;
+        records[id]={...fresh,lastInput:prior.lastInput??fresh.lastInput,
+          wrongAttempts:Math.max(prior.wrongAttempts,fresh.wrongAttempts)};
+        if(guide&&!isIndependent(fresh.status))records[id].guide={
+          index:Math.max(prior.guide?.index||0,fresh.guide?.index||0),
+          mistakes:Math.max(prior.guide?.mistakes||0,fresh.guide?.mistakes||0),
+          solved:!!(prior.guide?.solved||fresh.guide?.solved)
+        };
+      }
+      streak=savedStreak;
+      return true;
+    }
+    savedPractice=raw;
+    cat=saved.cat;order=saved.order;pos=saved.pos;shuffle=saved.shuffle===true;records=kept;streak=savedStreak;
     return true;
   }catch(e){return false;}
 }
@@ -178,11 +218,18 @@ function createRecord(){ return {wrongAttempts:0,answerWasRevealed:false,status:
 function applyTaskEvent(record,kind){
   const next={...record};
   let independentCredit=false, resetStreak=false;
-  if(kind==='wrong'){
+  if(kind==='guide'){
+    if(!isIndependent(next.status)&&next.status!=='revealed'){
+      next.guide=next.guide||{index:0,mistakes:0,solved:false};
+    }
+  }else if(kind==='wrong'){
     next.wrongAttempts++; resetStreak=true;
   }else if(kind==='correct'){
     if(!isIndependent(next.status)){
       if(next.answerWasRevealed || next.status==='revealed') next.status='revealed';
+      else if(next.guide){
+        next.guide={...next.guide,solved:true};next.status=null;resetStreak=true;
+      }
       else { next.status=next.wrongAttempts===0?'solved-first':'solved-retry'; independentCredit=true; }
     }
   }else if(kind==='reveal'){
@@ -190,17 +237,18 @@ function applyTaskEvent(record,kind){
     if(!isIndependent(next.status)) next.status='revealed';
   }else if(kind==='skip'){
     resetStreak=true;
-    if(!isIndependent(next.status)&&next.status!=='revealed') next.status='skipped';
+    if(!isIndependent(next.status)&&next.status!=='revealed'&&!next.guide?.solved) next.status='skipped';
   }else throw new Error('UNKNOWN_TASK_EVENT');
   return {record:next,independentCredit,resetStreak};
 }
 function summarizeRecords(taskOrder,taskRecords){
-  const result={first:0,retry:0,revealed:0,skipped:0,unseen:0,independent:0,total:taskOrder.length};
+  const result={first:0,retry:0,guided:0,revealed:0,skipped:0,unseen:0,independent:0,total:taskOrder.length};
   for(const gi of taskOrder){
     const status=taskRecords[gi]?.status;
     if(status==='solved-first') result.first++;
     else if(status==='solved-retry') result.retry++;
     else if(status==='revealed') result.revealed++;
+    else if(taskRecords[gi]?.guide?.solved) result.guided++;
     else if(status==='skipped') result.skipped++;
     else result.unseen++;
   }
@@ -209,6 +257,7 @@ function summarizeRecords(taskOrder,taskRecords){
 }
 function currentRecord(){ return records[order[pos]] || createRecord(); }
 function applyCurrent(kind){
+  restoreProgress(true); // Recheck assistance before granting credit.
   const result=applyTaskEvent(currentRecord(),kind);
   records[order[pos]]=result.record;
   if(result.resetStreak) streak=0;
@@ -252,7 +301,20 @@ function startSet(){
   pos=0;records={};hintSessions={};streak=0;saveProgress();buildChips();renderTask();
 }
 function catLabel(key){return (CATS.find(item=>item[0]===key)||['',''])[1];}
-function statusLabel(record){return STATUS_TEXT[record?.status]||'○ ещё не пройдено';}
+function statusLabel(record){
+  return STATUS_TEXT[record?.status]||(record?.guide?.solved?'◐ решено с опорой':record?.guide?'○ разбираем по шагам':'○ ещё не пройдено');
+}
+function trackGuide(mistake=false){
+  restoreProgress(true);
+  const session=hintSession();
+  const result=applyTaskEvent(currentRecord(),'guide');
+  if(!result.record.guide)return;
+  const guide=result.record.guide;
+  result.record.guide={...guide,index:Math.max(session.index,guide.index),mistakes:guide.mistakes+Number(mistake)};
+  records[order[pos]]=result.record;
+  saveProgress();
+  $('taskState').textContent=statusLabel(result.record);
+}
 function renderTask(){
   if(pos>=order.length){renderSummary();return;}
   answeredCur=false;
@@ -273,7 +335,7 @@ function renderTask(){
   input.addEventListener('keydown',event=>{if(event.key!=='Enter'||event.isComposing)return;event.preventDefault();if(event.repeat)return;answeredCur?next():check();});
   $('check').onclick=()=>answeredCur?next():check();$('reveal').onclick=reveal;
   $('skip').onclick=()=>{applyCurrent('skip');next();};
-  $('hintToggle').onclick=()=>{const open=$('hintPanel').hidden;hintSession().open=open;$('hintPanel').hidden=!open;$('hintToggle').setAttribute('aria-expanded',String(open));if(open)renderHint();};
+  $('hintToggle').onclick=()=>{const open=$('hintPanel').hidden;hintSession().open=open;$('hintPanel').hidden=!open;$('hintToggle').setAttribute('aria-expanded',String(open));if(open){trackGuide();renderHint();}};
   $('previous').disabled=pos===0;$('previous').onclick=()=>{if(pos>0){pos--;saveProgress();renderTask();}};
   $('stepHelpToggle').onclick=()=>{const state=hintStepState();state.labOpen=!state.labOpen;renderStepLab();};
   $('stepCheck').onclick=checkHintStep;
@@ -283,10 +345,20 @@ function renderTask(){
   if(hintSessions[order[pos]]?.open){$('hintPanel').hidden=false;$('hintToggle').setAttribute('aria-expanded','true');renderHint();}
 }
 function previewFraction(input,id){const parsed=parseInput(input.value);$(id).innerHTML=input.value.includes('/')&&parsed.ok?Task6Hints.format(parsed.value):'';}
-function hintSession(){const key=order[pos];return hintSessions[key]||(hintSessions[key]={plan:Task6Hints.plan(TASKS[key]),index:0,open:false,steps:{}});}
+function hintSession(){
+  const key=order[pos];
+  if(!hintSessions[key]){
+    const plan=Task6Hints.plan(TASKS[key]),index=currentRecord().guide?.index||0;
+    hintSessions[key]={plan,index:index<=plan.steps.length?index:0,open:false,steps:{}};
+  }
+  return hintSessions[key];
+}
 function hintStepState(){const session=hintSession();return session.steps[session.index]||(session.steps[session.index]={draft:'',feedback:'',valid:null,labOpen:false,lab:{},simpleOpen:false,exerciseOpen:false,miniDraft:'',miniFeedback:'',miniValid:null});}
 function renderHint(){
   const session=hintSession(),plan=session.plan,steps=$('hintSteps');steps.replaceChildren();
+  const note=document.createElement('p');note.className='hint';
+  note.textContent='Разбираем по шагам. Для самостоятельной проверки реши следующий пример без помощи.';
+  steps.appendChild(note);
   plan.steps.slice(0,session.index).forEach(step=>{
     const block=document.createElement('div');block.className='hint-accepted';
     const label=document.createElement('p');label.textContent=step.prompt;block.appendChild(label);
@@ -306,12 +378,45 @@ function renderHint(){
   $('stepPrompt').textContent=step.prompt;$('stepExpression').innerHTML=step.expressionHtml||'';$('stepNote').textContent=step.note||'';$('stepAnswer').parentElement.hidden=false;
   $('stepAnswer').setAttribute('aria-label',step.answerLabel||'Ответ на шаг');renderStepLab();
 }
+function stepAdvice(step,value){
+  const [a,b]=step.audit.args;
+  const fmt=([n,d])=>d===1n?String(n):n+'/'+d;
+  const x=fmt(a),y=b&&fmt(b);
+  if(step.kind==='lcm'){
+    if(value[0]%value[1]!==0n||value[0]/value[1]<=0n)return 'Знаменатель должен быть положительным целым числом. Подбери общее кратное '+x+' и '+y+'.';
+    const candidate=value[0]/value[1], divisor=[a[0],b[0]].find(d=>candidate%d!==0n);
+    if(divisor)return candidate+' не делится на '+divisor+' без остатка. Проверь кратные '+(a[0]>b[0]?x:y)+' по порядку.';
+    return candidate+' делится и на '+x+', и на '+y+'. Найди меньшее общее кратное.';
+  }
+  if(step.kind==='sub'&&a[1]===1n&&b[1]===1n){
+    if(eqFrac(value,b[0],1n))return 'Ты записал вычитаемое '+y+'. Из '+x+' вычти '+y+'.';
+    if(eqFrac(value,b[0]-a[0],1n))return 'Получилась разность в обратном порядке. Начни с '+x+' и вычти '+y+'.';
+    return 'Прибавь к своему ответу '+y+'. Должно получиться '+x+'.';
+  }
+  if(step.kind==='mul'&&a[1]===1n&&b[1]===1n&&step.answerLabel==='Числитель')return 'Для числителя умножь '+x+' на '+y+'. Введи только произведение.';
+  if(step.kind==='numerator')return 'Найди число над дробной чертой. Сохрани его знак и введи без знаменателя.';
+  if(step.kind==='gcd')return 'Проверь, делятся ли '+x+' и '+y+' на твоё число без остатка. Ищи наибольший общий делитель.';
+  if(step.kind==='pow')return 'Здесь основание '+x+', показатель '+y+'. Проверь, сколько раз нужно взять основание множителем.';
+  if(step.kind==='div')return 'Умножь свой результат на '+y+'. Должно получиться '+x+'.';
+  if(step.kind==='add')return 'Вычти из своего результата '+y+'. Должно получиться '+x+'.';
+  if(step.kind==='mul'&&a[0]!==0n)return 'Раздели свой результат на '+x+'. Должно получиться '+y+'.';
+  return 'Сверь действие с моделью. Нажми «Помочь с этим шагом?»';
+}
+function mainAdvice(task,value){
+  const plan=Task6Hints.plan(task),first=plan.steps[0];
+  if(task.mode==='numerator'&&eqFrac(value,...plan.final))return 'Ты нашёл значение дроби. В ответ впиши только числитель несократимой дроби.';
+  if(first?.kind==='lcm'){
+    const [[a],[b]]=first.audit.args;
+    return 'Приведи дроби к общему знаменателю. Какое наименьшее положительное число делится и на '+a+', и на '+b+'?';
+  }
+  return 'Проверь первое действие. '+first.prompt+' Открой пошаговую подсказку, чтобы увидеть его в выражении.';
+}
 function checkHintStep(){
   const session=hintSession(),step=session.plan.steps[session.index];if(!step)return;
   const input=$('stepAnswer'),parsed=parseInput(input.value),feedback=$('stepFeedback'),stepState=hintStepState();stepState.draft=input.value;
   if(!parsed.ok){feedback.textContent=FORMAT_MESSAGES[parsed.error];feedback.className='bad';stepState.feedback=feedback.textContent;stepState.valid=false;input.setAttribute('aria-invalid','true');return;}
-  if(!eqFrac(parsed.value,step.expected[0],step.expected[1])){feedback.textContent='Пока не сходится. Попробуй ещё раз или открой помощь с этим шагом.';feedback.className='bad';stepState.feedback=feedback.textContent;stepState.valid=false;input.setAttribute('aria-invalid','true');return;}
-  stepState.valid=true;stepState.feedback='Верно.';session.index++;renderHint();
+  if(!eqFrac(parsed.value,step.expected[0],step.expected[1])){trackGuide(true);feedback.textContent=stepAdvice(step,parsed.value);feedback.className='bad';stepState.feedback=feedback.textContent;stepState.valid=false;input.setAttribute('aria-invalid','true');return;}
+  stepState.valid=true;stepState.feedback='Верно.';session.index++;trackGuide();renderHint();
   if(session.index<session.plan.steps.length){$('stepAnswer').focus({preventScroll:true});$('stepFeedback').textContent='Верно. Этот шаг записан выше.';$('stepFeedback').className='ok';}
   else $('ans').focus({preventScroll:true});
 }
@@ -332,10 +437,11 @@ function check(){
     const result=applyCurrent('correct');
     if(isIndependent(before.status))showMessage('✓ Верно. Самостоятельный результат уже учтён; повтор не увеличивает серию.',true);
     else if(result.record.status==='revealed')showMessage('Верно, но ответ уже был показан — в самостоятельный результат не засчитывается.',false);
+    else if(result.record.guide?.solved)showMessage('✓ Верно. Решено с опорой. Попробуй следующий пример без помощи.',true);
     else showMessage('✓ Верно! '+(result.record.status==='solved-first'?'Самостоятельно с первой попытки.':'Самостоятельно после ошибок.'),true);
     finishAnswer();
   }else{
-    applyCurrent('wrong');showMessage('Пока неверно. Проверь знак, порядок действий и сокращение дроби.',false);input.setAttribute('aria-invalid','true');input.select();
+    applyCurrent('wrong');showMessage('Пока неверно. '+mainAdvice(task,parsed.value),false);input.setAttribute('aria-invalid','true');input.select();
   }
   renderStats();renderNavigation();$('taskState').textContent=statusLabel(currentRecord());
 }
@@ -359,9 +465,11 @@ function finishAnswer(){
 function next(){pos++;saveProgress();renderTask();}
 function renderStats(){
   const count=summarizeRecords(order,records);
-  $('counter').textContent='самостоятельно '+count.independent+' · ответ показан '+count.revealed+' · пропущено '+count.skipped+' · из '+count.total;
+  $('taskLegend').textContent='✓ с первой · ↻ после ошибок · ◐ с опорой · 👁 ответ показан · — пропущено · ○ ещё не пройдено';
+  $('counter').textContent='самостоятельно '+count.independent+' · с опорой '+count.guided+' · ответ показан '+count.revealed+' · пропущено '+count.skipped+' · из '+count.total;
   $('stats').innerHTML='<span>✓ самостоятельно с первой: <b class="state-first">'+count.first+'</b></span>'+
     '<span>↻ после ошибок: <b class="state-retry">'+count.retry+'</b></span>'+
+    '<span>◐ решено с опорой: <b>'+count.guided+'</b></span>'+
     '<span>👁 ответ показан: <b class="state-revealed">'+count.revealed+'</b></span>'+
     '<span>— пропущено: <b>'+count.skipped+'</b></span><span>○ ещё не пройдено: <b>'+count.unseen+'</b></span>'+
     '<span>серия подряд: <b>'+streak+'</b></span><button type="button" class="b-ghost" id="restart">Начать раздел заново</button>';
@@ -373,7 +481,7 @@ function renderNavigation(){
     const option=document.createElement('option');option.value=String(index);
     option.textContent='Задача '+(index+1)+' — '+statusLabel(records[gi]);select.appendChild(option);
     const dot=document.createElement('span'),status=records[gi]?.status;
-    dot.className='dot '+({'solved-first':'g','solved-retry':'y',revealed:'r',skipped:'s'}[status]||'')+(index===pos?' cur':'');
+    dot.className='dot '+({'solved-first':'g','solved-retry':'y',revealed:'r',skipped:'s'}[status]||(records[gi]?.guide?.solved?'y':''))+(index===pos?' cur':'');
     dots.appendChild(dot);
   });
   select.value=pos<order.length?String(pos):'';
@@ -382,7 +490,7 @@ function renderSummary(){
   const count=summarizeRecords(order,records);
   $('card').innerHTML='<div class="summary"><h2 id="taskHeading" tabindex="-1">Раздел завершён</h2>'+
     '<div class="bigscore">'+count.independent+' / '+count.total+'</div><p>Самостоятельно '+count.independent+' из '+count.total+'.</p>'+
-    '<p>✓ с первой: '+count.first+' · ↻ после ошибок: '+count.retry+' · 👁 ответ показан: '+count.revealed+' · — пропущено: '+count.skipped+' · ○ ещё не пройдено: '+count.unseen+'.</p>'+
+    '<p>✓ с первой: '+count.first+' · ↻ после ошибок: '+count.retry+' · ◐ с опорой: '+count.guided+' · 👁 ответ показан: '+count.revealed+' · — пропущено: '+count.skipped+' · ○ ещё не пройдено: '+count.unseen+'.</p>'+
     '<button type="button" class="b-primary" id="again">Повторить задания банка</button><p>Хочешь другие числа? Продолжай по одному действию:</p><p><a href="./drobi-oge-trainer.html#practice=fraction-mixed" target="_blank" rel="noopener">Ещё примеры с обычными дробями →</a></p><p><a href="./drobi-oge-trainer.html#practice=decimal-mixed" target="_blank" rel="noopener">Ещё примеры с десятичными дробями →</a></p></div>';
   $('again').onclick=startSet;renderStats();renderNavigation();$('taskHeading').focus();
 }
@@ -843,10 +951,69 @@ if(restoreProgress()){$('shuffle').checked=shuffle;buildChips();renderTask();}el
 
 <script data-inline-source="/assets/oge-wayfinding.js">
 /* The board/cabinet owns navigation inside its embedded trainer. */
-(function(){
+(function () {
   'use strict';
-  const nav=document.querySelector('nav.oge-wayfinding');
-  if(nav&&(window.self!==window.top||new URLSearchParams(location.search).get('board')==='1'))nav.hidden=true;
+  const nav = document.querySelector('nav.oge-wayfinding');
+  if (!nav) return;
+  if (window.self !== window.top || new URLSearchParams(location.search).get('board') === '1') {
+    nav.hidden = true;
+    return;
+  }
+
+  // Keep the six assessed items and their progress intact. The optional primer
+  // is outside #map, which the module replaces when marks change.
+  const path = (location.pathname || '').replace(/index\.html$/, '');
+  const percentStart = {
+    '/trainers/oge-basics/': ['#percentages .percent-card .actions', 'oge-basics'],
+    '/trainers/oge-basics/percentages/': ['header.card', 'oge-percent'],
+    '/trainers/oge-basics/percentages/percent-meaning.html': ['#view-home', 'oge-meaning']
+  }[path];
+  if (percentStart && /^https?:$/.test(location.protocol) && !window.MathExamBookEdition) {
+    const params = new URLSearchParams(location.search);
+    const parent = document.querySelector(percentStart[0]);
+    if (parent && !['board','learning','embed','embedded','groupLesson','room','exam','teacher'].some(k => params.has(k))
+        && !params.getAll('mode').includes('exam') && !parent.querySelector('[data-percent-intro]')) {
+      const intro = document.createElement('a');
+      intro.dataset.percentIntro = percentStart[1];
+      intro.href = '/trainers/prosto-procenty-6.html?from=' + percentStart[1];
+      intro.className = 'btn ' + (percentStart[1] === 'oge-basics' ? 'secondary' : 'ghost');
+      intro.textContent = 'Просто проценты с нуля';
+      if (percentStart[1] === 'oge-basics') parent.prepend(intro);
+      else {
+        const lead = document.createElement('p');
+        lead.append('Трудно представить 1%? ', intro);
+        if (percentStart[1] === 'oge-percent') parent.append(lead);
+        else parent.prepend(lead);
+      }
+    }
+  }
+
+  // This route is opened only by the graph example on the teacher's page.
+  if (location.pathname !== '/trainers/oge-task11-graphs-trainer.html' ||
+      location.search !== '?from=lessons' || location.protocol === 'file:') return;
+  const check = document.getElementById('m4-check');
+  const explanation = document.getElementById('m4-show');
+  const success = document.getElementById('m4-good');
+  const next = document.getElementById('m4-next');
+  if (!check || !explanation || !success || !next) return;
+  function showAfterAttempt() {
+    // The exercise reveals its explanation on an accepted wrong attempt and
+    // its success panel on a correct one. Empty or repeated choices do neither.
+    if (explanation.hidden && !success.classList.contains('show')) return;
+    const link = document.createElement('a');
+    link.className = 'btn btn-ghost';
+    link.href = '/lessons/#contact-graphs';
+    link.rel = 'noreferrer';
+    link.textContent = 'Обсудить графики ОГЭ с Натальей Михайловной';
+    next.after(link);
+    // The local-copy button serializes the live document in its click handler.
+    document.getElementById('dl-html').addEventListener('click', () => {
+      link.remove();
+      window.setTimeout(() => next.after(link), 0);
+    }, {capture: true});
+    check.removeEventListener('click', showAfterAttempt);
+  }
+  check.addEventListener('click', showAfterAttempt);
 })();
 
 </script>
@@ -961,6 +1128,7 @@ if(restoreProgress()){$('shuffle').checked=shuffle;buildChips();renderTask();}el
         wrongAttempts:record.wrongAttempts,
         answerWasRevealed:record.answerWasRevealed===true,
         status,
+        ...(typeof restoredGuide==='function'?restoredGuide(record.guide):{}),
         lastInput:typeof record.lastInput==='string'?record.lastInput.slice(0,128):'',
       };
     }
