@@ -51,6 +51,27 @@
     let last = null;
     let draft = null;
     let solved = false;
+    // В другой вкладке могли открыть помощь или проверить ответ уже после
+    // загрузки этой формы. Обновляем сведения до ввода черновика и до проверки.
+    function readAttempt() {
+      try {
+        const saved = localStorage.getItem(key);
+        const attempt = JSON.parse(localStorage.getItem(attemptKey));
+        // Старый флаг объединял ошибку и открытую подсказку. Не повышаем
+        // такие результаты до самостоятельных при работе с прежними данными.
+        if (attempt?.helped === true) helped = true;
+        if (typeof attempt?.last?.value === 'string') {
+          last = {value:attempt.last.value.slice(0,70), mode:attempt.last.mode};
+          if (last.mode === 'assisted') helped = true;
+        }
+        if (!solved && ((saved !== null && PetersonMath.equal(saved,question.answer))
+          || (last && PetersonMath.equal(last.value,question.answer)))) {
+          solved = true;
+          markSolved(id);
+        }
+        return {saved, draft:typeof attempt?.draft === 'string' ? attempt.draft.slice(0,70) : null};
+      } catch { return null; } // Локальное состояние работает и без хранилища.
+    }
     function persist() {
       try { localStorage.setItem(attemptKey, JSON.stringify({helped, last, draft})); } catch { /* Optional. */ }
     }
@@ -71,34 +92,29 @@
         : 'Запись пока не распознана. Введи число, десятичную дробь или дробь в виде a/b. Попытка не потрачена.'));
       input.setAttribute('aria-invalid','true');
     }
-    try {
-      const saved = localStorage.getItem(key);
-      const attempt = JSON.parse(localStorage.getItem(attemptKey));
-      // Старый флаг объединял ошибку и открытую подсказку. Сохраняем
-      // известную отметку помощи, не повышая прежний результат до самостоятельного.
-      helped = attempt?.helped === true;
-      solved = saved !== null && PetersonMath.equal(saved, question.answer);
-      if (typeof attempt?.draft === 'string') draft = attempt.draft.slice(0,70);
-      if (attempt?.last && typeof attempt.last.value === 'string') {
-        last = {value:attempt.last.value.slice(0,70), mode:attempt.last.mode};
-        input.value = last.value;
-        if (PetersonMath.equal(input.value, question.answer)) showCorrect(last.mode);
-        else showError();
-      } else if (solved) {
-        input.value = saved;
-        showCorrect();
-      }
-      if (draft !== null) {
-        input.value = draft;
-        input.removeAttribute('aria-invalid');
-        feedback.textContent = '';
-      }
-    } catch { /* Interactive checks also work with browser storage disabled. */ }
-    if (solved) markSolved(id);
+    const stored = readAttempt();
+    if (last) {
+      input.value = last.value;
+      if (PetersonMath.equal(input.value, question.answer)) showCorrect(last.mode);
+      else showError();
+    } else if (solved) {
+      input.value = stored.saved;
+      showCorrect();
+    }
+    if (typeof stored?.draft === 'string') {
+      draft = input.value = stored.draft;
+      input.removeAttribute('aria-invalid');
+      feedback.textContent = '';
+    }
     hint.addEventListener('toggle', () => {
-      if (hint.open) { helped = true; persist(); }
+      if (!hint.open) return;
+      const latest = readAttempt();
+      if (latest) draft = latest.draft;
+      helped = true;
+      persist();
     });
     input.addEventListener('input', () => {
+      readAttempt();
       feedback.textContent='';
       input.removeAttribute('aria-invalid');
       draft = input.value;
@@ -106,6 +122,7 @@
     });
     form.addEventListener('submit', event => {
       event.preventDefault();
+      readAttempt();
       const value = input.value.trim();
       if (!PetersonMath.parse(value)) {
         draft = input.value;

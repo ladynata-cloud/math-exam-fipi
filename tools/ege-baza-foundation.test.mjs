@@ -19,6 +19,23 @@ const oracle={
 assert.equal(SKILLS.length,6);assert.equal(TASKS.length,60);
 assert.equal(new Set(TASKS.map(t=>t.id)).size,60);
 assert.equal(new Set(TASKS.map(t=>t.text)).size,60,'Disjoint task wording across the four pools');
+// Worked examples have independent numbers. Check the calculation printed in
+// the lesson and guard against reusing an answer from the same skill bank.
+for(const [id,expression,result] of [
+ ['decimal','0,70 − 0,18 = ',(70-18)/100],
+ ['decimal','2/5 = 2 : 5 = ',2/5],
+ ['division','5,6 : 0,4 = 56 : 4 = ',56/4],
+ ['percent','320 · 20 : 100 = ',320/5],
+ ['percent','Тогда 100% равны ',36*100/15],
+ ['percent','16 : 80 · 100 = ',16*100/80],
+ ['change','1400 · 0,85 = ',1400-1400*15/100],
+ ['change','520 : 0,8 = ',520*100/80],
+ ['change','1100 · 1,1 · 0,9 = ',1100*110*90/10000]
+]){
+ const lesson=SKILLS.find(skill=>skill.id===id).lesson.join(' ');
+ assert.ok(lesson.includes(expression+String(result).replace('.',',')),expression);
+ assert.ok(!oracle[id].includes(result),id+' example answer must differ from assessed examples');
+}
 for(const s of SKILLS){
  const ts=TASKS.filter(t=>t.skill===s.id);assert.equal(ts.length,10);
  ts.forEach((t,i)=>{assert.ok(Math.abs(t.answer-oracle[s.id][i])<1e-9,t.id);assert.ok(t.solution.length>5,t.id+' explanation');if(t.phase==='practice')assert.ok(t.hint.length>5,t.id+' hint');});

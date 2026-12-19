@@ -21,12 +21,61 @@ const server = createServer((req,res)=>{
   res.writeHead(200,{'content-type':media[path.extname(file)]||'application/octet-stream'});
   fs.createReadStream(file).pipe(res);
 });
+async function verifyTwoTabs(browser,origin) {
+  const context=await browser.newContext({viewport:{width:390,height:844}});
+  try {
+    const [a,b]=await Promise.all([context.newPage(),context.newPage()]);
+    const open=grade=>Promise.all([a,b].map(async page=>{
+      await page.goto(origin+'/school/nelin/?grade='+grade+'#unit-1-check');
+      await page.locator('#unit-1-transfer').waitFor();
+    }));
+    const attempt=(grade,which)=>'mathexam.nelin.v1.'+grade+'.unit-1-'+which+'.attempt';
+    const read=key=>b.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+    const field=(page,which)=>page.locator('#unit-1-'+which);
+    const reveal=async grade=>{
+      await a.locator('#unit-1-check .hint summary').click();
+      await a.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.helped===true,attempt(grade,'transfer'));
+    };
+    await open(10);
+    // A helps before B starts typing. The input event must retain this evidence.
+    const key=attempt(10,'transfer');
+    await reveal(10);
+    await field(b,'transfer').fill('5');
+    assert.equal((await read(key)).helped,true);
+    await field(b,'transfer').press('Enter');
+    assert.match(await b.locator('#unit-1-check .feedback').innerText(),/^Верно после помощи\./);
+    assert.deepEqual(await read(key),{helped:true,last:{value:'5',mode:'assisted'},draft:null});
+    // A submits an error before B types the correction.
+    await field(a,0).fill('999');await field(a,0).press('Enter');
+    await field(b,0).fill('1');
+    assert.equal((await read(attempt(10,0))).last.value,'999');
+    await field(b,0).press('Enter');
+    assert.equal((await read(attempt(10,0))).last.mode,'corrected');
+    // A succeeds after B has typed. B cannot claim a second first attempt.
+    await field(b,1).fill('3');
+    await field(a,1).fill('3');await field(a,1).press('Enter');
+    assert.equal((await read(attempt(10,1))).last.mode,'independent');
+    await field(b,1).press('Enter');
+    assert.equal((await read(attempt(10,1))).last.mode,'repeat');
+    // A opens help after B types. Preserve B's draft and check again at submit.
+    await open(11);
+    await field(b,'transfer').fill('4');
+    await reveal(11);
+    assert.equal((await read(attempt(11,'transfer'))).draft,'4');
+    await field(b,'transfer').press('Enter');
+    assert.equal((await read(attempt(11,'transfer'))).last.mode,'assisted');
+    await b.reload();
+    assert.match(await b.locator('#unit-1-check .feedback').innerText(),/^Верно после помощи\./);
+    console.log('NELIN_TWO_TABS_OK 390 help before typing, correction, repeat, help before submission, draft and reload');
+  } finally {await context.close();}
+}
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const origin='http://127.0.0.1:'+server.address().port;
   let browser;
   try {
     browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined});
+    await verifyTwoTabs(browser,origin);
     for (const width of [360,1280]) {
       const context=await browser.newContext({viewport:{width,height:850}});
       const page=await context.newPage();

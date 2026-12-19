@@ -31,6 +31,15 @@ eq(facts('parallel-planes',{h:0}).distinct,false);near(facts('parallel-planes',{
 for(const mode of [0,1]){const d=data('polyhedra',{mode,t:.5});ok(d.facts.section.length>=3);for(const q of d.facts.section)near(q[2],2);if(mode===0)eq(d.facts.section.length,3);else eq(d.facts.section.length,4);}
 for(const [t,count]of [[0,1],[.5,3],[1,3],[1.5,6],[2,3],[2.5,3],[3,1]]){const d=data('sections',{t,a:1,b:1});eq(d.facts.count,count);for(const q of d.facts.section){near(q[0]+q[1]+q[2],t);ok(q.every(x=>x>=-1e-8&&x<=1+1e-8));}}
 for(const [a,b]of [[.5,1.5],[1.5,.5],[1,1]]){const d=data('sections',{t:1.5,a,b});for(const name of ['P','Q','R'])near(dot(d.facts.plane.n,d.model.points[name]),1.5);for(const q of d.facts.section)near(dot(d.facts.plane.n,q),1.5);}
+// On [0,1]³ the extrema of x+y/a+z/b occur at the two opposite vertices.
+for(let i=5;i<=15;i++)for(let j=5;j<=15;j++)for(let k=0;k<=30;k++){
+ const a=i/10,b=j/10,t=k/10,d=data('sections',{a,b,t}),max=1+1/a+1/b;
+ const empty=t>max+1e-8,point=t===0||Math.abs(t-max)<1e-8;
+ eq(d.facts.count===0,empty);eq(d.facts.count===1,point);
+ eq(d.summary.includes('не пересекает куб'),empty);
+ eq(d.summary.includes('касается куба в одной вершине'),point);
+ if(!t){ok(d.summary.includes('предельное положение'));ok(!d.summary.includes('неколлинеарными'));}
+}
 eq(facts('perpendicular',{t:0}).perpendicular,true);eq(facts('perpendicular',{t:1}).perpendicular,false);near(facts('perpendicular',{t:1}).dotA,0);near(facts('perpendicular',{t:1}).dotB,3);
 near(facts('projection',{t:3}).slant,5);near(facts('projection',{t:0}).angle,90);ok(facts('projection',{t:2}).angle>facts('projection',{t:4}).angle);near(facts('projection',{t:7}).dot,0);
 near(facts('dihedral',{a:120,t:0}).oblique,120);ok(facts('dihedral',{a:120,t:3}).oblique<120);near(facts('dihedral',{a:120,t:3}).linear,120);
