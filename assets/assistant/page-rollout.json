@@ -3211,9 +3211,10 @@
       "sourceSha": "1141ab9a58b19d20c60d9cdf249b26691d4c856c"
     },
     "trainers/oge-task6-fractions.html": {
-      "beforeSha256": "39b0cb433507e6f4a411825516b766a9dde02296edf4ebfeb672b0acbec34ea4",
-      "afterSha256": "92c28b210123e6151fab96b6845ac8605e23ccee677d585a2a60e3acecb7e4cf",
-      "placement": "before-head-close"
+      "beforeSha256": "c2ef28b93e6dfbe0cdf7584798761bebd675c216178008cfaa68e5c49afb8dd2",
+      "afterSha256": "6f3648a70d491fa7c8a8bf485ff0d053ffe34444b32f47562284d0b3fafaa757",
+      "placement": "before-head-close",
+      "sourceSha": "273b425ccf5e2282b08afa6a0b1ccecdf819fc4b"
     },
     "trainers/oge-task7-number-line.html": {
       "beforeSha256": "7c4a2788375da7da39d111cda59458268c995c4cba98b4364f378c816886ae07",
@@ -3300,9 +3301,10 @@
       "placement": "before-head-close"
     },
     "trainers/trenazher-mcko-linejka-progress.html": {
-      "beforeSha256": "5da322f7b08bdd2bfcd343ee834304e0ddbbb5afce5cf80628e8ba5d17024ce5",
-      "afterSha256": "1906ed4631a43a1b6f47c15ace39d90307dc7c63fd8606feffdb87bcc0b2f6d1",
-      "placement": "before-head-close"
+      "beforeSha256": "d4c4325c4f65bff40c67d76fcce06c460dcc36c27f5505f557f1ebdee703dc49",
+      "afterSha256": "ef33db2828d66ac8559bb8da54b5aaab3616045f518b2d4edb33b102e861d54d",
+      "placement": "before-head-close",
+      "sourceSha": "273b425ccf5e2282b08afa6a0b1ccecdf819fc4b"
     },
     "trainers/turing-trainer-modular-v3.html": {
       "beforeSha256": "858c58f6987d8444d471c3d139d4736d43d98c62087aea86fb6652a9418be7ac",
@@ -9319,6 +9321,36 @@
         "placement": "before-head-close"
       },
       "reason": "Integrate reviewed practice and update the answer checkers in the MathExam release.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "273b425ccf5e2282b08afa6a0b1ccecdf819fc4b",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "trainers/oge-task6-fractions.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "39b0cb433507e6f4a411825516b766a9dde02296edf4ebfeb672b0acbec34ea4",
+        "afterSha256": "92c28b210123e6151fab96b6845ac8605e23ccee677d585a2a60e3acecb7e4cf",
+        "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "273b425ccf5e2282b08afa6a0b1ccecdf819fc4b",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "trainers/trenazher-mcko-linejka-progress.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "5da322f7b08bdd2bfcd343ee834304e0ddbbb5afce5cf80628e8ba5d17024ce5",
+        "afterSha256": "1906ed4631a43a1b6f47c15ace39d90307dc7c63fd8606feffdb87bcc0b2f6d1",
+        "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
     }
   ],
