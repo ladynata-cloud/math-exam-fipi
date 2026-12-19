@@ -326,6 +326,18 @@ for(const lesson of lessons.values()){
     for(const [i,q] of data.questions.entries()){
       assert(Math.abs(q.answer-expected[i])<1e-9,lesson.id+' form '+i+' sample '+s);
       assert(q.calculation.length>=2 && q.error.length>13,lesson.id+' '+i+' '+q.calculation);
+      if(lesson.id==='113-4'&&i===2){
+        const [city,other]=data.rows;
+        const initial=city[1]+other[1], end=city[2]+other[2], change=end-initial;
+        const cue=(value,attempt=1)=>q.coach({value,attempt,is:n=>Math.abs(value-n)<=0.00000051});
+        assert.match(cue(change),/в тысячах человек/);
+        assert.match(cue(change,2),new RegExp(city[1]+' .* '+other[1]));
+        assert.match(cue(change/initial),/долю изменения/);
+        assert.match(cue(change/initial,2),/Умножь.*100/);
+        assert.match(cue(100*change/end),/в знаменателе.*2006/i);
+        assert.match(cue(100*end/initial),/исходные 100%/);
+        assert.match(cue(-100*change/initial),/знак изменения/);
+      }
       if(q.mistakes){
         const [[wrong,diagnosis]]=q.mistakes;
         assert(Number.isFinite(wrong)&&Math.abs(wrong-q.answer)>0.00001&&diagnosis.length>13,lesson.id+' diagnosis '+s);
@@ -348,6 +360,28 @@ function page(id,saved){
 function input(w,selector,value){const el=w.document.querySelector(selector);el.value=value;el.dispatchEvent(new w.Event('input',{bubbles:true}));}
 function submit(w){w.document.querySelector('form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));}
 function action(w,name){w.document.querySelector('[data-action='+name+']').click();}
+// §4, Екатеринбург и Казань. Не переносим разбор ответа в проверку.
+{
+ const id='113-4',key='math:tyurin-stats:v1:'+id;
+ const record={id,variant:21,stage:'learn',model:0,results:[],draft:'',attempts:0,hint:0,feedback:''};
+ let w=page(id,JSON.stringify(record)).window;
+ action(w,'practice');
+ const feedback=()=>w.document.querySelector('#feedback').textContent;
+ input(w,'#answer','23');submit(w);assert.match(feedback(),/в тысячах человек/);
+ const saved=w.localStorage.getItem(key);w.close();
+ w=page(id,saved).window;
+ assert.match(feedback(),/в тысячах человек/);
+ input(w,'#answer','23/2398');submit(w);assert.match(feedback(),/Доля.*100/);
+ input(w,'#answer','2300/2398');submit(w);assert.match(feedback(),/после исправления/);
+ w.close();
+ const check={...record,stage:'check',results:['first','first']};
+ w=page(id,JSON.stringify(check)).window;
+ const data=lessons.get(id).make(1+(record.variant+5)%11),[a,b]=data.rows;
+ input(w,'#answer',String(a[2]+b[2]-a[1]-b[1]));submit(w);
+ assert(!feedback().includes('в тысячах человек'));
+ assert.equal(JSON.parse(w.localStorage.getItem(key)).feedback,'wrong');
+ w.close();
+}
 for(const l of lessons.values()){
  const shortCycle=['113-67','114-23'].includes(l.id);
  // The first compatible new variant (6) has the same question order

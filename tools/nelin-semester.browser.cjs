@@ -78,10 +78,41 @@ const server = createServer((req,res)=>{
           assert.equal(await form.locator('input').inputValue(),'999');
           assert.equal(await form.locator('input').getAttribute('aria-invalid'),'true');
           await form.locator('input').fill(answer);await form.locator('button').click();
-          assert.match(await form.locator('.feedback').innerText(), /после помощи/);
+          assert.match(await form.locator('.feedback').innerText(), /^Верно после исправления\./);
+          await page.reload();
+          assert.match(await form.locator('.feedback').innerText(), /^Верно после исправления\./);
+          await form.locator('.hint summary').click();
+          await form.locator('.hint p').waitFor();
+          await form.locator('.hint summary').click();
+          await form.locator('input').fill('999');
+          await form.locator('button').click();
+          await page.reload();
+          await form.locator('input').fill(answer);
+          await form.locator('button').click();
+          assert.match(await form.locator('.feedback').innerText(), /^Верно после помощи\./);
           const next=transferAnswers[1][0];
           if(section!==next) await page.goto(origin+'/school/nelin/?grade='+grade+'#unit-'+next);
         }
+        // The first task has not been solved in transfer mode. Making a
+        // mistake on new data must not silently count as opening the hint.
+        await page.goto(origin+'/school/nelin/?grade='+grade+'#unit-1-check');
+        const panel=page.locator('#unit-1-check'), field=panel.locator('input');
+        const wrong=grade===10?'4':'3', right=grade===10?'5':'4';
+        await field.fill(wrong);await field.press('Enter');
+        await page.reload();
+        assert.equal(await field.inputValue(),wrong);
+        await field.fill(right);await field.press('Enter');
+        assert.match(await panel.locator('.feedback').innerText(),/^Верно после исправления\./);
+        // Existing records used one flag for both opening help and an error.
+        const oldKey='mathexam.nelin.v1.'+grade+'.unit-1-transfer.attempt';
+        const raw=JSON.stringify({helped:true,last:{value:wrong},draft:null});
+        await page.evaluate(([key,record])=>localStorage.setItem(key,record),[oldKey,raw]);
+        await page.reload();
+        assert.equal(await field.inputValue(),wrong);
+        assert.equal(await page.evaluate(k=>localStorage.getItem(k),oldKey),raw);
+        assert.match(await page.locator('#unit-1 > summary small').innerText(),/Решено 3 из 3/);
+        await field.fill(right);await field.press('Enter');
+        assert.match(await panel.locator('.feedback').innerText(),/^Верно после помощи\./);
         await page.goto(origin+'/school/nelin/?grade='+grade+'#unit-16');
         const saved=page.locator('#unit-16-1');await saved.waitFor();
         assert(await page.locator('#unit-16').evaluate(n=>n.open));

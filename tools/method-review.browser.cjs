@@ -149,6 +149,35 @@ async function run(browser,width){
   await page.locator('#firstTime').blur();
   await guess('first',/Оба тратят/);
   await guess('equal',/одинаковую часть/);
+  // Distinct starts, the same full set of grade skills, and accurate
+  // destinations at every printed point of the 2013 index.
+  let previousIds;
+  for(const [part,firstSkill] of [['101','m7f-common-factor'],['102','sec-powers'],['103','sec-line']]){
+    await go('/school/index.html#book/source-'+part);
+    const start=page.locator('[data-part-start]');
+    await start.waitFor();
+    assert.match(await start.innerText(),/Соответствие номерам учебника пока не проверено/);
+    const first=start.locator('[data-cmd=learn]').first();
+    assert.equal(await first.getAttribute('data-value'),firstSkill);
+    const ids=await page.locator('#main .skill-row [data-cmd=learn]').evaluateAll(items=>items.map(e=>e.dataset.value).sort());
+    assert.equal(new Set(ids).size,38);
+    if(previousIds)assert.deepEqual(ids,previousIds);
+    previousIds=ids;
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,part);
+    await first.click();await page.locator('#answer').waitFor();
+    assert.equal(new URL(page.url()).hash,'#lesson/'+firstSkill);
+    await page.goBack();await start.waitFor();
+  }
+  await go('/school/index.html#book/source-78');
+  await page.locator('[data-practice-origin]').first().waitFor();
+  const sources=await page.locator('[data-practice-origin]').allTextContents();
+  assert.equal(sources.length,43);
+  assert.equal(sources.filter(x=>x.includes('Макарычев')).length,39);
+  assert.match(sources[30],/Тюрин.*пункт 19/);
+  assert.match(sources[39],/Тюрин.*пункт 5/);
+  assert.match(sources[40],/Виленкин.*диаграмм/);
+  assert.match(sources[42],/Тюрин.*пункт 15/);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   assert.deepEqual(errors,[]);await page.close();
   console.log('PASS method review',width);
 }

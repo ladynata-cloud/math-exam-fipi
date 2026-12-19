@@ -42,7 +42,8 @@
  function startWorkshop(S){
  main.dataset.workshopBoot='ready';
  var C=window.WorkshopCurriculum,M=window.WorkshopMath,ids=C.lessons.map(function(l){return l.id;}),V5Q=window.Vilenkin5Quality;
- var boardFrame=document.body.hasAttribute('data-vilenkin5-board')||window.self!==window.top&&(/^(?:#lesson\/(?:m9|v[56]f-)|#(?:m9-check|m9-unit|v[56]-unit)\/|#course\/(?:makarychev9|vilenkin[56])$)/.test(location.hash)||['makarychev9','vilenkin5','vilenkin6'].includes(new URLSearchParams(location.search).get('course')));
+ var m7Frame=window.self!==window.top&&(C.byId[location.hash.split('/')[1]]?.m7Course||location.hash==='#course/makarychev7-start'||new URLSearchParams(location.search).get('course')==='makarychev7-start');
+ var boardFrame=m7Frame||document.body.hasAttribute('data-vilenkin5-board')||window.self!==window.top&&(/^(?:#lesson\/(?:m9|v[56]f-)|#(?:m9-check|m9-unit|v[56]-unit)\/|#course\/(?:makarychev9|vilenkin[56])$)/.test(location.hash)||['makarychev9','vilenkin5','vilenkin6'].includes(new URLSearchParams(location.search).get('course')));
  var restored=boardFrame?{state:S.blank(),warning:''}:S.load(localStorage,ids,M),state=restored.state,blocked=restored.blocked||false,session=null,returns=[],filter='',area='',teacher=S.teacherBlank(),filePurpose='',activeGroup='',assignmentCode='',flash='',teacherBlocked=false,lastDiagnostic=null;
  // A bounded history must not freeze practice at one seed after 3000 answers.
  // Remember the last practice seed before opening the lesson's explanation.
@@ -130,11 +131,16 @@
  function hasVilenkinSession(){
   return session&&isVilenkin(session.id)||returns.some(function(parent){return isVilenkin(parent.id);});
  }
- function forgetVilenkinSession(){if(hasVilenkinSession()){session=null;returns=[];}}
+ function forgetPersonalSession(){if(hasVilenkinSession()||C.byId[session?.id]?.m7Course||returns.some(function(parent){return C.byId[parent.id]?.m7Course;})){session=null;returns=[];}}
  function canUsePersonalVilenkin(){return window.self===window.top&&!boardFrame&&!state.assignment&&!returns.length;}
  function personalVilenkin(){return canUsePersonalVilenkin()&&session&&isVilenkin(session.id)&&!session.diagnostic;}
+ function personalM7(){
+  return !boardFrame&&window.self===window.top&&!state.assignment&&!returns.length&&session&&
+   C.byId[session.id]?.m7Course&&session.mode==='learn'&&!session.diagnostic;
+ }
  function saveLesson(){
   clearTimeout(draftTimer);
+  if(personalM7()&&S.checkpointM7){S.checkpointM7(state,session);session.dirtyInput=false;}
   if(V5Q&&session&&C.byId[session.id]?.v5Course)V5Q.checkpoint(session);
   if(personalVilenkin()){
    S.checkpointVilenkin(state,session);
@@ -440,6 +446,37 @@
   if(!target)return false;
   target.focus({preventScroll:true});target.scrollIntoView({block:'center'});return true;
  }
+ // Printed page numbers belong to the index. Identify the actual
+ // destination next to the practice link, including cross-edition routes.
+ function practiceOrigin(book,point){
+  if(book.id!=='source-78')return '';
+  const path=point.externalPath||'';
+  const stats=path.match(/tyurin-statistics\/index\.html#lesson\/113-(\d+)$/);
+  let name;
+  if(stats)name='Тюрин и соавторы, 7–9 классы, 2011 · пункт '+stats[1];
+  else if(path.includes('v5f-chart-read'))name='Виленкин и соавторы, 5 класс · чтение диаграмм';
+  else if(path.includes('/school/makarychev8/'))name='Макарычев и соавторы, 8 класс, 2024';
+  return name?'<p class="tiny" data-practice-origin>Тренировка по теме · '+esc(name)+'</p>':'';
+ }
+ // These are study suggestions by subject, never a numbered exercise map.
+ const petersonStarts={
+  'source-101':{title:'Делимость и преобразования',ids:['m7f-common-factor','core-brackets','m7f-collect-like'],
+   lead:'Как увидеть общий множитель и проверить преобразование обратным действием?'},
+  'source-102':{title:'Степени и многочлены',ids:['sec-powers','sec-polynomial','sec-square','sec-difference'],
+   lead:'Сравни возведение в степень и умножение многочленов. Как проверить, что две записи равны?'},
+  'source-103':{title:'Функции и уравнения',ids:['sec-line','m7f-equation-root','sec-linear','sec-system'],
+   lead:'Как по графику найти подходящее значение и проверить его подстановкой?'}
+ };
+ function partStart(book,common){
+  const choice=petersonStarts[book.id];
+  if(!choice)return '';
+  const available=choice.ids.filter(id=>common.some(l=>l.id===id));
+  if(!available.length)return '';
+  const recap=book.id==='source-101'?'<p><a href="#lesson/v6f-divisibility">Вспомнить признаки делимости · Виленкин, 6 класс</a></p>':'';
+  return '<section data-part-start><h2 class="section">'+esc(choice.title)+'</h2><p>'+esc(choice.lead)+'</p>'+
+   '<p>Здесь собраны упражнения мастерской по теме этой части. Соответствие номерам учебника пока не проверено.</p>'+
+   recap+'<div class="skill-list">'+available.map(id=>skillRow(id)).join('')+'</div></section>';
+ }
  function verifiedBook(b){
   var rows=b.mapping.map(function(m){
    var label=(m.paragraph?'§ '+m.paragraph+' · ':m.supplementaryChapter?'Глава '+m.supplementaryChapter+' · Для тех, кто хочет знать больше · ':'')+'Пункт '+m.section+' · с. '+m.page;
@@ -452,7 +489,7 @@
    var boardUrl=m.boardPath;
    var practice=b.id==='source-64'?'<a class="button quiet" href="merzlyak/#g8/p'+m.section+'">По шагам · § '+m.section+'</a>':'';
    var mirror=boardUrl?'<a class="button quiet" href="../trainers/trainer-board.html?trainer='+encodeURIComponent(boardUrl)+'">Решать на общей доске</a>':'';
-   return '<article class="skill-row"><div><p class="eyebrow">'+label+'</p><h3>'+esc(m.title||m.focus)+'</h3>'+(m.title?'<p>'+esc(m.focus)+'</p>':'')+'</div><div class="row">'+entry+practice+mirror+checkpoint+'</div></article>';
+   return '<article class="skill-row"><div><p class="eyebrow">'+label+'</p><h3>'+esc(m.title||m.focus)+'</h3>'+(m.title?'<p>'+esc(m.focus)+'</p>':'')+practiceOrigin(b,m)+'</div><div class="row">'+entry+practice+mirror+checkpoint+'</div></article>';
   }).join('');
   main.innerHTML='<a href="#books">← Все учебники</a><h1>'+esc(b.title)+'</h1><p class="lead">'+esc(b.note)+'</p><p>'+esc(b.status)+'. '+esc(b.remaining)+'</p><p><a href="'+esc(b.verifiedSource)+'">'+esc(b.sourceLabel)+'</a></p><div class="skill-list">'+rows+'</div>';
  }
@@ -469,13 +506,15 @@
     (b.id==='peterson'?'<div class="row"><a class="button" href="peterson5/">5 класс</a><a class="button" href="peterson6/">6 класс</a></div>':'<p>Выбери класс, найди параграф или страницу и проверь себя на трёх заданиях.</p><div class="row"><a class="button" href="merzlyak/#g5">5 класс</a><a class="button" href="merzlyak/#g6">6 класс</a></div><div class="row">'+overview+'</div>');return;
   }
   var common=b.common?C.lessons.filter(function(l){return b.source.section.indexOf('Вероятность')>=0?l.area==='Вероятность и статистика':grades.includes(l.grade)&&!l.m9Course&&l.edition!=='m9';}):[];
+  const start=partStart(b,common);
+  if(start)common=common.filter(l=>!petersonStarts[b.id].ids.includes(l.id));
   var routeId=b.source&&b.source.section.indexOf('Вероятность')>=0?'probability':String(b.grade);
-  main.innerHTML='<a href="#books">← Все учебники</a><h1 class="section">'+esc(b.title)+'</h1><p>'+esc(b.edition)+'</p>'+(b.common?'<p class="lead">Выбери навык по теме своего параграфа. Упражнения в этом разделе сгруппированы по программе класса.</p>':'<p class="lead">'+esc(b.note)+'</p>')+(b.common?'<div class="row">'+overview+(C.pathById[routeId]?finalCheckLink(routeId):'')+'</div>':'')+(b.source?'<p class="tiny"><a href="'+esc(b.source.source_url)+'" rel="noreferrer">Сведения об издании ↗</a></p>':'')+(b.totalPoints?'<p class="tiny">Частичные связи: '+new Set(b.mapping.map(function(m){return m.section;})).size+' из '+b.totalPoints+' пунктов. Это не процент освоенного учебника.</p>':'')+(b.mapping.length?'<h2>Пункты с учебными материалами</h2><p class="tiny">Номера страниц — печатные. Даже отметка «модуль по теме» не означает разбора всех упражнений пункта.</p><div class="skill-list">'+b.mapping.map(function(m){return '<article class="skill-row"><div><span class="badge">Часть '+m.part+' · пункт '+m.section+' · с. '+m.page+'</span><span class="badge warm">'+(m.coverage==='partial'?'Часть темы':'Модуль по теме')+'</span><h3>'+esc(C.byId[m.skill].title)+'</h3></div>'+button('Заниматься','learn',m.skill,'quiet')+'</article>';}).join('')+'</div>':'')+(common.length?'<h2 class="section">Общие навыки для этого уровня</h2><p>Открой упражнение, затем проверь себя на новых числах.</p><div class="skill-list">'+common.map(function(l,i){return skillRow(l.id,i);}).join('')+'</div>':'')+(!common.length&&!b.mapping.length?'<a class="button quiet" href="#map">Выбрать общую тему</a>':'');
+  main.innerHTML='<a href="#books">← Все учебники</a><h1 class="section">'+esc(b.title)+'</h1><p>'+esc(b.edition)+'</p>'+(b.common?'<p class="lead">Выбери навык по теме своего параграфа. Упражнения в этом разделе сгруппированы по программе класса.</p>':'<p class="lead">'+esc(b.note)+'</p>')+(b.common?'<div class="row">'+overview+(C.pathById[routeId]?finalCheckLink(routeId):'')+'</div>':'')+(b.source?'<p class="tiny"><a href="'+esc(b.source.source_url)+'" rel="noreferrer">Сведения об издании ↗</a></p>':'')+(b.totalPoints?'<p class="tiny">Частичные связи: '+new Set(b.mapping.map(function(m){return m.section;})).size+' из '+b.totalPoints+' пунктов. Это не процент освоенного учебника.</p>':'')+(b.mapping.length?'<h2>Пункты с учебными материалами</h2><p class="tiny">Номера страниц — печатные. Даже отметка «модуль по теме» не означает разбора всех упражнений пункта.</p><div class="skill-list">'+b.mapping.map(function(m){return '<article class="skill-row"><div><span class="badge">Часть '+m.part+' · пункт '+m.section+' · с. '+m.page+'</span><span class="badge warm">'+(m.coverage==='partial'?'Часть темы':'Модуль по теме')+'</span><h3>'+esc(C.byId[m.skill].title)+'</h3></div>'+button('Заниматься','learn',m.skill,'quiet')+'</article>';}).join('')+'</div>':'')+start+(common.length?'<h2 class="section">'+(start?'Другие навыки 7 класса':'Общие навыки для этого уровня')+'</h2><p>Открой упражнение, затем проверь себя на новых числах.</p><div class="skill-list">'+common.map(function(l,i){return skillRow(l.id,start?undefined:i);}).join('')+'</div>':'')+(!common.length&&!b.mapping.length?'<a class="button quiet" href="#map">Выбрать общую тему</a>':'');
  }
  function begin(id,mode,opts){
   if(!C.byId[id])return;
   flushDraftInput();
-  if(isVilenkin(id)||C.byId[id].m9Course||/^m9-\d{2}$/.test(id))enterBoardFrame();
+  if(isVilenkin(id)||C.byId[id].m7Course||C.byId[id].m9Course||/^m9-\d{2}$/.test(id))enterBoardFrame();
   opts=opts||{};
   if(opts.qualityResume&&V5Q&&C.byId[id].v5Course&&canUsePersonalVilenkin()){var previous=V5Q.restore(id,mode);if(previous)return openVilenkin(previous);}
   if(opts.resume&&!returns.length&&isVilenkin(id)){
@@ -505,7 +544,11 @@
   var t=chosen.task,f=S.fingerprint(id,t),seen=S.expose(state,f);
   session={id:id,mode:mode,seed:seed,task:t,step:0,attempt:0,assisted:false,exposed:seen,correct:false,message:'',claimAnswered:false,diagnostic:opts.diagnostic||null,checkIndex:opts.checkIndex||0,mixedRoute:Number.isInteger(opts.mixedRoute)?opts.mixedRoute:null};
   state.last={skill:id,mode:mode,seed:seed};
-  if(opts.resume&&personalVilenkin()&&state.vilenkinDrafts[id]){
+  if(personalM7()){
+   // Opening the lesson never checks a draft or records a new result.
+   if(opts.resume||opts.qualityResume)S.restoreM7?.(state,session,M);
+   save();
+  }else if(opts.resume&&personalVilenkin()&&state.vilenkinDrafts[id]){
    // The stored task failed restore. Leave its text available for backup until the new attempt starts.
    session.incompatibleDraft=true;
    save();
@@ -586,7 +629,21 @@
   }
   if(isLearn){var model=t.model;if(t.m9Full){model=Object.assign({},t.model,{state:session.modelState,onState:function(value){session.modelState=value;save();}});}if(l.v5Course&&V5Q)V5Q.mountModel(document.getElementById('model'),l,session);else window.WorkshopModels.mount(document.getElementById('model'),model);}
   var input=document.getElementById('answer');
-  if(session.savedInput&&(!session.correct||t.v6Full))input.value=session.savedInput;
+  if(session.savedInput&&(!session.correct||t.v6Full||l.m7Course))input.value=session.savedInput;
+  if(personalM7()&&S.checkpointM7){
+   input.maxLength=240;
+   var lessonSession=session;
+   input.oninput=function(){
+    if(session!==lessonSession||!input.isConnected||session.correct||!personalM7())return;
+    if(input.value!==session.savedInput){
+     session.message='';session.remedy='';
+     main.querySelector('#task-panel .feedback.error')?.remove();
+     main.querySelector('#task-panel [data-cmd="prerequisite"]')?.closest('p')?.remove();
+    }
+    session.savedInput=input.value;
+    saveLesson();
+   };
+  }
   if(isVilenkin(l.id)){
    if(session.incompatibleDraft)document.getElementById('task-panel').insertAdjacentHTML('afterbegin','<p id="previous-vilenkin-draft">Открыт новый вариант задачи. Перед началом работы можно <a href="#progress">скачать резервную копию с прежним черновиком</a>.</p>');
    var level=session.hintLevels&&session.hintLevels[isLearn?session.step:'check'];
@@ -632,7 +689,7 @@
   session.savedInput=value;var m9Target=session.mode==='learn'?steps()[session.step]:session.task;if(session.task.m9Full&&window.WorkshopM9Learning&&(!window.WorkshopM9Learning.readable(value,m9Target,M,session.task)||!M.accepts(value,m9Target)&&m9Target.answerFormat&&M.equal(value,m9Target.answer))){session.message=(window.WorkshopM9Learning.readable(value,m9Target,M,session.task)?'Значение верное. Измени только запись ответа: ':'Запись пока не распознана. Это не математическая ошибка: ')+(window.WorkshopM9Learning.answerNote?.(m9Target,session.task)||formatNote(m9Target));session.attemptLog=session.attemptLog||[];session.attemptLog.push({value:value.slice(0,400),step:session.step,correct:false,assisted:session.assisted,kind:'format',time:Date.now()});if(session.attemptLog.length>20)session.attemptLog.shift();save();lesson();return;}session.attempt++;
   var isLearn=session.mode==='learn',target=isLearn?steps()[session.step]:session.task,correct=M.accepts(value,target);
   if(V5Q&&C.byId[session.id]?.v5Course)V5Q.recordAttempt(session,value,target,correct);
-  if(isVilenkin(session.id)&&isLearn&&correct){
+  if((isVilenkin(session.id)||C.byId[session.id].m7Course)&&isLearn&&correct){
    session.answers=session.answers||[];
    session.answers[session.step]=value;
   }
@@ -654,7 +711,7 @@
   }if(target.answerFormat==='v5-figure124'){session.message=window.Vilenkin5PrintedCheck4.diagnosis(value,target);}if(['v5-seven-ray','v5-drawn-angles','v5-positioned-segment'].includes(target.answerFormat)){session.message=window.Vilenkin5Constructions26.check(value,target);}if(['v5-subrays','v5-free-line-plot'].includes(target.answerFormat)){session.message=window.Vilenkin5Constructions25.feedback(value,target.answerFormat);}if(target.answerFormat==='v5-polygon-path'){session.message='Проверь соседей каждой вершины. После конца разреза можно вернуться по KL, по другую сторону от разреза обход не переходит.';}if(target.answerFormat==='v5-equivalent-length'){session.message='Переведи заданные части в одну единицу и сверь всю длину. Число должно соответствовать подписанной единице.';}if(target.subtractionColumn||target.zeroWitness){session.message=window.Vilenkin5OralSubtraction.mistake(value,target,M);}if(target.answerFormat==='v5-ray-objects'){session.message=window.Vilenkin5RayObjects.analyze(value,target.objectRule).message;  }if(['v5-segments','v5-line-points','v5-equal-segments'].includes(target.answerFormat)){session.message=window.Vilenkin5PrintedSegments.mistake(value,target)||session.message;}if(target.answerFormat==='v5-ray-label'&&window.Vilenkin5PrintedRay.read(value)===target.wrongLetter)session.message=target.rayReason;if(target.answerFormat==='v5-clock-time'){const time=window.Vilenkin5ClockSteps.readTime(value);const reason=(target.errors||[]).find(item=>item.value===time);if(reason)session.message=reason.text;}if(target.answerFormat==='v5-object-shape'){const word=window.Vilenkin5RoundObjects.read(value);const feedback=(target.errors||[]).find(item=>item.value===word);if(feedback)session.message=feedback.text;}if(target.answerFormat==='v5-arc'&&target.otherArc.includes(window.Vilenkin5Numbered.readArc(value)))session.message='Концы верные. Средняя буква попала на другую дугу. Проследи нужный путь от первого конца до второго.';if(['v5-point-set','v5-membership-set'].includes(target.answerFormat)){const set=target.answerFormat==='v5-membership-set'?window.Vilenkin5DiskMembership.read(value):window.Vilenkin5Numbered.readPointSet(value),mistake=(target.nearSets||[]).find(item=>item.set===set);if(mistake)session.message=mistake.text;}if(err){session.message=err.text;session.remedy=err.remedy&&C.byId[err.remedy]?err.remedy:'';}else if(target.columnRules||target.scheduleRules||target.orderRules||target.weekRules){session.message=window.Vilenkin5Numbered.mistake(value,target,M)||session.message;}}
   if(!isLearn||session.step===steps().length-1){
    S.result(state,{skill:session.id,mode:session.mode,vilenkinRun:personalVilenkin()?session.vilenkinRun:undefined,correct:correct,assisted:session.assisted,exposed:session.exposed,attempt:session.attempt,time:Date.now(),fingerprint:S.fingerprint(session.id,session.task)});saveLesson();
-  }else if(session.task.v6Full)saveLesson();
+  }else if(session.task.v6Full||personalM7())saveLesson();
   lesson();
  }
  function vilenkinHint(part,level){
@@ -672,12 +729,12 @@
    h.scrollIntoView({block:'nearest'});
    return;
   }
-  save();
+  if(personalM7())saveLesson();else save();
   h.innerHTML='<div class="helper"><b>Разберём направление</b><p>'+esc(C.byId[session.id].explanation)+'</p><p>'+esc(part.prompt)+' '+esc(part.why||'')+'</p>'+button('Показать один шаг','show-step','','quiet')+'</div><div id="help-model" class="model"></div>';
   window.WorkshopModels.mount(document.getElementById('help-model'),session.task.model);
  }
  function next(){
-  if(session.mode==='learn'&&session.step<steps().length-1){session.step++;session.remedy='';session.correct=false;session.message='';session.savedInput='';session.attempt=0;if(session.task.v6Full)saveLesson();return lesson();}
+  if(session.mode==='learn'&&session.step<steps().length-1){session.step++;session.remedy='';session.correct=false;session.message='';session.savedInput='';session.attempt=0;if(session.task.v6Full||personalM7())saveLesson();return lesson();}
   if(Number.isInteger(session.mixedRoute)&&session.mode==='learn'){
    var routeStage=session.mixedRoute+1;
    if(routeStage===1)return begin('v6f-mixed-subtract','learn',{seed:1,mixedRoute:1});
@@ -728,7 +785,7 @@
  document.getElementById('file-input').addEventListener('change',async function(e){
   var f=e.target.files[0];if(!f)return;if(f.size>3000000){notice.textContent='Файл слишком большой: предел 3 МБ.';return;}
   try{var data=JSON.parse(await f.text()),prepared;
-   if(filePurpose==='progress'){var qualityCopy=V5Q?V5Q.validateStore(Object.hasOwn(data,'vilenkin5Quality')?data.vilenkin5Quality:{version:1,records:{},last:''}):null;prepared=S.validate(data,ids,M);if(!confirm('Заменить прогресс только этой мастерской данными файла?'))return;state=prepared;if(V5Q)V5Q.importState(qualityCopy);forgetVilenkinSession();if(session?.task.m9Full)session=null;practiceSeeds=Object.create(null);if(state.last&&state.last.mode==='practice')practiceSeeds[state.last.skill]=state.last.seed;blocked=false;save();flash='Резервная копия загружена.';location.hash='#progress';progress();}
+   if(filePurpose==='progress'){var qualityCopy=V5Q?V5Q.validateStore(Object.hasOwn(data,'vilenkin5Quality')?data.vilenkin5Quality:{version:1,records:{},last:''}):null;prepared=S.validate(data,ids,M);if(!confirm('Заменить прогресс только этой мастерской данными файла?'))return;state=prepared;if(V5Q)V5Q.importState(qualityCopy);forgetPersonalSession();if(session?.task.m9Full)session=null;practiceSeeds=Object.create(null);if(state.last&&state.last.mode==='practice')practiceSeeds[state.last.skill]=state.last.seed;blocked=false;save();flash='Резервная копия загружена.';location.hash='#progress';progress();}
    else if(filePurpose==='teacher'){prepared=S.validateTeacher(data,ids);if(!confirm('Заменить локальный кабинет преподавателя данными файла?'))return;teacher=prepared;teacherBlocked=false;activeGroup='';saveTeacher();teacherView();}
    else if(filePurpose==='report'){prepared=S.validateReport(data,ids);var g=getGroup();if(!g)throw Error('Сначала создайте группу.');var sameReport=function(r){return r.groupId===g.id&&r.data.alias===prepared.alias&&r.data.assignmentId===prepared.assignmentId;},existing=teacher.reports.find(sameReport);if(existing&&existing.data.createdAt>prepared.createdAt){notice.textContent='В кабинете уже есть более новый отчёт этого ученика по заданию. Сохранена более новая запись.';return;}var updatedReports=teacher.reports.filter(function(r){return !sameReport(r);});if(updatedReports.length>=300)throw Error('Достигнут предел 300 отчётов. Сохраните отдельную копию кабинета.');updatedReports.push({groupId:g.id,data:prepared});teacher.reports=updatedReports;saveTeacher();teacherView();}
    notice.textContent='';
@@ -755,7 +812,7 @@
    else if(cmd==='hint')hint();
    else if(cmd==='show-step'){session.assisted=true;var st=session.mode==='learn'?steps()[session.step]:session.task.steps[0];document.getElementById('help').insertAdjacentHTML('beforeend','<p class="helper">Ответ к показанному шагу: <b>'+esc(answerText(st))+'</b>. '+esc(st.why||'')+'</p>');b.disabled=true;}
    else if(cmd==='claim'){if(V5Q&&C.byId[session.id]?.v5Course)V5Q.setClaim(session,val);session.claimAnswered=true;session.claimChoice=val;showClaim(val);}
-   else if(cmd==='prerequisite'){session.savedInput=document.getElementById('answer').value;session.assisted=true;if(personalVilenkin())saveLesson();returns.push(session);begin(val,'learn');}
+   else if(cmd==='prerequisite'){session.savedInput=document.getElementById('answer').value;session.assisted=true;if(personalVilenkin()||personalM7())saveLesson();returns.push(session);begin(val,'learn');}
    else if(cmd==='return'){session=returns.pop();if(!session)return;if(personalVilenkin()){state.last={skill:session.id,mode:session.mode,seed:session.seed};saveLesson();}location.hash='#lesson/'+session.id;lesson();document.getElementById('answer').value=session.savedInput||'';}
    else if(cmd==='diagnostic')diagnostic();
    else if(cmd==='course-diagnostic'){selectCourse(val);diagnostic(val);}
@@ -764,13 +821,13 @@
    else if(cmd==='raw-teacher')download('MathExam-teacher-recovery.txt',localStorage.getItem(S.TEACHER)||'',true);
    else if(cmd==='backup')download('MathExam-progress.json',V5Q?Object.assign({},state,{vilenkin5Quality:V5Q.exportState()}):state);
    else if(cmd==='import-progress')fileLoad('progress');
-   else if(cmd==='report'){var reportProgress=Object.assign({},state);delete reportProgress.vilenkinDrafts;delete reportProgress.priorV6FractionDrafts;download('MathExam-report.json',{schema:'mathexam-report',version:1,alias:document.getElementById('alias').value.trim(),assignmentId:state.assignment?state.assignment.id:'',createdAt:Date.now(),progress:reportProgress});}
+   else if(cmd==='report'){var reportProgress=Object.assign({},state);delete reportProgress.m7Drafts;delete reportProgress.vilenkinDrafts;delete reportProgress.priorV6FractionDrafts;download('MathExam-report.json',{schema:'mathexam-report',version:1,alias:document.getElementById('alias').value.trim(),assignmentId:state.assignment?state.assignment.id:'',createdAt:Date.now(),progress:reportProgress});}
    else if(cmd==='unblock'){if(confirm('Начать новую запись прогресса мастерской? Повреждённая запись будет заменена.')){blocked=false;save();notice.textContent='';progress();}}
    else if(cmd==='new-group'){var name=document.getElementById('group-name').value.trim();if(!name)throw Error('Введите название группы.');if(teacher.groups.length>=100)throw Error('Достигнут предел 100 групп.');activeGroup='g-'+Date.now().toString(36);teacher.groups.push({id:activeGroup,name:name});saveTeacher();teacherView();}
    else if(cmd==='assignment'){var skills=Array.from(main.querySelectorAll('input[name=skills]:checked')).map(function(el){return el.value;}),g=getGroup(),a=S.validateAssignment({schema:'mathexam-assignment',version:1,id:'a-'+Date.now().toString(36),title:document.getElementById('assignment-title').value.trim()||'Занятие',skills:skills,seed:1+Date.now()%999999},ids);teacher.assignments.push({groupId:g.id,data:a});if(teacher.assignments.length>300)teacher.assignments.shift();assignmentCode=encode(a);saveTeacher();teacherView();}
    else if(cmd==='download-assignment'){var a=decode(assignmentCode);download('MathExam-assignment.json',Object.assign({},a,{code:assignmentCode,instructions:'Откройте мастерскую и вставьте код на странице Сегодня.'}));}
-   else if(cmd==='load-code'){var assignment=decode(document.getElementById('assignment-code').value);flushDraftInput();forgetVilenkinSession();state.assignment=assignment;save();home();}
-   else if(cmd==='leave-assignment'){forgetVilenkinSession();state.assignment=null;save();home();}
+   else if(cmd==='load-code'){var assignment=decode(document.getElementById('assignment-code').value);flushDraftInput();forgetPersonalSession();state.assignment=assignment;save();home();}
+   else if(cmd==='leave-assignment'){forgetPersonalSession();state.assignment=null;save();home();}
    else if(cmd==='teacher-backup')download('MathExam-teacher.json',teacher);
    else if(cmd==='import-teacher')fileLoad('teacher');
    else if(cmd==='import-report')fileLoad('report');

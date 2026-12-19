@@ -36,6 +36,11 @@
   });
   if(!safeObject(data.skills)||Object.keys(data.skills).length>ids.length)throw Error('Повреждена карта навыков.');
   Object.keys(data.skills).forEach(function(id){var x=data.skills[id];if(!known.has(id)||!safeObject(x)||!Number.isInteger(x.learned)||x.learned<0||x.learned>100000||!Array.isArray(x.checks)||x.checks.length>3000||x.checks.some(function(v){return typeof v!=='string'||v.length>700;})||!Number.isInteger(x.reviews)||x.reviews<0||x.reviews>100000||![x.nextReview,x.lastSuccess].every(function(v){return Number.isFinite(v)&&v>=0;}))throw Error('Некорректные данные навыка.');s.skills[id]={learned:x.learned,checks:Array.from(new Set(x.checks)),reviews:x.reviews,nextReview:x.nextReview,lastSuccess:x.lastSuccess};});
+  if(safeObject(data.m7Drafts))Object.keys(data.m7Drafts).forEach(function(id){
+   if(!known.has(id)||!validId(id)||!/^(alg-|m7f-)/.test(id))return;
+   var d=cleanM7Step(data.m7Drafts[id]);
+   if(d)(s.m7Drafts||(s.m7Drafts={}))[id]=d;
+  });
   s.m9Drafts=sanitizeM9Drafts(data.m9Drafts,known);
   s.m9History=Array.isArray(data.m9History)?data.m9History.slice(-30).map(function(d){return d&&sanitizeM9Drafts({[d.skill]:d},known)[d.skill];}).filter(Boolean):[];
   if(data.assignment!==null)s.assignment=validateAssignment(data.assignment,ids);
@@ -64,6 +69,37 @@
  function taskSignature(task){
   function fields(part){return [part.prompt,part.answer,part.answerFormat||'',part.alternatives||[],part.unit||''];}
   return JSON.stringify([fields(task),task.steps.map(fields),task.model||null]);
+ }
+ // Optional personal learn-mode drafts. Only accepted steps enter the history.
+ function cleanM7Step(d){
+  function text(v){return typeof v==='string'&&v.length<=DRAFT_INPUT;}
+  if(!safeObject(d)||!inRange(d.seed,0,1000000)||!inRange(d.step,0,DRAFT_STEPS)||!inRange(d.attempt,0,100)||
+   typeof d.signature!=='string'||d.signature.length>4096||!text(d.savedInput)||typeof d.correct!=='boolean'||
+   typeof d.assisted!=='boolean'||(d.correct&&!d.attempt)||!Array.isArray(d.answers)||
+   d.answers.length!==d.step+Number(d.correct)||!d.answers.every(text))return null;
+  return {seed:d.seed,signature:d.signature,step:d.step,attempt:d.attempt,assisted:d.assisted,
+   correct:d.correct,answers:d.answers.slice(),savedInput:d.savedInput};
+ }
+ function checkpointM7(s,lesson){
+  if(s.assignment||lesson.mode!=='learn'||lesson.diagnostic)return;
+  var id=lesson.id,task=lesson.task;
+  if(lesson.correct&&lesson.step===task.steps.length||!lesson.step&&!lesson.attempt&&!lesson.assisted&&!lesson.savedInput){
+   if(s.m7Drafts)delete s.m7Drafts[id];
+   return;
+  }
+  var d=cleanM7Step({seed:lesson.seed,signature:taskSignature(task),step:lesson.step,attempt:Math.min(lesson.attempt,100),
+   assisted:lesson.assisted,correct:lesson.correct,answers:lesson.answers||[],savedInput:lesson.savedInput||''});
+  if(d)(s.m7Drafts||(s.m7Drafts={}))[id]=d;
+ }
+ function restoreM7(s,lesson,math){
+  var d=cleanM7Step(s.m7Drafts?.[lesson.id]),task=lesson.task;
+  if(!d||s.assignment||lesson.mode!=='learn'||lesson.diagnostic||d.seed!==lesson.seed||d.signature!==taskSignature(task)||
+   d.step>task.steps.length||d.answers.length>task.steps.length||d.correct&&d.savedInput!==d.answers[d.step]||
+   !d.answers.every(function(value,i){return math.accepts(value,task.steps[i]);}))return false;
+  lesson.step=d.step;lesson.attempt=d.attempt;lesson.assisted=d.assisted;lesson.correct=d.correct;
+  lesson.answers=d.answers;lesson.savedInput=d.savedInput;
+  if(d.correct)lesson.message=task.steps[d.step].why;
+  return true;
  }
  function sanitizeVilenkinDraft(d,known,legacy){
   if(!safeObject(d)||!vilenkinCourse(d.skill)||!validId(d.skill)||known&&!known.has(d.skill))return null;
@@ -187,12 +223,12 @@
  function status(s,id,now){var p=s.skills[id];if(!p)return 'Не начинали';if(p.reviews>0)return 'Подтверждено повторением';if(p.checks.length>=2)return 'Самостоятельно';if(p.checks.length)return 'Первый успех';if(p.learned)return 'Разобрано';return 'Тренируемся';}
  function due(s,ids,now){return ids.filter(function(id){var p=s.skills[id];return p&&p.nextReview>0&&p.nextReview<=now;});}
  function teacherBlank(){return {schema:'mathexam-teacher',version:1,groups:[],assignments:[],reports:[]};}
- function validateReport(r,ids){if(!safeObject(r)||r.schema!=='mathexam-report'||r.version!==1||typeof r.alias!=='string'||r.alias.length>60||typeof r.assignmentId!=='string'||r.assignmentId.length>65||!Number.isFinite(r.createdAt)||!safeObject(r.progress))throw Error('Неверный файл отчёта.');var progress=validate(Object.assign({},r.progress,{vilenkinDrafts:{},priorV6FractionDrafts:{}}),ids);return {schema:r.schema,version:1,alias:r.alias,assignmentId:r.assignmentId,createdAt:r.createdAt,progress:progress};}
+ function validateReport(r,ids){if(!safeObject(r)||r.schema!=='mathexam-report'||r.version!==1||typeof r.alias!=='string'||r.alias.length>60||typeof r.assignmentId!=='string'||r.assignmentId.length>65||!Number.isFinite(r.createdAt)||!safeObject(r.progress))throw Error('Неверный файл отчёта.');var progress=validate(Object.assign({},r.progress,{m7Drafts:{},vilenkinDrafts:{},priorV6FractionDrafts:{}}),ids);return {schema:r.schema,version:1,alias:r.alias,assignmentId:r.assignmentId,createdAt:r.createdAt,progress:progress};}
  function validateTeacher(t,ids){if(!safeObject(t)||t.schema!=='mathexam-teacher'||t.version!==1||!Array.isArray(t.groups)||t.groups.length>100||!Array.isArray(t.assignments)||t.assignments.length>300||!Array.isArray(t.reports)||t.reports.length>300)throw Error('Неверная копия кабинета.');
   var out=teacherBlank();out.groups=t.groups.map(function(g){if(!safeObject(g)||!validId(g.id)||typeof g.name!=='string'||g.name.length>80)throw Error('Неверная группа.');return {id:g.id,name:g.name};});
   out.assignments=t.assignments.map(function(a){if(!safeObject(a)||!out.groups.some(function(g){return g.id===a.groupId;}))throw Error('Неизвестная группа задания.');return {groupId:a.groupId,data:validateAssignment(a.data,ids)};});
   out.reports=t.reports.map(function(r){if(!safeObject(r)||!out.groups.some(function(g){return g.id===r.groupId;}))throw Error('Неизвестная группа отчёта.');return {groupId:r.groupId,data:validateReport(r.data,ids)};});return out;
  }
- var api={preservesV6FractionDrafts:true,KEY:KEY,TEACHER:TEACHER,DAY:DAY,blank:blank,validate:validate,load:load,save:save,evidence:evidence,fingerprint:fingerprint,expose:expose,selectTask:selectTask,result:result,status:status,due:due,teacherBlank:teacherBlank,validateTeacher:validateTeacher,validateAssignment:validateAssignment,validateReport:validateReport,checkpointVilenkin:checkpointVilenkin,restoreVilenkin:restoreVilenkin,clearVilenkin:clearVilenkin};
+ var api={checkpointM7:checkpointM7,restoreM7:restoreM7,preservesV6FractionDrafts:true,KEY:KEY,TEACHER:TEACHER,DAY:DAY,blank:blank,validate:validate,load:load,save:save,evidence:evidence,fingerprint:fingerprint,expose:expose,selectTask:selectTask,result:result,status:status,due:due,teacherBlank:teacherBlank,validateTeacher:validateTeacher,validateAssignment:validateAssignment,validateReport:validateReport,checkpointVilenkin:checkpointVilenkin,restoreVilenkin:restoreVilenkin,clearVilenkin:clearVilenkin};
  root.WorkshopState=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

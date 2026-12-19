@@ -55,7 +55,9 @@
       try { localStorage.setItem(attemptKey, JSON.stringify({helped, last, draft})); } catch { /* Optional. */ }
     }
     function showCorrect(mode) {
-      const prefix = mode === 'independent' ? 'Верно с первой попытки. ' : mode === 'assisted' ? 'Верно после помощи. ' : 'Верно. ';
+      const prefix = mode === 'independent' ? 'Верно с первой попытки. '
+        : mode === 'assisted' ? 'Верно после помощи. '
+        : mode === 'corrected' ? 'Верно после исправления. ' : 'Верно. ';
       feedback.classList.remove('error');
       feedback.replaceChildren(make('span',prefix + (question.solution || 'Переходи к самостоятельной задаче.')));
       input.setAttribute('aria-invalid','false');
@@ -72,6 +74,8 @@
     try {
       const saved = localStorage.getItem(key);
       const attempt = JSON.parse(localStorage.getItem(attemptKey));
+      // Старый флаг объединял ошибку и открытую подсказку. Сохраняем
+      // известную отметку помощи, не повышая прежний результат до самостоятельного.
       helped = attempt?.helped === true;
       solved = saved !== null && PetersonMath.equal(saved, question.answer);
       if (typeof attempt?.draft === 'string') draft = attempt.draft.slice(0,70);
@@ -110,12 +114,13 @@
         return;
       }
       draft = null;
+      if (hint.open) helped = true;
       if (!PetersonMath.equal(value,question.answer)) {
-        helped = true;
         last = {value};
         showError();
       } else {
-        const mode = helped || hint.open ? 'assisted' : solved ? 'repeat' : 'independent';
+        const corrected = last && !PetersonMath.equal(last.value,question.answer);
+        const mode = helped ? 'assisted' : corrected ? 'corrected' : solved ? 'repeat' : 'independent';
         solved = true;
         markSolved(id);
         last = {value, mode};
