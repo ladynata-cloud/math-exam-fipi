@@ -75,7 +75,7 @@ test('actual teacher course, assignment filtering, and pupil preview use correct
  await f.go('course=vilenkin6');assert(f.main.querySelector('[data-vilenkin6-course]'));
  assert.equal(f.w.fixtureApp.assignmentItems('vilenkin6').filter(item=>item.trainerId==='vilenkin6-part1').length,27);
  assert.equal(f.w.fixtureApp.assignmentItems('vilenkin6').filter(item=>item.trainerId==='vilenkin6-textbook').length,textbookCount);
- f.w.fixtureApp.assignmentDialog({learnerIds:[learner.id]});const form=f.w.document.querySelector('#assignment-form');assert.equal(form.elements.course.value,'vilenkin6');assert.equal(form.elements.content.options.length,27+textbookCount);assert.equal(form.querySelector('[type=submit]').textContent,'Создать черновик');
+ f.w.fixtureApp.assignmentDialog({learnerIds:[learner.id]});const form=f.w.document.querySelector('#assignment-form');assert.equal(form.elements.course.value,'vilenkin6');const options=[...form.elements.content.options].map(option=>option.value);const gameId='live-math-proportions:expedition-15';assert.equal(options.length,27+textbookCount+1);assert.equal(options.filter(id=>id===gameId).length,1);assert.deepEqual(options.filter(id=>id!==gameId).sort(),catalog.items.filter(item=>item.trainerId==='vilenkin6-part1'||item.trainerId==='vilenkin6-textbook').map(item=>item.id).sort());assert.equal(form.querySelector('[type=submit]').textContent,'Создать черновик');
  f.w.document.querySelector('#modal').close();await f.go('preview='+learner.id);assert(f.main.querySelector('[data-vilenkin6-preview]'));assert.match(f.main.textContent,/6 класс · Виленкин/);
  assert(f.calls.every(call=>!call.options?.method||call.options.method==='GET'));
 });

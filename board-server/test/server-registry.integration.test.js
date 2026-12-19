@@ -273,6 +273,8 @@ test('Docker and Render-equivalent runtime layout resolves the bundled manifest'
   assert.match(dockerfile, /COPY courses\/vilenkin-6-part-1\/textbook-data\/ \/app\/courses\/vilenkin-6-part-1\/textbook-data\//);
   const vilenkinSupportAssets = ['textbook-source-labels.js', 'textbook-support.js', 'textbook-support.css'];
   assert.ok(dockerfile.includes(`COPY ${vilenkinSupportAssets.map(file => 'courses/vilenkin-6-part-1/' + file).join(' ')} /app/courses/vilenkin-6-part-1/`));
+  const liveMathCore = 'trainers/live-math-proportions-managed/core.js';
+  assert.ok(dockerfile.includes(`COPY ${liveMathCore} /app/${liveMathCore}`));
   const practiceAssets = ['assistant-service/package.json', 'assistant-service/public/practice-core.js'];
   for (const file of practiceAssets) assert.ok(dockerfile.includes(`COPY ${file} /app/${file}`));
   const textbookContract = 'geometry-course/textbook/learning-contracts.js';
@@ -304,6 +306,8 @@ test('Docker and Render-equivalent runtime layout resolves the bundled manifest'
   for(const file of ogeAssets){assert(dockerfile.includes('trainers/'+file));fs.copyFileSync(path.join(rootDir,'trainers',file),path.join(runtimeTrainerDir,file));}
   for (const folder of ['learning', 'ege-baza/path', 'trainers/oge-basics', 'trainers/motion-grade6']) fs.cpSync(path.join(rootDir, folder), path.join(directory, 'app', folder), { recursive: true });
   for (const file of practiceAssets) { fs.mkdirSync(path.dirname(path.join(directory, 'app', file)), {recursive:true}); fs.copyFileSync(path.join(rootDir,file),path.join(directory,'app',file)); }
+  fs.mkdirSync(path.dirname(path.join(directory, 'app', liveMathCore)), { recursive: true });
+  fs.copyFileSync(path.join(rootDir, liveMathCore), path.join(directory, 'app', liveMathCore));
   const packagedPractice = await import(require('node:url').pathToFileURL(path.join(directory,'app/assistant-service/public/practice-core.js')));
   const descriptor = {skill:'fractions',level:2,seed:7};
   assert.equal(packagedPractice.gradePractice(descriptor,packagedPractice.generatePractice(descriptor).expected).status,'correct');
@@ -413,13 +417,16 @@ test('Docker and Render-equivalent runtime layout resolves the bundled manifest'
     }
     const revisedTextbook = require('../../learning/vilenkin6-textbook-catalog');
     assert.deepEqual(learningStatus.trainers.filter(item => item.trainerId === 'vilenkin6-textbook').map(item => item.contentId).sort(), revisedTextbook.map(item => item.contentId).sort());
-    assert.equal(learningStatus.trainers.filter(item => item.trainerId !== 'vilenkin6-textbook' && item.trainerId !== 'oge-public').length, 384);
+    const liveMathItems = learningStatus.trainers.filter(item => item.trainerId === 'live-math-proportions');
+    assert.deepEqual(liveMathItems.map(item => item.contentId), ['expedition-15']);
+    assert.equal(liveMathItems[0].grade6, true);
+    assert.equal(learningStatus.trainers.filter(item => item.trainerId !== 'vilenkin6-textbook' && item.trainerId !== 'oge-public').length, 385);
     assert.deepEqual(learningStatus.trainers.filter(item=>item.trainerId==='oge-public').map(item=>item.contentId),['11','15','16','17','18','19']);
-    assert.equal(learningStatus.trainers.length, 390 + revisedTextbook.length);
+    assert.equal(learningStatus.trainers.length, 391 + revisedTextbook.length);
     for(const id of ['course-column-one-digit','course-column-two-digit','course-column-three-by-one','course-column-four-by-one','course-column-three-by-two','course-column-two-by-three','course-column-three-by-three','course-column-zeros','course-column-mixed']) assert(learningStatus.trainers.some(item=>item.contentId==='multiplication-division/'+id));
     assert.equal(learningStatus.trainers.filter(item => item.geometryRebuild).length, require('../../learning/catalog').items.filter(item => item.geometryRebuild).length);
-    assert.equal(learningStatus.trainers.filter(item => item.grade6 && item.trainerId !== 'vilenkin6-textbook').length, 39); // 12 motion lessons + all 27 legacy Vilenkin modules.
-    assert.equal(learningStatus.trainers.filter(item => item.grade6).length, 39 + revisedTextbook.length);
+    assert.equal(learningStatus.trainers.filter(item => item.grade6 && item.trainerId !== 'vilenkin6-textbook').length, 40); // 12 motion lessons + all 27 legacy Vilenkin modules + one Live Math game.
+    assert.equal(learningStatus.trainers.filter(item => item.grade6).length, 40 + revisedTextbook.length);
     assert.equal(learningStatus.trainers.filter(item => item.trainerId === 'ege-path' && item.grade7 && !item.geometryRebuild).length, 62);
     assert.equal(learningStatus.trainers.filter(item => item.grade7 && !item.geometryRebuild).length, 63); // Original route plus fixed Atanasyan 92a.
     assert.equal(learningStatus.available, false);
