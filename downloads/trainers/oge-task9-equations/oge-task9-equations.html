@@ -480,7 +480,7 @@ nav.oge-wayfinding[hidden]{display:none!important}
   <div class="card tinted">
     <h2>Как заполнять бланк</h2>
     <p>Ответ — число без пробелов и лишних знаков. Минус пишем, если корень отрицательный. Дробный ответ — <b>десятичной дробью через запятую</b>: <kbd>0,5</kbd> &nbsp;<kbd>−2,5</kbd> &nbsp;<kbd>1,75</kbd>. Целый ответ — просто число: <kbd>10</kbd>.</p>
-    <p class="pen-note">Внутри тренажёра при ответе можно писать и <kbd>3/2</kbd>, и <kbd>1,5</kbd>, и <kbd>1.5</kbd> — засчитается; но в настоящем бланке нужна запятая.</p>
+    <p class="pen-note">Тренажёр принимает <kbd>3/2</kbd>, <kbd>1,5</kbd> и <kbd>1.5</kbd>. Смешанное число тоже можно записать через пробел. Например, <kbd>1 1/2</kbd> означает <kbd>1,5</kbd>. В бланке ОГЭ запиши <kbd>1,5</kbd>.</p>
   </div>
 </section>
 
@@ -655,13 +655,24 @@ function blankStr(a){return finiteDec(a)?decStr(a):null;}
 /* ---------- разбор пользовательского числа: "-1,5" / "3/2" / "2.50" ---------- */
 function parseNum(sRaw){
   if(sRaw===null||sRaw===undefined)return null;
-  let s=String(sRaw).trim().replace(/\s+/g,'').replace(/−|–|—/g,'-').replace(/,/g,'.');
+  let s=String(sRaw).trim().replace(/−|–|—/g,'-').replace(/,/g,'.')
+    .replace(/^([+-])\s+/, '$1').replace(/\s*\/\s*/g,'/');
   if(!s)return null;
-  const mFrac=s.match(/^(-?)(\d+)\/(-?)(\d+)$/);
+  // A blank between a whole part and a fraction changes the value: 1 2/3 ≠ 12/3.
+  const mixed=s.match(/^([+-]?)(\d+)[ \u00a0\u202f]+(\d+)\/(\d+)$/);
+  if(mixed){
+    const whole=BigInt(mixed[2]), numerator=BigInt(mixed[3]), denominator=BigInt(mixed[4]);
+    if(denominator===0n||numerator>=denominator)return null;
+    const sign=mixed[1]==='-'?-1n:1n;
+    return F(sign*(whole*denominator+numerator),denominator);
+  }
+  // Keep conventional thousands groups, but never join arbitrary separated digits.
+  if(/^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:\.\d+)?$/.test(s))s=s.replace(/[ \u00a0\u202f]/g,'');
+  const mFrac=s.match(/^([+-]?)(\d+)\/([+-]?)(\d+)$/);
   if(mFrac){ const sign=(mFrac[1]==='-')!==(mFrac[3]==='-')?-1n:1n;
     const den=BigInt(mFrac[4]); if(den===0n)return null;
     return F(sign*BigInt(mFrac[2]),den); }
-  const m=s.match(/^(-?)(\d+)(?:\.(\d+))?$/);
+  const m=s.match(/^([+-]?)(\d+)(?:\.(\d+))?$/);
   if(!m)return null;
   const sign=m[1]==='-'?-1n:1n; const ip=BigInt(m[2]);
   const fp=m[3]||''; const den=10n**BigInt(fp.length);

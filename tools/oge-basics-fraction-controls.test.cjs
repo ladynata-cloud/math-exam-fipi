@@ -160,6 +160,58 @@ test('practice and checkpoint Enter submissions run once, including composition 
 
 const common = 'fraction-common-denominator.html';
 const meaning = 'fraction-meaning.html';
+const commonOwn = 'mathExamBasics.fraction-common-denominator.v1';
+
+test('denominator practice starts with one example and resumes at the next step', t => {
+  const fresh = mount(t, {}, true, common);
+  assert.equal(fresh.$('#view-practice').hidden, false);
+  assert.equal(fresh.state().current.skill, 'lcm');
+  assert.equal(fresh.d.querySelectorAll('#practicePrompt mfrac').length, 2);
+  const input = fresh.$('#practiceAnswer input');
+  input.value = '24';
+  enter(fresh, input);
+  assert.equal(fresh.state().starterStep, 0);
+  assert.equal(fresh.$('#nextTask').hidden, true);
+  const retried = mount(t, {[commonOwn]:fresh.w.localStorage.getItem(commonOwn)}, true, common);
+  const retryInput = retried.$('#practiceAnswer input');
+  retryInput.value = '12';
+  enter(retried, retryInput);
+  assert.equal(retried.state().starterStep, 1);
+  assert.equal(retried.state().supported, 1);
+  assert.equal(retried.state().independent, 0);
+
+  const resumed = mount(t, {[commonOwn]:retried.w.localStorage.getItem(commonOwn)}, true, common);
+  for (const [step, skill, value] of [[1, 'expand', '3'], [2, 'expand', '2'], [3, 'add', '5/12']]) {
+    assert.equal(resumed.state().current.starterStep, step);
+    assert.equal(resumed.state().current.skill, skill);
+    if (skill === 'add') assert.match(resumed.state().current.hint1, /Сложите числители/);
+    const field = resumed.$('#practiceAnswer input');
+    field.value = value;
+    enter(resumed, field);
+    assert.equal(resumed.state().starterStep, step + 1);
+    assert.equal(resumed.$('#solutionBtn').disabled, true);
+    resumed.$('#solutionBtn').click();
+    assert.equal(resumed.state().reviewed, 0);
+    resumed.$('#nextTask').click();
+  }
+  assert.equal(resumed.state().current.starterStep, undefined);
+  assert.equal(resumed.state().independent, 3);
+});
+
+test('viewing a worked step advances the example without awarding independent progress', t => {
+  const f = mount(t, {}, true, common);
+  f.$('#solutionBtn').click();
+  assert.equal(f.state().starterStep, 1);
+  assert.equal(f.state().reviewed, 1);
+  assert.equal(f.state().independent, 0);
+  f.$('#nextTask').click();
+  assert.equal(f.state().current.skill, 'expand');
+  assert.equal(f.state().current.answer, 3);
+
+  const legacy = mount(t, {[commonOwn]:JSON.stringify({independent:2})}, true, common);
+  assert.equal(legacy.state().current.starterStep, undefined);
+  assert.equal(legacy.state().independent, 2);
+});
 
 test('a zero checkpoint remains a recorded score alongside past best and independent practice', t => {
   for (const filename of [meaning, common]) {
@@ -250,7 +302,7 @@ test('every fraction checkpoint covers its actions and the reduction exercise ne
 });
 
 test('least common denominator help also works when the product is the answer', t => {
-  const f = mount(t, {}, false, common);
+  const f = mount(t, {[commonOwn]:JSON.stringify({independent:1})}, false, common);
   f.w.Math.random = () => 0.16;
   f.$('[data-route="practice"]').click();
   const task = f.state().current;

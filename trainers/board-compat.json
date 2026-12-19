@@ -1540,6 +1540,20 @@
       "bridgeProtocolVersion": 1,
       "allowLegacyHtml": false,
       "notes": "Векторы, координаты, сравнение способов решения и задачи №14. Личный прогресс хранится отдельно."
+    },
+    {
+      "trainerId": "praktika",
+      "file": "trainers/praktika.html",
+      "title": "Математическая практика · 5–11 классы",
+      "group": "Школа · математика",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "На доске видны задача, шаг мини-урока, подсказка и разбор. Личные ответы и результаты остаются на устройстве."
     }
   ]
 }

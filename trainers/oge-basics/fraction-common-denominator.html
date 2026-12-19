@@ -125,7 +125,20 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
     if(typeof a==='number')return niceNum(a);
     return String(a).replace('.',',');
   }
-  let state={learnIndex:0,learnDone:[],independent:0,supported:0,reviewed:0,best:0,lastCheck:null,practiceBySkill:{},current:null,attempts:0,help:0,check:null,route:'home'};
+  let state=freshState();
+  const starterSteps = [
+    ['lcm', [1, 4, 1, 6]],
+    ['expand', [1, 4, 1, 6]],
+    ['expand', [1, 6, 1, 4]],
+    ['add', [1, 4, 1, 6]],
+  ];
+  const standaloneStarter = window.self === window.top && !window.MathExamBookEdition &&
+    new URLSearchParams(location.search).get('board') !== '1';
+  function freshState() {
+    return {learnIndex:0, learnDone:[], independent:0, supported:0, reviewed:0, best:0,
+      lastCheck:null, practiceBySkill:{}, current:null, attempts:0, help:0, check:null,
+      route:'home', starterStep:0, starterAssisted:false};
+  }
   // The browser-only practice below leaves the saved cabinet bank above intact.
   const standaloneSpec = {
     ...SPEC,
@@ -169,50 +182,67 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
   };
   const lcm = (a, b) => a / gcd(a, b) * b;
 
-  function makeStandalonePracticeTask(skill = pick(CHECK_SKILLS)) {
+  function makeStandalonePracticeTask(skill = pick(CHECK_SKILLS), example = null) {
+    const fraction = example
+      ? (n, d) => `<span class="fg-frac"><math><mfrac><mn>${n}</mn><mn>${d}</mn></mfrac></math></span>`
+      : (n, d) => `${n}/${d}`;
     if (skill === 'lcm') {
-      const [d1, d2] = pick(DENOMINATORS);
+      const [d1, d2] = example ? [example[1], example[3]] : pick(DENOMINATORS);
       const denominator = lcm(d1, d2);
       const scan = `Переберите кратные ${d2}. Какое из них первым делится и на ${d1}?`;
       return {kind:'input', skill, label:'Наименьший общий знаменатель',
-        prompt:`Найдите наименьший общий знаменатель для <strong>1/${d1}</strong> и <strong>1/${d2}</strong>.`,
+        prompt:`Найдите наименьший общий знаменатель для <strong>${fraction(1, d1)}</strong> и <strong>${fraction(1, d2)}</strong>.`,
         answer:denominator, error:scan, hint1:scan,
         hint2:'Общее кратное должно делиться на оба знаменателя.',
         solution:`Наименьший общий знаменатель — <strong>${denominator}</strong>.`};
     }
     if (skill === 'expand') {
-      const [d1, d2] = pick(DENOMINATORS);
+      const [d1, d2] = example ? [example[1], example[3]] : pick(DENOMINATORS);
       const denominator = lcm(d1, d2);
-      const n = 1 + Math.floor(Math.random() * Math.min(3, d1 - 1));
+      const n = example ? example[0] : 1 + Math.floor(Math.random() * Math.min(3, d1 - 1));
       const factor = denominator / d1;
       return {kind:'input', skill, label:'Приведение дроби',
-        prompt:`Приведите <strong>${n}/${d1}</strong> к знаменателю ${denominator}. Каким будет числитель?`,
+        prompt:`Приведите <strong>${fraction(n, d1)}</strong> к знаменателю ${denominator}. Каким будет числитель?`,
         answer:n * factor, error:'Найдите, во сколько раз увеличился знаменатель. Во столько же раз увеличится числитель.',
         hint1:`Разделите ${denominator} на ${d1}.`,
         hint2:`Умножьте ${n} на полученный множитель.`,
         solution:`${denominator} : ${d1} = ${factor}; ${n} · ${factor} = <strong>${n * factor}</strong>.`};
     }
-    const [n1, d1, n2, d2] = pick(OPERATIONS[skill]);
+    const [n1, d1, n2, d2] = example || pick(OPERATIONS[skill]);
     const denominator = lcm(d1, d2);
     const left = n1 * (denominator / d1), right = n2 * (denominator / d2);
     const subtract = skill === 'subtract';
     const sign = subtract ? '−' : '+';
     const numerator = subtract ? left - right : left + right;
     const answer = simplify(numerator, denominator);
-    const finalStep = numerator === answer.n ? '' : ` = ${answer.n}/${answer.d}`;
+    const finalStep = numerator === answer.n ? '' : ` = ${fraction(answer.n, answer.d)}`;
+    const expression = example ? `${fraction(left, denominator)} ${sign} ${fraction(right, denominator)}`
+      : `${n1}/${d1} ${sign} ${n2}/${d2}`;
     return {kind:'input', skill, strict:true, label:subtract ? 'Вычитание дробей' : 'Сложение дробей',
-      prompt:`Вычислите <strong>${n1}/${d1} ${sign} ${n2}/${d2}</strong>. Запишите несократимую дробь через /.`,
+      prompt:`Вычислите <strong>${expression}</strong>. Запишите несократимую дробь через /.`,
       answer, error:'Проверьте общий знаменатель и вычислите числитель результата.',
-      hint1:`К какому общему знаменателю можно привести ${d1} и ${d2}?`,
-      hint2:`${n1}/${d1} = ${left}/${denominator}, ${n2}/${d2} = ${right}/${denominator}.`,
-      solution:`${left}/${denominator} ${sign} ${right}/${denominator} = ${numerator}/${denominator}${finalStep}.`};
+      hint1:example ? 'Знаменатели уже равны. Сложите числители и сохраните знаменатель.'
+        : `К какому общему знаменателю можно привести ${d1} и ${d2}?`,
+      hint2:example ? `В числителе будет ${left} + ${right}. Знаменатель останется ${denominator}.`
+        : `${fraction(n1, d1)} = ${fraction(left, denominator)}, ${fraction(n2, d2)} = ${fraction(right, denominator)}.`,
+      solution:`${fraction(left, denominator)} ${sign} ${fraction(right, denominator)} = ${fraction(numerator, denominator)}${finalStep}.`};
   }
 
   function makeStandaloneCheckSet() {
     return CHECK_SKILLS.map(skill => makeStandalonePracticeTask(skill));
   }
 
-  function load(){try{const s=JSON.parse(localStorage.getItem(OWN)||'null');if(s&&typeof s==='object')state={...state,...s,current:null,check:null,route:'home'}}catch(e){}}
+  function load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(OWN) || 'null');
+      if (!saved || typeof saved !== 'object') return;
+      const step = saved.starterStep;
+      // Existing progress predates the introductory sequence.
+      const starterStep = Number.isInteger(step) && step >= 0 && step <= starterSteps.length
+        ? step : starterSteps.length;
+      state = {...state, ...saved, starterStep, current:null, check:null, route:'home'};
+    } catch (e) {}
+  }
   function save(){
     const safe={...state,current:null,check:null,route:'home'};
     try{localStorage.setItem(OWN,JSON.stringify(safe))}catch(e){}
@@ -265,7 +295,27 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
       ans.innerHTML=`<div class="input-row"><input class="answer-input" inputmode="${typeof q.answer === 'object' ? 'text' : 'numeric'}" autocomplete="off" placeholder="ответ"><span class="unit">${q.unit||''}</span><button class="btn primary small">Проверить</button></div>`;const inp=ans.querySelector('input'),btn=ans.querySelector('button');const go=()=>{const ok=answerEqual(inp.value,q.answer,q.strict);fb.className='feedback show '+(ok?'good':'bad');fb.innerHTML=ok?(q.good||'Верно.'):(q.bad||`Проверьте вычисление и попробуйте ещё раз.`);onResult(ok,fb.innerHTML)};btn.onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()})
     }
   }
-  function newTask(){state.current=makeStandalonePracticeTask();state.attempts=0;state.help=0;save()}
+  function newTask() {
+    const step = standaloneStarter && starterSteps[state.starterStep];
+    if (step) {
+      const task = makeStandalonePracticeTask(...step);
+      state.current = {...task, starterStep:state.starterStep,
+        label:`Шаг ${state.starterStep + 1} из ${starterSteps.length} · ${task.label}`};
+    } else state.current = makeStandalonePracticeTask();
+    state.attempts = 0;
+    state.help = 0;
+    save();
+  }
+  function finishStarterTask(task) {
+    if (task.starterStep !== state.starterStep) return;
+    state.starterStep++;
+    state.starterAssisted = false;
+  }
+  function rememberStarterAssistance(task) {
+    if (task.starterStep !== state.starterStep || state.starterAssisted) return;
+    state.starterAssisted = true;
+    save();
+  }
   function renderPractice(forceNew=false){if(forceNew||!state.current)newTask();const t=state.current;
     qs('#practiceBadge').textContent=t.label||standaloneSpec.title;qs('#practicePrompt').innerHTML=t.prompt;qs('#practiceAnswer').innerHTML='';qs('#practiceFeedback').className='feedback';qs('#practiceFeedback').innerHTML='';qs('#hintStack').innerHTML='';
     qs('#hint1').disabled=false;qs('#hint2').disabled=false;qs('#solutionBtn').disabled=false;qs('#nextTask').hidden=true;qs('#checkTask').hidden=false;
@@ -279,14 +329,74 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
   }
   function readTaskAnswer(box,t){if(t.kind==='choice'){const x=box.querySelector('.choice.selected');return x?x.dataset.id:''}return box.querySelector('input')?.value||''}
   function bindChoiceSelection(box){box.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{box.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected','correct','wrong'));b.classList.add('selected')})}
-  function checkPractice(){const t=state.current,box=qs('#practiceAnswer');const raw=readTaskAnswer(box,t);if(qs('#checkTask').hidden||!raw.trim())return;state.attempts++;
-    const ok=t.kind==='choice'?raw===t.answer:answerEqual(raw,t.answer,t.strict);const fb=qs('#practiceFeedback');
-    if(ok){const independent=state.attempts===1&&state.help===0;if(independent){state.independent++;state.practiceBySkill[t.skill]=(state.practiceBySkill[t.skill]||0)+1}else state.supported++;save();fb.className='feedback show good';fb.innerHTML=independent?`<strong>Самостоятельно — отлично.</strong> ${t.solution}`:`<strong>Получилось с поддержкой.</strong> ${t.solution}`;finishPracticeAnswer(box,t,true);qs('#checkTask').hidden=true;qs('#nextTask').hidden=false}
-    else{const near=t.strict&&answerEqual(raw,t.answer,false);fb.className='feedback show bad';fb.innerHTML=near?'Значение верное, но дробь ещё не сокращена до конца. Разделите числитель и знаменатель на их общий делитель.':state.attempts>=2?`Пока не получилось. Откройте первую подсказку — она покажет следующий шаг.`:(t.error||'Проверьте ответ и попробуйте ещё раз.');markPracticeWrong(box,t);if(state.attempts>=2&&state.help===0)showHint(1)}
+  function checkPractice() {
+    const task = state.current;
+    const box = qs('#practiceAnswer');
+    const raw = readTaskAnswer(box, task);
+    if (qs('#checkTask').hidden || !raw.trim()) return;
+    state.attempts++;
+    const correct = task.kind === 'choice' ? raw === task.answer : answerEqual(raw, task.answer, task.strict);
+    const feedback = qs('#practiceFeedback');
+    if (correct) {
+      const previouslyAssisted = task.starterStep === state.starterStep && state.starterAssisted;
+      const independent = state.attempts === 1 && state.help === 0 && !previouslyAssisted;
+      if (independent) {
+        state.independent++;
+        state.practiceBySkill[task.skill] = (state.practiceBySkill[task.skill] || 0) + 1;
+      } else state.supported++;
+      finishStarterTask(task);
+      save();
+      feedback.className = 'feedback show good';
+      feedback.innerHTML = independent ? `<strong>Самостоятельно — отлично.</strong> ${task.solution}`
+        : `<strong>Получилось с поддержкой.</strong> ${task.solution}`;
+      finishPracticeAnswer(box, task, true);
+      qs('#solutionBtn').disabled = true;
+      qs('#checkTask').hidden = true;
+      qs('#nextTask').hidden = false;
+      return;
+    }
+    rememberStarterAssistance(task);
+    const near = task.strict && answerEqual(raw, task.answer, false);
+    feedback.className = 'feedback show bad';
+    feedback.innerHTML = near ? 'Значение верное, но дробь ещё не сокращена до конца. Разделите числитель и знаменатель на их общий делитель.'
+      : state.attempts >= 2 ? 'Пока не получилось. Откройте первую подсказку — она покажет следующий шаг.'
+        : (task.error || 'Проверьте ответ и попробуйте ещё раз.');
+    markPracticeWrong(box, task);
+    if (state.attempts >= 2 && state.help === 0) showHint(1);
   }
   function markPracticeWrong(box,t){if(t.kind==='choice'){box.querySelectorAll('.choice').forEach(b=>b.classList.toggle('wrong',b.classList.contains('selected')))}else box.querySelector('input')?.classList.add('wrong')}
   function finishPracticeAnswer(box,t,ok){if(t.kind==='choice'){box.querySelectorAll('.choice').forEach(b=>{b.disabled=true;b.classList.remove('selected');if(b.dataset.id===t.answer)b.classList.add('correct')})}else{const inp=box.querySelector('input');if(inp){inp.disabled=true;inp.classList.add(ok?'correct':'wrong')}}}
-  function showHint(n){state.help=Math.max(state.help,n);const stack=qs('#hintStack');if(!stack.querySelector(`[data-h="${n}"]`)){const d=document.createElement('div');d.className=n===3?'solution':'hint';d.dataset.h=n;d.innerHTML=n===1?state.current.hint1:n===2?state.current.hint2:state.current.solution;stack.appendChild(d)}if(n===3){if(!state.current.reviewCounted){state.current.reviewCounted=true;state.reviewed++;save()}qs('#solutionBtn').disabled=true;finishPracticeAnswer(qs('#practiceAnswer'),state.current,false);qs('#practiceFeedback').className='feedback show info';qs('#practiceFeedback').innerHTML='Задача разобрана. Она не засчитывается как самостоятельная — возьмите новый пример.';qs('#checkTask').hidden=true;qs('#nextTask').hidden=false}}
+  function showHint(n) {
+    state.help = Math.max(state.help, n);
+    const task = state.current;
+    const stack = qs('#hintStack');
+    if (!stack.querySelector(`[data-h="${n}"]`)) {
+      const hint = document.createElement('div');
+      hint.className = n === 3 ? 'solution' : 'hint';
+      hint.dataset.h = n;
+      hint.innerHTML = n === 1 ? task.hint1 : n === 2 ? task.hint2 : task.solution;
+      stack.appendChild(hint);
+    }
+    if (n !== 3) {
+      rememberStarterAssistance(task);
+      return;
+    }
+    if (!task.reviewCounted) {
+      task.reviewCounted = true;
+      state.reviewed++;
+      finishStarterTask(task);
+      save();
+    }
+    qs('#solutionBtn').disabled = true;
+    finishPracticeAnswer(qs('#practiceAnswer'), task, false);
+    const feedback = qs('#practiceFeedback');
+    feedback.className = 'feedback show info';
+    feedback.textContent = task.starterStep !== undefined
+      ? 'Разбор открыт. Можно перейти к следующему шагу.'
+      : 'Задача разобрана. Она не засчитывается как самостоятельная — возьмите новый пример.';
+    qs('#checkTask').hidden = true;
+    qs('#nextTask').hidden = false;
+  }
   function startCheck(){qs('#checkCard').hidden=false;qs('#checkResult').hidden=true;state.check={tasks:makeStandaloneCheckSet(),i:0,answers:[],started:Date.now()};renderCheck()}
   function renderCheck(){const C=state.check;if(!C)return;const t=C.tasks[C.i];qs('#checkIndex').textContent=`Задание ${C.i+1} из ${C.tasks.length}`;qs('#checkPrompt').innerHTML=t.prompt;qs('#checkAnswer').innerHTML='';renderAnswerControl(qs('#checkAnswer'),t,false);bindChoiceSelection(qs('#checkAnswer'));qs('#checkFeedback').className='feedback';qs('#checkFeedback').innerHTML='';qs('#checkNext').textContent=C.i===C.tasks.length-1?'Завершить':'Ответить →';qs('#checkDots').innerHTML=C.tasks.map((_,j)=>`<span class="dot ${j<C.i?'done':j===C.i?'active':''}"></span>`).join('')}
   function submitCheck(){const C=state.check;if(!C||qs('#checkCard').hidden)return;const t=C.tasks[C.i],box=qs('#checkAnswer'),raw=readTaskAnswer(box,t);if(!raw.trim()){qs('#checkFeedback').className='feedback show info';qs('#checkFeedback').textContent='Сначала введите ответ.';box.querySelector('input')?.focus();return;}const ok=t.kind==='choice'?raw===t.answer:answerEqual(raw,t.answer,t.strict);C.answers.push({raw,ok,task:t});if(C.i<C.tasks.length-1){C.i++;renderCheck()}else finishCheck()}
@@ -313,10 +423,15 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
   }
   function resetCheckView(){qs('#checkCard').hidden=false;qs('#checkResult').hidden=true;startCheck()}
   function copyReport(){const txt=state.checkReport||`${standaloneSpec.title}: лучший результат ${state.best} из 5.`;navigator.clipboard?.writeText(txt).then(()=>{const b=qs('#copyReport');const old=b.textContent;b.textContent='Скопировано ✓';setTimeout(()=>b.textContent=old,1500)}).catch(()=>prompt('Скопируйте результат:',txt))}
-  function resetAll(){if(confirm('Сбросить прогресс по этой теме?')){try{localStorage.removeItem(OWN);const d=JSON.parse(localStorage.getItem(SHARED)||'{}');delete d[standaloneSpec.topicId];localStorage.setItem(SHARED,JSON.stringify(d))}catch(e){}state={learnIndex:0,learnDone:[],independent:0,supported:0,reviewed:0,best:0,lastCheck:null,practiceBySkill:{},current:null,attempts:0,help:0,check:null,route:'home'};showRoute('home')}}
+  function resetAll(){if(confirm('Сбросить прогресс по этой теме?')){try{localStorage.removeItem(OWN);const d=JSON.parse(localStorage.getItem(SHARED)||'{}');delete d[standaloneSpec.topicId];localStorage.setItem(SHARED,JSON.stringify(d))}catch(e){}state=freshState();showRoute('home')}}
   qsa('[data-route]').forEach(b=>b.addEventListener('click',()=>showRoute(b.dataset.route)));
   qs('#lessonPrev').onclick=()=>{state.learnIndex=Math.max(0,state.learnIndex-1);renderLearn()};qs('#lessonNext').onclick=()=>{if(state.learnIndex<standaloneSpec.lessons.length-1){state.learnIndex++;renderLearn()}else showRoute('practice')};
   qs('#checkTask').onclick=checkPractice;qs('#nextTask').onclick=()=>{newTask();renderPractice()};qs('#hint1').onclick=()=>showHint(1);qs('#hint2').onclick=()=>showHint(2);qs('#solutionBtn').onclick=()=>showHint(3);
+  qs('#practiceAnswer').addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing || event.repeat || event.target.tagName !== 'INPUT') return;
+    event.preventDefault();
+    checkPractice();
+  });
   qs('#checkNext').onclick=submitCheck;qs('#retryCheck').onclick=resetCheckView;qs('#copyReport').onclick=copyReport;qs('#resetAll').onclick=resetAll;
   load();document.title=standaloneSpec.title+' · MathExam';qs('#pageTitle').textContent=standaloneSpec.title;qs('#pageLead').textContent=standaloneSpec.lead;qs('#heroSymbol').innerHTML=standaloneSpec.symbol;qs('#heroSmall').textContent=standaloneSpec.symbolCaption;qs('#mapBack').href='index.html';qs('#topicEyebrow').textContent=standaloneSpec.eyebrow;qs('#learnHeading').textContent='Разобраться: '+standaloneSpec.shortTitle;qs('#practiceHeading').textContent='Практика: '+standaloneSpec.shortTitle;qs('#checkHeading').textContent='Проверить себя';qs('#sideRule').innerHTML=standaloneSpec.rule;qs('#routeLearnMeta').textContent=standaloneSpec.learnTime;qs('#routePracticeMeta').textContent='3 самостоятельных';qs('#routeCheckMeta').textContent='5 заданий';
   bindChoiceSelection(qs('#practiceAnswer'));showRoute('home');
