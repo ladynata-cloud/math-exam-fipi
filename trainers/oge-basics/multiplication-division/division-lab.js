@@ -53,13 +53,45 @@
   $('answer-form').hidden=done;$('help-buttons').hidden=done;$('next').hidden=!done;$('answer').value=s.input;$('input-note').textContent=a?.kind==='comma'?'Введи целую часть и запятую после неё, например 2,.':'Число можно записать с запятой или точкой. Нажми Enter для проверки.';
   $('feedback').textContent=feedback;$('feedback').className=feedbackKind;$('help').textContent=help||(!done&&s.mode==='learn'?a.hint:'');updateHelp(s,a);
  }
- function errorHint(value,a){
-  if(a.kind==='digit'&&/^\d+$/.test(value)){const q=Number(value),c=currentPlan.cycles[a.cycle],product=q*currentPlan.normalizedDivisor;if(q>9)return 'Нужна одна цифра от 0 до 9. Цифры частного записываем по очереди.';return product>c.partial?'Получается '+product+', это больше '+c.partial+'. Попробуй меньшую цифру.':'После вычитания остаётся не меньше делителя. Попробуй большую цифру.';}
+ let lastMiss=null;
+ function errorHint(value,a,s){
+  const raw=value.trim().replace('.',','),p=currentPlan,d=p.normalizedDivisor;
+  if(!raw)return 'Поле пустое. Введи ответ для этого действия.';
+  if(['digit','bring'].includes(a.kind)&&!/^\d$/.test(raw))return 'В этом поле нужна одна цифра от 0 до 9.';
+  if(s.mode==='check')return 'Пока не совпало. Исправь этот шаг или открой подсказку.';
+  const repeated=lastMiss?.session===s&&lastMiss.step===s.step&&lastMiss.raw===raw;
+  lastMiss={session:s,step:s.step,raw};
+  const n=Number(raw.replace(',','.'));
+  if(['start','digit','product','subtract','bring','partial'].includes(a.kind)&&!/^\d+(,0+)?$/.test(raw))return 'Для этого шага запиши целое неотрицательное число.';
+  if(a.kind==='start'){
+   const whole=p.normalizedDividend.split(',')[0];
+   if(Number(whole)<d)return 'Вся целая часть меньше '+d+'. Возьми только цифры до запятой. Если запятой нет, возьми всё делимое.';
+   if(!whole.startsWith(String(n)))return 'Найди в числе '+p.normalizedDividend+' первую цифру слева. Начни с неё и бери цифры подряд, без пропусков.';
+   if(n<d)return repeated?'К '+n+' припиши справа следующую цифру из '+whole+'. Теперь сравни число с '+d+'.':n+' < '+d+'. Хватает ли цифр для деления? Посмотри на следующую цифру справа.';
+   return repeated?'Закрой последнюю цифру в числе '+n+'. Пока оставшаяся часть не меньше '+d+', можно укоротить запись ещё на одну цифру.':'В числе '+n+' есть лишние цифры. Сравни первую цифру делимого с '+d+'. Можно ли начать деление раньше?';
+  }
+  if(a.kind==='digit'){
+   const c=p.cycles[a.cycle],product=n*d;
+   if(product>c.partial)return n+' × '+d+' = '+product+', а делим '+c.partial+'. Попробуй меньшую цифру.';
+   return 'Остаток '+(c.partial-product)+' не меньше '+d+'. Сколько ещё раз можно вычесть делитель?';
+  }
+  if(a.kind==='product'){
+   const c=p.cycles[a.cycle];
+   return 'Цифра частного '+c.qd+' уже выбрана. '+(c.qd===0?'Что получится, если взять '+d+' ноль раз?':'Проверь, получится ли '+c.qd+', если разделить '+n+' на '+d+' без остатка.');
+  }
+  if(a.kind==='subtract'){
+   const c=p.cycles[a.cycle];
+   return n>=d?'Остаток должен быть меньше '+d+'. Вычти из '+c.partial+' только что найденное произведение '+c.product+'.':'Проверь сложением. Получится ли '+c.partial+', если к '+c.product+' прибавить '+n+'?';
+  }
+  if(a.kind==='partial'){
+   const remainder=p.cycles.find(c=>c.sourceIndex===a.sourceIndex-1).remainder;
+   return 'Снесённая цифра '+p.digits[a.sourceIndex]+' занимает место единиц. Какое число получится из '+remainder+' десятков и этой цифры?';
+  }
   return 'Пока не совпало. '+a.hint;
  }
  function submit(event){
   event.preventDefault();const s=state.session;if(!s||s.step===currentPlan.actions.length)return;const a=currentPlan.actions[s.step],value=$('answer').value;s.input=value;
-  if(!D.check(value,a)){s.errors=Math.min(100000,s.errors+1);feedback=errorHint(value,a);feedbackKind='error';save();render();focusAnswer();return;}
+  if(!D.check(value,a)){s.errors=Math.min(100000,s.errors+1);feedback=errorHint(value,a,s);feedbackKind='error';save();render();focusAnswer();return;}
   s.step++;s.input='';feedback='Верно. '+(s.step===currentPlan.actions.length?'Обратная проверка совпала с исходным делимым.':'Переходим к следующему действию.');feedbackKind='success';help='';
   if(s.step===currentPlan.actions.length)state.records.push({...s,task:{...s.task},finishedAt:Date.now(),independent:s.mode==='check'&&!s.repeated&&!s.errors&&!s.hints&&!s.reveals});
   save();render();if(s.step<currentPlan.actions.length)focusAnswer();

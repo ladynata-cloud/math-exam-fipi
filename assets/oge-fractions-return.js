@@ -108,6 +108,7 @@
         wrongAttempts:record.wrongAttempts,
         answerWasRevealed:record.answerWasRevealed===true,
         status,
+        ...(typeof restoredGuide==='function'?restoredGuide(record.guide):{}),
         lastInput:typeof record.lastInput==='string'?record.lastInput.slice(0,128):'',
       };
     }

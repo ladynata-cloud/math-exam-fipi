@@ -1,0 +1,146 @@
+[
+  {
+    "first": "let savedPractice;",
+    "lines": 1,
+    "sha256": "b77fedfbe0d91442ab3e6dbb25f91ebbece0225f6afed26b6dbec7555a0764cd",
+    "before": ""
+  },
+  {
+    "first": "  try{\n    const raw=JSON.stringify({v:1,cat,order,pos,",
+    "lines": 5,
+    "sha256": "730df8de90e6a29a0b711d6e73bc72fedee37dc1e58f80df61f2e54d860e8082",
+    "before": "  try{localStorage.setItem(PROGRESS_KEY,JSON.stringify({v:1,cat,order,pos,shuffle,records,streak}));}catch(e){}\n"
+  },
+  {
+    "first": "// The old status vocabulary stays intact for other rea",
+    "lines": 11,
+    "sha256": "5d9d2ba1004cbcbea3b4b2f9d0b5f8929f9c2215b6e560e70ebad6b203c6fb8c",
+    "before": "function restoreProgress(){\n"
+  },
+  {
+    "first": "    const raw=localStorage.getItem(PROGRESS_KEY);\n    i",
+    "lines": 3,
+    "sha256": "b892e0588134c021e471287cb064c044ad06f0364c7064e5ac7fcb9ca097bae0",
+    "before": "    const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||'null');\n"
+  },
+  {
+    "first": "      kept[key]={wrongAttempts:value.wrongAttempts,answ",
+    "lines": 1,
+    "sha256": "11e1a2fefba9bea8498560957010ba44a39ae412ad2d54660826c1f44dee2357",
+    "before": "      kept[key]={wrongAttempts:value.wrongAttempts,answerWasRevealed:value.answerWasRevealed===true,status:value.status,lastInput:String(value.lastInput||'').slice(0,128)};\n"
+  },
+  {
+    "first": "    const savedStreak=Number.isSafeInteger(saved.streak",
+    "lines": 24,
+    "sha256": "65905adf2e8bcecc3599d44afdbcdfdc887c72d24d806f95ee1fc75da836846f",
+    "before": "    cat=saved.cat;order=saved.order;pos=saved.pos;shuffle=saved.shuffle===true;records=kept;streak=Number.isSafeInteger(saved.streak)&&saved.streak>=0?saved.streak:0;\n"
+  },
+  {
+    "first": "  if(kind==='guide'){\n    if(!isIndependent(next.status",
+    "lines": 5,
+    "sha256": "6ebb9e877edf3b6d5998ba535198220617058f3762a709c76a28c3c2b5e74476",
+    "before": "  if(kind==='wrong'){\n"
+  },
+  {
+    "first": "      else if(next.guide){\n        next.guide={...next.",
+    "lines": 3,
+    "sha256": "7ca3e1d22503f39044859da95bd92b2827bf6f9aad0410df08d677517ddac28a",
+    "before": ""
+  },
+  {
+    "first": "    if(!isIndependent(next.status)&&next.status!=='revealed'&",
+    "lines": 1,
+    "sha256": "c865190c94f2f133d2dae61588125d71a4344dea3b3baec1d2eec75fc1cb0994",
+    "before": "    if(!isIndependent(next.status)&&next.status!=='revealed') next.status='skipped';\n"
+  },
+  {
+    "first": "  const result={first:0,retry:0,guided:0,revealed:0,ski",
+    "lines": 1,
+    "sha256": "d1839bda192fdcae1b5317954e531672184ddb9b0ffc2adedfc58157fef74e7b",
+    "before": "  const result={first:0,retry:0,revealed:0,skipped:0,unseen:0,independent:0,total:taskOrder.length};\n"
+  },
+  {
+    "first": "    else if(taskRecords[gi]?.guide?.solved) result.guid",
+    "lines": 1,
+    "sha256": "e198da6fc8cc5e8516911371555f9fff8a625e88a5abd518e22479594d49f91c",
+    "before": ""
+  },
+  {
+    "first": "  restoreProgress(true); // Recheck assistance before g",
+    "lines": 1,
+    "sha256": "ce30a57a17b9a197301958b0e434f3c103fef97af111710b47241bff809446df",
+    "before": ""
+  },
+  {
+    "first": "function statusLabel(record){\n  return STATUS_TEXT[reco",
+    "lines": 14,
+    "sha256": "93924e829da84e17afce3f7b397cd35ddba5bee621089c1e6241b16f04cddd31",
+    "before": "function statusLabel(record){return STATUS_TEXT[record?.status]||'○ ещё не пройдено';}\n"
+  },
+  {
+    "first": "  $('hintToggle').onclick=()=>{const open=$('hintPanel'",
+    "lines": 1,
+    "sha256": "db5ecf5b25d24f1c34e09d1cafe5045d1ef9f6b30f8e55eeb74fb8481c89c159",
+    "before": "  $('hintToggle').onclick=()=>{const open=$('hintPanel').hidden;hintSession().open=open;$('hintPanel').hidden=!open;$('hintToggle').setAttribute('aria-expanded',String(open));if(open)renderHint();};\n"
+  },
+  {
+    "first": "function hintSession(){\n  const key=order[pos];\n  if(!h",
+    "lines": 8,
+    "sha256": "775903b32c4adf6fa3c41f09feb24ab413c873113c641ea977b974b1e6db2796",
+    "before": "function hintSession(){const key=order[pos];return hintSessions[key]||(hintSessions[key]={plan:Task6Hints.plan(TASKS[key]),index:0,open:false,steps:{}});}\n"
+  },
+  {
+    "first": "  const note=document.createElement('p');note.className",
+    "lines": 3,
+    "sha256": "cdc5c4d60a128392946b84a87175946596dba604b33448937b13c8f7b01d5c2f",
+    "before": ""
+  },
+  {
+    "first": "function stepAdvice(step,value){\n  const [a,b]=step.aud",
+    "lines": 33,
+    "sha256": "a0b1adb7409f9cd3905c6bca94208aa7d857ff4b7dfcfe18d8228206e7feda7a",
+    "before": ""
+  },
+  {
+    "first": "  if(!eqFrac(parsed.value,step.expected[0],step.expecte",
+    "lines": 2,
+    "sha256": "f11162c351bbd30c0c408d1853cf11f2e0591943cf5e35a5515d401e21afe62a",
+    "before": "  if(!eqFrac(parsed.value,step.expected[0],step.expected[1])){feedback.textContent='Пока не сходится. Попробуй ещё раз или открой помощь с этим шагом.';feedback.className='bad';stepState.feedback=feedback.textContent;stepState.valid=false;input.setAttribute('aria-invalid','true');return;}\n  stepState.valid=true;stepState.feedback='Верно.';session.index++;renderHint();\n"
+  },
+  {
+    "first": "    else if(result.record.guide?.solved)showMessage('✓ ",
+    "lines": 1,
+    "sha256": "88675dd3bbacb70ada1b5f499cce679aac7ffe981dece7283a86c72350ebd7ea",
+    "before": ""
+  },
+  {
+    "first": "    applyCurrent('wrong');showMessage('Пока неверно. '+",
+    "lines": 1,
+    "sha256": "d28a432371636d2db2dcb55949ebe36f29d778502c0c08bfb56d1a5eec83f999",
+    "before": "    applyCurrent('wrong');showMessage('Пока неверно. Проверь знак, порядок действий и сокращение дроби.',false);input.setAttribute('aria-invalid','true');input.select();\n"
+  },
+  {
+    "first": "  $('taskLegend').textContent='✓ с первой · ↻ после оши",
+    "lines": 2,
+    "sha256": "ae756e653afd553acf91fd8afa32b219c346e605ddba5bc819acf0953a955dd9",
+    "before": "  $('counter').textContent='самостоятельно '+count.independent+' · ответ показан '+count.revealed+' · пропущено '+count.skipped+' · из '+count.total;\n"
+  },
+  {
+    "first": "    '<span>◐ решено с опорой: <b>'+count.guided+'</b></",
+    "lines": 1,
+    "sha256": "2e935892a1dd6f3d96069242faba76c6dcd668bc47264c356013b1a1bf0640cd",
+    "before": ""
+  },
+  {
+    "first": "    dot.className='dot '+({'solved-first':'g','solved-r",
+    "lines": 1,
+    "sha256": "d136fcc83bbb297e06f30fcac8a82ffafe8b8c14b96f9a485338ec525e9d8542",
+    "before": "    dot.className='dot '+({'solved-first':'g','solved-retry':'y',revealed:'r',skipped:'s'}[status]||'')+(index===pos?' cur':'');\n"
+  },
+  {
+    "first": "    '<p>✓ с первой: '+count.first+' · ↻ после ошибок: '",
+    "lines": 1,
+    "sha256": "2c784535bdb7c62e9148d459c5bf6b7e5cbd6d44000e5fedb2f5c58fa2326531",
+    "before": "    '<p>✓ с первой: '+count.first+' · ↻ после ошибок: '+count.retry+' · 👁 ответ показан: '+count.revealed+' · — пропущено: '+count.skipped+' · ○ ещё не пройдено: '+count.unseen+'.</p>'+\n"
+  }
+]

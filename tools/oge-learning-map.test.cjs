@@ -294,3 +294,15 @@ test('refresh retains keyboard focus on continue, an expanded track, and its ste
  assert.equal(d.activeElement.closest('details').open,true);
  dom.window.close();
 });
+
+test('task 6 reports guided practice separately while retaining the v1 session',()=>{
+ const data=fractionSession();
+ data.records[0]={status:null,wrongAttempts:0,answerWasRevealed:false,guide:{index:3,mistakes:2,solved:true}};
+ data.records[1]={status:null,wrongAttempts:0,answerWasRevealed:false,guide:{index:1,mistakes:0,solved:false}};
+ const snap=model.snapshot(storage({'mathExam.oge6.practice.v1':data}));
+ const item=step(snap,'/trainers/oge-task6-fractions.html');
+ assert.equal(snap.invalidData,false);
+ assert.equal(item.activity,1);
+ assert.match(item.label,/с опорой: 1/);
+ assert.equal(item.passed,false);
+});

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import bookCorrections from './oge-book-exam-corrections.cjs';
 import taskScope from './task6-scope.cjs';
-import { restoreFractionMultiplicationStep } from './task6-numerator-instruction.cjs';
+import { restoreFractionMultiplicationStep, restoreTask6Guidance } from './task6-numerator-instruction.cjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const trainerPath = 'trainers/oge-task6-fractions.html';
@@ -500,7 +500,7 @@ test('summary gives disjoint counts for current order and all-skipped truth', ()
     4: api.createRecord(),
     6: play(['correct']).record,
   };
-  const expected = { first: 1, retry: 1, revealed: 1, skipped: 1, unseen: 2, independent: 2, total: 6 };
+  const expected = { first: 1, retry: 1, guided: 0, revealed: 1, skipped: 1, unseen: 2, independent: 2, total: 6 };
   assert.deepEqual(plain(api.summarizeRecords([0, 1, 2, 3, 4, 5], records)), expected);
   const before = plain(api.summarizeRecords([0, 1, 2, 3, 4, 5], records));
   records[0] = transition(records[0], 'correct').record;
@@ -510,9 +510,9 @@ test('summary gives disjoint counts for current order and all-skipped truth', ()
   assert.equal(before.first + before.retry + before.revealed + before.skipped + before.unseen, before.total);
   assert.deepEqual(plain(api.summarizeRecords([0, 1], {
     0: play(['skip']).record, 1: play(['skip']).record,
-  })), { first: 0, retry: 0, revealed: 0, skipped: 2, unseen: 0, independent: 0, total: 2 });
+  })), { first: 0, retry: 0, guided: 0, revealed: 0, skipped: 2, unseen: 0, independent: 0, total: 2 });
   assert.deepEqual(plain(api.summarizeRecords([], records)),
-    { first: 0, retry: 0, revealed: 0, skipped: 0, unseen: 0, independent: 0, total: 0 });
+    { first: 0, retry: 0, guided: 0, revealed: 0, skipped: 0, unseen: 0, independent: 0, total: 0 });
 });
 
 test('native trainer remains offline with only the reviewed local board integration', () => {
@@ -531,7 +531,7 @@ test('native trainer remains offline with only the reviewed local board integrat
   }
   sourceRejects(/@import\b|url\(\s*["']?(?:https?:)?\/\//i);
   scriptRejects(/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|sessionStorage|indexedDB)\b/);
-  const historical=bookCorrections.restoreHistoricalBytes(trainerPath,html.replace('  if(window.OgeCourseSharedMode)return;\n','').replace('  if(window.OgeCourseSharedMode)return false;\n',''));
+  const historical=bookCorrections.restoreHistoricalBytes(trainerPath,restoreTask6Guidance(html).replace('  if(window.OgeCourseSharedMode)return;\n','').replace('  if(window.OgeCourseSharedMode)return false;\n',''));
   assert.doesNotMatch(historical,/\blocalStorage\b/,'Only the exact reviewed adapter may use localStorage');
   scriptRejects(/\beval\s*\(|\bnew\s+Function\b|\bimport\s*(?:\(|["'{*])/);
   scriptRejects(/document\.cookie|navigator\.serviceWorker/);
@@ -569,7 +569,7 @@ test('two scoped relative help links resolve to existing offline files', () => {
   sourceMatches(/Потренировать общий знаменатель/);
 });
 
-test('only the explicit numerator instruction differs from the reviewed native engine and progress adapter', () => {
+test('only the explicit numerator instruction and guided attempt handling differ from the reviewed native engine and progress adapter', () => {
   // A whole-repository diff against the historical interactive-help release
   // misclassified later published courses and integrations as task-6 changes.
   // Pin the actual native engine instead; retain the frozen TASKS comparison,

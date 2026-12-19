@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Линейка МЦКО — ежедневные задания по математике, 6 класс | MathExam</title>
+<link rel="canonical" href="https://mathexam.space/trainers/trenazher-mcko-linejka-progress.html">
 <meta name="description" content="Ежедневная тренировка по заданиям линейки МЦКО для 6 класса: дневная цель, прогресс ученика и отправка отчёта учителю.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -432,7 +433,7 @@ function readAns(spec, prefix){
   }
   let raw=(el(prefix).value||'').replace(/−/g,'-').replace(',','.').replace(/\s/g,'');
   if(raw==='') return {empty:true};
-  if(spec.t==='int'){ if(!/^-?\d+$/.test(raw)) return {empty:true}; return {ok: parseInt(raw,10)===spec.v}; }
+  if(spec.t==='int'){ if(!/^-?\d+$/.test(raw)) return {empty:true}; const value=Number(raw); return {ok:value===spec.v,value}; }
   let v=parseFloat(raw); if(isNaN(v)) return {empty:true};
   return {ok: Math.abs(v-spec.v) < (spec.tol||0.0015)};
 }
@@ -449,6 +450,28 @@ function bindEnter(spec, prefix, onCheck, onNext, isDone){
 }
 
 /* ================= ЗАДАНИЕ 1 ================= */
+function bracketCue(b,op,c,value,repeat){
+  const subtract=op==='−';
+  if(value<0) return 'Минус перед скобкой относится к множителю. Какое число больше внутри скобок, '+b+' или '+c+'? Какой знак даст действие в скобках?';
+  if(subtract && value===b+c) return 'Так получится при сложении. Какой знак стоит между '+b+' и '+c+'?';
+  if(!subtract && value===Math.abs(b-c)) return 'Получилась разность. В какую сторону нужно шагать от '+b+', чтобы прибавить '+c+'?';
+  if(repeat) return subtract
+    ? 'Восстанови пропуск в равенстве '+c+' + □ = '+b+'. Сколько шагов от '+c+' до '+b+'?'
+    : 'Вычти '+c+' из своей суммы. Получилось ли '+b+'?';
+  if(!Number.isSafeInteger(value)) return 'Сравни порядок числа с суммой '+b+' и '+c+'. Проверь, все ли цифры нужны.';
+  return subtract
+    ? 'Проверь разность сложением. Получится ли '+b+', если к '+value+' прибавить '+c+'?'
+    : 'Сложи единицы '+(b%10)+' и '+(c%10)+'. Хватит ли их на новый десяток?';
+}
+function productCue(a,inner,value,repeat){
+  if(value===a*inner) return repeat
+    ? 'Заполни пропуск перед числом. Отрицательное число умножаем на положительное: □'+value+'.'
+    : 'Модуль произведения верный. У −'+a+' и '+inner+' одинаковые знаки или разные?';
+  if(value===inner) return 'Это значение скобки. На какой множитель слева его ещё нужно умножить?';
+  if(value===0) return 'Чтобы произведение равнялось нулю, нужен нулевой множитель. Есть ли такой в записи −'+a+' · '+inner+'?';
+  if(value>0) return 'Посчитай отрицательные множители в записи −'+a+' · '+inner+'. Какой знак получит произведение?';
+  return 'Проверь модуль произведения делением. Раздели его на '+a+'. Получилось ли '+inner+'?';
+}
 const MOD1 = {
   meta:{ id:1, tag:'Задание 1', title:'Числа со знаком', subtitle:'Умножение отрицательного числа на скобку',
          icon:'−×', tint:'--violet', tsoft:'--violet-soft', td:'#4B2FD6' },
@@ -507,10 +530,12 @@ const MOD1 = {
       cap:'Вычислите', display:'−'+a+' · ('+b+' '+op+' '+c+')', answer:{t:'int',v:ans},
       stages:[
         { label:'Шаг 1 · скобка', prompt:'Вычисли значение в скобках: <span class="math">'+b+' '+op+' '+c+'</span>',
-          answer:{t:'int',v:inner}, placeholder:'скобка', hint:'Просто выполни действие '+b+' '+op+' '+c+'.',
+          answer:{t:'int',v:inner}, placeholder:'скобка',
+          cue:(value,repeat)=>bracketCue(b,op,c,value,repeat),
           doneText:'Скобка: <span class="math">'+b+' '+op+' '+c+' = '+inner+'</span>' },
         { label:'Шаг 2 · умножение', prompt:'Теперь умножь: <span class="math">−'+a+' · '+inner+'</span>',
-          answer:{t:'int',v:ans}, placeholder:'ответ', hint:'Минус × плюс = минус. Посчитай '+a+' · '+inner+' и поставь знак «−».',
+          answer:{t:'int',v:ans}, placeholder:'ответ',
+          cue:(value,repeat)=>productCue(a,inner,value,repeat),
           doneText:'Умножение: <span class="math">−'+a+' · '+inner+' = '+N(ans)+'</span>' }
       ],
       steps:[
@@ -518,7 +543,9 @@ const MOD1 = {
         'Определяем знак: минус · плюс = <b>минус</b>.',
         'Умножаем и ставим знак: <span class="math">−'+a+' · '+inner+' = '+N(ans)+'</span>.'
       ],
-      hint:'Сначала скобка ('+b+' '+op+' '+c+'), потом умножь на '+a+' со знаком минус.'
+      cue:(value,repeat)=>value===inner||Math.abs(value)===a*inner||value>0
+        ? productCue(a,inner,value,repeat)
+        : 'Проверь скобку отдельно. '+bracketCue(b,op,c,NaN,true)
     };
   }
 };
@@ -1755,18 +1782,26 @@ function checkPractice(){
   if(S.mode==='direct'){
     const r=readAns(p.answer,'pinp');
     if(r.empty){ setFb('no','<div class="ic">?</div><div>Введи ответ, чтобы проверить.</div>'); shakeAns(p.answer,'pinp'); return; }
-    if(r.ok) finishProblem(); else wrongPractice(p.hint);
+    if(r.ok) finishProblem(); else wrongPractice(p,r.value);
   } else {
     const st=p.stages[S.stageIdx], r=readAns(st.answer,'pinp');
     if(r.empty){ setFb('no','<div class="ic">?</div><div>Введи ответ для этого шага.</div>'); shakeAns(st.answer,'pinp'); return; }
     if(r.ok){ S.stageVals.push(st.doneText); S.stageIdx++;
       if(S.stageIdx>=p.stages.length) finishProblem();
       else { S.fb=null; toast('Шаг зачтён ✓'); renderPracticeBody(); }
-    } else wrongPractice(st.hint);
+    } else wrongPractice(st,r.value);
   }
 }
-function wrongPractice(hintText){
+function wrongPractice(item,value){
   S.attempts++; S.streak=0; updateMini();
+  if(item.cue){
+    const text=item.cue(value,item.lastMiss===value);
+    item.lastMiss=value;
+    setFb('no','<div class="ic">✕</div><div>'+text+'</div>');
+    shakeAns(currentSpec(),'pinp');
+    return;
+  }
+  const hintText=item.hint;
   const msg=pick(['Почти! Проверь вычисления.','Не совсем — попробуй ещё раз.','Ещё разок, ты близко.','Пересчитай внимательно.']);
   setFb('no','<div class="ic">✕</div><div>'+msg+'<div class="sub">Подсказка: '+hintText+'</div></div>'); shakeAns(currentSpec(),'pinp');
 }

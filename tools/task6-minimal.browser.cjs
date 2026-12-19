@@ -84,7 +84,7 @@ async function retainedProgress(page, width) {
   await page.locator('#ans').waitFor();
   assert.equal(await state(page, persisted), before, width + 'px: next position and earned result survive reload');
   assert.equal(await state(page, 'pos'), 1);
-  assert.equal(await state(page, 'summarizeRecords(order,records).independent'), 1);
+  assert.equal(await state(page, 'summarizeRecords(order,records).independent'), 0);
 
   // This is a real navigation action followed by reload: a restored correct
   // result must not force the learner forward over a requested previous task.
@@ -94,15 +94,15 @@ async function retainedProgress(page, width) {
   await page.locator('#ans').waitFor();
   assert.equal(await state(page, 'pos'), 0, width + 'px: previous position survives reload');
   assert.equal(await page.locator('#ans').inputValue(), '-0,62');
-  assert.equal(await state(page, 'currentRecord().status'), 'solved-first');
+  assert.equal(await state(page, 'currentRecord().guide.solved'), true);
   await page.locator('#settings > summary').click();
   assert.ok(await page.locator('#counter').isVisible());
-  assert.match(await page.locator('#counter').innerText(), /самостоятельно 1\s/);
+  assert.match(await page.locator('#counter').innerText(), /самостоятельно 0 · с опорой 1\s/);
   await page.locator('#settings > summary').click();
   await page.locator('#check').click();
-  assert.match(await page.locator('#mark').innerText(), /результат уже учтён/);
-  assert.equal(await state(page, 'streak'), 1, width + 'px: replay after reload cannot increase streak');
-  assert.equal(await state(page, 'summarizeRecords(order,records).independent'), 1,
+  assert.match(await page.locator('#mark').innerText(), /с опорой/);
+  assert.equal(await state(page, 'streak'), 0, width + 'px: replay after reload cannot increase streak');
+  assert.equal(await state(page, 'summarizeRecords(order,records).independent'), 0,
     width + 'px: replay after reload cannot award duplicate credit');
   await page.locator('#check').click();
   assert.equal(await state(page, 'pos'), 1);
@@ -133,7 +133,7 @@ async function run() {
       await noOverflow(page, width + 'px initial');
       await screenshot(page, width + '-question');
 
-      const before = await state(page, 'JSON.stringify({records,streak,pos,answeredCur})');
+      const before = JSON.parse(await state(page, 'JSON.stringify({records,streak,pos,answeredCur})'));
       await page.locator('#hintToggle').click();
       assert.ok(await page.locator('#stepAnswer').isVisible());
       assert.equal(await page.locator('#solutionDetails').evaluate(element => element.open), false);
@@ -151,31 +151,46 @@ async function run() {
       await page.locator('#hintToggle').click();
       assert.equal(await page.locator('#hintSteps').innerText(), accepted);
       assert.equal(await page.locator('#ans').inputValue(), '');
-      assert.equal(await state(page, 'JSON.stringify({records,streak,pos,answeredCur})'), before);
+      before.records[0]={wrongAttempts:0,answerWasRevealed:false,status:null,guide:{index:1,mistakes:0,solved:false}};
+      assert.deepEqual(JSON.parse(await state(page, 'JSON.stringify({records,streak,pos,answeredCur})')),before);
       await noOverflow(page, width + 'px hint');
       await screenshot(page, width + '-hint');
 
+      await page.reload();
+      await page.locator('#hintToggle').click();
+      assert.equal(await page.locator('#hintSteps').innerText(), accepted);
       await page.locator('#ans').fill('-0,62');
       await page.locator('#ans').press('Enter');
-      assert.equal(await state(page, 'currentRecord().status'), 'solved-first');
+      assert.equal(await state(page, 'currentRecord().guide.solved'), true);
       assert.equal(await state(page, 'pos'), 0);
       assert.equal(await page.locator('#ans').evaluate(element => element.readOnly), true);
       await page.locator('#ans').press('Enter');
       assert.equal(await state(page, 'pos'), 1);
       assert.equal(await page.locator('#hintPanel').isVisible(), false);
       assert.equal((await page.locator('#hintSteps').textContent()).trim(), '');
-      assert.equal(await state(page, 'records[order[0]].status'), 'solved-first');
+      assert.equal(await state(page, 'records[order[0]].guide.solved'), true);
       console.log('PASS minimal screen, guided step and keyboard at ' + width + 'px');
       await retainedProgress(page, width);
     }
 
+    const fresh=await browser.newPage();
+    await fresh.goto(origin+trainerPath);
+    await fresh.locator('#ans').fill('-31/50');
+    await fresh.locator('#check').click();
+    await fresh.reload();
+    assert.equal(await state(fresh,'currentRecord().status'),'solved-first');
+    assert.equal(await state(fresh,'streak'),1);
+    await fresh.locator('#check').click();
+    assert.match(await fresh.locator('#mark').innerText(),/результат уже учтён/);
+    assert.equal(await state(fresh,'streak'),1);
+    await fresh.close();
     // Exercise the real navigation controls after explicitly requesting them.
     await page.locator('#settings > summary').click();
     assert.ok(await page.locator('#taskJump').isVisible());
     await page.locator('#taskJump').selectOption('0');
     assert.equal(await page.locator('#ans').inputValue(), '-0,62');
     await page.locator('#check').click();
-    assert.equal(await state(page, 'streak'), 1, 'Revisiting cannot create repeat credit');
+    assert.equal(await state(page, 'streak'), 0, 'Revisiting cannot create repeat credit');
     console.log('PASS optional navigation and result provenance');
 
     await page.setViewportSize({ width: 320, height: 900 });
@@ -300,8 +315,8 @@ async function run() {
     await framePage.reload();
     await embedded.locator('#ans').waitFor();
     assert.equal(await embedded.locator('#ans').inputValue(), '-31/50');
-    assert.equal(await embedded.locator('#ans').evaluate(() => eval('currentRecord().status')), 'solved-first');
-    assert.equal(await embedded.locator('#ans').evaluate(() => eval('summarizeRecords(order,records).independent')), 1);
+    assert.equal(await embedded.locator('#ans').evaluate(() => eval('currentRecord().guide.solved')), true);
+    assert.equal(await embedded.locator('#ans').evaluate(() => eval('summarizeRecords(order,records).independent')), 0);
     await frameContext.close();
     console.log('PASS canonical trainer embedded in an iframe');
 
@@ -317,7 +332,7 @@ async function run() {
     assert.ok((await offline.locator('#hintSteps').innerText()).trim());
     await offline.locator('#ans').fill('-0.62');
     await offline.locator('#ans').press('Enter');
-    assert.equal(await state(offline, 'currentRecord().status'), 'solved-first');
+    assert.equal(await state(offline, 'currentRecord().guide.solved'), true);
     await noOverflow(offline, 'offline file');
     await screenshot(offline, '360-offline-file');
     await offlineContext.close();
