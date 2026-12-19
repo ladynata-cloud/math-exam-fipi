@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "created": "2026-11-06",
   "bankPath": "pedagogam/raboty/bank.json",
-  "bankSha256": "aa7da0520246f1765a3ed7290a26fb6b30e2032d3cd25f4cd5c7a7a4409e319b",
+  "bankSha256": "373c898e577482ac18198fd0386771ca341ce95a142036b42f40d9b701df147b",
   "authorship": "Original MathExam worksheets. Reused or parameter-adapted reviewed bank patterns are identified per question. These are not official FIPI examination items.",
   "errorReviewFile": "rabota-nad-oshibkami.docx",
   "archive": "mathexam-raboty-word.zip",
@@ -941,6 +941,6 @@
   ],
   "preservedPdfCollection": {
     "files": 726,
-    "sha256": "cb79b3e6e6abb46da9dde62a6ef1cc38755fd8c0818e28d43ec669e55c920b6c"
+    "sha256": "b8760d2b86a612e20e708f3b4dc8820df0c14a42201635adadc47e15c9b027b9"
   }
 }

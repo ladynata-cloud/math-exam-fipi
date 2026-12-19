@@ -1,4 +1,4 @@
-"""Print four deterministic A4 worksheets per file, using XeLaTeX and native math."""
+"""Print four variants on four full or two cut-apart A4 sheets using XeLaTeX."""
 from pathlib import Path
 import os
 import re
@@ -39,25 +39,30 @@ def prompt(text):
     return r'\par '.join(lines)
 
 
-def page(variant, kind, teacher):
+def page(variant, kind, teacher, *, compact=False):
     n = int(variant['name'])
     level = 'Стандартный уровень' if n < 3 else 'Повышенный уровень'
     short = kind == 'sr'
     title = 'Самостоятельная работа' if short else 'Контрольная работа'
     time = '15–20 минут' if short else '40–45 минут'
     instructions = ('Решения и критерии оценивания' if teacher else
-                    'Покажите ход решения. Работайте без калькулятора.' if short else
-                    'Запишите решения в тетради. Работайте без калькулятора.')
+                    'Покажите ход решения. Работайте без калькулятора.')
     tasks = variant[kind]
     total = sum(t['points'] for t in tasks)
-    rows = [r'\vbox to \textheight{\topmatter{%s}{%s}{%s}{%s}{%s}' %
-            (title, n, level, instructions, time)]
+    if compact:
+        rows = [r'\vbox to \halfheight{\compacthead{%s}{%s}{%s}{%s}{%s}' %
+                (title, n, level, time, total)]
+    else:
+        rows = [r'\vbox to \textheight{\topmatter{%s}{%s}{%s}{%s}{%s}' %
+                (title, n, level, instructions, time)]
     if teacher:
         rows.append(r'\face{13}{18}' if short else r'\face{12}{16}')
+    elif compact:
+        rows.append(r'\face{13}{16}' if short else r'\face{12}{15}')
     else:
-        rows.append(r'\identityline\face{13.5}{18}')
+        rows.append(r'\identityline\face{13.5}{18}' if short else r'\identityline\face{12.5}{16}')
     for i, task in enumerate(tasks, 1):
-        if i > 1 and (teacher or not short):
+        if i > 1 and teacher:
             rows.append(r'\vfill\barline{hair}{.35}')
         rows.append(r'\vfill')
         if teacher:
@@ -65,22 +70,38 @@ def page(variant, kind, teacher):
             rows.append(r'\solution{%s}{%s}{%s}{%s}' %
                         (i, task['points'], solution, typeset(task['rubric'])))
         else:
-            rows.append(r'\question{%s}{%s}{%s}' % (i, task['points'], prompt(task['q'])))
-            if short:
-                rows.append(r'\writeline' * (3 if i == 4 else 2))
+            question = prompt(task['q'])
+            # Short instructions in the first three test items fit next to
+            # both expressions. Save the vertical space for the pupil's work.
+            if not short and i <= 3:
+                instruction, parts_line = task['q'].splitlines()
+                a, b = parts_line.split(r' $\qquad$ ')
+                question = r'\inlinerow{%s}{%s}{%s}' % (typeset(instruction), typeset(a, True), typeset(b, True))
+            rows.append(r'\question{%s}{%s}{%s}' % (i, task['points'], question))
+            if not compact:
+                lines = (4, 4, 4, 5) if short else (2, 3, 3, 3, 4, 4)
+                rows.append(r'\writeline' * lines[i-1])
     rows.append(r'\vfill')
     if teacher:
         scale = '7–8 / «5»     6 / «4»     4–5 / «3»     0–3 / «2»' if short else '13–14 / «5»     10–12 / «4»     7–9 / «3»     0–6 / «2»'
         rows.append(r'\bottommatter{Рекомендуемые отметки\quad %s}{Всего %s баллов}' %
                     (scale.replace('     ', r'\qquad '), total))
-    else:
+    elif not compact:
         rows.append(r'\bottommatter{Максимум %s баллов}{Баллы\enspace\rule{44bp}{.4bp}\quad Отметка\enspace\rule{34bp}{.4bp}}' % total)
     rows.append('}')
     return '\n'.join(rows)
 
 
 def render(pack, kind, teacher):
-    pages = [page(v, kind, teacher) for v in pack['variants']]
+    return _compile([page(v, kind, teacher) for v in pack['variants']], 4)
+
+
+def render_compact(pack, kind):
+    halves = [page(v, kind, False, compact=True) for v in pack['variants']]
+    return _compile([r'\cutpage{%s}{%s}' % (halves[i], halves[i+1]) for i in (0, 2)], 2)
+
+
+def _compile(pages, expected):
     source = TEMPLATE.read_text().replace('%PAGES%', '\n\\newpage\n'.join(pages))
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
@@ -91,7 +112,7 @@ def render(pack, kind, teacher):
                                    'FORCE_SOURCE_DATE': '1', 'TZ': 'UTC'},
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         log = proc.stdout.decode(errors='replace')
-        if proc.returncode or 'Overfull' in log or 'Missing character:' in log or '(4 pages)' not in log:
+        if proc.returncode or 'Overfull' in log or 'Missing character:' in log or f'({expected} pages)' not in log:
             raise ValueError(log[-2200:])
         return (folder / 'roots.pdf').read_bytes()
 
@@ -155,5 +176,5 @@ def examples(pack):
                           f'<ol>{content}</ol></details>')
     return ('<section class="section roots-examples" id="examples">'
             '<h2>Все варианты перед печатью</h2>'
-            '<p>Номер варианта совпадает с номером страницы в PDF. Решения и критерии вынесены в отдельные файлы.</p>'
+            '<p>Варианты 1 и 2 соответствуют стандартному уровню, 3 и 4 — повышенному. Решения и критерии вынесены в отдельные файлы.</p>'
             + ''.join(blocks) + '</section>')

@@ -11,6 +11,7 @@
 !/trainers/college-stereometry/lessons/Stereometriya_*.pdf
 !/downloads/trainers/college-stereometry-lesson-7/college-stereometry-lesson-7-homework.pdf
 !/pedagogam/raboty/**/*.pdf
+!/pedagogam/compact/**/*.pdf
 !/kollegam/urok/*/*.pdf
 !/kollegam/oshibki/oshibki-*.pdf
 !book/oge/2026-10-31/v1/trainers/task19-reference/source-demo-2027.pdf
