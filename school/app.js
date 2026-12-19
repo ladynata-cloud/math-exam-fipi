@@ -814,6 +814,10 @@
   if(parts[0]==='lesson'){if(!C.byId[parts[1]]){location.hash='#map';return;}if(!session||session.id!==parts[1]){if(returns.length&&hasVilenkinSession())returns=[];return begin(parts[1],'learn',{resume:true});}lesson();}
   else if(parts[0]==='m9-check'){enterBoardFrame();if(C.byId[parts[1]])begin(parts[1],'check');else location.hash='#courses';}
   else if(parts[0]==='m9-unit')m9Unit(parts[1]);else if(parts[0]==='v5-unit')v5Unit(parts[1]);else if(parts[0]==='v6-unit')v6Unit(parts[1]);else if(parts[0]==='mixed-subtraction')mixedSubtraction();else if(parts[0]==='courses')courses();else if(parts[0]==='course')course(parts[1]);else if(parts[0]==='map')map();else if(parts[0]==='books')books();else if(parts[0]==='book')book(parts[1]);else if(parts[0]==='print')printEdition(parts[1]);else if(parts[0]==='progress')progress();else if(parts[0]==='review')review();else if(parts[0]==='teacher')teacherView();else if(parts[0]==='concept')concept();else if(parts[0]==='diagnostic-result')diagnosticResult();else home();
+  if(parts[0]==='v6-unit'&&parts[1]==='22'&&canUsePersonalVilenkin()){
+   const intro=main.querySelector('h1');
+   intro?.insertAdjacentHTML('afterend','<div class="row" data-symmetry-lesson><a class="button" href="/trainers/symmetry-6.html?book=vilenkin#task-2">Построить на сетке</a><a href="/trainers/symmetry-6.html?book=vilenkin#task-5">Точка и центр</a><a href="/trainers/symmetry-6.html?book=vilenkin#task-6">Фигура и центр</a></div>');
+  }
   if(parts[0]==='book'){
    if(C.books.some(b=>b.id===parts[1]))enableSections(parts[1]);
    const link=printLink(C.books.find(b=>b.id===parts[1]));
