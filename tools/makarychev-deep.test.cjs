@@ -12,6 +12,16 @@ module.exports = async function (browser, origin, artifacts) {
   const key = 'MathExam_Mak_Advanced_2026_2';
   const log = { cases: [], errors: [], external: [] };
   const button = (p, name) => p.getByRole('button', { name, exact: true });
+  // Playwright also sees the shared search box in the navigator's shadow root.
+  // It must be closed. No other textarea may exist, even if hidden.
+  async function noWrittenAnswers(p) {
+    assert.equal(await p.locator('textarea:visible').count(), 0);
+    const inputs = await p.locator('textarea').evaluateAll(nodes => nodes.map(n => [
+      n.getRootNode()?.host?.id, !!n.closest('#maxexam-public-panel[hidden]')
+    ]));
+    assert(inputs.length <= 1);
+    for (const info of inputs) assert.deepEqual(info, ['maxexam-public-assistant', true]);
+  }
   const submit = p => p.locator('#answerForm button[type=submit]').click();
   const work = (p, id) => p.evaluate(([k, id]) => {
     const db = JSON.parse(localStorage.getItem(k));
@@ -79,7 +89,7 @@ module.exports = async function (browser, origin, artifacts) {
   }
   await run('mobile-lesson', 360, async (p, ctx, shot) => {
     await route(p,'practice/7/3/5','#answerForm');
-    assert.equal(await p.locator('textarea').count(),0);
+    await noWrittenAnswers(p);
     await p.getByRole('radio',{name:/Вычесть 5 из 7/}).check();
     await submit(p);
     await p.locator('.arena .notice.correct').waitFor();
@@ -90,7 +100,7 @@ module.exports = async function (browser, origin, artifacts) {
     await button(p,'Проверить').click();
     await p.locator('#workForm .notice').waitFor();
     await p.reload();
-    assert.equal(await p.locator('textarea').count(),0);
+    await noWrittenAnswers(p);
     await button(p,'Сменить знак').click();
     assert.equal(await p.locator('#workForm input.answer').inputValue(),'−');
     await p.locator('#workForm input.answer').fill('1');
@@ -118,7 +128,7 @@ module.exports = async function (browser, origin, artifacts) {
     await button(p,'Проверить').click();
     await p.locator('.skill .notice.correct').waitFor();
     await route(p,'skill/9/0/3','#stageForm .answer');
-    assert.equal(await p.locator('textarea').count(),0);
+    await noWrittenAnswers(p);
     await p.locator('#stageForm .answer').fill('-3');
     await button(p,'Проверить').click();
     await p.reload();
@@ -153,7 +163,7 @@ module.exports = async function (browser, origin, artifacts) {
       assert(await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches &&
         getComputedStyle(document.querySelector('#answerForm button')).animationName === 'none'));
       const original = await prompt(p);
-      assert.equal(await p.locator('textarea').count(),0);
+      await noWrittenAnswers(p);
       await p.locator('#answerForm input[type=radio]').first().focus();
       await p.keyboard.press('Tab');
       await p.keyboard.press('Shift+Tab');
@@ -234,7 +244,8 @@ module.exports = async function (browser, origin, artifacts) {
       await route(p, 'progress/8', '.reviewitem');
       assert((await p.locator('#main').innerText()).includes(forecast));
       await p.emulateMedia({media:'print'});
-      assert(!await p.locator('header').isVisible());
+      assert.equal(await p.locator('header:visible').count(), 0);
+      assert.equal(await p.locator('header#head').count(), 1);
       assert(await p.locator('.report').isVisible());
       assert(await p.locator('.reviewitem').first().isVisible());
       await shot('report-print');

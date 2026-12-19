@@ -2257,10 +2257,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "0c7a0eb3625a73861363c63f020f080cc650527ed23fb577a1b4e54a63ec91df",
-      "afterSha256": "22342801f50f90d2ad4ba4ff67bd2a6026443cf6fa1b7e00edfc24a7cd4883c3",
+      "beforeSha256": "a6bc64e0804211da21bf978468057c85506f9bc8bb480a1c3769035c8b98f7da",
+      "afterSha256": "9a6ef55a0d323c2e54c4d7404eb1ead1e885618a0cd8e9027f8cd04f8befd918",
       "placement": "before-head-close",
-      "sourceSha": "b822945e5f468f97d499144eb42c5ac9c4aae538"
+      "sourceSha": "e8d03685109d2b9fc36621603746662eb0d0ab90"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -9320,6 +9320,22 @@
       },
       "reason": "Integrate reviewed practice and update the answer checkers in the MathExam release.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "b822945e5f468f97d499144eb42c5ac9c4aae538",
+      "sourceBaseSha": "e8d03685109d2b9fc36621603746662eb0d0ab90",
+      "task": "docs/tasks/MAKARYCHEV_DEEP_20261219.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "0c7a0eb3625a73861363c63f020f080cc650527ed23fb577a1b4e54a63ec91df",
+        "afterSha256": "22342801f50f90d2ad4ba4ff67bd2a6026443cf6fa1b7e00edfc24a7cd4883c3",
+        "placement": "before-head-close",
+        "sourceSha": "b822945e5f468f97d499144eb42c5ac9c4aae538"
+      },
+      "reason": "Add the one reviewed school link to the new advanced algebra courses in grades 7, 8 and 9.",
+      "bindingScope": "Only school/index.html. Keep the two existing scripts, all other page bindings and the global baseline unchanged."
     }
   ],
   "coverageUpdates": [
