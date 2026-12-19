@@ -133,6 +133,92 @@ async function senior(page,origin,folder) {
   await send(alimov?'-4/5':'-3');
   assert.match(await follow.innerText(),/помощью/);
 }
+async function checkTransfer(page,origin,folder) {
+  const alimov=folder==='alimov10-11';
+  const url=origin+'/school/'+folder+'/#lesson/';
+  const send=async value=>{
+    await page.fill('#final-answer',value);
+    await page.press('#final-answer','Enter');
+  };
+  const visit=async route=>{
+    await page.goto(url+route);
+    await page.locator('.side-list .current[data-index="'+route.split('/')[1]+'"]').waitFor({state:'attached'});
+  };
+  const tag=page.locator('.task-heading .tag');
+  const response=page.locator('#answer-feedback');
+  // Different IDs and different sources can still represent the very same problem.
+  const [first,second,answer]=alimov?['p15/2','p15/3','4']:['p61/1','p63/0','3pi/4'];
+  await visit(first);
+  await page.click('[data-action="hint"]');
+  await send(answer);
+  assert.match(await tag.innerText(),/помощью/);
+  await visit(second);
+  assert.equal(await page.locator('.detour').count(),0);
+  await send(answer);
+  assert.equal(await tag.innerText(),'Повторение');
+  await page.reload();
+  assert.equal(await tag.innerText(),'Повторение');
+  assert.doesNotMatch(await page.locator('.problem').innerText(),/Верно, самостоятельно/);
+  await within(page);
+  if (!alimov) {
+    await visit('p40/0');
+    await send('6');
+    assert.match(await response.innerText(),/знак перед последним/);
+    assert.equal(await page.locator('.detour').count(),0);
+    return;
+  }
+  await visit('p70/0');
+  await page.click('[data-action="hint"]');
+  await send('0,37');
+  assert.equal(await page.locator('.independent-next').getAttribute('href'),'#lesson/p70/3');
+  for(const i of [1,2]){
+    await visit('p70/'+i);
+    await send('0.37');
+    assert.equal(await tag.innerText(),'Повторение');
+  }
+  // With fresh figures the same learner can still earn a first-try result.
+  await page.click('.independent-next');
+  await page.locator('.side-list .current[data-index="3"]').waitFor({state:'attached'});
+  await send('28/80');
+  assert.equal(await tag.innerText(),'Самостоятельно');
+  await page.reload();
+  assert.equal(await tag.innerText(),'Самостоятельно');
+  await page.goto(origin+'/school/'+folder+'/#progress');
+  const row=page.locator('tr').filter({hasText:'Статистическая вероятность'});
+  assert.deepEqual(await row.locator('td').allTextContents(),['Статистическая вероятность','1','3','4']);
+}
+async function checkTransferHints(page,origin) {
+  // Use a clean local progress record after the first-try test.
+  const url=origin+'/school/alimov10-11/#lesson/';
+  for(const [route,wrong,pattern] of [
+    ['p04/3','-9',/квадратный корень/],['p17/3','3',/обратном порядке/],
+    ['p23/3','5/13',/косинус/],['p40/3','-1',/минимум/],
+    ['p41/3','7',/максимум/],['p70/3','0,65',/промахов/],
+    ['p73/4','18',/сумма квадратов/],['p78/3','да',/равенство/]
+  ]){
+    await page.goto(url+route);
+    await page.locator('.side-list .current[data-index="'+route.split('/')[1]+'"]').waitFor({state:'attached'});
+    await page.fill('#final-answer',wrong);
+    await page.press('#final-answer','Enter');
+    assert.match(await page.locator('#answer-feedback').innerText(),pattern);
+    await page.click('[data-action="hint"]');
+    assert(await page.locator('.problem>.help').isVisible());
+    await page.click('[data-action="guided"]');
+    const steps=await page.evaluate(()=>window.AlimovCourse.lessons.find(l=>location.hash.startsWith('#lesson/'+l.id+'/')).tasks.at(-1).steps);
+    for(const [i,step] of steps.entries()){
+      const field=page.locator('[data-step-input="'+i+'"]');
+      await field.fill('999');
+      await field.press('Enter');
+      await page.locator('[data-action="step-hint"][data-step="'+i+'"]').click();
+      assert((await page.locator('.step:not(.completed) .help').innerText()).trim().length>0);
+      await field.fill(step.answer);
+      await field.press('Enter');
+    }
+    assert.match(await page.locator('.task-heading .tag').innerText(),/помощью/);
+    await within(page);
+  }
+}
+
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   let browser;
@@ -146,10 +232,13 @@ async function senior(page,origin,folder) {
       page.on('pageerror',e=>errors.push(e.message));
       await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
       for(const folder of ['alimov10-11','nikolsky10']) await senior(page,origin,folder);
+      for(const folder of ['alimov10-11','nikolsky10']) await checkTransfer(page,origin,folder);
+      await page.evaluate(()=>localStorage.removeItem('mathexam.alimov10-11.2016.v1'));
+      await checkTransferHints(page,origin);
       for(const grade of [10,11]) await nelin(page,origin,grade);
       assert.deepEqual(errors,[]);
       await context.close();
-      console.log('SENIOR_PRACTICE_OK',width,'two course returns, typed errors and independent work, 58 transfer tasks and targeted hints');
+      console.log('SENIOR_PRACTICE_OK',width,'two course returns, typed errors and independent work, repeated problems, 8 contrast tasks, 58 Nelin transfers and targeted hints');
     }
   }finally{ await browser?.close(); server.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});
