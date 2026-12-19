@@ -631,7 +631,10 @@ function persistBoardObject(room, payload, participant) {
   target.page.strokes.push(object);
   clearRedoForAuthorPage(room, participant.id, target.page.id);
   markBoardStateChanged(room);
-  return { ...payload, pageIndex: target.pageIndex };
+  // Relay the drawing only. Older clients also send private fields in
+  // the event envelope. Preserve their stroke/text/object spelling.
+  const key = payload.stroke ? 'stroke' : payload.text ? 'text' : 'object';
+  return { pageIndex: target.pageIndex, [key]: object };
 }
 
 function inkFingerprint(payload) {
@@ -970,11 +973,14 @@ io.on('connection', socket => {
     }
   });
 
-  socket.on('room:state', () => {
+  socket.on('room:state', request => {
     const room = rooms.get(socket.data.roomId);
     if (room) {
       const role = socket.data.role;
       socket.emit('room:state', {
+        // Only tag the response to this socket. The snapshot, identity and
+        // control still come entirely from the server, including for retries.
+        ...(request?.boardRefresh === true ? { boardRefresh: true } : {}),
         inkDelivery: roomStore.capability(),
         role,
         state: publicState(room),
@@ -1023,6 +1029,7 @@ io.on('connection', socket => {
   });
 
   socket.on('board:stroke-start', payload => {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return;
     const room = requireWriter(socket, payload);
     if (!room) return;
     normalizeObjectMeta(room, payload?.stroke, socketParticipant(room, socket), {
@@ -1030,17 +1037,21 @@ io.on('connection', socket => {
       preserveExistingAuthor: false
     });
     touchRoom(room);
-    socket.to(room.roomId).emit('board:stroke-start', payload);
+    const { pageIndex, stroke } = payload;
+    socket.to(room.roomId).emit('board:stroke-start', { pageIndex, stroke });
   });
 
   socket.on('board:stroke-points', payload => {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return;
     const room = requireWriter(socket, payload);
     if (!room) return;
     touchRoom(room);
-    socket.to(room.roomId).emit('board:stroke-points', payload);
+    const { pageIndex, kind, points, end } = payload;
+    socket.to(room.roomId).emit('board:stroke-points', { pageIndex, kind, points, end });
   });
 
   socket.on('board:stroke-end', payload => {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return;
     const room = requireWriter(socket, payload);
     if (!room) return;
     let nextPayload;
@@ -1052,6 +1063,7 @@ io.on('connection', socket => {
   });
 
   socket.on('board:text-add', payload => {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return;
     const room = requireWriter(socket, payload);
     if (!room) return;
     let nextPayload;
@@ -1095,7 +1107,7 @@ io.on('connection', socket => {
       page,
       stateVersion: room.stateVersion
     });
-    socket.emit('room:state', { role: socket.data.role, state: publicState(room),
+    socket.emit('room:state', { boardRefresh: true, role: socket.data.role, state: publicState(room),
       you: publicYou(socketParticipant(room, socket), socket.data.role),
       inkDelivery: roomStore.capability(), ...controlState(room) });
     emitLegacySnapshot(socket, room);
@@ -1127,7 +1139,7 @@ io.on('connection', socket => {
       page: room.pages[room.currentPage],
       stateVersion: room.stateVersion
     });
-    socket.emit('room:state', { role: socket.data.role, state: publicState(room),
+    socket.emit('room:state', { boardRefresh: true, role: socket.data.role, state: publicState(room),
       you: publicYou(socketParticipant(room, socket), socket.data.role),
       inkDelivery: roomStore.capability(), ...controlState(room) });
     emitLegacySnapshot(socket, room);

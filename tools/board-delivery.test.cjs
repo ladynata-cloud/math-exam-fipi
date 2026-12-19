@@ -150,6 +150,48 @@ function refused(ack, payload) {
   assert.equal(ack.retryable, false);
 }
 
+test('live drawing exposes only presentation fields to the other participant', async t => {
+  const f = await fixture(t, { durable: false });
+  const room = await f.createRoom();
+  const writer = await f.connect(room);
+  const viewer = await f.connect(room, 'student');
+  for (const name of ['board:stroke-start', 'board:stroke-points', 'board:stroke-end', 'board:text-add']) {
+    writer.socket.emit(name);
+    writer.socket.emit(name, null);
+  }
+  // An incomplete input must not interrupt the next valid event.
+  const first = ink(writer, await snapshot(writer)).stroke;
+  for (const [name, data] of [
+    ['board:stroke-start', { stroke: first }],
+    ['board:stroke-points', { kind: 'path', points: first.points }],
+    ['board:stroke-points', { kind: 'line', end: first.points[1] }],
+    ['board:stroke-end', { stroke: first }],
+    ['board:text-add', { stroke: { kind: 'text', text: '1 + 1', x: 2, y: 3 } }]
+  ]) {
+    const receive = event(viewer.socket, name);
+    writer.socket.emit(name, { ...writer.auth, pageIndex: 0, ...data, privateExtra: 'local-only' });
+    const output = await receive;
+    assert.deepEqual(Object.keys(output).sort(), ['pageIndex', ...Object.keys(data)].sort(), name);
+    assert.equal(output.pageIndex, 0);
+    if (data.stroke) assert.equal(output.stroke.kind, data.stroke.kind);
+    else assert.deepEqual(output, { pageIndex: 0, ...data });
+  }
+});
+
+test('sheet confirmations are explicit and a regular state refresh still requests full hydration', async t => {
+  const f = await fixture(t);
+  const writer = await f.connect(await f.createRoom());
+  for (const boardRefresh of [true, false]) {
+    const receive = event(writer.socket, 'room:state');
+    if (boardRefresh) writer.socket.emit('room:state', { boardRefresh, control: 'ignored' });
+    else writer.socket.emit('room:state');
+    const reply = await receive;
+    assert.equal(reply.boardRefresh === true, boardRefresh);
+    assert.equal(reply.state.control, reply.you.participantId);
+    assert.ok(reply.state.pages.length);
+  }
+});
+
 test('lost acknowledgement then process crash: restored room and exact retry contain one stroke', async t => {
   const f = await fixture(t);
   const room = await f.createRoom();

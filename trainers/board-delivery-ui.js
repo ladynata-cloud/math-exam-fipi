@@ -161,7 +161,7 @@ async function flushPendingInk() {
   // New strokes written during a successful batch should leave on the next
   // room snapshot immediately. Only a failed attempt needs a retry delay.
   if (!batchDelivered && queue.pending().length && !queue.fault) inkDeliveryTimer = setTimeout(() => { inkDeliveryTimer = null; flushPendingInk(); }, 2500);
-  socket.emit('room:state');
+  socket.emit('room:state', { boardRefresh: true });
 }
 function downloadPendingInk() {
   if (!inkOutbox) return;

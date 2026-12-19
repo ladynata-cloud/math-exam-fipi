@@ -182,8 +182,19 @@ async function diagnostics() {
         assert.equal(new URL(invite).searchParams.get('server'), boardOrigin);
         await teacher.locator('#sharePanel [data-close-panel]').click();
         await student.goto(invite, { waitUntil: 'domcontentloaded' }); await connected(student);
-        phase = 'native teacher pen, student text, and acknowledged role handoff';
+        phase = 'saving ink must not navigate away from the active practice section';
+        await teacher.evaluate(() => openTrainer('/trainers/praktika.html'));
+        for (const client of [teacher, student]) {
+          await client.waitForFunction(() => bridgeSession?.trainerId === 'praktika' && bridgeSession.hydrated
+            && latestTrainerState?.trainerId === 'praktika');
+        }
+        const course = teacher.frameLocator('#trainerFrame');
+        await course.locator('a[href="?route=1"]').click();
+        await course.locator('.skill').first().waitFor({ state: 'visible' });
         await pen(teacher); await saved(teacher, 1); await equalBoards(teacher, student);
+        assert.equal(await teacher.evaluate(() => frame.contentWindow.location.search), '?route=1');
+        assert.equal(await course.locator('.skill').first().isVisible(), true);
+        phase = 'native student text and acknowledged role handoff';
         await teacher.locator('#boardControlToggle').click();
         await student.waitForFunction(() => canWrite() && shared.me?.role === 'student');
         await text(student, '500 − 266 = 234'); await saved(student, 2);

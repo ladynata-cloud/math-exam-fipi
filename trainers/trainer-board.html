@@ -775,13 +775,16 @@
       if(!(roomReady()&&shared.role==='teacher'))return;
       const refresh=markInkStructurePending(name);
       shared.socket.emit(name,roomPayload(data));
-      if(refresh)shared.socket.emit('room:state');
+      if(refresh)shared.socket.emit('room:state',{boardRefresh:true});
     }
     function emitWriter(name,data={}){
       if(!(roomReady()&&canWrite()))return;
       const refresh=markInkStructurePending(name);
-      shared.socket.emit(name,roomPayload(data));
-      if(refresh)shared.socket.emit('room:state');
+      // Older servers can relay these events verbatim. Drawing uses the
+      // already authenticated socket. Durable commits have their own channel.
+      const drawingEvent=['board:stroke-start','board:stroke-points','board:stroke-end','board:text-add'].includes(name);
+      shared.socket.emit(name,drawingEvent?{roomId:shared.roomId,...data}:roomPayload(data));
+      if(refresh)shared.socket.emit('room:state',{boardRefresh:true});
     }
     function emitSnapshot(){if(roomReady()&&shared.role==='teacher')shared.socket.emit('board:snapshot',roomPayload({state:publicSnapshot()}))}
 
@@ -1099,6 +1102,13 @@
         onLiveEvent('room:state',payload=>{
           if(!shared.connected||liveSocket.connected!==true)return;
           if((payload?.roomId&&payload.roomId!==room)||(payload?.state?.roomId&&payload.state.roomId!==room))return;
+          // Only a sheet confirmation on the same connection and turn can
+          // bypass trainer hydration. A full join or control change must restore it.
+          const keepTrainer=payload?.boardRefresh===true&&roomStateReceived&&inkDeliveryCapability&&
+            payload.state?.roomId===room&&payload.you?.participantId===shared.me?.participantId&&
+            shared.control===shared.me?.participantId&&payload.state.control===shared.control&&
+            payload.state.controlVersion===shared.controlVersion&&
+            Array.isArray(payload.state.pages)&&payload.state.pages.length>0;
           clearPendingHistory();
           inkStructurePending=false;
           rememberUnconfirmed(payload?.state);
@@ -1107,6 +1117,17 @@
           setSharedMe(payload?.you);
           roomStateReceived=true;
           activateInkDelivery(payload);
+          if(keepTrainer&&canWrite()){
+            // A trainer can have a local selection or an edit waiting to be
+            // published. Replaying the last server copy would discard it.
+            if(Array.isArray(payload.state.participants))setParticipants(payload.state.participants);
+            // The writer may already have selected another task while this
+            // response was in flight. Its URL is independent of the sheets.
+            const {pages,current}=snapshotSheet(payload.state);
+            Object.assign(state,{pages,current});
+            acknowledgeHistory();sync(false);updateControlUi();
+            return
+          }
           // An initial room snapshot can arrive after the first SDK publication.
           // Reconcile an explicitly empty authoritative trainer state from the
           // live hydrated frame; do not replay a cached snapshot or grant control.

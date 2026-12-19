@@ -1145,6 +1145,68 @@ test('empty authoritative snapshot does not let a read-only pupil republish stat
   } finally { f.close(); }
 });
 
+for (const role of ['teacher', 'student']) {
+  test('a sheet refresh leaves the ' + role + ' trainer draft intact only during the same turn', async () => {
+    const f = await createBoardFixture({ role });
+    try {
+      const socket = await f.connect();
+      const you = { participantId: 'fixture-' + role, role };
+      const state = { ...f.snapshot(), control: you.participantId, controlVersion: 4,
+        roomId: f.evaluate('shared.roomId'), latestTrainerState: null, inkDelivery: { version: 1, durable: true } };
+      socket.deliver('room:state', { state, you });
+      await tick();
+      const published = copy(f.evaluate('latestTrainerState'));
+      assert.ok(published?.state);
+      const old = { ...published, state: { answer: 'older snapshot' } };
+      f.child.draft = { answer: 'still typing' };
+      state.pages[0].bg = 'lined';
+      socket.deliver('room:state', { boardRefresh: true, you, state: { ...state, latestTrainerState: old } });
+      await tick();
+      assert.equal(f.snapshot().pages[0].bg, 'lined');
+      assert.deepEqual(f.child.draft, { answer: 'still typing' });
+      assert.deepEqual(copy(f.evaluate('latestTrainerState')), published);
+      socket.deliver('room:state', { boardRefresh: true, you, state: { ...state,
+        control: 'other-participant', controlVersion: 5, latestTrainerState: old } });
+      await tick();
+      assert.equal(f.evaluate('canWrite()'), false);
+      assert.deepEqual(f.child.draft, old.state, 'a former writer follows the current controller');
+    } finally { f.close(); }
+  });
+}
+
+test('a late sheet response cannot undo a new trainer selection', async () => {
+  const f = await createBoardFixture({ role: 'teacher' });
+  try {
+    const socket = await f.connect();
+    const you = { participantId: 'fixture-teacher', role: 'teacher' };
+    const state = { ...f.snapshot(), control: you.participantId, controlVersion: 4,
+      roomId: f.evaluate('shared.roomId'), latestTrainerState: copy(f.evaluate('latestTrainerState')),
+      inkDelivery: { version: 1, durable: true } };
+    socket.deliver('room:state', { state, you });
+    assert.equal(f.evaluate("openTrainer('/trainers/praktika.html?task=school-symbolic-01-method')"), true);
+    const selected = f.snapshot().trainerUrl;
+    assert.notEqual(selected, state.trainerUrl);
+    socket.deliver('room:state', { boardRefresh: true, you, state });
+    assert.equal(f.snapshot().trainerUrl, selected);
+    assert.equal(f.evaluate('latestTrainerState'), null);
+    assert.equal(f.evaluate('canWrite()'), true);
+  } finally { f.close(); }
+});
+
+test('the client uses the joined socket for drawing and keeps the room credential out of relayed events', async () => {
+  const f = await createBoardFixture({ role: 'teacher' });
+  try {
+    const socket = await f.connect();
+    assert.ok(f.evaluate('shared.token'));
+    for (const name of ['board:stroke-start', 'board:stroke-points', 'board:stroke-end', 'board:text-add']) {
+      f.evaluate("emitWriter('" + name + "', { pageIndex: 0 })");
+      const sent = socket.sent.at(-1);
+      assert.equal(sent.name, name);
+      assert.deepEqual(Object.keys(sent.payload).sort(), ['pageIndex', 'roomId']);
+    }
+  } finally { f.close(); }
+});
+
 test('an existing nonempty authoritative snapshot is not replaced by a new publication', async () => {
   const f=await createBoardFixture({role:'teacher'});
   try {
