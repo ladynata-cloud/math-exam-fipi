@@ -252,6 +252,42 @@ dialog .item small{display:flex;align-items:center;gap:5px}
  dialog .jump{gap:4px}.jump button{font-size:13px}
 }
 @media(max-width:350px){.head .number .ic{display:none}.head .number{font-size:11px}}
+.independent{color:var(--blue)}
+#base .shortcuts{gap:7px;flex-wrap:wrap}
+#base .shortcuts button{font-size:13px}
+@media(max-width:600px){
+ #board .tools{padding-right:44px}
+ #board .tools button{flex:none}
+ #base .shortcuts{padding-right:0}
+}
+.paperLinks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-top:10px}
+.sketch{width:100%;margin:12px auto 0;max-width:min(100%,52vh);background:#f9fbff;border:1px solid #dbe4f0;border-radius:12px;user-select:none;touch-action:manipulation}
+#sketch{cursor:crosshair}
+.sketch text{font:800 21px Manrope,Arial,sans-serif;paint-order:stroke;stroke:#fbfcff;stroke-width:4px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central}
+#practice .row{justify-content:space-between;font-size:13px;color:var(--muted)}
+#practice .feedback{margin-top:5px}
+#practice .actions{margin-top:12px}
+#practice .dlgTitle{margin-bottom:10px}
+#practice .square{flex:none}
+@media(max-width:440px){
+ #practice{width:96vw;max-width:96vw;padding:12px;border-radius:16px}
+ #practice .dlgTitle h2{font-size:19px}
+ #practice .row,#practice .quiet{font-size:12px}
+ #practice .feedback{padding:9px 10px;font-size:14px}
+ .paperLinks button{font-size:13px}
+}
+#paper{display:none}
+@page{size:A4 portrait;margin:14mm}
+@media print{
+ body{background:white;color:black;padding:0;font:11pt/1.35 Arial,sans-serif}
+ body:has(#paper:not(:empty))>*:not(#paper){display:none!important}
+ #paper:not(:empty){display:block}
+ #paper h1{font-size:19pt;margin:0 0 2mm}
+ #paper h2{font-size:14pt;margin:0 0 2mm}
+ #paper article{break-inside:avoid;margin:4mm 0}
+ #paper .sketch{width:105mm;max-width:none;margin:1mm auto;background:white;border:0}
+ #paper .sketch text{font-size:22px}
+}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -269,8 +305,11 @@ dialog .item small{display:flex;align-items:center;gap:5px}
 <div id="board"><div id="drawing"></div><div id="tools" class="tools"></div></div>
 <div id="info"></div><div id="step"></div><div id="base"></div>
 </article>
+<div class="paperLinks"><button class="quiet" onclick="worksheet(false)">Лист для тетради</button><button class="quiet" onclick="worksheet(true)">Ключ учителю</button></div>
 <div class="foot"><span id="storage"></span><button class="quiet" id="reset" onclick="askReset()"></button></div>
 </main>
+<dialog id="practice" aria-labelledby="practiceTitle"></dialog>
+<section id="paper"></section>
 <dialog id="modal" aria-labelledby="dlgTitle"></dialog><noscript>Открой файл в браузере с поддержкой JavaScript.</noscript>
 <script>'use strict';
 const $=id=>document.getElementById(id);
@@ -318,7 +357,7 @@ function imageStep(n,p,t,q){
   ok='От оси до '+name+' нужно пройти '+move(mid,ans)+'. Ось делит '+n+name+' пополам под прямым углом.';
  }else if(a){
   h='От '+n+' до оси пройди '+move(p,mid)+'. От оси продолжай в том же направлении на такое же расстояние.';
-  ok='От оси до '+name+' нужно пройти '+move(mid,ans)+'. Расстояния до оси равны.';
+  ok='От оси до '+name+' нужно пройти '+move(mid,ans)+'. '+n+name+' перпендикулярен оси. Точки по разные стороны от неё на равных расстояниях.';
  }else{
   h='От '+n+' до O пройди '+move(p,mid)+'. Повтори этот путь от O.';
   ok='От O до '+name+' нужно пройти '+move(mid,ans)+'. Теперь O — середина '+n+name+'.';
@@ -603,17 +642,30 @@ chain('От центра к оси',[9,2],vertical(6),[6,5],true,
  'A и A″ на одной вертикали, на три клетки выше и ниже горизонтали через O. Эта горизонталь и есть ось отражения n.',
  {errors:['','Относительно O точке A симметрична A′. Сравни, где находятся A′ и A″.','Точки, симметричные относительно вертикальной оси m, лежат на одной горизонтали. Сравни высоту A и A″.']}));
 const key='mathexam-symmetry-6-v1',fresh=()=>({id:0,ns:T.map(()=>0),mistakes:{},helps:{}});
-let data=fresh();
-try{
- const v=JSON.parse(localStorage.getItem(key));
+// A shared frame must never import a personal answer or publish progress.
+const sharedView=(window.parent&&window.parent!==window)||
+ ['embed','embedded','board','room','groupLesson'].some(k=>new URLSearchParams(location.search).has(k));
+let data=fresh(),snapshot;
+function restore(raw){
+ const v=JSON.parse(raw);
+ const data=fresh();
  if(v&&Number.isInteger(v.id)&&T[v.id]&&Array.isArray(v.ns)&&v.id<v.ns.length&&v.ns.length<=T.length&&
     v.ns.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=T[i].s.length)){
   data.id=v.id;
   data.ns.splice(0,v.ns.length,...v.ns);
+  // Optional fields keep the original 12- and 48-task snapshots readable.
+  for(const name of ['drafts','repeats','drawings','records']){
+   if(v[name]&&typeof v[name]==='object'&&!Array.isArray(v[name]))data[name]=v[name];
+  }
   for(const k of ['helps','mistakes']){
    if(v[k]&&typeof v[k]==='object'&&!Array.isArray(v[k]))data[k]=v[k];
   }
  }
+ return data;
+}
+if(!sharedView)try{
+ snapshot=localStorage.getItem(key);
+ data=restore(snapshot);
 }catch{}
 function linkedTask(){
  let match=/^#task-(\d+)$/.exec(location.hash),index=match?Number(match[1])-1:-1;
@@ -621,10 +673,25 @@ function linkedTask(){
 }
 addEventListener('hashchange',()=>{let n=linkedTask();if(n!==null)go(n)});
 let id=linkedTask()??data.id,t,idx,s,correct=false,pick=null,feedback='',help=0,wrong=false,cursor=[6,5];
+const gridPoint=p=>Array.isArray(p)&&p.length===2&&p.every((v,i)=>Number.isInteger(v)&&v>=0&&v<=[12,10][i]);
+function validPick(value){
+ return s.opts?Number.isInteger(value)&&value>=0&&value<s.opts.length:gridPoint(value);
+}
 function count(){return T.filter((task,j)=>data.ns[j]===task.s.length).length}
-function start(){
+function start(persist=true){
  t=T[id];idx=Math.min(t.s.length-1,data.ns[id]);s=t.s[idx];correct=data.ns[id]>idx;
- pick=null;feedback='';help=0;wrong=false;cursor=[6,5];render()
+ pick=null;feedback='';help=0;wrong=false;cursor=[6,5];
+ const draft=data.drafts?.[id];
+ if(!correct){
+  help=[1,2].includes(data.helps[id+'-'+idx])?data.helps[id+'-'+idx]:0;
+  if(draft?.idx===idx&&validPick(draft.pick)){
+   pick=draft.pick;
+   if(!s.opts)cursor=pick;
+   wrong=!!draft.wrong&&!same(pick,s.ans);
+  }
+  feedback=help===2?answerText():wrong?explain():help?s.h:'';
+ }
+ render(persist)
 }
 const blue='#3959cd',green='#007764',orange='#c45222',ink='#192947',faint='#8597af';
 const xy=p=>[30+p[0]*40,30+p[1]*40];
@@ -735,6 +802,11 @@ function construction(srcs,ans,solved,live){
  }
  return g;
 }
+function shift(p,d){return p.map((n,i)=>Math.max(0,Math.min(i?10:12,n+d[i])))}
+function snap(el,e){
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse());
+ return shift([0,0],[Math.round((p.x-30)/40),Math.round((p.y-30)/40)]);
+}
 function diagram(){
  let live=!correct&&!s.opts,g='',solved=t.s.slice(0,idx+Number(correct)).filter(z=>!z.opts),srcs=t.pts||[],ans=solved.map(z=>z.ans);
  if(t.kind==='shapes')g=shapes();
@@ -795,19 +867,15 @@ function diagram(){
  $('tools').innerHTML=live?icon('mouse')+'Нажми на пересечение линий<div class="spacer"></div><button '+(!pick?'disabled':'')+' onclick="clearPick()">'+icon('undo')+'Отменить</button>':correct?icon('save')+'Шаг выполнен':icon('info')+'Выбери один вариант ответа';
  if(!live)return;
  let el=$('field');
- function snap(e){
-  let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse());
-  return [Math.max(0,Math.min(12,Math.round((p.x-30)/40))),Math.max(0,Math.min(10,Math.round((p.y-30)/40)))]
- }
  el.onpointermove=e=>{
   if(e.pointerType!=='mouse')return;
-  let h=$('hover'),[x,y]=xy(snap(e));h.setAttribute('cx',x);h.setAttribute('cy',y);h.setAttribute('visibility','visible')
+  let h=$('hover'),[x,y]=xy(snap(el,e));h.setAttribute('cx',x);h.setAttribute('cy',y);h.setAttribute('visibility','visible')
  };
  el.onpointerleave=()=>$('hover').setAttribute('visibility','hidden');
- el.onclick=e=>choose(snap(e));
+ el.onclick=e=>choose(snap(el,e));
  el.onkeydown=e=>{
   let d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key];
-  if(d){e.preventDefault();choose([Math.max(0,Math.min(12,cursor[0]+d[0])),Math.max(0,Math.min(10,cursor[1]+d[1]))]);$('field').focus({preventScroll:true})}
+  if(d){e.preventDefault();choose(shift(cursor,d));$('field').focus({preventScroll:true})}
   if(e.key==='Enter'&&pick){e.preventDefault();check()}
  }
 }
@@ -835,15 +903,24 @@ async function shareTask(button){
 }
 function save(){
  data.id=id;
- try{localStorage.setItem(key,JSON.stringify(data));$('storage').innerHTML=icon('save')+'Прогресс сохранён в браузере'}
- catch{$('storage').innerHTML=icon('info')+'Прогресс доступен до закрытия страницы'}
+ if(pick!==null&&!correct)(data.drafts??={})[id]={idx,pick,wrong};
+ else if(data.drafts)delete data.drafts[id];
+ if(sharedView){
+  $('storage').innerHTML=icon('info')+'Личные результаты отключены';
+  return;
+ }
+ try{const raw=JSON.stringify(data);localStorage.setItem(key,raw);snapshot=raw;$('storage').innerHTML=icon('save')+'Прогресс сохранён в браузере'}
+ catch{$('storage').innerHTML=icon('info')+'Прогресс доступен до закрытия страницы';return}
+ if(typeof CustomEvent==='function')window.dispatchEvent(new CustomEvent('symmetry-progress',{detail:{task:id+1}}));
 }
-function render(){
- save();
+function render(persist=true){
+ if(persist)save();
  $('progress').innerHTML='<div class="meter"><i style="width:'+count()/T.length*100+'%"></i></div><span aria-label="Решено заданий">'+count()+' / '+T.length+'</span>';
  $('nav').innerHTML=names.map((n,j)=>'<button class="part" aria-current="'+(group(id)===j)+'" onclick="section('+j+')">'+icon(['mirror','center','test'][j])+'<div>'+n+(j<2?'<em> симметрия</em>':'')+'</div><span>'+score(j)+'</span></button>').join('');
- $('info').innerHTML='<div class="head"><button class="number" onclick="menu()">'+icon('menu')+'Задание '+(id+1)+' из '+T.length+'</button><button class="share" aria-label="Скопировать ссылку на задание" onclick="shareTask(this)">Ссылка</button><div class="spacer"></div><button class="square" aria-label="Предыдущее задание" title="Предыдущее задание'+(id?' № '+id:'')+'" '+(!id?'disabled':'')+' onclick="go(id-1)">'+icon('back')+'</button><button class="square" aria-label="Следующее задание" title="Следующее задание'+(id<T.length-1?' № '+(id+2):'')+'" '+(id===T.length-1?'disabled':'')+' onclick="go(id+1)">'+icon('next')+'</button></div><h2>'+t.title+'</h2><p class="description">'+t.desc+'</p>';
- $('base').innerHTML='<div class="row"><button class="quiet" onclick="menu()">'+icon('menu')+'Все задания</button><button class="quiet" onclick="results()">'+icon('chart')+'Мой результат</button></div>';
+ $('info').innerHTML='<div class="head"><button class="number" onclick="menu()">'+icon('menu')+'Задание '+(id+1)+' из '+T.length+'</button><button class="share" aria-label="Скопировать ссылку на задание" onclick="shareTask(this)">Ссылка</button><div class="spacer"></div><button class="square" aria-label="Предыдущее задание" title="Предыдущее задание'+(id?' № '+id:'')+'" '+(!id?'disabled':'')+' onclick="go('+(id-1)+')">'+icon('back')+'</button><button class="square" aria-label="Следующее задание" title="Следующее задание'+(id<T.length-1?' № '+(id+2):'')+'" '+(id===T.length-1?'disabled':'')+' onclick="go('+(id+1)+')">'+icon('next')+'</button></div><h2>'+t.title+'</h2><p class="description">'+t.desc+'</p>';
+ $('base').innerHTML='<div class="row"><button class="quiet" onclick="menu()">'+icon('menu')+'Все задания</button><button class="quiet" onclick="results()">'+icon('chart')+'Мой результат</button></div>'+
+  '<div class="row shortcuts"><button class="quiet independent" id="independent" onclick="openPractice()">'+icon('test')+practiceLabel()+'</button>'+
+  '<button class="quiet" onclick="lessonRoute()">Короткий урок</button></div>';
  diagram();controls()
 }
 function controls(){
@@ -861,15 +938,15 @@ function controls(){
  $('step').innerHTML=body
 }
 function choose(v){
- if(correct)return;
+ if(correct||!validPick(v))return;
  let keyboard=document.activeElement?.matches('.options button:focus-visible');
  pick=v;if(Array.isArray(v))cursor=v;
  wrong=false;
  if(!help)feedback='';else if(help===1)feedback=s.h;else feedback=answerText();
- diagram();controls();
+ save();diagram();controls();
  if(keyboard)$('check').focus({preventScroll:true})
 }
-function clearPick(){if(correct)return;pick=null;wrong=false;feedback=help===2?answerText():help?s.h:'';diagram();controls()}
+function clearPick(){if(correct)return;pick=null;wrong=false;feedback=help===2?answerText():help?s.h:'';save();diagram();controls()}
 function answerText(){return (s.opts?'Ответ — «'+s.opts[s.ans]+'». ':'Нужная точка отмечена оранжевым кольцом. ')+s.ok}
 function showFeedback(){
  let note=$('advance')||document.querySelector('.feedback');
@@ -898,15 +975,20 @@ function explain(){
   }
   return s.h;
  }
- if(s.fixed)return s.mode==='o'?'Расстояние от O до центра равно нулю. Отметь саму точку O.':'Точка на сгибе остаётся на месте. Нажми на исходную вершину.';
+ if(s.fixed)return s.mode==='o'?'Точка O уже в центре. Есть ли путь от неё до центра?':'Представь, что сгибаешь лист по оси. Что происходит с точкой на самом сгибе?';
  let [x,y]=pick,[u,v]=s.ans;
  if(s.mode==='v'||s.mode==='h'){
   let i=s.mode==='v'?0:1,m=s.mid[i];
+  if(i===0&&x===u&&y!==v){
+   let source=s.name==='A″'?'A′':s.name[0];
+   return 'Расстояние до оси верное. На одной ли горизонтали лежат '+source+' и '+s.name+'?';
+  }
   if(pick[1-i]!==s.ans[1-i])return i===0?'Оставь точку на той же горизонтали, что и исходная.':'Двигайся строго по вертикали от исходной точки.';
-  if((pick[i]-m)*(s.src[i]-m)>=0)return 'Точка должна оказаться по другую сторону оси.';
+  if((pick[i]-m)*(s.src[i]-m)>=0)return 'Ты остался по ту же сторону оси или на оси. Отложи столько же клеток за ней.';
   return 'Направление верное. '+(Math.abs(pick[i]-m)>Math.abs(s.src[i]-m)?'Подвинь точку ближе к оси.':'Отодвинь точку дальше от оси.')
  }
  if(s.mode==='o'){
+  if(same(pick,s.src))return 'Только центр остаётся на месте. Проведи прямую от исходной точки через O. Где будет её пара?';
   if(same(pick,s.mid))return 'Ты отметил центр. Продолжи движение за него на такое же расстояние.';
   if(s.src[0]===s.mid[0]&&x!==u)return 'Исходная точка и O на одной вертикали. Вернись в их столбец и продолжи путь за O.';
   if(s.src[1]===s.mid[1]&&y!==v)return 'Исходная точка и O на одной горизонтали. Останься в их строке и продолжи путь за O.';
@@ -937,10 +1019,24 @@ function explain(){
  }
  return s.h
 }
+// Geometric conditions also apply to the free drawing, in either traversal.
+function isImage(p,q,tr){
+ if(!gridPoint(q))return false;
+ if(!tr.axis){
+  if(same(p,tr.o))return same(q,tr.o);
+  return same(midway(p,q),tr.o);
+ }
+ const [a,b,c]={v:[1,0,tr.m],h:[0,1,tr.m],d:[1,1,11],a:[1,-1,1]}[tr.axis];
+ const distance=u=>a*u[0]+b*u[1]-c;
+ if(distance(p)===0)return same(p,q);
+ return distance(p)===-distance(q)&&(p[0]-q[0])*b===(p[1]-q[1])*a;
+}
 function check(){
- if(pick===null||correct||wrong)return;
+ if(!validPick(pick)||correct||wrong)return;
  let k=id+'-'+idx;
- if(same(pick,s.ans)){
+ const image=s.src&&s.mode!=='foot';
+ const transform=s.mode==='o'?{o:s.mid}:{axis:s.mode,m:s.m};
+ if(same(pick,s.ans)&&(!image||isImage(s.src,pick,transform))){
   correct=true;data.ns[id]=idx+1;render();$('advance').focus({preventScroll:true})
  }else{
   data.mistakes[k]=(data.mistakes[k]||0)+1;wrong=true;feedback=help===2?answerText():explain();save();diagram();controls()
@@ -951,8 +1047,12 @@ function go(n,restart=false){
  if(!Number.isInteger(n)||!T[n])return;
  if($('modal').open)$('modal').close();
  if(n===id&&!restart)return;
+ if($('practice').open)closePractice();
  id=n;
- if(linkedTask()!==null&&linkedTask()!==n){try{history.replaceState(null,'',taskUrl())}catch{}}
+ if(linkedTask()!==null&&linkedTask()!==n){
+  const url=new URL(location.href);url.hash='task-'+(n+1);
+  try{history.replaceState(null,'',url.href)}catch{}
+ }
  start();
  if(document.querySelector('.shell').getBoundingClientRect().top<0)document.querySelector('.shell').scrollIntoView({block:'start'})
 }
@@ -975,6 +1075,14 @@ function advance(){
  go(id+1)
 }
 function retry(){
+ // The retry clears the current step log, never the history of help.
+ data.repeats??={};
+ const prior=data.repeats[id]??={};
+ t.s.forEach((_,j)=>{
+  const k=id+'-'+j;
+  if(data.helps[k])prior.help=Math.max(Number(prior.help)||0,data.helps[k]);
+  if(data.mistakes[k])prior.corrected=true;
+ });
  data.ns[id]=0;
  for(let j=0;j<t.s.length;j++){delete data.helps[id+'-'+j];delete data.mistakes[id+'-'+j]}
  go(id,true)
@@ -982,6 +1090,11 @@ function retry(){
 function dialog(title,body){
  let el=$('modal');el.innerHTML='<div class="dlgTitle"><h2 id="dlgTitle">'+title+'</h2><button class="square" aria-label="Закрыть" onclick="this.closest(\'dialog\').close()">'+icon('close')+'</button></div>'+body;
  if(!el.open)el.showModal();el.scrollTop=0
+}
+function lessonRoute(){
+ const cards=[[2,'Построй треугольник и найди неподвижную точку'],[5,'Покажи путь через центр O'],[6,'Построй треугольник относительно центра'],[33,'Исправь ошибку у вертикальной оси'],[10,'Проверь, где должен лежать центр']];
+ dialog('Короткий урок','<p>Выбери шаг. После построения объясни, как проверить одну пару точек. Для самостоятельной работы открой чертёж без шагов.</p>'+
+  cards.map(([n,label])=>'<button class="item" onclick="go('+(n-1)+')"><span>'+n+'</span>'+label+'<small>'+(done(n-1)?icon('check'):'')+'</small></button>').join(''));
 }
 function menu(){
  let links=rounds.map((name,i)=>{
@@ -1015,7 +1128,7 @@ function rules(){
  dialog('Как решать',
   '<div class="rule">'+demo(false)+'<div><h3>Осевая симметрия</h3><p>Проведи из A перпендикуляр к оси m. Отложи за осью столько же клеток по этой же прямой. Получишь точку A′. Если A лежит на оси, то A′ совпадает с A.</p></div></div>'+
   '<div class="rule">'+demo(true)+'<div><h3>Центральная симметрия</h3><p>Построй точку A′, симметричную точке A относительно центра O. На рисунке от A до O три клетки вправо и две вниз. От O пройди ещё три клетки вправо и две вниз. Проверь, что O — середина отрезка AA′.</p></div></div>'+
-  '<h3>Как построить симметричную фигуру</h3><p>Для каждой вершины построй симметричную ей точку. Соедини полученные точки в том же порядке. В тренажёре отрезки появятся сами.</p>'+
+  '<h3>Как построить симметричную фигуру</h3><p>Для каждой вершины построй симметричную ей точку. Соедини полученные точки в том же порядке. В заданиях по шагам отрезки появятся сами. На самостоятельном чертеже проведи ломаную от одного конца до другого.</p>'+
   '<h3>Как пользоваться полем</h3><p>Выбери пересечение линий сетки и нажми «Проверить». Можно пользоваться стрелками и клавишей Enter. A′ читается «А штрих», A″ — «А два штриха».</p>');
 }
 function results(){
@@ -1024,12 +1137,12 @@ function results(){
  data.ns.forEach((m,j)=>{
   for(let i=0;i<m;i++){
    const k=j+'-'+i;
-   if(!data.helps[k]&&!data.mistakes[k])clean++;
-   else if(!review.includes(j))review.push(j);
+   if(!data.repeats?.[j]&&!data.helps[k]&&!data.mistakes[k])clean++;
+   else if((data.helps[k]||data.mistakes[k]||data.repeats?.[j]?.help||data.repeats?.[j]?.corrected)&&!review.includes(j))review.push(j);
   }
  });
  const left=T.findIndex((z,j)=>!done(j));
- let actions='<button class="primary" onclick="go(id)">Продолжить</button>';
+ let actions='<button class="primary" onclick="go('+id+')">Продолжить</button>';
  if(left===-1)actions='<button class="primary" onclick="askReset()">Начать заново</button>';
  else if(done(id)){
   const next=id+1<T.length?id+1:left;
@@ -1044,7 +1157,284 @@ function results(){
   review.map(j=>'<button class="item" onclick="go('+j+')"><span>'+(j+1)+'</span>'+T[j].title+'</button>').join(''):'';
  dialog(left===-1?'Все задания выполнены!':'Мой результат',
   '<div class="result"><strong>'+n+' из '+all+' шагов</strong>С первой попытки без подсказок — '+clean+'</div>'+scores+
-  '<div class="actions">'+actions+'</div>'+repeat);
+  '<div class="actions">'+actions+'</div>'+drawingReport()+repeat);
+}
+// The numbered exercises guide each vertex. Here a pupil submits a whole
+// polyline. Starting at either end is valid, skipping an edge is not.
+const patterns=[
+ [[4,2],[2,4],[5,6],[2,8]],
+ [[5,1],[2,3],[4,6],[2,9]],
+ [[5,2],[2,5],[4,6],[2,8]],
+ [[4,1],[2,4],[5,7],[3,9]],
+ [[7,2],[10,4],[8,6],[10,9]],
+ [[8,1],[10,3],[7,6],[9,8]],
+ [[7,1],[10,4],[9,6],[10,8]],
+ [[8,2],[10,5],[7,6],[10,8]]
+];
+const perMode=patterns.length;
+function drawingMode(){
+ const stage=t.s[Math.min(data.ns[id],t.s.length-1)];
+ if(group(id)===1||(!t.axis&&t.o)||stage.mode==='o')return 'o';
+ return t.axis==='h'||t.reveal?.axis==='h'?'h':'v';
+}
+const modes={v:'Вертикальная ось',h:'Горизонтальная ось',o:'Центр O'};
+function design(mode,index){
+ const pts=patterns[index].map(([x,y])=>mode==='h'?[y+1,x-1]:[x,y]);
+ return {pts,context:index%3===2,...(mode==='o'?around([6,5]):mode==='h'?horizontal(5):vertical(6))};
+}
+function practiceLabel(){
+ const attempt=data.drawings?.[drawingMode()];
+ if(attempt&&!attempt.done)return 'Продолжить чертёж';
+ return attempt||done(id)||help||Object.keys(data.helps).some(k=>k.startsWith(id+'-'))?'Другой чертёж без шагов':'Построить без шагов';
+}
+function newAttempt(index){
+ return {index,points:[],startedAt:Date.now()};
+}
+let work,model,mode,pen;
+function openPractice(persist=true){
+ mode=drawingMode();
+ const saved=data.drawings?.[mode];
+ if(saved&&Number.isInteger(saved.index)&&saved.index>=0&&saved.index<perMode&&
+    Array.isArray(saved.points)&&saved.points.length<=4&&saved.points.every(gridPoint)&&
+    new Set(saved.points.map(String)).size===saved.points.length){
+  work=saved;
+  model=design(mode,work.index);
+  work.done=!!work.done&&work.points.length===4&&!drawingError();
+  work.wrong=!!work.wrong&&work.points.length===4&&!!drawingError();
+  if(work.done&&persist&&!work.open)nextDrawing();
+ }else{
+  work=newAttempt(0);
+ }
+ pen=[6,5];
+ showPractice(persist);
+ if(!$('practice').open)$('practice').showModal();
+ $('practice').scrollTop=0;
+ if(!work.done)$('sketch').focus({preventScroll:true});
+}
+function closePractice(){
+ work.open=false;
+ $('practice').close();
+ $('independent').innerHTML=icon('test')+practiceLabel();
+ save()
+}
+$('practice').oncancel=e=>{e.preventDefault();closePractice()};
+function nextDrawing(){
+ work=newAttempt((work.index+1)%perMode);
+ pen=[6,5];
+}
+function newDrawing(){
+ nextDrawing();
+ showPractice();
+ $('sketch').focus();
+ $('practice').scrollTop=0;
+}
+function drawingError(){
+ const path=work.points;
+ const matches=(p,i)=>isImage(model.pts[i],p,model);
+ const reversed=path.slice().reverse();
+ if(path.every(matches)||reversed.every(matches))return '';
+ const ordered=path.map(p=>model.pts.findIndex(a=>isImage(a,p,model)));
+ if(!ordered.includes(-1)){
+  const j=ordered.findIndex((k,i)=>i>0&&Math.abs(k-ordered[i-1])!==1);
+  const a='ABCD'[ordered[j-1]],b='ABCD'[ordered[j]];
+  return 'Все вершины на месте. Ты соединил '+a+'′ и '+b+'′. Есть ли звено '+a+b+' у исходной ломаной?';
+ }
+ const best=path.filter(matches).length>=reversed.filter(matches).length?path:reversed;
+ const j=best.findIndex((p,i)=>!matches(p,i));
+ const n='ABCD'[j],p=model.pts[j],q=best[j];
+ if(mode==='o')return 'Проверь '+n+'′. Делит ли O отрезок '+n+n+'′ пополам? Сравни путь от '+n+' до O с путём от O до твоей точки.';
+ const d=mode==='v'?0:1;
+ if(q[1-d]!==p[1-d])return 'На одной ли '+(d===0?'горизонтали':'вертикали')+' лежат '+n+' и '+n+'′?';
+ if((q[d]-model.m)*(p[d]-model.m)>=0)return 'Проверь '+n+'′. Она должна оказаться за осью.';
+ return 'Проверь '+n+'′. Посчитай клетки от '+n+' до оси и от оси до твоей точки.';
+}
+function drawPoint(p){
+ if(work.done||!gridPoint(p)||work.points.length>=4)return;
+ pen=p;
+ if(work.points.some(q=>same(q,p))){
+  $('sketchNote').textContent='Эта вершина уже отмечена. Выбери другую точку или отмени последнее звено.';
+  return;
+ }
+ work.points.push(p);
+ showPractice();
+ if(work.points.length===4)$('submitDrawing').focus();
+ else $('sketch').focus({preventScroll:true});
+}
+function undoPoint(){
+ if(work.done||!work.points.length)return;
+ work.points.pop();work.wrong=false;
+ showPractice();$('sketch').focus();
+}
+function checkDrawing(){
+ if(work.done||work.wrong||work.points.length!==4)return;
+ if(drawingError()){
+  work.wrong=true;work.corrected=true;
+ }else{
+  work.done=true;
+  const records=data.records??={};
+  const key=mode+'-'+work.index;
+  // A repeated drawing never overwrites the first completed attempt.
+  if(!records[key]){
+   const now=Date.now();
+   const clean=!work.help&&!work.corrected;
+   const earlier=Object.entries(records).filter(([k,r])=>k.startsWith(mode+'-')&&r?.clean);
+   const delayed=clean&&earlier.some(([,r])=>work.startedAt-r.at>=48*3600000);
+   const transfer=clean&&model.context&&earlier.length>0;
+   records[key]={at:now,clean,help:work.help||0,corrected:!!work.corrected,delayed,transfer};
+  }else work.repeat=true;
+ }
+ showPractice();
+ $(work.done?'nextDrawing':'undoPoint').focus();
+}
+function drawingHint(){
+ if(work.done)return;
+ work.help=work.help?2:1;
+ showPractice();
+ $('sketchNote').focus();
+}
+function nextVertex(){
+ const path=work.points;
+ const backwards=path.length&&isImage(model.pts[3],path[0],model);
+ for(let j=0;j<4;j++){
+  const i=backwards?3-j:j;
+  if(!isImage(model.pts[i],path[j],model))return i;
+ }
+ return null;
+}
+function sketchSVG(tr,path,{key=false,guide=null,live=false}={}){
+ const mesh=live?'practiceMesh':'mesh'+(tr.o?'Center':'Axis');
+ let g='<defs><pattern id="'+mesh+'" patternUnits="userSpaceOnUse" x="10" y="10" width="40" height="40"><path d="M0 20H40M20 0V40" stroke="#bbc9df" stroke-width="1.25"/></pattern></defs><rect width="540" height="460" fill="url(#'+mesh+')"/>';
+ const target=tr.pts.map(p=>flip(p,tr));
+ if(tr.axis)g+=axis(tr.axis,tr.m);
+ if(key||guide!==null){
+  const j=guide??0;
+  const a=tr.pts[j],b=target[j],mid=midway(a,b);
+  g+=line(a,key?b:mid,blue,2.4,'6 5');
+  if(tr.axis)g+=angleMark(mid,a);
+ }
+ if(tr.o)g+=dot(tr.o,'O',orange,false,tr.pts[0][0]<6?24:-24,tr.pts[0][1]<5?-17:17);
+ g+=strokePath(tr.pts,blue,3.8);
+ function vertices(pts,answer){
+  return pts.map((p,j)=>{
+   const next=pts[j===0?1:j-1];
+   const horizontal=tr.axis==='h';
+   const dx=horizontal?0:next[0]>p[0]?-21:21;
+   const dy=horizontal?(next[1]>p[1]?-21:21):0;
+   // Move the active label off its construction line.
+   const shift=j===(guide??0)?(p[1]>5&&!horizontal?20:-20):0;
+   return dot(p,'ABCD'[j]+(answer?'′':''),answer?green:blue,false,horizontal&&shift?shift:dx,horizontal?dy:dy+shift);
+  }).join('');
+ }
+ g+=vertices(tr.pts,false);
+ if(key)g+=strokePath(target,green,3.8)+vertices(target,true);
+ if(live&&!work.done){
+  const color=work.wrong?'#b2371a':key?orange:green;
+  g+=strokePath(path,color,3.5);
+  path.forEach(p=>g+=circle(p,key?11:7,key?'none':color,key?color:'white',2.4));
+  g+='<circle id="pen" r="13" fill="none" stroke="'+blue+'" stroke-width="2.6"/>';
+ }
+ return '<svg class="sketch" viewBox="0 0 540 460" '+(live&&!work.done?'id="sketch" role="application" tabindex="0" aria-label="Сетка. Стрелки перемещают курсор, Enter отмечает вершину, Backspace отменяет. Следуй от одного конца ломаной к другому."':'role="img" aria-label="Ломаная ABCD и '+(tr.o?'центр O':'ось m')+(key?' с построением':'')+'"')+'>'+g+'</svg>';
+}
+function showPractice(persist=true){
+ model=design(mode,work.index);
+ if(persist){
+  work.task=id;work.open=true;
+  (data.drawings??={})[mode]=work;save();
+ }
+ const centered=mode==='o';
+ const prompt=model.context?
+  (centered?'На узоре осталась только линия ABCD. Точка O была серединой каждого отрезка между парными вершинами. Восстанови вторую линию.':'На бумаге провели краской линию ABCD. Где останется отпечаток, если сложить лист по линии m? Построй его.'):
+  (centered?'Построй ломаную, симметричную ABCD относительно центра O.':'Построй ломаную, симметричную ABCD относительно прямой m.');
+ const title=model.context?'Восстанови узор':modes[mode];
+ let message='Начни с любого конца. Отметь четыре вершины по порядку. Звенья появятся между соседними точками.';
+ const guide=work.help===1&&!work.done?nextVertex():null;
+ if(guide!==null){
+  const name='ABCD'[guide];
+  message=centered?'Проверь '+name+'′. Продолжи отрезок '+name+'O за O на ту же длину.':
+   'Проверь '+name+'′. Продолжи перпендикуляр из '+name+' за ось ещё на столько же клеток.';
+ }
+ if(work.wrong)message=drawingError()+(work.help===1?' '+message:' Отмени одно или несколько звеньев и исправь чертёж.');
+ if(work.help===2)message='Сравни зелёные звенья с синими. Найди пары концов каждого звена. '+(work.wrong?'Отмени неверные звенья и исправь рисунок.':'Повтори построение на сетке.');
+ if(work.done){
+  const mark=work.repeat?'Повтор':work.help===2?'После разбора':work.help?'С помощью':work.corrected?'После исправления':'Самостоятельно';
+  message=mark+'. Все вершины и звенья верны. Объясни учителю, '+(centered?'как проверить, что O — середина BB′.':'как проверить, что ось делит BB′ пополам под прямым углом.');
+ }
+ const live=!work.done;
+ $('practice').innerHTML='<div class="dlgTitle"><h2 id="practiceTitle">'+title+' · чертёж '+(work.index+1)+'</h2><button class="square" aria-label="К заданию" onclick="closePractice()">'+icon('close')+'</button></div>'+
+  '<p class="question">'+prompt+'</p>'+
+  sketchSVG(model,work.points,{live:true,key:work.done||work.help===2,guide})+
+  (live?'<div class="row"><span id="penLabel" aria-live="polite"></span><button class="quiet" id="undoPoint" onclick="undoPoint()" '+(!work.points.length?'disabled':'')+'>'+icon('undo')+'Отменить</button></div>':'')+
+  '<p id="sketchNote" tabindex="-1" role="status" class="feedback '+(work.done?'good':work.wrong?'bad':'')+'">'+message+'</p>'+
+  '<div class="actions">'+(live?
+   '<button class="primary" id="submitDrawing" onclick="checkDrawing()" '+(work.points.length!==4||work.wrong?'disabled':'')+'>Проверить</button><button class="hint" onclick="drawingHint()" '+(work.help===2?'disabled':'')+'>'+(work.help?'Разбор':'Подсказка')+'</button>':
+   '<button class="primary" id="nextDrawing" onclick="newDrawing()">'+(work.index+1===perMode?'Повторить серию':'Другой чертёж')+'</button><button class="outline" onclick="closePractice()">К заданию</button>')+'</div>';
+ if(!live)return;
+ const el=$('sketch');
+ function cursorAt(p){
+  pen=p;
+  const [x,y]=xy(p);$('pen').setAttribute('cx',x);$('pen').setAttribute('cy',y);
+  $('penLabel').textContent='Вершин '+work.points.length+' из 4 · столбец '+(p[0]+1)+', ряд '+(p[1]+1);
+ }
+ cursorAt(pen);
+ el.onclick=e=>drawPoint(snap(el,e));
+ el.onkeydown=e=>{
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key];
+  if(d){e.preventDefault();cursorAt(shift(pen,d))}
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();drawPoint(pen)}
+  if(e.key==='Backspace'){e.preventDefault();undoPoint()}
+ };
+}
+function drawingReport(){
+ const groups=new Map();
+ function add(label,name){
+  if(!groups.has(label))groups.set(label,[]);
+  groups.get(label).push(name);
+ }
+ T.forEach((task,i)=>{
+  const history=data.repeats?.[i];
+  const helped=task.s.reduce((max,z,j)=>Math.max(max,data.helps[i+'-'+j]||0),history?.help||0);
+  const corrected=history?.corrected||task.s.some((z,j)=>data.mistakes[i+'-'+j]);
+  if(helped)add(helped===2?'Показан ответ':'С помощью','№ '+(i+1));
+  if(corrected)add(done(i)?'После исправления':'Есть ошибка','№ '+(i+1));
+  if(history)add('Повтор','№ '+(i+1));
+  else if(done(i)&&!helped&&!corrected)add('По шагам без подсказок','№ '+(i+1));
+ });
+ for(const family of Object.keys(modes)){
+  for(let i=0;i<perMode;i++){
+   const r=data.records?.[family+'-'+i];
+   if(!r)continue;
+   const name=modes[family]+' · '+(i+1);
+   if(r.clean)add('Самостоятельно',name);
+   if(r.delayed)add('Подтвердил через время',name);
+   if(r.transfer)add('Применил в новой ситуации',name);
+   if(r.help)add(r.help===2?'Показан ответ':'С помощью',name);
+   if(r.corrected)add('После исправления',name);
+  }
+ }
+ for(const family of Object.keys(modes)){
+  const drawing=data.drawings?.[family];
+  if(!drawing||drawing.done||!Number.isInteger(drawing.index))continue;
+  const name=modes[family]+' · '+(drawing.index+1);
+  add('В работе',name);
+  if(drawing.help)add(drawing.help===2?'Показан ответ':'С помощью',name);
+  if(drawing.wrong)add('Есть ошибка',name);
+ }
+ const list=Array.from(groups,([label,items])=>'<p><b>'+label+'</b> — '+items.join(', ')+'.</p>').join('');
+ const next=groups.has('Самостоятельно')?'Через два дня построй другую ломаную без подсказок и объясни проверку в тетради.':'Попробуй новый чертёж без шагов. Сравни каждый конец звена с исходной вершиной.';
+ return '<h3>Как шла работа</h3>'+list+'<h3>Что проверить дальше</h3><p>'+next+' Объяснение проверит учитель. Для ломаной учитывается первое завершённое построение каждого варианта в этом браузере.</p>';
+}
+addEventListener('afterprint',()=>{$('paper').innerHTML=''});
+function worksheet(key){
+ $('paper').innerHTML='<h1>Симметрия · 6 класс</h1><h2>'+(key?'Ключ для учителя':'Работа в тетради')+'</h2>'+
+  '<p>Перенеси рисунки по клеткам. Сохрани порядок звеньев. Объясни проверку для точки A′.</p>'+
+  [vertical(6),around([6,5])].map((tr,i)=>{
+   tr.pts=i?[[4,8],[1,6],[5,4],[2,2]]:[[4,2],[1,4],[5,6],[2,8]];
+   const title=i?'центра O':'прямой m';
+   const answer=i?'O — середина AA′. От A до O и от O до A′ по две клетки вправо и три вверх. Точка O остаётся на месте.':'AA′ перпендикулярен m. Точки A и A′ по разные стороны оси, в двух клетках от неё. Точка на оси остаётся на месте.';
+   return '<article><p><b>'+(i+1)+'.</b> Построй ломаную, симметричную ABCD относительно '+title+'.</p>'+
+    sketchSVG(tr,[],{key})+'<p>'+(key?answer:i?'Что произойдёт с точкой O?':'Выбери точку на оси. Где окажется её пара?')+'</p></article>';
+  }).join('')+(key?'<p>Сверьте пары A и A′, B и B′, C и C′, D и D′. Проверьте звенья A′B′, B′C′ и C′D′. Начинать можно с любого конца.</p>':'');
+ window.print();
 }
 function askReset(){
  dialog('Начать заново?','<p>Предыдущие ответы и результаты всех '+T.length+' заданий будут удалены из этого тренажёра.</p><div class="actions"><button class="outline" onclick="this.closest(\'dialog\').close()">Отмена</button><button class="primary" onclick="data=fresh();go(0,true)">Начать заново</button></div>')
@@ -1052,7 +1442,38 @@ function askReset(){
 $('rules').innerHTML=icon('book')+'Правила';
 $('reset').innerHTML=icon('reset')+'Начать заново';
 $('modal').onclick=e=>{if(e.target===$('modal')){let r=$('modal').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('modal').close()}};
+// Refresh other tabs without changing their task, publishing another bookmark
+// or writing the refreshed state back. Also check before a pending user action.
+function syncTab(event){
+ if(sharedView||event.type==='storage'&&event.key!==key&&event.key!==null)return;
+ let raw,latest;
+ try{
+  raw=localStorage.getItem(key);
+  if(raw===snapshot)return;
+  latest=restore(raw);
+ }catch{return}
+ const current=d=>JSON.stringify([d.ns[id],d.drafts?.[id],d.repeats?.[id],
+  ...t.s.map((_,j)=>[d.helps[id+'-'+j],d.mistakes[id+'-'+j]])]);
+ const changed=current(data)!==current(latest);
+ const redraw=$('practice').open&&JSON.stringify(work)!==JSON.stringify(latest.drawings?.[mode]);
+ snapshot=raw;data=latest;
+ if(changed)start(false);
+ if(redraw){
+  if(data.drawings?.[mode]&&drawingMode()===mode)openPractice(false);
+  else $('practice').close();
+ }else if($('practice').open)data.drawings[mode]=work;
+ if((changed||redraw)&&event.type!=='storage'){
+  event.stopImmediatePropagation();event.preventDefault();
+ }
+}
+addEventListener('storage',syncTab);
+addEventListener('click',syncTab,true);
+addEventListener('keydown',syncTab,true);
 start();
+const previousDrawing=data.drawings?.[drawingMode()];
+const reload=typeof performance!=='undefined'&&performance.getEntriesByType('navigation')[0]?.type==='reload';
+if(previousDrawing?.open&&previousDrawing.task===id&&
+ (linkedTask()===null||reload||new URLSearchParams(location.search).get('resume')==='1'))openPractice(false);
 </script>
 </body>
 </html>
