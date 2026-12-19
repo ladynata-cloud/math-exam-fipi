@@ -14,6 +14,8 @@ const parts = [101,102,103].map(id=>'/school/index.html#book/source-'+id);
 const algebra = '/school/merzlyak/#g8/p20';
 const merzlyak = '/school/merzlyak/#g6/p44';
 const vilenkin = '/school/index.html?course=vilenkin6#v6-unit/22';
+const squares = './lesson-practice/squares-parallels-7.html?subject=algebra';
+const parallels = './lesson-practice/squares-parallels-7.html?subject=geometry';
 
 function checkContents() {
   const count = test => rows.filter(row=>test(row.point)).length;
@@ -93,12 +95,25 @@ async function run(browser,width,javaScriptEnabled) {
     assert(await locate('.topic-actions a[href="'+numbered+'"]').isVisible());
     await visit('/trainers/');
     assert.equal(+(await locate('#countLessons').innerText()),await locate('#catalog [data-lesson]').count());
+    for(const [section,url] of [['#algebra',squares],['#geometry',parallels]]) {
+      assert.equal(parseInt(await locate(section+' .section-note').innerText(),10),
+        await locate(section+' [data-card],'+section+' [data-lesson]').count());
+      assert.deepEqual(await links(section+' [data-lesson][data-grades="7"] a[href*="squares-parallels-7.html"]'),[url]);
+    }
     assert.equal(parseInt(await locate('#books .section-note').innerText(),10),await locate('#books [data-card],#books [data-lesson]').count());
     assert((await locate('#books').innerText()).includes(annual));
     const addresses=await links('#books a');
     for (const url of [...parts,algebra,merzlyak,vilenkin,numbered]) assert(addresses.includes(url),url);
     if(javaScriptEnabled){
       const field=locate('#search');
+      for(const [author,numbers,url] of [['Макарычев',[815,824,827,828],squares],['Атанасян',[194,195],parallels]]) {
+        for(const number of numbers) {
+          const query=author+' 7 класс № '+number;
+          await field.fill(query);
+          assert.deepEqual(await links('#catalog a:visible'),[url],query);
+        }
+      }
+      await field.press('Escape');
       await locate('#chips [data-filter="По учебникам"]').click();
       for(const [query,result] of [
         ['Петерсон 7',parts],['Петерсон 7 ч. 2',[parts[1]]],['Петерсон 7 2011 часть 3',[parts[2]]],
@@ -126,6 +141,6 @@ async function run(browser,width,javaScriptEnabled) {
       await run(browser,width,true);
       console.log('Catalogue keyboard, returns, local search and print',width);
     }
-    console.log('BOOK_CATALOG_OK · 44 annual points, 185 + 6 + 3, 3 volumes, 3 direct lessons, static fallback, blocked storage');
+    console.log('BOOK_CATALOG_OK · 44 annual points, 185 + 6 + 3, 3 volumes, 3 direct lessons, 6 grade 7 exercises, static fallback, blocked storage');
   } finally {await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

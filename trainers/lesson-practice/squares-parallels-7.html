@@ -224,6 +224,26 @@ code{font-size:15px}
  .arrows button{width:32px}
  .textbtn{font-size:13px}
 }
+.subjectRow{display:flex;gap:16px;align-items:center;justify-content:space-between;padding-top:22px}
+#subjects{display:inline-flex;gap:4px;padding:4px;border-radius:15px;background:#e7eeeb}
+#subjects a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:5px 18px;gap:7px;font-size:16px;font-weight:800;color:#32555b;text-decoration:none;border-radius:11px}
+#subjects a[aria-current=page]{background:#066e63;color:white;box-shadow:0 2px 3px #15364212}
+#subjects a:not([aria-current]):hover{background:#f5fbfa}
+#subjects small{font-size:13px;font-weight:750}
+.subjectRow>a{font-size:15px;font-weight:750}
+main.wrap{padding-top:18px}
+@media(max-width:850px){
+ .subjectRow{padding-top:13px}
+ .subjectRow>a{display:none}
+ #subjects{width:100%}
+ #subjects a{flex:auto;padding:6px}
+ main.wrap{padding-top:6px}
+}
+@media(max-width:540px){
+ #subjects a{font-size:14px;gap:3px}
+ #subjects small{display:none}
+}
+@media(max-width:350px){#subjects a{font-size:13px;padding:5px 3px}}
 </style>
 </head>
 <body>
@@ -244,6 +264,14 @@ code{font-size:15px}
     </div>
   </div>
 </header>
+<div class="wrap subjectRow">
+  <nav id="subjects" aria-label="Выбери тренировку">
+    <a href="?" data-subject="all">Весь урок</a>
+    <a href="?subject=algebra" data-subject="algebra">Алгебра</a>
+    <a href="?subject=geometry" data-subject="geometry">Геометрия <small>№ 194–195</small></a>
+  </nav>
+  <a href="/trainers/" id="catalog">Все тренажёры</a>
+</div>
 <main class="wrap">
   <button type="button" id="mobilePlan" data-action="list"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/></svg>План занятия <span id="amount"></span></button>
   <nav class="panel" aria-label="План занятия" id="plan"></nav>
@@ -261,7 +289,7 @@ code{font-size:15px}
 </main>
 <footer class="wrap">
   <span id="storage">Прогресс сохраняется в этом браузере.</span>
-  <a href="squares-parallels-7.html" download="squares-parallels-7.html">Скачать тренажёр</a>
+  <a href="squares-parallels-7.html" download="squares-parallels-7.html">Скачать весь урок</a>
 </footer>
 <dialog id="modal" aria-labelledby="dialogTitle">
   <div class="line"><h2 id="dialogTitle"></h2>
@@ -618,33 +646,68 @@ const geometry = [
       why:'Накрест лежащие углы при секущей AE равны. По признаку параллельности DE ∥ AC.'}
   ]}
 ];
-const tasks = [...algebra, ...geometry];
+const params = new URLSearchParams(location.search);
+const requested = params.get('subject');
+const subject = ['algebra','geometry'].includes(requested) ? requested : 'all';
+const topics = {
+  all:'Квадраты двучленов и параллельные прямые',
+  algebra:'Квадрат суммы и квадрат разности',
+  geometry:'Геометрия · Атанасян № 194 и 195 · Параллельные прямые'
+};
+document.title=topics[subject]+' · 7 класс · MathExam';
+$('#subjects [data-subject="'+subject+'"]').setAttribute('aria-current','page');
+const maths = subject==='geometry' ? [] : algebra;
+const proofs = subject==='algebra' ? [] : geometry;
+const tasks = [...maths,...proofs];
 const groups = [
-  ['Разминка',0,2],['Знаки',2,8],['Степени',8,12],['Одночлены',12,18],['Пример с урока',18,19],
-  ['Задача № 194',19,20],['Задача № 195',20,21]
-];
-const isGeo = i => i >= algebra.length;
-const taskName = i => (i===18 ? 'С урока' : '№ '+tasks[i].id);
-const source = i => i===18 ? 'Пример с урока' : (isGeo(i)?'Атанасян':'Макарычев')+' · '+taskName(i);
-const key = 'mathexam.squares-parallels-7.v1';
-const fresh = i => ({step:0, help:false, errors:0, done:false, full:i>=8, parts:['','',''], whole:''});
+  ['Разминка',0,2],['Знаки',2,8],['Степени',8,12],['Одночлены',12,18],['Пример с урока',18,19]
+].filter(group=>maths.length).concat(
+  proofs.map((t,j)=>['Задача № '+t.id,maths.length+j,maths.length+j+1])
+);
+const isGeo = i => !!tasks[i].steps;
+const taskName = i => tasks[i].id==='С урока' ? 'С урока' : '№ '+tasks[i].id;
+const source = i => tasks[i].id==='С урока' ? 'Пример с урока' : (isGeo(i)?'Атанасян':'Макарычев')+' · '+taskName(i);
+const key = 'mathexam.squares-parallels-7.v1.';
+const fresh = i => ({step:0, help:false, errors:0, done:false, full:!isGeo(i)&&i>=8, parts:['','',''], whole:''});
 function initial() { return {index:0, records:tasks.map((_,i)=>fresh(i))}; }
-function restore() {
-  try {
-    const s = JSON.parse(localStorage.getItem(key));
-    if (s && Number.isInteger(s.index) && tasks[s.index] && s.records.length===tasks.length &&
-        s.records.every((v,i)=>Number.isInteger(v.step)&&v.step>=0&&v.step<=(tasks[i].steps?.length||0)&&
-        (!isGeo(i)||v.done===(v.step===tasks[i].steps.length)) && typeof v.done==='boolean' &&
-        Number.isSafeInteger(v.errors)&&v.errors>=0&&typeof v.help==='boolean'&&typeof v.full==='boolean'&&
-        Array.isArray(v.parts)&&v.parts.length===3&&[v.whole,...v.parts].every(x=>typeof x==='string'&&x.length<=256))) return s;
-  } catch {}
-  return initial();
+function valid(v,i) {
+  return v && Number.isInteger(v.step)&&v.step>=0&&v.step<=(tasks[i].steps?.length||0)&&
+    (!isGeo(i)||v.done===(v.step===tasks[i].steps.length)) && typeof v.done==='boolean' &&
+    Number.isSafeInteger(v.errors)&&v.errors>=0&&typeof v.help==='boolean'&&typeof v.full==='boolean'&&
+    Array.isArray(v.parts)&&v.parts.length===3&&[v.whole,...v.parts].every(x=>typeof x==='string'&&x.length<=256);
 }
-let state = restore();
+// A problem has the same progress in both views. Only the current position
+// belongs to the view. Never overwrite unrelated drafts from another tab.
+const last = key+'index.'+subject;
+const cache = [];
+function restore() {
+  const restored=initial();
+  tasks.forEach((t,j)=>{
+    try {
+      const data=JSON.parse(localStorage.getItem(key+t.id));
+      if (valid(data,j)) restored.records[j]=data;
+    } catch {}
+    cache[j]=JSON.stringify(restored.records[j]);
+  });
+  try {
+    const saved=localStorage.getItem(last);
+    const index=tasks.findIndex(t=>t.id===saved);
+    if (index>=0) restored.index=index;
+  } catch {}
+  return restored;
+}
+let state=restore();
 let i, rec, task, active=0, misses=0, hintVisible=false;
 function save() {
-  try { localStorage.setItem(key, JSON.stringify(state)); }
-  catch { $('#storage').textContent='Память браузера недоступна. Итог сохранится только до закрытия страницы.'; }
+  try {
+    localStorage.setItem(last,tasks[state.index].id);
+    state.records.forEach((r,j)=>{
+      const value=JSON.stringify(r);
+      if (cache[j]===value) return;
+      localStorage.setItem(key+tasks[j].id,value);
+      cache[j]=value;
+    });
+  } catch { $('#storage').textContent='Память браузера недоступна. Итог сохранится только до закрытия страницы.'; }
 }
 const needsPractice = r => r.help || r.errors>0;
 const completed = () => state.records.filter(r=>r.done).length;
@@ -657,7 +720,7 @@ function navigatorHTML() {
       const here = a<=i && i<b;
       const ready=state.records.slice(a,b).filter(r=>r.done).length;
       const first=state.records.findIndex((r,j)=>a<=j&&j<b&&!r.done);
-      const title = a===0 || a===19 ? '<h3>'+icon(a?'triangle':'pen')+(a?'Геометрия':'Алгебра')+'</h3>' : '';
+      const title = a===0 || a===maths.length ? '<h3>'+icon(isGeo(a)?'triangle':'pen')+(isGeo(a)?'Геометрия':'Алгебра')+'</h3>' : '';
       const link = b===a+1;
       const nums = tasks.slice(a,b).map((v,k)=>{
         const j=a+k,r=state.records[j];
@@ -683,8 +746,15 @@ function go(n, scroll=true) {
   if (!tasks[n]) return;
   if (modal.open) modal.close();
   i=state.index=n; task=tasks[i]; rec=state.records[i]; active=0; misses=0; hintVisible=false;
+  if (subject==='geometry' && params.has('problem') && location.protocol!=='file:') {
+    const url=new URL(location.href);
+    if (url.searchParams.get('problem')!==task.id) {
+      url.searchParams.set('problem',task.id);
+      history.replaceState(null,'',url.href);
+    }
+  }
   $('#title').textContent=isGeo(i)?'Параллельные прямые':'Квадрат суммы и квадрат разности';
-  $('#meta').innerHTML='<span class="badge">'+source(i)+'</span><span class="muted">'+(isGeo(i)?'Рис. '+(i===19?'113':'114'):'Пример '+(i+1)+' из '+algebra.length)+'</span>';
+  $('#meta').innerHTML='<span class="badge">'+source(i)+'</span><span class="muted">'+(isGeo(i)?'Рис. '+(task.id==='194'?'113':'114'):'Пример '+(i+1)+' из '+algebra.length)+'</span>';
   $('#prev').disabled=i===0; $('#next').disabled=i===tasks.length-1;
   nav(); render(); save();
   if (scroll) { $('#title').focus({preventScroll:true}); window.scrollTo(0,0); }
@@ -937,7 +1007,7 @@ function results() {
     return [label,block.filter(v=>v.done).length+' из '+block.length];
   });
   const repeat=hard.map(j=>taskName(j)).join(', ');
-  const report=['Квадраты двучленов и параллельные прямые · 7 класс',line,...rows.map(row=>row.join(' — ')),
+  const report=[topics[subject]+' · 7 класс',line,...rows.map(row=>row.join(' — ')),
     'Ошибок при проверке — '+r.reduce((s,v)=>s+v.errors,0)+'.',
     ...(hard.length?['Повторить — '+repeat+'.']:[]),
     ...(unfinished>=0?['Осталось — '+r.map((v,j)=>!v.done?taskName(j):'').filter(Boolean).join(', ')+'.']:[])].join('\n');
@@ -968,7 +1038,7 @@ const actions={
     });
     if(first>=0) go(first);
   },
-  reset:()=>openModal('Начать заново?','<p>Все ответы и итоги этой тренировки в браузере будут удалены.</p><div class="dialogActions"><button type="button" data-action="results" class="light">Отмена</button><button type="button" class="primary" data-action="confirm">Начать заново</button></div>'),
+  reset:()=>openModal('Начать заново?','<p>'+(subject==='all'?'Все ответы и итоги этого урока будут удалены.':'Сбросятся только задания раздела «'+(subject==='geometry'?'Геометрия':'Алгебра')+'», в том числе в общем уроке.')+'</p><div class="dialogActions"><button type="button" data-action="results" class="light">Отмена</button><button type="button" class="primary" data-action="confirm">Начать заново</button></div>'),
   confirm:()=>{state=initial();go(0);}
 };
 document.addEventListener('click',event=>{
@@ -1006,7 +1076,15 @@ $('#exercise').addEventListener('keydown',event=>{
     event.preventDefault();$$('.entry')[index+1].focus();
   }
 });
-go(state.index,false);
+const direct = subject==='geometry' ? tasks.findIndex(t=>t.id===params.get('problem')) : -1;
+go(direct<0 ? state.index : direct,false);
+window.addEventListener('pageshow',event=>{
+  if (event.persisted) {
+    const previous=state.index;
+    state=restore();
+    go(previous,false);
+  }
+});
 
 })();
 </script>
