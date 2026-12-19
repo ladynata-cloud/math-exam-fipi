@@ -2772,7 +2772,11 @@ function applyState(snapshot){
  $$('.reviewlist details').forEach((item,i)=>item.open=snapshot.expanded.includes(i));
  if(panel)perform(...panel);
  if(snapshot.experiment){
-  $('.experiment').open=snapshot.experiment[0];$('#subst').value=snapshot.experiment[1];calculate()
+  $('.experiment').open=snapshot.experiment[0];$('#subst').value=snapshot.experiment[1];calculate();
+  if(snapshot.experiment[0]){
+   const dialog=$('#modal');
+   dialog.scrollTop+=Math.max(0,$('#values').getBoundingClientRect().bottom-dialog.getBoundingClientRect().bottom+16)
+  }
  }
  followStep()
 }
