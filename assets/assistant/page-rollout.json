@@ -2275,10 +2275,10 @@
       "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/makarychev8/index.html": {
-      "beforeSha256": "1688ae6a1c9316c7717b854a8193dae07c01dd3658216162a42766e3faf3f31a",
-      "afterSha256": "bb495a6c4063a35ab863ef8424fde1b71eda1f74a865ff4cb2e80c06c1b52ffc",
+      "beforeSha256": "b151f1485463bab81e8783a89c253ae62703f9dac12405c2431796c2136c6a43",
+      "afterSha256": "1c02251913f9a3b213884c2a7186c68058bf4ef5900ddda31f7aa236addb3f4d",
       "placement": "before-head-close",
-      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      "sourceSha": "ce3def2131927ac62ae316351f92346b3863507e"
     },
     "school/makarychev8/topics/diskriminant-korni/index.html": {
       "beforeSha256": "a472cd301cdcf3970c8f5fa3f283720f04afb7f1166b316f3a26786cef2fcb75",
@@ -9320,6 +9320,21 @@
       },
       "reason": "Integrate reviewed practice and update the answer checkers in the MathExam release.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861",
+      "sourceBaseSha": "ce3def2131927ac62ae316351f92346b3863507e",
+      "task": "docs/tasks/MAKARYCHEV8_AUTHORSHIP_20261219.md",
+      "changedPaths": [
+        "school/makarychev8/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "1688ae6a1c9316c7717b854a8193dae07c01dd3658216162a42766e3faf3f31a",
+        "afterSha256": "bb495a6c4063a35ab863ef8424fde1b71eda1f74a865ff4cb2e80c06c1b52ffc",
+        "placement": "before-head-close",
+        "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      },
+      "bindingScope": "Reviewed source for this page only. Navigator tags and global base unchanged."
     }
   ],
   "coverageUpdates": [

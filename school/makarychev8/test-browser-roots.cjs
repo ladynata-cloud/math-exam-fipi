@@ -109,7 +109,7 @@ const sampleNumbers=new Set([300,353,355,388,398,411,421,436,439,445,500,509]);
    assert(box.x>=0&&box.x+box.width<=width+1,t.id+' prompt outside screen');
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),t.id+' horizontal overflow at '+width);
    assert.equal(await page.locator('.task-menu').evaluate(el=>el.open),width>900,'menu default '+width);
-   const note=t.source.type==='textbook'?'Из учебника: '+t.source.reference+', с. '+t.source.page:t.source.adaptation?'Самопроверка по учебнику: '+t.source.reference+', с. '+t.source.page:'Авторская задача по теме учебника';
+   const note=t.source.type==='textbook'?'Из учебника: '+t.source.reference+', с. '+t.source.page:t.source.adaptation?'Авторская адаптация · '+t.source.reference+', с. '+t.source.page:'Авторская задача по теме учебника';
    assert.equal(await page.locator('.source-note').innerText(),note,t.id+' provenance');
    if(t.graph){
     const fig=await page.locator('#task-graph').boundingBox();

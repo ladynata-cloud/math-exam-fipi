@@ -134,11 +134,28 @@
   padding: 4px 8px;
   font-size: inherit;
  }
+ /* With a numbered exercise the two return links share the left column.
+    Keep the board beside them even when the system font runs wide. */
+ .lesson-page .breadcrumb:has(> a[href^="#number/"]) > .button {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  max-width: 54vw;
+  white-space: normal;
+  line-height: 1.3;
+  text-align: center;
+ }
+ .lesson-page .breadcrumb:has(> a[href^="#number/"]) > a:not(.button) {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+ }
  .lesson-page .breadcrumb:has(.button) > span { grid-column: 1 / -1; }
 }
 
 /* On narrow phones keep the floating navigator out of the plotted coordinate space. */
 @media (max-width: 360px) {
+ .lesson-page .problem .prompt { line-height: 1.5; }
  .lesson-page .task-graphs.root-graph {
   max-width: min(100%, calc(100vw - 108px));
  }
@@ -258,7 +275,18 @@ window.MathExamCourseExampleData = [{"id":"p6-fractions","course":"peterson6","l
       if(!value.trim()){result.textContent='Сначала введи свой ответ. Пустое поле не считается ошибкой.';return;}
       const correct=equal(value,fresh?t.freshAnswer:t.answer);
       if(correct===null){result.textContent='Введи число или дробь: например, 0,5 или 1/2. Знаменатель не может быть нулём. Формат не считается математической ошибкой.';return;}
-      if(correct){result.textContent=(fresh?'Верный ответ на новое условие. ':'Верно. ')+(fresh?t.freshWhy:'Теперь проверь способ на другом примере ниже.')+(help?' Разбор был открыт — закрепи навык на новых числах в курсе.':'');return;}
+      if (correct) {
+        result.textContent = (fresh ? 'Верный ответ на новое условие. ' : 'Верно. ')
+          + (fresh ? t.freshWhy : 'Теперь проверь способ на другом примере ниже.')
+          + (help ? ' Разбор был открыт — закрепи навык на новых числах в курсе.' : '');
+        if (fresh && t.id === 'm8-quadratic' && /^https?:$/.test(root.location.protocol)) {
+          const practice = document.createElement('a');
+          practice.href = '/downloads/trainers/parabola-intersections-8.html';
+          practice.textContent = 'Исследовать пересечения параболы с прямой';
+          result.append(' ', practice);
+        }
+        return;
+      }
       mistakes++;result.textContent=(fresh?'Пока не совпало. Прочитай, какую величину спрашивают в новом условии.':t.mistake)+(mistakes>=2?' Можно открыть подсказку или наглядный разбор.':' Попробуй исправить свою запись.');
     });
   }
@@ -284,6 +312,11 @@ window.MathExamCourseExampleData = [{"id":"p6-fractions","course":"peterson6","l
   }
   root.MathExamCourseExamples={mount,equal,catalogue};
   init(document);
+  if (document.querySelector('form[data-ce-topic="baza-round"][data-ce-quiz="fresh"]')) {
+    const lab = document.createElement('script');
+    lab.src = '/assets/course-examples/pack-rounding-lab.js';
+    document.head.append(lab);
+  }
   root.addEventListener('hashchange',()=>stop());root.addEventListener('pagehide',()=>stop());
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   root.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>stop());
@@ -4932,6 +4965,8 @@ function isNumericPair(value,q){
  return /^(?:±|\+\/-)/.test(text)&&window.MakarychevCheck.setEntries(text)?.length===2;
 }
 function formatProblem(value,q){
+ // Reject a missing entry on new submissions. Retain the historical reader for saved work.
+ if(q.kind==='set'&&/(?:^|[;{])\s*;|;\s*}?$/.test(String(value).trim()))return 'В списке осталось пустое место. Поставь одну точку с запятой между соседними значениями. Математическая попытка ещё не засчитана.';
  if(check(value,q))return '';
  const text=String(value).trim(),message='Запись пока не распознана. '+inputNote(q)+' Это уточнение записи, а не математическая попытка.';
  if(!q.kind||['number','square-equation-example'].includes(q.kind)){
@@ -5043,6 +5078,20 @@ function naturalCase(term,rule){
  if(rule==='а')return [n+6n,n];
  if(rule==='б')return [5n*n-12n,n];
  return [36n-n*n,n*n];
+}
+function substitutionCheck(raw,coefficients){
+ const x=M.parse(raw);
+ if(!x||!coefficients.every(Number.isSafeInteger))return '';
+ // Clear the denominator exactly. A very close decimal must not become a root by rounding.
+ const [a,b,c]=coefficients.map(BigInt),n=BigInt(x.n),d=BigInt(x.d);
+ const top=a*n*n+b*n*d+c*d*d;
+ if(!top)return '';
+ let p=top<0n?-top:top,q=d*d;
+ while(q)[p,q]=[q,p%q];
+ const remaining=d*d/p;
+ const residual=String(top/p)+(remaining===1n?'':'/'+remaining);
+ if(residual.length>24)return 'Подстановка x = '+M.answer(x)+' не даёт нуля. Проверь дробь до округления.';
+ return 'Подставь x = '+M.answer(x)+' в уравнение с нулём справа. Слева получается '+residual+'. Проверь знаки и деление всего числителя на 2a.';
 }
 function feedbackFor(value,q){
  if(q.graph?.type==='source-function-features'){
@@ -5244,10 +5293,18 @@ function feedbackFor(value,q){
   const [a,b,c]=q.quadraticCoefficients,disc=b*b-4*a*c;
   const submitted=window.MakarychevCheck.quadraticEntries(value)||[];
   const expected=window.MakarychevCheck.quadraticEntries(q.answer)||[];
+  const same=window.MakarychevCheck.sameRadicalSum;
+  if(expected.length===2&&submitted.length===2&&same(...submitted)&&expected.some(x=>same(x,submitted[0])))return 'Две записи обозначают один и тот же корень. Сравни знаки перед √D в числителях.';
   if(expected.length===2&&submitted.length===1&&expected.some(root=>window.MakarychevCheck.sameRadicalSum(submitted[0],root)))return 'Одно решение найдено верно. Для другого корня измени знак перед квадратным корнем и оставь тот же знаменатель.';
-  if(expected.length===1&&submitted.length>1)return 'Дискриминант равен нулю. Совпадающие значения запиши один раз.';
+  if(expected.length===1&&submitted.length>1&&submitted.every(x=>same(x,expected[0])))return 'Дискриминант равен нулю. Совпадающие значения запиши один раз.';
   if(!expected.length)return 'Для этих коэффициентов D = '+disc+' < 0. Действительного квадратного корня из D нет.';
   if(!submitted.length)return 'Здесь D = '+disc+'. При неотрицательном дискриминанте действительные корни существуют.';
+  const wrong=submitted.find(x=>!expected.some(y=>same(x,y)));
+  if(wrong){
+   const concrete=substitutionCheck(wrong,q.quadraticCoefficients);
+   const prefix=submitted.some(x=>expected.some(y=>same(x,y)))?'Один корень подходит. ':'';
+   return prefix+(concrete||'Подставь '+wrong+' в уравнение с нулём справа. Проверь знак перед b и знаменатель 2a.');
+  }
  }
  if(q.kind==='incomplete-coefficients'){
   const [a,b,c]=value.split(';').map(M.parse);
@@ -5346,6 +5403,35 @@ function feedbackFor(value,q){
   if(entries.some(v=>window.MakarychevCheck.normalize(v)==='√100'||M.equal(v,'10')))return '√100 = 10. Это рациональное число на нижней границе, а оба примера должны лежать строго внутри (10; 10,1).';
   return 'Проверь каждое подкоренное число n: нужно 100 < n < 102,01. Выбери два разных натуральных n, которые не являются полными квадратами.';
  }
+ if(q.kind==='set'&&active?.lesson?.order===1){
+  const C=window.MakarychevCheck;
+  const read=v=>C.setEqual(v,'нет')?[]:C.setEntries(v)||[];
+  const submitted=read(value),expected=read(q.answer);
+  const same=(x,y)=>C.setEqual(x,y);
+  for(const [i,x] of submitted.entries()){
+   if(submitted.slice(0,i).some(y=>same(x,y)))return 'Одно значение записано дважды. Сравни дроби и оставь по одной записи для каждого числа.';
+  }
+  const extra=submitted.find(x=>!expected.some(y=>same(x,y)));
+  const task=active.task;
+  // A zero of the numerator can also be a forbidden value of the original fraction.
+  if(/дробь .* равна нулю/.test(task.prompt)&&task.steps[1]?.prompt.includes('нули знаменателя')&&q!==task.steps[1]){
+   if(extra){
+    if(q!==task.steps[0]&&read(task.steps[1].answer).some(x=>same(x,extra))){
+     const both=read(task.steps[0].answer).some(x=>same(x,extra));
+     return 'Подставь '+extra+' в исходную дробь. '+(both?'Числитель и знаменатель обращаются в нуль.':'Знаменатель обращается в нуль.')+' Можно ли делить на нуль?';
+    }
+    return 'Подставь '+extra+' в числитель. Получится ли нуль?';
+   }
+   return (submitted.length?'Записанные значения подходят. ':'')+'Найди все нули числителя. Если в нём произведение, проверь нули каждого множителя.'+(q===task.steps[0]?'':' Какие из них допустимы для исходной дроби?');
+  }
+  if(/исключённые значения|хотя бы один знаменатель|запрещённ(?:ые|ых) значения|Исключения из множества|нули знаменателя/i.test((q.finalLabel||'')+q.prompt)){
+   if(!q.prompt.includes('{{frac:')&&q.finalLabel)return 'Проверь, есть ли в многочлене деление на выражение с переменной. Какая операция здесь могла бы стать невозможной?';
+   if(extra)return 'При значении '+extra+' ни один исходный знаменатель не обращается в нуль. Проверь каждый знаменатель отдельно.';
+   return (submitted.length?'Эти ограничения верны. ':'')+'Составь список всех знаменателей до сокращения и найди нули каждого множителя.';
+  }
+  if(/номера выражений|номера выбранных выражений/i.test((q.finalLabel||'')+q.prompt))return (extra&&/^[1-6]$/.test(extra)?'Проверь выбор № '+extra+'. ':'')+'В каких выражениях знаменатель зависит от переменной? Деление на ненулевое число допустимо и в целом выражении.';
+  return q.hint||'Проверь каждое выбранное значение по исходному условию и просмотри остальные случаи.';
+ }
  if(q.kind==='set'&&active?.lesson?.order===12){
   const submitted=window.MakarychevCheck.setEntries(value),expected=window.MakarychevCheck.setEntries(q.answer);
   if(submitted?.length===1&&expected?.length===2&&expected.some(root=>M.equal(root,submitted[0])))return 'Это число подходит. Найди ещё одно значение x, которое тоже удовлетворяет уравнению, и запиши оба.';
@@ -5401,12 +5487,54 @@ function home(){
 <section class="panel section"><h2>Найти номер из учебника</h2><form id="number-form" class="number-form"><label for="exercise-number">Номер упражнения (1–1340)<input id="exercise-number" type="number" min="1" max="1340" required inputmode="numeric"></label><button>Найти тему и разбор</button></form><div id="number-result" class="search-results" aria-live="polite"></div><p class="small">Все подпункты ${coverage} имеют разбор. Для остальных номеров поиск покажет доступные задачи и соответствующую тему.</p></section>
 <nav class="chapter-jumps section" aria-label="Главы курса">${D.chapters.map(c=>'<a class="button quiet" href="#chapter/'+c.id+'">'+c.id+'. '+e(c.title)+'</a>').join('')}</nav>
 ${D.chapters.map((chapter,i)=>'<section class="section" id="chapter-'+chapter.id+'"><p class="eyebrow">Глава '+(i+1)+'</p><h2>'+e(chapter.title)+'</h2>'+(Number(chapter.id)===1?'<p class="chapter-coverage">Для каждого номера этой главы (№1–267) есть разбор всех подпунктов, включая дополнительные упражнения.</p>':Number(chapter.id)===2?'<p class="chapter-coverage">Вся глава: №268–509 со всеми подпунктами, дополнительными упражнениями и самопроверкой. Выбирай тему или ищи номер выше.</p>':Number(chapter.id)===3?'<p class="chapter-coverage">Полностью разобраны №510–837, включая дополнительные задачи по уравнениям и системам.</p>':Number(chapter.id)===4?'<p class="chapter-coverage">Для №838–1062 есть разборы всех подпунктов, в том числе дополнительных задач на неравенства, движение и среднюю скорость.</p>':'')+'<div class="grid">'+D.lessons.filter(l=>l.order>=chapter.topics[0]&&l.order<=chapter.topics[1]).map(l=>'<a class="lesson-card" href="'+lessonEntry(l)+'"><span class="lesson-number">'+String(l.order).padStart(2,'0')+'</span><div><h3>'+e(l.title)+'</h3><p class="small">С. '+l.page+' · '+l.tasks.length+' задач · наглядная модель</p><p>'+(l.advanced?'<span class="tag warm">Хочу знать больше</span>':'')+'<span class="tag">'+count(l)+' / '+l.tasks.length+' решено</span>'+(independent(l)?'<span class="tag">'+independent(l)+' самостоятельно</span>':'')+'</p></div></a>').join('')+'</div></section>').join('')}
-<details class="panel section"><summary>Как устроен курс</summary><p>Порядок и темы соответствуют учебнику Ю. Н. Макарычева, Н. Г. Миндюк, К. И. Нешкова, С. Б. Суворовой «Алгебра. 8 класс», Просвещение, 2024. Объяснения и дополнительные задачи созданы для этого курса. Оригинальные задания имеют номер, подпункт и страницу.</p><p>Курс охватывает 51 тему. Упражнения ${coverage} разобраны полностью. Для остальных номеров поиск показывает, какие разборы готовы. Всего в карте 1340 номеров.</p><p>Шаги остаются видимыми. Помощь и самостоятельное решение учитываются отдельно. Тренировка вычислений сохраняет исходную задачу и возвращает к тем же записям.</p><p>Ответы и записи сохраняются в этом браузере. В разделе результатов можно скачать копию для переноса на другой компьютер.</p></details>`;document.getElementById('number-form').onsubmit=ev=>{ev.preventDefault();findNumber(Number(document.getElementById('exercise-number').value));};
+<details class="panel section"><summary>Как устроен курс</summary><p>Порядок и темы соответствуют учебнику Ю. Н. Макарычева, Н. Г. Миндюк, К. И. Нешкова, С. Б. Суворовой «Алгебра. 8 класс», Просвещение, 2024. Объяснения и дополнительные задачи созданы для этого курса. Оригинальные задания имеют номер, подпункт и страницу.</p><p>Курс охватывает 51 тему. Упражнения ${coverage} разобраны полностью. Для остальных номеров поиск показывает, какие разборы готовы. Всего в карте 1340 номеров.</p><p>Шаги остаются видимыми. Помощь и самостоятельное решение учитываются отдельно. Тренировка вычислений сохраняет исходную задачу и возвращает к тем же записям.</p><p>Ответы и записи сохраняются в этом браузере. В разделе результатов можно скачать копию для переноса на другой компьютер.</p></details>`;document.getElementById('number-form').onsubmit=ev=>{ev.preventDefault();const n=Number(document.getElementById('exercise-number').value);
+ findNumber(n);
+ // Keep the list on browser Back, without adding a history entry for each number.
+ if(!sharedMode&&window.history?.replaceState&&/^https?:$/.test(location.protocol)){
+  const hash=Number.isInteger(n)&&n>0&&n<=1340?'#number/'+n:'#home';
+  window.history.replaceState(window.history.state,'',hash);
+ }
+};
  if(!sharedMode)window.MathExamCourseExamples?.catalogue(main,'makarychev8');
 }
-function findNumber(n){const r=document.getElementById('number-result');if(!Number.isInteger(n)||n<1||n>1340){r.textContent='Введи целый номер от 1 до 1340.';return;}const ref=D.sourceMap.sections.find(s=>s.exerciseRange&&n>=s.exerciseRange[0]&&n<=s.exerciseRange[1]);if(!ref){r.textContent='Номер не найден.';return;}const matches=D.lessons.flatMap(l=>l.tasks.map((t,i)=>({t,l,i}))).filter(x=>x.t.source?.type==='textbook'&&new RegExp('№\\s*'+n+'(?!\\d)').test(x.t.source.reference)).sort((a,b)=>a.l.order-b.l.order+(a.l.id===b.l.id?((a.l.studyOrder?.indexOf(a.i)??a.i)-(b.l.studyOrder?.indexOf(b.i)??b.i)):0));const alternatives=(D.sourceAlternatives||[]).filter(v=>v.number===n).map(v=>{const l=byId[v.lessonId],i=l.tasks.findIndex(t=>t.id===v.taskId);return {l,i,t:l.tasks[i]};});let related=ref.kind==='topic'?D.lessons.filter(l=>l.order===ref.id):D.lessons.filter(l=>(()=>{const c=D.chapters.find(c=>c.id===ref.chapter);return c&&l.order>=c.topics[0]&&l.order<=c.topics[1];})());if(ref.kind==='difficult')related=[];r.innerHTML='<h3>№ '+n+'</h3><p>'+e(ref.title)+' · с. '+ref.printedPage+'–'+ref.printedEndPage+'</p><div class="row">'+matches.map(x=>'<a class="button" href="#lesson/'+x.l.id+'/'+x.i+'">'+e(x.t.source.reference)+'</a>').join('')+alternatives.map(x=>'<a class="button quiet" href="#lesson/'+x.l.id+'/'+x.i+'">Авторская альтернатива · '+e(x.t.title)+'</a>').join('')+related.map(l=>'<a class="button quiet" href="'+lessonEntry(l)+'">'+e(l.title)+'</a>').join('')+'</div>'+(matches.length?'':alternatives.length?'<p class="small">Для этого места подготовлена самостоятельная авторская задача со своими данными. Исходное упражнение остаётся в книге.</p>':'<p class="small">Индивидуального разбора этого номера в курсе пока нет. Для повторения воспользуйся темами курса ниже или картой глав.</p>');}
+function numberReturn(task){
+ if(sharedMode)return '';
+ const n=task.source?.originalNumber||/№\s*(\d+)/.exec(task.source?.reference||'')?.[1];
+ return n&&/^\d+$/.test(n)?'<a href="#number/'+n+'">← К № '+n+'</a>':'';
+}
+function restoreNumber(){
+ const match=/^#number\/(\d{1,4})$/.exec(location.hash);
+ if(sharedMode||!match)return;
+ const n=Number(match[1]);
+ document.getElementById('exercise-number').value=String(n);
+ findNumber(n);
+ const section=document.getElementById('number-form');
+ section.querySelector('input')?.focus({preventScroll:true});
+ section.scrollIntoView?.({block:'center'});
+}
+// Menu and problem use the same source classification. The book number
+// on an alternative is a locator, not a worked textbook subpart.
+function authoredLabel(source){
+ if(source?.type!=='authored')return '';
+ if(source.correspondence==='author-alternative')return 'Авторская альтернатива к № '+source.originalNumber;
+ return source.adaptation?'Авторская адаптация':'Авторская задача';
+}
+function menuTitle(task){
+ const label=authoredLabel(task.source);
+ return label?label+' · '+task.title:task.title;
+}
+function provenanceText(source){
+ if(!source)return '';
+ const page=', с. '+source.page+(source.endPage?'–'+source.endPage:'');
+ if(source.type==='textbook')return 'Из учебника: '+source.reference+page;
+ const label=authoredLabel(source);
+ if(source.correspondence==='author-alternative')return label+page+' · своё условие и данные';
+ if(source.adaptation)return label+' · '+source.reference+page;
+ return label+' по теме учебника';
+}
+function findNumber(n){const r=document.getElementById('number-result');if(!Number.isInteger(n)||n<1||n>1340){r.textContent='Введи целый номер от 1 до 1340.';return;}const ref=D.sourceMap.sections.find(s=>s.exerciseRange&&n>=s.exerciseRange[0]&&n<=s.exerciseRange[1]);if(!ref){r.textContent='Номер не найден.';return;}const matches=D.lessons.flatMap(l=>l.tasks.map((t,i)=>({t,l,i}))).filter(x=>x.t.source?.type==='textbook'&&new RegExp('№\\s*'+n+'(?!\\d)').test(x.t.source.reference)).sort((a,b)=>a.l.order-b.l.order+(a.l.id===b.l.id?((a.l.studyOrder?.indexOf(a.i)??a.i)-(b.l.studyOrder?.indexOf(b.i)??b.i)):0));const alternatives=(D.sourceAlternatives||[]).filter(v=>v.number===n).map(v=>{const l=byId[v.lessonId],i=l.tasks.findIndex(t=>t.id===v.taskId);return {l,i,t:l.tasks[i]};});let related=ref.kind==='topic'?D.lessons.filter(l=>l.order===ref.id):D.lessons.filter(l=>(()=>{const c=D.chapters.find(c=>c.id===ref.chapter);return c&&l.order>=c.topics[0]&&l.order<=c.topics[1];})());if(ref.kind==='difficult')related=[];r.innerHTML='<h3>№ '+n+'</h3><p>'+e(ref.title)+' · с. '+ref.printedPage+'–'+ref.printedEndPage+'</p><div class="row">'+matches.map(x=>'<a class="button" href="#lesson/'+x.l.id+'/'+x.i+'">'+e(x.t.source.reference)+'</a>').join('')+alternatives.map(x=>'<a class="button quiet" href="#lesson/'+x.l.id+'/'+x.i+'">Авторская альтернатива · '+e(x.t.title)+'</a>').join('')+related.map(l=>'<a class="button quiet" href="'+lessonEntry(l)+'">'+e(l.title)+'</a>').join('')+'</div>'+(matches.length?'':alternatives.length?'<p class="small">У авторских задач свои условия и данные. Исходное упражнение остаётся в книге.</p>':'<p class="small">Индивидуального разбора этого номера в курсе пока нет. Для повторения воспользуйся темами курса ниже или картой глав.</p>');}
 function skillPage(){main.innerHTML=returnBanner()+'<p class="eyebrow">Вычислительная мастерская</p><h1>Потренируй один навык</h1><p class="lead">Выбери действие. Начни с простых чисел, затем переходи к более сложным. Кнопка «Новый пример» даёт другое задание.</p><div class="skill-grid">'+Object.values(skills).map(s=>'<article class="skill-card"><span class="eyebrow">Практика</span><h2>'+e(s.title)+'</h2><p>'+e(s.description)+'</p><a class="button quiet" href="#practice/'+s.id+'/1">Начать →</a></article>').join('')+'</div>';}
-function lessonView(id,index){const l=byId[id];if(!l)return home();index=Math.max(0,Math.min(l.tasks.length-1,Math.trunc(Number(index))||0));const t=l.tasks[index],order=l.studyOrder||l.tasks.map((_,i)=>i),position=order.indexOf(index);active={lesson:l,task:t,index,practice:false};state.last={hash:'#lesson/'+id+'/'+index};save();main.innerHTML='<div class="breadcrumb"><a href="#home">← Все темы</a>'+boardEntry()+'<span>/ '+l.chapter+'</span></div><p class="eyebrow">'+(/^additional-[1-6]$/.test(t.source?.section||'')?'Дополнительно к §'+(t.source.paragraph||1)+' · с. '+t.source.page:'Тема '+l.order+' · с. '+l.page+' · № '+e(l.sourceRange))+'</p><h1 class="lesson-title">'+e(l.title)+'</h1><div class="lesson-layout"><aside class="side"><details class="task-menu"'+(window.matchMedia&&window.matchMedia('(min-width: 901px)').matches?' open':'')+'><summary>Задачи этой темы ('+l.tasks.length+')</summary><div class="side-list">'+order.map((i,pos)=>{const q=l.tasks[i];return '<button type="button" data-action="task" data-index="'+i+'" class="'+(i===index?'current':'')+'" '+(i===index?'aria-current="step"':'')+'><span class="status">'+(ts(q.id).correct?'✓':'')+'</span>'+(pos+1)+'. '+e(q.title)+'</button>';}).join('')+'</div></details></aside><div class="content-column"><div id="problem"></div><details class="panel"><summary>Коротко о главном</summary>'+l.theory.map(p=>'<div class="theory-block"><h3>'+e(p.title)+'</h3><p>'+fmt(p.text)+'</p>'+(p.example?'<div class="theory-example">'+fmt(p.example)+'</div>':'')+'</div>').join('')+'</details><details class="panel model-panel"><summary>Исследовать на модели</summary><div id="model" class="model"></div></details><div class="navigation">'+(position>0?button('← Предыдущая','task','data-index="'+order[position-1]+'"',true):'<span></span>')+(position<order.length-1?button('Следующая задача →','task','data-index="'+order[position+1]+'"',true):l.order<51?'<a class="button quiet" href="'+lessonEntry(byId['p'+String(l.order+1).padStart(2,'0')])+'">Следующая тема →</a>':'<a class="button" href="#progress">Мои результаты →</a>')+'</div></div></div>';cleanup=window.MakarychevModels?.mount(document.getElementById('model'),l,{state:ts(t.id).investigation,onChange:value=>{const saved=ts(t.id);saved.investigation=sanitizeInvestigation(value);markAssisted(saved,'model');save();}});renderProblem();if(!sharedMode)window.MathExamCourseExamples?.mount(document.getElementById('problem'),'makarychev8',l.id,()=>{markAssisted(ts(t.id),'animation');save();});document.querySelectorAll('main details.panel').forEach(el=>{el.addEventListener('toggle',()=>{if(el.open){markAssisted(ts(t.id));save();}});});}
+function lessonView(id,index){const l=byId[id];if(!l)return home();index=Math.max(0,Math.min(l.tasks.length-1,Math.trunc(Number(index))||0));const t=l.tasks[index],order=l.studyOrder||l.tasks.map((_,i)=>i),position=order.indexOf(index);active={lesson:l,task:t,index,practice:false};state.last={hash:'#lesson/'+id+'/'+index};save();main.innerHTML='<div class="breadcrumb">'+numberReturn(t)+'<a href="#home">← Все темы</a>'+boardEntry()+'<span>/ '+l.chapter+'</span></div><p class="eyebrow">'+(/^additional-[1-6]$/.test(t.source?.section||'')?'Дополнительно к §'+(t.source.paragraph||1)+' · с. '+t.source.page:'Тема '+l.order+' · с. '+l.page+' · № '+e(l.sourceRange))+'</p><h1 class="lesson-title">'+e(l.title)+'</h1><div class="lesson-layout"><aside class="side"><details class="task-menu"'+(window.matchMedia&&window.matchMedia('(min-width: 901px)').matches?' open':'')+'><summary>Задачи этой темы ('+l.tasks.length+')</summary><div class="side-list">'+order.map((i,pos)=>{const q=l.tasks[i];return '<button type="button" data-action="task" data-index="'+i+'" class="'+(i===index?'current':'')+'" '+(i===index?'aria-current="step"':'')+'><span class="status">'+(ts(q.id).correct?'✓':'')+'</span>'+(pos+1)+'. '+e(menuTitle(q))+'</button>';}).join('')+'</div></details></aside><div class="content-column"><div id="problem"></div><details class="panel"><summary>Коротко о главном</summary>'+l.theory.map(p=>'<div class="theory-block"><h3>'+e(p.title)+'</h3><p>'+fmt(p.text)+'</p>'+(p.example?'<div class="theory-example">'+fmt(p.example)+'</div>':'')+'</div>').join('')+'</details><details class="panel model-panel"><summary>Исследовать на модели</summary><div id="model" class="model"></div></details><div class="navigation">'+(position>0?button('← Предыдущая','task','data-index="'+order[position-1]+'"',true):'<span></span>')+(position<order.length-1?button('Следующая задача →','task','data-index="'+order[position+1]+'"',true):l.order<51?'<a class="button quiet" href="'+lessonEntry(byId['p'+String(l.order+1).padStart(2,'0')])+'">Следующая тема →</a>':'<a class="button" href="#progress">Мои результаты →</a>')+'</div></div></div>';cleanup=window.MakarychevModels?.mount(document.getElementById('model'),l,{state:ts(t.id).investigation,onChange:value=>{const saved=ts(t.id);saved.investigation=sanitizeInvestigation(value);markAssisted(saved,'model');save();}});renderProblem();if(!sharedMode)window.MathExamCourseExamples?.mount(document.getElementById('problem'),'makarychev8',l.id,()=>{markAssisted(ts(t.id),'animation');save();});document.querySelectorAll('main details.panel').forEach(el=>{el.addEventListener('toggle',()=>{if(el.open){markAssisted(ts(t.id));save();}});});}
 function practiceView(id,level){if(!skills[id])return skillPage();level=[1,2,3].includes(Number(level))?Number(level):1;const key=id+':'+level;let p=state.practice[key];if(!p||!Number.isSafeInteger(p.seed))p=state.practice[key]={seed:1};const t=generatePractice(id,p.seed,level);t.id='practice:'+id+':'+level+':'+p.seed;t.signature=taskSignature(t);const saved=ts(t.id);if(!saved.signature){saved.signature=t.signature;saved.repeated=Object.entries(state.tasks).some(([other,r])=>other!==t.id&&r.signature===t.signature);}active={task:t,practice:true,skill:id,level,key};if(!state.origin)state.last={hash:'#practice/'+id+'/'+level};save();main.innerHTML=returnBanner()+'<div class="breadcrumb"><a href="#skills">← Выбрать другой навык</a></div><p class="eyebrow">Отдельная тренировка · пример '+p.seed+'</p><h1 class="lesson-title">'+e(skills[id].title)+'</h1><div class="row"><label for="level">Сложность</label><select id="level" class="level-select"><option value="1">1 · Начинаем с простого</option><option value="2">2 · Закрепляем</option><option value="3">3 · Проверяем себя</option></select><span class="small">Без ограничения времени</span></div><div id="problem" class="section"></div><div class="navigation">'+button('Новый пример →','new')+(state.origin?button('Вернуться к исходной задаче','return','',true):'<a class="button quiet" href="#skills">Другой навык</a>')+'</div><p class="small">Для самостоятельного результата реши новый пример без подсказок и с первой попытки. Разобранный пример остаётся в результатах как решение с помощью.</p>';document.getElementById('level').value=level;document.getElementById('level').onchange=ev=>go('#practice/'+id+'/'+ev.target.value);renderProblem();}
 function inRoots(){return active&&!active.practice&&active.lesson.order>=10&&active.lesson.order<=19;}
 function mathKeys(targetId){return inRoots()?'<div class="math-keys" role="group" aria-label="Математические знаки">'+['√','²','|','≥','≤',';'].map(v=>'<button type="button" class="quiet" data-action="math-key" data-target="'+targetId+'" data-symbol="'+e(v)+'" aria-label="Вставить '+e(v)+'">'+e(v)+'</button>').join('')+'</div>':'';}
@@ -5490,7 +5618,7 @@ function stepChoiceControls(host,task){
  });
 }
 function renderProblem(){if(!active)return;const t=active.task,s=ts(t.id),host=document.getElementById('problem');
- const provenance=t.source?'<p class="source-note">'+e(t.source.type==='textbook'?'Из учебника: '+t.source.reference+', с. '+t.source.page+(t.source.endPage?'–'+t.source.endPage:''):t.source.correspondence==='author-alternative'?'Авторская альтернатива к месту № '+t.source.originalNumber+', с. '+t.source.page+' · своё условие и данные':t.source.adaptation?'Самопроверка по учебнику: '+t.source.reference+', с. '+t.source.page:'Авторская задача по теме учебника')+'</p>':'';
+ const provenance=t.source?'<p class="source-note">'+e(provenanceText(t.source))+'</p>':'';
  const condition='<div class="prompt">'+fmt(t.prompt)+(t.mathExpression?textbookFormula(t.mathExpression):'')+'</div>';
  const statement=t.graph?condition+'<div id="task-graph"></div>'+provenance:provenance+condition;
  host.innerHTML='<article class="problem"><div class="task-heading"><h2>'+e(t.title)+'</h2><span class="tag">'+(s.correct?learningLabel(s):'Твоя задача')+'</span></div>'+statement+'<div class="row">'+button(s.hint?'Закрыть подсказку':'Хочешь подсказку?','hint','',true)+(t.steps?.length?button(s.guided?'Скрыть разбор':'Разобрать по шагам','guided','',true):'')+'</div>'+(s.hint?'<div class="help"><strong>Подсказка</strong><p>'+fmt(t.hint||'Выдели, что известно и что требуется найти. Вспомни правило из раздела «Коротко о главном».')+'</p></div>':'')+(s.guided?renderSteps(t,s):'')+'<form class="answer-form" id="answer-form"><label for="final-answer">'+fmt(t.finalLabel||(t.kind==='choice'?'Выбери верный ответ на вопрос задачи.':'Чему равен результат? Введи число.'))+'</label>'+(t.kind==='choice'?'<div class="choices" role="group" aria-label="Варианты ответа">'+t.choices.map((v,i)=>'<button type="button" data-action="choice" data-choice="'+i+'" class="'+(s.value===v?'selected':'')+'" aria-pressed="'+(s.value===v)+'">'+fmt(v)+'</button>').join('')+'</div><button type="submit" '+(s.correct?'disabled':'')+'>Проверить ответ</button>':'<p class="small">'+inputNote(t)+'</p><div class="answer-controls"><input id="final-answer" name="final-answer" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="'+e(s.value)+'" '+(s.correct?'readonly':'')+'><button type="submit" '+(s.correct?'disabled':'')+'>Проверить ответ</button></div>'+(!s.correct&&t.kind!=='proof-chain'?mathKeys('final-answer'):'')+'<div id="answer-preview" class="answer-preview small" aria-live="polite"></div>')+'<div class="feedback '+(s.feedback&&!s.correct?'error':'')+'" role="status">'+e(s.feedback)+'</div></form>'+(s.correct?'<div class="feedback"><strong>'+(s.independent?'Верно, самостоятельно.':'Верно. Теперь закрепи навык на новом примере.')+'</strong><p>'+fmt(t.explanation)+'</p>'+freshAction()+'</div>':'')+((t.skills?.length)?'<section class="detour"><h3>С вычислением нужна помощь?</h3><p class="small">Потренируй отдельное действие. Затем вернись к этому же условию и записям.</p><div class="row">'+skillLinks(t.skills)+'</div></section>':'')+'<details '+(s.note?'open':'')+'><summary>Мои записи к задаче</summary><label class="small" for="notebook">Сохраняются вместе с этой задачей</label><textarea id="notebook" placeholder="Запиши свою мысль или промежуточные вычисления">'+e(s.note)+'</textarea></details>'+historyView(s)+'</article>';
@@ -5553,7 +5681,18 @@ if(t.graph){
  if(modelInput&&graph.type==='natural-values')graph={...graph,rows:(window.MakarychevCheck.setEntries(modelInput)||[]).map(term=>({term,pair:naturalCase(term,t.naturalRule)}))};
  window.MakarychevTaskGraphs?.render(document.getElementById('task-graph'),graph,modelInput);
 }
-document.getElementById('answer-form').onsubmit=ev=>{ev.preventDefault();checkFinal();};const inp=document.getElementById('final-answer');if(inp){inp.oninput=()=>{s.value=inp.value.slice(0,1000);inp.value=s.value;save();preview(inp.value);};preview(inp.value);}document.getElementById('notebook').oninput=ev=>{s.note=ev.target.value.slice(0,15000);ev.target.value=s.note;save();};host.querySelectorAll('[data-step-input]').forEach(el=>{el.oninput=()=>{s.values[Number(el.dataset.stepInput)]=el.value.slice(0,1000);el.value=s.values[Number(el.dataset.stepInput)];save();if(['story-balance','parameter-polynomial','source-fraction','travel-times','quantity-audit','linear-review','inequality-evidence','labelled-order','source-proof-review','source-function-features','source-reading-graph','source-function-domain','source-function-values','source-applied-bounds','source-solution-audit','interval-set-review','geometry-bound-review','source-system-review','source-system-rays','source-inequality-case','linear-ray-trial','source-interval-axis','interval-review','euler-operation','overlap-segments','proportion-coefficient','harvest-check','combined-intervals','two-comparisons','power-order','median-investigation','diagonal-proof','mean-factors','signed-square-proof','library-area','cancel-ratio','cut-square','interval-image','rank-expressions','square-substitution'].includes(t.graph?.type))preview(s.value);};});host.querySelectorAll('[data-step-form]').forEach(el=>{el.onsubmit=ev=>{ev.preventDefault();checkStep(Number(el.dataset.stepForm));};});}
+document.getElementById('answer-form').onsubmit=ev=>{ev.preventDefault();checkFinal();};const inp=document.getElementById('final-answer');if(inp){inp.oninput=()=>{if(s.correct)return;
+ s.value=inp.value.slice(0,1000);inp.value=s.value;
+ // The verdict belongs to the submitted answer, not the new draft.
+ if(s.feedback){
+  s.feedback='';
+  const notice=document.querySelector('#answer-form .feedback');
+  if(notice){notice.textContent='';notice.classList.remove('error');}
+ }
+ save();preview(inp.value);};preview(inp.value);}document.getElementById('notebook').oninput=ev=>{s.note=ev.target.value.slice(0,15000);ev.target.value=s.note;save();};host.querySelectorAll('[data-step-input]').forEach(el=>{el.oninput=()=>{s.values[Number(el.dataset.stepInput)]=el.value.slice(0,1000);el.value=s.values[Number(el.dataset.stepInput)];
+ const notice=document.getElementById('step-feedback-'+el.dataset.stepInput);
+ if(notice)notice.textContent='';
+ save();if(['story-balance','parameter-polynomial','source-fraction','travel-times','quantity-audit','linear-review','inequality-evidence','labelled-order','source-proof-review','source-function-features','source-reading-graph','source-function-domain','source-function-values','source-applied-bounds','source-solution-audit','interval-set-review','geometry-bound-review','source-system-review','source-system-rays','source-inequality-case','linear-ray-trial','source-interval-axis','interval-review','euler-operation','overlap-segments','proportion-coefficient','harvest-check','combined-intervals','two-comparisons','power-order','median-investigation','diagonal-proof','mean-factors','signed-square-proof','library-area','cancel-ratio','cut-square','interval-image','rank-expressions','square-substitution'].includes(t.graph?.type))preview(s.value);};});host.querySelectorAll('[data-step-form]').forEach(el=>{el.onsubmit=ev=>{ev.preventDefault();checkStep(Number(el.dataset.stepForm));};});}
 function rationalEvidence(graph,value){
  const C=window.MakarychevCheck;
  if(graph.type==='rational-root-audit')return {...graph,checks:C.rationalRootTrial(value,graph)};
@@ -5633,7 +5772,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('a.skip')){ev.preven
  if(action==='reveal'){s.reveals[Number(b.dataset.step)]=true;markAssisted(s,action);}
  save();renderProblem();
 });
-function route(){if(typeof cleanup==='function')cleanup();cleanup=null;active=null;const parts=location.hash.replace(/^#/,'').split('/');main.className=parts[0]==='lesson'?'lesson-page':'';document.querySelectorAll('nav a').forEach(a=>a.removeAttribute('aria-current'));try{if(parts[0]==='lesson')lessonView(parts[1],parts[2]);else if(parts[0]==='practice')practiceView(parts[1],parts[2]);else if(parts[0]==='skills')skillPage();else if(parts[0]==='progress')progress();else home();const nav=parts[0]==='practice'||parts[0]==='skills'?'skills':parts[0]==='progress'?'progress':'home';document.querySelector('nav a[href="#'+nav+'"]').setAttribute('aria-current','page');}catch(err){main.innerHTML='<div class="error-page"><h1>Не удалось открыть занятие</h1><p>Сохранённые ответы остаются в браузере. Обнови страницу или вернись к курсу.</p><a class="button" href="#home">К началу</a></div>';console.error(err);}window.scrollTo(0,0);if(parts[0]==='chapter'){const target=document.getElementById('chapter-'+parts[1]);if(target)target.scrollIntoView({block:'start'});}}
+function route(){if(typeof cleanup==='function')cleanup();cleanup=null;active=null;const parts=location.hash.replace(/^#/,'').split('/');main.className=parts[0]==='lesson'?'lesson-page':'';document.querySelectorAll('nav a').forEach(a=>a.removeAttribute('aria-current'));try{if(parts[0]==='lesson')lessonView(parts[1],parts[2]);else if(parts[0]==='practice')practiceView(parts[1],parts[2]);else if(parts[0]==='skills')skillPage();else if(parts[0]==='progress')progress();else home();const nav=parts[0]==='practice'||parts[0]==='skills'?'skills':parts[0]==='progress'?'progress':'home';document.querySelector('nav a[href="#'+nav+'"]').setAttribute('aria-current','page');}catch(err){main.innerHTML='<div class="error-page"><h1>Не удалось открыть занятие</h1><p>Сохранённые ответы остаются в браузере. Обнови страницу или вернись к курсу.</p><a class="button" href="#home">К началу</a></div>';console.error(err);}window.scrollTo(0,0);if(parts[0]==='number')restoreNumber();if(parts[0]==='chapter'){const target=document.getElementById('chapter-'+parts[1]);if(target)target.scrollIntoView({block:'start'});}}
 window.addEventListener('hashchange',route);route();
 if(boardMode && window.MakarychevBoard){
  window.MakarychevBoard.connect({
