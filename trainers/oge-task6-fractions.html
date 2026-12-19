@@ -101,6 +101,15 @@ function memoryOnly(){
   practiceInMemory=true;
   practiceNotice('Не удалось прочитать или сохранить работу. Можно продолжить в этой вкладке. Перед перезагрузкой скопируй свою запись.');
 }
+function preserveDamagedPractice(raw){
+  // Keep the original bytes until recovery succeeds, even when storage is full.
+  const backupKey=PROGRESS_KEY+'.recovery';
+  const previous=localStorage.getItem(backupKey);
+  if(previous===null)localStorage.setItem(backupKey,raw);
+  if(localStorage.getItem(backupKey)!==raw){memoryOnly();return;}
+  savedPractice=raw;
+  practiceNotice('Часть прежних данных не удалось прочитать. Исходная запись сохранена отдельно в этом браузере.');
+}
 function syncPractice(){
   return window.OgeCourseSharedMode||practiceInMemory||restoreProgress(true)||practiceConflict();
 }
@@ -129,8 +138,9 @@ function restoreProgress(merge=false){
     const raw=localStorage.getItem(PROGRESS_KEY);
     if(merge&&raw===savedPractice)return true;
     if(raw===null)return false;
-    const saved=JSON.parse(raw);
-    const unreadable=()=>{if(!merge)memoryOnly();return false;};
+    const unreadable=()=>{if(!merge)preserveDamagedPractice(raw);return false;};
+    let saved;
+    try{saved=JSON.parse(raw);}catch(e){return unreadable();}
     if(!saved||saved.v!==1||!CATS.some(c=>c[0]===saved.cat)||!Array.isArray(saved.order)||!saved.order.length)return unreadable();
     const expected=TASKS.map((task,index)=>saved.cat==='all'||task.cat===saved.cat?index:null).filter(index=>index!==null);
     if(saved.order.length!==expected.length||new Set(saved.order).size!==expected.length||!saved.order.every(index=>expected.includes(index)))return unreadable();
@@ -143,7 +153,7 @@ function restoreProgress(merge=false){
       kept[key]={wrongAttempts:value.wrongAttempts,answerWasRevealed:value.answerWasRevealed===true,status:value.status,lastInput:String(value.lastInput||'').slice(0,128),...restoredGuide(value.guide)};
     }
     // Recover valid rows, but never replace the original if any row was unreadable.
-    if(damaged){if(merge)return false;memoryOnly();}
+    if(damaged){if(merge)return false;preserveDamagedPractice(raw);}
     const savedStreak=Number.isSafeInteger(saved.streak)&&saved.streak>=0?saved.streak:0;
     if(merge){
       // A second tab may have revealed the answer or started a guide since this one loaded.

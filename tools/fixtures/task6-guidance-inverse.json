@@ -1,8 +1,8 @@
 [
   {
     "first": "let savedPractice=null,practiceInMemory=false;\nfunction",
-    "lines": 20,
-    "sha256": "a48ff4724f79046278189c599576be1a33311d04c627a5f045c23a449a1d2446",
+    "lines": 29,
+    "sha256": "461fa2ee52234e34acf804c197ebe9cad64062d4a4c59fca16dc4421ced613f4",
     "before": ""
   },
   {
@@ -19,8 +19,8 @@
   },
   {
     "first": "    const raw=localStorage.getItem(PROGRESS_KEY);\n    i",
-    "lines": 6,
-    "sha256": "26c2130bd5bb2042a601f1f226150e7d3fdfd9a376a2eb978f272a099f094360",
+    "lines": 7,
+    "sha256": "6d77687b927804d4f54b119d87b79956fb08c1ef913268bf40e0a088c67bac70",
     "before": "    const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||'null');\n    if(!saved||saved.v!==1||!CATS.some(c=>c[0]===saved.cat)||!Array.isArray(saved.order)||!saved.order.length)return false;\n"
   },
   {
@@ -38,7 +38,7 @@
   {
     "first": "    // Recover valid rows, but never replace the origin",
     "lines": 27,
-    "sha256": "6c7f794a68eb787cf15da35b0248cb2ddbda0e36b76563ccae1d1d9d4f373a84",
+    "sha256": "b41bcc597e3496e37137cc2f56deb4fc3008d76ea9bac6defca90cd782e445f0",
     "before": "    cat=saved.cat;order=saved.order;pos=saved.pos;shuffle=saved.shuffle===true;records=kept;streak=Number.isSafeInteger(saved.streak)&&saved.streak>=0?saved.streak:0;\n"
   },
   {

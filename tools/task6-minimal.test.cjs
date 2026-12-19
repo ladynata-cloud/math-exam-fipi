@@ -354,9 +354,23 @@ test('recovery retains valid records without destroying partial or unreadable st
     const raw=source==='invalid'?'{broken':JSON.stringify(data);
     store.setItem(key,raw);
     ui.evaluate('if(restoreProgress())renderTask();else startSet()');
-    assert.match(ui.get('practiceNotice').textContent,/в этой вкладке/);
+    assert.match(ui.get('practiceNotice').textContent,/сохранена отдельно/);
     ui.enter('ans','-31/50');ui.get('check').click();
     if(source==='damaged')assert.match(ui.get('mark').textContent,/с опорой/);
-    assert.equal(store.getItem(key),raw);
+    assert.equal(store.getItem(key+'.recovery'),raw);
+    ui.evaluate('restoreProgress();renderTask()');
+    assert.equal(ui.evaluate('summarizeRecords(order,records).'+(source==='damaged'?'guided':'first')),1);
   }
+});
+
+test('a different earlier backup and current broken data remain intact when recovery has no free slot',t=>{
+  const ui=boot(t),store=ui.window.localStorage,key='mathExam.oge6.practice.v1';
+  store.setItem(key+'.recovery','{original');
+  store.setItem(key,'{broken');
+  ui.evaluate('if(restoreProgress())renderTask();else startSet()');
+  assert.match(ui.get('practiceNotice').textContent,/в этой вкладке/);
+  ui.enter('ans','-31/50');ui.get('check').click();
+  assert.equal(ui.evaluate('summarizeRecords(order,records).first'),1);
+  assert.equal(store.getItem(key+'.recovery'),'{original');
+  assert.equal(store.getItem(key),'{broken');
 });
