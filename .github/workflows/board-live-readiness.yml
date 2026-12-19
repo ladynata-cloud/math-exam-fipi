@@ -1,0 +1,41 @@
+name: MathExam — доступность общей доски
+on:
+  pull_request:
+    paths:
+      - 'trainers/trainer-board.html'
+      - 'trainers/board-*'
+      - 'trainers/vendor/socket.io*'
+      - 'board-server/**'
+      - 'Dockerfile'
+      - 'amvera.yml'
+      - 'tools/fixtures/board-registry-expectations.cjs'
+      - 'tools/board-live-readiness*.cjs'
+      - '.github/workflows/board-live-readiness.yml'
+  workflow_dispatch:
+    inputs:
+      require_durable:
+        description: Потребовать подтверждение постоянного сохранения комнат
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: board-live-readiness-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.21.0'
+      - name: Проверить обнаружение сбоев на тестовых данных
+        run: node --test tools/board-live-readiness.test.cjs
+      - name: Сверить опубликованную страницу и сервер без входа в комнаты
+        env:
+          BOARD_REQUIRE_DURABLE: ${{ inputs.require_durable || vars.BOARD_REQUIRE_DURABLE == 'true' }}
+        run: node tools/board-live-readiness.cjs
