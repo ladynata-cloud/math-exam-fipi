@@ -2266,10 +2266,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "8a26db671bfbe7dce6704fdf29d1be4b856f927fd1933035cd15ec701efcff0b",
-      "afterSha256": "5b4bd2164fc1aa218ab110dd86d18576c97cb1cb7df9cd380ee9441ab149828c",
+      "beforeSha256": "a502cb78c576bca27102a7f519bf82d208439a750cbfbe169874f88d112b577e",
+      "afterSha256": "bf1ba79ff717115a65c5bb6076e7757bf4adac70e1c4463dbe87ab54288353ac",
       "placement": "before-head-close",
-      "sourceSha": "e2e476f99e769a108a721ef4fbf52cc35c1bcd06"
+      "sourceSha": "efd6e978b8a8c6cfbbe6c1d629447ebdba0467eb"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -9573,6 +9573,22 @@
         "afterSha256": "3edbd3652fbcbf69571066a5a577eb9c170d95981ec13a69449c059795132f12",
         "placement": "before-head-close",
         "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "e2e476f99e769a108a721ef4fbf52cc35c1bcd06",
+      "sourceBaseSha": "efd6e978b8a8c6cfbbe6c1d629447ebdba0467eb",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "8a26db671bfbe7dce6704fdf29d1be4b856f927fd1933035cd15ec701efcff0b",
+        "afterSha256": "5b4bd2164fc1aa218ab110dd86d18576c97cb1cb7df9cd380ee9441ab149828c",
+        "placement": "before-head-close",
+        "sourceSha": "e2e476f99e769a108a721ef4fbf52cc35c1bcd06"
       },
       "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
