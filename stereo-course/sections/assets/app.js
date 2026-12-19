@@ -1324,7 +1324,7 @@
     const footer = el('footer', { class: 'app-footer' });
     const sourceText=typeof source==='string'?source:[source.authors,source.title,source.publisher,source.year].filter(Boolean).join(' · ');
     if(sourceText)footer.append(para(sourceText));
-    footer.append(para(board ? 'Общий разбор не меняет личный прогресс. При выборе другой карточки начинается новое построение. Ответы на доказательства проверяются с преподавателем.' : 'Прогресс и черновик сохраняются в этом браузере. Поворот модели меняет вид, но не геометрию. Ответы на доказательства проверяются с преподавателем.'));
+    footer.append(para(board ? 'Общий разбор не меняет личный прогресс. При выборе другой карточки начинается новое построение. Ответы на доказательства проверяются с преподавателем.' : 'Прогресс и черновик сохраняются в этом браузере. Ответы на доказательства проверяются с преподавателем.'));
     if (!board && location.protocol !== 'file:') footer.append(el('a', { href: '/stereo-course/sections/download/Sections_From_Zero.html', download: 'Sections_From_Zero.html' }, 'Скачать весь курс для работы без интернета'));
     live = el('div', { class: 'sr-only', 'aria-live': 'polite', 'aria-atomic': 'true' });
     host.replaceChildren(header, rule, layout, footer, live);
@@ -3293,7 +3293,7 @@
   // Give the givens before the prediction. Each question below is for the
   // learner's own note, after the corresponding views have been compared.
   const researchPrompts={
-    'begin-01':['M лежит внутри грани ABCD куба.','Что изменилось при повороте? В какой грани осталась M?'],
+    'begin-01':['M лежит внутри грани ABCD куба.','В какой грани находится M после поворота? Что изменилось на экране?'],
     'begin-02':['На рёбрах AB и AD отмечены M и N.','Какая грань содержит обе точки? Почему весь отрезок MN остаётся в ней?'],
     'begin-03':['Рассмотри диагонали AC и BD квадрата ABCD.','Как убедиться, что O принадлежит сразу двум диагоналям в пространстве?'],
     'begin-04':['Продлим MN в грани ABCD до ребра BC. Точка P задана на BF.','Каким двум граням принадлежит X? В какой из них можно провести XP?'],
@@ -3417,7 +3417,11 @@
     if(action){
       const observed=el('section',{class:'research-observation','aria-live':'polite'});
       let finding=action.observation;
-      if(stage.id==='begin-01'&&action.id==='view-2')finding='M осталась внутри ABCD. Если кажется, что она попала на ребро, поверни куб ещё немного и проверь.';
+      // At the first stage the observation is the learner's own conclusion.
+      // Keep both views open to exploration until the comparison below.
+      if(stage.id==='begin-01')finding=action.id==='view-1'
+        ?'Найди M и проследи границу ABCD.'
+        :'Сравни положение M с рёбрами грани. Если точку закрывает ребро, поверни куб ещё немного.';
       if(stage.id==='main-07'&&action.id==='level-1')finding='Раздели расстояние до вершины на высоту пирамиды. Это коэффициент подобия k. Проследи, как вместе с ним меняется площадь S.';
       if(stage.id==='main-13'&&action.id==='level-3')finding='Возле каждой из вершин A₁, B и D появились две близкие точки. Между ними проходит короткая сторона.';
       const observation=p(finding,'research-finding');observation.id='research-finding';observed.append(observation);

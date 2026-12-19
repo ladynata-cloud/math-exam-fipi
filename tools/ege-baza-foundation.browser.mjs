@@ -80,6 +80,19 @@ try{
  await page.setViewportSize({width:360,height:800});
  await page.goto(url+'#map');if(snapshots)await page.screenshot({path:path.join(snapshots,'module-mobile.png'),fullPage:true});
  for(const skill of skills){await page.goto(url+'#learn-'+skill);await page.locator('#slider').fill(skill==='division'?'2':skill==='choice'?'15':skill==='rounding'?'7':'50');await page.locator('#slider').dispatchEvent('input');ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'No mobile overflow: '+skill);ok((await page.locator('#model-output').innerText()).length>20,'Interactive model: '+skill);}
+ await page.goto(url+'#learn-rounding');
+ const packOutput=page.locator('#model-output');
+ ok(!/7 упаковок|17,5 м|6 предметов/.test(await page.innerText('#main')),'No practice solutions before prediction');
+ await page.locator('#slider').fill('8');
+ ok(/прогноз/.test(await packOutput.innerText()),'Moving the slider first sets a prediction');
+ await page.click('#check-packs');
+ ok(!await page.locator('#check-packs').isVisible(),'Continue exploring after checking');
+ ok(/Уберите одну/.test(await packOutput.innerText())&&!/7 упаковок/.test(await packOutput.innerText()),'Excess is explained without giving the minimum');
+ await page.locator('#slider').fill('6');
+ ok(/Не хватает 2 м/.test(await packOutput.innerText()),'Six packs leave a shortage');
+ await page.locator('#slider').press('ArrowRight');
+ ok(/7 упаковок.+17,5 м.+15 м/.test(await packOutput.innerText()),'Seven packs suffice and six do not');
+ ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Packing prediction fits mobile');
  await page.goto(url+'#learn-division');await page.selectOption('#example','1');await page.locator('#slider').fill('2');await page.locator('#slider').dispatchEvent('input');
  ok((await page.locator('#model-output').innerText()).includes('350 : 7'),'Both numbers shift by 100');
  if(snapshots)await page.screenshot({path:path.join(snapshots,'division-mobile.png'),fullPage:true});

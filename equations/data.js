@@ -38,5 +38,25 @@ default:throw Error(id);
 }return {id,seed,q,roots,steps,balance,domain,params:{x,a,b,c}};}
 function number(s){s=String(s).trim().replace(/−/g,'-').replace(',','.');if(!/^[+-]?\d+(?:\.\d+)?(?:\/[+-]?\d+(?:\.\d+)?)?$/.test(s))return NaN;const p=s.split('/').map(Number);return p.length===2?p[0]/p[1]:p[0];}
 function equal(value,expected){if(typeof expected==='string')return String(value).trim().toLowerCase()===expected;if(Array.isArray(expected)){let xs=String(value).split(';').map(number);xs=[...new Set(xs)].sort((a,b)=>a-b);const ys=[...new Set(expected)].sort((a,b)=>a-b);return xs.length===ys.length&&xs.every((x,i)=>Number.isFinite(x)&&Math.abs(x-ys[i])<1e-7);}const n=number(value);return Number.isFinite(n)&&Math.abs(n-expected)<1e-7;}
-const api={lessons,generate,number,equal,fmt,term};root.EquationCourse=api;if(typeof module!=='undefined')module.exports=api;
+// The first two guided prompts ask for intermediate values, including the
+// excluded value itself. Only the final prompt asks for the solution set.
+function rationalRetry(t,value,step=2){
+ const banned=t.domain[0],x=t.params.x;
+ if(step===0||step===1){
+  const n=number(value),part=step===0?'знаменатель':'числитель',difference=n-(step===0?banned:x);
+  const trial=Number.isSafeInteger(n)&&Number.isSafeInteger(difference)?`При x = ${fmt(n)} ${part} равен ${fmt(difference)}.`:`Проверь только ${part}.`;
+  return trial+' Какое число нужно подставить вместо x, чтобы здесь получился ноль?';
+ }
+ const text=String(value).trim().toLowerCase();
+ if(text==='нет')return 'Найди число, при котором числитель равен нулю. Проверь, запрещено ли оно знаменателем.';
+ if(text==='любое')return 'Можно ли подставить любое число, если знаменатель не должен обращаться в ноль?';
+ const values=text.split(';').map(number);
+ if(!values.every(Number.isFinite))return 'Введи число, дробь с ненулевым знаменателем или «нет», если корней нет.';
+ if(values.includes(banned))return `При x = ${banned} знаменатель равен нулю. Это значение запрещено. Проверь, есть ли другой кандидат.`;
+ const n=values.find(v=>v!==x);
+ if(Number.isSafeInteger(n)&&Number.isSafeInteger(n-banned)&&Number.isSafeInteger(n-x))
+  return `При x = ${fmt(n)} знаменатель равен ${fmt(n-banned)}, а числитель равен ${fmt(n-x)}. Что должно обратиться в ноль, чтобы дробь равнялась нулю?`;
+ return 'Подставь каждое значение в числитель. Чтобы дробь равнялась нулю, числитель должен быть равен нулю, а знаменатель отличаться от нуля.';
+}
+const api={lessons,generate,number,equal,fmt,term,rationalRetry};root.EquationCourse=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

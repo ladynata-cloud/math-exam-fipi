@@ -7,6 +7,34 @@ await page.goto(base+'#square');await page.locator('#learn').click();await page.
 // Test a cancelled fraction: its excluded point is still not a root.
 const seedRecord={seed:1,step:0,draft:'',assisted:true,attempts:0,seen:[],passed:[],done:false,mode:'learn'};
 const rationalImport=await page.evaluate(()=>JSON.parse(localStorage.getItem('mathexam.equations.v2')));rationalImport.units.rational=seedRecord;await page.locator('#import').setInputFiles({name:'rational.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(rationalImport))});await page.waitForFunction(()=>JSON.parse(localStorage.getItem('mathexam.equations.v2')).units.rational.mode==='learn');await page.goto(base+'#rational');await page.locator('#lab summary').click();await page.locator('#probe').fill('3');assert.match(await page.locator('#probe-value').innerText(),/значение запрещено/);
+// Separate context so these attempts do not change the draft under test below.
+const fresh=await browser.newPage();
+fresh.on('pageerror',e=>errors.push(e.message));
+await fresh.goto(base+'#rational');
+const submitRational=async input=>{
+ await fresh.fill('#answer',input);
+ await fresh.click('#form button');
+};
+// The forbidden value, the numerator candidate and a root are different questions.
+await submitRational('7');
+assert.match(await fresh.innerText('#feedback'),/знаменатель равен 4/);
+await submitRational('3');
+await submitRational('7');
+assert.match(await fresh.innerText('#feedback'),/числитель равен 4/);
+await submitRational('3');
+await submitRational('3');
+assert.match(await fresh.innerText('#feedback'),/значение запрещено/);
+await submitRational('нет');
+assert.match(await fresh.innerText('#app'),/Разбор завершён/);
+await fresh.click('#next-task');
+assert.equal(await fresh.innerText('.equation'),'(x − 4) / (x − 3) = 0');
+await submitRational('6/2');
+assert.match(await fresh.innerText('#feedback'),/значение запрещено/);
+await submitRational('7');
+assert.match(await fresh.innerText('#feedback'),/знаменатель равен 4, а числитель равен 3/);
+await submitRational('4');
+assert.match(await fresh.innerText('#completed-result'),/после помощи или исправления/);
+await fresh.close();
 // Exhausted condition history must not turn a repeated question into new credit.
 const productKeys=Array.from({length:221},(_,i)=>{const t=C.generate('product',i+1);return JSON.stringify([t.q,t.roots]);});const productImport=await page.evaluate(()=>JSON.parse(localStorage.getItem('mathexam.equations.v2')));productImport.units.product={...seedRecord,seen:productKeys};await page.locator('#import').setInputFiles({name:'product.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(productImport))});await page.waitForFunction(()=>JSON.parse(localStorage.getItem('mathexam.equations.v2')).units.product.seen.length===221);await page.goto(base+'#product');await page.locator('#independent').click();const exhausted=await page.evaluate(()=>JSON.parse(localStorage.getItem('mathexam.equations.v2')).units.product),beforeExhaustedCredit=exhausted.passed.length;assert.equal(beforeExhaustedCredit,1,'import preserves the earlier independent receipt');await page.locator('#answer').fill(C.generate('product',exhausted.seed).roots.join(';'));await page.locator('#form button').click();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('mathexam.equations.v2')).units.product.passed.length),beforeExhaustedCredit);
 for(const width of [360,768,1280]){await page.setViewportSize({width,height:900});await page.goto(base+'#rational');await page.locator('#learn').click();await page.locator('#lab summary').click();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}await page.evaluate(()=>{Storage.prototype.setItem=function(){throw new DOMException('Full','QuotaExceededError');};});await page.locator('#answer').fill('latest draft after quota failure');const download=page.waitForEvent('download');await page.locator('#export').click();const exported=await download;assert.match(exported.suggestedFilename(),/equations/);const backup=JSON.parse(fs.readFileSync(await exported.path(),'utf8'));assert.equal(backup.units.rational.draft,'latest draft after quota failure');const damaged=JSON.parse(JSON.stringify(backup));const sample=damaged.units.add;sample.passed=[sample.seen[0],sample.seen[0]];await page.locator('#import').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(damaged))});await page.waitForFunction(()=>document.getElementById('storage').textContent.includes('не подходит'));assert.deepEqual(errors,[]);console.log('EQUATIONS_BROWSER_PASS',C.lessons.length,'lessons, exact model, forbidden roots, preserved mode, no repeated credit, quota export, 3 widths');}catch(e){console.error(e);process.exitCode=1;}finally{await browser.close();server.close();}})();

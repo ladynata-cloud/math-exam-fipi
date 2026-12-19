@@ -17,6 +17,69 @@ async function fixture(page,errors){
     return route.fulfill({path:file});
   });
 }
+async function exerciseFeedback(browser,errors){
+  const cases=[
+    ['10-advanced',3,'4','8 / 2','3',/средние линии/,/середины AB и AC/,/Продолжай ломаную/],
+    ['11-base',13,'12','36 / 3','24',/от центра сечения/,/Продлите AH/,/числовой прямой/],
+    ['11-advanced',9,'6','18 / 3','8',/Доля дуги/,/Радиус основания уже найден/,/выразить h²/]
+  ];
+  for(const [slug,section,wrong,fraction,right,first,second,third] of cases){
+    const p=await browser.newPage({viewport:{width:320,height:760}});
+    try{
+      await fixture(p,errors);
+      const route='try/'+section+'/0',key='mathExam.merzlyak.'+slug+'.v1.'+route;
+      const read=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+      const submit=async raw=>{
+        await p.fill('#number',raw);
+        await p.press('#number','Enter');
+      };
+      const prompt=async pattern=>{
+        const text=await p.innerText('.sheet .notice.warm');
+        assert.match(text,pattern);
+        assert(!text.includes(right)&&!await p.locator('.sheet .tag,.sheet .answer').count());
+        assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+        return text;
+      };
+      await p.goto(url(slug)+'#'+route);
+      await p.locator('.sheet .pad summary').click();
+      await p.fill('#note','Мой черновик');
+      await submit(wrong);await prompt(first);
+      // Old v1 records use only input, issue, misses and the learner's note.
+      const saved=await read();
+      assert.equal(saved.misses,1);
+      await p.reload();await prompt(first);
+      assert.deepEqual(await read(),saved);
+      await submit('1/0');await prompt(/ненулевой делитель/);
+      assert.equal((await read()).misses,1);
+      await submit(fraction);const reply=await prompt(second);
+      await p.reload();
+      assert.equal(await prompt(second),reply);
+      assert.equal(await p.inputValue('#number'),fraction);
+      assert.equal(await p.inputValue('#note'),'Мой черновик');
+      await p.fill('#number',wrong+',0');
+      await p.reload();
+      assert.equal(await p.inputValue('#number'),wrong+',0');
+      assert.equal(await p.locator('.sheet .notice.warm').count(),0);
+      assert.equal((await read()).misses,2);
+      await p.press('#number','Enter');await prompt(third);
+      if(slug==='11-base'){
+        await submit('288/2');await prompt(/квадрат радиуса/);
+      }
+      if(slug==='11-advanced'){
+        await submit('12/3');await prompt(/вычитании длин.*гипотенузой/);
+        await submit('64');await prompt(/в квадрате/);
+      }
+      await submit(right);
+      assert.equal(await p.innerText('.sheet .tag'),'После исправления');
+      assert.equal((await read()).result,'retry');
+      await p.locator('[data-do=again]').click();
+      await submit(right);
+      assert.equal(await p.innerText('.sheet .tag'),'Повторное решение');
+      assert.equal((await read()).note,'Мой черновик');
+    }finally{await p.close();}
+  }
+  console.log('Three transfer questions: distinct prompts, fractions, reload and repeat credit passed');
+}
 async function exerciseReturn(browser,errors,width){
   const p=await browser.newPage({viewport:{width,height:760}});
   await fixture(p,errors);
@@ -158,6 +221,7 @@ async function traverse(){
 (async()=>{
   const errors=[],browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE_PATH});
   try{
+    await exerciseFeedback(browser,errors);
     const reader=await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:720}});
     await fixture(reader,errors);
     await reader.goto(origin+'/courses/#space');
