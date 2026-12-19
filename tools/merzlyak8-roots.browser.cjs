@@ -30,11 +30,13 @@ async function journey(browser,width) {
   const p=await create(browser,width);
   const el=id=>p.locator('#'+id);
   const press=async(id,v)=>{await el(id).fill(v);await el(id).press('Enter');};
+  const draftPointer=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('mathexam.merzlyak.2022.v1.draft.last.8')));
   const get=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key+'.roots');
   assert.match(await p.title(),/§ 20/);
   assert.equal(await p.locator('[rel=canonical]').getAttribute('href'),'https://mathexam.space/school/merzlyak/');
   for (const v of ['25','1/2','0']){await press('answer',v);await el('next').click();}
   await el('extra-start').press('Enter');
+  assert.equal(await draftPointer(),20);
   await el('roots-input').selectOption({index:2});
   await p.locator('.roots-form .primary').click();
   assert.match(await el('roots-feedback').innerText(),/скобки/);
@@ -54,6 +56,12 @@ async function journey(browser,width) {
   await el('roots-input').fill('x₁ = 2/4; x₂ = −5');
   await p.reload();
   assert.equal(await el('roots-input').inputValue(),'x₁ = 2/4; x₂ = −5');
+  const current=await get();
+  await p.goto(url.replace('p20','p21'));
+  await p.locator('#answer').waitFor();
+  assert.match(await p.title(),/§ 21/);
+  assert.equal(await draftPointer(),20);
+  assert.deepEqual(await get(),current);
   await p.locator('.neighbors a[href="#g8"]').click();
   await el('p20').click();
   assert.equal(await el('roots-input').inputValue(),'x₁ = 2/4; x₂ = −5');
@@ -88,6 +96,14 @@ async function journey(browser,width) {
   assert.equal(await el('extra-start').count(),0);
   await p.goBack();await el('extra-start').click();
   assert((await get()).retry);
+  // Opening a shared address that already has local work must not reclaim
+  // a newer draft from another paragraph until the learner interacts.
+  await p.evaluate(()=>localStorage.setItem('mathexam.merzlyak.2022.v1.draft.last.8','21'));
+  await p.reload();
+  await el('roots-input').waitFor();
+  assert.equal(await draftPointer(),21);
+  await el('roots-hint').click();
+  assert.equal(await draftPointer(),20);
   await p.context().close();
 }
 

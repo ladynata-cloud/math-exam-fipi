@@ -482,7 +482,7 @@ window.MathExamMerzlyak[8] = {
     const a=kind==='two'?2:1;
     const n=2+serial%20, k=1+2*(serial%4), m=5+serial%11;
     const gap=2+serial%5, area=n*(n+gap);
-    let b,c,roots,choices,why,reason,ask='Какой переход сохранит все корни?',story='';
+    let b,c,roots,choices,why,reason,ask='Какое уравнение равносильно данному?',story='';
     if(kind==='two') {
       b=2*m-k;c=-k*m;roots=[-m,k/2];
       choices=['(2x − '+k+')(x + '+m+') = 0','(2x + '+k+')(x − '+m+') = 0','(2x + '+k+')(x + '+m+') = 0'];
@@ -603,6 +603,9 @@ window.MathExamMerzlyak[8] = {
       }
       s.revision++;
       write(key,s);
+      // A teacher link may change the viewed topic. Only an explicit start
+      // or work inside this set may replace the pointer to a pending draft.
+      if(s.active&&s.index<4)write('draft.last.8',topic.n);
       return true;
     }
     const pageTitle=()=>'<p>MathExam · Мерзляк, 8 класс · § 20, с. 164 · Авторская практика · Вариант '+(s.series%10+1)+'</p>';
