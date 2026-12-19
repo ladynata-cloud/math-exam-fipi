@@ -124,6 +124,15 @@ form {margin:20px 0 4px}
 .finish{margin-top:22px}
 footer.wrap{margin:36px auto 90px;color:var(--sub);padding-top:20px;border-top:1px solid var(--edge)}
 footer p{max-width:50rem;margin:0 0 10px}
+
+/* Additional exercises in § 20. */
+.roots-equation{font:700 clamp(1.25rem,3vw,1.58rem)/1.4 var(--serif)}
+.roots-form select{width:100%;font:inherit;color:var(--ink);background:white;min-height:48px;padding:8px;border:1px solid #7c9a98;border-radius:9px}
+.roots-form .line{margin:12px 0}
+#roots-format:not(:empty){display:block;font-size:.92rem;margin:6px 0;color:var(--sub)}
+.roots-note,#roots-feedback:not(:empty){background:var(--wash);padding:12px;border-inline-start:4px solid var(--accent)}
+#roots-feedback:not(:empty){background:#fff3d8;border-color:#c97b22}
+
 @media(max-width:920px){
   .wrap{width:min(100% - 36px,710px)}
   .hero,.practice{grid-template-columns:1fr;gap:16px}
