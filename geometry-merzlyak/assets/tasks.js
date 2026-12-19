@@ -1,5 +1,38 @@
 (function(root){'use strict';
 const T=(q,a,steps,meta)=>({question:q,answer:a,steps:steps.map(s=>({question:s[0],answer:s[1],reason:s[2]})),meta:meta||{}}), S=(q,a,w)=>[q,a,w];
+// The labels distinguish a proof of non-similarity from uncertainty.
+// Keep the original question as the key so that earlier attempts still count.
+const conclusion='Какой вывод следует из условия? Введи «да», если треугольники обязательно подобны, «нет», если точно не подобны, или «недостаточно данных», если возможны оба случая.';
+function insufficient(given,steps,meta){
+ const oldQuestion=given+(meta.skill==='aa-insufficient'?'Можно ли установить, подобны ли они? ':'Можно ли установить, подобны ли треугольники? ')+'Ответ: да, нет или недостаточно данных.';
+ const t=T(given+conclusion,'недостаточно данных',steps,{...meta,oldQuestion});
+ const hints=meta.skill==='aa-insufficient'
+  ?['Подчеркни равенства углов в условии. Сколько пар ты отметил?', 'Если известен только один угол, можешь ли ты вычислить остальные по сумме углов треугольника?', 'Попробуй подобрать второй угол каждого треугольника. Сначала возьми одинаковые значения, затем разные.']
+  :['Найди букву, которая встречается в обозначениях обеих сторон.', 'Сравни вершину данного угла с общей вершиной двух сторон.', 'Сравни треугольники при выборе дальней и ближней точек на каждом луче.'];
+ t.steps.forEach((s,i)=>s.hint=hints[i]);
+ t.accepted=t.steps.at(-1).accepted=['данных недостаточно','недостаточно информации','возможны оба случая'];
+ return t;
+}
+// Draw rays with the specified angles. In SSA both possible third vertices
+// are intersections of the same ray with the given circle.
+function uncertainFigure(angle,sides){
+ const s=Math.sin(angle*Math.PI/180),c=Math.cos(angle*Math.PI/180);
+ const path=(d,dash='')=>'<path d="'+d+'" stroke="#126b68" stroke-width="2" fill="none" '+dash+'/>';
+ const txt=(x,y,v)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="#133650" font-size="15">'+v+'</text>';
+ function figure(x,letters,pair){
+  const [a,b,d]=letters,scale=pair||a==='A'?76:106;
+  const u=x+scale*c,v=103-scale*s;
+  const rays=path('M'+(x+110)+' 103H'+x+'L'+u+' '+v)+path('M'+(x+24)+' 103A24 24 0 0 0 '+(x+24*c)+' '+(103-24*s));
+  const names=txt(x-4,120,pair?b:a)+txt(u, v-10,pair?a:d)+txt(x+12,82,angle+'°');
+  if(!pair)return rays+names+txt(x+109,120,b)+path('M'+(x+110)+' 103L'+u+' '+v,'stroke-dasharray="4 4"');
+  const radius=scale*pair[1]/pair[0],offset=Math.sqrt(radius*radius-(103-v)**2);
+  return rays+names+txt(x+30,68,pair[0])+txt(u+36,v+6,pair[1])+
+    path('M'+(u-offset)+' 103L'+u+' '+v+' '+(u+offset)+' 103','stroke-dasharray="4 4"')+
+    txt(u+offset,120,d)+txt(u-offset,120,d+'′');
+ }
+ return '<svg role="img" aria-label="'+(sides?'Два возможных положения третьей вершины у каждого треугольника':'В каждом треугольнике задан только один угол')+'" viewBox="0 0 306 132" style="display:block;width:100%;max-width:390px;margin:auto">'+figure(15,'ABC',sides?.[0])+figure(168,'DEF',sides?.[1])+'</svg>';
+}
+
 function similarityTask(kind,seed){
  const u=1+Math.floor(seed/4)%7,k=2+Math.floor(seed/28)%4,mode=seed%4;
  if(kind==='similarity-definition'){
@@ -17,10 +50,10 @@ function similarityTask(kind,seed){
  }
  if(kind==='similarity-aa'){
   const a=25+2*(Math.floor(seed/4)%6),b=60,c=180-a-b;
-  if(mode===2)return T('Известно только, что в треугольниках ABC и DEF ∠A=∠D='+a+'°. Можно ли установить, подобны ли они? Ответ: да, нет или недостаточно данных.','недостаточно данных',[
+  if(mode===2)return insufficient('Известно только, что в треугольниках ABC и DEF ∠A=∠D='+a+'°. ',[
    S('Сколько пар равных углов дано?',1,'Остальные углы не указаны.'),
    S('Сколько пар равных углов достаточно для первого признака?',2,'Третий угол тогда определяется суммой 180°.'),
-   S('Можно ли установить подобие?','недостаточно данных','Одна равная пара допускает и подобные, и неподобные треугольники.')],{skill:'aa-insufficient',angles1:[a],angles2:[a]});
+   S(conclusion,'недостаточно данных','Одна равная пара допускает и подобные, и неподобные треугольники.')],{skill:'aa-insufficient',topicSvg:uncertainFigure(a),angles1:[a],angles2:[a]});
   if(mode===3)return T('В ABC: ∠A='+a+'°, ∠B='+b+'°. В DEF: ∠D='+b+'°, ∠E='+c+'°. Какой вершине DEF соответствует A? Ответ одной буквой.','F',[
    S('Найди ∠C.',c,'Сумма углов ABC равна 180°.'),
    S('Найди ∠F.',a,'Сумма углов DEF равна 180°.'),
@@ -39,10 +72,10 @@ function similarityTask(kind,seed){
    S('Данные равные углы лежат между этими сторонами? Ответ: да или нет.','да','∠A образован AB и AC, ∠D — DE и DF.'),
    S('Подобны ли треугольники?','да','Второй признак: две стороны пропорциональны, углы между ними равны.')],{skill:'sas',sides1:[3*u,4*u],sides2:[3*u*k,4*u*k],angles:[angle,angle],included:true});
  }
- if(mode===3)return T('В ABC: AB='+4*u+' см, AC='+3*u+' см, ∠B=30°. В DEF: DE='+4*u*k+' см, DF='+3*u*k+' см, ∠E=30°. Можно ли установить, подобны ли треугольники? Ответ: да, нет или недостаточно данных.','недостаточно данных',[
+ if(mode===3)return insufficient('В ABC: AB='+4*u+' см, AC='+3*u+' см, ∠B=30°. В DEF: DE='+4*u*k+' см, DF='+3*u*k+' см, ∠E=30°. ',[
   S('Какой угол находится между AB и AC? Ответ: A, B или C.','A','Общая вершина этих сторон — A.'),
   S('Дан ли равный угол между указанными сторонами? Ответ: да или нет.','нет','В условии даны ∠B и ∠E, а нужны ∠A и ∠D.'),
-  S('Можно ли установить подобие?','недостаточно данных','По двум сторонам и углу не между ними возможны разные формы. Неприменимость признака не означает, что треугольники обязательно неподобны.')],{skill:'ssa-insufficient',sides1:[4*u,3*u],sides2:[4*u*k,3*u*k],angles:[30,30],included:false});
+  S(conclusion,'недостаточно данных','По двум сторонам и углу не между ними возможны разные формы. Неприменимость признака не означает, что треугольники обязательно неподобны.')],{skill:'ssa-insufficient',topicSvg:uncertainFigure(30,[[4*u,3*u],[4*u*k,3*u*k]]),sides1:[4*u,3*u],sides2:[4*u*k,3*u*k],angles:[30,30],included:false});
  const small=[3*u,4*u,5*u],large=mode===1?[4*u*k,5*u*k,3*u*k]:[3*u*k,4*u*k,(5*k+1)*u],ok=mode===1;
  return T('Стороны первого треугольника '+small.join(', ')+' см, второго — '+large.join(', ')+' см. Подобны ли треугольники? Ответ: да, нет или недостаточно данных.',ok?'да':'нет',[
   S('Найди отношение наименьшей стороны второго к наименьшей стороне первого.',k,'Сначала сопоставь стороны по длине, а не по порядку перечисления.'),
@@ -194,7 +227,7 @@ function number(value) {
 }
 function equal(value,a){if(Array.isArray(a)){const p=String(value).split(';');return p.length===a.length&&p.every((x,i)=>equal(x,a[i]));}if(typeof a==='string')return String(value).trim().toLowerCase().replace(/[’']/g,'′').replace(/\s+/g,' ')===a.toLowerCase().replace(/[’']/g,'′').replace(/\s+/g,' ');try{const n=number(value);return Math.abs(n-a)<= (Number.isInteger(a)?1e-8:0.00051);}catch(_){return false;}}
 function format(a){return Array.isArray(a)?a.map(format).join('; '):typeof a==='number'?(Number.isInteger(a)?String(a):String(Number(a.toFixed(6)))):a;}
-function fingerprint(t){return JSON.stringify([t.question,t.answer]);}
+function fingerprint(t){return JSON.stringify([t.meta?.oldQuestion||t.question,t.answer]);}
 function equalTask(t,value,stepIndex=null){
  if(!t||stepIndex!==null&&(!Number.isInteger(stepIndex)||stepIndex<0))return false;
  const target=stepIndex===null?t:t.steps?.[stepIndex];
@@ -256,6 +289,18 @@ function diagnose(kind,t,value,stepIndex=null){
  case 'trig-circle':
   if(at(1)&&typeof t.answer==='number')match(-t.answer,'cosine-quadrant-sign','Определи четверть тупого угла. Какой знак имеет горизонтальная координата точки единичной окружности в этой четверти?');
   else if(stepIndex===0&&typeof expected==='number')match(-expected,'square-sign','На этом шаге ищем квадрат косинуса. Проверь, может ли квадрат действительного числа иметь такой знак.');
+  break;
+ case 'similarity-aa':
+  if(t.meta?.skill==='aa-insufficient'&&at(2)){
+   match('нет','possible-similarity','«Нет» означает, что подобие исключено. Попробуй взять в каждом треугольнике второй угол 60°. Какие углы тогда совпадут?');
+   match('да','missing-angle','Одна пара углов совпадает. Можно ли взять вторые углы 60° и 70°, сохранив данное равенство? Сравни наборы углов.');
+  }
+  break;
+ case 'similarity-sas-sss':
+  if(t.meta?.skill==='ssa-insufficient'&&at(2)){
+   match('нет','possible-similarity','«Нет» исключает любое подобие. Выбери в обоих треугольниках дальнее положение третьей вершины. Как соотносятся полученные фигуры?');
+   match('да','angle-between-sides','Угол B образован лучами BA и BC. Обе ли известные стороны выходят из B? Сравни положения C и C′.');
+  }
   break;
  case 'similarity-definition':{
   const m=t.meta||{};

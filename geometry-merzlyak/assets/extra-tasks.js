@@ -211,7 +211,63 @@ function logicTask(seed){
   {question:'Вернись к исходному вопросу. Какой ответ следует из проверки?',answer:yes?'да':'нет',reason:why}
  ]};
 }
+// The three lessons test different implications and use different givens.
+// Letter order changes with each drawing. The marks show only the givens.
+function trianglePractice(kind,seed){
+ const [a,b,c]=['ABC','BCA','CAB','KMN','MNK','NKM'][Math.floor(seed/3)%6];
+ const n=seed%3;
+ const path=d=>'<path d="'+d+'" fill="none" stroke="#146b65" stroke-width="2.3"/>';
+ const text=(x,y,s)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="#133650" font-size="16">'+s+'</text>';
+ function problem(question,answer,steps,tip,shape,labels){
+  const svg='<svg role="img" aria-label="Данные задачи" viewBox="0 0 300 180" style="display:block;width:100%;max-width:350px;margin:auto">'+shape+labels+'</svg>';
+  return {question,answer,steps:steps.map(([question,answer,reason,hint=tip])=>({question,answer,reason,hint})),tip,meta:{topicSvg:svg,skill:kind}};
+ }
+ if(kind==='cevian-kind'){
+  const left=Math.hypot(49,120),right=Math.hypot(171,120);
+  const x=[150,89,40+220*left/(left+right)][n];
+  const arc=r=>'M'+(89-49*r/left)+' '+(30+120*r/left)+' A'+r+' '+r+' 0 0 0 '+(89+171*r/right)+' '+(30+120*r/right);
+  const mark=[path('M95 143v14 M205 143v14'),path('M89 138h12v12'),path(arc(29)+' '+arc(18))][n];
+  const given=[a+'D = D'+b,c+'D ⟂ '+a+b,'∠'+a+c+'D = ∠D'+c+b][n];
+  const role=['медиана','высота','биссектриса'][n];
+  const tip=['Сравни две части стороны '+a+b+'. Как называют точку D, если эти части равны?',
+   'Найди маленький квадрат. Между какими отрезками он стоит?',
+   'Проследи за дугами при '+c+'. Что разделено пополам?'][n];
+  const question='В треугольнике '+a+b+c+' точка D лежит на стороне '+a+b+'. Дано '+given+'. Какой это отрезок '+c+'D по определению? Напиши «медиана», «высота» или «биссектриса».';
+  const step=['Делит ли D сторону '+a+b+' пополам?', 'Доказывает ли прямой угол при D, что '+a+'D = D'+b+'?', 'Делит ли '+c+'D угол при '+c+' пополам?'][n];
+  return problem(question,role,[[step+' Ответь «да» или «нет».',n===1?'нет':'да',['Отрезки по обе стороны от D равны.','Перпендикулярность не гарантирует, что точка D делит сторону пополам.','Углы по обе стороны от '+c+'D равны.'][n], 'Прочитай отмеченное на рисунке условие. Что оно говорит об углах или длинах?'],['Запиши название отрезка по этому признаку.',role,['Медиана соединяет вершину с серединой противоположной стороны.','Высоту проводят перпендикулярно прямой, содержащей противоположную сторону.','Биссектриса делит угол на два равных угла.'][n]]],tip,
+   path('M40 150L89 30 260 150Z M89 30L'+x+' 150')+mark,text(31,164,a)+text(269,164,b)+text(89,21,c)+text(x,170,'D'));
+ }
+ const sumGiven=seed%2===0;
+ const value=[40,46,50,55,59,65,70,75][seed%8];
+ const side=9+seed%9,base=side+2;
+ const givenAngles=kind==='opposite-sides';
+ const half=givenAngles?85:Math.min(96,110/Math.tan(value*Math.PI/180));
+ const y=150-half*(givenAngles?Math.sqrt((2*side/base)**2-1):Math.tan(value*Math.PI/180));
+ const l=150-half,r=150+half;
+ const shape=path('M'+l+' 150L150 '+y+' '+r+' 150Z');
+ const labels=text(l-10,164,a)+text(r+10,164,b)+text(150,y-9,c);
+ if(givenAngles){
+  const k=22/Math.hypot(half,150-y);
+  const angles=path('M'+(l+22)+' 150A22 22 0 0 0 '+(l+k*half)+' '+(150-k*(150-y))+' M'+(r-22)+' 150A22 22 0 0 1 '+(r-k*half)+' '+(150-k*(150-y)));
+  const given=sumGiven?'Сумма длин '+a+b+' и '+a+c+' равна '+(base+side)+' см.':a+c+' = '+side+' см.';
+  return problem('В треугольнике '+a+b+c+' углы при '+a+' и '+b+' равны. '+a+b+' = '+base+' см. '+given+' Найди '+b+c+' в сантиметрах.',side,[
+   ...(sumGiven?[['Чтобы найти '+a+c+', надо сложить данные числа? Ответь «да» или «нет».','нет','Из суммы надо вычесть известное слагаемое.','Запиши, какие два слагаемых составляют сумму. Что уже известно?']]:[]),
+   ['Лежит ли '+a+b+' напротив угла '+a+'? Ответь «да» или «нет».','нет','Сторона напротив угла не содержит его вершину.','С каких двух сторон начинается угол? Какая осталась?'],
+   ['Найди длину стороны напротив угла '+a+' в сантиметрах.',side,'Напротив равных углов лежат равные стороны. Это '+a+c+' и '+b+c+'.']
+  ],'Закрой пальцем вершину '+a+'. Какая сторона лежит напротив неё? Повтори для '+b+'.',
+  shape+angles,labels+text(150,170,base)+text((r+150)/2+17,(150+y)/2,'?')+(sumGiven?'':text((l+150)/2-17,(150+y)/2,side)));
+ }
+ const m=(150+y)/2,d=half/2;
+ const ticks=path('M'+(150-d-6)+' '+(m-4)+'l12 8 M'+(150+d-6)+' '+(m+4)+'l12 -8');
+ const given=sumGiven?'Сумма углов '+a+' и '+b+' равна '+(2*value)+'°.':'Угол '+a+' равен '+value+'°.';
+ return problem('В треугольнике '+a+b+c+' стороны '+a+c+' и '+b+c+' равны. '+given+' Найди угол '+b+' в градусах.',value,[
+  ['Основание этого треугольника — '+a+b+'? Ответь «да» или «нет».','да','Две равные стороны сходятся в '+c+'. Основание лежит напротив этой вершины.','Найди сторону без штриха. Какие буквы стоят у её концов?'],
+  ['Сколько градусов в угле при '+b+'?',value,'Углы при основании равнобедренного треугольника равны.'+(sumGiven?' Поэтому каждый равен половине их суммы.':'')]
+ ],sumGiven?'Запиши сумму углов при основании. Как соотносятся её слагаемые?':'Отметь концы основания '+a+b+'. Какой угол там уже известен?',shape+ticks,labels+(sumGiven?text(150,175,'∠'+a+' + ∠'+b+' = '+(2*value)+'°'):text(l+25,171,value+'°')));
+}
+
 function practice(kind,seed,legacy=false){
+ if(['cevian-kind', 'base-angles', 'opposite-sides'].includes(kind))return trianglePractice(kind,seed);
  if(legacy)return make(kind,seed);
  if(kind==='logic')return logicTask(seed);
  const step=(question,answer,reason)=>({question,answer,reason});
@@ -254,7 +310,7 @@ function checkTask(t,value,index=null){
  if(typeof expected==='string'){
   const options=['да','нет'];
   if(/недостаточно данных/i.test(target.question))options.push('недостаточно данных');
-  if(options.includes(expected)&&!options.includes(raw.toLowerCase().replace(/\s+/g,' '))&&!target.accepted?.includes(raw)){
+  if(options.includes(expected)&&!options.includes(raw.toLowerCase().replace(/\s+/g,' '))&&!target.accepted?.some(answer=>GeoTasks.equal(raw,answer))){
    return invalid(options.length===2?'Ответь «да» или «нет».':'Введи «да», «нет» или «недостаточно данных».');
   }
   if(/^[-+0-9.,()*/\s]+$/.test(raw)&&raw.includes('/')){
@@ -274,6 +330,15 @@ function checkTask(t,value,index=null){
  return {status:correct?'correct':'wrong'};
 }
 function practiceAdvice(kind,t,value,index=null){
+ if(t.meta?.skill===kind&&t.tip){
+  if(checkTask(t,value,index).status!=='wrong')return null;
+  const end=index===null||index===t.steps.length-1;
+  if(end&&kind==='base-angles'&&GeoTasks.equal(value,2*t.answer)&&t.question.includes('Сумма'))return {code:'sum-instead-of-angle',message:'Ты указал сумму. Какая её часть приходится на каждый из углов при основании?'};
+  if(end&&kind==='opposite-sides'&&GeoTasks.equal(value,t.answer+2))return {code:'base-instead-of-leg',message:'Ты указал длину основания. Угол напротив основания находится в третьей вершине. Напротив каких сторон стоят одинаковые дуги?'};
+  if(end&&kind==='cevian-kind'&&GeoTasks.equal(value,'медиана'))return {code:'missing-midpoint',message:'Для медианы нужна середина стороны. Есть ли отметки, что отрезки по обе стороны от D равны?'};
+  const message=end?t.tip:t.steps[index].hint;
+  return {code:kind,message};
+ }
  const known=GeoTasks.diagnose?.(kind,t,value,index);
  if(known)return known;
  const end=index===null||index===t.steps.length-1;
