@@ -42,6 +42,18 @@ async function test(browser,width) {
   await page.goBack();
   await results.locator('a[href$="#g8/p20"]').waitFor();
   assert.equal(await field.inputValue(),'Мерзляк 8, 2022, § 20, с. 164');
+  const task='Макарычев 9 №79а',url='/school/m9-exercises/index.html#79/';
+  const action=[320,390,768,1280].indexOf(width);
+  await check(task,url+'0');
+  assert.deepEqual(await results.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),[0,1,2,3].map(i=>url+i));
+  await results.locator('a').nth(action).press('Enter');
+  await page.waitForURL(origin+url+action);
+  await page.locator('#start-learn').click();
+  assert.equal(await page.locator('main .question').innerText(),'Как построить '+['2a','−a','a+1','a−2'][action]+'?');
+  await page.goBack();
+  await results.locator('a[href$="#79/3"]').waitFor();
+  assert.equal(await field.inputValue(),task);
+  assert.equal(await results.locator('a').count(),4);
   await check('Виленкин 6 ч. 1 п. 22 с. 142',v6);
   await results.locator('a').first().click();
   await page.waitForURL(origin+v6);

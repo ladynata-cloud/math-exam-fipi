@@ -44,17 +44,27 @@ function answer(text,links) {
   return {kind:'book-match',text,links:valid};
 }
 
+// The first field of «а · 2a» identifies a printed subpart. A measurement
+// such as «5 секунд» is an action label and has no printed subpart number.
+const subpart = value => /^(\d*[а-я]|\d+)(?: · |$)/.exec(value)?.[1] || '';
+function actionLabel(value) {
+  const part=subpart(value);
+  return part ? ' ('+part+')'+value.slice(part.length) : value ? ' · '+value : '';
+}
+
 function numbers(q,units) {
   const direct = [], related = [], alternatives = [];
   for (const u of units) {
     const matches = (u.tasks||[]).filter(([n,sub,page])=>n===q.number && (!q.page || page===q.page));
-    const selected = matches.filter(([,s])=>!q.sub || q.sub===s);
+    const named = matches.filter(([,s])=>s && !subpart(s) &&
+      (q.text.endsWith('('+s+')') || q.text.endsWith(' '+s)));
+    const selected = named.length ? named : matches.filter(([,s])=>!q.sub || q.sub===subpart(s));
     const used = new Set();
     for(const [number,sub,page,index] of selected) {
-      // Multiple actions on one subpart share an entry. Never claim the whole number.
+      // Deduplicate only identical labels, keeping each distinct action.
       if (used.has(sub)) continue;
       used.add(sub);
-      direct.push({url:taskURL(u,index),ref:[u.index,u.tasks.findIndex(t=>t[3]===index)],title:label(u)+' · № '+number+(sub?' ('+sub+')':'')+' · с. '+page+' · '+u.title});
+      direct.push({url:taskURL(u,index),ref:[u.index,u.tasks.findIndex(t=>t[3]===index)],title:label(u)+' · № '+number+actionLabel(sub)+' · с. '+page+' · '+u.title});
     }
     if (selected.length) continue;
     for(const [number,page,index,title] of u.alternatives||[]) {
@@ -175,15 +185,19 @@ function filterWords(data) {
   // Page and exercise numbers are atomic. Do not split unknown values into digits.
   for (let n=1;n<=409;n++) labels.add(String(n));
   for (const row of [...data.books,...data.units]) labels.add(String(row.year));
+  const descriptions=new Set();
   for (const u of data.units) {
     labels.add(String(u.point));
     for (const [n,sub] of u.tasks||[]) {
       labels.add(String(n));
       if (sub && /^[а-я]+$/.test(sub)) labels.add(sub);
+      else if (!subpart(sub)) for (const word of sub.match(/[а-яё]+/g)||[]) descriptions.add(word);
     }
     for (const [n] of u.numbers||[]) labels.add(String(n));
     for (const [a,b] of u.ranges||[]) for(let n=a;n<=b;n++) labels.add(String(n));
   }
+  // Append description words without renumbering existing history entries.
+  for (const word of descriptions) labels.add(word);
   const words=[...labels];
   return data.filterWords={words,ids:new Map(words.map((w,i)=>[w,i]))};
 }
@@ -237,5 +251,6 @@ export async function bookLabel(ref) {
   if(!u) return '';
   if(ref.length===1)return label(u)+' · '+position(u);
   const rec=ref[1]===-1 ? u.alternatives?.[0] : u.tasks?.[ref[1]];
-  return rec ? label(u)+' · № '+rec[0]+(ref[1]!==-1 && rec[1] && !rec[1].includes(' · ')?' ('+rec[1]+')':'') : '';
+  const part=ref[1]===-1?'':subpart(rec?.[1]);
+  return rec ? label(u)+' · № '+rec[0]+(part?' ('+part+')':'') : '';
 }

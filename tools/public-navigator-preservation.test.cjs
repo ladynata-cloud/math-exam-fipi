@@ -171,6 +171,32 @@ test('textbook search uses published edition coordinates and distinguishes exerc
   }
   await first('Никольский 11 п. 4.1','/school/nikolsky11/#u4.1');
   await first('Макарычев 9 № 4б','/school/m9-exercises/index.html#4/1');
+  const exercise='Макарычев 9 №',base='/school/m9-exercises/index.html#';
+  for(const [query,n,indices] of [
+    ['79а',79,[0,1,2,3]],['79 (б)',79,[4,5,6,7]],['83а',83,[0]],['83б',83,[1]],
+    ['93',93,[0,1]],['93 (5 секунд)',93,[0]],['93 10 секунд',93,[1]],
+    ...[1,2,3,4,5].map(i=>['97 ('+i+')',97,[i-1]])
+  ]){
+    const hit=await searchBooks(exercise+query);
+    assert.deepEqual(hit.links.map(x=>x.url),indices.map(i=>base+n+'/'+i),query);
+    for(const row of hit.links)assert.equal(await bookLabel(row.ref),exercise+query);
+    if(n===93)for(const row of hit.links)assert.match(row.title,/№ 93 · (?:5|10) секунд · с\. 30/);
+  }
+  for(const query of ['79в','79 (1)','93 (5)','93 (10)','97 (6)']){
+    const hit=await searchBooks(exercise+query);
+    assert.ok(hit.links.every(x=>x.title.startsWith('Только тема')),query);
+  }
+  // Check all verbal action labels, including those with several words.
+  for(const item of require('../school/m9-exercises/data.js').exercises){
+    for(const [i,p] of item.parts.entries()){
+      if(!p.label||p.label.includes(' · ')||/^(?:\d*[а-я]|\d+)$/.test(p.label))continue;
+      const text=exercise+item.number+' ('+p.label+')';
+      await first(text,base+item.number+'/'+i);
+    }
+  }
+  const privateHit=await searchBooks(exercise+'79а личная запись');
+  assert.equal(privateHit.links.length,4);
+  for(const row of privateHit.links)assert.equal(await bookLabel(row.ref),'Макарычев 9 · 2023 · № 79 (а)');
   const replacement=await first('Макарычев 8, 2024, № 1076','/school/makarychev8/#lesson/p42/43');
   assert.match(replacement.text,/Точного разбора пока нет/);
   assert.equal(replacement.links.filter(x=>x.title.startsWith('Авторский аналог')).length,2);
