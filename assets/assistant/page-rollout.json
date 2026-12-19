@@ -2257,10 +2257,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "0c7a0eb3625a73861363c63f020f080cc650527ed23fb577a1b4e54a63ec91df",
-      "afterSha256": "22342801f50f90d2ad4ba4ff67bd2a6026443cf6fa1b7e00edfc24a7cd4883c3",
+      "beforeSha256": "c7330cee9ff73cf3b99e1059900302c5c7701c613020f729d0f343fc616a81ad",
+      "afterSha256": "f0cadda9c179d3ecf7a7f6733a7c9f393cf174accbb78097925b657746f91f6f",
       "placement": "before-head-close",
-      "sourceSha": "b822945e5f468f97d499144eb42c5ac9c4aae538"
+      "sourceSha": "608043bc85d25765a461054c5d8736211daed886"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -3488,10 +3488,10 @@
       "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
     },
     "school/merzlyak/index.html": {
-      "beforeSha256": "7f0b8ca84f40fb0bb039ce2dad000e86b64329e5e78b51f1f8748ab6d9014753",
-      "afterSha256": "464eba4d3cf04926d938d1371075ca9eb06e0a63f6be64264a0d671b71b14b6c",
+      "beforeSha256": "e39616f51e1e43d40f11790996aa2669501ef5a4a58b28c29d36ad28ec25e10c",
+      "afterSha256": "53c3a6eb8c7a6f50c99629f937bd084cba3cb34a557c222b3d1ff4290735369e",
       "placement": "before-body-close",
-      "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
+      "sourceSha": "608043bc85d25765a461054c5d8736211daed886"
     },
     "school/nikolsky11/index.html": {
       "beforeSha256": "b878928c6e4f1448f20268d417c161c13fe861db4070e918c3171b3b3e3626ac",
@@ -9320,6 +9320,36 @@
       },
       "reason": "Integrate reviewed practice and update the answer checkers in the MathExam release.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "b822945e5f468f97d499144eb42c5ac9c4aae538",
+      "sourceBaseSha": "608043bc85d25765a461054c5d8736211daed886",
+      "task": "docs/tasks/BOOK_SYMMETRY_ROUTE_20261219.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "0c7a0eb3625a73861363c63f020f080cc650527ed23fb577a1b4e54a63ec91df",
+        "afterSha256": "22342801f50f90d2ad4ba4ff67bd2a6026443cf6fa1b7e00edfc24a7cd4883c3",
+        "placement": "before-head-close",
+        "sourceSha": "b822945e5f468f97d499144eb42c5ac9c4aae538"
+      },
+      "bindingScope": "Reviewed source for this page only. Navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "0935478d55f08bb8744fa953ef52313eef81d569",
+      "sourceBaseSha": "608043bc85d25765a461054c5d8736211daed886",
+      "task": "docs/tasks/BOOK_SYMMETRY_ROUTE_20261219.md",
+      "changedPaths": [
+        "school/merzlyak/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7f0b8ca84f40fb0bb039ce2dad000e86b64329e5e78b51f1f8748ab6d9014753",
+        "afterSha256": "464eba4d3cf04926d938d1371075ca9eb06e0a63f6be64264a0d671b71b14b6c",
+        "placement": "before-body-close",
+        "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
+      },
+      "bindingScope": "Reviewed source for this page only. Navigator tags and global base unchanged."
     }
   ],
   "coverageUpdates": [

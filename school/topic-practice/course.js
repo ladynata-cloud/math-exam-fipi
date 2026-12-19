@@ -191,6 +191,7 @@
     write('last.'+g,t.n);write('grade',g);
     $('#view').innerHTML='<nav class="crumbs line" aria-label="Путь к теме"><a href="'+link(g)+'">← '+course(g)+'</a><span>'+author+' · с. '+t.page+'</span></nav>'+
       '<h1 class="topic-title" tabindex="-1">'+code(t)+'. '+esc(t.title)+'</h1>'+
+      (g===6&&t.n===44&&window.self===window.top&&!['board','room','embed','embedded','groupLesson'].some(k=>new URLSearchParams(location.search).has(k))?'<div class="line" data-symmetry-lesson><a class="primary" href="/trainers/symmetry-6.html?book=merzlyak#task-2">Построить на сетке</a><a href="/trainers/symmetry-6.html?book=merzlyak#task-5">Точка и центр</a><a href="/trainers/symmetry-6.html?book=merzlyak#task-6">Фигура и центр</a></div><p>Проверь свой чертёж. Ниже можно отдельно потренироваться считать клетки.</p>':'')+
       '<div class="practice"><div><section class="card" id="work" aria-label="Практика"></section>'+
       '<nav class="neighbors line" aria-label="Соседние параграфы">'+
       (previousTopic?'<a href="'+link(g,previousTopic)+'">← '+tag(previousTopic)+'</a>':'')+
