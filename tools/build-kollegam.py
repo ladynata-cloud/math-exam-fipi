@@ -11,6 +11,8 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
+from kollegam_library import SECTIONS, count_label, read_cases
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'kollegam'
 BASE = 'https://mathexam.space'
@@ -36,6 +38,8 @@ def read_grade(n):
 
 
 def page(route, title, description, body, pupil=False):
+    bank = route in ('/kollegam/oshibki/', '/kollegam/list.html')
+    version = '?v=bank2' if bank else ''
     title = escape(title) + ' | MathExam'
     desc = escape(description)
     nav = '' if pupil else '''
@@ -65,8 +69,8 @@ def page(route, title, description, body, pupil=False):
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{desc}">
   <link rel="stylesheet" href="/assets/site.css">
-  <link rel="stylesheet" href="/kollegam/lessons.css">
-  <script defer src="/kollegam/lessons.js"></script>
+  <link rel="stylesheet" href="/kollegam/lessons.css{version}">
+  <script defer src="/kollegam/lessons.js{version}"></script>
 </head>
 <body class="{'pupil' if pupil else 'colleague'}">
 <a class="jump" href="#content">К содержанию</a>
@@ -90,13 +94,25 @@ def grade_list(lessons):
 
 
 def case(n, i, task, *, library=False):
-    t = {k: escape(v) for k, v in task.items()}
+    t = {k: escape(str(v)) for k, v in task.items()}
     key = f'{n}-{i}'
     dest = f'/kollegam/urok/{n}/#zadacha-{i}' if library else f'/kollegam/oshibki/#case-{key}'
     link = f'К комплекту {n} класса' if library else 'В библиотеку ошибок'
     sid = 'case-' + key if library else 'zadacha-' + str(i)
     tag = f'{n} класс · № {i}' if library else f'Задание {i}'
     heading = 'h3' if library else 'h2'
+    attrs = ''
+    tools = f'<a href="{dest}">{link} →</a>'
+    if library:
+        attrs = f' data-subject="{t["section"]}"'
+        tag = f'{n} класс · <a href="#{sid}" title="Ссылка на этот разбор">№ {i}</a>'
+        tag += f'<span class="case-topic">{t["topic"]}</span>'
+        tools = f'<a class="permalink" href="#{sid}">К разбору →</a>'
+        if i <= 3:
+            tools += f'<a href="{dest}">{link} →</a>'
+    next_step = ''
+    if 'url' in t:
+        next_step = f'\n        <a class="next" href="{t["url"]}">{t["label"]} →</a>'
     # Native disclosures keep each explanation available without a script.
     question = f'''<p class="problem">{t['problem']}</p>'''
     wrong = f'''<div class="wrong"><b>Запись ученика</b><p>{t['wrong']}</p></div>'''
@@ -105,8 +121,7 @@ def case(n, i, task, *, library=False):
         <blockquote>{t['ask']}</blockquote>
         <h4>Короткое упражнение</h4>
         <p>{t['practice']}</p>
-        <details><summary>Как проверить</summary><p>{t['check']}</p></details>
-        <a class="next" href="{t['url']}">{t['label']} →</a>
+        <details><summary>Как проверить</summary><p>{t['check']}</p></details>{next_step}
       </div>'''
     # The library leads with student reasoning. The teacher booklet leads with the task.
     main = (wrong + question) if library else (question + wrong)
@@ -114,7 +129,7 @@ def case(n, i, task, *, library=False):
       <p>{t['later']}</p>
       <details><summary>Проверить решение</summary><p>{t['key']}</p></details>
     </details>'''
-    return f'''  <article class="case" id="{sid}" data-grade="{n}" data-key="{key}">
+    return f'''  <article class="case" id="{sid}" data-grade="{n}" data-key="{key}"{attrs}>
     <span class="level">{tag}</span>
     <{heading}>{t['skill']}</{heading}>
     {main}
@@ -123,7 +138,7 @@ def case(n, i, task, *, library=False):
     </details>
     <details><summary>Решение исходной задачи</summary><p>{t['solution']}</p></details>
     {repeat}
-    <div class="tools"><a href="{dest}">{link} →</a></div>
+    <div class="tools">{tools}</div>
   </article>'''
 
 
@@ -213,42 +228,80 @@ def classroom(d, later):
     return page(route + '.html', f'{n} класс. {title} · Лист ученика', problems[0], body, True)
 
 
-def library(lessons):
+def library(lessons, bank, total):
     options = ''.join(f'<option value="{n}">{n} класс</option>' for n in GRADES)
+    subjects = ''.join(f'<option value="{k}">{escape(v)}</option>' for k, v in SECTIONS.items())
     groups = []
+    anchors = []
     for d in lessons:
         n = d['grade']
-        cases = '\n'.join(case(n, i, t, library=True) for i, t in enumerate(d['tasks'], 1))
-        groups.append(f'''  <section class="case-group">
-    <h2 id="grade={n}"><a href="/kollegam/urok/{n}/">{n} класс · {escape(d['title'])} →</a></h2>
+        anchors.append(f'<a href="#grade={n}">{n} класс</a>')
+        cases = '\n'.join(case(n, t['id'], t, library=True) for t in bank[n])
+        groups.append(f'''  <section class="case-group" data-grade="{n}">
+    <div class="group-title">
+      <h2 id="grade={n}">{n} класс</h2>
+      <a class="book" href="/kollegam/oshibki/oshibki-{n}.pdf" download>↓ Сборник для учителя · PDF</a>
+      <a class="packet" href="/kollegam/urok/{n}/">Урок «{escape(d['title'])}» →</a>
+    </div>
     <div class="case-grid">
 {cases}
     </div>
   </section>''')
-    body = f'''  <div class="lesson-intro">
-    <a class="crumb" href="/kollegam/">← Коллегам</a>
-    <p class="level">Математика · 5–11 классы</p>
+    body = f'''  <div class="bank-intro">
+    <p class="level"><a href="/kollegam/">← Коллегам</a> &nbsp; / &nbsp; Математика · 5–11 классы</p>
     <h1>Библиотека ученических ошибок</h1>
-    <p>Какой вопрос вы бы задали ученику? Сначала прочитайте его запись, затем откройте разбор. Одна и та же ошибка может возникнуть по разным причинам.</p>
+    <p>Найдите похожую запись из тетради. Выберите вопрос для ученика и соберите лист без ответов.</p>
+    <div class="tools bank-actions">
+      <a class="featured" href="#topic=5-88" hidden>Верный ответ, неверный довод →</a>
+      <a class="book" href="/kollegam/oshibki/oshibki-5-11.zip" download>↓ Все 7 сборников для учителя · ZIP</a>
+    </div>
   </div>
+  <noscript><nav class="tools" aria-label="Перейти к классу">{' '.join(anchors)}</nav></noscript>
   <form class="filter" role="search" hidden>
-    <label>Класс<select id="grade"><option value="">Все классы</option>{options}</select></label>
-    <label>Тема или фрагмент записи<input type="search" id="query" placeholder="Например, скобки или 1/11" maxlength="80"></label>
+    <label class="choose-grade">Класс<select id="grade"><option value="">Все классы</option>{options}</select></label>
+    <label class="choose-section">Раздел<select id="subject"><option value="">Все разделы</option>{subjects}</select></label>
+    <label class="choose-topic">Тема<select id="topic"><option value="">Все темы</option></select></label>
+    <label class="find"><span>Поиск по тексту и формулам</span><input type="search" id="query" placeholder="Например, проценты или 1/2 + 1/3" maxlength="100" autocomplete="off"></label>
     <button class="btn secondary" type="reset">Сбросить</button>
   </form>
-  <div class="results" role="status"></div>
+  <div class="bank-summary">
+    <div class="results" role="status"></div>
+    <details class="directory" hidden>
+      <summary>Карта тем</summary>
+      <p class="fine">Выберите раздел. Число рядом с темой показывает, сколько в ней разборов.</p>
+      <div class="topic-grid"></div>
+    </details>
+    <details class="help"><summary>Как пользоваться библиотекой</summary>
+      <p>Это авторские примеры возможных записей. Спросите, как ученик рассуждал. Даже за одинаковыми ответами могут стоять разные причины.</p>
+      <p>Распределение тем по классам ориентировочное. Если в вашем учебнике порядок другой, выберите «Все классы». В поиске можно заменить знак умножения звёздочкой.</p>
+      <p>Нажмите «В подборку» под несколькими записями. Выберите этап и скопируйте ссылку ученикам. На всех трёх этапах номера задач совпадают. Ссылку с разборами сохраните для себя.</p>
+      <p>В сборнике PDF для каждого класса есть оглавление и решения. Печатайте нужные страницы для себя. Лист для класса можно распечатать по ссылке ученика.</p>
+    </details>
+  </div>
   <div class="selection" id="chosen" hidden>
     <div class="tools">
       <a id="selection-link" href="#chosen">Моя подборка</a>
+      <button type="button" class="link-button" id="copy-list">Ссылка учителю с разборами</button>
+      <button type="button" class="link-button" id="print-list">Печать разборов</button>
       <button type="button" class="link-button" id="clear-list">Очистить</button>
     </div>
     <div class="tools sharing-row">
-      <a class="btn" id="pupil-link" href="/kollegam/list.html">Показать упражнения</a>
+      <label>Ученикам
+        <select id="part">
+          <option value="problem">1. Исходные задачи</option>
+          <option value="practice" selected>2. Короткие упражнения</option>
+          <option value="later">3. Повторение</option>
+        </select>
+      </label>
+      <a class="btn" id="pupil-link" href="/kollegam/list.html">Открыть лист</a>
       <button type="button" class="btn secondary" id="copy-pupil">Ссылка ученикам</button>
-      <button type="button" class="link-button" id="copy-list">Ссылка учителю с разборами</button>
     </div>
-    <p class="fine">Ученикам откроются только короткие упражнения. Сохраните ссылку учителя, чтобы вернуться к подборке с ответами.</p>
+    <p class="fine">Ученики увидят только условия выбранного этапа. Сохраните ссылку учителя, чтобы вернуться к подборке с ответами.</p>
     <div role="status"></div>
+  </div>
+  <div class="quick-nav" hidden>
+    <a href="#grade" class="back-to-filter">↑ К фильтрам</a>
+    <a href="#chosen" class="back-to-selection" hidden></a>
   </div>
 {chr(10).join(groups)}
   <div class="last tools">
@@ -256,22 +309,26 @@ def library(lessons):
     <a href="/pedagogam/deepseek/#hint-lab">Попробовать написать свою подсказку</a>
     <a href="/kollegam/#contact-title">Предложить свой пример</a>
   </div>'''
-    return page('/kollegam/oshibki/', '21 разбор ученических ошибок по математике для 5–11 классов',
-                'Возможные причины ошибок, вопросы для разговора с учеником, короткие упражнения и новая задача для проверки.', body)
+    return page('/kollegam/oshibki/', 'Библиотека ученических ошибок по математике для 5–11 классов',
+                f'{count_label(total)} по темам и классам. Вопросы ученику, решения, листы без ответов и сборники PDF для учителя.', body)
 
 
-def custom_sheet(lessons):
-    # This file deliberately contains only the practice questions and their IDs.
+def custom_sheet(bank):
+    # Only question texts are shipped. No teacher notes, keywords, answers or links to keys.
     items = []
-    for lesson in lessons:
-        for i, t in enumerate(lesson['tasks'], 1):
-            key = f"{lesson['grade']}-{i}"
-            items.append(f'    <section class="slide" data-key="{key}"><h2>№ {key}</h2><p>{escape(t["practice"])}</p></section>')
+    for grade, cases in bank.items():
+        for t in cases:
+            key = f"{grade}-{t['id']}"
+            items.append(f'''    <section class="slide" data-key="{key}"><h2>№ {key}</h2>
+      <p data-part="problem">{escape(t['problem'])}</p>
+      <p data-part="practice">{escape(t['practice'])}</p>
+      <p data-part="later">{escape(t['later'])}</p>
+    </section>''')
     body = f'''  <p class="level">Математика · Работа над ошибками</p>
   <h1>Короткие упражнения</h1>
   <div class="slide-toolbar tools"></div>
   <p class="fine" id="list-help">Решай в тетради. Запиши ход решения и ответ.</p>
-  <noscript>Найди номера после #set= в конце ссылки и выполни только эти задания. Первая цифра или две до дефиса указывают класс.</noscript>
+  <noscript>Найди номера после #set= в ссылке и выполни только эти задания. Если в конце ссылки есть part=problem, бери первое условие, если part=later — третье. Иначе решай второе.</noscript>
   <div class="slides" id="exercises">
 {chr(10).join(items)}
   </div>
@@ -280,7 +337,7 @@ def custom_sheet(lessons):
     <span role="status"></span>
     <button type="button" class="btn" data-next>Далее →</button>
   </div>'''
-    return page('/kollegam/list.html', 'Короткие упражнения по математике',
+    return page('/kollegam/list.html', 'Задания по математике',
                 'Задания, которые учитель выбрал для работы в классе или дома.', body, True)
 
 
@@ -289,14 +346,17 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     lessons = [read_grade(n) for n in GRADES]
+    bank = {n: read_cases(n) for n in GRADES}
+    total = sum(len(items) for items in bank.values())
     home = OUT / 'index.html'
     text, count = re.subn(r'(?<=<!-- grades -->).*?(?=      <!-- /grades -->)',
                           lambda _: '\n' + grade_list(lessons) + '\n',
                           home.read_text(encoding='utf-8'), flags=re.S)
     if count != 1:
         raise ValueError('Missing or duplicated grade navigation')
-    files = {home: text, OUT / 'oshibki/index.html': library(lessons),
-             OUT / 'list.html': custom_sheet(lessons)}
+    text = re.sub(r'\d+ разбор(?:а|ов)? (?=(?:ученических )?ошибок)', count_label(total) + ' ', text)
+    files = {home: text, OUT / 'oshibki/index.html': library(lessons, bank, total),
+             OUT / 'list.html': custom_sheet(bank)}
     for d in lessons:
         folder = OUT / 'urok' / str(d['grade'])
         files[folder / 'index.html'] = teacher(d)
