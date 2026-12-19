@@ -48,7 +48,7 @@ async function test(browser,width){
  if(width===320)for(const [task,prompt] of [[43,'диагональ 12 см'],[44,'128 см²']]){
   await box.locator('a[href$="#lesson/p42/'+task+'"]').click();
   await page.locator('.lesson-layout #problem').filter({hasText:prompt}).waitFor();
-  await page.locator('.source-note').filter({hasText:'Авторская альтернатива к месту № 1076, с. 238'}).waitFor();
+  await page.locator('.source-note').filter({hasText:/^Авторская альтернатива к (?:месту )?№ 1076, с\. 238 · своё условие и данные$/}).waitFor();
   await page.goBack();await field.waitFor();
   assert.equal(await field.inputValue(),'Макарычев 8 2024 №1076');
  }
