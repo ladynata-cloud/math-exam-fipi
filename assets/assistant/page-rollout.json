@@ -930,9 +930,10 @@
       "placement": "before-head-close"
     },
     "geometry-course/index.html": {
-      "beforeSha256": "64be9ae152e9a1715a082ec1033e2030aed9a0d1bdcd6aa2a94a0084f80e3f1d",
-      "afterSha256": "a6838723066f00afb0107e4a82e99cb851930a5fa2686ce9b4c8a8673c817b89",
-      "placement": "before-head-close"
+      "beforeSha256": "aaf9e9f080018033c6db2925d3ab9d058bff01e8309c9a8b60346741a2c6aa0b",
+      "afterSha256": "53100af2d201d371ed78719272e3e04970786f799f783a3afa1e23e4a5832e71",
+      "placement": "before-head-close",
+      "sourceSha": "291f6a650affb3510be4ce255d02188667a9eefc"
     },
     "geometry-course/legacy7.html": {
       "beforeSha256": "dbc76b37c3e2163acee2f56342557f7969bf73c9177ca69a2a6d731d145a0065",
@@ -1717,9 +1718,10 @@
       "placement": "before-head-close"
     },
     "geometry-merzlyak/index.html": {
-      "beforeSha256": "9230edd546339ef86aef9bb9043825acbc9bf0d67b5cf671c6192797af966f3e",
-      "afterSha256": "ac499f8b267a5542a22ece380aa9fe6f2c027d4752d8ce9fd8270db0b3478e0c",
-      "placement": "before-head-close"
+      "beforeSha256": "2e16b068138571b2fe5c0412967f0d0cfda5f218308c0b91f36ed63e94b02b41",
+      "afterSha256": "127279b3050de9f0116231d08fa3282b4e5401c98c631ea2cc934b43bede26a7",
+      "placement": "before-head-close",
+      "sourceSha": "291f6a650affb3510be4ce255d02188667a9eefc"
     },
     "geometry-pogorelov/atlas/pogorelov-base-7-1.html": {
       "beforeSha256": "9c093b8ea3a0ee587b606e557a5d7b7e8a06c80189868a80b211f59d4f146b50",
@@ -2163,9 +2165,10 @@
       "placement": "before-head-close"
     },
     "geometry-pogorelov/index.html": {
-      "beforeSha256": "0dcc5bc607b98acab011d8188bb9a309787444f837f7f4975006b51073917e88",
-      "afterSha256": "98392bb8c41a2f1ecfd92f58613e15079b29480509b102a0ff60b1e41b30b70a",
-      "placement": "before-head-close"
+      "beforeSha256": "79b27251726daa1b4c718dfe9c60e3e263dec81c105eb19a88090b80395d713a",
+      "afterSha256": "0573b69e5fb64d3bf2037d3f7c097bb01b31567bb3e4b791d316c74aae847700",
+      "placement": "before-head-close",
+      "sourceSha": "291f6a650affb3510be4ce255d02188667a9eefc"
     },
     "geometry-pogorelov/textbook/index.html": {
       "beforeSha256": "756e3e9695b402483709a5703dbd4f1a0700035a68bab74e8e94a247bb447266",
@@ -9320,6 +9323,48 @@
       },
       "reason": "Integrate reviewed practice and update the answer checkers in the MathExam release.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "291f6a650affb3510be4ce255d02188667a9eefc",
+      "task": "docs/tasks/BOOK_GEOMETRY_LINKS_20261219.md",
+      "changedPaths": [
+        "geometry-course/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "64be9ae152e9a1715a082ec1033e2030aed9a0d1bdcd6aa2a94a0084f80e3f1d",
+        "afterSha256": "a6838723066f00afb0107e4a82e99cb851930a5fa2686ce9b4c8a8673c817b89",
+        "placement": "before-head-close"
+      },
+      "bindingScope": "Reviewed source for this page only. Navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "291f6a650affb3510be4ce255d02188667a9eefc",
+      "task": "docs/tasks/BOOK_GEOMETRY_LINKS_20261219.md",
+      "changedPaths": [
+        "geometry-merzlyak/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "9230edd546339ef86aef9bb9043825acbc9bf0d67b5cf671c6192797af966f3e",
+        "afterSha256": "ac499f8b267a5542a22ece380aa9fe6f2c027d4752d8ce9fd8270db0b3478e0c",
+        "placement": "before-head-close"
+      },
+      "bindingScope": "Reviewed source for this page only. Navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "291f6a650affb3510be4ce255d02188667a9eefc",
+      "task": "docs/tasks/BOOK_GEOMETRY_LINKS_20261219.md",
+      "changedPaths": [
+        "geometry-pogorelov/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "0dcc5bc607b98acab011d8188bb9a309787444f837f7f4975006b51073917e88",
+        "afterSha256": "98392bb8c41a2f1ecfd92f58613e15079b29480509b102a0ff60b1e41b30b70a",
+        "placement": "before-head-close"
+      },
+      "bindingScope": "Reviewed source for this page only. Navigator tags and global base unchanged."
     }
   ],
   "coverageUpdates": [
