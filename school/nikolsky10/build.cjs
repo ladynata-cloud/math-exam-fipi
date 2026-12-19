@@ -3,6 +3,32 @@ const fs=require('node:fs'),path=require('node:path');
 const read=f=>JSON.parse(fs.readFileSync(path.join(__dirname,f),'utf8'));
 const sourceMap=read('source-map.json');
 const authored=['part1.json','part2.json','part3.json','part4.json'].flatMap(read);
+// Earlier drafts attached a generic fraction exercise to entire chapters.
+// Keep only operations actually needed in the individual problem.
+const drills = {
+ '1.1-2':['fraction-reduce'], '2.1-2':['fraction-add'], '2.1-3':['fraction-reduce'],
+ '2.6-2':['fraction-add'], '4.2':['fraction-add','fraction-subtract'],
+ '4.5':['fraction-subtract','fraction-divide'], '4.6':['fraction-add','fraction-multiply'],
+ '7.2':['fraction-reduce'], '7.4':['fraction-multiply','fraction-subtract'],
+ '8.1-2':['fraction-divide'], '8.2-2':['fraction-add','fraction-multiply'], '8.2-3':['fraction-add','fraction-multiply'],
+ '8.6-2':['fraction-subtract'], '8.6-3':['fraction-add'],
+ '9.5-2':['fraction-multiply','fraction-subtract'], '9.5-3':['fraction-multiply','fraction-subtract'],
+ '9.7-2':['fraction-multiply','fraction-divide'], '9.7-3':['fraction-divide'],
+ '11.9-2':['fraction-multiply','fraction-subtract'], '12.1-1':['fraction-reduce'], '12.1-2':['fraction-reduce'],
+ '12.2-2':['decimal-subtract'], '12.2-3':['decimal-add','decimal-subtract'],
+ '13.1-1':['fraction-reduce','fraction-to-decimal'], '13.1-2':['fraction-reduce'], '13.2-1':['fraction-reduce'],
+ '13.2-2':['decimal-multiply'], '13.2-3':['fraction-multiply'],
+ '14.1-1':['fraction-multiply'], '14.1-2':['decimal-multiply'], '14.1-3':['decimal-multiply'],
+ '14.2-2':['fraction-multiply'], '14.2-3':['fraction-multiply','fraction-subtract'],
+ '14.3-1':['decimal-multiply'], '14.3-2':['fraction-multiply']
+};
+for (const lesson of authored) for (const t of lesson.tasks) {
+ t.skills=drills[t.id.slice(4)] || drills[lesson.section] || [];
+ if(t.id==='n10-8.4-2'||t.id==='n10-8.6-1') {
+  t.hint='Котангенс равен отношению абсциссы к ординате. В какой четверти между 0 и π их знаки различаются?';
+  t.steps[0].hint='При |ctg α| = 1 катеты равны. Каков острый угол такого прямоугольного треугольника?';
+ }
+}
 const refs=sourceMap.topics;
 if(authored.length!==90||new Set(authored.map(l=>l.section)).size!==90)throw Error('Expected 90 unique topic sections');
 const lessons=refs.map((r,index)=>{

@@ -853,3 +853,30 @@ test('grade 6 signed-number coaching follows the entered misconception and prese
   assert.doesNotMatch(solo.find('.feedback').textContent, /знак второго слагаемого/);
   assert.equal(solo.d.querySelectorAll('[data-action=hint],.hint-text').length, 0);
 });
+
+test('grade 5 arithmetic distinguishes place-value errors and keeps independent work unaided', async t => {
+  const ui = open();
+  t.after(ui.close);
+  const item = BY_ID.get('g5-natural-1');
+  await ui.task(item);
+  function miss(index, value, cue) {
+    ui.enter(item.task.steps[index], index, 'task', value);
+    ui.click('[data-action=check]');
+    assert.match(ui.find('.feedback').textContent, cue);
+    assert.equal(ui.state().attempts['learn:' + item.task.id].solved[index], false);
+  }
+  miss(0, 17, /меньше 248/);
+  miss(0, 17, /заполни пропуски/i);
+  miss(0, 405, /Единицы записаны верно/);
+  miss(0, 315, /Сколько сотен/);
+  assert.doesNotMatch(ui.find('.feedback').textContent, /415|320/);
+  ui.check(item.task.steps[0], 0);
+  miss(1, 315, /вычел 100/);
+  assert.equal(ui.state().attempts['learn:' + item.task.id].solved[0], true);
+  ui.check(item.task.steps[1], 1);
+  await ui.task(item, 'solo');
+  ui.enter(item.task.steps[1], 1, 'task', 315);
+  ui.click('[data-action=check]');
+  assert.doesNotMatch(ui.find('.feedback').textContent, /вычел 100|единиц|десятков/);
+  ui.assertClean();
+});

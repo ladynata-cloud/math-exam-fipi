@@ -17,6 +17,27 @@ if(state.practiceEdition!==2&&!active){
  state.attemptSchema=2;
 }
 function task(){return T.task(U.calc,state.seed,state.practiceEdition!==2);}
+// Shared, local assets run in order. Resolve against this script so that a
+// mirrored site under a path (or file://) works without a network dependency.
+const diagramBase=new URL('../../geometry-course/assets/',document.currentScript?.src||document.baseURI);
+for(const file of ['proof-diagrams.js','task-diagrams.js','atlas-practice-diagrams.js']){
+ const script=document.createElement('script');
+ script.async=false;
+ script.src=new URL(file,diagramBase).href;
+ if(file==='atlas-practice-diagrams.js')script.onload=()=>{
+  // The learner may already have switched tasks or started typing.
+  const slot=root.querySelector('[data-pending-figure]');
+  if(slot&&window.AtlasPracticeDiagrams)slot.outerHTML=practiceFigure(task());
+ };
+ document.head.appendChild(script);
+}
+function practiceFigure(t){
+ if(t.meta?.topicSvg)return t.meta.topicSvg;
+ if(hasMidlineDiagram)return midlineDiagram(false,0,true);
+ const step=state.stage===3?state.taskStep:
+  state.solved||state.fullSolution?t.steps.length:state.helpExplained.includes(0)?1:0;
+ return window.AtlasPracticeDiagrams?.figure(U,t,step)??'<div data-pending-figure></div>';
+}
 function shuffle(a,s=state.seed){return a.map((v,i)=>({v,key:Math.sin((i+1)*19.17+s*2.39)})).sort((a,b)=>a.key-b.key).map(x=>x.v);}
 function nav(){document.querySelector('.stage-nav').innerHTML=labels.map((l,i)=>'<button data-stage="'+i+'" class="'+(i===state.stage?'on':'')+'"'+(i===state.stage?' aria-current="step"':'')+'>'+String(i+1).padStart(2,'0')+' '+l+'</button>').join('');}
 function footer(){return '<div class="stage-footer">'+(state.stage?'<button data-action="prev">← '+labels[state.stage-1]+'</button>':'<a href="../index.html">Все темы</a>')+(state.stage<5?'<button class="primary" data-action="next">'+labels[state.stage+1]+' →</button>':'<button class="primary" data-action="finish">Завершить занятие</button>')+'</div>';}
@@ -112,8 +133,8 @@ else if(state.stage===0&&U.topicQuestion){
 else if(state.stage===0){h+='<h2>Что будем понимать</h2><p class="law">'+E(U.idea)+'</p><div class="callout"><strong>Связь с тем, что уже известно</strong><p>'+E(U.bridge)+'</p></div><h3>Найди слабое место в утверждении</h3><p>«'+E(U.trap)+'»</p><label>Какое условие пропущено? Придумай пример или контрпример.<textarea id="diagnosis" placeholder="Например: это сработает только если…">'+E(state.diagnosis||'')+'</textarea></label><button data-action="diagnosis">Сравнить с объяснением</button><div id="diagnosis-feedback" role="status"></div><div id="extra-model"></div>';}
 if(state.stage===1){h+='<h2>Измени фигуру своими руками</h2><p>'+E(C.investigation)+'</p><div id="geo-board"></div><label>Моя догадка: что сохраняется и почему?<textarea id="observation" placeholder="Я изменил(а)… При этом… Думаю, причина в том, что…">'+E(state.observation)+'</textarea></label><p class="muted">Числа на экране округлены. Проверка построения опирается на его связи, а для общего вывода понадобится доказательство.</p><div id="extra-model"></div>';}
 if(state.stage===2)h=proofUI();
-if(state.stage===3){const t=task(),i=state.taskStep;h+='<h2>Решение с опорой</h2><p class="task-question">'+E(t.question)+'</p>'+midlineDiagram(false,0,true)+'<ol class="proof-list">'+t.steps.slice(0,i).map(s=>'<li><strong>'+E(s.question)+' '+E(T.format(s.answer))+'</strong><small>'+E(s.reason)+'</small></li>').join('')+'</ol>';if(i<t.steps.length)h+='<div class="callout"><strong>Шаг '+(i+1)+' из '+t.steps.length+'</strong><p>'+E(t.steps[i].question)+'</p></div>'+answerUI('guided')+'<div id="guided-advice">'+adviceUI()+'</div><button data-action="hint">Показать смысл шага</button><div id="hint-box">'+(state.guidedHintSteps.includes(i)?'<div class="callout">'+E(t.steps[i].reason)+'</div>':'')+'</div>';else h+='<div class="callout"><strong>Разбор завершён.</strong><p>Ответ: '+E(T.format(t.answer))+'. Теперь попробуй новый вариант без подсказок.</p></div><button data-action="independent-start" class="primary">Перейти к новому варианту</button>';}
-if(state.stage===4){const t=task();h+='<h2>Попробуй самостоятельно</h2><p class="task-question">'+E(t.question)+'</p>'+midlineDiagram(false,0,true)+answerUI('independent')+'<div id="independent-support">'+independentSupport()+'</div>';}
+if(state.stage===3){const t=task(),i=state.taskStep;h+='<h2>Решение с опорой</h2><p class="task-question">'+E(t.question)+'</p>'+practiceFigure(t)+'<ol class="proof-list">'+t.steps.slice(0,i).map(s=>'<li><strong>'+E(s.question)+' '+E(T.format(s.answer))+'</strong><small>'+E(s.reason)+'</small></li>').join('')+'</ol>';if(i<t.steps.length)h+='<div class="callout"><strong>Шаг '+(i+1)+' из '+t.steps.length+'</strong><p>'+E(t.steps[i].question)+'</p></div>'+answerUI('guided')+'<div id="guided-advice">'+adviceUI()+'</div><button data-action="hint">Показать смысл шага</button><div id="hint-box">'+(state.guidedHintSteps.includes(i)?'<div class="callout">'+E(t.steps[i].hint||t.steps[i].reason)+'</div>':'')+'</div>';else h+='<div class="callout"><strong>Разбор завершён.</strong><p>Ответ: '+E(T.format(t.answer))+'. Теперь попробуй новый вариант без подсказок.</p></div><button data-action="independent-start" class="primary">Перейти к новому варианту</button>';}
+if(state.stage===4){const t=task();h+='<h2>Попробуй самостоятельно</h2><p class="task-question">'+E(t.question)+'</p>'+practiceFigure(t)+answerUI('independent')+'<div id="independent-support">'+independentSupport()+'</div>';}
 if(state.stage===5)h+='<h2>Теперь объясни сам</h2><p><strong>Задача для письменного доказательства:</strong> '+E(P.given)+' '+E(P.goal)+'</p>'+midlineDiagram(true,0)+'<label>Моё доказательство<textarea id="written" rows="10" placeholder="Дано… Нужно доказать… Проведём… Это полезно, потому что… По… получаем… Следовательно…">'+E(state.written)+'</textarea></label><div class="rubric"><label><input type="checkbox"> Я отделил(а) условие от того, что нужно доказать.</label><label><input type="checkbox"> Объяснил(а) назначение дополнительного построения, если использовал(а) его.</label><label><input type="checkbox"> У каждого перехода есть основание; нет ссылки «видно на рисунке».</label><label><input type="checkbox"> Проверил(а) особые случаи и не использовал(а) вывод в качестве предпосылки.</label></div><p class="muted">Эти отметки — самопроверка. Система сохраняет текст для учителя и не выдаёт его за автоматически проверенное доказательство.</p><button data-action="download">Скачать работу и прогресс</button>';
 if(state.previousEdition){
  const old=state.previousEdition;
@@ -181,7 +202,11 @@ root.addEventListener('submit',e=>{
   state.guidedDraft=a;state.lastCheckMode='guided';state.lastCheck=ok?'correct':'wrong';
   if(ok){state.taskStep++;state.guidedDraft='';state.lastCheck='';state.errorAdvice='';state.lastWrong='';if(state.taskStep===t.steps.length)state.guided=true;save('solved');render();}
   else{state.mistakes++;state.lastWrong=a;state.guidedErrorStep=state.taskStep;save('attempt');refreshAnswer();}
- }else{state.draft=a;GeoStore.recordAnswer(state,ok);if(!ok)state.lastWrong=a;save(ok?'solved':'attempt');refreshAnswer();}
+ }else{state.draft=a;GeoStore.recordAnswer(state,ok);if(!ok)state.lastWrong=a;save(ok?'solved':'attempt');refreshAnswer();
+  if(ok){
+   const current=root.querySelector('figure[data-figure-kind="practice"]');
+   if(current&&window.AtlasPracticeDiagrams)current.outerHTML=practiceFigure(t);
+  }}
 });
 root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-help-explain')){const i=+b.dataset.helpExplain;if(i<state.helpRevealed&&!state.helpExplained.includes(i)){state.helpExplained.push(i);markHelp('step_explanation');render();root.querySelector('[data-help-step="'+i+'"]')?.focus();}return;}if(b.dataset.proof){const s=P.steps.find(s=>s.id===b.dataset.proof),done=new Set(state.proofDone),f=document.getElementById('proof-feedback');if(!s.depends.every(x=>done.has(x))){f.textContent='Этот вывод появится позже. Сначала установи факт, на который он опирается.';f.className='feedback error';save('proof_order_error');return;}pending=s;if(areaProof)areaProof.preview(root,s.id);const candidates=shuffle([{text:s.reason,ok:true},{text:'Это следует из того утверждения, которое мы сейчас должны доказать.',ok:false},{text:'Я измерил(а) линии или углы на одном чертеже и получил(а) подходящее число.',ok:false}],state.seed+state.proofDone.length);document.getElementById('reason').innerHTML='<div class="reason-panel">'+midlineDiagram(true,P.steps.indexOf(s)+1)+'<strong>'+E(s.text)+'</strong><label>Какое основание разрешает этот переход?<select id="reason-choice"><option value="">Выбери основание</option>'+candidates.map((r,i)=>'<option value="'+(r.ok?'yes':'no'+i)+'">'+E(r.text)+'</option>').join('')+'</select></label><button data-action="reason-check" class="primary">Обосновать переход</button></div>';return;}
 const a=b.dataset.action;
@@ -190,7 +215,7 @@ if(a==='diagnosis'){const text=document.getElementById('diagnosis').value.trim()
 if(a==='proof-trap'){document.getElementById('proof-feedback').textContent='Один чертёж показывает только один случай. Нужны условия, определение, аксиома или уже доказанная теорема. Измерение с округлением также не устанавливает точного равенства.';save('proof_trap');}
 if(a==='reason-check'&&pending){const v=document.getElementById('reason-choice').value,f=document.getElementById('proof-feedback');if(v==='yes'){state.proofDone.push(pending.id);state.proof=state.proofDone.length===P.steps.length;save('proof_step');render();}else{f.className='feedback error';f.textContent=v?'Это создаёт круг в рассуждении или подменяет доказательство наблюдением. Выбери уже установленное основание.':'Выбери основание перехода.';save('proof_reason_error');}}
 if(a==='proof-reset'){state.proofDone=[];save();render();}
-if(a==='hint'){const i=state.taskStep;if(!state.guidedHintSteps.includes(i)){state.guidedHintSteps.push(i);markHelp('hint');}document.getElementById('hint-box').innerHTML='<div class="callout">'+E(task().steps[i].reason)+'</div>';}
+if(a==='hint'){const i=state.taskStep,step=task().steps[i];if(!state.guidedHintSteps.includes(i)){state.guidedHintSteps.push(i);markHelp('hint');}document.getElementById('hint-box').innerHTML='<div class="callout">'+E(step.hint||step.reason)+'</div>';}
 if(a==='error-advice'&&currentCheck()==='wrong'){
  const t=task(),index=state.stage===3?state.taskStep:null,advice=T.practiceAdvice(U.calc,t,state.lastWrong,index);
  state.errorAdvice=advice?.message||'Сопоставь свой ответ с первым вопросом разбора: '+t.steps[index===null?0:index].question;

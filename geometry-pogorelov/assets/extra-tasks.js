@@ -192,7 +192,87 @@ function logicTask(seed){
   {question:'Вернись к исходному вопросу. Какой ответ следует из проверки?',answer:yes?'да':'нет',reason:why}
  ]};
 }
+// Each card keeps its own givens, checking steps, and the matching diagram.
+function elementaryPractice(kind,seed){
+ const [a,b,c]=['ABC','BCA','CAB','KMN','MNK','NKM'][Math.floor(seed/4)%6];
+ const n=seed%4;
+ const path=d=>'<path d="'+d+'" fill="none" stroke="#146b65" stroke-width="2.3"/>';
+ const text=(x,y,s)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="#133650" font-size="16">'+s+'</text>';
+ function problem(question,answer,steps,tip,shape,labels){
+  const svg='<svg role="img" aria-label="Данные задачи" viewBox="0 0 300 180" style="display:block;width:100%;max-width:350px;margin:auto">'+shape+labels+'</svg>';
+  return {question,answer,steps:steps.map(([question,answer,reason,hint=tip])=>({question,answer,reason,hint})),tip,meta:{topicSvg:svg,skill:kind}};
+ }
+ if(kind==='line-axiom'){
+  const point=(x,y,s)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#146b65"/>'+text(x,y-11,s);
+  const two=point(57,114,a)+point(244,114,b);
+  if(n===0)return problem('Точки '+a+', '+b+' и '+c+' не лежат на одной прямой. Сколько разных прямых проходит хотя бы через две из них?',3,[
+    ['Совпадают ли прямые '+a+b+' и '+b+a+'? Ответь «да» или «нет».','да','Обе проходят через одни и те же две различные точки.','Проведи прямую, затем поменяй буквы местами. Изменилось ли её положение?'],
+    ['Посчитай пары точек без повторов.',3,'Пары '+a+b+', '+a+c+' и '+b+c+' дают разные прямые, так как три точки не лежат на одной прямой.']
+   ],'Составь пары точек. Меняется ли прямая, когда названия двух точек меняют местами?','',two+point(134,49,c));
+  if(n===1)return problem('Даны две различные точки '+a+' и '+b+'. Сколько прямых можно провести через обе?',1,[
+    ['Сколько различных точек отмечено?',2,'У точек разные положения на плоскости.','Посчитай отдельные отметки на рисунке.'],
+    ['Сколько разных прямых проходит сразу через них?',1,'Две различные точки однозначно задают прямую.']
+   ],'Проведи прямую через обе точки. Попробуй повернуть её вокруг '+a+'. Что произойдёт с '+b+'?','',two);
+  if(n===2)return problem('Точки '+a+' и '+b+' совпали. Задают ли они единственную прямую? Ответь «да» или «нет».','нет',[
+    ['Сколько разных положений отмечено на плоскости?',1,'Обе буквы стоят у одного и того же места.','Мысленно убери буквы. Сколько отметок осталось?'],
+    ['Можно ли однозначно выбрать направление прямой? Ответь «да» или «нет».','нет','Через одну точку проходят прямые разных направлений.']
+   ],'Посчитай положения точек, затем попробуй провести через отметку горизонтальную и вертикальную прямые.','',point(150,90,a+' = '+b));
+  return problem('Различные точки '+a+', '+b+' и '+c+' лежат на одной прямой. Сколько разных прямых среди '+a+b+', '+a+c+' и '+b+c+'?',1,[
+    ['Лежит ли '+c+' на прямой '+a+b+'? Ответь «да» или «нет».','да','Все три точки лежат на ней по условию.','Приложи линейку к двум крайним точкам. Где оказалась третья?'],
+    ['Сколько различных прямых названо?',1,'Через каждую пару проходит только одна прямая. Все три названия обозначают одну и ту же прямую.']
+   ],'Проследи прямую от '+a+' через '+c+' к '+b+'. Приходится ли менять направление?',path('M18 114H282'),two+point(153,114,c));
+ }
+ if(kind==='cevian-test'){
+  const role=['биссектриса','высота','медиана','высота'][n];
+  const mark=['∠'+a+c+'D = ∠D'+c+b, c+'D ⟂ '+a+b,a+'D = D'+b,c+'D ⟂ '+a+b][n];
+  const tests=[a+'D = D'+b,c+'D ⟂ '+a+b,'∠'+a+c+'D = ∠D'+c+b];
+  if(n%2)tests.reverse();
+  if(n===3)tests.push(tests.shift());
+  const tip=['Для биссектрисы сравни два угла с вершиной '+c+'.','Проверь угол при D между проведённой линией и стороной '+a+b+'.','Проверь, как D делит сторону '+a+b+'.','Отметь, к какой стороне опущена высота. Как она должна пересекать эту сторону?'][n];
+  const position=tests.indexOf(mark)+1;
+  const given=n===3?'В треугольнике '+a+b+c+' точка D на продолжении стороны '+a+b+' за точку '+a+'. ':'Точка D на стороне '+a+b+' треугольника '+a+b+c+'. ';
+  const drawing=n===3?path('M94 143L35 28 260 143Z M35 28V143H94'):path('M40 143L92 28 260 143Z M92 28L158 143');
+  const names=n===3?text(94,161,a)+text(267,160,b)+text(35,19,c)+text(35,161,'D')+text(48,133,'?'):text(33,160,a)+text(267,160,b)+text(92,19,c)+text(158,161,'D')+text(147,114,'?');
+  return problem(given+'Ученик предполагает, что '+c+'D — '+role+'. Что проверить по определению? '+tests.map((t,i)=>(i+1)+') '+t).join('. ')+'. Введи номер.',position,[
+   ['Нужно ли по этому определению сравнивать длины '+a+'D и D'+b+'? Ответь «да» или «нет».',n===2?'да':'нет','Две части стороны сравнивают, когда проверяют, является ли точка D серединой.','Для какого отрезка важна середина противоположной стороны?'],
+   ['Укажи номер нужной проверки.',position,'По определению проверяем, верно ли, что '+mark+'.']
+  ],tip,drawing,names);
+ }
+ const triangle=path('M54 144L150 28 246 144Z');
+ const letters=text(43,157,a)+text(258,157,b)+text(150,19,c);
+ const marks=path('M96 81l12 10 M192 91l12 -10');
+ if(kind==='iso-base'){
+  const side=7+seed%9;
+  const given='В треугольнике '+a+b+c+' стороны '+a+c+' и '+b+c+' равны '+side+' см, а третья сторона длиннее. ';
+  const tip='Найди общую вершину двух сторон с одинаковыми штрихами. Подумай, где относительно неё основание.';
+  const seekingBase=n%2===0;
+  const question=given+(seekingBase?'Какая сторона служит основанием? Укажи две буквы.':'В какой вершине сходятся боковые стороны? Назови букву.');
+  const result=seekingBase?a+b:c;
+  const t=problem(question,result,[
+   ['Сколько сторон с одинаковыми штрихами?',2,'Штрихи отмечают две равные боковые стороны.','Обойди треугольник по контуру. Где встретился тот же знак?'],
+   [seekingBase?'Назови сторону напротив общей вершины.':'Назови общую букву в обозначениях боковых сторон.',result,seekingBase?'Основание лежит напротив вершины '+c+'.':'Обозначения '+a+c+' и '+b+c+' содержат общую букву '+c+'.']
+  ],tip,triangle+marks,letters+text(80,82,side)+text(220,82,side));
+  const spellings=[result,...(seekingBase?[b+a]:[])];
+  const ru={A:'А',B:'В',C:'С',K:'К',M:'М',N:'N'};
+  const variants=spellings.flatMap(word=>[word,[...word].map(ch=>ru[ch]).join('')]);
+  t.accepted=t.steps[1].accepted=variants;
+  return t;
+ }
+ // Show the hypothesis of the first theorem only.
+ const angles=path('M76 144a22 22 0 0 0 -7.98 -16.95 M224 144a22 22 0 0 1 7.98 -16.95');
+ const sideFact=a+c+' = '+b+c,angleFact='∠'+a+' = ∠'+b;
+ const reverse=n===0||n===2;
+ const first=n<2?sideFact:angleFact,second=n<2?angleFact:sideFact;
+ const claim='Если '+first+', то '+second;
+ const proposed=reverse?'Если '+second+', то '+first:'Если '+first+', то ∠'+a+' + ∠'+b+' + ∠'+c+' = 180°';
+ return problem('Дана теорема «'+claim+'». Является ли утверждение «'+proposed+'» обратным к ней? Ответь «да» или «нет».',reverse?'да':'нет',[
+  ['Должно ли условие обратной теоремы начинаться с равенства '+(n<2?'углов':'сторон')+'? Ответь «да» или «нет».','да','Заключение исходной теоремы становится условием обратной.','Найди заключение исходной теоремы. Равенство каких величин в нём записано?'],
+  ['В предложенном утверждении условие и вывод поменялись местами? Ответь «да» или «нет».',reverse?'да':'нет','Сравни часть после слова «если» со старым выводом. Проверь и обратный переход.']
+ ],'Выдели в первой фразе часть после «то». Найди, что написано после «если» во второй фразе.',triangle+(n<2?marks:angles),letters);
+}
+
 function practice(kind,seed,legacy=false){
+ if(['line-axiom', 'iso-base', 'converse-choice', 'cevian-test'].includes(kind))return elementaryPractice(kind,seed);
  if(legacy)return make(kind,seed);
  if(kind==='logic')return logicTask(seed);
  const step=(question,answer,reason)=>({question,answer,reason});
@@ -251,10 +331,17 @@ function checkTask(t,value,index=null){
    }
   }
  }
- const correct=GeoTasks.equalTask?GeoTasks.equalTask(t,raw,index):GeoTasks.equal(raw,expected);
+ const correct=GeoTasks.equalTask?GeoTasks.equalTask(t,raw,index):GeoTasks.equal(raw,expected)||target.accepted?.some(answer=>GeoTasks.equal(raw,answer));
  return {status:correct?'correct':'wrong'};
 }
 function practiceAdvice(kind,t,value,index=null){
+ if(t.meta?.skill===kind&&t.tip){
+  if(checkTask(t,value,index).status!=='wrong')return null;
+  const end=index===null||index===t.steps.length-1;
+  if(end&&kind==='line-axiom'&&t.answer==='нет')return {code:'coincident-points',message:'Букв две. Сколько разных мест на плоскости они обозначают? Попробуй провести через отметку прямые разных направлений.'};
+  const message=end?t.tip:t.steps[index].hint;
+  return {code:kind,message};
+ }
  const known=GeoTasks.diagnose?.(kind,t,value,index);
  if(known)return known;
  const end=index===null||index===t.steps.length-1;

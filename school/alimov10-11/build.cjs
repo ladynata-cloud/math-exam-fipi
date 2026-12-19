@@ -108,6 +108,27 @@ const computationSkills={
 };
 const lessons=rows.map(([no,page,title,meaning,method,example])=>{const n=+no,c=chapters.find(c=>n>=c.topics[0]&&n<=c.topics[1]),id='p'+String(n).padStart(2,'0');const tasks=[0,1,2].map(j=>({...make(n,j),skills:computationSkills[n]||[],...(finalStepTopics.has(n)||(n===34&&j>0)?{lastStepIsFinal:true}:{}),id:id+'-a'+(j+1),title:['Разбираемся','Закрепляем','Проверяем себя'][j]}));return {id,order:n,title,page:+page,chapter:c.title,sourceRange:'выбранные разборы',advanced:[10,30,37,43,53,59].includes(n),model:modelFor(n),skills:computationSkills[n]||[],goals:[meaning],theory:[{title:'Смысл',text:meaning},{title:'Как действовать',text:method},{title:'Пример и важное ограничение',text:example}],tasks};});
 if(fs.existsSync(path.join(__dirname,'textbook.json'))){for(const item of JSON.parse(fs.readFileSync(path.join(__dirname,'textbook.json'),'utf8'))){const l=lessons[item.topic-1];l.tasks.push({...item.task,id:l.id+'-book-'+l.tasks.length});}}
+// The collection originally supplied the same two fraction drills for every source problem.
+const bookSkills = {
+  'p01-book-3':['fraction-reduce'], 'p69-book-3':['fraction-multiply']
+};
+const logHints = {
+  'p15-book-3':'Начни с единицы и удваивай её до 16. Считай удвоения.',
+  'p15-book-4':'Раздели 64 на 2 несколько раз, пока не получишь 1. Сколько делений понадобилось?',
+  'p15-book-5':'Сколько множителей 2 нужно, чтобы получить само основание?',
+  'p15-book-6':'Раздели степень двойки на такую же степень. Что произойдёт с показателем при делении?',
+  'p15-book-7':'Какая степень двойки обратна числу 2?',
+  'p15-book-8':'Запиши 8 как степень двойки. Как изменится показатель при переходе к обратному числу?',
+  'p15-book-9':'При возведении корня в квадрат показатель удваивается. Как получить в итоге первую степень двойки?',
+  'p15-book-10':'Запиши корень четвёртой степени как степень двойки. Затем учти, что корень стоит в знаменателе.'
+};
+for (const lesson of lessons) {
+  for (const t of lesson.tasks.slice(3)) {
+    t.skills = bookSkills[t.id] || [];
+    if (logHints[t.id]) t.steps[1].hint = logHints[t.id];
+  }
+}
+require('./transfer.cjs')(lessons, task, step);
 const guide = require('./hints.cjs');
 for (const lesson of lessons) lesson.tasks.slice(0,3).forEach((task,index) => guide(lesson.order,index,task));
 const sourceMap={edition:'Алимов и др., Алгебра и начала математического анализа. 10–11 классы, 2016',pdfPageOffset:3,chapters,sections:lessons.map(l=>({id:l.order,title:l.title,printedPage:l.page,kind:l.order<=73?'topic':'appendix'}))};

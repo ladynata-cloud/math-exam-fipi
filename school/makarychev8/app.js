@@ -265,6 +265,15 @@ function substitutionCheck(raw,coefficients){
  return 'Подставь x = '+M.answer(x)+' в уравнение с нулём справа. Слева получается '+residual+'. Проверь знаки и деление всего числителя на 2a.';
 }
 function feedbackFor(value,q){
+ if(q.id==='p01-t01'){
+  if(M.equal(value,'2'))return 'Числитель 3 − 1 найден верно. На какое число его нужно разделить?';
+  if(M.equal(value,'3/4'))return 'Сравни дробь 3/4 с условием. Что нужно вычесть из 3 над чертой?';
+  if(M.equal(value,'-1/4'))return 'Проверь подстановку. Какое число стоит вместо y перед вычитанием единицы?';
+  return 'Подставь 3 вместо y над чертой. Запиши сначала числитель, затем раздели его на 4.';
+ }
+ if(active?.task?.id==='p01-t01'&&active.task.steps.includes(q)){
+  return ['Замени y числом 3. Сколько останется, если убрать единицу?', 'Посмотри под дробную черту. Меняется ли это число при подстановке?', 'На какое общее число можно разделить и 2, и 4?'][active.task.steps.indexOf(q)];
+ }
  if(q.graph?.type==='source-function-features'){
   const g=q.graph,C=window.MakarychevCheck,r=C.axisRanges(C.systemInput(value,g.variable));
   const includes=x=>r?.some(row=>(x>row.min||x===row.min&&!row.leftOpen)&&(x<row.max||x===row.max&&!row.rightOpen));

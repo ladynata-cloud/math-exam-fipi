@@ -532,9 +532,10 @@
       "sourceSha": "d2ebbf7daee1b688dff3ffad9587094c398d2b5b"
     },
     "equations/index.html": {
-      "beforeSha256": "4a48e546aad426c305691a297de62227e4a95a44ff1fa7975f27f3a7244659bf",
-      "afterSha256": "47399e548333733b45702970a7fc8b74e40c0285164dfefc414463295dd25d80",
-      "placement": "before-head-close"
+      "beforeSha256": "03ca132760968fdb7c8fe18b8d8c6361fa106d07c7e48d7e4137d3cc37b5a7d6",
+      "afterSha256": "907f5779eaf4dbd90a10369f4f33c2a957b3d4d09257721450afdc53304c3e54",
+      "placement": "before-head-close",
+      "sourceSha": "758a83888ffca047f9d2e9cc30e7ae12eec955e9"
     },
     "geometry-course/atlas/angle-locus.html": {
       "beforeSha256": "825613b4b36017e9e358d3993a1ee0a93e060e95b8ced27b808257b7ed1eb688",
@@ -1381,9 +1382,10 @@
       "placement": "before-head-close"
     },
     "geometry-merzlyak/atlas/merzlyak-base-7-10.html": {
-      "beforeSha256": "56b64f2797d8fbeb6c114ecd17e683cc894a9af8b2da4f3b627d58f1290388ed",
-      "afterSha256": "ef2f14f1f865c03ef5f44aa001ecb9f2bcbfcad7ae54019a1198c247e6c7cc91",
-      "placement": "before-head-close"
+      "beforeSha256": "748d9d76f805ca01ecf9fb899928cb91974a9ae6822d0f3c432af4a32dbe06d1",
+      "afterSha256": "f248248f50d5f07296dd092cf808f7116753bdb7d1bd8a63fbb67c6ac923832f",
+      "placement": "before-head-close",
+      "sourceSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351"
     },
     "geometry-merzlyak/atlas/merzlyak-base-7-11.html": {
       "beforeSha256": "c7561987c9222b2253c3d22aaffd6af0d5b0384aeee21ce0602891bec791b6eb",
@@ -1476,9 +1478,10 @@
       "placement": "before-head-close"
     },
     "geometry-merzlyak/atlas/merzlyak-base-7-7.html": {
-      "beforeSha256": "3c974a0cd806cd94f4379c40920fe964f904858642f2467c355d404843eab087",
-      "afterSha256": "52c7a9885fed8bea2f4b02fadb2ce3634c5040b589f7af3506e55037835e5463",
-      "placement": "before-head-close"
+      "beforeSha256": "e1046f6ad86c16270efd3953fbdccdf5e561bb7833391e90e3c1b3427dfa74df",
+      "afterSha256": "4ec8d770aa20a68916184fdc812dd488f62e0e22471218c6aca88d886c50fee7",
+      "placement": "before-head-close",
+      "sourceSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351"
     },
     "geometry-merzlyak/atlas/merzlyak-base-7-8.html": {
       "beforeSha256": "5271eca354ae4bcdf4beb6d41dc089dbf551746d1034053201200e4ba0ba837b",
@@ -1486,9 +1489,10 @@
       "placement": "before-head-close"
     },
     "geometry-merzlyak/atlas/merzlyak-base-7-9.html": {
-      "beforeSha256": "02be736df1625859e5d18ecad9e413fc4e239cf7abb0681ad088fbfe07532e7a",
-      "afterSha256": "af2f6a7e6af475d8c4da9973b1067bbeb2e575fcc25aa08f7e8a0cdf6c8f53e0",
-      "placement": "before-head-close"
+      "beforeSha256": "d3411958ed6e5a70dc7bd61b6c4e7dad0821afa20a784e40a13a82afa1886f82",
+      "afterSha256": "8b0e5f2029003a8a5949aa5c76e59916f224437f30bbbb11bb90ea5f61cd913e",
+      "placement": "before-head-close",
+      "sourceSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351"
     },
     "geometry-merzlyak/atlas/merzlyak-base-8-1.html": {
       "beforeSha256": "2fe980c5a105320bb5a0587c8e7a869c65eefd51453f5bd2281f07652bd1497b",
@@ -1717,14 +1721,16 @@
       "placement": "before-head-close"
     },
     "geometry-merzlyak/index.html": {
-      "beforeSha256": "9230edd546339ef86aef9bb9043825acbc9bf0d67b5cf671c6192797af966f3e",
-      "afterSha256": "ac499f8b267a5542a22ece380aa9fe6f2c027d4752d8ce9fd8270db0b3478e0c",
-      "placement": "before-head-close"
+      "beforeSha256": "3cb8324dbe59899a99f074080b2f234336f03ca7b82bc4c9563df8dc1e3ec1a6",
+      "afterSha256": "2f1282d4f49452a98aa11fa583b738b3dea2ecdeaf925536a52ea769b5d735b0",
+      "placement": "before-head-close",
+      "sourceSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351"
     },
     "geometry-pogorelov/atlas/pogorelov-base-7-1.html": {
-      "beforeSha256": "9c093b8ea3a0ee587b606e557a5d7b7e8a06c80189868a80b211f59d4f146b50",
-      "afterSha256": "4dcf88c66efaba38dd7ad4076a6a10314c0ade75df2a796c82c4bd42bf827351",
-      "placement": "before-head-close"
+      "beforeSha256": "a8b3cafe0ad21bf37e4fe9cd221b7ec188f84ca9c1c13494e13b9cc3a8eb3e92",
+      "afterSha256": "4873df95e9cf37e8825dded4c0dbdd857f11f296a2b224fa1d6b5107fce4b016",
+      "placement": "before-head-close",
+      "sourceSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351"
     },
     "geometry-pogorelov/atlas/pogorelov-base-7-11.html": {
       "beforeSha256": "c7201befb2a9d466f6ae895fb32f23e4baabe6339d9ca6cb6c9818ea686da000",
@@ -1767,19 +1773,22 @@
       "placement": "before-head-close"
     },
     "geometry-pogorelov/atlas/pogorelov-base-7-23.html": {
-      "beforeSha256": "ebc6c5e5a61bfefc6c280151c84b4c7ae73310b4e34ecc5e95f4a1dbd2757e69",
-      "afterSha256": "e197b60d240350bed727e28b017f268dd1f7f93e9d17b424a4fdee3157168901",
-      "placement": "before-head-close"
+      "beforeSha256": "9f7ee0fd79e886ba7845dcd6ee8bd5dfa205df18068c2fd9a190d69486169472",
+      "afterSha256": "96b3aabfda2e0047e14ced8ffc378a343cc51cfc74ef4f1344fceaedf128a6a6",
+      "placement": "before-head-close",
+      "sourceSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351"
     },
     "geometry-pogorelov/atlas/pogorelov-base-7-24.html": {
-      "beforeSha256": "f4ec61f111231730cac62098cc982ef61362959e25557686e94c8a04f25633b7",
-      "afterSha256": "bde942b9ad1da422ccb9eded32257137176ef8318c0b2e5394607943f5d2a05a",
-      "placement": "before-head-close"
+      "beforeSha256": "cbd57586da53541290b89f9ca80f6e3ed62c6b686a2436cc768a6be2ee418951",
+      "afterSha256": "0b835ed1ac7742047af26df73f8cff639758c5e89ce7cc11379519f551a115b2",
+      "placement": "before-head-close",
+      "sourceSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351"
     },
     "geometry-pogorelov/atlas/pogorelov-base-7-25.html": {
-      "beforeSha256": "2d6a8369333cdfa4cb87d99de3488a5f30a87eaec7668aa54afd5dd24f6bfc9b",
-      "afterSha256": "65b722571119074e49ce89232a12df1e7ef740fa0deb197d2b99816fdc86cf1c",
-      "placement": "before-head-close"
+      "beforeSha256": "eebf793eac5ef3f6a6b26ab7eb28b431e3a2cc7056800572724f716a525cf276",
+      "afterSha256": "831d07aecb13668829d8e84d666c5641a67c41c90f178fc7324d971391b19b88",
+      "placement": "before-head-close",
+      "sourceSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351"
     },
     "geometry-pogorelov/atlas/pogorelov-base-7-27.html": {
       "beforeSha256": "fa0df082da87d0e46b0e589f4b772f6e47b539ff8f25ec5e789ebc76f0742a55",
@@ -2163,9 +2172,10 @@
       "placement": "before-head-close"
     },
     "geometry-pogorelov/index.html": {
-      "beforeSha256": "0dcc5bc607b98acab011d8188bb9a309787444f837f7f4975006b51073917e88",
-      "afterSha256": "98392bb8c41a2f1ecfd92f58613e15079b29480509b102a0ff60b1e41b30b70a",
-      "placement": "before-head-close"
+      "beforeSha256": "1e96b9497364aec80931167d2e66a171a38f6b2ac8c90187ce7932c1550f3a56",
+      "afterSha256": "8b912fb15495a526461981bcdd194b0dc7ad662eca4456bf4590ebb9fd6d3179",
+      "placement": "before-head-close",
+      "sourceSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351"
     },
     "geometry-pogorelov/textbook/index.html": {
       "beforeSha256": "756e3e9695b402483709a5703dbd4f1a0700035a68bab74e8e94a247bb447266",
@@ -2257,10 +2267,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "0c7a0eb3625a73861363c63f020f080cc650527ed23fb577a1b4e54a63ec91df",
-      "afterSha256": "22342801f50f90d2ad4ba4ff67bd2a6026443cf6fa1b7e00edfc24a7cd4883c3",
+      "beforeSha256": "a502cb78c576bca27102a7f519bf82d208439a750cbfbe169874f88d112b577e",
+      "afterSha256": "bf1ba79ff717115a65c5bb6076e7757bf4adac70e1c4463dbe87ab54288353ac",
       "placement": "before-head-close",
-      "sourceSha": "b822945e5f468f97d499144eb42c5ac9c4aae538"
+      "sourceSha": "efd6e978b8a8c6cfbbe6c1d629447ebdba0467eb"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -2269,10 +2279,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "school/makarychev7/index.html": {
-      "beforeSha256": "f8abc876250391635a6552ebc8b1039069fe27a5adc10c5f145cbe6cb0b3f480",
-      "afterSha256": "ded2bde3dce14150ea91ab6d7778dd1ecd7228f390e3a67a691244865a85fa8a",
+      "beforeSha256": "ac534af33517258a1c708364cc87e1f2360a2c2e66dae8d1ffa0e0516670ba4b",
+      "afterSha256": "e793b740dd64a901e8f7d64f90d252d536755a7fc1bf820144ef0e850cb27fab",
       "placement": "before-head-close",
-      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      "sourceSha": "34fa45e7c8f4df1d589619736a2226399c6abb5b"
     },
     "school/makarychev8/index.html": {
       "beforeSha256": "1688ae6a1c9316c7717b854a8193dae07c01dd3658216162a42766e3faf3f31a",
@@ -2334,10 +2344,10 @@
       "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "stereo-course/index.html": {
-      "beforeSha256": "77a6ebb14e5537b963088bc88385b279f3597842b7edecfb3e269da97ef847f2",
-      "afterSha256": "d47b39c30ea238f30ced956e30c5087b336d45b30364bac241aa744f2f193292",
+      "beforeSha256": "371bb8cfa31d70e692f4326cc4d3dd2dbf83ba8dc08713d74f75215ff376b9ca",
+      "afterSha256": "2654913d67278ecff4870e542fc18cfba9fd88f0a9b6c5984358b5443e3fd94e",
       "placement": "before-head-close",
-      "sourceSha": "8f0ac211f5d6fe92dba5f21468e43563a5d688ae"
+      "sourceSha": "758a83888ffca047f9d2e9cc30e7ae12eec955e9"
     },
     "stereo-course/merzlyak-10-base/index.html": {
       "beforeSha256": "29552fe1a3567ece066d23a4941592436905d806ee0881f127808095db0f5f09",
@@ -2461,9 +2471,10 @@
       "placement": "before-head-close"
     },
     "trainers/ege-baza/course/index.html": {
-      "beforeSha256": "05e2b1d5de7dc2044456f47dcd958e59b27bcf12a8dfccd3a496b0d0734bd4d5",
-      "afterSha256": "95226cb8e9908fdab9d35c2cab5e77610e384f5195b09dad1d3c55b63b54baea",
-      "placement": "before-head-close"
+      "beforeSha256": "b8d85d6031a558940f715a6cafcbe29ad562f9a2cbe774aa47389c363a089436",
+      "afterSha256": "6cba06de687f898c9bec72ade3becc6e00299cfc90349ce8f1fc4a59b4bb17ea",
+      "placement": "before-head-close",
+      "sourceSha": "758a83888ffca047f9d2e9cc30e7ae12eec955e9"
     },
     "trainers/ege-baza/data-course/index.html": {
       "beforeSha256": "b248b56aea2b1cecc96635848e4c96f59466aea4bcafbb51874ccaaae7b0f223",
@@ -3211,9 +3222,10 @@
       "sourceSha": "1141ab9a58b19d20c60d9cdf249b26691d4c856c"
     },
     "trainers/oge-task6-fractions.html": {
-      "beforeSha256": "39b0cb433507e6f4a411825516b766a9dde02296edf4ebfeb672b0acbec34ea4",
-      "afterSha256": "92c28b210123e6151fab96b6845ac8605e23ccee677d585a2a60e3acecb7e4cf",
-      "placement": "before-head-close"
+      "beforeSha256": "c0d02a067bb656c8d63ca1fa40517776fbb6b1c6a2f0795ece619bca5f0232b8",
+      "afterSha256": "d22ef7a10ff0c9542439dffbd7ab39b7ca098a0b3e6591c22b55e739d51e07af",
+      "placement": "before-head-close",
+      "sourceSha": "fb9ac4a1eee9110d43ce99f6ff710b66acce3a81"
     },
     "trainers/oge-task7-number-line.html": {
       "beforeSha256": "7c4a2788375da7da39d111cda59458268c995c4cba98b4364f378c816886ae07",
@@ -3226,10 +3238,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task9-equations.html": {
-      "beforeSha256": "2b91ea514ade0402c2a32287c083872aefe29403d39eece5c5722666626a1b51",
-      "afterSha256": "3edbd3652fbcbf69571066a5a577eb9c170d95981ec13a69449c059795132f12",
+      "beforeSha256": "49928102eeaa2d5a3823b91438c75dc0104cd49333533304ef5d02d2d62707c2",
+      "afterSha256": "d511d5b765e5d9e8ec5619e8ecd21b4432832301f36fa9b180f20072216ee1bc",
       "placement": "before-head-close",
-      "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
+      "sourceSha": "34fa45e7c8f4df1d589619736a2226399c6abb5b"
     },
     "trainers/oge13-inequalities-series.html": {
       "beforeSha256": "fc3dc9bdc70ceff201fdd546b4cb867285c2dba56ce933f92a57ca004244c85e",
@@ -3300,9 +3312,10 @@
       "placement": "before-head-close"
     },
     "trainers/trenazher-mcko-linejka-progress.html": {
-      "beforeSha256": "5da322f7b08bdd2bfcd343ee834304e0ddbbb5afce5cf80628e8ba5d17024ce5",
-      "afterSha256": "1906ed4631a43a1b6f47c15ace39d90307dc7c63fd8606feffdb87bcc0b2f6d1",
-      "placement": "before-head-close"
+      "beforeSha256": "d4c4325c4f65bff40c67d76fcce06c460dcc36c27f5505f557f1ebdee703dc49",
+      "afterSha256": "ef33db2828d66ac8559bb8da54b5aaab3616045f518b2d4edb33b102e861d54d",
+      "placement": "before-head-close",
+      "sourceSha": "273b425ccf5e2282b08afa6a0b1ccecdf819fc4b"
     },
     "trainers/turing-trainer-modular-v3.html": {
       "beforeSha256": "858c58f6987d8444d471c3d139d4736d43d98c62087aea86fb6652a9418be7ac",
@@ -3446,10 +3459,10 @@
       "sourceSha": "20f427594e805b6cce1328ff50869eb9a88fbeef"
     },
     "school/nelin/index.html": {
-      "beforeSha256": "b0b34b2b98cc4ab733cd1359b55594f72fde92188911607449568ab62e6ed4a7",
-      "afterSha256": "bb3f1c1eb0c0f1dbca620e8bff79f386ca4aa6493fe047764877032ae0570d35",
+      "beforeSha256": "63d94bebcc0a255a1e4ae910dedd58aa0414e011e8779b92c94b6b54584b106a",
+      "afterSha256": "4379c95e74bb0add830d22136a9185defaef09dae75536b3221316a78b2e1bb9",
       "placement": "before-head-close",
-      "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
+      "sourceSha": "758a83888ffca047f9d2e9cc30e7ae12eec955e9"
     },
     "trainers/college-vectors/index.html": {
       "beforeSha256": "cf876879781b1e052368e8d030dfe414a171c37129fecc1ba3462565ad00b312",
@@ -3470,22 +3483,22 @@
       "sourceSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e"
     },
     "stereo-course/merzlyak-10-advanced/index.html": {
-      "beforeSha256": "8b827fb8e98c5a1056029840ffdedf936fc845ac92c34126ad67ce561e389ec5",
-      "afterSha256": "26c025bbd710d2622bc9700e8b43701f7c6dd1e481c90568b4be14630effe64c",
+      "beforeSha256": "79736ec9a47a3b249d870a517fe3a85eeedf1bcbc89358a4e6f679c5cd455a26",
+      "afterSha256": "95b131543f1001cbafee25e6100dbc9a4efdb72159aa927ddf2e936470875772",
       "placement": "before-head-close",
-      "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      "sourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7"
     },
     "stereo-course/merzlyak-11-advanced/index.html": {
-      "beforeSha256": "528ab66cc21c6df8e51e9da252ea3da82aaf0cfed0806104fe6e0118be3a9f45",
-      "afterSha256": "600ef2e9501fac40e8af2ed885690d4bca5f4f04e730536a08f6c2e954ac3628",
+      "beforeSha256": "e892b4a7bb30babd6b358b41b5327020a37395ffd562ed46c9bdfa5dc352405a",
+      "afterSha256": "b5634f67d786d49b41978a454724846b5c1e6948126bae5fab8795b55c51450c",
       "placement": "before-head-close",
-      "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      "sourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7"
     },
     "stereo-course/merzlyak-11-base/index.html": {
-      "beforeSha256": "ea34c1309db94cb306bd6b8fe201c7af00fa731342e84660601675185900d2fe",
-      "afterSha256": "40eb79c03b0e4636994b3ef0bf8e3577c4a9fbd24de79bf55b0d39b4e6373c78",
+      "beforeSha256": "c3ad0194d46b52cc619aaa5b5d1512457482676d1ed0ea1f415d618eb7436eb2",
+      "afterSha256": "9edb228f1cf3588208b17e601cf81adaa3676af32f0162d37aebf3e8845d994e",
       "placement": "before-head-close",
-      "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      "sourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7"
     },
     "school/merzlyak/index.html": {
       "beforeSha256": "7f0b8ca84f40fb0bb039ce2dad000e86b64329e5e78b51f1f8748ab6d9014753",
@@ -9319,6 +9332,409 @@
         "placement": "before-head-close"
       },
       "reason": "Integrate reviewed practice and update the answer checkers in the MathExam release.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "273b425ccf5e2282b08afa6a0b1ccecdf819fc4b",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "trainers/oge-task6-fractions.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "39b0cb433507e6f4a411825516b766a9dde02296edf4ebfeb672b0acbec34ea4",
+        "afterSha256": "92c28b210123e6151fab96b6845ac8605e23ccee677d585a2a60e3acecb7e4cf",
+        "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "273b425ccf5e2282b08afa6a0b1ccecdf819fc4b",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "trainers/trenazher-mcko-linejka-progress.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "5da322f7b08bdd2bfcd343ee834304e0ddbbb5afce5cf80628e8ba5d17024ce5",
+        "afterSha256": "1906ed4631a43a1b6f47c15ace39d90307dc7c63fd8606feffdb87bcc0b2f6d1",
+        "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "273b425ccf5e2282b08afa6a0b1ccecdf819fc4b",
+      "sourceBaseSha": "822ae956e73b6e92e9b29d6a28c289074080a523",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "trainers/oge-task6-fractions.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c2ef28b93e6dfbe0cdf7584798761bebd675c216178008cfaa68e5c49afb8dd2",
+        "afterSha256": "6f3648a70d491fa7c8a8bf485ff0d053ffe34444b32f47562284d0b3fafaa757",
+        "placement": "before-head-close",
+        "sourceSha": "273b425ccf5e2282b08afa6a0b1ccecdf819fc4b"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "geometry-merzlyak/atlas/merzlyak-base-7-10.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "56b64f2797d8fbeb6c114ecd17e683cc894a9af8b2da4f3b627d58f1290388ed",
+        "afterSha256": "ef2f14f1f865c03ef5f44aa001ecb9f2bcbfcad7ae54019a1198c247e6c7cc91",
+        "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "geometry-merzlyak/atlas/merzlyak-base-7-7.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "3c974a0cd806cd94f4379c40920fe964f904858642f2467c355d404843eab087",
+        "afterSha256": "52c7a9885fed8bea2f4b02fadb2ce3634c5040b589f7af3506e55037835e5463",
+        "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "geometry-merzlyak/atlas/merzlyak-base-7-9.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "02be736df1625859e5d18ecad9e413fc4e239cf7abb0681ad088fbfe07532e7a",
+        "afterSha256": "af2f6a7e6af475d8c4da9973b1067bbeb2e575fcc25aa08f7e8a0cdf6c8f53e0",
+        "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "geometry-merzlyak/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "9230edd546339ef86aef9bb9043825acbc9bf0d67b5cf671c6192797af966f3e",
+        "afterSha256": "ac499f8b267a5542a22ece380aa9fe6f2c027d4752d8ce9fd8270db0b3478e0c",
+        "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "geometry-pogorelov/atlas/pogorelov-base-7-1.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "9c093b8ea3a0ee587b606e557a5d7b7e8a06c80189868a80b211f59d4f146b50",
+        "afterSha256": "4dcf88c66efaba38dd7ad4076a6a10314c0ade75df2a796c82c4bd42bf827351",
+        "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "geometry-pogorelov/atlas/pogorelov-base-7-23.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "ebc6c5e5a61bfefc6c280151c84b4c7ae73310b4e34ecc5e95f4a1dbd2757e69",
+        "afterSha256": "e197b60d240350bed727e28b017f268dd1f7f93e9d17b424a4fdee3157168901",
+        "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "geometry-pogorelov/atlas/pogorelov-base-7-24.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "f4ec61f111231730cac62098cc982ef61362959e25557686e94c8a04f25633b7",
+        "afterSha256": "bde942b9ad1da422ccb9eded32257137176ef8318c0b2e5394607943f5d2a05a",
+        "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "geometry-pogorelov/atlas/pogorelov-base-7-25.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "2d6a8369333cdfa4cb87d99de3488a5f30a87eaec7668aa54afd5dd24f6bfc9b",
+        "afterSha256": "65b722571119074e49ce89232a12df1e7ef740fa0deb197d2b99816fdc86cf1c",
+        "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "ed3dc2c2dc7d2242c72838cef69e3c1f747b0351",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "geometry-pogorelov/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "0dcc5bc607b98acab011d8188bb9a309787444f837f7f4975006b51073917e88",
+        "afterSha256": "98392bb8c41a2f1ecfd92f58613e15079b29480509b102a0ff60b1e41b30b70a",
+        "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "822ae956e73b6e92e9b29d6a28c289074080a523",
+      "sourceBaseSha": "fb9ac4a1eee9110d43ce99f6ff710b66acce3a81",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "trainers/oge-task6-fractions.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "778bbba2c5252fa856c58910eca2147e9d6751753de09e8a9cbf8a415da2f118",
+        "afterSha256": "10d3e0eee07d1bd8666cc958609fc6800d2727e9c3383f59dd3b773c9766fe0e",
+        "placement": "before-head-close",
+        "sourceSha": "822ae956e73b6e92e9b29d6a28c289074080a523"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "b822945e5f468f97d499144eb42c5ac9c4aae538",
+      "sourceBaseSha": "e2e476f99e769a108a721ef4fbf52cc35c1bcd06",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "0c7a0eb3625a73861363c63f020f080cc650527ed23fb577a1b4e54a63ec91df",
+        "afterSha256": "22342801f50f90d2ad4ba4ff67bd2a6026443cf6fa1b7e00edfc24a7cd4883c3",
+        "placement": "before-head-close",
+        "sourceSha": "b822945e5f468f97d499144eb42c5ac9c4aae538"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861",
+      "sourceBaseSha": "34fa45e7c8f4df1d589619736a2226399c6abb5b",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "school/makarychev7/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "f8abc876250391635a6552ebc8b1039069fe27a5adc10c5f145cbe6cb0b3f480",
+        "afterSha256": "ded2bde3dce14150ea91ab6d7778dd1ecd7228f390e3a67a691244865a85fa8a",
+        "placement": "before-head-close",
+        "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b",
+      "sourceBaseSha": "34fa45e7c8f4df1d589619736a2226399c6abb5b",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "trainers/oge-task9-equations.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "2b91ea514ade0402c2a32287c083872aefe29403d39eece5c5722666626a1b51",
+        "afterSha256": "3edbd3652fbcbf69571066a5a577eb9c170d95981ec13a69449c059795132f12",
+        "placement": "before-head-close",
+        "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "e2e476f99e769a108a721ef4fbf52cc35c1bcd06",
+      "sourceBaseSha": "efd6e978b8a8c6cfbbe6c1d629447ebdba0467eb",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "8a26db671bfbe7dce6704fdf29d1be4b856f927fd1933035cd15ec701efcff0b",
+        "afterSha256": "5b4bd2164fc1aa218ab110dd86d18576c97cb1cb7df9cd380ee9441ab149828c",
+        "placement": "before-head-close",
+        "sourceSha": "e2e476f99e769a108a721ef4fbf52cc35c1bcd06"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "8f0ac211f5d6fe92dba5f21468e43563a5d688ae",
+      "sourceBaseSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "stereo-course/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "77a6ebb14e5537b963088bc88385b279f3597842b7edecfb3e269da97ef847f2",
+        "afterSha256": "d47b39c30ea238f30ced956e30c5087b336d45b30364bac241aa744f2f193292",
+        "placement": "before-head-close",
+        "sourceSha": "8f0ac211f5d6fe92dba5f21468e43563a5d688ae"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44",
+      "sourceBaseSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "stereo-course/merzlyak-10-advanced/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "8b827fb8e98c5a1056029840ffdedf936fc845ac92c34126ad67ce561e389ec5",
+        "afterSha256": "26c025bbd710d2622bc9700e8b43701f7c6dd1e481c90568b4be14630effe64c",
+        "placement": "before-head-close",
+        "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44",
+      "sourceBaseSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "stereo-course/merzlyak-11-advanced/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "528ab66cc21c6df8e51e9da252ea3da82aaf0cfed0806104fe6e0118be3a9f45",
+        "afterSha256": "600ef2e9501fac40e8af2ed885690d4bca5f4f04e730536a08f6c2e954ac3628",
+        "placement": "before-head-close",
+        "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44",
+      "sourceBaseSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "stereo-course/merzlyak-11-base/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "ea34c1309db94cb306bd6b8fe201c7af00fa731342e84660601675185900d2fe",
+        "afterSha256": "40eb79c03b0e4636994b3ef0bf8e3577c4a9fbd24de79bf55b0d39b4e6373c78",
+        "placement": "before-head-close",
+        "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "trainers/ege-baza/course/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "05e2b1d5de7dc2044456f47dcd958e59b27bcf12a8dfccd3a496b0d0734bd4d5",
+        "afterSha256": "95226cb8e9908fdab9d35c2cab5e77610e384f5195b09dad1d3c55b63b54baea",
+        "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "758a83888ffca047f9d2e9cc30e7ae12eec955e9",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "equations/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "4a48e546aad426c305691a297de62227e4a95a44ff1fa7975f27f3a7244659bf",
+        "afterSha256": "47399e548333733b45702970a7fc8b74e40c0285164dfefc414463295dd25d80",
+        "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "0935478d55f08bb8744fa953ef52313eef81d569",
+      "sourceBaseSha": "758a83888ffca047f9d2e9cc30e7ae12eec955e9",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "school/nelin/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "b0b34b2b98cc4ab733cd1359b55594f72fde92188911607449568ab62e6ed4a7",
+        "afterSha256": "bb3f1c1eb0c0f1dbca620e8bff79f386ca4aa6493fe047764877032ae0570d35",
+        "placement": "before-head-close",
+        "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7",
+      "sourceBaseSha": "758a83888ffca047f9d2e9cc30e7ae12eec955e9",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "stereo-course/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c33f3197985214dc42a5f9662423e23a3833d53409e964fe26c4f331389fb4e1",
+        "afterSha256": "ba28b4ef56203475f36173d96e78103a33af1ffa1c990426584f5d361613463b",
+        "placement": "before-head-close",
+        "sourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7",
+      "sourceBaseSha": "758a83888ffca047f9d2e9cc30e7ae12eec955e9",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "trainers/ege-baza/course/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "055fa8c0417c5ee181cd7fb6e5c9570aaa6f195e8232c69e8642b97502487f2e",
+        "afterSha256": "3f622bc402f6ed44ab646ce42dd92a62d0e34234481ba5fcc2116bb1cf8e760e",
+        "placement": "before-head-close",
+        "sourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
     }
   ],

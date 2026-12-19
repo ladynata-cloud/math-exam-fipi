@@ -234,6 +234,43 @@ function start(data){
       go(check.path,check.label,'quiet')+'</div>'+
       '<small>Здесь сохраняется твоя запись. Оценку за решение по записи сайт не ставит.</small>',helper());
   }
+  // These prompts belong only to the first transfer exercise of each topic.
+  // Read the submitted value and miss count already present in v1 records.
+  function coachForExercise(){
+    if(mode!=='try'||part!==0)return '';
+    if(data.slug==='10-advanced'&&t.n===3)return 'midpoints';
+    if(data.slug==='11-base'&&t.n===13)return 'diameter';
+    if(data.slug==='11-advanced'&&t.n===9)return 'height';
+    return '';
+  }
+  function answerFeedback(num,why){
+    if(attempt.issue==='format')return 'Запиши число, например 2,5 или 5/2. В знаменателе нужен ненулевой делитель.';
+    const known=attempt.issue==='known',again=attempt.misses>1;
+    const value=numeric(attempt.input);
+    switch(coachForExercise()){
+      case 'midpoints':
+        if(attempt.misses>2)return 'Продолжай ломаную по граням при A до возвращения в начальную точку. Сколько отрезков ты прошёл, если каждую сторону считать один раз?';
+        if(again)return 'Соедини середины AB и AC на грани ABC. По какой другой грани можно продолжить путь из середины AC? Найди на ней следующую отмеченную точку.';
+        return known?'Для ещё одной стороны сечение должно пересечь грань BCD. Как расположены средние линии граней при A относительно рёбер BCD?':'Отметь середины рёбер. Какие из них можно соединить на грани ABC?';
+      case 'diameter':
+        if(known){
+          if(attempt.misses>2)return 'Поместите центр сечения в нуль на числовой прямой. Концы диаметра одинаково удалены от нуля по разные стороны. Как найти расстояние между ними?';
+          return again?'Обозначьте центр сечения буквой H, точку окружности буквой A. Продлите AH за H до окружности и обозначьте конец буквой B. Как по найденному AH получить AB?':why;
+        }
+        if(near(value,144))return again?'В каких единицах измеряется квадрат радиуса? Как перейти к сантиметрам, а затем найти диаметр?':'Получился квадрат радиуса сечения. Как восстановить длину радиуса?';
+        return again?'Пусть O — центр сферы, H — центр сечения, A — точка его окружности. Где в треугольнике OHA прямой угол? Как найти AH по OA и OH?':'Радиус сферы и расстояние до плоскости известны. Что будет гипотенузой при вычислении радиуса сечения?';
+      case 'height':
+        if(near(value,4))return again?'При вычитании длин получается их разность. Образующая в половине осевого сечения служит гипотенузой. Что нужно возвести в квадрат перед вычитанием?':'Так получится, если из образующей вычесть радиус основания. Лежат ли эти отрезки на одной прямой?';
+        if(near(value,64))return again?'Длина высоты положительна. Какое положительное число в квадрате даст твой результат?':'Найден квадрат высоты. Как перейти от квадратных сантиметров к длине?';
+        if(known){
+          if(attempt.misses>2)return 'Обозначь высоту через h, радиус основания через r, образующую через ℓ. Как выразить h² из равенства h² + r² = ℓ²?';
+          return again?'Радиус основания уже найден. Проведи высоту в осевом сечении. Какой отрезок стал гипотенузой и какой катет ещё нужно найти?':why;
+        }
+        return again?'Сравни длину дуги сектора с длиной окружности основания. Как найти радиус основания по доле полного оборота?':'После сворачивания сектора чем становятся его радиус и его дуга?';
+      default:
+        return known||!num?why:'Перечитай, какую величину ищем. Проверь подстановку и единицы. Сверься с правилом справа или под задачей.';
+    }
+  }
   function checkPage(){
     const source=practiceSource(),origin=returnTo(t);
     const back=source?.source||origin;
@@ -243,7 +280,7 @@ function start(data){
     const title='Задача '+(part+1)+' из 2';
     const tryAgain=result!=='first';
     const shown=finished?'<p>'+tag(fmtState(result),tryAgain?'amber':'')+'</p>'+feedback(explain,result==='shown'?'':'ok'):
-      ((num?form:choices([answer,other]))+(attempt.issue?feedback(attempt.issue==='format'?'Запиши число, например 2,5 или 5/2. В знаменателе нужен ненулевой делитель.':attempt.issue==='known'||!num?why:'Перечитай, какую величину ищем. Проверь подстановку и единицы. Сверься с правилом справа или под задачей.','warm'):'')+
+      ((num?form:choices([answer,other]))+(attempt.issue?feedback(answerFeedback(num,why),'warm'):'')+
       '<div class="actions">'+(attempt.hint?'':action('hint','Вспомнить правило','quiet'))+(attempt.misses?action('reveal','Разобрать решение','quiet'):'')+'</div>');
     const progress=score(t.n);
     const openRule=attempt.hint&&!finished;
@@ -370,7 +407,13 @@ function start(data){
       save({note:e.target.value});
       $('#note-state').textContent=local?'Сохранено в этом браузере':'Запись до закрытия страницы';
     }
-    if(e.target.id==='number')save({input:e.target.value});
+    if(e.target.id==='number'){
+      // An edited draft is not a new submission, even after reloading the page.
+      if(attempt.issue&&coachForExercise()){
+        $('.sheet .notice.warm')?.remove();
+        save({input:e.target.value,issue:''});
+      }else save({input:e.target.value});
+    }
   });
   main.addEventListener('click',e=>{
     if(item&&e.target.closest('.sheet a[href^="#try/"],.tabs a[href^="#try/"]')){

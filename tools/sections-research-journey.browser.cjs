@@ -12,18 +12,31 @@ async function check(browser, width, height) {
   page.on('pageerror', error => errors.push(error.message));
   try {
     await page.goto(process.env.SECTIONS_ENTRY_URL || offline);
+    const noConclusion = async () => {
+      assert.equal(await page.locator('.research-conclusion').count(), 0);
+      assert.doesNotMatch(await page.locator('body').innerText(), /M осталась внутри ABCD|M по-прежнему|точка остаётся в той же грани|Принадлежность M грани ABCD остаётся|Поворот модели меняет вид/);
+    };
+    await noConclusion();
     await page.click('[data-stage-prediction="0"]');
     await page.click('[data-experiment="view-1"]');
+    await noConclusion();
     const model = await page.locator('.research-model').boundingBox();
     const finding = await page.locator('.research-finding').boundingBox();
     assert(model.y >= 0 && finding.y + finding.height < height, 'first action brings both model and observation into view');
     await page.click('[data-experiment="view-2"]');
     assert.match(await page.locator('label[for="research-note"]').innerText(), /грани.*M/);
+    await noConclusion();
     await page.fill('#research-note', 'M осталась в ABCD.');
+    await page.reload();
+    assert.equal(await page.inputValue('#research-note'), 'M осталась в ABCD.');
+    await noConclusion();
     await page.click('[data-action="research-finish"]');
     await page.reload();
     assert.equal(await page.inputValue('#research-note'), 'M осталась в ABCD.');
     assert.equal(await page.inputValue('#research-prediction'), '0');
+    assert.match(await page.locator('.research-conclusion').innerText(), /Принадлежность M грани ABCD остаётся/);
+    await page.fill('#research-note', 'Нужен ещё один опыт.');
+    await noConclusion();
     await page.click('[data-action="research-restart"]');
     assert(await page.locator('#research-prediction').evaluate(node => node === document.activeElement));
     const rows = await page.evaluate(() => COURSE.learningPath.map(stage => {

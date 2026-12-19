@@ -9,6 +9,7 @@
   const fraction = {
     26:'parts',27:'compare',28:'parts',29:'add',30:'divide',31:'mixed',32:'add',33:'equivalent',34:'reduce',35:'lcd',36:'add',37:'multiply',38:'multiply',39:'divide',40:'divide'
   };
+  const likeParts = lesson => ['fraction-same-add','fraction-same-sub','fraction-same-compare'].includes(lesson.fullKey);
   const fractionOps = root.WorkshopV5Math?.FAMILIES || {};
   function descriptor(lesson) {
     if (!lesson?.v5Course) throw new TypeError('Unknown Vilenkin lesson');
@@ -40,6 +41,7 @@
     if (d.kind==='weather') return root.Vilenkin5WeatherDiary.defaults();
     if (d.kind==='numbered') return {...common,...Object.fromEntries(Object.entries(root.Vilenkin5Numbered.bounds[lesson.number]).map(([key,rule])=>[key,rule[2]]))};
     if (d.kind === 'arithmetic') return {seed:17,level:d.skill === 'multiply'?3:2,step:0,draft:'',helped:false,notice:''};
+    if (likeParts(lesson)) return {...common,an:3,ad:8,bn:2,bd:8,factor:2};
     if (d.kind === 'fraction') return {...common,an:d.op === 'subtract'?5:d.op === 'divide'?3:2,ad:d.op === 'subtract'?4:d.op === 'divide'?2:3,bn:1,bd:4,factor:2};
     if (d.kind === 'decimal') return {...common,a:lesson.fullKey==='decimal-divide-zero'?408:d.op === 'subtract'?300:d.op === 'divide'?150:d.op === 'round'?347:68,b:lesson.fullKey==='decimal-divide-zero'?4:d.naturalSecond?(d.powerOfTen?10:3):d.op === 'subtract'?48:d.op === 'divide'?25:57,places:1,factor:d.naturalSecond?1:10};
     if (d.kind === 'angle') return {...common,angle:35,target:65,start:0};
@@ -117,8 +119,10 @@
       let diagramHeight=op==='add'||op==='subtract'?280:245,diagramKind='fractions',diagramBox='';
       let captions=['Каждая рамка с меткой 1 показывает одно целое.'];
       if(!one)captions.push('A — первая дробь, B — вторая дробь.');
-      control('an','Числитель первой дроби',0,12);control('ad','Знаменатель первой дроби',2,12);
-      if(!one){control('bn','Числитель второй дроби',op==='divide'?1:0,12);control('bd','Знаменатель второй дроби',2,12);}
+      // A previously saved investigation can still have unlike parts. Preserve its prediction until the pupil changes the model.
+      const linked=likeParts(lesson)&&s.ad===s.bd;
+      control('an','Числитель первой дроби',0,12);control('ad',linked?'Общий знаменатель':'Знаменатель первой дроби',2,12);
+      if(!one){control('bn','Числитель второй дроби',op==='divide'?1:0,12);if(!linked)control('bd','Знаменатель второй дроби',2,12);}
       const combined=op==='add'?M.add(a,b):op==='subtract'?M.sub(a,b):null;
       const max=Math.max(2,Math.ceil(num(a)),Math.ceil(num(b)),combined?Math.ceil(num(combined)):0);
       visual=bar(s.an,s.ad,20,'A',max)+(one?'':bar(s.bn,s.bd,105,'B',max));
@@ -129,7 +133,7 @@
       if(op==='reduce'){answer=a;question='Запиши закрашенную часть несократимой дробью.';why='Делим числитель и знаменатель на один общий делитель: '+F(a)+'. Величина дроби сохраняется.';}
       if(op==='lcd'){answer=lcd;question='Каков наименьший общий знаменатель для этих двух дробей?';why='Нужно число, которое делится и на '+s.ad+', и на '+s.bd+': '+lcd+'.';}
       if(op==='compare'){answer=num(a)>num(b)?'>':num(a)<num(b)?'<':'=';question='Сравни A и B. Введи <, > или =.';why='Сравни закрашенные длины при одинаковой длине целого. С общим знаменателем '+lcd+' это '+s.an*lcd/s.ad+' и '+s.bn*lcd/s.bd+' равных долей.';}
-      if(op==='add'||op==='subtract'){answer=combined;question='Чему равно '+F(a)+(op==='add'?' + ':' − ')+F(b)+'?';why='Сначала одинаковые доли: знаменатель '+lcd+'. Затем '+(op==='add'?'складываем':'вычитаем')+' их количества. Получается '+F(answer)+'.';if(s.seen){visual+=bar(answer.n,answer.d,190,'=',max);captions.push('Нижняя полоса — результат.');}}
+      if(op==='add'||op==='subtract'){answer=combined;question='Чему равно '+(linked?s.an+'/'+s.ad:F(a))+(op==='add'?' + ':' − ')+(linked?s.bn+'/'+s.bd:F(b))+'?';why='Сначала одинаковые доли: знаменатель '+lcd+'. Затем '+(op==='add'?'складываем':'вычитаем')+' их количества. Получается '+F(answer)+'.';if(s.seen){visual+=linked?bar(op==='add'?s.an+s.bn:s.an-s.bn,s.ad,190,'=',max):bar(answer.n,answer.d,190,'=',max);captions.push('Нижняя полоса — результат.');}}
       if(op==='multiply'){
         answer=M.mul(a,b);question='Чему равно '+F(a)+' · '+F(b)+'?';why='Ширина '+F(a)+', высота '+F(b)+'. Площадь пересечения '+F(answer)+'. Маленькая клетка — 1/'+(s.ad*s.bd)+' квадратной единицы.';
         const scale=160/Math.max(1,num(a),num(b)),w=Math.max(1,num(a))*scale,h=Math.max(1,num(b))*scale;
@@ -230,8 +234,22 @@
       const applyDrawing=host.querySelector('[data-v5-apply-drawing]');
       if(applyDrawing)applyDrawing.onclick=()=>options.onDrawing?.(s);
       host.querySelectorAll('[data-v5-param]').forEach(input=>input.onchange=()=>{
+        if(!host.contains(input))return;
         const key=input.dataset.v5Param,raw={...s,[key]:key==='shape'?input.value:Number(input.value),prediction:'',first:'',seen:false,notice:''};
-        try{s=normalize(lesson,raw);publish();draw();host.querySelector('[data-v5-param="'+key+'"]').focus();}catch(_){s.notice='Проверь допустимый диапазон. Для вычитания первая величина должна быть не меньше второй.';publish();host.querySelector('[role=status]').textContent=s.notice;input.value=s[key];}
+        if(likeParts(lesson)){
+          if(key==='bd')raw.ad=raw.bd;
+          raw.bd=raw.ad;
+        }
+        try{s=normalize(lesson,raw);}
+        catch(_){
+          s.notice='Проверь допустимый диапазон.'+(d.op==='subtract'?' Для вычитания первая величина должна быть не меньше второй.':'');
+          publish();host.querySelector('[role=status]').textContent=s.notice;input.value=s[key];return;
+        }
+        // A focused numeric field may emit another change on removal.
+        input.onchange=null;
+        publish();draw();
+        const focusKey=likeParts(lesson)&&key==='bd'?'ad':key;
+        host.querySelector('[data-v5-param="'+focusKey+'"]')?.focus();
       });
       const input=host.querySelector('[data-v5-prediction]');input.oninput=()=>{if(s.seen)return;s.prediction=input.value.slice(0,400);publish();};
       host.querySelector('[data-v5-predict]').onsubmit=e=>{

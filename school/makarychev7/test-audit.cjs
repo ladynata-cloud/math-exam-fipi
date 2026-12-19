@@ -20,15 +20,36 @@ const display=fractionRun.api.displayValue;
 assert.equal(display('− 1 1/2','decimal'),'-1,5');
 assert.equal(display('− 3 / 8'),'{{frac:-3:8}}');
 assert.equal(display('(a − b) / (a + b)'),'{{frac:a-b:a+b}}');
-for(const draft of ['4,2','42/10','4 1/5']){
+for(const draft of ['4,2','42/10','63 / 15','4 1/5']){
  answer(fractionRun,draft);
  const item=fractionRun.state().tasks['p01-t01'];
  assert.match(item.feedback,/Значение верное/);
+ if(draft==='42/10')assert.match(item.feedback,/42 и 10 чётные.*числитель, и знаменатель/);
+ if(draft==='63 / 15')assert.match(item.feedback,/наибольший общий делитель чисел 63 и 15/);
+ assert.doesNotMatch(item.feedback,/21\s*\/\s*5/);
+ assert.equal(item.correct,false);
  assert.equal(item.attempts,0);
  assert.equal(item.learning.firstAnswer,null);
 }
 answer(fractionRun,'21/5');
 assert(fractionRun.state().tasks['p01-t01'].independent);
+// The same format corrections followed by a wrong value are a self-correction.
+const fractionRetry=boot(null,'#lesson/p01/0');
+for(const draft of ['42/10','4,2','2/5'])answer(fractionRetry,draft);
+assert.match(fractionRetry.d.querySelector('#answer-form .feedback').textContent,/меньше единицы.*между 4 и 5.*десятых в четырёх целых/);
+assert.equal(fractionRetry.state().tasks['p01-t01'].attempts,1);
+answer(fractionRetry,'21/5');
+const corrected=fractionRetry.state().tasks['p01-t01'];
+assert.equal(corrected.learning.firstAnswer.value,'2/5');
+assert.equal(corrected.attempts,2);
+assert(corrected.correct&&!corrected.assisted&&!corrected.independent);
+assert.match(fractionRetry.d.querySelector('.learning-next').textContent,/Исправлено самостоятельно/);
+fractionRetry.nav('#review/p01/0/1');
+for(const [draft,clue] of [['21/10',/половина.*со знаменателем/],['42/5',/вдвое больше.*с числителем/]]){
+ answer(fractionRetry,draft);
+ assert.match(fractionRetry.state().tasks['review:p01-t01:1'].feedback,clue);
+}
+fractionRetry.close();
 fractionRun.nav('#lesson/p01/1');
 fractionRun.input('#notebook','Сравню расстояния до нуля.');
 fractionRun.nav('#lesson/p01/0');

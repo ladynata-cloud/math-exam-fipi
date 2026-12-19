@@ -55,7 +55,13 @@ function formatProblem(q,value){
  if(!M.parse(number))return 'Запись числа пока не распознана. '+inputNote(q);
  if(!M.equal(number,q.answer)||check(number,q))return '';
  if(q.answerFormat==='reduced-fraction'){
-  if(/^[+-]?\d+\s*\/\s*\d+$/.test(number))return 'Значение верное. Сократи числитель и знаменатель на общий делитель.';
+  const fraction=/^([+-]?\d+)\s*\/\s*(\d+)$/.exec(number);
+  if(fraction){
+   const n=Number(fraction[1]),d=Number(fraction[2]);
+   if(d===1)return 'Значение верное. Знаменатель равен единице. Запиши результат целым числом.';
+   const clue=n%2===0&&d%2===0?'Числа '+n+' и '+d+' чётные. На какое число больше единицы можно разделить оба?':'Найди наибольший общий делитель чисел '+n+' и '+d+'.';
+   return 'Значение верное. '+clue+' Раздели на него и числитель, и знаменатель. Проверь, можно ли ещё сократить дробь.';
+  }
   return 'Значение верное. Запиши его одной несократимой обыкновенной дробью через /.';
  }
  return 'Значение верное; нужна другая форма записи. '+inputNote(q);
@@ -73,7 +79,13 @@ const semesterChecks={
  'p22-t07':[16,'Столько получилось бы при сложении длин сторон. Как найти площадь прямоугольника по двум длинам?']
 };
 function mistakeFeedback(q,value){
- const C=window.MakarychevCheck,rule=semesterChecks[q.id?.split(':').find(x=>x.startsWith('p'))];
+ const C=window.MakarychevCheck,taskId=q.id?.split(':').find(x=>x.startsWith('p')),rule=semesterChecks[taskId];
+ if(taskId==='p01-t01'){
+  const number=C.numericInput(value),r=M.parse(number);
+  if(r&&r.n>=0&&r.n<r.d)return 'Твой ответ меньше единицы, а 4,2 лежит между 4 и 5. Сколько десятых в четырёх целых? Прибавь к ним ещё две десятых и сократи дробь.';
+  if(M.equal(number,'21/10'))return 'Получилась половина числа 4,2. Если числитель разделить на 2, что нужно сделать со знаменателем, чтобы значение дроби сохранилось?';
+  if(M.equal(number,'42/5'))return 'Получилось вдвое больше 4,2. Если знаменатель разделить на 2, что нужно сделать с числителем, чтобы значение дроби сохранилось?';
+ }
  if(rule&&M.equal(C.numericInput(value),rule[0]))return rule[1];
  const expectedPair=C.pairTarget(q);
  if(expectedPair){

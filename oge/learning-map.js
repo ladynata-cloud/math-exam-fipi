@@ -281,9 +281,15 @@
           records[id]=r;
         });
         else if(savedRecords!==undefined && savedRecords!==null)invalid();
-        order.forEach(function(id){var r=record(records[id]);if(['solved-first','solved-retry'].indexOf(r.status)>=0 && r.answerWasRevealed!==true)solved++;if(['solved-first','solved-retry','revealed','skipped'].indexOf(r.status)>=0 || count(r.wrongAttempts)>0)touched++;});
+        var guided=0;
+        order.forEach(function(id){
+          var r=record(records[id]);
+          if(['solved-first','solved-retry'].indexOf(r.status)>=0 && r.answerWasRevealed!==true)solved++;
+          else if(r.status===null && r.answerWasRevealed!==true && record(r.guide).solved===true){guided++;solved++;}
+          if(['solved-first','solved-retry','revealed','skipped'].indexOf(r.status)>=0 || count(r.wrongAttempts)>0 || object(r.guide))touched++;
+        });
         out.activity=solved;out.started=touched>0;
-        out.label='Верных в текущей подборке: '+solved+' из '+order.length;
+        out.label='Верных в текущей подборке: '+solved+' из '+order.length+(guided?' · с опорой: '+guided:'');
         out.coverage=coverage(solved,order.length,'Верных в текущей подборке');
       }
     } else if(entry.source==='modules' || entry.source==='word') {

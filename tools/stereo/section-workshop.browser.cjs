@@ -45,6 +45,22 @@ async function lesson(browser, width) {
     assert.equal(await shift.inputValue(), '1.5');
     assert.match(await page.locator('[data-investigation-observed]').innerText(), /6 вершин/);
 
+    const rule = /Каждая сторона (соединяет|лежит)/;
+    assert.doesNotMatch(await page.locator('.topic-investigation').innerText(), rule);
+    const note = 'Насчитал шесть вершин.';
+    await page.fill('[data-investigation-observation]', note);
+    await page.selectOption('[data-investigation-answer]', '0');
+    await page.click('[data-investigation-check] [type=submit]');
+    assert.match(await page.locator('[data-investigation-feedback]').innerText(), /Проследи одну сторону/);
+    assert.doesNotMatch(await page.locator('.topic-investigation').innerText(), rule);
+    await page.selectOption('[data-investigation-answer]', '1');
+    await page.click('[data-investigation-check] [type=submit]');
+    assert.match(await page.locator('[data-investigation-feedback]').innerText(), rule);
+    await page.reload();
+    assert.equal(await page.inputValue('[data-investigation-observation]'), note);
+    assert.match(await page.locator('[data-investigation-feedback]').innerText(), rule);
+    assert.equal((await stored()).investigation.attempts, 2);
+    assert.equal((await stored()).independent, 0);
     await page.click('[data-action=trace-section]');
     await fits();
     await tap(1);

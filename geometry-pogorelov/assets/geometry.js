@@ -86,6 +86,7 @@ class Board{
  goal(kind){const P=this.point.bind(this),O=this.objects,derived=this.points.filter(p=>p.valid!==false),same=(p,a,b)=>p.a===a&&p.b===b||p.a===b&&p.b===a,lineThrough=(a,b)=>O.some(o=>o.added&&o.type==='line'&&same(o,a,b));
   const A=P('A'),B=P('B'),C=P('C');if(A&&B&&dist(A,B)<1)return {ok:false,message:'A и B почти совпали. Раздвинь точки: отрезок и его направление должны быть определены.'};if(['median','altitude','midline','bisector','diagonal'].includes(kind)&&A&&B&&C&&Math.abs(cross(sub(B,A),sub(C,A)))<1)return {ok:false,message:'Основные точки лежат на одной прямой. Для этой задачи восстанови невырожденную фигуру.'};
   if(kind==='explore')return {ok:false,message:'Измени положение точек и запиши наблюдение. Опыт сам по себе не является доказательством.'};
+  if(kind==='line-ab')return {ok:O.some(o=>o.added&&o.type==='line'&&o.extent==='line'&&same(o,'A','B')),message:'Инструментом «Прямая» укажи A и B. Проверь, что линия продолжается в обе стороны.'};
   if(kind==='diagonal')return {ok:lineThrough('A','C')||lineThrough('B','D'),message:'Проведи диагональ: она соединяет несоседние вершины и создаёт два треугольника.'};
   if(kind==='midpoint')return {ok:derived.some(p=>p.kind==='midpoint'&&same(p,'A','B')),message:'Построй середину AB как зависимую точку. Точка, поставленная на глаз, не сохраняет равенство при движении.'};
   if(kind==='median'){const m=derived.find(p=>p.kind==='midpoint'&&same(p,'A','B'));return {ok:!!m&&lineThrough('C',m.id),message:'Сначала построй середину AB, затем соедини её с C.'};}
@@ -105,6 +106,7 @@ class Board{
 }
 function scene(type){const P=(id,x,y,extra)=>Object.assign({id,x,y,kind:'free'},extra||{}),L=(a,b)=>({id:a+b,type:'line',extent:'segment',a,b});let points=[P('A',140,300),P('B',500,300),P('C',270,85)],objects=[L('A','B'),L('B','C'),L('C','A')];
  if(type==='angle'){points=[P('A',500,290),P('B',350,70),P('C',170,290)];objects=[{...L('C','A'),extent:'ray'},{...L('C','B'),extent:'ray'}];}
+ if(type==='two-points'){points=[P('A',140,235),P('B',500,235)];objects=[];}
  if(type==='segment'){points=[P('A',140,235),P('B',500,235),P('C',305,115)];objects=[L('A','B')];}
  if(type==='iso')points[2]=P('C',0,0,{kind:'iso',a:'A',b:'B',k:-.6,draggable:true});
  if(type==='right')points[2]=P('C',0,0,{kind:'rightArc',a:'A',b:'B',t:-1.85,draggable:true});

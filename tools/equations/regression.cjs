@@ -20,5 +20,11 @@ for(let seed=1;seed<=300;seed++){
  const task=C.generate('rational',seed),banned=task.domain[0];
  assert.equal(C.equal(String(banned),task.roots),false,'A forbidden candidate cannot be accepted');
  assert.equal(C.equal('1/0',task.roots),false);
+ assert.match(C.rationalRetry(task,String(banned)),/значение запрещено/);
+ assert.match(C.rationalRetry(task,'1/0'),/ненулевым знаменателем/);
+ assert.match(C.rationalRetry(task,'20',0),new RegExp('знаменатель равен '+(20-banned)+'\\.'));
+ assert.match(C.rationalRetry(task,'20',1),new RegExp('числитель равен '+(20-task.params.x)+'\\.'));
+ assert.match(C.rationalRetry(task,'20'),new RegExp('знаменатель равен '+(20-banned)+', а числитель равен '+(20-task.params.x)+'\\.'));
+ assert.equal(C.equal('нет',task.roots),banned===task.params.x);
 }
 console.log('EQUATIONS_REGRESSION_PASS',checked,'exact transformations, rational-domain rejection, zero-operation guards');

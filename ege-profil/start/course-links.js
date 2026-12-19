@@ -13,7 +13,7 @@
     bank([7,8],'/ege-profil/trainers/trigonometry.html','Тригонометрия: от треугольника к окружности',['bridge-triangle','bridge-signs','bridge-fractions']),
     bank([8],'/ege-profil/trainers/trig-sum-to-product.html','Тригонометрия: сумма и произведение',['bridge-triangle','algebra-double-angle']),
     bank([8],'/ege-profil/trigonometry/index.html','Подробный курс тригонометрии',['bridge-triangle','bridge-signs']),
-    bank([9],'/ege-profil/trainers/derivative-t8.html','Производная по графику',['bridge-coordinates','fn-line','expr-powers']),
+    bank([9],'/ege-profil/trainers/derivative-t8.html','Производная по графику',['bridge-coordinates','fn-line']),
     bank([10,11],'/ege-profil/trainers/applied-t910.html','Формулы и текстовые задачи',['bridge-equations','bridge-fractions']),
     bank([9,12],'/ege-profil/trainers/functions-t1112.html','Графики и наибольшее значение',['bridge-coordinates','bridge-equations','expr-powers']),
     bank([13],'/ege-profil/trainers/finance.html','Финансовые задачи: разные схемы',['bridge-fractions','bridge-equations','applied-percent']),

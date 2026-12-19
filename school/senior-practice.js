@@ -28,6 +28,16 @@
   function feedback(value, t, check) {
     const is = n => M.equal(value,n);
     const id = t.id || '';
+    if (t.mistake && check(value, {kind:t.kind, answer:t.mistake.value})) return t.mistake.hint;
+    if (id==='p70-transfer' && is('0.37')) return 'В этой задаче изменились и число бросков, и число попаданий. Сначала вычти промахи из 80.';
+    if (id==='p70-transfer' && is(28)) return 'Это число попаданий. Раздели его на число всех бросков.';
+    if (/^p70-a/.test(id) && is(37 * Number(id.slice(-1)))) return 'Это число появлений события. Какую часть всех испытаний составляют эти появления?';
+    if (/^p15-book-[3-8]$/.test(id) && is(2**Number(t.answer))) return 'Ты указал число под знаком логарифма. Найди показатель степени двойки, при котором получится это число.';
+    if (id==='n10-8.4-2' || id==='n10-8.6-1') {
+      if (check(value,{kind:'text',answer:'π/4'})) return 'У этого угла котангенс положителен. Отрази точку окружности относительно оси Oy и найди угол во второй четверти.';
+      if (check(value,{kind:'text',answer:'-π/4'})) return 'Котангенс верный. Угол лежит вне промежутка (0; π). Прибавь один период котангенса.';
+    }
+    if (id==='n10-5.2-1' && is(6)) return 'Так получится, если сложить все три логарифма. Проверь знак перед последним логарифмом.';
     if (id==='n10-1.1-1' && is(4)) return 'Это разность расстояний до нуля. Отметь точки на прямой. Проходит ли путь между ними через ноль?';
     if (id==='n10-1.6-3' && is(42)) return 'Сравни пары Аня–Боря и Боря–Аня. Сколько раз посчитано каждое рукопожатие?';
     if (id==='n10-2.6-3' && is(3)) return 'Подставь это число в исходный знаменатель. Допустимо ли такое значение x?';
@@ -49,6 +59,7 @@
     if (id==='p59-book-3' && is(0)) return 'Тело вернулось в начальную точку. Разбей движение в момент смены знака скорости и сложи длины обоих участков.';
     if (/^p63-a/.test(id) && is(t.steps[0].answer)) return 'Сравни команду из Ани и Бори с командой из Бори и Ани. Сколько раз учтена каждая команда?';
     if (/^p68-a/.test(id) && is(t.steps[0].answer)) return 'Это сумма двух вероятностей. Какую часть двух событий ты учёл дважды?';
+    if (id.endsWith('-transfer')) return 'Проверь первый ход. '+t.hint;
     if (t.kind==='set') {
       const values=value.replace(/[{}]/g,'').split(';');
       if (values.some((v,i)=>values.slice(0,i).some(u=>check(v,{kind:'set',answer:u})))) return 'В списке есть повторы. Выпиши каждое значение один раз и проверь полноту ответа.';
@@ -85,11 +96,25 @@
     a.href = hash;
     return a;
   }
+  // Compare only exact conditions or explicitly reviewed training families.
+  // An equal numerical result alone is not evidence that a question was repeated.
+  const course = root.AlimovCourse || root.NikolskyCourse;
+  const tasks = course?.lessons.flatMap(l => l.tasks) || [];
+  function repeated(task, state) {
+    return tasks.some(other => {
+      if (other.id === task.id) return false;
+      const sameGroup = task.practiceGroup && task.practiceGroup === other.practiceGroup;
+      if (!sameGroup && other.prompt !== task.prompt) return false;
+      const saved = state.tasks[other.id];
+      return !!saved && (saved.correct || saved.assisted || saved.attempts > 0 || saved.step > 0);
+    });
+  }
   function freshIndex(lesson, state, index) {
     for (let offset=1; offset<lesson.tasks.length; offset++) {
       const i=(index+offset)%lesson.tasks.length;
       const t=lesson.tasks[i], s=state.tasks[t.id];
-      if (t.prompt!==lesson.tasks[index].prompt && (!s || !(s.assisted || s.correct || s.step || s.attempts || s.value || s.note))) return i;
+      if (s && (s.assisted || s.correct || s.step || s.attempts || s.value || s.note)) continue;
+      if (!repeated(t,state)) return i;
     }
     return -1;
   }
@@ -99,7 +124,13 @@
     const s=state.tasks[task.id];
     const status=byId('problem').querySelector('.task-heading .tag');
     if (s.correct) {
-      if (!s.independent && !s.assisted && s.attempts>1) status.textContent='После исправления';
+      if (s.repeated) {
+        status.textContent='Повторение';
+        const message = task.practiceGroup
+          ? 'В этой серии результат повторяется. Самостоятельная проверка в этой теме проводится на новых данных.'
+          : 'Такое условие уже встречалось. Результат сохранён как повторение.';
+        byId('problem').querySelector('.problem > .feedback strong').textContent='Верно. '+message;
+      } else if (!s.independent && !s.assisted && s.attempts>1) status.textContent='После исправления';
       const mark=document.querySelector('.side-list .current .status');
       if (mark) mark.textContent='✓';
       const i=freshIndex(lesson,state,index);
@@ -173,5 +204,5 @@
     });
     main.querySelector('.side').append(guide);
   }
-  root.SeniorPractice={entryError,feedback,practiceLink,mount};
+  root.SeniorPractice={repeated,entryError,feedback,practiceLink,mount};
 })(window);

@@ -199,6 +199,19 @@ for(const p of routes.pages){
     assert.equal(actualScripts.length,1,p+' one reviewed inline engine');
     actualScripts[0]=restoreFractionMultiplicationStep(actualScripts[0]);
   }
+  if(p==='trainers/oge-task9-equations.html'){
+    // Pin the reviewed diagnostic and its two call sites before comparing
+    // the complete earlier engine, including grading and progress, below.
+    assert.equal(actualScripts.length,1,p+' one inline engine');
+    assert.equal(createHash('sha256').update(actualScripts[0]).digest('hex'),
+      'eb96517f22fd09d5871a9f5a0a4410a84642ba45f93bbe8552b7a46b104e0fd5',p+' reviewed bracket feedback');
+    actualScripts[0]=actualScripts[0]
+      .replace(/\/\/ Only suggest a possible operation[\s\S]*?function checkFinal\(t, raw, repeated=false\)\{/,'function checkFinal(t, raw){')
+      .replace(/  const check=t\.fam==='LB'&&repeated[\s\S]*?msg:check\+bracketCue\(t,v\)\};/,'  if(trap)return {ok:false,msg:trap.m,trap:true};')
+      .replace('  let wrongAnswer=false;\n','')
+      .replace('checkFinal(task,getRaw(a),wrongAnswer);\n    if(!result.ok&&!result.need)wrongAnswer=true;','checkFinal(task,getRaw(a));')
+      .replace('checkFinal(t, getRaw(a),st.wrongAnswer);\n    if(!res.ok&&!res.need)st.wrongAnswer=true;','checkFinal(t, getRaw(a));');
+  }
   if(p==='trainers/oge-task7-number-line.html'){
     assert.equal(actualScripts.length,1,p+' one reviewed inline engine');
     actualScripts[0]=restoreOge7Input(actualScripts[0]);

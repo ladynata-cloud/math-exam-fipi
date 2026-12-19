@@ -84,8 +84,12 @@ test('first screen presents one problem and keeps optional tools behind disclosu
 
 test('opening, closing and reopening a hint is optional and cannot score or reveal', t => {
   const ui = boot(t);
-  const before = ui.snapshot();
   ui.get('hintToggle').click();
+  assert.equal(ui.evaluate('currentRecord().status'),null);
+  assert.equal(ui.evaluate('currentRecord().guide.solved'),false);
+  assert.equal(ui.evaluate('currentRecord().answerWasRevealed'),false);
+  assert.equal(ui.evaluate('streak'),0);
+  const before = ui.snapshot();
   assert.ok(visible(ui.get('hintPanel')));
   assert.equal(ui.get('hintToggle').getAttribute('aria-expanded'), 'true');
   assert.ok(ui.get('stepPrompt').textContent.trim());
@@ -113,7 +117,9 @@ test('an incorrect intermediate answer keeps the same step and main provenance',
   assert.equal(ui.get('hintSteps').textContent, accepted);
   assert.ok(ui.get('stepFeedback').textContent.trim());
   assert.equal(ui.get('stepAnswer').getAttribute('aria-invalid'), 'true');
-  assert.equal(ui.snapshot(), before);
+  const expectedState=JSON.parse(before);
+  expectedState.records[0].guide.mistakes++;
+  assert.deepEqual(JSON.parse(ui.snapshot()),expectedState);
   assert.equal(ui.get('ans').value, '');
 });
 
@@ -137,7 +143,7 @@ test('accepted steps accumulate without filling or checking the main answer', t 
   ui.get('hintToggle').click();
   const plan = currentPlan(ui);
   assert.ok(plan.steps.length >= 2, 'First task has a useful chain of reasoning');
-  const before = ui.snapshot();
+  const before = JSON.parse(ui.snapshot());
   let previous = '';
   for (const step of plan.steps) {
     answerStep(ui, step);
@@ -146,12 +152,14 @@ test('accepted steps accumulate without filling or checking the main answer', t 
     assert.ok(accepted.startsWith(previous), 'Previous reasoning is preserved');
     previous = accepted;
     assert.equal(ui.get('ans').value, '', 'The learner writes the final answer');
-    assert.equal(ui.snapshot(), before, 'Guidance is separate from the result record');
+    before.records[0].guide.index++;
+    assert.deepEqual(JSON.parse(ui.snapshot()),before, 'Guidance records the current step without awarding a result');
   }
   ui.enter('ans', rationalText(plan.answer || plan.final));
   ui.get('check').click();
-  assert.equal(ui.evaluate('currentRecord().status'), 'solved-first');
-  assert.equal(ui.evaluate('streak'), 1);
+  assert.equal(ui.evaluate('currentRecord().status'), null);
+  assert.equal(ui.evaluate('currentRecord().guide.solved'), true);
+  assert.equal(ui.evaluate('streak'), 0);
 });
 
 test('accepted hint reasoning survives closing and reopening the panel', t => {
@@ -178,8 +186,9 @@ test('the next problem closes and clears hints while keeping earlier result hist
   assert.equal(ui.get('hintSteps').textContent.trim(), '');
   assert.equal(ui.get('hintToggle').getAttribute('aria-expanded'), 'false');
   assert.equal(ui.get('ans').value, '');
-  assert.equal(ui.evaluate('records[order[0]].status'), 'solved-first');
-  assert.equal(ui.evaluate('streak'), 1);
+  assert.equal(ui.evaluate('records[order[0]].status'), null);
+  assert.equal(ui.evaluate('records[order[0]].guide.solved'), true);
+  assert.equal(ui.evaluate('streak'), 0);
 });
 
 test('all numerator-only tasks keep the required condition visible before help', t => {
@@ -258,5 +267,110 @@ test('all 174 tasks render and open a nonempty first hint without runtime errors
     assert.ok(ui.get('stepExpression').textContent.trim(), 'Task ' + index + ' has an expression');
     assert.equal(ui.get('ans').value, '');
   }
-  assert.equal(ui.evaluate('Object.keys(records).length'), 0);
+  assert.equal(ui.evaluate('Object.values(records).filter(r=>r.guide&&!r.guide.solved&&r.status===null).length'),174);
+  assert.equal(ui.evaluate('summarizeRecords(order,records).independent'),0);
+});
+
+test('OGE 6 — correcting guide mistakes and copying the displayed result only earns guided credit',t=>{
+  const ui=boot(t);
+  ui.get('hintToggle').click();
+  for(const [text,match] of [['55',/55 не делится на 50/],['50',/Верно/],['10',/Верно/],['41',/вычитаемое 41/],['-31',null]]){
+    ui.enter('stepAnswer',text);ui.get('stepCheck').click();
+    if(match)assert.match(ui.get('stepFeedback').textContent,match);
+  }
+  assert.equal(ui.evaluate('currentRecord().guide.mistakes'),2);
+  assert.equal(ui.evaluate('currentRecord().guide.index'),3);
+  assert.equal(ui.evaluate('currentRecord().guide.solved'),false);
+  ui.get('hintToggle').click();
+  ui.evaluate("hintSessions={};records={};restoreProgress();renderTask()");
+  ui.enter('ans','-31/50');ui.get('check').click();
+  assert.match(ui.get('mark').textContent,/с опорой/);
+  assert.doesNotMatch(ui.get('mark').textContent,/с первой/);
+  ui.evaluate('restoreProgress();renderSummary()');
+  assert.match(ui.get('card').textContent,/Самостоятельно 0/);
+  assert.match(ui.get('card').textContent,/с опорой: 1/);
+  assert.equal(ui.evaluate('streak'),0);
+});
+
+test('a later hint does not downgrade a previously verified independent answer',t=>{
+  const ui=boot(t);ui.enter('ans','-31/50');ui.get('check').click();
+  ui.get('hintToggle').click();
+  assert.equal(ui.evaluate('currentRecord().status'),'solved-first');
+  assert.equal(ui.evaluate('streak'),1);
+  assert.equal(ui.evaluate('summarizeRecords(order,records).guided'),0);
+});
+
+test('navigation in a stale tab keeps help, revealed answers and newer independent results',t=>{
+  for(const [move,position] of [['jump',0],['previous',1],['next',0]]){
+    const ui=boot(t);
+    const key='mathExam.oge6.practice.v1';
+    const store=ui.window.localStorage;
+    if(position)ui.evaluate('moveToTask(1)');
+    const newer=JSON.parse(store.getItem(key));
+    newer.records[0]={status:null,wrongAttempts:0,answerWasRevealed:false,guide:{index:1,mistakes:1,solved:false}};
+    newer.records[2]={status:'revealed',wrongAttempts:1,answerWasRevealed:true};
+    newer.records[3]={status:'solved-first',wrongAttempts:0,answerWasRevealed:false};
+    store.setItem(key,JSON.stringify(newer));
+    if(move==='jump'){
+      ui.get('taskJump').value='1';
+      ui.get('taskJump').dispatchEvent(new ui.window.Event('change'));
+    }else if(move==='previous')ui.get('previous').click();
+    else ui.evaluate('next()');
+    const saved=JSON.parse(store.getItem(key));
+    assert.deepEqual(saved.records[0].guide,newer.records[0].guide);
+    assert.equal(saved.records[2].status,'revealed');
+    assert.equal(saved.records[3].status,'solved-first');
+    if(saved.pos!==0)ui.get('previous').click();
+    ui.enter('ans','-31/50');ui.get('check').click();
+    assert.match(ui.get('mark').textContent,/с опорой/);
+    assert.equal(JSON.parse(store.getItem(key)).records[0].guide.solved,true);
+  }
+});
+
+test('a different selection or damaged storage cannot be overwritten by a stale tab',t=>{
+  for(const change of ['shuffle','removed','malformed']){
+    const ui=boot(t),store=ui.window.localStorage,key='mathExam.oge6.practice.v1';
+    const newer=JSON.parse(store.getItem(key));
+    newer.order.reverse();
+    if(change==='removed')store.removeItem(key);
+    else store.setItem(key,change==='shuffle'?JSON.stringify(newer):'{broken');
+    const raw=store.getItem(key);
+    ui.enter('ans','-31/50');ui.get('check').click();
+    assert.match(ui.get('practiceNotice').textContent,/обнови страницу/);
+    assert.equal(ui.evaluate('summarizeRecords(order,records).independent'),0);
+    assert.equal(ui.get('ans').value,'-31/50');
+    ui.get('skip').click();
+    assert.equal(ui.evaluate('pos'),0);
+    assert.equal(store.getItem(key),raw);
+  }
+});
+
+test('recovery retains valid records without destroying partial or unreadable storage',t=>{
+  for(const source of ['invalid','damaged']){
+    const ui=boot(t),store=ui.window.localStorage,key='mathExam.oge6.practice.v1';
+    const data=JSON.parse(store.getItem(key));
+    data.records[0]={status:null,wrongAttempts:1,answerWasRevealed:false,guide:{index:1,mistakes:1,solved:false}};
+    data.records[1]={wrongAttempts:-1};
+    const raw=source==='invalid'?'{broken':JSON.stringify(data);
+    store.setItem(key,raw);
+    ui.evaluate('if(restoreProgress())renderTask();else startSet()');
+    assert.match(ui.get('practiceNotice').textContent,/сохранена отдельно/);
+    ui.enter('ans','-31/50');ui.get('check').click();
+    if(source==='damaged')assert.match(ui.get('mark').textContent,/с опорой/);
+    assert.equal(store.getItem(key+'.recovery'),raw);
+    ui.evaluate('restoreProgress();renderTask()');
+    assert.equal(ui.evaluate('summarizeRecords(order,records).'+(source==='damaged'?'guided':'first')),1);
+  }
+});
+
+test('a different earlier backup and current broken data remain intact when recovery has no free slot',t=>{
+  const ui=boot(t),store=ui.window.localStorage,key='mathExam.oge6.practice.v1';
+  store.setItem(key+'.recovery','{original');
+  store.setItem(key,'{broken');
+  ui.evaluate('if(restoreProgress())renderTask();else startSet()');
+  assert.match(ui.get('practiceNotice').textContent,/в этой вкладке/);
+  ui.enter('ans','-31/50');ui.get('check').click();
+  assert.equal(ui.evaluate('summarizeRecords(order,records).first'),1);
+  assert.equal(store.getItem(key+'.recovery'),'{original');
+  assert.equal(store.getItem(key),'{broken');
 });

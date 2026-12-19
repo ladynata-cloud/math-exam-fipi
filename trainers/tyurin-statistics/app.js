@@ -178,7 +178,12 @@
     }else{
       const {data,question:q,type}=active(state),ready=state.feedback==='right',check=state.stage==='check';
       const cue=firstStep(state.id,type,q);
-      const diagnosis=q.mistakes?.find(([value])=>matches(state.draft,value))?.[1] || cue;
+      const mistake=q.mistakes?.find(([value])=>matches(state.draft,value))?.[1];
+      // Reconstruct the next prompt from the current exercise and saved attempt.
+      // No extra answer history is needed in personal or shared sessions.
+      const diagnosis=!check && state.feedback==='wrong' && q.coach
+        ?q.coach({value:number(state.draft),is:n=>matches(state.draft,n),attempt:state.attempts,mistake})
+        :mistake || cue;
       const feedback=ready?'Верно. '+(state.hint?'Получилось с помощью.':state.attempts>1?'Получилось после исправления.':'Получилось с первой попытки.'):state.feedback==='wrong'?'Проверь ещё раз. '+(state.hint&&diagnosis===cue?'Сопоставь запись с шагом ниже.':diagnosis):'';
       w.innerHTML='<section class="panel"><h2 tabindex="-1">'+(check?'Проверка · задание '+(state.results.length+1)+' из 3':'Тренировка с разбором')+'</h2>'+table(data)+'<p class="prompt">'+escape(q.prompt)+'</p>'+
         '<form><label for="answer">Твой ответ</label><p class="tiny">Введи число или дробь через /. Десятичный ответ можно округлить до шестого знака.</p><div class="row"><input type="text" id="answer" maxlength="70" autocomplete="off" value="'+escape(state.draft)+'" '+(ready?'readonly':'')+'>'+
