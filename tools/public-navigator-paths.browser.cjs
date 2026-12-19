@@ -203,11 +203,16 @@ module.exports = async function schoolPaths(browser,origin,out) {
         // Every visible course must have exactly one control. Verify its
         // current destination without recording any answer or search.
         const targets=new Map();
-        for(const [grade,count] of [['5',6],['6',6],['7',11],['8',8],['9',8],['10–11',9]]){
+        for(const [grade,count] of [['5',6],['6',6],['7',14],['8',8],['9',8],['10–11',9]]){
           await tab.goto(origin+'/courses/#class-'+grade.replace('–','-'));
           await one('.mx-grade [aria-controls="mx-grade-resources"][aria-pressed="true"]').filter({hasText:new RegExp('^'+grade+'$')}).waitFor();
           const rows=one('#mx-grade-resources .mx-grade-row');
           assert.equal(await rows.count(),count);
+          if(grade==='7') for(const part of [1,2,3]){
+            const book=rows.filter({has:tab.locator('[data-pin="edition-p7-'+part+'"]')});
+            assert.equal(await book.locator('a').getAttribute('href'),'/school/index.html#book/source-10'+part);
+            assert.match(await book.innerText(),/Упражнения по темам класса/);
+          }
           const courseId=grade==='10–11'?'edition-n11':'edition-mz'+grade;
           const coursePath=grade==='10–11'?'/school/nikolsky11/':'/school/merzlyak/#g'+grade;
           const newRow=rows.filter({has:tab.locator('[data-pin="'+courseId+'"]')});

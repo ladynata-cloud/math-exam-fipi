@@ -1,0 +1,180 @@
+// Look up published coordinates. No search terms, answers or drafts leave the page.
+const normalize = s => s.replace(/№/g,' номер ').normalize('NFKC').toLowerCase().replace(/ё/g,'е').trim();
+const byAuthor = /мерзляк|виленкин|петерс[ое]н|дорофеев|макарычев|никольск|мордкович|колягин|колмогоров|рубин|чулков|муравин|алимов|нелин|лазарев|козлов|поляков|полонск|якир|номировск|семенов|суворов|ткачев|миндюк|нешков|николаев|белоносов|никитин|шварцбурд|потапов|сурвилло|бунимович|ивашев|мусатов/;
+const teacherOrExam = /огэ|егэ|впр|экзамен|информатик|учител|репетитор|кабинет|сохран|прогресс|результат|тюрин|стереометри|планиметри|геометрия|атанасян|погорелов/;
+
+function parse(raw) {
+  const text = normalize(raw);
+  if (!text || text.length>400 || teacherOrExam.test(text)) return null;
+  const name = text.match(byAuthor);
+  const author = name?.[0].replace('петерсен','петерсон');
+  const grade = Number(text.match(/(?:^|\D)(1[01]|[5-9])\s*(?:-?(?:й|го|м)\s*)?кл(?:асс|\.)/)?.[1] ||
+    text.match(/класс\s*(1[01]|[5-9])(?!\d)/)?.[1] ||
+    (author && text.slice(name.index).match(/^[а-я]+(?: и петерс[ое]н[а-я]*)?[\s,:·-]*(?:(?:математик|алгебр)[а-я]*\s*)?(1[01]|[5-9])(?!\d|\.\d)/)?.[1])) || 0;
+  const partMatch = text.match(/(?:^|[^а-я])(?:част[ьи]|ч\.?)\s*(?:номер\s*)?([123]|i{1,3}|перв[а-я]*|втор[а-я]*|трет[а-я]*)(?![а-яa-z\d])/)
+    || text.match(/(?:^|\s)([123]|i{1,3}|перв[а-я]*|втор[а-я]*|трет[а-я]*)(?:-я)?\s+част[ьи]/);
+  const part = !partMatch ? 0 : /^(?:1|i$|перв)/.test(partMatch[1]) ? 1 :
+    /^(?:2|ii$|втор)/.test(partMatch[1]) ? 2 : 3;
+  const cleaned = partMatch ? text.replace(partMatch[0],' ') : text;
+  const point = cleaned.match(/(?:^|[^а-я])(?:пункт[а-я]*|п\.|тема|тем[уы])\s*(?:номер\s*)?(\d+(?:\.\d+)?)/)?.[1];
+  const section = cleaned.match(/(?:§|параграф[а-я]*)\s*(?:номер\s*)?(\d+)/)?.[1];
+  const page = cleaned.match(/(?:^|[^а-я])(?:стр(?:аниц[а-я]*)?\.?|с\.)\s*(\d+)/)?.[1];
+  const exercise = cleaned.replace(/(?:§|пункт|п\.|тем[ау]|параграф)\s*номер/g,'').match(
+    /(?:номер|упр(?:ажнени[ея])?\.?|задани[ея]|задач[ауи])\s*(?:номер\s*)?(\d+(?:\.\d+)?)(?:\s*[, ]?\s*(?:подпункт[а-я]*\s*|\(\s*)?(\d*[а-я]|\d{1,2})(?=$|[,\s.)]))?/)
+    || (author==='виленкин' && !point && !page && !section && cleaned.match(/(?:^|\s)(\d\.\d{1,3})\s*([а-я])?$/));
+  const year = cleaned.replace(exercise?.[0] || '','').match(/(?:^|\D)((?:19|20)\d\d)(?!\d)/)?.[1];
+  if (!author && !/симметри/.test(text) && !/^(?:§|пункт|п\.|номер|стр\.|с\.)\s*\d/.test(text)) return null;
+  return {text,author,grade,year:+year||0,part,point,section,page:+page||0,number:exercise?.[1],sub:exercise?.[2]};
+}
+
+const volume = part => part ? ' · ч. '+part : '';
+const label = u => u.author+' '+u.grade+' · '+u.year+volume(u.part);
+const position = u => (u.author==='Мерзляк'?'§ ':u.author==='Петерсон'?'тема ':'п. ')+u.point+' · с. '+u.page;
+const lesson = (u,prefix='')=>({url:u.url,title:prefix+label(u)+' · '+position(u)+' · '+u.title,ref:[u.index]});
+const taskURL = (u,i) => typeof i==='string'?i:u.url+'/'+i;
+
+function answer(text,links) {
+  const seen = new Set();
+  const valid = links.filter(({url}) => {
+    if (!/^\/(?:school|courses|trainers)\/[a-zA-Z0-9._?=#/%-]+$/.test(url) || url.includes('..') || seen.has(url)) return false;
+    seen.add(url);
+    return true;
+  });
+  if (!valid.length) return null;
+  return {kind:'book-match',text,links:valid};
+}
+
+function numbers(q,units) {
+  const direct = [], related = [], alternatives = [];
+  for (const u of units) {
+    const matches = (u.tasks||[]).filter(([n,sub,page])=>n===q.number && (!q.page || page===q.page));
+    const selected = matches.filter(([,s])=>!q.sub || q.sub===s);
+    const used = new Set();
+    for(const [number,sub,page,index] of selected) {
+      // Multiple actions on one subpart share an entry. Never claim the whole number.
+      if (used.has(sub)) continue;
+      used.add(sub);
+      direct.push({url:taskURL(u,index),ref:[u.index,u.tasks.findIndex(t=>t[3]===index)],title:label(u)+' · № '+number+(sub?' ('+sub+')':'')+' · с. '+page+' · '+u.title});
+    }
+    if (selected.length) continue;
+    for(const [number,page,index,title] of u.alternatives||[]) {
+      if(number===q.number && (!q.page || page===q.page))
+        alternatives.push({url:taskURL(u,index),ref:[u.index,-1],title:'Авторский аналог · '+label(u)+' · '+title});
+    }
+    const mapped = u.numbers?.some(([n,p])=>n===q.number && (!q.page || p===q.page))
+      || (!q.number.includes('.') && u.ranges?.some(([a,b,p])=>+q.number>=a && +q.number<=b && (!q.page || p===q.page)));
+    if (mapped || matches.length || ((q.point || q.section) && (!q.page || q.page===u.page)))
+      related.push(lesson(u,'Только тема · '));
+  }
+  if (direct.length || related.length || alternatives.length)
+    return answer(direct.length?(related.length?'Сверь издание. Для ссылок «Только тема» точного разбора пока нет.':
+      'Открой нужное задание. Для некоторых номеров разобраны только отдельные подпункты.'):
+      'Точного разбора пока нет. '+(alternatives.length?'В авторских задачах другие данные.':'Можно повторить способ по теме.'),
+      [...direct,...alternatives,...related]);
+  return null;
+}
+
+function topic(q,u) {
+  const title = normalize(u.title);
+  if (/симметри/.test(q.text)) return title.includes('симметри');
+  if (q.author==='мерзляк' && q.grade===8 && /дискриминант|формул[а-я]* корней/.test(q.text)) return u.point===20;
+  // Require all significant words. Leave broader requests to the shared topic navigator.
+  const terms = q.text.match(/[а-я]{4,}/g)?.filter(w=>!byAuthor.test(w)
+    && !/^(?:класс|учебник|алгебр|математик|издани|част|помог|хоч|найти|понима|тем[ау]|год[ау])/.test(w));
+  return !!terms?.length && terms.every(w=>title.includes(w));
+}
+
+function lookup(q,{books,units}) {
+  const advanced = /углубл|поляков|профильн/.test(q.text);
+  const matches = name => normalize(name).startsWith(q.author);
+  const hasSpot = q.section || q.point || q.number || q.page;
+  // Peterson lessons use the course's topic sequence, not printed paragraph numbers.
+  const courseTopic = /(?:^|[^а-я])тем[аыу]\s*(?:номер\s*)?\d/.test(q.text);
+  const filtered = units.filter(u=>(!q.author || matches(u.author) ||
+    q.author==='дорофеев' && u.author==='Петерсон') && (!q.grade || q.grade===u.grade)
+    && (!q.part || q.part===u.part) && (!q.year || u.year===q.year)
+    && (!advanced || u.author==='Никольский') && (!q.section || String(u.section)===q.section)
+    && (!q.point || (u.author!=='Петерсон' || courseTopic) && String(u.point).replace('*','')===q.point));
+  if (q.number) {
+    if (q.number==='144' && q.part===2 && q.grade===6 && filtered.some(u=>u.author==='Петерсон'))
+      return answer('В части 2 на с. 37 два задания № 143. Номер 144 пропущен.',[{url:'/school/peterson6/',title:'Петерсон 6 · 2019 · Все темы'}]);
+    const hit = numbers(q,filtered);
+    if(hit) return hit;
+  } else {
+    const selected = filtered.filter(u=>(!q.page || u.page===q.page) && (hasSpot || topic(q,u)));
+    if(!selected.length && q.page && q.grade && !q.section && !q.point && filtered.length &&
+        ['мерзляк','никольск'].includes(q.author) && q.page<={5:264,6:290,7:226,8:202,9:251,11:409}[q.grade]) {
+      const earlier = filtered.filter(u=>u.page<=q.page).at(-1);
+      if(earlier) return answer('Ближайшее начало темы в этом издании.',[lesson(earlier)]);
+    }
+    if(selected.length) {
+      const links = selected.map(u=>lesson(u));
+      if(!q.author && /симметри/.test(q.text) && (!q.grade || q.grade===6))
+        links.unshift({url:'/trainers/symmetry-6.html',title:'6 класс · Построить на клетчатом поле'});
+      if(selected.length===1 && selected[0].url==='/school/merzlyak/#g8/p20')
+        links.push({url:'/school/makarychev8/#lesson/p21',title:'Ещё практика · Макарычев 8 · 2024 · Формула корней'});
+      return answer(selected.length===1?'Открой занятие по своей книге.':'Сверь автора, год и часть.',links);
+    }
+  }
+  if(!q.author)return null;
+  const editions = books.filter(b=>b.authors.some(matches) && (!q.grade || q.grade>=b.from && q.grade<=b.to)
+    && (!q.year || b.year===q.year) && (!q.part || b.part===q.part)
+    && (!advanced || /углубл|профильн/.test(b.level)));
+  const cards = editions.map(b=>({
+    url:'/school/index.html#book/source-'+b.id,ref:[-1,b.id],
+    title:b.authors[0]+' '+b.from+(b.from===b.to?'':'–'+b.to)+' · '+b.year+volume(b.part)
+      +(b.level?' · '+b.level:'')+(b.authors[0]==='Петерсон'?' · Упражнения по темам класса':'')
+  }));
+  const mainSeries = units.filter(u=>(matches(u.author) || q.author==='дорофеев' && u.author==='Петерсон') &&
+    (!q.grade || q.grade===u.grade));
+  const current = mainSeries.filter(u=>!advanced && (!q.year || u.year===q.year) && (!q.part || u.part===q.part));
+  // Do not suggest a point just because its number matches an exercise or page.
+  if(hasSpot && current.length) {
+    const courses = current.map(u=>({title:u.author+' '+u.grade+' · '+u.year+' · Оглавление',
+      url:u.url.split('#')[0]+(u.author==='Мерзляк'?'#g'+u.grade:u.url.includes('?course=')?'#course/'+u.url.split('?course=')[1].split('#')[0]:'')}));
+    return answer(q.number?'Точного разбора пока нет. Укажи тему или пункт учебника.':
+      'Координаты не совпали с началом темы. Сверь страницу, пункт и издание.',courses);
+  }
+  if(cards.length && current.length && q.grade && !q.year && !q.part && !advanced && !hasSpot &&
+      /^(?:[а-я]+\s+)?(?:мерзляк|макарычев)\s*(?:[789])(?:\s*кл(?:асс|\.))?$/.test(q.text)) {
+    const u=current[0];
+    const url=u.author==='Мерзляк'?'/school/merzlyak/#g'+u.grade:u.url.split('#')[0];
+    const others=cards.filter((_,i)=>editions[i].year!==u.year || /углубл/.test(editions[i].level));
+    return answer('Сверь год и уровень издания.',[{url,title:label(u)+' · Курс по темам'},...others]);
+  }
+  if (cards.length && (hasSpot || !mainSeries.length || !current.length || q.grade>=7 && q.author==='петерсон'))
+    return answer(q.number?'Точного разбора пока нет. Сверь своё издание.':
+      hasSpot?'Точное соответствие пока не подтверждено. Выбери издание.':'Выбери своё издание.',cards);
+  if(!cards.length && !current.length && (q.year || q.part || advanced) && (mainSeries.length || books.some(b=>b.authors.some(matches))))
+    return answer('Такое издание не подтверждено. Сверь год, уровень и часть.',
+      [{url:'/school/index.html#books',title:'Указатель изданий'}]);
+  return null;
+}
+
+let index;
+function bookIndex() {
+  return index ||= fetch('/assets/assistant/book-index.json?v=20261219',{credentials:'omit',referrerPolicy:'no-referrer'})
+    .then(r=>{if (!r.ok) throw Error('Book index unavailable'); return r.json();})
+    .then(data=>{data.units.forEach((unit,i)=>{unit.index=i;});return data;})
+    .catch(error=>{index=undefined;throw error;});
+}
+
+export async function searchBooks(text) {
+  const q = parse(text);
+  return q ? lookup(q,await bookIndex()) : null;
+}
+
+// Reconstruct a public label on Back. No free text is stored in history.
+export async function bookLabel(ref) {
+  if (!Array.isArray(ref) || !ref.every(Number.isSafeInteger) || !ref.length || ref.length>2) return '';
+  const {books,units} = await bookIndex();
+  if (ref[0]===-1) {
+    const b = books.find(b=>b.id===ref[1]);
+    return b ? b.authors[0]+' '+b.from+' '+b.year : '';
+  }
+  const u = units[ref[0]];
+  if(!u) return '';
+  if(ref.length===1)return label(u)+' · '+position(u);
+  const rec=ref[1]===-1 ? u.alternatives?.[0] : u.tasks?.[ref[1]];
+  return rec ? label(u)+' · № '+rec[0]+(ref[1]!==-1 && rec[1]?' ('+rec[1]+')':'') : '';
+}

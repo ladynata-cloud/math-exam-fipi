@@ -54,6 +54,7 @@
   function link(entry, title) {
     const a = node('a', 'mx-route ym-disable-tracklink ym-disable-clickmap');
     a.href = entry.url;
+    if (entry.ref) a.dataset.bookRef = JSON.stringify(entry.ref);
     if (cabinet(entry)) {
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
@@ -70,6 +71,48 @@
     if (!text || text.length > 400) return;
     try { return api.respond({ text, pathname: location.pathname, dialog }); }
     catch (_) { return; }
+  }
+  // Keep the shared assistant's safety and exam decisions. Load the public
+  // textbook index only on demand. A failed request leaves the usual links.
+  async function resolve(text, dialog) {
+    const answer = getAnswer(text, dialog);
+    if (!answer || dialog || !['home','catalog','courses'].includes(page) ||
+        ['privacy','cabinet','teacher-materials','tutor','progress','parent-progress'].includes(answer.kind)) return answer;
+    if (!['textbook','textbooks','unknown','clarify'].includes(answer.kind) &&
+        !/мерзляк|виленкин|петерс[ое]н|дорофеев|макарычев|никольск|симметри|§|№|номер|пункт|п\.|стр\.|с\./i.test(text))
+      return answer;
+    try {
+      const {searchBooks} = await import('./book-search.js?v=20261219');
+      return await searchBooks(text) || answer;
+    } catch { return answer; }
+  }
+  function entryFor(row,answer) {
+    if (answer.kind==='book-match') return safe(row) && row;
+    return entries.get(row.url);
+  }
+  // The school return helper records the selected filter on document.click.
+  // At window level enrich that entry only with fixed public index positions.
+  function backToBook(restore) {
+    const nav = window.navigation;
+    const state = () => nav?.currentEntry?.getState?.() || (!nav && history.state);
+    window.addEventListener('click',event=>{
+      const a = event.target.closest?.('a[data-book-ref]');
+      if (!a || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      try {
+        const previous=state();
+        if (previous && !previous.mathExamReturn) return;
+        const book=JSON.parse(a.dataset.bookRef);
+        if (!Array.isArray(book) || book.length>2 || !book.every(Number.isSafeInteger)) return;
+        const next={...previous,mathExamReturn:{...previous?.mathExamReturn,book}};
+        if(nav?.updateCurrentEntry) nav.updateCurrentEntry({state:next});
+        else if(!nav) history.replaceState(next,'');
+      } catch { /* The link works with restricted history. */ }
+    });
+    try {
+      const ref=state()?.mathExamReturn?.book;
+      if(ref && performance.getEntriesByType('navigation')[0]?.type==='back_forward')
+        import('./book-search.js?v=20261219').then(m=>m.bookLabel(ref)).then(text=>{if(text)restore(text);}).catch(()=>{});
+    } catch { /* No restoration on this browser. */ }
   }
   function inputBox(label, example) {
     const area = node('div', 'mx-find ym-hide-content ym-disable-clickmap');
@@ -98,15 +141,16 @@
     hint.setAttribute('role','status');
     bar.append(field,send);
     area.append(labelNode,bar,hint,live);
-    let dialog;
+    let dialog, revision = 0;
     function clear() {
+      revision++;
       live.hidden = true;
       live.replaceChildren();
       field.value = '';
       dialog = undefined;
       hint.textContent = '';
     }
-    function submit(value, follow) {
+    async function submit(value, follow) {
       const text = value.trim();
       if (!text) {
         clear();
@@ -114,7 +158,9 @@
         field.focus();
         return;
       }
-      const answer = getAnswer(text, follow ? dialog : undefined);
+      const current = ++revision;
+      const answer = await resolve(text, follow ? dialog : undefined);
+      if (current!==revision) return;
       if (!answer || answer.kind === 'privacy') {
         clear();
         hint.textContent = answer?.kind === 'privacy' ? 'Оставь только тему, без личных данных.' :
@@ -133,7 +179,7 @@
       live.append(top);
       const seen = new Set();
       for (const row of answer.links || []) {
-        const entry = entries.get(row.url);
+        const entry = entryFor(row,answer);
         if (!entry || seen.has(entry.url) || entry.url === location.pathname) continue;
         seen.add(entry.url);
         live.append(link(entry, row.title));
@@ -150,7 +196,7 @@
       if (choices.childElementCount) live.append(choices);
       live.hidden = false;
       live.focus({preventScroll:true});
-      live.scrollIntoView({block:'nearest'});
+      live.scrollIntoView({block:live.offsetHeight > innerHeight / 2 ? 'start':'nearest'});
     }
     send.addEventListener('click', () => submit(field.value, false));
     field.addEventListener('keydown', event => {
@@ -168,11 +214,16 @@
       }
     });
     field.addEventListener('input', () => {
+      revision++;
       live.hidden = true;
       hint.textContent = '';
       if (!field.value) clear();
     });
-    window.addEventListener('pagehide', clear);
+    if (page==='home' || page==='courses') backToBook(text=>{if (!revision && !field.value) submit(text,false);});
+    window.addEventListener('pagehide', event=>{
+      if(!event.persisted || !live.querySelector('a[data-book-ref]')) clear();
+      else field.value='';
+    });
     return area;
   }
 
@@ -186,8 +237,15 @@
     picks.setAttribute('aria-live','polite');
     picks.hidden = true;
     (search.closest('.search-box') || search).after(picks);
-    let timer;
+    backToBook(text=>{
+      if(!search.value) {
+        search.value=text;
+        search.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+    });
+    let timer, revision = 0;
     function update(section) {
+      const current = ++revision;
       // The catalogue already filters individual materials for named
       // searches. Keep the same distinction when a search is cleared.
       const extra = one('#college');
@@ -197,17 +255,19 @@
       picks.hidden = true;
       picks.replaceChildren();
       const q = search.value.trim();
-      const bookQuery = section === 'По учебникам' && /мерзляк|никольск|тюрин(?!г)/i.test(q);
+      const bookQuery = section === 'По учебникам';
       if (q.length < 3 || (section !== 'Все' && !bookQuery)) return;
-      timer = setTimeout(() => {
-        const r = getAnswer(q);
+      timer = setTimeout(async () => {
+        const r = await resolve(q);
+        if (current!==revision) return;
         if (!r || ['unknown','privacy','navigation-only','cabinet','difficulty'].includes(r.kind)) return;
-        const targets = (r.links || []).map(row => entries.get(row.url)).filter(row => row && row.url !== '/trainers/' && (!bookQuery || /^(?:edition-(?:mz|n11|list|t7|t10)|merzlyak|nikolsky|stats-)/.test(row.id)));
+        const books = r.kind === 'book-match';
+        const targets = (r.links || []).map(row => entryFor(row,r)).filter(row => row && row.url !== '/trainers/' && (books || !bookQuery || /^(?:edition-(?:mz|n11|list|t7|t10)|merzlyak|nikolsky|stats-)/.test(row.id)));
         if (!targets.length) return;
         // Keep the filtered list as the source of course cards. Add a direct
         // lesson or edition lookup when the list itself has no such link.
-        if (bookQuery && one('#empty')?.hidden && !/^(?:edition-(?:mz[5-9]|n11)p\d+|stats-11[34]-\d+)$/.test(targets[0].id)) return;
-        picks.append(node('strong','mx-picks-title','С чего начать'));
+        if (!books && bookQuery && one('#empty')?.hidden && !/^(?:edition-(?:mz[5-9]|n11)p\d+|stats-11[34]-\d+)$/.test(targets[0].id)) return;
+        picks.append(node('strong','mx-picks-title',books?r.text:'С чего начать'));
         for (const entry of targets) picks.append(link(entry));
         picks.hidden = false;
         document.body.dataset.mxMatches = 'true';
@@ -301,7 +361,7 @@
     const access = node('nav','mx-school-roles');
     access.setAttribute('aria-label','Как будете заниматься');
     for (const [url,label] of [
-      ['/courses/','По классам'],['/pedagogam/','Для учителя'],
+      ['/courses/','По учебнику'],['/topics/','По теме'],['/#ekzameny','ОГЭ и ЕГЭ'],['/pedagogam/','Учителю'],
       ['/pedagogam/deepseek/','Создать тренажёр']
     ]) {
       const a = node('a','',label);
@@ -311,6 +371,12 @@
       }
       a.href = url;
       access.append(a);
+    }
+    const account = menu?.querySelector('a[href$="/learning/#route"]');
+    if(account) {
+      const shortcut = account.cloneNode(true);
+      shortcut.className='mx-account';
+      access.querySelector('.mx-web-course')?.before(shortcut);
     }
     one('#vybor .picker-introduction')?.before(access);
 
@@ -380,7 +446,7 @@
   const options = {
     '5':['edition-mz5','/courses/vilenkin-5/','peterson5','vilenkin5-part1','foundations','vpr-g5'],
     '6':['edition-mz6','/courses/vilenkin-6/','peterson6','percent-intro','/trainers/motion-grade6/','vpr-g6'],
-    '7':['edition-mz7','grade7','first-point','linear-lab','makarychev7','/trainers/muravin7/','atanasyan','merzlyak','pogorelov','vpr-g7','vpr-g7u'],
+    '7':['edition-mz7','edition-p7-1','edition-p7-2','edition-p7-3','grade7','first-point','linear-lab','makarychev7','/trainers/muravin7/','atanasyan','merzlyak','pogorelov','vpr-g7','vpr-g7u'],
     '8':['edition-mz8','makarychev8','/trainers/merzlyak8-2022/','atanasyan','merzlyak','pogorelov','vpr-g8','vpr-g8u'],
     '9':['edition-mz9','makarychev9','/trainers/makarychev9-2017/','/trainers/merzlyak9-2014/','atanasyan','merzlyak','pogorelov','oge'],
     '10–11':['alimov','nikolsky','edition-n11','/school/nelin/','stereo','merzlyak10','vpr-g10','/ege-baza/','ege-profile']
@@ -559,7 +625,7 @@
   const percentages = ['percent-intro','percent-guided','percent-words','percent-solo'];
   if (page === 'catalog') catalog();
   if (page === 'home') {
-    one('#vybor .picker-intro')?.after(inputBox('Поиск по всей школе','Например, проценты'));
+    one('#vybor .picker-intro')?.after(inputBox('Поиск по всей школе','Мерзляк 8 § 20'));
     schoolFront();
     mountPinned();
     sixths();
