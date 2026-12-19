@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="16 заданий по алгебре с подсказками, проверкой и отчётом для учителя.">
+<title>Домашняя работа по алгебре · 16 заданий | MathExam</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5fa;color:#202542;font:16px/1.5 system-ui,sans-serif}main{max-width:820px;margin:auto;padding:4vh 16px}header{background:#292651;color:white;padding:24px 30px;border-radius:24px;position:relative;overflow:hidden}header svg{position:absolute;right:2%;top:4%;width:24%;height:92%}h1{font-size:clamp(24px,4vw,34px);margin:6px 0;letter-spacing:-1px}small{font-size:12px;letter-spacing:1.6px;font-weight:700;color:#6651ad}header small{color:#bbf4db}#score{color:#e2ddff;font-size:14px}nav{display:flex;gap:5px;margin:18px 0;flex-wrap:wrap}button,input{font:inherit;color:inherit;border:1px solid #d6d8e6;background:white;border-radius:12px;padding:12px 18px}button{cursor:pointer;font-weight:600}button:hover,button.sel{background:#f0ebff;border-color:#8661ef}nav button{padding:0;flex:1;min-width:32px;height:36px;font-size:14px;border-radius:9px}button.done{background:#c3f2df;color:#125844}button.bad{background:#ffead1}nav button.now{outline:2px solid #6745d3;outline-offset:1px}article{background:white;border:1px solid #e5e4ef;border-radius:22px;padding:clamp(18px,4vw,34px);box-shadow:0 10px 35px #24235008}h2{font-size:23px;line-height:1.3;margin:10px 0 18px}.math{background:#f6f5fe;border-radius:14px;padding:22px 8px;font:clamp(21px,4vw,30px)/1.6 Georgia,serif;text-align:center;margin-bottom:20px}.frac{display:inline-flex;vertical-align:middle;flex-direction:column;line-height:1.25;text-align:center}.frac span:first-child{border-bottom:1.5px solid;padding:0 5px}.rad{border-top:1.5px solid;padding:0 2px}.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.choices button{font:20px Georgia;padding:13px 5px}input{width:100%;font-size:19px}.note,footer{font-size:14px;color:#595e79;margin:9px 0}footer{text-align:center;margin-top:20px}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.primary,.primary:hover{background:#6142ca;color:white;border-color:#6142ca}.bar button:last-child{margin-left:auto}.msg{padding:14px 17px;border-radius:12px;background:#fff3db;margin-top:16px}.ok{background:#e1f9ee}.tip{background:#efecff}svg{display:block;margin:auto;max-width:100%}p{margin:10px 0 16px}button:disabled{cursor:default;opacity:.7}button.sel:disabled{opacity:1}summary{cursor:pointer}details{padding:12px 0;border-bottom:1px solid #ddd} @media(max-width:600px){header{padding:19px}header svg{display:none}nav button{flex:1 0 10%}.bar button{padding:11px;font-size:14px}.choices{grid-template-columns:1fr}main{padding:12px}h2{font-size:20px}}
+
+.result-panel{padding:clamp(14px,3vw,22px);margin:20px 0;border-radius:18px;background:#f4f2ff;border:1px solid #e3defa}
+.result-panel label{font-size:15px;font-weight:600}
+.result-panel input{margin:7px 0 3px;font-size:16px}
+.result-panel details{border:0;padding:12px 0}
+.result-panel summary{color:#5235b4;font-weight:600}
+#reportText{font:15px/1.5 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;background:white;max-height:310px;overflow:auto;border-radius:10px;padding:14px;margin:10px 0 0;user-select:text}
+.result-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.result-actions button{font-size:15px;padding:11px 15px;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.result-actions svg{margin:0}
+#emailReport{color:#5235b4;text-underline-offset:3px;font-weight:600;font-size:15px;padding:10px}
+#delivery{font-size:14px;color:#4a456d;margin:12px 0 0}
+#delivery:empty{display:none}
+#reportLinks{margin-top:10px}
+#reportLinks[hidden]{display:none}
+.result-panel button:focus-visible,.result-panel summary:focus-visible{outline:3px solid #9478eb;outline-offset:2px}
+@media(max-width:550px){.result-actions button{width:100%}.result-actions a{margin:auto}#reportLinks{gap:2px}}
+.home{display:inline-block;color:#514496;font-weight:650;font-size:14px;text-decoration:none;margin:0 0 12px}
+.home:hover{text-decoration:underline}
+#card{overflow-wrap:anywhere}
+.rad{display:inline-block;line-height:1.25}
+.math .rad:has(.frac){vertical-align:middle}#task3{font-size:2.7em;line-height:1.1}#task3 .rad{font-size:.58em}
+#task4 .rad .rad{font-size:.82em;margin-top:4px}
+nav button{min-width:30px}
+@media(max-width:390px){.bar button:last-child{margin-left:0}.math{font-size:20px}}
+</style>
+</head>
+<body>
+<main><a data-mathexam-home-link href="/" target="_self" class="home">← На главную MathExam</a><header><small>АЛГЕБРА　/　ДОМАШНЯЯ РАБОТА</small><h1>Давай решать!</h1><div id=score></div>
+<svg viewBox="0 0 170 125" aria-hidden="true"><g stroke="#635c96" stroke-width="1"><path d="M10 65H160M85 5V120M10 35H160M10 95H160M55 5V120M115 5V120"/></g><path d="M20 8Q85 204 150 8" fill="none" stroke="#b6ffda" stroke-width="4"/><g fill="#ffc175"><circle cx="43" cy="65" r="6"/><circle cx="127" cy="65" r="6"/><path d="M118 5l4 13 13 4-13 4-4 13-4-13-13-4 13-4Z"/></g></svg></header><nav id=nav></nav><article id=card></article><footer>Решай в тетради и вводи ответы здесь. К любому заданию можно вернуться по номеру.</footer></main>
+<script>
+const $=id=>document.getElementById(id),F=(a,b)=>'<span class=frac><span>'+a+'</span><span>'+b+'</span></span>',R=a=>'√<span class=rad>'+a+'</span>';
+let grid='',curve='';
+for(let i=-5;i<=5;i++){let t=120+i*20;grid+='<path stroke="'+(i?'#dcd9ee':'#4a4862')+'" d="M20 '+t+'H220M'+t+' 20V220"/>'}
+for(let s of [-1,1])for(let i=0;i<=88;i++){let x=s*(.6+i*.05);curve+=(i?'L':'M')+(120+x*20)+' '+(120+60/x)}
+const graph='<svg viewBox="0 0 240 240" width="240" role="img" aria-label="Гипербола проходит через точку (3, минус 1)">'+grid+'<path d="'+curve+'" fill="none" stroke="#6847cf" stroke-width="3"/><circle cx="180" cy="140" r="4" fill="#db571c"/><g font-size="14"><text x="171" y="166">(3; −1)</text><text x="225" y="115">x</text><text x="125" y="15">y</text><text x="107" y="136">0</text></g></svg>';
+const ride='Велосипедист проехал 60 км до озера и вернулся той же дорогой. На обратном пути его скорость была на 5 км/ч больше, и он затратил на 1 час меньше. Скорость по пути к озеру обозначим через x км/ч.';
+const Q=[
+['Дроби','Вычисли','2 '+F(3,4)+' + 1,8 − '+F(1,5),4.35,'Переведи обе дроби в десятичные.','2,75 + 1,8 − 0,2 = 4,35.'],
+['Квадратные корни','Найди значение выражения',R('3,24')+' + '+R('0,49'),2.5,'Извлеки каждый корень отдельно. Какие числа при возведении в квадрат дадут 324 и 49?','1,8² = 3,24 и 0,7² = 0,49. Значит, сумма равна 2,5.'],
+['Квадратные корни','Запиши ответ дробью',R(F(169,225)),13/15,'Извлеки корни из числителя и знаменателя.','13² = 169, 15² = 225. Получаем 13/15.'],
+['Квадратные корни','Вычисли',R('(−9)² − '+R('81')),Math.sqrt(72),'Сначала вычисли внутренний корень.','Под внешним корнем получаем 81 − 9 = 72. Выносим множитель из-под корня и получаем 6√2.',['9','6√2','8','−6√2'],1],
+['Квадратные корни','Вычисли удобным способом',R('38² + 2 · 38 · 12 + 12²'),50,'Узнай формулу квадрата суммы.','Под корнем стоит (38 + 12)². Корень из квадрата равен модулю числа, поэтому ответ 50.'],
+['Уравнения','Найди оба корня','2x² − 98 = 0',[-7,7],'Раздели обе части на 2 и вырази x².','x² = 49. И 7, и −7 при возведении в квадрат дают 49.'],
+['Уравнения','Реши уравнение',R('x + 5')+' = 7,5',51.25,'Возведи обе части в квадрат, затем вычти 5.','x + 5 = 56,25. Тогда x = 51,25. Проверка даёт √56,25 = 7,5.'],
+['Уравнения','Найди все решения',R('|x|')+' = 1,2',[-1.44,1.44],'Сначала найди модуль x. Сколько чисел имеют такой модуль?','|x| = 1,2² = 1,44. Получаем x = −1,44 или x = 1,44.'],
+['Квадратные уравнения','Найди оба корня','x(x + 3) = 70',[-10,7],'Раскрой скобки и перенеси 70 влево. Для разложения на множители подбери числа с произведением −70 и суммой 3.','x² + 3x − 70 = (x + 10)(x − 7) = 0. Корни равны −10 и 7.'],
+['Алгебраические дроби','Найди значение при x = −2,8',F('x² − 4x','4 − x'),2.8,'Вынеси x за скобки. Сравни выражения x − 4 и 4 − x.','При x ≠ 4 дробь равна x(x − 4)/(4 − x) = −x. Подставляем −2,8 и получаем 2,8.'],
+['Неравенства','Выбери множество решений','3(x − 2) − 4 &lt; 14 − x',0,'Раскрой скобки и собери члены с x слева.','3x − 10 < 14 − x, откуда 4x < 24 и x < 6. Точка 6 не входит в ответ.',['x ≤ 6','x > 6','x < 6','x < 4'],2],
+['Числовая прямая','Какое x подходит при a = −2 и b = 3?','a²x > 0　 и　 '+F('b','x')+' &lt; 1',0,'Из первого условия определи знак x. Теперь реши второе неравенство с учётом знака x.','4x > 0 даёт x > 0. Умножаем 3/x < 1 на положительное x и получаем x > 3.',['−4','2','3','4'],3],
+['Графики','Какая формула задаёт этот график?',graph,0,'Для гиперболы y = k/x произведение x и y постоянно. Используй отмеченную точку.','k = 3 · (−1) = −3. Поэтому y = −3/x.',['y = 3/x','y = −3/x','y = x/3','y = −3'],1],
+['Сравнение чисел','Выбери порядок по возрастанию','2π　　√39　　6,3',0,'Подставь π ≈ 3,1416. Сравни квадрат полученного значения 2π с 39.','√39 ≈ 6,245, а 2π ≈ 6,283. Оба числа меньше 6,3.',['√39 < 2π < 6,3','2π < √39 < 6,3','√39 < 6,3 < 2π','6,3 < 2π < √39'],0],
+['Движение · Шаг 1 из 2','Выбери уравнение для скорости','',0,'Время равно расстоянию, делённому на скорость. Из большего времени вычти меньшее.','Туда ехали 60/x часов, обратно 60/(x + 5) часов. Разность равна часу.',[F(60,'x + 5')+' − '+F(60,'x')+' = 1',F(60,'x')+' + '+F(60,'x + 5')+' = 1',F(60,'x')+' − '+F(60,'x + 5')+' = 1',F(60,'x')+' − '+F(60,'x + 5')+' = 5'],2,ride],
+['Движение · Шаг 2 из 2','С какой скоростью велосипедист ехал к озеру?','',15,'Запиши разность времени в пути как 60/x − 60/(x + 5) = 1. Умножь обе части на x(x + 5).','x² + 5x − 300 = (x − 15)(x + 20) = 0. Скорость положительна, значит, она равна 15 км/ч. Проверка даёт 60/15 − 60/20 = 4 − 3 = 1 час.',null,null,ride]
+];
+const key='mathexam:algebra-practice-16:v1',fresh=()=>Q.map(()=>({v:'',n:0}));let a=fresh(),i=0,finishedAt=0,studentName='';
+try{let d=JSON.parse(localStorage.getItem(key));if(d){a=d.a;i=d.i;finishedAt=d.finishedAt||0}}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify({a,i,finishedAt}))}catch{}}
+function go(n){i=n;draw();window.scrollTo(0,0)}
+function draw(){
+save();let count=a.filter(x=>x.ok).length;
+$('score').textContent='Решено '+count+' из '+Q.length+'　·　'+(count===16?'Всё готово!':'Примерно 25–35 минут на всю работу');
+$('nav').innerHTML=a.map((x,k)=>'<button aria-label="Задание '+(k+1)+(x.ok?', решено':x.n?', повтори':'')+'" class="'+(x.ok?'done':x.n?'bad':'')+(k===i?' now':'')+'" onclick="go('+k+')">'+(k+1)+'</button>').join('');
+if(i===16){
+if(count!==Q.length)return go(a.findIndex(x=>!x.ok));
+if(!finishedAt){finishedAt=Date.now();save()}
+$('card').innerHTML='<small>ИТОГИ РАБОТЫ</small><h2>Ты решила все 16 заданий!</h2><p>С первой попытки — '+a.filter(x=>x.n===1).length+' из 16. С подсказкой — '+a.filter(x=>x.tip).length+'.</p>'+reportPanel()+'<small>РАЗБОР ПО ЗАДАНИЯМ</small>'+Q.map((q,k)=>'<details><summary>'+(k+1)+'. '+q[0]+' · '+(a[k].n===1?'сразу':'со второй или следующей попытки')+(a[k].tip?' · подсказка':'')+'</summary>'+q[5]+'</details>').join('')+'<div class=bar><button onclick="restart()">Решить заново</button></div>';
+$('studentName').value=studentName;updateReport();return}
+let [topic,title,m,ans,h,sol,opts,c,story]=Q[i],x=a[i];
+$('card').innerHTML='<small>'+(i+1)+' / 16　·　'+topic.toUpperCase()+'</small><h2>'+title+'</h2>'+(story?'<p>'+story+'</p>':'')+(m?'<div class=math id="task'+(i+1)+'">'+m+'</div>':'')+(opts?'<div class=choices>'+opts.map((o,k)=>'<button class="'+(x.v===k?'sel':'')+'" '+(x.ok?'disabled':'')+' onclick="choose('+k+')">'+o+'</button>').join('')+'</div>':'<input aria-label="Ответ" autocomplete=off placeholder="Твой ответ" '+(x.ok?'readonly':'')+'><div class=note>'+(Array.isArray(ans)?'Введи два числа через точку с запятой.':i===15?'Введи число в км/ч.':'Можно ввести число с запятой или дробь вида a/b.')+'</div>')+'<div id=feedback role=status></div>'+(x.tip&&!x.ok?'<div class="msg tip">'+h+'</div>':'')+(x.ok?'<div class="msg ok"><b>Верно!</b> '+sol+'</div>':'')+'<div class=bar>'+(x.ok?'<button class=primary onclick="next()">'+(count===16?'Посмотреть итог':'Дальше →')+'</button>':'<button class=primary onclick="check()">Проверить</button><button onclick="hint()">Подсказка</button><button onclick="go('+(i+1)%16+')">Пропустить →</button>')+'</div>';
+let input=document.querySelector('input');if(input){input.value=x.v;input.oninput=()=>{x.v=input.value;$('feedback').innerHTML='';save()};input.onkeydown=e=>{if(e.key==='Enter')x.ok?next():check()}}
+}
+function hint(){a[i].tip=true;draw()}
+function nextAction(j,v){
+ const n=typeof v==='string'?num(v):v;
+ switch(j){
+ case 0:return n===4.55?'Ты нашла сумму первых двух чисел. Вычти из неё ещё одну пятую.':'Проверь дробную часть первого числа. Раздели 3 на 4 и прибавь результат к 2.';
+ case 1:return n===3.73?'Получилась сумма подкоренных чисел. Найди каждый корень отдельно.':'Возведи в квадрат число, которое получилось для первого корня. Должно выйти 3,24.';
+ case 2:return n>1?'Получилось больше единицы. В исходной дроби числитель меньше знаменателя. Проверь порядок чисел.':'Возведи свою дробь в квадрат. Получилось ли 169/225?';
+ case 3:return ['Это только корень из 81. Под внешним корнем есть ещё вычитание.','','Если ответ равен 8, под внешним корнем должно быть 64. Проверь разность 81 и √81.','Арифметический квадратный корень не бывает отрицательным. Проверь знак.'][v];
+ case 4:return n===2500?'Ты вычислила выражение под корнем. Теперь извлеки корень.':'Сравни среднее слагаемое с удвоенным произведением 38 и 12. Какое число в квадрате даёт всю сумму?';
+ case 5:return 'Проверь каждый корень отдельно. После деления на 2 должно получиться x² = 49. Нужны числа разных знаков.';
+ case 6:return n===56.25?'Это значение x + 5. Вычти 5, чтобы узнать x.':'Прибавь к своему ответу 5. Сравни результат с квадратом 7,5.';
+ case 7:return 'Возьми модуль каждого введённого числа. Оба модуля должны равняться квадрату 1,2, а сами числа должны различаться.';
+ case 8:return 'Подставь каждый корень в произведение x(x + 3). Для каждого должно получиться 70. Проверь, к какому множителю прибавила 3.';
+ case 9:return n===-2.8?'Получился исходный x. Заметь, что 4 − x и x − 4 противоположны. Что будет со знаком?':'Сначала вынеси x из обоих слагаемых числителя, а затем сравни скобку со знаменателем.';
+ case 10:return v===0?'Твой вариант включает 6. Подставь 6 в обе части и проверь строгий знак.':v===1?'Твой вариант исключает 0. Подставь 0 в исходное неравенство.':'Проверь границу. При x = 4 обе части должны совпасть, если это верная граница.';
+ case 11:return ['При отрицательном x произведение 4x отрицательно. Сравни его с нулём.','Подставь x = 2 во второе условие. Дробь 3/2 больше или меньше единицы?','При x = 3 дробь равна 1. Подходит ли равенство при строгом знаке?',''][v];
+ case 12:return ['При положительном x эта формула даёт положительное y. Проверь знак y в отмеченной точке.','','Эта формула задаёт прямую. Посмотри, как изгибаются обе ветви графика.','При постоянном y получается горизонтальная прямая. Проверь y по отмеченной точке.'][v];
+ case 13:return v===1?'Сравни квадраты первых двух чисел. Для π возьми приближение 3,1416.':'Сравни 2 · 3,1416 и 6,3. Какое из этих двух чисел нужно поставить раньше?';
+ case 14:return ['Ты вычитаешь большее время из меньшего. Вспомни, в какую сторону ехали дольше.','Сумма даёт общее время поездки. Как найти, на сколько часов один путь занял больше другого?','','Число 5 показывает разницу скоростей. В правой части нужна разница времени в часах.'][v];
+ case 15:return n===20?'Это скорость на обратном пути. К озеру ехали на 5 км/ч медленнее.':n<=0?'Скорость должна быть положительной. Проверь второй корень уравнения.':'Подставь свою скорость. Раздели 60 на неё, затем на скорость, увеличенную на 5. Разница должна составить один час.';
+ }
+}
+function choose(k){a[i].v=k;draw()}
+function next(){for(let j=1;j<=16;j++)if(!a[(i+j)%16].ok)return go((i+j)%16);go(16)}
+function num(s){s=s.trim().replace(/−/g,'-').replace(/,/g,'.');if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:\s*\/\s*[+-]?\d+)?$/.test(s))return NaN;let [u,v=1]=s.split('/');return u/v}
+function check(){
+let x=a[i],q=Q[i],ok,err=t=>$('feedback').innerHTML='<div class=msg>'+t+'</div>';
+if(q[6]){if(x.v==='')return err('Выбери вариант ответа.');ok=x.v===q[7]}
+else{let vals=x.v.split(';').map(num).sort((a,b)=>a-b),ans=[q[3]].flat();if(vals.length===1&&ans.length===2&&Number.isFinite(vals[0]))return err('Ты ввела только одно число. Найди ещё один корень и запиши оба через точку с запятой.');if(vals.length!==ans.length||!vals.every(Number.isFinite))return err(ans.length===2?'Введи оба корня через точку с запятой.':'Проверь запись числа или дроби. Знаменатель должен отличаться от нуля.');ok=vals.every((v,k)=>Math.abs(v-ans[k])<1e-10)}
+x.n++;x.ok=ok;if(ok&&a.every(item=>item.ok))finishedAt=Date.now();draw();if(!ok)err('Пока неверно. '+nextAction(i,x.v)+' '+(x.n>=2? 'Попробуй ещё раз или открой разбор. <button onclick="solution()">Разбор</button>':'Попробуй ещё раз.'))
+}
+function solution(){a[i].solution=true;a[i].tip=true;save();$('feedback').textContent=Q[i][5]}
+
+function reportPanel(){
+ return `<section class="result-panel" aria-label="Отчёт для учителя">
+ <label for="studentName">Твоё имя <span style="font-weight:400">(по желанию)</span></label>
+ <input id="studentName" maxlength="45" autocomplete="off" placeholder="Как подписать работу?" oninput="updateReport()">
+ <details id="previewReport"><summary>Посмотреть отчёт</summary><div id="reportText" tabindex="0"></div></details>
+ <div class="result-actions"><button class="primary" id="sendReport" onclick="shareReport()">
+ <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 3 3 10l8 3 3 8 7-18ZM11 13 21 3"/></svg>Отправить учителю</button>
+ <button onclick="copyReport()">Скопировать отчёт</button></div>
+ <div id="reportLinks" class="result-actions" hidden><a href="#" id="emailReport">Открыть письмо</a></div>
+ <div role="status" id="delivery"></div>
+ <p class="note" style="margin-bottom:0">Выбери чат учителя и подтверди отправку в приложении.</p>
+ </section>`;
+}
+function makeReport(){
+ const name=studentName.trim().replace(/\s+/g,' ');
+ const items=filter=>a.map((x,k)=>filter(x)?k+1:null).filter(Boolean);
+ const list=nums=>nums.length?'№ '+nums.join(', '):'нет';
+ const lines=['Домашняя работа по алгебре',name,'Дата выполнения — '+new Date(finishedAt).toLocaleDateString('ru-RU')].filter(Boolean);
+ lines.push('', 'Решено — '+a.filter(x=>x.ok).length+' из '+Q.length,
+ 'С первой попытки — '+items(x=>x.ok&&x.n===1).length+' из '+Q.length,
+ 'Повторные попытки — '+list(items(x=>x.n>1)),
+ 'С подсказкой или разбором — '+list(items(x=>x.tip)));
+ if(a.some(x=>x.solution))lines.push('Открыт разбор до ответа — '+list(items(x=>x.solution)));
+ const topics=[...new Set(a.map((x,k)=>x.n>1||x.tip?Q[k][0].split(' · ')[0]:'').filter(Boolean))];
+ if(topics.length)lines.push('','Темы для повторения','• '+topics.join('\n• '));
+ return lines.join('\n');
+}
+function updateReport(){
+ studentName=$('studentName').value;
+ $('reportText').textContent=makeReport();
+ $('delivery').textContent='';
+ $('emailReport').href='mailto:?subject='+encodeURIComponent('Домашняя работа по алгебре')+'&body='+encodeURIComponent(makeReport());
+ $('reportLinks').hidden=typeof navigator.share==='function';
+}
+function showManual(){
+ $('previewReport').open=true;
+ const text=$('reportText');text.focus();
+ try{const sel=window.getSelection();sel.removeAllRanges();sel.selectAllChildren(text)}catch{}
+ $('delivery').textContent='Выдели и скопируй текст отчёта, затем вставь его в чат учителя.';
+}
+async function copyReport(){
+ const box=$('delivery'),report=makeReport();
+ try{
+  await navigator.clipboard.writeText(report);
+  if(box.isConnected&&makeReport()===report)box.textContent='Отчёт скопирован. Вставь его в чат учителя и нажми «Отправить».';
+ }catch{if(box.isConnected)showManual()}
+}
+async function shareReport(){
+ const box=$('delivery'),button=$('sendReport');
+ const payload={title:'Домашняя работа по алгебре',text:makeReport()};
+ if(typeof navigator.share==='function'){
+  try{
+   button.disabled=true;box.textContent='';
+   await navigator.share(payload);
+   box.textContent='Проверь отправку в выбранном приложении.';
+   return;
+  }catch(e){
+   if(!box.isConnected)return;
+   if(e.name==='AbortError'){box.textContent='Отправка отменена. Можно попробовать ещё раз.';return}
+  }finally{button.disabled=false}
+ }
+ $('reportLinks').hidden=false;$('previewReport').open=true;
+ box.textContent='Скопируй отчёт в чат учителя или нажми «Открыть письмо» и укажи адрес учителя.';
+}
+function restart(){if(confirm('Стереть результаты и начать заново?')){a=fresh();finishedAt=0;studentName='';go(0)}}
+draw()
+</script>
+</body>
+</html>
