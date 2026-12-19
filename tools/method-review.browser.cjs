@@ -84,6 +84,21 @@ async function run(browser,width){
     await submit('-123','#review-number');
     assert.doesNotMatch(await reviewFeedback.innerText(),/ненулевым знаменателем|Сверь первый ход|ответ верный/);
     assert.ok((await reviewFeedback.innerText()).length>8);
+    const [intermediate,equal,firstCue,another,secondCue,checkCue]={
+      'g5/p29':['30','60/2',/в одном метре/,'6,4',/на остаток/,/32 отметки/],
+      'g6/p10':['17/24','34/48',/до целого/,'5/8',/оба раза/,/Сложи свой ответ/],
+      'g6/p21':['1200','2400/2',/прежняя цена/,'192',/новой цены/,/Прибавь свой ответ/],
+      'g7/p23':['−9','-18/2',/между данными/,'-1,5',/единичный шаг/,/два шага/],
+      'g8/p18':['25','50/2',/нижняя граница/,'16',/наибольшая/,/кружок/],
+      'g8/p20':['3','6/2',/коэффициент c/,'36',/квадрат коэффициента/,/Раскрой скобки/],
+      'g9/p7':['2','4/2',/за один шаг/,'6',/знаменатель/,/второго шага/],
+      'u4.1':['6','12/2',/мгновенная скорость/,'6,8',/средняя скорость/,/предел/]
+    }[id];
+    for(const [x,cue] of [[intermediate,firstCue],[equal,checkCue],[another,secondCue]]){
+      await submit(x,'#review-number');
+      assert.match(await reviewFeedback.innerText(),cue,id);
+      assert.equal(await saved(),first);
+    }
     await submit(answer,'#review-number');
     await check(/После исправления ответ верный/);
     assert.equal(await saved(),first);
