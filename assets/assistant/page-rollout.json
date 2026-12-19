@@ -532,9 +532,10 @@
       "sourceSha": "d2ebbf7daee1b688dff3ffad9587094c398d2b5b"
     },
     "equations/index.html": {
-      "beforeSha256": "4a48e546aad426c305691a297de62227e4a95a44ff1fa7975f27f3a7244659bf",
-      "afterSha256": "47399e548333733b45702970a7fc8b74e40c0285164dfefc414463295dd25d80",
-      "placement": "before-head-close"
+      "beforeSha256": "03ca132760968fdb7c8fe18b8d8c6361fa106d07c7e48d7e4137d3cc37b5a7d6",
+      "afterSha256": "907f5779eaf4dbd90a10369f4f33c2a957b3d4d09257721450afdc53304c3e54",
+      "placement": "before-head-close",
+      "sourceSha": "758a83888ffca047f9d2e9cc30e7ae12eec955e9"
     },
     "geometry-course/atlas/angle-locus.html": {
       "beforeSha256": "825613b4b36017e9e358d3993a1ee0a93e060e95b8ced27b808257b7ed1eb688",
@@ -2343,10 +2344,10 @@
       "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "stereo-course/index.html": {
-      "beforeSha256": "c33f3197985214dc42a5f9662423e23a3833d53409e964fe26c4f331389fb4e1",
-      "afterSha256": "ba28b4ef56203475f36173d96e78103a33af1ffa1c990426584f5d361613463b",
+      "beforeSha256": "371bb8cfa31d70e692f4326cc4d3dd2dbf83ba8dc08713d74f75215ff376b9ca",
+      "afterSha256": "2654913d67278ecff4870e542fc18cfba9fd88f0a9b6c5984358b5443e3fd94e",
       "placement": "before-head-close",
-      "sourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7"
+      "sourceSha": "758a83888ffca047f9d2e9cc30e7ae12eec955e9"
     },
     "stereo-course/merzlyak-10-base/index.html": {
       "beforeSha256": "29552fe1a3567ece066d23a4941592436905d806ee0881f127808095db0f5f09",
@@ -2470,10 +2471,10 @@
       "placement": "before-head-close"
     },
     "trainers/ege-baza/course/index.html": {
-      "beforeSha256": "055fa8c0417c5ee181cd7fb6e5c9570aaa6f195e8232c69e8642b97502487f2e",
-      "afterSha256": "3f622bc402f6ed44ab646ce42dd92a62d0e34234481ba5fcc2116bb1cf8e760e",
+      "beforeSha256": "b8d85d6031a558940f715a6cafcbe29ad562f9a2cbe774aa47389c363a089436",
+      "afterSha256": "6cba06de687f898c9bec72ade3becc6e00299cfc90349ce8f1fc4a59b4bb17ea",
       "placement": "before-head-close",
-      "sourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7"
+      "sourceSha": "758a83888ffca047f9d2e9cc30e7ae12eec955e9"
     },
     "trainers/ege-baza/data-course/index.html": {
       "beforeSha256": "b248b56aea2b1cecc96635848e4c96f59466aea4bcafbb51874ccaaae7b0f223",
@@ -3458,10 +3459,10 @@
       "sourceSha": "20f427594e805b6cce1328ff50869eb9a88fbeef"
     },
     "school/nelin/index.html": {
-      "beforeSha256": "b0b34b2b98cc4ab733cd1359b55594f72fde92188911607449568ab62e6ed4a7",
-      "afterSha256": "bb3f1c1eb0c0f1dbca620e8bff79f386ca4aa6493fe047764877032ae0570d35",
+      "beforeSha256": "63d94bebcc0a255a1e4ae910dedd58aa0414e011e8779b92c94b6b54584b106a",
+      "afterSha256": "4379c95e74bb0add830d22136a9185defaef09dae75536b3221316a78b2e1bb9",
       "placement": "before-head-close",
-      "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
+      "sourceSha": "758a83888ffca047f9d2e9cc30e7ae12eec955e9"
     },
     "trainers/college-vectors/index.html": {
       "beforeSha256": "cf876879781b1e052368e8d030dfe414a171c37129fecc1ba3462565ad00b312",
@@ -9669,6 +9670,69 @@
         "beforeSha256": "05e2b1d5de7dc2044456f47dcd958e59b27bcf12a8dfccd3a496b0d0734bd4d5",
         "afterSha256": "95226cb8e9908fdab9d35c2cab5e77610e384f5195b09dad1d3c55b63b54baea",
         "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "758a83888ffca047f9d2e9cc30e7ae12eec955e9",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "equations/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "4a48e546aad426c305691a297de62227e4a95a44ff1fa7975f27f3a7244659bf",
+        "afterSha256": "47399e548333733b45702970a7fc8b74e40c0285164dfefc414463295dd25d80",
+        "placement": "before-head-close"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "0935478d55f08bb8744fa953ef52313eef81d569",
+      "sourceBaseSha": "758a83888ffca047f9d2e9cc30e7ae12eec955e9",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "school/nelin/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "b0b34b2b98cc4ab733cd1359b55594f72fde92188911607449568ab62e6ed4a7",
+        "afterSha256": "bb3f1c1eb0c0f1dbca620e8bff79f386ca4aa6493fe047764877032ae0570d35",
+        "placement": "before-head-close",
+        "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7",
+      "sourceBaseSha": "758a83888ffca047f9d2e9cc30e7ae12eec955e9",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "stereo-course/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c33f3197985214dc42a5f9662423e23a3833d53409e964fe26c4f331389fb4e1",
+        "afterSha256": "ba28b4ef56203475f36173d96e78103a33af1ffa1c990426584f5d361613463b",
+        "placement": "before-head-close",
+        "sourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7",
+      "sourceBaseSha": "758a83888ffca047f9d2e9cc30e7ae12eec955e9",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "trainers/ege-baza/course/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "055fa8c0417c5ee181cd7fb6e5c9570aaa6f195e8232c69e8642b97502487f2e",
+        "afterSha256": "3f622bc402f6ed44ab646ce42dd92a62d0e34234481ba5fcc2116bb1cf8e760e",
+        "placement": "before-head-close",
+        "sourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7"
       },
       "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
