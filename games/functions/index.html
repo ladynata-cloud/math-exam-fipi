@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://mathexam.space/games/functions/">
+<title>Космическая навигация — игра с графиками функций | MathExam</title>
+<meta name="description" content="Проведи корабль по графику функции. 18 миссий с прямыми, параболами, гиперболой и синусом. Бесплатно, без регистрации.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#eef5ff;background:radial-gradient(ellipse at 30% 0%,#162545,transparent 65%),#080f20;font:16px/1.45 system-ui,sans-serif;min-height:100vh}
+main{max-width:1240px;margin:auto;padding:0 4% 30px}
+header,section,.row,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0;border-bottom:1px solid #293856}
+a{color:#a6e3ff;text-underline-offset:4px}
+header a{color:white;font-size:21px;font-weight:700;text-decoration:none}
+b{color:#71ebda}
+button,input{font:inherit;color:inherit}
+button,input[type=number],dialog,article,aside{border:1px solid #344565;border-radius:16px;background:#121e36}
+button{padding:10px 16px;cursor:pointer;font-weight:600;border-radius:12px}
+button:hover{border-color:#70e7db;background:#223252}
+:focus-visible{outline:3px solid #ffcf62;outline-offset:3px}
+#score,.gold{color:#ffd476}
+section{margin:28px 0 20px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,3vw,37px);letter-spacing:-1px}
+small,#chapter{color:#77e5d7;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:18px}
+article{overflow:hidden;align-self:start}
+svg{display:block;width:100%;background:#08132b}
+.row{padding:14px 18px;color:#c1d1e9;font-size:14px;flex-wrap:wrap}
+aside{padding:21px;display:flex;flex-direction:column;gap:14px}
+h2{font-size:21px}
+#formula{font:italic 26px Georgia,serif;text-align:center;color:#83f6de;background:#0b152b;padding:12px 4px;border-radius:12px}
+.parameter{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.parameter span{width:18px;font:italic 23px Georgia}
+input[type=range]{min-width:0;width:100%;accent-color:#73eddb;height:32px;cursor:pointer}
+input[type=number]{width:90px;flex-shrink:0;padding:8px;background:#09152b;border-radius:9px}
+#launch{margin-top:auto;color:#042f32;background:#73eddb;border:0;font-size:18px;padding:13px}
+#launch:hover{background:#a3fff3}
+#msg{color:#c5d6f0;font-size:15px}
+footer{font-size:14px;margin-top:22px;color:#a7b9d9;flex-wrap:wrap}
+dialog{color:white;width:min(94%,480px);padding:22px}
+dialog::backdrop{background:#050918cc}
+#levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+#levels button{padding:9px 3px}
+#levels [aria-current=true]{border-color:aquamarine}
+#levels span{display:block;font-size:14px}
+@media(max-width:880px){.grid{grid-template-columns:1fr}main{max-width:700px}section{margin:16px 0}header{padding:12px 0}aside{padding:15px;gap:9px}.row{font-size:13px;padding:10px;gap:5px}header a{font-size:17px}button{padding:10px}#formula{font-size:23px;padding:7px}.grid{gap:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="https://mathexam.space/"><b>∑</b> MathExam</a><div class="line"><strong id="score"></strong><button id="mapBtn">Миссии</button></div></header>
+<section><div><div id="chapter"></div><h1>Космическая навигация</h1></div></section>
+<div class="grid">
+<article>
+<svg id="space" viewBox="0 0 800 560" role="img" aria-label="Карта полёта">
+<defs>
+<radialGradient id="sky" cx=".8" cy=".2" r=".85"><stop stop-color="#40346f"/><stop offset=".55" stop-color="#172752"/><stop offset="1" stop-color="#09142c"/></radialGradient>
+<radialGradient id="world" cx=".27" cy=".2" r=".8"><stop stop-color="#c0fff9"/><stop offset=".4" stop-color="#58dec9"/><stop offset=".84" stop-color="#2685ad"/><stop offset="1" stop-color="#164172"/></radialGradient>
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="white"/><stop offset=".55" stop-color="#dddfff"/><stop offset="1" stop-color="#7088c6"/></linearGradient>
+<filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<rect width="800" height="560" fill="url(#sky)"/>
+<g id="dust"></g><g id="axes"></g><g id="objects"></g>
+<path id="route" fill="none" stroke="#7bf9e0" stroke-dasharray="9 8" stroke-width="4"/>
+<g id="ship">
+<path fill="#ff9158" d="M-17 -8 Q-37 -5 -48 0 Q-37 6 -17 8Z"/><path fill="#ffdf85" d="M-17 -5 L-37 0 -17 5Z"/>
+<path fill="#fa6b59" d="M-14 -8 L-24 -21 Q-6 -21 3 -9 V9 Q-6 21 -24 21 L-14 8"/>
+<path fill="url(#metal)" d="M-19 -10 Q11 -18 30 0 Q11 18 -19 10Z"/>
+<circle cx="6" r="7" fill="#0c426c" stroke="white" stroke-width="2"/><circle cx="4" cy="-2" r="2" fill="#82f5ff"/>
+</g>
+</svg>
+<div class="row"><strong id="target"></strong><span class="gold" id="stars"></span><span>☄ Облетай камни</span></div>
+</article>
+<aside>
+<h2 id="title"></h2>
+<p id="task"></p>
+<div id="formula"></div>
+<div id="controls"></div>
+<div id="msg" role="status"></div>
+<button id="hint">Подсказка</button>
+<button id="launch">Запуск →</button>
+</aside>
+</div>
+<footer><span id="save">Прогресс сохраняется в этом браузере</span><a href="https://mathexam.space/trainers/oge-task11-graphs-trainer.html" target="_blank" rel="noopener">Потренироваться в ОГЭ № 11 · Графики ↗</a></footer>
+<dialog id="menu"><div class="line"><h2>Выбери миссию</h2><button id="closeBtn" aria-label="Закрыть">✕</button></div><div id="levels"></div></dialog>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const names=['Постоянная функция','Прямая','Парабола','Сдвиг параболы','Гипербола','Синусоида'];
+const missions=[
+ [0,2],[0,-1],[0,1],
+ [1,.5,0],[1,-.5,1],[1,.25,-2],[1,-.25,-1],
+ [2,.125,0],[2,-.125,0],[2,.25,-2],[2,-.25,2],
+ [3,.125,1,-1],[3,-.125,-1,1],[3,.125,-1,0],
+ [4,2],[4,-3],[5,2,0],[5,-2,1]
+];
+const params=['b','kb','ac','ahk','k','Ab'];
+const rules=['y = b','y = kx + b','y = ax² + c','y = a(x − h)² + k','y = k/x','y = A sin(πx/4) + b'];
+const key='mathexam.navigation.v1';
+let best=missions.map(()=>0),index=0;
+function unavailable(){el('save').textContent='Прогресс доступен только до закрытия страницы'}
+try{
+ const saved=JSON.parse(localStorage.getItem(key));
+ if(saved && Array.isArray(saved.best)){
+  best=best.map((_,i)=>[1,2,3].includes(saved.best[i])?saved.best[i]:0);
+  if(Number.isInteger(saved.index)&&missions[saved.index]) index=saved.index;
+ }
+}catch{unavailable()}
+function persist(){
+ try{localStorage.setItem(key,JSON.stringify({index,best}))}catch{unavailable()}
+ el('score').textContent='★ '+best.reduce((a,b)=>a+b,0)+' / 54';
+}
+const X=x=>400+82*(x-offset),Y=y=>280-70*y;
+function fmt(n){
+ if(kind===4 && !Number.isInteger(n)){
+  for(const q of [3,7,9])if(Math.abs(n*q-Math.round(n*q))<1e-9)return Math.round(n*q)+'/'+q;
+ }
+ return Number(n.toFixed(3)).toLocaleString('ru-RU');
+}
+const pair=([x,y])=>'('+fmt(x)+'; '+fmt(y)+')';
+let kind,offset,goal,values,stars,rocks,frame,won,tries,valid;
+function f(x,[a,b,c]=values){
+ return [()=>a,()=>a*x+b,()=>a*x*x+b,()=>a*(x-b)**2+c,()=>a/x,()=>a*Math.sin(Math.PI*x/4)+b][kind]();
+}
+let seed=457;
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+el('dust').innerHTML=Array.from({length:330},()=>'<circle cx="'+random()*800+'" cy="'+random()*560+'" r="'+(random()**4*2+.4)+'" fill="white" opacity="'+random()+'"/>').join('');
+function draw(){
+ let grid='',labels='';
+ for(let i=-4;i<=4;i++){
+  const x=i+offset;
+  grid+='<path d="M'+X(x)+' 20V540" stroke="'+(x?'#ffffff23':'#afc9ee88')+'"/>';
+  labels+='<text x="'+X(x)+'" y="313">'+x+'</text>';
+ }
+ for(let i=-3;i<=3;i++){
+  grid+='<path d="M28 '+Y(i)+'H773" stroke="'+(i?'#ffffff23':'#afc9ee88')+'"/>';
+  if(i)labels+='<text x="'+(offset?30:374)+'" y="'+(Y(i)+8)+'">'+i+'</text>';
+ }
+ el('axes').innerHTML=grid+'<g fill="#c6d7ee" font-size="23" text-anchor="middle">'+labels+'<text x="782" y="271">x</text><text x="'+(offset?30:420)+'" y="32">y</text></g>';
+ const at=([x,y])=>'<g transform="translate('+X(x)+' '+Y(y)+')">';
+ el('objects').innerHTML=at(goal)+'<circle r="38" fill="#68ffe7" opacity=".3" filter="url(#glow)"/><ellipse rx="54" ry="13" transform="rotate(-24)" fill="none" stroke="#9af4fb" stroke-width="4"/><circle r="31" fill="url(#world)"/><path transform="rotate(-24)" d="M-54 0 A54 13 0 0 0 54 0" fill="none" stroke="#9af4fb" stroke-width="4"/></g>'+
+ stars.map(p=>at(p)+'<circle r="19" fill="#ffb52a" filter="url(#glow)" opacity=".55"/><path fill="#ffcf51" stroke="#fff1b0" stroke-width="2" d="M0 -20 L6 -7 20 -6 10 4 12 18 0 11 -12 18 -10 4 -20 -6 -6 -7Z"/></g>').join('')+
+ rocks.map(p=>at(p)+'<path fill="#807791" stroke="#bdb1cc" stroke-width="3" d="M-26 -5L-15 -24 7 -27 24 -12 26 9 9 25 -12 23 -26 10Z"/><circle cx="-8" cy="-8" r="8" fill="#524e68"/><circle cx="9" cy="9" r="6" fill="#645a76"/></g>').join('');
+ el('target').textContent='Цель '+pair(goal);
+ el('stars').textContent='★ '+stars.map(pair).join('  ★ ');
+ el('space').setAttribute('aria-label','Цель '+pair(goal)+'. Звёзды '+stars.map(pair).join(', ')+'. Камни '+rocks.map(pair).join(', '));
+}
+function place(x){
+ const angle=Math.atan2(-70*(f(x+.001)-f(x-.001)),.164)*180/Math.PI;
+ el('ship').setAttribute('transform','translate('+X(x)+' '+Y(f(x))+') rotate('+angle+')');
+}
+function showFormula(){
+ const [a,b,c]=values;
+ const sign=n=>n<0?' − '+fmt(-n):' + '+fmt(n);
+ const coeff=n=>n===1?'':n===-1?'−':fmt(n);
+ return 'y = '+[()=>fmt(a),()=>coeff(a)+'x'+sign(b),()=>coeff(a)+'x²'+sign(b),()=>coeff(a)+'(x'+sign(-b)+')²'+sign(c),()=>fmt(a)+'/x',()=>coeff(a)+'sin(πx/4)'+sign(b)][kind]();
+}
+const msg=t=>el('msg').textContent=t;
+function preview(){
+ cancelAnimationFrame(frame);won=false;
+ el('launch').disabled=false;el('launch').textContent='Запуск →';
+ valid=[...el('controls').querySelectorAll('[type=number]')].every(n=>n.validity.valid);
+ el('formula').textContent=valid?showFormula():rules[kind];
+ el('ship').style.display=valid?'':'none';
+ if(!valid){el('route').setAttribute('d','');msg('Выбери допустимое число стрелками или ползунком.');return}
+ let path='';
+ for(let i=0;i<=400;i++){
+  const x=offset-4+i/50;
+  path+=(i?'L':'M')+X(x)+' '+Y(f(x));
+ }
+ el('route').setAttribute('d',path);place(offset-4);
+ msg(Math.abs(f(offset-4))>3.6?'Старт вне карты. При x = '+(offset-4)+' высота равна '+fmt(f(offset-4))+'.':'При x = '+goal[0]+' корабль окажется на высоте '+fmt(f(goal[0]))+'.');
+}
+function start(i){
+ index=i;tries=0;kind=missions[i][0];offset=kind===4?5:0;
+ const answer=missions[i].slice(1);
+ goal=[offset+4,f(offset+4,answer)];
+ stars=[-2,2].map(n=>[offset+n,f(offset+n,answer)]);
+ rocks=[-1,1].map((n,j)=>{
+  const x=offset+n,y=f(x,answer);
+  return [x,y>.3?-1.25:y<-.3?1.25:j?1.5:-1.5];
+ });
+ values=[[0],[0,0],[0,0],[0,0,0],[1],[1,0]][kind];
+ el('chapter').textContent='Миссия '+(i+1)+' / 18 · '+names[kind];
+ el('title').textContent=rules[kind];
+ el('task').textContent=i===0?'Измени b, чтобы поднять корабль до планеты. Нажми «Запуск».':(i>=13?'Введи коэффициенты. ':'Настрой график. ')+'Долети до планеты и собери обе звезды.';
+ el('controls').replaceChildren();
+ [...params[kind]].forEach((name,j)=>{
+  const [max,step]=name==='a'?[.25,.125]:name==='h'?[2,1]:kind===1&&j===0?[.75,.25]:[3,1];
+  const label=document.createElement('div');label.className='parameter';
+  const attr=' min="'+(-max)+'" max="'+max+'" step="'+step+'" value="'+values[j]+'" aria-label="'+name+'"';
+  label.innerHTML='<span>'+name+'</span>'+(i<13?'<input type="range"'+attr+'>':'<small>±'+fmt(max)+' · шаг '+fmt(step)+'</small>')+'<input type="number" required'+attr+'>';
+  label.querySelectorAll('input').forEach(input=>input.oninput=()=>{
+   values[j]=input.valueAsNumber;
+   if(input.validity.valid)label.querySelectorAll('input').forEach(other=>{if(other!==input)other.value=input.value});
+   preview();
+  });
+  el('controls').append(label);
+ });
+ draw();preview();persist();
+}
+function hint(){
+ if(!valid)return msg('Введи число в каждое поле. Стрелки в поле меняют его на один шаг.');
+ const p=[goal,...stars].find(([x,y])=>Math.abs(f(x)-y)>.01);
+ if(!p)return msg('Все три высоты совпадают. Проверь путь запуском.');
+ const [x,y]=p;
+ const advice=[
+  'Сдвинь b '+(values[0]<y?'вверх':'вниз')+'. Высота одинакова по всему пути.',
+  'Сравни звёзды. Раздели разность их высот справа и слева на 4, чтобы найти k.',
+  'От высоты планеты отними высоту правой звезды. Раздели на 4² − 2², чтобы найти a.',
+  'Сравни планету с правой звездой. Если планета выше, начни с положительного a, если ниже — с отрицательного.',
+  'Умножь координаты выбранной точки. На гиперболе xy постоянно.',
+  'При x = 4 синус равен нулю. Найди b по планете, затем вычти b из высоты правой звезды.'
+ ];
+ let tip=advice[kind];
+ if([1,2].includes(kind)&&Math.abs(f(2)-f(-2)-(stars[1][1]-stars[0][1]))<.01 && (kind===1||Math.abs(f(4)-f(2)-goal[1]+stars[1][1])<.01))tip='Измени '+params[kind][1]+' на разницу между нужной и текущей высотой.';
+ if(kind===3&&(tries>=2||values[0]!==0))tip='Попробуй h = 1 и h = −1. Сравни разность высот при x = 2 и x = −2 со звёздами. Затем сдвинь график с помощью k.';
+ msg('Точка '+pair(p)+'. Сейчас y = '+fmt(f(x))+'. '+tip);
+}
+function launch(){
+ if(!valid)return;
+ if(won)return index===17?openMap():start(index+1);
+ let hits=0,stop=400,error='';
+ for(let i=0;i<=400;i++){
+  const x=offset-4+i/50,y=f(x);
+  const rock=rocks.find(([a,b])=>Math.hypot(82*(x-a),70*(y-b))<32);
+  if(rock)error='Камень '+pair(rock)+' на пути. Измени высоту графика рядом с ним.';
+  if(Math.abs(y)>3.6)error='За краем карты при x = '+fmt(x)+'. Верни график между −3,6 и 3,6.';
+  if(error){stop=i;break}
+  if(stars.some(([a,b])=>x===a&&Math.abs(y-b)<.01))hits++;
+ }
+ const diff=f(goal[0])-goal[1];
+ if(!error&&Math.abs(diff)>.01)error='При x = '+goal[0]+' корабль '+(diff>0?'выше':'ниже')+' цели на '+fmt(Math.abs(diff))+'. '+(kind===0?'Измени b.':'Проверь формулу по подсказке.');
+ el('launch').disabled=true;msg('В полёте…');
+ const begin=performance.now();
+ function tick(now){
+  const step=matchMedia('(prefers-reduced-motion: reduce)').matches?stop:Math.min(stop,(now-begin)/4);
+  place(offset-4+step/50);
+  if(step<stop){frame=requestAnimationFrame(tick);return}
+  el('launch').disabled=false;
+  if(error){tries++;msg(error);el('launch').textContent='Ещё раз →';return}
+  won=true;best[index]=Math.max(best[index],1+hits);persist();
+  msg('Посадка! '+'★'.repeat(1+hits)+'☆'.repeat(2-hits)+(hits<2?' Измени формулу, чтобы собрать оставшиеся звёзды.':' Все точки пройдены!'));
+  el('launch').textContent=index===17?'Итоги миссий':'Следующая миссия →';
+ }
+ frame=requestAnimationFrame(tick);
+}
+function openMap(){
+ el('levels').replaceChildren();
+ best.forEach((n,i)=>{
+  const btn=document.createElement('button');
+  btn.innerHTML=(i+1)+'<span class="gold">'+'★'.repeat(n)+'☆'.repeat(3-n)+'</span>';
+  btn.setAttribute('aria-current',i===index);
+  btn.setAttribute('aria-label','Миссия '+(i+1)+' · '+names[missions[i][0]]+' · звёзд '+n);
+  btn.onclick=()=>{el('menu').close();start(i)};
+  el('levels').append(btn);
+ });
+ el('menu').showModal();
+}
+el('closeBtn').onclick=()=>el('menu').close();
+el('mapBtn').onclick=openMap;
+el('launch').onclick=launch;
+el('hint').onclick=hint;
+start(index);
+</script>
+</body>
+</html>
