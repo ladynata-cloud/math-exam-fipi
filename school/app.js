@@ -43,14 +43,21 @@
  main.dataset.workshopBoot='ready';
  var C=window.WorkshopCurriculum,M=window.WorkshopMath,ids=C.lessons.map(function(l){return l.id;}),V5Q=window.Vilenkin5Quality;
  var boardFrame=document.body.hasAttribute('data-vilenkin5-board')||window.self!==window.top&&(/^(?:#lesson\/(?:m9|v[56]f-)|#(?:m9-check|m9-unit|v[56]-unit)\/|#course\/(?:makarychev9|vilenkin[56])$)/.test(location.hash)||['makarychev9','vilenkin5','vilenkin6'].includes(new URLSearchParams(location.search).get('course')));
- var restored=boardFrame?{state:S.blank(),warning:''}:S.load(localStorage,ids,M),state=restored.state,blocked=restored.blocked||false,session=null,returns=[],filter='',area='',teacher=S.teacherBlank(),filePurpose='',activeGroup='',assignmentCode='',flash='',teacherBlocked=false,lastDiagnostic=null;
+ function loadPersonal(){
+  if(boardFrame)return {state:S.blank(),warning:''};
+  let storage;
+  try{storage=window.localStorage;}
+  catch{return {state:S.blank(),blocked:true,warning:'Сохранение недоступно. Можно заниматься до закрытия страницы.'};}
+  return S.load(storage,ids,M);
+ }
+ var restored=loadPersonal(),state=restored.state,blocked=restored.blocked||false,session=null,returns=[],filter='',area='',teacher=S.teacherBlank(),filePurpose='',activeGroup='',assignmentCode='',flash='',teacherBlocked=false,lastDiagnostic=null;
  // A bounded history must not freeze practice at one seed after 3000 answers.
  // Remember the last practice seed before opening the lesson's explanation.
  var practiceSeeds=Object.create(null);if(state.last&&state.last.mode==='practice')practiceSeeds[state.last.skill]=state.last.seed;
  var missingCourses=!C.pathById;if(missingCourses){C.paths=[];C.pathById=Object.create(null);notice.textContent='Обновите страницу, чтобы загрузить новые учебные маршруты. Прежние уроки и данные доступны.';}
  var activeCourse=new URLSearchParams(location.search).get('course')||'';if(!C.pathById[activeCourse])activeCourse='';
  if(restored.warning)notice.textContent=restored.warning;
- try{var t=boardFrame?null:localStorage.getItem(S.TEACHER);if(t)teacher=S.validateTeacher(JSON.parse(t),ids);}catch(e){teacherBlocked=true;notice.textContent='Не удалось прочитать кабинет преподавателя. Исходная запись сохранена; новая работа доступна после импорта корректной копии.';}
+ try{var t=boardFrame?null:localStorage.getItem(S.TEACHER);if(t)teacher=S.validateTeacher(JSON.parse(t),ids);}catch(e){teacherBlocked=true;if(!restored.warning)notice.textContent='Не удалось прочитать кабинет преподавателя. Исходная запись сохранена; новая работа доступна после импорта корректной копии.';}
  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  // Display only; input values and stored answer fingerprints remain plain text.
  function v6Display(value){
@@ -191,7 +198,7 @@
    '<section class="panel section"><h2>Есть код от преподавателя?</h2><label for="assignment-code" class="label">Вставь код задания</label><textarea class="code" id="assignment-code" spellcheck="false"></textarea>'+button('Открыть задание','load-code','','quiet')+'</section>';
  }
  function selectCourse(id){activeCourse=C.pathById[id]?id:'';var u=new URL(location.href);if(activeCourse)u.searchParams.set('course',activeCourse);else u.searchParams.delete('course');history.replaceState(null,'',u.pathname+u.search+u.hash);}
- function courseLinks(){return '<div class="grid">'+C.paths.map(function(p){var done=p.ids.filter(function(id){return state.skills[id]&&state.skills[id].checks.length>=2;}).length;return '<a class="card" href="#course/'+p.id+'"><span class="badge">'+p.ids.length+' тем</span><h2>'+esc(p.title)+'</h2><p>'+esc(p.about)+'</p><p class="tiny">Два самостоятельных успеха: '+done+' / '+p.ids.length+'</p></a>';}).join('')+'</div>';}
+ function courseLinks(){return '<div class="grid">'+C.paths.map(function(p){var done=p.ids.filter(function(id){return state.skills[id]&&state.skills[id].checks.length>=2;}).length;return '<a class="card" href="#course/'+p.id+'"><span class="badge">'+(p.id==='vilenkin6'?'44 пункта учебника':p.ids.length+' тем')+'</span><h2>'+esc(p.title)+'</h2><p>'+esc(p.about)+'</p><p class="tiny">Два самостоятельных успеха: '+done+' / '+p.ids.length+'</p></a>';}).join('')+'</div>';}
  function courses(){main.innerHTML='<p class="eyebrow">Один навык — разные маршруты</p><h1>Выбери свой курс</h1><p class="lead">По классу, по теме или для восстановления основы. Можно начать с диагностики и вернуться к одному пробелу.</p><p class="tiny">Это рабочие учебные маршруты. Отдельные типы задач ещё расширяются; полное совпадение со всеми параграфами учебников не заявляется.</p>'+'<section class="panel"><h2>Макарычев: курсы и тренажёры</h2><div class="row"><a class="button" href="makarychev7/">7 класс · полный курс</a><a class="button" href="makarychev8/">8 класс · полный курс</a><a class="button" href="m9-exercises/">9 класс · тренажёр № 1–97</a></div><p class="tiny">Курсы 7–8 сохраняют свою работу отдельно от обзорной мастерской.</p></section>'+courseLinks()+'<section class="panel section"><h2>Геометрия: строить и доказывать</h2><div class="row"><a href="../geometry-course/index.html">Атанасян 7–9</a><a href="../stereo-course/index.html">Атанасян 10–11 · объёмные модели</a><a href="../geometry-merzlyak/index.html">Мерзляк 7–9</a><a href="../geometry-pogorelov/index.html">Погорелов 7–9</a></div><p>В этих мастерских — построения, доказательства и собственный прогресс.</p></section><section class="panel section"><h2>Целевые мастерские</h2><div class="row"><a href="../equations/index.html">Уравнения со 2 класса</a><a href="../ege-baza/percent/index.html">Проценты и части</a><a href="../ege-baza/work-rate/index.html">Землекопы без x</a><a href="../trainers/oge-basics/multiplication-division/division-lab.html">Деление уголком</a><a href="../ege-baza/index.html">ЕГЭ база</a></div></section>';}
  function v5Achievements(p){
   var groups=[['Первый самостоятельный шаг',p.ids,1],['Точные вычисления',['natural-add','natural-subtract','multiply-column','division-column'].map(function(k){return 'v5f-'+k;}),4],['Дроби в деле',['fraction-same-add','fraction-same-sub','fraction-multiply','fraction-divide'].map(function(k){return 'v5f-'+k;}),4],['Запятая на месте',['decimal-add','decimal-subtract','decimal-multiply','decimal-divide'].map(function(k){return 'v5f-'+k;}),4]];
@@ -227,7 +234,7 @@
   var standalone=canUsePersonalVilenkin();
   var previousEntry=standalone?'':'<section class="panel featured"><p class="eyebrow">Первая часть · задания учебника</p><h2>Разобраться шаг за шагом</h2><p>Короткие правила, настоящие номера Виленкина и решение по одному действию. Условие и выполненные шаги всегда видны.</p><a class="button" href="/courses/vilenkin-6-part-1/">Открыть обновлённую первую часть →</a></section>';
   var textbookEntry=standalone?'<section class="panel"><h2>Найти номер учебника</h2><p>В пунктах 1–23 можно разобрать выбранные номера первой части. В пунктах 24–44 есть практика по темам. Ответы в двух режимах сохраняются отдельно.</p><a class="button quiet" href="/courses/vilenkin-6-part-1/textbook.html#book">Указатель номеров первой части →</a><p><a href="/courses/vilenkin-6/#program">Оглавление обеих частей →</a></p></section>':'';
-  main.innerHTML='<a href="#courses">← Все курсы</a>'+previousEntry+'<section class="v6-hero"><p class="eyebrow">Виленкин · 6 класс · '+(standalone?'единый годовой маршрут':'прежняя редакция')+' · две части</p><h1>Математика, которую<br>можно понять.</h1><p class="lead">194 небольших занятия: от первого смысла до самостоятельной задачи. Пробуй, строй, ошибайся и находи свой следующий шаг.</p><div class="v6-summary"><span><b>44</b> пункта учебника</span><span><b>194</b> занятия</span><span><b>3</b> проекта</span></div></section><section class="panel featured">'+vilenkinCourseAction(p.id,next)+button('Определить пробелы','course-diagnostic',p.id,'quiet')+boardLink('#course/vilenkin6')+'</div><p>'+done+' из '+p.ids.length+' навыков прошли самостоятельную проверку. Подсказки и знакомые задания учитываются отдельно.</p><progress max="'+p.ids.length+'" value="'+done+'" aria-label="Самостоятельно проверенные навыки"></progress></section>'+textbookEntry+'<section class="panel"><h2>Выбери тему</h2><label for="v6-search">Найти занятие или пункт<input type="search" id="v6-search" placeholder="Например: проценты, смесь, дроби"></label><div id="v6-search-results" aria-live="polite"></div></section>'+chapters.map(function(ch,i){return '<section class="section v6-chapter"><p class="eyebrow">Раздел '+(i+1)+'</p><h2>'+ch[0]+'</h2><div class="v6-unit-grid">'+p.units.filter(function(u){return u.point>=ch[1]&&u.point<=ch[2];}).map(function(u){var n=u.ids.filter(function(id){return state.skills[id]&&state.skills[id].checks.length>=2;}).length;return '<a class="v6-unit-card" href="#v6-unit/'+u.point+'"><span class="badge">'+(u.point<=44?'Пункт '+u.point:'Практикум')+'</span><h3>'+esc(u.title)+'</h3><p>'+u.ids.length+' занятий · '+n+' проверено</p><span aria-hidden="true">Открыть маршрут →</span></a>';}).join('')+'</div></section>';}).join('')+'<section class="panel"><h2>Нужна основа пятого класса?</h2><p>Дроби, разряды, письменные вычисления и измерения доступны отдельными подробными уроками.</p><a class="button quiet" href="#course/vilenkin5">Открыть Виленкина 5 →</a></section><p class="tiny">Авторский подробный курс по темам учебника. Решения каждого нумерованного упражнения учебника не заявляются. Старые обзорные уроки и их результаты сохранены.</p>';
+  main.innerHTML='<a href="#courses">← Все курсы</a>'+previousEntry+'<section class="v6-hero"><p class="eyebrow">Виленкин · 6 класс · '+(standalone?'единый годовой маршрут':'прежняя редакция')+' · две части</p><h1>Математика, которую<br>можно понять.</h1><p class="lead">В годовом курсе 44 пункта учебника. Выбери тему или открой указатель номеров первой части.</p><div class="v6-summary"><span><b>185</b> тематических занятий</span><span><b>6</b> проверочных работ</span><span><b>3</b> проекта</span></div></section><section class="panel featured">'+vilenkinCourseAction(p.id,next)+button('Определить пробелы','course-diagnostic',p.id,'quiet')+boardLink('#course/vilenkin6')+'</div><p>'+done+' из '+p.ids.length+' навыков прошли самостоятельную проверку. Подсказки и знакомые задания учитываются отдельно.</p><progress max="'+p.ids.length+'" value="'+done+'" aria-label="Самостоятельно проверенные навыки"></progress></section>'+textbookEntry+'<section class="panel"><h2>Выбери тему</h2><label for="v6-search">Найти занятие или пункт<input type="search" id="v6-search" placeholder="Например: проценты, смесь, дроби"></label><div id="v6-search-results" aria-live="polite"></div></section>'+chapters.map(function(ch,i){return '<section class="section v6-chapter"><p class="eyebrow">Раздел '+(i+1)+'</p><h2>'+ch[0]+'</h2><div class="v6-unit-grid">'+p.units.filter(function(u){return u.point>=ch[1]&&u.point<=ch[2];}).map(function(u){var n=u.ids.filter(function(id){return state.skills[id]&&state.skills[id].checks.length>=2;}).length;return '<a class="v6-unit-card" href="#v6-unit/'+u.point+'"><span class="badge">'+(u.point<=44?'Пункт '+u.point:'Практикум')+'</span><h3>'+esc(u.title)+'</h3><p>'+u.ids.length+' занятий · '+n+' проверено</p><span aria-hidden="true">Открыть маршрут →</span></a>';}).join('')+'</div></section>';}).join('')+'<section class="panel"><h2>Нужна основа пятого класса?</h2><p>Дроби, разряды, письменные вычисления и измерения доступны отдельными подробными уроками.</p><a class="button quiet" href="#course/vilenkin5">Открыть Виленкина 5 →</a></section><p class="tiny">Авторский подробный курс по темам учебника. Решения каждого нумерованного упражнения учебника не заявляются. Старые обзорные уроки и их результаты сохранены.</p>';
   main.querySelector('.v6-hero').insertAdjacentHTML('beforebegin',finalCheckLink(p.id));
   document.getElementById('v6-search').oninput=function(e){var q=e.target.value.trim().toLowerCase(),results=document.getElementById('v6-search-results');if(q.length<2){results.innerHTML='';return;}var found=p.ids.filter(function(id){var l=C.byId[id];return (l.title+' '+l.explanation+' пункт '+l.point).toLowerCase().includes(q);});results.innerHTML='<p>Найдено занятий: '+found.length+(found.length>30?'. Показаны первые 30 — уточни запрос.':'')+'</p>'+found.slice(0,30).map(function(id){return '<p><a href="#lesson/'+id+'">Пункт '+C.byId[id].point+' · '+esc(C.byId[id].title)+'</a></p>';}).join('');};
  }
@@ -311,8 +318,31 @@
   return g?[g]:[];
  }
  function words(value){return value.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean);}
+ function bookRequest(value){
+  const point=value.match(/(?:§|(?:^|[\s,])(?:параграф|пункт|п\.))\s*(\d+(?:\.\d+)?)/i);
+  const page=value.match(/(?:^|[\s,])(?:с\.|стр\.?|страница)\s*(\d+)/i);
+  const part=value.match(/(?:^|[\s,])(?:ч\.|часть)\s*(\d+)/i);
+  const number=value.match(/(?:№|номер|упр(?:ажнени[ея])?\.?|задани[ея]|задач[ауи])\s*(?:№\s*)?\d+(?:\.\d+)?(?:\s*[, ]?\s*(?:подпункт[а-я]*\s*|\(\s*)?(?:\d*[а-я]|\d{1,2})\)?)?(?=[,\s]|$)/i);
+  let title=value;
+  for(const match of [point,page,part,number])if(match)title=title.replace(match[0],' ');
+  return {query:words(title),section:Number(point?.[1]),page:Number(page?.[1]),part:Number(part?.[1]),number:!!number};
+ }
+ function matchingRows(b,request){
+  if(!request.section&&!request.page)return [];
+  if(b.id==='merzlyak'){
+   const grade=editionShelf.grade||request.query.find(term=>term==='5'||term==='6');
+   const catalogue=window.MathExamPublicAssistantData?.catalogue||[];
+   return catalogue.filter(entry=>/^edition-mz[56]p\d+$/.test(entry.id)&&
+    (!grade||entry.grades.includes(+grade))&&(!request.section||entry.url.endsWith('/p'+request.section))&&
+    (!request.page||entry.title.endsWith('с. '+request.page)))
+    .map(entry=>({label:entry.title,lessonPath:entry.url}));
+  }
+  const rows=b.id==='vilenkin6'?(C.pathById.vilenkin6?.units||[]).filter(u=>u.point<=44):b.verifiedSource?b.mapping:[];
+  return rows.filter(m=>(!request.section||request.section===(m.section||m.point))&&
+   (!request.page||request.page===m.page)&&(!request.part||request.part===m.part));
+ }
  function bookHit(b,query){
-  const grades=gradesOf(b),name=words(b.title+' '+b.edition).join(' ');
+  const grades=gradesOf(b),name=words(b.title+' '+b.edition+(b.id==='merzlyak'?' 2022':'')).join(' ');
   if(editionShelf.grade&&!grades.includes(Number(editionShelf.grade)))return false;
   if(editionShelf.kind==='practice'&&!b.publicPath&&!b.course&&!b.verifiedSource&&b.id!=='peterson'&&b.id!=='merzlyak')return false;
   if(editionShelf.kind==='print'&&!printTopics(b).length)return false;
@@ -331,9 +361,9 @@
   {title:'Иченская 7',grade:7,edition:'Геометрия планиметрия самостоятельные работы',publicPath:'../geometry-course/ichenskaya-7-works/'},
   {title:'Атанасян 10–11',edition:'Геометрия стереометрия',publicPath:'../stereo-course/index.html'}
  ];
- function bookCard(b){
+ function bookCard(b,request){
   const mapped=b.publicPath||b.verifiedSource||b.course;
-  let status=mapped?b.status:'Практика по темам класса';
+  let status=mapped?b.status:'Упражнения по темам класса';
   let go='<a class="button quiet" href="#book/'+esc(b.id)+'">'+(b.verifiedSource?'Найти пункт':b.course?'Перейти к занятиям':'Выбрать тему')+'</a>';
   if(b.publicPath)go='<p>'+esc(b.note)+'</p><a class="button quiet" href="'+esc(b.publicPath)+'">Открыть курс</a>';
   if(b.id==='peterson'||b.id==='merzlyak'){
@@ -347,46 +377,105 @@
    status='46 тем · 2024';
    go='<div class="row"><a class="button quiet" href="makarychev7/">Весь курс</a><a href="#book/makarychev7-2024">Повторить начало</a></div>';
   }
+  if(b.id==='vilenkin6'){
+   status='185 тематических занятий · 6 проверочных работ · 3 проекта';
+   go='<a class="button" href="?course=vilenkin6#course/vilenkin6">Годовой курс</a> <a href="/courses/vilenkin-6-part-1/textbook.html#book">По номеру · часть 1</a>';
+  }
+  const exact=matchingRows(b,request);
+  if(exact.length)go=exact.map(m=>{
+   const url=m.lessonPath||m.externalPath||(b.id==='vilenkin6'?'?course=vilenkin6#v6-unit/'+m.point:'#book/'+b.id);
+   const label=m.label||((m.point?'Пункт '+m.point:'§ '+m.section)+' · с. '+m.page+' · '+(m.title||m.focus));
+   return '<a class="button" href="'+esc(url)+'">'+esc(label)+'</a>';
+  }).join(' ');
   return '<article class="card" data-edition="'+esc(b.id)+'"><span class="badge">'+esc(status)+'</span><h2>'+esc(b.title)+'</h2><p>'+esc(b.edition)+'</p>'+go+printLink(b)+'</article>';
  }
+ // Keep the existing directory usable during loading and offline.
+ let lookupRevision=0;
+ async function findBookLink(request,hasRow){
+  const revision=++lookupRevision,box=document.getElementById('book-match');
+  box.hidden=true;box.replaceChildren();
+  const needLocation=!hasRow&&(request.page||request.section);
+  if(boardFrame||editionShelf.kind==='print'||!(request.number||needLocation))return;
+  const grade=editionShelf.grade,typed=request.query.find(q=>/^(?:[5-9]|10|11)$/.test(q));
+  if(grade&&typed&&grade!==typed)return;
+  const text=bookFilter+(grade&&!typed?' класс '+grade:'');
+  try{
+   const {searchBooks}=await import('/assets/assistant/book-search.js?v=20261219');
+   if(revision!==lookupRevision||!box.isConnected)return;
+   const hit=await searchBooks(text);
+   if(revision!==lookupRevision||!box.isConnected||!hit)return;
+   const links=hit.links.filter(item=>item.url!=='/school/index.html#books');
+   if(!links.length)return;
+   box.innerHTML='<p>'+esc(hit.text)+'</p><div class="row">'+links.map((item,i)=>
+    '<a class="button'+(i?' quiet':'')+'" href="'+esc(item.url)+'">'+esc(item.title)+'</a>').join('')+'</div>';
+   box.hidden=false;
+   for(const action of main.querySelectorAll('#book-list a.button'))action.classList.add('quiet');
+   document.getElementById('book-empty').hidden=true;
+  }catch{
+   if(revision!==lookupRevision||!box.isConnected)return;
+   box.textContent='Не удалось проверить задание. Выбери своё издание или попробуй ещё раз позже.';
+   box.hidden=false;
+  }
+ }
  function refreshBooks(){
-  const query=words(bookFilter);
+  const request=bookRequest(bookFilter),query=request.query;
   const direct=b=>!!(b.verifiedSource||b.publicPath||b.course||b.id==='peterson'||b.id==='merzlyak');
-  const list=C.books.filter(b=>bookHit(b,query)).sort((a,b)=>Number(direct(b))-Number(direct(a))||gradesOf(a)[0]-gradesOf(b)[0]);
-  const separate=editionShelf.kind==='print'?[]:otherCourses.filter(b=>bookHit(b,query));
+  const hasPart=b=>!request.part||Number(b.source?.part)===request.part||
+    b.mapping?.some(m=>m.part===request.part)||(b.id==='peterson'&&request.part<=3);
+  const booksByTitle=C.books.filter(b=>bookHit(b,query)&&hasPart(b))
+    .sort((a,b)=>Number(direct(b))-Number(direct(a))||gradesOf(a)[0]-gradesOf(b)[0]);
+  let list=booksByTitle.filter(b=>!(request.section||request.page)||matchingRows(b,request).length);
+  const coursesByTitle=editionShelf.kind==='print'||request.part?[]:otherCourses.filter(b=>bookHit(b,query));
+  let separate=coursesByTitle.flatMap(b=>{
+   if(!request.section&&!request.page)return [b];
+   if(!/^merzlyak\/#g[79]$/.test(b.publicPath))return [];
+   return (window.MathExamPublicAssistantData?.catalogue||[]).filter(r=>r.url.startsWith('/school/'+b.publicPath+'/p')&&
+    (!request.section||r.url.endsWith('/p'+request.section))&&(!request.page||r.title.endsWith('с. '+request.page)))
+    .map(r=>({title:r.title+' · 2022',publicPath:r.url}));
+  });
+  const hasRow=!!(list.length||separate.length);
+  if(!hasRow&&query.length&&editionShelf.kind!=='print'){
+   list=booksByTitle;
+   separate=coursesByTitle;
+  }
   const extra=document.getElementById('other-courses'),cards=document.getElementById('book-list');
-  const filtered=query.length||editionShelf.grade||editionShelf.kind;
+  const filtered=bookFilter.trim()||editionShelf.grade||editionShelf.kind;
   document.getElementById('book-count').textContent='Издания в указателе · '+list.length+' из '+C.books.length+
     (separate.length?' · Отдельные курсы · '+separate.length:'');
   extra.hidden=!separate.length;
   extra.innerHTML=separate.length?'<h2>Отдельные курсы</h2><div class="row">'+separate.map(c=>'<a href="'+esc(c.publicPath)+'">'+esc(c.title)+'</a>').join('')+'</div>':'';
   if(filtered)cards.before(extra);else cards.after(extra);
-  cards.innerHTML=list.map(bookCard).join('');
+  cards.innerHTML=list.map(b=>bookCard(b,request)).join('');
   document.getElementById('book-empty').hidden=!!(list.length||separate.length);
+  findBookLink(request,hasRow);
  }
  function books(){
   const options=(pairs,current)=>pairs.map(([v,t])=>'<option value="'+v+'" '+(current===v?'selected':'')+'>'+t+'</option>').join('');
   main.innerHTML='<h1>По своему учебнику</h1>'+
    '<p class="lead">Сначала показаны издания с курсом или оглавлением. Для остальных подбери упражнения по теме класса.</p>'+
-   '<div class="book-filters"><label>Автор или год<input id="book-search" class="ym-disable-keys ym-hide-content" type="search" maxlength="100" placeholder="Мерзляк 8 или 2024" value="'+esc(bookFilter)+'"></label>'+
+   '<div class="book-filters"><label>Автор, год, пункт, страница или номер<input id="book-search" class="ym-disable-keys ym-hide-content" type="search" maxlength="100" placeholder="Мерзляк 8 § 20" value="'+esc(bookFilter)+'"></label>'+
    '<label>Класс<select id="book-grade">'+options([['','Все классы'],...[5,6,7,8,9,10,11].map(g=>[String(g),g+' класс'])],editionShelf.grade)+'</select></label>'+
    '<label>Материалы<select id="book-kind">'+options([['','Все материалы'],['practice','Курс или оглавление'],['print','Работы для печати']],editionShelf.kind)+'</select></label>'+
    '<button type="button" class="quiet" data-reset-books>Сбросить</button></div>'+
+   '<section id="book-match" class="panel section" role="status" hidden></section>'+
    '<p class="tiny" id="book-count" role="status"></p><p id="book-empty" hidden>В указателе нет такого сочетания. Убери год или выбери все классы. Можно также открыть <a href="../courses/">каталог курсов</a>.</p>'+
    '<div id="book-list" class="grid"></div><section class="panel section" id="other-courses" hidden></section>';
   refreshBooks();
  }
  function filterSections(){
   const rows=main.querySelectorAll('.skill-list .skill-row');
-  const terms=words(editionShelf.query);
+  const request=bookRequest(editionShelf.query);
+  const terms=request.query;
+  const book=C.books.find(b=>location.hash==='#book/'+b.id);
+  const exact=book?.verifiedSource?matchingRows(book,request):[];
   let count=0;
   for(const row of rows){
    const text=words([...row.querySelector('div').children].map(el=>el.textContent).join(' '));
-   const match=terms.every(q=>/^\d+$/.test(q)?text.includes(q):text.some(word=>word.includes(q)));
+   const match=(!request.section&&!request.page||exact.some(m=>m.section===Number(row.dataset.section)))&&terms.every(q=>/^\d+$/.test(q)?text.includes(q):text.some(word=>word.includes(q)));
    row.hidden=!match;
    if(match)count++;
   }
-  document.getElementById('section-count').textContent=count?'Показано '+count+' из '+rows.length:'Совпадений нет. Убери часть запроса или укажи номер пункта.';
+  document.getElementById('section-count').textContent=request.number?'Точного разбора пока нет в этом указателе. Ниже — авторская практика по темам.':count?'Показано '+count+' из '+rows.length:'Совпадений нет. Убери часть запроса или укажи номер пункта.';
  }
  function enableSections(id){
   const list=main.querySelector('.skill-list');
@@ -428,6 +517,20 @@
   editionShelf.skill=m?.skill||action.dataset.value;
   editionShelf.point=m?.section;
  });
+ // Save only the shelf in its own history entry. Chromium may reconstruct
+ // the document on Back instead of retaining it in the page cache.
+ main.addEventListener('click',e=>{
+  if(boardFrame||!/^#(?:books|book\/[a-z0-9-]+)$/.test(location.hash)||!e.target.closest('a'))return;
+  const {grade,kind,query,from,row,last}=editionShelf;
+  try{history.replaceState({...history.state,bookPosition:{hash:location.hash,bookFilter,grade,kind,query,from,row,last}},'');}catch{}
+ });
+ function readPosition(){
+  const p=history.state?.bookPosition;
+  if(boardFrame||!p||location.hash!==p.hash||typeof p.bookFilter!=='string'||typeof p.query!=='string')return false;
+  bookFilter=p.bookFilter.slice(0,100);
+  Object.assign(editionShelf,{grade:p.grade,kind:p.kind,from:p.from,query:p.query.slice(0,90),row:p.row,last:p.last});
+  return true;
+ }
  function restoreShelf(){
   let target;
   if(location.hash==='#books'&&editionShelf.last){
@@ -450,9 +553,14 @@
    }
    var checkpoint=m.checkpoint?'<a class="button quiet" href="'+esc(m.checkpoint.href)+'">Самопроверка · '+esc(m.checkpoint.title)+'</a>':'';
    var boardUrl=m.boardPath;
-   var practice=b.id==='source-64'?'<a class="button quiet" href="merzlyak/#g8/p'+m.section+'">По шагам · § '+m.section+'</a>':'';
-   var mirror=boardUrl?'<a class="button quiet" href="../trainers/trainer-board.html?trainer='+encodeURIComponent(boardUrl)+'">Решать на общей доске</a>':'';
-   return '<article class="skill-row"><div><p class="eyebrow">'+label+'</p><h3>'+esc(m.title||m.focus)+'</h3>'+(m.title?'<p>'+esc(m.focus)+'</p>':'')+'</div><div class="row">'+entry+practice+mirror+checkpoint+'</div></article>';
+   const merzlyak=b.id==='source-64';
+   if(merzlyak){
+    label='§ '+m.section+' · с. '+m.page;
+    const related=m.externalPath?'<a class="button quiet" href="'+esc(m.externalPath)+'">Ещё практика · Макарычев, 8 класс</a>':button('Ещё практика · мастерская','book-skill',b.id+'/'+m.section,'quiet');
+    entry='<a class="button" href="'+esc(m.lessonPath||'merzlyak/#g8/p'+m.section)+'">Разобрать и решить</a>'+related;
+   }
+   var mirror=boardUrl?'<a class="button quiet" href="../trainers/trainer-board.html?trainer='+encodeURIComponent(boardUrl)+'">'+(merzlyak?'На доске · Макарычев, 8 класс':'Решать на общей доске')+'</a>':'';
+   return '<article class="skill-row" data-section="'+m.section+'"><div><p class="eyebrow">'+label+'</p><h3>'+esc(m.title||m.focus)+'</h3>'+(m.title?'<p>'+esc(m.focus)+'</p>':'')+'</div><div class="row">'+entry+mirror+checkpoint+'</div></article>';
   }).join('');
   main.innerHTML='<a href="#books">← Все учебники</a><h1>'+esc(b.title)+'</h1><p class="lead">'+esc(b.note)+'</p><p>'+esc(b.status)+'. '+esc(b.remaining)+'</p><p><a href="'+esc(b.verifiedSource)+'">'+esc(b.sourceLabel)+'</a></p><div class="skill-list">'+rows+'</div>';
  }
@@ -470,7 +578,7 @@
   }
   var common=b.common?C.lessons.filter(function(l){return b.source.section.indexOf('Вероятность')>=0?l.area==='Вероятность и статистика':grades.includes(l.grade)&&!l.m9Course&&l.edition!=='m9';}):[];
   var routeId=b.source&&b.source.section.indexOf('Вероятность')>=0?'probability':String(b.grade);
-  main.innerHTML='<a href="#books">← Все учебники</a><h1 class="section">'+esc(b.title)+'</h1><p>'+esc(b.edition)+'</p>'+(b.common?'<p class="lead">Выбери навык по теме своего параграфа. Упражнения в этом разделе сгруппированы по программе класса.</p>':'<p class="lead">'+esc(b.note)+'</p>')+(b.common?'<div class="row">'+overview+(C.pathById[routeId]?finalCheckLink(routeId):'')+'</div>':'')+(b.source?'<p class="tiny"><a href="'+esc(b.source.source_url)+'" rel="noreferrer">Сведения об издании ↗</a></p>':'')+(b.totalPoints?'<p class="tiny">Частичные связи: '+new Set(b.mapping.map(function(m){return m.section;})).size+' из '+b.totalPoints+' пунктов. Это не процент освоенного учебника.</p>':'')+(b.mapping.length?'<h2>Пункты с учебными материалами</h2><p class="tiny">Номера страниц — печатные. Даже отметка «модуль по теме» не означает разбора всех упражнений пункта.</p><div class="skill-list">'+b.mapping.map(function(m){return '<article class="skill-row"><div><span class="badge">Часть '+m.part+' · пункт '+m.section+' · с. '+m.page+'</span><span class="badge warm">'+(m.coverage==='partial'?'Часть темы':'Модуль по теме')+'</span><h3>'+esc(C.byId[m.skill].title)+'</h3></div>'+button('Заниматься','learn',m.skill,'quiet')+'</article>';}).join('')+'</div>':'')+(common.length?'<h2 class="section">Общие навыки для этого уровня</h2><p>Открой упражнение, затем проверь себя на новых числах.</p><div class="skill-list">'+common.map(function(l,i){return skillRow(l.id,i);}).join('')+'</div>':'')+(!common.length&&!b.mapping.length?'<a class="button quiet" href="#map">Выбрать общую тему</a>':'');
+  main.innerHTML='<a href="#books">← Все учебники</a><h1 class="section">'+esc(b.title)+'</h1><p>'+esc(b.edition)+'</p>'+(b.common?'<p class="lead">Упражнения по темам класса</p><p>Выбери навык по теме параграфа. Привязка упражнений к номерам этой книги пока не проверена.</p>':'<p class="lead">'+esc(b.note)+'</p>')+(b.common?'<div class="row">'+overview+(C.pathById[routeId]?finalCheckLink(routeId):'')+'</div>':'')+(b.source?'<p class="tiny"><a href="'+esc(b.source.source_url)+'" rel="noreferrer">Сведения об издании ↗</a></p>':'')+(b.totalPoints?'<p class="tiny">Частичные связи: '+new Set(b.mapping.map(function(m){return m.section;})).size+' из '+b.totalPoints+' пунктов. Это не процент освоенного учебника.</p>':'')+(b.mapping.length?'<h2>Пункты с учебными материалами</h2><p class="tiny">Номера страниц — печатные. Даже отметка «модуль по теме» не означает разбора всех упражнений пункта.</p><div class="skill-list">'+b.mapping.map(function(m){return '<article class="skill-row"><div><span class="badge">Часть '+m.part+' · пункт '+m.section+' · с. '+m.page+'</span><span class="badge warm">'+(m.coverage==='partial'?'Часть темы':'Модуль по теме')+'</span><h3>'+esc(C.byId[m.skill].title)+'</h3></div>'+button('Заниматься','learn',m.skill,'quiet')+'</article>';}).join('')+'</div>':'')+(common.length?'<h2 class="section">Общие навыки для этого уровня</h2><p>Открой упражнение, затем проверь себя на новых числах.</p><div class="skill-list">'+common.map(function(l,i){return skillRow(l.id,i);}).join('')+'</div>':'')+(!common.length&&!b.mapping.length?'<a class="button quiet" href="#map">Выбрать общую тему</a>':'');
  }
  function begin(id,mode,opts){
   if(!C.byId[id])return;
@@ -842,7 +950,10 @@
   if(session?.id!=='v5f-printed-check-2-2'||!['learn','practice'].includes(session.mode)||!Number.isInteger(number)||number<100||number>999||session.task.data.original===number)return;
   begin(session.id,session.mode,{seed:number});
  },getSession:function(){return session;},canUsePersonal:canUsePersonalVilenkin,canPersistSession:function(draft){return draft===session&&personalVilenkin();},reconcilePersonal:reconcileVilenkinQuality,save:saveLesson,applyScene:function(route,draft){clearTimeout(draftTimer);session=draft;returns=[];if(draft?.mode==='practice')practiceSeeds[draft.id]=draft.seed;if(boardFrame)state=S.blank();activeCourse='vilenkin5';history.replaceState(null,'',location.pathname+location.search+route);render();}});
+ window.addEventListener('DOMContentLoaded',()=>{if(location.hash==='#books'&&bookFilter)refreshBooks();},{once:true});
+ const returning=readPosition();
  render();
+ if(returning)restoreShelf();
  // The topic id is public. Answers, the search and the draft never enter the URL.
  const statsReturn=/^(11[34])-([1-9]\d?)$/.exec(new URLSearchParams(location.search).get('statsReturn')||'');
  if(statsReturn && location.hash==='#book/source-'+statsReturn[1]){

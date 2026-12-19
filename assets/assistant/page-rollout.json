@@ -2257,10 +2257,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "0c7a0eb3625a73861363c63f020f080cc650527ed23fb577a1b4e54a63ec91df",
-      "afterSha256": "22342801f50f90d2ad4ba4ff67bd2a6026443cf6fa1b7e00edfc24a7cd4883c3",
+      "beforeSha256": "aa4bf88b28ad4666332ecc98582421104d1701a1242c1411d5188d70703bc837",
+      "afterSha256": "112ccb2828ac59369b71f871a02e4732da54a76df7e27b0e39b9deb11f8f1b91",
       "placement": "before-head-close",
-      "sourceSha": "b822945e5f468f97d499144eb42c5ac9c4aae538"
+      "sourceSha": "25e8b9822056edd8bcb3e999e3d549d8df24b9ec"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -9320,6 +9320,21 @@
       },
       "reason": "Integrate reviewed practice and update the answer checkers in the MathExam release.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "b822945e5f468f97d499144eb42c5ac9c4aae538",
+      "sourceBaseSha": "25e8b9822056edd8bcb3e999e3d549d8df24b9ec",
+      "task": "docs/tasks/BOOK_LESSON_LINKS_20261219.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "0c7a0eb3625a73861363c63f020f080cc650527ed23fb577a1b4e54a63ec91df",
+        "afterSha256": "22342801f50f90d2ad4ba4ff67bd2a6026443cf6fa1b7e00edfc24a7cd4883c3",
+        "placement": "before-head-close",
+        "sourceSha": "b822945e5f468f97d499144eb42c5ac9c4aae538"
+      },
+      "bindingScope": "Reviewed source for this page only. Navigator tags and global base unchanged."
     }
   ],
   "coverageUpdates": [
