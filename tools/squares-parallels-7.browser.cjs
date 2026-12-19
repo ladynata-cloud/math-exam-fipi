@@ -84,6 +84,10 @@ async function open(browser, width, {storage = true, search = '', mobile = false
   if (response) assert(response.ok());
   await page.locator('#meta .badge').waitFor();
   await page.evaluate(() => document.fonts.ready);
+  const home = page.locator('[data-mathexam-home-link]');
+  const box = await home.boundingBox();
+  assert(box && box.height >= 44 && box.x >= 0 && box.x + box.width <= width + 1, 'home link fits ' + width);
+  await home.click({trial:true});
   return page;
 }
 async function fits(page) {
