@@ -31,9 +31,28 @@
     try {return JSON.parse(localStorage.getItem(key+k));}
     catch {offline();return memory.get(k);}
   }
+  // The shared bookmark carries only a public, course-generated fragment.
+  // Never send the draft or its score to the home page.
+  function bookmark(n,finished=false){
+    if(!personal || !book?.topics[n-1])return;
+    const name='mathexam.bookmark.v1',ref=link(g,n);
+    try {
+      if(!finished)localStorage.setItem(name,JSON.stringify({type:'topic',ref}));
+      else {
+        const last=JSON.parse(localStorage.getItem(name));
+        if(last?.type==='topic'&&last.ref===ref)localStorage.removeItem(name);
+      }
+    } catch {}
+  }
   function write(k,value) {
-    if(!personal){memory.set(k,value);return;}
-    try {localStorage.setItem(key+k, JSON.stringify(value));memory.delete(k);}
+    // A small pointer can still fit after a larger draft exceeded the quota.
+    // In that case the previous durable bookmark must keep its destination.
+    if(!personal||(k==='draft.last.'+g&&memory.size)){memory.set(k,value);return;}
+    try {
+      localStorage.setItem(key+k, JSON.stringify(value));
+      memory.delete(k);
+      if(k==='draft.last.'+g)bookmark(value);
+    }
     catch {memory.set(k,typeof value==='object'?{...value}:value);offline();}
   }
   function record(n) {
@@ -216,6 +235,7 @@
       state.first=prior.first||state.first;
       write(g+'.'+t.n,state);
       write('last.'+g,t.n);write('grade',g);
+      if(state.solved===3)bookmark(t.n,true);
     };
     write('last.'+g,t.n);write('grade',g);
     $('#view').innerHTML='<nav class="crumbs line" aria-label="Путь к теме"><a href="'+link(g)+'">← '+course(g)+'</a><span>'+author+' · с. '+t.page+'</span></nav>'+
