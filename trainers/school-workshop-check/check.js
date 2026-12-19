@@ -157,13 +157,113 @@
       control.value=String(state.modelPosition ?? Math.round((Number(slider.value)-min)*100/(max-min||1)));
     }
   }
+  // Only for a submitted, rejected answer. The board and a reopened draft
+  // reconstruct the same cue from the existing question, draft and try count.
+  function absoluteErrorCue(d, value, tries) {
+    const n=math.parse(value);
+    if (!n) return 'Запиши расстояние одним числом. Отдели дробную часть запятой или введи обыкновенную дробь.';
+    // The generator supplies integers in hundredths. Keep trailing zeroes when
+    // aligning decimal places, including for e.g. 6,1 and 6,05.
+    const fixed=cents=>Math.floor(cents/100)+','+String(cents%100).padStart(2,'0');
+    const high=Math.max(d.exact,d.approx), low=Math.min(d.exact,d.approx);
+    const gap=high-low;
+    const sign='Погрешность — расстояние между числами. Может ли расстояние быть отрицательным?';
+    const align='Запиши '+fixed(high)+' над '+fixed(low)+', совместив запятые. Сколько сотых отделяет нижнее число от верхнего?';
+    if (n.n<0 && math.equal(value,math.q(-gap,100))) {
+      return tries===1 ? sign : 'Величина разности верна. Возьми её модуль и проверь знак ответа.';
+    }
+    const magnitude=Math.abs(n.n)/n.d;
+    let cue;
+    if (n.n<0) cue=sign+' Проверь и величину разности.';
+    else if (!n.n) cue='Ноль получился бы при совпадении чисел. В каком разряде они различаются?';
+    else if (math.equal(value,gap)) cue='Ты нашёл количество сотых. Как записать столько сотых в единицах исходной величины?';
+    else if (math.equal(value,math.q(high,100)) || math.equal(value,math.q(low,100))) {
+      cue='Ты указал одно из чисел условия. Найди расстояние между ними.';
+    } else if (magnitude>=0.1) {
+      const scale=10%n.d===0 && magnitude<1
+        ? 'Твой ответ в сотых — '+(100/n.d*n.n)+'.'
+        : 'Твой ответ не меньше одной десятой.';
+      cue=scale+' Между числами из условия меньше одной десятой. Сосчитай сотые.';
+    } else if (magnitude<0.01) {
+      cue='Ответ меньше одной сотой. Проверь, сколько полных шагов по 0,01 отделяют числа друг от друга.';
+    } else {
+      cue=100%n.d===0 ? 'Проверь число шагов по 0,01 от '+fixed(low)+' до '+fixed(high)+'.':
+        'Оба числа можно записать с двумя знаками после запятой. Проверь, нужны ли в разности более мелкие доли.';
+    }
+    if (tries===1) return cue;
+    if (tries===2) return n.n>0 && magnitude>=0.01 && magnitude<0.1 && 100%n.d===0 ? align : cue+' '+align;
+    return (n.n<0?sign+' ':'')+fixed(high)+' и '+fixed(low)+' в сотых — это '+high+' и '+low+'. Вычти меньшее число из большего и раздели разность на 100.';
+  }
+
+  function semesterCue(t, value, tries) {
+    const d=t.data, again=tries>1;
+    const parts=value.split(';').map(s=>s.trim());
+    const is=x=>math.equal(value,x);
+    switch (d.key) {
+      case 'absolute-error':
+        return absoluteErrorCue(d,value,tries);
+      case 'quadratic-vertex': {
+        if(parts.length!==2 || !parts.every(v=>math.parse(v))) return 'Запиши две координаты через точку с запятой. Первой укажи абсциссу вершины.';
+        const [x,y]=t.answer;
+        if(math.equal(parts[0],y)&&math.equal(parts[1],x)) return 'Координаты стоят в обратном порядке. Сначала запиши x, затем y.';
+        if(math.equal(parts[0],x)) return again?
+          'Абсцисса верна. Подставь её вместо x в оба слагаемых с переменной. Возведи в квадрат само число вместе со знаком.':
+          'Абсцисса верна. Найди ординату, подставив её в исходную формулу параболы.';
+        const issue=math.equal(parts[0],-x)&&x!==0?'Проверь знак перед коэффициентом b.':'Проверь первую координату по формуле x = −b/(2a).';
+        return again?issue+' Здесь a = '+d.aa+', b = '+d.bb+'. Весь множитель 2a стоит в знаменателе.':issue;
+      }
+      case 'rational-solve': {
+        if(is(d.a)||is(-d.b)) {
+          const term=is(d.a)?'x − '+d.a:'x + '+d.b;
+          return again?'При таком x выражение '+term+' равно нулю. Исключи это значение до умножения на знаменатели.':
+            'Подставь своё число в знаменатель '+term+'. Можно ли выполнить деление?';
+        }
+        if(again) return 'Умножь крест-накрест. Получается '+(d.a+1)+' · (x + '+d.b+') = '+d.a+' · (x − '+d.a+'). Раскрой скобки и перенеси числа вправо.';
+        if(is(-t.answer)) return 'Проверь знаки при переносе постоянных слагаемых. Подставь полученное число в обе дроби.';
+        return 'После проверки знаменателей умножь числитель каждой дроби на знаменатель другой. Сравни два произведения при своём x.';
+      }
+      case 'motion-equation': {
+        const first=is(t.steps[0].answer), second=is(t.steps[1].answer);
+        const issue=first||second?'Это время '+(first?'первой':'второй')+' поездки. Найди разницу во времени.':
+          math.parse(value)?.n<0?'Первая поездка дольше. Проверь порядок вычитания.':
+          'Для каждой поездки раздели длину пути на её скорость. Что нужно вычесть из большего времени?';
+        return again?issue+' Сравни '+d.s+' / '+d.v1+' и '+d.s+' / '+d.v2+' ч. До вычитания сохрани точные дроби.':issue;
+      }
+      case 'interval-rational': {
+        const same=other=>window.WorkshopM9Math.acceptsSet(value,other,math);
+        if(!same(value)) return 'Проверь запись интервалов. Между границами поставь точку с запятой. У бесконечности скобка всегда круглая.';
+        const contains=x=>same(value+'∪{'+x+'}');
+        if(contains(d.lo)) return again?'При x = '+d.lo+' знаменатель обращается в ноль. Какая скобка исключит эту точку?':
+          'В ответ попала точка x = '+d.lo+'. Подставь её в знаменатель. Можно ли делить на его значение?';
+        if(!contains(d.hi)) return again?'При x = '+d.hi+' числитель равен нулю, а знаменатель отличен от нуля. Проверь, разрешено ли равенство.':
+          'Проверь нуль числителя. Как знак ≥ влияет на выбор скобки в этой точке?';
+        return again?'Проверь знаки дроби при x = '+(d.lo-1)+', x = 0 и x = '+(d.hi+1)+'. Сверь с выбранными промежутками.':
+          'Обе граничные точки учтены верно. Сравни знаки числителя и знаменателя на каждом из трёх промежутков.';
+      }
+      case 'circle-graph': {
+        if(parts.length!==3||!parts.every(v=>math.parse(v)))return 'Нужны три числа через точку с запятой. Запиши сначала две координаты центра, затем радиус.';
+        const [x,y,r]=t.answer;
+        if(!math.equal(parts[0],x)||!math.equal(parts[1],y)) {
+          if(math.equal(parts[0],y)&&math.equal(parts[1],x))return 'Координаты центра записаны в обратном порядке. Первой запиши абсциссу.';
+          const axis=!math.equal(parts[0],x)?'x':'y';
+          return again?'Подставь предложенное значение '+axis+' в соответствующую скобку. В центре обе скобки должны обращаться в ноль.':
+            'Проверь координату '+axis+' центра. Какое число обратит скобку с этой переменной в ноль?';
+        }
+        if(math.equal(parts[2],r*r))return again?'Центр верен. Для радиуса найди положительное число, квадрат которого равен '+r*r+'.':
+          'Центр верен. Третьим числом записан квадрат радиуса. Как перейти к самому радиусу?';
+        return math.parse(parts[2]).n<0?'Центр верен. Радиус — длина. Проверь его знак.':
+          'Центр верен. Возведи свой радиус в квадрат и сравни с правой частью уравнения.';
+      }
+    }
+  }
   function render(focus) {
     route(); const index=state.results.length;
     if(index===state.items.length) { summary(); if(focus) work.querySelector('h2').focus(); return; }
     const id=state.items[index],t=task(state),lesson=curriculum.byId[id],formatNote=format(t);
     const open=state.hint,ready=state.stage==='correct';
+    const cue=state.course===semester && state.stage==='wrong' ? semesterCue(t,state.draft,state.tries) : '';
     const feedback=ready?(open?'Верно. Этот пример решён с опорой.':state.tries>1?'Верно после исправления.':'Верно с первой попытки.') :
-      state.stage==='wrong'?(math.equal(state.draft,t.answer)&&formatNote?'Значение верное. '+formatNote:'Пока не сходится. '+(lesson.detail?.find(r=>r[0].includes('ловуш'))?.[1]||'Открой первый шаг, чтобы проверить ход решения.')):'';
+      state.stage==='wrong'?(math.equal(state.draft,t.answer)&&formatNote?'Значение верное. '+formatNote:'Пока не сходится. '+(cue||lesson.detail?.find(r=>r[0].includes('ловуш'))?.[1]||'Открой первый шаг, чтобы проверить ход решения.')):'';
     work.innerHTML='<section class="panel" aria-labelledby="problem"><p>Задание '+(index+1)+' из '+state.items.length+'</p><progress aria-label="Завершено заданий" max="'+state.items.length+'" value="'+index+'"></progress><h2 id="problem" tabindex="-1">'+safe(lesson.title)+'</h2><p class="prompt">'+safe(t.prompt)+'</p>'+
       (formatNote?'<p>'+formatNote+'</p>':'')+'<form><label class="label" for="answer">Твой ответ</label><div class="row"><input id="answer" maxlength="160" autocomplete="off"'+(ready?' readonly':'')+' value="'+safe(state.draft)+'">'+(ready?'<button type="button" data-action="next">Продолжить</button>':'<button>Проверить</button>')+'</div></form>'+
       '<p id="feedback" class="feedback" role="status">'+safe(feedback)+'</p>'+

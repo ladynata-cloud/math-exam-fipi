@@ -48,6 +48,56 @@
       return {value, unit: units?.[1] || ''};
     } catch { return null; }
   }
+  // § 6, № 29 asks for m², although the printed answer is just the number.
+  // Match equivalent expressions through the same bounded checker as the answer.
+  const sectionHints = {
+    squareUnits: [
+      'Такой коэффициент при π получается для площади в дм². Как выразить её в м²?',
+      'Представь квадрат со стороной 1 м. Сколько квадратов со стороной 1 дм поместится в ряду? Сколько будет рядов?',
+      'В одном квадратном метре 10 · 10 = 100 квадратных дециметров. Раздели коэффициент при π на 100.'
+    ],
+    dimension: [
+      'Проверь число и единицу измерения. В условии ответ требуется в м².',
+      'Вернись к радиусу сечения. В каких единицах он записан и какую единицу даст его квадрат?',
+      'Запиши радиус в метрах до возведения в квадрат. В формуле площади круга единицей станет м².'
+    ],
+    squareRadius: [
+      'Множитель при π совпадает с радиусом сечения в метрах. Что входит в формулу площади круга — радиус или его квадрат?',
+      'Произведение числа π на длину по-прежнему измеряется в метрах. Как получить квадратные метры?',
+      'Запиши S = π · r². Возведи в квадрат только радиус, выраженный в метрах.'
+    ],
+    coefficient: [
+      'Получился квадрат радиуса сечения в м². Как перейти к площади круга?',
+      'Сравни площадь квадрата со стороной r и площадь круга радиуса r. Какой множитель их связывает?',
+      'В формуле S = π · r² значение r² уже известно. Сохрани в ответе множитель π.'
+    ],
+    radius: [
+      'Это длина радиуса сечения. Как перейти от длины к площади?',
+      'Сначала вырази радиус в метрах. Какие единицы получатся, если умножить его на себя?',
+      'Для площади круга умножь квадрат радиуса в метрах на π.'
+    ]
+  };
+  function sectionAnswer(raw, expected, math) {
+    // Accept a typed unit or no suffix. Keep the unit separate while checking
+    // intermediate values so that 16π дм² can never count as 16π м².
+    const suffix = raw.match(/(дм|dm|м|m)(²|\^2|2)?\s*$/iu);
+    const unit = suffix ? (/^(дм|dm)$/iu.test(suffix[1]) ? 'дм' : 'м') + (suffix[2] ? '²' : '') : '';
+    const value = suffix ? raw.slice(0, suffix.index).trim() : raw;
+    const result = math.classifyAnswer(value, [expected]);
+    if (result.status !== 'wrong' && result.status !== 'correct') return result;
+    if (result.status === 'wrong') {
+      const is = x => math.classifyAnswer(value, [x]).status === 'correct';
+      if (is('1600π') && (!unit || unit.endsWith('²'))) return {
+        ...result, issue:'squareUnits', equivalentArea:unit==='дм²'
+      };
+      if (is('4π') && (!unit || unit==='м²')) return {...result, issue: 'squareRadius'};
+      if (is('16') && (!unit || unit === 'м²')) return {...result, issue: 'coefficient'};
+      if ((is('40') && (!unit || unit === 'дм')) || (is('4') && (!unit || unit === 'м'))) return {...result, issue: 'radius'};
+    }
+    if (unit && unit !== 'м²') return {status:'wrong', issue:'dimension'};
+    return result;
+  }
+
   function unpack(data, catalog = []) {
     const atan = data.edition === 2024;
     const source = new Map(catalog.map(e => [e.id, e.source]));
@@ -112,7 +162,9 @@
       close();
       const c = cards.get(id);
       remember(id);
-      const target = numerical(c.answer, math);
+      const sectionArea = id === 'pog-ex-6-29';
+      const answer = sectionArea ? c.answer + ' м²' : c.answer;
+      const target = numerical(answer, math);
       let expected = temporary.get(id)?.base ?? read(id);
       const s = state(id);
       const wrap = element('article', undefined, 'br br-lesson');
@@ -267,10 +319,38 @@
       const saved=element('p','', 'br-saved');
       own.append(saved);
       if(storage && s.draft && !temporary.has(id))saved.textContent='Запись восстановлена на этом устройстве.';
+      // A repeated equivalent answer gets a more concrete prompt. Only an
+      // explicit request for another hint changes the assistance flag.
+      function showSectionHint(issue, level) {
+        const prompts = sectionHints[issue];
+        reply.textContent = prompts[level];
+        if (level < 2) reply.append(action(level ? 'Ещё подсказка' : 'Подсказка', () => {
+          s.assisted = true;
+          s.sectionHint = level + 1;
+          if (save()) showSectionHint(issue, level + 1);
+        }));
+      }
+      if (sectionArea && s.sectionIssue && !s.mark) {
+        const restored = sectionAnswer(s.draft, target.value, math);
+        if (restored.issue === s.sectionIssue) showSectionHint(restored.issue, s.sectionHint === 2 ? 2 : s.sectionHint === 1 ? 1 : 0);
+      }
       own.addEventListener('submit', event => {
         event.preventDefault();
         if (!target || conflict) return;
-        const check = math.classifyAnswer(field.value, [target.value, c.answer]);
+        const check = sectionArea ? sectionAnswer(field.value, target.value, math) :
+          math.classifyAnswer(field.value, [target.value, c.answer]);
+        if (check.issue) {
+          // A physically equivalent area only needs conversion to the requested notation.
+          if (!check.equivalentArea) s.wrong = true;
+          s.sectionHint = s.sectionIssue === check.issue ? (s.sectionHint === 2 ? 2 : 1) : 0;
+          s.sectionIssue = check.issue;
+          if (save()) showSectionHint(check.issue, s.sectionHint);
+          return;
+        }
+        if (sectionArea && (check.status === 'correct' || check.status === 'wrong')) {
+          delete s.sectionIssue;
+          delete s.sectionHint;
+        }
         if (check.status === 'correct') {
           s.mark = s.assisted || s.revealed || first.open ? 'help' : s.wrong || s.repeated ? 'retry' : 'solo';
           if (save()) reply.textContent = 'Верно! ' + marks[s.mark] + '. ' + (next ? 'Попробуй следующий номер.' : 'Можно выбрать другую тему.');
@@ -309,7 +389,7 @@
         more.hidden = s.revealed > c.steps.length;
         more.textContent = !s.revealed ? 'Разобрать по шагам' : s.revealed === c.steps.length ? 'Сверить итог' : 'Следующий шаг';
         if (!more.hidden) return;
-        finish.append(element('strong', c.kind === 'theory' ? 'Запомни' : 'Итог'), maths('p', c.answer));
+        finish.append(element('strong', c.kind === 'theory' ? 'Запомни' : 'Итог'), maths('p', answer));
         if (!target && s.mark !== 'self') finish.append(action('Решение совпало', () => assess('self')));
         if (s.mark !== 'review') finish.append(action('Повторить позже', () => assess('review')));
         if (s.mark) finish.append(element('p', marks[s.mark], 'br-mark'));
