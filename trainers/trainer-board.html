@@ -143,7 +143,7 @@
         </details>
 <p id="pickerInlineError" class="picker-error" role="alert" hidden></p>
   </dialog>
-  <script src="board-picker.js?v=20261214-space14"></script>
+  <script src="board-picker.js?v=20261218-praktika"></script>
   <script src="../learning/ratio-board-topics.js?v=20261127"></script>
   <script src="board-bridge.js"></script>
   <script src="board-ink.js?v=20261024-writing-1"></script>
@@ -375,6 +375,7 @@
       }catch(_){return url}
     }
     const roomSelectionAdapters = new Map([
+      ['trainers/praktika.html', 'PraktikaBoard'],
       ['trainers/ege-profile-log-trig.html', '__profileLogTrigBoard'],
       ['trainers/ege-profile-circle.html', '__profileCircleBoard'],
       ['trainers/ege-profile-planimetry.html', '__profilePlanimetryBoard'],
@@ -413,7 +414,9 @@
         const snapshot=JSON.parse(JSON.stringify(selected));
         if(!MathExamBoard.validateState(snapshot).ok)return null;
         let selectedUrl;
-        if(file==='trainers/college-vectors/index.html'||file==='trainers/college-exam/index.html'||file==='trainers/grade8-roots-pythagoras.html'){
+        if(file==='trainers/praktika.html'){
+          selectedUrl='/'+file+(snapshot.key?'?task='+snapshot.key:'');
+        }else if(file==='trainers/college-vectors/index.html'||file==='trainers/college-exam/index.html'||file==='trainers/grade8-roots-pythagoras.html'){
           selectedUrl='/'+file;
         }else if(vpr){
           // Only the public current selection enters the URL. Notes, answers,
@@ -594,7 +597,7 @@
     function requestTrainerState(){if(!canWrite()||!roomStateReceived||trainerRegistry.status!=='ready')return;const entry=mirrorEntryFromUrl(state.trainerUrl);if(!entry)return;if(bridgeSession?.hydrated){postTrainerMessage(bridgeEnvelope('mathexam:request-trainer-state'),bridgeSession.origin);return}if(bridgeSession||readyCandidate){maybeHydrateTrainer();return}if(legacyReceiverLoaded(entry))postTrainerMessage({type:'mathexam:request-trainer-state'})}
     function flushVprControlState(file){
       // Fixed courses share a guarded, voluntary handoff.
-      const trainer=file==='trainers/ege-profile-space-methods.html'?'ege-profile-space-methods':file==='trainers/grade8-roots-pythagoras.html'?'grade8-roots-pythagoras':file==='trainers/college-exam/index.html'?'college-exam':file==='trainers/college-vectors/index.html'?'college-vectors':'vpr-math';
+      const trainer=file==='trainers/praktika.html'?'praktika':file==='trainers/ege-profile-space-methods.html'?'ege-profile-space-methods':file==='trainers/grade8-roots-pythagoras.html'?'grade8-roots-pythagoras':file==='trainers/college-exam/index.html'?'college-exam':file==='trainers/college-vectors/index.html'?'college-vectors':'vpr-math';
       // The SDK debounces edits. Request its current snapshot before voluntarily
       // handing over the turn, so state and control leave on the same socket in
       // that order. No new message type or server authorization is introduced.
@@ -665,7 +668,7 @@
       finishText();cancelGesture(true);if(!deliveryAllowsHistory())return;
       if(!roomReady()){boardMessage('Передать ход пока не удалось. Дождитесь восстановления связи с комнатой.');return;}
       const file=canonicalTrainerFileFromUrl(state.trainerUrl);
-      if(file==='trainers/ege-profile-space-methods.html'||file==='trainers/vpr-math/index.html'||file==='trainers/college-vectors/index.html'||file==='trainers/college-exam/index.html'||file==='trainers/grade8-roots-pythagoras.html'){
+      if((file==='trainers/praktika.html'&&mirrorEntryFromUrl(state.trainerUrl))||file==='trainers/ege-profile-space-methods.html'||file==='trainers/vpr-math/index.html'||file==='trainers/college-vectors/index.html'||file==='trainers/college-exam/index.html'||file==='trainers/grade8-roots-pythagoras.html'){
         const socket=shared.socket,room=shared.roomId,controller=shared.control,controlVersion=shared.controlVersion;
         const flush=flushVprControlState(file),pending=vprControlTransfer;
         if(!await flush){
@@ -677,6 +680,7 @@
       shared.socket.emit(eventName,roomPayload());
     }
     function transferNotice(file){
+      if(file==='trainers/praktika.html')return 'Дождитесь синхронизации задачи и передайте ход ещё раз.';
       if(file==='trainers/ege-profile-space-methods.html')return 'Дождитесь синхронизации чертежа и передайте ход ещё раз.';
       if(file==='trainers/grade8-roots-pythagoras.html')return 'Дождитесь синхронизации шага и передайте ход ещё раз.';
       if(file==='trainers/college-exam/index.html')return 'Дождитесь синхронизации задания и передайте ход ещё раз.';
@@ -798,6 +802,20 @@
     }
     let trainerSelectionRequest=0;
     // Switch the exercise through the current room's teacher controls.
+    function openPraktikaTask(source, key) {
+      // Until the server knows this trainer, use only the standard teacher's
+      // URL selection. Neither hints nor private fields are encoded here.
+      if(source!==frame.contentWindow||shared.role!=='teacher'||!canWrite()||shared.roomError||
+         (missingTeacherRoomSession&&!shared.roomId)||(shared.roomId&&!roomReady())||
+         canonicalTrainerFileFromUrl(state.trainerUrl)!=='trainers/praktika.html'||
+         typeof key!=='string'||(key&&!/^(?:school|lesson-ext)-(?:foundation|applied|symbolic|geometry)-[0-9]{2}-[a-z]{1,16}$/.test(key)))return false;
+      try{
+        if(source.location.origin!==location.origin||source.location.pathname!=='/trainers/praktika.html')return false;
+        if(trainerRegistry.status!=='ready'||mirrorEntryFromUrl(state.trainerUrl))return false;
+        if((new URL(state.trainerUrl,location.href).searchParams.get('task')||'')===key)return false;
+        return openTrainer('/trainers/praktika.html'+(key?'?task='+key:''));
+      }catch(_){return false}
+    }
     function openGrade6LessonTask(source, task) {
       if (source !== frame.contentWindow || shared.role !== 'teacher' || !canWrite() || shared.roomError ||
           (missingTeacherRoomSession && !shared.roomId) || (shared.roomId && !roomReady())) return false;

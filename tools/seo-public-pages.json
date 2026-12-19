@@ -3,6 +3,10 @@
   "seed_paths": [
     "/",
     "/novinki/",
+    "/praktika/",
+    "/praktika/domashka/",
+    "/praktika/dopolneniya/",
+    "/praktika/laboratoriya/",
     "/widgets/",
     "/books/",
     "/books/ege/base.html",
