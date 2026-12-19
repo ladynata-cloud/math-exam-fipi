@@ -28,6 +28,26 @@ const server=http.createServer((req,res)=>{
     assert.deepEqual(printedCounts[1],Array.from({length:50},(_,i)=>'5.'+(i+1)));
     const assessmentCards=await page.evaluate(()=>WorkshopCurriculum.pathById.vilenkin5.printedChecks);
     assert.deepEqual(assessmentCards,['check-2-1','check-2-2','check-3-1','check-3-2','check-4','check-25-1','check-25-2','check-25-3'].map(key=>'v5f-printed-'+key));
+    for(const width of [320,390,768,1280]){
+      const check=await newLearnerPage();
+      await check.setViewportSize({width,height:820});
+      await check.emulateMedia({reducedMotion:'reduce'});
+      await check.goto(base+'#lesson/v5f-printed-check-4');
+      const panel=check.locator('#task-panel'),question=panel.locator('.question');
+      assert.match(await question.innerText(),/^Печатная проверочная/);
+      assert.equal(await panel.locator('tbody tr').count(),7);
+      await check.locator('[data-cmd=mode][data-value=practice]').press('Enter');
+      assert.match(await question.innerText(),/^Авторский вариант MathExam/);
+      assert.equal(await panel.locator('tbody tr').count(),4);
+      assert.match(await panel.locator('tbody tr').last().innerText(),/Лучи AB и OM/);
+      assert(await check.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await check.locator('#answer').fill('2;');await check.reload();
+      assert.equal(await check.locator('#answer').inputValue(),'2;');
+      assert.match(await question.innerText(),/^Авторский вариант MathExam/);
+      await check.locator('[data-cmd=mode][data-value=learn]').press('Enter');
+      assert.match(await question.innerText(),/^Печатная проверочная/);
+      await check.close();
+    }
     // Every canonical lesson mounts its actual visual, including all of part two.
     for(const [i,id]of ids.entries()){
       await page.evaluate(id=>{location.hash='#lesson/'+id;},id);await page.waitForFunction(id=>Vilenkin5Quality.getState().scene?.id===id,id);
