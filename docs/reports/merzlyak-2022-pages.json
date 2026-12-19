@@ -1,0 +1,62 @@
+{
+  "year": 2022,
+  "authors": [
+    "А. Г. Мерзляк",
+    "В. Б. Полонский",
+    "М. С. Якир"
+  ],
+  "publisher": "Просвещение",
+  "checked": "2026-12-19",
+  "books": [
+    {
+      "grade": 5,
+      "subject": "Математика",
+      "edition": 9,
+      "printISBN": "978-5-09-090982-2",
+      "sourceURL": "https://my-uchebnik.ru/book/mathematics/1/mathematics-00000097.htm",
+      "sha256": "1c8f7f3b82353d2a1a3d6674b71a352cb5c4b197465692010eb89b1452895d5e",
+      "contentsLeaves": [302, 303],
+      "firstPageBySection": [5, 8, 16, 27, 34, 40, 49, 55, 63, 69, 73, 77, 85, 89, 95, 106, 114, 119, 131, 135, 138, 145, 153, 160, 170, 180, 187, 191, 194, 205, 211, 215, 220, 229, 237, 247, 252, 259]
+    },
+    {
+      "grade": 6,
+      "subject": "Математика",
+      "edition": 8,
+      "printISBN": "978-5-09-088563-8",
+      "sourceURL": "https://my-uchebnik.ru/book/mathematics/1/mathematics-00000107.htm",
+      "sha256": "12c46647119125dc4e8aa9453b7ff00ddc5f864e6840809886e1fbdc5bc85122",
+      "contentsLeaves": [335, 336],
+      "firstPageBySection": [5, 10, 15, 21, 28, 35, 43, 48, 52, 58, 67, 76, 83, 86, 94, 100, 103, 107, 114, 120, 127, 134, 141, 144, 151, 158, 164, 174, 182, 186, 190, 197, 201, 206, 212, 215, 220, 228, 232, 238, 243, 248, 253, 259, 269, 274, 282]
+    },
+    {
+      "grade": 7,
+      "subject": "Алгебра",
+      "edition": 9,
+      "printISBN": "978-5-09-087667-4",
+      "sourceURL": "https://my-uchebnik.ru/book/algebra/1/algebra-00000016.htm",
+      "sha256": "18e0116c4ab51766d70268fbd6e1a20d023b591a672b2be1164579968247f8d8",
+      "contentsLeaves": [271, 272],
+      "firstPageBySection": [5, 13, 19, 31, 36, 44, 52, 58, 62, 70, 75, 81, 88, 93, 98, 103, 110, 118, 123, 137, 149, 155, 165, 180, 188, 197, 205, 209, 216]
+    },
+    {
+      "grade": 8,
+      "subject": "Алгебра",
+      "edition": 7,
+      "printISBN": "978-5-09-088564-5",
+      "sourceURL": "https://my-uchebnik.ru/book/algebra/1/algebra-00000048.htm",
+      "sha256": "d9778224a2adf81f8fb5958b2baaf44654ed322cc30181ec5f42c1aae53fa813",
+      "contentsLeaves": [256, 257],
+      "firstPageBySection": [5, 10, 19, 24, 35, 41, 51, 59, 67, 75, 89, 94, 105, 109, 116, 126, 133, 144, 157, 164, 172, 182, 188, 197]
+    },
+    {
+      "grade": 9,
+      "subject": "Алгебра",
+      "edition": 7,
+      "printISBN": "978-5-09-087672-8",
+      "sourceURL": "https://my-uchebnik.ru/book/algebra/1/algebra-00000062.htm",
+      "sha256": "ad6c33d4ef769fa70753ca74100e59337fe7fde8be162e047755bb6d0c1ad5db",
+      "contentsLeaves": [319, 320],
+      "firstPageBySection": [5, 11, 16, 27, 30, 40, 55, 63, 72, 81, 94, 113, 122, 138, 148, 152, 157, 162, 171, 183, 208, 216, 223, 229, 237, 242]
+    }
+  ]
+}
