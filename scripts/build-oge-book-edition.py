@@ -222,6 +222,38 @@ PUBLIC_HOME_DELTA_20261210 = (
 )
 
 
+# Exact public additions since #1131. These must occur together, in the
+# reviewed positions. The new picker must restore the #1129 geometry picker
+# before the existing chain of picker digests and the final BOOK_HOME_SHA.
+PUBLIC_PRACTICE_LINK = '      <a href="/praktika/">Практикум</a>\n'
+PUBLIC_HOME_DELTA_20261218 = (
+    ('      <a href="/novinki/">Новинки</a>\n      <a href="/trainers/" data-home-view>Все тренажёры</a>\n',
+     '      <a href="/trainers/" data-home-view>Все тренажёры</a>\n'),
+    ('          <div id="jan-ege-2027" hidden style="margin-top:12px"><a style="color:#125743;font:600 16px/1.45 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px" href="/lessons/january-2027/">Профильный ЕГЭ · январские интенсивы · 4 400 ₽ за курс →</a></div>\n          <script>if (Date.now() < Date.parse(\'2027-01-04T15:00:00+07:00\')) document.getElementById(\'jan-ege-2027\').hidden = false;</script>\n        </div>\n',
+     '        </div>\n'),
+    ('    <nav aria-label="Семье и учителю"><a href="/lessons/">Семьям</a><a href="/pedagogam/">Педагогам</a><a href="/partners/">Партнёрам</a></nav>\n',
+     '    <nav aria-label="Семье и учителю"><a href="/lessons/">Семьям</a><a href="/pedagogam/">Педагогам</a></nav>\n'),
+    ('          <a href="/kollegam/">Коллегам — как пользоваться тренажёрами на уроках и дома</a>.\n        </p>\n        <p class="byline">\n          Новые тренажёры и разборы — в группе\n',
+     '          Новые тренажёры и разборы — в группе\n'),
+    ('        <li><a href="/partners/">Партнёрам — рекомендовать занятия</a></li>\n        <li><a href="/">Главная</a></li>\n',
+     '        <li><a href="/">Главная</a></li>\n'),
+)
+
+
+def restore_geometry_home(text):
+    error = "Public school journey changed; review the public home additions"
+    if PUBLIC_PRACTICE_LINK in text:
+        navigation = '      <a href="/novinki/">Новинки</a>\n      <a href="/praktika/">Практикум</a>\n'
+        if text.count(navigation) != 1:
+            raise ValueError(error)
+        text = text.replace(navigation, '      <a href="/novinki/">Новинки</a>\n', 1)
+    for live, previous in PUBLIC_HOME_DELTA_20261218:
+        if text.count(live) != 1:
+            raise ValueError(error)
+        text = text.replace(live, previous, 1)
+    return text
+
+
 def strip_public_topic_picker(text):
     markers = ('home-picker', 'home-topic-picker', 'home-viewer', 'data-home-view')
     if not any(marker in text for marker in markers):
@@ -233,6 +265,9 @@ def strip_public_topic_picker(text):
     if len(matched) != 1:
         raise ValueError(error)
     assets, picker_sha, current = matched[0]
+    latest = current and ('href="/novinki/"' in text or 'id="jan-ege-2027"' in text)
+    if latest:
+        text = restore_geometry_home(text)
     for marker in (PUBLIC_PICKER_START, PUBLIC_PICKER_END, PUBLIC_PICKER_MENU, PUBLIC_PICKER_VIEWER):
         if text.count(marker) != 1:
             raise ValueError(error)
@@ -240,6 +275,8 @@ def strip_public_topic_picker(text):
     end = text.index(PUBLIC_PICKER_END) + len(PUBLIC_PICKER_END)
     # The reviewed block may be stripped only in its original order and exact bytes.
     picker = text[start:end]
+    if latest and sha(picker.encode()) != PUBLIC_GEOMETRY_PICKER_SHA:
+        raise ValueError(error)
     # The public-only geometry link in #1129 must reduce to the exact preceding picker.
     if current and sha(picker.encode()) == PUBLIC_GEOMETRY_PICKER_SHA:
         if picker.count(PUBLIC_GEOMETRY_ROW) != 1:
@@ -270,9 +307,21 @@ def strip_public_topic_picker(text):
     return restored, True
 
 
+# Check the complete reviewed inputs too, after the more specific boundary
+# checks have reported any malformed workshop or picker.
+PUBLIC_DECEMBER_HOMES = {
+    "acc513aa6bf17a5345901c7501fbec0cc717868137ddb6e2d6b252215e12c7dd",  # 57e11bae
+    "ad4eda53008dde7709a493a8885a710e0517c1f294f834fa4e6a6ccad1cfaed0",  # #1160
+}
+
+
 def strip_public_school_home(text):
+    raw = text
     current_picker = PUBLIC_PICKER_ASSETS in text
     text = remove_school_journey(text)
+    if (current_picker and ('href="/novinki/"' in raw or 'id="jan-ege-2027"' in raw)
+            and sha(raw.encode()) not in PUBLIC_DECEMBER_HOMES):
+        raise ValueError("Public school journey changed; unreviewed December home")
     if current_picker and sha(text.encode()) != BOOK_HOME_SHA:
         raise ValueError("Public school journey changed; restored historical home differs")
     return text

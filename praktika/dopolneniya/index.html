@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Задачи с разборами и мини-уроки по математике для 5–11 классов | MathExam</title>
+<meta name="description" content="Задачи по алгебре, геометрии, статистике, процентам и дробям для 5–11 классов. Подсказки, разборы, диагностика ошибок и проверка доказательств ОГЭ.">
+<link rel="canonical" href="https://mathexam.space/praktika/dopolneniya/">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e48;--t:#096757;--pale:#e2f4ec;--line:#cfdfde;--f:#4c6474}
+body{margin:0;background:#f3f7f8;color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",sans-serif}
+main,nav{width:min(1120px,94%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+nav,.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+nav{padding:14px 0;gap:1rem}nav strong{font-size:1.2rem}a{color:var(--t);text-underline-offset:.22em}
+h1,h2,h3,h4,h5{line-height:1.2;margin:0 0 .55em}h1{font-size:clamp(1.5rem,4vw,2.3rem);letter-spacing:-.03em;margin:.75em 0}h2{font-size:clamp(1.4rem,3vw,1.95rem)}h3,h4,h5{font-size:1.05rem;margin-top:1.1rem}
+main{padding-bottom:40px}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px}
+article,aside{background:white;border:1px solid var(--line);padding:clamp(14px,2.4vw,32px);border-radius:20px;min-width:0;align-self:start}
+aside{padding:18px;display:grid;gap:.85rem}article{overflow-wrap:anywhere;scroll-margin:1rem}button,input,textarea,select{font:inherit;color:inherit}
+button,select,textarea,input[type="search"]{min-height:44px;padding:9px 12px;background:white;border:1px solid #aac4c4;border-radius:11px;max-width:100%}
+button{cursor:pointer;font-size:.94rem;font-weight:600}button:disabled{cursor:default;opacity:.5}button:enabled:hover{border-color:var(--t);box-shadow:0 0 0 1px var(--t)}
+button.primary,button[aria-pressed=true]{background:var(--t);color:white;border-color:var(--t)}
+textarea,select,input[type="search"]{display:block;width:100%;font-weight:400;font-size:1rem;margin-top:.25rem}
+textarea{resize:vertical;min-height:70px}
+label,legend{font-size:.9rem;font-weight:600}label:has(input[type=checkbox]),label:has(input[type=radio]){display:flex;align-items:center;gap:.55rem;background:#f4f8fa;padding:10px;border-radius:9px;margin:5px 0;font-weight:400;font-size:1rem;cursor:pointer}
+label:has(input:checked){background:var(--pale)}input[type=checkbox],input[type=radio]{accent-color:var(--t);width:1.2rem;height:1.2rem;flex:none}
+fieldset{margin:1em 0;min-width:0;padding:0;border:0}
+:focus-visible{outline:3px solid #d59017;outline-offset:3px}
+.sub,small{color:var(--f);font-size:.9rem}small{margin-left:.2em}#type{font-size:.83rem;font-weight:700;display:inline-block;color:var(--t);background:var(--pale);padding:.3em .65em;border-radius:8px}
+#meta{justify-content:space-between;margin-bottom:16px}
+p{white-space:pre-line;margin:.7em 0}p:first-child{margin-top:0}
+#prompt{font-size:1.15rem;margin:1.15rem 0}
+details{border:1px solid var(--line);border-radius:12px;padding:0 16px;margin:.85rem 0;overflow-wrap:anywhere}
+summary{font-weight:650;color:var(--t);cursor:pointer;padding:12px 0}
+details[open]{padding-bottom:.85rem}details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:.8rem}
+details.hint{background:#fff9e9;border-color:#ead9ae}details.hint summary{color:#815511}
+ol,ul{padding-left:1.45rem}li+li{margin-top:.65em}li::marker{color:var(--t);font-weight:bold}
+.scroll-table{max-width:100%;overflow:auto}table{border-collapse:collapse;text-align:center;font-size:.96rem}th,td{padding:6px 10px;border:1px solid var(--line)}th{background:var(--pale)}
+svg{display:block;width:100%;height:auto;max-width:420px;margin:14px auto}
+.outline,.tick,.aux,.focus,.ring,.edge{stroke:#18354c;stroke-width:1.7;fill:none;stroke-linejoin:round}.tick{stroke:#9d521e}.aux{stroke-dasharray:5 3}.focus{stroke:var(--t);stroke-width:2.5}.node,.point{fill:#18354c}.point{font-weight:600;font-size:13px}
+math{font-size:1.13em;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+.status{color:var(--t);font-weight:650;margin:10px 0}#pager{border-top:1px solid var(--line);padding-top:1rem;margin-top:1rem;justify-content:space-between}
+#total{display:block;font-weight:650;color:var(--t)}#local{margin:.3rem 0 0}.grade{margin:1rem 0}.printable{display:none}
+#pick{width:100%}#progress{width:100%;accent-color:var(--t);height:.7rem}#alert:empty{display:none}
+@media(max-width:800px){.layout{grid-template-columns:minmax(0,1fr);gap:12px}aside{grid-template-columns:1fr 1fr;gap:10px;padding:12px}aside>*{min-width:0}aside .all{grid-column:1/-1}h1{margin:.55em 0}aside label{font-size:.8rem}nav{font-size:.92rem}#prompt{font-size:1.08rem}details{padding:0 11px}#meta{gap:6px;margin-bottom:10px}}
+@media print{body{background:#fff;font-size:11pt}header,aside,h1,.actions,button,#paper,#pager,#mark,#local,#alert,.grade,details:not([open]){display:none!important}.layout{display:block}main{width:100%}article{padding:0;border:0}details,svg,fieldset{break-inside:avoid}.printable{display:block;white-space:pre-line}summary{list-style:none}svg{max-width:80mm}}
+</style>
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+<header><nav><strong>MathExam</strong><a href="/praktika/">← Практикум 5–11 классов</a></nav></header>
+<main>
+<h1>Задачи с разборами и мини-уроки</h1>
+<noscript>Включите JavaScript, чтобы открыть задания.</noscript>
+<div class="layout">
+<aside aria-label="Выбор материала">
+<label>Раздел<select id="route"></select></label>
+<label>Вид работы<select id="kind"></select></label>
+<label class="all">Поиск по теме и условию<input id="search" type="search" placeholder="Например, масштаб"></label>
+<label>Мои отметки<select id="filter"><option value="">Все</option><option value="0">Без отметки</option><option value="1">Получилось</option><option value="2">Повторить</option></select></label>
+<button id="reset">Сбросить фильтры</button>
+<label class="all"><span id="total">Загружаем материалы…</span><select id="pick" aria-label="Выбрать задание"></select></label>
+<div class="all"><progress id="progress" aria-label="Сколько получилось"></progress><div class="sub" id="progressText"></div></div>
+</aside>
+<article id="card" tabindex="-1" aria-label="Карточка занятия"></article>
+</div>
+<p id="local" class="sub">Черновики и отметки сохраняются в этом браузере. При печати видны только открытые разборы.</p>
+</main>
+<script>window.mathExamDop=[];</script>
+<script src="tasks-1.js"></script><script src="tasks-2.js"></script><script src="tasks-3.js"></script><script src="tasks-4.js"></script><script src="tasks-5.js"></script><script src="tasks-6.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),cards=window.mathExamDop,box=$('card'),route=$('route'),kind=$('kind'),search=$('search'),filter=$('filter'),pick=$('pick');
+if(cards.length!==891){$('total').textContent='Загрузка прервалась';box.innerHTML='<p>Обновите страницу, чтобы получить все задания.</p><button id="retry">Попробовать ещё раз</button>';$('retry').onclick=()=>location.reload();return;}
+const norm=s=>s.toLowerCase().replaceAll('ё','е').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+const options=(sel,names,all)=>sel.replaceChildren(new Option(all,''),...Array.from(new Set(names)).sort((a,b)=>a.localeCompare(b,'ru')).map(v=>new Option(v,v)));
+options(route,cards.map(x=>x.r),'Все разделы');options(kind,cards.map(x=>x.k),'Все виды');
+cards.forEach((x,i)=>{x.n=i+1;x.find=norm(x.r+' '+x.t+' '+x.k+' '+x.q+' '+x.n);});
+let now,list=[],memory=Object.create(null);
+function store(k,v){
+ const key='mathexam.dop.v1.'+k;
+ try{if(v!==undefined){memory[key]=v;localStorage.setItem(key,v)}return memory[key]??localStorage.getItem(key)??''}
+ catch(e){$('local').textContent='В этом режиме браузер не сохраняет записи после закрытия страницы.';return memory[key]??''}
+}
+let marks={};try{const m=JSON.parse(store('marks'));if(m&&typeof m==='object'&&!Array.isArray(m))marks=m}catch{}
+function progress(){
+ const done=cards.filter(c=>marks[c.i]==='1').length,again=cards.filter(c=>marks[c.i]==='2').length;
+ $('progress').max=cards.length;$('progress').value=done;$('progressText').textContent='Получилось '+done+' из '+cards.length+' · Повторить '+again;
+}
+function fold(title,html,c=''){return html?'<details class="'+c+'"><summary>'+title+'</summary>'+html+'</details>':''}
+function answerGroup(text,choices,name,multi){
+ return '<fieldset><legend>'+text+'</legend>'+choices.map((s,i)=>'<label><input type="'+(multi?'checkbox':'radio')+'" name="'+name+'" value="'+(i+1)+'"><span>'+s+'</span></label>').join('')+'</fieldset>';
+}
+function render(x){
+ now=x;pick.value=x.i;const n=list.indexOf(x);history.replaceState(null,'','#'+x.i);
+ let check='',tail='',solve=x.s;
+ if(x.o)check=answerGroup('Отметьте все верные записи.',x.o,'opts',true);
+ if(x.d){
+  const opts=['Доказательство завершено','Нужно обосновать шаг','Вывод получен неверно'];
+  check='<p>Прочитайте три решения и оцените каждое. Укажите, какой шаг следует исправить или обосновать.</p>'+x.d.map((d,i)=>'<h3>'+d[0]+'</h3>'+d[1]+answerGroup('Ваша оценка',opts,'proof'+i,false)).join('');
+  solve=x.d.map(d=>'<h4>'+d[0]+'</h4>'+d[3]).join('')+x.s;
+ }
+ if(check)check+='<button id="verify" class="primary">Проверить выбор</button><p class="status" id="feedback" role="status"></p>';
+ if(x.l)tail=x.l.map(([title,q,s],i)=>'<h3>'+title+'</h3>'+q+fold(i?'Сверить решение':'Как выбрать задание',s)).join('');
+ box.innerHTML='<div id="meta" class="row"><span id="type">'+x.k+'</span><span class="sub">№ '+x.n+' · '+x.r+'</span></div><h2>'+x.t+'</h2>'+(x.l?'<h3>Разобранный пример</h3>':'')+'<div id="prompt">'+x.q+'</div>'+check+fold('Подсказка',x.h,'hint')+fold(x.l?'Разбор примера':x.d?'Оценки и полное доказательство':'Сверить решение',solve)+tail+fold('Для преподавателя',x.a)+'<label id="paper">Мой черновик<textarea id="draft" maxlength="6000" rows="2" placeholder="Ход решения или ответ"></textarea></label><div class="printable" id="draftPrint"></div><div class="row grade"><button id="yes">Получилось</button><button id="again">Повторить</button><span class="sub" role="status" id="mark"></span></div><div class="row actions"><button id="share">Скопировать ссылку</button><button id="print">Печать</button></div><div id="alert" role="status"></div><div class="row" id="pager"><button id="back">← Назад</button><span class="sub">'+(n+1)+' из '+list.length+'</span><button class="primary" id="next">Далее →</button></div>';
+ const draft=$('draft');draft.value=store('draft.'+x.i);$('draftPrint').textContent=draft.value;
+ draft.oninput=()=>{store('draft.'+x.i,draft.value);$('draftPrint').textContent=draft.value};
+ if(check){
+  $('verify').onclick=()=>{
+   const out=$('feedback');
+   if(x.o){const picked=Array.from(box.querySelectorAll('input:checked'),i=>Number(i.value));out.textContent=!picked.length?'Отметьте подходящие варианты.':picked.join()===x.v.join()?'Верно. Все подходящие записи выбраны.':'Пока не совпало. Сравните каждую запись со своим ответом.'}
+   if(x.d){const missing=[],wrong=[];
+    x.d.forEach((d,i)=>{const chosen=box.querySelector('input[name="proof'+i+'"]:checked');if(!chosen)missing.push(d[0]);else if(['full','gap','wrong'][chosen.value-1]!==d[2])wrong.push(d[0])});
+    out.textContent=missing.length?'Оцените все три решения.':wrong.length?'Проверьте ещё раз — '+wrong.join(', ').toLowerCase()+'.':'Все три оценки верны. Объясните, почему.'}
+  };
+  box.querySelectorAll('input').forEach(c=>c.onchange=()=>{$('feedback').textContent=''});
+ }
+ function paint(){
+  $('yes').setAttribute('aria-pressed',marks[x.i]==='1');$('again').setAttribute('aria-pressed',marks[x.i]==='2');progress();
+ }
+ function setMark(m){if(marks[x.i]===m)delete marks[x.i];else marks[x.i]=m;store('marks',JSON.stringify(marks));paint();
+  if(filter.value&&(marks[x.i]||'0')!==filter.value)refresh(list[n+1]?.i||list[n-1]?.i);
+  else $('mark').textContent=marks[x.i]?'Отметка поставлена':'Отметка снята';
+ }
+ paint();$('yes').onclick=()=>setMark('1');$('again').onclick=()=>setMark('2');
+ $('share').onclick=async()=>{const url=location.origin+location.pathname+location.hash;try{await navigator.clipboard.writeText(url);$('alert').textContent='Ссылка на карточку скопирована.'}catch{$('alert').textContent=url}};
+ $('print').onclick=()=>window.print();
+ $('back').disabled=n===0;$('next').disabled=n===list.length-1;
+ $('back').onclick=()=>go(list[n-1]);$('next').onclick=()=>go(list[n+1]);
+}
+function go(x){if(!x)return;render(x);box.focus({preventScroll:true});box.scrollIntoView({block:'start'})}
+function refresh(wanted){
+ const term=norm(search.value);list=cards.filter(x=>(!route.value||x.r===route.value)&&(!kind.value||x.k===kind.value)&&(!filter.value||(marks[x.i]||'0')===filter.value)&&(!term||x.find.includes(term)));
+ $('total').textContent='Найдено '+list.length+' из '+cards.length;
+ pick.replaceChildren(...list.map(x=>new Option('№ '+x.n+' · '+x.t,x.i)));pick.disabled=!list.length;
+ if(!list.length){now=null;history.replaceState(null,'',location.pathname+location.search);box.innerHTML='<h2>Нет подходящих заданий</h2><p>Попробуйте изменить запрос или выбрать другой раздел.</p><button id="clearall">Показать всё</button>';$('clearall').onclick=()=>reset();progress();return}
+ render(list.find(x=>x.i===wanted)||list[0]);
+}
+function reset(id){route.value=kind.value=filter.value=search.value='';refresh(id)}
+$('reset').onclick=()=>reset();[kind,route,filter].forEach(el=>el.onchange=()=>refresh());search.oninput=()=>refresh();pick.onchange=()=>go(list.find(x=>x.i===pick.value));
+window.onhashchange=()=>reset(location.hash.slice(1));reset(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

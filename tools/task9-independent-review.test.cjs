@@ -126,3 +126,48 @@ test('negative quadratic coefficients keep root order free and the final selecti
     assert.equal(def.check(v, state).ok, true, 'negative-a step ' + i);
   });
 });
+
+test('final numeric input preserves mixed numbers and rejects stray digit separators', () => {
+  const check = (code, raw) => trainer.run('checkFinal')(getTask(code), raw);
+  assert.equal(check('two-brackets-1', '1 2/3').ok, false);
+  assert.equal(check('two-brackets-1', '12 / 3').ok, true);
+  assert.equal(check('483ABF', '7 1/4').ok, true);
+  assert.equal(check('483ABF', '7 1 / 4').ok, true);
+  assert.equal(check('AB4778', '−0 2/5').ok, true);
+  assert.equal(check('demo-2027', '−3 2').need, true);
+  assert.equal(check('demo-2026', '1/00').need, true);
+  assert.equal(check('demo-2026', '1 2/00').need, true);
+  assert.equal(check('demo-2026', '0,5;1').need, true);
+  assert.equal(check('demo-2026', '+0.50').ok, true);
+  const parseNumber = trainer.run('parseNum');
+  assert.ok(equal(parseNumber('1 234'), parse('1234')));
+  assert.ok(equal(parseNumber('−2 1/2'), parse('-2.5')));
+});
+
+// Entries submitted through the pupil interface on 2026-11-29.
+const reviewedAnswers = [
+  ["demo-2027", "−32", true],
+  ["demo-2027", "-64/2", true],
+  ["demo-2027", "−3 2", false],
+  ["demo-2027", "32", false],
+  ["demo-2026", "0,5", true],
+  ["demo-2026", "0.50", true],
+  ["demo-2026", "1/2", true],
+  ["demo-2026", "1", false],
+  ["demo-2026", "0,5;1", false],
+  ["demo-2026", "1/00", false],
+  ["483ABF", "7 1/4", true],
+  ["483ABF", "29/4", true],
+  ["two-brackets-1", "1 2/3", false],
+  ["two-brackets-1", "12/3", true],
+  ["two-brackets-1", "4", true],
+  ["two-brackets-1", "1,666", false],
+  ["286CF5", "0", true],
+  ["286CF5", "5", false],
+];
+for (const [code, input, accepted] of reviewedAnswers) {
+  test('ОГЭ №9 · ' + code + ' · ' + input, () => {
+    const result = trainer.run('checkFinal')(getTask(code), input);
+    assert.equal(result.ok, accepted);
+  });
+}
