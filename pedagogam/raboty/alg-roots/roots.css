@@ -1,0 +1,33 @@
+/* Static previews share the same source as the typeset PDFs. */
+.intro{padding:0 0 8px}
+.breadcrumbs{margin-bottom:16px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(32px,5vw,52px);margin:10px 0 12px}
+.lead{margin:10px 0;font-size:18px;max-width:780px}
+.jump-links{margin-top:16px}
+.jump-links a:first-child{background:#205a48;color:white}
+.download-card{border-top:3px solid #175c52;padding:22px 24px}
+.download-card h2{font-size:clamp(21px,2.15vw,25px);margin-bottom:0}
+.download-card .eyebrow{margin-top:0}
+.download-card .sample{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;min-height:82px;width:100%;border-block:1px solid var(--line);padding:12px 0;margin-bottom:14px}
+.sample span{color:var(--muted);font-size:15px}
+.sample math{font-size:24px}
+.download-card .work-number-label{margin-block:5px 10px}
+.download-card details{margin-top:4px}
+.download-card button.answer-link{margin-top:2px}
+.roots-examples{max-width:none}
+.roots-examples details{padding:14px 18px;margin:8px 0;border-radius:6px}
+.roots-examples details[open]{border-color:#6f9886}
+.roots-examples summary{color:var(--green)}
+.roots-examples li{margin:14px 0;padding-block:4px;line-height:1.8}
+.roots-examples li::marker{font-weight:bold;color:#145b52}
+.roots-examples li div+div{display:inline-block;vertical-align:middle;margin:5px 30px 5px 0}
+.roots-examples math{font-size:1.16em;margin:3px 0}
+@media(max-width:760px){
+  .download-grid{grid-template-columns:1fr}
+  .download-card{padding:18px}
+  .roots-examples details{padding:12px}
+  .roots-examples ol{padding-left:1.1em}
+  .roots-examples li div+div{margin-right:6px;display:block}
+  .roots-examples math{font-size:1.08em}
+}
+@media print{.roots-examples details:not([open]),.download-grid,.archive{display:none}.roots-examples details{break-inside:avoid}}

@@ -2,9 +2,11 @@
 
 This is a topic bank, not a transcription or a complete exercise-by-exercise
 companion.  Each topic contains four structurally matched independent and test
-variants.  Inputs are small and deliberately avoid enrichment-only techniques.
+variants.  The square-root worksheets add a second, advanced pair.
 """
 from fractions import Fraction
+from pathlib import Path
+import json
 import sympy as S
 
 X = S.Symbol('x', real=True)
@@ -160,13 +162,8 @@ def fraction_operations_tasks(v, kr):
 
 
 def root_tasks(v, kr):
-    t = v + 2 + 4 * kr
-    return [
-        expr(f'Вычислите: √{t*t}.', f'sqrt({t*t})', str(t), f'Корень — неотрицательное число. Поскольку {t}² = {t*t}, корень равен {t}.'),
-        expr(f'Вычислите: √{4*t*t} + √{t*t}.', f'sqrt({4*t*t})+sqrt({t*t})', str(3*t), f'Первый корень равен {2*t}, второй — {t}. Их сумма {3*t}.'),
-        expr(f'Вычислите: √({9*t*t}/9).', f'sqrt({9*t*t}/9)', str(t), f'Под корнем получаем {t*t}. Его арифметический корень равен {t}.'),
-        eq(f'Решите: x² = {t*t}.', 'x**2', str(t*t), [-t,t], f'Оба числа {t} и −{t} при возведении в квадрат дают {t*t}. Поэтому уравнение имеет два корня.'),
-        expr(f'Вычислите: √((−{t})²) − √{(t-1)*(t-1)}.', f'sqrt((-{t})**2)-sqrt({(t-1)*(t-1)})', '1', f'Первый корень равен модулю числа −{t}, то есть {t}. Второй корень равен {t-1}. Разность равна 1.')]
+    rows = json.loads(Path(__file__).with_name('roots.json').read_text())
+    return rows[v]['kr' if kr else 'sr']
 
 
 def radical_tasks(v, kr):
@@ -614,7 +611,7 @@ SPECS = [
     ('systems', 'Системы линейных уравнений', 7, M7, 'school/makarychev7/source-map.json', 'Пункты 40–45: системы, подстановка, сложение, задачи', systems_tasks),
     ('rational', 'Сокращение рациональных дробей', 8, M8, 'school/makarychev8/source-map.json', 'Пункты 1–2: рациональные выражения и сокращение дробей', rational_tasks),
     ('fraction-operations', 'Действия с рациональными дробями', 8, M8, 'school/makarychev8/source-map.json', 'Пункты 3–7: действия с дробями и преобразования', fraction_operations_tasks),
-    ('roots', 'Арифметический квадратный корень', 8, M8, 'school/makarychev8/source-map.json', 'Пункты 10–12, 15–16: корень, x²=a, свойства корней', root_tasks),
+    ('roots', 'Арифметический квадратный корень', 8, M8, 'school/makarychev8/source-map.json', 'Пункты 10–12, 15–18. Свойства корня, уравнения и преобразование выражений', root_tasks),
     ('radicals', 'Преобразования квадратных корней', 8, M8, 'school/makarychev8/source-map.json', 'Пункты 15–18: свойства и преобразования корней', radical_tasks),
     ('incomplete-quadratics', 'Неполные квадратные уравнения', 8, M8, 'school/makarychev8/source-map.json', 'Пункт 20: неполные квадратные уравнения', incomplete_quadratic_tasks),
     ('quadratics', 'Квадратные уравнения', 8, M8, 'school/makarychev8/source-map.json', 'Пункты 20–23: квадратные уравнения, формула корней и Виет', quadratic_tasks),
@@ -648,6 +645,9 @@ def build():
         for v in range(4):
             sr = factory(v, False)[:4]
             kr = factory(v, True)
+            if slug == 'roots':
+                variants.append({'name': str(v + 1), 'sr': sr, 'kr': kr})
+                continue
             for task, points in zip(sr, (1, 1, 2, 2)):
                 task['points'] = points
             for task in kr:
@@ -660,6 +660,9 @@ def build():
             'scope_note': 'Авторские задания на простую основу указанной темы. Привязка — по карте тем; это не полный набор упражнений учебника и не годовая контрольная.',
             'sr_minutes': 15, 'kr_minutes': 40, 'variants': variants,
         })
+        if slug == 'roots':
+            packs[-1].update(sr_minutes='15–20', kr_minutes='40–45',
+                             scope_note='Проводите работу после изучения преобразований выражений с квадратными корнями. Варианты 1 и 2 — стандартный уровень, 3 и 4 — повышенный.')
     return packs
 
 
@@ -669,6 +672,10 @@ if __name__ == '__main__':
     for pack in bank:
         assert len(pack['variants']) == 4
         for variant in pack['variants']:
+            if pack['id'] == 'alg-roots':
+                assert [t['points'] for t in variant['sr']] == [2, 2, 2, 2]
+                assert [t['points'] for t in variant['kr']] == [2, 2, 2, 2, 3, 3]
+                continue
             assert len(variant['sr']) == 4 and len(variant['kr']) == 5
             assert [t['points'] for t in variant['sr']] == [1, 1, 2, 2]
             assert sum(t['points'] for t in variant['kr']) == 10

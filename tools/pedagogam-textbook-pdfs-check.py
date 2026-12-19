@@ -104,6 +104,20 @@ def main():
         for kind in ('sr','kr'):
             signatures = [tuple(t['q'] for t in v[kind]) for v in pack['variants']]
             assert len(set(signatures)) == 4, ('Duplicate complete variant',pack['id'],kind)
+        if pack['id'] == 'alg-roots':
+            # Multi-part tasks, exact arithmetic, solution sets and proofs.
+            # The dedicated checker reads the actual typeset formula strings.
+            from teacher_roots_check import check
+            check(pack['variants'])
+            for variant in pack['variants']:
+                for kind, points in [('sr', [2]*4), ('kr', [2]*4 + [3, 3])]:
+                    assert [t['points'] for t in variant[kind]] == points
+                    for task in variant[kind]:
+                        assert all(task[key].strip() for key in ('q', 'solution', 'a', 'rubric'))
+                        seen_questions.add(task['q'])
+                        counts['root_tasks'] += 1
+            counts['packs'] += 1
+            continue
         for variant in pack['variants']:
             assert len(variant['sr']) == 4 and len(variant['kr']) == 5
             assert [t['points'] for t in variant['sr']] == [1,1,2,2]
@@ -155,10 +169,14 @@ def main():
                 if pack['id'] == 'arith-fraction-add-subtract':
                     check_fraction_layout(page, pack['variants'][n-1][kind], teacher)
                 assert normalize(pack['grade']) in normalize(text), (path,n,'stale grade')
-                for task_index, task in enumerate(pack['variants'][n-1][kind], 1):
-                    for key in (('a','solution') if teacher else ('q',)):
-                        expected_text = f'{task_index}. {task[key]}' if key in ('q','a') else task[key]
-                        assert normalize(expected_text) in normalize(text), (path,n,key,'PDF content differs from bank')
+                if pack['id'] == 'alg-roots':
+                    from teacher_roots_check import check_page
+                    check_page(page, pack['variants'][n-1][kind], teacher, n)
+                else:
+                    for task_index, task in enumerate(pack['variants'][n-1][kind], 1):
+                        for key in (('a','solution') if teacher else ('q',)):
+                            expected_text = f'{task_index}. {task[key]}' if key in ('q','a') else task[key]
+                            assert normalize(expected_text) in normalize(text), (path,n,key,'PDF content differs from bank')
                 for block in page.get_text('dict')['blocks']:
                     for line in block.get('lines',[]):
                         for span in line['spans']:
