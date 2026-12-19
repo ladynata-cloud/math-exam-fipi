@@ -1,0 +1,15 @@
+<script>
+(() => {
+  // Resolve only published shortcuts. A regular fragment such as #course stays on the map.
+  function openLesson() {
+    const card = document.getElementById(location.hash.slice(1));
+    if (!card?.matches('.course-card[data-shortcut]')) return;
+    const target = new URL(card.querySelector('h3 a').href);
+    target.search = location.search;
+    target.hash = card.dataset.shortcut;
+    location.replace(target.href);
+  }
+  window.addEventListener('hashchange', openLesson);
+  openLesson();
+})();
+</script>
