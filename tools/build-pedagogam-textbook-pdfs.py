@@ -2,7 +2,8 @@
 """Build the original, four-variant teacher worksheets and their public catalog.
 
 The source modules contain original exercises; publisher books are never bundled.
-Run from any directory. Requires reportlab. Output PDFs have deterministic metadata.
+Run from any directory. Requires reportlab. The alg-roots pack also uses XeLaTeX with
+Liberation Serif, DejaVu Sans and Latin Modern Math. Output PDFs have deterministic metadata.
 """
 from pathlib import Path
 import argparse
@@ -226,6 +227,10 @@ def make_pdf(pack, kind, teacher=False):
     folder = OUT / pack['id']
     folder.mkdir(parents=True, exist_ok=True)
     dest = folder / FILES[kind][int(teacher)]
+    if pack['id'] == 'alg-roots':
+        from teacher_roots import render
+        dest.write_bytes(render(pack, kind, teacher))
+        return dest
     c = canvas.Canvas(str(dest), pagesize=(WIDTH, HEIGHT), invariant=1, pageCompression=1)
     c.setTitle(f'{pack["grade"]}. {pack["title"]}. '
                + ('Самостоятельная' if kind == 'sr' else 'Контрольная')
@@ -399,6 +404,11 @@ def page_html(packs):
         if word:
             word_grades = [int(n) for n in re.findall(r'\d+', word['grade'])]
             applies = sorted(set(applies) | set(range(min(word_grades), max(word_grades)+1)))
+        timing = "" if p["id"] == "alg-roots" else "около "
+        counts = {
+            k: (len(items), sum(t['points'] for t in items))
+            for k, items in ((kind, p['variants'][0][kind]) for kind in ('sr', 'kr'))
+        }
         cards.append(f'<article class="pack" data-subject="{esc(p["subject"], quote=True)}" data-grade="{esc(p["grade"], quote=True)}" data-grades="{esc(json.dumps(applies), quote=True)}" '
                      f'data-books="{esc(json.dumps(p["books"], ensure_ascii=False), quote=True)}" '
                      f'data-book-grades="{esc(json.dumps(book_grades, ensure_ascii=False), quote=True)}" '
@@ -408,8 +418,8 @@ def page_html(packs):
                      f'<details class="books"><summary>Учебники: {len(p["books"])}</summary><ul>'+''.join(f'<li>{esc(b)}</li>' for b in p['books'])+'</ul></details>'
                      f'<div class="numbering-reference" hidden></div>{links}<details><summary>Темы учебника и оценивание</summary>'
                      f'<p>{esc(p["scope_note"])}</p><p>Выберите учебник в фильтре: над работами появятся подтверждённые темы и разделы именно этого издания.</p>'
-                     f'<p>Самостоятельная: 4 задания, 6 баллов, около {p["sr_minutes"]} минут. '
-                     f'Контрольная: 5 заданий, 10 баллов, около {p["kr_minutes"]} минут. '
+                     f'<p>Самостоятельная: {counts["sr"][0]} задания, {counts["sr"][1]} баллов, {timing}{p["sr_minutes"]} минут. '
+                     f'Контрольная: {counts["kr"][0]} заданий, {counts["kr"][1]} баллов, {timing}{p["kr_minutes"]} минут. '
                      'Четыре варианта одинаковы по структуре и баллам. '
                      'Критерии приведены в файлах с ответами; преподаватель может изменить время и шкалу отметок.</p>'
                      f'</details><p><button type="button" class="numbering-answer" data-numbered-source="{base}komplekt.zip" data-numbered-pack="{p["id"]}" disabled>Скачать комплект ZIP</button></p></article>')
@@ -460,7 +470,7 @@ details{{font-size:14px}}summary{{cursor:pointer;font-weight:bold}}.note{{paddin
 <noscript><p>Для фильтрации и скачивания с номером включите JavaScript. Кнопки скачивания пока недоступны.</p></noscript>
 <p id="count" role="status" aria-live="polite">Комплектов: {len(packs)}. В каждом — самостоятельная и контрольная.</p>
 <div id="catalog" class="grid">{''.join(cards)}</div><p id="empty" hidden>По этому сочетанию ничего не найдено. Измените класс, учебник или тему.</p>
-<details class="note" style="margin-top:30px"><summary>Источники и границы подборки</summary><p>Темы сверены с картами и прочитанными оглавлениями конкретных учебников, указанными в каждом комплекте. Открытые методические пособия и издательские фрагменты использованы для сверки школьного формата. Дополнительно предоставленные сборники Ершовой и Голобородько просмотрены по оглавлениям и выборке работ. Полные тексты всех сборников получить не удалось. Углублённые и нестандартные задачи в эту базовую подборку не включены.</p><p>Численные и символьные ответы пересчитаны. Доказательства и объяснения проверены отдельно чтением. Проверка в реальных классах ещё не проводилась.</p><p><a href="istochniki.html">Что удалось найти в открытых источниках</a></p></details>
+<details class="note" style="margin-top:30px"><summary>Источники и границы подборки</summary><p>Темы сверены с картами и прочитанными оглавлениями конкретных учебников, указанными в каждом комплекте. Открытые методические пособия и издательские фрагменты использованы для сверки школьного формата. Дополнительно предоставленные сборники Ершовой и Голобородько просмотрены по оглавлениям и выборке работ. Полные тексты всех сборников получить не удалось. В теме «Квадратные корни» для 8 класса предусмотрены стандартный и повышенный уровни.</p><p>Численные и символьные ответы пересчитаны. Доказательства и объяснения проверены отдельно чтением. Проверка в реальных классах ещё не проводилась.</p><p><a href="istochniki.html">Что удалось найти в открытых источниках</a></p></details>
 </main><div id="numbering-download-status" role="status" aria-live="polite" aria-busy="true">Готовлю скачивание с номерами. Если кнопки остаются недоступны, обновите страницу.</div>
 {numbering_markup()}<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script><script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script></body></html>'''
 
@@ -489,6 +499,10 @@ def main():
         manifest = json.loads(manifest_file.read_text())
         index = next(i for i, row in enumerate(manifest) if row['id'] == options.pack)
         manifest[index] = build_pack(selected)
+        saved = json.loads((OUT / 'bank.json').read_text())
+        saved[next(i for i, p in enumerate(saved) if p['id'] == options.pack)] = selected
+        (OUT / 'bank.json').write_text(json.dumps(saved, ensure_ascii=False, indent=2) + '\n')
+        (OUT / 'index.html').write_text(page_html(saved))
         paths = [OUT / f['path'] for row in manifest for f in row['files']]
         zip_files(OUT / 'mathexam-raboty-pdf.zip', paths)
         manifest_file.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
@@ -512,7 +526,7 @@ def main():
 <style>body{font:17px/1.55 system-ui,sans-serif;max-width:1100px;margin:auto;padding:25px;color:#20352d}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #c4d0c0;padding:12px;text-align:left;vertical-align:top;overflow-wrap:anywhere}a{color:#246246}.scroll{overflow:auto}</style></head><body>
 <p><a href="/pedagogam/raboty/">← Самостоятельные и контрольные работы</a></p><h1>Источники и образцы школьного контроля</h1>
 <p>Состояние поиска: 5 ноября 2026 года. Полный открытый текст найден не для каждого пособия. Ниже указано, что удалось прочитать: описание, фрагмент, оглавление или полную книгу. Карточка издательства не считается прочитанным сборником.</p>
-<p>Из этих книг не копировались готовые варианты. Они помогают сверять темы, методы и формат; опубликованные задания составлены для MathExam. Четвёртый вариант имеет ту же базовую сложность, что и первые три.</p>
+<p>Из этих книг не копировались готовые варианты. Они помогают сверять темы, методы и формат; опубликованные задания составлены для MathExam. В теме «Квадратные корни» для 8 класса варианты 3 и 4 имеют повышенную сложность.</p>
 <div class="scroll"><table><thead><tr><th>Пособие</th><th>Что прочитано</th><th>Примечание</th><th>Ссылка</th></tr></thead><tbody>'''+rows+'</tbody></table></div>'+received_html+'<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script><script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script></body></html>')
     zip_files(OUT / 'mathexam-raboty-pdf.zip', paths)
     print(f'Built {len(packs)} topic packs; {len(paths)} PDFs; {len(paths) * 4} PDF pages.')

@@ -1,0 +1,48 @@
+\documentclass[12pt]{article}
+\usepackage[a4paper,margin=43bp,top=21bp,bottom=25bp]{geometry}
+\usepackage{amsmath,fontspec,unicode-math,xcolor}
+\setmainfont{Liberation Serif}
+\setsansfont{DejaVu Sans}
+\setmathfont{Latin Modern Math}
+\definecolor{ink}{HTML}{192B31}
+\definecolor{green}{HTML}{145B52}
+\definecolor{muted}{HTML}{415763}
+\definecolor{hair}{HTML}{A5B7B5}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{0pt}
+\raggedright
+\newcommand\face[2]{\fontsize{#1bp}{#2bp}\selectfont}
+\newcommand\barline[2]{\par\nointerlineskip{\color{#1}\hrule height #2bp}\nointerlineskip}
+% The first 91 bp are reserved for the existing schoolbook number overlay.
+\newcommand\topmatter[5]{%
+  \vbox to 72bp{\sffamily\color{green}
+    \face{9}{12}\bfseries MathExam\quad\textnormal{Алгебра\enspace·\enspace 8 класс}\par
+    \vfill\face{15}{19}#1\enspace·\enspace Вариант #2\par\vskip 12bp}%
+  \barline{green}{1.4}
+  \vskip 8bp
+  \hbox to \linewidth{{\face{23}{26}\bfseries Квадратные корни}\hfill
+    {\sffamily\bfseries\face{9.2}{12}\color{green}#3}}
+  \vskip 5bp
+  \hbox to \linewidth{\sffamily\color{muted}\face{9.5}{12}#4\hfill #5}
+  \vskip 9bp\barline{hair}{.5}}
+\newcommand\identityline{\vskip 12bp\hbox to \linewidth{\sffamily\face{10}{13}%
+  Фамилия и имя\enspace\hrulefill\qquad Дата\enspace\rule{87bp}{.4bp}}\par}
+\newcommand\question[3]{%
+  \hbox to \linewidth{\vtop{\hsize=29bp\leavevmode\color{green}\sffamily\bfseries\face{13}{17}#1.}\hfil
+    \vtop{\hsize=433bp\linewidth=\hsize\raggedright#3\par}\hfil
+    \vtop{\hsize=43bp\raggedleft\leavevmode\sffamily\face{8.7}{12}\color{green}#2 балла\par}}}
+\newcommand\pair[2]{\par\vskip 6bp
+  \hbox to \linewidth{\makebox[.51\linewidth][l]{#1}#2\hfill}}
+\newcommand\writeline{\vskip 18bp\hbox to \linewidth{\hskip 33bp\color{hair}\leaders\hrule height .3bp\hfill}}
+\newcommand\solution[4]{%
+  \hbox to \linewidth{\vtop{\hsize=29bp\leavevmode\color{green}\sffamily\bfseries\face{12}{15}#1.}\hfil
+    \vtop{\hsize=476bp\linewidth=\hsize\raggedright
+    #3\par\vskip 5bp
+    {\sffamily\face{9}{12}\color{green}\textbf{#2 балла.} #4\par}}}}
+\newcommand\bottommatter[2]{\barline{green}{.9}\vskip 7bp
+  \hbox to \linewidth{\sffamily\face{9}{12}\color{muted}#1\hfill{\bfseries #2}}}
+\begin{document}
+\color{ink}
+%PAGES%
+\end{document}

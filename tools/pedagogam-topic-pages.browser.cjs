@@ -103,6 +103,19 @@ async function main() {
         }
         await page.evaluate(() => document.querySelectorAll('main details').forEach(el => {el.open = true;}));
         await overflow('expanded');
+        if (topic === 'alg-roots') {
+          const samples = page.locator('#examples');
+          assert.equal(await samples.locator('details').count(), 8);
+          assert.equal(await samples.locator('li').count(), 40);
+          assert.equal(await samples.locator('msqrt').count(), 147);
+          assert.equal(await samples.locator('mfrac').count(), 22);
+          assert.equal(await samples.locator('msqrt msqrt').count(), 2);
+          assert.equal(await samples.locator('msqrt mfrac').count(), 8);
+          assert.ok(await samples.locator('msqrt').evaluateAll(roots => roots.every(root =>
+            root.getBoundingClientRect().width > root.firstElementChild.getBoundingClientRect().width
+          )), 'each radical surrounds its radicand');
+          await samples.locator('details').nth(2).screenshot({path:path.join(OUT, 'roots-advanced-' + width + '.png')});
+        }
         await page.evaluate(() => document.querySelectorAll('main details').forEach(el => {el.open = false;}));
         await page.evaluate(() => scrollTo(0,0));
         await page.screenshot({path:path.join(OUT, topic + '-' + width + '.png'), fullPage:true});
