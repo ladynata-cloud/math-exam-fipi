@@ -159,22 +159,83 @@ function bookIndex() {
     .catch(error=>{index=undefined;throw error;});
 }
 
+// A public search can lead to several different links, and the same link
+// can be reached by a page, topic or exercise. Retain the filter, not just
+// the clicked lesson. Only identifiers from this closed vocabulary may be
+// saved. Free-form requests fall back to the public label of the destination.
+function filterWords(data) {
+  if (data.filterWords) return data.filterWords;
+  const labels = new Set([' ','.',',','·','(',')','§','№','ч','часть','п','пункт','параграф','тема',
+    'с','стр','страница','номер','упр','упражнение','задание','подпункт','класс','кл','г','год',
+    'алгебра','математика','углублённый','углубленный','профильный','симметрия','осевая',
+    'центральная','и','дискриминант','формула','корней','Дорофеев']);
+  for (const b of data.books) for (const name of b.authors) labels.add(name);
+  for (const u of data.units) labels.add(u.author);
+  for (const name of [...labels]) labels.add(name.toLowerCase());
+  // Page and exercise numbers are atomic. Do not split unknown values into digits.
+  for (let n=1;n<=409;n++) labels.add(String(n));
+  for (const row of [...data.books,...data.units]) labels.add(String(row.year));
+  for (const u of data.units) {
+    labels.add(String(u.point));
+    for (const [n,sub] of u.tasks||[]) {
+      labels.add(String(n));
+      if (sub && /^[а-я]+$/.test(sub)) labels.add(sub);
+    }
+    for (const [n] of u.numbers||[]) labels.add(String(n));
+    for (const [a,b] of u.ranges||[]) for(let n=a;n<=b;n++) labels.add(String(n));
+  }
+  const words=[...labels];
+  return data.filterWords={words,ids:new Map(words.map((w,i)=>[w,i]))};
+}
+
+function filterReference(text,q,data) {
+  const tokens=text.trim().match(/[а-яёa-z]+|\d+(?:\.\d+)?|./giu);
+  if (!tokens || tokens.length>40) return;
+  const numbers=[q.grade,q.year,q.part,q.section,q.point,q.page,q.number,q.sub].filter(Boolean).map(String);
+  const {ids}=filterWords(data);
+  const ref=[-2];
+  for (const token of tokens) {
+    if (!ids.has(token)) return;
+    if (/^\d/.test(token)) {
+      const i=numbers.indexOf(token);
+      if (i<0) return;
+      numbers.splice(i,1);
+    }
+    ref.push(ids.get(token));
+  }
+  return ref;
+}
+
 export async function searchBooks(text) {
   const q = parse(text);
-  return q ? lookup(q,await bookIndex()) : null;
+  if (!q) return null;
+  const data=await bookIndex();
+  const result=lookup(q,data);
+  if (result) {
+    const ref=filterReference(text,q,data);
+    if (ref) for (const row of result.links) row.ref=ref;
+  }
+  return result;
 }
 
 // Reconstruct a public label on Back. No free text is stored in history.
 export async function bookLabel(ref) {
-  if (!Array.isArray(ref) || !ref.every(Number.isSafeInteger) || !ref.length || ref.length>2) return '';
-  const {books,units} = await bookIndex();
+  if (!Array.isArray(ref) || !ref.every(Number.isSafeInteger) || !ref.length || ref.length>41) return '';
+  const data=await bookIndex();
+  if (ref[0]===-2) {
+    const {words}=filterWords(data);
+    const list=ref.slice(1).map(id=>words[id]);
+    return list.every(Boolean)?list.join(''):'';
+  }
+  if (ref.length>2) return '';
+  const {books,units}=data;
   if (ref[0]===-1) {
     const b = books.find(b=>b.id===ref[1]);
-    return b ? b.authors[0]+' '+b.from+' '+b.year : '';
+    return b ? b.authors[0]+' '+b.from+' '+b.year+volume(b.part) : '';
   }
   const u = units[ref[0]];
   if(!u) return '';
   if(ref.length===1)return label(u)+' · '+position(u);
   const rec=ref[1]===-1 ? u.alternatives?.[0] : u.tasks?.[ref[1]];
-  return rec ? label(u)+' · № '+rec[0]+(ref[1]!==-1 && rec[1]?' ('+rec[1]+')':'') : '';
+  return rec ? label(u)+' · № '+rec[0]+(ref[1]!==-1 && rec[1] && !rec[1].includes(' · ')?' ('+rec[1]+')':'') : '';
 }

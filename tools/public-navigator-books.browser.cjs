@@ -41,11 +41,22 @@ async function test(browser,width) {
   await page.getByText('Дискриминант и формула корней',{exact:false}).first().waitFor();
   await page.goBack();
   await results.locator('a[href$="#g8/p20"]').waitFor();
+  assert.equal(await field.inputValue(),'Мерзляк 8, 2022, § 20, с. 164');
   await check('Виленкин 6 ч. 1 п. 22 с. 142',v6);
   await results.locator('a').first().click();
   await page.waitForURL(origin+v6);
   await page.locator('h1').filter({hasText:/симметрия/i}).first().waitFor();
   await open('/courses/');
+  const partTwo='Петерсон 7 2011 ч. 2';
+  await page.locator('.mx-grade button').filter({hasText:/^7$/}).click();
+  await check(partTwo,p7[1]);
+  await results.locator('a').first().press('Enter');
+  await page.waitForURL(origin+p7[1]);
+  await page.goBack();
+  await results.locator('a[href$="source-102"]').waitFor();
+  assert.equal(await field.inputValue(),partTwo);
+  assert.equal(await results.locator('a').count(),1);
+  assert.equal(await page.locator('.mx-grade button[aria-pressed=true]').textContent(),'7');
   await check('Виленкин 6 № 3.130',v6);
   assert.match(await results.innerText(),/Точного разбора пока нет/);
   await check('Виленкин 6 2024 ч. 1 № 3.128 (б)',ex);
@@ -63,6 +74,14 @@ async function test(browser,width) {
     await page.locator('.mx-picks a[href$="p42/43"]').waitFor();
     assert.match(await page.locator('.mx-picks').innerText(),/Авторский аналог/);
   }
+  await search.fill(partTwo);
+  await page.locator('.mx-picks a[href$="source-102"]').click();
+  await page.waitForURL(origin+p7[1]);
+  await page.goBack();
+  await page.locator('.mx-picks a[href$="source-102"]').waitFor();
+  assert.equal(await search.inputValue(),partTwo);
+  assert.equal(await page.locator('.mx-picks a').count(),1);
+  assert.equal(await page.locator('#chips .chip.active').getAttribute('data-filter'),'По учебникам');
   await page.emulateMedia({media:'print'});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   assert.deepEqual(errors,[]);

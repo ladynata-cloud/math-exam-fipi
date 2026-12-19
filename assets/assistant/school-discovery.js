@@ -96,13 +96,16 @@
     const nav = window.navigation;
     const state = () => nav?.currentEntry?.getState?.() || (!nav && history.state);
     window.addEventListener('click',event=>{
-      const a = event.target.closest?.('a[data-book-ref]');
+      const clicked=event.target.closest?.('a');
+      // A filtered catalogue card can be the same destination as a suggestion.
+      const a=clicked?.hasAttribute('data-book-ref') ? clicked :
+        clicked?.closest('#catalog,#library') && [...document.querySelectorAll('.mx-picks:not([hidden]) a[data-book-ref],.mx-match:not([hidden]) a[data-book-ref]')].find(row=>row.href===clicked.href);
       if (!a || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey) return;
       try {
         const previous=state();
         if (previous && !previous.mathExamReturn) return;
         const book=JSON.parse(a.dataset.bookRef);
-        if (!Array.isArray(book) || book.length>2 || !book.every(Number.isSafeInteger)) return;
+        if (!Array.isArray(book) || book.length>41 || !book.every(Number.isSafeInteger)) return;
         const next={...previous,mathExamReturn:{...previous?.mathExamReturn,book}};
         if(nav?.updateCurrentEntry) nav.updateCurrentEntry({state:next});
         else if(!nav) history.replaceState(next,'');
@@ -221,8 +224,8 @@
     });
     if (page==='home' || page==='courses') backToBook(text=>{if (!revision && !field.value) submit(text,false);});
     window.addEventListener('pagehide', event=>{
-      if(!event.persisted || !live.querySelector('a[data-book-ref]')) clear();
-      else field.value='';
+      if(!event.persisted || live.hidden || !live.querySelector('a[data-book-ref]')) clear();
+      else if (!live.querySelector('a[data-book-ref^="[-2,"]')) field.value='';
     });
     return area;
   }

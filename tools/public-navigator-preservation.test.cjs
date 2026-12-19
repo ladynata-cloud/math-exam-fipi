@@ -174,6 +174,25 @@ test('textbook search uses published edition coordinates and distinguishes exerc
   const replacement=await first('Макарычев 8, 2024, № 1076','/school/makarychev8/#lesson/p42/43');
   assert.match(replacement.text,/Точного разбора пока нет/);
   assert.equal(replacement.links.filter(x=>x.title.startsWith('Авторский аналог')).length,2);
+  for (const text of [
+    'Петерсон 7','Петерсон 7 2011 ч. 2','Петерсон 7 часть 3','Мерзляк 8 с.20',
+    'Мерзляк 8 № 20','Мерзляк 8 дискриминант','Мерзляк 8, 2022, § 20, с. 164',
+    'Никольский 11 п.4.1','Петерсон 6 ч.3 тема 55','Петерсон 5 ч.1 №1(3)',
+    'Виленкин 6 2024 ч. 1 № 3.128 (б)','Виленкин 6 №3.130','Макарычев 8 2024 №1076'
+  ]) {
+    const found=await searchBooks(text);
+    assert.ok(found.links.length,text);
+    for(const row of found.links){
+      assert.ok(row.ref.every(Number.isSafeInteger));
+      assert.equal(await bookLabel(row.ref),text);
+    }
+  }
+  assert.equal(await bookLabel([-1,102]),'Петерсон 7 2011 · ч. 2');
+  assert.equal(await bookLabel([-2,900000]),'');
+  for(const text of ['Мерзляк 8 § 20 личная заметка','Мерзляк 8 § 20 323 128']){
+    const found=await searchBooks(text);
+    assert.equal(await bookLabel(found.links[0].ref),'Мерзляк 8 · 2022 · § 20 · с. 164');
+  }
   assert.equal(await searchBooks('ОГЭ № 20'),null);
   assert.equal(await searchBooks('ВПР 6 класс № 3'),null);
   assert.equal(request.mock.callCount(),1);
