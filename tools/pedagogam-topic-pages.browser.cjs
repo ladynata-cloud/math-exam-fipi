@@ -164,6 +164,31 @@ for i,(old,new) in enumerate(zip(a,b),1):
           results.downloads++;
         }
         assert.deepEqual(seenNames.sort(), [...PDF_NAMES].sort());
+        const cut = page.locator('.download-card button[data-numbered-role=compact]');
+        assert.equal(await cut.count(), 2, topic + ' two compact choices');
+        for (let i = 0; i < 2; i++) {
+          const link = cut.nth(i);
+          const file = i ? 'kontrolnaya.pdf' : 'samostoyatelnaya.pdf';
+          const url = '/pedagogam/compact/' + topic + '/' + file;
+          assert.equal(await link.getAttribute('data-compact-source'), url);
+          const [slip] = await Promise.all([page.waitForEvent('download'), link.click()]);
+          assert.equal(await slip.failure(), null);
+          assert(slip.suggestedFilename().endsWith('_kompakt.pdf'));
+          const verifyCut = spawnSync(process.env.PYTHON || 'python3', ['-c', `
+import fitz,sys
+a,b=map(fitz.open,sys.argv[1:])
+assert len(a)==len(b)==2
+for i,(src,dst) in enumerate(zip(a,b)):
+ for half in (0,1):
+  offset=half*dst.rect.height/2
+  header=dst.get_text(clip=(32,offset+12,565,offset+47))
+  assert 'Вариант '+str(2*i+half+1) in header and '№' in header
+  rect=fitz.Rect(0,offset+48,dst.rect.width,offset+420)
+  assert src.get_pixmap(clip=rect).digest==dst.get_pixmap(clip=rect).digest
+`, path.join(ROOT, url.slice(1)), await slip.path()], {encoding:'utf8'});
+          assert.equal(verifyCut.status, 0, verifyCut.stderr || verifyCut.stdout);
+          results.downloads++;
+        }
         const trainers = await page.locator('.trainer-links a').evaluateAll(links => links.map(link => ({url:link.href,label:link.textContent.trim()})));
         for (const trainer of trainers) {
           assert.ok(trainer.label, topic + ' trainer label');

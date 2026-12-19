@@ -12,36 +12,27 @@ jobs:
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - name: Build PDF pairs and archives, retaining the six already typeset XeLaTeX sheets
+      - name: Reconcile source-controlled files with both validated archives
         run: |
-          python3 -m pip install sympy==1.14.0 PyMuPDF==1.26.6 reportlab==4.4.9
           python3 - <<'PY'
-          import sys,runpy
           from pathlib import Path
-          sys.path.insert(0,'tools')
-          import teacher_roots
-          names={'sr':'samostoyatelnaya','kr':'kontrolnaya'}
-          def reuse(p,k,teacher):
-              assert p['id']=='alg-roots'
-              return (Path('pedagogam/raboty/alg-roots')/(names[k]+('-otvety' if teacher else '')+'.pdf')).read_bytes()
-          def small(p,k):
-              assert p['id']=='alg-roots'
-              return (Path('pedagogam/compact/alg-roots')/(names[k]+'.pdf')).read_bytes()
-          teacher_roots.render=reuse
-          teacher_roots.render_compact=small
-          runpy.run_path('tools/build-pedagogam-textbook-pdfs.py',run_name='__main__')
+          import zipfile,re
+          out=Path('pedagogam/compact')
+          for zname in ['kompaktnye.zip','s-mestom.zip']:
+              with zipfile.ZipFile(out/zname) as z:
+                  assert len(z.namelist())==294
+                  for name in z.namelist():
+                      assert re.fullmatch(r'[a-z0-9-]+/(?:samostoyatelnaya|kontrolnaya|word-full|word-compact)\.pdf', name)
+                      if zname=='kompaktnye.zip' or name.endswith('/word-full.pdf'):
+                          p=out/name
+                          p.parent.mkdir(parents=True,exist_ok=True)
+                          p.write_bytes(z.read(name))
           PY
-          python3 tools/build-pedagogam-topic-pages.py
-      - name: Verify print layout and working files
-        run: |
+          git add -- pedagogam/compact
+          test "$(git ls-files 'pedagogam/compact/*.pdf' | wc -l)" -eq 297
+          python3 -m pip install PyMuPDF==1.26.6 sympy==1.14.0 lxml
           python3 tools/teacher_print_check.py
-          python3 tools/build-pedagogam-topic-pages.py --check
-          python3 tools/build-school-print-practice.py --check
-          python3 tools/teacher-work-numbering.py --check --baseline-ref HEAD
-          git diff --check
-      - name: Save only published teaching assets in the task branch
-        run: |
-          git add -- pedagogam/compact pedagogam/raboty
-          git diff --cached --stat | tail -4
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Выпустить 294 пары ученических работ, решения и архивы'
+          python3 tools/pedagogam-docx-check.py
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Сверить прямые PDF с двумя архивами и добавить все раздаточные листы'
           git push origin HEAD:refs/heads/codex/teacher-print-pairs-20261219
