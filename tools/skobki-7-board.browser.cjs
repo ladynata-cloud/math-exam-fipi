@@ -102,6 +102,25 @@ async function run(browser, site, service) {
   await t.locator('[role="alert"]').waitFor();
   phase = 'new room with prepared work';
   await teacher.page.locator('#openShare').click();
+  // Delay only the initial server confirmation. At real network latency the
+  // teacher used to see a writable exercise before the prepared work came back.
+  if (!published) await teacher.page.evaluate(async origin => {
+    await loadSocketClient(origin);
+    const connect = window.io;
+    window.io = (...args) => {
+      const socket = connect(...args), listen = socket.on.bind(socket);
+      let waiting = true;
+      socket.on = (event, handler) => {
+        if (event !== 'room:state') return listen(event, handler);
+        return listen(event, packet => {
+          if (!waiting || !packet.state) return handler(packet);
+          waiting = false;
+          window.confirmPreparedExercise = () => handler(packet);
+        });
+      };
+      return socket;
+    };
+  }, service);
   await teacher.page.locator('#continueRoom').click();
   await teacher.page.waitForFunction(() => document.querySelector('#studentLink').value.includes('role=student'));
   const invite = new URL(await teacher.page.locator('#studentLink').inputValue());
@@ -110,6 +129,12 @@ async function run(browser, site, service) {
   assert(!new URL(teacher.page.url()).searchParams.has('token'));
   if (await teacher.page.locator('#sharePanel').isVisible()) {
     await teacher.page.locator('#sharePanel [data-close-panel]').click();
+  }
+  if (!published) {
+    await teacher.page.waitForFunction(() => !!window.confirmPreparedExercise);
+    assert(await teacher.page.locator('#trainerFrame').evaluate(frame => frame.inert),
+      'The first teacher edit must wait for the prepared state to be confirmed');
+    await teacher.page.evaluate(() => window.confirmPreparedExercise());
   }
   await connected(teacher.page);
   await ownership(teacher, true);
