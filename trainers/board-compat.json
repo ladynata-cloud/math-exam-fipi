@@ -1554,6 +1554,20 @@
       "bridgeProtocolVersion": 1,
       "allowLegacyHtml": false,
       "notes": "На доске видны задача, шаг мини-урока, подсказка и разбор. Личные ответы и результаты остаются на устройстве."
+    },
+    {
+      "trainerId": "skobki-7",
+      "file": "trainers/skobki-7.html",
+      "title": "Раскрываем скобки · 7 класс",
+      "group": "Алгебра / 7 класс",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Умножение одночлена на многочлен. На доске видны задание, шаг решения, ввод, подсказки и проверка. Личный прогресс хранится отдельно."
     }
   ]
 }
