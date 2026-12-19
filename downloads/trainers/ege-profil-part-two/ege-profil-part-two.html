@@ -5040,10 +5040,10 @@ const api={create,valid,independentSet,holeMistakes,matches,openAnswer,recognize
     return { values: [...distinct.values()], duplicates: pieces.length - distinct.size };
   }
 
-  function periodTerm(sign, input) {
+  function periodTerm(sign, input, factoredPi) {
     const { coefficient, symbols } = monomial(input);
     const names = symbols.filter(symbol => symbol !== 'π');
-    const degree = symbols.length - names.length;
+    const degree = symbols.length - names.length + (factoredPi ? 1 : 0);
     requireForm(degree === 1 || (!symbols.length && coefficient.n === 0n));
     requireForm(names.length <= 1);
     const name = names[0] || '';
@@ -5054,11 +5054,11 @@ const api={create,valid,independentSet,holeMistakes,matches,openAnswer,recognize
       coefficient: sign === '-' ? negate(coefficient) : coefficient };
   }
 
-  function linearFamily(text) {
+  function linearFamily(text, factoredPi = false) {
     const match = /^([+\-±]?)([^+\-±]+)(?:([+\-±])([^+\-±]+))?$/u.exec(text);
     requireForm(match);
-    const terms = [periodTerm(match[1], match[2])];
-    if (match[3]) terms.push(periodTerm(match[3], match[4]));
+    const terms = [periodTerm(match[1], match[2], factoredPi)];
+    if (match[3]) terms.push(periodTerm(match[3], match[4], factoredPi));
     const result = Object.fromEntries(terms.map(term => [term.kind, term]));
     requireForm(Object.keys(result).length === terms.length);
 
@@ -5078,12 +5078,22 @@ const api={create,valid,independentSet,holeMistakes,matches,openAnswer,recognize
     let text = compact(source).replace(/^[xXхХ]=/u, '');
     requireForm(!text.includes('~'));
     text = text.replace(/\(-1\)\^([a-wy-zA-WY-Z])/g, '~$1');
-    // Solving for x after solving for 2x or 3x may leave a whole series over a divisor.
-    const grouped = /^\(([^()]+)\)\/([+-]?)([^()]+)$/.exec(text);
+    // A signed angle can be parenthesized after the alternating multiplier.
+    // Move its sign to the term, then run the normal parameter and unit checks.
+    text = text.replace(/(^|[+-])(~[a-wy-zA-WY-Z])\*?\(([+-]?)([0-9]*π(?:\/[0-9]+)?)\)(?=[+-]|$)/gu,
+      (_, sign, factor, angleSign, angle) => {
+        const negative = (sign === '-') !== (angleSign === '-');
+        return (negative ? '-' : sign && '+') + factor + '*' + angle;
+      });
+    // A factor π and a divisor apply to both the offset and the period.
+    const grouped = /^(π\*?)?\(([^()]+)\)(?:\/([+-]?)([^()]+))?$/u.exec(text);
     if (!grouped) return linearFamily(text);
-    const divisor = decimal(grouped[3]);
-    const signedDivisor = grouped[2] === '-' ? negate(divisor) : divisor;
-    const { name, families } = linearFamily(grouped[1]);
+    const [, factor, terms, sign, denominator] = grouped;
+    requireForm(Boolean(factor || denominator));
+    const { name, families } = linearFamily(terms, Boolean(factor));
+    if (!denominator) return { name, families };
+    const divisor = decimal(denominator);
+    const signedDivisor = sign === '-' ? negate(divisor) : divisor;
     return { name, families: families.map(pair => pair.map(term => quotient(term, signedDivisor))) };
   }
 

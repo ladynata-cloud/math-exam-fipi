@@ -41,6 +41,22 @@ TRAINER_ENTRY_PREFIXES = {
 }
 
 
+# The standalone source widget inserts one collection link before the reviewed
+# trainer links. Retain the exact page, widget, route, and original prefix.
+COLLECTION_WIDGET_SHA = 'bd28eb46324235dee7416ee45ff3b44ef16dcc174e1bb1ecdf3510e858f9dbef'
+COLLECTION_ENTRIES = {
+    ('58', '/trainers/oge-task16-circle.html'):
+        ('Сборник ОГЭ-2026 · 4 типа задач на окружность →',
+         '520d630309c31d4469b273256505c0100c730db47c90c5aa2f3348ad62542578'),
+    ('59', '/trainers/oge-task17-quadrilaterals.html'):
+        ('Сборник ОГЭ-2026 · Ромб и трапеция →',
+         'fd4172be848c98ecec4c69dd4831da53b9b21f2728745c29855958f74bdb5fba'),
+    ('67', '/trainers/oge-task6-fractions.html'):
+        ('Сборник ОГЭ-2026 · Дробь в знаменателе →',
+         '92c28b210123e6151fab96b6845ac8605e23ccee677d585a2a60e3acecb7e4cf'),
+}
+
+
 def without_trainer_entry(record, text):
     route = record.get('route')
     if record.get('prefix') or record.get('finalPath') != route:
@@ -49,6 +65,20 @@ def without_trainer_entry(record, text):
     source = record.get('resources', {}).get('/assets/assistant/navigator-widget.js', {})
     if not labels or not isinstance(source, dict) or not re.fullmatch(r'[a-f0-9]{64}', str(source.get('sha256', ''))):
         return text
+    collection = COLLECTION_ENTRIES.get((record['id'], route))
+    if collection and source['sha256'] == COLLECTION_WIDGET_SHA:
+        label, html_sha = collection
+        page = record['resources'].get(route, {})
+        prefix = label + ' ' + labels + ' '
+        if (record.get('width') not in (320, 390, 1280) or
+                not isinstance(page, dict) or page.get('status') != 200 or
+                page.get('sha256') != html_sha or source.get('status') != 200 or
+                (record.get('publicWayfinding') or {}).get('servedHtmlSha256') != html_sha or
+                digest((ROOT / route[1:]).read_bytes()) != html_sha or
+                digest((ROOT / 'assets/assistant/navigator-widget.js').read_bytes()) != COLLECTION_WIDGET_SHA or
+                not text.startswith(prefix) or text.count(label) != 1):
+            raise ValueError('Unexpected standalone OGE collection entry')
+        return text[len(prefix):]
     return text.removeprefix(labels + ' ')
 
 
@@ -278,6 +308,36 @@ def wayfinding_context_selftest(fixtures):
         changed['initialVisibleText'] = prefix + addition + text
         changed['unfilteredInitialVisibleText'] = label + ' ' + changed['initialVisibleText']
         assert not exact_reviewed_context(changed, oracle, fixtures)
+
+def collection_context_selftest():
+    import copy
+    def accepted(record, text):
+        try:
+            return without_trainer_entry(record, text) == prompt
+        except ValueError:
+            return False
+    widget = '/assets/assistant/navigator-widget.js'
+    for (ident, route), (caption, page_sha) in COLLECTION_ENTRIES.items():
+        record = {'id': ident, 'route': route, 'finalPath': route, 'width': 320, 'prefix': '',
+                  'resources': {route: {'status': 200, 'sha256': page_sha},
+                                widget: {'status': 200, 'sha256': COLLECTION_WIDGET_SHA}},
+                  'publicWayfinding': {'servedHtmlSha256': page_sha}}
+        labels = TRAINER_ENTRY_PREFIXES[ident, route]
+        prompt = 'Вычислите 1 + 2.'
+        visible = caption + ' ' + labels + ' ' + prompt
+        assert accepted(record, visible)
+        for text in (visible.replace('2026', '2025'), caption + ' ' + visible,
+                     visible.replace(caption + ' ', ''), visible.replace(labels, ''), visible.replace(prompt, '9 ' + prompt)):
+            assert not accepted(record, text)
+        for key, value in [('prefix', '/book/oge/2026-10-31/v2'), ('id', '00'),
+                           ('route', '/'), ('width', 800), ('finalPath', '/')]:
+            assert not accepted(dict(record, **{key: value}), visible)
+        for url in (widget, route):
+            for key, value in [('status', 404), ('sha256', 'b' * 64)]:
+                changed = copy.deepcopy(record)
+                changed['resources'][url][key] = value
+                assert not accepted(changed, visible)
+
 
 def rendered_fraction(html):
     """Evaluate only the recorded, rendered expression HTML with exact rationals.
@@ -543,6 +603,7 @@ def main():
     fixtures=json.loads(fixture_bytes)['fixtures']
     fraction_evaluator_selftest()
     wayfinding_context_selftest(fixtures)
+    collection_context_selftest()
     records=[];inputs=[];coverage=[];unreviewed=[]
     for variant in args.variants:
         aggregate=path(args.reports_root)/variant/'results.json'

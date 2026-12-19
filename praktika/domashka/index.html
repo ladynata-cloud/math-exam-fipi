@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Домашняя работа · 5–11 классы | MathExam</title>
+<meta name="description" content="Выберите задания по математике для тренировки, отправьте ученику ссылку или распечатайте лист. 27 наборов от делимости до стереометрии.">
+<link rel="canonical" href="https://mathexam.space/praktika/domashka/">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#19304b;font:17px/1.53 system-ui,sans-serif}main,nav{max-width:950px;margin:auto;padding:20px}nav,.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}nav{padding-bottom:0}a{color:#106455;font-weight:650;text-underline-offset:4px}h1,h2{line-height:1.2;text-wrap:balance;margin:0 0 18px}h1{font-size:clamp(27px,4vw,39px)}h2{font-size:23px}p{margin:8px 0 14px}button,input,select,.btn{border:1px solid #9ab0c6;border-radius:10px;background:white;padding:10px 14px;color:#163655;font:inherit;max-width:100%;min-height:46px}button,.btn,summary{font-weight:640;cursor:pointer}.btn{text-decoration:none}button:hover,.btn:hover{background:#d6f6ee;color:#15353e}button:disabled{opacity:.48;cursor:default}:focus-visible{outline:3px solid #2276c8;outline-offset:3px}.primary,button[aria-pressed="true"]{background:#096758;border-color:#096758;color:white}section,article{background:#fff;border-radius:18px;border:1px solid #deE6ee;margin-bottom:18px;padding:clamp(15px,3vw,28px)}.muted,small{font-size:15px;color:#50657d}.flex,.grid,.graphs{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grid{margin-top:14px}.grid>div{flex:1 1 43%;padding:9px;background:#eff5fc;border-radius:6px;min-width:min(100%,215px)}#pick{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin:12px 0}#pick button{padding:6px 1px}label{display:block;font-weight:640;margin-bottom:5px}#topic{width:100%;margin:0 0 15px}#share{width:100%;margin:10px 0}#task{font-size:20px;line-height:1.7;overflow-wrap:anywhere;margin:14px 0 22px}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.18;margin:.1em .15em}.frac>span{padding:.12em .15em}.frac>span+span{border-top:1.5px solid}.root{border-top:1px solid}#help,#key,#feedback:not(:empty){margin:14px 0;padding:13px 16px;border-radius:10px;background:#e9f3fd}#feedback:not(:empty){background:#fef1d9}#feedback.ok:not(:empty){background:#dcf6ec}hr{border:0;border-top:1px solid #d5dfed;margin:20px 0}#entry{width:220px}details{margin:14px 0}summary{color:#106455}.graphs>svg{width:min(100%,245px);height:auto}.axis{width:min(100%,410px);height:auto;display:block}#paper{display:none}[hidden]{display:none!important}
+@media(max-width:690px){#pick{grid-template-columns:repeat(6,1fr)}main,nav{padding:13px}#task{font-size:18px}.graphs{justify-content:center}.grid>div{flex-basis:100%}#entry{width:100%}}
+@media print{nav,main{display:none!important}body{background:white;color:#000;font-size:12pt}#paper{display:block}#paper article{break-inside:avoid;border-radius:0;border-width:0 0 1px;padding:9px 0 32px;margin:0}#paper .grid>div{padding:0 3px}#paper .graphs>svg{width:30%}#paper .axis{width:48%}#paper h1{font-size:17pt}}
+</style>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body><nav><a href="/praktika/">← Практикум</a><a href="constructor.html">Ввести свои примеры</a></nav>
+<main>
+<section id="setup">
+<h1>Домашняя работа</h1><p>Выберите тему и отметьте номера. Ученик получит те же задания по ссылке и на бумаге.</p>
+<label for="topic">Тема</label><select id="topic"></select>
+<div class="row"><strong>Номера заданий</strong><button id="toggle">Снять выделение</button></div>
+<div id="pick"></div><div class="flex"><button class="primary" id="start">Начать</button><button id="copy">Скопировать ссылку</button><button id="print">Печать без ответов</button></div>
+<input id="share" aria-label="Ссылка на работу" readonly><small id="note" role="status"></small>
+</section>
+<article id="lesson" hidden>
+<div class="row"><span class="muted" id="position"></span><button id="change">Выбрать задания</button></div>
+<h1 id="name" tabindex="-1"></h1><div id="task"></div>
+<form id="form"><label for="entry">Ответ</label><div class="flex"><input id="entry" aria-describedby="format" autocomplete="off" maxlength="100" required><button class="primary">Проверить</button></div><small id="format"></small></form>
+<p id="manual" hidden>Построй сечение на бумаге. Затем сверь с образцом вершины и грани по порядку обхода.</p>
+<div id="feedback" role="status"></div><div class="flex"><button id="hint">Подсказка</button><button id="reveal">Сверить решение</button></div>
+<div id="help" hidden></div><div id="key" hidden></div>
+<hr><div class="row"><button id="back">Назад</button><button id="next" class="primary">Далее</button></div>
+</article>
+<section id="results" hidden><h2 tabindex="-1" id="finish">Итог работы</h2><p id="stat"></p><p id="review"></p><div class="flex"><button class="primary" id="retry">Повторить</button><button id="restart">К началу</button></div></section>
+<div class="row" id="bottom" hidden><small role="status" id="storage"></small><button id="reset">Сбросить ответы</button><button id="print2">Печать без ответов</button><a href="./">Другая работа</a></div>
+</main><div id="paper"></div>
+<script src="sets.js"></script><script src="home.js"></script>
+</body></html>
