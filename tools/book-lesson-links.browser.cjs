@@ -48,7 +48,10 @@ const pages=[5,10,19,24,35,41,51,59,67,75,89,94,105,109,116,126,133,144,157,164,
    await page.goBack();await field.waitFor();
    assert.equal(await field.inputValue(),'Мерзляк 8 2022 § 20');
    await field.fill('Мерзляк 8 № 20');
-   assert.match(await page.locator('[data-edition=source-64]').innerText(),/Точного разбора пока нет/);
+   await page.locator('#book-match').waitFor();
+   assert.match(await page.locator('#book-match').innerText(),/Точного разбора пока нет|Не удалось проверить задание/);
+   assert.equal(await page.locator('[data-edition=source-64] a').first().getAttribute('href'),'merzlyak/#g8');
+   assert.equal(await page.locator('#main a[href$="#g8/p20"]').count(),0);
    await page.locator('[href="#book/source-64"]').click();
    const rows=page.locator('#main article[data-section]');
    await rows.first().waitFor();

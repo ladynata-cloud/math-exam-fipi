@@ -319,10 +319,10 @@
  }
  function words(value){return value.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean);}
  function bookRequest(value){
-  const point=value.match(/(?:§|параграф|пункт|п\.)\s*(\d+)/i);
-  const page=value.match(/(?:^|\s)(?:с\.|стр\.?|страница)\s*(\d+)/i);
-  const part=value.match(/(?:^|\s)(?:ч\.|часть)\s*(\d+)/i);
-  const number=value.match(/(?:№|номер)\s*\d+(?:\.\d+)?(?:\s*\(?[а-я]\)?)?(?=\s|$)/i);
+  const point=value.match(/(?:§|(?:^|[\s,])(?:параграф|пункт|п\.))\s*(\d+(?:\.\d+)?)/i);
+  const page=value.match(/(?:^|[\s,])(?:с\.|стр\.?|страница)\s*(\d+)/i);
+  const part=value.match(/(?:^|[\s,])(?:ч\.|часть)\s*(\d+)/i);
+  const number=value.match(/(?:№|номер|упр(?:ажнени[ея])?\.?|задани[ея]|задач[ауи])\s*(?:№\s*)?\d+(?:\.\d+)?(?:\s*[, ]?\s*(?:подпункт[а-я]*\s*|\(\s*)?(?:\d*[а-я]|\d{1,2})\)?)?(?=[,\s]|$)/i);
   let title=value;
   for(const match of [point,page,part,number])if(match)title=title.replace(match[0],' ');
   return {query:words(title),section:Number(point?.[1]),page:Number(page?.[1]),part:Number(part?.[1]),number:!!number};
@@ -387,22 +387,57 @@
    const label=m.label||((m.point?'Пункт '+m.point:'§ '+m.section)+' · с. '+m.page+' · '+(m.title||m.focus));
    return '<a class="button" href="'+esc(url)+'">'+esc(label)+'</a>';
   }).join(' ');
-  if(request.number)go='<p>Точного разбора пока нет в этом указателе. Выбери тему для авторской практики или проверь номер в задачнике.</p>'+go;
   return '<article class="card" data-edition="'+esc(b.id)+'"><span class="badge">'+esc(status)+'</span><h2>'+esc(b.title)+'</h2><p>'+esc(b.edition)+'</p>'+go+printLink(b)+'</article>';
+ }
+ // Keep the existing directory usable during loading and offline.
+ let lookupRevision=0;
+ async function findBookLink(request,hasRow){
+  const revision=++lookupRevision,box=document.getElementById('book-match');
+  box.hidden=true;box.replaceChildren();
+  const needLocation=!hasRow&&(request.page||request.section);
+  if(boardFrame||editionShelf.kind==='print'||!(request.number||needLocation))return;
+  const grade=editionShelf.grade,typed=request.query.find(q=>/^(?:[5-9]|10|11)$/.test(q));
+  if(grade&&typed&&grade!==typed)return;
+  const text=bookFilter+(grade&&!typed?' класс '+grade:'');
+  try{
+   const {searchBooks}=await import('/assets/assistant/book-search.js?v=20261219');
+   if(revision!==lookupRevision||!box.isConnected)return;
+   const hit=await searchBooks(text);
+   if(revision!==lookupRevision||!box.isConnected||!hit)return;
+   const links=hit.links.filter(item=>item.url!=='/school/index.html#books');
+   if(!links.length)return;
+   box.innerHTML='<p>'+esc(hit.text)+'</p><div class="row">'+links.map((item,i)=>
+    '<a class="button'+(i?' quiet':'')+'" href="'+esc(item.url)+'">'+esc(item.title)+'</a>').join('')+'</div>';
+   box.hidden=false;
+   for(const action of main.querySelectorAll('#book-list a.button'))action.classList.add('quiet');
+   document.getElementById('book-empty').hidden=true;
+  }catch{
+   if(revision!==lookupRevision||!box.isConnected)return;
+   box.textContent='Не удалось проверить задание. Выбери своё издание или попробуй ещё раз позже.';
+   box.hidden=false;
+  }
  }
  function refreshBooks(){
   const request=bookRequest(bookFilter),query=request.query;
   const direct=b=>!!(b.verifiedSource||b.publicPath||b.course||b.id==='peterson'||b.id==='merzlyak');
-  const list=C.books.filter(b=>bookHit(b,query)&&
-    (!request.part||Number(b.source?.part)===request.part||b.mapping?.some(m=>m.part===request.part))&&
-    (!(request.section||request.page)||matchingRows(b,request).length)).sort((a,b)=>Number(direct(b))-Number(direct(a))||gradesOf(a)[0]-gradesOf(b)[0]);
-  const separate=editionShelf.kind==='print'||request.part?[]:otherCourses.filter(b=>bookHit(b,query)).flatMap(b=>{
+  const hasPart=b=>!request.part||Number(b.source?.part)===request.part||
+    b.mapping?.some(m=>m.part===request.part)||(b.id==='peterson'&&request.part<=3);
+  const booksByTitle=C.books.filter(b=>bookHit(b,query)&&hasPart(b))
+    .sort((a,b)=>Number(direct(b))-Number(direct(a))||gradesOf(a)[0]-gradesOf(b)[0]);
+  let list=booksByTitle.filter(b=>!(request.section||request.page)||matchingRows(b,request).length);
+  const coursesByTitle=editionShelf.kind==='print'||request.part?[]:otherCourses.filter(b=>bookHit(b,query));
+  let separate=coursesByTitle.flatMap(b=>{
    if(!request.section&&!request.page)return [b];
    if(!/^merzlyak\/#g[79]$/.test(b.publicPath))return [];
    return (window.MathExamPublicAssistantData?.catalogue||[]).filter(r=>r.url.startsWith('/school/'+b.publicPath+'/p')&&
     (!request.section||r.url.endsWith('/p'+request.section))&&(!request.page||r.title.endsWith('с. '+request.page)))
     .map(r=>({title:r.title+' · 2022',publicPath:r.url}));
   });
+  const hasRow=!!(list.length||separate.length);
+  if(!hasRow&&query.length&&editionShelf.kind!=='print'){
+   list=booksByTitle;
+   separate=coursesByTitle;
+  }
   const extra=document.getElementById('other-courses'),cards=document.getElementById('book-list');
   const filtered=bookFilter.trim()||editionShelf.grade||editionShelf.kind;
   document.getElementById('book-count').textContent='Издания в указателе · '+list.length+' из '+C.books.length+
@@ -412,15 +447,17 @@
   if(filtered)cards.before(extra);else cards.after(extra);
   cards.innerHTML=list.map(b=>bookCard(b,request)).join('');
   document.getElementById('book-empty').hidden=!!(list.length||separate.length);
+  findBookLink(request,hasRow);
  }
  function books(){
   const options=(pairs,current)=>pairs.map(([v,t])=>'<option value="'+v+'" '+(current===v?'selected':'')+'>'+t+'</option>').join('');
   main.innerHTML='<h1>По своему учебнику</h1>'+
    '<p class="lead">Сначала показаны издания с курсом или оглавлением. Для остальных подбери упражнения по теме класса.</p>'+
-   '<div class="book-filters"><label>Автор, год, пункт или страница<input id="book-search" class="ym-disable-keys ym-hide-content" type="search" maxlength="100" placeholder="Мерзляк 8 § 20" value="'+esc(bookFilter)+'"></label>'+
+   '<div class="book-filters"><label>Автор, год, пункт, страница или номер<input id="book-search" class="ym-disable-keys ym-hide-content" type="search" maxlength="100" placeholder="Мерзляк 8 § 20" value="'+esc(bookFilter)+'"></label>'+
    '<label>Класс<select id="book-grade">'+options([['','Все классы'],...[5,6,7,8,9,10,11].map(g=>[String(g),g+' класс'])],editionShelf.grade)+'</select></label>'+
    '<label>Материалы<select id="book-kind">'+options([['','Все материалы'],['practice','Курс или оглавление'],['print','Работы для печати']],editionShelf.kind)+'</select></label>'+
    '<button type="button" class="quiet" data-reset-books>Сбросить</button></div>'+
+   '<section id="book-match" class="panel section" role="status" hidden></section>'+
    '<p class="tiny" id="book-count" role="status"></p><p id="book-empty" hidden>В указателе нет такого сочетания. Убери год или выбери все классы. Можно также открыть <a href="../courses/">каталог курсов</a>.</p>'+
    '<div id="book-list" class="grid"></div><section class="panel section" id="other-courses" hidden></section>';
   refreshBooks();
