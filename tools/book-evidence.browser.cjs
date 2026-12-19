@@ -55,8 +55,9 @@ async function journey(browser, width) {
   for (const hash of links) {
     await open('/school/makarychev8/'+hash);
     await page.waitForFunction(h => location.hash === h &&
-      document.querySelector('#problem .source-note')?.textContent.includes('Авторская альтернатива к месту № 1076'), hash);
-    assert.match(await page.locator('#problem .source-note').innerText(),/238/);
+      document.querySelector('#problem .source-note')?.textContent.includes('Авторская альтернатива'), hash);
+    assert.match(await page.locator('#problem .source-note').innerText(),
+      /^Авторская альтернатива к (?:месту )?№ 1076, с\. 238 · своё условие и данные$/);
   }
   await open('/school/index.html?course=vilenkin6#v6-unit/22');
   assert.match(await page.locator('#main h1').innerText(),/симметри/i);
