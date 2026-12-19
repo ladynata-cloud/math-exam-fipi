@@ -8,12 +8,14 @@
   const esc=value=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const key=senior?'mathexam.nikolsky11.2022.v1.':'mathexam.merzlyak.2022.v1.';
   const memory=new Map();
+  const params=new URLSearchParams(location.search);
+  const personal=window.self===window.top&&!['board','room','embed','embedded','groupLesson'].some(k=>params.has(k));
   const filters=new Map();
   // The choice belongs to this browser tab. A shared URL must open its topic.
-  try {if(senior && sessionStorage.getItem(key+'basic')==='1')filters.set('basic',true);}catch {}
+  try {if(personal && senior && sessionStorage.getItem(key+'basic')==='1')filters.set('basic',true);}catch {}
   function basicOnly(on) {
     filters.set('basic',on);
-    try {sessionStorage.setItem(key+'basic',on?'1':'0');}catch {}
+    try {if(personal)sessionStorage.setItem(key+'basic',on?'1':'0');}catch {}
   }
   const inTrack=t=>!senior||!filters.get('basic')||!t.code.endsWith('*');
   const link=(g,n)=>senior?(n?'#u'+books[11].topics[n-1].code.replace('*',''):'#contents'):'#g'+g+(n?'/p'+n:'');
@@ -25,11 +27,12 @@
     $('#storage-note').textContent='Сохранение отключено в браузере. Можно заниматься до закрытия этой страницы.';
   }
   function read(k) {
-    if(memory.has(k))return memory.get(k);
+    if(!personal||memory.has(k))return memory.get(k);
     try {return JSON.parse(localStorage.getItem(key+k));}
     catch {offline();return memory.get(k);}
   }
   function write(k,value) {
+    if(!personal){memory.set(k,value);return;}
     try {localStorage.setItem(key+k, JSON.stringify(value));memory.delete(k);}
     catch {memory.set(k,typeof value==='object'?{...value}:value);offline();}
   }
@@ -44,6 +47,28 @@
       first:['clean','help','error'].includes(data?.first)?data.first:null,
       done:data?.done===true
     };
+  }
+  // A draft is private input, never a solved step. Ignore replaced questions,
+  // stale attempts and corrupt values rather than applying them to a new task.
+  function draftFor(t,state){
+    if(state.solved>=3)return null;
+    const d=read('draft.'+g+'.'+t.n);
+    if(!d||d.round!==state.round||d.step!==state.solved||
+       typeof d.value!=='string'||d.value.length>40)return null;
+    const variant=t.extension&&state.round&&read('variant.'+g+'.'+t.n)===state.round;
+    const steps=variant?t.extension.repeat(state.round):t.steps;
+    return d.question===steps[state.solved][0]?d:null;
+  }
+  function bindAnswer(input,t,state,question){
+    const step=state.solved;
+    const name='draft.'+g+'.'+t.n;
+    input.value=draftFor(t,state)?.value||'';
+    input.addEventListener('input',()=>{
+      const saved=record(t.n);
+      if(!input.isConnected||saved.round!==state.round||saved.solved!==step)return;
+      write(name,{step,round:state.round,question,value:input.value.slice(0,40)});
+      write('draft.last.'+g,t.n);
+    });
   }
   const norm=s=>s.toLowerCase().replaceAll('ё','е').trim();
   const matches=(t,q)=>{
@@ -84,10 +109,14 @@
     const done=info.filter(t=>t.done).length;
     function resume() {
       const track=topics.filter(inTrack);
-      const last=track.find(t=>t.n===read('last.'+g));
-      const next=last&&info[last.n-1].solved<3?last:
+      const pending=read('draft.last.'+g);
+      const recent=read('last.'+g);
+      const viewed=track.find(t=>t.n===recent);
+      const draft=track.find(t=>t.n===pending&&(draftFor(t,info[t.n-1])?.value||t.extension?.active(read)));
+      const last=draft||viewed;
+      const next=last&&(info[last.n-1].solved<3||last.extension?.active(read))?last:
         track.find(t=>t.n>(last?.n||0)&&!info[t.n-1].done)||track.find(t=>!info[t.n-1].done)||last||track[0];
-      const title=track.every(t=>info[t.n-1].done)?'Повторить':last?'Продолжить':'Начать';
+      const title=draft||last?.extension?.active(read)?'Продолжить':track.every(t=>info[t.n-1].done)?'Повторить':last?'Продолжить':'Начать';
       $('#start').href=link(g,next.n);
       $('#start').textContent=title+' с '+tag(next.n)+' →';
     }
@@ -233,6 +262,7 @@
         '<small id="format">Подойдут целые числа, десятичные и обычные дроби.</small></form>'+
         '<div id="feedback" role="status"></div><button class="text" id="hint" aria-controls="tip" aria-expanded="false">Подсказка</button><p id="tip" hidden></p>';
       const input=$('#answer'), feedback=$('#feedback');
+      bindAnswer(input,t,state,q);
       if(focus)$('#work h2').focus();
       $('#hint').onclick=()=>{
         const tip=$('#tip');
@@ -260,6 +290,7 @@
           const prior=record(t.n);
           state.first=prior.first || ((state.help||prior.help||$('#idea').open)?'help':(state.error||prior.error)?'error':'clean');
         }
+        if(draftFor(t,state))write('draft.'+g+'.'+t.n,null);
         state.solved++;state.help=false;state.error=false;
         if(state.solved===3)state.done=true;
         persist();
