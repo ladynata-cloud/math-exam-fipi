@@ -18,7 +18,7 @@ const date=t=>new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'short',ho
  day=86400000,levels=['Разминка','Тренировка','Диагностика','Со звёздочкой','Зачёт','Первый ход','Новая ситуация','Через 2–3 дня'],
  order=[5,0,1,3,6],id=(n,i)=>[G,n,i].join('.'),entry=(n,i)=>P.work[id(n,i)],lesson=n=>DATA[G][n-1],
  done=n=>order.filter(i=>entry(n,i)?.done).length,nextI=n=>order.find(i=>!entry(n,i)?.done)??6,
- labUrl=i=>'master/'+G+'/'+i,book=()=>PILOTS[G],inside=t=>t.n>=book().start&&t.n<=book().end,
+ labUrl=i=>'master/'+G+'/'+i,book=()=>PILOTS[G],inside=t=>t.n>=book().start&&t.n<=book().end||G===7&&t.n===25,
  records=()=>Object.entries(P.work).filter(([k])=>k.startsWith(G+'.')),
  retry=()=>records().filter(([,r])=>r.review&&!r.done),
  gotoKey=k=>{let [g,n,i]=k.split('.');return n==='m'?'master/'+g+'/'+i:'practice/'+g+'/'+n+'/'+i},
@@ -26,7 +26,7 @@ const date=t=>new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'short',ho
  firstFree=(f,offset)=>[0,5,10,15].map(x=>x+offset+f).find(i=>!entry('m',i)),
  track=(f,offset)=>[0,5,10,15].map(x=>entry('m',x+offset+f)),
  anchor=n=>entry(n,6)?.when,
- pilotStart=f=>[...track(f,20),...track(f,60)].filter(r=>r?.done).map(r=>r.when).sort()[0],
+ pilotStart=f=>[...track(f,20),...track(f,60)].filter(r=>r?.transfer).map(r=>r.when).sort((a,b)=>a-b)[0],
  dueList=()=>[...course().flatMap(t=>anchor(t.n)&&!entry(t.n,7)?.done?[[id(t.n,7),anchor(t.n)]]:[]),...[0,1,2,3,4].flatMap(f=>{let b=pilotStart(f),i=firstFree(f,40),ongoing=track(f,40).findIndex(r=>r&&!r.done);return b&&!track(f,40).some(r=>r?.solo)&&(i!=null||ongoing>=0)?[[id('m',ongoing>=0?40+f+5*ongoing:i),b]]:[]})].sort((a,b)=>a[1]-b[1]);
 function duePanel(){
  let list=dueList();if(!list.length)return '';
@@ -69,9 +69,9 @@ function routeName(i){return i<20?'По шагам':i<40?'Новая ситуа�
 function begin(pilot,n,i){
  let k=id(n,i),f=i%5,delay=pilot?i>=40&&i<60:i===7,origin=pilot?pilotStart(f):anchor(n);
  if(delay&&(!origin||Date.now()<origin+day*2)&&!entry(n,i)){
-  render(`<div class="compact stack panel pad"><h2>Проверка через 2–3 дня</h2><p>${origin?'Новое условие появится '+date(origin+2*day)+'. До этого времени можно потренироваться.':'Сначала реши задачу в новой ситуации. После этого начнётся отсчёт.'}</p>${go(pilot?labUrl(firstFree(f,20)??20+f):linkTo(n,6),'К задаче')}</div>`,'Повторение');return
+  render(`<div class="compact stack panel pad"><h2>Проверка через 2–3 дня</h2><p>${origin?'Новое условие появится '+date(origin+2*day)+'. До этого времени можно потренироваться.':pilot?'Сначала реши задачу в новой ситуации с первой попытки без помощи. С этого момента начнётся отсчёт.':'Сначала реши задачу в новой ситуации. После этого начнётся отсчёт.'}</p>${go(pilot?transferUrl(f):linkTo(n,6),'К задаче')}</div>`,'Повторение');return
  }
- let r=P.work[k]??=freshRecord(),t=pilot?lesson(book().start):lesson(n),q=pilot?null:t.tasks[i];
+ let r=P.work[k]??=freshRecord(),t=pilot?lesson(moduleAt(f).point):lesson(n),q=pilot?null:t.tasks[i];
  let d=pilot?book().make(i):{q:q[0],steps:[{ans:q[1],ask:'',hint:q[2],cue:t.trap,gap:t.rule,ok:q[3],wrong:{}}],why:i===6?t.why:'Почему выбранный ход допустим? Как можно проверить результат?'};
  if(!pilot&&G===8&&n===29&&i===4)Object.assign(d.steps[0],{cue:'Нужен больший корень. Запиши два числителя, оставив один и тот же положительный знаменатель.',gap:'Заполни пропуски в записи x = (7 ± √…)/(2 · …). Сравни полученные корни.'});
  A={k,pilot,n,i,r,f,d,t,delay,origin};P.last[G]=t.n;P.resume[G]=gotoKey(k);paint(true)
@@ -81,7 +81,7 @@ function level(r){
  if(r.shown)return 'После разбора';
  if(r.helps)return r.errors?'Исправлено с помощью':'С помощью';
  if(r.errors)return 'После исправления';
- if(r.solo)return r.late?'Самостоятельно · позже срока':'Самостоятельно · первая попытка';
+ if(r.solo)return r.late?'Верные ответы · позже срока':'Ответы верны с первой попытки без подсказок';
  return 'Тренировка'
 }
 function trace(r){return (r.errors?'Ошибок — '+r.errors+'. ':'')+(r.helps?'Поддержка — '+esc((r.used||[]).join(', '))+'. ':'')+(r.shown?'Решение открыто. ':'')}
@@ -90,13 +90,13 @@ function message(c,s){
  let times=c.errors||0,detail=c.note||'',tier=c.tier||0;
  return `<div class="stack tight notice" role="status">${times?'<b>Попробуй ещё раз</b><p>Твой ответ — '+math(c.last)+'.</p>':''}
  ${detail?'<p>'+math(detail)+'</p>':''}
- ${c.clarify?notes('line','Запиши последнюю строку перед ответом и выбери, что успел сделать.',c.line,true)+`<div class="row">${['Записал данные','Выбрал действие','Вычислил'].map((l,i)=>act('locate('+i+')',l,'btn secondary small')).join('')}</div>`:''}
+ ${c.clarify?notes('line','Запиши последнюю строку и выбери, что успел сделать.',c.line,true)+`<div class="row">${['Только начинаю','Выбрал действие','Вычислил'].map((l,i)=>act('locate('+i+')',l,'btn secondary small')).join('')}</div>`:''}
  ${tier?'<p><b>Подсказка '+tier+' из 3</b> · '+math([s.hint,s.cue,s.gap][tier-1])+'</p>':''}
  ${c.revealed?'<p><b>Разбор шага</b> · '+math(s.ok)+'</p><p>Ответ — '+math(answer(s.ans))+'. Повтори шаг сам.</p>':''}</div>`
 }
 function locate(stage){
  let {r,d}=A,c=r.cells[r.at],s=d.steps[r.at];
- if(!c.line?.trim()){toast('Сначала запиши свою последнюю строку. Если не знаешь, что написать, укажи, что дано.');return}
+ if(!c.line?.trim()){if(stage===0)c.line='Не знаю, с чего начать';else{toast('Запиши свою последнюю строку.');return}}
  c.clarify=false;c.note=['Сверь условие и свою запись. Что именно нужно найти? '+s.hint,'Проверь переход в последней строке. '+s.cue,'Проверь отдельно подстановку и вычисление. '+s.gap][stage];if(G===8&&A.n===29&&A.i===4){
   const line=c.line.replace(/\s/g,'').replace(/−/g,'-');
   if(/7-5|7-√25/.test(line))c.note='Ты выбрал знак минус перед корнем. Какой из двух числителей больше при положительном знаменателе?';
@@ -110,7 +110,7 @@ function clue(){
  c.tier=(c.tier||0)+1;assist('подсказка '+c.tier);paint()
 }
 function showKey(full){
- let {r}=A;r.shown=true;r.cells[r.at].revealed=true;if(full)r.full=true;assist(full?'полный разбор':'разбор шага');paint()
+ let {r}=A;r.shown=true;r.cells[r.at].revealed=true;r.cells[r.at].clarify=false;if(full)r.full=true;assist(full?'полный разбор':'разбор шага');paint()
 }
 function wrongResponse(s,result,c){
  let x=result.val,b=s.ans;
@@ -171,8 +171,9 @@ function tryNext(){
   let j=nextI(n);
   return `<div class="row">${!entry(n,6)&&j!==6?go(linkTo(n,6),'Проверить себя на новой задаче','btn pale small'):''}${done(n)<5?go(linkTo(n,j),levels[j]+icon('arrow')):n<size[G]?go(read(n+1),'Следующий пункт'+icon('arrow')):go(report(),'Итоги')}</div>${entry(n,6)?.done?go(linkTo(n,7),'Повторение · '+date(anchor(n)+day*2),'link'):''}${inside(t)?go(labUrl(0),'Мастерская по шагам','link'):''}`
  }
+ let self=nextSolo(f),pickSelf=i<20&&self!=null&&!soloPassed(f);
  let near=firstFree(f,0),far=firstFree(f,20)??firstFree(f,60),b=pilotStart(f);
- return `<div class="row">${far!=null?go(labUrl(far),'Решить новую задачу'+icon('arrow')):''}${near!=null&&(!r.solo||i<20)?go(labUrl(near),'Ещё раз по шагам','btn secondary'):''}${f<4?go(labUrl(f+1),'Следующий тип','link'):go(report(),'Итоги','link')}</div><p class="sm">${b?track(f,40).some(r=>r?.solo)?'Повторение выполнено. Покажи объяснение учителю.':Date.now()>=b+day*2?'Проверка уже доступна в итогах.':'Новая проверка откроется '+date(b+day*2)+'. Найдёшь её в итогах.':'После задачи в новой ситуации откроется план повторения через 2–3 дня.'}</p>`
+ return `<div class="row">${pickSelf?go(trailUrl(f,self),'Своя задача без опоры'+icon('arrow')):''}${far!=null?go(labUrl(far),'Решить новую задачу'+icon('arrow'),pickSelf?'btn secondary small':'btn'):''}${near!=null&&(!r.solo||i<20)?go(labUrl(near),'Ещё раз по шагам','btn secondary'):''}${f<4?go(labUrl(f+1),'Следующий тип','link'):go(report(),'Итоги','link')}</div><p class="sm">${b?track(f,40).some(r=>r?.solo)?'Повторение выполнено. Покажи объяснение учителю.':Date.now()>=b+day*2?'Проверка уже доступна в итогах.':'Новая проверка откроется '+date(b+day*2)+'. Найдёшь её в итогах.':'Для повторения через 2–3 дня реши новую задачу с первой попытки без помощи.'}</p>`
 }
 function model(){
  let {r,d}=A,m=d.model;
@@ -196,7 +197,7 @@ function speak(){
 }
 function teacher(){
  let url=location.protocol==='file:'?location.hash:location.origin+location.pathname+location.hash;
- modal('Для занятия',`<label class="stack tight sm">${location.protocol==='file:'?'Передай ученику файл курса. В конце адреса файла добавь эту часть.':'Ссылка на это задание или урок'}<input readonly value="${esc(url)}" onclick="this.select()"></label><p class="sm">Ссылка не содержит ни ответов, ни имени. В общем окне открой условие, в своём профиле ученик продолжит работу. Результаты можно распечатать.</p><div class="row">${act('window.print()','Печать','btn secondary small')}<a class="link" href="https://mathexam.space/trainers/trainer-board.html" rel="noopener noreferrer" target="_blank">Отдельная доска ↗</a></div><p class="sm">Синхронизации с доской нет. Перенеси на неё только условие задачи.</p>`)
+ modal('Для занятия',`<label class="stack tight sm">${location.protocol==='file:'?'Передай ученику файл курса. В конце адреса файла добавь эту часть.':'Ссылка на это задание или урок'}<input readonly value="${esc(url)}" onclick="this.select()"></label><p class="sm">Ссылка не содержит ни ответов, ни имени. В закрытой версии открыть её может только владелец. В общем окне открой условие, в своём профиле ученик продолжит работу. Результаты можно распечатать.</p><div class="row">${act('window.print()','Печать','btn secondary small')}<a class="link" href="https://mathexam.space/trainers/trainer-board.html" rel="noopener noreferrer" target="_blank">Отдельная доска ↗</a></div><p class="sm">Синхронизации с доской нет. Перенеси на неё только условие задачи.</p>`)
 }
 function fullSolution(d,upto){
  return d.steps.slice(0,upto).map((s,i)=>`<div class="step"><span class="badge">${i+1}</span><p>${math(s.ok)}</p></div>`).join('')
@@ -240,14 +241,9 @@ function nextSchool(){
  let [goal,name,path]=bridges[G];return `<section class="panel pad stack tight"><span class="eyebrow">Дальше · экзаменационная практика</span><p>${goal}</p><a class="link" href="https://mathexam.space${path}" target="_blank" rel="noopener noreferrer">${name} ↗</a><p class="sm">Откроется в другой вкладке. Здесь сохранится твой шаг.</p></section>`
 }
 function studioMenu(f){
- return `<div class="panel pad stack tight"><h3>Пять типов задач</h3>${[0,1,2,3,4].map(j=>go(labUrl(j),'Тип '+(j+1)+(entry('m',j)?.done?' · пройден':''),j===f?'btn pale small':'link')).join('')}${go(read(book().start),'К учебнику · п. '+book().start+'–'+book().end,'link')}${go('paper/'+G,'Пять новых задач на бумаге','link')}${go(report(),'Мои результаты','link')}</div>`
+ if(A.i>=20&&!A.r.done)return '<div class="panel pad stack tight"><h3>Самостоятельная проба</h3><p class="sm">Запиши решение так, чтобы другой человек мог проверить каждый переход. После сверки объясни, почему учтены все случаи.</p>'+go(studioUrl(),'К модулю','link')+'</div>';
+ return `<div class="panel pad stack tight"><h3>Пять типов задач</h3>${[0,1,2,3,4].map(j=>go(j===f?labUrl(A.i):trainingUrl(j,0),(j+1)+' · '+math(moduleAt(j).name),j===f?'btn pale small':'link')).join('')}${go(articleUrl(f),'К учебнику · п. '+moduleAt(f).point,'link')}${go('paper/'+G,'Пять новых задач на бумаге','link')}${go('evidence/'+G,'Мои результаты','link')}</div>`
 }
 function lessonMenu(t,i){
  return `<div class="panel pad stack tight"><h3>Практика</h3>${[...order,7].map(j=>go(linkTo(t.n,j),levels[j]+(entry(t.n,j)?.done?' ✓':''),i===j?'btn pale small':'link')).join('')}${inside(t)?go('studio/'+G,'К мастерской','link'):''}</div>`
-}
-function studio(){
- let b=book(),open=records().filter(([k,r])=>k.includes('.m.')&&!r.done);
- render(`<div class="compact stack"><div class="eyebrow">Мастерская · ${G} класс · п. ${b.start}–${b.end}</div><h1>${math(b.title)}</h1><p>Выбери задачу. Если уже уверен, начни с правой кнопки. Объясни решение и через два дня проверь себя на незнакомом примере.</p>${go('paper/'+G,icon('print')+'Пять новых задач и ключ','link')}${open.length?'<div class="stack tight panel pad"><h3>Продолжить</h3>'+open.map(([k,r])=>go(gotoKey(k),labelKey(k)+' · верных шагов '+r.at,'link')).join('')+'</div>':''}${[0,1,2,3,4].map(f=>{
- let j=firstFree(f,20)??firstFree(f,60),n=track(f,0).findIndex(r=>r&&!r.done);
- return `<section class="panel pad stack tight"><div class="eyebrow">Тип ${f+1} · ${['Начало','Связи','Особый случай','Применение','Вызов'][f]}</div><h3>${math(b.make(f).q)}</h3><div class="row">${go(labUrl(n>=0?f+n*5:f),n>=0?'Продолжить':'По шагам','btn small')}${j!=null?go(labUrl(j),'Новая задача без подсказок','btn secondary small'):''}</div></section>`}).join('')}${showPilotList()}${duePanel()}${nextSchool()}${go(read(b.start),'К учебнику','link')}</div>`,b.title)
 }

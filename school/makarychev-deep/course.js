@@ -38,6 +38,7 @@ function progress(){
  render(`<div class="compact stack"><div class="row spread"><h1>Итоги · ${G} класс</h1>${act('window.print()',icon('print')+'Печать','btn secondary small')}</div><p>${esc(P.name)} · ${countDone(course())} из ${size[G]} пунктов пройдено. В каждом пять основных заданий.</p>
  <div class="report">${[['С помощью',r=>r.helps||r.shown],['Самостоятельно',r=>r.solo],['Новая ситуация',r=>r.transfer],['Через 2–3 дня',r=>r.delayed]].map(([l,fn])=>'<div><b>'+count(fn)+'</b><p>'+l+'</p></div>').join('')}</div>
  <p class="sm">Считаем первые верные ответы на всех шагах без раскрытия решения, подсказок и исправлений. Новая ситуация и проверка через 48–72 часа входят в число самостоятельных. Рассуждение читает преподаватель. Эти числа не подтверждают доказательство.</p>
+ <div class="feature noprint"><div><div class="eyebrow">Модуль · 5 навыков</div><h2>${math(book().title)}</h2></div>${go('evidence/'+G,'Отчёт по модулю','btn small')}</div>
  ${duePanel()}<div class="row noprint">${retry().length?go(gotoKey(retry()[0][0]),'Исправить · '+retry().length):''}${go('diagnostic/'+G,'Диагностика','btn secondary small')}${go(home(chap),'Программа','link')}${act('backup()','Скачать профиль','link')}</div>
  ${scores.map(([k,z])=>go(k,(k.startsWith('test')?'Глава '+k.split('/')[2]:'Диагностика')+' · верно '+z.answers.filter(a=>a.ok).length+' из '+z.answers.length+' данных ответов','link')).join('')}
  <h2>Что проверить на занятии</h2>${!a.length?'<p>Пока нет попыток. Начни с диагностики или любой темы.</p>':''}
@@ -70,17 +71,20 @@ function foundationKey(g,n){
 }
 function route(){
  if($('#modal').open)$('#modal').close();
- window.speechSynthesis?.cancel();A=null;quiz=null;
+ window.speechSynthesis?.cancel();A=null;quiz=null;pathView=null;
  const [v,g,numstr,sub]=location.hash.slice(1).split('/'),n=+numstr||1;
  G=[7,8,9].includes(+g)?+g:7;view=v||'course';
  chap=(['lesson','practice'].includes(view)||view==='sheet'&&sub==='lesson')?lesson(n)?.ch||1:CH[G][n-1]?n:1;
  if(['progress','diagnostic','review'].includes(v))chap=lesson(P.last[G])?.ch||1;
- if(['master','studio'].includes(v))chap=lesson(book().start).ch;
+ if(['master','studio','skill','check','evidence','paper'].includes(v))chap=lesson(book().start).ch;
  if(v==='chapter')P.query[G]='';
  shell();warning();T=lesson(n);
  if(v==='master'&&Number.isInteger(+numstr)&&+numstr>=0&&+numstr<80){begin(true,'m',+numstr);return}
  if(v==='paper'){paperCheck(false);return}
- if(v==='studio'){studio();return}
+ if(v==='studio'){moduleHome();return}
+ if(v==='check'){runProbe();return}
+ if(v==='skill'&&/^[0-4]$/.test(numstr)&&/^[1-4]$/.test(sub)){showStage(+numstr,+sub);return}
+ if(v==='evidence'){evidence();return}
  if(T&&v==='lesson'){P.last[G]=n;P.resume[G]=read(n);save();learn(T);return}
  if(T&&v==='practice'){let j=+sub;begin(false,n,T.tasks[j]?j:nextI(n));return}
  if(['progress','review'].includes(v)){progress();return}
@@ -97,7 +101,7 @@ function profileCopy(obj){
  for(let g of [7,8,9]){
   let n=p.last?.[g],s=p.resume?.[g];
   if(num(n)&&DATA[g][n-1])u.last[g]=n;
-  if(str(s)&&/^(master|practice|lesson|test|diagnostic)\/[789](\/\d{1,2}){0,2}$/.test(s)&&+s.split('/')[1]===g)u.resume[g]=s;
+  if(str(s)&&/^(master|practice|lesson|test|diagnostic|check|skill)\/[789](\/\d{1,2}){0,2}$/.test(s)&&+s.split('/')[1]===g)u.resume[g]=s;
   if(str(p.query?.[g]))u.query[g]=p.query[g]
  }
  for(let [k,v] of Object.entries(p.learn||{}))if(/^[789]\.\d{1,2}$/.test(k)&&num(v)&&v<20)u.learn[k]=v;
@@ -125,7 +129,7 @@ function profileCopy(obj){
   u.work[k]=r
  }
  for(let [k,r] of Object.entries(u.work)){
-  let [g,n,i]=k.split('.'),t=n==='m'?[20,25,30,35,60,65,70,75].map(x=>u.work[g+'.m.'+(x+(+i%5))]?.when).filter(Boolean).sort()[0]:u.work[g+'.'+n+'.6']?.when;
+  let [g,n,i]=k.split('.'),t=n==='m'?[20,25,30,35,60,65,70,75].map(x=>u.work[g+'.m.'+(x+(+i%5))]).filter(v=>v?.transfer).map(v=>v.when).sort((a,b)=>a-b)[0]:u.work[g+'.'+n+'.6']?.when;
   r.delayed=!!(r.solo&&(n==='m'?+i>=40&&+i<60:+i===7)&&t&&r.opened>=t+day*2&&r.when<=t+day*3);
  }
  if(obj.version===2)for(let [k,z] of Object.entries(p.scores)){
@@ -135,6 +139,7 @@ function profileCopy(obj){
   z.answers.forEach((a,j)=>{let b=(v==='test'?DATA[g].filter(t=>t.ch===+c)[j]:DATA[g].find(t=>t.ch===j+1)).tasks[v==='test'?4:2][1];a.ok=!a.skip&&(Array.isArray(b)?b[0]===a.val:same(b,a.val))});
   u.scores[k]=z
  }
+ if(obj.version===2)importTrail(p,u,check);
  return u
 }
 async function restore(el){

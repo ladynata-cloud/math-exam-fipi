@@ -80,6 +80,38 @@ module.exports = async function (browser, origin, artifacts) {
     await button(p, 'Сохранить объяснение').click();
     await p.locator('.arena .notice.correct').waitFor();
   }
+  await run('module-path', 390, async (p, ctx, shot) => {
+    await route(p, 'studio/8', '.modintro');
+    await p.getByRole('link', {name:'Что мне непонятно?'}).click();
+    for(let i=1;i<=5;i++){
+      await p.locator('#stageForm').waitFor();
+      assert.equal(await p.locator('.skill .tag').innerText(), i+' из 5');
+      assert.equal(await p.locator('#stageForm .notice').count(),0);
+      await button(p,'Не знаю').click();
+    }
+    await p.locator('.rule a.btn').click();
+    await p.waitForURL(base+'#skill/8/0/1');
+    await p.locator('#stageForm input.answer').fill('-4');
+    await button(p,'Проверить').click();
+    await p.locator('.skill .notice.correct').waitFor();
+    await route(p,'skill/9/0/3','#stageForm .answer');
+    const why=p.locator('#stageForm textarea');
+    await why.fill('Проверяю оба нуля коэффициента.');
+    await p.locator('#stageForm .answer').fill('-3');
+    await button(p,'Проверить').click();
+    await p.reload();
+    assert.match(await p.locator('#stageForm .notice').innerText(),/x = 1/);
+    await why.fill('При a = 3 уравнение имеет вид 0x = 12. При −3 подходит любой x.');
+    await p.locator('#stageForm .answer').fill('3');
+    await button(p,'Проверить ещё раз').click();
+    await p.getByRole('link',{name:'Новая задача без опоры'}).waitFor();
+    await p.getByRole('link',{name:'Итоги модуля'}).click();
+    await p.locator('.evidence-stats').waitFor();
+    assert.deepEqual(await p.locator('.evidence-stats b').allTextContents(),['0/5','0/5','0/5','0/5']);
+    assert.match(await p.locator('article.entry').innerText(),/-3 → 3/);
+    await checkWidth(p, 'teacher evidence');
+    await shot('corrected');
+  });
   for (const width of [320, 390, 768, 1280]) {
     await run(String(width), width, async (p, ctx, shot) => {
       await route(p, 'course/8/1', '#query');

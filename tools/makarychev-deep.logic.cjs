@@ -17,7 +17,8 @@ const env=vm.createContext({console,assert,Date:class extends Date{static now(){
  localStorage:{getItem:k=>storage[k]??null,setItem:(k,v)=>{storage[k]=v}},setTimeout(){},clearTimeout(){}});
 for(const [,file] of html.matchAll(/<script src="([^"]+)"/g))vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),env,{filename:file});
 function verify(){
- const counts={lessons:0,problems:0,actions:0,questions:0,states:0,hints:0,diagnostics:0,forms:0,exercises:0,tests:0};
+ const counts={lessons:0,problems:0,actions:0,questions:0,states:0,hints:0,diagnostics:0,forms:0,exercises:0,tests:0,
+  skills:0,entryAnswers:0,assistedTrials:0,restores:0,windowChecks:0};
  function visit(s){location.hash='#'+s;route()}
  const reset=()=>{db=fresh();P=db.profiles[0];save()};
  function solveStep(bad=null){
@@ -36,9 +37,88 @@ function verify(){
   if(i>=40&&i<60){visit('master/'+g+'/'+(i-20));solve();setClock(Date.now()+49*3600000)}
   visit('master/'+g+'/'+i)
  }
+ // Test the student routes with a saved profile, including partial work and exact time boundaries.
+ function verifyModule(g){
+  const keys={7:[-392,-60,-140,-25,912,-539,-3,3,12,24],8:[2,'-3/2','5/3',-4,'53/4',23,13,121,4,50],
+   9:[3,5,1,-2,-1,7,-9,'-1/2',12,-21]}[g];
+  function restore(snapshot=JSON.stringify(P)){
+   db.profiles[0]=P=profileCopy({version:2,profile:JSON.parse(snapshot)});
+   save();counts.restores++
+  }
+  function answer(v){
+   const {s}=pathView;
+   stageInput('draft',v??(Array.isArray(s.ans)?'0':s.ans));stageSend()
+  }
+  assert.equal(MODULES[g].length,5);
+  for(const mode of ['0','1','2','skip']){
+   reset();visit('check/'+g);
+   for(let f=0;f<5;f++){
+    assert.equal(pathView.f,f);assert.equal(pathView.j,0);
+    if(mode==='skip')stageSend(true);else answer(mode);
+    counts.entryAnswers++;assert.equal(testsTaken(),f+1);assert.equal(trailAt(f,0).solo,mode==='0');
+    if(f<4){
+     assert.equal(nextFor(f)[0],checkUrl());assert(!weakEntry(f));
+     visit('evidence/'+g);
+     if(mode!=='skip')assert(!$('#main').innerHTML.includes(math(moduleAt(f).probe.why[+mode])));
+     restore();assert.equal(P.resume[g],checkUrl());visit(P.resume[g])
+    }
+   }
+   for(let f=0;f<5;f++)assert.equal(nextFor(f)[0],trailUrl(f,mode==='0'?3:1))
+  }
+  const weak=JSON.stringify(P);
+  reset();visit('master/'+g+'/20');visit('studio/'+g);
+  assert($('#main').innerHTML.includes('href="#'+checkUrl()+'"'));
+  visit(checkUrl());for(let j=0;j<5;j++)stageSend(true);
+  assert($('#main').innerHTML.includes('href="#'+trailUrl(0,1)+'"'));
+  visit(trailUrl(0,1));repairLink();visit(articleUrl(0));
+  assert($('#main').innerHTML.includes('href="#'+trailUrl(0,1)+'"'));
+  restore(weak);
+  visit(trailUrl(0,3));stageInput('draft','3');setClock(Date.now()+1);
+  visit(trailUrl(1,3));stageInput('draft','4');visit(trailUrl(0,3));restore();visit('studio/'+g);
+  const intro=$('#main').innerHTML.split('</aside>')[0];
+  assert(intro.includes('href="#'+trailUrl(0,3)+'"')&&intro.includes(math(moduleAt(0).name)));
+  assert.equal(trailAt(0,3).draft,'3');assert.equal(trailAt(1,3).draft,'4');
+  for(let f=0;f<5;f++){
+   restore(weak);
+   for(const j of [1,2]){
+    visit(nextFor(f)[0]);assert.equal(pathView.j,j);answer();assert(trailAt(f,j).done)
+   }
+   visit(nextFor(f)[0]);assert.equal(A.i,f);solve();
+   const base=JSON.stringify(P);
+   for(const mode of ['hint','reveal','wrong','unknown']){
+    restore(base);visit(nextFor(f)[0]);assert.equal(pathView.j,3);
+    let {s,r}=pathView;assert(same(s.ans,keys[2*f]));
+    answer();assert.equal(r.attempts.length,0);stageInput('reason','Мой первый ход');
+    if(mode==='hint')stageHelp();
+    if(mode==='reveal')stageHelp(true);
+    if(mode==='wrong'){answer(s.wrong[0]);assert.equal(selectHelp(s,r.attempts[0]),s.why[1])}
+    if(mode==='unknown'){
+     answer('8734621');assert(r.clarify);stageInput('line','Строка');stageLocate(1)
+    }
+    stageInput('draft',s.ans);restore();assert.equal(P.resume[g],trailUrl(f,3));visit(P.resume[g]);
+    r=pathView.r;assert.equal(r.reason,'Мой первый ход');assert.equal(r.draft,s.ans);
+    if(mode==='unknown')assert.equal(r.attempts[0].line,'Строка');
+    stageSend();assert(r.done&&!r.solo);counts.assistedTrials++
+   }
+   visit(nextFor(f)[0]);assert.equal(pathView.j,4);stageInput('reason','Самостоятельное обоснование');
+   answer(String(keys[2*f+1]));restore();assert(trailAt(f,4).solo&&!trailAt(f,3).solo);
+   visit('studio/'+g);visit('evidence/'+g);visit(nextFor(f)[0]);assert.equal(A.i,f+20);
+   openPlan(true);solve();assert(!A.r.transfer&&!pilotStart(f));
+   setClock(Date.now()+2*day);visit(nextFor(f)[0]);assert.equal(A.i,f+25);solve();
+   assert(A.r.transfer);const start=A.r.when,transfer=JSON.stringify(P);
+   for(const elapsed of [2*day-1,2*day,3*day,3*day+1]){
+    setClock(start+elapsed);restore(transfer);visit(labUrl(f+40));counts.windowChecks++;
+    if(elapsed<2*day){assert(!A&&!entry('m',f+40));continue}
+    assert.equal(A.i,f+40);solve();assert.equal(A.r.late,elapsed>3*day);
+    assert.equal(A.r.delayed,elapsed<=3*day);restore();assert.equal(entry('m',f+40).delayed,elapsed<=3*day)
+   }
+   counts.skills++
+  }
+ }
  assert(same('3/6','0,50')&&same('−1,2 / -0.4','+3')&&same('9/−3','−3')&&!same('3.00000000000000000001','3'));
  for(let s of ['0/0','-1/0','нет','',null,'1..3','4/5/6','1e3','1 2','<b>'])assert.equal(evaluate({ans:'3'},s),null);
  for(const g of [7,8,9]){
+  verifyModule(g);
   let prompts=new Set();
   for(let i=0;i<80;i++){
    reset();open(g,i);
