@@ -73,6 +73,7 @@ function begin(pilot,n,i){
  }
  let r=P.work[k]??=freshRecord(),t=pilot?lesson(book().start):lesson(n),q=pilot?null:t.tasks[i];
  let d=pilot?book().make(i):{q:q[0],steps:[{ans:q[1],ask:'',hint:q[2],cue:t.trap,gap:t.rule,ok:q[3],wrong:{}}],why:i===6?t.why:'Почему выбранный ход допустим? Как можно проверить результат?'};
+ if(!pilot&&G===8&&n===29&&i===4)Object.assign(d.steps[0],{cue:'Нужен больший корень. Запиши два числителя, оставив один и тот же положительный знаменатель.',gap:'Заполни пропуски в записи x = (7 ± √…)/(2 · …). Сравни полученные корни.'});
  A={k,pilot,n,i,r,f,d,t,delay,origin};P.last[G]=t.n;P.resume[G]=gotoKey(k);paint(true)
 }
 function level(r){
@@ -89,14 +90,20 @@ function message(c,s){
  let times=c.errors||0,detail=c.note||'',tier=c.tier||0;
  return `<div class="stack tight notice" role="status">${times?'<b>Попробуй ещё раз</b><p>Твой ответ — '+math(c.last)+'.</p>':''}
  ${detail?'<p>'+math(detail)+'</p>':''}
- ${c.clarify?notes('line','Покажи последнюю строку перед ответом.',c.line,true)+`<div class="row">${['Записал данные','Выбрал действие','Вычислил'].map((l,i)=>act('locate('+i+')',l,'btn secondary small')).join('')}</div>`:''}
+ ${c.clarify?notes('line','Запиши последнюю строку перед ответом и выбери, что успел сделать.',c.line,true)+`<div class="row">${['Записал данные','Выбрал действие','Вычислил'].map((l,i)=>act('locate('+i+')',l,'btn secondary small')).join('')}</div>`:''}
  ${tier?'<p><b>Подсказка '+tier+' из 3</b> · '+math([s.hint,s.cue,s.gap][tier-1])+'</p>':''}
  ${c.revealed?'<p><b>Разбор шага</b> · '+math(s.ok)+'</p><p>Ответ — '+math(answer(s.ans))+'. Повтори шаг сам.</p>':''}</div>`
 }
 function locate(stage){
  let {r,d}=A,c=r.cells[r.at],s=d.steps[r.at];
  if(!c.line?.trim()){toast('Сначала запиши свою последнюю строку. Если не знаешь, что написать, укажи, что дано.');return}
- c.clarify=false;c.note=['Сверь условие и свою запись. Что именно нужно найти? '+s.hint,'Проверь переход в последней строке. '+s.cue,'Проверь отдельно подстановку и вычисление. '+s.gap][stage];c.stage=stage;assist('уточнение шага');paint()
+ c.clarify=false;c.note=['Сверь условие и свою запись. Что именно нужно найти? '+s.hint,'Проверь переход в последней строке. '+s.cue,'Проверь отдельно подстановку и вычисление. '+s.gap][stage];if(G===8&&A.n===29&&A.i===4){
+  const line=c.line.replace(/\s/g,'').replace(/−/g,'-');
+  if(/7-5|7-√25/.test(line))c.note='Ты выбрал знак минус перед корнем. Какой из двух числителей больше при положительном знаменателе?';
+  else if(/(D|Д)=.*25/i.test(line))c.note='Дискриминант найден верно. Какое число после извлечения квадратного корня пойдёт в числитель?';
+  else if(/\/2$/.test(line))c.note='В знаменателе стоит 2a. Какое число здесь заменяет a?'
+ }
+ c.stage=stage;assist('уточнение шага');paint()
 }
 function clue(){
  let {r}=A,c=r.cells[r.at];if(c.tier===3)return;
@@ -130,7 +137,7 @@ function sendStep(){
  let s=d.steps[r.at],c=r.cells[r.at],res=evaluate(s,c.draft);
  if(!res){$('#message').textContent=Array.isArray(s.ans)?'Выбери вариант.':'Введи число, например −2, 0,5 или 1/2. Делить на ноль нельзя.';return}
  if((pilot&&r.at===0||!pilot&&[5,6,7].includes(i))&&!c.start?.trim()){toast('Объясни свой первый ход.');return}
- if(c.clarify){toast('Уточни, на каком шаге остановился.');return}
+ if(c.clarify){toast('Укажи последнюю строку и выбери один из трёх шагов над полем ответа.');return}
  if(c.first==null){c.first=res.val;c.firstStart=c.start||''}
  if(!res.ok){
   r.errors++;r.review=true;c.errors=(c.errors||0)+1;c.last=res.val;c.draft='';wrongResponse(s,res,c);
@@ -216,7 +223,7 @@ function paint(initial=false){
  ${trackbar}<div id="voice" class="stack tight"><h1 class="q">${math(d.q)}</h1>${prior&&r.at>1&&!r.done?'<details><summary>Предыдущие шаги · '+(r.at-1)+'</summary>'+fullSolution(d,r.at-1)+'</details><p class="good">'+math(d.steps[r.at-1].ok)+'</p>':prior}</div>
  ${showTask()}${r.full&&!r.done?'<div class="stack tight border"><h3>Всё решение</h3>'+fullSolution(d,d.steps.length)+'</div>':''}
  </div><div class="row spread noprint">${go(pilot?'studio/'+G:read(n),icon('back')+(pilot?'К мастерской':'К уроку'),'link')}${act('teacher()','Учителю · ссылка','link')}${window.speechSynthesis?act('speak()','Читать / пауза','link'):''}</div></section>
- <aside class="stack noprint">${pilot?model():''}
+ <aside class="stack noprint">${pilot?model():''}${r.done&&(pilot||inside(t))?nextSchool():''}
  ${pilot?studioMenu(f):lessonMenu(t,i)}
  ${!pilot?foundation(t,true):''}
  </aside></div>`,pilot?'Мастерская · тип '+(f+1):levels[i],false);
@@ -224,15 +231,23 @@ function paint(initial=false){
  save();if(initial){window.scrollTo(0,0);$('#main').focus({preventScroll:true});return}let form=$('#answerForm')||$('#voice');if(form.getBoundingClientRect().top<0||form.getBoundingClientRect().top>innerHeight*.65)form.scrollIntoView({block:'start'})
 }
 function markHelp(el){if(!el.parentElement.open)assist('основа')}
+const bridges={
+ 7:['Разложение на множители помогает сохранить все корни. В новом уравнении проверь, на какое выражение опасно делить.','ОГЭ · уравнения с развёрнутым решением','/trainers/oge-task20-equations.html'],
+ 8:['Определи вид уравнения. Как удостовериться, что ни один корень не потерян?','ОГЭ · уравнения по шагам','/trainers/oge-task9-equations.html'],
+ 9:['Сначала найди значения параметра, при которых число решений может измениться. Обоснуй каждый отдельный случай.','ЕГЭ · курс по параметрам','/ege-profil/trainers/parameters-18/index.html']
+};
+function nextSchool(){
+ let [goal,name,path]=bridges[G];return `<section class="panel pad stack tight"><span class="eyebrow">Дальше · экзаменационная практика</span><p>${goal}</p><a class="link" href="https://mathexam.space${path}" target="_blank" rel="noopener noreferrer">${name} ↗</a><p class="sm">Откроется в другой вкладке. Здесь сохранится твой шаг.</p></section>`
+}
 function studioMenu(f){
- return `<div class="panel pad stack tight"><h3>Пять типов задач</h3>${[0,1,2,3,4].map(j=>go(labUrl(j),'Тип '+(j+1)+(entry('m',j)?.done?' · пройден':''),j===f?'btn pale small':'link')).join('')}${go(read(book().start),'К учебнику · п. '+book().start+'–'+book().end,'link')}${go(report(),'Мои результаты','link')}</div>`
+ return `<div class="panel pad stack tight"><h3>Пять типов задач</h3>${[0,1,2,3,4].map(j=>go(labUrl(j),'Тип '+(j+1)+(entry('m',j)?.done?' · пройден':''),j===f?'btn pale small':'link')).join('')}${go(read(book().start),'К учебнику · п. '+book().start+'–'+book().end,'link')}${go('paper/'+G,'Пять новых задач на бумаге','link')}${go(report(),'Мои результаты','link')}</div>`
 }
 function lessonMenu(t,i){
  return `<div class="panel pad stack tight"><h3>Практика</h3>${[...order,7].map(j=>go(linkTo(t.n,j),levels[j]+(entry(t.n,j)?.done?' ✓':''),i===j?'btn pale small':'link')).join('')}${inside(t)?go('studio/'+G,'К мастерской','link'):''}</div>`
 }
 function studio(){
  let b=book(),open=records().filter(([k,r])=>k.includes('.m.')&&!r.done);
- render(`<div class="compact stack"><div class="eyebrow">Мастерская · ${G} класс · п. ${b.start}–${b.end}</div><h1>${math(b.title)}</h1><p>Выбери задачу. Если уже уверен, начни с правой кнопки. Объясни решение и через два дня проверь себя на незнакомом примере.</p>${open.length?'<div class="stack tight panel pad"><h3>Продолжить</h3>'+open.map(([k,r])=>go(gotoKey(k),labelKey(k)+' · верных шагов '+r.at,'link')).join('')+'</div>':''}${[0,1,2,3,4].map(f=>{
+ render(`<div class="compact stack"><div class="eyebrow">Мастерская · ${G} класс · п. ${b.start}–${b.end}</div><h1>${math(b.title)}</h1><p>Выбери задачу. Если уже уверен, начни с правой кнопки. Объясни решение и через два дня проверь себя на незнакомом примере.</p>${go('paper/'+G,icon('print')+'Пять новых задач и ключ','link')}${open.length?'<div class="stack tight panel pad"><h3>Продолжить</h3>'+open.map(([k,r])=>go(gotoKey(k),labelKey(k)+' · верных шагов '+r.at,'link')).join('')+'</div>':''}${[0,1,2,3,4].map(f=>{
  let j=firstFree(f,20)??firstFree(f,60),n=track(f,0).findIndex(r=>r&&!r.done);
- return `<section class="panel pad stack tight"><div class="eyebrow">Тип ${f+1} · ${['Начало','Связи','Особый случай','Применение','Вызов'][f]}</div><h3>${math(b.make(f).q)}</h3><div class="row">${go(labUrl(n>=0?f+n*5:f),n>=0?'Продолжить':'По шагам','btn small')}${j!=null?go(labUrl(j),'Новая задача без подсказок','btn secondary small'):''}</div></section>`}).join('')}${showPilotList()}${duePanel()}${go(read(b.start),'К учебнику','link')}</div>`,b.title)
+ return `<section class="panel pad stack tight"><div class="eyebrow">Тип ${f+1} · ${['Начало','Связи','Особый случай','Применение','Вызов'][f]}</div><h3>${math(b.make(f).q)}</h3><div class="row">${go(labUrl(n>=0?f+n*5:f),n>=0?'Продолжить':'По шагам','btn small')}${j!=null?go(labUrl(j),'Новая задача без подсказок','btn secondary small'):''}</div></section>`}).join('')}${showPilotList()}${duePanel()}${nextSchool()}${go(read(b.start),'К учебнику','link')}</div>`,b.title)
 }

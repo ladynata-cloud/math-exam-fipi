@@ -30,7 +30,7 @@ countDone=arr=>arr.filter(t=>done(t.n)===5).length;
 function meter(val,total){return `<div class="meter" role="progressbar" aria-label="Пройдено" aria-valuenow="${val}" aria-valuemin="0" aria-valuemax="${total}"><i style="width:${val*100/total}%"></i></div>`}
 function shell(){
  document.body.dataset.grade=G;
- $('#head').innerHTML=`<div>${go(home(1),'<svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M7 23L13 12 19 23 25 12 29 20" fill="none" stroke="var(--accent)" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/><circle cx="25" cy="12" r="3" fill="#ffb16e"/></svg>MathExam','brand')}<nav class="grades" aria-label="Класс">${[7,8,9].map(g=>go('course/'+g+'/'+((DATA[g][(P.last[g]||1)-1]?.ch)||1),g+' класс',G===g?'active':'')).join('')}</nav><div class="links">${go(home(chap),icon('book')+'Уроки',view==='course'?'active':'')}${go(report(),icon('chart')+'Итоги',view==='progress'?'active':'')}<button onclick="profiles()" aria-label="Выбрать ученика" title="Выбрать ученика">${icon('user')}<span>${esc(P.name)}</span></button></div></div>`;
+ $('#head').innerHTML=`<div>${go(home(1),'<svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M7 23L13 12 19 23 25 12 29 20" fill="none" stroke="var(--accent)" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/><circle cx="25" cy="12" r="3" fill="#ffb16e"/></svg>MathExam','brand')}<nav class="grades" aria-label="Класс">${[7,8,9].map(g=>go('course/'+g+'/'+((DATA[g][(P.last[g]||1)-1]?.ch)||1),g+' класс',G===g?'active':'')).join('')}</nav><div class="links">${go('chapter/'+G+'/'+chap,icon('book')+'Уроки',view==='course'?'active':'')}${go(report(),icon('chart')+'Итоги',view==='progress'?'active':'')}<button onclick="profiles()" aria-label="Выбрать ученика" title="Выбрать ученика">${icon('user')}<span>${esc(P.name)}</span></button></div></div>`;
  $('#footer').innerHTML=`<div class="row spread sm"><span>MathExam · Алгебра · Углублённый уровень</span>${act('about()','О курсе и учебниках','link')}${act('profiles()',persistent?'Профили и сохранение':'Сохранить в файл','link')}</div>`
 }
 function render(html,title,up=true){
@@ -42,9 +42,9 @@ function render(html,title,up=true){
 function courseHome(){
  let a=course(),n=P.last[G],t=lesson(n),cnt=countDone(a),remaining=retry().length;
  let jump=P.resume[G]||read(1);
- render(`<div class="hero"><div><div class="eyebrow">Углублённый курс · Макарычев и др.</div><h1>Алгебра, ${G} класс</h1><p class="desc">${CH[G].length} глав &nbsp;·&nbsp; ${a.length} ${G===8?'темы':'тем'} &nbsp;·&nbsp; ${a.length*8} заданий &nbsp;·&nbsp; ${year[G]} г.</p><div class="row">${go(jump,(!P.resume[G]?'Начать курс':'Продолжить')+icon('arrow'))}${remaining?go('review/'+G,'Повторить · '+remaining,'btn secondary'):go('diagnostic/'+G,'Диагностика','btn secondary')}</div></div>${artwork(G)}</div>
+ render(`<div class="hero"><div><div class="eyebrow">Углублённый курс · Макарычев и др.</div><h1>Алгебра, ${G} класс</h1><p class="desc">${CH[G].length} глав &nbsp;·&nbsp; ${a.length} ${G===8?'темы':'тем'} &nbsp;·&nbsp; ${a.length*8} ${G===9?'заданий':'задания'} &nbsp;·&nbsp; ${year[G]} г.</p><div class="row">${go(jump,(!P.resume[G]?'Начать курс':'Продолжить')+icon('arrow'))}${remaining?go('review/'+G,'Повторить · '+remaining,'btn secondary'):go('diagnostic/'+G,'Диагностика','btn secondary')}</div></div>${artwork(G)}</div>
  <div class="feature"><div><div class="eyebrow">Мастерская · 5 типов задач</div><h2>${book().title}</h2></div><div class="row">${go(labUrl(0),'По шагам','btn small')}${go('studio/'+G,'Выбрать задачу','link')}</div></div>${duePanel()}
- <div class="bar"><div class="row"><h2>Программа курса</h2><span class="tag num">${cnt} из ${a.length}</span></div><label class="search">${icon('search')}<input type="search" id="query" placeholder="Тема, №, пункт, страница" aria-label="Поиск по теме, номеру упражнения, пункту или странице" oninput="catalog(this.value)"></label></div>
+ <div class="bar"><div class="row"><h2>Программа курса</h2><span class="tag num">${cnt} из ${a.length}</span></div><label class="search">${icon('search')}<input type="search" id="query" placeholder="№ 65, п. 5, с. 18 или тема" aria-label="Поиск по теме, номеру упражнения, пункту или странице" oninput="catalog(this.value)"></label></div>
  <div id="catalog"></div>`,'Программа курса');$('#query').value=P.query[G]||'';catalog($('#query').value)
 }
 function topic(t){
@@ -71,13 +71,13 @@ function catalog(raw){
 }
 const extras={7:[30,58,88,115,136,177,235,276],8:[44,94,153,203,257,279,317],9:[41,101,141,197,241,302]};
 function clearSearch(){$('#query').value='';catalog('')}
-function bread(t){return `<div class="bread noprint">${go(home(t.ch),icon('back')+'Глава '+t.ch,'link')}${icon('chev')}${caption(t)}</div>`}
+function bread(t){return `<div class="bread noprint">${go('chapter/'+G+'/'+t.ch,icon('back')+'Глава '+t.ch,'link')}${icon('chev')}${caption(t)}</div>`}
 function topLesson(t,i=-1){
  return bread(t)+`<h1>${math(t.title)}</h1><div class="row spread push noprint"><div class="tabs">${go(read(t.n),'Разбор',i<0?'active':'')}${go(linkTo(t.n,nextI(t.n)),'Практика · '+done(t.n)+'/5',i>=0?'active':'')}</div>${go('sheet/'+G+'/'+t.n+'/lesson',icon('print')+'Домашняя работа','link')}</div>`
 }
 function learn(t){
  stepNo=0;
- render(topLesson(t)+`<div class="feature"><div class="row">${go(linkTo(t.n,5),'Выбрать первый ход','btn small')}${go(linkTo(t.n,6),'Сразу решу сам','btn secondary small')}${inside(t)?go('studio/'+G,'В мастерскую','link'):''}</div>${act("teacher()","Учителю · ссылка","link")}</div><div class="layout lesson"><div class="stack"><div class="rule stack tight"><span class="goal">Научишься ${math(t.goal)}</span><p class="prose">${math(t.rule)}</p></div><div class="panel pad stack"><div class="row spread"><div class="eyebrow">Разберём пример</div><span class="sm" id="stepNum"></span></div><p class="q">${math(t.ex[0])}</p><div id="steps" class="stack" aria-live="polite"></div><div class="row spread" id="stepBtns"></div></div><details class="mistake"><summary>В чём легко ошибиться</summary><p>${math(t.trap)}</p></details>${adjacent(t)}</div>${context(t)}</div>`,t.title);showStep(Math.min(t.ex.length-1,P.learn[G+'.'+t.n]||0))
+ render(topLesson(t)+`<div class="feature"><div class="row">${go(linkTo(t.n,2),'Проверить себя','link')}${go(linkTo(t.n,5),'Выбрать первый ход','btn small')}${go(linkTo(t.n,6),'Сразу решу сам','btn secondary small')}${inside(t)?go('studio/'+G,'В мастерскую','link'):''}</div>${act("teacher()","Учителю · ссылка","link")}</div><div class="layout lesson"><div class="stack"><div class="rule stack tight"><span class="goal">Научишься ${math(t.goal)}</span><p class="prose">${math(t.rule)}</p></div><div class="panel pad stack"><div class="row spread"><div class="eyebrow">Разберём пример</div><span class="sm" id="stepNum"></span></div><p class="q">${math(t.ex[0])}</p><div id="steps" class="stack" aria-live="polite"></div><div class="row spread" id="stepBtns"></div></div><details class="mistake"><summary>В чём легко ошибиться</summary><p>${math(t.trap)}</p></details>${adjacent(t)}</div>${context(t)}</div>`,t.title);showStep(Math.min(t.ex.length-1,P.learn[G+'.'+t.n]||0))
 }
 function showStep(k){
  rememberStep(k);stepNo=k;let e=T.ex,m=e.length-1;

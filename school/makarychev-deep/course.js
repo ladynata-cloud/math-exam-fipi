@@ -76,8 +76,10 @@ function route(){
  chap=(['lesson','practice'].includes(view)||view==='sheet'&&sub==='lesson')?lesson(n)?.ch||1:CH[G][n-1]?n:1;
  if(['progress','diagnostic','review'].includes(v))chap=lesson(P.last[G])?.ch||1;
  if(['master','studio'].includes(v))chap=lesson(book().start).ch;
+ if(v==='chapter')P.query[G]='';
  shell();warning();T=lesson(n);
  if(v==='master'&&Number.isInteger(+numstr)&&+numstr>=0&&+numstr<80){begin(true,'m',+numstr);return}
+ if(v==='paper'){paperCheck(false);return}
  if(v==='studio'){studio();return}
  if(T&&v==='lesson'){P.last[G]=n;P.resume[G]=read(n);save();learn(T);return}
  if(T&&v==='practice'){let j=+sub;begin(false,n,T.tasks[j]?j:nextI(n));return}
