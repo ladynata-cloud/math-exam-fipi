@@ -26,6 +26,20 @@
   target.hidden=true;
   let mark;
   try{mark=JSON.parse(localStorage.getItem(key));}catch{return;}
+  if(mark?.type==='topic'&&typeof mark.ref==='string'){
+   // Resolve only the numbered topics of the two 2022 courses.
+   const middle=mark.ref.match(/^#g([5-9])\/p([1-9]\d?)$/);
+   const upper=mark.ref.match(/^#u([1-9]\d?)\.([1-9]\d?)$/);
+   if(middle&&Number(middle[2])<=[38,47,29,24,26][Number(middle[1])-5]){
+    target.href='/school/merzlyak/'+mark.ref;
+    target.textContent='Продолжить · Мерзляк '+middle[1]+', § '+middle[2];
+   }else if(upper&&Number(upper[2])<=[8,6,4,7,12,10,2,5,7,6,7,3,5,4,4,3,2,2][Number(upper[1])-1]){
+    target.href='/school/nikolsky11/'+mark.ref;
+    target.textContent='Продолжить · Никольский 11, п. '+upper[1]+'.'+upper[2];
+   }else return;
+   target.hidden=false;
+   return;
+  }
   if(mark?.type!=='symmetry'||!known(mark.book)||!valid(mark.task))return;
   try{
    const saved=JSON.parse(localStorage.getItem('mathexam-symmetry-6-v1'));

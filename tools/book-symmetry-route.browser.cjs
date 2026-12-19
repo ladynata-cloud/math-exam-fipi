@@ -48,9 +48,28 @@ const books=[
      assert.equal(page.url(),origin+url);
     }
    }
+   for(const [,url] of books){
+    const shared=new URL(url,origin);
+    shared.searchParams.set('room','test');
+    await page.goto(shared.href);
+    await page.locator('main h1').first().waitFor();
+    assert.equal(await page.locator('[data-symmetry-lesson]').count(),0);
+   }
    await page.goto(origin+'/trainers/symmetry-6.html?book=https://evil.invalid/#task-2');
    assert(await page.locator('[data-symmetry-back]').isHidden());
    assert.equal(await page.locator('#info h2').textContent(),names[2]);
+   // The public bookmark does not include school answers or the learner's score.
+   for(const [ref,address] of [['#g8/p20','/school/merzlyak/'],['#u4.1','/school/nikolsky11/'],
+    ['#g8/p25',null],['#u1.9',null],['https://evil.invalid/',null]]){
+    await page.evaluate(ref=>localStorage.setItem('mathexam.bookmark.v1',JSON.stringify({type:'topic',ref})),ref);
+    await page.goto(origin+'/courses/');
+    const link=page.locator('[data-book-continue]');
+    if(!address){assert(await link.isHidden());continue;}
+    assert.equal(await link.getAttribute('href'),address+ref);
+    await link.press('Enter');
+    assert.equal(page.url(),origin+address+ref);
+    await page.locator('#answer').waitFor();
+   }
    assert.deepEqual(errors,[]);
    console.log('BOOK_SYMMETRY_ROUTE_OK',width,books.length,'books',integrated?'with drafts':'links');
    await page.close();
