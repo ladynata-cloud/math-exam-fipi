@@ -150,6 +150,80 @@
   function same(x,y) {
     return Number.isFinite(x) && Math.abs(x-y)<=Number.EPSILON*8*Math.abs(y);
   }
+  // Recognise intermediate results only in the question where they have that meaning.
+  const intermediate={
+    '5.29.2':[[9,'Столько седьмых в дробных частях. Сколько целых метров можно составить из них?']],
+    '6.10.0':[[3,'Это четверть кувшина в двенадцатых. Сколько ещё двенадцатых занимает шестая часть?'],[5/12,'Доля найдена. Сколько в ней отдельных двенадцатых?']],
+    '6.10.2':[[21,'Это длина до разреза в двадцать четвёртых. Сколько таких долей отрезали?'],[13/24,'Длина в метрах найдена. Укажи число долей по 1/24 м.']],
+    '6.21.1':[[0.25,'Доля найдена. Как записать её в процентах, если единица — это 100%?'],[600,'Это экономия в рублях. Какая из двух цен соответствует 100%?']],
+    '6.21.2':[[5,'На столько человек вырос кружок. Какую часть прежней группы составляет эта прибавка?'],[0.2,'Это доля прироста. Сколько сотых в этой доле?'],[1.2,'Таково отношение нового числа участников к прежнему. Выдели только прирост и вырази его в процентах.']],
+    '8.18.1':[[6,'Это высота B. Найди её абсциссу, затем сравни с абсциссой A.']],
+    '8.20.0':[[-25,'Сверь порядок вычитания. Какое из чисел нужно записать первым в выражении b² − 4ac?'],[49,'Это квадрат коэффициента при x. Какое произведение осталось вычесть?']],
+    '9.7.0':[[3,'Это знаменатель. Какое число надо разделить на него?']],
+    '9.7.1':[[6,'Знаменатель при второй подстановке найден. Что стоит над чертой?']],
+    '9.7.2':[[-3,'Это выход функции. В какой части дроби находится неизвестный вход?']],
+    '11.4.1.1':[[7,'Это мгновенная скорость. На сколько больше неё средняя скорость?']]
+  };
+  function diagnose(t,i,value,previous) {
+    const [,answer,hint,,wrong,reaction]=t.steps[i];
+    const patterns=intermediate[g+'.'+(t.code||t.n)+'.'+i]||[];
+    const matched=patterns.find(([x])=>same(value,x));
+    if(previous!==null && same(value,previous)){
+      const prompt=same(value,wrong)||matched?hint:'Подчеркни, какую величину нужно найти. Что обозначает число в последней строке?';
+      return 'Снова получилось то же число. Запиши в тетради действие перед ответом. '+prompt;
+    }
+    if(same(value,wrong))return reaction;
+    if(matched)return matched[1];
+    if(answer!==0 && same(value,-answer))return 'Модуль верный. От чего зависит знак результата в твоей записи?';
+    if(answer!==0 && [10,100].some(k=>same(value*k,answer)||same(value,answer*k)))
+      return 'Проверь разряд числа. Во сколько раз должен измениться результат? '+hint;
+    return 'Сверь свой ход с условием. '+hint;
+  }
+  // An optional new problem has its own check. It cannot change the first
+  // result, confer course credit or set an automatic grade for reasoning.
+  const followUps={
+    '5.29':['В коробке несколько целых лент и ещё 2/5 м. Длина целой ленты 1 м. Из всех лент и остатка получили 32 куска по 1/5 м. Сколько целых лент было в коробке?',6,
+      'Какие кусочки получились из короткой ленты?', 'Отложи две пятых. Из 30 пятых получаются шесть целых метров.'],
+    '6.10':['Из полного бака взяли 1/3 первоначального объёма. Затем взяли ещё немного. В баке осталось 3/8 первоначального объёма. Какую часть полного бака взяли во второй раз?',7/24,
+      'Какую часть вместе занимают первая порция и остаток?', 'На вторую порцию приходится 1 − 1/3 − 3/8 = (24 − 8 − 9)/24 = 7/24 объёма бака.'],
+    '6.21':['После снижения цены на 20% рюкзак стоит 960 ₽. Сколько рублей нужно прибавить к новой цене, чтобы вернуть прежнюю?',240,
+      'Какому проценту старой цены соответствуют 960 ₽?', '960 ₽ — это 80%. Прежняя цена равна 960 : 0,8 = 1200 ₽. Прибавить нужно 1200 − 960 = 240 ₽.'],
+    '7.23':['Прямая проходит через точки (−2, 5) и (4, −4). Чему равно изменение y с учётом знака, если x увеличить на 4?',-6,
+      'Сравни изменение x между данными точками с новым шагом.', 'На шаге 6 значение y уменьшается на 9. Шаг 4 составляет две трети от 6, поэтому изменение равно −6.'],
+    '8.18':['На графике y = √x отмечены точки с целым x и высотой 3 < y ≤ 4. Чему равна сумма наименьшего и наибольшего x среди этих точек?',26,
+      'Какой конец промежутка включён?', 'Получаем 9 < x ≤ 16. Крайние целые значения 10 и 16. Их сумма равна 26.'],
+    '8.20':['При каком значении c уравнение x² − 6x + c = 0 имеет ровно один действительный корень?',9,
+      'Что известно о дискриминанте при одном корне?', '36 − 4c = 0, поэтому c = 9. Получается (x − 3)² = 0.'],
+    '9.7':['Функцию h(x) = 12/(x + 1) применили два раза подряд и получили 4. С какого числа начали?',5,
+      'Обозначь промежуточный результат буквой и восстанови его по последнему выходу.', 'Для выхода 4 нужен знаменатель 3, значит, промежуточное число равно 2. Чтобы получить 2, нужен знаменатель 6. Начали с 5.'],
+    '11.4.1':['Приращение пути за h секунд от выбранного момента равно 6h + 2h² метров. За сколько секунд от этого момента средняя скорость превысит мгновенную скорость в начале промежутка на 0,8 м/с? Укажи длину промежутка.',0.4,
+      'Какая величина стремится к мгновенной скорости при h → 0?', 'При h ≠ 0 отношение равно 6 + 2h. Его предел равен 6. Превышение равно 2h, поэтому 2h = 0,8 и h = 0,4 с.']
+  };
+  function reviewTask(t){
+    const variant=followUps[g+'.'+(t.code||t.n)];
+    if(!variant)return;
+    const [question,answer,hint,why]=variant;
+    const box=document.createElement('details');
+    box.className='solved';box.id='follow-up';
+    box.innerHTML='<summary>Новая задача на повторение через 2–3 дня</summary><p>'+esc(question)+'</p>'+
+      '<p>Запиши первый ход в тетради и объясни свой выбор. Здесь проверяется только число, без изменения результата урока.</p>'+
+      '<form><label for="review-number">Ответ</label><div class="response"><input id="review-number" class="ym-disable-keys ym-hide-content" autocomplete="off" maxlength="40" required>'+
+      '<button class="primary" type="submit">Проверить</button></div></form><p role="status"></p>';
+    const form=box.querySelector('form'), out=box.querySelector('[role=status]'), input=box.querySelector('input');
+    let retried=false;
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const value=parse(input.value);
+      if(!Number.isFinite(value)){out.textContent='Введи одно число или дробь с ненулевым знаменателем.';return;}
+      if(!same(value,answer)){
+        out.textContent=retried?'Сверь первый ход в тетради с вопросом. '+hint:hint;
+        retried=true;input.select();return;
+      }
+      out.textContent=(retried?'После исправления ответ верный. ':'Число верное. ')+why;
+      form.hidden=true;box.querySelector('summary').focus();
+    };
+    $('#work .finish').before(box);
+  }
   function teacher(t) {
     const buttons='<button class="text" id="copy">Скопировать ссылку</button><button class="text" id="print">Лист для печати</button><a class="teacher-tools" href="/pedagogam/#materialy">Материалы для учителя →</a>';
     $('#share').innerHTML='<div class="line">'+buttons+'</div><div role="status" id="copied"></div>';
@@ -218,13 +292,14 @@
         'В первой проверке удалось исправить ошибку. Сравни первый ход с разбором.';
       $('#work').innerHTML=progress(3)+'<h2 tabindex="-1">Все три шага пройдены</h2><p>'+first+'</p>'+
         completed(3)+'<div class="line finish"><a class="primary" href="'+link(g,next)+'">'+
-        (next?'Перейти к '+tag(next)+' →':'Вернуться к темам')+'</a><button class="text" id="repeat">Решить ещё раз</button></div>';
+        (next?'Перейти к '+tag(next)+' →':'Вернуться к темам')+'</a><button class="text" id="repeat">Повторить те же задания</button></div>';
+      reviewTask(t);
       $('#repeat').onclick=()=>{state.round++;state.solved=0;state.help=false;state.error=false;persist();draw(true);};
     }
     function draw(focus=false) {
       const i=state.solved;
       if(i===3){finish();if(focus)$('#work h2').focus();return;}
-      const [q,answer,hint,explain,wrong,reaction]=t.steps[i];
+      const [q,answer,hint,explain]=t.steps[i];
       $('#work').innerHTML=progress(i)+completed(i)+
         '<h2 tabindex="-1">'+['С чего начать','Доведи решение до конца','Попробуй самостоятельно'][i]+'</h2>'+
         '<p id="question">'+esc(q)+'</p><form novalidate><label for="answer">Ответ</label>'+
@@ -242,6 +317,7 @@
         tip.textContent=hint;
         state.help=true;persist();
       };
+      let previousWrong=null;
       const form=$('#work form');
       form.onsubmit=e=>{
         e.preventDefault();
@@ -253,7 +329,8 @@
         }
         if(!same(value,answer)) {
           state.error=true;persist();
-          feedback.textContent=same(value,wrong)?reaction:'Проверь ещё раз. '+hint;
+          feedback.textContent=diagnose(t,i,value,previousWrong);
+          previousWrong=value;
           input.setAttribute('aria-invalid','true');input.focus();input.select();return;
         }
         if(i===2 && !state.first) {

@@ -60,6 +60,47 @@
       range:[-4,4,-2],knob:'Сдвиг по вертикали',
       show:n=>[graph(x=>x*x+n,0,n),'y = x²'+sign(n),'Вершина (0, '+number(n)+')']
     },
+    mixed: {
+      title:'Собери целые метры',ask:'Сколько шестых не хватает в неполном ряду до целого метра?',
+      range:[1,36,14],knob:'Полоски по 1/6 м',
+      show:n=>[join(36,i=>rect(10+(i%6)*30,5+Math.floor(i/6)*25,28,21,i>=n?'pale':i<n-n%6?'ink':'gold')),
+        'Полосок по 1/6 м — '+n,'Один ряд — метр. '+(n%6?'Осталось полосок — '+n%6+'.':'Все полоски уложены в полные ряды. Остатка нет.')]
+    },
+    twelfths: {
+      title:'Доли одного целого',ask:'Сначала оцени, вместе это больше или меньше половины. Затем проверь по нижней полоске.',
+      range:[0,4,1],knob:'Четвертей',
+      show:n=>{
+        const row=(y,d,count)=>join(d,i=>rect(10+i*180/d,y,180/d-1.6,20,i<count?'ink':'pale'));
+        return [label(100,16,n+'/4')+row(23,4,n)+label(100,61,'1/6')+row(67,6,1)+
+          label(100,104,'Двенадцатые')+join(12,i=>rect(10+i*15,110,13.4,20,i<3*n?'ink':i<3*n+2?'gold':'pale'))+
+          (n===4?join(2,i=>rect(10+i*15,134,13.4,20,'gold')):''),
+          n+'/4 + 1/6',n===4?'Целая полоска заполнена. Ещё две доли лежат ниже.':'Сколько мелких долей в каждой четверти? А в одной шестой?'];
+      }
+    },
+    radical: {
+      title:'Точка на графике',ask:'Пусть x > 0. Если высота точки увеличится вдвое, во сколько раз изменится x?',
+      range:[0,36,9],knob:'Значение x',
+      show:n=>{
+        const X=x=>24+x*4.4,Y=y=>136-y*19;
+        const arc=join(121,i=>(i?'L':'M')+X((i/20)**2)+' '+Y(i/20));
+        return [join(7,i=>line(24,Y(i),186,Y(i))+line(X(i*6),19,X(i*6),136))+
+          line(24,8,24,136,'axis')+line(24,136,193,136,'axis')+label(12,13,'y')+label(193,151,'x')+
+          label(14,150,0)+label(X(36),151,36)+label(12,Y(6)+4,6)+'<path class="curve" d="'+arc+'"/>'+
+          line(X(n),136,X(n),Y(Math.sqrt(n)),'tangent')+line(24,Y(Math.sqrt(n)),X(n),Y(Math.sqrt(n)),'tangent')+dot(X(n),Y(Math.sqrt(n))),
+          'y = √'+n,'Высота '+(Number.isInteger(Math.sqrt(n))?'равна ':'примерно равна ')+number(Math.sqrt(n))];
+      }
+    },
+    substitution: {
+      title:'Вход и выход функции',ask:'Что произойдёт при x = 2? Можно ли взять полученный результат как новый вход?',
+      range:[-4,10,6],knob:'Вход x',
+      show:n=>{
+        const d=n-2, result=d===0?'нет значения':24%d===0?number(24/d):(d<0?'−':'')+'24/'+Math.abs(d);
+        return [rect(12,6,176,35,'pale')+label(100,28,'x = '+number(n))+line(100,41,100,62,'axis')+
+          rect(12,62,176,35,'pale')+label(100,84,'x − 2 = '+number(d))+line(100,97,100,118,'axis')+
+          rect(12,118,176,35,'gold')+label(100,140,result),
+          'f(x) = 24/(x − 2)',d===0?'Знаменатель равен нулю. Деление не определено.':'Раздели 24 на '+number(d)+'. Выход функции равен '+result+'.'];
+      }
+    },
     fraction: {
       title:'Восьмые доли',ask:'Сколько восьмых составят половину целого?',
       range:[0,8,3],knob:'Число частей',
@@ -102,13 +143,17 @@
     if (!n) return main[g];
     if (g===5 && n>=37) return 'percent';
     if (g===6 && n>=19 && n<=21) return 'ratio';
-    if ((g===5 && n>=25 && n<=29)||(g===6 && n>=7 && n<=15)) return 'fraction';
+    if (g===5 && n===29) return 'mixed';
+    if (g===6 && n===10) return 'twelfths';
+    if (g===8 && n===18) return 'radical';
+    if (g===9 && n===7) return 'substitution';
+    if ((g===5 && n>=25 && n<=28)||(g===6 && n>=7 && n<=15)) return 'fraction';
     if (g===6 && n>=29 && n<=36) return 'signed';
     if (g===7 && [16,17].includes(n)) return 'square';
     if (g===7 && [20,21,22,23,25].includes(n)) return 'line';
     if (g===8 && n===11) return 'squared';
-    if (g===8 && [12,16,17,18].includes(n)) return 'root';
-    if (g===9 && [7,8,10,11,12].includes(n)) return 'shift';
+    if (g===8 && [12,16,17].includes(n)) return 'root';
+    if (g===9 && [8,10,11,12].includes(n)) return 'shift';
     if (g===9 && n===15) return 'growth';
     return null;
   }
