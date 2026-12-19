@@ -33,6 +33,8 @@
     .quick-list a:hover,.catalog-lessons a:hover strong{text-decoration:underline}
     .stats{display:flex;align-items:center;gap:5px 14px;flex-wrap:wrap;margin-top:12px;font-size:.92rem}
     .stat b{color:var(--ink)}
+    .catalog-active .hero .stats:not(nav){display:none}
+    nav.stats a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
     .search-box{display:flex;align-items:center;gap:12px;padding:0 14px;border:1px solid var(--pen);border-radius:12px;background:var(--card);color:var(--pen)}
     .search-box:focus-within{outline:3px solid var(--pen);outline-offset:2px}
     .search-box svg{flex-shrink:0}
@@ -93,8 +95,12 @@
       .catalog-lessons a{padding:12px 16px}
       .stats{font-size:.87rem}
       .stats .stat:last-child{width:100%}
+      nav.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+      nav.stats a[href*="/learning/"]{grid-column:span 2}
+      nav.stats:has([data-book-continue]:not([hidden])) a[href*="/learning/"]{grid-column:auto}
+      .catalog-active nav.stats{display:none}
     }
-    @media print{.quick,.tools,.search-box,.catalog-state,.topic-index{display:none}.card,.catalog-lessons li{break-inside:avoid}.hero-grid{display:block}}
+    @media print{nav.stats,.quick,.tools,.search-box,.catalog-state,.topic-index{display:none}.card,.catalog-lessons li{break-inside:avoid}.hero-grid{display:block}}
   </style>
 <link rel="stylesheet" href="/assets/trainer-previews.css?v=20261105">
 <script defer src="/assets/trainer-previews.js?v=20261105"></script>
@@ -111,9 +117,17 @@
           <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
           <input id="search" class="search" type="search" aria-label="Найти тренажёр по теме, классу или учебнику" placeholder="Проценты, 6 класс" autocomplete="off" maxlength="160" aria-controls="catalog">
         </div>
+        <nav class="stats" aria-label="Как найти занятие">
+          <a data-book-continue hidden></a>
+          <a href="https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route" target="_blank" rel="noopener noreferrer">Мой кабинет</a>
+          <a href="/courses/">По учебнику</a>
+          <a href="/topics/">По теме</a>
+          <a href="/courses/#exams">ОГЭ и ЕГЭ</a>
+          <a href="/pedagogam/">Учителю</a>
+        </nav>
         <div class="stats">
           <span class="stat"><b id="countCards">67</b> карточек</span>
-          <span class="stat"><b id="countLessons">88</b> быстрых переходов</span>
+          <span class="stat"><b id="countLessons">95</b> быстрых переходов</span>
           <span class="stat"><b id="countSections">14</b> разделов</span>
           <a class="stat" href="/#vybor">Выбрать по затруднению</a>
         </div>
@@ -410,7 +424,7 @@
       </ul>
     </section>
     <section id="books" class="section" data-section="По учебникам" aria-labelledby="books-title">
-      <div class="section-head"><h2 id="books-title">По учебникам</h2><span class="section-note">21 материал</span></div>
+      <div class="section-head"><h2 id="books-title">По учебникам</h2><span class="section-note">34 материала</span></div>
       <div class="grid">
         <article class="card" data-card data-grades="5" data-terms="Дорофеев учебник">
           <h3>Петерсон · математика, 5 класс</h3>
@@ -459,14 +473,21 @@
         <li data-lesson data-grades="5" data-terms="издание Полонский Якир учебник проценты"><a href="/school/merzlyak/#g5"><strong>Мерзляк · 5 класс</strong><small>Математика, §§ 1–38 · 2022</small></a></li>
         <li data-lesson data-grades="5" data-terms="математика учебник"><a href="/courses/vilenkin-5/"><strong>Виленкин · 5 класс</strong><small>Обе части учебника</small></a></li>
         <li data-lesson data-grades="6" data-terms="издание Полонский Якир учебник проценты"><a href="/school/merzlyak/#g6"><strong>Мерзляк · 6 класс</strong><small>Математика, §§ 1–47 · 2022</small></a></li>
-        <li data-lesson data-grades="6" data-terms="математика учебник"><a href="/courses/vilenkin-6/"><strong>Виленкин · 6 класс</strong><small>Обе части учебника</small></a></li>
+        <li data-lesson data-grades="6" data-terms="издание учебник параграф"><a href="/school/merzlyak/#g6/p44"><strong>Мерзляк · 6 класс · § 44</strong><small>Осевая и центральная симметрия · 2022 · с. 259</small></a></li>
+        <li data-lesson data-grades="6" data-terms="математика учебник обе части"><a href="/courses/vilenkin-6/"><strong>Виленкин · 6 класс · 2024</strong><small>Годовой курс. 185 тематических занятий по 44 пунктам, 6 проверочных работ и 3 проекта.</small></a></li>
+        <li data-lesson data-grades="6" data-terms="математика учебник номера"><a href="/courses/vilenkin-6-part-1/textbook.html#book"><strong>Виленкин · 6 класс · часть 1</strong><small>Выбранные номера с разбором · 2024</small></a></li>
+        <li data-lesson data-grades="6" data-terms="учебник пункт 22"><a href="/school/index.html?course=vilenkin6#v6-unit/22"><strong>Виленкин · 6 класс · п. 22</strong><small>Осевая и центральная симметрия · 2024 · часть 1, с. 142</small></a></li>
         <li data-lesson data-grades="6" data-terms="Дорофеев учебник учебник"><a href="/school/peterson6/"><strong>Петерсон · 6 класс</strong><small>Математика, части 1–3</small></a></li>
+        <li data-lesson data-grades="7" data-terms="издание алгебра учебник Абраров Чуткова"><a href="/school/index.html#book/source-101"><strong>Петерсон · 7 класс · часть 1</strong><small>2011 · делимость и преобразования. Упражнения по темам класса</small></a></li>
+        <li data-lesson data-grades="7" data-terms="издание алгебра учебник Абраров Чуткова"><a href="/school/index.html#book/source-102"><strong>Петерсон · 7 класс · часть 2</strong><small>2011 · степени и многочлены. Упражнения по темам класса</small></a></li>
+        <li data-lesson data-grades="7" data-terms="издание алгебра учебник Абраров Чуткова"><a href="/school/index.html#book/source-103"><strong>Петерсон · 7 класс · часть 3</strong><small>2011 · функции и уравнения. Упражнения по темам класса</small></a></li>
         <li data-lesson data-grades="7" data-terms="издание Полонский Якир учебник"><a href="/school/merzlyak/#g7"><strong>Мерзляк · 7 класс</strong><small>Алгебра, §§ 1–29 · 2022</small></a></li>
         <li data-lesson data-grades="7" data-terms="алгебра геометрия учебник"><a href="/grade7/"><strong>Алгебра и геометрия</strong><small>7 класс · маршрут по двум предметам</small></a></li>
         <li data-lesson data-grades="7" data-terms="учебник"><a href="/school/makarychev7/"><strong>Макарычев · 7 класс</strong><small>Алгебра</small></a></li>
         <li data-lesson data-grades="7" data-terms="учебник"><a href="/trainers/muravin7/"><strong>Муравин · 7 класс</strong><small>Алгебра, все 32 пункта · 2013</small></a></li>
         <li data-lesson data-grades="8" data-terms="издание Полонский Якир учебник"><a href="/school/merzlyak/#g8"><strong>Мерзляк · 8 класс</strong><small>Алгебра, §§ 1–24 · 2022</small></a></li>
         <li data-lesson data-grades="8" data-terms="учебник"><a href="/school/makarychev8/"><strong>Макарычев · 8 класс</strong><small>Алгебра</small></a></li>
+        <li data-lesson data-grades="8" data-terms="издание алгебра учебник параграф квадратные уравнения"><a href="/school/merzlyak/#g8/p20"><strong>Мерзляк · 8 класс · § 20</strong><small>Дискриминант и формула корней · 2022 · с. 164</small></a></li>
         <li data-lesson data-grades="8" data-terms="издание 2022 учебник"><a href="./merzlyak8-2022/"><strong>Мерзляк · 8 класс</strong><small>Алгебра, проверка по §§ 7, 9–12</small></a></li>
         <li data-lesson data-grades="9" data-terms="издание Полонский Якир учебник проценты"><a href="/school/merzlyak/#g9"><strong>Мерзляк · 9 класс</strong><small>Алгебра, §§ 1–26 · 2022</small></a></li>
         <li data-lesson data-grades="9" data-terms="учебник"><a href="./makarychev9-2017/"><strong>Макарычев · 9 класс</strong><small>Алгебра, издание 2017 года</small></a></li>
@@ -799,7 +820,7 @@
     [/^самостоятел/, 'самостоятельно'], [/^пошагов|^шаг/, 'шаг'], [/^работ/, 'работа'], [/^задан/, 'задание'], [/^провер/, 'проверка'],
     [/^базов/, 'база'], [/^профил/, 'профиль'], [/^углублен/, 'углубленный'], [/^доказ|^докаж/, 'доказательство'],
     [/^пример/, 'пример'], [/^задач/, 'задача'], [/^постро|^строи/, 'построение'], [/^вектор/, 'вектор'], [/^прям(?:ая|ой|ую|ые|ых)$/, 'прямая'], [/^начальн/, 'начальная'], [/^школ/, 'школа'], [/^биссектрис/, 'биссектриса'],
-    [/^п[ие]терсон/, 'петерсон'], [/^виленкин/, 'виленкин'], [/^макарычев/, 'макарычев'], [/^атанасян/, 'атанасян']
+    [/^мерзляк/, 'мерзляк'], [/^п[ие]терсон/, 'петерсон'], [/^виленкин/, 'виленкин'], [/^макарычев/, 'макарычев'], [/^атанасян/, 'атанасян']
   ];
   const gradeWords = ['перв','втор','трет','четверт','пят','шест','седьм','восьм','девят','десят','одиннадцат'];
   function normalize(text) {
@@ -836,7 +857,20 @@
     if (item.area.includes('учебник') && ((grade && !tokens.length) || tokens.some(t=>['петерсон','виленкин','макарычев','учебник'].includes(t)))) result+=2;
     return result;
   }
-  const authors=words('Петерсон Виленкин Макарычев Мерзляк Алимов Никольский Нелин Погорелов Атанасян Муравин Тюрин');
+  const authors=words('Петерсон Абраров Чуткова Виленкин Макарычев Мерзляк Алимов Никольский Нелин Погорелов Атанасян Муравин Тюрин');
+  // The text filter must not match a page, exercise or part to an unrelated
+  // number in a title, count or URL. Use only explicit labels printed on a card.
+  function bookCoordinates(value) {
+    const labels=[];
+    const rest=value.toLowerCase().replace(/(^|[^а-яa-z§])(§|параграф|пункт|п\.|страница|стр\.?|с\.|част[ьи]|ч\.?|№|номер)\s*(\d+(?:\.\d+)?[а-я]?)/gu,
+      (_,before,marker,n)=>{
+        const kind=marker.startsWith('ч')?'part':marker.startsWith('с')?'page':
+          marker==='№'||marker==='номер'?'exercise':marker==='§'||marker==='параграф'?'paragraph':'point';
+        labels.push(kind+'-'+n);
+        return before+' ';
+      });
+    return {rest,labels};
+  }
   function queryParts(raw) {
     const text=normalize(raw).replace(/\d+\s+процент[а-я]*\s+(?:от|из)\s+\d+/g,'процент от числа');
     const grade=text.match(/(?:^|[\s,])(1[01]|[1-9])\s*кл(?:асс[а-я]*)?(?=$|[^а-я])/);
@@ -867,7 +901,8 @@
     const summary=node.querySelector('p, small').textContent;
     const tags=node.querySelector('.meta')?.textContent || '';
     const grades=(node.dataset.grades || '').split(' ');
-    return {node,grades,url:link.href,heading:words(heading),sharedLabel:name.includes(' и '),
+    const coordinates=bookCoordinates(heading+' '+summary).labels;
+    return {node,grades,coordinates,url:link.href,heading:words(heading),sharedLabel:name.includes(' и '),
       keys:words((node.dataset.terms || '')+' '+tags+' '+grades.join(' ')),
       detail:words(summary+' '+link.getAttribute('href')), area:words(name)};
   }
@@ -899,7 +934,9 @@
   }
   function apply() {
     const query=search.value.trim();
-    const {tokens,grade}=queryParts(query);
+    const book=words(query).some(t=>authors.includes(t));
+    const {rest,labels}=book ? bookCoordinates(query) : {rest:query,labels:[]};
+    const {tokens,grade}=queryParts(rest);
     const active=Boolean(query) || filter!=='Все';
     let count=0;
     for(const button of chips.children){
@@ -913,7 +950,7 @@
       const enabled=(filter==='Все' || filter===section.name) && (section.node.id!=='college' || showExtra);
       for(const group of section.groups){
         for(const item of group.items){
-          item.rank=enabled ? score(item,tokens,grade) : 0;
+          item.rank=enabled && labels.every(label=>item.coordinates.includes(label)) ? score(item,tokens,grade) : 0;
           if(!query || !item.rank) continue;
           // The same destination can legitimately occur in two browsing sections.
           const earlier=best.get(item.url);
