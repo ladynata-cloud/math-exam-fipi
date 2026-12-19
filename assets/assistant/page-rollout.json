@@ -2343,10 +2343,10 @@
       "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "stereo-course/index.html": {
-      "beforeSha256": "77a6ebb14e5537b963088bc88385b279f3597842b7edecfb3e269da97ef847f2",
-      "afterSha256": "d47b39c30ea238f30ced956e30c5087b336d45b30364bac241aa744f2f193292",
+      "beforeSha256": "c33f3197985214dc42a5f9662423e23a3833d53409e964fe26c4f331389fb4e1",
+      "afterSha256": "ba28b4ef56203475f36173d96e78103a33af1ffa1c990426584f5d361613463b",
       "placement": "before-head-close",
-      "sourceSha": "8f0ac211f5d6fe92dba5f21468e43563a5d688ae"
+      "sourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7"
     },
     "stereo-course/merzlyak-10-base/index.html": {
       "beforeSha256": "29552fe1a3567ece066d23a4941592436905d806ee0881f127808095db0f5f09",
@@ -2470,9 +2470,10 @@
       "placement": "before-head-close"
     },
     "trainers/ege-baza/course/index.html": {
-      "beforeSha256": "05e2b1d5de7dc2044456f47dcd958e59b27bcf12a8dfccd3a496b0d0734bd4d5",
-      "afterSha256": "95226cb8e9908fdab9d35c2cab5e77610e384f5195b09dad1d3c55b63b54baea",
-      "placement": "before-head-close"
+      "beforeSha256": "055fa8c0417c5ee181cd7fb6e5c9570aaa6f195e8232c69e8642b97502487f2e",
+      "afterSha256": "3f622bc402f6ed44ab646ce42dd92a62d0e34234481ba5fcc2116bb1cf8e760e",
+      "placement": "before-head-close",
+      "sourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7"
     },
     "trainers/ege-baza/data-course/index.html": {
       "beforeSha256": "b248b56aea2b1cecc96635848e4c96f59466aea4bcafbb51874ccaaae7b0f223",
@@ -3481,22 +3482,22 @@
       "sourceSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e"
     },
     "stereo-course/merzlyak-10-advanced/index.html": {
-      "beforeSha256": "8b827fb8e98c5a1056029840ffdedf936fc845ac92c34126ad67ce561e389ec5",
-      "afterSha256": "26c025bbd710d2622bc9700e8b43701f7c6dd1e481c90568b4be14630effe64c",
+      "beforeSha256": "79736ec9a47a3b249d870a517fe3a85eeedf1bcbc89358a4e6f679c5cd455a26",
+      "afterSha256": "95b131543f1001cbafee25e6100dbc9a4efdb72159aa927ddf2e936470875772",
       "placement": "before-head-close",
-      "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      "sourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7"
     },
     "stereo-course/merzlyak-11-advanced/index.html": {
-      "beforeSha256": "528ab66cc21c6df8e51e9da252ea3da82aaf0cfed0806104fe6e0118be3a9f45",
-      "afterSha256": "600ef2e9501fac40e8af2ed885690d4bca5f4f04e730536a08f6c2e954ac3628",
+      "beforeSha256": "e892b4a7bb30babd6b358b41b5327020a37395ffd562ed46c9bdfa5dc352405a",
+      "afterSha256": "b5634f67d786d49b41978a454724846b5c1e6948126bae5fab8795b55c51450c",
       "placement": "before-head-close",
-      "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      "sourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7"
     },
     "stereo-course/merzlyak-11-base/index.html": {
-      "beforeSha256": "ea34c1309db94cb306bd6b8fe201c7af00fa731342e84660601675185900d2fe",
-      "afterSha256": "40eb79c03b0e4636994b3ef0bf8e3577c4a9fbd24de79bf55b0d39b4e6373c78",
+      "beforeSha256": "c3ad0194d46b52cc619aaa5b5d1512457482676d1ed0ea1f415d618eb7436eb2",
+      "afterSha256": "9edb228f1cf3588208b17e601cf81adaa3676af32f0162d37aebf3e8845d994e",
       "placement": "before-head-close",
-      "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      "sourceSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7"
     },
     "school/merzlyak/index.html": {
       "beforeSha256": "7f0b8ca84f40fb0bb039ce2dad000e86b64329e5e78b51f1f8748ab6d9014753",
@@ -9589,6 +9590,85 @@
         "afterSha256": "5b4bd2164fc1aa218ab110dd86d18576c97cb1cb7df9cd380ee9441ab149828c",
         "placement": "before-head-close",
         "sourceSha": "e2e476f99e769a108a721ef4fbf52cc35c1bcd06"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "8f0ac211f5d6fe92dba5f21468e43563a5d688ae",
+      "sourceBaseSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "stereo-course/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "77a6ebb14e5537b963088bc88385b279f3597842b7edecfb3e269da97ef847f2",
+        "afterSha256": "d47b39c30ea238f30ced956e30c5087b336d45b30364bac241aa744f2f193292",
+        "placement": "before-head-close",
+        "sourceSha": "8f0ac211f5d6fe92dba5f21468e43563a5d688ae"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44",
+      "sourceBaseSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "stereo-course/merzlyak-10-advanced/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "8b827fb8e98c5a1056029840ffdedf936fc845ac92c34126ad67ce561e389ec5",
+        "afterSha256": "26c025bbd710d2622bc9700e8b43701f7c6dd1e481c90568b4be14630effe64c",
+        "placement": "before-head-close",
+        "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44",
+      "sourceBaseSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "stereo-course/merzlyak-11-advanced/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "528ab66cc21c6df8e51e9da252ea3da82aaf0cfed0806104fe6e0118be3a9f45",
+        "afterSha256": "600ef2e9501fac40e8af2ed885690d4bca5f4f04e730536a08f6c2e954ac3628",
+        "placement": "before-head-close",
+        "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44",
+      "sourceBaseSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "stereo-course/merzlyak-11-base/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "ea34c1309db94cb306bd6b8fe201c7af00fa731342e84660601675185900d2fe",
+        "afterSha256": "40eb79c03b0e4636994b3ef0bf8e3577c4a9fbd24de79bf55b0d39b4e6373c78",
+        "placement": "before-head-close",
+        "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "4e43eddba98ccee9ea3f49692da4be4befd9f5b7",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "trainers/ege-baza/course/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "05e2b1d5de7dc2044456f47dcd958e59b27bcf12a8dfccd3a496b0d0734bd4d5",
+        "afterSha256": "95226cb8e9908fdab9d35c2cab5e77610e384f5195b09dad1d3c55b63b54baea",
+        "placement": "before-head-close"
       },
       "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
