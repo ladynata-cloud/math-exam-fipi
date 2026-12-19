@@ -347,6 +347,32 @@ function generate(id,seed,M){
  }
  // A partial answer is often a meaningful quantity. Tie the feedback to
  // the current step and exclude coincidences in generated variants.
+ if(key==='ratio-split'){
+  const sum=a+b,total=data.total;
+  const addError=(step,value,text)=>{
+   const list=step?step.errors:errors;
+   if(value!==N(step?step.answer:answer)&&!list.some(e=>N(e.value)===value))list.push({value,text});
+  };
+  steps[0].hints=[`Число долей на первой полоске — ${a}, на второй — ${b}. Сколько их вместе?`,`Считай доли, пока не деля наклейки: ${a} + ${b} = □.`];
+  steps[1].hints=[`Всего наклеек — ${total}. Их делят на равные части, которых ${sum}. Как узнать размер одной доли?`,`Проверь свой ответ умножением: □ · ${sum} = ${total}.`];
+  addError(steps[0],c,`${c} — столько наклеек в одной доле. Сосчитай все доли на обеих полосках.`);
+  addError(steps[0],total,'Это число наклеек. Какие два числа в отношении показывают количество долей?');
+  for(const x of [a,b])addError(steps[0],x,'Столько долей на одной полоске. Прибавь доли второй полоски.');
+  addError(steps[1],sum,'Это число долей. Раздели все наклейки поровну между этими долями.');
+  addError(steps[1],a*c,'Это все наклейки первого ученика. Сколько наклеек в каждой из '+a+' долей?');
+  addError(null,c,'Столько наклеек в одной доле. Сколько таких долей у первого ученика?');
+  addError(null,b*c,'Столько получит второй ученик. Сколько наклеек из общего количества останется первому?');
+ }
+ if(key==='subtract-negative'){
+  const first=steps[0];
+  if(a!==b)errors[0].text='Модуль получился верно. У какого слагаемого в твоей сумме модуль больше? Сохрани его знак.';
+  errors.push({value:-a-b,text:'Проверь знак второго слагаемого. Какое число противоположно вычитаемому?'});
+  first.hints=[`Посмотри только на вычитаемое −${b}. Какое число вместе с ним даст ноль?`,`В записи (−${a}) + □ поставь число, противоположное −${b}.`];
+  first.errors=[{value:b-a,text:`Это итог всего примера. Сначала замени вычитание сложением: (−${a}) + □. Какое число надо прибавить?`}];
+  if(b-a!==-b)first.errors.push({value:-b,text:'Это само вычитаемое. Как изменить его знак, чтобы получить противоположное число?'});
+  const rewrite=`−${a}+${b}`;
+  steps[1]={...steps[1],prompt:'Запиши исходное выражение в виде суммы. Оставь первое число на месте, пока не вычисляй.',answer:rewrite,answerFormat:'signed-sum',why:`Получилась сумма ${rewrite}. Сравни модули слагаемых и определи знак результата.`,hints:[`Первое число −${a} не меняй. Какой знак действия заменит вычитание?`,`Заполни окошки в записи (−${a}) □ (□). Используй противоположное число с первого шага.`],errors:[{value:b-a,text:'Это значение выражения. Покажи, какая сумма получилась перед вычислением.'},{value:`-${a}-${b}`,text:'Сравни второе число с ответом на предыдущем шаге. Какой знак стоит перед ним при сложении?'}]};
+ }
  if(key.startsWith('percent-')){
   const d=data,one=d.total/100;
   function checkValue(target,value,text,remedy){
@@ -382,6 +408,10 @@ function install(M){
  M.generate=function(id,seed){return id.startsWith('v6f-')?generate(id,seed,M):oldGenerate(id,seed);};
  M.accepts=function(text,target){
   if(!target.v6Full)return oldAccepts(text,target);
+  if(target.answerFormat==='signed-sum'){
+   const parts=normalize(text).replace(/\s/g,'').match(/^(?:\((-\d+)\)|(-\d+))\+(?:\(\+?(\d+)\)|\+?(\d+))$/);
+   return !!parts && (parts[1]||parts[2])+'+'+(parts[3]||parts[4])===normalize(target.answer);
+  }
   if(target.answerFormat==='unordered'){
    const parts=String(text).replace(/−/g,'-').split(';').map(x=>x.trim());const remaining=(Array.isArray(target.answer)?target.answer:[target.answer]).slice();
    return parts.length===remaining.length&&parts.every(p=>{const i=remaining.findIndex(a=>M.equal(p,a));if(i<0)return false;remaining.splice(i,1);return true;});
