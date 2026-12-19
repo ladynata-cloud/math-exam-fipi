@@ -42,8 +42,12 @@ for(const [kind,cases]of Object.entries(groups))test(kind+': all authored numeri
     for(let other=0;other<request.task.steps.length;other++){
       if(other===step)continue;
       const output=Feedback.forAnswer(args(id,other,'guided',wrong));
-      // The two financial rules deliberately share a task, but never a step.
-      assert.equal(output,null,id+': no diagnostic on another guided step '+other);
+      // In tasks 3 and 5, the reciprocal slope is also the vertical change.
+      // Step one needs the axis cue, never the final slope correction.
+      if(other===0&&['calc-tangent-3','calc-tangent-5'].includes(id)){
+        assert.match(output,/изменился y.*первые координаты.*горизонтали/);
+        assert.doesNotMatch(output,marker.slope);
+      }else assert.equal(output,null,id+': no diagnostic on another guided step '+other);
     }
     for(const mode of ['plan','independent']){
       const output=Feedback.forAnswer(args(id,step,mode,wrong));

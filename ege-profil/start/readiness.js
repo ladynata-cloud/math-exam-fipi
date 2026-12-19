@@ -28,6 +28,12 @@ const next={
  'expr-powers':'expr-roots','expr-roots':'expr-fractions'
 };
 const prerequisites={
+ // These graph tasks share a legacy group with symbolic derivatives.
+ // Their error panels should point to the actual skill used in the drawing.
+ 'calc-tangent':['bridge-coordinates','fn-line'],
+ 'calc-sign':['bridge-coordinates'],
+ 'calc-graph':['bridge-coordinates','calc-tangent'],
+ 'calc-integral':['fn-line','geo-area'],
  'trig-angle':['bridge-fractions'], 'trig-coordinates':['bridge-coordinates','bridge-triangle'], 'trig-special':['trig-angle','trig-coordinates','bridge-roots'],
  'trig-tangent':['trig-coordinates','bridge-fractions'],'algebra-cosine':['trig-coordinates','bridge-roots'],'algebra-double-angle':['trig-special','bridge-triangle'],
  'algebra-exponential':['expr-powers','bridge-equations'],'algebra-logarithmic':['expr-powers','bridge-equations'],

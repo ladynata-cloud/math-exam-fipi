@@ -35,6 +35,12 @@ const cases=[
   ['expr-logarithms-3',-1,3,'3/2',/первый логарифм/],
   ['algebra-cosine-2',-1,'12/13','-12/13',/четверти/],
   ['algebra-double-angle-2',-1,3,6,/двойного угла/],
+  ['calc-tangent-1',0,6,3,/изменился y.*первые координаты.*горизонтали/],
+  ['calc-tangent-1',1,3,6,/изменился x.*вторые координаты/],
+  ['calc-tangent-2',0,-4,4,/первые координаты/],
+  ['calc-tangent-2',1,4,-4,/вторые координаты/],
+  ['calc-tangent-6',0,0,5,/горизонтали/],
+  ['calc-tangent-6',1,5,0,/вторые координаты/],
   ['calc-tangent-6',-1,3,0,/наклон касательной/],
   ['calc-sign-1',-1,-2,3,/минимума/],
   ['calc-sign-3',-1,1,0,/точке касания/],
@@ -101,4 +107,32 @@ test('a valid intermediate answer never triggers a final correction, and vice ve
     ['calc-extreme-1',2,3],['applied-mixture-mix-new',4,30],['eq-root-6',4,'1.2']])
     assert.equal(feedback.forAnswer(request(id,step,x)),null,id);
   assert.equal(feedback.forAnswer(request('prob-count-1',0,10,'independent')),null);
+});
+
+test('the six tangent tasks distinguish changes in x and y from the final slope',()=>{
+  const changes=[[3,6],[4,-4],[4,2],[3,9],[4,-2],[5,0]];
+  changes.forEach(([dx,dy],i)=>{
+    const id='calc-tangent-'+(i+1);
+    assert.match(feedback.forAnswer(request(id,0,dy)),/горизонтали/);
+    assert.match(feedback.forAnswer(request(id,1,dx)),/ординаты B/);
+    assert.equal(feedback.forAnswer(request(id,0,dx)),null);
+    assert.equal(feedback.forAnswer(request(id,1,dy)),null);
+    for(const mode of ['guided','independent','plan']){
+      assert.equal(feedback.forAnswer(request(id,-1,dy/dx,mode)),null);
+      for(const value of [dx,dy])assert.doesNotMatch(feedback.forAnswer(request(id,-1,value,mode))||'',/первые координаты|вторые координаты/);
+    }
+  });
+});
+
+test('graph help stays with coordinates and slope while power lessons remain available in algebra',()=>{
+  const readiness=require('../ege-profil/start/readiness.js');
+  const current=require('../ege-profil/start/calm-data.js').official.find(e=>e.number===8);
+  const links=require('../ege-profil/start/course-links.js');
+  const graph=links.banks.find(b=>b.path.endsWith('/derivative-t8.html'));
+  const axes=['bridge-coordinates','fn-line'];
+  assert.deepEqual(readiness.prerequisites['calc-tangent'],axes);
+  assert.deepEqual(graph.help,axes);
+  assert.deepEqual(current.prerequisites,[...axes,'calc-value','calc-special']);
+  for(const id of current.lessonIds)assert(!readiness.prerequisites[id].includes('expr-powers'),id);
+  assert(readiness.prerequisites['algebra-exponential'].includes('expr-powers'));
 });

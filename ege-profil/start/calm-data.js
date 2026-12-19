@@ -108,7 +108,7 @@
     const value={...legacy,...entry,legacyNumber:legacy.number,lessonIds,
       entry:lessonIds.includes(legacy.entry)?legacy.entry:lessonIds[0]};
     if(entry.number===8){
-      value.prerequisites=[...new Set([...legacy.prerequisites,...(entry.preparationIds||[])])];
+      value.prerequisites=['bridge-coordinates','fn-line',...(entry.preparationIds||[])];
       value.goal='Читать графики функции и производной, находить наклон касательной и связывать первообразную с площадью.';
       value.plan=['Уточните, что дано: функция, производная, касательная или первообразная.','Выберите связь с величиной из вопроса.','Вычислите или прочитайте значение и проверьте его по условию.'];
     }
