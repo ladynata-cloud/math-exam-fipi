@@ -299,3 +299,64 @@ test('a later hint does not downgrade a previously verified independent answer',
   assert.equal(ui.evaluate('streak'),1);
   assert.equal(ui.evaluate('summarizeRecords(order,records).guided'),0);
 });
+
+test('navigation in a stale tab keeps help, revealed answers and newer independent results',t=>{
+  for(const [move,position] of [['jump',0],['previous',1],['next',0]]){
+    const ui=boot(t);
+    const key='mathExam.oge6.practice.v1';
+    const store=ui.window.localStorage;
+    if(position)ui.evaluate('moveToTask(1)');
+    const newer=JSON.parse(store.getItem(key));
+    newer.records[0]={status:null,wrongAttempts:0,answerWasRevealed:false,guide:{index:1,mistakes:1,solved:false}};
+    newer.records[2]={status:'revealed',wrongAttempts:1,answerWasRevealed:true};
+    newer.records[3]={status:'solved-first',wrongAttempts:0,answerWasRevealed:false};
+    store.setItem(key,JSON.stringify(newer));
+    if(move==='jump'){
+      ui.get('taskJump').value='1';
+      ui.get('taskJump').dispatchEvent(new ui.window.Event('change'));
+    }else if(move==='previous')ui.get('previous').click();
+    else ui.evaluate('next()');
+    const saved=JSON.parse(store.getItem(key));
+    assert.deepEqual(saved.records[0].guide,newer.records[0].guide);
+    assert.equal(saved.records[2].status,'revealed');
+    assert.equal(saved.records[3].status,'solved-first');
+    if(saved.pos!==0)ui.get('previous').click();
+    ui.enter('ans','-31/50');ui.get('check').click();
+    assert.match(ui.get('mark').textContent,/с опорой/);
+    assert.equal(JSON.parse(store.getItem(key)).records[0].guide.solved,true);
+  }
+});
+
+test('a different selection or damaged storage cannot be overwritten by a stale tab',t=>{
+  for(const change of ['shuffle','removed','malformed']){
+    const ui=boot(t),store=ui.window.localStorage,key='mathExam.oge6.practice.v1';
+    const newer=JSON.parse(store.getItem(key));
+    newer.order.reverse();
+    if(change==='removed')store.removeItem(key);
+    else store.setItem(key,change==='shuffle'?JSON.stringify(newer):'{broken');
+    const raw=store.getItem(key);
+    ui.enter('ans','-31/50');ui.get('check').click();
+    assert.match(ui.get('practiceNotice').textContent,/обнови страницу/);
+    assert.equal(ui.evaluate('summarizeRecords(order,records).independent'),0);
+    assert.equal(ui.get('ans').value,'-31/50');
+    ui.get('skip').click();
+    assert.equal(ui.evaluate('pos'),0);
+    assert.equal(store.getItem(key),raw);
+  }
+});
+
+test('recovery retains valid records without destroying partial or unreadable storage',t=>{
+  for(const source of ['invalid','damaged']){
+    const ui=boot(t),store=ui.window.localStorage,key='mathExam.oge6.practice.v1';
+    const data=JSON.parse(store.getItem(key));
+    data.records[0]={status:null,wrongAttempts:1,answerWasRevealed:false,guide:{index:1,mistakes:1,solved:false}};
+    data.records[1]={wrongAttempts:-1};
+    const raw=source==='invalid'?'{broken':JSON.stringify(data);
+    store.setItem(key,raw);
+    ui.evaluate('if(restoreProgress())renderTask();else startSet()');
+    assert.match(ui.get('practiceNotice').textContent,/в этой вкладке/);
+    ui.enter('ans','-31/50');ui.get('check').click();
+    if(source==='damaged')assert.match(ui.get('mark').textContent,/с опорой/);
+    assert.equal(store.getItem(key),raw);
+  }
+});

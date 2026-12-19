@@ -150,14 +150,34 @@ let cat='bank', order=[], pos=0, shuffle=false;
 let records={}, streak=0, answeredCur=false;
 let hintSessions={};
 const PROGRESS_KEY='mathExam.oge6.practice.v1';
-let savedPractice;
+let savedPractice=null,practiceInMemory=false;
+function practiceNotice(message){
+  let note=document.getElementById('practiceNotice');
+  if(!note){
+    note=document.createElement('p');note.id='practiceNotice';note.setAttribute('role','alert');
+    $('card').before(note);
+  }
+  note.textContent=message;
+}
+function practiceConflict(){
+  practiceNotice('Запись изменилась в другой вкладке. Здесь ничего не перезаписано. Скопируй свой ответ и обнови страницу.');
+  return false;
+}
+function memoryOnly(){
+  practiceInMemory=true;
+  practiceNotice('Не удалось прочитать или сохранить работу. Можно продолжить в этой вкладке. Перед перезагрузкой скопируй свою запись.');
+}
+function syncPractice(){
+  return window.OgeCourseSharedMode||practiceInMemory||restoreProgress(true)||practiceConflict();
+}
 function saveProgress(){
-  if(window.OgeCourseSharedMode)return;
+  if(window.OgeCourseSharedMode||practiceInMemory)return;
   try{
+    if(localStorage.getItem(PROGRESS_KEY)!==savedPractice)return practiceConflict();
     const raw=JSON.stringify({v:1,cat,order,pos,shuffle,records,streak});
     localStorage.setItem(PROGRESS_KEY,raw);
     savedPractice=raw;
-  }catch(e){}
+  }catch(e){memoryOnly();}
 }
 // The old status vocabulary stays intact for other readers of the v1 course key.
 // Only a checked main answer completes the task. A guide records the separate route.
@@ -174,17 +194,22 @@ function restoreProgress(merge=false){
   try{
     const raw=localStorage.getItem(PROGRESS_KEY);
     if(merge&&raw===savedPractice)return true;
-    const saved=JSON.parse(raw||'null');
-    if(!saved||saved.v!==1||!CATS.some(c=>c[0]===saved.cat)||!Array.isArray(saved.order)||!saved.order.length)return false;
+    if(raw===null)return false;
+    const saved=JSON.parse(raw);
+    const unreadable=()=>{if(!merge)memoryOnly();return false;};
+    if(!saved||saved.v!==1||!CATS.some(c=>c[0]===saved.cat)||!Array.isArray(saved.order)||!saved.order.length)return unreadable();
     const expected=TASKS.map((task,index)=>saved.cat==='all'||task.cat===saved.cat?index:null).filter(index=>index!==null);
-    if(saved.order.length!==expected.length||new Set(saved.order).size!==expected.length||!saved.order.every(index=>expected.includes(index)))return false;
-    if(!Number.isInteger(saved.pos)||saved.pos<0||saved.pos>saved.order.length)return false;
+    if(saved.order.length!==expected.length||new Set(saved.order).size!==expected.length||!saved.order.every(index=>expected.includes(index)))return unreadable();
+    if(!Number.isInteger(saved.pos)||saved.pos<0||saved.pos>saved.order.length)return unreadable();
+    let damaged=saved.records!=null&&(typeof saved.records!=='object'||Array.isArray(saved.records));
     const kept={};
     if(saved.records&&typeof saved.records==='object')for(const [key,value] of Object.entries(saved.records)){
-      if(!expected.includes(Number(key))||!value||!Number.isSafeInteger(value.wrongAttempts)||value.wrongAttempts<0)continue;
-      if(value.status!==null&&!['solved-first','solved-retry','revealed','skipped'].includes(value.status))continue;
+      if(!expected.includes(Number(key))||!value||!Number.isSafeInteger(value.wrongAttempts)||value.wrongAttempts<0||
+        (value.status!==null&&!['solved-first','solved-retry','revealed','skipped'].includes(value.status))){damaged=true;continue;}
       kept[key]={wrongAttempts:value.wrongAttempts,answerWasRevealed:value.answerWasRevealed===true,status:value.status,lastInput:String(value.lastInput||'').slice(0,128),...restoredGuide(value.guide)};
     }
+    // Recover valid rows, but never replace the original if any row was unreadable.
+    if(damaged){if(merge)return false;memoryOnly();}
     const savedStreak=Number.isSafeInteger(saved.streak)&&saved.streak>=0?saved.streak:0;
     if(merge){
       // A second tab may have revealed the answer or started a guide since this one loaded.
@@ -205,12 +230,13 @@ function restoreProgress(merge=false){
         };
       }
       streak=savedStreak;
+      savedPractice=raw;
       return true;
     }
     savedPractice=raw;
     cat=saved.cat;order=saved.order;pos=saved.pos;shuffle=saved.shuffle===true;records=kept;streak=savedStreak;
     return true;
-  }catch(e){return false;}
+  }catch(e){if(!merge)memoryOnly();return false;}
 }
 const $=id=>document.getElementById(id);
 const isIndependent=status=>status==='solved-first'||status==='solved-retry';
@@ -257,7 +283,7 @@ function summarizeRecords(taskOrder,taskRecords){
 }
 function currentRecord(){ return records[order[pos]] || createRecord(); }
 function applyCurrent(kind){
-  restoreProgress(true); // Recheck assistance before granting credit.
+  if(!syncPractice())return null;
   const result=applyTaskEvent(currentRecord(),kind);
   records[order[pos]]=result.record;
   if(result.resetStreak) streak=0;
@@ -305,7 +331,7 @@ function statusLabel(record){
   return STATUS_TEXT[record?.status]||(record?.guide?.solved?'◐ решено с опорой':record?.guide?'○ разбираем по шагам':'○ ещё не пройдено');
 }
 function trackGuide(mistake=false){
-  restoreProgress(true);
+  if(!syncPractice())return;
   const session=hintSession();
   const result=applyTaskEvent(currentRecord(),'guide');
   if(!result.record.guide)return;
@@ -334,9 +360,9 @@ function renderTask(){
   input.addEventListener('input',()=>{records[order[pos]]={...currentRecord(),lastInput:input.value};previewFraction(input,'answerPreview');});
   input.addEventListener('keydown',event=>{if(event.key!=='Enter'||event.isComposing)return;event.preventDefault();if(event.repeat)return;answeredCur?next():check();});
   $('check').onclick=()=>answeredCur?next():check();$('reveal').onclick=reveal;
-  $('skip').onclick=()=>{applyCurrent('skip');next();};
+  $('skip').onclick=()=>{if(applyCurrent('skip'))next();};
   $('hintToggle').onclick=()=>{const open=$('hintPanel').hidden;hintSession().open=open;$('hintPanel').hidden=!open;$('hintToggle').setAttribute('aria-expanded',String(open));if(open){trackGuide();renderHint();}};
-  $('previous').disabled=pos===0;$('previous').onclick=()=>{if(pos>0){pos--;saveProgress();renderTask();}};
+  $('previous').disabled=pos===0;$('previous').onclick=()=>{if(pos>0)moveToTask(pos-1);};
   $('stepHelpToggle').onclick=()=>{const state=hintStepState();state.labOpen=!state.labOpen;renderStepLab();};
   $('stepCheck').onclick=checkHintStep;
   $('stepAnswer').onkeydown=event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();if(!event.repeat)checkHintStep();}};
@@ -435,19 +461,21 @@ function check(){
   const before=currentRecord();
   if(eqFrac(parsed.value,task.n,task.mode==='numerator'?1:task.d)){
     const result=applyCurrent('correct');
+    if(!result)return;
     if(isIndependent(before.status))showMessage('✓ Верно. Самостоятельный результат уже учтён; повтор не увеличивает серию.',true);
     else if(result.record.status==='revealed')showMessage('Верно, но ответ уже был показан — в самостоятельный результат не засчитывается.',false);
     else if(result.record.guide?.solved)showMessage('✓ Верно. Решено с опорой. Попробуй следующий пример без помощи.',true);
     else showMessage('✓ Верно! '+(result.record.status==='solved-first'?'Самостоятельно с первой попытки.':'Самостоятельно после ошибок.'),true);
     finishAnswer();
   }else{
-    applyCurrent('wrong');showMessage('Пока неверно. '+mainAdvice(task,parsed.value),false);input.setAttribute('aria-invalid','true');input.select();
+    if(!applyCurrent('wrong'))return;
+    showMessage('Пока неверно. '+mainAdvice(task,parsed.value),false);input.setAttribute('aria-invalid','true');input.select();
   }
   renderStats();renderNavigation();$('taskState').textContent=statusLabel(currentRecord());
 }
 function reveal(){
   if(answeredCur)return;
-  const task=TASKS[order[pos]],before=currentRecord();applyCurrent('reveal');
+  const task=TASKS[order[pos]],before=currentRecord();if(!applyCurrent('reveal'))return;
   const note=isIndependent(before.status)?' Самостоятельный результат этой задачи уже учтён.':' В самостоятельный результат не засчитывается.';
   const mark=$('mark');mark.className='mark bad';mark.replaceChildren();
   const label=document.createElement('span');label.textContent='Ответ: ';mark.appendChild(label);
@@ -462,7 +490,11 @@ function finishAnswer(){
   // the key that checked the answer cannot activate a newly focused button.
   $('ans').readOnly=true;$('reveal').hidden=true;$('skip').hidden=true;$('ans').focus();
 }
-function next(){pos++;saveProgress();renderTask();}
+function moveToTask(index){
+  if(!syncPractice()){$('taskJump').value=String(pos);return;}
+  pos=index;saveProgress();renderTask();
+}
+function next(){moveToTask(pos+1);}
 function renderStats(){
   const count=summarizeRecords(order,records);
   $('taskLegend').textContent='✓ с первой · ↻ после ошибок · ◐ с опорой · 👁 ответ показан · — пропущено · ○ ещё не пройдено';
@@ -944,7 +976,7 @@ function renderStepLab(){
 
 // Initialize trainer
 $('shuffle').onchange=event=>{shuffle=event.target.checked;startSet();};
-$('taskJump').onchange=event=>{pos=Number(event.target.value);saveProgress();renderTask();};
+$('taskJump').onchange=event=>moveToTask(Number(event.target.value));
 if(restoreProgress()){$('shuffle').checked=shuffle;buildChips();renderTask();}else{buildChips();startSet();}
 </script>
 

@@ -1,15 +1,15 @@
 [
   {
-    "first": "let savedPractice;",
-    "lines": 1,
-    "sha256": "b77fedfbe0d91442ab3e6dbb25f91ebbece0225f6afed26b6dbec7555a0764cd",
+    "first": "let savedPractice=null,practiceInMemory=false;\nfunction",
+    "lines": 20,
+    "sha256": "a48ff4724f79046278189c599576be1a33311d04c627a5f045c23a449a1d2446",
     "before": ""
   },
   {
-    "first": "  try{\n    const raw=JSON.stringify({v:1,cat,order,pos,",
-    "lines": 5,
-    "sha256": "730df8de90e6a29a0b711d6e73bc72fedee37dc1e58f80df61f2e54d860e8082",
-    "before": "  try{localStorage.setItem(PROGRESS_KEY,JSON.stringify({v:1,cat,order,pos,shuffle,records,streak}));}catch(e){}\n"
+    "first": "  if(window.OgeCourseSharedMode||practiceInMemory)retur",
+    "lines": 7,
+    "sha256": "3cf3ba42239c3cb588005ea1b31effc8ecf241488d54dd14290c6bb936ecf817",
+    "before": "  if(window.OgeCourseSharedMode)return;\n  try{localStorage.setItem(PROGRESS_KEY,JSON.stringify({v:1,cat,order,pos,shuffle,records,streak}));}catch(e){}\n"
   },
   {
     "first": "// The old status vocabulary stays intact for other rea",
@@ -19,21 +19,33 @@
   },
   {
     "first": "    const raw=localStorage.getItem(PROGRESS_KEY);\n    i",
+    "lines": 6,
+    "sha256": "26c2130bd5bb2042a601f1f226150e7d3fdfd9a376a2eb978f272a099f094360",
+    "before": "    const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||'null');\n    if(!saved||saved.v!==1||!CATS.some(c=>c[0]===saved.cat)||!Array.isArray(saved.order)||!saved.order.length)return false;\n"
+  },
+  {
+    "first": "    if(saved.order.length!==expected.length||new Set(sa",
     "lines": 3,
-    "sha256": "b892e0588134c021e471287cb064c044ad06f0364c7064e5ac7fcb9ca097bae0",
-    "before": "    const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||'null');\n"
+    "sha256": "6194a02b670777ec4147ac71805c61f46dfe7ac930b6d803f1b58b3308c5e921",
+    "before": "    if(saved.order.length!==expected.length||new Set(saved.order).size!==expected.length||!saved.order.every(index=>expected.includes(index)))return false;\n    if(!Number.isInteger(saved.pos)||saved.pos<0||saved.pos>saved.order.length)return false;\n"
   },
   {
-    "first": "      kept[key]={wrongAttempts:value.wrongAttempts,answ",
-    "lines": 1,
-    "sha256": "11e1a2fefba9bea8498560957010ba44a39ae412ad2d54660826c1f44dee2357",
-    "before": "      kept[key]={wrongAttempts:value.wrongAttempts,answerWasRevealed:value.answerWasRevealed===true,status:value.status,lastInput:String(value.lastInput||'').slice(0,128)};\n"
+    "first": "      if(!expected.includes(Number(key))||!value||!Numb",
+    "lines": 3,
+    "sha256": "32ce61a7554d1c41abc04c261ee14f992355f78a799950858de7ff21d233dae8",
+    "before": "      if(!expected.includes(Number(key))||!value||!Number.isSafeInteger(value.wrongAttempts)||value.wrongAttempts<0)continue;\n      if(value.status!==null&&!['solved-first','solved-retry','revealed','skipped'].includes(value.status))continue;\n      kept[key]={wrongAttempts:value.wrongAttempts,answerWasRevealed:value.answerWasRevealed===true,status:value.status,lastInput:String(value.lastInput||'').slice(0,128)};\n"
   },
   {
-    "first": "    const savedStreak=Number.isSafeInteger(saved.streak",
-    "lines": 24,
-    "sha256": "65905adf2e8bcecc3599d44afdbcdfdc887c72d24d806f95ee1fc75da836846f",
+    "first": "    // Recover valid rows, but never replace the origin",
+    "lines": 27,
+    "sha256": "6c7f794a68eb787cf15da35b0248cb2ddbda0e36b76563ccae1d1d9d4f373a84",
     "before": "    cat=saved.cat;order=saved.order;pos=saved.pos;shuffle=saved.shuffle===true;records=kept;streak=Number.isSafeInteger(saved.streak)&&saved.streak>=0?saved.streak:0;\n"
+  },
+  {
+    "first": "  }catch(e){if(!merge)memoryOnly();return false;}",
+    "lines": 1,
+    "sha256": "6367d4a0057c6490d1f0cf6ec37d86201ac2dea187c348fe73fd937289602136",
+    "before": "  }catch(e){return false;}\n"
   },
   {
     "first": "  if(kind==='guide'){\n    if(!isIndependent(next.status",
@@ -66,22 +78,22 @@
     "before": ""
   },
   {
-    "first": "  restoreProgress(true); // Recheck assistance before g",
+    "first": "  if(!syncPractice())return null;",
     "lines": 1,
-    "sha256": "ce30a57a17b9a197301958b0e434f3c103fef97af111710b47241bff809446df",
+    "sha256": "0067fa508e3fed8d0a29c01e53b356742240205cf530ca415322daa1ba763207",
     "before": ""
   },
   {
     "first": "function statusLabel(record){\n  return STATUS_TEXT[reco",
     "lines": 14,
-    "sha256": "93924e829da84e17afce3f7b397cd35ddba5bee621089c1e6241b16f04cddd31",
+    "sha256": "7ff52f2669b22669e405be1f1a1272d61ece55ea3cf140158191a6a64c1b9caa",
     "before": "function statusLabel(record){return STATUS_TEXT[record?.status]||'○ ещё не пройдено';}\n"
   },
   {
-    "first": "  $('hintToggle').onclick=()=>{const open=$('hintPanel'",
-    "lines": 1,
-    "sha256": "db5ecf5b25d24f1c34e09d1cafe5045d1ef9f6b30f8e55eeb74fb8481c89c159",
-    "before": "  $('hintToggle').onclick=()=>{const open=$('hintPanel').hidden;hintSession().open=open;$('hintPanel').hidden=!open;$('hintToggle').setAttribute('aria-expanded',String(open));if(open)renderHint();};\n"
+    "first": "  $('skip').onclick=()=>{if(applyCurrent('skip'))next()",
+    "lines": 3,
+    "sha256": "30e7200733aee9e467646099f7e837cc6d4a2e3c19c5e8f0f58c732f201285a3",
+    "before": "  $('skip').onclick=()=>{applyCurrent('skip');next();};\n  $('hintToggle').onclick=()=>{const open=$('hintPanel').hidden;hintSession().open=open;$('hintPanel').hidden=!open;$('hintToggle').setAttribute('aria-expanded',String(open));if(open)renderHint();};\n  $('previous').disabled=pos===0;$('previous').onclick=()=>{if(pos>0){pos--;saveProgress();renderTask();}};\n"
   },
   {
     "first": "function hintSession(){\n  const key=order[pos];\n  if(!h",
@@ -108,16 +120,34 @@
     "before": "  if(!eqFrac(parsed.value,step.expected[0],step.expected[1])){feedback.textContent='Пока не сходится. Попробуй ещё раз или открой помощь с этим шагом.';feedback.className='bad';stepState.feedback=feedback.textContent;stepState.valid=false;input.setAttribute('aria-invalid','true');return;}\n  stepState.valid=true;stepState.feedback='Верно.';session.index++;renderHint();\n"
   },
   {
+    "first": "    if(!result)return;",
+    "lines": 1,
+    "sha256": "be9b6ad785fcd4a1e041a909d59ce0c61f91a2704612f3253a1b418921778f31",
+    "before": ""
+  },
+  {
     "first": "    else if(result.record.guide?.solved)showMessage('✓ ",
     "lines": 1,
     "sha256": "88675dd3bbacb70ada1b5f499cce679aac7ffe981dece7283a86c72350ebd7ea",
     "before": ""
   },
   {
-    "first": "    applyCurrent('wrong');showMessage('Пока неверно. '+",
-    "lines": 1,
-    "sha256": "d28a432371636d2db2dcb55949ebe36f29d778502c0c08bfb56d1a5eec83f999",
+    "first": "    if(!applyCurrent('wrong'))return;\n    showMessage('",
+    "lines": 2,
+    "sha256": "e141b229b428bcae3b6063f75af36c75674fdd8b87dfaae9e19a881a851e2378",
     "before": "    applyCurrent('wrong');showMessage('Пока неверно. Проверь знак, порядок действий и сокращение дроби.',false);input.setAttribute('aria-invalid','true');input.select();\n"
+  },
+  {
+    "first": "  const task=TASKS[order[pos]],before=currentRecord();i",
+    "lines": 1,
+    "sha256": "26401000d80ed9abd10d4f60f1d50ea1cc9276990f0b69a31c98d03593ebdddf",
+    "before": "  const task=TASKS[order[pos]],before=currentRecord();applyCurrent('reveal');\n"
+  },
+  {
+    "first": "function moveToTask(index){\n  if(!syncPractice()){$('ta",
+    "lines": 5,
+    "sha256": "d257dc0016701290afa61cf3b82d212a5217ed2a069a4128d97e3e9248a81267",
+    "before": "function next(){pos++;saveProgress();renderTask();}\n"
   },
   {
     "first": "  $('taskLegend').textContent='✓ с первой · ↻ после оши",
@@ -142,5 +172,11 @@
     "lines": 1,
     "sha256": "2c784535bdb7c62e9148d459c5bf6b7e5cbd6d44000e5fedb2f5c58fa2326531",
     "before": "    '<p>✓ с первой: '+count.first+' · ↻ после ошибок: '+count.retry+' · 👁 ответ показан: '+count.revealed+' · — пропущено: '+count.skipped+' · ○ ещё не пройдено: '+count.unseen+'.</p>'+\n"
+  },
+  {
+    "first": "$('taskJump').onchange=event=>moveToTask(Number(event.t",
+    "lines": 1,
+    "sha256": "a24fa7453953be638d381b761c60cca641a4e8f41d66edf57b52a169dcf1cadc",
+    "before": "$('taskJump').onchange=event=>{pos=Number(event.target.value);saveProgress();renderTask();};\n"
   }
 ]
