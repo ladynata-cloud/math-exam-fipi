@@ -92,3 +92,41 @@ textarea{font:inherit;font-size:16px;line-height:1.45;width:100%;border:1px soli
 @media(max-width:850px){.modintro,.modlayout{grid-template-columns:minmax(0,1fr);gap:17px}.ministat{padding:16px}.dots{max-width:300px;margin:11px 0}.skill .link,.module .link,.module .btn{min-height:42px}.module .stack,.skill .stack{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:540px){.modintro{padding:19px;border-radius:18px}.modintro h1{font-size:clamp(24px,6.6vw,32px)}.modintro .btn{width:100%}.row.sm{row-gap:2px}.skillrow summary{padding:14px;gap:4px 9px}.skillrow summary b{font-size:16px}.skillrow>.stack{padding:0 14px 14px}.skill .panel{padding:15px}.evidence-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.skill .row{row-gap:5px}.skill .notice{padding:12px}}
 @media print{.entry,.evidence-stats{break-inside:avoid}.entry{margin-top:8pt;padding-top:8pt}.entry>*+*{margin-top:4pt}.skill h2{break-after:avoid}.skill .link{min-height:0}.noprint{display:none!important}}
+
+.unit .stack,#workForm,.unit form,.unit .row,.unit .panel,.plots,.plotrow,.modintro>*{min-width:0;max-width:100%}
+.numkeys{display:flex;flex-flow:row wrap;gap:8px;margin-top:-9px}
+.numkeys .btn{font-size:15px;min-height:44px;font-weight:600;min-width:54px}
+input.answer{font-size:19px;min-height:48px;max-width:100%}
+.btn.choicebtn{justify-content:flex-start;text-align:left;line-height:1.45}
+.unit .modintro h1{font-size:clamp(26px,3vw,39px);line-height:1.18}
+.modintro p,.unit .modintro h1{overflow-wrap:anywhere}
+.unit .modintro .frac{color:white}
+.unit details summary{color:var(--primary);font-weight:bold;cursor:pointer}
+.roadrow{display:flex;gap:15px;align-items:flex-start;padding:18px 22px}
+.roadrow .badge{display:grid;place-items:center;border-radius:50%;height:30px;width:30px;flex-shrink:0}
+.roadrow .row{gap:4px 16px}
+.unit .btn,.unit .link,.unit .numkeys .btn,#workForm .pick{min-height:44px}
+.unit .link{line-height:1.35}
+.topicline{display:flex;align-items:center;border-top:1px solid var(--line);padding-right:21px}
+.topicline .topic{border:none;flex:1;min-width:0;gap:10px;padding:17px}
+.topicline .link{padding:10px 0}
+.itemline{padding-top:17px;border-top:1px solid var(--line)}
+#workMsg:empty{display:none}
+.stepq{font-size:18px;font-weight:600;line-height:1.45}
+.examplebox{padding:14px 16px;background:var(--bg);border-radius:14px}
+.examplebox b{color:var(--primary)}
+.plots{display:flex;flex-flow:row wrap;gap:10px}
+.plotrow{flex:1 1 190px;background:var(--bg);padding:10px;border-radius:14px}
+.plotrow b{font-size:14px;min-height:2.5em}
+.plotrow svg{max-width:380px;margin:auto}
+#expRange{width:100%;min-height:44px;accent-color:var(--primary)}
+#observations .tag{font-size:15px}
+.switches button{flex-grow:1}
+.writeblock .lines{height:138px}
+.writeblock li{margin:4px 0}
+#workForm .notice{border-left:4px solid #db8630}
+.unit .tag{white-space:normal}
+.unit .btn,.unit .link,.skill .link{white-space:normal}
+@media(max-width:650px){.topicline{padding-right:11px}.topicline .topic{padding:14px 10px}.topicline .topic .ico{display:none}.topicline .link{font-size:13px}.roadrow{padding:13px;gap:10px}.unit .stack,.unit.stack{grid-template-columns:minmax(0,1fr)}.unit .row{gap:7px 12px}.plots{gap:7px}.plotrow{flex-basis:100%}.plotrow b{min-height:auto}.plotrow svg{max-height:133px}.numkeys .btn{flex-grow:1;padding:8px 10px}.pick{min-height:48px}.unit h2{font-size:22px}.unit .modintro{padding:17px}.unit .ministat{padding:13px}.unit .modintro h1{font-size:25px}#main .panel .link,#main .btn,#main .pick{min-height:44px}.unit .panel.pad{padding:16px}.unit .numkeys{gap:6px}#main .row .btn{max-width:100%}.unit .panel h1{font-size:20px;line-height:1.4}}
+@media(max-width:390px){.topicline .topic{gap:8px}.topicline b{font-size:15px}.numkeys .btn{min-width:42px;font-size:14px}.roadrow .badge{width:26px;min-width:26px;height:26px}.roadrow .link{font-size:14px}.unit .modintro h1{font-size:23px}.unit h3{font-size:18px}.unit .notice{padding:10px}}
+@media print{.writeblock,.itemline,.roadrow{break-inside:avoid}.unit .btn,.numkeys,.unit .noprint{display:none!important}.unit .link{min-height:0}.unit .entry{break-inside:avoid}.writeblock .lines{height:118pt}.unit .rule{padding:10pt}.unit .entry>*+*{margin-top:5pt}.unit .panel.pad{padding:0}.unit.stack,.unit .stack{display:block}}

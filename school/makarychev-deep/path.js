@@ -31,8 +31,7 @@ function selectHelp(s,t){
 function calculateStage(r,s,j){
  let t=r.attempts.at(-1),correct=!!t&&!t.skip&&!!evaluate(s,t.v)?.ok;
  r.done=j===0?!!t:correct;
- r.solo=correct&&r.attempts.length===1&&!r.tier&&!r.seen&&!r.studied&&!r.help&&
-   (j<3||!!t.reason?.trim());
+ r.solo=correct&&r.attempts.length===1&&!r.tier&&!r.seen&&!r.studied&&!r.help;
  return r
 }
 function importTrail(p,u,check){
@@ -52,7 +51,7 @@ function importTrail(p,u,check){
    check(a&&stamp(a.time)&&!r.done);
    let t={v:str(a.v,80),reason:str(a.reason),skip:!!a.skip,time:a.time,line:str(a.line)};
    check(t.skip?j===0:!!evaluate(s,t.v));
-   if(j>2)check(t.reason.trim());
+
    r.attempts.push(t);calculateStage(r,s,j)
   }
   if(r.clarify)check(j>0&&!Array.isArray(s.ans)&&r.attempts.length&&!r.done&&!r.seen);
@@ -74,8 +73,8 @@ function nextFor(f){
  if((weakEntry(f)||trailAt(f,3)?.attempts.length)&&!soloPassed(f)&&!guidePassed(f)&&!tr.length)return [trainingUrl(f,0),'Решить по шагам','Вернись к трудному переходу на другом примере.'];
  if(!soloPassed(f)&&alone!==null&&!tr.length)return [trailUrl(f,alone),'Решить без подсказок',guidePassed(f)?'Проверь, получится ли тот же приём без опоры.':'Начни с собственного решения.'];
  if(!tr.length&&transferUrl(f)==='paper/'+G)return ['paper/'+G,'К письменной работе','Все варианты пройдены. Реши новую задачу в тетради.'];
- if(!tr.length)return [transferUrl(f),'Применить в другой ситуации','Запиши свой ход до показа вариантов.'];
- if(again.some(t=>t.r?.solo))return ['evidence/'+G,'К результатам','Сверьте с учителем объяснение и первый ход.'];
+ if(!tr.length)return [transferUrl(f),'Применить в другой ситуации','Попробуй решить до показа вариантов.'];
+ if(again.some(t=>t.r?.solo))return ['evidence/'+G,'К результатам','Сравни первую попытку с последней.'];
  if(due)return [gotoKey(due[0]),'Когда повторить','Повторение откроется '+date(due[1]+day*2)+'.'];
  return ['paper/'+G,'Решить в тетради','Следующую проверку проведите по бумажному листу.']
 }
@@ -93,16 +92,12 @@ function showStage(f,j){
  pathView={f,j,r,s};P.resume[G]=j===0?checkUrl():trailUrl(f,j);P.last[G]=moduleAt(f).point;
  drawStage()
 }
-function stageField(k,label,value,needed=true){
- return `<label class="stack tight sm">${math(label)}<textarea rows="2" maxlength="600" oninput="stageInput('${k}',this.value)" ${needed?'required':''}>${esc(value||'')}</textarea></label>`
-}
 function stageSend(skip=false){
  let {f,j,r,s}=pathView;
  if(r.done||skip&&j!==0)return;
  let v=String(r.draft??'').trim(),out=skip?null:evaluate(s,v);
  if(!skip&&!out){$('#stageMsg').textContent=Array.isArray(s.ans)?'Выбери вариант.':'Запиши число. Можно ввести дробь, например 3/4. Нулевой знаменатель недопустим.';return}
- if(j>=3&&!r.reason?.trim()){ $('#stageMsg').textContent='Запиши свой первый ход и обоснование.';return}
- if(r.clarify){$('#stageMsg').textContent='Покажи последнюю строку или выбери «Не знаю, как начать».';return}
+ if(r.clarify){$('#stageMsg').textContent='Выбери этап над полем ответа.';return}
  let t={time:Date.now(),v:skip?'':v,reason:r.reason||'',skip};
  r.attempts.push(t);r.draft='';r.stage=null;r.line='';
  calculateStage(r,s,j);
@@ -116,8 +111,7 @@ function stageSend(skip=false){
 }
 function stageLocate(pos){
  let {r}=pathView;
- if(pos!==0&&!r.line?.trim()){toast('Сохрани последнюю строку, чтобы вернуться к ней при разборе.');return}
- let t=r.attempts.at(-1);if(!t||r.done||!r.clarify)return;t.line=r.line||'Не знаю, как начать';r.stage=pos;r.help=true;r.clarify=false;
+ let t=r.attempts.at(-1);if(!t||r.done||!r.clarify)return;t.line=r.line||['Не знаю, как начать','Выбрал действие','Вычислил'][pos];r.stage=pos;r.help=true;r.clarify=false;
  save();drawStage()
 }
 function stageHelp(reveal=false){
@@ -145,7 +139,7 @@ function stageFeedback(s,r,j){
  return `<div class="notice stack tight" role="status">
  ${last?'<b>Твой ответ · '+math(wordOf(s,last))+'</b>':''}
  ${reply?'<p>'+math(reply)+'</p>':''}
- ${r.clarify?stageField('line','Какая строка получилась перед ответом?',r.line,false)+`<div class="row">${['Не знаю, как начать','Записал действие','Вычислил'].map((a,i)=>act('stageLocate('+i+')',a,'btn secondary small')).join('')}</div>`:''}
+ ${r.clarify?'<p>Выбери этап.</p>'+`<div class="row">${['Не знаю, как начать','Выбрал действие','Вычислил'].map((a,i)=>act('stageLocate('+i+')',a,'btn secondary small')).join('')}</div>`:''}
  ${r.tier&&h!==reply?'<p><b>Подсказка '+r.tier+' из 2</b> · '+math(h)+'</p>':''}
  ${r.seen?'<p><b>Разбор</b> · '+math(s.why[0])+'</p><p>Теперь выполни действие сам. В итогах останется отметка о просмотре.</p>':''}</div>`
 }
@@ -154,7 +148,7 @@ function stageFinish(f,j,r,s){
  let label=j===1?'Ещё одно действие':j===2?'Попробовать по шагам':j===3&&!r.solo?'Новая задача без опоры':'Применить в другой ситуации';
  if(next==='paper/'+G)label='Решить в тетради';
  return `<div class="notice correct stack tight"><b>${r.solo?'Ответ верен с первой попытки':r.seen?'Выполнено после разбора':'Исправлено или выполнено с помощью'}</b>
- <p>${math(s.why[0])}</p>${j>2?'<p class="sm">Объяснение сохранено для учителя. Сверь свой довод с разбором.</p><p>'+math(s.prompt)+'</p>':''}</div>
+ <p>${math(s.why[0])}</p></div>
  <div class="row">${go(next,label+icon('arrow'))}${j>2&&!r.solo?go(trainingUrl(f,0),'Вернуться к трудному шагу','link'):''}</div>`
 }
 function drawStage(){
@@ -167,11 +161,10 @@ function drawStage(){
  ${probe?meter(f,5):''}<h1 class="q">${math(s.q)}</h1>
  ${r.done?stageFinish(f,j,r,s):`<form id="stageForm" class="stack" onsubmit="event.preventDefault();stageSend()">
  ${stageFeedback(s,r,j)}
- ${solo?stageField('reason','Запиши свой первый ход и обоснуй решение. Как проверишь результат?',r.reason):''}
  ${numOrChoice(s,r,'stageInput')}<p role="status" id="stageMsg" class="warm"></p>
  <div class="row"><button class="btn" type="submit">${probe?'Дальше':r.attempts.length?'Проверить ещё раз':'Проверить'}${icon('arrow')}</button>${skip}</div>${support}
  </form>`}</section>
- <p class="sm">${probe?'Сохраним первый ответ. Разбор и рекомендации появятся после пяти вопросов.':solo?'Первый ответ и объяснение попадут в отчёт. Помощь отмечается отдельно.':'Реши короткий пример и сразу вернись к своему навыку.'}</p>
+ <p class="sm">${probe?'Сохраним первый ответ. Разбор и рекомендации появятся после пяти вопросов.':solo?'Первый ответ и помощь отмечаются отдельно.':'Реши короткий пример и сразу вернись к своему навыку.'}</p>
  ${!probe?go('evidence/'+G,'Итоги модуля','link'):''}</div>`,stageNames[j]);save()
 }
 function afterProbe(f){
@@ -245,7 +238,7 @@ function moduleHome(){
  }).join('')}</section>
  <aside class="stack">
  <section class="panel pad stack tight"><h3>Мои пробы</h3><span class="modnumber">${count} из 5</span>${meter(count,5)}
- <p class="sm">Столько навыков проверено на отдельной задаче с верным первым ответом без помощи. Обоснование оценивает учитель.</p>
+ <p class="sm">Столько навыков проверено на отдельной задаче с верным первым ответом без помощи. Обоснование можно обсудить устно.</p>
  ${go('paper/'+G,icon('print')+'Пять задач для печати и ключ','link')}${act('teacher()','Ссылка на модуль','link')}</section>
  ${showPilotList()}${nextSchool()}${go(home(lesson(b.start).ch),'К главе учебника','link')}
  </aside></div></div>`,b.title)
@@ -257,7 +250,7 @@ function stageSummary(f,j){
  return `<article class="entry stack tight"><div class="row spread"><b>${stageNames[j]}</b><span class="sm">${label}</span></div>
  <p>${math(s.q)}</p><p class="sm">${date(r.opened)} · ${math(first)}${r.attempts.length>1?' → '+math(wordOf(s,z))+' · попыток '+r.attempts.length:''}${r.tier?' · подсказка '+r.tier:''}${r.seen?' · видел решение':''}${r.studied?' · переход к разбору':''}</p>
  ${a?.reason?'<p>Первая запись · '+esc(a.reason)+'</p>':''}
- ${r.attempts.map((t,i)=>t.line?'<p>Строка перед ответом · попытка '+(i+1)+' · '+esc(t.line)+'</p>':'').join('')}
+ ${r.attempts.map((t,i)=>t.line?'<p>Где остановился · попытка '+(i+1)+' · '+esc(t.line)+'</p>':'').join('')}
  ${z?.reason&&z.reason!==a.reason?'<p>Исправление · '+esc(z.reason)+'</p>':''}
  ${a&&!r.solo&&selectHelp(s,a)?'<p class="warm">Проверить · '+math(selectHelp(s,a))+'</p>':''}
  ${j>=3&&a?'<p><b>Спросите</b> · '+math(s.prompt)+'</p>':''}
@@ -271,7 +264,7 @@ function summaryOfGuided(t){
  <p>${math(task.q)}</p><p class="sm">${date(r.opened)} · ${r.at} из ${task.steps.length} шагов. ${trace(r)}</p>
  ${r.plan?'<p>До сверки · '+esc(r.plan)+'</p>':''}
  ${r.cells[0].firstStart?'<p>Первый ход · '+esc(r.cells[0].firstStart)+'</p>':''}
- ${firstErr<0?'':`<p class="warm">Шаг ${firstErr+1} · ${math(task.steps[firstErr].ask)}<br>Первая попытка · ${math(r.cells[firstErr].first)}${r.cells[firstErr].ok?' → '+math(r.cells[firstErr].val):''}${r.cells[firstErr].line?'<br>Последняя строка · '+esc(r.cells[firstErr].line):''}</p>`}
+ ${firstErr<0?'':`<p class="warm">Шаг ${firstErr+1} · ${math(task.steps[firstErr].ask)}<br>Первая попытка · ${math(r.cells[firstErr].first)}${r.cells[firstErr].ok?' → '+math(r.cells[firstErr].val):''}${r.cells[firstErr].line?'<br>Этап · '+esc(r.cells[firstErr].line):''}</p>`}
  ${r.prediction?'<p>Прогноз · '+esc(r.prediction)+'<br>Вывод · '+esc(r.compare||'не записан')+'</p>':''}
  ${r.why?'<p>Объяснение · '+esc(r.why)+'</p>':''}</article>`
 }
@@ -286,7 +279,7 @@ function evidence(){
  let tr=skills.filter(f=>trainingOf(f).some(t=>t.r?.transfer)).length,del=skills.filter(f=>trainingOf(f).some(t=>t.r?.delayed)).length;
  render(`<div class="compact stack skill"><div class="row spread noprint">${go(studioUrl(),icon('back')+'К модулю','link')}${act('window.print()',icon('print')+'Печать','btn small')}</div><div class="eyebrow">${G} класс · ${esc(P.name)}</div>
  <h1>${math(book().title)}</h1><div class="evidence-stats">${[['Ответов на входе',testsTaken()],['Своя задача',skills.filter(soloPassed).length],['Перенос',tr],['Через 2–3 дня',del]].map(([k,v])=>`<div><b>${v}/5</b><p class="sm">${k}</p></div>`).join('')}</div>
- <p class="sm">Первая колонка показывает число выполненных проб, включая «Не знаю». В остальных учитывается каждый навык один раз, если проверяемые ответы верны с первой попытки без помощи. Открытые решения читает учитель. Повторение в срок учитывается только в интервале от 48 до 72 часов.</p>
+ <p class="sm">Первая колонка показывает число выполненных проб, включая «Не знаю». В остальных учитывается каждый навык один раз, если проверяемые ответы верны с первой попытки без помощи. Вопросы для устной проверки приведены ниже. Повторение в срок учитывается только в интервале от 48 до 72 часов.</p>
  ${duePanel()}${testsTaken()>0&&testsTaken()<5?go(checkUrl(),'Продолжить входную проверку','link'):''}${any?out:!testsTaken()?go(checkUrl(),'Начать входную проверку'):''}
  <div class="row noprint">${go(report(),'Все итоги класса','link')}${act('backup()','Скачать профиль','link')}</div></div>`,'Отчёт по модулю')
 }

@@ -17,7 +17,6 @@ module.exports = async function (browser, origin, artifacts) {
     const db = JSON.parse(localStorage.getItem(k));
     return db.profiles[db.index].work[id];
   }, [key, id]);
-  const start = p => p.locator('#answerForm textarea');
   const prompt = p => p.locator('#voice h1').innerText();
   const option = (p, j) => p.locator('#answerForm input[type=radio][value="' + j + '"]');
   const numeric = p => p.locator('#answerForm input[name=ans]');
@@ -69,17 +68,41 @@ module.exports = async function (browser, origin, artifacts) {
     assert.equal(new URL(p.url()).hash, '#' + hash);
     await checkWidth(p, hash);
   }
-  async function complete(p, numbers, explanation) {
+  async function complete(p, numbers) {
     for (const n of numbers) {
       await numeric(p).fill(n);
       await submit(p);
     }
     await option(p, 0).check();
     await submit(p);
-    await p.locator('.arena > section textarea').fill(explanation);
-    await button(p, 'Сохранить объяснение').click();
     await p.locator('.arena .notice.correct').waitFor();
   }
+  await run('mobile-lesson', 360, async (p, ctx, shot) => {
+    await route(p,'practice/7/3/5','#answerForm');
+    assert.equal(await p.locator('textarea').count(),0);
+    await p.getByRole('radio',{name:/Вычесть 5 из 7/}).check();
+    await submit(p);
+    await p.locator('.arena .notice.correct').waitFor();
+    assert((await work(p,'7.3.5')).solo);
+    await route(p,'unit/7/3','.roadrow');
+    await route(p,'work/7/3/guide','#workForm');
+    await p.locator('#workForm input.answer').fill('7');
+    await button(p,'Проверить').click();
+    await p.locator('#workForm .notice').waitFor();
+    await p.reload();
+    assert.equal(await p.locator('textarea').count(),0);
+    await button(p,'Сменить знак').click();
+    assert.equal(await p.locator('#workForm input.answer').inputValue(),'−');
+    await p.locator('#workForm input.answer').fill('1');
+    await button(p,'Дробь a/b').click();
+    assert.equal(await p.locator('#workForm input.answer').inputValue(),'1/');
+    await route(p,'work/9/28/model','.examplebox');
+    await button(p,'Увеличится').click();
+    await p.locator('#expRange').press('ArrowRight');
+    await button(p,'Завершить опыт').click();
+    await checkWidth(p,'New model');
+    await shot('phone');
+  });
   await run('module-path', 390, async (p, ctx, shot) => {
     await route(p, 'studio/8', '.modintro');
     await p.getByRole('link', {name:'Что мне непонятно?'}).click();
@@ -95,13 +118,11 @@ module.exports = async function (browser, origin, artifacts) {
     await button(p,'Проверить').click();
     await p.locator('.skill .notice.correct').waitFor();
     await route(p,'skill/9/0/3','#stageForm .answer');
-    const why=p.locator('#stageForm textarea');
-    await why.fill('Проверяю оба нуля коэффициента.');
+    assert.equal(await p.locator('textarea').count(),0);
     await p.locator('#stageForm .answer').fill('-3');
     await button(p,'Проверить').click();
     await p.reload();
     assert.match(await p.locator('#stageForm .notice').innerText(),/x = 1/);
-    await why.fill('При a = 3 уравнение имеет вид 0x = 12. При −3 подходит любой x.');
     await p.locator('#stageForm .answer').fill('3');
     await button(p,'Проверить ещё раз').click();
     await p.getByRole('link',{name:'Новая задача без опоры'}).waitFor();
@@ -132,9 +153,10 @@ module.exports = async function (browser, origin, artifacts) {
       assert(await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches &&
         getComputedStyle(document.querySelector('#answerForm button')).animationName === 'none'));
       const original = await prompt(p);
-      const note = 'Перенесу 12x влево и вынесу x, чтобы не потерять нуль.';
-      await start(p).fill(note);
+      assert.equal(await p.locator('textarea').count(),0);
+      await p.locator('#answerForm input[type=radio]').first().focus();
       await p.keyboard.press('Tab');
+      await p.keyboard.press('Shift+Tab');
       assert(await p.evaluate(() => document.activeElement.matches('#answerForm input[type=radio]') &&
         getComputedStyle(document.activeElement).outlineStyle !== 'none'), 'Tab must show focus on a choice');
       await p.keyboard.press('Space');
@@ -142,7 +164,6 @@ module.exports = async function (browser, origin, artifacts) {
       await option(p, 1).check();
       const order = await p.locator('.pick').allTextContents();
       await p.reload();
-      assert.equal(await start(p).inputValue(), note);
       assert(await option(p, 1).isChecked());
       assert.deepEqual(await p.locator('.pick').allTextContents(), order);
       await submit(p);
@@ -155,18 +176,15 @@ module.exports = async function (browser, origin, artifacts) {
       assert.equal((await work(p, '8.m.0')).at, 1);
       await button(p, 'Открыть опыт').click();
       assert.equal(await p.locator('#experiment input[type=range]').count(), 0);
-      await button(p, 'Проверить на модели').click();
       assert.equal(await p.locator('#canvas svg').count(), 0);
-      const forecast = 'Начало координат останется общей точкой.';
-      await p.locator('#experiment textarea').fill(forecast);
-      await button(p, 'Проверить на модели').click();
+      const forecast = 'Начало координат останется, при k = 0 это единственная точка';
+      await button(p, forecast).click();
       const slider = p.locator('#experiment input[type=range]');
       const before = await p.locator('#canvas').innerHTML();
       await slider.press('ArrowLeft');
       assert.notEqual(await p.locator('#canvas').innerHTML(), before);
       const moved = await slider.inputValue();
-      await p.locator('#compare textarea').fill('Одна точка осталась на месте, другая сдвинулась.');
-      await button(p, 'Сравнить выводы').click();
+      await button(p, 'Проверить прогноз').click();
       await p.reload();
       assert.equal(await slider.inputValue(), moved);
       assert((await p.locator('#experiment').innerText()).includes(forecast));
@@ -179,23 +197,21 @@ module.exports = async function (browser, origin, artifacts) {
       await p.reload();
       assert.equal(await p.locator('.arena .border .step').count(), 5);
       assert.equal(await numeric(p).inputValue(), '0/3');
-      await complete(p, ['0/3', '4', '48'], 'Деление на x потеряло бы корень 0.');
+      await complete(p, ['0/3', '4', '48']);
       const helped = await work(p, '8.m.0');
       assert(helped.done && helped.errors === 1 && helped.shown && helped.full && !helped.solo);
       assert(helped.used.includes('опыт') && helped.concluded && helped.cells[0].first !== helped.cells[0].val);
       await p.getByRole('link', {name: /Решить новую задачу/}).click();
       await p.waitForURL(base + '#master/8/20');
-      await button(p, 'Сохранить и сверить').waitFor();
+      await button(p, 'Проверить свои шаги').waitFor();
       assert.notEqual(await prompt(p), original);
       assert.equal(await p.locator('#answerForm').count(), 0, 'No suggested moves before written transfer');
       const fresh = await work(p, '8.m.20');
       assert(!fresh.helps && !fresh.errors && !fresh.done && !fresh.shown);
-      await p.locator('.arena > section textarea').fill('3x² = 15x. Из 3x(x − 5) = 0 получаю 0 и 5.');
-      await button(p, 'Сохранить и сверить').click();
-      await start(p).fill('Приравниваю ординаты и убираю одинаковые слагаемые.');
+      await button(p, 'Проверить свои шаги').click();
       await option(p, 0).check();
       await submit(p);
-      await complete(p, ['0', '5', '70'], 'Все решения найдены, потому что произведение равно нулю.');
+      await complete(p, ['0', '5', '70']);
       const transfer = await work(p, '8.m.20');
       assert(transfer.solo && transfer.transfer && transfer.done && !transfer.delayed);
       assert(!(await work(p, '8.m.0')).solo);
@@ -206,12 +222,10 @@ module.exports = async function (browser, origin, artifacts) {
       await numeric(p).fill('1/2');
       await submit(p);
       assert.match(await p.locator('#answerForm .notice').innerText(), /оба и сравни/);
-      await start(p).fill('x = (7 − 5)/4');
       await button(p, 'Выбрал действие').click();
       await numeric(p).fill('25');
       await submit(p);
       assert.match(await p.locator('#answerForm .notice').innerText(), /значение дискриминанта/);
-      await start(p).fill('D = 49 − 24 = 25');
       await button(p, 'Вычислил').click();
       await numeric(p).fill('6/2');
       await submit(p);
@@ -238,14 +252,12 @@ module.exports = async function (browser, origin, artifacts) {
         // Only the isolated test clock changes. No stored completion times are edited.
         await p.addInitScript(t => { Date.now = () => t; }, transfer.when + 49 * 3600000);
         await p.reload();
-        await route(p, 'master/8/40', '.arena > section textarea');
+        await route(p, 'master/8/40', '.arena > section .row .btn');
         assert.notEqual(await prompt(p), original);
-        await p.locator('.arena > section textarea').fill('6x² + 30x = 0, откуда x = 0 или x = −5.');
-        await button(p, 'Сохранить и сверить').click();
-        await start(p).fill('Переношу все слагаемые и выношу x за скобки.');
+        await button(p, 'Проверить свои шаги').click();
         await option(p, 0).check();
         await submit(p);
-        await complete(p, ['0', '-5', '185'], 'Проверяю оба корня в исходном равенстве.');
+        await complete(p, ['0', '-5', '185']);
         assert((await work(p, '8.m.40')).delayed, 'Fresh work 49 hours later');
       }
     });
@@ -258,7 +270,6 @@ module.exports = async function (browser, origin, artifacts) {
     });
     await route(p, 'master/8/0', '#answerForm');
     assert.match(await p.locator('#warn').innerText(), /не сохраняет/);
-    await start(p).fill('Вынесу общий множитель, делить на x нельзя.');
     await option(p, 0).check();
     await submit(p);
     assert(await p.locator('#answerForm .answer').isVisible(), 'Memory-only attempt advances');
@@ -285,7 +296,6 @@ module.exports = async function (browser, origin, artifacts) {
     await f.locator('#answerForm').waitFor();
     assert.match(await f.locator('#warn').innerText(), /Демонстрация/);
     await button(f, 'Подсказка').click();
-    await start(f).fill('Сохраню оба случая.');
     await option(f, 0).check();
     await submit(f);
     await f.locator('#answerForm .answer').waitFor();
@@ -298,17 +308,17 @@ module.exports = async function (browser, origin, artifacts) {
     const other = await ctx.newPage();
     // Open exactly the same task so merely visiting cannot create a new record.
     await route(other, 'master/8/0', '#answerForm');
-    const authoritative = 'Сначала перенесу 12x в левую часть.';
-    await start(other).fill(authoritative);
+    const authoritative = '1';
+    await option(other,1).check();
     await p.locator('#warn').getByText(/другой вкладке/i).waitFor();
     const snapshot = await other.evaluate(k => localStorage.getItem(k),key);
-    await start(p).fill('Не перезаписывать результат из второй вкладки.');
+    await option(p,2).check();
     assert.equal(await p.evaluate(k => localStorage.getItem(k),key),snapshot);
-    assert.equal((await work(p, '8.m.0')).cells[0].start,authoritative);
+    assert.equal((await work(p, '8.m.0')).cells[0].draft,authoritative);
     await shot('protected');
     await other.close();
     await p.reload();
-    assert.equal(await start(p).inputValue(),authoritative);
+    assert(await option(p,1).isChecked());
   });
   assert.deepEqual(log.external, [], 'External requests in offline algebra app');
   assert.deepEqual(log.errors, [], 'Unhandled errors in algebra app');

@@ -23,12 +23,12 @@ function verify(){
  const reset=()=>{db=fresh();P=db.profiles[0];save()};
  function solveStep(bad=null){
   let {r,d}=A,c=r.cells[r.at],s=d.steps[r.at];
-  c.start='Проверяю допустимость перехода.';
+  assert(!$('#main').innerHTML.includes('<textarea'));
   c.draft=bad??(Array.isArray(s.ans)?'0':String(s.ans));sendStep()
  }
  function solve(){
   let {r,d}=A;
-  if(A.pilot&&A.i>=20&&!r.started){r.plan='Контрольная запись до показа шагов';openPlan(false)}
+  if(A.pilot&&A.i>=20&&!r.started){openPlan(false)}
   for(let i=r.at;i<d.steps.length;i++){solveStep();assert.equal(r.at,i+1,d.q)}
   if(!r.done){r.why='Обоснование для преподавателя';finish()}
   assert(r.done)
@@ -88,19 +88,19 @@ function verify(){
    for(const mode of ['hint','reveal','wrong','unknown']){
     restore(base);visit(nextFor(f)[0]);assert.equal(pathView.j,3);
     let {s,r}=pathView;assert(same(s.ans,keys[2*f]));
-    answer();assert.equal(r.attempts.length,0);stageInput('reason','Мой первый ход');
+    assert.equal(r.attempts.length,0);assert(!$('#main').innerHTML.includes('<textarea'));
     if(mode==='hint')stageHelp();
     if(mode==='reveal')stageHelp(true);
     if(mode==='wrong'){answer(s.wrong[0]);assert.equal(selectHelp(s,r.attempts[0]),s.why[1])}
     if(mode==='unknown'){
-     answer('8734621');assert(r.clarify);stageInput('line','Строка');stageLocate(1)
+     answer('8734621');assert(r.clarify);stageLocate(1)
     }
     stageInput('draft',s.ans);restore();assert.equal(P.resume[g],trailUrl(f,3));visit(P.resume[g]);
-    r=pathView.r;assert.equal(r.reason,'Мой первый ход');assert.equal(r.draft,s.ans);
-    if(mode==='unknown')assert.equal(r.attempts[0].line,'Строка');
+    r=pathView.r;assert.equal(r.reason,'');assert.equal(r.draft,s.ans);
+    if(mode==='unknown')assert.equal(r.attempts[0].line,'Выбрал действие');
     stageSend();assert(r.done&&!r.solo);counts.assistedTrials++
    }
-   visit(nextFor(f)[0]);assert.equal(pathView.j,4);stageInput('reason','Самостоятельное обоснование');
+   visit(nextFor(f)[0]);assert.equal(pathView.j,4);
    answer(String(keys[2*f+1]));restore();assert(trailAt(f,4).solo&&!trailAt(f,3).solo);
    visit('studio/'+g);visit('evidence/'+g);visit(nextFor(f)[0]);assert.equal(A.i,f+20);
    openPlan(true);solve();assert(!A.r.transfer&&!pilotStart(f));
@@ -128,13 +128,13 @@ function verify(){
    solve();assert(r.solo);assert.equal(r.delayed,i>=40&&i<60);
    assert.equal(r.transfer,i>=20&&i<40||i>=60);profileCopy(JSON.parse(JSON.stringify({version:2,profile:P})));
    reset();open(g,i);r=A.r;
-   if(i>=20){r.plan='Тест';openPlan(false)}
-   experiment();writeField('prediction','Прогноз');freeze();
+   if(i>=20){openPlan(false)}
+   experiment();assert.equal(new Set(predictionList()).size,3);pickGuess(0);
    let m=d.model,pictures=new Set();
    for(let v=m.min;v<=m.max;v+=m.step){
     slide(v);let pic=$('#canvas').innerHTML;assert(pic.includes('<svg'));pictures.add(pic);counts.states++
    }
-   assert(pictures.size>=2);writeField('compare','Сравнение');conclude();assert(r.concluded);
+   assert(pictures.size>=2);keepGuess();assert(r.concluded&&r.compare==='Прогноз подтвердился');
    for(let [j,s] of d.steps.entries()){
     counts.actions++;let c=r.cells[j],pick=Array.isArray(s.ans);
     if(pick)assert.equal(new Set(s.ans).size,3);
@@ -194,6 +194,102 @@ function verify(){
   }
   visit('progress/'+g)
  }
+ // Each lesson has a direct route and a distinct graded family. Clocks are synthetic.
+ Object.assign(counts,{units:0,variants:0,steps:0,cues:0,modelPoints:0,deadlineTests:0,restoreUnits:0,checks:0});
+ function assertUnit(g,t){
+  const n=t.n,tag=g+'.'+n;
+  const marks={};
+  function mark(k,result){assert(result,tag+' · '+k);assert(!marks[k]);marks[k]=true;counts.checks++}
+  const content=()=>$('#main').innerHTML;
+  const reopen=()=>{
+   let copy=profileCopy(JSON.parse(JSON.stringify({version:2,profile:P})));
+   db.profiles[0]=P=copy;save();counts.restoreUnits++;route()
+  };
+  const show=k=>{visit(workUrl(n,k));assert(!content().includes('textarea'),tag);assert.equal(U?.k,k,tag+' '+k)};
+  const correct=()=>{
+   let s=currentWork().s;
+   workInput('draft',Array.isArray(s.ans)?'0':String(s.ans));respond()
+  };
+  const finishJob=()=>{for(let i=0;i<8&&!U.r.done;i++)correct();assert(U.r.done,tag)};
+  const meet=new Set();
+  for(let k=0;k<=10;k++){
+   let m=WORK[g][n](k);assert(m.q&&m.ask&&m.predict&&m.explain&&m.label,tag);
+   assert(!meet.has(m.q),tag+' duplicate '+k);meet.add(m.q);
+   assert(m.steps.length>=3&&m.watch.length>=2,tag);
+   assert(m.errors.length===2&&new Set(m.errors).size===2,tag);
+   assert(m.watch.every(([l,v])=>l&&Number.isFinite(v)),tag);
+   for(let a of [...m.steps,m.transfer]){
+    let s=unitStep(a);
+    assert.equal(a.length,7,tag);assert(rational(s.ans)&&rational(s.mistake)&&!same(s.ans,s.mistake),tag+' step '+s.ask);
+    assert(s.ask&&s.ok&&s.feedback&&s.hint&&s.cue&&s.cue!==s.hint,tag);
+    assert.equal(issueText(s,s.mistake),s.feedback);
+    if(k<7&&a!==m.transfer)counts.steps++
+   }
+   if(k<7)counts.variants++
+  }
+  reset();visit(unitUrl(n));assert(content().includes('#work/'+g+'/'+n+'/probe'));
+  show('probe');respond(true);visit(unitUrl(n));assert(!content().includes('Сразу верно'));
+  show('method');workInput('draft','1');respond();assert(content().includes(math(WORK[g][n](0).errors[0])));
+  assert.equal(unitNext(n),'base');mark('route',needBasics(n)&&job(n,'probe').skip);show('base');finishJob();
+  assert.equal(unitNext(n),'guide');show('guide');mark('steps',U.d.steps.length>=3&&!content().includes('textarea'));
+  let tipChecks=0,feedbackChecks=0,secondChecks=0;
+  for(let j=0;j<U.d.steps.length;j++){
+   let s=currentWork().s;
+   workInput('draft',s.mistake);respond();assert(content().includes(math(s.feedback)),tag);
+   if(content().includes(math(s.feedback))&&!U.r.done)feedbackChecks++;
+   if(s.hint!==s.cue&&s.ok!==s.hint&&s.ok!==s.cue)tipChecks++;
+   if(s.feedback!==s.ok&&currentWork().i===j)secondChecks++;
+   for(let h of [s.hint,s.cue]){helpWork('hint');assert(content().includes(math(h)),tag);counts.cues++}
+   correct()
+  }
+  assert(U.r.done&&!U.r.solo);reopen();
+  mark('context',feedbackChecks===U.d.steps.length);
+  mark('two-levels',tipChecks===U.d.steps.length);
+  mark('correction',secondChecks===U.d.steps.length&&U.r.cells.every(c=>c.tries.length===2));
+  mark('restore',U.r.help&&!U.r.solo&&U.r.cells[0].tries[0]===U.d.steps[0].mistake);
+  show('model');let ex=expData(g,n);mark('predict',!content().includes('id="expRange"')&&new Set(changeWords).size===3);forecast(ex.correct);
+  const pictures=new Set();
+  for(let j=0;j<4;j++){explore(j);let pic=$('#observations').innerHTML;assert(pic.includes('<svg'));pictures.add(pic);counts.modelPoints++}
+  assert.equal(pictures.size,4);endExp();reopen();assert(U.r.done&&U.r.hit);
+  mark('model',ex.cases.some(x=>x.watch.some((d,i)=>d[1]!==ex.m.watch[i][1]))&&content().includes('<svg'));
+  mark('compare',U.r.moved&&U.r.hit&&content().includes(math(ex.cases[3].explain)));
+  show('a');assert(!content().includes('textarea'));helpWork('repair');finishJob();assert(!U.r.solo);
+  show('b');helpWork('show');finishJob();assert(!U.r.solo);
+  show('c');workInput('draft',currentWork().s.ans);reopen();respond();assert(U.r.solo);
+  mark('solo',job(n,'a').repair&&job(n,'b').reveal&&job(n,'c').solo&&new Set(ownKeys.map(k=>unitJob(g,n,k).q)).size===3);
+  show('use');finishJob();assert(U.r.solo,tag);mark('transfer',U.r.cells.length===2&&new Set([U.d.q,unitJob(g,n,'a').q]).size===2);
+  let snapshot=JSON.stringify(P),origin=transferStamp(n);
+  assert(origin&&unitNext(n)==='wait');
+  for(let delta of [2*day-1,2*day,3*day,3*day+1]){
+   P=db.profiles[0]=JSON.parse(snapshot);setClock(origin+delta);save();
+   visit(workUrl(n,'later'));counts.deadlineTests++;
+   if(delta<2*day){assert(!job(n,'later'));continue}
+   finishJob();reopen();assert.equal(U.r.delayed,delta<=3*day);assert.equal(U.r.late,delta>3*day);
+   show('use');assert(!content().includes('undefined'))
+  }
+  visit(journalUrl(n));assert(content().includes(math(WORK[g][n](0).ask)));
+  mark('teacher',content().includes('Спросите устно')&&content().includes('попыток 2'));
+  mark('window',job(n,'later').late&&!job(n,'later').delayed&&job(n,'later').when-origin>3*day);
+  visit(paperUrl(n));assert(content().includes(math(WORK[g][n](5).q)));unitPaper(t,true);assert(content().includes(math(WORK[g][n](6).steps[0][6])));
+  reset();show('use');visit(linkTo(n,6));showKey(false);show('use');finishJob();assert(!transferStamp(n));
+  show('extra');finishJob();assert(transferStamp(n));assert(job(n,'use').seen&&!job(n,'use').solo&&job(n,'extra').solo);
+  reset();show('method');workInput('draft','2');respond();show('probe');correct();
+  assert(content().includes(math(WORK[g][n](0).errors[1])));mark('method',new Set(WORK[g][n](0).errors).size===2&&t.tasks[5][1].length===3);
+  reset();show('use');let intermediate=U.d.steps[1];correct();workInput('draft',intermediate.mistake);respond();
+  assert(content().includes(math(intermediate.feedback)));correct();assert(!U.r.solo);
+  reset();show('guide');workInput('draft','99999999999');respond();helpWork('focus',1);reopen();assert.equal(currentWork().c.focus,1);
+  mark('diagnosis',U.r.cells[0].focus===1&&!U.r.done);assert.equal(Object.keys(marks).length,15);counts.units++
+ }
+ for(let g of [7,8,9]){
+  reset();visit('map/'+g);assert.equal((contentCount($('#main').innerHTML,'class="topicline"')),size[g]);
+  for(let t of course())assertUnit(g,t)
+ }
+ function contentCount(s,fragment){return s.split(fragment).length-1}
+ reset();visit('practice/7/3/5');assert(!$('#main').innerHTML.includes('textarea'));
+ writeField('draft','0');sendStep();assert(A.r.solo);
+ assert.equal(counts.units,158);assert.equal(counts.variants,1106);
+
+
  reset();visit('practice/8/29/4');
  for(let [v,fragment] of [['1/2','оба и сравни'],['25','дискриминанта'],['5','числитель']]){
   solveStep(v);let c=A.r.cells[0];assert(c.note.includes(fragment));if(c.clarify){c.line='Строка перед ответом';locate(1)}

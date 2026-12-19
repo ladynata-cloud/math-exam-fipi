@@ -40,16 +40,16 @@ function render(html,title,up=true){
  if(up){window.scrollTo(0,0);$('#main').focus({preventScroll:true})}
 }
 function courseHome(){
- let a=course(),n=P.last[G],t=lesson(n),cnt=countDone(a),remaining=retry().length;
- let jump=P.resume[G]||read(1);
- render(`<div class="hero"><div><div class="eyebrow">Углублённый курс · Макарычев и др.</div><h1>Алгебра, ${G} класс</h1><p class="desc">${CH[G].length} глав &nbsp;·&nbsp; ${a.length} ${G===8?'темы':'тем'} &nbsp;·&nbsp; ${a.length*8} ${G===9?'заданий':'задания'} &nbsp;·&nbsp; ${year[G]} г.</p><div class="row">${go(jump,(!P.resume[G]?'Начать курс':'Продолжить')+icon('arrow'))}${remaining?go('review/'+G,'Повторить · '+remaining,'btn secondary'):go('diagnostic/'+G,'Диагностика','btn secondary')}</div></div>${artwork(G)}</div>
- <div class="feature"><div><div class="eyebrow">Мастерская · 5 типов задач</div><h2>${book().title}</h2></div><div class="row">${go('studio/'+G,'Открыть модуль','btn small')}${go('check/'+G,'Проверить основу','link')}</div></div>${duePanel()}
- <div class="bar"><div class="row"><h2>Программа курса</h2><span class="tag num">${cnt} из ${a.length}</span></div><label class="search">${icon('search')}<input type="search" id="query" placeholder="№ 65, п. 5, с. 18 или тема" aria-label="Поиск по теме, номеру упражнения, пункту или странице" oninput="catalog(this.value)"></label></div>
+ let a=course(),n=P.last[G],t=lesson(n),cnt=a.filter(t=>transferStamp(t.n)).length,remaining=retry().length;
+ let jump=P.resume[G]||unitUrl(1);
+ render(`<div class="hero"><div><div class="eyebrow">Углублённый курс · Макарычев и др.</div><h1>Алгебра, ${G} класс</h1><p class="desc">${CH[G].length} глав &nbsp;·&nbsp; ${a.length} ${G===7?'модулей':G===8?'модуля':'модулей'} &nbsp;·&nbsp; ${year[G]} г.</p><div class="row">${go(jump,(!P.resume[G]?'Начать курс':'Продолжить')+icon('arrow'))}${remaining?go('review/'+G,'Повторить · '+remaining,'btn secondary'):go('diagnostic/'+G,'Диагностика','btn secondary')}</div></div>${artwork(G)}</div>
+ <div class="feature"><div class="row">${go('map/'+G,icon('book')+'Все темы · '+a.length,'btn small')}${go(journalUrl(),icon('chart')+'Отчёт по темам','link')}</div><div class="row">${go('studio/'+G,'Мастерская · '+math(book().title),'link')}</div></div>${unitDuePanel()}${duePanel()}
+ <div class="bar"><div class="row"><h2>Программа курса</h2><span class="tag num">Перенос · ${cnt} из ${a.length}</span></div><label class="search">${icon('search')}<input type="search" id="query" placeholder="№ 65, п. 5, с. 18 или тема" aria-label="Поиск по теме, номеру упражнения, пункту или странице" oninput="catalog(this.value)"></label></div>
  <div id="catalog"></div>`,'Программа курса');$('#query').value=P.query[G]||'';catalog($('#query').value)
 }
 function topic(t){
- let k=done(t.n);
- return go(read(t.n),`<span class="badge ${k===5?'ok':''}">${k===5?icon('check'):t.n}</span><span><b>${math(t.title)}</b><span class="sm">${caption(t)}${k?' &nbsp;·&nbsp; Решено '+k+' из 5':''}</span></span>${icon('chev')}`,'topic')
+ const n=t.n,s=unitStatus(n);
+ return `<div class="topicline">${go(unitUrl(n),`<span class="badge ${transferStamp(n)?'ok':''}">${n}</span><span><b>${math(t.title)}</b><span class="sm">${caption(t)}${s?' · '+esc(s):''}</span></span>${icon('chev')}`,'topic')}${go(read(n),'Правило','link')}</div>`
 }
 function clean(s){return String(s).toLowerCase().replace(/ё/g,'е').trim()}
 function catalog(raw){
@@ -65,7 +65,7 @@ function catalog(raw){
   if(point)items.sort((a,b)=>(b.n===+point[1])-(a.n===+point[1]));
   out.innerHTML=`<div class="panel"><div class="chTitle"><div class="row spread"><h3>${items.length?'Найдено тем — '+items.length:'Тема не найдена'}</h3>${act("clearSearch()","К главам","link")}</div><p class="sm">Уточни запрос, например «№ 65», «п. 5», «§ 3» или «с. 18». Для дополнительных упражнений выбери главу.</p></div>${items.map(topic).join('')}</div>`;return
  }
- let tabs=CH[G].map((s,i)=>go(home(i+1),`<span class="badge">${i+1}</span><span>${esc(s)}</span><span class="qty">${countDone(group(i+1))}/${group(i+1).length}</span>`,c===i+1?'selected':'')).join('');
+ let tabs=CH[G].map((s,i)=>go(home(i+1),`<span class="badge">${i+1}</span><span>${esc(s)}</span><span class="qty">${group(i+1).filter(t=>transferStamp(t.n)).length}/${group(i+1).length}</span>`,c===i+1?'selected':'')).join('');
  out.innerHTML=`<div class="layout"><div class="stack"><select class="mobile wide" onchange="location.hash=home(+this.value)" aria-label="Выбрать главу">${CH[G].map((s,i)=>`<option value="${i+1}" ${i+1===c?'selected':''}>${i+1}. ${esc(s)}</option>`).join('')}</select><nav class="panel chapters" aria-label="Главы курса">${tabs}</nav></div>
  <section class="panel"><div class="chTitle"><div class="row spread"><span class="eyebrow">Глава ${c}</span><span class="sm">Пункты ${rows[0].n}–${rows.at(-1).n}</span></div><h2>${CH[G][c-1]}</h2></div>${rows.map(topic).join('')}<div class="tools">${go('test/'+G+'/'+c,'Зачёт по главе','btn small') }${go('lab/'+G+'/'+c,icon('activity')+'Опыт','btn pale small')}${go('sheet/'+G+'/'+c+'/chapter',icon('print')+'Лист по главе','btn secondary small')}</div><div class="tools sm">Дополнительные упражнения в учебнике — с. ${extras[G][c-1]}.</div></section></div>`
 }
@@ -77,7 +77,7 @@ function topLesson(t,i=-1){
 }
 function learn(t){
  stepNo=0;
- render(topLesson(t)+`<div class="feature"><div class="row">${returnToSkill(t)}${go(linkTo(t.n,2),'Проверить себя','link')}${go(linkTo(t.n,5),'Выбрать первый ход','btn small')}${go(linkTo(t.n,6),'Сразу решу сам','btn secondary small')}${inside(t)?go('studio/'+G,'В мастерскую','link'):''}</div>${act("teacher()","Учителю · ссылка","link")}</div><div class="layout lesson"><div class="stack"><div class="rule stack tight"><span class="goal">Научишься ${math(t.goal)}</span><p class="prose">${math(t.rule)}</p></div><div class="panel pad stack"><div class="row spread"><div class="eyebrow">Разберём пример</div><span class="sm" id="stepNum"></span></div><p class="q">${math(t.ex[0])}</p><div id="steps" class="stack" aria-live="polite"></div><div class="row spread" id="stepBtns"></div></div><details class="mistake"><summary>В чём легко ошибиться</summary><p>${math(t.trap)}</p></details>${adjacent(t)}</div>${context(t)}</div>`,t.title);showStep(Math.min(t.ex.length-1,P.learn[G+'.'+t.n]||0))
+ render(topLesson(t)+`<div class="feature"><div class="row">${returnToSkill(t)}${go(unitUrl(t.n),icon("back")+"К модулю","btn small")}${go(linkTo(t.n,2),'Проверить себя','link')}${go(linkTo(t.n,5),'Выбрать первый ход','btn small')}${go(linkTo(t.n,6),'Сразу решу сам','btn secondary small')}${inside(t)?go('studio/'+G,'В мастерскую','link'):''}</div>${act("teacher()","Учителю · ссылка","link")}</div><div class="layout lesson"><div class="stack"><div class="rule stack tight"><span class="goal">Научишься ${math(t.goal)}</span><p class="prose">${math(t.rule)}</p></div><div class="panel pad stack"><div class="row spread"><div class="eyebrow">Разберём пример</div><span class="sm" id="stepNum"></span></div><p class="q">${math(t.ex[0])}</p><div id="steps" class="stack" aria-live="polite"></div><div class="row spread" id="stepBtns"></div></div><details class="mistake"><summary>В чём легко ошибиться</summary><p>${math(t.trap)}</p></details>${adjacent(t)}</div>${context(t)}</div>`,t.title);showStep(Math.min(t.ex.length-1,P.learn[G+'.'+t.n]||0))
 }
 function showStep(k){
  rememberStep(k);stepNo=k;let e=T.ex,m=e.length-1;
@@ -96,7 +96,7 @@ function modal(title,h){
 function about(){modal('О курсе',`<p>Три курса MathExam следуют нумерации углублённой линии Ю. Н. Макарычева, Н. Г. Миндюк, К. И. Нешкова и И. Е. Феоктистова. Издательство «Просвещение».</p>
  <ul><li>7 класс, 2018 г. — 49 пунктов.</li><li>8 класс, 2019 г. — 54 пункта.</li><li>9 класс, 2025 г. — 55 пунктов.</li></ul>
  <p>Показаны печатные страницы. Примеры и упражнения составлены специально для курса. Поиск по № ведёт к соответствующему пункту. Нумерация авторских заданий внутри урока своя. Дополнительные подборки в конце глав в указатель не входят. Для 9 класса границы пунктов 20 и 47 восстановлены по соседним разделам и ответам. В издании для сверки пропущены с. 114–115 и 268.</p>
- <h3>Как заниматься</h3><p>Найди тему, предложи первый шаг, открой разбор. В практике сначала реши задачу без подсказок. Если ошибёшься, вернись к ней через «Итоги». После главы пройди зачёт.</p><p>В каждой главе есть один опыт с подвижной моделью. Вход в него есть и из уроков. Домашнюю работу к любому пункту можно распечатать.</p>
+ <h3>Как заниматься</h3><p>Начни с двух коротких проб. Выбери действие или введи число. Решение можно записать в тетради. В практике сначала реши задачу без подсказок. Если ошибёшься, вернись к ней через «Итоги». После главы пройди зачёт.</p><p>В каждом пункте есть свой опыт и самостоятельные задачи. Кроме того, в каждой главе есть общая модель. Домашнюю работу к любому пункту можно распечатать.</p>
  <p class="sm">Результаты сохраняются на этом устройстве. После перемещения файла или очистки данных браузера они могут стать недоступны. Сделай резервную копию в меню профилей.</p>`)}
 function profiles(){
  modal('Профили',`<div class="stack tight profilelist">${db.profiles.map((p,i)=>act('switchProfile('+i+')',esc(p.name)+' '+(i===db.index?icon('check'):''),'btn '+(i===db.index?'pale':'secondary'))).join('')}</div>

@@ -13,7 +13,7 @@ function quizScreen(){
   render(`<div class="compact stack"><div class="eyebrow">${title}</div><h1>Верно ${count} из ${h}</h1>
    <p>Первые ответы сохранены. Разбор не меняет этот результат. Новая самостоятельная проверка — в каждом пункте.</p>
    <div class="row">${idx>=0?go(linkTo(...plan[idx]),'Исправить первую ошибку'):go(linkTo(plan[0][0],6),'В новую ситуацию')}${go(report(),'Итоги','link')}</div>
-   ${plan.map(([n,i],j)=>{let a=z.answers[j],q=lesson(n).tasks[i];return `<div class="panel pad stack tight"><b class="${a.ok?'good':'warm'}">${j+1}. ${a.ok?'Верно':a.skip?'Пропущено':'Нужно проверить'}${a.seen?' · уже встречалось':''}</b><p>${math(q[0])}</p><p class="sm">Твой ответ · ${math(a.val)}</p>${go(linkTo(n,i),a.ok?'Сверить решение':'Разобрать по шагам','link')}</div>`}).join('')}</div>`,title);
+   ${plan.map(([n,i],j)=>{let a=z.answers[j],q=lesson(n).tasks[i];return `<div class="panel pad stack tight"><b class="${a.ok?'good':'warm'}">${j+1}. ${a.ok?'Верно':a.skip?'Пропущено':'Нужно проверить'}${a.seen?' · уже встречалось':''}</b><p>${math(q[0])}</p><p class="sm">Твой ответ · ${math(a.val)}</p>${go(unitUrl(n),'Открыть модуль','btn pale small')} ${go(linkTo(n,i),a.ok?'Сверить решение':'Разобрать по шагам','link')}</div>`}).join('')}</div>`,title);
  }else{
   let [n,i]=plan[h],q=lesson(n).tasks[i];
   render(`<div class="compact stack"><div class="row spread"><h2>${title}</h2><span class="tag">${h+1} из ${plan.length}</span></div>${meter(h,plan.length)}<div class="panel pad stack"><h1 class="q">${math(q[0])}</h1>
@@ -36,8 +36,8 @@ function progress(){
  let a=records().filter(([,r])=>r.done||r.helps||r.errors||r.review||r.plan||r.cells[0].draft!=null||r.why||r.prediction||r.cells[0].start).sort((a,b)=>b[1].opened-a[1].opened),summary=a.map(([,r])=>r),scores=Object.entries(P.scores).filter(([k])=>+k.split('/')[1]===G);
  const count=fn=>summary.filter(fn).length;
  render(`<div class="compact stack"><div class="row spread"><h1>Итоги · ${G} класс</h1>${act('window.print()',icon('print')+'Печать','btn secondary small')}</div><p>${esc(P.name)} · ${countDone(course())} из ${size[G]} пунктов пройдено. В каждом пять основных заданий.</p>
- <div class="report">${[['С помощью',r=>r.helps||r.shown],['Самостоятельно',r=>r.solo],['Новая ситуация',r=>r.transfer],['Через 2–3 дня',r=>r.delayed]].map(([l,fn])=>'<div><b>'+count(fn)+'</b><p>'+l+'</p></div>').join('')}</div>
- <p class="sm">Считаем первые верные ответы на всех шагах без раскрытия решения, подсказок и исправлений. Новая ситуация и проверка через 48–72 часа входят в число самостоятельных. Рассуждение читает преподаватель. Эти числа не подтверждают доказательство.</p>
+ <div class="rule stack tight noprint"><h3>Результаты по темам</h3><div class="row">${go(journalUrl(),'Отчёт по всем темам','btn small')}${go('map/'+G,'Карта класса','link')}</div></div>${unitDuePanel()}<h2>Дополнительная практика</h2><div class="report">${[['С помощью',r=>r.helps||r.shown],['Самостоятельно',r=>r.solo],['Новая ситуация',r=>r.transfer],['Через 2–3 дня',r=>r.delayed]].map(([l,fn])=>'<div><b>'+count(fn)+'</b><p>'+l+'</p></div>').join('')}</div>
+ <p class="sm">Считаем первые верные ответы на всех шагах без раскрытия решения, подсказок и исправлений. Новая ситуация и проверка через 48–72 часа входят в число самостоятельных. Обоснование обсуждается устно. Эти числа не подтверждают доказательство.</p>
  <div class="feature noprint"><div><div class="eyebrow">Модуль · 5 навыков</div><h2>${math(book().title)}</h2></div>${go('evidence/'+G,'Отчёт по модулю','btn small')}</div>
  ${duePanel()}<div class="row noprint">${retry().length?go(gotoKey(retry()[0][0]),'Исправить · '+retry().length):''}${go('diagnostic/'+G,'Диагностика','btn secondary small')}${go(home(chap),'Программа','link')}${act('backup()','Скачать профиль','link')}</div>
  ${scores.map(([k,z])=>go(k,(k.startsWith('test')?'Глава '+k.split('/')[2]:'Диагностика')+' · верно '+z.answers.filter(a=>a.ok).length+' из '+z.answers.length+' данных ответов','link')).join('')}
@@ -47,9 +47,9 @@ function progress(){
  return `<article class="panel pad stack tight reviewitem"><div class="row spread">${go(gotoKey(k),labelKey(k),'link')}<b class="${r.solo?'good':'warm'}">${level(r)}</b></div><p>${math(q)}</p>
  <p class="sm">${date(r.opened)}${r.when?' → '+date(r.when):''} · ${r.at} верных шагов. ${trace(r)}${r.transfer?'Перенос · ответы с первого раза. ':''}${r.delayed?'Повторение в срок · ответы с первого раза. ':''}</p>
  ${r.plan?'<p><b>До разбора</b> · '+esc(r.plan)+'</p>':''}
- ${r.cells.map((c,j)=>c.first==null?'':`<p class="sm">${j+1}. ${math(c.first)}${c.errors?' · ошибок '+c.errors+(c.ok?' → '+math(c.val):''):''}${c.tier?' · подсказка '+c.tier:''}${c.line?' · последняя строка «'+esc(c.line)+'»':''}${c.firstStart?' · '+esc(c.firstStart):''}</p>`).join('')}
+ ${r.cells.map((c,j)=>c.first==null?'':`<p class="sm">${j+1}. ${math(c.first)}${c.errors?' · ошибок '+c.errors+(c.ok?' → '+math(c.val):''):''}${c.tier?' · подсказка '+c.tier:''}${c.line?' · этап «'+esc(c.line)+'»':''}${c.firstStart?' · '+esc(c.firstStart):''}</p>`).join('')}
  ${r.prediction?'<p>Прогноз · '+esc(r.prediction)+'<br>Наблюдение · '+esc(r.compare||'пока нет')+'</p>':''}${r.why?'<p>Объяснение · '+esc(r.why)+'</p>':''}
- <p class="good">${!r.done?'Продолжить с шага '+Math.min(r.at+1,n==='m'?book().make(+s).steps.length:1)+'.':r.delayed?'Сверьте первый ход и вывод. Попросите привести контрпример.':r.transfer?'Попросите объяснить выбор способа. Затем дайте задачу через 2–3 дня.':r.solo?'Измените одно условие и спросите, сохранится ли способ.':'Предложите другое условие без опор. Вернитесь к первому затруднению.'}</p></article>`}).join('')}</div>`,'Итоги')
+ <p class="good">${!r.done?'Продолжить с шага '+Math.min(r.at+1,n==='m'?book().make(+s).steps.length:1)+'.':r.delayed?'Попросите объяснить выбор действия и назвать контрпример.':r.transfer?'Попросите объяснить выбор способа. Затем дайте задачу через 2–3 дня.':r.solo?'Измените одно условие и спросите, сохранится ли способ.':'Предложите другое условие без опор. Вернитесь к первому затруднению.'}</p></article>`}).join('')}</div>`,'Итоги')
 }
 function sheet(n,kind,keys=false){
  let single=kind==='lesson',t=single?lesson(n):group(n)[0],c=t.ch,qs=single?[5,0,1,3].map(i=>t.tasks[i]):PAPERS[G][c].map(([p,q,s])=>[q,null,'',s]);
@@ -71,14 +71,20 @@ function foundationKey(g,n){
 }
 function route(){
  if($('#modal').open)$('#modal').close();
- window.speechSynthesis?.cancel();A=null;quiz=null;pathView=null;
+ window.speechSynthesis?.cancel();A=null;quiz=null;pathView=null;U=null;
  const [v,g,numstr,sub]=location.hash.slice(1).split('/'),n=+numstr||1;
  G=[7,8,9].includes(+g)?+g:7;view=v||'course';
  chap=(['lesson','practice'].includes(view)||view==='sheet'&&sub==='lesson')?lesson(n)?.ch||1:CH[G][n-1]?n:1;
  if(['progress','diagnostic','review'].includes(v))chap=lesson(P.last[G])?.ch||1;
  if(['master','studio','skill','check','evidence','paper'].includes(v))chap=lesson(book().start).ch;
  if(v==='chapter')P.query[G]='';
+ if(['unit','work','cards','journal'].includes(v)&&numstr)chap=lesson(n)?.ch||1;
  shell();warning();T=lesson(n);
+ if(v==='map'){unitMap();return}
+ if(v==='journal'){if(numstr&&T)unitReport(T);else unitJournal();return}
+ if(T&&v==='cards'){unitPaper(T);return}
+ if(T&&v==='unit'){unitHome(T);return}
+ if(T&&v==='work'&&Object.hasOwn(unitSteps,sub)){visitWork(T,sub);return}
  if(v==='master'&&Number.isInteger(+numstr)&&+numstr>=0&&+numstr<80){begin(true,'m',+numstr);return}
  if(v==='paper'){paperCheck(false);return}
  if(v==='studio'){moduleHome();return}
@@ -118,6 +124,7 @@ function profileCopy(obj){
   let steps=n==='m'?PILOTS[g].make(+i).steps:[{ans:DATA[g][n-1].tasks[i][1]}];
   check(num(r.at)&&r.at<=steps.length&&Array.isArray(r.cells)&&r.cells.length===r.at+1&&num(r.opened)&&num(r.errors)&&num(r.helps)&&(!r.done||r.at===steps.length&&num(r.when)));
   if(r.value!=null)check(Number.isFinite(r.value));
+  if(r.predOrder)check(Array.isArray(r.predOrder)&&r.predOrder.length===3&&[0,1,2].every(j=>r.predOrder.includes(j)));
   if(r.used)check(Array.isArray(r.used)&&r.used.every(str));
   for(let f of ['plan','why','prediction','compare'])if(r[f]!=null)check(str(r[f]));
   r.cells.forEach(validateCell);
@@ -139,7 +146,10 @@ function profileCopy(obj){
   z.answers.forEach((a,j)=>{let b=(v==='test'?DATA[g].filter(t=>t.ch===+c)[j]:DATA[g].find(t=>t.ch===j+1)).tasks[v==='test'?4:2][1];a.ok=!a.skip&&(Array.isArray(b)?b[0]===a.val:same(b,a.val))});
   u.scores[k]=z
  }
- if(obj.version===2)importTrail(p,u,check);
+ if(obj.version===2){importTrail(p,u,check);importUnits(p,u,check)}
+ for(let g of [7,8,9]){
+  let s=p.resume?.[g];if(typeof s==='string'&&s.startsWith('unit/'+g+'/')&&/^unit\/[789]\/\d{1,2}$/.test(s)&&DATA[g][s.split('/')[2]-1])u.resume[g]=s
+ }
  return u
 }
 async function restore(el){
