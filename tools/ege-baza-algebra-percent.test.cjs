@@ -79,6 +79,14 @@ for(const [model,rules] of Object.entries(modelRules)){
   assert(answer,task.q+' — '+task.a);
   assert(Math.abs(answer.n/answer.d-expected)<1e-8,task.q+' — ожидается '+expected+', записано '+task.a);
   assert.match(task.hint,hint,task.q+' — '+task.hint);
+  const {check,cases}=task.feedback;
+  assert(check.length>24 && check!==task.hint && check!==task.why,task.q);
+  assert(cases.length>=2,task.q+' requires distinct mathematical cues');
+  assert.equal(new Set(cases.map(([x])=>x.toFixed(7))).size,cases.length,task.q);
+  for(const [x,cue] of cases){
+   assert(Number.isFinite(x) && Math.abs(x-expected)>1e-8,task.q);
+   assert(cue.length>20 && cue!==task.why && !/undefined|NaN|Infinity/.test(cue),task.q);
+  }
   if(round<2){
    assert.equal(wording,rules[0][0],model+' warm-up');
    assert.deepEqual(values,warmupQuantities[model][round],task.q);
