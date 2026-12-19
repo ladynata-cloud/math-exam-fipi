@@ -3405,7 +3405,36 @@ function finalTraps(t){
 }
 
 /* --- проверка финального ответа в марафоне --- */
-function checkFinal(t, raw){
+// Only suggest a possible operation if it would make this input a root.
+// Use exact coefficients on both sides, including brackets on the right.
+function bracketCue(t,v){
+  const L=evalTermsABC(t.p.Lt),R=evalTermsABC(t.p.Rt);
+  const k=fsub(L.B,R.B),m=fsub(R.C,L.C);
+  const fits=(b,c)=>!fzero(b)&&feq(fmul(b,v),c);
+  const factor=f=>fcmp(f,F0)<0?'('+numHTML(f)+')':numHTML(f);
+  for(const [terms,sign] of [[t.p.Lt,F1],[t.p.Rt,F(-1)]]){
+    for(const {br} of terms){
+      if(!br)continue;
+      const inner=evalTermsABC(br.inner);
+      const b=fmul(br.k,inner.B),c=fmul(br.k,inner.C);
+      const product=numHTML(br.k)+' · '+factor(inner.C);
+      const changeC=wrong=>fits(k,fadd(m,fmul(sign,fsub(c,wrong))));
+      const changeB=wrong=>fits(fadd(k,fmul(sign,fsub(wrong,b))),m);
+      if(changeC(fneg(c)))return 'Проверь знак произведения '+product+'. Какой знак получит число при раскрытии скобок?';
+      if(changeC(inner.C))return 'Возможно, множитель попал только к <i>x</i>. Проверь и второе произведение '+product+'.';
+      if(changeB(fneg(b))||changeB(inner.B))return 'Проверь множитель перед скобкой ('+renderTerms(br.inner)+'). Умножь на '+factor(br.k)+' и слагаемое с <i>x</i>, и число.';
+    }
+  }
+  if(fits(k,fadd(R.C,L.C)))return 'После раскрытия скобок слева к слагаемому с <i>x</i> прибавляется '+factor(L.C)+'. Вычти это число из обеих частей. Что останется справа?';
+  if(fits(fadd(L.B,R.B),m))return 'Справа есть '+linHTML(R.B,F0)+'. Вычти это слагаемое из обеих частей. Как изменится коэффициент слева?';
+  return 'Умножь каждое слагаемое в скобках на множитель перед ними. Собери отдельно слагаемые с <i>x</i> и числа. По кнопке «Хочешь подсказку?» можно проверить каждый шаг.';
+}
+function bracketCheck(t,v){
+  if(v.n.toString().length>20||v.d.toString().length>20)return 'Проверь подстановкой, совпадают ли обе части исходного уравнения.';
+  const left=evalTermsAt(t.p.Lt,v),right=evalTermsAt(t.p.Rt,v);
+  return 'Подставим <i>x</i> = '+numHTML(v)+' в исходное уравнение. Слева получится '+numHTML(left)+', справа '+numHTML(right)+'. Значения различаются.';
+}
+function checkFinal(t, raw, repeated=false){
   const key=taskKey(t);
   const v=parseNum(raw);
   if(v===null)return {ok:false,need:true,msg:'Не разобрала ответ. Пиши число: например 1,5 или −2 или 3/2.'};
@@ -3415,7 +3444,9 @@ function checkFinal(t, raw){
     return {ok:true, msg};
   }
   const trap=finalTraps(t).find(o=>feq(o.v,v));
-  if(trap)return {ok:false,msg:trap.m,trap:true};
+  const check=t.fam==='LB'&&repeated?bracketCheck(t,v)+' ':'';
+  if(trap)return {ok:false,msg:check+trap.m,trap:true};
+  if(t.fam==='LB')return {ok:false,msg:check+bracketCue(t,v)};
   return {ok:false,msg:'Пока не сходится. Открой «Хочешь подсказку?» и попробуй решить по шагам.'};
 }
 
@@ -3573,9 +3604,11 @@ function renderGenTask(item, card){
     helpHost.querySelectorAll('.step').forEach(step=>step.dispatchEvent(new Event('task9complete')));
   }
   hooks.onComplete=(...args)=>{finish(...args);seal();};
+  let wrongAnswer=false;
   function checkAnswer(){
     if(hooks.isComplete())return;
-    const result=checkFinal(task,getRaw(a));
+    const result=checkFinal(task,getRaw(a),wrongAnswer);
+    if(!result.ok&&!result.need)wrongAnswer=true;
     if(result.ok){hooks.onComplete();feedback.className='fb good generated-feedback';feedback.textContent=hooks.wasShown()?'Верно. Были показанные шаги — задача в счёт решённых не идёт.':'✓ Верно';}
     else{feedback.className='fb bad generated-feedback';feedback.innerHTML=result.msg;if(!result.need)hooks.onMiss();}
   }
@@ -3749,7 +3782,8 @@ function makeMaraCard(t, onProgress){
   function miss(){ if(!st.verdict&&!st.shown){ st.verdict='miss'; CP.mlog(t.fam,false); } }
   function doCheck(){
     if(a._input.readOnly)return;
-    const res=checkFinal(t, getRaw(a));
+    const res=checkFinal(t, getRaw(a),st.wrongAnswer);
+    if(!res.ok&&!res.need)st.wrongAnswer=true;
     if(res.ok){ a._input.readOnly=true;bCheck.disabled=true;fb.className='fb good'; fb.innerHTML=(res.msg?res.msg+' ':'')+'✓ верно'; markSolved(); }
     else { fb.className='fb bad'; fb.innerHTML=res.msg; if(!res.need)miss(); }
   }
