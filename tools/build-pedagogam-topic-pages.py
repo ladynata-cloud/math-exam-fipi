@@ -5,6 +5,7 @@ import argparse
 import html
 import importlib.util
 import json
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = 'https://mathexam.space'
@@ -31,10 +32,21 @@ def bullets(items):
     return '<ul>' + ''.join('<li>' + esc(x) + '</li>' for x in items) + '</ul>'
 
 
+def preview_text(value):
+    """Typeset the numeric and radian fractions used in the examples."""
+    def fraction(m):
+        coefficient, pi, denominator = m.groups()
+        top = (f'<mn>{coefficient}</mn>' if coefficient else '') + ('<mi>π</mi>' if pi else '')
+        return (f'<math displaystyle="true"><mfrac><mrow>{top}</mrow>'
+                f'<mn>{denominator}</mn></mfrac></math>')
+    return re.sub(r'(?<!\w)(?=[0-9π])([0-9]*)(π?)/([0-9]+)', fraction, esc(value))
+
+
 def render(c, p, all_content):
     builder = catalog_builder()
     numbering = builder.read_numbering()
     base = '/pedagogam/raboty/' + p['id'] + '/'
+    compact = '/pedagogam/compact/' + p['id'] + '/'
     title = c['heading'] + ' | MathExam'
     short_heading = c['heading'].split(':')[0]
     if str(c['grade']) not in short_heading:
@@ -46,12 +58,14 @@ def render(c, p, all_content):
          'inLanguage': 'ru', 'isAccessibleForFree': True, 'educationalLevel': str(c['grade']) + ' класс',
          'learningResourceType': ['Самостоятельная работа', 'Контрольная работа'],
          'author': {'@type': 'Organization', 'name': 'MathExam', 'url': ORIGIN + '/'},
-         'hasPart': [{'@type': 'DigitalDocument', 'name': label, 'url': ORIGIN + base + name,
-                      'encodingFormat': 'application/pdf'} for name, label in (
-             ('samostoyatelnaya.pdf', 'Самостоятельная: задания'),
-             ('samostoyatelnaya-otvety.pdf', 'Самостоятельная: ответы, решения, критерии'),
-             ('kontrolnaya.pdf', 'Контрольная: задания'),
-             ('kontrolnaya-otvety.pdf', 'Контрольная: ответы, решения, критерии'))]},
+         'hasPart': [{'@type': 'DigitalDocument', 'name': label, 'url': ORIGIN + path,
+                      'encodingFormat': 'application/pdf'} for path, label in (
+             (base + 'samostoyatelnaya.pdf', 'Самостоятельная с местом для решения'),
+             (compact + 'samostoyatelnaya.pdf', 'Самостоятельная для работы в тетради'),
+             (base + 'samostoyatelnaya-otvety.pdf', 'Самостоятельная: ответы, решения, критерии'),
+             (base + 'kontrolnaya.pdf', 'Контрольная с местом для решения'),
+             (compact + 'kontrolnaya.pdf', 'Контрольная для работы в тетради'),
+             (base + 'kontrolnaya-otvety.pdf', 'Контрольная: ответы, решения, критерии'))]},
         {'@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': i, 'name': label, 'item': ORIGIN + url}
             for i, (label, url) in enumerate([
@@ -60,19 +74,18 @@ def render(c, p, all_content):
     roots = p['id'] == 'alg-roots'
     if roots:
         import teacher_roots
-    lead = esc(c.get('lead', 'Самостоятельная и контрольная: 4 базовых варианта, отдельные ответы и решения.'))
+    lead = esc(c.get('lead', 'В каждой работе четыре варианта. Задания в обоих форматах одинаковые. Ответы и решения можно скачать отдельно.'))
     timing = '' if roots else 'около '
-    grading = esc(c.get('grading', 'Самостоятельная: 1 + 1 + 2 + 2 = 6 баллов. Контрольная: 5 заданий по 2 балла = 10 баллов. Подробные критерии и предлагаемая шкала отметок находятся в файлах с решениями. Время ориентировочное; его можно изменить с учётом класса.'))
+    grading = esc(c.get('grading', 'За первые два задания самостоятельной даётся по 1 баллу, за следующие два — по 2. Максимум за работу — 6 баллов. В контрольной пять заданий по 2 балла, всего 10. Критерии оценивания приведены в файлах с решениями. Время можно изменить с учётом подготовки класса.'))
     extra_css = '<link rel="stylesheet" href="roots.css">\n' if roots else ''
     examples_link = '<a href="#examples">Посмотреть варианты</a>' if roots else ''
     cards = []
     for kind, name, file in [('sr', 'Самостоятельная работа', 'samostoyatelnaya'), ('kr', 'Контрольная работа', 'kontrolnaya')]:
         tasks = p['variants'][0][kind]
         heading, label = builder.work_heading(numbering, p['id'] + ':' + kind, c['grade'])
-        note = 'Все 4 варианта в одном PDF. Один вариант — одна страница A4.'
+        note = 'Компактный лист разрежьте пополам. Ученики записывают решения в тетради.'
         sample = ''
         if roots:
-            note = ('Пишите на листе или в тетради.' if kind == 'sr' else 'Для решений понадобится тетрадь.')
             item = p['variants'][0][kind][0 if kind == 'sr' else 1]
             example = item['q'].split('а) ')[1].split('$\\qquad$')[0]
             prompt = 'Вычислите' if kind == 'sr' else 'Упростите'
@@ -80,12 +93,15 @@ def render(c, p, all_content):
         cards.append(f'''<section class="download-card work" aria-labelledby="{kind}" data-work-id="{p['id']}:{kind}">
 <p class="eyebrow">{len(tasks)} {'задания' if len(tasks) == 4 else 'заданий'} · {sum(t['points'] for t in tasks)} баллов · {timing}{p[kind + '_minutes']} минут</p>
 <h2 id="{kind}" class="work-heading">{heading}</h2><p class="work-number-label">{label}</p>{sample}
-<button type="button" class="button" data-numbered-source="{base}{file}.pdf" data-numbered-role="student" disabled>Скачать задания PDF</button>
+<div class="print-pair">
+<button type="button" data-numbered-source="{base}{file}.pdf" data-numbered-role="student" disabled>С местом для решения <span>PDF · 1 вариант на листе</span></button>
+<button type="button" data-compact-source="{compact}{file}.pdf" data-numbered-role="compact" disabled>Компактно <span>PDF · 2 варианта на листе</span></button>
+</div>
 <button type="button" class="answer-link numbering-answer" data-numbered-source="{base}{file}-otvety.pdf" data-numbered-role="teacher" disabled>Ответы, решения и критерии PDF</button>
 <p class="small">{note}</p><details><summary>Когда выбрать эту работу</summary><p>{esc(c[kind + '_use'])}</p></details></section>''')
     preview_section = ''
     if not roots:
-        previews = ''.join(f'<li><p>{esc(t["q"])}</p><details><summary>Посмотреть решение</summary><p>{esc(t["solution"])}</p><p><strong>Ответ:</strong> {esc(t["a"])}</p></details></li>' for t in p['variants'][0]['sr'][:2])
+        previews = ''.join(f'<li><p>{preview_text(t["q"])}</p><details><summary>Посмотреть решение</summary><p>{preview_text(t["solution"])}</p><p><strong>Ответ:</strong> {preview_text(t["a"])}</p></details></li>' for t in p['variants'][0]['sr'][:2])
         preview_section = f'<section class="section"><h2>Посмотрите задания перед скачиванием</h2><p>Первые два задания самостоятельной, вариант 1. Полная работа с местом для решения — в PDF.</p><ol class="examples">{previews}</ol></section>'
     full_preview = teacher_roots.examples(p) + '\n' if roots else ''
     trainers = ''.join(f'<li><a href="{esc(t["url"], quote=True)}">{esc(t["label"])}</a><p>{esc(t["reason"])}</p></li>' for t in c['trainers'])
@@ -116,9 +132,9 @@ def render(c, p, all_content):
 <h1 data-numbered-title>{display_heading}</h1><p class="lead">{lead}</p>
 <nav class="jump-links" aria-label="{jump_label}">{student_entry}{examples_link}<a href="#sr">Самостоятельная</a><a href="#kr">Контрольная</a><a href="#practice">Тренажёры</a></nav></section>
 <div class="download-grid">{''.join(cards)}</div>
-<p class="archive"><button type="button" class="numbering-answer" data-numbered-source="{base}komplekt.zip" data-numbered-pack="{p['id']}" disabled>Скачать весь комплект ZIP</button> · 4 PDF: два вида работ и два файла с решениями.</p>
+<p class="archive"><button type="button" class="numbering-answer" data-numbered-source="{base}komplekt.zip" data-numbered-pack="{p['id']}" disabled>Скачать комплект ZIP</button> · Самостоятельная и контрольная с местом для решения и два файла с ответами.</p>
 <p class="small" id="numbering-topic-note">Номера общей подборки {c['grade']} класса.</p><p class="small"><a data-numbering-return href="/pedagogam/raboty/?grade={c['grade']}#{p['id']}">Выбрать свой учебник и его нумерацию</a>.</p>
-<noscript><p>Для скачивания с номером включите JavaScript. Кнопки скачивания пока недоступны.</p></noscript>
+<noscript><style>[data-numbered-role],.archive,#numbering-download-status{{display:none}}</style><p>Для скачивания с номером включите JavaScript. <a href="/pedagogam/raboty/#{p['id']}">Скачать оба формата без номера в каталоге</a>.</p></noscript>
 {full_preview}<section class="section"><h2>Что проверяет работа</h2><p>{esc(c['intro'])}</p>{bullets(c['skills'])}
 <h3>Что нужно знать перед проверкой</h3>{bullets(c['prerequisites'])}</section>
 <section class="section"><h2>Место в школьной программе</h2><p>{esc(c['curriculum'])}</p>

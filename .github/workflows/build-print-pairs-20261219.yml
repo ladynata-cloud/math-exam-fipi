@@ -1,0 +1,47 @@
+name: Assemble reviewed school print pairs
+on:
+  push:
+    branches: ['codex/teacher-print-pairs-20261219']
+    paths: ['.github/workflows/build-print-pairs-20261219.yml']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    if: github.repository == 'ladynata-cloud/math-exam-fipi' && github.ref == 'refs/heads/codex/teacher-print-pairs-20261219'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Build PDF pairs and archives, retaining the six already typeset XeLaTeX sheets
+        run: |
+          python3 -m pip install sympy==1.14.0 PyMuPDF==1.26.6 reportlab==4.4.9
+          python3 - <<'PY'
+          import sys,runpy
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          import teacher_roots
+          names={'sr':'samostoyatelnaya','kr':'kontrolnaya'}
+          def reuse(p,k,teacher):
+              assert p['id']=='alg-roots'
+              return (Path('pedagogam/raboty/alg-roots')/(names[k]+('-otvety' if teacher else '')+'.pdf')).read_bytes()
+          def small(p,k):
+              assert p['id']=='alg-roots'
+              return (Path('pedagogam/compact/alg-roots')/(names[k]+'.pdf')).read_bytes()
+          teacher_roots.render=reuse
+          teacher_roots.render_compact=small
+          runpy.run_path('tools/build-pedagogam-textbook-pdfs.py',run_name='__main__')
+          PY
+          python3 tools/build-pedagogam-topic-pages.py
+      - name: Verify print layout and working files
+        run: |
+          python3 tools/teacher_print_check.py
+          python3 tools/build-pedagogam-topic-pages.py --check
+          python3 tools/build-school-print-practice.py --check
+          python3 tools/teacher-work-numbering.py --check --baseline-ref HEAD
+          git diff --check
+      - name: Save only published teaching assets in the task branch
+        run: |
+          git add -- pedagogam/compact pedagogam/raboty
+          git diff --cached --stat | tail -4
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Выпустить 294 пары ученических работ, решения и архивы'
+          git push origin HEAD:refs/heads/codex/teacher-print-pairs-20261219

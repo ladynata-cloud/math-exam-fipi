@@ -79,7 +79,7 @@ def main():
     assert packs == builder.load_packs(), 'Bank is stale: rebuild from modules and textbook coverage'
     assert (OUT/'index.html').read_text() == builder.page_html(packs), 'Catalog is stale: rebuild HTML'
     by_id = {p['id']: p for p in packs}
-    normalize = lambda value: re.sub(r'\s+', '', re.sub(r'\^([23456789])\b', r'\1', value))
+    normalize = lambda value: re.sub(r'\s+', '', value)
     manifest = json.loads((OUT/'manifest.json').read_text())
     assert len({p['id'] for p in packs}) == len(packs)
     assert {p['id'] for p in packs} == {p['id'] for p in manifest}
@@ -195,6 +195,8 @@ def main():
         for item in manifest:
             for f in item['files']:
                 assert z.read(f['path'])==(OUT/f['path']).read_bytes()
+    from teacher_print_check import check_pairs
+    check_pairs(packs)
     print('TEACHER_TEXTBOOK_PDFS_OK ' + json.dumps(dict(counts),ensure_ascii=False))
     print(f'Unique question texts: {len(seen_questions)}. Reading review required for {len(manual)} claims.')
 

@@ -34,7 +34,31 @@
     \vtop{\hsize=43bp\raggedleft\leavevmode\sffamily\face{8.7}{12}\color{green}#2 балла\par}}}
 \newcommand\pair[2]{\par\vskip 6bp
   \hbox to \linewidth{\makebox[.51\linewidth][l]{#1}#2\hfill}}
-\newcommand\writeline{\vskip 18bp\hbox to \linewidth{\hskip 33bp\color{hair}\leaders\hrule height .3bp\hfill}}
+\newcommand\inlinerow[3]{\hbox to \linewidth{%
+  \makebox[.31\linewidth][l]{#1}\makebox[.36\linewidth][l]{#2}#3\hfill}}
+% The page margins are 21bp at the top and 25bp at the bottom.
+% Use the same margins on both halves, with the cut at exactly half A4.
+\newlength\halfheight
+\setlength\halfheight{\dimexpr\paperheight/2-46bp\relax}
+\newcommand\cutpage[2]{\vbox to \textheight{%
+  #1\nointerlineskip\vskip 24.8bp
+  \hbox to \linewidth{\color{hair}\leaders\hbox{\rule{3bp}{.4bp}\hskip 3bp}\hfill}%
+  \nointerlineskip\vskip 20.8bp #2}}
+% Only the first 47bp of each half are replaced by the number overlay.
+\newcommand\compacthead[5]{%
+  \vbox to 29bp{\sffamily\bfseries\color{green}\vfil
+    \hbox to \linewidth{\face{13}{16}#1\enspace·\enspace Вариант #2\hfill\face{9}{12}MathExam}%
+    \vfil}%
+  \barline{green}{1}
+  \vskip 5bp
+  \hbox to \linewidth{{\face{17}{20}\bfseries Квадратные корни}\hfill
+    {\sffamily\bfseries\face{9}{11}\color{green}8 класс\enspace·\enspace #3}}
+  \vskip 4bp
+  \hbox to \linewidth{\sffamily\color{muted}\face{9}{11}%
+    Покажите ход решения. Работайте без калькулятора.\hfill #4\quad Максимум #5 баллов}
+  \vskip 6bp\barline{hair}{.45}}
+\newcommand\writeline{\nointerlineskip\vskip 19.7bp
+  \hbox to \linewidth{\hskip 33bp\color{hair}\leaders\hrule height .3bp\hfill}}
 \newcommand\solution[4]{%
   \hbox to \linewidth{\vtop{\hsize=29bp\leavevmode\color{green}\sffamily\bfseries\face{12}{15}#1.}\hfil
     \vtop{\hsize=476bp\linewidth=\hsize\raggedright
