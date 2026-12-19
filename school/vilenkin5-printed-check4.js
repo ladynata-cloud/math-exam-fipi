@@ -51,7 +51,17 @@
       word('5б. Есть ли общая точка у лучей AB и PO?',false,'Луч PO идёт от P вверх и не содержит T.','Из P через O движутся от горизонтальной прямой, а не к ней.'),
       question('6. Проведи через R прямую так, чтобы она встретила обе исходные прямые в одной и той же точке. Назови проведённую прямую двумя буквами.', 'RT','Используй точку R и точку встречи двух исходных прямых.','line'),
       ...tests.map(([text,truth,hint],i)=>word('7'+('абвг'[i])+'. '+text,truth,hint,hint))];
-    return {prefix:'Печатная проверочная из семи заданий. ',prompt:'Какие из четырёх последних утверждений верны? Введи их номера от 1 до 4 через точку с запятой.',inputPrompt:'Номера верных утверждений',answer:tests.flatMap((t,i)=>t[1]?[i+1]:[]),answerFormat:'unordered',steps,errors:[],data:{fig124:marks},table:{caption:'Что исследуем на рисунке',headers:['№','Объекты'],rows:[[1,'Дополнительный луч'],[2,'Состав прямой и точки вне неё'],[3,'Два луча из P'],[4,'Прямые BC и MO'],[5,'Две пары лучей'],[6,'Своя прямая через R'],[7,'Четыре утверждения']]},conditionKey:[crossX,a,b,c,dx,dy].join('/')};
+    // The original prefix and prompt are part of saved attempt fingerprints.
+    // Use the display text for a generated drawing even when the answer is unchanged.
+    const variantPrompt=seed===0?null:'Авторский вариант MathExam по рисунку 1.24. Точки расположены иначе. На какие вопросы ответишь «да»? Введи их номера через точку с запятой.';
+    const hints=variantPrompt?[
+      'Продли прямые AB и OM до пересечения. Какая буква стоит в точке встречи?',
+      'Начни в A и двигайся через B. Встретишь ли ты точку T? Проверь то же для луча из O через M.'
+    ]:undefined;
+    const table=variantPrompt
+      ? {caption:'Проверь по новому чертежу',headers:['№','Вопрос'],rows:tests.map(([text],i)=>[i+1,text])}
+      : {caption:'Что исследуем на рисунке',headers:['№','Объекты'],rows:[[1,'Дополнительный луч'],[2,'Состав прямой и точки вне неё'],[3,'Два луча из P'],[4,'Прямые BC и MO'],[5,'Две пары лучей'],[6,'Своя прямая через R'],[7,'Четыре утверждения']]};
+    return {prefix:'Печатная проверочная из семи заданий. ',prompt:'Какие из четырёх последних утверждений верны? Введи их номера от 1 до 4 через точку с запятой.',variantPrompt,hints,inputPrompt:variantPrompt?'Номера вопросов с ответом «да»':'Номера верных утверждений',answer:tests.flatMap((t,i)=>t[1]?[i+1]:[]),answerFormat:'unordered',steps,errors:[],data:{fig124:marks},table,conditionKey:[crossX,a,b,c,dx,dy].join('/')};
   }
   function svg(d,scope=0,extra=0){
     const p=d.points,line=(a,b,c,w,dash='')=>'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+c+'" stroke-width="'+w+'" '+dash+'/>';
@@ -59,7 +69,8 @@
     if(scope){const t=p.T;body+=line([t[0]-d.dx,t[1]+d.dy],[t[0]+6*d.dx,t[1]-6*d.dy],'#66507e',1.4,'stroke-dasharray="4 3"');}
     const options=[null,'T','M','A','Q'];if(extra){const r=p.R,q=p[options[extra]],vx=q[0]-r[0],vy=q[1]-r[1];body+=line([r[0]-vx*4,r[1]-vy*4],[r[0]+vx*4,r[1]+vy*4],'#2a766e',1.6,'stroke-dasharray="4 2"');}
     for(const [n,[x,y]] of Object.entries(p)){const h='BATC'.includes(n);body+='<circle cx="'+x+'" cy="'+y+'" r="2.8" fill="#293833"/><text x="'+(x+(h?0:5))+'" y="'+(y+(h?15:-4))+'" text-anchor="'+(h?'middle':'start')+'" style="font:bold 12px sans-serif;paint-order:stroke;stroke:white;stroke-width:2px">'+n+'</text>';}
-    return '<svg role="img" viewBox="0 0 260 154" aria-label="Точки B, A, T, C на горизонтальной прямой, T, M, P, N, O, F на наклонной. R и Q отдельно.">'+body+'</svg>';
+    const horizontal=d.abHasT?'B, T, A, C':'B, A, T, C';
+    return '<svg role="img" viewBox="0 0 260 154" aria-label="На горизонтальной прямой слева направо '+horizontal+'. На наклонной снизу вверх T, M, P, N, O, F. R и Q отдельно.">'+body+'</svg>';
   }
   function explore(l,s,t){
     const d=t.data.fig124,pair=['AB и прямая OM','прямая AB и луч OM','прямые AB и OM','лучи AB и OM','лучи AB и PM','лучи AB и PO'][s.pair];
