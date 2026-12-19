@@ -2278,10 +2278,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "school/makarychev7/index.html": {
-      "beforeSha256": "f8abc876250391635a6552ebc8b1039069fe27a5adc10c5f145cbe6cb0b3f480",
-      "afterSha256": "ded2bde3dce14150ea91ab6d7778dd1ecd7228f390e3a67a691244865a85fa8a",
+      "beforeSha256": "ac534af33517258a1c708364cc87e1f2360a2c2e66dae8d1ffa0e0516670ba4b",
+      "afterSha256": "e793b740dd64a901e8f7d64f90d252d536755a7fc1bf820144ef0e850cb27fab",
       "placement": "before-head-close",
-      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      "sourceSha": "34fa45e7c8f4df1d589619736a2226399c6abb5b"
     },
     "school/makarychev8/index.html": {
       "beforeSha256": "1688ae6a1c9316c7717b854a8193dae07c01dd3658216162a42766e3faf3f31a",
@@ -3236,10 +3236,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task9-equations.html": {
-      "beforeSha256": "2b91ea514ade0402c2a32287c083872aefe29403d39eece5c5722666626a1b51",
-      "afterSha256": "3edbd3652fbcbf69571066a5a577eb9c170d95981ec13a69449c059795132f12",
+      "beforeSha256": "49928102eeaa2d5a3823b91438c75dc0104cd49333533304ef5d02d2d62707c2",
+      "afterSha256": "d511d5b765e5d9e8ec5619e8ecd21b4432832301f36fa9b180f20072216ee1bc",
       "placement": "before-head-close",
-      "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
+      "sourceSha": "34fa45e7c8f4df1d589619736a2226399c6abb5b"
     },
     "trainers/oge13-inequalities-series.html": {
       "beforeSha256": "fc3dc9bdc70ceff201fdd546b4cb867285c2dba56ce933f92a57ca004244c85e",
@@ -9541,6 +9541,38 @@
         "afterSha256": "22342801f50f90d2ad4ba4ff67bd2a6026443cf6fa1b7e00edfc24a7cd4883c3",
         "placement": "before-head-close",
         "sourceSha": "b822945e5f468f97d499144eb42c5ac9c4aae538"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861",
+      "sourceBaseSha": "34fa45e7c8f4df1d589619736a2226399c6abb5b",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "school/makarychev7/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "f8abc876250391635a6552ebc8b1039069fe27a5adc10c5f145cbe6cb0b3f480",
+        "afterSha256": "ded2bde3dce14150ea91ab6d7778dd1ecd7228f390e3a67a691244865a85fa8a",
+        "placement": "before-head-close",
+        "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      },
+      "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b",
+      "sourceBaseSha": "34fa45e7c8f4df1d589619736a2226399c6abb5b",
+      "task": "docs/tasks/METHOD_REVIEW_20261219.md",
+      "changedPaths": [
+        "trainers/oge-task9-equations.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "2b91ea514ade0402c2a32287c083872aefe29403d39eece5c5722666626a1b51",
+        "afterSha256": "3edbd3652fbcbf69571066a5a577eb9c170d95981ec13a69449c059795132f12",
+        "placement": "before-head-close",
+        "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
       },
       "reason": "Revise practice, feedback and study routes. Preserve the existing navigator.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
