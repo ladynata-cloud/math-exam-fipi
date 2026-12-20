@@ -16,6 +16,8 @@ BASE = 'http://127.0.0.1:8751'
 HOME = BASE + '/kollegam/'
 LIBRARY = HOME + 'oshibki/'
 DATA = Path(__file__).parent / 'kollegam'
+COUNTS = {n: 3 + len(json.loads((DATA / 'oshibki' / f'{n}.json').read_text(encoding='utf-8')))
+          for n in range(5, 12)}
 
 
 def compact(text):
@@ -106,7 +108,7 @@ def library(page):
     cases = page.locator('.case:visible')
     expect(cases).to_have_count(21)
     page.locator('#grade').select_option('7')
-    expect(cases).to_have_count(3)
+    expect(cases).to_have_count(COUNTS[7])
     page.locator('#query').fill('3(х+3)')
     expect(cases).to_have_count(1)
     expect(cases.first).to_have_id('case-7-3')
@@ -118,6 +120,8 @@ def library(page):
     expect(cases.first).to_have_id('case-10-1')
     page.locator('#case-10-1 button').click()
     page.locator('button[type=reset]').click()
+    page.locator('#grade').select_option('5')
+    expect(cases).to_have_count(COUNTS[5])
     page.locator('#case-5-3 button').click()
     page.locator('.back-to-selection').click()
     page.locator('#selection-link').click()
@@ -154,6 +158,118 @@ def library(page):
     expect(page.locator('#list-help')).to_contain_text('полную ссылку')
 
 
+def expanded_bank(page):
+    page.goto(LIBRARY)
+    cases = page.locator('.case')
+    expect(page.locator('.results')).to_contain_text(str(sum(COUNTS.values())))
+    page.locator('.directory > summary').click()
+    expect(page.locator('.topic-grid details')).to_have_count(13)
+    expect(page.locator('.topic-grid a')).to_have_count(200)
+    page.locator('.topic-grid summary').first.click()
+    target = page.locator('.topic-grid a').first
+    expected = int(target.locator('span').text_content())
+    target.click()
+    expect(cases).to_have_count(expected)
+    page.locator('button[type=reset]').click()
+    page.locator('.featured').click()
+    expect(cases).to_have_count(21)
+    expect(page.locator('#topic')).to_have_value('5-88')
+    page.locator('button[type=reset]').click()
+    page.locator('#query').fill('1/2 + 1/3')
+    expect(page.locator('#case-6-2')).to_be_visible()
+    page.locator('#query').fill('ОДЗ')
+    expect(page.locator('#case-8-3')).to_be_visible()
+    page.locator('#query').fill('векторы')
+    first = cases.first.get_attribute('id')
+    cases.first.locator('.permalink').click()
+    expect(cases).to_have_count(1)
+    expect(cases.first).to_have_id(first)
+    expect(cases.first.locator('blockquote')).to_be_visible()
+    page.go_back()
+    expect(page.locator('#query')).to_have_value('векторы')
+    page.locator('button[type=reset]').click()
+    page.locator('#grade').select_option('11')
+    page.locator('#subject').select_option('analysis')
+    expect(page.locator('.case:not([data-subject=analysis])')).to_have_count(0)
+    page.locator('#topic').select_option('11-91')
+    expect(page.locator('#case-11-91')).to_be_visible()
+    page.reload()
+    expect(page.locator('#topic')).to_have_value('11-91')
+    expect(page.locator('#case-11-91')).to_be_visible()
+    page.locator('#case-11-91 button').click()
+    page.locator('button[type=reset]').click()
+    page.locator('#grade').select_option('6')
+    page.locator('#query').fill('724')
+    page.locator('#case-6-4 button').click()
+    page.locator('#part').select_option('later')
+    page.locator('#pupil-link').click()
+    expect(page.locator('.slide')).to_have_count(2)
+    page.go_back()
+    expect(page.locator('#query')).to_have_value('724')
+    expect(page.locator('#part')).to_have_value('later')
+    expect(page.locator('#selection-link')).to_contain_text('(2)')
+    page.locator('#selection-link').click()
+    expect(cases).to_have_count(2)
+    expect(cases.last).to_have_attribute('data-number', 'Задание 2')
+    data = [json.loads((DATA / 'oshibki' / f'{g}.json').read_text(encoding='utf-8'))[i-4]
+            for g, i in ((6, 4), (11, 91))]
+    for part in ('problem', 'practice', 'later'):
+        suffix = '6-4,11-91' + ('' if part == 'practice' else '&part=' + part)
+        page.locator('#part').select_option(part)
+        page.locator('#copy-list').click()
+        expect(page).to_have_url(LIBRARY + '#pick=' + suffix)
+        assert page.evaluate('navigator.clipboard.readText()') == page.url
+        page.locator('#copy-pupil').click()
+        assert page.evaluate('navigator.clipboard.readText()') == HOME + 'list.html#set=' + suffix
+        page.locator('#pupil-link').click()
+        expect(page.locator('.slide')).to_have_count(2)
+        tasks = [d[part] for d in data]
+        assert page.locator('.slide p').all_text_contents() == tasks
+        page.locator('.slide-toolbar .btn').click()
+        page.keyboard.press('ArrowRight')
+        expect(page.locator('.slide:visible p')).to_have_text(tasks[1])
+        viewport(page)
+        paper(page, tasks, [t[k] for t in data for k in ('wrong', 'ask', 'check', 'key', 'solution')])
+        page.go_back()
+        expect(cases).to_have_count(2)
+    # Capture the exact print DOM while the browser's blocking print call would run.
+    page.evaluate("() => { window.print=()=>window.notes=document.querySelector('.print-notes').cloneNode(true) }")
+    page.locator('#print-list').click()
+    page.evaluate('document.body.append(window.notes)')
+    with fitz.open(stream=page.pdf(format='A4'), filetype='pdf') as pdf:
+        text = compact(' '.join(s.get_text() for s in pdf))
+        for t in data:
+            for field in ('skill', 'wrong', 'ask', 'check', 'key', 'solution'):
+                assert compact(t[field]) in text, (field, t[field])
+        assert 'Печатьразборов' not in text and 'Библиотекаученическихошибок' not in text
+    page.evaluate('window.notes.remove()')
+    page.goto(LIBRARY + '#pick=6-4,invalid')
+    expect(page.locator('.results')).to_contain_text('Часть номеров')
+    page.goto(HOME + 'list.html#set=6-4&part=solution')
+    expect(page.locator('.slide')).to_have_count(0)
+    expect(page.locator('#list-help')).to_contain_text('полную ссылку')
+
+
+def every_card(page):
+    page.goto(LIBRARY)
+    for n, count in COUNTS.items():
+        page.locator('#grade').select_option(str(n))
+        expect(page.locator('.case')).to_have_count(count)
+        # Compare actual text after the student's erroneous step, with all instructions open.
+        items = page.locator('.case').evaluate_all("""cards => cards.map(c => {
+          for (const summary of c.querySelectorAll('summary')) summary.click();
+          const fields = [...c.querySelectorAll('p,blockquote')];
+          const visible = fields.every(p => p.getClientRects().length && p.scrollWidth <= p.clientWidth + 1);
+          return [visible, ...fields.map(p => p.textContent)];
+        })""")
+        packet = json.loads((DATA / f'{n}.json').read_text(encoding='utf-8'))['tasks']
+        extra = json.loads((DATA / 'oshibki' / f'{n}.json').read_text(encoding='utf-8'))
+        for i, t in enumerate(packet + extra):
+            keys = ('wrong', 'problem', 'why', 'ask', 'practice', 'check', 'solution', 'later', 'key')
+            assert items[i] == [True] + [t[k] for k in keys], (n, i + 1, items[i])
+        viewport(page)
+
+
 def fallback(browser):
     context = browser.new_context(java_script_enabled=False, viewport={'width': 320, 'height': 720})
     p = context.new_page()
@@ -165,7 +281,7 @@ def fallback(browser):
     p.locator('.for-class').first.click()
     expect(p.locator('.slide:visible')).to_have_count(4)
     p.goto(LIBRARY)
-    expect(p.locator('.case')).to_have_count(21)
+    expect(p.locator('.case')).to_have_count(sum(COUNTS.values()))
     p.locator('.case .reason summary').first.click()
     expect(p.locator('blockquote').first).to_be_visible()
     viewport(p)
@@ -192,12 +308,14 @@ def main():
             p.set_viewport_size(dict(width=width, height=height))
             welcome(p)
             library(p)
+            expanded_bank(p)
+            every_card(p)
             for grade in range(5, 12):
                 classwork(p, grade, width > 900)
         fallback(browser)
         assert not errors, errors
         browser.close()
-        print('KOLLEGAM_BROWSER_OK: 2 widths, 49 slides, sharing, selections, paper, keyboard and fallbacks')
+        print(f'KOLLEGAM_BROWSER_OK: 2 widths, {sum(COUNTS.values())} cards, 49 slides, 3 stages, print, sharing, keyboard and fallbacks')
 
 
 if __name__ == '__main__':

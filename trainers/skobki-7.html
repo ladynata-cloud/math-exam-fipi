@@ -826,6 +826,16 @@ html{scroll-padding-bottom:84px}
  .slot small{font-size:12px}
  .product-line>span:first-child{margin-right:0}
 }
+#openBoard{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 15px;border-radius:14px;background:#f0edff;color:#5832c8;font-size:15px;font-weight:650;text-decoration:none}
+#openBoard:hover{background:#e5deff}
+@media(max-width:950px){#openBoard{padding:0 9px;font-size:14px}}
+@media(max-width:440px){.head .tools{gap:5px}#openBoard{font-size:13px;padding:0 7px}.head .brand{font-size:20px;gap:3px}}
+@media(max-width:375px){.head .brand .logo{display:none}}
+#skobki-app.on-board{padding-bottom:10px}
+.on-board :is(.banner,.brand,.tools,#openBoard,#train){display:none}
+.on-board .head{height:auto;justify-content:center;padding:4px 0}
+.on-board nav{justify-content:center;gap:10px}
+.on-board .layout{margin-top:8px}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -841,6 +851,7 @@ html{scroll-padding-bottom:84px}
    <button data-act="stats"><span data-i="chart"></span>Прогресс</button>
   </nav>
   <div class="tools">
+   <a id="openBoard" href="/trainers/trainer-board.html?trainer=%2Ftrainers%2Fskobki-7.html" title="Открыть на интерактивной доске">На доску</a>
    <button id="star" class="points" data-act="stats" aria-label="Посмотреть свои звёзды"></button>
    <button id="sound" class="circle" data-act="sound" title="Звук"></button>
   </div>
@@ -967,6 +978,7 @@ html{scroll-padding-bottom:84px}
 <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
 <div id="announce" class="sr" role="status" aria-live="polite"></div>
 </div>
+<script src="board-bridge.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -1131,7 +1143,17 @@ function planet(i,id='r'){
 const $=s=>root.querySelector(s), $$=s=>Array.from(root.querySelectorAll(s));
 const {fmt,check}=MathCheck;
 const esc=s=>String(s??'').replace(/[<>&"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
+// Only the embedded exercise uses reproducible variants. Visual effects
+// must never consume the sequence used for the questions or tutor choices.
+const inBoard=typeof window!=='undefined'&&window.parent!==window&&window.frameElement?.id==='trainerFrame';
+let boardSeed=inBoard?Math.floor(Math.random()*2**32):0,randomState=boardSeed;
+let replaying=false,bridge=null;
+function rnd(n){
+ if(!inBoard)return Math.floor(Math.random()*n);
+ randomState=(Math.imul(1664525,randomState)+1013904223)>>>0;
+ return Math.floor(randomState/2**32*n)
+}
+const pick=a=>a[rnd(a.length)];
 const range=(a,b)=>a+rnd(b+1-a);
 function shuffle(ar){let a=ar.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 const sup='⁰¹²³⁴⁵⁶⁷⁸⁹';
@@ -1715,12 +1737,13 @@ function stagePlay(q){
  q.err='';q.diag=null;
  if(q.at===q.frames.length-1){
   q.done=true;q.did='';state.stars++;count(q,clean(q));tone('ok');
-  $('#announce').textContent='Верно! '+q.tip
+  if(!replaying)$('#announce').textContent='Верно! '+q.tip
  }else{
   q.at++;q.sel=-1;q.wrong=[];q.opts=q.frames[q.at].opts;q.skill=q.frames[q.at].skill;
   q.did=q.kind==='compare'?q.tip:q.kind==='trial'?'Исходное значение найдено. Сравни числа.':q.kind==='locate'?'Место ошибки найдено. Теперь исправь её.':`Верно, ${chosen.label}.`;
   q.usedHelp=!!q.usedHelp||!!q.help;q.help=0;q.collapsed=false;
-  $('#announce').textContent=q.did+' '+q.frames[q.at].title;tone('tap')
+  if(!replaying)$('#announce').textContent=q.did+' '+q.frames[q.at].title;
+  tone('tap')
  }
  draw();expose()
 }
@@ -1850,6 +1873,7 @@ function reportEntry(q){
  return row
 }
 function recordMistake(q){
+ if(inBoard)return;
  const row=reportEntry(q);
  const item=reportError(q);
  const first=row.mistakes.find(x=>x.code===item.code&&x.step===item.step);
@@ -1857,11 +1881,13 @@ function recordMistake(q){
  else row.mistakes.push(item)
 }
 function recordHelp(q){
+ if(inBoard)return;
  const row=reportEntry(q);
  const code=reportTopic(q);
  if(!row.helpTopics.includes(code))row.helpTopics.push(code)
 }
 function recordResult(q,cleanAnswer){
+ if(inBoard)return;
  const row=reportEntry(q);
  row.clean=cleanAnswer&&!row.mistakes.length;
  if(isReview()&&cleanAnswer&&q.skill&&!state.needs[q.skill])row.mastered=q.skill
@@ -1963,6 +1989,7 @@ function buildReport(group,signature=''){
  return lines.join('\n')
 }
 function reportButton(scope='today'){
+ if(inBoard)return '';
  return act('Отправить учителю','report',scope,'secondary send-result','send')
 }
 function showReport(scope){
@@ -2067,7 +2094,7 @@ function initial(){
 }
 const key='mathexam:skobki-7:v1';
 let state=initial(),persist=true;
-try{
+if(!inBoard)try{
  const obj=JSON.parse(localStorage.getItem(key),(name,value)=>{
   if(typeof value==='string' && name!=='raw' && /[<>]/.test(value))throw Error('Invalid saved text');
   if(name==='raw' && typeof value!=='string')throw Error('Invalid input');
@@ -2079,6 +2106,7 @@ try{
   && [obj.shelf,obj.completed,obj.results,obj.recent,obj.best].every(Array.isArray) && obj.needs){restoreJournal(obj);refreshProductPrompts(obj);state=obj}
 }catch{persist=false}
 function save(){
+ if(inBoard)return;
  try{localStorage.setItem(key,JSON.stringify(state));persist=true}catch{persist=false}
  $('#store').hidden=persist
 }
@@ -2245,7 +2273,7 @@ function tutorAnswer(q,i){
   tone('ok');t.feedback='';t.step++;
   if(t.step===2){q.help=3;q.tutorPassed=true;recordHelp(q)}
  }
- draw();$('.hintbox')?.scrollIntoView({block:'nearest'})
+ draw();if(!replaying)$('.hintbox')?.scrollIntoView({block:'nearest'})
 }
 
 
@@ -2308,6 +2336,7 @@ function actions(q,r){
  <button data-act="check" class="mainbtn">${title}${ic==='check'?icon(ic,21):''}</button></div>`
 }
 function draw(scroll=false){
+ if(replaying)return;
  save();setTools();drawRoute();
  const r=run(),q=task();
  let html;
@@ -2342,6 +2371,7 @@ function toGame(){
  if(g.getBoundingClientRect().top<0||g.getBoundingClientRect().bottom>innerHeight-8)g.scrollIntoView({block:'start'})
 }
 function expose(){
+ if(replaying)return;
  const e=$('.actions');
  if(!e)return;
  const end=e.getBoundingClientRect().bottom;
@@ -2374,6 +2404,7 @@ function summary(r){
  <h3>Разбор решений</h3>${reviewList(r)}`
 }
 function showModal(title,html,wide=false){
+ if(replaying)return;
  const d=$('#modal');
  d.className=wide?'wide':'';
  d.innerHTML=`<div class="dhead"><h2 id="dialogTitle">${title}</h2><button class="circle" data-act="close" aria-label="Закрыть">${icon('close',20)}</button></div><div class="dcontent">${html}</div>`;
@@ -2422,19 +2453,20 @@ function stats(){
  const right=firstTry(r);
  return `<button data-act="go" data-arg="${i}" class="statrow">${planet(i,'s')}<span><b>${levels[i]}</b><small>${i<4?'Решено '+num+' из 30':!num?'Нет ответов':!r.finish?'В работе · '+num+' из 5':right+' из '+num+' верно'}${i===4&&state.completed[i]>0?' · Работ '+state.completed[i]:''}</small></span></button>`
  }).join('');
- showModal('Мой прогресс',`
+ showModal(inBoard?'Прогресс на доске':'Мой прогресс',`
  <div class="stats"><div>${icon('star',24)} ${stars}<small>Звёзды</small></div><div>${all?Math.round(solo/all*100)+'%':'—'}<small>Без помощи</small></div><div>${results.length?Math.max(...results)+'/5':'—'}<small>Лучшая работа</small></div></div>
  <p class="minor">За каждый решённый пример даётся звезда. «Без помощи» — доля верных ответов с первой попытки без подсказок${all?' по '+all+' '+plural(all,'ответу','ответам','ответам'):''}.</p>
  ${reportButton()}
  <div class="statrows">${report}</div>
  ${pending().length?'<h3>Что ещё повторить</h3>'+needsView()+act('Отработать ошибки','review','','mainbtn','forward'):''}
  ${state.reviewed?'<p class="minor">Отработано тем за всё время — '+state.reviewed+'.</p>':''}
- <div class="fine">${persist?'Прогресс сохраняется в этом браузере.':'Браузер разрешил хранить прогресс только до закрытия страницы.'}</div>
+ <div class="fine">${inBoard?'Результаты занятия на доске хранятся отдельно от личного прогресса.':persist?'Прогресс сохраняется в этом браузере.':'Браузер разрешил хранить прогресс только до закрытия страницы.'}</div>
  ${act('Сбросить прогресс','reset','','link reset')}`)
 }
 function plural(n,a,b,c){return n%100>=11&&n%100<=14?c:n%10===1?a:n%10>1&&n%10<=4?b:c}
 function go(i){
- $('#modal').close();state.i=i;if(i<4)state.lastTopic=i;draw(true);
+ if(!replaying)$('#modal').close();
+ state.i=i;if(i<4)state.lastTopic=i;draw(true);
 }
 function review(){
  const list=pending();
@@ -2450,6 +2482,7 @@ function review(){
  go(5)
 }
 function sparkle(){
+ if(inBoard)return;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const rect=$('#game').getBoundingClientRect(),x=rect.left+rect.width/2,y=rect.top+90;
  for(let i=0;i<25;i++){
@@ -2494,7 +2527,7 @@ function verify(){
    const s=q.skill;
    r.qs.push(make(similar(q.p,s),'input','',s))
   }
-  $('#announce').textContent='Верно. '+details(q.p).answer;
+  if(!replaying)$('#announce').textContent='Верно. '+details(q.p).answer;
  }else{
   q.err=res.message;
   if(res.code!=='format'){
@@ -2508,7 +2541,7 @@ function verify(){
 }
 function submit(){
  if(!isExam()||run().finish)return;
- $('#modal').close();
+ if(!replaying)$('#modal').close();
  run().qs.forEach(q=>{
   const res=check(q.raw,q.p);
   q.diag=res;q.examFail=!res.ok;
@@ -2528,13 +2561,19 @@ function typeChar(k){
  if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true});
 }
 root.addEventListener('input',e=>{
- if(e.target.id==='subst')calculate();
+ if(e.target.id==='subst'){calculate();bridge?.notifyStateChanged()}
  if(e.target.id!=='answer')return;
+ if(inBoard){
+  if(window.frameElement.inert){e.target.value=task().raw;return}
+  const value=e.target.value.slice(0,80);
+  if(!remember('input',encodeDraft(value))){e.target.value=task().raw;return}
+  if(value!==e.target.value)e.target.value=value
+ }
  const q=task();q.raw=e.target.value;
  if(q.err){
   q.err='';$('#game .note.bad, #game .note.neutral')?.remove();$('.entry')?.classList.remove('fail')
  }
- if(isExam())drawRoute();save()
+ if(isExam())drawRoute();save();bridge?.notifyStateChanged()
 });
 root.addEventListener('pointerdown',e=>{
  if(e.target.closest('[data-act="key"]'))e.preventDefault()
@@ -2555,8 +2594,12 @@ root.addEventListener('click',e=>{
   return
  }
  const {act:action,arg}=button.dataset;
+ dispatch(action,arg)
+});
+function perform(action,arg){
  const i=Number(arg||0),q=task();
  switch(action){
+ case 'input':q.raw=decodeDraft(arg);q.err='';break;
  case 'picker':picker();break;
  case 'allseries':showModal('Выбери тему',state.rounds.slice(0,4).map((a,i)=>'<button data-act="browse" data-arg="'+i+'" class="statrow">'+planet(i,'a')+'<span><b>'+levels[i]+'</b><small>6 серий · '+lessonTotal(i)+' из 30 заданий</small></span></button>').join('')+act('Самостоятельная','go',4,'mainbtn'));break;
  case 'browse':picker(i);break;
@@ -2579,31 +2622,175 @@ root.addEventListener('click',e=>{
   draw();break;
  case 'hideHint':q.collapsed=true;draw();break;
  case 'mini':tutorAnswer(q,i);break;
- case 'reveal':q.help=q.kind==='pieces'?2:3;recordHelp(q);draw();$('.hintbox')?.scrollIntoView({block:'nearest'});break;
- case 'more':q.help=2;q.collapsed=false;q.err='';q.tutorPassed=false;q.tutor=setupTutor(q);need(q,q.diag);recordHelp(q);draw();$('.hintbox')?.scrollIntoView({block:'nearest'});break;
+ case 'reveal':q.help=q.kind==='pieces'?2:3;recordHelp(q);draw();if(!replaying)$('.hintbox')?.scrollIntoView({block:'nearest'});break;
+ case 'more':q.help=2;q.collapsed=false;q.err='';q.tutorPassed=false;q.tutor=setupTutor(q);need(q,q.diag);recordHelp(q);draw();if(!replaying)$('.hintbox')?.scrollIntoView({block:'nearest'});break;
  case 'opt':choose(i);break;
  case 'key':typeChar(arg);break;
  case 'check':verify();break;
  case 'submit':submit();break;
- case 'move':$('#modal').close();run().idx=i;draw(true);break;
+ case 'move':if(!replaying)$('#modal').close();run().idx=i;draw(true);break;
  case 'review':review();break;
  case 'again':state.rounds[state.i]=round(state.i,arg==='base'?0:run().variant+1);draw(true);break;
- case 'reset':showModal('Начать с нуля?',`<p>Ответы, звёзды и журнал для отчётов будут удалены из этого браузера.</p><div class="actions">${act('Отмена','stats')}${act('Сбросить','clear','','mainbtn')}</div>`);break;
+ case 'reset':showModal('Начать с нуля?',`<p>${inBoard?'Общие ответы и звёзды этой тренировки будут сброшены у обоих участников.':'Ответы, звёзды и журнал для отчётов будут удалены из этого браузера.'}</p><div class="actions">${act('Отмена','stats')}${act('Сбросить','clear','','mainbtn')}</div>`);break;
  case 'clear':state=initial();go(0);break
  }
-});
+}
 document.addEventListener('keydown',e=>{
  if(e.target!==document.body&&!root.contains(e.target))return;
  if(e.altKey||e.metaKey||e.ctrlKey||$('#modal').open||e.isComposing||e.repeat)return;
  if(e.key==='Enter'&&!run().finish){
   if(e.target.closest('button,a,summary'))return;
-  e.preventDefault();verify();return
+  e.preventDefault();dispatch('check');return
  }
  if(/^[1-4]$/.test(e.key)&&task()?.opts&&!run().finish){
-  e.preventDefault();choose(Number(e.key)-1)
+  e.preventDefault();dispatch('opt',String(Number(e.key)-1))
  }
 });
 $$('[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i,el.closest('footer')?17:20));
+
+// The room contains only bounded exercise operations and the current view.
+// Rebuild generated questions and feedback locally, never render a peer's markup
+// or import a saved personal session. Consecutive draft edits replace one another.
+let operations=[],panel=null;
+// Escape angle brackets for the bridge without turning malformed algebra
+// into a different answer. The input field and the grader get the original.
+const encodeDraft=text=>text.replace(/[~<>]/g,ch=>({'~':'~~','<':'~l','>':'~g'})[ch]);
+const decodeDraft=text=>text.replace(/~[~lg]/g,key=>({'~~':'~','~l':'<','~g':'>'})[key]);
+const panelNames=['map','allseries','picker','browse','rule','stats','reset'];
+function isPanel(action){
+ return panelNames.includes(action)||(action==='review'&&!pending().length)||
+  (action==='check'&&isExam()&&!run().finish&&run().idx===4&&run().qs.every(q=>q.raw.trim()))
+}
+function allowed(action,arg){
+ const r=run(),q=task(),i=Number(arg),active=!r.finish&&!q.done;
+ const index=max=>arg!==''&&Number.isInteger(i)&&i>=0&&i<=max&&String(i)===arg;
+ switch(action){
+ case 'series':return index(36)&&i%10<=6;
+ case 'go':return index(4);
+ case 'mix':return !arg;
+ case 'repeatSet':return !arg&&isCore()&&r.finish;
+ case 'again':return isExam()&&r.finish&&['next','base'].includes(arg);
+ case 'move':return isExam()&&!r.finish&&index(4);
+ case 'submit':return !arg&&isExam()&&!r.finish&&r.idx===4&&r.qs.every(x=>x.raw.trim());
+ case 'review':return !arg&&pending().length>0;
+ case 'input':return active&&q.kind==='input'&&arg.length<=160&&decodeDraft(arg).length<=80&&encodeDraft(decodeDraft(arg))===arg&&!/[\r\n]/.test(arg);
+ case 'opt':return active&&!!q.opts&&index(q.opts.length-1);
+ case 'check':return !arg&&!r.finish;
+ case 'hint':return !arg&&active&&!isExam();
+ case 'hideHint':return !arg&&active&&!!q.help;
+ case 'more':return !arg&&active&&!q.frames&&!isExam()&&!!(q.help||q.miss);
+ case 'reveal':return !arg&&active&&!!q.help;
+ case 'mini':return active&&q.help===2&&index(2)&&!!q.tutor?.stages[q.tutor.step]?.options[i];
+ default:return false
+ }
+}
+function remember(action,arg){
+ if(!allowed(action,arg))return false;
+ const next=operations.slice();
+ if(action==='input'&&next.at(-1)?.[0]==='input')next.pop();
+ next.push([action,arg]);
+ if(next.length>1800||
+    new TextEncoder().encode(JSON.stringify(next)).length>60000){
+  showModal('Тренировка заполнена','<p>Для продолжения начните новую тренировку на доске. Общие записи на листе сохранятся.</p>'+act('Начать заново','reset','','mainbtn'));
+  panel=null;
+  return false
+ }
+ operations=next;return true
+}
+function dispatch(action,arg=''){
+ if(!inBoard){perform(action,arg);return}
+ if(window.frameElement.inert)return;
+ if(action==='key'||action==='train'||action==='close'){perform(action,arg);return}
+ if(action==='clear'){
+  operations=[];boardSeed=randomState=Math.floor(Math.random()*2**32)
+ }else if(!isPanel(action)&&!remember(action,arg))return;
+ perform(action,arg);
+ panel=$('#modal').open?[action,arg]:null;
+ bridge.notifyStateChanged()
+}
+function getState(){
+ return {seed:boardSeed,ops:operations.map(op=>op.slice()),
+  panel:$('#modal').open&&panel?panel.slice():null,
+  experiment:$('#modal').open&&$('#subst')?[$('.experiment').open,Number($('#subst').value)]:null,
+  expanded:$$('.reviewlist details').flatMap((item,i)=>item.open?[i]:[])}
+}
+function decode(snapshot){
+ if(!window.MathExamBoard.validateState(snapshot).ok||
+    Object.keys(snapshot).sort().join()!=='expanded,experiment,ops,panel,seed')return null;
+ const {seed,ops,panel:view,experiment,expanded}=snapshot;
+ const pair=v=>Array.isArray(v)&&v.length===2&&v.every(s=>typeof s==='string');
+ if(!Number.isInteger(seed)||seed<0||seed>=2**32||!Array.isArray(ops)||ops.length>1800||
+    new TextEncoder().encode(JSON.stringify(ops)).length>60000||!Array.isArray(expanded))return null;
+ const before=state,randomBefore=randomState;
+ try{
+  replaying=true;randomState=seed;state=initial();
+  for(const op of ops){
+   if(!pair(op)||!allowed(...op)||isPanel(op[0]))return null;
+   perform(...op)
+  }
+  if(view!==null){
+   if(!pair(view)||!isPanel(view[0]))return null;
+   const [action,arg]=view;
+   if(action==='rule'&&!/^[012]?$/.test(arg))return null;
+   if(action==='browse'&&!/^[0-3]$/.test(arg))return null;
+   if(!['rule','browse'].includes(action)&&arg!=='')return null;
+   if(action==='picker'&&!isCore())return null
+  }
+  const hasExperiment=view?.[0]==='rule'&&!Number(view[1])&&(!isExam()||run().finish);
+  if(hasExperiment?(!Array.isArray(experiment)||experiment.length!==2||typeof experiment[0]!=='boolean'||
+    !Number.isInteger(experiment[1])||experiment[1]<-2||experiment[1]>5):experiment!==null)return null;
+  if(expanded.some((i,j)=>!run().finish||!Number.isInteger(i)||i<0||i>=run().qs.length||(j&&i<=expanded[j-1])))return null;
+  return {model:state,random:randomState}
+ }finally{
+  state=before;randomState=randomBefore;replaying=false
+ }
+}
+function validateState(snapshot){
+ try{return !!decode(snapshot)}catch{return false}
+}
+// The viewer cannot scroll an inert iframe. Follow the relevant step inside
+// this document only, keeping the surrounding board and its drawing in place.
+function followStep(){
+ if($('#modal').open)return;
+ const action=operations.at(-1)?.[0];
+ let target;
+ if(['hint','more','reveal','mini'].includes(action))target=$('.hintbox');
+ else if(action==='input')target=$('#answer');
+ else if(action==='opt')target=$('#game [aria-pressed="true"]');
+ else if(action==='check')target=$('#game .bad,#game .neutral,#game .good,#game .goodstep');
+ if(run().finish)target=$$('.reviewlist details[open]').at(-1)||$('.outcome');
+ const rect=(target||$('#game')).getBoundingClientRect();
+ const delta=rect.top<8||rect.height>innerHeight-16?rect.top-8:Math.max(0,rect.bottom-innerHeight+8);
+ if(delta)window.scrollBy({top:delta,behavior:'instant'})
+}
+function applyState(snapshot){
+ const decoded=decode(snapshot);
+ if(!decoded)throw Error('Invalid shared exercise');
+ state=decoded.model;randomState=decoded.random;boardSeed=snapshot.seed;
+ operations=snapshot.ops.map(op=>op.slice());panel=snapshot.panel?.slice()||null;
+ $('#modal').close();draw();
+ $$('.reviewlist details').forEach((item,i)=>item.open=snapshot.expanded.includes(i));
+ if(panel)perform(...panel);
+ if(snapshot.experiment){
+  $('.experiment').open=snapshot.experiment[0];$('#subst').value=snapshot.experiment[1];calculate();
+  if(snapshot.experiment[0]){
+   const dialog=$('#modal');
+   dialog.scrollTop+=Math.max(0,$('#values').getBoundingClientRect().bottom-dialog.getBoundingClientRect().bottom+16)
+  }
+ }
+ followStep()
+}
+if(inBoard){
+ root.classList.add('on-board');
+ if(!window.MathExamBoard){
+  root.textContent='Не удалось подключить тренажёр к доске. Перезагрузите страницу.';return
+ }
+ window.SkobkiBoard=Object.freeze({getState,validateState,applyState});
+ bridge=window.MathExamBoard.register({id:'skobki-7',version:'1.0.0',stateSchemaVersion:1,
+  parentOrigin:location.origin,getState,applyState});
+ $('#modal').addEventListener('close',()=>{if(!$('#modal').open){panel=null;bridge.notifyStateChanged()}});
+ root.addEventListener('toggle',e=>{if(e.target.matches('details'))bridge.notifyStateChanged()},true)
+}
 
 window.addEventListener('resize',redrawArrows);
 draw();document.fonts.ready.then(redrawArrows);

@@ -44,6 +44,26 @@ require({p['title'] for p in source['packs']}=={'Минус перед скоб�
 require(hashlib.sha256((ROOT/source['bankPath']).read_bytes()).hexdigest()==source['bankSha256'],'existing bank unchanged')
 bank={p['id']:p for p in json.loads((ROOT/source['bankPath']).read_text())}
 require(len(bank)==145,'existing topic count')
+# Twelve revised PDF conditions now differ from the independently editable
+# Word assignments. Pin both sides of those changes. For the other questions
+# the live PDF bank remains the source of the reused parameters.
+origins=ROOT/'tools/teacher-word-origins.json'
+require(hashlib.sha256(origins.read_bytes()).hexdigest()=='24531ba2692d95a81de89f9c13f511cf9550fec0533b57be67bbd101734941c1','exact Word provenance snapshot')
+changed={}
+for row in json.loads(origins.read_text())['changed']:
+    key=(row['bankId'],row['variant'],row['question'])
+    current=bank[key[0]]['variants'][int(key[1])-1]['sr'][key[2]-1]['q']
+    require(current==row['revised'] and current!=row['wordSource'],('reviewed revision',key))
+    changed[key]=row['wordSource']
+require(len(changed)==12,'distinct revised conditions')
+used=set()
+def original_question(pack,variant,number):
+    key=(pack['bankId'],variant['name'],number)
+    if key in changed:
+        used.add(key)
+        return changed[key]
+    return bank[key[0]]['variants'][int(key[1])-1]['sr'][number-1]['q']
+
 ids=set();count=0
 for pack in source['packs']:
     require(len(pack['variants'])==4,pack['id'])
@@ -77,7 +97,7 @@ for pack in source['packs']:
                 for answer in answers:equal(answer,expected,(task['id'],'angle answer'))
                 numeric_solution_lines(task,{})
                 if number!=3:
-                    original=bank[pack['bankId']]['variants'][int(variant['name'])-1]['sr'][number-1]['q']
+                    original=original_question(pack,variant,number)
                     require(angles==list(map(int,re.findall(r'(\d+)°',original))),'reused source angles')
             else:
                 equations=maths(task['prompt'])
@@ -117,9 +137,10 @@ for pack in source['packs']:
                             if len(parts)>1:
                                 values=[expr(p).subs({x:px,y:py}) for p in parts]
                                 for value in values[1:]:equal(value,values[0],'teacher intercept calculation')
-                original=bank[pack['bankId']]['variants'][int(variant['name'])-1]['sr'][number-1]
-                require(re.findall(r'\d+',plain(task['prompt']))==re.findall(r'\d+',original['q']),'reused linear-function data')
+                original=original_question(pack,variant,number)
+                require(re.findall(r'\d+',plain(task['prompt']))==re.findall(r'\d+',original),'reused linear-function data')
     require(len(set(prompts))==16,'distinct numerical variants')
+require(used==set(changed),'all Word source changes reconciled')
 require(count==48,'48 verified questions')
 
 require(manifest['tasks']==48 and manifest['variants']==12 and len(manifest['files'])==7,'artifact counts')

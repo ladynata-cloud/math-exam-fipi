@@ -2,7 +2,8 @@
 """Build the original, four-variant teacher worksheets and their public catalog.
 
 The source modules contain original exercises; publisher books are never bundled.
-Run from any directory. Requires reportlab. Output PDFs have deterministic metadata.
+Run from any directory. Requires reportlab. The alg-roots pack also uses XeLaTeX with
+Liberation Serif, DejaVu Sans and Latin Modern Math. Output PDFs have deterministic metadata.
 """
 from pathlib import Path
 import argparse
@@ -12,6 +13,7 @@ import importlib.util
 import json
 import re
 import zipfile
+import teacher_print
 from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
@@ -94,64 +96,7 @@ def para(c, text, y, *, size=12, leading=17, bold=False, width=CONTENT, x=LEFT):
     return y - h
 
 
-def fraction_paragraph(c, text, y, *, size, leading, bold=False):
-    """Draw school fractions and retain each a/b as selectable PDF text."""
-    if not re.search(r'\d+/\d+', text):
-        return para(c, text, y, size=size, leading=leading, bold=bold)
-
-    font = 'TeacherBold' if bold else 'TeacherSans'
-    digit_size = size * .9
-    line_height = max(leading, size * 2.45)
-    space = pdfmetrics.stringWidth(' ', font, size)
-    x = LEFT
-    c.saveState()
-    c.setFillColor(INK)
-    c.setStrokeColor(INK)
-    c.setLineWidth(.7)
-    for word in text.split():
-        segments = []
-        for token in filter(None, re.split(r'(\d+/\d+)', word)):
-            if re.fullmatch(r'\d+/\d+', token):
-                top, bottom = token.split('/')
-                width = max(pdfmetrics.stringWidth(d, font, digit_size) for d in (top, bottom)) + 3.6
-            else:
-                width = pdfmetrics.stringWidth(token, font, size)
-            segments.append((token, width))
-        if x > LEFT and x + sum(width for _, width in segments) > RIGHT:
-            x = LEFT
-            y -= line_height
-        mid = y - size * 1.16
-        for token, width in segments:
-            if re.fullmatch(r'\d+/\d+', token):
-                top, bottom = token.split('/')
-                logical = token.encode('utf-16-be').hex()
-                c.addLiteral(f'/Span << /ActualText <FEFF{logical}> >> BDC')
-                c.setFont(font, digit_size)
-                c.drawCentredString(x + width / 2, mid + .24 * size, top)
-                c.line(x, mid, x + width, mid)
-                c.drawCentredString(x + width / 2, mid - .88 * size, bottom)
-                c.addLiteral('EMC')
-            else:
-                c.setFont(font, size)
-                c.drawString(x, mid - .32 * size, token)
-            x += width
-        x += space
-    c.restoreState()
-    if y - line_height < 46:
-        raise ValueError(f'PDF page overflow: {text[:100]}')
-    return y - line_height
-
-
-def footer(c, pack, teacher, page):
-    c.setStrokeColor(colors.HexColor('#bec8c1'))
-    c.line(LEFT, 39, RIGHT, 39)
-    c.setFillColor(INK)
-    c.setFont('TeacherSans', 8)
-    c.drawString(LEFT, 25, 'MathExam · mathexam.space/pedagogam/raboty/')
-    c.drawRightString(RIGHT, 25, f'{pack["id"]} · {"Ответы" if teacher else "Задания"} · {page}')
-
-
-def triangle_sketch(c, pack_id, y):
+def triangle_sketch(c, pack_id, y, compact):
     """Label-only guide; every numerical datum remains in the task text."""
     is_right = pack_id == 'geo-pryamougolnye-treugolniki'
     is_isosceles = pack_id == 'geo-ravnobedrennyy-treugolnik'
@@ -172,33 +117,17 @@ def triangle_sketch(c, pack_id, y):
             dy = -3.5 if bx == 0 else 3.5
             c.line(ox + mx - 4, oy + my - dy, ox + mx + 4, oy + my + dy)
     c.setFillColor(INK)
-    c.setFont('TeacherSans', 10)
+    c.setFont('TeacherSans', 13 if compact else 10)
     for label, (x, z) in points.items():
         c.drawString(ox + x - 4, oy + z + 6 if label == 'A' else oy + z - 14, label)
     note = 'Схема обозначений, не в масштабе.\nДополнительные отрезки постройте\nпо условию конкретной задачи.'
-    para(c, note, y - 12, size=9, leading=13, width=CONTENT - 165)
+    if not compact:
+        para(c, note, y - 12, size=9, leading=13, width=CONTENT - 165)
     return y - 103
 
 
-def heading(c, pack, kind, variant, teacher):
-    c.setFillColor(GREEN)
-    c.setFont('TeacherBold', 10)
-    c.drawString(LEFT, 802, 'MathExam  /  Материалы для преподавателей')
-    y = para(c, ('Самостоятельная работа' if kind == 'sr' else 'Контрольная работа')
-             + f'. Вариант {variant["name"]}', 779, size=17, leading=23, bold=True)
-    y = para(c, pack['title'], y - 10, size=14, leading=20, bold=True)
-    y = para(c, f'{pack["grade"]} · {pack["subject"]} · Базовые задания', y - 7, size=10, leading=14)
-    if teacher:
-        return para(c, 'Ответы, решения и критерии для преподавателя', y - 10, size=11, leading=16, bold=True) - 13
-    y = para(c, 'Фамилия, имя _________________________  Дата __________', y - 14, size=11, leading=16)
-    minutes = pack[f'{kind}_minutes']
-    instruction = f'Ориентир: {minutes} минут. Записывайте решение, а не только ответ. При необходимости продолжите запись в тетради.'
-    if pack.get('instruction'):
-        instruction += ' ' + pack['instruction']
-    y = para(c, instruction, y - 9, size=10, leading=14)
-    c.setStrokeColor(GREEN)
-    c.line(LEFT, y - 10, RIGHT, y - 10)
-    y -= 24
+def sketch(c, pack_id, y, compact):
+    pack = {'id': pack_id}
     if pack['id'] in ('geo-prostranstvo-parallelnost','geo-prostranstvo-perpendikulyarnost'):
         # Conventional labels are the same for all variants; the investigated
         # edges rotate in the exercise text. The sketch gives no numerical answer.
@@ -211,88 +140,91 @@ def heading(c, pack, kind, variant, teacher):
             c.setStrokeColor(INK)
             c.line(ox+points[u][0],oy+points[u][1],ox+points[v][0],oy+points[v][1])
         c.setDash()
-        c.setFont('TeacherSans',9)
+        c.setFont('TeacherSans',13 if compact else 9)
         for label,(x,z) in points.items():
             c.drawString(ox+x-7,oy+z-13 if label in ('A','B','C','D') else oy+z+5,label)
-        para(c,'Схема куба для задач.\nВсе отношения заданы в условиях;\nдлины с рисунка не измеряйте.',y-10,size=9,leading=13,width=CONTENT-183)
+        if not compact:
+            para(c,'Схема куба для задач.\nВсе отношения заданы в условиях;\nдлины с рисунка не измеряйте.',y-10,size=9,leading=13,width=CONTENT-183)
         y -= 116
     elif pack['id'] in ('geo-mediany-bissektrisy-vysoty', 'geo-ravnobedrennyy-treugolnik',
                        'geo-pryamougolnye-treugolniki'):
-        y = triangle_sketch(c, pack['id'], y)
+        y = triangle_sketch(c, pack['id'], y, compact)
     return y
 
 
-def make_pdf(pack, kind, teacher=False):
-    folder = OUT / pack['id']
+COMPACT = OUT.parent / 'compact'
+
+
+def make_pdf(pack, kind, teacher=False, compact=False):
+    folder = (COMPACT if compact else OUT) / pack['id']
     folder.mkdir(parents=True, exist_ok=True)
     dest = folder / FILES[kind][int(teacher)]
-    c = canvas.Canvas(str(dest), pagesize=(WIDTH, HEIGHT), invariant=1, pageCompression=1)
-    c.setTitle(f'{pack["grade"]}. {pack["title"]}. '
-               + ('Самостоятельная' if kind == 'sr' else 'Контрольная')
-               + (' - ответы и критерии' if teacher else ' - четыре варианта'))
-    c.setAuthor('MathExam')
-    task_text = fraction_paragraph if pack['id'] == 'arith-fraction-add-subtract' else para
-    for page, variant in enumerate(pack['variants'], 1):
-        y = heading(c, pack, kind, variant, teacher)
-        tasks = variant[kind]
-        if teacher:
-            for i, task in enumerate(tasks, 1):
-                y = task_text(c, f'{i}. {task["a"]} ({task["points"]} б.)', y, size=11, leading=15, bold=True)
-                y = task_text(c, task['solution'], y - 4, size=10.5, leading=14) - 11
-            total = sum(t['points'] for t in tasks)
-            y = para(c, f'Всего: {total} баллов.', y - 1, size=11, leading=16, bold=True)
-            y = para(c, 'Задание на 1 балл: 1 за верное выполнение. Задание на 2 балла: '
-                     '2 за верное решение; 1 за верный способ с одной вычислительной ошибкой '
-                     'или за содержательный незавершённый шаг доказательства; 0 при неверном способе. '
-                     'Равноценные верные способы принимаются. Одну ошибку, перенесённую в следующие '
-                     'действия, повторно не штрафуют. Баллы не задают обязательную школьную отметку.',
-                     y - 6, size=9, leading=12)
-        else:
-            available = y - 68
-            weights = [t.get('workspace_weight', 2.5 if t.get('grid_rows', 0) > 12 else 1)
-                       for t in tasks]
-            assert all(1 <= w <= 3 for w in weights), pack['id']
-            for i, task in enumerate(tasks, 1):
-                row = available * weights[i-1] / sum(weights)
-                start = y
-                y = task_text(c, f'{i}. {task["q"]}', y, size=12, leading=17)
-                if task.get('workspace') == 'grid':
-                    rows, cols = task['grid_rows'], task['grid_columns']
-                    cell = min(9, (row - (start-y) - 13) / rows)
-                    if cell < 5:
-                        raise ValueError(f'Grid too small: {pack["id"]} {kind} {i}')
-                    top = y - 7
-                    c.setStrokeColor(colors.HexColor('#c3cfc7'))
-                    c.setLineWidth(.3)
-                    for r in range(rows+1):
-                        c.line(LEFT, top-r*cell, LEFT+cols*cell, top-r*cell)
-                    for col in range(cols+1):
-                        c.line(LEFT+col*cell, top, LEFT+col*cell, top-rows*cell)
-                    c.setLineWidth(1)
-                elif task.get('workspace') != 'blank':
-                    line_y = y - 20
-                    while line_y > start - row + 9:
-                        c.setStrokeColor(colors.HexColor('#d8ded9'))
-                        c.line(LEFT, line_y, RIGHT, line_y)
-                        line_y -= 19
-                # Preserve enough space for the next task even with longer conditions.
-                if y < start - row + 7:
-                    raise ValueError(f'Question exceeds allocated row: {pack["id"]} {kind} {i}')
-                y = start - row
-            c.setFont('TeacherSans', 9)
-            c.setFillColor(INK)
-            c.drawString(LEFT, 52, f'Максимум: {sum(t["points"] for t in tasks)} баллов. '
-                         + 'Баллы по заданиям: ' + ', '.join(str(t['points']) for t in tasks) + '.')
-        footer(c, pack, teacher, page)
-        c.showPage()
-    c.save()
-    return dest
+    if pack['id'] == 'alg-roots':
+        from teacher_roots import render, render_compact
+        dest.write_bytes(render_compact(pack,kind) if compact else render(pack,kind,teacher))
+        return dest
+    return teacher_print.render(pack, kind, dest, compact=compact, teacher=teacher, sketch=sketch)
 
 
-def zip_files(dest, paths):
+def supplementary_works():
+    # Three editable assignments have their own variants. Keep native Word
+    # sources and keys intact, and offer the exact same questions as PDFs.
+    for source in json.loads((OUT / 'word-packs.json').read_text())['packs']:
+        folder = COMPACT / source['bankId']
+        subject = 'Геометрия' if source['bankId'].startswith('geo-') else 'Алгебра'
+        variants = [{'name': v['name'], 'sr': [
+            {'q': t['prompt'].replace('[[','').replace(']]',''), 'points': t['points']}
+            for t in v['tasks']]} for v in source['variants']]
+        instruction = source['instruction']
+        if source['id']=='lineynye-grafiki-oge':
+            instruction = 'В задании 3 отметь две точки прямой. За единицу длины прими сторону клетки.'
+        pack = dict(source, subject=subject, variants=variants, instruction=instruction, sr_minutes=source['minutes'])
+        teacher_print.render(pack,'sr',folder/'word-full.pdf')
+        yield teacher_print.render(pack,'sr',folder/'word-compact.pdf',compact=True)
+    materials = json.loads((OUT.parent / 'materialy/materials.json').read_text())
+    source = next(m for m in materials if m['slug']=='procenty')
+    variants = [{'name': v['name'], 'sr': [{'q': q, 'points': 2} for q,a in v['tasks']]}
+                for v in source['variants']]
+    pack = dict(source, id='procenty', subject='Математика', sr_minutes='20–25', variants=variants,
+                instruction='Укажите, что принято за 100 %. Запишите вычисления и единицы. Задание 6 — дополнительное.',
+                score_note='Задания 1–5 · 10 баллов     Задание 6 · 2 балла')
+    yield teacher_print.render(pack,'sr',COMPACT/'procenty'/FILES['sr'][0],compact=True)
+
+
+def finish_pairs(packs):
+    paths = [COMPACT / p['id'] / FILES[k][0] for p in packs for k in FILES]
+    paths.extend(supplementary_works())
+    zip_files(COMPACT / 'kompaktnye.zip', paths, COMPACT)
+    # Identical relative names in the two student-only ZIPs simplify
+    # switching between them without distributing teacher keys.
+    with zipfile.ZipFile(COMPACT / 's-mestom.zip', 'w', compression=zipfile.ZIP_DEFLATED) as z:
+        for path in sorted(paths):
+            rel = path.relative_to(COMPACT)
+            full = (path.with_name('word-full.pdf') if path.name=='word-compact.pdf' else
+                    OUT.parent/'materialy/procenty/zadaniya.pdf' if rel.parts[0]=='procenty' else OUT/rel)
+            info = zipfile.ZipInfo(rel.as_posix().replace('word-compact.pdf','word-full.pdf'), (2026,12,19,0,0,0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(info,full.read_bytes())
+    # Refresh the cross-format fingerprints after a complete, consistent build.
+    source = OUT/'word-packs.json'
+    manifest = OUT/'word-manifest.json'
+    digest = lambda b: hashlib.sha256(b).hexdigest()
+    data = json.loads(source.read_text())
+    meta = json.loads(manifest.read_text())
+    assert meta['sourceSha256']==digest(source.read_bytes())
+    listed = [[p.relative_to(OUT).as_posix(),digest(p.read_bytes())] for p in sorted(OUT.rglob('*'))
+              if p.suffix in ('.pdf','.zip') and p.name!=data['archive']]
+    assert len(listed)==data['preservedPdfCollection']['files']==5*len(packs)+1
+    checksum = digest(json.dumps(listed,ensure_ascii=False,separators=(',',':')).encode())
+    source.write_text(source.read_text().replace(data['bankSha256'],digest((OUT/'bank.json').read_bytes()))
+                      .replace(data['preservedPdfCollection']['sha256'],checksum))
+    manifest.write_text(manifest.read_text().replace(meta['sourceSha256'],digest(source.read_bytes())))
+
+
+def zip_files(dest, paths, root=OUT):
     with zipfile.ZipFile(dest, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for path in sorted(paths):
-            info = zipfile.ZipInfo(path.relative_to(OUT).as_posix(), (2026, 11, 5, 0, 0, 0))
+            info = zipfile.ZipInfo(path.relative_to(root).as_posix(), (2026, 11, 5, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(info, path.read_bytes())
 
@@ -373,6 +305,7 @@ def page_html(packs):
     cards = []
     for p in packs:
         base = '/pedagogam/raboty/' + p['id'] + '/'
+        compact = '/pedagogam/compact/' + p['id'] + '/'
         word = word_packs.get(p['id'])
         search = esc(' '.join([p['title'], p['grade'], p['subject'], *p['books'],
                               *([word['title'], 'Word DOCX'] if word else [])]), quote=True)
@@ -382,14 +315,21 @@ def page_html(packs):
             heading, label = work_heading(numbering, work_id)
             links += (f'<div class="work" data-work-id="{work_id}"><h3 class="work-heading">{heading}</h3>'
                       f'<p class="work-number-label">{label}</p>'
-                      f'<button type="button" class="button" data-numbered-source="{base}{FILES[kind][0]}" data-numbered-role="student" disabled>Задания PDF</button> '
+                      f'<div class="print-pair">'
+                      f'<button type="button" data-numbered-source="{base}{FILES[kind][0]}" data-numbered-role="student" disabled>С местом для решения <span>PDF · 1 вариант на листе</span></button>'
+                      f'<button type="button" data-compact-source="{compact}{FILES[kind][0]}" data-numbered-role="compact" disabled>Компактно <span>PDF · 2 варианта на листе</span></button></div>'
+                      f'<noscript><p>PDF без номера подборки · <a href="{base}{FILES[kind][0]}" download>С местом для решения</a> · '
+                      f'<a href="{compact}{FILES[kind][0]}" download>Компактно</a> · <a href="{base}{FILES[kind][1]}" download>Ответы</a></p></noscript>'
                       f'<button type="button" class="numbering-answer" data-numbered-source="{base}{FILES[kind][1]}" data-numbered-role="teacher" disabled>Ответы и решения PDF</button></div>')
         if word:
             work_id = 'word:' + word['id']
             heading, label = work_heading(numbering, work_id)
             links += (f'<div class="work word-work" data-work-id="{work_id}"><h3 class="work-heading">{heading}</h3>'
                       f'<p class="work-number-label">{label}</p><p class="word-title">{esc(word["title"])}</p>'
-                      f'<p>{esc(word["grade"])}. Редактируемая самостоятельная: четыре базовых задания в каждом варианте.</p>'
+                      f'<p>{esc(word["grade"])}. В каждом варианте по четыре задания. В Word их можно изменить.</p>'
+                      f'<div class="print-pair"><a href="{compact}word-full.pdf" download>С местом для решения <span>PDF · 1 вариант на листе</span></a>'
+                      f'<a href="{compact}word-compact.pdf" download>Компактно <span>PDF · 2 варианта на листе</span></a></div>'
+                      f'<p class="numbering-small">Номер подборки добавляется только в файлы Word.</p>'
                       f'<button type="button" class="button" data-numbered-source="/pedagogam/raboty/{esc(word["studentFile"])}" data-numbered-role="student" disabled>Задания Word</button> '
                       f'<button type="button" class="numbering-answer" data-numbered-source="/pedagogam/raboty/{esc(word["teacherFile"])}" data-numbered-role="teacher" disabled>Ответы и решения Word</button></div>')
         topic_link = ('<p><a data-numbered-topic href="' + base + '">Описание работы, рекомендации и тренажёры</a></p>') if p['id'] in topic_pages else ''
@@ -399,6 +339,11 @@ def page_html(packs):
         if word:
             word_grades = [int(n) for n in re.findall(r'\d+', word['grade'])]
             applies = sorted(set(applies) | set(range(min(word_grades), max(word_grades)+1)))
+        timing = "" if p["id"] == "alg-roots" else "около "
+        counts = {
+            k: (len(items), sum(t['points'] for t in items))
+            for k, items in ((kind, p['variants'][0][kind]) for kind in ('sr', 'kr'))
+        }
         cards.append(f'<article class="pack" data-subject="{esc(p["subject"], quote=True)}" data-grade="{esc(p["grade"], quote=True)}" data-grades="{esc(json.dumps(applies), quote=True)}" '
                      f'data-books="{esc(json.dumps(p["books"], ensure_ascii=False), quote=True)}" '
                      f'data-book-grades="{esc(json.dumps(book_grades, ensure_ascii=False), quote=True)}" '
@@ -408,11 +353,11 @@ def page_html(packs):
                      f'<details class="books"><summary>Учебники: {len(p["books"])}</summary><ul>'+''.join(f'<li>{esc(b)}</li>' for b in p['books'])+'</ul></details>'
                      f'<div class="numbering-reference" hidden></div>{links}<details><summary>Темы учебника и оценивание</summary>'
                      f'<p>{esc(p["scope_note"])}</p><p>Выберите учебник в фильтре: над работами появятся подтверждённые темы и разделы именно этого издания.</p>'
-                     f'<p>Самостоятельная: 4 задания, 6 баллов, около {p["sr_minutes"]} минут. '
-                     f'Контрольная: 5 заданий, 10 баллов, около {p["kr_minutes"]} минут. '
+                     f'<p>Самостоятельная: {counts["sr"][0]} задания, {counts["sr"][1]} баллов, {timing}{p["sr_minutes"]} минут. '
+                     f'Контрольная: {counts["kr"][0]} заданий, {counts["kr"][1]} баллов, {timing}{p["kr_minutes"]} минут. '
                      'Четыре варианта одинаковы по структуре и баллам. '
-                     'Критерии приведены в файлах с ответами; преподаватель может изменить время и шкалу отметок.</p>'
-                     f'</details><p><button type="button" class="numbering-answer" data-numbered-source="{base}komplekt.zip" data-numbered-pack="{p["id"]}" disabled>Скачать комплект ZIP</button></p></article>')
+                     'Критерии есть в файлах с ответами. Время и шкалу отметок можно изменить.</p>'
+                     f'</details><p class="numbering-small"><button type="button" class="numbering-answer" data-numbered-source="{base}komplekt.zip" data-numbered-pack="{p["id"]}" disabled>Скачать комплект ZIP</button> · Листы с местом для решения и ответы</p></article>')
     word_downloads = (f'<p class="downloads"><button type="button" class="button" data-numbered-source="{esc(word_data["archive"])}" data-numbered-archive="docx" disabled>Скачать Word подборки</button> '
                       f'<a href="{esc(word_data["errorReviewFile"])}" download>Лист работы над ошибками Word</a></p>'
                       '<p>Word доступен для трёх тем: '
@@ -423,7 +368,7 @@ def page_html(packs):
     return f'''<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Самостоятельные и контрольные работы по математике · 4 варианта · {formats} | MathExam</title>
-<meta name="description" content="Базовые самостоятельные и контрольные работы по математике 5–11 классов. Четыре варианта, отдельные ответы, решения и критерии. PDF для печати.{word_description}">
+<meta name="description" content="Самостоятельные и контрольные по математике для 5–11 классов. Четыре варианта в PDF с местом для решения или по два на листе. Ответы отдельно.{word_description}">
 <link rel="canonical" href="https://mathexam.space/pedagogam/raboty/">
 <meta property="og:title" content="Самостоятельные и контрольные · 4 варианта · {formats}">
 <meta property="og:description" content="Математика 5–11 классов: задания для печати и отдельные решения для преподавателя.{word_description}">
@@ -437,6 +382,11 @@ label{{display:flex;flex-direction:column;gap:6px;flex:1 1 210px;min-width:0}}in
 button{{font:inherit;padding:12px 16px;border:1px solid #246246;border-radius:8px;color:#246246;background:white;cursor:pointer}}
 .grid{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}.pack{{padding:23px;background:white;border:1px solid #d2ded0;border-radius:15px;min-width:0;overflow-wrap:anywhere}}
 .kicker,.books{{font-size:14px;color:#53664f}}.work{{padding:16px 0;border-top:1px solid #dce4d9}}.button{{display:inline-block;background:#246246;color:white;padding:10px 13px;border-radius:8px;text-decoration:none;margin:0 9px 9px 0}}
+.print-pair{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin:10px 0}}
+.print-pair>*{{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;text-decoration:none;text-align:center;color:#1a543c;background:#f6faf6;border:1px solid #69927b;border-radius:9px;padding:10px 6px;font-size:15px;font-weight:600;line-height:1.4}}
+.print-pair>*:first-child{{background:#205b43;color:white;border-color:#205b43}}.print-pair span{{display:block;font-size:13px;font-weight:400;margin-top:3px}}
+.print-pair>*:hover{{box-shadow:inset 0 0 0 1px currentColor}}.print-pair>*:focus-visible{{outline:3px solid #a76609;outline-offset:2px}}
+.work .numbering-answer{{font-size:15px;min-height:34px}}.downloads a:not(.button){{display:inline-block;max-width:100%;padding-block:6px;margin-right:14px}}
 details{{font-size:14px}}summary{{cursor:pointer;font-weight:bold}}.note{{padding:18px;background:#e9efe5;border-radius:12px;line-height:1.55}}[hidden]{{display:none!important}}
 @media(max-width:650px){{.grid{{grid-template-columns:1fr}}main{{padding:22px 14px 50px}}.pack{{padding:18px}}.site-nav{{flex-wrap:wrap}}}}
 @media print{{.filters,header,.downloads{{display:none}}.grid{{display:block}}.pack{{break-inside:avoid;margin-bottom:12px}}}}
@@ -445,22 +395,26 @@ details{{font-size:14px}}summary{{cursor:pointer;font-weight:bold}}.note{{paddin
 <nav class="site-nav" aria-label="Основные разделы"><a href="/pedagogam/">Педагогам</a><a href="/courses/">Учебные курсы</a><a href="/trainers/">Тренажёры</a></nav></div></header>
 <main><p><a href="/pedagogam/">← Все материалы для преподавателей</a></p>
 <h1>Самостоятельные и контрольные работы</h1>
-<p class="intro">Выберите класс и учебник. Самостоятельные и контрольные работы имеют отдельные постоянные номера. В каждой работе — четыре варианта; ответы, решения и критерии скачиваются отдельно.</p>
-<p class="downloads"><button type="button" class="button" data-numbered-source="/pedagogam/raboty/mathexam-raboty-pdf.zip" data-numbered-archive="pdf" disabled>Скачать PDF подборки</button> <a href="#catalog">Выбрать тему</a></p>
-{word_downloads}
-<details class="note"><summary>Что входит в подборку</summary><p>Подборка охватывает указанные темы учебников, а не все упражнения и дополнительные разделы каждого издания. Порядок тем у разных авторов отличается: выбирайте работу после изучения нужного материала. Задания составлены для MathExam; исходные сборники издательств в архив не входят.</p></details>
-{topic_nav}
-<form class="filters" role="search" onsubmit="return false"><label>Класс<select id="grade"><option value="">Все классы</option>{options(grades)}</select></label>
+<p class="intro">Каждую работу можно распечатать в двух форматах. Для записи решений на листе выберите один вариант на А4. Для работы в тетради распечатайте по два варианта на листе и разрежьте его пополам. Задания и номера вариантов совпадают.</p>
+<form id="filters" class="filters" role="search" onsubmit="return false"><label>Класс<select id="grade"><option value="">Все классы</option>{options(grades)}</select></label>
 <label>Учебник<select id="book"><option value="">Все учебники</option>{options(books)}</select></label>
 <label>Тема или номер<input id="search" type="search" placeholder="Дроби, СР 3 или КР 2"></label><button type="reset">Сбросить фильтры</button></form>
 <p id="numbering-note">У каждого класса и учебника свои номера работ. Поиск их не меняет.</p>
+<p class="downloads"><a class="button" href="#catalog">К работам</a> <button type="button" data-numbered-source="/pedagogam/raboty/mathexam-raboty-pdf.zip" data-numbered-archive="pdf" disabled>Листы с местом для решения и ответы · ZIP подборки</button></p>
+<p><strong>Все 294 работы без ответов</strong> · <a href="/pedagogam/compact/kompaktnye.zip" download>Компактно · ZIP</a> · <a href="/pedagogam/compact/s-mestom.zip" download>С местом для решения · ZIP</a></p>
+<p class="numbering-small">В обоих архивах есть три самостоятельные из раздела Word и работа «Проценты и целое». Эти архивы не зависят от фильтров и не содержат номеров по учебникам.</p>
+<details class="note"><summary>Дополнительная самостоятельная «Проценты и целое» · 6–9 классы</summary>
+<p>Варианты А и Б · 20–25 минут · <a href="/pedagogam/materialy/procenty/zadaniya.pdf" download>С местом для решения</a> · <a href="/pedagogam/compact/procenty/samostoyatelnaya.pdf" download>Компактно</a> · <a href="/pedagogam/materialy/procenty/otvety.pdf" download>Ответы учителю</a></p></details>
+{word_downloads}
+<details class="note"><summary>Что входит в подборку</summary><p>Подборка охватывает указанные темы учебников, а не все упражнения и дополнительные разделы каждого издания. Порядок тем у разных авторов отличается: выбирайте работу после изучения нужного материала. Задания составлены для MathExam; исходные сборники издательств в архив не входят.</p></details>
+{topic_nav}
 <p><a id="numbering-selection-link" href="/pedagogam/raboty/">Ссылка на выбранную подборку</a></p>
 <details id="numbering-contents" hidden><summary>Содержание подборки</summary><div class="numbering-contents-body"></div></details>
-<details class="numbering-policy"><summary>Как устроены номера и соответствие учебнику</summary><p>Самостоятельные и контрольные нумеруются отдельно с № 1 в каждой подборке. Общая подборка класса и подборка к конкретному учебнику имеют свои последовательности. Номера принадлежат материалам MathExam; это не номера работ или упражнений издательства.</p><p>При выборе учебника показываются подтверждённые темы и параграфы. В некоторых источниках подтверждено только тематическое соответствие: это указано в описании. Отдельные работы Word имеют собственные номера. Поиск оставляет исходные номера, поэтому в результатах могут быть пропуски.</p><p>При скачивании номер и выбранная подборка добавляются в задания и ответы. Архив содержит показанные работы с теми же номерами и оглавление. Для подготовки файлов нужен JavaScript.</p></details>
-<noscript><p>Для фильтрации и скачивания с номером включите JavaScript. Кнопки скачивания пока недоступны.</p></noscript>
+<details class="numbering-policy"><summary>Как устроены номера и соответствие учебнику</summary><p>Самостоятельные и контрольные нумеруются отдельно с № 1 в каждой подборке. Общая подборка класса и подборка к конкретному учебнику имеют свои последовательности. Номера принадлежат материалам MathExam; это не номера работ или упражнений издательства.</p><p>При выборе учебника показываются подтверждённые темы и параграфы. В некоторых источниках подтверждено только тематическое соответствие: это указано в описании. Отдельные работы Word имеют собственные номера. Поиск оставляет исходные номера, поэтому в результатах могут быть пропуски.</p><p>При скачивании номер и выбранная подборка добавляются в задания и ответы. В ZIP выбранной подборки входят показанные работы с теми же номерами и оглавление. Для подготовки файлов нужен JavaScript.</p></details>
+<noscript><style>[data-numbered-role],[data-numbered-archive],[data-numbered-pack],.filters,#numbering-download-status{{display:none}}</style><p>Без JavaScript доступны файлы без номера подборки. <a href="/pedagogam/raboty/mathexam-raboty-pdf.zip" download>Все листы с местом для решения и ответы · ZIP</a>.</p></noscript>
 <p id="count" role="status" aria-live="polite">Комплектов: {len(packs)}. В каждом — самостоятельная и контрольная.</p>
 <div id="catalog" class="grid">{''.join(cards)}</div><p id="empty" hidden>По этому сочетанию ничего не найдено. Измените класс, учебник или тему.</p>
-<details class="note" style="margin-top:30px"><summary>Источники и границы подборки</summary><p>Темы сверены с картами и прочитанными оглавлениями конкретных учебников, указанными в каждом комплекте. Открытые методические пособия и издательские фрагменты использованы для сверки школьного формата. Дополнительно предоставленные сборники Ершовой и Голобородько просмотрены по оглавлениям и выборке работ. Полные тексты всех сборников получить не удалось. Углублённые и нестандартные задачи в эту базовую подборку не включены.</p><p>Численные и символьные ответы пересчитаны. Доказательства и объяснения проверены отдельно чтением. Проверка в реальных классах ещё не проводилась.</p><p><a href="istochniki.html">Что удалось найти в открытых источниках</a></p></details>
+<details class="note" style="margin-top:30px"><summary>Источники и границы подборки</summary><p>Темы сверены с картами и прочитанными оглавлениями конкретных учебников, указанными в каждом комплекте. Открытые методические пособия и издательские фрагменты использованы для сверки школьного формата. Дополнительно предоставленные сборники Ершовой и Голобородько просмотрены по оглавлениям и выборке работ. Полные тексты всех сборников получить не удалось. В теме «Квадратные корни» для 8 класса предусмотрены стандартный и повышенный уровни.</p><p>Для числовых и символьных ответов предусмотрена автоматическая проверка. Доказательства и объяснения требуют отдельной проверки учителем. Работы ещё не проходили апробацию в классах.</p><p><a href="istochniki.html">Что удалось найти в открытых источниках</a></p></details>
 </main><div id="numbering-download-status" role="status" aria-live="polite" aria-busy="true">Готовлю скачивание с номерами. Если кнопки остаются недоступны, обновите страницу.</div>
 {numbering_markup()}<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script><script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script></body></html>'''
 
@@ -468,6 +422,8 @@ details{{font-size:14px}}summary{{cursor:pointer;font-weight:bold}}.note{{paddin
 def build_pack(pack):
     assert len(pack['variants']) == 4, pack['id']
     paths = [make_pdf(pack, kind, teacher) for kind in FILES for teacher in (False, True)]
+    for kind in FILES:
+        make_pdf(pack, kind, compact=True)
     zip_files(OUT / pack['id'] / 'komplekt.zip', paths)
     return {'id': pack['id'], 'title': pack['title'], 'grade': pack['grade'],
             'subject': pack['subject'], 'books': pack['books'],
@@ -489,8 +445,13 @@ def main():
         manifest = json.loads(manifest_file.read_text())
         index = next(i for i, row in enumerate(manifest) if row['id'] == options.pack)
         manifest[index] = build_pack(selected)
+        saved = json.loads((OUT / 'bank.json').read_text())
+        saved[next(i for i, p in enumerate(saved) if p['id'] == options.pack)] = selected
+        (OUT / 'bank.json').write_text(json.dumps(saved, ensure_ascii=False, indent=2) + '\n')
+        (OUT / 'index.html').write_text(page_html(saved))
         paths = [OUT / f['path'] for row in manifest for f in row['files']]
         zip_files(OUT / 'mathexam-raboty-pdf.zip', paths)
+        finish_pairs(saved)
         manifest_file.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
         return
     manifest = [build_pack(pack) for pack in packs]
@@ -501,7 +462,7 @@ def main():
     research = json.loads((ROOT / 'tools/teacher-source-research.json').read_text())
     received = json.loads((ROOT / 'tools/teacher-uploaded-source-review.json').read_text())
     received_rows = ''.join('<tr><td>'+html.escape(r['title'])+' ('+str(r['year'])+')</td><td>'+html.escape('; '.join(r['notes']))+'</td></tr>' for r in received['sources'])
-    received_html = '<h2>Дополнительно предоставленные сборники</h2><p>Сверены титулы, оглавления, отдельные ответы и 12 образцов уровня А. Полная постраничная проверка этих книг не проводилась. Для старого издания алгебры 2005 года обнаружен пропуск страниц 54–55; доступно также издание 2013 года.</p><div class="scroll"><table><thead><tr><th>Издание</th><th>Результат осмотра</th></tr></thead><tbody>'+received_rows+'</tbody></table></div><p>Наши базовые контрольные проще образцов сборников. Время на листах — ориентир: преподаватель выбирает его с учетом подготовки класса.</p>'
+    received_html = '<h2>Дополнительно предоставленные сборники</h2><p>Сверены титулы, оглавления, отдельные ответы и 12 образцов уровня А. Полная постраничная проверка этих книг не проводилась. Для старого издания алгебры 2005 года обнаружен пропуск страниц 54–55; доступно также издание 2013 года.</p><div class="scroll"><table><thead><tr><th>Издание</th><th>Результат осмотра</th></tr></thead><tbody>'+received_rows+'</tbody></table></div><p>В каждом формате сохранены одни и те же задания. Время указано ориентировочно, его можно изменить с учётом подготовки класса.</p>'
     rows = ''.join('<tr><td>'+html.escape(r['title'])+'</td><td>'+html.escape(r['read_scope'])+
                    '</td><td>'+html.escape(r['notes'])+'</td><td><a href="'+html.escape(r['url'],quote=True)+
                    '">Официальный источник</a></td></tr>' for r in research)
@@ -512,9 +473,10 @@ def main():
 <style>body{font:17px/1.55 system-ui,sans-serif;max-width:1100px;margin:auto;padding:25px;color:#20352d}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #c4d0c0;padding:12px;text-align:left;vertical-align:top;overflow-wrap:anywhere}a{color:#246246}.scroll{overflow:auto}</style></head><body>
 <p><a href="/pedagogam/raboty/">← Самостоятельные и контрольные работы</a></p><h1>Источники и образцы школьного контроля</h1>
 <p>Состояние поиска: 5 ноября 2026 года. Полный открытый текст найден не для каждого пособия. Ниже указано, что удалось прочитать: описание, фрагмент, оглавление или полную книгу. Карточка издательства не считается прочитанным сборником.</p>
-<p>Из этих книг не копировались готовые варианты. Они помогают сверять темы, методы и формат; опубликованные задания составлены для MathExam. Четвёртый вариант имеет ту же базовую сложность, что и первые три.</p>
+<p>Из этих книг не копировались готовые варианты. Они помогают сверять темы, методы и формат; опубликованные задания составлены для MathExam. В теме «Квадратные корни» для 8 класса варианты 3 и 4 имеют повышенную сложность.</p>
 <div class="scroll"><table><thead><tr><th>Пособие</th><th>Что прочитано</th><th>Примечание</th><th>Ссылка</th></tr></thead><tbody>'''+rows+'</tbody></table></div>'+received_html+'<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script><script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script></body></html>')
     zip_files(OUT / 'mathexam-raboty-pdf.zip', paths)
+    finish_pairs(packs)
     print(f'Built {len(packs)} topic packs; {len(paths)} PDFs; {len(paths) * 4} PDF pages.')
 
 

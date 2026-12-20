@@ -174,6 +174,9 @@ def catalog_fragment():
     for pack in PACKS:
         base='/pedagogam/materialy/'+pack['slug']+'/'
         cards.append(f'''<article class="entry"><span class="kicker">{e(pack['grade'])} · {e(pack['minutes'])}</span><h3><a href="{base}">{e(pack['title'])}</a></h3><p>{e(pack['intro'])}</p><p class="byline">{e(pack['kind'])} · 2 варианта · ответы отдельно</p><a class="go" href="{base}">Открыть комплект →</a><p><a href="{base}zadaniya.pdf" download>Задания PDF</a> · <a href="{base}otvety.pdf" download>Ответы PDF</a></p></article>''')
+        if pack['slug']=='procenty':
+            cards[-1] = cards[-1].replace('>Задания PDF</a>', '>С местом для решения</a> · '
+                                        '<a href="/pedagogam/compact/procenty/samostoyatelnaya.pdf" download>Компактно</a>')
     return '''<!-- ready-materials:start -->
 <section class="section alt" id="materialy"><div class="container">
 <h2>Готовые материалы для урока</h2>

@@ -85,13 +85,15 @@
 
   function roleName(role) {
     if (role === 'student') return 'Задания';
+    if (role === 'compact') return 'Задания для работы в тетради';
     if (role === 'teacher') return 'Ответы и решения';
     fail('Неизвестный вид файла: нужны задания или ответы.');
   }
 
   function sourceUrl(work, role) {
     roleName(role);
-    const raw = role === 'student' ? work.studentUrl : work.teacherUrl;
+    if (role === 'compact' && work.format !== 'pdf') fail('Этот формат доступен только в PDF.');
+    const raw = role === 'teacher' ? work.teacherUrl : work.studentUrl;
     if (typeof raw !== 'string') fail('Для работы отсутствует ссылка на файл.');
     const url = new URL(raw, global.location.href);
     const expectedBase = ROOT + work.bankId + '/';
@@ -105,6 +107,8 @@
       const expectedName = (work.kind === 'sr' ? 'samostoyatelnaya' : 'kontrolnaya') +
         (role === 'teacher' ? '-otvety' : '') + '.pdf';
       if (url.pathname !== expectedBase + expectedName) fail('Вид PDF не соответствует работе.');
+      // Derive the sibling path only from an already validated student URL.
+      if (role === 'compact') url.pathname = '/pedagogam/compact/' + work.bankId + '/' + expectedName;
     }
     return url.href;
   }
@@ -201,13 +205,14 @@
     fail('Не удалось прочитать исходный файл работы.');
   }
 
-  async function pdf(bytes, work, rawContexts) {
+  async function pdf(bytes, work, rawContexts, layout = 'full') {
     const contexts = validate(work, rawContexts, 'pdf');
+    const compact = layout === 'compact';
     const input = byteArray(bytes);
     if (new TextDecoder('ascii').decode(input.subarray(0, 5)) !== '%PDF-') fail('Вместо PDF получен другой файл.');
     const { lib, kit, normal, bold } = await pdfTools();
     const document = await lib.PDFDocument.load(input, { updateMetadata: false });
-    if (document.getPageCount() !== 4) fail('Структура исходной работы изменилась. Нумерация требует проверки.');
+    if (document.getPageCount() !== (compact ? 2 : 4)) fail('Структура исходной работы изменилась. Нумерация требует проверки.');
     for (const page of document.getPages()) {
       const size = page.getSize();
       if (Math.abs(size.width - 595.276) > 0.2 || Math.abs(size.height - 841.89) > 0.2 ||
@@ -229,6 +234,18 @@
     const bookLines = wrapped(book, regularFont, 8, 6.5, 509, 2);
     const ink = lib.rgb(0.125, 0.208, 0.176);
     for (const [index, page] of document.getPages().entries()) {
+      if (compact) {
+        // Each half has its own 32 pt heading, so the number travels with the
+        // pupil's slip when a teacher cuts the sheet in half.
+        for (const half of [0, 1]) {
+          const top = page.getHeight() * (1 - half / 2);
+          const title = heading(work, contexts) + ' · Вариант ' + (2 * index + half + 1);
+          page.drawRectangle({ x: 40, y: top - 47, width: 515, height: 32, color: lib.rgb(1, 1, 1) });
+          page.drawText(brand, { x: 43, y: top - 23, size: brandSize, font: regularFont, color: ink });
+          page.drawText(title, { x: 43, y: top - 41, size: 13, font: boldFont, color: ink });
+        }
+        continue;
+      }
       // These rectangles end before the topic title at top-origin y~96.
       // They never cover exercise text, answer text, graphs or writing space.
       page.drawRectangle({ x: 40, y: 751, width: 515, height: 34, color: lib.rgb(1, 1, 1) });
@@ -385,14 +402,15 @@
       'klassy-' + contexts.map(context => context.grade).join('-') + '-' + stableTag(contexts.map(context => context.collectionId).join('|'));
     const numbers = contexts.length === 1 ? String(contexts[0].number).padStart(2, '0') :
       contexts.map(context => context.grade + '-' + context.number).join('_');
-    return `${collection}_${work.kind}-${numbers}_${work.bankId}${work.format === 'docx' ? '_word' : ''}_${role === 'student' ? 'zadaniya' : 'otvety'}.${work.format}`;
+    const suffix = { student: 'zadaniya', teacher: 'otvety', compact: 'kompakt' }[role];
+    return `${collection}_${work.kind}-${numbers}_${work.bankId}${work.format === 'docx' ? '_word' : ''}_${suffix}.${work.format}`;
   }
 
   async function create(work, role, rawContexts, options) {
     const contexts = validate(work, rawContexts);
     const bytes = await read(sourceUrl(work, role), options);
     if (options && options.signal && options.signal.aborted) throw new DOMException('Скачивание отменено.', 'AbortError');
-    return work.format === 'pdf' ? pdf(bytes, work, contexts) : docx(bytes, work, contexts);
+    return work.format === 'pdf' ? pdf(bytes, work, contexts, role) : docx(bytes, work, contexts);
   }
 
   function save(bytes, name, mime) {
