@@ -75,7 +75,7 @@ def algebra_check(pid,i,q,ans,sol):
         if i==0:eq(c/s.Integer(re.search(r'при x = (\d+)',q)[1]),expression(ans))
         elif i==1:
             value=int(re.search(r'если y = (\d+)',q)[1]);assert roots_answer(ans)==s.FiniteSet(s.Rational(c,value))
-        elif i==2:assert ans=='Все действительные x, кроме 0.'
+        elif i==2:assert c != 0 and ans=='Все действительные x, кроме 0. Нет.'
         elif i==3:
             px,py=map(int,re.search(r'точка \((\d+); (\d+)\)',q).groups());assert (px!=0 and s.Rational(c,px)==py)==(ans=='Да.')
         else:
@@ -84,11 +84,14 @@ def algebra_check(pid,i,q,ans,sol):
         if i==0:eq(s.sqrt(int(re.search(r'x = (\d+)',q)[1])),expression(ans))
         elif i==1:assert roots_answer(ans)==s.FiniteSet(int(re.search(r'равна (\d+)',q)[1])**2)
         elif i==2:
-            px,py=map(int,re.search(r'A\((\d+); (\d+)\)',q).groups());assert s.sqrt(px)==py and ans=='Только A.' and py>0
+            points=re.findall(r'([AB])\((\d+); (-?\d+)\)',clean(q))
+            assert len(points)==2
+            good=[letter for letter,px,py in points if s.sqrt(int(px))==int(py)]
+            assert len(good)==1 and ans==f'Только {good[0]}.'
         elif i==3:
             u,v=map(int,re.findall(r'x = (\d+)',q));aa,bb=map(int,re.findall(r'\d+',ans));eq(aa,s.sqrt(u));eq(bb,s.sqrt(v));assert aa<bb
         else:
-            upper=int(re.search(r'x ≤ (\d+)',q)[1]);assert solution_set(ans)==s.Interval(0,s.sqrt(upper))
+            lower,upper=map(int,re.search(r'(\d+) ≤ x ≤ (\d+)',q).groups());assert solution_set(ans)==s.Interval(s.sqrt(lower),s.sqrt(upper))
     elif pid=='rational-equations':
         left,right=q.removeprefix('Решите ').split('. Укажите')[0].split(' = ')
         le,ri=expression(left,False),expression(right,False)
@@ -101,33 +104,57 @@ def algebra_check(pid,i,q,ans,sol):
         shown=s.FiniteSet(*(expression(z) for z in re.findall(r'x ≠ ([^,.]+)',sol)))
         assert shown==poles,(shown,poles)
     elif pid=='quadratic-word-problems':
-        if i in (0,3):
-            diff,area=map(int,re.search(r'на (\d+) см.*?(?:площадь|площадь) (\d+) см',q,re.I).groups())
+        if i==0:
+            diff,area=map(int,re.search(r'на (\d+) см.*?площадь (\d+) см',q).groups())
             r=[z for z in s.solve(x*(x+diff)-area,x) if z>0][0]
-            expected=[r,r+diff] if i==0 else [2*(2*r+diff)]
+            expected=[r,r+diff]
         elif i==1:
-            value=int(re.search(r'равно (\d+)',q)[1]);r=[z for z in s.solve(x*(x+1)-value,x) if z>0][0];expected=[r,r+1]
+            value=int(re.search(r'равно (\d+)',q)[1])
+            r=[z for z in s.solve(x*(x+2)-value,x) if z>0 and z.is_even][0]
+            expected=[r,r+2]
         elif i==2:
-            value=int(re.search(r'на (\d+) меньше',q)[1]);expected=[z for z in s.solve(x*x-x-value,x) if z>0]
+            games=int(re.search(r'партий на турнире равно (\d+)',q)[1])
+            expected=[z for z in s.solve(x*(x-1)/2-games,x) if z>0 and z.is_integer]
+        elif i==3:
+            area,diff,gap=map(int,re.search(r'площадь (\d+) м².*?на (\d+) м.*?шириной (\d+) м',q).groups())
+            r=[z for z in s.solve(x*(x+diff)-area,x) if z>0][0]
+            expected=[2*(2*r+diff)-gap]
         else:
-            diff=int(re.search(r'на (\d+) см',q)[1]);area=int(re.search(r'прямоугольника (\d+) см',q)[1]);expected=[z for z in s.solve(x*(x+diff)-area,x) if z>0]
+            width,area=map(int,re.search(r'шириной (\d+) см.*?квадрата (\d+) см',q).groups())
+            expected=[s.sqrt(area)-2*width]
         assert numbers(ans)==expected,(numbers(ans),expected)
     elif pid=='numerical-inequalities':
         if i in (0,1):
             lhs,op,rhs=re.split('([<>])',ans.rstrip('.'))
-            c=int(re.search(r'(?:\+ |−)(\d+)',q)[1])
-            eq(expression(lhs)-expression(rhs),(a-b)*(1 if i==0 else -c));assert op==('<' if i==0 else '>')
+            given_left,given_right=q.split('Сравните ')[1].split(' и ')
+            eq(expression(lhs),expression(given_left))
+            eq(expression(rhs),expression(given_right))
+            multiplier=s.cancel((expression(lhs)-expression(rhs))/(a-b))
+            assert multiplier.is_number and multiplier!=0
+            assert op==('<' if multiplier>0 else '>')
         else:
-            lo,hi=map(int,re.search(r'(\d+) < a < (\d+)',q).groups());aa,mid,bb=re.split('<',ans.rstrip('.'))
+            lo,hi=map(int,re.search(r'(\d+) < a < (\d+)',q).groups())
+            aa,mid,bb=clean(ans).split('<')
+            formula=expression(q.split('Оцените ')[1].split('.')[0])
+            eq(expression(mid),formula)
             if i==2:
-                coeff=int(re.search(r'Оцените (\d+)a',q)[1]);expected=(lo*coeff,hi*coeff);eq(expression(mid),coeff*a)
+                assert formula.is_polynomial(a) and s.degree(formula,a)==1
+                bounds=[formula.subs(a,t) for t in (lo,hi)]
             else:
-                lb,hb=map(int,re.search(r'(\d+) < b < (\d+)',q).groups());expected=(lo+lb,hi+hb) if i==3 else (lo*lb,hi*hb);eq(expression(mid),a+b if i==3 else a*b);assert lo>0 and lb>0
-            assert (int(aa),int(bb))==expected
+                lb,hb=map(int,re.search(r'(\d+) < b < (\d+)',q).groups())
+                assert lo>0 and lb>0 and formula in (a-b,a*b)
+                bounds=[formula.subs({a:pa,b:pb}) for pa,pb in product((lo,hi),(lb,hb))]
+            assert (int(aa),int(bb))==(min(bounds),max(bounds))
     elif pid=='rational-inequalities':
         formula=q.removeprefix('Решите ').rstrip('.');le,op,ri=re.split(r'([<>≤≥])',formula)
         expected=s.solve_univariate_inequality(relation(expression(le),op,expression(ri)),x,relational=False)
-        assert expected==solution_set(ans),(expected,ans)
+        if '∪ {' in ans:
+            ray,singleton=ans.rstrip('.').split('∪')
+            assert re.fullmatch(r'\s*\{\d+\}',singleton)
+            shown=solution_set(ray)|s.FiniteSet(int(singleton.strip()[1:-1]))
+        else:
+            shown=solution_set(ans)
+        assert expected==shown,(expected,ans)
     elif pid=='recursive-sequences':
         initial=int(re.search(r'₁ = (\d+)',q)[1]);sym=q[0];target=int(re.search(r'Найдите .([₃₄])',q)[1].translate(str.maketrans('₃₄','34')))
         if sym=='e':
@@ -165,42 +192,9 @@ def algebra_check(pid,i,q,ans,sol):
 
 
 def probability_check(pid,i,q,ans):
-    z=numbers(q)
-    if pid=='frequency':
-        if i==0:expected=F(z[1],z[0])
-        elif i==1:expected=z[0]*F(*z[1:]) if len(z)==3 else z[0]*z[1]
-        elif i==2:expected=F(100*z[1],z[0]);assert ans.endswith('%')
-        elif i==3:expected=F(z[1]+z[3],z[0]+z[2])
-        else:expected=F(z[0]-z[1],z[0])
-    elif pid=='data-variance':
-        if i==1:expected=z[1]-z[0]
-        else:
-            values=numbers(q.split(': ')[1]);mean=F(sum(values),len(values));expected=mean if i==0 else sum((F(v)-mean)**2 for v in values)/len(values)
-    elif pid=='counting-product':
-        if i==0:expected=len(list(product(range(z[0]),range(z[1]))))
-        elif i==1:expected=len(list(product(*(range(v) for v in z))))
-        elif i in (2,3):
-            digits=numbers(q.split('набора ')[1].split('.')[0]);expected=len(list(product(digits,repeat=2))) if i==2 else len(list(permutations(digits,2)))
-        else:expected=len(list(product(range(z[0]),range(z[1]))))
-    elif pid=='permutations':
-        if i in (0,1):expected=len(list(permutations(range(z[0]))))
-        elif i==2:expected=len(list(permutations(range(z[0]-1))))
-        elif i==3:expected=F(1,len(list(permutations(range(z[1])))))
-        else:expected=F(1,z[0])
-    elif pid=='combinations':
-        if i in (0,4):expected=len(list(combinations(range(z[0]),2 if i==0 else 3)))
-        elif i==1:expected=len(list(combinations(range(z[0]),z[1])))
-        elif i==2:expected=len(list(product(range(z[0]),range(z[1]))))
-        else:expected=F(1,len(list(combinations(range(z[0]),2))))
-    elif pid=='geometric':
-        if i==0:expected=F(z[3]-z[2],z[1]-z[0]);assert z[0]<=z[2]<=z[3]<=z[1]
-        elif i==1:
-            width,height,strip,length=z;assert length==height and 0<strip<=width;expected=F(strip*length,width*height)
-        elif i==2:expected=F(z[2]-z[0],z[1]-z[0])
-        elif i==3:expected=F(z[0],360)
-        else:expected=F(z[2]**2,z[0]*z[1]);assert z[2]<=min(z[0],z[1])
-    else:raise AssertionError('Unknown probability topic '+pid)
-    eq(s.Rational(expected),answer_number(ans))
+    # Shared independent parser also covers the eight earlier probability packs.
+    from check_revised_probability import check_question
+    check_question(pid,i,q,ans)
 
 
 def main():
@@ -219,5 +213,12 @@ def main():
     assert len(counts)==22 and set(counts.values())=={36},counts
     print(f'TEACHER_NEXT_INDEPENDENT_OK: {sum(counts.values())} displayed questions/answers; {len(counts)} packs; no check metadata read.')
     print(dict(counts))
+    # Additional coverage of the complete published bank. Each test reads
+    # the actual wording. The probability checks overlap six legacy topics.
+    import subprocess
+    import sys
+    for subject in ('algebra', 'arithmetic', 'geometry', 'probability'):
+        subprocess.run([sys.executable, str(Path(__file__).with_name(
+            'check_revised_'+subject+'.py'))], check=True)
 
 if __name__=='__main__':main()

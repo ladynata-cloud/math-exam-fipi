@@ -122,7 +122,7 @@ def shifted(body,size,expo):
 
 # Preserve parenthesized subexpressions while line-breaking Russian prose.
 # Restrict denominator matching so 3/4x and 3/4π retain their coefficient.
-ATOM = r'(?:Sосн|Pосн|Sбок|@\d+@|[0-9]+(?:,[0-9]+)?|[a-zA-Zπ]+[²³]?|Sосн|Pосн|Sбок)'
+ATOM = r'(?:Sосн|Pосн|Sбок|@\d+@[²³]?|[0-9]+(?:,[0-9]+)?|[a-zA-Zπ]+[²³]?|Sосн|Pосн|Sбок)'
 PRODUCT = r'(?:\d*Sосн|Pосн|\d*Sбок|\d*√?@\d+@|\d*√\d+|\d*[A-Za-zπ]+[²³]?|\d+|Sосн|Pосн|Sбок)'
 MATH = re.compile(
     rf'(?P<frac>(?:[a-zA-Z]\^\d+|(?:{PRODUCT}·)*{PRODUCT})/(?:√?{ATOM}))'
@@ -262,7 +262,7 @@ def head(c,pack,kind,variant,top,compact,teacher):
         line(c,y-2,MUTED,.5,R-82,R)
     if not teacher:
         instruction = pack.get('instruction','')
-        if pack['subject']=='Геометрия':
+        if pack['subject']=='Геометрия' and pack['id'] != 'summa-uglov-treugolnika':
             instruction = 'Сделайте чертёж и обоснуйте решение. Ответы с π и корнями оставьте в точном виде.'
         if instruction:
             font = min(9.35,(R-L)/metrics.stringWidth(instruction,SANS,1))
