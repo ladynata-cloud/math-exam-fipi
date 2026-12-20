@@ -48,6 +48,18 @@ def number(text):
 
 
 def steps(text):
+    # A full stop separates complete calculations. In particular,
+    # “на 10. −72 : 4” must not be interpreted as a subtraction from 10.
+    text = re.sub(r'(?<=\d)\.(?=\s+[-−]?\d)', ';', text)
+
+    def contradiction(match):
+        # A purported impossibility is a mathematical claim too. Check the
+        # negation of the displayed equality, even if its sides are changed.
+        lhs, rhs = map(int, match.groups())
+        assert lhs != rhs, ('True equality labelled impossible', match[0])
+        return ';'
+
+    text = re.sub(r'Равенство (\d+) = (\d+) неверно при любом x\.', contradiction, text)
     for match in RUN.finditer(text):
         if '=' not in match[0]:
             continue
@@ -85,6 +97,15 @@ def solutions():
 def check():
     assert list(steps('Для x − 13 = 6 вычислим 13 + 6 = 19.')) == [(19,19)]
     assert list(steps('Не хватает 17 − 13 = 6 см.')) == [(4,6)]
+    assert list(steps('Умножим на 10. −72 : 4 = −18.')) == [(-18,-18)]
+    assert list(steps('3 + 2 = 5. −72 : 4 = −13.')) == [(5,5),(-18,-13)]
+    assert list(steps('Равенство 8 = 9 неверно при любом x. 3 + 2 = 5.')) == [(5,5)]
+    try:
+        list(steps('Равенство 8 = 8 неверно при любом x.'))
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('The contradiction check accepted a true equality')
     count = 0
     for source, solution in solutions():
         for lhs, rhs in steps(solution):

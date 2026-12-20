@@ -161,18 +161,24 @@ def main():
                 assert abs(page.rect.width-595.276)<.1
                 text=page.get_text()
                 assert f'Вариант {n}' in text, (path,n)
-                assert 'MathExam' in text and 'Всего' in text if 'otvety' in path.name else 'Максимум' in text
+                assert 'MathExam' in text, (path, n)
                 assert '\ufffd' not in text and '\x00' not in text, (path,n)
                 pack = by_id[item['id']]
                 kind = 'sr' if path.name.startswith('samostoyatelnaya') else 'kr'
                 teacher = 'otvety' in path.name
                 if pack['id'] == 'arith-fraction-add-subtract':
                     check_fraction_layout(page, pack['variants'][n-1][kind], teacher)
-                assert normalize(pack['grade']) in normalize(text), (path,n,'stale grade')
+                grade = pack.get('print_grade', pack['grade'])
+                assert normalize(grade) in normalize(text), (path,n,'stale grade')
                 if pack['id'] == 'alg-roots':
+                    # The roots checker verifies the exact 8 or 11+3 point
+                    # policy, including time, optional task and grading scale.
                     from teacher_roots_check import check_page
                     check_page(page, pack['variants'][n-1][kind], teacher, n)
                 else:
+                    caption = 'Всего' if teacher else 'Максимум'
+                    total = sum(t['points'] for t in pack['variants'][n-1][kind])
+                    assert re.search(rf'{caption}:?\s*{total}\s*баллов', text), (path,n,'score')
                     for task_index, task in enumerate(pack['variants'][n-1][kind], 1):
                         for key in (('a','solution') if teacher else ('q',)):
                             expected_text = f'{task_index}. {task[key]}' if key in ('q','a') else task[key]

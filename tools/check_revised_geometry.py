@@ -21,6 +21,7 @@ def data(text):
 
 def value(text):
     """Read one exact school number, without executing text from a worksheet."""
+    text = re.sub(r"√([0-9]+)", r"√(\1)", text)
     m = re.fullmatch(r"(-?[0-9]+)?(π)?(?:·?√\(([0-9]+)\))?(?:/([0-9]+))?", text.replace("−", "-"))
     assert m and any(m.groups()[:3]), text
     factor, circular, root, divisor = m.groups()
@@ -42,15 +43,19 @@ def vector_angle(*values):
 
 def cube_edges(question, answer):
     """Check all parallel edges of the cube even if its labels are rotated."""
-    cube = {name + suffix: Matrix((x, y, z))
-            for name, x, y in (("A", 0, 0), ("B", 1, 0), ("C", 1, 1), ("D", 0, 1))
-            for z, suffix in enumerate(("", "₁"))}
+    cube = cube_vertices()
     u, v = re.search(r"([ABCD])([ABCD])\.$", question).groups()
     edges = {frozenset((p, q)) for p in cube for q in cube
              if cube[p] - cube[q] == cube[u] - cube[v]}
     edges.remove(frozenset((u, v)))
     given = re.findall(r"([ABCD]₁?)([ABCD]₁?)", answer)
     assert len(given) == 3 and {frozenset(e) for e in given} == edges, (question, answer)
+
+
+def cube_vertices():
+    return {name + suffix: Matrix((x, y, z))
+            for name, x, y in (("A", 0, 0), ("B", 1, 0), ("C", 1, 1), ("D", 0, 1))
+            for z, suffix in enumerate(("", "₁"))}
 
 
 # Each entry names the work, the 1-based task number and the displayed
@@ -252,6 +257,67 @@ CHECKS = {
 }
 
 
+def check_display(slug, kind, index, unit, calculate, q, a):
+    """Check all previously covered positions, including new question types."""
+    if slug == "pryamougolnye-treugolniki" and q.startswith("В треугольниках ABC и DEF"):
+        assert "углы C и F прямые" in q and "угол A равен углу D" in q
+        assert int(re.search(r"AB = DE = (\d+) см", q)[1]) > 0
+        assert a == "По гипотенузе и острому углу."
+        return
+    if slug == "simmetriya-postroeniya" and "биссектрису" in q and q.startswith("С помощью транспортира"):
+        angle, = data(q)
+        assert 0 < angle < 180 and "биссектрису" in q
+        assert a == f"Два угла по {angle/2}°."
+        return
+    if slug == "chetyrehugolniki" and kind == "sr" and q.startswith("Периметр ромба"):
+        p, diagonal = data(q)
+        assert 0 < diagonal < p/2
+        expected = p/2 + diagonal
+    elif slug == "chetyrehugolniki" and q.startswith("Периметр равнобедренной трапеции"):
+        p, side, base = data(q)
+        expected = p - 2*side - base
+        assert 0 < expected-base < 2*side
+    elif slug == "podobie" and q.startswith("Площади подобных треугольников равны"):
+        small, large, side = data(q)
+        assert 0 < small < large
+        expected, unit = side*sqrt(small/large), " см"
+    elif slug == "dvizheniya-ploskosti" and q.startswith("На клетчатой бумаге"):
+        vertices = data(q)
+        dx, dy = vertices[-2:]
+        points = [label + "₁" + coordinates(u+dx, v+dy).rstrip(".")
+                  for label, u, v in zip("ABC", vertices[:-2:2], vertices[1:-2:2])]
+        assert len(vertices) == 8 and a == ", ".join(points) + "."
+        return
+    elif slug == "sfera" and q.startswith("Радиус сферы"):
+        radius, d = data(q)
+        assert radius > 0 and d >= 0
+        assert a == ("Одна." if radius == d else "Бесконечно много." if radius > d else "Нет общих точек.")
+        return
+    elif slug == "skalyarnoe-proizvedenie-prostranstvo" and q.startswith("В кубе"):
+        cube = cube_vertices()
+        pairs = re.findall(r"([ABCD]₁?)([ABCD]₁?)", q.split("векторами ")[1])
+        u, v = (cube[end]-cube[start] for start, end in pairs)
+        expected = vector_angle(*u, *v)
+    elif slug == "vektory-prostranstvo" and q.startswith("Диагональ грани"):
+        coords = data(q)
+        shift = Matrix(coords[3:]) - Matrix(coords[:3])
+        assert a == f"AC = {coordinates(*shift)[:-1]}, длина {shift.norm()}."
+        return
+    elif unit == "cube":
+        calculate(q, a)
+        return
+    else:
+        if slug == "obemy-piramida-konus-shar" and (kind, index) == ("kr", 5) and "Он касается" in q:
+            unit = " см³"
+        expected = calculate(*data(q))
+    if unit == "text":
+        assert a == expected, (q, a, expected)
+    else:
+        assert a.endswith(unit), (q, a, unit)
+        actual = value(a.removesuffix(unit))
+        assert simplify(actual-expected) == 0, (q, a, expected)
+
+
 def check(packs):
     topics = {pack["id"][4:]: pack for pack in packs if pack["id"].startswith("geo-")}
     assert CHECKS.keys() <= topics.keys(), CHECKS.keys() - topics.keys()
@@ -268,19 +334,16 @@ def check(packs):
             for kind, index, unit, calculate in tests:
                 item = variant[kind][index-1]
                 q, a = item["q"], item["a"]
-                if unit == "cube":
-                    calculate(q, a)
-                else:
-                    expected = calculate(*data(q))
-                    if unit == "text":
-                        assert a == expected, (q, a, expected)
-                    else:
-                        assert a.endswith(unit), (q, a, unit)
-                        actual = value(a.removesuffix(unit))
-                        assert simplify(actual-expected) == 0, (q, a, expected)
+                check_display(slug, kind, index, unit, calculate, q, a)
                 count += 1
     print(f"GEOMETRY_TEXT_OK topics={len(CHECKS)} distinct={len(seen)} checked={count}")
 
 
 if __name__ == "__main__":
-    check(json.loads(BANK.read_text(encoding="utf-8")))
+    from importlib import import_module
+
+    builder = import_module("build-pedagogam-textbook-pdfs")
+    check(builder.load_packs(school=False))
+    published = json.loads(BANK.read_text(encoding="utf-8"))
+    assert published == builder.load_packs(), "Published school bank differs from builder"
+    check(published)

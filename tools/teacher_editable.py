@@ -70,6 +70,21 @@ def outline(ident, rows=0, cols=0):
         return img.tobytes('png'), crop[2]-crop[0]
 
 
+
+@lru_cache(None)
+def pie_picture(template):
+    import fitz
+    from reportlab.pdfgen.canvas import Canvas
+    from teacher_print import draw_pie
+    w = 119 if template else 45
+    stream = BytesIO()
+    c = Canvas(stream,pagesize=(w,w))
+    draw_pie(c,w/2,w/2,w/2-2,template)
+    c.showPage()
+    c.save()
+    with fitz.open(stream=stream.getvalue(),filetype='pdf') as pdf:
+        return pdf[0].get_pixmap(matrix=fitz.Matrix(4,4)).tobytes('png'), w
+
 def picture(p, drawing, scale=1):
     blob, width = drawing
     p.add_run().add_picture(BytesIO(blob), width=Pt(width*scale))
@@ -112,13 +127,19 @@ def render(pack, kind, teacher):
         extra = ''
         if roots:
             extra = '   ·   ' + ('Стандартный уровень' if idx < 2 else 'Повышенный уровень')
-        info = f"{subject}   ·   {pack['grade']}{extra}   ·   {pack[kind+'_minutes']} минут   ·   {score} баллов"
+        info = f"{subject}   ·   {pack.get('print_grade',pack['grade'])}{extra}   ·   {pack[kind+'_minutes']} минут   ·   {score} баллов"
+        if roots and kind == 'kr':
+            info = info.replace('14 баллов','11 баллов и 3 отдельно')
+            if idx>=2:
+                info=info.replace('40–45','50–55')
         word.paragraph(doc, info, keep=True).runs[0].font.size = Pt(10)
         sketch = None
         if not teacher:
             word.paragraph(doc, 'Фамилия и имя ______________________________________    Дата ______________', keep=True)
             if subject == 'Геометрия':
                 instruction = 'Сделайте чертёж и обоснуйте решение. Ответы с π и корнями оставьте в точном виде.'
+                if pack.get('instruction','').startswith(('Используйте линейку','Выполните построения','Сделайте чертёж.')):
+                    instruction=pack['instruction']
                 sketch = outline(pack['id'])
             else:
                 instruction = pack.get('instruction') or 'Запишите ход решения. Поясните, как получили ответ.'
@@ -150,7 +171,14 @@ def render(pack, kind, teacher):
                     p.add_run('\n'+task['rubric']).font.size = Pt(9)
                 continue
             q = task['q'].lower()
-            if task.get('workspace') == 'grid' or ('построй' in q and 'график' in q):
+            if task.get('pie'):
+                p.add_run('\n')
+                picture(p,pie_picture(False))
+                area(p,2)
+            elif task.get('template_circle'):
+                p.add_run('\n')
+                picture(p,pie_picture(True))
+            elif task.get('workspace') == 'grid' or ('построй' in q and 'график' in q):
                 p.add_run('\n')
                 picture(p, outline('grid', task.get('grid_rows', 12), task.get('grid_columns',18)))
             elif task.get('workspace') == 'blank':
@@ -168,15 +196,27 @@ def render(pack, kind, teacher):
                      'Одну ошибку учитывайте один раз.')
             word.paragraph(doc, 'Критерии оценивания', keep=True, before=8).runs[0].bold = True
             word.paragraph(doc, text).runs[0].font.size = Pt(10)
-        if not teacher:
-            word.paragraph(doc, f'Баллы ______ из {score}               Отметка ______', before=5).runs[0].bold = True
+        if teacher:
+            if roots:
+                marks=('7–8 → «5»     6 → «4»     4–5 → «3»     0–3 → «2»' if kind=='sr' else '№ 1–5.   10–11 → «5»     8–9 → «4»     6–7 → «3»     0–5 → «2»')
+                word.paragraph(doc,marks,before=3).runs[0].font.size=Pt(10)
+            advice = pack.get('guide','')
+            if advice:
+                p=word.paragraph(doc,advice,before=4)
+                p.runs[0].font.size=Pt(9.5)
+                p.runs[0].font.color.rgb=TEAL
+        else:
+            scoreline = f'Баллы ______ из {score}               Отметка ______'
+            if roots and kind=='kr':
+                scoreline = '№ 1–5  _____ из 11        Отметка _____       № 6 отдельно  _____ из 3'
+            word.paragraph(doc,scoreline,before=5).runs[0].bold=True
     return word.normalized_docx(doc)
 
 
 def metadata_key(pack, kind, teacher):
     """Detect stale source data without requiring a local copy of historical releases."""
     from hashlib import sha256
-    fields = ['grade', 'title', 'variants', 'instruction', 'sr_minutes', 'kr_minutes', 'subject']
+    fields = ['grade', 'print_grade', 'title', 'variants', 'guide', 'instruction', 'sr_minutes', 'kr_minutes', 'subject']
     body = {k: pack[k] for k in fields if k in pack} if kind in KINDS else pack
     return sha256(json.dumps([body,kind,teacher],sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 

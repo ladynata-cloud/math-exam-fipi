@@ -11,7 +11,9 @@ from functools import lru_cache
 from math import isqrt, prod
 from pathlib import Path
 import re
-import runpy
+import json
+from math import gcd, lcm
+from itertools import product
 
 import sympy as sp
 
@@ -53,6 +55,13 @@ def check_solution(solution):
     """
     plain = solution.replace('°', '')
     count = 0
+    def divisor_claim(m):
+        nonlocal count
+        fn = gcd if m[1]=='НОД' else lcm
+        assert fn(int(m[2]), int(m[3])) == int(m[4]), solution
+        count += 1
+        return '✓'
+    plain = re.sub(r'(НОД|НОК)\((\d+), (\d+)\) = (\d+)', divisor_claim, plain)
     for match in re.finditer(r'[ 0-9+\-−·:/(),²³=]+', plain):
         claim = match.group().strip(' ,.:')
         if '=' not in claim or claim.startswith('=') or claim.endswith('='):
@@ -69,12 +78,45 @@ def verify(topic, index, question, answer, solution):
     """Return True only for an independent calculation from the visible text."""
     if re.fullmatch(r'Вычислите [0-9 +−·:/(),²³]+\.', question):
         expected = compute(question[len('Вычислите '):-1])
+    elif topic == 'common-denominator' and index == 5:
+        values = list(map(Fraction,re.findall(r'\d+/\d+',question)))
+        assert len(values)==3 and answer.count('<')==2
+        assert list(map(Fraction,re.findall(r'\d+/\d+',answer)))==sorted(values)
+        d=lcm(*(v.denominator for v in values))
+        assert integers(solution)==[d]+[int(d*v) for v in values]
+        return True
+    elif topic == 'fraction-multiply-divide' and question.startswith('Дробь '):
+        dividend,quotient = map(Fraction,re.findall(r'\d+/\d+',question))
+        expected = dividend/quotient
+    elif topic == 'mixed-fractions' and question.startswith('Какое из чисел'):
+        parse=lambda t: list(map(compute,re.findall(r'\d+[,/]\d+',t)))
+        a,b = parse(question)
+        assert parse(answer)==[max(a,b),abs(a-b)] and 'больше на' in answer
+        return True
+    elif topic == 'signed-add-subtract' and 'каждый пропуск' in question:
+        a,b,c,target = map(compute,re.findall(r'−?\d+',question))
+        signs = {'+':1,'−':-1}
+        assert [re.findall('[+−]',answer)]==[list(k) for k in product(signs,repeat=2)
+            if a+signs[k[0]]*b+signs[k[1]]*c==target]
+        return True
+    elif topic == 'signed-multiply-divide' and question.startswith('Делимое равно'):
+        dividend,quotient = map(compute,re.findall(r'−?\d+(?:,\d+)?',question))
+        expected = dividend/quotient
+    elif topic == 'complex-fractions' and question.startswith('В выражении '):
+        body, divisor = question.removeprefix('В выражении ').split(' деление заменили умножением на ')
+        expected = compute(body)
+        den = compute(divisor.rstrip('.').split('.')[0])
+        assert den != 0 and den != 1 and den == compute(body.split(' : ')[1])
+        assert compute(re.search(r'то есть (\d+/\d+)', solution)[1])*den == 1
     elif topic == 'complex-fractions' and index == 5:
         a, b, c, d, e, f, g, h = integers(question)
         expected = (Fraction(a,b) + Fraction(c,d)) / (Fraction(e,f) - Fraction(g,h))
     elif topic == 'percent-growth':
         first, second = integers(question)
-        if index == 2:
+        if question.startswith('За три года'):
+            expected = Fraction(100*(second-first), 3*first)
+            assert answer.endswith(' %')
+        elif index == 2:
             expected = Fraction(second*100, 100+first)
         else:
             increase = Fraction(first*second, 100)
@@ -89,6 +131,8 @@ def verify(topic, index, question, answer, solution):
         elif index == 2:
             assert reply[0] == data[0] == prod(reply[1:])
             assert all(map(sp.isprime, reply[1:]))
+        elif index == 3 and 'все натуральные делители' in question:
+            assert reply == sp.divisors(data[0])
         elif index == 3:
             assert data[0] == prod(data[1:]) * reply[0] and sp.isprime(reply[0])
         elif index == 4:
@@ -99,9 +143,15 @@ def verify(topic, index, question, answer, solution):
             assert n*multiplier == root**2
             assert all(isqrt(n*m)**2 != n*m for m in range(1, multiplier))
         return True
+    elif topic == 'fraction-add-subtract' and question.startswith('К некоторой дроби'):
+        addend, total = map(Fraction, re.findall(r'\d+/\d+', question))
+        expected = total - addend
     elif topic == 'fraction-add-subtract' and index == 5:
         a, b, c, d = integers(question)
         expected = 1 - 2*Fraction(a,b) + Fraction(c,d)
+    elif topic == 'decimals' and question.startswith('За ленту '):
+        price, bag, total = map(compute, re.findall(r'\d+,\d+',question))
+        expected = (total-bag)/price
     elif topic == 'decimals' and index == 5:
         first, price, second, other, paid = re.findall(r'\d+(?:,\d+)?', question)
         expected = int(paid) - compute(first)*int(price) - compute(second)*int(other)
@@ -124,6 +174,14 @@ def verify(topic, index, question, answer, solution):
             angle = values[0]
             assert (('Остроугольный' if angle<90 else 'Тупоугольный' if angle>90
                      else 'Прямоугольный') in answer)
+        elif index == 4 and 'больше первого' in question:
+            u, diff, total = values
+            assert total == 180
+            angles = [u, u+diff, total-2*u-diff]
+            assert min(angles)>0 and integers(answer)==[angles[2]]
+            largest=max(angles)
+            name = 'тупоугольный' if largest>90 else 'прямоугольный' if largest==90 else 'остроугольный'
+            assert answer.endswith(name+'.')
         elif index == 4:
             assert sum(values[:2]) + integers(answer)[0] == 180
         else:
@@ -137,6 +195,10 @@ def verify(topic, index, question, answer, solution):
         return True
     elif topic == 'motion':
         nums = integers(question)
+        if index == 1 and 'обратном пути' in question:
+            t, v, r = nums
+            assert integers(answer) == [2*t*v, Fraction(t*v,r)]
+            return True
         if index == 1:
             expected = prod(nums)
         elif index == 2:
@@ -157,9 +219,8 @@ def verify(topic, index, question, answer, solution):
     return True
 
 
-def main():
-    source = Path(__file__).resolve().parent / 'teacher-banks/arithmetic.py'
-    packs = runpy.run_path(str(source))['build']()
+def main(published):
+    packs = [p for p in published if p["id"].startswith("arith-")]
     questions = set()
     checked = Counter()
     for pack in packs:
@@ -183,11 +244,18 @@ def main():
                         assert printed_number(answer) == Fraction(claim['expected']), (q, answer, claim)
                         checked['numeric'] += 1
     assert len(packs) == 45 and len(questions) == 1620
-    assert checked['equalities'] >= 1200, checked
+    assert checked['equalities'] >= 1200 and checked['independent'] >= 416, checked
     print(f"{len(questions)} distinct questions. {checked['numeric']} numeric keys checked. "
           f"{checked['independent']} recomputed from printed text. "
           f"{checked['equalities']} numerical equalities in worked solutions verified.")
 
 
 if __name__ == '__main__':
-    main()
+    from importlib import import_module
+
+    builder = import_module('build-pedagogam-textbook-pdfs')
+    main(builder.load_packs(school=False))
+    source = Path(__file__).resolve().parents[1] / 'pedagogam/raboty/bank.json'
+    published = json.loads(source.read_text(encoding='utf-8'))
+    assert published == builder.load_packs(), 'Published school bank differs from builder'
+    main(published)

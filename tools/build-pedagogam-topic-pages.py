@@ -90,8 +90,12 @@ def render(c, p, all_content):
             example = item['q'].split('а) ')[1].split('$\\qquad$')[0]
             prompt = 'Вычислите' if kind == 'sr' else 'Упростите'
             sample = f'<div class="sample"><span>{prompt}</span>{teacher_roots.preview(example.strip())}</div>'
+        summary = (f"{len(tasks)} {'задания' if len(tasks) == 4 else 'заданий'} · "
+                   f"{sum(t['points'] for t in tasks)} баллов · {timing}{p[kind + '_minutes']} минут")
+        if roots and kind == 'kr':
+            summary = '6 заданий · 11 баллов и 3 отдельно · 40–45 или 50–55 минут'
         cards.append(f'''<section class="download-card work" aria-labelledby="{kind}" data-work-id="{p['id']}:{kind}">
-<p class="eyebrow">{len(tasks)} {'задания' if len(tasks) == 4 else 'заданий'} · {sum(t['points'] for t in tasks)} баллов · {timing}{p[kind + '_minutes']} минут</p>
+<p class="eyebrow">{summary}</p>
 <h2 id="{kind}" class="work-heading">{heading}</h2><p class="work-number-label">{label}</p>{sample}
 <div class="print-pair">
 <button type="button" data-numbered-source="{base}{file}.pdf" data-numbered-role="student" disabled>С местом для решения <span>PDF · 1 вариант на листе</span></button>

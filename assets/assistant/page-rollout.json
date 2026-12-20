@@ -2227,9 +2227,10 @@
       "placement": "before-head-close"
     },
     "pedagogam/materialy/procenty/index.html": {
-      "beforeSha256": "5ba7df5d30b185ff8ec2b5c3950c6d5890a1ffa4f3207b72c9c47ad272886375",
-      "afterSha256": "28c7c7785c058ea9647caadee78d0f7923d68c5152a2fc95ee50c97fb59c64c9",
-      "placement": "before-head-close"
+      "beforeSha256": "5bf5b697dc48d50b909b21b0af7079cf9d02ce70b61c1e21b0b1fb3604cd4699",
+      "afterSha256": "9412fe7b3ff231cf4ae3577eaa2b54a9a7bc2e19a14aad8e6fa3e5d3c458f556",
+      "placement": "before-head-close",
+      "sourceSha": "8c7bd574f12fc0fa09fcad298c0b2e203c96719d"
     },
     "pedagogam/materialy/ravenstvo-treugolnikov/index.html": {
       "beforeSha256": "8cbe6b1f95e6b881f0680f28c579d5f799950e6ca2f3520c796a95a740eedc85",
@@ -9393,6 +9394,21 @@
       },
       "reason": "Generate a readable index of all 46 algebra topics and the binomial example link, improve legibility and link naming.",
       "bindingScope": "Only the grade 7 course entrance. Shared navigator scripts and base unchanged."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "8c7bd574f12fc0fa09fcad298c0b2e203c96719d",
+      "task": "docs/tasks/TEACHER_294_SCHOOL_RELEASE.md",
+      "changedPaths": [
+        "pedagogam/materialy/procenty/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "5ba7df5d30b185ff8ec2b5c3950c6d5890a1ffa4f3207b72c9c47ad272886375",
+        "afterSha256": "28c7c7785c058ea9647caadee78d0f7923d68c5152a2fc95ee50c97fb59c64c9",
+        "placement": "before-head-close"
+      },
+      "reason": "Align the question about excursion registration and teacher guidance with the revised percentage worksheet.",
+      "bindingScope": "Only the percent supplement. Same two navigator scripts and placement. The offline ZIP contains the exact corresponding source without the scripts."
     },
     {
       "previousSourceSha": "e8d03685109d2b9fc36621603746662eb0d0ab90",

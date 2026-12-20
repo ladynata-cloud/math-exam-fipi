@@ -10,7 +10,8 @@ from math import factorial, prod
 from pathlib import Path
 from statistics import mean, median, pvariance
 import re
-import runpy
+import json
+from math import isqrt
 
 
 def ratio(results):
@@ -28,6 +29,100 @@ def expected(pid, i, q):
     # Preserve fractions as exact numbers; don't mistake typographic minuses for hyphens.
     z = [F(t) if '/' in t else int(t) for t in re.findall(r'-?\d+(?:/\d+)?', q.replace('−', '-'))]
     dice = tuple(product(range(1, 7), repeat=2))
+    # The school edition also asks inverse questions and requires labelled answers.
+    if pid == "statistics":
+        if i == 2 and "два средних" in q:
+            assert len(z) == 6
+            a, b = sorted(z)[2:4]
+            return f"{a} и {b}. Медиана {F(a+b,2)} см."
+        if i == 3 and "размеры групп" in q:
+            n, m, a, b = z
+            return F(sum([a]*n + [b]*m), n+m)
+        if i == 4 and "идут по возрастанию" in q:
+            terms = re.findall(r'\d+|x', q.split(" идут ")[0])
+            assert len(terms) == 6 and terms.count('x') == 1
+            candidates = []
+            for t in range(int(terms[0])+1, int(terms[-1])):
+                series = [t if token == 'x' else int(token) for token in terms]
+                if series == sorted(set(series)) and median(series) == z[-1]:
+                    candidates.append(t)
+            assert len(candidates) == 1
+            return candidates[0]
+    if pid == "elementary" and i == 3 and "сумма очков окажется больше" in q:
+        return ratio(a+b > z[0] for a,b in dice)
+    if pid == "events" and i == 1 and "изучает оба языка" in q:
+        n, a, b, only = z
+        (shared,) = [t for t in range(min(a,b)+1) if a+b-2*t == only and a+b-t <= n]
+        return F(shared,n)
+    if pid == "independence" and i == 1 and "Независимы ли" in q:
+        a, b, both = z
+        assert 0 <= both <= min(a,b) <= max(a,b) <= 1 and a+b-both <= 1
+        return "Да." if a*b == both else "Нет."
+    if pid == "conditional" and i == 3 and "выпало" in q:
+        comparison = re.search(r'выпало ((?:не )?(?:больше|меньше)) очков',q)[1]
+        return ratio({"не меньше":b>=a, "не больше":b<=a, "меньше":b<a, "больше":b>a}[comparison]
+                     for a,b in dice if a+b == z[0])
+    if pid == "binomial" and i == 1 and "двух промахов" in q:
+        (miss_both,) = z
+        p = 1-F(isqrt(miss_both.numerator),isqrt(miss_both.denominator))
+        assert bernoulli(2, p, lambda bits: not any(bits)) == miss_both
+        return p
+    if pid == "binomial" and i == 2 and "три игры" in q:
+        return bernoulli(3, z[0], lambda r: r.count(0) == 1)
+    if pid == "random-variable" and i == 1 and q.startswith('Через ') and 'автобус' in q:
+        a, p, b = z
+        assert 0 < p < 1 and a < b
+        return f"{a*p+b*(1-p)} мин"
+    if pid == "random-variable" and i == 3 and "Найдите b" in q:
+        a, p, r, mu = z
+        assert p+r == 1 and p>0 and r>0
+        b = (mu-a*p)/r
+        return f"b = {b}. Дисперсия {p*a*a + r*b*b - mu*mu}."
+    if pid == "random-variable" and i == 3 and len(z) == 4:
+        a,p,b,r = z
+        assert p+r == 1 and p>0 and r>0
+        return p*a*a + r*b*b - (p*a + r*b)**2
+    if pid == "success-moments" and i == 3 and "за участие" in q:
+        n, p, gain, miss = z
+        assert 0<=p<=1 and miss==0
+        return f"{n*p*gain} очков"
+    if pid == "frequency" and i == 2 and "команда" in q:
+        a,n,b,m=z
+        f,g=F(100*a,n),F(100*b,m)
+        assert f!=g and 0<=f<=100 and 0<=g<=100
+        return f"Выше у {'первой' if f>g else 'второй'} команды. Частоты {f} % и {g} %."
+    if pid == "data-variance":
+        if i == 0 and "заявок" in q:
+            assert len(z)==5
+            return F(sum(z),len(z))
+        if i == 1 and "длительность" in q:
+            return f"{z[1]-z[0]} мин".replace('-', '−')
+        if i == 3 and "увеличили" in q:
+            val = pvariance([F(n+z[-1]) for n in z[:-1]])
+            assert val == pvariance(list(map(F,z[:-1])))
+            return f"Нет. {val}."
+        if i == 3 and "Сравните разброс" in q:
+            assert len(z)==8
+            f,g=pvariance(list(map(F,z[:4]))),pvariance(list(map(F,z[4:])))
+            assert f!=g
+            return f"Больше в {'первом' if f>g else 'втором'} ряду. {f} и {g}."
+    if pid == "counting-product" and i == 1 and "Сколько рисунков" in q:
+        backgrounds,captions,total=z
+        count=F(total,backgrounds*captions)
+        assert count.denominator==1 and count>0
+        return count
+    if pid == "permutations" and i == 0 and "выросло" in q:
+        (factor,)=z
+        (n,)=[t for t in range(factor+1) if factorial(t+1)==factorial(t)*factor]
+        return n
+    if pid == "combinations" and i == 1 and "из трёх" in q:
+        return sum(0 in group for group in combinations(range(z[0]),3))
+    if pid == "combinations" and i == 2 and "оба цвета" in q:
+        return sum(triple[0]<z[0]<=triple[-1] for triple in combinations(range(sum(z)),3))
+    if pid == "geometric" and i == 2 and "Найдите t" in q:
+        lo,hi,p=z
+        assert 0<p<1 and lo<hi
+        return f"{hi-(hi-lo)*p} мин"
     if pid == 'statistics':
         if i == 0:
             if 'ошибка' in q:
@@ -222,6 +317,9 @@ def expected(pid, i, q):
 def check_question(pid, i, q, ans):
     assert 0 <= i < 5
     value = expected(pid, i, q)
+    if isinstance(value, str):
+        assert value == ans, (pid, q, ans, value)
+        return
     if pid in ('events','independence','conditional','binomial','geometric') or (pid == 'elementary' and i < 4):
         assert 0 <= value <= 1
     displayed = str(value).replace('-', '−')
@@ -230,8 +328,8 @@ def check_question(pid, i, q, ans):
     assert displayed == ans, (pid, q, ans, displayed)
 
 
-def main():
-    bank = runpy.run_path(str(Path(__file__).parent/'teacher-banks'/'probability.py'))['build']()
+def main(published):
+    bank = [p for p in published if p['id'].startswith('prob-')]
     counts = Counter()
     seen = set()
     for pack in bank:
@@ -247,4 +345,11 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    from importlib import import_module
+
+    builder = import_module('build-pedagogam-textbook-pdfs')
+    main(builder.load_packs(school=False))
+    source = Path(__file__).resolve().parents[1] / 'pedagogam/raboty/bank.json'
+    published = json.loads(source.read_text(encoding='utf-8'))
+    assert published == builder.load_packs(), 'Published school bank differs from builder'
+    main(published)
