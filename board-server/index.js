@@ -916,6 +916,47 @@ const io = new Server(httpServer, {
   maxHttpBufferSize: 2e6
 });
 
+// An optional round trip between the two roles. Neither the room nor the
+// target comes from the request. A tab can rejoin while an ack is in flight.
+const PEER_CHECK_MS = 4000;
+const nextProbeAt = new WeakMap();
+function probeRoom(socket, reply) {
+  const { roomId, role, roomJoin } = socket.data;
+  const room = rooms.get(roomId);
+  function member(tab, expectedRole, join) {
+    if (!room || !tab?.connected || tab.data.roomJoin !== join ||
+        tab.data.roomId !== roomId || tab.data.role !== expectedRole ||
+        !tab.rooms.has(roomId) || authenticate(roomId, expectedRole, tab.data.token).room !== room) return null;
+    return findParticipantByIdAndRole(room, tab.data.participantId, expectedRole);
+  }
+  const sender = member(socket, role, roomJoin);
+  if (!sender) return reply({ status: 'unavailable' });
+  const now = Date.now();
+  if (now < (nextProbeAt.get(sender) || 0)) return reply({ status: 'busy' });
+  const opposite = role === 'teacher' ? 'student' : 'teacher';
+  const peers = [];
+  for (const id of socket.nsp.adapter.rooms.get(roomId) || []) {
+    const tab = socket.nsp.sockets.get(id);
+    if (member(tab, opposite, tab?.data.roomJoin)) peers.push(tab);
+  }
+  if (!peers.length) return reply({ status: 'offline' });
+  // One fan-out per role per timeout, shared across duplicate tabs.
+  nextProbeAt.set(sender, now + PEER_CHECK_MS);
+  let remaining = peers.length;
+  for (const tab of peers) {
+    const join = tab.data.roomJoin;
+    tab.timeout(PEER_CHECK_MS).emit('room:peer-check', (error, ready) => {
+      if (!remaining) return;
+      const confirmed = !error && ready === true && member(tab, opposite, join);
+      remaining--;
+      if (!confirmed && remaining > 0) return;
+      remaining = 0;
+      if (!member(socket, role, roomJoin)) return reply({ status: 'unavailable' });
+      reply({ status: confirmed ? 'ok' : 'timeout' });
+    });
+  }
+}
+
 io.on('connection', socket => {
   socket.on('board:ink-commit', (payload, callback) => commitCompletedInk(socket, payload, callback));
   socket.on('room:create', callback => {
@@ -941,6 +982,7 @@ io.on('connection', socket => {
     socket.data.roomId = auth.room.roomId;
     socket.data.role = role;
     socket.data.token = payload.token;
+    socket.data.roomJoin = (socket.data.roomJoin || 0) + 1;
     const proto = Number(payload?.proto);
     socket.data.proto = Number.isFinite(proto) && proto > 0 ? proto : 1;
     if (!markParticipantConnected(auth.room, role, socket)) return;
@@ -954,6 +996,13 @@ io.on('connection', socket => {
       ...controlState(auth.room)
     });
     io.to(auth.room.roomId).emit('participants:state', participantsState(auth.room));
+  });
+
+  socket.on('room:probe', (...args) => {
+    const reply = args.pop();
+    if (typeof reply !== 'function') return;
+    if (args.length) return reply({ status: 'unavailable' });
+    probeRoom(socket, reply);
   });
 
   socket.on('disconnect', () => {

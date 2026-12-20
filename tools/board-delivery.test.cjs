@@ -761,7 +761,7 @@ test('actual room-state handler never describes an unconfirmed initial seed as s
   f.context.shared.connected = true;
   f.context.liveSocket = { connected: true };
   const receive = f.run('(payload) => {' + match[1] + '\n}');
-  receive({ state: null, inkDelivery: { version: 1, durable: true } });
+  receive({ state: null, you: { role: 'teacher', participantId: f.context.shared.me.participantId }, inkDelivery: { version: 1, durable: true } });
   assert.equal(seedStates.length, 1);
   assert.equal(seedStates[0].received, true, 'accepted membership keeps the existing trainer bridge contract');
   assert.equal(seedStates[0].confirmed, false, 'durable ink still awaits its first complete snapshot');

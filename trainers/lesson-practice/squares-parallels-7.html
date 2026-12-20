@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f6f3">
+<meta name="robots" content="noindex,follow">
+<meta name="description" content="Алгебра и геометрия для 7 класса. Квадрат суммы, квадрат разности и два доказательства параллельности прямых с подсказками и проверкой.">
+<title>Квадрат суммы и квадрат разности · Параллельные прямые · 7 класс · MathExam</title>
+<link rel="canonical" href="https://mathexam.space/trainers/lesson-practice/squares-parallels-7.html">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Nunito;src:url(orchard/nunito.woff) format('woff');font-weight:200 1000;font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#183449;--accent:#066e63;--muted:#536d78;--line:#d9e3e3;--green:#e1f4ed;--sheet:#edf7f2;--rust:#a14126;--math:Georgia,"Times New Roman",serif;color:var(--ink);background:#f5f7f5;font:600 16px/1.45 Nunito,"Segoe UI",Arial,sans-serif}
+body{margin:0}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,strong,b{font-weight:850;line-height:1.23}
+h1{font-size:clamp(24px,2.5vw,32px);letter-spacing:-.035em;margin:18px 0}
+h2{font-size:21px;letter-spacing:-.02em}
+h1:focus,#question:focus{outline:none}
+h3{font-size:17px}
+a{color:var(--accent);text-underline-offset:4px}
+button,input,textarea{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;cursor:pointer;touch-action:manipulation;border-radius:12px;border:1px solid transparent;padding:0;font-weight:800;line-height:1.22;transition:background .12s ease,border-color .12s ease}
+button:disabled{opacity:.38;cursor:default}
+button:not(:disabled):active{transform:translateY(1px)}
+button:focus-visible,summary:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #1c8078;outline-offset:3px}
+.icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:2}
+.wrap{max-width:1156px;margin:auto;padding:0 28px}
+.line,.brand,.headActions,.arrows,#meta,.actions,.keys,.tiles,.dialogActions,.previous{display:flex;align-items:center;gap:10px}
+.line{justify-content:space-between}
+header{border-bottom:1px solid #e2e8e6;background:white}
+header .wrap{height:76px}
+.brand{min-height:48px;font-size:23px;font-weight:950;letter-spacing:-.05em;color:var(--ink);text-decoration:none}
+.grade{margin-left:10px;padding-left:19px;border-left:1px solid var(--line);font-size:15px;color:var(--muted);font-weight:800}
+.headActions{margin-left:auto;gap:14px}
+.manual{min-height:42px;font-size:15px;padding:0 14px;border-color:var(--line)}
+.manual .icon{color:var(--accent)}
+main.wrap{display:grid;align-items:start;grid-template-columns:275px minmax(0,1fr);gap:24px;padding-top:32px}
+.panel,dialog{background:white;border-radius:23px;border:1px solid #dfe7e5;box-shadow:0 5px 18px -12px #17344c2b,0 2px 3px #17344c04}
+#plan{padding:25px 18px 19px}
+#mobilePlan{display:none}
+#plan .line{padding:0 5px}
+#plan strong{font-size:19px;letter-spacing:-.025em}
+.count,.muted,.smallhelp,footer,.amount{color:var(--muted);font-size:14px}
+.count,.amount{font-weight:750;font-variant-numeric:tabular-nums}
+progress{width:100%;height:7px;display:block;border:0;border-radius:5px;overflow:hidden;appearance:none;margin:14px 0 26px;background:#e7eeed;color:var(--accent)}
+progress::-webkit-progress-bar{background:#e7eeed}
+progress::-webkit-progress-value{background:#079480;border-radius:5px}
+progress::-moz-progress-bar{background:#079480}
+#plan h3,#dialogBody>h3:has(.icon){font-size:13px;letter-spacing:.075em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:0 5px}
+#plan h3 .icon,#dialogBody>h3 .icon{color:var(--accent);width:17px}
+#plan h3:nth-of-type(2),#dialogBody>h3:nth-of-type(2):has(.icon){border-top:1px solid #e5eae8;padding-top:21px;margin-top:17px}
+.chapter{margin:3px 0;border-radius:13px}
+.chapterTitle{padding:12px 11px;min-height:46px;width:100%;justify-content:flex-start;font-size:15px;gap:8px;text-align:left;font-weight:730}
+.chapterTitle b{font-size:14px;white-space:nowrap;font-weight:800}
+.amount{margin-left:auto;font-size:13px;display:flex;align-items:center}
+.amount .icon{width:16px}
+.current{background:var(--green);color:#005f55}
+.current .amount{color:var(--accent)}
+.tiles{padding:0 10px 12px;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.tile{height:32px;background:white;border-radius:9px;border:1px solid #add8cb;font-size:15px}
+.tile.done{background:#c1e8da}
+.tile.done.assisted{background:#ffedbf;color:#874b0d;border-color:#ffcf71}
+.tile .icon{width:16px}
+.tile[aria-current=step]{background:var(--accent);color:white;border-color:var(--accent)}
+#work{padding:26px 34px 30px}
+#meta{gap:14px}
+.badge{background:#fff1d3;color:#814711;border-radius:9px;padding:6px 11px;font-size:14px;font-weight:850}
+.arrows{gap:7px}
+.arrows button,.close{width:38px;height:38px;border-color:var(--line);border-radius:11px}
+.paper,.sketch{background-color:var(--sheet);background-image:linear-gradient(#13785e0e 1px,transparent 1px),linear-gradient(90deg,#13785e0e 1px,transparent 1px);background-size:22px 22px;border:1px solid #cce6de;border-radius:16px}
+.paper{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-height:156px;gap:10px;overflow:hidden}
+.stationery{position:absolute;width:99px;right:4%;top:calc(50% - 46px)}
+@media(max-width:1060px){.stationery{width:72px;right:3%;top:calc(50% - 34px)}}
+@media(max-width:965px){.stationery{display:none}}
+.exerciseLabel{font-size:16px;color:#285c57;font-weight:750}
+.math{font-family:var(--math);font-weight:400;line-height:1.3;letter-spacing:.008em}
+.math sup{font-size:.66em;line-height:0}
+.fraction{display:inline-flex;flex-direction:column;line-height:1.06;text-align:center;font-size:.78em;vertical-align:middle;margin:0 .08em .11em 0}
+.fraction span{padding:0 .11em}
+.fraction span:first-child{border-bottom:.045em solid currentColor}
+.expression{font-size:clamp(38px,4vw,50px);line-height:1.4;color:#103e40}
+.modes{margin:26px 0 16px}
+.toggle{display:flex;gap:2px;background:#edf1f2;border-radius:11px;padding:4px}
+.toggle button{font-size:14px;padding:8px 13px;color:var(--muted);border-radius:8px}
+.toggle button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #1834491f;color:var(--accent)}
+.fields{display:grid;grid-template-columns:1fr 1.22fr 1fr;gap:14px}
+.fields label{display:flex;flex-direction:column;justify-content:space-between;gap:8px;color:#455e6c;font-size:14px;font-weight:750}
+.fields label{min-width:0;overflow-wrap:break-word}
+.entry{display:block;width:100%;min-width:0;background:white;padding:10px 12px;height:58px;text-align:center;border:1.5px solid #b6cacd;border-radius:12px;box-shadow:inset 0 2px 3px #15364204;font:400 26px var(--math);color:var(--ink);outline:none}
+.entry:focus{border-color:#068271;box-shadow:0 0 0 3px #07837522}
+.entry.valid{border-color:#08907e;background:#effaf6}
+.entry[aria-invalid=true]{border-color:#be5e3f;background:#fff6f1}
+.smallhelp{margin:10px 0 12px}
+.keys{gap:7px;flex-wrap:wrap}
+.keys button:not(.textbtn){background:#f4f7f8;border-color:var(--line);border-bottom-width:2px;min-width:42px;height:40px;padding:0 8px;border-radius:10px;gap:0;font:600 21px var(--math)}
+.keys sup{font-size:12px;align-self:flex-start;margin-top:5px}
+.textbtn{color:var(--accent);font-size:14px;padding:7px 0;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px}
+.keys .textbtn{margin-left:auto}
+.actions{margin-top:24px;border-top:1px solid #e0e9e6;padding-top:21px;justify-content:space-between;flex-wrap:wrap}
+.primary,.light{min-height:48px;padding:0 20px}
+.primary{color:white;background:var(--accent);border-color:var(--accent);box-shadow:0 2px 0 #044940;min-width:171px}
+.light{background:white;border-color:#cddeda}
+.light .icon{color:var(--accent)}
+.feedback,.success,.previous{display:flex;gap:10px;align-items:center;padding:14px 16px;border-radius:12px;background:#e6f6ef;color:#145949;margin-top:16px}
+.feedback,.previous{align-items:flex-start;font-size:15px}
+.warn{color:#93361a;background:#fff0e9}
+.idea{color:#674415;background:#fff4d9}
+.success{align-items:center;justify-content:space-between;flex-wrap:wrap}
+.success h2{display:flex;align-items:center;gap:8px}
+.solution{font-size:clamp(21px,2.6vw,28px)}
+.unpack{margin-top:20px}
+.unpack>div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px;color:var(--muted);font-size:14px}
+.unpack .math{font-size:22px;color:var(--ink)}
+.given{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center;font-size:17px}
+#figure{width:100%;aspect-ratio:4/3;padding:8px 5px}
+.goal{font-weight:850;margin-top:12px;color:var(--accent)}
+.stepHead{margin-top:19px;border-top:1px solid var(--line);padding-top:16px;color:var(--accent);font-size:14px;font-weight:800}
+.previous{margin-top:8px;padding:10px 13px;font-weight:650}
+#question{margin:14px 0 16px}
+.degrees{display:inline-flex;align-items:center;gap:6px;font-size:24px}
+.degrees input{width:120px}
+.choices{display:flex;flex-wrap:wrap;gap:10px}
+.choices button{min-width:97px;min-height:48px;padding:10px 16px;border-color:#b6cacd}
+.choices .incorrect{background:#fff0e9;border-color:#c7745a;color:var(--rust)}
+details{font-size:15px;margin-top:15px}
+summary{cursor:pointer;color:var(--accent);font-weight:750}
+.history{padding-left:24px}
+.history li{margin-top:9px}
+.history li::marker{font-weight:800;color:var(--accent)}
+footer.wrap{display:flex;justify-content:space-between;padding-top:22px;padding-bottom:24px;gap:8px;flex-wrap:wrap}
+dialog{color:inherit;width:min(500px,94vw);padding:24px;max-height:90dvh;box-shadow:0 18px 65px #16364625}
+dialog::backdrop{background:#102e42aa}
+dialog>.line{margin-bottom:16px}
+dialog h2{font-size:23px}
+.close{flex:none}
+dialog p,dialog h3,.example,.rule,.stats,.dialogActions,#copied:not(:empty){margin:15px 0 9px}
+.rule,.example,.sketch{padding:12px;text-align:center;border-radius:12px;background-color:var(--sheet);font-size:clamp(19px,5vw,24px)}
+.sketch svg{max-width:100%}
+.example{font-size:20px;background:#f4f6fa}
+code{font-size:15px}
+.stats .line{padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.dialogActions{flex-wrap:wrap}
+.dialogActions button{font-size:15px}
+#copied{color:var(--accent)}
+#report{width:100%;height:110px}
+@media(hover:hover){
+ .chapter:not(.current) button:hover,.manual:hover,.arrows button:enabled:hover,.close:hover,.light:hover,.keys button:not(.textbtn):hover,.choices button:hover{background:#edf7f4;border-color:#9fcac0}
+ .primary:hover,.tile:hover{background:#005a51;color:white}
+ .textbtn:hover{text-decoration-style:solid}
+}
+@media(max-width:1000px){
+ main.wrap{grid-template-columns:254px minmax(0,1fr);gap:16px}
+ .wrap{padding:0 18px}
+ #work{padding:22px}
+ #plan{padding:22px 13px}
+ .fields{gap:9px}
+ .fields label{font-size:13px}
+ .given{gap:14px;font-size:15px;grid-template-columns:1fr 1fr}
+}
+@media(max-width:850px){
+ main.wrap{display:block;padding-top:13px}
+ .wrap{max-width:740px}
+ #plan{display:none}
+ #mobilePlan{display:flex;margin:0 0 12px;width:100%;padding:8px 4px;justify-content:flex-start;color:var(--accent)}
+ #amount{margin-left:auto}
+ header .wrap{height:66px}
+}
+@media(max-width:600px){
+ .wrap{padding:0 12px}
+ main.wrap{padding-top:6px}
+ #mobilePlan{font-size:14px;margin-bottom:5px;min-height:40px}
+ .grade{display:none}
+ .headActions{gap:3px}
+ .manual{padding:0 6px;gap:4px;font-size:13px;border:0}
+ .manual .icon{width:17px}
+ .brand{font-size:18px;gap:4px}
+ .brand svg{width:31px}
+ header .wrap{height:58px;gap:5px}
+ #work{padding:16px 15px 18px;border-radius:18px}
+ h1{font-size:23px;margin:14px 0}
+ h2{font-size:18px}
+ #meta{flex-wrap:wrap;gap:3px 10px}
+ #meta .muted{font-size:12px}
+ .badge{font-size:13px;padding:6px 8px}
+ .arrows{gap:5px}
+ .arrows button{width:35px;height:35px}
+ .paper{min-height:119px;gap:8px}
+ .exerciseLabel{font-size:14px}
+ .expression{font-size:clamp(28px,8.6vw,39px)}
+ .modes{margin:18px 0 12px;gap:5px}
+ .toggle button{padding:9px 7px;font-size:12px}
+ .fields{gap:7px}
+ .fields label{font-size:12px;line-height:1.2;justify-content:flex-end;gap:6px}
+ .entry{font-size:22px;height:50px;padding:6px 4px}
+ .fields input{font-size:clamp(17px,4.7vw,22px)}
+ .smallhelp{font-size:13px}
+ .keys{gap:6px}
+ .keys button:not(.textbtn){min-width:39px}
+ .actions{margin-top:17px;padding-top:16px;gap:8px}
+ .primary,.light{padding:0 12px;font-size:14px;gap:6px;min-width:0}
+ .primary{flex:auto}
+ .given{display:flex;flex-direction:column;align-items:start;gap:12px}
+ #figure{max-width:310px;margin:auto;padding:3px}
+ .goal{margin-top:5px}
+ .choices button{min-width:72px;flex:auto;padding:10px;font-size:15px}
+ .feedback{font-size:14px;padding:12px}
+ .unpack .math{font-size:19px}
+ footer.wrap{font-size:12px;justify-content:center;text-align:center}
+ dialog{padding:18px}
+ .tile{height:39px}
+}
+@media(max-width:365px){
+ .wrap{padding:0 8px}
+ .brand{font-size:16px}
+ .manual{padding:0 3px}
+ #work{padding:13px 11px 15px}
+ .modes h2{font-size:16px}
+ .toggle button{font-size:11px}
+ .fields label{font-size:12px}
+ .primary,.light{padding:0 9px;font-size:13px}
+ .arrows button{width:32px}
+ .textbtn{font-size:13px}
+}
+.subjectRow{display:flex;gap:16px;align-items:center;justify-content:space-between;padding-top:22px}
+#subjects{display:inline-flex;gap:4px;padding:4px;border-radius:15px;background:#e7eeeb}
+#subjects a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:5px 18px;gap:7px;font-size:16px;font-weight:800;color:#32555b;text-decoration:none;border-radius:11px}
+#subjects a[aria-current=page]{background:#066e63;color:white;box-shadow:0 2px 3px #15364212}
+#subjects a:not([aria-current]):hover{background:#f5fbfa}
+#subjects small{font-size:13px;font-weight:750}
+.subjectRow>a{font-size:15px;font-weight:750}
+main.wrap{padding-top:18px}
+@media(max-width:850px){
+ .subjectRow{padding-top:13px}
+ .subjectRow>a{display:none}
+ #subjects{width:100%}
+ #subjects a{flex:auto;padding:6px}
+ main.wrap{padding-top:6px}
+}
+@media(max-width:540px){
+ #subjects a{font-size:14px;gap:3px}
+ #subjects small{display:none}
+}
+@media(max-width:350px){#subjects a{font-size:13px;padding:5px 3px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap line">
+    <a class="brand" href="/" target="_self" data-mathexam-home-link aria-label="MathExam — на главную">
+      <svg viewBox="0 0 46 44" width="42" height="42" aria-hidden="true">
+        <rect x="4" y="5" width="33" height="34" rx="9" transform="rotate(-11 20 22)" fill="#ffc974"/>
+        <rect x="9" y="5" width="34" height="35" rx="10" fill="#087568"/>
+        <path d="m15.5 29 4-14 6.5 10 6-10 4 14" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2"/>
+      </svg>
+      MathExam
+    </a>
+    <span class="grade">7 класс</span>
+    <div class="headActions">
+      <button type="button" class="manual" data-action="reference"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Правила</button>
+      <button type="button" class="manual" data-action="results"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 20h16M6 16v-5m6 5V4m6 12V8"/></svg>Итоги</button>
+    </div>
+  </div>
+</header>
+<div class="wrap subjectRow">
+  <nav id="subjects" aria-label="Выбери тренировку">
+    <a href="?" data-subject="all">Весь урок</a>
+    <a href="?subject=algebra" data-subject="algebra">Алгебра</a>
+    <a href="?subject=geometry" data-subject="geometry">Геометрия <small>№ 194–195</small></a>
+  </nav>
+  <a href="/trainers/" id="catalog">Все тренажёры</a>
+</div>
+<main class="wrap">
+  <button type="button" id="mobilePlan" data-action="list"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/></svg>План занятия <span id="amount"></span></button>
+  <nav class="panel" aria-label="План занятия" id="plan"></nav>
+  <section class="panel" id="work" aria-labelledby="title">
+    <div class="line"><div id="meta"></div>
+      <div class="arrows">
+        <button type="button" id="prev" data-action="prev" aria-label="Предыдущее задание"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+        <button type="button" id="next" data-action="next" aria-label="Следующее задание"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <h1 id="title" tabindex="-1">Квадрат суммы и квадрат разности</h1>
+    <form id="exercise" novalidate autocomplete="off"></form>
+    <noscript>Для решения заданий включи JavaScript в браузере.</noscript>
+  </section>
+</main>
+<footer class="wrap">
+  <span id="storage">Прогресс сохраняется в этом браузере.</span>
+  <a href="squares-parallels-7.html" download="squares-parallels-7.html">Скачать весь урок</a>
+</footer>
+<dialog id="modal" aria-labelledby="dialogTitle">
+  <div class="line"><h2 id="dialogTitle"></h2>
+    <button type="button" class="close" data-action="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  </div>
+  <div id="dialogBody"></div>
+</dialog>
+<script>
+(() => {
+function parsePoly(text) {
+  if (typeof text !== 'string' || !text.trim()) return 'Введи ответ.';
+  if (text.length > 256) return 'Сократи запись до 256 символов.';
+  const s = text.trim().toLowerCase()
+    .replace(/[авсхур]/g, c => 'abcxyp'['авсхур'.indexOf(c)])
+    .replace(/[−–—]/g, '-').replace(/[·⋅×]/g, '*').replace(/,/g, '.');
+  if (/nan|infinity|[^0-9a-z⁰¹²³⁴⁵⁶⁷⁸⁹\s+*/^().-]/.test(s)) return 'Используй числа, латинские буквы и знаки действий.';
+  const terms = [], supers = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  let i = 0;
+  function take(re) {
+    re.lastIndex = i;
+    const m = re.exec(s);
+    if (!m) return '';
+    i = re.lastIndex;
+    while (i < s.length && /\s/.test(s[i])) i++;
+    return m[0];
+  }
+  while (i < s.length) {
+    const sign = take(/[+-]/y);
+    if (terms.length && !sign) return 'Между одночленами поставь + или −.';
+    if (i === s.length || /[+-]/.test(s[i])) return 'После знака запиши один одночлен без второго знака.';
+    const paren = take(/\(/y);
+    const num = take(/\d+(?:\.\d+)?/y);
+    const digits = (num.split('.')[1] || '').length;
+    let n = num ? Number(num.replace('.', '')) : 1;
+    let d = 10 ** digits;
+    const fraction = num && take(/\//y);
+    if (fraction) {
+      if (digits) return 'В числителе дроби запиши целое число.';
+      d = Number(take(/\d+/y));
+    }
+    if (paren && (!fraction || !take(/\)/y))) return 'В скобках можно записать только дробь, например (1/4)x².';
+    const powers = Object.create(null);
+    let count = 0;
+    while (i < s.length) {
+      const mul = (num || count) && take(/\*/y);
+      const letter = take(/[a-z]/y);
+      if (!letter) {
+        if (mul) return 'После знака умножения запиши букву.';
+        break;
+      }
+      count++;
+      let exp = 1;
+      if (take(/\^/y)) exp = Number(take(/\d+/y));
+      else {
+        const upper = take(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/y);
+        if (upper) exp = Number([...upper].map(c => supers.indexOf(c)).join(''));
+      }
+      powers[letter] = (powers[letter] || 0) + exp;
+      if (!exp || powers[letter] > 99) return 'Укажи целую степень от 1 до 99, например x^2 или x².';
+    }
+    if (!num && !count) return 'Начни одночлен с числа или буквы, например 4x².';
+    if (count && !fraction && take(/\//y)) d *= Number(take(/\d+/y));
+    if (!d) return 'Знаменатель должен быть целым числом больше нуля.';
+    if (!Number.isSafeInteger(n) || !Number.isSafeInteger(d)) return 'Слишком большое число. Сократи дробь.';
+    if (i < s.length && !/[+-]/.test(s[i])) {
+      if (/\d/.test(s[i])) return 'Коэффициент пиши перед буквами, а степень через ^, например 3x^2.';
+      return 'Проверь знаки и степени. Пример многочлена — x² − 6x + 9.';
+    }
+    let a = n, b = d;
+    while (b) [a, b] = [b, a % b];
+    const key = Object.keys(powers).sort().map(k => k + '^' + powers[k]).join('');
+    terms.push({ n: n === 0 ? 0 : (sign === '-' ? -n : n) / a, d: d / a, key });
+  }
+  return terms;
+}
+
+// One SVG per proof state. Coordinates are constructed from the givens.
+function figure(problem, step, hint = false) {
+  const first = problem === 194;
+  const ink = '#183449', teal = '#00796d', orange = '#c04a26', violet = '#6544ae';
+  const rad = Math.PI / 180;
+  const height = first ? 192 : 201;
+  const dx = first ? height / 5 : height / Math.tan(70 * rad);
+  const A = [first ? 25 : 170 - dx, 225], B = [A[0] + dx, A[1] - height];
+  const C = first ? [B[0] + Math.hypot(height, dx), B[1]] : [170 + dx, A[1]];
+  const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const t = 2 * dx / (Math.hypot(height, dx) + 2 * dx);
+  const D = first ? [314, A[1]] : mix(A, B, t), E = mix(C, B, t);
+  const done = step >= (first ? 4 : 5);
+  let desc = first
+    ? 'Четырёхугольник ABCD с диагональю AC. AB = BC, ∠BAC = ∠CAD.'
+    : 'Треугольник ABC. D на AB, E на BC. Проведены AE и DE. AB = BC, AD = DE, ∠ACB = 70°, ∠EAC = 35°.';
+  const parts = [];
+  const xy = p => p.map(v => +v.toFixed(3)).join(' ');
+  const path = (d, color = ink, width = 2.3, fill = 'none', opacity = 1) =>
+    parts.push(`<path d="${d}" stroke="${color}" stroke-width="${width}" fill="${fill}" opacity="${opacity}"/>`);
+  const line = (points, color, width, opacity) =>
+    path('M' + points.map(xy).join(' L'), color, width, 'none', opacity);
+  const label = (p, text, color = ink, point = false) =>
+    parts.push(`<text x="${p[0]}" y="${p[1]}" fill="${color}" font-family="${point ? 'Georgia, Times New Roman, serif' : 'Arial, sans-serif'}" font-size="${point ? 21 : 16}" font-style="${point ? 'italic' : 'normal'}" font-weight="700" text-anchor="middle">${text}</text>`);
+  function mark(p, q, where, count, arrow = false) {
+    const [x, y] = mix(p, q, where);
+    const a = Math.atan2(q[1] - p[1], q[0] - p[0]);
+    const at = (u, v) => [x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a)];
+    if (arrow) line([at(-5, -6), at(4, 0), at(-5, 6)], teal, 3.1);
+    else for (const u of count === 2 ? [-3, 3] : [0]) line([at(u, -6), at(u, 6)], ink, 2.4);
+  }
+  function angle(p, o, q, r, color, shade = .09) {
+    const ray = v => mix(o, v, r / Math.hypot(v[0] - o[0], v[1] - o[1]));
+    const arc = `M${xy(ray(p))} A${r} ${r} 0 0 1 ${xy(ray(q))}`;
+    if (shade) path(arc + ' L' + xy(o) + ' Z', 'none', 0, color, shade);
+    path(arc, color, 2.5);
+    if (first && r === 32) {
+      // A tick per equal angle keeps both parts of ∠BAD distinct.
+      const m = mix(ray(p), ray(q), .5);
+      const length = Math.hypot(m[0] - o[0], m[1] - o[1]);
+      line([mix(o, m, (r - 3.5) / length), mix(o, m, (r + 3.5) / length)], color, 2);
+    }
+  }
+  const halo = points => line(points, violet, 9, .15);
+  if (first) {
+    path(`M${xy(A)} L${xy(B)} L${xy(C)} Z`, 'none', 0, teal, .045);
+    if (hint && step < 2) halo([A, B, C]);
+    if (hint && step === 3) halo([A, C]);
+    if (step >= 1) desc += ' AC — основание равнобедренного треугольника ABC.';
+    if (step >= 2) desc += ' ∠BCA = ∠BAC.';
+    if (step >= 3) desc += ' ∠BCA = ∠CAD.';
+    if (done) desc += ' Доказано, что BC параллельна AD.';
+    angle(B, A, C, 32, teal, hint && step === 2 ? .25 : .1);
+    angle(C, A, D, 32, teal);
+    if (step >= 2) angle(A, C, B, 32, violet);
+    if (step >= 3) {
+      angle(A, C, B, 40, orange, 0);
+      angle(C, A, D, 40, orange, 0);
+    }
+    line([A, B, C, D, A]);
+    line([A, C], step >= 1 ? violet : ink);
+    mark(A, B, .55, 1);
+    if (done) {
+      line([B, C], teal, 2.8);
+      line([A, D], teal, 2.8);
+      mark(B, C, .66, 1, true);
+      mark(A, D, .58, 1, true);
+    }
+    mark(B, C, .44, 1);
+    label([20, 246], 'A', ink, true);
+    label([59, 23], 'B', ink, true);
+    label([262, 23], 'C', ink, true);
+    label([318, 246], 'D', ink, true);
+  } else {
+    path(`M${xy(A)} L${xy(B)} L${xy(C)} Z`, 'none', 0, teal, .035);
+    if (hint && step === 0) halo([A, B, C]);
+    if (hint && step === 1) halo([B, A, C]);
+    if (hint && step === 2) halo([A, D, E]);
+    if (hint && (step === 3 || step === 4)) halo([A, E]);
+    angle(A, C, B, 23, teal);
+    angle(E, A, C, 25, teal);
+    if (step >= 1) {
+      desc += ' ∠BAC = 70°.';
+      angle(B, A, C, 13, violet);
+      line([[61, 205], [86, 205], [103, 218]], violet, 1.4);
+      label([43, 210], '70°', violet);
+    }
+    if (step >= 2) {
+      desc += ' ∠DAE = 35°.';
+      angle(D, A, E, 25, violet);
+      label([131, 186], '35°', violet);
+    }
+    if (step >= 3) {
+      desc += ' ∠AED = 35°.';
+      angle(A, E, D, 25, violet);
+      label([158, 165], '35°', violet);
+    }
+    if (step >= 4) {
+      desc += ' ∠AED и ∠EAC — накрест лежащие при секущей AE.';
+      angle(A, E, D, 32, orange, 0);
+      angle(E, A, C, 32, orange, 0);
+    }
+    if (done) desc += ' Доказано, что DE параллельна AC.';
+    line([A, B, C]);
+    line([A, E]);
+    line([A, C], done ? teal : ink, done ? 2.8 : 2.3);
+    line([D, E], done ? teal : ink, done ? 2.8 : 2.3);
+    mark(A, B, .7, 1);
+    mark(C, B, .7, 1);
+    mark(A, D, .74, 2);
+    mark(D, E, .24, 2);
+    if (done) {
+      mark(D, E, .48, 1, true);
+      mark(A, C, .55, 1, true);
+    }
+    label([149, 213], '35°', teal);
+    label([210, 207], '70°', teal);
+    label([88, 245], 'A', ink, true);
+    label([170, 17], 'B', ink, true);
+    label([251, 245], 'C', ink, true);
+    label([110, 149], 'D', ink, true);
+    label([231, 149], 'E', ink, true);
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 340 255" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${desc}" stroke-linecap="round" stroke-linejoin="round">${parts.join('')}</svg>`;
+}
+
+'use strict';
+const $ = selector => document.querySelector(selector);
+const $$ = selector => Array.from(document.querySelectorAll(selector));
+const escapeText = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const supers = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+function math(s) {
+  return '<span class="math">' + escapeText(s)
+    .replace(/[a-z]/g,'<i>$&</i>').replace(/-/g,'−')
+    .replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_,nums) => '<sup>'+[...nums].map(c=>supers.indexOf(c)).join('')+'</sup>')
+    .replace(/(\d+)\/(\d+)/g, '<span class="fraction"><span>$1</span><span>$2</span></span>')+'</span>';
+}
+const icons = {
+  chart:'<path d="M4 20h16M6 16v-5m6 5V4m6 12V8"/>',
+  book:'<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/>',
+  right:'<path d="m9 6 6 6-6 6"/>', left:'<path d="m15 6-6 6 6 6"/>',
+  check:'<path d="m4 12 5 5L20 6"/>', next:'<path d="M3 12h17m-7-7 7 7-7 7"/>',
+  tip:'<path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9zM10 21h4M9 8q0-2 2-2"/>',
+  close:'<path d="m6 6 12 12M6 18 18 6"/>', list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/>',
+  erase:'<path d="M9 5h12v14H9l-7-7zM12 9l6 6m0-6-6 6"/>',
+  reset:'<path d="M4 10a8 8 0 1 1 1 6M4 4v6h6"/>',
+  copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v12h2"/>',
+  pen:'<path d="m4 15-1 6 6-1L21 8l-5-5zM13 6l5 5M4 15l5 5"/>',
+  triangle:'<path d="M3 20 9 4l12 16zM6 12h9M3 20l12-8"/>'
+};
+const icon = type => '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">'+icons[type]+'</svg>';
+const algebra = [];
+// Left and right are signed terms, even when both are negative.
+function square(id, left, right, first, middle, last, tips) {
+  const expr = '('+left+(right.startsWith('-')?' − '+right.slice(1):' + '+right)+')²';
+  const answer = [first,middle,last];
+  const target = answer.map(term => parsePoly(term)[0]);
+  const product = '2 · '+[left,right].map(v=>v.startsWith('-')?'('+v+')':v).join(' · ');
+  const display = first+(middle.startsWith('-')?' − '+middle.slice(1):' + '+middle)+' + '+last;
+  algebra.push({id,left,right,expr,answer,target,product,display,tips});
+}
+square('815 в','b','3','b²','6b','9',[
+  'Первая часть в скобках — b. Умножь b на себя.',
+  'Запиши b · 3 дважды и сложи эти слагаемые.',
+  'Последнее слагаемое получишь, если умножишь 3 на себя.']);
+square('815 г','10','-c','100','-20c','c²',[
+  'Возведи в квадрат число 10.',
+  'Второй одночлен запиши вместе с минусом. Каким будет знак коэффициента в произведении 2 · 10 · (−c)?',
+  'При умножении (−c) на (−c) два минуса дают плюс.']);
+square('824 а','-9a','4b','81a²','-72ab','16b²',[
+  'Возведи в квадрат и коэффициент −9, и букву a.',
+  'Сначала определи знак произведения (−9) · 4. Затем удвой его и допиши обе буквы.',
+  'В квадрате 4b число 4 тоже умножается на себя.']);
+square('824 б','-11x','-7y','121x²','154xy','49y²',[
+  'Запиши первый квадрат как (−11x) · (−11x). Прежде всего проверь знак.',
+  'Выпиши оба коэффициента со знаками, −11 и −7. Найди их произведение и удвой его.',
+  'Отдельно возведи в квадрат коэффициент −7 и переменную y.']);
+square('824 в','-0,8x','-0,5b','0,64x²','0,8xb','0,25b²',[
+  'Умножь 8 на 8 и отдели справа две цифры после запятой. Не забудь степень x.',
+  'Начни с множителей 2 и −0,5, затем умножь результат на −0,8. Допиши x и b.',
+  'Замени −0,5 дробью −1/2. Возведи в квадрат и дробь, и букву b.']);
+square('824 г','-1 1/3p','6q','16/9p²','-16pq','36q²',[
+  'Замени −1 1/3 на −4/3. Возведи в квадрат числитель, знаменатель и p.',
+  'В произведении 2 · (−4/3) · 6 сократи 6 и 3. Сохрани обе буквы.',
+  'Умножь 6q на 6q.']);
+square('824 д','0,08a','-50b','0,0064a²','-8ab','2500b²',[
+  'Запиши 0,08 как 8/100. Возведи в квадрат и числитель, и знаменатель, и a.',
+  'Удобно сначала умножить 2 на −50, затем на 0,08. Допиши обе буквы.',
+  'Посчитай 5² · 10² и допиши квадрат b.']);
+square('824 е','-0,5x','-60y','0,25x²','60xy','3600y²',[
+  'Запиши −0,5 как −1/2. Примени квадрат ко всей дроби и к x.',
+  'Сначала посчитай 2 · (−0,5). Умножь результат на −60 и допиши xy.',
+  'Умножь −60 на −60 и отдельно y на y.']);
+square('827 а','x²','-5','x⁴','-10x²','25',[
+  'В (x²)² умножь показатель 2 на внешний показатель 2.',
+  'Умножь x² на −5 и удвой. Степень x в этом произведении не меняется.',
+  'Последнее слагаемое — произведение (−5) · (−5).']);
+square('827 б','7','-y³','49','-14y³','y⁶',[
+  'Первый член — квадрат числа 7.',
+  'Удвой 7 и умножь на −y³. В этом месте показатель степени y сохраняется.',
+  'Запиши y³ · y³ и сложи показатели. Знак квадрата положительный.']);
+square('827 в','2a','b⁴','4a²','4ab⁴','b⁸',[
+  'В квадрат возводятся оба множителя, 2 и a.',
+  'Удвой коэффициент 2 при a. Припиши множитель b⁴ без изменения степени.',
+  'В (b⁴)² умножь 4 на 2.']);
+square('827 г','-3p','q³','9p²','-6pq³','q⁶',[
+  'Умножь −3p на −3p, учитывая оба минуса.',
+  'Сохрани минус перед 3p. Рассчитай коэффициент 2 · (−3) · 1 и припиши p и q³.',
+  'Запиши произведение q³ · q³ одной степенью.']);
+square('828 а','a²','-3a','a⁴','-6a³','9a²',[
+  'В (a²)² показатель нужно удвоить.',
+  'В произведении a² · a сложи показатели 2 и 1. Для коэффициента вычисли 2 · (−3).',
+  'Возведи в квадрат и −3, и букву a.']);
+square('828 б','1/2x³','6x','1/4x⁶','6x⁴','36x²',[
+  'Умножь 1/2 на 1/2. Для (x³)² удвой показатель 3.',
+  'Сократи 2 и знаменатель 2. В произведении x³ · x сложи показатели 3 и 1.',
+  'Умножь 6x на себя.']);
+square('828 в','c²','-0,7c³','c⁴','-1,4c⁵','0,49c⁶',[
+  'Возведи c² во вторую степень. Для этого показатель 2 умножь на 2.',
+  'Удвой коэффициент −0,7. У множителей c² и c³ одинаковое основание, поэтому показатели складываются.',
+  'Умножь −0,7 на себя и удвой показатель 3.']);
+square('828 г','4y³','-0,5y²','16y⁶','-4y⁵','0,25y⁴',[
+  'Число 4 умножь на себя, а показатель 3 удвой.',
+  'Вычисли 2 · 4 · (−0,5), затем сложи показатели в y³ · y².',
+  'Возведи −0,5 в квадрат, а у y удвой показатель 2.']);
+square('828 д','1 1/2a⁵','8a²','9/4a¹⁰','24a⁷','64a⁴',[
+  'Замени 1 1/2 на 3/2. Возведи дробь в квадрат и удвой показатель 5.',
+  'Сократи 2 и знаменатель в 2 · (3/2) · 8. Для a сложи показатели 5 и 2.',
+  'Умножь 8 на 8. В (a²)² показатель умножается на 2.']);
+square('828 е','0,6b','-60b²','0,36b²','-72b³','3600b⁴',[
+  'У числа 0,6 одна цифра после запятой. В произведении 0,6 · 0,6 их будет две. Возведи b в квадрат.',
+  'Вычисли 2 · 0,6 · (−60). У буквы b сложи показатели 1 и 2.',
+  'Вычисли квадрат −60 и удвой показатель степени b.']);
+square('С урока','1/7a⁴','-14b²','1/49a⁸','-4a⁴b²','196b⁴',[
+  'Запиши (1/7)² как 1/7 · 1/7. В (a⁴)² умножь показатель 4 на 2.',
+  'В произведении 2 · (1/7) · (−14) сократи 14 и 7. Буквы a⁴ и b² сохраняют степени.',
+  'Отдельно вычисли (−14)² и (b²)².']);
+
+const geometry = [
+  {id:'194',given:'В четырёхугольнике ABCD проведена диагональ AC. Известно, что AB = BC и ∠BAC = ∠CAD.',goal:'BC ∥ AD',steps:[
+    {q:'Какая сторона служит основанием равнобедренного △ABC?',choices:['AB','AC','BC'],ok:1,
+      errors:['AB входит в пару равных сторон. Найди третью сторону.','','BC — боковая сторона. Найди сторону напротив вершины B.'],
+      tip:'Найди общую вершину двух сторон с одинаковыми засечками. Основание лежит напротив неё.',
+      why:'AB = BC, поэтому △ABC равнобедренный с основанием AC.'},
+    {q:'Какой угол в △ABC равен ∠BAC по свойству углов при основании?',choices:['∠BCA','∠ABC','∠CDA'],ok:0,
+      errors:['','B — общая вершина равных сторон. Нужен второй конец основания AC.','Точка D не входит в △ABC. Посмотри на другой конец AC.'],
+      tip:'Один угол при основании AC находится в точке A. Найди угол у другого конца основания внутри △ABC.',
+      why:'При основании AC углы равны, значит ∠BCA = ∠BAC.'},
+    {q:'Какой угол с вершиной C теперь можно приравнять к ∠CAD?',choices:['∠ACD','∠BCD','∠BCA'],ok:2,
+      errors:['Угол ACD лежит в △ACD. Используй доказанное равенство в △ABC.','∠BCD включает две части. Выбери только ту, которая принадлежит △ABC.',''],
+      tip:'В условии ∠CAD равен ∠BAC. Замени ∠BAC равным ему углом из предыдущего шага.',
+      why:'По условию ∠BAC = ∠CAD. Получаем ∠BCA = ∠CAD.'},
+    {q:'Почему из равенства ∠BCA и ∠CAD следует, что BC ∥ AD?',choices:['Равны соответственные углы','Односторонние углы равны','Равны накрест лежащие углы'],ok:2,
+      errors:['Соответственные углы лежат по одну сторону секущей. Посмотри, по разные ли стороны AC отмечены эти углы.','Для внутренних односторонних нужна сумма 180°. Здесь используй равенство двух углов по разные стороны AC.',''],
+      tip:'Проследи секущую AC от A к C. Оба угла внутри полосы между BC и AD. С какой стороны от AC лежит каждый?',
+      why:'∠BCA и ∠CAD — равные накрест лежащие углы при секущей AC. По признаку параллельности BC ∥ AD.'}
+  ]},
+  {id:'195',given:'В △ABC точки D и E лежат на сторонах AB и BC соответственно. AB = BC, AD = DE, ∠ACB = 70°, ∠EAC = 35°.',goal:'DE ∥ AC',steps:[
+    {q:'Чему равен ∠BAC?',ok:70,
+      errors:{40:'40° — это угол при вершине B. Найди угол при основании AC.',35:'35° — только часть угла BAC между AE и AC. Нужен весь угол при A.',110:'110° — сумма углов при A и B. Воспользуйся равенством AB и BC.'},
+      tip:'У △ABC стороны AB и BC равны. Сравни углы при концах основания AC.',
+      why:'AB = BC, значит ∠BAC = ∠ACB = 70° как углы при основании AC.'},
+    {q:'Чему равен ∠DAE?',ok:35,
+      errors:{105:'∠EAC уже входит в ∠BAC. Вычти известную часть из целого угла.',70:'70° — весь ∠BAC. Луч AE делит его на две части.'},
+      tip:'Лучи AD и AB совпадают. Из целого угла BAC вычти известный ∠EAC.',
+      why:'∠DAE = ∠BAC − ∠EAC = 70° − 35° = 35°.'},
+    {q:'Чему равен ∠AED?',ok:35,
+      errors:{110:'110° — угол ADE при вершине D. Средняя буква в AED указывает на E.',70:'70° — сумма двух углов при основании AE. Требуется только угол при E.'},
+      tip:'Теперь посмотри на △ADE. Найди две стороны с двойными засечками и сравни углы при основании AE.',
+      why:'AD = DE, поэтому в △ADE углы при основании AE равны. ∠AED = ∠DAE = 35°.'},
+    {q:'Какие накрест лежащие углы образует секущая AE с DE и AC?',choices:['∠DAE и ∠AED','∠AED и ∠EAC','∠DAE и ∠EAC'],ok:1,
+      errors:['Первая пара относится к сторонам AD и DE. Нужен угол между AE и AC при A.','','Обе вершины здесь A. Один из углов должен иметь вершину E и сторону ED.'],
+      tip:'В точке E возьми угол между EA и ED, а в точке A — между AE и AC.',
+      why:'При секущей AE углы ∠AED и ∠EAC накрест лежащие. Оба равны 35°.'},
+    {q:'Как завершить доказательство параллельности DE и AC?',choices:['Накрест лежащие углы равны','Сумма найденных углов равна 180°','AE делит угол BAC пополам'],ok:0,
+      errors:['','Проверь сумму 35° + 35°. Какое другое соотношение выполняется для этой пары?','AE действительно делит угол BAC пополам, но в этом утверждении нет прямой DE. Сравни углы при E и A.'],
+      tip:'Используй пару из предыдущего шага. Определи, что связывает два угла по 35° при секущей AE.',
+      why:'Накрест лежащие углы при секущей AE равны. По признаку параллельности DE ∥ AC.'}
+  ]}
+];
+const params = new URLSearchParams(location.search);
+const requested = params.get('subject');
+const subject = ['algebra','geometry'].includes(requested) ? requested : 'all';
+const topics = {
+  all:'Квадраты двучленов и параллельные прямые',
+  algebra:'Квадрат суммы и квадрат разности',
+  geometry:'Геометрия · Атанасян № 194 и 195 · Параллельные прямые'
+};
+document.title=topics[subject]+' · 7 класс · MathExam';
+$('#subjects [data-subject="'+subject+'"]').setAttribute('aria-current','page');
+const maths = subject==='geometry' ? [] : algebra;
+const proofs = subject==='algebra' ? [] : geometry;
+const tasks = [...maths,...proofs];
+const groups = [
+  ['Разминка',0,2],['Знаки',2,8],['Степени',8,12],['Одночлены',12,18],['Пример с урока',18,19]
+].filter(group=>maths.length).concat(
+  proofs.map((t,j)=>['Задача № '+t.id,maths.length+j,maths.length+j+1])
+);
+const isGeo = i => !!tasks[i].steps;
+const taskName = i => tasks[i].id==='С урока' ? 'С урока' : '№ '+tasks[i].id;
+const source = i => tasks[i].id==='С урока' ? 'Пример с урока' : (isGeo(i)?'Атанасян':'Макарычев')+' · '+taskName(i);
+const key = 'mathexam.squares-parallels-7.v1.';
+const fresh = i => ({step:0, help:false, errors:0, done:false, full:!isGeo(i)&&i>=8, parts:['','',''], whole:''});
+function initial() { return {index:0, records:tasks.map((_,i)=>fresh(i))}; }
+function valid(v,i) {
+  return v && Number.isInteger(v.step)&&v.step>=0&&v.step<=(tasks[i].steps?.length||0)&&
+    (!isGeo(i)||v.done===(v.step===tasks[i].steps.length)) && typeof v.done==='boolean' &&
+    Number.isSafeInteger(v.errors)&&v.errors>=0&&typeof v.help==='boolean'&&typeof v.full==='boolean'&&
+    Array.isArray(v.parts)&&v.parts.length===3&&[v.whole,...v.parts].every(x=>typeof x==='string'&&x.length<=256);
+}
+// A problem has the same progress in both views. Only the current position
+// belongs to the view. Never overwrite unrelated drafts from another tab.
+const last = key+'index.'+subject;
+const cache = [];
+function restore() {
+  const restored=initial();
+  tasks.forEach((t,j)=>{
+    try {
+      const data=JSON.parse(localStorage.getItem(key+t.id));
+      if (valid(data,j)) restored.records[j]=data;
+    } catch {}
+    cache[j]=JSON.stringify(restored.records[j]);
+  });
+  try {
+    const saved=localStorage.getItem(last);
+    const index=tasks.findIndex(t=>t.id===saved);
+    if (index>=0) restored.index=index;
+  } catch {}
+  return restored;
+}
+let state=restore();
+let i, rec, task, active=0, misses=0, hintVisible=false;
+function save() {
+  try {
+    localStorage.setItem(last,tasks[state.index].id);
+    state.records.forEach((r,j)=>{
+      const value=JSON.stringify(r);
+      if (cache[j]===value) return;
+      localStorage.setItem(key+tasks[j].id,value);
+      cache[j]=value;
+    });
+  } catch { $('#storage').textContent='Память браузера недоступна. Итог сохранится только до закрытия страницы.'; }
+}
+const needsPractice = r => r.help || r.errors>0;
+const completed = () => state.records.filter(r=>r.done).length;
+const modal = $('#modal');
+function navigatorHTML() {
+  const count=completed();
+  return '<div class="line"><strong>План занятия</strong><span class="count">'+count+' из '+tasks.length+'</span></div>'+
+    '<progress aria-label="Решено" max="'+tasks.length+'" value="'+count+'"></progress>'+
+    groups.map(([name,a,b])=>{
+      const here = a<=i && i<b;
+      const ready=state.records.slice(a,b).filter(r=>r.done).length;
+      const first=state.records.findIndex((r,j)=>a<=j&&j<b&&!r.done);
+      const title = a===0 || a===maths.length ? '<h3>'+icon(isGeo(a)?'triangle':'pen')+(isGeo(a)?'Геометрия':'Алгебра')+'</h3>' : '';
+      const link = b===a+1;
+      const nums = tasks.slice(a,b).map((v,k)=>{
+        const j=a+k,r=state.records[j];
+        return '<button type="button" data-go="'+j+'" class="tile '+(r.done?'done ':'')+(r.done&&needsPractice(r)?'assisted ':'')+'"'+
+          (j===i?' aria-current="step"':'')+' aria-label="'+source(j)+(r.done?', решено':'')+'">'+(r.done?icon('check'):v.id.slice(-1))+'</button>';
+      }).join('');
+      return title+'<div class="chapter '+(here?'current':'')+'"><button type="button" data-go="'+(first<0?a:first)+'" class="chapterTitle">'+
+        (link?'': '<b>№ '+tasks[a].id.split(' ')[0]+'</b>')+name+'<span class="amount">'+(ready===b-a?icon('check'):(link?icon('right'):ready+'/'+(b-a)))+'</span></button>'+
+        (!link&&here?'<div class="tiles">'+nums+'</div>':'')+'</div>';
+    }).join('');
+}
+function nav() {
+  $('#plan').innerHTML=navigatorHTML();
+  $('#amount').textContent=completed()+' / '+tasks.length;
+}
+function openModal(title,content) {
+  $('#dialogTitle').textContent=title;
+  $('#dialogBody').innerHTML=content;
+  if (!modal.open) modal.showModal();
+  modal.scrollTop=0;
+}
+function go(n, scroll=true) {
+  if (!tasks[n]) return;
+  if (modal.open) modal.close();
+  i=state.index=n; task=tasks[i]; rec=state.records[i]; active=0; misses=0; hintVisible=false;
+  if (subject==='geometry' && params.has('problem') && location.protocol!=='file:') {
+    const url=new URL(location.href);
+    if (url.searchParams.get('problem')!==task.id) {
+      url.searchParams.set('problem',task.id);
+      history.replaceState(null,'',url.href);
+    }
+  }
+  $('#title').textContent=isGeo(i)?'Параллельные прямые':'Квадрат суммы и квадрат разности';
+  $('#meta').innerHTML='<span class="badge">'+source(i)+'</span><span class="muted">'+(isGeo(i)?'Рис. '+(task.id==='194'?'113':'114'):'Пример '+(i+1)+' из '+algebra.length)+'</span>';
+  $('#prev').disabled=i===0; $('#next').disabled=i===tasks.length-1;
+  nav(); render(); save();
+  if (scroll) { $('#title').focus({preventScroll:true}); window.scrollTo(0,0); }
+}
+function advance() {
+  let next = state.records.findIndex((r,j)=>j>i&&!r.done);
+  if (next<0) next=state.records.findIndex(r=>!r.done);
+  if (next<0) results(); else go(next);
+}
+function solved() {
+  rec.done=true; hintVisible=false; nav(); render(); save();
+  $('#continue').focus({preventScroll:true});
+  $('#continue').scrollIntoView({block:'nearest'});
+}
+function render() {
+  $('#exercise').innerHTML=isGeo(i)?proof():polynomial();
+  if (rec.done) {
+    $('#exercise').insertAdjacentHTML('beforeend','<div class="actions"><button type="button" data-action="again" class="light">'+icon('reset')+'Решить ещё раз</button><button id="continue" type="button" data-action="continue" class="primary">'+(completed()===tasks.length?'Мои итоги':'Дальше')+icon('next')+'</button></div>');
+  }
+}
+function controls(choices=false) {
+  return '<div id="notice" aria-live="polite"></div><div id="clue" aria-live="polite"></div>'+
+    '<div class="actions"><button type="button" data-action="hint" aria-expanded="false" class="light" id="hint">'+icon('tip')+'Подсказка</button>'+
+    (choices?'':'<button type="submit" class="primary" id="check">'+icon('check')+'Проверить</button>')+'</div>';
+}
+function fail(msg) {
+  rec.errors++; misses++; save();
+  $('#notice').innerHTML='<div class="feedback warn">'+escapeText(msg)+'</div>';
+  if (misses>=2) {
+    $('#notice').insertAdjacentHTML('beforeend','<button type="button" data-action="explain" class="textbtn">'+(isGeo(i)?'Разобрать этот шаг':'Показать вычисления')+'</button>');
+  }
+  $('#notice').scrollIntoView({block:'nearest'});
+}
+function explain() {
+  rec.help=true;save();
+  if (isGeo(i)) {
+    const step=task.steps[rec.step];
+    openModal('Разбор шага', '<p>'+step.q+'</p><p>'+step.why+'</p><p>Закрой разбор и повтори этот шаг на чертеже.</p>');
+  } else {
+    openModal('Разбор примера','<div class="example">'+math(task.expr)+'</div>'+breakdown()+
+      '<p>Закрой разбор и собери из этих слагаемых многочлен. Сохрани знак среднего члена.</p>');
+  }
+}
+function hint() {
+  hintVisible=!hintVisible;
+  if (hintVisible) rec.help=true;
+  let text;
+  if (isGeo(i)) {
+    text=task.steps[rec.step].tip;
+    $('#figure').innerHTML=figure(+task.id,rec.step,hintVisible);
+  } else {
+    const missing=inspect().missing;
+    const slot=(!rec.full&&missing.includes(active))?active:missing[0];
+    text=slot===undefined?'Все три слагаемых на месте. Проверь запись кнопкой «Проверить».':task.tips[slot];
+  }
+  $('#hint').setAttribute('aria-expanded',String(hintVisible));
+  $('#clue').innerHTML=hintVisible?'<div class="feedback idea">'+icon('tip')+escapeText(text)+'</div>':'';
+  if (hintVisible) $('#clue').scrollIntoView({block:'nearest'});
+  save();
+}
+
+const labels=['Первый квадрат','Удвоенное произведение','Второй квадрат'];
+const same = (a,b) => a && b && a.n===b.n && a.d===b.d && a.key===b.key;
+function inspect() {
+  if (rec.full) {
+    const values=parsePoly(rec.whole);
+    if (typeof values==='string') return {missing:[0,1,2], issue:values, values:[]};
+    const missing=[0,1,2].filter(k=>!values.some(v=>same(v,task.target[k])));
+    return {missing,values,issue:values.length>3?'В ответе больше трёх членов. Раскрой квадраты и приведи подобные слагаемые.':''};
+  }
+  const slots=rec.parts.map(p=>parsePoly(p));
+  const missing=[0,1,2].filter(k=>slots[k].length!==1 || !same(slots[k][0],task.target[k]));
+  const bad=missing.find(k=>rec.parts[k].trim() && (typeof slots[k]==='string'||slots[k].length!==1));
+  const issue=bad===undefined?'':(typeof slots[bad]==='string'?slots[bad]:'В каждом поле нужен один одночлен. Для многочлена выбери «Целиком».');
+  return {missing,values:slots.map(a=>a[0]),issue,bad};
+}
+function diagnosis(k,v) {
+  const t=task.target[k];
+  const name=labels[k]+'. ';
+  if (!v || !v.n) return name+task.tips[k];
+  if (v.n*t.n<0) {
+    if (k!==1) return name+'Квадрат отрицательного числа тоже положителен. Проверь знак коэффициента.';
+    return 'Знак среднего члена. Посчитай, сколько отрицательных множителей в произведении '+task.product.replaceAll('-','−')+'.';
+  }
+  if (t.key!==v.key) {
+    if (!t.key) return name+'Здесь возводишь в квадрат число без букв. Убери лишние переменные.';
+    if (t.key.replace(/[^a-z]/g,'')!==v.key.replace(/[^a-z]/g,'')) return name+'Проверь, какие буквы входят в '+(k===1?'оба множителя '+task.product.replaceAll('-','−')+'.':'выражение '+(k===0?task.left:task.right).replaceAll('-','−')+' до возведения в квадрат.');
+    return name+'Проверь показатель степени. '+task.tips[k];
+  }
+  if (k===1 && v.n*t.d*2===t.n*v.d) return 'Ты нашёл произведение двух частей. В раскрытых скобках оно встречается дважды. Удвой коэффициент.';
+  return name+'Проверь числовой коэффициент. '+task.tips[k];
+}
+function checkAlgebra() {
+  const {missing,values,issue,bad}=inspect();
+  let k=missing[0]??0;
+  if (!rec.full) {
+    k=bad??missing.find(j=>rec.parts[j].trim())??k;
+    $$('.entry').forEach((node,j)=>{
+      node.classList.toggle('valid',!missing.includes(j));
+      node.setAttribute('aria-invalid',String(missing.includes(j)&&!!node.value.trim()));
+    });
+    active=k;
+  }
+  if (rec.full&&!rec.whole.trim()) {
+    $('.entry').focus();
+    $('#notice').innerHTML='<div class="feedback idea">Введи многочлен или выбери «По частям».</div>';
+    return;
+  }
+  if (issue) return fail(issue);
+  if (!missing.length && values.length===3) return solved();
+  if (rec.full&&values.length===2&&missing.length===1&&k===1)
+    return fail('Оба квадрата верны. Добавь между ними удвоенное произведение со своим знаком.');
+  if (!rec.full&&missing.every(j=>!rec.parts[j].trim())) {
+    $$('.entry')[k].focus();
+    $('#notice').innerHTML='<div class="feedback idea">Дополни пустые поля. В среднем поле укажи знак вместе с одночленом.</div>';
+    return;
+  }
+  const v=rec.full ? values.find(term=>term.key===task.target[k].key) ||
+    values.find(term=>!task.target.some(y=>same(term,y))) : values[k];
+  fail(diagnosis(k,v));
+}
+function breakdown() {
+  return '<div class="unpack"><b>Как получились три слагаемых</b>'+
+      ['('+task.left+')²',task.product,'('+task.right+')²'].map((term,k)=>
+        '<div><span>'+labels[k]+'</span>'+math(term+' = '+task.answer[k])+'</div>').join('')+'</div>';
+}
+const stationery = `<svg class="stationery" viewBox="0 0 125 115" aria-hidden="true">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(12 71 76)" stroke="#418b7d">
+      <path d="M23 98 V28 L107 98 Z M41 84 V62 L67 84 Z" stroke-width="2.6" fill="#c0e8d9" fill-rule="evenodd"/>
+      <path d="M32 98v-6m8 6v-4m8 4v-6m8 6v-4m8 4v-6m8 6v-4m8 4v-6m8 6v-4" stroke-width="1.7"/>
+    </g>
+    <g transform="rotate(33 76 53)" stroke="#81592b" stroke-width="1.8">
+      <rect x="70" y="1" width="13" height="80" rx="4" fill="#ffc972"/>
+      <path d="M70 12h13v6H70z" fill="#e5f5f1"/>
+      <path d="M76 22v49" stroke="#e99c3b"/>
+      <path d="m70 76 6.5 17L83 76z" fill="#fff6d9"/><path d="m74 87 2.5 6 2.5-6z" fill="#81592b"/>
+    </g>
+  </g>
+</svg>`;
+function polynomial() {
+  const prompt = '<div class="paper">'+stationery+'<span class="exerciseLabel">Представь в виде многочлена</span><div class="expression">'+math(task.expr)+'</div></div>';
+  if (rec.done) {
+    return prompt+'<div class="success"><h2>'+icon('check')+'Верно!</h2><div class="solution">'+math(task.display)+'</div></div>'+
+      breakdown();
+  }
+  const input=(val,j,label)=>'<input type="text" class="entry" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="'+label+'" data-field="'+j+'" value="'+escapeText(val)+'" maxlength="120">';
+  const parts=rec.full?'<label class="whole">'+input(rec.whole,0,'Многочлен')+'</label>':
+    '<div class="fields">'+labels.map((name,j)=>'<label><span>'+name+'</span>'+input(rec.parts[j],j,name)+'</label>').join('')+'</div>';
+  const variables=[...new Set(task.expr.match(/[a-z]/g))].sort();
+  const keys=[...variables,'+','−','²',...(i>=8?['³','⁴','^']:[]),...(i>=4?[',','/']:[]),'erase'];
+  return prompt+'<div class="line modes"><h2>Твой ответ</h2><div class="toggle">'+
+    ['По частям','Целиком'].map((title,k)=>'<button type="button" data-action="mode" data-full="'+k+'" aria-pressed="'+(!!k===rec.full)+'">'+title+'</button>').join('')+'</div></div>'+
+    parts+'<div class="smallhelp">'+(rec.full?'Запиши три слагаемых со знаками в любом порядке.':'Если средний член отрицательный, впиши его вместе с минусом.')+'</div>'+
+    '<div class="keys">'+keys.map(x=>'<button type="button" data-key="'+x+'"'+(x==='erase'?' aria-label="Стереть символ"':x==='^'?' aria-label="Ввести показатель степени"':'')+'>'+
+      (x==='erase'?icon('erase'):x==='^'?'x<sup>n</sup>':x)+'</button>').join('')+
+      '<button type="button" class="textbtn" data-action="typing">Как вводить?</button></div>'+controls();
+}
+function proof() {
+  const current=task.steps[rec.step];
+  const given='<p>'+task.given+'</p><p class="goal">Докажи, что '+task.goal+'.</p>';
+  const completedSteps=task.steps.slice(0,rec.step).map(s=>'<li>'+s.why+'</li>').join('');
+  const fig='<div class="paper" id="figure">'+figure(+task.id,rec.step)+'</div>';
+  const top='<div class="given">'+fig+'<div>'+given+'</div></div>';
+  if (rec.done) return top+'<div class="success"><h2>'+icon('check')+'Доказано! '+task.goal+'</h2></div><ol class="history">'+completedSteps+'</ol>';
+  const input=current.choices?'<div class="choices">'+current.choices.map((answer,k)=>'<button type="button" data-choice="'+k+'">'+answer+'</button>').join('')+'</div>':
+    '<label class="degrees"><input class="entry" type="text" autocomplete="off" inputmode="decimal" maxlength="9" value="'+escapeText(rec.whole)+'" aria-label="Угол в градусах"> °</label>';
+  return top+'<div class="stepHead"><span>Шаг '+(rec.step+1)+' из '+task.steps.length+'</span>'+
+    (rec.step?'<span class="previous">'+icon('check')+task.steps[rec.step-1].why+'</span>':'')+'</div>'+
+    '<h2 id="question" tabindex="-1">'+current.q+'</h2>'+input+controls(!!current.choices)+
+    (rec.step>1?'<details><summary>Все доказанные шаги</summary><ol class="history">'+completedSteps+'</ol></details>':'');
+}
+function checkGeometry(value) {
+  const current=task.steps[rec.step];
+  if (current.choices) {
+    if (value===undefined) return;
+    $$('.choices button').forEach((el,n)=>el.classList.toggle('incorrect',n===value&&value!==current.ok));
+  } else {
+    const raw=rec.whole.trim().replace(/°$/,'').trim().replace(',','.');
+    if (!/^\d+(\.\d+)?$/.test(raw)) {
+      $('#notice').innerHTML='<div class="feedback idea">Запиши величину угла числом в градусах.</div>';
+      return;
+    }
+    value=Number(raw);
+  }
+  if (value!==current.ok) return fail(current.errors[value] || (value<=0||value>=180?'Внутренний угол треугольника больше 0° и меньше 180°. ':'Проверь, какой угол ты нашёл. ')+current.tip);
+  rec.step++;misses=0;rec.whole='';hintVisible=false;save();
+  if (rec.step===task.steps.length) return solved();
+  render();$('#question').focus({preventScroll:true});
+  $('#question').scrollIntoView({block:'nearest'});
+}
+function pressKey(k) {
+  const field=$$('.entry')[active] || $('.entry');
+  if (!field) return;
+  field.focus({preventScroll:true});
+  let a=field.selectionStart,b=field.selectionEnd;
+  if (k==='erase') {
+    if (a===b) a=Math.max(0,a-1);
+    k='';
+  }
+  if (field.value.length-b+a+k.length>field.maxLength) return;
+  field.setRangeText(k,a,b,'end');
+  field.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function mode(full) {
+  if (full===rec.full) return;
+  if (full && !rec.whole && rec.parts.some(Boolean)) {
+    rec.whole=rec.parts.map(t=>t.trim()).filter(Boolean).map((t,k)=>k&&!/^[+−-]/.test(t)?'+'+t:t).join('');
+  }
+  if (!full && rec.parts.every(p=>!p)) {
+    const pieces=rec.whole.trim().match(/[+\-−–—]?[^+\-−–—]+/g);
+    const values=parsePoly(rec.whole);
+    if (Array.isArray(values) && values.length===3 && pieces?.length===3) {
+      const order=task.target.map(t=>values.findIndex(v=>v.key===t.key));
+      if (order.every(j=>j>=0)) rec.parts=order.map(j=>pieces[j].trim());
+      else rec.parts=pieces.map(s=>s.trim());
+    }
+  }
+  active=0;rec.full=full;hintVisible=false;save();render();
+}
+function reference() {
+  openModal(isGeo(i)?'Как доказать параллельность':'Две формулы',isGeo(i)?
+    '<h3>Равнобедренный треугольник</h3><p>Углы при основании равны. Основание лежит напротив вершины, в которой сходятся равные стороны.</p>'+
+    '<h3>Признак параллельности</h3><p>Если при пересечении двух прямых секущей накрест лежащие углы равны, то прямые параллельны.</p>'+
+    '<div class="sketch"><svg viewBox="0 0 260 127" width="260" aria-label="Два накрест лежащих угла по разные стороны секущей" role="img"><path stroke="#183449" stroke-width="2.5" d="M12 24h236M12 103h236M69 124 193 2"/><path d="M171 24h-30q0 12 9 21zM90 103h30q0-12-9-21z" fill="#f5c370" stroke="#a85a00" stroke-width="2"/></svg></div>'+
+    '<p>Оба угла лежат между прямыми, с разных сторон от секущей. В названии угла вершина записана посередине.</p>':
+    '<h3>Квадрат суммы</h3><div class="rule">'+math('(a + b)² = a² + 2ab + b²')+'</div>'+
+    '<h3>Квадрат разности</h3><div class="rule">'+math('(a − b)² = a² − 2ab + b²')+'</div>'+
+    '<p>При умножении скобки самой на себя произведение двух разных слагаемых появляется дважды. Учитывай знаки обоих слагаемых.</p>'+
+    '<div class="example">'+math('(−2x − 3)² = 4x² + 12x + 9')+'<br>'+math('2 · (−2x) · (−3) = 12x')+'</div>'+
+    '<h3>Степени</h3><p>При возведении степени в квадрат показатель удваивается. При умножении степеней с одним основанием показатели складываются.</p>'+
+    '<div class="example">'+math('(x³)² = x⁶')+'<br>'+math('x³ · x² = x⁵')+'</div>');
+}
+function typing() {
+  openModal('Как записать ответ','<p>Можно печатать на клавиатуре или нажимать на символы под полями. Кнопка <b>x<sup>n</sup></b> ставит знак степени ^. После него набери число.</p>'+
+    '<div class="example">'+math('x² − 8x + 16')+'<br><code>x^2-8x+16</code></div>'+
+    '<p>По частям введи в три поля <b>x²</b>, <b>−8x</b> и <b>16</b>. Плюс перед положительным слагаемым можно опустить.</p>'+
+    '<p>Дробь пиши через косую черту. Подойдут <b>1/4x^6</b>, <b>x^6/4</b> или <b>0,25x⁶</b>. Для смешанного числа сначала найди неправильную дробь.</p>'+
+    '<p>В режиме «Целиком» порядок слагаемых свободный. В каждом режиме хранится свой черновик.</p>');
+}
+
+function results() {
+  const r=state.records, n=completed();
+  const hard=r.map((v,j)=>v.done&&needsPractice(v)?j:-1).filter(j=>j>=0);
+  const unfinished=r.findIndex(v=>!v.done);
+  const line='Решено '+n+' из '+tasks.length+'. С первой попытки без подсказки — '+(n-hard.length)+'.';
+  const rows=groups.map(([title,a,b])=>{
+    const block=r.slice(a,b);
+    const label=(b-a>1?'№ '+tasks[a].id.split(' ')[0]+' · ':'')+title;
+    return [label,block.filter(v=>v.done).length+' из '+block.length];
+  });
+  const repeat=hard.map(j=>taskName(j)).join(', ');
+  const report=[topics[subject]+' · 7 класс',line,...rows.map(row=>row.join(' — ')),
+    'Ошибок при проверке — '+r.reduce((s,v)=>s+v.errors,0)+'.',
+    ...(hard.length?['Повторить — '+repeat+'.']:[]),
+    ...(unfinished>=0?['Осталось — '+r.map((v,j)=>!v.done?taskName(j):'').filter(Boolean).join(', ')+'.']:[])].join('\n');
+  openModal(n===tasks.length?'Тренировка завершена!':'Мои итоги',
+    '<p>'+line+'</p><div class="stats">'+rows.map(row=>'<div class="line"><span>'+row[0]+'</span><b>'+row[1]+'</b></div>').join('')+'</div>'+
+    (hard.length?'<p>С подсказкой или после ошибки — '+repeat+'.</p>':'')+
+    '<div class="dialogActions">'+(unfinished>=0?'<button type="button" class="primary" data-go="'+unfinished+'">Продолжить'+icon('next')+'</button>':'')+
+    (hard.length?'<button type="button" data-action="retry" class="light">'+icon('reset')+'Повторить трудные ('+hard.length+')</button>':'')+
+    '<button type="button" class="light" data-action="copy">'+icon('copy')+'Скопировать итог</button></div>'+
+    '<textarea id="report" aria-label="Итог для копирования" readonly hidden>'+escapeText(report)+'</textarea><div id="copied" role="status"></div>'+
+    '<p class="muted">Результат остаётся в этом браузере. Если начнёшь повторение, итоги повторяемых заданий обновятся.</p>'+
+    '<button type="button" class="textbtn" data-action="reset">Начать всё заново</button>');
+}
+async function copyReport() {
+  const field=$('#report'),notice=$('#copied');
+  try { await navigator.clipboard.writeText(field.value);notice.textContent='Итог скопирован.'; }
+  catch { field.hidden=false;field.focus();field.select();notice.textContent='Выделенный текст можно скопировать вручную.'; }
+}
+const actions={
+  list:()=>openModal('Задания',navigatorHTML()), results, copy:copyReport, reference, typing,
+  mode:btn=>mode(!!Number(btn.dataset.full)),continue:advance,
+  hint, explain, close:()=>modal.close(),prev:()=>go(i-1),next:()=>go(i+1),
+  again:()=>{ state.records[i]=fresh(i);go(i); },
+  retry:()=>{
+    let first=-1;
+    state.records.forEach((v,j)=>{
+      if(v.done&&needsPractice(v)) {state.records[j]=fresh(j);if(first<0) first=j;}
+    });
+    if(first>=0) go(first);
+  },
+  reset:()=>openModal('Начать заново?','<p>'+(subject==='all'?'Все ответы и итоги этого урока будут удалены.':'Сбросятся только задания раздела «'+(subject==='geometry'?'Геометрия':'Алгебра')+'», в том числе в общем уроке.')+'</p><div class="dialogActions"><button type="button" data-action="results" class="light">Отмена</button><button type="button" class="primary" data-action="confirm">Начать заново</button></div>'),
+  confirm:()=>{state=initial();go(0);}
+};
+document.addEventListener('click',event=>{
+  const b=event.target.closest('button');
+  if(!b) return;
+  if (b.dataset.go!==undefined) go(Number(b.dataset.go));
+  else if (b.dataset.choice!==undefined) checkGeometry(Number(b.dataset.choice));
+  else if (b.dataset.key) pressKey(b.dataset.key);
+  else if (b.dataset.action) actions[b.dataset.action](b);
+});
+$('#exercise').addEventListener('focusin',event=>{
+  if(event.target.matches('.entry')) active=Number(event.target.dataset.field||0);
+});
+$('#exercise').addEventListener('pointerdown',event=>{
+  if(event.target.closest('[data-key]')) event.preventDefault();
+});
+$('#exercise').addEventListener('input',event=>{
+  const field=event.target;
+  if(!field.matches('.entry')) return;
+  if(isGeo(i)||rec.full) rec.whole=field.value;
+  else { active=Number(field.dataset.field);rec.parts[active]=field.value; }
+  field.classList.remove('valid');field.removeAttribute('aria-invalid');
+  $('#notice').innerHTML='';
+  if(hintVisible) hint();
+  save();
+});
+$('#exercise').addEventListener('submit',event=>{
+  event.preventDefault();
+  if(rec.done) return;
+  if(isGeo(i)) checkGeometry(); else checkAlgebra();
+});
+$('#exercise').addEventListener('keydown',event=>{
+  const index=Number(event.target.dataset.field);
+  if (event.key==='Enter'&&event.target.matches('.entry')&&!rec.full&&index<2&&!isGeo(i)) {
+    event.preventDefault();$$('.entry')[index+1].focus();
+  }
+});
+const direct = subject==='geometry' ? tasks.findIndex(t=>t.id===params.get('problem')) : -1;
+go(direct<0 ? state.index : direct,false);
+window.addEventListener('pageshow',event=>{
+  if (event.persisted) {
+    const previous=state.index;
+    state=restore();
+    go(previous,false);
+  }
+});
+
+})();
+</script>
+</body>
+</html>

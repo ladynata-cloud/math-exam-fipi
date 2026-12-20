@@ -73,14 +73,21 @@ function updateInkDeliveryStatus() {
 function inkParticipantKey() {
   return 'mathexam.inkParticipant.v1.' + JSON.stringify([shared.server, shared.roomId, shared.role]);
 }
-function openInkOutbox(participantId) {
-  return new BoardDelivery.Outbox({
+function openInkOutbox(participantId, { temporary = false } = {}) {
+  let foundRecord = false;
+  const outbox = new BoardDelivery.Outbox({
     storage: { get length() { return localStorage.length; }, key: i => localStorage.key(i),
-      getItem: key => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value),
+      getItem(key) { foundRecord = true; return localStorage.getItem(key); },
+      setItem: (key, value) => localStorage.setItem(key, value),
       removeItem: key => localStorage.removeItem(key) },
     scope: { server: shared.server, roomId: shared.roomId, participantId },
     id: genObjectId, changed: () => { updateInkDeliveryStatus(); scheduleRender(); }
   });
+  // Outbox reads values only for this participant in this room. A temporary
+  // server needs no queue if the browser denies even key enumeration. Once a
+  // matching key is seen, keep the queue even if its value cannot be read.
+  if (temporary && outbox.fault && !foundRecord) return null;
+  return outbox;
 }
 // An expired room can reject a reloaded tab before its first room:state.
 // Only the participant previously accepted in this tab may see their copy.
@@ -103,8 +110,10 @@ function activateInkDelivery(payload) {
     // A failed room's memory-only records must remain exportable.
     if (deliveryPending()) { updateInkDeliveryStatus(); return; }
     inkOutbox?.close();
-    inkOutbox = openInkOutbox(shared.me.participantId);
-    try { sessionStorage.setItem(inkParticipantKey(), shared.me.participantId); } catch (_) {}
+    inkOutbox = openInkOutbox(shared.me.participantId, { temporary: !durable });
+    if (inkOutbox) {
+      try { sessionStorage.setItem(inkParticipantKey(), shared.me.participantId); } catch (_) {}
+    }
   }
   updateInkDeliveryStatus();
   if (payload?.state && !inkDeliveryTimer) flushPendingInk();

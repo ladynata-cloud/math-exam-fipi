@@ -180,10 +180,11 @@ async function createBoardFixture({ role = 'student', sourceOverride, trainer = 
     holdRegistry(value = true) { holdRegistry = value; },
     async completeRegistry(data) { assert.ok(registryRequests.length, 'a registry request is pending'); registryRequests.shift()(data); await tick(); },
     async clickCreateRoom(carryWork = false) { w.document.getElementById(carryWork ? 'continueRoom' : 'createRoom').click(); await tick(); return fixture.socket(); },
-    accept(socket = fixture.socket(), { empty = false } = {}) {
+    accept(socket = fixture.socket(), { empty = false, inkDelivery } = {}) {
       const participantRole = role === 'student' ? 'student' : 'teacher';
       const participantId = `fixture-${participantRole}`;
       const roomState = { control: participantId, controlVersion: 4, participants: [{ id: participantId, role: participantRole, connected: true }] };
+      if (inkDelivery) roomState.inkDelivery = inkDelivery;
       if (!empty) Object.assign(roomState, fixture.snapshot(), { trainerUrl });
       socket.deliver('room:state', { state: roomState, you: { participantId, role: participantRole } });
     },
@@ -618,6 +619,84 @@ for (const order of ['registry-first', 'room-first']) test(`new teacher room pre
     assert.equal(f.evaluate('shared.connected'), true, 'late rejection from old socket cannot terminate the new room');
   } finally { f.close(); }
 });
+
+function denyLocalStorage(w) {
+  Object.defineProperty(w, 'localStorage', { configurable: true,
+    get() { throw new w.DOMException('Blocked by browser settings', 'SecurityError'); }
+  });
+}
+
+for (const [role, writer] of [['student', 'student'], ['restored', 'returning teacher']]) {
+  test(`a temporary room lets the ${writer} write when the browser denies localStorage`, async () => {
+    const f = await createBoardFixture({ role });
+    try {
+      const socket = f.socket(), status = f.w.document.getElementById('inkSaveStatus');
+      denyLocalStorage(f.w);
+      for (const inkDelivery of [undefined, { version: 1, durable: false }]) {
+        socket.deliver('connect');
+        assert.equal(f.evaluate('canWrite()'), false);
+        f.accept(socket, { inkDelivery });
+        assert.equal(f.evaluate('roomReady() && canWrite() && deliveryAllowsHistory()'), true);
+        assert.match(status.textContent, /Временная комната/);
+        assert.notEqual(status.dataset.delivery, 'saved');
+        f.evaluate("openText({ x: 15, y: 20 }); editor.value = '3 + 4'; finishText()");
+        assert.equal(socket.sent.at(-1).name, 'board:text-add');
+        assert.equal(socket.sent.at(-1).payload.stroke.text, '3 + 4');
+        socket.deliver('disconnect');
+        assert.equal(f.evaluate('canWrite()'), false);
+        await tick();
+      }
+      assert.equal(socket.sent.filter(event => event.name === 'board:text-add').length, 2);
+      assert.equal(socket.sent.some(event => event.name === 'board:ink-commit'), false);
+    } finally { f.close(); }
+  });
+}
+
+test('a temporary room cannot bypass durable storage failure after capability changes', async () => {
+  const f = await createBoardFixture();
+  try {
+    const socket = f.socket();
+    denyLocalStorage(f.w);
+    socket.deliver('connect');
+    f.accept(socket);
+    assert.equal(f.evaluate('canWrite()'), true);
+    for (const durable of [true, false, true]) {
+      f.accept(socket, { inkDelivery: { version: 1, durable } });
+      assert.equal(f.evaluate('roomReady()'), true);
+      assert.equal(f.evaluate('canWrite()'), false);
+      assert.equal(f.evaluate('deliveryAllowsHistory()'), false);
+      assert.equal(f.w.document.getElementById('inkSaveStatus').dataset.delivery, 'blocked');
+    }
+  } finally { f.close(); }
+});
+
+for (const damaged of [false, true]) {
+  test(`a temporary server preserves ${damaged ? 'damaged' : 'pending'} local ink from an earlier session`, async () => {
+    const f = await createBoardFixture();
+    try {
+      const socket = f.socket(), storage = f.w.localStorage;
+      const outbox = new f.w.BoardDelivery.Outbox({ storage, id: () => 'pending-ink-01',
+        scope: { server: SERVER, roomId: 'fixture-room', participantId: 'fixture-student' } });
+      const record = outbox.enqueue({ pageId: 'fixture-page', pageEpoch: 0, controlVersion: 4,
+        eventName: 'board:text-add', stroke: { objectId: 'text-01', kind: 'text', text: '6 + 7' } });
+      const key = outbox.key(record.opId);
+      outbox.close();
+      if (damaged) storage.setItem(key, '{broken');
+      const before = storage.getItem(key);
+      socket.deliver('connect');
+      f.accept(socket, { inkDelivery: { version: 1, durable: false } });
+      assert.equal(f.evaluate('canWrite()'), false);
+      assert.equal(f.w.document.getElementById('downloadPendingInk').hidden, false);
+      denyLocalStorage(f.w);
+      f.accept(socket);
+      assert.equal(f.evaluate('canWrite()'), false);
+      assert.equal(f.evaluate('deliveryAllowsHistory()'), false);
+      if (!damaged) assert.equal(f.evaluate('inkOutbox.pending()[0].stroke.text'), '6 + 7');
+      assert.equal(storage.getItem(key), before);
+      assert.equal(socket.sent.some(event => ['board:ink-commit', 'board:text-add'].includes(event.name)), false);
+    } finally { f.close(); }
+  });
+}
 
 test('interrupted teacher text has one identity in local recovery, the outbox and the restored room', async () => {
   const f = await createBoardFixture({ role: 'teacher' });
@@ -1476,5 +1555,175 @@ test('a restored teacher can copy the existing invitation before creating anothe
     const input = f.w.document.getElementById('studentLink');
     assert.equal(new URL(input.value).searchParams.get('room'), 'fixture-room');
     assert.equal(f.w.document.getElementById('copyStudentLink').disabled, false);
+  } finally { f.close(); }
+});
+
+test('a missing room acknowledgement retries once, then offers manual retry and rejects stale events', async () => {
+  const f = await createBoardFixture();
+  try {
+    const old = f.socket();
+    old.deliver('connect');
+    const first = f.timers.get(old.boardJoinTimer);
+    old.deliver('room:state', { state: null });
+    assert.equal(f.evaluate('roomReady()'), false);
+    assert.equal(first.delay, 12000);
+    first.callback();
+    await tick();
+    const live = f.socket();
+    assert.notEqual(live, old);
+    assert.equal(old.disconnected, true);
+    live.deliver('connect');
+    assert.deepEqual(live.sent[0], old.sent[0]);
+    assert.equal(live.sent[0].name, 'room:join');
+    f.accept(old);
+    assert.equal(f.evaluate('canWrite()'), false);
+    live.deliver('room:error', { message: 'temporary' });
+    assert.equal(f.w.document.getElementById('guestRoomRetry').hidden, false);
+    const second = f.timers.get(live.boardJoinTimer);
+    second.callback();
+    await tick();
+    assert.equal(f.sockets.length, 2);
+    assert.match(f.w.document.getElementById('guestRoomHint').textContent, /не подтвердил/);
+    assert.equal(f.evaluate('canWrite()'), false);
+    f.accept(live);
+    second.callback();
+    first.callback();
+    await tick();
+    assert.equal(f.evaluate('roomReady()'), true);
+    assert.equal(f.sockets.length, 2);
+    assert.equal(f.requests.filter(r => r.method === 'POST').length, 0);
+  } finally { f.close(); }
+});
+
+test('a stalled client download can be retried without abandoning the room', async () => {
+  const f = await createBoardFixture();
+  try {
+    await f.connect();
+    delete f.w.io;
+    const existing = new Set(f.timers.keys());
+    const retry = f.evaluate('connectRoom()');
+    const script = f.w.document.querySelector('script[src$="/socket.io/socket.io.js"]');
+    assert.ok(script);
+    const deadline = [...f.timers].find(([key,t]) => !existing.has(key) && t.delay === 12000)?.[1];
+    assert.ok(deadline);
+    deadline.callback();
+    await retry;
+    assert.equal(script.isConnected, false);
+    assert.equal(f.evaluate('shared.loadingClient'), null);
+    assert.equal(f.evaluate('shared.roomId'), 'fixture-room');
+    assert.equal(f.evaluate('canWrite()'), false);
+    assert.equal(f.w.document.getElementById('roomNoticeAction').hidden, false);
+  } finally { f.close(); }
+});
+
+for (const action of ['checkServer', 'createRoom']) test(action + ' bounds stalled HTTP responses and leaves the active sheet untouched', async () => {
+  const f = await createBoardFixture({ role: 'teacher' });
+  try {
+    const socket = await f.connect();
+    const before = f.snapshot(), invite = f.w.document.getElementById('studentLink').value;
+    let count = 0;
+    f.w.fetch = async (_url, options) => {
+      count++;
+      return { ok: true, json: () => new Promise((resolve, reject) =>
+        options.signal.addEventListener('abort', () => reject(new Error('timeout')))) };
+    };
+    const task = f.w.document.getElementById(action).onclick();
+    await tick();
+    const deadline = [...f.timers.values()].find(t => t.delay === 15000);
+    assert.ok(deadline);
+    deadline.callback();
+    await task;
+    assert.equal(count, 1, 'no automatic creation retry');
+    assert.equal(f.evaluate('creatingRoom'), false);
+    assert.equal(f.evaluate('roomReady()'), true);
+    assert.equal(socket.disconnected, false);
+    assert.equal(f.w.document.getElementById('studentLink').value, invite);
+    assert.deepEqual(f.snapshot(), before);
+    assert.equal(f.w.document.getElementById('roomActionFeedback').hidden, false);
+  } finally { f.close(); }
+});
+
+test('failed storage on a non-empty local sheet never discards work or creates an unused room', async () => {
+  const f = await createBoardFixture({ role: 'teacher' });
+  try {
+    f.evaluate("page().strokes.push({kind:'text',text:'my draft'})");
+    const before = f.snapshot();
+    f.w.Storage.prototype.setItem = () => { throw new Error('full'); };
+    await f.clickCreateRoom();
+    assert.deepEqual(f.snapshot(), before);
+    assert.equal(f.sockets.length, 0);
+    assert.equal(f.requests.filter(r => r.method === 'POST').length, 0);
+    assert.match(f.w.document.getElementById('roomActionFeedback').textContent, /PNG/);
+  } finally { f.close(); }
+});
+
+test('oversize UTF-8 continuation keeps the original invitation, work and control before any new POST', async () => {
+  const f = await createBoardFixture({ role: 'teacher' });
+  try {
+    const socket = await f.connect();
+    f.evaluate("page().strokes.push({kind:'text',text:'я'.repeat(1000000)})");
+    const invite = f.w.document.getElementById('studentLink').value;
+    await f.clickCreateRoom(true);
+    assert.equal(f.requests.filter(r => r.method === 'POST').length, 1);
+    assert.equal(socket.disconnected, false);
+    assert.equal(f.evaluate('canWrite()'), true);
+    assert.equal(f.evaluate('page().strokes[0].text.length'), 1000000);
+    assert.equal(f.w.document.getElementById('studentLink').value, invite);
+    assert.match(f.w.document.getElementById('roomActionFeedback').textContent, /слишком много/);
+  } finally { f.close(); }
+});
+
+test('late probe success is ignored after disconnect and history stays bounded and private', async () => {
+  const f = await createBoardFixture();
+  try {
+    const socket = await f.connect(), doc = f.w.document;
+    let ack;
+    socket.timeout = () => ({ emit(event, callback) {
+      assert.equal(event, 'room:probe');
+      ack = callback;
+    } });
+    const button = doc.getElementById('checkPeer'), result = doc.getElementById('peerResult');
+    for (let n = 0; n < 14; n++) {
+      button.click();
+      ack(new Error('secret message'), { status: 'ok' });
+      assert.equal(result.dataset.status, 'unavailable');
+    }
+    button.click();
+    assert.equal(button.disabled, true);
+    socket.deliver('disconnect');
+    ack(null, { status: 'ok' });
+    assert.equal(result.textContent, '');
+    assert.equal(button.disabled, true);
+    const log = doc.getElementById('connectionHistory');
+    assert.equal(log.children.length, 12);
+    assert.doesNotMatch(log.textContent, /secret message|fixture-room|fixture-token|https:|fixture-page/);
+  } finally { f.close(); }
+});
+
+test('denied history change preserves the active teacher, pupil invitation and current work together', async () => {
+  const f = await createBoardFixture({ role: 'teacher' });
+  try {
+    const active = await f.connect(), address = f.w.location.href;
+    f.evaluate("page().strokes.push({kind:'text',text:'keep'})");
+    const before = f.snapshot(), invite = f.w.document.getElementById('studentLink').value;
+    f.w.history.replaceState = () => { throw new f.w.DOMException('Denied','SecurityError'); };
+    await f.clickCreateRoom();
+    assert.equal(f.w.location.href, address);
+    assert.equal(f.w.document.getElementById('studentLink').value, invite);
+    assert.equal(f.evaluate('shared.roomId'), new URL(invite).searchParams.get('room'));
+    assert.equal(f.evaluate('roomReady()'), true);
+    assert.equal(active.disconnected, false);
+    assert.deepEqual(f.snapshot(), before);
+    assert.match(f.w.document.getElementById('roomActionFeedback').textContent, /адрес/);
+  } finally { f.close(); }
+});
+
+test('switching immediately after clearing the local sheet also clears the saved sheet', async () => {
+  const f = await createBoardFixture({ role:'teacher' });
+  try {
+    f.w.confirm = () => true;
+    f.evaluate("page().strokes.push({kind:'text',text:'remove this'});persistLocalBoard();clearPage()");
+    await f.clickCreateRoom();
+    assert.deepEqual(JSON.parse(f.w.localStorage.getItem('mathexam.trainerBoard.v1')).pages[0].strokes, []);
   } finally { f.close(); }
 });
