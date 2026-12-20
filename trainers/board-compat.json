@@ -1582,6 +1582,20 @@
       "bridgeProtocolVersion": 1,
       "allowLegacyHtml": false,
       "notes": "На доске видны полоски, ввод дробей, выбор знаменателя, шаги разбора и подсказки. Личные результаты остаются в браузере."
+    },
+    {
+      "trainerId": "lesson-lab",
+      "file": "trainers/lesson-lab.html",
+      "title": "Пифагор, неполные квадратные уравнения, сечения, функции",
+      "group": "Математика по шагам",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Общие чертежи, выбор точек, шаги решения, ввод и подсказки. Личная тренировка хранится отдельно."
     }
   ]
 }

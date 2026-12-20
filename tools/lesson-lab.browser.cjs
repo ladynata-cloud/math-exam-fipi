@@ -1,0 +1,98 @@
+// CHROMIUM_PATH=/path/to/chromium node tools/lesson-lab.browser.cjs
+// Exercise the shipped lessons, including their actual SVG hit regions and board state.
+'use strict';
+const {chromium}=require('playwright');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..','trainers'),file='lesson-lab.html';
+const markup=fs.readFileSync(path.join(root,file),'utf8');
+const modules=markup.split('function register(key,unit){')[1].split('\n}\n').slice(1).join('\n}\n').split('const board=window!==parent')[0];
+const plans={};
+Function('register',modules)((unit,data)=>{plans[unit]=data.tasks.map(t=>t.steps.map(s=>({
+ type:s.options?'button':s.pick?'pick':'input',
+ answer:s.options?s.options.indexOf(s.answer):s.answer,
+ invalid:s.options?s.options.findIndex(v=>v!==s.answer):'999999'
+})))});
+assert.deepEqual(Object.keys(plans),['pyth','quad','sections','college']);
+assert.deepEqual(Object.values(plans).map(t=>t.length),[31,26,10,9]);
+const list=JSON.parse(fs.readFileSync(path.join(root,'board-compat.json'))).trainers;
+const entry=list.find(t=>t.trainerId==='lesson-lab');
+assert.equal(entry.file,'trainers/'+file);assert(entry.supportsBoardMirror&&!entry.allowLegacyHtml);
+const picker=JSON.parse(fs.readFileSync(path.join(root,'board-picker-data.json'))).entries;
+for(const unit of Object.keys(plans)){
+ assert.equal(picker.filter(e=>e.href==='/trainers/'+file+'?unit='+unit).length,1);
+}
+const host='http://localhost:41019';
+(async()=>{
+ const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});
+ try{
+  const page=await browser.newPage({viewport:{width:360,height:780}}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',route=>{
+   const u=new URL(route.request().url());
+   if(u.origin!==host)return route.abort();
+   if(u.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!DOCTYPE html><style>body{margin:0}iframe{border:0;width:100%;height:100vh}</style><iframe id="trainerFrame" src="/trainers/lesson-lab.html?unit=pyth"></iframe>'});
+   if([file,'board-bridge.js'].includes(path.basename(u.pathname)))return route.fulfill({path:path.join(root,path.basename(u.pathname))});
+   return route.abort();
+  });
+  await page.addInitScript(()=>{
+   if(window===top)localStorage.setItem('MathExam.lesson-lab.v1.pyth','private');
+   else for(const k of ['getItem','setItem','removeItem'])Storage.prototype[k]=function(){throw Error('personal progress accessed')};
+  });
+  await page.goto(host);const f=page.frames()[1];await f.waitForSelector('#question',{timeout:5000});
+  for(const [unit,plan] of Object.entries(plans)){
+   const counts=await f.evaluate(({unit,plan})=>{
+    const sdk=window.LessonLabBoard,$=q=>document.querySelector(q);
+    const select=(id,v)=>{$(id).value=String(v);$(id).dispatchEvent(new Event('change',{bubbles:true}))};
+    const click=q=>{if(!$(q))throw Error('missing '+q);$(q).dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1,cancelable:true}))};
+    const state=()=>sdk.getState();
+    function check(cond,msg){if(!cond)throw Error(unit+' '+JSON.stringify(state())+' '+msg)}
+    function verify(){
+     const x=state();
+     check(sdk.validateState(x)&&MathExamBoard.validateState(x).ok,'state');
+     check(!/undefined|NaN|Infinity|private/.test($('#sheet').innerText),'bad text');
+     check(document.documentElement.scrollWidth<=innerWidth+1,'overflow '+document.documentElement.scrollWidth);
+     return x;
+    }
+    function input(v){$('#answer').value=v;$('#answer').dispatchEvent(new Event('input',{bubbles:true}));click('#check')}
+    select('#unit',unit);
+    let hints=0,errors=0,n=0;
+    plan.forEach((steps,i)=>{
+     select('#task',i);
+     steps.forEach(({type,answer,invalid},k)=>{
+      const before=verify();check(before.task===i&&before.k===k,'navigation');
+      if(type==='button')click('[data-choice="'+invalid+'"]');
+      if(type==='input')input(invalid);
+      if(type==='pick'){
+       const choices=Array.from(document.querySelectorAll('[data-pick]')).map(v=>v.dataset.pick);
+       const expected=answer.split(',');
+       const alt=choices.find(v=>!expected.includes(v));
+       if(alt)[alt,...expected.slice(1)].forEach(v=>click('[data-pick="'+v+'"]'));
+      }
+      const wrong=verify();
+      if(wrong.result===-1){errors++;check($('#response').innerText.length>19,'feedback')}
+      check(wrong.result!==1,'wrong accepted');
+      click('#help');check(verify().hint&&$('#tip').innerText.length>12,'hint');hints++;
+      if(type==='pick'){
+       for(const p of answer.split(',')){click('[data-pick="'+p+'"]');verify()}
+      }else if(type==='button')click('[data-choice="'+answer+'"]');
+      else input(answer);
+      const ok=verify();
+      check(ok.result===1,'correct rejected');
+      const text=$('#work').innerText;sdk.applyState(before);sdk.applyState(ok);
+      check($('#work').innerText===text,'restore');n++;
+      if(k<steps.length-1)click('#forward');
+     });
+    });
+    const x=state();
+    for(const bad of [{...x,unit:'toString'},{...x,k:-1},{...x,choice:9999},{...x,draft:'<i>'},{...x,extra:true},{...x,sel:['!']}])check(!sdk.validateState(bad),'invalid accepted');
+    return {tasks:x.done.length,steps:n,hints,errors};
+   },{unit,plan});
+   console.log(unit,counts);assert.equal(counts.tasks,plan.length);
+  }
+  assert.equal(await page.evaluate(()=>localStorage.getItem('MathExam.lesson-lab.v1.pyth')),'private');
+  await page.goto(host+'/trainers/'+file+'?unit=college');await page.locator('#answer').fill('789');
+  await page.reload();assert.equal(await page.locator('#answer').inputValue(),'789');
+  assert.deepEqual(errors,[]);
+  console.log('LESSON_LAB_BROWSER_OK');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
