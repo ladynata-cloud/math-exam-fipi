@@ -17,6 +17,12 @@
   <link rel="stylesheet" href="sections-course-navigation.css?v=20261108-mobile">
   <style>
     #roomNotice, #roomRecovery { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 12px; padding:8px 12px; border:1px solid #e6b76c; border-radius:8px; background:#fff5df; color:#78350f; font-size:13px; font-weight:700; line-height:1.35; }
+    .connection-history { margin:10px 0; font-size:13px; color:#52627c }
+    .connection-history summary { cursor:pointer }
+    #roomActionFeedback { margin:8px 0; font-size:14px; overflow-wrap:anywhere }
+    #peerResult { font-size:14px; overflow-wrap:anywhere }
+    #peerResult[data-status="ok"] { color:#13613f }
+    #connectionHistory { padding-left:20px; margin:8px 0; font-size:13px; line-height:1.5; overflow-wrap:anywhere }
     #roomNotice { position:sticky; top:0; z-index:8; }
     #roomNotice[hidden], #roomRecovery[hidden], #roomNotice button[hidden] { display:none !important; }
     #roomNotice .btn, #roomRecovery .btn { min-height:32px; font-size:12px; white-space:normal; }
@@ -98,6 +104,14 @@
           <b>Участники</b>
           <div class="participants-list" id="participantsList"></div>
         </div>
+        <div id="roomActionFeedback" role="status" hidden></div>
+        <div class="share-row">
+          <button class="btn" id="checkPeer" type="button" disabled>Проверить связь</button>
+          <span id="peerResult" role="status"></span>
+        </div>
+        <details class="connection-history"><summary>История подключения в этой вкладке</summary>
+          <ol id="connectionHistory"></ol>
+        </details>
         <div class="share-link teacher-only"><label for="studentLink">Ссылка ученика</label><div class="url-row"><input id="studentLink" type="text" readonly placeholder="Создайте комнату, чтобы получить ссылку"><button class="btn" id="copyStudentLink" type="button" disabled>Скопировать ссылку ученика</button></div><div id="studentLinkFeedback" role="status"></div></div>
       </div>
 
@@ -187,8 +201,12 @@
     const historyDraft=history.state?.mathexamDraftId;
     let privateDraftId=initialRole==='teacher'&&!params.has('room')&&typeof historyDraft==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(historyDraft)?historyDraft:'';
     let creatingRoom=false;
+    // A server preference is never required to enter a room. Accessing
+    // window.localStorage itself can throw before any method is called.
+    function savedServer(){try{return localStorage.getItem(SERVER_KEY)}catch(_){return null}}
+    function rememberServer(server){try{localStorage.setItem(SERVER_KEY,server)}catch(_){/* Keep the in-memory selection. */}}
     let state=load();
-    const shared={role:initialRole,roomId:initialRole==='student'?params.get('room')||'':restoredTeacherRoomSession?.roomId||'',token:initialRole==='student'?params.get('token')||'':restoredTeacherRoomSession?.teacherToken||'',server:normalizeServer(restoredTeacherRoomSession?.server||params.get('server')||localStorage.getItem(SERVER_KEY)||DEFAULT_SERVER),studentToken:restoredTeacherRoomSession?.studentToken||'',studentLink:'',socket:null,connected:false,roomError:'',loadingClient:null,clientServer:'',participants:[],me:null,control:'',controlVersion:0,restoredTeacherSession:!!restoredTeacherRoomSession};
+    const shared={role:initialRole,roomId:initialRole==='student'?params.get('room')||'':restoredTeacherRoomSession?.roomId||'',token:initialRole==='student'?params.get('token')||'':restoredTeacherRoomSession?.teacherToken||'',server:normalizeServer(restoredTeacherRoomSession?.server||params.get('server')||savedServer()||DEFAULT_SERVER),studentToken:restoredTeacherRoomSession?.studentToken||'',studentLink:'',socket:null,connected:false,roomError:'',loadingClient:null,clientServer:'',participants:[],me:null,control:'',controlVersion:0,restoredTeacherSession:!!restoredTeacherRoomSession};
 
     function load(){try{if(initialRole==='student'||missingTeacherRoomSession)return defaults();const raw=sheetStorage().getItem(sheetKey());if(!raw)return defaults();const s=JSON.parse(raw);if(!s.pages?.length)return defaults();s.current=Math.min(Math.max(s.current||0,0),s.pages.length-1);s.pages.forEach((p,i)=>{p.id=p.id||`page-${i+1}`;p.bg=p.bg||'grid';p.strokes=Array.isArray(p.strokes)?p.strokes:[];p.redo=Array.isArray(p.redo)?p.redo:[]});s.trainerUrl=s.trainerUrl||'negative-numbers-line.html';return s}catch(_e){return defaults()}}
     function persistLocalBoard(){
@@ -205,6 +223,50 @@
     function roomReady(){return !!(shared.roomId&&shared.connected&&roomStateReceived&&shared.socket?.connected===true)}
     function canWrite(){return shared.roomId?roomReady()&&!!(shared.me&&shared.control===shared.me.participantId):shared.role==='teacher'}
     let roomConnectGeneration=0;
+    let teacherSessionUnavailable=false;
+    const peerResult=$('peerResult'), checkPeer=$('checkPeer'), connectionHistory=$('connectionHistory');
+    let probeGeneration=0, probePending=false;
+    // This short tab-local log receives fixed descriptions only, never URLs,
+    // error payloads, room IDs, tokens, names or lesson contents.
+    function logConnection(event){
+      const line=document.createElement('li');
+      line.textContent=new Date().toLocaleTimeString('ru-RU')+' · '+event;
+      connectionHistory.prepend(line);
+      if(connectionHistory.children.length>12)connectionHistory.lastElementChild.remove();
+    }
+    function clearPeerCheck(){
+      probeGeneration++;
+      probePending=false;
+      peerResult.textContent='';
+      delete peerResult.dataset.status;
+    }
+    function checkPeerConnection(){
+      if(!roomReady()||probePending)return;
+      const socket=shared.socket, attempt=++probeGeneration;
+      probePending=true;
+      checkPeer.disabled=true;
+      peerResult.dataset.status='pending';
+      peerResult.textContent='Ждём ответа второго окна…';
+      const finish=(error,reply)=>{
+        if(attempt!==probeGeneration||socket!==shared.socket||!roomReady()||!probePending)return;
+        probePending=false;
+        checkPeer.disabled=false;
+        const status=!error&&['ok','offline','busy','timeout'].includes(reply?.status)?reply.status:'unavailable';
+        const messages={
+          ok:shared.role==='teacher'?'Окно ученика ответило.':'Окно учителя ответило.',
+          offline:'Второй участник не в сети. Сверьте номер комнаты и приглашение.',
+          busy:'Проверка уже запускалась. Повторите через несколько секунд.',
+          timeout:'Второе окно не ответило. Попросите открыть вкладку доски и повторите проверку.',
+          unavailable:'Проверка недоступна. Проверьте связь пробным штрихом.'
+        };
+        peerResult.dataset.status=status;
+        peerResult.textContent=messages[status];
+        logConnection(messages[status]);
+        if($('sharePanel').open)peerResult.scrollIntoView({block:'nearest'});
+      };
+      try{socket.timeout(6500).emit('room:probe',finish)}catch(error){finish(error)}
+    }
+    checkPeer.onclick=checkPeerConnection;
     function readRecovery(){
       if(initialRole!=='teacher'||params.get('demo')==='1')return {pending:null,copies:[]};
       try{const record=JSON.parse(sessionStorage.getItem(RECOVERY_KEY)||'null');
@@ -245,6 +307,8 @@
     addEventListener('blur',finishNoticePointer);
     function refreshRoomNotice(){
       const notice=$('roomNotice'),action=$('roomNoticeAction');
+      if(!roomReady()&&peerResult.dataset.status)clearPeerCheck();
+      checkPeer.disabled=!roomReady()||probePending;
       let message='',actionText='';
       if(shared.roomId&&!roomReady()){
         message=shared.role==='teacher'?'Нет подтверждённой связи с комнатой. Ученик не получает новые записи. Письмо приостановлено до восстановления.':'Нет связи с комнатой. Вы видите последние полученные записи. Ждём восстановления.';
@@ -268,12 +332,18 @@
         action.textContent=actionText;action.hidden=!actionText;
       }
       const panel=$('roomRecovery'),choice=$('roomRecoveryChoice'),selected=choice.value;
-      panel.hidden=!recovery.copies.length&&!recoveryStorageFailed;
+      const sessionWarning=teacherSessionUnavailable&&shared.role==='teacher'&&!!shared.roomId;
+      panel.hidden=!recovery.copies.length&&!recoveryStorageFailed&&!sessionWarning;
       $('roomRecoveryText').textContent=recoveryStorageFailed?'Не удалось сохранить резервную копию в браузере. Не закрывайте вкладку.':'Сохранена локальная копия записей, не подтверждённых сервером. Общая доска не перезаписана.';
+      if(sessionWarning){
+        const message='Не обновляйте и не закрывайте вкладку. Браузер не сохранил вход учителя. Скачайте записи в PNG.';
+        $('roomRecoveryText').textContent=(recoveryStorageFailed||recovery.copies.length?$('roomRecoveryText').textContent+' ':'')+message;
+      }
       if(choice.options.length!==recovery.copies.length||Array.from(choice.options).some((option,i)=>option.textContent!==recovery.copies[i]?.at)){
         choice.replaceChildren(...recovery.copies.map((item,i)=>new Option(item.at,String(i))));
         if(recovery.copies[Number(selected)]&&selected!=='')choice.value=selected;else if(recovery.copies.length)choice.value=String(recovery.copies.length-1);
       }
+      for(const control of [choice,$('roomRecoveryDownload'),$('roomRecoveryRestore'),$('roomRecoveryDiscard')])control.hidden=!recovery.copies.length;
       choice.disabled=!recovery.copies.length;
       $('roomRecoveryDownload').disabled=$('roomRecoveryRestore').disabled=$('roomRecoveryDiscard').disabled=!recovery.copies.length;
     }
@@ -730,7 +800,9 @@
     function participantToMe(participant,role=participant?.role||shared.role){if(!participant?.id)return null;return{participantId:participant.id,role,name:participant.name,color:participant.color,caps:{...(participant.caps||{})}}}
     function setSharedMe(you){if(!you?.participantId)return;shared.me={participantId:you.participantId,role:you.role||shared.role,name:you.name,color:you.color,caps:{...(you.caps||{})}}}
     function fallbackSharedMe(){if(shared.me)return;const participant=(shared.participants||[]).find(item=>item?.role===shared.role);if(participant)shared.me=participantToMe(participant)}
-    function setParticipants(participants){shared.participants=Array.isArray(participants)?participants:[];fallbackSharedMe();renderParticipants()}
+    function setParticipants(participants){
+      if(peerResult.dataset.status)clearPeerCheck();
+      shared.participants=Array.isArray(participants)?participants:[];fallbackSharedMe();renderParticipants()}
     function setControlState(source={}){if(source.control!==undefined)shared.control=source.control||'';if(source.controlVersion!==undefined)shared.controlVersion=Number(source.controlVersion)||0}
     function controlHolder(){return(shared.participants||[]).find(item=>item?.id===shared.control)||null}
     function controlLabel(){const holder=controlHolder();return holder?.role==='student'?'Ученик':'Учитель'}
@@ -845,8 +917,28 @@
     function clearTeacherRoomSession(roomId){try{sessionStorage.removeItem(roomStorageKey(TEACHER_SESSION_KEY,shared.server,roomId));const data=JSON.parse(sessionStorage.getItem(TEACHER_SESSION_KEY));if(data?.role==='teacher'&&data.roomId===roomId&&normalizeServer(data.server)===shared.server)sessionStorage.removeItem(TEACHER_SESSION_KEY)}catch(_e){}}
     // The trainer query is an initial entry only. Once a room exists its saved
     // selection must not be reopened by the picker while restoring the bridge.
-    function replaceTeacherRoomUrl(){if(shared.role!=='teacher'||!shared.roomId)return;const url=new URL(location.href);url.searchParams.set('room',shared.roomId);url.searchParams.set('role','teacher');url.searchParams.delete('token');url.searchParams.delete('trainer');if(shared.server)url.searchParams.set('server',shared.server);const entry={...history.state};delete entry.mathexamDraftId;history.replaceState(entry,'',url.href)}
-    function removeTeacherTokenFromUrl(){const url=new URL(location.href);if(!url.searchParams.has('token'))return;url.searchParams.delete('token');history.replaceState(history.state,'',url.href)}
+    function replaceTeacherRoomUrl(roomId=shared.roomId,server=shared.server){
+      if(shared.role!=='teacher'||!roomId)return false;
+      const url=new URL(location.href);
+      url.searchParams.set('room',roomId);
+      url.searchParams.set('role','teacher');
+      url.searchParams.delete('token');
+      url.searchParams.delete('trainer');
+      if(server)url.searchParams.set('server',server);
+      try{
+        const entry={...history.state};
+        delete entry.mathexamDraftId;
+        history.replaceState(entry,'',url.href);
+        return true;
+      }catch(_){return false}
+    }
+    function removeTeacherTokenFromUrl(){
+      const url=new URL(location.href);
+      if(!url.searchParams.has('token'))return;
+      url.searchParams.delete('token');
+      try{history.replaceState(history.state,'',url.href)}
+      catch(_){logConnection('Браузер запретил обновить адрес. Не пересылайте адрес вкладки.')}
+    }
     function storePrivateSheet(sheet,requireSaved){
       const id=genObjectId(), key=privateSheetKey(id);
       const url=new URL(location.href);
@@ -876,6 +968,7 @@
     }
     function leaveRoom(message){
       clearPendingHistory();pruneSharedRedo();buttons();roomConnectGeneration++;
+      logConnection('Комната недоступна. Нужна новая ссылка.');
       const restoredTeacher=shared.role==='teacher'&&shared.restoredTeacherSession;
       // Retain only the live iframe's handshake metadata, never room state or
       // queued writes. A later accepted room can request its current contents.
@@ -897,46 +990,95 @@
       const script=document.createElement('script');
       // The public board serves its tested client directly. Custom servers provide their own compatible client.
       script.src=server===DEFAULT_SERVER?'vendor/socket.io-4.8.4.min.js':server+'/socket.io/socket.io.js';
-      shared.loadingClient=new Promise((resolve,reject)=>{
-        script.onload=()=>typeof window.io==='function'?resolve():reject(new Error('Socket.IO client unavailable'));
-        script.onerror=()=>reject(new Error('Socket.IO client unavailable'));
+      const request=new Promise((resolve,reject)=>{
+        const timeout=setTimeout(()=>reject(new Error('Socket.IO client timeout')),12000);
+        script.onload=()=>{
+          clearTimeout(timeout);
+          if(typeof window.io==='function')resolve();else reject(new Error('Socket.IO client unavailable'));
+        };
+        script.onerror=()=>{clearTimeout(timeout);reject(new Error('Socket.IO client unavailable'))};
         document.head.appendChild(script);
       }).catch(error=>{
         script.remove();
-        if(shared.clientServer===server)shared.loadingClient=null;
+        if(shared.loadingClient===request)shared.loadingClient=null;
         throw error;
       });
-      return shared.loadingClient;
+      shared.loadingClient=request;
+      return request;
     }
     function guestConnectionHint(text,retry=false){
       if(!document.body.classList.contains('awaiting-room'))return;
       $('guestRoomHint').textContent=text;
       $('guestRoomRetry').hidden=!retry;
     }
+    async function roomRequest(url,options){
+      // Include response body consumption in the deadline. Never re-POST a
+      // timed-out room creation automatically: the first request may have succeeded.
+      const controller=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),15000);
+      try{
+        const response=await fetch(url,{...options,signal:controller.signal});
+        if(!response.ok)throw new Error('Room request failed');
+        return await response.json();
+      }finally{clearTimeout(timeout)}
+    }
+    function roomFeedback(text=''){
+      $('roomActionFeedback').hidden=!text;
+      $('roomActionFeedback').textContent=text;
+    }
+    let serverCheckGeneration=0;
     async function checkServer(){
       const server=normalizeServer(serverUrl.value||shared.server||DEFAULT_SERVER);
       serverUrl.value=server;
       if(!server){setStatus('укажите адрес сервера','bad');return}
-      const previousAttempt=roomConnectGeneration;
+      const previousAttempt=roomConnectGeneration,check=++serverCheckGeneration;
+      const currentCheck=()=>check===serverCheckGeneration&&previousAttempt===roomConnectGeneration&&server===normalizeServer(serverUrl.value);
       setStatus('проверка сервера','wait');
+      roomFeedback('Проверяем сервер…');
       try{
-        const res=await fetch(server+'/health',{cache:'no-store'});
-        if(!res.ok||(await res.json())?.ok!==true)throw new Error('health');
-        if(previousAttempt!==roomConnectGeneration||server!==normalizeServer(serverUrl.value))return;
+        const health=await roomRequest(server+'/health',{cache:'no-store'});
+        if(health?.ok!==true)throw new Error('health');
+        if(!currentCheck())return;
         if(!shared.roomId&&!creatingRoom){
           shared.server=server;
-          localStorage.setItem(SERVER_KEY,server);
+          rememberServer(server);
         }
         if(server===shared.server)loadTrainerRegistry({force:trainerRegistry.server!==server});
+        logConnection('Сервер доступен.');
+        roomFeedback('Сервер доступен. Для проверки второго окна нажмите «Проверить связь» после входа обоих участников.');
         setStatus('Сервер доступен','ok');
       }catch(_e){
-        if(previousAttempt===roomConnectGeneration&&server===normalizeServer(serverUrl.value))setStatus('Не удалось связаться с выбранным сервером.','bad');
+        if(!currentCheck())return;
+        roomFeedback('Сервер не ответил. Проверьте интернет и повторите проверку.');
+        logConnection('Сервер не ответил.');
+        setStatus('Не удалось связаться с выбранным сервером.','bad');
       }
     }
     async function createRoom(carryWork=false){
       if(creatingRoom||shared.role!=='teacher')return;
+      serverCheckGeneration++;
+      roomFeedback();
       creatingRoom=true;
       try{await createTeacherRoom(carryWork===true)}finally{creatingRoom=false}
+    }
+    function canLeaveSheet(){
+      // Do not block entry from an empty local board on storage failure.
+      // A draft or a board with edits must still be recoverable first.
+      if(persistLocalBoard())return true;
+      const pristine=!sheetRoom&&!privateDraftId&&!missingTeacherRoomSession&&!drawing&&!current&&
+        !editor.value.trim()&&state.pages.length===1&&!page().strokes.length&&!page().redo?.length;
+      if(pristine)return true;
+      roomFeedback('Браузер не сохранил записи. Не закрывайте вкладку. Скачайте лист в PNG.');
+      setStatus('Сохраните текущий лист перед сменой комнаты.','bad');
+      return false;
+    }
+    function canCarrySheet(){
+      // Socket.IO rejects packets over 2,000,000 bytes. Reserve space for
+      // the envelope, server-generated credentials and seeded trainer URL.
+      if(new Blob([JSON.stringify(publicSnapshot())]).size<=1980000)return true;
+      roomFeedback('Записей слишком много для одной отправки. Скачайте нужные листы в PNG и начните с чистого листа. Текущая доска сохранена в этой вкладке.');
+      setStatus('Листы не перенесены.','bad');
+      return false;
     }
     async function createTeacherRoom(carryWork){
       if(shared.roomId&&!roomReady()){
@@ -946,6 +1088,7 @@
       const server=normalizeServer(serverUrl.value||shared.server||DEFAULT_SERVER);
       if(!server){setStatus('укажите адрес сервера','bad');return}
       serverUrl.value=server;
+      if((carryWork&&!canCarrySheet())||(!sheetRoom&&!canLeaveSheet()))return;
       const previousAttempt=roomConnectGeneration,previousRoom=shared.roomId,previousServer=shared.server;
       const changingServer=server!==previousServer;
       const requestedTrainer=state.trainerUrl,requestedPeterson=protectedPetersonId(requestedTrainer);
@@ -974,22 +1117,28 @@
         }
       }
       setStatus('подключение','wait');
+      let switched=false;
       try{
-        const res=await fetch(server+'/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'}});
-        if(!res.ok)throw new Error('Room creation failed');
-        const data=await res.json();
-        if(!stillCurrent())return;
+        const data=await roomRequest(server+'/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'}});
+        if(!stillCurrent()||(carryWork&&!canCarrySheet()))return;
+        if(![data?.roomId,data?.teacherToken,data?.studentToken].every(v=>typeof v==='string'&&v.trim())||data.teacherToken===data.studentToken)throw new Error('Incomplete invitation');
+        // The user may have kept writing while the request was in flight.
+        if(!canLeaveSheet())return;
         clearTimeout(timer);
-        if(!persistLocalBoard()){
-          setStatus('Сохраните текущий лист перед сменой комнаты.','bad');
-          return;
-        }
         const oldId=sheetRoom?.roomId;
         if(!carryWork&&privateDraftId){
           recovery.copies.push({roomId:'local',at:new Date().toISOString(),snapshot:publicSnapshot()});
           persistRecovery();
           if(recoveryStorageFailed){recovery.copies.pop();refreshRoomNotice();return}
         }
+        // Commit the public room marker before changing work, invitation or
+        // socket. A denied History API must leave the old room usable.
+        if(replaceTeacherRoomUrl(data.roomId,server)===false){
+          roomFeedback('Браузер не позволил обновить адрес. Текущий лист не изменён. Откройте доску в обычном браузере.');
+          setStatus('Не удалось сменить комнату.','bad');
+          return;
+        }
+        switched=true;
         sheetRoom={roomId:data.roomId,server};privateDraftId='';
         if(!carryWork){
           imageImportEpoch++;
@@ -1007,14 +1156,18 @@
         roomStateReceived=false;
         Object.assign(shared,{role:'teacher',server,roomId:data.roomId,token:data.teacherToken,
           studentToken:data.studentToken,restoredTeacherSession:false});
+        shared.studentLink=makeStudentLink();
+        studentLink.value=shared.studentLink;
+        roomBadge.textContent='комната '+shared.roomId;
         if(changingServer){
           if(projection){
             trainerRegistry.controller?.abort();trainerRegistry.requestGeneration++;trainerRegistry.request=null;
             applyTrainerRegistry(projection,server);
           }else loadTrainerRegistry();
         }
-        saveTeacherRoomSession();
-        replaceTeacherRoomUrl();
+        rememberServer(server);
+        teacherSessionUnavailable=!saveTeacherRoomSession();
+        if(teacherSessionUnavailable)logConnection('Браузер не сохранил вход учителя.');
         setControlState(data.state||{});
         setParticipants(data.state?.participants);
         const prepared=carryWork?prepareProfileTrainerForRoom(state.trainerUrl):null;
@@ -1030,21 +1183,24 @@
           setTrainerFrameSrc(seeded,{force:!carryWork});
           save();
         }
-        shared.studentLink=makeStudentLink();
-        studentLink.value=shared.studentLink;
-        localStorage.setItem(SERVER_KEY,server);
-        roomBadge.textContent='комната '+shared.roomId;
         updateControlUi();
         await connectRoom();
-      }catch(_e){setStatus('Не удалось создать комнату на выбранном сервере.','bad')}
+      }catch(_e){
+        if(!switched&&!stillCurrent())return;
+        logConnection('Не удалось создать комнату.');
+        roomFeedback('Не удалось создать комнату. Проверьте соединение и повторите попытку.');
+        setStatus('Не удалось создать комнату на выбранном сервере.','bad');
+      }
     }
     function detachRoomSocket(socket){
       if(!socket)return;
+      clearTimeout(socket.boardJoinTimer);
       if(socket.boardReconnectListener)socket.io?.off('reconnect_attempt',socket.boardReconnectListener);
       socket.removeAllListeners();
       socket.disconnect();
     }
-    async function connectRoom(){
+    async function connectRoom(){return joinRoom(false)}
+    async function joinRoom(automaticRetry){
       if(shared.role==='student'&&shared.roomId&&!shared.token.trim()){
         guestConnectionHint('Ссылка на урок неполная. Попросите учителя прислать её заново целиком.');
         setStatus('Ссылка ученика неполная','bad');
@@ -1052,6 +1208,8 @@
       }
       if(!shared.server||!shared.roomId||!shared.token){setStatus('локальный режим','');return}
       const attempt=++roomConnectGeneration,room=shared.roomId,token=shared.token,server=shared.server;
+      roomFeedback();
+      logConnection('Подключение к комнате.');
       captureInterruptedBoard();
       shared.connected=false;roomStateReceived=false;imageImportEpoch++;cancelGesture(false);closeTextEditor();clearPendingHistory();pruneSharedRedo();
       const previous=shared.socket;shared.socket=null;
@@ -1059,7 +1217,7 @@
       updateControlUi();
       loadTrainerRegistry({force:trainerRegistry.server!==shared.server});
       guestConnectionHint('Подключаемся. Здесь появится задание учителя.');
-      serverUrl.value=shared.server;localStorage.setItem(SERVER_KEY,shared.server);setStatus('подключение','wait');
+      serverUrl.value=shared.server;rememberServer(shared.server);setStatus('подключение','wait');
       try{
         await loadSocketClient(server);
         if(attempt!==roomConnectGeneration||room!==shared.roomId||token!==shared.token||server!==shared.server)return;
@@ -1068,19 +1226,42 @@
         const isCurrentSocket=()=>shared.socket===liveSocket&&attempt===roomConnectGeneration&&room===shared.roomId&&token===shared.token&&server===shared.server;
         const onLiveEvent=(event,handler)=>liveSocket.on(event,payload=>{if(isCurrentSocket())handler(payload)});
         const onRoomEvent=(event,handler)=>onLiveEvent(event,payload=>{if(roomReady())handler(payload)});
-        let socketConnectedOnce=false;
-        onLiveEvent('connect',()=>{const reconnecting=socketConnectedOnce;socketConnectedOnce=true;shared.connected=true;roomStateReceived=false;if(reconnecting)loadTrainerRegistry({force:true});else loadTrainerRegistry();setStatus('подключение','wait');updateControlUi();shared.socket.emit('room:join',{roomId:shared.roomId,role:shared.role,token:shared.token,proto:2})});
+        let socketConnectedOnce=false,retried=automaticRetry===true;
+        onLiveEvent('connect',()=>{
+          shared.connected=true;
+          roomStateReceived=false;
+          loadTrainerRegistry({force:socketConnectedOnce});
+          socketConnectedOnce=true;
+          setStatus('подключение','wait');
+          updateControlUi();
+          clearTimeout(liveSocket.boardJoinTimer);
+          liveSocket.boardJoinTimer=setTimeout(()=>{
+            if(!isCurrentSocket()||!liveSocket.connected||roomReady())return;
+            logConnection('Сервер не подтвердил вход.');
+            if(!retried){joinRoom(true);return}
+            setStatus('Вход не подтверждён. Повторите подключение.','bad');
+            guestConnectionHint('Сервер не подтвердил вход. Повторите подключение.',true);
+          },12000);
+          liveSocket.emit('room:join',{roomId:shared.roomId,role:shared.role,token:shared.token,proto:2});
+        });
         onLiveEvent('connect_error',()=>{
-          if(shared.roomError)return;
+          logConnection('Не удалось соединиться. Повторяем попытку.');
           setStatus('Повторяем подключение к комнате…','wait');
           guestConnectionHint('Ждём ответа сервера. Можно повторить подключение.',true);
         });
-        onLiveEvent('disconnect',()=>{captureInterruptedBoard();shared.connected=false;roomStateReceived=false;imageImportEpoch++;cancelGesture(false);closeTextEditor();clearPendingHistory();pruneSharedRedo();if(mirrorEntryFromUrl(state.trainerUrl))setMirrorStatus('pending');setStatus('нет связи','bad');updateControlUi()});
+        onLiveEvent('disconnect',()=>{clearTimeout(liveSocket.boardJoinTimer);logConnection('Связь прервалась.');captureInterruptedBoard();shared.connected=false;roomStateReceived=false;imageImportEpoch++;cancelGesture(false);closeTextEditor();clearPendingHistory();pruneSharedRedo();if(mirrorEntryFromUrl(state.trainerUrl))setMirrorStatus('pending');setStatus('нет связи','bad');updateControlUi()});
         liveSocket.boardReconnectListener=()=>{if(isCurrentSocket())setStatus('переподключение','wait')};
         liveSocket.io?.on('reconnect_attempt',liveSocket.boardReconnectListener);
-        onLiveEvent('room:error',handleRoomError);
+        liveSocket.on('room:peer-check',reply=>{
+          if(typeof reply==='function'&&isCurrentSocket()&&roomReady())reply(true);
+        });
+        onLiveEvent('room:error',error=>{
+          handleRoomError(error);
+          if(isCurrentSocket()&&!roomReady())guestConnectionHint('Вход не подтверждён. Повторите подключение.',true);
+        });
         onLiveEvent('room:state',payload=>{
           if(!shared.connected||liveSocket.connected!==true)return;
+          if(!payload?.state&&!(payload?.state===null&&shared.role==='teacher'&&payload?.you?.role==='teacher'))return;
           if((payload?.roomId&&payload.roomId!==room)||(payload?.state?.roomId&&payload.state.roomId!==room))return;
           clearPendingHistory();
           rememberUnconfirmed(payload?.state);
@@ -1110,6 +1291,12 @@
               updateControlUi();
               return;
             }
+          }
+          if(liveSocket.boardJoinTimer){
+            clearTimeout(liveSocket.boardJoinTimer);
+            liveSocket.boardJoinTimer=null;
+            retried=false;
+            logConnection('Вход в комнату подтверждён.');
           }
           if(pausedTrainerBridge||bridgeReloadNeeded)reconcileTrainerMirror();
           recoverExpiredBridgeOnce();maybeHydrateTrainer();if(latestTrainerState&&!canWrite())applyTrainerStateToFrame(latestTrainerState);scheduleLegacyTrainerRequest();
@@ -1143,6 +1330,7 @@
         if(attempt!==roomConnectGeneration)return;
         shared.connected=false;roomStateReceived=false;updateControlUi();
         setStatus(shared.role==='student'?'Не удалось войти в комнату':'Не удалось подключиться к комнате','bad');
+        logConnection('Ошибка подключения к комнате.');
         guestConnectionHint('Не удалось войти в комнату. Проверьте соединение и попробуйте ещё раз.',true);
       }
     }
