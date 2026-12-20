@@ -199,6 +199,32 @@
       '<aside><details id="idea"><summary>Вспомнить правило</summary><p>'+esc(t.idea)+'</p></details>'+
       '<div id="lab"></div><section class="share"><h2>Для занятия</h2><div id="share"></div></section></aside></div>';
     teacher(t);
+    const baseTopic=t;
+    // Rounds already in progress before variants shipped keep their original
+    // coefficients until the learner explicitly starts another round.
+    const variantKey='variant.'+g+'.'+t.n;
+    function prepareRound() {
+      if(baseTopic.extension && state.round && read(variantKey)===state.round)t={...baseTopic,steps:baseTopic.extension.repeat(state.round)};
+      teacher(t);
+    }
+    if(t.extension&&state.round)prepareRound();
+    function extra(finished=false) {
+      if(!t.extension)return;
+      const start=document.createElement('button');
+      start.id='extra-start';
+      start.className=finished?'primary':'text';
+      start.textContent=t.extension.label(read);
+      start.onclick=()=>openExtra(true);
+      if(finished) {
+        const actions=$('#work .finish');
+        actions.querySelector('a').className='text';
+        actions.prepend(start);
+      } else $('#work').append(start);
+    }
+    function openExtra(focus) {
+      t.extension.open({read,write,esc,focus,host:$('#work'),idea:$('#idea'),
+        sheet:$('#worksheet'),share:$('#share'),back:()=>{prepareRound();draw(true);}});
+    }
     window.topicExperiment?.($('#lab'),g,t.n);
     $('#idea').ontoggle=()=>{
       if($('#idea').open && state.solved<3) {state.help=true;persist();}
@@ -219,7 +245,15 @@
       $('#work').innerHTML=progress(3)+'<h2 tabindex="-1">Все три шага пройдены</h2><p>'+first+'</p>'+
         completed(3)+'<div class="line finish"><a class="primary" href="'+link(g,next)+'">'+
         (next?'Перейти к '+tag(next)+' →':'Вернуться к темам')+'</a><button class="text" id="repeat">Решить ещё раз</button></div>';
-      $('#repeat').onclick=()=>{state.round++;state.solved=0;state.help=false;state.error=false;persist();draw(true);};
+      $('#repeat').onclick=()=>{
+        if(t.extension && record(t.n).round!==state.round){lesson(baseTopic);return;}
+        state.round++;state.solved=0;state.help=false;state.error=false;
+        if(t.extension)write(variantKey,state.round);
+        persist();
+        if(t.extension){prepareRound();window.topicExperiment?.($('#lab'),g,t.n);}
+        draw(true);
+      };
+      extra(true);
     }
     function draw(focus=false) {
       const i=state.solved;
@@ -263,6 +297,7 @@
         state.solved++;state.help=false;state.error=false;
         if(state.solved===3)state.done=true;
         persist();
+        $('#extra-start')?.remove();
         form.hidden=true;$('#hint').hidden=true;$('#tip').hidden=true;
         feedback.className='right';
         feedback.textContent='Верно! '+explain;
@@ -273,8 +308,10 @@
         next.onclick=()=>{if(i===1)$('#idea').open=false;draw(true);};
         next.focus();
       };
+      extra();
     }
-    draw();
+    if(t.extension?.active(read))openExtra(false);
+    else draw();
   }
   function route(initial) {
     const parts=location.hash.match(/^#g([5-9])(?:\/p([1-9]\d?))?$/);
