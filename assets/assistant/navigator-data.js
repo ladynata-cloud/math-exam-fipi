@@ -522,6 +522,7 @@
     ["catalog-trainers-turing-trainer-universal","Машина Тьюринга · универсальный тренажёр","/trainers/turing-trainer-universal.html","Информатика",[]],
     ["catalog-trainers-turing-trainer-upgrade","Машина Тьюринга · дополнительные задачи","/trainers/turing-trainer-upgrade.html","Информатика",[]],
     ["catalog-trainers-tyurin-statistics-sum-dependence-lab","Ожидание и дисперсия суммы","/trainers/tyurin-statistics/sum-dependence-lab.html","Практика",[]],
+    ["catalog-trainers-vilenkin5-35","Приведение дробей к общему знаменателю · Виленкин, 5 класс, п. 35","/trainers/vilenkin5-35.html","Практика",[]],
     ["catalog-trainers-who-is-stronger","Сравнить модули чисел","/trainers/who-is-stronger.html","Практика",[]],
     // END public lesson index
   ];
