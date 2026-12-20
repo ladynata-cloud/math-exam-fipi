@@ -34,6 +34,16 @@
   <a href="../trainers/ch4-p1-t2-proof-angle-sum.html">Почему сумма углов равна 180°?</a>
  </details>
  <a id="angle-practice" href="../../ggb/15/">Решить задачу с углом 142°</a>
+ <nav id="triangle-topics" aria-label="Треугольники по классам">
+  <p><strong>Треугольники в учебнике Атанасяна</strong></p>
+  <div class="grade-route-links" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));margin:.5rem 0">
+   <a href="../atlas/triangle-signs.html"><span><strong>7 класс · п. 19–20</strong><br>Признаки равенства треугольников</span></a>
+   <a href="../atlas/pythagoras.html"><span><strong>8 класс · п. 60–61</strong><br>Теорема Пифагора и обратная теорема</span></a>
+   <a href="../atlas/cosine-rule.html"><span><strong>9 класс · п. 106</strong><br>Теорема косинусов</span></a>
+  </div>
+  <small id="book-number-ranges">Поиск по номеру работает для 7 класса (№ 1–461) и 8 класса (№ 462–925).</small>
+ </nav>
+ <noscript><p>Чтобы найти задачу по номеру, включи JavaScript.</p></noscript>
 </section>
 <script>
 (() => {
@@ -50,6 +60,16 @@
    title.textContent = entry.querySelector('h2').textContent;
    title.nextElementSibling.replaceWith(entry.querySelector('p'));
    book.after(entry.querySelector('#angle-practice'));
+   panel.append(entry.querySelector('#triangle-topics'));
+   book.textContent = 'Найти по номеру · 7–8 классы';
+   book.setAttribute('aria-describedby', 'book-number-ranges');
+   book.addEventListener('click', () => {
+     // The existing catalog recreates its search field when returning from a lesson.
+     const search = document.getElementById('catalog-search');
+     if (!search) return;
+     search.focus({preventScroll:true});
+     search.scrollIntoView({block:'center'});
+   });
    summary.textContent = entry.querySelector('summary').textContent;
    const solution = entry.querySelector('#angle-solution');
    fallback.replaceWith(solution);
