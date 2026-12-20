@@ -24,6 +24,7 @@ ORIGIN = 'https://mathexam.space'
 HOME = '/kollegam/'
 LIBRARY = HOME + 'oshibki/'
 GRADES = range(5, 12)
+MAKARYCHEV = '/school/makarychev7/'
 NOTES = ('wrong', 'why', 'ask', 'practice', 'check')
 DOWNLOADS = ('klass.pdf', 'povtor.pdf', 'uchitel.pdf', 'listy.docx')
 
@@ -109,6 +110,15 @@ def page(route):
     return Page(local(route))
 
 
+@lru_cache(None)
+def makarychev_tasks():
+    # Cross-check chapter-derived links against data.js as consumed by the browser.
+    source = local(MAKARYCHEV + 'data.js').read_text(encoding='utf-8')
+    course = json.loads(source.split('window.MakarychevCourse=', 1)[1].strip().removesuffix(';'))
+    return {f"{MAKARYCHEV}#lesson/{lesson['id']}/{index}": task
+            for lesson in course['lessons'] for index, task in enumerate(lesson['tasks'])}
+
+
 def check_target(route, href):
     url = urlsplit(urljoin(ORIGIN + route, href))
     if url.netloc != 'mathexam.space':
@@ -121,6 +131,9 @@ def check_target(route, href):
         return
     if url.path == LIBRARY and (anchor == 'chosen' or re.fullmatch(r'grade=([5-9]|10|11)', anchor)):
         return  # JS filter and selection, not element IDs.
+    if url.path == MAKARYCHEV and anchor.startswith('lesson/'):
+        require(href in makarychev_tasks(), f'{route}: missing exercise {href}')
+        return
     target = page(url.path)
     if anchor.startswith('unit/') and '#' + anchor in target.hrefs:
         return  # Vilenkin's dynamic routes are listed in the textbook contents.
@@ -276,6 +289,10 @@ def check_bank(library, qr):
         require({'equations', 'probability', 'stats'} <= areas, f'{n}: coverage')
         require(('geometry' if n < 11 else 'stereo') in areas, f'{n}: geometry coverage')
         subjects.update(areas)
+        if n == 7:
+            linked = {t['id'] for t in extra if 'makarychev7' in t}
+            require({11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 26, 27, 28, 30, 33} <= linked,
+                    'Missing Makarychev follow-up')
         for pos, t in enumerate(packet + extra, 1):
             key = f'{n}-{pos}'
             expected[key] = t
@@ -286,7 +303,14 @@ def check_bank(library, qr):
             require(card.attrs['data-subject'] == t['section'] and card.attrs['data-grade'] == str(n),
                     f'{key}: wrong filters')
             require('#case-' + key in card.links and '?' in t['ask'], f'{key}: permalink or question')
-            check_text(key, ' '.join(card.text), [v for k, v in t.items() if k not in ('section', 'id')])
+            check_text(key, ' '.join(card.text),
+                       [v for k, v in t.items() if k not in ('section', 'id', 'makarychev7')])
+            if 'makarychev7' in t:
+                links = [url for url in card.links if url.startswith(MAKARYCHEV)]
+                require(len(links) == 1, f'{key}: expected one exercise')
+                exercise = makarychev_tasks()[links[0]]
+                require(exercise['id'] == t['makarychev7'], f'{key}: wrong exercise')
+                check_text(key, ' '.join(card.text), [exercise['title']])
         check_book(n, packet + extra, library, qr)
     bundle = LIBRARY + 'oshibki-5-11.zip'
     require(bundle in library.hrefs, 'Missing teacher PDF bundle')

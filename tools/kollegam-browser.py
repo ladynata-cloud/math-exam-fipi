@@ -250,6 +250,34 @@ def expanded_bank(page):
     expect(page.locator('#list-help')).to_contain_text('полную ссылку')
 
 
+def teacher_practice(page):
+    page.goto(LIBRARY)
+    page.locator('#grade').select_option('7')
+    query = page.locator('#query')
+    query.fill('Линейные уравнения и проверка корня')
+    expect(page.locator('.case')).to_have_count(3)  # Original classroom packet only.
+    query.fill('Один отрицательный член')
+    case = page.locator('#case-7-17')
+    case.locator('button').click()
+    page.locator('#part').select_option('later')
+    case.locator('.reason > summary').click()
+    link = case.locator('.next')
+    expect(link).to_contain_text('в новой вкладке')
+    expect(link).to_have_attribute('rel', 'noopener')
+    link.focus()
+    with page.context.expect_page() as opened:
+        page.keyboard.press('Enter')
+    exercise = opened.value
+    expect(exercise.locator('#problem h2')).to_have_text('Один отрицательный член')
+    assert exercise.evaluate('window.opener === null')
+    exercise.close()
+    expect(query).to_have_value('Один отрицательный член')
+    expect(case.locator('button')).to_have_attribute('aria-pressed', 'true')
+    expect(page.locator('#part')).to_have_value('later')
+    expect(case.locator('.advice p').last).to_contain_text('Откуда взялось слагаемое')
+    viewport(page)
+
+
 def every_card(page):
     page.goto(LIBRARY)
     for n, count in COUNTS.items():
@@ -265,7 +293,10 @@ def every_card(page):
         packet = json.loads((DATA / f'{n}.json').read_text(encoding='utf-8'))['tasks']
         extra = json.loads((DATA / 'oshibki' / f'{n}.json').read_text(encoding='utf-8'))
         for i, t in enumerate(packet + extra):
-            keys = ('wrong', 'problem', 'why', 'ask', 'practice', 'check', 'solution', 'later', 'key')
+            keys = ('wrong', 'problem', 'why', 'ask', 'practice', 'check')
+            if 'afterPractice' in t:
+                keys += ('afterPractice',)
+            keys += ('solution', 'later', 'key')
             assert items[i] == [True] + [t[k] for k in keys], (n, i + 1, items[i])
         viewport(page)
 
@@ -310,6 +341,7 @@ def main():
             library(p)
             expanded_bank(p)
             every_card(p)
+            teacher_practice(p)
             for grade in range(5, 12):
                 classwork(p, grade, width > 900)
         fallback(browser)

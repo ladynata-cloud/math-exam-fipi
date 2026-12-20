@@ -428,6 +428,7 @@
     ["catalog-geometry-course-trainers-ch4-p4-t4-construct-two-sides-angle","Треугольник по двум сторонам и углу","/geometry-course/trainers/ch4-p4-t4-construct-two-sides-angle.html","Геометрия",["геометрия","Атанасян"]],
     ["catalog-school-m9-exercises","Макарычев 9 · Задачи по номерам","/school/m9-exercises/","Учебники",[]],
     ["catalog-school-makarychev-deep","Макарычев · Углублённая алгебра 7–9 классов","/school/makarychev-deep/","Учебники",[]],
+    ["catalog-school-makarychev7-topics-umnozhenie-dvuchlenov","Умножение двучленов. Куда пропал член с x?","/school/makarychev7/topics/umnozhenie-dvuchlenov/","Учебники",[]],
     ["catalog-school-makarychev8-topics-koren-iz-kvadrata","Корень из квадрата: почему нужен модуль — Макарычев, 8 класс","/school/makarychev8/topics/koren-iz-kvadrata/","Учебники",[]],
     ["catalog-school-peterson6-textbook","Петерсон, 6 класс, часть 1 — задачи и решения по шагам","/school/peterson6/textbook/","Учебники",[]],
     ["catalog-school-peterson6-topics-droby-i-desyatichnye","Обыкновенные и десятичные дроби — Петерсон, 6 класс","/school/peterson6/topics/droby-i-desyatichnye/","Учебники",[]],
@@ -1279,6 +1280,8 @@
       return topic(['units'], 'Выберите величину и проверьте, как меняется число при переходе к другой единице измерения.');
     if (/подобны.{0,3} слагаем|приве[сд].{0,10}подобн|приводи.{0,10}подобн/.test(text)) return topic(['like-terms','like-terms-train'], 'Соберите слагаемые с одинаковой буквенной частью, затем сравните коэффициенты.');
     if (/формул.{0,10}сокращенн.{0,10}умнож|разност.{0,6}квадрат|квадрат (?:суммы|разности)/.test(text)) return topic(['formulas','formulas-short'], 'Выберите формулу и проверьте её на примерах в обе стороны.');
+    if (/(?:умнож|перемнож|произведен)[а-я]* (?:два |двух )?двучлен|раскрыть две скобки|куда пропал член с [xх]/.test(text))
+      return topic(['catalog-school-makarychev7-topics-umnozhenie-dvuchlenov'], 'Проверьте равенство подстановкой. Сравните четыре произведения и найдите два слагаемых с x.');
     if (/систем.{0,14}уравнен/.test(text) && !/квадрат|логарифм|тригоно|нелинейн/.test(text)) return topic(['linear-systems'], 'Начните с системы линейных уравнений. В конце проверьте пару чисел в обоих уравнениях.');
     if (/линейн.{0,6}уравнен|вес[аы].{0,16}уравнен|уравнен.{0,18}вес[аы]/.test(text) && !/нелинейн/.test(text)) return topic(['linear-lab', 'simple-equations'], 'На модели весов попробуйте изменить обе части равенства одинаково, затем запишите решение.');
     if (/квадратн.{0,12}неравен/.test(text)) return topic(['quadratic-inequality'], 'Посмотрите, где парабола проходит выше или ниже оси абсцисс.');

@@ -2269,10 +2269,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "school/makarychev7/index.html": {
-      "beforeSha256": "f8abc876250391635a6552ebc8b1039069fe27a5adc10c5f145cbe6cb0b3f480",
-      "afterSha256": "ded2bde3dce14150ea91ab6d7778dd1ecd7228f390e3a67a691244865a85fa8a",
+      "beforeSha256": "cf16bfdef0693c237e9cc0677df2dce0d14517c6fbbb815b331b75143f114c13",
+      "afterSha256": "877884d0f8a524549f5100dfd62d0995591a0b844c1a73a34a329de8bc86ea5d",
       "placement": "before-head-close",
-      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      "sourceSha": "1ad1ab4a32cb90199d36326e182451b7613600eb"
     },
     "school/makarychev8/index.html": {
       "beforeSha256": "1688ae6a1c9316c7717b854a8193dae07c01dd3658216162a42766e3faf3f31a",
@@ -9377,6 +9377,22 @@
       },
       "reason": "Add the percentage lesson entry and styles, and load its reviewed app version.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861",
+      "sourceBaseSha": "1ad1ab4a32cb90199d36326e182451b7613600eb",
+      "task": "docs/tasks/ALGEBRA7_ERROR_PRACTICE_20261220.md",
+      "changedPaths": [
+        "school/makarychev7/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "f8abc876250391635a6552ebc8b1039069fe27a5adc10c5f145cbe6cb0b3f480",
+        "afterSha256": "ded2bde3dce14150ea91ab6d7778dd1ecd7228f390e3a67a691244865a85fa8a",
+        "placement": "before-head-close",
+        "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      },
+      "reason": "Generate a readable index of all 46 algebra topics and the binomial example link, improve legibility and link naming.",
+      "bindingScope": "Only the grade 7 course entrance. Shared navigator scripts and base unchanged."
     }
   ],
   "coverageUpdates": [
