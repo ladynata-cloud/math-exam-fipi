@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Recompute numeric answers from published questions and check artifact links."""
 import ast
+import fitz
+import html
+from io import BytesIO
+from docx import Document
+from teacher_percent_word import render_percent_word
 from fractions import Fraction as F
 from html.parser import HTMLParser
 import json
@@ -57,12 +62,24 @@ for pack in packs:
                     x,y=re.findall(r'\d+/\d+',q);assert 1-F(x)-F(y)==first(a)
             elif slug=='procenty':
                 ns=nums(q)
-                if i==0:expected=F(ns[0],100)*ns[1]
+                if i==0:expected=ns[0]*F(ns[1],100)
                 elif i==1:expected=F(ns[0]*100,ns[1])
                 elif i==2:expected=F(ns[1]*100,ns[0])
-                elif i==3:expected=ns[0]*(1-F(ns[1],100))
+                elif i==3:
+                    discount=ns[0]*F(ns[1],100)
+                    assert nums(a)[:2]==[discount,ns[0]-discount],(q,a)
+                    expected=discount
                 elif i==4:expected=F(ns[1],1)/(1-F(ns[0],100))
-                else:expected=ns[0]*(1+F(ns[1],100))*(1-F(ns[2],100))
+                else:
+                    assert i==5
+                    raised=ns[0]*(1+F(ns[1],100))
+                    expected=raised*(1-F(ns[2],100))
+                    assert raised in nums(a), (q,a)
+                    if expected==ns[0]:
+                        assert 'вернулась' in a, (q,a)
+                    else:
+                        assert nums(a)[1]==abs(ns[0]-expected), (q,a)
+                        assert ('дороже' if expected>ns[0] else 'дешевле') in a, (q,a)
                 assert expected==first(a),(q,a,expected)
             elif slug=='lineynye-uravneniya':
                 if i<5:
@@ -104,7 +121,38 @@ for page in [ROOT/'pedagogam/index.html',*OUT.glob('*/index.html')]:
         if url.path.endswith('/'):path=path/'index.html'
         assert path.is_file(),(page,href)
         link_count+=1
-assert sum(len(v['tasks']) for p in packs for v in p['variants'])==64
+assert sum(len(v['tasks']) for p in packs for v in p['variants'])==76
+percent, = [p for p in packs if p['slug']=='procenty']
+assert [v['name'] for v in percent['variants']]==['А','Б','В','Г']
+assert len({q for v in percent['variants'] for q,a in v['tasks']})==24
+page=(OUT/'procenty/index.html').read_text()
+assert 'Четыре варианта' in page and '/pedagogam/compact/procenty/samostoyatelnaya.pdf' in page
+def clean(text):return ''.join(text.split())
+with fitz.open(OUT/'procenty/zadaniya.pdf') as sheets, fitz.open(OUT/'procenty/otvety.pdf') as keys:
+    assert len(sheets)==4 and len(keys)==5
+    for index,v in enumerate(percent['variants']):
+        assert len(v['tasks'])==6
+        sheet=clean(sheets[index].get_text())
+        key=clean(keys[index].get_text())
+        assert 'Вариант'+v['name'] in sheet and 'вариант'+v['name'] in key
+        for no,(q,a) in enumerate(v['tasks'],1):
+            assert clean(f'{no}. {q}') in sheet and clean(a) not in sheet, q
+            assert clean(f'{no}. {a}') in key, a
+            assert html.escape(q) in page and html.escape(a) in page
+    for field in ['teacher','rubric','route']:
+        assert clean(percent[field]) in clean(keys[4].get_text())
+
+for teacher in [False, True]:
+    raw=render_percent_word(percent, teacher)
+    assert raw==render_percent_word(percent, teacher)
+    edited=Document(BytesIO(raw))
+    text='\n'.join(paragraph.text for paragraph in edited.paragraphs)
+    assert (percent['rubric'] in text)==teacher
+    for variant in percent['variants']:
+        assert 'Вариант '+variant['name'] in text
+        for question,solution in variant['tasks']:
+            assert (question in text)!=teacher and (solution in text)==teacher
+
 with zipfile.ZipFile(OUT/'mathexam-5-komplektov.zip') as z:
     assert len(z.namelist())==16 and z.testzip() is None
     for p in packs:

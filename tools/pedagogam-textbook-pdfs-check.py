@@ -197,6 +197,19 @@ def main():
                 assert z.read(f['path'])==(OUT/f['path']).read_bytes()
     from teacher_print_check import check_pairs
     check_pairs(packs)
+    from check_teacher_steps import check as check_steps
+    check_steps()
+    prompts = [t['q'] for pack in packs for variant in pack['variants']
+               for role in ('sr', 'kr') for t in variant[role]]
+    for extra in json.loads((OUT/'word-packs.json').read_text())['packs']:
+        prompts.extend(t['prompt'].replace('[[','').replace(']]','')
+                       for v in extra['variants'] for t in v['tasks'])
+    percent, = [p for p in json.loads((OUT.parent/'materialy/materials.json').read_text())
+                if p['slug']=='procenty']
+    prompts.extend(q for v in percent['variants'] for q, _ in v['tasks'])
+    duplicates = [q for q,n in Counter(' '.join(q.split()) for q in prompts).items() if n>1]
+    assert not duplicates, ('Repeated assignment', duplicates[:3])
+    print(f'ALL_WORKS_OK {len(prompts)} distinct prompts including supplements')
     print('TEACHER_TEXTBOOK_PDFS_OK ' + json.dumps(dict(counts),ensure_ascii=False))
     print(f'Unique question texts: {len(seen_questions)}. Reading review required for {len(manual)} claims.')
 

@@ -1,9 +1,9 @@
 {
-  "schemaVersion": 1,
-  "created": "2026-11-06",
+  "schemaVersion": 2,
+  "created": "2026-12-20",
   "bankPath": "pedagogam/raboty/bank.json",
-  "bankSha256": "373c898e577482ac18198fd0386771ca341ce95a142036b42f40d9b701df147b",
-  "authorship": "Original MathExam worksheets. Reused or parameter-adapted reviewed bank patterns are identified per question. These are not official FIPI examination items.",
+  "bankSha256": "86a22902cc3e52592dbd438896fa5e7033e6dac04dbb56d0f304be92cb0b7cd5",
+  "authorship": "Independent MathExam assignments. Bank IDs specify topic links only. These are not official FIPI examination items.",
   "errorReviewFile": "rabota-nad-oshibkami.docx",
   "archive": "mathexam-raboty-word.zip",
   "packs": [
@@ -20,62 +20,71 @@
           "name": "1",
           "tasks": [
             {
-              "id": "minus-1-1",
-              "prompt": "Раскрой скобки: [[−(x + 3)]].",
-              "answer": "[[−x − 3]]",
+              "prompt": "Раскрой скобки в выражении [[−(−2x + 7)]].",
+              "answer": "[[2x − 7]]",
               "solution": [
-                "Меняем знак каждого слагаемого в скобках.",
-                "[[−(x + 3) = −x − 3]]."
+                "Минус перед скобками меняет знак каждого слагаемого внутри них.",
+                "[[−(−2x + 7) = 2x − 7]]."
               ],
+              "id": "minus-pered-skobkami-1-1",
               "points": 1,
               "origin": {
                 "bankId": "arith-brackets-like-terms",
-                "mode": "original focused adaptation",
-                "reference": "sr question 4 and the common four-question 1/1/2/2 structure"
+                "mode": "independent",
+                "template": "minus",
+                "variant": "1",
+                "question": 1
               }
             },
             {
-              "id": "minus-1-2",
-              "prompt": "Раскрой скобки: [[−(7 − x)]].",
-              "answer": "[[x − 7]]",
+              "prompt": "Упрости выражение [[5 − (9 − 3x)]].",
+              "answer": "[[3x − 4]]",
               "solution": [
-                "Перед первым слагаемым ставим минус, перед вторым знак становится плюсом.",
-                "[[−(7 − x) = −7 + x = x − 7]]."
+                "[[5 − (9 − 3x) = 5 − 9 + 3x = 3x − 4]].",
+                "Знак числа [[5]] сохраняется, так как оно стоит до скобок."
               ],
+              "id": "minus-pered-skobkami-1-2",
               "points": 1,
               "origin": {
                 "bankId": "arith-brackets-like-terms",
-                "mode": "original focused adaptation",
-                "reference": "sr question 4 and the common four-question 1/1/2/2 structure"
+                "mode": "independent",
+                "template": "minus",
+                "variant": "1",
+                "question": 2
               }
             },
             {
-              "id": "minus-1-3",
-              "prompt": "Упрости выражение: [[3x − (2x + 2)]].",
-              "answer": "[[x − 2]]",
+              "prompt": "Ученик записал [[8x − (5x − 4) = 3x − 4]]. Найди ошибку, объясни её и исправь равенство.",
+              "answer": "[[3x + 4]]",
               "solution": [
-                "[[3x − (2x + 2) = 3x − 2x − 2 = x − 2]]."
+                "Вместо [[−4]] должно получиться [[+4]]. Из выражения вычитают отрицательное число.",
+                "[[8x − (5x − 4) = 8x − 5x + 4 = 3x + 4]]."
               ],
+              "id": "minus-pered-skobkami-1-3",
               "points": 2,
               "origin": {
                 "bankId": "arith-brackets-like-terms",
-                "mode": "original focused adaptation",
-                "reference": "sr question 4 and the common four-question 1/1/2/2 structure"
+                "mode": "independent",
+                "template": "minus",
+                "variant": "1",
+                "question": 3
               }
             },
             {
-              "id": "minus-1-4",
-              "prompt": "Упрости выражение: [[(4x + 2) − (2x − 3)]].",
-              "answer": "[[2x + 5]]",
+              "prompt": "Упрости выражение [[3x − (9 − (4x + 2))]] и вычисли его значение при [[x = −2]].",
+              "answer": "[[7x − 7]], при подстановке [[−21]].",
               "solution": [
-                "[[(4x + 2) − (2x − 3) = 4x + 2 − 2x + 3]].",
-                "[[(4 − 2)x + 2 + 3 = 2x + 5]]."
+                "Начнём с внутренних скобок. [[3x − (9 − (4x + 2)) = 3x − (7 − 4x) = 7x − 7]].",
+                "Подставим отрицательное число в скобках. [[7 · (−2) − 7 = −21]]."
               ],
+              "id": "minus-pered-skobkami-1-4",
               "points": 2,
               "origin": {
                 "bankId": "arith-brackets-like-terms",
-                "mode": "original focused adaptation",
-                "reference": "sr question 4 and the common four-question 1/1/2/2 structure"
+                "mode": "independent",
+                "template": "minus",
+                "variant": "1",
+                "question": 4
               }
             }
           ]
@@ -84,62 +93,71 @@
           "name": "2",
           "tasks": [
             {
-              "id": "minus-2-1",
-              "prompt": "Раскрой скобки: [[−(x + 4)]].",
-              "answer": "[[−x − 4]]",
+              "prompt": "Раскрой скобки в выражении [[−(−3x + 8)]].",
+              "answer": "[[3x − 8]]",
               "solution": [
-                "Меняем знак каждого слагаемого в скобках.",
-                "[[−(x + 4) = −x − 4]]."
+                "Минус перед скобками меняет знак каждого слагаемого внутри них.",
+                "[[−(−3x + 8) = 3x − 8]]."
               ],
+              "id": "minus-pered-skobkami-2-1",
               "points": 1,
               "origin": {
                 "bankId": "arith-brackets-like-terms",
-                "mode": "original focused adaptation",
-                "reference": "sr question 4 and the common four-question 1/1/2/2 structure"
+                "mode": "independent",
+                "template": "minus",
+                "variant": "2",
+                "question": 1
               }
             },
             {
-              "id": "minus-2-2",
-              "prompt": "Раскрой скобки: [[−(8 − x)]].",
-              "answer": "[[x − 8]]",
+              "prompt": "Упрости выражение [[8 − (5 − 4x)]].",
+              "answer": "[[4x + 3]]",
               "solution": [
-                "Перед первым слагаемым ставим минус, перед вторым знак становится плюсом.",
-                "[[−(8 − x) = −8 + x = x − 8]]."
+                "[[8 − (5 − 4x) = 8 − 5 + 4x = 4x + 3]].",
+                "Знак числа [[8]] сохраняется, так как оно стоит до скобок."
               ],
+              "id": "minus-pered-skobkami-2-2",
               "points": 1,
               "origin": {
                 "bankId": "arith-brackets-like-terms",
-                "mode": "original focused adaptation",
-                "reference": "sr question 4 and the common four-question 1/1/2/2 structure"
+                "mode": "independent",
+                "template": "minus",
+                "variant": "2",
+                "question": 2
               }
             },
             {
-              "id": "minus-2-3",
-              "prompt": "Упрости выражение: [[4x − (3x + 3)]].",
-              "answer": "[[x − 3]]",
+              "prompt": "Ученик записал [[9x − (7x − 6) = 2x − 6]]. Найди ошибку, объясни её и исправь равенство.",
+              "answer": "[[2x + 6]]",
               "solution": [
-                "[[4x − (3x + 3) = 4x − 3x − 3 = x − 3]]."
+                "Вместо [[−6]] должно получиться [[+6]]. Из выражения вычитают отрицательное число.",
+                "[[9x − (7x − 6) = 9x − 7x + 6 = 2x + 6]]."
               ],
+              "id": "minus-pered-skobkami-2-3",
               "points": 2,
               "origin": {
                 "bankId": "arith-brackets-like-terms",
-                "mode": "original focused adaptation",
-                "reference": "sr question 4 and the common four-question 1/1/2/2 structure"
+                "mode": "independent",
+                "template": "minus",
+                "variant": "2",
+                "question": 3
               }
             },
             {
-              "id": "minus-2-4",
-              "prompt": "Упрости выражение: [[(5x + 3) − (3x − 4)]].",
-              "answer": "[[2x + 7]]",
+              "prompt": "Упрости выражение [[4x − (11 − (2x + 3))]] и вычисли его значение при [[x = −3]].",
+              "answer": "[[6x − 8]], при подстановке [[−26]].",
               "solution": [
-                "[[(5x + 3) − (3x − 4) = 5x + 3 − 3x + 4]].",
-                "[[(5 − 3)x + 3 + 4 = 2x + 7]]."
+                "Начнём с внутренних скобок. [[4x − (11 − (2x + 3)) = 4x − (8 − 2x) = 6x − 8]].",
+                "Подставим отрицательное число в скобках. [[6 · (−3) − 8 = −26]]."
               ],
+              "id": "minus-pered-skobkami-2-4",
               "points": 2,
               "origin": {
                 "bankId": "arith-brackets-like-terms",
-                "mode": "original focused adaptation",
-                "reference": "sr question 4 and the common four-question 1/1/2/2 structure"
+                "mode": "independent",
+                "template": "minus",
+                "variant": "2",
+                "question": 4
               }
             }
           ]
@@ -148,62 +166,71 @@
           "name": "3",
           "tasks": [
             {
-              "id": "minus-3-1",
-              "prompt": "Раскрой скобки: [[−(x + 5)]].",
-              "answer": "[[−x − 5]]",
+              "prompt": "Раскрой скобки в выражении [[−(−4x + 5)]].",
+              "answer": "[[4x − 5]]",
               "solution": [
-                "Меняем знак каждого слагаемого в скобках.",
-                "[[−(x + 5) = −x − 5]]."
+                "Минус перед скобками меняет знак каждого слагаемого внутри них.",
+                "[[−(−4x + 5) = 4x − 5]]."
               ],
+              "id": "minus-pered-skobkami-3-1",
               "points": 1,
               "origin": {
                 "bankId": "arith-brackets-like-terms",
-                "mode": "original focused adaptation",
-                "reference": "sr question 4 and the common four-question 1/1/2/2 structure"
+                "mode": "independent",
+                "template": "minus",
+                "variant": "3",
+                "question": 1
               }
             },
             {
-              "id": "minus-3-2",
-              "prompt": "Раскрой скобки: [[−(9 − x)]].",
-              "answer": "[[x − 9]]",
+              "prompt": "Упрости выражение [[7 − (12 − 2x)]].",
+              "answer": "[[2x − 5]]",
               "solution": [
-                "Перед первым слагаемым ставим минус, перед вторым знак становится плюсом.",
-                "[[−(9 − x) = −9 + x = x − 9]]."
+                "[[7 − (12 − 2x) = 7 − 12 + 2x = 2x − 5]].",
+                "Знак числа [[7]] сохраняется, так как оно стоит до скобок."
               ],
+              "id": "minus-pered-skobkami-3-2",
               "points": 1,
               "origin": {
                 "bankId": "arith-brackets-like-terms",
-                "mode": "original focused adaptation",
-                "reference": "sr question 4 and the common four-question 1/1/2/2 structure"
+                "mode": "independent",
+                "template": "minus",
+                "variant": "3",
+                "question": 2
               }
             },
             {
-              "id": "minus-3-3",
-              "prompt": "Упрости выражение: [[5x − (4x + 4)]].",
-              "answer": "[[x − 4]]",
+              "prompt": "Ученик записал [[7x − (3x − 8) = 4x − 8]]. Найди ошибку, объясни её и исправь равенство.",
+              "answer": "[[4x + 8]]",
               "solution": [
-                "[[5x − (4x + 4) = 5x − 4x − 4 = x − 4]]."
+                "Вместо [[−8]] должно получиться [[+8]]. Из выражения вычитают отрицательное число.",
+                "[[7x − (3x − 8) = 7x − 3x + 8 = 4x + 8]]."
               ],
+              "id": "minus-pered-skobkami-3-3",
               "points": 2,
               "origin": {
                 "bankId": "arith-brackets-like-terms",
-                "mode": "original focused adaptation",
-                "reference": "sr question 4 and the common four-question 1/1/2/2 structure"
+                "mode": "independent",
+                "template": "minus",
+                "variant": "3",
+                "question": 3
               }
             },
             {
-              "id": "minus-3-4",
-              "prompt": "Упрости выражение: [[(6x + 4) − (4x − 5)]].",
-              "answer": "[[2x + 9]]",
+              "prompt": "Упрости выражение [[5x − (10 − (3x + 4))]] и вычисли его значение при [[x = −2]].",
+              "answer": "[[8x − 6]], при подстановке [[−22]].",
               "solution": [
-                "[[(6x + 4) − (4x − 5) = 6x + 4 − 4x + 5]].",
-                "[[(6 − 4)x + 4 + 5 = 2x + 9]]."
+                "Начнём с внутренних скобок. [[5x − (10 − (3x + 4)) = 5x − (6 − 3x) = 8x − 6]].",
+                "Подставим отрицательное число в скобках. [[8 · (−2) − 6 = −22]]."
               ],
+              "id": "minus-pered-skobkami-3-4",
               "points": 2,
               "origin": {
                 "bankId": "arith-brackets-like-terms",
-                "mode": "original focused adaptation",
-                "reference": "sr question 4 and the common four-question 1/1/2/2 structure"
+                "mode": "independent",
+                "template": "minus",
+                "variant": "3",
+                "question": 4
               }
             }
           ]
@@ -212,76 +239,85 @@
           "name": "4",
           "tasks": [
             {
-              "id": "minus-4-1",
-              "prompt": "Раскрой скобки: [[−(x + 6)]].",
-              "answer": "[[−x − 6]]",
+              "prompt": "Раскрой скобки в выражении [[−(−5x + 9)]].",
+              "answer": "[[5x − 9]]",
               "solution": [
-                "Меняем знак каждого слагаемого в скобках.",
-                "[[−(x + 6) = −x − 6]]."
+                "Минус перед скобками меняет знак каждого слагаемого внутри них.",
+                "[[−(−5x + 9) = 5x − 9]]."
               ],
+              "id": "minus-pered-skobkami-4-1",
               "points": 1,
               "origin": {
                 "bankId": "arith-brackets-like-terms",
-                "mode": "original focused adaptation",
-                "reference": "sr question 4 and the common four-question 1/1/2/2 structure"
+                "mode": "independent",
+                "template": "minus",
+                "variant": "4",
+                "question": 1
               }
             },
             {
-              "id": "minus-4-2",
-              "prompt": "Раскрой скобки: [[−(10 − x)]].",
-              "answer": "[[x − 10]]",
+              "prompt": "Упрости выражение [[9 − (7 − 6x)]].",
+              "answer": "[[6x + 2]]",
               "solution": [
-                "Перед первым слагаемым ставим минус, перед вторым знак становится плюсом.",
-                "[[−(10 − x) = −10 + x = x − 10]]."
+                "[[9 − (7 − 6x) = 9 − 7 + 6x = 6x + 2]].",
+                "Знак числа [[9]] сохраняется, так как оно стоит до скобок."
               ],
+              "id": "minus-pered-skobkami-4-2",
               "points": 1,
               "origin": {
                 "bankId": "arith-brackets-like-terms",
-                "mode": "original focused adaptation",
-                "reference": "sr question 4 and the common four-question 1/1/2/2 structure"
+                "mode": "independent",
+                "template": "minus",
+                "variant": "4",
+                "question": 2
               }
             },
             {
-              "id": "minus-4-3",
-              "prompt": "Упрости выражение: [[6x − (5x + 5)]].",
-              "answer": "[[x − 5]]",
+              "prompt": "Ученик записал [[11x − (6x − 3) = 5x − 3]]. Найди ошибку, объясни её и исправь равенство.",
+              "answer": "[[5x + 3]]",
               "solution": [
-                "[[6x − (5x + 5) = 6x − 5x − 5 = x − 5]]."
+                "Вместо [[−3]] должно получиться [[+3]]. Из выражения вычитают отрицательное число.",
+                "[[11x − (6x − 3) = 11x − 6x + 3 = 5x + 3]]."
               ],
+              "id": "minus-pered-skobkami-4-3",
               "points": 2,
               "origin": {
                 "bankId": "arith-brackets-like-terms",
-                "mode": "original focused adaptation",
-                "reference": "sr question 4 and the common four-question 1/1/2/2 structure"
+                "mode": "independent",
+                "template": "minus",
+                "variant": "4",
+                "question": 3
               }
             },
             {
-              "id": "minus-4-4",
-              "prompt": "Упрости выражение: [[(7x + 5) − (5x − 6)]].",
-              "answer": "[[2x + 11]]",
+              "prompt": "Упрости выражение [[2x − (12 − (3x + 5))]] и вычисли его значение при [[x = −4]].",
+              "answer": "[[5x − 7]], при подстановке [[−27]].",
               "solution": [
-                "[[(7x + 5) − (5x − 6) = 7x + 5 − 5x + 6]].",
-                "[[(7 − 5)x + 5 + 6 = 2x + 11]]."
+                "Начнём с внутренних скобок. [[2x − (12 − (3x + 5)) = 2x − (7 − 3x) = 5x − 7]].",
+                "Подставим отрицательное число в скобках. [[5 · (−4) − 7 = −27]]."
               ],
+              "id": "minus-pered-skobkami-4-4",
               "points": 2,
               "origin": {
                 "bankId": "arith-brackets-like-terms",
-                "mode": "original focused adaptation",
-                "reference": "sr question 4 and the common four-question 1/1/2/2 structure"
+                "mode": "independent",
+                "template": "minus",
+                "variant": "4",
+                "question": 4
               }
             }
           ]
         }
       ],
-      "instruction": "Раскрой скобки и приведи подобные слагаемые. Запиши промежуточные действия и ответ.",
-      "teacherNote": "Во всех вариантах проверяются смена знаков двух слагаемых и приведение подобных. За задания 1 и 2 даётся по 1 баллу. В заданиях 3 и 4: 1 балл за верно раскрытые скобки и 1 балл за итог. Всего 6 баллов."
+      "instruction": "Покажи, как меняются знаки при раскрытии скобок. Приведи подобные слагаемые.",
+      "teacherNote": "За задания 1 и 2 дайте по 1 баллу за верный результат. В задании 3 дайте 1 балл за объяснение ошибки и 1 за исправление. В задании 4 дайте по 1 баллу за упрощение и подстановку с вычислением."
     },
     {
       "id": "summa-uglov-treugolnika",
       "title": "Сумма углов треугольника",
       "bankId": "geo-ugly-treugolnika",
       "grade": "7 класс",
-      "minutes": 15,
+      "minutes": 20,
       "studentFile": "geo-ugly-treugolnika/summa-uglov-treugolnika-zadaniya.docx",
       "teacherFile": "geo-ugly-treugolnika/summa-uglov-treugolnika-otvety.docx",
       "variants": [
@@ -289,71 +325,72 @@
           "name": "1",
           "tasks": [
             {
-              "id": "angles-1-1",
-              "prompt": "Два угла треугольника равны 40° и 55°. Найди третий.",
-              "answer": "[[85°]]",
+              "prompt": "В треугольнике ABC углы A и B равны 37° и 46°. Найди угол C и определи вид треугольника по углам.",
+              "answer": "[[97°]], треугольник тупоугольный.",
               "solution": [
-                "[[180° − 40° − 55° = 85°]].",
-                "Сумма трёх углов треугольника равна 180°."
+                "Из суммы углов треугольника получаем [[180° − 37° − 46° = 97°]].",
+                "Один угол больше 90°."
               ],
+              "id": "summa-uglov-treugolnika-1-1",
               "points": 1,
               "origin": {
                 "bankId": "geo-ugly-treugolnika",
+                "mode": "independent",
+                "template": "angles",
                 "variant": "1",
-                "kind": "sr",
-                "question": 1,
-                "mode": "reused bank question"
+                "question": 1
               }
             },
             {
-              "id": "angles-1-2",
-              "prompt": "Острый угол прямоугольного треугольника равен 40°. Найди второй острый угол.",
-              "answer": "[[50°]]",
+              "prompt": "Один острый угол прямоугольного треугольника на 26° больше другого. Найди оба острых угла.",
+              "answer": "[[32°]] и [[58°]].",
               "solution": [
-                "[[90° − 40° = 50°]].",
-                "Острые углы прямоугольного треугольника в сумме дают 90°."
+                "Сумма острых углов равна 90°. Вычтем разность и разделим остаток поровну.",
+                "[[(90° − 26°) : 2 = 32°]], [[32° + 26° = 58°]]."
               ],
+              "id": "summa-uglov-treugolnika-1-2",
               "points": 1,
               "origin": {
                 "bankId": "geo-ugly-treugolnika",
+                "mode": "independent",
+                "template": "angles",
                 "variant": "1",
-                "kind": "sr",
-                "question": 2,
-                "mode": "reused bank question"
+                "question": 2
               }
             },
             {
-              "id": "angles-1-3",
-              "prompt": "Угол при вершине равнобедренного треугольника равен 50°. Найди каждый угол при основании.",
-              "answer": "[[65°]] и [[65°]]",
+              "prompt": "В треугольнике ABC стороны AB и BC равны. Угол B на 12° меньше угла A. Найди все углы и объясни, какие из них равны.",
+              "answer": "∠A = ∠C = [[64°]], ∠B = [[52°]].",
               "solution": [
-                "Углы при основании равны.",
-                "[[(180° − 50°) : 2 = 65°]]."
+                "Основание равнобедренного треугольника — AC. Углы при A и C равны.",
+                "Вычтем из каждого из них по 12°. Останутся три угла величиной с угол B.",
+                "[[(180° − 2 · 12°) : 3 = 52°]], [[52° + 12° = 64°]]."
               ],
+              "id": "summa-uglov-treugolnika-1-3",
               "points": 2,
               "origin": {
                 "bankId": "geo-ugly-treugolnika",
+                "mode": "independent",
+                "template": "angles",
                 "variant": "1",
-                "kind": "sr",
-                "question": 3,
-                "mode": "parameter adaptation to an even vertex angle"
+                "question": 3
               }
             },
             {
-              "id": "angles-1-4",
-              "prompt": "Два внутренних угла треугольника, не смежных с данным внешним углом, равны 40° и 55°. Найди этот внешний угол.",
-              "answer": "[[95°]]",
+              "prompt": "Сторону AC треугольника ABC продолжили за C до точки D. Угол BCD равен 126°, угол A равен 48°. BE — биссектриса угла ABC. Найди угол ABE и обоснуй решение.",
+              "answer": "∠ABE = [[39°]].",
               "solution": [
-                "[[40° + 55° = 95°]].",
-                "Внешний угол равен сумме двух внутренних углов, не смежных с ним."
+                "Внешний угол BCD равен сумме углов A и ABC, поэтому ∠ABC равен [[126° − 48° = 78°]].",
+                "Биссектриса BE делит угол ABC пополам. Получаем [[78° : 2 = 39°]]."
               ],
+              "id": "summa-uglov-treugolnika-1-4",
               "points": 2,
               "origin": {
                 "bankId": "geo-ugly-treugolnika",
+                "mode": "independent",
+                "template": "angles",
                 "variant": "1",
-                "kind": "sr",
-                "question": 4,
-                "mode": "reused bank question"
+                "question": 4
               }
             }
           ]
@@ -362,71 +399,72 @@
           "name": "2",
           "tasks": [
             {
-              "id": "angles-2-1",
-              "prompt": "Два угла треугольника равны 45° и 60°. Найди третий.",
-              "answer": "[[75°]]",
+              "prompt": "В треугольнике ABC углы A и B равны 49° и 58°. Найди угол C и определи вид треугольника по углам.",
+              "answer": "[[73°]], треугольник остроугольный.",
               "solution": [
-                "[[180° − 45° − 60° = 75°]].",
-                "Сумма трёх углов треугольника равна 180°."
+                "Из суммы углов треугольника получаем [[180° − 49° − 58° = 73°]].",
+                "Все три угла меньше 90°."
               ],
+              "id": "summa-uglov-treugolnika-2-1",
               "points": 1,
               "origin": {
                 "bankId": "geo-ugly-treugolnika",
+                "mode": "independent",
+                "template": "angles",
                 "variant": "2",
-                "kind": "sr",
-                "question": 1,
-                "mode": "reused bank question"
+                "question": 1
               }
             },
             {
-              "id": "angles-2-2",
-              "prompt": "Острый угол прямоугольного треугольника равен 45°. Найди второй острый угол.",
-              "answer": "[[45°]]",
+              "prompt": "Один острый угол прямоугольного треугольника на 18° больше другого. Найди оба острых угла.",
+              "answer": "[[36°]] и [[54°]].",
               "solution": [
-                "[[90° − 45° = 45°]].",
-                "Острые углы прямоугольного треугольника в сумме дают 90°."
+                "Сумма острых углов равна 90°. Вычтем разность и разделим остаток поровну.",
+                "[[(90° − 18°) : 2 = 36°]], [[36° + 18° = 54°]]."
               ],
+              "id": "summa-uglov-treugolnika-2-2",
               "points": 1,
               "origin": {
                 "bankId": "geo-ugly-treugolnika",
+                "mode": "independent",
+                "template": "angles",
                 "variant": "2",
-                "kind": "sr",
-                "question": 2,
-                "mode": "reused bank question"
+                "question": 2
               }
             },
             {
-              "id": "angles-2-3",
-              "prompt": "Угол при вершине равнобедренного треугольника равен 60°. Найди каждый угол при основании.",
-              "answer": "[[60°]] и [[60°]]",
+              "prompt": "В треугольнике ABC стороны AB и BC равны. Угол B на 18° меньше угла A. Найди все углы и объясни, какие из них равны.",
+              "answer": "∠A = ∠C = [[66°]], ∠B = [[48°]].",
               "solution": [
-                "Углы при основании равны.",
-                "[[(180° − 60°) : 2 = 60°]]."
+                "Основание равнобедренного треугольника — AC. Углы при A и C равны.",
+                "Вычтем из каждого из них по 18°. Останутся три угла величиной с угол B.",
+                "[[(180° − 2 · 18°) : 3 = 48°]], [[48° + 18° = 66°]]."
               ],
+              "id": "summa-uglov-treugolnika-2-3",
               "points": 2,
               "origin": {
                 "bankId": "geo-ugly-treugolnika",
+                "mode": "independent",
+                "template": "angles",
                 "variant": "2",
-                "kind": "sr",
-                "question": 3,
-                "mode": "parameter adaptation to an even vertex angle"
+                "question": 3
               }
             },
             {
-              "id": "angles-2-4",
-              "prompt": "Два внутренних угла треугольника, не смежных с данным внешним углом, равны 45° и 60°. Найди этот внешний угол.",
-              "answer": "[[105°]]",
+              "prompt": "Сторону AC треугольника ABC продолжили за C до точки D. Угол BCD равен 118°, угол A равен 54°. BE — биссектриса угла ABC. Найди угол ABE и обоснуй решение.",
+              "answer": "∠ABE = [[32°]].",
               "solution": [
-                "[[45° + 60° = 105°]].",
-                "Внешний угол равен сумме двух внутренних углов, не смежных с ним."
+                "Внешний угол BCD равен сумме углов A и ABC, поэтому ∠ABC равен [[118° − 54° = 64°]].",
+                "Биссектриса BE делит угол ABC пополам. Получаем [[64° : 2 = 32°]]."
               ],
+              "id": "summa-uglov-treugolnika-2-4",
               "points": 2,
               "origin": {
                 "bankId": "geo-ugly-treugolnika",
+                "mode": "independent",
+                "template": "angles",
                 "variant": "2",
-                "kind": "sr",
-                "question": 4,
-                "mode": "reused bank question"
+                "question": 4
               }
             }
           ]
@@ -435,71 +473,72 @@
           "name": "3",
           "tasks": [
             {
-              "id": "angles-3-1",
-              "prompt": "Два угла треугольника равны 50° и 65°. Найди третий.",
-              "answer": "[[65°]]",
+              "prompt": "В треугольнике ABC углы A и B равны 41° и 38°. Найди угол C и определи вид треугольника по углам.",
+              "answer": "[[101°]], треугольник тупоугольный.",
               "solution": [
-                "[[180° − 50° − 65° = 65°]].",
-                "Сумма трёх углов треугольника равна 180°."
+                "Из суммы углов треугольника получаем [[180° − 41° − 38° = 101°]].",
+                "Один угол больше 90°."
               ],
+              "id": "summa-uglov-treugolnika-3-1",
               "points": 1,
               "origin": {
                 "bankId": "geo-ugly-treugolnika",
+                "mode": "independent",
+                "template": "angles",
                 "variant": "3",
-                "kind": "sr",
-                "question": 1,
-                "mode": "reused bank question"
+                "question": 1
               }
             },
             {
-              "id": "angles-3-2",
-              "prompt": "Острый угол прямоугольного треугольника равен 50°. Найди второй острый угол.",
-              "answer": "[[40°]]",
+              "prompt": "Один острый угол прямоугольного треугольника на 32° больше другого. Найди оба острых угла.",
+              "answer": "[[29°]] и [[61°]].",
               "solution": [
-                "[[90° − 50° = 40°]].",
-                "Острые углы прямоугольного треугольника в сумме дают 90°."
+                "Сумма острых углов равна 90°. Вычтем разность и разделим остаток поровну.",
+                "[[(90° − 32°) : 2 = 29°]], [[29° + 32° = 61°]]."
               ],
+              "id": "summa-uglov-treugolnika-3-2",
               "points": 1,
               "origin": {
                 "bankId": "geo-ugly-treugolnika",
+                "mode": "independent",
+                "template": "angles",
                 "variant": "3",
-                "kind": "sr",
-                "question": 2,
-                "mode": "reused bank question"
+                "question": 2
               }
             },
             {
-              "id": "angles-3-3",
-              "prompt": "Угол при вершине равнобедренного треугольника равен 70°. Найди каждый угол при основании.",
-              "answer": "[[55°]] и [[55°]]",
+              "prompt": "В треугольнике ABC стороны AB и BC равны. Угол B на 21° меньше угла A. Найди все углы и объясни, какие из них равны.",
+              "answer": "∠A = ∠C = [[67°]], ∠B = [[46°]].",
               "solution": [
-                "Углы при основании равны.",
-                "[[(180° − 70°) : 2 = 55°]]."
+                "Основание равнобедренного треугольника — AC. Углы при A и C равны.",
+                "Вычтем из каждого из них по 21°. Останутся три угла величиной с угол B.",
+                "[[(180° − 2 · 21°) : 3 = 46°]], [[46° + 21° = 67°]]."
               ],
+              "id": "summa-uglov-treugolnika-3-3",
               "points": 2,
               "origin": {
                 "bankId": "geo-ugly-treugolnika",
+                "mode": "independent",
+                "template": "angles",
                 "variant": "3",
-                "kind": "sr",
-                "question": 3,
-                "mode": "parameter adaptation to an even vertex angle"
+                "question": 3
               }
             },
             {
-              "id": "angles-3-4",
-              "prompt": "Два внутренних угла треугольника, не смежных с данным внешним углом, равны 50° и 65°. Найди этот внешний угол.",
-              "answer": "[[115°]]",
+              "prompt": "Сторону AC треугольника ABC продолжили за C до точки D. Угол BCD равен 132°, угол A равен 56°. BE — биссектриса угла ABC. Найди угол ABE и обоснуй решение.",
+              "answer": "∠ABE = [[38°]].",
               "solution": [
-                "[[50° + 65° = 115°]].",
-                "Внешний угол равен сумме двух внутренних углов, не смежных с ним."
+                "Внешний угол BCD равен сумме углов A и ABC, поэтому ∠ABC равен [[132° − 56° = 76°]].",
+                "Биссектриса BE делит угол ABC пополам. Получаем [[76° : 2 = 38°]]."
               ],
+              "id": "summa-uglov-treugolnika-3-4",
               "points": 2,
               "origin": {
                 "bankId": "geo-ugly-treugolnika",
+                "mode": "independent",
+                "template": "angles",
                 "variant": "3",
-                "kind": "sr",
-                "question": 4,
-                "mode": "reused bank question"
+                "question": 4
               }
             }
           ]
@@ -508,78 +547,79 @@
           "name": "4",
           "tasks": [
             {
-              "id": "angles-4-1",
-              "prompt": "Два угла треугольника равны 55° и 70°. Найди третий.",
-              "answer": "[[55°]]",
+              "prompt": "В треугольнике ABC углы A и B равны 52° и 44°. Найди угол C и определи вид треугольника по углам.",
+              "answer": "[[84°]], треугольник остроугольный.",
               "solution": [
-                "[[180° − 55° − 70° = 55°]].",
-                "Сумма трёх углов треугольника равна 180°."
+                "Из суммы углов треугольника получаем [[180° − 52° − 44° = 84°]].",
+                "Все три угла меньше 90°."
               ],
+              "id": "summa-uglov-treugolnika-4-1",
               "points": 1,
               "origin": {
                 "bankId": "geo-ugly-treugolnika",
+                "mode": "independent",
+                "template": "angles",
                 "variant": "4",
-                "kind": "sr",
-                "question": 1,
-                "mode": "reused bank question"
+                "question": 1
               }
             },
             {
-              "id": "angles-4-2",
-              "prompt": "Острый угол прямоугольного треугольника равен 55°. Найди второй острый угол.",
-              "answer": "[[35°]]",
+              "prompt": "Один острый угол прямоугольного треугольника на 14° больше другого. Найди оба острых угла.",
+              "answer": "[[38°]] и [[52°]].",
               "solution": [
-                "[[90° − 55° = 35°]].",
-                "Острые углы прямоугольного треугольника в сумме дают 90°."
+                "Сумма острых углов равна 90°. Вычтем разность и разделим остаток поровну.",
+                "[[(90° − 14°) : 2 = 38°]], [[38° + 14° = 52°]]."
               ],
+              "id": "summa-uglov-treugolnika-4-2",
               "points": 1,
               "origin": {
                 "bankId": "geo-ugly-treugolnika",
+                "mode": "independent",
+                "template": "angles",
                 "variant": "4",
-                "kind": "sr",
-                "question": 2,
-                "mode": "reused bank question"
+                "question": 2
               }
             },
             {
-              "id": "angles-4-3",
-              "prompt": "Угол при вершине равнобедренного треугольника равен 80°. Найди каждый угол при основании.",
-              "answer": "[[50°]] и [[50°]]",
+              "prompt": "В треугольнике ABC стороны AB и BC равны. Угол B на 27° меньше угла A. Найди все углы и объясни, какие из них равны.",
+              "answer": "∠A = ∠C = [[69°]], ∠B = [[42°]].",
               "solution": [
-                "Углы при основании равны.",
-                "[[(180° − 80°) : 2 = 50°]]."
+                "Основание равнобедренного треугольника — AC. Углы при A и C равны.",
+                "Вычтем из каждого из них по 27°. Останутся три угла величиной с угол B.",
+                "[[(180° − 2 · 27°) : 3 = 42°]], [[42° + 27° = 69°]]."
               ],
+              "id": "summa-uglov-treugolnika-4-3",
               "points": 2,
               "origin": {
                 "bankId": "geo-ugly-treugolnika",
+                "mode": "independent",
+                "template": "angles",
                 "variant": "4",
-                "kind": "sr",
-                "question": 3,
-                "mode": "parameter adaptation to an even vertex angle"
+                "question": 3
               }
             },
             {
-              "id": "angles-4-4",
-              "prompt": "Два внутренних угла треугольника, не смежных с данным внешним углом, равны 55° и 70°. Найди этот внешний угол.",
-              "answer": "[[125°]]",
+              "prompt": "Сторону AC треугольника ABC продолжили за C до точки D. Угол BCD равен 124°, угол A равен 42°. BE — биссектриса угла ABC. Найди угол ABE и обоснуй решение.",
+              "answer": "∠ABE = [[41°]].",
               "solution": [
-                "[[55° + 70° = 125°]].",
-                "Внешний угол равен сумме двух внутренних углов, не смежных с ним."
+                "Внешний угол BCD равен сумме углов A и ABC, поэтому ∠ABC равен [[124° − 42° = 82°]].",
+                "Биссектриса BE делит угол ABC пополам. Получаем [[82° : 2 = 41°]]."
               ],
+              "id": "summa-uglov-treugolnika-4-4",
               "points": 2,
               "origin": {
                 "bankId": "geo-ugly-treugolnika",
+                "mode": "independent",
+                "template": "angles",
                 "variant": "4",
-                "kind": "sr",
-                "question": 4,
-                "mode": "reused bank question"
+                "question": 4
               }
             }
           ]
         }
       ],
-      "instruction": "Для каждой задачи запиши вычисления и ответ в градусах. При необходимости сделай свой чертёж.",
-      "teacherNote": "Во всех вариантах одинаковые четыре применения свойств углов. Все исходные данные и ответы целые. За задания 1 и 2 даётся по 1 баллу. В заданиях 3 и 4: 1 балл за верное соотношение углов и 1 балл за ответ. Всего 6 баллов."
+      "instruction": "Запиши вычисления в градусах. В заданиях 3 и 4 сделай чертёж и объясни решение.",
+      "teacherNote": "За задания 1 и 2 дайте по 1 баллу за полный ответ. В задании 3 дайте 1 балл за обоснованное равенство углов, в задании 4 — за верную связь внешнего и внутренних углов. Ещё по 1 баллу дайте за вычисления и ответ."
     },
     {
       "id": "lineynye-grafiki-oge",
@@ -594,84 +634,85 @@
           "name": "1",
           "tasks": [
             {
-              "id": "line-1-1",
-              "prompt": "Функция задана формулой [[y = 2x + 3]]. Найди [[y]] при [[x = 2]].",
+              "prompt": "Найди значение функции [[y = −3x − 5]] при [[x = −4]].",
               "answer": "[[7]]",
               "solution": [
-                "[[y = 2 · 2 + 3 = 7]]."
+                "Умножаем два отрицательных числа. [[y = −3 · (−4) − 5 = 12 − 5 = 7]]."
               ],
+              "id": "lineynye-grafiki-oge-1-1",
               "points": 1,
               "origin": {
                 "bankId": "alg-line",
+                "mode": "independent",
+                "template": "graphs",
                 "variant": "1",
-                "kind": "sr",
-                "question": 1,
-                "mode": "reused bank question with informal singular wording and native Word math"
+                "question": 1
               }
             },
             {
-              "id": "line-1-2",
-              "prompt": "Для [[y = 3x − 2]] найди [[x]], при котором [[y = 4]].",
-              "answer": "[[x = 2]]",
+              "prompt": "Прямая [[y = kx + 5]] проходит через точку [[(3; −4)]]. Найди [[k]].",
+              "answer": "[[k = −3]]",
               "solution": [
-                "[[3x − 2 = 4]], поэтому [[3x = 6]] и [[x = 2]]."
+                "Подставим координаты точки. [[3k + 5 = −4]], [[3k = −9]], [[k = −3]]."
               ],
+              "id": "lineynye-grafiki-oge-1-2",
               "points": 1,
               "origin": {
                 "bankId": "alg-line",
+                "mode": "independent",
+                "template": "graphs",
                 "variant": "1",
-                "kind": "sr",
-                "question": 2,
-                "mode": "reused bank question with informal singular wording and native Word math"
+                "question": 2
               }
             },
             {
-              "id": "line-1-3",
-              "prompt": "Построй график [[y = x + 2]]. Укажи две точки, по которым строил прямую.",
-              "answer": "[[(0; 2)]] и [[(1; 3)]]; прямая через них.",
+              "prompt": "Построй график функции [[y = 2x + 1]]. Запиши координаты двух точек построения.",
+              "answer": "Например, [[(−2; −3)]] и [[(1; 3)]].",
               "solution": [
-                "При [[x = 0]] получаем [[y = 2]]; при [[x = 1]] получаем [[y = 3]].",
-                "Отмечаем обе точки и проводим через них прямую."
+                "При [[x = −2]] имеем [[y = −3]], при [[x = 1]] имеем [[y = 3]].",
+                "Отметим эти точки и проведём через них прямую."
               ],
-              "points": 2,
-              "origin": {
-                "bankId": "alg-line",
-                "variant": "1",
-                "kind": "sr",
-                "question": 3,
-                "mode": "reused bank question with informal singular wording and native Word math"
-              },
               "graph": {
                 "range": 6,
-                "k": 1,
-                "b": 2,
+                "k": 2,
+                "b": 1,
                 "points": [
                   [
-                    0,
-                    2
+                    -2,
+                    -3
                   ],
                   [
                     1,
                     3
                   ]
                 ]
-              }
-            },
-            {
-              "id": "line-1-4",
-              "prompt": "Найди точки пересечения графика [[y = 2x − 4]] с осями координат.",
-              "answer": "С осью [[Ox]]: [[(2; 0)]]. С осью [[Oy]]: [[(0; −4)]].",
-              "solution": [
-                "На оси [[Ox]] имеем [[y = 0]]: [[2x − 4 = 0]], [[x = 2]].",
-                "На оси [[Oy]] имеем [[x = 0]]: [[y = −4]]."
-              ],
+              },
+              "id": "lineynye-grafiki-oge-1-3",
               "points": 2,
               "origin": {
                 "bankId": "alg-line",
+                "mode": "independent",
+                "template": "graphs",
                 "variant": "1",
-                "kind": "sr",
-                "question": 4,
-                "mode": "reused bank question with informal singular wording and native Word math"
+                "question": 3
+              }
+            },
+            {
+              "prompt": "Найди точки пересечения прямой [[y = 2x − 6]] с осями и площадь треугольника, который она образует с осями координат.",
+              "answer": "[[(3; 0)]] и [[(0; −6)]], площадь [[9]] кв. ед.",
+              "solution": [
+                "На оси Ox [[y = 0]], поэтому [[2x − 6 = 0]], [[x = 3]].",
+                "На оси Oy [[x = 0]], тогда [[y = −6]].",
+                "Длины катетов положительны. Площадь равна [[3 · 6 : 2 = 9]]."
+              ],
+              "id": "lineynye-grafiki-oge-1-4",
+              "points": 2,
+              "origin": {
+                "bankId": "alg-line",
+                "mode": "independent",
+                "template": "graphs",
+                "variant": "1",
+                "question": 4
               }
             }
           ]
@@ -680,84 +721,85 @@
           "name": "2",
           "tasks": [
             {
-              "id": "line-2-1",
-              "prompt": "Функция задана формулой [[y = 2x + 4]]. Найди [[y]] при [[x = 3]].",
-              "answer": "[[10]]",
+              "prompt": "Найди значение функции [[y = −4x − 7]] при [[x = −3]].",
+              "answer": "[[5]]",
               "solution": [
-                "[[y = 2 · 3 + 4 = 10]]."
+                "Умножаем два отрицательных числа. [[y = −4 · (−3) − 7 = 12 − 7 = 5]]."
               ],
+              "id": "lineynye-grafiki-oge-2-1",
               "points": 1,
               "origin": {
                 "bankId": "alg-line",
+                "mode": "independent",
+                "template": "graphs",
                 "variant": "2",
-                "kind": "sr",
-                "question": 1,
-                "mode": "reused bank question with informal singular wording and native Word math"
+                "question": 1
               }
             },
             {
-              "id": "line-2-2",
-              "prompt": "Для [[y = 3x − 3]] найди [[x]], при котором [[y = 6]].",
-              "answer": "[[x = 3]]",
+              "prompt": "Прямая [[y = kx + 7]] проходит через точку [[(4; −1)]]. Найди [[k]].",
+              "answer": "[[k = −2]]",
               "solution": [
-                "[[3x − 3 = 6]], поэтому [[3x = 9]] и [[x = 3]]."
+                "Подставим координаты точки. [[4k + 7 = −1]], [[4k = −8]], [[k = −2]]."
               ],
+              "id": "lineynye-grafiki-oge-2-2",
               "points": 1,
               "origin": {
                 "bankId": "alg-line",
+                "mode": "independent",
+                "template": "graphs",
                 "variant": "2",
-                "kind": "sr",
-                "question": 2,
-                "mode": "reused bank question with informal singular wording and native Word math"
+                "question": 2
               }
             },
             {
-              "id": "line-2-3",
-              "prompt": "Построй график [[y = x + 3]]. Укажи две точки, по которым строил прямую.",
-              "answer": "[[(0; 3)]] и [[(1; 4)]]; прямая через них.",
+              "prompt": "Построй график функции [[y = −2x + 1]]. Запиши координаты двух точек построения.",
+              "answer": "Например, [[(−1; 3)]] и [[(2; −3)]].",
               "solution": [
-                "При [[x = 0]] получаем [[y = 3]]; при [[x = 1]] получаем [[y = 4]].",
-                "Отмечаем обе точки и проводим через них прямую."
+                "При [[x = −1]] имеем [[y = 3]], при [[x = 2]] имеем [[y = −3]].",
+                "Отметим эти точки и проведём через них прямую."
               ],
-              "points": 2,
-              "origin": {
-                "bankId": "alg-line",
-                "variant": "2",
-                "kind": "sr",
-                "question": 3,
-                "mode": "reused bank question with informal singular wording and native Word math"
-              },
               "graph": {
                 "range": 6,
-                "k": 1,
-                "b": 3,
+                "k": -2,
+                "b": 1,
                 "points": [
                   [
-                    0,
+                    -1,
                     3
                   ],
                   [
-                    1,
-                    4
+                    2,
+                    -3
                   ]
                 ]
-              }
-            },
-            {
-              "id": "line-2-4",
-              "prompt": "Найди точки пересечения графика [[y = 2x − 6]] с осями координат.",
-              "answer": "С осью [[Ox]]: [[(3; 0)]]. С осью [[Oy]]: [[(0; −6)]].",
-              "solution": [
-                "На оси [[Ox]] имеем [[y = 0]]: [[2x − 6 = 0]], [[x = 3]].",
-                "На оси [[Oy]] имеем [[x = 0]]: [[y = −6]]."
-              ],
+              },
+              "id": "lineynye-grafiki-oge-2-3",
               "points": 2,
               "origin": {
                 "bankId": "alg-line",
+                "mode": "independent",
+                "template": "graphs",
                 "variant": "2",
-                "kind": "sr",
-                "question": 4,
-                "mode": "reused bank question with informal singular wording and native Word math"
+                "question": 3
+              }
+            },
+            {
+              "prompt": "Найди точки пересечения прямой [[y = −2x + 8]] с осями и площадь треугольника, который она образует с осями координат.",
+              "answer": "[[(4; 0)]] и [[(0; 8)]], площадь [[16]] кв. ед.",
+              "solution": [
+                "На оси Ox [[y = 0]], поэтому [[−2x + 8 = 0]], [[x = 4]].",
+                "На оси Oy [[x = 0]], тогда [[y = 8]].",
+                "Длины катетов положительны. Площадь равна [[4 · 8 : 2 = 16]]."
+              ],
+              "id": "lineynye-grafiki-oge-2-4",
+              "points": 2,
+              "origin": {
+                "bankId": "alg-line",
+                "mode": "independent",
+                "template": "graphs",
+                "variant": "2",
+                "question": 4
               }
             }
           ]
@@ -766,84 +808,85 @@
           "name": "3",
           "tasks": [
             {
-              "id": "line-3-1",
-              "prompt": "Функция задана формулой [[y = 2x + 5]]. Найди [[y]] при [[x = 4]].",
-              "answer": "[[13]]",
+              "prompt": "Найди значение функции [[y = −5x − 9]] при [[x = −2]].",
+              "answer": "[[1]]",
               "solution": [
-                "[[y = 2 · 4 + 5 = 13]]."
+                "Умножаем два отрицательных числа. [[y = −5 · (−2) − 9 = 10 − 9 = 1]]."
               ],
+              "id": "lineynye-grafiki-oge-3-1",
               "points": 1,
               "origin": {
                 "bankId": "alg-line",
+                "mode": "independent",
+                "template": "graphs",
                 "variant": "3",
-                "kind": "sr",
-                "question": 1,
-                "mode": "reused bank question with informal singular wording and native Word math"
+                "question": 1
               }
             },
             {
-              "id": "line-3-2",
-              "prompt": "Для [[y = 3x − 4]] найди [[x]], при котором [[y = 8]].",
-              "answer": "[[x = 4]]",
+              "prompt": "Прямая [[y = kx − 5]] проходит через точку [[(4; 7)]]. Найди [[k]].",
+              "answer": "[[k = 3]]",
               "solution": [
-                "[[3x − 4 = 8]], поэтому [[3x = 12]] и [[x = 4]]."
+                "Подставим координаты точки. [[4k − 5 = 7]], [[4k = 12]], [[k = 3]]."
               ],
+              "id": "lineynye-grafiki-oge-3-2",
               "points": 1,
               "origin": {
                 "bankId": "alg-line",
+                "mode": "independent",
+                "template": "graphs",
                 "variant": "3",
-                "kind": "sr",
-                "question": 2,
-                "mode": "reused bank question with informal singular wording and native Word math"
+                "question": 2
               }
             },
             {
-              "id": "line-3-3",
-              "prompt": "Построй график [[y = x + 4]]. Укажи две точки, по которым строил прямую.",
-              "answer": "[[(0; 4)]] и [[(1; 5)]]; прямая через них.",
+              "prompt": "Построй график функции [[y = 2x − 1]]. Запиши координаты двух точек построения.",
+              "answer": "Например, [[(−1; −3)]] и [[(2; 3)]].",
               "solution": [
-                "При [[x = 0]] получаем [[y = 4]]; при [[x = 1]] получаем [[y = 5]].",
-                "Отмечаем обе точки и проводим через них прямую."
+                "При [[x = −1]] имеем [[y = −3]], при [[x = 2]] имеем [[y = 3]].",
+                "Отметим эти точки и проведём через них прямую."
               ],
-              "points": 2,
-              "origin": {
-                "bankId": "alg-line",
-                "variant": "3",
-                "kind": "sr",
-                "question": 3,
-                "mode": "reused bank question with informal singular wording and native Word math"
-              },
               "graph": {
                 "range": 6,
-                "k": 1,
-                "b": 4,
+                "k": 2,
+                "b": -1,
                 "points": [
                   [
-                    0,
-                    4
+                    -1,
+                    -3
                   ],
                   [
-                    1,
-                    5
+                    2,
+                    3
                   ]
                 ]
-              }
-            },
-            {
-              "id": "line-3-4",
-              "prompt": "Найди точки пересечения графика [[y = 2x − 8]] с осями координат.",
-              "answer": "С осью [[Ox]]: [[(4; 0)]]. С осью [[Oy]]: [[(0; −8)]].",
-              "solution": [
-                "На оси [[Ox]] имеем [[y = 0]]: [[2x − 8 = 0]], [[x = 4]].",
-                "На оси [[Oy]] имеем [[x = 0]]: [[y = −8]]."
-              ],
+              },
+              "id": "lineynye-grafiki-oge-3-3",
               "points": 2,
               "origin": {
                 "bankId": "alg-line",
+                "mode": "independent",
+                "template": "graphs",
                 "variant": "3",
-                "kind": "sr",
-                "question": 4,
-                "mode": "reused bank question with informal singular wording and native Word math"
+                "question": 3
+              }
+            },
+            {
+              "prompt": "Найди точки пересечения прямой [[y = 2x + 8]] с осями и площадь треугольника, который она образует с осями координат.",
+              "answer": "[[(−4; 0)]] и [[(0; 8)]], площадь [[16]] кв. ед.",
+              "solution": [
+                "На оси Ox [[y = 0]], поэтому [[2x + 8 = 0]], [[x = −4]].",
+                "На оси Oy [[x = 0]], тогда [[y = 8]].",
+                "Длины катетов положительны. Площадь равна [[4 · 8 : 2 = 16]]."
+              ],
+              "id": "lineynye-grafiki-oge-3-4",
+              "points": 2,
+              "origin": {
+                "bankId": "alg-line",
+                "mode": "independent",
+                "template": "graphs",
+                "variant": "3",
+                "question": 4
               }
             }
           ]
@@ -852,95 +895,96 @@
           "name": "4",
           "tasks": [
             {
-              "id": "line-4-1",
-              "prompt": "Функция задана формулой [[y = 2x + 6]]. Найди [[y]] при [[x = 5]].",
-              "answer": "[[16]]",
+              "prompt": "Найди значение функции [[y = −2x − 8]] при [[x = −5]].",
+              "answer": "[[2]]",
               "solution": [
-                "[[y = 2 · 5 + 6 = 16]]."
+                "Умножаем два отрицательных числа. [[y = −2 · (−5) − 8 = 10 − 8 = 2]]."
               ],
+              "id": "lineynye-grafiki-oge-4-1",
               "points": 1,
               "origin": {
                 "bankId": "alg-line",
+                "mode": "independent",
+                "template": "graphs",
                 "variant": "4",
-                "kind": "sr",
-                "question": 1,
-                "mode": "reused bank question with informal singular wording and native Word math"
+                "question": 1
               }
             },
             {
-              "id": "line-4-2",
-              "prompt": "Для [[y = 3x − 5]] найди [[x]], при котором [[y = 10]].",
-              "answer": "[[x = 5]]",
+              "prompt": "Прямая [[y = kx − 6]] проходит через точку [[(3; 6)]]. Найди [[k]].",
+              "answer": "[[k = 4]]",
               "solution": [
-                "[[3x − 5 = 10]], поэтому [[3x = 15]] и [[x = 5]]."
+                "Подставим координаты точки. [[3k − 6 = 6]], [[3k = 12]], [[k = 4]]."
               ],
+              "id": "lineynye-grafiki-oge-4-2",
               "points": 1,
               "origin": {
                 "bankId": "alg-line",
+                "mode": "independent",
+                "template": "graphs",
                 "variant": "4",
-                "kind": "sr",
-                "question": 2,
-                "mode": "reused bank question with informal singular wording and native Word math"
+                "question": 2
               }
             },
             {
-              "id": "line-4-3",
-              "prompt": "Построй график [[y = x + 5]]. Укажи две точки, по которым строил прямую.",
-              "answer": "[[(0; 5)]] и [[(1; 6)]]; прямая через них.",
+              "prompt": "Построй график функции [[y = −2x − 1]]. Запиши координаты двух точек построения.",
+              "answer": "Например, [[(−2; 3)]] и [[(1; −3)]].",
               "solution": [
-                "При [[x = 0]] получаем [[y = 5]]; при [[x = 1]] получаем [[y = 6]].",
-                "Отмечаем обе точки и проводим через них прямую."
+                "При [[x = −2]] имеем [[y = 3]], при [[x = 1]] имеем [[y = −3]].",
+                "Отметим эти точки и проведём через них прямую."
               ],
-              "points": 2,
-              "origin": {
-                "bankId": "alg-line",
-                "variant": "4",
-                "kind": "sr",
-                "question": 3,
-                "mode": "reused bank question with informal singular wording and native Word math"
-              },
               "graph": {
                 "range": 6,
-                "k": 1,
-                "b": 5,
+                "k": -2,
+                "b": -1,
                 "points": [
                   [
-                    0,
-                    5
+                    -2,
+                    3
                   ],
                   [
                     1,
-                    6
+                    -3
                   ]
                 ]
-              }
-            },
-            {
-              "id": "line-4-4",
-              "prompt": "Найди точки пересечения графика [[y = 2x − 10]] с осями координат.",
-              "answer": "С осью [[Ox]]: [[(5; 0)]]. С осью [[Oy]]: [[(0; −10)]].",
-              "solution": [
-                "На оси [[Ox]] имеем [[y = 0]]: [[2x − 10 = 0]], [[x = 5]].",
-                "На оси [[Oy]] имеем [[x = 0]]: [[y = −10]]."
-              ],
+              },
+              "id": "lineynye-grafiki-oge-4-3",
               "points": 2,
               "origin": {
                 "bankId": "alg-line",
+                "mode": "independent",
+                "template": "graphs",
                 "variant": "4",
-                "kind": "sr",
-                "question": 4,
-                "mode": "reused bank question with informal singular wording and native Word math"
+                "question": 3
+              }
+            },
+            {
+              "prompt": "Найди точки пересечения прямой [[y = −2x − 6]] с осями и площадь треугольника, который она образует с осями координат.",
+              "answer": "[[(−3; 0)]] и [[(0; −6)]], площадь [[9]] кв. ед.",
+              "solution": [
+                "На оси Ox [[y = 0]], поэтому [[−2x − 6 = 0]], [[x = −3]].",
+                "На оси Oy [[x = 0]], тогда [[y = −6]].",
+                "Длины катетов положительны. Площадь равна [[3 · 6 : 2 = 9]]."
+              ],
+              "id": "lineynye-grafiki-oge-4-4",
+              "points": 2,
+              "origin": {
+                "bankId": "alg-line",
+                "mode": "independent",
+                "template": "graphs",
+                "variant": "4",
+                "question": 4
               }
             }
           ]
         }
       ],
-      "instruction": "Запиши вычисления. В задании 3 построй прямую на сетке и отметь две выбранные точки. Одна клетка соответствует единице.",
-      "teacherNote": "Базовая подготовка по линейной функции. За задания 1 и 2 даётся по 1 баллу. В задании 3: 1 балл за две верные точки и 1 балл за прямую через них. В задании 4: по 1 баллу за каждую точку пересечения. Всего 6 баллов. Любая другая верная пара различных точек в задании 3 допустима."
+      "instruction": "Покажи вычисления. В задании 3 отметь две точки. Сторона клетки равна единице.",
+      "teacherNote": "За задания 1 и 2 дайте по 1 баллу за верный ответ. В задании 3 дайте по 1 баллу за любые две верные точки и за прямую через них. В задании 4 дайте 1 балл за обе точки и 1 за расчёт площади."
     }
   ],
   "preservedPdfCollection": {
     "files": 726,
-    "sha256": "b8760d2b86a612e20e708f3b4dc8820df0c14a42201635adadc47e15c9b027b9"
+    "sha256": "f7929983337e4f40f0644515536fc456e580d25190942645d70ee25833b78aa7"
   }
 }

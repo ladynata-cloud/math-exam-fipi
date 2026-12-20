@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+  "baseSha": "6981d8daddd796734fd38f493d209f9837103154",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -2227,8 +2227,8 @@
       "placement": "before-head-close"
     },
     "pedagogam/materialy/procenty/index.html": {
-      "beforeSha256": "b5d4dba14d8ed8bf139c69a43e09ebdebfa707e48c1846575f5cadb3ae06939d",
-      "afterSha256": "246ffe4725c031589e7b3c15500b8b676a4950dc27ca4a1cfcefc89ca962311b",
+      "beforeSha256": "5ba7df5d30b185ff8ec2b5c3950c6d5890a1ffa4f3207b72c9c47ad272886375",
+      "afterSha256": "28c7c7785c058ea9647caadee78d0f7923d68c5152a2fc95ee50c97fb59c64c9",
       "placement": "before-head-close"
     },
     "pedagogam/materialy/ravenstvo-treugolnikov/index.html": {
@@ -9336,6 +9336,15 @@
       },
       "reason": "Add the one reviewed school link to the new advanced algebra courses in grades 7, 8 and 9.",
       "bindingScope": "Only school/index.html. Keep the two existing scripts, all other page bindings and the global baseline unchanged."
+    },
+    {
+      "previousBaseSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "task": "docs/tasks/TEACHER_COMPLETE_20261220.md",
+      "changedPaths": [
+        "pedagogam/materialy/procenty/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [
