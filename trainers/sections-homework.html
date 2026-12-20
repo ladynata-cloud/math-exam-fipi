@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Сечения многогранников · Домашняя работа | MathExam</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#172e43;font:16px/1.45 "Segoe UI",Arial,sans-serif}
+button,select{font:inherit;font-weight:600;line-height:1.25;color:inherit;cursor:pointer;background:white;border:1px solid #c7d4df;padding:10px 14px;min-height:42px;border-radius:10px;max-width:100%;transition:background .15s}
+button:enabled:hover{background:#edf6f5;border-color:#006b62}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #275bb8;outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+.main,button.main:hover{background:#006b62;color:white;border-color:#006b62}
+.top{background:white;border-bottom:1px solid #d9e2ea}
+.bar,.page{max-width:1220px;margin:auto;padding:0 26px}
+.bar,.flex,.row,.toolbar,.labels{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.bar{min-height:72px;padding-block:10px}.brand{font-size:21px;font-weight:800;letter-spacing:-.8px;margin-right:6px}.brand i{color:#006b62;font-style:normal}
+#saved{margin-right:auto;font-size:13px;color:#536779}.page{padding-block:22px 42px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,34px);letter-spacing:-.8px;line-height:1.18}h2{font-size:21px;line-height:1.25}h3{font-size:17px}
+.row{justify-content:space-between}.subtle,.small{font-size:14px;color:#52687a}
+#nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0}
+#nav section{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#e5edf2;border-radius:13px;padding:10px}
+#nav b{grid-column:1/-1;font-size:14px;line-height:1.25;margin:0 0 2px 2px}
+#nav button{padding:7px 4px;min-height:36px;border-color:transparent}
+#nav .done{color:#00665b;background:#e1faf0;border-color:#8fc9bd}
+#nav [aria-current=step]{background:#163951;color:white}
+.panel{border-radius:18px;background:white;border:1px solid #d4dfe7;min-width:0;overflow:hidden}
+.statement{padding:17px 22px 18px;border-bottom:1px solid #dbe4e9}.statement p{max-width:980px;margin-top:7px}.tag{color:#00665b;font-size:13px;font-weight:750;letter-spacing:1px;text-transform:uppercase}
+#problem{font-size:17px}
+.grid{display:grid;grid-template-columns:1.09fr 1fr;align-items:start}.grid>*{min-width:0}
+.figure{padding:14px 18px 16px}
+.stage{position:relative;border-radius:14px;overflow:hidden;background-color:#f8fbfc;background-image:radial-gradient(#d8e2e7 .8px,transparent .9px);background-size:17px 17px;border:1px solid #e2eaee}
+.stage svg{display:block;width:100%;max-height:435px;margin:auto;user-select:none}
+.touch{cursor:pointer}.touch:hover .hot{stroke:#3c67be;opacity:.65}
+.toolbar{margin:12px 0 8px;justify-content:center;gap:5px}
+.toolbar button{font-size:14px;padding:5px 12px;min-height:33px}
+.labels{justify-content:center;font-size:13px;color:#496071;margin:9px 0;gap:14px}
+.labels span:before{content:"";display:inline-block;width:10px;height:10px;background:var(--swatch);border-radius:3px;margin-right:5px}
+.interact{padding:20px 23px 23px;border-left:1px solid #dfe8ed}
+#rail{display:flex;gap:4px;margin:12px 0 18px}#rail i{width:100%;height:5px;border-radius:5px;background:#e5edf1}#rail .ok{background:#008274}#rail .now{background:#ee9a38}
+#heading{font-size:20px;margin-bottom:12px}.box{display:grid;gap:8px;margin-top:12px}
+.box button{text-align:left;font-size:16px;padding:13px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.chips button{min-width:51px}
+.chips button.on,.box button.on{background:#e6f7f3;border-color:#006b62;color:#006b62}
+#feedback:not(:empty),#tip:not(:empty),.ready{padding:12px 14px;margin:12px 0;border-radius:10px}
+#feedback{background:#fff1e4;color:#883b09}#tip{background:#eaf2fd;color:#174884}
+.ready{background:#e6f6f2;color:#075449}.ready b{display:block;margin-bottom:5px}
+.compact{font-size:14px;background:#f6f9fb;padding:11px 13px;margin:9px 0;border-radius:9px}
+#ask{font-size:16px;font-weight:650}.next{margin-top:12px;width:100%}
+#assist{margin-top:15px;display:flex;gap:10px}
+#assist button{font-size:14px}
+.rulecard{border-left:3px solid #dd8e31;background:#fbf7ef;padding:9px 13px;font-size:15px;line-height:1.5;margin:10px 0}
+details{border-top:1px solid #d8e4eb;padding:13px 20px}
+summary{cursor:pointer;font-weight:650;color:#13544f}
+.figure details{padding:10px 4px 0}ol{margin:10px 0 0;padding-left:25px}
+li{margin:6px 0 12px;padding-left:4px}li b{color:#00675b}
+.lines{margin-top:9px;font-size:14px}.lines div{padding:5px 0}
+#planes button{padding:7px 10px;min-height:36px;font-size:14px}
+#progress{font-weight:700;color:#00645f}footer{margin:16px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#learn{padding:22px;max-width:675px;width:94%;border-radius:17px;border:0;color:#172e43}#learn p{margin:4px 0 16px}#learn h3{color:#006b62}#learn::backdrop{background:#17324b80}
+[hidden]{display:none!important}
+@media(max-width:850px){.page,.bar{padding-inline:15px}.grid{display:block}.interact{border-left:0;border-top:1px solid #deeaed}.stage svg{max-height:325px}.figure{padding:10px 14px}.interact{padding:15px}.page{padding-top:13px}.statement{padding:14px}.bar{min-height:auto}.brand{font-size:18px}.bar button{font-size:14px;padding:8px 11px;min-height:39px}#saved{width:100%;order:4}#nav{margin:12px 0;gap:6px}#nav section{padding:7px}#nav b{min-height:34px}#problem{font-size:16px}}
+@media(max-width:590px){#nav{display:block}#nav section{display:flex;align-items:center;margin-bottom:4px;gap:5px;padding:4px 6px}#nav b{flex:1;min-height:0;font-size:13px}#nav button{width:38px;min-height:34px}.page,.bar{padding-inline:9px}.bar{gap:6px}.brand{margin-right:auto}#saved{font-size:12px}.bar button{padding:6px 8px}.labels{gap:8px;font-size:12px}.figure{padding:9px 7px}.statement{padding:12px}#nav section{border-radius:10px}h2,#heading{font-size:18px}.chips button{min-width:44px;padding:9px 11px}details{padding:13px}#prev,#next{font-size:14px}}
+@media(max-width:355px){.bar button{font-size:13px;padding:6px}.brand{font-size:16px}#nav b{font-size:12px}}
+</style></head>
+<body>
+<div class="top"><header class="bar"><span class="brand">Math<i>Exam</i></span><span id="saved"></span><button id="rules">Теория</button><button class="main" id="send">Отчёт учителю</button></header></div>
+<main class="page">
+<div class="row"><div><div class="tag">Геометрия · Домашняя работа</div><h1>Сечения многогранников</h1></div><div id="progress"></div></div>
+<nav id="nav" aria-label="Задания"></nav>
+<article class="panel" id="activity">
+<section class="statement"><div class="row"><h2 id="title"></h2><span class="small" id="solid"></span></div><p id="problem"></p></section>
+<div class="grid">
+<div class="figure">
+<div class="stage" id="fig"></div>
+<div class="toolbar"><button id="rotL" aria-label="Повернуть влево">↶ 15°</button><button id="resetView">Исходный вид</button><button id="rotR" aria-label="Повернуть вправо">15° ↷</button></div>
+<div class="labels"><span style="--swatch:#224caa">Дано</span><span style="--swatch:#ae6319">Построение</span><span style="--swatch:#007a6c">Сечение</span></div>
+<details open id="legend"><summary>Обозначения плоскостей</summary><div class="lines" id="planes"></div></details>
+</div>
+<section class="interact"><div class="row"><b class="tag" id="counter"></b><span class="small" id="stage"></span></div>
+<div id="rail"></div>
+<h2 id="heading"></h2><div id="doneInfo"></div><div id="ask"></div><div id="answers"></div>
+<div role="alert" id="feedback"></div><div id="tip" role="status"></div><div id="assist"></div></section>
+</div><details id="notes"><summary>Запись решения</summary><ol id="steps"></ol></details>
+</article>
+<footer><div class="flex"><button id="prev">← Назад</button><button id="next">Другая задача →</button></div><span class="small">Комната не нужна. Работай в одном браузере и в конце отправь отчёт учителю.</span></footer>
+</main>
+<dialog id="report"></dialog>
+<dialog id="learn"><div class="row"><h2>Как обосновать построение</h2><button onclick="this.closest('dialog').close()">Закрыть</button></div><p>На каждом шаге укажи рабочую плоскость, выбери обоснование и выполни построение. Точка пересечения двух линий на рисунке имеет смысл, только если сами прямые действительно пересекаются в пространстве.</p><div id="principles"></div></dialog>
+<script>
+'use strict';
+const V={A:[0,0,0],B:[1,0,0],C:[1,1,0],D:[0,1,0],'A₁':[0,0,1],'B₁':[1,0,1],'C₁':[1,1,1],'D₁':[0,1,1]};
+const tetra={A:[0,0,0],B:[1,0,0],C:[.52,1,0],S:[.37,.34,1]};
+const split=s=>s.match(/[A-Z]₁?/gu)||[], segName=(a,b)=>a+b;
+const fCube={base:'ABCD',top:'A₁B₁C₁D₁',front:'ABB₁A₁',right:'BCC₁B₁',back:'DCC₁D₁',left:'ADD₁A₁'};
+const fTet={base:'ABC',ab:'SAB',bc:'SBC',ac:'SAC'};
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),plus=(a,b)=>a.map((v,i)=>v+b[i]),times=(a,t)=>a.map(v=>v*t);
+const mix=(a,b,t)=>plus(a,times(sub(b,a),t));
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d];
+const length3=a=>Math.hypot(...a);
+const check=(b,m)=>{if(!b)throw Error(m)};
+function intersect(a,b,c,d){
+ const u=sub(b,a),v=sub(d,c),w=cross(u,v);
+ check(length3(w)>1e-7,'parallel');
+ const x=plus(a,times(u,dot(cross(sub(c,a),v),w)/dot(w,w)));
+ check(length3(cross(v,sub(x,c)))<1e-6,'skew intersection');
+ return x;
+}
+const rules={
+ three:['Три точки, не лежащие на одной прямой','Через три точки, не лежащие на одной прямой, проходит ровно одна плоскость.'],
+ point:['Прямая и точка вне её','Через прямую и не лежащую на ней точку проходит ровно одна плоскость.'],
+ meet:['Две пересекающиеся прямые','Две различные пересекающиеся прямые определяют единственную плоскость.'],
+ two:['Две точки в плоскости','Если две точки прямой лежат в плоскости, то и вся прямая лежит в этой плоскости. Для стороны сечения это проверяют и в плоскости грани, и в секущей плоскости.'],
+ common:['Общая прямая двух плоскостей','Две различные плоскости с общей точкой пересекаются по прямой. Две их общие точки определяют эту прямую.'],
+ extend:['Продолжение прямых в одной плоскости','В одной плоскости две непараллельные прямые пересекаются. Продолжение стороны сечения остаётся в секущей плоскости.'],
+ project:['Параллельная прямая через точку','Через точку вне прямой можно провести единственную прямую, параллельную данной. Если точка и прямая лежат в плоскости, построенная прямая лежит в ней же.'],
+ parallel:['Сечение параллельных плоскостей','Если две параллельные плоскости пересечены третьей, то прямые их пересечения параллельны. Здесь третья плоскость — α.'],
+ skew:['Скрещивающиеся прямые','Прямые скрещиваются, если они не лежат в одной плоскости. Отсутствия общей грани самого по себе недостаточно.'],
+ finish:['Замкнутый контур','Сечение выпуклого многогранника образуют отрезки на его гранях. Перечисляй вершины по контуру, без диагоналей и вспомогательных точек.']
+};
+const tasks=[];
+function make(title,given,prim,poly,initials='MNP',isT=false){
+ const xyz={...(isT?tetra:V)},faces={...(isT?fTet:fCube)},edges=[];
+ Object.values(faces).forEach(f=>{const set=split(f);set.forEach((a,i)=>{const b=set[(i+1)%set.length];if(!edges.includes(a+b)&&!edges.includes(b+a))edges.push(a+b)})});
+ for(const [name,[edge,q]] of Object.entries(prim)){
+ const [a,b]=split(edge);xyz[name]=mix(xyz[a],xyz[b],q);
+ }
+ const steps=[],face=k=>k==='alpha'?'α':k==='aux'?'β':'('+faces[k]+')';
+ const task={title,given,xyz,faces,edges,steps,poly:split(poly),initial:Object.keys(xyz),initials,isT};
+ tasks.push(task);
+ function add(o){
+  o.plane=o.r==='skew'?'':face(o.f);o.why=rules[o.r][0];o.lines=o.lines||[];o.newPts=o.newPts||[];steps.push(o)
+ }
+ function intro(type='three'){
+  const q=split(initials);
+  const msg=type==='point'?'Каким следствием обосновать задание α прямой AB и точкой P?':'Почему три отмеченные точки задают единственную плоскость α?';
+  const rec=type==='point'?'Точка P не лежит на AB. Прямая AB и точка P задают α = (ABP).':'Точки '+q.join(', ')+' не лежат на одной прямой и задают α = ('+initials+').';
+  add({f:'alpha',r:type,label:msg,record:rec,quiz:true,alts:type==='point'?['skew','parallel']:['meet','parallel'],hint:type==='point'?'Дана целая прямая и ещё одна точка. Проверь, принадлежит ли она этой прямой.':'Проверь, можно ли провести одну прямую через все три точки.'})
+ }
+ function link(f,s,r='two',extra=''){
+  const [a,b]=split(s);
+  add({f,r,label:'Проведи сторону '+s+'.',act:'points',target:s,
+   recType:'side',record:'Отрезок '+s+' — пересечение плоскости α и грани '+faces[f]+'. '+(extra||'Обе точки '+a+' и '+b+' принадлежат этой грани и плоскости α.'),
+   lines:[[s,'side']],hint:'Найди грань, которая содержит одновременно '+a+' и '+b+'. Сторона сечения не может проходить через внутренность многогранника.',
+   alts:r==='two'?['parallel','skew']:['project','point']})
+ }
+ function extend(f,source,edge,p){
+  const [a,b]=split(source),[c,d]=split(edge);
+  xyz[p]=intersect(xyz[a],xyz[b],xyz[c],xyz[d]);
+  add({f,r:'extend',label:'Продолжи '+source+' до прямой '+edge+'.',act:'edge',target:edge,newPts:[p],lines:[[source+p,'ext'],[edge+p,'ext']],
+    record:p+' = '+source+' ∩ '+edge+'. Точка '+p+' лежит на продолжении '+source+', поэтому принадлежит α. Это вспомогательная точка вне грани.',
+    hint:'Ищи плоскость, где лежат обе прямые. Пересекаются их продолжения, а не сами отрезки.',alts:['skew','parallel']})
+ }
+ function linecut(f,s,edge,p,start){
+  const [a,b]=split(s),[c,d]=split(edge);xyz[p]=intersect(xyz[a],xyz[b],xyz[c],xyz[d]);
+  add({f,r:'common',label:'Проведи прямую '+s+'. Найди второе ребро, которое она пересечёт на этой грани, если первая точка — '+start+'.',
+    act:'edge',target:edge,newPts:[p],lines:[[s,'helper'],[start+p,'side']],record:p+' = '+s+' ∩ '+edge+'. Прямая '+s+' — пересечение α и '+face(f)+'. На грани остаётся отрезок '+start+p+'.',
+    hint:'Мысленно проведи прямую '+s+' в обе стороны. Выбери ребро, где она пересекает границу грани ещё раз.',alts:['skew','parallel']})
+ }
+ function parallel(f,start,ref,edge,p,refFace,opts){
+  const [a,b]=split(ref),[c,d]=split(edge);
+  xyz[p]=intersect(xyz[start],plus(xyz[start],sub(xyz[b],xyz[a])),xyz[c],xyz[d]);
+  add({f,r:'parallel',label:'Через '+start+' построй сторону на грани, противоположной '+faces[refFace]+'.',act:'edge',target:edge,refs:opts,ref,newPts:[p],lines:[[start+p,'side']],
+    record:face(refFace)+' ∥ '+face(f)+'. Плоскость α пересекает их по параллельным прямым. '+start+p+' ∥ '+ref+', '+p+' ∈ '+edge+'.',
+    hint:'Найди на противоположной грани уже построенную сторону. Перенеси её направление в выбранную плоскость через '+start+'.',alts:['skew','point']})
+ }
+ function close(){
+  add({f:'alpha',r:'finish',quiz:true,loop:true,label:'Обойди сечение по контуру. Выбери каждую его вершину один раз.',target:poly,
+    record:'Сечение — '+({3:'треугольник',4:'четырёхугольник',5:'пятиугольник',6:'шестиугольник'}[task.poly.length])+' '+poly+'.',
+    hint:'Начни с любой вершины и двигайся по бирюзовым сторонам без пропусков. Вспомогательные точки в ответ не входят.'});
+  return task;
+ }
+ return {task,xyz,faces,face,add,intro,link,extend,linecut,parallel,close}
+}
+{
+ const b=make('Отсекаем вершину','В тетраэдре SABC точки M, N и P — середины рёбер SA, SB и SC. Построй сечение плоскостью MNP.',{M:['SA',.5],N:['SB',.5],P:['SC',.5]},'MNP','MNP',true);
+ b.intro();b.link('ab','MN');b.link('bc','NP','common');b.link('ac','PM');b.close();
+}
+{
+ const b=make('Через ребро и точку','В тетраэдре SABC точка P делит ребро SC в отношении SP ∶ PC = 2 ∶ 1. Построй сечение плоскостью, проходящей через AB и P.',{P:['SC',2/3]},'ABP','ABP',true);
+ b.intro('point');b.link('ab','AB','two','Ребро AB лежит в α целиком. Мы отмечаем его со стороны грани SAB.');
+ b.task.steps[1].label='Отметь ребро AB со стороны боковой грани, содержащей вершину S.';
+ b.task.steps[1].hint='Ребро общее для двух граней. Выбери ту из них, которая проходит через вершину S.';
+ b.link('bc','BP','common');b.link('ac','PA');b.close();
+}
+{
+ const b=make('За пределами грани','В тетраэдре SABC точки M, N и P лежат на AB, AC и SB. Даны AM ∶ MB = 1 ∶ 2, AN ∶ NC = 2 ∶ 1 и SP ∶ PB = 1 ∶ 2. Построй сечение плоскостью MNP.',{M:['AB',1/3],N:['AC',2/3],P:['SB',1/3]},'MNQP','MNP',true);
+ b.intro();b.link('base','MN');b.link('ab','MP');b.extend('base','MN','BC','T');b.linecut('bc','PT','SC','Q','P');b.link('ac','QN');b.close();
+}
+{
+ const b=make('Две пары параллельных сторон','Точки M, N и P лежат на AA₁, BB₁ и CC₁ соответственно. AM = ¼ AA₁, BN = ½ BB₁, CP = ¾ CC₁. Построй сечение плоскостью MNP.',{M:['AA₁',.25],N:['BB₁',.5],P:['CC₁',.75]},'MNPQ');
+ b.intro();b.link('front','MN');b.link('right','NP');b.parallel('back','P','MN','DD₁','Q','front',['NP','MN','BB₁']);b.link('left','QM','common','Проверка по параллельным граням даёт QM ∥ NP.');b.close();
+}
+{
+ const b=make('След и параллельная прямая','Точки M и P — середины AB и CC₁, точка N лежит на BC, BN = ¼ BC. Построй сечение плоскостью MNP.',{M:['AB',.5],N:['BC',.25],P:['CC₁',.5]},'MNPQK');
+ b.intro();b.link('base','MN');b.link('right','NP');b.extend('base','MN','AD','T');
+ b.parallel('left','T','NP','AA₁','K','right',['MN','NP','BC']);
+ const s=b.task.steps.at(-1);s.label='В плоскости грани, противоположной BCC₁B₁, проведи через T прямую сечения. Найди ближайшее к T ребро, которое она встретит.';
+ s.record='(ADD₁A₁) ∥ (BCC₁B₁). Через T проводим прямую, параллельную NP. K — её пересечение с AA₁. Из всего отрезка TK только точка K принадлежит грани.';
+ s.lines=[['TK','helper']];b.link('front','KM');b.parallel('back','P','KM','DD₁','Q','front',['NP','MN','KM']);b.link('left','QK','two','Точки T, K и Q лежат на одной прямой.');b.close();
+}
+{
+ const b=make('Шесть граней','M, N и P — середины рёбер AB, BC и C₁D₁. Построй сечение плоскостью MNP. Начни с нижнего основания.',{M:['AB',.5],N:['BC',.5],P:['C₁D₁',.5]},'MNRPQK');
+ b.intro();b.link('base','MN');b.extend('base','MN','CD','T');b.linecut('back','PT','CC₁','R','P');
+ b.parallel('top','P','MN','A₁D₁','Q','base',['PR','BC','MN']);b.link('right','NR');
+ b.parallel('left','Q','NR','AA₁','K','right',['NR','PR','MN']);b.link('front','KM','common','Проверка по параллельным граням даёт KM ∥ RP.');b.close();
+}
+function skewTask(title,given,prim,config){
+ const {side,base,opp,join,end,last,edge,axis,foot,corner,a,b,c,baseVertex}=config;
+ const B=make(title,given,prim,'MKNLPQ'),{task,face,xyz}=B;
+ B.intro();
+ B.add({f:'alpha',r:'skew',label:'Как расположены прямые, на которых лежат три отмеченных ребра? Сравни каждую пару.',quiz:true,alts:['meet','project'],
+    theoryLabels:{skew:'Попарно скрещиваются',meet:'Каждая пара пересекается',project:'Все три параллельны'},hint:'Для каждой пары проверь два признака. Направления разные, и общих точек нет даже на продолжениях.',
+    record:'Для каждой пары рёбер можно найти две противоположные грани, содержащие по одному ребру из пары. Прямые, содержащие эти рёбра, не пересекаются и не параллельны. Значит, они скрещиваются.'});
+ const v=split(axis), footends=split(foot),guide=({'CC₁':'AA₁','DD₁':'BB₁',BC:'AD'})[axis];
+ xyz.H=intersect(xyz.P,plus(xyz.P,sub(xyz[v[1]],xyz[v[0]])),xyz[footends[0]],xyz[footends[1]]);
+ B.add({f:side,r:'project',label:'Спроецируй P в плоскость '+face(base)+' вдоль '+axis+'. Выбери ребро, на котором появится H.',act:'edge',target:foot,lines:[['PH','helper']],newPts:['H'],
+   record:axis+' ∥ '+guide+'. В плоскости '+face(side)+' через P проводим PH ∥ '+guide+'. Получаем H ∈ '+foot+'. Это проекция P на '+face(base)+' вдоль '+axis+'.',
+   hint:'Мысленно проведи через P параллель к '+axis+'. Ищи грань, где эта прямая встретит '+face(base)+'.',alts:['parallel','skew']});
+ task.beta={from:3,name:'β = ('+axis+'P)',desc:'Прямая '+axis+' и точка P вне неё. Плоскость содержит PH, так как PH ∥ '+axis+'.',pts:[v[0],v[1],'P','H'],corner};
+ B.add({f:'aux',r:'point',label:'Введи вспомогательную плоскость β через прямую '+axis+' и точку P. Проведи в ней прямую NP.',
+   act:'points',target:'NP',lines:[['NP','helper']],record:'β задана прямой '+axis+' и точкой P вне неё. N ∈ '+axis+', значит NP лежит и в β, и в α. PH также лежит в β.',
+   hint:'Точки N и P не принадлежат одной грани. Нам нужна плоскость, содержащая обе параллельные прямые '+axis+' и PH.',alts:['skew','parallel']});
+ if(axis==='DD₁'){
+  const intro=task.steps.at(-1);
+  intro.r='meet';intro.why=rules.meet[0];intro.label='Каким следствием можно задать β прямыми NP и DD₁, пересекающимися в N? Проведи в этой плоскости NP.';
+  intro.record='NP и DD₁ пересекаются в N, поэтому задают β. Прямая NP лежит и в α. В β лежит PH, так как PH проходит через P параллельно DD₁.';
+ }
+ xyz.T=intersect(xyz.N,xyz.P,xyz[corner],xyz.H);
+ B.add({f:'aux',r:'common',label:'Проведи прямую '+corner+'H и пересечи её с NP. В какой плоскости лежат обе эти прямые?',
+   act:'points',target:corner+'H',lines:[['NP'+'T','ext'],[corner+'H'+'T','ext'],[corner+'H','helper']],newPts:['T'],
+   record:'β ∩ '+face(base)+' = '+corner+'H. В β получаем T = NP ∩ '+corner+'H. Из T ∈ NP следует T ∈ α, а из T ∈ '+corner+'H следует T ∈ '+face(base)+'.',
+   hint:'Точки '+corner+' и H общие для β и '+face(base)+'. Прямая NP находится в β, но не в '+face(base)+'.',alts:['skew','parallel']});
+ B.linecut(base,'MT',a,'K','M');B.link(join,'KN');
+ B.parallel(opp,'P','MK',b,'L',base,['KN','MK','NP']);B.link(end,'NL');
+ B.parallel(side,'P','KN',c,'Q',join,['NL','MK','KN']);B.link(last,'QM','common','Для проверки сравни QM с NL. Эти стороны параллельны.');
+ B.close();
+}
+skewTask('Три скрещивающихся ребра','M ∈ AB, N ∈ CC₁, P ∈ A₁D₁. AM = ⅓ AB, CN = ⅓ CC₁, A₁P = ⅔ A₁D₁. Построй сечение плоскостью MNP. Начни с проекции на основание ABCD.',{M:['AB',1/3],N:['CC₁',1/3],P:['A₁D₁',2/3]},
+ {side:'left',base:'base',opp:'top',join:'right',end:'back',last:'front',axis:'CC₁',foot:'AD',corner:'C',a:'BC',b:'C₁D₁',c:'AA₁'});
+skewTask('След за другой гранью','M — середина AB. N ∈ DD₁, DN = ¼ DD₁. P ∈ B₁C₁, B₁P = ¼ B₁C₁. Построй сечение плоскостью MNP. Используй проекцию на ABCD.',{M:['AB',.5],N:['DD₁',.25],P:['B₁C₁',.25]},
+ {side:'right',base:'base',opp:'top',join:'left',end:'back',last:'front',axis:'DD₁',foot:'BC',corner:'D',a:'AD',b:'C₁D₁',c:'BB₁'});
+skewTask('Проекция на переднюю грань','M ∈ A₁B₁, A₁M = ¾ A₁B₁. N ∈ BC, BN = ¼ BC. P — середина DD₁. Построй сечение плоскостью MNP. Первый след проведи в плоскости ABB₁A₁.',{M:['A₁B₁',.75],N:['BC',.25],P:['DD₁',.5]},
+ {side:'left',base:'front',opp:'back',join:'right',end:'base',last:'top',axis:'BC',foot:'AA₁',corner:'B',a:'BB₁',b:'CD',c:'A₁D₁'});
+function drawing(i,k,plane='',angle=0,selected=[],mode='',quiet=false){
+ const t=tasks[i],p=t.xyz,done=t.steps.slice(0,k),visible=[...t.initial,...done.flatMap(s=>s.newPts)],faces=t.faces;
+ const toRad=Math.PI/180,az=(angle+[45,45,57,34,34,34,34,-34,-39][i])*toRad,elev=(t.isT?29:24)*toRad,co=Math.cos(az),si=Math.sin(az);
+ const left=[co,si,0],up=[si*Math.sin(elev),-co*Math.sin(elev),-Math.cos(elev)],viewer=[si*Math.cos(elev),-co*Math.cos(elev),Math.sin(elev)];
+ const raw=Object.fromEntries(Object.entries(p).map(([a,x])=>[a,[dot(x,left),dot(x,up)]]));
+ const range=d=>[Math.min(...visible.map(a=>raw[a][d])),Math.max(...visible.map(a=>raw[a][d]))];
+ const [x0,x1]=range(0),[y0,y1]=range(1),scale=Math.min(452/(x1-x0),328/(y1-y0));
+ const P=Object.fromEntries(Object.entries(raw).map(([a,[x,y]])=>[a,[270+(x-(x1+x0)/2)*scale,206+(y-(y1+y0)/2)*scale]]));
+ const centroid=t.isT?[.46,.335,.25]:[.5,.5,.5];
+ const seen=f=>{const [a,b,c]=split(f).map(a=>p[a]),n=cross(sub(b,a),sub(c,a));return dot(n,sub(a,centroid))*dot(n,viewer)>0};
+ const on=(f,s)=>split(s).every(a=>split(f).includes(a));
+ const poly=(arr,c,opacity,stroke='none')=>'<polygon points="'+arr.map(a=>P[a].join(',')).join(' ')+'" fill="'+c+'" fill-opacity="'+opacity+'" stroke="'+stroke+'" stroke-width="1.6" stroke-linejoin="round"/>';
+ const line=(a,b,c,size,dashes='',extra='')=>'<path d="M'+P[a].join(' ')+'L'+P[b].join(' ')+'" stroke="'+c+'" stroke-width="'+size+'" stroke-linecap="round" '+(dashes?'stroke-dasharray="'+dashes+'"':'')+' '+extra+'/>';
+ const circle=(a,r,c,b='none',w=1)=>'<circle cx="'+P[a][0]+'" cy="'+P[a][1]+'" r="'+r+'" fill="'+c+'" stroke="'+b+'" stroke-width="'+w+'"/>';
+ const base=Object.values(faces).filter(seen).map((f,j)=>poly(split(f),['#dae8f0','#dce8ec','#bdd5e1'][j%3],.3)).join('');
+ const high=faces[plane]?poly(split(faces[plane]),'#f2a93d',.21,'#c88027'):plane==='aux'&&t.beta?poly(t.beta.pts,'#e6a023',.22,'#c88027'):'';
+ let ink='',hit='',marks='',labels='',seg=[];
+ const lines=done.flatMap(s=>s.lines);
+ function pen(a,b,c,w,d){ink+=line(a,b,c,w,d);seg.push([P[a],P[b]])}
+ for(const s of t.edges){
+  const [a,b]=split(s),front=Object.values(faces).some(f=>on(f,s)&&seen(f));
+  pen(a,b,front?'#334f63':'#869aa9',front?2.3:1.8,front?'':'7 6');
+  if(mode==='edge')hit+='<g class="touch" data-edge="'+s+'">'+line(a,b,'transparent',17)+line(a,b,'transparent',5,'','class="hot"')+'</g>';
+ }
+ for(const [s,sty] of lines)if(sty!=='side'){
+  const [a,b,z]=split(s);
+  if(sty==='ext'){
+    const near=length3(sub(p[a],p[z]))<length3(sub(p[b],p[z]))?a:b;
+    pen(near,z,'#9a5817',2.35,'7 5')
+  }else pen(a,b,'#ae6319',2.55,'6 4');
+ }
+ for(const [s,sty] of lines)if(sty==='side'){
+  const [a,b]=split(s);pen(a,b,'#fff',6.1);pen(a,b,'#007a6c',4.1)
+ }
+ const filled=t.poly.every(v=>visible.includes(v))&&lines.filter(x=>x[1]==='side').length===t.poly.length?poly(t.poly,'#16aa92',.18):'';
+ const bound=t.isT?tetra:V,known=split(t.initials);
+ // Place each label away from the points, the drawn lines and earlier labels.
+ let boxes=[];
+ function dline(x,y,[[u,v],[a,b]]){
+  const k=Math.max(0,Math.min(1,((x-u)*(a-u)+(y-v)*(b-v))/((a-u)**2+(b-v)**2||1)));return Math.hypot(x-u-(a-u)*k,y-v-(b-v)*k);
+ }
+ for(const a of visible.slice().reverse()){
+  const given=known.includes(a),corner=Object.hasOwn(bound,a),aux=a==='H'||a==='T';
+  const color=given?'#224caa':aux?'#924a09':corner?'#193750':'#00645d';
+  const [x,y]=P[a],sel=selected.includes(a),small=a.includes('₁')?1:0;
+  let best=Infinity,xy;
+  for(const r of [22,30,39])for(let j=0;j<20;j++){
+   const u=x+r*Math.cos(j*.1*Math.PI),v=y+r*Math.sin(j*.1*Math.PI),w=small?14:10;
+   let cost=r*.26-(Math.hypot(u-270,v-206)-Math.hypot(x-270,y-206))*.07;
+   if(u<16||u>524||v<14||v>398)cost+=2000;
+   for(const q of visible){const [u1,v1]=P[q];cost+=Math.max(0,w+9-Math.hypot(u-u1,v-v1))*18}
+   for(const [u1,v1,w1] of boxes)if(Math.abs(u-u1)<w+w1+2&&Math.abs(v-v1)<22)cost+=500;
+   for(const line1 of seg)cost+=Math.max(0,11-dline(u,v,line1))*3;
+   if(cost<best){best=cost;xy=[u,v,w]}
+  }
+  const [u,v]=xy;boxes.push(xy);
+  if(Math.hypot(u-x,v-y)>34)marks+='<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="#869aa9" stroke-width=".9"/>';
+  if(sel)marks+=circle(a,11,'#fbcb6a','#b46100',2);
+  marks+=circle(a,corner&&!given?3.3:6.4,color,'#fff',1.6);
+  labels+='<text x="'+u+'" y="'+(v+6.5)+'" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="21" font-weight="bold" stroke="white" stroke-linejoin="round" paint-order="stroke" stroke-width="4.2" fill="'+color+'">'+a+'</text>';
+  if(mode==='points')hit+='<g class="touch" data-point="'+a+'">'+circle(a,14,'transparent')+'<circle cx="'+u+'" cy="'+v+'" r="12" fill="transparent"/></g>';
+ }
+ return '<svg viewBox="0 0 540 412" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(t.isT?'Тетраэдр SABC':'Параллелепипед ABCDA₁B₁C₁D₁')+'. Построено шагов '+k+'">'+base+high+filled+ink+marks+labels+(quiet?'':hit)+'</svg>';
+}
+function reportFigure(i){return drawing(i,progress[i].k,'',0,[],'',true)}
+// A report is a local snapshot. Sending only opens the system share sheet.
+function showReport(){
+  const dlg=document.getElementById('report');
+  if(!dlg||dlg.open)return;
+  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const when=new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const rows=tasks.map((t,i)=>{
+    const p=progress[i]||{}, n=t.steps.length;
+    const k=Math.min(n,Math.max(0,Math.floor(+p.k||0)));
+    const err=(p.errors||[]).filter(e=>e&&Number.isInteger(e.step)&&e.step>=0&&e.step<n);
+    const hints=[...new Set((p.hints||[]).filter(j=>Number.isInteger(j)&&j>=0&&j<n))].sort((a,b)=>a-b);
+    const active=!!(k||err.length||hints.length), done=k===n;
+    const status=done?'Готово':active?'В работе':'Не начато';
+    const attempts=new Map();
+    for(const e of err){
+      const kind=e.kind||'Выбор', choice=String(e.choice??'').trim();
+      const key=JSON.stringify([e.step,kind,choice]);
+      if(!attempts.has(key)) attempts.set(key,{step:e.step,kind,choice,reps:0});
+      attempts.get(key).reps++;
+    }
+    const mistakes=[...attempts.values()].map(e=>'Шаг '+(e.step+1)+' · '+e.kind+(e.choice?' — «'+e.choice+'»':'')+(e.reps>1?' × '+e.reps:'')+(e.step<k?' (исправлено)':''));
+    const steps=t.steps.slice(0,k).map((s,j)=>{
+      const plane=s.plane?('Плоскость '+s.plane):'';
+      const record=s.record||s.label||'';
+      return (j+1)+'. '+[plane,record,s.why].filter(Boolean).join(' · ');
+    });
+    const help=hints.length?'Шаги с подсказкой — '+hints.map(j=>j+1).join(', '):'';
+    const answer=done&&Array.isArray(t.poly)&&t.poly.length?'Порядок обхода ученика — '+(p.journal?.[n-1]||t.poly.join('')):'';
+    return {i,n,k,active,done,status,err,hints,mistakes,steps,help,answer,title:(i+1)+'. '+t.title,
+      given:done&&t.given?t.given:'',next:active&&!done?'Остановился на шаге '+(k+1):''};
+  });
+  const sum=f=>rows.reduce((s,r)=>s+f(r),0);
+  const complete=sum(r=>Number(r.done)), count=sum(r=>r.k), total=sum(r=>r.n);
+  const errors=sum(r=>r.err.length), hints=sum(r=>r.hints.length);
+  const summary='Задачи '+complete+'/'+rows.length+' · Шаги '+count+'/'+total+' · Ошибки '+errors+' · Шаги с подсказкой '+hints;
+  const kinds=new Map();
+  for(const r of rows) for(const e of r.err) kinds.set(e.kind||'Выбор',(kinds.get(e.kind||'Выбор')||0)+1);
+  const review=kinds.size?'Ошибки по видам — '+[...kinds].map(([k,v])=>k+' × '+v).join(', '):'';
+  const perTask=r=>r.title+' — '+r.status.toLowerCase()+' ('+r.k+'/'+r.n+')';
+  const started=rows.filter(r=>r.active);
+  const later=rows.filter(r=>!r.active).map(r=>r.i+1);
+  const unstarted=later.length?'Не начаты задания № '+later.join(', '):'';
+  if(!document.getElementById("vr-styles")){
+    // Scope the print styles to this component and its transient print copy.
+    const sheet=document.createElement('style');sheet.id='vr-styles';
+    sheet.textContent=`
+#report{background:#fff;color:#172e43;border:0;border-radius:18px;padding:0;width:min(840px,96vw);max-height:93vh;max-height:93dvh;max-width:96vw;margin:auto;overflow:auto;overscroll-behavior:contain;box-shadow:0 12px 65px #172e4336;font:16px/1.45 "Segoe UI",Arial,sans-serif}
+#report::backdrop{background:#102c437a}
+#report .vr-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;padding:14px 20px;border-bottom:1px solid #d9e3e5;position:sticky;top:0;z-index:3}
+#report .vr-hd strong{font-size:1.2em;font-weight:750}
+#report .vr-shell{padding:16px 20px 24px}
+#report .vr-shell p,#report .vr-hd p{margin:0}
+#report .vr-tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#report button,#report input,#report textarea{box-sizing:border-box;font:inherit;max-width:100%;color:#172e43;border-radius:9px;border:1px solid #a9bcc6;padding:8px 12px;background:#fff}
+#report button{font-size:.92em;font-weight:650;cursor:pointer;min-height:41px}
+#report button:hover{border-color:#006b62;background:#eaf6f4}
+#report button[data-vr="share"]{background:#006b62;color:white;border-color:#006b62}
+#report :is(button,input,textarea):focus-visible{outline:3px solid #3676d4;outline-offset:2px}
+#report .vr-who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#report input{width:190px;min-width:0}
+#report .vr-info{font-size:.91em;color:#435e70}
+#report .vr-note:not(:empty){padding:9px 12px;background:#fff4e4;color:#774317;margin:8px 0;border-radius:9px}
+#report textarea{width:100%;display:block;min-height:128px;resize:vertical;margin:8px 0 0;font-size:.92em;line-height:1.4}
+#report details{margin:10px 0}
+#report summary{color:#006b62;font-weight:650;cursor:pointer}
+.vr-content{font:15px/1.46 "Segoe UI",Arial,sans-serif;color:#172e43;overflow-wrap:anywhere}
+.vr-content .vr-intro{padding:12px 14px;background:#ebf5f3;border-radius:10px}
+.vr-content .vr-intro strong{display:block;color:#006b62}
+.vr-content .vr-row{display:flow-root;border-top:1px solid #ccdade;margin-top:15px;padding-top:12px}
+.vr-content .vr-row h3{font:700 17px/1.25 "Segoe UI",Arial,sans-serif;color:#172e43;margin:0 0 5px}
+.vr-content .vr-meta{font-weight:650;color:#006b62;margin-bottom:6px}
+.vr-content .vr-group{font-weight:680;margin-top:8px}
+.vr-content .vr-wrong{color:#90470e}
+.vr-content .vr-line{padding:3px 0;break-inside:avoid}
+.vr-content .vr-picture{pointer-events:none;float:right;width:36%;max-width:250px;margin:4px 0 6px 12px;break-inside:avoid}
+.vr-content .vr-picture svg{display:block;width:100%;height:auto;max-height:208px}
+#vr-paper{display:none}
+@media(max-width:530px){#report .vr-shell,#report .vr-hd{padding:12px}#report .vr-tools button{flex:1 1 43%}#report .vr-picture{float:none;width:94%;margin:6px auto}}
+@media print{
+  @page{size:A4;margin:10mm}
+  body.vr-print> :not(#vr-paper),body.vr-print #report,body.vr-print #report::backdrop{display:none!important}
+  body.vr-print,html:has(body.vr-print){display:block!important;overflow:visible!important;height:auto!important;max-height:none!important;min-height:0!important;padding:0!important;margin:0!important;background:white!important}
+  body.vr-print #vr-paper{display:block!important;font-size:10pt;line-height:1.34;width:auto!important;padding:4mm}
+  #vr-paper .vr-intro{padding:2mm 0;background:none}
+  #vr-paper .vr-row{display:inline-block;width:100%;vertical-align:top;margin-top:3mm;padding-top:2mm;break-inside:avoid-page;page-break-inside:avoid}
+  #vr-paper .vr-picture{width:32%;max-width:58mm;margin:0 0 2mm 3mm}
+  #vr-paper .vr-picture svg{max-height:48mm}
+  #vr-paper .vr-title{font-weight:bold;font-size:14pt}
+  #vr-paper .vr-row h3{font-size:11pt}
+  #vr-paper .vr-line{padding:1pt 0}
+  #vr-paper .vr-group,#vr-paper h3{break-after:avoid}
+}`;
+    document.head.append(sheet);
+  }
+  const render=(r,prefix)=>{
+    let fig='';
+    if(r.active&&typeof reportFigure==='function'){
+      const svg=String(reportFigure(r.i)||'');
+      const uid=prefix+r.i+'-';
+      const names=new Map(Array.from(svg.matchAll(/\bid=["']([^"']+)["']/g),m=>[m[1],uid+m[1]]));
+      const renamed=svg.replace(/(\bid=["']|url\(#|href=["']#)([^"'\s)]+)(?=["')])/g,(m,token,id)=>names.has(id)?token+names.get(id):m);
+      if(renamed)fig='<div class="vr-picture" inert>'+renamed+'</div>';
+    }
+    const line=s=>'<div class="vr-line">'+safe(s)+'</div>';
+    return '<div class="vr-row"><h3>'+safe(r.title)+'</h3>'+
+      '<div class="vr-meta">'+r.status+' · Шаги '+r.k+'/'+r.n+' · Ошибки '+r.err.length+' · Подсказки '+r.hints.length+'</div>'+fig+
+      (r.given?line(r.given):'')+(r.next?line(r.next):'')+
+      (r.steps.length?'<div class="vr-group">Построения и обоснования</div>'+r.steps.map(line).join(''):'')+
+      (r.answer?'<div class="vr-group">'+safe(r.answer)+'</div>':'')+
+      (r.mistakes.length?'<div class="vr-group vr-wrong">Ошибочные ответы</div>'+r.mistakes.map(line).join(''):'')+
+      (r.help?line(r.help):'')+'</div>';
+  };
+  const reportHtml=prefix=>'<div class="vr-intro"><strong>'+safe(summary)+'</strong>'+
+    (review?'<div>'+safe(review)+'</div>':'')+(unstarted?'<div>'+unstarted+'</div>':'')+'</div>'+
+    started.map(r=>render(r,prefix)).join('');
+  dlg.setAttribute('aria-label','Отчёт учителю');
+  dlg.innerHTML=`<div class="vr-hd"><strong>Отчёт учителю</strong><button type="button" data-vr="close">Закрыть</button></div>
+    <div class="vr-shell"><label class="vr-who">Ученик <input maxlength="48" autocomplete="off" placeholder="Имя для отчёта"><span class="vr-info">${safe(when)}</span></label>
+    <div class="vr-tools"><button type="button" data-vr="share">Отправить</button><button type="button" data-vr="copy">Скопировать</button><button type="button" data-vr="file">Скачать .txt</button><button type="button" data-vr="print">Печать / PDF</button></div>
+    <p class="vr-info">Впиши своё имя в поле выше. Для короткого отчёта выбери мессенджер и чат учителя или скопируй текст. Для полного отчёта с чертежами сохрани PDF и прикрепи его к сообщению. Файл .txt содержит все записи без чертежей.</p>
+    <div role="status" class="vr-note" aria-live="polite"></div><details><summary>Короткий отчёт для сообщения</summary><textarea readonly aria-label="Текст для сообщения"></textarea></details>
+    <div class="vr-content">${reportHtml('view')}</div></div>`;
+  const who=dlg.querySelector('input'),note=dlg.querySelector('.vr-note'),box=dlg.querySelector('textarea');
+  const name=()=>who.value.trim()||'Ученик';
+  const caption=()=>name()+' · Сечения многогранников · '+when;
+  function fullText(){
+    return [caption(),summary,review,unstarted,...started.map(r=>['',perTask(r),r.given,r.next,...r.steps,r.answer,
+      r.mistakes.length?'Ошибочные ответы':'',...r.mistakes,r.help].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n');
+  }
+  function brief(){
+    const one=r=>{
+      const misses=r.err.map(e=>(e.step+1)+' ('+e.kind+')');
+      return [perTask(r),r.answer,misses.length?'Ошибки на шагах '+[...new Set(misses)].join(', '):'',r.help].filter(Boolean).join('. ');
+    };
+    const text=[caption(),summary,review,unstarted,...started.map(one)].filter(Boolean).join('\n');
+    return text.length<=1900?text:[caption(),summary,review,unstarted,...started.map(r=>perTask(r)+' · ошибок '+r.err.length+' · подсказок '+r.hints.length)].filter(Boolean).join('\n');
+  }
+  box.value=brief();
+  who.oninput=()=>{box.value=brief();note.textContent=''};
+  function manual(msg){
+    note.textContent=msg;
+    dlg.querySelector('details').open=true;
+    box.focus();box.select();box.setSelectionRange(0,box.value.length);
+  }
+  const cleanup=()=>{
+    document.getElementById('vr-paper')?.remove();
+    document.body.classList.remove('vr-print');
+    window.removeEventListener('afterprint',cleanup);
+  };
+  dlg.onclose=()=>{cleanup();dlg.innerHTML='';dlg.onclick=null;dlg.onclose=null};
+  dlg.onclick=async event=>{
+    const op=event.target.closest('[data-vr]')?.dataset.vr;
+    if(!op)return;
+    note.textContent='';
+    const text=brief();
+    if(op==='close'){dlg.close();return}
+    if(op==='share'){
+      if(typeof navigator.share!=='function'){
+        manual('В этом браузере нельзя открыть меню отправки. Скопируй выделенный текст и отправь его учителю в чате.');
+        return;
+      }
+      try{
+        await navigator.share({title:'Сечения · Отчёт учителю',text});
+        note.textContent='Проверь в чате, что сообщение отправлено. Тренажёр не получает уведомлений о доставке.';
+      }catch(e){
+        if(e.name==='AbortError')note.textContent='Выбор приложения отменён. Можно скопировать отчёт.';
+        else manual('Меню отправки не открылось. Скопируй выделенный текст и вставь его в чат учителя.');
+      }
+    }else if(op==='copy'){
+      try{await navigator.clipboard.writeText(text);note.textContent='Короткий отчёт скопирован. Вставь его в чат учителя и отправь.'}
+      catch{manual('Скопируй выделенный текст вручную и вставь его в чат учителя. На компьютере нажми Ctrl+C или ⌘C.')}
+    }else if(op==='file'){
+      const link=document.createElement('a');
+      const url=URL.createObjectURL(new Blob(['\uFEFF',fullText()],{type:'text/plain;charset=utf-8'}));
+      link.href=url;link.download='Secheniya_otchet.txt';
+      dlg.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+      note.textContent='Прикрепи скачанный файл Secheniya_otchet.txt к сообщению учителю.';
+    }else if(op==='print'){
+      cleanup();
+      const paper=document.createElement('div');
+      paper.id='vr-paper';paper.className='vr-content';
+      paper.innerHTML='<div class="vr-title">'+safe(caption())+'</div>'+reportHtml('print');
+      document.body.append(paper);document.body.classList.add('vr-print');
+      window.addEventListener('afterprint',cleanup,{once:true});
+      try{window.print()}catch{cleanup();note.textContent='Печать недоступна. Скачай полный текст отчёта.'}
+    }
+  };
+  dlg.showModal();dlg.scrollTop=0;
+}
+const get=id=>document.getElementById(id);
+const clean=x=>String(x).replace(/[&<>"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+const KEY='mathexam.sech.independent.26.v1';
+function blank(){return {k:0,errors:[],hints:[],journal:[],phase:0,picks:[],history:0}}
+let progress=tasks.map(blank),idx=0,angle=0,peek='',tip=false,review=false,storage=true;
+const groups=['Аксиомы и следствия','Параллельные грани','Скрещивающиеся рёбра'];
+const path=i=>{let t=tasks[i],s=t.steps[progress[i].k];return !s?[]:s.loop?['loop']:s.quiz?['rule']:['face','rule',...(s.ref?['ref']:[]),s.act]};
+try{
+ const old=JSON.parse(localStorage.getItem(KEY));
+ if(old&&Number.isInteger(old.idx)&&tasks[old.idx]&&old.progress?.length===tasks.length&&old.progress.every((a,j)=>a&&Number.isInteger(a.k)&&a.k>=0&&a.k<=tasks[j].steps.length&&['errors','hints','journal','picks'].every(k=>Array.isArray(a[k]))&&a.errors.every(e=>e&&Number.isInteger(e.step))&&a.picks.every(v=>Object.hasOwn(tasks[j].xyz,v)))){
+  progress=old.progress;idx=old.idx;
+  progress.forEach((a,i)=>{if(!Number.isInteger(a.phase)||!path(i)[a.phase]){a.phase=0;a.picks=[]}});
+ }
+}catch{storage=false}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify({idx,progress}));storage=true}catch{storage=false}
+ get('saved').textContent=storage?'Автосохранение в этом браузере':'Сохранение недоступно. Скачай отчёт до закрытия.';
+}
+const opposite=(s)=>split(s).reverse().join(''),sameEdge=(s,c)=>s===c||s===opposite(c);
+const labelFace=(t,f)=>f==='aux'?'β':f==='alpha'?'α':'('+t.faces[f]+')';
+const ready=(i)=>progress[i].k===tasks[i].steps.length;
+function go(i){
+ if(!tasks[i])return;
+ idx=i;angle=0;peek='';tip=false;review=false;get('notes').open=false;render();
+ get('activity').scrollIntoView({block:'start'});
+}
+function display(){
+ const t=tasks[idx],p=progress[idx],s=t.steps[p.k],phase=path(idx)[p.phase];
+ const k=review?Math.max(0,p.k-1):p.k;
+ const f=peek||(s&&p.phase>0&&!s.quiz?s.f:'');
+ const mode=phase==='loop'?'points':phase;
+ get('fig').innerHTML=drawing(idx,k,f,angle,p.picks,mode);
+}
+function fail(kind,choice,msg){
+ const p=progress[idx];p.errors.push({step:p.k,kind,choice});
+ get('feedback').textContent=msg;save();
+}
+function hint(){
+ const t=tasks[idx],p=progress[idx],s=t.steps[p.k];
+ if(!s)return;
+ const phase=path(idx)[p.phase];tip=!tip;
+ if(tip&&!p.hints.includes(p.k))p.hints.push(p.k);
+ render();
+}
+function advance(){
+ const p=progress[idx];peek='';tip=false;review=false;
+ if(p.phase+1<path(idx).length)p.phase++;
+ else{
+  const s=tasks[idx].steps[p.k];
+  p.journal[p.k]=s.loop?p.picks.join(''):s.target||s.r;
+  p.k++;p.phase=0;
+ }
+ p.picks=[];render();
+}
+function choose(action,v){
+ const t=tasks[idx],p=progress[idx],s=t.steps[p.k],phase=path(idx)[p.phase];
+ if(!s)return;
+ if(action==='face'&&phase==='face'){
+  if(v===s.f){advance();return}
+  peek=v;display();
+  const why=v==='aux'?'Проверь, лежат ли нужные точки в β. Какая грань подходит для этого построения?':s.f==='aux'?'Этой грани недостаточно. Проверь, в какой из введённых плоскостей находятся обе прямые или обе точки.':s.r==='parallel'?'Найди плоскость противоположной грани. Проверь, содержит ли она указанную точку.':'Выбранная грань подсвечена. Проверь, лежат ли в её плоскости все нужные точки, в том числе на продолжениях рёбер.';
+  fail('Плоскость',labelFace(t,v),why);return
+ }
+ if(action==='rule'&&phase==='rule'){
+  if(v===s.r){advance();return}
+  const what=s.theoryLabels?.[v]||rules[v][0];
+  let msg={three:'Даны три точки. Что нужно проверить, чтобы они задавали единственную плоскость?',point:'Обрати внимание на данные. Уже названы целая прямая и точка вне неё.',meet:'Проверь, есть ли у двух названных прямых общая точка.',two:'Обе точки уже принадлежат плоскости. Как это связано с прямой через них?',common:'Ищи утверждение об общей прямой двух различных плоскостей. У них уже известны общие точки.',extend:'Здесь важны две непараллельные прямые в одной плоскости. Их отрезки могут не пересекаться.',parallel:'У нас две противоположные грани и секущая плоскость. Чем связаны два следа сечения?',project:'Пока секущая плоскость не используется. Через точку нужно перенести заданное направление.',skew:'Рассмотри одну пару рёбер. Их направления различаются, а сами прямые лежат в разных параллельных плоскостях.'}[s.r];
+  fail('Обоснование',what,msg);return
+ }
+ if(action==='ref'&&phase==='ref'){
+  if(v===s.ref){advance();return}
+  fail('Направление',v,'Проверь, в какой плоскости лежит '+v+'. Нужна уже построенная сторона сечения на противоположной грани.');return
+ }
+ if(action==='edge'&&phase==='edge'){
+  if(sameEdge(v,s.target)){advance();return}
+  const inface=split(v).every(a=>split(t.faces[s.f]).includes(a));
+  fail('Ребро',v,inface?'Это ребро в нужной плоскости, но не подходит. Проследи направление прямой от указанной точки и проверь, какая граница нужна.':'Ребро '+v+' целиком не лежит в плоскости '+s.plane+'. Проверь обе его вершины.');return
+ }
+ if(action==='point'&&['points','loop'].includes(phase)){
+  const x=p.picks;
+  if(x.includes(v)){x.splice(x.indexOf(v),phase==='loop'?x.length:1);render();return}
+  if(phase==='points'){
+   if(!split(s.target).includes(v)){fail('Точка',v,'Сверь обозначения. Нужны две точки прямой '+s.target+'.');return}
+   x.push(v);if(x.length===2){advance();return}
+  }else{
+   const poly=t.poly,seq=x.concat(v).join(''),allowed=poly.concat(poly).join('').includes(seq)||poly.slice().reverse().concat(poly.slice().reverse()).join('').includes(seq);
+   if(!allowed){fail('Контур',seq,poly.includes(v)?'Между выбранными вершинами нет следующей стороны контура. Двигайся по бирюзовой линии.':'Эта точка не является вершиной сечения. Проверь, где встречаются две его стороны.');return}
+   x.push(v);if(x.length===poly.length){advance();return}
+  }
+  render();
+ }
+}
+function render(){
+ const t=tasks[idx],p=progress[idx],s=t.steps[p.k],phase=path(idx)[p.phase];
+ save();
+ get('progress').textContent='Готово '+tasks.filter((_,i)=>ready(i)).length+' из '+tasks.length;
+ get('nav').innerHTML=groups.map((name,g)=>'<section><b>'+(g+1)+'. '+name+'</b>'+tasks.slice(g*3,g*3+3).map((u,j)=>{
+  const i=g*3+j;
+  return '<button data-go="'+i+'" title="'+u.title+'" aria-label="Задание '+(i+1)+'. '+u.title+'" class="'+(ready(i)?'done':'')+'" '+(i===idx?'aria-current="step"':'')+'>'+(ready(i)?'✓ ':progress[i].k?'• ':'')+(i+1)+'</button>'
+ }).join('')+'</section>').join('');
+ get('title').textContent=(idx+1)+'. '+t.title;
+ get('solid').textContent=t.isT?'Тетраэдр SABC':'Параллелепипед ABCDA₁B₁C₁D₁';
+ get('problem').textContent=t.given;
+ get('prev').disabled=!idx;get('next').disabled=idx===tasks.length-1;
+ get('counter').textContent=s?'Шаг '+(p.k+1)+' из '+t.steps.length:'Построение завершено';
+ get('stage').textContent=({face:'1 · Плоскость',rule:s?.quiz?'Обоснование':'2 · Обоснование',points:'3 · Построение',ref:'3 · Направление',edge:s?.ref?'4 · Построение':'3 · Построение',loop:'Проверка контура'})[phase]||'';
+ get('rail').innerHTML=t.steps.map((x,i)=>'<i class="'+(i<p.k?'ok':i===p.k?'now':'')+'"></i>').join('');
+ const isBeta=t.beta&&p.k>=t.beta.from;
+ const planes=[...Object.keys(t.faces),...(isBeta?['aux']:[])];
+ get('planes').innerHTML='<div><b>α = ('+t.initials+')</b> · секущая плоскость</div>'+(isBeta?'<div><b>'+t.beta.name+'</b> · '+t.beta.desc+'</div>':'')+
+  '<div>Плоскости граней. Нажми на обозначение, чтобы подсветить плоскость на рисунке.</div><div class="chips">'+planes.map(f=>'<button data-peek="'+f+'" class="'+(f===peek?'on':'')+'">'+labelFace(t,f)+'</button>').join('')+'</div>'+(peek?'<button data-cmd="hide">Снять подсветку</button>':'');
+ get('steps').innerHTML=p.k?t.steps.slice(0,p.k).map((z,j)=>'<li><b>'+(z.plane?z.plane+' · ':'')+z.why+'</b><br>'+z.record+(p.hints.includes(j)?' <span class="small">С подсказкой</span>':'')+'</li>').join(''):'<li>Здесь появятся выполненные шаги с указанием плоскостей и обоснований.</li>';
+ get('notes').querySelector('summary').textContent='Запись решения · '+p.k+' из '+t.steps.length+' шагов';
+ const last=p.k?t.steps[p.k-1]:null;
+ get('heading').textContent=s?s.label:'Верно! '+last.record;
+ let info='';
+ if(s&&!s.quiz&&p.phase>0)info='<div class="compact"><b>Рабочая плоскость '+s.plane+'</b>'+(p.phase>1?'<br>'+s.why:'')+(s.ref&&phase==='edge'?'<br>Направление '+s.ref:'')+'</div>';
+ if(last&&(!s||p.phase===0))info='<div class="ready"><b>'+(s?'Шаг '+p.k+(last.plane?' · '+last.plane:''):'Итог')+'</b>'+(s?last.record:'Порядок вершин в твоём ответе — '+clean(p.journal[p.k-1]||t.poly.join(''))+'.<br>Ошибок — '+p.errors.length+', шагов с подсказкой — '+p.hints.length+'.')+'</div>'+info;
+ get('doneInfo').innerHTML=info;
+ const makeBtn=(key,v,name,on=false)=>'<button data-'+key+'="'+v+'" class="'+(on?'on':'')+'">'+clean(name)+'</button>';
+ let ask='',answers='',css='chips',promptHint=s?.hint||'';
+ if(!s){
+   const j=tasks.findIndex((u,i)=>i>idx&&!ready(i)),to=j>=0?j:tasks.findIndex((_,i)=>!ready(i));
+   ask=to<0?'Все девять сечений готовы. Отправь отчёт учителю.':'Можно перейти дальше или открыть запись решения под чертежом.';
+   answers=(to>=0?'<button class="main next" data-go="'+to+'">К заданию '+(to+1)+' →</button>':'')+'<button class="next '+(to<0?'main':'')+'" data-cmd="send">Отчёт учителю</button>';
+ }else if(phase==='face'){
+   ask='В какой плоскости выполняем построение? Выбери её из списка.';
+   if(s.r==='project')ask='В плоскости какой грани строим проекцию?';
+   if(s.f==='aux')ask='Выбери рабочую плоскость для этого действия.';
+   answers=planes.map(f=>makeBtn('face',f,labelFace(t,f))).join('')
+ }else if(phase==='rule'){
+   ask=s.quiz?'Выбери верное утверждение.':'Что обосновывает этот шаг?';
+   const choices=[...s.alts];choices.splice((idx+2*p.k+1)%3,0,s.r);
+   css='box';answers=choices.map(v=>makeBtn('rule',v,s.theoryLabels?.[v]||rules[v][0])).join('');
+   if(!s.quiz){
+     if(s.r==='parallel')promptHint='Посмотри, где уже есть сторона сечения. Почему через заданную точку на противоположной грани можно перенести её направление?';
+     if(s.r==='two'||s.r==='common')promptHint=s.f==='aux'?s.hint:'Найди общие точки плоскости '+s.plane+' и α. Как по ним провести линию пересечения?';
+     if(s.r==='point'||s.r==='meet')promptHint=s.r==='point'?'Выдели прямую и точку вне неё. Вспомни, что они определяют.':'У двух разных прямых есть общая точка N. Что это даёт для построения β?';
+   }
+ }else if(phase==='ref'){
+   ask='Какой уже построенной стороне должна быть параллельна новая прямая?';
+   answers=s.refs.map(v=>makeBtn('ref',v,v)).join('');
+ }else if(phase==='edge'){
+   ask=s.r==='extend'?'Укажи ребро, прямую которого нужно продолжить.':'Укажи нужное ребро на чертеже или нажми его обозначение.';
+   answers=t.edges.map(e=>makeBtn('edge',e,e)).join('');
+   if(s.ref)promptHint='Начни в точке '+split(s.lines[0][0])[0]+'. Двигайся вдоль направления '+s.ref+' в плоскости '+s.plane+'.';
+ }else{
+   ask=phase==='loop'?'Начни с любой вершины. Последнюю точку соединим с первой автоматически.':'Выбери две точки на чертеже или кнопками. Порядок не важен.';
+   const pts=[...t.initial,...t.steps.slice(0,p.k).flatMap(s=>s.newPts)];
+   answers=pts.map(v=>makeBtn('point',v,v,p.picks.includes(v))).join('')+'<div style="width:100%" class="small">Выбрано '+(p.picks.length?p.picks.join(' → '):'пока ничего')+'</div>';
+   if(p.picks.length)answers+='<button data-cmd="undo">Отменить точку</button>';
+ }
+ if(phase==='points')promptHint='Найди точки '+split(s.target).join(' и ')+' в плоскости '+s.plane+'. '+(p.picks.length?'Одна уже отмечена. Выбери вторую.':'Нажми на них по очереди.');
+ if(phase==='loop'&&p.picks.length)promptHint='Ты остановился в точке '+p.picks.at(-1)+'. Иди по следующей бирюзовой стороне к ещё не отмеченной вершине.';
+ get('ask').textContent=ask;get('answers').className=css;get('answers').innerHTML=answers;
+ get('feedback').textContent='';get('tip').textContent=tip?promptHint:'';
+ get('assist').innerHTML=s?'<button data-cmd="hint">'+(tip?'Скрыть подсказку':'Подсказка')+'</button>'+(p.phase?'<button data-cmd="start">Выбрать заново</button>':''):'<button data-cmd="retry">Повторить задачу</button>';
+ display()
+}
+get('principles').innerHTML=Object.values(rules).map(([a,b])=>'<h3>'+a+'</h3><p>'+b+'</p>').join('')+'<h3>Как читать чертёж</h3><p>Три или четыре буквы в скобках обозначают плоскость. Грань ограничена рёбрами, а её плоскость продолжается за них. Бирюзовые отрезки образуют контур. Рыжие штрихи показывают вспомогательные линии. Чтобы разглядеть наложившиеся точки, поверни фигуру.</p>';
+get('rules').onclick=()=>get('learn').showModal();
+get('send').onclick=()=>showReport();
+get('prev').onclick=()=>go(idx-1);
+get('next').onclick=()=>go(idx+1);
+get('rotL').onclick=()=>{angle-=15;display()};
+get('rotR').onclick=()=>{angle+=15;display()};
+get('resetView').onclick=()=>{angle=0;peek='';render()};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-go],[data-cmd],[data-peek],[data-point],[data-face],[data-ref],[data-rule],[data-edge]');
+ if(!b)return;
+ const data=b.dataset,p=progress[idx];
+ if('go' in data){go(+data.go);return}
+ if('peek' in data){peek=peek===data.peek?'':data.peek;render();return}
+ if(data.cmd){
+  if(data.cmd==='send')return showReport();
+  if(data.cmd==='hint')return hint();
+  if(data.cmd==='hide'){peek='';render();return}
+  if(data.cmd==='undo')p.picks.pop();
+  if(data.cmd==='start'){p.phase=0;p.picks=[];tip=false;peek=''}
+  if(data.cmd==='retry'){
+    if(!confirm('Начать построение заново? Выполненные шаги этой задачи будут сброшены. Её ошибки и подсказки останутся в отчёте.'))return;
+    const q=blank();q.errors=p.errors;q.hints=p.hints;progress[idx]=q;tip=false;peek='';
+  }
+  render();return
+ }
+ for(const action of ['face','rule','point','ref','edge'])if(action in data){choose(action,data[action]);break}
+});
+render();
+</script></body></html>
