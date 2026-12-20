@@ -13,7 +13,7 @@ Function('register',modules)((unit,data)=>{plans[unit]=data.tasks.map(t=>t.steps
  invalid:s.options?s.options.findIndex(v=>v!==s.answer):'999999'
 })))});
 assert.deepEqual(Object.keys(plans),['pyth','quad','sections','college']);
-assert.deepEqual(Object.values(plans).map(t=>t.length),[31,26,10,9]);
+assert.deepEqual(Object.values(plans).map(t=>t.length),[31,26,10,27]);
 const list=JSON.parse(fs.readFileSync(path.join(root,'board-compat.json'))).trainers;
 const entry=list.find(t=>t.trainerId==='lesson-lab');
 assert.equal(entry.file,'trainers/'+file);assert(entry.supportsBoardMirror&&!entry.allowLegacyHtml);
@@ -90,7 +90,28 @@ const host='http://localhost:41019';
    console.log(unit,counts);assert.equal(counts.tasks,plan.length);
   }
   assert.equal(await page.evaluate(()=>localStorage.getItem('MathExam.lesson-lab.v1.pyth')),'private');
-  await page.goto(host+'/trainers/'+file+'?unit=college');await page.locator('#answer').fill('789');
+  await f.locator('#unit').selectOption('college');
+  const buttons=f.locator('[data-ticket]');
+  assert.equal(await buttons.count(),18);
+  for(let n=7;n<=24;n++){
+    const select=f.locator('[data-ticket="'+n+'"]');
+    await select.click();
+    assert.equal(await f.locator('#task').inputValue(),String(n+2));
+    assert.equal(await select.getAttribute('aria-current'),'step');
+    assert.match(await f.locator('#work .meta').innerText(),new RegExp('№ '+n+' '));
+    await f.locator('#help').click();
+    await select.click();
+    assert.equal(await f.locator('#tip').count(),1);
+    assert.equal(await f.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+  }
+  await f.locator('[data-ticket="10"]').click();
+  await f.locator('[data-choice="1"]').click();
+  assert.match(await f.locator('#response').innerText(),/существования корня/);
+  await f.locator('#help').click();
+  assert.match(await f.locator('#tip').innerText(),/отрицательным/);
+  await page.goto(host+'/trainers/'+file+'?unit=college&n=25');
+  assert.equal(await page.locator('[data-ticket="22"]').getAttribute('aria-current'),'step');
+  await page.goto(host+'/trainers/'+file+'?unit=college&n=1');await page.locator('#answer').fill('789');
   await page.reload();assert.equal(await page.locator('#answer').inputValue(),'789');
   assert.deepEqual(errors,[]);
   console.log('LESSON_LAB_BROWSER_OK');
