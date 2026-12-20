@@ -107,7 +107,14 @@ async function main() {
           const samples = page.locator('#examples');
           assert.equal(await samples.locator('details').count(), 8);
           assert.equal(await samples.locator('li').count(), 40);
-          assert.equal(await samples.locator('msqrt').count(), 147);
+          // Compare each rendered item to its own TeX source. A missing sign in
+          // one item cannot be masked by an extra sign in a different one.
+          const bank = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/teacher-banks/roots.json'), 'utf8'));
+          const counts = ['kr','sr'].flatMap(kind => bank.flatMap(v => v[kind].map(({q}) =>
+            [q.split('\\sqrt').length - 1, q.split('\\frac').length - 1])));
+          assert.deepEqual(await samples.locator('li').evaluateAll(items => items.map(item =>
+            [item.querySelectorAll('msqrt').length, item.querySelectorAll('mfrac').length])), counts);
+          assert.equal(await samples.locator('msqrt').count(), 148);
           assert.equal(await samples.locator('mfrac').count(), 22);
           assert.equal(await samples.locator('msqrt msqrt').count(), 2);
           assert.equal(await samples.locator('msqrt mfrac').count(), 8);
