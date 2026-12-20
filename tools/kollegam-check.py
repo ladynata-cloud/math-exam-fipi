@@ -25,6 +25,11 @@ HOME = '/kollegam/'
 LIBRARY = HOME + 'oshibki/'
 GRADES = range(5, 12)
 MAKARYCHEV = '/school/makarychev7/'
+# These fragments select exercises dynamically. kollegam-browser opens each one.
+PRACTICE_ROUTES = {
+    '6-45': '/trainers/symmetry-6.html#task-2',
+    '8-21': '/school/merzlyak/#g8/p20',
+}
 NOTES = ('wrong', 'why', 'ask', 'practice', 'check')
 DOWNLOADS = ('klass.pdf', 'povtor.pdf', 'uchitel.pdf', 'listy.docx')
 
@@ -131,6 +136,8 @@ def check_target(route, href):
         return
     if url.path == LIBRARY and (anchor == 'chosen' or re.fullmatch(r'grade=([5-9]|10|11)', anchor)):
         return  # JS filter and selection, not element IDs.
+    if route == LIBRARY and href in PRACTICE_ROUTES.values():
+        return
     if url.path == MAKARYCHEV and anchor.startswith('lesson/'):
         require(href in makarychev_tasks(), f'{route}: missing exercise {href}')
         return
@@ -304,7 +311,10 @@ def check_bank(library, qr):
                     f'{key}: wrong filters')
             require('#case-' + key in card.links and '?' in t['ask'], f'{key}: permalink or question')
             check_text(key, ' '.join(card.text),
-                       [v for k, v in t.items() if k not in ('section', 'id', 'makarychev7')])
+                       [v for k, v in t.items() if k not in ('section', 'id', 'makarychev7', 'url')])
+            if key in PRACTICE_ROUTES:
+                require(t.get('url') == PRACTICE_ROUTES[key] and card.links.count(t['url']) == 1,
+                        f'{key}: wrong exercise link')
             if 'makarychev7' in t:
                 links = [url for url in card.links if url.startswith(MAKARYCHEV)]
                 require(len(links) == 1, f'{key}: expected one exercise')

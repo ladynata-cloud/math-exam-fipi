@@ -35,6 +35,43 @@ async function check(browser, width, javaScriptEnabled) {
     assert.equal((await page.goto(entry)).status(), 200);
     if (javaScriptEnabled) await loc('#catalog-search').waitFor({state: 'attached'});
     const start = loc(javaScriptEnabled ? '#me-atanasyan-entry' : '#angle-entry');
+    const topics = start.getByRole('navigation', {name: 'Треугольники по классам'});
+    const choices = [
+      ['7 класс · п. 19–20', 'triangle-signs', /Признаки равенства/],
+      ['8 класс · п. 60–61', 'pythagoras', /Пифагор/],
+      ['9 класс · п. 106', 'cosine-rule', /Пифагор с поправкой на угол/]
+    ];
+    assert.equal(await topics.getByRole('link').count(), choices.length);
+    for (const [label, slug] of choices) {
+      const link = topics.getByRole('link', {name: label});
+      assert(await link.isVisible());
+      assert.equal(await link.getAttribute('href'), '../atlas/' + slug + '.html');
+    }
+    assert.match(await topics.innerText(), /№ 1–461.*№ 462–925/);
+    await fits();
+    // Check each destination by keyboard, both with and without JavaScript.
+    const [grade, slug, heading] = choices[[320, 390, 1280].indexOf(width)];
+    await topics.getByRole('link', {name: grade}).press('Enter');
+    await page.waitForURL(origin + '/geometry-course/atlas/' + slug + '.html');
+    assert.match(await loc('h1').innerText(), heading);
+    await page.goBack();
+    await page.waitForURL(entry);
+    if (javaScriptEnabled) {
+      const search = loc('#catalog-search');
+      await search.waitFor({state: 'attached'});
+      await start.locator('[data-open-book]').press('Enter');
+      assert(await search.evaluate(input => input === document.activeElement));
+      await search.fill('№842');
+      const result = loc('[data-catalog-ready] [data-lesson]');
+      assert.equal(await result.count(), 1);
+      assert.match(await result.innerText(), /№842/);
+      await result.press('Enter');
+      await loc('#final-answer').waitFor();
+      assert.equal(await topics.isVisible(), false);
+      await page.getByRole('button', {name: '← Все материалы курса', exact: true}).press('Enter');
+      await start.locator('[data-open-book]').press('Enter');
+      assert(await search.evaluate(input => input === document.activeElement));
+    }
     assert.match(await start.innerText(), /48°.*67°/);
     assert.equal(await loc('#angle-solution').isVisible(), false);
     await start.locator('summary').press('Enter');

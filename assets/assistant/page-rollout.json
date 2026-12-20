@@ -940,10 +940,10 @@
       "placement": "before-head-close"
     },
     "geometry-course/textbook/index.html": {
-      "beforeSha256": "cc4df22a424a30926532aba717cca06f722ffa24c71900a977d25267e90ab1ba",
-      "afterSha256": "034bc0308250321b77f212517c7f32c1d7d61feeb45b099d7d72b557c162b561",
+      "beforeSha256": "d86814c3cdae9a91d59f3b5e0788ad9d25438290e192339c4518cb78b8023ac7",
+      "afterSha256": "e182108d49e4f6daabddf8c4a3cbaae53fb44d39a61cc523cd5801954a254700",
       "placement": "before-head-close",
-      "sourceSha": "30a6a44d818ba543c14587aaa723e5ee5475380e"
+      "sourceSha": "cc9c85c379a0f7a4f42510e885ce185336f4aeee"
     },
     "geometry-course/trainers/ch1-p3-t2-fold-imprint.html": {
       "beforeSha256": "b79e90862fdcfead5543fb6bf42bd031913635f28e3896f7d4951d6004c8bc61",
@@ -2258,10 +2258,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "a6bc64e0804211da21bf978468057c85506f9bc8bb480a1c3769035c8b98f7da",
-      "afterSha256": "9a6ef55a0d323c2e54c4d7404eb1ead1e885618a0cd8e9027f8cd04f8befd918",
+      "beforeSha256": "78d54c7660ae5a1eb26bd7d78d3b927fd59acf64896bbdc65658c832ecd40e89",
+      "afterSha256": "182f080a450b6162e7f8738d27960333f673255287311aa1638596c9c4734bcb",
       "placement": "before-head-close",
-      "sourceSha": "e8d03685109d2b9fc36621603746662eb0d0ab90"
+      "sourceSha": "832ca08c6342fe99921207679a808a22ffc4d2ba"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -3489,10 +3489,10 @@
       "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
     },
     "school/merzlyak/index.html": {
-      "beforeSha256": "7f0b8ca84f40fb0bb039ce2dad000e86b64329e5e78b51f1f8748ab6d9014753",
-      "afterSha256": "464eba4d3cf04926d938d1371075ca9eb06e0a63f6be64264a0d671b71b14b6c",
+      "beforeSha256": "aecf7b0c5bf952c14125ad944ef7568bbf3a993b49a054b9166a7683f74517ea",
+      "afterSha256": "a1add95cf978cdedf25e3ae31c3a3156c721f0e50c3bc438b0231469edba6f5f",
       "placement": "before-body-close",
-      "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
+      "sourceSha": "cc9c85c379a0f7a4f42510e885ce185336f4aeee"
     },
     "school/nikolsky11/index.html": {
       "beforeSha256": "b878928c6e4f1448f20268d417c161c13fe861db4070e918c3171b3b3e3626ac",
@@ -9409,6 +9409,54 @@
       },
       "reason": "Align the question about excursion registration and teacher guidance with the revised percentage worksheet.",
       "bindingScope": "Only the percent supplement. Same two navigator scripts and placement. The offline ZIP contains the exact corresponding source without the scripts."
+    },
+    {
+      "previousSourceSha": "e8d03685109d2b9fc36621603746662eb0d0ab90",
+      "sourceBaseSha": "832ca08c6342fe99921207679a808a22ffc4d2ba",
+      "task": "docs/tasks/SCHOOL_SYMMETRY_ROOTS_ATANASYAN_20261221.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a6bc64e0804211da21bf978468057c85506f9bc8bb480a1c3769035c8b98f7da",
+        "afterSha256": "9a6ef55a0d323c2e54c4d7404eb1ead1e885618a0cd8e9027f8cd04f8befd918",
+        "placement": "before-head-close",
+        "sourceSha": "e8d03685109d2b9fc36621603746662eb0d0ab90"
+      },
+      "reason": "Let learners return to the symmetry grid from the Vilenkin course.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "0935478d55f08bb8744fa953ef52313eef81d569",
+      "sourceBaseSha": "cc9c85c379a0f7a4f42510e885ce185336f4aeee",
+      "task": "docs/tasks/SCHOOL_SYMMETRY_ROOTS_ATANASYAN_20261221.md",
+      "changedPaths": [
+        "school/merzlyak/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7f0b8ca84f40fb0bb039ce2dad000e86b64329e5e78b51f1f8748ab6d9014753",
+        "afterSha256": "464eba4d3cf04926d938d1371075ca9eb06e0a63f6be64264a0d671b71b14b6c",
+        "placement": "before-body-close",
+        "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
+      },
+      "reason": "Expose two static problems and link to the current course scripts.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "30a6a44d818ba543c14587aaa723e5ee5475380e",
+      "sourceBaseSha": "cc9c85c379a0f7a4f42510e885ce185336f4aeee",
+      "task": "docs/tasks/SCHOOL_SYMMETRY_ROOTS_ATANASYAN_20261221.md",
+      "changedPaths": [
+        "geometry-course/textbook/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "cc4df22a424a30926532aba717cca06f722ffa24c71900a977d25267e90ab1ba",
+        "afterSha256": "034bc0308250321b77f212517c7f32c1d7d61feeb45b099d7d72b557c162b561",
+        "placement": "before-head-close",
+        "sourceSha": "30a6a44d818ba543c14587aaa723e5ee5475380e"
+      },
+      "reason": "Publish per-grade Atanasyan topic links before scripts and retain the existing number search.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
     }
   ],
   "coverageUpdates": [
