@@ -2269,10 +2269,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "school/makarychev7/index.html": {
-      "beforeSha256": "0267529e061ab73ade6ba5d363d06c5d724e4f2c1f7115c2b52d87c5b1832796",
-      "afterSha256": "e9e7933e7976007f589e84ae1db5dfa067c6a0c62f3f91b3ce4350055eea4a00",
+      "beforeSha256": "cf16bfdef0693c237e9cc0677df2dce0d14517c6fbbb815b331b75143f114c13",
+      "afterSha256": "877884d0f8a524549f5100dfd62d0995591a0b844c1a73a34a329de8bc86ea5d",
       "placement": "before-head-close",
-      "sourceSha": "4f6815796e3151e96d722cc6ad63c230bec20d82"
+      "sourceSha": "1ad1ab4a32cb90199d36326e182451b7613600eb"
     },
     "school/makarychev8/index.html": {
       "beforeSha256": "1688ae6a1c9316c7717b854a8193dae07c01dd3658216162a42766e3faf3f31a",
@@ -9380,7 +9380,7 @@
     },
     {
       "previousSourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861",
-      "sourceBaseSha": "4f6815796e3151e96d722cc6ad63c230bec20d82",
+      "sourceBaseSha": "1ad1ab4a32cb90199d36326e182451b7613600eb",
       "task": "docs/tasks/ALGEBRA7_ERROR_PRACTICE_20261220.md",
       "changedPaths": [
         "school/makarychev7/index.html"
@@ -9391,7 +9391,7 @@
         "placement": "before-head-close",
         "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
       },
-      "reason": "Generate a readable index of all 46 algebra topics and the binomial example link.",
+      "reason": "Generate a readable index of all 46 algebra topics and the binomial example link, improve legibility and link naming.",
       "bindingScope": "Only the grade 7 course entrance. Shared navigator scripts and base unchanged."
     }
   ],
