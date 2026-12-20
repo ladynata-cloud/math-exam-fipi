@@ -2269,10 +2269,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "school/makarychev7/index.html": {
-      "beforeSha256": "f8abc876250391635a6552ebc8b1039069fe27a5adc10c5f145cbe6cb0b3f480",
-      "afterSha256": "ded2bde3dce14150ea91ab6d7778dd1ecd7228f390e3a67a691244865a85fa8a",
+      "beforeSha256": "0267529e061ab73ade6ba5d363d06c5d724e4f2c1f7115c2b52d87c5b1832796",
+      "afterSha256": "e9e7933e7976007f589e84ae1db5dfa067c6a0c62f3f91b3ce4350055eea4a00",
       "placement": "before-head-close",
-      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      "sourceSha": "4f6815796e3151e96d722cc6ad63c230bec20d82"
     },
     "school/makarychev8/index.html": {
       "beforeSha256": "1688ae6a1c9316c7717b854a8193dae07c01dd3658216162a42766e3faf3f31a",
@@ -9361,6 +9361,22 @@
       },
       "reason": "Add the eleventh and final college stereometry lesson, exam practice and printable worksheet.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861",
+      "sourceBaseSha": "4f6815796e3151e96d722cc6ad63c230bec20d82",
+      "task": "docs/tasks/ALGEBRA7_ERROR_PRACTICE_20261220.md",
+      "changedPaths": [
+        "school/makarychev7/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "f8abc876250391635a6552ebc8b1039069fe27a5adc10c5f145cbe6cb0b3f480",
+        "afterSha256": "ded2bde3dce14150ea91ab6d7778dd1ecd7228f390e3a67a691244865a85fa8a",
+        "placement": "before-head-close",
+        "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      },
+      "reason": "Generate a readable index of all 46 algebra topics and the binomial example link.",
+      "bindingScope": "Only the grade 7 course entrance. Shared navigator scripts and base unchanged."
     }
   ],
   "coverageUpdates": [
