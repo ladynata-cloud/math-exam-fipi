@@ -43,14 +43,20 @@
  main.dataset.workshopBoot='ready';
  var C=window.WorkshopCurriculum,M=window.WorkshopMath,ids=C.lessons.map(function(l){return l.id;}),V5Q=window.Vilenkin5Quality;
  var boardFrame=['board','room','embed','embedded','groupLesson'].some(k=>new URLSearchParams(location.search).has(k))||document.body.hasAttribute('data-vilenkin5-board')||window.self!==window.top&&(/^(?:#lesson\/(?:m9|v[56]f-)|#(?:m9-check|m9-unit|v[56]-unit)\/|#course\/(?:makarychev9|vilenkin[56])$)/.test(location.hash)||['makarychev9','vilenkin5','vilenkin6'].includes(new URLSearchParams(location.search).get('course')));
- var restored=boardFrame?{state:S.blank(),warning:''}:S.load(localStorage,ids,M),state=restored.state,blocked=restored.blocked||false,session=null,returns=[],filter='',area='',teacher=S.teacherBlank(),filePurpose='',activeGroup='',assignmentCode='',flash='',teacherBlocked=false,lastDiagnostic=null;
+ // Some browsers reject the storage getter itself before load can catch it.
+ var personalStore;
+ if(!boardFrame){try{personalStore=localStorage;}catch(e){personalStore=null;}}
+ var storageOff=!boardFrame&&!personalStore;
+ var restored=boardFrame?{state:S.blank(),warning:''}:storageOff?
+   {state:S.blank(),warning:'Сохранение отключено. Можно заниматься до закрытия страницы.',blocked:true}:
+   S.load(personalStore,ids,M),state=restored.state,blocked=restored.blocked||false,session=null,returns=[],filter='',area='',teacher=S.teacherBlank(),filePurpose='',activeGroup='',assignmentCode='',flash='',teacherBlocked=storageOff,lastDiagnostic=null;
  // A bounded history must not freeze practice at one seed after 3000 answers.
  // Remember the last practice seed before opening the lesson's explanation.
  var practiceSeeds=Object.create(null);if(state.last&&state.last.mode==='practice')practiceSeeds[state.last.skill]=state.last.seed;
  var missingCourses=!C.pathById;if(missingCourses){C.paths=[];C.pathById=Object.create(null);notice.textContent='Обновите страницу, чтобы загрузить новые учебные маршруты. Прежние уроки и данные доступны.';}
  var activeCourse=new URLSearchParams(location.search).get('course')||'';if(!C.pathById[activeCourse])activeCourse='';
  if(restored.warning)notice.textContent=restored.warning;
- try{var t=boardFrame?null:localStorage.getItem(S.TEACHER);if(t)teacher=S.validateTeacher(JSON.parse(t),ids);}catch(e){teacherBlocked=true;notice.textContent='Не удалось прочитать кабинет преподавателя. Исходная запись сохранена; новая работа доступна после импорта корректной копии.';}
+ try{var t=boardFrame||storageOff?null:personalStore.getItem(S.TEACHER);if(t)teacher=S.validateTeacher(JSON.parse(t),ids);}catch(e){teacherBlocked=true;notice.textContent='Не удалось прочитать кабинет преподавателя. Исходная запись сохранена; новая работа доступна после импорта корректной копии.';}
  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  // Display only; input values and stored answer fingerprints remain plain text.
  function v6Display(value){

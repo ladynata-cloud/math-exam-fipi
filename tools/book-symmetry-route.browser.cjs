@@ -70,6 +70,14 @@ const books=[
     assert.equal(page.url(),origin+address+ref);
     await page.locator('#answer').waitFor();
    }
+   await page.addInitScript(()=>{
+    Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Denied','SecurityError');}});
+   });
+   await page.goto(origin+books[2][1]);
+   await page.locator('[data-symmetry-lesson]').waitFor();
+   assert.match(await page.locator('#notice').innerText(),/Сохранение отключено/);
+   await page.locator('[data-symmetry-lesson] a[href$="#task-33"]').press('Enter');
+   assert.equal(await page.locator('#info h2').textContent(),names[33]);
    assert.deepEqual(errors,[]);
    console.log('BOOK_SYMMETRY_ROUTE_OK',width,books.length,'books',integrated?'with drafts':'links');
    await page.close();
