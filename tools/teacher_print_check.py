@@ -96,10 +96,14 @@ def check_pair(full_path, cut_path, pack, kind, variants):
                                for d in drawings), (context, 'writing rules on compact page')
                 for is_compact, text in enumerate((original, reduced)):
                     assert text.count('Вариант ') == 1 and 'Вариант '+name in text, context
-                    assert clean(title) in clean(text) and clean(pack['grade']) in clean(text), context
+                    grade = pack.get('print_grade', pack['grade'])
+                    assert clean(title) in clean(text) and clean(grade) in clean(text), context
                     if not percent or is_compact:
                         assert ('Самостоятельная работа' if kind == 'sr' else 'Контрольная работа') in text, context
-                    if not percent:
+                    if roots:
+                        from teacher_roots_check import check_marks
+                        check_marks(text, tasks, False, index+1)
+                    elif not percent:
                         total = sum(t['points'] for t in tasks)
                         assert re.search(rf'Максимум:?\s*{total}\s*баллов', text), context
                     if not roots:

@@ -35,7 +35,7 @@ FILES = {'sr': ('samostoyatelnaya.pdf', 'samostoyatelnaya-otvety.pdf'),
          'kr': ('kontrolnaya.pdf', 'kontrolnaya-otvety.pdf')}
 
 
-def load_packs():
+def load_packs(school=True):
     packs = []
     for path in sorted(BANK.glob('*.py')):
         spec = importlib.util.spec_from_file_location(path.stem, path)
@@ -80,7 +80,11 @@ def load_packs():
                     start = last = grade
             runs.append(str(start) if start == last else f'{start}–{last}')
             pack['grade'] = ', '.join(runs) + (' класс' if len(grades) == 1 else ' классы')
-    return sorted(packs, key=lambda p: (int(re.search(r'\d+', p['grade'])[0]), p['subject'], p['id']))
+    packs.sort(key=lambda p: (int(re.search(r'\d+', p['grade'])[0]), p['subject'], p['id']))
+    if school:
+        from school_edition import apply
+        apply(packs)
+    return packs
 
 
 def para(c, text, y, *, size=12, leading=17, bold=False, width=CONTENT, x=LEFT):
@@ -368,20 +372,26 @@ def page_html(packs):
             k: (len(items), sum(t['points'] for t in items))
             for k, items in ((kind, p['variants'][0][kind]) for kind in ('sr', 'kr'))
         }
+        test_info = (f'Контрольная — {counts["kr"][0]} заданий, {counts["kr"][1]} баллов, {timing}{p["kr_minutes"]} минут.')
+        if p['id']=='alg-roots':
+            test_info = ('Контрольная — 11 баллов за № 1–5. № 6 оценивается отдельно из 3 баллов. '
+                         'Варианты 1–2 рассчитаны на 40–45 минут, варианты 3–4 на 50–55 минут.')
+        recommendation = (f'<p class="numbering-small">Ориентир для печати — {esc(p["print_grade"])}. '
+                          'Учитывайте порядок изучения темы в своём учебнике.</p>') if p.get('print_grade') else ''
         cards.append(f'<article class="pack" data-subject="{esc(p["subject"], quote=True)}" data-grade="{esc(p["grade"], quote=True)}" data-grades="{esc(json.dumps(applies), quote=True)}" '
                      f'data-books="{esc(json.dumps(p["books"], ensure_ascii=False), quote=True)}" '
                      f'data-book-grades="{esc(json.dumps(book_grades, ensure_ascii=False), quote=True)}" '
                      f'data-search="{search}" id="{esc(p["id"])}">'
                      f'<p class="kicker">{esc(p["grade"])} · {esc(p["subject"])}</p>'
-                     f'<h2>{esc(p["title"])}</h2>{topic_link}'
+                     f'<h2>{esc(p["title"])}</h2>{recommendation}{topic_link}'
                      f'<details class="books"><summary>Учебники: {len(p["books"])}</summary><ul>'+''.join(f'<li>{esc(b)}</li>' for b in p['books'])+'</ul></details>'
                      f'<div class="numbering-reference" hidden></div>{links}<details><summary>Темы учебника и оценивание</summary>'
                      f'<p>{esc(p["scope_note"])}</p><p>Выберите учебник в фильтре: над работами появятся подтверждённые темы и разделы именно этого издания.</p>'
                      f'<p>Самостоятельная: {counts["sr"][0]} задания, {counts["sr"][1]} баллов, {timing}{p["sr_minutes"]} минут. '
-                     f'Контрольная: {counts["kr"][0]} заданий, {counts["kr"][1]} баллов, {timing}{p["kr_minutes"]} минут. '
+                     f'{test_info} '
                      'Четыре варианта одинаковы по структуре и баллам. '
                      'Критерии есть в файлах с ответами. Время и шкалу отметок можно изменить.</p>'
-                     f'</details><p class="numbering-small"><button type="button" class="numbering-answer" data-numbered-source="{base}komplekt.zip" data-numbered-pack="{p["id"]}" disabled>Скачать комплект ZIP</button> · Листы с местом для решения и ответы</p></article>')
+                     f'<p>{esc(p["guide"])}</p></details><p class="numbering-small"><button type="button" class="numbering-answer" data-numbered-source="{base}komplekt.zip" data-numbered-pack="{p["id"]}" disabled>Скачать комплект ZIP</button> · Листы с местом для решения и ответы</p></article>')
     word_downloads = (f'<p class="downloads"><button type="button" class="button" data-numbered-source="{esc(word_data["archive"])}" data-numbered-archive="docx" disabled>Скачать Word подборки</button> '
                       f'<a href="{esc(word_data["errorReviewFile"])}" download>Лист работы над ошибками Word</a></p>'
                       '<p>С нумерацией по учебникам можно скачать три дополнительные работы Word. Темы — '
@@ -431,6 +441,7 @@ details{{font-size:14px}}summary{{cursor:pointer;font-weight:bold}}.note{{paddin
 <p class="downloads"><a class="button" href="#catalog">К работам</a> <button type="button" data-numbered-source="/pedagogam/raboty/mathexam-raboty-pdf.zip" data-numbered-archive="pdf" disabled>Листы с местом для решения и ответы · ZIP подборки</button></p>
 <section class="all-works" aria-labelledby="all-works-heading">
 <h2 id="all-works-heading">Все 294 работы · по 4 варианта</h2>
+<p class="numbering-small">Школьная редакция от 21 декабря 2026 года. Рекомендации к теме и начислению баллов есть в файлах с решениями.</p>
 <p>В архивы входят 145 самостоятельных, 145 контрольных и 4 дополнительные самостоятельные. Номеров по учебнику здесь нет. Выбор класса и учебника выше действует только на подборку.</p>
 <div class="bundle-grid">
 <div><h3>Задания без ответов</h3>
