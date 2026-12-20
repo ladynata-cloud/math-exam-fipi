@@ -5,6 +5,7 @@ Run python3 tools/build-kollegam.py [--check] after editing tools/kollegam.
 The print pack is built separately with build-kollegam-print.py.
 """
 import argparse
+from functools import lru_cache
 from html import escape
 import json
 from pathlib import Path
@@ -40,6 +41,7 @@ def read_grade(n):
 def page(route, title, description, body, pupil=False):
     bank = route in ('/kollegam/oshibki/', '/kollegam/list.html')
     version = '?v=bank2' if bank else ''
+    script_version = '?v=bank3' if route == '/kollegam/oshibki/' else version
     title = escape(title) + ' | MathExam'
     desc = escape(description)
     nav = '' if pupil else '''
@@ -70,7 +72,7 @@ def page(route, title, description, body, pupil=False):
   <meta property="og:description" content="{desc}">
   <link rel="stylesheet" href="/assets/site.css">
   <link rel="stylesheet" href="/kollegam/lessons.css{version}">
-  <script defer src="/kollegam/lessons.js{version}"></script>
+  <script defer src="/kollegam/lessons.js{script_version}"></script>
 </head>
 <body class="{'pupil' if pupil else 'colleague'}">
 <a class="jump" href="#content">К содержанию</a>
@@ -93,6 +95,22 @@ def grade_list(lessons):
     return '\n'.join(links)
 
 
+@lru_cache(None)
+def makarychev7_links():
+    # Public lesson URLs use a zero-based index. Keep the stable task ID in the case.
+    links = {}
+    folder = ROOT / 'school' / 'makarychev7'
+    for source in sorted(folder.glob('ch[0-9]*.json')):
+        for lesson in json.loads(source.read_text(encoding='utf-8')):
+            for index, exercise in enumerate(lesson['tasks']):
+                key = exercise['id']
+                if key in links:
+                    raise ValueError(f'Duplicate Makarychev exercise {key}')
+                url = f"/school/makarychev7/#lesson/{lesson['id']}/{index}"
+                links[key] = (url, exercise['title'])
+    return links
+
+
 def case(n, i, task, *, library=False):
     t = {k: escape(str(v)) for k, v in task.items()}
     key = f'{n}-{i}'
@@ -113,6 +131,13 @@ def case(n, i, task, *, library=False):
     next_step = ''
     if 'url' in t:
         next_step = f'\n        <a class="next" href="{t["url"]}">{t["label"]} →</a>'
+    elif 'makarychev7' in t:
+        url, title = makarychev7_links()[task['makarychev7']]
+        next_step = (
+            f'\n        <a class="next" href="{escape(url)}" target="_blank" rel="noopener">'
+            f'Макарычев, 7 класс · {escape(title)} (в новой вкладке)&nbsp;→</a>'
+            f'\n        <h4>После тренажёра</h4><p>{t["afterPractice"]}</p>'
+        )
     # Native disclosures keep each explanation available without a script.
     question = f'''<p class="problem">{t['problem']}</p>'''
     wrong = f'''<div class="wrong"><b>Запись ученика</b><p>{t['wrong']}</p></div>'''
