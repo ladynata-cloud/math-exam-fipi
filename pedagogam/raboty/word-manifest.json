@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceSha256": "0074d289d65b1fb85956c52e249eafb47f139cad632fe50e4863ed06d1bc791c",
+  "sourceSha256": "9651655bad019906217ccc524a098e6d9ee638b1ad9f6467979567e8b81318e4",
   "topics": 3,
   "variants": 12,
   "tasks": 48,
@@ -20,8 +20,8 @@
       "topic": "minus-pered-skobkami",
       "variants": 4,
       "expectedPages": 4,
-      "sha256": "e60a0c5c7546efeef9d8f6f5393d49c6289e20f4d8ec8a3f8093acb52f96c835",
-      "bytes": 38900
+      "sha256": "e76c43d66782fda20ec861388c5316e05e6aa9f8fc3c5ca0296e42588242345e",
+      "bytes": 38955
     },
     {
       "path": "geo-ugly-treugolnika/summa-uglov-treugolnika-zadaniya.docx",
@@ -38,8 +38,8 @@
       "topic": "summa-uglov-treugolnika",
       "variants": 4,
       "expectedPages": 4,
-      "sha256": "e0a10c1b75ba668f984f91f08ad1e91504abb13c82b037557ba9694275876769",
-      "bytes": 38989
+      "sha256": "8a1f68a454f6526b6732f2ab6b8c5bb5f628a0b4c51a0edca4a807a9d29af0d8",
+      "bytes": 39043
     },
     {
       "path": "alg-line/lineynye-grafiki-oge-zadaniya.docx",
@@ -56,8 +56,8 @@
       "topic": "lineynye-grafiki-oge",
       "variants": 4,
       "expectedPages": 4,
-      "sha256": "e3a10cc2babc8cfcc300a257bb0aa7e820c1ddc88cb1460049902ae77eb3dee8",
-      "bytes": 40959
+      "sha256": "0f75aeee5dd3cc40ca09dcaf1f7135461b17a40e825f29958d9338833c101c88",
+      "bytes": 41018
     },
     {
       "path": "rabota-nad-oshibkami.docx",
@@ -70,7 +70,7 @@
   "archive": {
     "path": "mathexam-raboty-word.zip",
     "files": 7,
-    "sha256": "07efb094eb046d03a1a2378bfe0f1b8ea0701c1f20a024859198092a0bf0995f",
-    "bytes": 258072
+    "sha256": "a96bf5fc6ecc46483c78b93b0abdddbb07db5a7484cfa121f0036e6d2b1f0658",
+    "bytes": 258215
   }
 }
