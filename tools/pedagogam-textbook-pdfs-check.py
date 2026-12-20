@@ -197,6 +197,8 @@ def main():
                 assert z.read(f['path'])==(OUT/f['path']).read_bytes()
     from teacher_print_check import check_pairs
     check_pairs(packs)
+    from check_teacher_steps import check as check_steps
+    check_steps()
     prompts = [t['q'] for pack in packs for variant in pack['variants']
                for role in ('sr', 'kr') for t in variant[role]]
     for extra in json.loads((OUT/'word-packs.json').read_text())['packs']:

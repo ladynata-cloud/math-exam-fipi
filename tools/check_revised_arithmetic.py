@@ -7,6 +7,7 @@ For other numeric tasks we also compare the rendered answer to the exact key.
 """
 from collections import Counter
 from fractions import Fraction
+from functools import lru_cache
 from math import isqrt, prod
 from pathlib import Path
 import re
@@ -28,9 +29,12 @@ def printed_number(answer):
     return Fraction(int(integer), int(divisor or 1))
 
 
+@lru_cache(maxsize=4096)
 def compute(text):
     """Parse each printed fraction as a single operand, especially after ÷."""
+    text = text.replace('-', '−')
     assert re.fullmatch(r'[0-9 +−·:/(),²³]+', text), text
+    text = re.sub(r'(\d+) +(\d+)/(\d+)', r'(\1+\2/\3)', text)
     text = re.sub(r'([0-9]+/[0-9]+)', r'(\1)', text)
     return sp.sympify(text.replace(',', '.').replace('−', '-').replace('·', '*')
                       .replace(':', '/').replace('²', '**2').replace('³', '**3'),
@@ -41,7 +45,27 @@ def integers(text):
     return list(map(int, re.findall('[0-9]+', text)))
 
 
-def verify(topic, index, question, answer):
+def check_solution(solution):
+    """Recalculate all complete numerical equalities, including chained steps.
+
+    Skip pieces of symbolic equations such as the suffix of "5x − 3 = 7".
+    Exact decimal arithmetic also tests the calculations made with π ≈ 3.14.
+    """
+    plain = solution.replace('°', '')
+    count = 0
+    for match in re.finditer(r'[ 0-9+\-−·:/(),²³=]+', plain):
+        claim = match.group().strip(' ,.:')
+        if '=' not in claim or claim.startswith('=') or claim.endswith('='):
+            continue
+        if match.start() and plain[match.start()-1].isascii() and plain[match.start()-1].isalpha():
+            continue
+        values = [compute(side.strip()) for side in claim.split('=')]
+        assert len(set(values)) == 1, (solution, claim, values)
+        count += len(values)-1
+    return count
+
+
+def verify(topic, index, question, answer, solution):
     """Return True only for an independent calculation from the visible text."""
     if re.fullmatch(r'Вычислите [0-9 +−·:/(),²³]+\.', question):
         expected = compute(question[len('Вычислите '):-1])
@@ -104,7 +128,12 @@ def verify(topic, index, question, answer):
             assert sum(values[:2]) + integers(answer)[0] == 180
         else:
             side, perimeter = values
-            assert 3*side - perimeter == integers(answer)[0]
+            base = perimeter - 2*side
+            increase = 3*side - perimeter
+            assert 0 < base < side and increase == integers(answer)[0]
+            assert integers(solution) == [
+                perimeter, 2, side, base, side, base, increase
+            ], (question, solution)
         return True
     elif topic == 'motion':
         nums = integers(question)
@@ -141,7 +170,8 @@ def main():
                     q, answer = task['q'], task['a']
                     assert q not in questions, q
                     questions.add(q)
-                    derived = verify(topic, i, q, answer)
+                    checked['equalities'] += check_solution(task['solution'])
+                    derived = verify(topic, i, q, answer, task['solution'])
                     assert derived or topic not in (
                         'percent-growth', 'complex-fractions', 'fraction-add-subtract',
                         'prime-factorization', 'motion', 'triangle-types', 'decimals'
@@ -153,8 +183,10 @@ def main():
                         assert printed_number(answer) == Fraction(claim['expected']), (q, answer, claim)
                         checked['numeric'] += 1
     assert len(packs) == 45 and len(questions) == 1620
+    assert checked['equalities'] >= 1200, checked
     print(f"{len(questions)} distinct questions. {checked['numeric']} numeric keys checked. "
-          f"{checked['independent']} recomputed from printed text.")
+          f"{checked['independent']} recomputed from printed text. "
+          f"{checked['equalities']} numerical equalities in worked solutions verified.")
 
 
 if __name__ == '__main__':

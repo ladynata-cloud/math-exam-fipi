@@ -1201,7 +1201,7 @@
       },
       {
         "path": "arith-triangle-types/kontrolnaya-otvety.pdf",
-        "sha256": "926cf08feb4f366c5a02a32e992dac662095c1fcf00c4b262455dab83ae90840"
+        "sha256": "197f7878b4bf6bcec19635c9cd46ffb76228a75d9aef9210d6e4cfdeb141ccf8"
       }
     ]
   },
@@ -1643,7 +1643,7 @@
       },
       {
         "path": "alg-polynomial/samostoyatelnaya-otvety.pdf",
-        "sha256": "97ccfb46d760ba70060d6715e4efc8083afaf66c1cd4b3f331aff6602bd9a913"
+        "sha256": "3ca091872429ea2193cb1b939d43aca33aa575c787e5ee6d3cbb1f0079fc4bb9"
       },
       {
         "path": "alg-polynomial/kontrolnaya.pdf",
@@ -1651,7 +1651,7 @@
       },
       {
         "path": "alg-polynomial/kontrolnaya-otvety.pdf",
-        "sha256": "2baf697ad7c3e3735078a7a05c169409a590107798b75112aea16224e5b1cf6c"
+        "sha256": "7d6cafa0ad6181bab9aa63ae618907a01a120b148ad506fbf34b400b4541a8b5"
       }
     ]
   },
@@ -2244,7 +2244,7 @@
       },
       {
         "path": "geo-ugly/kontrolnaya.pdf",
-        "sha256": "cc3352149ef578e6d89bf7dbe0a52a57b3c39b37dac2ee368dbf4ee01c60ec64"
+        "sha256": "0074a179f00e2a62b4e27cf916d92b8884e81fca47486b844bec7c3f6d74cde3"
       },
       {
         "path": "geo-ugly/kontrolnaya-otvety.pdf",
@@ -3076,7 +3076,7 @@
       },
       {
         "path": "geo-koordinaty/samostoyatelnaya-otvety.pdf",
-        "sha256": "dfb95ff66e2a9acdcfc8ad3ded0611d4701b494ede882a3c8e332b39d246fd9d"
+        "sha256": "f85374452fd1e160ce39d40896434a54268f66a01c283f9a4a2e553d6a241f99"
       },
       {
         "path": "geo-koordinaty/kontrolnaya.pdf",
@@ -3315,7 +3315,7 @@
       },
       {
         "path": "alg-arithmetic-progression/samostoyatelnaya-otvety.pdf",
-        "sha256": "e9f2fe911ee637b5c795c819b7e28d48952f9eac3922bfcbe782174f9b704e1c"
+        "sha256": "6f81908d3d682d142315d443a4e2fdaa3dd954f31fcbd6ec7eab3a436ef3199e"
       },
       {
         "path": "alg-arithmetic-progression/kontrolnaya.pdf",
@@ -3323,7 +3323,7 @@
       },
       {
         "path": "alg-arithmetic-progression/kontrolnaya-otvety.pdf",
-        "sha256": "1e40b296e390a70fc428e998f4a02dc4b14ffa022db8a43e61e204b88db42f04"
+        "sha256": "49ba0323b3df72b1918f07adc1798b0aea55ee89fe85af3ff8bef352729bd621"
       }
     ]
   },
@@ -3638,7 +3638,7 @@
       },
       {
         "path": "geo-teoremy-sinusov-kosinusov/kontrolnaya-otvety.pdf",
-        "sha256": "d38214c93f74bc02bb50a3aad5517787eb78f6c2b0ba5975ca35745e60c4d33b"
+        "sha256": "20f18a310e0d4c19c8cba7faa1c052278e9de4616bcd7264c5cbe92ebe2e86be"
       }
     ]
   },
@@ -3702,7 +3702,7 @@
       },
       {
         "path": "alg-derivative-rules/samostoyatelnaya-otvety.pdf",
-        "sha256": "9ae723c43aa553b1e7a34e3622deef5f86bdb0051209c3cdf399e605e4ce2dfe"
+        "sha256": "a4dc83ff9423ebad890af900536afa7a4d241f70915e0327591ec87cf80b4207"
       },
       {
         "path": "alg-derivative-rules/kontrolnaya.pdf",
@@ -3710,7 +3710,7 @@
       },
       {
         "path": "alg-derivative-rules/kontrolnaya-otvety.pdf",
-        "sha256": "af5004ec155f1f52830e8fe4d475a57577ff11fca0bd4a307647185699ab44db"
+        "sha256": "d6739eeb0ae67f7ab7c5ae88f5fb2fb32dc3998b16a94b6e07dc59c8dc96a67e"
       }
     ]
   },
@@ -4338,7 +4338,7 @@
       },
       {
         "path": "geo-prostranstvo-perpendikulyarnost/kontrolnaya-otvety.pdf",
-        "sha256": "6e09072608ce8a1f5b1933e933f2468cb54b57a10ba8d1aeba05e0e408afe392"
+        "sha256": "ebed9716bedf34168fe059fd54a7702864ae46fffb5750078336c0f73fb88d4f"
       }
     ]
   },
