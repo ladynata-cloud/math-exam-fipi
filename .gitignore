@@ -1,4 +1,5 @@
 *.pdf
+!/trainers/Vilenkin_5_35_120.pdf
 !/trainers/lesson-practice/orchard/practice-a.pdf
 !/trainers/lesson-practice/orchard/practice-b.pdf
 !/trainers/college-exam/homework.pdf
