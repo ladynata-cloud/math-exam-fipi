@@ -269,7 +269,8 @@
   .md-desk .md-actions button{padding:8px 12px;min-height:44px;text-align:left}
   .md-desk .md-actions [aria-pressed=true]{box-shadow:inset 4px 0 #006558}
   .md-desk .md-press>*{width:100%;justify-content:center}
-  .md-desk .md-versions button{flex:1}
+  .md-desk .md-versions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .md-desk .md-versions button{padding-inline:5px}
   .md-desk #md-output,.md-desk .md-studio{padding:16px}
   .md-desk .md-entry{gap:0}
   .md-desk .md-entry .md-code-link{order:-1;font-size:1rem}
