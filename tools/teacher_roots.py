@@ -44,11 +44,13 @@ def page(variant, kind, teacher, *, compact=False):
     level = 'Стандартный уровень' if n < 3 else 'Повышенный уровень'
     short = kind == 'sr'
     title = 'Самостоятельная работа' if short else 'Контрольная работа'
-    time = '15–20 минут' if short else '40–45 минут'
+    time = '15–20 минут' if short else ('40–45 минут' if n < 3 else '50–55 минут')
     instructions = ('Решения и критерии оценивания' if teacher else
                     'Покажите ход решения. Работайте без калькулятора.')
     tasks = variant[kind]
-    total = sum(t['points'] for t in tasks)
+    total = '8 баллов' if short else '11 баллов и 3 отдельно'
+    if not short and teacher:
+        instructions = '№ 1–5 определяют отметку. № 6 оцените отдельно.'
     if compact:
         rows = [r'\vbox to \halfheight{\compacthead{%s}{%s}{%s}{%s}{%s}' %
                 (title, n, level, time, total)]
@@ -83,11 +85,11 @@ def page(variant, kind, teacher, *, compact=False):
                 rows.append(r'\writeline' * lines[i-1])
     rows.append(r'\vfill')
     if teacher:
-        scale = '7–8 / «5»     6 / «4»     4–5 / «3»     0–3 / «2»' if short else '13–14 / «5»     10–12 / «4»     7–9 / «3»     0–6 / «2»'
-        rows.append(r'\bottommatter{Рекомендуемые отметки\quad %s}{Всего %s баллов}' %
+        scale = '7–8 / «5»     6 / «4»     4–5 / «3»     0–3 / «2»' if short else '10–11 / «5»     8–9 / «4»     6–7 / «3»     0–5 / «2»'
+        rows.append(r'\bottommatter{Отметки\quad %s}{%s}' %
                     (scale.replace('     ', r'\qquad '), total))
     elif not compact:
-        rows.append(r'\bottommatter{Максимум %s баллов}{Баллы\enspace\rule{44bp}{.4bp}\quad Отметка\enspace\rule{34bp}{.4bp}}' % total)
+        rows.append(r'\bottommatter{%s}{Баллы\enspace\rule{44bp}{.4bp}\quad Отметка\enspace\rule{34bp}{.4bp}}' % total)
     rows.append('}')
     return '\n'.join(rows)
 
