@@ -8025,6 +8025,36 @@
       "title": "Математическая практика · 5–11 классы",
       "group": "Школа · математика",
       "href": "/trainers/praktika.html"
+    },
+    {
+      "title": "Раскрываем скобки · 7 класс",
+      "group": "Алгебра / 7 класс",
+      "href": "/trainers/skobki-7.html"
+    },
+    {
+      "title": "Виленкин · 5 класс · п. 35 · Общий знаменатель",
+      "group": "Школа · математика · 5 класс",
+      "href": "/trainers/vilenkin5-35.html"
+    },
+    {
+      "title": "Теорема Пифагора · Построения, формулировка и таблица квадратов",
+      "group": "Геометрия / 8 класс",
+      "href": "/trainers/lesson-lab.html?unit=pyth"
+    },
+    {
+      "title": "Неполные квадратные уравнения · Два типа",
+      "group": "Алгебра / 8 класс",
+      "href": "/trainers/lesson-lab.html?unit=quad"
+    },
+    {
+      "title": "Построение сечений параллелепипеда и тетраэдра",
+      "group": "Стереометрия",
+      "href": "/trainers/lesson-lab.html?unit=sections"
+    },
+    {
+      "title": "Показательная функция и логарифмы · От графика к билету",
+      "group": "Колледж / математика",
+      "href": "/trainers/lesson-lab.html?unit=college"
     }
   ]
 }
