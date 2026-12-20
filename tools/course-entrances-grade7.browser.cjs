@@ -8,6 +8,17 @@ module.exports = async function checkGrade7(browser, origin) {
     assert.equal(await page.locator('h1').count(), 1);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url());
   };
+  const enlarged = async page => {
+    if (page.viewportSize().width !== 320) return;
+    await page.evaluate(() => {
+      const tag = document.createElement('style');
+      tag.id = 'test-enlarged';
+      tag.textContent = 'html {font-size:200%!important} body {font-size:1rem!important}';
+      document.head.append(tag);
+    });
+    await fit(page);
+    await page.evaluate(() => document.getElementById('test-enlarged').remove());
+  };
   for (const width of [320, 1280]) {
     const viewport = {width, height: 800};
     const plain = await browser.newPage({viewport, javaScriptEnabled: false});
@@ -27,6 +38,7 @@ module.exports = async function checkGrade7(browser, origin) {
       assert.equal(topics.length, 46);
       assert.doesNotMatch(await plain.locator('main').innerText(), /\{\{|undefined/);
       await fit(plain);
+      await enlarged(plain);
       await plain.locator('a[href="' + topic + '"]').click();
       assert.equal(await plain.locator('link[rel=canonical]').getAttribute('href'),
         'https://mathexam.space/school/makarychev7/' + topic);
@@ -36,6 +48,7 @@ module.exports = async function checkGrade7(browser, origin) {
       await fit(plain);
 
       await page.goto(course);
+      await enlarged(page);
       const lessons = await page.evaluate(() => window.MakarychevCourse.lessons.map(l => [l.id, l.title]));
       assert.equal(lessons.length, topics.length);
       lessons.forEach(([id, title], i) => {
@@ -74,6 +87,7 @@ module.exports = async function checkGrade7(browser, origin) {
       assert.match(await page.locator('section[aria-labelledby=another] details[open]').innerText(), /Сравни их коэффициенты/);
       await check('#factor', '0', /Верно/);
       await fit(page);
+      await enlarged(page);
       await page.locator('a[href="../../#lesson/p29/1"]').click();
       assert.equal(await page.locator('#final-answer').inputValue(), 'a^2-3a');
       assert.match(await page.locator('#problem').innerText(), /Один отрицательный член/);

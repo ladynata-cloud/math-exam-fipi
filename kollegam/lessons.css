@@ -225,6 +225,7 @@ html:has(.bank-intro) { scroll-padding-bottom:66px }
 .packet { margin-left:auto; color:var(--muted) }
 .case-grid .level { display:flex; align-items:baseline; gap:4px; flex-wrap:wrap; letter-spacing:.03em }
 .case-topic { text-transform:none; letter-spacing:0; font-size:.87rem; line-height:1.3; width:100% }
+.case-grid .level a { display:inline-block; min-height:28px; padding-block:4px }
 .case-topic a { color:var(--muted); text-decoration:none }
 .case-topic a:hover { text-decoration:underline }
 .case-grid [data-number]::before { content:attr(data-number); display:block; font-size:1rem; color:var(--pen-dark); font-weight:bold; margin-bottom:6px }
