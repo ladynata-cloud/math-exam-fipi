@@ -145,6 +145,18 @@ async function actions(unit,t,s){
     await act('[data-pick="Б"]',{result:1});
     await f(s).locator('#task').selectOption('2');
     assert.equal((await same(s,t)).task,2);
+    await act('[data-ticket="18"]',{task:20,k:0});
+    await act('[data-choice="2"]',{result:1});
+    await act('#forward',{k:1});
+    await f(s).locator('#answer').fill('−2');
+    assert.equal((await same(s,t)).draft,'−2');
+    await act('#check',{result:1});
+    await act('[data-ticket="22"]',{task:24,k:0});
+    await act('[data-choice="0"]',{result:-1});
+    await act('#help',{hint:true});
+    await act('[data-choice="2"]',{result:1});
+    await act('[data-ticket="24"]',{task:26,k:0});
+    await act('[data-choice="1"]',{result:1});
  }
 }
 (async()=>{
