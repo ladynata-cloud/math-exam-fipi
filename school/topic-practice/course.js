@@ -78,16 +78,38 @@
     const steps=variant?t.extension.repeat(state.round):t.steps;
     return d.question===steps[state.solved][0]?d:null;
   }
-  function bindAnswer(input,t,state,question){
+  function bindAnswer(input,t,state,question,feedback){
     const step=state.solved;
     const name='draft.'+g+'.'+t.n;
-    input.value=draftFor(t,state)?.value||'';
-    input.addEventListener('input',()=>{
+    let seen=draftFor(t,state);
+    input.value=seen?.value||'';
+    // Another tab can edit the very same question without advancing the step.
+    // Also compare the value for drafts written before revisions were added.
+    function current(){
+      if(!input.isConnected||input.readOnly)return false;
       const saved=record(t.n);
-      if(!input.isConnected||saved.round!==state.round||saved.solved!==step)return;
-      write(name,{step,round:state.round,question,value:input.value.slice(0,40)});
+      const latest=draftFor(t,state);
+      if(saved.round===state.round&&saved.solved===step&&
+         latest?.revision===seen?.revision&&latest?.value===seen?.value)return true;
+      input.readOnly=true;
+      const reopen=document.createElement('button');
+      reopen.type='button';reopen.id='draft-reload';reopen.className='text';
+      reopen.textContent='Открыть последнее сохранение';
+      reopen.onclick=()=>{
+        route(true);
+        ($('#answer')||$('#work h2'))?.focus();
+      };
+      feedback.replaceChildren('В другой вкладке изменился ответ или шаг. Перед переходом можно скопировать свой ввод из поля. ',reopen);
+      return false;
+    }
+    input.addEventListener('input',()=>{
+      if(!current())return;
+      const revision=Number.isSafeInteger(seen?.revision)?seen.revision+1:1;
+      seen={step,round:state.round,question,value:input.value.slice(0,40),revision};
+      write(name,seen);
       write('draft.last.'+g,t.n);
     });
+    return current;
   }
   const norm=s=>s.toLowerCase().replaceAll('ё','е').trim();
   const matches=(t,q)=>{
@@ -131,11 +153,12 @@
       const pending=read('draft.last.'+g);
       const recent=read('last.'+g);
       const viewed=track.find(t=>t.n===recent);
-      const draft=track.find(t=>t.n===pending&&(draftFor(t,info[t.n-1])?.value||t.extension?.active(read)));
+      const unfinished=t=>t?.extension?.pending?.(read)??t?.extension?.active(read);
+      const draft=track.find(t=>t.n===pending&&(draftFor(t,info[t.n-1])?.value||unfinished(t)));
       const last=draft||viewed;
-      const next=last&&(info[last.n-1].solved<3||last.extension?.active(read))?last:
+      const next=last&&(info[last.n-1].solved<3||unfinished(last))?last:
         track.find(t=>t.n>(last?.n||0)&&!info[t.n-1].done)||track.find(t=>!info[t.n-1].done)||last||track[0];
-      const title=draft||last?.extension?.active(read)?'Продолжить':track.every(t=>info[t.n-1].done)?'Повторить':last?'Продолжить':'Начать';
+      const title=draft||unfinished(last)?'Продолжить':track.every(t=>info[t.n-1].done)?'Повторить':last?'Продолжить':'Начать';
       $('#start').href=link(g,next.n);
       $('#start').textContent=title+' с '+tag(next.n)+' →';
     }
@@ -240,7 +263,7 @@
     write('last.'+g,t.n);write('grade',g);
     $('#view').innerHTML='<nav class="crumbs line" aria-label="Путь к теме"><a href="'+link(g)+'">← '+course(g)+'</a><span>'+author+' · с. '+t.page+'</span></nav>'+
       '<h1 class="topic-title" tabindex="-1">'+code(t)+'. '+esc(t.title)+'</h1>'+
-      (g===6&&t.n===44&&window.self===window.top&&!['board','room','embed','embedded','groupLesson'].some(k=>new URLSearchParams(location.search).has(k))?'<div class="line" data-symmetry-lesson><a class="primary" href="/trainers/symmetry-6.html?book=merzlyak#task-2">Построить на сетке</a><a href="/trainers/symmetry-6.html?book=merzlyak#task-5">Точка и центр</a><a href="/trainers/symmetry-6.html?book=merzlyak#task-6">Фигура и центр</a></div><p>Проверь свой чертёж. Ниже можно отдельно потренироваться считать клетки.</p>':'')+
+      (g===6&&t.n===44&&window.self===window.top&&!['board','room','embed','embedded','groupLesson'].some(k=>new URLSearchParams(location.search).has(k))?'<div class="line" data-symmetry-lesson><a class="primary" href="/trainers/symmetry-6.html?book=merzlyak#task-2">Построить на сетке</a><a href="/trainers/symmetry-6.html?book=merzlyak#task-33">Найти ошибку в отражении</a><a href="/trainers/symmetry-6.html?book=merzlyak#task-5">Точка и центр</a><a href="/trainers/symmetry-6.html?book=merzlyak#task-6">Фигура и центр</a></div><p>Проверь свой чертёж. Ниже можно отдельно потренироваться считать клетки.</p>':'')+
       '<div class="practice"><div><section class="card" id="work" aria-label="Практика"></section>'+
       '<nav class="neighbors line" aria-label="Соседние параграфы">'+
       (previousTopic?'<a href="'+link(g,previousTopic)+'">← '+tag(previousTopic)+'</a>':'')+
@@ -273,6 +296,7 @@
     }
     function openExtra(focus) {
       t.extension.open({read,write,esc,focus,host:$('#work'),idea:$('#idea'),
+        finishBookmark:()=>{if(!draftFor(t,record(t.n))?.value)bookmark(t.n,true);},
         sheet:$('#worksheet'),share:$('#share'),back:()=>{prepareRound();draw(true);}});
     }
     window.topicExperiment?.($('#lab'),g,t.n);
@@ -317,7 +341,7 @@
         '<small id="format">Подойдут целые числа, десятичные и обычные дроби.</small></form>'+
         '<div id="feedback" role="status"></div><button class="text" id="hint" aria-controls="tip" aria-expanded="false">Подсказка</button><p id="tip" hidden></p>';
       const input=$('#answer'), feedback=$('#feedback');
-      bindAnswer(input,t,state,q);
+      const current=bindAnswer(input,t,state,q,feedback);
       if(focus)$('#work h2').focus();
       $('#hint').onclick=()=>{
         const tip=$('#tip');
@@ -330,7 +354,7 @@
       const form=$('#work form');
       form.onsubmit=e=>{
         e.preventDefault();
-        if(i!==state.solved)return;
+        if(i!==state.solved||!current())return;
         const value=parse(input.value);
         if(!Number.isFinite(value)) {
           feedback.textContent='Запиши одно число, например 0,5 или 1/2. Делить на ноль нельзя.';

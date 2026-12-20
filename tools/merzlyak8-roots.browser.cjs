@@ -8,8 +8,8 @@ const root=path.resolve(__dirname,'..');
 const url='https://mathexam.space/school/merzlyak/#g8/p20';
 const key='mathexam.merzlyak.2022.v1.8.20';
 const errors=[];
-async function create(browser,width,offline=false) {
-  const context=await browser.newContext({viewport:{width,height:820},reducedMotion:'reduce'});
+async function create(browser,width,offline=false,javaScriptEnabled=true) {
+  const context=await browser.newContext({javaScriptEnabled,viewport:{width,height:820},reducedMotion:'reduce'});
   const page=await context.newPage();
   page.setDefaultTimeout(7500);
   page.on('pageerror',error=>errors.push(error.message));
@@ -183,11 +183,64 @@ function sweep() {
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,args:['--no-sandbox']});
   try {
+    for(const width of [320,1280]) {
+      const plain=await create(browser,width,false,false);
+      const cards=plain.locator('.book-pair article');
+      assert.equal(await cards.count(),2);
+      assert.equal(await plain.locator('.book-pair a:visible').count(),0);
+      for(const summary of await cards.locator('summary').all())await summary.press('Enter');
+      assert.match(await cards.first().innerText(),/на клетку вниз/);
+      assert.match(await cards.last().innerText(),/x = 2 или x = 4/);
+      assert(await plain.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await plain.context().close();
+    }
     for(const width of [320,390,768,1280])await journey(browser,width);
     const p=await create(browser,320);
+    for(const v of ['25','1/2','0']){
+      await p.locator('#answer').fill(v);
+      await p.locator('#answer').press('Enter');
+      await p.locator('#next').press('Enter');
+    }
     await p.locator('#extra-start').click();
     assert.deepEqual(await p.evaluate(sweep),[80,3]);
     await p.reload();await p.locator('#roots-again').waitFor();
+    const marker=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('mathexam.bookmark.v1')));
+    assert.equal(await marker(),null);
+    assert.match(await p.locator('#roots-again').innerText(),/Повторить вариант 1/);
+    const press=async(id,value)=>{const box=p.locator('#'+id);await box.fill(value);await box.press('Enter');};
+    const feedback=p.locator('#parameter-feedback');
+    // The tenth set is x² − 26x + c = 0. Shift by one variant for the
+    // original x² − 8x + c = 0, and check both possible number swaps.
+    await press('parameter-c','168');
+    assert.match(await feedback.textContent(),/корней два/);
+    await press('parameter-c','170');
+    assert.match(await feedback.textContent(),/корней нет/);
+    await p.locator('#parameter-hint').press('Enter');
+    assert.match(await feedback.textContent(),/−26/);
+    await press('parameter-c','169');
+    await p.locator('#parameter-x').fill('13/');
+    assert.deepEqual(await marker(),{type:'topic',ref:'#g8/p20'});
+    await p.reload();
+    assert.equal(await p.locator('#parameter-x').inputValue(),'13/');
+    await p.locator('#parameter-hint').click();
+    assert.match(await feedback.textContent(),/Свободный член найден/);
+    await press('parameter-x','26/2');
+    assert.equal(await marker(),null);
+    await p.locator('#parameter-another').press('Enter');
+    assert.match(await p.locator('#roots-transfer').innerText(),/x² − 8x \+ c/);
+    await p.locator('#parameter-c').fill('4');
+    await press('parameter-x','16');
+    assert.match(await feedback.textContent(),/местами/);
+    await press('parameter-c','16');
+    assert.match(await feedback.textContent(),/−b/);
+    await press('parameter-x','4');
+    assert.match(await p.locator('#roots-transfer').innerText(),/c = 16, а x = 8 \/ 2 = 4/);
+    assert.equal(await marker(),null);
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await p.locator('.neighbors a[href="#g8"]').click();
+    await p.locator('#start').waitFor();
+    assert.notEqual(await p.locator('#start').getAttribute('href'),'#g8/p20');
+
     await p.context().close();
     const old=await create(browser,390);
     await old.evaluate(k=>localStorage.setItem(k,JSON.stringify({round:2,solved:1,first:'help',done:true})),key);

@@ -588,10 +588,14 @@ window.MathExamMerzlyak[8] = {
        typeof s.value!=='string'||s.value.length>125||
        !Array.isArray(s.results)||s.results.length>8||!s.results.every(validResult)||
        !Array.isArray(s.first)||s.first.length>4||!s.first.every(validResult))return initial();
+    const t=s.transfer;
+    if(t&&!(s.index===4&&integer(t.variant,9)&&typeof t.done==='boolean'&&typeof t.help==='boolean'&&
+        [t.c,t.x].every(v=>typeof v==='string'&&v.length<=60)))delete s.transfer;
     return {...s};
   }
   const supported=r=>r.hints||r.mistakes||r.shown;
-  function open({read,write,esc,host,idea,sheet,share,focus,back}) {
+  const pending=s=>s.active&&(s.index<4||Boolean(s.transfer&&!s.transfer.done));
+  function open({read,write,esc,host,idea,sheet,share,focus,back,finishBookmark}) {
     const s=saved(read);
     const $=selector=>host.querySelector(selector);
     const previousToggle=idea.ontoggle;
@@ -605,7 +609,8 @@ window.MathExamMerzlyak[8] = {
       write(key,s);
       // A teacher link may change the viewed topic. Only an explicit start
       // or work inside this set may replace the pointer to a pending draft.
-      if(s.active&&s.index<4)write('draft.last.8',topic.n);
+      if(pending(s))write('draft.last.8',topic.n);
+      else if(s.index===4&&(!s.transfer||s.transfer.done))finishBookmark?.();
       return true;
     }
     const pageTitle=()=>'<p>MathExam · Мерзляк, 8 класс · § 20, с. 164 · Авторская практика · Вариант '+(s.series%10+1)+'</p>';
@@ -625,12 +630,89 @@ window.MathExamMerzlyak[8] = {
       printSheet(false);
       teacherKey.onclick=()=>{
         // Seeing the key also disqualifies later examples printed on it.
+        // A key viewed after the last answer cannot change that answer.
+        if(!s.keySeen)s.keyFrom=s.index+Number(s.checked&&s.step===(s.index===3?3:2));
         s.keySeen=true;
         if(!save())return;
         printSheet(true);
         try {window.print();} finally {printSheet(false);}
       };
     }
+    // An optional check after the four tasks. The constant and the root
+    // are intentionally separate, and no course mark is awarded here.
+    function parameterCheck() {
+      const area=$('#roots-transfer');
+      const draft=s.transfer||{c:'',x:'',done:false,help:false,variant:0};
+      const h=4+(s.series+draft.variant)%10;
+      const square=h*h;
+      const prompt='x² − '+2*h+'x + c = 0';
+      const reason='D = '+4*square+' − 4c. Единственный корень получается при D = 0. Тогда c = '+square+
+        ', а x = '+2*h+' / 2 = '+h+'. Для проверки сверни левую часть в (x − '+h+')².';
+      area.innerHTML='<h3 tabindex="-1">Когда корень только один?</h3>'+
+        '<p>При каком c уравнение имеет ровно один действительный корень? Найди и сам корень.</p>'+
+        '<p class="roots-equation">'+prompt+'</p>';
+      if(draft.done){
+        area.insertAdjacentHTML('beforeend','<p class="roots-note" role="status">Верно. '+reason+'</p>'+
+          '<p>А если увеличить c на единицу, может ли квадрат стать равным −1?</p>'+
+          '<button id="parameter-another" class="text">Проверить себя на других числах</button>');
+        $('#parameter-another').onclick=()=>{
+          s.transfer={c:'',x:'',help:false,done:false,variant:(draft.variant+1)%10};
+          if(save()){parameterCheck();$('#parameter-c').focus();}
+        };
+        return;
+      }
+      area.insertAdjacentHTML('beforeend','<form novalidate class="roots-form" id="parameter-form">'+
+        '<label for="parameter-c">Свободный член c</label><input id="parameter-c" maxlength="60" autocomplete="off" class="ym-disable-keys ym-hide-content">'+
+        '<label for="parameter-x">Корень x</label><input id="parameter-x" maxlength="60" autocomplete="off" class="ym-disable-keys ym-hide-content">'+
+        '<div class="line"><button class="primary">Проверить оба числа</button><button type="button" class="text" id="parameter-hint">Подсказка</button></div>'+
+        '<div id="parameter-feedback" role="status"></div><button type="button" class="text" id="parameter-show">Показать решение</button></form>');
+      const c=$('#parameter-c'), x=$('#parameter-x'), out=$('#parameter-feedback');
+      for(const field of ['c','x']){
+        const el=$('#parameter-'+field);
+        el.value=draft[field];
+        el.setAttribute('aria-describedby','parameter-feedback');
+        el.oninput=()=>{
+          draft[field]=el.value;
+          el.removeAttribute('aria-invalid');
+          out.textContent='';
+          s.transfer=draft;
+          save();
+        };
+      }
+      const cHint='Запиши D = (−'+2*h+')² − 4c. Каким должен быть D, чтобы знаки перед √D дали одно число?';
+      const xHint='Свободный член найден. При D = 0 вычисли −b / (2a), где b = −'+2*h+' и a = 1.';
+      const help=message=>{
+        draft.help=true;
+        s.transfer=draft;
+        if(save())out.textContent=message;
+      };
+      $('#parameter-hint').onclick=()=>{
+        const value=rational(c.value);
+        help(value&&equal(value,square)?xHint:cHint);
+      };
+      $('#parameter-show').onclick=()=>help(reason);
+      $('#parameter-form').onsubmit=e=>{
+        e.preventDefault();
+        const a=rational(c.value), b=rational(x.value);
+        draft.c=c.value;draft.x=x.value;
+        s.transfer=draft;
+        function error(field,message){
+          field.setAttribute('aria-invalid','true');
+          if(save()){out.textContent=message;field.focus();}
+        }
+        if(!a)return error(c,'Введи число для c. Можно записать обыкновенную дробь с ненулевым знаменателем.');
+        if(!equal(a,square)){
+          if(equal(a,h)&&b&&equal(b,square))return error(c,'Похоже, числа поменялись местами. В какой строке записывают значение x?');
+          const positive=a[0]<BigInt(square)*a[1];
+          return error(c,(positive?'С таким c дискриминант положителен и корней два. ':'С таким c дискриминант отрицателен и действительных корней нет. ')+cHint);
+        }
+        if(!b)return error(x,'Значение c подходит. Запиши корень уравнения в поле x.');
+        if(!equal(b,h))return error(x,xHint);
+        draft.done=true;
+        if(save()){parameterCheck();$('#roots-transfer h3').focus();}
+      };
+    }
+    const seenKey=()=>s.keySeen&&s.index>=(s.keyFrom||0);
     function finishView() {
       const entries=s.results.map(r=>{
         const t=build(r.kind,r.serial);
@@ -643,9 +725,11 @@ window.MathExamMerzlyak[8] = {
       host.innerHTML='<h2 tabindex="-1">Как прошла проверка</h2><ol>'+entries.join('')+'</ol>'+
         '<p>'+(again?'Сначала объясни трудный шаг без подсказки. Затем реши ещё один вариант.':
          'Через два дня реши другой вариант без подсказок. Объясни, почему знак D определяет число корней.')+'</p>'+
-        '<div class="line"><button class="primary" id="roots-again">Новый вариант</button>'+backButton+'</div>';
+        '<div class="line"><button class="primary" id="roots-again">'+(s.series>=9?'Повторить вариант '+((s.series+1)%10+1):'Новый вариант')+'</button>'+backButton+'</div>'+
+        '<section id="roots-transfer"></section>';
+      parameterCheck();
       $('#roots-again').onclick=()=>{
-        Object.assign(s,fresh(),{index:0,series:s.series+1,retry:false,results:[],keySeen:false});
+        Object.assign(s,fresh(),{index:0,series:(s.series>=1000000?11:s.series+1),retry:false,results:[],keySeen:false,keyFrom:0,transfer:null});
         if(save()){setupSheet();render(true);}
       };
     }
@@ -667,7 +751,7 @@ window.MathExamMerzlyak[8] = {
         s.step++;s.value='';s.checked=false;
       } else {
         const result={kind:task.kind,serial:2*(s.series%10)+Number(s.retry),mistakes:s.mistakes,
-          hints:s.hints,shown:s.keySeen&&!s.retry?(task.story?15:7):s.shown};
+          hints:s.hints,shown:seenKey()&&!s.retry?(task.story?15:7):s.shown};
         s.results=[...s.results,result];
         if(!s.first.some(r=>r.kind===task.kind))s.first=[...s.first,result];
         if(!s.retry&&supported(result))s.retry=true;
@@ -685,7 +769,7 @@ window.MathExamMerzlyak[8] = {
       const heading='<p class="overline">'+intro+'</p><h2 tabindex="-1">'+(task.story&&step===0?'Составь уравнение':labels[step])+'</h2>'+prompt+progress;
       if(s.checked) {
         const last=step===(task.story?3:2);
-        const retry=last&&!s.retry&&(s.keySeen||supported(s));
+        const retry=last&&!s.retry&&(seenKey()||supported(s));
         const label=!last?'Дальше →':retry?'Решить на других данных →':s.index===3?'Мой результат →':'Следующая задача →';
         host.innerHTML=heading+'<p class="roots-note">Верно. '+esc(task.solutions[step])+'</p>'+
           '<div class="line"><button class="primary" id="roots-next">'+label+'</button>'+backButton+'</div>';
@@ -734,7 +818,7 @@ window.MathExamMerzlyak[8] = {
     }
     setupSheet();render(focus);
   }
-  topic.extension={repeat,open,active:read=>saved(read).active,
+  topic.extension={repeat,open,active:read=>saved(read).active,pending:read=>pending(saved(read)),
     label(read) {
       const s=saved(read);
       if(s.index===4)return 'Итог и новый вариант';

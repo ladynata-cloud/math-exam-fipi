@@ -35,8 +35,35 @@ const root=path.resolve(__dirname,'..'),origin='https://draft.example';
    await p.locator('#start').press('Enter');assert.equal(p.url(),url);
    assert.equal(await box.inputValue(),'1/');
    const other=await context.newPage();await other.goto(url);
+   const stale=other.locator('#answer');
+   // Same round and step. Neither new typing nor a previously valid pending
+   // answer submitted in the older tab may erase the more recent draft.
+   await box.fill('1/2');
+   const newer=await storage();
+   await stale.fill('1/4');
+   assert.match(await other.locator('#feedback').innerText(),/другой вкладке/);
+   assert.equal(await stale.inputValue(),'1/4');
+   assert.equal(await storage(),newer);
+   await other.locator('#draft-reload').press('Enter');
+   assert.equal(await stale.inputValue(),'1/2');
+   await box.fill('2/4');
+   const priorSubmit=await storage();
+   await stale.press('Enter');
+   assert.match(await other.locator('#feedback').innerText(),/другой вкладке/);
+   assert.equal(await other.locator('#next').count(),0);
+   assert.equal(await storage(),priorSubmit);
+   await other.locator('#draft-reload').click();
+   assert.equal(await stale.inputValue(),'2/4');
+   // Returning to the same visible text still represents a later edit.
+   await box.fill('2/');await box.fill('2/4');
+   const restored=await storage();
+   await stale.press('Enter');
+   assert.match(await other.locator('#feedback').innerText(),/другой вкладке/);
+   assert.equal(await storage(),restored);
+   await other.locator('#draft-reload').click();
    await submit('0,50');await next(); // roots 1/2 and 3
    await box.fill('2');await other.locator('#answer').fill('3');
+   assert.match(await other.locator('#feedback').innerText(),/другой вкладке/);
    await other.close();await p.reload();
    assert.equal(await box.inputValue(),'2');assert.equal((await score()).solved,2);
    await submit('2');assert.match(await p.locator('#feedback').innerText(),/знак/);
@@ -45,7 +72,8 @@ const root=path.resolve(__dirname,'..'),origin='https://draft.example';
    await p.locator('#repeat').click();assert.equal(await box.inputValue(),'');
    await box.fill('15/');const before=await storage();
    await p.goto(base+'?room=test#g8/p20');
-   assert.equal(await box.inputValue(),'');await box.fill('0');
+   assert.equal(await box.inputValue(),'');await submit('25');await next();
+   assert.equal(await box.inputValue(),'');
    assert.equal(await storage(),before);
    await p.evaluate(url=>{
     const frame=document.createElement('iframe');
@@ -53,13 +81,20 @@ const root=path.resolve(__dirname,'..'),origin='https://draft.example';
    },url);
    const frameInput=p.frameLocator('iframe').locator('#answer');
    assert.equal(await frameInput.inputValue(),'');
-   await frameInput.fill('42');
+   await frameInput.fill('25');await frameInput.press('Enter');
+   assert(await p.frameLocator('iframe').locator('#next').isVisible());
    assert.equal(await storage(),before);
    await p.goto(url);assert.equal(await box.inputValue(),'15/');
    // A previous release could already have a round number without a variant.
    await p.evaluate(()=>localStorage.removeItem('mathexam.merzlyak.2022.v1.variant.8.20'));
-   await p.reload();await box.fill('25/');await p.reload();
+   await p.reload();await box.fill('25/');
+   await p.evaluate(()=>{
+    const k='mathexam.merzlyak.2022.v1.draft.8.20',d=JSON.parse(localStorage.getItem(k));
+    delete d.revision;localStorage.setItem(k,JSON.stringify(d));
+   });
+   await p.reload();
    assert.equal(await box.inputValue(),'25/');
+   await submit('25');await next();assert.equal(await box.inputValue(),'');
    await p.goto(origin+'/school/nikolsky11/#u4.1');
    await submit('14/2');await next(); // (4h+h²+3h)/h = 7+h
    await box.fill('1/2');await p.reload();assert.equal(await box.inputValue(),'1/2');
@@ -85,6 +120,7 @@ const root=path.resolve(__dirname,'..'),origin='https://draft.example';
    await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('disabled');}}));
    await p.goto(url);await box.fill('2/');await p.locator('.neighbors a[href="#g8"]').click();
    await p.locator('#start').press('Enter');assert.equal(await box.inputValue(),'2/');
+   await submit('25');await next();assert.equal(await box.inputValue(),'');
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    assert.deepEqual(errors,[]);
    console.log('TOPIC_DRAFT_OK',width);

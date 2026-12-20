@@ -126,6 +126,11 @@ footer.wrap{margin:36px auto 90px;color:var(--sub);padding-top:20px;border-top:1
 footer p{max-width:50rem;margin:0 0 10px}
 
 /* Additional exercises in § 20. */
+#view:has(.topic-title) + .book-pair{display:none}
+.book-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:18px;margin-block:24px}
+.book-pair .card{padding:clamp(16px,2.4vw,28px)}
+.book-pair summary,.book-pair .online-lesson{min-height:44px;padding-block:10px}
+#view:has(.grades) + .book-pair .online-lesson{display:block}
 .roots-equation{font:700 clamp(1.25rem,3vw,1.58rem)/1.4 var(--serif)}
 .roots-form select{width:100%;font:inherit;color:var(--ink);background:white;min-height:48px;padding:8px;border:1px solid #7c9a98;border-radius:9px}
 .roots-form .line{margin:12px 0}
@@ -213,3 +218,8 @@ svg .tangent{stroke:#b55518;stroke-width:2.2}
 @media(max-width:580px){
   [data-edition="nikolsky11"] .entry{grid-template-columns:44px 1fr 42px}
 }
+#roots-transfer{margin-top:24px;padding-top:20px;border-top:1px solid var(--edge)}
+#roots-transfer h3{margin:0;font:700 1.4rem/1.26 var(--serif)}
+#roots-transfer label{display:block;margin:10px 0 4px}
+#roots-transfer input{width:min(100%,14rem)}
+#parameter-feedback:not(:empty){padding:12px;background:#fff3d8;border-inline-start:4px solid #c97b22}
