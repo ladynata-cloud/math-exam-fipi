@@ -23,7 +23,7 @@ button:disabled{cursor:default;opacity:.52}
 :focus-visible{outline:3px solid #3780e2;outline-offset:3px}
 section,div,select,article,main,header,button,form{min-width:0}
 header{display:flex;align-items:center;gap:16px;margin-bottom:22px}
-.logo{font-weight:800;color:var(--ink);letter-spacing:-.6px;display:flex;align-items:center;gap:9px;font-size:21px}
+.logo{min-height:46px;font-weight:800;color:var(--ink);letter-spacing:-.6px;display:flex;align-items:center;gap:9px;font-size:21px}
 .logo b{font:700 24px Georgia;background:var(--teal);color:#fff;width:35px;height:35px;line-height:35px;text-align:center;border-radius:11px}
 #board{margin-left:auto}
 main{max-width:1152px;margin:0 auto;padding:22px clamp(10px,3.8vw,46px) 44px}
@@ -123,7 +123,7 @@ footer{font-size:.87rem;padding:12px 3px}
 </head>
 <body>
 <main>
-<header><a class="logo" href="https://mathexam.space/"><b>∑</b> MathExam</a><a class="catalog" href="https://mathexam.space/trainers/">Все тренажёры</a><a class="main action" target="_blank" rel="noopener" id="board" href="https://mathexam.space/trainers/trainer-board.html">На доску ↗︎</a></header>
+<header><a class="logo" href="/" target="_self" data-mathexam-home-link aria-label="MathExam — на главную"><b>∑</b> MathExam</a><a class="catalog" href="https://mathexam.space/trainers/">Все тренажёры</a><a class="main action" target="_blank" rel="noopener" id="board" href="https://mathexam.space/trainers/trainer-board.html">На доску ↗︎</a></header>
 <div id="heading"><h1 id="title">Математика по шагам</h1><p id="sub"></p></div>
 <nav id="nav" aria-label="Выбрать задание"><select id="unit" aria-label="Тема"></select><select id="task" aria-label="Задание"></select><div class="seek"><button type="button" id="prev" aria-label="Предыдущее задание">←</button><button type="button" id="next" aria-label="Следующее задание">→</button></div></nav>
 <article id="sheet"><div id="work"></div><div id="extra"></div></article>
