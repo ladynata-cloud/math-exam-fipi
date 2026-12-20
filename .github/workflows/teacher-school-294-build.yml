@@ -1,0 +1,30 @@
+name: Build and verify 294 teacher works on the release branch
+on:
+  push:
+    branches: ['release/teacher-294-school-20261221']
+    paths: ['tools/school_edition/build-release.py']
+permissions:
+  contents: write
+jobs:
+  worksheets:
+    if: github.repository == 'ladynata-cloud/math-exam-fipi' && github.ref == 'refs/heads/release/teacher-294-school-20261221'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Install print dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-latex-extra fonts-lmodern fonts-dejavu-core fonts-dejavu-extra fonts-liberation2
+          python3 -m pip install reportlab==4.4.9 python-docx==1.2.0 sympy==1.14.0 PyMuPDF==1.26.6
+      - name: Generate and verify printable files and editable archives
+        run: python3 tools/school_edition/build-release.py
+      - name: Commit only the generated materials on the release branch
+        run: |
+          git add -- pedagogam/raboty pedagogam/compact pedagogam/materialy/procenty pedagogam/materialy/mathexam-5-komplektov.zip
+          git diff --cached --check
+          git diff --cached --stat | tail -10
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Обновить PDF, Word и архивы 294 работ'
+            git push origin HEAD:refs/heads/release/teacher-294-school-20261221
+          fi
