@@ -60,6 +60,8 @@ function parent(child, boardOrigin = origin) {
     productionPart('function unsafePathText(', 'function trainerIdFromPayload('),
     productionPart('function protectedPetersonId(', 'function trainerSelectionForRegistry('),
     productionPart('function addBoardSeedToTrainerUrl(', 'function compatLabel('),
+    productionPart('function rememberServer(', 'let state=load();'),
+    productionPart('async function roomRequest(', 'function roomFeedback('),
     productionPart('async function createRoom(', 'async function connectRoom(){')
   ].join('\n'), context);
   return context;
@@ -79,11 +81,13 @@ test('continuing work keeps selected lesson ' + lessonId + ' and its normal seed
     Object.assign(p, {
       state: {trainerUrl: wrapper + '?from=assigned&note=%2B+%26#starter-01'}, shared: {role: 'teacher', server: 'https://room-fixture.invalid'}, trainerRegistry: {server: 'https://room-fixture.invalid'},
       creatingRoom: false, roomConnectGeneration: 0, sheetRoom: null, privateDraftId: '',
-      timer: null, clearTimeout, persistLocalBoard: () => true,
+      timer: null, setTimeout, clearTimeout, AbortController, Blob, persistLocalBoard: () => true,
+      serverCheckGeneration: 0, teacherSessionUnavailable: false, roomFeedback() {}, logConnection() {},
+      publicSnapshot: () => ({currentPage: 0, trainerUrl: p.state.trainerUrl, pages: [{id: 'fixture-page', bg: 'grid', strokes: []}]}),
       serverUrl: {value: 'https://room-fixture.invalid'}, trainerUrl: {}, studentLink: {}, roomBadge: {},
       SERVER_KEY: 'mathexam.trainerBoard.serverUrl', DEFAULT_SERVER: 'https://room-fixture.invalid',
-      normalizeServer: value => value, loadTrainerRegistry() {}, setStatus() {}, saveTeacherRoomSession() {},
-      replaceTeacherRoomUrl() {}, setControlState() {}, setParticipants() {}, save() {}, updateControlUi() {},
+      normalizeServer: value => value, loadTrainerRegistry() {}, setStatus() {}, saveTeacherRoomSession: () => true,
+      replaceTeacherRoomUrl: () => true, setControlState() {}, setParticipants() {}, save() {}, updateControlUi() {},
       setTrainerFrameSrc: value => navigations.push(value), makeStudentLink: () => 'synthetic-room-invitation',
       localStorage: {setItem: (key, value) => savedSettings.push([key, value])},
       fetch: async () => ({ok: true, json: async () => ({roomId: 'fixture-room', teacherToken: 'fixture-teacher', studentToken: 'fixture-pupil'})}),
