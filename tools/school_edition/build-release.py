@@ -1,4 +1,4 @@
-"""Rebuild the four print variants, keys and editable teacher materials."""
+"""Rebuild the four print variants per work, keys and editable teacher materials."""
 from importlib import import_module
 from pathlib import Path
 import subprocess

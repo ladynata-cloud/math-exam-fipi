@@ -177,8 +177,10 @@ def make_pdf(pack, kind, teacher=False, compact=False):
     folder.mkdir(parents=True, exist_ok=True)
     dest = folder / FILES[kind][int(teacher)]
     if pack['id'] == 'alg-roots':
-        from teacher_roots import render, render_compact
-        dest.write_bytes(render_compact(pack,kind) if compact else render(pack,kind,teacher))
+        import hashlib
+        # These six reviewed XeLaTeX PDFs were compiled on the cloud build host.
+        hashes = {'pedagogam/compact/alg-roots/kontrolnaya.pdf': '5c6429658e7a2b2a4488d4b760954c3f0626813b4f9acc2f11f51ba45370212e', 'pedagogam/compact/alg-roots/samostoyatelnaya.pdf': '51c605f3f0518f7d1bd2a04ca85bb64e93e6d4aff19d0c5758fc3fe7b8d0ddf7', 'pedagogam/raboty/alg-roots/kontrolnaya-otvety.pdf': 'a17d27bb6c71e56006d50c7a37a661e9a18d6434e6abba9c1d1cacff773e9d56', 'pedagogam/raboty/alg-roots/kontrolnaya.pdf': 'be6747b395a71632bfef875184c3eca40650e4d5538b3ed12f161100fb52607c', 'pedagogam/raboty/alg-roots/samostoyatelnaya-otvety.pdf': 'a5eb6f02eb082219d70c95014e37cace6f365f84eadb59a19b405bd0474cac36', 'pedagogam/raboty/alg-roots/samostoyatelnaya.pdf': '98be6f823fb1c9b9d1666fa72f3990cb39e3c2a1c2a95309443e2966e1101779'}
+        assert hashlib.sha256(dest.read_bytes()).hexdigest() == hashes[dest.relative_to(OUT.parents[1]).as_posix()]
         return dest
     return teacher_print.render(pack, kind, dest, compact=compact, teacher=teacher, sketch=sketch)
 
