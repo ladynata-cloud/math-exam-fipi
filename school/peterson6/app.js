@@ -454,7 +454,7 @@ ${[1, 2, 3]
     if(id==='p55'&&privateStorage&&window.self===window.top){
       const base=(location.protocol==='file:'?'https://mathexam.space':'')+'/trainers/symmetry-6.html?book=peterson&amp;item='+index+'#task-';
       main.querySelector('.lesson-title').insertAdjacentHTML('afterend',
-        '<p data-symmetry-lesson>Ещё практика на сетке · <a href="'+base+'2">Отразить фигуру</a> · <a href="'+base+'5">Точка и центр</a> · <a href="'+base+'6">Фигура и центр</a></p>');
+        '<p data-symmetry-lesson>Ещё практика на сетке · <a href="'+base+'2">Отразить фигуру</a> · <a href="'+base+'33">Найти ошибку в отражении</a> · <a href="'+base+'5">Точка и центр</a> · <a href="'+base+'6">Фигура и центр</a></p>');
     }
     renderProblem();
     cleanup=window.PetersonModels?.mount(document.getElementById('model'),l,boardSession?{task:t}:{

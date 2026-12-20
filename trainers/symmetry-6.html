@@ -588,17 +588,21 @@ hiddenCenter('Отрезок KL и его пара',[[2,1],[10,7],[3,6],[6,7]]);
 centerFigure('Косой параллелограмм',[[1,8],[3,4],[9,2],[7,6]],0);
 hiddenCenter('Центр на вертикали',[[5,9],[5,1],[1,4],[3,7]]);
 drawTask('Центр внутри треугольника','Построй треугольник A′B′C′, симметричный треугольнику ABC относительно центра O.',around([6,5]),[[2,3],[10,2],[7,9]],'polygon');
-function checkWork(title,tr,p,k,q,opts,answer,h,ok,errors){
+function checkWork(title,tr,p,k,q,opts,answer,h,ok,errors,correction={}){
  T.push({title,desc:tr.axis?'Ученик считает, что точки A и K симметричны относительно прямой m.':'Ученик считает, что точки A и K симметричны относительно центра O.',
   pts:[p,k],labels:['A','K'],kind:'audit',...tr,atCenter:same(k,tr.o),s:[
-   choice(q,opts,answer,h,ok,{errors}),imageStep('A',p,tr,pointPrompt('A',tr))
+   choice(q,opts,answer,h,ok,{errors}),{...imageStep('A',p,tr,pointPrompt('A',tr)),...correction}
   ]});
 }
-checkWork('Равные расстояния',vertical(6),[2,2],[10,5],'Расстояния до оси равны. Что ещё надо проверить?',
+checkWork('Равные расстояния',vertical(6),[2,2],[10,1],'Расстояния до оси равны. Что ещё надо проверить?',
  ['Лежат ли A и K на одной горизонтали','Лежат ли A и K на одной вертикали','Равны ли расстояния до края сетки'],0,
  'Мысленно соедини A и K. Как должен пересекать вертикальную ось отрезок между симметричными точками?',
  'Отрезок AK наклонён. Отрезок AA′ должен быть перпендикулярен оси, поэтому A и A′ на одной горизонтали.',
- ['','Линия через A по вертикали параллельна m. Какая прямая образует с m прямой угол?','Край сетки можно передвинуть. Проверь угол между AK и осью.']);
+ ['','Линия через A по вертикали параллельна m. Какая прямая образует с m прямой угол?','Край сетки можно передвинуть. Проверь угол между AK и осью.'],{
+ q:'Исправь ошибку ученика. Отметь вместо K точку A′, симметричную A относительно m.',
+ h:'Проведи из A перпендикуляр к оси. В какой строке должна лежать A′?',
+ ok:'Точка K была на одну строку выше. Теперь AA′ перпендикулярен оси, а от A и A′ до оси по 4 клетки.'
+});
 checkWork('Проверка по клеткам',horizontal(5),[4,2],[4,9],'Как исправить положение K?',
  ['Сдвинуть на клетку вниз','Оставить как есть','Сдвинуть на клетку вверх'],2,
  'Сосчитай промежутки от A до оси и от оси до K. В каком отрезке их больше?',
@@ -731,7 +735,10 @@ function shapes(){
  let g=poly(ps,'#d4deff',blue,3);
  if(idx===0)ps.forEach(p=>g+=squareMark(p,p[0]<6?1:-1,p[1]<5?1:-1));
  if(correct||help===2){
-  if(idx===0)g+=line([6,.75],[6,9.25])+line([1.75,5],[10.25,5])+line([2,1],[10,9])+line([2,9],[10,1]);
+  if(idx===0){
+   g+=line([6,.75],[6,9.25])+line([1.75,5],[10.25,5])+line([2,1],[10,9])+line([2,9],[10,1]);
+   g+=squareMark([6,1.5],1,1)+squareMark([6,8.5])+squareMark([2.5,5])+squareMark([9.5,5],-1,-1);
+  }
   if(idx===1)ps.forEach((p,j)=>{
    let foot=midway(ps[(j+1)%3],ps[(j+2)%3]);
    let [fx,fy]=xy(foot),rad=Math.atan2(p[1]-foot[1],p[0]-foot[0])+Math.PI/2;
@@ -1094,7 +1101,7 @@ function dialog(title,body){
  if(!el.open)el.showModal();el.scrollTop=0
 }
 function lessonRoute(){
- const cards=[[2,'Построй треугольник и найди неподвижную точку'],[5,'Покажи путь через центр O'],[6,'Построй треугольник относительно центра'],[33,'Исправь ошибку у вертикальной оси'],[10,'Проверь, где должен лежать центр']];
+ const cards=[[2,'Построй треугольник и найди неподвижную точку'],[5,'Покажи путь через центр O'],[6,'Построй треугольник относительно центра'],[33,'Исправь ошибку у вертикальной оси, затем отрази отрезок относительно горизонтальной'],[10,'Проверь, где должен лежать центр']];
  dialog('Короткий урок','<p>Выбери шаг. После построения объясни, как проверить одну пару точек. Для самостоятельной работы открой чертёж без шагов.</p>'+
   cards.map(([n,label])=>'<button class="item" onclick="go('+(n-1)+')"><span>'+n+'</span>'+label+'<small>'+(done(n-1)?icon('check'):'')+'</small></button>').join(''));
 }
@@ -1162,7 +1169,7 @@ function results(){
   '<div class="actions">'+actions+'</div>'+drawingReport()+repeat);
 }
 // The numbered exercises guide each vertex. Here a pupil submits a whole
-// polyline. Starting at either end is valid, skipping an edge is not.
+// segment or polyline. Starting at either end is valid, skipping an edge is not.
 const patterns=[
  [[4,2],[2,4],[5,6],[2,8]],
  [[5,1],[2,3],[4,6],[2,9]],
@@ -1175,17 +1182,23 @@ const patterns=[
 ];
 const perMode=patterns.length;
 function drawingMode(){
+ if(id===32)return 'segment';
  const stage=t.s[Math.min(data.ns[id],t.s.length-1)];
  if(group(id)===1||(!t.axis&&t.o)||stage.mode==='o')return 'o';
  return t.axis==='h'||t.reveal?.axis==='h'?'h':'v';
 }
-const modes={v:'Вертикальная ось',h:'Горизонтальная ось',o:'Центр O'};
+const modes={v:'Вертикальная ось',h:'Горизонтальная ось',o:'Центр O',segment:'Отрезок и ось'};
 function design(mode,index){
+ if(mode==='segment'){
+  const a=[[2,2],[4,8],[3,1],[9,3],[2,7],[9,8],[4,2],[9,1]][index];
+  return {...horizontal(5),pts:[a,[a[0]<6?9:3,5]]};
+ }
  const pts=patterns[index].map(([x,y])=>mode==='h'?[y+1,x-1]:[x,y]);
  return {pts,context:index%3===2,...(mode==='o'?around([6,5]):mode==='h'?horizontal(5):vertical(6))};
 }
 function practiceLabel(){
- const attempt=data.drawings?.[drawingMode()];
+ const family=drawingMode(),attempt=data.drawings?.[family];
+ if(family==='segment')return attempt&&!attempt.done?'Продолжить отрезок':'Отразить отрезок';
  if(attempt&&!attempt.done)return 'Продолжить чертёж';
  return attempt||done(id)||help||Object.keys(data.helps).some(k=>k.startsWith(id+'-'))?'Другой чертёж без шагов':'Построить без шагов';
 }
@@ -1197,12 +1210,12 @@ function openPractice(persist=true){
  mode=drawingMode();
  const saved=data.drawings?.[mode];
  if(saved&&Number.isInteger(saved.index)&&saved.index>=0&&saved.index<perMode&&
-    Array.isArray(saved.points)&&saved.points.length<=4&&saved.points.every(gridPoint)&&
+    Array.isArray(saved.points)&&saved.points.length<=design(mode,saved.index).pts.length&&saved.points.every(gridPoint)&&
     new Set(saved.points.map(String)).size===saved.points.length){
   work=saved;
   model=design(mode,work.index);
-  work.done=!!work.done&&work.points.length===4&&!drawingError();
-  work.wrong=!!work.wrong&&work.points.length===4&&!!drawingError();
+  work.done=!!work.done&&work.points.length===model.pts.length&&!drawingError();
+  work.wrong=!!work.wrong&&work.points.length===model.pts.length&&!!drawingError();
   if(work.done&&persist&&!work.open)nextDrawing();
  }else{
   work=newAttempt(0);
@@ -1246,20 +1259,21 @@ function drawingError(){
  const n='ABCD'[j],p=model.pts[j],q=best[j];
  if(mode==='o')return 'Проверь '+n+'′. Делит ли O отрезок '+n+n+'′ пополам? Сравни путь от '+n+' до O с путём от O до твоей точки.';
  const d=mode==='v'?0:1;
+ if(p[d]===model.m)return 'Проверь '+n+'′. Что произойдёт с точкой на самом сгибе?';
  if(q[1-d]!==p[1-d])return 'На одной ли '+(d===0?'горизонтали':'вертикали')+' лежат '+n+' и '+n+'′?';
  if((q[d]-model.m)*(p[d]-model.m)>=0)return 'Проверь '+n+'′. Она должна оказаться за осью.';
  return 'Проверь '+n+'′. Посчитай клетки от '+n+' до оси и от оси до твоей точки.';
 }
 function drawPoint(p){
- if(work.done||!gridPoint(p)||work.points.length>=4)return;
+ if(work.done||!gridPoint(p)||work.points.length>=model.pts.length)return;
  pen=p;
  if(work.points.some(q=>same(q,p))){
-  $('sketchNote').textContent='Эта вершина уже отмечена. Выбери другую точку или отмени последнее звено.';
+  $('sketchNote').textContent='Эта точка уже отмечена. Выбери другую точку или отмени последнюю.';
   return;
  }
  work.points.push(p);
  showPractice();
- if(work.points.length===4)$('submitDrawing').focus();
+ if(work.points.length===model.pts.length)$('submitDrawing').focus();
  else $('sketch').focus({preventScroll:true});
 }
 function undoPoint(){
@@ -1268,7 +1282,7 @@ function undoPoint(){
  showPractice();$('sketch').focus();
 }
 function checkDrawing(){
- if(work.done||work.wrong||work.points.length!==4)return;
+ if(work.done||work.wrong||work.points.length!==model.pts.length)return;
  if(drawingError()){
   work.wrong=true;work.corrected=true;
  }else{
@@ -1296,9 +1310,11 @@ function drawingHint(){
 }
 function nextVertex(){
  const path=work.points;
- const backwards=path.length&&isImage(model.pts[3],path[0],model);
- for(let j=0;j<4;j++){
-  const i=backwards?3-j:j;
+ const last=model.pts.length-1;
+ const backwards=path.length&&(isImage(model.pts[last],path[0],model)||
+  path.length===last+1&&isImage(model.pts[0],path[last],model));
+ for(let j=0;j<=last;j++){
+  const i=backwards?last-j:j;
   if(!isImage(model.pts[i],path[j],model))return i;
  }
  return null;
@@ -1311,14 +1327,20 @@ function sketchSVG(tr,path,{key=false,guide=null,live=false}={}){
  if(key||guide!==null){
   const j=guide??0;
   const a=tr.pts[j],b=target[j],mid=midway(a,b);
-  g+=line(a,key?b:mid,blue,2.4,'6 5');
-  if(tr.axis)g+=angleMark(mid,a);
+  if(!same(a,b)){
+   g+=line(a,key?b:mid,blue,2.4,'6 5');
+   if(tr.axis)g+=angleMark(mid,a);
+  }
  }
  if(tr.o)g+=dot(tr.o,'O',orange,false,tr.pts[0][0]<6?24:-24,tr.pts[0][1]<5?-17:17);
  g+=strokePath(tr.pts,blue,3.8);
  function vertices(pts,answer){
   return pts.map((p,j)=>{
    const next=pts[j===0?1:j-1];
+   if(same(tr.pts[j],target[j])){
+    const name='ABCD'[j];
+    return answer?'':dot(p,key?name+' = '+name+'′':name,blue,false,p[0]<next[0]?-34:34,-20);
+   }
    const horizontal=tr.axis==='h';
    const dx=horizontal?0:next[0]>p[0]?-21:21;
    const dy=horizontal?(next[1]>p[1]?-21:21):0;
@@ -1327,15 +1349,21 @@ function sketchSVG(tr,path,{key=false,guide=null,live=false}={}){
    return dot(p,'ABCD'[j]+(answer?'′':''),answer?green:blue,false,horizontal&&shift?shift:dx,horizontal?dy:dy+shift);
   }).join('');
  }
+ if(key)g+=strokePath(target,green,3.8);
  g+=vertices(tr.pts,false);
- if(key)g+=strokePath(target,green,3.8)+vertices(target,true);
+ if(key)g+=vertices(target,true);
  if(live&&!work.done){
   const color=work.wrong?'#b2371a':key?orange:green;
   g+=strokePath(path,color,3.5);
   path.forEach(p=>g+=circle(p,key?11:7,key?'none':color,key?color:'white',2.4));
   g+='<circle id="pen" r="13" fill="none" stroke="'+blue+'" stroke-width="2.6"/>';
  }
- return '<svg class="sketch" viewBox="0 0 540 460" '+(live&&!work.done?'id="sketch" role="application" tabindex="0" aria-label="Сетка. Стрелки перемещают курсор, Enter отмечает вершину, Backspace отменяет. Следуй от одного конца ломаной к другому."':'role="img" aria-label="Ломаная ABCD и '+(tr.o?'центр O':'ось m')+(key?' с построением':'')+'"')+'>'+g+'</svg>';
+ const segment=tr.pts.length===2;
+ const coords=([x,y])=>'столбец '+(x+1)+', ряд '+(y+1);
+ const description=segment?'Отрезок AB. A, '+coords(tr.pts[0])+'. B, '+coords(tr.pts[1])+'. Горизонтальная ось m, ряд '+(tr.m+1):
+  'Ломаная ABCD и '+(tr.o?'центр O':'ось m');
+ const keys='Стрелки перемещают курсор, Enter отмечает точку, Backspace отменяет. '+(segment?'Отметь оба конца в любом порядке.':'Следуй от одного конца ломаной к другому.');
+ return '<svg class="sketch" viewBox="0 0 540 460" '+(live&&!work.done?'id="sketch" role="application" tabindex="0" aria-label="'+description+'. '+keys+'"':'role="img" aria-label="'+description+(key?' с построением':'')+'"')+'>'+g+'</svg>';
 }
 function showPractice(persist=true){
  model=design(mode,work.index);
@@ -1343,23 +1371,25 @@ function showPractice(persist=true){
   work.task=id;work.open=true;
   (data.drawings??={})[mode]=work;save();
  }
- const centered=mode==='o';
- const prompt=model.context?
+ const centered=mode==='o',segment=mode==='segment';
+ const prompt=segment?'Построй отрезок A′B′, симметричный AB относительно горизонтальной прямой m.':model.context?
   (centered?'На узоре осталась только линия ABCD. Точка O была серединой каждого отрезка между парными вершинами. Восстанови вторую линию.':'На бумаге провели краской линию ABCD. Где останется отпечаток, если сложить лист по линии m? Построй его.'):
   (centered?'Построй ломаную, симметричную ABCD относительно центра O.':'Построй ломаную, симметричную ABCD относительно прямой m.');
  const title=model.context?'Восстанови узор':modes[mode];
- let message='Начни с любого конца. Отметь четыре вершины по порядку. Звенья появятся между соседними точками.';
+ let message=segment?'Отметь оба конца в любом порядке. Отрезок появится между ними.':'Начни с любого конца. Отметь четыре вершины по порядку. Звенья появятся между соседними точками.';
  const guide=work.help===1&&!work.done?nextVertex():null;
  if(guide!==null){
   const name='ABCD'[guide];
-  message=centered?'Проверь '+name+'′. Продолжи отрезок '+name+'O за O на ту же длину.':
+  message=segment&&guide===1?'Точка B лежит на линии сгиба. Где окажется B′, если сложить лист по m?':
+   centered?'Проверь '+name+'′. Продолжи отрезок '+name+'O за O на ту же длину.':
    'Проверь '+name+'′. Продолжи перпендикуляр из '+name+' за ось ещё на столько же клеток.';
  }
- if(work.wrong)message=drawingError()+(work.help===1?' '+message:' Отмени одно или несколько звеньев и исправь чертёж.');
- if(work.help===2)message='Сравни зелёные звенья с синими. Найди пары концов каждого звена. '+(work.wrong?'Отмени неверные звенья и исправь рисунок.':'Повтори построение на сетке.');
+ if(work.wrong&&!(segment&&work.help===1))message=drawingError()+(work.help===1?' '+message:' Отмени последние точки и исправь чертёж.');
+ if(work.help===2)message=(segment?'Сравни зелёный отрезок с синим. B′ совпадает с B, а ось делит AA′ пополам под прямым углом. ':'Сравни зелёные звенья с синими. Найди пары концов каждого звена. ')+(work.wrong?'Отмени неверные точки и исправь рисунок.':'Повтори построение на сетке.');
  if(work.done){
   const mark=work.repeat?'Повтор':work.help===2?'После разбора':work.help?'С помощью':work.corrected?'После исправления':'Самостоятельно';
-  message=mark+'. Все вершины и звенья верны. Объясни учителю, '+(centered?'как проверить, что O — середина BB′.':'как проверить, что ось делит BB′ пополам под прямым углом.');
+  message=segment?mark+'. Отрезок построен верно. Объясни, почему B′ совпадает с B и как проверить, что m делит AA′ пополам под прямым углом.':
+   mark+'. Все вершины и звенья верны. Объясни учителю, '+(centered?'как проверить, что O — середина BB′.':'как проверить, что ось делит BB′ пополам под прямым углом.');
  }
  const live=!work.done;
  $('practice').innerHTML='<div class="dlgTitle"><h2 id="practiceTitle">'+title+' · чертёж '+(work.index+1)+'</h2><button class="square" aria-label="К заданию" onclick="closePractice()">'+icon('close')+'</button></div>'+
@@ -1368,14 +1398,14 @@ function showPractice(persist=true){
   (live?'<div class="row"><span id="penLabel" aria-live="polite"></span><button class="quiet" id="undoPoint" onclick="undoPoint()" '+(!work.points.length?'disabled':'')+'>'+icon('undo')+'Отменить</button></div>':'')+
   '<p id="sketchNote" tabindex="-1" role="status" class="feedback '+(work.done?'good':work.wrong?'bad':'')+'">'+message+'</p>'+
   '<div class="actions">'+(live?
-   '<button class="primary" id="submitDrawing" onclick="checkDrawing()" '+(work.points.length!==4||work.wrong?'disabled':'')+'>Проверить</button><button class="hint" onclick="drawingHint()" '+(work.help===2?'disabled':'')+'>'+(work.help?'Разбор':'Подсказка')+'</button>':
+   '<button class="primary" id="submitDrawing" onclick="checkDrawing()" '+(work.points.length!==model.pts.length||work.wrong?'disabled':'')+'>Проверить</button><button class="hint" onclick="drawingHint()" '+(work.help===2?'disabled':'')+'>'+(work.help?'Разбор':'Подсказка')+'</button>':
    '<button class="primary" id="nextDrawing" onclick="newDrawing()">'+(work.index+1===perMode?'Повторить серию':'Другой чертёж')+'</button><button class="outline" onclick="closePractice()">К заданию</button>')+'</div>';
  if(!live)return;
  const el=$('sketch');
  function cursorAt(p){
   pen=p;
   const [x,y]=xy(p);$('pen').setAttribute('cx',x);$('pen').setAttribute('cy',y);
-  $('penLabel').textContent='Вершин '+work.points.length+' из 4 · столбец '+(p[0]+1)+', ряд '+(p[1]+1);
+  $('penLabel').textContent=(segment?'Точек ':'Вершин ')+work.points.length+' из '+model.pts.length+' · столбец '+(p[0]+1)+', ряд '+(p[1]+1);
  }
  cursorAt(pen);
  el.onclick=e=>drawPoint(snap(el,e));
@@ -1422,8 +1452,8 @@ function drawingReport(){
   if(drawing.wrong)add('Есть ошибка',name);
  }
  const list=Array.from(groups,([label,items])=>'<p><b>'+label+'</b> — '+items.join(', ')+'.</p>').join('');
- const next=groups.has('Самостоятельно')?'Через два дня построй другую ломаную без подсказок и объясни проверку в тетради.':'Попробуй новый чертёж без шагов. Сравни каждый конец звена с исходной вершиной.';
- return '<h3>Как шла работа</h3>'+list+'<h3>Что проверить дальше</h3><p>'+next+' Объяснение проверит учитель. Для ломаной учитывается первое завершённое построение каждого варианта в этом браузере.</p>';
+ const next=groups.has('Самостоятельно')?'Через два дня выполни другой чертёж без подсказок и объясни проверку в тетради.':'Попробуй новый чертёж без шагов. Сравни каждую точку с исходной.';
+ return '<h3>Как шла работа</h3>'+list+'<h3>Что проверить дальше</h3><p>'+next+' Объяснение проверит учитель. Для каждого варианта учитывается первое завершённое построение в этом браузере.</p>';
 }
 addEventListener('afterprint',()=>{$('paper').innerHTML=''});
 function worksheet(key){

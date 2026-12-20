@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),origin='https://school.example';
-const names={2:'Треугольник и ось',5:'Точка и центр O',6:'Треугольник и центр O'};
+const names={33:'Равные расстояния',2:'Треугольник и ось',5:'Точка и центр O',6:'Треугольник и центр O'};
 const integrated=process.argv.includes('--integrated');
 const books=[
  ['peterson','/school/peterson6/#lesson/p55/1','Красота и симметрия','140'],
@@ -27,7 +27,7 @@ const books=[
    for(const [book,url,title,printed] of books){
     const query=book+(book==='peterson'?'&item=1':'');
     await page.goto(origin+url);
-    for(const n of [2,5,6]){
+    for(const n of [2,33,5,6]){
      await page.locator('[data-symmetry-lesson]').waitFor();
      assert((await page.locator('main h1').first().textContent()).toLowerCase().includes(title.toLowerCase()),url);
      assert((await page.locator('main').textContent()).includes('с. '+printed));

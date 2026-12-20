@@ -164,6 +164,62 @@ async function verifyFlow(browser,width){
  await page.close();
  console.log('Verified width',width);
 }
+async function verifySegment(browser,width){
+ const page=await open(browser,width);
+ await page.goto(url+'?book=test#task-2');
+ await page.getByText('Короткий урок',{exact:true}).click();
+ await page.locator('#modal .item').filter({hasText:'Исправь ошибку'}).click();
+ assert.equal(page.url(),url+'?book=test#task-33');
+ // K is one row above A′, already at the correct distance from the axis.
+ assert.equal(await page.locator('#field circle[cx="430"][cy="70"]').count(),1);
+ const marks='#field line[stroke="#192947"]';
+ assert.equal(await page.locator(marks).count(),0);
+ await page.locator('.options button').nth(1).click();
+ await page.click('#check');
+ assert.match(await page.innerText('#step'),/прямой угол/);
+ await page.locator('.options button').first().click();
+ await page.click('#check');
+ await page.click('#advance');
+ await submit(page,[10,1]);
+ assert.match(await page.innerText('#step'),/Расстояние до оси верное.*горизонтали/);
+ await page.locator('#field').press('ArrowDown');
+ await page.keyboard.press('Enter');
+ assert.match(await page.innerText('#step'),/на одну строку выше/);
+ assert.equal(await page.locator(marks).count(),2);
+ assert.equal((await read(page)).ns[32],2);
+ await page.getByText('Отразить отрезок',{exact:true}).click();
+ assert.match(await page.innerText('#practice'),/отрезок A′B′.*горизонтальной/);
+ const square='#practice .sketch line[stroke="#192947"]';
+ assert.equal(await page.locator(square).count(),0);
+ await tap(page,[2,8],'#sketch');
+ assert(await page.isDisabled('#submitDrawing'));
+ await tap(page,[9,6],'#sketch');
+ await page.click('#submitDrawing');
+ assert.match(await page.innerText('#sketchNote'),/B′.*сгибе/);
+ await page.click('#undoPoint');
+ await page.click('#practice .hint');
+ assert.match(await page.innerText('#sketchNote'),/линии сгиба/);
+ assert.equal(await page.locator(square).count(),0);
+ await page.reload();
+ assert.deepEqual((await read(page)).drawings.segment.points,[[2,8]]);
+ assert.match(await page.innerText('#penLabel'),/1 из 2/);
+ for(const key of ['ArrowRight','ArrowRight','ArrowRight','Enter','Enter'])await page.keyboard.press(key);
+ assert.match(await page.textContent('#practice .sketch'),/B = B′/);
+ assert.equal(await page.locator(square).count(),2);
+ assert.equal(await page.locator(square+'[x1="110"][y1="214"][x2="126"][y2="214"]').count(),1);
+ assert.equal(await page.locator(square+'[x1="126"][y1="214"][x2="126"][y2="230"]').count(),1);
+ await page.click('#nextDrawing');
+ // Starting at the fixed endpoint must work too.
+ for(const point of [[9,5],[4,2]])await tap(page,point,'#sketch');
+ await page.click('#submitDrawing');
+ const {ns,records}=await read(page);
+ assert.equal(ns[32],2);
+ assert(!records['segment-0'].clean&&records['segment-0'].corrected&&records['segment-0'].help===1);
+ assert(records['segment-1'].clean);
+ assert(await page.evaluate(()=>document.querySelector('#practice').scrollWidth<=document.querySelector('#practice').clientWidth));
+ await page.close();
+ console.log('Verified error correction and independent segment at width',width);
+}
 async function verifyTabs(browser){
  const a=await open(browser,390),b=await open(browser,390,false,a.context());
  await a.goto(url+'#task-2');
@@ -197,12 +253,13 @@ async function verifyVariants(browser){
  const page=await open(browser,390);
  await page.goto(url+'#task-1');
  const seen=new Set();
- for(const [task,type] of [[1,'v'],[2,'h'],[5,'o']]){
+ for(const [task,type] of [[1,'v'],[2,'h'],[5,'o'],[33,'h']]){
   await page.goto(url+'#task-'+task);
   await page.click('#independent');
   for(let n=0;n<8;n++){
    const src=await page.locator('#sketch circle[fill="#3959cd"]').evaluateAll(dots=>dots.map(dot=>[(dot.cx.baseVal.value-30)/40,(dot.cy.baseVal.value-30)/40]));
-   assert.equal(src.length,4);
+   assert.equal(src.length,task===33?2:4);
+   if(task===33)assert(src[0][1]!==5&&src[1][1]===5);
    // Derive the target by extending each position through the perpendicular
    // foot or center. Only read the rendered source vertices.
    const target=src.map(([x,y])=>[type==='h'?x:12-x,type==='v'?y:10-y]);
@@ -226,7 +283,7 @@ async function verifyVariants(browser){
   }
   await page.keyboard.press('Escape');
  }
- assert.equal(seen.size,24);
+ assert.equal(seen.size,32);
  const denied=await open(browser,320,true);
  await denied.goto(url+'#task-6');
  assert.match(await denied.innerText('#storage'),/до закрытия/);
@@ -259,10 +316,11 @@ async function verifyVariants(browser){
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
  try{
+  for(const width of [320,1280])await verifySegment(browser,width);
   await verifyTabs(browser);
   for(const width of [320,390,768,1280])await verifyFlow(browser,width);
   await verifyVariants(browser);
   assert.deepEqual(errors,[]);
-  console.log('SYMMETRY_6_BROWSER_OK · 4 widths · 24 drawings · 576 paths · keyboard · print · storage');
+  console.log('SYMMETRY_6_BROWSER_OK · 4 widths · 32 drawings · 592 paths · keyboard · print · storage');
  }finally{await browser.close()}
 })().catch(err=>{console.error(err,errors);process.exitCode=1});

@@ -816,7 +816,7 @@
   else if(parts[0]==='m9-unit')m9Unit(parts[1]);else if(parts[0]==='v5-unit')v5Unit(parts[1]);else if(parts[0]==='v6-unit')v6Unit(parts[1]);else if(parts[0]==='mixed-subtraction')mixedSubtraction();else if(parts[0]==='courses')courses();else if(parts[0]==='course')course(parts[1]);else if(parts[0]==='map')map();else if(parts[0]==='books')books();else if(parts[0]==='book')book(parts[1]);else if(parts[0]==='print')printEdition(parts[1]);else if(parts[0]==='progress')progress();else if(parts[0]==='review')review();else if(parts[0]==='teacher')teacherView();else if(parts[0]==='concept')concept();else if(parts[0]==='diagnostic-result')diagnosticResult();else home();
   if(parts[0]==='v6-unit'&&parts[1]==='22'&&canUsePersonalVilenkin()){
    const intro=main.querySelector('h1');
-   intro?.insertAdjacentHTML('afterend','<div class="row" data-symmetry-lesson><a class="button" href="/trainers/symmetry-6.html?book=vilenkin#task-2">Построить на сетке</a><a href="/trainers/symmetry-6.html?book=vilenkin#task-5">Точка и центр</a><a href="/trainers/symmetry-6.html?book=vilenkin#task-6">Фигура и центр</a></div>');
+   intro?.insertAdjacentHTML('afterend','<div class="row" data-symmetry-lesson><a class="button" href="/trainers/symmetry-6.html?book=vilenkin#task-2">Построить на сетке</a><a href="/trainers/symmetry-6.html?book=vilenkin#task-33">Найти ошибку в отражении</a><a href="/trainers/symmetry-6.html?book=vilenkin#task-5">Точка и центр</a><a href="/trainers/symmetry-6.html?book=vilenkin#task-6">Фигура и центр</a></div>');
   }
   if(parts[0]==='book'){
    if(C.books.some(b=>b.id===parts[1]))enableSections(parts[1]);
