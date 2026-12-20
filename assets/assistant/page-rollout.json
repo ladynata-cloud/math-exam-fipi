@@ -3404,10 +3404,10 @@
       "sourceSha": "99a6630d5d60321a5ce9abba3b009872fc1a544b"
     },
     "trainers/vilenkin6-percent/index.html": {
-      "beforeSha256": "07a7f39fcffc8291884708fb8524fc8637a257d88b3d534e73b6a9cd88446b82",
-      "afterSha256": "6ee5a47b7e97309cdb033c24fd13e49a85d11c41dbb44f8f62a5d3df4422413f",
+      "beforeSha256": "13a11edf7b0cf6e600112569f83a23930385c1e5d0413d40333a9e9b0a172deb",
+      "afterSha256": "6eafae5fa804f37da7e602f61e22001b456bc140637cd61b672c266ab49a764d",
       "placement": "before-head-close",
-      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+      "sourceSha": "4b01fe516a322535a7690a72554969648ebe7cd4"
     },
     "school/peterson6/textbook/index.html": {
       "beforeSha256": "e873770fc21511f91d19ef3b3b743abf7e13afbb4031c742b134985824c31a8e",
@@ -9360,6 +9360,22 @@
         "sourceSha": "15ebb3e7b69880ed0cc791692c74651c19c1999f"
       },
       "reason": "Add the eleventh and final college stereometry lesson, exam practice and printable worksheet.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15",
+      "sourceBaseSha": "4b01fe516a322535a7690a72554969648ebe7cd4",
+      "task": "docs/tasks/VILENKIN6_CHOCOLATE_LESSON.md",
+      "changedPaths": [
+        "trainers/vilenkin6-percent/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "07a7f39fcffc8291884708fb8524fc8637a257d88b3d534e73b6a9cd88446b82",
+        "afterSha256": "6ee5a47b7e97309cdb033c24fd13e49a85d11c41dbb44f8f62a5d3df4422413f",
+        "placement": "before-head-close",
+        "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+      },
+      "reason": "Add the percentage lesson entry and styles, and load its reviewed app version.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
     },
     {

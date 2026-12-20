@@ -459,6 +459,11 @@
       ['trainers/college-exam/index.html', 'CollegeExamBoard'],
       ['trainers/vpr-math/index.html', 'VPRBoard']
     ]);
+    // The original eight textbook tasks use the same file and registry entry.
+    // Only the explicit lesson opts into preserving its selection and drafts.
+    function isChocolateLesson(url,file=canonicalTrainerFileFromUrl(url)){
+      return file==='trainers/vilenkin6-percent/index.html'&&new URL(url,location.href).searchParams.get('lesson')==='chocolate';
+    }
     function prepareProfileTrainerForRoom(url){
       // Fixed courses choose tasks in memory, not from a random seed.
       // Carry only a validated public lesson snapshot across the room reload;
@@ -466,10 +471,12 @@
       try{
         const raw=normalizeTrainer(url),file=canonicalTrainerFileFromUrl(raw);
         const vpr=file==='trainers/vpr-math/index.html';
-        const key=roomSelectionAdapters.get(file);
+        const chocolate=isChocolateLesson(raw,file);
+        const key=chocolate?'ChocolateBoard':roomSelectionAdapters.get(file);
         if(!key)return null;
         const child=frame.contentWindow,current=new URL(child.location.href),entry=mirrorEntryFromUrl(raw);
         if(!entry||current.origin!==location.origin||current.username||current.password||canonicalTrainerFileFromUrl(current.href)!==file)return null;
+        if(chocolate&&(!isChocolateLesson(current.href,file)||entry.trainerId!=='vilenkin6-percent'))return null;
         const course=child[key];
         if(typeof course?.getState!=='function'||typeof course?.validateState!=='function')return null;
         const selected=course.getState();
@@ -481,6 +488,9 @@
           selectedUrl='/'+file+(snapshot.key?'?task='+snapshot.key:'');
         }else if(file==='trainers/lesson-lab.html'){
           selectedUrl='/'+file+'?unit='+snapshot.unit+'&n='+(snapshot.task+1);
+        }else if(chocolate){
+          if(typeof snapshot.taskId!=='string'||!/^[a-zA-Z0-9]+$/.test(snapshot.taskId)||typeof snapshot.all!=='boolean')return null;
+          selectedUrl='/'+file+'?lesson=chocolate&task='+snapshot.taskId+(snapshot.all?'&all=1':'');
         }else if(file==='trainers/vilenkin5-35.html'||file==='trainers/skobki-7.html'||file==='trainers/college-vectors/index.html'||file==='trainers/college-exam/index.html'||file==='trainers/grade8-roots-pythagoras.html'){
           selectedUrl='/'+file;
         }else if(vpr){
@@ -662,7 +672,8 @@
     function requestTrainerState(){if(!canWrite()||!roomStateReceived||trainerRegistry.status!=='ready')return;const entry=mirrorEntryFromUrl(state.trainerUrl);if(!entry)return;if(bridgeSession?.hydrated){postTrainerMessage(bridgeEnvelope('mathexam:request-trainer-state'),bridgeSession.origin);return}if(bridgeSession||readyCandidate){maybeHydrateTrainer();return}if(legacyReceiverLoaded(entry))postTrainerMessage({type:'mathexam:request-trainer-state'})}
     function flushVprControlState(file){
       // Fixed courses share a guarded, voluntary handoff.
-      const trainer=file==='trainers/lesson-lab.html'?'lesson-lab':file==='trainers/vilenkin5-35.html'?'vilenkin5-35':file==='trainers/skobki-7.html'?'skobki-7':file==='trainers/praktika.html'?'praktika':file==='trainers/ege-profile-space-methods.html'?'ege-profile-space-methods':file==='trainers/grade8-roots-pythagoras.html'?'grade8-roots-pythagoras':file==='trainers/college-exam/index.html'?'college-exam':file==='trainers/college-vectors/index.html'?'college-vectors':'vpr-math';
+      const trainer=isChocolateLesson(state.trainerUrl,file)?'vilenkin6-percent':
+        file==='trainers/lesson-lab.html'?'lesson-lab':file==='trainers/vilenkin5-35.html'?'vilenkin5-35':file==='trainers/skobki-7.html'?'skobki-7':file==='trainers/praktika.html'?'praktika':file==='trainers/ege-profile-space-methods.html'?'ege-profile-space-methods':file==='trainers/grade8-roots-pythagoras.html'?'grade8-roots-pythagoras':file==='trainers/college-exam/index.html'?'college-exam':file==='trainers/college-vectors/index.html'?'college-vectors':'vpr-math';
       // The SDK debounces edits. Request its current snapshot before voluntarily
       // handing over the turn, so state and control leave on the same socket in
       // that order. No new message type or server authorization is introduced.
@@ -732,7 +743,7 @@
       if(vprControlTransfer||!['control:grant','control:release'].includes(eventName))return;
       if(!roomReady()){boardMessage('Передать ход пока не удалось. Дождитесь восстановления связи с комнатой.');return;}
       const file=canonicalTrainerFileFromUrl(state.trainerUrl);
-      if(file==='trainers/lesson-lab.html'||file==='trainers/vilenkin5-35.html'||file==='trainers/skobki-7.html'||(file==='trainers/praktika.html'&&mirrorEntryFromUrl(state.trainerUrl))||file==='trainers/ege-profile-space-methods.html'||file==='trainers/vpr-math/index.html'||file==='trainers/college-vectors/index.html'||file==='trainers/college-exam/index.html'||file==='trainers/grade8-roots-pythagoras.html'){
+      if(isChocolateLesson(state.trainerUrl,file)||file==='trainers/lesson-lab.html'||file==='trainers/vilenkin5-35.html'||file==='trainers/skobki-7.html'||(file==='trainers/praktika.html'&&mirrorEntryFromUrl(state.trainerUrl))||file==='trainers/ege-profile-space-methods.html'||file==='trainers/vpr-math/index.html'||file==='trainers/college-vectors/index.html'||file==='trainers/college-exam/index.html'||file==='trainers/grade8-roots-pythagoras.html'){
         const socket=shared.socket,room=shared.roomId,controller=shared.control,controlVersion=shared.controlVersion;
         const flush=flushVprControlState(file),pending=vprControlTransfer;
         if(!await flush){
@@ -746,7 +757,7 @@
     function transferNotice(file){
       if(file==='trainers/praktika.html')return 'Дождитесь синхронизации задачи и передайте ход ещё раз.';
       if(file==='trainers/ege-profile-space-methods.html')return 'Дождитесь синхронизации чертежа и передайте ход ещё раз.';
-      if(file==='trainers/lesson-lab.html'||file==='trainers/vilenkin5-35.html'||file==='trainers/skobki-7.html'||file==='trainers/grade8-roots-pythagoras.html')return 'Дождитесь синхронизации шага и передайте ход ещё раз.';
+      if(isChocolateLesson(state.trainerUrl,file)||file==='trainers/lesson-lab.html'||file==='trainers/vilenkin5-35.html'||file==='trainers/skobki-7.html'||file==='trainers/grade8-roots-pythagoras.html')return 'Дождитесь синхронизации шага и передайте ход ещё раз.';
       if(file==='trainers/college-exam/index.html')return 'Дождитесь синхронизации задания и передайте ход ещё раз.';
       return file==='trainers/college-vectors/index.html'?'Дождитесь синхронизации векторов и передайте ход ещё раз.':'Передать ход пока не удалось. Дождитесь синхронизации ВПР и повторите.';
     }
@@ -1092,7 +1103,8 @@
       const previousAttempt=roomConnectGeneration,previousRoom=shared.roomId,previousServer=shared.server;
       const changingServer=server!==previousServer;
       const requestedTrainer=state.trainerUrl,requestedPeterson=protectedPetersonId(requestedTrainer);
-      const needsRegistry=requestedPeterson||roomSelectionAdapters.has(canonicalTrainerFileFromUrl(requestedTrainer));
+      const requestedFile=canonicalTrainerFileFromUrl(requestedTrainer),chocolate=isChocolateLesson(requestedTrainer,requestedFile);
+      const needsRegistry=requestedPeterson||chocolate||roomSelectionAdapters.has(requestedFile);
       // Checking another server must not replace the current room's live registry.
       let projection=null;
       if(changingServer){
@@ -1108,6 +1120,10 @@
       if(canonicalTrainerFileFromUrl(requestedTrainer)==='trainers/ege-profile-space-methods.html'&&
          projection?.byId.get('ege-profile-space-methods')?.file!=='trainers/ege-profile-space-methods.html'){
         setStatus('Сервер пока не подтвердил синхронизацию курса №14. Проверьте подключение и повторите попытку. Работа сохранена.','wait');
+        return;
+      }
+      if(chocolate&&projection?.byId.get('vilenkin6-percent')?.file!==requestedFile){
+        setStatus('Сервер пока не подтвердил синхронизацию урока по процентам. Проверьте подключение и повторите попытку.','wait');
         return;
       }
       if(requestedPeterson){
@@ -1173,7 +1189,7 @@
         const prepared=carryWork?prepareProfileTrainerForRoom(state.trainerUrl):null;
         shared.preparedProfileTrainer=prepared?{roomId:shared.roomId,...prepared}:null;
         // A clean room starts at the selected exercise, without any prior answer.
-        const freshLesson=!carryWork&&canonicalTrainerFileFromUrl(state.trainerUrl)==='trainers/lesson-lab.html'
+        const freshLesson=!carryWork&&(chocolate||requestedFile==='trainers/lesson-lab.html')
           ?prepareProfileTrainerForRoom(state.trainerUrl)?.url:null;
         const selected=prepared?.url||freshLesson||trainerUrlWithCurrentMerzlyakSelection(state.trainerUrl);
         const seeded=addBoardSeedToTrainerUrl(selected,shared.roomId,carryWork?null:oldId);
@@ -1285,7 +1301,8 @@
             // A new room first confirms membership without a sheet. Wait for
             // the prepared exercise to return before accepting the first edit,
             // or this second snapshot can overwrite an already published hint.
-            if(prepared?.trainerId==='lesson-lab'||prepared?.trainerId==='skobki-7'||prepared?.trainerId==='vilenkin5-35'){
+            if(prepared?.trainerId==='lesson-lab'||prepared?.trainerId==='skobki-7'||prepared?.trainerId==='vilenkin5-35'||
+               (prepared?.trainerId==='vilenkin6-percent'&&isChocolateLesson(state.trainerUrl))){
               roomStateReceived=false;
               setMirrorStatus('pending');
               updateControlUi();
