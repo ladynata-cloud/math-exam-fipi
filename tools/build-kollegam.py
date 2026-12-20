@@ -22,6 +22,15 @@ GRADES = range(5, 12)
 KEYS = 'skill problem solution wrong why ask practice check later key url label'.split()
 
 
+def check_exercise_url(href):
+    url = urlsplit(href)
+    target = ROOT / url.path.lstrip('/')
+    if url.scheme or url.netloc or not href.startswith('/') or href.startswith('//') or '..' in url.path or '\\' in href:
+        raise ValueError(href)
+    if not (target / 'index.html' if target.is_dir() else target).is_file():
+        raise ValueError(f'Missing exercise destination {href}')
+
+
 def read_grade(n):
     lesson = json.loads((DATA / f'{n}.json').read_text(encoding='utf-8'))
     if lesson['grade'] != n or len(lesson['tasks']) != 3:
@@ -29,12 +38,7 @@ def read_grade(n):
     for item in lesson['tasks']:
         if set(item) != set(KEYS) or not all(v.strip() for v in item.values()):
             raise ValueError(f'Check exercise fields in {n}.json')
-        url = urlsplit(item['url'])
-        target = ROOT / url.path.lstrip('/')
-        if url.scheme or url.netloc or not url.path.startswith('/') or '..' in url.path:
-            raise ValueError(item['url'])
-        if not (target / 'index.html' if target.is_dir() else target).is_file():
-            raise ValueError(f'Missing exercise destination {item["url"]}')
+        check_exercise_url(item['url'])
     return lesson
 
 
@@ -129,15 +133,20 @@ def case(n, i, task, *, library=False):
         if i <= 3:
             tools += f'<a href="{dest}">{link} →</a>'
     next_step = ''
-    if 'url' in t:
-        next_step = f'\n        <a class="next" href="{t["url"]}">{t["label"]} →</a>'
-    elif 'makarychev7' in t:
-        url, title = makarychev7_links()[task['makarychev7']]
+    if 'afterPractice' in t:
+        if 'makarychev7' in t:
+            url, title = makarychev7_links()[task['makarychev7']]
+            label = f'Макарычев, 7 класс · {title}'
+        else:
+            url, label = task['url'], task['label']
+        check_exercise_url(url)
         next_step = (
             f'\n        <a class="next" href="{escape(url)}" target="_blank" rel="noopener">'
-            f'Макарычев, 7 класс · {escape(title)} (в новой вкладке)&nbsp;→</a>'
+            f'{escape(label)} (в новой вкладке)&nbsp;→</a>'
             f'\n        <h4>После тренажёра</h4><p>{t["afterPractice"]}</p>'
         )
+    elif 'url' in t:
+        next_step = f'\n        <a class="next" href="{t["url"]}">{t["label"]} →</a>'
     # Native disclosures keep each explanation available without a script.
     question = f'''<p class="problem">{t['problem']}</p>'''
     wrong = f'''<div class="wrong"><b>Запись ученика</b><p>{t['wrong']}</p></div>'''

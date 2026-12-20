@@ -41,12 +41,14 @@ def read_cases(grade):
         fields = FIELDS
         if grade == 7 and 'makarychev7' in t:
             fields = FIELDS + ['makarychev7', 'afterPractice']
-            if not isinstance(t.get('afterPractice'), str) or '?' not in t['afterPractice']:
-                raise ValueError(f'{grade}-{i}: missing follow-up question')
+        elif 'url' in t:
+            fields = FIELDS + ['url', 'label', 'afterPractice']
         if set(t) != {*fields, 'id'} or t['id'] != i:
             raise ValueError(f'{grade}-{i}: check fields and permanent number')
         if not all(isinstance(t[k], str) and t[k].strip() and t[k].strip() == t[k] for k in fields):
             raise ValueError(f'{grade}-{i}: blank or malformed field')
+        if 'afterPractice' in t and '?' not in t['afterPractice']:
+            raise ValueError(f'{grade}-{i}: missing follow-up question')
         if t['section'] not in SECTIONS or '?' not in t['ask']:
             raise ValueError(f'{grade}-{i}: check section/teacher question')
     cases.extend(extra)

@@ -256,8 +256,17 @@ def teacher_practice(page):
     query = page.locator('#query')
     query.fill('Линейные уравнения и проверка корня')
     expect(page.locator('.case')).to_have_count(3)  # Original classroom packet only.
-    query.fill('Один отрицательный член')
-    case = page.locator('#case-7-17')
+    open_exercise(page, '7-17', 'Один отрицательный член', 'Откуда взялось слагаемое')
+    open_exercise(page, '6-45', 'Треугольник и ось', 'Если принять прямую m за ось Ox')
+    open_exercise(page, '8-21', 'Решить новые уравнения', 'Как это видно по знаку дискриминанта')
+
+
+def open_exercise(page, key, title, question):
+    grade = page.locator('#grade')
+    grade.select_option(key.split('-')[0])
+    query = page.locator('#query')
+    query.fill(title)
+    case = page.locator('#case-' + key)
     case.locator('button').click()
     page.locator('#part').select_option('later')
     case.locator('.reason > summary').click()
@@ -268,13 +277,24 @@ def teacher_practice(page):
     with page.context.expect_page() as opened:
         page.keyboard.press('Enter')
     exercise = opened.value
-    expect(exercise.locator('#problem h2')).to_have_text('Один отрицательный член')
     assert exercise.evaluate('window.opener === null')
+    if key == '6-45':
+        expect(exercise.get_by_role('heading', name=title, exact=True)).to_be_visible()
+        expect(exercise.locator('body')).to_contain_text('Отметь A′')
+    elif key == '8-21':
+        expect(exercise.locator('.topic-title')).to_contain_text('§ 20. Дискриминант')
+        expect(exercise.locator('#extra-start')).to_have_text(title)
+        exercise.locator('#extra-start').press('Enter')
+        expect(exercise.locator('#work')).to_contain_text('2x² + 9x − 5 = 0')
+        exercise.locator('#roots-back').click()
+    else:
+        expect(exercise.locator('#problem h2')).to_have_text(title)
     exercise.close()
-    expect(query).to_have_value('Один отрицательный член')
+    expect(grade).to_have_value(key.split('-')[0])
+    expect(query).to_have_value(title)
     expect(case.locator('button')).to_have_attribute('aria-pressed', 'true')
     expect(page.locator('#part')).to_have_value('later')
-    expect(case.locator('.advice p').last).to_contain_text('Откуда взялось слагаемое')
+    expect(case.locator('.advice p').last).to_contain_text(question)
     viewport(page)
 
 
