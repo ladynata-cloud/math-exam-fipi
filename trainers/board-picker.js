@@ -162,6 +162,11 @@ function mount(options){
  try{const data=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]');if(Array.isArray(data))recent=data.filter(x=>typeof x==='string').map(canonical).slice(0,12);}catch(_){}
  function titleFor(url){
   const key=canonical(url),base=key.split('#')[0];
+  if(base.startsWith('/trainers/step-lab.html?')){
+    const unit=new URL(base,location.href).searchParams.get('unit');
+    const label=new Map([['pyth','Теорема Пифагора'],['quad','Неполные квадратные уравнения'],['sections','Сечения многогранников'],['college','Колледж · графики и билет А']]).get(unit);
+    if(label)return label;
+  }
   const entry=entries.find(x=>canonical(x.href)===key) ||
     (base!==key && entries.find(x=>canonical(x.href)===base));
   return entry?.title||'Тренажёр по ссылке';
@@ -188,7 +193,7 @@ function mount(options){
  $('retryOpenedTrainer').onclick=()=>{if(!active)return;checks.delete(headerKey(active));loading();options.retry();};loading();
  function setEntries(list){const seen=new Set();entries=list.filter(x=>{try{const key=canonical(x.href);if(seen.has(key))return false;seen.add(key);return typeof x.title==='string';}catch(_){return false;}});const groups=[...new Set(entries.map(x=>x.group))];group.replaceChildren(new Option('Все разделы',''),new Option('Недавние','recent'),...groups.map(x=>new Option(x,x)));renderRecent();render();if(active)$('openedTrainerTitle').textContent=titleFor(active);}
  setEntries(options.fallback.map(x=>({href:'/'+x.file,title:x.title,group:x.group})));
- fetch('board-picker-data.json?v=20261220-vilenkin35').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{if(Array.isArray(data.entries))setEntries(data.entries);followLocation();}).catch(()=>{$('pickerCount').textContent='Полный каталог недоступен. Можно воспользоваться быстрым списком или ссылкой.';});
+ fetch('board-picker-data.json?v=20261220-step-lab').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{if(Array.isArray(data.entries))setEntries(data.entries);followLocation();}).catch(()=>{$('pickerCount').textContent='Полный каталог недоступен. Можно воспользоваться быстрым списком или ссылкой.';});
  const query=new URLSearchParams(location.search).get('trainer');if(query&&options.role()==='teacher')choose(query);
 }
 root.BoardPicker={normalize,canonical,petersonSelection,mount,error,clearError};

@@ -1582,6 +1582,20 @@
       "bridgeProtocolVersion": 1,
       "allowLegacyHtml": false,
       "notes": "На доске видны полоски, ввод дробей, выбор знаменателя, шаги разбора и подсказки. Личные результаты остаются в браузере."
+    },
+    {
+      "trainerId": "step-lab",
+      "file": "trainers/step-lab.html",
+      "title": "По шагам · Пифагор, неполные уравнения, сечения и экзамен в колледже",
+      "group": "Математика · занятия",
+      "boardCompatibility": "board-mirror",
+      "supportsSeed": false,
+      "supportsBoardMirror": true,
+      "version": "1.0.0",
+      "stateSchemaVersion": 1,
+      "bridgeProtocolVersion": 1,
+      "allowLegacyHtml": false,
+      "notes": "Текущая задача, шаг, построение, поворот модели, черновик, подсказки и проверка. На доске личная история не загружается."
     }
   ]
 }

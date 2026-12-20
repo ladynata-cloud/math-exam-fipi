@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пифагор, неполные уравнения, сечения и задания колледжа по шагам | MathExam</title>
+<meta name="description" content="Интерактивные построения, устный зачёт, задачи на катеты и гипотенузу, неполные квадратные уравнения, сечения, графики и задания учебного билета для колледжа.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://mathexam.space/trainers/step-lab.html">
+<style>
+:root{--ink:#172e48;--muted:#51667d;--teal:#00756b;--blue:#2758ab;--soft:#eff7f7;--line:#d3dfe6;--paper:white;font-family:system-ui,"Segoe UI",sans-serif;color:var(--ink);background:#f3f7fa;font-size:16px;line-height:1.48}
+*{box-sizing:border-box}
+body{margin:0}
+h1,h2,h3,p{margin:0}
+button,select,input,textarea{color:inherit;font:inherit}
+button,select{cursor:pointer}
+button:disabled{cursor:default}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:3px}
+button,.btn,select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:white;padding:8px 14px;font-weight:600;line-height:1.35}
+button:enabled:hover,.btn:hover,select:hover,.btn.selected{border-color:var(--teal);background:#edf8f6}
+:focus-visible{outline:3px solid #297dda;outline-offset:2px}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.primary{background:var(--teal);border-color:var(--teal);color:white}
+.primary:enabled:hover,.primary:hover{background:#005c55}
+main,header{max-width:1120px;margin:auto;padding:0 26px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:76px}
+#home{display:inline-flex;align-items:center;min-height:46px;color:var(--ink);font-size:21px;text-decoration:none;font-weight:800;letter-spacing:-.8px}
+#home span{color:var(--teal)}
+#board{gap:8px;font-size:15px}
+main{padding-bottom:60px}
+#tabs{display:flex;gap:5px;flex-wrap:wrap;margin:2px 0 16px}
+#tabs button{border:none;background:transparent;color:var(--muted);font-size:15px}
+#tabs button[aria-pressed=true]{background:#173951;color:white}
+#tabs button:hover{background:#e1ecee}
+#mast{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;justify-content:space-between;padding-bottom:16px}
+h1{font-size:clamp(21px,3.1vw,32px);line-height:1.15;letter-spacing:-.7px}
+#progress{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+#picker{display:flex;gap:10px;margin:0 0 14px}
+#picker label{display:block;min-width:0;flex:2}
+#picker label:last-child{flex:3}
+#picker select{width:100%;padding:9px;font-size:15px;text-overflow:ellipsis}
+#panel{border-radius:18px;border:1px solid var(--line);background:white;overflow:hidden;box-shadow:0 8px 24px #13334d08}
+#intro{padding:17px 24px;font-weight:600;font-size:17px;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+#intro:empty,.empty,[hidden]{display:none!important}
+#workspace{display:grid;grid-template-columns:minmax(0,48%) minmax(0,52%);min-height:345px}
+#figure{border-right:1px solid var(--line);padding:22px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+#workspace.solo{grid-template-columns:1fr}
+#workspace.solo #figure{display:none}
+#workspace.solo #action{max-width:700px;width:100%;margin:auto}
+#action{padding:25px;min-width:0;overflow-wrap:anywhere;align-self:start}
+#phase{display:flex;align-items:center;gap:15px;font-size:14px;color:var(--teal);font-weight:700}
+#phase .track{flex:1;display:flex;gap:4px}
+#phase i{border-radius:3px;background:#e1e9eb;height:6px;flex:1}
+#phase i.past{background:var(--teal)}
+#phase i.now{background:#69bbaf}
+#prompt{margin:15px 0 16px;font-weight:650;font-size:clamp(18px,2.2vw,21px);line-height:1.4;letter-spacing:-.18px}
+#entry{display:flex;flex-wrap:wrap;gap:8px}
+#entry button.opt{text-align:left;min-width:0;max-width:100%;padding:10px 14px;font-weight:550;flex:1 1 auto}
+#entry button.opt:last-child:nth-child(odd){flex-grow:1}
+#entry .opt.hit{border-color:#2e9184;background:#e7f8ef;color:#116454}
+#entry .opt.miss{border-color:#c66d3f;background:#fff5ea;color:#883506}
+#entry input,#entry textarea{width:100%;min-width:0;font-size:20px;border:1.5px solid #a6bbc9;border-radius:10px;padding:9px 13px;line-height:1.35;background:#fbfdfe}
+#entry textarea{font-size:17px;resize:vertical}
+#entry .keys{display:flex;flex-wrap:wrap;gap:4px}
+#entry .keys button{padding:4px 9px;font-size:17px;min-height:38px;min-width:38px}
+#feedback,#hint{font-size:16px;border-radius:11px;padding:12px 14px;line-height:1.52;margin-top:15px}
+#hint{background:#edf4ff;color:#244873}
+#feedback:empty,#hint:empty{display:none}
+#feedback.good{color:#09594a;background:#e8f7f0}
+#feedback.bad{color:#833711;background:#fff2e4}
+#buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#buttons .quiet{color:var(--blue);border-color:transparent;background:#f2f6fc}
+#ledger{border-top:1px solid var(--line);padding:12px 23px;display:flex;flex-wrap:wrap;align-items:start;gap:10px;justify-content:space-between}
+#ledger button{color:var(--muted);font-size:14px;border:none}
+#ledger ol{flex:1 0 100%;margin:0 0 12px;line-height:1.65;padding-left:22px;font-size:16px}
+#ledger li{margin:5px 0;overflow-wrap:anywhere}
+#after{margin-top:12px;display:flex;gap:10px 20px;flex-wrap:wrap;font-size:15px}
+#after a{min-height:44px;display:flex;align-items:center}
+.formula{font:600 23px/1.5 Georgia,serif}
+.note{color:var(--muted);font-size:14px}
+.frac{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;align-items:stretch;line-height:1.12}
+.frac>span{padding:1px 3px}
+.frac>span:first-child{border-bottom:1.2px solid currentColor}
+sup,sub{line-height:0}
+.embedded header,.embedded #after{display:none}
+.embedded main{padding:9px}
+.embedded #mast{padding-bottom:9px}
+.embedded #tabs{margin:0 0 9px}
+.embedded h1{font-size:21px}
+.embedded #figure,.embedded #action{padding:14px}
+.embedded #picker{margin-bottom:9px}
+@media(max-width:760px){
+main,header{padding-left:12px;padding-right:12px}
+header{min-height:62px}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:10px}
+#tabs button{font-size:14px;padding:4px 5px;min-height:40px}
+#picker{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin-bottom:9px}
+#picker select{font-size:15px;min-height:42px}
+#mast{padding-bottom:10px}
+#workspace{display:flex;flex-direction:column;min-height:0}
+#figure{border:none;border-bottom:1px solid var(--line);padding:12px}
+#figure>*{min-width:0}
+#figure .sc-wrap,#figure .pyFig,#figure .cgPlot{width:100%;max-width:390px;margin-inline:auto}
+.embedded #figure .pyFig,.embedded #figure .cgPlot{max-width:330px}
+.embedded #mast{display:none}
+.embedded #picker{display:flex;gap:5px}
+.embedded #tabs{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:3px}
+.embedded #tabs button{font-size:13px;flex:1;padding:4px}
+@media(max-width:480px){
+.embedded #picker{display:grid}
+.embedded #tabs{display:grid}
+}
+@media(min-width:580px){
+.embedded #workspace:not(.solo){display:grid;grid-template-columns:minmax(0,53%) minmax(0,47%)}
+.embedded #figure{padding:9px;border-bottom:0;border-right:1px solid var(--line)}
+.embedded #action{padding:12px}
+.embedded #prompt{font-size:17px}
+.embedded #intro{font-size:16px}
+.embedded #workspace:has(.pyGrid){display:flex}
+}
+#action{width:100%;padding:16px}
+#intro,#ledger{padding:11px 14px}
+#ledger button{padding:5px}
+#prompt{margin:10px 0;font-size:18px}
+#panel{border-radius:13px}
+#buttons button{padding:8px 11px}
+#board{padding:8px 10px}
+}
+@media(max-width:450px){.embedded #tabs button{font-size:13px}.embedded #figure{padding:8px}.embedded #action{padding:12px}#home{font-size:19px}#board{font-size:14px}}
+</style>
+</head>
+<body>
+<header><a id="home" href="https://mathexam.space/" aria-label="MathExam — на главную">Math<span>Exam</span></a>
+<a id="board" class="btn primary" href="trainer-board.html?trainer=step-lab.html">На общую доску</a></header>
+<main>
+<nav id="tabs" aria-label="Темы занятия"></nav>
+<div id="mast"><h1 id="title"></h1><div id="progress"></div></div>
+<div id="picker"><label><select aria-label="Раздел" id="group"></select></label><label><select aria-label="Задание" id="task"></select></label></div>
+<section id="panel" aria-label="Решение задачи">
+<div id="intro"></div>
+<div id="workspace">
+<div id="figure"></div>
+<div id="action">
+<div id="phase"></div>
+<div id="prompt"></div>
+<div id="entry"></div>
+<div id="hint"></div>
+<div role="status" id="feedback"></div>
+<div id="buttons"></div>
+</div>
+</div>
+<div id="ledger"></div>
+</section>
+<div id="after"></div>
+<noscript>Для работы тренажёра включите JavaScript в браузере.</noscript>
+</main>
+<script src="board-bridge.js"></script>
+<script>
+(() => {
+'use strict';
+const units=new Map();
+function register(course){units.set(course.id,course)}
+/* CONTENT */
+// Точки и стороны хранятся в порядке «прямой угол, конец первого катета, конец второго».
+(() => {
+ const tasks=[], teal='#08786f', ink='#233b54', blue='#305cc2', orange='#bc4c19';
+ const css=`
+.pyth .pyFig{display:block;width:100%;max-width:465px;margin:auto;overflow:visible;font:600 18px Georgia,serif}
+.pyth .pyFig text{fill:${ink};pointer-events:none;paint-order:stroke;stroke:white;stroke-width:4;stroke-linejoin:round}
+.pyth .pyFig [role=button]{cursor:pointer;outline:none;touch-action:manipulation}
+.pyth .pyFig [role=button]:is(:focus-visible,:hover) .pyTouch{stroke:${blue};stroke-opacity:.28}
+.pyth .pyFig [role=button]:is(:focus-visible,:hover) circle:last-of-type{fill:#ffd576}
+.pyth .pyText{font:clamp(19px,2.4vw,25px)/1.55 Georgia,serif;overflow-wrap:anywhere}
+.pyth .pyGap{color:${blue};border-bottom:2px solid currentColor;padding:0 .22em}
+.pyth .pyLine{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:5px;margin:.45em 0}
+.pyth .pyLine .btn{min-width:44px;padding:.45em .7em;font-size:15px}
+.pyth .pyScroll{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:11px}
+.pyth .pyGrid{width:100%;min-width:365px;table-layout:fixed;border-collapse:separate;border-spacing:0;font:500 clamp(12px,1.1vw,14px)/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.pyth .pyGrid :is(th,td){padding:0;text-align:center;height:31px;color:${ink};border:0;border-bottom:1px solid #e5ebf1}
+.pyth .pyGrid th{background:#eff4fa;color:#264e86;font-weight:700}
+.pyth .pyGrid th:first-child{position:sticky;left:0;z-index:1;width:28px}
+.pyth .pyGrid button{background:none;width:100%;height:100%;min-height:31px;padding:0;border:0;border-radius:4px;color:inherit;cursor:pointer;font:inherit}
+.pyth .pyGrid :is(.pySeen,button:hover,button:focus-visible){background:#dceffc;color:#193b81}
+.pyth .pyGrid .pyHit{background:${teal};color:white}
+.pyth .pyCaption{color:var(--muted);font:500 13px/1.4 system-ui,sans-serif;text-align:center;margin:.4em 0}
+.pyth .pyCalc{margin:.4em 0;text-align:center;font:600 21px/1.5 Georgia,serif;color:var(--ink)}
+.pyth .pyCalc b{color:${teal}}
+`;
+ function bind(root,s,change,answer) {
+   root.querySelectorAll('[data-py]').forEach(el=>{
+     const act=()=>{if(!s.done)answer(el.dataset.py)};
+     el.onclick=act;
+     if(el.tagName.toLowerCase()==='g')el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}};
+   });
+   root.querySelectorAll('[data-pyt]').forEach(el=>el.onclick=()=>change({tbl:!s.x.tbl}));
+ }
+ const nstep=s=>s.k+Number(s.done);
+ const mid=(p,q,t=.5)=>[p[0]*(1-t)+q[0]*t,p[1]*(1-t)+q[1]*t];
+ const dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+ const walk=(p,q,d)=>mid(p,q,d/dist(p,q));
+ const label=(p,t,color=ink)=>`<text x="${p[0]}" y="${p[1]+6}" text-anchor="middle" style="fill:${color}">${t}</text>`;
+ const line=(p,q,c=ink,w=3,extra='')=>`<path d="M${p}L${q}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none" ${extra}/>`;
+ const mark=(o,p,q,w=14)=>{const a=walk(o,p,w),b=walk(o,q,w);return `<path d="M${a}L${a[0]+b[0]-o[0]},${a[1]+b[1]-o[1]}L${b}" stroke="${teal}" stroke-width="2" fill="none"/>`};
+ const svg=(draw,desc)=>`<svg class="pyFig" viewBox="0 0 360 255" aria-label="${desc}" role="group">${draw}</svg>`;
+ const hit=(a,name,draw)=>`<g data-py="${a}" role="button" tabindex="0" aria-label="${name}">${draw}</g>`;
+ function dot(p,select=false) {
+   return (select?`<circle cx="${p[0]}" cy="${p[1]}" r="14" fill="transparent" class="pyTouch" stroke-width="4"/>`:'')+`<circle cx="${p[0]}" cy="${p[1]}" r="${select?6.5:4.5}" fill="${select?'white':ink}" stroke="${select?blue:ink}" stroke-width="2.5"/>`;
+ }
+ const keys=(all,desc='')=>`<div class="pyLine">${all.map(a=>`<button type="button" class="btn" data-py="${a}">${a}</button>`).join('')}</div>${desc?`<div class="pyCaption">${desc}</div>`:''}`;
+ const cap=t=>`<div class="pyCaption">${t}</div>`;
+ const calc=t=>`<div class="pyCalc">${t}</div>`;
+ const choice=(q,a,opts,hint,ok,err)=>({q,a,opts,hint,ok,err});
+ const select=(q,a,hint,ok,err)=>({q,a,custom:true,hint,ok,err});
+ const nums=(q,a,hint,ok,err)=>({q,a:String(a),hint,ok,err});
+ const group='Построения';
+ const lattice=()=>{
+   let b='';
+   for(let x=30;x<=330;x+=30)b+=line([x,8],[x,246],'#d6e3ee',1);
+   for(let y=16;y<=226;y+=30)b+=line([14,y],[346,y],'#d6e3ee',1);
+   return b;
+ };
+ function build(tilted) {
+   const [o,a,b]=tilted?[[150,196],[270,136],[90,76]]:[[90,196],[300,196],[90,46]];
+   const [O,A,B]=tilted?'KLM':'CAB';
+   const others=tilted?[[30,76],[150,76],[210,76]]:[[150,46],[240,46],[300,46]];
+   const choices=[b,...others].sort((p,q)=>p[0]-q[0]);
+   const point=String(choices.indexOf(b)+1);
+   const labels=tilted?[[144,219],[291,138],[74,61]]:[[74,213],[316,205],[76,30]];
+   const names=[O,A,B], coords=[o,a,b];
+   const steps=[
+    select(`Из точки ${O} проведи второй катет ${O+B}. Выбери его конец на верхней выделенной линии.`,point,
+     tilted?`От ${O} до ${A} — 4 клетки вправо и 2 вверх. Для перпендикуляра поменяй местами числа клеток и измени направление по горизонтали.`:
+       `Угол при ${O} должен быть прямым. Первый катет горизонтален. В каком направлении пойдёт второй?`,
+     `${O+A} ⟂ ${O+B}. Угол ${A+O+B} равен 90°.`,`Проверь, получатся ли перпендикулярные отрезки при вершине ${O}.`),
+    select(`Дострой гипотенузу. С какой точкой нужно соединить ${A}?`,B,
+       'Гипотенуза соединяет вершины острых углов.',`${A+B} — гипотенуза. Она лежит напротив прямого угла.`,`Отрезок ${A+O} уже построен. Это катет.`),
+    choice('Какой из трёх отрезков самый длинный?',A+B,[O+B,A+B,O+A],
+      'Самая длинная сторона лежит напротив самого большого угла.',`${A+B} длиннее каждого катета.`,'Сравни углы, лежащие напротив этих сторон.')
+   ];
+   tasks.push({group,title:tilted?'Катеты под наклоном':'Дострой треугольник',intro:`Дан катет ${O+A}. Построй треугольник ${A+B+O} с прямым углом при ${O}.`,steps,bind,
+    view:s=>{
+      const n=nstep(s); let out=lattice();
+      if(!n)out+=line([20,b[1]],[340,b[1]],'#99bfed',3);
+      out+=line(o,a);
+      if(n>=1)out+=line(o,b,teal)+mark(o,a,b);
+      if(n>=2)out+=line(a,b,orange);
+      if(!n)choices.forEach((p,i)=>{out+=hit(i+1,'Точка '+(i+1),dot(p,true))+label([p[0],p[1]-21],i+1,blue)});
+      coords.slice(0,n?3:2).forEach((p,i)=>{out+=(n===1&&!s.done&&i!==1?hit(names[i],names[i],dot(p,true)):dot(p))+label(labels[i],names[i])});
+      return svg(out,'Построение треугольника по клеткам')+(!s.done&&s.k<2?keys(s.k?[B,O]:[1,2,3,4],'Выбери точку на чертеже или под ним.'):'');
+    }});
+ }
+ build(false);build(true);
+ function inner(height) {
+   const o=[56,218],a=[307,218],b=[56,54];
+   const h=251**2/(251**2+164**2);
+   const pts=[.25,.5,h].map(t=>mid(a,b,t));
+   const names=height?['P','K','H']:['K','M','P'];
+   const key=names[height?2:1];
+   const term=height?'высоту':'медиану';
+   const steps=[
+     select(`Проведи ${term} из C к AB. Отметь конец отрезка на гипотенузе.`,key,
+       height?'Высота перпендикулярна AB. Представь, как приложить к AB угольник.':'Медиана соединяет вершину с серединой противоположной стороны.',
+       height?'CH ⟂ AB. Отрезок CH — высота.':'AM = MB. Отрезок CM — медиана.',
+       height?'Прямой угол должен получиться у точки на AB.':'Сравни расстояния от выбранной точки до A и до B.'),
+     height?choice('В треугольнике ACH какой отрезок служит гипотенузой?','AC',['AH','CH','AC'],'Теперь найди прямой угол маленького треугольника ACH.',
+     '∠AHC = 90°. Гипотенуза треугольника ACH — AC.','Найди сторону напротив нового прямого угла.'):
+     choice('Как отметим на чертеже свойство середины?','AM = MB',['CM ⟂ AB','AM = MB','AC = BC'],'Какие два отрезка получились на стороне AB?',
+      'Одинаковые штрихи на AM и MB показывают равенство этих отрезков.','Условие касается двух частей гипотенузы.')
+   ];
+   tasks.push({group,title:height?'Высота к гипотенузе':'Медиана к гипотенузе',intro:'∠ACB = 90°. Точки на гипотенузе отмечены точно.',steps,bind,view:s=>{
+     let out=line(o,a)+line(o,b)+line(a,b)+mark(o,a,b)+label([38,230],'C')+label([326,226],'A')+label([42,37],'B');
+     if(nstep(s)){
+       out+=line(o,pts[height?2:1],teal);
+       if(height)out+=mark(pts[2],o,a);
+       if(!height&&nstep(s)>1)[.25,.75].forEach(t=>{const p=mid(a,b,t);out+=line([p[0]-4,p[1]+6],[p[0]+4,p[1]-6],orange,2)});
+     }
+     pts.forEach((p,i)=>{if(!nstep(s)||names[i]===key)out+=(!nstep(s)?hit(names[i],names[i],dot(p,true)):dot(p))+label([p[0]+11,p[1]-17],names[i])});
+     return svg(out,'Точки на AB')+(!nstep(s)?keys(names):'');
+   }});
+ }
+ inner(false);inner(true);
+ // Произвольный поворот и отражение сохраняют пропорции сторон.
+ const alph=['CAB','MKL','BCA','NPR','ETK','BAC','KMT','OAB'];
+ function triangle(i,u=4,v=3) {
+   const [O,A,B]=alph[i%alph.length], names=[O,A,B], sides=[O+A,O+B,A+B];
+   const t=[0,37,180,-32,136,20,210,-147][i%8]*Math.PI/180;
+   const dir=i%3===1?1:-1;
+   const co=[[0,0],[u*Math.cos(t),u*Math.sin(t)],[-dir*v*Math.sin(t),dir*v*Math.cos(t)]];
+   const ext=j=>co.map(p=>p[j]),center=j=>(Math.max(...ext(j))+Math.min(...ext(j)))/2;
+   const span=j=>Math.max(...ext(j))-Math.min(...ext(j));
+   const scale=Math.min(269/span(0),173/span(1));
+   const coords=co.map(p=>p.map((x,j)=>(x-center(j))*scale+[180,127][j]));
+   const edges=[[0,1,2],[0,2,1],[1,2,0]];
+   const picture=(values=[],focus=-1,active=false)=>{
+     let lines='',texts='',controls='';
+     edges.forEach(([j,k,l],idx)=>{
+       const p=coords[j],q=coords[k],r=coords[l],m=mid(p,q);
+       const sign=Math.sign((p[1]-q[1])*(r[0]-p[0])+(q[0]-p[0])*(r[1]-p[1]));
+       const off=[m[0]+sign*(q[1]-p[1])*22/dist(p,q),m[1]-sign*(q[0]-p[0])*22/dist(p,q)];
+       const c=focus===idx?orange:ink;
+       lines+=line(p,q,c,idx===focus?4:3);
+       if(values[idx]!=null)texts+=label(off,values[idx],c);
+       if(active)controls+=hit(sides[idx],'Сторона '+sides[idx],line(p,q,'transparent',24,'class="pyTouch"'));
+     });
+     coords.forEach((p,j)=>{
+        const r=mid(walk(p,coords[(j+1)%3],16),walk(p,coords[(j+2)%3],16));
+        texts+=label(walk(p,r,-21),names[j]);
+     });
+     const desc=`Угол ${O} прямой. `+sides.map((z,j)=>values[j]==null?'':z+' = '+values[j]).filter(Boolean).join(', ');
+     return svg(lines+mark(...coords)+texts+controls,desc);
+   };
+   return {O,A,B,sides,picture};
+ }
+ const theorem='В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов.';
+ const words='Формулировка';
+ const parts=['В прямоугольном треугольнике','квадрат гипотенузы','равен','сумме квадратов','катетов.'];
+ const passage=(n,full=false)=>`<div class="pyText">${parts.map((v,j)=>j<n||full?v:j===n?'<span class="pyGap">…</span>':'').join(' ')}</div>`;
+ tasks.push({group:words,title:'Собери теорему',view:s=>passage(nstep(s)),steps:[
+   choice('Для какого треугольника верна теорема Пифагора?',parts[0],['В любом треугольнике',parts[0],'В тупоугольном треугольнике'],'Какой угол образуют катеты?',parts[0]+' есть два катета и гипотенуза.','Вспомни, какой угол лежит напротив гипотенузы.'),
+   choice('Что стоит слева в равенстве?',parts[1],['гипотенуза','квадрат катета',parts[1]],'Слева стоит вторая степень самой длинной стороны.',parts[1]+'.','Длину самой длинной стороны нужно возвести в квадрат.'),
+   choice('Продолжи фразу.',parts[2],['равен','больше','меньше'],'В теореме записано равенство.','Квадрат гипотенузы равен…'),
+   choice('Какое выражение идёт после слова «равен»?',parts[3],['квадрату суммы',parts[3],'разности квадратов'],'Сначала возводим каждое число в квадрат, затем складываем.','Сумма квадратов означает a² + b².','Сравни 3² + 4² = 25 и (3 + 4)² = 49.'),
+   choice('Чьи квадраты складывают?',parts[4],['углов.','высот.',parts[4]],'Какие стороны образуют прямой угол?',theorem)
+ ]});
+ const clean=v=>String(v).toLowerCase().replace(/[.,!?;:…«»"()\s—–-]/g,'');
+ const recall={
+   q:'Запиши всю теорему Пифагора по памяти. Начни с условия.',multiline:true,a:theorem,
+   hint:'Ответь на три вопроса. В каком треугольнике? Квадрат чего? Чему равен?',
+   ok:theorem,
+   check:v=>{
+     const a=clean(v).replace('влюбомпрямоугольном','впрямоугольном').replace('вовсякомпрямоугольном','впрямоугольном').replace('вкаждомпрямоугольном','впрямоугольном');
+     if([theorem,'Квадрат гипотенузы прямоугольного треугольника равен сумме квадратов его катетов.',
+       'Квадрат гипотенузы прямоугольного треугольника равен сумме квадратов катетов.',
+       'В прямоугольном треугольнике сумма квадратов катетов равна квадрату гипотенузы.',
+       'В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов его катетов.'].map(clean).includes(a))return true;
+     if(!a.includes('прямоугольн'))return 'Укажи, для какого треугольника верна теорема.';
+     if(a.includes('квадратусумм'))return 'Квадрат суммы и сумма квадратов дают разные результаты. Проверь порядок действий.';
+     if(!a.includes('квадратгипотенузы')&&!a.includes('квадратугипотенузы'))return 'Проверь, в какую степень возводят длину самой длинной стороны.';
+     if(!a.includes('катетов'))return 'Назови стороны, которые образуют прямой угол.';
+     return 'Для зачёта нужна выученная формулировка. Проверь падежи и порядок слов или вернись к предыдущему упражнению.';
+   }
+ };
+ tasks.push({group:words,title:'Восстанови пропуски',view:s=>{
+   const x=nstep(s),w=(j,v)=>x>j?v:'<span class="pyGap">…</span>';
+   return `<div class="pyText">В ${w(0,'прямоугольном')} треугольнике квадрат ${w(1,'гипотенузы')} равен ${w(2,'сумме квадратов')} ${w(3,'катетов')}.</div>`;
+ },steps:['прямоугольном','гипотенузы','сумме квадратов','катетов'].map((a,j)=>({
+   q:['В каком треугольнике? Впиши одно слово.','Квадрат чего?','Чему равен? Впиши два слова.','Закончи фразу.'][j],
+   a,check:v=>clean(v)===clean(a)||'Проверь смысл и окончание каждого слова.',
+   hint:['Назови вид треугольника по углу 90°.','Вспомни название стороны напротив прямого угла.','Каждый катет отдельно возводим в квадрат. Как называется результат сложения?','Назови обе стороны, образующие прямой угол, одним словом.'][j],ok:j===3?theorem:'Верно, «'+a+'».'
+ }))});
+ tasks.push({group:words,title:'Скажи и запиши по памяти',view:s=>s.done?passage(5):triangle(1).picture()+cap('Сначала произнеси теорему вслух.'),steps:[recall]});
+ const rel=(s,j)=>s[j]+'² = '+(j===2?s[0]+'² + '+s[1]+'²':s[2]+'² − '+s[1-j]+'²');
+ const alphabet=v=>v.toUpperCase().replace(/[АВСКМНОРТЕ]/g,c=>'ABCKMHOPTE'['АВСКМНОРТЕ'.indexOf(c)]);
+ const canonical=v=>alphabet(v).replace(/\s/g,'').replace(/[−–]/g,'-').replace(/\^?2/g,'²').replace(/[A-Z]{2}/g,t=>t.split('').sort().join(''));
+ function eqStep(s,j) {
+   const a=rel(s,j);
+   return {q:`Запиши равенство для ${s[j]}² целиком. Используй латинские буквы. Записать ${s[j]}² можно как ${s[j]}2 или ${s[j]}^2.`,a,
+      hint:j===2?'Квадрат самой длинной стороны равен сумме квадратов двух других.':'Запиши теорему, затем вычти квадрат известного катета из обеих частей.',
+      ok:a,
+      check:v=>{
+       const x=canonical(v),r=canonical(a).split('='),parts=r[1].split('+');
+       const eq=[r[1],parts.reverse().join('+')];
+       if(eq.some(y=>x===r[0]+'='+y||x===y+'='+r[0]))return true;
+       if(!x.includes('='))return 'Между двумя частями поставь знак равенства.';
+       if((x.match(/²/g)||[]).length!==3)return 'Длины всех трёх сторон входят в равенство в квадрате.';
+       if(j!==2&&x.includes('+'))return 'Нужно выразить квадрат катета. Перенеси квадрат второго катета в другую часть.';
+       return 'Проверь буквы. Напротив прямого угла лежит гипотенуза. Если ищешь катет, начни разность с квадрата гипотенузы.';
+      }};
+ }
+ for(let i=0;i<6;i++){
+   const {O,A,B,sides:s,picture}=triangle(i,[4,5,3,4,7,5][i],[3,3,4,5,4,6][i]);
+   const [a,b,c]=s, j=[2,2,0,1,2,0][i];
+   const steps=[
+     select('Выбери гипотенузу на рисунке.',c,'Найди прямой угол. Какая сторона лежит напротив него?',`∠${O} = 90°, поэтому ${c} — гипотенуза.`,`Выбранная сторона образует прямой угол при ${O}. Это катет.`)
+   ];
+   if(i<2)steps.push(choice('Какую сумму нужно записать справа от знака равенства?',a+'² + '+b+'²',
+     [a+'² + '+c+'²',a+'² + '+b+'²','('+a+' + '+b+')²'], 'Возведи каждый катет в квадрат и сложи результаты.',rel(s,2),'Вспомни, какие стороны образуют прямой угол. Проверь, что в квадрате каждое слагаемое.'));
+   else if(i<4){
+     const options=[s[j]+'² = '+c+'² + '+s[1-j]+'²',s[j]+'² = '+s[1-j]+'² − '+c+'²'];
+     options.splice(i===2?0:2,0,rel(s,j));
+     steps.push(choice(`Вырази квадрат катета ${s[j]}.`,rel(s,j),
+    options,
+    'Вычти квадрат второго катета из обеих частей равенства.',rel(s,j),'Квадрат катета меньше квадрата гипотенузы и больше нуля.'));
+   } else steps.push(eqStep(s,j));
+   tasks.push({group:'От слов к формуле',title:`△${A+B+O} · ${i<2?'сумма':i<4?'разность':'запись по памяти'}`,
+    view:st=>picture([],nstep(st)?2:-1,!nstep(st))+(!nstep(st)?keys([a,b,c].sort()):!st.done&&i<2?calc(c+'² = …'):!st.done&&i<4?calc(rel(s,2)):''),
+    steps,bind});
+ }
+ function grid(active=false,row=-1,num=-1){
+   let g='<div class="pyScroll"><table class="pyGrid" aria-label="Таблица квадратов"><thead><tr><th scope="col" aria-label="Десятки и единицы">↘</th>';
+   for(let j=0;j<10;j++)g+='<th scope="col">'+j+'</th>';
+   g+='</tr></thead><tbody>';
+   for(let i=0;i<10;i++){
+     g+='<tr><th scope="row">'+i+'</th>';
+     for(let j=0;j<10;j++){
+       const k=10*i+j;
+       g+='<td class="'+(k===num?'pyHit':i===row?'pySeen':'')+'">'+(active?'<button type="button" data-py="'+k+'" aria-label="Строка '+i+', столбец '+j+', значение '+k*k+'">'+k*k+'</button>':k*k)+'</td>';
+     }
+     g+='</tr>';
+   }
+   return cap('Слева — десятки, сверху — единицы числа. В ячейках — квадраты.')+g+'</tbody></table></div>';
+ }
+ for(const [i,m] of [13,24,7,37,50,65].entries()){
+    const r=Math.floor(m/10),u=m%10,rev=i%2===1,y=m*m;
+    const row=nums('В какой строке искать число? Укажи цифру десятков.',r,'Строки показывают, сколько в числе полных десятков.','Строка '+r+'.','Первая цифра двузначного числа указывает десятки.');
+    const cell=select(rev?`Найди в таблице число ${y} и нажми на него.`:`Нажми на ячейку, где записан квадрат числа ${m}.`,String(m),
+      rev?'Начни с ближайших квадратов круглых десятков. Ищи между ними.':'В строке десятков найди столбец единиц.',
+      rev?`В ячейке записано ${y}. Прочитай номер строки и номер столбца.`:`Строка ${r}, столбец ${u}. Получаем ${m}² = ${y}.`,
+      rev?'Сравни значение внутри ячейки с подкоренным числом.':'Номер строки задаёт десятки, номер столбца — единицы. Сначала прочитай цифру слева.');
+    const step=nums(`Чему равен √${y}?`,m,'Прочитай подряд цифры на левом и верхнем краях таблицы.',`√${y} = ${m}, так как ${m}² = ${y}.`,'Корень — число, квадрат которого находится в выделенной ячейке.');
+    tasks.push({group:'Таблица квадратов',title:rev?'Найди √'+y:'Найди '+m+'²',intro:rev?'Извлеки квадратный корень из '+y+'.':'Найди по таблице квадрат числа '+m+'.',
+       steps:rev?[cell,step]:i===0?[row,cell]:[cell],bind,
+       view:s=>grid(!s.done&&s.k===(i===0?1:0),i===0&&nstep(s)?r:-1,nstep(s)>(i===0?1:0)?m:-1)});
+ }
+ function relation(s,j,ix){
+   const other=j===2?1:1-j, left=s[j]+'² = ', c=j===2?s[0]:s[2],b=s[other];
+   const a=rel(s,j), wrong=left+c+'² '+(j===2?'−':'+')+' '+b+'²', trap=j===2?left+'('+c+' + '+b+')²':left+b+'² − '+c+'²';
+   const opts=[a,wrong,trap];
+   return choice('Выбери формулу для квадрата неизвестной стороны.',a,opts.slice(ix%3).concat(opts.slice(0,ix%3)),
+      j===2?'Отдельно возведи в квадрат каждый катет.':'Вспомни, как из суммы вычесть одно слагаемое, чтобы найти второе.',a,
+      j===2?'Гипотенуза длиннее любого катета. Складывают квадраты катетов.':'Квадрат катета должен быть положительным и меньше квадрата гипотенузы.');
+ }
+ const triples=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[6,8,10],[12,16,20],[20,21,29],[15,20,25],[12,35,37],[16,30,34],[24,32,40],[28,45,53],[33,56,65],[48,55,73],[36,48,60],[39,80,89],[65,72,97],[40,42,58],[51,68,85],[44,33,55],[60,63,87],[45,60,75],[27,36,45],[30,40,50]];
+ triples.forEach((tr,i)=>{
+   const guided=i<9,medium=i>=9&&i<18;
+   const [u,v]=tr, {O,A,B,sides:s,picture}=triangle(i+2,u,v);
+   const j=[2,2,2,1,0,0,1,2,0,1,2,1,0,2,0,1,2,0,2,1,1,0,2,0][i];
+   const x=tr[j], y=x*x, p=j===2?0:2, z=j===2?1:1-j;
+   const op=j===2?'+':'−', n=tr[p],m=tr[z], name=s[j];
+   const desc=`∠${O} = 90°, ${s[p]} = ${n}, ${s[z]} = ${m}. Найди ${name}.`;
+   const steps=[],role=j===2?'Гипотенуза':'Катет';
+   if(guided)steps.push(choice(`Какую сторону нужно найти?`,role,['Катет','Гипотенуза'],'Найди на чертеже прямой угол. Лежит ли искомая сторона напротив него?',
+     `${name} — ${role.toLowerCase()}.`,`Стороны с общей вершиной ${O} — катеты. Третья сторона — гипотенуза.`));
+   if(guided||medium)steps.push(relation(s,j,i));
+   const ind=steps.length;
+   if(guided)for(const a of [n,m])steps.push(nums(`Вычисли ${a}².`,a*a,'Умножь число само на себя или открой таблицу под рисунком.',`${a}² = ${a*a}.`,`Получится произведение ${a} · ${a}. Не удваивай число.`));
+   if(guided||medium)steps.push(nums(`Чему равен квадрат стороны ${name}?`,y,`Вычисли ${n}² ${op} ${m}². Пока не извлекай корень.`,`${name}² = ${n*n} ${op} ${m*m} = ${y}.`,`Сначала возведи каждую длину в квадрат, затем ${j===2?'сложи квадраты':'вычти меньший квадрат из большего'}.`));
+   const last=nums(`Найди длину ${name}.`,x,guided||medium?'Извлеки корень из полученного числа. Длина положительна.':'Определи, ищешь ли ты катет или гипотенузу. Запиши теорему на доске и вырази квадрат неизвестной стороны.',
+     `${name}² = ${n}² ${op} ${m}² = ${y}. Поэтому ${name} = √${y} = ${x}.`,'Проверь решение.');
+   last.check=v=>{
+     const raw=String(v).replace(/\s/g,'').replace('−','-').replace(',','.');
+     if(!/^[+-]?\d+(\.\d+)?$/.test(raw))return 'Запиши одно положительное число.';
+     const a=Number(raw);
+     if(a===x)return true;
+     if(a<=0)return 'Длина стороны положительна.';
+     if(a===y)return 'Это квадрат длины. Теперь извлеки квадратный корень.';
+     if(j===2&&a<=Math.max(n,m))return 'Гипотенуза должна быть длиннее каждого из катетов.';
+     if(j!==2&&a>=n)return 'Катет должен быть короче гипотенузы.';
+     if(a===n+m||a===Math.abs(n-m))return 'В теореме складываются квадраты длин. Проверь порядок действий.';
+     return j===2?'Возведи полученную длину в квадрат. Совпадает ли результат с суммой квадратов катетов?':'Сложи квадраты двух катетов. Получился ли квадрат гипотенузы?';
+   };
+   steps.push(last);
+   const known=tr.map((v,k)=>k===j?'?':v);
+   tasks.push({group:guided?'Вычисления по шагам':medium?'Сокращённое решение':'Самостоятельно',
+      title:`△${A+B+O} · ${n} и ${m} · найти ${name}`,intro:desc,steps,bind,view:st=>{
+        const count=nstep(st),done=count===steps.length;
+        let out=picture(done?tr:known,j);
+        if(count>=ind&&ind){
+          const l=guided&&count>ind?n*n:n+'²',r=guided&&count>ind+1?m*m:m+'²';
+          out+=calc(name+'² = '+l+' '+op+' '+r+(count>=steps.length-1?' = '+y:''));
+        }
+        if(done)out+=calc(name+' = <b>'+x+'</b>');
+        if(!done)out+=`<div class="pyLine"><button class="btn" type="button" data-pyt aria-expanded="${Boolean(st.x.tbl)}">${st.x.tbl?'Скрыть таблицу':'Таблица квадратов'}</button></div>`+(st.x.tbl?grid():'');
+        return out;
+      }});
+ });
+ register({id:'pyth',title:'Теорема Пифагора',tasks,css});
+})();
+// Два вида неполных уравнений. Все шаги строятся из одних и тех же коэффициентов.
+(() => {
+  const n = x => String(x).replace('.', ',').replace('-', '−');
+  const term = (a,power='x') => a === 1 ? power : a === -1 ? '−'+power : n(a)+power;
+  const tail = (b,power='') => (b>0?' + ':' − ') + (power?term(Math.abs(b),power):n(Math.abs(b)));
+  const gcd = (a,b) => b ? gcd(b, a%b) : Math.abs(a);
+  function ratio(x,y) {
+    const d=gcd(x,y)*(y<0?-1:1);
+    return y===d ? n(x/d) : n(x/d)+'/'+n(y/d);
+  }
+
+  // Точное сравнение по знаку и квадрату числа. Выражения пользователя не исполняются.
+  const clean = v => String(v).length > 128 ? '' : String(v).trim().toLowerCase().replace(/[−–—]/g,'-').replace(/⁄/g,'/')
+    .replace(/(^|[;；\s])[хx](?:[₁₂12]|_[12])?\s*=\s*/g,'$1').replace(/\+\s*\/\s*-/g,'±')
+    .replace(/sqrt|корень\s*(?:из)?/g,'√').replace(/\s*\/\s*/g,'/').replace(/([+−√-])\s+/g,'$1')
+    .replace(/(\d)\s*[·*]?\s*√/g,'$1√').replace(/√\(\s*([0-9]+(?:\/[0-9]+)?)\s*\)/g,'√($1)');
+  function number(raw) {
+    const text=raw.trim().replace(/,/g,'.');
+    const sign=text.startsWith('-')?-1:1, v=text.replace(/^[-+]/,'');
+    let p,q;
+    if (/^(?:\d{1,9}(?:\.\d{0,9})?|\.\d{1,9})$/.test(v)) {
+      p=BigInt(v.replace('.',''))**2n;
+      q=10n**BigInt(2*(v.split('.')[1]||'').length);
+    } else {
+      const m=v.match(/^(\d{1,9})?(?:√(?:(\d{1,9})|\((\d{1,9})(?:\/(\d{1,9}))?\)))?(?:\/(\d{1,9}))?$/);
+      if (!m || !(m[1] || m[2] || m[3])) return null;
+      p=BigInt(m[1]||1)**2n*BigInt(m[2]||m[3]||1);
+      q=BigInt(m[4]||1)*BigInt(m[5]||1)**2n;
+      if (q===0n) return null;
+    }
+    return {sign:p===0n?0:sign,p,q};
+  }
+  const same=(v,w)=>!!v&&!!w&&v.sign===w.sign&&v.p*w.q===v.q*w.p;
+  const matches=(v,a)=>same(v, number(clean(a)));
+  function rootsCheck(v,a,b,factor) {
+    const str=clean(v);
+    let parts=str.split(/\s*(?:[;；]|,\s+|,(?=[+-]))\s*|\s+и\s+|\s+/u);
+    if (/^±\s*[^+-]/.test(str)) {
+      const abs=str.slice(1).trim();
+      parts=['-'+abs,abs];
+    }
+    const [u,w]=parts.map(number);
+    if (parts.length===2&&u&&w) {
+      if ((matches(u,a)&&matches(w,b))||(matches(u,b)&&matches(w,a))) return true;
+      if (same(u,w)) return 'Записан один и тот же корень дважды. Найди второй.';
+      if (factor) return u.sign && w.sign ? 'При x = 0 первый множитель обращается в нуль. Проверь, есть ли этот корень в ответе.' : 'Нуль подходит. Проверь, при каком ещё значении x скобка равна нулю.';
+      return u.sign===w.sign?'У двух ненулевых противоположных чисел разные знаки.':'Возведи оба числа в квадрат и сверь с правой частью.';
+    }
+    if (parts.length===1 && u) {
+      if (factor) return u.sign===0?'Первый множитель равен нулю. Осталось найти, когда равен нулю второй.':'Проверь также значение x = 0. При делении на x можно потерять этот корень.';
+      return 'Запиши оба корня. Какое ещё число даёт тот же квадрат?';
+    }
+    return 'Введи два числа через точку с запятой. Дробь можно записать через знак /, корень — через √.';
+  }
+  const math = s => s.replace(/(\d+)\/(\d+)/g,'<span class="qfrac"><span>$1</span><span>$2</span></span>');
+  function sqrt(r) {
+    const m=r.split('/').map(Number), k=m[0], d=m[1]||1;
+    if (Number.isInteger(Math.sqrt(k))&&Number.isInteger(Math.sqrt(d))) return ratio(Math.sqrt(k),Math.sqrt(d));
+    for (let j=Math.floor(Math.sqrt(k));j>1;j--) if (k%(j*j)===0) return j+'√'+k/(j*j);
+    return '√'+r;
+  }
+  const tasks=[];
+  function add(a,t,factor=false,mixed=false) {
+    const ax2=term(a,'x²'), y=factor?'x':'', eq=ax2+tail(t,y)+' = 0',
+      rhs=mixed?(factor?ax2+' = '+term(-t):ax2+tail(t+3)+' = 3'):eq,
+      steps=[],lines=[];
+    function push(step,line='') {steps.push(step); lines.push(line);}
+    function choice(q,right,wrong,hint,ok,line='') {
+      const opts=wrong.map(([v])=>v);
+      opts.splice((tasks.length+steps.length*2+Math.abs(t))%(opts.length+1),0,right);
+      push({q,opts,a:right,hint,ok,check:v=>v===right||wrong.find(([w])=>w===v)?.[1]||'Проверь выбранное действие.'},line);
+    }
+    function value(q,result,hint,ok,line,err) {
+      push({q,a:result,hint,ok,check:v=>{
+        const x=number(clean(v)), target=number(clean(result));
+        if (!x) return 'Введи одно число. Для дроби используй запятую или знак /.';
+        if (same(x,target)) return true;
+        if (same({...x,sign:-x.sign},target)) return q.startsWith('Раздели') ? 'Проверь знак частного. Числа одного знака дают плюс, разных знаков — минус.' : 'При переносе слагаемого из одной части равенства в другую его знак меняется.';
+        return err;
+      }},line);
+    }
+    if (mixed) {
+      choice('Перенеси всё влево и приведи подобные слагаемые. Какое уравнение получится?',eq,[
+        [ax2+tail(factor?-t:t+6,y)+' = 0','Вычти правую часть из обеих частей равенства. Знак переносимого слагаемого изменится.'],
+        [ax2+tail(t,factor?'':'x')+' = 0',factor?'При переносе x в этом слагаемом сохраняется.':'Слагаемое без x при переносе остаётся числом.']
+      ],'Вычти из обеих частей одно и то же выражение, чтобы справа остался нуль.',eq,eq);
+    } else if (tasks.length%8<2) {
+      const missing=factor?'Свободного члена c':'Слагаемого bx';
+      choice('Какого слагаемого нет в сравнении с записью ax² + bx + c = 0?',missing,[
+        ['Слагаемого ax²','В первом слагаемом есть квадрат переменной.'],
+        [factor?'Слагаемого bx':'Свободного члена c',factor?'Во втором слагаемом x в первой степени. Найди слагаемое без x.':'Второе слагаемое — число без x. Найди слагаемое с x в первой степени.']
+      ],'Сравни отдельно слагаемые с x², с x в первой степени и без переменной.',factor?'Нет свободного члена, c = 0.':'Нет слагаемого первой степени, b = 0.');
+    }
+    const extract='Вынести x за скобки', isolate='Перенести свободный член вправо';
+    choice('Какое действие сразу упростит уравнение?',factor?extract:isolate,[
+      [factor?isolate:extract, factor?'Свободного члена здесь нет. В обоих слагаемых есть x.':'Свободный член не содержит множителя x. Вынести x за скобки из обоих слагаемых не получится.'],
+      ['Разделить обе части на x',factor?'Делить на x можно лишь при x ≠ 0. Подставь нуль в исходное уравнение и проверь, что потеряется.':'При делении на x появится дробь с переменной в знаменателе. Как получить уравнение вида x² = число?']
+    ],factor?'Посмотри, какой множитель есть и в первом, и во втором слагаемом.':'Переменная встречается только в квадрате. Сначала отдели от него свободный член.',factor?'В обоих слагаемых есть множитель x.':'Приведём уравнение к виду x² = число.');
+    if (!factor) {
+      const r=ratio(-t,a), positive=-t/a>0;
+      value('Перенеси свободный член вправо. Какое число поставить вместо □?<div class="formula">'+ax2+' = □</div>',n(-t),
+        'Вычти свободный член из обеих частей равенства.',ax2+' = '+n(-t),ax2+' = '+n(-t),'Сначала перенеси только число. Коэффициент при x² пока сохрани.');
+      if (a!==1) value('Раздели обе части на '+n(a)+'. Чему теперь равен x²?',r,
+        'Справа раздели '+n(-t)+' на '+n(a)+'. Проверь знак частного.','x² = '+math(r),'x² = '+r,'Раздели правую часть на коэффициент при x². Корень пока не извлекай.');
+      choice('Сколько действительных корней у этого уравнения?',positive?'Два':'Ни одного',[
+        ['Один','Уравнение вида x² = a имеет ровно один корень при a = 0. Сравни правую часть с нулём.'],
+        [positive?'Ни одного':'Два',positive?'Правая часть положительна. Подумай о двух противоположных числах.':'Квадрат действительного числа не бывает отрицательным. Проверь знак правой части.']
+      ],'Сравни правую часть с нулём. Вспомни, какие значения может принимать квадрат числа.',positive?'Если x² равно положительному числу, уравнение имеет два противоположных корня.':'Квадрат действительного числа неотрицателен. Действительных корней нет.',positive?'':'Действительных корней нет');
+      if (positive) {
+        const b=sqrt(r), l='−'+b, ans=l+'; '+b, surd=b.match(/^(\d+)√(\d+)$/);
+        const simplify=surd?'√'+r+' = √('+(Number(surd[1])**2)+' · '+surd[2]+') = '+b+'. ':'';
+        push({q:'Запиши оба корня через точку с запятой.'+(b.includes('√')?' <span class="note">Используй знак √. Округлять не нужно.</span>':''),
+          a:ans,hint:r.includes('/')?'Извлеки корень из числителя и из знаменателя. Учти оба знака.':b.includes('√')?'Если число не является точным квадратом, оставь его под знаком корня. Учти оба знака.':'Найди положительное число с таким квадратом. Проверь и противоположное число.',
+          ok:simplify+'Получаем '+math(ans)+'.',check:v=>rootsCheck(v,l,b,false)},'x₁ = '+l+',  x₂ = '+b);
+      }
+    } else {
+      const ax=term(a), inner=ax+tail(t), paren='x('+inner+') = 0', r=ratio(-t,a);
+      choice('Какая запись получится после вынесения x за скобки?',paren,[
+        ['x('+ax+tail(-t)+') = 0','Если вынести за скобки x, знак коэффициента второго слагаемого сохранится. Раскрой скобки и проверь.'],
+        ['x('+ax+tail(t,'x')+') = 0','Умножь x на второе слагаемое в скобках. Должно получиться слагаемое первой степени.']
+      ],'Запиши x² как x · x. Что останется в скобках, если вынести из каждого слагаемого по одному множителю x?',paren,paren);
+      choice('Когда произведение равно нулю?','Хотя бы один множитель равен нулю',[
+        ['Оба множителя обязательно равны нулю','Проверь на примере 0 · 7. Сколько множителей здесь равны нулю?'],
+        ['Только если второй множитель равен нулю','Если нулю равен первый множитель, произведение тоже равно нулю.']
+      ],'Вспомни, чему равны произведения 0 · 5 и 5 · 0.','Рассмотрим по отдельности оба множителя.');
+      value('Какое значение x обращает первый множитель в нуль?','0','Посмотри на множитель перед скобками.','Первый корень равен нулю.','x = 0  или  '+inner+' = 0','Перед скобками записан сам x. Приравняй его к нулю.');
+      value('Теперь реши второе уравнение. Какое число поставить вместо □?<div class="formula">'+ax+' = □</div>',n(-t),
+        'В уравнении '+inner+' = 0 перенеси слагаемое без x вправо.',ax+' = '+n(-t),ax.replace('x','x₂')+' = '+n(-t),'Перенеси только свободный член. Не меняй коэффициент при x.');
+      if (a!==1) value('Раздели обе части линейного уравнения на '+n(a)+'. Чему равен второй корень?',r,
+        'Раздели '+n(-t)+' на '+n(a)+'. Если частное не целое, запиши точную дробь.','Второй корень равен '+math(r)+'.','x₂ = '+r,'Проверь деление. Подставь полученное число в скобку. Она должна обратиться в нуль.');
+      push({q:'Запиши все корни исходного уравнения через точку с запятой.',a:'0; '+r,
+        hint:'Вспомни оба множителя. Каждый из них дал свой корень.',ok:'Ответ — 0; '+math(r)+'.',check:v=>rootsCheck(v,'0',r,true)},'x₁ = 0,  x₂ = '+r);
+    }
+    tasks.push({group:mixed?'Выбор способа':factor?'Без свободного члена':'Без слагаемого bx',title:rhs,
+      intro:'Реши уравнение в действительных числах.',steps,
+      view:s=>{
+        const done=lines.slice(0,s.k+(s.done?1:0)).filter(Boolean);
+        return '<div class="qpage"><div class="qgiven">'+rhs+'</div>'+
+          done.map(line=>'<div>'+math(line)+'</div>').join('')+'</div>';
+      }});
+  }
+  [[1,-36],[2,-50],[1,9],[-3,48],[-2,-18],[4,-9],[3,-21],[2,-24]].forEach(([a,t])=>add(a,t));
+  [[1,-7],[1,5],[3,-12],[-2,18],[-4,-8],[2,7],[-6,4],[5,-1]].forEach(([a,t])=>add(a,t,true));
+  [[-1,16,0],[2,-9,1],[-8,-2,0],[1,12,1],[3,1,1],[9,-25,0],[1,-13,0],[-5,35,1]].forEach(([a,t,f])=>add(a,t,!!f,true));
+  register({id:'quad',title:'Неполные квадратные уравнения',tasks,css:`
+    .quad .qpage{padding:.65em .8em;background:linear-gradient(90deg,#5592be13 1px,transparent 1px),linear-gradient(#5592be13 1px,transparent 1px),#fbfdff;background-size:18px 18px;border:1px solid var(--line);border-radius:14px;text-align:left;color:var(--ink);font:clamp(18px,2vw,23px)/1.65 Cambria,Georgia,serif;overflow-wrap:anywhere}
+    .quad .qgiven{font-weight:bold;color:var(--blue)}
+    .quad .qpage div:not(.qgiven):last-child{color:var(--teal);font-weight:bold}
+    .quad .qfrac{display:inline-flex;vertical-align:middle;align-items:stretch;line-height:1.1;flex-direction:column;text-align:center;font-size:.86em;margin:2px .05em}
+    .quad .qfrac span:first-child{border-bottom:1px solid currentColor}
+  `});
+})();
+(() => {
+'use strict';
+const names={E:'A₁',F:'B₁',G:'C₁',H:'D₁'};
+const n=t=>Array.from(t,c=>names[c]||c).join('');
+const add=(a,b,t=1)=>a.map((v,i)=>v+b[i]*t), sub=(a,b)=>add(a,b,-1), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
+const avg=a=>a.reduce((u,v)=>add(u,v,1/a.length),[0,0,0]);
+const tetra={A:[-1.65,-1,0],B:[1.65,-1,0],C:[0,1.9,0],S:[0,0,2.7]};
+const box={A:[-1.45,-1.05,0],B:[1.45,-1.05,0],C:[1.45,1.05,0],D:[-1.45,1.05,0]};
+for(const [i,k] of [...'EFGH'].entries()) box[k]=add(box['ABCD'[i]],[0,0,2.05]);
+const side=(pair,f)=>({pair,f,kind:'line',q:'Построй сторону сечения на грани <b>'+n(f)+'</b>. Выбери две точки на чертеже или под ним.',
+  hint:'На этой грани нужны две точки секущей плоскости. Проверь, на каких рёбрах они лежат.',
+  ok:'На грани '+n(f)+' проводим '+pair+'.'});
+const ask=(q,opts,i,hint,ok)=>({q,opts,a:opts[i],hint,ok,err:hint});
+const trace=(e,f)=>({kind:'trace',f,pair:e,newPoint:'X',base:'MN',q:'Продли MN до пересечения с плоскостью '+n(f)+'. Выбери концы ребра, которое нужно продолжить.',
+ hint:'Найди общую прямую плоскости, в которой уже проведён MN, и плоскости '+n(f)+'.',
+ ok:'Продлеваем прямые MN и '+n(e)+'. Их точка пересечения X лежит в плоскости '+n(f)+'.'});
+const cut=(e,p,f)=>({kind:'cut',f,pair:e,newPoint:p,base:'XK',segment:'K'+p,
+ q:'Проведи прямую XK. Какое ещё ребро грани '+n(f)+' пересечёт эта прямая? Укажи его концы.',
+ hint:'Мысленно веди прямую от X через K дальше до выхода из грани. Точка X лежит за пределами тела.',
+ ok:'Прямая XK — след секущей плоскости на плоскости '+n(f)+'. Она пересекает '+n(e)+' в точке '+p+'. Получаем сторону K'+p+'.'});
+const par=(through,base,f,e,p,why)=>({kind:'parallel',f,pair:e,newPoint:p,base,segment:through+p,
+ q:'В плоскости грани '+n(f)+' через '+through+' проведи прямую, параллельную '+base+'. Выбери концы ребра, на котором появится новая вершина.',
+ hint:'Проследи направление '+base+' на чертеже. Ищи второе пересечение прямой с границей этой грани.',
+ ok:why+' Через '+through+' проводим '+through+p+' ∥ '+base+' до пересечения с '+n(e)+'.'});
+const rule=(a,b)=>ask('Как связаны прямые сечения на гранях '+n(a)+' и '+n(b)+'?',
+ ['Они пересекаются','Они параллельны','Они скрещиваются'],1,
+ 'Обе прямые лежат в секущей плоскости. Могут ли они иметь общую точку на двух противоположных гранях?',
+ 'Если третья плоскость пересекает две параллельные плоскости, то линии пересечения параллельны.');
+const parallelWhy='Эти грани параллельны.';
+const tasks=[];
+function build(solid,defaults,title,given,poly,actions,extra=''){
+ const isBox=solid===box;
+ const faces=isBox?['ABCD','EFGH','ABFE','BCGF','CDHG','DAEH']:['ABC','SAB','SBC','SAC'];
+ const edges=[...new Set(faces.flatMap(f=>[...f].map((a,i)=>[a,f[(i+1)%f.length]].sort().join(''))))];
+ const vertices=Object.keys(solid), pts={...solid}, centre=avg(Object.values(solid));
+ const loc={};
+ const inFace=(p,f)=>[...(loc[p]||p)].every(c=>f.includes(c));
+ const endpoints=e=>[pts[e[0]],pts[e[1]]], dir=e=>sub(pts[e[1]],pts[e[0]]);
+ const on=(e,t)=>add(pts[e[0]],dir(e),t);
+ for(const [i,[e,t]] of given.entries()){ const key='MNK'[i]; pts[key]=on(e,t); loc[key]=e; }
+ let known='MNK';
+ const steps=actions.map(a=>{
+   a.known=known;
+   if(!a.pair) return a;
+   if(a.newPoint){
+     const p=pts[a.pair[0]], q=pts[a.kind==='parallel'?a.segment[0]:a.base[0]], u=dir(a.pair),v=dir(a.base);
+     const w=cross(u,v), t=dot(cross(sub(q,p),v),w)/dot(w,w);
+     pts[a.newPoint]=on(a.pair,t); loc[a.newPoint]=a.pair; known+=a.newPoint;
+   }
+   const allowed=a.kind==='line'?a.known:vertices.join('');
+   const check=raw=>{
+     const v=String(raw);
+     if(v===n(a.pair)||v===n([...a.pair].reverse().join(''))) return true;
+     if(a.kind==='line'){
+       if(v.includes('X'))return 'X лежит вне тела. Сторона сечения соединяет точки на его поверхности.';
+       if(![...v].every(p=>allowed.includes(p)))return 'Для стороны сечения нужны точки, которые принадлежат секущей плоскости.';
+       if(!faces.some(f=>[...v].every(p=>inFace(p,f))))return 'У этих точек нет общей грани. Получился бы отрезок внутри тела.';
+       if(![...v].every(p=>inFace(p,a.f)))return 'У этих точек есть общая грань. Сейчас нужна другая грань — '+n(a.f)+'.';
+     }else{
+       const e=edges.find(x=>n(x)===v||n([...x].reverse().join(''))===v);
+       if(!e)return 'Нужны две соседние вершины многогранника, соединённые ребром.';
+       if(a.kind==='trace'&&!([...e].every(p=>a.f.includes(p))))return 'Указанное ребро не лежит в плоскости '+n(a.f)+'.';
+       if(a.kind!=='trace'&&!([...e].every(p=>a.f.includes(p))))return 'Это ребро не принадлежит грани '+n(a.f)+'.';
+       if(a.segment && loc[a.segment[0]].split('').sort().join('')===e)return 'На этом ребре уже есть точка '+a.segment[0]+'. Найди второе пересечение.';
+     }
+     return a.hint;
+   };
+   return {...a,a:n(a.pair),check,custom:true};
+ });
+ const counts={3:'Треугольник',4:'Четырёхугольник',5:'Пятиугольник',6:'Шестиугольник'};
+ steps.push(ask('Какая фигура получилась в сечении?',Object.values(counts),poly.length-3,
+   'Обойди получившийся контур. Считай только вершины на поверхности многогранника.',
+   counts[poly.length]+' '+poly+'.'+(pts.X?' Вспомогательная точка X вне тела.':'')));
+
+ function state(s){
+   const k=Math.min(steps.length-1,Math.max(0,+s.k||0)),a=steps[k];
+   const tag=k+'/', key=s.x?.sc;
+   const pick=typeof key==='string'&&key.startsWith(tag)?key.slice(tag.length):'';
+   const opts=!s.done&&a.pair?(a.kind==='line'?a.known:vertices.join('')):'';
+   const selected=pick.length===1&&opts.includes(pick)?pick:'';
+   return {k,opts,tag,selected,angle:Number.isFinite(s.x?.yaw)?Math.round(s.x.yaw)%360:defaults[0],tilt:Number.isFinite(s.x?.el)?Math.max(-65,Math.min(65,s.x.el)):defaults[1]};
+ }
+ function view(s){
+    const {k,selected,opts,angle,tilt}=state(s),past=steps.slice(0,k+(s.done?1:0));
+    const active='MNK'+past.map(a=>a.newPoint||'').join(''), labels=vertices.join('')+active, data=project(pts,angle,tilt);
+    const {xy,eye}=data;
+    const list=f=>[...f].map(p=>pts[p]);
+    const visible=faces.filter(f=>{const m=avg(list(f)),v=cross(dir(f.slice(0,2)),dir(f.slice(1,3)));return dot(sub(m,centre),v)*dot(eye,v)>0;});
+    const seen=e=>visible.some(f=>[...e].every(p=>inFace(p,f)));
+    const ptsAttr=e=>[...e].map(p=>xy[p].join(',')).join(' ');
+    const line=(e,c,dash=false,w=2)=>'<polyline points="'+ptsAttr(e)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" '+(dash?'stroke-dasharray="6 5"':'')+'/>';
+    let html='<div class="sc-wrap"><svg class="sc-plot" viewBox="0 0 440 312" aria-label="Построение сечения. Можно выбрать точки и кнопками под чертежом.">';
+    for(const f of visible)html+='<polygon points="'+ptsAttr(f)+'" fill="'+(f.includes('E')&&f.includes('G')?'#dcebf7':'#edf5f8')+'" opacity=".78"/>';
+    if(s.hint&&!s.done&&steps[k].f)html+='<polygon points="'+ptsAttr(steps[k].f)+'" fill="#e8b947" fill-opacity=".18" stroke="#c67f03" stroke-width="4"/>';
+    for(const e of edges)html+=line(e,seen(e)?'#536b81':'#91a5b7',!seen(e),seen(e)?2:1.7);
+    const sides=past.filter(a=>a.segment||a.kind==='line').map(a=>a.segment||a.pair);
+    if(sides.length===poly.length)html+='<polygon points="'+ptsAttr(poly)+'" fill="#14b8a6" opacity=".24"/>';
+    for(const a of past){
+       if(a.kind==='trace')for(const pair of [a.base,a.pair]){
+          const [p,q]=endpoints(pair); const nearest=dist(p,pts.X)<dist(q,pts.X)?pair[0]:pair[1];
+          html+=line(nearest+'X','#b56308',true,2.2);
+       }
+       if(a.kind==='cut')html+=line('XK','#b56308',true,2.2);
+    }
+    for(const e of sides)html+=line(e,'#008178',!seen(e),4);
+    if(s.hint&&!s.done&&steps[k].base)html+=line(steps[k].base,'#a35113',true,3);
+    const place=labelsAt(labels,xy,edges.concat(sides,active.includes('X')?['MX','NX',loc.X[0]+'X',loc.X[1]+'X']:[],past.some(a=>a.kind==='cut')?['XK']:[]));
+    for(const p of [...labels]){
+      const [x,y]=xy[p], [tx,ty]=place[p], can=opts.includes(p), sel=selected===p;
+      const color=p==='X'?'#a04c00':vertices.includes(p)?'#23384e':p.match(/[MNK]/)?'#1b58bc':'#00665f';
+      html+='<g '+(can?'data-sp="'+p+'" style="cursor:pointer"':'')+'>';
+      if(can)html+='<circle cx="'+x+'" cy="'+y+'" r="12" fill="'+(sel?'#f5b635':'#b8dafa')+'" opacity="'+(sel?'.95':'.6')+'"/>';
+      html+='<circle cx="'+x+'" cy="'+y+'" r="'+(can?5.5:vertices.includes(p)?3.3:5.4)+'" fill="'+color+'" stroke="white" stroke-width="1.6"/>';
+      html+='<text x="'+tx+'" y="'+ty+'" fill="'+color+'" font-size="17" font-weight="700" stroke="white" stroke-width="3.8" paint-order="stroke" text-anchor="middle" dominant-baseline="central">'+n(p)+'</text></g>';
+    }
+    html+='</svg><div class="sc-row">';
+    for(const [action,label,sym] of [['left','Повернуть влево','↶'],['right','Повернуть вправо','↷'],['up','Посмотреть сверху','↑'],['down','Посмотреть снизу','↓'],['reset','Вернуть исходный вид','Исходный вид']])html+='<button type="button" class="btn" data-sc="'+action+'" title="'+label+'" aria-label="'+label+'">'+sym+'</button>';
+    html+='</div>';
+    if(opts)html+='<div class="sc-choose">'+(selected?'Выбрана точка '+n(selected)+'. Укажи вторую.':steps[k].kind==='line'?'Выбери две точки на грани':'Выбери два конца ребра')+'</div><div class="sc-row sc-points">'+[...opts].map(p=>'<button type="button" class="btn'+(p===selected?' selected':'')+'" data-sp="'+p+'" aria-pressed="'+(p===selected)+'">'+n(p)+'</button>').join('')+'</div>';
+    return html+'</div>';
+ }
+ function bind(root,s,change,answer){
+   const {angle,tilt,selected,tag,opts}=state(s);
+   root.querySelectorAll('[data-sc]').forEach(el=>el.onclick=()=>{
+      const c=el.dataset.sc;
+      if(c==='reset')change({yaw:defaults[0],el:defaults[1]});
+      else change({yaw:(angle+(c==='left'?-15:c==='right'?15:0))%360,el:Math.max(-65,Math.min(65,tilt+(c==='up'?10:c==='down'?-10:0)))});
+   });
+   root.querySelectorAll('[data-sp]').forEach(el=>el.onclick=()=>{
+     const p=el.dataset.sp;
+     if(s.done||!opts.includes(p))return;
+     if(!selected||selected===p)change({sc:selected?'':tag+p});
+     else { change({sc:''}); answer(n(selected+p)); }
+   });
+ }
+ tasks.push({group:isBox?'Параллелепипед':'Тетраэдр',title,steps,view,bind,
+  intro:'Построй сечение '+(isBox?'параллелепипеда ABCDA₁B₁C₁D₁':'тетраэдра SABC')+' плоскостью MNK. '+given.map(([e],i)=>'MNK'[i]+' ∈ '+n(e)).join(', ')+'. '+extra});
+}
+const dist=(p,q)=>Math.hypot(...sub(p,q));
+function pointDistance(p,a,b){
+ const d=sub(b,a),t=Math.min(1,Math.max(0,dot(sub(p,a),d)/Math.max(dot(d,d),1e-8)));
+ return dist(p,add(a,d,t));
+}
+function project(pts,angle,tilt){
+ const a=angle*Math.PI/180,b=tilt*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+ const eye=[sa*cb,-ca*cb,sb], xy={},xx=[],yy=[];
+ for(const [p,v] of Object.entries(pts)){
+   const x=dot(v,[ca,sa,0]),y=dot(v,[sa*sb,-ca*sb,-cb]);
+   xx.push(x); yy.push(y); xy[p]=[x,y];
+ }
+ const minX=Math.min(...xx),maxX=Math.max(...xx),minY=Math.min(...yy),maxY=Math.max(...yy);
+ const zoom=Math.min(365/(maxX-minX),244/(maxY-minY));
+ for(const p in xy) xy[p]=[220+(xy[p][0]-(minX+maxX)/2)*zoom,156+(xy[p][1]-(minY+maxY)/2)*zoom].map(v=>Math.round(v*10)/10);
+ return {xy,eye};
+}
+function labelsAt(labels,xy,edges){
+ const pos={};
+ for(const p of labels){
+   const [x,y]=xy[p];
+   let best=-Infinity;
+   for(let i=0;i<16;i++){
+     const a=i*Math.PI/8, t=[x+18*Math.cos(a),y+18*Math.sin(a)];
+     let score=(t[0]-220)*Math.cos(a)/50+(t[1]-156)*Math.sin(a)/40;
+     for(const l of Object.values(pos))score-=Math.max(0,26-dist(t,l))**2*2;
+     for(const q of labels)if(q!==p)score-=Math.max(0,22-dist(t,xy[q]))**2;
+     for(const e of edges)score-=Math.max(0,13-pointDistance(t,xy[e[0]],xy[e[1]]))**2;
+     if(score>best){best=score;pos[p]=t.map(Math.round);}
+   }
+ }
+ return pos;
+}
+build(tetra,[40,39],'У вершины S',[['SA',.58],['SB',.47],['SC',.66]],'MNK',[
+  side('MN','SAB'),side('NK','SBC'),side('KM','SAC')]);
+build(tetra,[40,28],'Сечение у основания',[['AB',.48],['BC',.46],['BS',.55]],'MNK',[
+  side('MN','ABC'),side('KM','SAB'),side('NK','SBC')]);
+build(tetra,[40,28],'Средняя линия',[['SA',.5],['SB',.5],['BC',.38]],'MNKL',[
+  side('MN','SAB'),side('NK','SBC'),
+  ask('Какую прямую нужно провести через K на грани ABC?',
+     ['Параллельную AC','Параллельную MN','Параллельную NK'],1,
+     'В треугольнике SAB отрезок MN соединяет середины двух сторон. Как он расположен относительно AB?',
+     'MN ∥ AB по свойству средней линии. Поэтому MN параллельна плоскости ABC, а прямая сечения в этой плоскости параллельна MN.'),
+  par('K','MN','ABC','AC','L','MN ∥ AB.'),side('LM','SAC')],'M и N — середины указанных рёбер.');
+build(tetra,[-5,28],'След на основании',[['SA',.25],['SB',.625],['BC',.35]],'MNKL',[
+  side('MN','SAB'),side('NK','SBC'),
+  ask('Можно ли взять MK за сторону сечения?',
+   ['Да, M и K лежат в секущей плоскости','Нет, у M и K нет общей грани'],1,
+   'Укажи грани, которым принадлежит каждая из двух точек.',
+   'M и K лежат на скрещивающихся рёбрах. Отрезок MK проходит внутри тетраэдра.'),
+  trace('AB','ABC'),cut('AC','L','ABC'),side('LM','SAC')],'SM : MA = 1 : 3, SN : NB = 5 : 3.');
+build(tetra,[40,39],'След на боковой грани',[['CB',1/3],['CS',2/3],['SA',.38]],'MNKL',[
+  side('NK','SAC'),side('MN','SBC'),trace('BS','SAB'),cut('AB','L','SAB'),side('LM','ABC')],
+  'CM : MB = 1 : 2, CN : NS = 2 : 1.');
+build(box,[-35,-28],'Срез у вершины A',[['AB',.6],['AD',.67],['AE',.57]],'MNK',[
+  side('MN','ABCD'),side('MK','ABFE'),side('KN','ADHE')]);
+build(box,[40,28],'Два основания',[['AB',.33],['CD',.28],['GH',.28]],'MNKL',[
+  side('MN','ABCD'),side('NK','CDHG'),rule('ABCD','EFGH'),
+  par('K','MN','EFGH','EF','L',parallelWhy),side('LM','ABFE')],'NK ∥ CC₁.');
+build(box,[-35,28],'Боковые грани',[['AE',1/3],['BF',2/3],['CG',.75]],'MNKL',[
+  side('MN','ABFE'),side('NK','BCGF'),rule('ABFE','CDHG'),
+  par('K','MN','CDHG','DH','L',parallelWhy),side('LM','ADHE')],'AM : MA₁ = 1 : 2, BN : NB₁ = 2 : 1, CK : KC₁ = 3 : 1.');
+build(box,[140,28],'Две пары параллельных граней',[['AB',.75],['CD',.75],['DH',.5]],'MNKLP',[
+  side('MN','ABCD'),side('NK','CDHG'),
+  ask('Какое направление уже известно на грани ABB₁A₁?', ['Параллельно MN','Параллельно NK','Параллельно MK'],1,
+  'Найди грань, противоположную ABB₁A₁. Какая сторона сечения уже проведена на ней?',
+  'Плоскости ABB₁A₁ и DCC₁D₁ параллельны. Сторона на грани ABB₁A₁ параллельна NK.'),
+  par('M','NK','ABFE','EF','P',parallelWhy),par('P','MN','EFGH','EH','L','Основания параллельны.'),side('KL','ADHE')],
+  'AM : MB = 3 : 1, DN : NC = 1 : 3, K — середина DD₁.');
+build(box,[140,28],'След и параллельные прямые',[['BC',.5],['CD',.5],['DH',.5]],'MNKLPQ',[
+  side('MN','ABCD'),side('NK','CDHG'),
+  trace('AD','ADHE'),cut('EH','L','ADHE'),
+  ask('Как получить следующую сторону в верхнем основании?',
+     ['Через L параллельно NK','Через L параллельно KL','Через L параллельно MN'],2,
+     'На нижнем основании уже есть сторона сечения. Посмотри, как она расположена.',
+     'Верхнее и нижнее основания параллельны. Через L пройдёт прямая, параллельная MN.'),
+  par('L','MN','EFGH','EF','P','Основания параллельны.'),par('P','NK','ABFE','BF','Q',parallelWhy),side('QM','BCGF')],
+  'Все три точки — середины рёбер.');
+const css=`
+.sections .sc-wrap{background:#fbfdff;border:1px solid var(--line);border-radius:16px;padding:4px 4px 10px;color:#15364f}
+.sections .sc-plot{display:block;width:100%;height:auto;font-family:Arial,sans-serif;user-select:none;touch-action:manipulation}
+.sections .sc-row{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px}
+.sections .sc-row button.btn{font:600 16px/1.15 Arial,sans-serif;padding:6px 8px;min-width:35px;min-height:35px;width:auto;color:#23405c;border:1px solid #ccdae7;background:#fff;cursor:pointer}
+.sections .sc-row button.btn[data-sc=reset]{font-size:13px}
+.sections .sc-row button.btn[data-sc=up],.sections .sc-row button.btn[data-sc=down]{font-size:19px}
+.sections .sc-choose{text-align:center;font-weight:600;margin:10px 0 6px;font-size:14px}
+.sections .sc-row button.selected,.sections .sc-row button:hover{background:#dcecfb;border-color:#4785bb}
+.sections .sc-row button.selected{background:#fff0c2;border-color:#e2a225}
+.sections .sc-plot [data-sp]:hover circle:first-child{fill:#ffc94d}
+`;
+register({id:'sections',title:'Сечения многогранников',tasks,css});
+})();
+// Учебный билет А. Условия и пометки соответствуют trainers/college-exam/.
+(() => {
+'use strict';
+const ticket = [
+  [7, "Определение логарифма", "log<sub>27</sub>(81)", "", [
+    ["3", "В какую степень нужно возвести 3, чтобы получить 27?", "Умножай тройки, пока не получишь 27. Сосчитай множители.", "27 = 3<sup>3</sup>.", "27 = 3<sup>□</sup>"],
+    ["4", "Чему равен показатель степени числа 3 в записи числа 81?", "Вырази 81 через 27 и ещё один множитель 3.", "81 = 3<sup>4</sup>.", "81 = 3<sup>□</sup>"],
+    ["4/3", "Пусть логарифм равен x. Чему равен x? Запиши ответ обыкновенной дробью.", "В равенстве (3³)<sup>x</sup> = 3⁴ умножь показатели слева. Получится 3x = 4.", "3x = 4, поэтому log<sub>27</sub>(81) = <span class=\"frac\"><span>4</span><span>3</span></span>.", "27<sup>x</sup> = 81 ⇔ (3³)<sup>x</sup> = 3⁴"],
+  ]],
+  [8, "Свойства логарифмов", "log<sub>2</sub>(12) − log<sub>2</sub>(15) + log<sub>2</sub>(20)", "", [
+    ["240", "Объедини слагаемые с положительным знаком. Какой аргумент получится?", "Сумма двух логарифмов с одинаковым основанием равна логарифму произведения. Перемножь 12 и 20.", "log₂ 12 + log₂ 20 = log₂ (12 · 20) = log₂ 240.", "log₂ 12 + log₂ 20 = log₂ □"],
+    ["16", "Вычти оставшийся логарифм. Чему равен новый аргумент?", "При вычитании логарифмов с одинаковым основанием раздели первый аргумент на второй.", "log₂ 240 − log₂ 15 = log₂ 16, так как 240 : 15 = 16.", "log₂ 240 − log₂ 15 = log₂ □"],
+    ["4", "Какой показатель нужен, чтобы получить 16?", "Умножай двойки, пока не получишь 16. Сосчитай множители.", "2<sup>4</sup> = 16, значит ответ 4.", "2<sup>□</sup> = 16"],
+  ]],
+  [9, "Основное логарифмическое тождество", "16<sup><span class=\"frac\"><span>1</span><span>2</span></span> · log<sub>4</sub>(10)</sup>", "модель", [
+    ["2", "У логарифма основание 4. В какую степень нужно возвести 4, чтобы получить 16?", "Подбери число одинаковых множителей 4 в произведении, равном 16.", "16 = 4<sup>2</sup>.", "16 = 4<sup>□</sup>"],
+    ["1", "Какой коэффициент останется перед логарифмом в показателе степени с основанием 4?", "При возведении степени в степень показатели перемножают. Учти и дробь, стоящую перед логарифмом.", "Показатели перемножаются. Получаем 2 · <span class=\"frac\"><span>1</span><span>2</span></span> = 1. В показателе остаётся один логарифм.", "(4²)<sup><span class=\"frac\"><span>1</span><span>2</span></span> · log₄ 10</sup> = 4<sup>□ · log₄ 10</sup>"],
+    [["a<sup>log<sub>a</sub>b</sup> = b", "log<sub>a</sub>(uv) = log<sub>a</sub>u + log<sub>a</sub>v", "log<sub>a</sub>(u<sup>m</sup>) = m · log<sub>a</sub>u"], "Какая формула позволяет сразу вычислить эту степень?", "Сравни основание степени и основание логарифма в показателе.", "При a &gt; 0, a ≠ 1 и b &gt; 0 верно тождество a<sup>log<sub>a</sub>b</sup> = b.", "4<sup>log₄ 10</sup>"],
+    ["10", "Какое число получается после применения этого тождества?", "Совпадающие основания уже учтены. Найди число под знаком логарифма.", "Можно извлечь √16 сразу. Получится 4<sup>log₄ 10</sup> = 10.", "4<sup>log₄ 10</sup> = □"],
+  ]],
+  [10, "Иррациональные уравнения", "<span class=\"radical\">√<span>2x + 3</span></span> = x", "", [
+    ["0", "Правая часть равна квадратному корню. Какова её нижняя граница?", "Может ли арифметический квадратный корень быть отрицательным?", "x ≥ 0. При этом 2x + 3 положительно.", "x ≥ □"],
+    ["-2; -3", "Возведи обе части в квадрат и перенеси всё влево так, чтобы при x² стояла единица. Введи B и C.", "Вычти из x² всю сумму 2x + 3. Раскрой скобки с минусом.", "x² − 2x − 3 = 0.", "x² + Bx + C = 0"],
+    ["16", "Вычисли дискриминант квадратного уравнения.", "Вычитаем произведение с отрицательным множителем. Проверь знак этого слагаемого.", "D = (−2)² − 4 · 1 · (−3) = 16.", "(−2)² − 4 · 1 · (−3) = □"],
+    ["4", "Найди квадратный корень из дискриминанта.", "Подбери неотрицательное число, квадрат которого равен D.", "<span class=\"radical\">√<span>16</span></span> = 4.", "<span class=\"radical\">√<span>16</span></span> = □"],
+    ["-1; 3", "Вычисли оба корня квадратного уравнения.", "В числителе формулы стоит −B, поэтому начни с 2. Во втором корне поменяй знак перед √D.", "Корни квадратного уравнения равны −1 и 3.", "x₁,₂ = <span class=\"frac\"><span>2 ± 4</span><span>2</span></span>"],
+    ["3", "Какой из корней подходит исходному уравнению?", "Для каждого корня проверь ограничение x ≥ 0. Подставь оставшееся число в исходное уравнение.", "√(2 · 3 + 3) = √9 = 3. При x = −1 получаем 1 ≠ −1.", "x = □"],
+  ]],
+  [11, "Показательные уравнения", "9<sup>x + 2</sup> = 27", "модель", [
+    ["2", "Какой показатель нужен для записи 9 в виде степени числа 3?", "Раздели 9 на 3. Сколько троек входит в произведение?", "9 = 3<sup>2</sup>.", "9 = 3<sup>□</sup>"],
+    ["3", "Какой показатель нужен для записи 27 в виде степени числа 3?", "Число 27 в три раза больше 9. Как изменится показатель?", "27 = 3<sup>3</sup>.", "27 = 3<sup>□</sup>"],
+    ["2; 4", "Приравняй показатели и раскрой скобки слева. Введи коэффициент при x и свободный член.", "При возведении степени в степень показатели перемножаются. Умножь на 2 каждое слагаемое в скобках.", "Основания обеих степеней равны 3. Из 2(x + 2) = 3 получаем 2x + 4 = 3.", "(3²)<sup>x + 2</sup> = 3³ ⇒ □x + □ = 3"],
+    ["-1", "Перенеси свободный член вправо. Найди правую часть.", "Вычти 4 из обеих частей. Сохрани порядок чисел в разности справа.", "Вычитаем 4 из обеих частей. Получаем 2x = 3 − 4 = −1.", "2x + 4 = 3 ⇒ 2x = □"],
+    ["-1/2", "Раздели обе части уравнения на 2. Найди x.", "В числителе запиши правую часть, в знаменателе — коэффициент при x. Сохрани минус.", "x = −<span class=\"frac\"><span>1</span><span>2</span></span>. Проверим подстановкой. Показатель x + 2 равен <span class=\"frac\"><span>3</span><span>2</span></span>, поэтому 9<sup><span class=\"frac\"><span>3</span><span>2</span></span></sup> = 3<sup>3</sup> = 27.", "2x = −1  ⇒  x = □"],
+  ]],
+  [12, "Показательные неравенства", "8<sup>5x − 1</sup> &gt; 16<sup>3x + 2</sup>", "", [
+    ["3", "Какая степень числа 2 равна 8? Введи показатель.", "Умножай двойки до получения 8. Сосчитай множители.", "8 = 2<sup>3</sup>.", "8 = 2<sup>□</sup>"],
+    ["4", "Какая степень числа 2 равна 16? Введи показатель.", "Число 16 вдвое больше восьми. Увеличь предыдущий показатель на единицу.", "16 = 2<sup>4</sup>.", "16 = 2<sup>□</sup>"],
+    [["&gt;", "&lt;", "=", "≥"], "Какой знак поставишь между показателями?", "У обеих степеней одинаковое основание. Сравни 2 и 1 и вспомни, как меняются степени двойки при увеличении показателя.", "Показательная функция с основанием 2 возрастает, поэтому 3(5x − 1) &gt; 4(3x + 2).", "3(5x − 1) □ 4(3x + 2)"],
+    ["15; -3", "Раскрой скобки в левом показателе. Введи A и B.", "Умножь на 3 оба слагаемых. У свободного члена был знак минус.", "3(5x − 1) = 15x − 3.", "3(5x − 1) = Ax + B"],
+    ["12; 8", "Раскрой скобки в правом показателе. Введи C и D.", "Умножь и 3x, и 2 на показатель степени, которой заменили 16.", "4(3x + 2) = 12x + 8.", "4(3x + 2) = Cx + D"],
+    ["3; 11", "Собери члены с x слева, числа справа. Введи p и q для px &gt; q.", "Вычти из обеих частей 12x и прибавь к ним 3.", "15x − 3 &gt; 12x + 8 ⇔ 3x &gt; 11.", "15x − 3 &gt; 12x + 8"],
+    ["11/3", "Найди граничную точку. Запиши ответ обыкновенной дробью.", "Раздели обе части на 3. Делитель положительный, поэтому знак сравнения сохраняется.", "x &gt; <span class=\"frac\"><span>11</span><span>3</span></span>.", "3x &gt; 11 ⇒ x &gt; □"],
+    ["(11/3;+∞)", "Запиши множество решений интервалом.", "Выбери луч справа от границы. Подумай, разрешено ли равенство.", "x &gt; <span class=\"frac\"><span>11</span><span>3</span></span>; x ∈ (<span class=\"frac\"><span>11</span><span>3</span></span>;+∞).", "x &gt; <span class=\"frac\"><span>11</span><span>3</span></span>"],
+  ]],
+  [13, "Логарифмические уравнения", "log<sub>6</sub>(2x − 1) = 2", "", [
+    ["1/2", "Найди нижнюю границу области допустимых значений x.", "Прибавь 1 к обеим частям, затем раздели на 2.", "2x − 1 &gt; 0 ⇒ x &gt; <span class=\"frac\"><span>1</span><span>2</span></span>.", "2x − 1 &gt; 0 ⇒ x &gt; □"],
+    ["36", "Чему должен быть равен аргумент?", "Вспомни, в какую степень надо возвести основание 6, если логарифм равен 2.", "2x − 1 = 6<sup>2</sup> = 36.", "2x − 1 = □"],
+    ["37", "Перенеси свободный член вправо. Какое число получится в правой части?", "Прибавь 1 к обеим частям равенства.", "2x = 37.", "2x − 1 = 36"],
+    ["37/2", "Раздели обе части на 2 и проверь ОДЗ.", "Раздели 37 на 2. Подставь ответ в 2x − 1 и проверь, получится ли 36.", "x = <span class=\"frac\"><span>37</span><span>2</span></span>; аргумент равен 36 &gt; 0.", "2x = 37"],
+  ]],
+  [14, "Логарифмические неравенства", "log<sub><span class=\"frac\"><span>1</span><span>4</span></span></sub>(2x − 3) ≥ −2", "", [
+    ["3/2", "Найди нижнюю границу области допустимых значений x.", "Прибавь к обеим частям 3 и раздели на 2. Аргумент должен быть строго положительным.", "2x − 3 &gt; 0 ⇒ x &gt; <span class=\"frac\"><span>3</span><span>2</span></span>.", "2x − 3 &gt; 0 ⇒ x &gt; □"],
+    ["16", "Вычисли (<span class=\"frac\"><span>1</span><span>4</span></span>)<sup>−2</sup>.", "Сначала переверни дробь, затем возведи полученное число в квадрат.", "(<span class=\"frac\"><span>1</span><span>4</span></span>)<sup>−2</sup> = 16.", "(<span class=\"frac\"><span>1</span><span>4</span></span>)<sup>−2</sup> = □"],
+    [["≤", "≥", "&lt;", "&gt;"], "Какой знак поставишь при сравнении аргументов?", "При основании между 0 и 1 большему значению логарифма соответствует меньший аргумент. Проверь, можно ли оставить равенство.", "Функция убывает, поэтому 2x − 3 ≤ 16.", "2x − 3 □ 16"],
+    ["19", "Перенеси свободный член вправо. Найди правую часть линейного неравенства.", "Избавься от −3 слева. Прибавь 3 к обеим частям.", "2x ≤ 19.", "2x − 3 ≤ 16"],
+    ["19/2", "Раздели обе части на 2. Найди верхнюю границу x.", "Раздели 19 на 2. Делитель положительный, знак сравнения сохраняется.", "2x − 3 ≤ 16 ⇒ x ≤ <span class=\"frac\"><span>19</span><span>2</span></span>.", "x ≤ □"],
+    ["(3/2;19/2]", "Найди пересечение ОДЗ и множества решений линейного неравенства. Запиши промежуток.", "Равенство при нижней границе обнуляет аргумент. На верхней границе проверь знак исходного сравнения.", "x ∈ (<span class=\"frac\"><span>3</span><span>2</span></span>;<span class=\"frac\"><span>19</span><span>2</span></span>].", "x &gt; <span class=\"frac\"><span>3</span><span>2</span></span>; x ≤ <span class=\"frac\"><span>19</span><span>2</span></span>"],
+  ]],
+  [15, "Область определения корня", "y = <span class=\"radical\">√<span>4x − 6</span></span>", "", [
+    ["0", "Подкоренное выражение 4x − 6 должно быть не меньше какого числа?", "Квадратный корень определён при неотрицательном подкоренном выражении.", "4x − 6 ≥ 0.", "4x − 6 ≥ □"],
+    ["6", "Перенеси свободный член вправо.", "Чтобы слева осталось только 4x, прибавь к обеим частям 6.", "4x ≥ 6.", "4x ≥ □"],
+    ["3/2", "Раздели правую часть на коэффициент 4. Найди границу области определения.", "Раздели 6 на 4 и сократи дробь. При делении на 4 направление неравенства сохраняется.", "4x ≥ 6 ⇔ x ≥ <span class=\"frac\"><span>3</span><span>2</span></span>.", "4x ≥ 6 ⇒ x ≥ □"],
+    ["[3/2;+∞)", "Запиши область определения функции в виде числового промежутка.", "Подставь граничную точку. Убедись, что корень из нуля определён.", "D(y) = [<span class=\"frac\"><span>3</span><span>2</span></span>;+∞).", "x ≥ <span class=\"frac\"><span>3</span><span>2</span></span>"],
+  ]],
+  [16, "Область определения логарифма", "y = log<sub>3</sub>(x<sup>2</sup> − 9)", "", [
+    ["0", "Аргумент логарифма x² − 9 должен быть строго больше какого числа?", "Логарифм определён только при положительном аргументе.", "x² − 9 &gt; 0.", "x² − 9 &gt; □"],
+    ["3", "Найди положительный корень уравнения x² = 9.", "Какое положительное число при возведении в квадрат даст 9?", "Положительный корень равен 3, так как 3² = 9.", "<span class=\"radical\">√<span>9</span></span> = □"],
+    ["-3; 3", "При каких x аргумент равен нулю? Запиши числа в порядке возрастания.", "Уравнение x² = a при a &gt; 0 имеет два противоположных корня.", "x² − 9 = (x − 3)(x + 3); нули −3 и 3.", "x² − 9 = 0"],
+    ["-9", "Вычисли значение аргумента между корнями при x = 0.", "У нуля квадрат равен нулю. Из него ещё надо вычесть 9.", "0² − 9 = −9.", "0² − 9 = □"],
+    ["(−∞;−3)∪(3;+∞)", "Запиши объединение двух промежутков, где аргумент положителен.", "Между корнями знак минус. За каждым из двух простых корней он меняется. Проверь, разрешён ли ноль под знаком логарифма.", "D(y) = (−∞;−3)∪(3;+∞); нули не включены.", "x² − 9 &gt; 0"],
+  ]],
+  [17, "Координаты вектора", "Найди координаты вектора AC, если A(2; 1; 3), C(−2; 1; 5).", "", [
+    ["-4", "Найди координату x вектора AC.", "Вычти из координаты x точки C координату x точки A. Смотри на первые числа в скобках.", "x<sub>AC</sub> = −2 − (2) = −4.", "−2 − (2) = □"],
+    ["0", "Найди координату y вектора AC.", "Вычти из координаты y точки C координату y точки A. Смотри на вторые числа в скобках.", "y<sub>AC</sub> = 1 − (1) = 0.", "1 − (1) = □"],
+    ["2", "Найди координату z вектора AC.", "Вычти из координаты z точки C координату z точки A. Смотри на третьи числа в скобках.", "z<sub>AC</sub> = 5 − (3) = 2.", "5 − (3) = □"],
+    ["-4; 0; 2", "Запиши все три координаты вектора AC в порядке x, y, z.", "Сначала запиши разность первых координат, затем вторых и третьих. Нулевую координату пропускать нельзя.", "AC = (−4; 0; 2).", "AC = (□; □; □)"],
+  ]],
+  [18, "Длина отрезка в пространстве", "Найди длину отрезка AC, если A(4; −5; 2), C(2; −2; 1).", "адаптация", [
+    ["-2", "Найди координату x вектора AC.", "Вычти из координаты x точки C координату x точки A. Смотри на первые числа в скобках.", "x<sub>AC</sub> = 2 − (4) = −2.", "2 − (4) = □"],
+    ["3", "Найди координату y вектора AC.", "Вычти из координаты y точки C координату y точки A. Вычитание отрицательного числа заменяй прибавлением противоположного.", "−2 − (−5) = −2 + 5 = 3.", "−2 − (−5) = □"],
+    ["-1", "Найди координату z вектора AC.", "Вычти из координаты z точки C координату z точки A. Смотри на третьи числа в скобках.", "z<sub>AC</sub> = 1 − (2) = −1.", "1 − (2) = □"],
+    ["4", "Возведи в квадрат координату x вектора AC.", "Умножь координату на саму себя. Квадрат числа всегда неотрицателен.", "(−2)² = 4.", "(−2)² = □"],
+    ["9", "Возведи в квадрат координату y вектора AC.", "Умножь координату на саму себя. Квадрат числа всегда неотрицателен.", "(3)² = 9.", "(3)² = □"],
+    ["1", "Возведи в квадрат координату z вектора AC.", "Умножь координату на саму себя. Квадрат числа всегда неотрицателен.", "(−1)² = 1.", "(−1)² = □"],
+    ["14", "Сложи квадраты трёх координат.", "Сложи квадраты, найденные на трёх предыдущих шагах. Корень извлечём позже.", "(−2)² + (3)² + (−1)² = 14.", "4 + 9 + 1 = □"],
+    ["sqrt(14)", "Ты нашёл квадрат длины. Запиши точную длину AC.", "Извлеки корень из найденного квадрата длины. Сохрани точное значение без округления.", "Длина положительна, поэтому AC = <span class=\"radical\">√<span>14</span></span>. В числе 14 нет квадратных делителей больше единицы.", "AC² = 14  ⇒  AC = □"],
+  ]],
+  [19, "Система двух уравнений", "<span class=\"system\"><span>3x − 7y = 32</span><span>x + 5y = −4</span></span>", "", [
+    ["15; -12", "Умножь второе уравнение x + 5y = −4 на 3. Введи коэффициент при y и правую часть.", "Умножь 5 и −4 на 3, сохрани знаки обоих чисел.", "3x + 15y = −12.", "3 · (x + 5y) = 3 · (−4)"],
+    ["-22", "Вычти коэффициенты при y в первом уравнении и преобразованном втором.", "Коэффициент при y в первом уравнении отрицательный. Вычти из него 15.", "−7 − (15) = −22.", "−7 − (15) = □"],
+    ["44", "Вычти правые части в том же порядке.", "Вычесть отрицательное число означает прибавить противоположное.", "32 − (−12) = 44.", "32 − (−12) = □"],
+    ["-2", "Реши полученное линейное уравнение относительно y.", "Раздели 44 на −22. Проверь знак частного.", "−22y = 44 ⇒ y = −2.", "−22y = 44"],
+    ["6", "Подставь y = −2 во второе исходное уравнение. Найди x.", "Вычисли 5 · (−2) и вычти полученное число из −4.", "x = −4 − (5) · (−2) = 6.", "x + 5 · (−2) = −4"],
+    ["6; -2", "Запиши решение системы в порядке x, y.", "Во втором уравнении проверь сумму x + 5y. Она должна равняться −4.", "(x; y) = (6; −2). Проверка даёт 18 + 14 = 32 и 6 − 10 = −4.", "(x; y) = (□; □)"],
+  ]],
+  [20, "Проценты и практическая задача", "Ручка стоит 40 рублей. Какое наибольшее число таких ручек можно купить на 900 рублей после повышения цены на 10%?", "", [
+    ["2/5", "Сколько рублей составляет 1 % от первоначальной цены?", "Раздели 40 рублей на 100. Ответ запиши в рублях.", "<span class=\"frac\"><span>40</span><span>100</span></span> = <span class=\"frac\"><span>2</span><span>5</span></span> руб.", "1 % от 40 руб. = □ руб."],
+    ["4", "На сколько рублей выросла цена после повышения на 10 %?", "Один процент составляет 0,40 руб. Узнай, сколько составят десять таких частей.", "40 · <span class=\"frac\"><span>10</span><span>100</span></span> = 4 руб.", "<span class=\"frac\"><span>2</span><span>5</span></span> · 10 = □"],
+    ["44", "Прибавь повышение к первоначальной цене. Найди новую цену одной ручки.", "Цена увеличилась, поэтому складываем.", "40 + 4 = 44 руб.", "40 + 4 = □"],
+    ["20", "Раздели 900 на 44 с остатком. Найди целое частное.", "Подбери наибольшее целое число, произведение которого на 44 не превышает 900.", "900 = 44 · 20 + 20.", "900 : 44"],
+    ["20", "Какое наибольшее число ручек можно купить на 900 рублей?", "Сравни остаток от деления с ценой одной ручки. Хватит ли ещё на одну?", "Останется 20 руб. На ещё одну ручку этого мало. Можно купить 20 ручек.", "900 = 44 · 20 + 20"],
+  ]],
+  [21, "Показательное уравнение с общим множителем", "3<sup>x + 3</sup> + 3<sup>x</sup> = 84", "", [
+    ["27", "Разложи 3<sup>x + 3</sup> на произведение 3<sup>x</sup> и числовой степени. Вычисли 3<sup>3</sup>.", "В сумме показателей отдели слагаемое 3. Сколько получится, если перемножить три тройки?", "3<sup>x + 3</sup> = 3<sup>x</sup> · 27.", "3<sup>3</sup> = □"],
+    ["28", "Вынеси 3<sup>x</sup> за скобки. Вычисли множитель в скобках.", "Раздели каждое слагаемое на 3<sup>x</sup>. Какой коэффициент останется от второго слагаемого?", "3<sup>x</sup>(27 + 1) = 84, значит 28 · 3<sup>x</sup> = 84.", "3<sup>x</sup> · □ = 84"],
+    ["3", "Раздели обе части на 28. Найди значение 3<sup>x</sup>.", "Раздели 84 на числовой множитель перед степенью.", "3<sup>x</sup> = <span class=\"frac\"><span>84</span><span>28</span></span> = 3.", "28 · 3<sup>x</sup> = 84"],
+    ["1", "Какой показатель x нужен?", "Какая степень числа 3 равна самому числу 3?", "3<sup>x</sup> = 3<sup>1</sup> ⇒ x = 1.", "3<sup>x</sup> = 3"],
+  ]],
+  [22, "Логарифмическое неравенство с заменой", "log<sup>2</sup><sub>0,5</sub> x − log<sub>0,5</sub>(x) − 2 ≤ 0", "", [
+    ["0", "Аргумент логарифма x должен быть строго больше какого числа?", "Логарифм существует только при положительном аргументе.", "x &gt; 0.", "x &gt; □"],
+    ["-1; -2", "Сделай замену t = log<sub>0,5</sub>(x). Найди коэффициенты B и C в t² + Bt + C ≤ 0.", "Перед вторым логарифмом стоит минус без числа. Какой коэффициент он обозначает? Свободный член перенеси в ответ без изменений.", "После замены имеем t² − t − 2 ≤ 0.", "t² + Bt + C ≤ 0"],
+    ["9", "Вычисли дискриминант квадратного трёхчлена.", "D = B² − 4AC, A = 1.", "D = (−1)² − 4 · 1 · (−2) = 9.", "(−1)² − 4 · 1 · (−2) = □"],
+    ["-1; 2", "Найди оба корня уравнения t² − t − 2 = 0.", "В числителе формулы −B ± √D. Здесь B = −1, D = 9. Знаменатель равен 2.", "t₁ = −1, t₂ = 2.", "t₁,₂ = <span class=\"frac\"><span>1 ± √9</span><span>2</span></span>"],
+    [["−1 ≤ t ≤ 2", "t ≤ −1 или t ≥ 2", "−1 &lt; t &lt; 2"], "Для каких t выполняется t² − t − 2 ≤ 0?", "Подставь t = 0. Полученная точка лежит между корнями. Реши также, подходят ли сами корни.", "Между корнями трёхчлен отрицателен, на концах равен нулю. Поэтому −1 ≤ t ≤ 2.", "t₁ = −1; t₂ = 2"],
+    ["1/4", "Вернись к x. Вычисли меньшую границу.", "В равенстве x = (0,5)<sup>t</sup> основание меньше 1. Для меньшего x используй больший из показателей.", "(0,5)<sup>2</sup> = <span class=\"frac\"><span>1</span><span>4</span></span>.", "−1 ≤ log<sub>0,5</sub>(x) ≤ 2"],
+    ["2", "Вычисли верхнюю границу x.", "Подставь меньший показатель. Степень −1 даёт число, обратное основанию.", "(0,5)<sup>−1</sup> = 2.", "(0,5)<sup>−1</sup> = □"],
+    ["[1/4;2]", "Запиши окончательный ответ для x в виде числового промежутка.", "Сравнение нестрогое. Проверь обе граничные точки по условию x &gt; 0.", "x ∈ [<span class=\"frac\"><span>1</span><span>4</span></span>;2].", ""],
+  ]],
+  [23, "Система трёх уравнений", "<span class=\"system\"><span>3x + 2y − 4z = 8</span><span>2x + 4y − 5z = 11</span><span>4x − 3y + 2z = 1</span></span>", "", [
+    ["8", "Исключи x с помощью действия 3 · II − 2 · I. Найди коэффициент при y.", "Из утроенного коэффициента 4 вычти удвоенный коэффициент 2.", "3 · (4) − 2 · (2) = 8.", "3 · (4) − 2 · (2) = □"],
+    ["-7", "Исключи x с помощью действия 3 · II − 2 · I. Найди коэффициент при z.", "Из утроенного коэффициента −5 вычти удвоенный коэффициент −4. Не потеряй второй минус.", "3 · (−5) − 2 · (−4) = −7.", "3 · (−5) − 2 · (−4) = □"],
+    ["17", "Исключи x с помощью действия 3 · II − 2 · I. Найди правую часть.", "Умножь 11 на 3 и вычти удвоенное значение 8.", "3 · (11) − 2 · (8) = 17.", "3 · (11) − 2 · (8) = □"],
+    ["-17", "Исключи x с помощью действия 3 · III − 4 · I. Найди коэффициент при y.", "Коэффициент при y в третьей строке отрицателен. Из его утроенного значения вычти 4 · 2.", "3 · (−3) − 4 · (2) = −17.", "3 · (−3) − 4 · (2) = □"],
+    ["22", "Исключи x с помощью действия 3 · III − 4 · I. Найди коэффициент при z.", "Из 3 · 2 вычти произведение 4 · (−4). Вычитание отрицательного числа даёт прибавление.", "3 · (2) − 4 · (−4) = 22.", "3 · (2) − 4 · (−4) = □"],
+    ["-29", "Исключи x с помощью действия 3 · III − 4 · I. Найди правую часть.", "Правая часть третьей строки равна 1. Утрой её и вычти 4 · 8.", "3 · (1) − 4 · (8) = −29.", "3 · (1) − 4 · (8) = □"],
+    ["57", "Получены IV и V. Сложи 17 · IV и 8 · V, чтобы исключить y. Найди коэффициент при z.", "Сложи 17 · (−7) и 8 · 22. Коэффициенты при y сокращаются.", "17 · (−7) + 8 · 22 = −119 + 176 = 57.", "IV. 8y − 7z = 17<br>V. −17y + 22z = −29"],
+    ["57", "Вычисли правую часть после исключения y.", "Правую часть IV умножь на 17, а правую часть V на 8. Сложи результаты.", "289 − 232 = 57. Значит, 57z = 57.", "17 · 17 + 8 · (−29) = □"],
+    ["1", "Реши уравнение относительно z.", "Раздели обе части на 57.", "z = <span class=\"frac\"><span>57</span><span>57</span></span> = 1.", "57z = 57"],
+    ["3", "Подставь z = 1 в уравнение IV. Найди y.", "Прибавь к обеим частям 7 и раздели на коэффициент при y.", "8y = 17 + 7 = 24. Тогда y = 3.", "8y − 7 · (1) = 17"],
+    ["2", "Подставь y = 3 и z = 1 в первое исходное уравнение. Найди x.", "Вычисли 2 · 3 − 4 · 1. Затем вычти полученное число из 8 и раздели на 3.", "3x + 2 = 8 ⇒ 3x = 6 ⇒ x = 2.", "3x + 2 · (3) − 4 · (1) = 8"],
+    ["2; 3; 1", "Запиши решение системы в порядке x, y, z.", "Записывай x, y и z в привычном порядке, хотя нашли мы их в обратном.", "(x; y; z) = (2; 3; 1). При подстановке три левые части равны соответственно 8, 11 и 1.", "(x; y; z) = (□; □; □)"],
+  ]],
+  [24, "Косинус угла между векторами", "Найди косинус угла между векторами AB и AC, если A(2; −2; 3), B(1; −1; 2), C(4; −4; 5).", "адаптация", [
+    ["-1", "Найди координату x вектора AB.", "Вычти из координаты x точки B координату x точки A. Смотри на первые числа в скобках.", "x<sub>AB</sub> = 1 − (2) = −1.", "1 − (2) = □"],
+    ["1", "Найди координату y вектора AB.", "Вычти из координаты y точки B координату y точки A. Вычитание отрицательного числа заменяй прибавлением противоположного.", "y<sub>AB</sub> = −1 − (−2) = 1.", "−1 − (−2) = □"],
+    ["-1", "Найди координату z вектора AB.", "Вычти из координаты z точки B координату z точки A. Смотри на третьи числа в скобках.", "z<sub>AB</sub> = 2 − (3) = −1.", "2 − (3) = □"],
+    ["2", "Найди координату x вектора AC.", "Вычти из координаты x точки C координату x точки A. Смотри на первые числа в скобках.", "x<sub>AC</sub> = 4 − (2) = 2.", "4 − (2) = □"],
+    ["-2", "Найди координату y вектора AC.", "Вычти из координаты y точки C координату y точки A. Вычитание отрицательного числа заменяй прибавлением противоположного.", "y<sub>AC</sub> = −4 − (−2) = −2.", "−4 − (−2) = □"],
+    ["2", "Найди координату z вектора AC.", "Вычти из координаты z точки C координату z точки A. Смотри на третьи числа в скобках.", "z<sub>AC</sub> = 5 − (3) = 2.", "5 − (3) = □"],
+    ["-2", "Для скалярного произведения перемножь x-координаты векторов AB и AC.", "Перемножь соответствующие координаты с учётом знаков.", "(−1) · (2) = −2.", "(−1) · (2) = □"],
+    ["-2", "Для скалярного произведения перемножь y-координаты векторов AB и AC.", "Перемножь соответствующие координаты с учётом знаков.", "(1) · (−2) = −2.", "(1) · (−2) = □"],
+    ["-2", "Для скалярного произведения перемножь z-координаты векторов AB и AC.", "Перемножь соответствующие координаты с учётом знаков.", "(−1) · (2) = −2.", "(−1) · (2) = □"],
+    ["-6", "Сложи три произведения. Найди скалярное произведение AB · AC.", "Все три слагаемых отрицательны. Сложи их модули и поставь перед суммой минус.", "(−1)·(2) + (1)·(−2) + (−1)·(2) = −6.", "(−2) + (−2) + (−2) = □"],
+    ["3", "Найди квадрат длины вектора AB. Сложи квадраты его координат.", "У вектора AB три координаты с одинаковыми модулями. Квадрат каждой положителен.", "|AB|² = 3.", "(−1)² + (1)² + (−1)² = □"],
+    ["12", "Найди квадрат длины вектора AC. Сложи квадраты его координат.", "У вектора AC все координаты равны 2 или −2. Найди сумму их квадратов.", "|AC|² = 12.", "(2)² + (−2)² + (2)² = □"],
+    ["6", "Найди произведение длин |AB| · |AC|.", "Квадраты длин равны 3 и 12. Перемножь их и извлеки квадратный корень.", "<span class=\"radical\">√<span>3</span></span> · <span class=\"radical\">√<span>12</span></span> = <span class=\"radical\">√<span>36</span></span> = 6.", "√3 · √12 = □"],
+    ["-1", "Раздели скалярное произведение на произведение длин. Найди косинус угла.", "Раздели −6 на 6. Проверь знак, сравнив направления векторов.", "cos α = <span class=\"frac\"><span>−6</span><span>6</span></span> = −1. Вектор AC получают умножением вектора AB на −2. Значит, векторы противоположно направлены, а угол между ними равен 180°.", "cos α = <span class=\"frac\"><span>−6</span><span>6</span></span> = □"],
+  ]],
+];
+// Exact rational arithmetic. The decimal comma is distinct from the tuple separator.
+function clean(raw) {
+  return String(raw).toLowerCase().trim().replace(/[−–—]/g,'-').replace(/⁄/g,'/').replace(/,/g,'.');
+}
+function rational(raw) {
+  const str=clean(raw).replace(/\s*\/\s*/g,'/');
+  if(str.length>80)return null;
+  const r=/^([+-]?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*)\.(\d+)|(\d+))$/.exec(str);
+  if(!r)return null;
+  const d=BigInt(r[4]||r[6]||('1'+'0'.repeat((r[8]||'').length)));
+  if(d===0n||r[4]&&BigInt(r[3])>=d)return null;
+  const p=BigInt(r[2]||0)*d+BigInt(r[3]||r[5]||r[9]||((r[7]||'0')+r[8]));
+  return [r[1]==='-'?-p:p,d];
+}
+function equal(a,b) {
+  const p=rational(a), q=rational(b);
+  return !!(p&&q&&p[0]*q[1]===q[0]*p[1]);
+}
+function interval(v,a,hint) {
+  const right=a.split('∪');
+  const input=clean(v).replace(/(?:infinity|inf|бесконечность|оо|oo)/g,'∞')
+    .replace(/^([xх]\s*∈|[dд]\([xyху]\)\s*=)\s*/,'').split(/∪|u|⋃/);
+  if(input.length!==right.length)return right.length===2?'Укажи оба промежутка и поставь ∪ между ними.':'Нужен один промежуток со скобками.';
+  function parse(value) {
+    const s=clean(value);
+    if(!/^[[(]/.test(s)||!/[\])]$/.test(s))return null;
+    const ends=s.slice(1,-1).split(';').map(e=>e.trim().replace(/^\+?∞$/,'∞'));
+    if(ends.length!==2||ends.some(e=>!['∞','-∞'].includes(e)&&!rational(e)))return null;
+    return {ends,br:[s[0],s.at(-1)]};
+  }
+  const parsed=input.map(parse),expected=right.map(parse);
+  if(parsed.some(i=>!i))return 'Запиши две границы через точку с запятой и поставь скобки. Для бесконечности используй ∞ или inf.';
+  for(const x of parsed) {
+    const j=expected.findIndex(y=>x.ends.every((e,i)=>e===y.ends[i]||equal(e,y.ends[i])));
+    if(j<0)return 'Проверь порядок границ и направление промежутка. '+hint;
+    const r=expected.splice(j,1)[0];
+    if(x.br[0]!==r.br[0]||x.br[1]!==r.br[1]){
+      const side=x.br[0]!==r.br[0]?0:1;
+      if(x.ends[side].includes('∞'))return 'Бесконечность не входит в числовой промежуток. Поставь рядом с ней круглую скобку.';
+      return 'Проверь, входит ли '+(side?'правая':'левая')+' граница в ответ. '+hint;
+    }
+  }
+  return true;
+}
+function entry(n,i,[answer,q,hint,ok,work]) {
+  if(Array.isArray(answer)){
+    const opts=answer.slice(),a=opts.shift();
+    opts.splice((n+i)%answer.length,0,a);
+    return {a,q,hint,ok,work,opts,check(v){
+      if(v===a)return true;
+      if(n===9)return 'Здесь логарифм целиком стоит в показателе степени. Ищи такую же запись в формуле.';
+      if(n===12)return v==='='||v==='≥'?'Сравнение строгое, поэтому равенство не подходит.':'Сравни 2³ и 2⁴. В какую сторону меняется значение при увеличении показателя?';
+      if(n===14)return v==='≥'?'При основании ¼ проверь убывание. Сравни логарифмы чисел 1 и 4.':'Исходное неравенство допускает равенство. Сохрани его, когда будешь сравнивать аргументы.';
+      return v.startsWith('t')?'Проверь t = 0. Должно ли это число входить в ответ?':'В корнях значение трёхчлена равно нулю. Допускает ли знак ≤ равенство?';
+    }};
+  }
+  const a=answer,base={a,q,hint,ok,work};
+  if(a.includes(';')&&/^[[(]/.test(a))return {...base,interval:true,
+    q:q+'<div class="note">Между границами поставь точку с запятой.</div>',
+    check:v=>interval(v,a,hint)};
+  if(a==='sqrt(14)')return {...base,
+    q:q+'<div class="note">Для корня используй знак √ или запись sqrt(…).</div>',
+    check:v=>/^\+?(?:sqrt|√|корень)\s*(?:14|\(\s*14\s*\))$/.test(clean(v))||'Нужна точная длина. '+hint};
+  const nums=a.split('; ');
+  const unordered=n===10&&i===4||n===22&&i===3;
+  if(nums.length>1)base.q+='<div class="note">Введи '+(nums.length===2?'два':'три')+' числа через точку с запятой.</div>';
+  return {...base,check(v){
+    let val=clean(v);
+    if(nums.length>1&&val.startsWith('(')&&val.endsWith(')'))val=val.slice(1,-1);
+    const parts=val.split(';').map(t=>t.trim());
+    if(parts.length!==nums.length)return nums.length===1?'Для этого шага нужно одно число. '+hint:'Проверь количество чисел. Раздели их точкой с запятой.';
+    if(parts.some(p=>!rational(p)))return 'Введи целое число, десятичную или обыкновенную дробь с ненулевым знаменателем. Для дробной черты используй /.';
+    const matches=(u,idx)=>equal(u,nums[idx]);
+    if(parts.every(matches)||(unordered&&parts.slice().reverse().every(matches)))return true;
+    if(n===11&&i===2&&equal(parts[0],'2')&&equal(parts[1],'2'))return 'Коэффициент при x верный. Осталось умножить на 2 второе слагаемое в скобках.';
+    if(n===18&&i===1&&equal(parts[0],'-7'))return 'Из −2 вычитается отрицательная координата. Замени −(−5) на +5.';
+    if(n===21&&i===1&&equal(parts[0],'27'))return 'После вынесения общей степени осталось два слагаемых. Чему равна степень, делённая сама на себя?';
+    if(n===22&&i===5&&equal(parts[0],'2'))return 'Ты нашёл большее значение x. Для меньшего значения возьми другой конец промежутка для t.';
+    if(n===7&&i===2&&equal(parts[0],'3/4'))return 'Проверь, какой показатель умножается на x. Из 3x = 4 вырази x.';
+    if(n===10&&i===5&&equal(parts[0],'-1'))return 'При x = −1 левая часть положительна, а правая отрицательна. Проверь второй корень.';
+    if(n===14&&i===1&&equal(parts[0],'1/16'))return 'Ты возвёл дробь в положительную степень. Перед возведением в квадрат обрати её.';
+    if(n===20&&i===4&&equal(parts[0],'21'))return 'Проверь, сколько стоят 21 ручка по 44 рубля. Сравни стоимость с 900 рублями.';
+    if(nums.length>1&&!unordered){
+      const j=parts.findIndex((p,k)=>!matches(p,k));
+      return 'Проверь '+['первое','второе','третье'][j]+' число. '+hint;
+    }
+    if(nums.length===1&&equal(parts[0],a.startsWith('-')?a.slice(1):'-'+a))return 'Проверь знак числа. '+hint;
+    return hint;
+  }};
+}
+const groups=['№ 7–9 · Свойства логарифмов','№ 10–14 · Уравнения и неравенства','№ 15–16 · Область определения','№ 17–20 · Векторы, система и проценты','№ 21–24 · Вторая часть'];
+const tasks=ticket.map(([n,name,condition,note,rows])=>{
+  const group=groups[n<=9?0:n<=14?1:n<=16?2:n<=20?3:4];
+  const steps=rows.map((row,i)=>entry(n,i,row));
+  const title='№ '+n+' · '+name;
+  const intro='<div class="ce-label">Билет А · № '+n+(note==='модель'?' · Учебная модель':note?' · Адаптация':'')+'</div><div class="'+([17,18,20,24].includes(n)?'ce-text':'ce-problem')+'">'+condition+'</div>';
+  return {group,title,intro,steps,view(s){
+    const nDone=s.k+Number(s.done);
+    const prev=steps.slice(Math.max(0,nDone-2),nDone);
+    const current=steps[s.k];
+    return '<div class="ce-calc">'+prev.map(p=>'<div class="ce-past">'+p.ok+'</div>').join('')+
+      (s.done?'':current.work?'<div class="ce-work">'+current.work+'</div>':'')+'</div>';
+  }};
+});
+const css=`
+.college .ce-label{color:var(--muted);font-size:14px;font-weight:600;margin-bottom:5px}
+.college .ce-problem,.college .ce-work{font-family:Cambria,Georgia,serif;font-size:clamp(20px,3vw,26px);line-height:1.5;overflow-wrap:anywhere}
+.college .ce-text{font-size:18px;line-height:1.45;font-weight:500}
+.college .ce-calc{width:100%;text-align:center;line-height:1.55;overflow-wrap:anywhere}
+.college .ce-past{padding:7px 0;font-size:16px;color:var(--muted)}
+.college .ce-past+.ce-work{margin-top:7px;border-top:1px solid var(--line);padding-top:14px}
+.college .ce-work{color:var(--teal)}
+.college .frac{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;text-align:center;line-height:1.12;white-space:nowrap;padding:0 .08em}
+.college .frac>span{padding:0 .1em}
+.college .frac>span:first-child{border-bottom:1px solid currentColor;padding-bottom:.08em}
+.college .radical>span{border-top:1px solid currentColor}
+.college .system{display:inline-grid;grid-template-columns:auto 1fr;align-items:center;vertical-align:middle;text-align:left;line-height:1.35}
+.college .system:before{content:"{";font-size:2.35em;line-height:1;grid-column:1;grid-row:1/3}
+.college .system:has(>span:nth-child(3)):before{grid-row:1/4;font-size:3.6em}
+.college .system>span{grid-column:2}
+.college .ce-problem sup:has(.frac){vertical-align:.75em}
+.college .ce-problem sub:has(.frac){vertical-align:-.6em}
+.college .ce-work sup:has(.frac){vertical-align:.75em}
+.college .ce-problem sub,.college .ce-problem sup,.college .ce-work sup{font-size:.72em}
+@media(max-width:400px){.college .ce-problem{font-size:18px}.college .ce-work{font-size:20px}.college .ce-past{font-size:15px}}
+`;
+register({id:'college',title:'Степени и логарифмы',tasks,css});
+})();
+// Сначала вычисляем координаты, затем строим график по отмеченным точкам.
+(() => {
+  const unit=units.get('college');
+  if(!unit)return;
+  const prep=[];
+  const fmt=v=>String(v).replace('-','−').replace('.',',');
+  const fraction='<span class="frac"><span>1</span><span>2</span></span>';
+  const option=(q,a,opts,hint,ok,err)=>({q,a,opts,hint,ok,err});
+  for(const inverse of [false,true])for(const dec of [false,true]){
+    const base=dec?0.5:2,short=dec?'0,5':'2';
+    const name=inverse?'log<sub>'+short+'</sub> x':(dec?'('+fraction+')':'2')+'<sup>x</sup>';
+    const pairs=[-2,-1,0,1,2].map(t=>inverse?[base**t,t]:[t,base**t]).sort((a,b)=>a[0]-b[0]);
+    const steps=pairs.map(([x,y])=>{
+      const question=inverse?'В какую степень нужно возвести '+short+', чтобы получить '+fmt(x)+'?':'Вычисли значение функции при x = '+fmt(x)+'.';
+      const hint=inverse?(x===1?'Начни с равенства a⁰ = 1.':x<1?'Запиши число '+fmt(x)+' как дробь с числителем 1. Сравни её с основанием.':'Используй степени двойки. Если основание равно 0,5, переход к двойке меняет знак показателя.'):
+        x<0?'Замени основание обратным числом и возьми противоположный показатель.':x===0?'Вспомни, чему равна нулевая степень ненулевого числа.':x===1?'Вспомни, чему равна первая степень любого числа.':'Умножь '+short+' на себя.';
+      const power=(dec?'(0,5)':'2')+'<sup>'+fmt(inverse?y:x)+'</sup> = '+fmt(inverse?x:y);
+      return {q:question,a:fmt(y),hint,ok:power+'. Отмечаем точку ('+fmt(x)+'; '+fmt(y)+').',check:v=>{
+        const a=v.trim().replace(/−/g,'-').replace(',','.');
+        if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*[+-]?\d+)?$/.test(a))return 'Введи число или дробь, например 1/2.';
+        const [p,d=1]=a.split('/').map(Number),n=p/d;
+        if(!d||!Number.isFinite(n))return 'Проверь знаменатель дроби.';
+        if(n===y)return true;
+        if(inverse&&n===-y)return 'Проверь знак показателя. При переходе от 2 к 0,5 знак меняется.';
+        if(!inverse&&n<=0)return 'Значение показательной функции положительно и при отрицательном показателе.';
+        return inverse?'Проверь подстановкой. Возведи '+short+' в записанную тобой степень и сравни с '+fmt(x)+'.':hint;
+      }};
+    });
+    steps.push(option('Прочитай график слева направо. Как меняется функция?',dec?'Убывает':'Возрастает',['Возрастает','Убывает','Постоянна'],
+      'Сравни высоту двух точек. Перейди от меньшего значения x к большему.',
+      'Основание '+short+(dec?' меньше единицы и положительно. Функция убывает.':' больше единицы. Функция возрастает.'),
+      'Выбери две точки с разными абсциссами. Какая из них расположена выше?'));
+    const opts=['Все действительные числа','Только положительные числа','Все неотрицательные числа'];
+    steps.push(option('Назови область определения функции.',opts[+inverse],opts,
+       inverse?'Какое ограничение накладывает знак логарифма на его аргумент?':'Подставь отрицательное число, затем ноль. Можно ли вычислить обе степени?',
+       inverse?'Аргумент логарифма положителен. Поэтому x > 0.':'Степень с положительным основанием определена при любом действительном x.',
+       inverse?'Логарифма нуля в действительных числах нет.':'Степень двойки с отрицательным показателем тоже существует.'));
+    steps.push(option('Какие значения может принимать y?',opts[+!inverse],opts,
+       inverse?'Любое ли действительное число может быть показателем положительного основания?':'Может ли график пересечь ось Ox?',
+       inverse?'Любое действительное число t получим при x = '+(dec?'(0,5)':'2')+'<sup>t</sup>.':'Значения положительны. График приближается к оси Ox, но не пересекает её.',
+       inverse?'Посмотри на знаки найденных значений y и проверь точку (1; 0).':'Ноль нельзя получить возведением положительного числа в степень.'));
+    steps.push(option('Какую прямую график имеет своей асимптотой?',inverse?'x = 0':'y = 0',['y = 0','x = 0','y = 1'],
+      'К какой из осей приближается ветвь графика, не пересекая её?',
+      inverse?'Ось Oy задаётся уравнением x = 0. При приближении x к нулю справа модуль логарифма неограниченно растёт.':'Ось Ox задаётся уравнением y = 0. Функция принимает сколь угодно малые положительные значения.',
+      'Вспомни уравнения осей. На оси Ox равна нулю ордината, на оси Oy — абсцисса.'));
+    prep.push({group:inverse?'Графики логарифмов':'Показательные функции',title:inverse?(dec?'y = log₁⁄₂ x':'y = log₂ x'):dec?'y = (½)ˣ':'y = 2ˣ',intro:'Построй график функции y = '+name+' и опиши её свойства.',steps,
+      view:s=>{
+        const done=Math.min(5,s.k+Number(s.done)),X=v=>146+39*v,Y=v=>188-39*v;
+        let grid='',points='',line='';
+        for(let i=-3;i<=4;i++){
+          grid+='<path d="M'+X(i)+' 14V290 M15 '+Y(i)+'H332" stroke="#dce6ee"/>';
+          if(i!==0&&i>=-2)grid+='<text x="'+X(i)+'" y="205" text-anchor="middle">'+fmt(i)+'</text><text x="135" y="'+(Y(i)+4)+'" text-anchor="end">'+fmt(i)+'</text>';
+        }
+        for(let i=0;i<=430;i++){
+          const t=-6+i/50,x=inverse?2**t:t*(dec?-1:1),y=inverse?t*(dec?-1:1):2**t;
+          line+=(i?'L':'M')+X(x).toFixed(2)+' '+Y(y).toFixed(2);
+        }
+        if(done===5)points='<path d="'+line+'" stroke="#087c71" stroke-width="2.6" fill="none"/>';
+        for(const [x,y] of pairs.slice(0,done))points+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="4.6" fill="#225bb2" stroke="white" stroke-width="1.6"/>';
+        const col=(v,i)=>'<span class="'+(i===done?'cgCurrent':'')+'">'+v+'</span>';
+        return '<div class="cgTable"><b>x</b>'+pairs.map(([x],i)=>col(fmt(x),i)).join('')+'<b>y</b>'+pairs.map(([x,y],i)=>col(i<done?fmt(y):i===done?'?':'·',i)).join('')+
+          '</div><svg class="cgPlot" viewBox="0 0 350 305" role="img" aria-label="Координатная плоскость. Построено точек — '+done+'"><defs><clipPath id="cgClip"><rect x="15" y="14" width="317" height="276"/></clipPath></defs><g clip-path="url(#cgClip)">'+grid+'</g><path d="M15 188H334l-6 -4m6 4l-6 4 M146 290V10l-4 6m4 -6l4 6" fill="none" stroke="#425977" stroke-width="1.5"/><text x="131" y="205">0</text><text x="338" y="182">x</text><text x="157" y="14">y</text><g clip-path="url(#cgClip)">'+points+'</g></svg>';
+      }});
+  }
+  unit.tasks.unshift(...prep);
+  unit.title='Колледж · графики и учебный билет А';
+  unit.css+='.college .cgTable{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f3f8fc;font-size:clamp(13px,2vw,17px)}.college .cgTable>*{padding:6px 0}.college .cgTable b{color:var(--teal)}.college .cgCurrent{background:#ffefbe;font-weight:bold}.college .cgPlot{display:block;width:100%;max-width:390px;margin:6px auto 0;font:14px system-ui;fill:var(--ink)}';
+})();
+const $=id=>document.getElementById(id);
+const tabs={pyth:'Теорема Пифагора',quad:'Неполные уравнения',sections:'Сечения',college:'Колледж'};
+const embedded=window.parent!==window;
+document.body.classList.toggle('embedded',embedded);
+const storageKey='mathexam.step-lab.v1';
+const query=new URLSearchParams(location.search);
+const copy=x=>JSON.parse(JSON.stringify(x));
+const button=(where,title,fn,cls='',id='')=>{
+ const el=document.createElement('button');
+ el.type='button';el.className=cls;el.textContent=title;el.onclick=fn;
+ if(id)el.id=id;
+ $(where).appendChild(el);return el;
+};
+for(const [id,unit] of units){
+ const style=document.createElement('style');style.textContent=unit.css;document.head.appendChild(style);
+ button('tabs',tabs[id],()=>{if(state.unit!==id)select(id,0,true)},'','tab-'+id);
+}
+const clean=(unit,i=0,k=0,x={})=>({unit,i,k,x,done:false,hint:false,err:false,draft:'',pick:-1,history:false});
+const task=s=>units.get(s.unit).tasks[s.i],step=s=>task(s).steps[s.k];
+const bounded=(i,n)=>Number.isInteger(i)&&i>=0&&i<n;
+const validText=v=>typeof v==='string'&&v.length<=360&&!/[<>\u0000]/.test(v);
+const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+function validateState(s){
+ if(!record(s)||!units.has(s.unit)||!bounded(s.i,units.get(s.unit).tasks.length)||!bounded(s.k,task(s).steps.length))return false;
+ if(Object.keys(s).sort().join(',')!=='done,draft,err,hint,history,i,k,pick,unit,x')return false;
+ if(!record(s.x)||![s.done,s.hint,s.err,s.history].every(v=>typeof v==='boolean')||s.done&&s.err||!validText(s.draft))return false;
+ for(const [key,v] of Object.entries(s.x)){
+   if(s.unit==='sections'&&((key==='sc'&&typeof v==='string'&&/^(?:[0-9]{1,2}[/][A-Z])?$/.test(v))||(['el','yaw'].includes(key)&&Number.isInteger(v)&&Math.abs(v)<=360)))continue;
+   if(s.unit==='pyth'&&key==='tbl'&&typeof v==='boolean')continue;
+   return false;
+ }
+ const q=step(s);
+ if(q.opts){if(s.draft!==''||!(s.pick===-1||bounded(s.pick,q.opts.length)))return false}
+ else if(s.pick!==-1)return false;
+ if(s.done||s.err){
+   if(q.opts&&s.pick===-1)return false;
+   try{if((grade(q,s)===true)!==s.done)return false}catch{return false}
+ }
+ return true;
+}
+const normal=v=>String(v).trim().replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/,/g,'.').toLowerCase();
+function grade(q,s){
+ const v=q.opts?q.opts[s.pick]:s.draft;
+ if(q.check)return q.check(v,s);
+ return normal(v)===normal(q.a)||q.err||q.hint;
+}
+let bridge=null,mem={finished:{},resume:{}},state;
+if(!embedded)try{
+ const saved=JSON.parse(localStorage.getItem(storageKey));
+ if(record(saved)&&record(saved.finished)&&record(saved.resume))mem=saved;
+}catch{}
+function getState(){return copy(state)}
+function applyState(s){
+ if(!validateState(s))throw Error('Неверное состояние занятия');
+ const moved=state.unit!==s.unit||state.i!==s.i;
+ state=copy(s);draw();
+ if(moved)window.scrollTo(0,0);
+ reveal();
+}
+function save(){
+ if(embedded){bridge?.notifyStateChanged();return}
+ mem.resume[state.unit]=getState();mem.last=state.unit;
+ if(state.done&&state.k+1===task(state).steps.length)mem.finished[state.unit+'-'+state.i]=true;
+ try{localStorage.setItem(storageKey,JSON.stringify(mem))}catch{}
+}
+function change(patch){state.x={...state.x,...patch};paint()}
+function answer(v){
+ if(state.done)return;
+ const q=step(state);
+ if(q.opts){state.pick=q.opts.indexOf(v);if(state.pick<0)return}
+ else state.draft=safe(v);
+ state.done=grade(q,state)===true;state.err=!state.done;
+ if(state.done)state.hint=false;
+ paint();reveal();
+}
+function safe(v){return String(v).slice(0,360).replace(/</g,'＜').replace(/>/g,'＞').replace(/\u0000/g,'')}
+function select(id,i,restore=false){
+ const r=mem.resume[id];
+ state=restore&&!embedded&&validateState(r)&&r.unit===id?copy(r):clean(id,i);
+ paint();window.scrollTo(0,0);if(embedded)requestAnimationFrame(reveal)
+}
+function advance(){
+ if(!state.done)return;
+ const {unit,i,k,x}=state;
+ if(k+1<task(state).steps.length){state=clean(unit,i,k+1,x);paint();reveal()}
+ else select(unit,(i+1)%units.get(unit).tasks.length);
+}
+function paint(){save();draw()}
+function reveal(){
+ const target=$('feedback').textContent?$('buttons'):$('hint').textContent?$('hint'):($('draft')||($('entry').childElementCount?$('entry'):$('prompt')));
+ if(target.getBoundingClientRect().bottom>innerHeight-8||target.getBoundingClientRect().top<0)target.scrollIntoView({block:'nearest'});
+}
+function draw(){
+ const s=state,u=units.get(s.unit),t=task(s),q=step(s),count=s.k+Number(s.done);
+ const last=s.k===t.steps.length-1,final=last&&s.i+1===u.tasks.length;
+ const groups=[...new Set(u.tasks.map(t=>t.group))];
+ for(const id of units.keys())$('tab-'+id).setAttribute('aria-pressed',String(id===s.unit));
+ $('title').textContent=u.title;
+ $('panel').className=s.unit;
+ const finished=i=>!!mem.finished[s.unit+'-'+i];
+ $('progress').textContent=embedded?'Задание '+(s.i+1)+' из '+u.tasks.length:'Решено '+u.tasks.filter((_,i)=>finished(i)).length+' из '+u.tasks.length;
+ $('group').replaceChildren(...groups.map(g=>new Option(g,g,false,g===t.group)));
+ $('task').replaceChildren(...u.tasks.flatMap((v,i)=>v.group===t.group?[new Option((finished(i)?'✓ ':'')+(v.title.startsWith('№')?'':(i+1)+'. ')+v.title,i,false,i===s.i)]:[]));
+ $('group').onchange=e=>select(s.unit,u.tasks.findIndex(a=>a.group===e.target.value));
+ $('task').onchange=e=>select(s.unit,+e.target.value);
+ $('board').href=(location.protocol==='file:'?'https://mathexam.space':'')+'/trainers/trainer-board.html?trainer='+encodeURIComponent('step-lab.html?unit='+s.unit+'&n='+(s.i+1));
+ $('intro').innerHTML=t.intro||'';
+ $('figure').innerHTML=t.view?t.view(s):'';
+ $('workspace').classList.toggle('solo',!$('figure').innerHTML);
+ $('phase').innerHTML='Шаг '+(s.k+1)+' из '+t.steps.length+'<span class="track" aria-hidden="true">'+t.steps.map((_,i)=>'<i class="'+(i<count?'past':i===s.k?'now':'')+'"></i>').join('')+'</span>';
+ $('prompt').innerHTML=q.q;
+ $('entry').replaceChildren();$('buttons').replaceChildren();
+ if(q.opts){
+   q.opts.forEach((o,i)=>{
+     const el=button('entry','',()=>answer(o),'opt'+(s.pick===i?(s.done?' hit':' miss'):''));
+     el.innerHTML=o;el.disabled=s.done;el.dataset.index=i;
+   });
+ }else if(!q.custom){
+   const input=document.createElement(q.multiline?'textarea':'input');
+   input.id='draft';input.setAttribute('aria-labelledby','prompt');input.placeholder=q.multiline?'Запиши теорему…':'Твой ответ';
+   input.autocomplete='off';input.spellcheck=false;input.maxLength=360;input.value=s.draft;input.readOnly=s.done;
+   if(q.multiline)input.rows=4;
+   input.oninput=()=>{
+     const value=safe(input.value);
+     if(value!==input.value)input.value=value;
+     s.draft=value;s.err=false;$('feedback').replaceChildren();save()
+   };
+   input.onkeydown=e=>{if(e.key==='Enter'&&(!q.multiline||e.ctrlKey)&&!e.isComposing){e.preventDefault();s.done?advance():answer(input.value)}};
+   $('entry').append(input);
+   if(!s.done&&!q.multiline&&t.group!=='Формулировка'){
+     const keys=document.createElement('div');keys.className='keys';keys.id='keys';$('entry').append(keys);
+     const symbols=q.interval?'−/;∞∪()[]':t.group==='От слов к формуле'?'²=+−':['quad','college'].includes(s.unit)?'−√/;':'−√/';
+     for(const symbol of symbols)button('keys',symbol,()=>{if(input.value.length<360){input.setRangeText(symbol,input.selectionStart,input.selectionEnd,'end');input.oninput()}input.focus()});
+   }
+ }
+ if(t.bind)t.bind($('figure'),s,change,answer);
+ $('hint').innerHTML=s.hint?q.hint:'';
+ $('feedback').className=s.done?'good':'bad';
+ $('feedback').innerHTML=s.done?q.ok:s.err?(grade(q,s)||q.err||q.hint):'';
+ if(s.done){
+   button('buttons',final?'К первой задаче':last?'Следующая задача →':'Дальше →',advance,'primary','next');
+ }else{
+   if(!q.opts&&!q.custom)button('buttons','Проверить',()=>answer($('draft').value),'primary','check');
+   button('buttons',s.hint?'Скрыть подсказку':'Подсказка',()=>{s.hint=!s.hint;paint();reveal()},'quiet','tip');
+ }
+ $('ledger').replaceChildren();
+ if(count)button('ledger',s.history?'Свернуть решение':'Ход решения · '+count,()=>{s.history=!s.history;paint();if(s.history)$('ledger').scrollIntoView({block:'nearest'})},'','history');
+ if(s.k||s.done||s.err||s.hint||s.draft||Object.keys(s.x).length)button('ledger','Начать задачу заново',()=>select(s.unit,s.i),'','again');
+ $('ledger').hidden=!$('ledger').childElementCount;
+ if(s.history&&count){
+   const list=document.createElement('ol');
+   list.innerHTML=t.steps.slice(0,count).map(st=>'<li>'+st.ok+'</li>').join('');
+   $('ledger').append(list)
+ }
+ $('after').replaceChildren();
+ function link(text,path){
+   const a=document.createElement('a');a.href='https://mathexam.space'+path;a.textContent=text;$('after').append(a)
+ }
+ if(s.unit==='college'){
+   const n=Number(t.title.match(/^№\s*(\d+)/)?.[1]);
+   if(n)link('Ещё 20 задач к № '+n,'/trainers/college-exam/index.html?n='+n+'&p=1');
+   link('Все три варианта билета','/trainers/college-exam/index.html');
+   link('Логарифмы с нуля','/trainers/college-logarithms/');
+ }
+ if(s.unit==='pyth')link('Квадратные корни и таблица квадратов','/trainers/grade8-roots-pythagoras.html');
+}
+const requested=query.get('unit');
+const uid=units.has(requested)?requested:!embedded&&units.has(mem.last)?mem.last:'pyth';
+const num=Number(query.get('n'))-1;
+const resume=mem.resume[uid];
+state=!embedded&&(!query.has('n')||resume?.i===num)&&validateState(resume)&&resume.unit===uid?copy(resume):clean(uid,bounded(num,units.get(uid).tasks.length)?num:0);
+draw();
+if(embedded)requestAnimationFrame(reveal);
+window.StepLabBoard=Object.freeze({getState,applyState,validateState});
+if(embedded&&window.MathExamBoard&&location.protocol!=='file:'){
+ bridge=window.MathExamBoard.register({id:'step-lab',version:'1.0.0',stateSchemaVersion:1,parentOrigin:location.origin,getState,applyState});
+}
+})();
+</script>
+</body>
+</html>
