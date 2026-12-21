@@ -33,6 +33,7 @@
   </div>
   <a href="../trainers/ch4-p1-t2-proof-angle-sum.html">Почему сумма углов равна 180°?</a>
  </details>
+ <a id="grade9-course" class="catalog-lesson-link" href="/school/atanasyan9/">9 класс · Задачи и теория по главам</a>
  <a id="angle-practice" href="../../ggb/15/">Решить задачу с углом 142°</a>
  <nav id="triangle-topics" aria-label="Треугольники по классам">
   <p><strong>Треугольники в учебнике Атанасяна</strong></p>
@@ -41,7 +42,7 @@
    <a href="../atlas/pythagoras.html"><span><strong>8 класс · п. 60–61</strong><br>Теорема Пифагора и обратная теорема</span></a>
    <a href="../atlas/cosine-rule.html"><span><strong>9 класс · п. 106</strong><br>Теорема косинусов</span></a>
   </div>
-  <small id="book-number-ranges">Поиск по номеру работает для 7 класса (№ 1–461) и 8 класса (№ 462–925).</small>
+  <small id="book-number-ranges">Поиск по номеру работает для 7 класса (№ 1–461), 8 класса (№ 462–925) и 9 класса (№ 926–<span id="grade9-last-number">1431</span>, п. 84–<span id="grade9-last-point">137</span>).</small>
  </nav>
  <noscript><p>Чтобы найти задачу по номеру, включи JavaScript.</p></noscript>
 </section>
@@ -49,6 +50,101 @@
 (() => {
  // Reuse the same example in the live drawing, even if the catalog loads first.
  const entry = document.getElementById('angle-entry');
+ const grade9 = entry.querySelector('#grade9-course');
+ const lastNumber = Number(entry.querySelector('#grade9-last-number').textContent);
+ const lastPoint = Number(entry.querySelector('#grade9-last-point').textContent);
+ // Point and exercise numbers belong to different sequences in the 2023 edition.
+ const chapters = [
+   [10, 926, 997, 84, 92, 'Векторы'],
+   [11, 998, 1097, 93, 99, 'Метод координат'],
+   [12, 1098, 1166, 100, 112, 'Треугольники и скалярное произведение'],
+   [13, 1167, 1239, 113, 121, 'Длина окружности и площадь круга'],
+   [14, 1240, 1295, 122, 129, 'Движения'],
+   [15, 1296, 1367, 130, 137, 'Подобие фигур'],
+   [16, 1368, 1431, null, null, 'Задачи повышенной трудности']
+ ];
+ function lessonLink(chapter, text, id = '') {
+   const link = document.createElement('a');
+   link.href = grade9.getAttribute('href') + '?chapter=' + chapter + (id ? '#' + id : '');
+   link.className = 'catalog-lesson-link';
+   link.textContent = text;
+   return link;
+ }
+ // Keep the 7–8 course, its saved work and its offline copy independent.
+ // The engine rebuilds the catalog on return from a card. Decorate each new copy.
+ const container = document.getElementById('textbook-app');
+ function describeCourse(inventory) {
+   const ninth = Array.from(inventory.children).find(section => section.querySelector('h2')?.textContent === '9 класс');
+   if (!ninth) return;
+   const coverage = container.querySelector('.course-coverage');
+   if (coverage) {
+     coverage.textContent = coverage.textContent.replace('В учебнике 1431 номеров задач.', '7–8 классы.');
+     const note = coverage.nextElementSibling;
+     if (note?.matches('p')) note.textContent = note.textContent.replace(' Остальные материалы готовятся.', ' Задачи за 9 класс открываются отдельно.');
+   }
+   const notice = inventory.nextElementSibling;
+   if (notice?.matches('.course-note')) {
+     notice.textContent = 'Каталог ещё дополняется. Для 9 класса введи номер задачи от 926 до ' + lastNumber +
+       ' или номер пункта с буквой «п», например «п. 106».';
+   }
+   const parts = ninth.querySelectorAll('.chapter-inventory > p:first-of-type, :scope > p');
+   chapters.forEach(([chapter, start, end], index) => {
+     const row = parts[index];
+     if (!row || start > lastNumber || !row.textContent.includes(start + '–' + end)) return;
+     const status = row.querySelector('span') || row;
+     status.textContent = status.textContent.replace(' · готовится', '') + ' · ';
+     status.append(lessonLink(chapter, 'Открыть № ' + start + '–' + Math.min(end, lastNumber)));
+   });
+ }
+ new MutationObserver(records => {
+   for (const record of records) for (const node of record.addedNodes) {
+     if (node.classList?.contains('book-inventory')) describeCourse(node);
+   }
+ }).observe(container, {childList:true, subtree:true});
+
+ // The native filters update synchronously before these delegated events.
+ // Bare numbers still select the familiar 7–8 exercises, e.g. № 106.
+ function findGrade9(event) {
+   if (event.type === 'input' ? event.target.id !== 'catalog-search' : !event.target.matches('.catalog-filters select')) return;
+   container.querySelector('[data-grade9-result]')?.remove();
+   const search = document.getElementById('catalog-search');
+   const value = search.value.trim();
+   const match = /^(?:(п\.?|пункт|№)\s*)?(\d{2,4})$/iu.exec(value);
+   if (!match || document.getElementById('catalog-chapter').value) return;
+   const kind = document.getElementById('catalog-kind').value;
+   const group = document.getElementById('catalog-collection').value;
+   const theory = match[1] ? match[1] !== '№' : kind === 'theory' || group === 'theory';
+   const collection = theory ? 'theory' : 'main';
+   if ((group && group !== collection) || (kind && kind !== (theory ? 'theory' : 'exercise'))) return;
+   const number = Number(match[2]);
+   if (number > (theory ? lastPoint : lastNumber)) return;
+   const range = chapters.find(([, first, last, from, to]) => theory
+     ? from !== null && from <= number && number <= to
+     : first <= number && number <= last);
+   if (!range) return;
+   const id = 'atanasyan-7-9-' + collection + '-' + number + '-part-1';
+   const label = (theory ? 'Пункт ' : 'Задача № ') + number + ' · ' + range[5];
+   const link = lessonLink(range[0], label, id);
+   link.dataset.grade9Card = id;
+   // Keep the result beside the field, above the three filters on mobile.
+   const result = document.createElement('div');
+   result.dataset.grade9Result = '';
+   result.style.gridColumn = '1 / -1';
+   result.setAttribute('role', 'status');
+   search.after(result);
+   result.append(link);
+   container.querySelector('.catalog-results').replaceChildren();
+ }
+ container.addEventListener('input', findGrade9);
+ container.addEventListener('change', findGrade9);
+ container.addEventListener('keydown', event => {
+   if (event.target.id !== 'catalog-search' || event.key !== 'Enter' || event.isComposing) return;
+   const link = container.querySelector('[data-grade9-card]');
+   if (link) {
+     event.preventDefault();
+     link.click();
+   }
+ });
  window.addEventListener('DOMContentLoaded', () => {
    const panel = document.getElementById('me-atanasyan-entry');
    if (!panel) return;
@@ -59,9 +155,9 @@
    if (!title?.nextElementSibling || !fallback || !book || !summary) return;
    title.textContent = entry.querySelector('h2').textContent;
    title.nextElementSibling.replaceWith(entry.querySelector('p'));
-   book.after(entry.querySelector('#angle-practice'));
+   book.after(grade9, entry.querySelector('#angle-practice'));
    panel.append(entry.querySelector('#triangle-topics'));
-   book.textContent = 'Найти по номеру · 7–8 классы';
+   book.textContent = 'Найти по номеру · 7–9 классы';
    book.setAttribute('aria-describedby', 'book-number-ranges');
    book.addEventListener('click', () => {
      // The existing catalog recreates its search field when returning from a lesson.
