@@ -7722,6 +7722,11 @@
       "href": "/trainers/college-logarithms/index.html"
     },
     {
+      "title": "Проценты и пропорции · от шоколадки до задач Виленкина",
+      "group": "Виленкин · 6 класс · задачи учебника",
+      "href": "/trainers/vilenkin6-percent/index.html?lesson=chocolate"
+    },
+    {
       "title": "Проценты · 8 задач из курса Виленкина · 6 класс",
       "group": "Виленкин · 6 класс · задачи учебника",
       "href": "/trainers/vilenkin6-percent/index.html"
@@ -8035,6 +8040,26 @@
       "title": "Виленкин · 5 класс · п. 35 · Общий знаменатель",
       "group": "Школа · математика · 5 класс",
       "href": "/trainers/vilenkin5-35.html"
+    },
+    {
+      "title": "Теорема Пифагора · Построения, формулировка и таблица квадратов",
+      "group": "Геометрия / 8 класс",
+      "href": "/trainers/lesson-lab.html?unit=pyth"
+    },
+    {
+      "title": "Неполные квадратные уравнения · Два типа",
+      "group": "Алгебра / 8 класс",
+      "href": "/trainers/lesson-lab.html?unit=quad"
+    },
+    {
+      "title": "Построение сечений параллелепипеда и тетраэдра",
+      "group": "Стереометрия",
+      "href": "/trainers/lesson-lab.html?unit=sections"
+    },
+    {
+      "title": "Показательная функция и логарифмы · От графика к билету",
+      "group": "Колледж / математика",
+      "href": "/trainers/lesson-lab.html?unit=college"
     }
   ]
 }

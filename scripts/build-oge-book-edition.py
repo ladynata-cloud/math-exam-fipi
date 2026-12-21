@@ -136,6 +136,7 @@ WORKSHOP_BOUNDARIES = (
     "<!-- school-home:hero-start -->", "<!-- school-home:hero-end -->",
 )
 PUBLIC_SCHOOL_HOME_ASSETS = {
+    "assets/book-continue.js",
     "assets/home-topic-picker.css",
     "assets/home-topic-picker.js",
     "assets/school-discovery-carousel.css",
@@ -240,8 +241,19 @@ PUBLIC_HOME_DELTA_20261218 = (
 )
 
 
+# The public bookmark must never run inside a fixed edition. Only the exact
+# home from 832ca08c may lose this line, restoring the complete #1160 input.
+PUBLIC_BOOK_CONTINUE = '<script defer src="/assets/book-continue.js"></script>\n'
+PUBLIC_BOOK_CONTINUE_HOME_SHA = "97cd22861498fa05f0fbc202e95334f8663318b2902d351b42e84b0134443c98"
+PUBLIC_PRACTICE_HOME_SHA = "ad4eda53008dde7709a493a8885a710e0517c1f294f834fa4e6a6ccad1cfaed0"
+
+
 def restore_geometry_home(text):
     error = "Public school journey changed; review the public home additions"
+    if "book-continue" in text:
+        if text.count(PUBLIC_BOOK_CONTINUE) != 1:
+            raise ValueError(error)
+        text = text.replace(PUBLIC_BOOK_CONTINUE, "", 1)
     if PUBLIC_PRACTICE_LINK in text:
         navigation = '      <a href="/novinki/">Новинки</a>\n      <a href="/praktika/">Практикум</a>\n'
         if text.count(navigation) != 1:
@@ -311,7 +323,8 @@ def strip_public_topic_picker(text):
 # checks have reported any malformed workshop or picker.
 PUBLIC_DECEMBER_HOMES = {
     "acc513aa6bf17a5345901c7501fbec0cc717868137ddb6e2d6b252215e12c7dd",  # 57e11bae
-    "ad4eda53008dde7709a493a8885a710e0517c1f294f834fa4e6a6ccad1cfaed0",  # #1160
+    PUBLIC_PRACTICE_HOME_SHA,  # #1160
+    PUBLIC_BOOK_CONTINUE_HOME_SHA,
 }
 
 
@@ -319,6 +332,10 @@ def strip_public_school_home(text):
     raw = text
     current_picker = PUBLIC_PICKER_ASSETS in text
     text = remove_school_journey(text)
+    if "book-continue" in raw and (
+            sha(raw.encode()) != PUBLIC_BOOK_CONTINUE_HOME_SHA or
+            sha(raw.replace(PUBLIC_BOOK_CONTINUE, "", 1).encode()) != PUBLIC_PRACTICE_HOME_SHA):
+        raise ValueError("Public school journey changed; unreviewed bookmark or previous home")
     if (current_picker and ('href="/novinki/"' in raw or 'id="jan-ege-2027"' in raw)
             and sha(raw.encode()) not in PUBLIC_DECEMBER_HOMES):
         raise ValueError("Public school journey changed; unreviewed December home")

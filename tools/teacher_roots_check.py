@@ -210,12 +210,42 @@ def check(variants):
                     raise AssertionError((variant['name'], kind, number, task['q'])) from exc
 
 
+def check_marks(text, tasks, teacher, number):
+    """Validate the actual grading, time and difficulty on a single variant."""
+    assert number in (1, 2, 3, 4)
+    points = [t['points'] for t in tasks]
+    short = len(points) == 4
+    assert points == ([2]*4 if short else [2, 2, 2, 2, 3, 3]), (number, points)
+    level = 'Стандартный' if number <= 2 else 'Повышенный'
+    assert level + ' уровень' in text, (number, level)
+    duration = '15–20' if short else '40–45' if number <= 2 else '50–55'
+    assert re.findall(r'\d+–\d+ минут', text) == [duration + ' минут'], (number, duration)
+    assert 'Максимум' not in text and 'Всего' not in text
+    expected = '8 баллов' if short else '11 баллов и 3 отдельно'
+    assert [s.strip() for s in text.splitlines() if 'баллов' in s] == [expected], (number, expected)
+    assert [int(n) for n in re.findall(r'(?m)^([0-9]+) балла(?:\.|$)', text)] == points, number
+    if not short:
+        assert sum(points[:-1]) == 11 and points[-1] == 3
+        assert tasks[-1]['q'].startswith('Дополнительно, вне отметки.')
+        assert tasks[-1]['rubric'].startswith('Вне отметки.')
+        if teacher:
+            assert '№1–5определяютотметку.№6оценитеотдельно.' in ''.join(text.split())
+            assert text.count('3 балла. Вне отметки.') == 1
+        else:
+            assert text.count('Дополнительно, вне отметки.') == 1
+    if teacher:
+        scale = ('7–8 / «5» 6 / «4» 4–5 / «3» 0–3 / «2»' if short else
+                 '10–11 / «5» 8–9 / «4» 6–7 / «3» 0–5 / «2»')
+        assert ' '.join(text.split()).endswith(f'Отметки {scale} {expected}'), number
+    else:
+        assert 'Отметки' not in text and '«5»' not in text
+
+
 def check_page(page, tasks, teacher, number):
     """Read every visible glyph and count the vector radical and fraction bars."""
     import unicodedata
     text = page.get_text()
-    assert ('Стандартный' if number <= 2 else 'Повышенный') in text
-    assert ('Всего ' if teacher else 'Максимум ') + str(sum(t['points'] for t in tasks)) + ' баллов' in text
+    check_marks(text, tasks, teacher, number)
     def compact(s):
         return ''.join(unicodedata.normalize('NFKC', s).split())
     written = compact(text)
@@ -224,8 +254,10 @@ def check_page(page, tasks, teacher, number):
     assert text.count('√') == tex.count(r'\sqrt')
     # Short horizontal rules inside the exercises only, excluding the form
     # fields at the top, the full-width separators, and the bottom marks.
+    # On advanced papers the first radical bar starts at y = 174.6 bp,
+    # immediately below the date rule at 167.5 bp.
     bars = [d['rect'] for d in page.get_drawings() if d['rect'].height < .01
-            and 175 < d['rect'].y0 < 786 and 2 < d['rect'].width < 250]
+            and 170 < d['rect'].y0 < 786 and 2 < d['rect'].width < 250]
     assert len(bars) == tex.count(r'\sqrt') + tex.count(r'\frac'), (number, len(bars))
     symbols = {'sqrt':'√', 'frac':'', 'cdot':'⋅', 'pm':'±', 'ne':'≠',
                'le':'≤', 'ge':'≥', 'in':'∈', 'qquad':'', '{':'{', '}':'}'}

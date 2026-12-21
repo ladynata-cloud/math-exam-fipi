@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<meta name="description" content="$description">
+<link rel="canonical" href="$canonical">
+<meta property="og:type" content="website">
+<meta property="og:title" content="$title">
+<meta property="og:description" content="$description">
+<meta property="og:url" content="$canonical">
+<meta property="og:locale" content="ru_RU">
+<link rel="stylesheet" href="/assets/geometry-study/study.css">
+<script defer src="/assets/geometry-study/study.js"></script>
+$navigator
+</head>
+<body data-book="$book">
+<a class="skip" href="#contents">К списку тем</a>
+<nav class="top" aria-label="Сайт">
+ <a class="brand" href="https://mathexam.space/" target="_self" data-mathexam-home-link aria-label="На главную MathExam">MathExam</a>
+ <a href="/courses/#plane">Все курсы</a>
+ <a href="../index.html">Атлас уроков</a>
+</nav>
+<main>
+ <header class="intro">
+  <div>
+   <p class="kicker">Геометрия &nbsp; / &nbsp; 7–9 классы</p>
+   <h1>$name<span>Практика по темам</span></h1>
+   <p class="lead">$lead</p>
+   <div class="actions">
+    <a class="button primary" id="continue" href="#contents">Выбрать тему <span aria-hidden="true">↓</span></a>
+    <a href="#$first" id="start">С первого урока →</a>
+   </div>
+  </div>
+  $diagram
+ </header>
+ <section class="finder" id="contents" aria-labelledby="heading">
+  <div class="section-head">
+   <h2 id="heading">Темы и задания</h2>
+   <div hidden id="record"><progress value="0" max="$count" aria-label="Решено вопросов"></progress><span></span></div>
+  </div>
+  <p class="scope">$scope</p>
+  <form hidden id="filters" role="search">
+   <div class="tabs" role="group" aria-label="Класс">
+    <button type="button" value="all" aria-pressed="true">Все</button>
+    <button type="button" value="7" aria-pressed="false">7 класс</button>
+    <button type="button" value="8" aria-pressed="false">8 класс</button>
+    <button type="button" value="9" aria-pressed="false">9 класс</button>
+   </div>
+   <select id="term" aria-label="Полугодие"><option value="all">Весь год</option><option value="1">Первое полугодие</option><option value="2">Второе полугодие</option></select>
+$line
+   <div class="query">
+    <label for="lookup">$label</label>
+    <div><input type="search" id="lookup" placeholder="$placeholder" maxlength="90" autocomplete="off" aria-describedby="matches"><button class="primary" type="submit">Найти</button></div>
+   </div>
+  </form>
+  <div class="summary-line"><p id="matches" role="status"></p><button type="button" id="reset" hidden>Сбросить фильтры</button></div>
+  <p id="warning" role="alert" hidden></p>
+  <noscript>Все темы и решения открываются ниже. Для поиска, ввода и сохранения ответов включи JavaScript.</noscript>
+ </section>
+$problems
+ <div id="topics">$sections</div>
+ <footer><h2>О материалах</h2>
+  <p>$edition</p>
+  <p>Примеры и короткие задания составлены для MathExam. Деление на полугодия — один из способов пройти курс. $note</p>
+  <p>Ответы на короткие задания сохраняются отдельно от работ в атласе, только в этом браузере. Письменные доказательства в уроках проверяет учитель.</p>
+  <nav aria-label="Другие материалы"><a href="../index.html">Все уроки с чертежами</a> $more <a href="#contents">К выбору темы ↑</a></nav>
+ </footer>
+</main>
+</body>
+</html>

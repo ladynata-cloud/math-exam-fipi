@@ -406,6 +406,7 @@ class GeneratorTests(unittest.TestCase):
         for asset in builder.PUBLIC_SCHOOL_HOME_ASSETS:
             self.assertNotIn(edition.prefix + asset, output)
         page = output[edition.prefix + "index.html"]
+        self.assertNotIn(b"book-continue", page)
         self.assertNotIn(b"learning-journey", page)
         self.assertNotIn(b"school-journey-home", page)
         self.assertNotIn(b"school-discovery", page)
@@ -444,14 +445,33 @@ class GeneratorTests(unittest.TestCase):
                     ValueError, "Public school journey"):
                 builder.strip_public_school_home(broken)
 
-    def test_latest_public_home_restores_the_reviewed_geometry_home(self):
+    def test_public_bookmark_requires_exact_input_and_position(self):
         raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        loader = '<script defer src="/assets/book-continue.js"></script>\n'
+        self.assertEqual(raw.count(loader), 1)
+        previous = raw.replace(loader, "", 1)
+        for changed in (
+            raw.replace(loader, loader * 2, 1),
+            raw.replace(loader, loader.replace("defer", "async"), 1),
+            raw.replace(loader, loader.replace(".js", ".js?v=other"), 1),
+            previous.replace("</head>", loader + "</head>", 1),
+            raw.replace(builder.PUBLIC_PRACTICE_LINK, "", 1),
+            raw + "<!-- unreviewed content outside the bookmark -->",
+        ):
+            with self.subTest(), self.assertRaisesRegex(ValueError, "Public school journey"):
+                builder.strip_public_school_home(changed)
+
+    def test_latest_public_home_restores_the_reviewed_geometry_home(self):
+        latest = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(hashlib.sha256(latest.encode()).hexdigest(),
+                         "97cd22861498fa05f0fbc202e95334f8663318b2902d351b42e84b0134443c98")
+        raw = latest.replace(builder.PUBLIC_BOOK_CONTINUE, "", 1)
         self.assertEqual(hashlib.sha256(raw.encode()).hexdigest(),
                          "ad4eda53008dde7709a493a8885a710e0517c1f294f834fa4e6a6ccad1cfaed0")
         main = raw.replace(builder.PUBLIC_PRACTICE_LINK, "", 1)
         self.assertEqual(hashlib.sha256(main.encode()).hexdigest(),
                          "acc513aa6bf17a5345901c7501fbec0cc717868137ddb6e2d6b252215e12c7dd")
-        for current in (raw, main):
+        for current in (latest, raw, main):
             restored = builder.restore_geometry_home(current)
             self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(),
                              "9508e854c1c3bb74077b5e236ce193c96955c5bfc1f3624d981620f12db63ee8")

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+  "baseSha": "6981d8daddd796734fd38f493d209f9837103154",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -940,10 +940,10 @@
       "placement": "before-head-close"
     },
     "geometry-course/textbook/index.html": {
-      "beforeSha256": "cc4df22a424a30926532aba717cca06f722ffa24c71900a977d25267e90ab1ba",
-      "afterSha256": "034bc0308250321b77f212517c7f32c1d7d61feeb45b099d7d72b557c162b561",
+      "beforeSha256": "3e41d13a1b917b29d4ae21ef53366f1a7f435771304a99d088f960f487b27031",
+      "afterSha256": "aafa76752d084b59c4e142a698d2adfe01322b16b243063943387b775966cef2",
       "placement": "before-head-close",
-      "sourceSha": "30a6a44d818ba543c14587aaa723e5ee5475380e"
+      "sourceSha": "5b0dfa8d2bd0c9e99fb56c37e0c9b72937cfdac0"
     },
     "geometry-course/trainers/ch1-p3-t2-fold-imprint.html": {
       "beforeSha256": "b79e90862fdcfead5543fb6bf42bd031913635f28e3896f7d4951d6004c8bc61",
@@ -1717,9 +1717,10 @@
       "placement": "before-head-close"
     },
     "geometry-merzlyak/index.html": {
-      "beforeSha256": "9230edd546339ef86aef9bb9043825acbc9bf0d67b5cf671c6192797af966f3e",
-      "afterSha256": "ac499f8b267a5542a22ece380aa9fe6f2c027d4752d8ce9fd8270db0b3478e0c",
-      "placement": "before-head-close"
+      "beforeSha256": "edb032376010447d4f85d76ad0853118bbd8d3870b969dc908ec669c613ee3ce",
+      "afterSha256": "05be17baedac9c46565e05334fc38e9b7f42d8d9e543bb25c06bb3b7d6bb2a4d",
+      "placement": "before-head-close",
+      "sourceSha": "ea72d8dd2d6391795a935543f9304abc8835b241"
     },
     "geometry-pogorelov/atlas/pogorelov-base-7-1.html": {
       "beforeSha256": "9c093b8ea3a0ee587b606e557a5d7b7e8a06c80189868a80b211f59d4f146b50",
@@ -2163,9 +2164,10 @@
       "placement": "before-head-close"
     },
     "geometry-pogorelov/index.html": {
-      "beforeSha256": "0dcc5bc607b98acab011d8188bb9a309787444f837f7f4975006b51073917e88",
-      "afterSha256": "98392bb8c41a2f1ecfd92f58613e15079b29480509b102a0ff60b1e41b30b70a",
-      "placement": "before-head-close"
+      "beforeSha256": "b45e3426b11aabccac10014f4c78268170529d5aa342dbc7e56fe2644751d318",
+      "afterSha256": "2cde28dcf25d6493597115b3e1fc43a313bce4b688e16e86c2c69ca4b110d9db",
+      "placement": "before-head-close",
+      "sourceSha": "ea72d8dd2d6391795a935543f9304abc8835b241"
     },
     "geometry-pogorelov/textbook/index.html": {
       "beforeSha256": "756e3e9695b402483709a5703dbd4f1a0700035a68bab74e8e94a247bb447266",
@@ -2227,9 +2229,10 @@
       "placement": "before-head-close"
     },
     "pedagogam/materialy/procenty/index.html": {
-      "beforeSha256": "b5d4dba14d8ed8bf139c69a43e09ebdebfa707e48c1846575f5cadb3ae06939d",
-      "afterSha256": "246ffe4725c031589e7b3c15500b8b676a4950dc27ca4a1cfcefc89ca962311b",
-      "placement": "before-head-close"
+      "beforeSha256": "5bf5b697dc48d50b909b21b0af7079cf9d02ce70b61c1e21b0b1fb3604cd4699",
+      "afterSha256": "9412fe7b3ff231cf4ae3577eaa2b54a9a7bc2e19a14aad8e6fa3e5d3c458f556",
+      "placement": "before-head-close",
+      "sourceSha": "8c7bd574f12fc0fa09fcad298c0b2e203c96719d"
     },
     "pedagogam/materialy/ravenstvo-treugolnikov/index.html": {
       "beforeSha256": "8cbe6b1f95e6b881f0680f28c579d5f799950e6ca2f3520c796a95a740eedc85",
@@ -2257,10 +2260,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "a6bc64e0804211da21bf978468057c85506f9bc8bb480a1c3769035c8b98f7da",
-      "afterSha256": "9a6ef55a0d323c2e54c4d7404eb1ead1e885618a0cd8e9027f8cd04f8befd918",
+      "beforeSha256": "78d54c7660ae5a1eb26bd7d78d3b927fd59acf64896bbdc65658c832ecd40e89",
+      "afterSha256": "182f080a450b6162e7f8738d27960333f673255287311aa1638596c9c4734bcb",
       "placement": "before-head-close",
-      "sourceSha": "e8d03685109d2b9fc36621603746662eb0d0ab90"
+      "sourceSha": "832ca08c6342fe99921207679a808a22ffc4d2ba"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -2269,10 +2272,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "school/makarychev7/index.html": {
-      "beforeSha256": "f8abc876250391635a6552ebc8b1039069fe27a5adc10c5f145cbe6cb0b3f480",
-      "afterSha256": "ded2bde3dce14150ea91ab6d7778dd1ecd7228f390e3a67a691244865a85fa8a",
+      "beforeSha256": "cf16bfdef0693c237e9cc0677df2dce0d14517c6fbbb815b331b75143f114c13",
+      "afterSha256": "877884d0f8a524549f5100dfd62d0995591a0b844c1a73a34a329de8bc86ea5d",
       "placement": "before-head-close",
-      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      "sourceSha": "1ad1ab4a32cb90199d36326e182451b7613600eb"
     },
     "school/makarychev8/index.html": {
       "beforeSha256": "1688ae6a1c9316c7717b854a8193dae07c01dd3658216162a42766e3faf3f31a",
@@ -3368,10 +3371,10 @@
       "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "trainers/college-stereometry/index.html": {
-      "beforeSha256": "7a1e6b5f35a5a119f60db566eac9a002e0f2ad85f4e7353175e44aa706831da1",
-      "afterSha256": "01f6c0b76c8b8a180c0855006a7005e85b1a693785e78151293c6f5711d1d205",
+      "beforeSha256": "feeba72d1def1390c56a09e36068e0beba6ef50005098693bea4447d6f50cb8a",
+      "afterSha256": "27ee9b46ba83f65978a3f94bc5df231098506344fd582457906edcba575223a2",
       "placement": "before-head-close",
-      "sourceSha": "15ebb3e7b69880ed0cc791692c74651c19c1999f"
+      "sourceSha": "020fe70f8687a70f8280dc4872fd7b4b450449ed"
     },
     "trainers/college-stereometry/lessons/index.html": {
       "beforeSha256": "8b5eab7a58995b900fcd9546efcbab02013393dbd1da2d250df90cd6664cd320",
@@ -3404,10 +3407,10 @@
       "sourceSha": "99a6630d5d60321a5ce9abba3b009872fc1a544b"
     },
     "trainers/vilenkin6-percent/index.html": {
-      "beforeSha256": "07a7f39fcffc8291884708fb8524fc8637a257d88b3d534e73b6a9cd88446b82",
-      "afterSha256": "6ee5a47b7e97309cdb033c24fd13e49a85d11c41dbb44f8f62a5d3df4422413f",
+      "beforeSha256": "13a11edf7b0cf6e600112569f83a23930385c1e5d0413d40333a9e9b0a172deb",
+      "afterSha256": "6eafae5fa804f37da7e602f61e22001b456bc140637cd61b672c266ab49a764d",
       "placement": "before-head-close",
-      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+      "sourceSha": "4b01fe516a322535a7690a72554969648ebe7cd4"
     },
     "school/peterson6/textbook/index.html": {
       "beforeSha256": "e873770fc21511f91d19ef3b3b743abf7e13afbb4031c742b134985824c31a8e",
@@ -3488,10 +3491,10 @@
       "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
     },
     "school/merzlyak/index.html": {
-      "beforeSha256": "7f0b8ca84f40fb0bb039ce2dad000e86b64329e5e78b51f1f8748ab6d9014753",
-      "afterSha256": "464eba4d3cf04926d938d1371075ca9eb06e0a63f6be64264a0d671b71b14b6c",
+      "beforeSha256": "aecf7b0c5bf952c14125ad944ef7568bbf3a993b49a054b9166a7683f74517ea",
+      "afterSha256": "a1add95cf978cdedf25e3ae31c3a3156c721f0e50c3bc438b0231469edba6f5f",
       "placement": "before-body-close",
-      "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
+      "sourceSha": "cc9c85c379a0f7a4f42510e885ce185336f4aeee"
     },
     "school/nikolsky11/index.html": {
       "beforeSha256": "b878928c6e4f1448f20268d417c161c13fe861db4070e918c3171b3b3e3626ac",
@@ -9336,6 +9339,172 @@
       },
       "reason": "Add the one reviewed school link to the new advanced algebra courses in grades 7, 8 and 9.",
       "bindingScope": "Only school/index.html. Keep the two existing scripts, all other page bindings and the global baseline unchanged."
+    },
+    {
+      "previousBaseSha": "f9f9d12f7afb6ea3f203951a44f7d59a0972ab8a",
+      "sourceBaseSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "task": "docs/tasks/TEACHER_COMPLETE_20261220.md",
+      "changedPaths": [
+        "pedagogam/materialy/procenty/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousSourceSha": "15ebb3e7b69880ed0cc791692c74651c19c1999f",
+      "sourceBaseSha": "020fe70f8687a70f8280dc4872fd7b4b450449ed",
+      "task": "docs/tasks/COLLEGE_STEREOMETRY_FINAL_20261220.md",
+      "changedPaths": [
+        "trainers/college-stereometry/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7a1e6b5f35a5a119f60db566eac9a002e0f2ad85f4e7353175e44aa706831da1",
+        "afterSha256": "01f6c0b76c8b8a180c0855006a7005e85b1a693785e78151293c6f5711d1d205",
+        "placement": "before-head-close",
+        "sourceSha": "15ebb3e7b69880ed0cc791692c74651c19c1999f"
+      },
+      "reason": "Add the eleventh and final college stereometry lesson, exam practice and printable worksheet.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15",
+      "sourceBaseSha": "4b01fe516a322535a7690a72554969648ebe7cd4",
+      "task": "docs/tasks/VILENKIN6_CHOCOLATE_LESSON.md",
+      "changedPaths": [
+        "trainers/vilenkin6-percent/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "07a7f39fcffc8291884708fb8524fc8637a257d88b3d534e73b6a9cd88446b82",
+        "afterSha256": "6ee5a47b7e97309cdb033c24fd13e49a85d11c41dbb44f8f62a5d3df4422413f",
+        "placement": "before-head-close",
+        "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+      },
+      "reason": "Add the percentage lesson entry and styles, and load its reviewed app version.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861",
+      "sourceBaseSha": "1ad1ab4a32cb90199d36326e182451b7613600eb",
+      "task": "docs/tasks/ALGEBRA7_ERROR_PRACTICE_20261220.md",
+      "changedPaths": [
+        "school/makarychev7/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "f8abc876250391635a6552ebc8b1039069fe27a5adc10c5f145cbe6cb0b3f480",
+        "afterSha256": "ded2bde3dce14150ea91ab6d7778dd1ecd7228f390e3a67a691244865a85fa8a",
+        "placement": "before-head-close",
+        "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      },
+      "reason": "Generate a readable index of all 46 algebra topics and the binomial example link, improve legibility and link naming.",
+      "bindingScope": "Only the grade 7 course entrance. Shared navigator scripts and base unchanged."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "8c7bd574f12fc0fa09fcad298c0b2e203c96719d",
+      "task": "docs/tasks/TEACHER_294_SCHOOL_RELEASE.md",
+      "changedPaths": [
+        "pedagogam/materialy/procenty/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "5ba7df5d30b185ff8ec2b5c3950c6d5890a1ffa4f3207b72c9c47ad272886375",
+        "afterSha256": "28c7c7785c058ea9647caadee78d0f7923d68c5152a2fc95ee50c97fb59c64c9",
+        "placement": "before-head-close"
+      },
+      "reason": "Align the question about excursion registration and teacher guidance with the revised percentage worksheet.",
+      "bindingScope": "Only the percent supplement. Same two navigator scripts and placement. The offline ZIP contains the exact corresponding source without the scripts."
+    },
+    {
+      "previousSourceSha": "e8d03685109d2b9fc36621603746662eb0d0ab90",
+      "sourceBaseSha": "832ca08c6342fe99921207679a808a22ffc4d2ba",
+      "task": "docs/tasks/SCHOOL_SYMMETRY_ROOTS_ATANASYAN_20261221.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a6bc64e0804211da21bf978468057c85506f9bc8bb480a1c3769035c8b98f7da",
+        "afterSha256": "9a6ef55a0d323c2e54c4d7404eb1ead1e885618a0cd8e9027f8cd04f8befd918",
+        "placement": "before-head-close",
+        "sourceSha": "e8d03685109d2b9fc36621603746662eb0d0ab90"
+      },
+      "reason": "Let learners return to the symmetry grid from the Vilenkin course.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "0935478d55f08bb8744fa953ef52313eef81d569",
+      "sourceBaseSha": "cc9c85c379a0f7a4f42510e885ce185336f4aeee",
+      "task": "docs/tasks/SCHOOL_SYMMETRY_ROOTS_ATANASYAN_20261221.md",
+      "changedPaths": [
+        "school/merzlyak/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7f0b8ca84f40fb0bb039ce2dad000e86b64329e5e78b51f1f8748ab6d9014753",
+        "afterSha256": "464eba4d3cf04926d938d1371075ca9eb06e0a63f6be64264a0d671b71b14b6c",
+        "placement": "before-body-close",
+        "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
+      },
+      "reason": "Expose two static problems and link to the current course scripts.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "30a6a44d818ba543c14587aaa723e5ee5475380e",
+      "sourceBaseSha": "cc9c85c379a0f7a4f42510e885ce185336f4aeee",
+      "task": "docs/tasks/SCHOOL_SYMMETRY_ROOTS_ATANASYAN_20261221.md",
+      "changedPaths": [
+        "geometry-course/textbook/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "cc4df22a424a30926532aba717cca06f722ffa24c71900a977d25267e90ab1ba",
+        "afterSha256": "034bc0308250321b77f212517c7f32c1d7d61feeb45b099d7d72b557c162b561",
+        "placement": "before-head-close",
+        "sourceSha": "30a6a44d818ba543c14587aaa723e5ee5475380e"
+      },
+      "reason": "Publish per-grade Atanasyan topic links before scripts and retain the existing number search.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "cc9c85c379a0f7a4f42510e885ce185336f4aeee",
+      "sourceBaseSha": "5b0dfa8d2bd0c9e99fb56c37e0c9b72937cfdac0",
+      "task": "docs/tasks/ATANASYAN_GRADE9_COMPLETION_20261221.md",
+      "changedPaths": [
+        "geometry-course/textbook/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "d86814c3cdae9a91d59f3b5e0788ad9d25438290e192339c4518cb78b8023ac7",
+        "afterSha256": "e182108d49e4f6daabddf8c4a3cbaae53fb44d39a61cc523cd5801954a254700",
+        "placement": "before-head-close",
+        "sourceSha": "cc9c85c379a0f7a4f42510e885ce185336f4aeee"
+      },
+      "reason": "Add a direct path to the grade 9 course for each number from 926 to 1431 and theory points 84 to 137.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "ea72d8dd2d6391795a935543f9304abc8835b241",
+      "task": "docs/tasks/GEOMETRY_PAIR_STUDY_20261221.md",
+      "changedPaths": [
+        "geometry-merzlyak/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "9230edd546339ef86aef9bb9043825acbc9bf0d67b5cf671c6192797af966f3e",
+        "afterSha256": "ac499f8b267a5542a22ece380aa9fe6f2c027d4752d8ce9fd8270db0b3478e0c",
+        "placement": "before-head-close"
+      },
+      "reason": "Open both terms of geometry practice from the atlas.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "ea72d8dd2d6391795a935543f9304abc8835b241",
+      "task": "docs/tasks/GEOMETRY_PAIR_STUDY_20261221.md",
+      "changedPaths": [
+        "geometry-pogorelov/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "0dcc5bc607b98acab011d8188bb9a309787444f837f7f4975006b51073917e88",
+        "afterSha256": "98392bb8c41a2f1ecfd92f58613e15079b29480509b102a0ff60b1e41b30b70a",
+        "placement": "before-head-close"
+      },
+      "reason": "Open both terms of geometry practice from the atlas.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
     }
   ],
   "coverageUpdates": [

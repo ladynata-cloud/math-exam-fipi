@@ -222,12 +222,14 @@
     ['sg-sections', 'Самопроверка по сечениям · задача с чертежом', '/stereo-course/guide/#sections', 'Геометрия', ['самопроверка по сечениям']],
     ['stereo', 'Атанасян: геометрия 10–11 классов', '/stereo-course/', 'Геометрия', ['атанасян', 'стереометрия', 'пространство']],
     ['merzlyak', 'Мерзляк: геометрия 7–9 классов', '/geometry-merzlyak/', 'Геометрия', ['мерзляк']],
+    ['merzlyak-study', 'Мерзляк · практика по геометрии 7–9 классов', '/geometry-merzlyak/study/', 'Геометрия', ['мерзляк практика по полугодиям', 'мерзляк задания по пунктам']],
     ['merzlyak10', 'Мерзляк: геометрия 10 класса, базовый уровень', '/stereo-course/merzlyak-10-base/', 'Геометрия', ['мерзляк 10', 'стереометрия', 'базовый уровень']],
     ['merzlyak-10-advanced', 'Мерзляк · геометрия 10 класса, углублённый уровень', '/stereo-course/merzlyak-10-advanced/', 'Геометрия', ['мерзляк 10 углублённый', 'геометрия 10 класс углублённый']],
     ['merzlyak-11-base', 'Мерзляк · геометрия 11 класса, базовый уровень', '/stereo-course/merzlyak-11-base/', 'Геометрия', ['мерзляк 11 базовый', 'геометрия 11 класс базовый']],
     ['merzlyak-11-advanced', 'Мерзляк · геометрия 11 класса, углублённый уровень', '/stereo-course/merzlyak-11-advanced/', 'Геометрия', ['мерзляк 11 углублённый', 'геометрия 11 класс углублённый']],
     ['pogorelov-upper', 'Погорелов 10–11 · геометрия по параграфам', '/stereo-course/pogorelov-10-11/', 'Учебники', ['погорелов 10', 'погорелов 11', 'стереометрия погорелов']],
     ['pogorelov', 'Погорелов: геометрия 7–9 классов', '/geometry-pogorelov/', 'Геометрия', ['погорелов']],
+    ['pogorelov-study', 'Погорелов · практика по геометрии 7–9 классов', '/geometry-pogorelov/study/', 'Геометрия', ['погорелов практика по полугодиям', 'погорелов задания по пунктам']],
     ['board', 'Тренажёр и цифровая доска', '/trainers/trainer-board.html', 'Инструменты', ['доска', 'инструменты урока']],
     ['mcko-pdf', 'МЦКО: варианты для печати (PDF)', '/trainers/mcko-linejka-4-variants.pdf', 'Ежедневные задания', ['мцко', 'печатный лист']],
     ['mcko', 'Линейка тренажёров МЦКО', '/trainers/trenazher-mcko-linejka-progress.html', 'Ежедневные задания', ['мцко', '6 класс']],
@@ -426,8 +428,10 @@
     ["catalog-geometry-course-trainers-ch4-p4-t2-distance-parallels","Расстояние между параллельными","/geometry-course/trainers/ch4-p4-t2-distance-parallels.html","Геометрия",["геометрия","Атанасян"]],
     ["catalog-geometry-course-trainers-ch4-p4-t3-construct-sss","Построение треугольника по трём сторонам","/geometry-course/trainers/ch4-p4-t3-construct-sss.html","Геометрия",["геометрия","Атанасян"]],
     ["catalog-geometry-course-trainers-ch4-p4-t4-construct-two-sides-angle","Треугольник по двум сторонам и углу","/geometry-course/trainers/ch4-p4-t4-construct-two-sides-angle.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-school-atanasyan9","Геометрия 9 класс по Атанасяну — задачи № 926–1431","/school/atanasyan9/","Учебники",[]],
     ["catalog-school-m9-exercises","Макарычев 9 · Задачи по номерам","/school/m9-exercises/","Учебники",[]],
     ["catalog-school-makarychev-deep","Макарычев · Углублённая алгебра 7–9 классов","/school/makarychev-deep/","Учебники",[]],
+    ["catalog-school-makarychev7-topics-umnozhenie-dvuchlenov","Умножение двучленов. Куда пропал член с x?","/school/makarychev7/topics/umnozhenie-dvuchlenov/","Учебники",[]],
     ["catalog-school-makarychev8-topics-koren-iz-kvadrata","Корень из квадрата: почему нужен модуль — Макарычев, 8 класс","/school/makarychev8/topics/koren-iz-kvadrata/","Учебники",[]],
     ["catalog-school-peterson6-textbook","Петерсон, 6 класс, часть 1 — задачи и решения по шагам","/school/peterson6/textbook/","Учебники",[]],
     ["catalog-school-peterson6-topics-droby-i-desyatichnye","Обыкновенные и десятичные дроби — Петерсон, 6 класс","/school/peterson6/topics/droby-i-desyatichnye/","Учебники",[]],
@@ -1279,6 +1283,8 @@
       return topic(['units'], 'Выберите величину и проверьте, как меняется число при переходе к другой единице измерения.');
     if (/подобны.{0,3} слагаем|приве[сд].{0,10}подобн|приводи.{0,10}подобн/.test(text)) return topic(['like-terms','like-terms-train'], 'Соберите слагаемые с одинаковой буквенной частью, затем сравните коэффициенты.');
     if (/формул.{0,10}сокращенн.{0,10}умнож|разност.{0,6}квадрат|квадрат (?:суммы|разности)/.test(text)) return topic(['formulas','formulas-short'], 'Выберите формулу и проверьте её на примерах в обе стороны.');
+    if (/(?:умнож|перемнож|произведен)[а-я]* (?:два |двух )?двучлен|раскрыть две скобки|куда пропал член с [xх]/.test(text))
+      return topic(['catalog-school-makarychev7-topics-umnozhenie-dvuchlenov'], 'Проверьте равенство подстановкой. Сравните четыре произведения и найдите два слагаемых с x.');
     if (/систем.{0,14}уравнен/.test(text) && !/квадрат|логарифм|тригоно|нелинейн/.test(text)) return topic(['linear-systems'], 'Начните с системы линейных уравнений. В конце проверьте пару чисел в обоих уравнениях.');
     if (/линейн.{0,6}уравнен|вес[аы].{0,16}уравнен|уравнен.{0,18}вес[аы]/.test(text) && !/нелинейн/.test(text)) return topic(['linear-lab', 'simple-equations'], 'На модели весов попробуйте изменить обе части равенства одинаково, затем запишите решение.');
     if (/квадратн.{0,12}неравен/.test(text)) return topic(['quadratic-inequality'], 'Посмотрите, где парабола проходит выше или ниже оси абсцисс.');

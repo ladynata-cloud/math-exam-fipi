@@ -1,0 +1,31 @@
+name: Atanasyan grade nine numbered course
+on:
+  pull_request:
+    paths:
+      - 'school/atanasyan9/**'
+      - 'learning/atanasyan-grade9/**'
+      - 'geometry-course/textbook/assets/**'
+      - 'geometry-course/textbook/source-inventory.json'
+      - 'geometry-course/textbook/data/course.json'
+      - 'assets/geometry-step-views.js'
+      - 'tools/grade9/**'
+      - '.github/workflows/atanasyan-grade9.yml'
+permissions:
+  contents: read
+jobs:
+  course:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: python3 -B tools/grade9/build.py --check
+      - run: node --test tools/grade9/*.test.cjs
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.62.1 && npx playwright install --with-deps chromium
+      - run: node tools/grade9/course.browser.cjs
+      - run: node tools/grade9/semester.browser.cjs
+      - run: node tools/grade9/labels.browser.cjs

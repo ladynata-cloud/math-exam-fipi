@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceSha256": "6573cd5651cd53456bd56a6e4749371c67a99b9c2347eae21bb513ef81d06866",
+  "sourceSha256": "9651655bad019906217ccc524a098e6d9ee638b1ad9f6467979567e8b81318e4",
   "topics": 3,
   "variants": 12,
   "tasks": 48,
@@ -11,8 +11,8 @@
       "topic": "minus-pered-skobkami",
       "variants": 4,
       "expectedPages": 4,
-      "sha256": "af5f9eddcd1fa2da9bcecbad34c09c03c6adc33025e09d1d7c668bac0653cf93",
-      "bytes": 38339
+      "sha256": "b287d1489ef13eed3a3828bd924e6c5e949e21c44382407ddfb2e6b77607e928",
+      "bytes": 38623
     },
     {
       "path": "arith-brackets-like-terms/minus-pered-skobkami-otvety.docx",
@@ -20,8 +20,8 @@
       "topic": "minus-pered-skobkami",
       "variants": 4,
       "expectedPages": 4,
-      "sha256": "4b9d686e8fc314ca5ae6646a843f83648ff9055fe7ee9c0f69eb4bab410c7ac5",
-      "bytes": 38561
+      "sha256": "e76c43d66782fda20ec861388c5316e05e6aa9f8fc3c5ca0296e42588242345e",
+      "bytes": 38955
     },
     {
       "path": "geo-ugly-treugolnika/summa-uglov-treugolnika-zadaniya.docx",
@@ -29,8 +29,8 @@
       "topic": "summa-uglov-treugolnika",
       "variants": 4,
       "expectedPages": 4,
-      "sha256": "a22b8b492344d00aa8c5f16b37f6406f8768e93f93d549325aac7046b392a903",
-      "bytes": 38452
+      "sha256": "f313594fb530776885ed0237a8b6c17a110c71c69d1ac72c083503320334c2f9",
+      "bytes": 38607
     },
     {
       "path": "geo-ugly-treugolnika/summa-uglov-treugolnika-otvety.docx",
@@ -38,8 +38,8 @@
       "topic": "summa-uglov-treugolnika",
       "variants": 4,
       "expectedPages": 4,
-      "sha256": "7fe679a17d93fa67697cf392dbb1bf7b013ed12887c4e621ff8566b4ab3dbe59",
-      "bytes": 38531
+      "sha256": "8a1f68a454f6526b6732f2ab6b8c5bb5f628a0b4c51a0edca4a807a9d29af0d8",
+      "bytes": 39043
     },
     {
       "path": "alg-line/lineynye-grafiki-oge-zadaniya.docx",
@@ -47,8 +47,8 @@
       "topic": "lineynye-grafiki-oge",
       "variants": 4,
       "expectedPages": 4,
-      "sha256": "396cc9d4303c9439a7ca04afbccc95b0490f102b643d5281a65b986d78afecc0",
-      "bytes": 40173
+      "sha256": "d93e7a95f39bc5d04b4c7fc3771be8bbc7bd730bec3e97dc9813a9a9f967ac18",
+      "bytes": 40306
     },
     {
       "path": "alg-line/lineynye-grafiki-oge-otvety.docx",
@@ -56,21 +56,21 @@
       "topic": "lineynye-grafiki-oge",
       "variants": 4,
       "expectedPages": 4,
-      "sha256": "91e66ab71afed24640fe4048de92bb9dcfeb775ba9cf5936854fbb44830afd6b",
-      "bytes": 40620
+      "sha256": "0f75aeee5dd3cc40ca09dcaf1f7135461b17a40e825f29958d9338833c101c88",
+      "bytes": 41018
     },
     {
       "path": "rabota-nad-oshibkami.docx",
       "role": "error-review",
       "expectedPages": 1,
-      "sha256": "5b37952463bdcf61646cf0f4278a18194247226387622277b33d428bd07340b0",
-      "bytes": 38147
+      "sha256": "c45caddb217ce0a6bd83cddea006d22d8cc2c81eba8e8818d9c30abf364345cc",
+      "bytes": 38155
     }
   ],
   "archive": {
     "path": "mathexam-raboty-word.zip",
     "files": 7,
-    "sha256": "00f3c3c267f87ee30cf935075f02d1e786c7be11f15ac8483a2084b7a4bcfae1",
-    "bytes": 256404
+    "sha256": "a96bf5fc6ecc46483c78b93b0abdddbb07db5a7484cfa121f0036e6d2b1f0658",
+    "bytes": 258215
   }
 }

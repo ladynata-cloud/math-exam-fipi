@@ -96,10 +96,14 @@ def check_pair(full_path, cut_path, pack, kind, variants):
                                for d in drawings), (context, 'writing rules on compact page')
                 for is_compact, text in enumerate((original, reduced)):
                     assert text.count('Вариант ') == 1 and 'Вариант '+name in text, context
-                    assert clean(title) in clean(text) and clean(pack['grade']) in clean(text), context
+                    grade = pack.get('print_grade', pack['grade'])
+                    assert clean(title) in clean(text) and clean(grade) in clean(text), context
                     if not percent or is_compact:
                         assert ('Самостоятельная работа' if kind == 'sr' else 'Контрольная работа') in text, context
-                    if not percent:
+                    if roots:
+                        from teacher_roots_check import check_marks
+                        check_marks(text, tasks, False, index+1)
+                    elif not percent:
                         total = sum(t['points'] for t in tasks)
                         assert re.search(rf'Максимум:?\s*{total}\s*баллов', text), context
                     if not roots:
@@ -142,12 +146,12 @@ def check_pairs(packs):
     materials = json.loads((BASE / 'materialy/materials.json').read_text())
     percent, = [p for p in materials if p['slug'] == 'procenty']
     variants = [(v['name'], [{'q': q} for q, _ in v['tasks']]) for v in percent['variants']]
-    assert [name for name, _ in variants] == ['А', 'Б']
+    assert [name for name, _ in variants] == ['А', 'Б', 'В', 'Г']
     rel = Path('procenty') / NAMES['sr']
     check_pair(BASE / 'materialy/procenty/zadaniya.pdf', COMPACT / rel, percent, 'sr', variants)
     files.add(rel)
     count += len(variants)
-    expected = files | word_full
+    expected = files | word_full | {p.with_name('word-otvety.pdf') for p in word_full}
     found = {f.relative_to(COMPACT) for f in COMPACT.rglob('*.pdf')}
     assert found == expected, ('unexpected or missing print files', found ^ expected)
     with zipfile.ZipFile(COMPACT / 'kompaktnye.zip') as archive:
@@ -163,6 +167,14 @@ def check_pairs(packs):
             full = (COMPACT/path if path in word_full else BASE/'materialy/procenty/zadaniya.pdf'
                     if path.parts[0]=='procenty' else WORKS/path)
             assert archive.read(path.as_posix())==full.read_bytes(), path
+    keys = {p.relative_to(WORKS): p for p in WORKS.glob('*/*-otvety.pdf')}
+    keys.update({p.with_name('word-otvety.pdf'): COMPACT/p.with_name('word-otvety.pdf') for p in word_full})
+    keys[Path('procenty/otvety.pdf')] = BASE/'materialy/procenty/otvety.pdf'
+    with zipfile.ZipFile(COMPACT / 'otvety.zip') as archive:
+        assert len(keys) == len(files) == len(archive.namelist())
+        for rel, path in keys.items():
+            assert archive.read(rel.as_posix()) == path.read_bytes(), rel
+    assert count == 4 * len(files)
     print(f'TEACHER_PRINT_PAIRS_OK works={len(files)} variants={count} pages={count*3//2}')
 
 

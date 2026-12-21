@@ -122,7 +122,7 @@ def shifted(body,size,expo):
 
 # Preserve parenthesized subexpressions while line-breaking Russian prose.
 # Restrict denominator matching so 3/4x and 3/4π retain their coefficient.
-ATOM = r'(?:Sосн|Pосн|Sбок|@\d+@|[0-9]+(?:,[0-9]+)?|[a-zA-Zπ]+[²³]?|Sосн|Pосн|Sбок)'
+ATOM = r'(?:Sосн|Pосн|Sбок|@\d+@[²³]?|[0-9]+(?:,[0-9]+)?|[a-zA-Zπ]+[²³]?|Sосн|Pосн|Sбок)'
 PRODUCT = r'(?:\d*Sосн|Pосн|\d*Sбок|\d*√?@\d+@|\d*√\d+|\d*[A-Za-zπ]+[²³]?|\d+|Sосн|Pосн|Sбок)'
 MATH = re.compile(
     rf'(?P<frac>(?:[a-zA-Z]\^\d+|(?:{PRODUCT}·)*{PRODUCT})/(?:√?{ATOM}))'
@@ -230,6 +230,28 @@ def grid(c,x,y,rows,cols,room):
             [(x+i*step,y,x+i*step,y-rows*step) for i in range(cols+1)])
 
 
+
+def draw_pie(c, x, y, radius, template=False):
+    c.saveState()
+    c.setLineWidth(.9)
+    c.setStrokeColor(INK)
+    c.setFillColor(INK)
+    c.circle(x,y,radius,fill=0)
+    if template:
+        c.line(x,y,x+radius,y)
+    else:
+        c.line(x-radius,y,x+radius,y)
+        c.line(x,y-radius,x,y+radius)
+        c.setLineWidth(.7)
+        from math import sqrt
+        for d in range(0, int(radius), 3):
+            a = (sqrt(2*radius*radius - d*d) - d)/2
+            c.line(x+d,y,x+d+a,y+a)
+            if d:
+                c.line(x,y+d,x+a,y+d+a)
+    c.circle(x,y,1.3,fill=1)
+    c.restoreState()
+
 def head(c,pack,kind,variant,top,compact,teacher):
     title = 'Самостоятельная работа' if kind=='sr' else 'Контрольная работа'
     title += '   ·   Вариант '+variant['name']
@@ -249,9 +271,9 @@ def head(c,pack,kind,variant,top,compact,teacher):
     else:
         label(c,L,y-size-6,pack['title'],size,BOLD)
     y -= size+22+(4 if '√' in pack['title'] else 0)
-    label(c,L,y,pack['grade']+'   ·   '+pack['subject'],9,SANS,MUTED)
+    label(c,L,y,pack.get('print_grade',pack['grade'])+'   ·   '+pack['subject'],9,SANS,MUTED)
     time = str(pack[kind+'_minutes'])+' минут'
-    label(c,R,y,'Ответы и решения' if teacher else time,9,BOLD,TEAL,True)
+    label(c,R,y,('Ответы и решения    ·    '+time) if teacher else time,9,BOLD,TEAL,True)
     y -= 9
     line(c,y)
     if not compact and not teacher:
@@ -261,8 +283,8 @@ def head(c,pack,kind,variant,top,compact,teacher):
         line(c,y-2,MUTED,.5,L+88,R-133)
         line(c,y-2,MUTED,.5,R-82,R)
     if not teacher:
-        instruction = pack.get('instruction','')
-        if pack['subject']=='Геометрия':
+        instruction = pack.get('instruction') or 'Запишите ход решения. Поясните, как получили ответ.'
+        if pack['subject']=='Геометрия' and pack['id'] not in ('summa-uglov-treugolnika',) and not pack.get('instruction','').startswith(('Используйте линейку','Выполните построения','Сделайте чертёж.')):
             instruction = 'Сделайте чертёж и обоснуйте решение. Ответы с π и корнями оставьте в точном виде.'
         if instruction:
             font = min(9.35,(R-L)/metrics.stringWidth(instruction,SANS,1))
@@ -282,7 +304,8 @@ def row_points(c,points,y):
 def student(c,pack,tasks,top,bottom,compact):
     y = top
     for size in ([12,11.5,11,10.75,10.5] if compact else [12.6,12,11.5,11]):
-        lines = [layout(t['q'],size,435) for t in tasks]
+        lines = [layout(t['q'],size,368 if t.get('pie') else 435) for t in tasks]
+        lines = [(max(45,h) if t.get('pie') else h,paint) for t,(h,paint) in zip(tasks,lines)]
         free = top-bottom-sum(h for h,_ in lines)
         if free>=len(tasks)*(5 if compact else 34):
             break
@@ -298,11 +321,15 @@ def student(c,pack,tasks,top,bottom,compact):
             y -= .45*space
         row_label(c,i,task['points'],y-size*.89,size-.4)
         paint(c,L+24,y)
+        if task.get('pie'):
+            draw_pie(c,L+424,y-22,20)
         row_points(c,task['points'],y-size*.89)
         y -= height
         if not compact:
             room = space-14
-            if task.get('workspace')=='grid':
+            if task.get('template_circle'):
+                draw_pie(c,L+106,y-space/2,min(76,room/2),True)
+            elif task.get('workspace')=='grid':
                 grid(c,L+24,y-5,task['grid_rows'],task['grid_columns'],room)
             elif 'построй' in task['q'].lower() and 'график' in task['q'].lower():
                 grid(c,L+24,y-5,12,18,room)
@@ -340,6 +367,12 @@ def answers(c,pack,tasks,top,bottom):
                'Принимайте другие верные способы. За одну и ту же ошибку снижайте балл только один раз.']
     for i,s in enumerate(rubric):
         label(c,L,bottom-33-i*13,s,9.15,SANS,MUTED)
+    from reportlab.lib.utils import simpleSplit
+    advice = pack.get('guide','')
+    guide = simpleSplit(advice, SANS, 9.2, R-L)
+    assert len(guide)<=3, (pack['id'],guide)
+    for i,ln in enumerate(guide):
+        label(c,L,bottom-92-i*12,ln,9.2,SANS,TEAL)
 
 
 def render(pack,kind,dest,*,compact=False,teacher=False,sketch=None):
@@ -368,13 +401,13 @@ def render(pack,kind,dest,*,compact=False,teacher=False,sketch=None):
                 y = sketch(c,pack['id'],y,compact)
             c.restoreState()
         if teacher:
-            answers(c,pack,tasks,y,132)
+            answers(c,pack,tasks,y,176)
         else:
             student(c,pack,tasks,y,bottom+(42 if compact else 64),compact)
         y = bottom+(34 if compact else 50)
         line(c,y,TEAL,.8)
         total=str(sum(t['points'] for t in tasks))+' баллов'
-        label(c,L,y-14,pack.get('score_note',('Всего: ' if teacher else 'Максимум: ')+total),9,BOLD,TEAL)
+        label(c,L,y-14,pack.get('score_note',('Всего ' if teacher else 'Максимум ')+total),9,BOLD,TEAL)
         label(c,R,y-14,'mathexam.space' if teacher else 'Решения запишите в тетради' if compact else
               'Баллы __________       Отметка __________',9,SANS,MUTED,True)
         if not compact or index%2:

@@ -6,6 +6,10 @@
   try{
     const response=await fetch('../../courses/vilenkin-6-part-1/textbook-data/units-A.json',{cache:'no-cache'});if(!response.ok)throw Error('SOURCE_UNAVAILABLE');
     const unit=(await response.json()).find(item=>item.id===2),C=window.VilenkinPercentCore(unit,M);
+    if(new URLSearchParams(location.search).get('lesson')==='chocolate'){
+      const lesson=await import('./lesson.js');
+      return lesson.start(unit,embedded);
+    }
     let state=C.initial(new URLSearchParams(location.search).get('task')),notify=()=>{},applying=false;
     const title=task=>'№ '+task.source.number+(task.source.part?' ('+task.source.part+')':'');
     $('task').innerHTML=C.tasks.map(task=>'<option value="'+M.esc(task.id)+'">'+M.esc(title(task))+'</option>').join('');
@@ -36,5 +40,5 @@
     window.getBoardTrainerState=getState;window.applyBoardTrainerState=applyState;
     render();$('loading').hidden=true;$('workspace').hidden=false;
     window.MathExamBoard.register({id:'vilenkin6-percent',version:'1.0.0',stateSchemaVersion:1,parentOrigin:location.origin,getState,applyState,subscribe(callback){notify=callback;return()=>{notify=()=>{};};}});
-  }catch(error){$('loading').textContent='Не удалось открыть задачи. Обновите страницу и попробуйте ещё раз.';console.error('Percent course failed:',error.message);}
+  }catch(error){($('loading')||$('main')).textContent='Не удалось открыть задачи. Обновите страницу и попробуйте ещё раз.';console.error('Percent course failed:',error.message);}
 })();
