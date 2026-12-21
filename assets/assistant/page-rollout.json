@@ -940,10 +940,10 @@
       "placement": "before-head-close"
     },
     "geometry-course/textbook/index.html": {
-      "beforeSha256": "d86814c3cdae9a91d59f3b5e0788ad9d25438290e192339c4518cb78b8023ac7",
-      "afterSha256": "e182108d49e4f6daabddf8c4a3cbaae53fb44d39a61cc523cd5801954a254700",
+      "beforeSha256": "3e41d13a1b917b29d4ae21ef53366f1a7f435771304a99d088f960f487b27031",
+      "afterSha256": "aafa76752d084b59c4e142a698d2adfe01322b16b243063943387b775966cef2",
       "placement": "before-head-close",
-      "sourceSha": "cc9c85c379a0f7a4f42510e885ce185336f4aeee"
+      "sourceSha": "5b0dfa8d2bd0c9e99fb56c37e0c9b72937cfdac0"
     },
     "geometry-course/trainers/ch1-p3-t2-fold-imprint.html": {
       "beforeSha256": "b79e90862fdcfead5543fb6bf42bd031913635f28e3896f7d4951d6004c8bc61",
@@ -9456,6 +9456,22 @@
         "sourceSha": "30a6a44d818ba543c14587aaa723e5ee5475380e"
       },
       "reason": "Publish per-grade Atanasyan topic links before scripts and retain the existing number search.",
+      "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "cc9c85c379a0f7a4f42510e885ce185336f4aeee",
+      "sourceBaseSha": "5b0dfa8d2bd0c9e99fb56c37e0c9b72937cfdac0",
+      "task": "docs/tasks/ATANASYAN_GRADE9_COMPLETION_20261221.md",
+      "changedPaths": [
+        "geometry-course/textbook/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "d86814c3cdae9a91d59f3b5e0788ad9d25438290e192339c4518cb78b8023ac7",
+        "afterSha256": "e182108d49e4f6daabddf8c4a3cbaae53fb44d39a61cc523cd5801954a254700",
+        "placement": "before-head-close",
+        "sourceSha": "cc9c85c379a0f7a4f42510e885ce185336f4aeee"
+      },
+      "reason": "Add a direct path to the grade 9 course for each number from 926 to 1431 and theory points 84 to 137.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
     }
   ],
