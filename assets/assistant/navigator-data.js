@@ -426,6 +426,7 @@
     ["catalog-geometry-course-trainers-ch4-p4-t2-distance-parallels","Расстояние между параллельными","/geometry-course/trainers/ch4-p4-t2-distance-parallels.html","Геометрия",["геометрия","Атанасян"]],
     ["catalog-geometry-course-trainers-ch4-p4-t3-construct-sss","Построение треугольника по трём сторонам","/geometry-course/trainers/ch4-p4-t3-construct-sss.html","Геометрия",["геометрия","Атанасян"]],
     ["catalog-geometry-course-trainers-ch4-p4-t4-construct-two-sides-angle","Треугольник по двум сторонам и углу","/geometry-course/trainers/ch4-p4-t4-construct-two-sides-angle.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-school-atanasyan9","Геометрия 9 класс по Атанасяну — задачи № 926–1431","/school/atanasyan9/","Учебники",[]],
     ["catalog-school-m9-exercises","Макарычев 9 · Задачи по номерам","/school/m9-exercises/","Учебники",[]],
     ["catalog-school-makarychev-deep","Макарычев · Углублённая алгебра 7–9 классов","/school/makarychev-deep/","Учебники",[]],
     ["catalog-school-makarychev7-topics-umnozhenie-dvuchlenov","Умножение двучленов. Куда пропал член с x?","/school/makarychev7/topics/umnozhenie-dvuchlenov/","Учебники",[]],

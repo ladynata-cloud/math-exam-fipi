@@ -144,6 +144,10 @@ function answerUI(mode){
   (numeric?'<details class="answer-format"><summary>Как ввести ответ</summary><p class="muted">Примеры записи дроби <code>3/4</code>, корня <code>sqrt(5)</code>, числа с π <code>2*pi</code>. Координаты разделяй точкой с запятой, например <code>2; −3</code>. Десятичную дробь округли до тысячных.</p></details>':'');
 }
 function stage(n){
+ if(n!==2 && chordLink()){
+  // After choosing another step, reload should resume the pupil's current work.
+  history.replaceState(history.state,'',location.href.split('#')[0]);
+ }
  if(n===4&&state.stage!==4&&state.currentTaskKey!==T.fingerprint(task()))newTask(false);
  if(n===3&&state.stage!==3){state.assisted=true;rememberTask();}
  state.stage=n;save('step');render();root.querySelector('h2')?.focus({preventScroll:true});
@@ -201,6 +205,11 @@ if(a==='full-solution'&&!state.fullSolution){state.fullSolution=true;state.helpR
 if(a==='independent-start'){newTask(false);state.stage=4;save('step');render();}if(a==='new-task')newTask();if(a==='finish')finish();if(a==='download'){save();GeoStore.download(store.export(),'geometry-progress.json');}
 });
 document.getElementById('export-progress').onclick=()=>{save();GeoStore.download(store.export(),'geometry-progress.json');};
+function chordLink(){
+ return P.id==='chords' && location.hash==='#chords';
+}
+if(chordLink())state.stage=2;
+window.addEventListener('hashchange',()=>{if(chordLink())stage(2);});
 // Restore only steps from this proof; corrupt/obsolete state cannot skip its prerequisites.
 state.proofDone=state.proofDone.filter((id,i)=>P.steps[i]?.id===id);state.proof=state.proofDone.length===P.steps.length;state.taskStep=Math.min(state.taskStep,task().steps.length);if(state.stage===3){state.assisted=true;rememberTask();}if(state.stage===4&&state.currentTaskKey!==T.fingerprint(task()))openIndependentTask();save('start');render();
 })();
