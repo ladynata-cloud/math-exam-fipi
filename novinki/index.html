@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Новинки MathExam — тренажёры и курсы по математике за 28 ноября — 18 декабря 2026</title>
+<title>Новинки MathExam — 1–21 декабря 2026</title>
 <meta name="description" content="Новые и обновлённые материалы MathExam за три недели. Выберите класс, ОГЭ, ЕГЭ, колледж или материалы для учителя и откройте нужное занятие.">
 <link rel="canonical" href="https://mathexam.space/novinki/">
 <style>
@@ -41,6 +41,18 @@ h3::after{content:" →"}
 footer{padding:40px 0 100px}
 @media(max-width:900px){svg{opacity:.13}}
 @media(max-width:500px){nav{font-size:15px}.card{padding:16px}input{flex-basis:100%}}
+.totals a{color:white;display:inline-block;padding:10px 3px}
+.totals a:focus-visible{outline-color:#ffdc95}
+.badge{display:inline-block;font-size:14px;border-radius:6px;margin-top:14px;padding:2px 8px;font-weight:650}
+.new{color:#075346;background:#d8f4e8}
+.updated{color:#70440b;background:#fff0ca}
+h2 small{font:500 16px system-ui;color:#51667a}
+h3{margin-top:8px}
+#count{margin:10px 0}
+#controls label{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+#controls select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid #afbfca;padding:6px;background:white}
+#archive{scroll-margin-top:20px}
+@media(max-width:1050px){.hero svg{opacity:.1}}
 </style>
 </head>
 <body>
@@ -56,9 +68,9 @@ footer{padding:40px 0 100px}
 <path stroke="#fff" stroke-dasharray="5 6" d="M192 24V216"/>
 <g fill="#ffdc95"><circle cx="96" cy="120" r="5"/><circle cx="192" cy="24" r="5"/><circle cx="288" cy="120" r="5"/></g>
 </svg>
-<p class="period">28 ноября — 18 декабря 2026</p>
+<p class="period">1–21 декабря 2026</p>
 <h1>Новинки MathExam</h1>
-<p>36 новых и обновлённых материалов за три недели</p>
+<p class="totals">За три недели — 46 · <a href="#archive">Архив (2)</a></p>
 </div>
 <div id="controls" hidden>
 <div class="filters" role="group" aria-label="Выбор раздела">
@@ -72,235 +84,365 @@ footer{padding:40px 0 100px}
 <button type="button" aria-pressed="false" data-tag="у">Учителям</button>
 <input type="search" aria-label="Поиск по материалам" placeholder="Тема или учебник">
 </div>
+<label>Показать <select id="kind"><option value="">Все материалы</option><option value="new">Только новые</option><option value="updated">Обновлённые</option></select></label>
+<button type="button" id="reset">Сбросить</button>
 <p role="status" id="count"></p>
 </div>
+<!-- cards -->
 <section>
-<h2>12–18 декабря</h2>
+<h2>15–21 декабря <small>27</small></h2>
 <div class="grid">
+<a class="card" data-tags="7" href="/geometry-merzlyak/study/">
+<div class="meta"><span>7–9 классы · Мерзляк</span><time datetime="2026-12-21">21 дек</time></div>
+<span class="badge new">Новое</span>
+<h3>Геометрия по полугодиям</h3>
+<p>Выберите класс и полугодие. Разберите пример на чертеже и решите две задачи самостоятельно.</p>
+</a>
+<a class="card" data-tags="7" href="/geometry-pogorelov/study/">
+<div class="meta"><span>7–9 классы · Погорелов</span><time datetime="2026-12-21">21 дек</time></div>
+<span class="badge new">Новое</span>
+<h3>Геометрия по Погорелову</h3>
+<p>Откройте тему за первое или второе полугодие. От примера можно перейти к чертежу и вернуться к решению.</p>
+</a>
+<a class="card" data-tags="7" href="/school/atanasyan9/">
+<div class="meta"><span>9 класс · Атанасян</span><time datetime="2026-12-21">21 дек</time></div>
+<span class="badge new">Новое</span>
+<h3>Геометрия от № 926 до № 1431</h3>
+<p>Найдите задачу по номеру и потренируйтесь решать задачи по её теме.</p>
+</a>
+<a class="card" data-tags="у" href="/pedagogam/raboty/">
+<div class="meta"><span>Учителям · 5–11 классы</span><time datetime="2026-12-21">21 дек</time></div>
+<span class="badge updated">Обновлено</span>
+<h3>294 самостоятельные и контрольные работы</h3>
+<p>Выберите один из четырёх вариантов. Для печати есть компактные листы и бланки с местом для решения, для редактирования — Word.</p>
+</a>
+<a class="card" data-tags="7" href="/school/merzlyak/#g8/p20">
+<div class="meta"><span>8 класс · Мерзляк</span><time datetime="2026-12-21">21 дек</time></div>
+<span class="badge updated">Обновлено</span>
+<h3>Все корни квадратного уравнения</h3>
+<p>В § 20 решите четыре уравнения и проверьте, все ли корни нашли. Для повторной попытки есть новые условия.</p>
+</a>
+<a class="card" data-tags="5" href="/trainers/symmetry-6.html">
+<div class="meta"><span>6 класс</span><time datetime="2026-12-21">21 дек</time></div>
+<span class="badge updated">Обновлено</span>
+<h3>Симметрия на сетке</h3>
+<p>Постройте симметричные точки и отрезки. Из задания можно вернуться к своему пункту Виленкина, Мерзляка или Петерсон.</p>
+</a>
+<a class="card" data-tags="7" href="/school/makarychev7/topics/umnozhenie-dvuchlenov/">
+<div class="meta"><span>7 класс · Макарычев</span><time datetime="2026-12-21">21 дек</time></div>
+<span class="badge new">Новое</span>
+<h3>Умножение двучленов</h3>
+<p>Разберите, как умножить каждый член первой скобки на каждый член второй и привести подобные слагаемые.</p>
+</a>
+<a class="card" data-tags="5 7 10 у" href="/kollegam/oshibki/">
+<div class="meta"><span>5–11 классы · учителям</span><time datetime="2026-12-21">21 дек</time></div>
+<span class="badge updated">Обновлено</span>
+<h3>Библиотека ученических ошибок</h3>
+<p>Найдите похожую ошибку среди 700 разборов. Для 7 класса добавлены 16 переходов к практике по алгебре.</p>
+</a>
+<a class="card" data-tags="5" href="/trainers/vilenkin6-percent/">
+<div class="meta"><span>6 класс · Виленкин</span><time datetime="2026-12-21">21 дек</time></div>
+<span class="badge updated">Обновлено</span>
+<h3>Проценты на шоколадке</h3>
+<p>Определите, что принять за 100 %, затем перейдите от рисунка к пропорции. Можно решать на общей доске.</p>
+</a>
+<a class="card" data-tags="к" href="/trainers/college-stereometry/course/#lesson-11">
+<div class="meta"><span>Колледж · уроки 10 и 11</span><time datetime="2026-12-20">20 дек</time></div>
+<span class="badge updated">Обновлено</span>
+<h3>Векторы и итог по стереометрии</h3>
+<p>После векторов в пространстве пройдите итоговое занятие на 90 минут. Проверьте себя на пробном билете.</p>
+</a>
+<a class="card" data-tags="5" href="/trainers/vilenkin5-35.html">
+<div class="meta"><span>5 класс · Виленкин</span><time datetime="2026-12-20">20 дек</time></div>
+<span class="badge new">Новое</span>
+<h3>Общий знаменатель</h3>
+<p>Приведите дроби к общему знаменателю. В пункте 35 есть 120 примеров для самостоятельной работы и общей доски.</p>
+</a>
 <a class="card" data-tags="7" href="/trainers/skobki-7.html">
-<div class="meta"><span>7 класс</span><time datetime="2026-12-18">18 дек</time></div>
+<div class="meta"><span>7 класс</span><time datetime="2026-12-19">19 дек</time></div>
+<span class="badge updated">Обновлено</span>
 <h3>Раскрываем скобки</h3>
-<p>Умножайте по одному слагаемому и следите за знаками.</p>
+<p>Умножайте по одному слагаемому и следите за знаками. Первый шаг сохранится при переходе на общую доску.</p>
+</a>
+<a class="card" data-tags="7" href="/school/makarychev-deep/">
+<div class="meta"><span>7–9 классы · Макарычев</span><time datetime="2026-12-19">19 дек</time></div>
+<span class="badge new">Новое</span>
+<h3>Углублённая алгебра</h3>
+<p>Выберите одну из 158 тем или загляните в мастерскую, чтобы разобрать решение по шагам.</p>
+</a>
+<a class="card" data-tags="у" href="/kollegam/">
+<div class="meta"><span>Учителям · 5–11 классы</span><time datetime="2026-12-19">19 дек</time></div>
+<span class="badge updated">Обновлено</span>
+<h3>Первый урок после каникул</h3>
+<p>Выберите один из семи комплектов или три задания для знакомства с MathExam. Обсудите ошибки и предложите похожую задачу.</p>
+</a>
+<a class="card" data-tags="5" href="/courses/vilenkin-6/">
+<div class="meta"><span>6 класс · Виленкин</span><time datetime="2026-12-19">19 дек</time></div>
+<span class="badge updated">Обновлено</span>
+<h3>Математика по Виленкину</h3>
+<p>Найдите тему среди 185 занятий или перейдите к одной из шести проверочных работ.</p>
+</a>
+<a class="card" data-tags="5 7 10" href="/praktika/">
+<div class="meta"><span>5–11 классы</span><time datetime="2026-12-18">18 дек</time></div>
+<span class="badge new">Новое</span>
+<h3>Практикум по 160 навыкам</h3>
+<p>Выберите навык, пройдите мини-урок и закрепите приём в домашней работе.</p>
 </a>
 <a class="card" data-tags="7" href="/trainers/angles-7.html">
 <div class="meta"><span>7 класс</span><time datetime="2026-12-18">18 дек</time></div>
+<span class="badge new">Новое</span>
 <h3>Углы и секущие</h3>
 <p>Найдите пары углов на чертеже. Результат можно показать учителю.</p>
 </a>
-<a class="card" data-tags="5" href="/trainers/symmetry-6.html">
-<div class="meta"><span>6 класс</span><time datetime="2026-12-18">18 дек</time></div>
-<h3>Симметрия на сетке</h3>
-<p>Постройте точки и фигуры, симметричные относительно оси или центра.</p>
-</a>
 <a class="card" data-tags="о" href="/oge/novye-zadaniya/">
 <div class="meta"><span>ОГЭ</span><time datetime="2026-12-17">17 дек</time></div>
+<span class="badge updated">Обновлено</span>
 <h3>37 типов заданий ОГЭ</h3>
 <p>Выберите метод, проверьте решение и посмотрите, какие типы стоит повторить. В практикуме 247 заданий.</p>
 </a>
 <a class="card" data-tags="е" href="/ege-profil/trainers/racionalizaciya-68.html">
 <div class="meta"><span>ЕГЭ профиль · № 15</span><time datetime="2026-12-17">17 дек</time></div>
+<span class="badge new">Новое</span>
 <h3>Метод рационализации</h3>
 <p>Потренируйтесь заменять сложные выражения более простыми с тем же знаком. В подборке 68 задач.</p>
 </a>
 <a class="card" data-tags="5" href="/trainers/summa-raznost-759.html">
 <div class="meta"><span>6 класс</span><time datetime="2026-12-17">17 дек</time></div>
+<span class="badge new">Новое</span>
 <h3>Проценты. Сумма и разность</h3>
 <p>Разберите № 759 и решите ещё 11 задач самостоятельно.</p>
 </a>
-<a class="card" data-tags="к" href="/trainers/college-stereometry/course/">
-<div class="meta"><span>Колледж · урок 10</span><time datetime="2026-12-17">17 дек</time></div>
-<h3>Векторы в пространстве</h3>
-<p>Поверните объёмную модель и переходите к практике. В уроке 144 задачи.</p>
-</a>
 <a class="card" data-tags="к" href="/trainers/college-stereometry/sphere/">
 <div class="meta"><span>Колледж · урок 9</span><time datetime="2026-12-17">17 дек</time></div>
+<span class="badge new">Новое</span>
 <h3>Шар и сфера</h3>
 <p>Разберитесь, чем отличается тело от его поверхности.</p>
 </a>
-<a class="card" data-tags="у" href="/kollegam/">
-<div class="meta"><span>Учителям</span><time datetime="2026-12-17">17 дек</time></div>
-<h3>Первое занятие с MathExam</h3>
-<p>Возьмите памятку и три задания, чтобы попробовать тренажёры с классом.</p>
-</a>
 <a class="card" data-tags="у" href="/partners/">
 <div class="meta"><span>Учителям</span><time datetime="2026-12-17">17 дек</time></div>
+<span class="badge new">Новое</span>
 <h3>Партнёрская программа</h3>
 <p>Узнайте, как рекомендовать занятия семьям и согласовать условия сотрудничества.</p>
 </a>
 <a class="card" data-tags="о 7" href="/ggb/15/">
 <div class="meta"><span>ОГЭ · № 15</span><time datetime="2026-12-17">17 дек</time></div>
+<span class="badge updated">Обновлено</span>
 <h3>Внешний угол треугольника</h3>
 <p>Сопоставьте углы на чертеже и примените свойство в новой задаче.</p>
 </a>
 <a class="card" data-tags="7 10" href="/geometry-memory/">
 <div class="meta"><span>Геометрия</span><time datetime="2026-12-17">17 дек</time></div>
+<span class="badge new">Новое</span>
 <h3>Геометрия по памяти</h3>
 <p>Найдите тему по учебнику. Для повторения есть 330 озвученных карточек и 660 задач.</p>
 </a>
 <a class="card" data-tags="5" href="/school/peterson5/">
 <div class="meta"><span>5 класс · Петерсон</span><time datetime="2026-12-17">17 дек</time></div>
+<span class="badge updated">Обновлено</span>
 <h3>Логика и доказательства</h3>
 <p>Выберите одну из 43 тем и попробуйте выполнить задание самостоятельно.</p>
 </a>
 <a class="card" data-tags="5" href="/trainers/procenty-cherez-1.html">
 <div class="meta"><span>6 класс</span><time datetime="2026-12-16">16 дек</time></div>
+<span class="badge new">Новое</span>
 <h3>Проценты через 1 %</h3>
 <p>Посмотрите, какую часть сотни занимает один процент. Решите 15 задач на клетчатой сетке.</p>
 </a>
 <a class="card" data-tags="7" href="/trainers/tyurin-statistics/">
 <div class="meta"><span>7–9 классы · Тюрин</span><time datetime="2026-12-16">16 дек</time></div>
+<span class="badge updated">Обновлено</span>
 <h3>Вероятность и статистика</h3>
 <p>Найдите практику по нужному пункту пособия. Доступны все 96 пунктов.</p>
 </a>
+</div>
+</section>
+<section>
+<h2>8–14 декабря <small>10</small></h2>
+<div class="grid">
 <a class="card" data-tags="е 10" href="/trainers/log-powers/">
 <div class="meta"><span>ЕГЭ база · № 16</span><time datetime="2026-12-14">14 дек</time></div>
+<span class="badge new">Новое</span>
 <h3>Логарифмы и степени</h3>
 <p>Пройдите вычисления по шагам и проверьте, как связаны степень и логарифм.</p>
 </a>
 <a class="card" data-tags="е" href="/ege-profil/part-two/">
 <div class="meta"><span>ЕГЭ профиль · № 19</span><time datetime="2026-12-14">14 дек</time></div>
+<span class="badge updated">Обновлено</span>
 <h3>Как проверить доказательство</h3>
 <p>В школе второй части выберите № 19. Там 114 задач с проверкой доказательства и четыре исследования.</p>
 </a>
 <a class="card" data-tags="о" href="/books/oge-practice/">
 <div class="meta"><span>ОГЭ · к книге</span><time datetime="2026-12-14">14 дек</time></div>
+<span class="badge updated">Обновлено</span>
 <h3>Практика по книге</h3>
 <p>Сверьте ход решения с пошаговым разбором любого из 228 упражнений.</p>
 </a>
 <a class="card" data-tags="е 10" href="/ege-profil/trainers/parameters-18/">
 <div class="meta"><span>ЕГЭ профиль · № 18</span><time datetime="2026-12-13">13 дек</time></div>
+<span class="badge updated">Обновлено</span>
 <h3>Задачи с параметрами</h3>
 <p>Меняйте параметр и наблюдайте, как меняется число решений. Здесь 60 задач и семь моделей.</p>
 </a>
 <a class="card" data-tags="7" href="/trainers/grade8-roots-pythagoras.html">
 <div class="meta"><span>8 класс</span><time datetime="2026-12-13">13 дек</time></div>
+<span class="badge updated">Обновлено</span>
 <h3>Корни и теорема Пифагора</h3>
 <p>Повторите таблицу квадратов и проверьте себя на 20 пифагоровых тройках.</p>
 </a>
-</div>
-</section>
-<section>
-<h2>5–11 декабря</h2>
-<div class="grid">
 <a class="card" data-tags="о" href="/books/oge-links.html">
 <div class="meta"><span>ОГЭ · к книге</span><time datetime="2026-12-11">11 дек</time></div>
+<span class="badge updated">Обновлено</span>
 <h3>Поиск по странице книги</h3>
 <p>Выберите издание и укажите страницу, чтобы сразу открыть нужную тему.</p>
 </a>
 <a class="card" data-tags="о 7" href="/geometry-course/atlas/chords-tangent.html">
 <div class="meta"><span>ОГЭ · № 24 и 25</span><time datetime="2026-12-11">11 дек</time></div>
+<span class="badge updated">Обновлено</span>
 <h3>Хорды и касательная</h3>
 <p>После разбора запишите доказательство самостоятельно и проверьте его.</p>
 </a>
 <a class="card" data-tags="10" href="/trainers/atanasyan-theory-2-10.html">
 <div class="meta"><span>10 класс · Атанасян</span><time datetime="2026-12-08">8 дек</time></div>
+<span class="badge updated">Обновлено</span>
 <h3>Стереометрия на слух</h3>
 <p>Послушайте формулировки и проверьте себя по 44 карточкам теории.</p>
 </a>
 <a class="card" data-tags="5" href="/learning/grade6-proportions-course.html">
 <div class="meta"><span>6 класс · Виленкин</span><time datetime="2026-12-08">8 дек</time></div>
+<span class="badge new">Новое</span>
 <h3>Пропорции с нуля</h3>
 <p>Пройдите путь от отношения двух чисел до самостоятельного составления пропорций за 42 урока.</p>
 </a>
 <a class="card" data-tags="к" href="/trainers/college-exam/">
 <div class="meta"><span>Колледж</span><time datetime="2026-12-08">8 дек</time></div>
+<span class="badge new">Новое</span>
 <h3>Экзамен по математике</h3>
 <p>Потренируйтесь решать экзаменационные задачи на общей доске. В подборке 72 задачи.</p>
 </a>
+</div>
+</section>
+<section>
+<h2>1–7 декабря <small>9</small></h2>
+<div class="grid">
 <a class="card" data-tags="е" href="/ege-baza/inequality-match/homework/">
 <div class="meta"><span>ЕГЭ база · № 18</span><time datetime="2026-12-07">7 дек</time></div>
+<span class="badge new">Новое</span>
 <h3>Неравенства дома</h3>
 <p>Закрепите соответствие между неравенством и его решением на числовой прямой.</p>
 </a>
 <a class="card" data-tags="у" href="/pedagogam/deepseek/">
 <div class="meta"><span>Учителям</span><time datetime="2026-12-07">7 дек</time></div>
+<span class="badge new">Новое</span>
 <h3>Мастерская DeepSeek</h3>
 <p>Соберите собственный интерактивный тренажёр на бесплатном курсе для учителей.</p>
 </a>
 <a class="card" data-tags="7" href="/trainers/geometry-area-repair.html">
 <div class="meta"><span>Геометрия</span><time datetime="2026-12-05">5 дек</time></div>
+<span class="badge new">Новое</span>
 <h3>Площади фигур</h3>
 <p>Выберите один из пяти тренажёров и разберите решение на доске.</p>
 </a>
-</div>
-</section>
-<section>
-<h2>28 ноября — 4 декабря</h2>
-<div class="grid">
 <a class="card" data-tags="о е" href="/exam-lab/">
 <div class="meta"><span>ОГЭ и ЕГЭ</span><time datetime="2026-12-04">4 дек</time></div>
+<span class="badge updated">Обновлено</span>
 <h3>Энциклопедия математических идей</h3>
 <p>Узнайте, по каким признакам выбрать метод, и примените его в другой задаче.</p>
 </a>
 <a class="card" data-tags="е" href="/ege-baza/inequality-match/strict-boundaries.html">
 <div class="meta"><span>ЕГЭ база · № 18</span><time datetime="2026-12-04">4 дек</time></div>
+<span class="badge new">Новое</span>
 <h3>Строгие границы</h3>
 <p>Определите, включать ли граничную точку в ответ.</p>
 </a>
 <a class="card" data-tags="7" href="/trainers/muravin7/">
 <div class="meta"><span>7 класс · Муравин</span><time datetime="2026-12-03">3 дек</time></div>
+<span class="badge new">Новое</span>
 <h3>Алгебра за полугодие</h3>
 <p>Повторите пройденные темы в 18 практикумах с доской.</p>
 </a>
 <a class="card" data-tags="7" href="/school/makarychev7/">
 <div class="meta"><span>7 класс · Макарычев</span><time datetime="2026-12-03">3 дек</time></div>
+<span class="badge updated">Обновлено</span>
 <h3>Алгебра в задачах</h3>
 <p>Примените материал первых трёх глав в девяти практических задачах.</p>
 </a>
 <a class="card" data-tags="7" href="/geometry-pogorelov/semester/">
 <div class="meta"><span>7–9 классы · Погорелов</span><time datetime="2026-12-03">3 дек</time></div>
+<span class="badge new">Новое</span>
 <h3>Геометрия за полугодие</h3>
 <p>Вспомните свойства фигур по чертежам и переходите к задачам.</p>
 </a>
 <a class="card" data-tags="5" href="/courses/vilenkin-5/">
 <div class="meta"><span>5 класс · Виленкин</span><time datetime="2026-12-02">2 дек</time></div>
+<span class="badge updated">Обновлено</span>
 <h3>Математика на весь год</h3>
 <p>Найдите нужный номер среди 175 заданий и откройте доску для решения.</p>
 </a>
+</div>
+</section>
+<section id="archive">
+<h2>Архив <small>2</small></h2>
+<div class="grid">
 <a class="card" data-tags="к" href="/trainers/college-stereometry/solids-of-revolution/">
 <div class="meta"><span>Колледж · урок 8</span><time datetime="2026-11-29">29 ноя</time></div>
+<span class="badge new">Новое</span>
 <h3>Тела вращения</h3>
 <p>Рассмотрите цилиндр и конус и разберите задачи на их размеры.</p>
 </a>
 <a class="card" data-tags="5 о" href="/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html">
 <div class="meta"><span>5–6 классы · ОГЭ</span><time datetime="2026-11-29">29 ноя</time></div>
+<span class="badge updated">Обновлено</span>
 <h3>Деление на десятичную дробь</h3>
 <p>Перенесите запятую в обоих числах так, чтобы делитель стал натуральным.</p>
 </a>
 </div>
 </section>
+<!-- /cards -->
 </main>
 <footer><a href="#top">Наверх ↑</a><a href="/courses/">Учебные курсы</a></footer>
 <script>
 (() => {
   const panel = document.getElementById('controls');
-  const buttons = panel.querySelectorAll('button');
+  const buttons = panel.querySelectorAll('[data-tag]');
   const search = panel.querySelector('input');
+  const kind = document.getElementById('kind');
   const normalize = s => s.toLowerCase().replace(/ё/g, 'е').trim();
   function filter() {
     const tag = panel.querySelector('[aria-pressed=true]').dataset.tag;
     const query = normalize(search.value);
     let total = 0;
+    let archived = 0;
     for (const week of document.querySelectorAll('main section')) {
       let visible = 0;
       for (const card of week.querySelectorAll('.card')) {
         const match = !tag || card.dataset.tags.split(' ').includes(tag);
-        card.hidden = !match || !normalize(card.textContent).includes(query);
+        const typeOK = !kind.value || card.querySelector('.badge').classList.contains(kind.value);
+        card.hidden = !match || !typeOK || !normalize(card.textContent).includes(query);
         if (!card.hidden) visible++;
       }
       week.hidden = !visible;
+      week.querySelector('small').textContent = visible;
+      if (week.id === 'archive') archived = visible;
       total += visible;
     }
     document.getElementById('count').textContent = total
-      ? 'Найдено материалов: ' + total
-      : 'Совпадений нет. Измените запрос или нажмите «Все».';
+      ? 'За три недели — ' + (total - archived) + ' · В архиве — ' + archived
+      : 'Совпадений нет. Измените запрос или сбросьте фильтры.';
   }
   for (const button of buttons) button.addEventListener('click', () => {
     for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
-    if (!button.dataset.tag) search.value = '';
     filter();
   });
   search.addEventListener('input', filter);
+  kind.addEventListener('change', filter);
+  function reset() {
+    search.value = '';
+    kind.value = '';
+    buttons[0].click();
+  }
+  document.getElementById('reset').addEventListener('click', reset);
+  document.querySelector('.totals a')?.addEventListener('click', reset);
+  window.addEventListener('pageshow', filter);
   panel.hidden = false;
   filter();
 })();

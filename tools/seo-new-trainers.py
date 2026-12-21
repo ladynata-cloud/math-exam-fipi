@@ -62,6 +62,10 @@ def main():
         print(f"{name}: {url} missing from sitemap. Link the public lesson from its catalog, "
               "update the reviewed sitemap inputs if needed, then run tools/build-sitemap.py.", file=sys.stderr)
     print(f"New learner pages checked: {checked}; missing: {len(missing)}")
+    if not missing:
+        # Compare with the actual PR base even if someone edited the XML by hand.
+        from novinki import sync
+        sync(ROOT, listed, verify=True, base=args.base)
     return int(bool(missing))
 
 
