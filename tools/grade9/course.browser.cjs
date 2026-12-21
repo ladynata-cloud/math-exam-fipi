@@ -73,6 +73,16 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
       await page.press('#grade9-number','Enter');
       await page.locator('[data-main-model] svg').first().waitFor();
       assert.match(page.url(),/theory-137-part-1$/);
+      await page.getByRole('button',{name:'← К списку главы'}).click();
+      assert.equal(await page.locator('#catalog-chapter').inputValue(),'XV');
+      assert.match(await page.locator('.course-coverage').innerText(),/Задачи — 72 · пункты теории — 8 · вопросы — 21/);
+      assert.doesNotMatch(await page.innerText('#grade9-app'),/Остальные материалы готовятся|готовится|7 класс\n8 класс/);
+      assert.match(await page.innerText('.catalog-results > p'),/Найдено карточек: 145\./);
+      await page.selectOption('#catalog-chapter','');
+      assert.match(await page.innerText('.catalog-results > p'),/Найдено карточек: 159\./);
+      await page.goto(origin+prefix+'?chapter=16');
+      assert.equal(await page.locator('.course-coverage').innerText(),'Задачи — 64');
+      assert(await page.locator('#catalog-chapter').isHidden());
       await page.goto(origin+prefix+'?chapter=10#atanasyan-7-9-main-997-part-1');
       const figure=page.locator('[data-main-model] svg').first();
       await figure.waitFor();

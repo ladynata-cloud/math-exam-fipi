@@ -88,9 +88,33 @@
     link.href = url;
     neighbors.append(link);
   }
+  // The shared catalogue includes references for the theory dialog. Count
+  // only this chapter's own lessons, with one number per multipart exercise.
+  function chapterSummary(bank) {
+    const byKind = kind => new Set(bank.lessons.filter(row=>row.source.collection===kind)
+      .map(row=>row.source.point || row.source.exercise)).size;
+    const counts = ['Задачи — '+byKind('main')];
+    if (group.start) counts.push('пункты теории — '+byKind('theory'), 'вопросы — '+byKind('selfcheck'));
+    const summary = app.querySelector('.course-coverage');
+    summary.textContent = counts.join(' · ');
+    const note = summary.nextElementSibling;
+    note.textContent = 'Карточек с учётом подпунктов — '+bank.lessons.length+'.';
+    // The full-book inventory shows empty grades and partial, unrelated chapters
+    // in a single-chapter reader. Grade navigation is available above the list.
+    app.querySelector('.book-inventory')?.remove();
+    const chapter = id('catalog-chapter');
+    if (!bank.supportingTheory.length) {
+      chapter.closest('label').hidden = true;
+      return;
+    }
+    note.textContent += ' Для повторения можно выбрать другую главу в фильтре и открыть нужный пункт теории.';
+    chapter.options[0].textContent = 'Вместе с теорией для повторения';
+    chapter.value = bank.lessons[0].source.chapter;
+    chapter.dispatchEvent(new Event('change'));
+  }
   // The reader uses history.replaceState for same-document lesson switches.
   // Observe only structural changes, never the text of a pupil's answer.
-  function navigation(rows,notice) {
+  function navigation(rows,notice,bank) {
     const title = group.title+' · № '+group.first+'–'+group.last;
     function update() {
       const active = location.hash.slice(1);
@@ -119,7 +143,10 @@
         }
       } else {
         const heading = app.querySelector('main > h1');
-        if (heading) heading.textContent = group.title;
+        if (heading) {
+          heading.textContent = group.title;
+          chapterSummary(bank);
+        }
         const search = id('catalog-search');
         if (search) search.placeholder = 'Номер или название в этой главе';
         status.textContent = '9 класс · № '+group.first+'–'+group.last;
@@ -162,7 +189,7 @@
         course.destroy();
         throw Error('Incomplete collection');
       }
-      navigation(rows,notice);
+      navigation(rows,notice,bank);
     }).catch(() => {
       app.replaceChildren();
       status.textContent='Главу не удалось загрузить. Проверь соединение и попробуй ещё раз.';
