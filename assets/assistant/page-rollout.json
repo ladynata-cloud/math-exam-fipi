@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "5f03dbce5a4e0e22ce05f9c2e1be3faf5064f5ca",
+  "baseSha": "6981d8daddd796734fd38f493d209f9837103154",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -345,7 +345,7 @@
       "beforeSha256": "fd568071b500710aa34a953251a8ec2eebfde6df95d2faa469d7e81bd8905ab3",
       "afterSha256": "1b3e7a5a7cbd1cf0f8361366ac80f7ae96262cff7f5e68a4e2eff2bc3685b8f8",
       "placement": "before-head-close",
-      "sourceSha": "5f03dbce5a4e0e22ce05f9c2e1be3faf5064f5ca"
+      "sourceSha": "d41d77ec019bda6dc62f537731155aa1bda4415d"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -9555,7 +9555,7 @@
     },
     {
       "previousBaseSha": "6981d8daddd796734fd38f493d209f9837103154",
-      "sourceBaseSha": "5f03dbce5a4e0e22ce05f9c2e1be3faf5064f5ca",
+      "sourceBaseSha": "d41d77ec019bda6dc62f537731155aa1bda4415d",
       "task": "docs/tasks/EGE_PROFILE_MAP_ART_20261222.md",
       "changedPaths": [
         "ege-profil/index.html"
