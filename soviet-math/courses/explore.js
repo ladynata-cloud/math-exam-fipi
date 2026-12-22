@@ -457,6 +457,120 @@
       }
     };
   }
+  {
+    const path=(d,c=ink,w=2,dash='')=>
+      `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash||'none'}"/>`;
+    const rect=(x,y,w,h,fill,c=line)=>
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${c}" stroke-width="1.5"/>`;
+    const spot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="4" fill="${c}" stroke="white" stroke-width="1.5"/>`;
+    labs['popova/place-value']={
+      title:'Меняем число десятков',label:'Пачки по 10',min:0,max:9,at:6,
+      prompt:'В кассе четыре пачки по 100 билетов, шесть пачек по 10 и два отдельных билета. Убери все пачки по десять. Какую цифру придётся записать между четвёркой и двойкой?',
+      why:'Два отдельных билета остаются единицами даже тогда, когда нет десятков. В записи 402 ноль занимает место десятков. Если пропустить его, четвёрка станет обозначать всего четыре десятка.',
+      render(n){
+        const total=402+10*n;
+        let drawing='';
+        [4,n,2].forEach((value,i)=>{
+          const x=12+114*i;
+          drawing+=rect(x,8,108,149,i===1?sand:light)+txt(x+54,29,['Сотни','Десятки','Единицы'][i],ink,15);
+          for(let j=0;j<value;j++)drawing+=rect(x+19,117-10*j,70,7,i===1?red:green,'none');
+          drawing+=txt(x+54,149,value,i===1?red:green,23);
+        });
+        drawing+=txt(180,188,'400 + '+(10*n)+' + 2 = '+total,ink,19);
+        return {drawing,value:n,alt:`Сотен 4, десятков ${n}, единиц 2. Всего ${total} билетов.`,
+          note:n?`Пачек по десять сейчас ${n}. Они дают ${10*n} билетов. В кассе 400 + ${10*n} + 2 = ${total}.`:
+            'Пачек по десять нет. В среднем столбце остаётся 0. Прочитай число 402 слева направо.'};
+      }
+    };
+    labs['popova/scale']={
+      title:'От плана к дорожке',label:'Длина на плане',min:1,max:8,at:4,
+      prompt:'На плане длина дорожки 4 см. Один сантиметр обозначает два метра. Какой длины будет дорожка, если на плане продлить её на сантиметр?',
+      why:'Каждый сантиметр на плане означает 200 см, или 2 м на местности. После добавления сантиметра на плане получится 5 см. Длина дорожки составит 5 · 2 = 10 м. Масштаб остаётся 1 : 200.',
+      render(n){
+        let drawing=txt(24,22,'На плане · '+n+' см',ink,16,'start')+txt(24,120,'На местности · '+2*n+' м',ink,16,'start');
+        for(let i=0;i<8;i++){
+          drawing+=rect(24+39*i,34,39,22,i<n?light:'#fff',i<n?green:line);
+          for(let j=0;j<2;j++)drawing+=rect(24+39*i+19.5*j,132,19.5,22,i<n?sand:'#fff',i<n?red:line);
+        }
+        for(let i=0;i<=8;i++)drawing+=txt(24+39*i,76,i,ink,14)+txt(24+39*i,174,2*i,ink,14);
+        drawing+=path('M'+(24+39*n)+' 29v31',green,3)+path('M'+(24+39*n)+' 127v31',red,3);
+        return {drawing,value:n+' см',alt:`На двух шкалах отмечено ${n} см на плане и ${2*n} м на местности.`,
+          note:`Одному верхнему делению соответствуют два нижних. Длина дорожки равна ${n} · 2 = ${2*n} м.`};
+      }
+    };
+    labs['makarychev/multiply']={
+      title:'Четыре части прямоугольника',label:'Сторона квадрата x',min:2,max:6,at:4,
+      prompt:'Разбей прямоугольник со сторонами x + 3 и x + 2 на четыре части. У какой части площадь не зависит от x? Измени x и проверь.',
+      why:'Складывая площади четырёх частей, получаем x² + 3x + 2x + 6. Та же площадь равна (x + 3)(x + 2). Поэтому средние слагаемые дают 5x, а свободный член всегда равен 6.',
+      render(x){
+        const k=18,a=180-(x+3)*k/2,b=110-(x+2)*k/2,s=x*k,r=a+s,t=b+s;
+        const drawing=rect(a,b,s,s,light,green)+rect(r,b,3*k,s,sand,ink)+rect(a,t,s,2*k,sand,ink)+rect(r,t,3*k,2*k,'#fff',red)+
+          txt(a+s/2,b-9,'x',green)+txt(r+27,b-9,'3')+txt(a-14,b+s/2+5,'x',green)+txt(a-14,t+24,'2')+
+          txt(a+s/2,b+s/2+6,'x²',green)+txt(r+27,b+s/2+6,'3x')+txt(a+s/2,t+24,'2x')+txt(r+27,t+24,'6',red)+
+          path(`M${a} ${t+29}h7v7`,red,1.5);
+        return {drawing,value:'x = '+x,alt:'Части прямоугольника имеют площади '+[x*x,3*x,2*x,6].join(', ')+'.',
+          note:`При x = ${x} площадь равна ${x+3} · ${x+2} = ${(x+3)*(x+2)}. По частям получается ${x*x} + ${3*x} + ${2*x} + 6.`};
+      }
+    };
+    // Square lattice. Both coordinates have the same unit length.
+    function grid(ox,oy,k){
+      let art='';
+      for(let x=ox%k;x<=322;x+=k)if(x>=26)art+=path(`M${x} 12V188`,line,1);
+      for(let y=oy%k;y<=188;y+=k)if(y>=12)art+=path(`M26 ${y}H322`,line,1);
+      return art+path(`M26 ${oy}H333l-6 -4m6 4l-6 4M${ox} 188V8l-4 6m4 -6l4 6`,ink,1.6)+
+        txt(343,oy+6,'x')+txt(ox-14,18,'y');
+    }
+    labs['makarychev/linear']={
+      title:'Поворот прямой',label:'Коэффициент k',min:-2,max:2,at:1,
+      prompt:'График задан формулой y = kx + 1. Какая из двух отмеченных точек останется на своём месте при любом k? Поставь k = 0 и проверь.',
+      why:'В точке с абсциссой 0 слагаемое kx исчезает и получается y = 1. Если от этой точки сдвинуться вправо на единицу, ордината изменится на k. При отрицательном k прямая идёт вниз слева направо.',
+      render(k){
+        const a=180,b=100,h=20,w=k?Math.min(140,86/Math.abs(k)):140;
+        const drawing=grid(a,b+h,h)+path(`M${a-w} ${b+k*w}L${a+w} ${b-k*w}`,green,3)+
+          spot(a,b,red)+spot(a+h,b-h*k,green)+txt(a-13,k===0?b-6:b+5,'1',red,14)+txt(a+(k>0?8:-12),b+h+16,'0',ink,13)+
+          txt(a+h,b+h+(k===-2?-5:16),'1',ink,13)+rect(270,12,82,30,'#fff')+txt(311,33,'(1, '+fmt(k+1)+')',green,16);
+        return {drawing,value:'k = '+fmt(k),alt:`Прямая проходит через точки (0, 1) и (1, ${fmt(k+1)}).`,
+          note:`При x = 0 ордината равна 1. При x = 1 получаем ${fmt(k)} + 1 = ${fmt(k+1)}. ${k>0?'Прямая поднимается вправо.':k<0?'Прямая опускается вправо.':'Прямая параллельна оси x.'}`};
+      }
+    };
+    labs['pogorelov/order']={
+      title:'Порядок трёх точек',label:'Координата M',min:-3,max:15,at:5,
+      prompt:'Точки A и B неподвижны. Когда сумма AM + MB равна длине AB? Переведи M за каждый из концов отрезка и проверь, какое равенство теперь верно.',
+      why:'Если M лежит между A и B, то AM + MB = AB. Равенство сохраняется и при совпадении M с одним из концов. За пределами отрезка путь через M длиннее AB на удвоенное расстояние от M до ближайшего конца.',
+      render(n){
+        const pos=i=>84+16*i,a=pos(0),b=pos(12),m=pos(n),am=Math.abs(n),mb=Math.abs(12-n);
+        let drawing=path('M18 98H342',ink,1.5)+path(`M${a} 98H${b}`,ink,3);
+        for(let i=-3;i<=15;i++)drawing+=path(`M${pos(i)} 94v8`,ink,1);
+        drawing+=path(`M${a} 74V64H${m}V74`,green,2)+path(`M${m} 122V132H${b}V122`,red,2)+
+          spot(a,98,green)+spot(b,98,green)+spot(m,98,red)+
+          txt(a,121,'A',ink,15)+txt(b,121,'B',ink,15)+txt(m,89,'M',red,15)+
+          txt(180,39,'AM = '+am,green,18)+txt(180,165,'MB = '+mb,red,18);
+        const relation=n<0?'A лежит между M и B. MB = MA + AB.':n>12?'B лежит между A и M. AM = AB + BM.':
+          n===0||n===12?'M совпадает с точкой '+(n?'B.':'A.'):'M лежит между A и B.';
+        return {drawing,value:fmt(n),alt:'AB = 12. '+relation,
+          note:relation+` AM + MB = ${am} + ${mb} = ${am+mb}. Длина AB всегда равна 12.`};
+      }
+    };
+    labs['pogorelov/translation']={
+      title:'Перенос двух точек',label:'Сдвиг вправо',min:1,max:5,at:4,
+      prompt:'Подними обе точки на три единицы и сдвинь их вправо на одно и то же расстояние. Как изменится длина отрезка между ними?',
+      why:'Прибавляем один и тот же вектор к обоим концам отрезка. Разность абсцисс остаётся равной 1, а разность ординат равна −3. Поэтому квадрат длины и до, и после переноса равен 1² + (−3)² = 10.',
+      render(n){
+        const x=i=>158+i*20,y=i=>110-i*20;
+        const move=(i,j,c)=>{
+          const u=x(i+n),v=y(j+3),d=Math.hypot(n,3),s=n/d,t=-3/d;
+          return path(`M${x(i)} ${y(j)}L${u} ${v}`,c,2,'4 4')+
+            path(`M${u-12*s-5*t} ${v-12*t+5*s}L${u} ${v}L${u-12*s+5*t} ${v-12*t-5*s}`,c,2)+
+            spot(x(i),y(j),ink)+spot(u,v,c);
+        };
+        const drawing=grid(158,110,20)+path('M118 90L138 150',ink,3)+
+          path(`M${x(n-2)} 30L${x(n-1)} 90`,green,3)+move(-2,1,green)+move(-1,-2,green)+
+          txt(103,95,'A')+txt(123,158,'B')+txt(x(n-2)+(n===1?-17:15),29,'A′',green)+txt(x(n-1)+16,95,'B′',green);
+        return {drawing,value:'('+n+', 3)',alt:`Параллельный перенос на вектор (${n}, 3). A′(${fmt(n-2)}, 4), B′(${fmt(n-1)}, 1).`,
+          note:`Одна клетка — единица. A(−2, 1) переходит в A′(${fmt(n-2)}, 4), а B(−1, −2) в B′(${fmt(n-1)}, 1). Сравни отрезки AB и A′B′.`};
+      }
+    };
+  }
   function draw(model,n){
     if(!Number.isInteger(n) || n<model.min || n>model.max)throw Error('Invalid position');
     const {value,alt,drawing,note}=model.render(n);

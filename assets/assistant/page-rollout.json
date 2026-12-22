@@ -2331,10 +2331,10 @@
       "placement": "before-head-close"
     },
     "soviet-math/index.html": {
-      "beforeSha256": "fc1ed6bc7a8ef4cbbcabc29bff015cc3ef7bfece415572080a2445618e22e5d2",
-      "afterSha256": "e768d0e3fea32cacd422ed6c90a0fc79b39b54cb14d05cd2d6c187cfbcc33ba4",
+      "beforeSha256": "f9c28387efa801628d59a8f63581687f94542ef168dad9c2d7c37ccf81cc3643",
+      "afterSha256": "5f9a73c79b5365f96bfb8f2c7cbfa4ec92a8d13faa07165073f43db4a45184d2",
       "placement": "before-head-close",
-      "sourceSha": "be5bfc2a193ed9f99defb93fa58e61a749589360"
+      "sourceSha": "8e6e55e34503c1e009193fbe8434ef4670f9e13e"
     },
     "stereo-course/index.html": {
       "beforeSha256": "77a6ebb14e5537b963088bc88385b279f3597842b7edecfb3e269da97ef847f2",
@@ -9608,6 +9608,22 @@
         "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
       },
       "reason": "Publish the step-by-step rationalization trainer for FIPI 15, keeping the existing navigator includes.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "be5bfc2a193ed9f99defb93fa58e61a749589360",
+      "sourceBaseSha": "8e6e55e34503c1e009193fbe8434ef4670f9e13e",
+      "task": "docs/tasks/SOVIET_THREE_EDITIONS_20261222.md",
+      "changedPaths": [
+        "soviet-math/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "fc1ed6bc7a8ef4cbbcabc29bff015cc3ef7bfece415572080a2445618e22e5d2",
+        "afterSha256": "e768d0e3fea32cacd422ed6c90a0fc79b39b54cb14d05cd2d6c187cfbcc33ba4",
+        "placement": "before-head-close",
+        "sourceSha": "be5bfc2a193ed9f99defb93fa58e61a749589360"
+      },
+      "reason": "Expand the Soviet textbook library from four to seven courses. Preserve the existing navigator includes.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     }
   ],
