@@ -16,7 +16,8 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+deco
  await firstSection.waitFor();
  assert.equal(await page.locator('#main .skill-row').count(),24);
  assert.match(await firstSection.locator('.eyebrow').textContent(),/1 · с\. 5/);
- await firstSection.getByRole('link',{name:'Разобрать и решить',exact:true}).click();
+ assert.equal(await firstSection.getByRole('link',{name:'Разобрать и решить',exact:true}).getAttribute('href'),'merzlyak/#g8/p1');
+ await firstSection.getByRole('link',{name:'Ещё практика · Макарычев, 8 класс',exact:true}).click();
  await page.waitForURL('**/school/makarychev8/index.html#lesson/p01/0');
  await page.locator('.lesson-layout #problem').waitFor();
  assert.equal(await page.locator('button[data-action="task"][aria-current="step"]').getAttribute('data-index'),'0');
