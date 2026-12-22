@@ -11,6 +11,7 @@ SUBJECTS = ('arithmetic', 'algebra', 'geometry', 'skanavi')
 PDF = {
     'MathExam-start.pdf': 'С чего начать · 8 с.',
     'MathExam-razbory.pdf': 'По страницам учебников · 80 с.',
+    'MathExam-6-marshrutov.pdf': 'Шесть маршрутов к задачам Сканави · 20 с.',
     'MathExam-opyty.pdf': 'Математические опыты · 20 с.',
     'MathExam-baza.pdf': 'Базовый курс · 100 с.',
     'MathExam-praktikum.pdf': 'Практикум · 100 с.',
@@ -37,6 +38,8 @@ MathExam  ·  https://mathexam.space/soviet-math/courses/
 Первая ступень каждой книги — уроки 1–18 и проверочные работы № 1–3. Вторая ступень — уроки 19–36 и работы № 4–6. В алгебре и геометрии можно заниматься параллельно. Сложные номера Сканави требуют знаний старшей школы.
 
 MathExam-razbory.pdf содержит 144 разбора из разделов «Задание по книге» и «Подсказка к номеру в сборнике». Указатели к арифметике начинаются на с. 1, к алгебре на с. 21, к геометрии на с. 41, к сборнику Сканави на с. 61. На каждой странице с разбором указано место в выбранном издании. Страницы учебника сверяйте по печатным номерам. Страницы в указателе PDF ведут к соответствующим разборам.
+
+Тетрадь MathExam-6-marshrutov.pdf для 10–11 классов связывает занятия из разных книг. На с. 3–14 даны шесть маршрутов по четыре коротких задания и одной большой задаче. На с. 15–20 можно сверить ход решения. QR-коды и ссылки на уроки ведут на сайт. Чтобы заниматься без сети, откройте соответствующий курс в распакованной папке и найдите урок по названию.
 
 В MathExam-opyty.pdf на с. 1–16 можно сравнить два рисунка и записать свой вывод, а на с. 17–20 проверить наблюдение. Эти же 16 примеров в интерактивных курсах позволяют менять исходные данные с помощью кнопок и ползунка.
 
@@ -102,7 +105,7 @@ def page(subject):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
-    parser.add_argument('--pdf-dir', type=Path, help='Folder containing all nine approved print files')
+    parser.add_argument('--pdf-dir', type=Path, help='Folder containing all ten approved print files')
     args = parser.parse_args()
     files = {(k or 'index') + '.html': page(k) for k in ('', *SUBJECTS)}
     files['LICENSE.txt'] = (ROOT / 'LICENSE').read_bytes()
@@ -128,7 +131,7 @@ def main():
         for name, payload in files.items():
             if archive.read(name) != payload:
                 raise ValueError('Stale ' + name)
-    print('SOVIET_OFFLINE_OK · 5 HTML, 9 PDF, license and instructions')
+    print('SOVIET_OFFLINE_OK · 5 HTML, 10 PDF, license and instructions')
 
 
 if __name__ == '__main__':
