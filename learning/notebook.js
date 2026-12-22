@@ -152,15 +152,16 @@
       if (!alive) return;
       const page = state?.page, current = page?.id === state?.activePageId && Boolean(page), writes = pending();
       const busy = writes.some(([, entry]) => !['stroke', 'erase'].includes(entry.request.type));
+      const hasRejected = [...entries.values()].some(entry => entry.rejected);
       elements('heading').textContent = state && teacher ? 'Тетрадь · ' + state.name : 'Моя тетрадь';
       elements('presence').textContent = !state || !teacher ? '' : reachable && state.studentHasPage ? 'Ученик видит этот лист'
         : reachable && state.studentOnline ? 'Ученик открыл тетрадь' : reachable ? 'Ждём ученика' : 'Связь с сервером прервалась';
       elements('status').textContent = denied ? 'Вход в тетрадь недоступен.' : localFault ? 'Браузер не смог сохранить часть локальных записей. Скачайте их перед закрытием вкладки.'
         : writes.length ? (reachable ? 'Отправляем записи: ' : 'Ждём связи. В браузере сохранено операций: ') + writes.length
-        : !reachable ? (state ? 'Связь прервалась. Можно продолжать на открытом листе.' : 'Подключаемся к тетради…') : 'Все записи сохранены';
+        : !reachable ? (state ? 'Связь прервалась. Можно продолжать на открытом листе.' : 'Подключаемся к тетради…')
+        : hasRejected ? 'Часть записей осталась только в браузере.' : 'Все записи сохранены';
       if (page && drawing.draft && drawing.draftContext?.pageId !== page.id) return;
-      const recovered = [...entries.values()].filter(entry => entry.rejected);
-      elements('message').textContent = message || (recovered.length ? 'Есть записи, которые не удалось перенести. Они доступны для скачивания.' : '');
+      elements('message').textContent = message || (hasRejected ? 'Нажмите «Скачать локальные записи», чтобы сохранить копию.' : '');
       elements('message').hidden = !elements('message').textContent;
       elements('export').hidden = denied || !entries.size;
       elements('empty').hidden = !state || Boolean(page);

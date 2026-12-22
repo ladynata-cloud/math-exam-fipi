@@ -2,6 +2,7 @@
 
 // Real cabinet, real SQLite and separate browser contexts with synthetic users.
 const assert = require('node:assert/strict');
+const { readFile } = require('node:fs/promises');
 const { chromium } = require('playwright');
 const { notebookFixture } = require('../board-server/test/helpers/notebook-fixture.cjs');
 
@@ -101,9 +102,39 @@ const waitText = (locator, exact) => locator.filter({ hasText: exact }).waitFor(
     assert(await pupil.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await pupil.node('follow').click();
     await waitText(pupil.node('title'), 'Следующий урок');
+
+    // The pupil draws offline while the teacher takes back the turn.
+    // A rejected stroke must stay exportable and never count as saved.
+    await teacher.node('turn').click();
+    await waitText(pupil.node('turn-label'), 'Пишет ученик');
+    const before = (await f.request(f.teacher, url)).body;
+    await pupil.node('pen').click();
+    await pupil.context.setOffline(true);
+    await paint(pupil.page, 48);
+    await waitText(pupil.node('status'), 'В браузере сохранено операций: 1');
+    await teacher.node('turn').click();
+    await waitText(teacher.node('turn-label'), 'Пишет учитель');
+    await pupil.context.setOffline(false);
+    await waitText(pupil.node('message'), 'Ход уже передан');
+    const unsaved = 'Часть записей осталась только в браузере.';
+    assert.equal(await pupil.node('status').innerText(), unsaved);
+    await pupil.page.reload();
+    await waitText(pupil.node('title'), 'Следующий урок');
+    assert.equal(await pupil.node('status').innerText(), unsaved);
+    assert.deepEqual((await f.request(f.teacher, url)).body.page.strokes, before.page.strokes);
+    const [download] = await Promise.all([pupil.page.waitForEvent('download'), pupil.node('export').click()]);
+    const copy = JSON.parse(await readFile(await download.path(), 'utf8'));
+    assert.equal(copy.entries.length, 1);
+    assert.equal(copy.entries[0].rejected, 'NOTEBOOK_TURN_CHANGED');
+    assert.equal(copy.entries[0].request.type, 'stroke');
+    assert.equal(copy.entries[0].request.pageId, before.page.id);
+    assert.equal(copy.entries[0].request.turn, before.turn);
+    assert(copy.entries[0].request.payload.points.length > 1);
+    assert.equal(await pupil.node('status').innerText(), unsaved);
+    assert.equal(await teacher.node('status').innerText(), 'Все записи сохранены');
     assert.deepEqual(teacherErrors, []);
     assert.deepEqual(pupilErrors, []);
-    console.log('LEARNER_NOTEBOOK_BROWSER_OK: roster and permanent link, private sheets, trainer attachment, pen/eraser, handoff, offline writes, restart and history');
+    console.log('LEARNER_NOTEBOOK_BROWSER_OK: roster and permanent link, private sheets, trainer attachment, pen/eraser, handoff, offline writes, restart, history, rejected stroke status and export');
   } finally {
     await browser?.close();
     await f.close();
