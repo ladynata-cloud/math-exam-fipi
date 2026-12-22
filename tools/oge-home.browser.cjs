@@ -14,6 +14,20 @@ async function context(browser,options={}){
  await c.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.fulfill({status:200,body:''}));
  c.on('page',p=>p.on('pageerror',e=>report.errors.push(e.message)));return c;
 }
+function sectionHeadingVisible(id) {
+ const heading=document.getElementById(id).querySelector('h2').getBoundingClientRect();
+ const header=document.querySelector('.site-header');
+ const bottom=header&&['sticky','fixed'].includes(getComputedStyle(header).position)?header.getBoundingClientRect().bottom:0;
+ return heading.top>=bottom&&heading.bottom<=innerHeight;
+}
+async function rapidSectionJumps(page) {
+ for(const id of ['all-topics','math-literacy','practical-types']){
+  await page.locator('.oge-section-nav a[href="#'+id+'"]').press('Enter');
+ }
+ assert.equal(new URL(page.url()).hash,'#practical-types');
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ assert(await page.evaluate(sectionHeadingVisible,'practical-types'),'rapid keyboard jumps leave the final heading visible below the header');
+}
 async function allTopics(p){
  const links=p.locator('.oge-all-topics [data-oge-topic]');
  assert.equal(await links.count(),25,'25 direct topic entries without opening a menu');
@@ -39,12 +53,7 @@ async function allTopics(p){
   const jump=p.locator('.oge-section-nav a[href="#'+id+'"]');
   await jump.press('Enter');
   assert.equal(new URL(p.url()).hash,'#'+id,'keyboard section jump');
-  await p.waitForFunction(id=>{
-   const heading=document.getElementById(id).querySelector('h2').getBoundingClientRect();
-   const header=document.querySelector('.site-header');
-   const bottom=header&&['sticky','fixed'].includes(getComputedStyle(header).position)?header.getBoundingClientRect().bottom:0;
-   return heading.top>=bottom&&heading.bottom<=innerHeight;
-  },id);
+  await p.waitForFunction(sectionHeadingVisible,id);
  }
  const example=skills.first().locator('details');
  assert.equal(await example.getAttribute('open'),null,'answer starts folded');
@@ -58,6 +67,7 @@ async function allTopics(p){
  await links.last().focus();
  assert.equal(await p.evaluate(()=>document.activeElement.dataset.ogeTopic),'25','last topic is keyboard reachable');
  await fits(p);
+ if(await p.evaluate(()=>matchMedia('(prefers-reduced-motion: no-preference)').matches)) await rapidSectionJumps(p);
 }
 async function fits(p){assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow');}
 async function startGraphs(p, javaScript = true) {
