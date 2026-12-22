@@ -318,6 +318,28 @@
     });
   }
 
+  function decimalParts(raw) {
+    const token = raw.trim().replace(/−/g, '-');
+    const match = /^([+-]?)(?:(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,](\d+))?|[.,](\d+))$/.exec(token);
+    if (!match) return null;
+    const whole = (match[2] || '0').replace(/[ \u00a0\u202f]/g, '');
+    const fraction = match[3] || match[4] || '';
+    return {
+      numerator: BigInt(match[1] + whole + fraction),
+      denominator: 10n ** BigInt(fraction.length)
+    };
+  }
+
+  function matchesNumericAnswer(input, expected) {
+    if (input.length > 160) return null;
+    const pieces = input.split('/');
+    if (pieces.length > 2) return null;
+    const left = decimalParts(pieces[0]);
+    const right = pieces.length === 2 ? decimalParts(pieces[1]) : { numerator: 1n, denominator: 1n };
+    if (!left || !right || right.numerator === 0n) return null;
+    return left.numerator * right.denominator === BigInt(expected) * left.denominator * right.numerator;
+  }
+
   function check() {
     if (result) {
       msg('Этот пример уже учтён. Нажми «Следующее» или начни повторную проверку.', 'tip');
@@ -332,12 +354,17 @@
       msg('Введите ответ.', 'err');
       return;
     }
-    const answer = Number(input.replace(' ', '').replace(',', '.'));
+    const matches = matchesNumericAnswer(input, task.x);
+    if (matches === null) {
+      msg('Проверь запись числа. Используй цифры, например −3, 0,5 или 6/2. Разделяй пробелом только группы по три цифры.', 'tip');
+      el('ans').focus();
+      return;
+    }
     const latest = readStore();
     if (latest) stats = readStats(latest);
     helped = helped || !!stats.assessmentV1.pending[task.key]?.includes(task.x);
-    result = answer !== task.x ? 'wrong-answer' : helped ? 'guided' : retest ? 'recheck' : 'independent';
-    record(result, answer);
+    result = !matches ? 'wrong-answer' : helped ? 'guided' : retest ? 'recheck' : 'independent';
+    record(result, input);
     if (result === 'wrong-answer') {
       msg('Ответ неверный. Можно открыть решение или проверить себя на новом уравнении.', 'err');
     } else {
