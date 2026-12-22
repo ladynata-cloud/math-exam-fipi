@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>№ 782 · Два мотоциклиста после встречи — 5 класс | MathExam</title>
+<meta name="description" content="Как найти скорости двух мотоциклистов по расстоянию после встречи? Реши задачу № 782 за шесть шагов с анимацией и подсказками.">
+<link rel="canonical" href="https://mathexam.space/trainers/motion-782/">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff5f6;color:#142f45;font:18px/1.45 system-ui,sans-serif}main{max-width:820px;padding:22px 14px;margin:auto}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(26px,5vw,38px);line-height:1.12;letter-spacing:-.04em}h2{font-size:1.23em;line-height:1.3}small{display:block;font-size:14px;font-weight:750;letter-spacing:.07em;color:#066e69;margin:0 0 8px;text-transform:uppercase}section{background:white;border:1px solid #dae6e9;padding:18px;border-radius:22px;margin:14px 0;box-shadow:0 4px 9px #14344a06}
+svg{display:block;width:100%;height:auto}button,input{font:inherit}button{padding:10px 16px;min-height:46px;border:0;border-radius:13px;background:#e6eff4;color:#133952;cursor:pointer;font-weight:650}button:hover{filter:brightness(.95)}button:active{transform:translateY(1px)}.go{background:#006963;color:white}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}input[type=range]{min-width:85px;flex:1;accent-color:#00746c;margin:0;height:36px;cursor:pointer}input[type=text]{width:7em;max-width:100%;border:2px solid #85a2b1;border-radius:10px;padding:8px 10px;color:#133952;font-weight:bold}#when{font-variant-numeric:tabular-nums;font-size:.94em}#caption{text-align:center;font-weight:650;font-size:.95em;margin:6px auto 13px}#feedback:not(:empty){background:#fff2dc;border-radius:12px;padding:12px;margin-top:12px}#feedback.ok{background:#e2f5ed}#foot{margin-top:14px}#tip{font-weight:550;color:#3b5a70;background:transparent;padding:8px 2px;text-decoration:underline;text-underline-offset:4px}#chart{font-size:16px;padding:10px 0}.bar{display:flex;margin:6px 0;text-align:center;color:white;font-weight:bold}.bar span{flex:7;padding:6px 0;background:#087973;border-radius:8px}.bar b{flex:1;background:#bc4d12;padding:6px 0;border-radius:8px}.bar i{flex:1}#long span{background:#264f79}#long b{transition:opacity .4s}#long.cut b{opacity:.12}#chart button{font-size:15px}li{margin:8px 0}ol{padding-left:24px}#sol{background:#e7f7ef;padding:12px;border-radius:12px}#sol p:last-child{margin:0}
+@media(max-width:550px){main{padding:14px 9px}body{font-size:16px}section{padding:13px}#road{width:calc(100% + 16px);margin-left:-8px}#when{font-size:14px}button{padding:9px 12px}.row{gap:8px}}
+</style>
+<main><small><a href="/trainers/" style="color:inherit">MathExam</a> &nbsp; / &nbsp; 5 класс &nbsp; / &nbsp; № 782</small>
+<h1>Что было после встречи?</h1>
+<p>Два мотоциклиста ехали навстречу друг другу. Через <b>8 минут после встречи</b> между ними было <b>12 км</b>. Один за каждую минуту проезжал на <b>100 м</b> больше другого. Каковы их скорости?</p>
+<section><div class="row" style="justify-content:space-between"><b>Место встречи ⚑</b><output id="when"></output></div>
+<svg id="road" viewBox="0 0 720 210" role="img" aria-label="Два мотоциклиста разъезжаются от флажка влево и вправо. Цветные отрезки показывают их пути.">
+<defs><g id="bike" stroke="#122e42" stroke-linecap="round" stroke-linejoin="round">
+<g fill="#fff" stroke-width="7"><circle cx="-25" cy="8" r="12"/><circle cx="24" cy="8" r="12"/></g>
+<path d="M-25 8L-10 -10 0 8H-25M24 8L13 -21H7" fill="none" stroke-width="5"/>
+<path d="M-34 -10L-13 -9Q3 -25 16 -13L6 5H-9Z" fill="currentColor" stroke-width="3"/>
+<path d="M-14 -13L-5 -30 3 -28 13 -20M-14 -13L1 -7 -5 6H2" fill="none" stroke-width="7"/>
+<circle cx="1" cy="-36" r="10" fill="currentColor" stroke-width="3"/><path d="M2 -38H11" stroke="white" stroke-width="4"/>
+</g></defs>
+<rect y="49" width="720" height="145" rx="18" fill="#dce7ee"/>
+<path d="M8 121H711" stroke="white" stroke-width="5" stroke-dasharray="27 16"/>
+<path d="M340 8V194" stroke="#466173" stroke-dasharray="5 5" stroke-width="3"/>
+<path d="M340 4L379 14 340 26Z" fill="#e15434"/>
+<path id="left" stroke="#00857b" stroke-width="9" stroke-linecap="round"/>
+<path id="right" stroke="#d35d1c" stroke-width="9" stroke-linecap="round"/>
+<use id="a" href="#bike" color="#0fafa1"/><use id="b" href="#bike" color="#ff803c"/>
+</svg>
+<div id="caption"></div>
+<div class="row"><button class="go" id="play">Поехали</button><input aria-label="Минуты после встречи" id="time" type="range" min="0" max="8" step="0.1" value="0"><button id="reset" aria-label="К моменту встречи">↺</button></div></section>
+<section><small id="step"></small><h2 id="ask"></h2><div id="chart" hidden><div>За одну минуту, в метрах</div><div class="bar"><span id="s1">?</span><i></i></div><div id="long" class="bar"><span id="s2">?</span><b>100</b></div><button id="cut">Прикрыть лишние 100 м</button></div><form id="form" class="row"></form><div id="feedback" role="status"></div><div id="foot" class="row"><button id="tip">Подсказка</button><button class="go" id="next" hidden>Дальше →</button></div></section>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+let t=0,raf=0,index=0,solved=false;
+function draw(v){
+ t=Math.min(8,Math.max(0,v));el('time').value=t;
+ let x=340-35*t,y=340+40*t;
+ el('a').setAttribute('transform','translate('+x+' 94) scale(-1 1)');
+ el('b').setAttribute('transform','translate('+y+' 168)');
+ el('left').setAttribute('d','M340 37H'+x);el('right').setAttribute('d','M340 37H'+y);
+ el('when').textContent=Math.floor(t)+' мин '+String(Math.floor((t%1)*60+0.0001)).padStart(2,'0')+' с';
+ el('caption').textContent=t===0?'Встретились! Между ними 0 м.':t===8?'Прошло 8 минут. Между ними 12 км.':index>=3?'Между ними '+Math.round(t*1500).toLocaleString('ru')+' м':'Один едет влево, другой вправо. Расстояние растёт.';
+}
+function stop(){cancelAnimationFrame(raf);raf=0;el('play').textContent=t===8?'Ещё раз':t?'Дальше':'Поехали'}
+el('play').onclick=()=>{if(raf)return stop();if(t===8)draw(0);const start=performance.now()-t*900;el('play').textContent='Пауза';function tick(now){draw(Math.floor((now-start)/15)/60);if(t===8)stop();else raf=requestAnimationFrame(tick)}raf=requestAnimationFrame(tick)};
+el('time').oninput=e=>{draw(Math.round(+e.target.value*10)/10);stop()};
+el('reset').onclick=()=>{draw(0);stop()};
+const tasks=[
+['Как получить расстояние между мотоциклистами после встречи?',null,'','Поставь палец на флажок. Чтобы пройти от одного мотоциклиста к другому, придётся пройти оба цветных отрезка.','От одного мотоциклиста до флажка и от флажка до другого. Складываем оба пути.'],
+['Сколько метров в 12 км?',12000,'м','В каждом километре 1 000 м. Сколько их в двенадцати?','12 · 1 000 = 12 000 м. Теперь все расстояния у нас в метрах.'],
+['На сколько метров они удалялись друг от друга за одну минуту?',1500,'м','12 000 м набралось за 8 равных промежутков времени. Раздели на 8.','12 000 : 8 = 1 500 м. Значит, сумма скоростей равна 1 500 м/мин.'],
+['У быстрого есть лишние 100 м. Сколько метров останется от 1 500 м, если их прикрыть?',1400,'м','Лишний кусочек только один. Вычти его из общей длины двух полосок.','1 500 − 100 = 1 400 м. Остались два равных отрезка. Каждый равен пути медленного за минуту.'],
+['Какова скорость того, кто едет медленнее?',700,'м/мин','Две одинаковые части вместе дают 1 400 м. Найди одну часть.','1 400 : 2 = 700 м/мин. Столько метров за минуту проезжает тот, кто едет медленнее.'],
+['А какова скорость второго мотоциклиста?',800,'м/мин','Верни оранжевый кусочек. Быстрый проезжает за минуту на 100 м больше.','700 + 100 = 800 м/мин. Теперь проверим оба условия.']];
+function cut(on){el('long').classList.toggle('cut',on);el('cut').textContent=on?'Вернуть 100 м':'Прикрыть лишние 100 м'}
+el('cut').onclick=()=>cut(!el('long').classList.contains('cut'));
+function render(){
+ solved=false;let q=tasks[index],f=el('form');f.innerHTML='';el('feedback').textContent='';el('feedback').className='';el('next').hidden=true;el('tip').hidden=!q;el('tip').textContent='Подсказка';el('chart').hidden=index<3||!q;
+ el('step').textContent=q?'Шаг '+(index+1)+' из 6':'Запись в тетрадь';
+ el('ask').textContent=q?q[0]:'Скорости — 700 и 800 м/мин';
+ el('s1').textContent=el('s2').textContent=index>=5?'700':'?';cut(index===4);
+ if(!q){f.innerHTML='<ol><li>12 км = 12 000 м.</li><li>12 000 : 8 = 1 500 (м/мин) — скорость удаления.</li><li>1 500 − 100 = 1 400 (м/мин) — удвоенная скорость более медленного мотоциклиста.</li><li>1 400 : 2 = 700 (м/мин) — меньшая скорость.</li><li>700 + 100 = 800 (м/мин) — большая скорость.</li></ol><div id="sol"><b>Проверим оба условия</b><p>800 − 700 = 100 м/мин.</p><p>За 8 минут один проедет 5 600 м, другой — 6 400 м. Вместе это 12 000 м, или 12 км.</p></div>';el('next').hidden=false;el('next').textContent='Решить ещё раз';return}
+ if(index===0){f.innerHTML='<button type="button" class="go">Сложить пути</button><button type="button">Вычесть один путь из другого</button>';f.firstChild.onclick=()=>finish(true);f.lastChild.onclick=()=>hint('Разность покажет, на сколько один проехал больше. '+q[3])}
+ else f.innerHTML='<input type="text" inputmode="numeric" autocomplete="off" aria-label="Ответ числом" maxlength="10"><b>'+q[2]+'</b><button class="go">Проверить</button>';
+ el('next').textContent=index===5?'Проверка и запись →':'Дальше →';draw(t)
+}
+function hint(s){if(solved)return;el('feedback').textContent=s;el('tip').textContent='Показать этот шаг'}
+function finish(own){
+ solved=true;el('feedback').className='ok';el('feedback').textContent=(own?'Верно! ':'')+tasks[index][4];el('form').hidden=true;el('form').style.display='none';el('tip').hidden=true;el('next').hidden=false;if(index===3)cut(true);if(index===4)el('s1').textContent=el('s2').textContent='700';if(index===5)cut(false)
+}
+el('tip').onclick=()=>el('feedback').textContent?finish(false):hint(tasks[index][3]);
+function wrong(n){
+ const hints=[
+  {},
+  {'1200':'Так получится при умножении на 100. В одном километре тысяча метров. Умножь 12 на 1 000.'},
+  {'12000':'Это расстояние за все 8 минут. Найди расстояние за одну минуту.', '96000':'Умножение увеличило путь. За одну минуту они проехали меньше, чем за восемь. Раздели общий путь на 8.'},
+  {'750':'Если сразу разделить 1 500 пополам, скорости будут равны. Сначала прикрой оранжевые 100 м.', '1300':'Так получится, если убрать 100 м дважды. На схеме только одна добавка. Убери её один раз.', '1600':'Так получится при добавлении 100 м. Чтобы полоски стали равными, укороти длинную на 100 м.'},
+  {'750':'Это половина 1 500. После того как мы прикрыли 100 м, на две части осталось 1 400 м. Раздели остаток поровну.', '1400':'Это две равные части вместе. Найди одну из них.', '800':'Это скорость более быстрого. Сколько получится, если убрать добавку 100 м за минуту?'},
+  {'700':'Это меньшая скорость. Верни оранжевые 100 м за минуту.', '600':'Вычитание дало меньшую скорость. Второй за минуту проезжает больше. Прибавь 100 к 700.', '750':'Разность между 750 и 700 равна 50. Нужна разность 100. Прибавь её к 700.'}
+ ];
+ return hints[index][n] || tasks[index][3];
+}
+el('form').onsubmit=e=>{e.preventDefault();if(!index||solved||!tasks[index])return;let n=e.target.querySelector('input').value.replace(/\s/g,'');if(n===String(tasks[index][1]))finish(true);else hint(wrong(n))};
+el('next').onclick=()=>{index=(index+1)%7;el('form').hidden=false;el('form').style.display='';if(!index){draw(0);stop()}render()};
+render();
+</script></html>
