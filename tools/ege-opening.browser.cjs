@@ -19,6 +19,7 @@ function exercise({n,p,v,clean}){
  check($('#problem').innerText.includes(t.title),'wrong task');
  check($('#pair').value===String(p),'pair');
  check($('.links a').hash==='#fipi/2027/'+n,'mapping');
+ if(n===14&&p===3)check($('figcaption')?.textContent.includes('Проекция'),'angle projection');
  if([14,17].includes(n))check($('figure svg')&&$('figure svg').getBoundingClientRect().height>40,'diagram');
  fits();
  if(v){
@@ -41,8 +42,10 @@ function exercise({n,p,v,clean}){
    }
    press('hint');check($('.hint'),'hint '+i);
    response('9999999999');check($('#error'),'reject '+i);
-   for(const mistake of Object.keys(q.mistakes||{})){
+   if(n<=15)check(Object.keys(q.mistakes||{}).length,'missing numeric feedback '+i);
+   for(const [mistake,feedback] of Object.entries(q.mistakes||{})){
     response(mistake);check($('#error'),'specific feedback '+i);
+    if(n<=15)check($('#error p').textContent===feedback,'wrong feedback '+i);
    }
   }
   const val=String(q.a).replace('.',',').replace('-','−');
