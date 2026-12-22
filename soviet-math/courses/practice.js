@@ -15,8 +15,51 @@
     return [(m[1]==='-' ? -1n : 1n) * BigInt(m[2]+(m[3] || '')), 10n ** BigInt((m[3] || '').length)];
   }
   const same = (x,y) => !!(x && y && x[0]*y[1]===x[1]*y[0]);
+  const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
+  function buildIndex(link) {
+    const source=normalize(link.dataset.source);
+    const label=normalize(link.textContent);
+    const headings=source.match(/(?:группа [абв]|глава \d+|часть ii?)(?=$|[^0-9а-яa-z])/g)||[];
+    const index={source,label,numbers:[],pages:[],points:[],headings};
+    for(const m of source.matchAll(/№\s*(\d+(?:\.\d+)?)/g))index.numbers.push(m[1]);
+    // Keep page ranges separate from item numbers. E.g. "с. 73" must
+    // not match exercise 73 on p. 31, or a paragraph in another chapter.
+    const pattern=/(с\.|стр\.|страниц[еаы]?|§§?|пп?\.)\s*(\d+(?:\s*[–−-]\s*\d+)?(?:,\s*\d+(?:\s*[–−-]\s*\d+)?)*)/g;
+    for(const [,prefix,ranges] of source.matchAll(pattern)) {
+      const list=prefix.startsWith('с')?index.pages:index.points;
+      for(const pair of ranges.split(',')){
+        const [a,b]=pair.trim().split(/\s*[–−-]\s*/).map(Number);
+        list.push([a,b||a]);
+      }
+    }
+    return index;
+  }
+  function matchesText(index,q) {
+    if(!q)return true;
+    // An isolated chapter, part or group is an index entry. For example,
+    // "глава 1" must not select chapters 10–16 or the numeral in a page.
+    let exact=true;
+    const rest=q.replace(/(?:^|\s)(группа [абв]|глава \d+|часть ii?)(?=\s|$)/g,(_,ref)=>{
+      if(!index.headings.includes(ref))exact=false;
+      return ' ';
+    });
+    if(!exact)return false;
+    if(rest!==q){
+      q=rest.trim().replace(/\s+/g,' ');
+      if(!q)return true;
+    }
+    const within=(list,num)=>list.some(([a,b])=>num>=a && num<=b);
+    const number=q.match(/^(?:№\s*|номер\s*)?(\d+\.\d+)$/) || q.match(/^(?:№|номер)\s*(\d+)$/);
+    if(number)return index.numbers.includes(number[1]);
+    const page=q.match(/^(?:с(?:тр)?\.?|страница)\s*(\d+)$/);
+    if(page)return within(index.pages,Number(page[1]));
+    const item=q.match(/^(?:§|п\.?|пункт)\s*(\d+)$/);
+    if(item)return within(index.points,Number(item[1]));
+    if(/^\d+$/.test(q))return within(index.pages,Number(q))||within(index.points,Number(q))||index.numbers.includes(q);
+    return q.split(' ').every(word=>index.label.includes(word));
+  }
   if (typeof module === 'object' && module.exports) {
-    module.exports = {rational,same};
+    module.exports = {rational,same,buildIndex,matchesText,normalize};
     return;
   }
   const one = (selector,root=document) => root.querySelector(selector);
@@ -36,7 +79,8 @@
     if (memory.has(key)) return memory.get(key);
     if (local) try {
       const value = localStorage.getItem(prefix+key);
-      return value && JSON.parse(value);
+      if (!value) return null;
+      try { const parsed=JSON.parse(value);memory.set(key,parsed);return parsed; } catch { return null; }
     } catch { fallback(); }
     return null;
   }
@@ -45,8 +89,53 @@
     if (local) try { localStorage.setItem(prefix+key,JSON.stringify(value)); }
     catch { fallback(); }
   }
+  // A page restored by Back/Forward may have missed changes in a different tab.
+  window.addEventListener('storage',event=>{
+    if(!local)return;
+    if(event.key===null)memory.clear();
+    else if(event.key.startsWith(prefix))memory.delete(event.key.slice(prefix.length));
+  });
+  window.addEventListener('pageshow',event=>{if(local && event.persisted)memory.clear();});
   const validId = value => typeof value==='string' && /^[a-z][a-z0-9-]*$/.test(value);
+  function refreshTrails() {
+    all('.trail').forEach(block=>{
+      const items=all('[data-step]',block);
+      const count=items.filter(item=>{
+        const done=[0,1,2].every(k=>read(item.dataset.step+'-'+k)?.done===true);
+        item.classList.toggle('visited',done);
+        return done;
+      }).length;
+      one('.trail-count',block).textContent=count?' · пройдено '+count+' из '+items.length:'';
+    });
+  }
   if (!id) {
+    const find=one('#find-all');
+    const choose=one('#pick-book');
+    const show=one('#all-hits');
+    const hits=all('.hit').map(el=>[el,buildIndex(el)]);
+    let expanded=false;
+    function lookup(more=false){
+      expanded=more;
+      const q=normalize(find.value), book=choose.value;
+      let total=0;
+      const filter=!!(q||book);
+      for(const [el,idx] of hits){
+        const match=filter && (!book || book===el.dataset.volume) && matchesText(idx,q);
+        if(match)total++;
+        el.hidden=!match || (!expanded && total>6);
+      }
+      one('.hits').hidden=!total;
+      one('#find-count').hidden=!filter;
+      one('#find-count').textContent=total?'Найдено уроков · '+total:'Совпадений нет. Попробуй одно слово, «с. 25» или «№ 4.036».';
+      show.hidden=total<=6 || expanded;
+    }
+    find.addEventListener('input',()=>lookup());
+    choose.addEventListener('change',()=>lookup());
+    show.addEventListener('click',()=>{
+      lookup(true);
+      all('.hit:not([hidden])')[6]?.focus();
+    });
+    one('.finder').hidden=false;
     function shelf() {
       const last = read('last');
       const resume = one('#resume');
@@ -55,172 +144,395 @@
         const name=card.dataset.book;
         const count=read(name+'.count');
         const line=one('.tally',card);
-        if (Number.isInteger(count) && count>0 && count<=18) {
-          line.textContent='Пройдено уроков · '+count+' из 18';
+        line.hidden=true;
+        if (Number.isInteger(count) && count>0 && count<=36) {
+          line.textContent='Пройдено уроков · '+count+' из 36';
           line.hidden=false;
         }
-        if (last===name && validId(read(name+'.last'))) {
-          resume.href=card.getAttribute('href')+'#'+read(name+'.last');
+        const lesson=read(name+'.last');
+        if (last===name && validId(lesson) &&
+            (hits.some(([el])=>el.dataset.volume===name && el.hash==='#'+lesson) || /^check-[1-6]$/.test(lesson))) {
+          resume.href=card.getAttribute('href')+'#'+lesson;
           resume.textContent='Продолжить · '+one('h2',card).textContent+' →';
           resume.hidden=false;
         }
       });
+      refreshTrails();
     }
     shelf();
-    window.addEventListener('pageshow',shelf);
+    lookup();
+    window.addEventListener('pageshow',()=>{shelf();lookup(expanded);});
+    window.addEventListener('storage',event=>{
+      if(!event.key || event.key.startsWith(prefix))shelf();
+    });
     return;
   }
-
+  // Short placement questions are independent of the student's graded work.
+  // Keep them in this tab only. A hint or a mistake flags a skill to review.
+  function setupPlacement(area){
+    const cards=all('.try',area), advice=one('.advice',area);
+    const list=one('ol',advice);
+    const focus=el=>{el.focus({preventScroll:true});el.scrollIntoView({block:'center'});};
+    function finish(){
+      const n=list.children.length;
+      advice.hidden=false;
+      one('h2',advice).textContent='Самостоятельно с первого раза · '+(cards.length-n)+' из '+cards.length;
+      one('p',advice).textContent=n?'Начни с первого урока в списке. Сюда попали темы, где была ошибка, подсказка или пропуск.':
+        'Все шесть задач решены самостоятельно. Попробуй последнюю проверочную работу. По её итогам выбери, что стоит повторить.';
+      list.hidden=!n;
+      one('.last-check',advice).hidden=!!n;
+      focus(one('h2',advice));
+    }
+    const reset=cards.map((card,i)=>{
+      const input=one('input',card), form=one('form',card);
+      const skip=one('.omit',card), feedback=one('.feedback',card);
+      const tip=one('.tip',card), explain=one('.explain',card);
+      const answer=rational(card.dataset.answer);
+      let review=false;
+      function show(omitted){
+        if(form.hidden)return;
+        review=review || omitted || tip.open;
+        form.hidden=tip.hidden=true;
+        if(review){
+          const li=document.createElement('li');
+          li.append(one('a',explain).cloneNode(true),one('small',explain).cloneNode(true));
+          list.append(li);
+        }
+        feedback.classList.add('answered');
+        feedback.textContent=omitted?'Разберём этот шаг.':review?'Верно. Урок добавлен в рекомендации.':'Верно с первой попытки!';
+        explain.hidden=false;
+        feedback.focus({preventScroll:true});
+        feedback.scrollIntoView({block:'start'});
+      }
+      tip.addEventListener('toggle',()=>{if(tip.open)review=true;});
+      skip.addEventListener('click',()=>show(true));
+      form.addEventListener('submit',event=>{
+        event.preventDefault();
+        if(form.hidden)return;
+        const value=rational(input.value);
+        if(same(value,answer)){show(false);return;}
+        if(!value)feedback.textContent='Введи одно число, например −3, 1/2 или 0,5. В знаменателе нельзя ставить ноль.';
+        else{
+          review=true;
+          feedback.textContent=same(value,rational(card.dataset.wrong))?one('.specific',card).textContent:
+            'Проверь этот шаг. '+one('p',tip).textContent;
+        }
+        input.focus();input.select();
+      });
+      one('.next',card).addEventListener('click',()=>{
+        card.hidden=true;
+        if(i===cards.length-1)finish();
+        else{cards[i+1].hidden=false;focus(one('.prompt',cards[i+1]));}
+      });
+      return ()=>{
+        review=false;
+        card.hidden=i!==0;
+        form.hidden=tip.hidden=tip.open=false;
+        explain.hidden=true;
+        feedback.textContent=input.value='';
+        feedback.classList.remove('answered');
+      };
+    });
+    one('.restart',area).addEventListener('click',()=>{
+      advice.hidden=true;
+      list.replaceChildren();
+      reset.forEach(fn=>fn());
+      focus(one('.prompt',cards[0]));
+    });
+    area.hidden=false;
+  }
+  const placement=one('.placement');
+  if(placement)setupPlacement(placement);
   const program=one('#program');
   const chapters=all('.lesson');
+  // With scripting a lesson replaces the program. In the static document
+  // each lesson instead sits below the book title.
+  chapters.forEach(c=>one('h2',c).setAttribute('aria-level','1'));
   const links=all('.toc-link');
   const start=one('#start');
   const originalTitle=document.title;
-  let active=null;
-  function progress() {
+  const queries=links.map(buildIndex);
+  const repeatPanel=one('#revisit');
+  const search=one('#search'), kind=one('#filter-kind'), matches=one('#matches');
+  const storageKeys=new Map(), cardState=new Map();
+  const completed=chapter=>all('.solved',chapter).length===3;
+  let active=null, pendingRepeat=null;
+  function filter(){
+    const q=normalize(search.value), mode=kind.value;
+    let found=0;
+    links.forEach((link,i)=>{
+      const status=mode==='all' ||
+        (mode==='models' && link.classList.contains('with-model')) ||
+        (mode==='checks' && link.classList.contains('review')) ||
+        (mode==='started' && link.classList.contains('partway')) ||
+        (mode==='todo' && !link.classList.contains('complete')) ||
+        (mode==='repeat' && link.classList.contains('needs-work')) ||
+        mode===link.closest('.stage').id;
+      link.hidden=!(status && matchesText(queries[i],q));
+      if(!link.hidden)found++;
+    });
+    all('.unit,.stage').forEach(section=>section.hidden=!one('.toc-link:not([hidden])',section));
+    const empty=mode==='repeat' && !q?'Очередь повторения пуста.':
+      mode==='started' && !q?'Нет незаконченных занятий.':'Ничего не найдено. Измени запрос или фильтр.';
+    one('[role="status"]',matches).textContent=found?'Найдено занятий · '+found:empty;
+    matches.hidden=!q && mode==='all';
+  }
+  function clearFilters(){
+    search.value='';
+    kind.value='all';
+    filter();
+  }
+  function progress(){
     let count=0, reviews=0, first=0;
-    chapters.forEach((chapter,i) => {
+    chapters.forEach((chapter,i)=>{
       const done=all('.solved',chapter).length, solo=all('.independent',chapter).length;
+      const pending=all('.needs-repeat',chapter).length;
       first+=solo;
-      const complete=done===3;
-      if(complete) {
-        if(chapter.id.startsWith('check-')) reviews++;
+      if(done===3){
+        if(chapter.id.startsWith('check-'))reviews++;
         else count++;
       }
-      links[i].classList.toggle('complete',complete);
-      links[i].classList.toggle('partway',done>0&&!complete);
-      const status=one('.state',links[i]);
-      status.textContent=complete?'Пройдено':done?'Решено '+done+' из 3':'';
+      const link=links[i];
+      link.classList.toggle('complete',done===3);
+      link.classList.toggle('partway',done<3 && (done>0 || !!one('.started',chapter)));
+      link.classList.toggle('needs-work',!!pending);
+      const status=one('.state',link);
+      const summary=done===3?'Пройдено':done?'Решено '+done+' из 3':link.classList.contains('partway')?'Начато':'';
+      status.textContent=summary+(pending?' · На повторение '+pending:'');
       one('.score',chapter).textContent='Решено '+done+' из 3 · Сразу без помощи '+solo;
     });
     const info=one('#progress');
-    info.textContent='Пройдено уроков '+count+' из 18 · Проверочных '+reviews+' из 3 · Сразу без помощи '+first+' из 63';
+    info.textContent='Пройдено уроков '+count+' из 36 · Проверочных '+reviews+' из 6 · Сразу без помощи '+first+' из 126';
     info.hidden=false;
-    if (read(id+'.count')!==count) write(id+'.count',count);
+    const meter=one('progress');
+    meter.hidden=false;
+    meter.value=count+reviews;
+    if(read(id+'.count')!==count)write(id+'.count',count);
     const last=read(id+'.last');
-    const previous=chapters.find(c=>c.id===last);
-    if(previous) {
-      const next=all('.solved',previous).length===3?chapters.find(c=>all('.solved',c).length!==3):previous;
+    const previous=chapters.findIndex(c=>c.id===last);
+    if(previous>=0){
+      // Continue from the current part even if the pupil skipped the basics.
+      const next=chapters.slice(previous).concat(chapters.slice(0,previous)).find(c=>!completed(c));
       start.href='#'+(next||chapters[0]).id;
       start.textContent=next?'Продолжить →':'Перечитать курс →';
+    }else{
+      start.href='#'+chapters[0].id;
+      start.textContent='Начать курс →';
     }
+    const pending=all('.task.needs-repeat').length;
+    repeatPanel.hidden=!pending;
+    one('p',repeatPanel).textContent='На повторение · '+pending+'. Вернись к задачам, в которых была ошибка или подсказка.';
+    refreshTrails();
+    filter();
   }
   links.forEach(link=>{
     const span=document.createElement('small');
     span.className='state';
     link.lastElementChild.append(span);
   });
-  function prepare(box) {
+  function prepare(box){
     const key=id+'.'+box.dataset.key;
-    const form=one('form',box), input=one('input',form);
+    storageKeys.set(prefix+key,box);
+    const form=one('form',box), input=one('input',form), submit=one('button',form);
     const result=one('.feedback',box), hint=one('.hint',box), solution=one('.answer',box);
     const correct=rational(box.dataset.answer);
-    let saved=read(key);
-    if (!saved || typeof saved.draft!=='string' || saved.draft.length>48) saved={draft:''};
-    if (saved.done && !same(rational(saved.draft),correct)) saved={draft:''};
-    input.value=saved.draft;
-    function solved() {
-      box.classList.add('solved');
-      box.classList.toggle('independent',!saved.help&&!saved.error);
-      result.textContent=saved.help?'Верно с помощью.':saved.error?'Теперь верно.':'Верно с первой попытки!';
-      input.readOnly=true;
-      one('button',form).hidden=true;
-      solution.hidden=false;
-      hint.hidden=true;
-      hint.open=false;
-    }
-    function mistake(value) {
+    const again=document.createElement('button');
+    again.className='redo text-button';
+    again.type='button';
+    form.after(again);
+    const savedState=()=>{
+      const record=read(key);
+      if(!record || typeof record.draft!=='string' || record.draft.length>48 ||
+        (record.done && !same(rational(record.draft),correct)))return {draft:''};
+      return record;
+    };
+    let saved=savedState(), retry=null;
+    function mistake(value){
       const typical=same(value,rational(box.dataset.wrong));
       result.textContent=typical?one('.specific',box).textContent:
         'Пока не сходится. '+one('p',hint).textContent;
       solution.hidden=false;
     }
+    function restore(message){
+      retry=null;
+      const done=!!saved.done, helped=!!(saved.help||saved.error);
+      const pending=done && (saved.pending===true || (saved.pending==null && helped));
+      box.classList.toggle('solved',done);
+      box.classList.toggle('started',!!(saved.draft||saved.help||saved.error));
+      box.classList.toggle('independent',done&&!helped);
+      box.classList.toggle('needs-repeat',pending);
+      box.classList.remove('revising');
+      input.value=saved.draft;
+      input.readOnly=done;
+      submit.hidden=done;
+      hint.hidden=done;
+      again.hidden=!done;
+      again.textContent=pending?'Повторить без подсказки':'Решить ещё раз';
+      solution.hidden=!done&&!saved.error;
+      hint.open=false;
+      solution.open=false;
+      result.textContent='';
+      if(done)result.textContent=message || (saved.reviewed && !pending?'Повторено самостоятельно.':
+        saved.help?'Верно с помощью.':saved.error?'Теперь верно.':'Верно с первой попытки!');
+      else if(saved.checked && rational(saved.draft))mistake(rational(saved.draft));
+    }
     form.hidden=false;
-    solution.hidden=!saved.error;
-    if(saved.done && same(rational(saved.draft),correct)) solved();
-    else if(saved.checked && rational(saved.draft)) mistake(rational(saved.draft));
+    restore();
+    function retryTask(){
+      // The original result is permanent. Starting or cancelling a repeat
+      // never clears the first attempt or changes its independent score.
+      if(!saved.done)return;
+      retry={draft:''};
+      box.classList.add('revising');
+      input.value='';
+      input.readOnly=false;
+      hint.open=false;
+      hint.hidden=false;
+      solution.open=false;
+      solution.hidden=true;
+      submit.hidden=false;
+      again.textContent='Отменить повторение';
+      result.textContent='Новая попытка. Первое решение сохранено.';
+      input.focus();
+    }
+    cardState.set(box,{
+      retryTask,
+      cancel:()=>{if(retry)restore();},
+      sync:()=>{
+        const incoming=savedState();
+        // Keep a local draft under the cursor, but never overwrite a
+        // completed answer or forget a previous hint in a second tab.
+        if(box.contains(document.activeElement) && !incoming.done && !saved.done){
+          if(incoming.error)saved.error=true;
+          if(incoming.help)saved.help=true;
+          return;
+        }
+        saved=incoming;
+        restore();
+      }
+    });
+    again.addEventListener('click',()=>retry?restore():retryTask());
     const recordHelp=()=>{
-      if(!saved.done && (hint.open||solution.open)) {
-        saved.help=true;
-        write(key,saved);
+      const attempt=retry||saved;
+      if(!attempt.done && (hint.open||solution.open)){
+        attempt.help=true;
+        if(!retry){
+          box.classList.add('started');
+          write(key,saved);
+        }
       }
     };
     hint.addEventListener('toggle',recordHelp);
     solution.addEventListener('toggle',recordHelp);
     input.addEventListener('input',()=>{
-      if(saved.done)return;
+      const attempt=retry||saved;
+      if(attempt.done)return;
       result.textContent='';
-      saved.draft=input.value;
-      saved.checked=false;
-      write(key,saved);
+      attempt.draft=input.value;
+      attempt.checked=false;
+      if(!retry){
+        box.classList.toggle('started',!!(saved.draft||saved.help||saved.error));
+        write(key,saved);
+      }
     });
     form.addEventListener('submit',event=>{
       event.preventDefault();
-      if(saved.done)return;
+      const attempt=retry||saved;
+      if(attempt.done)return;
       const value=rational(input.value);
-      if (!value) {
+      if(!value){
         result.textContent=/\/\s*0+\s*$/.test(input.value)?'Знаменатель не может быть нулём. Проверь дробь.':'Запиши одно число, например −2, 0,75 или 3/4.';
         input.focus();
         return;
       }
-      saved.draft=input.value;
-      saved.checked=true;
+      attempt.draft=input.value;
+      attempt.checked=true;
       recordHelp();
       if(same(value,correct)){
-        saved.done=true;
-        solved();
+        let message='';
+        if(retry){
+          saved.pending=!!(retry.error||retry.help);
+          saved.reviewed=!saved.pending;
+          message=saved.pending?'Верно. Задача осталась в повторении.':'Повторено самостоятельно.';
+        }else saved.done=true;
+        write(key,saved);
+        const buttonFocused=document.activeElement===submit;
+        restore(message);
+        if(buttonFocused)result.focus({preventScroll:true});
         progress();
       }else{
-        saved.error=true;
+        attempt.error=true;
+        if(!retry)write(key,saved);
         mistake(value);
         input.focus();
         input.select();
       }
-      write(key,saved);
     });
   }
   all('.task').forEach(prepare);
   all('.format, .filter, .print').forEach(el=>el.hidden=false);
   all('.print').forEach(button=>button.addEventListener('click',()=>window.print()));
-  const search=one('#search'), matches=one('#matches');
-  const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
-  search.addEventListener('input',()=>{
-    const q=normalize(search.value);
-    let found=0;
-    links.forEach(link=>{
-      const text=normalize(link.lastElementChild.textContent);
-      const number=q.match(/^(?:№\s*)?(\d+\.\d+)$/);
-      const page=q.match(/^(?:с(?:тр)?\.?\s*)?(\d+)$/);
-      const ranges=[...text.matchAll(/(\d+)\s*[–−-]\s*(\d+)/g)];
-      const fromRange=page && ranges.some(([,first,last])=>Number(first)<=Number(page[1])&&Number(page[1])<=Number(last));
-      if (number) link.hidden=!text.includes('№ '+number[1]);
-      else if (page) link.hidden=!fromRange && !text.match(/\d+/g)?.includes(page[1]);
-      else link.hidden=!!q && !text.includes(q);
-      if(!link.hidden)found++;
-    });
-    all('.unit').forEach(unit=>unit.hidden=!one('.toc-link:not([hidden])',unit));
-    matches.textContent=found?'Найдено занятий · '+found:'Совпадений нет. Попробуй одно слово или номер без знака №.';
-    matches.hidden=!q;
+  search.addEventListener('input',filter);
+  kind.addEventListener('change',filter);
+  one('#clear-search').addEventListener('click',()=>{clearFilters();search.focus();});
+  one('#again').addEventListener('click',()=>{
+    pendingRepeat=one('.task.needs-repeat');
+    if(pendingRepeat)location.hash=pendingRepeat.closest('.lesson').id;
   });
-  function route(move) {
-    const next=chapters.find(c=>c.id===location.hash.slice(1));
+  function route(move){
+    const hash=location.hash.slice(1);
+    const next=chapters.find(c=>c.id===hash);
+    if(active && active!==next)all('.revising',active).forEach(box=>cardState.get(box).cancel());
     chapters.forEach(c=>{c.hidden=c!==next;});
     program.hidden=!!next;
     if(next){
       write('last',id);
       write(id+'.last',next.id);
       document.title=one('h2',next).textContent+' · '+originalTitle;
-    } else document.title=originalTitle;
+    }else document.title=originalTitle;
     progress();
-    if(move && (next!==active || !next)){
+    if(!next && (hash==='base'||hash==='advanced')){
+      clearFilters();
+      const stage=document.getElementById(hash);
+      if(move)one('h2',stage).focus({preventScroll:true});
+      stage.scrollIntoView();
+    }else if(move && (next!==active || !next)){
       (next?one('h2',next):one('h1',program)).focus({preventScroll:true});
       window.scrollTo(0,0);
     }
     active=next;
+    if(pendingRepeat){
+      if(next?.contains(pendingRepeat)){
+        cardState.get(pendingRepeat).retryTask();
+        pendingRepeat.scrollIntoView({block:'center'});
+      }
+      pendingRepeat=null;
+    }
   }
   one('.skip').addEventListener('click',event=>{
     event.preventDefault();
     (active?one('h2',active):one('h1',program)).focus();
+  });
+  one('a[href="#advanced"]').addEventListener('click',event=>{
+    if(location.hash==='#advanced'){
+      event.preventDefault();
+      route(true);
+    }
+  });
+  function refreshSession(){
+    if(!local)return;
+    cardState.forEach(state=>state.sync());
+    progress();
+  }
+  window.addEventListener('pageshow',event=>{if(event.persisted)refreshSession();});
+  window.addEventListener('storage',event=>{
+    if(!local)return;
+    if(event.key===null){refreshSession();return;}
+    if(!event.key.startsWith(prefix))return;
+    const box=storageKeys.get(event.key);
+    if(box)cardState.get(box).sync();
+    if(box)progress();
+    else refreshTrails();
   });
   route(false);
   window.addEventListener('hashchange',()=>route(true));

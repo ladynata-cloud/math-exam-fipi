@@ -4,8 +4,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {chromium} = require('playwright');
-const {data,editions} = require('./soviet-math-books.cjs');
+const engines = require('playwright');
+const engine=process.env.BOOKS_ENGINE || 'chromium';
+assert(['chromium','webkit','firefox'].includes(engine));
+const {data,editions,starters} = require('./soviet-math-books.cjs');
 const {rational,same} = require('../soviet-math/courses/practice.js');
 const sources = require('../soviet-math/sources.js');
 const root = path.resolve(__dirname,'..');
@@ -20,12 +22,15 @@ const ids = Object.keys(editions);
 const questions = new Set(), chapters = new Set(), numbers=new Set();
 for (const id of ids) {
   const list=data[id];
-  assert.equal(list.length,18);
-  assert.equal(new Set(list.map(l=>l.id)).size,18);
-  assert.equal(data.checks[id].length,3);
+  assert.equal(list.length,36);
+  assert.equal(new Set(list.map(l=>l.id)).size,36);
+  assert.equal(data.checks[id].length,6);
   for (const l of list) {
     assert.match(l.source,/с\. \d/);
-    if(id==='arithmetic')assert(sources.forTopic(l.drill));
+    if(id==='arithmetic' && (list.indexOf(l)<18 || l.drill))assert(sources.forTopic(l.drill));
+    assert(l.bookTask.length>60 && l.bookSteps.length===3,l.id);
+    for(const step of l.bookSteps)assert(step.length>15 && !/undefined|NaN|\[object/.test(step),step);
+    if(id==='arithmetic' || id==='algebra')assert.match(l.source,/№ \d/);
     if(id==='geometry')assert.match(l.diagram,/role="img".*aria-label="/);
     if(id==='skanavi'){
       assert(l.bookTask.length>60);
@@ -42,15 +47,305 @@ for (const id of ids) {
     for(const text of [t.solution,t.feedback,t.hint])assert(text.length>=12 && !/undefined|NaN|\[object/.test(text),text);
   }
 }
-assert.equal(chapters.size,16);assert.equal(numbers.size,18);assert.equal(questions.size,252);
+assert.equal(chapters.size,16);assert.equal(numbers.size,36);assert.equal(questions.size,504);
+function serve(r){
+  const u=new URL(r.request().url());
+  const file=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
+  return u.origin===origin && file.startsWith(root+path.sep) && fs.existsSync(file)?r.fulfill({path:file}):r.abort();
+}
+// Exercise the release boundary. Previous answers are keyed by course,
+// lesson and zero-based question, even for the twelve original checks.
+const original=ids.map(id=>[id,
+  ...data[id].slice(0,18).map(l=>[l.id,...l.tasks.map(t=>[t.q,t.a])]),
+  ...data.checks[id].slice(0,3).map((list,i)=>['check-'+(i+1),...list.map(t=>[t.q,t.a])])
+]);
+assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(original)).digest('hex'),
+  '9b406101757acaa94bc46d5e7658d0bdc75d6850fce5d7ec6ccbe30109f79ef7','v1 exercises changed');
+const starterQs=new Set(questions);
+for (const id of ids) {
+  assert.equal(starters[id].length,6);
+  for(const [n,t] of starters[id].entries()){
+    assert(!starterQs.has(t.q));starterQs.add(t.q);
+    assert(data[id].slice(n*6,n*6+6).some(l=>l.id===t.lesson));
+    assert(rational(t.a)&&rational(t.wrong)&&!same(rational(t.a),rational(t.wrong)),t.q);
+    for(const text of [t.hint,t.solution,t.feedback])assert(text.length>=12&&!/undefined|NaN/.test(text));
+  }
+}
+assert.equal(starterQs.size,528);
+async function checkPlacement(browser){
+  const p=await open(browser,320);
+  for(const id of ids){
+    await visit(p,base+id+'/');
+    await p.locator('.placement>summary').press('Enter');
+    const count=await p.evaluate(async()=>{
+      const must=(ok,m)=>{if(!ok)throw Error(m);};
+      const one=q=>document.querySelector(q);
+      const all=q=>Array.from(document.querySelectorAll(q));
+      const width=()=>must(document.body.scrollWidth<=innerWidth+1,'placement width');
+      const before=JSON.stringify(localStorage);
+      for(const mode of ['help','omit','first']){
+        const boxes=all('.try');
+        for(const [i,box] of boxes.entries()){
+          const el=q=>box.querySelector(q),f=el('input');
+          const submit=v=>{f.value=v;el('form').requestSubmit();};
+          must(!box.hidden && !el('form').hidden && el('.explain').hidden && !f.value,'unexpected placement start');
+          if(mode==='help'){
+            submit('2/0');
+            must(/знаменател/.test(el('.feedback').innerText),'bad denominator');
+            submit(box.dataset.wrong);
+            must(el('.feedback').innerText===el('.specific').textContent,'specific start feedback');
+            el('.tip summary').click();
+            must(el('.tip p').offsetHeight>0,'missing hint');
+            width();
+          }
+          if(mode==='omit')el('.omit').click();
+          else submit(box.dataset.answer.replace('.',','));
+          must(!el('.explain').hidden&&el('form').hidden,'missing placement explanation');
+          must(el('.explain p').offsetHeight>0,'hidden placement solution');
+          width();
+          el('.next').click();
+        }
+        const good=mode==='first';
+        must(!one('.advice').hidden && all('.advice li').length===(good?0:6),'invalid advice');
+        must(one('.last-check').hidden!==good,'final review');
+        if(!good)must(all('.advice li a').every((a,i)=>a.hash===boxes[i].querySelector('a').hash),'advice link');
+        must(JSON.stringify(localStorage)===before,'placement touched results');
+        width();
+        one('.advice .restart').click();
+      }
+      return all('.try').length;
+    });
+    assert.equal(count,6);
+    assert.equal(await p.locator('.solved').count(),0);
+    await p.locator('.try:visible .omit').press('Enter');
+    assert(await p.locator('.try:visible .feedback').evaluate(el=>el===document.activeElement));
+    await p.locator('.explain:visible a').click();
+    await p.locator('#'+starters[id][0].lesson).waitFor();
+  }
+  await p.close();
+}
+const {labs,draw}=require('../soviet-math/courses/explore.js');
+assert.equal(Object.keys(labs).length,16);
+for(const id of ids) {
+  const visuals=data[id].map((l,i)=>labs[id+'/'+l.id]?i:-1).filter(n=>n>=0);
+  assert.equal(visuals.length,4);
+  assert.equal(visuals.filter(i=>i<18).length,2);
+}
+let positions=0;
+for(const model of Object.values(labs)){
+  for(const s of [model.prompt,model.why])assert(s.length>50);
+  assert(Number.isInteger(model.at) && model.min<=model.at && model.at<=model.max);
+  const values=new Set();
+  for(let n=model.min;n<=model.max;n++){
+    const {value,note,image}=draw(model,n);
+    assert(!values.has(value) && value.toString().length);
+    values.add(value);
+    assert(note.length>18 && image.includes('aria-label="'));
+    assert(!/undefined|NaN|Infinity|<script|foreignObject|onload=|onclick=/.test(image+value+note));
+    positions++;
+  }
+}
+async function checkModels(browser){
+  const p=await open(browser,320);
+  await visit(p,base);
+  assert.equal(await p.locator('#examples a').count(),16);
+  for(const id of ids){
+    await visit(p,base+id+'/');
+    await p.selectOption('#filter-kind','models');
+    assert.equal(await p.locator('.toc-link:visible').count(),4);
+    const visible=await p.locator('.toc-link:visible').evaluateAll(links=>links.map(l=>l.hash));
+    for(const hash of visible){
+      await p.locator('.toc-link[href="'+hash+'"]').click();
+      const panel=p.locator(hash+' .explore');
+      await panel.waitFor();
+      const model=labs[id+'/'+hash.slice(1)],slider=panel.locator('input');
+      if(!(await panel.evaluate(x=>x.open)))await panel.locator('summary').first().press('Enter');
+      await slider.press('End');
+      assert.equal(await slider.inputValue(),String(model.max));
+      await panel.locator('.one-less').press('Enter');
+      assert.equal(await slider.inputValue(),String(model.max-1));
+      await slider.press('Home');
+      await panel.locator('.one-more').press('Enter');
+      assert.equal(await slider.inputValue(),String(model.min+1));
+      await panel.locator('.model-reason summary').press('Enter');
+      const before=await p.evaluate(()=>localStorage.length);
+      const notes=await panel.evaluate(box=>{
+        const control=box.querySelector('input'), results=[];
+        for(let n=+control.min;n<=+control.max;n++){
+          control.value=n;control.dispatchEvent(new Event('input'));
+          const art=box.querySelector('svg');
+          if(!art || art.getBoundingClientRect().width<200 || document.documentElement.scrollWidth>innerWidth+1)
+            throw Error(box.dataset.model+' layout '+n);
+          for(const t of art.querySelectorAll('text')){
+            const r=t.getBBox();
+            if(r.x < -1 || r.x+r.width>361 || r.y < -1 || r.y+r.height>201)
+              throw Error(box.dataset.model+' clipped label '+n+' '+t.textContent);
+          }
+          results.push([control.getAttribute('aria-valuetext'),box.querySelector('.model-note').textContent]);
+        }
+        return results;
+      });
+      assert.equal(await p.evaluate(()=>localStorage.length),before);
+      for(const [i,info] of notes.entries()){
+        const {value,note}=draw(model,model.min+i);
+        assert.deepEqual(info,[String(value),note]);
+      }
+      await panel.locator('.model-reset').press('Enter');
+      assert.equal(await slider.inputValue(),String(model.at));
+      await p.locator(hash+' .crumbs a').click();
+      await p.locator('#program').waitFor();
+    }
+  }
+  await p.close();
+}
+async function checkSearch(browser){
+  const p=await open(browser,375);
+  await visit(p,base);
+  const hits=p.locator('.hit:visible');
+  await p.selectOption('#pick-book','geometry');
+  assert.equal(await hits.count(),6);
+  await p.locator('#all-hits').press('Enter');
+  assert.equal(await hits.count(),36);
+  assert.equal(await p.evaluate(()=>document.activeElement.dataset.volume),'geometry');
+  await p.selectOption('#pick-book','skanavi');
+  for(const [query,n] of [['глава 1',1],['группа А',14],['группа Б',9],['группа В',9],['группа Б 4.036',1]]){
+    await p.fill('#find-all',query);
+    if(n>6)await p.locator('#all-hits').click();
+    assert.equal(await hits.count(),n,query);
+  }
+  await p.selectOption('#pick-book','');
+  await p.fill('#find-all','несуществующая тема');
+  assert.match(await p.innerText('#find-count'),/Совпадений нет/);
+  for(const [id,q,key] of [
+    ['arithmetic','№ 73','sum-difference'],['arithmetic','§ 41','missing-digit'],
+    ['algebra','п. 62','polynomial-division'],['algebra','с. 83','rational-division'],
+    ['geometry','пункт 102','midline'],['geometry','стр 13','angles'],
+    ['skanavi','№ 4.036','gp-middle'],['skanavi','6.005','equations'],
+    ['skanavi','группа в корня','nested-roots']
+  ]){
+    await p.selectOption('#pick-book',id);
+    await p.fill('#find-all',q);
+    const href=id+'/#'+key;
+    assert(await p.locator('.hit:visible[href="'+href+'"]').count(),q+' → '+href);
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  }
+  await p.locator('.hit[href="skanavi/#nested-roots"]').press('Enter');
+  await p.locator('#nested-roots .proof summary').press('Enter');
+  await p.locator('#nested-roots .proof li').first().waitFor();
+  await p.goBack();
+  await p.locator('#paths .trail summary').first().press('Enter');
+  await p.locator('#paths .trail a[href="arithmetic/#percent"]').press('Enter');
+  await p.locator('#percent .trail summary').press('Enter');
+  assert.equal(await p.locator('#percent [aria-current=step]').count(),1);
+  await p.locator('#percent .trail a[href="../algebra/#model"]').click();
+  await p.locator('#model').waitFor();
+  await p.close();
+}
+async function checkRevision(browser){
+  const p=await open(browser,360);
+  await visit(p,base);
+  await p.evaluate(k=>{
+    localStorage.setItem(k+'arithmetic.digits-0',JSON.stringify({draft:'720',done:true,error:true}));
+    localStorage.setItem(k+'arithmetic.digits-1',JSON.stringify({draft:'1/7'}));
+  },key);
+  await visit(p,base+'arithmetic/');
+  const link=p.locator('.toc-link[href="#digits"]');
+  const task=p.locator('#digits .task').first();
+  const input=task.locator('input');
+  const progress=p.locator('#progress');
+  const choices=p.locator('.toc-link:visible');
+  await p.selectOption('#filter-kind','advanced');
+  assert.equal(await choices.count(),21);
+  await p.selectOption('#filter-kind','checks');
+  assert.equal(await choices.count(),6);
+  for(const filter of ['started','repeat']){
+    await p.selectOption('#filter-kind',filter);
+    assert.equal(await choices.count(),1);assert(await link.isVisible());
+  }
+  await p.locator('#again').press('Enter');
+  await p.locator('#digits .revising').waitFor();
+  assert.equal(await input.inputValue(),'');
+  await input.fill('125');await input.press('Enter');
+  await task.locator('.redo').click();
+  assert.equal(await input.inputValue(),'720');
+  assert.equal(await p.locator('#a-digits-1').inputValue(),'1/7');
+  await task.locator('.redo').press('Enter');
+  await task.locator('.hint summary').click();
+  await input.fill('720');await input.press('Enter');
+  assert(await task.evaluate(e=>e.classList.contains('needs-repeat')));
+  await task.locator('.redo').click();
+  await input.fill('1440/2');await input.press('Enter');
+  await p.reload();
+  assert(await task.evaluate(e=>e.classList.contains('solved') && !e.classList.contains('needs-repeat') && !e.classList.contains('independent')));
+  assert.match(await task.locator('.feedback').innerText(),/Повторено самостоятельно/);
+  assert.equal(await input.inputValue(),'720');
+  await p.locator('#digits .crumbs a').click();
+  assert.match(await progress.innerText(),/без помощи 0 из 126/);
+  assert(await p.locator('#revisit').isHidden());
+  await p.selectOption('#filter-kind','repeat');
+  assert.match(await p.innerText('#matches'),/Очередь повторения пуста/);
+  await p.locator('a[href="#advanced"]').click();
+  await p.locator('#stage-1:focus').waitFor();
+  await p.fill('#search','нет совпадений');
+  assert.equal(await choices.count(),0);
+  await p.locator('a[href="#advanced"]').click();
+  await p.locator('#stage-1:focus').waitFor();
+  await p.selectOption('#filter-kind','advanced');
+  await choices.first().click();
+  for(const [j,t] of data.arithmetic[18].tasks.entries()){
+    const box=p.locator('#transfer .task').nth(j).locator('input');
+    await box.fill(t.a);
+    if(j===1){
+      await p.locator('#transfer .task form button').nth(j).press('Enter');
+      assert.equal(await p.evaluate(()=>document.activeElement.id),'f-transfer-1');
+    }else await box.press('Enter');
+  }
+  await p.locator('#transfer .crumbs a').click();
+  await p.locator('#program').waitFor();
+  assert.equal(await p.locator('#start').getAttribute('href'),'#factor-change');
+  assert.equal(await p.locator('progress').evaluate(m=>m.value),1);
+  await p.selectOption('#filter-kind','todo');
+  assert.equal(await choices.count(),41);
+  await p.close();
+}
+async function checkTabs(browser){
+  const ctx=await browser.newContext({viewport:{width:1150,height:850}});
+  if(!process.env.BOOKS_ORIGIN)await ctx.route('**/*',serve);
+  const p=await ctx.newPage();
+  const shelf=await ctx.newPage();
+  await visit(shelf,base);
+  await shelf.selectOption('#pick-book','algebra');
+  await shelf.click('#all-hits');
+  await visit(p,base+'skanavi/#nested-roots');
+  const other=await p.context().newPage();
+  other.on('pageerror',e=>errors.push(e.message));
+  await visit(other,base+'skanavi/#nested-roots');
+  const first=p.locator('#a-nested-roots-0'), second=other.locator('#a-nested-roots-0');
+  await first.fill('3');
+  await other.waitForFunction(()=>document.querySelector('#a-nested-roots-0').value==='3');
+  await second.fill('-4');await second.press('Enter');
+  await other.locator('#nested-roots .answer').first().waitFor();
+  await second.fill('4');await second.press('Enter');
+  await p.locator('#nested-roots .needs-repeat').waitFor();
+  assert(await first.evaluate(i=>i.readOnly && i.value==='4'));
+  await p.locator('#nested-roots .redo').first().click();
+  await first.fill('4');await first.press('Enter');
+  await other.locator('#nested-roots .needs-repeat').waitFor({state:'detached'});
+  assert.equal(await other.locator('.solved').count(),1);
+  assert.equal(await other.locator('.independent').count(),0);
+  assert.equal(await shelf.locator('.hit:visible').count(),36);
+  await visit(other,base+'algebra/#cubes');
+  await other.locator('#cubes .hint summary').first().press('Enter');
+  await other.locator('#cubes .hint p').first().waitFor();
+  await other.locator('#cubes .crumbs a').click();
+  await other.selectOption('#filter-kind','started');
+  assert.equal(await other.locator('.toc-link:visible').getAttribute('href'),'#cubes');
+  await ctx.close();
+}
 async function open(browser,width,js=true) {
   const p=await browser.newPage({viewport:{width,height:840},javaScriptEnabled:js});
   p.on('pageerror',e=>errors.push(e.message));
-  if (!process.env.BOOKS_ORIGIN) await p.route('**/*',r=>{
-    const u=new URL(r.request().url());
-    const file=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
-    return u.origin===origin && file.startsWith(root+path.sep) && fs.existsSync(file)?r.fulfill({path:file}):r.abort();
-  });
+  if (!process.env.BOOKS_ORIGIN) await p.route('**/*',serve);
   p.setDefaultTimeout(12000);
   return p;
 }
@@ -62,11 +357,18 @@ async function visit(p,url) {
     const home=p.locator('[data-mathexam-home-link]');
     const rect=await home.boundingBox();
     assert(rect && rect.x>=0 && rect.height>=44 && rect.x+rect.width<=p.viewportSize().width+1,url);
-    await home.click({trial:true});
+    // A WebKit trial click can navigate with scripts disabled. Hit-test
+    // the link directly as well as checking the keyboard entry path.
+    assert(await home.evaluate(el=>{
+      const rect=el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+    }),url+' home target');
+    if(engine!=='webkit')await home.click({trial:true});
   }
 }
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined});
+  const browser=await engines[engine].launch(engine==='chromium'?
+    {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined}:{executablePath:engines[engine].executablePath()});
   try {
     const p=await open(browser,320);
     await visit(p,origin+'/courses/');
@@ -85,13 +387,18 @@ async function visit(p,url) {
         const ids=all('[id]').map(e=>e.id);
         must(ids.length===new Set(ids).size,'duplicate id');
         for(const a of all('a[href^="#"]'))must(document.getElementById(a.hash.slice(1)),a.hash);
-        must(all('.lesson').length===21 && all('.reason').length===3,'chapter count');
+        must(all('.lesson').length===42 && all('.reason').length===6,'chapter count');
         let count=0;
         for(const link of all('.toc-link')){
           const routed=new Promise(resolve=>addEventListener('hashchange',resolve,{once:true}));
           link.click();await routed;
           const lesson=document.querySelector(location.hash);
           must(visible(lesson),'lesson hidden');
+          if(!lesson.id.startsWith('check-')){
+            must(all('.proof li',lesson).length===3,'book solution steps');
+            for(const summary of all('.book-task summary',lesson))summary.click();
+            must(visible(lesson.querySelector('.proof li')),'closed solution');
+          }
           for(const box of all('.task',lesson)){
             const el=s=>box.querySelector(s);
             const input=el('input'), feedback=el('.feedback');
@@ -113,20 +420,20 @@ async function visit(p,url) {
         }
         return count;
       },id);
-      assert.equal(count,63);
+      assert.equal(count,126);
       await p.reload();
-      assert.equal(await p.locator('.solved').count(),63);
+      assert.equal(await p.locator('.solved').count(),126);
       assert.equal(await p.evaluate(()=>localStorage.getItem('mathExam.sovietMath.v1')),'preserve');
       await p.locator('.lesson:visible .crumbs a').click();
       await p.locator('#program').waitFor();
-      assert.match(await p.locator('#progress').innerText(),/18 из 18.*3 из 3.*0 из 63/);
+      assert.match(await p.locator('#progress').innerText(),/36 из 36.*6 из 6.*0 из 126/);
       await p.fill('#search','абракадабра');
       assert.equal(await p.locator('.toc-link:visible').count(),0);
       await p.fill('#search',id==='skanavi'?'№ 6.005':id==='geometry'?'13':data[id][0].title);
       assert(await p.locator('.toc-link:visible').count()>0);
       if(id==='skanavi')assert.equal(await p.locator('.toc-link:visible').getAttribute('href'),'#equations');
       await visit(p,base);
-      assert.equal(await p.locator('#resume').getAttribute('href'),id+'/#check-3');
+      assert.equal(await p.locator('#resume').getAttribute('href'),id+'/#check-6');
       console.log(id,count);
     }
     await p.close();
@@ -157,12 +464,20 @@ async function visit(p,url) {
     const paper=await open(browser,375,false);
     for(const id of ids){
       await visit(paper,base+id+'/');
-      assert.equal(await paper.locator('.lesson:visible').count(),21);
+      await paper.locator('.lesson').last().waitFor();
+      assert.equal(await paper.locator('.lesson:visible').count(),42,id+' without JS');
       await paper.locator('.answer summary').first().click();
       await paper.locator('.answer p').first().waitFor();
     }
     await paper.close();
+    await checkSearch(browser);
+    await checkPlacement(browser);
+    await checkModels(browser);
+    console.log("MODELS_OK",positions,"positions");
+    await checkRevision(browser);
+    await checkTabs(browser);
     assert.deepEqual(errors,[]);
-    console.log('SOVIET_BOOK_COURSES_OK: 72 lessons, 12 reviews, 252 exercises, 18 book numbers');
+    console.log('SOVIET_PRACTICUM_OK: 24 placement questions, search, repeat, cross-tab and legacy data');
+    console.log('SOVIET_BOOK_COURSES_OK: 144 lessons, 24 reviews, 504 exercises, 36 book numbers');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

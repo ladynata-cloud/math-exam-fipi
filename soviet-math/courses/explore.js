@@ -1,0 +1,498 @@
+'use strict';
+// Each demonstration changes a parameter of the worked example. The same
+// functions render the initial, script-free figures at build time.
+(() => {
+  const labs=Object.create(null);
+  const ink='#18343c',green='#146556',red='#a44029',light='#d5ece2',sand='#fae5c8',line='#bccbc5';
+  const fmt=n=>String(n).replace('.',',').replace('-','−');
+  const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;')
+    .replaceAll('>','&gt;').replaceAll('"','&quot;');
+  const txt=(x,y,s,color=ink,size=16,anchor='middle')=>
+    `<text x="${x}" y="${y}" fill="${color}" font-family="DejaVu Sans,sans-serif" font-size="${size}" stroke="none" text-anchor="${anchor}">${escape(s)}</text>`;
+  {
+    const block=(x,y,w,h,fill,stroke='none',size=1.5)=>
+      '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+size+'"/>';
+    const trace=(d,color=ink,size=2,dash='')=>
+      '<path d="'+d+'" stroke="'+color+'" stroke-width="'+size+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+    labs['arithmetic/compare'] = {
+      title:'Смени разметку дороги',
+      label:'Доли дороги',min:0,max:3,at:0,
+      prompt:'Какая отметка дальше от начала дороги, 6/8 или 5/7? Измени разметку и узнай, сколько двадцать восьмых дороги между флажками.',
+      why:'6/8 = 3/4. В каждой четверти семь долей по 1/28, а в каждой седьмой четыре. До первого флажка 3 · 7 = 21 доля, до второго 5 · 4 = 20 долей. Первый флажок дальше на 1/28 дороги.',
+      render(i){
+        const [a,b,c,d]=[[6,8,5,7],[3,4,5,7],[21,28,20,28],[42,56,40,56]][i];
+        const strip=(y,n,k,fill,color)=>{
+          let out=block(26,y,308*n/k,34,fill)+block(26,y,308,34,'none',color,2);
+          for(let j=1;j<k;j++) out+=trace('M'+(26+308*j/k)+' '+y+'v34',j<n?color:line,k>28?1:1.3);
+          return out+trace('M'+(26+308*n/k)+' '+y+'v34',color,3);
+        };
+        const drawing=strip(37,a,b,light,green)+strip(129,c,d,sand,red)+
+          txt(26,25,i?'6/8 = '+a+'/'+b:'6/8 дороги',green,18,'start')+
+          txt(26,188,i>=2?'5/7 = '+c+'/'+d:'5/7 дороги',red,18,'start')+
+          trace('M257 37V9L279 16 257 24',green)+trace('M246 163V191L268 184 246 176',red)+
+          trace('M246 72V128',red,1.6,'3 4')+trace('M257 72V128',green,1.6,'3 4')+
+          trace('M202 100H244m-7 -4 7 4 -7 4 M280 100H259m7 -4 -7 4 7 4',ink,1.5)+
+          txt(190,106,'Между флажками',ink,16,'end')+txt(311,106,i>=2?(a-c)+'/'+b:'?',ink,17);
+        const notes=[
+          'Обе полосы изображают одну и ту же дорогу. До верхнего флажка 6 · 1/8 = 6/8 дороги, до нижнего 5 · 1/7 = 5/7.',
+          'Объедини соседние восьмые попарно. Вместо 6 из 8 частей получится 3 из 4. Первый флажок останется на месте.',
+          'Верхняя полоса закрашена на 21/28, нижняя на 20/28. Между флажками 21/28 − 20/28 = 1/28 дороги.',
+          'Каждую долю разделили пополам. Между флажками теперь 42/56 − 40/56 = 2/56 дороги. Расстояние осталось прежним, ведь 2/56 = 1/28.'
+        ];
+        return {drawing,value:b===d?'1/'+b:'1/'+b+' и 1/'+d,note:notes[i],
+          alt:'Первый флажок на отметке '+a+'/'+b+' дороги, второй на отметке '+c+'/'+d+'. Оба расстояния отсчитываются от левого края.'};
+      }
+    };
+    labs['arithmetic/percent'] = {
+      title:'Верни прежнюю цену рюкзака',
+      label:'Прибавка к 960 рублям',min:0,max:8,at:4,
+      prompt:'После скидки в 20 % рюкзак стоит 960 рублей. На сколько процентов надо увеличить новую цену, чтобы вернуть прежнюю?',
+      why:'Цена после скидки составляет 80 % прежней. До скидки рюкзак стоил 960 : 80 · 100 = 1200 рублей. Вернуть нужно 240 рублей. От новой цены это 240 : 960 · 100 % = 25 %.',
+      render(i){
+        const pct=5*i,add=48*i,total=960+add;
+        let drawing=txt(26,25,'До скидки',ink,17,'start')+txt(301,25,'1200 ₽',ink,17,'end')+
+          block(26,37,220,34,light,green)+block(246,37,55,34,sand,red)+
+          txt(136,60,'960 ₽',green,17)+txt(273.5,59,'−20 %',red,15)+
+          trace('M246 72V120 M301 72V120',ink,1.4,'4 4')+
+          txt(26,104,'Прибавка '+pct+' %',ink,17,'start')+
+          block(26,121,220,34,light,green)+txt(136,144,'960 ₽',green,17);
+        for(let j=0;j<i;j++) drawing+=block(246+11*j,121,11,34,sand,red,1.3);
+        drawing+=trace('M301 115V161',ink,2)+txt(180,184,'960 + '+add+' = '+total+' ₽',ink,18);
+        const result=total===1200?'Цены совпали.':total<1200?'До прежней цены не хватает '+(1200-total)+' руб.':'Теперь рюкзак дороже прежнего на '+(total-1200)+' руб.';
+        return {drawing,value:pct+' %',alt:'На верхней полосе от 1200 руб. отняли 240 руб. На нижней к 960 руб. прибавили '+add+' руб. Вертикальная черта отмечает прежнюю цену.',
+          note:'Каждое деление прибавки равно 5 % новой цены, или 960 : 100 · 5 = 48 руб. Получилось 960 + '+i+' · 48 = '+total+' руб. '+result};
+      }
+    };
+    labs['arithmetic/group-mean'] = {
+      title:'Разложи яблоки поровну',
+      label:'Переложили из первой группы',min:0,max:4,at:0,
+      prompt:'Внутри каждой группы яблоки уже разложили поровну. Сколько килограммов надо переложить из первых четырёх ящиков в остальные шесть, чтобы во всех стало поровну?',
+      why:'Всего яблок 4 · 15 + 6 · 10 = 120 кг. На каждый ящик приходится 120 : 10 = 12 кг. Из первых четырёх ящиков надо взять по 3 кг, всего 12 кг. В остальные шесть добавим по 2 кг.',
+      render(i){
+        const moved=6*i,a=15-moved/4,b=10+moved/6;
+        let drawing=txt(75,24,'По '+fmt(a)+' кг',green,17)+txt(248,24,'По '+fmt(b)+' кг',red,17);
+        for(let j=0;j<10;j++){
+          const first=j<4,x=first?16+j*30:152+(j-4)*33,h=7*(first?a:b),color=first?green:red;
+          drawing+=block(x,149-h,24,h,first?light:sand,color,1.8);
+          for(let k=1;k*7<h;k++) drawing+=trace('M'+x+' '+(149-k*7)+'h'+(k%5?4:9),color,1.2);
+        }
+        drawing+=trace('M10 65H349',ink,1.4,'5 4')+trace('M16 157v5h114v-5',green)+trace('M152 157v5h189v-5',red)+
+          txt(73,185,(60-moved)+' кг',green,17)+txt(246,185,(60+moved)+' кг',red,17);
+        return {drawing,value:moved+' кг',alt:'Четыре столбика по '+fmt(a)+' кг и шесть по '+fmt(b)+' кг. Пунктир отмечает общее среднее.',
+          note:'В первых четырёх ящиках 60 − '+moved+' = '+(60-moved)+' кг, по '+fmt(a)+' кг в каждом. В остальных шести 60 + '+moved+' = '+(60+moved)+' кг, по '+fmt(b)+' кг в каждом.'};
+      }
+    };
+    labs['arithmetic/shared-work'] = {
+      title:'Наполни бак из двух труб',
+      label:'С открытия первой трубы',min:0,max:14,at:5,
+      prompt:'Первая труба наполняет бак за 4 часа, вторая за 6 часов. Сколько минут они будут работать вместе до заполнения бака, если вторую трубу откроют на час позже первой?',
+      why:'Одна клетка равна 1/60 бака. За первый час заполнилось 15 клеток. Каждые 12 мин первая труба добавляет 12/240 = 3/60 бака, вторая 12/360 = 2/60. За один такой шаг заполнится 5 клеток. На оставшиеся 60 − 15 = 45 клеток уйдёт 45 : 5 · 12 = 108 мин.',
+      render(i){
+        const t=Math.max(0,i-5),a=3*i,b=2*t,filled=a+b;
+        let drawing=trace('M12 10H57V19',green,6)+trace('M138 10H102V19',i<5?line:red,6);
+        for(let j=0;j<filled;j++){
+          const first=j<15||j%5<3;
+          drawing+=block(30+18*(j%5),173-13*Math.floor(j/5),18,13,first?light:sand,first?green:red,1.2);
+        }
+        for(let j=1;j<=4;j++) drawing+=trace('M'+(30+18*j)+' 30V186',ink,0.8);
+        for(let j=1;j<12;j++) drawing+=trace('M30 '+(30+13*j)+'h90',ink,0.8);
+        drawing+=block(30,30,90,156,'none',ink,2)+
+          block(151,23,15,15,light,green)+txt(177,36,'Первая труба',green,17,'start')+
+          txt(151,61,12*i+' мин → '+a+'/60',ink,17,'start')+
+          block(151,83,15,15,sand,red)+txt(177,96,'Вторая труба',red,17,'start')+
+          txt(151,121,i<5?'Пока закрыта':12*t+' мин → '+b+'/60',ink,17,'start')+
+          trace('M151 139H342',line,1.5)+txt(151,170,'В баке '+filled+'/60',ink,19,'start');
+        const note=i<5?'Пока работает одна труба. За 12 мин она даёт 12/240 = 3/60 бака. Набралось '+i+' · 3/60 = '+a+'/60 бака.':
+          i===5?'Открыли вторую трубу. За первый час набралось 5 · 3/60 = 15/60 бака, то есть четверть.':
+          'Вместе трубы работают '+12*t+' мин. За 12 мин они дают 3/60 + 2/60 = 5/60 бака. Набралось 15/60 + '+t+' · 5/60 = '+filled+'/60 бака.';
+        return {drawing,value:12*i+' мин',alt:'Бак разделён на 60 клеток. Первая труба заполнила '+a+'/60 бака, вторая '+b+'/60. Осталось заполнить '+(60-filled)+'/60.',note};
+      }
+    };
+  }
+{
+  const path=(d,c=ink,w=2,dash='')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+  const guide=(d,c=red)=>path(d,c,1.6,'4 4');
+  const point=(x,y,c,r=5,hollow=false)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(hollow?'white':c)+'" stroke="'+(hollow?c:'white')+'" stroke-width="2"/>';
+  const badge=(x,y,s,c=red,bg=sand)=>{
+    const w=Math.max(22,s.length*10+6);
+    return '<rect x="'+(x-w/2)+'" y="'+(y-10)+'" width="'+w+'" height="21" rx="5" fill="'+bg+'" stroke="none"/>'+txt(x,y+6,s,c,16);
+  };
+  // Числа на полях остаются на месте, когда отметка проходит через ось.
+  function axes(X,Y,xs,ys,marks=[],level=null){
+    const x0=X(0),y0=Y(0);
+    let grid='',ticks='',labels='';
+    for(const n of xs){
+      const x=X(n);
+      grid+='M'+x+' 28V172';
+      ticks+='M'+x+' '+(y0-3)+'v6';
+      if(marks.every(m=>Math.abs(X(m)-x)>25))labels+=txt(x,194,fmt(n),ink,15);
+    }
+    for(const n of ys){
+      const y=Y(n);
+      grid+='M42 '+y+'H330';
+      ticks+='M'+(x0-3)+' '+y+'h6';
+      if(level===null||Math.abs(Y(level)-y)>20)labels+=txt(22,y+5,fmt(n),ink,15);
+    }
+    return path(grid,line,0.9)+path(ticks,ink,1.4)+
+      path('M42 '+y0+'H347m-7 -4l7 4 -7 4M'+x0+' 172V9m-4 7l4 -7 4 7',ink,1.7)+
+      txt(345,y0-10,'x')+txt(x0+14,17,'y')+labels;
+  }
+  // Для y = k + a(x − h)² ордината контрольной точки равна k + a(u − h)(v − h).
+  const arc=(X,Y,h,k,a,u,v)=>{
+    const f=x=>Y(k+a*(x-h)**2);
+    return 'M'+X(u)+' '+f(u)+'Q'+X((u+v)/2)+' '+Y(k+a*(u-h)*(v-h))+' '+X(v)+' '+f(v);
+  };
+  const factor=n=>n<0?'('+fmt(n)+')':fmt(n);
+
+  labs['algebra/linear']={
+    title:'Сделай шаг вправо от точки B',
+    label:'Координата x',min:1,max:5,at:4,
+    prompt:'От A до B ты проходишь 3 единицы вправо и 6 вниз. Как изменится y, если от B пройти вправо ещё на единицу?',
+    why:'На каждый шаг вправо приходится изменение y на −6/3 = −2. В точке B значение y равно 1, значит при x = 5 получим 1 − 2 = −1. Точка окажется ниже оси x.',
+    render(x){
+      const X=t=>48+50*t,Y=t=>146-13*t,y=9-2*x;
+      const drawing=axes(X,Y,[0,1,2,3,4,5],[9,7,5,3,1,-1],[x],y)+
+        guide('M42 '+Y(y)+'H'+X(x)+'V172')+
+        path('M42 '+Y(9.24)+'L'+X(5.35)+' '+Y(-1.7),green,3)+
+        txt(245,19,'y = 9 − 2x',green,18)+
+        point(X(1),Y(7),green)+txt(X(1)+12,Y(7)-8,'A',green)+
+        point(X(4),Y(1),green)+txt(X(4)+12,Y(1)-8,'B',green)+
+        point(X(x),Y(y),red,6)+badge(X(x),188,fmt(x))+badge(22,Y(y),fmt(y));
+      const where=x===1?'Это точка A.':x===4?'Это точка B.':x===5?'Точка ниже оси x.':'Точка лежит между A и B.';
+      return {value:fmt(x),drawing,
+        alt:'Прямая через A и B убывает. При x = '+x+' отмечено значение y = '+fmt(y)+'. '+where,
+        note:'При x = '+x+' получаем y = 9 − 2 · '+x+' = '+fmt(y)+'. '+where};
+    }
+  };
+
+  labs['algebra/quadratic']={
+    title:'Подними параболу до касания',
+    label:'Свободный член c',min:0,max:4,at:0,
+    prompt:'В примере y = 2x² − 5x + c сначала c = −3. При каком c два пересечения с осью x сольются в одно?',
+    why:'Для касания нужен один корень. Из D = 25 − 8c = 0 получаем c = 25/8 = 3,125. Оба корня совпадают при x = 5/4. Если поднять параболу ещё выше, пересечений не останется.',
+    render(i){
+      const c=[-3,0,2,3.125,5][i],D=25-8*c;
+      const X=t=>126+48*t,Y=t=>102-10.5*t,h=1.25,k=c-3.125;
+      const d=Math.sqrt((7-k)/2);
+      const roots=D<0?[]:D===0?[h]:[(5-Math.sqrt(D))/4,(5+Math.sqrt(D))/4];
+      let drawing=axes(X,Y,[-1,0,1,2,3,4],[-5,0,5],roots)+
+        txt(332,19,'D = '+fmt(D),ink,17,'end')+
+        path(arc(X,Y,h,k,2,h-d,h+d),green,3);
+      for(const r of roots) drawing+=guide('M'+X(r)+' '+Y(0)+'V172')+
+        point(X(r),Y(0),red,5.5)+badge(X(r),188,fmt(r));
+      const action=D<0?'лежит выше оси x.':D===0?'касается оси x при x = 1,25.':
+        'пересекает ось x при x = '+fmt(roots[0])+' и x = '+fmt(roots[1])+'.';
+      const result=D<0?'Действительных корней нет.':D===0?'Единственный корень x = 5/4 = 1,25.':
+        'Два корня по формуле x = (5 ± '+fmt(Math.sqrt(D))+')/4. Получаем '+fmt(roots[0])+' и '+fmt(roots[1])+'.';
+      return {value:fmt(c),drawing,
+        alt:'При c = '+fmt(c)+' парабола '+action,
+        note:'D = 25 − 8 · '+factor(c)+' = '+fmt(D)+'. '+result};
+    }
+  };
+
+  labs['algebra/vertex']={
+    title:'Найди две точки на одной высоте',
+    label:'Координата x',min:2,max:10,at:6,
+    prompt:'Поставь точку на параболе y = 7 − 2(x − 3)² при x = 2. Где ещё получится та же высота? При каком x обе точки совпадут?',
+    why:'При x = 2 и x = 4 расстояние до оси симметрии x = 3 равно единице. Обе точки дают y = 7 − 2 = 5. Они совпадут в вершине при x = 3, где y достигает максимума 7.',
+    render(i){
+      const X=t=>48+47*t,Y=t=>133-13*t,x=i/2,m=6-x,t=x-3,y=7-2*t*t;
+      let drawing=axes(X,Y,[0,1,2,3,4,5,6],[-2,0,2,4,6],[x,m],y)+
+        guide('M'+X(3)+' 26V172',ink)+txt(X(3),18,'x = 3',ink,16)+
+        guide('M42 '+Y(y)+'H'+X(Math.max(x,m)))+
+        path(arc(X,Y,3,7,-2,0.8,5.2),green,3);
+      if(x!==m){
+        drawing+=guide('M'+X(m)+' '+Y(y)+'V172',green)+
+          guide('M'+X(x)+' '+Y(y)+'V172')+
+          point(X(m),Y(y),green,5,true)+badge(X(m),188,fmt(m),green,light);
+      }
+      drawing+=point(X(x),Y(y),red,6)+badge(X(x),188,fmt(x))+badge(22,Y(y),fmt(y));
+      const other=x===m?'Точки совпали в вершине.':'По другую сторону оси симметрии при x = '+fmt(m)+' высота та же.';
+      return {value:fmt(x),drawing,
+        alt:'На параболе с ветвями вниз отмечена точка с x = '+fmt(x)+' и y = '+fmt(y)+'. '+other,
+        note:'При x = '+fmt(x)+' получаем y = 7 − 2 · '+factor(t)+'² = '+fmt(y)+'. '+other};
+    }
+  };
+
+  labs['algebra/quadratic-inequalities']={
+    title:'Проверь знак между корнями и за ними',
+    label:'Координата x',min:-5,max:4,at:0,
+    prompt:'Для y = (x + 4)(x − 3) передвинь точку слева направо. При каких x она будет на оси x или ниже неё? Войдут ли границы в ответ?',
+    why:'Между −4 и 3 у скобок разные знаки, поэтому график ниже оси x. За пределами этого промежутка знаки одинаковы. При x = −4 и x = 3 произведение равно нулю. Значит, y ≤ 0 ровно при −4 ≤ x ≤ 3.',
+    render(x){
+      const X=t=>208+29*t,Y=t=>82-6.3*t,a=x+4,b=x-3,y=a*b;
+      const middle=arc(X,Y,-0.5,-12.25,1,-4,3);
+      const drawing='<path d="'+middle+'Z" fill="'+light+'" stroke="none"/>'+
+        axes(X,Y,[-5,-4,-3,-2,-1,0,1,2,3,4],[-12,-8,-4,0,4,8],[x],y)+
+        txt(45,19,'y = (x + 4)(x − 3)',ink,16,'start')+
+        txt(332,19,y>0?'y > 0':y===0?'y = 0':'y < 0',y>0?red:green,16,'end')+
+        guide('M'+X(-4)+' '+Y(0)+'V172M'+X(3)+' '+Y(0)+'V172',green)+
+        path(arc(X,Y,-0.5,-12.25,1,-5.05,-4),red,3)+path(middle,green,3)+
+        path(arc(X,Y,-0.5,-12.25,1,3,4.05),red,3)+
+        path('M'+X(-4)+' 172H'+X(3),green,3)+
+        point(X(-4),172,green,4)+point(X(3),172,green,4)+
+        point(X(-4),Y(0),green,4)+point(X(3),Y(0),green,4)+
+        guide('M42 '+Y(y)+'H'+X(x)+'V172')+
+        point(X(x),Y(y),red,6)+badge(X(x),188,fmt(x))+badge(22,Y(y),fmt(y));
+      const position=y===0?'на оси x':y<0?'ниже оси x':'выше оси x';
+      const check=y===0?'Равенство разрешено, граница входит в ответ.':
+        y<0?'Знаки скобок разные, неравенство выполнено.':'Знаки скобок одинаковые, неравенство не выполнено.';
+      return {value:fmt(x),drawing,
+        alt:'Парабола пересекает ось x в точках с x = −4 и x = 3. При x = '+fmt(x)+' точка '+position+'.',
+        note:'При x = '+fmt(x)+' имеем '+factor(a)+' · '+factor(b)+' = '+fmt(y)+'. '+check};
+    }
+  };
+}
+{
+  const coord = n => Math.round(n * 100) / 100;
+  const pair = (x,y) => coord(x)+' '+coord(y);
+  const path = (d,stroke=ink,fill='none',width=2) =>
+    '<path d="'+d+'" stroke="'+stroke+'" fill="'+fill+'" stroke-width="'+width+'"/>';
+  const ring = (x,y,r) => '<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>';
+  const dot = (x,y,color=ink) => '<circle cx="'+x+'" cy="'+y+'" r="3" fill="'+color+'" stroke="none"/>';
+
+  labs['geometry/similarity'] = {
+    title:'Передвинь параллельный отрезок',
+    label:'Длина AD', min:2, max:8, at:4,
+    prompt:'В примере AD = 4, а DE = 6. Как изменится DE, если увеличить AD до 8 и сохранить DE ∥ BC?',
+    why:'Угол A общий, а отмеченные дугами углы равны. Из подобия DE/BC = AD/AB. Когда AD удвоится, DE тоже удвоится и станет равным 12.',
+    render(i) {
+      const x = 145 - 9.6*i, y = 24 + 12.8*i, z = 145 + 14.4*i;
+      const length = fmt(1.5*i);
+      const angle = (u,v) => path('M'+pair(u+15,v)+'a15 15 0 0 0 -6 -12',red);
+      const parallel = (u,v) => path('M'+pair(u-4,v-4)+'l6 4 -6 4',green);
+      return {
+        value:fmt(i),
+        alt:'В треугольнике ABC отрезок DE параллелен BC. Длина AD равна '+i+', длина DE равна '+length+'. Углы ADE и ABC отмечены одинаковыми дугами.',
+        drawing:
+          path('M145 24L'+pair(x,y)+'H'+coord(z)+'Z','none',light) +
+          path('M145 24L49 152H289Z') +
+          path('M145 24L'+pair(x,y)+'H'+coord(z),green,'none',3) +
+          parallel(x+0.72*(z-x),y) + parallel(222,152) +
+          angle(x,y) + angle(49,152) + dot(x,y,green) + dot(z,y,green) +
+          txt(145,17,'A') + txt(34,164,'B') + txt(304,164,'C') +
+          txt(coord(x-15),coord(y+3),'D',green) + txt(coord(z+15),coord(y+3),'E',green) +
+          txt(48,27,'AB = 10') + txt(48,52,'AD = '+i,green) +
+          txt(coord((x+z)/2),coord(y+19),length,green) + txt(169,180,'15'),
+        note:'Коэффициент подобия равен AD/AB = '+i+'/10. Поэтому DE = 15 · '+i+'/10 = '+length+'.'
+      };
+    }
+  };
+
+  labs['geometry/circle'] = {
+    title:'Перенеси вершину вписанного угла',
+    label:'Дуга AC без точки B', min:2, max:14, at:8,
+    prompt:'В примере вершина C находится посередине большой дуги AB. Изменится ли угол ACB, если приблизить C к точке A по этой дуге?',
+    why:'Точки A и B остаются на месте. Из любого положения C на большой дуге видна одна и та же малая дуга AB в 120°. Вписанный угол равен половине её меры, то есть 60°.',
+    render(i) {
+      const phi = (15*i-120)*Math.PI/180;
+      const dx = Math.sin(phi), dy = -Math.cos(phi);
+      const x = 136 + 73*dx, y = 100 + 73*dy, c = pair(x,y);
+      const left = 136 - 73*Math.sqrt(3)/2, right = 272 - left;
+      const a = pair(left,136.5), b = pair(right,136.5);
+      const ray = u => {
+        const k = 18/Math.hypot(u-x,136.5-y);
+        return pair(x+k*(u-x),y+k*(136.5-y));
+      };
+      const ac = 15*i, cb = 240-ac;
+      return {
+        value:ac+'°',
+        alt:'Точка C делит большую дугу AB на дуги AC и CB в '+ac+'° и '+cb+'°. Малая дуга AB выделена цветом. Вписанный угол ACB равен 60°.',
+        drawing:
+          ring(136,100,73) +
+          path('M'+a+'L136 100L'+b,red) +
+          path('M'+a+'A73 73 0 0 0 '+b,red,'none',4) +
+          path('M'+c+'L'+ray(left)+'A18 18 0 0 0 '+ray(right)+'Z',green,light) +
+          path('M'+a+'L'+c+'L'+b,green,'none',2.5) +
+          dot(136,100) + dot(coord(x),coord(y),green) +
+          txt(60,151,'A') + txt(212,151,'B') +
+          txt(Math.abs(i-8)<3?136:(i<8?151:121),Math.abs(i-8)<3?94:84,'O') +
+          txt(coord(136+87*dx),coord(105+87*dy),'C',green) +
+          txt(284,51,'Дуга AB',red) + txt(284,78,'120°',red,22) +
+          txt(284,123,'∠ACB',green) + txt(284,150,'60°',green,22),
+        note:'Дуги AC и CB вместе дают '+ac+'° + '+cb+'° = 240°. Дуга AB без C равна 360° − 240° = 120°. Угол ACB равен 120°/2 = 60°.'
+      };
+    }
+  };
+
+  labs['geometry/sector'] = {
+    title:'Измени угол сектора',
+    label:'Центральный угол', min:1, max:8, at:4,
+    prompt:'У сектора радиуса 9 см из примера угол равен 120°. Что станет с длиной дуги и площадью сектора, если увеличить угол до 180°?',
+    why:'При неизменном радиусе и длина дуги, и площадь сектора пропорциональны углу. От 120° к 180° обе величины увеличатся в 1,5 раза. Получим 9π см и 40,5π см².',
+    render(i) {
+      const degrees = 30*i, half = degrees*Math.PI/360;
+      const dx = Math.sin(half), dy = -Math.cos(half);
+      const arc = r => pair(115-r*dx,100+r*dy)+'A'+r+' '+r+' 0 '+(degrees>180?1:0)+' 1 '+pair(115+r*dx,100+r*dy);
+      const length = fmt(1.5*i)+'π', area = fmt(6.75*i)+'π';
+      const mark = degrees===90 ? 'M106 91L115 82L124 91' : 'M'+arc(20);
+      return {
+        value:degrees+'°',
+        alt:'В круге с центром O и радиусом 9 см выделен сектор AOB с углом '+degrees+'°. Длина его дуги '+length+' см, площадь '+area+' см².',
+        drawing:
+          ring(115,100,76) +
+          path('M115 100L'+arc(76)+'Z',green,light) +
+          path('M'+arc(76),red,'none',4) + path(mark,green) + dot(115,100) +
+          txt(115,123,'O') +
+          txt(coord(115-90*dx),coord(105+90*dy),'A') +
+          txt(coord(115+90*dx),coord(105+90*dy),'B') +
+          txt(278,30,'R = 9 см') + txt(278,55,'α = '+degrees+'°',green,18) +
+          txt(278,92,'Длина дуги',red,15) + txt(278,116,length+' см',red,18) +
+          txt(278,150,'Площадь',green,15) + txt(278,174,area+' см²',green,18),
+        note:'Берём долю '+degrees+'/360 от длины окружности и от площади круга. L = 18π · '+degrees+'/360 = '+length+' см. S = 81π · '+degrees+'/360 = '+area+' см².'
+      };
+    }
+  };
+
+  labs['geometry/pyramid-cut'] = {
+    title:'Подними сечение пирамиды',
+    label:'Расстояние от основания', min:2, max:9, at:3,
+    prompt:'В примере сечение проходит в 3 см от основания. Если поднять его до 6 см от основания, станет ли площадь вдвое меньше?',
+    why:'Расстояние до вершины уменьшится с 9 до 6 см. Сторона сечения составит 2/3 прежней длины, а площадь — 4/9 прежней площади. Вместо 81 см² получим 36 см².',
+    render(i) {
+      const h = 12-i, y = 24+11.5*h, side = 11.5*h;
+      const m = 96-side/2, n = 96+side/2;
+      const mark = v => path('M96 '+(v-9)+'h9v9',red);
+      const square = (w,color,fill) => {
+        const x = 271-w/2, y = 93-w/2;
+        return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+w+'" fill="'+fill+'" stroke="'+color+'"/>' +
+          path('M'+pair(x+8,y)+'v8h-8 M'+pair(x+w-8,y)+'v8h8 M'+pair(x+8,y+w)+'v-8h-8 M'+pair(x+w-8,y+w)+'v-8h8',color);
+      };
+      return {
+        value:i+' см',
+        alt:'Слева разрез пирамиды через высоту SH. Параллельный основанию отрезок MN пересекает SH в K. Высота SK равна '+h+' см. Справа квадрат сечения со стороной '+h+' см внутри квадрата основания.',
+        drawing:
+          path('M96 24L'+pair(m,y)+'H'+n+'Z','none',light) +
+          path('M27 162L96 24L165 162Z') + path('M96 24V162') +
+          path('M'+pair(m,y)+'H'+n,green,'none',3) + mark(y) + mark(162) +
+          txt(96,17,'S') + txt(20,182,'A') + txt(172,182,'B') + txt(96,184,'H') +
+          txt(m-15,y+4,'M',green) + txt(n+15,y+4,'N',green) + txt(84,y+17,'K') +
+          txt(151,35,'SH = 12',ink,15) +
+          square(138,ink,'none') + square(side,green,light) +
+          txt(271,17,'Вид сверху',ink,15) + txt(271,186,h+' · '+h+' = '+h*h+' см²',green,16),
+        note:'От вершины до сечения SK = 12 − '+i+' = '+h+' см. Сторона квадрата равна 12 · '+h+'/12 = '+h+' см. Площадь сечения равна '+h+'² = '+h*h+' см².'
+      };
+    }
+  };
+}
+  {
+    labs['skanavi/sequence'] = {
+      title:'Сложи ряды в обратном порядке',
+      label:'Число рядов',min:2,max:11,at:6,
+      prompt:'Представь два одинаковых зала из примера. В первом считай ряды от сцены, во втором — с конца. Почему у всех пар поровну мест? Найди число рядов для зала на 215 мест.',
+      why:'При переходе к следующей паре зелёная часть растёт на три места, а красная уменьшается на три. В десяти рядах одного зала будет 10 · (8 + 35)/2 = 215 мест. Деление на два убирает второй зал.',
+      render(n){
+        const last=3*n+5, pair=8+last, total=pair*n/2;
+        const step=5.6, x=(360-step*pair)/2, h=158/n;
+        let drawing=txt(10,20,'От сцены',green,15,'start')+txt(350,20,'С конца',red,15,'end');
+        for(let j=0;j<n;j++){
+          const a=8+3*j, b=pair-a, y=30+(j+0.5)*h;
+          drawing+=txt(x-9,y+5,a,green,14,'end')+txt(360-x+9,y+5,b,red,14,'start');
+          const side=Math.min(h*.71,19);
+          drawing+='<g stroke="none"><rect x="'+x+'" y="'+(y-side/2)+'" width="'+(step*a)+'" height="'+side+'" fill="'+green+'"/>'+
+            '<rect x="'+(x+step*a)+'" y="'+(y-side/2)+'" width="'+(step*b)+'" height="'+side+'" fill="'+red+'"/></g>';
+        }
+        return {drawing,value:fmt(n),alt:n+' пар рядов из двух залов. По '+pair+' мест в каждой паре.',
+          note:'В последнем ряду 8 + 3 · '+(n-1)+' = '+last+'. В одном зале всего '+n+' · (8 + '+last+')/2 = '+total+' мест.'};
+      }
+    };
+    labs['skanavi/mixture'] = {
+      title:'Подбери состав сиропа',
+      label:'Масса сиропа с 32 % сахара',min:0,max:10,at:5,
+      prompt:'Общая масса двух сиропов остаётся 750 г. Замени 75 г менее сладкого сиропа более сладким. На сколько граммов изменится масса сахара? Совмести правую границу нижней полосы с отметкой 150 г.',
+      why:'В порции 75 г было 9 г сахара, стало 24 г. Каждая замена прибавляет 15 г. Если начать с 90 г сахара и сделать четыре замены, получится 150 г. Значит, нужно 300 г более сладкого сиропа.',
+      render(i){
+        const more=75*i, less=750-more, a=9*(10-i), b=24*i, sugar=a+b;
+        const bar=(y,x,v,c)=>'<rect x="'+x+'" y="'+y+'" width="'+v+'" height="29" fill="'+c+'" stroke="none"/>';
+        const drawing=txt(18,22,'12 %',green,16,'start')+txt(342,22,'32 %',red,16,'end')+
+          bar(33,20,32*(10-i),green)+bar(33,340-32*i,32*i,red)+
+          txt(18,83,less+' г',green,16,'start')+txt(342,83,more+' г',red,16,'end')+
+          txt(18,114,'Сахар',ink,16,'start')+txt(342,114,sugar+' г',ink,16,'end')+
+          bar(125,20,320,'#e4e8de')+bar(125,20,a*4/3,green)+bar(125,20+a*4/3,b*4/3,red)+
+          '<path d="M220 119V162" stroke="#fff" stroke-width="5"/><path d="M220 119V162"/>'+
+          txt(20,183,'0',ink,15,'start')+txt(220,183,'150 г')+txt(340,183,'240 г',ink,15,'end');
+        return {drawing,value:more+' г',alt:'Сироп с 12 % сахара — '+less+' г, с 32 % — '+more+' г. Нижняя шкала показывает массу сахара до 240 г.',
+          note:'Сахара в двух порциях '+a+' + '+b+' = '+sugar+' г. В смеси доля сахара равна '+sugar+' / 750 · 100 % = '+(12+2*i)+' %.'};
+      }
+    };
+    labs['skanavi/nested-roots'] = {
+      title:'Найди границу двух формул',
+      label:'Значение t = √(x − 1)',min:0,max:10,at:2,
+      prompt:'Следи за разностью D = t + 2 − |t − 2| из примера. При каком значении t ломаная переходит в горизонтальный луч? Найди соответствующий x и проверь следующую точку.',
+      why:'Перелом происходит при t = 2, то есть x = t² + 1 = 5. Если t ≥ 2, выражение под модулем неотрицательно. Оба корня растут с одной скоростью по t, а их разность остаётся равной 4.',
+      render(i){
+        const t=i/2,x=t*t+1,d=Math.min(i,4),px=41+55*t,py=162-31*d;
+        let drawing=txt(18,20,'D')+txt(346,184,'t');
+        for(let n=1;n<=5;n++){
+          const X=41+55*n;
+          drawing+='<path stroke="'+line+'" stroke-width="1" d="M'+X+' 34V162"/>'+txt(X,183,n,ink,15);
+        }
+        for(let n=1;n<=4;n++){
+          const Y=162-31*n;
+          drawing+='<path stroke="'+line+'" stroke-width="1" d="M41 '+Y+'H326"/>'+txt(24,Y+5,n,ink,15);
+        }
+        drawing+='<path d="M41 11V162H347 M35 20L41 11L47 20 M338 156L347 162L338 168"/>'+txt(27,183,'0')+
+          '<path d="M41 162L151 38H332" stroke="'+green+'" stroke-width="4"/>'+
+          '<path d="M'+px+' 162V'+py+'H41" stroke="'+red+'" stroke-dasharray="4 4"/>'+
+          '<circle cx="'+px+'" cy="'+py+'" r="6" fill="'+red+'" stroke="white"/>';
+        return {drawing,value:fmt(t),alt:'График D от t проходит через (0, 0) и (2, 4), затем идёт горизонтально вправо. При t = '+fmt(t)+' значение D = '+d+'.',
+          note:'x = '+fmt(t)+'² + 1 = '+fmt(x)+'. Разность равна '+fmt(t+2)+' − '+fmt(Math.abs(t-2))+' = '+d+'.'};
+      }
+    };
+    labs['skanavi/marked-choice'] = {
+      title:'Посчитай команды каждого размера',
+      label:'Размер команды вместе с капитаном',min:1,max:6,at:2,
+      prompt:'Из шести учеников выбирают команду. Укажи её размер и сравни варианты с разными капитанами. Почему для команд из трёх и четырёх учеников получаются одинаковые числа?',
+      why:'После выбора капитана из пяти учеников нужно взять двух или трёх. Каждой паре соответствует дополняющая её тройка. В обоих случаях по 6 · 10 = 60 вариантов. Сумма всех шести столбцов равна 192.',
+      render(k){
+        const counts=[6,15,20,15,6,1], total=counts[k-1]*k;
+        let drawing='<path d="M19 165H341"/>'+txt(18,17,'Число вариантов',ink,15,'start');
+        for(let i=1;i<=6;i++){
+          const n=counts[i-1]*i,X=50+52*(i-1),h=n*1.9,c=k===i?red:green;
+          drawing+='<rect x="'+(X-16)+'" y="'+(164-h)+'" width="32" height="'+h+'" fill="'+(k===i?red:light)+'" stroke="'+c+'"/>'+
+            txt(X,155-h,n,c,16)+txt(X,185,i,c,16);
+        }
+        return {drawing,value:'k = '+k,alt:'Горизонтально отложен размер команды от 1 до 6. Число вариантов по порядку равно 6, 30, 60, 60, 30 и 6. Выбран размер '+k+'.',
+          note:'Составов без назначения капитана C(6, '+k+') = '+counts[k-1]+'. В каждом можно назначить капитаном любого участника. Всего '+counts[k-1]+' · '+k+' = '+total+'.'};
+      }
+    };
+  }
+  function draw(model,n){
+    if(!Number.isInteger(n) || n<model.min || n>model.max)throw Error('Invalid position');
+    const {value,alt,drawing,note}=model.render(n);
+    const image=`<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escape(alt)}" viewBox="0 0 360 200"><g fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${drawing}</g></svg>`;
+    return {value,image,note};
+  }
+  if(typeof module==='object' && module.exports){
+    module.exports={labs,draw};
+    return;
+  }
+  for(const block of document.querySelectorAll('.explore')){
+    const model=labs[block.dataset.model];
+    if(!model)continue;
+    const get=s=>block.querySelector(s);
+    const controls=get('.model-controls'),slider=get('input');
+    const prev=get('.one-less'),next=get('.one-more');
+    function update(n){
+      const {value,image,note}=draw(model,n);
+      get('.model-art').innerHTML=image;
+      get('.model-note').textContent=note;
+      get('.model-value').textContent=value;
+      slider.value=n;
+      slider.setAttribute('aria-valuetext',value);
+      // Keep the focused controls available at the two boundaries.
+      prev.setAttribute('aria-disabled',String(n===model.min));
+      next.setAttribute('aria-disabled',String(n===model.max));
+    }
+    function delta(d){
+      const n=Number(slider.value)+d;
+      if(n>=model.min && n<=model.max)update(n);
+    }
+    prev.addEventListener('click',()=>delta(-1));
+    next.addEventListener('click',()=>delta(1));
+    slider.addEventListener('input',()=>update(Number(slider.value)));
+    get('.model-reset').addEventListener('click',()=>update(model.at));
+    update(model.at);
+    controls.hidden=false;
+  }
+})();
