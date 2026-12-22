@@ -1,0 +1,135 @@
+"""Check the course archive against the generated pages, or rebuild it with --write --pdf-dir DIR."""
+import argparse
+from pathlib import Path
+import re
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+COURSES = ROOT / 'soviet-math/courses'
+ARCHIVE = ROOT / 'downloads/soviet-math/MathExam-offline.zip'
+SUBJECTS = ('arithmetic', 'algebra', 'geometry', 'skanavi')
+PDF = {
+    'MathExam-start.pdf': 'С чего начать · 8 с.',
+    'MathExam-razbory.pdf': 'По страницам учебников · 80 с.',
+    'MathExam-opyty.pdf': 'Математические опыты · 20 с.',
+    'MathExam-baza.pdf': 'Базовый курс · 100 с.',
+    'MathExam-praktikum.pdf': 'Практикум · 100 с.',
+    'MathExam-plan-1.pdf': 'План · Уроки 1–18',
+    'MathExam-plan-2.pdf': 'План · Уроки 19–36',
+    'MathExam-raboty-1.pdf': 'Проверочные № 1–3',
+    'MathExam-raboty-2.pdf': 'Проверочные № 4–6',
+}
+
+README = """МАТЕМАТИКА ПО СОВЕТСКИМ УЧЕБНИКАМ
+MathExam  ·  https://mathexam.space/soviet-math/courses/
+
+Распакуйте весь архив в одну папку и откройте index.html в браузере.
+Доступны 144 урока, 24 проверочные работы, 504 упражнения с автоматической проверкой, 24 вопроса для письменного рассуждения и 24 задачи для выбора стартовой темы.
+
+1. КАК ВЫБРАТЬ ЗАНЯТИЕ
+
+В каждой книге есть раздел «С чего начать» с шестью задачами. Разрешается пропускать трудные задачи. В конце получите список уроков для повторения. Тот же набор с решениями для печати — MathExam-start.pdf. На с. 1–4 условия, на с. 5–8 ответы и разборы.
+
+Для поиска введите тему или указатель, например «№ 4.036», «п. 102», «§ 41» или «с. 85». В разделе «От школьной темы к задаче Сканави» выберите маршрут через несколько книг.
+
+2. КАК РАБОТАТЬ С КНИГОЙ
+
+Первая ступень каждой книги — уроки 1–18 и проверочные работы № 1–3. Вторая ступень — уроки 19–36 и работы № 4–6. В алгебре и геометрии можно заниматься параллельно. Сложные номера Сканави требуют знаний старшей школы.
+
+MathExam-razbory.pdf содержит 144 разбора из разделов «Задание по книге» и «Подсказка к номеру в сборнике». Указатели к арифметике начинаются на с. 1, к алгебре на с. 21, к геометрии на с. 41, к сборнику Сканави на с. 61. На каждой странице с разбором указано место в выбранном издании. Страницы учебника сверяйте по печатным номерам. Страницы в указателе PDF ведут к соответствующим разборам.
+
+В MathExam-opyty.pdf на с. 1–16 можно сравнить два рисунка и записать свой вывод, а на с. 17–20 проверить наблюдение. Эти же 16 примеров в интерактивных курсах позволяют менять исходные данные с помощью кнопок и ползунка.
+
+В MathExam-baza.pdf и MathExam-praktikum.pdf представлены занятия с примерами и задачами. В обоих томах арифметика начинается на с. 1, алгебра на с. 20, геометрия на с. 39, задачи Сканави на с. 58. Решения и подсказки к самостоятельным задачам начинаются на с. 77.
+
+В MathExam-plan-1.pdf и MathExam-plan-2.pdf есть указатели к учебникам. Можно поставить галочки в PDF и сохранить копию или распечатать план и делать отметки от руки.
+В MathExam-raboty-1.pdf и MathExam-raboty-2.pdf работы для печати занимают с. 1–12, а решения и образцы рассуждений — с. 13–16.
+
+3. КАК ПРОВЕРИТЬ ОТВЕТЫ
+
+Введите точное число без единиц измерения, например 0,75, 3/4 или −2. При ошибке можно раскрыть решение и вернуться к задаче из очереди повторения. В зачёт первой попытки идут только самостоятельные ответы. Для задания на доказательство сравните запись в тетради с объяснением.
+
+Уроки, чертежи, поиск и проверка работают без интернета. Сохранение ответов в локальных файлах зависит от браузера. Если он разделяет файлы по адресам, общая статистика на странице выбора книги может не отображаться. Храните свои отметки в плане. Результаты на сайте и на устройстве хранятся раздельно. Внешние ссылки, видео и дополнительные тренажёры требуют интернета.
+
+Издания указаны в каждом курсе. В комплект входят авторские материалы MathExam. Копий учебников в нём нет.
+"""
+
+
+def local_link(match):
+    href = match[1]
+    if href.startswith('/'):
+        href = 'https://mathexam.space' + href
+    elif href == '../':
+        href = 'index.html'
+    elif href.split('#')[0].removeprefix('../').strip('/') in SUBJECTS:
+        name, separator, anchor = href.partition('#')
+        href = name.removeprefix('../').strip('/') + '.html' + separator + anchor
+    return 'href="' + href + '"'
+
+
+def page(subject):
+    body = (COURSES / subject / 'index.html').read_text(encoding='utf-8')
+    style = (COURSES / 'books.css').read_text(encoding='utf-8')
+    script = (COURSES / 'practice.js').read_text(encoding='utf-8')
+    if subject:
+        script += '\n' + (COURSES / 'explore.js').read_text(encoding='utf-8')
+    body = re.sub(r'href="([^"]+)"', local_link, body)
+    body = re.sub(r'<link rel="stylesheet"[^>]+>', lambda m: '<style>' + style + '</style>', body)
+    body = re.sub(r'<script defer src="[^"]+"></script>', '', body)
+    body = body.replace('</body>', '<script>\n' + script + '\n</script>\n</body>')
+    if not subject:
+        links = ''.join(f'<a href="{k}">{name}</a>' for k, name in PDF.items())
+        body, replaced = re.subn(
+            r'<section class="info" id="offline">.*?</section>',
+            '<section class="info" id="offline"><h2>Материалы для печати</h2>'
+            '<div class="resources">' + links + '</div></section>', body, flags=re.S)
+        if replaced != 1:
+            raise ValueError('Missing printed materials block')
+        body = body.replace('Библиотека MathExam', 'MathExam · Офлайн').replace(
+            'Прогресс сохраняется в этом браузере.',
+            'Браузер может сохранять прогресс отдельно для каждой книги. Для открытия внешних сайтов нужен интернет.')
+    else:
+        body = body.replace('Записи хранятся в этом браузере.',
+                            'Сохранение при открытии файла зависит от настроек браузера.')
+    body = body.replace('Дополнительный тренажёр и видео →', 'Тренажёр и видео на сайте ↗')
+    body = body.replace('60 тренажёров по арифметике', '60 тренажёров на сайте ↗')
+    body = body.replace('>Все курсы</a>', '>Курсы на сайте ↗</a>')
+    if 'MathExam-offline.zip' in body or ' src="' in body or 'href="/' in body:
+        raise ValueError('Unexpected dependency in offline page ' + subject)
+    return body.encode('utf-8')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--write', action='store_true')
+    parser.add_argument('--pdf-dir', type=Path, help='Folder containing all nine approved print files')
+    args = parser.parse_args()
+    files = {(k or 'index') + '.html': page(k) for k in ('', *SUBJECTS)}
+    files['LICENSE.txt'] = (ROOT / 'LICENSE').read_bytes()
+    files['Прочитайте меня.txt'] = README.encode('utf-8-sig')
+    if args.pdf_dir:
+        pdf = {k: (args.pdf_dir / k).read_bytes() for k in PDF}
+    else:
+        with zipfile.ZipFile(ARCHIVE) as source:
+            pdf = {k: source.read(k) for k in PDF}
+    for name, contents in pdf.items():
+        if not contents.startswith(b'%PDF-') or b'%%EOF' not in contents[-256:]:
+            raise ValueError('Invalid print file ' + name)
+        files[name] = contents
+    if args.write:
+        with zipfile.ZipFile(ARCHIVE, 'w') as archive:
+            for name, payload in sorted(files.items()):
+                header = zipfile.ZipInfo(name, date_time=(2026, 12, 22, 0, 0, 0))
+                header.external_attr = 0o100644 << 16
+                archive.writestr(header, payload, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+    with zipfile.ZipFile(ARCHIVE) as archive:
+        if sorted(archive.namelist()) != sorted(files):
+            raise ValueError('Incorrect archive contents')
+        for name, payload in files.items():
+            if archive.read(name) != payload:
+                raise ValueError('Stale ' + name)
+    print('SOVIET_OFFLINE_OK · 5 HTML, 9 PDF, license and instructions')
+
+
+if __name__ == '__main__':
+    main()
