@@ -25,7 +25,7 @@ const copy = value => JSON.parse(JSON.stringify(value));
 // rendering, HTTP, Socket.IO and the child frame's wire protocol are fixtures;
 // no parent room/bridge handler is copied or replaced here.
 async function createBoardFixture({ role = 'student', sourceOverride, trainer = TRAINER,
-  trainerUrl = TRAINER_URL, registry = REGISTRY, querySuffix = '', inviteToken = 'fixture-token' } = {}) {
+  trainerUrl = TRAINER_URL, registry = REGISTRY, querySuffix = '', inviteToken = 'fixture-token', savedSheet } = {}) {
   const errors = [], sockets = [], requests = [], registryRequests = [], timers = new Map();
   const virtualConsole = new VirtualConsole();
   virtualConsole.on('jsdomError', error => errors.push(error.message));
@@ -58,7 +58,7 @@ async function createBoardFixture({ role = 'student', sourceOverride, trainer = 
   }));
   if (role === 'restored') w.sessionStorage.setItem(
     'mathexam.trainerBoard.v1.' + JSON.stringify([SERVER, 'fixture-room']),
-    w.localStorage.getItem('mathexam.trainerBoard.v1')
+    savedSheet || w.localStorage.getItem('mathexam.trainerBoard.v1')
   );
   if (role === 'restored') w.sessionStorage.setItem('mathexam.trainerBoard.teacherRoomSession.v1', JSON.stringify({
     role: 'teacher', roomId: 'fixture-room', teacherToken: 'fixture-teacher-token',
@@ -857,6 +857,112 @@ test('teacher freezes mutations during transport loss and preserves an unconfirm
   } finally { f.close(); }
 });
 
+test('a fast reload saves a teacher draft without sending it or modifying the live sheet', async () => {
+  const f = await createBoardFixture({ role: 'restored' });
+  let savedSheet, original;
+  try {
+    const socket = await f.connect();
+    original = f.snapshot();
+    const count = socket.sent.length;
+    f.evaluate("openText({x:10,y:20});editor.value='unfinished answer'");
+    f.w.dispatchEvent(new f.w.Event('pagehide'));
+    assert.deepEqual(f.snapshot(), original);
+    assert.equal(socket.sent.length, count);
+    savedSheet = f.w.sessionStorage.getItem(f.evaluate('sheetKey()'));
+    assert.equal(JSON.parse(savedSheet).pages[0].strokes[0].text, 'unfinished answer');
+    assert(!savedSheet.includes('fixture-teacher-token'));
+  } finally { f.close(); }
+  const g = await createBoardFixture({ role: 'restored', savedSheet });
+  try {
+    const socket = g.socket();
+    socket.deliver('connect');
+    socket.deliver('room:state', { state: { ...original, control: 'fixture-teacher', controlVersion: 4 },
+      you: { role: 'teacher', participantId: 'fixture-teacher' } });
+    assert.deepEqual(g.snapshot(), original);
+    assert.equal(g.evaluate('recovery.copies.length'), 1);
+    assert.equal(g.evaluate('selectedRecovery().snapshot.pages[0].strokes[0].text'), 'unfinished answer');
+    assert(!socket.sent.some(item => item.name.startsWith('board:')));
+  } finally { g.close(); }
+});
+
+test('undo stays locked through a full read when the page acknowledgement races the timeout', async () => {
+  const f = await createBoardFixture({ role: 'teacher' });
+  try {
+    const socket = await f.connect(), original = f.snapshot();
+    f.evaluate("addStroke({...newObjectMeta(),kind:'text',text:'one',x:10,y:20});undo()");
+    const timer = f.timers.get(f.evaluate('historyTimer'));
+    timer.callback();
+    assert.equal(socket.sent.at(-1).name, 'room:state');
+    socket.deliver('board:page-state', { pageIndex: 0, page: original.pages[0] });
+    assert.equal(f.w.document.getElementById('clear').disabled, true);
+    f.evaluate("openTrainer('negative-numbers.html')");
+    const changed = f.snapshot().trainerUrl;
+    assert.notEqual(changed, original.trainerUrl);
+    socket.deliver('room:state', { state: { ...original, control: 'fixture-teacher', controlVersion: 4 } });
+    assert.equal(f.snapshot().trainerUrl, changed, 'a history read cannot undo a newer assignment');
+    assert.equal(f.w.document.getElementById('clear').disabled, false);
+    assert.equal(f.w.document.getElementById('redo').disabled, false);
+    f.evaluate('redo()');
+    f.timers.get(f.evaluate('historyTimer')).callback();
+    socket.deliver('room:state', { state: original });
+    assert.equal(f.w.document.getElementById('redo').disabled, true, 'an unavailable redo cannot lock the next edit');
+  } finally { f.close(); }
+});
+
+function startSheetCheck(f, socket, state) {
+  Object.defineProperty(f.w.document, 'hidden', { configurable: true, value: false });
+  let acknowledge;
+  socket.timeout = () => ({ emit(name, callback) { assert.equal(name, 'room:check'); acknowledge = callback; } });
+  socket.deliver('room:state', { boardSync: 1, state });
+  f.timers.get(socket.boardCheckTimer).callback();
+  return acknowledge;
+}
+
+test('an old check cannot erase work in progress or reconnect a newer room', async () => {
+  const f = await createBoardFixture({ role: 'teacher' });
+  try {
+    const socket = await f.connect();
+    const original = { ...f.snapshot(), control: 'fixture-teacher', controlVersion: 4 };
+    const reply = startSheetCheck(f, socket, original);
+    f.evaluate("addStroke({...newObjectMeta(),kind:'text',text:'new',x:10,y:20})");
+    reply(null, { currentPage: 0, pages: [], controlVersion: 4 });
+    assert.equal(f.evaluate('roomReady()'), true);
+    assert.equal(f.snapshot().pages[0].strokes.length, 1);
+    assert(!socket.sent.some(item => item.name === 'room:state'));
+    const late = startSheetCheck(f, socket, { ...original, ...f.snapshot() });
+    const other = await f.clickCreateRoom();
+    other.deliver('connect'); f.accept(other);
+    late(new Error('timeout'));
+    await tick();
+    assert.equal(f.socket(), other);
+    assert.equal(f.evaluate('roomReady()'), true);
+    assert.equal(f.sockets.length, 2);
+  } finally { f.close(); }
+});
+
+test('a repair preserves the only saved room draft when the separate recovery key is full', async () => {
+  const f = await createBoardFixture({ role: 'teacher' });
+  try {
+    const socket = await f.connect();
+    const original = { ...f.snapshot(), control: 'fixture-teacher', controlVersion: 4 };
+    f.evaluate("addStroke({...newObjectMeta(),kind:'text',text:'unconfirmed',x:10,y:20})");
+    const reply = startSheetCheck(f, socket, { ...original, ...f.snapshot() });
+    const write = f.w.Storage.prototype.setItem;
+    f.w.Storage.prototype.setItem = function (key, value) {
+      if (key === f.evaluate('RECOVERY_KEY')) throw new f.w.DOMException('full', 'QuotaExceededError');
+      return write.call(this, key, value);
+    };
+    reply(null, { ...original, pages: [[original.pages[0].id, 'grid', 0, null]] });
+    assert.equal(f.evaluate('roomReady()'), false);
+    socket.deliver('room:state', { boardSync: 1, state: original });
+    assert.equal(f.evaluate('roomReady()'), true);
+    assert.equal(f.snapshot().pages[0].strokes.length, 0);
+    f.w.dispatchEvent(new f.w.Event('pagehide'));
+    assert.equal(f.evaluate('recoveryStorageFailed'), true);
+    assert(f.w.sessionStorage.getItem(f.evaluate('sheetKey()')).includes('unconfirmed'));
+  } finally { f.close(); }
+});
+
 test('explicit continuation retains local writing after a terminal error', async () => {
   const f=await createBoardFixture({role:'teacher'});
   try {
@@ -873,6 +979,15 @@ test('explicit continuation retains local writing after a terminal error', async
     // as state:null with the controller and participant in the envelope.
     next.deliver('room:state',{role:'teacher',state:null,control:'fixture-teacher',controlVersion:1,you:{participantId:'fixture-teacher',role:'teacher'}});
     assert.deepEqual(next.sent.find(x=>x.name==='board:snapshot').payload.state,snapshot);
+    assert.equal(f.evaluate('canWrite()'),false,'membership alone cannot open the sheet for editing');
+    assert.ok(f.timers.has(next.boardJoinTimer));
+    next.deliver('room:state',{role:'teacher',state:null,you:{participantId:'fixture-teacher',role:'teacher'}});
+    next.deliver('room:state',{state:{pages:[]}});
+    assert.equal(next.sent.filter(x=>x.name==='board:snapshot').length,1);
+    assert.equal(f.evaluate('roomReady()'),false);
+    next.deliver('room:state',{state:{...snapshot,control:'fixture-teacher',controlVersion:1}});
+    assert.equal(f.evaluate('canWrite()'),true);
+    assert.equal(next.boardJoinTimer,null);
     assert.equal(f.w.document.getElementById('roomNotice').hidden,true);
   } finally { f.close(); }
 });

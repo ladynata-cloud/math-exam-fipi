@@ -93,6 +93,9 @@ function forgetPageRedo(pageId, authorId) {
 }
 
 function acknowledgeHistory() {
+  // A page update may arrive just after the timeout requested the whole
+  // sheet. Keep the pen locked through that second, already queued reply.
+  if (pendingHistory?.awaitingSheet) return;
   if (pendingHistory) {
     const sheet = state.pages.find(item => item.id === pendingHistory.pageId);
     const present = sheet?.strokes.some(stroke => stroke.objectId === pendingHistory.objectId);
@@ -109,11 +112,17 @@ function acknowledgeHistory() {
 
 function beginHistory(kind, entry) {
   pendingHistory = { kind, pageId: entry.pageId, objectId: entry.stroke.objectId };
+  const request = pendingHistory;
   historyTimer = setTimeout(() => {
     // Keep mutations blocked until an authoritative state arrives. Otherwise a
     // delayed undo acknowledgement could overwrite a newly finished stroke.
-    announceBoard('Ждём подтверждения. Обновляем состояние общей доски.');
-    if (shared.connected) shared.socket.emit('room:state');
+    if (request !== pendingHistory || !roomReady()) return;
+    boardMessage('Ждём подтверждения. Обновляем состояние общей доски.', true);
+    request.awaitingSheet = true;
+    historyTimer = setTimeout(() => {
+      if (request === pendingHistory && roomReady()) connectRoom();
+    }, 12000);
+    shared.socket.emit('room:state');
   }, 5000);
   buttons();
   emitWriter(kind === 'undo' ? 'board:stroke-undo' : 'board:stroke-redo', { pageIndex: state.current });
@@ -495,7 +504,7 @@ function delSheet() {
   clearPendingHistory();
   if (state.pages.length === 1) { state.pages[0] = blank(); state.current = 0; }
   else { state.pages.splice(pageIndex, 1); state.current = Math.min(pageIndex, state.pages.length - 1); }
-  sync(); emit('board:page-delete', { pageIndex });
+  sync(); emit('board:page-delete', { pageIndex, replacementPageId: page().id });
 }
 
 function switchSheet(delta) {

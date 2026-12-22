@@ -616,7 +616,10 @@ function persistBoardObject(room, payload, participant) {
   target.page.strokes.push(object);
   clearRedoForAuthorPage(room, participant.id, target.page.id);
   markBoardStateChanged(room);
-  return { ...payload, pageIndex: target.pageIndex };
+  // Relay the drawing only. Older clients also send private fields in
+  // the event envelope. Preserve their stroke/text/object spelling.
+  const key = payload.stroke ? 'stroke' : payload.text ? 'text' : 'object';
+  return { pageIndex: target.pageIndex, [key]: object };
 }
 
 function emitLegacySnapshot(socket, room) {
@@ -663,6 +666,10 @@ function requireAuthenticatedParticipant(socket, payload = {}) {
     socket.emit('room:error', { message: 'Нет участника комнаты' });
     return null;
   }
+  // A delayed command can reach the server after a revoke AND a new
+  // grant to the same person. It belongs only to the original turn.
+  // Clients predating the field still use the existing role/owner check.
+  if (payload.controlVersion !== undefined && payload.controlVersion !== auth.room.controlVersion) return null;
   return { room: auth.room, participant };
 }
 
@@ -694,7 +701,7 @@ app.get('/health', (_req, res) => {
     serverStartedAt: SERVER_STARTED_AT,
     roomTtlMs: ROOM_TTL_MS,
     roomCleanupIntervalMs: ROOM_CLEANUP_INTERVAL_MS,
-    features: { roomTtlCleanup: true, progressWorkspaces: true },
+    features: { roomTtlCleanup: true, progressWorkspaces: true, boardSync: 1 },
     registryLoaded: trainerRegistry.loaded,
     registrySchemaVersion: trainerRegistry.schemaVersion,
     registryDigest: trainerRegistry.digest,
@@ -845,6 +852,23 @@ function probeRoom(socket, reply) {
   }
 }
 
+function releaseBoardParticipant(socket) {
+  const room = markParticipantDisconnected(socket);
+  if (!room) return;
+  const participant = findParticipantById(room, socket.data.participantId);
+  socket.data.participantId = null;
+  io.to(room.roomId).emit('participants:state', participantsState(room));
+  if (
+    participant
+    && room.control === participant.id
+    && Number(participant.onlineCount || 0) === 0
+    && !participant.caps?.moderate
+    && returnControlToTeacher(room)
+  ) {
+    emitControlChanged(room);
+  }
+}
+
 io.on('connection', socket => {
   socket.on('room:create', callback => {
     const room = createRoom();
@@ -864,6 +888,12 @@ io.on('connection', socket => {
       socket.emit('room:error', { message: auth.error });
       return;
     }
+    // A rejected join must leave the existing lesson intact. A successful
+    // change must stop old broadcasts before notifying the remaining tabs.
+    if (socket.data.roomId && (socket.data.roomId !== auth.room.roomId || socket.data.role !== role)) {
+      socket.leave(socket.data.roomId);
+      releaseBoardParticipant(socket);
+    }
     socket.data.roomId = auth.room.roomId;
     socket.data.role = role;
     socket.data.token = payload.token;
@@ -874,6 +904,7 @@ io.on('connection', socket => {
     const participant = findParticipant(auth.room, role);
     socket.join(auth.room.roomId);
     socket.emit('room:state', {
+      boardSync: 1,
       role,
       state: role === 'student' || auth.room.initialized ? publicState(auth.room) : null,
       you: publicYou(participant, role),
@@ -889,28 +920,31 @@ io.on('connection', socket => {
     probeRoom(socket, reply);
   });
 
-  socket.on('disconnect', () => {
-    const room = markParticipantDisconnected(socket);
-    if (room) {
-      const participant = findParticipantById(room, socket.data.participantId);
-      io.to(room.roomId).emit('participants:state', participantsState(room));
-      if (
-        participant
-        && room.control === participant.id
-        && Number(participant.onlineCount || 0) === 0
-        && !participant.caps?.moderate
-        && returnControlToTeacher(room)
-      ) {
-        emitControlChanged(room);
-      }
+  // Lightweight, read-only check for silent connections or missed events.
+  // Only the authenticated socket selects the room. Cost and wire size
+  // scale with sheets, independent of path length and embedded images.
+  socket.on('room:check', reply => {
+    if (typeof reply !== 'function') return;
+    const { roomId, role, token, participantId } = socket.data;
+    const { room } = authenticate(roomId, role, token);
+    if (!room || !socket.rooms.has(roomId) || !findParticipantByIdAndRole(room, participantId, role)) {
+      return reply(null);
     }
+    reply({
+      ...controlState(room),
+      currentPage: room.currentPage,
+      pages: room.pages.map(p => [p.id, p.bg, p.strokes.length, p.strokes.at(-1)?.objectId || null])
+    });
   });
+
+  socket.on('disconnect', () => releaseBoardParticipant(socket));
 
   socket.on('room:state', () => {
     const room = rooms.get(socket.data.roomId);
     if (room) {
       const role = socket.data.role;
       socket.emit('room:state', {
+        boardSync: 1,
         role,
         state: publicState(room),
         you: publicYou(socketParticipant(room, socket), role),
@@ -941,7 +975,18 @@ io.on('connection', socket => {
       emitBoardError(socket, 'Нет прав на передачу хода');
       return;
     }
-    if (returnControlToTeacher(access.room)) emitControlChanged(access.room);
+    const { room } = access;
+    if (returnControlToTeacher(room)) {
+      emitControlChanged(room);
+      // The student may finish several local gestures before receiving the
+      // revocation. Deliver a single authoritative page immediately after it,
+      // before any new teacher strokes, without resetting the trainer.
+      socket.to(room.roomId).emit('board:page-state', {
+        pageIndex: room.currentPage,
+        page: room.pages[room.currentPage],
+        stateVersion: room.stateVersion
+      });
+    }
   });
 
   socket.on('control:release', payload => {
@@ -958,6 +1003,7 @@ io.on('connection', socket => {
   });
 
   socket.on('board:stroke-start', payload => {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return;
     const room = requireWriter(socket, payload);
     if (!room) return;
     normalizeObjectMeta(room, payload?.stroke, socketParticipant(room, socket), {
@@ -965,17 +1011,21 @@ io.on('connection', socket => {
       preserveExistingAuthor: false
     });
     touchRoom(room);
-    socket.to(room.roomId).emit('board:stroke-start', payload);
+    const { pageIndex, stroke } = payload;
+    socket.to(room.roomId).emit('board:stroke-start', { pageIndex, stroke });
   });
 
   socket.on('board:stroke-points', payload => {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return;
     const room = requireWriter(socket, payload);
     if (!room) return;
     touchRoom(room);
-    socket.to(room.roomId).emit('board:stroke-points', payload);
+    const { pageIndex, kind, points, end } = payload;
+    socket.to(room.roomId).emit('board:stroke-points', { pageIndex, kind, points, end });
   });
 
   socket.on('board:stroke-end', payload => {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return;
     const room = requireWriter(socket, payload);
     if (!room) return;
     const nextPayload = persistBoardObject(room, payload, socketParticipant(room, socket));
@@ -987,6 +1037,7 @@ io.on('connection', socket => {
   });
 
   socket.on('board:text-add', payload => {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return;
     const room = requireWriter(socket, payload);
     if (!room) return;
     const nextPayload = persistBoardObject(room, payload, socketParticipant(room, socket));
@@ -1039,7 +1090,10 @@ io.on('connection', socket => {
     const deletedPageId = target.page.id;
     const oldCurrentPage = room.currentPage;
     if (room.pages.length === 1) {
-      room.pages[0] = blankPage();
+      // Keep the new blank sheet's identity consistent for history and
+      // recovery. Legacy senders omit the ID and receive a generated one.
+      const replacement = payload.replacementPageId;
+      room.pages[0] = safePageFromPayload({ id: replacement === deletedPageId ? null : replacement });
       room.currentPage = 0;
     } else {
       room.pages.splice(target.pageIndex, 1);

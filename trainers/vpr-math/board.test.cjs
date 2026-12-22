@@ -533,7 +533,10 @@ test('existing host preparation preserves a pre-room selection and draft without
     canonicalTrainerFileFromUrl: value => new URL(value, ORIGIN + '/trainers/trainer-board.html').pathname.slice(1),
     mirrorEntryFromUrl: () => registryEntry,
     MathExamBoard: { validateState: value => ({ ok: validator(value) }) },
-    shared: { roomId: 'synthetic-room', role: 'teacher' }, canWrite: () => true,
+    // The server has assigned the first turn, but the initial sheet is not
+    // confirmed yet. Regular writes must stay locked during this handshake.
+    shared: { roomId: 'synthetic-room', role: 'teacher', me: { participantId: 'teacher' }, control: 'teacher' },
+    canWrite: () => false,
     bridgeStateFromPayload: payload => payload.trainerId === 'vpr-math'
   };
   vm.createContext(context); vm.runInContext(source, context);
@@ -547,6 +550,13 @@ test('existing host preparation preserves a pre-room selection and draft without
   assert.equal(context.takePreparedProfileTrainer(null), null, 'Prepared draft can be consumed only once');
   context.shared.preparedProfileTrainer = { roomId: context.shared.roomId, ...prepared };
   assert.equal(context.takePreparedProfileTrainer({ latestTrainerState: {} }), null, 'Authoritative existing room always wins');
+  context.shared.preparedProfileTrainer = { roomId: context.shared.roomId, ...prepared };
+  context.shared.control = 'student';
+  assert.equal(context.takePreparedProfileTrainer(null), null, 'Cannot seed a draft during a student turn');
+  context.shared.preparedProfileTrainer = { roomId: context.shared.roomId, ...prepared };
+  context.shared.me = {};
+  delete context.shared.control;
+  assert.equal(context.takePreparedProfileTrainer(null), null, 'Missing participant and turn cannot authorize a draft');
   const reloaded = surface(t, p.teacher, p.room, { selection: new URL(prepared.url, ORIGIN).search, storageBlocked: true });
   assert.equal(reloaded.state().view.task, 'g6-geometry-3', 'Fresh seeded URL retains changed selection');
   reloaded.send('mathexam:hydrate', prepared.payload.state, { mode: 'state' });
