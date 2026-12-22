@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+node --check /work/candidate/app.js
+test -s /work/candidate/index.html
