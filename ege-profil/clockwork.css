@@ -3,12 +3,14 @@
 }
 
 .profile-clock {
-  --clock-ink: #f6e4c6;
+  --clock-ink: #ffedc9;
+  --clock-grotto: url("clockwork-grotto.webp");
+  --clock-gold: conic-gradient(from -24deg, #fff7cf, #b66d30 12%, #ffe696 24%, #8f441b 39%, #e9ab58 52%, #fff9c7 65%, #a14d1c 77%, #eaad54 88%, #fff7cf);
   margin: clamp(24px, 4vw, 38px) 0 0;
-  border: 1px solid #7d5835;
+  border: 1px solid #8e6038;
   border-radius: 20px;
-  background: #13242a;
-  box-shadow: 0 16px 38px #1b302722;
+  background: #0a1d27;
+  box-shadow: 0 15px 42px #10212930;
   color: var(--clock-ink);
 }
 
@@ -23,19 +25,22 @@
 
 .profile-clock-header {
   border-radius: 19px 19px 0 0;
-  background: radial-gradient(ellipse at top left, #293834, #13242a 72%);
+  background: radial-gradient(ellipse at top left, #18474e, #0c212e 72%);
+  box-shadow: inset 0 1px 0 #fff4bb5c;
 }
 
 .profile-clock-header h2 {
   margin: 0;
-  color: #ffe8c1;
+  color: #ffe7af;
   font: 600 clamp(21px, 3.8vw, 34px)/1.16 Spectral, Georgia, serif;
   letter-spacing: -.02em;
+  text-shadow: 0 2px 3px #041721;
+  text-wrap: balance;
 }
 
 .profile-clock-header p {
   margin: 4px 0 0;
-  color: #d9c7aa;
+  color: #e0dacd;
   font-size: clamp(13px, 2vw, 16px);
   line-height: 1.4;
 }
@@ -43,21 +48,25 @@
 .profile-clock-toggle {
   display: inline-flex;
   flex: none;
+  /* Switching between the two labels should not shift the dials. */
+  min-width: 8.6em;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 44px;
   padding: 0 12px;
-  border: 1px solid #92704f;
+  border: 1px solid #c59656;
   border-radius: 9px;
-  background: #152326;
+  background: linear-gradient(#254651, #112736);
+  box-shadow: inset 0 1px #ffedb54f, 0 2px 5px #0005;
   color: var(--clock-ink);
   cursor: pointer;
   font: 600 14px/1 system-ui, sans-serif;
 }
 
-.profile-clock-toggle:hover {
-  background: #394138;
+.profile-clock-toggle:is(:hover, :focus-visible) {
+  background: linear-gradient(#346270, #1a3f53);
+  border-color: #ffe09b;
 }
 
 .profile-clock-toggle::before {
@@ -81,7 +90,19 @@
   overflow: hidden;
   aspect-ratio: 1000 / 900;
   border-block: 1px solid #9a6a42;
-  background: #14262e url("clockwork-treasure-cave.webp") center / 100% 100% no-repeat;
+  background: #0e1924 var(--clock-grotto) center / cover no-repeat;
+  box-shadow: inset 0 0 20px #0a122590;
+}
+
+.profile-clock-motion-probe {
+  position: absolute;
+  visibility: hidden;
+  width: 1px;
+  height: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-clock-motion-probe { width: 2px; }
 }
 
 .profile-clock-case canvas,
@@ -115,36 +136,43 @@
 }
 
 .profile-clock-number {
+  --button-face: radial-gradient(ellipse at 40% 27%, #fff7d1, #ffdc91 55%, #c47c3b 90%);
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   z-index: 1;
   pointer-events: auto;
-  border: 1px solid #58321f;
+  border: 3px solid transparent;
   border-radius: 50%;
-  background: radial-gradient(ellipse at 36% 22%, #ffe1a2, #c68c51 82%);
-  box-shadow: inset 0 0 0 2px #f7cd8c9c, inset 0 0 0 3px #72492b70, 0 3px 5px #0009;
-  color: #281b15;
-  font: 700 clamp(15px, 2.2vw, 19px)/1 Spectral, Georgia, serif;
+  background: var(--button-face) padding-box, var(--clock-gold) border-box;
+  box-shadow: inset 0 0 0 1px #582e17ba, inset 0 2px 4px #2c150973, 0 0 0 1px #1b120e, 0 3px 6px #000b;
+  color: #28180c;
+  font: 700 clamp(18px, 2.2vw, 20px)/1 Spectral, Georgia, serif;
   font-variant-numeric: lining-nums tabular-nums;
+  text-shadow: 0 1px #fffad6;
   text-decoration: none;
   touch-action: manipulation;
 }
 
 .profile-clock-number--written {
-  border-color: #bd9a66;
-  background: radial-gradient(ellipse at 38% 20%, #37676a, #102e36 85%);
-  box-shadow: inset 0 0 0 2px #c6a27282, inset 0 0 0 3px #07202bb0, 0 3px 5px #000a;
-  color: #fff0cd;
+  --button-face: radial-gradient(ellipse at 40% 20%, var(--enamel), #0a1c2f 90%);
+  box-shadow: inset 0 0 0 1px #062034, inset 0 2px 3px #060f218a, 0 0 0 1.5px #110c09, 0 3px 6px #000b;
+  color: #fffdf2;
+  text-shadow: 0 1px 1px #061020;
 }
+
+.profile-clock-dial[data-metal="brass"] { --enamel: #20626c; }
+.profile-clock-dial[data-metal="steel"] { --enamel: #235c8b; }
+.profile-clock-dial[data-metal="copper"] { --enamel: #582d64; }
 
 .profile-clock-number:hover,
 .profile-clock-number:focus-visible {
+  --button-face: radial-gradient(ellipse at 40% 22%, #fff, #fff4c3 75%, #ffe299);
   z-index: 2;
-  background: #fff0bf;
-  color: #281b15;
-  box-shadow: inset 0 0 0 2px #c49254, 0 0 16px #ffca7a96;
+  color: #241506;
+  text-shadow: none;
+  box-shadow: inset 0 0 0 1px #642b0b, 0 0 0 1px #362114, 0 0 16px #ffcb67;
 }
 
 .profile-clock-course {
@@ -165,10 +193,10 @@
   justify-items: center;
   max-width: 100%;
   padding: 5px 6px;
-  border: 1px solid #ac8556;
-  border-radius: 6px;
-  background: #152a2c;
-  box-shadow: 0 2px 6px #0009;
+  border: 1px solid #edc178;
+  border-radius: 7px;
+  background: linear-gradient(164deg, #224654 4%, #102b38 45%, #0b1a29 90%);
+  box-shadow: inset 0 0 0 1px #0e1521, inset 0 2px 2px #fff1bb50, 0 0 0 1px #2b1408, 0 3px 6px #000c;
   font: 700 clamp(10px, 1.2vw, 13px)/1.14 system-ui, sans-serif;
 }
 
@@ -183,6 +211,7 @@
   border-color: #ffe1a2;
   background: #fff0bf;
   color: #281b15;
+  box-shadow: 0 0 0 2px #482511, 0 0 15px #ffe38aa1;
 }
 
 .profile-clock-course:is(:hover, :focus-visible) small {
@@ -190,22 +219,46 @@
 }
 
 .profile-clock :is(a, button):focus-visible {
-  outline: 2px solid #fff1b9;
-  outline-offset: 2px;
+  outline: 3px solid #fffad7;
+  outline-offset: 3px;
 }
 
-.profile-clock-number:focus-visible {
+.profile-clock :is(.profile-clock-number, .profile-clock-course):focus-visible {
   border-radius: 50%;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px #081424;
+}
+
+@media (forced-colors: active) {
+  /* Gradients are stripped in contrast mode. Give the links an opaque
+     system-colour backing above the illustration. */
+  .profile-clock-number,
+  .profile-clock-course span {
+    background: Canvas;
+    border-color: LinkText;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .profile-clock:not(.is-paused) :is(.profile-clock-number, .profile-clock-course span) {
+    transition: transform .18s ease-out;
+  }
+
+  .profile-clock:not(.is-paused) .profile-clock-number:hover,
+  .profile-clock:not(.is-paused) .profile-clock-course:hover span {
+    transform: translateY(-1px) scale(1.04);
+  }
 }
 
 .profile-clock-part {
   padding: 4px 10px;
-  border: 1px solid #a27c526e;
-  border-radius: 4px;
-  background: #102329e8;
-  color: #f4d6a5;
+  border: 1px solid #b98e51;
+  border-radius: 5px;
+  background: #0c2030;
+  color: #ffe9b7;
+  box-shadow: 0 2px 4px #040e1999;
   white-space: nowrap;
-  font: 700 clamp(9px, 1.4vw, 12px)/1.15 system-ui, sans-serif;
+  font: 700 clamp(10px, 1.4vw, 12px)/1.15 system-ui, sans-serif;
   letter-spacing: .09em;
   text-transform: uppercase;
 }
@@ -247,18 +300,50 @@
     box-shadow: inset 4px 0 9px #080f15, inset -4px 0 9px #080f15;
   }
 
+  /* A tall crop through the centre loses both walls of the grotto.
+     Blend the right and left edges at the original image proportions. */
+  .profile-clock-case::before,
+  .profile-clock-case::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 60%;
+    z-index: -1;
+    background: var(--clock-grotto) right top / auto 100% no-repeat;
+    mask-image: linear-gradient(#000 67%, transparent);
+  }
+
+  .profile-clock-case::after {
+    inset: auto 0 0;
+    background-position: left bottom;
+    mask-image: linear-gradient(transparent, #000 38%);
+  }
+
   .profile-clock-header {
     gap: 8px;
   }
 
+  .profile-clock-header h2 {
+    font-size: clamp(21px, 3.8vw, 24px);
+  }
+
   .profile-clock-toggle {
+    min-width: 8em;
     gap: 5px;
     padding-inline: 8px;
     font-size: 13px;
   }
 
   .profile-clock-course span {
-    font-size: 10px;
+    font-size: clamp(10px, 2.6vw, 12px);
+    padding-inline: 4px;
+  }
+}
+
+@media (max-width: 350px) {
+  .profile-clock-course span {
+    padding-inline: 1px;
+    letter-spacing: -.02em;
   }
 }
 
@@ -270,15 +355,17 @@
 }
 
 .profile-clock-alphabet-panel {
-  padding: 15px clamp(12px, 3vw, 26px) 20px;
-  border-top: 1px solid #6f543c;
+  padding: 8px clamp(12px, 3vw, 26px) 20px;
+  border-top: 1px solid #936c43;
   border-radius: 0 0 19px 19px;
-  background: radial-gradient(ellipse at 20% 10%, #293b37, #15262b 72%);
+  background: radial-gradient(ellipse at 20% 10%, #164048, #0c202e 80%);
 }
 
 .profile-clock-alphabet-title {
-  display: inline-block;
-  margin-bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 5px;
   color: #ffe6bd;
   font: 650 1.23rem/1.25 Spectral, Georgia, serif;
   text-underline-offset: 4px;
@@ -297,10 +384,11 @@
   min-width: 0;
   padding: 6px 8px;
   gap: 8px;
-  border: 1px solid #97754e;
+  border: 1px solid #95754f;
   border-radius: 8px;
-  background: #1c3033;
-  color: #ffe5b8;
+  background: linear-gradient(150deg, #1b3b47, #102535);
+  box-shadow: inset 0 1px #ffe3ad1c, 0 2px 3px #04132666;
+  color: #ffedc3;
   font: 650 .83rem/1.22 system-ui, sans-serif;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -309,49 +397,65 @@
 .profile-clock-alphabet:hover,
 .profile-clock-alphabet:focus-visible {
   border-color: #ffe2a8;
-  background: #31453f;
+  background: #214552;
   color: #fff1d7;
 }
 
 .profile-clock-alphabet small {
   display: block;
   margin-top: 3px;
-  color: #ddcbaa;
+  color: #d8d4c7;
   font-size: .69rem;
   font-weight: 500;
 }
 
-.profile-clock-alphabet-wheel {
+.profile-clock-emblem {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 26px;
+  width: 36px;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 2px 2px #0308168c);
+}
+
+.profile-clock-emblem svg {
+  grid-area: 1 / 1;
+  position: relative;
+  width: 70%;
+  aspect-ratio: 1;
+  padding: 3px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 31% 27%, #236173, #081523 83%);
+  box-shadow: inset 0 0 0 1px #4f2d17, 0 0 0 1px #ffea9c;
+  fill: none;
+  stroke: #fff2c9;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.profile-clock-alphabet-wheel {
+  grid-area: 1 / 1;
+  width: 100%;
   aspect-ratio: 1;
   clip-path: polygon(40% 0, 60% 0, 64% 13%, 75% 18%, 88% 12%, 96% 26%, 87% 35%, 91% 47%, 100% 51%, 98% 68%, 84% 69%, 76% 80%, 79% 91%, 62% 100%, 53% 90%, 41% 89%, 30% 98%, 14% 89%, 17% 77%, 9% 68%, 0 66%, 0 48%, 13% 43%, 17% 32%, 7% 22%, 19% 10%, 33% 15%);
-  background: conic-gradient(#f4d49b, #ad7446, #eac48a, #9c643a, #f4d49b);
+  background: var(--clock-gold);
   animation: profile-alphabet-spin 18s linear infinite;
 }
 
 .profile-clock-alphabet:nth-child(even) .profile-clock-alphabet-wheel { animation-direction: reverse; }
-.profile-clock-alphabet-wheel::after {
-  content: "";
-  width: 10px;
-  aspect-ratio: 1;
-  border: 2px solid #563e29;
-  border-radius: 50%;
-  background: #243939;
-}
-.profile-clock.is-paused .profile-clock-alphabet-wheel { animation-play-state: paused; }
+.profile-clock.is-paused .profile-clock-alphabet-wheel,
+.profile-clock-alphabets.is-offscreen .profile-clock-alphabet-wheel { animation-play-state: paused; }
 @keyframes profile-alphabet-spin { to { transform: rotate(1turn); } }
 
-@media (max-width: 760px) {
+@media (min-width: 881px) and (max-width: 995px) {
+  .profile-clock-alphabets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 880px) {
   .profile-clock-alphabets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 360px) {
-  .profile-clock-alphabet { padding-inline: 5px; gap: 5px; font-size: .77rem; }
-  .profile-clock-alphabet-wheel { width: 22px; }
+@media (max-width: 430px) {
+  .profile-clock-alphabets { grid-template-columns: 1fr; }
 }
 
-.profile-clock-footer { flex-wrap: wrap; }
-.profile-clock-footer .profile-clock-topic-alphabets { margin-inline-start: auto; }
 .profile-clock-footer .profile-clock-topic-alphabets[hidden] { display: none; }
