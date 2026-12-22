@@ -1,5 +1,11 @@
 (function(){'use strict';const C=window.COURSE_CONFIG,U=C.unit,P=C.proof,T=GeoTasks,E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const notice=document.getElementById('storage-notice'),store=GeoStore.open(C.catalog.map(x=>x.id),m=>{notice.hidden=false;notice.textContent=m;}),root=document.getElementById('lesson'),labels=['Понять','Исследовать','Доказать','Решить с опорой','Самостоятельно','Своими словами'];let state=store.get(U.id),lab=null,timer=null,pending=null;
+if (new URLSearchParams(location.search).get('study') === '1') {
+  const practice = document.createElement('a');
+  practice.href = '../study/index.html#' + U.id;
+  practice.textContent = 'К проверке по теме';
+  document.querySelector('.toplinks').prepend(practice);
+}
 document.body.classList.add('geometry-lesson');
 function save(event){store.put(U.id,state,event);}function defer(){clearTimeout(timer);timer=setTimeout(()=>save(),200);}window.addEventListener('pagehide',()=>{clearTimeout(timer);save();});
 // Retain old conditions and drafts, even if a pupil last left the task

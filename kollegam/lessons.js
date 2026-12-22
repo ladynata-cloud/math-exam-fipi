@@ -154,8 +154,9 @@ function setupLibrary(form) {
     destination.href = '#grade=' + level + '&topic=' + card.dataset.topic;
     destination.textContent = name;
     label.replaceChildren(destination);
-    const packet = card.querySelector('.next') ? card.closest('section').querySelector('.packet').textContent : '';
-    const words = [...card.querySelectorAll('h3,p,blockquote')].map(e => e.textContent);
+    const packet = card.querySelector('.tools a[href^="/kollegam/urok/"]')
+      ? card.closest('section').querySelector('.packet').textContent : '';
+    const words = [...card.querySelectorAll('h3,p,blockquote,.next')].map(e => e.textContent);
     const areaLabel = area === 'fractions' ? '' : subjects.get(area);
     index.set(card, searchText([areaLabel, name, packet, ...words].join(' ')));
     const button = makeButton('В подборку');

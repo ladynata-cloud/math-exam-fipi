@@ -82,6 +82,8 @@ def pdf_students(pack, target):
         for ci, tasks in enumerate(chunks):
             page+=1
             label=f"Вариант {v['name']}"+(f" • лист {ci+1} из 2" if len(chunks)>1 else '')
+            if pack['slug']=='procenty':
+                label=pack['kind']+' • '+label
             y=page_start(c,pack,label,page)
             y=paragraph(c,'Имя __________________________  Дата __________',y,10,14)
             y=paragraph(c,pack['instruction'],y-12,10.5,14)-14
@@ -100,6 +102,8 @@ def pdf_students(pack, target):
                 line=end-17
                 while line>next_top+10:
                     c.line(LEFT,line,WIDTH-LEFT,line); line-=18
+            if pack['slug']=='procenty':
+                paragraph(c,'Задания 1–5  _____ / 10 баллов   •   Задание 6  _____ / 2 балла',56,9,10,GREEN,True)
             c.showPage()
     c.save()
 
@@ -111,7 +115,7 @@ def pdf_teacher(pack,target):
         for n,(_,answer) in enumerate(v['tasks'],1):
             y=paragraph(c,f'{n}. {answer}',y)-17
         c.showPage()
-    y=page_start(c,pack,'Рекомендации учителю',3)
+    y=page_start(c,pack,'Рекомендации учителю',len(pack['variants'])+1)
     for title,key in [('Как провести работу','teacher'),('Как проверить','rubric'),('Что повторить','route')]:
         y=paragraph(c,title,y,13,18,bold=True)-8
         y=paragraph(c,pack[key],y)-22
@@ -136,6 +140,10 @@ def e(s): return html.escape(s)
 def pack_html(pack):
     slug=pack['slug']; url=f'https://mathexam.space/pedagogam/materialy/{slug}/'
     sheets=[]; answers=[]
+    variant_count={2:'Два варианта', 4:'Четыре варианта'}[len(pack['variants'])]
+    compact=''
+    if slug=='procenty':
+        compact='<a class="button secondary" href="https://mathexam.space/pedagogam/compact/procenty/samostoyatelnaya.pdf" download>По два варианта на листе</a>'
     for v in pack['variants']:
         chunks=[v['tasks']] if 'diagram' not in v else [v['tasks'][:3],v['tasks'][3:]]
         for ci,tasks in enumerate(chunks):
@@ -145,10 +153,10 @@ def pack_html(pack):
         answers.append(f'''<section class="print-page"><h2>Ответы — вариант {v['name']}</h2><ol class="answer-list">{''.join('<li>'+e(a)+'</li>' for q,a in v['tasks'])}</ol></section>''')
     method=''.join(f'<h3>{title}</h3><p>{e(pack[key])}</p>' for title,key in [('Как провести','teacher'),('Как проверить','rubric'),('Что повторить','route')])
     return f'''<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(pack['title'])} — задания и ответы для учителя | MathExam</title><meta name="description" content="{e(pack['intro'])} Два варианта, PDF для ученика и ответы учителю."><link rel="canonical" href="{url}"><style>{CSS}</style></head><body>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(pack['title'])} — задания и ответы для учителя | MathExam</title><meta name="description" content="{e(pack['intro'])} {variant_count}, PDF для ученика и ответы учителю."><link rel="canonical" href="{url}"><style>{CSS}</style></head><body>
 <header><a href="https://mathexam.space/">MathExam</a><a href="https://mathexam.space/pedagogam/#materialy">← Все материалы для педагогов</a></header><main>
-<div class="intro"><p class="meta">{e(pack['grade'])} • {e(pack['kind'])} • {e(pack['minutes'])}</p><h1>{e(pack['title'])}</h1><p>{e(pack['intro'])}</p><p>Два варианта. Задания и ответы скачиваются отдельно. Бесплатно, без регистрации.</p></div>
-<div class="actions"><a class="button" href="{url}zadaniya.pdf" download>Задания PDF</a><a class="button secondary" href="{url}otvety.pdf" download>Ответы и рекомендации PDF</a><a class="button secondary" href="{url}index.html" download="{slug}.html">Скачать HTML</a></div>
+<div class="intro"><p class="meta">{e(pack['grade'])} • {e(pack['kind'])} • {e(pack['minutes'])}</p><h1>{e(pack['title'])}</h1><p>{e(pack['intro'])}</p><p>{variant_count}. Задания и ответы скачиваются отдельно. Бесплатно, без регистрации.</p></div>
+<div class="actions"><a class="button" href="{url}zadaniya.pdf" download>Задания PDF</a>{compact}<a class="button secondary" href="{url}otvety.pdf" download>Ответы и рекомендации PDF</a><a class="button secondary" href="{url}index.html" download="{slug}.html">Скачать HTML</a></div>
 <div class="actions"><button type="button" data-print="student">Распечатать задания</button><button class="secondary" type="button" data-print="teacher">Распечатать ответы</button></div>
 <p class="note">HTML можно сохранить, открыть без интернета и изменить в текстовом редакторе. PDF предназначены для печати на A4. Для работы онлайн выберите тренажёр внизу страницы.</p>
 {''.join(sheets)}
@@ -173,15 +181,16 @@ def catalog_fragment():
     cards=[]
     for pack in PACKS:
         base='/pedagogam/materialy/'+pack['slug']+'/'
-        cards.append(f'''<article class="entry"><span class="kicker">{e(pack['grade'])} · {e(pack['minutes'])}</span><h3><a href="{base}">{e(pack['title'])}</a></h3><p>{e(pack['intro'])}</p><p class="byline">{e(pack['kind'])} · 2 варианта · ответы отдельно</p><a class="go" href="{base}">Открыть комплект →</a><p><a href="{base}zadaniya.pdf" download>Задания PDF</a> · <a href="{base}otvety.pdf" download>Ответы PDF</a></p></article>''')
+        cards.append(f'''<article class="entry"><span class="kicker">{e(pack['grade'])} · {e(pack['minutes'])}</span><h3><a href="{base}">{e(pack['title'])}</a></h3><p>{e(pack['intro'])}</p><p class="byline">{e(pack['kind'])} · {len(pack['variants'])} варианта · ответы отдельно</p><a class="go" href="{base}">Открыть комплект →</a><p><a href="{base}zadaniya.pdf" download>Задания PDF</a> · <a href="{base}otvety.pdf" download>Ответы PDF</a></p></article>''')
         if pack['slug']=='procenty':
             cards[-1] = cards[-1].replace('>Задания PDF</a>', '>С местом для решения</a> · '
                                         '<a href="/pedagogam/compact/procenty/samostoyatelnaya.pdf" download>Компактно</a>')
     return '''<!-- ready-materials:start -->
 <section class="section alt" id="materialy"><div class="container">
 <h2>Готовые материалы для урока</h2>
-<p>Выберите тему, распечатайте задания и после проверки дайте ученику подходящую тренировку. В каждом комплекте — два варианта, отдельные ответы, критерии проверки и рекомендации по работе с ошибками.</p>
-<p><strong>5 комплектов · 64 задания · бесплатно и без регистрации.</strong> На страницах есть версия для просмотра, печати и скачивания в HTML. Её можно адаптировать под свой класс.</p>
+<p class="work-crosslink"><a href="/pedagogam/raboty/#search">Выбрать контрольную по классу и учебнику →</a></p>
+<p>Выберите тему, распечатайте задания и после проверки дайте ученику подходящую тренировку. В работе «Проценты и целое» четыре варианта, в остальных комплектах по два. К каждому комплекту есть ответы, критерии проверки и рекомендации по работе с ошибками.</p>
+<p><strong>5 комплектов · 76 заданий · бесплатно и без регистрации.</strong> На страницах есть версия для просмотра, печати и скачивания в HTML. Её можно адаптировать под свой класс.</p>
 <div class="entry-grid">'''+''.join(cards)+'''</div>
 <p style="margin-top:24px"><a class="btn" style="background:#246246" href="/pedagogam/materialy/mathexam-5-komplektov.zip" download>Скачать все 5 комплектов ZIP</a></p>
 <p class="byline">В архиве: 10 PDF, 5 страниц HTML и памятка. Задания составлены для MathExam; результаты применения в реальных классах пока не собирались.</p>
@@ -213,7 +222,7 @@ def main():
     readme='''МАТЕРИАЛЫ MATHEXAM ДЛЯ УРОКА
 
 В каждой папке:
-zadaniya.pdf — задания ученику, варианты А и Б;
+zadaniya.pdf — задания ученику, варианты А и Б (в работе «Проценты и целое» также В и Г);
 otvety.pdf — ответы, критерии и рекомендации учителю;
 index.html — просмотр, печать и редактируемый исходник страницы.
 
@@ -237,6 +246,6 @@ https://mathexam.space/pedagogam/
                 z.writestr(info, payload)
         info=zipfile.ZipInfo('README.txt',(2026,11,5,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED
         z.writestr(info,readme.encode('utf-8'))
-    print('Built 5 packs, 10 PDFs, 5 standalone HTML pages and ZIP; 64 tasks.')
+    print('Built 5 packs, 10 PDFs, 5 standalone HTML pages and ZIP; 76 tasks.')
 
 if __name__ == '__main__': main()

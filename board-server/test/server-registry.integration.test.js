@@ -152,6 +152,104 @@ function authPayload(room, participant, extra = {}) {
   return { roomId: room.roomId, token: participant.token, ...extra };
 }
 
+const probe = socket => socket.timeout(6500).emitWithAck('room:probe');
+
+async function probeFixture(t) {
+  const server = await startServer();
+  const sockets = [];
+  t.after(async () => {
+    for (const socket of sockets) socket.disconnect();
+    await server.stop();
+  });
+  const room = await createRoom(server.baseUrl);
+  async function join(role, target = room) {
+    const { socket } = await connectParticipant(server.baseUrl, target, role);
+    sockets.push(socket);
+    return socket;
+  }
+  return { room, baseUrl: server.baseUrl, join };
+}
+
+test('room probe reaches only joined tabs of the opposite role and leaves the sheet and turn intact', async t => {
+  const { baseUrl, room, join } = await probeFixture(t);
+  const teacher = await join('teacher');
+  const duplicate = await join('teacher');
+  const other = await join('student', await createRoom(baseUrl));
+  const checkedTabs = [];
+  duplicate.on('room:peer-check', ack => { checkedTabs.push('duplicate'); ack(false); });
+  other.on('room:peer-check', ack => { checkedTabs.push('other'); ack(true); });
+  const unjoined = createSocketClient(baseUrl, { forceNew: true, reconnection: false });
+  t.after(() => unjoined.disconnect());
+  await waitForSocketEvent(unjoined, 'connect');
+  assert.deepEqual(await probe(unjoined), { status: 'unavailable' });
+  assert.deepEqual(await unjoined.timeout(2500).emitWithAck('room:probe', {
+    roomId: room.roomId, token: room.teacherToken
+  }), { status: 'unavailable' });
+  assert.deepEqual(await probe(teacher), { status: 'offline' });
+
+  const student = await join('student');
+  const another = await join('student');
+  teacher.emit('board:stroke-end', {
+    pageIndex: 0, stroke: { kind: 'path', points: [{ x: 1, y: 1 }, { x: 2, y: 2 }] }
+  });
+  teacher.emit('control:grant', {});
+  const state = () => {
+    const response = waitForSocketEvent(teacher, 'room:state');
+    teacher.emit('room:state');
+    return response;
+  };
+  const before = await state();
+  assert.equal(before.state.pages[0].strokes.length, 1);
+  assert.equal(before.state.control, before.state.participants.find(p => p.role === 'student').id);
+  let requests = 0;
+  student.on('room:peer-check', (...args) => {
+    requests++;
+    assert.equal(args.length, 1, 'the peer receives only an ack function');
+    args[0](true);
+  });
+  another.on('room:peer-check', ack => ack(false));
+  teacher.on('room:peer-check', ack => ack(true));
+  assert.deepEqual(await teacher.timeout(2500).emitWithAck('room:probe', { role: 'teacher' }), { status: 'unavailable' });
+  assert.deepEqual(await probe(teacher), { status: 'ok' });
+  assert.deepEqual(await probe(duplicate), { status: 'busy' });
+  assert.deepEqual(checkedTabs, []);
+  const duplicateChecked = waitForSocketEvent(duplicate, 'room:peer-check');
+  assert.deepEqual(await probe(student), { status: 'ok' });
+  await duplicateChecked;
+  assert.deepEqual(await state(), before);
+  assert.equal(requests, 1);
+  assert.deepEqual(checkedTabs, ['duplicate']);
+});
+
+test('room probe times out on legacy tabs and accepts only a literal true confirmation', async t => {
+  const { join } = await probeFixture(t);
+  const teacher = await join('teacher');
+  const student = await join('student');
+  teacher.on('room:peer-check', ack => ack({ ready: true }));
+  assert.deepEqual(await probe(student), { status: 'timeout' });
+  const pending = probe(teacher);
+  assert.deepEqual(await probe(teacher), { status: 'busy' });
+  assert.deepEqual(await pending, { status: 'timeout' });
+});
+
+test('room probe drops delayed acknowledgements after either socket changes rooms', async t => {
+  const { baseUrl, join } = await probeFixture(t);
+  const teacher = await join('teacher');
+  const student = await join('student');
+  const second = await createRoom(baseUrl);
+  const firstCheck = waitForSocketEvent(student, 'room:peer-check');
+  const reverseCheck = waitForSocketEvent(teacher, 'room:peer-check');
+  const first = probe(teacher), reverse = probe(student);
+  const [studentAck, teacherAck] = await Promise.all([firstCheck, reverseCheck]);
+  const joined = waitForSocketEvent(student, 'room:state');
+  student.emit('room:join', { roomId: second.roomId, role: 'student', token: second.studentToken, proto: 2 });
+  await joined;
+  studentAck(true);
+  teacherAck(true);
+  assert.deepEqual(await first, { status: 'timeout' });
+  assert.deepEqual(await reverse, { status: 'unavailable' });
+});
+
 function bridgeState(room, participant, trainerId, state, extra = {}) {
   return authPayload(room, participant, {
     trainerId,

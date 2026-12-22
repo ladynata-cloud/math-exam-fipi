@@ -38,10 +38,17 @@ def read_cases(grade):
     cases = [dict(t, id=i, section=section, topic=topic) for i, t in enumerate(lesson['tasks'], 1)]
     extra = json.loads((SOURCE / 'oshibki' / f'{grade}.json').read_text(encoding='utf-8'))
     for i, t in enumerate(extra, 4):
-        if set(t) != {*FIELDS, 'id'} or t['id'] != i:
+        fields = FIELDS
+        if grade == 7 and 'makarychev7' in t:
+            fields = FIELDS + ['makarychev7', 'afterPractice']
+        elif 'url' in t:
+            fields = FIELDS + ['url', 'label', 'afterPractice']
+        if set(t) != {*fields, 'id'} or t['id'] != i:
             raise ValueError(f'{grade}-{i}: check fields and permanent number')
-        if not all(isinstance(t[k], str) and t[k].strip() and t[k].strip() == t[k] for k in FIELDS):
+        if not all(isinstance(t[k], str) and t[k].strip() and t[k].strip() == t[k] for k in fields):
             raise ValueError(f'{grade}-{i}: blank or malformed field')
+        if 'afterPractice' in t and '?' not in t['afterPractice']:
+            raise ValueError(f'{grade}-{i}: missing follow-up question')
         if t['section'] not in SECTIONS or '?' not in t['ask']:
             raise ValueError(f'{grade}-{i}: check section/teacher question')
     cases.extend(extra)

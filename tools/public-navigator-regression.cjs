@@ -5,6 +5,9 @@ const fs = require('fs'), path = require('path');
 const api = require(path.resolve(process.argv[2] || 'assets/assistant/navigator-data.js'));
 const cabinet = 'https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route';
 const cases = [
+ {id:'binomial-product', turns:['Как перемножить два двучлена?'], first:'/school/makarychev7/topics/umnozhenie-dvuchlenov/'},
+ {id:'binomial-brackets', turns:['Как раскрыть две скобки?'], first:'/school/makarychev7/topics/umnozhenie-dvuchlenov/'},
+ {id:'general-multiplication', turns:['Умножение'], first:'/trainers/oge-basics/arithmetic-route.html?skill=multiply'},
  {id:'exam-discovery-school', turns:['Где школа решения сложных задач?'], first:'/exam-lab/'},
  {id:'informatics-short-oge', turns:['Информатика','ОГЭ'], kind:'informatics', first:'/trainers/oge-informatics-1-10-tutor.html'},
  {id:'informatics-short-ege', turns:['Информатика','ЕГЭ'], kind:'informatics', first:'/trainers/ege-informatics-task1-graphs-trainer.html'},

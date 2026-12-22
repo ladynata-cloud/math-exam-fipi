@@ -10,19 +10,19 @@
     "files": [
       {
         "path": "arith-add-subtract/samostoyatelnaya.pdf",
-        "sha256": "58c78e0ff209981f5db780f49505c396871d0e1b608e7194aab90569422a8345"
+        "sha256": "ab5eddf209f048f741e97cdfb2d5f569191ef898c2d8539115307c008bacf0fe"
       },
       {
         "path": "arith-add-subtract/samostoyatelnaya-otvety.pdf",
-        "sha256": "5757dc44bf9350d68b05c93b8294115f3c84a457974fd24ea9f65fad841447cd"
+        "sha256": "e9d41a732666c990c12129e735d5ed9677c2d353a80e149485783ea100e87299"
       },
       {
         "path": "arith-add-subtract/kontrolnaya.pdf",
-        "sha256": "c708d5ddf8ef5ff18d23441c7949a4f895078959d6da7d2400b7cd5ac412a076"
+        "sha256": "6a6ac9794e46a78b36b3aaba949ab6553fe2f337c6271b373fa1bb0d3db528b3"
       },
       {
         "path": "arith-add-subtract/kontrolnaya-otvety.pdf",
-        "sha256": "abc445b864184a5be77b49d6aa3288b5bd8b9560b63d2a55add4cfbab5e36f31"
+        "sha256": "74ae85c91db1daef387eb3fd8f3241f9feffa20a60552592d0370f10bd1ab80a"
       }
     ]
   },
@@ -37,19 +37,19 @@
     "files": [
       {
         "path": "arith-angles-measurement/samostoyatelnaya.pdf",
-        "sha256": "bc66f4fb5b5492c955697e90ff3e3904495f13b7369d2cd2b9ab0e62eea526e4"
+        "sha256": "5a71902537308dd6a8a929828e9815e1c0a13cb7dc14e7bf7bbf7799c35c97d6"
       },
       {
         "path": "arith-angles-measurement/samostoyatelnaya-otvety.pdf",
-        "sha256": "e79e657d82bbcb479ad80424433a03da2c262a431eeb5da5457d1c762472139b"
+        "sha256": "056eab91094b5fda969eab72265835a35587b964f49ec6733dcaf91845675630"
       },
       {
         "path": "arith-angles-measurement/kontrolnaya.pdf",
-        "sha256": "3da70a49c0194478158be33c615248f4d23e2338ea77f28420380fc7eb546d64"
+        "sha256": "4732d0e34efa2f31bae44fd559f55e7a55cc970a5400ede6c3e13ce2ba01a416"
       },
       {
         "path": "arith-angles-measurement/kontrolnaya-otvety.pdf",
-        "sha256": "4674ead835b3f7b6393e3a4d987a9383ec53a0b3bba6a5709f06daf306f05f50"
+        "sha256": "a6a8e2f691e9b65b5a0b25c5bbd770ec26082b9d0b63e48ba206eed2d00a6fca"
       }
     ]
   },
@@ -65,19 +65,19 @@
     "files": [
       {
         "path": "arith-common-denominator/samostoyatelnaya.pdf",
-        "sha256": "1934892a6af4eca2f310dd91d87a330600b7a7286bedb4744ae640a5e9ac5547"
+        "sha256": "564b8561f770381399a98163dfdc47e31c4a18995ff59f0003860e8cc57fc5bf"
       },
       {
         "path": "arith-common-denominator/samostoyatelnaya-otvety.pdf",
-        "sha256": "edd4021ec81cff54848a24fb381e602f28a3533d588beec2b6704ff0ceeb4c6e"
+        "sha256": "46832b76a15211352e91cb338f4efafec908e2480d49b16c95240066da2d16ce"
       },
       {
         "path": "arith-common-denominator/kontrolnaya.pdf",
-        "sha256": "9ad3fd0fb19188170ed4a8086342b32083659c4352715d18c7797d9d5fc63191"
+        "sha256": "28242bebfac580e92a51c49e6db8dac3b8376f22d425b29b670d526a9b75c885"
       },
       {
         "path": "arith-common-denominator/kontrolnaya-otvety.pdf",
-        "sha256": "23d74e67c806d61cc775649b327e440cdcb187c0f897f4bd83eae58576dda870"
+        "sha256": "c84446cb7e99505319ea3a08020e33ba06ee0c2e1870c38383ebda1d5170209c"
       }
     ]
   },
@@ -93,19 +93,19 @@
     "files": [
       {
         "path": "arith-decimal-rounding/samostoyatelnaya.pdf",
-        "sha256": "ef060b636bab3a956b675043d02ab55390aa1d20a8521206db3b42fd8bcc86da"
+        "sha256": "8b2687da0a9c06a8feed0cf9270a66524d744d4561be901cc39edb1365fdb9b6"
       },
       {
         "path": "arith-decimal-rounding/samostoyatelnaya-otvety.pdf",
-        "sha256": "ac9d10a4c8456752b409aeefac21880b19f25feb9cd19e6cba8afc322e9a2366"
+        "sha256": "38f732d5be5ab4a96f95615e5788d499323509a97935662e5876e511bf2df6e0"
       },
       {
         "path": "arith-decimal-rounding/kontrolnaya.pdf",
-        "sha256": "f2cb0ff4b8a86f8c6519fdf457a88ee385247cce46d7f782f5821f5dfbd51e7b"
+        "sha256": "f967d45d08f24f6c48fd2f19b66a71cf2e35e85fc6b5991f6343437355c402c8"
       },
       {
         "path": "arith-decimal-rounding/kontrolnaya-otvety.pdf",
-        "sha256": "632bc170fac3271645e7d6f2a9cb67add2c10f1150ffd86cec909860964db5e4"
+        "sha256": "2a9da1f8eec70c7554bb62d92062a15b4dcfe1874142492388e9d7a58643c2cf"
       }
     ]
   },
@@ -121,19 +121,19 @@
     "files": [
       {
         "path": "arith-decimals/samostoyatelnaya.pdf",
-        "sha256": "4e921f8f8857f1f9d7e5f7d5b0c507538256eadfad7948fe9d8e8b18c2a109c8"
+        "sha256": "ba8ccca298dff6c67482a04495aff171f2d8f06e057c01817c2fd30dd2fee744"
       },
       {
         "path": "arith-decimals/samostoyatelnaya-otvety.pdf",
-        "sha256": "fae6b1b16aaa57309731ba52e3b10856a4883fcf97a6fe86d6ea6e1e905f81f6"
+        "sha256": "96898efec1eb41defb18879b4ce608803533eaa7e03787f02a91a139baa371d0"
       },
       {
         "path": "arith-decimals/kontrolnaya.pdf",
-        "sha256": "113119795dda006a1813d341aa3c5a552346dea0c13d1f6adda665b48376b5bd"
+        "sha256": "5f98520581eb59664bc84d55a202b466753aab872a3fbf85c206484f0ccb9ce4"
       },
       {
         "path": "arith-decimals/kontrolnaya-otvety.pdf",
-        "sha256": "54d5811e214eae3affa974ef86ee644142af61994847702024a8c96fcf5ff769"
+        "sha256": "a8c2a2bf103a9980c8b427387aaa7bd322bb6d5986ae3da7dd6b1d0a0a07bb4f"
       }
     ]
   },
@@ -149,19 +149,19 @@
     "files": [
       {
         "path": "arith-divisibility/samostoyatelnaya.pdf",
-        "sha256": "59c1e3387332de7df3bfb08948dd555b46df7c8f91926dfe7ac163ba7f1ce870"
+        "sha256": "ac04fc8d97abbe68695d23e0c4136fcd6d78d1da3998273ef8fa8aaad7e9e3ff"
       },
       {
         "path": "arith-divisibility/samostoyatelnaya-otvety.pdf",
-        "sha256": "043a7481928d44aedef6b067274703ebefd64bd7700078caccadf2a87f21732f"
+        "sha256": "6f1038f61af8558345e5f2cbd2e967a683f5b4c359b5274b8ba838416fc6326c"
       },
       {
         "path": "arith-divisibility/kontrolnaya.pdf",
-        "sha256": "3178cfdb87d60e299c724843b6bc81f343d7f154f70164d11ac2f729bfbd3bae"
+        "sha256": "68f2061be046acd4ccbea72804495c2289020760e191727729733ff043603643"
       },
       {
         "path": "arith-divisibility/kontrolnaya-otvety.pdf",
-        "sha256": "d1353b40e2948dbff9f34d856907ad403b2d1aec2e36b7426478afd414e45066"
+        "sha256": "73b8585c210741b7121091f894ca1ac4ad5137080f20d857c8e79eb6d5aae47e"
       }
     ]
   },
@@ -177,19 +177,19 @@
     "files": [
       {
         "path": "arith-expressions-equations/samostoyatelnaya.pdf",
-        "sha256": "4e16da4b4670d19588bdcd83fb331a4c9fead1c903e3b456891744a4372f68fe"
+        "sha256": "d1762fb9a7c8b83111fcbff03b3491b14670402ea18d20b06341552d1522e2c0"
       },
       {
         "path": "arith-expressions-equations/samostoyatelnaya-otvety.pdf",
-        "sha256": "401741c61d8945de43744ccfd11c9c435925d9158ea916b4efed65aef8cc6bce"
+        "sha256": "926cb8e24e8013804ca982699c4700d250f944566f6e58084838b9fe9e1e8c71"
       },
       {
         "path": "arith-expressions-equations/kontrolnaya.pdf",
-        "sha256": "6a0566acc9d60c90416de1dbf8c0bb6e1fc7c55f4f57b06c818c87653d591b57"
+        "sha256": "55175a2b1e90b12774e277e04fd521b9d2bfd7cf8bb9605d4d60dad92599b1d4"
       },
       {
         "path": "arith-expressions-equations/kontrolnaya-otvety.pdf",
-        "sha256": "09b4c3e99cd1c2e4d3643e01bac17c8a910ff268e4f91009c638c092a17c3b23"
+        "sha256": "a1e0efb15a8c9cfa90d75a31f1cfb2f7f963e8c29fb587e796646f69ccaa32c8"
       }
     ]
   },
@@ -206,19 +206,19 @@
     "files": [
       {
         "path": "arith-fraction-add-subtract/samostoyatelnaya.pdf",
-        "sha256": "174a1f6db8567ab681b69f849d9165532e75229193fa621759c97ffca2617149"
+        "sha256": "15d60af76a2c24bfd42c6555f76c9380aefd14a583f50a65905188e361cf99e4"
       },
       {
         "path": "arith-fraction-add-subtract/samostoyatelnaya-otvety.pdf",
-        "sha256": "945961874644ea444b6c87988b855a12fda51f40149aa915ce91aaa1f350c5cd"
+        "sha256": "fb2667b11ce548bb1d1e86f8b401d02a119cd77cf33f1be956efc8c9a06a2a00"
       },
       {
         "path": "arith-fraction-add-subtract/kontrolnaya.pdf",
-        "sha256": "83ad0a008cb4cb016975bad45f516d2c22858100523d31b81fab38f7c89ab2b4"
+        "sha256": "2d4b412a8a43e634baa455633a8164d28bfbadc0f935f2447929f8c3a47b77d6"
       },
       {
         "path": "arith-fraction-add-subtract/kontrolnaya-otvety.pdf",
-        "sha256": "5cbd50a0602f2755ab3a33d8cf401f9bea2dc92c9c2746cab6be6766ef52a9c2"
+        "sha256": "e283f1181195765bf36cb2fe2c466c924e47f4af4660eb696eeab46b7141eb3f"
       }
     ]
   },
@@ -233,19 +233,19 @@
     "files": [
       {
         "path": "arith-fraction-meaning/samostoyatelnaya.pdf",
-        "sha256": "d981598f57c68b2a31a7c93dc16b2f19bf96d9790fb15e3b575113722307069e"
+        "sha256": "e5ff3d7f7a8b4769a18b5479b7c9418befc058cd5778407f608dc6ddac37229f"
       },
       {
         "path": "arith-fraction-meaning/samostoyatelnaya-otvety.pdf",
-        "sha256": "69219ea16a6d5b4b51a19a4b2f49df0da8bd19265dee1a1998dcf3e5cb7dbf92"
+        "sha256": "8314030ad898b7f9162833c28242d4bbc62559c1ff1d50f984518daec41c266c"
       },
       {
         "path": "arith-fraction-meaning/kontrolnaya.pdf",
-        "sha256": "8c3c6182e9f0636ac3603d35ab0dc6eea2da8e2407edaf5126c974bc80dc0554"
+        "sha256": "7ea4c96fbdfe71df4c5752edddb405c7f885222ef83b88faa068ff409ce7b55d"
       },
       {
         "path": "arith-fraction-meaning/kontrolnaya-otvety.pdf",
-        "sha256": "dba70002f759d4c30a2e29f3866ad22fb65b4ebdb70d9272ba6596478b78fa52"
+        "sha256": "034897889f780db149df6728cb6c139c62b430bc42bf8a99061c62147a54a0ff"
       }
     ]
   },
@@ -262,19 +262,19 @@
     "files": [
       {
         "path": "arith-fraction-multiply-divide/samostoyatelnaya.pdf",
-        "sha256": "399c8eea59bc43e12d57bbfae82d666fea45758d0b77c1fa1da119c7678158e2"
+        "sha256": "e322753b413c3772f3ce8672f49d38f1d20106f8d7b55d4447562af70d924057"
       },
       {
         "path": "arith-fraction-multiply-divide/samostoyatelnaya-otvety.pdf",
-        "sha256": "a69c56bc5738731fa629e03a3412b38aefea3a4618fe9fb8547ef98ef272b01a"
+        "sha256": "d99696e4023b26d937fdd1d1ed4ffbc3bd785df3c462d04cae935d0d73a33535"
       },
       {
         "path": "arith-fraction-multiply-divide/kontrolnaya.pdf",
-        "sha256": "bd1242ed0876a4733cb3f6092cd8544ed1252df29cb72fbb083e5226277aaf60"
+        "sha256": "35ef30f8641055f546a4c7f5dba869a4a1ff2a0e6fc90019e31635d13be32634"
       },
       {
         "path": "arith-fraction-multiply-divide/kontrolnaya-otvety.pdf",
-        "sha256": "93b9b7139022b0eb85391a2e81693908b9ad056ad9df83f8fbe52c3222d7a0d0"
+        "sha256": "737d61fb7270da1295b22065ca025260acdd2d04e71b875b85c0d7b5e9be931f"
       }
     ]
   },
@@ -291,19 +291,19 @@
     "files": [
       {
         "path": "arith-fraction-part-whole/samostoyatelnaya.pdf",
-        "sha256": "55418ae0a8c1d0754e55b39333345b8f1a2195515760f8ac45f8e7e4f809886b"
+        "sha256": "6c0d3e3cf22842547898e320ea6c7bd1028344060df96be5ba9ff43483ba0d4b"
       },
       {
         "path": "arith-fraction-part-whole/samostoyatelnaya-otvety.pdf",
-        "sha256": "e926480df79ee9dd3a3805dbd7fd5e76eba41eb498980b2cf19af009275ab103"
+        "sha256": "99149e9499ecd9b305f89206ad1b8a6b41f89e0d23a67069b0718aa2116fc4b6"
       },
       {
         "path": "arith-fraction-part-whole/kontrolnaya.pdf",
-        "sha256": "9fc0897e660b39342319fdae3ee79574b522e7df85b8811d91a027c66b355398"
+        "sha256": "30621e143ed7784d63c86c0533a60ee37b3a294b75b2a837d6379ea127b82b9d"
       },
       {
         "path": "arith-fraction-part-whole/kontrolnaya-otvety.pdf",
-        "sha256": "b66430c1770a7a9c285d340f88f844175874df0078a90083ccdb2c48c1412195"
+        "sha256": "22ff1482b2b64b4e3241e198e3c629226eaa40c85f9890d70e4a71f9034dc7c6"
       }
     ]
   },
@@ -319,19 +319,19 @@
     "files": [
       {
         "path": "arith-gcd-lcm/samostoyatelnaya.pdf",
-        "sha256": "869d567e1dc3c592907af4e95d29ab0fd4305240a9b1720ff2593d1bd241f9e1"
+        "sha256": "9e235154c7c5de46d3b75e24f81f8df59e87d47214f30c8e3625908788b7812d"
       },
       {
         "path": "arith-gcd-lcm/samostoyatelnaya-otvety.pdf",
-        "sha256": "32a0213b13aa81188d65834f0946b2c685afa41a1deeac8510a7b0a99a514868"
+        "sha256": "66d24ac0f53aae33d230ca0a83cba72a346f38812d1fb32cae5f62041899f199"
       },
       {
         "path": "arith-gcd-lcm/kontrolnaya.pdf",
-        "sha256": "4fd8ad7fdb79480932b93b3483108baed65477c936a7d80e53fd37163728e93d"
+        "sha256": "b1502bc16f3a32610d9ecfdb36a32e988c067119998b4132b2df204222825a57"
       },
       {
         "path": "arith-gcd-lcm/kontrolnaya-otvety.pdf",
-        "sha256": "409746d2f532310cb6e08f12d8efb6a4992bfa398ac5c353bd73adab88cb7c83"
+        "sha256": "f4bbd39a8e9335ab6d246882b90e32b31f91b0564c4cc583d4dac2f2a6c0eaa6"
       }
     ]
   },
@@ -346,19 +346,19 @@
     "files": [
       {
         "path": "arith-joint-work/samostoyatelnaya.pdf",
-        "sha256": "6018813bc21580f25274b7d5d96a5e289940fd0e210577304b9036ed6d561a6e"
+        "sha256": "8b7c9fba3637f83d29d5c13605c873923544118a24baf6b3db70cf20b39a6c7e"
       },
       {
         "path": "arith-joint-work/samostoyatelnaya-otvety.pdf",
-        "sha256": "bf75032a64f80e275e4fceb009b25d56daf4e69b057dc30a4776c8185cf54b89"
+        "sha256": "72d9fe7ee203a45c69ac17460627a177f43b93025a54005975dd6450a101911e"
       },
       {
         "path": "arith-joint-work/kontrolnaya.pdf",
-        "sha256": "c12deee7e6c69b0c66a0c94101132608be724ab85b4099345ebf6f8bb70b3bd7"
+        "sha256": "be1af4d385de930ebd32cbb4fd847260bea70a7bd2e4f11a5c3a97aba8049455"
       },
       {
         "path": "arith-joint-work/kontrolnaya-otvety.pdf",
-        "sha256": "4d0f4fd9e3e1e2e55c977c8c17bda98494ce29e7a7fa76064295299f7742842a"
+        "sha256": "ea68ce08c8b1160d59f2651cc42a8dc35ba22fa9fa86d887c11b2d81a28bfaf4"
       }
     ]
   },
@@ -374,25 +374,25 @@
     "files": [
       {
         "path": "arith-mixed-number-arithmetic/samostoyatelnaya.pdf",
-        "sha256": "d265d12c79ba20a4b13cb9bd898d3d11789b837285fa0b9b75cada1af7cff7a0"
+        "sha256": "3a840fc46e0bb06a1a710c3b6563a9dbfc1a457bbc6baa3d3448192078d3013d"
       },
       {
         "path": "arith-mixed-number-arithmetic/samostoyatelnaya-otvety.pdf",
-        "sha256": "bb60862616d1686307cbf713d94abab7b0d8c9dbe93406b3419b785bd12adf37"
+        "sha256": "ed2c0bc71096b5a76f5d582b9ed62ef1a1fceec39cddaf95cc00d1cbe439143e"
       },
       {
         "path": "arith-mixed-number-arithmetic/kontrolnaya.pdf",
-        "sha256": "8b1e033a790b97cf2eaf56010a9a277c01a06def487849dfb5f7c6d41523d13c"
+        "sha256": "fd5a007e5e452b3a75329ca319da0db69e277e0e6bba490d9763136be70cd50b"
       },
       {
         "path": "arith-mixed-number-arithmetic/kontrolnaya-otvety.pdf",
-        "sha256": "d6c0a06e8b75650ed12fc9d2d0d17aab0111b7c1b46f5b6267bb79854ea970d1"
+        "sha256": "79e3ae52f0e7185d1beaef6443af1c809d480f9b6e457b39554d296d43570cf0"
       }
     ]
   },
   {
     "id": "arith-motion",
-    "title": "Скорость, время, расстояние. Встреча и догонка",
+    "title": "Скорость, время, расстояние. Задачи на движение",
     "grade": "5 класс",
     "subject": "Математика",
     "books": [
@@ -401,19 +401,19 @@
     "files": [
       {
         "path": "arith-motion/samostoyatelnaya.pdf",
-        "sha256": "047aef0e3962bd99892cd8a7dddecbf5db3067e4b06e87b8cda77ec2a49ba229"
+        "sha256": "a09bcddb6384715b4f1137f42659e73c107f29e039e2dafa9145ed1976c44c3f"
       },
       {
         "path": "arith-motion/samostoyatelnaya-otvety.pdf",
-        "sha256": "72464779718660237c5ad9b7c3c4d1a728c0023e666630b3e892417244e1759e"
+        "sha256": "ec40a601df17920d1982df0c57329b17d551a94f9410c57ec9aa62cc7705132f"
       },
       {
         "path": "arith-motion/kontrolnaya.pdf",
-        "sha256": "0645650d399958834591d180fb49bc73bae8a83d6ba99c13972d6bb310f2e2d0"
+        "sha256": "13c9e43677f86532e1dbe36723f59609977a2faca4b7da9af3bbd83091de1c8f"
       },
       {
         "path": "arith-motion/kontrolnaya-otvety.pdf",
-        "sha256": "ef32a336e371d751bb4767d1b8c5b015c8fdfa342fd2556a2ef4aba6166620c0"
+        "sha256": "95205027daf5d2423e35fbc5979a6247db47445c4d97b77b08e5aa7311579f54"
       }
     ]
   },
@@ -428,19 +428,19 @@
     "files": [
       {
         "path": "arith-multiply-divide/samostoyatelnaya.pdf",
-        "sha256": "2e8d4269c09cafb4938b7c01e40e909949ea91c892a4e08c10967377949fe654"
+        "sha256": "7722a4a69e102522e1d29ab7763a3f94f9e002c88e29f0975c30a856094b2cb5"
       },
       {
         "path": "arith-multiply-divide/samostoyatelnaya-otvety.pdf",
-        "sha256": "ed59e27209dfaee0d9bf66f2a23e383549d849e41c097f577c4fa852f048d746"
+        "sha256": "fc9845f9e3df055da1ce1b8cf53caaa81a8490bd3a5e57d2b955ebadc26272b9"
       },
       {
         "path": "arith-multiply-divide/kontrolnaya.pdf",
-        "sha256": "9032db25312fe01928fbdaefa962e8469509be613a386d7dd239f6aa9fe5ea5a"
+        "sha256": "077387a92c3e48af72fa33297320a9f5183123b912007a5ca7dfa5d25e498380"
       },
       {
         "path": "arith-multiply-divide/kontrolnaya-otvety.pdf",
-        "sha256": "092bb1d34003c88457fbe7549107b5416591b73e68d39b5ca3e502c63762f9b8"
+        "sha256": "339e37af3c7627c8312d9716a1b13089fbcee60767432cafc5944daac528b0c0"
       }
     ]
   },
@@ -455,19 +455,19 @@
     "files": [
       {
         "path": "arith-numbers/samostoyatelnaya.pdf",
-        "sha256": "eb98e4e60c5e613ece556295c36d3efa7114dae01cc0d93a72c1c644ee293c2e"
+        "sha256": "8f96460d0e6486fc2d4cf0b29250d05110821f199b6457707db70939bf0e4c2e"
       },
       {
         "path": "arith-numbers/samostoyatelnaya-otvety.pdf",
-        "sha256": "3426cbe7bd1dc532c7bba221e7ca81646bff4023a662197adbad1242827f4173"
+        "sha256": "6ef9d1ca4c57dd7b737212f5ea02c34cadd8f89e21c149c374f6e58c705caae9"
       },
       {
         "path": "arith-numbers/kontrolnaya.pdf",
-        "sha256": "ba571c4957107a0f4710316609b80fd6b3fdc85658941b3a034e3a9cf2b91c72"
+        "sha256": "7ba094f0295747b9b03d70e44d83c93470154b3173844b7706fe31d940d639ca"
       },
       {
         "path": "arith-numbers/kontrolnaya-otvety.pdf",
-        "sha256": "01ad55d8baf429c486e17f17585a88e3492e78891555576e3ba5ab768b626246"
+        "sha256": "12597f8b7f9e2a6290d263c9a6907212284893680b409abcd624b2952c85eb19"
       }
     ]
   },
@@ -483,19 +483,19 @@
     "files": [
       {
         "path": "arith-order-powers/samostoyatelnaya.pdf",
-        "sha256": "3526d7752b99ada6724fa8202a2b7a81c20512b6751212285664bbf2c2bc3b6d"
+        "sha256": "62337af5ae453dc8b02251cb669dd9d9ca9111ff378c0975f6af5d939109cb1f"
       },
       {
         "path": "arith-order-powers/samostoyatelnaya-otvety.pdf",
-        "sha256": "125ef6c45fe61d1c92e81edb5718ea4aad07951155fb82d07a8758abd19e12be"
+        "sha256": "5d9290fd5ec53eef9ce3aaba4145200f82020e82f3cb973af1e86ae9fcf47c57"
       },
       {
         "path": "arith-order-powers/kontrolnaya.pdf",
-        "sha256": "8bd6558c2f245c0072a1bc010f6dd62a5cb961ae28446d219e1d70a187d51fcb"
+        "sha256": "3e61a725f458a6a551738a14578b1c5df5283e4d7a4a697b709a05ced473e1c7"
       },
       {
         "path": "arith-order-powers/kontrolnaya-otvety.pdf",
-        "sha256": "32b8f116ae5b208063b5580d09697fb40122636b5dfeeecb906390b0ff4689dd"
+        "sha256": "c9a818183703c883e7bfadc234a37c3bc013e4b5f4e3786fd1626e27b56e6e10"
       }
     ]
   },
@@ -511,19 +511,19 @@
     "files": [
       {
         "path": "arith-prime-factorization/samostoyatelnaya.pdf",
-        "sha256": "4ab4891486ed913f35ca0db7849ca8a73a6ab695723de3f78fa61fd0ebe87a5c"
+        "sha256": "c1374e36114a8887914111ef84bfbf533bdd6d7c0cd83b176c62da6901f53968"
       },
       {
         "path": "arith-prime-factorization/samostoyatelnaya-otvety.pdf",
-        "sha256": "94136ce696a2268b4f34c3bc9bb70b30ecd339464fd58ea5eb2a50aa3c948e07"
+        "sha256": "250ea74f73438fe0d377226770bfc907d6fd3fdc1c95cd281b5c44ed04d81c7a"
       },
       {
         "path": "arith-prime-factorization/kontrolnaya.pdf",
-        "sha256": "bde412cf1d3263a270bf796eee2e14e4c5600f91ff9a8cfaa23e5886d3eada77"
+        "sha256": "7ccfbfc3e9d8d26373d1a7490fe16045d3ee7acb96d94649c7f8e999cffdec93"
       },
       {
         "path": "arith-prime-factorization/kontrolnaya-otvety.pdf",
-        "sha256": "e50aef60d06d895fc82786237399266d55e8898f3a4e1de1aa78c5dfce93312c"
+        "sha256": "7e37320ad73588a094aeb35b1fb49f0532bca6593a89ffd8b110e7bbb6fd14a4"
       }
     ]
   },
@@ -538,19 +538,19 @@
     "files": [
       {
         "path": "arith-rectangle-area/samostoyatelnaya.pdf",
-        "sha256": "5aa37f999add61b8991a87a8e5ea87a85645816ddef008147421bd4e0eaec466"
+        "sha256": "8d4f681dc3b92142d18e9a3feee76386e23009a97bdd996770246d2f2dd8a3ba"
       },
       {
         "path": "arith-rectangle-area/samostoyatelnaya-otvety.pdf",
-        "sha256": "4ce7e435108a8d64d23ea89c8828ad2d973124a11c80dccd8f52082255ee7263"
+        "sha256": "ef090fd2da284775cf772aa810256fb3592757a9dc4f8e3d69092a9beb7fddd2"
       },
       {
         "path": "arith-rectangle-area/kontrolnaya.pdf",
-        "sha256": "4ea4b17af75e7742e65c68a5fddd3f28537c30f8889544543d70e99b52ada3ba"
+        "sha256": "a47134f4c10729ff11710e381f10ace8c580a48e5c58533460fc92379e38ab46"
       },
       {
         "path": "arith-rectangle-area/kontrolnaya-otvety.pdf",
-        "sha256": "a9c104988d706573f5d0f30b10a194336d15332305998abb3f6690db8fce3bd8"
+        "sha256": "177412a51db01356aea2e60027a6fdeac5bc5e2423fdfee91bee7ceadf065ea6"
       }
     ]
   },
@@ -565,19 +565,19 @@
     "files": [
       {
         "path": "arith-scales-line/samostoyatelnaya.pdf",
-        "sha256": "f7fdf67e3c1715fb94a7d0385145e1ecf8549d11f054de372cecb654f87281c7"
+        "sha256": "676a97cafadaf95376873061167760316445119f33929291d5be09dc3db77bae"
       },
       {
         "path": "arith-scales-line/samostoyatelnaya-otvety.pdf",
-        "sha256": "eab82ed5a90b93316672cda2cc987235d4be7b5ba3a74aecb77596d530da2bda"
+        "sha256": "87222038687145080faedb655f8f6e09c0e94f4a002055a2a9f38842c5dd5274"
       },
       {
         "path": "arith-scales-line/kontrolnaya.pdf",
-        "sha256": "40f2bff4163ec4f9aa02e7040c4e78caa52d018fbc3fe29bd7ed1f75b4f197d3"
+        "sha256": "c313698071dbd3984545bcbd161f4fa5f94545a2245716a21883fa9882fe3426"
       },
       {
         "path": "arith-scales-line/kontrolnaya-otvety.pdf",
-        "sha256": "4e99106b75ebd03e05d35dd7d7945b62ac6e637590dc5845328aea6eb12c25e7"
+        "sha256": "76b75e15458002715149bbf4c6d525db6569c15bb678c7b302af2770fe4d6a9f"
       }
     ]
   },
@@ -592,19 +592,19 @@
     "files": [
       {
         "path": "arith-segments-length/samostoyatelnaya.pdf",
-        "sha256": "35ab8b23c97ca6efca54e0e2d5b2764548616c6af162e3753dda1b46b570e5be"
+        "sha256": "329e9772daa51fa419b5b6bba0fd917d012f4365b2cb1e02d3761dc17027889c"
       },
       {
         "path": "arith-segments-length/samostoyatelnaya-otvety.pdf",
-        "sha256": "f6d1c778354cd11e2cf4d8d643eb771b704a1ac4ed3bd29b2db4a0e020a621e4"
+        "sha256": "72d4448e46495dad4cb2668ed292d41dafa81bda6bf8ca410b1b802404b919e4"
       },
       {
         "path": "arith-segments-length/kontrolnaya.pdf",
-        "sha256": "980f0208321c8964463c47cd6c2e74eeb3f11447623f77daa94fba2262bb067f"
+        "sha256": "9e802a00d93de8c934dcc3179451956642eab703d204a7000c92cc6f7b224057"
       },
       {
         "path": "arith-segments-length/kontrolnaya-otvety.pdf",
-        "sha256": "86145f44763e84ebf1d3a924a51fd1c1dc514250c9c64f2b65027ed3bd9b167a"
+        "sha256": "0ad8ef2a27430c84987ab54367629a5dbc3260ce360c8f53ead92906b2472080"
       }
     ]
   },
@@ -620,19 +620,19 @@
     "files": [
       {
         "path": "arith-statements-negation/samostoyatelnaya.pdf",
-        "sha256": "cda22bb6eb8d8844a2df395b2ecafbaa2ae3857b51db8e50559f3cc4ac41b76e"
+        "sha256": "23cf332a68ddf8dba48c54a0953700cb4ec939eccc97816013b9fd3fc676e415"
       },
       {
         "path": "arith-statements-negation/samostoyatelnaya-otvety.pdf",
-        "sha256": "ed13cf590b36fe86fcbf01e02e5ab11e552162eccfe24a3525d9e4eb6a96de19"
+        "sha256": "209c942d3a525685015b80c8175d419237c0cb0ed02a432deca7a5432a9c55e6"
       },
       {
         "path": "arith-statements-negation/kontrolnaya.pdf",
-        "sha256": "025a564efadc067a6cda746b41f90a439e54616ba07649a8084133e77a7010c6"
+        "sha256": "9a297a41b6589a390a6a01503bbe80098a234c9ff8a72387b6139f52bf59d83c"
       },
       {
         "path": "arith-statements-negation/kontrolnaya-otvety.pdf",
-        "sha256": "265f9a61977205d2074d7d07b9e80272b9a1fd89539fd815b14de993f27bfd82"
+        "sha256": "552ef04a6ab8d4a1efbbd23f778680657aa17fee569d456aefa1ac6eadd06df7"
       }
     ]
   },
@@ -647,19 +647,19 @@
     "files": [
       {
         "path": "arith-tables-diagrams/samostoyatelnaya.pdf",
-        "sha256": "f3f43ca3233d9eb526fe6f4f917cf07a1030ce00255e12363b8f2d03e8e43914"
+        "sha256": "6d62d649379071df40fe0873047f0d5eb58575934402b0a1588e93670453dada"
       },
       {
         "path": "arith-tables-diagrams/samostoyatelnaya-otvety.pdf",
-        "sha256": "c4003692a792a3cb63b4ec5ab5fadd6fb038dfd69646fbb065b0790c534ae452"
+        "sha256": "1a21ca6503427a61a23e07e8813f1323c31593f455a5aa706dddb9149cd5856f"
       },
       {
         "path": "arith-tables-diagrams/kontrolnaya.pdf",
-        "sha256": "79d4e431b23ec5205d17deef0c59675d5abc7aca74a745d7a9fa1c67d9095a98"
+        "sha256": "65ce7bd37e8121d046a028d0439049bc003962c4c0d2a03ebe65ce92d79410f0"
       },
       {
         "path": "arith-tables-diagrams/kontrolnaya-otvety.pdf",
-        "sha256": "6fc7216cbf4bea000812d03861d1bfb596c55e390eb918738c1860bcea578b5f"
+        "sha256": "7dce4a10006031ad8fd89fe9b6f6e15ad93c0222b5c2a787b88612f75c84e562"
       }
     ]
   },
@@ -674,19 +674,19 @@
     "files": [
       {
         "path": "arith-trial-enumeration/samostoyatelnaya.pdf",
-        "sha256": "ced430f53381bc36ee8133b4eabbcc0040509dd69da4377331218e3f9bff561e"
+        "sha256": "78b4e332bdc94bbfecf20ce1c887f62c7e8c29378bf4b156976af6219c5f2bc1"
       },
       {
         "path": "arith-trial-enumeration/samostoyatelnaya-otvety.pdf",
-        "sha256": "84fc319f7fe380c280b67532658cbb5ae2a459719f01df0f4339dc4c6a4af78e"
+        "sha256": "1d13abbfd27be98b017d9291125412b03ce0e6ca4157ed0954e24d3023e55b5c"
       },
       {
         "path": "arith-trial-enumeration/kontrolnaya.pdf",
-        "sha256": "f9e0360c7edbcdfdde66bd41d06fb74716588aae3592bff3d120c96b16e8bfc2"
+        "sha256": "20beae6fd4957e689d30c64bde8015456719076578f75acc235549cfb99c911b"
       },
       {
         "path": "arith-trial-enumeration/kontrolnaya-otvety.pdf",
-        "sha256": "1caf5c25bb90984122851f53fc0d1a9d165ba281ee758ae3cef137d85e2ea800"
+        "sha256": "2c695953413df85ad5d18b9efb5848012b34000ba2b9dd3e1ccab466a9f889ae"
       }
     ]
   },
@@ -701,19 +701,19 @@
     "files": [
       {
         "path": "arith-volume/samostoyatelnaya.pdf",
-        "sha256": "be80a47b598dbbc2079b4a59fe649a30e5782cb52b78c1415bdefe4227f60755"
+        "sha256": "ffeb88dc3f241d3c542b60cc7006132bb60892e1eb3e965a782b69c3a35d47e9"
       },
       {
         "path": "arith-volume/samostoyatelnaya-otvety.pdf",
-        "sha256": "9439322bd9e905ed9012f2fdfc0837a0fa8066628e282f07c0bc3c89e2660409"
+        "sha256": "45ae13c81b30b6a41913eceeec5bceef271c1987adde1e4b03bfeaecd1f9129d"
       },
       {
         "path": "arith-volume/kontrolnaya.pdf",
-        "sha256": "6483b1f1a2ce28bb535e6da92424c37e4e5cd804e4ee24d619c144b0bf110175"
+        "sha256": "0b49521b6922f107c1d41481662eefc57449f7f5976a1fd4ffbdbb9dab7e5e4d"
       },
       {
         "path": "arith-volume/kontrolnaya-otvety.pdf",
-        "sha256": "9dfd3f9dcb35fcde2ccee2da87048a73e13635ad9d2e387c6fd0f651dde4a9a8"
+        "sha256": "15d4253d43d6b1d6f965da206ddeea22f4eac375fd1bb0e75276750ed10a0e41"
       }
     ]
   },
@@ -728,19 +728,19 @@
     "files": [
       {
         "path": "arith-brackets-like-terms/samostoyatelnaya.pdf",
-        "sha256": "94e8e40be1b560b64577c85e7117745a9f294c09ba3018996a40ad3db1ea8772"
+        "sha256": "94f5af001af8ee4dde649898f46b5a29efc8e86d8938f96b1316b8eaadc1bf99"
       },
       {
         "path": "arith-brackets-like-terms/samostoyatelnaya-otvety.pdf",
-        "sha256": "eb1827346a1bf753ce781aa3a2e0c2f0331a184dab83edc27218a15bcaf88540"
+        "sha256": "b88eab9801052804fdb2f7f84e352e7ee20c9d584143f018620862779643d2a4"
       },
       {
         "path": "arith-brackets-like-terms/kontrolnaya.pdf",
-        "sha256": "7f70169d36d48780f8473b001675ae5178c360df2b0b8343eccbe2580ba96710"
+        "sha256": "2ccfa06903146856587668ea21d3c69470efe8b324a3c92bb9fbcb8142056f5e"
       },
       {
         "path": "arith-brackets-like-terms/kontrolnaya-otvety.pdf",
-        "sha256": "8eb38b8d332492a36918f51822d105a4d309f9358deb253d23e72204a775bbad"
+        "sha256": "aa971f444dc9f983a6100bdce9bd60f42f8c842100810f3d334038eefe55e176"
       }
     ]
   },
@@ -755,19 +755,19 @@
     "files": [
       {
         "path": "arith-circle/samostoyatelnaya.pdf",
-        "sha256": "e775ea172f515daad9697e11661d264439db5d5998daa38061af472447b0d5b9"
+        "sha256": "12d8c638bfa86ea38a9b37b664cf35ae8e937d41322ddf61cb295d90aa61ade9"
       },
       {
         "path": "arith-circle/samostoyatelnaya-otvety.pdf",
-        "sha256": "1712680ceadbd9e153a8f94d365609a307f2d736b19b32771a84f5e5a2e9fd87"
+        "sha256": "4467b7519a72a88be107e6b8e84b25823e222ca8e04c31d162d58d975ca655b1"
       },
       {
         "path": "arith-circle/kontrolnaya.pdf",
-        "sha256": "6d32b09552adcfcec0ee28cd338f4e3583b5f4164c89bc5b78d173f7ac2a4d82"
+        "sha256": "4c14fbcd3760f83dc759f493fa66ef016e1a63db7c12173cac3e50bbd6fbd496"
       },
       {
         "path": "arith-circle/kontrolnaya-otvety.pdf",
-        "sha256": "7b610d051ee2caca55160b2b843dce60c3b94297514af5953705f15f9a0c8e52"
+        "sha256": "faf39576d07ef7da74c2f40afdd70c0a18f5a0f54edb6ce80e25c32cc2972853"
       }
     ]
   },
@@ -782,19 +782,19 @@
     "files": [
       {
         "path": "arith-complex-fractions/samostoyatelnaya.pdf",
-        "sha256": "b072e4020c9adbff4e997697d557792d7d1aa094e6fd635a3bfad8a712e52949"
+        "sha256": "1dbfdde4090a9cffe43eadcffdb1a9530c87626ea3a886af73fcb832956b11be"
       },
       {
         "path": "arith-complex-fractions/samostoyatelnaya-otvety.pdf",
-        "sha256": "f0df8ad7e899f0be36512c5cfadba6b9323fc4f641d27001c822a26c9c93e84b"
+        "sha256": "463d7eca722e3174218000fd68b93a7c6ee9b9c714f76372ebd93b903dbda216"
       },
       {
         "path": "arith-complex-fractions/kontrolnaya.pdf",
-        "sha256": "298d116a7a43a137def23affa6b23b5c57a1d8c963fd4558134db8db8eba0f0c"
+        "sha256": "7001bb0e56d175cbde8ac2e6f289e5b5c1fdc79bd6a432614852b8a8ba0207cd"
       },
       {
         "path": "arith-complex-fractions/kontrolnaya-otvety.pdf",
-        "sha256": "72e268d4622e88b279c229909defbb9c9a41e5d9f0cfb3001d310e99f046596b"
+        "sha256": "cf6bf1f8f085a4f7c1fb5ed5a66df691763f7112c880f992af6e467f715e814f"
       }
     ]
   },
@@ -809,19 +809,19 @@
     "files": [
       {
         "path": "arith-coordinates-plane/samostoyatelnaya.pdf",
-        "sha256": "419fffd60117c795db0b68e0b1e6884d1078a11e26f109e23b1269b476d5599d"
+        "sha256": "9e93340f45dc5f3e308411d20403cf4170b943305b5157a64f72e0bf255f2f7c"
       },
       {
         "path": "arith-coordinates-plane/samostoyatelnaya-otvety.pdf",
-        "sha256": "a9eff428e0b9f10950fd3f42df661d099a47cf1caca2304873b1577cfa919474"
+        "sha256": "7d1763521c6bf0f787349fe0d2e2845605493d57840c5d57a75b2cc2693e548a"
       },
       {
         "path": "arith-coordinates-plane/kontrolnaya.pdf",
-        "sha256": "aae45926d79eff7039f12ac987a47f108b72c42eec3aa88efa39a9b38f08efc3"
+        "sha256": "5fdd8ce0a35eb8e0dac4f883fbd504895fc1efa426394306dbcf6a4c0b79352b"
       },
       {
         "path": "arith-coordinates-plane/kontrolnaya-otvety.pdf",
-        "sha256": "a94f44a293d05afe0b0abac1dd166bf7317c4064c64f56ea02c554c51e31d083"
+        "sha256": "2fb9fe9feff0b5df2c1422bc13bcc9cb34dcb25c9baa004ceb298ce054250821"
       }
     ]
   },
@@ -836,19 +836,19 @@
     "files": [
       {
         "path": "arith-equations6/samostoyatelnaya.pdf",
-        "sha256": "95d5cfbaf8d86bdff5e65db59036eb19564e5fe70d7f4b659d29f399df350931"
+        "sha256": "3ec9d5947024dbb084e59c36bd04656c221538aee70598cecdba05e85b68bc54"
       },
       {
         "path": "arith-equations6/samostoyatelnaya-otvety.pdf",
-        "sha256": "d88705b84007b4f2bc000ea71b0782dd4863b6d0bce739daad4d0d9178b9aac6"
+        "sha256": "acd554f3b1c6f4032daec688832ff047992935f03546ef32c7fd68ba5e4bbc8b"
       },
       {
         "path": "arith-equations6/kontrolnaya.pdf",
-        "sha256": "16e4f3d847ec64b0ee322d599d3209c23dbb5f759d985396b7a9af3f464e7300"
+        "sha256": "a751805508b0a7b265ec9bd3ee5a6aab1ebd92b94ae731c77c87d37da7072b11"
       },
       {
         "path": "arith-equations6/kontrolnaya-otvety.pdf",
-        "sha256": "e619cbdae0556b47a6a7af3e1adc91b83e12c8e4c7030e73ab2654003fc52caa"
+        "sha256": "b60ad83870db32030b51045fde42e0ecae1b7b8b71722991cc85925a81dfaf66"
       }
     ]
   },
@@ -864,19 +864,19 @@
     "files": [
       {
         "path": "arith-mean/samostoyatelnaya.pdf",
-        "sha256": "a21c92ab495b9658d15bd422d355eb3835646b5894c601d715eef928616a0311"
+        "sha256": "260a49709e9301f881438ca9548fd693f6552cd65fffb91a00e6cec572b2a955"
       },
       {
         "path": "arith-mean/samostoyatelnaya-otvety.pdf",
-        "sha256": "cb518ffe4036e832fc6a2f1028272058d8a084a33750eb8dd41391e8323987e9"
+        "sha256": "cafcab5671ce34d79527e52f54d531b47afc3d5eacb7a2c19e058a1f82ee92dc"
       },
       {
         "path": "arith-mean/kontrolnaya.pdf",
-        "sha256": "97965aa916e552456f7a6daf8f12209b9193d175af0108938667428315ce8a4b"
+        "sha256": "70d67d5988064d69dbd8968831455999455bdc728e0dedb8493be76b9f8ebcc9"
       },
       {
         "path": "arith-mean/kontrolnaya-otvety.pdf",
-        "sha256": "991959ed7cb9dc585cb7da769b03621746605d33abca149cdc0e8d6ceab1a893"
+        "sha256": "3a9fe7a1f27dd337b59960a76a797a7f6eb8adb0198fa12ccdb28594b573d18f"
       }
     ]
   },
@@ -891,19 +891,19 @@
     "files": [
       {
         "path": "arith-mixed-fractions/samostoyatelnaya.pdf",
-        "sha256": "2775e110dea03ef99c121e508ca57fbf4a9b689cd091dc1484b734aed761fd40"
+        "sha256": "5ab87500cf9fa4b9007e2c11df1b1fa1200fe5df1810ce64cd180e77dc4f4364"
       },
       {
         "path": "arith-mixed-fractions/samostoyatelnaya-otvety.pdf",
-        "sha256": "d71ec5c453d8d9eccdb4a639bb1a36069d9c1c771be1e70ca0070935c2a05a60"
+        "sha256": "bfad743d25195642d5297dc45aaa8ed68ed7e725667692fe65be1012d3f1e75c"
       },
       {
         "path": "arith-mixed-fractions/kontrolnaya.pdf",
-        "sha256": "b8754d3827e5c51cf0fb61744ad0362ef99511bdd9ce9ffaec0e48af4864e33d"
+        "sha256": "fb75998056777d3c95d8eb1478bed1b75c7188b7c47494d46a391cc76c14db69"
       },
       {
         "path": "arith-mixed-fractions/kontrolnaya-otvety.pdf",
-        "sha256": "ce8fe310c51e7e87dd4a731458a85d255c92dd9c143de98eb374627af041f3ae"
+        "sha256": "56a7bfbae0048962160f966f001d442326a3363c7b0a51765a36bdf79d7595b2"
       }
     ]
   },
@@ -919,19 +919,19 @@
     "files": [
       {
         "path": "arith-percent/samostoyatelnaya.pdf",
-        "sha256": "63a1d4fe8489184af4af33d22246ceca22593aae10e800c2c3ce4b2378651131"
+        "sha256": "4fdf8d1a9fa0f7eeed8470497eaeffc40d7b66837adb58ca595a9001b246179d"
       },
       {
         "path": "arith-percent/samostoyatelnaya-otvety.pdf",
-        "sha256": "1283f263c20b0bd9c8d2606093613dbf730742b8866cccef42f1c5d527dfa2b5"
+        "sha256": "a810f78565c38608de301746f287af4c302d2433b1dc29961ec853e7d3c95cfa"
       },
       {
         "path": "arith-percent/kontrolnaya.pdf",
-        "sha256": "63618f76a9d5203b363a739c8754f8bfce484a4a986635c2635df34994c39b25"
+        "sha256": "48b0323bfb65741866bf7eabf6cee81b92efba757db4e0b25b4ad7cdbef81656"
       },
       {
         "path": "arith-percent/kontrolnaya-otvety.pdf",
-        "sha256": "bdde065fff2aa9af031f9f757248406f1e1894c831981e2b629df7627b434894"
+        "sha256": "89d6b6926e786e11339038cd261f8c6ca7d62e7bd5bda47f285c5d817496bd5c"
       }
     ]
   },
@@ -946,19 +946,19 @@
     "files": [
       {
         "path": "arith-percent-growth/samostoyatelnaya.pdf",
-        "sha256": "c1bb630bcb40f922dd71ed82a6eb443d82b0c76b9280809a1e73f83ed1a9f812"
+        "sha256": "c6c7d44f3441873f6469a68e491ae4cf0d9d1a73d69f5bc6db3d7eefa49a2ab5"
       },
       {
         "path": "arith-percent-growth/samostoyatelnaya-otvety.pdf",
-        "sha256": "8afa9f13cdd5b1dda124ec3c946c4b27344d7aee4470496c644f7fb5d5b7896e"
+        "sha256": "a555f687e334ae6dfbdc5acdae11cd9a3caf0d27dceb8895b6f2d9a0dcb4b558"
       },
       {
         "path": "arith-percent-growth/kontrolnaya.pdf",
-        "sha256": "1ff2951a262b2fe5c7572f497587bd9c3ac925e97a8792a17dcc8247cbbd76ba"
+        "sha256": "e9121f76d30dd39455fb2875100b1f71ec805a81aec5e00506ea9f5fab4a6242"
       },
       {
         "path": "arith-percent-growth/kontrolnaya-otvety.pdf",
-        "sha256": "e0d05ff99f29ce45aa6a0d9706e85c3184ccb799e8d264f8a4abf6904b12d944"
+        "sha256": "3abc2caa4ebf7dc941ff779f899c9f058af8ab71ed358a95d4ff04188cfe2436"
       }
     ]
   },
@@ -973,19 +973,19 @@
     "files": [
       {
         "path": "arith-pie-diagrams/samostoyatelnaya.pdf",
-        "sha256": "815b63052937f4e50027318dfce4f86bf998254326a3d957de38e63107645ff8"
+        "sha256": "6ea97b98d9f0ab966452e6b4b855e06d248ccb388109c203d2a31540c5f326b4"
       },
       {
         "path": "arith-pie-diagrams/samostoyatelnaya-otvety.pdf",
-        "sha256": "151f7c0755bc1b2c188d9f1d488861383335e8f1237f10b6f626c6cc9df6ab30"
+        "sha256": "77c9d60bb8c1aa7014ce75daf784dc8b192a0d7bc59936e825bd0f1504fb989f"
       },
       {
         "path": "arith-pie-diagrams/kontrolnaya.pdf",
-        "sha256": "dba57e0deff8262b10d4163ea5f75bc8a1c7b7afaf95516caccb3727f918d107"
+        "sha256": "d082c88b95a4e8ecb4655e8112ffd7f9f51abaac9f3ad03d53ce4f36f4c853c2"
       },
       {
         "path": "arith-pie-diagrams/kontrolnaya-otvety.pdf",
-        "sha256": "a85980eba309ed37031a069354ee09b473d973e52e03157f682b20fe609b58ca"
+        "sha256": "c66f426f5533af2ca56267d1c887059238ff53f79ea6e47e003eba51c9155080"
       }
     ]
   },
@@ -1000,19 +1000,19 @@
     "files": [
       {
         "path": "arith-ratio-proportion/samostoyatelnaya.pdf",
-        "sha256": "79f2635f749f45d0ec819626b9dca59b0668ef2cc3807aa1960511798e09ed7a"
+        "sha256": "2094d72e9421627c3703390e578cbf977dbb28d0bac6a957e3bca1a9fadcf1fa"
       },
       {
         "path": "arith-ratio-proportion/samostoyatelnaya-otvety.pdf",
-        "sha256": "65535753778c3e438a856bc44cd0a7b9e8dd93f7b12ebd576fd8cefc412bb28a"
+        "sha256": "0b88ba44b31007a7fdc5af553e92f9bbaea80d87f8a384239d8015f88bac672d"
       },
       {
         "path": "arith-ratio-proportion/kontrolnaya.pdf",
-        "sha256": "1ee1b8a8f7e2bc4f7e513937e0300adec1d033628c23de91f6f674c3399c96a7"
+        "sha256": "6b6e05593c1b2b2a6d2623a3e2877f0f3ea7fbf17dff2c85e3b54142b5ba02e4"
       },
       {
         "path": "arith-ratio-proportion/kontrolnaya-otvety.pdf",
-        "sha256": "417befe37ae9f6a605215ab015f7a2e7d0b790375d381f98338621ea43ce3ec0"
+        "sha256": "9c6899a93be167f2a40c91917e687dd23f3c42dc6c471013c412cd97e9bb0158"
       }
     ]
   },
@@ -1027,19 +1027,19 @@
     "files": [
       {
         "path": "arith-river/samostoyatelnaya.pdf",
-        "sha256": "d00550bf036ae53049ce291af842913c4b09b7e04670e618733535abf14729e0"
+        "sha256": "62fc1cbd1844eb3b6e480ea43a05a93f6bd54a2038172c3449df9d712d78eedd"
       },
       {
         "path": "arith-river/samostoyatelnaya-otvety.pdf",
-        "sha256": "ab49f9c4539e56ac679c6a1d8332ec26f66d6b8a078db198bc7f20a72ea32c07"
+        "sha256": "b5e321791fa624f08fc544f27b4e17dc817032bc2d193ff76f24e70932348daf"
       },
       {
         "path": "arith-river/kontrolnaya.pdf",
-        "sha256": "071b04765305f0c643e7942e532a5a954efb644c7b1f0067ffef7771a2cdecfd"
+        "sha256": "5483deb3f8afbe2074a04718a06f253b5e25ba6cc31c73ba0d5823cc8480cf6f"
       },
       {
         "path": "arith-river/kontrolnaya-otvety.pdf",
-        "sha256": "d6b16c6c8b6fc935c6301c2b8f5ee75ca2a140677db225573a8626ea7e887881"
+        "sha256": "45eacf05e6e6e47a948aa7c912f830040974e363071b06d102b3946bb8d7c9fb"
       }
     ]
   },
@@ -1054,19 +1054,19 @@
     "files": [
       {
         "path": "arith-scale/samostoyatelnaya.pdf",
-        "sha256": "559e0d57dee0a97c694dbe425354493195ab7ed9285cbb964c2283c83ce75321"
+        "sha256": "63bceaeb051982e0d9a553948cb3b94db68dcd9d4147954d0ed3bc0262b1686f"
       },
       {
         "path": "arith-scale/samostoyatelnaya-otvety.pdf",
-        "sha256": "46fd6646511f6dcc85b6425e8651a7f40015a62fc55a8c9e3899b7775d9f616d"
+        "sha256": "be595ed613fa4744d0fde372c2d5e6992174c00a38cbdc2d91137e710d63955e"
       },
       {
         "path": "arith-scale/kontrolnaya.pdf",
-        "sha256": "8c242588ace54b7633052b2b37c510a66c9a966f9e832665996471711b1f1ccd"
+        "sha256": "b0471363ca65c8df7a51c50055efdebf71b39c34b4a3c0faf95980f8b01c13ab"
       },
       {
         "path": "arith-scale/kontrolnaya-otvety.pdf",
-        "sha256": "632ca2d30b0647f282453e4df55aebb6511e8fa12e0691c4ea8206217cf2872d"
+        "sha256": "ce55b1f286b5e567d6bc2dac4d7f956b313cbebde0fcf155664403817365f1e4"
       }
     ]
   },
@@ -1081,19 +1081,19 @@
     "files": [
       {
         "path": "arith-sets/samostoyatelnaya.pdf",
-        "sha256": "a7b5f4abef7050888bcbef49bdce7adbcbd26f5725018fac8841e863f9e920f0"
+        "sha256": "dca71a00c7d66259840bc2c53c95530967b336121383215dd65df0c081ee80e0"
       },
       {
         "path": "arith-sets/samostoyatelnaya-otvety.pdf",
-        "sha256": "607851f6ab9e0aeb67b76b51eca5b96d5495a9cba785a521abecb58bd2e44da0"
+        "sha256": "eaea6d8da9eefb1faba6ee3ad284175366314bbee3738c5787df8c1f2ce6917a"
       },
       {
         "path": "arith-sets/kontrolnaya.pdf",
-        "sha256": "e454e2e165a029482629abb80b9da3d67743715f8099c2a03ecb766cd26bcc3c"
+        "sha256": "d953e2283a853deda2c81354ca86a7d965da31683b48c989617485cc149b6c4c"
       },
       {
         "path": "arith-sets/kontrolnaya-otvety.pdf",
-        "sha256": "6c7986cadc8e069e1432fb8c4b7dca9745de71cc0d516e3005e4b916bc07ad6a"
+        "sha256": "e2cbb2127027d0daf8b0c9219b5daf625a13378261926b9329ce1a284e65157b"
       }
     ]
   },
@@ -1108,19 +1108,19 @@
     "files": [
       {
         "path": "arith-signed-add-subtract/samostoyatelnaya.pdf",
-        "sha256": "2d8b6ea582fea9015c51fc1a96ad481b5f6a91656be540b3b3d0f13890b368b4"
+        "sha256": "38739f8cccd913c569c4802afe0f6df2ce0453e5333b52c6b38e4a8d65bed0d7"
       },
       {
         "path": "arith-signed-add-subtract/samostoyatelnaya-otvety.pdf",
-        "sha256": "17070e2bff1c888dc41efd18c8dd7cb7e72867402695bbd113dd15d8433e61de"
+        "sha256": "dbd9eaefee34174c351ca8e59acc6175b53dca97235396b3f6bfb02dd848b6df"
       },
       {
         "path": "arith-signed-add-subtract/kontrolnaya.pdf",
-        "sha256": "16888f1de7b707abcd33a243bdc5397bda1f445eb6c301472cd3ec85bb2a57f0"
+        "sha256": "468ff0ac590b811b7487a68e5700bde00d7eb440633be3e3a6ff09bb85ed6a77"
       },
       {
         "path": "arith-signed-add-subtract/kontrolnaya-otvety.pdf",
-        "sha256": "10aacd277a7b1f898318712322f262a4ae5e9385bb5ba72d82b969885e2fbcd7"
+        "sha256": "ff3ad9e11ecd37ab563cd5540b83ead5983f6be19c4bc4e4c68281313f657864"
       }
     ]
   },
@@ -1135,19 +1135,19 @@
     "files": [
       {
         "path": "arith-signed-multiply-divide/samostoyatelnaya.pdf",
-        "sha256": "274230b3a2bb2c8a42326cd4095f605d727899c9042c2b8a74bfe1eaf1e487ee"
+        "sha256": "8b76c69ab505b11c2308c4497746edab320dbd5e39fdc669173fda8af2de6453"
       },
       {
         "path": "arith-signed-multiply-divide/samostoyatelnaya-otvety.pdf",
-        "sha256": "ae202602536dad80cb00825e5a5705eb22f27a56773f933f3707883e20d0f2ca"
+        "sha256": "cf32046624173458e4eb620d4b426249654e37808992730d36e24a0c299f5f1a"
       },
       {
         "path": "arith-signed-multiply-divide/kontrolnaya.pdf",
-        "sha256": "45404a4bdd2bd92caab608b0d1855c0e429e9bd8cab69f100a99b625af714187"
+        "sha256": "d37579adf11ac10a1b1e22a338f18d43c1b179eb6fda4f97164648c5c311666d"
       },
       {
         "path": "arith-signed-multiply-divide/kontrolnaya-otvety.pdf",
-        "sha256": "b3c315ca98570eafafbfd556ba65e65c340ee5f77d823fc00d18fe37c490862a"
+        "sha256": "0fe763469dd98c0a6ad67f9ff77334234cd5ed73ca3f03919443b68138ac4964"
       }
     ]
   },
@@ -1162,19 +1162,19 @@
     "files": [
       {
         "path": "arith-signed-numbers/samostoyatelnaya.pdf",
-        "sha256": "1e62e3fc15c8a046881d75a13413efac1343fae1388996df8cb341d1649485ce"
+        "sha256": "55b3ccbc73120a98c774d97967197cd627b9bb0721c8dff5a93dcc424f5a946b"
       },
       {
         "path": "arith-signed-numbers/samostoyatelnaya-otvety.pdf",
-        "sha256": "4bf07391e90e7f839d8848a6e2ab6b7c8d65315ac63cc9b161d1658156b41f5e"
+        "sha256": "632bccf2cbcd4b69ab04d9905a63d320a8400be7c57b5301aed23292e387ba28"
       },
       {
         "path": "arith-signed-numbers/kontrolnaya.pdf",
-        "sha256": "77871019844ab511e186788329f6c9a6e746bc4e90ae8d4192d6eaffd0b413f4"
+        "sha256": "b65051e5a3f986f5377b68c5c1d0196537ad2101d9b7bec8f7578b700fd79710"
       },
       {
         "path": "arith-signed-numbers/kontrolnaya-otvety.pdf",
-        "sha256": "429c7b56048fcd820bf28b845ff53a904526233d65ea8581de3339ff6c6d5535"
+        "sha256": "78d549bf6a695e3e58b737da79deafbe5df14b7a3bb00d2fc37b71092c0a41fc"
       }
     ]
   },
@@ -1189,19 +1189,19 @@
     "files": [
       {
         "path": "arith-triangle-types/samostoyatelnaya.pdf",
-        "sha256": "83829ecd1fbd7781274fee62039e0065983c92545e7cdcd944be53ce8290285d"
+        "sha256": "637c800bf73e12e3c7fb9ec5bfc93d93a88ff7092f0b741330a0dad757aa0fde"
       },
       {
         "path": "arith-triangle-types/samostoyatelnaya-otvety.pdf",
-        "sha256": "8ce9f8188eb13b1852cfadab3306287761a2ac648781e52452c0ed2652459be4"
+        "sha256": "04b6e2de0faff8f4fcd1908a7329c9f2f02d9501464c47d473371f727064097f"
       },
       {
         "path": "arith-triangle-types/kontrolnaya.pdf",
-        "sha256": "bcddb56eb86367534d197893c5aeacf18de2ba955a13d4b9d07ae08e61e7cd65"
+        "sha256": "7d14845a56d206844f1e6ce353e9dd3d54313a203dc29be5563abd69d7039973"
       },
       {
         "path": "arith-triangle-types/kontrolnaya-otvety.pdf",
-        "sha256": "3a05d83d0b1baf4533b822f660f0471db25d1703f1b9b879de9be0ad39fce820"
+        "sha256": "40c94917d26fe8674f1e62dd753a5edd3ed5d5cb0333734d10369bfbf5bfb4fa"
       }
     ]
   },
@@ -1216,19 +1216,19 @@
     "files": [
       {
         "path": "arith-variables-quantifiers/samostoyatelnaya.pdf",
-        "sha256": "0ddf420abeef79373332ce7a1d2a0359988e729862e95df1e19e94fd7e0aa8da"
+        "sha256": "909c5ce0273331e6926731123159b4051e1eda72f16eac4309d8cc20f93c63f3"
       },
       {
         "path": "arith-variables-quantifiers/samostoyatelnaya-otvety.pdf",
-        "sha256": "d60ace1d3c1370578e7eaf5791807245fc19d44e041c40ce816af829aa7f5e5c"
+        "sha256": "9fb9cff91ae00ef54f66007676e948de1989eb2ded85b87476788dd33fa02584"
       },
       {
         "path": "arith-variables-quantifiers/kontrolnaya.pdf",
-        "sha256": "53c8247c156b7db365adc2e751ec861bc2f99d88debaf059e344f5908d9eacf6"
+        "sha256": "7b2befc41591f5f5ce6af86e7961745ec9b3629df48772588306c1f892b8d197"
       },
       {
         "path": "arith-variables-quantifiers/kontrolnaya-otvety.pdf",
-        "sha256": "7c8fc7ea89853c5f10ac597a8c68f1734be88eabea0f234b180d4e59885f4247"
+        "sha256": "18720f8f3f08770f222eee233f26e0c9cba98b7a24e43a0307eec1feb799c244"
       }
     ]
   },
@@ -1249,19 +1249,19 @@
     "files": [
       {
         "path": "alg-cube-formulas/samostoyatelnaya.pdf",
-        "sha256": "7435c4c83e3b6b2196f5c4155140ee4552ce0cbbbaa64167fcbbcf52dc15988f"
+        "sha256": "a8578916d5ab239fe106dc110153d35a9381a65c5defe452fe4b62c6aec8bb84"
       },
       {
         "path": "alg-cube-formulas/samostoyatelnaya-otvety.pdf",
-        "sha256": "a5baa02059d583c52e36f51c992b7743dfb5a2bc1b8e3afb441cd9d297d80432"
+        "sha256": "ac6bd4633813524005c97b5e59c9779e0b15b94e4d2091db18e36265842d6524"
       },
       {
         "path": "alg-cube-formulas/kontrolnaya.pdf",
-        "sha256": "2e6b0a37c54d614fa6fcaf46dfe22554521dc2c1adeccc4bd0e709c5bb091ed3"
+        "sha256": "2d4506fbb8382f488c5d2b79b7f9235113f2c951c0382145d9af54d7e0cee86d"
       },
       {
         "path": "alg-cube-formulas/kontrolnaya-otvety.pdf",
-        "sha256": "3e7159f6c7588be172d86c19cb80933a4406edd1d048f09f143d91e481757c78"
+        "sha256": "a78119e9068df85af2d806a6f5d1aed97ed7f38b69360d61159d7060bb2ab1d5"
       }
     ]
   },
@@ -1290,19 +1290,19 @@
     "files": [
       {
         "path": "alg-factoring/samostoyatelnaya.pdf",
-        "sha256": "1d6a3fd64da119bbcc5e3c1c1f5fc47ae37c55d7c79d1b6872ddf2c697d2e52c"
+        "sha256": "5896cf6687d535b099f2e43215f50416af5350fb895752432beb8e89222032bb"
       },
       {
         "path": "alg-factoring/samostoyatelnaya-otvety.pdf",
-        "sha256": "b8360e96955b0df51930f1645a466b4f316afafb2a6c3326adbcbab4c9ef7ed3"
+        "sha256": "87217e29f7cc39ddb253b3012212268a46e1d3ed649a41e3d3fa9d8f900942cd"
       },
       {
         "path": "alg-factoring/kontrolnaya.pdf",
-        "sha256": "12470bc5b4a72cb6b6206a12f3ef5685c6eb63f6ade5db53d2a4ac8d6af04c7f"
+        "sha256": "6481189fbdff39369dbf66f4ee1d1e085eb4279a099971998d72d74ff96b4aeb"
       },
       {
         "path": "alg-factoring/kontrolnaya-otvety.pdf",
-        "sha256": "28d2b59e3581d744e89fa13a94ed5bab036d4d02a4b96552abb9bf02b7d98239"
+        "sha256": "46935fd5793e11c3333a732233d46c0608cc944a5e5a605101dba4a4a96bc9ea"
       }
     ]
   },
@@ -1332,19 +1332,19 @@
     "files": [
       {
         "path": "alg-fraction-operations/samostoyatelnaya.pdf",
-        "sha256": "eeaa491d12a82ad40c765304a392c5773bb0057a92f5962c07b8b9f9f557ca64"
+        "sha256": "adffa2569eae2b105ae4c3fc4e58bb3564f48bedd3e4c818d0086cad3a08d21c"
       },
       {
         "path": "alg-fraction-operations/samostoyatelnaya-otvety.pdf",
-        "sha256": "c3c6c8f4b63bc0bf8c958b5dd79ba3b59a6d51b6617ed0e8dd511381e74ec743"
+        "sha256": "bfd4ab1d080e9f7686ae29d7ce730dabe2f150e1017f0ca637d6959c85401404"
       },
       {
         "path": "alg-fraction-operations/kontrolnaya.pdf",
-        "sha256": "c0c090a84ae35d08d9d6036ee0aae61cfdaa4257afdb84feea9381524cef691b"
+        "sha256": "deaf4b41b0c827fc7a3085f9e859e60357a62e80211f1082e964c641c99d629a"
       },
       {
         "path": "alg-fraction-operations/kontrolnaya-otvety.pdf",
-        "sha256": "66a934b1338fb4c22a68712113c170b65fde6a81706f75f7443fbf959a6ce69f"
+        "sha256": "adec0a0fb5d756fa6e9a1c1a4393b84fcab8862416713e784a5789c3eb1af359"
       }
     ]
   },
@@ -1373,19 +1373,19 @@
     "files": [
       {
         "path": "alg-identities/samostoyatelnaya.pdf",
-        "sha256": "4447e1cddac14e525302e603fabd204c112853bf4df441b2b19b28bc6fc0b2f2"
+        "sha256": "38238f1ec2a1d7527748ae30b5a7189fb06e2c95ea4d09aa407d2388d378b46e"
       },
       {
         "path": "alg-identities/samostoyatelnaya-otvety.pdf",
-        "sha256": "ccb10b059c081ff46e3203b994dcbf1b4249a3cb8357c047c5d58b9a8532f035"
+        "sha256": "796c3f36e92fd98472686eaed6f7d51483837b83bc20da8d04041491003e3822"
       },
       {
         "path": "alg-identities/kontrolnaya.pdf",
-        "sha256": "8bdb36a4108e110294f7242c797fee3519facc1ae2549b5d3fde0c08edd16960"
+        "sha256": "bab9703ff6fb8ea9a3fc077b67358b5631878d2ced751a040c6ab633d300a01c"
       },
       {
         "path": "alg-identities/kontrolnaya-otvety.pdf",
-        "sha256": "c47918b07756e906dec045fef236eadf70f8dd27424afb2fe2dfe468728a7334"
+        "sha256": "634cf85cbe812ff34f4feabe46a3c457dc075ae06593bf605e297ba6a54fd6bf"
       }
     ]
   },
@@ -1411,19 +1411,19 @@
     "files": [
       {
         "path": "alg-inequalities/samostoyatelnaya.pdf",
-        "sha256": "13ee9632ad02d6547a51c5a971e61ba6ebc6001aa215b7cf27a04fbd9a7e1864"
+        "sha256": "cfeaa2ba9e2429d2866792dec3ca1209e267c575694ad73a4b413949c3cd96b9"
       },
       {
         "path": "alg-inequalities/samostoyatelnaya-otvety.pdf",
-        "sha256": "bc558ee60023facdfe4bf9fd1accf77f9474a8c29c0589fdc14df0f39836217d"
+        "sha256": "2217e39f4ae9f4617f8bff142a3380870a273f5c48f034a5459bba0cb5222453"
       },
       {
         "path": "alg-inequalities/kontrolnaya.pdf",
-        "sha256": "3dacc7f2fe0872f2d5a95e474e46bc71b6ca096c038ce4158caf98d806d510d5"
+        "sha256": "3b0f6ba1bac3c2b0cd5f1d9d0769b01dbcb1805b48c28d6a2e697aabb5e5746c"
       },
       {
         "path": "alg-inequalities/kontrolnaya-otvety.pdf",
-        "sha256": "090e009750d787fa07fdaf942933fcc4904e64cb9a2849198ad69fe0ff770590"
+        "sha256": "0216a52cab20bb27635f5ef1552a1c75b289063a12137508c5010dfa0565b697"
       }
     ]
   },
@@ -1450,19 +1450,19 @@
     "files": [
       {
         "path": "alg-line/samostoyatelnaya.pdf",
-        "sha256": "1839c71acab49ca4891562177e7dc64b0431920ff72025181cb307af59029468"
+        "sha256": "8978e6c7b773d70ce5f2fe3a968d593f8a54a3e7aa675c4b57dc94c9b054370c"
       },
       {
         "path": "alg-line/samostoyatelnaya-otvety.pdf",
-        "sha256": "d8c94244d42d8e606c2535f74ca2ac8e668fed457cf53812d6431c8ac45b4ab2"
+        "sha256": "0645a6047cf8db43e390e5f5b3ffeb450f8d34946fd14ee036730a4ffeea6a5e"
       },
       {
         "path": "alg-line/kontrolnaya.pdf",
-        "sha256": "8cf4de9aa5c5579acb5dc1399b1f0164febb7147bc38474afbc546e3df00ec76"
+        "sha256": "ec08cb8685021ba884542e827fe91d23a1b327426cbdcac7f2b4813c65ee6957"
       },
       {
         "path": "alg-line/kontrolnaya-otvety.pdf",
-        "sha256": "d4b885aeb0f48d37bc317af40ff29b5133ba1b1436f5d0201b0283c879672685"
+        "sha256": "6196907e0748431ec150ce69b17fbcc5e836b4330902860c55eefa675a97f875"
       }
     ]
   },
@@ -1490,19 +1490,19 @@
     "files": [
       {
         "path": "alg-linear/samostoyatelnaya.pdf",
-        "sha256": "2bdde4c7593f506e83dec981e57c255da12467a13241d478c15a47bb0864710f"
+        "sha256": "2107a0a084d5d3addd284ec301608f02ccca038f1746178de74f40460c12b792"
       },
       {
         "path": "alg-linear/samostoyatelnaya-otvety.pdf",
-        "sha256": "c372c6481ee0f0c83b15b59904003fb42ae2523c47af8c4944bb76f8e905a4c0"
+        "sha256": "69e62e25f3019233ccef047511a537ca8a813f53a004473c37dabf0b0ad5ea4b"
       },
       {
         "path": "alg-linear/kontrolnaya.pdf",
-        "sha256": "c8040805f61e1531972fae1754771d7c414276d87b756b6572c3c44e1ddfec2c"
+        "sha256": "b35e1c856b884a4537c3186ea50a1c6f6b9c9bcac01ab3a7b5e3ad3cb4c057bf"
       },
       {
         "path": "alg-linear/kontrolnaya-otvety.pdf",
-        "sha256": "b2ccd518a71c63a9609d3ba33c7dbb10e2d023cedc911168c367be588d212b79"
+        "sha256": "96db6423f50befe85e225ac82b087111aa0142cfb0d07dc4064eb16ca0e53679"
       }
     ]
   },
@@ -1530,19 +1530,19 @@
     "files": [
       {
         "path": "alg-monomial/samostoyatelnaya.pdf",
-        "sha256": "a91d072c169266aaa97f91c3dcffac314339347055411c000a878f59fbe347a8"
+        "sha256": "17b55e8d95c8d5cda24352f544772422805c09f9c5c05a50a6b0fad733ef816a"
       },
       {
         "path": "alg-monomial/samostoyatelnaya-otvety.pdf",
-        "sha256": "e4ce4b41802b6b8f3cad48f441d5cd5d40f3f3ad9d4505b8c84855b081c1c570"
+        "sha256": "c17ccd8cfaff69266196de2dadae570d689b6be2243c4e833334e0da036ac824"
       },
       {
         "path": "alg-monomial/kontrolnaya.pdf",
-        "sha256": "eff845c1516b1ab6de0ea79df4eabaf85880c49b23b9881409ab776470cdc035"
+        "sha256": "a3f95317dac9ce24ae0b70fffd7cf983cb78627a1a32ef6d9c9c4c4bf22ace22"
       },
       {
         "path": "alg-monomial/kontrolnaya-otvety.pdf",
-        "sha256": "777670407bd6688af2f53ea8e88bd9290efb5f01b4a827351d477d7eb7c0fe30"
+        "sha256": "9e84a7259fbbea66a90f78563d161534761fa5a41e858b91023f76da434ea911"
       }
     ]
   },
@@ -1567,19 +1567,19 @@
     "files": [
       {
         "path": "alg-negative-powers/samostoyatelnaya.pdf",
-        "sha256": "0f58df36b6488c0725f809c529931640c51776cded0128b3372ffdb98d8753e1"
+        "sha256": "f0382b882369739dcbb6acc591160caba60d8af7335c866ee8e19c4d1b1f11b8"
       },
       {
         "path": "alg-negative-powers/samostoyatelnaya-otvety.pdf",
-        "sha256": "b5ef5b4d1b1847427fb80ecefca9b1f71b150124053604f15ef0169e0c4f992e"
+        "sha256": "5e697381aee05e470a02b4263ebf39a9b3c9b01a94368b642f364c7e932383d8"
       },
       {
         "path": "alg-negative-powers/kontrolnaya.pdf",
-        "sha256": "296700f7476bfdf5d281d0776a70c73275e1fb0116de37f302379adfecacdcaa"
+        "sha256": "8ac0f8b61b36d3efd2bfabdf7e80e3cc5e199be5b60e7c734c81ed10e9e0c0ef"
       },
       {
         "path": "alg-negative-powers/kontrolnaya-otvety.pdf",
-        "sha256": "e004b22422becf0d01525fed254b24baeed656e81c80990268c816842d2e44f0"
+        "sha256": "475e375ca44107dfd18af8f4257fac19f3c1b2d42c719427412e86a20e79b216"
       }
     ]
   },
@@ -1597,19 +1597,19 @@
     "files": [
       {
         "path": "alg-piecewise-functions/samostoyatelnaya.pdf",
-        "sha256": "c79335d958c1dcb2290c1fbe1bd99d8b6b262fb8d3e2fc4362f1e3bab637e39c"
+        "sha256": "1ad033323184b061f6c871902225731b7ffb3e7c1372426cb7d55de4005c3742"
       },
       {
         "path": "alg-piecewise-functions/samostoyatelnaya-otvety.pdf",
-        "sha256": "7c7f78a7bd48b872d3a5a7b33ef7540e2579496bfc7c14e61d35465297b39209"
+        "sha256": "42a516d7fa5068994b162f185197d1eaf156aa09f73a995df5e212c6c03e1131"
       },
       {
         "path": "alg-piecewise-functions/kontrolnaya.pdf",
-        "sha256": "cf27d93f2e7dac1c985e8db5a90612bfa51d5bf295b962d1b9501641d4fcfb0a"
+        "sha256": "4e331ab37c11c756e4411d05bded0cd8ac7c2eb19fb207a2689b94d1eb3f15f4"
       },
       {
         "path": "alg-piecewise-functions/kontrolnaya-otvety.pdf",
-        "sha256": "910a97d2e6b07756f86ceb5335981c7b853f862f74227f8103dfbdcc0efa3528"
+        "sha256": "5dd78baeaad1a02ac64a0e7c73a9386726abebe7a1afa4d76593c8953f6b62af"
       }
     ]
   },
@@ -1639,19 +1639,19 @@
     "files": [
       {
         "path": "alg-polynomial/samostoyatelnaya.pdf",
-        "sha256": "31e78c89afc4776f7db8deb298d288c931ae57eae29a837b09f2462ade3e24ca"
+        "sha256": "f3f7b22aa75949305e0b0f92ff3ad76bfa804fd5ba75b8f82ed3a4b703df2ef6"
       },
       {
         "path": "alg-polynomial/samostoyatelnaya-otvety.pdf",
-        "sha256": "1cc4dda7e1379055c16c17b64c8f564e50dbe78009a9160bbf3281411ac7458a"
+        "sha256": "6739b8a2b9236f7a2f193e3b3b46138eb8ec6f9f386157540174937f963cc159"
       },
       {
         "path": "alg-polynomial/kontrolnaya.pdf",
-        "sha256": "2edce4f9aa9a12ff0d42fd737d146f88643c3de6bad4b82185970ab6bf5a0182"
+        "sha256": "7d8c00404ecffb1805ce188a8fe50047ee8be6bc22359f495acdd5411025b7ae"
       },
       {
         "path": "alg-polynomial/kontrolnaya-otvety.pdf",
-        "sha256": "f0bb70832a44745746137415137d29a16e11648b6506517bc783501d5de35801"
+        "sha256": "f727ffb5afc6a9595acd9c56275a1d21148e52119595a82471b38bb8a77e0a99"
       }
     ]
   },
@@ -1678,19 +1678,19 @@
     "files": [
       {
         "path": "alg-powers/samostoyatelnaya.pdf",
-        "sha256": "43c9df1c3d4c39140aabcb0af2b5ac8e846debc08a5423b1af33fb0c4d4b3945"
+        "sha256": "2a3d8fbb12cc677b50b4e23c33dd953770b741729efe2bfe0493a0b4779593e8"
       },
       {
         "path": "alg-powers/samostoyatelnaya-otvety.pdf",
-        "sha256": "40da0ee156934643d0b5e2486f9ff8737be201b78cbff4710f19b41dd8e83167"
+        "sha256": "46a1f7865b485b1e0d3dbc8a25f8b97e9ae29ddbd534dae9180a5897d62b4d24"
       },
       {
         "path": "alg-powers/kontrolnaya.pdf",
-        "sha256": "6c047e9628cfe2fa3b17e4695e27c8d97aba10912f2e6bd7e21d410eed8c2486"
+        "sha256": "4da955bed7e9275ab65720bbd258d822d91032a53fbcc0bddafcd49366887461"
       },
       {
         "path": "alg-powers/kontrolnaya-otvety.pdf",
-        "sha256": "6099351c0345680abfdf5f9bfa937a324515df721492b287f8bae546070be20b"
+        "sha256": "0e93ba0a324a3173fc63fa3f2340ac7e727faa8ead1016d1156ff850746019fc"
       }
     ]
   },
@@ -1721,19 +1721,19 @@
     "files": [
       {
         "path": "alg-rational/samostoyatelnaya.pdf",
-        "sha256": "6ae26477384b1550ab218605494a11280521d3c1b2c53eccccc18fb9c0b30c38"
+        "sha256": "d442b8961cc6f838eb27988a1303eff95f38e84629d54892c982539eee46ac3e"
       },
       {
         "path": "alg-rational/samostoyatelnaya-otvety.pdf",
-        "sha256": "c5a578d0e8aefac737649c8d5a3d158daf2b7f46eb4ffb59fd21031724543572"
+        "sha256": "8f2c8c057b180611fcc9b77b1bbf55c6bf2c367f3be95307449dc7db1980b526"
       },
       {
         "path": "alg-rational/kontrolnaya.pdf",
-        "sha256": "12a2b5a574151b0b8f8fdf9155f0c90f59919558cce05507717cc4d28613fa87"
+        "sha256": "f660a98d18e4703214e7653def953ff57e61c77be62f2b408704feac0f5225e0"
       },
       {
         "path": "alg-rational/kontrolnaya-otvety.pdf",
-        "sha256": "1abbf9a5b4bee8c5194930539e1bd203a88a500ae7558ae959c258ecc21673f6"
+        "sha256": "02f82e235ffdeaae45a35c859aac4f94bfac7ad5a5239a8bb05e8a8316a3b381"
       }
     ]
   },
@@ -1762,19 +1762,19 @@
     "files": [
       {
         "path": "alg-systems/samostoyatelnaya.pdf",
-        "sha256": "f775367d9ecc975255c4cb0d6030fa520b749e23aeb9ec86a59b9da5f8f0c7ef"
+        "sha256": "1b36fb7e0ba60bda202a3fc017090b7170b5831f1a9209e6209afea733efd6c8"
       },
       {
         "path": "alg-systems/samostoyatelnaya-otvety.pdf",
-        "sha256": "169dcb88f01ca6a22c531ff33db04964aabf3d279220db5270570adb562ea656"
+        "sha256": "8a88559d37988a2905481d1988c956ef001221e56e6e6715bb85e3a3d305f658"
       },
       {
         "path": "alg-systems/kontrolnaya.pdf",
-        "sha256": "6f844e46d1174dd2de14107e84428b4aa1e10aee73a6044d6586016df7c3f619"
+        "sha256": "a01f1c8e5a52b87df5662fc0eddf4efb6705639dc168c3376f53436cd9e50399"
       },
       {
         "path": "alg-systems/kontrolnaya-otvety.pdf",
-        "sha256": "d272dc50a01ce0649d0b793510676d78b5e381f7bfd51fa9b2b5fc36f3977c21"
+        "sha256": "4140b939e4d01d98e0ca8431378c47f27ab8f3b5899e937359b82a127d166048"
       }
     ]
   },
@@ -1799,19 +1799,19 @@
     "files": [
       {
         "path": "alg-values/samostoyatelnaya.pdf",
-        "sha256": "a391a062495456729a9d3908111271b11f34d5f85f7f3143179ecc918cb783b4"
+        "sha256": "d686f05411bbab20b5bf96cbbd86430d18fcd93f22e70e24dda6a27c9ce99dcc"
       },
       {
         "path": "alg-values/samostoyatelnaya-otvety.pdf",
-        "sha256": "1221aea47b80edffe3f741a4a0d6e3a8e9bb50d546ffecf6be8dfb35e3cfc15f"
+        "sha256": "bed8aa8a54299b135c3f295cc82ec35011d725f8a0b5281da25c625f0681078e"
       },
       {
         "path": "alg-values/kontrolnaya.pdf",
-        "sha256": "db8eba143797f4489f4cee75199e52d222c10365cbb8dea8ceec6c700eac998b"
+        "sha256": "889eba7fe7124d3100cd4dd4072550375e092070871e9448423862869bf88564"
       },
       {
         "path": "alg-values/kontrolnaya-otvety.pdf",
-        "sha256": "714b76c7b88f65943ba66566111b3ca8a5a75e5cdaa8f760c43ea5e26db6a5ca"
+        "sha256": "15865b0d02c2ec9a91ec9bf8fe699c343d4d9f3581b97805eb04baebfff5cdc0"
       }
     ]
   },
@@ -1842,19 +1842,19 @@
     "files": [
       {
         "path": "prob-counting-product/samostoyatelnaya.pdf",
-        "sha256": "1a09476553f884d5d75735e1b90739e8f8724fa16af5f0cd70e386a1f14c0ebb"
+        "sha256": "caf6aee28860eee41c35010da2474ebd65bbc3bdf48c65d29d0cbfe77b734558"
       },
       {
         "path": "prob-counting-product/samostoyatelnaya-otvety.pdf",
-        "sha256": "a53d4a358d5a8113e3ca3c42919f42a5de712ceabd5afeddb69b123d1d5e4372"
+        "sha256": "dd5dc4b3e57f0aaa1db419492a1e557930211c3a15f0cc3c6c19b5cf7aaf335f"
       },
       {
         "path": "prob-counting-product/kontrolnaya.pdf",
-        "sha256": "47b8e52e3fada8371d0d3c2aacf88a59bdecb06ae18a4e5d9b068c7fc5953bed"
+        "sha256": "891f3ac842e880a734d157cbcb23b8fc820131c01050678cc1cfddec808f5e03"
       },
       {
         "path": "prob-counting-product/kontrolnaya-otvety.pdf",
-        "sha256": "62bc49877396b8d030ed932577cd046fcf338675c86c380433efbcc42b28e711"
+        "sha256": "56da138cc83f170b381a59d01ffac2ab82bc76e9dbfa751d6cc86744f78359c0"
       }
     ]
   },
@@ -1876,19 +1876,19 @@
     "files": [
       {
         "path": "prob-data-variance/samostoyatelnaya.pdf",
-        "sha256": "e60e732af75adc224ea81e454420843dd4e0bf56d53f4d86ceb00bca73208837"
+        "sha256": "d883b1e14d66db71c63d4f5025db6993a9e4dd7bbce153022151154ccc42954d"
       },
       {
         "path": "prob-data-variance/samostoyatelnaya-otvety.pdf",
-        "sha256": "f706cd34638f04cd83ce5ea5e832cce3a3eda3cea9fc79056f4e9abce5ae0f13"
+        "sha256": "efb1e3d56b2d034cf7502c889c4058d01fba4d158db162add9c35dcdfe61a90f"
       },
       {
         "path": "prob-data-variance/kontrolnaya.pdf",
-        "sha256": "1f7f7a4170cb2005ff703674be2591a010837d5f1340739df73e22d87cce7e6b"
+        "sha256": "ee8a4d10e11d42780c2050b552b4466bcde8ff79e677df3912f1de11e69e27e8"
       },
       {
         "path": "prob-data-variance/kontrolnaya-otvety.pdf",
-        "sha256": "59628018c6c3d65ed8bc4d0858dbc3df186756187d53b0712bccf1ef00c96556"
+        "sha256": "172835d4235a3937cb01fc1129d691739ee0ad9a5d474093198dc9c18688e097"
       }
     ]
   },
@@ -1915,19 +1915,19 @@
     "files": [
       {
         "path": "prob-frequency/samostoyatelnaya.pdf",
-        "sha256": "fe3462cf9a7323c165540f7974a60d22a419046a83ae05e5824fbbec893dd0db"
+        "sha256": "849db13edac99518e4cfb9de5375b2edb966ea907a881f02c74450ab3ed8d054"
       },
       {
         "path": "prob-frequency/samostoyatelnaya-otvety.pdf",
-        "sha256": "14bce38db293a3d84aea99bed36e7b279c020c721eb74e99dd2a685763b761be"
+        "sha256": "1f5b720efab2938e2239cc3dc989c4f0291ed298c879ee2e3eb1ca6bf097a211"
       },
       {
         "path": "prob-frequency/kontrolnaya.pdf",
-        "sha256": "a3369a057c93d037d87b700d3cb98569dc6f32d753f24165b5d4dd66ab374bf4"
+        "sha256": "c0ab27922493e11d073f985aa82cf240c0a3a4ed3bded59d0c77df3367d3fe0b"
       },
       {
         "path": "prob-frequency/kontrolnaya-otvety.pdf",
-        "sha256": "d35728db075b56cb0ec1b11f4ba98a4c9a822368123f8da1f764c869d5b3024f"
+        "sha256": "7501529548167bd08e494ef8a147e522cfa79c145e53e305463591ae8faa0d1e"
       }
     ]
   },
@@ -1956,19 +1956,19 @@
     "files": [
       {
         "path": "prob-permutations/samostoyatelnaya.pdf",
-        "sha256": "187b74b9f03f22d6ac6f0fff3a1851590284aad050092ab535f181767891b6c3"
+        "sha256": "9d9e7a1017e5948921fd0980486dba8cdc2597282b85661af457af4dcd20a5cc"
       },
       {
         "path": "prob-permutations/samostoyatelnaya-otvety.pdf",
-        "sha256": "19104b8e89eba410f8db0f059fbd0affa20b5a211849a7703802a7f2b68af4cd"
+        "sha256": "63b7d4c5180baffe73ba13a924fa3ff5877a285ddb69f3acae16fdbf39748af9"
       },
       {
         "path": "prob-permutations/kontrolnaya.pdf",
-        "sha256": "b761b4b0c272eb7ff60d4453550c88592817bcac141a058871e2520717320e36"
+        "sha256": "18b2c893ddfce6791d27c15db216a6c80531a497be92b72ce74f5a2e4185424e"
       },
       {
         "path": "prob-permutations/kontrolnaya-otvety.pdf",
-        "sha256": "14726cb526ac0eb9457dddd6e092ed10447dc27684df92baa21c047c06eafe7d"
+        "sha256": "e2e80ff27616024f7e4780279e4f383861476d33374ef8f562a7275d3cc275de"
       }
     ]
   },
@@ -1983,19 +1983,19 @@
     "files": [
       {
         "path": "prob-statistics/samostoyatelnaya.pdf",
-        "sha256": "4a2889e4611d3f1897a91c7c1853b7220a4247cdb03afef2c5ab88385b4be273"
+        "sha256": "f4839ea5b8e46bb687d2dc77b7011ddc9fe76231472472dbf9297288f247bf45"
       },
       {
         "path": "prob-statistics/samostoyatelnaya-otvety.pdf",
-        "sha256": "1af6b2fa17645c12480f10a84b0e82d7fa87c0e5727f5c697598c47c2ff7d8dc"
+        "sha256": "72f144081bc09ef216d01edffdad1d4a61f3b27d186b556cd61eb0e89760fc4f"
       },
       {
         "path": "prob-statistics/kontrolnaya.pdf",
-        "sha256": "5a6a02d9a98509b203cedad6d0d8143b684b19fd4cc9629bb5da974ec1e2eb81"
+        "sha256": "2476cb4903dba4cb4b18eefe6220cec689cab77830989b6bf318c8f7cf2128c0"
       },
       {
         "path": "prob-statistics/kontrolnaya-otvety.pdf",
-        "sha256": "c335074e41304205be27c76b26ab04c2fdb53cdae81f3113dd19d6740ad06f63"
+        "sha256": "49dd95067920cd92e5239b6c357cf5cfa445c1973adc9b4803a6b88dbdd07bb8"
       }
     ]
   },
@@ -2010,19 +2010,19 @@
     "files": [
       {
         "path": "geo-mediany-bissektrisy-vysoty/samostoyatelnaya.pdf",
-        "sha256": "53a7715f73b67937e021602a120ad98de31506a2967b51043fd17501d4d2ba4f"
+        "sha256": "abc7c6707e5d56003493323ff0c9806797a375e3082bc7b7e6e360ddd13bc62c"
       },
       {
         "path": "geo-mediany-bissektrisy-vysoty/samostoyatelnaya-otvety.pdf",
-        "sha256": "fbe13e71e14c9ef462849c55b6f463ec8a9337b7419d0cffcdadb2e26c114fae"
+        "sha256": "41890a8edb1dc122d3e2894cb0801591dd92d154c19fcb5573b96d0d4f8c068a"
       },
       {
         "path": "geo-mediany-bissektrisy-vysoty/kontrolnaya.pdf",
-        "sha256": "f7c30b06589c01ed102939b6d5ab11b4b30d1f2a19d3ff0edd59a14cc6e6bc42"
+        "sha256": "44274d4272d0625eab72a86ddabb65dbc9ffd642805aa6df5a49a66f860d16ff"
       },
       {
         "path": "geo-mediany-bissektrisy-vysoty/kontrolnaya-otvety.pdf",
-        "sha256": "51b8ed44fd5ca2a7df8c3f54d4bf50b4e9404a063b068b51cda997171dae5df8"
+        "sha256": "d36f31aeeba81976e613166d2186442e26f9a3d0f8abb1991727089196d41630"
       }
     ]
   },
@@ -2037,19 +2037,19 @@
     "files": [
       {
         "path": "geo-neravenstvo-treugolnika/samostoyatelnaya.pdf",
-        "sha256": "df3fc378725dab703158ec25a69dd70d9325ddfc915317d290b396bd16975156"
+        "sha256": "aa2e1320bd09ca5b8f84c3713b91abe0692fb7b4db10738b66afa19137589c85"
       },
       {
         "path": "geo-neravenstvo-treugolnika/samostoyatelnaya-otvety.pdf",
-        "sha256": "0ad1ba1bfbb23acbd9edf3924914d3a9fa0407b12e11edc814790b4f30444218"
+        "sha256": "a17864990a4fcb399faca2e43a2f9201a9be8748e3140acec5b65422ebc95fb0"
       },
       {
         "path": "geo-neravenstvo-treugolnika/kontrolnaya.pdf",
-        "sha256": "a66cbb74cf5bef2600497f0554da12ae3d7e302fa3f085bd47b3d35e67723e10"
+        "sha256": "e948bf41cd152f5b78745b0ca3e691c8c22ecdf91f73668ea7a037aa5e84ea9d"
       },
       {
         "path": "geo-neravenstvo-treugolnika/kontrolnaya-otvety.pdf",
-        "sha256": "e6a5c22c18caee62f87bb2ab010e79939c4f0907716fe01cf7b302bc77276386"
+        "sha256": "2bf2c04779cce8934df2fdcd1d600f310e1a591c0c398d2309106ec401c7e68d"
       }
     ]
   },
@@ -2066,19 +2066,19 @@
     "files": [
       {
         "path": "geo-otrezki/samostoyatelnaya.pdf",
-        "sha256": "30597321fc538b344b3912781f765ee733ca93c89997419be05cdeb7843ed1b2"
+        "sha256": "245b45994d137b0c0be5856ed9c4bbe6e8f6c30d83606f4a61805b3290f19d5d"
       },
       {
         "path": "geo-otrezki/samostoyatelnaya-otvety.pdf",
-        "sha256": "d9ff210073b23d7c1f78b503dce7d813b1649410ae7c656e391afd57d157f721"
+        "sha256": "98eff2de6cbd5a664c2dc7cacb8dcda930c237bbfafa8aa5c4fa0c240a721d11"
       },
       {
         "path": "geo-otrezki/kontrolnaya.pdf",
-        "sha256": "2014a63e0990edfbd5f91960525e9d61d41aa937752667beb419307fe48be311"
+        "sha256": "f6ca4844b2570fce9922bae2e375ec3694723741dca23d62e4ca6a971de5c784"
       },
       {
         "path": "geo-otrezki/kontrolnaya-otvety.pdf",
-        "sha256": "4e44c906f5d170cb9a735ee6e31b22bc4b49aa46b999217038057b78e0b38e72"
+        "sha256": "646f99a16d7d781f3c09ade3358a7c2bf432d8ad81a502308caff238e7c7376a"
       }
     ]
   },
@@ -2095,19 +2095,19 @@
     "files": [
       {
         "path": "geo-parallelnye-pryamye/samostoyatelnaya.pdf",
-        "sha256": "f169554bf22089b1c4076e779b7174f3e628fd8dfad3c9ddb70368900a8c3260"
+        "sha256": "98815c41ba058a07f4b2bc6f95253688f696e9b7beeb28218c057d3b755c4c37"
       },
       {
         "path": "geo-parallelnye-pryamye/samostoyatelnaya-otvety.pdf",
-        "sha256": "89d3c4b03953d674f78fd870ba705cf717d85b116c5e9abc2b2f834a01c19ea0"
+        "sha256": "8d2ec132d27910a36d2cf484aebceec764847db2182113999daeb7cd714dea55"
       },
       {
         "path": "geo-parallelnye-pryamye/kontrolnaya.pdf",
-        "sha256": "b95c9c00f6fb7dd37270ce444c9ffedb9db523b18fe4f9de9214a6a322a80c34"
+        "sha256": "62b4d7cdd468e701c2d4fc902206863a6d2ffeac336b66d27041d4b2d5d3ebc4"
       },
       {
         "path": "geo-parallelnye-pryamye/kontrolnaya-otvety.pdf",
-        "sha256": "2fcf24bd4a80989750c25ce418de0d0bbab72e6075e26f4b1f7fb9ab37666f5c"
+        "sha256": "a6577c33bae2bcee87aa7c165483938d34dd4afd5d9b6d85de30583eaf762360"
       }
     ]
   },
@@ -2122,19 +2122,19 @@
     "files": [
       {
         "path": "geo-pryamougolnye-treugolniki/samostoyatelnaya.pdf",
-        "sha256": "73b96c7f9f508cc3ce9db30f087b233a09428e6a40452b468065c4dd0c813461"
+        "sha256": "48b94f392451abf346b32a5f32889aa281ca9f33998ee305901b18bf28fbc2fb"
       },
       {
         "path": "geo-pryamougolnye-treugolniki/samostoyatelnaya-otvety.pdf",
-        "sha256": "59458233f450a952443766b576027e1ca31992fae57b5781f8216e1231040062"
+        "sha256": "e41723571c34eaefd28a3da1b75debc84dd13c27080732af8e2814c3299e66f1"
       },
       {
         "path": "geo-pryamougolnye-treugolniki/kontrolnaya.pdf",
-        "sha256": "04326faa99727523d7f1773d720522b1d0de767678bd047f776b0afbd40b9c19"
+        "sha256": "f8ef484d82cd5e1c70786b7bdc6f61d029cba5b901c7f56a8e93102111c0c093"
       },
       {
         "path": "geo-pryamougolnye-treugolniki/kontrolnaya-otvety.pdf",
-        "sha256": "7851b8776e8bee02b0135f4e9956b226c2b3ca37a11f14b0de5b9a76d523b084"
+        "sha256": "1e6740201fde661ee7b700a5b3fb777349a6ce13aa56ba5eb03cbaf5833bea69"
       }
     ]
   },
@@ -2151,19 +2151,19 @@
     "files": [
       {
         "path": "geo-ravenstvo-treugolnikov/samostoyatelnaya.pdf",
-        "sha256": "00687d5c82adb92ca7126bd564228ce14de049e621b14cabee1085c682d04ec9"
+        "sha256": "a9e52cc9bf2d014a192cd37906d72460c739c7ad0b3f906cc613541c1d0eb1b2"
       },
       {
         "path": "geo-ravenstvo-treugolnikov/samostoyatelnaya-otvety.pdf",
-        "sha256": "f99bfd671e3c2a74b79c8765888810a6004522585ce1c9f8c30b6637abdb91c6"
+        "sha256": "77c9d55a150ee2511df17cacb3a644634ec7e2cac73786d08ad7c15e41fb2c79"
       },
       {
         "path": "geo-ravenstvo-treugolnikov/kontrolnaya.pdf",
-        "sha256": "893b0e9bcffe1850e12a1a88c79131d90ea6fcdca02f2382ce72a3fc7205a6de"
+        "sha256": "38aa6f4f1477a8d995026a39bf02762f3b0a3b653ec10aea8b17bec0cc152c05"
       },
       {
         "path": "geo-ravenstvo-treugolnikov/kontrolnaya-otvety.pdf",
-        "sha256": "e498c13e6c4ab099eca11a65ecf546134e30db794395ad59ce8ff6421e4353c5"
+        "sha256": "38a29ab4d503aa9ffb40e10eaf8d25a8c160ff44ce8420b87d538b3140bc5bbc"
       }
     ]
   },
@@ -2178,19 +2178,19 @@
     "files": [
       {
         "path": "geo-ravnobedrennyy-treugolnik/samostoyatelnaya.pdf",
-        "sha256": "d915717b821278324cb556ffb93fc611c5556ba376d07cb3bea2ff9180a3a1e3"
+        "sha256": "6c7402bb89a35f952a4cd0e28389b459ae6dc4faca1f7a7a6c6e16059468172a"
       },
       {
         "path": "geo-ravnobedrennyy-treugolnik/samostoyatelnaya-otvety.pdf",
-        "sha256": "c3e732e893bd7d60777298f88bf9a8ab320d50822b51db35fa9ecb9d512f56be"
+        "sha256": "dfd4bcfbb84017d1e0df8fbe7f3649247871b5eda541226a3bdf80b1c72a584c"
       },
       {
         "path": "geo-ravnobedrennyy-treugolnik/kontrolnaya.pdf",
-        "sha256": "d3dafed59c5f7994c43e2492a681941033870958ee5d4d77627edb4697ea8d7e"
+        "sha256": "25a7a636bfc1d66331f958add1da9eb5ec90d0e92e05981a595713fd7f54ce32"
       },
       {
         "path": "geo-ravnobedrennyy-treugolnik/kontrolnaya-otvety.pdf",
-        "sha256": "d74c759ffc6767e3e604fcab30fcd5d34e7e7b10ab2f2e9607bcb5a0d9ea680d"
+        "sha256": "1f19373e1d0e9c95c45c7d0ba3d16fed996c3e3ff9730e4a72934ec9c86afdb9"
       }
     ]
   },
@@ -2207,19 +2207,19 @@
     "files": [
       {
         "path": "geo-simmetriya-postroeniya/samostoyatelnaya.pdf",
-        "sha256": "eaf259d4dd1e590b80cec1f7feeb472fdd06cde6750733a0a439c1ea3c76a716"
+        "sha256": "d2fc8b9007d8398155bc577cfcd03b813fe29a284a720ca840aa7d1726f9b5fc"
       },
       {
         "path": "geo-simmetriya-postroeniya/samostoyatelnaya-otvety.pdf",
-        "sha256": "4474756a0beeae4b188fab15c1ba534b1e6f7c884529d48e2593a9656ea09a69"
+        "sha256": "42cb15b659866b95ffaf739af31bfc64952588751f7b7844266c8930e0c190f2"
       },
       {
         "path": "geo-simmetriya-postroeniya/kontrolnaya.pdf",
-        "sha256": "69d096c3ecbf4e52c2c7e25939877010532525257444ccb97bcd54881d91cceb"
+        "sha256": "3f14a77019aa644a9e04b955e4bee36f7f6f748974410c61a3ae87f416f9456c"
       },
       {
         "path": "geo-simmetriya-postroeniya/kontrolnaya-otvety.pdf",
-        "sha256": "914131290dc521d76e2d5f5a8b1b77dce67a92f6580779a52fde471dfcc386b5"
+        "sha256": "e711dfa603414695ec6ade8e0d3e1a49596b6e31d3842f5fddd54bad2ebd9254"
       }
     ]
   },
@@ -2236,19 +2236,19 @@
     "files": [
       {
         "path": "geo-ugly/samostoyatelnaya.pdf",
-        "sha256": "51011380ed4bedf214eed2ec24f5d13cd21149ee43ab7f2a68cf62f89d2c9239"
+        "sha256": "bb452340905b323a6c9bd7e0f2aebdfc86f33dc5fe720483c6fc59f8848068a9"
       },
       {
         "path": "geo-ugly/samostoyatelnaya-otvety.pdf",
-        "sha256": "0e67370d165a048bac38364753fd9edf153051175a678504abd732b8432191e2"
+        "sha256": "36b27d8c75ca3d33886cc80bd0906665557de1a5db65519de0bcf9cdcca14fdb"
       },
       {
         "path": "geo-ugly/kontrolnaya.pdf",
-        "sha256": "9bf0890f93cfa9f12e2b6baa6cbb33f6b6ceef78cfc609680512bfad439bb37c"
+        "sha256": "93e59865d96daf891f85c2b59168fb8606484542216738d5eebffb738d8451c4"
       },
       {
         "path": "geo-ugly/kontrolnaya-otvety.pdf",
-        "sha256": "0a05b8abc1810d70965a8f74efebc74b2854244bf883cfc3556ed0b9a673d275"
+        "sha256": "ef03df0c243500bf120a36de14d8e8d6d3309731031a35c867825da43808a82e"
       }
     ]
   },
@@ -2265,19 +2265,19 @@
     "files": [
       {
         "path": "geo-ugly-treugolnika/samostoyatelnaya.pdf",
-        "sha256": "87c38df99a6d43f124e3574f4a59e2a3d6312411dd652d76acf9a28f7cb2977c"
+        "sha256": "15416e36c33411479b730da32ff4ac29e20ade747277a490d49f6eabfc67bb37"
       },
       {
         "path": "geo-ugly-treugolnika/samostoyatelnaya-otvety.pdf",
-        "sha256": "b2345202c826b17fd7cdc5e14016ff5ffadb76924a46b6f3055c43ec385a672f"
+        "sha256": "03dcccfc7fcd9eb05ea1e551d61010ea2ac909002064c027de9c908c3df253af"
       },
       {
         "path": "geo-ugly-treugolnika/kontrolnaya.pdf",
-        "sha256": "32a22aadfe96bc4a1ed8eb54526aee3a90974d62817777203a6ea4e5e5aab2c6"
+        "sha256": "9b7c82b4202189974708633f99bcbcd4d0a927c4d00dc25905914a1738481890"
       },
       {
         "path": "geo-ugly-treugolnika/kontrolnaya-otvety.pdf",
-        "sha256": "ed9373e9044944d6dbcfc719e8a203b1c069ac4185dfa758ccbfcf7b644f25cd"
+        "sha256": "c6e4c6959e98f732783241f09b38dda8f62d8838187cc733344b123175e939d3"
       }
     ]
   },
@@ -2292,19 +2292,19 @@
     "files": [
       {
         "path": "alg-domains/samostoyatelnaya.pdf",
-        "sha256": "179a787064fbc86353b7b12103cfd92fea7fa5acf510fbee6038b73df22ba729"
+        "sha256": "acc6bdb3f09c5661bd677ddf5998f81aa866bbe23d25e57ebfa1c317ddc74b5b"
       },
       {
         "path": "alg-domains/samostoyatelnaya-otvety.pdf",
-        "sha256": "d4628ae244fce354dcc5e4f120dd4fba0f40e1b32816a3f45c11077e2837a1c6"
+        "sha256": "647e9525401716c33c10b734a254b551b730062581a0d966113edb2946c40e26"
       },
       {
         "path": "alg-domains/kontrolnaya.pdf",
-        "sha256": "b0f6aa84331c600a0128716e3721e78d93ade19f49de7fd0c7125c4d8a480b91"
+        "sha256": "42d8987b998c13c37313c754e6e1ecc33ca70892c2db8eaba5fb4e80d05aeaa0"
       },
       {
         "path": "alg-domains/kontrolnaya-otvety.pdf",
-        "sha256": "cd8fc04118b29c05d376ef93af2925007057ae4bf81c5b237ab3b7e9e9e0c9d4"
+        "sha256": "1db8e79dbfb5d47ae79f044234ba791f2656780218478bb5fd102f3fa8bb1090"
       }
     ]
   },
@@ -2330,19 +2330,19 @@
     "files": [
       {
         "path": "alg-incomplete-quadratics/samostoyatelnaya.pdf",
-        "sha256": "6d32b93366d4f3f669e7ee04e04f7fd21de13972c7a2f97c436c895ad6e4799c"
+        "sha256": "ef3441709da127ceaf43c3523bbc05e4d63267fbf4e776077ed89b636267d0c8"
       },
       {
         "path": "alg-incomplete-quadratics/samostoyatelnaya-otvety.pdf",
-        "sha256": "c05129ee00ccdbf4550eb35f7d3f3fc1a1b341fc2583fd2041b2fc78256d2edb"
+        "sha256": "f570d96ea8e149b13bf678989df87658abbba9e6834c5735d4b75a588b17f587"
       },
       {
         "path": "alg-incomplete-quadratics/kontrolnaya.pdf",
-        "sha256": "1f8222fb7e5a21af8ca8b07f4bd27a6eb564902ec750cc42825883a22617e85b"
+        "sha256": "cde140c37459d8ee316a69122713d8c809e1ff4ba69e29091a5db7e1ee15bcdb"
       },
       {
         "path": "alg-incomplete-quadratics/kontrolnaya-otvety.pdf",
-        "sha256": "7e0265436c2bffa0bff774414ee7c8a8d56b0296cf8023f9d2647a43096315d1"
+        "sha256": "bf2610385553db832c68d4e257b8dbcc5ed95cb0d1b8fc60cbd13056ff1b6b39"
       }
     ]
   },
@@ -2366,19 +2366,19 @@
     "files": [
       {
         "path": "alg-inequality-systems/samostoyatelnaya.pdf",
-        "sha256": "ee40d8b374c56253392c9c1a5231481814c03e1f7bd6aebfd82060bdbce618b1"
+        "sha256": "5dd5e18607fe63253040ada782d45102ac6860da9acb49729dcc4a70b60d42f7"
       },
       {
         "path": "alg-inequality-systems/samostoyatelnaya-otvety.pdf",
-        "sha256": "74fe89e3edee4cb3832f4c90cd7e4e6b8faf36da925b9b14c8153e254dd61234"
+        "sha256": "b5387aec9a0dcddd3594cc639e6c83ad4c6a6e005317fb0ae3dc83fff8eb8f52"
       },
       {
         "path": "alg-inequality-systems/kontrolnaya.pdf",
-        "sha256": "a69d21273369a5adc98dd78e46f7b01b3811f473228e0c0bda54413b203b4e61"
+        "sha256": "1354ffc94eea4fd0b5dbb80c454b50adce87a83ac3ef8ce2874c0514473bfb64"
       },
       {
         "path": "alg-inequality-systems/kontrolnaya-otvety.pdf",
-        "sha256": "7e46ec2bee52fd18caa6206a4789f5b461f55b50fab4c9a95840c107da463ee2"
+        "sha256": "d6a25c72281c383f0e5a3e2e0a56f5c496d18e6371dda4949aa6926a7649656f"
       }
     ]
   },
@@ -2403,19 +2403,19 @@
     "files": [
       {
         "path": "alg-inverse-function/samostoyatelnaya.pdf",
-        "sha256": "45cfd6b1617b6772b8a3a9928bb700dfbadb114d7af04e98d4626a24b2921d65"
+        "sha256": "b1f235ffb758cf1d85a87efa67101f13a5df6c02baa4ce86ba758e7cd545abac"
       },
       {
         "path": "alg-inverse-function/samostoyatelnaya-otvety.pdf",
-        "sha256": "daaccb46f984d206663d86860a7690f6f5cb15d07229e01ee33a0758acb983bc"
+        "sha256": "5b4bc0194dea5bc472a71e35ab6d64874343105f3258935fd2bf3c8472706f19"
       },
       {
         "path": "alg-inverse-function/kontrolnaya.pdf",
-        "sha256": "81a5121da41b21e0c888a25c6e7af9c7236d0e97e0f2e53403a3e6f2fe933ad2"
+        "sha256": "b9210b8b5448571a97134b1e02c7ce2eb049dad5e0b8e9a66125ecc8709f0fc0"
       },
       {
         "path": "alg-inverse-function/kontrolnaya-otvety.pdf",
-        "sha256": "c148c2ffcfa1837c9b909a6fbe8c679e5479462534b4c9703af874610a7a1254"
+        "sha256": "7be513ae49f6d321212283f1847a6bb63213e86049182b7e3229c643e43fa3ee"
       }
     ]
   },
@@ -2442,19 +2442,19 @@
     "files": [
       {
         "path": "alg-nonlinear-systems/samostoyatelnaya.pdf",
-        "sha256": "646f33e4b5e9a3cc569fd9b23e68afadf4922fdfb2f6e9be89ed43202c68451d"
+        "sha256": "f53ae2fdec548b1d319397868c3faf4a640c8a90f73206c6be62d5606b7494af"
       },
       {
         "path": "alg-nonlinear-systems/samostoyatelnaya-otvety.pdf",
-        "sha256": "41e6472afe01567af354b6162b40fe62eac3ce463c26171aea87bdb653006dcd"
+        "sha256": "1d4a681fa2cdc8d2c71058c753c5ee073c88f13a68aef469cd628fcb13ad08aa"
       },
       {
         "path": "alg-nonlinear-systems/kontrolnaya.pdf",
-        "sha256": "e23d87697f8bf3ca16516d4b707585465935adab78d00843d06ef2890dc4db3f"
+        "sha256": "344ac20dfe6dded458f2937232151d36501868a3240a524ceb83edcd6f9f3b8e"
       },
       {
         "path": "alg-nonlinear-systems/kontrolnaya-otvety.pdf",
-        "sha256": "871e08ce88fe769eef1e592e165fffc00fdf0b94978206b64ac8b263ad820e37"
+        "sha256": "a4276e780181702d8ea883af0de41d443ef0de0f509a8f7b8c2a3b991c0df6ad"
       }
     ]
   },
@@ -2477,19 +2477,19 @@
     "files": [
       {
         "path": "alg-numerical-inequalities/samostoyatelnaya.pdf",
-        "sha256": "69da829615c526a7e5c831b6821cf6284fa95aa4d86be0895e38d65e8ec4f747"
+        "sha256": "3653e87d3c7f6f0b12316d9f3c8ae7f944c7fbfa3ed33f78955d6639fe925b10"
       },
       {
         "path": "alg-numerical-inequalities/samostoyatelnaya-otvety.pdf",
-        "sha256": "f32ad496c971a559e7b5837b2a621a5dff1d762e91e0487f229fb913cd4d9e65"
+        "sha256": "6f8b6e5e75f6e2a1b84df4fc1913e64472237354f7bf111157fadc857bffba0f"
       },
       {
         "path": "alg-numerical-inequalities/kontrolnaya.pdf",
-        "sha256": "0414345e6c5ae83a9418991e265cc9b989ae56dc5cf8580c57f880e11f136f44"
+        "sha256": "fd9dbccd6f4dc1b7bb3d9ebbb5b037eb2d50473f5b3ab35c6536298481c2a9d0"
       },
       {
         "path": "alg-numerical-inequalities/kontrolnaya-otvety.pdf",
-        "sha256": "a87b9015aca4c9a90527d6b18b4ec47757aa541f416ed300beb30653e5be5032"
+        "sha256": "b8c9a7b1ba8566ddd9d49e8ba2f4badffe99ff9f1ab48bdd91080199a340b87c"
       }
     ]
   },
@@ -2516,19 +2516,19 @@
     "files": [
       {
         "path": "alg-quadratic-function/samostoyatelnaya.pdf",
-        "sha256": "7bbdcbf990c8895be235b1c47f22243949bc427daefb4262eef058ab1ea21545"
+        "sha256": "3d5723191254ca7a0b9c35d927aaf1e8350d602198f7600f0967564ff3e0ddd8"
       },
       {
         "path": "alg-quadratic-function/samostoyatelnaya-otvety.pdf",
-        "sha256": "485762222f542a4742c581fe40b8e90731b310a2f092d954015a37593e146f65"
+        "sha256": "83075aab0feb370e1525a9c8bd72b8a44afeb41ef2e0e2541aa713e29c3bec83"
       },
       {
         "path": "alg-quadratic-function/kontrolnaya.pdf",
-        "sha256": "3794aa543d34350b13cb54faf9ca63aa11950f9008c5dc671bd02ef76ad69a3c"
+        "sha256": "ba805a964d771db7abdf199c1624bbf2be7a4c6fa4d8f36f40f15e42a83e94f1"
       },
       {
         "path": "alg-quadratic-function/kontrolnaya-otvety.pdf",
-        "sha256": "43f0a66a0a433f23f0a67a25ae717f1a47169b92034e4e287eef3e4af081271d"
+        "sha256": "8ea0bce1e6078bec4a9bff72d87452b383e46ca2e7b4b2a0173661cbadd570f3"
       }
     ]
   },
@@ -2552,19 +2552,19 @@
     "files": [
       {
         "path": "alg-quadratic-inequalities/samostoyatelnaya.pdf",
-        "sha256": "56fae4d6ed5d9bedafd2cbe18152339cbc76a3cb0ba69799b007e94a30a5dfa4"
+        "sha256": "3e9b8ca6a2d6a38ffaca45230ce6190d9f33ab47e82269488a3a2bf4bfcb13ef"
       },
       {
         "path": "alg-quadratic-inequalities/samostoyatelnaya-otvety.pdf",
-        "sha256": "5f89cdcc848185e9c3dd965717dac9d9b95ac8b05a4ebecf0dd19185e1a3d7da"
+        "sha256": "36cae2455b9a65e10f580c97beb3aea4ecfecbb515d2c5afd68105a3d37f6a71"
       },
       {
         "path": "alg-quadratic-inequalities/kontrolnaya.pdf",
-        "sha256": "db77aa4c230e1f1d675d61fb96f07c1e7349e8f93249abe14f3ae6403c940b92"
+        "sha256": "326fb86603a1ccdf8925acbc514f35d32a67ab9d1883eb6effc1d851a5e8899d"
       },
       {
         "path": "alg-quadratic-inequalities/kontrolnaya-otvety.pdf",
-        "sha256": "92028f72f9729a9ba1a36e6a42fc4f6db15a7531455a818eecfdf0658e7ead5d"
+        "sha256": "f0672cb6a0f12f411823737c3efae1f65a3b18849fb9562fbe0782a3cc8004d6"
       }
     ]
   },
@@ -2590,19 +2590,19 @@
     "files": [
       {
         "path": "alg-quadratic-word-problems/samostoyatelnaya.pdf",
-        "sha256": "946301205e2feae164035b6b199dd3b81d8c9a559ad73ecb18557637a008ba52"
+        "sha256": "63c2ed326fa647e82c058fa0e45bb206ac3edc1ce4656e4dd5f68d620f3a7534"
       },
       {
         "path": "alg-quadratic-word-problems/samostoyatelnaya-otvety.pdf",
-        "sha256": "9405f8af514e26b832ec843eccae76b3b26a0c4b618e77736d6dd44882bc8fb3"
+        "sha256": "330c1f7d5fe09078b244267b19bc5b4bd876c2234baf14a29ff2d3a49a111da9"
       },
       {
         "path": "alg-quadratic-word-problems/kontrolnaya.pdf",
-        "sha256": "f0d6fbdd7bc3f8f66ce417b05c7aa0d97c66ef3a0a1f27c9ac3304230acf1382"
+        "sha256": "5f91ee55349d8aae201a17a566fd2897b4f8c88604b441be53228aefa130606f"
       },
       {
         "path": "alg-quadratic-word-problems/kontrolnaya-otvety.pdf",
-        "sha256": "6d513cadf0d989ef0edd6c884b21d515c95de2dd761e9ba4da9bcfd2248acca0"
+        "sha256": "02f99b917910c16705a2ed107063bef4b2f54c1fbeacaf533d03b5ebee4cb677"
       }
     ]
   },
@@ -2630,19 +2630,19 @@
     "files": [
       {
         "path": "alg-quadratics/samostoyatelnaya.pdf",
-        "sha256": "86b527a82c218b295fff805dfcbff92e473aaa22913ebcded9a81c7afaa5d5d0"
+        "sha256": "f80d0215ec538571f414bd009a15e06bdb7a06fc76e6ee7352bfed76e8373523"
       },
       {
         "path": "alg-quadratics/samostoyatelnaya-otvety.pdf",
-        "sha256": "81867e663ee29bb44372c70191c2ab1da714f142c0a9338fdf04fdd77ede6608"
+        "sha256": "ba8357abb98e513d175a83c202a860e36823d6210687dc26a85b8d493d4ba27c"
       },
       {
         "path": "alg-quadratics/kontrolnaya.pdf",
-        "sha256": "3f6a9d39a084eb4d3785052d3a16d09371d2558757aa5f1746d9d66d14745c2e"
+        "sha256": "b38221908d7a53d0ca39743002c24b3e718f71b10b75a14dea3770ddb5e957e8"
       },
       {
         "path": "alg-quadratics/kontrolnaya-otvety.pdf",
-        "sha256": "76f83e7abb0d5b203d0e6f49fc388544f97e947c7236eab99e577e9a32bf5f68"
+        "sha256": "ea7b286b9da40085c31394540a8f6a4474cb1a3683995dd5daad7c8414ca433a"
       }
     ]
   },
@@ -2672,19 +2672,19 @@
     "files": [
       {
         "path": "alg-radicals/samostoyatelnaya.pdf",
-        "sha256": "3ae9d7ae6532f696147b6ba7176a14d69b571fef539db13f302e6aee10a1c99d"
+        "sha256": "af2ee30fa8640b89eb8b6765229fe77f2071a6e25a36a48cea8e6bf57c4c7e54"
       },
       {
         "path": "alg-radicals/samostoyatelnaya-otvety.pdf",
-        "sha256": "c6c3dbec551c0e6ed249d7e1679da0d8f0cbb65e0cb92cac03a8472e6d52ba8c"
+        "sha256": "0ef7e4a6f858aed4b4ca6bf3f2056cb7c50f42fe27336a2ed1a02f287297c347"
       },
       {
         "path": "alg-radicals/kontrolnaya.pdf",
-        "sha256": "f7124b73dc470a86bf8af6490adc6aca715056bd92dc2a1c3ae2d2415193b812"
+        "sha256": "2c1461b747fb1c77214dbd775a2a021c7a65d7d53a27be24db37130858f88646"
       },
       {
         "path": "alg-radicals/kontrolnaya-otvety.pdf",
-        "sha256": "dfb389aa8519c4f69d4dc40592f502bf9e372ebc27fe6fd4d755305e994c049c"
+        "sha256": "b6a04fd97df2ac457fbdfd5142b71d92f8edd498c79a5f26219623ffce8d45d1"
       }
     ]
   },
@@ -2711,19 +2711,19 @@
     "files": [
       {
         "path": "alg-rational-equations/samostoyatelnaya.pdf",
-        "sha256": "90995d1788cbb7ffaf1c6a21e2835f77b6e95d790721c3e4fc9352e5d2dd4df1"
+        "sha256": "a6b370eb6dffb362e09492c37dc9f1033f397e5a6e6823ce29df01b328b2bf48"
       },
       {
         "path": "alg-rational-equations/samostoyatelnaya-otvety.pdf",
-        "sha256": "456177caaf09248bda1a46ef04f98d97f428fd76cef46298851f73c21fb7df6a"
+        "sha256": "1c67218de62e5d30087b76733d9fed30c44e97f1cf54225a7b54ebdc6b591f6b"
       },
       {
         "path": "alg-rational-equations/kontrolnaya.pdf",
-        "sha256": "0cf5212ca54e0fb61b28245426af91e880c8305466842fe237aad5a3b4b9f2ca"
+        "sha256": "cf30bd106516a263facf50bb430c87d9e82de7be93dc74cce0844b152ff4de46"
       },
       {
         "path": "alg-rational-equations/kontrolnaya-otvety.pdf",
-        "sha256": "6c45d7d402b59a96ce568e13d5cdd6f66b9384bbf4e921050192b6eedf99b0b3"
+        "sha256": "ded01bd3419348a5db0a412916955d298e6330deb8405a3a9c57a98681a1f8f4"
       }
     ]
   },
@@ -2744,19 +2744,19 @@
     "files": [
       {
         "path": "alg-rational-inequalities/samostoyatelnaya.pdf",
-        "sha256": "6ca3bc6072f5cb85e301450d518017594b5284ce7b75573ffa9b063f7ed7d277"
+        "sha256": "680efda77d9c191e6ccdc9bbb6a602e7eb6bb3bb588e9e1d607e7ecb050bd859"
       },
       {
         "path": "alg-rational-inequalities/samostoyatelnaya-otvety.pdf",
-        "sha256": "9b9c0b3926be75770990c4b5b4c112f609e53fa33f202583733127ab2745b60c"
+        "sha256": "e463bcec6f21bace2c79a33def3f078740ba4c5c94e766aa6ba0aac2c083982c"
       },
       {
         "path": "alg-rational-inequalities/kontrolnaya.pdf",
-        "sha256": "372f38fdbbdff9f4f66315e6f0d4f8b5c5da737bfc2b650a5a2f325100f94027"
+        "sha256": "ee2bca9d2fcca1a3b711afe8a6229324407644e5b25e03ed3702ace69622d752"
       },
       {
         "path": "alg-rational-inequalities/kontrolnaya-otvety.pdf",
-        "sha256": "aea790e2d6df12d5432581c9e861385997082330c0ecdd2503e27935813e8bca"
+        "sha256": "b83d83190eb77f4553ab2418345486b162832e2bf6785bd0a523d3ebf9421ec7"
       }
     ]
   },
@@ -2786,19 +2786,19 @@
     "files": [
       {
         "path": "alg-roots/samostoyatelnaya.pdf",
-        "sha256": "b0dbc2febd8e85fa06abb587ca0b38dded47f909ee823ee4304228840f23eec7"
+        "sha256": "98be6f823fb1c9b9d1666fa72f3990cb39e3c2a1c2a95309443e2966e1101779"
       },
       {
         "path": "alg-roots/samostoyatelnaya-otvety.pdf",
-        "sha256": "4772dd6600581508989baef8eb6d7ea08d18712d31047e4aa7f72dcb36f55662"
+        "sha256": "a5eb6f02eb082219d70c95014e37cace6f365f84eadb59a19b405bd0474cac36"
       },
       {
         "path": "alg-roots/kontrolnaya.pdf",
-        "sha256": "b97243ce5f981ea272e02d67b15bd16767483aae80e97b81eb2b0264a65fd154"
+        "sha256": "be6747b395a71632bfef875184c3eca40650e4d5538b3ed12f161100fb52607c"
       },
       {
         "path": "alg-roots/kontrolnaya-otvety.pdf",
-        "sha256": "83918ce56843d9acbb5108db22cbcafb4bd2bd2dcc4cdbe12b2f1c0762b05295"
+        "sha256": "a17d27bb6c71e56006d50c7a37a661e9a18d6434e6abba9c1d1cacff773e9d56"
       }
     ]
   },
@@ -2821,19 +2821,19 @@
     "files": [
       {
         "path": "alg-sqrt-function/samostoyatelnaya.pdf",
-        "sha256": "44b6328d7d9a2cc3adc69a4120b8a49da60c5bc48803beb6387a7070502fdb84"
+        "sha256": "f4026b8219cdfe8a0e39e456097dccec2fdc38d558a44a2bf72fd208d7ed9c45"
       },
       {
         "path": "alg-sqrt-function/samostoyatelnaya-otvety.pdf",
-        "sha256": "4d12b6a1cfd1153429da2fb957c62dfcf290a594ac10f689d9a42746f98bd4d5"
+        "sha256": "cbf93bc2387c5c285b162e009eb5f2e5f970a337ff14a070fe8eef7d76e516ee"
       },
       {
         "path": "alg-sqrt-function/kontrolnaya.pdf",
-        "sha256": "8cc9857b2b7554a96559ad4dd80d3f84184489118c565514a7484cf2f8a2a84f"
+        "sha256": "35fabe15ac733b32f01f468b60ca416a2ed75632dd95522043a5add406e5d50a"
       },
       {
         "path": "alg-sqrt-function/kontrolnaya-otvety.pdf",
-        "sha256": "4591c713ae3ceba5fd78217a775e4f592e32d17ce7ef133379bfc9dda3631b15"
+        "sha256": "c6308387aa4a90fa2d88575eca63b770d500d71f606f7753b62015eac802ee28"
       }
     ]
   },
@@ -2860,19 +2860,19 @@
     "files": [
       {
         "path": "alg-vieta/samostoyatelnaya.pdf",
-        "sha256": "d2bd10aac070623c98badf4604aa014dcb438e2d3235cb10b8ade2e711ef8ff0"
+        "sha256": "e90f6d953e0e4c0078d8fba0d8dcbd11f9e688a3a97217d5349b34fdf4ed263a"
       },
       {
         "path": "alg-vieta/samostoyatelnaya-otvety.pdf",
-        "sha256": "c1f56e234a2553fce13228bcb516d6dc7d48b64542ee4808f3efa456ad563d6e"
+        "sha256": "6936fcb98c9761ac0cdbd32185d7ee30d70c3dddcbf6b43d39e569a1b2cda7a0"
       },
       {
         "path": "alg-vieta/kontrolnaya.pdf",
-        "sha256": "6baf927f297f9403474590220049d620f3925ac4d406bcf7c193053476cc3d69"
+        "sha256": "5b9cc9e42393ad0143f3aa1ff565234f46e27cffb7601a676509a2019e0fd008"
       },
       {
         "path": "alg-vieta/kontrolnaya-otvety.pdf",
-        "sha256": "dbc912f5b0f4f2c2d6a95662596e07d4f85680f2306040a8ccbdeda9864fc88b"
+        "sha256": "5edf1bdf98e0485ab9b79791d9b1cc86c866b160e61cca5f023c1910f5446da1"
       }
     ]
   },
@@ -2902,19 +2902,19 @@
     "files": [
       {
         "path": "prob-combinations/samostoyatelnaya.pdf",
-        "sha256": "54e8a49a5bc94b5f866a428827c369e0c70acb6782da4ddb4992980eec94dd99"
+        "sha256": "dd4de08e67ccead1a418aa99bc4f378f5314b5a7f616cf1cb840767ee4f7ab53"
       },
       {
         "path": "prob-combinations/samostoyatelnaya-otvety.pdf",
-        "sha256": "1555aadd9c0dff389e86ef9664c1ea34050cdf3bd95edee87b24aaa4d1ad6745"
+        "sha256": "33d105272e5f0c3b23f754d1caa5cb836edd9fbd4a519c3d897c92914bfb0fc7"
       },
       {
         "path": "prob-combinations/kontrolnaya.pdf",
-        "sha256": "f3bc9150b3cec8a63fcb9b20044a50d26045418c15884afef945e995c020850e"
+        "sha256": "8a732229c77beadbf6eac84cacc7072b1ca36f380869597fa065526037cc82c2"
       },
       {
         "path": "prob-combinations/kontrolnaya-otvety.pdf",
-        "sha256": "a45454e6576ab51eec652c6af39713c25ac0ac77d6ab838c68ea29630a33065e"
+        "sha256": "73d5faaf545721af5323e000305b77ce7e7d09a15e2b33f8c78e057d4d2dacd8"
       }
     ]
   },
@@ -2930,19 +2930,19 @@
     "files": [
       {
         "path": "prob-elementary/samostoyatelnaya.pdf",
-        "sha256": "a1ab94ab8950305b3142a693d2f731b57e082b6185098206d212b3c36c10a5dc"
+        "sha256": "3c89209037e253d28b13371b5056e5ddbd42f62506c09bd88b013a35cbbab615"
       },
       {
         "path": "prob-elementary/samostoyatelnaya-otvety.pdf",
-        "sha256": "fe00021326bd8fc23af79fdf5d54cd3d84329ddf9aeb54b5c268f9a4d8377327"
+        "sha256": "c2b41a49b45df7bc9bf5420c29dd30b6f6cbad4066294fb1b0863467c68169dd"
       },
       {
         "path": "prob-elementary/kontrolnaya.pdf",
-        "sha256": "dce287b568484453a22a6bb1d6c6b41595223a89d71b45d92cbe83f6dae48ad8"
+        "sha256": "8e0ff66db1645b91fc5262957b3250fc6c2b01a2fd97616f6c34e2d817402158"
       },
       {
         "path": "prob-elementary/kontrolnaya-otvety.pdf",
-        "sha256": "6921fceac344441b7bf05457c64cab9dfdc80e17ca932bb9661b739d64ac273b"
+        "sha256": "cb8f0e302258c23d160e012b0ebdfae2a21da9190ad5ece9b6619a7c9008e4e0"
       }
     ]
   },
@@ -2958,19 +2958,19 @@
     "files": [
       {
         "path": "prob-events/samostoyatelnaya.pdf",
-        "sha256": "a03a9a3d2d929abb6f20c6f68e752f30ef693f9cec60071f16d86f373a8e89b0"
+        "sha256": "131544f72b3bb7f2e7c86d308d25c2675bf4362ec9da9a79386dbc80cd721ed1"
       },
       {
         "path": "prob-events/samostoyatelnaya-otvety.pdf",
-        "sha256": "3ef4214058ee93b821c26075e363d50cd0c6a603a3f847bb0cd7384f6d81488a"
+        "sha256": "feb19d3d41a7cd35ff8dd4262616f1686727fc15f6fee6173d77851b5ee2bc04"
       },
       {
         "path": "prob-events/kontrolnaya.pdf",
-        "sha256": "8c63c888852a8d675008a8bc64660e02e1a1c73a136628045606425bd1988bbd"
+        "sha256": "784b35d9109faefbd298b888f26367df922c6c1d1e74bd5241f58784635fa12f"
       },
       {
         "path": "prob-events/kontrolnaya-otvety.pdf",
-        "sha256": "e56467622f9f7cf6727a70d7c9cefa439be2c597d4c2de1aaca6617817462bf0"
+        "sha256": "1890be9db8b6edafd4acc01028af0c854ac5436ab80cf0281499b88369436ae1"
       }
     ]
   },
@@ -2986,19 +2986,19 @@
     "files": [
       {
         "path": "prob-independence/samostoyatelnaya.pdf",
-        "sha256": "727b75dfc172ecbd8d50b8c39734e32c05a4e344132ea210a8846a7c36dac03c"
+        "sha256": "7ae52d2233f9ab4bf4a94337e9e3f4cc661367346a7e21e12468569facb0a628"
       },
       {
         "path": "prob-independence/samostoyatelnaya-otvety.pdf",
-        "sha256": "613a89528b598b36a926e4c6ecb8c06421f4f35d2f4634a43dc6ba4efd29cb1d"
+        "sha256": "44ab565a0a4984ac097566d901299dac508b3f5270dca48dfaefb840d67b291e"
       },
       {
         "path": "prob-independence/kontrolnaya.pdf",
-        "sha256": "62100793ab1c9aeabf69891a9b2a7c97fedb507a0037e6efc61a94b2f4e6f655"
+        "sha256": "bc930d799c0891aed24373c72f32858b06e698707b08f094d2cf2058f7b9fa8e"
       },
       {
         "path": "prob-independence/kontrolnaya-otvety.pdf",
-        "sha256": "3ab1d0c033bdbccc438a393ce5160a971bf59ec7898a9058fd6e0a455e5cb3b0"
+        "sha256": "22ef5e37654497150d0e9bff3bb9c92b1608da202c05f56d0f9db1ebf5c6ae54"
       }
     ]
   },
@@ -3015,19 +3015,19 @@
     "files": [
       {
         "path": "geo-chetyrehugolniki/samostoyatelnaya.pdf",
-        "sha256": "3d1be7ec54064fc3892a24ef92b79a22b0a45f32dc47aeda286cb0a846a5581a"
+        "sha256": "78f0c489d2d866c9f867c8b4e4118b605261bf560594a6fde40a0d6fee6b3987"
       },
       {
         "path": "geo-chetyrehugolniki/samostoyatelnaya-otvety.pdf",
-        "sha256": "88f23b7219a4260af9752d092b2f4ceb54436446b7b6a89469d0ac8f588e3e19"
+        "sha256": "20d9079e952cc544575b10821a9367700ee471fee0c9ebf4f7633397e729d334"
       },
       {
         "path": "geo-chetyrehugolniki/kontrolnaya.pdf",
-        "sha256": "2ce984076ec269ecbdad1ca1510d841db5472bb71137dd4b947dc718a4aec8ad"
+        "sha256": "d1c46fe3d4153872c696675caa892808c93efe7ff5a73f3983c01d99c24ccf1d"
       },
       {
         "path": "geo-chetyrehugolniki/kontrolnaya-otvety.pdf",
-        "sha256": "e5152fb6f88ec5fa98e727ccec3cce57d0e5c0c0b54053cdf874f137041b24bc"
+        "sha256": "002671a733e90ace681a31fe66e3a7f014df732ec4b2b0ef93077e074d23c8a1"
       }
     ]
   },
@@ -3044,19 +3044,19 @@
     "files": [
       {
         "path": "geo-kasatelnaya/samostoyatelnaya.pdf",
-        "sha256": "475c1798b77c4b6032a6ef0684cd43d58e9388ba49183bf9ab57e517fb475ce7"
+        "sha256": "eed89069312a8a9a381c0433e068aedd077d0b69c05da4a3844adbad770a235d"
       },
       {
         "path": "geo-kasatelnaya/samostoyatelnaya-otvety.pdf",
-        "sha256": "73c52a8e638a33a9085031a8354a0aa547602c0886ae0f928ab6ac6e43a9ffbf"
+        "sha256": "68ae562a2f219c304da7fcd34896712ec70823b820623116cda3302ecc6db89c"
       },
       {
         "path": "geo-kasatelnaya/kontrolnaya.pdf",
-        "sha256": "295724654148af7d70c1ee05292b8f2a545dddb53ff4919f20e0c0843c598160"
+        "sha256": "667a82873736fa894465b7a498502d79d98e96c026f7d76d913226358d06cf3d"
       },
       {
         "path": "geo-kasatelnaya/kontrolnaya-otvety.pdf",
-        "sha256": "9acbf3c339ab9021163d47bcb02b813030fb2c0a39e30712c764fb64ee77c284"
+        "sha256": "d7a0a8bc7f337996f6da77fdb1819ce8971eb96dd3c03c1b8a8010f449c13206"
       }
     ]
   },
@@ -3072,19 +3072,19 @@
     "files": [
       {
         "path": "geo-koordinaty/samostoyatelnaya.pdf",
-        "sha256": "205d2ed40a40ebffe8fb404409fe2157c420997048bd03ab47dc90a15a6dd357"
+        "sha256": "3e41e1b8bf7c6330c0d8cdf131a53eeedd0b6cd57bdc04b56b140cbd57bf32d7"
       },
       {
         "path": "geo-koordinaty/samostoyatelnaya-otvety.pdf",
-        "sha256": "9b78a6347170dda30abd626623b2bfd836570b26c1754aa1e3fadcf0bd1dd75d"
+        "sha256": "46ecbefa8ddb8987035325f444411020e61de8fcb2e851153a236e97b0523b79"
       },
       {
         "path": "geo-koordinaty/kontrolnaya.pdf",
-        "sha256": "8a346a8ac977bd7da031e9ee86e624499e7c3d6309e458b764ac2226d41d950f"
+        "sha256": "eac0d957feb1fd84ffad6fdc43f61a8dc38fcffcfaada78eb8567db321d0f83c"
       },
       {
         "path": "geo-koordinaty/kontrolnaya-otvety.pdf",
-        "sha256": "e4ea0cfe883c7f0e4a23fa782f5776cf153b74e5d4651336be06c4a3d2d58591"
+        "sha256": "ff4fb0065f77b38073e109cc10a34f9fae47b05b930831fe37cd5e43e53e74d5"
       }
     ]
   },
@@ -3099,19 +3099,19 @@
     "files": [
       {
         "path": "geo-mnogougolniki/samostoyatelnaya.pdf",
-        "sha256": "89d0c21f40c3d197b558cb67ac71dd315da6b4ce71c7b489127c57306799f1ae"
+        "sha256": "0f5e2029bd47a2481d5e561f352233fd1df7b53fba8b9ec6316adfd0c1a0d4b8"
       },
       {
         "path": "geo-mnogougolniki/samostoyatelnaya-otvety.pdf",
-        "sha256": "dad301e61077ec3dfcafc97c7d86fdd5ca0f886dc0a3bd7bf74b7b049065f430"
+        "sha256": "dcbc03569526b3fc1e9318324dd23f323aefea37a684e0e9818605ece3269882"
       },
       {
         "path": "geo-mnogougolniki/kontrolnaya.pdf",
-        "sha256": "f5e94e0c257398d429973582020b882f5e85c6b8c6c3060864546cc65f654593"
+        "sha256": "e9fcf9673ab90f4acc17c99903c96f2a3af6eefcda5a6cdfc7376e4481fc0faa"
       },
       {
         "path": "geo-mnogougolniki/kontrolnaya-otvety.pdf",
-        "sha256": "2432b6a4d7f53ffa38dd36f48d4a85a9b6d507b24b0b919b483469aebdffa5b0"
+        "sha256": "1aba6017fb17c289f37849b1363c91dc0557d1bd4f3434fd36902923037b1a8b"
       }
     ]
   },
@@ -3128,19 +3128,19 @@
     "files": [
       {
         "path": "geo-pifagor/samostoyatelnaya.pdf",
-        "sha256": "b107819e3f66e4b027d03cb7788b0a8048ed18815e4976720b3c768c3e65893a"
+        "sha256": "c4cb813e0b585a08b23999ddb4c1a401285e3efd0c84ea4d5f8a5521ddac021a"
       },
       {
         "path": "geo-pifagor/samostoyatelnaya-otvety.pdf",
-        "sha256": "2cca9197934357a9a9676fc4b259dd607ae8862bd4aa3a8ccd87dab411c7fb5c"
+        "sha256": "fac039bb0795a35b912517788efe9399840cf6b302a6e6f7cab5aa2a6f5e4599"
       },
       {
         "path": "geo-pifagor/kontrolnaya.pdf",
-        "sha256": "a5e5e7f09c8698d2bcd4eeb2ffaa38ea2e270aa780b531ef17633982a7bdc7da"
+        "sha256": "b6d54b41645f3b3878b518e0fbd337acff1992b848c815a08e3fec18ade6bc3f"
       },
       {
         "path": "geo-pifagor/kontrolnaya-otvety.pdf",
-        "sha256": "475e6d0a2779a3775a33b1e2e3c07c846385fe839b2086d969c8710b8c4b913f"
+        "sha256": "ff5ec44c27a774c16847f17518e7daaf241874677dfac90a4d9c7519c0fefa7d"
       }
     ]
   },
@@ -3157,19 +3157,19 @@
     "files": [
       {
         "path": "geo-ploshchadi/samostoyatelnaya.pdf",
-        "sha256": "045e82cac7e552bf3870d5d3d4f30d8fbe511b3c3963ab7cebc8ced2c1b9548c"
+        "sha256": "36de810efc9bd454a77216e4caa54593ea2089c951ce073a56c7528456530133"
       },
       {
         "path": "geo-ploshchadi/samostoyatelnaya-otvety.pdf",
-        "sha256": "369a1f1592015d8c156a39d7b318d4e03806fef0f59afe299453c10e6a78cd1f"
+        "sha256": "48b7ccb2aa7a0c841212a1f3a76460725fb1dafb887cf18e46b113069ef5712f"
       },
       {
         "path": "geo-ploshchadi/kontrolnaya.pdf",
-        "sha256": "5c3c272c5f6b7ce1fad4789228ee325589f60bf874fc1c7dfe6e1d2f693b7518"
+        "sha256": "0fb05a86cbc24560a55fce1f58e7426d101b0e7b4c91e6dd26fd06fc674ab751"
       },
       {
         "path": "geo-ploshchadi/kontrolnaya-otvety.pdf",
-        "sha256": "a264a52658424aa6c2461ddd0e8ddba9ee6bc5148b1caf41a6378a3daf9c5c0e"
+        "sha256": "71205e6fe9d357f96bfefd56330c9f9c71b4a6459d0313c0635cb4d303539beb"
       }
     ]
   },
@@ -3186,19 +3186,19 @@
     "files": [
       {
         "path": "geo-podobie/samostoyatelnaya.pdf",
-        "sha256": "40349725dfe89784ab9d03294a8b37b9e94f3cca062229402328607e0dc3626b"
+        "sha256": "9a8c7ccf58c411f03929cf7a805b9978ddc96b47951b6a767e3aca614458b5c1"
       },
       {
         "path": "geo-podobie/samostoyatelnaya-otvety.pdf",
-        "sha256": "545b00ffb0605d1d36b0b2bf9b01edc2fc13324c8c887e7abff3088f9e73ffee"
+        "sha256": "d9a2bfacae9fb4f53cb851de4f9e2c34f7e28309911886fe9734a3d8d1d1c764"
       },
       {
         "path": "geo-podobie/kontrolnaya.pdf",
-        "sha256": "0bc8a166063e63bb7e2d399073d024ac2c82392140c849d1c8933edaf54fbb95"
+        "sha256": "5baf996620c73a4d64bc0127802eeb01088dad9e21953429d6acb462f051f3d5"
       },
       {
         "path": "geo-podobie/kontrolnaya-otvety.pdf",
-        "sha256": "be3141f4002d141b929f6e82cf1a4d3273444372e9103a76a896c00497d55965"
+        "sha256": "4d53413cad0c9629be7fdbc616fe3a75f1b4ee5bb3bac635f4ed7142e19262f0"
       }
     ]
   },
@@ -3215,19 +3215,19 @@
     "files": [
       {
         "path": "geo-trigonometria/samostoyatelnaya.pdf",
-        "sha256": "03a4df6ca954bda86f9442fcf93a817d0bdda7b87ae56a3505bbf997aa142edf"
+        "sha256": "9f8c6a509b12c1c891bc4b33bffe1e833f3bcd7f2fa0fb37355b74dd477e13c3"
       },
       {
         "path": "geo-trigonometria/samostoyatelnaya-otvety.pdf",
-        "sha256": "6cdd8517f7af0eb1baaddf3fcfa94a9c6c0807236fc70f70235254a7817ef0d5"
+        "sha256": "ded2b8f62b77c87efd7bc8746970f763eff40cb28e224f9064a43de607290823"
       },
       {
         "path": "geo-trigonometria/kontrolnaya.pdf",
-        "sha256": "48ffb50b6d880a6dca3f4a5cdd64377c27201d2832dbe0de889e796ff7f72b34"
+        "sha256": "f472b2261b333b19717d5bd653018f84ffcdf8f440743d2d8ae31991eb426daa"
       },
       {
         "path": "geo-trigonometria/kontrolnaya-otvety.pdf",
-        "sha256": "e8c28ea3a1a278ced44ba138e222254a4d845d12a92059fe69b9e4ea73957bc3"
+        "sha256": "6b0e54247fd31794b8f0eebdc4a65f7fa7b3f1969dffb33b0cde9fbd22cf7e6b"
       }
     ]
   },
@@ -3243,19 +3243,19 @@
     "files": [
       {
         "path": "geo-vektory/samostoyatelnaya.pdf",
-        "sha256": "2d3b345513576533debd6f397c08ef5cad272226852f9cc53465766c2d9a65bc"
+        "sha256": "7bfb1b93a997d6151054ecd2eec32abffcc4c9341612e8a943bd45b0b04ab133"
       },
       {
         "path": "geo-vektory/samostoyatelnaya-otvety.pdf",
-        "sha256": "5737cfb5d64f89baa5055428d7a3e5759307706fdcf4b5ff935f959dea1c2042"
+        "sha256": "5fe457da98043c7a02581cc30b1eb31ab37d70dba554ee2006381bd8aed1da0e"
       },
       {
         "path": "geo-vektory/kontrolnaya.pdf",
-        "sha256": "4afac41a9d5714b7acaa3918d2171a3b8ba152528ff3fa5034dfa924281762af"
+        "sha256": "eebb53c76780e80ee59d3beb8bcdb3bd2eece866fc096da967496ab01b8f7703"
       },
       {
         "path": "geo-vektory/kontrolnaya-otvety.pdf",
-        "sha256": "14f5a5696da9b7555c4a9f9f9cc8139744ebaaaf966dd778c5cea6db0251efbd"
+        "sha256": "407d00464d2b05437c25d117a3d55f3bc65cdab53b69b0a7928b27c9c9a4ff1a"
       }
     ]
   },
@@ -3272,19 +3272,19 @@
     "files": [
       {
         "path": "geo-vpisannye-ugly/samostoyatelnaya.pdf",
-        "sha256": "58d04bf8417b4d7a0e013edda5aadf7f9fd1ba4d4bbb22154bdf8b0a4f9d4169"
+        "sha256": "2277fef7b7e547b3e2149c5c4884bfabb1d43d37def512d2585569c775685430"
       },
       {
         "path": "geo-vpisannye-ugly/samostoyatelnaya-otvety.pdf",
-        "sha256": "addd0d4b68cab76e38e82f21920f7f80cf911af8639c8c89f1a11c06b9707af5"
+        "sha256": "54c896e2e436e1e7c9d2dbf46994c958d0c0c1bc246396e663298bcf41b0fb3b"
       },
       {
         "path": "geo-vpisannye-ugly/kontrolnaya.pdf",
-        "sha256": "29cf010b2c1e7701f43c1291ecfd5ef1f702a3d010cf8683d936fb87ec782d39"
+        "sha256": "5656373cc997fa2c9eecadad1b14b21ad4be5680229241aae0fb10a8da55e5df"
       },
       {
         "path": "geo-vpisannye-ugly/kontrolnaya-otvety.pdf",
-        "sha256": "13b711af05fb3aefbb6af622ff53594eee689f0684035bb3a3805c714c1a9ce1"
+        "sha256": "4ff9474dfc7e1da67025220ac0292a383efac167b064831f4d15106bd2a361f6"
       }
     ]
   },
@@ -3311,19 +3311,19 @@
     "files": [
       {
         "path": "alg-arithmetic-progression/samostoyatelnaya.pdf",
-        "sha256": "e1c2ddbcd6a69524e1120d4160868c941f654009cedc3b8d5b768341c733b076"
+        "sha256": "1ee8ecc0a2b91de0fa82aa8b995dde02f2e1b13eb279632b27d6281542719f68"
       },
       {
         "path": "alg-arithmetic-progression/samostoyatelnaya-otvety.pdf",
-        "sha256": "400297cf572cab9776b87ad2a73816e50694a552b78ff1a413489947c45c975c"
+        "sha256": "9d49335710688e442bb2557f0b867b9010a06276510ce66681fc69a47a6b03a3"
       },
       {
         "path": "alg-arithmetic-progression/kontrolnaya.pdf",
-        "sha256": "ac8e1284df7f30edae54b7d4b07e55033393874b3e09b6c9e2985e4a606b4ae1"
+        "sha256": "18cc5c787c3aa5c1e8a28bfb70f77a20315bbbc1a6d30e22e1a70dcb7c8acda8"
       },
       {
         "path": "alg-arithmetic-progression/kontrolnaya-otvety.pdf",
-        "sha256": "46929754be1d68bc18e1913e4903a8bdd6c221e0cd34c376404f989ddd865648"
+        "sha256": "63e8ac6711ae960bad188e6c45d896b8dd23df67b0fdbd451bacc7acca30106b"
       }
     ]
   },
@@ -3350,19 +3350,19 @@
     "files": [
       {
         "path": "alg-geometric-progression/samostoyatelnaya.pdf",
-        "sha256": "01150c0a3530c4a1ed5671f4245f427e348d9039a7107e68c5cd7ce186103b46"
+        "sha256": "9b6716d6ed67d16ebd85e41871316a19587a03da4e6fd56e9e8c0b974d52ad26"
       },
       {
         "path": "alg-geometric-progression/samostoyatelnaya-otvety.pdf",
-        "sha256": "e2fd1cf513b1a3f650cc54cb6975f664c98484c8aaae55a2971cd59e27708537"
+        "sha256": "c5c37b5da9618045b39a18bec285c8fc1d6a061385093dd32aec23b85dfcdbc7"
       },
       {
         "path": "alg-geometric-progression/kontrolnaya.pdf",
-        "sha256": "03c0d2217cf22d4294a685cccda93291f8bf7ccedfdaa29a0714c080fb952ea7"
+        "sha256": "8ef914d134f76ccf2f0ac79b9f6a53fc82d743b6290e28c18f39db1f0e94fad1"
       },
       {
         "path": "alg-geometric-progression/kontrolnaya-otvety.pdf",
-        "sha256": "19452683b0822e2b6ed8cad50c2b76e6bf5a74ce6cdd79f09a75264978b296d5"
+        "sha256": "864156d303fd0e0fb11e3ac339fb309cfe3cf7561c0609b63ca566d82c80ade3"
       }
     ]
   },
@@ -3400,19 +3400,19 @@
     "files": [
       {
         "path": "alg-rational-powers/samostoyatelnaya.pdf",
-        "sha256": "43fd17cc5806562986211f269001d1d164c8ef71307e248ddbb54f281f0fba5d"
+        "sha256": "690f80ccbe4a25c41a0388c5263594b214ce04015d8e0024ffaa0be34230d35f"
       },
       {
         "path": "alg-rational-powers/samostoyatelnaya-otvety.pdf",
-        "sha256": "b5c14316fdd6b7a6b22e50702b21ca35258d521c49e003fe8e216d5f9e943cdd"
+        "sha256": "753a4189e36dc4e52a1ba467b835e647fdfe2fbca4b35ea7aeaa4d2e6b4d2334"
       },
       {
         "path": "alg-rational-powers/kontrolnaya.pdf",
-        "sha256": "386282af14052664c986cd1a8462a3255ce120b8a6e734df6622479bc36678f0"
+        "sha256": "429192fd6ec107d96a87e44123db9bfea677e06074dec4fe354c309aeb8e9c1e"
       },
       {
         "path": "alg-rational-powers/kontrolnaya-otvety.pdf",
-        "sha256": "393f19e755cd236bb2cd16f8978ae0be216a6ad2369eb98beac782bc6e204f47"
+        "sha256": "2ff5e9709f484cbb2c429c49e76c77b22284d1f3a23004e2a363dfe2ed10f019"
       }
     ]
   },
@@ -3431,19 +3431,19 @@
     "files": [
       {
         "path": "alg-recursive-sequences/samostoyatelnaya.pdf",
-        "sha256": "959eed9f4eb231381a4d63d48f3ad31ee3336bc57e13fe481b06adb3c6106ee7"
+        "sha256": "111a1297f4d7b2633fd55763b1f57407435bad78b247a9962d89ba84c426a463"
       },
       {
         "path": "alg-recursive-sequences/samostoyatelnaya-otvety.pdf",
-        "sha256": "81b590276ea61f74c40c98906b2c750329a0d1437ffa4c823b5c33a09ab76905"
+        "sha256": "76ed75f72a8bb2ff7e261616797650854afd52e807808b731a5bc200bd9ed907"
       },
       {
         "path": "alg-recursive-sequences/kontrolnaya.pdf",
-        "sha256": "3c76fcacef78194bb89b8ad0723bf2eb566773bad84b4694ca26ac3a8dd52459"
+        "sha256": "6b291cfc9dc6104295b3d7bbde6db84c09c05cb2dc3fadd4a57853d96a36c1bc"
       },
       {
         "path": "alg-recursive-sequences/kontrolnaya-otvety.pdf",
-        "sha256": "f8e581dd5071c4ade45f1b2b767915645284af25af837f214c81030271840956"
+        "sha256": "2d87df83bd607410223083107a8e974e9f8872dd3f5177775d1037f2b3fb2cd1"
       }
     ]
   },
@@ -3459,19 +3459,19 @@
     "files": [
       {
         "path": "prob-binomial/samostoyatelnaya.pdf",
-        "sha256": "2a84b79d519b1203f493ddef1bea9018cd94bf766590d04e0a15f8ef995164fe"
+        "sha256": "83cbb71f1c5e3b4bff723bbe6c0405acecec86a5e8084965d2ebe8796fc3492a"
       },
       {
         "path": "prob-binomial/samostoyatelnaya-otvety.pdf",
-        "sha256": "1f1727ae65ba73919fb5647f3bee93b2a22136d2e42017ba586219595798754d"
+        "sha256": "fdea4b73761961a4c6f344ab0f8d11179c9d88d492652dff929aa511c4e5efa0"
       },
       {
         "path": "prob-binomial/kontrolnaya.pdf",
-        "sha256": "5ef11ae0acab10ad3da98bbf6f4ed5853512a054c638fa770a015881527a8eaa"
+        "sha256": "230c2ec99bc65f71ce58634487b26268272180d8c9d00bedebd7cfe7bfac4466"
       },
       {
         "path": "prob-binomial/kontrolnaya-otvety.pdf",
-        "sha256": "ee087cdb4a5bea876b195db6b08c6bd2e861d1be6389267a0dd2250e6eb75ed8"
+        "sha256": "13b8a7d6aa15fdf1198460c7dea14b4328b512c72780616cc0b9635fd3176f0b"
       }
     ]
   },
@@ -3488,19 +3488,19 @@
     "files": [
       {
         "path": "prob-geometric/samostoyatelnaya.pdf",
-        "sha256": "6181001ccda3be10091955b5ae4e6be62c55a58831ecc754127eef74a6d916d0"
+        "sha256": "fbf89be47416a5b58f1c8d745cc5560d66d9f62fccae6323f8716893c897b194"
       },
       {
         "path": "prob-geometric/samostoyatelnaya-otvety.pdf",
-        "sha256": "12f541cb5910214156f99c155450ce3c7e0c4716061a6575ff0c5b15702e2cef"
+        "sha256": "7d3ab18afb1ab89bce356209582f6f60cee394bf123bdd261f5d04a8fb190079"
       },
       {
         "path": "prob-geometric/kontrolnaya.pdf",
-        "sha256": "40da6e5af4b8ef657c238788780b20156d1fa33e3d79f6d9663e136fb1a231fe"
+        "sha256": "e53744bea0015e92d705f429fb54b23476f24de50b09a3c5dce0d12ce0730a09"
       },
       {
         "path": "prob-geometric/kontrolnaya-otvety.pdf",
-        "sha256": "6bec5035377453b08ac43cbbf5f9e6fb474f5ee5262492efc50dfa91a54f7368"
+        "sha256": "0fdafb83ff57be838e1aafaf249fe588d7554543af16e71d6875644754838747"
       }
     ]
   },
@@ -3516,19 +3516,19 @@
     "files": [
       {
         "path": "prob-random-variable/samostoyatelnaya.pdf",
-        "sha256": "313c65036868e40edc8f0719524865c0125f77409ec79f4322b7fe31b806d926"
+        "sha256": "9f1a97fb9e5c3b0553f1f295e26c04b78c5805e7ef5755f17fb9c8d3d155b2e6"
       },
       {
         "path": "prob-random-variable/samostoyatelnaya-otvety.pdf",
-        "sha256": "6c145d13986b914c209fc6f9c6831b97a6dc8dfe1c61eaa5adb7b22f73f2f940"
+        "sha256": "b1a613fb4b944985f791cc9a02f19d67cefa66eb71faa6eeb0122d0ed0512816"
       },
       {
         "path": "prob-random-variable/kontrolnaya.pdf",
-        "sha256": "767072ee2362608812d2a573f65dfd1aa1e1d7a14958989a3f330ca97d1e333c"
+        "sha256": "5948aa66bd272dd5c91d41811be72b4d12bd210c298089f006ea3001f456d3d5"
       },
       {
         "path": "prob-random-variable/kontrolnaya-otvety.pdf",
-        "sha256": "f57f30a1eca7137515689e79a6184b2f4b1c93431fb5212e32047a5f3f357372"
+        "sha256": "e8a494e2a6fc6981fb2a9fe204c7d9c32ded713883aeb6f023ac8c87b0164e85"
       }
     ]
   },
@@ -3544,19 +3544,19 @@
     "files": [
       {
         "path": "prob-success-moments/samostoyatelnaya.pdf",
-        "sha256": "fdd39f95711cd8d2a76592df86dd1daa805b152fc4330f451bd5b4d9c42f6857"
+        "sha256": "65ab88966753da9864d088c70293da28219f9b7ff4aa1373109da4050699a400"
       },
       {
         "path": "prob-success-moments/samostoyatelnaya-otvety.pdf",
-        "sha256": "7dcdb27940438b5f463386bd0d0f2c0161f8dd55bc99698a9eb81c591e318d0b"
+        "sha256": "3595ed05a1ef089be6b80ffd66f3b2e810c5db23ef110963bb2a60f8a1317cee"
       },
       {
         "path": "prob-success-moments/kontrolnaya.pdf",
-        "sha256": "9c5d38b1f016ae85e23b40ca05cb9add25f46d022cf419eba7b695955f50a2b7"
+        "sha256": "767fc97b9ea64d32c57b751e4c0afdcfb841e2cfa7e7a543c51c238d0f3471e6"
       },
       {
         "path": "prob-success-moments/kontrolnaya-otvety.pdf",
-        "sha256": "842fd14ddf90591c286dc819e3d71fe43d29e5b61c141a3f0303c398b609db77"
+        "sha256": "48287c04d694ea37dd6dea22a41aefc2874beb2612ecef7f6ee9b53334bffdb3"
       }
     ]
   },
@@ -3571,19 +3571,19 @@
     "files": [
       {
         "path": "geo-dvizheniya-ploskosti/samostoyatelnaya.pdf",
-        "sha256": "709239f5e32d6091d30252d739d1f256df3e12537f40b8e003bb2fefa13875d7"
+        "sha256": "ff5ef22e8a1c1738281654b751fffbb5dab89b71d2e1ec0d24eb1f6f8a38d4ae"
       },
       {
         "path": "geo-dvizheniya-ploskosti/samostoyatelnaya-otvety.pdf",
-        "sha256": "311337d2ecede47aaaf9e33cf7ecd40a2f721e811b0adee434cee3c86edef6ef"
+        "sha256": "7cc9e82368535cd8877a6532288f7bdb10f917c7b396e42b8ff1ee44d5d04a8e"
       },
       {
         "path": "geo-dvizheniya-ploskosti/kontrolnaya.pdf",
-        "sha256": "6f5f130f24e20a4cd1d069018188b6a6d90b50073ab1943ff76267078d887a4c"
+        "sha256": "b0273f8883f11ae55bc1ed301e626c7d668ff5718bc601304609350cbc0300b4"
       },
       {
         "path": "geo-dvizheniya-ploskosti/kontrolnaya-otvety.pdf",
-        "sha256": "295c9b5477bfbf9c0381de77f23c1c3e807d8f56e004d0048a3da0eef611c294"
+        "sha256": "85ccf9e41eeb70f807d6a269f48afa8259aaf9b09a196f2a4f44594238a07134"
       }
     ]
   },
@@ -3599,19 +3599,19 @@
     "files": [
       {
         "path": "geo-krug/samostoyatelnaya.pdf",
-        "sha256": "10154955f3a444f13cb18fcbf9c74945edd8157c02275759e0ba95dfded9fd22"
+        "sha256": "d2c8f8bee0540c44a4bcfdaa8442a6a6feb36ce7c10689d1b84862989823f437"
       },
       {
         "path": "geo-krug/samostoyatelnaya-otvety.pdf",
-        "sha256": "ae7b1d65c9fc7922917b7cf01cd9b5eb6808d050b52ba22975b2069a897dee01"
+        "sha256": "34fdf7e887f0031a2ec478fc0980071af9303933fb0d7000848d975f50535b09"
       },
       {
         "path": "geo-krug/kontrolnaya.pdf",
-        "sha256": "14389bff8774b6b203097b093d3ffb40c9b480c72669f3f5edb951a614d0e7ee"
+        "sha256": "0b69aae8a1787dd05b6ffd29e34ab4ff4d1532c7bd6a49b8a501522dde17df62"
       },
       {
         "path": "geo-krug/kontrolnaya-otvety.pdf",
-        "sha256": "cd2dd11bd5d858ce1d87ce8db15efe50d643766bfa014311968fd598db5f2417"
+        "sha256": "e3c9fe0be8f4e35f2515c478f6921b33f5d34e7d318d33653e29358f3853f910"
       }
     ]
   },
@@ -3626,19 +3626,19 @@
     "files": [
       {
         "path": "geo-teoremy-sinusov-kosinusov/samostoyatelnaya.pdf",
-        "sha256": "26855f51ec51b890209c42eec9b90af5b9b73da6860c1ae2e2414abba002a54f"
+        "sha256": "042e40249f6f2efdec407c9577316fb549864162d1346610afd1fbef1aa42752"
       },
       {
         "path": "geo-teoremy-sinusov-kosinusov/samostoyatelnaya-otvety.pdf",
-        "sha256": "83be6c40f2f8e89cca8ff58510f3ba6efabed7bde79304aca931d0b3fe0363d9"
+        "sha256": "0c202cc8c3b663efb137feaf285b7018babda28f3bd6b7e73503a5a288824bbe"
       },
       {
         "path": "geo-teoremy-sinusov-kosinusov/kontrolnaya.pdf",
-        "sha256": "e07a46d36ee467fc3007b34d1ee90c900387da8f4cb5996634eb1ca369f3314c"
+        "sha256": "f619a2c8d8cf3091c318f02f6541a0012d1fec758d5d095dd8d94cd5e83dd698"
       },
       {
         "path": "geo-teoremy-sinusov-kosinusov/kontrolnaya-otvety.pdf",
-        "sha256": "fbf2a4a882cf69af2dd6962aecf872086acd21c52eb447af1f17112689e97e31"
+        "sha256": "47235057065f342d85a23e924c9410671143ba8d19b5e170df0b635cdc727fcc"
       }
     ]
   },
@@ -3666,19 +3666,19 @@
     "files": [
       {
         "path": "alg-derivative-applications/samostoyatelnaya.pdf",
-        "sha256": "23f8a740e040c9aae86cb282a91b9c0df7a9fb693bb2314ab2f1e9db200f3ba3"
+        "sha256": "e31497bb81132ea675143e0605eaa9670f24ac71e15674286687552a893d6aec"
       },
       {
         "path": "alg-derivative-applications/samostoyatelnaya-otvety.pdf",
-        "sha256": "fe918f807846c4758f1f451d1d85061de776fab02fd25db12d67aea4fd83fd19"
+        "sha256": "e9d6894f1cf64b8a21c4df9320ea3ba7e92398d2214959306dd5e593e64b1053"
       },
       {
         "path": "alg-derivative-applications/kontrolnaya.pdf",
-        "sha256": "bdaa51d328fd4e87795936b2752ce8935d34d05b06a9fb417fd7b54e8fa19ee2"
+        "sha256": "c738ddda481f8c1add2ead5ad54bf9b06562d8ee85d34968036ce8a2a61484f9"
       },
       {
         "path": "alg-derivative-applications/kontrolnaya-otvety.pdf",
-        "sha256": "e1e70384b84623fe128b329b34e5c6603b8d12266af953060fc434e33f587a89"
+        "sha256": "fee77a790af0862853fa9aa21b69e71203ecfa801112b4e1fcff58118b42161a"
       }
     ]
   },
@@ -3698,19 +3698,19 @@
     "files": [
       {
         "path": "alg-derivative-rules/samostoyatelnaya.pdf",
-        "sha256": "9ebc8b4e69a4ead9ff36ed0ded3324ecb19aa513bd3ce0936ab7649f654186f5"
+        "sha256": "2b38bf54286707797050fe399a17ab95aa62067a282cd285ca5429e93d662a4b"
       },
       {
         "path": "alg-derivative-rules/samostoyatelnaya-otvety.pdf",
-        "sha256": "0a17a81ae92c96d8331b5611bf90128c8aa4cd2a77e8f9cd92d6b3116334f81d"
+        "sha256": "2f3375c34a350d9809b65d0241b70ef04a839cebfa48b76637b80f78533bb0c9"
       },
       {
         "path": "alg-derivative-rules/kontrolnaya.pdf",
-        "sha256": "e2ca2f3c308632663f32b8d18fe3a376c9c42da815514d27831e943ee1f1b9ee"
+        "sha256": "77ea1f2a97559dc1e5d83edf46456c66743626067fca4bfa82367c2617f22b0b"
       },
       {
         "path": "alg-derivative-rules/kontrolnaya-otvety.pdf",
-        "sha256": "61f8076d4c16f852ca6162d12214d624ee71e81516f986021c256d3201e194ed"
+        "sha256": "3d777f343ec01eed4a9cdf3ea9bf3bc9350ad9c8ecbdd9be91ced0f4b5b1bb4a"
       }
     ]
   },
@@ -3738,19 +3738,19 @@
     "files": [
       {
         "path": "alg-derivatives/samostoyatelnaya.pdf",
-        "sha256": "1be8595ebf25501f3dcc4566ab20e4d4a161ae63b66931608d1ba02e1b385957"
+        "sha256": "b80ca7f2e329f2b4dd68f60a18a4342f04fd5538704a55f2c74c12a8e5ee8d37"
       },
       {
         "path": "alg-derivatives/samostoyatelnaya-otvety.pdf",
-        "sha256": "b84477b182d7e3a3e327f43c32118bcf3f6729aae81ef472dda3e166788ddaa1"
+        "sha256": "1797451946c72b479172383a222b32396473a63728180edac3ca21a21f978bde"
       },
       {
         "path": "alg-derivatives/kontrolnaya.pdf",
-        "sha256": "0b68e5748cb3af04c2f39dd0fcbcffb02b5d8786bbc34526154f2d95ef4e570b"
+        "sha256": "67d6d5cb49fd92c08d2c570e499c5277e3ad27192ea3bb5a52956ed761dcc90f"
       },
       {
         "path": "alg-derivatives/kontrolnaya-otvety.pdf",
-        "sha256": "3335be32999097654ee705e36c8a01e6049c9fd985de7c8d04de8998cbc8cf4b"
+        "sha256": "17ea205d2fdd1e20ea83861fb7c8abeb3cb3e45ce67ec460356298aaedd0d7bd"
       }
     ]
   },
@@ -3775,19 +3775,19 @@
     "files": [
       {
         "path": "alg-exponential-inequalities/samostoyatelnaya.pdf",
-        "sha256": "58bf20265518ec1781a61a2c82bb921dca1d74f6b9d2f3c5f950fc83e9ea292d"
+        "sha256": "f66e0bbe6c6b536b437770f9b6eaa2ee4e7b9ee75904fc8955b43f862d4dcd95"
       },
       {
         "path": "alg-exponential-inequalities/samostoyatelnaya-otvety.pdf",
-        "sha256": "a7297b1188eae50e3f857717da4e5cc7fc5ef7721b81e52a23ae1cbdc50b3b8d"
+        "sha256": "1ede13bce9d63d1ee83c59193cb41f3b415cd3a656814882df75d41504e658fd"
       },
       {
         "path": "alg-exponential-inequalities/kontrolnaya.pdf",
-        "sha256": "09bbe10eaf53fdf70d26aff6d853b42ef19faf52c3c85e8a055350f21db9281a"
+        "sha256": "68a4a40348d128a009d096696737a5acd9418fdb05500760241554bd49e8fca9"
       },
       {
         "path": "alg-exponential-inequalities/kontrolnaya-otvety.pdf",
-        "sha256": "063025beaed7ad620d42ace323dfefd4e771a795fdc32e0f8108a877d937fc55"
+        "sha256": "b11064eb634160d674b908a65721c22a88d6db6e004ad42d9540842a4ee70da9"
       }
     ]
   },
@@ -3817,19 +3817,19 @@
     "files": [
       {
         "path": "alg-exponentials/samostoyatelnaya.pdf",
-        "sha256": "255056722a268054cb29497e4f406d8de3db0e1f2af5f804c45eefedadc5c72f"
+        "sha256": "092f14000b2d2ae2696fe10518de10f0f26831bc59b198e8d6941598767801e6"
       },
       {
         "path": "alg-exponentials/samostoyatelnaya-otvety.pdf",
-        "sha256": "ab3febd5544a10c74348a873ec6a8ac1adc768cd63f9528ccb25ad24489bb3e7"
+        "sha256": "bc1315b692873b3f66067aef5ba103af567a030a65f7cc6ff3524d8b9d8c8e7d"
       },
       {
         "path": "alg-exponentials/kontrolnaya.pdf",
-        "sha256": "6f874b8b81f52a759e55983810274273b0b02da456a7325c5abe773bbad90944"
+        "sha256": "3e643199123ec5774ab33629753665780ebac4fcf59d07447fa24ef12c84ca58"
       },
       {
         "path": "alg-exponentials/kontrolnaya-otvety.pdf",
-        "sha256": "95a962692d3d4fd4184484444ce8787b34391192794e1303eda33ea595dc0d90"
+        "sha256": "b795716b7da909ff891ee50ca868512fe20e4285c9e0179f5efaca2536e146ba"
       }
     ]
   },
@@ -3859,19 +3859,19 @@
     "files": [
       {
         "path": "alg-log-equations/samostoyatelnaya.pdf",
-        "sha256": "9914e6f0f7174b2616a19970ea3dc7c54cad446aea0fa6eaec671d186511a3b1"
+        "sha256": "6479a669be9cc9b39e04e56cf51ec6d60dc85468aa8ccc878f287e81ebb37e26"
       },
       {
         "path": "alg-log-equations/samostoyatelnaya-otvety.pdf",
-        "sha256": "8c4a309862e802bcccfbeee312dcbea41bfa3aa08ad7b036afdc92b4d2bca527"
+        "sha256": "d98b30bf2e2fa4c8ce44da75dfdd25b58f17b438303edb90ec84eaea88460736"
       },
       {
         "path": "alg-log-equations/kontrolnaya.pdf",
-        "sha256": "b3b349a2cd44874fcd9774d6c92411b0541e3396ff04cfd1e6aa4accee7cd607"
+        "sha256": "44d15b7fbe25c91b9216d6b8711c471ae816b8b4a97fc535e3309d46323ea698"
       },
       {
         "path": "alg-log-equations/kontrolnaya-otvety.pdf",
-        "sha256": "e70901f7d5dd4c5813758b76f35d4fa745b5dac626b567eac7da14f248e00339"
+        "sha256": "f844e7439eb06278cc7dfc0b8535db3169249f8833077c0fec2ec912d20c6cc8"
       }
     ]
   },
@@ -3897,19 +3897,19 @@
     "files": [
       {
         "path": "alg-log-inequalities/samostoyatelnaya.pdf",
-        "sha256": "338283c35acc0c39c9803d39689ee8acc3a897ebab4672072c17cc96ea12506e"
+        "sha256": "84f5935e070e7e2957bfee6c987dc40db6b4e254692fce1df6869142a7f208ce"
       },
       {
         "path": "alg-log-inequalities/samostoyatelnaya-otvety.pdf",
-        "sha256": "32ff110db12128462591c70c31b3c05e6d2d8cb34c7dad9877bc61e45165d5fa"
+        "sha256": "38eaa00d1483f67dc8b8af41e24d700184fada2bf9bb83dfeeaf9f51653bb053"
       },
       {
         "path": "alg-log-inequalities/kontrolnaya.pdf",
-        "sha256": "8579877eb81d4c9ea58bd848b45494f263d7ac2fd9d977f719556f31f23d8661"
+        "sha256": "e2b831a80d62d0a3ce8321df68c6864ee7eb9da13bcd5e6b2670b1deffb464c7"
       },
       {
         "path": "alg-log-inequalities/kontrolnaya-otvety.pdf",
-        "sha256": "5d575bc83e541005e3d3601c6b1543dfe0f3714f7d8c802016fdd9b6e7e05b1d"
+        "sha256": "52c54571d7aca85c1d4007e1e108ef836f2eaec859646947aea6511762046210"
       }
     ]
   },
@@ -3934,19 +3934,19 @@
     "files": [
       {
         "path": "alg-log-properties/samostoyatelnaya.pdf",
-        "sha256": "73b721b4c5ffdd8d7cd7831123e2d60fa25b4df0b845ae525f92d5e87f659949"
+        "sha256": "3eaae6b11a982147ba8bb3515d4e8795cafbf75f1b7b67c58296f5bf154d11ae"
       },
       {
         "path": "alg-log-properties/samostoyatelnaya-otvety.pdf",
-        "sha256": "dc65c99836698d551db9c478d7594c23bd32ae9aa401eed6d9108e1a797179e2"
+        "sha256": "6c464bb071055e559251a818d268a98bf101b8a8519d4be514f214a96455fe3a"
       },
       {
         "path": "alg-log-properties/kontrolnaya.pdf",
-        "sha256": "7f7f76648424cdc0f8baaca7796faafa81e248031b2a3f3cae85f0258f4babf1"
+        "sha256": "8ca1bbfe9df87f134cb5240a0fbc04c282686f69061594431c30dcb4ac563f03"
       },
       {
         "path": "alg-log-properties/kontrolnaya-otvety.pdf",
-        "sha256": "89bcf6dac6c4f24e1b50d4a8a673ffb3864c5799565f3e147c3bca78a6bf9ac9"
+        "sha256": "7106e36ba32df50ddb0aa4f821034a0cad59b3774e41f2b536ded4c9421cbe54"
       }
     ]
   },
@@ -3978,19 +3978,19 @@
     "files": [
       {
         "path": "alg-logarithms/samostoyatelnaya.pdf",
-        "sha256": "5075df1d5b64b0c12cd95a46e445724a446f6d8487d3df722436ff82121a6a20"
+        "sha256": "64b609a5f351026b1e3444e0120370ef70168431a8774c3206f83ae003fd290a"
       },
       {
         "path": "alg-logarithms/samostoyatelnaya-otvety.pdf",
-        "sha256": "8b7530ed0c0cef36b3e25b25883004bead25f6dd78771a229e967795bd5b876f"
+        "sha256": "1016cc7fbd13db498808bcd28f937a0eec4087faab527f5f660c43bed6dd97c4"
       },
       {
         "path": "alg-logarithms/kontrolnaya.pdf",
-        "sha256": "26ee2518964bf3b9173c39c75dd9e62104e09b10aa21a347aa1e8dc79f7b11d9"
+        "sha256": "2eadaa0a89cdcbe201e0605de9978673f7c82ce65a88dfccbb32268f37fdf2ac"
       },
       {
         "path": "alg-logarithms/kontrolnaya-otvety.pdf",
-        "sha256": "bcc7654d4e60a5259623536dc5c997d239ea0fbcc738906c1800d69613771d05"
+        "sha256": "b4d595a8abc21d5962f43e9add214560d657765d4d53392bbf39037f22633042"
       }
     ]
   },
@@ -4017,19 +4017,19 @@
     "files": [
       {
         "path": "alg-tangent-equation/samostoyatelnaya.pdf",
-        "sha256": "4aec42a17db3e3d04cb7074970df894a86b3cff9654644f3b78fc4d8c6867527"
+        "sha256": "95dfa782f2e6679aedc33ac54703a5b90edca9373480e8653dba01cf23f0779d"
       },
       {
         "path": "alg-tangent-equation/samostoyatelnaya-otvety.pdf",
-        "sha256": "f7ce18ebb2e4bafdbd14f16f42406f94fedf93a717bd73862fcf27818670e9cb"
+        "sha256": "997131cb087119c63c2df6a9f1dbf0591562c611642cfa929338980eafc466e7"
       },
       {
         "path": "alg-tangent-equation/kontrolnaya.pdf",
-        "sha256": "e34b2a2e49e51a298a3eb5175b783554914900bc6d4cd82c80732b34ac8b6e6f"
+        "sha256": "88a9e00d16e88c4f1f31b7697ee8017c92d352dcb3b85ec8eaa4617b871e37b7"
       },
       {
         "path": "alg-tangent-equation/kontrolnaya-otvety.pdf",
-        "sha256": "ab2641819a512b4f04db01add16a1e249891d3f59e94bb8fb84b089835fa76fe"
+        "sha256": "2c88dfd8d061477f38ea5001980b56125ffc0bce6668c505a6113cc44df61902"
       }
     ]
   },
@@ -4058,19 +4058,19 @@
     "files": [
       {
         "path": "alg-trig-addition/samostoyatelnaya.pdf",
-        "sha256": "fb4453f5050e6ee580e34d40a073733f7c541926bc9d5c67774ab61bcbd70927"
+        "sha256": "ea37231f4f9e6a7ebcfa6360a6fb1bcc5e92cb8b02926cb49865937605cd4d88"
       },
       {
         "path": "alg-trig-addition/samostoyatelnaya-otvety.pdf",
-        "sha256": "61f8408bcb2350b8b310a24d2af6b56db7d810b6b82ee6adb8811547e9aba661"
+        "sha256": "81e251d6cf622e75590ce7e8e5f42ffb8de750451d43c49eebc849ca6044db3a"
       },
       {
         "path": "alg-trig-addition/kontrolnaya.pdf",
-        "sha256": "343edbafee9798550538be123da7e85b68c358a99ac79e8c277b64c8c90c8272"
+        "sha256": "b89df469196cd6a1743920ff52138e7d5979482460e4d5957040a5af1f79a357"
       },
       {
         "path": "alg-trig-addition/kontrolnaya-otvety.pdf",
-        "sha256": "642fbb6a44e2f70fda726ca2d38a3821a4a5c68e4b3fa09e40acad97feb551a8"
+        "sha256": "fddc6251267dbcaa0f0d92ecf25bd56a6fd1e2b1c9a785dfe432e0b79ba45ea6"
       }
     ]
   },
@@ -4099,19 +4099,19 @@
     "files": [
       {
         "path": "alg-trig-equations/samostoyatelnaya.pdf",
-        "sha256": "9593f2a0499760a1a18e44d89dfb050e987637c62f1d39903b630819a006c5be"
+        "sha256": "447110fa3411654aef44b120b3f0eeaefaaef353eeae91cb6a73e305db54ddc3"
       },
       {
         "path": "alg-trig-equations/samostoyatelnaya-otvety.pdf",
-        "sha256": "50b989564a790680d1d5f0b763ec6a9acf5741f3320e6c55266b57fe36f1eb66"
+        "sha256": "0e2d0dedeb98195f541edf6497afc0a533818e6986991c75af181419a51ce887"
       },
       {
         "path": "alg-trig-equations/kontrolnaya.pdf",
-        "sha256": "fdad73435a680096c91c5e1d509490d932cb53170dd72109edad94657e66b346"
+        "sha256": "6e303bc6e05e63e99a35b0e64ce4d30bd8e75fc5edf22e93a02c2018bc2e3e30"
       },
       {
         "path": "alg-trig-equations/kontrolnaya-otvety.pdf",
-        "sha256": "9364e4e6a69248fbd16a9c361d5278ebd7aeabb08578c7fe4039e3159398c5c2"
+        "sha256": "83748792f785ce72ae2400b49ab54d8fdd97f3a1ddde992a06a2f3b16b9f153f"
       }
     ]
   },
@@ -4140,19 +4140,19 @@
     "files": [
       {
         "path": "alg-trig-identities/samostoyatelnaya.pdf",
-        "sha256": "6d86f8746975005ee950b505708bc0c8d14f0f438f9cc3c647f8d9acbff7f80b"
+        "sha256": "91d1c09ca825a6fbb1228699c296fa4361d47a3072824d449d543263da84e1a4"
       },
       {
         "path": "alg-trig-identities/samostoyatelnaya-otvety.pdf",
-        "sha256": "fc80f431d1830094d08073ae21800896f0176de950b5a342f52a39e264a34107"
+        "sha256": "91f6f97bf9438e2a7c24539e5e9f71c18c0f0c698181e4d5f68516b19c3e635b"
       },
       {
         "path": "alg-trig-identities/kontrolnaya.pdf",
-        "sha256": "d2df563ea40922086400a45db4160eeb57437b1d075134f9ff7bd2fbee2d5b6a"
+        "sha256": "4ca243a8764e63bc55b1c3a7295676c37dd2b1dc030c5e48e2611776fc2957c4"
       },
       {
         "path": "alg-trig-identities/kontrolnaya-otvety.pdf",
-        "sha256": "d7af39620de88492adb0eddbc1c8b9e84d423674a1be50dac355fa83d541324e"
+        "sha256": "2160a4cf7e96e1828bb46cc9c9dac9002c27277166da259102a506548e825370"
       }
     ]
   },
@@ -4183,19 +4183,19 @@
     "files": [
       {
         "path": "alg-trig-values/samostoyatelnaya.pdf",
-        "sha256": "f439de0b631ad002e8764fabb81b0b8454097310dc1a3070616ce0cb88246dbd"
+        "sha256": "1d423a02e7589d0a6f42ecfee7756477aacc40995c96e4fc21cfd4f520e3a6c4"
       },
       {
         "path": "alg-trig-values/samostoyatelnaya-otvety.pdf",
-        "sha256": "3b3afdb125a1bfe949a1537e928b5b79cba7fbf327e730ef403a70b7afdb9192"
+        "sha256": "73a102b87cff46493a2e9c0245ad288fb24f770d215b40fb654aa7a022620dd5"
       },
       {
         "path": "alg-trig-values/kontrolnaya.pdf",
-        "sha256": "486db6821e8fb927ef1223ae6080b2a4df24cef1d5a437139b30f922c01228e6"
+        "sha256": "a273033065f6a346cd44a6b18d210f078506d35a93cb43e46db6b9c1042f9de3"
       },
       {
         "path": "alg-trig-values/kontrolnaya-otvety.pdf",
-        "sha256": "b218116d738894f5398ac7991a508cbe0fff5de9410c73caecaeb75beb2f55cf"
+        "sha256": "df38aff91211d7a4c5f6874946a5a58a044d64c5456a225630f8a16a074f71a3"
       }
     ]
   },
@@ -4210,19 +4210,19 @@
     "files": [
       {
         "path": "prob-conditional/samostoyatelnaya.pdf",
-        "sha256": "5cfd25aad19ea903a681d358dd87b6120befdbdf70ba8af1285cd73246ea3576"
+        "sha256": "fed1a58faf415183671de40a6dd712d18725b71512410abdf84a90fdb0517714"
       },
       {
         "path": "prob-conditional/samostoyatelnaya-otvety.pdf",
-        "sha256": "29c312bcb6843c5334fe6ed38cead928c959d5d5e553426863ea4a7220d7ac7b"
+        "sha256": "6d72474e9b7feadc1c6715753572329fbf8f737cedfad33c53c1192ba2c82c1f"
       },
       {
         "path": "prob-conditional/kontrolnaya.pdf",
-        "sha256": "deb3e9d48253be3169cbb212eff0974741391673331ef74c03635c295c37a05c"
+        "sha256": "63866a6f84a06237632e89eeab44f3c90ab16ccd753404554e4f33ab442a212d"
       },
       {
         "path": "prob-conditional/kontrolnaya-otvety.pdf",
-        "sha256": "b6925af63376763889cfb30802a721e08fadcb2319016ca7f1b13f438925fb4a"
+        "sha256": "f1b62af72466dad8e42aa450351e4106627f7373dc4747fc92892df3eaa33c99"
       }
     ]
   },
@@ -4239,19 +4239,19 @@
     "files": [
       {
         "path": "geo-piramida/samostoyatelnaya.pdf",
-        "sha256": "a98ee134dcd2f79e193f79213837bd6d86f4403c44fc24e926b85555090c91a7"
+        "sha256": "ae25b31f4969c5732a5ab2e5afef74d02f378ba7e8976f42bb3b6dfc69f7afa5"
       },
       {
         "path": "geo-piramida/samostoyatelnaya-otvety.pdf",
-        "sha256": "2ca13c8ab3a5dd6f3ae1c485af853154c1e249fcbb951d86f445f7ea9c0eaa5e"
+        "sha256": "d40d689816f90d0f2baf5e45c509684ba58abbbf8a13963033ac498b38b2e91d"
       },
       {
         "path": "geo-piramida/kontrolnaya.pdf",
-        "sha256": "4e005c994a1b1c9ae35d3685514d89e9e1310dc8d9a79aa52a73a5c079c9061d"
+        "sha256": "d60cd0c86125900ac4266e46477ebe8f21c1bae52a1cb05fbf07fb5acbb27dd0"
       },
       {
         "path": "geo-piramida/kontrolnaya-otvety.pdf",
-        "sha256": "c62e2a714fb337fa25b8cf2f8336ea9a0638880ba6bd771d093f7964b9c4a99a"
+        "sha256": "13e6e1c76be485b0104f4cdf9609bf2a7459cc85cf281f23a4fe105f398103b0"
       }
     ]
   },
@@ -4268,19 +4268,19 @@
     "files": [
       {
         "path": "geo-prizma/samostoyatelnaya.pdf",
-        "sha256": "0317edcaa3477b11d1a76bb5ae9f17e142662c44665c1908cecd35af4a21c7b5"
+        "sha256": "c0f31a6cd048a36b812769ee5890fdb962f305ecca4b5642ddcc8073d9cc15d1"
       },
       {
         "path": "geo-prizma/samostoyatelnaya-otvety.pdf",
-        "sha256": "4e3edda87c2e529719950f3ec09d62b501a19dbd74088035cba2cc17c99b0122"
+        "sha256": "8176a3dd466d3558816f874909fc63db76bc7f4a44071e7907ddaeffa2cf274e"
       },
       {
         "path": "geo-prizma/kontrolnaya.pdf",
-        "sha256": "c657285db669e6e60e58e56877b0151010200fe3745ee0e0c557774905f3ddb0"
+        "sha256": "3a6b379b6bcf9e87a5e06d2a16e2d36745c9d4d6ce3221c677a241dc70c9f97e"
       },
       {
         "path": "geo-prizma/kontrolnaya-otvety.pdf",
-        "sha256": "c9d8e3154cd7da1d43d7464cc17f0cfa905ddf1899f3a1d7de17148d31c88434"
+        "sha256": "e0c080fa0f9c5d070b78b11729b56bd3e2062e1851434459e213505041436f48"
       }
     ]
   },
@@ -4297,19 +4297,19 @@
     "files": [
       {
         "path": "geo-prostranstvo-parallelnost/samostoyatelnaya.pdf",
-        "sha256": "d961a5ede82aee419aa5ee5d488a46b88a1ef1aee7df126c30028c478e1ce05a"
+        "sha256": "3ad6986a7544be399fbff949eab75aa9c9a0ac017dda60478247fb64d1d75757"
       },
       {
         "path": "geo-prostranstvo-parallelnost/samostoyatelnaya-otvety.pdf",
-        "sha256": "b1c3e7af766d40a9fa994b708fba1b334962ce99041b2a6358c380636fe32999"
+        "sha256": "6a84ebfba7943b21050a734663e2fc24ed536dd1eb1fed7121f34cbef1204446"
       },
       {
         "path": "geo-prostranstvo-parallelnost/kontrolnaya.pdf",
-        "sha256": "03a5b91b4fd1378a3ec5d47e7592b742e791b7d361eb04e9f27a2236380e2b12"
+        "sha256": "5d02f29f6438843c59d48d271aa93e7d975c814e5b8f84d291ecbdd32ae74ef6"
       },
       {
         "path": "geo-prostranstvo-parallelnost/kontrolnaya-otvety.pdf",
-        "sha256": "270f3998fc8800fb4ecf685fc4d3658846b8838345deca94390a4075e84235a3"
+        "sha256": "2801e2086963aaa851ea0b7f5adf086b0971219235fb2eeabe1bd77c4e67db77"
       }
     ]
   },
@@ -4326,19 +4326,19 @@
     "files": [
       {
         "path": "geo-prostranstvo-perpendikulyarnost/samostoyatelnaya.pdf",
-        "sha256": "6a02c95c4a31cbd0bf9a70a97fe04736a1b16643faa7ae5da992701a5729ae92"
+        "sha256": "48722c32e70e0cc5310eaefdcea92228c4ae4bc70876bca43208d13259e9fcba"
       },
       {
         "path": "geo-prostranstvo-perpendikulyarnost/samostoyatelnaya-otvety.pdf",
-        "sha256": "9b603ad6aa3e89ce39ae64b4d64c7c6d4a383ac952f091cd7f1692797d0299a9"
+        "sha256": "61212064c86ebf2f87b0e50a5b39dccc144b1545dd77c3d9e731371e45bcab1c"
       },
       {
         "path": "geo-prostranstvo-perpendikulyarnost/kontrolnaya.pdf",
-        "sha256": "d87f32ecd4fc0223d285bcec5d6bb0e90a0776e9a44c2de321ab410fe8d2328a"
+        "sha256": "2b0a512d47c611f727052e34960a5681cc713016820f439ea0576befa30ede91"
       },
       {
         "path": "geo-prostranstvo-perpendikulyarnost/kontrolnaya-otvety.pdf",
-        "sha256": "bcd49d3427d51b0d59f6a1b281b4b15ecdd91725ac2162a26c1141290ae79341"
+        "sha256": "d8709c2a71a917ef1d3f0c78de91a28fc65e97e36bd61257d815c174898420a8"
       }
     ]
   },
@@ -4367,19 +4367,19 @@
     "files": [
       {
         "path": "alg-antiderivatives/samostoyatelnaya.pdf",
-        "sha256": "981875d7e95834ecee3ba8e5f921ba35fa7c18a65a82a33738a51615f305fc57"
+        "sha256": "67a4d0579ea10cd63aeeeb1141a7a0409be8e39005c84c44664a344cf8eee774"
       },
       {
         "path": "alg-antiderivatives/samostoyatelnaya-otvety.pdf",
-        "sha256": "d90619906ec9bd97f9e1784804f8fb76fd152343fa670e3b6fe4ff2cd61e30da"
+        "sha256": "7f5dce3915ea5fcd33035eafe8841e714b04be8fa39c2347f0188942780bf1e2"
       },
       {
         "path": "alg-antiderivatives/kontrolnaya.pdf",
-        "sha256": "215b4f61ae2869bbc755073e187dbdeb47b54016e58db0da6b0fdc1c23635362"
+        "sha256": "1b63ef46e5b350dfbaba97ff661b0f34c8b872f7f9ca3b46ca140998e873a317"
       },
       {
         "path": "alg-antiderivatives/kontrolnaya-otvety.pdf",
-        "sha256": "d0f446e4435ab4f882e468b81a100b626cdcad7b202309e62c6588a2f6ac611d"
+        "sha256": "02e59cba274bda514083a98d83c889f1a8ff4633107ba7f1bbdd67514c64309e"
       }
     ]
   },
@@ -4401,19 +4401,19 @@
     "files": [
       {
         "path": "alg-area-between-graphs/samostoyatelnaya.pdf",
-        "sha256": "7eea616cdeae371e8cbd148774b2b55fa35a19f45d3bc294585da0ece471282e"
+        "sha256": "3183bcc4d6a44efb6fabee37d7057653971bfa0d513c417f1a3d97837d7adaca"
       },
       {
         "path": "alg-area-between-graphs/samostoyatelnaya-otvety.pdf",
-        "sha256": "37cf6058b6bc430916581364c7a5a8239f3562b3e75f1009a6c5cf8dc3e19f08"
+        "sha256": "738bb1a431e3418e51a7e8eb51488f53d04af9ec84a3614f5f9fbc0b832cc937"
       },
       {
         "path": "alg-area-between-graphs/kontrolnaya.pdf",
-        "sha256": "bf3ae72ef17fbfd14bcef35dccdc46ed3cbfcccb73b3ddc7b38b74fccc0e8965"
+        "sha256": "6879b17caa2f86af194850f50ce050fefac1e7cda048a0ec1e7dc41d0e91cdc4"
       },
       {
         "path": "alg-area-between-graphs/kontrolnaya-otvety.pdf",
-        "sha256": "41c8c87a51ab6ab755e1b1d4c580a51d1c8ba0aeea5fc2b5554f319255a8178e"
+        "sha256": "fafe2ee526ec42a3ecefce9edf7b6dc49f5992a340a7f5a4554e912a6097b428"
       }
     ]
   },
@@ -4429,19 +4429,19 @@
     "files": [
       {
         "path": "geo-cilindr/samostoyatelnaya.pdf",
-        "sha256": "c02e67391d36b8d428e84125eebc3ef2b2901eabce6374d155a58e35860b0b88"
+        "sha256": "93a7102ac4e8afdf879cada0205973a783d455dc8a3ce5eed96fef20303de90a"
       },
       {
         "path": "geo-cilindr/samostoyatelnaya-otvety.pdf",
-        "sha256": "4661a88af95610caa1cf30ba23cb727ae76638ad04a45b665aa5341528226749"
+        "sha256": "98b708aee86ca14bd1a54dc8c831f1284bf26672f36a480d89b4562c83c19f5c"
       },
       {
         "path": "geo-cilindr/kontrolnaya.pdf",
-        "sha256": "df581cee3747f4f93a0ce788e3d7e2d6f0911357de81db438b4a2c27251e8742"
+        "sha256": "ffb9170c03e4e2daea3b74b3c1621e85736230e4df279c51c11bca452db3e0ae"
       },
       {
         "path": "geo-cilindr/kontrolnaya-otvety.pdf",
-        "sha256": "b9b43d2cbdc3b9a696a9213bf9908c6b4d2c8d27e1cb85c5659212c3b44b5c7b"
+        "sha256": "d81356fd3dbf1bff50a3588826ee5eff7cf4ab3189bb5f2cd19d506d19015ec9"
       }
     ]
   },
@@ -4457,19 +4457,19 @@
     "files": [
       {
         "path": "geo-konus/samostoyatelnaya.pdf",
-        "sha256": "bd14e638869fca4fa1b12abbb0c6fa2d65870a9888e7615ce17c3334dfa4e68f"
+        "sha256": "bf9673ec2733a18da07279b85edeba9dd58c6f2dedb5b886da92776898c523eb"
       },
       {
         "path": "geo-konus/samostoyatelnaya-otvety.pdf",
-        "sha256": "0750a81a4d64e40e13aaac17d05994cb315b5d312f62683bc074b0a71a49092f"
+        "sha256": "92231672a836be7bbf9752ab9373c4fa1c816f56aba3e8cc4910f45ab4ac696c"
       },
       {
         "path": "geo-konus/kontrolnaya.pdf",
-        "sha256": "02fa2f208ad3c50cda37fe1a3330308840b544580a90a2a3bd1a1b7b1f9d7f28"
+        "sha256": "d2c579791ab16f484cea97e7af709cdb1a502f4d4f0a64ccb0f9e4d8fd82b9a5"
       },
       {
         "path": "geo-konus/kontrolnaya-otvety.pdf",
-        "sha256": "cbf8f427222e8791544cea82acac27317e3aa46050eaa78aa1ef0da27a3de1cd"
+        "sha256": "f3f5102440fdfa965ff56c99b0e8d453eb72aa696027ff8792211fd85adf84c6"
       }
     ]
   },
@@ -4484,19 +4484,19 @@
     "files": [
       {
         "path": "geo-koordinaty-prostranstvo/samostoyatelnaya.pdf",
-        "sha256": "0feeec42809eb76ce2206b0334efe6889af294a5c54e628313988e51afb03fa2"
+        "sha256": "7195bfaf3adc23c193b800e0ec853d997dd9cf0fe59da22208e9244ee65a238f"
       },
       {
         "path": "geo-koordinaty-prostranstvo/samostoyatelnaya-otvety.pdf",
-        "sha256": "a09187d58c608156b946ce0afa661c4b2ff9573bef179af931b0c50b50249e5e"
+        "sha256": "db652ad50a366318842d62d906605071dfc8a7064641da6e44c54f98333d60c2"
       },
       {
         "path": "geo-koordinaty-prostranstvo/kontrolnaya.pdf",
-        "sha256": "a3519ca0e9bd349c674036b35b51ea6cdf64d7124e51b4f1135aba3218525535"
+        "sha256": "0ddf1c9f8af4371bda531b81a9e7961c79a41223e119128f1db22ca4de6f624c"
       },
       {
         "path": "geo-koordinaty-prostranstvo/kontrolnaya-otvety.pdf",
-        "sha256": "05ef69c2b1e90789d1366fc001f4f3938b7700784b807851cb8f7d21cbecab82"
+        "sha256": "de08987060e085048adff91aa236f0c7277216908ea3f5dd0566f4dd254fdbed"
       }
     ]
   },
@@ -4512,19 +4512,19 @@
     "files": [
       {
         "path": "geo-obemy-piramida-konus-shar/samostoyatelnaya.pdf",
-        "sha256": "0342ccee34d869d571d9300ce3ea4872ee24810a99853b94a96723d64d866ba2"
+        "sha256": "49b20e3f4ef4e23fbee871e23e09b72e3f4d21e33a47acfa4477759163cd3bc8"
       },
       {
         "path": "geo-obemy-piramida-konus-shar/samostoyatelnaya-otvety.pdf",
-        "sha256": "c7fbb6a07376def6cad3b428624b69c4c1f0ba5108a35624785d4600e760faac"
+        "sha256": "fda91d0e21dc1ed6943faac82132e5660e2a74a13f7b821bebd23c9f8d23978f"
       },
       {
         "path": "geo-obemy-piramida-konus-shar/kontrolnaya.pdf",
-        "sha256": "dacabc8b42e78ede5f6b268ba702089ab5c2256ba0392ab89544a5ba1fc049f7"
+        "sha256": "c0f17e13311e7cfcda3491cbb29a3f687a5144f335a519ffec445e9e9f1dc9bf"
       },
       {
         "path": "geo-obemy-piramida-konus-shar/kontrolnaya-otvety.pdf",
-        "sha256": "547d7e26b05815b7e00fea4dfcf4648436126ee8857c373f0a3779885e3d1576"
+        "sha256": "08c6674c1efc7adb2c68dbedf0beb06b4fe65c789d9343520d8f62f38e117cb1"
       }
     ]
   },
@@ -4540,19 +4540,19 @@
     "files": [
       {
         "path": "geo-obemy-prizma-cilindr/samostoyatelnaya.pdf",
-        "sha256": "c58855550f5c19a867ee68d6a6787e1598d948e5d0af9119619b4536d9af86e0"
+        "sha256": "227cadf01a05ec94861b176cbb5be95f407a7ea9e7927a51afbce746e3eed765"
       },
       {
         "path": "geo-obemy-prizma-cilindr/samostoyatelnaya-otvety.pdf",
-        "sha256": "f2a7d2bf0515efc815de41d883392507825c06c2e9ce258bc15da8e5d477e982"
+        "sha256": "2767090403d2a4eccde031af984a94c28a0b0e8163989538783fa1c0650e82ce"
       },
       {
         "path": "geo-obemy-prizma-cilindr/kontrolnaya.pdf",
-        "sha256": "b4cd3acaa4444058ed1be0513cc777cbd3e20106ab510564fe9a77bdac6fdd44"
+        "sha256": "6888302671ede67835ea5c203deba7e121ebe5219eadebaf26b8d86c70933c6e"
       },
       {
         "path": "geo-obemy-prizma-cilindr/kontrolnaya-otvety.pdf",
-        "sha256": "45afd895f8f4b15918c8b11b62da966d95518984995f1e0dd0a977b7d005e6e7"
+        "sha256": "b8da7412511bcada6089c01e606040327d4eb20c468d3007ad7b07f34108ee25"
       }
     ]
   },
@@ -4568,19 +4568,19 @@
     "files": [
       {
         "path": "geo-sfera/samostoyatelnaya.pdf",
-        "sha256": "becf9b0d677dc17f5d332566a2c0a6919010b140a861f6e2d30f09725075dbcd"
+        "sha256": "0a4eb9b0363d8922404800f78a51a63ff6b7a4eca4a201259a434d2c0c98baf0"
       },
       {
         "path": "geo-sfera/samostoyatelnaya-otvety.pdf",
-        "sha256": "944aad283be994dc12c4ed2e65465df39b2065e927ffa35f65073519fa36607c"
+        "sha256": "a2ce43a46ab1506022284cc151dc41399e57e0fb4bf34416760a7b84dca07fcf"
       },
       {
         "path": "geo-sfera/kontrolnaya.pdf",
-        "sha256": "0fbd436beb2edd5effceb59269926a222f59a16b362a30adfe517a64581d15be"
+        "sha256": "c421d3a01ed2d5405163105a7f0e0f3dfe0f6a6587e847e3e45ffbaa4f9e9a95"
       },
       {
         "path": "geo-sfera/kontrolnaya-otvety.pdf",
-        "sha256": "52486df02be1c0e8614843ffbf8ccaa1b20603645c560022dd94d3e4349e53d8"
+        "sha256": "cd92e6bfe0bdf459c2c2cc45b95d31b1d734cb4dc120d1ed55534ea6f8289580"
       }
     ]
   },
@@ -4595,19 +4595,19 @@
     "files": [
       {
         "path": "geo-skalyarnoe-proizvedenie-prostranstvo/samostoyatelnaya.pdf",
-        "sha256": "b8a3bd76c1795fcb1c2ab72b9118944cd1bab80a34c0778e1e540effbea2941d"
+        "sha256": "8c9b5295de0fc4a9d8d6151606888cc4bbfad32b1a71f292ef4927639e598a84"
       },
       {
         "path": "geo-skalyarnoe-proizvedenie-prostranstvo/samostoyatelnaya-otvety.pdf",
-        "sha256": "ea28cd93fee85fad7f1f8888d058b1f48edc86f87134fc1feaa26cbc38d72ea0"
+        "sha256": "072cd2c792a64792fa1366fc6af557478e9264470309a0b45b12b32d6bee5116"
       },
       {
         "path": "geo-skalyarnoe-proizvedenie-prostranstvo/kontrolnaya.pdf",
-        "sha256": "874e2ece22892ce6708e8cd06ee96e47abd6b6d4988f491e0f39e0645e4e52ee"
+        "sha256": "f06351e505a927fbb06c630815542d34491c962012533d45f6c267411e5528cb"
       },
       {
         "path": "geo-skalyarnoe-proizvedenie-prostranstvo/kontrolnaya-otvety.pdf",
-        "sha256": "97cfcc43ce59bc97de8ad1dc711ea5f2638e389d5c37ce46e5f3d7b1baff16c2"
+        "sha256": "304104d3653ddf6cc86c22441ad5ecb95a915efe698ff442780182428fb448ac"
       }
     ]
   },
@@ -4622,19 +4622,19 @@
     "files": [
       {
         "path": "geo-vektory-prostranstvo/samostoyatelnaya.pdf",
-        "sha256": "530646246dfb5f91b54896d28f21bbfcbba51bb199f46fd3b061bfdaa8c95aa8"
+        "sha256": "d73850066f300979efd5fe562fa099847cce23458d436ff3228c5024d0adc223"
       },
       {
         "path": "geo-vektory-prostranstvo/samostoyatelnaya-otvety.pdf",
-        "sha256": "f206bb6e78d0ac260452eedbc749d5e8aab371ce91c77593d235291bf238d141"
+        "sha256": "1ae3e2f9c3da08f3bf166af45a9f4b26f185f77eb1eac50d70dc78b02e401523"
       },
       {
         "path": "geo-vektory-prostranstvo/kontrolnaya.pdf",
-        "sha256": "cf702955fbe7110f61c08d660d9a1e675381833d55f02f39a89d4466b413de14"
+        "sha256": "7dc77423cac6f2add164449b449173890b189ab30bde5f88f13e367ce0f8083d"
       },
       {
         "path": "geo-vektory-prostranstvo/kontrolnaya-otvety.pdf",
-        "sha256": "7c836899e0b743637d36fde7037f5bb10ca564a25d6ec5409cd2256d3b230b3f"
+        "sha256": "dbc7181d7a7a16d902f778ee809f85e47e2274b074a5577ddd7fd913093bcae6"
       }
     ]
   }

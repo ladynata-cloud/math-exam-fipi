@@ -33,6 +33,47 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(file).pipe(res);
 });
 
+async function checkNews(page, origin, javaScriptEnabled) {
+  const { items } = JSON.parse(fs.readFileSync(path.join(root, 'tools/novinki.json'), 'utf8'));
+  await page.goto(origin + '/novinki/');
+  const cards = page.locator('main a.card');
+  assert.equal(await cards.count(), items.length);
+  assert.deepEqual((await cards.evaluateAll(nodes => nodes.map(a => a.getAttribute('href')))).sort(),
+    items.map(item => item.url).sort());
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({width, height: 900});
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      'Novinki overflow at ' + width);
+    assert.equal(await cards.filter({visible:true}).count(), items.length);
+    if (!javaScriptEnabled) {
+      assert.equal(await page.locator('#controls').isVisible(), false);
+      continue;
+    }
+    for (const button of await page.locator('#controls button[data-tag]').all()) {
+      const tag = await button.getAttribute('data-tag');
+      await button.press('Enter');
+      for (const kind of ['new', 'updated', '']) {
+        await page.locator('#kind').selectOption(kind);
+        const expected = items.filter(item => (!tag || item.tags.split(' ').includes(tag)) &&
+          (!kind || item.kind === (kind === 'new' ? 'Новое' : 'Обновлено')));
+        assert.equal(await cards.filter({visible:true}).count(), expected.length);
+        assert(await page.locator('main section').evaluateAll(sections => sections.every(section => {
+          const count = section.querySelectorAll('a.card:not([hidden])').length;
+          return section.hidden === !count && Number(section.querySelector('small').textContent) === count;
+        })));
+      }
+    }
+    await page.locator('#reset').click();
+    await page.locator('#controls input').fill(items[0].title.toUpperCase());
+    assert(await cards.filter({visible:true}).count() >= 1);
+    await page.locator('#controls input').fill('not-a-mathexam-topic-923781');
+    assert.equal(await cards.filter({visible:true}).count(), 0);
+    await page.locator('#reset').press('Enter');
+    assert.equal(await cards.filter({visible:true}).count(), items.length);
+  }
+  console.log('NOVINKI_OK', items.length, 'static links, 320/1280, JS', javaScriptEnabled);
+}
+
 async function checkWorkshopEntrance(page, origin, javaScriptEnabled) {
   const path = '/trainers/discovery-workshop.html';
   const canonical = 'https://mathexam.space' + path;
@@ -225,6 +266,7 @@ async function checkLearningEntries(page, origin, javaScriptEnabled) {
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
+      await checkNews(page, origin, javaScriptEnabled);
       await checkRootSelection(page, origin, javaScriptEnabled);
       await checkWorkshopEntrance(page, origin, javaScriptEnabled);
       await checkLearningEntries(page, origin, javaScriptEnabled);
