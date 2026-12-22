@@ -31,7 +31,9 @@ function deliveryBlocksWriting() {
   return inkStructurePending || (!!inkOutbox && (inkOutbox.blocked() || inkDeliveryUnavailable
     || (deliveryPending() && (!deliveryScopeMatches() || !inkDeliveryCapability))));
 }
+function deliveryAwaitsSheet() { return !!(shared.roomId && inkDeliveryCapability && (!inkSnapshotConfirmed || inkStructurePending)); }
 function deliveryAllowsHistory() {
+  if (deliveryAwaitsSheet()) { boardMessage('Дождитесь обновления листа.'); return false; }
   if (deliveryPending()) {
     if (deliveryRoomEnded()) {
       boardMessage('Скачайте записи и нажмите «Оставить копию и продолжить» под доской.');
@@ -70,17 +72,17 @@ function updateInkDeliveryStatus() {
   document.getElementById('archiveRejectedInk').hidden = !inkOutbox?.rejected().length
     && !(deliveryRoomEnded() && inkOutbox.pending().length);
 }
-function inkParticipantKey() {
-  return 'mathexam.inkParticipant.v1.' + JSON.stringify([shared.server, shared.roomId, shared.role]);
+function inkParticipantKey({ server, roomId } = shared) {
+  return 'mathexam.inkParticipant.v1.' + JSON.stringify([server, roomId, shared.role]);
 }
-function openInkOutbox(participantId, { temporary = false } = {}) {
+function openInkOutbox(participantId, { temporary = false, server = shared.server, roomId = shared.roomId } = {}) {
   let foundRecord = false;
   const outbox = new BoardDelivery.Outbox({
     storage: { get length() { return localStorage.length; }, key: i => localStorage.key(i),
       getItem(key) { foundRecord = true; return localStorage.getItem(key); },
       setItem: (key, value) => localStorage.setItem(key, value),
       removeItem: key => localStorage.removeItem(key) },
-    scope: { server: shared.server, roomId: shared.roomId, participantId },
+    scope: { server, roomId, participantId },
     id: genObjectId, changed: () => { updateInkDeliveryStatus(); scheduleRender(); }
   });
   // Outbox reads values only for this participant in this room. A temporary
@@ -96,7 +98,33 @@ function recoverLostInk() {
   if (inkOutbox || !shared.roomId || !shared.token) return;
   let participant;
   try { participant = sessionStorage.getItem(inkParticipantKey()); } catch (_) { return; }
-  if (participant && /^[A-Za-z0-9_-]{6,96}$/.test(participant)) inkOutbox = openInkOutbox(participant);
+  if (participant && /^[A-Za-z0-9_-]{6,96}$/.test(participant)) {
+    const queue = openInkOutbox(participant, { temporary: true });
+    if (queue?.records.size || queue?.fault) inkOutbox = queue;
+  }
+}
+// The draft id is tab-specific. Link only its own local outbox, never
+// discover other rooms by listing all localStorage keys.
+function rememberDraftInk() {
+  if (!privateDraftId || shared.role !== 'teacher' || !(inkOutbox?.records.size || inkOutbox?.fault) ||
+      inkOutbox.scope.roomId !== shared.roomId || inkOutbox.scope.server !== shared.server) return;
+  try {
+    sessionStorage.setItem(privateSheetKey(privateDraftId) + '.ink', JSON.stringify(inkOutbox.scope));
+  } catch (_) { boardMessage('Перед закрытием вкладки скачайте неотправленные записи.'); }
+}
+function recoverDraftInk() {
+  if (inkOutbox || shared.role !== 'teacher' || !privateDraftId || shared.roomId) return;
+  try {
+    const key = privateSheetKey(privateDraftId);
+    if (!sessionStorage.getItem(key)) return;
+    const scope = JSON.parse(sessionStorage.getItem(key + '.ink'));
+    if (typeof scope?.roomId !== 'string' || !scope.roomId || scope.server !== shared.server || !/^[A-Za-z0-9_-]{6,96}$/.test(scope.participantId) ||
+        scope.participantId !== sessionStorage.getItem(inkParticipantKey(scope))) return;
+    const queue = openInkOutbox(scope.participantId, { server: scope.server, roomId: scope.roomId });
+    if (!queue?.records.size && !queue?.fault) return;
+    inkOutbox = queue;
+    shared.roomError = 'Открыта локальная копия';
+  } catch (_) {}
 }
 function activateInkDelivery(payload) {
   inkSnapshotConfirmed = !!payload?.state;
@@ -180,9 +208,14 @@ function downloadPendingInk() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function bindInkDelivery() {
+  recoverDraftInk();
+  recoverLostInk();
   document.getElementById('downloadPendingInk').onclick = downloadPendingInk;
   document.getElementById('retryPendingInk').onclick = () => {
-    inkOutbox?.retryStorage(); updateControlUi(); flushPendingInk();
+    inkOutbox?.retryStorage(); updateControlUi();
+    if (deliveryAwaitsSheet() && roomReady() && !inkOutbox?.busy) {
+      shared.socket.emit('room:state', { boardRefresh: true });
+    } else flushPendingInk();
   };
   document.getElementById('archiveRejectedInk').onclick = () => {
     if (deliveryRoomEnded()) {

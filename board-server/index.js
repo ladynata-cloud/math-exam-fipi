@@ -1046,6 +1046,9 @@ io.on('connection', socket => {
     reply({
       ...controlState(room),
       currentPage: room.currentPage,
+      // Keep legacy tuples intact. A missed clear or undo + redo can change
+      // the generation even when the visible first/last objects match.
+      ...(roomStore.capability().durable ? { pageEpochs: room.pages.map(p => p.pageEpoch || 0) } : {}),
       pages: room.pages.map(p => [p.id, p.bg, p.strokes.length, p.strokes.at(-1)?.objectId || null])
     });
   });

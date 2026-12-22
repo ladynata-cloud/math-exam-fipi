@@ -25,7 +25,7 @@ const copy = value => JSON.parse(JSON.stringify(value));
 // rendering, HTTP, Socket.IO and the child frame's wire protocol are fixtures;
 // no parent room/bridge handler is copied or replaced here.
 async function createBoardFixture({ role = 'student', sourceOverride, trainer = TRAINER,
-  trainerUrl = TRAINER_URL, registry = REGISTRY, querySuffix = '', inviteToken = 'fixture-token', savedSheet } = {}) {
+  trainerUrl = TRAINER_URL, registry = REGISTRY, querySuffix = '', inviteToken = 'fixture-token', savedSheet, previous } = {}) {
   const errors = [], sockets = [], requests = [], registryRequests = [], timers = new Map();
   const virtualConsole = new VirtualConsole();
   virtualConsole.on('jsdomError', error => errors.push(error.message));
@@ -33,7 +33,7 @@ async function createBoardFixture({ role = 'student', sourceOverride, trainer = 
   const query = role === 'teacher' ? '' : `?role=${role === 'student' ? 'student' : 'teacher'}&room=fixture-room${tokenQuery}&server=${encodeURIComponent(SERVER)}`;
   const html = sourceOverride ?? fs.readFileSync(path.join(ROOT, 'trainers/trainer-board.html'), 'utf8');
   const suffix = querySuffix ? `${query ? '&' : '?'}${querySuffix}` : '';
-  const dom = new JSDOM(html, { url: `${ORIGIN}/trainers/trainer-board.html${query}${suffix}`, runScripts: 'outside-only', virtualConsole });
+  const dom = new JSDOM(html, { url: previous?.href || `${ORIGIN}/trainers/trainer-board.html${query}${suffix}`, runScripts: 'outside-only', virtualConsole });
   const w = dom.window, context = dom.getInternalVMContext();
   const evaluate = source => new vm.Script(source).runInContext(context);
   const inRealm = value => w.JSON.parse(JSON.stringify(value));
@@ -65,6 +65,12 @@ async function createBoardFixture({ role = 'student', sourceOverride, trainer = 
     studentToken: 'fixture-student-token', server: SERVER
   }));
 
+  if (previous) {
+    w.localStorage.clear(); w.sessionStorage.clear();
+    for(const [key,value] of Object.entries(previous.localStorage)) w.localStorage.setItem(key,value);
+    for(const [key,value] of Object.entries(previous.sessionStorage)) w.sessionStorage.setItem(key,value);
+    w.history.replaceState(previous.history, '', previous.href);
+  }
   class FixtureEvents {
     constructor() { this.listeners = new Map(); }
     on(name, fn) { if (!this.listeners.has(name)) this.listeners.set(name, new Set()); this.listeners.get(name).add(fn); return this; }
@@ -1846,5 +1852,216 @@ test('switching immediately after clearing the local sheet also clears the saved
     f.evaluate("page().strokes.push({kind:'text',text:'remove this'});persistLocalBoard();clearPage()");
     await f.clickCreateRoom();
     assert.deepEqual(JSON.parse(f.w.localStorage.getItem('mathexam.trainerBoard.v1')).pages[0].strokes, []);
+  } finally { f.close(); }
+});
+
+
+for (const event of ['timeout', 'manual', 'disconnect', 'expired']) {
+  test('student keeps an interrupted draft in the original queue on ' + event, async () => {
+    const f = await createBoardFixture({ role: 'student' });
+    try {
+      const socket = await f.connect();
+      const you = { participantId: 'fixture-student', role: 'student' };
+      const state = { ...f.snapshot(), roomId: f.evaluate('shared.roomId'), control: you.participantId,
+        controlVersion: 4, participants: [{ id: you.participantId, role: you.role }], inkDelivery: { version: 1, durable: true } };
+      socket.deliver('room:state', { state, you, boardSync: 1 });
+      f.evaluate("openText({ x: 20, y: 25 }); editor.value = '7 × 6 = 42'");
+      const original = f.evaluate('currentTextStroke().objectId');
+      if (event === 'disconnect') socket.deliver('disconnect');
+      if (event === 'manual') await f.evaluate('connectRoom()');
+      if (event === 'expired') socket.deliver('room:error', { message: 'Комната не найдена' });
+      if (event === 'timeout') {
+        f.evaluate('Object.defineProperty(document, "hidden", { value: false })');
+        socket.timeout = () => ({ emit(name, callback) {
+          if (name === 'room:check') callback(new Error('timeout'));
+        } });
+        f.timers.get(socket.boardCheckTimer).callback();
+      }
+      await tick();
+      assert.equal(f.evaluate('inkOutbox.pending().length'), 1);
+      const record = copy(f.evaluate('inkOutbox.pending()[0]'));
+      assert.equal(record.stroke.text, '7 × 6 = 42');
+      assert.equal(record.stroke.objectId, original);
+      assert.equal(record.controlVersion, 4);
+      assert.equal(record.scope.roomId, state.roomId);
+      assert.equal(record.scope.participantId, you.participantId);
+      assert.deepEqual(JSON.parse(f.w.localStorage.getItem(f.evaluate('inkOutbox.key(inkOutbox.pending()[0].opId)'))), record);
+      assert.equal(f.w.document.getElementById('downloadPendingInk').hidden, false);
+    } finally { f.close(); }
+  });
+}
+
+test('a delayed full sheet after a durable receipt cannot allow an unconfirmed clear', async () => {
+  const f = await createBoardFixture({ role: 'teacher' });
+  try {
+    const socket = await f.connect();
+    const you = { participantId: 'fixture-teacher', role: 'teacher' };
+    const state = { ...f.snapshot(), roomId: f.evaluate('shared.roomId'), control: you.participantId,
+      controlVersion: 4, participants: [{ id: you.participantId, role: you.role }], inkDelivery: { version: 1, durable: true } };
+    socket.deliver('room:state', { state, you, boardSync: 1 });
+    let prompts = 0;
+    f.w.confirm = () => { ++prompts; return false; };
+    socket.timeout = () => ({ emit(name, payload, ack) {
+      assert.equal(name, 'board:ink-commit');
+      state.pages[0].strokes.push(copy(payload.stroke));
+      ack(null, { ok: true, durable: true, duplicate: false, roomId: payload.roomId,
+        opId: payload.opId, pageId: payload.pageId, pageEpoch: payload.pageEpoch, stroke: payload.stroke });
+    } });
+    f.evaluate("openText({ x: 20, y: 25 }); editor.value = '8 + 5 = 13'; finishText()");
+    await tick();
+    f.evaluate('render()');
+    const clear = f.w.document.getElementById('clear');
+    clear.click();
+    f.evaluate('clearPage()');
+    assert.equal(socket.sent.some(s => s.name === 'board:clear-page'), false);
+    assert.equal(prompts, 0);
+    socket.deliver('room:state', { state, you, boardSync: 1, boardRefresh: true });
+    clear.click();
+    assert.equal(prompts, 1, 'the user is prompted once the full sheet is visible');
+    assert.equal(socket.sent.some(s => s.name === 'board:clear-page'), false);
+  } finally { f.close(); }
+});
+
+for (const operation of ['ink', 'structure']) {
+  test('a healthy connection recovers a lost sheet refresh after ' + operation, async () => {
+    const f = await createBoardFixture({ role: 'teacher' });
+    try {
+      const socket = await f.connect();
+      const you = { participantId: 'fixture-teacher', role: 'teacher' };
+      const state = { ...f.snapshot(), roomId: f.evaluate('shared.roomId'), control: you.participantId,
+        controlVersion: 4, participants: [{ id: you.participantId, role: you.role }], inkDelivery: { version: 1, durable: true } };
+      socket.deliver('room:state', { state, you, boardSync: 1 });
+      f.evaluate('Object.defineProperty(document, "hidden", { value: false })');
+      socket.timeout = () => ({ emit(name, payload, ack) {
+        if (name === 'room:check') {
+          payload(null, { currentPage: 0, controlVersion: 4, control: state.control,
+            pages: state.pages.map(p => [p.id, p.bg, p.strokes.length, p.strokes.at(-1)?.objectId || null]) });
+          return;
+        }
+        assert.equal(name, 'board:ink-commit');
+        state.pages[0].strokes.push(copy(payload.stroke));
+        ack(null, { ok: true, durable: true, duplicate: false, roomId: payload.roomId,
+          opId: payload.opId, pageId: payload.pageId, pageEpoch: payload.pageEpoch, stroke: payload.stroke });
+      } });
+      if (operation === 'ink') {
+        f.evaluate("openText({x:20,y:25});editor.value='A';finishText()");
+        await tick();
+        f.evaluate("openText({x:20,y:65});editor.value='B';finishText()");
+        await tick();
+        assert.equal(state.pages[0].strokes.length, 1);
+      } else {
+        f.evaluate('clearPage()');
+        state.pages[0].pageEpoch = 1;
+        assert.equal(f.evaluate('canWrite()'), false);
+      }
+      const refreshes = () => socket.sent.filter(s => s.name === 'room:state' && s.payload?.boardRefresh === true).length;
+      assert.equal(refreshes(), 1);
+      // Deliberately omit the first sheet only. The connection itself still answers.
+      f.timers.get(socket.boardCheckTimer).callback();
+      await tick();
+      assert.equal(refreshes(), 2, 'a fresh ordered sheet is requested even if room:check succeeded');
+      socket.deliver('room:state', { state, you, boardSync: 1, boardRefresh: true });
+      await tick();
+      if (operation === 'ink') {
+        assert.deepEqual(state.pages[0].strokes.map(s => s.text), ['A', 'B']);
+        socket.deliver('room:state', { state, you, boardSync: 1, boardRefresh: true });
+      }
+      assert.equal(f.evaluate('canWrite() && !deliveryPending() && !inkStructurePending && inkSnapshotConfirmed'), true);
+    } finally { f.close(); }
+  });
+}
+
+test('missing a clear of an empty page is repaired even when visible counts still match', async () => {
+  const f = await createBoardFixture({ role: 'student' });
+  try {
+    const socket = await f.connect();
+    const state = { ...f.snapshot(), control: 'fixture-teacher', controlVersion: 4,
+      inkDelivery: { version: 1, durable: true } };
+    const digest = { currentPage: 0, controlVersion: 4, control: state.control,
+      pages: state.pages.map(p => [p.id, p.bg, 0, null]) };
+    startSheetCheck(f, socket, state)(null, digest);
+    assert.equal(f.evaluate('roomReady()'), true, 'older server has no epochs');
+    startSheetCheck(f, socket, state)(null, { ...digest, pageEpochs: [0] });
+    assert.equal(f.evaluate('roomReady()'), true);
+    startSheetCheck(f, socket, state)(null, { ...digest, pageEpochs: [1] });
+    assert.equal(socket.sent.at(-1).name, 'room:state');
+    assert.equal(f.evaluate('roomReady()'), false);
+    state.pages[0].pageEpoch = 1;
+    socket.deliver('room:state', { boardSync: 1, state });
+    assert.equal(f.evaluate('page().pageEpoch'), 1);
+    assert.equal(f.evaluate('roomReady()'), true);
+  } finally { f.close(); }
+});
+
+for (const transition of ['disconnected', 'expired', 'archived', 'new-tab']) {
+  test('access to the local queue on teacher reload after ' + transition, async () => {
+    const f = await createBoardFixture({ role: 'teacher' });
+    let reloaded;
+    try {
+      const socket = await f.connect();
+      const you = { participantId: 'fixture-teacher', role: 'teacher' };
+      const state = { ...f.snapshot(), roomId: f.evaluate('shared.roomId'), control: you.participantId,
+        controlVersion: 4, participants: [{ id: you.participantId, role: you.role }], inkDelivery: { version: 1, durable: true } };
+      socket.deliver('room:state', { state, you, boardSync: 1 });
+      socket.timeout = () => ({ emit() {} }); // no server receipt
+      f.evaluate("openText({ x: 20, y: 25 }); editor.value = '9 + 6 = 15'; finishText()");
+      await tick();
+      socket.deliver('disconnect');
+      await tick();
+      if (transition === 'expired' || transition === 'archived') {
+        socket.deliver('connect');
+        socket.deliver('room:error', { message: 'Комната не найдена' });
+        await tick();
+      }
+      if (transition === 'archived') f.w.document.getElementById('archiveRejectedInk').click();
+      f.w.dispatchEvent(new f.w.Event('pagehide'));
+      const previous = { href: f.w.location.href, localStorage: { ...f.w.localStorage },
+        sessionStorage: transition === 'new-tab' ? {} : { ...f.w.sessionStorage }, history: f.w.history.state };
+      const key = f.evaluate('inkOutbox.key(inkOutbox.list()[0].opId)');
+      reloaded = await createBoardFixture({ role: 'teacher', previous });
+      assert.equal(reloaded.w.localStorage.getItem(key), previous.localStorage[key]);
+      const button = reloaded.w.document.getElementById('downloadPendingInk');
+      assert.equal(button.hidden, transition === 'new-tab', 'only the same room in the original tab may expose the export');
+      if (transition !== 'new-tab') {
+        const exported = copy(reloaded.evaluate('inkOutbox.export()'));
+        assert.deepEqual(exported.records, [JSON.parse(previous.localStorage[key])]);
+        assert.equal(JSON.stringify(exported).includes('fixture-teacher-token'), false);
+        assert.equal(reloaded.evaluate('canWrite()'), transition === 'archived');
+        assert.equal(reloaded.socket()?.sent.some(s => s.name === 'board:ink-commit') ?? false, false);
+      }
+    } finally { reloaded?.close(); f.close(); }
+  });
+}
+
+test('missing both sheet replies causes one rejoin, with no second room or replay of a late timer', async () => {
+  const f = await createBoardFixture({ role: 'teacher' });
+  try {
+    const socket = await f.connect();
+    const you = { participantId: 'fixture-teacher', role: 'teacher' };
+    const state = { ...f.snapshot(), roomId: f.evaluate('shared.roomId'), control: you.participantId,
+      controlVersion: 4, inkDelivery: { version: 1, durable: true } };
+    socket.deliver('room:state', { state, you, boardSync: 1 });
+    Object.defineProperty(f.w.document, 'hidden', { value: false });
+    socket.timeout = () => ({ emit(name, reply) {
+      assert.equal(name, 'room:check');
+      reply(null, { currentPage: 0, control: state.control, controlVersion: 4 });
+    } });
+    f.evaluate('clearPage()');
+    assert.equal(f.evaluate('canWrite()'), false);
+    f.timers.get(socket.boardCheckTimer).callback();
+    const deadline = f.timers.get(socket.boardCheckTimer);
+    assert.equal(deadline.delay, 12000);
+    deadline.callback();
+    await tick();
+    const next = f.socket();
+    assert.notEqual(next, socket);
+    next.deliver('connect');
+    assert.equal(next.sent.find(item => item.name === 'room:join').payload.roomId, state.roomId);
+    next.deliver('room:state', { state, you, boardSync: 1 });
+    deadline.callback();
+    await tick();
+    assert.equal(f.sockets.length, 2);
+    assert.equal(f.evaluate('roomReady() && canWrite()'), true);
+    assert.equal(f.requests.filter(r => r.method === 'POST').length, 1);
   } finally { f.close(); }
 });

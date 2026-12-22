@@ -834,3 +834,59 @@ test('actual writing permission blocks offline room reload before capability neg
   blocked = false; shared.role = 'student';
   assert.equal(allowed(), false, 'disconnected student has no standalone write permission');
 });
+
+test('room checks distinguish an empty sheet from its next generation without changing legacy tuples', async t => {
+  const f = await fixture(t);
+  const writer = await f.connect(await f.createRoom());
+  const check = () => writer.socket.timeout(3000).emitWithAck('room:check');
+  const before = await check();
+  writer.socket.emit('board:clear-page', { ...writer.auth, pageIndex: 0 });
+  const after = await check();
+  assert.deepEqual(after.pages, before.pages);
+  assert.equal(after.pages[0].length, 4);
+  assert.deepEqual(before.pageEpochs, [0]);
+  assert.deepEqual(after.pageEpochs, [1]);
+});
+
+test('an isolated restored copy preserves both authors, pages and receipts without modifying the backup', async t => {
+  const source = await fixture(t);
+  const room = await source.createRoom();
+  const teacher = await source.connect(room);
+  const student = await source.connect(room, 'student');
+  const first = ink(teacher, await snapshot(teacher));
+  confirmed(await commit(teacher, first), first);
+  teacher.socket.emit('board:page-add', { ...teacher.auth, pageIndex: 1, page: { id: 'second-page', bg: 'lined' } });
+  const grant = event(student.socket, 'control:changed');
+  teacher.socket.emit('control:grant', teacher.auth);
+  await grant;
+  const second = ink(student, await snapshot(student));
+  confirmed(await commit(student, second), second);
+  const expected = (await snapshot(student)).pages;
+  assert.deepEqual(expected.map(p => p.strokes.length), [1, 1]);
+  await source.stop('SIGKILL');
+  // Only a synthetic, stopped store. Never restore a live lock or write to the source.
+  const name = room.roomId + '.json';
+  const copyPath = path.join(source.storeDirectory, '..', 'backup.json');
+  const sourcePath = path.join(source.storeDirectory, name);
+  fs.copyFileSync(sourcePath, copyPath, fs.constants.COPYFILE_EXCL);
+  const hash = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  const original = hash(sourcePath);
+  const target = await fixture(t);
+  await target.stop();
+  fs.copyFileSync(copyPath, path.join(target.storeDirectory, name), fs.constants.COPYFILE_EXCL);
+  await target.start();
+  const a = await target.connect(room), b = await target.connect(room, 'student');
+  assert.deepEqual(a.joined.state.pages, expected);
+  assert.deepEqual(b.joined.state.pages, expected);
+  for (const [client, op] of [[a, first], [b, second]]) {
+    const receipt = await commit(client, op);
+    confirmed(receipt, op);
+    assert.equal(receipt.duplicate, true);
+  }
+  assert.deepEqual((await snapshot(b)).pages, expected);
+  const next = ink(b, await snapshot(b));
+  confirmed(await commit(b, next), next);
+  assert.deepEqual((await snapshot(a)).pages.map(p => p.strokes.length), [1, 2]);
+  assert.equal(hash(copyPath), original);
+  assert.equal(hash(sourcePath), original);
+});

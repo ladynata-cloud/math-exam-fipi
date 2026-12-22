@@ -48,6 +48,11 @@ function validRoom(room) {
     && Number.isSafeInteger(room.controlVersion) && room.controlVersion >= 0
     && Number.isInteger(room.currentPage) && room.currentPage >= 0 && room.currentPage < room.pages.length
     && room.inkReceipts && typeof room.inkReceipts === 'object' && !Array.isArray(room.inkReceipts)
+    // A false flag asks the teacher's browser to seed the room. Never let
+    // a damaged snapshot authorize replacement of already confirmed work.
+    && (room.initialized === true || (room.initialized === false && room.stateVersion === 0
+      && room.pages.length === 1 && room.pages[0].strokes.length === 0
+      && (room.pages[0].pageEpoch ?? 0) === 0 && Object.keys(room.inkReceipts).length === 0))
     && Object.keys(room.inkReceipts).length <= 10000
     && Object.entries(room.inkReceipts).every(([key, receipt]) => {
       const [actor, opId, extra] = key.split(':');
@@ -136,12 +141,24 @@ class RoomStore {
       this.io.unlinkSync(lockPath);
     } catch (error) { if (error.code !== 'ENOENT' && this.io.existsSync(lockPath)) throw error; }
     const fd = this.io.openSync(lockPath, 'wx', 0o600);
-    this.lock = { pid: process.pid, ...identity, id: crypto.randomUUID() };
-    try { this.io.writeFileSync(fd, JSON.stringify(this.lock)); this.io.fsyncSync(fd); }
-    finally { this.io.closeSync(fd); }
+    try {
+      try {
+        this.lock = { pid: process.pid, ...identity, id: crypto.randomUUID() };
+        this.io.writeFileSync(fd, JSON.stringify(this.lock));
+        this.io.fsyncSync(fd);
+      } finally { this.io.closeSync(fd); }
+    } catch (error) {
+      // Only after our exclusive create, and while we still hold the claim,
+      // can we safely remove a lock whose content may be partial or empty.
+      try { this.io.unlinkSync(lockPath); } catch (_) {}
+      throw error;
+    }
     this.lockPath = lockPath;
   }
   close() {
+    // Revoke writes before another instance can acquire this directory.
+    this.available = false;
+    this.reason ||= 'ROOM_STORAGE_UNAVAILABLE';
     if (!this.lockPath) return;
     try {
       const lock = JSON.parse(this.io.readFileSync(this.lockPath, 'utf8'));

@@ -163,8 +163,8 @@
   <script src="board-ink.js?v=20261024-writing-1"></script>
   <script src="board-images.js?v=20261024-writing-1"></script>
   <script src="board-delivery.js?v=20261218"></script>
-  <script src="board-delivery-ui.js?v=20261220"></script>
-  <script src="board-writing.js?v=20261222-lesson-durable"></script>
+  <script src="board-delivery-ui.js?v=20261223-recovery"></script>
+  <script src="board-writing.js?v=20261223-recovery"></script>
   <script>
     const KEY='mathexam.trainerBoard.v1';
     const SERVER_KEY='mathexam.trainerBoard.serverUrl';
@@ -1080,8 +1080,9 @@
       // Retain only the live iframe's handshake metadata, never room state or
       // queued writes. A later accepted room can request its current contents.
       const paused=bridgeSession?.hydrated?bridgeSession:pausedTrainerBridge;
-      shared.roomError=message;shared.restoredTeacherSession=false;shared.connected=false;roomStateReceived=false;inkSnapshotConfirmed=false;
-      imageImportEpoch++;cancelGesture(false);closeTextEditor();
+      shared.roomError=message;shared.restoredTeacherSession=false;
+      pauseRoomWriting();
+      rememberDraftInk();
       invalidateTrainerBridge();pausedTrainerBridge=paused;bridgeReloadNeeded=true;latestTrainerState=null;
       shared.roomId='';shared.token='';shared.studentToken='';shared.studentLink='';shared.me=null;shared.control='';shared.controlVersion=0;studentLink.value='';
       const socket=shared.socket;shared.socket=null;
@@ -1316,6 +1317,16 @@
         setStatus('Не удалось создать комнату на выбранном сервере.','bad');
       }
     }
+    function pauseRoomWriting(){
+      // Keep the original room, author, page and turn until the active
+      // gesture has entered its own queue. Never emit to a closing socket.
+      shared.connected=false;roomStateReceived=false;
+      clearTimeout(inkDeliveryTimer);inkDeliveryTimer=null;
+      inkStructurePending=false;inkSnapshotConfirmed=false;
+      imageImportEpoch++;
+      cancelGesture(!!gestureInkContext);
+      if(textInkContext)finishText();else closeTextEditor();
+    }
     function detachRoomSocket(socket){
       if(!socket)return;
       clearTimeout(socket.boardJoinTimer);
@@ -1336,7 +1347,7 @@
       roomFeedback();
       logConnection('Подключение к комнате.');
       captureInterruptedBoard();
-      shared.connected=false;roomStateReceived=false;imageImportEpoch++;cancelGesture(false);closeTextEditor();clearPendingHistory();pruneSharedRedo();
+      pauseRoomWriting();clearPendingHistory();pruneSharedRedo();
       const previous=shared.socket;shared.socket=null;
       detachRoomSocket(previous);
       updateControlUi();
@@ -1366,7 +1377,8 @@
           liveSocket.boardCheckTimer=setTimeout(()=>{
             if(!current())return;
             if(document.hidden){scheduleCheck();return;}
-            const before=summary(),index=state.current,turn=shared.controlVersion;
+            const epochs=()=>JSON.stringify(state.pages.map(p=>p.pageEpoch||0));
+            const before=summary(),beforeEpochs=epochs(),index=state.current,turn=shared.controlVersion;
             liveSocket.timeout(6000).emit('room:check',(error,reply)=>{
               if(!current())return;
               if(document.hidden){scheduleCheck();return;}
@@ -1375,12 +1387,22 @@
                 joinRoom(true);
                 return;
               }
+              // An ACK can arrive without its ordered sheet. A second stroke
+              // must not prevent the read that will release its own queue.
+              if(deliveryAwaitsSheet()&&!inkOutbox?.busy&&!pendingHistory&&!vprControlTransfer){
+                liveSocket.boardCheckTimer=setTimeout(()=>{
+                  if(current()&&deliveryAwaitsSheet())joinRoom(true);
+                },12000);
+                liveSocket.emit('room:state',{boardRefresh:true});
+                return;
+              }
               // A writer may have finished another stroke since sending the
               // check. Never replace a moving target with an earlier reply.
               if(pendingHistory||vprControlTransfer||deliveryPending()||inkStructurePending||drawing||importingImage||!editor.classList.contains('hidden')||
-                 turn!==shared.controlVersion||index!==state.current||before!==summary()||
+                 turn!==shared.controlVersion||index!==state.current||before!==summary()||beforeEpochs!==epochs()||
                  (reply.controlVersion===turn&&reply.control===shared.control&&reply.currentPage===index&&
-                  JSON.stringify(reply.pages)===before)){
+                  JSON.stringify(reply.pages)===before&&
+                  (reply.pageEpochs===undefined||JSON.stringify(reply.pageEpochs)===beforeEpochs))){
                 scheduleCheck();
                 return;
               }
@@ -1425,9 +1447,7 @@
           guestConnectionHint('Ждём ответа сервера. Можно повторить подключение.',true);
         });
         onLiveEvent('disconnect',()=>{cancelCheck();clearTimeout(liveSocket.boardJoinTimer);logConnection('Связь прервалась.');captureInterruptedBoard();
-          cancelGesture(!!gestureInkContext);if(textInkContext)finishText();else closeTextEditor();
-          clearTimeout(inkDeliveryTimer);inkDeliveryTimer=null;inkStructurePending=false;inkSnapshotConfirmed=false;
-          shared.connected=false;roomStateReceived=false;imageImportEpoch++;clearPendingHistory();pruneSharedRedo();if(mirrorEntryFromUrl(state.trainerUrl))setMirrorStatus('pending');setStatus('нет связи','bad');updateControlUi()});
+          pauseRoomWriting();clearPendingHistory();pruneSharedRedo();if(mirrorEntryFromUrl(state.trainerUrl))setMirrorStatus('pending');setStatus('нет связи','bad');updateControlUi()});
         liveSocket.boardReconnectListener=()=>{if(isCurrentSocket())setStatus('переподключение','wait')};
         liveSocket.io?.on('reconnect_attempt',liveSocket.boardReconnectListener);
         liveSocket.on('room:peer-check',reply=>{

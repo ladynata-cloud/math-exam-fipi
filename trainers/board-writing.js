@@ -544,7 +544,7 @@ function switchSheet(delta) {
 function buttons() {
   syncHistoryIdentity();
   const writable = canWrite() && !pendingHistory;
-  const historyWritable = writable && !deliveryPending();
+  const historyWritable = writable && !deliveryPending() && !deliveryAwaitsSheet();
   sheetCount.textContent = `Лист ${state.current + 1} из ${state.pages.length}`;
   $('prevSheet').disabled = !historyWritable || state.current === 0;
   $('nextSheet').disabled = !historyWritable || state.current === state.pages.length - 1;
