@@ -545,7 +545,7 @@
       // Only the first authenticated join to this freshly created empty room
       // may seed it. Reconnects and existing room state always win.
       if(!prepared||roomState||prepared.roomId!==shared.roomId||shared.role!=='teacher'||
-         !shared.me||shared.control!==shared.me.participantId)return null;
+         !shared.me?.participantId||shared.control!==shared.me.participantId)return null;
       const payload=prepared.payload;
       return bridgeStateFromPayload(payload,payload.trainerId)?payload:null;
     }
