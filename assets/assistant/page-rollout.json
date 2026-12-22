@@ -2260,7 +2260,7 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "182f080a450b6162e7f8738d27960333f673255287311aa1638596c9c4734bcb",
+      "beforeSha256": "e3868ec924e12c5fc1d016800b7ee13320c0ce012d0edd3e38ea919fcec23546",
       "afterSha256": "0c478b4f6604135f7f0d6a6936adeef7ef851224bfc6d9ddb6fb8527e940ca5a",
       "placement": "before-head-close",
       "sourceSha": "70d0bdc339ccf84ed07f63b849a3b7f32dcf5895"
