@@ -991,7 +991,7 @@
     if (document.getElementById('mx-school-style')) return;
     document.body.dataset.mxSchool = hub || 'common';
     document.head.append(element('link', undefined, {
-      id: 'mx-school-style', rel: 'stylesheet', href: '/assets/assistant/school-navigation.css?v=20261215d'
+      id: 'mx-school-style', rel: 'stylesheet', href: '/assets/assistant/school-navigation.css?v=20261219'
     }));
     if (hub === 'teacher' && !root.location.search && !document.getElementById('mx-lesson-desk')) {
       document.head.append(element('script', undefined, {
@@ -1000,7 +1000,7 @@
     }
     if (!hub || !root.MathExamPublicAssistantData) return;
     document.head.append(element('script', undefined, {
-      id: 'mx-school-script', src: '/assets/assistant/school-discovery.js?v=20261216a'
+      id: 'mx-school-script', src: '/assets/assistant/school-discovery.js?v=20261219'
     }));
   }
   function start() {

@@ -146,6 +146,9 @@
     ['edition-mz8','Мерзляк · 8 класс · 2022','/school/merzlyak/#g8','Учебники',[],{grades:[8]}],
     ['edition-mz9','Мерзляк · 9 класс · 2022','/school/merzlyak/#g9','Учебники',[],{grades:[9]}],
     ['edition-list','Учебники по авторам и годам издания','/school/index.html#books','Учебники',[]],
+    ['edition-p7-1','Петерсон 7 · 2011 · ч. 1 · Упражнения по темам класса','/school/index.html#book/source-101','Учебники',[],{grades:[7]}],
+    ['edition-p7-2','Петерсон 7 · 2011 · ч. 2 · Упражнения по темам класса','/school/index.html#book/source-102','Учебники',[],{grades:[7]}],
+    ['edition-p7-3','Петерсон 7 · 2011 · ч. 3 · Упражнения по темам класса','/school/index.html#book/source-103','Учебники',[],{grades:[7]}],
     ['edition-m8-2013','Макарычев 8 · оглавление 2013 года','/school/index.html#book/source-78','Учебники',[]],
     ['edition-merz8','Мерзляк 8 · 24 параграфа алгебры','/school/index.html#book/source-64','Учебники',[]],
     ['edition-t7','Тюрин · оглавление для 7–9 классов','/school/index.html#book/source-113','Учебники',[]],
@@ -299,7 +302,7 @@
     ['prime-factors', 'Простые множители и таблица простых чисел', '/courses/vilenkin-6-part-1/textbook.html#unit/6', 'Основы', ['простые числа', 'разложение на простые множители', 'таблица простых чисел']],
     ['vilenkin5', 'Виленкин: 5 класс', '/school/index.html?course=vilenkin5#course/vilenkin5', 'Учебники', ['виленкин 5', 'пятый класс']],
     ['vilenkin5-part1', 'Виленкин: 5 класс, часть 1', '/courses/vilenkin-5-part-1/', 'Учебники', ['виленкин 5', 'первая часть']],
-    ['vilenkin6-topics', 'Виленкин 6 · 194 занятия по обеим частям', '/school/index.html?course=vilenkin6#course/vilenkin6', 'Учебники', ['виленкин 6', 'темы', 'обзор']],
+    ['vilenkin6-topics', 'Виленкин 6 · 185 тематических занятий, 6 проверочных работ и 3 проекта', '/school/index.html?course=vilenkin6#course/vilenkin6', 'Учебники', ['виленкин 6', 'темы', 'обзор']],
     ['makarychev7', 'Макарычев: алгебра 7 класса', '/school/makarychev7/', 'Учебники', ['макарычев 7', 'алгебра']],
     ['makarychev8', 'Макарычев: алгебра 8 класса', '/school/makarychev8/', 'Учебники', ['макарычев 8', 'алгебра']],
     ['makarychev9', 'Макарычев: алгебра 9 класса', '/school/index.html?course=makarychev9#course/makarychev9', 'Учебники', ['макарычев 9', 'алгебра']],
@@ -2101,6 +2104,13 @@
       : 'Подготовленная подборка Иченской относится к 7 классу. Для другого класса выберите доступный материал в каталоге.',
       grade === null || grade === 7 ? ['ichenskaya', 'atanasyan-textbook'] : ['school', 'courses'], state));
     if (/петерс[ое]н|дорофеев/.test(text)) {
+      if (grade === 7 && /петерс[ое]н/.test(text)) {
+        if (/(?:19|20(?!11))\d{2}/.test(text))
+          return done(result('textbook','В указателе три части издания 2011 года. Сверьте год своей книги.',['edition-list'],state));
+        var part = /(?:част[ьи]|ч\.)\s*(?:3|iii|треть)/.test(text)?3:textbookPart(text);
+        return done(result('textbook','Выберите часть. Сопоставление с номерами упражнений пока не подтверждено.',
+          part?['edition-p7-'+part]:['edition-p7-1','edition-p7-2','edition-p7-3'],state));
+      }
       if (grade === 5) return done(result('textbook', 'В курсе Петерсона 5 класса выберите нужную тему. Если ищете конкретный номер, воспользуйтесь навигацией самого курса.', ['peterson5'], state));
       if (grade !== null && grade !== 6) return done(result('textbook', 'Для этого запроса лучше начать с каталога школьных курсов и выбрать класс и учебник.', ['school', 'courses'], state));
       if (grade !== 6 && context !== 'peterson6') return done(result('clarify', 'По Петерсону нужен 5 или 6 класс?', ['peterson5', 'peterson6'], state,
@@ -2136,7 +2146,7 @@
     if (/виленкин/.test(text)) {
       if (grade === 5) return done(result('textbook', 'Выберите тему курса Виленкина для 5 класса или откройте первую часть учебника.', textbookPart(text)===1 ? ['vilenkin5-part1', 'vilenkin5'] : ['vilenkin5', 'vilenkin5-part1'], state));
       if (grade === 6 && primeRequest) return done(primeFactors(state));
-      if (grade === 6) return done(result('textbook', 'В обновлённой первой части Виленкина 6 класса есть выбранные задания учебника, решения по шагам и таблица простых чисел в справке к теме. Весь годовой курс доступен по второй ссылке. Наличие темы не означает, что разобран каждый номер учебника.', ['vilenkin6-textbook', 'vilenkin6-topics'], state));
+      if (grade === 6) return done(result('textbook', 'Первая ссылка ведёт к выбранным заданиям по номерам из части 1. Вторая открывает годовой курс по обеим частям издания 2024 года. В нём 185 тематических занятий, 6 проверочных работ и 3 проекта.', ['vilenkin6-textbook', 'vilenkin6-topics'], state));
       if (grade !== null) return done(result('textbook', 'Для этого класса начните с каталога школьных курсов и проверьте автора и издание.', ['school', 'courses'], state));
       var primeSuffix = primeRequest ? ': таблица простых чисел' : '';
       return done(result('clarify', 'По Виленкину нужен 5 или 6 класс?', ['vilenkin5', 'vilenkin6-textbook'], state,
