@@ -149,3 +149,43 @@
 .skill-lab .sub-answer input[type=text]{flex:1;min-width:0;max-width:220px}
 .skill-lab .sub-answer button{font-size:23px;line-height:1.1;min-height:46px;min-width:46px}
 .skill-lab .sub-x{white-space:nowrap}
+
+/* A checked first move lives inside the student's own task. */
+.skill-lab .first-step {
+  display:grid; gap:10px; grid-template-columns:minmax(0,1fr);
+  padding:14px; border:1px solid var(--rule); border-radius:14px;
+  border-inline-start:4px solid var(--accent);
+  font-size:16px; overflow-wrap:anywhere; scroll-margin-block:12px;
+}
+.skill-lab #step-question {font-weight:650}
+.skill-lab .step-choices {display:flex; gap:8px; flex-wrap:wrap}
+.skill-lab .step-choices button {flex:1 1 100px; min-width:0; padding:8px 10px; font-variant-numeric:tabular-nums}
+.skill-lab .step-result:empty {display:none}
+.skill-lab .step-result p {padding:10px 12px; border-radius:10px}
+.skill-lab .step-error {background:var(--bad-bg); color:var(--bad)}
+.skill-lab .step-ok {background:var(--good-bg); color:var(--good)}
+.skill-lab .step-return {justify-self:start; color:var(--accent); border-color:var(--accent)}
+.skill-lab .first-step summary {font-size:15px; color:var(--accent); padding:10px 0; min-height:44px}
+.skill-lab .first-step [data-current-hint] {font-size:15px}
+@media(max-width:520px){
+  .skill-lab .first-step {padding:10px; gap:8px}
+  .skill-lab .step-choices button {padding:7px}
+}
+
+/* Keep the worked expression readable and the answer controls within reach. */
+.skill-lab .stage-head>div:first-child {display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px}
+.skill-lab .stage-head .progress-dots {margin:0}
+.skill-lab .progress-dots .current {background:var(--accent); outline:1px solid var(--accent); outline-offset:1px}
+.skill-lab .task-title {color:var(--accent); font-size:15px; font-weight:650}
+.skill-lab .task-prompt {font-size:clamp(17px,2.3vw,20px); line-height:1.48; overflow-wrap:anywhere}
+.skill-lab .step-input {display:flex; align-items:stretch; gap:6px; min-width:0}
+.skill-lab .step-input input[type=text] {font-size:18px; padding:8px 10px}
+.skill-lab .step-input button {flex:0 0 44px; color:var(--accent); padding:4px; font-size:20px}
+.skill-lab .math-ratio {position:relative; display:inline-grid; text-align:center; vertical-align:middle; line-height:1.15; white-space:nowrap; font-variant-numeric:tabular-nums}
+.skill-lab .math-ratio>span {padding:2px 3px}
+.skill-lab .math-ratio>span:first-child {border-bottom:1.5px solid currentColor}
+.skill-lab .math-ratio .ratio-bar {position:absolute; clip-path:inset(50%); width:1px; height:1px; padding:0}
+@media(max-width:520px){
+  .skill-lab .step-input input[type=text] {width:0; flex:1 1 0}
+  .skill-lab .task-actions button.ghost {min-height:44px}
+}

@@ -168,6 +168,46 @@ html{color-scheme:light dark}body{margin:0;padding:16px 10px;background:light-da
 .skill-lab .sub-answer button{font-size:23px;line-height:1.1;min-height:46px;min-width:46px}
 .skill-lab .sub-x{white-space:nowrap}
 
+/* A checked first move lives inside the student's own task. */
+.skill-lab .first-step {
+  display:grid; gap:10px; grid-template-columns:minmax(0,1fr);
+  padding:14px; border:1px solid var(--rule); border-radius:14px;
+  border-inline-start:4px solid var(--accent);
+  font-size:16px; overflow-wrap:anywhere; scroll-margin-block:12px;
+}
+.skill-lab #step-question {font-weight:650}
+.skill-lab .step-choices {display:flex; gap:8px; flex-wrap:wrap}
+.skill-lab .step-choices button {flex:1 1 100px; min-width:0; padding:8px 10px; font-variant-numeric:tabular-nums}
+.skill-lab .step-result:empty {display:none}
+.skill-lab .step-result p {padding:10px 12px; border-radius:10px}
+.skill-lab .step-error {background:var(--bad-bg); color:var(--bad)}
+.skill-lab .step-ok {background:var(--good-bg); color:var(--good)}
+.skill-lab .step-return {justify-self:start; color:var(--accent); border-color:var(--accent)}
+.skill-lab .first-step summary {font-size:15px; color:var(--accent); padding:10px 0; min-height:44px}
+.skill-lab .first-step [data-current-hint] {font-size:15px}
+@media(max-width:520px){
+  .skill-lab .first-step {padding:10px; gap:8px}
+  .skill-lab .step-choices button {padding:7px}
+}
+
+/* Keep the worked expression readable and the answer controls within reach. */
+.skill-lab .stage-head>div:first-child {display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px}
+.skill-lab .stage-head .progress-dots {margin:0}
+.skill-lab .progress-dots .current {background:var(--accent); outline:1px solid var(--accent); outline-offset:1px}
+.skill-lab .task-title {color:var(--accent); font-size:15px; font-weight:650}
+.skill-lab .task-prompt {font-size:clamp(17px,2.3vw,20px); line-height:1.48; overflow-wrap:anywhere}
+.skill-lab .step-input {display:flex; align-items:stretch; gap:6px; min-width:0}
+.skill-lab .step-input input[type=text] {font-size:18px; padding:8px 10px}
+.skill-lab .step-input button {flex:0 0 44px; color:var(--accent); padding:4px; font-size:20px}
+.skill-lab .math-ratio {position:relative; display:inline-grid; text-align:center; vertical-align:middle; line-height:1.15; white-space:nowrap; font-variant-numeric:tabular-nums}
+.skill-lab .math-ratio>span {padding:2px 3px}
+.skill-lab .math-ratio>span:first-child {border-bottom:1.5px solid currentColor}
+.skill-lab .math-ratio .ratio-bar {position:absolute; clip-path:inset(50%); width:1px; height:1px; padding:0}
+@media(max-width:520px){
+  .skill-lab .step-input input[type=text] {width:0; flex:1 1 0}
+  .skill-lab .task-actions button.ghost {min-height:44px}
+}
+
 </style>
 </head>
 <body>
@@ -6004,6 +6044,141 @@ window.OGE_MISTAKES = {
   ]
 };
 
+// Fixed overview prompts only. Each row contains a smaller question, the
+// correct move, one plausible error, a cue for that error and the next move.
+// n11-q2 already uses the interactive substitution guide. Generated variants
+// have their own numbers and must never borrow a fixed card's calculation.
+window.OGE_FIRST_STEP = {
+  "base-q-place": ["Сколько сотых в 0,6?", "60", "6", "Шесть сотых записывают 0,06. Сколько сотых в одной десятой?", "К 60 сотым прибавь ещё 8 сотых."],
+  "base-q-groups": ["Сколько элементов в первых пяти группах?", "40", "35", "Семь — это число групп. Посмотри, сколько элементов в каждой.", "Остались две такие же группы. Прибавь два раза по 8."],
+  "base-q-division": ["Положили по 10 карточек в каждую стопку. Сколько осталось разложить?", "24", "60", "60 карточек уже лежат в стопках. Сколько не разложено из 84?", "Раздели 24 на 6 и прибавь к тем 10, что уже лежат в каждой стопке."],
+  "base-q-sign": ["В сумме −7 + 3 сколько пар «−1 и +1» можно убрать?", "3", "7", "Для семи пар понадобились бы семь плюсов. Сколько их есть?", "Три пары дали ноль. Сколько отрицательных единиц осталось?"],
+
+  "n1-q-tariff-table": ["Что означает 530 в строке «Поездки»?", "Плату", "Минуты", "Проследи за столбцом вверх до подписи «руб.». В чём измерена эта величина?", "В этой же строке прочитай число под заголовком «Минуты»."],
+  "n1-q-tire-width": ["В записи 195/60 R15 что означает 60?", "Проценты", "Миллиметры", "После косой черты указана высота профиля в процентах от ширины.", "Ширина в миллиметрах стоит перед косой чертой. Прочитай её."],
+  "n1-q-apartment-plan": ["Какие комнаты находятся в верхнем ряду?", "1 и 2", "3 и 4", "Комнаты 3 и 4 находятся под горизонтальной перегородкой. Посмотри выше.", "Из двух верхних комнат выбери правую."],
+  "n1-q-road-signs": ["Можно ли проехать по отрезку AC только по шоссе?", "Нет", "Да", "AC проведён пунктиром. Как обозначено шоссе?", "Исключи маршруты, где хотя бы раз проезжают прямо из A в C."],
+
+  "n2-q-grid-scale": ["Сколько метров в шести отрезках по 150 м?", "900 м", "25 м", "Деление разбило бы один отрезок на шесть частей. Здесь таких отрезков шесть.", "В одном километре 1000 метров. Запиши 900 м в километрах."],
+  "n2-q-tire-inch": ["Как посчитать длину 16 дюймов в миллиметрах?", "16 · 25,4", "16 : 25,4", "Даже в одном дюйме уже 25,4 мм. В шестнадцати должно быть больше.", "Для устного счёта сложи 10 · 25,4 и 6 · 25,4."],
+  "n2-q-apartment-area": ["Сколько квадратов 1 см × 1 см в квадратном метре?", "100 · 100", "100", "Сто квадратиков заполнят только первую полоску шириной 1 см. Сколько таких полосок?", "Раздели 25 000 см² на число квадратных сантиметров в 1 м²."],
+  "n2-q-stove-volume": ["Ребро куба 1 м. Как посчитать кубики с ребром 1 см внутри?", "100 · 100 · 100", "100 · 100", "Два множителя дают только нижний слой. Сколько слоёв поместится по высоте?", "Раздели 24 000 000 на число кубиков в одном кубометре."],
+
+  "n3-q-grid-diagonal": ["Как получить квадрат длины прямой дороги AB?", "3² + 4²", "(3 + 4)²", "Сумма 3 + 4 даёт длину пути с поворотом. Горизонтальный и вертикальный участки — катеты, AB — гипотенуза.", "Из суммы квадратов извлеки квадратный корень. Сторона клетки соответствует 1 км."],
+  "n3-q-road-time": ["Сколько часов занимает первый участок?", "6 : 30", "30 : 6", "При скорости 30 км/ч путь 6 км займёт меньше часа. Проверь размер результата.", "Так же найди время второго участка. Сложи часы и умножь на 60."],
+  "n3-q-plot-grass": ["Как найти площадь, занятую домом?", "8 · 6", "2 · (8 + 6)", "Удвоенная сумма сторон даст длину стен по контуру. Нужны квадратные метры.", "Из 20 · 15 вычти площадь дома."],
+  "n3-q-stove-room": ["Чему равна площадь пола?", "7,5 м²", "5,5 м²", "5,5 — сумма длины и ширины. Сколько квадратных метров в трёх полосах по 2,5 м²?", "Умножь 7,5 м² на высоту 2,4 м."],
+
+  "n4-q-tariff-bill": ["За сколько минут придётся доплатить?", "48", "348", "Первые 300 минут уже оплачены. Посчитай превышение.", "Умножь 48 на 2,5 и прибавь плату за пакет."],
+  "n4-q-stove-total": ["Сколько стоят доставка и установка вместе?", "4700 ₽", "2300 ₽", "2300 — разница цен. Оплатить нужно обе услуги.", "Прибавь 4700 ₽ к цене печи."],
+  "n4-q-tire-percent": ["Что здесь принимаем за 100%?", "600 мм", "630 мм", "630 мм — результат увеличения. С каким прежним диаметром его сравнивают?", "Раздели прибавку 30 мм на 600 мм и переведи полученную долю в проценты."],
+  "n4-q-paper-discount": ["Какую часть прежней цены заплатит покупатель?", "85%", "15%", "15% — это то, что с цены сняли. Какая часть осталась от 100%?", "Найди 1% от 800 ₽ и возьми 85 таких частей."],
+
+  "n5-q-plot-packs": ["Какую площадь покрывают 14 упаковок?", "16,8 м²", "15,2 м²", "15,2 получилось сложением. В каждой из 14 упаковок по 1,2 м².", "Сравни 16,8 м² с нужной площадью. Проверь, хватит ли ещё одной упаковки."],
+  "n5-q-stove-range": ["Какие печи допускают объём 20 м³?", "Б и В", "Только Б", "У печи В нижняя граница 20 м³. По условию граничные значения разрешены.", "Сравни цены двух подходящих печей."],
+  "n5-q-tariff-choice": ["Сколько минут сверх пакета у тарифа А?", "90", "60", "60 минут осталось бы в пакете Б. В пакете А только 250 минут.", "К 400 ₽ прибавь плату за 90 минут. Для Б и В проверь, нужна ли доплата."],
+  "n5-q-paper-cutting": ["Сколько маленьких листов в одном большом при раскладке 210 вдоль 420?", "4", "2", "Два листа занимают только один ряд. Сколько рядов по 297 мм уместится на 594 мм?", "Раздели 70 на 4. Проверь, хватит ли целой части частного."],
+
+  "n6-q-subtract": ["Какая дробь равна трём четвертям?", "6/8", "3/8", "Каждую четверть поделили пополам. Частей в тех же трёх четвертях стало вдвое больше.", "Вычти из шести восьмых пять восьмых. Размер доли не меняй."],
+  "n6-q-decimal": ["Умножим оба числа на 100. Какое деление получим?", "60 : 15", "6 : 15", "В 0,6 запятую сдвинули только на один знак. Запиши это число как 0,60.", "Определи, сколько раз 15 помещается в 60."],
+  "n6-q-actions": ["Сколько получится при умножении (−2,5) · 4?", "−10", "10", "Множители разных знаков. Какой знак нужен перед 10?", "От −10 сделай три шага вправо."],
+  "n6-q-fraction-division": ["На какую дробь нужно умножить 5/6 вместо деления на 10/9?", "9/10", "6/5", "6/5 — дробь, обратная делимому. Перевернуть нужно делитель 10/9.", "Умножь 5/6 на 9/10. До умножения сократи 5 и 10, затем 9 и 6."],
+
+  "n7-q-point": ["В какую сторону от нуля числа убывают?", "Влево", "Вправо", "Справа от нуля числа положительные. Здесь требуется отрицательное.", "Отсчитай три единичных отрезка от нуля."],
+  "n7-q-order": ["Какое из двух отрицательных чисел дальше от нуля?", "−1,5", "−2/3", "Расстояние от −2/3 до нуля меньше единицы. Сравни с расстоянием 1,5.", "Более далёкое отрицательное число поставь первым. Затем расположи остальные по возрастанию."],
+  "n7-q-root": ["Между какими соседними квадратами находится 10?", "9 и 16", "4 и 9", "10 больше обоих чисел 4 и 9. Найди следующий квадрат после 9.", "Извлеки корни из обеих границ."],
+  "n7-q-sign": ["Какое слагаемое дальше от нуля?", "a", "b", "Расстояние до нуля равно модулю. По условию |a| > |b|.", "Большее по модулю слагаемое определяет знак суммы. Посмотри, где a относительно нуля."],
+
+  "n8-q-powers": ["Сколько двоек перемножается в (2³)²?", "6", "5", "Квадрат означает две одинаковые группы по три двойки. Посчитай множители в обеих.", "При делении на 2⁴ сократи четыре двойки. Перемножь оставшиеся."],
+  "n8-q-roots": ["Какое значение берём для √144?", "12", "±12", "Два ответа были бы у уравнения x² = 144. Знак √ обозначает одно неотрицательное число.", "Теперь найди √49 и вычти его из 12."],
+  "n8-q-square-root": ["Подставь a = −3. Чему равно √((−3)²)?", "3", "−3", "Квадрат равен 9. Квадратный корень из 9 неотрицателен.", "Проверь, какое выражение даёт 3 и при a = −3, и при a = 3."],
+  "n8-q-like-roots": ["Какой коэффициент у последнего слагаемого −√5?", "−1", "0", "Нулевой коэффициент убрал бы всё слагаемое. Здесь вычитают один корень.", "Сложи 3, 2 и −1. Сохрани общий множитель √5."],
+
+  "n9-q-linear": ["Вычти 2x из обеих частей. Что останется?", "3x − 7 = 8", "7x − 7 = 8", "7x получается при сложении. Чтобы убрать 2x справа, слева тоже вычти 2x.", "Прибавь 7 с обеих сторон. Раздели полученное число на 3."],
+  "n9-q-quadratic": ["Ищем разложение (x + a)(x + b). Какая пара даёт ab = −6 и a + b = 1?", "3 и −2", "−3 и 2", "Произведение подходит, но сумма равна −1. Нужен коэффициент +1 при x.", "Приравняй каждый множитель к нулю. Из двух корней выбери отрицательный."],
+  "n9-q-fraction": ["Умножь обе части на 3. Чему теперь равно x + 1?", "15/2", "5/6", "5/6 получилось при делении на 3. Справа тоже нужно умножить на 3.", "Вычти из 15/2 одну целую, то есть 2/2."],
+  "n9-q-rational": ["При x ≠ 2 умножаем обе части на x − 2. Как раскрыть скобки справа?", "3x − 6", "3x − 2", "Тройку нужно умножить и на x, и на −2.", "Из равенства x = 3x − 6 вырази x. Проверь, что знаменатель не равен нулю."],
+
+  "n10-q1": ["Сколько всего равновозможных исходов при выборе одного шара?", "5", "2", "Два — число цветов. Каждый из трёх красных и двух синих шаров можно вынуть отдельно.", "Раздели количество красных шаров на 5."],
+  "n10-q2": ["Какие грани дают число строго больше четырёх?", "5 и 6", "4, 5 и 6", "Четвёрка равна границе. Здесь строгое неравенство.", "Раздели число подходящих граней на число всех граней."],
+  "n10-q3": ["Чему равна сумма вероятностей двух противоположных событий?", "1", "0,84", "0,84 относится только к прошедшим проверку. Вместе два события исчерпывают все исходы.", "Из единицы вычти вероятность пройти проверку."],
+  "n10-q4": ["Сколько шаров осталось в мешке после первого извлечения?", "9", "10", "Синий шар вынули и не вернули. Общее число уменьшилось на один.", "Красные остались в мешке. Раздели их число на 9."],
+
+  "n11-q1": ["Посмотри на прямую. Чему равен y при x = 0?", "−2", "2", "При x = 0 точка расположена ниже начала координат. Какой знак у её ординаты?", "В формуле y = kx + b теперь известно b. Посмотри, растёт ли y при движении вправо."],
+  "n11-q3": ["Какая координата равна нулю на оси абсцисс?", "y", "x", "При x = 0 точки лежат на вертикальной оси. Нужна горизонтальная.", "Реши уравнение x² − 4 = 0. Проверь оба знака."],
+  "n11-q4": ["Какой знак имеет частное 12 и −3?", "Минус", "Плюс", "У делимого и делителя разные знаки. Вспомни правило знаков для деления.", "Раздели 12 на 3 и поставь перед результатом выбранный знак."],
+
+  "n12-q1": ["Чему равно произведение основания и высоты?", "70 см²", "17 см²", "17 — это сумма длин. По формуле ah нужно умножить 10 на 7.", "В формуле площади треугольника раздели произведение на 2."],
+  "n12-q2": ["Уберём запятую в делителе. Чем заменить 150 : 2,5?", "1500 : 25", "150 : 25", "Делитель вырос в десять раз. Чтобы частное сохранилось, увеличь и делимое.", "Раздели 1500 на 25. Проверь, сколько километров получится за 2,5 часа."],
+  "n12-q3": ["Что записать под знаком корня?", "36 + 64", "6 + 8", "В формуле стоят квадраты сторон. Возведи в квадрат каждое число.", "Сложи 36 и 64. Найди положительное число с таким квадратом."],
+  "n12-q4": ["Как убрать множитель v в произведении v · t?", "Разделить на v", "Вычесть v", "Вычитание отменило бы прибавление. Здесь t умножили на v.", "Раздели обе части равенства на v и найди полученную формулу."],
+
+  "n13-q1": ["Как изменится знак > при делении на −3?", "Станет <", "Останется >", "Проверь на 6 > 3. После деления на −3 получаются −2 и −1. Какое число меньше?", "Теперь раздели 12 на −3 и отметь нужное направление."],
+  "n13-q2": ["Вычти 3 из обеих частей. Что получится?", "2x ≤ 8", "2x ≤ 14", "14 получается при прибавлении 3. Справа нужно выполнить то же вычитание, что и слева.", "Раздели обе части на 2. Найди границу на прямой."],
+  "n13-q3": ["Входит ли число 2 в решение?", "Нет", "Да", "Подставь 2 вместо x в x > 2. Строгое неравенство исключает равенство.", "Слева нужна круглая скобка. Таким же образом проверь число 5."],
+  "n13-q4": ["Подходит ли число −2 для x² < 9?", "Да", "Нет", "В квадрат возводится всё число. Сравни (−2) · (−2) с 9.", "Подходят и отрицательные числа. Найди обе границы по равенству x² = 9."],
+
+  "n14-q1": ["Сколько переходов от первого члена до пятого?", "4", "5", "Первый член уже дан. Сосчитай стрелки в цепочке 1 → 2 → 3 → 4 → 5.", "К первому числу 3 прибавь четыре раза по 4."],
+  "n14-q2": ["Каким будет второй член, если первый равен 3?", "6", "5", "5 получилось при прибавлении двух. «В два раза больше» означает удвоение.", "Удвой второй член ещё три раза. Остановись на пятом."],
+  "n14-q3": ["Сколько мест в восьмом ряду?", "26", "28", "До восьмого ряда семь переходов. В первом уже есть 12 мест.", "Объедини первый и последний ряды в пару. Таких пар с одинаковой суммой четыре."],
+  "n14-q4": ["Чему равна разность a₆ − a₁, если d = −3?", "−15", "+15", "При отрицательной разности каждый следующий член меньше предыдущего.", "К первому члену 20 прибавь изменение за пять переходов."],
+
+  "n15-q-angle": ["Чему равна сумма известных углов?", "115°", "105°", "Сложи 7 и 8. Учти ещё один десяток при сложении 40 и 60.", "Вычти 115° из суммы всех углов треугольника."],
+  "n15-q-pythagoras": ["Как записать теорему Пифагора для AB?", "AB² = 6² + 8²", "AB² = 8² − 6²", "Разность дала бы квадрат катета при известной гипотенузе. AB лежит напротив прямого угла.", "Получив AB², извлеки корень, чтобы найти длину самой стороны."],
+  "n15-q-area-match": ["Что даёт произведение 8 · 3 для треугольника с основанием 8 и высотой 3?", "Удвоенную площадь", "Площадь", "Прямоугольник с такими основанием и высотой имеет площадь 24. Какую её часть занимает треугольник?", "Для каждой пары длин раздели произведение на два."],
+  "n15-q-isosceles": ["Где находится вершина между равными сторонами AB и AC?", "В A", "В B", "AB и AC имеют общую точку. Какая буква есть в обеих записях?", "Основание лежит напротив A. Проверь свойства углов при основании и медианы из A."],
+
+  "n16-q-cyclic-angle": ["Как расположены углы A и C в четырёхугольнике ABCD?", "Противоположные", "Соседние", "Соседи вершины A — это B и D. Посмотри, где находится C.", "Сумма противоположных углов вписанного четырёхугольника равна 180°. Вычти известный угол."],
+  "n16-q-central-inscribed": ["На какую дугу AB опирается угол ACB?", "На меньшую", "На большую", "Большая дуга содержит вершину C. Ищи дугу между A и B, которая не проходит через C.", "Эта дуга равна 116°. Вписанный угол составляет половину её градусной меры."],
+  "n16-q-radius-match": ["Сколько радиусов укладывается вдоль диаметра?", "Два", "Один", "Радиус идёт от центра до окружности. Диаметр продолжается по другую сторону центра.", "Чтобы найти радиус, дели диаметр на два. Для обратного перехода умножай на два."],
+  "n16-q-diameter-facts": ["Все ли отрезки OA, OB и OC — радиусы?", "Да", "Нет", "Начало у всех в центре O, а точки A, B и C лежат на окружности.", "Сравни эти длины. Затем вспомни, чему равен вписанный угол, опирающийся на диаметр."],
+
+  "n17-q-parallelogram-area": ["Какому прямоугольнику равновелик параллелограмм с основанием 12 см и высотой 5 см?", "12 см × 5 см", "12 см × 2,5 см", "Если сдвинуть верхнее основание параллельно нижнему, расстояние между основаниями не изменится.", "Умножь длину полученного прямоугольника на его ширину."],
+  "n17-q-trapezoid-area": ["Чему равна средняя линия трапеции?", "10 см", "20 см", "20 — сумма оснований. Средняя линия равна половине суммы.", "Умножь длину средней линии на высоту."],
+  "n17-q-formula-match": ["У какой из трёх фигур диагонали обязательно перпендикулярны?", "У ромба", "У параллелограмма", "Возьми прямоугольник со сторонами 2 и 3. Его диагонали не образуют прямого угла.", "Ромбу подходит половина произведения диагоналей. Для остальных фигур посмотри на основания."],
+  "n17-q-necessary-properties": ["Как проверить, обязаны ли все стороны параллелограмма быть равными?", "Взять прямоугольник 2 × 3", "Взять квадрат 2 × 2", "Квадрат подходит как пример равных сторон, но одного примера недостаточно для слова «все».", "Прямоугольник 2 × 3 — тоже параллелограмм. Отбрось свойства, которым он противоречит."],
+
+  "n18-q-triangle-area": ["Основание AB горизонтально. Какова высота из C(2; 4)?", "4 см", "2 см", "2 — смещение по горизонтали. Высота к AB идёт вертикально.", "Умножь AB на 4 и раздели произведение пополам."],
+  "n18-q-diagonal": ["Какие смещения ведут из A(1; 1) в B(4; 5)?", "3 вправо и 4 вверх", "4 вправо и 5 вверх", "4 и 5 отсчитаны от начала координат. Вычти координаты точки A.", "По горизонтали 3, по вертикали 4. Это длины катетов. Квадрат длины AB равен сумме их квадратов."],
+  "n18-q-displacement-match": ["Сместились на 5 по горизонтали и на 12 по вертикали. Чему равен квадрат длины отрезка?", "169", "289", "289 — квадрат суммы 5 + 12. Горизонтальный и вертикальный отрезки — катеты. По теореме Пифагора сложи их квадраты.", "Извлеки корень из 169. Повтори те же действия для двух других пар."],
+  "n18-q-cell-scale": ["Чему равна площадь одной клетки со стороной 2 см?", "4 см²", "2 см²", "2 см — длина стороны. У клетки и длина, и ширина равны 2 см.", "Для площади умножай число клеток на 4. Для длины умножай число сторон клеток на 2."],
+
+  "n19-q-triangle-statements": ["Могут ли стороны треугольника равняться 2, 3 и 5?", "Нет", "Да", "При 2 + 3 = 5 все три вершины лягут на одну прямую. Нужен невырожденный треугольник.", "Проверь строгое неравенство треугольника. Другие утверждения проверь на разных видах треугольников."],
+  "n19-q-class-inclusion": ["Верно ли, что у ромба с углом 60° все углы прямые?", "Нет", "Да", "60° отличается от 90°. Равенство сторон не гарантирует равенства углов.", "Этот ромб опровергает одно утверждение. Для остальных проверь, что следует из определения."],
+  "n19-q-definitions": ["Какое условие подходит каждому ромбу?", "Все стороны равны", "Все углы прямые", "У ромба могут быть углы 60° и 120°. Найди обязательное свойство сторон.", "Прямоугольник с равными сторонами — частный случай ромба. Найди его название и сопоставь остальные определения."],
+  "n19-q-circle-statements": ["Если хорда не проходит через центр, это диаметр?", "Нет", "Да", "Диаметр соединяет две точки окружности и обязательно проходит через центр.", "Сравни такую хорду с диаметром. Затем отдельно проверь свойства угла и касательной."],
+
+  "n20-q-domain": ["Какое значение x нужно исключить до решения?", "3", "−3", "При −3 знаменатель равен −6. Какое число превратит x − 3 в ноль?", "Разложи числитель как разность квадратов. Исключи недопустимое значение."],
+  "n20-q-factors": ["Можно ли сразу разделить уравнение x(x − 4) = 0 на x без потери корней?", "Нет", "Да", "При x = 0 деление невозможно. Проверь, что даёт подстановка нуля в исходное уравнение.", "По очереди приравняй к нулю каждый множитель."],
+  "n20-q-signs": ["При x = 0 какой знак у произведения (x − 1)(x + 3)?", "Минус", "Плюс", "Множители равны −1 и 3. Сравни их знаки.", "Ноль лежит между корнями. Проверь, разрешено ли равенство на концах промежутка."],
+  "n20-q-system": ["Как выразить y из первого уравнения?", "y = 7 − x", "y = x − 7", "Вычти x из обеих частей равенства x + y = 7. Что останется справа?", "Подставь 7 − x в произведение xy. Для каждого найденного x восстанови y."],
+
+  "n21-q-movement": ["Кто ехал дольше на одном и том же пути?", "Первый", "Второй", "Второй ехал быстрее. Сравни время на одни и те же 60 км.", "Из времени первого вычти время второго. Каждое время вырази через расстояние и скорость."],
+  "n21-q-work": ["Какую часть бассейна трубы заполнят вместе за час?", "1/4 + 1/6", "1/(4 + 6)", "Вместе трубы наполняют за час больше, чем первая одна. Сравни 1/10 и 1/4.", "Приведи дроби к общему знаменателю и сложи. Раздели 1 на сумму долей."],
+  "n21-q-mixture": ["Сколько соли содержится в первом растворе?", "0,2 кг", "0,1 кг", "0,1 кг соли приходится на один килограмм раствора. Взяли два килограмма.", "Найди массу соли во втором растворе. Суммарную массу соли раздели на 5 кг и переведи долю в проценты."],
+  "n21-q-context": ["Как выразить скорость катера против течения?", "v − 2", "v + 2", "При сложении течение помогало бы катеру. Здесь оно замедляет движение.", "За конечное время нужно пройти 18 км. Потребуй, чтобы найденная скорость была строго положительной."],
+
+  "n22-q-hole": ["Какое значение x исключено у исходной дроби?", "2", "−2", "Подставь −2 в знаменатель. При каком x знаменатель обратится в ноль?", "После сокращения реши x + 2 = 4. Сверь результат с ограничением."],
+  "n22-q-vertex": ["Какое наименьшее значение принимает (x − 1)²?", "0", "1", "При x = 1 выражение в скобках обращается в ноль. Сравни его квадрат с единицей.", "Теперь учти слагаемое −4. В ответ требуется значение функции."],
+  "n22-q-boundary": ["В какое условие попадает x = 0?", "x ≥ 0", "x < 0", "Ноль равен нулю. Ищи знак, допускающий равенство.", "Подставь ноль в формулу второй ветви."],
+  "n22-q-intersections": ["Какое уравнение описывает точки пересечения с осью x?", "x² − 4 = 0", "x² + 4 = 0", "Модуль равен нулю, только когда под ним ноль. Перепиши выражение, сохранив знак перед 4.", "Реши уравнение и посчитай разные значения x."],
+
+  "n23-q-height": ["Какова длина гипотенузы AB?", "10 см", "14 см", "14 — путь через вершину C. Для AB извлеки корень из 6² + 8².", "Вырази удвоенную площадь двумя способами. Из 10 · CH = 6 · 8 найди CH."],
+  "n23-q-similarity": ["Какой стороне большого треугольника соответствует AD?", "AB", "AC", "D лежит на AB, а E — на AC. Проследи луч из A через D.", "Доли DE/BC и AD/AB равны. Умножь BC на 4/10."],
+  "n23-q-chord": ["Как найти квадрат AM в прямоугольном треугольнике OMA?", "13² − 5²", "13² + 5²", "Гипотенуза OA уже известна. Для квадрата катета вычти квадрат другого катета.", "Извлеки корень. AM составляет ровно половину искомой хорды."],
+  "n23-q-tangent": ["Какая сторона лежит напротив прямого угла T?", "OA", "AT", "AT образует прямой угол с OT. Противоположная углу сторона не содержит вершины T.", "По теореме Пифагора вычти из квадрата OA квадрат OT и извлеки корень."],
+
+  "n24-q-congruence": ["Какой отрезок входит в оба треугольника?", "AD", "BD", "Отрезок BD входит в ABD. Проверь, есть ли точка B среди вершин ACD.", "Добавь AD = AD к двум данным равенствам. Сосчитай пары равных сторон."],
+  "n24-q-parallel": ["Какая прямая пересекает обе параллельные стороны по условию?", "AC", "AB", "AB — одна из параллельных прямых. Какая диагональ проведена между ними?", "Найди накрест лежащие углы при секущей AC. Смотри у вершин A и C."],
+  "n24-q-circle": ["Какие точки являются концами дуги, на которую опирается угол ACB?", "A и B", "A и C", "C — вершина угла. Ищи другие концы хорд CA и CB.", "Теперь сравни дуги AB без вершин C и D. Учти, что C и D лежат по одну сторону хорды."],
+  "n24-q-given": ["Что по определению делит пополам биссектриса AD?", "Угол A", "Сторону BC", "Попадание в середину BC гарантировала бы медиана. Здесь дана биссектриса.", "Найди углы между AB и AD, затем между AD и AC. Буква A должна стоять в середине обеих записей."],
+
+  "n25-q-bisector": ["BD и DC относятся как 13 к 15. Сколько равных частей в BC?", "28", "14", "14 — длина в сантиметрах. Для числа частей сложи оба числа отношения.", "Раздели 14 см на 28. Для BD возьми 13 таких частей."],
+  "n25-q-inradius": ["Какова площадь треугольника с катетами 5 и 12 см?", "30 см²", "60 см²", "60 см² — площадь прямоугольника с такими сторонами. Диагональ делит его пополам.", "Найди полупериметр p. По формуле S = pr раздели 30 на p."],
+  "n25-q-height": ["Сколько сантиметров отсекает каждая высота у края большего основания?", "5", "10", "10 см — разность оснований. Она приходится на два равных отрезка по краям.", "Получился прямоугольный треугольник с катетом 5 и гипотенузой 13. Найди второй катет."],
+  "n25-q-scale": ["Отношение длин равно 3 к 2. Во сколько раз больше площадь?", "В 9/4 раза", "В 3/2 раза", "В 3/2 раза увеличиваются и основание, и высота. Как изменится их произведение?", "Умножь площадь меньшего треугольника на квадрат коэффициента подобия."],
+};
+
 // The fixed card and the reviewed generator share the same prompt grammar.
 // The generator is preserved byte for byte. If its grammar ever changes,
 // fall back to ordinary course help instead of modelling unrelated numbers.
@@ -7928,6 +8103,41 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
       if(previous&&!changedView&&previous.selection&&target.setSelectionRange)target.setSelectionRange.apply(target,previous.selection);
     }catch(_){}
   }
+  // Only these fixed cards use the slash for a quotient. A tyre marking
+  // such as 195/60 and unit names must stay literal. Preserve inline text
+  // (including the slash) for copy/paste and accessible names.
+  function overviewMath(t,value){
+    var text=esc(value);
+    if(!/^(?:n6-q-(?:subtract|fraction-division)|n7-q-order|n9-q-(?:fraction|rational)|n10-q[24]|n11-q4|n12-q[124]|n20-q-domain|n21-q-(?:movement|work)|n22-q-hole|n23-q-similarity|n25-q-scale)$/.test(t.id))return text;
+    return text.replace(/(\([x² +−0-9]+\)|[0-9]+|ah|AD|DE|[xsv])\/(\([x +−0-9]+\)|[0-9]+|AB|BC|[xsvt])/g,
+      '<span class="math-ratio"><span>$1</span><span class="ratio-bar">/</span><span>$2</span></span>');
+  }
+  function stepFor(t){
+    if(!t||t.familyId||!owns(window.OGE_FIRST_STEP,t.id))return null;
+    var row=window.OGE_FIRST_STEP[t.id];
+    // Keep positions stable through feedback, reload and keyboard navigation.
+    var hash=Array.from(t.id).reduce(function(h,c){return (Math.imul(h,31)+c.charCodeAt(0))>>>0;},0);
+    var right=(hash^(hash>>>5))&1;
+    return {question:row[0],choices:right?[row[2],row[1]]:[row[1],row[2]],right:right,error:row[3],next:row[4]};
+  }
+  function helpHTML(t,s,step){
+    var advice=currentHint(t,s);
+    var cue='<div data-current-hint>'+overviewMath(t,advice)+'</div>';
+    if(!step)return '<div class="hint" data-current-hint>'+esc(advice)+'</div>';
+    var chosen=s.stepChoice,answered=chosen===0||chosen===1,correct=chosen===step.right;
+    var correction=s.diagnosedAnswer===answerFingerprint(s)||
+      (geometryTask(t)&&lastGeometryError&&lastGeometryError.id===t.id&&lastGeometryError.fingerprint===answerFingerprint(s));
+    var buttons=step.choices.map(function(choice,i){
+      return '<button type="button" class="cursor-interaction" data-action="try-step" data-index="'+i+'" aria-pressed="'+(chosen===i)+'">'+overviewMath(t,choice)+'</button>';
+    }).join("");
+    return '<section class="hint first-step" aria-labelledby="step-question">'+
+      (correction?cue:"")+
+      '<p id="step-question">'+overviewMath(t,step.question)+'</p><div class="step-choices">'+buttons+'</div>'+
+      '<div class="step-result" role="status" aria-live="polite">'+
+      (answered?'<p class="'+(correct?"step-ok":"step-error")+'">'+(correct?"Верно. "+overviewMath(t,step.next):overviewMath(t,step.error))+'</p>':"")+
+      '</div>'+(correct?'<button type="button" class="cursor-interaction step-return" data-action="step-return">К ответу ↑</button>':
+        (correction?"":'<details><summary>Ещё подсказка</summary>'+cue+'</details>'))+'</section>';
+  }
   function render(showHelp){
     var teacher=root.querySelector("details.teacher");
     // Native open changes before its queued toggle event is delivered.
@@ -7952,10 +8162,11 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
     }else{
       var st=ts(t),family=variantFamily(t),ordinary=current||state.mode==="quick",checkedAnswer=hasCheckedAnswer(t,st);
       var sub=substitution(t),alone=sub&&current&&current.independent&&!st.helpUsed;
+      var step=!checkedAnswer&&!sub&&stepFor(t);
       content='<div class="stage-head"><div><span class="stage-count">'+(current?"Шаг "+(index()+1)+" из "+list().length:state.mode==="quick"?"Задание "+(index()+1)+" из "+list().length:"Мастерская по выбору")+'</span>';
       if(ordinary&&total)content+='<div class="progress-dots" aria-label="'+(top.assessment==="written-steps"?"Учебные шаги: проверено ":"Обычная практика: решено ")+count+' из '+total+'">'+ordinaryPractice.map(function(q){
         var done=practiceResult(q),passed=current&&(current.skipped||[]).indexOf(q.id)>=0;
-        return '<span class="'+(done?"done":passed?"passed":"")+'"></span>';
+        return '<span class="'+(done?"done":passed?"passed":q.id===t.id?"current":"")+'"></span>';
       }).join("")+"</div>";
       var single=current&&current.refs.length===1;
       content+='</div><span class="stage-count'+(top.assessment==="written-steps"?' written-step-label':'')+'">'+(top.assessment==="written-steps"?"Учебные шаги. Полное решение запиши отдельно.":current&&!single?esc(current.refs[index()].label):ordinary?"":"Можно вернуться к практике в любой момент")+'</span></div>';
@@ -7963,17 +8174,17 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
       if(!current&&state.mode==="creative")content+='<details class="creative-picker"><summary>Выбрать мастерскую · '+top.creative.length+'</summary><nav class="creative-menu" aria-label="Выбор мастерской">'+top.creative.map(function(q,i){
         return '<button type="button" class="cursor-interaction" data-action="creative" data-index="'+i+'" aria-pressed="'+(i===index())+'">'+esc(q.title)+'</button>';
       }).join("")+"</nav></details>";
-      content+='<section class="task" aria-label="'+esc(t.title)+'"><div class="task-title">'+esc(t.title)+'</div><p class="task-prompt">'+(sub?sub.prompt:esc(t.prompt))+'</p>'+activityHTML(t,st);
+      content+='<section class="task" aria-label="'+esc(t.title)+'"><div class="task-title">'+esc(t.title)+'</div><p class="task-prompt">'+(sub?sub.prompt:overviewMath(t,t.prompt.replace(/ Можно ввести дробь или десятичное число\.$/u,'')))+'</p>'+activityHTML(t,st);
       content+='<div class="task-actions"><button type="button" class="primary cursor-interaction" data-action="check">Проверить</button>';
       if(alone){
         if(!checkedAnswer)content+='<span class="status-note">Самостоятельная проба. Сначала реши без подсказок.</span>';
       }
-      else content+='<button type="button" class="ghost cursor-interaction" data-action="hint" aria-expanded="'+st.hint+'">'+(sub?(st.hint?"Скрыть шаги":"По шагам"):"Подсказка")+'</button><button type="button" class="ghost cursor-interaction" data-action="solution" aria-expanded="'+st.revealed+'">Разобрать</button>';
+      else content+='<button type="button" class="ghost cursor-interaction" data-action="hint" aria-expanded="'+st.hint+'">'+(sub?(st.hint?"Скрыть шаги":"По шагам"):step?(st.hint?"Скрыть шаг":"Первый шаг"):"Подсказка")+'</button><button type="button" class="ghost cursor-interaction" data-action="solution" aria-expanded="'+st.revealed+'">Разобрать</button>';
       content+='</div>';
-      if(!sub&&st.hint&&!(st.revealed&&geometryTask(t)))content+='<div class="hint" data-current-hint>'+esc(currentHint(t,st))+'</div>';
+      if(!sub&&st.hint&&!(st.revealed&&geometryTask(t)))content+=helpHTML(t,st,!st.revealed&&step);
       if((st.hint||st.revealed)&&!checkedAnswer)content+=percentSupport(t);
-      if(st.revealed)content+='<div class="hint"><strong>Разбор.</strong> '+esc(t.explanation)+'<div class="status-note">После разбора можно попробовать другой пример самостоятельно.</div></div>';
-      if(state.feedback)content+='<div class="feedback '+esc(state.feedback.kind)+'" role="'+(state.feedback.kind==="invalid"?"alert":"status")+'" aria-live="polite">'+esc(state.feedback.text)+'</div>';
+      if(st.revealed)content+='<div class="hint"><strong>Разбор.</strong> '+overviewMath(t,t.explanation)+'<div class="status-note">После разбора можно попробовать другой пример самостоятельно.</div></div>';
+      if(state.feedback)content+='<div class="feedback '+esc(state.feedback.kind)+'" role="'+(state.feedback.kind==="invalid"?"alert":"status")+'" aria-live="polite">'+overviewMath(t,state.feedback.text)+'</div>';
       if(sub&&st.hint&&!st.revealed)content+=sub.steps(st);
       if(checkedAnswer){
         if(sub)content+=sub.coordinates(st)+'<div class="after-options"><button type="button" class="cursor-interaction" data-action="sub-independent">Новый пример без подсказок</button></div>';
@@ -8022,7 +8233,13 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
   }
 
   function answerField(st,label,unit){
-    return '<div class="controls"><div class="field"><label for="skill-answer">'+esc(label||"Ваш ответ")+(unit?" · "+esc(unit):"")+'</label><input id="skill-answer" type="text" inputmode="decimal" autocomplete="off" data-field="answer" value="'+esc(st.answer)+'" aria-describedby="answer-format"><span class="status-note" id="answer-format">Можно ввести дробь через / или десятичное число.</span></div></div>';
+    var field='<input id="skill-answer" type="text" inputmode="decimal" autocomplete="off" data-field="answer" value="'+esc(st.answer)+'" aria-describedby="answer-format">';
+    if(stepFor(task())){
+      field='<div class="step-input">'+field+
+        '<button type="button" class="cursor-interaction" data-action="step-sign" aria-label="Поменять знак числа">±</button>'+
+        '<button type="button" class="cursor-interaction" data-action="step-fraction" aria-label="Вставить дробную черту">/</button></div>';
+    }
+    return '<div class="controls"><div class="field"><label for="skill-answer">'+esc(label||"Ваш ответ")+(unit?" · "+esc(unit):"")+'</label>'+field+'<span class="status-note" id="answer-format">Можно ввести дробь через / или десятичное число.</span></div></div>';
   }
   function examFormatHTML(t,s,spec){
     var html='<details class="exam-format"'+(s.examOpen?" open":"")+'><summary>Потренировать запись ответа</summary><p class="status-note">Это запись уже найденного ответа. Она учитывается отдельно от решения задачи.</p><p>'+esc(spec.instruction)+'</p>';
@@ -8053,9 +8270,9 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
         '<button type="button" class="cursor-interaction" data-action="sub-minus" aria-label="Добавить или убрать минус в начале">−</button></div>'+
         '<span class="status-note" id="answer-format">Введи число. Кнопка «−» меняет знак.</span>';
     }
-    if(t.type==="number")return h+answerField(s,"Ваш ответ",t.unit);
-    if(t.type==="choice"||t.type==="multi")return h+(t.type==="multi"?'<span class="status-note">Можно выбрать несколько вариантов.</span>':"")+'<div class="options">'+t.options.map(function(o,i){return '<button type="button" class="cursor-interaction" data-action="option" data-index="'+i+'" aria-pressed="'+(s.selected.indexOf(i)>=0)+'">'+esc(o.text)+'</button>';}).join("")+"</div>";
-    if(t.type==="order")return h+'<div class="order-list">'+s.order.map(function(text,i){return '<div class="order-row"><span class="step">'+esc(text)+'</span><button type="button" class="cursor-interaction" data-action="up" data-index="'+i+'" aria-label="Поднять шаг '+(i+1)+'"'+(i===0?" disabled":"")+'>↑</button><button type="button" class="cursor-interaction" data-action="down" data-index="'+i+'" aria-label="Опустить шаг '+(i+1)+'"'+(i===s.order.length-1?" disabled":"")+'>↓</button></div>';}).join("")+"</div>";
+    if(t.type==="number")return h+answerField(s,"Ответ",t.unit);
+    if(t.type==="choice"||t.type==="multi")return h+(t.type==="multi"?'<span class="status-note">Можно выбрать несколько вариантов.</span>':"")+'<div class="options">'+t.options.map(function(o,i){return '<button type="button" class="cursor-interaction" data-action="option" data-index="'+i+'" aria-pressed="'+(s.selected.indexOf(i)>=0)+'">'+overviewMath(t,o.text)+'</button>';}).join("")+"</div>";
+    if(t.type==="order")return h+'<div class="order-list">'+s.order.map(function(text,i){return '<div class="order-row"><span class="step">'+overviewMath(t,text)+'</span><button type="button" class="cursor-interaction" data-action="up" data-index="'+i+'" aria-label="Поднять шаг '+(i+1)+'"'+(i===0?" disabled":"")+'>↑</button><button type="button" class="cursor-interaction" data-action="down" data-index="'+i+'" aria-label="Опустить шаг '+(i+1)+'"'+(i===s.order.length-1?" disabled":"")+'>↓</button></div>';}).join("")+"</div>";
     if(t.type==="match"){
       var rights=(t.matchOptions||t.pairs.map(function(p){return p.right;})).slice();
       if(!t.matchOptions){var random=0;String(t.id).split("").forEach(function(c){random=(Math.imul(random,31)+c.charCodeAt(0))>>>0;});for(var q=rights.length-1;q>0;q--){random=(Math.imul(random,1664525)+1013904223)>>>0;var j=random%(q+1),temp=rights[q];rights[q]=rights[j];rights[j]=temp;}}
@@ -8936,7 +9153,7 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
     if(diagnostic)message=diagnostic;
     if(diagnostic&&!sub&&!geometryTask(t))s.diagnosedAnswer=fingerprint;
     else delete s.diagnosedAnswer;
-    if(s.diagnosedAnswer||sub){s.hint=false;s.revealed=false;}
+    if(s.diagnosedAnswer||sub||stepFor(t)){s.hint=false;s.revealed=false;}
     if(sub){
       delete s.subPoint;
       if(!result.ok){
@@ -8979,6 +9196,33 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
   root.addEventListener("click",function(e){
     var b=e.target.closest("button[data-action]");if(!b)return;var action=b.dataset.action,t=task(),s=t?ts(t):null,i=Number(b.dataset.index);
     if(action==="check"){check();return;}
+    if(action==="step-sign"||action==="step-fraction"){
+      var answer=root.querySelector(".step-input input");
+      if(!answer)return;
+      if(action==="step-sign"){
+        answer.value=/^[−–-]/.test(answer.value)?answer.value.slice(1):"−"+answer.value;
+        answer.setSelectionRange(answer.value.length,answer.value.length);
+      }else{
+        answer.setRangeText("/",answer.selectionStart,answer.selectionEnd,"end");
+      }
+      answer.dispatchEvent(new Event("input",{bubbles:true}));
+      answer.focus();return;
+    }
+    if(action==="step-return"){
+      var field=root.querySelector('#skill-answer, [data-action="option"], .match-row select, .order-row button:not(:disabled)');
+      if(field){
+        field.focus({preventScroll:true});
+        if(field.scrollIntoView)field.scrollIntoView({block:"center"});
+      }
+      return;
+    }
+    if(action==="try-step"){
+      if(!s||!s.hint||s.revealed||!stepFor(t)||(i!==0&&i!==1))return;
+      s.stepChoice=i;
+      // Opening help already recorded the hint. Never submit an intermediate
+      // choice as a main attempt or overwrite the learner's own answer.
+      render(true);return;
+    }
     if(action.startsWith("sub-")&&t){
       var guide=substitution(t);if(!guide)return;
       if(action==="sub-minus"){
@@ -9055,13 +9299,14 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
       if(s.hint){
         noteHelp(t,false);
         var guided=substitution(t);
+        if(stepFor(t))s.revealed=false;
         if(guided){
           if(!s.subStep)guided.begin(s);
           s.revealed=false;
         }
       }
     }
-    if(action==="solution"){s.revealed=!s.revealed;if(s.revealed){noteHelp(t,true);if(substitution(t))s.hint=false;}}
+    if(action==="solution"){s.revealed=!s.revealed;if(s.revealed){noteHelp(t,true);if(substitution(t)||stepFor(t))s.hint=false;}}
     if(["option","probe","model","up","down","sign","cancel","partition","ball"].indexOf(action)>=0){s.examFeedback=null;s.formatSucceeded=false;}
     if(action==="option"){
       if(t.type==="choice")s.selected=[i];

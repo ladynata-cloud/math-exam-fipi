@@ -40,3 +40,23 @@ body.basics-navigation,body.basics-special{--accent:#176447;--accent-deep:#14543
 .basics-special [hidden],.basics-navigation [hidden]{display:none!important}
 @media(max-width:600px){.basics-navigation .wrap,.basics-navigation main{padding:22px 14px 50px}.basics-navigation .topic-grid,.basics-navigation .grid{grid-template-columns:1fr}.basics-navigation .topic-card,.basics-navigation .grid>.card{padding:16px}.basics-navigation .topbar-in{padding:10px 14px;flex-wrap:wrap}.basics-special .estimate-page{padding:16px 12px}.basics-special .workspace{grid-template-columns:1fr}.basics-special .stage,.basics-special .paper{min-width:0}.basics-special .intro h1{font-size:26px}}
 @media(max-width:420px){.basics-estimate #estimate-task{font-size:22px}.basics-estimate #estimate-prompt{font-size:20px}.basics-estimate .estimate-card{padding:15px}.basics-foundations #exercise{padding:16px}.basics-foundations .column{margin:16px auto}}
+
+/* Short training routes on the live hub. */
+.basics-navigation .bs-public-hub{color:#142d45;--accent:#086d69;--accent-deep:#074f4e;--accent-soft:#e7f5f3;--line:#d2e0e8}
+.bs-public-hub .bs-start{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.bs-public-hub .bs-start a{display:grid;gap:5px;text-decoration:none;background:#f3f8fa;border:1px solid #cfdee5;border-radius:13px;padding:14px 16px;color:#142d45}
+.bs-public-hub .bs-start a:hover,.bs-public-hub .bs-start a:focus-visible{background:#e3f6f4;border-color:#08716e}
+.bs-public-hub .bs-start span{font-size:15px;font-weight:650;color:#07625f;line-height:1.3}
+.bs-public-hub .bs-start strong{font-size:21px;line-height:1.42}
+@media(max-width:620px){
+ .bs-public-hub .bs-start{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .bs-public-hub .bs-start a{padding:10px}
+ .bs-public-hub .bs-start span{font-size:14px}
+ .bs-public-hub .bs-start strong{font-size:17px}
+ .bs-public-hub .map-hero .lead{font-size:16px}
+}
+
+.bs-public-hub .topbar .nav{flex-wrap:wrap;min-width:0;width:100%}
+.bs-public-hub .topbar .nav-scroll{overflow-x:auto;max-width:100%;min-width:0}
+.bs-public-hub .topbar-in{padding-inline:0}
+@media(max-width:620px){.bs-public-hub .bs-start a:last-child:nth-child(odd){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}}

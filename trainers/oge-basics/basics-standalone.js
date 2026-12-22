@@ -156,6 +156,22 @@
     }, true);
     d.addEventListener('click', schedule);
     refresh();
+
+    // Only the live, single-pupil practice view. A slow or missing enhancement
+    // must never postpone startup, regenerate the current task or block checking.
+    const supported = ['order-of-operations', 'negative-add-subtract', 'negative-number-line',
+      'units-area', 'units-length-time', 'multiplication-division', 'rounding', 'fraction-meaning'];
+    const query = new URLSearchParams(location.search);
+    if (generic && supported.includes(contentId) && d.currentScript?.src &&
+        root.self === root.top && !root.MathExamBookEdition &&
+        location.pathname === '/trainers/oge-basics/' + contentId + '.html' &&
+        !['board','learning','embed','embedded','room','groupLesson','exam','teacher'].some(k => query.has(k)) &&
+        !query.getAll('mode').includes('exam')) {
+      const script = d.createElement('script');
+      script.src = new URL('practice-steps.js?v=20261223', d.currentScript.src).href;
+      script.onload = () => root.MathExamBasicsSteps?.mount({practice, host, helper, markUsed, contentId});
+      d.head.append(script);
+    }
     return true;
   }
   root.MathExamBasicsStandalone = {init};

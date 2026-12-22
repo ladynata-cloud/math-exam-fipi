@@ -134,3 +134,62 @@ header.study-head{display:flex;align-items:baseline;justify-content:space-betwee
  .stage-nav.study-stages{display:flex;flex-wrap:nowrap;overflow:auto;margin:.1rem 0 .75rem;gap:6px}
  .stage-nav.study-stages button{white-space:nowrap;min-height:44px;flex:none}
 }
+
+/* Personal ЕГЭ practice. Keep the final draft mounted while solving a step. */
+.study-desk{--ink:#19384c;--green:#096963;--line:#c5ddd8;color:var(--ink)}
+.study-desk .task-first-heading h1{font:650 clamp(1.3rem,3.2vw,2rem)/1.25 system-ui,sans-serif;letter-spacing:-.025em}
+.study-desk .task-first-problem{border-color:var(--line);box-shadow:0 6px 20px #19384c09;overflow-wrap:anywhere;scroll-margin-top:10px}
+.study-desk .task-first-problem>.task{font-weight:500}
+.study-desk button,.study-desk .btn{min-height:44px;max-width:100%;white-space:normal}
+.study-desk button.primary:hover,.study-desk a.primary:hover{background:#085951}
+.study-desk #answerForm label{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.study-desk .task-first-form input:focus{outline:3px solid #f3b163;outline-offset:2px}
+.study-desk .task-first-form .actions{margin:.65rem 0}
+.study-desk .task-first-form .muted{font-size:.9rem;line-height:1.45;margin:.35rem 0;color:#43605e}
+.study-desk .task-first-help{background:#f3faf9;margin:.8rem 0;border-color:var(--line)}
+.study-desk .task-first-help>summary{color:var(--green);padding:12px;min-height:44px}
+.study-desk .task-first-help-body details>summary{display:list-item;font-size:1rem;font-weight:600;color:var(--green);min-height:44px;padding:9px 0}
+.study-desk .task-first-help-body>details{padding:0}
+.study-desk .task-first-help-actions{margin:1rem 0 .5rem}
+.study-desk .task-first-help-actions:empty,.study-desk .task-first-help-actions:not(:has(>:not([hidden]))){display:none}
+.study-desk #methodOpening{margin:0 0 1rem}
+.study-desk .desk-options{display:flex;flex-wrap:wrap;gap:8px;margin-top:.7rem}
+.study-desk .desk-options button{font-size:1rem;text-align:left}
+.study-desk .desk-options button[aria-pressed=true]{background:#e2f1ed;border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.study-desk .desk-options+.feedback:not(:empty){display:block}
+.study-desk .task-first-help-body #returnToAnswer{margin:.5rem 0 .8rem}
+.study-desk #taskHelp:has(#taskSteps[open]) :is(#methodOpening,#methodDetails,#taskHint){display:none}
+.study-desk #taskHelp:has(#taskSteps[open])>.task-first-help-body #taskSteps{border:0}
+.study-desk #taskHelp:has(#taskSteps[open])>.task-first-help-body #taskSteps>summary:not(:focus-visible){display:none}
+.study-desk #taskHelp:has(#taskSteps[open])>.task-first-help-body{padding-top:8px}
+.study-desk .task-first-problem:has(#taskHelp[open] #taskSteps[open])>:is(#repairStep,.task-first-help-actions,#ege-remediation){display:none}
+.study-desk .task-first-problem:has(#taskHelp[open] #taskSteps[open] h2):not(:has(#guidedFinalPrompt))>:is(#answerForm,#feedback.bad){display:none}
+.study-desk #taskStepsBody h2{font:700 1.07rem/1.4 system-ui,sans-serif;color:var(--green);margin:0}
+.study-desk .desk-rail{display:flex;gap:5px;margin:.5rem 0 .85rem}
+.study-desk .desk-rail i{height:6px;flex:1;border-radius:5px;background:#d1e5e2}
+.study-desk .desk-rail .done{background:var(--green)}
+.study-desk .desk-rail .now{background:#be6427}
+.study-desk .desk-previous{margin:.6rem 0;color:#235e58;font-size:.95rem}
+.study-desk .desk-previous strong{color:var(--ink)}
+.study-desk .desk-bars{display:grid;gap:8px;font-size:.93rem;line-height:1.45;margin-bottom:.85rem;font-variant-numeric:tabular-nums}
+.study-desk .desk-price>div:last-child{height:10px;border-radius:4px;overflow:hidden;margin-top:4px}
+.study-desk .desk-price span{display:block;height:100%;background:#8ca6b6;border-radius:4px}
+.study-desk .desk-price.current span{background:var(--green)}
+.study-desk .desk-price b{display:inline-block;color:var(--green);border:1px solid #57948a;padding:0 .4rem;border-radius:5px}
+.study-desk #stepAnswerForm label{margin-top:.4rem}
+.study-desk #stepFeedback:not(:empty),.study-desk #feedback:not(:empty){padding:.65rem .8rem;background:#e6f5ee;border-radius:8px;line-height:1.45}
+.study-desk #stepFeedback.bad:not(:empty),.study-desk #feedback.bad:not(:empty){color:#863a12;background:#fff0df}
+.study-desk #stepWhy{margin-top:.5rem}
+.study-desk #stepWhy p{margin:.45rem 0}
+.study-desk #stepWhy details summary{font-weight:500}
+.study-desk .desk-record{border-top:1px solid var(--line)}
+.study-desk #taskStepsBody .actions [aria-pressed=true]{background:var(--green);color:white}
+.study-desk #guidedFinalPrompt{margin:.5rem 0}
+@media(max-width:560px){
+ .study-desk .task-first-help-body{padding:0 10px 10px}
+ .study-desk .task-first-form .actions>button,.study-desk .desk-options button{flex:auto}
+ .study-desk .task-first-form .actions>input:not([type=hidden]){flex-basis:100%}
+ .study-desk .task-first-form .muted{font-size:.85rem}
+ .study-desk .task-first-help-actions button,.study-desk .task-first-help-actions a{padding:9px 12px;font-size:1rem}
+ .study-desk .task-first-help-actions{gap:8px}
+}
