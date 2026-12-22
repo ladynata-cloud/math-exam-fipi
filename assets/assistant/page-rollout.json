@@ -310,10 +310,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "ege-profil/atanasyan-10-11/index.html": {
-      "beforeSha256": "3d0a6a903ff1ea7c35196d491e54e0840c306939495a38874c44c75185346dab",
-      "afterSha256": "8deda9a7313f0b297b38f535308d8c333587afb1bbc4632874d7c734814d0a30",
+      "beforeSha256": "4c01a58c511e833c98adbf284f3202e5f97a94135d12c91b8e8aead33b244780",
+      "afterSha256": "9ed9fc707a3ebf3b83e4f8b7d85cf27735b3da9b24290ab05023ba4d8a4bf791",
       "placement": "before-head-close",
-      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
+      "sourceSha": "d290d3cca5a3bd9065664a5a51e0a53b02503a0e"
     },
     "ege-profil/atanasyan-10-11/lesson.html": {
       "beforeSha256": "c11260fde251822420c965091034e61c0332d62f2edbc5ef5c1ff9baa6b913d8",
@@ -9521,6 +9521,22 @@
       },
       "reason": "Add a direct path to the four book courses alongside the existing 60 arithmetic trainers.",
       "bindingScope": "Only the workshop entrance. Shared navigator scripts and global base unchanged."
+    },
+    {
+      "previousSourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8",
+      "sourceBaseSha": "d290d3cca5a3bd9065664a5a51e0a53b02503a0e",
+      "task": "docs/tasks/ATANASYAN_VOICE_20261222.md",
+      "changedPaths": [
+        "ege-profil/atanasyan-10-11/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "3d0a6a903ff1ea7c35196d491e54e0840c306939495a38874c44c75185346dab",
+        "afterSha256": "8deda9a7313f0b297b38f535308d8c333587afb1bbc4632874d7c734814d0a30",
+        "placement": "before-head-close",
+        "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
+      },
+      "reason": "Add the direct entrance to the oral study and review of points 1–99.",
+      "bindingScope": "Single course entrance only. Navigator scripts and global base unchanged."
     }
   ],
   "coverageUpdates": [
