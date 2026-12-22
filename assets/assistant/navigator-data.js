@@ -464,6 +464,7 @@
     ["catalog-trainers-like-terms-lab","Лаборатория подобных слагаемых","/trainers/like-terms-lab.html","Практика",[]],
     ["catalog-trainers-linear-inequalities-basic","Линейные неравенства: переносы и знак","/trainers/linear-inequalities-basic.html","Практика",[]],
     ["catalog-trainers-long-division-claude","Деление уголком · дополнительная тренировка","/trainers/long-division-claude.html","Практика",[]],
+    ["catalog-trainers-motion-782","№ 782 · Два мотоциклиста после встречи","/trainers/motion-782/","Практика",[]],
     ["catalog-trainers-negative-numbers","Отрицательные числа — тренажёр","/trainers/negative-numbers.html","Практика",[]],
     ["catalog-trainers-oge-1-5-trainers-practice-1-5-map","ОГЭ, задания 1–5: практические задачи и диагностика","/trainers/oge-1-5-trainers/practice-1-5-map.html","Практика",[]],
     ["catalog-trainers-oge-2027-analogue-1","Авторский аналог демоверсии ОГЭ-2027 по математике. Вариант 1","/trainers/oge-2027-analogue-1.html","Практика",[]],
