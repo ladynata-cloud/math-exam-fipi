@@ -658,9 +658,21 @@ def rewrite(source, text, paths, edition):
         # Keep charset detection before any long source text.
         text = re.sub(r"(<head\b[^>]*>)", r'\1<meta charset="utf-8">', text, count=1, flags=re.I)
 
+    # target() already resolved HTML links against exact files. A directory
+    # with children but no index is not a book page. Keep the old recipe for
+    # v1/v2 and the prefix logic for e.g. computed image paths in scripts.
+    resolved_links = set()
+    if source.endswith(".html") and edition.version not in {"v1", "v2"}:
+        resolved_links = {
+            attr.start(2)
+            for tag in re.finditer(r"<(?:a|area)\b[^<>]*>", text, re.I)
+            for attr in ATTR.finditer(text, tag.start(), tag.end())
+            if attr[1].lower() == "href"
+        }
+
     def absolute(match):
         quote, ref = match.groups()
-        if ref.startswith("/" + edition.prefix):
+        if match.start() in resolved_links or ref.startswith("/" + edition.prefix):
             return match[0]
         url = urlsplit(ref if ref.startswith("http") else PUBLIC + ref)
         pathname = url.path

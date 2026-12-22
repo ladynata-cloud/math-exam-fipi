@@ -721,7 +721,8 @@
         "/ege-profil/exam-map.js",
         "/ege-profil/skill-map.css",
         "/ege-profil/skill-map-data.js",
-        "/ege-profil/skill-map.js"
+        "/ege-profil/skill-map.js",
+        "/ege-profil/trainers/course-catalog.css"
       ],
       "offlineOmitAssets": [
         "/ege-profil/start/course-links.css",
@@ -1814,7 +1815,8 @@
         "/ege-profil/exam-map.js",
         "/ege-profil/skill-map.css",
         "/ege-profil/skill-map-data.js",
-        "/ege-profil/skill-map.js"
+        "/ege-profil/skill-map.js",
+        "/ege-profil/trainers/course-catalog.css"
       ],
       "offlineOmitAssets": [
         "/ege-profil/start/course-links.css",
@@ -1941,7 +1943,8 @@
         "/ege-profil/exam-map.js",
         "/ege-profil/skill-map.css",
         "/ege-profil/skill-map-data.js",
-        "/ege-profil/skill-map.js"
+        "/ege-profil/skill-map.js",
+        "/ege-profil/trainers/course-catalog.css"
       ],
       "offlineOmitAssets": [
         "/ege-profil/start/course-links.css",
@@ -2070,7 +2073,8 @@
         "/ege-profil/exam-map.js",
         "/ege-profil/skill-map.css",
         "/ege-profil/skill-map-data.js",
-        "/ege-profil/skill-map.js"
+        "/ege-profil/skill-map.js",
+        "/ege-profil/trainers/course-catalog.css"
       ],
       "offlineOmitAssets": [
         "/ege-profil/start/course-links.css",

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import navigatorPreservation from "../tools/public-navigator-preservation.cjs";
+import { standaloneLinks, geometryCatalog } from "./trainer-download-links.mjs";
 import { exportStandalone } from "./trainer-download-offline.mjs";
 import { prepareGeometryFolder } from "./geometry-download-offline.mjs";
 import { adaptationIncludes, adaptationPanel, adaptationPrompt, downloadPaths, guideUrl, writeAdaptationFiles } from "./trainer-download-adaptation.mjs";
@@ -115,16 +116,30 @@ function fixLocalAssetLinks(html) {
     .replace(/href="\/assets\/download-panel\.css"/g, 'href="assets/download-panel.css"');
 }
 
+// The legacy single-file exports have no copy of the site navigation.
+// Strip just its known includes and static menu, leaving lesson assets alone.
+function stripOgeMenu(html) {
+  const fragments = [
+    '<link rel="stylesheet" href="/assets/oge-wayfinding.css?v=20261104">\n',
+    '<script defer src="/assets/oge-wayfinding.js"></script>\n',
+    /<nav class="oge-wayfinding" [^\n]*?<\/nav>\n\n/
+  ];
+  for (const fragment of fragments) {
+    const clean = html.replace(fragment, "");
+    if (clean === html) throw new Error("Unexpected OGE navigation in legacy download");
+    html = clean;
+  }
+  return html;
+}
+
 // Rounding is a single file. The public catalogue and OGE menu require the
 // website, and ../index.html would resolve to an unrelated file after download.
 // offlineHtml has already verified this source against the navigator manifest.
 function standaloneRounding(html) {
+  html = stripOgeMenu(html);
   const online = [
-    '<link rel="stylesheet" href="/assets/oge-wayfinding.css?v=20261104">\n',
-    '<script defer src="/assets/oge-wayfinding.js"></script>\n',
     '<script src="/books/ege/shared-catalog.js" defer></script>\n',
     /<style>\.reader-map\{[^<]*<\/style>\n/,
-    /<nav class="oge-wayfinding" [^\n]*<\/nav>\n\n/,
     /<details class="reader-routes" hidden [^>]*>\n<summary [^\n]*<\/summary>\n<div [^\n]*<\/div>\n<\/details>\n/
   ];
   for (const fragment of online) {
@@ -143,6 +158,9 @@ function standaloneRounding(html) {
 // Scripts are appended in manifest order after the DOM, preserving deferred startup.
 function inlineTrainerAssets(html, entry) {
   if (entry.slug === "rounding-stepwise") return standaloneRounding(html);
+  if (["decimal-cash-trainer", "linear-systems-trainer"].includes(entry.slug)) {
+    return stripOgeMenu(html);
+  }
   if (!Array.isArray(entry.inlineAssets) || !entry.inlineAssets.length) return html;
   const sources = new Map(entry.inlineAssets.map(sitePath => [sitePath, fs.readFileSync(repoPath(sitePath), "utf8")]));
   // Explicit online-only enhancements must not leave broken file:// requests.
@@ -399,11 +417,15 @@ function prepareTrainer(entry) {
     ? stripInjectedAdaptation(source, entry)
     : stripDownloadPanel(source);
   // The sections course already builds and validates its own standalone edition.
-  const cleanHtml = entry.standaloneSource
+  const exported = entry.standaloneSource
     ? fs.readFileSync(repoPath(entry.standaloneSource), "utf8")
     : entry.adaptation
       ? exportStandalone(root, html.trimEnd() + "\n", entry)
       : inlineTrainerAssets(fixLocalAssetLinks(html), entry);
+
+  const cleanHtml = entry.mode === "single" && !entry.standaloneSource
+    ? standaloneLinks(exported, entry.sourceHtml)
+    : exported;
 
   const destDir = path.join(downloadsRoot, entry.slug);
   const pkgDir = path.join(tmpRoot, entry.slug);
@@ -438,9 +460,8 @@ function prepareTrainer(entry) {
 
   if (entry.slug === 'geometry-course' && entry.mode === 'folder') {
     prepareGeometryFolder(root, repoPath(entry.sourceDir), pkgDir);
-    // The separately downloaded catalog has the same resource/link semantics
-    // as the catalog inside the complete archive.
-    fs.copyFileSync(path.join(pkgDir, htmlName), path.join(destDir, htmlName));
+    const catalog = fs.readFileSync(path.join(pkgDir, htmlName), "utf8");
+    fs.writeFileSync(path.join(destDir, htmlName), geometryCatalog(catalog, entry.sourceHtml), "utf8");
   }
 
   const promptName = `${entry.slug}-deepseek-prompt.md`;

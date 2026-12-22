@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import hashlib
+from html.parser import HTMLParser
 from pathlib import Path
 import shutil
 import subprocess
@@ -10,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.parse import urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.dont_write_bytecode = True
@@ -20,6 +22,61 @@ spec.loader.exec_module(builder)
 
 
 class GeneratorTests(unittest.TestCase):
+    def test_in_memory_future_edition_has_no_dangling_book_links(self):
+        class Links(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.hrefs = []
+
+            def handle_starttag(self, tag, attrs):
+                href = dict(attrs).get("href")
+                if tag in ("a", "area") and href:
+                    self.hrefs.append(href)
+
+        edition = builder.Edition("v3")
+        output, manifest = builder.build(edition)
+        self.assertEqual(len(manifest["entries"]), 71)
+        public_exits = set()
+        for name, data in output.items():
+            if not name.startswith(edition.prefix) or not name.endswith(".html"):
+                continue
+            page = Links()
+            page.feed(data.decode())
+            for href in page.hrefs:
+                url = urlsplit(urljoin(builder.PUBLIC + "/" + name, href))
+                if url.netloc != "mathexam.space":
+                    continue
+                if url.path.startswith("/" + edition.prefix):
+                    target = builder.file_path(url.path)
+                    self.assertTrue(target in output, name + " -> " + href)
+                else:
+                    public_exits.add(url.path)
+        for path in ["/oge/", "/trainers/", "/trainers/oge-1-5-trainers/"]:
+            self.assertIn(path, public_exits)
+            self.assertTrue((ROOT / builder.file_path(path)).is_file(), path)
+
+    def test_directory_links_require_a_real_index_in_future_editions(self):
+        paths = {"oge/geometry/example.html", "trainers/oge-course/index.html",
+                 "trainers/oge-1-5-trainers/practice-1-5-map.html",
+                 "trainers/task19-reference/triangle.png"}
+        source = "trainers/oge-course/index.html"
+        html = """<head></head><a href="../../oge/?part=2#map">ОГЭ</a>
+        <a href="/trainers/">Каталог</a>
+        <area href='../oge-1-5-trainers/'>
+        <a href="/trainers/oge-course/#topic">Курс</a>
+        <script>const img='/trainers/task19-reference/'+name;</script>"""
+        edition = builder.Edition("v3")
+        page = builder.rewrite(source, html, paths, edition)
+        self.assertIn('href="https://mathexam.space/oge/?part=2#map"', page)
+        self.assertIn('href="https://mathexam.space/trainers/"', page)
+        self.assertIn("href='https://mathexam.space/trainers/oge-1-5-trainers/'", page)
+        self.assertIn('href="/' + edition.prefix + 'trainers/oge-course/#topic"', page)
+        self.assertIn("img='/" + edition.prefix + "trainers/task19-reference/'+name", page)
+        for version in ["v1", "v2"]:
+            old = builder.Edition(version)
+            historical = builder.rewrite(source, html, paths, old)
+            self.assertIn('href="' + builder.PUBLIC + '/' + old.prefix + 'oge/?part=2#map"', historical)
+
     def test_version_cannot_escape_or_alias_an_existing_namespace(self):
         for version in ["v0", "v01", "V2", "2", "v2/", "v2/../v1", "v2 "]:
             with self.subTest(version=version), self.assertRaises(ValueError):
