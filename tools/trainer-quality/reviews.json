@@ -58,6 +58,19 @@
     ],
     "sha256": "72c713a15e97e1bff0a4a04b80be01f9144f209ec9fe38505f704b6c45b41c7a"
   },
+  "ege-profil/visual-steps/method.html": {
+    "scope": "ЕГЭ №13–19. Выбор первого хода и проверка на новом условии, 21 пара.",
+    "math": "126 числовых ответов пересчитаны отдельно. Обоснования сверяются с образцом вручную.",
+    "method": "Пройдены обе неверные стратегии и подсказки всех 42 задач. Вариант Б начинается с собственной записи или явного запроса помощи.",
+    "ui": "320, 390, 768, 1280 px. Дроби, чертежи, повтор, отчёт без текста черновика и переходы из первого шага.",
+    "next": "На уроке сопоставить записи варианта Б с первой попыткой и решением новой задачи.",
+    "tests": "tools/ege-opening-math.py, tools/ege-opening.browser.cjs",
+    "entry": "ege-profil/visual-steps/method.html#13/1/0",
+    "sources": [
+      "ege-profil/visual-steps/method.html"
+    ],
+    "sha256": "f4b3b36ab73a975cd1ad313fbeb996caba65504034e9b8da7aa31075322b4480"
+  },
   "ege-profil/visual-steps/first.html": {
     "scope": "ЕГЭ №13–19. Первый ход, 14 задач по 18 путям",
     "math": "Проверены ключи и 3 325 состояний. Двенадцать письменных шагов требуют проверки человеком.",
@@ -73,7 +86,7 @@
       "ege-profil/visual-steps/first-models.js",
       "ege-profil/visual-steps/first.css"
     ],
-    "sha256": "12155414e8454f12de59e582ed1f6f33ad581d00f4dc5008f4f0ef1fa94a9890"
+    "sha256": "5d495f442c903c0c5a4183f46faa2d8b8b06e8d63f06629bca377ab469d2592a"
   },
   "ege-profil/visual-steps/index.html": {
     "scope": "ЕГЭ №13, 14, 15, 16, 18 и 19. Разбор с рисунком, 36 задач",

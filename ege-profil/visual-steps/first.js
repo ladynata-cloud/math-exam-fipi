@@ -57,6 +57,11 @@
    const offline=location.protocol==='file:';
    $('back').href=offline?'Start.html':'../part-two/index.html'+(task?'#task/'+task+'/guided':from?'#lesson/'+origin:'#fipi/2027/'+n);
    $('back').textContent=offline?'← К началу':(task?'← К заданию №':from?'← К уроку №':'← К разделу №')+n;
+   const methodLink=$('method-link');
+   if(methodLink){
+    methodLink.href=(offline?'https://mathexam.space/ege-profil/visual-steps/':'')+'method.html#'+n+'/1/'+v;
+    methodLink.textContent='С чего начать №'+n+'? · 3 пары задач';
+   }
    $('share').href='https://mathexam.space/ege-profil/visual-steps/first.html#'+id;
    render();
    window.scrollTo(0,0);
