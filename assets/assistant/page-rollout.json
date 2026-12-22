@@ -261,9 +261,9 @@
       "placement": "before-head-close"
     },
     "ege-baza/path/index.html": {
-      "beforeSha256": "da0a7b28296479facd94503158257b15bdbc76b3be69082320ec1a6f7167cb8b",
-      "afterSha256": "ccc9de4909a0cdc02ed39218f5d4f3a992c38c06b441cdbef84cd1284de31dab",
-      "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142",
+      "beforeSha256": "049959fa7e2eef1718ea38355d58f06fef580a3c3ca11500596afefeb8f54116",
+      "afterSha256": "56b82dd09189ed01f16e69e2c20122c94f27b0f1a5eb2c3dd39eccd95362c38f",
+      "sourceSha": "1200e788f8ef11fac3140fed33f46502ee3c5975",
       "placement": "before-head-close"
     },
     "ege-baza/percent/index.html": {
@@ -3123,10 +3123,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-course/index.html": {
-      "beforeSha256": "a9ecadd9554f48389926b0d1e0cc95e52a6ea6d69e6061e9aca85bdfca71f0c4",
-      "afterSha256": "c6a71e9f66296009aa1dc74da9f4cf3c55afbac132ef06f3d37fb41004814ee6",
+      "beforeSha256": "acc5360439a7e1010ee15c2f629785742e7724d4efc01a2aee31b4b548091480",
+      "afterSha256": "782021fdbe816627a07af4c5107193a0fa9990932bf42ce91d92d5bc2cadea9f",
       "placement": "before-head-close",
-      "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c"
+      "sourceSha": "1200e788f8ef11fac3140fed33f46502ee3c5975"
     },
     "trainers/oge-informatics-1-10-tutor.html": {
       "beforeSha256": "e1ad5bdeb3df48d151a76c7689c674487e103194d50932b178e0ac66b0bc6098",
@@ -9609,6 +9609,38 @@
       },
       "reason": "Publish the step-by-step rationalization trainer for FIPI 15, keeping the existing navigator includes.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142",
+      "sourceBaseSha": "1200e788f8ef11fac3140fed33f46502ee3c5975",
+      "task": "docs/tasks/COURSES_PRACTICE_FIRST_20261223.md",
+      "changedPaths": [
+        "ege-baza/path/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "da0a7b28296479facd94503158257b15bdbc76b3be69082320ec1a6f7167cb8b",
+        "afterSha256": "ccc9de4909a0cdc02ed39218f5d4f3a992c38c06b441cdbef84cd1284de31dab",
+        "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142",
+        "placement": "before-head-close"
+      },
+      "reason": "Refresh script and style references for the basic EGE practice.",
+      "bindingScope": "Only the page in changedPaths. No change to navigator scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c",
+      "sourceBaseSha": "1200e788f8ef11fac3140fed33f46502ee3c5975",
+      "task": "docs/tasks/COURSES_PRACTICE_FIRST_20261223.md",
+      "changedPaths": [
+        "trainers/oge-course/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a9ecadd9554f48389926b0d1e0cc95e52a6ea6d69e6061e9aca85bdfca71f0c4",
+        "afterSha256": "c6a71e9f66296009aa1dc74da9f4cf3c55afbac132ef06f3d37fb41004814ee6",
+        "placement": "before-head-close",
+        "sourceSha": "37f8cb289dea94994d8a0a7987521a2912a5a67c"
+      },
+      "reason": "Offer short practice by OGE task number and two attempts on each foundation card.",
+      "bindingScope": "Only the page in changedPaths. No change to navigator scripts or global baseline."
     }
   ],
   "coverageUpdates": [

@@ -436,7 +436,46 @@ DECIMAL_INCLUDE = '<script src="decimal-practice.js?v=20261214"></script>\n'
 NUMBER_INPUT = json.loads((DATA / "number-input.json").read_text())
 
 
+# Public short practice has its own runtime. Remove only each exact reviewed
+# addition before dependency discovery. Keep surrounding teaching code intact.
+# Each record names a distinctive marker, start, character count and digest.
+PUBLIC_PRACTICE = {
+    'trainers/oge-course/index.html': (
+        'quick-practice.', '<link rel="stylesheet" href="/oge/quick-practice.css?v=20261223">',
+        130, 'b87079ca05d6be15a947526ec49674eab226aa442c54a062bef45428408f301d'),
+    'trainers/oge-basics/basics-standalone.css': (
+        '.bs-work', '\n/* The public practice surface, independent of the cabinet and checkpoints. */',
+        6182, 'b7ae2331c0ecdea2deab5b04e94dd49530ba32a09fc776d5a17917b6da3fa605'),
+    'trainers/oge-basics/basics-standalone.js': (
+        'practice-steps.js', '\n    // Only the live, single-pupil practice view. A slow or missing enhancement',
+        1075, '42404150941e9b4b091cd65019dd67f9350c9951e32c0c83e203be6e0ac21b47'),
+    'trainers/oge-basics/navigation-minimal.css': (
+        '.bs-public-hub', '\n/* Short training routes on the live hub. */',
+        1359, '2f41e38ea326de4096769c3d45d774f882ec08fded068eb8c648bc450a5752d2'),
+    'trainers/oge-basics/navigation-minimal.js': (
+        'bs-public-hub', '    // On the public hub, keep all legacy destinations but offer a short,',
+        1868, '98d9d197d09577d511908efdcbd7799f1d202ea93ea22d419c2ff32e56885685'),
+}
+
+
+def strip_live_practice(source, text):
+    if source not in PUBLIC_PRACTICE:
+        return text
+    marker, start, length, digest = PUBLIC_PRACTICE[source]
+    if marker not in text and start not in text:
+        return text
+    pos = text.find(start)
+    if pos < 0 or text.count(start) != 1 or sha(text[pos:pos + length].encode()) != digest:
+        raise ValueError(f"Public practice fragment changed in {source}")
+    original = text[:pos] + text[pos + length:]
+    if marker in original:
+        raise ValueError(f"Public practice duplicated in {source}")
+    return original
+
+
 def restore_public_controls(source, text):
+    if source == "trainers/oge-course/index.html":
+        text = strip_live_practice(source, text)
     if source in NUMBER_INPUT:
         record = NUMBER_INPUT[source]
         if sha(text.encode()) == record["before"]:
@@ -589,7 +628,13 @@ def collect(rows, edition):
         if not path.is_file():
             raise ValueError("Missing source dependency: " + source)
         raw = path.read_bytes()
-        text = sanitize(source, raw.decode(), edition) if path.suffix in TEXT else None
+        # Only collect the fixed edition of the standalone practice assets.
+        # Keep ordinary HTML and the shared navigation sanitizer independent.
+        text = raw.decode() if path.suffix in TEXT else None
+        if text is not None:
+            if path.suffix in (".css", ".js"):
+                text = strip_live_practice(source, text)
+            text = sanitize(source, text, edition)
         refs = set(STATIC_REF.findall(text or ""))
         resources = Resources()
         if path.suffix == ".html":

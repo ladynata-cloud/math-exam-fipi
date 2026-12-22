@@ -610,6 +610,7 @@ function practiceRows(id){
    for(const control of $('#answerForm').elements)control.disabled=true;
    if(next)next.hidden=false;
    const slot=$('#completionAction');
+   if(desk && $('#answerForm').previousElementSibling===help)slot.before($('#answerForm'),$('#feedback'));
    slot.hidden=false;
    slot.append(action);
    if(root.self===root.top)morePractice(slot,practiceRows(t.id));
@@ -839,7 +840,25 @@ function practiceRows(id){
     ($('#taskStepsBody [data-stepAnswer-choice]')||$('#stepAnswer')||$('#taskStepsBody [data-construct]')||$('#returnToAnswer')).focus();
    }
   });
+  // Only an explicit guided session hides the final form. If a learner
+  // resumes two drafts or expands help manually, keep both answers editable
+  // and place the saved final answer below the current step.
+  if(desk){
+   const problem=$('.task-first-problem'),form=$('#answerForm'),result=$('#feedback');
+   const restoreLayout=()=>{
+    if(!problem.isConnected)return;
+    const expanded=help.open && steps.open;
+    if(!expanded)problem.classList.remove('focus-steps');
+    const dual=expanded && !guiding && !problem.classList.contains('focus-steps') && !l.done;
+    if(dual && form.previousElementSibling!==help)help.after(form,result);
+    if(!dual && form.previousElementSibling===help)$('#completionAction').before(form,result);
+   };
+   help.addEventListener('toggle',restoreLayout);
+   steps.addEventListener('toggle',restoreLayout);
+   restoreLayout();
+  }
   const openSteps=()=>{
+   if(desk)$('.task-first-problem').classList.add('focus-steps');
    root.EgeRemediation.clear?.();
    $('#bookResumeInfo')?.remove();
    help.open=true;u.helpOpen=true;steps.open=true;u.stepsOpen=true;
@@ -880,7 +899,7 @@ function practiceRows(id){
   help.querySelector('summary').textContent=help.open?'Скрыть подсказку':'Подсказка к задаче';
   $('#returnToAnswer').onclick=()=>{
    finishGuide();
-   if(desk){steps.open=false;u.stepsOpen=false;}
+   if(desk){$('.task-first-problem').classList.remove('focus-steps');steps.open=false;u.stepsOpen=false;}
    help.open=false;u.helpOpen=false;save();
    const target=$('#completionAction .primary')||$('[data-answer-choice]')||answer;
    target.focus();

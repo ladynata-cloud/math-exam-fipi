@@ -162,8 +162,10 @@ header.study-head{display:flex;align-items:baseline;justify-content:space-betwee
 .study-desk #taskHelp:has(#taskSteps[open])>.task-first-help-body #taskSteps{border:0}
 .study-desk #taskHelp:has(#taskSteps[open])>.task-first-help-body #taskSteps>summary:not(:focus-visible){display:none}
 .study-desk #taskHelp:has(#taskSteps[open])>.task-first-help-body{padding-top:8px}
-.study-desk .task-first-problem:has(#taskHelp[open] #taskSteps[open])>:is(#repairStep,.task-first-help-actions,#ege-remediation){display:none}
-.study-desk .task-first-problem:has(#taskHelp[open] #taskSteps[open] h2):not(:has(#guidedFinalPrompt))>:is(#answerForm,#feedback.bad){display:none}
+.study-desk .task-first-problem:has(#taskHelp[open] #taskSteps[open])>:is(#repairStep,.task-first-help-actions){display:none}
+.study-desk .task-first-problem.focus-steps:has(#taskHelp[open] #taskSteps[open])>#ege-remediation{display:none}
+.study-desk #taskHelp[open]+#answerForm::before{content:"Итоговый ответ";display:block;font-weight:650;margin-top:.85rem}
+.study-desk .task-first-problem.focus-steps:has(#taskHelp[open] #taskSteps[open] h2):not(:has(#guidedFinalPrompt))>:is(#answerForm,#feedback.bad){display:none}
 .study-desk #taskStepsBody h2{font:700 1.07rem/1.4 system-ui,sans-serif;color:var(--green);margin:0}
 .study-desk .desk-rail{display:flex;gap:5px;margin:.5rem 0 .85rem}
 .study-desk .desk-rail i{height:6px;flex:1;border-radius:5px;background:#d1e5e2}
