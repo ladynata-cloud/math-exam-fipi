@@ -200,8 +200,8 @@
   algebra.totalPoints=24; algebra.workshopRoute='8';
   algebra.verifiedSource=algebra.source.source_url; algebra.sourceLabel='Открыть карточку издания 2022 года';
   algebra.status='Практика по 24 из 24 параграфов';
-  algebra.note='Найди свой параграф по печатной странице. Для каждого выбран авторский урок MathExam по указанному навыку. По ссылке «Решать на общей доске» открывается та же задача и её пошаговый разбор.';
-  algebra.remaining='У параграфов 11, 13, 14 и 23 сейчас доступна самостоятельная тренировка. Пять параграфов дополнены самопроверкой. При темпе 3 часа в неделю первые 44 занятия занимают повторение, входная работа и глава 1. Затем § 11 занимает занятия 45–47, а с занятия 48 начинается § 12. Темп вашего класса может отличаться.';
+  algebra.note='Выбери параграф по номеру или начальной странице. Откроется урок Мерзляка с авторскими заданиями MathExam.';
+  algebra.remaining='К 20 параграфам есть и задания Макарычева для 8 класса. Их можно решать на общей доске. К пяти параграфам есть отдельная самопроверка.';
   const algebraRows=[
     [1,5,'sec-domain','p01','Подставь заданное значение в дробь, вычисли числитель и сократи результат.'],
     [2,10,'core-fraction-reduce','p02','Сократи дробь с общим множителем и сохрани ограничения.'],
@@ -237,6 +237,8 @@
     checkpoint:checkpointTitles[section] ? {
       title:checkpointTitles[section], href:'../trainers/merzlyak8-2022/index.html#lesson/64-'+section
     } : null,
+    // Keep the existing paired exercise and its board target together.
+    lessonPath:'merzlyak/#g8/p'+section,
     externalPath:lesson?'makarychev8/index.html#lesson/'+lesson+'/0':null,
     boardPath:lesson?'/trainers/makarychev8.html#lesson/'+lesson+'/0':null
   }));

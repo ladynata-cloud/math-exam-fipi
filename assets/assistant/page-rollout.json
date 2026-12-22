@@ -2260,10 +2260,10 @@
       "placement": "before-head-close"
     },
     "school/index.html": {
-      "beforeSha256": "78d54c7660ae5a1eb26bd7d78d3b927fd59acf64896bbdc65658c832ecd40e89",
-      "afterSha256": "182f080a450b6162e7f8738d27960333f673255287311aa1638596c9c4734bcb",
+      "beforeSha256": "e3868ec924e12c5fc1d016800b7ee13320c0ce012d0edd3e38ea919fcec23546",
+      "afterSha256": "0c478b4f6604135f7f0d6a6936adeef7ef851224bfc6d9ddb6fb8527e940ca5a",
       "placement": "before-head-close",
-      "sourceSha": "832ca08c6342fe99921207679a808a22ffc4d2ba"
+      "sourceSha": "70d0bdc339ccf84ed07f63b849a3b7f32dcf5895"
     },
     "school/m9-exercises/index.html": {
       "beforeSha256": "fe3f5a721f7d6070f3bf548288b1f9a8ca44c017ef9f1effe1e7a3a4c4a86ea0",
@@ -9561,6 +9561,22 @@
         "ege-profil/index.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousSourceSha": "832ca08c6342fe99921207679a808a22ffc4d2ba",
+      "sourceBaseSha": "70d0bdc339ccf84ed07f63b849a3b7f32dcf5895",
+      "task": "docs/tasks/BOOK_LESSON_LINKS_20261219.md",
+      "changedPaths": [
+        "school/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "78d54c7660ae5a1eb26bd7d78d3b927fd59acf64896bbdc65658c832ecd40e89",
+        "afterSha256": "182f080a450b6162e7f8738d27960333f673255287311aa1638596c9c4734bcb",
+        "placement": "before-head-close",
+        "sourceSha": "832ca08c6342fe99921207679a808a22ffc4d2ba"
+      },
+      "reason": "Open verified book sections and exact tasks without replacing later school-workshop state and board fixes.",
+      "bindingScope": "Only the current school/index.html source. Shared navigator files, global base and all later publication records remain unchanged."
     }
   ],
   "coverageUpdates": [
