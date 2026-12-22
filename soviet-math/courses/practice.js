@@ -2,8 +2,10 @@
 (() => {
   // Compare integers, decimals, ordinary and mixed fractions without rounding.
   function rational(text) {
-    const s = text.trim().replace(/−/g, '-').replace(',', '.');
+    let s = text.trim().replace(/−/g, '-').replace(',', '.');
     if (s.length > 48) return null;
+    // The primary course groups the digits of whole numbers into thousands.
+    if (/^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+$/.test(s)) s=s.replace(/[ \u00a0\u202f]/g,'');
     let m = s.match(/^([+-]?)(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/);
     if (m) {
       const d = BigInt(m[4]), n = BigInt(m[3]);
@@ -29,19 +31,19 @@
     return Array.from(volumes.values(),text=>indexReferences(text,title+' '+text));
   }
   function indexReferences(source,label) {
-    const headings=source.match(/(?:группа [абв]|глава \d+|часть ii?)(?=$|[^0-9а-яa-z])/g)||[];
-    const index={label,exercises:new Map(),pages:[],points:[],headings};
-    // A cited exercise has its own printed page(s), which need not be
-    // the pages of the theory, even within a single volume.
-    const exercise=/№\s*(\d+(?:\.\d+)?)(?:\s*(?:[,·]\s*с\.|на странице)\s*(\d+)(?:–(\d+))?)?/g;
-    for(const [,num,start,end] of source.matchAll(exercise)){
-      index.exercises.set(num,start?[Number(start),Number(end||start)]:[]);
+    const headings=source.match(/(?:группа [абв]|глава (?:\d+|[ivx]+)|часть ii?)(?=$|[^0-9а-яa-z])/g)||[];
+    const index={label,exercises:new Map(),pages:[],points:[],sections:[],figures:[],headings};
+    // An exercise can have a subitem and its own printed page. The pages
+    // of the accompanying theorem or figure do not identify the exercise.
+    const exercise=/№\s*(\d+(?:\.\d+)?)(?:\s*\(([а-яa-z])\))?(?:\s*(?:[,·]\s*с\.|на странице)\s*(\d+)(?:–(\d+))?)?/g;
+    for(const [,num,letter,start,end] of source.matchAll(exercise)){
+      index.exercises.set(num,{letter,first:Number(start),last:Number(end||start)});
     }
-    // Keep page ranges separate from item numbers. E.g. "с. 73" must
-    // not match exercise 73 on p. 31, or a paragraph in another chapter.
-    const pattern=/(с\.|стр\.|страниц[еаы]?|§§?|пп?\.)\s*(\d+(?:\s*[–−-]\s*\d+)?(?:,\s*\d+(?:\s*[–−-]\s*\d+)?)*)/g;
+    // Require a word boundary so "рис. 10" cannot be read as "с. 10".
+    const pattern=/(?:^|[^а-яa-z])(рис\.|черт\.|с\.|стр\.|страниц[еаы]?|§§?|пп?\.)\s*(\d+(?:\s*[–−-]\s*\d+)?(?:,\s*\d+(?:\s*[–−-]\s*\d+)?)*)/g;
     for(const [,prefix,ranges] of source.matchAll(pattern)) {
-      const list=prefix.startsWith('с')?index.pages:index.points;
+      const list=prefix.startsWith('с')?index.pages:prefix.startsWith('§')?index.sections:
+        prefix.startsWith('п')?index.points:index.figures;
       for(const pair of ranges.split(',')){
         const [a,b]=pair.trim().split(/\s*[–−-]\s*/).map(Number);
         list.push([a,b||a]);
@@ -55,31 +57,33 @@
     return volumes.some(index=>matchesVolume(index,q));
   }
   function matchesVolume(index,q) {
-    // An isolated chapter, part or group is an index entry. For example,
-    // "глава 1" must not select chapters 10–16 or the numeral in a page.
+    const within=(list,num)=>list.some(([a,b])=>num>=a && num<=b);
+    // Match compound references exactly. In Makarychev a paragraph can
+    // contain several points. Earlier courses use only one numbering system.
     let exact=true;
-    const rest=q.replace(/(?:^|\s)(группа [абв]|глава \d+|часть ii?)(?=\s|$)/g,(_,ref)=>{
+    q=q.replace(/(?:^|\s)(группа [абв]|глава (?:\d+|[ivx]+)|часть ii?)(?=\s|[,·]|$)[,·]?/g,(_,ref)=>{
       if(!index.headings.includes(ref))exact=false;
       return ' ';
-    });
-    if(!exact)return false;
-    if(rest!==q){
-      q=rest.trim().replace(/\s+/g,' ');
-      if(!q)return true;
-    }
-    const within=(list,num)=>list.some(([a,b])=>num>=a && num<=b);
-    const number=q.match(/^(?:№|номер)\s*(\d+(?:\.\d+)?)(?:\s*[,·]?\s*(?:с(?:тр)?\.?|(?:на )?страниц[ае])\s*(\d+)(?:\s*[–−-]\s*(\d+))?)?$/) || q.match(/^(\d+\.\d+)$/);
+    }).replace(/(?:^|\s)(§|п\.?|пункт|рис\.?|черт\.?)\s*(\d+)(?=$|[,·\s])[,·]?/g,(_,prefix,num)=>{
+      let list=index.figures;
+      if(prefix==='§')list=index.sections.length?index.sections:index.points;
+      if(prefix.startsWith('п'))list=index.points.length?index.points:index.sections;
+      if(!within(list,Number(num)))exact=false;
+      return ' ';
+    }).trim().replace(/\s+/g,' ');
+    if(!exact || !q)return exact;
+    const number=q.match(/^(?:№|номер)\s*(\d+(?:\.\d+)?)(?:\s*\(([а-яa-z])\))?(?:\s*[,·]?\s*(?:с(?:тр)?\.?|(?:на )?страниц[ае])\s*(\d+)(?:\s*[–−-]\s*(\d+))?)?$/) || q.match(/^(\d+\.\d+)$/);
     if(number){
-      const pages=index.exercises.get(number[1]);
-      if(!pages||!number[2])return !!pages;
-      const start=Number(number[2]),end=Number(number[3]||number[2]);
-      return pages[0]<=start && start<=end && end<=pages[1];
+      const task=index.exercises.get(number[1]);
+      if(!task || (number[2] && task.letter!==number[2]))return false;
+      if(!number[3])return true;
+      const start=Number(number[3]),end=Number(number[4]||number[3]);
+      return task.first<=start && start<=end && end<=task.last;
     }
     const page=q.match(/^(?:с(?:тр)?\.?|страница)\s*(\d+)$/);
     if(page)return within(index.pages,Number(page[1]));
-    const item=q.match(/^(?:§|п\.?|пункт)\s*(\d+)$/);
-    if(item)return within(index.points,Number(item[1]));
-    if(/^\d+$/.test(q))return within(index.pages,Number(q))||within(index.points,Number(q))||index.exercises.has(q);
+    if(/^\d+$/.test(q))return within(index.pages,Number(q))||within(index.points,Number(q))||
+      within(index.sections,Number(q))||index.exercises.has(q);
     return q.split(' ').every(word=>index.label.includes(word));
   }
   if (typeof module === 'object' && module.exports) {
@@ -136,15 +140,35 @@
     const find=one('#find-all');
     const choose=one('#pick-book');
     const show=one('#all-hits');
+    const cards=all('[data-book]');
+    const tabs=all('[data-show]');
+    const aliases=new Map();
+    for(const card of cards){
+      const citation=normalize(one('.author',card).textContent);
+      const words=citation.replace(' и др.','').split(/ и | · /);
+      aliases.set(card.dataset.book,words);
+    }
+    const namesInPrint=new Set(Array.from(aliases.values()).flat());
+    function selectSubject(subject){
+      for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.show===subject));
+      for(const card of cards)card.hidden=!!subject && subject!==card.dataset.subject;
+      for(const row of all('.shelf'))row.hidden=!one('[data-book]:not([hidden])',row);
+    }
+    tabs.forEach(tab=>tab.addEventListener('click',()=>selectSubject(tab.dataset.show)));
+    one('.shelf-tools').hidden=false;
     const hits=all('.hit').map(el=>[el,buildIndex(el)]);
     let expanded=false;
     function lookup(more=false){
       expanded=more;
-      const q=normalize(find.value), book=choose.value;
+      const book=choose.value;
+      const keys=normalize(find.value).split(/\s+/).map(word=>word.replace(/[,·]$/,'')).filter(Boolean);
+      const names=keys.filter(word=>namesInPrint.has(word));
+      const q=keys.filter(word=>!names.includes(word)).join(' ');
       let total=0;
-      const filter=!!(q||book);
+      const filter=!!(q||book||names.length);
       for(const [el,idx] of hits){
-        const match=filter && (!book || book===el.dataset.volume) && matchesText(idx,q);
+        const match=filter && (!book || book===el.dataset.volume) &&
+          names.every(word=>aliases.get(el.dataset.volume).includes(word)) && matchesText(idx,q);
         if(match)total++;
         el.hidden=!match || (!expanded && total>6);
       }
@@ -164,20 +188,20 @@
       const last = read('last');
       const resume = one('#resume');
       resume.hidden=true;
-      all('[data-book]').forEach(card => {
+      cards.forEach(card => {
         const name=card.dataset.book;
-        const count=read(name+'.count');
+        const count=read(name+'.count'), total=Number(card.dataset.total);
         const line=one('.tally',card);
         line.hidden=true;
-        if (Number.isInteger(count) && count>0 && count<=36) {
-          line.textContent='Пройдено уроков · '+count+' из 36';
+        if (Number.isInteger(count) && count>0 && count<=total) {
+          line.textContent='Пройдено уроков · '+count+' из '+total;
           line.hidden=false;
         }
         const lesson=read(name+'.last');
         if (last===name && validId(lesson) &&
-            (hits.some(([el])=>el.dataset.volume===name && el.hash==='#'+lesson) || /^check-[1-6]$/.test(lesson))) {
+            (hits.some(([el])=>el.dataset.volume===name && el.hash==='#'+lesson) || (/^check-[1-6]$/.test(lesson) && Number(lesson.slice(6))<=total/6))) {
           resume.href=card.getAttribute('href')+'#'+lesson;
-          resume.textContent='Продолжить · '+one('h2',card).textContent+' →';
+          resume.textContent='Продолжить · '+one('h2',card).textContent+' · '+one('.author',card).textContent+' →';
           resume.hidden=false;
         }
       });
@@ -202,7 +226,7 @@
       advice.hidden=false;
       one('h2',advice).textContent='Самостоятельно с первого раза · '+(cards.length-n)+' из '+cards.length;
       one('p',advice).textContent=n?'Начни с первого урока в списке. Сюда попали темы, где была ошибка, подсказка или пропуск.':
-        'Все шесть задач решены самостоятельно. Попробуй последнюю проверочную работу. По её итогам выбери, что стоит повторить.';
+        'Все задачи решены самостоятельно. Попробуй последнюю проверочную работу. По её итогам выбери, что стоит повторить.';
       list.hidden=!n;
       one('.last-check',advice).hidden=!!n;
       focus(one('h2',advice));
@@ -273,6 +297,7 @@
   // each lesson instead sits below the book title.
   chapters.forEach(c=>one('h2',c).setAttribute('aria-level','1'));
   const links=all('.toc-link');
+  const reviewCount=all('.toc-link.review').length, taskCount=all('.task').length;
   const start=one('#start');
   const originalTitle=document.title;
   const queries=links.map(buildIndex);
@@ -286,6 +311,7 @@
     let found=0;
     links.forEach((link,i)=>{
       const status=mode==='all' ||
+        (mode==='lessons' && !link.classList.contains('review')) ||
         (mode==='models' && link.classList.contains('with-model')) ||
         (mode==='checks' && link.classList.contains('review')) ||
         (mode==='started' && link.classList.contains('partway')) ||
@@ -326,7 +352,8 @@
       one('.score',chapter).textContent='Решено '+done+' из 3 · Сразу без помощи '+solo;
     });
     const info=one('#progress');
-    info.textContent='Пройдено уроков '+count+' из 36 · Проверочных '+reviews+' из 6 · Сразу без помощи '+first+' из 126';
+    info.textContent='Пройдено уроков '+count+' из '+(chapters.length-reviewCount)+
+      ' · Проверочных '+reviews+' из '+reviewCount+' · Сразу без помощи '+first+' из '+taskCount;
     info.hidden=false;
     const meter=one('progress');
     meter.hidden=false;
@@ -515,7 +542,7 @@
       document.title=one('h2',next).textContent+' · '+originalTitle;
     }else document.title=originalTitle;
     progress();
-    if(!next && (hash==='base'||hash==='advanced')){
+    if(!next && (hash==='base'||hash==='advanced') && document.getElementById(hash)){
       clearFilters();
       const stage=document.getElementById(hash);
       if(move)one('h2',stage).focus({preventScroll:true});
@@ -537,8 +564,9 @@
     event.preventDefault();
     (active?one('h2',active):one('h1',program)).focus();
   });
-  one('a[href="#advanced"]').addEventListener('click',event=>{
-    if(location.hash==='#advanced'){
+  const stageJump=one('.actions a[href="#advanced"],.actions a[href="#base"]');
+  stageJump.addEventListener('click',event=>{
+    if(location.hash===stageJump.hash){
       event.preventDefault();
       route(true);
     }
