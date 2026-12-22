@@ -4,6 +4,8 @@ import { spawnSync } from "node:child_process";
 import navigatorPreservation from "../tools/public-navigator-preservation.cjs";
 import { standaloneLinks, geometryCatalog } from "./trainer-download-links.mjs";
 import { exportStandalone } from "./trainer-download-offline.mjs";
+import { legacySingle } from "./legacy-trainer-download.mjs";
+import { packageConstructions } from "./azbuka-download-offline.mjs";
 import { prepareGeometryFolder } from "./geometry-download-offline.mjs";
 import { adaptationIncludes, adaptationPanel, adaptationPrompt, downloadPaths, guideUrl, writeAdaptationFiles } from "./trainer-download-adaptation.mjs";
 
@@ -161,6 +163,7 @@ function inlineTrainerAssets(html, entry) {
   if (["decimal-cash-trainer", "linear-systems-trainer"].includes(entry.slug)) {
     return stripOgeMenu(html);
   }
+  html = legacySingle(root, html, entry);
   if (!Array.isArray(entry.inlineAssets) || !entry.inlineAssets.length) return html;
   const sources = new Map(entry.inlineAssets.map(sitePath => [sitePath, fs.readFileSync(repoPath(sitePath), "utf8")]));
   // Explicit online-only enhancements must not leave broken file:// requests.
@@ -462,6 +465,11 @@ function prepareTrainer(entry) {
     prepareGeometryFolder(root, repoPath(entry.sourceDir), pkgDir);
     const catalog = fs.readFileSync(path.join(pkgDir, htmlName), "utf8");
     fs.writeFileSync(path.join(destDir, htmlName), geometryCatalog(catalog, entry.sourceHtml), "utf8");
+  }
+
+  if (entry.slug === 'azbuka-postroeniy-reviewed' && entry.mode === 'folder') {
+    packageConstructions(pkgDir, entry);
+    fs.copyFileSync(path.join(pkgDir, htmlName), path.join(destDir, htmlName));
   }
 
   const promptName = `${entry.slug}-deepseek-prompt.md`;
