@@ -58,6 +58,12 @@ async function visit(p,url) {
   const r=await p.goto(url);
   if(r)assert.equal(r.status(),200,url);
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),url);
+  if(url.startsWith(base) && !p.url().includes('#')){
+    const home=p.locator('[data-mathexam-home-link]');
+    const rect=await home.boundingBox();
+    assert(rect && rect.x>=0 && rect.height>=44 && rect.x+rect.width<=p.viewportSize().width+1,url);
+    await home.click({trial:true});
+  }
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined});

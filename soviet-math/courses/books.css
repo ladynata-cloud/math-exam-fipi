@@ -19,7 +19,7 @@ button{border:0}
 .bar .wrap,.row,.pager,.overview,footer,.intro,.crumbs{justify-content:space-between}
 .bar .wrap{min-height:70px}
 .bar a,.crumbs a,.pager a,.open,.toc-link,.volume,.button{text-decoration:none}
-.bar a{font-size:.93rem;font-weight:600;color:var(--ink)}
+.bar a{display:inline-flex;align-items:center;min-height:44px;font-size:.93rem;font-weight:600;color:var(--ink)}
 .bar a:hover,.crumbs a:hover{text-decoration:underline}
 .bar .brand{font:700 1.6rem var(--serif);display:flex;align-items:center;gap:.45rem;letter-spacing:-.035em}
 .brand b{background:var(--green);color:white;width:36px;height:36px;text-align:center;font:700 1.6rem/36px var(--serif);border-radius:50%}
@@ -129,7 +129,7 @@ figcaption{font-size:.85rem;color:var(--soft)}
 }
 @media(max-width:720px){
   .wrap{width:92%}
-  .bar .wrap{gap:8px;padding:12px 0;min-height:0}
+  .bar .wrap{gap:4px 8px;padding:4px 0;min-height:0}
   .bar .brand{font-size:1.28rem}
   .brand b{width:28px;height:28px;font-size:1.25rem;line-height:28px}
   .bar a{font-size:.85rem}
