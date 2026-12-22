@@ -52,6 +52,51 @@ def no_overflow(page):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
+def contact_return(browser):
+    context = browser.new_context(viewport={"width":390, "height":844})
+    context.route("**/*", local_response)
+    context.add_init_script("window.metricCalls=[]; window.ym=(...args)=>window.metricCalls.push(args)")
+    # Register locally served placeholders, without contacting either messenger.
+    for address in ("https://t.me/ladynata3000", "https://vk.ru/ladynata3000", "https://t.me/unrelated_test_fixture"):
+        context.route(address, lambda route: route.fulfill(content_type="text/html", body="Synthetic destination"))
+    page = context.new_page()
+    page.goto(BASE + "?track=school")
+    for answer in CORRECT["school"]:
+        submit(page, answer)
+    unrelated_link = page.get_by_role("link", name="Написать в Telegram")
+    unrelated_link.evaluate("a => a.href='https://t.me/unrelated_test_fixture'")
+    with context.expect_page() as target:
+        unrelated_link.click()
+    target.value.close()
+    assert pending(page) == list(GOALS[:2])
+    page.locator('#report a[href="https://t.me/unrelated_test_fixture"]').evaluate(
+        "a => a.href='https://t.me/ladynata3000'"
+    )
+    for address, local_name in (("https://t.me/ladynata3000", "diagnostic_contact_telegram"),
+                                ("https://vk.ru/ladynata3000", "diagnostic_contact_vk")):
+        link = page.locator(f'#report a[href="{address}"]')
+        # A synthetic event cannot count as a user action.
+        link.evaluate("e=>e.dispatchEvent(new MouseEvent('auxclick', {bubbles:true,button:1}))")
+        assert local_name not in pending(page)
+        with context.expect_page() as target:
+            link.click(button="middle" if local_name.endswith("_vk") else "left")
+        target.value.close()
+        assert pending(page).count(local_name) == 1
+    assert not page.evaluate("window.metricCalls")
+    page.goto("https://mathexam.space/lessons/?private=TEST", referer=BASE + "?track=school")
+    assert "lesson_contact_click" not in goals(page)
+    assert pending(page)[-2:] == ["diagnostic_contact_telegram", "diagnostic_contact_vk"]
+    page.goto("https://mathexam.space/lessons/#contact", referer=BASE + "?track=school")
+    page.wait_for_function("window.metricCalls.filter(c=>c[2]==='lesson_contact_click').length===2")
+    contacts = page.evaluate("window.metricCalls.filter(c=>c[2]==='lesson_contact_click').map(c=>c[3])")
+    assert contacts == [{"page":"/lessons/diagnostika/", "placement":"study_return", "destination":service}
+                        for service in ("telegram", "vk")]
+    assert not pending(page)
+    page.reload()
+    assert "lesson_contact_click" not in goals(page)
+    context.close()
+
+
 def run():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM") or shutil.which("chromium"))
@@ -151,6 +196,8 @@ def run():
             else:
                 ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin="https://mathexam.space")
             ctx.add_init_script(init)
+            ctx.add_init_script("window.metricCalls=[]; window.ym=(...args)=>window.metricCalls.push(args)")
+            ctx.route("https://t.me/ladynata3000", lambda route: route.fulfill(body="Synthetic destination"))
             page = ctx.new_page()
             page.goto(BASE + "?track=oge")
             for _ in range(4):
@@ -163,9 +210,15 @@ def run():
                 assert page.evaluate("window.getSelection().toString()") == page.locator("#sample").inner_text()
             else:
                 assert page.evaluate("navigator.clipboard.readText()") == page.locator("#sample").inner_text().strip("«»")
+            with ctx.expect_page() as target:
+                page.locator('#report a[href="https://t.me/ladynata3000"]').click()
+            target.value.close()
             if scenario != "storage blocked":
                 assert not pending(page)
+            page.goto("https://mathexam.space/lessons/#contact", referer=BASE + "?track=oge")
+            assert "lesson_contact_click" not in goals(page)
             ctx.close()
+        contact_return(browser)
         browser.close()
         print(f"{checks} completed journeys on 3 viewports. All four tracks, classification, goals, reset and recovery passed.")
 
