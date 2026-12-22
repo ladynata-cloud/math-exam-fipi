@@ -2331,10 +2331,10 @@
       "placement": "before-head-close"
     },
     "soviet-math/index.html": {
-      "beforeSha256": "8eb8f569156645a8acb85dac07f15e486cbe95b111378d24c80a4bf4455665f0",
-      "afterSha256": "cd64bb706072999768f7a7109813810a851c344f53c667093bd633d5371d3507",
+      "beforeSha256": "fc1ed6bc7a8ef4cbbcabc29bff015cc3ef7bfece415572080a2445618e22e5d2",
+      "afterSha256": "e768d0e3fea32cacd422ed6c90a0fc79b39b54cb14d05cd2d6c187cfbcc33ba4",
       "placement": "before-head-close",
-      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      "sourceSha": "be5bfc2a193ed9f99defb93fa58e61a749589360"
     },
     "stereo-course/index.html": {
       "beforeSha256": "77a6ebb14e5537b963088bc88385b279f3597842b7edecfb3e269da97ef847f2",
@@ -9505,6 +9505,22 @@
       },
       "reason": "Open both terms of geometry practice from the atlas.",
       "bindingScope": "One HTML source only. Shared navigator pair and global base unchanged."
+    },
+    {
+      "previousSourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861",
+      "sourceBaseSha": "be5bfc2a193ed9f99defb93fa58e61a749589360",
+      "task": "docs/tasks/SOVIET_BOOK_COURSES.md",
+      "changedPaths": [
+        "soviet-math/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "8eb8f569156645a8acb85dac07f15e486cbe95b111378d24c80a4bf4455665f0",
+        "afterSha256": "cd64bb706072999768f7a7109813810a851c344f53c667093bd633d5371d3507",
+        "placement": "before-head-close",
+        "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      },
+      "reason": "Add a direct path to the four book courses alongside the existing 60 arithmetic trainers.",
+      "bindingScope": "Only the workshop entrance. Shared navigator scripts and global base unchanged."
     }
   ],
   "coverageUpdates": [
