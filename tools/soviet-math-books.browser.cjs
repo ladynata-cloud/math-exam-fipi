@@ -15,23 +15,33 @@ const origin = process.env.BOOKS_ORIGIN || 'https://math.test';
 const base = origin+'/soviet-math/courses/';
 const key = 'mathExam.sovietBooks.v1.';
 const errors=[];
-for(const bad of ['',' ','1/0','4/00','1/','7e1','2 + 3','1,2.3','1 3/2','1.','9'.repeat(49)]) assert.equal(rational(bad),null);
-for(const [a,b] of [['−1 2/4','-1.5'],['+3/4','0,75'],['.5','1 / 2'],['0','-0']])assert(same(rational(a),rational(b)));
+for(const bad of ['',' ','12 34','4  201','2 01 000','1/0','4/00','1/','7e1','2 + 3','1,2.3','1 3/2','1.','9'.repeat(49)]) assert.equal(rational(bad),null);
+for(const [a,b] of [['32 009','32009'],['604\u202f031','604031'],['9\u00a0000','9000'],['−1 2/4','-1.5'],['+3/4','0,75'],['.5','1 / 2'],['0','-0']])assert(same(rational(a),rational(b)));
 assert(!same(rational('1/3'),rational('0.3333333333333333')));
 const ids = Object.keys(editions);
+const originalIds=['arithmetic','algebra','geometry','skanavi'];
+const additional=['popova','makarychev','pogorelov'];
+assert.deepEqual(ids,[...originalIds,...additional]);
+const blocks=id=>originalIds.includes(id)?6:3;
 const questions = new Set(), chapters = new Set(), numbers=new Set();
 for (const id of ids) {
   const list=data[id];
-  assert.equal(list.length,36);
-  assert.equal(new Set(list.map(l=>l.id)).size,36);
-  assert.equal(data.checks[id].length,6);
+  assert.equal(list.length,blocks(id)*6);
+  assert.equal(new Set(list.map(l=>l.id)).size,blocks(id)*6);
+  assert.equal(data.checks[id].length,blocks(id));
+  assert.equal(data.arguments[id].length,blocks(id));
+  for (const [i,group] of data.checks[id].entries()){
+    assert.equal(group.length,3);
+    assert(group.every(t=>list.slice(i*6,i*6+6).some(l=>l.id===t.retry)));
+    assert(data.arguments[id][i].length===2 && data.arguments[id][i].every(s=>s.length>20));
+  }
   for (const l of list) {
     assert.match(l.source,/с\. \d/);
     if(id==='arithmetic' && (list.indexOf(l)<18 || l.drill))assert(sources.forTopic(l.drill));
     assert(l.bookTask.length>60 && l.bookSteps.length===3,l.id);
     for(const step of l.bookSteps)assert(step.length>15 && !/undefined|NaN|\[object/.test(step),step);
-    if(id==='arithmetic' || id==='algebra')assert.match(l.source,/№ \d/);
-    if(id==='geometry')assert.match(l.diagram,/role="img".*aria-label="/);
+    if(['arithmetic','algebra','makarychev','pogorelov'].includes(id))assert.match(l.source,/№ \d/);
+    if(['geometry','pogorelov'].includes(id))assert.match(l.diagram,/role="img".*aria-label="/);
     if(id==='skanavi'){
       assert(l.bookTask.length>60);
       const [,chapter,num] = l.source.match(/^Глава (\d+).*№ (\d+\.\d+)/);
@@ -47,7 +57,7 @@ for (const id of ids) {
     for(const text of [t.solution,t.feedback,t.hint])assert(text.length>=12 && !/undefined|NaN|\[object/.test(text),text);
   }
 }
-assert.equal(chapters.size,16);assert.equal(numbers.size,36);assert.equal(questions.size,504);
+assert.equal(chapters.size,16);assert.equal(numbers.size,36);assert.equal(questions.size,693);
 function serve(r){
   const u=new URL(r.request().url());
   const file=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
@@ -55,15 +65,23 @@ function serve(r){
 }
 // Exercise the release boundary. Previous answers are keyed by course,
 // lesson and zero-based question, even for the twelve original checks.
-const original=ids.map(id=>[id,
+const original=originalIds.map(id=>[id,
   ...data[id].slice(0,18).map(l=>[l.id,...l.tasks.map(t=>[t.q,t.a])]),
   ...data.checks[id].slice(0,3).map((list,i)=>['check-'+(i+1),...list.map(t=>[t.q,t.a])])
 ]);
 assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(original)).digest('hex'),
   '9b406101757acaa94bc46d5e7658d0bdc75d6850fce5d7ec6ccbe30109f79ef7','v1 exercises changed');
+// Preserve the v2 keys for the 504 exercises and 24 diagnostic answers.
+const baseline=originalIds.map(id=>[id,
+  ...data[id].map(l=>[l.id,...l.tasks.map(t=>t.a)]),
+  ...data.checks[id].map((c,i)=>['check-'+(i+1),...c.map(t=>t.a)]),
+  starters[id].map(t=>[t.lesson,t.a])
+]);
+assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(baseline)).digest('hex'),
+  'f8f7c28ffbe18e44d37b9215107446245dd6df33c23fd1ec3ec50caf49d8f85b','v2 answer key changed');
 const starterQs=new Set(questions);
 for (const id of ids) {
-  assert.equal(starters[id].length,6);
+  assert.equal(starters[id].length,blocks(id));
   for(const [n,t] of starters[id].entries()){
     assert(!starterQs.has(t.q));starterQs.add(t.q);
     assert(data[id].slice(n*6,n*6+6).some(l=>l.id===t.lesson));
@@ -71,7 +89,7 @@ for (const id of ids) {
     for(const text of [t.hint,t.solution,t.feedback])assert(text.length>=12&&!/undefined|NaN/.test(text));
   }
 }
-assert.equal(starterQs.size,528);
+assert.equal(starterQs.size,726);
 async function checkPlacement(browser){
   const p=await open(browser,320);
   for(const id of ids){
@@ -106,7 +124,7 @@ async function checkPlacement(browser){
           el('.next').click();
         }
         const good=mode==='first';
-        must(!one('.advice').hidden && all('.advice li').length===(good?0:6),'invalid advice');
+        must(!one('.advice').hidden && all('.advice li').length===(good?0:boxes.length),'invalid advice');
         must(one('.last-check').hidden!==good,'final review');
         if(!good)must(all('.advice li a').every((a,i)=>a.hash===boxes[i].querySelector('a').hash),'advice link');
         must(JSON.stringify(localStorage)===before,'placement touched results');
@@ -115,7 +133,8 @@ async function checkPlacement(browser){
       }
       return all('.try').length;
     });
-    assert.equal(count,6);
+    assert.equal(count,blocks(id));
+    assert.equal(await p.locator('.last-check').getAttribute('href'),'#check-'+blocks(id));
     assert.equal(await p.locator('.solved').count(),0);
     await p.locator('.try:visible .omit').press('Enter');
     assert(await p.locator('.try:visible .feedback').evaluate(el=>el===document.activeElement));
@@ -125,10 +144,10 @@ async function checkPlacement(browser){
   await p.close();
 }
 const {labs,draw}=require('../soviet-math/courses/explore.js');
-assert.equal(Object.keys(labs).length,16);
+assert.equal(Object.keys(labs).length,22);
 for(const id of ids) {
   const visuals=data[id].map((l,i)=>labs[id+'/'+l.id]?i:-1).filter(n=>n>=0);
-  assert.equal(visuals.length,4);
+  assert.equal(visuals.length,originalIds.includes(id)?4:2);
   assert.equal(visuals.filter(i=>i<18).length,2);
 }
 let positions=0;
@@ -148,11 +167,11 @@ for(const model of Object.values(labs)){
 async function checkModels(browser){
   const p=await open(browser,320);
   await visit(p,base);
-  assert.equal(await p.locator('#examples a').count(),16);
+  assert.equal(await p.locator('#examples a').count(),22);
   for(const id of ids){
     await visit(p,base+id+'/');
     await p.selectOption('#filter-kind','models');
-    assert.equal(await p.locator('.toc-link:visible').count(),4);
+    assert.equal(await p.locator('.toc-link:visible').count(),originalIds.includes(id)?4:2);
     const visible=await p.locator('.toc-link:visible').evaluateAll(links=>links.map(l=>l.hash));
     for(const hash of visible){
       await p.locator('.toc-link[href="'+hash+'"]').click();
@@ -242,6 +261,31 @@ async function checkSearch(browser){
     assert.equal(await hits.count(),n,query);
   }
   await p.selectOption('#pick-book','');
+  for (const [q,sought] of [
+    ['1937','popova/#place-value'],['Попова','popova/#place-value'],
+    ['Макарычев № 198, с. 38','makarychev/#proportion'],
+    ['Погорелов № 16, с. 17','pogorelov/#order'],['1982 № 16 с. 26','pogorelov/#rays']
+  ]) {
+    await p.fill('#find-all',q);
+    assert.equal(await hits.first().getAttribute('href'),sought,q);
+    if(q.includes('№'))assert.equal(await hits.count(),1,q);
+  }
+  for (const [q,yes,no] of [
+    ['Попова, 1937, с. 3','popova/#mental','popova/#thousands'],
+    ['Макарычев § 4','makarychev/#proportion','makarychev/#hyperbola'],
+    ['Макарычев п. 9','makarychev/#proportion','makarychev/#hyperbola'],
+    ['Макарычев №198(а)','makarychev/#proportion',null],
+    ['Макарычев №198(б)',null,'makarychev/#proportion'],
+    ['Погорелов § 1 № 16','pogorelov/#order','pogorelov/#rays'],
+    ['Погорелов с. 10',null,'pogorelov/#order'],
+    ['Погорелов рис. 10','pogorelov/#order','pogorelov/#thales']
+  ]){
+    await p.fill('#find-all',q);
+    if(await p.locator('#all-hits').isVisible())await p.locator('#all-hits').click();
+    const found=await hits.evaluateAll(all=>all.map(a=>a.getAttribute('href')));
+    if(yes)assert(found.includes(yes),q);
+    if(no)assert(!found.includes(no),q);
+  }
   await p.fill('#find-all','несуществующая тема');
   assert.match(await p.innerText('#find-count'),/Совпадений нет/);
   for(const [id,q,key] of [
@@ -403,7 +447,12 @@ async function visit(p,url) {
     await visit(p,origin+'/courses/');
     await p.locator('a[href="/soviet-math/courses/"]').first().press('Enter');
     await p.waitForURL(base);
-    assert.equal(await p.locator('.volume').count(),4);
+    assert.equal(await p.locator('.volume').count(),7);
+    for(const [key,n] of [['geometry',2],['skanavi',1],['arithmetic',2],['algebra',2],['',7]]){
+      await p.locator(`[data-show="${key}"]`).press('Enter');
+      assert.equal(await p.locator('.volume:visible').count(),n);
+      assert.equal(await p.locator(`[data-show="${key}"]`).getAttribute('aria-pressed'),'true');
+    }
     await p.evaluate(()=>localStorage.setItem('mathExam.sovietMath.v1','preserve'));
     for(const id of ids){
       await visit(p,base);
@@ -416,7 +465,8 @@ async function visit(p,url) {
         const ids=all('[id]').map(e=>e.id);
         must(ids.length===new Set(ids).size,'duplicate id');
         for(const a of all('a[href^="#"]'))must(document.getElementById(a.hash.slice(1)),a.hash);
-        must(all('.lesson').length===42 && all('.reason').length===6,'chapter count');
+        const required=['popova','makarychev','pogorelov'].includes(id)?3:6;
+        must(all('.lesson').length===required*7 && all('.reason').length===required,'chapter count');
         let count=0;
         for(const link of all('.toc-link')){
           const routed=new Promise(resolve=>addEventListener('hashchange',resolve,{once:true}));
@@ -449,20 +499,32 @@ async function visit(p,url) {
         }
         return count;
       },id);
-      assert.equal(count,126);
+      assert.equal(count,blocks(id)*21);
       await p.reload();
-      assert.equal(await p.locator('.solved').count(),126);
+      assert.equal(await p.locator('.solved').count(),blocks(id)*21);
       assert.equal(await p.evaluate(()=>localStorage.getItem('mathExam.sovietMath.v1')),'preserve');
       await p.locator('.lesson:visible .crumbs a').click();
       await p.locator('#program').waitFor();
-      assert.match(await p.locator('#progress').innerText(),/36 из 36.*6 из 6.*0 из 126/);
+      assert.match(await p.locator('#progress').innerText(),blocks(id)===6?/36 из 36.*6 из 6.*0 из 126/:/18 из 18.*3 из 3.*0 из 63/);
+      if(blocks(id)===3){
+        await p.selectOption('#filter-kind','lessons');
+        assert.equal(await p.locator('.toc-link:visible').count(),18);
+        await p.selectOption('#filter-kind','checks');
+        assert.equal(await p.locator('.toc-link:visible').count(),3);
+        await p.selectOption('#filter-kind','all');
+        assert.equal(await p.locator('progress').getAttribute('max'),'21');
+      }
+      const sample=(await p.locator('#search').getAttribute('placeholder')).split(' или ').at(-1).replace(/^Например, /,'');
+      await p.fill('#search',sample);
+      assert(await p.locator('.toc-link:visible').count()>0,sample);
       await p.fill('#search','абракадабра');
       assert.equal(await p.locator('.toc-link:visible').count(),0);
       await p.fill('#search',id==='skanavi'?'№ 6.005':id==='geometry'?'13':data[id][0].title);
       assert(await p.locator('.toc-link:visible').count()>0);
       if(id==='skanavi')assert.equal(await p.locator('.toc-link:visible').getAttribute('href'),'#equations');
       await visit(p,base);
-      assert.equal(await p.locator('#resume').getAttribute('href'),id+'/#check-6');
+      assert.equal(await p.locator('#resume').getAttribute('href'),id+'/#check-'+blocks(id));
+      assert.equal(await p.locator(`[data-book="${id}"] .tally`).innerText(),'Пройдено уроков · '+blocks(id)*6+' из '+blocks(id)*6);
       console.log(id,count);
     }
     await p.close();
@@ -494,7 +556,7 @@ async function visit(p,url) {
     for(const id of ids){
       await visit(paper,base+id+'/');
       await paper.locator('.lesson').last().waitFor();
-      assert.equal(await paper.locator('.lesson:visible').count(),42,id+' without JS');
+      assert.equal(await paper.locator('.lesson:visible').count(),blocks(id)*7,id+' without JS');
       await paper.locator('.answer summary').first().click();
       await paper.locator('.answer p').first().waitFor();
     }
@@ -506,7 +568,8 @@ async function visit(p,url) {
     await checkRevision(browser);
     await checkTabs(browser);
     assert.deepEqual(errors,[]);
-    console.log('SOVIET_PRACTICUM_OK: 24 placement questions, search, repeat, cross-tab and legacy data');
-    console.log('SOVIET_BOOK_COURSES_OK: 144 lessons, 24 reviews, 504 exercises, 36 book numbers');
+    console.log('SOVIET_PRACTICUM_OK: 33 placement questions, search, repeat, cross-tab and legacy data');
+    console.log('SOVIET_BOOK_COURSES_OK: 198 lessons, 33 reviews, 693 exercises, 36 Skanavi book numbers');
+    console.log('SOVIET_SEVEN_BOOKS_OK');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
