@@ -636,6 +636,7 @@
   lesson();
  }
  function vilenkinHint(part,level){
+  if(session?.id==='v5f-printed-check-4'&&session.mode!=='learn'&&session.task.variantPrompt)part=session.task;
   var display=session&&C.byId[session.id]?.v6Course?v6Display:esc;var hints=part.hints||[part.why,part.prompt];return '<div class="helper"><b>Подсказка '+level+' из 3</b><ol><li>'+display(hints[0])+'</li>'+(level>=2?'<li>'+display(hints[1]||part.prompt)+'</li>':'')+(level>=3?'<li>'+display(part.inputPrompt||part.prompt)+' Ответ этого шага: <b>'+display(answerText(part))+'</b></li>':'')+'</ol><p class="tiny">Использование помощи отмечено. Чтобы проверить самостоятельность, возьми новое задание.</p></div>';
  }
  function hint(){
