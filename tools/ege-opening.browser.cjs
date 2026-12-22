@@ -89,6 +89,13 @@ async function main(){
   for(let n=13;n<=19;n++)for(let p=1;p<=3;p++)for(let v=0;v<=1;v++){
    await page.goto(pageURL('method')+'#'+[n,p,v].join('/'));
    await page.waitForFunction(x=>document.title.startsWith(x),'№'+n+' · '+p+(v?'Б':'А'));
+   if(n===13&&p===1&&v===0){
+    const home=page.locator('[data-mathexam-home-link]');
+    const box=await home.boundingBox();
+    assert.ok(box&&box.x>=0&&box.y>=0&&box.x+box.width<=width+1&&box.height>=44,'home target');
+    assert.equal(await home.getAttribute('href'),'https://mathexam.space/');
+    await home.click({trial:true});
+   }
    total+=await page.evaluate(exercise,{n,p,v,clean});
   }
   assert.equal(total,126);
