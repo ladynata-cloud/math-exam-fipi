@@ -342,10 +342,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "7e29958ca1daaf0c25c0fea39e4e222b26681aef1a6b2ca91d1073f58b550376",
-      "afterSha256": "5663402d8b595a2fca61fd739ce2e2f4ec1a2501843fe680f29801660b70432b",
+      "beforeSha256": "fd568071b500710aa34a953251a8ec2eebfde6df95d2faa469d7e81bd8905ab3",
+      "afterSha256": "1b3e7a5a7cbd1cf0f8361366ac80f7ae96262cff7f5e68a4e2eff2bc3685b8f8",
       "placement": "before-head-close",
-      "sourceSha": "b7ee6bcaab5b784359e22bbcf0f02dbae2223ea7"
+      "sourceSha": "d41d77ec019bda6dc62f537731155aa1bda4415d"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -9552,6 +9552,15 @@
         "placement": "before-head-close"
       },
       "bindingScope": "Exact simple-equations source and the unchanged two navigator includes; school number entry and editable syntax feedback."
+    },
+    {
+      "previousBaseSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "d41d77ec019bda6dc62f537731155aa1bda4415d",
+      "task": "docs/tasks/EGE_PROFILE_MAP_ART_20261222.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [
