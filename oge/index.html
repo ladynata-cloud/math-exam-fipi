@@ -36,13 +36,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/oge-home.css?v=20261214-reader">
+<link rel="stylesheet" href="/assets/oge-home.css?v=20261217-map">
 <link rel="stylesheet" href="/assets/oge-all-topics.css?v=20261110">
+<link rel="stylesheet" href="/assets/oge-topic-art.css?v=20261217-map">
 <link rel="stylesheet" href="/oge/skill-course-entry.css?v=20261111">
 <link rel="stylesheet" href="/assets/oge-entry-sections.css?v=20261110">
 <script defer src="/trainers/ege-profile-stereometry-3d/js/three.min.js"></script>
 <script defer src="/assets/oge-home-topics.js?v=20261104-25-orbits"></script>
-<script defer src="/assets/oge-home.js?v=20261112-models"></script>
+<script defer src="/assets/oge-home.js?v=20261217-map"></script>
 <style>
   .oge-more details { border-top:1px solid var(--line); padding:16px 0; }
   .oge-more summary { cursor:pointer; min-height:44px; font-weight:700; }
@@ -256,67 +257,126 @@
     <div class="model-exhibit" id="oge-models" aria-label="Объёмные модели из тем ОГЭ">
       <div class="exhibit-top"><span><i aria-hidden="true"></i> Наглядный курс ОГЭ</span><button type="button" id="model-pause" hidden aria-pressed="false">Пауза</button></div>
       <div class="model-stage" id="model-stage">
-        <svg class="model-fallback" viewBox="0 0 600 440" role="img" aria-label="На орбитах вокруг ОГЭ: шина, план квартиры, параболы, окружность с треугольником и игральный кубик">
+        <svg class="model-fallback" viewBox="0 0 500 440" role="img" aria-label="На орбитах вокруг ОГЭ: шина, план квартиры, параболы, окружность с треугольником и игральный кубик">
           <defs>
-            <radialGradient id="oge-static-brass" cx="31%" cy="25%" r="78%">
-              <stop stop-color="#fff2cb"/><stop offset=".52" stop-color="#e6b975"/><stop offset="1" stop-color="#946b3e"/>
+            <radialGradient id="oge-globe" cx=".32" cy=".24" r=".78">
+              <stop stop-color="#fffbda"/><stop offset=".48" stop-color="#ffe298"/><stop offset=".78" stop-color="#e89d54"/><stop offset="1" stop-color="#8d3e24"/>
             </radialGradient>
-            <linearGradient id="oge-static-rubber" x2="70%" y2="100%">
-              <stop stop-color="#718c80"/><stop offset=".46" stop-color="#394b45"/><stop offset="1" stop-color="#1d2c27"/>
+            <radialGradient id="oge-depth" cx=".33" cy=".31" r=".73">
+              <stop stop-color="#fff9dd" stop-opacity=".33"/><stop offset=".63" stop-color="#ffebbd" stop-opacity="0"/><stop offset=".96" stop-color="#571f19" stop-opacity=".68"/><stop offset="1" stop-color="#f6ae5d" stop-opacity=".4"/>
+            </radialGradient>
+            <linearGradient id="oge-rim" x2=".5" y2="1">
+              <stop stop-color="#e6fbff"/><stop offset=".37" stop-color="#8aafc2"/><stop offset=".7" stop-color="#ffffef"/><stop offset="1" stop-color="#91a7b7"/>
             </linearGradient>
-            <linearGradient id="oge-static-ivory" x2="70%" y2="100%">
-              <stop stop-color="#fff4df"/><stop offset="1" stop-color="#ccb99a"/>
+            <linearGradient id="oge-tire" x2=".67" y2="1">
+              <stop stop-color="#65869a"/><stop offset=".3" stop-color="#364a5b"/><stop offset=".8" stop-color="#162232"/><stop offset="1" stop-color="#3b5468"/>
             </linearGradient>
+            <linearGradient id="oge-ivory" x2=".34" y2="1">
+              <stop stop-color="#fffef1"/><stop offset=".6" stop-color="#f4e6cd"/><stop offset="1" stop-color="#d1b795"/>
+            </linearGradient>
+            <clipPath id="oge-disc"><circle r="49"/></clipPath>
+            <g id="oge-bands" fill="none">
+              <path d="M-66 0a66 20 0 0 0 132 0" stroke="#eeb265" stroke-width="2"/>
+              <path d="M-72 0a72 22 0 0 0 144 0" stroke="#fff1cd" stroke-width="4"/>
+              <path d="M-80 0a80 25 0 0 0 160 0" stroke="#ffd78b" stroke-width="2"/>
+              <path d="M-86 0a86 27 0 0 0 172 0" stroke="#befbff"/>
+            </g>
+            <g id="oge-spoke">
+              <path d="M-4 -5Q-1 -17 -7 -26H6Q1 -19 4 -5Z" fill="url(#oge-rim)"/>
+              <circle cy="-7" r="1.6" fill="#ffca79"/>
+            </g>
+            <g id="oge-grid">
+              <rect x="-27" y="-32" width="54" height="64" rx="3" fill="#0a2a44" stroke="url(#oge-rim)" stroke-width="2"/>
+              <path d="M-16 -29V29M-8 -29V29M8 -29V29M16 -29V29M-24 -24H24M-24 -16H24M-24 -8H24M-24 8H24M-24 16H24M-24 24H24" stroke="#37637a"/>
+              <path d="M-24 0H24M20 -2L24 0L20 2M0 29V-29M-2 -25L0 -29L2 -25" stroke="#c7ebfa" stroke-width="1.4" fill="none"/>
+            </g>
+            <path id="oge-spark" d="M0 -6L1 -1L5 0L1 1L0 6L-1 1L-5 0L-1 -1Z"/>
           </defs>
-          <g fill="none" stroke="#9bd2b9">
-            <ellipse cx="300" cy="219" rx="165" ry="146" opacity=".42" transform="rotate(-13 300 219)"/>
-            <ellipse cx="300" cy="219" rx="169" ry="138" opacity=".20" transform="rotate(18 300 219)"/>
-            <ellipse cx="300" cy="219" rx="161" ry="153" opacity=".14" transform="rotate(23 300 219)"/>
+          <g fill="#ffefbe">
+            <use href="#oge-spark" x="114" y="52"/><use href="#oge-spark" x="344" y="132"/>
+            <use href="#oge-spark" x="247" y="350"/><use href="#oge-spark" x="59" y="286"/>
           </g>
-          <g transform="translate(300 219)">
-            <circle r="38" fill="url(#oge-static-brass)"/>
-            <ellipse rx="53" ry="19" fill="none" stroke="#f2dba7" transform="rotate(-21)"/>
-            <ellipse rx="56" ry="22" fill="none" stroke="#9adebe" opacity=".65" transform="rotate(24)"/>
-            <text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#203528">ОГЭ</text>
+          <ellipse cx="250" cy="220" rx="176" ry="148" fill="none" stroke="#81f9e3" stroke-opacity=".54" stroke-width="1.3"/>
+          <path d="M74 220A176 148 0 0 0 108 307M250 72A176 148 0 0 0 148 100M426 220A176 148 0 0 0 390 130M225 366A176 148 0 0 0 318 357" stroke="#caf6ff" stroke-width="1.3" fill="none"/>
+          <g transform="translate(250 220)">
+            <use href="#oge-bands" transform="rotate(164)"/>
+            <g transform="rotate(-16)" clip-path="url(#oge-disc)">
+              <circle r="49" fill="url(#oge-globe)"/>
+              <g fill="none">
+                <path d="M-47 -41Q0 -20 47 -41M-51 10Q-24 25 3 22T51 10" stroke="#b85320" stroke-width="6"/>
+                <path d="M-50 -35Q0 -12 50 -35M-49 -24Q-30 -14 1 -13T49 -24M-45 29Q0 47 45 29" stroke="#fff0b5" stroke-width="5"/>
+                <path d="M-50 -21Q-28 -9 -7 -9T50 -21M-49 25Q-28 35 1 34T49 24M-43 36Q0 52 43 36" stroke="#ca5e28" stroke-width="3"/>
+                <path d="M-51 -14Q-18 -3 0 -5T51 -14M-49 18Q-28 30 -5 28T49 17" stroke="#ffefb8" stroke-width="3"/>
+                <path d="M-37 -41Q4 -29 37 -41M-43 -22Q-16 -12 2 -16T43 -24M-47 9Q-34 15 -27 14T-15 15Q10 20 51 6" stroke="#e49248" stroke-width="1.6"/>
+              </g>
+              <ellipse cx="-20" cy="16" rx="9" ry="4" fill="#d1632b" stroke="#ffca84" stroke-width="2" transform="rotate(5)"/>
+              <circle r="49" fill="url(#oge-depth)"/>
+            </g>
+            <use href="#oge-bands" transform="rotate(-16)"/>
+            <text y="4" text-anchor="middle" font-size="18" font-weight="700" fill="#302015" stroke="#ffe3a4" stroke-width="2" paint-order="stroke">ОГЭ</text>
           </g>
-          <g transform="translate(444 274) rotate(-23)">
-            <ellipse cx="-10" rx="46" ry="56" fill="#344940" stroke="#557569"/>
-            <ellipse rx="45" ry="56" fill="url(#oge-static-rubber)" stroke="#8fa99d"/>
-            <ellipse rx="41" ry="52" fill="none" stroke="#a0b6aa" stroke-opacity=".6" stroke-width="3" stroke-dasharray="3 4"/>
-            <ellipse rx="28" ry="35" fill="none" stroke="#738b80"/>
-            <ellipse rx="24" ry="31" fill="#394c44" stroke="#e1e9df" stroke-width="4"/>
-            <path d="M0 0L3 -30M0 0L23 -8M0 0L13 25M0 0L-17 21M0 0L-22 -13" stroke="#d7e3d9" stroke-width="5"/>
-            <circle r="9" fill="#e3ebdf"/><circle r="4" fill="#496458"/>
+          <g transform="translate(414 179) rotate(18)">
+            <ellipse cx="9" rx="46" ry="56" fill="#152737" stroke="#406178" stroke-width="1.5"/>
+            <path d="M4 -52A46 52 0 0 1 4 52" fill="none" stroke="#607d92" stroke-width="8" stroke-dasharray="5 4"/>
+            <g transform="scale(.83 1)">
+              <circle r="56" fill="url(#oge-tire)" stroke="#96b8ca"/>
+              <g fill="none">
+                <circle r="51" stroke="#a1bbca" stroke-opacity=".5" stroke-width="3" stroke-dasharray="2 6"/>
+                <circle r="43" stroke="#223045" stroke-width="4"/>
+                <circle r="39" stroke="#e8b879"/>
+              </g>
+              <circle r="29" fill="#0b1f31" stroke="url(#oge-rim)" stroke-width="5"/>
+              <circle r="26" fill="none" stroke="#f9be7c" stroke-width="1.6"/>
+              <use href="#oge-spoke"/><use href="#oge-spoke" transform="rotate(72)"/><use href="#oge-spoke" transform="rotate(144)"/>
+              <use href="#oge-spoke" transform="rotate(216)"/><use href="#oge-spoke" transform="rotate(288)"/>
+              <circle r="9" fill="none" stroke="url(#oge-rim)" stroke-width="2"/><circle r="4" fill="url(#oge-globe)"/>
+            </g>
           </g>
-          <g transform="translate(404 109)" stroke-linejoin="round">
-            <path d="M-61 -3L-5 -34L65 -7L12 29Z" fill="#d5b489" stroke="#f6dcc1"/>
-            <path d="M-61 -3L12 29L65 -7V2L12 38L-61 6Z" fill="#735744"/>
-            <path d="M-58 -5L-31 -20L5 -6L-22 11Z" fill="#9cb9ab"/>
-            <path d="M-29 -21L-5 -34L31 -19L8 -7Z" fill="#c48965"/>
-            <path d="M-59 -4V-19L-5 -49L64 -21V-7L-5 -34Z" fill="#dce0c8"/>
-            <path d="M-40 -27L-23 -36M13 -40L35 -32" stroke="#76a9b0" stroke-width="5"/>
-            <path d="M-31 -20L29 6M-21 11L35 -23" fill="none" stroke="#f5e8ce" stroke-width="4"/>
-            <path d="M19 -1L35 -10L49 -5L33 5Z" fill="#5a937d" stroke="#b2c8ab"/>
-            <path d="M-15 -23L-3 -30L14 -24L2 -17Z" fill="#eedbc1"/>
+          <g transform="translate(256 72)">
+            <path d="M-63 9L22 37L63 -9V1L22 47L-63 19Z" fill="#284151" stroke="#ffc384" stroke-width="1.5"/>
+            <g transform="matrix(.85 .28 -.5 .575 0 0)">
+              <rect x="-50" y="-40" width="100" height="80" fill="#e5ba83"/>
+              <path d="M-50 0H0V40H-50Z" fill="#8ab9be"/>
+              <path d="M0 -40H50V0H0Z" fill="#ebd7b2"/>
+              <path d="M-50 38V-40H50V38M0 -40V-11M0 11V38M-50 0H-18M18 0H50" stroke="#9b8362" stroke-width="5" fill="none"/>
+              <path d="M-40 -33H-13V-5H-40ZM5 -36H46V-25H5Z" fill="#bc946a"/>
+              <rect x="-41" y="-34" width="24" height="26" rx="2" fill="#ba613e" stroke="#ffe6bd" stroke-width="2"/>
+              <path d="M-40 -31H-30M-28 -31H-18M5 -34H43" stroke="#fff4e5" stroke-width="6"/>
+              <path d="M30 -34H39" stroke="#2d4a5a" stroke-width="5"/>
+              <rect x="16" y="-22" width="19" height="12" rx="2" fill="#fff9dd" stroke="#be8564"/>
+              <rect x="-40" y="7" width="14" height="24" rx="4" fill="#61cde3" stroke="#f5ffff" stroke-width="4"/>
+              <rect x="12" y="21" width="29" height="12" rx="3" fill="#14716d" stroke="#438b79" stroke-width="3"/>
+              <path d="M14 24H25M28 24H39" stroke="#87ddbf" stroke-width="4"/>
+              <rect x="16" y="6" width="20" height="11" rx="2" fill="#fcf1ce" stroke="#c9794a" stroke-width="2"/>
+              <path d="M-50 39V-40H50V39M0 -40V-11M0 11V39M-50 0H-18M18 0H50" transform="translate(-2 -3)" stroke="#d0c0a1" stroke-width="6" fill="none"/>
+              <path d="M-50 39V-40H50V39M0 -40V-11M0 11V39M-50 0H-18M18 0H50" transform="translate(-4 -6)" stroke="#fff8e5" stroke-width="5" fill="none"/>
+              <path d="M-43 -44H-31M-29 -44H-16M6 -44H17M19 -44H32" stroke="#58b4da" stroke-width="5"/>
+              <path d="M-51 37H49" stroke="#d7eee4" stroke-width="4"/>
+            </g>
           </g>
-          <g transform="translate(172 68)">
-            <g fill="#203e37" stroke="#527d6f"><rect width="49" height="60" rx="3"/><rect x="57" width="49" height="60" rx="3"/></g>
-            <path d="M4 16H45M4 44H45M12 5V55M36 5V55M61 16H102M61 44H102M69 5V55M93 5V55" fill="none" stroke="#4a7366" stroke-width=".65"/>
-            <path d="M4 30H45M24.5 5V55M61 30H102M81.5 5V55" fill="none" stroke="#a2c5b5" stroke-width=".9"/>
-            <path d="M6 10Q24.5 87 43 10" fill="none" stroke="#8ce3bc" stroke-width="3" stroke-linecap="round"/>
-            <path d="M63 50Q81.5 -27 100 50" fill="none" stroke="#f6b77c" stroke-width="3" stroke-linecap="round"/>
+          <g transform="translate(86 171) rotate(4)">
+            <use href="#oge-grid" x="-30"/><use href="#oge-grid" x="30"/>
+            <g fill="none" stroke-linecap="round" stroke-width="3.5">
+              <path d="M-52 -26Q-30 56 -8 -26" stroke="#65ffda"/>
+              <path d="M8 26Q30 -56 52 26" stroke="#ffc059"/>
+            </g>
+            <g fill="#fffef0"><circle cx="-30" cy="15" r="3"/><circle cx="30" cy="-15" r="3"/></g>
           </g>
-          <g transform="translate(145 257)" stroke-linejoin="round">
-            <circle r="45" fill="none" stroke="#85dcb7" stroke-width="3"/>
-            <path d="M0 -45L-36 27H36Z" fill="#406a5c" fill-opacity=".7" stroke="#f4e1c2" stroke-width="3"/>
-            <path d="M-36 27H36" stroke="#f1b675" stroke-width="3"/>
-            <g fill="#ffcb87"><circle cy="-45" r="3.5"/><circle cx="-36" cy="27" r="3.5"/><circle cx="36" cy="27" r="3.5"/></g>
+          <g transform="translate(142 337) rotate(9)">
+            <circle r="52" fill="#05334b" stroke="#85f3dc" stroke-width="3.5"/>
+            <path d="M0 -52V26M0 15H11V26" stroke="#81fee0" stroke-width="2.5" fill="none"/>
+            <path d="M0 -52L-45.033 26H45.033Z" fill="none" stroke="url(#oge-ivory)" stroke-width="4" stroke-linejoin="round"/>
+            <g fill="url(#oge-globe)"><circle cy="-52" r="5"/><circle cx="-45.033" cy="26" r="5"/><circle cx="45.033" cy="26" r="5"/></g>
           </g>
-          <g transform="translate(295 365)" stroke-linejoin="round">
-            <path d="M-36 -18L6 -8L6 35L-36 22Z" fill="#dfcfb1" stroke="#f0e2c8" stroke-width="2"/>
-            <path d="M6 -8L36 -29V13L6 35Z" fill="#b4a181" stroke="#dac6a5" stroke-width="2"/>
-            <path d="M-36 -18L-7 -39L36 -29L6 -8Z" fill="url(#oge-static-ivory)" stroke="#fff1d9" stroke-width="2"/>
-            <g fill="#31584d"><ellipse cx="-12" cy="-28" rx="4" ry="2.6"/><ellipse cx="13" cy="-19" rx="4" ry="2.6"/><circle cx="-15" cy="9" r="4.5"/><ellipse cx="15" cy="-4" rx="3" ry="4"/><ellipse cx="22" cy="4" rx="3" ry="4"/><ellipse cx="29" cy="13" rx="3" ry="4"/></g>
+          <g transform="translate(349 343) rotate(11)" stroke="#fcf4dc" stroke-width="2" stroke-linejoin="round">
+            <path d="M-45 -28L5 -14V40L-42 26Q-45 25 -45 22Z" fill="url(#oge-ivory)"/>
+            <path d="M5 -14L44 -41V10Q44 14 41 16L5 40Z" fill="#c2b89f"/>
+            <path d="M-45 -28L-9 -53Q-6 -55 -3 -54L44 -41L5 -14Z" fill="#fff6dd"/>
+            <g fill="#153752" stroke="none">
+              <ellipse cx="-21" cy="-33" rx="5" ry="3"/><ellipse cx="20" cy="-35" rx="5" ry="3"/>
+              <ellipse cx="-20" cy="6" rx="6" ry="6.5" fill="#d76438"/>
+              <ellipse cx="15" cy="21" rx="3.5" ry="5"/><ellipse cx="24.5" cy="0" rx="3.5" ry="5"/><ellipse cx="34" cy="-21" rx="3.5" ry="5"/>
+            </g>
           </g>
         </svg>
         <canvas id="oge-model-canvas" hidden role="img" aria-label="ОГЭ: 25 наклонённых орбит с моделями типов задач"></canvas>
