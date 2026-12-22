@@ -342,10 +342,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "fd568071b500710aa34a953251a8ec2eebfde6df95d2faa469d7e81bd8905ab3",
-      "afterSha256": "1b3e7a5a7cbd1cf0f8361366ac80f7ae96262cff7f5e68a4e2eff2bc3685b8f8",
+      "beforeSha256": "7b40ba11762f3335e19692d8359c1a7919d41b1a456addf462859949e67e3890",
+      "afterSha256": "0b8443aadd4e1cfd08de4d97d3636d7bede07e2102c60a90358e970841469c01",
       "placement": "before-head-close",
-      "sourceSha": "d41d77ec019bda6dc62f537731155aa1bda4415d"
+      "sourceSha": "1a9d55988097285310a2f700b237952582c0112e"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -353,10 +353,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "dedfce173bc48f2dbff6f1038825edcc649c7306c026964e373364cedcd28e3d",
-      "afterSha256": "c2cffb5e2b6684d80382438121d8bdbe4f1a865ebf6f4532bd9d0c4047080707",
+      "beforeSha256": "fc87488196a6e5950162e56873aec65cc163a43ee5477d118c7e5726b02a9725",
+      "afterSha256": "9af25e2e26004855908eb4cf1efe32482405f703ff9d75572aa6d85b46259563",
       "placement": "before-head-close",
-      "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
+      "sourceSha": "088a29b9aaabf6b0830b7d9616780b5920824078"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -9577,6 +9577,38 @@
       },
       "reason": "Open verified book sections and exact tasks without replacing later school-workshop state and board fixes.",
       "bindingScope": "Only the current school/index.html source. Shared navigator files, global base and all later publication records remain unchanged."
+    },
+    {
+      "previousSourceSha": "d41d77ec019bda6dc62f537731155aa1bda4415d",
+      "sourceBaseSha": "1a9d55988097285310a2f700b237952582c0112e",
+      "task": "docs/tasks/EGE15_RATIONALIZATION_RULES_20261222.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "fd568071b500710aa34a953251a8ec2eebfde6df95d2faa469d7e81bd8905ab3",
+        "afterSha256": "1b3e7a5a7cbd1cf0f8361366ac80f7ae96262cff7f5e68a4e2eff2bc3685b8f8",
+        "placement": "before-head-close",
+        "sourceSha": "d41d77ec019bda6dc62f537731155aa1bda4415d"
+      },
+      "reason": "Publish the step-by-step rationalization trainer for FIPI 15, keeping the existing navigator includes.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b",
+      "sourceBaseSha": "088a29b9aaabf6b0830b7d9616780b5920824078",
+      "task": "docs/tasks/EGE15_RATIONALIZATION_RULES_20261222.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "dedfce173bc48f2dbff6f1038825edcc649c7306c026964e373364cedcd28e3d",
+        "afterSha256": "c2cffb5e2b6684d80382438121d8bdbe4f1a865ebf6f4532bd9d0c4047080707",
+        "placement": "before-head-close",
+        "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
+      },
+      "reason": "Publish the step-by-step rationalization trainer for FIPI 15, keeping the existing navigator includes.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     }
   ],
   "coverageUpdates": [

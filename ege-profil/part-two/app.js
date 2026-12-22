@@ -511,6 +511,13 @@ function exam(number){
   }
   main.querySelector('.stats').after(nav);
  }
+ if(entryFor(number)?.number===15&&root.location.protocol!=='file:'){
+  const actions=document.createElement('div');
+  actions.className='actions';
+  actions.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-block:16px;';
+  actions.innerHTML='<a class="button" href="/ege-profil/trainers/racionalizaciya-18.html">Рационализация · выведи 18 правил по шагам</a><a class="button quiet" href="/ege-profil/trainers/racionalizaciya-68.html#task-21">Практика · 68 задач</a>';
+  main.querySelector('.stats').after(actions);
+ }
  if(number===19&&catalog&&root.self===root.top)main.querySelector('.stats').insertAdjacentHTML('afterend',parameterGraphRoutes());
  if(number===19&&root.self===root.top&&root.location.protocol!=='file:'){
   const lab='/ege-profil/trainers/parameters-18/workshop.html';
