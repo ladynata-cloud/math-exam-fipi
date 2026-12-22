@@ -326,10 +326,10 @@ const lessons=[
  result:'За девятую секунду — 88 м. За все девять — 432 м.',
  rule:'Когда дано первое значение, до девятого остаётся восемь переходов. Для всего пути сложи расстояния за каждую секунду.',
  steps:[
-  pick('Что значит «за девятую секунду»?',['Сумму за девять секунд','Путь от конца восьмой до конца девятой секунды','На сколько метров увеличился путь за секунду'],1,
+  pick('Что значит найти путь за девятую секунду?',['Сложить расстояния за все девять секунд','Найти путь от конца восьмой до конца девятой секунды','Вычислить разность путей за девятую и восьмую секунды'],1,
    'Прочитай отдельно слова «за девятую секунду». Сколько промежутков по одной секунде они обозначают?',
    'Первый вопрос относится к одной секунде. Второй — ко всему полёту за девять секунд.',
-   ['Сумма нужна для второго ответа. Сначала выбери один промежуток.',null,'Прирост 10 м уже известен. Спрашивают, сколько метров пройдено за одну определённую секунду.']),
+   ['Сумма нужна для второго ответа. Сначала выбери один промежуток.',null,'Разность уже известна — 10 м. Нужно найти расстояние, пройденное за одну определённую секунду.']),
   num('Сколько прибавлений по 10 м от первой до девятой секунды?',8,'',
    'От первой секунды до второй один переход. Посчитай переходы от первой до девятой.',
    'От 1-й до 9-й секунды ровно 9 − 1 = 8 переходов.',
@@ -787,7 +787,11 @@ function picture(s){
 const $=id=>document.getElementById(id);
 const key='mathexam.oge14.shagi.v1';
 const blank=()=>({s:0,wrong:[],help:[],shown:[],tries:0,draft:[]});
-const fresh=()=>({mode:0,loc:[0,0],rows:[0,1].map(()=>lessons.map(blank))});
+// IDs also select the diagram and the saved row. Only their display order changes.
+const order=[1,2,3,4,5,6,7,8,9,0];
+const taskNumber=id=>order.indexOf(id)+1;
+const nextId=(id,offset=1)=>order[(order.indexOf(id)+offset)%order.length];
+const fresh=()=>({orderVersion:2,mode:0,loc:[order[0],order[0]],rows:[0,1].map(()=>lessons.map(blank))});
 let data=fresh(),canSave=true;
 function valid(z){
  const validIndex=i=>Number.isInteger(i)&&i>=0&&i<lessons.length;
@@ -797,6 +801,23 @@ function valid(z){
    Array.isArray(v.draft)&&v.draft.every(t=>typeof t==='string'&&t.length<=18)));
 }
 try{const saved=JSON.parse(localStorage.getItem(key));if(valid(saved))data=saved;}catch{}
+// On the first visit after the reorder, leave the former opening exercise
+// for the end. Keep every answer, draft and hint under its original ID.
+if(!data.orderVersion){
+ const previousId=data.loc[data.mode];
+ data.loc=data.loc.map((id,m)=>id!==0?id:
+   order.find(i=>data.rows[m][i].s<(m?1:lessons[i].steps.length))??order[0]);
+ data.orderVersion=2;
+ if(data.loc[data.mode]!==previousId){
+  // Do not restore the scroll position of a different exercise on reload.
+  const restore=history.scrollRestoration;
+  history.scrollRestoration='manual';
+  window.addEventListener('pageshow',()=>requestAnimationFrame(()=>{
+   window.scrollTo(0,0);
+   history.scrollRestoration=restore;
+  }),{once:true});
+ }
+}
 let mode=data.mode,idx=data.loc[mode];
 const record=()=>data.rows[mode][idx];
 const count=(i=idx,m=mode)=>m?1:lessons[i].steps.length;
@@ -818,9 +839,9 @@ function save(){
  try{localStorage.setItem(key,JSON.stringify(data));}catch{if(canSave){canSave=false;storageNote();}}
 }
 function toc(){
- return `<nav class="toc" aria-label="Перейти к задаче">${lessons.map((l,i)=>{
-   let state=status(i);
-   return `<button class="${state}" data-go="${i}" aria-current="${idx===i}" aria-label="${i+1}. ${l.title}${complete(i)?', решено':''}"><b>${state==='done'?icon('check',17):state==='seen'?icon('bulb',16):i+1}</b>${i===9?'Наклейки ★':l.title}</button>`;
+ return `<nav class="toc" aria-label="Перейти к задаче">${order.map(i=>{
+   const l=lessons[i],state=status(i);
+   return `<button class="${state}" data-go="${i}" aria-current="${idx===i}" aria-label="${taskNumber(i)}. ${l.title}${complete(i)?', решено':''}"><b>${state==='done'?icon('check',17):state==='seen'?icon('bulb',16):taskNumber(i)}</b>${i===9?'Наклейки ★':l.title}</button>`;
  }).join('')}</nav>`;
 }
 function nav(){
@@ -828,7 +849,7 @@ function nav(){
  $('side').innerHTML=`<div class="row"><b>${mode?'Самопроверка':'Задачи'}</b><span>${total()} из 10</span></div><div class="track"><i style="width:${total()*10}%"></i></div>`+toc();
  $('jump').innerHTML=`<span class="flex">${icon('menu',18)}Список задач</span><span class="flex">Решено ${total()} из 10 ${icon('down',16)}</span>`;
  $('bottom').innerHTML=`<button class="light" data-act="again">${icon('again',17)}Заново</button>`+
- (complete()?'':`<button class="light" data-go="${(idx+1)%10}">К другой задаче ${icon('right',17)}</button>`);
+ (complete()?'':`<button class="light" data-go="${nextId(idx)}">К другой задаче ${icon('right',17)}</button>`);
 }
 function solutionLog(n){
  return lessons[idx].steps.slice(0,n).map((x,i)=>`<div class="mini"><b>${i+1}</b><span>${x.why}</span></div>`).join('');
@@ -847,7 +868,7 @@ function render(scroll=false,stepChange=false){
  const dots=seq(n,i=>`<i class="${i<s?'filled':i===s?'active':''}"></i>`);
  const last=!mode&&s>0&&!done?`<div class="previous pop" role="status">${icon('check',18)}<span>${l.steps[s-1].why}</span></div>`:'';
  const exp=!mode&&s>0?`<details><summary>Шаги решения (${s})</summary>${solutionLog(s)}</details>`:'';
- const header=`<div class="row"><div class="tag">${mode?'Новый вариант':'Задача'} ${idx+1} из 10${idx===9?' ★':''}</div><span class="caption">${mode?'Без подсказок':idx!==0?'':done?'Готово':s<3?'Проверяем а)':'Проверяем б)'}</span></div>
+ const header=`<div class="row"><div class="tag">${mode?'Новый вариант':'Задача'} ${taskNumber(idx)} из 10${idx===9?' ★':''}</div><span class="caption">${mode?'Без подсказок':idx!==0?'':done?'Готово':s<3?'Проверяем а)':'Проверяем б)'}</span></div>
  <h2 id="title" tabindex="-1">${l.title}</h2>
  <p class="prompt">${done&&idx===0?'Обе записи исправлены. Сверь свои вычисления.':mode?l.test.q:l.prompt}</p>
  ${mode&&idx!==0?'':`<div class="figure" id="figure">${mode?twoRecords(s,true):picture(s)}</div>`}`;
@@ -857,7 +878,7 @@ function render(scroll=false,stepChange=false){
   const result=mode?l.test.fields.map(([label,a])=>`<span>${label} — <b>${fmt(a)}</b></span>`).join('<br>'):l.result;
   body=`<section class="success pop" role="status" tabindex="-1" id="success"><div class="tag">${icon('check')}${firstTry(idx,mode)?'Верно с первой попытки':assisted(r)?'Решено с помощью':'Верно после исправления'}</div>
    <strong>${result}</strong><p>${mode?l.test.why:l.rule}</p></section>${exp}
-   <div class="flex endbuttons">${next===null?`<button class="btn" data-act="results">Итоги ${icon('stats')}</button>`:`<button class="btn" data-go="${next}">${next===idx+1?'Следующая задача':'К задаче '+(next+1)} ${icon('right')}</button>`}
+   <div class="flex endbuttons">${next===null?`<button class="btn" data-act="results">Итоги ${icon('stats')}</button>`:`<button class="btn" data-go="${next}">${taskNumber(next)===taskNumber(idx)+1?'Следующая задача':'К задаче '+taskNumber(next)} ${icon('right')}</button>`}
    <button class="btn secondary" data-act="switch">${mode?'Разобрать способ':complete(idx,1)?'К самопроверке':'Решить похожую'}</button></div>`;
  }else{
   body=last+`<div class="stepheader row"><span class="tag">${mode?'Твой ответ':`Шаг ${s+1} из ${n}`}</span><span class="stepdots" aria-hidden="true">${mode?'':dots}</span></div>
@@ -896,7 +917,7 @@ function render(scroll=false,stepChange=false){
  }
 }
 function seqNext(){
- for(let i=1;i<=10;i++){const j=(idx+i)%10;if(!complete(j))return j;}
+ for(let i=1;i<=order.length;i++){const j=nextId(idx,i);if(!complete(j))return j;}
  return null;
 }
 const inputs=()=>Array.from(document.querySelectorAll('#answer input'));
@@ -992,10 +1013,10 @@ function desc(i,m=mode){
 }
 const perfect=m=>lessons.filter((_,i)=>firstTry(i,m)).length;
 function report(){
- const review=lessons.map((_,i)=>i).filter(i=>data.rows[mode][i].wrong.length||assisted(data.rows[mode][i]));
+ const review=order.filter(i=>data.rows[mode][i].wrong.length||assisted(data.rows[mode][i]));
  const content=`<div class="totals"><strong>${mode?'Самопроверка':'По шагам'}</strong><br>Решено <b>${total()} из 10</b> · Сразу верно <b>${perfect(mode)}</b></div>
-  <p>${review.length?'Стоит повторить № '+review.map(i=>i+1).join(', ')+'.':total()===10?'Все десять задач решены с первой попытки.':'Выбери задачу, чтобы продолжить.'}</p>
-  ${lessons.map((l,i)=>`<button class="scorecard ${status(i)}" data-go="${i}"><span>${i+1}. ${l.title}</span><small>${desc(i)}</small></button>`).join('')}
+  <p>${review.length?'Стоит повторить № '+review.map(taskNumber).join(', ')+'.':total()===10?'Все десять задач решены с первой попытки.':'Выбери задачу, чтобы продолжить.'}</p>
+  ${order.map(i=>`<button class="scorecard ${status(i)}" data-go="${i}"><span>${taskNumber(i)}. ${lessons[i].title}</span><small>${desc(i)}</small></button>`).join('')}
   <p class="caption">Оба варианта сохраняются отдельно. Кнопка ниже скопирует текст результатов. Ты можешь отправить его учителю.</p>
   <div class="row actions"><button class="btn" data-act="copy">${icon('copy',17)}Скопировать итог</button><button class="light" data-act="all">Начать заново</button></div><div id="copied" role="status"></div>`;
  dialog('Результаты',content);
@@ -1004,9 +1025,9 @@ async function copy(){
  const lines=['MathExam · ОГЭ № 14 · Последовательности'];
  for(const m of [0,1]){
   lines.push((m?'Самопроверка':'По шагам')+` — ${total(m)}/10, сразу верно ${perfect(m)}/10.`);
-  lessons.forEach((l,i)=>{
-   const v=data.rows[m][i];if(!touched(v))return;
-   let line=`${i+1}. ${l.title} — ${desc(i,m).toLowerCase()}.`;
+  order.forEach(i=>{
+   const l=lessons[i],v=data.rows[m][i];if(!touched(v))return;
+   let line=`${taskNumber(i)}. ${l.title} — ${desc(i,m).toLowerCase()}.`;
    if(!m)for(const [label,list] of [['Ошибки',v.wrong],['Подсказки',v.help],['Разбор',v.shown]])if(list.length)line+=` ${label} на шагах ${list.map(s=>s+1).join(', ')}.`;
    lines.push(line);
    if(!m&&v.wrong.length)for(const s of v.wrong)lines.push('  • '+l.steps[s].q);
@@ -1017,7 +1038,7 @@ async function copy(){
  catch{const el=document.createElement('textarea');el.readOnly=true;el.style.width='100%';el.rows=6;el.value=t;out.textContent='Выдели текст и скопируй его вручную.';out.append(el);el.select();}
 }
 function confirmAgain(all){
- const target=all?'все десять задач':'задачу № '+(idx+1);
+ const target=all?'все десять задач':'задачу № '+taskNumber(idx);
  dialog('Решить заново?',`<p>В режиме «${mode?'Самопроверка':'По шагам'}» будут сброшены результаты за ${target}. В другом режиме всё сохранится.</p>
  <div class="row"><button class="btn secondary" data-act="close">Отмена</button><button class="btn" data-act="${all?'clearMode':'clearOne'}">Начать заново</button></div>`);
 }
@@ -1059,7 +1080,7 @@ document.addEventListener('click',e=>{
  case 'all':return confirmAgain(true);
  case 'again':return confirmAgain(false);
  case 'clearOne':data.rows[mode][idx]=blank();return go(idx);
- case 'clearMode':data.rows[mode]=lessons.map(blank);return go(0);
+ case 'clearMode':data.rows[mode]=lessons.map(blank);return go(order[0]);
  }
 });
 $('results').insertAdjacentHTML('afterbegin',icon('stats',20));
