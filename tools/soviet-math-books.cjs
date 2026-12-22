@@ -6,24 +6,41 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '../soviet-math/courses');
 const base = '/soviet-math/courses/';
 const series = 'Математика по советским учебникам';
-const data = {};
-for (const script of ['arithmetic','algebra','geometry','skanavi-1','skanavi-2','skanavi-3','checks']) {
+const data = {titles:{}};
+const subjects = ['arithmetic','algebra','geometry','skanavi'];
+for (const script of ['arithmetic','algebra','geometry','skanavi-1','skanavi-2','skanavi-3','checks',
+                      ...subjects.map(id=>id+'-more')]) {
   const file = path.join(root, script + '.js');
   vm.runInNewContext(fs.readFileSync(file, 'utf8'), {window:{sovietPaths:data}}, {filename:file});
+}
+// Keep published exercise ids and answers unchanged. Reading assignments
+// refer to the numbered pages of the books, not the leaves of the scans.
+const {labs,draw} = require('../soviet-math/courses/explore.js');
+const starters = require('../soviet-math/courses/placement.json');
+const reading = require('../soviet-math/courses/reading.json');
+for (const subject of subjects.slice(0,3)) for (const lesson of data[subject].slice(0,18)) {
+  const entry=reading[subject][lesson.id];
+  if (!entry?.bookTask) throw Error('Reading assignment missing for '+subject+'/'+lesson.id);
+  lesson.bookTask=entry.bookTask;
+  lesson.bookSteps=entry.bookSteps;
+  if(entry.number) {
+    const part=entry.part?'Часть '+entry.part+', ':'';
+    lesson.source+=' · '+part+'№ '+entry.number+', с. '+entry.page;
+  }
 }
 const editions = {
   arithmetic: {
     label:'Арифметика', author:'Н. А. Принцев, М. И. Ягодовский', year:'1966', level:'5–6 классы',
     book:'«Арифметика». Учебник для 5–6 классов средней школы. М., Просвещение, 1966.',
-    topic:'От разрядов и делимости до дробей, пропорций и процентов.',
+    topic:'Счёт, дроби и проценты. Практикум по измерениям и задачам в несколько действий.',
     guide:'Начни здесь, если трудно считать без калькулятора. Сначала восстанови смысл действий, затем учись выбирать целое и сравнивать величины.',
     links:[['Оглавление','https://sheba.spb.ru/shkola/arifmetika-56-1966.htm']],
     before:['/soviet-math/#bonds','Счёт с самого начала'], next:'algebra'
   },
   algebra: {
-    label:'Алгебра', author:'А. П. Киселёв', year:'1938', level:'7–9 классы',
+    label:'Алгебра', author:'А. П. Киселёв', year:'1938', level:'7–10 классы',
     book:'«Алгебра». Части I и II. В 1938 году учебник утвердили в редакции А. Н. Барсукова. Пункты и страницы даны по переизданию 2006 года.',
-    topic:'От буквенных выражений до систем и квадратных уравнений.',
+    topic:'От буквенных выражений до уравнений с параметром, прогрессий и логарифмов.',
     guide:'Попробуй записать условие с помощью букв. На каждом шаге проверяй, для каких чисел допустимо преобразование. Системы и уравнения можно повторять отдельно.',
     links:[['Часть I','https://sheba.spb.ru/shkola/algebra-kiselev1938-2006-1.htm'],['Часть II','https://sheba.spb.ru/shkola/algebra-kiselev1938-2006-2.htm']],
     before:['../arithmetic/#fraction-division','Деление дробей'], next:'geometry'
@@ -31,7 +48,7 @@ const editions = {
   geometry: {
     label:'Геометрия', author:'А. П. Киселёв', year:'1980', level:'7–11 классы',
     book:'«Элементарная геометрия». Планиметрия и стереометрия. Книга для учителя. М., Просвещение, 1980.',
-    topic:'От углов и доказательств на плоскости до объёмов тел.',
+    topic:'Планиметрия и стереометрия. От первых доказательств до сечений и объёмов.',
     guide:'Этот курс можно проходить параллельно с алгеброй. Перенеси рисунок в тетрадь и отметь, что дано. Каждую новую связь обоснуй свойством или теоремой.',
     links:[['Сведения об издании','https://sheba.spb.ru/shkola/geometr-12-1980.htm']],
     before:['../arithmetic/#proportion','Пропорции'], next:'skanavi'
@@ -39,7 +56,7 @@ const editions = {
   skanavi: {
     label:'Задачи Сканави', author:'Под ред. М. И. Сканави', year:'1978', level:'10–11 классы',
     book:'«Сборник конкурсных задач по математике для поступающих во втузы». 3-е изд., доп. М., Высшая школа, 1978.',
-    topic:'18 номеров из 16 глав. От вычислений до экзаменационных задач.',
+    topic:'36 номеров из 16 глав. В практикуме — задачи групп Б и В с пошаговым разбором.',
     guide:'Открой указанный номер и попробуй решить его в тетради. Сверь ход мысли с подсказкой к книге. Затем проверь метод на новых условиях. Для старших тем понадобятся основы тригонометрии и функций.',
     links:[['Карточка издания','https://archive.org/details/collection-of-competitive-mathematics-problems-for-applicants-to-technical-highe']],
     before:['../algebra/#quadratic','Квадратные уравнения'], next:'arithmetic'
@@ -52,6 +69,7 @@ const directions = {
   geometry:['Углы и признаки равенства','Подобие, площади и окружность','Объёмы и сечения'],
   skanavi:['Преобразования и модели','Уравнения, неравенства и функции','Задачи на плоскости и в пространстве']
 };
+for(const id of ids) directions[id].push(...data.titles[id]);
 const prerequisites = {
   'geometry/similarity':['arithmetic','ratio'], 'geometry/pythagoras':['algebra','roots'],
   'geometry/areas':['arithmetic','fraction-product'], 'geometry/space':['geometry','pythagoras'],
@@ -63,7 +81,26 @@ const prerequisites = {
   'skanavi/inequalities':['algebra','inequalities'], 'skanavi/analysis':['algebra','linear'],
   'skanavi/plane':['geometry','similarity'], 'skanavi/polygons':['geometry','areas'],
   'skanavi/solid':['geometry','prism'], 'skanavi/section':['geometry','space'],
-  'skanavi/trig-geometry':['geometry','triangle'], 'skanavi/vectors':['geometry','pythagoras']
+  'skanavi/trig-geometry':['geometry','triangle'], 'skanavi/vectors':['geometry','pythagoras'],
+  'skanavi/nested-roots':['algebra','roots'], 'skanavi/trig-pair':['algebra','cubes'],
+  'skanavi/gp-middle':['algebra','geometric-sequence'], 'skanavi/digit-reversal':['arithmetic','digits'],
+  'skanavi/marked-choice':['algebra','counting'], 'skanavi/exchange-mixtures':['skanavi','mixture'],
+  'skanavi/quartic-center':['algebra','biquadratic'], 'skanavi/inverse-powers':['algebra','exponential'],
+  'skanavi/reciprocal-bound':['skanavi','inequalities'], 'skanavi/simultaneous':['skanavi','reciprocal-bound'],
+  'skanavi/vieta-range':['algebra','vieta'], 'skanavi/modulus-denominator':['algebra','quadratic-inequalities'],
+  'skanavi/outer-tangent':['geometry','tangents'], 'skanavi/double-angle':['skanavi','trig-geometry'],
+  'skanavi/trapezoid-radius':['geometry','cyclic'], 'skanavi/pyramid-areas':['geometry','pyramid'],
+  'skanavi/volume-from-perimeters':['geometry','frustum'], 'skanavi/turned-cubes':['geometry','prism'],
+  'algebra/rational-division':['algebra','fractions'], 'algebra/three-unknowns':['algebra','systems'],
+  'algebra/radical-equations':['algebra','roots'], 'algebra/quadratic-inequalities':['algebra','vertex'],
+  'algebra/exponential':['algebra','fractional-powers'], 'algebra/logarithms':['algebra','exponential'],
+  'arithmetic/mixture':['arithmetic','percent'], 'arithmetic/tank':['arithmetic','fraction-division'],
+  'algebra/conjugates':['algebra','factors'], 'algebra/vieta':['algebra','quadratic'],
+  'algebra/vertex':['algebra','linear'], 'algebra/biquadratic':['algebra','quadratic'],
+  'geometry/centroid':['geometry','midline'], 'geometry/altitude':['geometry','similarity'],
+  'geometry/sector':['arithmetic','sectors'], 'geometry/regular':['geometry','pythagoras'],
+  'geometry/frustum':['geometry','pyramid'], 'geometry/sphere-cut':['geometry','pythagoras'],
+  'arithmetic/finite-decimal':['arithmetic','prime-factors'], 'arithmetic/relative-error':['arithmetic','percent']
 };
 const number = n => String(n).padStart(2,'0');
 function escape(value) {
@@ -87,8 +124,9 @@ function page(id,title,description,body) {
 <meta property="og:site_name" content="MathExam">
 <meta property="og:locale" content="ru_RU">
 <meta name="theme-color" content="#fbf8ef">
-<link rel="stylesheet" href="${prefix}books.css">
-<script defer src="${prefix}practice.js"></script>
+<link rel="stylesheet" href="${prefix}books.css?v=2">
+<script defer src="${prefix}practice.js?v=2"></script>
+${id?`<script defer src="${prefix}explore.js?v=2"></script>`:''}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head><body data-course="${id}">
@@ -113,9 +151,52 @@ function cover(id,i) {
   ];
   return `<div class="cover ${id}" aria-hidden="true"><div><small>ТОМ ${['I','II','III','IV'][i]}</small><svg viewBox="0 0 120 108" stroke="currentColor" fill="none" stroke-width="1.7">${plates[i]}</svg><b>${editions[id].year}</b></div></div>`;
 }
+// Consecutive steps deliberately cross books. Each link works on its own,
+// including in a printed table of contents or without a browser session.
+const trails = [
+  ['Смеси и сплавы','Как найти массу порции, когда не даны проценты вещества?',
+    'arithmetic/percent','algebra/model','skanavi/mixture','skanavi/exchange-mixtures'],
+  ['Площади и объёмы','Почему при уменьшении длины вдвое объём уменьшается в восемь раз?',
+    'arithmetic/ratio','geometry/similarity','geometry/frustum','skanavi/volume-from-perimeters'],
+  ['От цифр к прогрессиям','Как узнать число, если известна разность с его перевёрнутой записью?',
+    'arithmetic/digits','algebra/arithmetic-sequence','algebra/geometric-sequence','skanavi/digit-reversal'],
+  ['Корни и модуль','В какой точке при извлечении корня изменится формула?',
+    'algebra/identities','algebra/roots','algebra/conjugates','skanavi/nested-roots'],
+  ['Вписанная окружность','Как через касательные восстановить длины и радиус?',
+    'geometry/pythagoras','geometry/inradius','geometry/tangents','skanavi/plane'],
+  ['Число способов','Как посчитать все команды, если у каждой должен быть капитан?',
+    'algebra/powers','algebra/counting','skanavi/combinations','skanavi/marked-choice']
+];
+function getLesson(id,key) {
+  const lesson=data[id]?.find(item=>item.id===key);
+  if (!lesson) throw Error('Missing linked lesson '+id+'/'+key);
+  return lesson;
+}
+function trailLinks(trail,current=''){
+  const [name,question,...route]=trail;
+  return `<details class="trail"><summary>${escape(name)}<span class="trail-count"></span></summary>
+<p>${escape(question)}</p><ol>${route.map((item,i)=>{
+    const [id,key]=item.split('/');
+    const lesson=getLesson(id,key);
+    const label=`<small>${i+1}. ${editions[id].label}</small>${escape(lesson.title)}`;
+    return `<li data-step="${id}.${key}">${current===item?`<span aria-current="step">${label}</span>`:
+      `<a href="${current?'../':''}${id}/#${key}">${label}</a>`}</li>`;
+  }).join('')}</ol></details>`;
+}
+function finder(){
+  return `<section class="info finder" hidden aria-labelledby="finder-title">
+<h2 id="finder-title">Поиск по четырём книгам</h2>
+<div class="find-tools"><label>Тема, страница или номер упражнения
+<input type="search" id="find-all" placeholder="Например, касательная, с. 85 или № 4.036"></label>
+<label>Учебник<select id="pick-book"><option value="">Все учебники</option>${ids.map(id=>
+    `<option value="${id}">${editions[id].label}</option>`).join('')}</select></label></div>
+<p role="status" id="find-count" hidden></p><div class="hits" hidden>
+${ids.map(id=>data[id].map(l=>`<a class="hit" data-volume="${id}" data-source="${escape(l.source)}" href="${id}/#${l.id}"><b>${editions[id].label} · ${escape(l.title)}</b><small>${escape(l.source)}</small></a>`).join('\n')).join('\n')}
+</div><button type="button" class="secondary" id="all-hits" hidden>Показать все совпадения</button></section>`;
+}
 function shelf() {
   return page('',series+' · четыре курса',
-    'Арифметика Принцева и Ягодовского, алгебра и геометрия Киселёва, сборник Сканави. 72 урока для 5–11 классов с примерами, задачами и проверочными работами.',
+    'Арифметика Принцева и Ягодовского, алгебра и геометрия Киселёва, сборник Сканави. 144 урока для 5–11 классов с примерами, задачами и проверочными работами.',
     `<section class="intro"><div><p class="kicker">Библиотека MathExam &nbsp; / &nbsp; 5–11 классы</p>
 <h1>Математика по советским учебникам</h1>
 <p>Начни с арифметики. Алгебру и геометрию можно изучать параллельно, а затем перейти к задачам Сканави.</p></div>
@@ -125,20 +206,30 @@ ${ids.map((id,i)=>{
     const e=editions[id];
     return `<a href="${id}/" class="volume" data-book="${id}">
 <div class="plate">${cover(id,i)}</div>
-<div class="caption"><p class="kicker">${e.level} · 18 уроков</p><h2>${e.label}</h2>
+<div class="caption"><p class="kicker">${e.level} · 36 уроков</p><h2>${e.label}</h2>
 <p class="author">${e.author}</p><p>${e.topic}</p>
 <span class="open">К оглавлению <span aria-hidden="true">→</span></span>
 <span class="tally" hidden></span></div></a>`;
   }).join('\n')}
 </section>
+${finder()}
+<section class="info" id="paths"><h2>От школьной темы к задаче Сканави</h2>
+<p>Выбери тему. В каждом маршруте четыре занятия. Можно начать с любого шага.</p>
+<div class="paths">${trails.map(route=>trailLinks(route)).join('\n')}</div></section>
+<section class="info" id="examples"><h2>Примеры, в которых можно менять данные</h2>
+<p>Выбери пример. Предскажи, что произойдёт при изменении одной величины, и проверь догадку с помощью ползунка или кнопок «−» и «+».</p>
+<div class="examples-grid">${ids.map(id=>`<div><h3>${editions[id].label}</h3>
+${data[id].filter(l=>labs[id+'/'+l.id]).map(l=>`<a href="${id}/#${l.id}">${escape(labs[id+'/'+l.id].title)}</a>`).join('\n')}
+</div>`).join('\n')}</div></section>
 <section class="info" id="offline"><h2>Для печати и занятий без интернета</h2>
-<p>В комплекте четыре интерактивных курса и три PDF. В книге занятий собраны 72 урока с решениями. В учебном плане можно отмечать пройденные темы. В отдельной тетради — 12 проверочных работ и ответы.</p>
-<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip" download>Скачать комплект · ZIP, 1,3 МБ</a><span>Распакуй архив и открой <b>index.html</b>.</span></div>
+<p>В архиве четыре интерактивных курса и десять PDF. Для начала открой «С чего начать». Чтобы найти решение по номеру, воспользуйся указателем «По страницам учебников». Книги занятий, планы и проверочные можно распечатать отдельно для каждой ступени. К интерактивным примерам есть листы с рисунками и полями для вычислений.</p>
+<p>Для 10–11 классов есть тетрадь «Шесть маршрутов к задачам Сканави». В каждой теме четыре коротких задания и одна большая задача. QR-коды ведут к урокам, а в конце тетради можно сверить решения.</p>
+<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=2" download>Скачать комплект · ZIP</a><span>Распакуй архив и открой <b>index.html</b>.</span></div>
 </section>
-<aside class="info"><h2>Как работать с книгой</h2>
+<section class="info"><h2>Как работать с книгой</h2>
 <p>В оглавлении каждого курса есть указатели на конкретное издание. Найди параграф или номер, прочитай задание и запиши решение в тетради. Объяснения и тренировочные задачи подготовлены для MathExam. Их можно проходить и без книги.</p>
-<p>В каждом курсе три части по шесть уроков. В конце каждой части — проверочная работа. Прогресс сохраняется в этом браузере.</p>
-<details><summary>Какие издания выбраны</summary><ol>${ids.map(id=>`<li><a href="${id}/">${editions[id].author}</a>. ${editions[id].book}</li>`).join('')}</ol></details></aside>`);
+<p>В каждом курсе две ступени по 18 уроков. Раздел «С чего начать» поможет выбрать тему. После каждых шести уроков — проверочная работа. Прогресс сохраняется в этом браузере.</p>
+<details><summary>Какие издания выбраны</summary><ol>${ids.map(id=>`<li><a href="${id}/">${editions[id].author}</a>. ${editions[id].book}</li>`).join('')}</ol></details></section>`);
 }
 function task(item,lesson,index,review) {
   const {q,a,hint,wrong,feedback,solution}=item;
@@ -152,19 +243,42 @@ function task(item,lesson,index,review) {
 <p id="q-${id}">${escape(q)}</p>
 <form hidden><label for="a-${id}">Ответ</label>
 <div class="input-row"><input id="a-${id}" type="text" maxlength="48" autocomplete="off" spellcheck="false" aria-describedby="q-${id} format-${lesson} f-${id}"><button class="button">Проверить</button></div></form>
-<p class="feedback" role="status" id="f-${id}"></p>
+<p class="feedback" role="status" tabindex="-1" id="f-${id}"></p>
 <p class="specific" hidden>${escape(feedback)}</p>
 <details class="hint"><summary>Подсказка</summary><p>${escape(hint)}</p></details>
 <details class="answer"><summary>Разбор решения</summary><p>${escape(solution)}</p></details>
 ${review?`<a class="repeat" href="#${item.retry}">Повторить тему →</a>`:''}
 </section>`;
 }
+function exampleModel(id,l){
+  const key=id+'/'+l.id;
+  const model=labs[key];
+  if(!model)return '';
+  const {value,image,note}=draw(model,model.at);
+  return `<details class="explore" open data-model="${key}">
+<summary>Исследуй пример · ${escape(model.title)}</summary>
+<div class="model-body">
+<div><p id="ask-${l.id}">${escape(model.prompt)}</p>
+<div class="model-controls" hidden>
+<div class="row"><label for="move-${l.id}">${escape(model.label)}</label><b class="model-value">${escape(value)}</b></div>
+<div class="model-track">
+<button type="button" class="one-less secondary" aria-label="На один шаг меньше">−</button>
+<input id="move-${l.id}" aria-describedby="ask-${l.id}" type="range" min="${model.min}" max="${model.max}" value="${model.at}" step="1">
+<button type="button" class="one-more secondary" aria-label="На один шаг больше">+</button>
+</div><button type="button" class="text-button model-reset">Вернуть начальное значение</button>
+</div></div>
+<div><div class="model-art">${image}</div>
+<p class="model-note" aria-live="polite" aria-atomic="true">${escape(note)}</p></div>
+<details class="model-reason"><summary>Проверить наблюдение</summary><p>${escape(model.why)}</p></details>
+</div></details>`;
+}
 function lessonPanel(id,l,i,panels) {
   const e = editions[id];
   const review = !!l.review;
   const next = panels[i+1], back=panels[i-1];
   const more = prerequisites[id+'/'+l.id];
-  const repeat = more && data[more[0]].find(item=>item.id===more[1]);
+  const repeat = more && getLesson(...more);
+  const related = trails.filter(t=>t.slice(2).includes(id+'/'+l.id));
   const before = more ? `<a href="../${more[0]}/#${repeat.id}">Вспомнить · ${repeat.title}</a>` : '';
   const source = review ? 'Авторская работа MathExam · '+l.unit : escape(l.source);
   return `<article class="lesson" id="${l.id}" aria-labelledby="heading-${l.id}">
@@ -175,14 +289,15 @@ ${review ? `<p>Реши три задачи в тетради. Подсказк�
 `<div class="study">
 <section class="concept">
 <p class="kicker">Главная мысль</p><p>${escape(l.theory)}</p>
-${l.bookTask?`<details class="book-task"><summary>Как подойти к задаче из книги</summary><p>${escape(l.bookTask)}</p></details>`:''}
+${l.bookTask?`<details class="book-task"><summary>${id==='skanavi'?'Подсказка к номеру в сборнике':'Задание по книге'}</summary><p>${escape(l.bookTask)}</p></details>${l.bookSteps?`<details class="book-task proof"><summary>${id==='geometry'?'Сверить рассуждение по книге':id==='skanavi'?'Сверить решение номера из сборника':'Сверить решение упражнения'}</summary><ol>${l.bookSteps.map(s=>`<li>${escape(s)}</li>`).join('')}</ol></details>`:''}`:''}
 ${l.diagram?`<figure>${l.diagram}<figcaption>К примеру · схема</figcaption></figure>`:''}
 </section>
 <section class="example"><p class="kicker">Пример с решением</p>
 <p><strong>${escape(l.example)}</strong></p>
 <ol>${l.steps.map(s=>`<li>${escape(s)}</li>`).join('')}</ol>
 <p class="why">${escape(l.why)}</p></section>
-</div>`}
+</div>
+${exampleModel(id,l)}`}
 <section class="practice" aria-label="Задачи">
 <div class="row"><h2>${review?'Проверочная работа':'Три задачи для тебя'}</h2><span class="score" aria-live="polite"></span></div>
 <p class="format" id="format-${l.id}" hidden>Введи число без единиц измерения. Можно записать дробь, например 3/4, или десятичное число 0,75.</p>
@@ -190,6 +305,7 @@ ${l.diagram?`<figure>${l.diagram}<figcaption>К примеру · схема</fi
 </section>
 ${review?`<section class="reason"><h3>Объясни в тетради</h3><p>${escape(l.argument[0])}</p>
 <details><summary>Сравнить рассуждения</summary><p>${escape(l.argument[1])}</p></details></section>`:''}
+${related.length?`<section class="related"><h3>Маршрут по книгам</h3>${related.map(t=>trailLinks(t,id+'/'+l.id)).join('')}</section>`:''}
 <div class="resources">${before}${l.drill?`<a href="/soviet-math/#${l.drill}">Дополнительный тренажёр и видео →</a>`:''}
 <button type="button" class="print" hidden>Распечатать занятие</button></div>
 <nav class="pager" aria-label="Соседние занятия">
@@ -198,42 +314,78 @@ ${next?`<a class="button" href="#${next.id}">${next.review?'К провероч�
 `<a class="button" href="../">К выбору книги →</a>`}</nav>
 </article>`;
 }
+function placement(id){
+  const tasks=starters[id];
+  if(tasks.length!==6)throw Error('Expected one starting question per unit in '+id);
+  const list=tasks.map(({lesson,q,a,hint,wrong,feedback,solution},i)=>{
+    const l=getLesson(id,lesson);
+    if(!data[id].slice(6*i,6*i+6).includes(l))throw Error('Check start lesson '+lesson);
+    return `<section class="try" data-answer="${escape(a)}" data-wrong="${escape(wrong)}"${i?' hidden':''}>
+<p class="kicker">Задача ${i+1} из 6 · ${escape(l.unit)}</p>
+<p class="prompt" id="start-q-${i}" tabindex="-1">${escape(q)}</p>
+<form><label for="start-a-${i}">Ответ без единиц измерения</label>
+<div class="input-row"><input type="text" id="start-a-${i}" aria-describedby="start-q-${i} start-result-${i}" maxlength="48" autocomplete="off" spellcheck="false">
+<button class="button">Проверить</button><button type="button" class="text-button omit">Пока не знаю</button></div></form>
+<p class="feedback" tabindex="-1" role="status" id="start-result-${i}"></p><p class="specific" hidden>${escape(feedback)}</p>
+<details class="tip"><summary>Подсказка</summary><p>${escape(hint)}</p></details>
+<div class="explain" hidden><p>${escape(solution)}</p><a href="#${lesson}">Урок ${data[id].indexOf(l)+1} · ${escape(l.title)}</a><small>${escape(l.source)}</small>
+<button type="button" class="secondary next">${i<5?'Следующая задача →':'Получить рекомендации →'}</button></div>
+</section>`;
+  });
+  return `<details class="placement" hidden>
+<summary>С чего начать <span>· 6 коротких задач</span></summary>
+<p class="meta">Проверь по одному навыку из каждой части. В конце появятся ссылки на уроки. Ответы не влияют на прогресс курса и хранятся только до перезагрузки страницы.</p>
+${list.join('\n')}
+<div class="advice" hidden><h2 tabindex="-1"></h2><p></p><ol></ol><a class="last-check" href="#check-6" hidden>К шестой проверочной работе →</a>
+<button type="button" class="text-button restart">Пройти ещё раз</button></div>
+</details>`;
+}
 function course(id) {
   const e=editions[id];
   const panels=[],units=[];
-  if(data[id].length!==18)throw Error(id+' needs 18 lessons');
-  for(let i=0;i<3;i++){
+  if(data[id].length!==36 || data.checks[id].length!==6 || data.arguments[id].length!==6)throw Error('Incomplete course '+id);
+  for(let i=0;i<6;i++){
     const group=data[id].slice(6*i,6*i+6).map((l,j)=>({...l,position:'Урок '+(6*i+j+1), num:number(6*i+j+1)}));
     const unit=group[0].unit;
-    if(group.some(l=>!l.source||!l.theory||!l.example||!l.why||l.tasks.length!==3||l.steps.length<2||l.unit!==unit))throw Error('Check unit '+unit);
+    if(group.some(l=>!l.source||!l.bookTask||l.bookSteps?.length!==3||!l.theory||!l.example||!l.why||l.tasks.length!==3||l.steps.length<2||l.unit!==unit))throw Error('Check unit '+unit);
     const test={id:'check-'+(i+1),review:true,unit,position:'Проверочная '+(i+1),title:directions[id][i],argument:data.arguments[id][i],tasks:data.checks[id][i]};
     if(test.tasks.some(t=>!group.find(l=>l.id===t.retry)))throw Error('Missing return link for '+unit);
     group.push(test);
     panels.push(...group);
     units.push(`<section class="unit">
 <p class="kicker">Часть ${i+1}</p><h2>${escape(unit)}</h2>
-${group.map(l=>`<a class="toc-link${l.review?' review':''}" href="#${l.id}"><span class="n">${l.num||'✎'}</span><span>${l.review?l.position:escape(l.title)}<small>${l.review?escape(l.title):escape(l.source)}</small></span></a>`).join('\n')}
+${group.map(l=>`<a data-source="${l.review?'':escape(l.source)}" class="toc-link${labs[id+'/'+l.id]?' with-model':''}${l.review?' review':''}" href="#${l.id}"><span class="n">${l.num||'✎'}</span><span>${l.review?l.position:escape(l.title)}<small>${l.review?escape(l.title):escape(l.source)}</small>${labs[id+'/'+l.id]?'<small class="model-mark">Интерактивный пример</small>':''}</span></a>`).join('\n')}
 </section>`);
   }
+  const stages=[['Базовый курс','Освой основные способы решения'],['Практикум','Примени знакомые способы в новых условиях']];
   const title = id==='skanavi'?'Сканави · курс к сборнику конкурсных задач 1978 года':e.label+' · '+e.author+' · курс к учебнику';
-  const desc = `${e.level}. ${e.topic} 18 уроков с разбором примеров, самостоятельными задачами и проверочными работами.`;
+  const desc = `${e.level}. ${e.topic} 36 уроков с разбором примеров и 6 проверочных работ.`;
   return page(id,title,desc,`<section id="program">
 <div class="book-intro">${cover(id,ids.indexOf(id))}<div>
 <p class="kicker">${e.level} &nbsp; / &nbsp; ${e.author}</p>
 <h1 tabindex="-1">${e.label}</h1>
 <p class="edition">${e.book}</p><p>${e.guide}</p>
-<div class="actions"><a class="button" id="start" href="#${panels[0].id}">Начать курс →</a>
+<div class="actions"><a class="button" id="start" href="#${panels[0].id}">Начать курс →</a><a class="secondary" href="#advanced">К практикуму</a>
 ${e.links.map(([title,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${title} ↗</a>`).join('')}</div></div></div>
+${placement(id)}
 <div class="overview"><div><h2>Программа курса</h2>
-<p class="meta">18 уроков · 3 проверочные работы</p><p id="progress" hidden></p></div>
-<label hidden class="filter">Найти по теме, ${id==='skanavi'?'номеру задачи':'разделу'} или странице
-<input id="search" type="search" autocomplete="off" placeholder="${id==='skanavi'?'Например, 1.001':'Название или число'}"></label></div>
-<p id="matches" role="status" hidden></p>
-<div class="units">${units.join('\n')}</div>
-<aside class="info"><h2>Как заниматься</h2><p>Курс охватывает выбранные разделы книги. Ссылки на главы и страницы относятся к указанному изданию. Порядок занятий подобран для постепенного усложнения. Примеры и задания для ввода ответа составлены для MathExam.</p>
-<p>Урок считается пройденным, когда решены все три задачи. Отдельно отмечены решения без помощи с первой попытки. Записи хранятся в этом браузере.</p>
-<div class="resources"><a href="${e.before[0]}">Повторить · ${e.before[1]}</a><a href="../${e.next}/">${id==='skanavi'?'К основам':'Следующий курс'} · ${editions[e.next].label} →</a></div></aside></section>
-<noscript><p>Можно читать уроки и открывать решения для самопроверки. Для проверки ввода и сохранения прогресса включи JavaScript.</p></noscript>
+<p class="meta">36 уроков · 6 проверочных работ</p>
+<progress aria-label="Пройдено занятий" max="42" value="0" hidden></progress><p id="progress" hidden></p></div>
+<div hidden class="filter find-tools"><label>Тема, ${id==='geometry'?'пункт':'номер'} или страница
+<input id="search" type="search" autocomplete="off" placeholder="${id==='skanavi'?'Например, № 6.005':'Название или с. 25'}"></label>
+<label>Показать<select id="filter-kind">
+<option value="all">Все занятия</option><option value="base">Базовый курс</option><option value="advanced">Практикум</option>
+<option value="checks">Проверочные</option><option value="models">С интерактивным примером</option><option value="started">Начатые</option><option value="todo">Непройденные</option><option value="repeat">На повторение</option>
+</select></label></div></div>
+<div class="review-panel" id="revisit" hidden><p role="status"></p><button type="button" id="again" class="secondary">Повторить задачи</button></div>
+<div id="matches" hidden><span role="status"></span> <button class="text-button" type="button" id="clear-search">Сбросить фильтры</button></div>
+${stages.map(([name,note],s)=>`<section class="stage" id="${s?'advanced':'base'}" aria-labelledby="stage-${s}">
+<div class="stage-heading"><div><p class="kicker">Ступень ${s+1} · Уроки ${s?19:1}–${s?36:18}</p><h2 id="stage-${s}" tabindex="-1">${name}</h2></div><p class="meta">${note}</p></div>
+<div class="units">${units.slice(3*s,3*s+3).join('\n')}</div></section>`).join('\n')}
+<section class="info"><h2>Как заниматься</h2><p>Курс охватывает выбранные разделы книги. Ссылки на главы и страницы относятся к указанному изданию. Порядок занятий подобран для постепенного усложнения. Примеры и задания для ввода ответа составлены для MathExam.</p>
+<p>Урок считается пройденным, когда решены все три задачи. Отдельно отмечены решения без помощи с первой попытки. Если ответ получился после ошибки или с подсказкой, попробуй задачу ещё раз из раздела повторения. Первая попытка останется в статистике. Записи хранятся в этом браузере.</p>
+<div class="resources"><a href="${e.before[0]}">Повторить · ${e.before[1]}</a><a href="../${e.next}/">${id==='skanavi'?'К основам':'Следующий курс'} · ${editions[e.next].label} →</a></div></section></section>
+<noscript><p>Можно читать уроки и открывать решения. Чтобы менять данные на рисунках, проверять ввод и сохранять прогресс, включи JavaScript.</p></noscript>
 ${panels.map((l,i)=>lessonPanel(id,l,i,panels)).join('\n')}`);
 }
 if (require.main===module) for (const id of ['',...ids]) {
@@ -247,4 +399,4 @@ if (require.main===module) for (const id of ['',...ids]) {
     fs.writeFileSync(file,html);
   }
 }
-module.exports={data,editions,course,shelf};
+module.exports={data,editions,course,shelf,directions,trails,starters};
