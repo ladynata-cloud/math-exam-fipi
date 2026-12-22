@@ -18,10 +18,25 @@
   const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
   function buildIndex(link) {
     const source=normalize(link.dataset.source);
-    const label=normalize(link.textContent);
+    const title=normalize(link.textContent).replace(source,' ');
+    // Theory may cite both volumes. A later exercise can refer back to
+    // the first one, so collect every fragment of the same volume.
+    const volumes=new Map();
+    for(const fragment of source.split(/(?=часть ii?\b)/)){
+      const part=fragment.match(/^часть ii?\b/)?.[0] || '';
+      volumes.set(part,(volumes.get(part)||'')+fragment);
+    }
+    return Array.from(volumes.values(),text=>indexReferences(text,title+' '+text));
+  }
+  function indexReferences(source,label) {
     const headings=source.match(/(?:группа [абв]|глава \d+|часть ii?)(?=$|[^0-9а-яa-z])/g)||[];
-    const index={source,label,numbers:[],pages:[],points:[],headings};
-    for(const m of source.matchAll(/№\s*(\d+(?:\.\d+)?)/g))index.numbers.push(m[1]);
+    const index={label,exercises:new Map(),pages:[],points:[],headings};
+    // A cited exercise has its own printed page(s), which need not be
+    // the pages of the theory, even within a single volume.
+    const exercise=/№\s*(\d+(?:\.\d+)?)(?:\s*(?:[,·]\s*с\.|на странице)\s*(\d+)(?:–(\d+))?)?/g;
+    for(const [,num,start,end] of source.matchAll(exercise)){
+      index.exercises.set(num,start?[Number(start),Number(end||start)]:[]);
+    }
     // Keep page ranges separate from item numbers. E.g. "с. 73" must
     // not match exercise 73 on p. 31, or a paragraph in another chapter.
     const pattern=/(с\.|стр\.|страниц[еаы]?|§§?|пп?\.)\s*(\d+(?:\s*[–−-]\s*\d+)?(?:,\s*\d+(?:\s*[–−-]\s*\d+)?)*)/g;
@@ -34,8 +49,12 @@
     }
     return index;
   }
-  function matchesText(index,q) {
+  function matchesText(volumes,q) {
     if(!q)return true;
+    q=q.replace(/(^|\s)(?:часть\s+|ч\.\s*)(ii?)\b,?/g,'$1часть $2 ').replace(/[,·.]+$/,'').trim();
+    return volumes.some(index=>matchesVolume(index,q));
+  }
+  function matchesVolume(index,q) {
     // An isolated chapter, part or group is an index entry. For example,
     // "глава 1" must not select chapters 10–16 or the numeral in a page.
     let exact=true;
@@ -49,13 +68,18 @@
       if(!q)return true;
     }
     const within=(list,num)=>list.some(([a,b])=>num>=a && num<=b);
-    const number=q.match(/^(?:№\s*|номер\s*)?(\d+\.\d+)$/) || q.match(/^(?:№|номер)\s*(\d+)$/);
-    if(number)return index.numbers.includes(number[1]);
+    const number=q.match(/^(?:№|номер)\s*(\d+(?:\.\d+)?)(?:\s*[,·]?\s*(?:с(?:тр)?\.?|(?:на )?страниц[ае])\s*(\d+)(?:\s*[–−-]\s*(\d+))?)?$/) || q.match(/^(\d+\.\d+)$/);
+    if(number){
+      const pages=index.exercises.get(number[1]);
+      if(!pages||!number[2])return !!pages;
+      const start=Number(number[2]),end=Number(number[3]||number[2]);
+      return pages[0]<=start && start<=end && end<=pages[1];
+    }
     const page=q.match(/^(?:с(?:тр)?\.?|страница)\s*(\d+)$/);
     if(page)return within(index.pages,Number(page[1]));
     const item=q.match(/^(?:§|п\.?|пункт)\s*(\d+)$/);
     if(item)return within(index.points,Number(item[1]));
-    if(/^\d+$/.test(q))return within(index.pages,Number(q))||within(index.points,Number(q))||index.numbers.includes(q);
+    if(/^\d+$/.test(q))return within(index.pages,Number(q))||within(index.points,Number(q))||index.exercises.has(q);
     return q.split(' ').every(word=>index.label.includes(word));
   }
   if (typeof module === 'object' && module.exports) {
