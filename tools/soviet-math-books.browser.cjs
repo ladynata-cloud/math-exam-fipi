@@ -198,10 +198,38 @@ async function checkModels(browser){
   }
   await p.close();
 }
+async function checkVolumeSearch(p,field,results){
+  // In mixed references the exercise can belong to either volume,
+  // independently of where the last paragraph of theory comes from.
+  for(const [query,expected] of [
+    ['Часть I № 23',[]],['Часть II № 23',['roots']],
+    ['Часть I, № 23, с. 21',[]],['ч.II,№23,с.21',['roots']],
+    ['Часть II № 23 на странице 21',['roots']],['Часть II № 23, с. 18',[]],
+    ['Часть I, № 227',['quadratic']],['Часть II № 227',[]],
+    ['Часть II, № 227, с. 141',[]],['Часть I, № 227, с. 141',['quadratic']],
+    ['Часть I № 99',['polynomial-division']],['Часть II № 99',[]],
+    ['Часть I № 99, с. 70',['polynomial-division']],['Часть II № 99, с. 70',[]],
+    ['Часть I с. 169',[]],['Часть II с. 169',['polynomial-division']],
+    ['Часть I п. 141',[]],['п. 141 часть II',['polynomial-division']],
+    ['№ 103',['factors','synthesis']],['ч. I, № 103',['factors']],
+    ['Часть II номер 103',['synthesis']],['№ 161',['model','fractional-powers']],
+    ['часть I № 161',['model']],['часть II № 161',['fractional-powers']]
+  ]){
+    await p.fill(field,query);
+    const hashes=await p.locator(results).evaluateAll(links=>links.map(l=>l.hash.slice(1)));
+    assert.deepEqual(hashes,expected,query);
+  }
+}
 async function checkSearch(browser){
   const p=await open(browser,375);
+  await visit(p,base+'algebra/');
+  await checkVolumeSearch(p,'#search','.toc-link:visible');
   await visit(p,base);
   const hits=p.locator('.hit:visible');
+  await p.selectOption('#pick-book','algebra');
+  await checkVolumeSearch(p,'#find-all','.hit:visible');
+  await p.fill('#find-all','');
+  console.log('KISELEV_VOLUME_SEARCH_OK');
   await p.selectOption('#pick-book','geometry');
   assert.equal(await hits.count(),6);
   await p.locator('#all-hits').press('Enter');
@@ -218,6 +246,7 @@ async function checkSearch(browser){
   assert.match(await p.innerText('#find-count'),/Совпадений нет/);
   for(const [id,q,key] of [
     ['arithmetic','№ 73','sum-difference'],['arithmetic','§ 41','missing-digit'],
+    ['arithmetic','№ 1318, с. 363',data.arithmetic[35].id],
     ['algebra','п. 62','polynomial-division'],['algebra','с. 83','rational-division'],
     ['geometry','пункт 102','midline'],['geometry','стр 13','angles'],
     ['skanavi','№ 4.036','gp-middle'],['skanavi','6.005','equations'],

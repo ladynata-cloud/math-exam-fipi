@@ -39,7 +39,7 @@ const editions = {
   },
   algebra: {
     label:'Алгебра', author:'А. П. Киселёв', year:'1938', level:'7–10 классы',
-    book:'«Алгебра». Части I и II. В 1938 году учебник утвердили в редакции А. Н. Барсукова. Пункты и страницы даны по переизданию 2006 года.',
+    book:'«Алгебра» в редакции А. Н. Барсукова (1938). Нумерация по изданиям ФИЗМАТЛИТа. Часть I — ISBN 5-9221-0676-7, часть II — ISBN 5-9221-0533-7.',
     topic:'От буквенных выражений до уравнений с параметром, прогрессий и логарифмов.',
     guide:'Попробуй записать условие с помощью букв. На каждом шаге проверяй, для каких чисел допустимо преобразование. Системы и уравнения можно повторять отдельно.',
     links:[['Часть I','https://sheba.spb.ru/shkola/algebra-kiselev1938-2006-1.htm'],['Часть II','https://sheba.spb.ru/shkola/algebra-kiselev1938-2006-2.htm']],
@@ -125,7 +125,7 @@ function page(id,title,description,body) {
 <meta property="og:locale" content="ru_RU">
 <meta name="theme-color" content="#fbf8ef">
 <link rel="stylesheet" href="${prefix}books.css?v=2">
-<script defer src="${prefix}practice.js?v=2"></script>
+<script defer src="${prefix}practice.js?v=3"></script>
 ${id?`<script defer src="${prefix}explore.js?v=2"></script>`:''}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -224,7 +224,7 @@ ${data[id].filter(l=>labs[id+'/'+l.id]).map(l=>`<a href="${id}/#${l.id}">${escap
 <section class="info" id="offline"><h2>Для печати и занятий без интернета</h2>
 <p>В архиве четыре интерактивных курса и десять PDF. Для начала открой «С чего начать». Чтобы найти решение по номеру, воспользуйся указателем «По страницам учебников». Книги занятий, планы и проверочные можно распечатать отдельно для каждой ступени. К интерактивным примерам есть листы с рисунками и полями для вычислений.</p>
 <p>Для 10–11 классов есть тетрадь «Шесть маршрутов к задачам Сканави». В каждой теме четыре коротких задания и одна большая задача. QR-коды ведут к урокам, а в конце тетради можно сверить решения.</p>
-<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=3" download>Скачать комплект · ZIP</a><span>Распакуй архив и открой <b>index.html</b>.</span></div>
+<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=4" download>Скачать комплект · ZIP</a><span>Распакуй архив и открой <b>index.html</b>.</span></div>
 </section>
 <section class="info"><h2>Как работать с книгой</h2>
 <p>В оглавлении каждого курса есть указатели на конкретное издание. Найди параграф или номер, прочитай задание и запиши решение в тетради. Объяснения и тренировочные задачи подготовлены для MathExam. Их можно проходить и без книги.</p>
@@ -372,7 +372,7 @@ ${placement(id)}
 <p class="meta">36 уроков · 6 проверочных работ</p>
 <progress aria-label="Пройдено занятий" max="42" value="0" hidden></progress><p id="progress" hidden></p></div>
 <div hidden class="filter find-tools"><label>Тема, ${id==='geometry'?'пункт':'номер'} или страница
-<input id="search" type="search" autocomplete="off" placeholder="${id==='skanavi'?'Например, № 6.005':'Название или с. 25'}"></label>
+<input id="search" type="search" autocomplete="off" placeholder="${id==='skanavi'?'Например, № 6.005':id==='algebra'?'Часть II № 103':'Название или с. 25'}"></label>
 <label>Показать<select id="filter-kind">
 <option value="all">Все занятия</option><option value="base">Базовый курс</option><option value="advanced">Практикум</option>
 <option value="checks">Проверочные</option><option value="models">С интерактивным примером</option><option value="started">Начатые</option><option value="todo">Непройденные</option><option value="repeat">На повторение</option>
