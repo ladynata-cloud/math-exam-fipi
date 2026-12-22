@@ -615,6 +615,34 @@ class GeneratorTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "Public number input"):
                         builder.sanitize(path, changed, edition)
 
+    def test_online_practice_stays_outside_fixed_edition(self):
+        prior = {
+            'trainers/oge-course/index.html':
+                'c6a71e9f66296009aa1dc74da9f4cf3c55afbac132ef06f3d37fb41004814ee6',
+            'trainers/oge-basics/basics-standalone.css':
+                'bc8771ec7ab73b950a6f7d4593cb4063f532ea7702f6abd2d91db32da7f86b3e',
+            'trainers/oge-basics/basics-standalone.js':
+                'c3b34a584637fb1ce227927e7bb2cd23cdf229edf5aaf79bc1469d5771a576ca',
+            'trainers/oge-basics/navigation-minimal.css':
+                '353aebce0ea32f21ac8f9cf8ce214379e8254f86641df1904688a363a143d881',
+            'trainers/oge-basics/navigation-minimal.js':
+                'badc64c740fa892907e44ac23c32a1b1e667af65ee6d06c427da1a69eb36a5be',
+        }
+        for path, digest in prior.items():
+            with self.subTest(path=path):
+                raw = (ROOT / path).read_text()
+                original = builder.strip_live_practice(path, raw)
+                self.assertEqual(hashlib.sha256(original.encode()).hexdigest(), digest)
+                self.assertEqual(builder.strip_live_practice(path, original), original)
+                marker, start, length, _ = builder.PUBLIC_PRACTICE[path]
+                self.assertNotIn(marker, original)
+                pos = raw.index(start)
+                for altered in (raw.replace(marker, "changed", 1),
+                                raw + raw[pos:pos + length],
+                                raw[:pos + 1] + "!" + raw[pos + 2:]):
+                    with self.assertRaisesRegex(ValueError, "Public practice"):
+                        builder.strip_live_practice(path, altered)
+
     def test_live_reader_and_decimal_assets_do_not_change_fixed_controls(self):
         edition = builder.Edition("v2", builder.PUBLISHED_V1)
         course, decimal = "trainers/oge-course/index.html", "trainers/oge-basics/decimal-add-subtract.html"

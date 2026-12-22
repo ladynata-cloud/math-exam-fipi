@@ -1,0 +1,394 @@
+/* Scratch work for the live standalone practice. The native exercise is the
+   only owner of attempts, draft, independent credit and checkpoint results. */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  const button = (label, action) => {
+    const b = el('button', 'bs-act', label);
+    b.type = 'button';
+    b.onclick = action;
+    return b;
+  };
+  const fmt = x => String(x).replace('.', ',').replace('-', '−');
+  const plain = html => html.replace(/<\/?strong>/g, '');
+  const numbers = prompt => (prompt.match(/-?\d+(?:,\d+)?/g) || []).map(s => Number(s.replace(',', '.')));
+  const inputStep = (ask, answer, error) => ({ask, answer, error});
+  function choose(ask, right, wrong, error) {
+    return {ask, answer:right, choices:Math.random() < .5 ? [wrong,right] : [right,wrong], error};
+  }
+
+  function order(task, [a,b,c,k]) {
+    const bracket = task.skill === 'brackets', full = task.skill === 'full';
+    const left = task.skill === 'left', div = task.skill === 'priority' && task.prompt.includes(' − ');
+    const first = full ? b+' + '+c : bracket ? a+' + '+b : left ? a+' : '+b : b+(div?' : ':' · ')+c;
+    const other = full ? a+' − (…)': bracket ? 'Умножение' : left ? b+' · '+c : a+(div?' − ':' + ')+b;
+    const result = full ? b+c : bracket ? a+b : left ? a/b : div ? b/c : b*c;
+    const rule = full || bracket ? 'Скобки показывают, что сумму нужно найти до умножения.'
+      : left ? 'Умножение и деление равноправны. Начни с левого действия.'
+      : div ? 'Деление выполняют раньше вычитания. Найди частное справа.' : 'Сначала найди произведение, только потом прибавь первое число.';
+    const steps = [choose('С чего начнёшь?', first, other, rule),
+      inputStep(first+' = ?', result, div || left ? 'Умножь своё частное на делитель. Получилось делимое?'
+        : full || bracket ? 'Найди только сумму в скобках. Множитель пока оставь.' : 'Найди только произведение двух последних чисел.')];
+    if (full) steps.push(inputStep(result+' · '+k+' = ?', result*k, 'Удвой полученную сумму. Вычитать будем позже.'));
+    const next = full ? a+' − '+result*k : bracket || left ? result+' · '+c : a+(div?' − ':' + ')+result;
+    return {steps, finish:'Осталось вычислить '+next+'.',
+      diagnose:value => value === result ? 'Первое действие верное. '+(full?'Теперь умножь сумму на '+k+'.':'Осталось вычислить '+next+'.')
+        : (bracket && value === a+b*c) || (!bracket && !full && !left && !div && value === (a+b)*c)
+        ? 'Проверь, есть ли скобки вокруг суммы. '+rule : rule};
+  }
+
+  function movement(task, [a,b]) {
+    const right = task.skill === 'move' ? task.prompt.includes('вправо') : ['0','3'].includes(task.skill);
+    const sign = right ? 1 : -1;
+    const why = {0:'Прибавляешь положительное число. Значение увеличивается.',
+      1:'Прибавить отрицательное число — значит уменьшить исходное число.',
+      2:'Вычитаешь положительное число. Значение уменьшается.',
+      3:'Вычесть отрицательное число — значит прибавить противоположное ему положительное число.',
+      move:'Посмотри в условии, куда направлены шаги.'}[task.skill];
+    if (!b) return {steps:[choose('Если шагов ноль, что произойдёт?', 'Останусь на старте','Сделаю шаг вправо','Ноль шагов означает, что мы никуда не сдвинулись.')],
+      finish:'Запиши координату старта.', diagnose:()=>'Посмотри, сколько шагов нужно сделать. Меняется ли координата?'};
+    const direction = n => n===1?'Вправо →':'← Влево';
+    const steps = [choose('Отметь направление от точки '+fmt(a)+'.', direction(sign), direction(-sign), why)];
+    if (b > 1) steps.push(inputStep('В какой точке окажешься после одного шага?',a+sign,
+      'Начни в точке '+fmt(a)+' и сдвинься на одно деление '+(right?'вправо.':'влево.')));
+    return {steps,model:{start:a, count:b, sign},
+      finish:b===1 ? 'Отсчитай один шаг и запиши координату.' : 'Уже сделан один шаг. Осталось ещё '+(b-1)+'. Отсчитай их в ту же сторону.',
+      diagnose:v=>v===a-sign*b ? 'Ты прошёл нужное число шагов в другую сторону. '+why
+        : v===a ? 'Это координата старта. Теперь отсчитай шаги от неё.' : why+' Стартовую точку за шаг не считаем.'};
+  }
+
+  function line(task, [a,b]) {
+    if (task.skill==='move') return movement(task,[a,b]);
+    const compare = task.skill==='compare', abs = task.skill==='abs';
+    const explain = compare ? 'Числа на прямой возрастают слева направо. Проверь, какая точка правее.'
+      : abs ? 'Модуль показывает расстояние от точки до нуля. Расстояние не бывает отрицательным.'
+      : 'Противоположные числа находятся на одинаковом расстоянии от нуля, по разные стороны от него. У нуля противоположное число совпадает с ним.';
+    const steps = [compare ? choose('Где на числовой прямой большее число?', 'Правее','Левее',explain)
+      : choose('Что нужно найти?', abs?'Расстояние до нуля':'Зеркальную точку', abs?'Зеркальную точку':'Расстояние до нуля',explain)];
+    return {steps, model:{points:compare?[a,b]:[a]}, finish:compare?'Сравни две отмеченные точки.':abs?'Сосчитай деления до нуля.':'Отсчитай столько же делений от нуля в другую сторону.',
+      diagnose:()=>explain};
+  }
+
+  function units(task, [a,b]) {
+    if (task.skill==='area') {
+      const rule = 'Длины сторон нужно выразить в одних единицах. В метре 100 см.';
+      return {steps:[choose('Площадь нужна в м². Как перевести вторую сторону в метры?',b+' : 100',b+' · 100',rule+' Число метров будет меньше.'),
+        inputStep(b+' см — сколько метров?', b/100,'Раздели число сантиметров на 100. Запятая сдвинется на два знака влево.')],
+        finish:'Обе стороны в метрах. Найди произведение '+a+' · '+fmt(b/100)+'.',
+        diagnose:v=>v===a*b?'Похоже, ты перемножил длины в разных единицах. '+rule : v===b/100?'Это длина второй стороны в метрах. Умножь её на первую сторону.':rule};
+    }
+    const [question,factor,divide] = {
+      mcm:['Сколько сантиметров в одном метре?',100,false], cmm:['Сколько сантиметров в одном метре?',100,true],
+      kmm:['Сколько метров в одном километре?',1000,false],time:['Сколько минут в одном часе?',60,false],
+      m2cm2:['Сколько квадратов по 1 см² в квадратном метре?',10000,false],
+      cm2m2:['Сколько квадратов по 1 см² в квадратном метре?',10000,true]
+    }[task.skill];
+    const hint = factor===10000?'Вдоль каждой стороны по 100 см. В одном ряду 100 клеток, таких рядов 100. Перемножь эти числа.'
+      :factor===60?'В получасе 30 минут. Возьми вдвое больше.':factor===100?'В метре 10 дм, в каждом дециметре 10 см.':'Вспомни, что «кило» означает тысячу.';
+    const why = divide ? 'Переходим к более крупным единицам. Их понадобится меньше.':'Переходим к более мелким единицам. Их понадобится больше.';
+    const expression = fmt(a)+(divide?' : ':' · ')+factor;
+    return {steps:[inputStep(question,factor,hint),choose('Как перевести величину в '+task.unit+'?',expression,fmt(a)+(divide?' · ':' : ')+factor,why)],
+      finish:'Вычисли '+expression+' и впиши только число.',diagnose:v=>factor===10000&&(v===a*100||v===a/100)?'Множитель 100 подходит для длины. '+hint
+        :v===(divide?a*factor:a/factor)?why:hint};
+  }
+
+  function multiplication(task, [a,b]) {
+    const product = task.skill==='mul', size = product?b:task.skill==='missing'?a:b;
+    const total = task.skill==='missing'?b:a;
+    const reason = product && a===2 && b===2 ? 'Для двух групп по две точки нужны ровно два слагаемых.' : product?'Сложение двух чисел даёт сумму. Здесь нужны одинаковые слагаемые.'
+      : 'Вспомни связь деления с умножением. Число групп, умноженное на размер группы, даёт общее количество.';
+    return {steps:[product?choose('Как записать '+a+' · '+b+' суммой?',Array(a).fill(b).join(' + '),a===2&&b===2?'2 + 2 + 2':a+' + '+b,reason)
+      :choose('Как проверить ответ?', '? · '+size+' = '+total, '? + '+size+' = '+total, reason)],
+      model:product?{groups:a,size}:null,finish:product?'Сосчитай все точки по рядам.':'Вспомни, на какое число нужно умножить '+size+', чтобы получить '+total+'.',
+      diagnose:v=>product&&v===a+b?'Ты сложил множители. Посмотри, сколько равных групп нужно взять.':reason};
+  }
+
+  function fractions(task, [n,d,k]) {
+    const same = 'Одинаковая дробь получится, если числитель и знаменатель изменить в одно и то же число раз.';
+    if (task.skill==='equal') return {steps:[inputStep('Во сколько раз увеличили знаменатель?',k/d,'Найди частное '+k+' : '+d+'.')],
+      model:{bars:[[n,d],[0,k]]},finish:'Умножь числитель '+n+' на тот же множитель.',diagnose:()=>same};
+    if (task.skill==='simplify') {
+      const gcd = (a,b)=>b?gcd(b,a%b):a;
+      return {steps:[inputStep('На какое наибольшее число делятся и '+n+', и '+d+'?',gcd(n,d),'Перебери делители меньшего числа от большего к меньшему. Проверь делимость обоих чисел.')],
+        finish:'Раздели оба числа на найденный делитель. Ответ запиши через /.',diagnose:()=>same};
+    }
+    if (task.skill==='compare') return {steps:[choose('Что сравнить, если доли одинакового размера?', 'Число взятых долей','Знаменатели','Знаменатели здесь равны. Сосчитай закрашенные доли.')],
+      model:{bars:task.options.map(o=>o.html.split('/').map(Number))}, finish:'Выбери дробь с более длинной закрашенной частью.',diagnose:()=>'Знаменатели одинаковы. Сравни числа над чертой.'};
+    const all = task.answer==='d';
+    const rule = all?'Нужны все равные части, в том числе светлые.':'Нужны только те доли, которые взяли. Они закрашены.';
+    return {steps:[choose('Что будем считать на полоске?',all?'Все части':'Закрашенные части',all?'Закрашенные части':'Все части',rule)],
+      model:{bars:[[n,d]]},finish:'Сосчитай нужные части и выбери число.',diagnose:()=>rule};
+  }
+
+  function rounding(task, [a,b]) {
+    if (task.skill==='ceil') {
+      const rule = 'Проверь, хватит ли целых упаковок. Если есть остаток, понадобится ещё одна упаковка.';
+      return {steps:[b?choose('Как узнать, сколько упаковок нужно до округления?', a+' : '+b,a+' · '+b,'Раздели общий объём на объём одной упаковки.')
+        :choose('Что важнее при покупке?', 'Чтобы хватило','Ближайшее целое',rule)],finish:rule,diagnose:()=>rule};
+    }
+    const digits = fmt(a).split('');
+    const index = task.skill==='int'?digits.length-(task.label.includes('десятков')?2:3):digits.indexOf(',')+(task.label.includes('десятых')?1:2);
+    const right = Number(digits[index+1]);
+    const rule = 'Решает первая цифра справа от выделенного разряда. При 0–4 его оставляют, при 5–9 увеличивают на единицу.';
+    return {steps:[inputStep('Какая цифра стоит сразу справа от выделенной?', right, 'Смотри на соседнюю цифру, а не на последнюю в числе.'),
+      choose('Что делать с выделенным разрядом?',right<5?'Оставить':'Увеличить',right<5?'Увеличить':'Оставить',rule)],
+      model:{digits,index},finish:(digits[index]==='9' && right>=5?'Прибавь единицу к 9. Запиши 0 и перенеси единицу в следующий разряд слева. ':'')+
+        (task.skill==='int'?'Замени цифры справа нулями.':'Отбрось цифры после нужного разряда.'),diagnose:()=>rule};
+  }
+
+  const plans = {'order-of-operations':order, 'negative-add-subtract':movement, 'negative-number-line':line,
+    'units-area':units, 'units-length-time':units, 'multiplication-division':multiplication, rounding, 'fraction-meaning':fractions};
+
+  function draw(model, index) {
+    const box = el('div','bs-picture');
+    if (!model) return box;
+    if (model.digits) {
+      const digits = el('div','bs-place');
+      model.digits.forEach((digit,i)=>digits.append(el(i===model.index?'mark':'span','',digit)));
+      digits.setAttribute('aria-label','Выделена цифра '+model.digits[model.index]+' в числе '+model.digits.join(''));
+      box.append(digits);
+    } else if (model.bars) {
+      for (const [n,d] of model.bars) {
+        const strip = el('div','bs-strip');
+        strip.setAttribute('role','img');
+        strip.setAttribute('aria-label',n?'Закрашено '+n+' из '+d+' равных частей':'Целое разделено на '+d+' равных частей');
+        for (let i=0;i<d;i++) strip.append(el('span',i<n?'bs-colored':''));
+        box.append(strip);
+      }
+    } else if (model.groups) {
+      for (let row=0;row<model.groups;row++) box.append(el('div','bs-dots','● '.repeat(model.size).trim()));
+      box.setAttribute('role','img');
+      box.setAttribute('aria-label','Рядов '+model.groups+', в каждом по '+model.size+' точек');
+    } else {
+      // Show the start and single divisions. The endpoint is never marked.
+      const axis = el('div','bs-axis');
+      const points = model.points || [model.start];
+      const span = Math.max(2,...points.map(Math.abs),model.count||0);
+      const middle = model.points ? 0 : model.start;
+      for (let i=middle-span;i<=middle+span;i++) {
+        const tick = el('span',points.includes(i)?'bs-pin':i===0?'bs-zero':'');
+        const label = points.includes(i) || (!middle && i===0 && points.every(x=>Math.abs(x)>1));
+        tick.append(el('b','',label?fmt(i):''));
+        if (!model.points && index && (i-middle)*model.sign===1) tick.classList.add('bs-path');
+        axis.append(tick);
+      }
+      axis.setAttribute('role','img');
+      axis.setAttribute('aria-label','Числовая прямая с шагом один. Отметки '+points.map(fmt).join(' и '));
+      box.append(axis);
+    }
+    return box;
+  }
+
+  function answerRow(target, onAnswer, mode, label) {
+    const row = el('div','bs-row');
+    const field = el('input','bs-field');
+    field.inputMode = mode;
+    field.autocomplete = 'off';
+    field.maxLength = 30;
+    field.setAttribute('aria-label',label);
+    field.placeholder = 'Ответ';
+    const check = button('Проверить шаг',()=>onAnswer(field.value.trim(),field));
+    check.classList.add('bs-go');
+    field.onkeydown = e => {
+      if (e.key === 'Enter' && !e.isComposing) {e.preventDefault();e.stopPropagation();check.click();}
+    };
+    row.append(field,check);
+    target.append(row);
+    return check;
+  }
+  function showSteps(panel, plan, returnToAnswer) {
+    let index = 0;
+    const done = el('div','bs-done');
+    const step = el('div','bs-step');
+    step.tabIndex = -1;
+    const message = el('div','bs-note');
+    message.setAttribute('role','status');
+    panel.append(done,step,message);
+    function next() {
+      step.replaceChildren();
+      message.textContent = '';
+      const current = plan.steps[index];
+      if (!current) {
+        step.append(el('p','',plan.finish),button('К моему ответу',returnToAnswer));
+      } else {
+        const attempt = (raw,node) => {
+          const num = raw.replace('−','-').replace(',','.');
+          const ok = current.choices ? raw===current.answer : /^[-+]?\d+(?:\.\d+)?$/.test(num) && Number(num)===current.answer;
+          if (!ok) {
+            message.textContent = !raw ? 'Впиши число для этого шага.' : current.error;
+            node.focus();
+            return;
+          }
+          const record = current.choices ? raw : current.ask.replace(/\s*=\s*\?$/, '')+' → '+fmt(current.answer);
+          done.append(el('div','','✓ '+record));
+          index++;
+          next();
+        };
+        step.append(el('small','','Шаг '+(index+1)+' из '+plan.steps.length),
+          el('p','',current.ask),draw(plan.model,index));
+        if (current.choices) {
+          const row = el('div','bs-row');
+          for (const choice of current.choices) row.append(button(choice,e=>attempt(choice,e.currentTarget)));
+          step.append(row);
+        } else answerRow(step, attempt, current.answer<0 || plan.model?.start!=null?'text':'decimal', current.ask);
+      }
+      step.focus({preventScroll:true});
+      step.scrollIntoView?.({block:'nearest'});
+    }
+    next();
+  }
+
+  function followup(box, api, source, id) {
+    // Generate only on request. A free check never advances the real streak.
+    const start = button('Похожая задача для самопроверки',()=>{
+      let fresh;
+      for (let i=0;i<60;i++) {
+        const t = api.makePracticeTask();
+        if (t.skill!==source.skill || t.label!==source.label || t.prompt===source.prompt) continue;
+        if (t.skill==='parts' && t.answer!==source.answer) continue;
+        if (t.skill==='compare' && t.options.map(o=>o.html).sort().join('|')===source.options.map(o=>o.html).sort().join('|')) continue;
+        if (t.skill==='ceil' && t.prompt.includes('краски')!==source.prompt.includes('краски')) continue;
+        fresh=t;break;
+      }
+      if (!fresh) {
+        start.textContent='Выбери «Новый пример» для продолжения';
+        start.disabled=true;
+        return;
+      }
+      const content = el('section','bs-work');
+      content.append(el('small','','Самопроверка · без отметки'),el('p','',plain(fresh.prompt)));
+      const feedback = el('div','bs-note');
+      feedback.setAttribute('role','status');
+      function check(raw) {
+        if (!raw) {feedback.textContent='Сначала запиши ответ.';return;}
+        const ok = fresh.kind==='choice'?raw===fresh.answer:api.answerEqual(raw,fresh.answer,fresh.strict);
+        if (ok) {
+          feedback.classList.add('bs-done');
+          feedback.textContent='Верно. '+plain(fresh.solution);
+          content.querySelectorAll('button,input').forEach(node=>node.disabled=true);
+          $('nextTask').focus({preventScroll:true});
+        } else {
+          const reduced = fresh.strict && api.answerEqual(raw,fresh.answer,false);
+          feedback.textContent=reduced?'Сократи дробь до конца.':'Проверь ещё раз. '+plain(fresh.hint1);
+        }
+      }
+      if (fresh.kind==='choice') {
+        const row = el('div','bs-row');
+        for (const opt of fresh.options) row.append(button(opt.html,()=>check(opt.id)));
+        content.append(row);
+      } else {
+        const mode = id.startsWith('negative') || fresh.strict ? 'text':'decimal';
+        answerRow(content,check,mode,'Ответ в похожей задаче').textContent='Проверить себя';
+      }
+      content.append(feedback);
+      box.replaceChildren(content);
+      content.querySelector('input,button').focus({preventScroll:true});
+      content.scrollIntoView?.({block:'nearest'});
+    });
+    box.replaceChildren(start);
+  }
+
+  function mount({practice, host, helper, markUsed, contentId}) {
+    const api = window.__trainerDebug;
+    const prompt = $('practicePrompt'), answer = $('practiceAnswer'), nativeCheck = $('checkTask'), feedback = $('practiceFeedback');
+    const normalHelp = host.querySelector('.bh-toggle');
+    if (!normalHelp || !api?.state || !api.makePracticeTask || !api.answerEqual || !plans[contentId] || $('bs-work')) return;
+    const panel = el('section','bs-work');
+    panel.id='bs-work';
+    panel.setAttribute('aria-label','Решение по шагам');
+    const extra = el('div','bs-follow');
+    feedback.after(extra);
+    const ctrl = button('По шагам',()=>{
+      if (practice.hidden || nativeCheck.hidden || api.state().current!==current) return;
+      if (!panel.hidden) {close();return;}
+      helper.close(false);
+      markUsed();
+      panel.hidden=false;
+      ctrl.setAttribute('aria-expanded','true');
+      if (!panel.childElementCount) showSteps(panel,plan,()=>{
+        close();
+        answer.querySelector('input,button')?.focus();
+      });
+    });
+    ctrl.classList.add('bs-open');
+    ctrl.setAttribute('aria-controls',panel.id);
+    normalHelp.after(ctrl);
+    host.after(panel);
+    normalHelp.addEventListener('click',close);
+    function close() {
+      panel.hidden=true;
+      ctrl.setAttribute('aria-expanded','false');
+    }
+    let current, plan;
+    function refresh() {
+      const task = api.state().current;
+      if (!task || current===task) return;
+      current = task;
+      close();
+      panel.replaceChildren();
+      extra.replaceChildren();
+      ctrl.hidden=false;
+      const nums = numbers(task.prompt);
+      plan = plans[contentId](task,nums);
+      const field = answer.querySelector('input');
+      if (field && contentId.startsWith('negative')) field.inputMode='text';
+      if (contentId==='fraction-meaning') {
+        // Keep the textContent and native answers unchanged for classic audits.
+        for (const strong of prompt.querySelectorAll('strong')) {
+          if (!/^([\d?]+\/\d+)( = \?\/\d+)?$/.test(strong.textContent)) continue;
+          const parts=strong.textContent.split(' = ');
+          strong.replaceChildren();
+          parts.forEach((s,i)=>{
+            if (i) strong.append(' = ');
+            const frac = el('span','bs-frac'), [n,d]=s.split('/');
+            frac.append(el('span','',n),el('span','bs-slash','/'),el('span','',d));
+            strong.append(frac);
+          });
+        }
+      }
+    }
+    function result() {
+      if (nativeCheck.hidden) {
+        ctrl.hidden = true;
+        close();
+        if (current && !extra.childElementCount && !(current.skill==='ceil' && current.prompt.includes('краски'))) followup(extra,api,current,contentId);
+      } else if (feedback.classList.contains('bad') && current && !current.strict) {
+        const value = Number(answer.querySelector('input')?.value.trim().replace(',','.').replace('−','-'));
+        const text = plan.diagnose(value);
+        if (feedback.textContent!==text) feedback.textContent=text;
+      }
+    }
+    new MutationObserver(refresh).observe(prompt,{childList:true});
+    new MutationObserver(result).observe(feedback,{childList:true});
+    if (contentId!=='fraction-meaning') {
+      answer.addEventListener('keydown', e=>{
+        if (e.key==='Enter' && !e.isComposing && e.target.matches('input') && !nativeCheck.hidden) {
+          e.preventDefault(); nativeCheck.click();
+        }
+      });
+      nativeCheck.addEventListener('click',e=>{
+        if (nativeCheck.hidden || practice.hidden) {e.stopImmediatePropagation();return;}
+        if (answer.querySelector('.choice.selected') || answer.querySelector('input')?.value.trim()) return;
+        e.stopImmediatePropagation();
+        feedback.className='feedback show info';
+        feedback.textContent=answer.querySelector('input')?'Впиши ответ. Пустое поле не считается ошибкой.':'Выбери один ответ.';
+        answer.querySelector('input,button')?.focus();
+      },true);
+    }
+    $('nextTask').addEventListener('click',()=>answer.querySelector('input,button')?.focus());
+    document.body.classList.add('bs-practice');
+    const main=practice.closest('main');
+    if (main) {
+      // Leave the reader and primary course links above the task.
+      for (const item of document.querySelectorAll('body > [data-trainer-entry-links], body > [data-trainer-entry-examples]')) main.append(item);
+    }
+    refresh();
+  }
+  window.MathExamBasicsSteps = {mount};
+})();

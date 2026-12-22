@@ -58,3 +58,81 @@ body.basics-task-first{background:#f7f9f7;color:#20362b;--accent:#28764d;--accen
  .basics-task-first .step-box{padding:14px 10px}
  .basics-task-first .number-line{min-width:400px}
 }
+
+/* The public practice surface, independent of the cabinet and checkpoints. */
+body.bs-practice{color:#142d45;background:#f3f7fa;--accent:#086d69;--accent-deep:#064b4b;--accent-soft:#e5f6f3}
+.bs-practice .wrap,.bs-practice .topbar-in{max-width:840px}
+.bs-practice .topbar-in{align-items:center}
+.bs-practice .nav-scroll{flex:1 1 auto;min-width:0}
+.bs-practice .bs-navigation{width:fit-content;max-width:100%;margin:0 0 0 auto}
+.bs-practice .bs-options,.bs-practice .card{border-color:#d2e0e8}
+.bs-practice .bs-options>summary{color:#245565}
+.bs-practice #view-practice .task-card{border-radius:18px;box-shadow:0 6px 22px #0e375009}
+.bs-practice #practiceBadge{font-weight:650;color:#076a68;font-size:14px;background:#e6f6f4;padding:4px 10px;border-radius:7px}
+.bs-practice #practicePrompt{line-height:1.45;margin:4px 0 12px;color:#142d45;font-variant-numeric:tabular-nums}
+.bs-practice #practicePrompt strong{white-space:normal}
+.bs-practice #practiceAnswer .input-row{align-items:center;flex-wrap:nowrap}
+.bs-practice #practiceAnswer .answer-input{max-width:100%;flex:1 1 210px;min-width:0;padding:10px 14px;border:2px solid #bbced9;line-height:1.25}
+.bs-practice #practiceAnswer .answer-input.wrong{border-color:#c94a37}
+.bs-practice #practiceAnswer .answer-input.correct{border-color:#128172}
+.bs-practice #practiceAnswer .unit{color:#335368;flex:none}
+.bs-practice #practiceAnswer .unit:empty{display:none}
+.bs-practice #view-practice #checkTask,.bs-practice #view-practice #nextTask{background:#066967;color:white;border-color:#066967}
+.bs-practice .bh-help{margin:10px 0}
+.bs-practice .bh-help>.bh-toggle,.bs-practice .bh-help>.bs-open,.bs-practice .bs-act{display:inline-flex;justify-content:center;align-items:center;cursor:pointer;max-width:100%;min-height:44px;border-radius:10px;padding:10px 14px;line-height:1.3;font:inherit;font-weight:650;color:#095e5c;background:#fff;border:1px solid #99c5c3;white-space:normal}
+.bs-practice .bh-help>.bs-open{margin-left:8px}
+.bs-practice .bh-help>.bs-open[aria-expanded=true],.bs-practice .bh-help>.bh-toggle[aria-expanded=true],.bs-practice .bs-act.bs-go{color:#fff;background:#086d69}
+.bs-practice .bs-act:disabled{cursor:default}
+.bs-practice #view-practice :is(input,button,summary):focus-visible{outline:3px solid #317ed0;outline-offset:3px}
+.bs-practice .bs-step:focus{outline:none}
+.bs-practice .bs-work{padding:16px;border:1px solid #a7d6d2;background:#eff9f8;color:#14374c;border-radius:13px;line-height:1.5}
+.bs-practice .bs-work small{color:#265e64;font-weight:650;font-size:14px}
+.bs-practice .bs-work p{font-size:18px;color:inherit;font-weight:650;margin:6px 0 12px}
+.bs-practice .bs-row{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.bs-practice .bs-field{min-width:0;max-width:100%;flex:1 1 100px;padding:8px 12px;border-radius:9px;border:1px solid #80b2b9;background:white;color:inherit;font:inherit;font-size:19px}
+.bs-practice .bs-note:not(:empty){margin:12px 0 0;font-weight:550;color:#863c0c}
+.bs-practice .bs-work .bs-done{color:#095e5c;font-weight:600}
+.bs-practice .bs-done:not(:empty){margin-bottom:10px}
+.bs-practice .bs-follow:not(:empty){margin-top:14px}
+.bs-practice .bs-picture:not(:empty){margin:12px 0 16px}
+.bs-practice .bs-strip{border:1px solid #517080;border-radius:4px;display:flex;overflow:hidden;margin:6px 0}
+.bs-practice .bs-strip>span{flex:1;height:24px;background:white}
+.bs-practice .bs-strip>span+span{border-left:1px solid #517080}
+.bs-practice .bs-strip>.bs-colored{background:#16a698}
+.bs-practice .bs-dots{font-size:16px;line-height:1.25;word-spacing:2px;color:#087574}
+.bs-practice .bs-place{font-size:28px;font-variant-numeric:tabular-nums}
+.bs-practice .bs-place mark{padding:1px 5px;background:#ffe29a;color:#24354b;border-radius:4px}
+.bs-practice .bs-axis{display:flex;margin:12px 14px 42px;align-items:center;justify-content:space-between;height:2px;background:#62808f;position:relative}
+.bs-practice .bs-axis:after{content:'';position:absolute;right:-6px;top:-4px;border-left:7px solid #62808f;border-block:5px solid transparent}
+.bs-practice .bs-axis>span{width:2px;height:12px;position:relative;background:#62808f}
+.bs-practice .bs-axis>span.bs-pin{background:#096e66;box-shadow:0 0 0 2px #096e66;height:16px}
+.bs-practice .bs-axis>span.bs-path{background:#096e66;box-shadow:0 0 0 1px #096e66}
+.bs-practice .bs-axis b{font-size:16px;position:absolute;top:16px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.bs-practice .bs-pin~.bs-pin b{top:34px}
+.bs-practice .bs-axis:has(.bs-pin~.bs-pin){margin-bottom:64px}
+.bs-practice .bs-frac{vertical-align:middle;display:inline-block;text-align:center;line-height:1.1;width:1.55em;padding:0 .1em;white-space:normal}
+.bs-practice .bs-frac>span{display:inline-block;width:100%;padding:0;vertical-align:middle}
+.bs-practice .bs-frac>.bs-slash{width:0;font-size:0}
+.bs-practice .bs-frac>span:last-child{border-top:2px solid currentColor}
+.bs-practice #practiceAnswer .choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bs-practice #practiceAnswer .choice-grid button{text-align:center}
+@media (max-width:560px){
+ .bs-practice h1.bs-title{font-size:22px;margin:0 0 14px}
+ .bs-practice .topbar-in{flex-wrap:nowrap;gap:8px;padding-block:6px}
+ .bs-practice .nav-scroll{max-width:calc(100% - 46px)}
+ .bs-practice .bs-options.bs-navigation{padding:3px 6px}
+ .bs-practice .bs-navigation>summary{font-size:14px;margin-left:15px}
+ .bs-practice .bh-help>.bh-toggle,.bs-practice .bh-help>.bs-open{font-size:15px;padding:8px 9px}
+ .bs-practice .task-card .basics-help-host{margin:10px 0 14px}
+ .bs-practice #view-practice .task-card{padding:14px 12px}
+ .bs-practice #practiceAnswer{margin-top:12px}
+ .bs-practice #practiceAnswer .input-row{gap:6px}
+ .bs-practice #view-practice #checkTask,.bs-practice #view-practice #nextTask{width:100%}
+ .bs-practice .bs-work{padding:12px}
+ .bs-practice .bs-act{font-size:16px;padding:9px 12px}
+ .bs-practice .bs-row>*{flex-grow:1}
+}
+@media (prefers-reduced-motion:no-preference){
+ .bs-practice .bs-step p,.bs-practice .bs-done>div,.bs-practice .bs-work{animation:bs-enter .2s ease-out}
+ @keyframes bs-enter{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+}
