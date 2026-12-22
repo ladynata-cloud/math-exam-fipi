@@ -1,0 +1,2542 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>С чего начать? · ЕГЭ по математике №13–19 | MathExam</title>
+<meta name="description" content="Семь номеров второй части профильного ЕГЭ. Выберите первый ход, проверьте вычисления и обоснуйте решение новой задачи.">
+<link rel="canonical" href="https://mathexam.space/ege-profil/visual-steps/method.html">
+<style>
+:root{--ink:#112f3e;--green:#05685e;--pine:#074a45;--dim:#486370;--gold:#f9c66a;--soft:#e3f4ee;--edge:#cfdfdd;--paper:white;--red:#95381d;font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f2f6f5}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,ul,ol{margin:0}
+a{color:var(--green);text-underline-offset:4px}
+button,input,textarea,select{font:inherit;color:inherit;min-width:0}
+button,a,summary{touch-action:manipulation}
+button,summary,select{cursor:pointer}
+button,.btn,select{display:inline-flex;gap:9px;align-items:center;justify-content:center;font-size:.92rem;line-height:1.3;font-weight:650;padding:10px 15px;border:1px solid #b8d0cd;border-radius:11px;min-height:45px;background:white;text-decoration:none;overflow-wrap:anywhere}
+button:hover,.btn:hover,select:hover{background:#f5faf9;border-color:var(--green)}
+button.primary{color:white;background:var(--green);border-color:var(--green)}
+button.primary:hover{background:var(--pine)}
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #c06b11;outline-offset:3px}
+a.brand{color:var(--ink);text-decoration:none;font-size:1.2rem;font-weight:800;letter-spacing:-.7px}
+.row,.brand,.tools,.options,.stepbar,.links{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.shell{width:min(1132px,94%);margin:auto}
+header{background:white;border-bottom:1px solid var(--edge)}
+header .row{padding:12px 0}
+.tools button,.tools a{font-size:.85rem}
+.eyebrow{font-size:.75rem;font-weight:760;letter-spacing:.095em;text-transform:uppercase;color:var(--green)}
+.dim,small{color:var(--dim);font-size:.86rem}
+h1{font-size:clamp(1.65rem,4.6vw,2.45rem);letter-spacing:-.04em;line-height:1.17}
+h2{font-size:1.29rem;line-height:1.25;letter-spacing:-.025em}
+h3{font-size:1.07rem;line-height:1.4}
+.hero{padding:24px 0 19px}
+.hero p{margin-top:6px}
+.overall{min-width:min(245px,100%)}
+progress{width:100%;height:9px;display:block;appearance:none;background:#d6e3e0;border:none;border-radius:99px;overflow:hidden;margin:8px 0 3px}
+progress::-webkit-progress-bar{background:#d6e3e0}progress::-webkit-progress-value{background:var(--green)}progress::-moz-progress-bar{background:var(--green)}
+#subjects{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#subjects button{flex-direction:column;align-items:flex-start;gap:3px;padding:10px 11px;color:var(--dim);font-size:.77rem;border-radius:12px;border-color:var(--edge)}
+#subjects strong{font-size:1.07rem;color:var(--ink)}
+#subjects span{max-width:100%;overflow-wrap:anywhere}
+#subjects [aria-pressed=true]{background:var(--pine);color:white;border-color:var(--pine)}
+#subjects [aria-pressed=true] strong{color:var(--gold)}
+#switch{margin:14px 0}
+#switch select{max-width:100%;padding:8px}
+#switch button{padding:8px 12px}
+#switch [aria-pressed=true]{color:var(--green);background:#ddf1e9;border-color:#6baea2}
+#switch .row{gap:5px}
+#grid{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.13fr);align-items:start;gap:18px}
+.card{border:1px solid var(--edge);background:var(--paper);border-radius:18px;padding:clamp(16px,2.4vw,28px);box-shadow:0 3px 7px #163c3905;overflow-wrap:anywhere;min-width:0}
+.problem{border-top:4px solid var(--green)}
+.card h2{margin:10px 0 12px}
+.question{font-size:1.1rem;font-weight:510;line-height:1.55}
+.problem figure{margin-top:15px}
+figure svg{display:block;width:100%;height:auto;max-width:430px;margin:auto}
+.links{margin-top:20px;border-top:1px solid #dbe7e4;padding-top:12px;justify-content:space-between;font-size:.84rem}
+.links a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+.stepbar{margin-bottom:14px;gap:5px}
+.stepbar i{flex:1;border-radius:10px;height:6px;background:#e2eae7}
+.stepbar i.past{background:var(--green)}
+.stepbar i.now{background:var(--gold)}
+.options{align-items:stretch;flex-direction:column;gap:10px;margin-top:16px}
+.opt{border:1px solid #b6ccc8;text-align:left;line-height:1.42;font-weight:520;font-size:.97rem;justify-content:flex-start;align-items:flex-start;gap:12px;padding:13px}
+.opt b{display:grid;place-items:center;border-radius:50%;border:1px solid #c6ddda;flex:0 0 29px;height:29px;font-size:.84rem;color:var(--green);background:#f0f7f4}
+.opt span{padding-top:2px}
+.opt:hover{background:#eef8f4}
+.opt.wrong,.error{background:#fff3eb;color:#813516;border-color:#db8a5b}
+.hint,.error,.ok,.warn{padding:13px 15px;border-radius:11px;margin-top:12px;font-size:.96rem}
+.hint,.warn{background:#fff3d9;color:#694112}
+.ok{color:#094f42;background:var(--soft)}
+.ok p,.hint p,.error p{margin-top:4px}
+.help{margin-top:15px;color:var(--green);background:transparent}
+button.quiet{border:none;color:var(--green);text-decoration:underline;text-underline-offset:4px;font-size:.85rem;background:transparent;padding:7px}
+.actions{margin-top:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ask{font-size:1.08rem;font-weight:640}
+input[type=text],textarea{padding:11px 13px;border:1.5px solid #87a9a4;border-radius:10px;width:100%;background:white}
+textarea{display:block;resize:vertical;margin:9px 0;line-height:1.46;font-size:1rem}
+.answer{display:flex;gap:8px;margin:16px 0 5px;flex-wrap:wrap}
+.answer input{flex:1 1 105px}
+.answer button{flex:0 1 auto}
+.tiny{font-size:.81rem}
+summary{color:var(--green);font-weight:640;min-height:44px;padding:10px 0}
+details p+ p{margin-top:10px}
+details>div{padding:0 0 10px}
+.worklog{border-bottom:1px solid var(--edge);margin-bottom:13px}
+.worklog summary{font-size:.87rem}
+.draft{padding:14px 0 0;margin-top:12px;border-top:1px solid var(--edge)}
+.proof{font-size:1rem;white-space:pre-line}
+.owned{border-left:3px solid #64a590;padding-left:15px;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--soft);color:var(--green);padding:4px 10px;border-radius:8px;font-size:.8rem;font-weight:700}
+footer.shell{padding:17px 0 35px;font-size:.8rem;color:var(--dim)}
+#saved.alert{color:var(--red);font-weight:bold}
+#report{margin:13px auto}
+#report h2{margin:0 0 8px}
+#report .row{gap:8px}
+.stat{padding:10px 0;border-bottom:1px solid var(--edge);font-size:.9rem;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.stat p{margin:3px 0;overflow-wrap:anywhere}
+.stat button{flex:0 0 auto}
+#notices:empty,[hidden]{display:none!important}
+.question{font-variant-numeric:lining-nums}input[type=checkbox]{vertical-align:middle;width:20px;height:20px;accent-color:var(--green)}.draft label, label.dim{cursor:pointer}#work:focus,#report:focus{outline:none}
+#notices{padding:10px 0;color:#7a3514;font-weight:650}
+#listing{padding:12px 0}
+[aria-disabled=true]{cursor:default}
+sub,sup{line-height:0;font-size:.75em}
+.expr{white-space:normal;font-family:"Cambria Math","Times New Roman",serif;font-size:1.13em}
+@media(min-width:920px){.problem{position:sticky;top:12px}}
+@media(max-width:950px){#subjects span{font-size:.71rem}#subjects button{padding:8px 5px;align-items:center}}
+@media(max-width:820px){#grid{grid-template-columns:1fr;gap:12px}.hero{padding:16px 0}.overall{width:100%}.overall progress{margin:5px 0}#subjects span{display:none}#subjects{gap:4px}#subjects button{padding:7px 2px}#subjects strong{font-size:.98rem}.hero .dim{font-size:.83rem}.hero p{margin:4px 0}.problem figure{max-width:365px;margin:12px auto 0}.links{margin-top:12px;padding-top:5px}.tools .btn{display:none}}
+@media(max-width:510px){.shell{width:94%}.card{padding:15px}.row{gap:6px}#switch .row{width:100%}#switch .row button{flex:1;font-size:.82rem;padding:5px}#switch select{width:100%;font-size:.88rem}.question{font-size:1.02rem}.opt{font-size:.95rem;padding:10px;gap:9px}.tools button{padding:8px 9px}#switch{margin:10px 0}.brand{font-size:1.08rem}.hero p{margin-top:2px}.hero{padding:12px 0}.eyebrow{font-size:.7rem}#work h2{font-size:1.15rem}.stat{display:block}.stat button{margin-top:5px}.actions button{flex-grow:1}#subjects button{border-radius:9px}#subjects strong{font-size:.91rem}.opt b{flex-basis:24px;height:24px}.links{gap:6px}.links a{font-size:.8rem}header .row{padding:7px 0}}
+@media print{body,:root{background:white;color:#111;font-size:12pt}header,.hero,nav,#switch,.actions,.tools,.links,footer,.help,button,#notices,select,.no-print{display:none!important}.shell{width:100%}#grid{display:block}.card,.stat{border:0;box-shadow:none;padding:8pt 0}.stat,.proof,figure,.opt{break-inside:avoid}.opt{display:flex!important}.problem{position:static}h2{break-after:avoid}#report{margin:0}.stepbar{display:none}}
+
+.model{margin-top:16px;background:#f5f8f7;padding:15px;border-radius:15px}
+.model svg{width:100%;display:block;max-width:390px;margin:auto}
+.sliderrow{display:grid;grid-template-columns:45px 1fr 45px;gap:12px;margin:10px 0}
+.sliderrow input{accent-color:var(--green);width:100%;margin:0}
+.model output{font-size:.9rem}
+@media print{.sliderrow{display:none}.model{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="shell row between">
+<a class="brand" href="/" target="_self" data-mathexam-home-link aria-label="На главную MathExam"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#07695f"/><path d="M5 21 10 10 16 21 22 10 27 21" stroke="#fff" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="10" r="3" fill="#ffcb73"/></svg>MathExam</a>
+<div class="tools"><a class="btn" href="https://mathexam.space/ege-profil/#course-catalog">Курс ЕГЭ</a><button data-do="report" id="reportBtn">Мои результаты</button></div>
+</div></header>
+<main class="shell">
+<noscript>Для проверки ответов включите JavaScript в браузере.</noscript>
+<div id="notices" role="status"></div>
+<div id="lesson">
+<div class="hero row between">
+<div><div class="eyebrow">Профильный ЕГЭ · Вторая часть</div><h1>С чего начать?</h1><p class="dim">Выберите первый ход. Проверьте расчёты. Обоснуйте решение.</p></div>
+<div class="overall"><div class="row between"><b id="score"></b><span class="dim">проверка шагов</span></div><progress id="total" max="42" value="0" aria-label="Задачи с проверенными шагами"></progress></div>
+</div>
+<nav id="subjects" aria-label="Номер задания"></nav>
+<div id="switch" class="row between">
+<select id="pair" aria-label="Пара задач"></select>
+<div class="row" role="group" aria-label="Выбор варианта">
+<button id="v0" data-do="A">А · Тренировка</button><button id="v1" data-do="B">Б · Самостоятельно</button>
+</div></div>
+<div id="grid">
+<article class="card problem" id="problem"></article>
+<section class="card" id="work" aria-label="Решение" tabindex="-1"></section>
+</div>
+</div>
+<section id="report" tabindex="-1" class="card" hidden></section>
+</main>
+<footer class="shell row between"><span id="saved" role="status"></span><span>Обоснование оцениваете вы или преподаватель.</span></footer>
+<script type="application/json" id="bank">[
+ {
+  "n": 13,
+  "pair": 1,
+  "v": 0,
+  "title": "Корни на отрезке",
+  "skill": "Разложение на множители и отбор корней",
+  "q": "Решите уравнение sin 2x = sin x. Выпишите все его корни на отрезке [−π/3; 7π/3].",
+  "choices": [
+   [
+    "Перенести sin x влево и вынести общий множитель после раскрытия sin 2x.",
+    "Получится произведение. Можно будет отдельно разобрать все случаи, когда оно равно нулю."
+   ],
+   [
+    "Сразу разделить обе части на sin x и решить одно уравнение.",
+    "Подставьте x = 0. Исходное равенство верно, а делить на sin 0 нельзя."
+   ],
+   [
+    "Приравнять аргументы с точностью до целого числа периодов и этим ограничиться.",
+    "Углы π/3 и 2π/3 имеют один и тот же синус, хотя разность между ними не равна целому числу периодов."
+   ]
+  ],
+  "hint": "Запишите синус двойного угла через синус и косинус угла x. Какой множитель виден в обеих частях?",
+  "steps": [
+   {
+    "ask": "Сколько на отрезке корней даёт множитель sin x?",
+    "a": 3,
+    "hint": "Отметьте на отрезке целые кратные π, включая ноль.",
+    "why": "Из sin x = 0 следует x = πk. На отрезке лежат 0, π, 2π. Их три.",
+    "mistakes": {
+     "2": "Проверьте отдельно x = 0. Его легко пропустить между отрицательной и положительной границами."
+    }
+   },
+   {
+    "ask": "Сколько корней на отрезке даёт уравнение 2 cos x − 1 = 0?",
+    "a": 4,
+    "hint": "Запишите две серии для косинуса. Проверьте левую и правую границы отрезка.",
+    "why": "Из x = ±π/3 + 2πk получаем −π/3, π/3, 5π/3 и 7π/3. Обе границы входят.",
+    "mistakes": {
+     "2": "Вы проверили концы отрезка? Здесь они тоже могут быть корнями.",
+     "3": "Проверьте обе границы подстановкой в 2 cos x − 1."
+    }
+   },
+   {
+    "ask": "Запишите отобранные корни как kπ/3. Чему равна сумма всех k?",
+    "a": 21,
+    "hint": "Выпишите коэффициенты при π/3 в порядке возрастания. Учитывайте и отрицательный коэффициент.",
+    "why": "Коэффициенты равны −1, 0, 1, 3, 5, 6, 7. Их сумма равна 21."
+   }
+  ],
+  "proof": "Имеем sin x · (2 cos x − 1) = 0. Значит, x = πk или x = ±π/3 + 2πk, где k — целое число. На отрезке получаем −π/3, 0, π/3, π, 5π/3, 2π, 7π/3. Других корней нет, поскольку рассмотрены оба множителя.",
+  "criterion": "Есть ли общее решение для каждого множителя? Включены ли оба конца отрезка?"
+ },
+ {
+  "n": 13,
+  "pair": 1,
+  "v": 1,
+  "title": "Углы от одной границы до другой",
+  "skill": "Переход к одной тригонометрической функции",
+  "q": "Решите уравнение cos 2x = sin x. Отберите корни на отрезке [−π/2; 13π/6].",
+  "choices": [
+   [
+    "Выразить cos 2x через sin x и решить квадратное уравнение относительно sin x.",
+    "Формула cos 2x = 1 − 2 sin² x позволяет работать с одной функцией без возведения в квадрат."
+   ],
+   [
+    "Заменить cos 2x выражением 2 sin² x − 1.",
+    "Проверьте равенство при x = 0. Косинус нулевого угла равен 1, а предложенная замена даёт −1."
+   ],
+   [
+    "Возвести обе части в квадрат и принять все корни нового уравнения.",
+    "После возведения в квадрат подходят и противоположные значения функций. Например, проверьте x = π/2 в исходной записи."
+   ]
+  ],
+  "hint": "Посмотрите, какая функция встречается справа. Какую формулу двойного угла удобно выбрать для левой части?",
+  "steps": [
+   {
+    "ask": "Пусть t = sin x. Чему равен больший корень уравнения 2t² + t − 1 = 0?",
+    "a": 0.5,
+    "hint": "Разложите квадратный трёхчлен на множители, учитывая его свободный член.",
+    "why": "Получаем (2t − 1)(t + 1) = 0. Корни равны −1 и 0,5. Больший из них равен 0,5."
+   },
+   {
+    "ask": "Сколько точек отрезка удовлетворяют sin x = −1?",
+    "a": 2,
+    "hint": "Начните с левого конца и прибавляйте полный оборот, пока не пересечёте правый конец.",
+    "why": "Углы −π/2 и 3π/2 входят в отрезок. Следующий угол 7π/2 больше правой границы."
+   },
+   {
+    "ask": "Сколько всего различных корней на указанном отрезке?",
+    "a": 5,
+    "hint": "Для второго значения синуса отметьте углы в двух четвертях. После полного оборота проверьте конец отрезка.",
+    "why": "При sin x = 1/2 получаем π/6, 5π/6 и 13π/6. Вместе с двумя точками для sin x = −1 это пять корней."
+   }
+  ],
+  "proof": "По формуле двойного угла имеем 2 sin² x + sin x − 1 = 0, или (2 sin x − 1)(sin x + 1) = 0. Отсюда x = π/6 + 2πk, x = 5π/6 + 2πk или x = −π/2 + 2πk, где k — целое число. На данном отрезке это −π/2, π/6, 5π/6, 3π/2 и 13π/6.",
+  "criterion": "Проверьте знак в формуле двойного угла, три серии корней и попадание обеих границ."
+ },
+ {
+  "n": 13,
+  "pair": 2,
+  "v": 0,
+  "title": "Две степени",
+  "skill": "Положительная замена в показательном уравнении",
+  "q": "Решите уравнение 4ˣ − 7 · 2ˣ − 8 = 0. Укажите, какие корни входят в отрезок [−2; 3].",
+  "choices": [
+   [
+    "Записать 4ˣ как (2ˣ)² и ввести положительную переменную.",
+    "Обе степени выражаются через одну величину. Её положительность важна при возвращении к x."
+   ],
+   [
+    "Вместо 4ˣ подставить 2 · 2ˣ.",
+    "При x = 2 исходная степень равна 16, а предложенное выражение равно 8. Сравните показатели после приведения к основанию 2."
+   ],
+   [
+    "Из 4ˣ = 7 · 2ˣ + 8 получить 2x = log₂ 7 + x + 3.",
+    "Логарифм суммы не равен сумме логарифмов. В правой части слагаемые разделены знаком плюс."
+   ]
+  ],
+  "hint": "Запишите 4ˣ как (2²)ˣ. Можно ли ту же степень представить в виде квадрата выражения с показателем x?",
+  "steps": [
+   {
+    "ask": "Пусть t = 2ˣ. Чему равен меньший корень уравнения t² − 7t − 8 = 0?",
+    "a": -1,
+    "hint": "Найдите два числа с произведением −8 и суммой 7.",
+    "why": "Так как (t − 8)(t + 1) = 0, меньший корень равен −1."
+   },
+   {
+    "ask": "Сколько корней квадратного уравнения подходят для обратной замены?",
+    "a": 1,
+    "hint": "Сравните знаки обоих корней со знаком степени 2ˣ при любом действительном x.",
+    "why": "Степень 2ˣ всегда положительна. Подходит только t = 8."
+   },
+   {
+    "ask": "Какой корень исходного уравнения попал на отрезок?",
+    "a": 3,
+    "hint": "Представьте допустимое значение t как степень двойки. Сверьте показатель с границами.",
+    "why": "Из 2ˣ = 8 следует x = 3. Это правый конец замкнутого отрезка."
+   }
+  ],
+  "proof": "Положим t = 2ˣ > 0. Тогда 4ˣ = t². Из (t − 8)(t + 1) = 0 с учётом ограничения следует t = 8. Уравнение 2ˣ = 8 имеет единственный корень x = 3. Он входит в [−2; 3].",
+  "criterion": "Записана ли положительность новой переменной? Объяснено ли, почему правый конец подходит?"
+ },
+ {
+  "n": 13,
+  "pair": 2,
+  "v": 1,
+  "title": "Показатели с разными знаками",
+  "skill": "Замена взаимно обратных степеней",
+  "q": "Решите уравнение 3ˣ + 3⁻ˣ = 10/3. Отберите корни на отрезке [−2; 0].",
+  "choices": [
+   [
+    "Обозначить 3ˣ буквой t, заменить 3⁻ˣ на 1/t и умножить равенство на 3t.",
+    "При любом x переменная t положительна. Знаменатель отличен от нуля, поэтому переход обратим."
+   ],
+   [
+    "Сложить показатели и вместо левой части записать 3⁰.",
+    "Показатели складываются при умножении степеней. При x = 0 исходная сумма равна 2, а значение 3⁰ равно 1."
+   ],
+   [
+    "Заменить 3⁻ˣ на −3ˣ, так как у показателя изменился знак.",
+    "У степени с положительным основанием значение положительно и при отрицательном показателе. Проверьте замену при x = 1."
+   ]
+  ],
+  "hint": "Что получится, если перемножить две степени из левой части? Это поможет выразить одну через другую.",
+  "steps": [
+   {
+    "ask": "Для t = 3ˣ получается 3t² − 10t + 3 = 0. Найдите дискриминант.",
+    "a": 64,
+    "hint": "Вычтите из квадрата коэффициента при t учетверённое произведение старшего и свободного коэффициентов.",
+    "why": "D = (−10)² − 4 · 3 · 3 = 64."
+   },
+   {
+    "ask": "Сколько корней квадратного уравнения допускают обратную замену?",
+    "a": 2,
+    "hint": "Запишите оба корня и проверьте, может ли степень тройки принимать каждое из значений.",
+    "why": "Получаем t = (10 ± 8)/6, то есть 3 или 1/3. Оба значения положительны."
+   },
+   {
+    "ask": "Какое значение x входит в отрезок [−2; 0]?",
+    "a": -1,
+    "hint": "Для каждого t запишите показатель степени тройки. У дроби, меньшей единицы, он отрицателен.",
+    "why": "Из 3ˣ = 3 получаем 1, из 3ˣ = 1/3 получаем −1. В отрезок входит только −1."
+   }
+  ],
+  "proof": "Пусть t = 3ˣ > 0. Тогда t + 1/t = 10/3 равносильно 3t² − 10t + 3 = 0. Корни 3 и 1/3 допустимы. Поэтому x = 1 или x = −1. Условию −2 ≤ x ≤ 0 удовлетворяет только x = −1.",
+  "criterion": "Не потерян ли корень с отрицательным показателем? Отделены ли корни уравнения от результата отбора?"
+ },
+ {
+  "n": 13,
+  "pair": 3,
+  "v": 0,
+  "title": "Какие значения подойдут?",
+  "skill": "Область определения суммы логарифмов",
+  "q": "Решите уравнение log₂(x − 1) + log₂(x − 4) = 2.",
+  "choices": [
+   [
+    "Потребовать положительности каждого аргумента, затем объединить логарифмы.",
+    "Формула суммы логарифмов применима, когда определены оба исходных логарифма."
+   ],
+   [
+    "Ограничиться положительностью произведения аргументов и принять все корни после объединения.",
+    "Два отрицательных числа тоже дают положительное произведение. Проверьте знаки обоих аргументов при x = 0."
+   ],
+   [
+    "Заменить сумму логарифмов на log₂(2x − 5).",
+    "Под знаком логарифма при сложении логарифмов появляется произведение. Например, при x = 5 сравните произведение и сумму аргументов."
+   ]
+  ],
+  "hint": "Выпишите условия существования каждого слагаемого до преобразований. Какое из них строже?",
+  "steps": [
+   {
+    "ask": "Область определения имеет вид x > b. Найдите b.",
+    "a": 4,
+    "hint": "Решите неравенства x − 1 > 0 и x − 4 > 0 одновременно.",
+    "why": "Получаем x > 1 и x > 4. Их пересечение даёт x > 4."
+   },
+   {
+    "ask": "Какому числу равно произведение (x − 1)(x − 4) по условию?",
+    "a": 4,
+    "hint": "Примените определение логарифма. Основание нужно возвести в степень из правой части.",
+    "why": "После объединения логарифмов получаем (x − 1)(x − 4) = 2² = 4."
+   },
+   {
+    "ask": "Какой корень полученного уравнения входит в область определения?",
+    "a": 5,
+    "hint": "Раскройте скобки, перенесите всё влево и вынесите x за скобки. Проверьте оба варианта.",
+    "why": "Из x² − 5x = 0 получаем 0 и 5. Только 5 больше 4."
+   }
+  ],
+  "proof": "Оба логарифма определены при x > 4. На этой области исходное уравнение равносильно (x − 1)(x − 4) = 4, то есть x(x − 5) = 0. Из двух кандидатов 0 и 5 подходит только x = 5.",
+  "criterion": "Ограничение наложено на каждый аргумент? Объяснено ли исключение нуля?"
+ },
+ {
+  "n": 13,
+  "pair": 3,
+  "v": 1,
+  "title": "Два логарифма",
+  "skill": "Пересечение ограничений до объединения логарифмов",
+  "q": "Решите уравнение log₂(2 − x) + log₂(x + 4) = 3.",
+  "choices": [
+   [
+    "Найти общий промежуток положительности двух аргументов и на нём перейти к произведению.",
+    "У первого аргумента есть верхняя граница для x, у второго — нижняя. Требуются оба ограничения."
+   ],
+   [
+    "Оставить только x > 2, поскольку первый аргумент должен быть положительным.",
+    "При x > 2 разность 2 − x отрицательна. Проверьте знак при переносе x в другую часть неравенства."
+   ],
+   [
+    "Сократить противоположные слагаемые −x и x внутри разных логарифмов.",
+    "Сокращение в разных аргументах незаконно. При сложении логарифмов аргументы перемножаются."
+   ]
+  ],
+  "hint": "Аргументы изменяются в противоположных направлениях. Где оба числа под знаками логарифмов положительны?",
+  "steps": [
+   {
+    "ask": "Какова длина промежутка допустимых x?",
+    "a": 6,
+    "hint": "Запишите границы отдельно, затем вычтите левую границу из правой.",
+    "why": "Из x \u003c 2 и x > −4 получаем промежуток (−4; 2). Его длина равна 2 − (−4) = 6."
+   },
+   {
+    "ask": "Чему равен меньший корень уравнения (2 − x)(x + 4) = 8?",
+    "a": -2,
+    "hint": "Раскройте скобки с учётом минуса перед x. После переноса сократятся свободные члены.",
+    "why": "Получаем −x² − 2x = 0. Корни равны −2 и 0, меньший равен −2."
+   },
+   {
+    "ask": "Сколько корней исходного уравнения получилось?",
+    "a": 2,
+    "hint": "Для каждого кандидата проверьте оба аргумента. Сам x может быть неположительным.",
+    "why": "При x = −2 аргументы равны 4 и 2, при x = 0 они равны 2 и 4. Подходят оба корня."
+   }
+  ],
+  "proof": "Область определения равна (−4; 2). На ней имеем (2 − x)(x + 4) = 2³. Отсюда x(x + 2) = 0. Значения x = −2 и x = 0 входят в допустимый промежуток и удовлетворяют исходному уравнению.",
+  "criterion": "Проверены ли оба аргумента в каждом корне? Не добавлено ли лишнее ограничение x > 0?"
+ },
+ {
+  "n": 14,
+  "pair": 1,
+  "v": 0,
+  "title": "Боковая грань пирамиды",
+  "skill": "Линейный угол двугранного угла",
+  "q": "В правильной четырёхугольной пирамиде SABCD сторона основания равна 16, боковое ребро равно 18. O — центр основания, M — середина AB. Найдите тангенс угла между гранью SAB и основанием.",
+  "svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 220\" role=\"img\" aria-label=\"Пирамида SABCD. O — центр основания, M — середина AB. Выделен треугольник SOM.\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\u003cpolygon points=\"34,190 204,190 157,27\" fill=\"#edf5f7\"/>\u003cpolygon points=\"157,27 204,190 280,136\" fill=\"#e4eaf1\"/>\u003cpolygon points=\"157,27 119,190 157,163\" fill=\"#d9f0ed\"/>\u003cpolyline points=\"34,190 110,136 280,136\" stroke=\"#49647d\" stroke-width=\"1.5\" fill=\"none\" stroke-dasharray=\"5 4\"/>\u003cpolyline points=\"110,136 157,27\" stroke=\"#49647d\" stroke-width=\"1.5\" fill=\"none\" stroke-dasharray=\"5 4\"/>\u003cpolyline points=\"34,190 204,190 280,136 157,27 34,190\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"157,27 204,190\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"119,190 157,27\" stroke=\"#087773\" stroke-width=\"2.35\" fill=\"none\"/>\u003cpolyline points=\"157,27 157,163 119,190\" stroke=\"#087773\" stroke-width=\"2\" fill=\"none\" stroke-dasharray=\"5 4\"/>\u003cpolyline points=\"157,147.651 149.495,152.984 149.495,168.333\" stroke=\"#087773\" stroke-width=\"1.5\" fill=\"none\"/>\u003cpolyline points=\"102.213,190 105.936,174.028 122.724,174.028\" stroke=\"#087773\" stroke-width=\"1.5\" fill=\"none\"/>\u003cpolyline points=\"135.787,190 143.292,184.667 126.505,184.667\" stroke=\"#087773\" stroke-width=\"1.5\" fill=\"none\"/>\u003ccircle cx=\"34\" cy=\"190\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"24\" y=\"195\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">A\u003c/text>\u003ccircle cx=\"204\" cy=\"190\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"211\" y=\"205\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">B\u003c/text>\u003ccircle cx=\"280\" cy=\"136\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"291\" y=\"139\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">C\u003c/text>\u003ccircle cx=\"110\" cy=\"136\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"101\" y=\"128\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">D\u003c/text>\u003ccircle cx=\"157\" cy=\"27\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"157\" y=\"18\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">S\u003c/text>\u003ccircle cx=\"119\" cy=\"190\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"119\" y=\"207\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">M\u003c/text>\u003ccircle cx=\"157\" cy=\"163\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"169\" y=\"168\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">O\u003c/text>\u003c/svg>",
+  "choices": [
+   [
+    "Рассмотреть угол SMO в сечении через высоту и середину AB.",
+    "В плоскости основания OM перпендикулярен AB. В грани SAB медиана SM тоже перпендикулярна AB, так как SA = SB."
+   ],
+   [
+    "Взять угол SAO между боковым ребром и его проекцией.",
+    "Это угол наклона ребра SA. Для угла между плоскостями обе стороны угла должны быть перпендикулярны AB."
+   ],
+   [
+    "Рассмотреть угол MSO между медианой грани и высотой.",
+    "SO не лежит в основании. Угол при S дополняет искомый угол при M до 90°."
+   ]
+  ],
+  "hint": "Грань SAB и основание пересекаются по AB. Какие отрезки в этих плоскостях выходят из M перпендикулярно AB?",
+  "steps": [
+   {
+    "ask": "Чему равно OM?",
+    "a": 8,
+    "hint": "Расстояние от центра квадрата до стороны равно половине расстояния между противоположными сторонами.",
+    "why": "OM = 16 : 2 = 8."
+   },
+   {
+    "ask": "Найдите высоту SO.",
+    "a": 14,
+    "hint": "Используйте прямоугольный треугольник SOM. Квадрат SM найдите из треугольника SMA.",
+    "why": "SM² = 18² − 8² = 260. Тогда SO² = 260 − 8² = 196, откуда SO = 14."
+   },
+   {
+    "ask": "Чему равен тангенс угла SMO?",
+    "a": 1.75,
+    "hint": "Какой катет лежит напротив угла при M? Разделите его длину на длину прилежащего катета.",
+    "why": "tg ∠SMO = SO / OM = 14 / 8 = 1,75."
+   }
+  ],
+  "proof": "SM — медиана равнобедренного треугольника SAB, поэтому SM ⟂ AB. Также OM ⟂ AB. Значит, ∠SMO — линейный угол двугранного угла. В квадрате OM = AM = 8. Из двух прямоугольных треугольников получаем SO² = SM² − OM² = 18² − 8² − 8² = 196. Искомый тангенс равен 14 / 8 = 1,75.",
+  "criterion": "Обоснованы оба перпендикуляра к AB, а тангенс взят для угла при M."
+ },
+ {
+  "n": 14,
+  "pair": 1,
+  "v": 1,
+  "title": "Прямоугольное основание",
+  "skill": "Линейный угол двугранного угла",
+  "q": "У пирамиды SABCD основание — прямоугольник со сторонами AB = 8 и BC = 6. Высота SO опущена в центр основания. M — середина AB. Тангенс угла между гранью SAB и основанием равен 4. Найдите SA.",
+  "svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 220\" role=\"img\" aria-label=\"Пирамида SABCD. O — центр основания, M — середина AB. Выделен треугольник SOM.\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\u003cpolygon points=\"34,190 222,190 157,24\" fill=\"#edf5f7\"/>\u003cpolygon points=\"157,24 222,190 280,149\" fill=\"#e4eaf1\"/>\u003cpolygon points=\"157,24 128,190 157,169.5\" fill=\"#d9f0ed\"/>\u003cpolyline points=\"34,190 92,149 280,149\" stroke=\"#49647d\" stroke-width=\"1.5\" fill=\"none\" stroke-dasharray=\"5 4\"/>\u003cpolyline points=\"92,149 157,24\" stroke=\"#49647d\" stroke-width=\"1.5\" fill=\"none\" stroke-dasharray=\"5 4\"/>\u003cpolyline points=\"34,190 222,190 280,149 157,24 34,190\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"157,24 222,190\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"128,190 157,24\" stroke=\"#087773\" stroke-width=\"2.35\" fill=\"none\"/>\u003cpolyline points=\"157,24 157,169.5 128,190\" stroke=\"#087773\" stroke-width=\"2\" fill=\"none\" stroke-dasharray=\"5 4\"/>\u003cpolyline points=\"157,160.042 149.46,165.373 149.46,174.83\" stroke=\"#087773\" stroke-width=\"1.5\" fill=\"none\"/>\u003cpolyline points=\"109.67,190 111.499,179.532 129.829,179.532\" stroke=\"#087773\" stroke-width=\"1.5\" fill=\"none\"/>\u003cpolyline points=\"146.33,190 153.87,184.67 135.54,184.67\" stroke=\"#087773\" stroke-width=\"1.5\" fill=\"none\"/>\u003ccircle cx=\"34\" cy=\"190\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"24\" y=\"195\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">A\u003c/text>\u003ccircle cx=\"222\" cy=\"190\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"229\" y=\"205\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">B\u003c/text>\u003ccircle cx=\"280\" cy=\"149\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"291\" y=\"152\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">C\u003c/text>\u003ccircle cx=\"92\" cy=\"149\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"83\" y=\"141\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">D\u003c/text>\u003ccircle cx=\"157\" cy=\"24\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"157\" y=\"15\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">S\u003c/text>\u003ccircle cx=\"128\" cy=\"190\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"128\" y=\"207\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">M\u003c/text>\u003ccircle cx=\"157\" cy=\"169.5\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"169\" y=\"174.5\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">O\u003c/text>\u003c/svg>",
+  "choices": [
+   [
+    "Рассмотреть угол SMO в сечении через высоту и середину AB.",
+    "В плоскости основания OM перпендикулярен AB. В грани SAB медиана SM тоже перпендикулярна AB, так как SA = SB."
+   ],
+   [
+    "Взять угол SAO между боковым ребром и его проекцией.",
+    "Это угол наклона ребра SA. Для угла между плоскостями обе стороны угла должны быть перпендикулярны AB."
+   ],
+   [
+    "Рассмотреть угол MSO между медианой грани и высотой.",
+    "SO не лежит в основании. Угол при S дополняет искомый угол при M до 90°."
+   ]
+  ],
+  "hint": "Грань SAB и основание пересекаются по AB. Какие отрезки в этих плоскостях выходят из M перпендикулярно AB?",
+  "steps": [
+   {
+    "ask": "Чему равно OM?",
+    "a": 3,
+    "hint": "OM идёт вдоль BC. Какая часть BC заключена между AB и центром прямоугольника?",
+    "why": "OM = BC / 2 = 3."
+   },
+   {
+    "ask": "Найдите высоту SO.",
+    "a": 12,
+    "hint": "В треугольнике SOM выразите тангенс угла при M через SO и OM.",
+    "why": "SO / OM = 4, значит, SO = 4 · 3 = 12."
+   },
+   {
+    "ask": "Найдите длину SA.",
+    "a": 13,
+    "hint": "Сначала найдите SM² по катетам SO и OM. Затем используйте AM и SM в грани SAB.",
+    "why": "SM² = 12² + 3² = 153. Так как AM = 4, получаем SA² = 153 + 16 = 169, значит, SA = 13."
+   }
+  ],
+  "proof": "OA = OB, поскольку O — центр прямоугольника. Так как SO — высота, то SA² = SO² + OA² и SB² = SO² + OB². Следовательно, SA = SB. Тогда SM ⟂ AB и OM ⟂ AB, поэтому задан угол SMO. Из OM = 3 и tg ∠SMO = 4 получаем SO = 12. Следовательно, SA² = AM² + SM² = 4² + 3² + 12² = 169, откуда SA = 13.",
+  "criterion": "Объяснено, почему SA = SB. Для OM использована сторона BC, для AM — сторона AB."
+ },
+ {
+  "n": 14,
+  "pair": 2,
+  "v": 0,
+  "title": "Объём оставшейся части",
+  "skill": "Подобие пирамид и объёмы",
+  "q": "В пирамиде SABC плоскость, параллельная основанию ABC, пересекает рёбра SA, SB и SC в точках M, N и P. Известно, что SM : MA = 3 : 2. Объём пирамиды SABC равен 750. Найдите объём части между сечением и основанием.",
+  "svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 220\" role=\"img\" aria-label=\"Сечение MNP на рёбрах SA, SB и SC параллельно основанию ABC.\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\u003cpolygon points=\"35,135 128,198 176,22\" fill=\"#f2f6f9\"/>\u003cpolygon points=\"128,198 285,144 176,22\" fill=\"#e6eef3\"/>\u003cpolygon points=\"91.4,89.8 147.2,127.6 241.4,95.2\" fill=\"#d9f0ed\"/>\u003cpolyline points=\"35,135 285,144\" stroke=\"#49647d\" stroke-width=\"1.45\" fill=\"none\" stroke-dasharray=\"5 4\"/>\u003cpolyline points=\"35,135 128,198 285,144 176,22 35,135\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"128,198 176,22\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"91.4,89.8 147.2,127.6 241.4,95.2\" stroke=\"#087773\" stroke-width=\"2.4\" fill=\"none\"/>\u003cpolyline points=\"91.4,89.8 241.4,95.2\" stroke=\"#087773\" stroke-width=\"1.8\" fill=\"none\" stroke-dasharray=\"5 4\"/>\u003ccircle cx=\"35\" cy=\"135\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"24\" y=\"139\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">A\u003c/text>\u003ccircle cx=\"128\" cy=\"198\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"127\" y=\"215\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">B\u003c/text>\u003ccircle cx=\"285\" cy=\"144\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"296\" y=\"148\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">C\u003c/text>\u003ccircle cx=\"176\" cy=\"22\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"176\" y=\"13\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">S\u003c/text>\u003ccircle cx=\"91.4\" cy=\"89.8\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"78.4\" y=\"90.8\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">M\u003c/text>\u003ccircle cx=\"147.2\" cy=\"127.6\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"158.2\" y=\"154.6\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">N\u003c/text>\u003ccircle cx=\"241.4\" cy=\"95.2\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"251.4\" y=\"91.2\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">P\u003c/text>\u003c/svg>",
+  "choices": [
+   [
+    "Сравнить пирамиды SMNP и SABC по соответствующим рёбрам.",
+    "Параллельное сечение получается из основания гомотетией с центром S. Отношение объёмов равно кубу коэффициента подобия."
+   ],
+   [
+    "Взять отношение объёмов равным отношению высот.",
+    "Так можно поступить при равных площадях оснований. Здесь меняются и площадь, и высота."
+   ],
+   [
+    "Приравнять отношение объёмов к квадрату отношения рёбер.",
+    "Квадрат даёт отношение площадей MNP и ABC. Как изменяется высота малой пирамиды?"
+   ]
+  ],
+  "hint": "Сравните верхнюю пирамиду со всей пирамидой. Как параллельность сечения основанию связывает их рёбра?",
+  "steps": [
+   {
+    "ask": "Найдите отношение SM к SA.",
+    "a": 0.6,
+    "hint": "На SM приходится три доли. Сколько таких долей во всём ребре SA?",
+    "why": "SA = SM + MA, поэтому SM / SA = 3 / (3 + 2) = 0,6."
+   },
+   {
+    "ask": "Чему равен объём SMNP?",
+    "a": 162,
+    "hint": "Площадь основания меняется в квадрате отношения рёбер, а высота — в первой степени.",
+    "why": "V(SMNP) = 750 · 0,6³ = 162."
+   },
+   {
+    "ask": "Чему равен объём нижней части?",
+    "a": 588,
+    "hint": "Разделите всю пирамиду мысленно на верхнюю пирамиду и оставшуюся часть.",
+    "why": "Искомый объём равен 750 − 162 = 588."
+   }
+  ],
+  "proof": "Так как плоскости MNP и ABC параллельны, пирамиды SMNP и SABC подобны с коэффициентом SM / SA = 3/5. Их объёмы относятся как 27 : 125. Поэтому объём между параллельными плоскостями равен 750 · (1 − 27/125) = 588.",
+  "criterion": "Коэффициент подобия найден по целому ребру. Из полного объёма вычтен объём верхней пирамиды."
+ },
+ {
+  "n": 14,
+  "pair": 2,
+  "v": 1,
+  "title": "Объём всей пирамиды",
+  "skill": "Подобие пирамид и объёмы",
+  "q": "В пирамиде SABC сечение MNP параллельно основанию ABC. Точки M, N, P лежат соответственно на рёбрах SA, SB, SC. Известно, что BN = 0,75 · SB. Объём части между сечением и основанием равен 378. Найдите объём SABC.",
+  "svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 220\" role=\"img\" aria-label=\"Сечение MNP на рёбрах SA, SB и SC параллельно основанию ABC.\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\u003cpolygon points=\"35,135 128,198 176,22\" fill=\"#f2f6f9\"/>\u003cpolygon points=\"128,198 285,144 176,22\" fill=\"#e6eef3\"/>\u003cpolygon points=\"140.75,50.25 164,66 203.25,52.5\" fill=\"#d9f0ed\"/>\u003cpolyline points=\"35,135 285,144\" stroke=\"#49647d\" stroke-width=\"1.45\" fill=\"none\" stroke-dasharray=\"5 4\"/>\u003cpolyline points=\"35,135 128,198 285,144 176,22 35,135\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"128,198 176,22\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"140.75,50.25 164,66 203.25,52.5\" stroke=\"#087773\" stroke-width=\"2.4\" fill=\"none\"/>\u003cpolyline points=\"140.75,50.25 203.25,52.5\" stroke=\"#087773\" stroke-width=\"1.8\" fill=\"none\" stroke-dasharray=\"5 4\"/>\u003ccircle cx=\"35\" cy=\"135\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"24\" y=\"139\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">A\u003c/text>\u003ccircle cx=\"128\" cy=\"198\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"127\" y=\"215\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">B\u003c/text>\u003ccircle cx=\"285\" cy=\"144\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"296\" y=\"148\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">C\u003c/text>\u003ccircle cx=\"176\" cy=\"22\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"176\" y=\"13\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">S\u003c/text>\u003ccircle cx=\"140.75\" cy=\"50.25\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"127.75\" y=\"51.25\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">M\u003c/text>\u003ccircle cx=\"164\" cy=\"66\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"175\" y=\"82\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">N\u003c/text>\u003ccircle cx=\"203.25\" cy=\"52.5\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"213.25\" y=\"48.5\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">P\u003c/text>\u003c/svg>",
+  "choices": [
+   [
+    "Сравнить пирамиды SMNP и SABC по соответствующим рёбрам.",
+    "Параллельное сечение получается из основания гомотетией с центром S. Отношение объёмов равно кубу коэффициента подобия."
+   ],
+   [
+    "Взять отношение объёмов равным отношению высот.",
+    "Так можно поступить при равных площадях оснований. Здесь меняются и площадь, и высота."
+   ],
+   [
+    "Приравнять отношение объёмов к квадрату отношения рёбер.",
+    "Квадрат даёт отношение площадей MNP и ABC. Как изменяется высота малой пирамиды?"
+   ]
+  ],
+  "hint": "Сравните верхнюю пирамиду со всей пирамидой. Как параллельность сечения основанию связывает их рёбра?",
+  "steps": [
+   {
+    "ask": "Найдите отношение SN к SB.",
+    "a": 0.25,
+    "hint": "BN отсчитывается от основания. Где начинается ребро верхней пирамиды?",
+    "why": "SN / SB = 1 − BN / SB = 1 − 0,75 = 0,25."
+   },
+   {
+    "ask": "Во сколько раз объём всей пирамиды больше объёма верхней?",
+    "a": 64,
+    "hint": "Найдите отношение SB к SN и возведите его в куб.",
+    "why": "SB / SN = 4, поэтому V(SABC) / V(SMNP) = 4³ = 64."
+   },
+   {
+    "ask": "Чему равен объём SABC?",
+    "a": 384,
+    "hint": "Обозначьте объём маленькой пирамиды за одну долю. Сколько долей приходится на объём 378?",
+    "why": "На нижнюю часть приходится 64 − 1 = 63 доли. Одна доля равна 378 : 63 = 6, полный объём равен 64 · 6 = 384."
+   }
+  ],
+  "proof": "Из параллельности сечения основанию следует подобие пирамид SMNP и SABC. Поскольку SN = SB − BN = SB / 4, их объёмы относятся как 1 : 64. Тогда 63/64 объёма SABC составляют 378. Весь объём равен 378 · 64 / 63 = 384.",
+  "criterion": "К верхней пирамиде отнесена длина SN. Число 378 соответствует разности объёмов."
+ },
+ {
+  "n": 14,
+  "pair": 3,
+  "v": 0,
+  "title": "Рёбра тетраэдра",
+  "skill": "Угол между скрещивающимися прямыми",
+  "q": "В тетраэдре ABCD точки M, N и P — середины рёбер AB, AC и BD соответственно. Известно, что BC = AD = 10, NP = 8. Найдите косинус угла между прямыми BC и AD.",
+  "svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 220\" role=\"img\" aria-label=\"Тетраэдр ABCD. Точки M, N, P лежат на AB, AC и BD. Выделены рёбра BC, AD и треугольник MNP.\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\u003cpolygon points=\"195,22 132,196 24,170\" fill=\"#f2f6f9\"/>\u003cpolygon points=\"195,22 132,196 271,120\" fill=\"#e6eef3\"/>\u003cpolygon points=\"163.5,109 109.5,96 201.5,158\" fill=\"#d9f0ed\"/>\u003cpolyline points=\"24,170 271,120\" stroke=\"#49647d\" stroke-width=\"1.5\" fill=\"none\" stroke-dasharray=\"5 4\"/>\u003cpolyline points=\"195,22 24,170 132,196 271,120 195,22\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"195,22 132,196\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"24,170 132,196\" stroke=\"#af5318\" stroke-width=\"2.4\" fill=\"none\"/>\u003cpolyline points=\"195,22 271,120\" stroke=\"#af5318\" stroke-width=\"2.4\" fill=\"none\"/>\u003cpolyline points=\"109.5,96 163.5,109 201.5,158\" stroke=\"#087773\" stroke-width=\"2.2\" fill=\"none\"/>\u003cpolyline points=\"109.5,96 201.5,158\" stroke=\"#087773\" stroke-width=\"1.8\" fill=\"none\" stroke-dasharray=\"5 4\"/>\u003ccircle cx=\"195\" cy=\"22\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"195\" y=\"12\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">A\u003c/text>\u003ccircle cx=\"132\" cy=\"196\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"132\" y=\"213\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">B\u003c/text>\u003ccircle cx=\"24\" cy=\"170\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"14\" y=\"173\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">C\u003c/text>\u003ccircle cx=\"271\" cy=\"120\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"281\" y=\"124\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">D\u003c/text>\u003ccircle cx=\"163.5\" cy=\"109\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"175.5\" y=\"105\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">M\u003c/text>\u003ccircle cx=\"109.5\" cy=\"96\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"97.5\" y=\"95\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">N\u003c/text>\u003ccircle cx=\"201.5\" cy=\"158\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"212.5\" y=\"169\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">P\u003c/text>\u003c/svg>",
+  "choices": [
+   [
+    "Найти в треугольнике MNP отрезки, параллельные BC и AD.",
+    "У общей точки M можно сравнить направления двух рёбер. Покажите, что MN ∥ BC и MP ∥ AD."
+   ],
+   [
+    "Считать NP перпендикуляром к AD и BC.",
+    "Концы NP лежат на других рёбрах. Данные деления отрезков не устанавливают перпендикулярность NP к AD и BC."
+   ],
+   [
+    "Применить теорему косинусов к трём длинам BC, AD и NP как к сторонам одного треугольника.",
+    "BC и AD скрещиваются. Сначала постройте в одной плоскости отрезки нужных направлений."
+   ]
+  ],
+  "hint": "Рассмотрите отдельно грани ABC и ABD. Сравните доли рёбер, отсчитывая их в первой грани от A, во второй — от B.",
+  "steps": [
+   {
+    "ask": "Найдите MN.",
+    "a": 5,
+    "hint": "Что соединяет отрезок MN в треугольнике ABC?",
+    "why": "По свойству средней линии MN ∥ BC и MN = BC / 2 = 5."
+   },
+   {
+    "ask": "Чему равен косинус угла NMP в треугольнике MNP?",
+    "a": -0.28,
+    "hint": "MP — средняя линия треугольника ABD. Выразите косинус через три стороны MNP с учётом знака.",
+    "why": "MP = AD / 2 = 5. По теореме косинусов cos ∠NMP = (25 + 25 − 64) / 50 = −0,28.",
+    "mistakes": {
+     "0.28": "Сейчас рассматривается угол треугольника. Сравните квадрат NP с суммой квадратов MN и MP, чтобы определить знак косинуса."
+    }
+   },
+   {
+    "ask": "Найдите косинус угла между прямыми BC и AD.",
+    "a": 0.28,
+    "hint": "Может ли угол между прямыми быть больше 90°? Сравните угол при M со смежным углом.",
+    "why": "Угол NMP тупой. Угол между прямыми смежен с ним, его косинус равен 0,28.",
+    "mistakes": {
+     "-0.28": "Это косинус угла треугольника. Для угла между прямыми нужно взять меньший из двух смежных углов."
+    }
+   }
+  ],
+  "proof": "В треугольниках ABC и ABD отрезки MN и MP — средние линии. Получаем MN ∥ BC, MP ∥ AD и MN = MP = 5. По теореме косинусов cos ∠NMP = (5² + 5² − 8²) / (2 · 5 · 5) = −0,28. Угол между прямыми BC и AD равен меньшему из углов между MN и MP, поэтому искомый косинус равен 0,28.",
+  "criterion": "Доказаны обе параллельности и объяснена смена знака косинуса."
+ },
+ {
+  "n": 14,
+  "pair": 3,
+  "v": 1,
+  "title": "Три точки на рёбрах",
+  "skill": "Угол между скрещивающимися прямыми",
+  "q": "На рёбрах AB, AC, BD тетраэдра ABCD взяты соответственно M, N, P. Известно, что AM : MB = AN : NC = 1 : 2, BP : PD = 2 : 1. Даны BC = 15, AD = 9, NP = 7. Найдите косинус угла между прямыми BC и AD.",
+  "svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 220\" role=\"img\" aria-label=\"Тетраэдр ABCD. Точки M, N, P лежат на AB, AC и BD. Выделены рёбра BC, AD и треугольник MNP.\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\u003cpolygon points=\"195,22 132,196 24,170\" fill=\"#f2f6f9\"/>\u003cpolygon points=\"195,22 132,196 271,120\" fill=\"#e6eef3\"/>\u003cpolygon points=\"174,80 138,71.333 224.667,145.333\" fill=\"#d9f0ed\"/>\u003cpolyline points=\"24,170 271,120\" stroke=\"#49647d\" stroke-width=\"1.5\" fill=\"none\" stroke-dasharray=\"5 4\"/>\u003cpolyline points=\"195,22 24,170 132,196 271,120 195,22\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"195,22 132,196\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"24,170 132,196\" stroke=\"#af5318\" stroke-width=\"2.4\" fill=\"none\"/>\u003cpolyline points=\"195,22 271,120\" stroke=\"#af5318\" stroke-width=\"2.4\" fill=\"none\"/>\u003cpolyline points=\"138,71.333 174,80 224.667,145.333\" stroke=\"#087773\" stroke-width=\"2.2\" fill=\"none\"/>\u003cpolyline points=\"138,71.333 224.667,145.333\" stroke=\"#087773\" stroke-width=\"1.8\" fill=\"none\" stroke-dasharray=\"5 4\"/>\u003ccircle cx=\"195\" cy=\"22\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"195\" y=\"12\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">A\u003c/text>\u003ccircle cx=\"132\" cy=\"196\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"132\" y=\"213\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">B\u003c/text>\u003ccircle cx=\"24\" cy=\"170\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"14\" y=\"173\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">C\u003c/text>\u003ccircle cx=\"271\" cy=\"120\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"281\" y=\"124\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">D\u003c/text>\u003ccircle cx=\"174\" cy=\"80\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"186\" y=\"76\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">M\u003c/text>\u003ccircle cx=\"138\" cy=\"71.333\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"126\" y=\"70.333\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">N\u003c/text>\u003ccircle cx=\"224.667\" cy=\"145.333\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"235.667\" y=\"156.333\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">P\u003c/text>\u003c/svg>",
+  "choices": [
+   [
+    "Найти в треугольнике MNP отрезки, параллельные BC и AD.",
+    "У общей точки M можно сравнить направления двух рёбер. Покажите, что MN ∥ BC и MP ∥ AD."
+   ],
+   [
+    "Считать NP перпендикуляром к AD и BC.",
+    "Концы NP лежат на других рёбрах. Данные деления отрезков не устанавливают перпендикулярность NP к AD и BC."
+   ],
+   [
+    "Применить теорему косинусов к трём длинам BC, AD и NP как к сторонам одного треугольника.",
+    "BC и AD скрещиваются. Сначала постройте в одной плоскости отрезки нужных направлений."
+   ]
+  ],
+  "hint": "Рассмотрите отдельно грани ABC и ABD. Сравните доли рёбер, отсчитывая их в первой грани от A, во второй — от B.",
+  "steps": [
+   {
+    "ask": "Найдите MN.",
+    "a": 5,
+    "hint": "Запишите отношения AM / AB и AN / AC. Сравните треугольники AMN и ABC по двум сторонам и углу между ними.",
+    "why": "AM / AB = AN / AC = 1/3. По подобию MN ∥ BC и MN = 15 / 3 = 5."
+   },
+   {
+    "ask": "Найдите MP.",
+    "a": 6,
+    "hint": "Для грани ABD отсчитывайте доли от вершины B. Сравните BM / BA и BP / BD.",
+    "why": "BM / BA = BP / BD = 2/3. По подобию MP ∥ AD и MP = 9 · 2/3 = 6."
+   },
+   {
+    "ask": "Чему равен косинус угла между BC и AD?",
+    "a": 0.2,
+    "hint": "Найдите косинус угла при M из трёх сторон MNP и проверьте его знак.",
+    "why": "cos ∠NMP = (25 + 36 − 49) / (2 · 5 · 6) = 0,2. Угол острый, поэтому это искомый косинус."
+   }
+  ],
+  "proof": "Гомотетия с центром A и коэффициентом 1/3 переводит BC в MN. Гомотетия с центром B и коэффициентом 2/3 переводит AD в MP. Поэтому MN ∥ BC, MP ∥ AD, MN = 5, MP = 6. По теореме косинусов cos ∠NMP = (5² + 6² − 7²) / (2 · 5 · 6) = 0,2. Угол острый, поэтому он равен углу между прямыми BC и AD.",
+  "criterion": "Доли на AB отсчитаны от разных концов, получены два разных коэффициента подобия."
+ },
+ {
+  "n": 15,
+  "pair": 1,
+  "v": 0,
+  "title": "Знаки и границы",
+  "skill": "Метод интервалов с корнем чётной кратности",
+  "q": "Решите неравенство ((x − 2)²(x + 3))/(x − 5) ≥ 0. Сколько целых решений на отрезке [−5; 6]?",
+  "choices": [
+   [
+    "Отметить нули числителя и знаменателя, у каждой точки учесть кратность множителя.",
+    "При переходе через корень чётной кратности знак сохраняется. Сам ноль числителя проверяют отдельно."
+   ],
+   [
+    "Разделить обе части на (x − 2)² и больше к этому множителю не возвращаться.",
+    "В точке x = 2 деление невозможно. Проверьте в ней исходную дробь, прежде чем исключать эту точку."
+   ],
+   [
+    "При переходе через каждую из трёх точек менять знак дроби.",
+    "По обе стороны от 2 квадрат (x − 2)² положителен. Остальные множители при переходе через 2 знак не меняют."
+   ]
+  ],
+  "hint": "Проверьте, чем отличается множитель со степенью 2 от линейных. В какой точке дробь не определена?",
+  "steps": [
+   {
+    "ask": "При каком x знаменатель равен нулю?",
+    "a": 5,
+    "hint": "Решите уравнение для выражения под дробной чертой.",
+    "why": "При x = 5 дробь не определена, эту точку всегда исключаем."
+   },
+   {
+    "ask": "Какая точка входит в ответ, хотя вблизи неё с обеих сторон дробь отрицательна?",
+    "a": 2,
+    "hint": "Между −3 и 5 отношение (x + 3)/(x − 5) отрицательно. Когда квадрат делает всё выражение нулём?",
+    "why": "При x = 2 числитель равен нулю. Во всех остальных точках между −3 и 5 дробь отрицательна."
+   },
+   {
+    "ask": "Сколько целых решений на отрезке [−5; 6]?",
+    "a": 5,
+    "hint": "Посчитайте целые точки от левого конца до первого нуля, затем отдельную точку и целые числа правее нуля знаменателя.",
+    "why": "На отрезке подходят −5, −4, −3, 2 и 6. Всего пять целых чисел.",
+    "mistakes": {
+     "4": "Перепроверьте x = 2. Числитель обращается в ноль, хотя знак на соседних промежутках одинаков."
+    }
+   }
+  ],
+  "proof": "При x ≠ 2 и x ≠ 5 знак дроби совпадает со знаком (x + 3)/(x − 5). Это отношение неотрицательно на (−∞; −3] ∪ (5; +∞). Кроме того, x = 2 даёт ноль исходной дроби. Ответ — (−∞; −3] ∪ {2} ∪ (5; +∞). На заданном отрезке пять целых решений.",
+  "criterion": "Включён ли отдельный ноль числителя? Исключена ли точка, где дробь не определена?"
+ },
+ {
+  "n": 15,
+  "pair": 1,
+  "v": 1,
+  "title": "Какие границы включить?",
+  "skill": "Сокращение дроби с сохранением ограничений",
+  "q": "Решите неравенство ((x + 1)(x − 4)²)/((x − 2)(x − 4)) ≤ 0. Найдите сумму целых решений на отрезке [−3; 5].",
+  "choices": [
+   [
+    "Записать ограничения знаменателя, сократить общий множитель и расставить знаки.",
+    "При сохранении исходных ограничений сокращение законно. Точку сокращения нельзя добавлять в ответ."
+   ],
+   [
+    "Сократить x − 4 и включить все нули оставшегося числителя.",
+    "В исходной дроби при x = 4 одновременно обращаются в ноль числитель и знаменатель. Это не значение ноль."
+   ],
+   [
+    "Умножить на (x − 2)(x − 4), оставив знак неравенства прежним для всех допустимых x.",
+    "Подставьте x = 3 в знаменатель. При умножении на отрицательное число знак неравенства меняется."
+   ]
+  ],
+  "hint": "Сначала запишите, при каких значениях x исходная запись теряет смысл. Не стирайте эти пометки при сокращении.",
+  "steps": [
+   {
+    "ask": "Сколько различных чисел исключает исходный знаменатель?",
+    "a": 2,
+    "hint": "Приравняйте каждый из двух множителей знаменателя к нулю.",
+    "why": "Запрещены два значения, 2 и 4. Оба остаются запрещёнными и после сокращения."
+   },
+   {
+    "ask": "Какой ноль числителя сокращённой дроби можно включить в ответ?",
+    "a": -1,
+    "hint": "Найдите оба нуля произведения (x + 1)(x − 4) и сверьте их с ограничениями.",
+    "why": "Из двух нулей −1 и 4 допустим только −1."
+   },
+   {
+    "ask": "Найдите сумму целых решений на отрезке [−3; 5].",
+    "a": -3,
+    "hint": "Знак дроби при x > 4 положителен. Перейдите влево, меняя знак у каждого простого множителя, и отберите допустимые целые числа.",
+    "why": "В ответ входят −3, −2, −1 и 3. Их сумма равна −3."
+   }
+  ],
+  "proof": "Из знаменателя получаем x ≠ 2, x ≠ 4. На этой области дробь равна (x + 1)(x − 4)/(x − 2). Знаки на промежутках слева направо равны −, +, −, +. Из граничных точек подходит только −1. Получаем (−∞; −1] ∪ (2; 4). На отрезке сумма равна −3 − 2 − 1 + 3 = −3.",
+  "criterion": "Сохранено ли ограничение x ≠ 4? Учтены ли целые решения на обеих частях ответа?"
+ },
+ {
+  "n": 15,
+  "pair": 2,
+  "v": 0,
+  "title": "Когда логарифм не больше единицы?",
+  "skill": "Переменное основание логарифма",
+  "q": "Решите неравенство logₓ(x² − 3x + 3) ≤ 1. Найдите сумму всех его целых решений.",
+  "choices": [
+   [
+    "Сравнить аргумент с x отдельно при 0 \u003c x \u003c 1 и при x > 1, предварительно проверив область определения.",
+    "Единицу можно заменить на logₓ x. Направление сравнения зависит от основания."
+   ],
+   [
+    "Для любого x > 0 перейти к неравенству x² − 3x + 3 ≤ x.",
+    "Основание между нулём и единицей даёт убывающую функцию. Кроме того, основание 1 не допускается."
+   ],
+   [
+    "Сравнить аргумент с единицей, поскольку она стоит в правой части.",
+    "Логарифм единицы равен нулю. Найдите число, логарифм которого при основании x равен 1."
+   ]
+  ],
+  "hint": "Запишите число 1 в виде логарифма с тем же основанием. Определите, когда эта логарифмическая функция убывает.",
+  "steps": [
+   {
+    "ask": "Найдите наименьшее значение выражения x² − 3x + 3.",
+    "a": 0.75,
+    "hint": "Выделите полный квадрат двучлена, вычтя и прибавив квадрат половины коэффициента при x.",
+    "why": "Имеем (x − 1,5)² + 0,75. Минимум равен 0,75, поэтому аргумент всегда положителен."
+   },
+   {
+    "ask": "При x > 1 найдите наибольшее решение неравенства.",
+    "a": 3,
+    "hint": "При возрастающем логарифме перенесите x из правой части влево и разложите полученный трёхчлен.",
+    "why": "Требуется (x − 1)(x − 3) ≤ 0 при x > 1. Подходит промежуток (1; 3], верхняя граница равна 3."
+   },
+   {
+    "ask": "Найдите сумму всех целых решений.",
+    "a": 5,
+    "hint": "Восстановите ветвь с основанием между нулём и единицей и проверьте, есть ли там целые числа. Не включайте само основание 1.",
+    "why": "При 0 \u003c x \u003c 1 произведение (x − 1)(x − 3) положительно, как и требуется. Целые решения лежат во второй ветви, это 2 и 3. Сумма равна 5."
+   }
+  ],
+  "proof": "Имеем x² − 3x + 3 = (x − 1,5)² + 0,75 > 0. Основание x положительно и отлично от 1. Сравним с logₓ x. При 0 \u003c x \u003c 1 требуется (x − 1)(x − 3) ≥ 0, что верно на всём промежутке. При x > 1 требуется (x − 1)(x − 3) ≤ 0. Ответ — (0; 1) ∪ (1; 3]. Сумма целых решений равна 5.",
+  "criterion": "Доказана ли положительность аргумента? Изменён ли знак при убывающем логарифме?"
+ },
+ {
+  "n": 15,
+  "pair": 2,
+  "v": 1,
+  "title": "Два ограничения на основание",
+  "skill": "Переменное основание и обращение аргумента в ноль",
+  "q": "Решите неравенство log₍ₓ₋₁₎((x − 3)²) ≤ 1. Найдите сумму целых решений.",
+  "choices": [
+   [
+    "Проверить основание и аргумент, затем разделить случаи по положению x − 1 относительно единицы.",
+    "Сначала нужно исключить недопустимые точки. Только после этого можно сравнивать аргумент с основанием в каждом случае."
+   ],
+   [
+    "Считать аргумент положительным при всех x, ведь он записан в квадрате.",
+    "Квадрат может обратиться в ноль. Проверьте, существует ли тогда логарифм."
+   ],
+   [
+    "Менять направление сравнения при переходе x через единицу.",
+    "С единицей сравнивают всё основание x − 1. Найдите x, при котором само основание равно единице."
+   ]
+  ],
+  "hint": "Выпишите отдельно три условия существования логарифма. По какому из них определяется граница между возрастанием и убыванием?",
+  "steps": [
+   {
+    "ask": "Какое значение x исключает только условие на аргумент?",
+    "a": 3,
+    "hint": "Проверьте, когда квадрат (x − 3)² перестаёт быть строго положительным.",
+    "why": "Аргумент равен нулю при x = 3. Основание в этой точке равно 2, но логарифм нуля не определён."
+   },
+   {
+    "ask": "Найдите верхнюю границу множества решений при x − 1 > 1.",
+    "a": 5,
+    "hint": "Сравните (x − 3)² с x − 1. После переноса всех членов влево найдите больший корень трёхчлена.",
+    "why": "Получаем x² − 7x + 10 ≤ 0, то есть (x − 2)(x − 5) ≤ 0. При x > 2 и x ≠ 3 верхняя граница равна 5."
+   },
+   {
+    "ask": "Чему равна сумма целых решений?",
+    "a": 9,
+    "hint": "В промежутке 1 \u003c x \u003c 2 проверьте направление сравнения. Затем исключите недопустимые целые точки из второго промежутка.",
+    "why": "При 1 \u003c x \u003c 2 выполняется (x − 2)(x − 5) ≥ 0. Целых чисел там нет. Во второй ветви подходят 4 и 5, их сумма равна 9."
+   }
+  ],
+  "proof": "Область определения задают x > 1, x ≠ 2, x ≠ 3. Сравним с log₍ₓ₋₁₎(x − 1). При 1 \u003c x \u003c 2 требуется (x − 2)(x − 5) ≥ 0, и весь этот промежуток подходит. При x > 2 требуется (x − 2)(x − 5) ≤ 0 с исключением x = 3. Ответ — (1; 2) ∪ (2; 3) ∪ (3; 5]. Сумма целых решений равна 9.",
+  "criterion": "Отражены ли в ответе и запрещённое основание 1, и обращение аргумента в ноль?"
+ },
+ {
+  "n": 15,
+  "pair": 3,
+  "v": 0,
+  "title": "Сравнение с x",
+  "skill": "Знак правой части перед возведением в квадрат",
+  "q": "Решите неравенство √(x + 6) ≥ x. Найдите длину полученного промежутка.",
+  "choices": [
+   [
+    "Определить область допустимых значений и рассмотреть отдельно x ≤ 0 и x > 0.",
+    "Квадратный корень неотрицателен. Если правая часть неположительна, на области определения сравнение уже выполнено."
+   ],
+   [
+    "Сразу перейти к x + 6 ≥ x² при всех допустимых x.",
+    "Проверьте x = −6. Исходное сравнение верно, а после возведения в квадрат это значение потеряно."
+   ],
+   [
+    "Исключить все отрицательные x, так как квадратный корень неотрицателен.",
+    "Знак корня не задаёт знак правой части. Неотрицательное число больше любого отрицательного числа."
+   ]
+  ],
+  "hint": "Можно ли установить, какая из частей больше, зная только их знаки? Начните с неположительных x.",
+  "steps": [
+   {
+    "ask": "Найдите левую границу области определения.",
+    "a": -6,
+    "hint": "Потребуйте, чтобы подкоренное выражение не было отрицательным.",
+    "why": "Из x + 6 ≥ 0 получаем x ≥ −6. На всём промежутке [−6; 0] исходное сравнение верно."
+   },
+   {
+    "ask": "Каково наибольшее решение при x > 0?",
+    "a": 3,
+    "hint": "На этой ветви обе части неотрицательны. Возведите их в квадрат и перенесите всё в одну часть.",
+    "why": "Получаем x² − x − 6 ≤ 0, или (x − 3)(x + 2) ≤ 0. Для x > 0 остаётся промежуток (0; 3]."
+   },
+   {
+    "ask": "Чему равна длина объединения двух найденных промежутков?",
+    "a": 9,
+    "hint": "Соедините части у нуля и вычтите левую границу из правой.",
+    "why": "Решения образуют [−6; 3]. Длина равна 3 − (−6) = 9."
+   }
+  ],
+  "proof": "Корень определён при x ≥ −6. Для −6 ≤ x ≤ 0 левая часть неотрицательна, а правая неположительна. При x > 0 после равносильного возведения в квадрат получается (x − 3)(x + 2) ≤ 0, откуда 0 \u003c x ≤ 3. Ответ — [−6; 3], длина равна 9.",
+  "criterion": "Объяснено ли, почему вся отрицательная часть области определения вошла в ответ?"
+ },
+ {
+  "n": 15,
+  "pair": 3,
+  "v": 1,
+  "title": "Сравнение с разностью",
+  "skill": "Необходимое условие для верхней границы корня",
+  "q": "Решите неравенство √(2x + 4) ≤ x − 2. Найдите сумму целых решений, не превосходящих 10.",
+  "choices": [
+   [
+    "Потребовать неотрицательности правой части и подкоренного выражения, затем сравнить квадраты.",
+    "Число, которое не меньше квадратного корня, не может быть отрицательным. На допустимой ветви возведение в квадрат равносильно."
+   ],
+   [
+    "Считать, что при x \u003c 2 подходят все значения из области определения.",
+    "Если x \u003c 2, правая часть отрицательна. Неотрицательный корень не может быть меньше отрицательного числа."
+   ],
+   [
+    "Оставить только условие 2x + 4 ≥ 0 и сразу возвести обе части в квадрат.",
+    "При x = 0 квадраты равны. Подставьте это значение в исходное неравенство и сравните знаки частей."
+   ]
+  ],
+  "hint": "Квадратный корень здесь должен быть не больше правой части. Какое условие это накладывает на разность x − 2?",
+  "steps": [
+   {
+    "ask": "Какова нижняя граница для x после учёта знаков обеих частей, до возведения в квадрат?",
+    "a": 2,
+    "hint": "Пересеките условия 2x + 4 ≥ 0 и x − 2 ≥ 0.",
+    "why": "Первое условие даёт x ≥ −2, второе даёт x ≥ 2. Вместе они оставляют x ≥ 2."
+   },
+   {
+    "ask": "Найдите наименьшее решение исходного неравенства.",
+    "a": 6,
+    "hint": "Раскройте квадрат (x − 2)² и вычтите из него 2x + 4. Сохраните ограничение на x.",
+    "why": "Получаем x(x − 6) ≥ 0. На луче x ≥ 2 условие выполняется только при x ≥ 6."
+   },
+   {
+    "ask": "Найдите сумму целых решений, не превосходящих 10.",
+    "a": 40,
+    "hint": "Перечислите целые числа от начала полученного луча до 10 включительно.",
+    "why": "Сумма равна 6 + 7 + 8 + 9 + 10 = 40."
+   }
+  ],
+  "proof": "Поскольку √(2x + 4) ≥ 0, необходимо x − 2 ≥ 0. При x ≥ 2 корень определён, и исходное неравенство равносильно 2x + 4 ≤ (x − 2)², то есть x(x − 6) ≥ 0. Получаем [6; +∞). Целые решения до 10 включительно дают сумму 40.",
+  "criterion": "Сохранено ли условие x ≥ 2 после возведения в квадрат? Проверена ли нижняя граница ответа?"
+ },
+ {
+  "n": 16,
+  "pair": 1,
+  "v": 0,
+  "title": "Два графика выплат",
+  "skill": "Долг до и после платежа",
+  "q": "В начале каждого года банк начисляет 10% на остаток долга, затем заёмщик вносит один платёж. По таблице найдите второй платёж каждого плана и разность полных выплат А − Б. Все суммы в тысячах рублей.",
+  "choices": [
+   [
+    "Увеличить долг на начало года на проценты и вычесть остаток после платежа.",
+    "После начисления долг вырос. Платёж уменьшил его до суммы в следующем столбце."
+   ],
+   [
+    "Вычесть из долга на начало года долг на конец года.",
+    "Разность остатков даёт погашение основного долга. Чем заёмщик заплатит проценты?"
+   ],
+   [
+    "Начислить проценты каждый год на первоначальный кредит.",
+    "После первого платежа часть долга уже погашена. Найдите новую базу начисления."
+   ]
+  ],
+  "hint": "Отметьте две соседние клетки для второго года. В какой из них указан долг до начисления процентов?",
+  "steps": [
+   {
+    "ask": "Второй платёж по плану А, тыс. руб.",
+    "a": 405,
+    "hint": "В начале второго года долг равен 550. Учтите начисление, затем оставьте на счёте долг 200.",
+    "why": "550 · 1,10 − 200 = 405.",
+    "mistakes": {
+     "350": "Это только погашение основного долга. Добавьте проценты за второй год.",
+     "55": "Это только проценты. Добавьте сумму, на которую уменьшился основной долг."
+    }
+   },
+   {
+    "ask": "Второй платёж по плану Б, тыс. руб.",
+    "a": 195,
+    "hint": "Возьмите строку Б. Увеличьте 450 на 10% и сравните с 300.",
+    "why": "450 · 1,10 − 300 = 195.",
+    "mistakes": {
+     "150": "Осталось добавить проценты на долг в начале второго года.",
+     "45": "Найден процентный платёж. Какая часть долга погашена?"
+    }
+   },
+   {
+    "ask": "Разность А − Б за три года, тыс. руб.",
+    "a": 0,
+    "hint": "Основной долг одинаков. Сравните суммы остатков, на которые банк начислял проценты за все три года.",
+    "why": "А = 900 + 0,10 · (900 + 550 + 200) = 1065. Б = 900 + 0,10 · (900 + 450 + 300) = 1065. Разность равна 0.",
+    "mistakes": {
+     "210": "Так сравниваются только вторые платежи. Учтите первый и третий годы."
+    }
+   }
+  ],
+  "proof": "Платёж равен долгу с процентами за вычетом остатка. Во втором году получаем 405 и 195. Сумма погашений за три года равна 900 по каждому плану, поэтому разность выплат равна разности процентов. Это 0,10 · (550 + 200 − 450 − 300) = 0.",
+  "criterion": "В записи должны быть два разных вторых платежа и сравнение выплат за весь срок.",
+  "svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 324 127\" role=\"img\" aria-label=\"Остаток долга по годам в тысячах рублей\" font-family=\"Arial, sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#17384c\">\u003ctext x=\"162\" y=\"17\" font-weight=\"bold\">Долг после платежа, тыс. руб.\u003c/text>\u003crect x=\"2\" y=\"23\" width=\"320\" height=\"29\" rx=\"6\" fill=\"#e8edf5\"/>\u003ctext x=\"33\" y=\"43\">План\u003c/text>\u003ctext x=\"97\" y=\"43\">Старт\u003c/text>\u003ctext x=\"161\" y=\"43\">Год 1\u003c/text>\u003ctext x=\"225\" y=\"43\">Год 2\u003c/text>\u003ctext x=\"289\" y=\"43\">Год 3\u003c/text>\u003crect x=\"2\" y=\"54\" width=\"320\" height=\"29\" rx=\"6\" fill=\"#dcf2ed\"/>\u003ctext x=\"33\" y=\"74\">А\u003c/text>\u003ctext x=\"97\" y=\"74\">900\u003c/text>\u003ctext x=\"161\" y=\"74\">550\u003c/text>\u003ctext x=\"225\" y=\"74\">200\u003c/text>\u003ctext x=\"289\" y=\"74\">0\u003c/text>\u003crect x=\"2\" y=\"85\" width=\"320\" height=\"29\" rx=\"6\" fill=\"#f9eccf\"/>\u003ctext x=\"33\" y=\"105\">Б\u003c/text>\u003ctext x=\"97\" y=\"105\">900\u003c/text>\u003ctext x=\"161\" y=\"105\">450\u003c/text>\u003ctext x=\"225\" y=\"105\">300\u003c/text>\u003ctext x=\"289\" y=\"105\">0\u003c/text>\u003c/svg>"
+ },
+ {
+  "n": 16,
+  "pair": 1,
+  "v": 1,
+  "title": "Два графика выплат",
+  "skill": "Долг до и после платежа",
+  "q": "В начале каждого года банк начисляет 8% на остаток долга, затем заёмщик вносит один платёж. По таблице найдите второй платёж каждого плана и разность полных выплат А − Б. Все суммы в тысячах рублей.",
+  "choices": [
+   [
+    "Увеличить долг на начало года на проценты и вычесть остаток после платежа.",
+    "После начисления долг вырос. Платёж уменьшил его до суммы в следующем столбце."
+   ],
+   [
+    "Вычесть из долга на начало года долг на конец года.",
+    "Разность остатков даёт погашение основного долга. Чем заёмщик заплатит проценты?"
+   ],
+   [
+    "Начислить проценты каждый год на первоначальный кредит.",
+    "После первого платежа часть долга уже погашена. Найдите новую базу начисления."
+   ]
+  ],
+  "hint": "Отметьте две соседние клетки для второго года. В какой из них указан долг до начисления процентов?",
+  "steps": [
+   {
+    "ask": "Второй платёж по плану А, тыс. руб.",
+    "a": 240,
+    "hint": "В начале второго года долг равен 500. Учтите начисление, затем оставьте на счёте долг 300.",
+    "why": "500 · 1,08 − 300 = 240.",
+    "mistakes": {
+     "200": "Это только погашение основного долга. Добавьте проценты за второй год.",
+     "40": "Это только проценты. Добавьте сумму, на которую уменьшился основной долг."
+    }
+   },
+   {
+    "ask": "Второй платёж по плану Б, тыс. руб.",
+    "a": 548,
+    "hint": "Возьмите строку Б. Увеличьте 600 на 8% и сравните с 100.",
+    "why": "600 · 1,08 − 100 = 548.",
+    "mistakes": {
+     "500": "Осталось добавить проценты на долг в начале второго года.",
+     "48": "Найден процентный платёж. Какая часть долга погашена?"
+    }
+   },
+   {
+    "ask": "Разность А − Б за три года, тыс. руб.",
+    "a": 8,
+    "hint": "Основной долг одинаков. Сравните суммы остатков, на которые банк начислял проценты за все три года.",
+    "why": "А = 800 + 0,08 · (800 + 500 + 300) = 928. Б = 800 + 0,08 · (800 + 600 + 100) = 920. Разность равна 8.",
+    "mistakes": {
+     "-308": "Так сравниваются только вторые платежи. Учтите первый и третий годы.",
+     "0": "У планов разная сумма остатков. Сравните начальные долги во втором и третьем годах.",
+     "-8": "Проверьте порядок вычитания. Из выплат по А вычитаются выплаты по Б."
+    }
+   }
+  ],
+  "proof": "Платёж равен долгу с процентами за вычетом остатка. Во втором году получаем 240 и 548. Сумма погашений за три года равна 800 по каждому плану, поэтому разность выплат равна разности процентов. Это 0,08 · (500 + 300 − 600 − 100) = 8.",
+  "criterion": "В записи должны быть два разных вторых платежа и сравнение выплат за весь срок.",
+  "svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 324 127\" role=\"img\" aria-label=\"Остаток долга по годам в тысячах рублей\" font-family=\"Arial, sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#17384c\">\u003ctext x=\"162\" y=\"17\" font-weight=\"bold\">Долг после платежа, тыс. руб.\u003c/text>\u003crect x=\"2\" y=\"23\" width=\"320\" height=\"29\" rx=\"6\" fill=\"#e8edf5\"/>\u003ctext x=\"33\" y=\"43\">План\u003c/text>\u003ctext x=\"97\" y=\"43\">Старт\u003c/text>\u003ctext x=\"161\" y=\"43\">Год 1\u003c/text>\u003ctext x=\"225\" y=\"43\">Год 2\u003c/text>\u003ctext x=\"289\" y=\"43\">Год 3\u003c/text>\u003crect x=\"2\" y=\"54\" width=\"320\" height=\"29\" rx=\"6\" fill=\"#dcf2ed\"/>\u003ctext x=\"33\" y=\"74\">А\u003c/text>\u003ctext x=\"97\" y=\"74\">800\u003c/text>\u003ctext x=\"161\" y=\"74\">500\u003c/text>\u003ctext x=\"225\" y=\"74\">300\u003c/text>\u003ctext x=\"289\" y=\"74\">0\u003c/text>\u003crect x=\"2\" y=\"85\" width=\"320\" height=\"29\" rx=\"6\" fill=\"#f9eccf\"/>\u003ctext x=\"33\" y=\"105\">Б\u003c/text>\u003ctext x=\"97\" y=\"105\">800\u003c/text>\u003ctext x=\"161\" y=\"105\">600\u003c/text>\u003ctext x=\"225\" y=\"105\">100\u003c/text>\u003ctext x=\"289\" y=\"105\">0\u003c/text>\u003c/svg>"
+ },
+ {
+  "n": 16,
+  "pair": 2,
+  "v": 0,
+  "title": "Пять платежей",
+  "skill": "Сумма остатков",
+  "q": "Кредит 1 200 тыс. руб. погашают за 5 лет. Ежегодно долг растёт на 12%, затем вносится платёж. После него долг каждый год уменьшается на одну и ту же сумму по сравнению с началом года. Сколько всего выплатят банку в тысячах рублей?",
+  "choices": [
+   [
+    "Составить ряд долгов до начислений и сложить проценты по годам.",
+    "Одинаковы части основного долга, проценты каждый год начисляются на меньший остаток."
+   ],
+   [
+    "Первый платёж умножить на пять.",
+    "После первого года долг меньше. Сравните проценты за первый и второй годы."
+   ],
+   [
+    "Пять раз умножить сумму кредита на 1,12.",
+    "Такой рост был бы без промежуточных платежей. Учтите ежегодное погашение."
+   ]
+  ],
+  "hint": "Сравните, что уменьшается на одну и ту же величину — долг или платёж.",
+  "steps": [
+   {
+    "ask": "На сколько тыс. руб. за год уменьшается основной долг?",
+    "a": 240,
+    "hint": "Разделите начальный долг на число лет.",
+    "why": "1 200 : 5 = 240.",
+    "mistakes": {
+     "144": "Это проценты за первый год. Нас интересует уменьшение долга."
+    }
+   },
+   {
+    "ask": "Сложите пять остатков до начисления процентов, тыс. руб.",
+    "a": 3600,
+    "hint": "Первое слагаемое — 1 200. Вычитайте каждый раз погашенную часть. Долг после пятого платежа не нужен.",
+    "why": "1 200 + 960 + 720 + 480 + 240 = 3 600.",
+    "mistakes": {
+     "2400": "Не пропусти первый год. В нём проценты начислены на всю сумму."
+    }
+   },
+   {
+    "ask": "Сумма всех платежей, тыс. руб.",
+    "a": 1632,
+    "hint": "К возвращённому кредиту прибавьте 12% от суммы пяти остатков.",
+    "why": "1 200 + 0,12 · 3 600 = 1 632.",
+    "mistakes": {
+     "432": "Это переплата. Сам кредит тоже нужно вернуть."
+    }
+   }
+  ],
+  "proof": "Основной долг за год уменьшается на 240. На начало пяти лет остатки составляют 1 200, 960, 720, 480 и 240. Их сумма 3 600. Всего внесено 1 200 + 3 600 · 0,12 = 1 632 тыс. руб.",
+  "criterion": "Объясните, почему первый остаток 1 200, а последний 240."
+ },
+ {
+  "n": 16,
+  "pair": 2,
+  "v": 1,
+  "title": "Ставка банка",
+  "skill": "Сумма остатков",
+  "q": "В кредит взяли 800 тыс. руб. на 4 года. Каждый год сначала начисляют один и тот же процент на остаток, затем вносят платёж. Основной долг сокращается равными долями. Всего банку заплатили 1 020 тыс. руб. Найдите годовую ставку в процентах.",
+  "choices": [
+   [
+    "Разделить переплату на сумму долгов на начало четырёх лет.",
+    "Проценты за каждый год начисляются на свой остаток по единой ставке."
+   ],
+   [
+    "Разделить переплату на сумму кредита и на четыре.",
+    "Так все четыре года проценты начислялись бы на 800. Каким был долг во второй год?"
+   ],
+   [
+    "Найти ставку сложного процента для роста с 800 до 1 020.",
+    "Сумма всех выплат не является долгом в конце четвёртого года. Между начислениями были платежи."
+   ]
+  ],
+  "hint": "Разделите все выплаты на возврат самого кредита и проценты за четыре года.",
+  "steps": [
+   {
+    "ask": "Сколько заплатили сверх суммы кредита, тыс. руб.?",
+    "a": 220,
+    "hint": "Уберите из полной выплаты первоначальный кредит.",
+    "why": "1 020 − 800 = 220.",
+    "mistakes": {}
+   },
+   {
+    "ask": "Чему равна сумма остатков перед четырьмя начислениями, тыс. руб.?",
+    "a": 2000,
+    "hint": "Найдите четвёртую часть кредита. Начните с 800 и шаг за шагом вычитайте эту часть.",
+    "why": "800 + 600 + 400 + 200 = 2 000.",
+    "mistakes": {}
+   },
+   {
+    "ask": "Какова ставка? Введите число процентов.",
+    "a": 11,
+    "hint": "Сравните сумму процентов с общей базой начисления. Переведите долю в проценты.",
+    "why": "220 : 2 000 · 100 = 11.",
+    "mistakes": {
+     "0.11": "Получена доля. Переведите её в проценты."
+    }
+   }
+  ],
+  "proof": "Если годовая ставка равна p%, то 220 = (800 + 600 + 400 + 200) · p/100. Отсюда p = 11. Обратная проверка даёт 800 + 220 = 1 020.",
+  "criterion": "Укажите, какая сумма является базой каждого начисления."
+ },
+ {
+  "n": 16,
+  "pair": 3,
+  "v": 0,
+  "title": "Два одинаковых взноса",
+  "skill": "Переход между годами",
+  "q": "Взяли 420 тыс. руб. на 2 года под 10% годовых. После каждого начисления делают одинаковый платёж. Второй платёж закрывает кредит. Найдите величину платежа в тысячах рублей.",
+  "choices": [
+   [
+    "Составить уравнение для долга после двух начислений и двух платежей.",
+    "Остаток после первого платежа станет базой второго начисления."
+   ],
+   [
+    "Разделить 420 пополам и добавить к каждой половине проценты от 420.",
+    "Суммы платежей равны, но проценты по годам различаются."
+   ],
+   [
+    "Умножить 420 на 1,1² и разделить пополам.",
+    "В первом году платёж уже уменьшил долг. Нельзя начислять на него проценты во втором."
+   ]
+  ],
+  "hint": "Назовите платёж x. Какой остаток перейдёт на второй год?",
+  "steps": [
+   {
+    "ask": "Долг перед первым платежом, тыс. руб.",
+    "a": 462,
+    "hint": "Увеличьте 420 на одну десятую.",
+    "why": "420 · 1,1 = 462.",
+    "mistakes": {}
+   },
+   {
+    "ask": "Пусть x — ежегодный платёж. После раскрытия скобок получается 462 · 1,1 = kx. Найдите k.",
+    "a": 2.1,
+    "hint": "Запишите остаток 462 − x. После начисления на него процентов вычтите ещё один x.",
+    "why": "(462 − x) · 1,1 − x = 0. Коэффициент справа равен 1,1 + 1 = 2,1.",
+    "mistakes": {}
+   },
+   {
+    "ask": "Ежегодный платёж, тыс. руб.",
+    "a": 242,
+    "hint": "Разделите 462 · 1,1 на найденный коэффициент.",
+    "why": "508,2 : 2,1 = 242.",
+    "mistakes": {}
+   }
+  ],
+  "proof": "После первого платежа остаётся 462 − x. Условие погашения (462 − x) · 1,1 = x даёт x = 242. Проверка по остаткам даёт 462 − 242 = 220 и 220 · 1,1 = 242.",
+  "criterion": "Второе начисление должно относиться ко всему остатку в скобках."
+ },
+ {
+  "n": 16,
+  "pair": 3,
+  "v": 1,
+  "title": "Взнос с доплатой",
+  "skill": "Переход между годами",
+  "q": "Банк выдал 500 тыс. руб. на 2 года под 20% годовых. В конце каждого года после начисления процентов внесли платёж. Первый был на 50 тыс. руб. больше второго. Кредит закрыт. Найдите второй платёж в тысячах рублей.",
+  "choices": [
+   [
+    "Обозначить второй платёж x и после первого начисления вычесть x + 50.",
+    "Остаток первого года нужно снова увеличить на 20%, затем вычесть x."
+   ],
+   [
+    "Обозначить второй платёж x и вычесть в первый год x − 50.",
+    "Тогда первый платёж меньше второго. Ещё раз прочитайте, в какой год заплатили больше."
+   ],
+   [
+    "Вычесть 50 из первоначального кредита до первого начисления.",
+    "Доплата входит в первый платёж. Проценты за первый год начислялись до него."
+   ]
+  ],
+  "hint": "Возьмите меньший платёж за x. В каком году к нему добавили ещё 50?",
+  "steps": [
+   {
+    "ask": "Долг после первого начисления, до платежа, тыс. руб.",
+    "a": 600,
+    "hint": "Прибавьте к 500 пятую часть этой суммы.",
+    "why": "500 · 1,2 = 600.",
+    "mistakes": {}
+   },
+   {
+    "ask": "Пусть после первого платежа осталось b − x. Найдите b.",
+    "a": 550,
+    "hint": "Вычтите первый платёж целиком, затем раскройте скобки.",
+    "why": "600 − (x + 50) = 550 − x.",
+    "mistakes": {}
+   },
+   {
+    "ask": "Второй платёж, тыс. руб.",
+    "a": 300,
+    "hint": "Остаток умножьте на 1,2 и приравняйте ко второму платежу.",
+    "why": "1,2 · (550 − x) = x, поэтому x = 660 : 2,2 = 300.",
+    "mistakes": {
+     "350": "Это первый платёж. Требуется второй, меньший."
+    }
+   }
+  ],
+  "proof": "При втором платеже x первый равен x + 50. Из 1,2 · (600 − x − 50) = x получаем x = 300. Проверка даёт 600 − 350 = 250 и 250 · 1,2 = 300.",
+  "criterion": "Покажите, когда именно учтена доплата, и проверьте, какой платёж больше."
+ },
+ {
+  "n": 17,
+  "pair": 1,
+  "v": 0,
+  "title": "Два треугольника в круге",
+  "skill": "Пересечение хорд и отношение площадей",
+  "q": "Хорды AB и CD пересекаются в точке E. Даны AE = 6, EB = 8 и CE : ED = 1 : 3. Найдите отношение площади треугольника AEC к площади треугольника BED.",
+  "svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 220\" role=\"img\" aria-label=\"В точке E пересекаются хорды AB и CD. Выделены треугольники AEC и BED.\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\u003cpolygon points=\"95.864,56.317 150.838,56.317 172.827,26.997\" fill=\"#d9f0ed\"/>\u003cpolygon points=\"224.136,56.317 150.838,56.317 84.869,144.275\" fill=\"#fbe8d9\"/>\u003ccircle cx=\"160\" cy=\"109\" r=\"83\" stroke=\"#49647d\" stroke-width=\"1.65\" fill=\"none\"/>\u003cpolyline points=\"95.864,56.317 224.136,56.317\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"172.827,26.997 84.869,144.275\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"95.864,56.317 172.827,26.997\" stroke=\"#087773\" stroke-width=\"2.3\" fill=\"none\"/>\u003cpolyline points=\"84.869,144.275 224.136,56.317\" stroke=\"#af5318\" stroke-width=\"2.3\" fill=\"none\"/>\u003ccircle cx=\"95.864\" cy=\"56.317\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"83.864\" y=\"53.317\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">A\u003c/text>\u003ccircle cx=\"224.136\" cy=\"56.317\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"237.136\" y=\"54.317\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">B\u003c/text>\u003ccircle cx=\"172.827\" cy=\"26.997\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"177.827\" y=\"16.997\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">C\u003c/text>\u003ccircle cx=\"84.869\" cy=\"144.275\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"73.869\" y=\"156.275\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">D\u003c/text>\u003ccircle cx=\"150.838\" cy=\"56.317\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"155.838\" y=\"74.317\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">E\u003c/text>\u003c/svg>",
+  "choices": [
+   [
+    "Приравнять произведения отрезков каждой хорды.",
+    "Отрезки одной хорды входят в одно произведение. Используйте равенство AE · EB = CE · ED."
+   ],
+   [
+    "Приравнять длины AB и CD, так как хорды пересекаются.",
+    "Само пересечение не делает хорды равными. Нужна, например, равная удалённость хорд от центра."
+   ],
+   [
+    "Считать E серединой обеих хорд.",
+    "Для этого нужны дополнительные условия. Уже у хорды AB две указанные в условии части различны."
+   ]
+  ],
+  "hint": "Рассмотрите отрезки по разные стороны от E на каждой из прямых. Как связаны четыре длины по теореме о пересекающихся хордах?",
+  "steps": [
+   {
+    "ask": "Чему равно произведение CE · ED?",
+    "a": 48,
+    "hint": "Известны оба отрезка хорды AB. Вспомните, какие произведения равны при пересечении двух хорд.",
+    "why": "CE · ED = AE · EB = 6 · 8 = 48."
+   },
+   {
+    "ask": "Чему равно CE?",
+    "a": 4,
+    "hint": "Положите CE = x. Выразите ED через x и подставьте в известное произведение.",
+    "why": "Если CE = x, то ED = 3x. Получаем 3x² = 48. Из положительности длины x = 4, значит, ED = 12."
+   },
+   {
+    "ask": "Найдите отношение площадей AEC и BED в указанном порядке.",
+    "a": 0.25,
+    "hint": "Углы AEC и BED вертикальные. В формулах площадей через две стороны и синус угла сократите общий множитель.",
+    "why": "Отношение равно (AE · CE) / (BE · DE) = 6 · 4 / (8 · 12) = 0,25."
+   }
+  ],
+  "proof": "По теореме о пересекающихся хордах CE · ED = AE · EB = 48. Поскольку ED = 3CE, имеем 3CE² = 48, откуда CE = 4, ED = 12. Углы AEC и BED вертикальные, их синусы равны. По формуле площади через две стороны и угол между ними искомое отношение равно (6 · 4) / (8 · 12) = 0,25.",
+  "criterion": "В произведении для хорд множители лежат на одной прямой, а в формуле площади — на сторонах соответствующего угла."
+ },
+ {
+  "n": 17,
+  "pair": 1,
+  "v": 1,
+  "title": "Длина хорды известна",
+  "skill": "Пересечение хорд и отношение площадей",
+  "q": "Хорды AB и CD пересекаются в точке E. Известно, что AE = 9, EB = 8, CD = 18 и CE меньше ED. Найдите отношение площади треугольника AED к площади треугольника BEC.",
+  "svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 220\" role=\"img\" aria-label=\"В точке E пересекаются хорды AB и CD. Выделены треугольники AED и BEC.\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\u003cpolygon points=\"85.328,72.762 164.392,72.762 227.644,157.097\" fill=\"#d9f0ed\"/>\u003cpolygon points=\"234.672,72.762 164.392,72.762 132.767,30.595\" fill=\"#fbe8d9\"/>\u003ccircle cx=\"160\" cy=\"109\" r=\"83\" stroke=\"#49647d\" stroke-width=\"1.65\" fill=\"none\"/>\u003cpolyline points=\"85.328,72.762 234.672,72.762\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"132.767,30.595 227.644,157.097\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"85.328,72.762 227.644,157.097\" stroke=\"#087773\" stroke-width=\"2.3\" fill=\"none\"/>\u003cpolyline points=\"132.767,30.595 234.672,72.762\" stroke=\"#af5318\" stroke-width=\"2.3\" fill=\"none\"/>\u003ccircle cx=\"85.328\" cy=\"72.762\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"73.328\" y=\"69.762\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">A\u003c/text>\u003ccircle cx=\"234.672\" cy=\"72.762\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"247.672\" y=\"70.762\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">B\u003c/text>\u003ccircle cx=\"132.767\" cy=\"30.595\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"127.767\" y=\"20.595\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">C\u003c/text>\u003ccircle cx=\"227.644\" cy=\"157.097\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"238.644\" y=\"169.097\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">D\u003c/text>\u003ccircle cx=\"164.392\" cy=\"72.762\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"159.392\" y=\"90.762\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">E\u003c/text>\u003c/svg>",
+  "choices": [
+   [
+    "Приравнять произведения отрезков каждой хорды.",
+    "Отрезки одной хорды входят в одно произведение. Используйте равенство AE · EB = CE · ED."
+   ],
+   [
+    "Приравнять длины AB и CD, так как хорды пересекаются.",
+    "Само пересечение не делает хорды равными. Нужна, например, равная удалённость хорд от центра."
+   ],
+   [
+    "Считать E серединой обеих хорд.",
+    "Для этого нужны дополнительные условия. Уже у хорды AB две указанные в условии части различны."
+   ]
+  ],
+  "hint": "Рассмотрите отрезки по разные стороны от E на каждой из прямых. Как связаны четыре длины по теореме о пересекающихся хордах?",
+  "steps": [
+   {
+    "ask": "Чему равно произведение CE · ED?",
+    "a": 72,
+    "hint": "Подставьте обе длины на хорде AB в равенство произведений.",
+    "why": "CE · ED = AE · EB = 9 · 8 = 72."
+   },
+   {
+    "ask": "Найдите длину ED.",
+    "a": 12,
+    "hint": "Две длины в сумме дают CD. Если ED = x, то CE = 18 − x. Выберите корень с учётом условия CE меньше ED.",
+    "why": "x(18 − x) = 72, значит, (x − 6)(x − 12) = 0. Большая длина ED равна 12, меньшая CE равна 6."
+   },
+   {
+    "ask": "Чему равно отношение площадей AED и BEC?",
+    "a": 2.25,
+    "hint": "Проверьте порядок букв. В числителе используются AE и ED. Углы при E вертикальные.",
+    "why": "Отношение равно (AE · ED) / (BE · EC) = 9 · 12 / (8 · 6) = 2,25."
+   }
+  ],
+  "proof": "По свойству хорд CE · ED = 72, а CE + ED = 18. Корни уравнения x² − 18x + 72 = 0 равны 6 и 12. Так как CE меньше ED, получаем CE = 6, ED = 12. По формуле площади через синус угла с учётом равенства вертикальных углов AED и BEC получаем (9 · 12) / (8 · 6) = 2,25.",
+  "criterion": "Указано, как условие CE меньше ED помогает выбрать длины. В числителе стоят отрезки треугольника AED."
+ },
+ {
+  "n": 17,
+  "pair": 2,
+  "v": 0,
+  "title": "Точка касания на AB",
+  "skill": "Касательные и радиус вписанной окружности",
+  "q": "Окружность с центром I вписана в треугольник ABC и касается AB в точке D. Известно, что AB = 13, AC = 15, BC = 14. Найдите площадь треугольника AID.",
+  "svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 220\" role=\"img\" aria-label=\"Окружность с центром I вписана в треугольник ABC. D — точка касания на AB. Выделен треугольник AID.\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\u003cpolygon points=\"133,28 146.5,136 96.654,115.231\" fill=\"#d9f0ed\"/>\u003cpolyline points=\"133,28 65.5,190 254.5,190 133,28\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003ccircle cx=\"146.5\" cy=\"136\" r=\"54\" stroke=\"#087773\" stroke-width=\"1.65\" fill=\"none\"/>\u003cpolyline points=\"96.654,115.231 146.5,136\" stroke=\"#af5318\" stroke-width=\"1.9\" fill=\"none\"/>\u003cpolyline points=\"99.731,107.846 107.115,110.923 104.038,118.308\" stroke=\"#af5318\" stroke-width=\"1.5\" fill=\"none\"/>\u003cpolyline points=\"133,28 146.5,136\" stroke=\"#087773\" stroke-width=\"2\" fill=\"none\"/>\u003ccircle cx=\"133\" cy=\"28\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"133\" y=\"18\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">A\u003c/text>\u003ccircle cx=\"65.5\" cy=\"190\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"53.5\" y=\"202\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">B\u003c/text>\u003ccircle cx=\"254.5\" cy=\"190\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"266.5\" y=\"202\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">C\u003c/text>\u003ccircle cx=\"146.5\" cy=\"136\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"157.5\" y=\"151\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">I\u003c/text>\u003ccircle cx=\"96.654\" cy=\"115.231\" r=\"2.45\" fill=\"#af5318\"/>\u003ctext x=\"83.654\" y=\"112.231\" text-anchor=\"middle\" fill=\"#af5318\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">D\u003c/text>\u003c/svg>",
+  "choices": [
+   [
+    "Использовать равенство касательных из каждой вершины.",
+    "У двух отрезков касательных из одной точки равные длины. Поэтому сторону можно представить как сумму двух таких длин."
+   ],
+   [
+    "Считать D серединой AB.",
+    "Касание окружности не означает деления стороны пополам. Равны отрезки от одной вершины до двух точек касания."
+   ],
+   [
+    "Принять радиус окружности за высоту треугольника ABC.",
+    "Радиус ID проведён из центра I. Высота треугольника ABC к стороне AB должна начинаться в вершине C."
+   ]
+  ],
+  "hint": "Если из AB + AC вычесть BC, отрезки касательных из каких вершин сократятся?",
+  "steps": [
+   {
+    "ask": "Найдите AD.",
+    "a": 7,
+    "hint": "Разбейте каждую сторону точкой касания на два отрезка. Сколько раз AD входит в AB + AC − BC?",
+    "why": "В сумме AB + AC − BC остаются две длины AD, значит, AD = (13 + 15 − 14) / 2 = 7."
+   },
+   {
+    "ask": "Найдите радиус ID.",
+    "a": 4,
+    "hint": "Вычислите площадь ABC по формуле Герона. Разделите её на полупериметр.",
+    "why": "Полупериметр p = 21. Площадь ABC равна √(21 · 8 · 6 · 7) = 84. Из S = pr получаем ID = 84 / 21 = 4."
+   },
+   {
+    "ask": "Чему равна площадь AID?",
+    "a": 14,
+    "hint": "Радиус ID перпендикулярен касательной AB. Используйте AD как основание, ID как высоту.",
+    "why": "Площадь AID равна AD · ID / 2 = 7 · 4 / 2 = 14."
+   }
+  ],
+  "proof": "Из равенства отрезков касательных, проведённых из каждой вершины, следует 2AD = AB + AC − BC = 14. Полупериметр равен 21. По формуле Герона площадь ABC равна √(21 · 8 · 6 · 7) = 84. Поэтому радиус ID = 84 / 21 = 4. Поскольку ID ⟂ AB, площадь AID равна 7 · 4 / 2 = 14.",
+  "criterion": "Обоснованы длина AD и перпендикулярность ID к AB. Радиус найден по площади всего треугольника."
+ },
+ {
+  "n": 17,
+  "pair": 2,
+  "v": 1,
+  "title": "Две точки касания",
+  "skill": "Касательные и радиус вписанной окружности",
+  "q": "Вписанная в треугольник ABC окружность с центром I касается сторон AB и AC в точках D и E соответственно. Даны AB = 25, AC = 29, AD = 9. Найдите площадь треугольника CIE.",
+  "svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 220\" role=\"img\" aria-label=\"Окружность с центром I вписана в треугольник ABC. D и E — точки касания на AB и AC. Выделен треугольник CIE.\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\u003cpolygon points=\"279.7,190 146.7,136.8 183.39,98.276\" fill=\"#d9f0ed\"/>\u003cpolyline points=\"140.05,57 40.3,190 279.7,190 140.05,57\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003ccircle cx=\"146.7\" cy=\"136.8\" r=\"53.2\" stroke=\"#087773\" stroke-width=\"1.65\" fill=\"none\"/>\u003cpolyline points=\"104.14,104.88 146.7,136.8\" stroke=\"#af5318\" stroke-width=\"1.9\" fill=\"none\"/>\u003cpolyline points=\"108.94,98.48 115.34,103.28 110.54,109.68\" stroke=\"#af5318\" stroke-width=\"1.5\" fill=\"none\"/>\u003cpolyline points=\"146.7,136.8 183.39,98.276\" stroke=\"#af5318\" stroke-width=\"1.9\" fill=\"none\"/>\u003cpolyline points=\"189.183,103.793 183.666,109.586 177.872,104.069\" stroke=\"#af5318\" stroke-width=\"1.5\" fill=\"none\"/>\u003cpolyline points=\"279.7,190 146.7,136.8\" stroke=\"#087773\" stroke-width=\"2\" fill=\"none\"/>\u003ccircle cx=\"140.05\" cy=\"57\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"140.05\" y=\"47\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">A\u003c/text>\u003ccircle cx=\"40.3\" cy=\"190\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"28.3\" y=\"202\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">B\u003c/text>\u003ccircle cx=\"279.7\" cy=\"190\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"291.7\" y=\"202\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">C\u003c/text>\u003ccircle cx=\"146.7\" cy=\"136.8\" r=\"2.45\" fill=\"#087773\"/>\u003ctext x=\"141.7\" y=\"153.8\" text-anchor=\"middle\" fill=\"#087773\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">I\u003c/text>\u003ccircle cx=\"104.14\" cy=\"104.88\" r=\"2.45\" fill=\"#af5318\"/>\u003ctext x=\"91.14\" y=\"101.88\" text-anchor=\"middle\" fill=\"#af5318\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">D\u003c/text>\u003ccircle cx=\"183.39\" cy=\"98.276\" r=\"2.45\" fill=\"#af5318\"/>\u003ctext x=\"195.39\" y=\"95.276\" text-anchor=\"middle\" fill=\"#af5318\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">E\u003c/text>\u003c/svg>",
+  "choices": [
+   [
+    "Использовать равенство касательных из каждой вершины.",
+    "У двух отрезков касательных из одной точки равные длины. Поэтому сторону можно представить как сумму двух таких длин."
+   ],
+   [
+    "Считать D серединой AB.",
+    "Касание окружности не означает деления стороны пополам. Равны отрезки от одной вершины до двух точек касания."
+   ],
+   [
+    "Принять радиус окружности за высоту треугольника ABC.",
+    "Радиус ID проведён из центра I. Высота треугольника ABC к стороне AB должна начинаться в вершине C."
+   ]
+  ],
+  "hint": "Из вершины A к окружности проведены два отрезка касательных. Как найти отрезки, отсчитанные от B и C?",
+  "steps": [
+   {
+    "ask": "Найдите BC.",
+    "a": 36,
+    "hint": "Сначала вычтите AD из AB, а AE из AC. Какие отрезки на BC равны найденным?",
+    "why": "AE = AD = 9, поэтому BD = 25 − 9 = 16, CE = 29 − 9 = 20. Значит, BC = BD + CE = 36."
+   },
+   {
+    "ask": "Чему равен радиус IE?",
+    "a": 8,
+    "hint": "Используйте три стороны ABC в формуле Герона. Вспомните связь площади с радиусом и полупериметром.",
+    "why": "Полупериметр p = 45. Площадь ABC равна √(45 · 20 · 16 · 9) = 360. Поэтому IE = 360 / 45 = 8."
+   },
+   {
+    "ask": "Найдите площадь CIE.",
+    "a": 80,
+    "hint": "Точка E лежит на AC. Возьмите основанием именно CE. Как расположен к нему радиус IE?",
+    "why": "IE ⟂ CE, поэтому площадь CIE равна CE · IE / 2 = 20 · 8 / 2 = 80."
+   }
+  ],
+  "proof": "Отрезки касательных из точки A равны, значит, AE = AD = 9. Тогда CE = 20 и BD = 16. Отрезки касательных из B и C дают в сумме BC = 36. При полупериметре 45 площадь ABC по формуле Герона равна √(45 · 20 · 16 · 9) = 360. Отсюда IE = 360 / 45 = 8. Радиус IE перпендикулярен AC, и площадь CIE равна 20 · 8 / 2 = 80.",
+  "criterion": "Для основания CIE взят отрезок CE, а не AE. Объяснено, какое свойство касательных даёт длину BC."
+ },
+ {
+  "n": 17,
+  "pair": 3,
+  "v": 0,
+  "title": "Два основания трапеции",
+  "skill": "Подобие и площади в трапеции",
+  "q": "В трапеции ABCD с основаниями AD и BC диагонали пересекаются в точке O. Площади треугольников AOD и BOC равны 81 и 16 соответственно. Найдите площадь трапеции.",
+  "svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 220\" role=\"img\" aria-label=\"В трапеции ABCD основания AD и BC параллельны. Диагонали пересекаются в точке O. Выделены треугольники AOD и BOC.\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\u003cpolygon points=\"68,184.75 115.769,81.25 275,184.75\" fill=\"#d9f0ed\"/>\u003cpolygon points=\"45,35.25 115.769,81.25 137,35.25\" fill=\"#fbe8d9\"/>\u003cpolyline points=\"68,184.75 45,35.25 137,35.25 275,184.75 68,184.75\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"68,184.75 137,35.25\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"45,35.25 275,184.75\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"68,184.75 275,184.75\" stroke=\"#087773\" stroke-width=\"2.5\" fill=\"none\"/>\u003cpolyline points=\"45,35.25 137,35.25\" stroke=\"#087773\" stroke-width=\"2.5\" fill=\"none\"/>\u003ccircle cx=\"68\" cy=\"184.75\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"58\" y=\"198.75\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">A\u003c/text>\u003ccircle cx=\"45\" cy=\"35.25\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"35\" y=\"30.25\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">B\u003c/text>\u003ccircle cx=\"137\" cy=\"35.25\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"146\" y=\"29.25\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">C\u003c/text>\u003ccircle cx=\"275\" cy=\"184.75\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"285\" y=\"198.75\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">D\u003c/text>\u003ccircle cx=\"115.769\" cy=\"81.25\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"98.769\" y=\"85.25\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">O\u003c/text>\u003c/svg>",
+  "choices": [
+   [
+    "Сравнить треугольники AOD и COB по двум углам.",
+    "Вертикальные углы при O равны. Параллельные основания дают ещё одну пару равных углов."
+   ],
+   [
+    "Считать O серединой обеих диагоналей.",
+    "Диагонали делятся точкой пересечения пополам у параллелограмма. В условиях задачи площади этому противоречат."
+   ],
+   [
+    "Приравнять высоты из O к основаниям, поскольку AD ∥ BC.",
+    "Параллельность оснований не означает, что O равноудалена от них. Положение O определяется отношением оснований."
+   ]
+  ],
+  "hint": "Диагональ AC пересекает обе параллельные прямые AD и BC. Какие накрест лежащие углы при этом образуются?",
+  "steps": [
+   {
+    "ask": "Найдите отношение AO к OC.",
+    "a": 2.25,
+    "hint": "Отношение площадей подобных треугольников равно квадрату отношения соответствующих сторон.",
+    "why": "AO / OC = √(81 / 16) = 9/4 = 2,25.",
+    "mistakes": {
+     "5.0625": "Вы разделили площади. Коэффициент подобия нужно получить из отношения площадей."
+    }
+   },
+   {
+    "ask": "Чему равна площадь AOB?",
+    "a": 36,
+    "hint": "У AOB и COB основания AO и OC лежат на AC, а высота из B общая.",
+    "why": "Площадь AOB равна площади COB, умноженной на AO / OC. Получаем 16 · 9/4 = 36."
+   },
+   {
+    "ask": "Найдите площадь всей трапеции.",
+    "a": 169,
+    "hint": "Сравните треугольники ABD и ACD по основанию AD и высоте. Вычтите из обоих общую часть AOD.",
+    "why": "Площади AOB и COD равны. Всего получаем 81 + 16 + 2 · 36 = 169."
+   }
+  ],
+  "proof": "Треугольники AOD и COB подобны по вертикальным углам при O и накрест лежащим углам при A и C. Поэтому AO / OC = √(81 / 16) = 9/4. У AOB и COB общая высота из B к AC, значит, площадь AOB равна 16 · 9/4 = 36. У ABD и ACD общее основание AD и равные высоты, поэтому после вычитания площади AOD получаем равенство площадей AOB и COD. Итого 81 + 16 + 36 + 36 = 169.",
+  "criterion": "Для подобных треугольников использован квадрат отношения сторон, для треугольников с общей высотой — само отношение оснований."
+ },
+ {
+  "n": 17,
+  "pair": 3,
+  "v": 1,
+  "title": "Соседние треугольники",
+  "skill": "Подобие и площади в трапеции",
+  "q": "Диагонали трапеции ABCD с основаниями AD и BC пересекаются в точке O. Площадь AOD равна 50, а площадь AOB равна 30. Найдите площадь трапеции.",
+  "svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 220\" role=\"img\" aria-label=\"В трапеции ABCD основания AD и BC параллельны. Диагонали пересекаются в точке O. Выделены треугольники AOD и AOB.\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\u003cpolygon points=\"40,158 137.5,98 280,158\" fill=\"#d9f0ed\"/>\u003cpolygon points=\"40,158 137.5,98 52,62\" fill=\"#fbe8d9\"/>\u003cpolyline points=\"40,158 52,62 196,62 280,158 40,158\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"40,158 196,62\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"52,62 280,158\" stroke=\"#203d55\" stroke-width=\"1.8\" fill=\"none\"/>\u003cpolyline points=\"40,158 280,158\" stroke=\"#087773\" stroke-width=\"2.5\" fill=\"none\"/>\u003cpolyline points=\"52,62 196,62\" stroke=\"#087773\" stroke-width=\"2.5\" fill=\"none\"/>\u003ccircle cx=\"40\" cy=\"158\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"30\" y=\"172\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">A\u003c/text>\u003ccircle cx=\"52\" cy=\"62\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"42\" y=\"57\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">B\u003c/text>\u003ccircle cx=\"196\" cy=\"62\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"205\" y=\"56\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">C\u003c/text>\u003ccircle cx=\"280\" cy=\"158\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"290\" y=\"172\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">D\u003c/text>\u003ccircle cx=\"137.5\" cy=\"98\" r=\"2.45\" fill=\"#203d55\"/>\u003ctext x=\"111.5\" y=\"102\" text-anchor=\"middle\" fill=\"#203d55\" font-family=\"Arial,sans-serif\" font-weight=\"600\" font-size=\"14\">O\u003c/text>\u003c/svg>",
+  "choices": [
+   [
+    "Сравнить треугольники AOD и COB по двум углам.",
+    "Вертикальные углы при O равны. Параллельные основания дают ещё одну пару равных углов."
+   ],
+   [
+    "Считать O серединой обеих диагоналей.",
+    "Диагонали делятся точкой пересечения пополам у параллелограмма. В условиях задачи площади этому противоречат."
+   ],
+   [
+    "Приравнять высоты из O к основаниям, поскольку AD ∥ BC.",
+    "Параллельность оснований не означает, что O равноудалена от них. Положение O определяется отношением оснований."
+   ]
+  ],
+  "hint": "Диагональ AC пересекает обе параллельные прямые AD и BC. Какие накрест лежащие углы при этом образуются?",
+  "steps": [
+   {
+    "ask": "Найдите отношение BO к OD.",
+    "a": 0.6,
+    "hint": "У AOB и AOD высота из A к прямой BD общая. Какие отрезки служат основаниями?",
+    "why": "BO / OD равно отношению площадей AOB и AOD, то есть 30 / 50 = 0,6."
+   },
+   {
+    "ask": "Чему равна площадь BOC?",
+    "a": 18,
+    "hint": "Переход от AOD к COB задаётся подобием. Как из отношения BO к OD получить отношение площадей?",
+    "why": "Площадь BOC равна 50 · 0,6² = 18."
+   },
+   {
+    "ask": "Найдите площадь трапеции.",
+    "a": 128,
+    "hint": "У COD и AOD общая высота к AC. Используйте равенство OC / OA = BO / OD.",
+    "why": "Площадь COD равна 50 · 0,6 = 30. Сумма четырёх площадей равна 50 + 30 + 18 + 30 = 128."
+   }
+  ],
+  "proof": "Из общей высоты треугольников AOB и AOD следует BO / OD = 30 / 50 = 3/5. Так как AD ∥ BC, углы OAD и OCB равны. Углы при O вертикальные. Значит, треугольники COB и AOD подобны с коэффициентом 3/5. Площадь COB равна 50 · (3/5)² = 18. У COD и AOD общая высота из D, поэтому площадь COD равна 50 · OC / OA = 30. Площадь трапеции равна 50 + 30 + 18 + 30 = 128.",
+  "criterion": "Для первой пары указана общая высота, для второй доказано подобие. Все четыре части учтены ровно по одному разу."
+ },
+ {
+  "n": 18,
+  "pair": 1,
+  "v": 0,
+  "title": "Уровень с одним пересечением",
+  "skill": "График суммы модулей на отрезке",
+  "q": "Найдите все значения a, при которых уравнение |x − 2| + |x + 1| = a имеет ровно одно решение на отрезке [−3; 6].",
+  "choices": [
+   [
+    "Разбить отрезок по нулям выражений под модулями и сравнить высоты концов каждого участка.",
+    "На каждом участке график состоит из отрезка прямой. Число пересечений с горизонталью меняется на уровнях концов этих отрезков."
+   ],
+   [
+    "Считать, что у графика одна нижняя вершина, как у функции y = |x|.",
+    "Подставьте x = −1, 0 и 2. Несколько разных точек дают одно и то же минимальное значение."
+   ],
+   [
+    "Считать обе внешние ветви бесконечными, потому что модули определены при любом x.",
+    "В условии ограничен x. На концах данного отрезка ветви достигают разных высот, что и влияет на число решений."
+   ]
+  ],
+  "hint": "Нанесите на ось концы данного отрезка и точки, где меняются знаки выражений под модулями. Вычислите четыре высоты.",
+  "steps": [
+   {
+    "ask": "Какова постоянная высота графика при −1 ≤ x ≤ 2?",
+    "a": 3,
+    "hint": "На этом участке x − 2 неположительно, а x + 1 неотрицательно. Раскройте оба модуля.",
+    "why": "Получаем (2 − x) + (x + 1) = 3. При a = 3 решений бесконечно много."
+   },
+   {
+    "ask": "До какого уровня включительно поднимается левая ветвь при движении от −1 к −3?",
+    "a": 7,
+    "hint": "На левом участке оба выражения под знаками модуля неположительны. Подставьте левый конец отрезка.",
+    "why": "При x = −3 получаем |−5| + |−2| = 7. На этом уровне есть и точка правой ветви."
+   },
+   {
+    "ask": "Каково наибольшее значение a, при котором остаётся ровно одно решение?",
+    "a": 11,
+    "hint": "Вычислите значение в правом конце и сравните его с высотой левого конца.",
+    "why": "При x = 6 получаем 4 + 7 = 11. Для 7 \u003c a ≤ 11 встречается только правая ветвь."
+   }
+  ],
+  "proof": "На [−3; −1] функция 1 − 2x убывает от 7 до 3. На [−1; 2] сумма равна 3. На [2; 6] функция 2x − 1 возрастает от 3 до 11. При a \u003c 3 и a > 11 решений нет, при a = 3 их бесконечно много, при 3 \u003c a ≤ 7 их два. Ровно одно решение получается при 7 \u003c a ≤ 11.",
+  "criterion": "Проверьте уровни 3, 7 и 11 отдельно. Почему нижняя граница ответа исключена, а верхняя включена?"
+ },
+ {
+  "n": 18,
+  "pair": 1,
+  "v": 1,
+  "title": "Уровень с двумя пересечениями",
+  "skill": "Подсчёт пересечений с ограниченными ветвями",
+  "q": "Найдите все значения a, при которых уравнение |2x + 2| + |2x − 4| = a имеет ровно два решения на отрезке [−5; 4].",
+  "choices": [
+   [
+    "Найти точки излома и установить, на каких уровнях горизонталь пересечёт обе наклонные части.",
+    "Нужно сравнить диапазоны значений двух наклонных отрезков и отдельно проверить горизонтальный участок."
+   ],
+   [
+    "Взять все уровни от минимума до максимума функции включительно.",
+    "Попадание уровня в область значений гарантирует хотя бы одно пересечение, но не гарантирует двух. Сравните высоты левого и правого концов."
+   ],
+   [
+    "Включить уровень горизонтального участка, считая решениями только его концы.",
+    "Любая внутренняя точка горизонтального участка тоже удовлетворяет равенству на этом уровне."
+   ]
+  ],
+  "hint": "Приравняйте к нулю выражения под модулями. Чем различаются уровни в этих точках и в концах заданного отрезка?",
+  "steps": [
+   {
+    "ask": "Какое значение принимает сумма между двумя точками излома?",
+    "a": 6,
+    "hint": "На среднем участке снимите знак модуля у первого выражения и смените знак у второго.",
+    "why": "На [−1; 2] получаем 2x + 2 + 4 − 2x = 6. При этом уровне решений бесконечно много."
+   },
+   {
+    "ask": "Найдите значение суммы при x = −5.",
+    "a": 22,
+    "hint": "Сначала подставьте левый конец в каждое выражение, затем возьмите модули по отдельности.",
+    "why": "Значение равно |−8| + |−14| = 22. Это верхняя точка левого участка."
+   },
+   {
+    "ask": "Чему равно наибольшее a, для которого уравнение имеет ровно два решения на отрезке?",
+    "a": 14,
+    "hint": "Сравните высоту правого конца отрезка с высотой левого. До какого уровня существуют обе наклонные ветви?",
+    "why": "При x = 4 сумма равна 10 + 4 = 14. Левая ветвь доходит до 22. Два решения получаются при 6 \u003c a ≤ 14."
+   }
+  ],
+  "proof": "На [−5; −1] выражение равно 2 − 4x и убывает от 22 до 6. На [−1; 2] оно равно 6. На [2; 4] выражение равно 4x − 2 и возрастает от 6 до 14. На уровне 6 решений бесконечно много. При 6 \u003c a ≤ 14 на каждой наклонной части ровно одно решение. При остальных уровнях, кроме 6, решений не более одного. Ответ — (6; 14].",
+  "criterion": "Проверьте, что учтены обе крайние точки и что при минимальном уровне целый отрезок состоит из решений."
+ },
+ {
+  "n": 18,
+  "pair": 2,
+  "v": 0,
+  "title": "Два корня правее точки",
+  "skill": "Сдвиг переменной и теорема Виета",
+  "q": "Найдите все значения a, при которых уравнение x² − 2ax + a² − 2a + 2 = 0 имеет два различных корня, каждый из которых больше 1.",
+  "choices": [
+   [
+    "Перейти к t = x − 1 и потребовать два различных положительных корня нового уравнения.",
+    "После сдвига нужны положительный дискриминант, положительная сумма корней и положительное произведение."
+   ],
+   [
+    "Потребовать только положительности дискриминанта исходного уравнения.",
+    "Это проверит число различных корней. При a = 2 уравнение имеет корень 2 − √2, который меньше 1."
+   ],
+   [
+    "Проверить только то, что сумма корней больше 2, а произведение больше 1.",
+    "Такие условия могут выполняться и для корней, лежащих по разные стороны от 1. Проверьте исходное уравнение при a = 2."
+   ]
+  ],
+  "hint": "Как перенести границу x = 1 в ноль? Тогда сравнение каждого корня с границей можно заменить проверкой знаков.",
+  "steps": [
+   {
+    "ask": "После подстановки x = t + 1 получаем t² − 2(a − 1)t + a² − 4a + 3 = 0. При каком a его дискриминант равен нулю?",
+    "a": 1,
+    "hint": "Вычислите четверть дискриминанта как разность (a − 1)² и свободного члена.",
+    "why": "D/4 = (a − 1)² − (a² − 4a + 3) = 2a − 2. Равенство нулю получается при a = 1. Для двух различных корней нужно a > 1."
+   },
+   {
+    "ask": "Найдите больший ноль выражения для произведения корней t₁t₂.",
+    "a": 3,
+    "hint": "По теореме Виета произведение равно свободному члену. Разложите его на два линейных множителя.",
+    "why": "Произведение равно (a − 1)(a − 3). Больший ноль равен 3, и при a > 1 произведение положительно только для a > 3."
+   },
+   {
+    "ask": "Назовите наименьшее целое значение a, удовлетворяющее всем условиям.",
+    "a": 4,
+    "hint": "Проверьте знак суммы t₁ + t₂ при положительном дискриминанте и помните о строгом неравенстве для произведения.",
+    "why": "При a > 3 сумма 2(a − 1) положительна. Граница 3 даёт один корень t = 0 и исключается. Первое целое значение равно 4."
+   }
+  ],
+  "proof": "Пусть t = x − 1. Уравнение принимает вид t² − 2(a − 1)t + (a − 1)(a − 3) = 0. Два различных положительных корня существуют тогда и только тогда, когда D/4 = 2(a − 1) > 0, сумма 2(a − 1) > 0 и произведение (a − 1)(a − 3) > 0. Пересечение этих условий даёт a > 3. Тогда оба исходных корня больше 1.",
+  "criterion": "Обоснованы ли необходимость и достаточность трёх условий? Не включено ли значение, при котором один из корней равен 1?"
+ },
+ {
+  "n": 18,
+  "pair": 2,
+  "v": 1,
+  "title": "Два корня слева от нуля",
+  "skill": "Число и знаки корней квадратного уравнения",
+  "q": "Найдите все значения a, при которых уравнение x² − 2(a − 4)x + a² − 9 = 0 имеет два различных отрицательных корня.",
+  "choices": [
+   [
+    "Одновременно проверить положительность дискриминанта, отрицательную сумму и положительное произведение корней.",
+    "Для двух различных действительных корней положительное произведение означает одинаковые знаки. Отрицательная сумма выбирает нужный знак."
+   ],
+   [
+    "Потребовать отрицательности произведения, поскольку оба корня отрицательны.",
+    "Отрицательное произведение получается у чисел разных знаков. Перемножьте любые два отрицательных числа."
+   ],
+   [
+    "Проверить отрицательность суммы и положительность произведения, не рассматривая дискриминант.",
+    "При a = 3,5 оба условия выполнены, но проверьте, пересекает ли соответствующая парабола ось x."
+   ]
+  ],
+  "hint": "Подумайте отдельно о трёх вопросах. Существуют ли два разных корня? Одинаковы ли их знаки? Как определить общий знак?",
+  "steps": [
+   {
+    "ask": "При каком a дискриминант равен нулю? Введите точную десятичную дробь.",
+    "a": 3.125,
+    "hint": "Сократите D на 4 и раскройте квадрат (a − 4)². Квадратичные слагаемые сократятся.",
+    "why": "D/4 = (a − 4)² − (a² − 9) = 25 − 8a. Нуль достигается при a = 25/8 = 3,125, а положительность требует a \u003c 25/8."
+   },
+   {
+    "ask": "Если условие на сумму корней записано как a \u003c b, чему равно b?",
+    "a": 4,
+    "hint": "По теореме Виета возьмите коэффициент при x с противоположным знаком и сравните с нулём.",
+    "why": "Сумма равна 2(a − 4). Она отрицательна при a \u003c 4."
+   },
+   {
+    "ask": "Сколько целых значений a из [−5; 5] удовлетворяют исходному условию?",
+    "a": 2,
+    "hint": "Разложите a² − 9 на множители и пересеките область положительности произведения с двумя верхними ограничениями.",
+    "why": "Получаем a \u003c −3 или 3 \u003c a \u003c 25/8. На заданном отрезке целые значения только −5 и −4. Их два."
+   }
+  ],
+  "proof": "Два различных действительных корня существуют при 25 − 8a > 0. По теореме Виета они оба отрицательны тогда и только тогда, когда 2(a − 4) \u003c 0 и a² − 9 > 0. Пересечём условия a \u003c 25/8 и a \u003c 4 с объединением лучей a \u003c −3 и a > 3. Ответ — (−∞; −3) ∪ (3; 25/8).",
+  "criterion": "Сохранён ли короткий промежуток правее 3, даже если в нём нет целых чисел? Исключены ли нулевой и двойной корни?"
+ },
+ {
+  "n": 18,
+  "pair": 3,
+  "v": 0,
+  "title": "Один корень дробного уравнения",
+  "skill": "Совпадение корней и запрещённое значение",
+  "q": "Найдите все значения a, при которых уравнение (x² − (a + 1)x + 2a − 2)/(x − a) = 0 имеет ровно один действительный корень.",
+  "choices": [
+   [
+    "Разложить числитель на множители и сравнить его корни друг с другом и с запрещённым значением x.",
+    "Один корень может остаться по двум причинам. Корни числителя совпали или один из разных корней обратил знаменатель в ноль."
+   ],
+   [
+    "Приравнять дискриминант числителя к нулю и на этом закончить.",
+    "В числителе возможны два разных корня, один из которых не допускается знаменателем. Рассмотрите и этот случай."
+   ],
+   [
+    "Потребовать, чтобы один корень числителя совпадал с a, и других случаев не искать.",
+    "Единственный допустимый корень бывает и у числителя с совпавшими корнями. Проверьте, когда это возможно."
+   ]
+  ],
+  "hint": "Подставьте x = 2 в числитель, затем воспользуйтесь суммой корней. Когда из двух кандидатов остаётся ровно один?",
+  "steps": [
+   {
+    "ask": "Числитель равен (x − 2)(x − a + 1). При каком a два его корня совпадают?",
+    "a": 3,
+    "hint": "Решите равенство 2 = a − 1. Затем убедитесь, что найденный корень не запрещён знаменателем.",
+    "why": "При a = 3 оба корня равны 2. Значение 2 отлично от 3, поэтому корень допустим."
+   },
+   {
+    "ask": "При каком a постоянный корень числителя запрещён знаменателем?",
+    "a": 2,
+    "hint": "Сравните корень x = 2 с исключённым значением x = a.",
+    "why": "При a = 2 корень 2 запрещён. Другой корень равен 1 и допустим."
+   },
+   {
+    "ask": "Чему равна сумма всех подходящих значений a?",
+    "a": 5,
+    "hint": "Проверьте ещё, может ли переменный корень a − 1 совпасть с a. Учтите каждый подходящий параметр один раз.",
+    "why": "Равенство a − 1 = a невозможно. Подходят только 2 и 3, их сумма равна 5."
+   }
+  ],
+  "proof": "Необходимо x ≠ a. Из (x − 2)(x − a + 1) = 0 получаем x = 2 или x = a − 1. При a = 3 они совпадают и допустимы. При a = 2 запрещён первый, остаётся x = 1. Значение a − 1 никогда не равно a. В остальных случаях оба корня различны и допустимы. Ответ — a ∈ {2; 3}.",
+  "criterion": "Различены ли совпадение корней и исключение корня? Показано ли, что других случаев нет?"
+ },
+ {
+  "n": 18,
+  "pair": 3,
+  "v": 1,
+  "title": "Сколько значений параметра подходит?",
+  "skill": "Сравнение двух корней с подвижным ограничением",
+  "q": "Найдите все значения a, при которых уравнение (x² − (2a + 4)x + 8a)/(x − a) = 0 имеет ровно один действительный корень.",
+  "choices": [
+   [
+    "Представить числитель как (x − 2a)(x − 4), затем сравнить 2a, 4 и a попарно.",
+    "Первые два числа — кандидаты в корни, а третье запрещено знаменателем. Отдельно проверьте каждое возможное совпадение."
+   ],
+   [
+    "Разделить числитель на a и решать только для ненулевых параметров.",
+    "Параметр a = 0 допустим в условии. Подставьте его в исходную дробь и проверьте, сколько остаётся корней."
+   ],
+   [
+    "Потребовать, чтобы корни числителя были разными и оба отличались от a.",
+    "Тогда оба значения допустимы и различных корней будет два. Как уменьшить их число до одного?"
+   ]
+  ],
+  "hint": "Отметьте два нуля числителя и одну точку, запрещённую знаменателем. Какие два из этих трёх чисел могут совпасть?",
+  "steps": [
+   {
+    "ask": "При каком a совпадают оба корня числителя?",
+    "a": 2,
+    "hint": "Приравняйте переменный корень 2a к постоянному корню 4 и проверьте знаменатель.",
+    "why": "Равенство 2a = 4 даёт a = 2. Общий корень x = 4 допустим."
+   },
+   {
+    "ask": "При каком a переменный корень 2a исключается знаменателем?",
+    "a": 0,
+    "hint": "Решите равенство 2a = a, не деля его на a.",
+    "why": "Вычитая a, получаем a = 0. При этом x = 0 запрещён, а x = 4 остаётся."
+   },
+   {
+    "ask": "Сколько всего значений a подходит?",
+    "a": 3,
+    "hint": "Проверьте, когда запрещён постоянный корень 4. Убедитесь, что второй корень в этом случае сохраняется.",
+    "why": "При a = 4 исключается корень 4 и остаётся 8. В совокупности получаем три значения параметра — 0, 2 и 4.",
+    "mistakes": {
+     "2": "Рассмотрите и совпадение корней числителя, и каждый из двух случаев, когда один из них запрещён знаменателем."
+    }
+   }
+  ],
+  "proof": "Дробь равна нулю при (x − 2a)(x − 4) = 0 и x ≠ a. При a = 2 корни совпадают и дают x = 4. При a = 0 исключается x = 0 и остаётся x = 4. При a = 4 исключается x = 4 и остаётся x = 8. В остальных случаях 2a, 4 и a попарно различны, поэтому решений два. Ответ — a ∈ {0; 2; 4}.",
+  "criterion": "Проверены ли все три равенства между кандидатами и исключённым значением? Не потерян ли параметр a = 0?"
+ },
+ {
+  "n": 19,
+  "pair": 1,
+  "v": 0,
+  "title": "Набор карточек",
+  "skill": "Разбиение на непересекающиеся пары",
+  "q": "На карточках написаны все числа от 1 до 20, каждое один раз. Сколько карточек можно взять самое большее, чтобы никакие две разные карточки не давали в сумме 21?",
+  "choices": [
+   [
+    "Сгруппировать числа с их дополнениями до нужной суммы и проверить, что осталось.",
+    "Каждому числу можно сопоставить не больше одного партнёра. Из запрещённой пары подходит максимум одно число."
+   ],
+   [
+    "Выбрать все числа больше половины суммы и этим доказать максимум.",
+    "Это пример. Почему другой выбор не сможет дать больше?"
+   ],
+   [
+    "Считать запрещёнными любые два числа, сумма которых больше заданной.",
+    "В условии исключено только одно точное значение. Большая сумма разрешена."
+   ]
+  ],
+  "hint": "Какую карточку запрещает выбор единицы? Повторите рассуждение для двойки.",
+  "steps": [
+   {
+    "ask": "Сколько есть запрещённых пар из разных карточек?",
+    "a": 10,
+    "hint": "Выпишите пары начиная с (1, 20). В каждой паре первое число меньше второго.",
+    "why": "Меньшее число принимает значения от 1 до 10. На каждое приходится ровно одна пара.",
+    "mistakes": {}
+   },
+   {
+    "ask": "Сколько карточек не входят ни в одну такую пару?",
+    "a": 0,
+    "hint": "Каждая пара занимает две карточки. Сколько осталось? Не используйте одну карточку дважды.",
+    "why": "20 − 2 · 10 = 0. Все карточки распределены.",
+    "mistakes": {}
+   },
+   {
+    "ask": "Наибольшее возможное число выбранных карточек",
+    "a": 10,
+    "hint": "Разрешается по одной карточке из каждой пары. Подумайте, можно ли добавить оставшиеся карточки.",
+    "why": "Берём числа от 1 до 10. Даже сумма двух наибольших равна 19, что меньше 21.",
+    "mistakes": {}
+   }
+  ],
+  "proof": "Из 10 пар можно взять не более 10 карточек. Для достижения границы достаточно взять числа от 1 до 10. Сумма любых двух разных не превосходит 19. Ответ — 10.",
+  "criterion": "Есть ли и верхняя оценка, и набор, который её достигает?"
+ },
+ {
+  "n": 19,
+  "pair": 1,
+  "v": 1,
+  "title": "Набор карточек",
+  "skill": "Разбиение на непересекающиеся пары",
+  "q": "На карточках написаны все числа от 1 до 23, каждое один раз. Сколько карточек можно взять самое большее, чтобы никакие две разные карточки не давали в сумме 24?",
+  "choices": [
+   [
+    "Сгруппировать числа с их дополнениями до нужной суммы и проверить, что осталось.",
+    "Каждому числу можно сопоставить не больше одного партнёра. Из запрещённой пары подходит максимум одно число."
+   ],
+   [
+    "Выбрать все числа больше половины суммы и этим доказать максимум.",
+    "Числа от 13 до 23 дают лишь 11 карточек. Какую карточку ещё можно добавить?"
+   ],
+   [
+    "Считать запрещёнными любые два числа, сумма которых больше заданной.",
+    "В условии исключено только одно точное значение. Большая сумма разрешена."
+   ]
+  ],
+  "hint": "Какую карточку запрещает выбор единицы? Повторите рассуждение для двойки.",
+  "steps": [
+   {
+    "ask": "Сколько есть запрещённых пар из разных карточек?",
+    "a": 11,
+    "hint": "Выпишите пары начиная с (1, 23). В каждой паре первое число меньше второго.",
+    "why": "Меньшее число принимает значения от 1 до 11. На каждое приходится ровно одна пара.",
+    "mistakes": {}
+   },
+   {
+    "ask": "Сколько карточек не входят ни в одну такую пару?",
+    "a": 1,
+    "hint": "Каждая пара занимает две карточки. Сколько осталось? Не используйте одну карточку дважды.",
+    "why": "23 − 2 · 11 = 1. Число 12 нельзя сложить с самим собой.",
+    "mistakes": {}
+   },
+   {
+    "ask": "Наибольшее возможное число выбранных карточек",
+    "a": 12,
+    "hint": "Разрешается по одной карточке из каждой пары. Подумайте, можно ли добавить оставшиеся карточки.",
+    "why": "Берём числа от 1 до 12. Даже сумма двух наибольших равна 23, что меньше 24.",
+    "mistakes": {}
+   }
+  ],
+  "proof": "Из 11 пар можно взять не более 11 карточек. Число 12 остаётся отдельно, поэтому верхняя граница равна 12. Для достижения границы достаточно взять числа от 1 до 12. Сумма любых двух разных не превосходит 23. Ответ — 12.",
+  "criterion": "Есть ли и верхняя оценка, и набор, который её достигает?"
+ },
+ {
+  "n": 19,
+  "pair": 2,
+  "v": 0,
+  "title": "Последняя запись",
+  "skill": "Изменение суммы за один ход",
+  "q": "На доске записаны числа от 1 до 10. За ход стирают любые два числа a и b и записывают a + b + 1. Какое число останется, когда на доске будет одна запись? Докажите, что порядок ходов не важен.",
+  "choices": [
+   [
+    "Сравнить сумму всех чисел до и после одного хода.",
+    "Из суммы уходят два слагаемых, а вместо них добавляется одна запись. Разность не зависит от выбранной пары."
+   ],
+   [
+    "Сравнить последний результат для двух порядков и обобщить.",
+    "Два примера не охватывают все порядки. Нужен аргумент для произвольного хода."
+   ],
+   [
+    "Считать, что число записей за каждый ход уменьшается на два.",
+    "Две записи стирают, но одну новую добавляют. Уточни, сколько записей останется после хода."
+   ]
+  ],
+  "hint": "Вместо a и b появилось a + b + 1. Что случилось с суммой остальных записей?",
+  "steps": [
+   {
+    "ask": "Какова исходная сумма всех чисел?",
+    "a": 55,
+    "hint": "Объедините первое число с последним, второе с предпоследним и так далее.",
+    "why": "Сумма равна 10 · 11 : 2 = 55.",
+    "mistakes": {}
+   },
+   {
+    "ask": "Сколько всего ходов будет сделано?",
+    "a": 9,
+    "hint": "Посчитайте чистое уменьшение числа записей за один ход. В конце одна запись остаётся.",
+    "why": "Две записи заменяются одной, поэтому ходов 10 − 1 = 9.",
+    "mistakes": {
+     "10": "Если закончить на одной записи, последнего стирания уже не будет."
+    }
+   },
+   {
+    "ask": "Какое число останется?",
+    "a": 64,
+    "hint": "Найдите, чему равна новая сумма минус прежняя. Учтите это изменение столько раз, сколько было ходов.",
+    "why": "55 + 9 · 1 = 64.",
+    "mistakes": {
+     "55": "Суммирование двух чисел сохранило бы сумму, но в формуле есть ещё одно слагаемое."
+    }
+   }
+  ],
+  "proof": "Если сумма до хода равна S, то после него она равна S − a − b + (a + b + 1) = S + 1. Всего 9 ходов. Независимо от выбора пар в конце сумма равна 64. При одной записи это и есть её значение.",
+  "criterion": "Докажите постоянство изменения для любой пары и обоснуйте число ходов."
+ },
+ {
+  "n": 19,
+  "pair": 2,
+  "v": 1,
+  "title": "Последняя запись",
+  "skill": "Изменение суммы за один ход",
+  "q": "На доске записаны числа от 1 до 12. За ход стирают любые два числа a и b и записывают a + b − 2. Какое число останется, когда на доске будет одна запись? Докажите, что порядок ходов не важен.",
+  "choices": [
+   [
+    "Сравнить сумму всех чисел до и после одного хода.",
+    "Из суммы уходят два слагаемых, а вместо них добавляется одна запись. Разность не зависит от выбранной пары."
+   ],
+   [
+    "Сравнить последний результат для двух порядков и обобщить.",
+    "Два примера не охватывают все порядки. Нужен аргумент для произвольного хода."
+   ],
+   [
+    "Считать, что число записей за каждый ход уменьшается на два.",
+    "Две записи стирают, но одну новую добавляют. Уточни, сколько записей останется после хода."
+   ]
+  ],
+  "hint": "Вместо a и b появилось a + b − 2. Что случилось с суммой остальных записей?",
+  "steps": [
+   {
+    "ask": "Какова исходная сумма всех чисел?",
+    "a": 78,
+    "hint": "Объедините первое число с последним, второе с предпоследним и так далее.",
+    "why": "Сумма равна 12 · 13 : 2 = 78.",
+    "mistakes": {}
+   },
+   {
+    "ask": "Сколько всего ходов будет сделано?",
+    "a": 11,
+    "hint": "Посчитайте чистое уменьшение числа записей за один ход. В конце одна запись остаётся.",
+    "why": "Две записи заменяются одной, поэтому ходов 12 − 1 = 11.",
+    "mistakes": {
+     "12": "Если закончить на одной записи, последнего стирания уже не будет."
+    }
+   },
+   {
+    "ask": "Какое число останется?",
+    "a": 56,
+    "hint": "Найдите, чему равна новая сумма минус прежняя. Учтите это изменение столько раз, сколько было ходов.",
+    "why": "78 − 11 · 2 = 56.",
+    "mistakes": {
+     "78": "Суммирование двух чисел сохранило бы сумму, но в формуле есть ещё одно слагаемое."
+    }
+   }
+  ],
+  "proof": "Если сумма до хода равна S, то после него она равна S − a − b + (a + b − 2) = S − 2. Всего 11 ходов. Независимо от выбора пар в конце сумма равна 56. При одной записи это и есть её значение.",
+  "criterion": "Докажите постоянство изменения для любой пары и обоснуйте число ходов."
+ },
+ {
+  "n": 19,
+  "pair": 3,
+  "v": 0,
+  "title": "Шесть чисел",
+  "skill": "Оценка и достигающий её пример",
+  "q": "Сумма шести различных натуральных чисел равна 61. Каким наименьшим может быть самое большое из них?",
+  "choices": [
+   [
+    "Обозначить максимум через M и оценить сверху сумму шести различных чисел.",
+    "Для фиксированного M самая большая сумма получается у шести последовательных чисел, заканчивающихся на M."
+   ],
+   [
+    "Округлить среднее вверх и сразу принять результат за ответ.",
+    "Среднее даёт нижнюю границу, но числа должны быть различны. Хватит ли шести разных слагаемых?"
+   ],
+   [
+    "Взять пять наименьших натуральных чисел и найти шестое.",
+    "Так шестое число получится как можно больше. Здесь же нужно уменьшить наибольшее."
+   ]
+  ],
+  "hint": "Если самое большое число равно M, каким может быть второе по величине?",
+  "steps": [
+   {
+    "ask": "Пусть M — самое большое из чисел. Наибольшая возможная сумма при данном M равна 6M − d. Чему равно d?",
+    "a": 15,
+    "hint": "Сравните каждое из шести чисел с M. На сколько отстают от него остальные пять?",
+    "why": "Для M, M − 1, …, M − 5 сумма отставаний равна 0 + 1 + … + 5 = 15.",
+    "mistakes": {}
+   },
+   {
+    "ask": "Чему равна наибольшая сумма при M = 12?",
+    "a": 57,
+    "hint": "Подставьте 12 в найденное выражение.",
+    "why": "6 · 12 − 15 = 57. Получить 61 при таком ограничении нельзя.",
+    "mistakes": {}
+   },
+   {
+    "ask": "Минимально возможное значение M",
+    "a": 13,
+    "hint": "Увеличьте ограничение и попробуйте уменьшить одно из шести слагаемых до точной суммы, сохраняя различие чисел.",
+    "why": "Для M = 13 подходит 6 + 9 + 10 + 11 + 12 + 13 = 61.",
+    "mistakes": {
+     "11": "Среднее не учитывает различие всех шести чисел."
+    }
+   }
+  ],
+  "proof": "Упорядочим числа по убыванию. На месте с номером k число не больше M − (k − 1). Поэтому 61 ≤ 6M − 15, то есть M ≥ 13. Набор 6, 9, 10, 11, 12, 13 даёт сумму 61 и достигает границы.",
+  "criterion": "Проверьте, доказана ли невозможность меньшего максимума и предъявлен ли набор из шести разных чисел."
+ },
+ {
+  "n": 19,
+  "pair": 3,
+  "v": 1,
+  "title": "Пять чётных чисел",
+  "skill": "Оценка с учётом чётности",
+  "q": "Пять различных положительных чётных чисел дают в сумме 86. Найдите наименьшее возможное значение наибольшего числа.",
+  "choices": [
+   [
+    "Оценить каждое следующее число при заданном максимуме с учётом шага между чётными.",
+    "Соседние числа в упорядоченном наборе различаются как минимум на два."
+   ],
+   [
+    "Ограничиться наименьшим чётным числом, не меньшим среднего.",
+    "Если все числа близки к среднему, хватит ли разных положительных чётных чисел?"
+   ],
+   [
+    "Построить пример и считать минимальность доказанной.",
+    "Один набор показывает достижимость. Исключите все меньшие максимумы."
+   ]
+  ],
+  "hint": "Расположите пять чисел по убыванию. Какое число может идти сразу после наибольшего?",
+  "steps": [
+   {
+    "ask": "Если максимум равен M, наибольшая сумма равна 5M − d. Чему равно d?",
+    "a": 20,
+    "hint": "Запишите, на сколько четыре следующих чётных числа меньше M при наименьшем возможном шаге.",
+    "why": "0 + 2 + 4 + 6 + 8 = 20.",
+    "mistakes": {
+     "10": "Учитывайте чётность. Два разных чётных числа не бывают соседними целыми."
+    }
+   },
+   {
+    "ask": "Какова наибольшая сумма при M = 20?",
+    "a": 80,
+    "hint": "Подставьте заданный максимум в выражение для пяти чисел.",
+    "why": "5 · 20 − 20 = 80, чего недостаточно.",
+    "mistakes": {}
+   },
+   {
+    "ask": "Минимально возможное значение M",
+    "a": 22,
+    "hint": "Возьмите следующий допустимый максимум. Попробуйте заменить самое маленькое слагаемое так, чтобы сумма стала равна 86.",
+    "why": "Подходит 10 + 16 + 18 + 20 + 22 = 86.",
+    "mistakes": {
+     "21": "Максимум тоже должен быть чётным."
+    }
+   }
+  ],
+  "proof": "При максимуме M сумма не превосходит M + (M − 2) + … + (M − 8) = 5M − 20. Из 86 ≤ 5M − 20 следует M ≥ 21,2. Наименьшее подходящее чётное число 22 достижимо на наборе 10, 16, 18, 20, 22.",
+  "criterion": "Учитывайте чётность в оценке, в округлении и в примере."
+ }
+]</script>
+<script>
+'use strict';
+(()=>{
+const el=id=>document.getElementById(id);
+const bank=JSON.parse(el('bank').textContent);
+const names=['Уравнения','Стереометрия','Неравенства','Финансы','Планиметрия','Параметры','Целые числа'];
+const themes=[
+ ['Тригонометрия','Степени','Логарифмы'],['Двугранный угол','Объём','Скрещивающиеся прямые'],
+ ['Рациональные дроби','Логарифмы','Корни'],['Два графика','Долг по годам','Два платежа'],
+ ['Хорды','Касание','Трапеция'],['Модули','Знаки корней','Дробное уравнение'],['Карточки','Действия на доске','Оценка и пример']
+];
+const codes='АБВ', prefix='mx.ege.opening.1.';
+const key=t=>[t.n,t.pair,t.v].join('/');
+const topics=new Map(bank.map(t=>[key(t),t]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replaceAll('log₍ₓ₋₁₎','log<sub>(x−1)</sub>').replaceAll('logₓ','log<sub>x</sub>').replaceAll('log₂','log<sub>2</sub>').replaceAll('3⁻ˣ','3<sup>−x</sup>').replace(/([234])ˣ/g,'$1<sup>x</sup>');
+const b=(action,label,cls='')=>'<button type="button" class="'+cls+'" data-do="'+action+'">'+label+'</button>';
+const domain='https://mathexam.space/';
+if(location.protocol==='file:')document.querySelector('[data-mathexam-home-link]').href=domain;
+const publicPath=domain+'ege-profil/visual-steps/method.html';
+const cached=new Map(), stamps=new Map();
+let task, state, problemKey, notice='', transient='', review=false;
+const conflicts=new Set();
+function amount(raw){
+ let s=String(raw).trim().replace(/−/g,'-').replace(',','.');
+ if(!s||s.length>45)return null;
+ if(/^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:\.\d+)?$/.test(s))s=s.replace(/[ \u00a0\u202f]/g,'');
+ const fraction=s.match(/^([+-]?\d+)\s*\/\s*(\d+)$/);
+ if(fraction)return BigInt(fraction[2])===0n?null:[BigInt(fraction[1]),BigInt(fraction[2])];
+ const decimal=s.match(/^([+-]?)(\d+)(?:\.(\d+))?$/)||s.match(/^([+-]?)()\.(\d+)$/);
+ if(!decimal)return null;
+ const tail=decimal[3]||'';
+ return [(decimal[1]==='-'?-1n:1n)*BigInt((decimal[2]||'0')+tail),10n**BigInt(tail.length)];
+}
+const same=(p,q)=>!!p&&!!q&&p[0]*q[1]===p[1]*q[0];
+const permutations=[[0,2,1],[2,0,1],[1,2,0],[1,0,2],[2,1,0],[0,1,2]];
+function blank(){
+ return {order:permutations[Math.floor(Math.random()*6)],start:false,draft:'',paper:false,chosen:[],inputs:[],hints:[],shown:[],responses:[[],[],[]],done:false,open:false,assessment:'',early:false};
+}
+function validate(t,x){
+ if(x?.first&&(!x.first.done||x.first.first||!validate(t,x.first)))return false;
+ if(!x||!Array.isArray(x.order)||x.order.slice().sort().join()!=='0,1,2'||!Array.isArray(x.chosen)||x.chosen.length>3||!x.chosen.every(v=>[0,1,2].includes(v))||!Array.isArray(x.inputs)||x.inputs.length>3||!x.inputs.every(y=>y===null||typeof y==='string')||!Array.isArray(x.hints)||!Array.isArray(x.shown)||!Array.isArray(x.responses)||x.responses.length!==3||!x.responses.every(z=>Array.isArray(z)&&z.every(y=>typeof y==='string'))||typeof x.draft!=='string'||!['','checked','discuss'].includes(x.assessment))return false;
+ if(!['start','paper','done','open','early'].every(k=>typeof x[k]==='boolean'))return false;
+ if(x.done&&(!x.chosen.includes(0)||!t.steps.every((s,i)=>x.shown.includes(i)||same(amount(x.responses[i].at(-1)),amount(s.a)))))return false;
+ return true;
+}
+function read(k){
+ if(cached.has(k))return cached.get(k);
+ let item=null,raw=null;
+ try{raw=localStorage.getItem(prefix+k);if(raw){item=JSON.parse(raw);if(!validate(topics.get(k),item))throw Error()}}
+ catch{item=null;notice=raw?'Сохранённые данные повреждены. Работа продолжится в этой вкладке.':'Хранилище недоступно. Результаты останутся в открытой вкладке.';if(raw)stamps.set(k,false)}
+ if(!stamps.has(k))stamps.set(k,raw);
+ const r=item||blank();cached.set(k,r);return r;
+}
+function saved(){
+ const msg=conflicts.has(problemKey)?'В другой вкладке есть изменения. Эта попытка остаётся здесь. Сохраните отчёт до перезагрузки.':notice;
+ el('saved').textContent=msg||'Результаты хранятся в этом браузере.';
+ el('saved').className=msg?'alert':'';
+ el('notices').textContent=msg;
+}
+function save(){
+ if(stamps.get(problemKey)===false){saved();return}
+ try{
+  if(conflicts.has(problemKey)||localStorage.getItem(prefix+problemKey)!==stamps.get(problemKey)){conflicts.add(problemKey);saved();return}
+  const raw=JSON.stringify(state);
+  localStorage.setItem(prefix+problemKey,raw);stamps.set(problemKey,raw);
+ }catch{notice='Запись недоступна. Сохраните отчёт до закрытия вкладки.'}
+ saved();
+}
+window.addEventListener('storage',e=>{
+ if(e.key&&!e.key.startsWith(prefix))return;
+ if(!e.key||e.key===prefix+problemKey){conflicts.add(problemKey);saved()}
+ for(const k of cached.keys())if(!conflicts.has(k)&&k!==problemKey&&(!e.key||e.key===prefix+k)){cached.delete(k);stamps.delete(k)}
+});
+const solved=(s,t,i)=>s.shown.includes(i)||same(amount(s.responses[i].at(-1)),amount(t.steps[i].a));
+function position(s,t){
+ if(!s.chosen.includes(0))return -1;
+ const nextStep=t.steps.findIndex((_,i)=>!solved(s,t,i));
+ return nextStep<0?3:nextStep;
+}
+function record(t,s=read(key(t))){
+ const errors=s.chosen.filter(x=>x!==0).length+s.responses.reduce((m,a,i)=>m+a.filter(x=>!same(amount(x),amount(t.steps[i].a))).length,0);
+ const helped=s.hints.length+s.shown.length>0||s.early;
+ const mode=!s.done?'В работе':s.shown.length?'С разбором':helped?'С подсказкой':errors?'После исправления':'С первой попытки';
+ return {t,s,errors,helped,mode,active:!!(s.start||s.chosen.length||s.draft.trim()||s.paper||s.hints.length||s.done),repeat:s.done&&(helped||errors>0||s.assessment==='discuss')};
+}
+const label=t=>'№'+t.n+' · '+t.pair+(t.v?'Б':'А');
+function go(k){
+ const link='#'+k;
+ if(location.hash===link)load();
+ else location.hash=link;
+}
+const finished=s=>!!(s.done||s.first);
+function load(){
+ const match=location.hash.match(/^#(1[3-9])(?:\/([123])\/([01]))?$/);
+ const k=match?match[1]+'/'+(match[2]||'1')+'/'+(match[3]||'0'):'13/1/0';
+ transient='';problemKey=k;task=topics.get(k);state=read(k);review=false;
+ el('lesson').hidden=false;el('report').hidden=true;el('reportBtn').textContent='Мои результаты';
+ document.title=label(task)+' · '+task.title+' | MathExam';
+ el('subjects').innerHTML=names.map((name,i)=>'<button aria-label="№'+(13+i)+' '+name+'" data-do="number'+(13+i)+'" aria-pressed="'+(task.n===13+i)+'"><strong>'+(13+i)+'</strong><span>'+name+'</span></button>').join('');
+ el('pair').innerHTML=[1,2,3].map(p=>{
+  return '<option value="'+p+'"></option>';
+ }).join('');
+ el('pair').value=String(task.pair);
+ for(let v=0;v<2;v++)el('v'+v).setAttribute('aria-pressed',String(v===task.v));
+ const ref=domain+'ege-profil/part-two/index.html#fipi/2027/'+task.n;
+ const more=domain+'ege-profil/visual-steps/first.html#'+task.n+'/'+task.v;
+ el('problem').innerHTML='<div class="row between"><span class="eyebrow">№'+task.n+' · '+names[task.n-13]+'</span><span class="tag">'+'Пара '+task.pair+' · '+(task.v?'Б':'А')+'</span></div><h2>'+esc(task.title)+'</h2><p class="question">'+fmt(task.q)+'</p>'+(task.svg?'<figure>'+task.svg+'</figure>':'')+'<div class="links"><a href="'+ref+'">К разделу №'+task.n+'</a><a href="'+more+'">Пример с моделью</a></div>';
+ render();window.scrollTo(0,0);
+}
+function next(t){
+ return bank[(bank.indexOf(t)+1)%bank.length];
+}
+function stepHint(i){
+ const h=i===-1?task.hint:task.steps[i].hint;
+ return state.hints.includes(i)?'<div class="hint"><b>Подсказка</b><p>'+fmt(h)+'</p></div>':b('hint','Подсказка','help');
+}
+function draft(initial=false){
+ return '<div class="'+(initial?'':'draft')+'"><label for="draft"><b>'+(initial?'Запишите свой первый ход':'Моё обоснование')+'</b></label><textarea id="draft" rows="'+(initial?4:3)+'" maxlength="4000" placeholder="Какие данные связаны? Что из этого следует?">'+esc(state.draft)+'</textarea><label class="dim"><input type="checkbox" id="paper" '+(state.paper?'checked':'')+'> Записано в тетради</label></div>';
+}
+function past(i){
+ if(i<0)return '';
+ let s='<details class="worklog"><summary>Что уже получилось</summary><div><p><b>'+fmt(task.skill)+'</b></p><p>'+fmt(task.choices[0][1])+'</p>';
+ for(let j=0;j<i;j++)s+='<p>'+fmt(task.steps[j].why)+'</p>';
+ return s+'</div></details>';
+}
+// Only available when the pupil opens the worked solution.
+function experiment(t){
+ if(t.pair!==1||![13,15,16,18,19].includes(t.n))return '';
+ const [label,lo,hi,value]={
+  13:['Проверьте углы на окружности',t.v?-3:-1,t.v?13:7,0],
+  15:['Подставьте целое число',t.v?-3:-5,t.v?5:6,t.v?4:2],
+  16:['Сравните платежи по годам',1,3,2],
+  18:['Передвигайте прямую y = a',0,t.v?24:12,t.v?14:7],
+  19:['Найдите запрещённую пару',1,t.v?23:20,1]
+ }[t.n];
+ return '<section class="model"><h3><label for="slider">'+label+'</label></h3><div id="plot"></div><div class="sliderrow"><button data-model="-1" aria-label="На шаг назад">−</button><input type="range" min="'+lo+'" max="'+hi+'" value="'+value+'" step="1" id="slider"><button data-model="1" aria-label="На шаг вперёд">+</button></div><output id="outcome" for="slider"></output></section>';
+}
+function updatePlot(){
+ const bar=el('slider');if(!bar)return;
+ const x=+bar.value,n=task.n,v=task.v,teal='#05685e',orange='#ad481c',grey='#99aaa9',ink='#15354a';
+ const line=(x,y,X,Y,color=grey,w=1.4)=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+color+'" stroke-width="'+w+'"/>';
+ const point=(x,y,r=4,color=teal)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="'+teal+'" stroke-width="1.5" fill="'+color+'"/>';
+ const txt=(x,y,label,c=ink)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="14" text-anchor="middle">'+esc(label)+'</text>';
+ let svg='',result='',height=155;
+ if(n===13){
+  const d=v?6:3,a=x*Math.PI/d,xx=89+58*Math.cos(a),yy=77-58*Math.sin(a);
+  const root=(v?Math.abs(Math.cos(2*a)-Math.sin(a)):Math.abs(Math.sin(2*a)-Math.sin(a)))<1e-8;
+  const arg=x===0?'0':((x<0?'−':'')+(Math.abs(x)===1?'':Math.abs(x))+'π/'+d);
+  svg='<circle cx="89" cy="77" r="58" fill="none" stroke="'+teal+'" stroke-width="2"/>'+line(17,77,161,77)+line(89,7,89,147);
+  for(let k=0;k<2*d;k++)svg+=point(89+58*Math.cos(k*Math.PI/d),77-58*Math.sin(k*Math.PI/d),2,'white');
+  svg+=line(89,77,xx,yy,orange,2.8)+point(xx,yy,5,orange)+txt(233,59,'x = '+arg)+txt(233,91,root?'Корень':'Не корень',root?teal:orange);
+  result='x = '+arg+'. '+(root?'Равенство выполняется.':'Левая и правая части различаются.')+' Проследите полный оборот. Углы на разных витках учитываются отдельно.';
+ }else if(n===15){
+  const bad=v?[2,4]:[5],zero=v?[-1]:[-3,2],scale=a=>24+(a-Number(bar.min))*264/(Number(bar.max)-Number(bar.min));
+  height=98;svg=line(12,43,300,43);
+  for(let j=+bar.min;j<=+bar.max;j++){
+   const val=v?(j+1)*(j-4)/(j-2):(j-2)**2*(j+3)/(j-5);
+   const pass=!bad.includes(j)&&(v?val<=0:val>=0);
+   if(j===x)svg+=line(scale(j),7,scale(j),32,orange,3);
+   svg+=txt(scale(j),68,String(j))+point(scale(j),43,j===x?6:4,pass?teal:'white');
+   if(bad.includes(j))svg+=txt(scale(j),88,'×',orange);
+   if(x===j)result='x = '+j+'. '+(bad.includes(j)?'В исходной дроби знаменатель равен нулю.':(zero.includes(j)?'Числитель равен нулю. ':val<0?'Дробь отрицательна. ':'Дробь положительна. ')+(pass?'Подходит.':'Не подходит.'));
+  }
+  result+=' Залиты подходящие целые точки, крестиком отмечены запреты.';
+ }else if(n===16){
+  const data=v?[[800,500,300,0],[800,600,100,0]]:[[900,550,200,0],[900,450,300,0]];
+  height=126;result='Год '+x+'. Платежи в тыс. руб. ';
+  data.forEach((arr,i)=>{
+   const name=i?'Б':'А',start=arr[x-1],paid=start-arr[x],fee=start*(v?8:10)/100,total=paid+fee,y=i*54+20;
+   svg+=txt(12,y+10,name)+line(32,y+5,32+paid*.36,y+5,teal,14)+line(32+paid*.36,y+5,32+total*.36,y+5,'#d88c2f',14)+txt(280,y+10,total);
+   svg+=txt(152,y+32,paid+' погашение + '+fee+' проценты');
+   result+=name+' = '+total+'. ';
+  });
+  result+='Оранжевая часть показывает проценты.';
+ }else if(n===18){
+  const left=v?-5:-3,right=v?4:6,f=z=>(v?2:1)*(Math.abs(z+1)+Math.abs(z-2)),X=a=>30+(a-left)*28,Y=a=>145-a*(v?5:10);
+  height=180;svg=line(18,Y(0),299,Y(0))+line(X(0),12,X(0),154);
+  const xs=[left,-1,2,right];xs.forEach((z,i)=>{
+   if(i)svg+=line(X(xs[i-1]),Y(f(xs[i-1])),X(z),Y(f(z)),teal,3);
+   svg+=txt(X(z),165,z)+point(X(z),Y(f(z)),3);
+  });
+  svg+=line(18,Y(x),298,Y(x),orange,2)+txt(266,16,'a = '+x,orange);
+  const roots=xs.slice(0,3).flatMap((z,i)=>{
+   const u=xs[i+1];if(f(z)===f(u)||x<Math.min(f(z),f(u))||x>Math.max(f(z),f(u)))return [];
+   return [z+(x-f(z))*(u-z)/(f(u)-f(z))];
+  });
+  for(const r of roots)svg+=point(X(r),Y(x),4.5,orange);
+  result='a = '+x+'. '+(x===f(0)?'Весь отрезок [−1; 2] подходит. Решений бесконечно много.':'Число решений — '+roots.length+'.')+' Следите за точками на концах отрезка.';
+ }else{
+  height=98;const sum=v?24:21,y=sum-x;
+  svg+=point(57,48,31,'white')+txt(57,53,x)+txt(113,53,'+')+point(169,48,31,'white')+txt(169,53,y)+txt(250,53,'= '+sum);
+  result=x===y?'Есть лишь одна карточка с числом '+x+'. Её можно взять без пары.':'Если взять '+x+', то '+y+' нужно оставить. В другом порядке это та же пара.';
+ }
+ el('plot').innerHTML='<svg aria-hidden="true" viewBox="0 0 312 '+height+'">'+svg+'</svg>';
+ el('outcome').textContent=result;
+}
+document.addEventListener('input',e=>{if(e.target.id==='slider')updatePlot()});
+document.addEventListener('click',e=>{
+ const d=e.target.closest('[data-model]')?.dataset.model;
+ if(d){el('slider').value=Number(el('slider').value)+Number(d);updatePlot()}
+});
+
+function render(shift=false){
+ const records=bank.map(t=>record(t,read(key(t)).first||read(key(t)))), count=records.filter(x=>x.s.done).length;
+ for(const option of el('pair').options){
+  const p=option.value;
+  const n=Number(finished(read(task.n+'/'+p+'/0')))+Number(finished(read(task.n+'/'+p+'/1')));
+  option.textContent='Пара '+p+' · '+themes[task.n-13][p-1]+' · '+n+'/2';
+ }
+ el('score').textContent=count+' из '+bank.length;el('total').value=count;
+ saved();
+ const t=task,s=state,i=position(s,t),elem=el('work');
+ const initial=t.v&&!s.start&&i<0;
+ let html='<div class="stepbar" aria-hidden="true">'+[-1,0,1,2,3].map(j=>'<i class="'+(j<i||s.assessment?'past':j===i?'now':'')+'"></i>').join('')+'</div>';
+ if(s.first)html+='<p class="dim">Повторная попытка. Первый результат сохранён.</p>';
+ const alert=transient?'<div class="error" role="alert">'+esc(transient)+'</div>':'';
+ if(initial){
+  html+='<div class="eyebrow">Самостоятельная попытка</div><h2>Сначала решите без подсказок</h2><p>Запишите решение здесь или на бумаге. Затем сравните свой подход с вариантами и проверьте вычисления.</p>'+draft(true)+alert+'<div class="actions">'+b('start','Перейти к проверке','primary')+b('assist','Нужна помощь','quiet')+'</div>';
+ }else if(i<0){
+  html+='<div class="eyebrow">Выбор способа</div><h2>Какой ход обоснован?</h2><div class="options">';
+  for(const [idx,c] of s.order.entries()){
+   const tried=s.chosen.includes(c);
+   html+='<button class="opt'+(tried?' wrong':'')+'" data-do="choice'+c+'" '+(tried?'aria-disabled="true"':'')+'><b>'+codes[idx]+'</b><span>'+fmt(t.choices[c][0])+'</span></button>';
+   if(tried)html+='<div class="error" role="status">'+fmt(t.choices[c][1])+'</div>';
+  }
+  html+='</div>'+stepHint(-1);
+  if(t.v&&s.draft)html+='<details><summary>Моя запись</summary><p class="owned">'+esc(s.draft)+'</p></details>';
+ }else if(i<3){
+  const q=t.steps[i],last=s.responses[i].at(-1);
+  const err=last!==undefined&&s.inputs[i]===last;
+  const hint=err?Object.entries(q.mistakes||{}).find(([a])=>same(amount(last),amount(a)))?.[1]:null;
+  html+='<div class="eyebrow">Расчёт · '+(i+1)+' из 3</div>';
+  if(i===0&&(!t.v||s.early||s.chosen.length>1))html+='<div class="ok"><b>'+fmt(t.skill)+'</b><p>'+fmt(t.choices[0][1])+'</p></div>';
+  if(i&&(!t.v||s.early||s.hints.length||s.shown.length))html+='<div class="ok">'+fmt(t.steps[i-1].why)+'</div>';
+  if(t.v&&!s.early&&!s.hints.length&&!s.shown.length&&(!i?s.chosen.length===1:true))html+='<p class="dim">'+(i?'Предыдущий ответ верен.':'Способ выбран верно.')+'</p>';
+  html+=(t.v&&!s.early&&!s.hints.length&&!s.shown.length?'':past(i))+'<h2 class="ask"><label for="answer">'+fmt(q.ask)+'</label></h2>';
+  html+='<form id="step" novalidate><div class="answer"><input id="answer" type="text" maxlength="45" autocomplete="off" autocapitalize="off" aria-describedby="format" placeholder="Ответ" value="'+esc(s.inputs[i]||'')+'"><button class="primary">Проверить</button></div><div class="dim tiny" id="format">Целое число, десятичная или обычная дробь.</div></form>';
+  if(transient)html+=alert;
+  else if(err)html+='<div role="alert" class="error" id="error"><b>Проверьте ответ '+esc(last)+'</b><p>'+fmt(hint||q.hint)+'</p></div>';
+  if(!err||hint)html+=stepHint(i);
+  if(s.hints.includes(i)||err)html+='<div class="actions">'+b('solution','Разобрать этот шаг','quiet')+'</div>';
+  if(s.open&&!s.done)html+='<div class="hint" id="explain"><b>Разбор шага</b><p>'+fmt(q.why)+'</p><div class="actions">'+b('pass','Дальше','primary')+'</div></div>';
+ }else{
+  const r=record(t,s);
+  html+='<div class="row between"><span class="eyebrow">Обоснование</span><span class="tag">'+r.mode+'</span></div><h2>'+fmt(t.skill)+'</h2>';
+  html+='<p class="dim">'+(s.shown.length?'Часть вычислений разобрана по образцу.':'Все три числовых ответа верны.')+' Проверьте ход доказательства отдельно.</p>'+past(3);
+  if(!s.open){
+   html+=draft()+alert+'<div class="actions">'+b('compare','Сверить с решением','primary')+b('study','Посмотреть без своей записи','quiet')+'</div>';
+  }else{
+   if(s.draft)html+='<details><summary>Моя запись</summary><p class="owned">'+esc(s.draft)+'</p></details>';
+   html+='<h3>Возможное решение</h3><p class="proof">'+fmt(t.proof)+'</p><div class="hint"><b>Проверьте себя</b><p>'+fmt(t.criterion)+'</p></div>';
+   html+=experiment(t);
+   if(!s.assessment)html+='<div class="actions">'+(s.draft.trim()||s.paper?b('checked','Решение сверено','primary'):'')+b('discuss',s.draft.trim()||s.paper?'Разобрать с учителем':'Включить в повторение')+'</div>';
+   else html+='<p class="ok">'+(s.assessment==='checked'?'Вы отметили, что сверили решение.':'Задача отмечена для разбора.')+'</p>';
+  }
+  const nxt=next(t);
+  html+='<div class="actions">'+b('next',!t.v?'Попробовать задачу Б →':t===bank.at(-1)?'Итоги работы':'Далее · '+label(nxt)+' →','primary')+b('report','К отчёту','quiet')+b('again','Решить заново','quiet')+'</div>';
+ }
+ elem.innerHTML=html;updatePlot();
+ if(s.open&&!s.done){elem.querySelectorAll('form,button.help,[data-do=solution],.error').forEach(x=>x.hidden=true)}
+ if(shift){
+  elem.focus({preventScroll:true});
+  if(elem.getBoundingClientRect().top<0||elem.getBoundingClientRect().top>innerHeight*.45)elem.scrollIntoView({block:'start'});
+ }
+}
+function advance(){
+ state.open=false;
+ if(position(state,task)===3)state.done=true;
+}
+function change(){
+ save();render(true);
+}
+function submit(){
+ const i=position(state,task);
+ if(i<0||i===3||state.open)return;
+ const user=el('answer').value;
+ state.inputs[i]=user;transient='';
+ if(!amount(user)){transient=user.trim()?'Введите одно число. Для дроби используйте черту / и ненулевой знаменатель.':'Сначала введите ответ. Попытка не засчитана.'}
+ else{
+  const list=state.responses[i];
+  if(list.length<50)list.push(user);else list[49]=user;
+
+  advance();
+ }
+ change();
+ if(position(state,task)===i&&el('answer')){el('answer').focus({preventScroll:true});el('answer').select()}
+}
+function detail(r){
+ const {s,t}=r;
+ const first=s.chosen.length?(s.chosen[0]===0?'первый ход верен':'сначала выбран другой ход'):'способ пока не выбран';
+ const checks=s.responses.map((v,i)=>solved(s,t,i)?1:0).reduce((a,b)=>a+b,0);
+ const proof=s.assessment==='checked'?'запись сверена учеником':s.assessment==='discuss'?'нужен разбор':s.open?'образец открыт':'обоснование не сверено';
+ const after=read(key(t));
+ const attempt=after.first?'Повтор — '+record(t,after).mode.toLowerCase():'';
+ return [r.mode,first,'шаги '+checks+'/3','ошибки '+r.errors,'подсказки '+s.hints.length,'по образцу '+s.shown.length,proof,attempt].filter(Boolean).join(' · ');
+}
+function lines(r){
+ const {t,s}=r,rows=[];
+ if(s.chosen.length&&s.chosen[0]!==0)rows.push('Первый выбор — '+t.choices[s.chosen[0]][0]+' '+t.choices[s.chosen[0]][1]);
+ s.responses.forEach((a,i)=>{
+  if(!a.length||same(amount(a[0]),amount(t.steps[i].a)))return;
+  const q=t.steps[i],h=Object.entries(q.mistakes||{}).find(([e])=>same(amount(e),amount(a[0])))?.[1];
+  rows.push('Шаг '+(i+1)+'. '+q.ask+' Первая запись — '+a[0]+'. '+(h||q.hint));
+ });
+ if(s.hints.length)rows.push('Подсказки — '+s.hints.map(i=>i===-1?'выбор способа':'шаг '+(i+1)).join(', ')+'.');
+ if(s.shown.length)rows.push('Разбор открыт на шагах '+s.shown.map(i=>i+1).join(', ')+'.');
+ if(s.early)rows.push('Вариант Б начат с помощью.');
+ if(s.done)rows.push('Для проверки обоснования — '+t.criterion);
+ return rows;
+}
+function report(){
+ review=true;el('reportBtn').textContent='К задаче';el('lesson').hidden=true;
+ const records=bank.map(t=>record(t,read(key(t)).first||read(key(t)))),active=records.filter(r=>r.active),complete=active.filter(r=>r.s.done);
+ const nextUp=records.find(r=>r.active&&!r.s.done)||records.find(r=>!r.active);
+ const flagged=active.filter(r=>r.repeat||r.errors||r.helped||r.s.assessment==='discuss');
+ const strong=complete.filter(r=>r.t.v&&r.mode==='С первой попытки');
+ const tally='Числовые шаги пройдены в '+complete.length+' из 42 задач. Вариант Б с первой попытки без подсказок — '+strong.length+' из 21.';
+ const out=el('report');out.hidden=false;
+ out.innerHTML='<div class="row between"><h2>Мои результаты</h2>'+b('report','Вернуться к задаче','quiet')+'</div><p>'+tally+'</p><p class="dim">Сводка по первым попыткам. Повторные решения указаны отдельно. Письменное решение проверяет человек. Результаты видны только в этом браузере.</p><div class="actions no-print">'+(nextUp?b('goto'+key(nextUp.t),'Продолжить · '+label(nextUp.t),'primary'):'')+(active.length?b('download','Скачать отчёт учителю')+b('print','Печать'):'')+'</div><p class="dim no-print">'+(active.length?'В отчёт войдут первые ошибки и подсказки. Черновики остаются здесь.':'Чтобы появилась первая запись, выберите способ решения.')+'</p><div id="listing"></div>';
+ const listing=el('listing');
+ for(const [title,rows] of [['Разобрать ещё раз',flagged],['Остальные попытки',active.filter(r=>!flagged.includes(r))]]){
+  if(!rows.length)continue;
+  const h=document.createElement('h3');h.textContent=title;listing.append(h);
+  for(const r of rows){
+   let div=document.createElement('div');div.className='stat';
+   const details=lines(r).map(l=>'<p>'+fmt(l)+'</p>').join('');
+   div.innerHTML='<div><b>'+esc(label(r.t)+' · '+r.t.title)+'</b><p>'+esc(detail(r))+'</p>'+(details?'<details><summary>Подробности</summary>'+details+'</details>':'')+'</div>'+b('goto'+key(r.t),'Открыть');
+   listing.append(div);
+  }
+ }
+ out.focus();window.scrollTo(0,0);
+ return ['MathExam · Выбор способа · ЕГЭ №13–19',tally,'Оцениваются только выбор метода и числовые шаги. Доказательства требуют проверки человеком.',...active.map(r=>['',label(r.t)+' · '+r.t.title,detail(r),...lines(r),publicPath+'#'+key(r.t)].join('\n'))].join('\n');
+}
+function download(){
+ const t=report();
+ const url=URL.createObjectURL(new Blob(['\uFEFF'+t],{type:'text/plain;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='MathExam_13-19_Itogi.txt';document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+el('pair').addEventListener('change',e=>go(task.n+'/'+e.target.value+'/0'));
+el('work').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='step')submit()});
+el('work').addEventListener('input',e=>{
+ const target=e.target,i=position(state,task);
+ if(target.id==='draft')state.draft=target.value;
+ else if(target.id==='paper')state.paper=target.checked;
+ else if(target.id==='answer'&&i>=0&&i<3)state.inputs[i]=target.value;
+ else return;
+ transient='';el('work').querySelector('.error[role=alert]')?.remove();
+ if(target.id==='answer'&&!el('work').querySelector('[data-do=hint],.hint')&&!state.hints.includes(i)){
+  el('step').insertAdjacentHTML('afterend',stepHint(i));
+ }
+ save();
+});
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-do]');if(!btn||btn.getAttribute('aria-disabled')==='true')return;
+ const cmd=btn.dataset.do,t=task,s=state,i=position(s,t);transient='';
+ if(cmd==='report')return review?load():report();
+ if(cmd==='download')return download();
+ if(cmd==='print')return window.print();
+ if(cmd.startsWith('number'))return go(cmd.slice(6)+'/1/0');
+ if(cmd.startsWith('goto'))return go(cmd.slice(4));
+ if(cmd==='A'||cmd==='B')return go(t.n+'/'+t.pair+'/'+Number(cmd==='B'));
+ if(cmd==='again'&&s.done){
+  const first=s.first||s;state=blank();state.first=first;cached.set(problemKey,state);change();return;
+ }
+ if(cmd==='next')return t===bank.at(-1)?report():go(key(next(t)));
+ if(cmd==='start'||cmd==='assist'){
+  if(cmd==='start'&&!s.paper&&!s.draft.trim()){transient='Запишите ход решения или отметьте, что запись есть в тетради.';return render()}
+  s.start=true;if(cmd==='assist'){s.early=true;s.hints.push(-1)}
+ }else if(cmd.startsWith('choice')&&i===-1){
+  const c=Number(cmd.slice(6));if(!s.chosen.includes(c))s.chosen.push(c);
+ }else if(cmd==='hint'&&!s.hints.includes(i)){s.hints.push(i)}
+ else if(cmd==='solution'&&i>=0&&i<3){s.open=true}
+ else if(cmd==='pass'&&s.open&&i>=0&&i<3){s.shown.push(i);advance()}
+ else if((cmd==='compare'||cmd==='study')&&s.done){
+  if(cmd==='compare'&&!s.paper&&!s.draft.trim()){transient='Добавьте запись или отметьте работу в тетради.';return render()}
+  s.open=true;
+ }else if((cmd==='checked'||cmd==='discuss')&&s.done&&s.open){s.assessment=cmd}
+ change();
+});
+window.addEventListener('hashchange',load);
+load();
+})();
+
+</script>
+</body>
+</html>
