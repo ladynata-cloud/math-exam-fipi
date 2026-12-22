@@ -342,10 +342,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "98f76b1bb38a2ad4943ffa731479b1c256eb22446fed347ba233f37b35f1a3d0",
-      "afterSha256": "197448b72fd5ebc96dbb88238cb3a048a2cb20369888abb963725be7a70bbf44",
+      "beforeSha256": "7b40ba11762f3335e19692d8359c1a7919d41b1a456addf462859949e67e3890",
+      "afterSha256": "0b8443aadd4e1cfd08de4d97d3636d7bede07e2102c60a90358e970841469c01",
       "placement": "before-head-close",
-      "sourceSha": "088a29b9aaabf6b0830b7d9616780b5920824078"
+      "sourceSha": "1a9d55988097285310a2f700b237952582c0112e"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -9580,7 +9580,7 @@
     },
     {
       "previousSourceSha": "d41d77ec019bda6dc62f537731155aa1bda4415d",
-      "sourceBaseSha": "088a29b9aaabf6b0830b7d9616780b5920824078",
+      "sourceBaseSha": "1a9d55988097285310a2f700b237952582c0112e",
       "task": "docs/tasks/EGE15_RATIONALIZATION_RULES_20261222.md",
       "changedPaths": [
         "ege-profil/index.html"
