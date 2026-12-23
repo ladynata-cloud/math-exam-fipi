@@ -170,6 +170,38 @@ async function review(browser){
     await visit('algebra-6');
     await status(first,true,true);
     assert.equal(await first.locator('input').inputValue(),'9/2');
+    // Put the controls at the bottom without depending on the OS font metrics.
+    // Use the keyboard so Playwright never scrolls a hidden result into view.
+    await p.setViewportSize({width:1280,height:720});
+    const test=await visit('sections-3');
+    const field=test.locator('input');
+    async function fromBottom(value,onButton,expected){
+      await field.fill(value);
+      if(onButton)await test.locator('form button').focus();
+      await test.locator('form').evaluate(f=>f.scrollIntoView({block:'end'}));
+      await p.keyboard.press('Enter');
+      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const message=test.locator('.feedback');
+      assert.match(await message.innerText(),expected);
+      const view=await test.evaluate((box,viaButton)=>{
+        const visible=el=>{
+          const r=el.getBoundingClientRect();
+          return r.height>0 && r.top>=-1 && r.bottom<=innerHeight+1;
+        };
+        const input=box.querySelector('input'),result=box.querySelector('.feedback'),redo=box.querySelector('.redo');
+        return [visible(input),visible(result),redo.hidden||visible(redo),
+          document.activeElement===(input.readOnly && viaButton?result:input)];
+      },onButton);
+      assert.deepEqual(view,[true,true,true,true],'Field, message, retry and expected keyboard focus');
+    }
+    await fromBottom('1/0',false,/Знаменатель/);
+    await fromBottom('10',true,/./);
+    assert.equal(await test.locator('.feedback').innerText(),await test.locator('.specific').textContent());
+    await fromBottom('6',true,/верно/i);
+    await status(test,true,false,true);
+    await test.locator('.redo').press('Enter');
+    await fromBottom('6',false,/Повторено самостоятельно/);
+    await status(test,true);
     assert.deepEqual(errors,[]);
   }finally{await context.close();}
 }

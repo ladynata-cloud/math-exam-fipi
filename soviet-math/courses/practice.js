@@ -749,6 +749,13 @@
     form.addEventListener('submit',event=>{
       event.preventDefault();
       if(!canEdit())return;
+      // Wait for the response and retry button to take their final positions.
+      // On short screens keep the focused field available for corrections.
+      if(!id)queueMicrotask(()=>{
+        const nearest={block:'nearest',inline:'nearest'};
+        result.scrollIntoView(nearest);
+        if(document.activeElement===input)input.scrollIntoView(nearest);
+      });
       const attempt=retry||saved;
       if(tooLong()){input.focus();return;}
       const normalized=numberText(input.value);
