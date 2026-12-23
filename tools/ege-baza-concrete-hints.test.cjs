@@ -65,12 +65,15 @@ for(let seed=0;seed<15;seed++){
  assert.equal(route.path,seed%5===0?R.skills.equations.path:undefined,'only the linear variant uses linear training');
  assert.equal(route.why,H.hint(D.task('equations',seed)));
 }
-assert.equal(recommendation('practice-fraction-expression',2).path,undefined,'division comes first');
-assert.equal(recommendation('practice-fraction-expression',2,0),null);
+assert.equal(recommendation('practice-fraction-expression',2).path,R.skills.fractionDivide.path,'the mixed expression starts with fraction division');
+assert.equal(recommendation('practice-fraction-expression',2,0).path,R.skills.fractionDivide.path,'the division step opens the reciprocal practice');
 assert.equal(recommendation('practice-fraction-expression',2,1).path,R.skills.fractions.path,'the addition step uses the common denominator');
 assert.equal(recommendation('practice-temperature',2,1).path,R.skills.signs.path,'adding a negative term uses signed arithmetic');
 assert.equal(recommendation('practice-temperature',12,1),null,'no signed operation in this variant');
 assert.equal(recommendation('practice-percent-whole',5).path,R.skills.percent.path,'finding the whole keeps a direct training route');
+assert.equal(recommendation('fractions',5,0).path,R.skills.fractionDivide.path,'EGE task 14 opens the exact division action');
+assert.equal(recommendation('fractions',5,1).path,R.skills.fractions.path,'EGE task 14 then opens the exact addition action');
+assert.equal(recommendation('units',5).path,R.skills.volumeUnits.path,'EGE cubic units open a three-dimensional conversion action');
 
 function freeze(value){
  if(value&&typeof value==='object'&&!Object.isFrozen(value)){
