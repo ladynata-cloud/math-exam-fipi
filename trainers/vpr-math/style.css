@@ -150,3 +150,19 @@ figure.diagram svg {
   .figure-work > :is(.task-prompt,.step,.task-top,.figure-condition) {grid-column:2;}
   .figure-work > .task-prompt {margin-top:0;}
 }
+.repeat-skill{margin-top:1rem;color:var(--dark);font-weight:700}
+.short-check{padding:1rem;margin-top:1rem;border:1px solid #a4bf9d;border-radius:14px;background:var(--paper);overflow-wrap:anywhere}
+.short-check .retry-question{font-size:1.05rem;color:var(--ink);margin:.45rem 0 .85rem}
+.short-check .answer-form{display:flex;flex-wrap:wrap;gap:.6rem}
+.short-check .answer-input{flex:1 1 12rem;min-width:0}
+.short-check .retry-note{margin-top:.55rem;color:#48584e}
+.short-check .retry-result p,.short-check #retry-message:not(:empty){color:var(--ink);font-size:.98rem;margin-top:.45rem}
+.short-check #retry-message:not(:empty){color:#8b431f}
+.short-check [hidden]{display:none}
+.short-check :focus-visible,.lesson-content [tabindex="-1"]:focus-visible{outline:3px solid #997122;outline-offset:3px}
+.lesson-content :is(.complete,.short-check,.task-card,.hint-text){scroll-margin-block:1rem}
+.step.current [data-action=mode]{margin-top:.65rem}
+@media(max-width:540px){
+ .short-check .answer-form>*{width:100%}
+ .short-check{padding:.85rem}
+}

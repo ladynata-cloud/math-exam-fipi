@@ -3,7 +3,7 @@
 const reviewDelay=5*24*60*60*1000;
 const predictions=['lower','same','higher'];
 const modes=['learn','solo'];
-const empty=()=>({resume:{},exposed:{},verified:{},motion:null});
+const empty=()=>({resume:{},exposed:{},verified:{},practice:{},motion:null});
 const positiveTime=value=>Number.isFinite(value)&&value>0&&value<=8640000000000000;
 const entries=value=>Object.entries(value||{});
 
@@ -13,10 +13,19 @@ function sanitize(value,routes,tasks){
  for(const [route,cursor] of entries(value.resume)){
   if(routes.has(route)&&cursor&&tasks.get(cursor.task)?.lesson.routes.includes(route)&&modes.includes(cursor.mode)&&positiveTime(cursor.at)){
    clean.resume[route]={task:cursor.task,mode:cursor.mode,at:cursor.at};
+   if(cursor.mode==='solo'&&cursor.from!==cursor.task&&
+      tasks.get(cursor.from)?.lesson===tasks.get(cursor.task).lesson){
+    clean.resume[route].from=cursor.from;
+   }
   }
  }
  for(const field of ['exposed','verified']){
   for(const [id,at] of entries(value[field]))if(tasks.has(id)&&positiveTime(at))clean[field][id]=at;
+ }
+ for(const [id,state] of entries(value.practice)){
+  if(!tasks.has(id)||!positiveTime(state?.at))continue;
+  const saved=root.VPRPractice?.sanitize(id,state);
+  if(saved)clean.practice[id]=saved;
  }
  const motion=value.motion;
  if(motion&&predictions.includes(motion.prediction)&&[1,2].includes(motion.stop)&&positiveTime(motion.at)){
@@ -35,6 +44,14 @@ function merge(progress,incoming){
  for(const [id,at] of entries(progress.verified)){
   if(progress.exposed[id]&&progress.exposed[id]<=at)delete progress.verified[id];
  }
+ for(const [id,state] of entries(incoming.practice)){
+  const old=progress.practice[id];
+  if(!old||state.at>old.at)progress.practice[id]=state;
+  if(old){
+   progress.practice[id].shown=old.shown||state.shown;
+   progress.practice[id].errors=Math.max(old.errors,state.errors);
+  }
+ }
  if(incoming.motion&&(!progress.motion||incoming.motion.at>progress.motion.at))progress.motion=incoming.motion;
  return progress;
 }
@@ -52,26 +69,37 @@ function exposed(store,id){
   Object.values(store.diagnostics).some(session=>session.ids.includes(id)));
 }
 
+function familiar(store,id){
+ return exposed(store,id)||store.errorHistory[id]?.total||store.attempts['solo:'+id]?.mistakes.some(Boolean);
+}
+
 function verify(store,id,at){
- if(!store.achievements['solo:'+id]&&!exposed(store,id))store.learning.verified[id]=at;
+ if(!store.achievements['solo:'+id]&&!familiar(store,id))store.learning.verified[id]=at;
 }
 
 function sameSkill(a,b){
  const skill=task=>task.skill||(/^g7-process-graphs-[56]$/.test(task.id)?'mean-speed':null);
  const aSkill=skill(a),bSkill=skill(b);
  if(aSkill||bSkill)return !!aSkill&&aSkill===bSkill;
- return a.level===b.level&&a.steps.length===b.steps.length&&a.steps.length>1&&
-  a.steps.every((step,i)=>step.prompt===b.steps[i].prompt&&step.answer.kind===b.steps[i].answer.kind);
+ const group=root.VPRPractice?.group(a.id);
+ return !!group&&group===root.VPRPractice.group(b.id);
 }
 
 function isFresh(store,task){
- return !store.achievements['solo:'+task.id]&&!store.learning.verified[task.id]&&!exposed(store,task.id);
+ const id=task.id;
+ if(store.achievements['solo:'+id]||store.learning.verified[id]||familiar(store,id))return false;
+ return modes.every(mode=>{
+  const attempt=store.attempts[mode+':'+id];
+  return !attempt||(!wasGuided(attempt)&&!attempt.answers.some(v=>v!=='')&&!attempt.notes.trim());
+ });
 }
 
 function freshTask(store,lesson,source,level){
  const choices=lesson.tasks.filter(task=>task!==source&&(!level||task.level===level)&&isFresh(store,task));
- return (source&&choices.find(task=>sameSkill(task,source)))||
-  (source&&choices.find(task=>task.level===source.level))||choices[0];
+ if(!source)return choices[0];
+ const pair=choices.find(task=>sameSkill(task,source));
+ if(pair||root.VPRPractice?.group(source.id)?.prompt)return pair;
+ return choices.find(task=>task.level===source.level)||choices[0];
 }
 
 function topic(store,lesson,now,extra){
@@ -94,5 +122,5 @@ function topic(store,lesson,now,extra){
  return {label:''};
 }
 
-root.VPRLearningProgress={empty,sanitize,merge,expose,verify,wasGuided,freshTask,topic,predictions};
+root.VPRLearningProgress={empty,sanitize,merge,expose,verify,wasGuided,freshTask,sameSkill,topic,predictions};
 })(typeof window!=='undefined'?window:globalThis);
