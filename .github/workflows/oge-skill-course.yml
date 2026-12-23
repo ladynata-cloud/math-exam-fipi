@@ -72,6 +72,7 @@ jobs:
           node oge/skills/validate-practical.js
           node oge/skills/validate-second-part.js
           node oge/skills/validate-division-extension.js
+          node oge/skills/validate-geometry-retry.cjs
       - name: Verify lessons, help and saved work
         run: |
           node oge/skills/validate-ui.js
@@ -93,6 +94,7 @@ jobs:
         run: |
           node tools/oge-skill-course.browser.cjs
           node tools/oge-written-practice.browser.cjs
+          node oge/skills/validate-geometry-retry.browser.cjs
       - name: Confirm integration gate
         run: |
           echo OGE_SKILL_COURSE_INTEGRATION_OK

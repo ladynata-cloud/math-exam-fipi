@@ -22,7 +22,7 @@ EXPANSIONS = (
 MODULES = (
     "series-arithmetic.js", "series-equations.js", "series-functions.js",
     "series-exam-bridges.js", "series-foundation-bridges.js", "series-practical-claims.js",
-    "series-retry.js", "parallel-practice.js", "series-runtime.js", "series-help.js",
+    "series-retry.js", "geometry-retry.js", "parallel-practice.js", "series-runtime.js", "series-help.js",
     "exam-format.js", "mistake-questions.js", "first-step.js", "substitution.js", "method-transfer.js", "transfer-panel.js", "engine.js",
 )
 
@@ -79,6 +79,7 @@ subprocess.run(["node", str(ROOT / "export-series.js")], cwd=ROOT, check=True,
 css = (ROOT / "styles.css").read_text(encoding="utf-8")
 layout = (ROOT / "app-fragment.html").read_text(encoding="utf-8")
 scripts = "\n".join((ROOT / name).read_text(encoding="utf-8") for name in MODULES)
+scripts += "\n" + (ROOT.parents[1] / "ege-baza" / "return-to-course.js").read_text(encoding="utf-8")
 serialized = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 head = """<!doctype html>
 <html lang="ru">
