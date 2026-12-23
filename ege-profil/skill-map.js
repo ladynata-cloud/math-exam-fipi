@@ -6,6 +6,20 @@
   let nextDialogId = 0;
   let directOpenUsed = false;
   let canSave = true;
+  // Keep the downloadable trainers self-contained. The online extension
+  // must never delay the map, the lesson router or the board adapters.
+  let rehearsal;
+  if (typeof document !== 'undefined' && document.currentScript?.src &&
+      root.self === root.top && /^https?:$/.test(location.protocol) &&
+      /^\/(?:ege-profil\/(?!exam\/|homework\/)|trainers\/ege-profile\/)/.test(location.pathname)) {
+    const script = document.createElement('script');
+    script.src = new URL('rehearsal/entry.js', document.currentScript.src).href;
+    rehearsal = new Promise(resolve => {
+      script.onload = () => resolve(root.ProfileRehearsal);
+      script.onerror = () => resolve(null);
+    });
+    document.head.append(script);
+  }
 
   function normalized(value) {
     return String(value).normalize('NFKC').toLowerCase().trim()
@@ -308,6 +322,9 @@
     dialog.append(body);
     entry.append(open, dialog);
     container.append(entry);
+    rehearsal?.then(api => {
+      if (entry.isConnected) api?.attach(entry, options.beforeLeave);
+    });
 
     function show() {
       const current = options.preferred?.();
