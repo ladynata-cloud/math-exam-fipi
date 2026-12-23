@@ -119,6 +119,7 @@
   function fallback() {
     local = false;
     notice.hidden=false;
+    all('.week-warning').forEach(el=>el.hidden=false);
     notice.textContent='Браузер не сохраняет ответы. Можно заниматься до закрытия страницы.';
   }
   function read(key) {
@@ -154,6 +155,45 @@
       one('.trail-count',block).textContent=count?' · пройдено '+count+' из '+items.length:'';
     });
   }
+  // Lesson completions are read from the same three exercise keys as in
+  // refreshTrails. A weekly question is tracked separately from those keys.
+  const storageKeys=new Map(), cardState=new Map();
+  function refreshPlans(){
+    for(const plan of all('.week-plan')){
+      let lessons=0,solved=0,first=null;
+      const weeks=all('.week',plan);
+      for(const [i,week] of weeks.entries()){
+        const count=all('[data-reading]',week).filter(a=>{
+          const done=[0,1,2].every(k=>read(a.dataset.reading+'-'+k)?.done===true);
+          one('strong',a).hidden=!done;
+          return done;
+        }).length;
+        lessons+=count;
+        const task=one('.task',week);
+        const done=task.classList.contains('solved');
+        const pending=task.classList.contains('needs-repeat');
+        if(done)solved++;
+        if(!first && (count<2 || !done || pending))first=[i,week.id];
+        const state=pending?'Повтори задачу':done?'Задача решена ✓':task.classList.contains('started')?'Задача начата':'';
+        const label=[count?'Уроки '+count+'/2':'',state].filter(Boolean).join(' · ');
+        one('.week-state',week).textContent=label;
+      }
+      one('.plan-count',plan).textContent='Уроки '+lessons+'/'+weeks.length*2+' · Задачи '+solved+'/'+weeks.length;
+      const go=one('.plan-next',plan);
+      go.href='#'+(first?first[1]:weeks[0].id);
+      go.textContent=!first?'План пройден · начать повторение →':
+        'К неделе '+(first[0]+1)+' →';
+    }
+  }
+  function showWeek(moveFocus){
+    const target=document.getElementById(location.hash.slice(1));
+    if(!target?.matches('.week,.week-plan'))return;
+    target.closest('.week-plan').open=true;
+    target.open=true;
+    if(moveFocus)one('summary',target).focus({preventScroll:true});
+    target.scrollIntoView();
+  }
+
   if (!id) {
     const find=one('#find-all');
     const choose=one('#pick-book');
@@ -234,6 +274,8 @@
       all('.hit:not([hidden])')[6]?.focus();
     });
     one('.finder').hidden=false;
+    all('.week .format').forEach(el=>el.hidden=false);
+    all('.week .task').forEach(prepare);
     function shelf() {
       const last = read('last');
       const resume = one('#resume');
@@ -256,12 +298,59 @@
         }
       });
       refreshTrails();
+      refreshPlans();
     }
     shelf();
     lookup();
-    window.addEventListener('pageshow',()=>{refreshShelf();shelf();lookup(expanded);});
+    const picture=one('.week-picture');
+    if(picture?.showModal){
+      const region=one('div',picture);
+      all('.week-zoom').forEach(button=>{
+        button.hidden=false;
+        button.addEventListener('click',()=>{
+          const week=button.closest('.week');
+          const svg=one('svg',week);
+          one('#picture-title',picture).textContent=one('summary span',week).textContent;
+          region.replaceChildren(svg.cloneNode(true));
+          picture.showModal();
+          region.scrollLeft=0;
+        });
+      });
+      picture.addEventListener('close',()=>region.replaceChildren());
+    }
+    showWeek(false);
+    window.addEventListener('hashchange',()=>showWeek(true));
+    one('#weeks')?.addEventListener('click',event=>{
+      const summary=event.target.closest('.week>summary,.week-plan>summary');
+      if(summary){
+        const panel=summary.parentElement;
+        const before=location.hash;
+        requestAnimationFrame(()=>{
+          if(location.hash!==before)return;
+          const current=document.getElementById(before.slice(1));
+          if(!panel.open && (!current || !panel.contains(current)))return;
+          const target=panel.open?panel:panel.parentElement;
+          // Keep the address of a manually opened week, without adding
+          // a history entry or scrolling away from the summary.
+          try{history.replaceState(history.state,'','#'+target.id);}catch{}
+        });
+        return;
+      }
+      const a=event.target.closest('a');
+      if(a?.getAttribute('href')===location.hash)showWeek(true);
+    });
+    window.addEventListener('pageshow',event=>{
+      if(event.persisted && local)cardState.forEach(state=>state.sync());
+      refreshShelf();
+      shelf();
+      lookup(expanded);
+    });
     window.addEventListener('storage',event=>{
-      if(!event.key || event.key.startsWith(prefix))shelf();
+      if(!local || (event.key && !event.key.startsWith(prefix)))return;
+      if(event.key===null)cardState.forEach(state=>state.sync());
+      const box=storageKeys.get(event.key);
+      if(box)cardState.get(box).sync();
+      shelf();
     });
     return;
   }
@@ -353,7 +442,6 @@
   const queries=links.map(buildIndex);
   const repeatPanel=one('#revisit');
   const search=one('#search'), kind=one('#filter-kind'), matches=one('#matches');
-  const storageKeys=new Map(), cardState=new Map();
   const completed=chapter=>all('.solved',chapter).length===3;
   let active=null, pendingRepeat=null;
   function filter(){
@@ -432,7 +520,7 @@
     link.lastElementChild.append(span);
   });
   function prepare(box){
-    const key=id+'.'+box.dataset.key;
+    const key=(id||'weeks')+'.'+box.dataset.key;
     storageKeys.set(prefix+key,box);
     const form=one('form',box), input=one('input',form), submit=one('button',form);
     const result=one('.feedback',box), hint=one('.hint',box), solution=one('.answer',box);
@@ -450,8 +538,8 @@
     let saved=savedState(), retry=null;
     function mistake(value){
       const typical=same(value,rational(box.dataset.wrong));
-      result.textContent=typical?one('.specific',box).textContent:
-        'Пока не сходится. '+one('p',hint).textContent;
+      const source=typical?one('.specific',box):one('p',hint);
+      result.replaceChildren(typical?'':'Пока не сходится. ',...source.cloneNode(true).childNodes);
       solution.hidden=false;
     }
     function restore(message){
@@ -473,7 +561,8 @@
       hint.open=false;
       solution.open=false;
       result.textContent='';
-      if(done)result.textContent=message || (saved.reviewed && !pending?'Повторено самостоятельно.':
+      if(done)result.textContent=message || (saved.pending===true?'Верно. Задача осталась в повторении.':
+        saved.reviewed && !pending?'Повторено самостоятельно.':
         saved.help?'Верно с помощью.':saved.error?'Теперь верно.':'Верно с первой попытки!');
       else if(saved.checked && rational(saved.draft))mistake(rational(saved.draft));
     }
@@ -513,14 +602,18 @@
       }
     });
     again.addEventListener('click',()=>retry?restore():retryTask());
+    function saveDraft(){
+      const started=!!(saved.draft||saved.help||saved.error);
+      const changed=started!==box.classList.contains('started');
+      box.classList.toggle('started',started);
+      write(key,saved);
+      if(!id && changed)refreshPlans();
+    }
     const recordHelp=()=>{
       const attempt=retry||saved;
       if(!attempt.done && (hint.open||solution.open)){
         attempt.help=true;
-        if(!retry){
-          box.classList.add('started');
-          write(key,saved);
-        }
+        if(!retry)saveDraft();
       }
     };
     hint.addEventListener('toggle',recordHelp);
@@ -531,10 +624,7 @@
       result.textContent='';
       attempt.draft=input.value;
       attempt.checked=false;
-      if(!retry){
-        box.classList.toggle('started',!!(saved.draft||saved.help||saved.error));
-        write(key,saved);
-      }
+      if(!retry)saveDraft();
     });
     form.addEventListener('submit',event=>{
       event.preventDefault();
@@ -560,10 +650,10 @@
         const buttonFocused=document.activeElement===submit;
         restore(message);
         if(buttonFocused)result.focus({preventScroll:true});
-        progress();
+        if(id)progress();else refreshPlans();
       }else{
         attempt.error=true;
-        if(!retry)write(key,saved);
+        if(!retry)saveDraft();
         mistake(value);
         input.focus();
         input.select();

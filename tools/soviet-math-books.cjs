@@ -211,8 +211,8 @@ function page(id,title,description,body) {
 <meta property="og:site_name" content="MathExam">
 <meta property="og:locale" content="ru_RU">
 <meta name="theme-color" content="#fbf8ef">
-<link rel="stylesheet" href="${prefix}books.css?v=4">
-<script defer src="${prefix}practice.js?v=5"></script>
+<link rel="stylesheet" href="${prefix}books.css?v=5">
+<script defer src="${prefix}practice.js?v=6"></script>
 ${id?`<script defer src="${prefix}explore.js?v=4"></script>`:''}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -314,6 +314,76 @@ function topicAttribute(id,key){
   const words=topicsByLesson[id]?.[key];
   return words?` data-topics="${escape(words)}"`:'';
 }
+// The six-week plans reuse existing lessons. Only their synthesis questions
+// have new keys. Reordering the library must not invalidate earlier attempts.
+const plans = require('../soviet-math/courses/weeks.json');
+const figures = require('./soviet-math-weeks-art.cjs');
+const weeklyBook='/downloads/soviet-math/MathExam-6-nedel.pdf';
+const weekId=(plan,i)=>'week-'+plan.id+'-'+(i+1);
+// The input is plain text. Escape first and allow one inner pair of
+// parentheses, as in 9^((n − 2)/2). Keep a base and its exponent together.
+function weeklyMath(value){
+  return escape(value).replace(/(\d+|\(1\/4\))\^\(((?:[^()]|\([^()]*\))*)\)/g,
+    '<span class="power">$1<sup>$2</sup></span>');
+}
+function weeklyLesson(path,index) {
+  const [book,key]=path.split('/');
+  const l=getLesson(book,key);
+  return `<a href="${book}/#${key}" data-reading="${book}.${key}">
+<small>${index+1} · ${reference(book)}</small><b>${escape(l.title)}</b>
+<span>${escape(l.source)}</span><strong hidden>Пройдено ✓</strong></a>`;
+}
+function weeklyLinks(id,key){
+  const links=[];
+  for(const plan of plans)plan.weeks.forEach((week,i)=>{
+    if(week.pair.includes(id+'/'+key))
+      links.push(`<a href="../#${weekId(plan,i)}">${bySubject[plan.id]} · к плану на неделю ${i+1} →</a>`);
+  });
+  return links.join('');
+}
+function weeklyPlan(plan,j) {
+  const first=3+13*j;
+  const n=plan.weeks.length;
+  return `<details class="week-plan" id="plan-${plan.id}">
+<summary><span class="kicker">${bySubject[plan.id]}</span>
+<span class="plan-title">${escape(plan.title)}</span><span class="plan-count"></span></summary>
+<div class="plan-intro"><p>${escape(plan.intro)}</p>
+<div class="resources"><a href="#${weekId(plan,0)}" class="button plan-next">К первой неделе →</a>
+<a href="${weeklyBook}#page=${first}">Тетрадь · с. ${first}–${first+12} · PDF</a></div></div>
+${plan.weeks.map((week,i)=>{
+  const key=weekId(plan,i);
+  return `<details class="week" id="${key}">
+<summary><b>Неделя ${i+1}</b><span>${escape(week.title)}</span><span class="week-state"></span></summary>
+<div class="week-body">
+<div class="week-pair">${week.pair.map(weeklyLesson).join('')}</div>
+<p class="week-bridge">${weeklyMath(week.bridge)}</p>
+<div class="week-practice"><figure>${figures[plan.id](i)}<figcaption><button type="button" class="week-zoom text-button" aria-haspopup="dialog" hidden>Увеличить схему</button></figcaption></figure>
+<div><p class="week-warning" hidden>Браузер не сохраняет ответы. До перехода к уроку запиши ответ в тетради.</p>
+<noscript><p>Запиши ответ в тетради и сверь с разбором.</p></noscript>
+<p hidden class="format" id="format-${key}">Введи число без единиц измерения. Дробь можно записать через косую черту.</p>
+${task({...week,q:week.problem,solution:week.steps.join(' ')},key,0,false)}</div></div>
+<nav aria-label="Переходы по плану"><a href="#plan-${plan.id}">В начало плана ↑</a>
+${i<n-1?`<a href="#${weekId(plan,i+1)}">Неделя ${i+2} →</a>`:'<a href="#weeks">К другим планам →</a>'}</nav>
+</div></details>`;
+}).join('\n')}
+</details>`;
+}
+function weeklySection(){
+  return `<section class="info" id="weeks">
+<p class="kicker">Два занятия в неделю</p>
+<h2>К задаче Сканави за шесть недель</h2>
+<p>Выбери один план. Каждую неделю пройди два урока из разных книг, затем примени оба способа в одной задаче MathExam. Можно начать с любой недели.</p>
+<p class="meta">В плане отдельно отмечаются пройденные уроки и решённые задачи недели. Сайт проверяет число. Ход решения сверь с разбором. В тетради разборы даны в конце каждой части.</p>
+${plans.map(weeklyPlan).join('\n')}
+<dialog class="week-picture" aria-labelledby="picture-title">
+<form method="dialog"><b id="picture-title"></b><button type="submit" class="button" autofocus>Закрыть</button></form>
+<p class="meta">Если схема не помещается, прокрути её в сторону.</p>
+<div tabindex="0" role="region" aria-label="Увеличенная схема"></div>
+</dialog>
+</section>`;
+}
+
+
 function finder(){
   return `<section class="info finder" id="finder" hidden aria-labelledby="finder-title">
 <h2 id="finder-title">Поиск по десяти курсам</h2>
@@ -341,17 +411,19 @@ function shelf() {
 <h1>Математика по советским учебникам</h1>
 <p>Выбери учебник по предмету и классу или найди задачу по номеру. В каждом курсе есть задания для начала, пошаговые решения и проверочные работы.</p></div>
 <a id="resume" class="button" hidden></a></section>
+<noscript><p class="meta"><a href="#weeks">Планы на шесть недель ↓</a> · Раскрой предмет, затем выбери неделю. Задачи и разборы доступны без автоматической проверки.</p></noscript>
 <div class="shelf-tools" hidden>
 <div role="group" aria-label="Выбрать предмет">
 <button data-show="" aria-pressed="true">Все книги</button>${Object.entries(bySubject).map(([id,label])=>`<button data-show="${id}" aria-pressed="false">${label}</button>`).join('')}
 </div>
 <label class="class-choice"><span>Класс</span><select id="pick-grade"><option value="">Все классы</option>${Array.from({length:9},(_,i)=>`<option value="${i+3}">${i+3} класс</option>`).join('')}</select></label>
-<a href="#finder">Найти урок или номер ↓</a></div>
+<div><a href="#finder">Найти номер ↓</a><a href="#weeks">План на 6 недель ↓</a></div></div>
 <div class="shelf-results" hidden><span role="status" id="shelf-count"></span><button type="button" class="text-button" id="reset-shelf">Сбросить выбор</button></div>
 <section class="shelf newer" aria-label="Новые курсы">${newest.map(card).join('\n')}</section>
 <section class="shelf newer" aria-label="Ещё три курса по 18 уроков">${firstEditions.map(card).join('\n')}</section>
 <section class="shelf originals" aria-label="Основные курсы">${subjects.map(card).join('\n')}</section>
 ${finder()}
+${weeklySection()}
 <section class="info" id="paths"><h2>От школьной темы к задаче Сканави</h2>
 <p>Девять маршрутов по четыре занятия. Сначала освой приём на школьной задаче, затем попробуй применить его в сборнике. Можно начать с любого шага.</p>
 <div class="paths">${trails.map(route=>trailLinks(route)).join('\n')}</div></section>
@@ -361,8 +433,9 @@ ${finder()}
 ${data[id].filter(l=>labs[id+'/'+l.id]).map(l=>`<a href="${id}/#${l.id}">${escape(labs[id+'/'+l.id].title)}</a>`).join('\n')}
 </div>`).join('\n')}</div></section>
 <section class="info" id="offline"><h2>Для печати и занятий без интернета</h2>
-<p>Скачай одну из тетрадей или весь комплект из десяти курсов и четырнадцати PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
-<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=6" download>Скачать комплект · ZIP</a></div>
+<p>Скачай одну из тетрадей или весь комплект из десяти курсов и пятнадцати PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
+<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=7" download>Скачать комплект · ZIP</a></div>
+<div class="resources"><a href="${weeklyBook}">К Сканави за шесть недель · тетрадь для трёх планов · PDF</a></div>
 <h3>Пчёлко и Поляк, Никитин, Колмогоров и соавторы</h3>
 <div class="resources"><a href="/downloads/soviet-math/MathExam-54-uroka.pdf">Книга занятий и решений · PDF</a>
 <a href="/downloads/soviet-math/MathExam-1964-1967-1987.pdf">Планы и проверочные работы · PDF</a></div>
@@ -382,16 +455,19 @@ function task(item,lesson,index,review) {
     if(typeof value!=='string' || !value.trim()) throw Error(lesson+' / '+index+' missing content');
   }
   const id = lesson+'-'+index;
-  const label = review ? 'Задача '+(index+1) : ['Потренируйся','Реши самостоятельно','Примени в новой ситуации'][index];
+  const formula = item.steps ? weeklyMath : escape;
+  const label = item.steps?'Задача недели':review ? 'Задача '+(index+1) : ['Потренируйся','Реши самостоятельно','Примени в новой ситуации'][index];
   return `<section class="task" data-key="${id}" data-answer="${escape(a)}" data-wrong="${escape(wrong)}">
-<h3><span>${index+1}</span> ${label}</h3>
-<p id="q-${id}">${escape(q)}</p>
+<h3>${item.steps?'':`<span>${index+1}</span> `}${label}</h3>
+<p id="q-${id}">${formula(q)}</p>
 <form hidden><label for="a-${id}">Ответ</label>
 <div class="input-row"><input id="a-${id}" type="text" maxlength="48" autocomplete="off" spellcheck="false" aria-describedby="q-${id} format-${lesson} f-${id}"><button class="button">Проверить</button></div></form>
 <p class="feedback" role="status" tabindex="-1" id="f-${id}"></p>
-<p class="specific" hidden>${escape(feedback)}</p>
-<details class="hint"><summary>Подсказка</summary><p>${escape(hint)}</p></details>
-<details class="answer"><summary>Разбор решения</summary><p>${escape(solution)}</p></details>
+<p class="specific" hidden>${formula(feedback)}</p>
+<details class="hint"><summary>Подсказка</summary><p>${formula(hint)}</p></details>
+<details class="answer"><summary>Разбор решения</summary>${item.steps?
+  `<ol>${item.steps.map(step=>`<li>${weeklyMath(step)}</li>`).join('')}</ol><p>${weeklyMath(item.why)}</p>`:
+  `<p>${escape(solution)}</p>`}</details>
 ${review?`<a class="repeat" href="#${item.retry}">Повторить тему →</a>`:''}
 </section>`;
 }
@@ -451,7 +527,7 @@ ${exampleModel(id,l)}`}
 ${review?`<section class="reason"><h3>Объясни в тетради</h3><p>${escape(l.argument[0])}</p>
 <details><summary>Сравнить рассуждения</summary><p>${escape(l.argument[1])}</p></details></section>`:''}
 ${related.length?`<section class="related"><h3>Маршрут по книгам</h3>${related.map(t=>trailLinks(t,id+'/'+l.id)).join('')}</section>`:''}
-<div class="resources">${companion(id,l.id)}${before}${l.drill?`<a href="/soviet-math/#${l.drill}">Дополнительный тренажёр и видео →</a>`:''}
+<div class="resources">${weeklyLinks(id,l.id)}${companion(id,l.id)}${before}${l.drill?`<a href="/soviet-math/#${l.drill}">Дополнительный тренажёр и видео →</a>`:''}
 <button type="button" class="print" hidden>Распечатать занятие</button></div>
 <nav class="pager" aria-label="Соседние занятия">
 <a href="#${back?back.id:'program'}">← ${back?back.position:'Оглавление'}</a>
@@ -547,4 +623,4 @@ if (require.main===module) for (const id of ['',...ids]) {
     fs.writeFileSync(file,html);
   }
 }
-module.exports={data,editions,course,shelf,directions,trails,starters};
+module.exports={data,editions,course,shelf,directions,trails,starters,plans};
