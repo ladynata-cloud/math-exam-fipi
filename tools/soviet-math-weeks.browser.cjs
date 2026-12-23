@@ -307,6 +307,58 @@ async function accessibleWeeks(browser){
   }
   await c.close();
 }
+// A background tab may still have a focused input with an older value.
+// Asking for help must not submit that value as a new draft.
+async function sharedDrafts(browser){
+  const c=await profile(browser,390);
+  const first=await c.newPage(),second=await c.newPage();
+  const id='#week-shift-6',key=prefix+'weeks.week-shift-6-0';
+  const a=first.locator(id+' .task'),b=second.locator(id+' .task');
+  await visit(first,base+id);
+  await visit(second,base+id);
+  await first.bringToFront();
+  await a.locator('input').fill('17');
+  await second.waitForFunction(s=>document.querySelector(s).value==='17',id+' input');
+  await first.evaluate(key=>{
+    window.received=false;
+    addEventListener('storage',e=>{
+      if(e.key===key && e.newValue && JSON.parse(e.newValue).checked)window.received=true;
+    });
+  },key);
+  await second.bringToFront();
+  await answer(b,'-16');
+  await first.waitForFunction(()=>window.received);
+  await first.bringToFront();
+  assert.equal(await a.locator('input').inputValue(),'17','keep the active edit');
+  await a.locator('.hint summary').click();
+  await first.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).help,key);
+  assert.equal(await a.locator('input').inputValue(),'-16');
+  assert(await a.locator('.hint p').isVisible());
+  await first.reload();
+  await a.locator('form').waitFor();
+  assert.equal(await a.locator('input').inputValue(),'-16');
+  assert.equal(await readText(a.locator('.feedback')),plans.find(p=>p.id==='shift').weeks[5].feedback);
+  await answer(a,'-12');
+  await b.locator('.redo').waitFor();
+  assert.equal(await b.locator('input').inputValue(),'-12');
+  assert(await b.evaluate(el=>el.classList.contains('needs-repeat')));
+  await b.locator('.redo').click();
+  await answer(b,'-12');
+  await first.locator(id+' .task.solved:not(.needs-repeat)').waitFor();
+  const record=await first.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
+  assert(record.done && record.help && record.error && record.reviewed);
+  assert.equal(await first.locator(id+' .independent').count(),0);
+  // Deliver an in-flight edit after the answer was checked in the other
+  // tab. A real removal, in contrast, must propagate without a write back.
+  await second.evaluate(key=>localStorage.setItem(key,JSON.stringify({draft:'179',checked:false})),key);
+  await second.waitForFunction(key=>JSON.parse(localStorage.getItem(key))?.done,key);
+  assert.deepEqual(await second.evaluate(key=>JSON.parse(localStorage.getItem(key)),key),record);
+  await second.evaluate(key=>localStorage.removeItem(key),key);
+  await first.locator(id+' .task:not(.solved)').waitFor();
+  assert.equal(await a.locator('input').inputValue(),'');
+  assert.equal(await first.evaluate(key=>localStorage.getItem(key),key),null);
+  await c.close();
+}
 async function fallback(browser){
   const c=await profile(browser,320,false),p=await c.newPage();
   await visit(p,base+'#weeks');
@@ -340,12 +392,20 @@ async function fallback(browser){
   await answer(q.locator('#week-series-5 .task'),'1/2');
   assert(await q.locator('#week-series-5 .week-warning').isVisible());
   assert(await q.locator('#week-series-5 .task.solved').isVisible());
+  const series=q.locator('#week-series-5');
+  await series.locator('.redo').click();
+  const warning=series.locator('form .week-warning');
+  assert(await warning.isVisible());
+  const described=await series.locator('input').getAttribute('aria-describedby');
+  assert(described.split(' ').includes(await warning.getAttribute('id')));
+  assert.match(await series.locator('.feedback').innerText(),/только на этой странице/);
   await blocked.close();
 }
 (async()=>{
   const browser=await engines[engine].launch(engine==='chromium'?
     {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined}:{executablePath:engines[engine].executablePath()});
   try{
+    await sharedDrafts(browser);
     if(engine==='chromium')await accessibleWeeks(browser);
     await review(browser);
     await study(browser);

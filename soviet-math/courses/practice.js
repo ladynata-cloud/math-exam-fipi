@@ -114,22 +114,34 @@
   const prefix = 'mathExam.sovietBooks.v1.';
   const notice = one('#storage');
   const memory = new Map();
+  const fileKeys=location.protocol==='file:'?new Set():null;
   // A different key per exercise keeps unrelated attempts from colliding.
   let local = true;
   function fallback() {
     local = false;
     notice.hidden=false;
-    all('.week-warning').forEach(el=>el.hidden=false);
+    // The page notice can be several screens away from the current answer.
+    all('.task form').forEach(form=>{
+      const input=one('input',form);
+      const warning=one('.week-warning',form.closest('.week')||form) || document.createElement('p');
+      warning.id='warning-'+input.id;
+      warning.className='week-warning';
+      warning.textContent='Браузер не сохраняет новые ответы. Запиши их в тетради до ухода со страницы.';
+      warning.hidden=false;
+      form.append(warning);
+      input.setAttribute('aria-describedby',input.getAttribute('aria-describedby')+' '+warning.id);
+    });
     notice.textContent='Браузер не сохраняет ответы. Можно заниматься до закрытия страницы.';
   }
-  function read(key) {
-    if (memory.has(key)) return memory.get(key);
+  function read(key,fresh=false) {
+    fileKeys?.add(key);
+    if (!fresh && memory.has(key)) return memory.get(key);
     if (local) try {
       const value = localStorage.getItem(prefix+key);
-      if (!value) return null;
-      try { const parsed=JSON.parse(value);memory.set(key,parsed);return parsed; } catch { return null; }
+      if (!value) {memory.delete(key);return null;}
+      try { const parsed=JSON.parse(value);memory.set(key,parsed);return parsed; } catch {memory.delete(key);return null;}
     } catch { fallback(); }
-    return null;
+    return memory.get(key)??null;
   }
   function write(key,value) {
     memory.set(key,value);
@@ -158,6 +170,27 @@
   // Lesson completions are read from the same three exercise keys as in
   // refreshTrails. A weekly question is tracked separately from those keys.
   const storageKeys=new Map(), cardState=new Map();
+  // WebKit can stop delivering storage events to a reloaded file: tab.
+  // Include the records read to count linked lessons, even if they
+  // didn't exist when this local file first opened.
+  function watchFile(refresh){
+    if(!fileKeys || !local)return;
+    const timer=setInterval(()=>{
+      if(!local){clearInterval(timer);return;}
+      if(document.hidden)return;
+      let changed=false;
+      for(const name of fileKeys){
+        const before=memory.get(name)??null;
+        const after=read(name,true);
+        if(!local)return;
+        if(JSON.stringify(before)===JSON.stringify(after))continue;
+        const box=storageKeys.get(prefix+name);
+        if(box)cardState.get(box).sync();
+        changed=true;
+      }
+      if(changed)refresh();
+    },2000);
+  }
   function refreshPlans(){
     for(const plan of all('.week-plan')){
       let lessons=0,solved=0,first=null;
@@ -356,9 +389,10 @@
       if(!local || (event.key && !event.key.startsWith(prefix)))return;
       if(event.key===null)cardState.forEach(state=>state.sync());
       const box=storageKeys.get(event.key);
-      if(box)cardState.get(box).sync();
+      if(box)cardState.get(box).sync(event);
       shelf();
     });
+    watchFile(shelf);
     return;
   }
   // Short placement questions are independent of the student's graded work.
@@ -536,27 +570,32 @@
     again.className='redo text-button';
     again.type='button';
     form.after(again);
-    const savedState=()=>{
-      const record=read(key);
+    const savedState=(fresh=false)=>{
+      const record=read(key,fresh);
       if(!record || typeof record.draft!=='string' || record.draft.length>48 ||
         (record.done && !same(rational(record.draft),correct)))return {draft:''};
-      return record;
+      return {...record};
     };
-    let saved=savedState(), retry=null;
+    let saved=savedState(), retry=null, editing=false;
     function mistake(value){
       const typical=same(value,rational(box.dataset.wrong));
       const source=typical?one('.specific',box):one('p',hint);
       result.replaceChildren(typical?'':'Пока не сходится. ',...source.cloneNode(true).childNodes);
       solution.hidden=false;
     }
-    function restore(message){
-      retry=null;
+    function markResult(){
       const done=!!saved.done, helped=!!(saved.help||saved.error);
       const pending=done && (saved.pending===true || (saved.pending==null && helped));
       box.classList.toggle('solved',done);
       box.classList.toggle('started',!!(saved.draft||saved.help||saved.error));
       box.classList.toggle('independent',done&&!helped);
       box.classList.toggle('needs-repeat',pending);
+      return {done,pending};
+    }
+    function restore(message,keepDetails=false){
+      retry=null;
+      editing=false;
+      const {done,pending}=markResult();
       box.classList.remove('revising');
       input.value=saved.draft;
       input.readOnly=done;
@@ -565,8 +604,8 @@
       again.hidden=!done;
       again.textContent=pending?'Повторить без подсказки':'Решить ещё раз';
       solution.hidden=!done&&!saved.error;
-      hint.open=false;
-      solution.open=false;
+      if(!keepDetails)hint.open=false;
+      if(!keepDetails||solution.hidden)solution.open=false;
       result.textContent='';
       if(done)result.textContent=message || (saved.pending===true?'Верно. Задача осталась в повторении.':
         saved.reviewed && !pending?'Повторено самостоятельно.':
@@ -589,23 +628,37 @@
       solution.hidden=true;
       submit.hidden=false;
       again.textContent='Отменить повторение';
-      result.textContent='Новая попытка. Первое решение сохранено.';
+      result.textContent=local?'Новая попытка. Первое решение сохранено.':
+        'Новая попытка. Первое решение доступно только на этой странице.';
       input.focus();
     }
     cardState.set(box,{
       retryTask,
       cancel:()=>{if(retry)restore();},
-      sync:()=>{
+      sync:event=>{
         const incoming=savedState();
+        // Two tabs can both read a draft before either write arrives.
+        // A late draft cannot undo a checked answer. Never recreate a
+        // removed key or write back when restoring from browser history.
+        if(saved.done && !incoming.done && event?.newValue!=null && typeof read(key)?.draft==='string'){
+          write(key,saved);
+          return;
+        }
+        if(retry && incoming.done){
+          saved=incoming;
+          markResult();
+          return;
+        }
         // Keep a local draft under the cursor, but never overwrite a
         // completed answer or forget a previous hint in a second tab.
-        if(box.contains(document.activeElement) && !incoming.done && !saved.done){
+        if(editing && input===document.activeElement && input.value!==incoming.draft && !incoming.done && !saved.done){
           if(incoming.error)saved.error=true;
           if(incoming.help)saved.help=true;
           return;
         }
+        const keepDetails=!incoming.done && !saved.done;
         saved=incoming;
-        restore();
+        restore('',keepDetails);
       }
     });
     again.addEventListener('click',()=>retry?restore():retryTask());
@@ -616,18 +669,41 @@
       write(key,saved);
       if(!id && changed)refreshPlans();
     }
-    const recordHelp=()=>{
-      const attempt=retry||saved;
-      if(!attempt.done && (hint.open||solution.open)){
-        attempt.help=true;
-        if(!retry)saveDraft();
+    // A storage event from another tab may still be queued. Recheck the
+    // record before an edit. Only input and submit can replace a draft.
+    function canEdit(helpOnly=false){
+      if(retry)return true;
+      if(saved.done)return false;
+      const latest=savedState(true);
+      if(latest.done){
+        saved=latest;
+        restore();
+        if(id)progress();else refreshPlans();
+        return false;
       }
+      if(helpOnly)saved=latest;
+      else{
+        if(latest.help)saved.help=true;
+        if(latest.error)saved.error=true;
+      }
+      return true;
+    }
+    const recordHelp=()=>{
+      if(!(hint.open||solution.open) || !canEdit(true))return;
+      if(retry){retry.help=true;return;}
+      // Opening an explanation records help against the latest answer,
+      // including its feedback, even if this tab kept a different edit.
+      saved.help=true;
+      saveDraft();
+      restore('',true);
     };
     hint.addEventListener('toggle',recordHelp);
     solution.addEventListener('toggle',recordHelp);
+    input.addEventListener('blur',()=>{editing=false;});
     input.addEventListener('input',()=>{
+      if(!canEdit())return;
+      editing=true;
       const attempt=retry||saved;
-      if(attempt.done)return;
       result.textContent='';
       attempt.draft=input.value;
       attempt.checked=false;
@@ -635,8 +711,8 @@
     });
     form.addEventListener('submit',event=>{
       event.preventDefault();
+      if(!canEdit())return;
       const attempt=retry||saved;
-      if(attempt.done)return;
       const value=rational(input.value);
       if(!value){
         result.textContent=/\/\s*0+\s*$/.test(input.value)?'Знаменатель не может быть нулём. Проверь дробь.':'Запиши одно число, например −2, 0,75 или 3/4.';
@@ -645,7 +721,7 @@
       }
       attempt.draft=input.value;
       attempt.checked=true;
-      recordHelp();
+      if(hint.open||solution.open)attempt.help=true;
       if(same(value,correct)){
         let message='';
         if(retry){
@@ -729,10 +805,11 @@
     if(event.key===null){refreshSession();return;}
     if(!event.key.startsWith(prefix))return;
     const box=storageKeys.get(event.key);
-    if(box)cardState.get(box).sync();
+    if(box)cardState.get(box).sync(event);
     if(box)progress();
     else refreshTrails();
   });
+  watchFile(progress);
   route(false);
   window.addEventListener('hashchange',()=>route(true));
 })();
