@@ -21,7 +21,7 @@
   };
   const course = {
     'atanasyan-10-11/':'projection 14 section space', 'atanasyan-10-11/lesson.html':'projection 14 section space',
-    'atanasyan-10-11/voice/':'projection 14 section space', 'space-methods/':'space dot projection 14',
+    'space-methods/':'space dot projection 14',
     'lesson/':'1 2 trig dot 13', 'circle/':'trig 13 factor', 'trigonometry/':'trig factor sum 13',
     'planimetry-oral/':'17 similar circle angle 1', 'review.html':'1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19',
     'stereo/':'3 projection section', 'stereo/trainer.html':'3 section projection',
@@ -40,8 +40,7 @@
     'parameters-18/workshop.html':groups[18], 'parameters-18/graphic.html':'graphParam 18 param',
     'parameters-18/fractional.html':'rationalParam domain param', 'parameters-18/quadratic.html':groups[18],
     'parameters-18/irrational.html':'radicalParam domain 18',
-    '/trainers/ege-methods.html':'bound 19', '/stereo-course/sections/':'section projection 14',
-    '/geometry-course/textbook/':'angle circle similar 1 17', '/geometry-merzlyak/study/':'similar circle 17 1',
+    '/trainers/ege-methods.html':'bound 19',
     '/trainers/ege-profile/log-inequalities/':'log nested rad domain 15',
     '/trainers/ege-profile/log-inequalities/lesson.html':'rad log domain 15',
     '/trainers/ege-profile/log-inequalities/nested.html':'nested log domain',
@@ -137,17 +136,17 @@
     }
     return ids[0];
   }
-  function button(host, before, {error=false,hub=false}={}) {
+  function button(host, before, {error=false,hub=false,book=null}={}) {
     const ids = selection();
     if (!ids.length || !host || host.querySelector('[data-rehearse]') || document.body.dataset.profileBoard) return;
     const el = document.createElement('button');
     el.type = 'button';
-    el.dataset.rehearse = ids[0];
+    el.dataset.rehearse = book || ids[0];
     el.setAttribute('aria-haspopup','dialog');
     el.style.cssText = 'box-sizing:border-box;max-width:100%;min-height:44px;background:#075e56;color:white;border:1px solid #075e56;border-radius:12px;padding:8px 14px;cursor:pointer;font:650 15px/1.35 system-ui;white-space:normal;text-transform:none;letter-spacing:normal';
     const inTask = (second && location.hash.startsWith('#task/')) || (first && location.hash.startsWith('#practice/'));
     const trainer = path.startsWith('/ege-profil/trainers/') && document.querySelector('script[src*="course-links.js"]');
-    el.textContent = hub ? 'Решить задачу' : error ? 'Другой пример · ' + titles[ids[0]] : 'Попробовать на примере';
+    el.textContent = book ? titles[book] : hub ? 'Решить задачу' : error ? 'Другой пример · ' + titles[ids[0]] : 'Попробовать на примере';
     if ((inTask && before) || trainer) {
       el.textContent += ' · с помощью';
       el.title = 'В текущей задаче будет отмечена помощь';
@@ -166,7 +165,7 @@
     host.append(el, note);
     el.addEventListener('click', async () => {
       if (el.getAttribute('aria-busy') === 'true') return;
-      const key = select?.value || preferred(selection());
+      const key = book || select?.value || preferred(selection());
       const target = location.href;
       const label = el.textContent;
       el.setAttribute('aria-busy','true');
@@ -209,7 +208,7 @@
     17:'Биссектриса', 18:'Параметр', 19:'Свойства чисел',
     random:'Случайные величины', opt:'Оптимизация', period:'Число периодов',
     integral:'Первообразная', deposit:'Вклад', section:'Сечение', space:'Координаты в пространстве',
-    circle:'Окружность', similar:'Подобие', angle:'Углы', dot:'Скалярное произведение', projection:'Проекция',
+    circle:'Окружность', similar:'Подобие · Мерзляк', angle:'Углы · Атанасян 7–9', dot:'Скалярное произведение', projection:'Проекция',
     trig:'Тригонометрия', sum:'Сумма в произведение', rad:'Рационализация', log:'Логарифмическое неравенство',
     nested:'Вложенный логарифм', interval:'Метод интервалов', bound:'Оценка плюс пример',
     param:'Параметр с нуля', rationalParam:'Параметр и выколотая точка',
@@ -228,6 +227,8 @@
   function attach(host,before) {
     if (main || path === '/ege-profil/trigonometry/') return;
     if (!button(host,before)) return;
+    host.style.minWidth = '0';
+    host.style.flexShrink = '1';
     host.style.flexWrap = 'wrap';
     host.style.gap = '6px';
     if (first || second) watchError(before);
@@ -261,6 +262,29 @@
       hub.append(text);
       clock.before(hub);
       const start = button(hub,null,{hub:true});
+      const books = document.createElement('details');
+      books.style.cssText = 'flex-basis:100%;font:550 15px/1.5 system-ui;color:#16473f';
+      const summary = document.createElement('summary');
+      summary.textContent = 'Геометрия · занятия и учебники';
+      summary.style.cursor = 'pointer';
+      books.append(summary);
+      for (const [skill,href,label] of [
+        ['angle','/geometry-course/textbook/','Атанасян 7–9'],
+        ['similar','/geometry-merzlyak/study/','Мерзляк'],
+        ['section','/stereo-course/sections/','Сечения с нуля'],
+        ['projection','/ege-profil/atanasyan-10-11/voice/','Атанасян 10–11 вслух']
+      ]) {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px';
+        button(row,null,{book:skill});
+        const link = document.createElement('a');
+        link.textContent = 'К урокам · ' + label;
+        link.href = href;
+        link.style.cssText = 'display:inline-flex;align-items:center;min-height:44px;color:#075e56';
+        row.append(link);
+        books.append(row);
+      }
+      hub.append(books);
       if (all.includes(params.get('practice'))) start.click();
       return;
     }
@@ -295,9 +319,16 @@
     // Courses without a legacy map opt in explicitly. Keep the launcher
     // outside the DOM subtree replaced on each exercise.
     let anchor = document.querySelector('[data-practice-anchor]');
-    if (path === '/ege-profil/trigonometry/') {
+    const dedicated = {
+      '/ege-profil/trigonometry/':'#main', '/ege-profil/space-methods/':'#content',
+      '/ege-profil/azbuka-metodov/':'#alphabet-main', '/ege-profil/review.html':'#probe2027',
+      '/trainers/ege-methods.html':'#main'
+    };
+    if (own(dedicated,path)) {
       anchor = document.createElement('div');
-      document.getElementById('main')?.before(anchor);
+      const target = document.querySelector(dedicated[path]);
+      if (path === '/ege-profil/azbuka-metodov/') target?.after(anchor);
+      else target?.before(anchor);
     }
     if (anchor) {
       anchor.style.cssText = 'max-width:1120px;margin:8px auto;padding:0 12px;text-align:left';

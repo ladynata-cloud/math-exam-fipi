@@ -72,10 +72,16 @@ async function check(browser, path, key) {
   });
   const widths = [];
   try {
-    const url = new URL(path,base);
+    // Separately versioned geometry books and courses retain their reviewed HTML.
+    // Exercise their launchers on the profile map and the real outbound link.
+    const textbook = path.startsWith('/geometry-') || path === '/stereo-course/sections/' ||
+      path === '/ege-profil/atanasyan-10-11/voice/';
+    const url = new URL(textbook ? '/ege-profil/' : path,base);
     const response = await page.goto(url.href,{waitUntil:'domcontentloaded',timeout:20000});
     assert.ok(response?.ok(), 'HTTP ' + response?.status());
-    const trigger = page.locator('[data-rehearse]:visible').first();
+    if (textbook) await page.locator('#practice summary').click();
+    const trigger = textbook ? page.locator('#practice details [data-rehearse="'+key+'"]') :
+      page.locator('[data-rehearse]:visible').first();
     await trigger.waitFor();
     assert.equal(await trigger.getAttribute('data-rehearse'),key);
     await trigger.scrollIntoViewIfNeeded();
@@ -93,11 +99,17 @@ async function check(browser, path, key) {
     widths.push(await width());
     const spill = await dialog.evaluate(d => Math.max(...[d,d.querySelector('main'),d.querySelector('.prompt')]
       .map(e=>e.scrollWidth-e.clientWidth), -d.getBoundingClientRect().left, d.getBoundingClientRect().right-innerWidth));
-    await dialog.getByRole('button',{name:'К уроку',exact:true}).click();
+    await dialog.getByRole('button',{name:textbook ? 'К курсу' : 'К уроку',exact:true}).click();
     await dialog.waitFor({state:'detached'});
     assert.equal(page.url(),start,'Changed course URL on return');
     assert.ok(await trigger.evaluate(b=>document.activeElement===b),'Focus did not return to launcher');
     widths.push(await width());
+    if (textbook) {
+      await page.locator('#practice details a[href="'+path+'"]').click();
+      await page.waitForURL(new URL(path,base).href);
+      assert(await page.locator('h1').first().isVisible(),path+' course heading');
+      widths.push(await width());
+    }
     assert.ok(spill<=1,'Overflow inside practice dialog: '+spill+' px');
     assert.ok(widths.every(n=>n<=361),'Document widths: '+widths.join(', '));
     assert.deepEqual(errors,[]);
