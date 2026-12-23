@@ -20,7 +20,25 @@
   const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
   function buildIndex(link) {
     const source=normalize(link.dataset.source);
-    const title=normalize(link.textContent).replace(source,' ');
+    const title=normalize(link.textContent).replace(source,' ')+' '+normalize(link.dataset.topics||'');
+    // Nikitin can refer to figures from different printed pages within
+    // one lesson. Keep each drawing with its own paragraph and pages.
+    if(source.startsWith('§') && source.includes('черт.')){
+      const refs=[];
+      for(const block of source.split(/\s*·\s*(?=§)/)){
+        const header=block.match(/^§ \d+(?: · п\. \d+)?/)[0];
+        let detail='';
+        for(const piece of block.slice(header.length).split(' · ')){
+          if(!piece)continue;
+          detail+=' '+piece;
+          if(/с\. \d+/.test(piece)){
+            refs.push(header+detail);
+            detail='';
+          }
+        }
+      }
+      if(refs.length)return refs.map(ref=>indexReferences(ref,title+' '+ref));
+    }
     // Theory may cite both volumes. A later exercise can refer back to
     // the first one, so collect every fragment of the same volume.
     const volumes=new Map();
@@ -146,24 +164,56 @@
     for(const card of cards){
       const citation=normalize(one('.author',card).textContent);
       const words=citation.replace(' и др.','').split(/ и | · /);
+      if(card.dataset.coauthors)words.push(...normalize(card.dataset.coauthors).split(' '));
       aliases.set(card.dataset.book,words);
     }
     const namesInPrint=new Set(Array.from(aliases.values()).flat());
+    const grade=one('#pick-grade');
+    const summary=one('.shelf-results');
     function selectSubject(subject){
       for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.show===subject));
-      for(const card of cards)card.hidden=!!subject && subject!==card.dataset.subject;
+      const level=Number(grade.value);
+      let count=0;
+      for(const card of cards){
+        const [start,end=start]=card.dataset.grades.split('-').map(Number);
+        const wrongSubject=subject && subject!==card.dataset.subject;
+        card.hidden=!!(wrongSubject || (level && (level<start || level>end)));
+        if(!card.hidden)count++;
+      }
       for(const row of all('.shelf'))row.hidden=!one('[data-book]:not([hidden])',row);
+      summary.hidden=!subject && !level;
+      one('#shelf-count').textContent=count?'Книг в подборке · '+count:
+        'Для этого класса по выбранному предмету книг пока нет. Попробуй соседний класс.';
+    }
+    function refreshShelf(){
+      selectSubject(tabs.find(tab=>tab.getAttribute('aria-pressed')==='true').dataset.show);
     }
     tabs.forEach(tab=>tab.addEventListener('click',()=>selectSubject(tab.dataset.show)));
+    grade.addEventListener('change',refreshShelf);
+    one('#reset-shelf').addEventListener('click',()=>{
+      grade.value='';
+      selectSubject('');
+      tabs[0].focus();
+    });
     one('.shelf-tools').hidden=false;
     const hits=all('.hit').map(el=>[el,buildIndex(el)]);
     let expanded=false;
     function lookup(more=false){
       expanded=more;
       const book=choose.value;
-      const keys=normalize(find.value).split(/\s+/).map(word=>word.replace(/[,·]$/,'')).filter(Boolean);
+      // Parse the printed author line before interpreting the remaining
+      // query. Leaving «и» in front of № 2 would also find № 277.
+      const keys=normalize(find.value).replace(/^под ред\.\s*/,'')
+        .replace(/(?:^|\s)(?:[а-я]\.\s*){2}([а-я-]+)(?=\s|[,·]|$)/g,
+          (full,name)=>namesInPrint.has(name)?' '+name:full)
+        .split(/\s+/).map(word=>word.replace(/[,·]$/,'')).filter(Boolean);
       const names=keys.filter(word=>namesInPrint.has(word));
-      const q=keys.filter(word=>!names.includes(word)).join(' ');
+      const q=keys.filter((word,i)=>{
+        if(namesInPrint.has(word))return false;
+        if(word==='и' && namesInPrint.has(keys[i-1]) &&
+          (namesInPrint.has(keys[i+1]) || /^др\.?$/.test(keys[i+1])))return false;
+        return !(/^др\.?$/.test(word) && keys[i-1]==='и' && namesInPrint.has(keys[i-2]));
+      }).join(' ');
       let total=0;
       const filter=!!(q||book||names.length);
       for(const [el,idx] of hits){
@@ -209,7 +259,7 @@
     }
     shelf();
     lookup();
-    window.addEventListener('pageshow',()=>{shelf();lookup(expanded);});
+    window.addEventListener('pageshow',()=>{refreshShelf();shelf();lookup(expanded);});
     window.addEventListener('storage',event=>{
       if(!event.key || event.key.startsWith(prefix))shelf();
     });

@@ -7,8 +7,15 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 COURSES = ROOT / 'soviet-math/courses'
 ARCHIVE = ROOT / 'downloads/soviet-math/MathExam-offline.zip'
-SUBJECTS = ('arithmetic', 'algebra', 'geometry', 'skanavi', 'popova', 'makarychev', 'pogorelov')
+SUBJECTS = ('arithmetic', 'algebra', 'geometry', 'skanavi', 'popova', 'makarychev', 'pogorelov',
+            'pchelko', 'nikitin', 'kolmogorov')
+DOWNLOADS = {
+    'MathExam-54-uroka.pdf': 'Занятия и решения · Пчёлко и Поляк, Никитин, Колмогоров и соавторы · 111 с.',
+    'MathExam-1964-1967-1987.pdf': 'Планы и проверочные работы · 1964, 1967, 1987 · 36 с.',
+    'MathExam-Skanavi-1978.pdf': 'Указатель задач Сканави · 2 с.',
+}
 PDF = {
+    **DOWNLOADS,
     'MathExam-3-uchebnika.pdf': 'Попова, Макарычев и Погорелов · 36 с.',
     'MathExam-start.pdf': 'С чего начать · 8 с.',
     'MathExam-razbory.pdf': 'По страницам учебников · 80 с.',
@@ -26,17 +33,21 @@ README = """МАТЕМАТИКА ПО СОВЕТСКИМ УЧЕБНИКАМ
 MathExam  ·  https://mathexam.space/soviet-math/courses/
 
 Распакуйте весь архив в одну папку и откройте index.html в браузере.
-Доступны 198 уроков, 33 проверочные работы, 693 упражнения с автоматической проверкой, 33 вопроса для письменного рассуждения и 33 задачи для выбора стартовой темы.
+Доступны 252 урока, 42 проверочные работы, 882 упражнения с автоматической проверкой, 42 вопроса для письменного рассуждения и 42 задачи для выбора стартовой темы.
 
 1. КАК ВЫБРАТЬ ЗАНЯТИЕ
 
 В разделе «С чего начать» есть три задачи к курсу из 18 уроков или шесть к курсу из 36 уроков. Разрешается пропускать трудные задачи. В конце получите список уроков для повторения. К курсам из 36 уроков прилагается MathExam-start.pdf. На с. 1–4 условия, на с. 5–8 ответы и разборы.
 
-Для поиска введите тему или указатель, например «№ 4.036», «п. 102», «§ 41» или «с. 85». В разделе «От школьной темы к задаче Сканави» выберите маршрут через несколько книг.
+Выберите предмет и класс на странице выбора книги. Поиск по всем книгам не зависит от этих настроек. Для поиска введите тему или указатель, например «№ 4.036», «п. 102», «§ 41» или «с. 85». В разделе «От школьной темы к задаче Сканави» выберите один из девяти маршрутов через несколько книг.
 
 2. КАК РАБОТАТЬ С КНИГОЙ
 
-К трём курсам по 18 уроков есть отдельная тетрадь MathExam-3-uchebnika.pdf. В ней собраны входные задания (с. 3–5), планы с печатными страницами книг (с. 6–14), проверочные работы (с. 15–23) и решения (с. 24–35). Попова — арифметика, Макарычев и соавторы — алгебра, Погорелов — планиметрия. В конце некоторых занятий есть ссылки на ту же тему в другом учебнике.
+В MathExam-54-uroka.pdf три части по 18 уроков. Откройте с. 1 для арифметики Пчёлко и Поляка (1964), с. 38 для геометрии Никитина (1967) или с. 75 для алгебры и начал анализа под редакцией Колмогорова (1987). Для каждого урока есть отдельная страница с подсказками и решениями.
+
+К этим трём курсам прилагается тетрадь MathExam-1964-1967-1987.pdf с входными задачами, планами занятий и проверочными работами. В MathExam-Skanavi-1978.pdf есть указатель к 36 задачам сборника с номерами страниц условий и ответов.
+
+Для трёх других курсов по 18 уроков откройте тетрадь MathExam-3-uchebnika.pdf. В ней собраны входные задания (с. 3–5), планы с печатными страницами книг (с. 6–14), проверочные работы (с. 15–23) и решения (с. 24–35). Попова — арифметика, Макарычев и соавторы — алгебра, Погорелов — планиметрия. В конце некоторых занятий есть ссылки на ту же тему в другом учебнике.
 
 Остальные десять пособий относятся к Принцеву и Ягодовскому, Киселёву и Сканави. Первая ступень этих курсов — уроки 1–18 и проверочные работы № 1–3. Вторая ступень — уроки 19–36 и работы № 4–6. В алгебре и геометрии можно заниматься параллельно. Сложные номера Сканави требуют знаний старшей школы.
 
@@ -63,7 +74,9 @@ MathExam-razbory.pdf содержит 144 разбора из разделов �
 
 def local_link(match):
     href = match[1]
-    if href.startswith('/'):
+    if href.removeprefix('/downloads/soviet-math/').split('#')[0] in DOWNLOADS:
+        href = href.removeprefix('/downloads/soviet-math/')
+    elif href.startswith('/'):
         href = 'https://mathexam.space' + href
     elif href == '../':
         href = 'index.html'
@@ -108,7 +121,7 @@ def page(subject):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
-    parser.add_argument('--pdf-dir', type=Path, help='Folder containing all eleven approved print files')
+    parser.add_argument('--pdf-dir', type=Path, help='Folder containing all fourteen approved print files')
     args = parser.parse_args()
     files = {(k or 'index') + '.html': page(k) for k in ('', *SUBJECTS)}
     files['LICENSE.txt'] = (ROOT / 'LICENSE').read_bytes()
@@ -121,11 +134,13 @@ def main():
     for name, contents in pdf.items():
         if not contents.startswith(b'%PDF-') or b'%%EOF' not in contents[-256:]:
             raise ValueError('Invalid print file ' + name)
+        if name in DOWNLOADS and contents != (ARCHIVE.parent / name).read_bytes():
+            raise ValueError('Different standalone edition of ' + name)
         files[name] = contents
     if args.write:
         with zipfile.ZipFile(ARCHIVE, 'w') as archive:
             for name, payload in sorted(files.items()):
-                header = zipfile.ZipInfo(name, date_time=(2026, 12, 22, 0, 0, 0))
+                header = zipfile.ZipInfo(name, date_time=(2026, 12, 23, 0, 0, 0))
                 header.external_attr = 0o100644 << 16
                 archive.writestr(header, payload, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
     with zipfile.ZipFile(ARCHIVE) as archive:
@@ -134,7 +149,7 @@ def main():
         for name, payload in files.items():
             if archive.read(name) != payload:
                 raise ValueError('Stale ' + name)
-    print('SOVIET_OFFLINE_OK · 8 HTML, 11 PDF, license and instructions')
+    print('SOVIET_OFFLINE_OK · 11 HTML, 14 PDF, license and instructions')
 
 
 if __name__ == '__main__':
