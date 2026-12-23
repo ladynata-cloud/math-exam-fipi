@@ -170,6 +170,7 @@
 @media(max-width:520px){
   .skill-lab .first-step {padding:10px; gap:8px}
   .skill-lab .step-choices button {padding:7px}
+  .skill-lab .step-choices.long-choices button {flex-basis:100%}
 }
 
 /* Keep the worked expression readable and the answer controls within reach. */

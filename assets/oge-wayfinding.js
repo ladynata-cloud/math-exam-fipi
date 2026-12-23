@@ -63,3 +63,13 @@
   }
   check.addEventListener('click', showAfterAttempt);
 })();
+
+// Optional practice is entered only by a dedicated link on the public map.
+// Keep the normal trainer usable when modules or styles cannot be loaded.
+(function () {
+  'use strict';
+  const hit = /^[?]lesson=([1-9]|1[0-9]|2[0-5])$/.exec(location.search);
+  if (!hit || !/^https?:$/.test(location.protocol) || location.hash ||
+      window.self !== window.top || window.MathExamBookEdition) return;
+  import('/oge/lesson-practice.js').then(m => m.start(Number(hit[1]))).catch(() => {});
+})();

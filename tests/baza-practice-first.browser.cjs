@@ -119,7 +119,7 @@ const {chromium} = require('playwright');
    return {count:ids.length,strategies,checked,overflow};
   });
   assert.equal(result.count,113);
-  assert.equal(result.strategies,12);
+  assert.equal(result.strategies,113);
   assert.deepEqual(result.overflow,[]);
   assert.deepEqual(errors,[]);
   console.log('BAZA_PRACTICE_FIRST_OK',result);

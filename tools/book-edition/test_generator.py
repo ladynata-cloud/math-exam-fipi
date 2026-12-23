@@ -587,11 +587,18 @@ class GeneratorTests(unittest.TestCase):
         path = "assets/oge-wayfinding.js"
         current = (ROOT / path).read_text()
         self.assertEqual(current.count(builder.PUBLIC_PERCENT_ENTRY), 1)
-        previous = current.replace(builder.PUBLIC_PERCENT_ENTRY, "", 1)
+        self.assertEqual(current.count(builder.PUBLIC_LESSON_ENTRY), 1)
+        percent_only = current.replace(builder.PUBLIC_LESSON_ENTRY, "", 1)
+        self.assertEqual(percent_only, builder.PERCENT_GRAPH_WAYFINDING)
+        previous = percent_only.replace(builder.PUBLIC_PERCENT_ENTRY, "", 1)
         self.assertEqual(hashlib.sha256(previous.encode()).hexdigest(),
                          "d0c207761fba5c727777c593833d07c5fcca6cd15ffc1a4c574d8f7dde0bb448")
-        for raw in (previous, current):
+        for raw in (previous, percent_only, current):
             self.assertEqual(builder.sanitize(path, raw, edition), builder.BOOK_GRAPH_WAYFINDING)
+        for changed in (current.replace("lesson-practice.js", "other.js", 1),
+                        current + builder.PUBLIC_LESSON_ENTRY):
+            with self.assertRaisesRegex(ValueError, "Public graph wayfinding"):
+                builder.sanitize(path, changed, edition)
         for changed in (current.replace("prosto-procenty-6.html", "other.html", 1),
                         current.replace(builder.PUBLIC_PERCENT_ENTRY, builder.PUBLIC_PERCENT_ENTRY * 2, 1)):
             with self.assertRaisesRegex(ValueError, "Public graph wayfinding"):
