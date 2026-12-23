@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#f5f7fa">
+<title>Разность квадратов или квадрат разности? · Алгебра 7 класса · MathExam</title>
+<meta name="description" content="120 заданий для 7 класса. Научись отличать квадрат разности от разности квадратов, находить средний член и проверять знаки.">
+<link rel="canonical" href="https://mathexam.space/trainers/dve-formuly-7.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23047368' d='M2 2h15v13h13v15H2z'/%3E%3Cpath fill='%23f3ad44' d='M21 2h9v9h-9z'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#15283e;--muted:#53677b;--teal:#006e60;--green:#e6f5ef;--violet:#6e49ad;--lav:#f2edfb;--line:#dce5eb;--paper:#fff;--bg:#f5f7fa;--math:"Cambria Math","Times New Roman",serif}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:transparent;padding:0;touch-action:manipulation;font-weight:600;border-radius:12px;transition:background .15s,border-color .15s,box-shadow .15s}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #2369be;outline-offset:3px}
+button:disabled{cursor:default}
+button:active:not(:disabled){transform:translateY(1px)}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.wrap{width:min(1060px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,.row,.brand,.btn,.flex,.chips,.formula,.title,.between{display:flex;align-items:center}
+.bar,.between,.title{justify-content:space-between;gap:10px}
+.bar{height:72px}
+.brand{min-height:48px;color:var(--ink);text-decoration:none;font-size:22px;font-weight:800;letter-spacing:-.9px;gap:9px}
+.brand em{color:var(--teal);font-style:normal}
+.btn{min-height:44px;justify-content:center;gap:8px;padding:10px 16px;font-size:15px;line-height:1.25}
+.outline{background:white;border:1px solid #cedbe3}
+.outline:hover,.chip:hover,.ico:hover{background:#f2f8f7;border-color:#92bbb7}
+.primary{background:var(--teal);color:white;min-height:50px;padding:12px 23px;font-size:16px}
+.primary:hover{background:#01574e}
+.soft{color:var(--teal);background:var(--green)}
+.soft:hover{background:#d2ece5}
+.btn.link{color:var(--muted);text-decoration:underline;text-decoration-color:#abbac4;text-underline-offset:4px}
+.btn.link:hover{color:var(--teal)}
+.bar .btn{padding:9px 14px}
+.title{margin:32px 0 22px}
+.sub{font-size:14px;color:var(--muted);font-weight:500;margin-bottom:6px}
+h1{font-size:clamp(30px,4vw,40px);letter-spacing:-1.45px;line-height:1.18}
+h2{font-size:clamp(22px,3vw,26px);letter-spacing:-.55px;line-height:1.22}
+h3{font-size:18px;line-height:1.35}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 314px;gap:24px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);box-shadow:0 4px 15px #273b5005,0 1px 2px #273b5006;border-radius:22px;min-width:0}
+.work{padding:26px 30px 24px;scroll-margin-top:12px}
+.work:focus{outline:none}
+.step{display:flex;align-items:center;gap:10px;color:var(--teal);font-size:14px;font-weight:700}
+.step b{font-size:13px;border-radius:7px;background:var(--green);padding:4px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:4px;margin-right:-5px}
+.dot{width:26px;height:36px;display:grid;place-items:center;border-radius:7px}
+.dot::before{content:"";display:block;width:22px;height:7px;background:#e5ebef;border-radius:4px}
+.dot.done::before{background:#54b496}
+.dot.retry::before{background:#eda944}
+.dot.now::before{background:var(--teal);outline:2px solid var(--teal);outline-offset:2px}
+.dot:hover{background:#f0f4f8}
+.work h2{margin:19px 0 16px}
+.ref{color:var(--muted);font-size:14px;font-weight:500;letter-spacing:0;margin-left:9px;white-space:nowrap}
+.math,.answer input,.chip,.pick,.formula{font-family:var(--math);font-weight:400;font-variant-numeric:lining-nums}
+.math,.formula{line-height:1.32}
+.math i,.formula i,.chip i,.pick i{font-family:"Times New Roman",serif}
+.formula{background-color:#f4f8fb;background-image:linear-gradient(#51779d0c 1px,transparent 1px),linear-gradient(90deg,#51779d0c 1px,transparent 1px);background-position:50% 50%;background-size:22px 22px;border:1px solid #e5edf3;border-radius:16px;min-height:132px;padding:22px 6px;flex-direction:column;justify-content:center;gap:8px;text-align:center;font-size:clamp(30px,3.65vw,43px)}
+.formula.small{font-size:clamp(25px,3vw,34px)}
+.atom{white-space:nowrap;display:inline-block}
+.A{color:var(--teal)}
+.B{color:var(--violet)}
+.pa,.pb{border-radius:6px;padding:0 .09em}
+.pa{background:#d8f3e9;color:#00695a}
+.pb{background:#eee6fb;color:#6440a4}
+.eq{display:flex;align-items:center;justify-content:center;gap:.12em;flex-wrap:wrap}
+.swap{animation:rise .3s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rule{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.prompt{margin:22px 0 14px;font-size:18px;line-height:1.4;font-weight:600}
+.note,.asideNote,footer{font-size:14px;color:var(--muted)}
+.note{margin-top:-7px;margin-bottom:13px}
+.choices,.answer,.actions,.chips,.flex{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.choices{gap:16px}
+.pick{flex:1;border:2px solid #d6e2e9;border-radius:14px;background:#fff;font-size:32px;min-height:70px;transition:background .16s,border-color .16s}
+.pick:hover{border-color:#298d81;background:#f0faf6}
+.pick.wrong{background:#fff6e7;border-color:#cc8b26}
+.answer{gap:10px;font:32px/1.3 var(--math);margin:15px 0}
+.answer input{width:min(33%,165px);min-width:0;text-align:center;font-size:27px;line-height:1.25;border-radius:12px;border:1.5px solid #b3c5d2;height:57px;background:#fff;padding:3px}
+.answer input.single{width:min(78%,240px)}
+.answer input:focus{border-color:var(--teal);box-shadow:0 0 0 3px #05776420;outline:0}
+.answer input.bad{border-color:#b87113;background:#fffbf2}
+.answer input.good{color:var(--teal);background:#f2faf4;border-color:#409985}
+.answer input::placeholder,.ghost{color:#788b9b}
+.mirror{font-size:25px;text-align:center;margin:8px 0;overflow-wrap:anywhere}
+.blank{display:inline-flex;border:1.5px dashed #79989d;color:var(--teal);background:#fff;border-radius:.2em;justify-content:center;align-items:center;min-width:1.42em;line-height:1.15}
+.chips{gap:7px;margin:10px auto 16px}
+.chip{height:42px;min-width:44px;padding:0 10px;border:1px solid #d5e0e8;background:#f8fafc;font-size:22px;display:grid;place-items:center;border-radius:10px}
+.chip span{font-size:16px}
+.actions{margin-top:21px;gap:10px}
+.actions .primary{flex:1 0 42%}
+.actions.just{justify-content:flex-start}
+.actions.just .btn{flex:none}
+.alert,.help,.pass{border-radius:14px;padding:14px 17px;margin-top:16px;line-height:1.5;font-size:16px;overflow-wrap:anywhere}
+.help{background:#edf4fb;color:#224669}
+.alert{background:#fff3dd;color:#814401}
+.pass{background:var(--green);color:#08594d}
+.feedback b{display:block;margin-bottom:3px}
+.feedback .math{font-size:1.24em}
+.work .solution .formula{margin-top:14px;min-height:90px}
+.result{font-size:clamp(26px,3vw,35px);text-align:center;margin:17px auto 6px}
+.status{display:flex;gap:9px;align-items:center;font-weight:700;color:var(--teal);margin-top:19px}
+.breakdown{padding:0 6px;text-align:center}
+.breakdown .math{font-size:clamp(22px,2.6vw,28px);margin:8px auto}
+.breakdown p{margin-top:12px}
+.compare{font-size:clamp(17px,2.15vw,24px);margin-top:12px;text-align:center}
+.compare>div{padding:4px 0}
+.track{padding:23px 16px 15px}
+.track .between{margin:0 7px 14px}
+.track strong{font-size:14px;font-variant-numeric:tabular-nums;color:var(--teal);white-space:nowrap}
+.progress{height:7px;border-radius:10px;background:#e7edf0;overflow:hidden;margin:0 7px 17px}
+.progress div{height:100%;background:#118577;border-radius:10px;transition:width .4s}
+.stage{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-size:15px;line-height:1.28;font-weight:500;margin-top:4px;padding:10px 9px}
+.stage:hover{background:#f4f7fa}
+.stage.current{background:var(--green);color:#005f53;font-weight:650}
+.stage span:last-child{margin-left:auto;color:#53677b;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mark{display:grid;place-items:center;flex:none;border-radius:10px;width:35px;height:35px;background:#f1f5f8;color:#435a73;font-size:15px;font-weight:700}
+.current .mark{color:white;background:var(--teal)}
+.finished:not(.current) .mark{background:var(--green);color:var(--teal)}
+.asideNote{padding:13px 8px;display:flex;align-items:flex-start;gap:7px;font-size:13px}
+.asideNote svg{margin-top:2px}
+.extra{width:100%;margin-top:12px}
+footer{padding:24px 0 26px;font-size:13px;line-height:1.6}
+dialog{max-width:min(510px,94%);max-height:92dvh;overflow:auto;border:0;border-radius:22px;padding:25px;color:var(--ink);box-shadow:0 12px 60px #0b20322a}
+dialog::backdrop{background:#0d213962;backdrop-filter:blur(3px)}
+dialog .between{margin-bottom:16px}
+.ico{height:42px;width:42px;display:grid;place-items:center;background:#f0f4f7}
+dialog .formula{min-height:100px;font-size:clamp(23px,5vw,32px);margin-bottom:18px}
+dialog .math{font-size:1.3em}
+dialog p{margin:10px 0}
+dialog .primary{width:100%;margin-top:15px}
+dialog .rule{background:#f3f6fa;border-radius:14px;padding:14px 6px;gap:6px;font-size:22px}
+.rule .math{font-size:1em}
+.rule del{color:var(--violet);text-decoration-thickness:2px}
+.stats{padding:16px;background:#f3f7fa;border-radius:14px;margin:17px 0;display:grid;gap:9px}
+.list{display:flex;flex-wrap:wrap;gap:8px;margin:15px auto}
+.list .btn{min-width:45px;padding:10px 12px}
+.mobile{display:none}
+@media(max-width:900px){
+ .grid{grid-template-columns:minmax(0,1fr) 270px;gap:15px}
+ .track{padding:18px 10px 11px}
+ .work{padding:22px}
+ .stage{gap:8px;font-size:14px;padding:10px 7px}
+ .wrap{width:95%}
+ .actions{gap:6px}
+ .btn{padding:10px 13px}
+}
+@media(max-width:760px){
+ .wrap{width:min(94%,620px)}
+ .grid{display:flex;flex-direction:column;gap:15px}
+ .work,aside{width:100%}
+ .bar{height:58px}
+ .brand{font-size:20px;gap:7px}
+ .brand svg{width:27px}
+ .bar .btn{font-size:14px;padding:7px 11px;min-height:40px}
+ .title{margin:20px 0 16px}
+ .sub{font-size:13px}
+ .mobile{display:flex}
+ h1{font-size:clamp(23px,6.4vw,32px);letter-spacing:-.7px}
+ .title .btn{padding:8px 11px;font-size:14px;align-self:end;gap:6px;min-height:41px}
+ .work{padding:16px 18px 18px}
+ .work h2{margin:14px 0}
+ .track{padding:19px 14px 14px;scroll-margin:12px}
+ .stage{font-size:16px}
+ .formula{min-height:108px;font-size:clamp(26px,7.5vw,40px)}
+ .formula.small{font-size:clamp(20px,5.8vw,30px)}
+ .prompt{font-size:17px;margin:18px 0 12px}
+ .pick{font-size:28px;min-height:62px}
+ .actions .primary{flex:1 0 100%}
+ .actions.just .btn{flex:1 0 auto}
+ .answer input{font-size:24px}
+ .dot{width:23px;height:38px}
+ .dot:before{width:17px}
+ .step{gap:6px}
+ .step b{font-size:12px;padding:4px 6px}
+ .tabs{gap:1px}
+ .ref{font-size:13px;margin-left:6px}
+ .compare{font-size:clamp(15px,4.5vw,22px)}
+ .feedback{font-size:15px}
+ .card{border-radius:18px}
+ footer{padding-top:6px}
+}
+@media(max-width:410px){
+ .title .btn svg{display:none}
+ .title .btn{font-size:13px;padding:7px 10px}
+ .sub{font-size:12px}
+ .work{padding:12px 13px 16px}
+ h2{font-size:20px}
+ .step{font-size:13px}
+ .dot{width:21px}
+ .dot::before{width:15px}
+ .chip{min-width:39px;padding:0 7px}
+ .answer{gap:6px;font-size:26px}
+ .actions .btn{font-size:14px;padding:10px}
+ .btn.primary{font-size:16px}
+ .math.compare .eq{gap:0}
+ dialog{padding:18px 14px}
+}
+@media(max-width:360px){
+ .work>.between{flex-wrap:wrap;gap:2px}
+ .tabs{margin:auto}
+ .step{width:100%;justify-content:center}
+ .title .btn{flex-shrink:0}
+}
+.focusDiff{background:#fff0cc;box-shadow:0 0 0 2px #f7da92;border-radius:6px}
+.explainSwap{font:500 14px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--muted);margin:4px 0}
+#rewrite{font-size:.88em}
+.result .eq,.formula .eq,.breakdown .eq{column-gap:.14em}
+.testTip{font-size:14px;color:#675121;background:#fff5d9;padding:9px 13px;border-radius:10px;margin-bottom:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.title h1{font-size:clamp(28px,3.4vw,38px);line-height:1.14;letter-spacing:-1.15px}
+.title{margin:27px 0 22px}
+.bar2{min-height:36px}
+.stepCounter{white-space:nowrap;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:14px;color:#485f72;background:#f8fafc;min-height:40px}
+.stepCounter:hover{background:var(--green)}
+.stepCounter span{display:inline-block;font-size:17px;margin-left:6px;color:var(--teal);transform:translateY(-2px)}
+.work h2{margin:16px 0 18px;font-size:clamp(21px,2.2vw,25px)}
+.work .status{font-size:20px;margin:16px 0}
+.problem{font-size:clamp(32px,3.8vw,46px);min-height:134px}
+.problem.small{font-size:clamp(26px,3vw,36px)}
+.promptLine{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted);margin:20px 0 12px}
+.promptLine>span:first-child{font-weight:700;color:var(--teal)}
+.typeOptions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.typeChoice,.variant{border:1.7px solid #cbd9e3;display:flex;align-items:center;gap:14px;min-height:70px;font-size:18px;line-height:1.22;padding:14px 16px;text-align:left;font-weight:600;border-radius:14px}
+.typeChoice:last-child:nth-child(3){grid-column:1/-1;min-height:58px}
+.choiceLetter{border-radius:9px;background:#eef3f7;color:#4b6276;font:700 14px/1 Arial,sans-serif;min-width:33px;height:33px;display:grid;place-items:center}
+.correctChoice{color:var(--teal);font-weight:650;display:flex;gap:7px;align-items:center}
+.variants{display:grid;gap:9px}
+.variant{min-height:58px;padding:9px 14px}
+.variant .math{font-size:clamp(22px,2.4vw,27px)}
+.reasons .variant{font-weight:500;font-size:16px}
+@media(hover:hover){.typeChoice:hover,.variant:hover{background:#f3fbf8;border-color:var(--teal)}.typeChoice:hover .choiceLetter,.variant:hover .choiceLetter{color:white;background:var(--teal)}}
+button.wrong,button.wrong:hover{background:#fff8eb;border-color:#ce8f25}
+button.wrong .choiceLetter{color:#914800;background:#ffebc7}
+.workActions,.answerBar{display:flex;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+.answerBar .primary,.completed .primary{flex:1}
+.numberLine{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:20px 0;font-size:clamp(23px,3vw,34px)}
+#number{width:4em;min-width:68px;font:inherit;color:var(--teal);height:54px;text-align:center;border:1.8px solid #84a2ac;border-radius:12px;background:#fcfefe;margin-right:2px}
+#number.bad{background:#fff5e5;border-color:#c2872e}
+.help .math,.duo .math,.reference .math,dialog .derivation .math{font-size:clamp(21px,2.3vw,26px);gap:.1em}
+.derivation{display:grid;gap:6px;margin:14px auto}
+.derivation .math{font-size:clamp(20px,2.25vw,25px);column-gap:.15em}
+.help p{margin-top:10px}
+.pairAdd,.pairCancel{display:inline-block;border-radius:6px;padding:0 .13em}
+.pairAdd{background:#eae2fd;color:#553797;animation:rise .35s ease}
+.pairCancel{background:#fcf1da;color:#794814;position:relative}
+.pairCancel:after{content:'';position:absolute;left:2%;top:50%;height:2px;background:#a55723;width:96%;transform:rotate(-5deg);transform-origin:left;animation:strike .75s ease-out}
+.smallStatus,.legend,.stageEnd{font-size:14px;color:#50677b;margin-top:10px}
+.stageEnd{font-weight:600}
+.smallStatus{font-size:13px;color:#28675d}
+.duo{display:grid;gap:1px;border-radius:14px;border:1px solid var(--line);overflow:hidden;margin-top:16px;background:var(--line)}
+.duoRow{background:#f9fbfd;padding:10px}
+.duoRow strong{display:block;font-size:13px;font-weight:600;color:#53677b;text-align:center;margin-bottom:4px}
+.reference b{display:block;font-size:16px;color:var(--teal);margin-top:13px}
+.reference .math{background:#f5f7fb;padding:12px 4px;border-radius:10px;margin:7px 0}
+.reference p{font-size:15px;color:#445f70}
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.index{min-height:44px;min-width:44px;border:1px solid #cbd9e3;border-radius:10px;background:#f8fafc}
+.index.solved{background:var(--green);color:var(--teal)}
+.index.weak{background:#fff2d7;color:#784606}
+.index.here{box-shadow:inset 0 0 0 2px var(--teal)}
+footer a{display:inline-block;padding:9px 0;color:var(--teal);text-underline-offset:3px}
+@media(max-width:1000px){
+ .typeChoice{font-size:16px;gap:9px;padding:12px 11px}
+ .choiceLetter{min-width:30px;height:30px}
+}
+@media(max-width:760px){
+ .title{margin:17px 0 14px;align-items:center;position:relative}
+ .title h1{font-size:clamp(24px,5.6vw,30px);max-width:510px;text-wrap:balance;margin-top:15px;letter-spacing:-.6px}
+ .title .sub{font-size:12px;padding-right:102px;line-height:1.3;min-height:32px;display:flex;align-items:center}
+ .title .btn{position:absolute;top:-2px;right:0;padding:7px 9px;min-height:36px}
+ .step{width:auto;justify-content:start}
+ .work h2{margin:11px 0 14px}
+ .problem{min-height:105px;font-size:clamp(25px,7.75vw,36px)}
+ .problem.small{font-size:clamp(22px,6vw,30px)}
+ .numberLine{font-size:clamp(19px,5.55vw,28px);gap:4px}
+ .typeOptions{grid-template-columns:1fr;gap:9px}
+ .typeChoice,.typeChoice:last-child:nth-child(3){min-height:58px;font-size:17px}
+ .variant,.typeChoice{padding:9px 12px;gap:11px}
+ .promptLine{margin-top:16px}
+ .workActions{margin-top:15px;gap:9px}
+ .workActions .btn{padding:10px 12px;font-size:15px}
+ .work .status{font-size:18px}
+ .map{gap:6px}
+ .help .math,.duo .math,.reference .math,dialog .derivation .math{font-size:clamp(17px,5.2vw,24px);gap:.085em}
+ .variant .math{font-size:clamp(20px,5.8vw,24px)}
+}
+@media(max-width:370px){
+ .typeChoice,.typeChoice:last-child:nth-child(3){font-size:16px}
+ .stepCounter{font-size:13px;padding:6px 8px}
+ .stepCounter span{margin-left:2px}
+ .promptLine{font-size:13px}
+ .title .sub{max-width:290px}
+ .workActions .btn{font-size:14px;padding:10px}
+ .workActions .primary{flex-basis:100%}
+ .map{gap:5px}
+}
+.pairCancel:after{top:45%;transform:rotate(-10deg)}
+@keyframes strike{0%{transform:scaleX(0) rotate(-10deg)}100%{transform:scaleX(1) rotate(-10deg)}}
+@media(max-width:365px){.promptLine:has(.correctChoice){flex-wrap:wrap;font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap bar">
+  <a class="brand" data-mathexam-home-link href="/" target="_self" aria-label="На главную MathExam" title="На главную MathExam">
+   <svg viewBox="0 0 32 32" height="32" width="32" aria-hidden="true"><path d="M4 1h13v14h14v13q0 3-3 3H4q-3 0-3-3V4q0-3 3-3" fill="#037568"/><rect width="10" height="10" x="21" y="1" rx="2" fill="#efa83a"/></svg>
+   <span>Math<em>Exam</em></span>
+  </a>
+  <button class="btn outline" id="rule"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Две формулы</button>
+ </div>
+</header>
+<main class="wrap">
+ <div class="title">
+  <div><div class="sub">Алгебра, 7 класс &nbsp;·&nbsp; Формулы сокращённого умножения</div><h1>Разность квадратов или квадрат разности?</h1></div>
+  <button class="btn outline mobile" id="goPlan">План <span id="tiny">0/120</span></button>
+ </div>
+ <div class="grid">
+  <section id="work" class="card work" tabindex="-1" aria-label="Задание"><noscript>Для проверки ответов включи JavaScript в браузере.</noscript></section>
+  <aside>
+   <nav class="card track" id="plan" aria-label="План занятия" tabindex="-1"></nav>
+   <div class="asideNote" id="saving"></div>
+  </aside>
+ </div>
+ <footer>По темам курса алгебры 7 класса Ю. Н. Макарычева и соавторов. Задания для самостоятельной тренировки.<br><a href="/trainers/raznost-kvadratov-7.html">Отдельно потренировать разность квадратов</a></footer>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<script>
+'use strict';
+const bank = [
+  // 1. Что меняется во второй скобке?
+  {kind:'S',a:'x',b:'3',form:0},
+  {kind:'D',a:'x',b:'3',form:0},
+  {kind:'D',a:'a',b:'b',form:1},
+  {kind:'S',a:'a',b:'b',form:0},
+  {kind:'S',a:'y',b:'5',form:0},
+  {kind:'D',a:'y',b:'5',form:0},
+  {kind:'S',a:'7',b:'m',form:0},
+  {kind:'D',a:'7',b:'m',form:1},
+  {kind:'D',a:'p',b:'q',form:0},
+  {kind:'S',a:'p',b:'q',form:0},
+  {kind:'D',a:'2x',b:'1',form:1},
+  {kind:'S',a:'2x',b:'1',form:0},
+  {kind:'S',a:'n',b:'4',form:0},
+  {kind:'D',a:'n',b:'4',form:0},
+  {kind:'D',a:'3a',b:'2',form:0},
+  {kind:'S',a:'3a',b:'2',form:0},
+  {kind:'S',a:'c',b:'2d',form:0},
+  {kind:'D',a:'c',b:'2d',form:1},
+  {kind:'S',a:'2m',b:'3n',form:0},
+  {kind:'D',a:'2m',b:'3n',form:0},
+
+  // 2. Перестановка слагаемых и одинаковые множители.
+  {kind:'D',a:'5a',b:'8b',form:3},
+  {kind:'S',a:'5a',b:'8b',form:0},
+  {kind:'S',a:'3x',b:'4',form:1},
+  {kind:'D',a:'6',b:'y',form:2},
+  {kind:'D',a:'3x',b:'4',form:3},
+  {kind:'S',a:'2p',b:'5q',form:1},
+  {kind:'S',a:'6',b:'y',form:0},
+  {kind:'D',a:'4m',b:'n',form:2},
+  {kind:'S',a:'b',b:'7',form:1},
+  {kind:'D',a:'2p',b:'5q',form:3},
+  {kind:'D',a:'5',b:'3c',form:3},
+  {kind:'D',a:'b',b:'7',form:2},
+  {kind:'S',a:'4m',b:'n',form:1},
+  {kind:'S',a:'7x',b:'2y',form:0},
+  {kind:'D',a:'9a',b:'4',form:3},
+  {kind:'S',a:'5',b:'3c',form:1},
+  {kind:'D',a:'7x',b:'2y',form:2},
+  {kind:'S',a:'9a',b:'4',form:1},
+  {kind:'S',a:'3u',b:'4v',form:1},
+  {kind:'D',a:'3u',b:'4v',form:3},
+
+  // 3. Коэффициенты, степени и десятичные дроби.
+  {kind:'S',a:'x^2',b:'2y',form:0},
+  {kind:'D',a:'a^2',b:'3b',form:1},
+  {kind:'S',a:'4m',b:'n^2',form:1},
+  {kind:'S',a:'2c^2',b:'d',form:0},
+  {kind:'D',a:'3p',b:'2q^2',form:3},
+  {kind:'D',a:'5x^2',b:'y^2',form:2},
+  {kind:'S',a:'0,5a',b:'b',form:0},
+  {kind:'D',a:'0,4m',b:'3n',form:0},
+  {kind:'D',a:'t^3',b:'2u',form:1},
+  {kind:'S',a:'3x',b:'y^3',form:1},
+  {kind:'D',a:'2a^3',b:'5b^2',form:2},
+  {kind:'S',a:'p^2',b:'4q^2',form:0},
+  {kind:'S',a:'0,3x',b:'2y^2',form:1},
+  {kind:'D',a:'7c^2',b:'0,2d',form:3},
+  {kind:'S',a:'2m^3',b:'3n',form:0},
+  {kind:'S',a:'5a^2',b:'2b^3',form:1},
+  {kind:'D',a:'4u^2',b:'3v^2',form:0},
+  {kind:'D',a:'1,2x',b:'y^2',form:3},
+  {kind:'S',a:'0,6p^2',b:'q',form:0},
+  {kind:'D',a:'3m^3',b:'n^3',form:2},
+
+  // 4. Узнай формулу по многочлену.
+  {kind:'D',a:'x',b:'8',form:0},
+  {kind:'S',a:'y',b:'8',form:0},
+  {kind:'S',a:'a',b:'4b',form:0},
+  {kind:'D',a:'3c',b:'5',form:0},
+  {kind:'D',a:'4p',b:'q',form:0},
+  {kind:'S',a:'2m',b:'7',form:0},
+  {kind:'D',a:'9',b:'2n',form:0},
+  {kind:'S',a:'3a',b:'5b',form:0},
+  {kind:'S',a:'p',b:'9q',form:0},
+  {kind:'D',a:'6x',b:'y',form:0},
+  {kind:'S',a:'5c',b:'2d',form:0},
+  {kind:'D',a:'7m',b:'3n',form:0},
+  {kind:'D',a:'x^2',b:'7',form:0},
+  {kind:'S',a:'2a^2',b:'3',form:0},
+  {kind:'S',a:'4x',b:'5y',form:0},
+  {kind:'D',a:'10',b:'3b',form:0},
+  {kind:'S',a:'m',b:'2n^2',form:0},
+  {kind:'D',a:'3p^2',b:'4q',form:0},
+  {kind:'D',a:'8a',b:'9b',form:0},
+  {kind:'S',a:'6u',b:'v',form:0},
+
+  // 5. Проверь оба знака и оба одночлена.
+  {kind:'N',a:'x',b:'5',form:0},
+  {kind:'D',a:'x',b:'5',form:3},
+  {kind:'S',a:'3a',b:'b',form:1},
+  {kind:'N',a:'3a',b:'b',c:'2b',form:2},
+  {kind:'S',a:'2y',b:'3',form:0},
+  {kind:'D',a:'4m',b:'5n',form:2},
+  {kind:'N',a:'2y',b:'3',form:1},
+  {kind:'N',a:'4m',b:'5n',c:'3n',form:2},
+  {kind:'D',a:'7',b:'4c',form:1},
+  {kind:'S',a:'p',b:'6q',form:1},
+  {kind:'N',a:'7',b:'4c',form:0},
+  {kind:'D',a:'6x',b:'5',form:0},
+  {kind:'N',a:'6x',b:'5',c:'4',form:2},
+  {kind:'S',a:'a',b:'9',form:0},
+  {kind:'S',a:'4b',b:'3c',form:1},
+  {kind:'D',a:'2u',b:'v',form:3},
+  {kind:'N',a:'4b',b:'3c',form:1},
+  {kind:'D',a:'8m',b:'3',form:2},
+  {kind:'S',a:'5x',b:'2y',form:0},
+  {kind:'N',a:'5x',b:'2y',c:'7y',form:2},
+
+  // 6. Самостоятельная работа.
+  {kind:'S',a:'x',b:'7',form:1},
+  {kind:'D',a:'4b',b:'7a',form:3},
+  {kind:'D',a:'2m',b:'5',form:0},
+  {kind:'S',a:'6p',b:'q',form:0},
+  {kind:'N',a:'3y',b:'8',c:'6',form:2},
+  {kind:'S',a:'3c^2',b:'2d',form:0},
+  {kind:'D',a:'a',b:'5b^2',form:2},
+  {kind:'S',a:'4',b:'3n',form:1},
+  {kind:'D',a:'3x',b:'4y',form:1},
+  {kind:'D',a:'m^2',b:'6',form:3},
+  {kind:'S',a:'2a',b:'3b^2',form:1},
+  {kind:'S',a:'5u',b:'4v',form:0},
+  {kind:'D',a:'2p^3',b:'q',form:0},
+  {kind:'N',a:'4x',b:'y',form:0},
+  {kind:'S',a:'n^2',b:'5',form:0},
+  {kind:'D',a:'8',b:'c^2',form:2},
+  {kind:'D',a:'3u^2',b:'2v^2',form:3},
+  {kind:'S',a:'2x^3',b:'y',form:1},
+  {kind:'D',a:'5m',b:'6n',form:1},
+  {kind:'S',a:'4a^2',b:'b^2',form:0},
+];
+// All coefficients in this lesson are terminating decimals.
+function parseTerm(m){
+ const [,coef,v,p]=/^(\d+(?:,\d+)?)?([a-z])?(?:\^(\d+))?$/.exec(m);
+ const [u,f='']=(coef||'1').split(',');
+ return {n:Number(u+f),scale:f.length,v:v||'',power:v?+(p||1):0};
+}
+function coefficient(n,d){
+ let s=String(n).padStart(d+1,'0');
+ if(d)s=(s.slice(0,-d)+','+s.slice(-d)).replace(/0+$/,'').replace(/,$/,'');
+ return s;
+}
+function times(s,t,k=1){
+ const a=parseTerm(s),b=parseTerm(t);
+ const c=coefficient(k*a.n*b.n,a.scale+b.scale);
+ const vars={};
+ for(const part of [a,b])if(part.v)vars[part.v]=(vars[part.v]||0)+part.power;
+ const literal=Object.keys(vars).sort().map(v=>v+(vars[v]===1?'':'^'+vars[v])).join('');
+ return (literal&&c==='1'?'':c)+literal;
+}
+function sq(a){return times(a,a)}
+function middle(t){return times(t.a,t.b,2)}
+function polynomial(t){
+ const {a,b,kind}=t;
+ if(kind==='N')throw Error('Neither target formula');
+ return sq(a)+'-'+(kind==='S'?middle(t)+'+':'')+sq(b);
+}
+const supers='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const $=id=>document.getElementById(id);
+const work=$('work'),modal=$('modal'),plan=$('plan');
+const icons={
+  next:'M4 12h16m-7-7 7 7-7 7',check:'M4 12l5 5L20 6',close:'M6 6l12 12M18 6 6 18',
+  bulb:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 4h4',
+  retry:'M3 5v6h6M3 11a9 9 0 1 1 2 7',
+  saved:'M20 12a8 8 0 1 1-8-8m-4 7 4 4 9-10',
+  backspace:'M9 5h13v14H9L2 12zM12 9l6 6m0-6-6 6',
+  arrows:'M4 8h16l-4-4m4 12H4l4 4',times:'M6 6l12 12M18 6 6 18',
+  power:'M3 9l8 11m0-11L3 20m11-15c0-4 7-4 6 0l-6 6h7',
+  split:'M9 3Q1 12 9 21M15 3q8 9 0 18',
+  calc:'M5 2h14v20H5zM8 7h8M9 12h.4m5.2 0h.4m-6 5h.4m5.2 0h.4',
+  flag:'M5 22V4q4-3 8-1t7 0v11q-3 2-7 0t-8 1'
+};
+function icon(name,size=19){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[name]+'"/></svg>'}
+function btn(id,txt,style='outline'){return '<button type="button" id="'+id+'" class="btn '+style+'">'+txt+'</button>'}
+function on(id,fn){if($(id))$(id).onclick=fn}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function pretty(s){if(/[^\da-zA-Z.,^]/.test(s))return esc(s);return esc(s).replace(/\^(\d+)/g,(_,d)=>[...d].map(x=>supers[x]).join('')).replace(/([a-z])/gi,'<i>$1</i>')}
+function atom(s,cls=''){return '<span class="atom '+cls+'">'+s+'</span>'}
+const mono=(s,cls='')=>atom(pretty(s),cls);
+const equation=s=>'<div class="math eq">'+s+'</div>';
+const block=s=>'<div class="math">'+s+'</div>';
+const m=s=>'<span class="math">'+s+'</span>';
+const minus=' − ', plus=' + ';
+function product(t,a=mono(t.a),b=mono(t.b)){
+ const d=atom('('+a+minus+b+')','difference'),sum=atom('('+(t.form>1?b+plus+a:a+plus+b)+')','sum');
+ return t.form%2?sum+d:d+sum;
+}
+function pop(title,content){
+ modal.innerHTML='<div class="between"><h2 id="dialogTitle">'+title+'</h2><button aria-label="Закрыть" id="close" class="ico">'+icon('close')+'</button></div>'+content;
+ on('close',()=>modal.close());modal.showModal();
+}
+const labels={D:'Разность квадратов',S:'Квадрат разности',N:'Ни одна из двух'};
+const groups=[
+ {title:'Похожие примеры',icon:'split'},
+ {title:'Сравни скобки',icon:'arrows'},
+ {title:'Найди коэффициент',icon:'power'},
+ {title:'Узнай по многочлену',icon:'times'},
+ {title:'Ловушки в формулах',icon:'calc'},
+ {title:'Самостоятельная',icon:'flag'}
+];
+bank.forEach((t,i)=>Object.assign(t,{i,g:Math.floor(i/20),j:i%20}));
+function expression(s){
+ return s.split(/([+-])/).map(x=>x==='-'?minus:x==='+'?plus:mono(x)).join('');
+}
+const paren=(t,sign=minus)=>atom('('+mono(t.a)+sign+mono(t.b)+')');
+const squared=(t,sign=minus)=>atom('('+mono(t.a)+sign+mono(t.b)+')²');
+function source(t){
+ if(t.g===3)return expression(polynomial(t));
+ if(t.kind==='D')return product(t);
+ if(t.kind==='S')return t.form===0?squared(t):paren(t)+paren(t);
+ if(t.form===2)return paren(t)+paren({...t,b:t.c},plus);
+ return t.form===0?squared(t,plus):paren(t,plus)+paren(t,plus);
+}
+function right(t){
+ if(t.g===3)return t.kind==='S'?squared(t):product({a:t.a,b:t.b,form:0});
+ if(t.kind!=='N')return expression(polynomial(t));
+ return t.form===2?'Во второй скобке изменился одночлен.':'Это квадрат суммы.';
+}
+function prompt1(t){
+ if(t.g===3)return 'Какую формулу применишь в обратную сторону?';
+ if(t.g>=4)return 'Какая формула подходит сразу?';
+ return 'Какую формулу применишь?';
+}
+function prompt2(t){
+ if(t.kind==='N')return 'Почему обе формулы здесь не подходят?';
+ if(t.g===3)return 'Как свернуть многочлен?';
+ if(isNumber(t))return 'Какое число пропущено?';
+ return 'Что получится после раскрытия скобок?';
+}
+const isNumber=t=>t.kind!=='N'&&(t.g===2||t.g===5&&t.j%2===0);
+function numeric(t){
+ const mid=t.kind==='S';
+ const left=!mid&&(parseTerm(t.b).n===1||parseTerm(t.a).n!==1&&t.j%2===0);
+ const base=mid?middle(t):sq(left?t.a:t.b);
+ const match=/^[0-9,]+/.exec(base),answer=match?match[0]:'1';
+ const literal=base.slice(match?answer.length:0);
+ const key=mid?'mid':left?'left':'right';
+ return {answer,literal,key};
+}
+function numberLine(t){
+ const {literal,key}=numeric(t);
+ const hole=atom('<input type="text" inputmode="decimal" placeholder="?" id="number" aria-label="Пропущенное число" maxlength="10" autocomplete="off">'+pretty(literal));
+ return (key==='left'?hole:mono(sq(t.a)))+minus+(key==='mid'?hole+plus:'')+(key==='right'?hole:mono(sq(t.b)));
+}
+function choices(t){
+ const s=t.kind==='S',a=mono(sq(t.a)),b=mono(sq(t.b)),cross=mono(middle(t));
+ const arr=[['ok',right(t)]];
+ if(t.kind==='N'){
+   arr.push(['why',t.form===2?'В обеих скобках стоят плюсы.':'Во второй скобке другой коэффициент.']);
+   arr.push(['why2','Оба множителя — одинаковые разности.']);
+ }else if(t.g===3){
+   arr.push(['other',s?product({...t,form:0}):squared(t)]);
+   arr.push([s?'plus':'reverse',s?squared(t,plus):product({...t,form:0,a:t.b,b:t.a})]);
+ }else if(s){
+   arr.push(['other',a+minus+b]);
+   if(t.i%3===0)arr.push(['half',a+minus+mono(times(t.a,t.b))+plus+b]);
+   if(t.i%3===1)arr.push(['last',a+minus+cross+minus+b]);
+   if(t.i%3===2)arr.push(['plus',a+plus+cross+plus+b]);
+ }else{
+   arr.push(['other',a+minus+cross+plus+b]);
+   arr.push(t.i%2===0||t.form>1?['reverse',b+minus+a]:['last',a+plus+b]);
+ }
+ const k=(t.i*19+Math.floor(t.i/3)*5+1)%3;
+ if(t.i%4>=2)arr.push(arr.splice(1,1)[0]);
+ return arr.slice(k).concat(arr.slice(0,k));
+}
+function firstTip(t,pick){
+ if(t.g===3){
+  if(t.kind==='D')return 'Сколько здесь слагаемых? Проверь, можно ли представить каждое из выражений '+mono(sq(t.a))+' и '+mono(sq(t.b))+' как квадрат. Какой знак между ними?';
+  return 'Проверь крайние члены. Затем выясни, равен ли '+mono(middle(t))+' удвоенному произведению тех одночленов, которые возвели в квадрат.';
+ }
+ if(t.kind==='N'){
+   if(t.form===2)return 'Знаки разные. Сравни '+mono(t.b)+' и '+mono(t.c)+'. Совпадают ли одночлены после знаков?';
+   return 'Посмотри на знак внутри '+m(paren(t,plus))+'. Есть ли здесь хотя бы одна разность?';
+ }
+ if(t.kind==='S'){
+   if(pick==='N')return 'Сравни это выражение с произведением '+m(paren(t)+paren(t))+'. Обе скобки обозначают одну и ту же разность.';
+   return t.form===0?'На что указывает двойка после скобки? Запиши '+m(paren(t))+' два раза как множитель и сравни знаки.':
+    'Знаки в обеих скобках одинаковые. Как короче записать произведение двух одинаковых разностей?';
+ }
+ if(t.form>1)return 'В сумме можно переставить слагаемые. Запиши '+m(mono(t.b)+plus+mono(t.a))+' в порядке '+m(mono(t.a)+plus+mono(t.b))+' и сравни знаки в скобках.';
+ return 'В первой скобке стоит '+(t.form?'плюс':'минус')+', во второй — '+(t.form?'минус':'плюс')+'. Сравни одночлены по обе стороны от знаков.';
+}
+function numberTip(t,value=''){
+ const {key}=numeric(t);
+ if(key==='mid'){
+   const x=parseTerm(t.a),y=parseTerm(t.b);
+   const u=coefficient(x.n,x.scale),v=coefficient(y.n,y.scale);
+   const once=coefficient(x.n*y.n,x.scale+y.scale);
+   if(value===once)return 'Ты перемножил коэффициенты один раз. При раскрытии скобок получаются два одинаковых произведения. Удвой свой результат.';
+   return 'Найди коэффициент при удвоенном произведении. Вычисли 2 · '+u+' · '+v+'. Минус уже стоит перед полем.';
+ }
+ const z=key==='left'?t.a:t.b,p=parseTerm(z),c=coefficient(p.n,p.scale);
+ if(value===String(2*Number(c.replace(',','.'))).replace('.',',')&&c!=='2')return 'Ты удвоил коэффициент '+c+'. Чтобы возвести его в квадрат, умножь '+c+' на себя.';
+ return 'Для квадрата '+mono(z)+' умножь коэффициент '+c+' на себя.'+(p.scale?' Учти оба знака после запятой в произведении.':'');
+}
+function secondTip(t,answer=''){
+ if(t.kind==='N')return t.form===2?'Для разности квадратов важны не только знаки. Сравни коэффициенты у '+mono(t.b)+' и '+mono(t.c)+'.':
+   'Выпиши оба множителя. Найдётся ли хотя бы одна скобка со знаком «−»?';
+ if(isNumber(t))return numberTip(t,answer);
+ if(answer==='reverse')return t.g===3?'Раскрой мысленно выбранные скобки. Какой квадрат в них получится первым? Сравни его с '+mono(sq(t.a))+'.':
+   'Порядок задаёт разность '+m(paren(t))+'. Первым возводим в квадрат '+mono(t.a)+'.';
+ if(answer==='half')return 'В твоём среднем члене учтено только одно произведение. Ещё одно такое же получается при умножении в обратном порядке. Сложи их.';
+ if(answer==='last')return t.kind==='S'?'Последний член получается при умножении двух отрицательных слагаемых. Какой знак у произведения '+m('('+ '−'+mono(t.b)+')(−'+mono(t.b)+')')+'?':
+  'В одной скобке перед '+mono(t.b)+' стоит минус, в другой — плюс. Определи знак их произведения.';
+ if(answer==='plus')return t.g===3?'В выбранном квадрате суммы средний член получится со знаком «+». Сравни этот знак со знаком перед '+mono(middle(t))+'.':'У тебя средний член со знаком «+». При умножении получатся два слагаемых '+m('−'+mono(times(t.a,t.b)))+'. Какой знак будет у их суммы?';
+ if(t.g===3){
+  if(t.kind==='S')return 'Найди основания квадратов '+mono(sq(t.a))+' и '+mono(sq(t.b))+'. Сравни знак перед удвоенным произведением со знаком в скобках.';
+  return 'Какой одночлен в квадрате даёт '+mono(sq(t.a))+'? Начни с него скобку со знаком «−». Во второй скобке составь сумму.';
+ }
+ if(t.kind==='S')return 'Запиши '+m(paren(t)+paren(t))+'. При умножении получатся два слагаемых '+m('−'+mono(times(t.a,t.b)))+'. Что даст их сумма?';
+ return 'При умножении получатся '+m('+'+mono(times(t.a,t.b)))+' и '+m('−'+mono(times(t.a,t.b)))+'. Что от них останется?';
+}
+function why(t){
+ if(t.kind==='N')return t.form===2?'Сравни '+mono(t.b)+' и '+mono(t.c)+'. Изменился и знак, и коэффициент. Для разности квадратов должен измениться только знак.':'В квадрат возвели сумму. В её разложении удвоенное произведение идёт со знаком «+».';
+ if(t.kind==='S')return 'Две одинаковые разности дают два слагаемых со знаком «−». Вместе они дают '+m('−'+mono(middle(t)))+'. Последний квадрат идёт с плюсом.';
+ return 'Слагаемые '+m('+'+mono(times(t.a,t.b)))+' и '+m('−'+mono(times(t.a,t.b)))+' в сумме дают ноль. В разности '+m(paren(t))+' первым стоит '+mono(t.a)+', поэтому его квадрат пишем первым.';
+}
+function proof(t){
+ if(t.kind==='N'){
+  if(t.form===2)return '<p>'+why(t)+'</p>'+equation(paren(t)+paren({...t,b:t.c},plus))+
+   '<p>Чтобы получить произведение разности и суммы одних и тех же одночленов, пришлось бы заменить '+mono(t.c)+' на '+mono(t.b)+'. Это изменит условие.</p>';
+  return '<p>'+why(t)+'</p>'+equation(squared(t,plus)+' = '+atom(mono(sq(t.a))+plus+mono(middle(t))+plus+mono(sq(t.b))));
+ }
+ const s=t.kind==='S',ab=mono(times(t.a,t.b)),a=mono(sq(t.a)),b=mono(sq(t.b));
+ let first=paren(t)+(s?paren(t):paren(t,plus));
+ const core=s?'<span class="pairAdd">'+minus+ab+minus+ab+'</span>':'<span class="pairCancel">'+plus+ab+minus+ab+'</span>';
+ const note=t.kind==='D'&&t.form>1?'<p>Переставь слагаемые в сумме, чтобы '+mono(t.a)+' стояло первым в обеих скобках.</p>':'';
+ return note+'<div class="derivation">'+equation(first)+equation('= '+a+core+(s?plus:minus)+b)+equation('= '+atom(expression(polynomial(t))))+'</div><p>'+why(t)+'</p>'+
+ (t.g===3?'<p>Читай равенства снизу вверх, чтобы свернуть многочлен.</p>':'');
+}
+function pairView(t){
+ const s={...t,kind:'S',form:0},d={...t,kind:'D',form:0};
+ const term=mono(middle(s));
+ return '<div class="duo"><div class="duoRow"><strong>Квадрат разности</strong>'+equation(squared(s)+' = '+atom(mono(sq(t.a))+'<span class="pairAdd">'+minus+term+'</span>'+plus+mono(sq(t.b))))+'</div>'+
+ '<div class="duoRow"><strong>Разность квадратов</strong>'+equation(product(d)+' = '+atom(expression(polynomial(d))))+'</div></div>';
+}
+const storageKey='mathexam.dve-formuly-7.v1';
+const ids=bank.map((_,i)=>i);
+const groupIds=g=>ids.slice(g*20,g*20+20);
+const empty=()=>({i:0,rows:{},summary:false});
+let st=empty();
+try{
+ const saved=JSON.parse(localStorage.getItem(storageKey));
+ if(saved&&Number.isInteger(saved.i)&&bank[saved.i]&&saved.rows&&typeof saved.rows==='object')st=saved;
+}catch{}
+function save(){
+ let text='Прогресс сохраняется в этом браузере.';
+ try{localStorage.setItem(storageKey,JSON.stringify(st))}catch{text='Сохранение отключено. Прогресс виден до закрытия или обновления страницы.'}
+ $('saving').innerHTML=icon('saved',15)+text;
+}
+const row=i=>st.rows[i]||{};
+const done=i=>Boolean(row(i).done);
+const pending=i=>!done(i)||row(i).redo;
+const repeat=i=>Boolean(row(i).review&&done(i));
+const stageOf=i=>bank[i].g;
+function focusWork(){
+ work.focus({preventScroll:true});
+ if(work.getBoundingClientRect().top<0||work.getBoundingClientRect().top>225)work.scrollIntoView({block:'start'});
+}
+function go(i){
+ st.i=i;st.summary=false;draw();focusWork();
+}
+function report(){st.summary=true;draw();focusWork()}
+function redo(i){
+ const old=row(i);
+ st.rows[i]={done:old.done,first:old.first,recognizedFirst:old.recognizedFirst,redo:true,review:old.review};
+ go(i);
+}
+function showPlan(){
+ const n=ids.filter(done).length,weak=ids.filter(repeat);
+ $('tiny').textContent=n+'/'+bank.length;
+ plan.innerHTML='<div class="between"><h3>План занятия</h3><strong>'+n+' из '+bank.length+'</strong></div><div class="progress"><div style="width:'+n/bank.length*100+'%"></div></div>'+
+ groups.map((g,i)=>{
+   const count=groupIds(i).filter(done).length,cur=!st.summary&&stageOf(st.i)===i;
+   return '<button class="stage '+(cur?'current ':'')+(count===20?'finished':'')+'" data-stage="'+i+'" '+(cur?'aria-current="step"':'')+'><span class="mark">'+icon(count===20?'check':g.icon)+'</span><span>'+g.title+'</span><span>'+count+'/20</span></button>';
+ }).join('')+
+ (weak.length?btn('repeat',icon('retry',17)+'Повторить трудные · '+weak.length,'outline extra'):'')+
+ (n?btn('results','Мои результаты','soft extra'):'');
+ plan.querySelectorAll('[data-stage]').forEach(button=>button.onclick=()=>{
+  const set=groupIds(+button.dataset.stage);
+  go(set.includes(st.i)&&!st.summary?st.i:set.find(pending)??set[0]);
+ });
+ on('repeat',()=>redo(weak[0]));
+ on('results',report);
+}
+function mapGroup(t){
+ const set=groupIds(t.g);
+ pop(groups[t.g].title,'<div class="map">'+set.map(i=>'<button aria-label="Пример '+(bank[i].j+1)+(repeat(i)?', повторить':done(i)?', решено':'')+'" data-goto="'+i+'" class="index '+(repeat(i)?'weak':done(i)?'solved':'')+(t.i===i?' here':'')+'">'+(bank[i].j+1)+'</button>').join('')+'</div><div class="legend">Зелёным отмечены решённые примеры, жёлтым — задания для повторения.</div>');
+ modal.querySelectorAll('[data-goto]').forEach(el=>el.onclick=()=>{modal.close();go(+el.dataset.goto)});
+}
+function header(t,r){
+ return '<div class="between bar2"><div class="step">'+(r.redo?'Повторение':groups[t.g].title)+'</div><button id="jump" class="stepCounter" title="Выбрать пример" aria-label="Выбрать пример. Сейчас '+(t.j+1)+' из 20">'+(t.j+1)+' из 20 <span>⌄</span></button></div>';
+}
+function typeButtons(t){
+ const keys=t.g>=4?['S','D','N']:['S','D'];
+ return '<div class="typeOptions">'+keys.map((k,j)=>'<button class="typeChoice" data-kind="'+k+'"><span class="choiceLetter">'+['А','Б','В'][j]+'</span><span>'+labels[k]+'</span></button>').join('')+'</div>';
+}
+function secondStep(t,r){
+ if(isNumber(t))return '<div class="numberLine math">'+numberLine(t)+'</div><div class="answerBar">'+btn('submit','Проверить','primary')+'</div>';
+ return '<div class="variants '+(t.kind==='N'?'reasons':'')+'">'+choices(t).map(([code,html],i)=>'<button type="button" class="variant" data-answer="'+code+'"><span class="choiceLetter">'+['А','Б','В'][i]+'</span><span class="'+(t.kind==='N'?'':'math')+'">'+html+'</span></button>').join('')+'</div>';
+}
+function draw(){
+ const t=bank[st.i],r=st.rows[st.i]??={};
+ save();showPlan();
+ if(st.summary){showResults();return}
+ const finished=r.done&&!r.redo,second=!!r.identified;
+ const heading=finished?'Готово':second?prompt2(t):prompt1(t);
+ work.innerHTML=header(t,r)+
+  (t.g===5&&!finished&&!second?'<div class="testTip">Для зачёта с первой попытки реши без подсказок, справки и разбора.</div>':'')+
+  (finished?'<div class="status" role="status">'+icon('check',21)+'Верно! '+labels[t.kind]+'</div>':
+   '<h2>'+heading+'</h2>')+
+  '<div class="formula problem '+(t.a.length+t.b.length>7?'small':'')+'">'+equation(source(t))+
+  (finished&&t.kind!=='N'?equation('= '+atom(right(t))):'')+'</div>'+
+  (finished?completed(t,r):'<div class="promptLine">'+(second?'<div class="correctChoice">'+icon('check',18)+labels[t.kind]+'</div><span>Шаг 2 из 2</span>':'<span>Шаг 1 из 2</span><span>Выбери название</span>')+'</div>'+
+   (second?secondStep(t,r):typeButtons(t))+
+   '<div aria-live="polite" id="feedback"></div><div class="workActions">'+btn('hint',icon('bulb')+'Подсказка')+btn('show','Разбор','link')+'</div><div id="explanation" hidden></div>');
+ on('jump',()=>mapGroup(t));
+ if(finished){bindCompleted(t,r);return}
+ if(!second){
+  work.querySelectorAll('[data-kind]').forEach(el=>el.onclick=()=>{
+    const k=el.dataset.kind;
+    if(t.kind===k){
+     r.recognizedFirst??=true;r.identified=true;draw();focusWork();return;
+    }
+    missed(r);mark(el);feedback('Проверь свой выбор.',firstTip(t,k));
+  });
+ }else if(isNumber(t)){
+   const el=$('number');
+   el.value=r.value||'';
+   el.oninput=()=>{r.value=el.value;el.classList.remove('bad');el.removeAttribute('aria-invalid');$('feedback').innerHTML='';save()};
+   el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('submit').click()}};
+   on('submit',()=>{
+     const val=el.value.trim().replace('.',',').replace(/^,/, '0,');
+     if(!val){el.focus();feedback('Поле пока пустое.','Впиши число вместо вопросительного знака.','help');return}
+     const normalized=val.replace(/^0+(?=\d)/,'').replace(/(,\d*?[1-9])0+$/,'$1').replace(/,0+$/,'');
+     if(/^\d+(,\d+)?$/.test(val)&&normalized===numeric(t).answer){succeed(r);return}
+     missed(r);el.classList.add('bad');el.setAttribute('aria-invalid','true');el.select();
+     const reason=/^[−-]/.test(val)?'Знаки уже стоят вне поля. Впиши только положительное число.':
+       !/^\d+(,\d+)?$/.test(val)?'Нужен только числовой коэффициент. Буквы и степени, если они есть, уже записаны.':numberTip(t,normalized);
+     feedback('Проверь коэффициент.',reason);
+   });
+ }else{
+  work.querySelectorAll('[data-answer]').forEach(el=>el.onclick=()=>{
+    const code=el.dataset.answer;
+    if(code==='ok'){succeed(r);return}
+    missed(r);mark(el);feedback(t.kind==='N'?'Сравни скобки ещё раз.':'Формулу ты выбрал верно.',secondTip(t,code));
+  });
+ }
+ on('hint',()=>{
+   missed(r);
+   feedback('Подсказка',second?secondTip(t,isNumber(t)?$('number').value.trim().replace('.',','):''):firstTip(t),'help');
+ });
+ on('show',()=>{
+    const box=$('explanation');
+    if(!box.hidden){box.hidden=true;$('show').textContent='Разбор';return}
+    missed(r);box.hidden=false;$('show').textContent='Скрыть разбор';
+    box.innerHTML='<div class="help"><b>'+labels[t.kind]+'</b>'+proof(t)+'</div>';
+    box.scrollIntoView({block:'nearest'});
+ });
+}
+function mark(el){
+ work.querySelectorAll('.wrong').forEach(x=>x.classList.remove('wrong'));
+ el.classList.add('wrong');
+}
+function feedback(title,body,style='alert'){
+ $('feedback').innerHTML='<div class="'+style+' feedback"><b>'+title+'</b>'+body+'</div>';
+ $('feedback').scrollIntoView({block:'nearest'});
+}
+function missed(r){
+ if(!r.identified)r.recognizedFirst??=false;
+ r.first??=false;r.helped=true;save();
+}
+function succeed(r){
+ r.first??=true;r.done=true;r.review=!!r.helped;r.wasRedo=!!r.redo;r.redo=false;
+ draw();focusWork();
+}
+function nextInGroup(t){
+ const list=groupIds(t.g);
+ return list.slice(t.j+1).concat(list.slice(0,t.j)).find(pending);
+}
+function completed(t,r){
+ const next=nextInGroup(t),compare=t.g<2&&bank.some(u=>u.g===t.g&&u.a===t.a&&u.b===t.b&&u.kind!==t.kind&&done(u.i));
+ const groupScore=groupIds(t.g).filter(i=>row(i).first).length;
+ const cta=r.wasRedo?(ids.some(i=>i!==st.i&&repeat(i))?'Следующий повтор':'Мои результаты'):
+  next==null?(t.g===5?'Мои результаты':'Дальше'):next===t.i+1?'Следующий пример':'К нерешённым';
+ return '<div class="pass feedback">'+why(t)+(r.review?'<div class="smallStatus">Сохранили для повторения без помощи.</div>':'')+'</div>'+
+  (compare?pairView(t):'')+
+  (!r.wasRedo&&next==null?'<div class="stageEnd">Раздел пройден. Сразу без помощи — '+groupScore+' из 20.</div>':
+   !r.wasRedo&&t.j===9&&groupIds(t.g).slice(0,10).every(done)?'<div class="stageEnd">Первые 10 примеров готовы. Можно сделать перерыв.</div>':'')+
+  '<div class="workActions completed">'+btn('next',cta+icon('next'),'primary')+btn('again','Ещё раз','outline')+'</div>'+
+  '<div class="workActions">'+btn('proofHere','Показать разбор','link')+'</div><div id="reason" hidden></div>';
+}
+function bindCompleted(t,r){
+ on('again',()=>redo(t.i));
+ on('proofHere',()=>{
+  const el=$('reason');el.hidden=!el.hidden;
+  $('proofHere').textContent=el.hidden?'Показать разбор':'Скрыть разбор';
+  if(!el.hidden){el.innerHTML='<div class="help">'+proof(t)+'</div>';el.scrollIntoView({block:'nearest'})}
+ });
+ on('next',()=>{
+   if(r.wasRedo){
+    const i=ids.find(i=>i!==t.i&&repeat(i));
+    if(i==null)report();else redo(i);
+    return;
+   }
+   const next=nextInGroup(t);
+   if(next!=null){go(next);return}
+   if(t.g===5){report();return}
+   const n=ids.find(i=>i>t.i&&pending(i))??ids.find(pending);
+   if(n==null)report();else go(n);
+ });
+}
+function showResults(){
+ const solved=ids.filter(done),review=solved.filter(repeat),total=solved.length;
+ const score=solved.filter(i=>row(i).first).length,correct=solved.filter(i=>row(i).recognizedFirst).length;
+ const todo=ids.find(pending);
+ const byType=['S','D','N'].map(k=>{
+  const set=solved.filter(i=>bank[i].kind===k);
+  return set.length?'<div class="between">'+labels[k]+'<b>'+set.filter(i=>row(i).recognizedFirst).length+' из '+set.length+'</b></div>':'';
+ }).join('');
+ work.innerHTML='<div class="step">Мои результаты</div><h2>Решено '+total+' из 120</h2>'+
+ '<p>Сколько раз удалось сразу распознать формулу</p><div class="stats">'+byType+
+ '<div class="between"><strong>Всего</strong><strong>'+correct+' из '+total+'</strong></div></div>'+
+ '<p>Оба шага с первой попытки без помощи <b>'+score+' из '+total+'</b>.</p>'+
+ (groupIds(5).some(done)?'<p>Самостоятельная без помощи <b>'+groupIds(5).filter(i=>row(i).first).length+' из 20</b>.</p>':'')+
+ '<p class="legend">Повторение сохраняет результат первой попытки. Если решишь сам, пример уйдёт из списка трудных.</p>'+
+ (review.length?'<h3>Повторить без помощи</h3><div class="list">'+groups.map((g,gi)=>{
+  const list=groupIds(gi).filter(repeat);
+  return list.length?'<div style="width:100%">'+g.title+'</div>'+list.map(i=>'<button data-retry="'+i+'" class="index weak">'+(bank[i].j+1)+'</button>').join(''):'';
+ }).join('')+'</div>':'')+
+ '<div class="workActions completed">'+(todo!=null?btn('resume','Продолжить','primary'):'')+
+ (review.length?btn('reviewAll','Повторить трудные','outline'):'')+btn('reset','Начать заново','link')+'</div>';
+ work.querySelectorAll('[data-retry]').forEach(x=>x.onclick=()=>redo(+x.dataset.retry));
+ on('resume',()=>go(todo));on('reviewAll',()=>redo(review[0]));
+ on('reset',()=>{
+   pop('Начать заново?','<p>Будут удалены результаты только этого тренажёра в данном браузере.</p><div class="workActions">'+btn('cancel','Отмена')+btn('clear','Начать заново','primary')+'</div>');
+   on('cancel',()=>modal.close());on('clear',()=>{modal.close();st=empty();go(0)});
+ });
+}
+on('goPlan',()=>{plan.focus({preventScroll:true});plan.scrollIntoView({block:'start'})});
+on('rule',()=>{
+ if(!st.summary&&stageOf(st.i)===5&&pending(st.i))missed(row(st.i));
+ pop('Две формулы','<div class="reference"><b>Квадрат разности</b>'+
+ equation(atom('(<i>a</i> − <i>b</i>)²')+' = '+atom('<i>a</i>² <span class="pairAdd">− 2<i>ab</i></span> + <i>b</i>²'))+
+ '<p>Одинаковые скобки. Два произведения со знаком «−» складываются.</p><b>Разность квадратов</b>'+
+ equation(atom('(<i>a</i> − <i>b</i>)(<i>a</i> + <i>b</i>)')+' = '+atom('<i>a</i>² − <i>b</i>²'))+
+ '<p>Одни и те же одночлены, но знаки разные. Начинай с того, что стоит до минуса в разности.</p></div>'+
+ btn('visual','Куда делись два произведения?','soft extra')+
+ '<div id="detail" hidden></div>'+btn('return','К заданию','primary'));
+ on('visual',()=>{
+  $('visual').hidden=true;$('detail').hidden=false;
+  $('detail').innerHTML='<div class="derivation">'+equation('(<i>a</i> − <i>b</i>)(<i>a</i> − <i>b</i>)')+
+   equation('= <i>a</i>² <span class="pairAdd">− <i>ab</i> − <i>ab</i></span> + <i>b</i>²')+
+   '<p class="legend">Вместе получаем −2<i>ab</i>.</p>'+equation('(<i>a</i> − <i>b</i>)(<i>a</i> + <i>b</i>)')+
+   equation('= <i>a</i>² <span class="pairCancel">+ <i>ab</i> − <i>ab</i></span> − <i>b</i>²')+
+   '<p class="legend">Противоположные слагаемые дают ноль.</p></div>';
+  $('detail').scrollIntoView({block:'nearest'});
+ });
+ on('return',()=>modal.close());
+});
+draw();
+</script>
+</body>
+</html>
