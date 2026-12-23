@@ -112,7 +112,7 @@
   const one = (selector,root=document) => root.querySelector(selector);
   const all = (selector,root=document) => Array.from(root.querySelectorAll(selector));
   const id = document.body.dataset.course;
-  const checkFullEntry=id==='mistakes';
+  const checkFullEntry=!id || id==='mistakes';
   const prefix = 'mathExam.sovietBooks.v1.';
   const notice = one('#storage');
   const memory = new Map();
@@ -358,7 +358,21 @@
     shelf();
     lookup();
     showWeek(false);
-    window.addEventListener('hashchange',()=>showWeek(true));
+    window.addEventListener('hashchange',()=>{
+      if(picture?.open){
+        // Closing the dialog restores its opener, often in a different week.
+        picture.close();
+        const target=document.getElementById(location.hash.slice(1)) || one('main');
+        if(target && !target.matches('.week,.week-plan')){
+          if(target.tabIndex<0 && !target.hasAttribute('tabindex')){
+            target.tabIndex=-1;
+            target.addEventListener('blur',()=>target.removeAttribute('tabindex'),{once:true});
+          }
+          target.focus({preventScroll:true});
+        }
+      }
+      showWeek(true);
+    });
     one('#weeks')?.addEventListener('click',event=>{
       const summary=event.target.closest('.week>summary,.week-plan>summary');
       if(summary){
