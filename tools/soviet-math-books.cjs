@@ -445,7 +445,7 @@ ${data[id].filter(l=>labs[id+'/'+l.id]).map(l=>`<a href="${id}/#${l.id}">${escap
 </div>`).join('\n')}</div></section>
 <section class="info" id="offline"><h2>Для печати и занятий без интернета</h2>
 <p>Скачай одну из тетрадей или весь комплект из десяти курсов и семнадцати PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
-<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=11" download>Скачать комплект · ZIP</a></div>
+<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=12" download>Скачать комплект · ZIP</a></div>
 <div class="resources"><a href="/downloads/soviet-math/MathExam-journal-252.pdf">Журнал по десяти книгам · 252 урока и 42 проверочные работы · PDF, 44 с.</a></div>
 <p class="meta">Выбери книгу на первом листе. Нажми на название урока, чтобы открыть его на сайте. Отметки можно вести на бумаге или в своей копии PDF. Результаты с сайта в журнал не переносятся.</p>
 <div class="resources"><a href="${weeklyBook}">К Сканави за шесть недель · первая ступень · PDF</a>
