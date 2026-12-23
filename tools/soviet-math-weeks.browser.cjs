@@ -234,6 +234,11 @@ async function study(browser){
         assert.equal(await article.locator('.task.solved').count(),3);
         await navigate(p,article.locator('.resources a[href="../#'+id+'"]'),base+'#'+id);
         await box.locator('input').waitFor();
+        if(!i || i===5){
+          await week.locator(':scope > summary:focus').waitFor();
+          await p.keyboard.press('Tab');
+          assert(await week.locator('[data-reading]').first().evaluate(el=>el===document.activeElement));
+        }
         assert.equal(await box.locator('input').inputValue(),w.a);
         assert(await link.locator('strong').isVisible());
         assert.equal(await group.locator('.plan-count').innerText(),'Уроки '+(2*i+j+1)+'/12 · Задачи '+i+'/6');
@@ -263,6 +268,43 @@ async function study(browser){
   await p.reload();
   assert.equal(await p.locator('.week .task.independent').count(),36);
   assert.equal(await p.locator('.week-pair strong:not([hidden])').count(),72);
+  await c.close();
+}
+// Emulate the system palette, not just the site's preferred color scheme.
+// Only the illustrations should use their own palette inside the high-contrast UI.
+async function accessibleWeeks(browser){
+  const c=await profile(browser,901),p=await c.newPage();
+  await visit(p,base+'#week-sections-4');
+  const week=p.locator('#week-sections-4'),zoom=week.locator('.week-zoom');
+  const diagram=p.locator('.week-picture');
+  for(const colorScheme of ['dark','light']){
+    await p.emulateMedia({forcedColors:'active',colorScheme});
+    assert(await p.evaluate(()=>matchMedia('(forced-colors: active)').matches));
+    await zoom.press('Enter');
+    await diagram.locator('svg').waitFor();
+    const opaque=await p.locator('#weeks svg').evaluateAll(images=>images.filter(image=>{
+      const css=getComputedStyle(image);
+      return css.forcedColorAdjust==='none' && css.backgroundColor==='rgb(255, 255, 255)' &&
+        (css.filter.includes('invert(1)')===matchMedia('(prefers-color-scheme: dark)').matches);
+    }).length);
+    assert.equal(opaque,37,'Independent background for all 36 figures and the enlarged copy');
+    assert.equal(await diagram.locator('button').evaluate(el=>getComputedStyle(el).forcedColorAdjust),'auto');
+    await p.keyboard.press('Escape');
+    await diagram.waitFor({state:'hidden'});
+    assert(await zoom.evaluate(btn=>btn===document.activeElement));
+  }
+  await p.emulateMedia({forcedColors:'none',colorScheme:'light'});
+  assert.equal(await week.locator('svg').evaluate(el=>getComputedStyle(el).filter),'none');
+  await p.addStyleTag({content:`
+    html{font-size:32px!important}body{font-size:34px!important}
+    *{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}
+    p{margin-bottom:2em!important}`});
+  for(const width of [901,960,1280]){
+    await p.setViewportSize({width,height:820});
+    assert(await p.locator('.plan-title').evaluateAll(titles=>titles.every(title=>
+      title.clientWidth>=title.parentElement.clientWidth*.4)), 'Plan headings have room at '+width);
+    await inspectLayout(week);
+  }
   await c.close();
 }
 async function fallback(browser){
@@ -304,6 +346,7 @@ async function fallback(browser){
   const browser=await engines[engine].launch(engine==='chromium'?
     {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined}:{executablePath:engines[engine].executablePath()});
   try{
+    if(engine==='chromium')await accessibleWeeks(browser);
     await review(browser);
     await study(browser);
     await fallback(browser);
