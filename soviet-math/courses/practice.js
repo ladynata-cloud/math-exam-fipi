@@ -751,7 +751,7 @@
       if(!canEdit())return;
       // Wait for the response and retry button to take their final positions.
       // On short screens keep the focused field available for corrections.
-      if(!id)queueMicrotask(()=>{
+      if(!id || id==='mistakes')queueMicrotask(()=>{
         const nearest={block:'nearest',inline:'nearest'};
         result.scrollIntoView(nearest);
         if(document.activeElement===input)input.scrollIntoView(nearest);
