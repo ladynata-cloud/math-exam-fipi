@@ -433,8 +433,10 @@ ${weeklySection()}
 ${data[id].filter(l=>labs[id+'/'+l.id]).map(l=>`<a href="${id}/#${l.id}">${escape(labs[id+'/'+l.id].title)}</a>`).join('\n')}
 </div>`).join('\n')}</div></section>
 <section class="info" id="offline"><h2>Для печати и занятий без интернета</h2>
-<p>Скачай одну из тетрадей или весь комплект из десяти курсов и пятнадцати PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
-<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=7" download>Скачать комплект · ZIP</a></div>
+<p>Скачай одну из тетрадей или весь комплект из десяти курсов и шестнадцати PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
+<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=8" download>Скачать комплект · ZIP</a></div>
+<div class="resources"><a href="/downloads/soviet-math/MathExam-journal-252.pdf">Журнал по десяти книгам · 252 урока и 42 проверочные работы · PDF, 44 с.</a></div>
+<p class="meta">Выбери книгу на первом листе. Нажми на название урока, чтобы открыть его на сайте. Отметки можно вести на бумаге или в своей копии PDF. Результаты с сайта в журнал не переносятся.</p>
 <div class="resources"><a href="${weeklyBook}">К Сканави за шесть недель · тетрадь для трёх планов · PDF</a></div>
 <h3>Пчёлко и Поляк, Никитин, Колмогоров и соавторы</h3>
 <div class="resources"><a href="/downloads/soviet-math/MathExam-54-uroka.pdf">Книга занятий и решений · PDF</a>
