@@ -2,21 +2,70 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
+const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
+
+// Exercise the actual single-file export with the same steps as the public route.
+async function checkDownload(page,url){
+ await page.goto(url);
+ assert.equal(await page.evaluate(()=>document.characterSet),'UTF-8');
+ const entry=require('../downloads/trainers-manifest.json').trainers.find(t=>t.slug==='ege-baza-practice');
+ const assets=await page.locator('[data-inline-source]').evaluateAll(nodes=>
+   nodes.map(node=>[node.dataset.inlineSource,node.textContent]));
+ assert.deepEqual(assets.map(([name])=>name),entry.inlineAssets);
+ for(const [name,content] of assets){
+  const expected=fs.readFileSync(path.join(__dirname,'..',name),'utf8')
+   .replace(/\r\n/g,'\n').replace(/[ \t]+$/gm,'').replace(/<\/(script|style)/gi,'<\\/$1');
+  assert(content==='\n'+expected+'\n','Stale offline asset: '+name);
+ }
+ assert.equal(await page.locator('#cards .card').count(),21);
+ assert.equal(await page.locator('#cards a[href^="#lesson="]').count(),113);
+ assert.equal(await page.locator('script[src],link[rel=stylesheet]').count(),0);
+ const external=page.locator('a[href*="/ege-baza/reference/index.html"]').first();
+ assert.equal(await external.getAttribute('target'),'_blank');
+ assert(await external.evaluate(a=>a.hasAttribute('data-online')&&a.relList.contains('noopener')));
+ await page.locator('.course-catalog').click();
+ await page.waitForURL(url+'#map');
+ await page.locator('#search').fill('упаков');
+ await page.locator('.course-catalog').click();
+ assert.equal(await page.locator('#cards .card').count(),21);
+ await page.goto(url+'#lesson=practice-percent-chain');
+ await page.locator('#answer').fill('7/');
+ const back=page.locator('.journey-lesson-nav a').first();
+ assert.equal(await back.getAttribute('href'),'#task?pos=15');
+ await back.click();
+ const topic=page.locator('#cards .card').nth(14);
+ await topic.locator('details[open]').waitFor();
+ await page.reload();
+ await topic.locator('a[href="#lesson=practice-percent-chain"]').click();
+ assert.equal(await page.locator('#answer').inputValue(),'7/');
+ await page.goto(url+'#report');
+ await page.locator('#import').waitFor();
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'backup controls fit');
+ await page.locator('.course-catalog').click();
+ await page.waitForURL(url+'#map');
+}
 
 (async () => {
  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
  try {
-  const page=await browser.newPage({viewport:{width:320,height:850},reducedMotion:'reduce'});
+  const offline=process.argv.includes('--offline');
+  const page=await browser.newPage({offline,viewport:{width:320,height:850},reducedMotion:'reduce'});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const project=path.resolve(__dirname,'..');
-  await page.route('**/*',route=>{
+  const url=offline ? pathToFileURL(path.join(project,'downloads/trainers/ege-baza-practice/ege-baza-practice.html')).href
+    : 'https://course.test/ege-baza/path/index.html';
+  if(offline){
+   page.on('request',req=>{if(/^(https?|wss?):/.test(req.url()))errors.push(req.url());});
+   page.on('requestfailed',req=>errors.push(req.url()));
+   page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text());});
+   await checkDownload(page,url);
+  }else await page.route('**/*',route=>{
    const url=new URL(route.request().url()),file=path.resolve(project,'.'+url.pathname);
    if(url.host!=='course.test'||!file.startsWith(project+path.sep)||!fs.statSync(file,{throwIfNoEntry:false})?.isFile())return route.abort();
    return route.fulfill({path:file});
   });
-  const url='https://course.test/ege-baza/path/index.html';
   await page.goto(url+'#lesson=practice-percent-chain');
   await page.locator('#answer').fill('7/');
   await page.locator('#taskHelp>summary').click();
@@ -122,6 +171,6 @@ const {chromium} = require('playwright');
   assert.equal(result.strategies,113);
   assert.deepEqual(result.overflow,[]);
   assert.deepEqual(errors,[]);
-  console.log('BAZA_PRACTICE_FIRST_OK',result);
+  console.log(offline?'BAZA_OFFLINE_PRACTICE_OK':'BAZA_PRACTICE_FIRST_OK',result);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
