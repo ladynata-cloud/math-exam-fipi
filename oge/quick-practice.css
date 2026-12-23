@@ -179,3 +179,8 @@
   .oge-entry-grid .qp-card h3 + p {min-height:46px}
   .oge-entry-grid .qp-card .oge-skill-example {display:flex;align-items:center;min-height:84px;gap:6px;flex-wrap:wrap;box-sizing:border-box}
 }
+.qp-modes .qp-note {flex-basis:100%}
+@media(max-width:460px){
+  .qp-modes {gap:4px}
+  .qp-modes .qp-mode {font-size:14px;padding-inline:6px;flex:1 1 auto;white-space:nowrap}
+}

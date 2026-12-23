@@ -375,14 +375,31 @@
   }
   function nextSeed(){state.seedCounter=(state.seedCounter+71)%1000;return state.seedCounter;}
   function seenTasks(){return Object.keys(progress).concat(Object.keys(state.taskStates));}
-  function rememberContext(){
-    state.backStack.push({topic:state.topic,mode:state.mode,activeRun:state.activeRun,map:state.map,skill:state.skill});
+  function rememberContext(saveCurrentRun){
+    var context={topic:state.topic,mode:state.mode,activeRun:state.activeRun,map:state.map,skill:state.skill};
+    // A single-family URL is reused for each new seed. Retain its previous
+    // reference when that same URL will be replaced by a practice example.
+    if(saveCurrentRun&&run())context.savedRun=run();
+    state.backStack.push(context);
     if(state.backStack.length>8)state.backStack.shift();
   }
   function returnContext(){
     var previous=state.backStack.pop();
     if(previous){
       state.topic=previous.topic;state.mode=previous.mode;state.map=previous.map;state.skill=previous.skill;
+      if(previous.savedRun&&previous.activeRun===previous.savedRun.routeId&&previous.savedRun.topicId===previous.topic&&
+        routeEntry(previous.activeRun)?.kind==="family"){
+        try{
+          var saved=series.materialize(previous.savedRun);
+          if(saved.length===1&&saved[0].familyId===previous.activeRun.slice(7)&&previous.savedRun.cursor===0){
+            // The URL is shared. Retain just the new seed's reference, not a
+            // second copy of its answer or a chain of nested histories.
+            if(state.activeRun===previous.activeRun&&run().fresh&&run().cursor===0)
+              previous.savedRun.resumeRef=run().refs[0];
+            state.runs[previous.activeRun]=previous.savedRun;
+          }
+        }catch(_){}
+      }
       state.activeRun=previous.activeRun&&state.runs[previous.activeRun]?previous.activeRun:null;
     }else{state.activeRun=null;state.mode="quick";state.map=false;}
     state.feedback=null;
@@ -393,12 +410,42 @@
     if(state.activeRun!==id)rememberContext();
     state.activeRun=id;state.topic=run().topicId;state.map=false;state.skill=null;state.seriesPicker=false;
   }
-  function openTask(id){
+  function cleanDraft(id){
+    var draft=state.taskStates[id],entry=progress[id];
+    return !!draft&&!draft.helpUsed&&!draft.successFingerprint&&!entry?.guided&&!entry?.successful;
+  }
+  function pendingPractice(key,source){
+    var saved=state.runs[key];
+    return !!source&&!!saved&&saved.followUpFor===source&&saved.cursor===0&&saved.fresh&&
+      saved.refs.length===1&&cleanDraft(saved.refs[0].taskId);
+  }
+  function resumedVariant(t){
+    var ref=run()?.resumeRef;
+    if(!ref||!t?.familyId||ref.familyId!==t.familyId||!Number.isInteger(ref.seed)||!cleanDraft(ref.taskId))return null;
+    var restored=series.single(ref.familyId,ref.seed,[]);
+    return restored.refs[0].taskId===ref.taskId?restored:null;
+  }
+  function openTask(id,origin){
     if(!owns(series.taskIndex,id))return;
     var key="task:"+id;
-    if(state.activeRun!==key)rememberContext();
-    state.runs[key]=series.singleTask(id,seenTasks());
+    if(state.activeRun!==key&&!(origin&&run()?.followUpFor===origin))rememberContext();
+    // A pupil may return to the condition before attempting the new
+    // example. The unfinished attempt keeps both its draft and eligibility.
+    if(!pendingPractice(key,origin))state.runs[key]=series.singleTask(id,seenTasks());
     state.activeRun=key;state.topic=run().topicId;state.map=false;state.skill=null;state.seriesPicker=false;
+  }
+  function similarPractice(t){
+    var source=t.sourceId||t.id,ids=(window.OGE_SIMILAR||{})[source];
+    if(!ids)return null;
+    var resume=ids.find(function(key){return key!==t.id&&pendingPractice("task:"+key,source);});
+    var id=resume||ids.find(function(key){return key!==t.id&&!owns(progress,key)&&!owns(state.taskStates,key);});
+    return {source:source,next:id&&series.taskIndex[id],resume:!!resume};
+  }
+  function similarButton(similar,label){
+    if(!similar.next)return '<span class="status-note">Все похожие примеры уже открывались.</span>';
+    if(similar.resume)label="Продолжить похожий пример";
+    return '<button type="button" class="cursor-interaction" data-action="open-task" data-task="'+esc(similar.next.id)+
+      '" data-follow-up="'+esc(similar.source)+'">'+label+'</button>';
   }
   function variantFamily(t){
     if(!t)return null;
@@ -424,37 +471,54 @@
     if(familyId==="func-substitution"){
       return function(t){return t.prompt!==fixed["n11-q2"].prompt;};
     }
+    var repeat=current&&current.familyId===familyId;
+    // A second attempt after help should ask for the same operation.
+    // Mixed sets and links to a whole family keep their original range.
+    if(repeat&&(familyId==="arith-signed-plain"||familyId==="arith-division-plain"||familyId==="eq-brackets"||familyId==="eq-quadratic-roots")){
+      return function(t){
+        if(current.variant)return t.variant===current.variant;
+        return t.verification.kind===current.verification.kind&&t.verification.request===current.verification.request;
+      };
+    }
     if(familyId==="arith-decimal-plain"){
       return function(t){
-        return (origin!=="n6-q-decimal"||t.variant==="decimal-divide")&&formula(t)!==formula(fixed["n6-q-decimal"]);
+        return (!repeat||t.variant===current.variant)&&
+          (origin!=="n6-q-decimal"||(t.variant==="decimal-divide"&&t.answer!==fixed[origin].answer))&&formula(t)!==formula(fixed["n6-q-decimal"]);
       };
     }
     if(familyId==="arith-fraction-plain"){
       return function(t){
-        return (origin!=="n6-q-subtract"||(t.variant==="subtract-different-denominators"&&t.answer>0))&&
+        return (!repeat||t.variant===current.variant)&&
+          (origin!=="n6-q-subtract"||(t.variant==="subtract-different-denominators"&&t.answer>0&&t.answer!==fixed[origin].answer))&&
           formula(t)!==formula(fixed["n6-q-subtract"]);
       };
     }
     if(familyId==="eq-linear-balance"){
       return function(t){
         if(formula(t)===formula(fixed["n9-q-linear"])||formula(t)===formula(fixed["n9-q-fraction"]))return false;
-        if(origin==="n9-q-linear")return t.verification.kind==="linear-equation"&&t.verification.rightA!==0;
-        if(origin==="n9-q-fraction")return t.verification.kind==="constant-denominator-linear";
+        if(origin==="n9-q-linear")return t.verification.kind==="linear-equation"&&t.verification.rightA!==0&&t.answer!==fixed[origin].answer;
+        if(origin==="n9-q-fraction")return t.verification.kind==="constant-denominator-linear"&&!Number.isInteger(t.answer)&&t.answer!==fixed[origin].answer;
+        if(repeat)return t.verification.kind===current.verification.kind&&!!t.verification.rightA===!!current.verification.rightA;
         return true;
       };
     }
     return null;
   }
-  function singleExample(familyId,seed,seen,accept){
-    if(!accept)return series.single(familyId,seed,seen);
-    var excluded=new Set(seen),firstMatch;
-    // Keep an eligible fallback even when every example has already been seen.
+  function singleExample(familyId,seed,seen,accept,previousAnswer){
+    if(!accept&&!Number.isFinite(previousAnswer))return series.single(familyId,seed,seen);
+    var excluded=new Set(seen),firstMatch,sameAnswer;
+    // Prefer a different answer so copying the preceding result won't work.
+    // Some cases, e.g. subtracting equal fractions, must always give zero.
     for(var i=0;i<series.maxSeeds;i++){
       var t=series.task(familyId,seed+i);
-      if(!accept(t))continue;
-      if(!excluded.has(t.id))return series.single(familyId,t.variantSeed,[]);
+      if(accept&&!accept(t))continue;
+      if(!excluded.has(t.id)){
+        if(!close(t.answer,previousAnswer))return series.single(familyId,t.variantSeed,[]);
+        if(!sameAnswer)sameAnswer=t;
+      }
       if(!firstMatch)firstMatch=t;
     }
+    if(sameAnswer)return series.single(familyId,sameAnswer.variantSeed,[]);
     if(!firstMatch)throw new Error("Missing practice case for "+familyId);
     var repeat=series.single(familyId,firstMatch.variantSeed,[]);
     repeat.fresh=false;
@@ -463,12 +527,27 @@
   function openVariant(familyId,review,sourceId,independent){
     if(!owns(series.familyIndex,familyId))return;
     var current=task(),key="family:"+familyId;
-    if(state.activeRun!==key)rememberContext();
+    if(state.activeRun!==key){
+      rememberContext();
+      if(!review&&pendingPractice(key,sourceId)&&!!state.runs[key].independent===!!independent){
+        state.activeRun=key;state.topic=run().topicId;state.map=false;state.skill=null;state.seriesPicker=false;
+        return;
+      }
+    }else if(current&&sourceId&&!run().followUpFor&&!review){
+      var pending=resumedVariant(current);
+      rememberContext(true);
+      if(pending){
+        if(independent)pending.independent=true;
+        state.runs[key]=pending;state.map=false;state.skill=null;state.seriesPicker=false;
+        return;
+      }
+    }
     // Existing seed 501 is the transfer example y = 2x − 3 at x = −2.
     // Skip it if the learner has already encountered it.
     var seen=seenTasks().concat(current?[current.id]:[]),seed=independent?501:nextSeed();
     var origin=sourceId||(review&&review.anchorTaskId);
-    var next=singleExample(familyId,seed,seen,retryFilter(familyId,origin,current));
+    var previous=sourceId&&current&&current.type==="number"?current:null;
+    var next=singleExample(familyId,seed,seen,retryFilter(familyId,origin,sourceId?current:null),previous?.answer);
     if(independent&&next.fresh)next.independent=true;
     state.runs[key]=next;
     if(review)state.runs[key].reviewContext=Object.assign({},review);
@@ -584,8 +663,14 @@
       var family=variantFamily(first);
       var workshop=top.creative.find(function(q){return q.skillId===first.skillId&&!(progress[q.id]&&progress[q.id].successful);});
       var retry=series.taskIndex["retry-"+first.id];
+      var similar=similarPractice(first);
+      // Keep a pending original one-off retry and its saved work available.
+      // Once used with help, advance to fresh numbers instead of disclosing
+      // the same solution again.
       var choice=family||workshop||retry;
-      if(choice){
+      if(similar&&(similar.resume||!retry||state.taskStates[retry.id]?.helpUsed)){
+        action=similarButton(similar,"Проверить себя на новом примере");
+      }else if(choice){
         var target=family?'data-action="variant" data-family="'+esc(choice.id)+'"':'data-action="open-task" data-task="'+esc(choice.id)+'"';
         var label=family?"Другой пример":workshop?"Мастерская":(progress[choice.id]||state.taskStates[choice.id]?"Повторить пример":"Другой пример");
         action='<button type="button" class="primary cursor-interaction" data-follow-up="'+esc(first.id)+'" '+target+'>'+
@@ -680,13 +765,15 @@
   // (including the slash) for copy/paste and accessible names.
   function overviewMath(t,value){
     var text=esc(value);
-    if(!/^(?:n6-q-(?:subtract|fraction-division)|n7-q-order|n9-q-(?:fraction|rational)|n10-q[24]|n11-q4|n12-q[124]|n20-q-domain|n21-q-(?:movement|work)|n22-q-hole|n23-q-similarity|n25-q-scale)$/.test(t.id))return text;
-    return text.replace(/(\([x² +−0-9]+\)|[0-9]+|ah|AD|DE|[xsv])\/(\([x +−0-9]+\)|[0-9]+|AB|BC|[xsvt])/g,
+    if(!t.step&&!["arith-fraction-plain","eq-linear-balance","eq-rational-solve","bridge-algebraic-fraction","func-inverse-coefficient"].includes(t.familyId)&&
+      !/^(?:n6-q-(?:subtract|fraction-division)|n7-q-order|n9-q-(?:fraction|rational)|n10-q[24]|n11-q4|n12-q[124]|n20-q-domain|n21-q-(?:movement|work)|n22-q-hole|n23-q-similarity|n25-q-scale)$/.test(t.id))return text;
+    return text.replace(/(\([x² +−·0-9]+\)|\d+(?:,\d+)?|ah|AD|DE|[a-zA-Zρ])\/(\([x +−0-9]+\)|\d+(?:,\d+)?|AB|BC|[a-zA-Zρ])/g,
       '<span class="math-ratio"><span>$1</span><span class="ratio-bar">/</span><span>$2</span></span>');
   }
   function stepFor(t){
-    if(!t||t.familyId||!owns(window.OGE_FIRST_STEP,t.id))return null;
-    var row=window.OGE_FIRST_STEP[t.id];
+    if(!t)return null;
+    var row=t.step||(t.familyId?window.OGE_SERIES_HELP?.step(t):window.OGE_FIRST_STEP?.[t.id]);
+    if(!row)return null;
     // Keep positions stable through feedback, reload and keyboard navigation.
     var hash=Array.from(t.id).reduce(function(h,c){return (Math.imul(h,31)+c.charCodeAt(0))>>>0;},0);
     var right=(hash^(hash>>>5))&1;
@@ -704,7 +791,7 @@
     }).join("");
     return '<section class="hint first-step" aria-labelledby="step-question">'+
       (correction?cue:"")+
-      '<p id="step-question">'+overviewMath(t,step.question)+'</p><div class="step-choices">'+buttons+'</div>'+
+      '<p id="step-question">'+overviewMath(t,step.question)+'</p><div class="step-choices'+(step.choices.some(function(c){return c.length>13;})?" long-choices":"")+'">'+buttons+'</div>'+
       '<div class="step-result" role="status" aria-live="polite">'+
       (answered?'<p class="'+(correct?"step-ok":"step-error")+'">'+(correct?"Верно. "+overviewMath(t,step.next):overviewMath(t,step.error))+'</p>':"")+
       '</div>'+(correct?'<button type="button" class="cursor-interaction step-return" data-action="step-return">К ответу ↑</button>':
@@ -741,7 +828,11 @@
         return '<span class="'+(done?"done":passed?"passed":q.id===t.id?"current":"")+'"></span>';
       }).join("")+"</div>";
       var single=current&&current.refs.length===1;
-      content+='</div><span class="stage-count'+(top.assessment==="written-steps"?' written-step-label':'')+'">'+(top.assessment==="written-steps"?"Учебные шаги. Полное решение запиши отдельно.":current&&!single?esc(current.refs[index()].label):ordinary?"":"Можно вернуться к практике в любой момент")+'</span></div>';
+      var similar=similarPractice(t);
+      var linked=current&&current.followUpFor;
+      var confirmed=st.followUpDone&&st.helpUsed;
+      var resumeLabel=family&&(resumedVariant(t)||pendingPractice("family:"+family.id,t.id))?"Продолжить похожий пример":"";
+      content+='</div><span class="stage-count'+(top.assessment==="written-steps"?' written-step-label':'')+'">'+(top.assessment==="written-steps"?"Учебные шаги. Полное решение запиши отдельно.":current&&!single?esc(current.refs[index()].label):linked&&current.fresh?(st.helpUsed?"Новый пример · с помощью":checkedAnswer?"Новый пример":"Попробуй без подсказки"):ordinary?"":"Можно вернуться к практике в любой момент")+'</span></div>';
       if(current&&(!single||!current.fresh))content+='<div class="route-current"><strong>'+esc(current.title)+'</strong><p class="status-note">'+esc(current.goal)+'</p>'+(!current.fresh?'<p class="status-note">Некоторые примеры в этой серии уже встречались. Можно повторить их или выбрать другой навык.</p>':"")+"</div>";
       if(!current&&state.mode==="creative")content+='<details class="creative-picker"><summary>Выбрать мастерскую · '+top.creative.length+'</summary><nav class="creative-menu" aria-label="Выбор мастерской">'+top.creative.map(function(q,i){
         return '<button type="button" class="cursor-interaction" data-action="creative" data-index="'+i+'" aria-pressed="'+(i===index())+'">'+esc(q.title)+'</button>';
@@ -761,10 +852,18 @@
       if(checkedAnswer){
         if(sub)content+=sub.coordinates(st)+'<div class="after-options"><button type="button" class="cursor-interaction" data-action="sub-independent">Новый пример без подсказок</button></div>';
         var last=index()+1>=list().length,nextLabel=current?(last?"Завершить серию":"Следующий шаг"):last?(state.mode==="quick"?"Завершить практику":"К практике"):"Следующее задание";
-        content+='<div class="after"><button type="button" class="primary cursor-interaction" data-action="next">'+nextLabel+'</button><span class="status-note">'+(st.helpUsed?"Получилось с помощью.":"Получилось без подсказки приложения.")+'</span></div>';
-        if(family)content+='<div class="help-links after-options">'+(sub?"":'<button type="button" class="cursor-interaction" data-action="variant" data-family="'+esc(family.id)+'">Другой вариант</button>')+((state.reviews[family.id]||{}).pending?'<span class="status-note">К этой идее уже запланировано возвращение.</span>':'<button type="button" class="cursor-interaction" data-action="queue-review">Вернуться к этой идее позже</button>')+"</div>";
+        var status=st.helpUsed?"Получилось с помощью.":"Получилось без подсказки приложения.";
+        if(confirmed)status+=" На другом примере уже получилось самостоятельно.";
+        if(single&&linked)nextLabel=t.step&&state.backStack.length?
+          (state.indices[top.id]===overview(top).length?"К результатам практики":"К исходному заданию"):"Завершить пример";
+        content+='<div class="after"><button type="button" class="primary cursor-interaction" data-action="next">'+nextLabel+'</button><span class="status-note">'+status+'</span>'+
+          (similar&&!confirmed?similarButton(similar,st.helpUsed?"Проверить себя на новом примере":"Ещё один похожий пример"):"")+'</div>';
+        if(family)content+='<div class="help-links after-options">'+(sub||similar?"":'<button type="button" class="cursor-interaction" data-action="variant" data-family="'+esc(family.id)+'">'+(resumeLabel||(st.helpUsed?"Проверить себя на новом примере":"Другой вариант"))+'</button>')+((state.reviews[family.id]||{}).pending?'<span class="status-note">К этой идее уже запланировано возвращение.</span>':'<button type="button" class="cursor-interaction" data-action="queue-review">Вернуться к этой идее позже</button>')+"</div>";
+      }else if(st.revealed&&similar){
+        content+=confirmed?'<p class="status-note">Похожий пример уже получился самостоятельно. Здесь ещё нужно ответить.</p>':
+          '<div class="help-links">'+similarButton(similar,"Попробовать похожий пример самостоятельно")+'</div>';
       }else if(st.revealed&&family){
-        content+='<div class="help-links"><button type="button" class="cursor-interaction" data-action="variant" data-family="'+esc(family.id)+'">Попробовать другой пример</button></div>';
+        content+='<div class="help-links"><button type="button" class="cursor-interaction" data-action="variant" data-family="'+esc(family.id)+'">'+(resumeLabel||"Попробовать другой пример")+'</button></div>';
       }
       if(current&&t.learningMode==="creative")content+='<div class="optional-step"><span class="status-note">Это исследовательский шаг по желанию.</span><button type="button" class="ghost cursor-interaction" data-action="skip-workshop">Пропустить мастерскую</button></div>';
       if(top.assessment!=="written-steps"&&(t.learningMode||state.mode)!=="creative"&&answerFormat&&practiceResult(t)){
@@ -1688,7 +1787,10 @@
   // difference. An extra selection takes priority over an omitted one.
   function mistakeQuestion(t,s){
     var rows=t.diagnostics||(window.OGE_MISTAKES||{})[t.id];
-    if(!Array.isArray(rows))return "";
+    if(!Array.isArray(rows)){
+      if(t.familyId&&t.type==="choice")return window.OGE_SERIES_HELP?.mistake(t,s.selected[0],evaluate)||"";
+      return "";
+    }
     var row;
     if(t.type==="number"||t.type==="numberline"){
       var value=evaluate(s.answer);
@@ -1762,7 +1864,7 @@
       }
     }
     var linked=run()&&run().followUpFor;
-    if(linked&&owns(state.taskStates,linked)&&run().fresh&&result.ok&&!s.helpUsed)state.taskStates[linked].followUpDone=true;
+    if(linked&&owns(state.taskStates,linked)&&run().fresh&&!alreadySolved&&result.ok&&!s.helpUsed)state.taskStates[linked].followUpDone=true;
     render();
   }
   root.addEventListener("click",function(e){
@@ -1821,13 +1923,16 @@
     if(action==="route"){openRoute(b.dataset.route,b.dataset.fresh==="true");state.feedback=null;render();return;}
     if(action==="open-task"||action==="variant"){
       var origin=b.dataset.followUp;
-      if(action==="variant"&&!run()&&t&&state.mode==="quick"&&b.closest(".task"))origin=t.id;
+      if(action==="variant"&&t&&b.closest(".task")){
+        if((!run()&&state.mode==="quick")||(state.activeRun==="task:"+t.id&&topic().overviewTaskIds.includes(t.id)))origin=t.id;
+        else if(run()&&run().followUpFor)origin=run().followUpFor;
+      }
       if(origin&&action==="open-task"&&b.dataset.task==="retry-"+origin){
         // A completed replay starts with empty controls. Keep the guidance record in progress.
         var priorRun=state.runs["task:"+b.dataset.task];
         if(priorRun&&priorRun.cursor===1)delete state.taskStates[b.dataset.task];
       }
-      if(action==="open-task")openTask(b.dataset.task);else {
+      if(action==="open-task")openTask(b.dataset.task,origin);else {
         var card=origin||(t&&b.closest(".task")?t.id:null);
         openVariant(b.dataset.family,null,card);
       }
@@ -1862,6 +1967,7 @@
     if(action==="creative"||action==="open-creative"){if(run()||action==="open-creative")rememberContext();state.activeRun=null;state.mode="creative";state.creativeIndices[state.topic]=i;}
     if(action==="restart"){state.activeRun=null;state.indices[state.topic]=0;overview(topic()).forEach(function(q){delete state.taskStates[q.id];});}
     if(action==="next"){
+      if(t&&t.step&&run()?.followUpFor&&state.backStack.length){returnContext();render();return;}
       if(!run()&&state.mode==="quick"&&s)s.overviewResult=s.helpUsed?"guided":"independent";
       if(!run()&&state.mode==="creative" && index()+1>=list().length)state.mode="quick";else setIndex(index()+1);
     }

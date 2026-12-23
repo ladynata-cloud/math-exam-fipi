@@ -31,22 +31,25 @@
     modes.setAttribute('role', 'group');
     modes.setAttribute('aria-label', 'Что открыть по номеру задания');
     const full = button('Тренажёр', 'qp-mode');
+    const lesson = button('Мини-урок', 'qp-mode');
     const short = button('По шагам', 'qp-mode');
     const note = make('span', 'qp-note');
     note.setAttribute('aria-live', 'polite');
-    function activate(guided) {
-      full.setAttribute('aria-pressed', String(!guided));
-      short.setAttribute('aria-pressed', String(guided));
+    function activate(mode) {
+      for (const item of [full, lesson, short]) item.setAttribute('aria-pressed', String(item === mode));
       for (const [link, primary, practice] of pairs) {
-        link.setAttribute('href', guided ? practice : primary);
+        const target = mode === lesson ? primary + '?lesson=' + link.dataset.ogeTopic : primary;
+        link.setAttribute('href', mode === short ? practice : target);
       }
-      note.textContent = guided ? 'Выбери номер для занятия из четырёх коротких заданий.' : 'Выбери номер для полной тренировки.';
+      note.textContent = mode === lesson ? 'Один пример вместе, следующий — самостоятельно. Выбери номер.' :
+        mode === short ? 'Выбери номер для занятия из четырёх коротких заданий.' : 'Выбери номер для полной тренировки.';
     }
-    full.onclick = () => activate(false);
-    short.onclick = () => activate(true);
-    modes.append(full, short, note);
+    full.onclick = () => activate(full);
+    lesson.onclick = () => activate(lesson);
+    short.onclick = () => activate(short);
+    modes.append(full, lesson, short, note);
     grid.before(modes);
-    activate(false);
+    activate(full);
   }
 
   // Each second prompt changes the numbers or the order of the letters.

@@ -152,11 +152,14 @@ header.study-head{display:flex;align-items:baseline;justify-content:space-betwee
 .study-desk .task-first-help-body>details{padding:0}
 .study-desk .task-first-help-actions{margin:1rem 0 .5rem}
 .study-desk .task-first-help-actions:empty,.study-desk .task-first-help-actions:not(:has(>:not([hidden]))){display:none}
-.study-desk #methodOpening{margin:0 0 1rem}
-.study-desk .desk-options{display:flex;flex-wrap:wrap;gap:8px;margin-top:.7rem}
-.study-desk .desk-options button{font-size:1rem;text-align:left}
+/* Optional method practice. The two choices have equal prominence. */
+.study-desk #methodOpening{margin:0 0 .9rem;line-height:1.45;font-weight:600;text-wrap:pretty}
+.study-desk .desk-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:8px;margin-top:.65rem}
+.study-desk .desk-options button{padding:10px 12px;line-height:1.35;font-size:1rem;font-weight:500;text-align:left;text-wrap:pretty}
 .study-desk .desk-options button[aria-pressed=true]{background:#e2f1ed;border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
-.study-desk .desk-options+.feedback:not(:empty){display:block}
+.study-desk .desk-options[data-result=retry] button[aria-pressed=true]{color:#863a12;background:#fff5e8;border-color:#ac4e23;box-shadow:inset 0 0 0 1px #ac4e23}
+.study-desk .desk-options+.feedback:not(:empty){display:block;margin-top:.6rem;padding:.65rem .8rem;border-radius:8px;font-size:1rem;font-weight:400;background:#e6f5ee;color:#095e53}
+.study-desk .desk-options+.feedback.bad:not(:empty){background:#fff0df;color:#863a12}
 .study-desk .task-first-help-body #returnToAnswer{margin:.5rem 0 .8rem}
 .study-desk #taskHelp:has(#taskSteps[open]) :is(#methodOpening,#methodDetails,#taskHint){display:none}
 .study-desk #taskHelp:has(#taskSteps[open])>.task-first-help-body #taskSteps{border:0}
@@ -189,7 +192,8 @@ header.study-head{display:flex;align-items:baseline;justify-content:space-betwee
 .study-desk #guidedFinalPrompt{margin:.5rem 0}
 @media(max-width:560px){
  .study-desk .task-first-help-body{padding:0 10px 10px}
- .study-desk .task-first-form .actions>button,.study-desk .desk-options button{flex:auto}
+ .study-desk #methodOpening{font-size:1rem}
+ .study-desk .task-first-form .actions>button{flex:auto}
  .study-desk .task-first-form .actions>input:not([type=hidden]){flex-basis:100%}
  .study-desk .task-first-form .muted{font-size:.85rem}
  .study-desk .task-first-help-actions button,.study-desk .task-first-help-actions a{padding:9px 12px;font-size:1rem}

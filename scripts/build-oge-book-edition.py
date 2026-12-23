@@ -399,8 +399,21 @@ PUBLIC_PERCENT_ENTRY = r'''  // Keep the six assessed items and their progress i
 
 '''
 GRAPH_INSERT_AT = "  // This route is opened only by the graph example on the teacher's page."
-PUBLIC_GRAPH_WAYFINDING = PRE_PERCENT_GRAPH_WAYFINDING.replace(
+PERCENT_GRAPH_WAYFINDING = PRE_PERCENT_GRAPH_WAYFINDING.replace(
     GRAPH_INSERT_AT, PUBLIC_PERCENT_ENTRY + GRAPH_INSERT_AT, 1)
+# Pin the public opt-in loader separately. The fixed edition never imports it.
+PUBLIC_LESSON_ENTRY = """
+// Optional practice is entered only by a dedicated link on the public map.
+// Keep the normal trainer usable when modules or styles cannot be loaded.
+(function () {
+  'use strict';
+  const hit = /^[?]lesson=([1-9]|1[0-9]|2[0-5])$/.exec(location.search);
+  if (!hit || !/^https?:$/.test(location.protocol) || location.hash ||
+      window.self !== window.top || window.MathExamBookEdition) return;
+  import('/oge/lesson-practice.js').then(m => m.start(Number(hit[1]))).catch(() => {});
+})();
+"""
+PUBLIC_GRAPH_WAYFINDING = PERCENT_GRAPH_WAYFINDING + PUBLIC_LESSON_ENTRY
 BOOK_GRAPH_WAYFINDING = "/* The board/cabinet owns navigation inside its embedded trainer. */\n(function(){\n  'use strict';\n  const nav=document.querySelector('nav.oge-wayfinding');\n  if(nav&&(window.self!==window.top||new URLSearchParams(location.search).get('board')==='1'))nav.hidden=true;\n})();\n"
 
 
@@ -517,7 +530,8 @@ def restore_public_controls(source, text):
 def sanitize(source, text, edition):
     text = restore_public_controls(source, text)
     if source == "assets/oge-wayfinding.js":
-        if text not in (PRE_PERCENT_GRAPH_WAYFINDING, PUBLIC_GRAPH_WAYFINDING, BOOK_GRAPH_WAYFINDING):
+        if text not in (PRE_PERCENT_GRAPH_WAYFINDING, PERCENT_GRAPH_WAYFINDING,
+                        PUBLIC_GRAPH_WAYFINDING, BOOK_GRAPH_WAYFINDING):
             raise ValueError("Public graph wayfinding changed; review before packaging")
         text = BOOK_GRAPH_WAYFINDING
     if source == "index.html":
