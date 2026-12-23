@@ -125,7 +125,7 @@ button.tinted:hover{background:#dce7ff}
 header{background:#fff;border-bottom:1px solid var(--stroke)}
 .bar,.brand,.links,.baseline,.minibar,.nav,.switch,.legend,.legend span,.foot,.topline,.controls,.track,.below,.taskname{display:flex;align-items:center}
 .bar{min-height:65px;justify-content:space-between}
-.brand{font-size:21px;font-weight:700;letter-spacing:-.7px;gap:10px}
+.brand{min-height:44px;color:inherit;text-decoration:none;font-size:21px;font-weight:700;letter-spacing:-.7px;gap:10px}
 .brand>svg{width:37px;height:33px}
 .brand small{border-left:1px solid var(--stroke);margin-left:7px;padding-left:17px;font-size:14px;font-weight:400;letter-spacing:0;color:var(--sub)}
 .links{gap:4px}
@@ -241,7 +241,7 @@ h1{font-size:25px}.baseline{margin:15px 0 12px;flex-wrap:wrap}.switch button{fon
 </style></head>
 <body>
 <header><div class="wrap bar">
-<div class="brand"><svg viewBox="0 0 46 38" aria-hidden="true"><path fill="#244cc7" d="M1 1 21 15 21 36 7 26Z"/><path fill="#078374" d="M45 1 25 15 25 36 39 26Z"/><path fill="white" opacity=".65" d="M1 1 15 25 21 36 7 26ZM45 1 31 25 25 36 39 26Z"/></svg>MathExam<small>Математика · 6 класс</small></div>
+<a class="brand" href="/" target="_self" data-mathexam-home-link aria-label="На главную MathExam"><svg viewBox="0 0 46 38" aria-hidden="true"><path fill="#244cc7" d="M1 1 21 15 21 36 7 26Z"/><path fill="#078374" d="M45 1 25 15 25 36 39 26Z"/><path fill="white" opacity=".65" d="M1 1 15 25 21 36 7 26ZM45 1 31 25 25 36 39 26Z"/></svg>MathExam<small>Математика · 6 класс</small></a>
 <div class="links"><button id="learn">Как строить?</button><button id="result">Результаты</button></div>
 </div></header>
 <main class="wrap">
