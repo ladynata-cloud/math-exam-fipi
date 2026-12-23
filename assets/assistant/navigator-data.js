@@ -445,6 +445,7 @@
     ["catalog-trainers-angles-7","Углы и секущие — тренажёр по геометрии для 7 класса","/trainers/angles-7.html","Практика",[]],
     ["catalog-trainers-area-acf","Площадь треугольника ACF в пространстве — тренажёр","/trainers/area-acf.html","Практика",[]],
     ["catalog-trainers-arifmetika","Арифметика 1–5 класс — тренажёр","/trainers/arifmetika.html","Практика",[]],
+    ["catalog-trainers-central-symmetry-6","Центральная симметрия по клеткам · 6 класс","/trainers/central-symmetry-6.html","Практика",[]],
     ["catalog-trainers-credit-differential-payment-trainer","Дифференцированные платежи — табличный тренажёр","/trainers/credit-differential-payment-trainer.html","Практика",[]],
     ["catalog-trainers-desyatichnye-drobi-level-1","Действия с десятичными дробями: 12 заданий","/trainers/desyatichnye-drobi-level-1.html","Практика",[]],
     ["catalog-trainers-drobi-oge-trainer","Дроби · тренажёр ОГЭ · задание 6","/trainers/drobi-oge-trainer.html","Практика",[]],

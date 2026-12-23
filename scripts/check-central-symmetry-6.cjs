@@ -8,7 +8,13 @@ function el(id){
 const context={console,assert,window:{innerWidth:1000,addEventListener(){}},document:{getElementById:el,querySelector:el},localStorage:{getItem:k=>local[k],setItem:(k,v)=>local[k]=v}};
 const page=fs.readFileSync("trainers/central-symmetry-6.html","utf8");
 assert.match(page,/connect-src 'none'/);
-assert.doesNotMatch(page, /<script[^>]+src=|<iframe|WebSocket|XMLHttpRequest|sendBeacon|postMessage|\bfetch\s*\(|amvera|board-sync/i);
+// Only the two static site navigation scripts may accompany this trainer.
+const includes=Array.from(page.matchAll(/<script[^>]*\bsrc="([^"]+)"/g),m=>m[1]);
+assert.deepEqual(includes,[
+  '/assets/assistant/navigator-data.js?v=20261105-site1',
+  '/assets/assistant/navigator-widget.js?v=20261105-site1'
+]);
+assert.doesNotMatch(page, /<iframe|WebSocket|XMLHttpRequest|sendBeacon|postMessage|\bfetch\s*\(|amvera|board-sync/i);
 const code=page.split('<script>')[1].split('</script>')[0];
 const tests=`
 const ctrl=id=>$("controls").click({target:{closest:()=>({id})}});
