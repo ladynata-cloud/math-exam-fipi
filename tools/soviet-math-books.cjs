@@ -319,6 +319,9 @@ function topicAttribute(id,key){
 const plans = require('../soviet-math/courses/weeks.json');
 const figures = require('./soviet-math-weeks-art.cjs');
 const weeklyBook='/downloads/soviet-math/MathExam-6-nedel.pdf';
+const secondBook='/downloads/soviet-math/MathExam-6-nedel-2.pdf';
+const continuation={arithmetic:'series',algebra:'shift',geometry:'sections'};
+const subjectOf=plan=>Object.keys(continuation).find(id=>continuation[id]===plan.id)||plan.id;
 const weekId=(plan,i)=>'week-'+plan.id+'-'+(i+1);
 // The input is plain text. Escape first and allow one inner pair of
 // parentheses, as in 9^((n − 2)/2). Keep a base and its exponent together.
@@ -337,19 +340,22 @@ function weeklyLinks(id,key){
   const links=[];
   for(const plan of plans)plan.weeks.forEach((week,i)=>{
     if(week.pair.includes(id+'/'+key))
-      links.push(`<a href="../#${weekId(plan,i)}">${bySubject[plan.id]} · к плану на неделю ${i+1} →</a>`);
+      links.push(`<a href="../#${weekId(plan,i)}">${bySubject[subjectOf(plan)]}${continuation[plan.id]?'':' · вторая ступень'} · к плану на неделю ${i+1} →</a>`);
   });
   return links.join('');
 }
-function weeklyPlan(plan,j) {
-  const first=3+13*j;
+function weeklyPlan(plan) {
+  const subject=subjectOf(plan);
+  const first={arithmetic:3,algebra:16,geometry:29}[subject];
+  const next=continuation[plan.id];
+  const finish=(next?`<a href="#plan-${next}">Ко второй ступени →</a>`:'')+'<a href="#weeks">К другим планам →</a>';
   const n=plan.weeks.length;
   return `<details class="week-plan" id="plan-${plan.id}">
-<summary><span class="kicker">${bySubject[plan.id]}</span>
+<summary><span class="kicker">${bySubject[subject]}</span>
 <span class="plan-title">${escape(plan.title)}</span><span class="plan-count"></span></summary>
 <div class="plan-intro"><p>${escape(plan.intro)}</p>
 <div class="resources"><a href="#${weekId(plan,0)}" class="button plan-next">К первой неделе →</a>
-<a href="${weeklyBook}#page=${first}">Тетрадь · с. ${first}–${first+12} · PDF</a></div></div>
+<a href="${next?weeklyBook:secondBook}#page=${first}">Тетрадь · с. ${first}–${first+12} · PDF</a></div></div>
 ${plan.weeks.map((week,i)=>{
   const key=weekId(plan,i);
   return `<details class="week" id="${key}">
@@ -363,7 +369,7 @@ ${plan.weeks.map((week,i)=>{
 <p hidden class="format" id="format-${key}">Введи число без единиц измерения. Дробь можно записать через косую черту.</p>
 ${task({...week,q:week.problem,solution:week.steps.join(' ')},key,0,false)}</div></div>
 <nav aria-label="Переходы по плану"><a href="#plan-${plan.id}">В начало плана ↑</a>
-${i<n-1?`<a href="#${weekId(plan,i+1)}">Неделя ${i+2} →</a>`:'<a href="#weeks">К другим планам →</a>'}</nav>
+${i<n-1?`<a href="#${weekId(plan,i+1)}">Неделя ${i+2} →</a>`:finish}</nav>
 </div></details>`;
 }).join('\n')}
 </details>`;
@@ -372,9 +378,14 @@ function weeklySection(){
   return `<section class="info" id="weeks">
 <p class="kicker">Два занятия в неделю</p>
 <h2>К задаче Сканави за шесть недель</h2>
-<p>Выбери один план. Каждую неделю пройди два урока из разных книг, затем примени оба способа в одной задаче MathExam. Можно начать с любой недели.</p>
+<p>Выбери предмет и ступень. Каждую неделю пройди два урока из разных книг, затем примени оба способа в одной задаче MathExam. Можно начать с любой недели.</p>
+<p><a href="#weeks-1">Первая ступень</a> · Смеси, функции и окружности<br>
+<a href="#weeks-2">Вторая ступень</a> · Прогрессии, замена переменной и сечения пирамиды</p>
 <p class="meta">В плане отдельно отмечаются пройденные уроки и решённые задачи недели. Сайт проверяет число. Ход решения сверь с разбором. В тетради разборы даны в конце каждой части.</p>
-${plans.map(weeklyPlan).join('\n')}
+<h3 id="weeks-1">Первая ступень</h3>
+${plans.filter(plan=>continuation[plan.id]).map(weeklyPlan).join('\n')}
+<h3 id="weeks-2">Вторая ступень</h3>
+${plans.filter(plan=>!continuation[plan.id]).map(weeklyPlan).join('\n')}
 <dialog class="week-picture" aria-labelledby="picture-title">
 <form method="dialog"><b id="picture-title"></b><button type="submit" class="button" autofocus>Закрыть</button></form>
 <p class="meta">Если схема не помещается, прокрути её в сторону.</p>
@@ -433,11 +444,12 @@ ${weeklySection()}
 ${data[id].filter(l=>labs[id+'/'+l.id]).map(l=>`<a href="${id}/#${l.id}">${escape(labs[id+'/'+l.id].title)}</a>`).join('\n')}
 </div>`).join('\n')}</div></section>
 <section class="info" id="offline"><h2>Для печати и занятий без интернета</h2>
-<p>Скачай одну из тетрадей или весь комплект из десяти курсов и шестнадцати PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
-<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=8" download>Скачать комплект · ZIP</a></div>
+<p>Скачай одну из тетрадей или весь комплект из десяти курсов и семнадцати PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
+<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=9" download>Скачать комплект · ZIP</a></div>
 <div class="resources"><a href="/downloads/soviet-math/MathExam-journal-252.pdf">Журнал по десяти книгам · 252 урока и 42 проверочные работы · PDF, 44 с.</a></div>
 <p class="meta">Выбери книгу на первом листе. Нажми на название урока, чтобы открыть его на сайте. Отметки можно вести на бумаге или в своей копии PDF. Результаты с сайта в журнал не переносятся.</p>
-<div class="resources"><a href="${weeklyBook}">К Сканави за шесть недель · тетрадь для трёх планов · PDF</a></div>
+<div class="resources"><a href="${weeklyBook}">К Сканави за шесть недель · первая ступень · PDF</a>
+<a href="${secondBook}">К Сканави за шесть недель · вторая ступень · PDF</a></div>
 <h3>Пчёлко и Поляк, Никитин, Колмогоров и соавторы</h3>
 <div class="resources"><a href="/downloads/soviet-math/MathExam-54-uroka.pdf">Книга занятий и решений · PDF</a>
 <a href="/downloads/soviet-math/MathExam-1964-1967-1987.pdf">Планы и проверочные работы · PDF</a></div>
