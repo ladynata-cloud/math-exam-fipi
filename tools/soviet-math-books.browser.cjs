@@ -527,6 +527,9 @@ async function visit(p,url) {
     await p.locator('a[href="/soviet-math/courses/"]').first().press('Enter');
     await p.waitForURL(base);
     assert.equal(await p.locator('.volume').count(),10);
+    const journal=p.locator('#offline a[href="/downloads/soviet-math/MathExam-journal-252.pdf"]');
+    assert(await journal.isVisible());
+    assert.match(await journal.innerText(),/252 урока и 42 проверочные работы/);
     for(const [key,n] of [['geometry',3],['skanavi',1],['arithmetic',3],['algebra',3],['',10]]){
       await p.locator(`[data-show="${key}"]`).press('Enter');
       assert.equal(await p.locator('.volume:visible').count(),n);

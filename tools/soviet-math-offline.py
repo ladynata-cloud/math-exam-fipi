@@ -10,6 +10,7 @@ ARCHIVE = ROOT / 'downloads/soviet-math/MathExam-offline.zip'
 SUBJECTS = ('arithmetic', 'algebra', 'geometry', 'skanavi', 'popova', 'makarychev', 'pogorelov',
             'pchelko', 'nikitin', 'kolmogorov')
 DOWNLOADS = {
+    'MathExam-journal-252.pdf': 'Журнал по десяти книгам · 252 урока и 42 проверочные · 44 с.',
     'MathExam-6-nedel.pdf': 'К задаче Сканави за шесть недель · 42 с.',
     'MathExam-54-uroka.pdf': 'Занятия и решения · Пчёлко и Поляк, Никитин, Колмогоров и соавторы · 111 с.',
     'MathExam-1964-1967-1987.pdf': 'Планы и проверочные работы · 1964, 1967, 1987 · 36 с.',
@@ -35,6 +36,8 @@ MathExam  ·  https://mathexam.space/soviet-math/courses/
 
 Распакуйте весь архив в одну папку и откройте index.html в браузере.
 Доступны 252 урока, 42 проверочные работы, 882 упражнения с автоматической проверкой, 42 вопроса для письменного рассуждения и 42 задачи для выбора стартовой темы.
+
+В журнале MathExam-journal-252.pdf один лист на шесть уроков и проверочную работу. Выберите книгу на с. 1. Ведите журнал на бумаге или сохраняйте свою копию в программе с поддержкой форм PDF. Отметки в файле и результаты в браузере хранятся отдельно. Ссылки и коды в журнале ведут на сайт. Без сети открывайте уроки из index.html по названию книги и номеру занятия.
 
 1. КАК ВЫБРАТЬ ЗАНЯТИЕ
 
@@ -126,7 +129,7 @@ def page(subject):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
-    parser.add_argument('--pdf-dir', type=Path, help='Folder containing all fifteen approved print files')
+    parser.add_argument('--pdf-dir', type=Path, help='Folder containing all sixteen approved print files')
     args = parser.parse_args()
     files = {(k or 'index') + '.html': page(k) for k in ('', *SUBJECTS)}
     files['LICENSE.txt'] = (ROOT / 'LICENSE').read_bytes()
@@ -154,7 +157,7 @@ def main():
         for name, payload in files.items():
             if archive.read(name) != payload:
                 raise ValueError('Stale ' + name)
-    print('SOVIET_OFFLINE_OK · 11 HTML, 15 PDF, license and instructions')
+    print('SOVIET_OFFLINE_OK · 11 HTML, 16 PDF, license and instructions')
 
 
 if __name__ == '__main__':
