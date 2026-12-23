@@ -9,7 +9,9 @@ COURSES = ROOT / 'soviet-math/courses'
 ARCHIVE = ROOT / 'downloads/soviet-math/MathExam-offline.zip'
 SUBJECTS = ('arithmetic', 'algebra', 'geometry', 'skanavi', 'popova', 'makarychev', 'pogorelov',
             'pchelko', 'nikitin', 'kolmogorov')
+PAGES = (*SUBJECTS, 'mistakes')
 DOWNLOADS = {
+    'MathExam-Skanavi-practice.pdf': 'Найди первую ошибку · 18 разборов к Сканави · 38 с.',
     'MathExam-journal-252.pdf': 'Журнал по десяти книгам · 252 урока и 42 проверочные · 44 с.',
     'MathExam-6-nedel.pdf': 'К задаче Сканави за шесть недель · первая ступень · 42 с.',
     'MathExam-6-nedel-2.pdf': 'К задаче Сканави за шесть недель · вторая ступень · 42 с.',
@@ -37,6 +39,10 @@ MathExam  ·  https://mathexam.space/soviet-math/courses/
 
 Распакуйте весь архив в одну папку и откройте index.html в браузере.
 Доступны 252 урока, 42 проверочные работы, 882 упражнения с автоматической проверкой, 42 вопроса для письменного рассуждения и 42 задачи для выбора стартовой темы.
+
+В практикуме «Найди первую ошибку» (mistakes.html) ещё 54 упражнения. Выберите один из 18 разборов. Найдите первую неверную строку, исправьте результат и решите похожую задачу. Две ссылки после заданий ведут к подготовительному уроку и к задаче Сканави. Прогресс практикума учитывается отдельно.
+
+Для печати откройте MathExam-Skanavi-practice.pdf. На с. 3–20 задания, на с. 21–38 подсказки и решения. В оглавлении выберите название задачи для перехода к условию или номер страницы в правом столбце для перехода к разбору. Ссылки на сайт и QR-коды требуют интернета.
 
 В журнале MathExam-journal-252.pdf один лист на шесть уроков и проверочную работу. Выберите книгу на с. 1. Ведите журнал на бумаге или сохраняйте свою копию в программе с поддержкой форм PDF. Отметки в файле и результаты в браузере хранятся отдельно. Ссылки и коды в журнале ведут на сайт. Без сети открывайте уроки из index.html по названию книги и номеру занятия.
 
@@ -89,7 +95,7 @@ def local_link(match):
         href = 'https://mathexam.space' + href
     elif href == '../' or href.startswith('../#week-'):
         href = 'index.html' + href[3:]
-    elif href.split('#')[0].removeprefix('../').strip('/') in SUBJECTS:
+    elif href.split('#')[0].removeprefix('../').strip('/') in PAGES:
         name, separator, anchor = href.partition('#')
         href = name.removeprefix('../').strip('/') + '.html' + separator + anchor
     return 'href="' + href + '"'
@@ -99,7 +105,7 @@ def page(subject):
     body = (COURSES / subject / 'index.html').read_text(encoding='utf-8')
     style = (COURSES / 'books.css').read_text(encoding='utf-8')
     script = (COURSES / 'practice.js').read_text(encoding='utf-8')
-    if subject:
+    if subject in SUBJECTS:
         script += '\n' + (COURSES / 'explore.js').read_text(encoding='utf-8')
     body = re.sub(r'href="([^"]+)"', local_link, body)
     body = re.sub(r'<link rel="stylesheet"[^>]+>', lambda m: '<style>' + style + '</style>', body)
@@ -130,9 +136,9 @@ def page(subject):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
-    parser.add_argument('--pdf-dir', type=Path, help='Folder containing all seventeen approved print files')
+    parser.add_argument('--pdf-dir', type=Path, help='Folder containing all approved print files')
     args = parser.parse_args()
-    files = {(k or 'index') + '.html': page(k) for k in ('', *SUBJECTS)}
+    files = {(k or 'index') + '.html': page(k) for k in ('', *PAGES)}
     files['LICENSE.txt'] = (ROOT / 'LICENSE').read_bytes()
     files['Прочитайте меня.txt'] = README.encode('utf-8-sig')
     if args.pdf_dir:
@@ -158,7 +164,7 @@ def main():
         for name, payload in files.items():
             if archive.read(name) != payload:
                 raise ValueError('Stale ' + name)
-    print('SOVIET_OFFLINE_OK · 11 HTML, 17 PDF, license and instructions')
+    print('SOVIET_OFFLINE_OK · 12 HTML, 18 PDF, license and instructions')
 
 
 if __name__ == '__main__':

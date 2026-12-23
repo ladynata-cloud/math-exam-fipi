@@ -1,9 +1,10 @@
 'use strict';
 (() => {
+  const answerLimit=48;
   // Compare integers, decimals, ordinary and mixed fractions without rounding.
   function rational(text) {
     let s = text.trim().replace(/−/g, '-').replace(',', '.');
-    if (s.length > 48) return null;
+    if (s.length > answerLimit) return null;
     // The primary course groups the digits of whole numbers into thousands.
     if (/^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+$/.test(s)) s=s.replace(/[ \u00a0\u202f]/g,'');
     let m = s.match(/^([+-]?)(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/);
@@ -111,6 +112,7 @@
   const one = (selector,root=document) => root.querySelector(selector);
   const all = (selector,root=document) => Array.from(root.querySelectorAll(selector));
   const id = document.body.dataset.course;
+  const checkFullEntry=id==='mistakes';
   const prefix = 'mathExam.sovietBooks.v1.';
   const notice = one('#storage');
   const memory = new Map();
@@ -227,6 +229,26 @@
     target.scrollIntoView();
   }
 
+  const picture=one('.week-picture');
+  if(picture?.showModal){
+    const region=one('div',picture);
+    all('.week-zoom').forEach(button=>{
+      button.hidden=false;
+      button.addEventListener('click',()=>{
+        const figure=button.closest('figure');
+        const week=figure.closest('.week');
+        const svg=one('svg',figure);
+        one('#picture-title',picture).textContent=week?one('summary span',week).textContent:
+          one('h2',figure.closest('.lesson')).textContent+(figure.closest('.task')?' · Новая задача':'');
+        region.replaceChildren(svg.cloneNode(true));
+        picture.showModal();
+        region.scrollLeft=0;
+        region.scrollTop=0;
+      });
+    });
+    picture.addEventListener('close',()=>region.replaceChildren());
+  }
+
   if (!id) {
     const find=one('#find-all');
     const choose=one('#pick-book');
@@ -335,22 +357,6 @@
     }
     shelf();
     lookup();
-    const picture=one('.week-picture');
-    if(picture?.showModal){
-      const region=one('div',picture);
-      all('.week-zoom').forEach(button=>{
-        button.hidden=false;
-        button.addEventListener('click',()=>{
-          const week=button.closest('.week');
-          const svg=one('svg',week);
-          one('#picture-title',picture).textContent=one('summary span',week).textContent;
-          region.replaceChildren(svg.cloneNode(true));
-          picture.showModal();
-          region.scrollLeft=0;
-        });
-      });
-      picture.addEventListener('close',()=>region.replaceChildren());
-    }
     showWeek(false);
     window.addEventListener('hashchange',()=>showWeek(true));
     one('#weeks')?.addEventListener('click',event=>{
@@ -531,8 +537,8 @@
       one('.score',chapter).textContent='Решено '+done+' из 3 · Сразу без помощи '+solo;
     });
     const info=one('#progress');
-    info.textContent='Пройдено уроков '+count+' из '+(chapters.length-reviewCount)+
-      ' · Проверочных '+reviews+' из '+reviewCount+' · Сразу без помощи '+first+' из '+taskCount;
+    info.textContent=(id==='mistakes'?'Завершено разборов ':'Пройдено уроков ')+count+' из '+(chapters.length-reviewCount)+
+      (reviewCount?' · Проверочных '+reviews+' из '+reviewCount:'')+' · Сразу без помощи '+first+' из '+taskCount;
     info.hidden=false;
     const meter=one('progress');
     meter.hidden=false;
@@ -544,10 +550,10 @@
       // Continue from the current part even if the pupil skipped the basics.
       const next=chapters.slice(previous).concat(chapters.slice(0,previous)).find(c=>!completed(c));
       start.href='#'+(next||chapters[0]).id;
-      start.textContent=next?'Продолжить →':'Перечитать курс →';
+      start.textContent=next?'Продолжить →':id==='mistakes'?'Вернуться к началу →':'Перечитать курс →';
     }else{
       start.href='#'+chapters[0].id;
-      start.textContent='Начать курс →';
+      start.textContent=id==='mistakes'?'Начать →':'Начать курс →';
     }
     const pending=all('.task.needs-repeat').length;
     repeatPanel.hidden=!pending;
@@ -565,6 +571,19 @@
     storageKeys.set(prefix+key,box);
     const form=one('form',box), input=one('input',form), submit=one('button',form);
     const result=one('.feedback',box), hint=one('.hint',box), solution=one('.answer',box);
+    // Native maxlength truncates a paste before input fires. A prefix of a
+    // longer decimal can be an exact answer. Keep the full edit on screen.
+    if(checkFullEntry)input.removeAttribute('maxlength');
+    function numberText(text){
+      if(checkFullEntry && /^[+−-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+[.,]\d+$/.test(text.trim()))
+        return text.trim().replace(/[ \u00a0\u202f]/g,'');
+      return text;
+    }
+    function tooLong(){
+      if(!checkFullEntry || input.value.length<=answerLimit)return false;
+      result.textContent='В ответе больше '+answerLimit+' знаков. Сократи запись. Длинный ответ не сохраняется.';
+      return true;
+    }
     const correct=rational(box.dataset.answer);
     const again=document.createElement('button');
     again.className='redo text-button';
@@ -572,7 +591,7 @@
     form.after(again);
     const savedState=(fresh=false)=>{
       const record=read(key,fresh);
-      if(!record || typeof record.draft!=='string' || record.draft.length>48 ||
+      if(!record || typeof record.draft!=='string' || record.draft.length>answerLimit ||
         (record.done && !same(rational(record.draft),correct)))return {draft:''};
       return {...record};
     };
@@ -610,7 +629,10 @@
       if(done)result.textContent=message || (saved.pending===true?'Верно. Задача осталась в повторении.':
         saved.reviewed && !pending?'Повторено самостоятельно.':
         saved.help?'Верно с помощью.':saved.error?'Теперь верно.':'Верно с первой попытки!');
-      else if(saved.checked && rational(saved.draft))mistake(rational(saved.draft));
+      else if(saved.checked){
+        const value=rational(numberText(saved.draft));
+        if(value)mistake(value);
+      }
     }
     form.hidden=false;
     restore();
@@ -695,7 +717,7 @@
       // including its feedback, even if this tab kept a different edit.
       saved.help=true;
       saveDraft();
-      restore('',true);
+      if(!tooLong())restore('',true);
     };
     hint.addEventListener('toggle',recordHelp);
     solution.addEventListener('toggle',recordHelp);
@@ -703,6 +725,7 @@
     input.addEventListener('input',()=>{
       if(!canEdit())return;
       editing=true;
+      if(tooLong())return;
       const attempt=retry||saved;
       result.textContent='';
       attempt.draft=input.value;
@@ -713,7 +736,9 @@
       event.preventDefault();
       if(!canEdit())return;
       const attempt=retry||saved;
-      const value=rational(input.value);
+      if(tooLong()){input.focus();return;}
+      const normalized=numberText(input.value);
+      const value=rational(normalized);
       if(!value){
         result.textContent=/\/\s*0+\s*$/.test(input.value)?'Знаменатель не может быть нулём. Проверь дробь.':'Запиши одно число, например −2, 0,75 или 3/4.';
         input.focus();
@@ -728,7 +753,11 @@
           saved.pending=!!(retry.error||retry.help);
           saved.reviewed=!saved.pending;
           message=saved.pending?'Верно. Задача осталась в повторении.':'Повторено самостоятельно.';
-        }else saved.done=true;
+        }else{
+          // Older tabs validate completed records without decimal grouping.
+          saved.draft=normalized;
+          saved.done=true;
+        }
         write(key,saved);
         const buttonFocused=document.activeElement===submit;
         restore(message);
@@ -754,13 +783,15 @@
     if(pendingRepeat)location.hash=pendingRepeat.closest('.lesson').id;
   });
   function route(move){
+    if(picture?.open)picture.close();
     const hash=location.hash.slice(1);
     const next=chapters.find(c=>c.id===hash);
     if(active && active!==next)all('.revising',active).forEach(box=>cardState.get(box).cancel());
     chapters.forEach(c=>{c.hidden=c!==next;});
     program.hidden=!!next;
     if(next){
-      write('last',id);
+      // Keep the last textbook on the shelf when a pupil opens the companion exercises.
+      if(id!=='mistakes')write('last',id);
       write(id+'.last',next.id);
       document.title=one('h2',next).textContent+' · '+originalTitle;
     }else document.title=originalTitle;
@@ -806,7 +837,7 @@
     if(!event.key.startsWith(prefix))return;
     const box=storageKeys.get(event.key);
     if(box)cardState.get(box).sync(event);
-    if(box)progress();
+    if(box || (id==='mistakes' && event.key===prefix+id+'.last'))progress();
     else refreshTrails();
   });
   watchFile(progress);
