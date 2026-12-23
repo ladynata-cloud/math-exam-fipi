@@ -3334,9 +3334,10 @@
       "placement": "before-head-close"
     },
     "trainers/vpr-math/index.html": {
-      "beforeSha256": "7c4a84a67fbc94ce93dd5a85ac034725e8e1dd598e40c04f341001f5a915a70c",
-      "afterSha256": "8aaf421fa5f56d2dc89bd17359a311ef16fb06f9f0c3196ed6bc89313b886ef7",
-      "placement": "before-head-close"
+      "beforeSha256": "9e792186a14c9bd99859a4bb55ab66bd063827636728ade2e4e9c00c03f9ba83",
+      "afterSha256": "de0a6a394864916d4a84853128b8629ea71cf3cf73d5c254137b654401e7cd03",
+      "placement": "before-head-close",
+      "sourceSha": "191389c06cdc471328ea13423d5996ffdaca24b4"
     },
     "trainers/who-is-stronger.html": {
       "beforeSha256": "dededad6f3ec28813c639824b2e0fa4f502073c31503b421889d25ef09b82179",
@@ -9672,6 +9673,21 @@
         "sourceSha": "8e6e55e34503c1e009193fbe8434ef4670f9e13e"
       },
       "reason": "Expand the Soviet textbook library from seven to ten courses. Preserve the existing navigator includes.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "191389c06cdc471328ea13423d5996ffdaca24b4",
+      "task": "docs/tasks/VPR_PRACTICE_20261223.md",
+      "changedPaths": [
+        "trainers/vpr-math/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7c4a84a67fbc94ce93dd5a85ac034725e8e1dd598e40c04f341001f5a915a70c",
+        "afterSha256": "8aaf421fa5f56d2dc89bd17359a311ef16fb06f9f0c3196ed6bc89313b886ef7",
+        "placement": "before-head-close"
+      },
+      "reason": "Load the reviewed VPR skill map and short practice on the existing trainer page.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     }
   ],
