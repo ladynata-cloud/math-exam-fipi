@@ -6,10 +6,11 @@
   let nextDialogId = 0;
   let directOpenUsed = false;
   let canSave = true;
-  // Keep the downloadable trainers self-contained. The online extension
-  // must never delay the map, the lesson router or the board adapters.
+  // Practice needs a native modal to isolate keyboard input and focus.
+  // Keep the original map and its single request in non-modal clients.
   let rehearsal;
   if (typeof document !== 'undefined' && document.currentScript?.src &&
+      typeof root.HTMLDialogElement?.prototype.showModal === 'function' &&
       root.self === root.top && /^https?:$/.test(location.protocol) &&
       /^\/(?:ege-profil\/(?!exam\/|homework\/)|trainers\/ege-profile\/)/.test(location.pathname)) {
     const script = document.createElement('script');

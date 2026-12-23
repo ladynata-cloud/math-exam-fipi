@@ -6,7 +6,8 @@
   const first = path === '/ege-profil/start/';
   const second = path === '/ege-profil/part-two/';
   const params = new URLSearchParams(location.search);
-  if (root.self !== root.top || !/^https?:$/.test(location.protocol) ||
+  if (typeof root.HTMLDialogElement?.prototype.showModal !== 'function' ||
+      root.self !== root.top || !/^https?:$/.test(location.protocol) ||
       root.MathExamTrainerOffline || params.get('groupLesson') === '1' ||
       ['board','room','mirror','print'].some(k => params.has(k))) return;
 
