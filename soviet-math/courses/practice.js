@@ -227,6 +227,26 @@
     target.scrollIntoView();
   }
 
+  const picture=one('.week-picture');
+  if(picture?.showModal){
+    const region=one('div',picture);
+    all('.week-zoom').forEach(button=>{
+      button.hidden=false;
+      button.addEventListener('click',()=>{
+        const figure=button.closest('figure');
+        const week=figure.closest('.week');
+        const svg=one('svg',figure);
+        one('#picture-title',picture).textContent=week?one('summary span',week).textContent:
+          one('h2',figure.closest('.lesson')).textContent+(figure.closest('.task')?' · Новая задача':'');
+        region.replaceChildren(svg.cloneNode(true));
+        picture.showModal();
+        region.scrollLeft=0;
+        region.scrollTop=0;
+      });
+    });
+    picture.addEventListener('close',()=>region.replaceChildren());
+  }
+
   if (!id) {
     const find=one('#find-all');
     const choose=one('#pick-book');
@@ -335,22 +355,6 @@
     }
     shelf();
     lookup();
-    const picture=one('.week-picture');
-    if(picture?.showModal){
-      const region=one('div',picture);
-      all('.week-zoom').forEach(button=>{
-        button.hidden=false;
-        button.addEventListener('click',()=>{
-          const week=button.closest('.week');
-          const svg=one('svg',week);
-          one('#picture-title',picture).textContent=one('summary span',week).textContent;
-          region.replaceChildren(svg.cloneNode(true));
-          picture.showModal();
-          region.scrollLeft=0;
-        });
-      });
-      picture.addEventListener('close',()=>region.replaceChildren());
-    }
     showWeek(false);
     window.addEventListener('hashchange',()=>showWeek(true));
     one('#weeks')?.addEventListener('click',event=>{
@@ -531,8 +535,8 @@
       one('.score',chapter).textContent='Решено '+done+' из 3 · Сразу без помощи '+solo;
     });
     const info=one('#progress');
-    info.textContent='Пройдено уроков '+count+' из '+(chapters.length-reviewCount)+
-      ' · Проверочных '+reviews+' из '+reviewCount+' · Сразу без помощи '+first+' из '+taskCount;
+    info.textContent=(id==='mistakes'?'Завершено разборов ':'Пройдено уроков ')+count+' из '+(chapters.length-reviewCount)+
+      (reviewCount?' · Проверочных '+reviews+' из '+reviewCount:'')+' · Сразу без помощи '+first+' из '+taskCount;
     info.hidden=false;
     const meter=one('progress');
     meter.hidden=false;
@@ -544,10 +548,10 @@
       // Continue from the current part even if the pupil skipped the basics.
       const next=chapters.slice(previous).concat(chapters.slice(0,previous)).find(c=>!completed(c));
       start.href='#'+(next||chapters[0]).id;
-      start.textContent=next?'Продолжить →':'Перечитать курс →';
+      start.textContent=next?'Продолжить →':id==='mistakes'?'Вернуться к началу →':'Перечитать курс →';
     }else{
       start.href='#'+chapters[0].id;
-      start.textContent='Начать курс →';
+      start.textContent=id==='mistakes'?'Начать →':'Начать курс →';
     }
     const pending=all('.task.needs-repeat').length;
     repeatPanel.hidden=!pending;
@@ -754,13 +758,15 @@
     if(pendingRepeat)location.hash=pendingRepeat.closest('.lesson').id;
   });
   function route(move){
+    if(picture?.open)picture.close();
     const hash=location.hash.slice(1);
     const next=chapters.find(c=>c.id===hash);
     if(active && active!==next)all('.revising',active).forEach(box=>cardState.get(box).cancel());
     chapters.forEach(c=>{c.hidden=c!==next;});
     program.hidden=!!next;
     if(next){
-      write('last',id);
+      // Keep the last textbook on the shelf when a pupil opens the companion exercises.
+      if(id!=='mistakes')write('last',id);
       write(id+'.last',next.id);
       document.title=one('h2',next).textContent+' · '+originalTitle;
     }else document.title=originalTitle;
@@ -806,7 +812,7 @@
     if(!event.key.startsWith(prefix))return;
     const box=storageKeys.get(event.key);
     if(box)cardState.get(box).sync(event);
-    if(box)progress();
+    if(box || (id==='mistakes' && event.key===prefix+id+'.last'))progress();
     else refreshTrails();
   });
   watchFile(progress);
