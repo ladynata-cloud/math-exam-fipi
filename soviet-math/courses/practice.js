@@ -344,6 +344,13 @@
       refreshShelf();
       shelf();
       lookup(expanded);
+      // WebKit can put the next Tab after the entire details element when
+      // returning from a lesson. Wait for fragment navigation to finish,
+      // and leave a restored page or an already focused control alone.
+      if(!event.persisted)requestAnimationFrame(()=>{
+        if(document.activeElement===document.body)
+          one('.week:target[open]>summary,.week-plan:target[open]>summary')?.focus({preventScroll:true});
+      });
     });
     window.addEventListener('storage',event=>{
       if(!local || (event.key && !event.key.startsWith(prefix)))return;
