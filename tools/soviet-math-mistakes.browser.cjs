@@ -118,6 +118,18 @@ async function solve(p){
       assert.equal(await box.getAttribute('data-key'),c.id+'-'+j);
       assert.equal(await box.locator('p[id^="q-"]').innerText(),t.q);
       assert(!await box.locator('.answer').isVisible());
+      if(i===0 && j===0){
+        // The first 48 characters alone equal 3. Never mark a truncated edit correct.
+        const input=box.locator('input'),long='3,'+'0'.repeat(46)+'1';
+        await input.fill('2');
+        await submit(box,long);
+        assert.equal(await input.inputValue(),long);
+        assert.match(await feedback.innerText(),/больше 48 знаков/);
+        assert(!await input.evaluate(f=>f.readOnly));
+        await p.reload();
+        assert.equal(await input.inputValue(),'2');
+        assert(!await box.locator('.answer').isVisible());
+      }
       await submit(box,t.wrong);
       if(!j && i%6===0){
         await p.reload();
@@ -164,7 +176,9 @@ async function revisit(p){
       await box.locator('.redo').click();
       assert.equal(await box.locator('input').inputValue(),'');
       assert(!await box.locator('.answer').isVisible());
-      await submit(box,t.a);
+      // Include decimal answers with regular, narrow and non-breaking group separators.
+      const grouped={'1600':'1\u202f600,00','1152':'1 152.0','1896':'1\u00a0896,00'};
+      await submit(box,grouped[t.a]||t.a);
       assert.equal(await box.locator('.feedback').innerText(),'Повторено самостоятельно.');
     }
     await checkLayout(article);
