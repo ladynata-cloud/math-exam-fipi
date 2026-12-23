@@ -94,6 +94,13 @@ async function checkDownload(page,url){
   assert.equal(await page.locator('.desk-price').count(),2);
   assert.match(await page.locator('.desk-price.current').innerText(),/2800 ₽ 100%/);
   assert.equal(await page.locator('.desk-rail .done').count(),1);
+  // The pending disclosure toggles must not move focus out of the final field.
+  await page.locator('#returnToAnswer').press('Enter');
+  await page.waitForFunction(()=>document.querySelector('#answerForm').previousElementSibling.id!=='taskHelp');
+  assert(await page.locator('#answer').evaluate(n=>n===document.activeElement&&n.value==='7/'));
+  await page.locator('#taskHelp>summary').click();
+  await page.locator('#taskSteps>summary').click();
+  assert.equal(await page.locator('#stepAnswer').inputValue(),'800');
   await submit(1120);
   await submit(1680);
   assert(await page.locator('#answer').evaluate(n=>n===document.activeElement));

@@ -1532,9 +1532,10 @@ function practiceRows(id){
   // Only an explicit guided session hides the final form. If a learner
   // resumes two drafts or expands help manually, keep both answers editable
   // and place the saved final answer below the current step.
+  let restoreLayout;
   if(desk){
    const problem=$('.task-first-problem'),form=$('#answerForm'),result=$('#feedback');
-   const restoreLayout=()=>{
+   restoreLayout=()=>{
     if(!problem.isConnected)return;
     const expanded=help.open && steps.open;
     if(!expanded)problem.classList.remove('focus-steps');
@@ -1590,6 +1591,9 @@ function practiceRows(id){
    finishGuide();
    if(desk){$('.task-first-problem').classList.remove('focus-steps');steps.open=false;u.stepsOpen=false;}
    help.open=false;u.helpOpen=false;save();
+   // Move the form before focusing it. A later details toggle would otherwise
+   // detach the focused input and the first Enter could miss the answer.
+   restoreLayout?.();
    const target=$('#completionAction .primary')||$('[data-answer-choice]')||answer;
    target.focus();
   };
