@@ -29,6 +29,27 @@ async function submit(box,value){
   await field.fill(value);
   await field.press('Enter');
 }
+// Tab can leave the input or its button on the last visible line. Check
+// actual feedback coordinates, not just visibility in the document.
+async function submitAtEdge(box,value,button=false){
+  const input=box.locator('input');
+  await input.fill(value);
+  const control=button?box.locator('form button'):input;
+  await control.focus();
+  await control.evaluate(el=>el.scrollIntoView({block:'end'}));
+  await control.press('Enter');
+  const state=await box.evaluate(async el=>{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const message=el.querySelector('.feedback'),field=el.querySelector('input');
+    const visible=node=>{
+      const r=node.getBoundingClientRect();
+      return r.height>0 && r.top>=-1 && r.bottom<=innerHeight+1;
+    };
+    return [visible(message),visible(document.activeElement),
+      document.activeElement===field,document.activeElement===message];
+  });
+  assert.deepEqual(state,[true,true,!button,button],await box.getAttribute('data-key'));
+}
 async function checkLayout(block){
   const issues=await block.evaluate(el=>{
     const bad=[];
@@ -130,7 +151,7 @@ async function solve(p){
         assert.equal(await input.inputValue(),'2');
         assert(!await box.locator('.answer').isVisible());
       }
-      await submit(box,t.wrong);
+      await submitAtEdge(box,t.wrong);
       if(!j && i%6===0){
         await p.reload();
         assert.equal(await box.locator('input').inputValue(),t.wrong);
@@ -143,7 +164,7 @@ async function solve(p){
         assert.equal(await body.innerText(),text);
       }
       await checkLayout(article);
-      await submit(box,answers[i][j]);
+      await submitAtEdge(box,answers[i][j],true);
       assert(await box.locator('input').evaluate(f=>f.readOnly));
       assert.equal(await article.locator('.task.solved.needs-repeat').count(),j+1);
     }
