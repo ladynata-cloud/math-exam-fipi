@@ -18,7 +18,10 @@ const errors=[];
 const checks={
   arithmetic:{answers:['240','36','135','27','5','800'],mistakes:['120','108','324','115/4','2','640'],end:'13.041'},
   algebra:{answers:['5','12','3','8','6','4,5'],mistakes:['13','9','4','16','4','3 1/2'],end:'7.186'},
-  geometry:{answers:['6','28','48','120','9 1/3','110'],mistakes:['36','16','64','60','8','108'],end:'10.192'}
+  geometry:{answers:['6','28','48','120','9 1/3','110'],mistakes:['36','16','64','60','8','108'],end:'10.192'},
+  series:{answers:['10','13','8','7','1/2','13'],mistakes:['9','205','28','8','3.5','9'],end:'4.003'},
+  shift:{answers:['-5','3','8','248','512','-12'],mistakes:['5','5','4','124','256','-16'],end:'6.256'},
+  sections:{answers:['20','72','6','2688','912','1400'],mistakes:['28','24','10','1536','576','1386'],end:'11.023'}
 };
 const weekId=(plan,i)=>'week-'+plan.id+'-'+(i+1);
 const paired=new Set(),problems=new Set(),books=new Set();
@@ -47,8 +50,9 @@ for(const plan of plans){
     }
     if(i===5)assert(w.pair[1].startsWith('skanavi/'));
   }
+  if(plan.id==='geometry')assert.deepEqual([problems.size,paired.size,books.size],[18,36,10]);
 }
-assert.deepEqual([problems.size,paired.size,books.size],[18,36,10]);
+assert.deepEqual([problems.size,paired.size,books.size],[36,72,10]);
 async function profile(browser,width,javaScriptEnabled=true){
   const c=await browser.newContext({viewport:{width,height:820},javaScriptEnabled});
   c.setDefaultTimeout(12000);
@@ -109,6 +113,10 @@ async function review(browser){
   const other=await c.newPage();
   await visit(other,base+'#week-arithmetic-1');
   for(const [j,plan] of plans.entries()){
+    if(j===3){
+      await navigate(p,p.locator('#weeks a[href="#weeks-2"]'),base+'#weeks-2');
+      await visit(other,base+'#week-series-1');
+    }
     const group=p.locator('#plan-'+plan.id);
     assert.equal(await group.locator('.week').count(),6);
     await group.locator(':scope > summary').press('Enter');
@@ -122,7 +130,9 @@ async function review(browser){
     await manual.click();
     await p.waitForURL(base+'#plan-'+plan.id);
     const pdf=await group.locator('a[href*=".pdf"]').getAttribute('href');
-    assert.equal(pdf,'/downloads/soviet-math/MathExam-6-nedel.pdf#page='+(3+13*j));
+    const file=j<3?'MathExam-6-nedel.pdf':'MathExam-6-nedel-2.pdf';
+    assert.equal(pdf,'/downloads/soviet-math/'+file+'#page='+(3+13*(j%3)));
+    if(j<3)assert.equal(await group.locator('.week').last().locator('a[href^="#plan-"]').last().getAttribute('href'),'#plan-'+plans[j+3].id);
     for(const [i,w] of plan.weeks.entries()){
       const id=weekId(plan,i),week=group.locator('#'+id),box=week.locator('.task');
       const to=i?group.locator('#'+weekId(plan,i-1)+' nav a[href="#'+id+'"]'):group.locator('.plan-next');
@@ -172,7 +182,7 @@ async function review(browser){
       assert(await box.locator('input').evaluate(f=>f.readOnly));
       assert.match(await week.locator('.week-state').innerText(),/Повтори/);
       assert.equal(await group.locator('.plan-count').innerText(),'Уроки 0/12 · Задачи '+(i+1)+'/6');
-      if(!i&&!j){
+      if(!i&&j%3===0){
         const copy=other.locator('#'+id+' .task.needs-repeat');
         await copy.waitFor();
         await p.reload();
@@ -190,7 +200,7 @@ async function review(browser){
       assert.equal(await group.locator('.plan-next').getAttribute('href'),'#'+weekId(plan,0));
     }
   }
-  assert.equal(await p.evaluate(k=>Object.keys(localStorage).filter(s=>s.startsWith(k)).length,prefix),18);
+  assert.equal(await p.evaluate(k=>Object.keys(localStorage).filter(s=>s.startsWith(k)).length,prefix),36);
   await c.close();
 }
 async function study(browser){
@@ -251,8 +261,8 @@ async function study(browser){
     }
   }
   await p.reload();
-  assert.equal(await p.locator('.week .task.independent').count(),18);
-  assert.equal(await p.locator('.week-pair strong:not([hidden])').count(),36);
+  assert.equal(await p.locator('.week .task.independent').count(),36);
+  assert.equal(await p.locator('.week-pair strong:not([hidden])').count(),72);
   await c.close();
 }
 async function fallback(browser){
@@ -284,6 +294,10 @@ async function fallback(browser){
   assert(await q.locator('#storage').isVisible());
   assert(await q.locator('#week-algebra-6 .week-warning').isVisible());
   assert(await q.locator('#week-algebra-6 .task.solved').isVisible());
+  await visit(q,base+'#week-series-5');
+  await answer(q.locator('#week-series-5 .task'),'1/2');
+  assert(await q.locator('#week-series-5 .week-warning').isVisible());
+  assert(await q.locator('#week-series-5 .task.solved').isVisible());
   await blocked.close();
 }
 (async()=>{
@@ -294,6 +308,6 @@ async function fallback(browser){
     await study(browser);
     await fallback(browser);
     assert.deepEqual(errors,[]);
-    console.log('SOVIET_WEEKS_OK',engine,process.env.BOOKS_ORIGIN||'local','18 questions, 36 lesson round trips');
+    console.log('SOVIET_WEEKS_OK',engine,process.env.BOOKS_ORIGIN||'local','36 questions, 72 lesson round trips');
   }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
