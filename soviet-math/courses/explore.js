@@ -14,6 +14,47 @@
       '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+size+'"/>';
     const trace=(d,color=ink,size=2,dash='')=>
       '<path d="'+d+'" stroke="'+color+'" stroke-width="'+size+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+    labs['larichev/letters'] = {
+      title:'Сосчитай промежутки между фонарями',
+      label:'Фонари',min:2,max:9,at:8,
+      prompt:'Расстояние между соседними фонарями равно 6 м. Сколько таких отрезков получится, если поставить в ряд ещё один фонарь?',
+      why:'Для одного промежутка нужны два фонаря. Дальше каждый новый фонарь добавляет один промежуток. Между крайними фонарями n − 1 одинаковых отрезков по 6 м.',
+      render(n){
+        const gap=38,left=28,right=left+(n-1)*gap;
+        let drawing=trace('M12 108H348',line);
+        for(let i=0;i<n;i++){
+          const x=left+i*gap;
+          drawing+=trace(`M${x} 108V58m-6 50h12m-16-65h20l-4 15h-12Z`,ink)+
+            block(x-5,46,10,9,sand)+trace(`M${x-11} 43l11-9 11 9`,ink);
+          if(i<n-1)drawing+=trace(`M${x} 117v9m0-4h38m0-5v9`,green,1.5)+txt(x+19,146,'6 м',green,14);
+        }
+        drawing+=txt(180,183,`6 · (${n} − 1) = ${6*(n-1)} м`,red,20);
+        return {value:'n = '+n,alt:`Фонарей в ряду — ${n}. Промежутков по 6 м — ${n-1}.`,drawing,
+          note:`От первого фонаря до последнего ${n-1===1?'один промежуток':n-1<=4?(n-1)+' промежутка':(n-1)+' промежутков'}. Весь путь занимает ${6*(n-1)} м.`};
+      }
+    };
+    labs['larichev/systems'] = {
+      title:'Сдвинь одну из двух прямых',
+      label:'Сумма x + y',min:1,max:3,at:2,
+      prompt:'Второе уравнение y = 2x − 1 сохрани. Увеличь сумму x + y на 3. На сколько клеток вправо и вверх переместится точка пересечения?',
+      why:'При подстановке получаем x + (2x − 1) = 3x − 1. Чтобы сумма выросла на 3, достаточно увеличить x на 1. Значение y тогда возрастёт на 2.',
+      render(n){
+        const b=3*n-1,y=2*n-1,X=x=>44+16*x,Y=v=>150-16*v;
+        let drawing='';
+        for(let i=0;i<=8;i++)drawing+=trace(`M${X(i)} 22V166M28 ${Y(i)}H172`,line,.75);
+        drawing+=trace('M20 150H189l-6-4m6 4-6 4M44 173V9l-4 6m4-6 4 6',ink,1.5)+
+          txt(192,171,'x')+txt(26,19,'y')+txt(32,168,'0',ink,14)+
+          trace(`M44 ${Y(y)}H${X(n)}V150`,ink,1.4,'3 3')+
+          txt(29,Y(y)+5,y,ink,15)+txt(X(n),187,n,ink,15)+
+          trace(`M44 ${Y(b)}L${X(Math.min(8,b+1))} ${Y(Math.max(-1,b-8))}`,green,2.7)+
+          trace('M44 166L116 22',red,2.7)+
+          `<circle cx="${X(n)}" cy="${Y(y)}" r="4.5" fill="${ink}" stroke="#fff" stroke-width="1.5"/>`+
+          txt(274,52,`x + y = ${b}`,green,18)+txt(274,85,'y = 2x − 1',red,18)+
+          txt(274,129,'Пересечение',ink,15)+txt(274,159,`(${n}; ${y})`,ink,22);
+        return {value:'x + y = '+b,alt:`Прямые x + y = ${b} и y = 2x − 1 пересекаются в точке (${n}; ${y}).`,drawing,
+          note:`Проверь обе координаты. Сумма ${n} + ${y} равна ${b}. По второй формуле 2 · ${n} − 1 = ${y}.`};
+      }
+    };
     labs['arithmetic/compare'] = {
       title:'Смени разметку дороги',
       label:'Доли дороги',min:0,max:3,at:0,

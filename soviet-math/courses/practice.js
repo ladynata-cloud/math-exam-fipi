@@ -22,6 +22,11 @@
   function buildIndex(link) {
     const source=normalize(link.dataset.source);
     const title=normalize(link.textContent).replace(source,' ')+' '+normalize(link.dataset.topics||'');
+    // Keep a worked example from one section and a numbered problem from
+    // the next on their own pages (Larichev, §§ 28–29).
+    if(/ · с\. \d+ · § \d+ · /.test(source)){
+      return source.split(/\s*·\s*(?=§)/).map(ref=>indexReferences(ref,title+' '+ref));
+    }
     // Nikitin can refer to figures from different printed pages within
     // one lesson. Keep each drawing with its own paragraph and pages.
     if(source.startsWith('§') && source.includes('черт.')){
@@ -112,7 +117,7 @@
   const one = (selector,root=document) => root.querySelector(selector);
   const all = (selector,root=document) => Array.from(root.querySelectorAll(selector));
   const id = document.body.dataset.course;
-  const checkFullEntry=!id || id==='mistakes';
+  const checkFullEntry=!id || id==='mistakes' || id==='larichev';
   const prefix = 'mathExam.sovietBooks.v1.';
   const notice = one('#storage');
   const memory = new Map();
@@ -436,6 +441,7 @@
       const skip=one('.omit',card), feedback=one('.feedback',card);
       const tip=one('.tip',card), explain=one('.explain',card);
       const answer=rational(card.dataset.answer);
+      if(checkFullEntry)input.removeAttribute('maxlength');
       let review=false;
       function show(omitted){
         if(form.hidden)return;
@@ -457,6 +463,11 @@
       form.addEventListener('submit',event=>{
         event.preventDefault();
         if(form.hidden)return;
+        if(checkFullEntry && input.value.length>answerLimit){
+          feedback.textContent='В ответе больше '+answerLimit+' знаков. Сократи запись.';
+          input.focus();input.select();
+          return;
+        }
         const value=rational(input.value);
         if(same(value,answer)){show(false);return;}
         if(!value)feedback.textContent='Введи одно число, например −3, 1/2 или 0,5. В знаменателе нельзя ставить ноль.';
@@ -751,7 +762,7 @@
       if(!canEdit())return;
       // Wait for the response and retry button to take their final positions.
       // On short screens keep the focused field available for corrections.
-      if(!id || id==='mistakes')queueMicrotask(()=>{
+      if(checkFullEntry)queueMicrotask(()=>{
         const nearest={block:'nearest',inline:'nearest'};
         result.scrollIntoView(nearest);
         if(document.activeElement===input)input.scrollIntoView(nearest);
