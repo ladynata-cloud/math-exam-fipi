@@ -1,5 +1,16 @@
 (function(root){'use strict';
 const KEY='mathexam.profileStart2027.v1';
+// The optional public practice dialog needs the current condition, including
+// when storage is disabled. Never create an attempt to discover its ID.
+let publicTask = () => null;
+const currentTask = (id,mode) => publicTask(id,mode);
+const targetLessons = new Set([
+ 'geo-right','geo-area','prob-exact','algebra-exponential','algebra-logarithmic',
+ 'expr-roots','calc-graph','fn-hyperbola','applied-formula','applied-formula-limit',
+ 'applied-motion','applied-work','applied-mixture','calc-extreme',
+ 'vec-coordinates','vec-length','vec-operations','vec-dot',
+ 'prob-count','prob-conditional','stereo-box','calc-sign'
+]);
 function create(lessons,storage,{publicAttempts=false}={}){
  const known=new Map(lessons.map(l=>[l.id,l])),tasks=new Set(lessons.flatMap(l=>l.tasks.map(t=>t.id)));let warning='',raw='',blocked=false;
  const data={version:1,records:{},seen:{},sessions:{}};
@@ -114,9 +125,42 @@ function create(lessons,storage,{publicAttempts=false}={}){
   storage.setItem(KEY,JSON.stringify(snapshot(merged)));latestSessions=merged;for(const [key,s]of Object.entries(data.sessions))syncedSessions[key]=copy(s);return true;
  }catch(_){blocked=true;warning='Браузер не разрешил сохранить результаты. Скачайте отчёт перед закрытием страницы.';return false;}}
  function record(id){return data.records[id]||(data.records[id]={guided:[],independent:[],attempts:0});}
+ if(publicAttempts)publicTask=(id,mode)=>{
+  const session=data.sessions[id+':'+mode];
+  if(!session)return null;
+  const task=known.get(id)?.tasks.find(t=>t.id===session.taskId);
+  return task ? {id:task.id,kind:task.meta?.kind} : null;
+ };
+ // Keep the historical IDs, all pending work and the three reserved tasks.
+ // When the pupil has a choice, avoid the last result and already credited
+ // numbers. Within that constraint prefer the same mathematical operation.
+ function chooseFresh(l,pool,previous){
+  if(!publicAttempts||!targetLessons.has(l.id)||pool.length<2)return pool[0];
+  const source=l.tasks.find(t=>t.id===previous?.taskId);
+  const credited=new Set(data.records[l.id]?.independent||[]);
+  const values=new Set(l.tasks.filter(t=>credited.has(t.id)).map(t=>t.answer));
+  const rank=t=>(values.has(t.answer)?4:0)+(t.answer===source?.answer?2:0)+
+   (source?.meta?.kind&&source.meta.kind!==t.meta?.kind?1:0);
+  return pool.reduce((a,b)=>rank(b)<rank(a)?b:a);
+ }
+ // Older saves can have credit, mistakes or assisted work without a visit
+ // counter. The direct link must respect the same evidence as the handoff.
+ function priorWork(id){
+  const r=data.records[id]||{},seen=new Set();
+  for(const kind of ['guided','independent','recovered','checkpointIndependent','mistakes'])for(const taskId of r[kind]||[])seen.add(taskId);
+  for(const mode of ['guided','plan','independent'])if(data.sessions[id+':'+mode])seen.add(data.sessions[id+':'+mode].taskId);
+  return seen;
+ }
  function start(id,mode,fresh=false){const l=known.get(id);if(!l||!['guided','plan','independent'].includes(mode))throw Error('Unknown lesson or mode');const key=id+':'+mode,hadSession=!!data.sessions[key];const saved=persist();const old=saved?refreshSession(key):data.sessions[key];if(old&&!fresh&&(hadSession||!old.done))return old;
- const pool=mode!=='independent'?l.tasks.slice(0,-3):l.tasks.slice(-3);let t=pool.find(t=>!data.seen[t.id]);if(!t)t=pool.reduce((a,b)=>(data.seen[a.id]||0)<=(data.seen[b.id]||0)?a:b);
- const s={...condition(t),taskId:t.id,step:0,wrong:false,assisted:mode!=='independent',familiar:!!data.seen[t.id],done:false,draft:'',answers:[],started:startedAt(),registered:false};
+ const pool=mode!=='independent'?l.tasks.slice(0,-3):l.tasks.slice(-3);
+ const seen=publicAttempts&&mode==='independent'&&targetLessons.has(id)?priorWork(id):new Set();
+ const familiar=t=>!!data.seen[t.id]||seen.has(t.id);
+ const freshPool=pool.filter(t=>!familiar(t));
+ const previous=[old,data.sessions[id+':guided'],data.sessions[id+':plan']].filter(s=>s?.done)
+  .sort((a,b)=>Date.parse(b.started)-Date.parse(a.started))[0];
+ let t=mode==='independent'?chooseFresh(l,freshPool,previous):freshPool[0];
+ if(!t)t=pool.reduce((a,b)=>(data.seen[a.id]||0)<=(data.seen[b.id]||0)?a:b);
+ const s={...condition(t),taskId:t.id,step:0,wrong:false,assisted:mode!=='independent',familiar:familiar(t),done:false,draft:'',answers:[],started:startedAt(),registered:false};
  data.seen[t.id]=(data.seen[t.id]||0)+1;initTrace(s,key,true);data.sessions[key]=s;persist();return s;}
  // Public result handoff: looking ahead does not open a condition. Execute
  // the choice again on click, after merging any work saved by another tab.
@@ -129,11 +173,9 @@ function create(lessons,storage,{publicAttempts=false}={}){
   // or an old session without comparable timestamps must remain resumable.
   const remediated=current?.taskId===completed.taskId&&current.assisted&&!current.answers.length&&sourceTime>currentTime&&currentTime>0;
   if(current&&!current.done&&!remediated)return {kind:'resume',taskId:current.taskId,familiar:current.familiar,assisted:current.assisted||current.wrong,session:current};
-  const r=data.records[id]||{},seen=new Set([completed.taskId]);
-  for(const kind of ['guided','independent','recovered','checkpointIndependent','mistakes'])for(const taskId of r[kind]||[])seen.add(taskId);
-  for(const mode of ['guided','plan','independent'])if(data.sessions[id+':'+mode])seen.add(data.sessions[id+':'+mode].taskId);
+  const seen=priorWork(id);seen.add(completed.taskId);
   const knownTask=t=>!!data.seen[t.id]||seen.has(t.id),pool=l.tasks.slice(-3).filter(t=>t.id!==completed.taskId);
-  const t=pool.find(t=>!knownTask(t))||pool.reduce((a,b)=>(data.seen[a.id]||0)<=(data.seen[b.id]||0)?a:b),familiar=knownTask(t);
+  const t=chooseFresh(l,pool.filter(t=>!knownTask(t)),completed)||pool.reduce((a,b)=>(data.seen[a.id]||0)<=(data.seen[b.id]||0)?a:b),familiar=knownTask(t);
   const choice={kind:familiar?'familiar':'new',taskId:t.id,familiar,assisted:false};
   if(!begin)return choice;
   const s={...condition(t),taskId:t.id,step:0,wrong:false,assisted:false,familiar,done:false,draft:'',answers:[],started:startedAt(),registered:false};
@@ -161,5 +203,5 @@ function create(lessons,storage,{publicAttempts=false}={}){
  const s={...condition(t,source?.taskId===taskId?source:null),taskId,step:0,wrong:false,assisted:true,familiar:!!data.seen[taskId],done:false,draft:'',answers:[],started:startedAt(),registered:false};data.seen[taskId]=Math.max(1,data.seen[taskId]||0);initTrace(s,key,true);data.sessions[key]=s;persist();return s;}
  return {KEY,data,record,start,noteHelp,submitTrace,independentHandoff,finish,remediate,canAdvance,creditCheckpoint,persist,get warning(){return [warning,traceWarning].filter(Boolean).join(' ');},get original(){return raw;},export(){return {kind:'mathexam-profile-start',exportedAt:new Date().toISOString(),storage:'local-browser',...snapshot(mergeSessions(latestSessions))};}};
 }
-const api={KEY,create};root.ProfileState=api;if(typeof module!=='undefined')module.exports=api;
+const api={KEY,create,currentTask};root.ProfileState=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
