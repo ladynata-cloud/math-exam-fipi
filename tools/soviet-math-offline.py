@@ -9,8 +9,10 @@ COURSES = ROOT / 'soviet-math/courses'
 ARCHIVE = ROOT / 'downloads/soviet-math/MathExam-offline.zip'
 SUBJECTS = ('arithmetic', 'algebra', 'geometry', 'skanavi', 'popova', 'makarychev', 'pogorelov',
             'pchelko', 'nikitin', 'kolmogorov', 'larichev', 'larichev-ii')
-PAGES = (*SUBJECTS, 'mistakes')
+PAGES = (*SUBJECTS, 'mistakes', 'bridge')
 DOWNLOADS = {
+    'MathExam-Bridge.pdf': 'От Ларичева к Сканави · Задания · 12 с.',
+    'MathExam-Bridge-solutions.pdf': 'От Ларичева к Сканави · Решения и разбор ошибок · 12 с.',
     'MathExam-Larichev-II-1953.pdf': 'Ларичев · Часть II · Тетрадь · 48 с.',
     'MathExam-Larichev-II-1953-solutions.pdf': 'Ларичев · Часть II · Подсказки и решения · 46 с.',
     'MathExam-Larichev-1958.pdf': 'Ларичев · Задачи по алгебре и решения · 46 с.',
@@ -42,6 +44,8 @@ MathExam  ·  https://mathexam.space/soviet-math/courses/
 
 Распакуйте весь архив в одну папку и откройте index.html в браузере.
 Доступны 306 уроков, 51 проверочная работа, 1071 упражнение с автоматической проверкой, 51 вопрос для письменного рассуждения и 51 задача для выбора стартовой темы.
+
+В практикуме «От Ларичева к Сканави» (bridge.html) 12 занятий и 36 задач. В каждом занятии есть ссылки на уроки двух частей Ларичева и сборника Сканави. Можно начать с любой задачи. В MathExam-Bridge.pdf собраны листы с заданиями, а в MathExam-Bridge-solutions.pdf на тех же страницах — подсказки, решения и разборы ошибок. Ссылки из PDF ведут на сайт и требуют интернета. Без сети используйте ссылки из bridge.html.
 
 В larichev-ii.html собраны уроки по части II задачника П. А. Ларичева 1953 года. Для печати возьмите MathExam-Larichev-II-1953.pdf и MathExam-Larichev-II-1953-solutions.pdf. На с. 3–46 номера страниц с заданиями и решениями совпадают. На с. 47–48 тетради можно отмечать результаты. Попробуйте найти в каталоге «Ларичев часть II № 703».
 
@@ -171,7 +175,7 @@ def main():
         for name, payload in files.items():
             if archive.read(name) != payload:
                 raise ValueError('Stale ' + name)
-    print('SOVIET_OFFLINE_OK · 14 HTML, 21 PDF, license and instructions')
+    print('SOVIET_OFFLINE_OK · 15 HTML, 23 PDF, license and instructions')
 
 
 if __name__ == '__main__':
