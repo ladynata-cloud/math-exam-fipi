@@ -69,8 +69,19 @@ function exposed(store,id){
   Object.values(store.diagnostics).some(session=>session.ids.includes(id)));
 }
 
+// Direct links can bypass the short check. In these two pairs the same
+// final number can be copied after a completed walkthrough. A later clean
+// repeat can clear assisted, but cannot make the answer unfamiliar again.
+// Comparing numbers alone would also block unrelated skills.
+const sameAnswerPeer=new Map();
+for(const [a,b] of [['g7-percent-3','g7-percent-4'],['g8-percent-5','g8-percent-6']]){
+ sameAnswerPeer.set(a,b);
+ sameAnswerPeer.set(b,a);
+}
 function familiar(store,id){
- return exposed(store,id)||store.errorHistory[id]?.total||store.attempts['solo:'+id]?.mistakes.some(Boolean);
+ const peer=sameAnswerPeer.get(id);
+ return exposed(store,id)||store.errorHistory[id]?.total||store.attempts['solo:'+id]?.mistakes.some(Boolean)||
+  !!(peer&&store.achievements['learn:'+peer]);
 }
 
 function verify(store,id,at){

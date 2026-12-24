@@ -8,6 +8,89 @@ for(const [lesson,rows] of Object.entries(root.VPRPracticeData||{})){
  }
 }
 const group=id=>byId.get(id);
+const revisedRetry='g5-parts-5';
+// Preserve the statement and explanation attached to previously completed work.
+const priorRetry={
+ prompt:'Из 90 тетрадей продали 2/5, затем 1/3 остатка. Сколько тетрадей осталось?',
+ solution:'После первой продажи осталось 90 − 36 = 54. Ещё продали 18. Осталось 36.'
+};
+
+// The learn view calls attach on every render, including steps with no retry.
+// A choice on the diagram is a prompt for reasoning, never an assessed input.
+const guidedTasks=new Map();
+for(const lesson of root.VPR_DATA?.lessons||[]){
+ for(const task of lesson.tasks){
+  if(task.steps.some(step=>step.mistake))guidedTasks.set(task.id,task);
+ }
+}
+function attachGuidance(task){
+ const card=root.document?.querySelector('.step.current[data-step]');
+ const step=task.steps[card?.dataset.step];
+ const input=card?.querySelector('[data-answer="task"]');
+ if(!step||!input)return;
+ const feedback=card.querySelector('.feedback[role="status"]');
+ const hint=card.querySelector('.hint-text');
+ if(feedback?.textContent.startsWith('Пока не совпало.')&&step.mistake&&
+    root.VPRCore.near(root.VPRCore.number(input.value),step.mistake.value)){
+  const offered=!hint&&card.querySelector('[data-action="hint"]');
+  feedback.textContent='Пока не совпало. '+step.mistake.message+(offered?' Теперь можно открыть подсказку.':'');
+ }
+ const model=step.quantityGuide;
+ if(!hint||!model||card.querySelector('.quantity-guide'))return;
+ const element=(tag,cls,text)=>{
+  const el=root.document.createElement(tag);
+  el.className=cls;
+  if(text)el.textContent=text;
+  return el;
+ };
+ const panel=element('section','quantity-guide');
+ panel.setAttribute('aria-label','Подсказка на схеме');
+ const max=Math.max(...model.bars.map(b=>b.extent));
+ for(const {label,extent,part,units} of model.bars){
+  const row=element('div','quantity-bar');
+  const track=element('div','quantity-track');
+  const fill=element('div','quantity-fill');
+  track.style.width=(100*extent/max)+'%';
+  fill.style.width=(100*part/extent)+'%';
+  track.append(fill);
+  const count=units===true?extent:units;
+  if(count){
+   for(let i=1;i<count;i++){
+    const cut=element('span','quantity-cut');
+    cut.style.left=(100*i/count)+'%';
+    track.append(cut);
+   }
+  }
+  track.setAttribute('aria-hidden','true');
+  row.append(element('div','quantity-label',label),track);
+  // Describe comparisons without giving away the product or the percentage.
+  if(count)row.append(element('span','visually-hidden','Выделено частей: '+Math.round(part*count/extent)+' из '+count+'.'));
+  else if(model.bars.length===1)row.append(element('span','visually-hidden','Выделено '+part+' из '+extent+'.'));
+  panel.append(row);
+ }
+ const choices=element('div','quantity-choices');
+ choices.setAttribute('role','group');
+ choices.setAttribute('aria-label',model.question);
+ const reply=element('div','quantity-reply');
+ reply.setAttribute('role','status');
+ model.choices.forEach(({text,reply:message},index)=>{
+  const button=element('button','quantity-choice',text);
+  button.type='button';
+  button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{
+   for(const option of choices.children)option.setAttribute('aria-pressed',String(option===button));
+   const ok=index===model.correct;
+   reply.classList.toggle('correct',ok);
+   reply.textContent=(ok?'':'Попробуй ещё. ')+message;
+  };
+  choices.append(button);
+ });
+ const back=element('button','text-btn quantity-return','К моему ответу ↑');
+ back.type='button';
+ back.onclick=()=>{input.focus();input.select();};
+ panel.append(element('strong','quantity-question',model.question),choices,reply,back);
+ hint.after(panel);
+}
 
 // Short checks have exact rational answers. Retain equivalent decimals,
 // common fractions and mixed numbers without a floating-point tolerance.
@@ -44,6 +127,7 @@ function sanitize(id,s){
     !Number.isInteger(s.errors)||s.errors<0||s.errors>1000000)return null;
  const shown=s.errors>=2&&s.shown===true;
  return {at:s.at,value:s.value,errors:s.errors,shown,
+  ...(id===revisedRetry&&s.revision===2?{revision:2}:{}),
   correct:!shown&&s.correct===true&&!!judge(row.answer,s.value).correct};
 }
 
@@ -117,6 +201,8 @@ function correction(row,previous,value,id,graphic){
   return 'Такой ответ был в разобранной задаче. Сравни оба условия и выпиши изменившиеся данные.';
  }
  if(graphic)return graphicCorrection(id,graphic,row,value);
+ const matched=guidedTasks.get(id)?.retryMistakes?.find(m=>judge(m.value,value).correct);
+ if(matched)return matched.message;
  if(Array.isArray(row.answer)){
   if(judge([...row.answer].reverse(),value).correct)return 'Проверь порядок чисел. Что в условии просят записать первым?';
   const index=value.split(';').findIndex((part,i)=>!judge(row.answer[i],part).correct);
@@ -134,8 +220,14 @@ function correction(row,previous,value,id,graphic){
 }
 
 function attach(host,{id,progress,save,format,previous}){
- const row=group(id);
- if(!host||!row?.prompt)return;
+ const task=guidedTasks.get(id);
+ if(!host&&task)attachGuidance(task);
+ const current=group(id);
+ if(!host||!current?.prompt)return;
+ const saved=progress.practice[id];
+ const prior=id===revisedRetry&&saved&&saved.revision!==2;
+ const archived=prior&&(saved.correct||saved.shown);
+ const row=archived?{...current,...priorRetry}:current;
  const graphic=retryGraphic(id,row);
  const illustration=graphic?
   '<figure class="diagram"><svg viewBox="0 0 240 '+graphic.height+'" role="img" aria-label="'+format(graphic.description)+'" fill="#173a30" font-size="16" text-anchor="middle">'+
@@ -144,13 +236,16 @@ function attach(host,{id,progress,save,format,previous}){
  const tuple=Array.isArray(row.answer);
  const persist=patch=>{
   state=progress.practice[id]={...state,...patch,at:Date.now()};
+  if(id===revisedRetry)state.revision=2;
   save();
  };
  const paint=()=>{
   const finished=state.correct||state.shown;
   const label=state.shown?'Разбор открыт':state.correct?(state.errors?'Ошибка исправлена':'Верно с первой попытки'):'На других данных';
   const answer=(tuple?row.answer.join('; '):String(row.answer)).replace(/\./g,',');
+  const note=archived?'Сохранён разбор прежнего условия.':prior&&state.revision!==2?'Данные изменились. Проверь сохранённый черновик по новому условию.':'';
   host.innerHTML='<h3 tabindex="-1">'+label+'</h3>'+illustration+
+   (note?'<p class="retry-note">'+note+'</p>':'')+
    '<p class="retry-question" id="retry-question">'+format(graphic?.question||row.prompt)+'</p>'+
    (finished?'<div class="retry-result" role="status"><strong>Ответ · '+format(answer)+'</strong><p>'+format(row.solution)+'</p></div>':
     '<form class="retry-form"><div class="answer-form"><input class="answer-input" aria-labelledby="retry-question" aria-describedby="'+(graphic?'retry-data ':'')+'retry-message" autocomplete="off" maxlength="160" placeholder="'+(tuple?'Числа через ;':'Введи ответ')+'"><button class="btn" type="submit">Проверить себя</button></div>'+
