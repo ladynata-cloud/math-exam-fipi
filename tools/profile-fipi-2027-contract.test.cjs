@@ -371,13 +371,28 @@ test('H02 preserves H01 parsing, START persistence and the existing exam bank', 
   // suite checks the legacy page using fixed 2026 task and scoring fixtures.
   const files = {
     'ege-profil/start/checks.js': 'cf2db7ec857df82b6aa5a2097a827f96f2da6e2c0e9a56f79c8087664715f242',
-    'ege-profil/start/state.js': '69e1f4e3b052a9a7484c5bb9cadffcf942449d200c2cd8ab4447ad4aa4ca4f70',
+    'ege-profil/start/state.js': 'a92dad7ed9e973ae7f4852d8a4a8f2947a085ba87dd6a5b276ccd87a74ba75c2',
     'ege-profil/exam/bank.js': '305b6bf3477df7c7c238f2b5885c177a144b2e7753d589c1357db8819fa377b8',
     'ege-profil/exam/variant.html': '5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d'
   };
-  // Check both versions. Remove only the optional per-condition stamp to
-  // recover the exact earlier state engine. No key or record migration.
-  const legacyState = fs.readFileSync(path.join(root, 'ege-profil/start/state.js'), 'utf8')
+  // Pin all three generations byte for byte. The files loop below checks
+  // the entire current file, including the new ordering and history logic.
+  // Undo only those edits and verify the full previously reviewed file too.
+  const beforeTransfer = fs.readFileSync(path.join(root, 'ege-profil/start/state.js'), 'utf8')
+    .replace(/\/\/ The optional public practice dialog[^]*?(?=function create\(lessons,storage)/, '')
+    .replace(/ if\(publicAttempts\)publicTask=[^]*?(?= function start\(id,mode,)/, '')
+    .replace(/;\n const seen=publicAttempts&&mode[^]*?\n if\(!t\)t=pool.reduce/, ';let t=pool.find(t=>!data.seen[t.id]);if(!t)t=pool.reduce')
+    .replace('familiar:familiar(t)', 'familiar:!!data.seen[t.id]')
+    .replace('  const seen=priorWork(id);seen.add(completed.taskId);', [
+      '  const r=data.records[id]||{},seen=new Set([completed.taskId]);',
+      "  for(const kind of ['guided','independent','recovered','checkpointIndependent','mistakes'])for(const taskId of r[kind]||[])seen.add(taskId);",
+      "  for(const mode of ['guided','plan','independent'])if(data.sessions[id+':'+mode])seen.add(data.sessions[id+':'+mode].taskId);"
+    ].join('\n'))
+    .replace('chooseFresh(l,pool.filter(t=>!knownTask(t)),completed)', 'pool.find(t=>!knownTask(t))')
+    .replace('const api={KEY,create,currentTask}', 'const api={KEY,create}');
+  assert.equal(crypto.createHash('sha256').update(beforeTransfer).digest('hex'), '69e1f4e3b052a9a7484c5bb9cadffcf942449d200c2cd8ab4447ad4aa4ca4f70');
+  // Remove only the optional per-condition stamp. No key or record migration.
+  const legacyState = beforeTransfer
     .replace(/ \/\/ Only changed, versioned public conditions[^]*?(?= function sessionFor)/, '')
     .replaceAll('...condition(t),', '').replace('...condition(t,s),', '')
     .replace('...condition(t,source?.taskId===taskId?source:null),', '');

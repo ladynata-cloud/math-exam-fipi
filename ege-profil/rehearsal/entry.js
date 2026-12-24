@@ -71,6 +71,66 @@
   };
   const priority = (ids, key) => [...new Set([key, ...(ids || '').split(' ')].filter(Boolean))];
   const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : undefined;
+  // Lesson-specific exercises belong to the relevant lesson, not the general
+  // catalogue. Prefer the actual condition even after a detour or a reload.
+  const extensions = {
+    'vec-coordinates':'vShift vEnd vStart vMove',
+    'vec-length':'vLength vDistance vMissing vStretch',
+    'vec-operations':'vSum vDiff vScale vLinear vEquation vNormDiff',
+    'vec-dot':'vDot vPerp vAngle vSelf vCos',
+    'applied-formula':'aHeat aPower aPressure',
+    'applied-formula-limit':'aBrake aDecay aVoltage',
+    'applied-motion':'aMotion',
+    'applied-work':'aJoint aProduction aMissing',
+    'applied-mixture':'aMix aDilute aCompare',
+    'calc-extreme':'eVertex eEnds eOutside eCubic eLog eExp eTrig',
+    'geo-right':'gHyp gLeg gSin gCos gTan gPerimeter',
+    'geo-area':'gArea gAltitude gParallelogram gHeight gShare',
+    'stereo-box':'sVolume sSurface sDiagonal sHeight',
+    'prob-count':'pCount', 'prob-exact':'pExact', 'prob-conditional':'pDraw pTotal pGiven',
+    'algebra-exponential':'lPower', 'algebra-logarithmic':'lLog',
+    'expr-roots':'rAbs rProduct rRatio',
+    'calc-graph':'dSlope', 'calc-sign':'dLocal dInterval', 'fn-hyperbola':'fShift'
+  };
+  const byCondition = {
+    'vec-operations-sum':'vSum', 'vec-operations-difference':'vDiff',
+    'vec-operations-scale':'vScale', 'vec-operations-combination':'vLinear',
+    'vec-operations-equation':'vEquation', 'vec-dot-self':'vSelf',
+    'calc-extreme-1':'eVertex', 'calc-extreme-2':'eEnds','calc-extreme-3':'eCubic',
+    'calc-extreme-4':'eEnds', 'calc-extreme-5':'eOutside','calc-extreme-6':'eCubic',
+    'geo-right-hypotenuse':'gHyp','geo-right-leg':'gLeg','geo-right-perimeter':'gPerimeter',
+    'geo-right-tangent':'gTan','geo-right-sine':'gSin','geo-right-cosine':'gCos',
+    'geo-area-triangle':'gArea','geo-area-exterior-height':'gArea',
+    'geo-area-two-heights':'gHeight','geo-area-common-height':'gShare',
+    'expr-roots-1':'rProduct','expr-roots-4':'rProduct','expr-roots-2':'rRatio',
+    'expr-roots-5':'rRatio','expr-roots-3':'rAbs','expr-roots-6':'rAbs'
+  };
+  const byKind = {
+    'displacement-coordinate':'vShift','endpoint-coordinate':'vEnd','startpoint-coordinate':'vStart',
+    'translated-coordinate':'vMove','vector-length':'vLength','point-distance':'vDistance',
+    'coordinate-from-length':'vMissing','scaled-length':'vStretch','difference-length':'vNormDiff',
+    'perpendicular-x':'vPerp','dot-angle':'vAngle','cosine-from-dot':'vCos',dot:'vDot',
+    heat:'aHeat',power:'aPower',pressure:'aPressure',braking:'aBrake',decay:'aDecay',
+    'voltage-limit':'aVoltage',motion:'aMotion','joint-work':'aJoint',production:'aProduction',
+    'missing-worker':'aMissing',mixture:'aMix',dilution:'aDilute','two-mixtures':'aCompare',
+    'triangle-height':'gAltitude','parallelogram-area':'gParallelogram',
+    'box-volume':'sVolume','box-surface':'sSurface','box-height':'sHeight',
+    'box-diagonal':'sDiagonal',classical:'pCount',bernoulli:'pExact',
+    'derivative-touch':'dInterval',afterdraw:'pDraw',full:'pTotal',
+    'graph-negative-count':'dSlope','hyperbola-value':'fShift','derivative-sign':'dLocal',
+    conditional:'pGiven',exponential:'lPower',logarithmic:'lLog'
+  };
+  function contextual(page,id,mode,regular) {
+    if (!first) return regular;
+    const choices = page==='fipi' ? Object.entries(extensions)
+      .filter(([lesson]) => root.ProfileExamMap.forLesson(lesson)?.number===Number(mode))
+      .flatMap(([,list]) => list.split(' ')) : (own(extensions,id)||'').split(' ').filter(Boolean);
+    if (!choices.length) return regular;
+    const task = page==='practice' && root.ProfileState?.currentTask?.(id,mode);
+    const focus = task && (own(byCondition,task.id) || own(byKind,task.kind));
+    const firstChoice = choices.includes(focus) ? focus : page==='lesson' ? choices[0] : regular[0];
+    return [...new Set([firstChoice,...choices,...regular])];
+  }
   function selection() {
     const [page, id, n] = location.hash.replace(/^#\/?/, '').split('/');
     const map = root.ProfileExamMap;
@@ -89,7 +149,7 @@
       }
       const k = item?.number ?? ({'random-variables':'random',optimization:'opt','calculus-legacy':'8'})[item?.id];
       const focus = item?.id === 'integral' ? 'integral' : own(lessons, lesson) || (lesson?.startsWith('trig-') ? 'trig' : null);
-      return k ? priority(groups[k], focus) : [];
+      return k ? contextual(page,lesson,n,priority(groups[k],focus)) : [];
     }
     const name = path.replace(/^\/ege-profil\/(?:trainers\/)?/, '');
     if (name === 'azbuka-metodov/') return priority(own(atlas,page) || 'domain interval 7 projection similar space 11 18 random opt');
@@ -119,6 +179,15 @@
     return requests.get(name);
   }
   const banks = {
+    'vector-transfer':'vShift vEnd vStart vMove vLength vDistance vMissing vStretch vSum vDiff vScale vLinear vEquation vNormDiff vPerp vAngle vSelf vCos vDot',
+    'algebra-transfer':'lPower lLog',
+    'applied-transfer':'aHeat aPower aPressure aBrake aDecay aVoltage aMotion aJoint aProduction aMissing aMix aDilute aCompare',
+    'extrema-transfer':'eVertex eEnds eCubic eOutside eLog eExp eTrig',
+    'triangle-transfer':'gHyp gLeg gCos gSin gTan gPerimeter',
+    'first-transfer':'gArea gAltitude gParallelogram gHeight gShare sDiagonal rAbs rProduct rRatio',
+    'box-transfer':'sVolume sSurface sHeight',
+    'graph-transfer':'dSlope fShift dLocal dInterval',
+    'chance-transfer':'pCount pExact pGiven pDraw pTotal',
     equations:'linear quadratic radical exponential powers rational',
     parameters:'rationalParam radicalParam graphParam',
     core:'4 5 6 7 8 9 10 11 12 16 random opt period integral deposit',
@@ -145,9 +214,12 @@
     el.dataset.rehearse = book || ids[0];
     el.setAttribute('aria-haspopup','dialog');
     el.style.cssText = 'box-sizing:border-box;max-width:100%;min-height:44px;background:#075e56;color:white;border:1px solid #075e56;border-radius:12px;padding:8px 14px;cursor:pointer;font:650 15px/1.35 system-ui;white-space:normal;text-transform:none;letter-spacing:normal';
-    const inTask = (second && location.hash.startsWith('#task/')) || (first && location.hash.startsWith('#practice/'));
+    const finished = first && !!host.closest('.result-panel');
+    const inTask = !finished && ((second && location.hash.startsWith('#task/')) || (first && location.hash.startsWith('#practice/')));
     const trainer = path.startsWith('/ege-profil/trainers/') && document.querySelector('script[src*="course-links.js"]');
     el.textContent = book ? titles[book] : hub ? 'Решить задачу' : error ? 'Другой пример · ' + titles[ids[0]] : 'Попробовать на примере';
+    const targeted = first && bankFor(ids[0])?.endsWith('-transfer');
+    if (targeted && finished) el.textContent = 'Ещё пример · ' + titles[ids[0]];
     if ((inTask && before) || trainer) {
       el.textContent += ' · с помощью';
       el.title = 'В текущей задаче будет отмечена помощь';
@@ -219,6 +291,29 @@
     exponential:'Показательное уравнение', powers:'Свойства степеней', rational:'Дробно-рациональное уравнение'
   };
   const all = Object.keys(titles);
+  Object.assign(titles,{
+    vShift:'Направление и сдвиг',vEnd:'Координата конца',vStart:'Координата начала',vMove:'Равные векторы',
+    vLength:'Длина вектора',vDistance:'Расстояние между точками',vMissing:'Координата по длине',
+    vStretch:'Длина после умножения',vSum:'Сумма векторов',vDiff:'Разность векторов',
+    vScale:'Умножение на число',vLinear:'Линейная комбинация',vEquation:'Векторное уравнение',
+    vNormDiff:'Длина разности',vPerp:'Перпендикулярность',vAngle:'Произведение по углу',
+    vSelf:'Скалярный квадрат',vCos:'Косинус угла',vDot:'Произведение по координатам',
+    lPower:'Дробь и показатель степени',lLog:'Логарифм и знак при x',
+    aHeat:'Количество теплоты',aPower:'Мощность по напряжению',aPressure:'Давление в килопаскалях',
+    aBrake:'Время при торможении',aDecay:'Время по логарифму',aVoltage:'Ограничение мощности',
+    aMotion:'Скорость и разность времён',aJoint:'Время совместной работы',aProduction:'Производительность по времени',
+    aMissing:'Работа одного участника',aMix:'Масса слабого раствора',aDilute:'Масса добавленной воды',aCompare:'Два способа изменить смесь',
+    eVertex:'Значение в вершине',eEnds:'Сравнить концы отрезка',eCubic:'Кубическая функция на отрезке',
+    eOutside:'Вершина вне отрезка',eLog:'Логарифм и область определения',eExp:'Произведение с экспонентой',eTrig:'Синус на отрезке',
+    gHyp:'Гипотенуза',gLeg:'Неизвестный катет',gCos:'Гипотенуза по косинусу',gTan:'Катет по соседнему катету',gSin:'Катет по синусу',
+    gPerimeter:'Периметр треугольника',gArea:'Площадь и внешняя высота',gHeight:'Вторая высота',gShare:'Общая высота',
+    gAltitude:'Высота по площади',gParallelogram:'Площадь параллелограмма',
+    sVolume:'Объём параллелепипеда',sSurface:'Площадь поверхности',sHeight:'Высота по объёму',
+    sDiagonal:'Диагональ коробки',pCount:'Подсчёт исходов',pExact:'Точное число успехов',
+    dInterval:'Касание и экстремумы',pDraw:'Без возвращения',pTotal:'Полная вероятность',
+    rAbs:'Корень из квадрата',rProduct:'Произведение корней',rRatio:'Частное корней',
+    dSlope:'Где производная отрицательна',fShift:'Гипербола со сдвигом',dLocal:'Локальный экстремум',pGiven:'Вероятность при условии'
+  });
   function fill(select, ids, value) {
     for (const id of ids) {
       const title = (/^\d+$/.test(id) ? '№' + id + ' · ' : '') + titles[id];
@@ -227,22 +322,76 @@
   }
   function attach(host,before) {
     if (main || path === '/ege-profil/trigonometry/') return;
-    if (!button(host,before)) return;
+    const trigger = button(host,before);
+    if (!trigger) return;
+    // The local extrema in this graph exercise are interior points. Keep
+    // this reading instruction beside the drawing, outside the shared bank.
+    if (first && trigger.dataset.rehearse==='dLocal' && location.hash.startsWith('#practice/calc-sign/')) {
+      const panel=host.closest('.focused-practice');
+      const condition=panel?.querySelector('.task-condition');
+      if (condition && !panel.querySelector('[data-local-extrema]')) {
+        const note=document.createElement('p');
+        note.dataset.localExtrema='';
+        note.className='small';
+        note.textContent='Здесь ищем точку локального экстремума внутри отрезка. Концы отрезка не рассматриваем.';
+        condition.after(note);
+      }
+    }
+    // On the result screen the next full task can use another method.
+    // Keep the focused exercise beside it and explain the two choices.
+    const handoff = host.closest('.result-panel')?.querySelector('.result-handoff');
+    if (first && handoff && bankFor(trigger.dataset.rehearse)?.endsWith('-transfer')) {
+      const line = document.createElement('p');
+      line.className = 'small';
+      line.textContent = 'Чтобы ещё раз проверить этот способ, решите короткий пример. Результат сохранится отдельно.';
+      handoff.prepend(line,host);
+    }
     host.style.minWidth = '0';
     host.style.flexShrink = '1';
     host.style.flexWrap = 'wrap';
     host.style.gap = '6px';
     if (first || second) watchError(before);
   }
+  // Only for the original final questions. The same number at an earlier
+  // step can mean something else entirely (e.g. the scalar product itself).
+  const vectorErrors = {
+    'vec-coordinates-end':[-15,'Ты вычел сдвиг из координаты начала. Чтобы попасть из A в B, прибавь первую координату AB к −6.'],
+    'vec-coordinates-start':[4,'Ты продолжил движение от B. Нужна точка старта, поэтому от ординаты −2 отними вертикальный сдвиг 6.'],
+    'vec-coordinates-equal':[-4,'Это вертикальный сдвиг AB. Примени такой же сдвиг к ординате точки C.'],
+    'vec-length-unknown':[144,'Это квадрат x. Из двух возможных знаков корня выбери тот, который задан условием x > 0.'],
+    'vec-operations-sum':[3,'Ты сложил вторые координаты. Для первой возьми у векторов −3 и 8.'],
+    'vec-operations-difference':[-15,'Получилась сумма вторых координат. Вычти из −6 число −9 вместе с его знаком.'],
+    'vec-operations-scale':[-14,'Координата −7 и множитель −2 оба отрицательны. Проверь знак произведения.'],
+    'vec-operations-combination':[-2,'Проверь знак перед 3b. Из удвоенной ординаты −4 нужно вычесть утроенную ординату 2.'],
+    'vec-operations-equation':[6,'Проверь порядок вычитания. Какое число надо прибавить к 7, чтобы получить 1?'],
+    'vec-dot-positive':[-7,'Второе произведение имеет два отрицательных множителя. Определи его знак, затем сложи с первым.'],
+    'vec-dot-negative':[14,'Проверь знак произведения первых координат. У первого вектора это 3, у второго −4.'],
+    'vec-dot-perpendicular':[0,'Нулю равно скалярное произведение. Какой член должен компенсировать произведение 2 и −15?'],
+    'vec-dot-angle':[48,'Ты перемножил длины. Осталось учесть угол между векторами через косинус 60°.'],
+    'vec-dot-self':[10,'Это длина вектора. При умножении вектора на себя нужен квадрат длины.'],
+    'vec-dot-cosine':[0.5,'Угол тупой, потому что скалярное произведение отрицательно. Проверь знак частного −10 и произведения длин.']
+  };
+  function diagnoseVector(box) {
+    const [page,lesson,mode]=location.hash.slice(1).split('/');
+    if (!first || page!=='practice' || !['plan','independent'].includes(mode)) return;
+    const current=root.ProfileState?.currentTask?.(lesson,mode);
+    const rule=current && own(vectorErrors,current.id);
+    const input=document.getElementById('answer');
+    if (rule && input && root.ProfileCheck?.number(input.value)===rule[0])
+      box.textContent='Пока не сходится. '+rule[1];
+  }
   function watchError(before) {
     const box = document.getElementById('feedback');
     if (!box || box.dataset.hasRehearsal) return;
     box.dataset.hasRehearsal = 'true';
     const show = () => {
-      if (box.matches('.bad,.error') && !box.hidden && !box.querySelector('[data-rehearse]')) {
+      if (box.isConnected && box.matches('.bad,.error') && !box.hidden && !box.querySelector('[data-rehearse]')) {
         const row = document.createElement('div');
         row.style.marginTop = '8px';
-        if (button(row,before,{error:true})) box.append(row);
+        if (button(row,before,{error:true})) {
+          diagnoseVector(box);
+          box.append(row);
+        }
       }
     };
     new MutationObserver(show).observe(box,{childList:true, attributes:true,attributeFilter:['class']});

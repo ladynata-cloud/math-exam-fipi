@@ -5,16 +5,18 @@
   const key = 'mathexam.profileStart2027.extreme.v1';
   const tasks = [
     {
-      formula: '5 − (x − 2)²', question: 'Найди точку максимума функции.',
-      answer: 2, other: 5, point: true,
+      formula: '7 − 2(x − 2)²', question: 'Найди точку максимума функции.',
+      answer: 2, other: 7, point: true,
+      near: 5, explain: 'Это значение функции при x = 1 или x = 3. Найди x, при котором вычитаемый квадрат обращается в ноль.',
       hint: 'Когда квадрат в формуле становится нулём? Какую координату спрашивают?',
-      solution: 'Квадрат неотрицателен. Только при x = 2 из пяти вычитается ноль. Максимум равен 5, а достигается он в точке x = 2. Ответ 2.'
+      solution: 'Квадрат неотрицателен. Только при x = 2 из семи вычитается ноль. Максимум равен 7, а достигается он в точке x = 2. Ответ 2.'
     },
     {
-      formula: '5 − (x − 2)²', question: 'Найди наибольшее значение этой функции на отрезке [−1; 3].',
+      formula: '2x² − 3', question: 'Найди наибольшее значение функции на отрезке [−1; 2].',
       answer: 5, other: 2,
-      hint: 'Сверь вопрос с первым заданием. Теперь нужно подставить найденный x в функцию.',
-      solution: 'Вершина внутри отрезка. Сравним f(−1) = −4, f(2) = 5 и f(3) = 4. Самое большое значение равно 5.'
+      near: -3, explain: 'Это значение в вершине. Ветви направлены вверх. Сравни значения на концах отрезка.',
+      hint: 'Какой из концов отрезка [−1; 2] дальше от нуля? Подставь его координату вместо x в 2x² − 3.',
+      solution: 'В вершине параболы минимум. Сравним f(−1) = −1 и f(2) = 5. Наибольшее значение равно 5.'
     },
     {
       formula: '3 ln(x − 3) − 3x + 9', question: 'Найди точку максимума функции.',
@@ -57,9 +59,17 @@
     try {
       const state = JSON.parse(raw);
       if (state && typeof state.results === 'string' && /^[sh]*$/.test(state.results) &&
-          state.results.length <= tasks.length && typeof state.help === 'boolean') return state;
+          state.results.length <= tasks.length && typeof state.help === 'boolean') {
+        // The old first solution disclosed the next answer. Preserve all prior
+        // marks, but do not count that pending second task as unassisted.
+        const oldPair = state.revision !== 2 && state.results.length === 1;
+        const review = state.results.length === tasks.length && typeof state.review === 'string' &&
+          /^[rh]*$/.test(state.review) && state.review.length <= tasks.length ? state.review : null;
+        const draft = typeof state.draft === 'string' && state.draft.length <= 24 ? state.draft : '';
+        return {revision:2, results:state.results, help:state.help || oldPair, review, draft};
+      }
     } catch (_) { /* Private browsing may disable storage. */ }
-    return {results:'', help:false};
+    return {revision:2, results:'', help:false, review:null, draft:''};
   }
   function mount(head) {
     if (!head || head.querySelector('[data-extreme]')) return;
@@ -96,21 +106,25 @@
       } catch (_) { warn(localOnly); }
     }
     function render(focus) {
-      const n = state.results.length;
+      const repeating = state.review !== null;
+      const n = repeating ? state.review.length : state.results.length;
       if (n === tasks.length) {
         const first = state.results.split('s').length - 1;
-        box.innerHTML = '<h2 tabindex="-1">Практикум завершён</h2><p>С первой попытки без помощи — ' +
+        const clean = repeating ? state.review.split('r').length - 1 : 0;
+        box.innerHTML = '<h2 tabindex="-1">Практикум завершён</h2>' +
+          (repeating ? '<p>Знакомые задачи без помощи в этом повторе — ' + clean + ' из ' + n + '.</p>' : '') +
+          '<p>Первое прохождение. С первой попытки без помощи — ' +
           first + ' из ' + n + '. С разбором или после ошибки — ' + (n - first) + '.</p>' +
           '<p>Для точки запиши x. Для значения вычисли f(x). В задаче на отрезке проверь его концы.</p>' +
           '<button type="button" class="button quiet">Пройти эти вопросы ещё раз</button>';
         box.querySelector('button').onclick = () => {
-          state.results = ''; state.help = false; render(true); save();
+          state.review = ''; state.help = false; state.draft = ''; render(true); save();
         };
         if (focus) box.querySelector('h2').focus();
         return;
       }
       const t = tasks[n];
-      box.innerHTML = '<p class="eyebrow">Практикум · ' + (n + 1) + ' из ' + tasks.length + '</p>' +
+      box.innerHTML = '<p class="eyebrow">' + (repeating ? 'Знакомая задача' : 'Практикум') + ' · ' + (n + 1) + ' из ' + tasks.length + '</p>' +
         '<p id="extreme-formula" tabindex="-1"><strong>f(x) = ' + t.formula + '</strong></p>' +
         '<form><label for="extreme-answer">' + t.question + '</label>' +
         '<div class="actions"><input id="extreme-answer" aria-describedby="extreme-formula" size="8" maxlength="24" autocomplete="off" inputmode="decimal" placeholder="Ответ">' +
@@ -122,6 +136,12 @@
         '<button class="button" type="button" data-next hidden>' + (n === tasks.length - 1 ? 'Итоги' : 'Дальше →') + '</button>' +
         '<p class="small">Отдельная тренировка. Основные задания — ниже.</p>';
       const find = s => box.querySelector(s), form = find('form'), input = find('input'), feedback = find('[role=status]'), next = find('[data-next]');
+      input.value = state.draft;
+      input.oninput = () => {
+        if (!next.hidden) return;
+        state.draft = input.value.slice(0, 24); save();
+      };
+      if (state.help) feedback.textContent = 'Уже была помощь или попытка. Можно закончить задачу для тренировки.';
       function support(message) {
         state.help = true; save();
         feedback.className = 'feedback'; feedback.textContent = message;
@@ -129,8 +149,9 @@
       }
       function finish(show) {
         if (!next.hidden) return;
-        state.results += show || state.help ? 'h' : 's';
-        state.help = false; save();
+        if (repeating) state.review += show || state.help ? 'h' : 'r';
+        else state.results += show || state.help ? 'h' : 's';
+        state.help = false; state.draft = ''; save();
         feedback.className = show ? 'feedback' : 'feedback good';
         feedback.innerHTML = (show ? '<strong>Разбор.</strong> ' : '<strong>Верно.</strong> ') + t.solution;
         find('[data-support]').hidden = true; form.hidden = true;
@@ -138,7 +159,8 @@
         next.hidden = false; next.focus();
       }
       find('[data-sign]').onclick = () => {
-        input.value = /^[-−]/.test(input.value) ? input.value.slice(1) : '-' + input.value;
+        input.value = /^[-−]/.test(input.value) ? input.value.slice(1) : '-' + input.value.replace(/^\+/, '');
+        input.oninput();
         input.focus();
       };
       find('[data-hint]').onclick = () => support(t.hint);
@@ -152,7 +174,8 @@
         const x = Number(value);
         const exactInteger = !/\.\d*[1-9]/.test(value);
         if (x === t.answer && exactInteger) return finish(false);
-        if (x === t.other && exactInteger) support(t.point ? 'Это значение функции. Где на оси x оно достигается?' :
+        if (x === t.near && exactInteger) support(t.explain);
+        else if (x === t.other && exactInteger) support(t.point ? 'Это значение функции. Где на оси x оно достигается?' :
           'Это координата x. Подставь её в исходную функцию и найди y.');
         else if (t.bound !== undefined && x <= t.bound) support('При таком x аргумент логарифма неположителен. Начни с области определения.');
         else support('Попробуй ещё раз. ' + t.hint);
