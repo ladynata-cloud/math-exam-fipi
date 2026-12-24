@@ -45,6 +45,12 @@ main.wrap{padding:clamp(32px,4vw,64px) 0 54px}
 .shelf-results span{flex:1 1 270px}
 #offline h3{margin:22px 0 6px}
 .print-links{margin-bottom:20px}
+.larichev-ii{--cloth:#155767;transform:rotate(2deg)}
+@media(min-width:1001px){
+  .shelf.volumes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .volumes .volume{display:grid;grid-template-columns:32% 68%}
+  .volumes .cover{width:min(72%,130px)}
+}
 .larichev{--cloth:#803353;transform:rotate(-2deg)}
 .pchelko{--cloth:#8b4123}.nikitin{--cloth:#1e555e;transform:rotate(3deg)}.kolmogorov{--cloth:#533e74}
 #finder{scroll-margin-top:12px}
@@ -394,11 +400,11 @@ progress{width:min(360px,100%);height:10px;accent-color:var(--green);display:blo
    overriding the system palette on buttons, fields or the dialog itself. */
 @media screen and (forced-colors:active){
   #weeks svg,.case-figure svg,[data-course="mistakes"] .week-picture svg,
-  [data-course="larichev"] :is(figure,.model-art) svg{forced-color-adjust:none;background:#fff}
+  :is([data-course="larichev"],[data-course="larichev-ii"]) :is(figure,.model-art) svg{forced-color-adjust:none;background:#fff}
 }
 @media screen and (forced-colors:active) and (prefers-color-scheme:dark){
   #weeks svg,.case-figure svg,[data-course="mistakes"] .week-picture svg,
-  [data-course="larichev"] :is(figure,.model-art) svg{filter:invert(1) hue-rotate(180deg)}
+  :is([data-course="larichev"],[data-course="larichev-ii"]) :is(figure,.model-art) svg{filter:invert(1) hue-rotate(180deg)}
 }
 @media screen and (max-width:600px){
   .week-picture form{flex-direction:column-reverse;align-items:start}

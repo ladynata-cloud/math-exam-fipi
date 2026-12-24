@@ -20,6 +20,11 @@
   const same = (x,y) => !!(x && y && x[0]*y[1]===x[1]*y[0]);
   const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
   function buildIndex(link) {
+    const entries=buildReferences(link);
+    if(link.dataset.part)for(const entry of entries)entry.headings.push('часть '+link.dataset.part);
+    return entries;
+  }
+  function buildReferences(link) {
     const source=normalize(link.dataset.source);
     const title=normalize(link.textContent).replace(source,' ')+' '+normalize(link.dataset.topics||'');
     // Keep a worked example from one section and a numbered problem from
@@ -77,7 +82,7 @@
   }
   function matchesText(volumes,q) {
     if(!q)return true;
-    q=q.replace(/(^|\s)(?:часть\s+|ч\.\s*)(ii?)\b,?/g,'$1часть $2 ').replace(/[,·.]+$/,'').trim();
+    q=q.replace(/(^|\s)(?:часть\s+|ч\.\s*)(ii?|[12])\b,?/g,(_,space,part)=>space+'часть '+(part==='1'?'i':part==='2'?'ii':part)+' ').replace(/[,·.]+$/,'').trim();
     return volumes.some(index=>matchesVolume(index,q));
   }
   function matchesVolume(index,q) {
@@ -117,7 +122,7 @@
   const one = (selector,root=document) => root.querySelector(selector);
   const all = (selector,root=document) => Array.from(root.querySelectorAll(selector));
   const id = document.body.dataset.course;
-  const checkFullEntry=!id || id==='mistakes' || id==='larichev';
+  const checkFullEntry=!id || id==='mistakes' || id==='larichev' || id==='larichev-ii';
   const prefix = 'mathExam.sovietBooks.v1.';
   const notice = one('#storage');
   const memory = new Map();
