@@ -715,4 +715,9 @@ if(room){
  }
  room.install({items,bank,routes:boardRoutes,snapshot,restore,upgradeOrdinateSteps});
 }
+if (!room && window.self === window.top && /^https?:$/.test(location.protocol) && location.pathname.startsWith('/ege-profil/space-methods/')) {
+ const practice = document.createElement('script');
+ practice.src = '/ege-profil/rehearsal/entry.js';
+ document.head.append(practice);
+}
 })();

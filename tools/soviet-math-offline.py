@@ -9,8 +9,12 @@ COURSES = ROOT / 'soviet-math/courses'
 ARCHIVE = ROOT / 'downloads/soviet-math/MathExam-offline.zip'
 SUBJECTS = ('arithmetic', 'algebra', 'geometry', 'skanavi', 'popova', 'makarychev', 'pogorelov',
             'pchelko', 'nikitin', 'kolmogorov')
+PAGES = (*SUBJECTS, 'mistakes')
 DOWNLOADS = {
-    'MathExam-6-nedel.pdf': 'К задаче Сканави за шесть недель · 42 с.',
+    'MathExam-Skanavi-practice.pdf': 'Найди первую ошибку · 18 разборов к Сканави · 38 с.',
+    'MathExam-journal-252.pdf': 'Журнал по десяти книгам · 252 урока и 42 проверочные · 44 с.',
+    'MathExam-6-nedel.pdf': 'К задаче Сканави за шесть недель · первая ступень · 42 с.',
+    'MathExam-6-nedel-2.pdf': 'К задаче Сканави за шесть недель · вторая ступень · 42 с.',
     'MathExam-54-uroka.pdf': 'Занятия и решения · Пчёлко и Поляк, Никитин, Колмогоров и соавторы · 111 с.',
     'MathExam-1964-1967-1987.pdf': 'Планы и проверочные работы · 1964, 1967, 1987 · 36 с.',
     'MathExam-Skanavi-1978.pdf': 'Указатель задач Сканави · 2 с.',
@@ -36,15 +40,21 @@ MathExam  ·  https://mathexam.space/soviet-math/courses/
 Распакуйте весь архив в одну папку и откройте index.html в браузере.
 Доступны 252 урока, 42 проверочные работы, 882 упражнения с автоматической проверкой, 42 вопроса для письменного рассуждения и 42 задачи для выбора стартовой темы.
 
+В практикуме «Найди первую ошибку» (mistakes.html) ещё 54 упражнения. Выберите один из 18 разборов. Найдите первую неверную строку, исправьте результат и решите похожую задачу. Две ссылки после заданий ведут к подготовительному уроку и к задаче Сканави. Прогресс практикума учитывается отдельно.
+
+Для печати откройте MathExam-Skanavi-practice.pdf. На с. 3–20 задания, на с. 21–38 подсказки и решения. В оглавлении выберите название задачи для перехода к условию или номер страницы в правом столбце для перехода к разбору. Ссылки на сайт и QR-коды требуют интернета.
+
+В журнале MathExam-journal-252.pdf один лист на шесть уроков и проверочную работу. Выберите книгу на с. 1. Ведите журнал на бумаге или сохраняйте свою копию в программе с поддержкой форм PDF. Отметки в файле и результаты в браузере хранятся отдельно. Ссылки и коды в журнале ведут на сайт. Без сети открывайте уроки из index.html по названию книги и номеру занятия.
+
 1. КАК ВЫБРАТЬ ЗАНЯТИЕ
 
 В разделе «С чего начать» есть три задачи к курсу из 18 уроков или шесть к курсу из 36 уроков. Разрешается пропускать трудные задачи. В конце получите список уроков для повторения. К курсам из 36 уроков прилагается MathExam-start.pdf. На с. 1–4 условия, на с. 5–8 ответы и разборы.
 
 Выберите предмет и класс на странице выбора книги. Поиск по всем книгам не зависит от этих настроек. Для поиска введите тему или указатель, например «№ 4.036», «п. 102», «§ 41» или «с. 85». В разделе «От школьной темы к задаче Сканави» выберите один из девяти маршрутов через несколько книг.
 
-В разделе «К задаче Сканави за шесть недель» три плана. В каждом есть шесть пар уроков и шесть дополнительных задач. Выберите тему в index.html. Пройдите первый урок и вернитесь к своей неделе по ссылке внизу урока. После второго урока решите задачу недели в тетради. Ответ введите в поле под условием. Задачи плана учитываются отдельно от 882 заданий основных курсов.
+В разделе «К задаче Сканави за шесть недель» две ступени по три плана. В каждом плане есть шесть пар уроков и шесть дополнительных задач. Выберите тему в index.html. Пройдите первый урок и вернитесь к своей неделе по ссылке внизу урока. После второго урока решите задачу недели в тетради. Ответ введите в поле под условием. Задачи плана учитываются отдельно от 882 заданий основных курсов.
 
-Для занятий на бумаге откройте MathExam-6-nedel.pdf. Первый план начинается на с. 3, второй на с. 16, третий на с. 29. В каждом плане есть шесть листов для работы и шесть страниц с разборами. Если браузер хранит прогресс отдельно для каждого файла, отмечайте пройденные уроки в тетради.
+Для занятий на бумаге откройте MathExam-6-nedel.pdf для первой ступени или MathExam-6-nedel-2.pdf для второй. В обеих тетрадях первый план начинается на с. 3, второй на с. 16, третий на с. 29. В каждом плане есть шесть листов для работы и шесть страниц с разборами. Если браузер хранит прогресс отдельно для каждого файла, отмечайте пройденные уроки в тетради.
 
 2. КАК РАБОТАТЬ С КНИГОЙ
 
@@ -85,7 +95,7 @@ def local_link(match):
         href = 'https://mathexam.space' + href
     elif href == '../' or href.startswith('../#week-'):
         href = 'index.html' + href[3:]
-    elif href.split('#')[0].removeprefix('../').strip('/') in SUBJECTS:
+    elif href.split('#')[0].removeprefix('../').strip('/') in PAGES:
         name, separator, anchor = href.partition('#')
         href = name.removeprefix('../').strip('/') + '.html' + separator + anchor
     return 'href="' + href + '"'
@@ -95,7 +105,7 @@ def page(subject):
     body = (COURSES / subject / 'index.html').read_text(encoding='utf-8')
     style = (COURSES / 'books.css').read_text(encoding='utf-8')
     script = (COURSES / 'practice.js').read_text(encoding='utf-8')
-    if subject:
+    if subject in SUBJECTS:
         script += '\n' + (COURSES / 'explore.js').read_text(encoding='utf-8')
     body = re.sub(r'href="([^"]+)"', local_link, body)
     body = re.sub(r'<link rel="stylesheet"[^>]+>', lambda m: '<style>' + style + '</style>', body)
@@ -126,9 +136,9 @@ def page(subject):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
-    parser.add_argument('--pdf-dir', type=Path, help='Folder containing all fifteen approved print files')
+    parser.add_argument('--pdf-dir', type=Path, help='Folder containing all approved print files')
     args = parser.parse_args()
-    files = {(k or 'index') + '.html': page(k) for k in ('', *SUBJECTS)}
+    files = {(k or 'index') + '.html': page(k) for k in ('', *PAGES)}
     files['LICENSE.txt'] = (ROOT / 'LICENSE').read_bytes()
     files['Прочитайте меня.txt'] = README.encode('utf-8-sig')
     if args.pdf_dir:
@@ -154,7 +164,7 @@ def main():
         for name, payload in files.items():
             if archive.read(name) != payload:
                 raise ValueError('Stale ' + name)
-    print('SOVIET_OFFLINE_OK · 11 HTML, 15 PDF, license and instructions')
+    print('SOVIET_OFFLINE_OK · 12 HTML, 18 PDF, license and instructions')
 
 
 if __name__ == '__main__':

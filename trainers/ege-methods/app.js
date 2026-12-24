@@ -541,4 +541,9 @@
     }
   }
   render();
+  if (window.self === window.top && /^https?:$/.test(location.protocol) && location.pathname === '/trainers/ege-methods.html') {
+    const practice = document.createElement('script');
+    practice.src = '/ege-profil/rehearsal/entry.js';
+    document.head.append(practice);
+  }
 })(window);

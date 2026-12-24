@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#f5f7fa">
+<title>Разность квадратов · Алгебра 7 класса · MathExam</title>
+<meta name="description" content="Как выбрать первый квадрат, умножить разность на сумму и разложить на множители. 36 заданий с проверкой по теме § 12 учебника Макарычева для 7 класса.">
+<link rel="canonical" href="https://mathexam.space/trainers/raznost-kvadratov-7.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23047368' d='M2 2h15v13h13v15H2z'/%3E%3Cpath fill='%23f3ad44' d='M21 2h9v9h-9z'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#15283e;--muted:#53677b;--teal:#006e60;--green:#e6f5ef;--violet:#6e49ad;--lav:#f2edfb;--line:#dce5eb;--paper:#fff;--bg:#f5f7fa;--math:"Cambria Math","Times New Roman",serif}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:transparent;padding:0;touch-action:manipulation;font-weight:600;border-radius:12px;transition:background .15s,border-color .15s,box-shadow .15s}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #2369be;outline-offset:3px}
+button:disabled{cursor:default}
+button:active:not(:disabled){transform:translateY(1px)}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.wrap{width:min(1060px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,.row,.brand,.btn,.flex,.chips,.formula,.title,.between{display:flex;align-items:center}
+.bar,.between,.title{justify-content:space-between;gap:10px}
+.bar{height:72px}
+.brand{min-height:48px;color:var(--ink);text-decoration:none;font-size:22px;font-weight:800;letter-spacing:-.9px;gap:9px}
+.brand em{color:var(--teal);font-style:normal}
+.btn{min-height:44px;justify-content:center;gap:8px;padding:10px 16px;font-size:15px;line-height:1.25}
+.outline{background:white;border:1px solid #cedbe3}
+.outline:hover,.chip:hover,.ico:hover{background:#f2f8f7;border-color:#92bbb7}
+.primary{background:var(--teal);color:white;min-height:50px;padding:12px 23px;font-size:16px}
+.primary:hover{background:#01574e}
+.soft{color:var(--teal);background:var(--green)}
+.soft:hover{background:#d2ece5}
+.btn.link{color:var(--muted);text-decoration:underline;text-decoration-color:#abbac4;text-underline-offset:4px}
+.btn.link:hover{color:var(--teal)}
+.bar .btn{padding:9px 14px}
+.title{margin:32px 0 22px}
+.sub{font-size:14px;color:var(--muted);font-weight:500;margin-bottom:6px}
+h1{font-size:clamp(30px,4vw,40px);letter-spacing:-1.45px;line-height:1.18}
+h2{font-size:clamp(22px,3vw,26px);letter-spacing:-.55px;line-height:1.22}
+h3{font-size:18px;line-height:1.35}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 314px;gap:24px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);box-shadow:0 4px 15px #273b5005,0 1px 2px #273b5006;border-radius:22px;min-width:0}
+.work{padding:26px 30px 24px;scroll-margin-top:12px}
+.work:focus{outline:none}
+.step{display:flex;align-items:center;gap:10px;color:var(--teal);font-size:14px;font-weight:700}
+.step b{font-size:13px;border-radius:7px;background:var(--green);padding:4px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:4px;margin-right:-5px}
+.dot{width:26px;height:36px;display:grid;place-items:center;border-radius:7px}
+.dot::before{content:"";display:block;width:22px;height:7px;background:#e5ebef;border-radius:4px}
+.dot.done::before{background:#54b496}
+.dot.retry::before{background:#eda944}
+.dot.now::before{background:var(--teal);outline:2px solid var(--teal);outline-offset:2px}
+.dot:hover{background:#f0f4f8}
+.work h2{margin:19px 0 16px}
+.ref{color:var(--muted);font-size:14px;font-weight:500;letter-spacing:0;margin-left:9px;white-space:nowrap}
+.math,.answer input,.chip,.pick,.formula{font-family:var(--math);font-weight:400;font-variant-numeric:lining-nums}
+.math,.formula{line-height:1.32}
+.math i,.formula i,.chip i,.pick i{font-family:"Times New Roman",serif}
+.formula{background-color:#f4f8fb;background-image:linear-gradient(#51779d0c 1px,transparent 1px),linear-gradient(90deg,#51779d0c 1px,transparent 1px);background-position:50% 50%;background-size:22px 22px;border:1px solid #e5edf3;border-radius:16px;min-height:132px;padding:22px 6px;flex-direction:column;justify-content:center;gap:8px;text-align:center;font-size:clamp(30px,3.65vw,43px)}
+.formula.small{font-size:clamp(25px,3vw,34px)}
+.atom{white-space:nowrap;display:inline-block}
+.A{color:var(--teal)}
+.B{color:var(--violet)}
+.pa,.pb{border-radius:6px;padding:0 .09em}
+.pa{background:#d8f3e9;color:#00695a}
+.pb{background:#eee6fb;color:#6440a4}
+.eq{display:flex;align-items:center;justify-content:center;gap:.12em;flex-wrap:wrap}
+.swap{animation:rise .3s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rule{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.prompt{margin:22px 0 14px;font-size:18px;line-height:1.4;font-weight:600}
+.note,.asideNote,footer{font-size:14px;color:var(--muted)}
+.note{margin-top:-7px;margin-bottom:13px}
+.choices,.answer,.actions,.chips,.flex{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.choices{gap:16px}
+.pick{flex:1;border:2px solid #d6e2e9;border-radius:14px;background:#fff;font-size:32px;min-height:70px;transition:background .16s,border-color .16s}
+.pick:hover{border-color:#298d81;background:#f0faf6}
+.pick.wrong{background:#fff6e7;border-color:#cc8b26}
+.answer{gap:10px;font:32px/1.3 var(--math);margin:15px 0}
+.answer input{width:min(33%,165px);min-width:0;text-align:center;font-size:27px;line-height:1.25;border-radius:12px;border:1.5px solid #b3c5d2;height:57px;background:#fff;padding:3px}
+.answer input.single{width:min(78%,240px)}
+.answer input:focus{border-color:var(--teal);box-shadow:0 0 0 3px #05776420;outline:0}
+.answer input.bad{border-color:#b87113;background:#fffbf2}
+.answer input.good{color:var(--teal);background:#f2faf4;border-color:#409985}
+.answer input::placeholder,.ghost{color:#788b9b}
+.mirror{font-size:25px;text-align:center;margin:8px 0;overflow-wrap:anywhere}
+.blank{display:inline-flex;border:1.5px dashed #79989d;color:var(--teal);background:#fff;border-radius:.2em;justify-content:center;align-items:center;min-width:1.42em;line-height:1.15}
+.chips{gap:7px;margin:10px auto 16px}
+.chip{height:42px;min-width:44px;padding:0 10px;border:1px solid #d5e0e8;background:#f8fafc;font-size:22px;display:grid;place-items:center;border-radius:10px}
+.chip span{font-size:16px}
+.actions{margin-top:21px;gap:10px}
+.actions .primary{flex:1 0 42%}
+.actions.just{justify-content:flex-start}
+.actions.just .btn{flex:none}
+.alert,.help,.pass{border-radius:14px;padding:14px 17px;margin-top:16px;line-height:1.5;font-size:16px;overflow-wrap:anywhere}
+.help{background:#edf4fb;color:#224669}
+.alert{background:#fff3dd;color:#814401}
+.pass{background:var(--green);color:#08594d}
+.feedback b{display:block;margin-bottom:3px}
+.feedback .math{font-size:1.24em}
+.work .solution .formula{margin-top:14px;min-height:90px}
+.result{font-size:clamp(26px,3vw,35px);text-align:center;margin:17px auto 6px}
+.status{display:flex;gap:9px;align-items:center;font-weight:700;color:var(--teal);margin-top:19px}
+.breakdown{padding:0 6px;text-align:center}
+.breakdown .math{font-size:clamp(22px,2.6vw,28px);margin:8px auto}
+.breakdown p{margin-top:12px}
+.compare{font-size:clamp(17px,2.15vw,24px);margin-top:12px;text-align:center}
+.compare>div{padding:4px 0}
+.track{padding:23px 16px 15px}
+.track .between{margin:0 7px 14px}
+.track strong{font-size:14px;font-variant-numeric:tabular-nums;color:var(--teal);white-space:nowrap}
+.progress{height:7px;border-radius:10px;background:#e7edf0;overflow:hidden;margin:0 7px 17px}
+.progress div{height:100%;background:#118577;border-radius:10px;transition:width .4s}
+.stage{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-size:15px;line-height:1.28;font-weight:500;margin-top:4px;padding:10px 9px}
+.stage:hover{background:#f4f7fa}
+.stage.current{background:var(--green);color:#005f53;font-weight:650}
+.stage span:last-child{margin-left:auto;color:#53677b;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mark{display:grid;place-items:center;flex:none;border-radius:10px;width:35px;height:35px;background:#f1f5f8;color:#435a73;font-size:15px;font-weight:700}
+.current .mark{color:white;background:var(--teal)}
+.finished:not(.current) .mark{background:var(--green);color:var(--teal)}
+.asideNote{padding:13px 8px;display:flex;align-items:flex-start;gap:7px;font-size:13px}
+.asideNote svg{margin-top:2px}
+.extra{width:100%;margin-top:12px}
+footer{padding:24px 0 26px;font-size:13px;line-height:1.6}
+dialog{max-width:min(510px,94%);max-height:92dvh;overflow:auto;border:0;border-radius:22px;padding:25px;color:var(--ink);box-shadow:0 12px 60px #0b20322a}
+dialog::backdrop{background:#0d213962;backdrop-filter:blur(3px)}
+dialog .between{margin-bottom:16px}
+.ico{height:42px;width:42px;display:grid;place-items:center;background:#f0f4f7}
+dialog .formula{min-height:100px;font-size:clamp(23px,5vw,32px);margin-bottom:18px}
+dialog .math{font-size:1.3em}
+dialog p{margin:10px 0}
+dialog .primary{width:100%;margin-top:15px}
+dialog .rule{background:#f3f6fa;border-radius:14px;padding:14px 6px;gap:6px;font-size:22px}
+.rule .math{font-size:1em}
+.rule del{color:var(--violet);text-decoration-thickness:2px}
+.stats{padding:16px;background:#f3f7fa;border-radius:14px;margin:17px 0;display:grid;gap:9px}
+.list{display:flex;flex-wrap:wrap;gap:8px;margin:15px auto}
+.list .btn{min-width:45px;padding:10px 12px}
+.mobile{display:none}
+@media(max-width:900px){
+ .grid{grid-template-columns:minmax(0,1fr) 270px;gap:15px}
+ .track{padding:18px 10px 11px}
+ .work{padding:22px}
+ .stage{gap:8px;font-size:14px;padding:10px 7px}
+ .wrap{width:95%}
+ .actions{gap:6px}
+ .btn{padding:10px 13px}
+}
+@media(max-width:760px){
+ .wrap{width:min(94%,620px)}
+ .grid{display:flex;flex-direction:column;gap:15px}
+ .work,aside{width:100%}
+ .bar{height:58px}
+ .brand{font-size:20px;gap:7px}
+ .brand svg{width:27px}
+ .bar .btn{font-size:14px;padding:7px 11px;min-height:40px}
+ .title{margin:20px 0 16px}
+ .sub{font-size:13px}
+ .mobile{display:flex}
+ h1{font-size:clamp(23px,6.4vw,32px);letter-spacing:-.7px}
+ .title .btn{padding:8px 11px;font-size:14px;align-self:end;gap:6px;min-height:41px}
+ .work{padding:16px 18px 18px}
+ .work h2{margin:14px 0}
+ .track{padding:19px 14px 14px;scroll-margin:12px}
+ .stage{font-size:16px}
+ .formula{min-height:108px;font-size:clamp(26px,7.5vw,40px)}
+ .formula.small{font-size:clamp(20px,5.8vw,30px)}
+ .prompt{font-size:17px;margin:18px 0 12px}
+ .pick{font-size:28px;min-height:62px}
+ .actions .primary{flex:1 0 100%}
+ .actions.just .btn{flex:1 0 auto}
+ .answer input{font-size:24px}
+ .dot{width:23px;height:38px}
+ .dot:before{width:17px}
+ .step{gap:6px}
+ .step b{font-size:12px;padding:4px 6px}
+ .tabs{gap:1px}
+ .ref{font-size:13px;margin-left:6px}
+ .compare{font-size:clamp(15px,4.5vw,22px)}
+ .feedback{font-size:15px}
+ .card{border-radius:18px}
+ footer{padding-top:6px}
+}
+@media(max-width:410px){
+ .title .btn svg{display:none}
+ .title .btn{font-size:13px;padding:7px 10px}
+ .sub{font-size:12px}
+ .work{padding:12px 13px 16px}
+ h2{font-size:20px}
+ .step{font-size:13px}
+ .dot{width:21px}
+ .dot::before{width:15px}
+ .chip{min-width:39px;padding:0 7px}
+ .answer{gap:6px;font-size:26px}
+ .actions .btn{font-size:14px;padding:10px}
+ .btn.primary{font-size:16px}
+ .math.compare .eq{gap:0}
+ dialog{padding:18px 14px}
+}
+@media(max-width:360px){
+ .work>.between{flex-wrap:wrap;gap:2px}
+ .tabs{margin:auto}
+ .step{width:100%;justify-content:center}
+ .title .btn{flex-shrink:0}
+}
+.focusDiff{background:#fff0cc;box-shadow:0 0 0 2px #f7da92;border-radius:6px}
+.explainSwap{font:500 14px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--muted);margin:4px 0}
+#rewrite{font-size:.88em}
+.result .eq,.formula .eq,.breakdown .eq{column-gap:.14em}
+.testTip{font-size:14px;color:#675121;background:#fff5d9;padding:9px 13px;border-radius:10px;margin-bottom:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap bar">
+  <a class="brand" data-mathexam-home-link href="/" target="_self" aria-label="На главную MathExam" title="На главную MathExam">
+   <svg viewBox="0 0 32 32" height="32" width="32" aria-hidden="true"><path d="M4 1h13v14h14v13q0 3-3 3H4q-3 0-3-3V4q0-3 3-3" fill="#037568"/><rect width="10" height="10" x="21" y="1" rx="2" fill="#efa83a"/></svg>
+   <span>Math<em>Exam</em></span>
+  </a>
+  <button class="btn outline" id="rule"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Формула</button>
+ </div>
+</header>
+<main class="wrap">
+ <div class="title">
+  <div><div class="sub">Алгебра, 7 класс &nbsp;·&nbsp; Макарычев, § 12</div><h1>Разность квадратов</h1></div>
+  <button class="btn outline mobile" id="goPlan">План <span id="tiny">0/36</span></button>
+ </div>
+ <div class="grid">
+  <section id="work" class="card work" tabindex="-1" aria-label="Задание"><noscript>Для проверки ответов включи JavaScript в браузере.</noscript></section>
+  <aside>
+   <nav class="card track" id="plan" aria-label="План занятия" tabindex="-1"></nav>
+   <div class="asideNote" id="saving"></div>
+  </aside>
+ </div>
+ <footer>По теме § 12 учебника «Алгебра. 7 класс» Ю. Н. Макарычева и соавторов, 2024 г.<br>Первый пример — № 871 (д). Остальные задания составлены для тренировки.</footer>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<script>
+'use strict';
+const mul=(a,b,form=0)=>({kind:'mul',a,b,form});
+const factor=(a,b)=>({kind:'factor',a,b});
+const missing=(a,b,which,form=0)=>({kind:'missing',a,b,which,form});
+const num=(a,b)=>({kind:'num',a:String(a),b:String(b)});
+const groups = [
+ {title:'Порядок квадратов',icon:'arrows',tasks:[
+   mul('5a','8b',3),mul('8b','5a',1),mul('x','6',0),
+   mul('3y','4',3),mul('7','2m',2),mul('4p','3q',2)
+ ]},
+ {title:'Умножение',icon:'times',tasks:[
+   mul('n','9',1),mul('2x','5',0),mul('6b','a',3),
+   mul('3','7c',1),mul('10m','4n',2),mul('9x','5y',3)
+ ]},
+ {title:'Степени и дроби',icon:'power',tasks:[
+   mul('x^2','3',0),mul('y^2','6',3),mul('2a^3','5b^2',2),
+   mul('0,4m','n',1),mul('3x^2','0,7y',3),mul('1,2c^3','0,5d^2',0)
+ ]},
+ {title:'Разложение на множители',icon:'split',tasks:[
+   missing('3x','2y','b',0),missing('7a','5b','a',3),
+   factor('x','8'),factor('4m','3n'),factor('5a^2','2b'),factor('0,6p','q^3')
+ ]},
+ {title:'Устный счёт',icon:'calc',tasks:[
+   num(10,1),num(30,2),num(50,3),num(100,4),num(200,1),num(1000,3)
+ ]},
+ {title:'Самостоятельная',icon:'flag',tasks:[
+   mul('4b','7a',3),mul('6x','2y',2),missing('5n^2','4m','a',2),
+   mul('0,3y','2x^3',3),factor('8a','5b'),num(100,7)
+ ]}
+];
+const supers='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function parts(s){
+ const m=/^(\d+(?:[.,]\d+)?)?([a-z])?(?:\^(\d+))?$/.exec(s);
+ if(!m||(!m[1]&&!m[2])||(!m[2]&&m[3]))return null;
+ return {k:m[1]||'1',v:m[2]||'',e:m[2]?Number(m[3]||1):0};
+}
+function square(s){
+ const {k,v,e}=parts(s);
+ const [u,f='']=k.split(/[.,]/);
+ const product=String(Number(u+f)**2).padStart(2*f.length+1,'0');
+ const c=f?product.slice(0,-2*f.length)+','+product.slice(-2*f.length):product;
+ return (v&&c==='1'?'':c)+(v?v+'^'+(2*e):'');
+}
+function answers(t){
+ const {a,b,kind}=t;
+ if(kind==='num')return [String((+a)**2-(+b)**2)];
+ if(kind==='factor')return [a,b];
+ if(kind==='missing')return [t[t.which]];
+ return [square(a),square(b)];
+}
+// END MATH
+const $=id=>document.getElementById(id);
+const work=$('work'),modal=$('modal'),plan=$('plan');
+const icons={
+  next:'M4 12h16m-7-7 7 7-7 7',check:'M4 12l5 5L20 6',close:'M6 6l12 12M18 6 6 18',
+  bulb:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 4h4',
+  retry:'M3 5v6h6M3 11a9 9 0 1 1 2 7',
+  saved:'M20 12a8 8 0 1 1-8-8m-4 7 4 4 9-10',
+  backspace:'M9 5h13v14H9L2 12zM12 9l6 6m0-6-6 6',
+  arrows:'M4 8h16l-4-4m4 12H4l4 4',times:'M6 6l12 12M18 6 6 18',
+  power:'M3 9l8 11m0-11L3 20m11-15c0-4 7-4 6 0l-6 6h7',
+  split:'M9 3Q1 12 9 21M15 3q8 9 0 18',
+  calc:'M5 2h14v20H5zM8 7h8M9 12h.4m5.2 0h.4m-6 5h.4m5.2 0h.4',
+  flag:'M5 22V4q4-3 8-1t7 0v11q-3 2-7 0t-8 1'
+};
+function icon(name,size=19){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[name]+'"/></svg>'}
+function btn(id,txt,style='outline'){return '<button type="button" id="'+id+'" class="btn '+style+'">'+txt+'</button>'}
+function on(id,fn){if($(id))$(id).onclick=fn}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function pretty(s){if(/[^\da-zA-Z.,^]/.test(s))return esc(s);return esc(s).replace(/\^(\d+)/g,(_,d)=>[...d].map(x=>supers[x]).join('')).replace(/([a-z])/gi,'<i>$1</i>')}
+function atom(s,cls=''){return '<span class="atom '+cls+'">'+s+'</span>'}
+const mono=(s,cls='')=>atom(pretty(s),cls);
+const equation=s=>'<div class="math eq">'+s+'</div>';
+const block=s=>'<div class="math">'+s+'</div>';
+const m=s=>'<span class="math">'+s+'</span>';
+const minus=' − ', plus=' + ';
+function product(t,a=mono(t.a),b=mono(t.b)){
+ const d=atom('('+a+minus+b+')','difference'),sum=atom('('+(t.form>1?b+plus+a:a+plus+b)+')','sum');
+ return t.form%2?sum+d:d+sum;
+}
+function colorProduct(t){return product({form:0},mono(t.a,'pa'),mono(t.b,'pb'))}
+function raised(s,cls=''){
+ const {v,k,e}=parts(s);
+ return atom((v&&(k!=='1'||e>1)?'('+pretty(s)+')':pretty(s))+'²',cls);
+}
+const powers=t=>raised(t.a,'A')+minus+raised(t.b,'B');
+const squares=t=>mono(square(t.a),'A')+minus+mono(square(t.b),'B');
+const diff=t=>mono(t.a)+minus+mono(t.b);
+const numbers=t=>atom((+t.a+(+t.b))+' · '+(+t.a-t.b));
+function question(t,guided=false){
+ if(t.kind==='num')return numbers(t);
+ if(t.kind==='factor')return mono(square(t.a))+minus+mono(square(t.b));
+ if(t.kind==='missing'){
+   const hole='<span class="blank">?</span>';
+   return product(t,t.which==='a'?hole:mono(t.a),t.which==='b'?hole:mono(t.b))+'<span>=</span>'+atom(mono(square(t.a))+minus+mono(square(t.b)));
+ }
+ if(guided)return product(t,mono(t.a,'pa'),mono(t.b,'pb'));
+ return product(t);
+}
+const bank=groups.flatMap((g,index)=>g.tasks.map((t,j)=>({...t,g:index,j})));
+const key='mathexam.raznost7.v1';
+let st={i:0,rows:{},summary:false},storageOK=true;
+try{
+ const s=JSON.parse(localStorage.getItem(key));
+ if(s&&Number.isInteger(s.i)&&bank[s.i]&&s.rows&&typeof s.rows==='object')st=s;
+}catch(e){storageOK=false}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(st));storageOK=true}catch(e){storageOK=false}
+ $('saving').innerHTML=icon('saved',15)+(storageOK?'Прогресс хранится в этом браузере.':'Браузер не сохраняет прогресс. Занимайся, пока открыта страница.');
+}
+const rec=i=>st.rows[i]||{};
+const solved=i=>!!rec(i).done;
+const needs=i=>!!rec(i).review;
+const ids=bank.map((_,i)=>i);
+const inside=g=>ids.filter(i=>bank[i].g===g);
+function go(i){
+ st.i=i;st.summary=false;draw();toWork();
+}
+function summary(){st.summary=true;draw();toWork()}
+function toWork(){
+ work.focus({preventScroll:true});
+ if(work.getBoundingClientRect().top<0||work.getBoundingClientRect().top>220)work.scrollIntoView({block:'start'});
+}
+function startReview(i){
+ const r=rec(i);
+ st.rows[i]={review:true,done:r.done,redo:true,first:r.first};
+ go(i);
+}
+function renderPlan(){
+ const n=ids.filter(solved).length,weak=ids.filter(needs);
+ $('tiny').textContent=n+'/'+bank.length;
+ plan.innerHTML='<div class="between"><h3>План занятия</h3><strong>'+n+' из '+bank.length+'</strong></div><div class="progress"><div style="width:'+n/bank.length*100+'%"></div></div>'+
+ groups.map((g,gi)=>{
+   const set=inside(gi),count=set.filter(solved).length,all=count===set.length,cur=bank[st.i].g===gi&&!st.summary;
+   return '<button type="button" data-stage="'+gi+'" class="stage '+(cur?'current ':'')+(all?'finished':'')+'" '+(cur?'aria-current="step"':'')+'><span class="mark">'+icon(all?'check':g.icon)+'</span><span>'+g.title+'</span><span>'+count+'/'+set.length+'</span></button>';
+ }).join('')+
+ (weak.length?btn('repeat',icon('retry',16)+'К повторению · '+weak.length,'outline extra'):'')+
+ (n?btn('results','Мои результаты','soft extra'):'');
+ plan.querySelectorAll('[data-stage]').forEach(el=>el.onclick=()=>{
+   const set=inside(+el.dataset.stage);
+   go(set.includes(st.i)&&!st.summary?st.i:set.find(i=>!solved(i)||rec(i).redo)??set[0]);
+ });
+ on('repeat',()=>startReview(weak.find(i=>i!==st.i)??weak[0]));
+ on('results',summary);
+}
+function sectionBar(t,r){
+ return '<div class="between"><div class="step"><b>'+(t.j+1)+' / 6</b>'+(r.redo?'Повторение':groups[t.g].title)+'</div><div class="tabs">'+
+ inside(t.g).map(i=>{
+   const status=needs(i)?'повторить':solved(i)?'решено':'не решено';
+   return '<button type="button" title="Задание '+(bank[i].j+1)+' · '+status+'" aria-label="Задание '+(bank[i].j+1)+', '+status+'" data-jump="'+i+'" class="dot '+(st.i===i?'now ':'')+(needs(i)?'retry':solved(i)?'done':'')+'" '+(st.i===i?'aria-current="true"':'')+'></button>';
+ }).join('')+'</div></div>';
+}
+const names={mul:'Выполни умножение',num:'Вычисли устно',missing:'Восстанови одночлен',factor:'Разложи на множители'};
+function cue(t,guide){
+ if(guide)return 'Что возведём в квадрат первым?';
+ if(t.kind==='num')return 'Чему равно произведение?';
+ if(t.kind==='factor')return 'Заполни скобку с разностью.';
+ if(t.kind==='missing')return 'Что поставить вместо обоих знаков вопроса?';
+ return 'Запиши ответ без скобок.';
+}
+function description(t){
+ if(t.kind==='factor')return 'Впиши одночлены с положительными коэффициентами. Сумма заполнится сама.';
+ if(t.kind==='missing')return 'Впиши один одночлен с положительным коэффициентом.';
+ if(t.kind==='num')return '';
+ return 'В каждое поле введи один одночлен. Буквы и степени можно выбрать внизу.';
+}
+function fields(t){
+ const pair=answers(t).length===2;
+ const field=(i,label)=>'<input id="field'+i+'" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" type="text" maxlength="18" inputmode="'+(t.kind==='num'?'numeric':'decimal')+'" placeholder="?" aria-label="'+label+'" class="'+(pair?'':'single')+'">';
+ const fact=t.kind==='factor';
+ const a=field(0,pair?fact?'Уменьшаемое':'Первый квадрат':t.kind==='num'?'Произведение':'Пропущенный одночлен');
+ const b=pair?field(1,fact?'Вычитаемое':'Второй квадрат'):'';
+ const letters=[...new Set([parts(t.a).v,parts(t.b).v].filter(Boolean))].sort();
+ const digits=t.kind==='mul'?['²',...([t.a,t.b].some(x=>x.includes('^'))?['⁴','⁶']:[])]:['²','³'];
+ const chars=letters.length?[...letters,...(t.a.includes(',')||t.b.includes(',')?[',']:[]),...digits]:[];
+ const chips=chars.map(ch=>'<button type="button" class="chip" data-insert="'+ch+'">'+(supers.includes(ch)?'<span>□'+ch+'</span>':pretty(ch))+'</button>').join('');
+ return '<div class="answer">'+(fact?'(':'')+a+(pair?'−'+b:'')+(fact?')':'')+'</div>'+
+ (fact?'<div class="mirror math" id="mirror"></div>':'')+
+ (chips?'<div class="chips">'+chips+'<button type="button" class="chip" data-insert="back" aria-label="Стереть символ">'+icon('backspace')+'</button></div>':'');
+}
+function prompt(t,r,guide){
+ const body=guide?'<div class="choices">'+[t.a,t.b].sort().reverse().map(x=>'<button class="pick" type="button" data-pick="'+x+'">'+mono(x)+'</button>').join('')+'</div>':fields(t);
+ return '<div class="prompt">'+cue(t,guide)+'</div>'+(!guide&&description(t)?'<p class="note">'+description(t)+'</p>':'')+body+
+ '<div id="feedback" aria-live="polite"></div><div class="actions '+(guide?'just':'')+'">'+
+ (guide?'':btn('submit','Проверить','primary'))+btn('hint',icon('bulb')+'Подсказка')+
+ btn('show','Разбор','link')+'</div><div id="explain" hidden></div>';
+}
+function draw(){
+ const t=bank[st.i],r=st.rows[st.i]??={};
+ r.values??=answers(t).map(()=>'');
+ const done=r.done&&!r.redo;
+ const guide=t.g===0&&!r.picked&&!done;
+ const colored=t.g===0&&!guide&&t.kind==='mul';
+ renderPlan();save();
+ if(st.summary){renderResults();return}
+ work.innerHTML=sectionBar(t,r)+'<h2>'+names[t.kind]+(st.i===0?'<span class="ref">№ 871 (д)</span>':'')+'</h2>'+
+ (t.g===5&&!done?'<div class="testTip">Для зачёта с первой попытки реши без подсказки, формулы и разбора.</div>':'')+
+ '<div class="formula '+(t.kind==='missing'||t.a.length+t.b.length>9?'small':'')+'">'+equation(question(t,colored))+
+ (colored&&!done&&t.form>1?'<div class="explainSwap">В сумме поменяем слагаемые местами</div><div id="rewrite">'+equation('= '+product({form:t.form-2},mono(t.a,'pa'),mono(t.b,'pb')))+'</div>':'')+
+ (colored&&!done?'<div class="swap">'+equation('= '+powers(t))+'</div>':'')+'</div>'+
+ (done?complete(t,r):prompt(t,r,guide));
+ work.querySelectorAll('[data-jump]').forEach(el=>el.onclick=()=>go(+el.dataset.jump));
+ if(done){bindSuccess(t,r);return}
+ if(guide)work.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{
+   if(el.dataset.pick===t.a){
+     r.picked=true;draw();
+     if($('rewrite')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+       const [a,b]=work.querySelectorAll('#rewrite .sum .atom');
+       const space=b.getBoundingClientRect().left-a.getBoundingClientRect().left;
+       a.animate([{transform:'translate('+space+'px,0)'},{transform:'translate('+space/2+'px,-10px)'},{transform:'none'}],{duration:820,easing:'ease-in-out'});
+       b.animate([{transform:'translate('+(-space)+'px,0)'},{transform:'translate('+(-space/2)+'px,10px)'},{transform:'none'}],{duration:820,easing:'ease-in-out'});
+     }
+     if($('field0').getBoundingClientRect().bottom>innerHeight)work.scrollIntoView({block:'start'});
+     return;
+   }
+   el.classList.add('wrong');work.querySelector('.formula .difference').classList.add('focusDiff');
+   flag(r);
+   feedback('Посмотри на разность.',mono(t.b)+' стоит после минуса в '+m('('+diff(t)+')')+'. Его квадрат нужно вычесть. Выбери то, что стоит до минуса.'+
+     (st.i===0?'<br>Проверка при <i>a</i> = <i>b</i> = 1 даёт 13 · (−3) = −39. Если начать с 64, выйдет 64 − 25 = 39.':''));
+ });
+ else bindFields(t,r);
+ on('hint',()=>{flag(r);if(guide)work.querySelector('.formula .difference').classList.add('focusDiff');feedback('Подсказка',hint(t,r,guide),'help')});
+ on('show',()=>{
+  const box=$('explain');
+  if(box.hidden){
+    flag(r);r.seen=true;save();
+    box.innerHTML='<div class="solution help">'+steps(t)+'</div>';
+    box.hidden=false;$('show').textContent='Скрыть разбор';
+    box.scrollIntoView({block:'nearest'});
+  }else{box.hidden=true;$('show').textContent='Разбор'}
+ });
+}
+function flag(r){if(r.first===undefined)r.first=false;r.helped=true;r.review=true;save();renderPlan()}
+function feedback(title,txt,type='alert'){
+ $('feedback').innerHTML='<div class="feedback '+type+'"><b>'+title+'</b>'+txt+'</div>';
+ if($('feedback').getBoundingClientRect().bottom>innerHeight)$('feedback').scrollIntoView({block:'nearest'});
+}
+function normalize(raw){
+ const aliases={'а':'a','в':'b','б':'b','с':'c','д':'d','м':'m','н':'n','п':'p','р':'p','у':'y','х':'x','й':'q','т':'n','и':'b','ф':'a','ч':'x','ь':'m','з':'p'};
+ return raw.trim().toLowerCase().replace(/\s+/g,'').replace(/−/g,'-')
+   .replace(/^\+/,'').replace(/^([.,])/,'0$1').replace(/[а-я]/g,ch=>aliases[ch]||ch)
+   .replace(/(\d)[*·×](?=[a-z])/,'$1')
+   .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,s=>'^'+Array.from(s,c=>supers.indexOf(c)).join(''))
+   .replace(/([a-z])(\d+)$/,'$1^$2');
+}
+function read(raw){
+ const p=parts(normalize(raw));
+ if(!p)return null;
+ const [i,d='']=p.k.replace(',','.').split('.');
+ p.c=(i.replace(/^0+(?=\d)/,'')+'.'+d.replace(/0+$/,'')).replace(/\.$/,'');
+ return p;
+}
+function same(raw,key){
+ const p=read(raw),q=read(key);
+ return !!p&&p.c===q.c&&p.v===q.v&&p.e===q.e;
+}
+function firstBad(t,r){
+ const i=answers(t).findIndex((x,j)=>!same(r.values[j],x));
+ return i<0?0:i;
+}
+function pairWrong(t,r){
+ const ans=answers(t);
+ return ans.length===2&&same(r.values[0],ans[1])&&same(r.values[1],ans[0]);
+}
+function hint(t,r,guide=false){
+ const i=firstBad(t,r);
+ if(guide)return 'Найди скобку со знаком «−». Какой одночлен стоит в ней слева от минуса?';
+ if(answers(t).every((x,j)=>same(r.values[j],x)))return 'Нажми «Проверить» и сравни свою запись с решением.';
+ if(t.kind==='num'){
+  const x=+t.a+(+t.b),y=t.a-t.b;
+  if(same(r.values[0],square(t.a)))return 'Квадрат середины уже есть. Вычисли '+x+' − '+t.a+' и вычти квадрат этой разности из '+square(t.a)+'.';
+  if(same(r.values[0],t.a))return 'Середину ты нашёл. Вычисли её квадрат. Затем вычти из него квадрат разности '+x+' − '+t.a+'.';
+  return 'Найди число посередине между '+y+' и '+x+'. Для этого раздели их сумму пополам. На сколько каждый множитель отличается от середины?';
+ }
+ if(t.kind==='mul'){
+   const z=i?t.b:t.a,part=parts(z);
+   const typed=read(r.values[i]),target=read(square(z));
+   if(pairWrong(t,r)||same(r.values[i],answers(t)[1-i]))return 'Порядок подскажет '+m('('+diff(t)+')')+'. Сначала возведи в квадрат уменьшаемое, затем вычитаемое.';
+   if(typed&&typed.c===target.c&&typed.v===target.v&&typed.e!==target.e)
+     return 'При умножении одинаковых степеней показатели складываются. Сколько получится, если сложить '+part.e+' и '+part.e+'?';
+   if(!part.v)return 'Вычисли '+m(part.k+' · '+part.k)+' и запиши результат '+(i?'после':'до')+' минуса.';
+   return (i?'После минуса':'До минуса')+' нужен квадрат '+mono(z)+'. '+
+    (part.k==='1'?'':('Перемножь '+part.k+' и '+part.k+'. '))+
+    'Для '+mono(part.v)+' сложи показатели '+part.e+' + '+part.e+'.';
+ }
+ const x=t.kind==='missing'?t[t.which]:(i?t.b:t.a),p=parts(square(x));
+ return 'Какой одночлен при умножении на себя даёт '+mono(square(x))+'? '+
+   (p.k==='1'?'':'Подбери число, квадрат которого равен '+p.k+'. ')+
+   (p.v?'Показатель '+p.e+' у '+mono(p.v)+' раздели пополам.':'');
+}
+function diagnosis(t,r,i){
+ const ans=answers(t),raw=r.values[i],p=read(raw),q=read(ans[i]);
+ if(pairWrong(t,r))return [t.kind==='mul'?'Квадраты поменялись местами.':'Одночлены поменялись местами.',t.kind==='mul'?
+  'Смотри на '+m('('+diff(t)+')')+'. Сначала нужен квадрат '+mono(t.a)+', из него вычти квадрат '+mono(t.b)+'.'+
+  (st.i===0?'<br>При <i>a</i> = <i>b</i> = 1 произведение равно −39, а твой ответ даёт 39.':''):
+  'Первым запиши одночлен, квадрат которого равен '+mono(square(t.a))+'. При смене порядка разность меняет знак.'];
+ if(/^[-−]/.test(raw.trim()))return ['Проверь знак.',t.kind==='mul'?'Минус уже стоит между полями. В каждом поле нужен сам квадрат.':
+  t.kind==='num'?'Оба множителя положительны. Каким будет знак их произведения?':'Для этой записи нужны одночлены с положительными коэффициентами.'];
+ if(!p)return ['Проверь запись.',t.kind==='num'?'Запиши в поле только число.': 'В одном поле нужен один одночлен без скобок. Например, '+m('3<i>z</i>²')+' можно набрать как 3z^2. Используй кнопки под полями.'];
+ if(t.kind==='num'){
+   if(same(raw,t.a))return ['Это середина между множителями.',hint(t,r)];
+   if(same(raw,square(t.a)))return ['Нашёл квадрат середины.', 'Теперь вычти квадрат расстояния от середины до любого множителя.'];
+   if(+p.c===Number(square(t.a))+Number(square(t.b)))return ['Проверь знак.', 'Из квадрата середины вычти квадрат разницы между серединой и большим множителем.'];
+   return ['Проверь вычисления.', 'Представь множители как '+m('('+t.a+plus+t.b+')')+' и '+m('('+t.a+minus+t.b+')')+'. Вычти из первого квадрата второй.'];
+ }
+ if(t.kind==='mul'&&same(raw,ans[1-i]))return ['Этот квадрат нужен в другом поле.',hint(t,r)];
+ if(p.v!==q.v)return ['Проверь букву.',q.v?'Здесь должна быть буква '+mono(q.v)+'. '+hint(t,r):'Здесь нужно число без буквы. '+hint(t,r)];
+ if(t.kind==='mul'){
+  const z=i?t.b:t.a,base=parts(z);
+  if(p.c!==q.c){
+    if(p.c===read(z).c&&base.v&&p.e===q.e)return ['Осталось возвести коэффициент в квадрат.', 'Буквенная часть верна. Замени '+base.k+' произведением '+base.k+' · '+base.k+'.'];
+    if(base.k.includes(','))return ['Проверь запятую.', 'Вычисли '+base.k+' · '+base.k+'. Отдели справа столько десятичных знаков, сколько их в двух множителях вместе.'];
+    return ['Проверь квадрат числа.',base.k==='1'?'У '+mono(z)+' коэффициент равен 1. Что получится при умножении 1 на 1?':'Вычисли '+base.k+' · '+base.k+'. '+(base.v?'Буквенную часть возведи в квадрат отдельно.':'')];
+  }
+  return ['Проверь показатель степени.',hint(t,r)];
+ }
+ if(same(raw,square(ans[i])))return ['Ты переписал квадрат.', 'В скобке нужен одночлен, который возвели в квадрат. '+hint(t,r)];
+ return [p.c===q.c?'Проверь показатель степени.':'Проверь число.',hint(t,r)];
+}
+function bindFields(t,r){
+ const inputs=Array.from(work.querySelectorAll('.answer input'));
+ let active=inputs[0];
+ const mirror=()=>{
+   if($('mirror')){
+    const [a,b]=r.values.map(x=>x?pretty(normalize(x)):'<span class="ghost">?</span>');
+    $('mirror').innerHTML=atom('('+a+minus+b+')')+' '+atom('('+a+plus+b+')');
+   }
+ };
+ inputs.forEach((el,i)=>{
+   el.value=r.values[i];
+   el.onfocus=()=>active=el;
+   el.oninput=()=>{
+    r.values[i]=el.value;
+    el.classList.remove('bad','good');el.removeAttribute('aria-invalid');
+    $('feedback').innerHTML='';mirror();save();
+   };
+   el.onkeydown=e=>{
+    if(e.key==='Enter'){e.preventDefault();if(i===0&&inputs[1]&&!inputs[1].value)inputs[1].focus();else check()}
+   };
+ });
+ mirror();
+ work.querySelectorAll('[data-insert]').forEach(b=>{
+  b.onmousedown=e=>e.preventDefault();
+  b.onclick=()=>{
+   const key=b.dataset.insert,el=active;
+   let i=el.selectionStart,j=el.selectionEnd;
+   if(key==='back'&&i===j)i=Math.max(0,i-1);
+   if(key!=='back'&&el.value.length-(j-i)>=18)return;
+   el.focus({preventScroll:true});
+   el.setRangeText(key==='back'?'':key,i,j,'end');el.oninput();
+  };
+ });
+ function check(){
+   const correct=answers(t).map((v,i)=>same(r.values[i],v));
+   const bad=correct.indexOf(false);
+   if(bad<0){
+    if(r.first===undefined)r.first=!r.helped;
+    r.done=true;r.review=!!r.helped;r.wasRedo=!!r.redo;r.redo=false;draw();toWork();return;
+   }
+   const empty=r.values.findIndex(s=>!s.trim());
+   if(empty>=0){
+    inputs[empty].focus();
+    feedback('Заполни '+(inputs.length===1?'поле.':empty===0?'первое поле.':'второе поле.'),'Затем нажми «Проверить».','help');
+    return;
+   }
+   flag(r);
+   inputs.forEach((el,i)=>{
+    el.classList.toggle('good',correct[i]);el.classList.toggle('bad',!correct[i]);el.setAttribute('aria-invalid',String(!correct[i]));
+   });
+   const [title,tip]=diagnosis(t,r,bad);
+   inputs[bad].focus({preventScroll:true});inputs[bad].select();
+   feedback(title,(correct.includes(true)?(correct[0]?'Первое':'Второе')+' поле верно. ':'')+tip);
+ }
+ on('submit',check);
+}
+function steps(t){
+ const wrap=s=>'<div class="breakdown">'+s+'</div>';
+ if(t.kind==='num'){
+   const x=+t.a+(+t.b),y=t.a-t.b;
+   return wrap('Найди середину между множителями.'+
+     equation('('+x+plus+y+') : 2 = '+t.a)+
+     'Каждый множитель отличается от неё на '+t.b+'.'+
+     equation(colorProduct(t))+
+     equation('= '+powers(t))+
+     equation('= '+squares(t)+' = '+answers(t)[0]));
+ }
+ if(t.kind==='missing'){
+   const z=t[t.which];
+   return wrap('За двумя знаками вопроса скрывается один и тот же одночлен.'+
+    equation(mono(square(z))+' = '+raised(z))+
+    'Подставь '+mono(z)+' в оба пропуска.'+equation(product(t,mono(t.a,'A'),mono(t.b,'B')))+equation('= '+squares(t)));
+ }
+ if(t.kind==='factor')return wrap('Представь оба одночлена как квадраты.'+
+    equation(squares(t))+equation('= '+powers(t))+
+    'Запиши разность и сумму тех же одночленов.'+equation(colorProduct(t)));
+ return wrap((t.form>1?'Переставь слагаемые в сумме. В разности сохрани порядок.':t.form===1?'Поставь скобку с разностью на первое место.':'Сохрани порядок одночленов в разности.')+
+   equation(colorProduct(t))+equation('= '+powers(t))+
+   'Возведи в квадрат и коэффициент, и буквенную часть.'+
+   equation('= '+squares(t)));
+}
+function successBody(t){
+ if(t.kind==='mul')return equation('= '+powers(t))+equation('= '+squares(t));
+ if(t.kind==='num')return equation('= '+powers(t))+equation('= '+squares(t)+' = '+answers(t)[0]);
+ if(t.kind==='factor')return equation('= '+powers(t))+equation('= '+colorProduct(t));
+ return equation(product(t,mono(t.a,'A'),mono(t.b,'B')))+equation('= '+squares(t));
+}
+function nextOpen(){
+ if(bank[st.i].g===5&&inside(5).every(solved))return undefined;
+ return ids.slice(st.i+1).concat(ids.slice(0,st.i)).find(i=>!solved(i)||rec(i).redo);
+}
+function complete(t,r){
+ const next=nextOpen(),reviewNext=r.wasRedo?ids.find(i=>i!==st.i&&needs(i)):undefined;
+ let message=t.kind==='mul'?'Из квадрата первого одночлена в разности вычитаем квадрат второго.':
+   t.kind==='num'?'Множители одинаково удалены от '+t.a+'. Поэтому удобно вычесть из '+t.a+'² число '+t.b+'².':
+   t.kind==='factor'?'Проверить разложение можно умножением скобок.':'Один и тот же одночлен подходит в обе скобки.';
+ if(st.i===0)message='В сумме можно поменять слагаемые местами. Порядок квадратов задаёт разность '+m('('+diff(t)+')')+'.';
+ if(st.i===1)message='Сумма та же. В разности поменяли местами уменьшаемое и вычитаемое, поэтому ответы противоположны.'+
+  '<div class="math compare">'+bank.slice(0,2).map(x=>equation(product(x)+' = '+atom(squares(x)))).join('')+'</div>';
+ const caption=reviewNext!=null?'Дальше по повторению':next==null||r.wasRedo?'К результатам':bank[next].g===t.g?'Следующее задание':'Следующий раздел';
+ return '<div class="result swap">'+successBody(t)+'</div>'+
+ '<div class="pass" role="status"><b class="between" style="justify-content:flex-start">'+icon('check')+
+ (r.review?'Верно! Это задание попадёт в повторение.':r.wasRedo?'Верно! Теперь без помощи.':'Верно!')+'</b>'+message+'</div>'+
+ '<div class="actions">'+btn('next',caption+icon('next'),'primary')+btn('again',icon('retry',17)+'Решить ещё раз','outline')+'</div>';
+}
+function bindSuccess(t,r){
+ on('next',()=>{
+   const next=nextOpen();
+   if(r.wasRedo){const id=ids.find(i=>i!==st.i&&needs(i));if(id!=null)startReview(id);else summary()}
+   else if(next==null)summary();else go(next);
+ });
+ on('again',()=>startReview(st.i));
+}
+function renderResults(){
+ const n=ids.filter(solved).length,first=ids.filter(i=>rec(i).first).length,review=ids.filter(needs);
+ const test=inside(groups.length-1),score=test.filter(i=>rec(i).first).length;
+ const todo=ids.find(i=>!solved(i)||rec(i).redo);
+ work.innerHTML='<div class="step">Мои результаты</div><h2>'+(n===36?'Все задания решены!':'Решено '+n+' из 36')+'</h2>'+
+ '<div class="stats"><p class="between">Сразу без помощи <b>'+first+' из '+n+'</b></p><p class="between">Нужно повторить <b>'+review.length+'</b></p>'+
+ (test.some(solved)?'<p class="between">Самостоятельная с первой попытки <b>'+score+' из 6</b></p>':'')+'</div>'+
+ '<p class="note">С первой попытки засчитывается верный ответ без подсказки и разбора. В самостоятельной работе открытие формулы тоже считается подсказкой. Повтор поможет закрепить тему, но первый результат сохранится.</p>'+
+ (review.length?'<h3>Задания для повторения</h3><div class="list">'+groups.map((g,gi)=>{
+    const set=inside(gi).filter(needs);if(!set.length)return '';
+    return '<div style="width:100%">'+g.title+'</div>'+set.map(i=>'<button type="button" class="btn outline" data-repeat="'+i+'">№ '+(bank[i].j+1)+'</button>').join('');
+ }).join('')+'</div>':'')+
+ '<div class="actions">'+(todo!=null?btn('resume','Продолжить'+icon('next'),'primary'):'')+
+ (review.length?btn('reviewStart',icon('retry')+'Повторить трудные',todo==null?'primary':'outline'):'')+
+ btn('restart','Начать заново','link')+'</div>';
+ work.querySelectorAll('[data-repeat]').forEach(el=>el.onclick=()=>startReview(+el.dataset.repeat));
+ on('resume',()=>go(todo));
+ on('reviewStart',()=>startReview(review[0]));
+ on('restart',()=>{
+  pop('Начать заново?','<p>Результаты всех 36 заданий в этом браузере будут удалены.</p><div class="actions">'+btn('cancel','Отмена')+btn('clear','Начать заново','primary')+'</div>');
+  on('cancel',()=>modal.close());on('clear',()=>{modal.close();st={i:0,rows:{},summary:false};go(0)});
+ });
+}
+function pop(title,content){
+ modal.innerHTML='<div class="between"><h2 id="dialogTitle">'+title+'</h2><button aria-label="Закрыть" id="close" class="ico">'+icon('close')+'</button></div>'+content;
+ on('close',()=>modal.close());modal.showModal();
+}
+on('rule',()=>{
+ const a='<i class="A">A</i>',b='<i class="B">B</i>';
+ if(!st.summary&&bank[st.i].g===5&&(!solved(st.i)||rec(st.i).redo))flag(rec(st.i));
+ pop('Разность квадратов',
+ '<div class="formula">'+equation(atom('('+a+minus+b+')('+a+plus+b+')')+' = '+atom(a+'²'+minus+b+'²'))+'</div>'+
+ '<p><b>Умножаешь скобки?</b> Начни со скобки с минусом. Возведи в квадрат первый одночлен, затем вычти квадрат второго.</p>'+
+ '<p><b>Раскладываешь на множители?</b> Определи, что возвели в квадрат. Составь из этих выражений разность и сумму.</p>'+
+ '<p>В сумме можно менять слагаемые местами. Если поменять местами члены разности, она сменит знак.</p>'+
+ btn('proof','Куда исчезли два слагаемых?','soft extra')+
+ '<div class="rule" id="cancelled" hidden>'+equation('('+a+minus+b+')('+a+plus+b+')')+
+ equation('= '+a+'² <del>+ <i>AB</i> − <i>BA</i></del> − '+b+'²')+
+ equation('= '+a+'²'+minus+b+'²')+
+ '<div class="note" style="margin:4px 10px">Произведения <i>AB</i> и <i>BA</i> равны. Одно прибавили, другое вычли.</div></div>'+
+ btn('back','К заданию','primary'));
+ on('proof',()=>{$('proof').hidden=true;$('cancelled').hidden=false;$('cancelled').scrollIntoView({block:'nearest'})});
+ on('back',()=>modal.close());
+});
+on('goPlan',()=>{plan.focus({preventScroll:true});plan.scrollIntoView({block:'start'})});
+draw();
+</script>
+</body>
+</html>

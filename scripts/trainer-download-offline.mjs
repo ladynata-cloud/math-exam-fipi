@@ -63,7 +63,22 @@ export function exportStandalone(root, html, entry) {
 
   const config = { source: source.href, media };
   const runtime = read('/scripts/trainer-download-runtime.js', 'utf8');
-  html = html.replace(/<head\b[^>]*>/i, tag => `${tag}
+  let head = /<head\b[^>]*>/i;
+  if (entry.slug === 'ege-baza-practice') {
+    // Keep the encoding declaration ahead of the large embedded animations.
+    head = /<head\b[^>]*>\s*<meta charset="utf-8">/i;
+    if (!head.test(html)) throw new Error('Expected the UTF-8 declaration before EGE Base assets');
+    // The full site's course home is a separate page. Use the embedded map instead.
+    const navigation = read('/scripts/ege-baza-offline.js', 'utf8');
+    deferred.push(`<script data-offline-baza>\n${scriptText(navigation)}\n</script>`);
+    html = html.replace(/<\/head>/i, `<style>
+      a[data-online]::after{content:" · на сайте ↗";font-size:.84em;font-weight:500}
+      .reader-parent .offline-edition{font-size:14px;color:#365b4b}
+      #cards .card{scroll-margin-top:12px}
+      #main .actions label:has(#import),#import{max-width:100%;min-width:0}
+    </style></head>`);
+  }
+  html = html.replace(head, tag => `${tag}
 <meta http-equiv="Content-Security-Policy" content="${policy}">
 <script data-offline-runtime>
 (${scriptText(runtime)})(${json(config)});

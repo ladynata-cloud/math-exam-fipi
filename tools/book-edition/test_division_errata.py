@@ -8,6 +8,23 @@ import unittest
 import division_errata as errata
 
 
+class ReleaseInstructions(unittest.TestCase):
+    def test_documented_release_uses_the_ci_order(self):
+        prefix = 'python3 tools/book-edition/'
+        expected = [prefix + 'live_entry_preflight.py --contract --base "$BOOK_BASE"']
+        expected.extend(prefix + 'test_' + test + '.py'
+                        for test in ('division_errata', 'package', 'generator', 'deployed'))
+        for path in ('tools/book-edition/README.md', '.github/workflows/book-edition.yml',
+                     '.github/workflows/published-book-links.yml'):
+            with self.subTest(path=path):
+                lines = (errata.ROOT / path).read_text().splitlines()
+                commands = [line.strip().removeprefix('run: ') for line in lines]
+                checks = [cmd for cmd in commands if cmd.startswith(prefix)]
+                required = expected[:1] if path.endswith('published-book-links.yml') else expected
+                self.assertEqual(checks[:len(required)], required)
+                self.assertFalse(any(cmd.startswith(prefix + 'verify.py') for cmd in checks))
+
+
 class ErrataTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -29,6 +46,17 @@ class ErrataTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             errata.restore_copy(self.root, self.root)
         self.assertEqual(errata.checked(self.root), self.reference)
+
+    def test_check_both_corrections_before_restoring_either(self):
+        for name, (_, served) in self.reference.items():
+            with self.subTest(name=name):
+                damaged = served[:-1] + bytes([served[-1] ^ 1])
+                (self.root / name).write_bytes(damaged)
+                with self.assertRaisesRegex(ValueError, 'Refuse to restore'):
+                    errata.restore_copy(errata.ROOT, self.root)
+                for path, (_, expected) in self.reference.items():
+                    self.assertEqual((self.root / path).read_bytes(), damaged if path == name else expected)
+                (self.root / name).write_bytes(served)
 
     def test_no_substitution_in_either_direction(self):
         for public, (old, new) in self.reference.items():

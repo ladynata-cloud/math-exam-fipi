@@ -1,0 +1,365 @@
+(function (root) {
+  'use strict';
+  // The banks use small rational numbers. Compare exact fractions, even for
+  // recurring quotients. A nearby decimal is not the requested exact answer.
+  function read(value) {
+    const s = String(value).trim().replace(/−/g,'-').replace(',','.');
+    if (s.length > 60) return null;
+    const q = /^([+-]?\d+)\s*\/\s*([+-]?\d+)$/.exec(s);
+    if (q) return BigInt(q[2]) ? [BigInt(q[1]),BigInt(q[2])] : null;
+    const d = /^([+-]?)(\d*)(?:\.(\d+))?$/.exec(s);
+    if (!d || !(d[2] || d[3])) return null;
+    return [BigInt(d[1]+d[2]+(d[3] || '')),10n ** BigInt((d[3] || '').length)];
+  }
+  function matches(value, expected) {
+    const pair = read(value);
+    if (!pair || !Number.isFinite(expected)) return false;
+    for (let b=1;b<=10000;b++) {
+      const a = Math.round(expected*b);
+      if (a/b === expected) return pair[0]*BigInt(b) === BigInt(a)*pair[1];
+    }
+    return false;
+  }
+  const memory = new Map();
+  const memoryOnly = new Set();
+  const storage = 'mathexam.profile.rehearsal.v1.';
+  const fresh = round => ({round, draft:'', work:'', step:0, stage:'try', mistake:false,
+    wrong:false, hint:false, picked:[], help:false, result:'', attempt:''});
+  const valid = (s, bank) => s && Number.isSafeInteger(s.round) && s.round >= 0 &&
+    ['try','method','steps','done'].includes(s.stage) && Number.isInteger(s.step) &&
+    s.step >= 0 && s.step < bank(s.round%3).steps.length &&
+    ['draft','attempt','work'].every(k => typeof s[k] === 'string' && s[k].length <= 60) &&
+    ['help','mistake','wrong','hint'].every(k => typeof s[k] === 'boolean') &&
+    Array.isArray(s.picked) && s.picked.length <= 3 && s.picked.every(i => [0,1,2].includes(i)) &&
+    ['','shown','help','corrected','alone','repeat'].includes(s.result) &&
+    (s.stage === 'done') === Boolean(s.result) &&
+    (s.stage === 'try' || s.stage === 'done' || s.help) &&
+    (!s.result || s.result === 'shown' || matches(s.attempt,bank(s.round%3).answer));
+  function tag(type, cls, text) {
+    const node = document.createElement(type);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function action(text, fn, cls='secondary') {
+    const button = tag('button',cls,text);
+    button.type = 'button';
+    button.onclick = fn;
+    return button;
+  }
+  function order() {
+    const a = [0,1,2];
+    for (let i=2;i>0;i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+  async function prepare(base, trigger) {
+    const host = tag('div');
+    host.dataset.profilePractice = '';
+    const view = host.attachShadow({mode:'open'});
+    const style = tag('link');
+    style.rel = 'stylesheet';
+    style.href = new URL('practice.css',base).href;
+    const dialog = tag('dialog');
+    dialog.setAttribute('aria-labelledby','title');
+    const ready = new Promise((resolve,reject) => {
+      style.onload = resolve;
+      style.onerror = reject;
+    });
+    view.append(style,dialog);
+    document.body.append(host);
+    try { await ready; }
+    catch (e) { host.remove(); throw e; }
+    function open(options) {
+      run(dialog,options);
+      const close = () => dialog.close();
+      dialog.addEventListener('close',() => {
+        root.removeEventListener('hashchange',close);
+        host.remove();
+        if (trigger.isConnected) trigger.focus();
+      },{once:true});
+      root.addEventListener('hashchange',close);
+      dialog.showModal();
+      dialog.querySelector('#title').focus({preventScroll:true});
+    }
+    open.discard = () => host.remove();
+    return open;
+  }
+  function lesson(key) {
+    const map = root.ProfileExamMap;
+    if (map?.get(key)) return map.href(key);
+    const extra = {random:'random-variables',opt:'optimization'}[key];
+    if (extra && map) return map.href(extra);
+    const related = {
+      period:'trainers/model-period.html', integral:'start/#topic/integral', deposit:'start/#lesson/finance-lesson-02-deposits',
+      section:'/stereo-course/sections/',space:'space-methods/',circle:'start/#lesson/geo-circle',
+      similar:'/geometry-merzlyak/study/',angle:'/geometry-course/textbook/',dot:'start/#lesson/vec-dot',
+      projection:'atanasyan-10-11/', trig:'trigonometry/', sum:'trainers/trig-sum-to-product.html',
+      rad:'trainers/racionalizaciya-18.html', log:'/trainers/ege-profile/log-inequalities/',
+      nested:'/trainers/ege-profile/log-inequalities/nested.html', interval:'trainers/interval-method.html',
+      bound:'/trainers/ege-methods.html', param:'trainers/parameters-18/intro.html',
+      rationalParam:'trainers/parameters-18/fractional.html', radicalParam:'trainers/parameters-18/irrational.html',
+      graphParam:'trainers/parameters-18/graphic.html',domain:'azbuka-metodov/#/domain',
+      factor:'part-two/#lesson/p14-trig-factors', linear:'start/#lesson/eq-linear',
+      quadratic:'start/#lesson/eq-quadratic',radical:'start/#lesson/eq-root',
+      exponential:'start/#lesson/algebra-exponential', powers:'start/#lesson/expr-powers',
+      rational:'start/#lesson/eq-rational'
+    }[key];
+    return related && new URL(related,location.origin+'/ege-profil/').href;
+  }
+  function run(dialog, {ids, key, fill, last, change, fromHub}) {
+    const bar = tag('header');
+    const select = tag('select');
+    select.setAttribute('aria-label','Навык');
+    fill(select,ids,key);
+    bar.append(select, action(fromHub ? 'К курсу' : 'К уроку',()=>dialog.close(),'back'));
+    const body = tag('main');
+    const notice = tag('div','notice');
+    notice.setAttribute('role','status');
+    dialog.append(bar,body,notice);
+    // Keep host shortcuts from advancing a lesson while typing an answer.
+    for (const event of ['keydown','keyup','keypress','input','change','submit','click']) {
+      dialog.addEventListener(event,e=>e.stopPropagation());
+    }
+    let s, q, choices, saved, local, conflict;
+    const warn = () => {
+      memoryOnly.add(key);
+      local = true;
+      notice.textContent = 'Храню черновик только до закрытия страницы.';
+    };
+    function start() {
+      const bank = root.ProfileRehearsals[key];
+      local = false;
+      conflict = false;
+      notice.replaceChildren();
+      saved = null;
+      let state;
+      try {
+        saved = localStorage.getItem(storage+key);
+        if (memoryOnly.has(key)) warn();
+        else if (saved) state = JSON.parse(saved);
+      } catch { warn(); }
+      s = valid(state,bank) ? state : memory.get(key) || fresh(0);
+      if (s.stage === 'done' || s.stage === 'try') s.hint = false;
+      q = bank(s.round%3);
+      choices = order();
+      save();
+      render('title');
+    }
+    function save() {
+      if (conflict) return false;
+      if (!local) {
+        try {
+          if (localStorage.getItem(storage+key) !== saved) {
+            conflict = true;
+            notice.replaceChildren(tag('p','','В другой вкладке изменился этот пример.'),
+              action('Открыть сохранённый шаг',start));
+            body.inert = true;
+            notice.querySelector('button').focus();
+            return false;
+          }
+          saved = JSON.stringify(s);
+          localStorage.setItem(storage+key,saved);
+          localStorage.setItem(last,key);
+        } catch { warn(); }
+      }
+      memory.set(key,JSON.parse(JSON.stringify(s)));
+      return true;
+    }
+    select.onchange = async () => {
+      const next = select.value;
+      select.disabled = true;
+      try {
+        await change(next);
+        if (!dialog.isConnected) return;
+        key = next;
+        start();
+      } catch {
+        select.value = key;
+        notice.textContent = 'Не удалось открыть выбранную тему. Попробуй ещё раз.';
+      } finally { select.disabled = false; }
+    };
+    function advance(stage, target) {
+      s.stage = stage;
+      if (stage === 'method' || stage === 'steps') s.help = true;
+      if (save()) render(target);
+    }
+    function done(result, raw) {
+      s.result = result;
+      s.attempt = raw;
+      advance('done','status');
+    }
+    function heading(text, id) {
+      const h = tag('h3','',text);
+      h.tabIndex = -1;
+      h.id = id;
+      return h;
+    }
+    function render(target) {
+      body.inert = false;
+      const title = tag('h2','',q.title);
+      title.id = 'title';
+      title.tabIndex = -1;
+      body.replaceChildren(tag('div','eyebrow', (s.round >= 3 ? 'Знакомый пример' : 'Задача') +
+        ' ' + (s.round%3+1) + ' из 3' + (s.help ? ' · с помощью' : '')),title,tag('p','prompt',q.prompt));
+      if (q.figure) {
+        const fig = tag('figure');
+        fig.innerHTML = q.figure; // Only the static, bundled SVG generators.
+        body.append(fig);
+      }
+      if (s.stage === 'done') result();
+      else if (s.stage === 'method') methods();
+      else if (s.stage === 'steps') steps();
+      else {
+        answer(false);
+        const row = tag('div','row');
+        row.append(action('Выбрать способ',()=>advance('method','method')),
+          action('Подсказка к первому шагу',()=>{s.wrong=false;s.hint=true;advance('steps','step');}));
+        body.append(row);
+      }
+      const focus = body.querySelector('#'+target);
+      if (target === 'title') dialog.scrollTop = 0;
+      if (dialog.open && focus) {
+        focus.focus({preventScroll:true});
+        if (target !== 'title') focus.scrollIntoView({block:'nearest'});
+      }
+    }
+    function answer(guided) {
+      const k = guided ? 'work' : 'draft';
+      const lastStep = guided && s.step === q.steps.length-1;
+      const form = tag('form');
+      const label = tag('label','',(guided && !lastStep ? 'Ответ на шаг' : 'Ответ') +
+        ((!guided || lastStep) && q.unit ? ', ' + q.unit : ''));
+      const input = tag('input');
+      input.id = 'value';
+      input.type = 'text';
+      input.autocomplete = 'off';
+      input.maxLength = 60;
+      input.value = s[k];
+      input.placeholder = 'Число или дробь';
+      input.setAttribute('aria-describedby','message');
+      label.htmlFor = 'value';
+      const line = tag('div','entry');
+      const check = tag('button','primary',guided && !lastStep ? 'Проверить шаг' : 'Проверить');
+      check.type = 'submit';
+      line.append(input,check);
+      const msg = tag('div','feedback');
+      msg.id = 'message';
+      msg.setAttribute('role','status');
+      form.append(label,line,msg);
+      body.append(form);
+      function explain() {
+        const raw = input.value;
+        const expected = guided ? q.steps[s.step][2] : q.answer;
+        if (!read(raw)) return 'Введи число, например −2, 0,4 или 2/5. На ноль делить нельзя.';
+        if (matches(raw,expected)) return '';
+        if ((!guided || lastStep) && matches(raw,q.mistake[0])) return q.mistake[1];
+        if (guided) return s.hint ? 'Проверь вычисление по подсказке выше.' : q.steps[s.step][1];
+        if (q.steps.slice(0,-1).some(step=>matches(raw,step[2])))
+          return 'Получился промежуточный результат. Что ещё нужно найти по условию?';
+        return 'Пока не совпало. Проверь, какую величину нужно найти. Можно выбрать способ или разобрать первый шаг.';
+      }
+      if (s.wrong) msg.textContent = explain();
+      input.oninput = () => {
+        s[k] = input.value;
+        s.wrong = false;
+        msg.replaceChildren();
+        input.removeAttribute('aria-invalid');
+        save();
+      };
+      form.onsubmit = event => {
+        event.preventDefault();
+        const raw = input.value;
+        s[k] = raw;
+        const error = explain();
+        if (error) {
+          if (read(raw)) {
+            s.mistake = true;
+            s.wrong = true;
+            if (!guided && (matches(raw,q.mistake[0]) || q.steps.slice(0,-1).some(step=>matches(raw,step[2])))) s.help = true;
+          }
+          if (!save()) return;
+          msg.textContent = error;
+          input.setAttribute('aria-invalid','true');
+          input.focus();
+          input.select();
+          msg.scrollIntoView({block:'nearest'});
+          return;
+        }
+        s.wrong = false;
+        if (!guided || lastStep) {
+          done(s.help ? 'help' : s.round >= 3 ? 'repeat' : s.mistake ? 'corrected' : 'alone',raw);
+        } else {
+          s.step++;
+          s.hint = false;
+          s.work = '';
+          advance('steps','step');
+        }
+      };
+    }
+    function methods() {
+      body.append(heading('С чего начнёшь?','method'));
+      for (const id of choices) {
+        const [method,reason] = q.methods[id];
+        const picked = s.picked.includes(id);
+        const btn = action(method,()=>{
+          if (!s.picked.includes(id)) s.picked.push(id);
+          if (!id) { s.wrong=false;advance('steps','step'); }
+          else if (save()) render('why'+id);
+        },'method');
+        btn.disabled = picked;
+        body.append(btn);
+        if (picked) {
+          const why = tag('p','feedback',reason);
+          why.tabIndex = -1;
+          why.id = 'why'+id;
+          body.append(why);
+        }
+      }
+      body.append(action('Перейти к шагам',()=>{s.wrong=false;advance('steps','step');}));
+    }
+    function steps() {
+      if (s.picked.includes(0)) body.append(tag('p','good',q.methods[0][0]+'. '+q.methods[0][1]));
+      q.steps.slice(0,s.step).forEach((step,i)=>body.append(tag('p','good','✓ '+(i+1)+'. '+step[3])));
+      const step = q.steps[s.step];
+      body.append(heading('Шаг '+(s.step+1)+' из '+q.steps.length+'. '+step[0],'step'));
+      if (s.hint) body.append(tag('p','hint',step[1]));
+      answer(true);
+      const row = tag('div','row');
+      if (!s.hint) row.append(action('Подсказка',()=>{s.hint=true;advance('steps','step');}));
+      row.append(action('Показать решение',()=>done('shown',''),'plain'));
+      body.append(row);
+    }
+    function result() {
+      const title = {
+        shown:'Разбор открыт. Попробуй другое условие.',
+        help:'Верно с помощью. Теперь попробуй без неё.',
+        alone:'Верно с первой попытки!',
+        corrected:'Верно после исправления.',
+        repeat:'Знакомый пример решён ещё раз.'
+      }[s.result];
+      body.append(heading(title,'status'));
+      if (s.result === 'shown') q.steps.forEach((step,i)=>body.append(tag('p','good',(i+1)+'. '+step[3])));
+      body.append(tag('p','solution',q.solution));
+      body.append(tag('p','muted','Это тренировка одного навыка. Баллы за экзаменационное задание не выставляются.'));
+      const row = tag('div','row');
+      row.append(action(s.round >= 2 ? 'Повторить знакомый пример' : 'Решить другую задачу',()=>{
+        s = fresh(s.round+1);
+        q = root.ProfileRehearsals[key](s.round%3);
+        choices = order();
+        advance('try','title');
+      },'primary'));
+      if (fromHub && lesson(key)) {
+        const link = tag('a','continue','Открыть тему в курсе →');
+        link.href = lesson(key);
+        row.append(link);
+      } else row.append(action(fromHub ? 'К курсу' : 'Вернуться к уроку',()=>dialog.close()));
+      body.append(row);
+    }
+    start();
+  }
+  if (typeof module !== 'undefined') module.exports = {read,matches};
+  else root.ProfilePractice = {prepare};
+})(globalThis);

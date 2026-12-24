@@ -64,6 +64,22 @@ class GateTests(unittest.TestCase):
         self.assertEqual([(e["edition"], e["entries"]) for e in result["editions"]],
                          [("oge-2026-10-31-v1", 71), ("oge-2026-10-31-v2", 71)])
 
+    def test_historical_verifier_requires_original_division_in_both_editions(self):
+        # The 65 historical redirects are already in the fixture. Isolate
+        # the exact mismatch seen in #1237, even for an active v2 checkout.
+        for name, (original, served) in division_errata.checked(ROOT).items():
+            with self.subTest(name=name):
+                manifest = name.split("/trainers/")[0] + "/manifest.json"
+                target = self.root / name
+                self.assertEqual(target.read_bytes(), original)
+                target.write_bytes(served)
+                with self.assertRaises(verify.InvalidEdition) as caught:
+                    verify.inspect(self.root, manifest)
+                self.assertEqual(str(caught.exception), "Size mismatch: " + name)
+                target.write_bytes(original)
+                self.assertEqual(verify.inspect(self.root, manifest)["entries"], 71)
+                self.assertEqual((ROOT / name).read_bytes(), served)
+
     def test_new_edition_cannot_reuse_old_storage_identity(self):
         path = self.root / NEW_MANIFEST
         manifest = json.loads(path.read_text())

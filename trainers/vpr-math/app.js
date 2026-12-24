@@ -156,7 +156,7 @@ function save(){
 function routeLessons(id){const route=ROUTE.get(id);return route?.lessonIds?route.lessonIds.map(key=>LESSON.get(key)).filter(Boolean):D.lessons.filter(l=>l.routes.includes(id));}
 function allTasks(id){return routeLessons(id).flatMap(l=>l.tasks);}
 function completed(id){return !!(store.achievements['learn:'+id]||store.achievements['solo:'+id]);}
-function stats(id){const tasks=id?allTasks(id):D.lessons.flatMap(lesson=>lesson.tasks);return {total:tasks.length,done:tasks.filter(t=>completed(t.id)).length,solo:tasks.filter(t=>store.achievements['solo:'+t.id]).length,learn:tasks.filter(t=>store.achievements['learn:'+t.id]).length,assisted:tasks.filter(t=>store.achievements['learn:'+t.id]?.assisted&&!store.achievements['solo:'+t.id]).length};}
+function stats(id){const tasks=id?allTasks(id):D.lessons.flatMap(lesson=>lesson.tasks);return {total:tasks.length,done:tasks.filter(t=>completed(t.id)).length,solo:tasks.filter(t=>store.achievements['solo:'+t.id]).length,learn:tasks.filter(t=>store.achievements['learn:'+t.id]).length,assisted:tasks.filter(t=>store.achievements['learn:'+t.id]?.assisted&&!store.learning.verified[t.id]).length};}
 function href(params){const p=new URLSearchParams();for(const [k,v]of Object.entries(params))if(v!==undefined&&v!==null)p.set(k,v);return '#'+(p.toString()||'view=home');}
 function go(params){
  if(!canEdit())return;
@@ -177,7 +177,10 @@ function parseParams(p){
     const available=mode==='solo'&&lesson===MOTION_LESSON&&motionReviewAvailable(l);
     if(!available)return {view:'route',route};
    }
-   return {view,route,lesson,task:entry?.lesson.id===lesson?taskId:l.tasks[0].id,mode};
+   const task=entry?.lesson.id===lesson?taskId:l.tasks[0].id;
+   const from=p.get('from');
+   const back=!BOARD&&mode==='solo'&&from!==task&&TASK.get(from)?.lesson.id===lesson&&!isMotionReview(from);
+   return {view,route,lesson,task,mode,...(back?{from}:{})};
   }
   return {view,route};
  }
@@ -202,7 +205,7 @@ function updateEntryLinks(){
 
 function action(name,label,attrs='',cls='btn'){return `<button type="button" class="${cls}" data-action="${name}" ${attrs}>${label}</button>`;}
 function routeButton(id,label,cls='btn'){return action('route',label,`data-route="${esc(id)}"`,cls);}
-function taskButton(route,lesson,task,label,mode='learn',cls='btn',purpose=''){return action('task',label,`data-route="${esc(route)}" data-lesson="${esc(lesson)}" data-task="${esc(task)}" data-mode="${mode}"${purpose?` data-purpose="${purpose}"`:''}`,cls);}
+function taskButton(route,lesson,task,label,mode='learn',cls='btn',purpose='',source=''){return action('task',label,`data-route="${esc(route)}" data-lesson="${esc(lesson)}" data-task="${esc(task)}" data-mode="${mode}"${purpose?` data-purpose="${purpose}"`:''}${source?` data-from="${esc(source)}"`:''}`,cls);}
 function crumb(route,lesson){return `<div class="crumb">${action('home','Все курсы','','text-btn')}<span>/</span>${lesson?routeButton(route.id,esc(route.title),'text-btn'):`<span>${esc(route.title)}</span>`}${lesson?`<span>/</span><span>${esc(lesson.title)}</span>`:''}</div>`;}
 function isGeometry(lesson, item) {
  return /геометрия|координаты/i.test(lesson.section) || item.requiresDiagram === true;
@@ -214,7 +217,7 @@ function diagram(item, constructed = false) {
 }
 function lessonText(lesson, text) {
  const safe=esc(text);
- if(lesson.id!=='g5-fractions' && lesson.id!=='g6-fractions')return safe;
+ if(!['g5-fractions','g6-fractions','g5-parts'].includes(lesson.id))return safe;
  return safe.replace(/(\d+)\/(\d+)/g, (_,n,d)=>
   `<math displaystyle="true" aria-label="дробь ${n} на ${d}"><mfrac><mn>${n}</mn><mn>${d}</mn></mfrac></math>`);
 }
@@ -230,19 +233,25 @@ function home(){
 function nextInRoute(id,lessons,topics){
  const resume=store.learning.resume[id],last=TASK.get(resume?.task||store.last[id]);
  const pending=resume&&store.attempts[resume.mode+':'+resume.task];
- const due=topics.findIndex(topic=>topic.next);
+ const practice=store.learning.practice[resume?.task];
+ const hasDraft=practice&&!practice.correct&&!practice.shown&&practice.value.trim();
+ const due=hasDraft?-1:topics.findIndex(topic=>topic.next);
  if(!BOARD&&due>=0&&!(pending&&!C.done(pending,last.task)&&pending.answers.some(value=>value!==''))){
   return taskButton(id,lessons[due].id,topics[due].next.id,`Повторить · ${esc(lessons[due].title)}`,'solo','btn','review');
  }
  if(last){
   if(!BOARD&&resume?.mode==='learn'&&store.achievements['learn:'+last.task.id]){
-   const fresh=P.freshTask(store,last.lesson,last.task);
-   if(fresh)return taskButton(id,last.lesson.id,fresh.id,`Решить самому · ${esc(last.lesson.title)}`,'solo','btn','fresh');
+   const attempt=store.attempts['learn:'+last.task.id],check=store.learning.practice[last.task.id];
+   if(shortCheck(store,last.task)&&!check?.correct&&!check?.shown){
+    return retryButton(id,last.lesson,last.task,'Проверить себя · '+esc(last.lesson.title));
+   }
+   const fresh=attempt&&C.done(attempt,last.task)&&P.freshTask(store,last.lesson,last.task);
+   if(fresh)return taskButton(id,last.lesson.id,fresh.id,`Решить самому · ${esc(last.lesson.title)}`,'solo','btn','fresh',last.task.id);
   }
   if(isMotionReview(last.task.id)&&!motionReviewAvailable(last.lesson)){
    return taskButton(id,last.lesson.id,last.lesson.tasks[0].id,`Повторить тему · ${esc(last.lesson.title)}`);
   }
-  return taskButton(id,last.lesson.id,last.task.id,`Продолжить · ${esc(last.lesson.title)}`,resume?.mode||'learn');
+  return taskButton(id,last.lesson.id,last.task.id,`Продолжить · ${esc(last.lesson.title)}`,resume?.mode||'learn','btn','',resume?.from);
  }
  return taskButton(id,lessons[0].id,lessons[0].tasks[0].id,`Начать · ${esc(lessons[0].title)}`);
 }
@@ -267,11 +276,58 @@ function setAchievement(s,t){
  store.achievements[key]={assisted:old?old.assisted&&assisted:assisted,updated:at};
 }
 function renderAnswer(step,value,context,index,lesson){const id=`answer-${context}-${index}`;return step.answer.kind==='choice'?`<div class="choices" role="radiogroup" aria-label="Варианты ответа">${step.options.map((o,i)=>`<button type="button" class="choice ${value===i?'chosen':''}" role="radio" aria-checked="${value===i}" data-action="choice" data-context="${context}" data-index="${index}" data-choice="${i}">${lessonText(lesson,o)}</button>`).join('')}</div>`:`<label class="visually-hidden" for="${id}">${esc(step.prompt)}</label><input id="${id}" class="answer-input" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="160" aria-describedby="format-${context}-${index}" data-answer="${context}" data-index="${index}" value="${esc(value)}" placeholder="${['set','tuple'].includes(step.answer.kind)?'Например: −2; 3':'Введи ответ'}"><div class="format-help" id="format-${context}-${index}">${step.answer.kind==='tuple'?'Запиши все значения в указанном порядке через ; .':step.answer.kind==='set'?'Все числа через ; . Запятая внутри числа — десятичная.':'Число, десятичная или обыкновенная дробь. Без единиц.'}</div>`;}
+function shortCheck(store,task){
+ const row=window.VPRPractice?.group(task.id);
+ const attempt=store.attempts['learn:'+task.id];
+ return row?.prompt&&attempt&&C.done(attempt,task);
+}
+function practiceButton(route,lesson,source,target,cls='btn'){
+ const same=P.sameSkill(source,target);
+ const label=same?'Решить похожую задачу самому':'Другая задача по теме';
+ return taskButton(route,lesson.id,target.id,label,'solo',cls,'fresh',source.id);
+}
+function returnButton(view){
+ if(!view.from)return '';
+ const source=TASK.get(view.from);
+ return taskButton(view.route,view.lesson,view.from,
+  '← К разбору задания '+(source.lesson.tasks.indexOf(source.task)+1),'learn','btn secondary','return');
+}
+function retryButton(route,lesson,task,label,cls='btn'){
+ return taskButton(route,lesson.id,task.id,label,'learn',cls,'short-check');
+}
+function completeCard(v,l,t,s,nextTask,nextLesson,isReview){
+ const {route,mode}=v,learn=mode==='learn';
+ const fresh=!BOARD&&learn?P.freshTask(store,l,t):null;
+ const short=!BOARD&&learn&&shortCheck(store,t);
+ const assisted=s.shown.some(Boolean)||s.hints.some(Boolean);
+ const verified=!BOARD&&!!store.learning.verified[t.id]&&store.learning.verified[t.id]===store.achievements['solo:'+t.id]?.updated;
+ const soloHeading=BOARD?'Ответ найден самостоятельно':s.mistakes.some(Boolean)?'Ошибка исправлена':
+  verified?'Новая задача решена самостоятельно':'Ответ верный';
+ const title=learn?(s.shown.some(Boolean)?'Задание разобрано':'Все шаги выполнены'):soloHeading;
+ const note=!BOARD&&learn&&assisted?'<p>Один или несколько шагов разобраны с помощью.</p>':'';
+ const familiar=!BOARD&&!learn&&!store.learning.verified[t.id]?'<p>Это повтор. Для отметки о самостоятельной работе нужна новая задача без подсказок и ошибок.</p>':'';
+ const row=!BOARD&&learn&&window.VPRPractice?.group(t.id);
+ const practice=short?'<section class="short-check" aria-label="Короткая проверка"></section>':
+  (fresh&&P.sameSkill(t,fresh)&&row?'<div class="repeat-skill">Тот же способ · '+esc(row.title)+'</div>':'');
+ const solo=BOARD?action('mode','Попробовать самостоятельно','data-mode="solo"','btn secondary'):
+  fresh?practiceButton(route,l,t,fresh):'';
+ // A guided next button must not open the recommended pair with help
+ // directly beside its independent version.
+ const next=fresh&&nextTask===fresh?routeButton(route,'К программе курса','btn secondary'):
+  nextTask?taskButton(route,nextLesson.id,nextTask.id,'Следующее задание →',mode,fresh||short?'btn secondary':'btn'):
+  routeButton(route,'Вернуться к программе',fresh||short?'btn secondary':'btn');
+ const steps=!learn&&!isReview?action('mode','Посмотреть шаги','data-mode="learn"','btn secondary'):'';
+ return '<section class="complete"><h3>'+title+'</h3><p>'+lessonText(l,t.finalExplanation)+'</p>'+note+familiar+
+  '<div class="self-check"><label><input type="checkbox">Я могу объяснить ход решения и записать его в тетради.</label></div>'+
+  practice+'<div class="complete-actions">'+(learn?solo:returnButton(v))+next+steps+'</div></section>';
+}
 function taskPage(v){
  const r=ROUTE.get(v.route),l=LESSON.get(v.lesson),t=TASK.get(v.task).task,ls=routeLessons(v.route),li=ls.indexOf(l),ti=l.tasks.indexOf(t);
  store.last[v.route]=t.id;
  const resume=store.learning.resume[v.route];
- if(!BOARD&&(resume?.task!==t.id||resume?.mode!==v.mode))store.learning.resume[v.route]={task:t.id,mode:v.mode,at:Date.now()};
+ if(!BOARD&&(resume?.task!==t.id||resume?.mode!==v.mode||resume?.from!==v.from)){
+  store.learning.resume[v.route]={task:t.id,mode:v.mode,at:Date.now(),...(v.from?{from:v.from}:{})};
+ }
  save();
  const s=getState(t,v.mode),st=C.stage(s,t),isDone=C.done(s,t);
  const list=ls.map((x,i)=>action('task',`<small>${i+1}</small>${esc(x.title)}`,`data-route="${r.id}" data-lesson="${x.id}" data-task="${x.tasks[0].id}" data-mode="${v.mode}"`,x.id===l.id?'active':'')).join('');
@@ -284,22 +340,17 @@ function taskPage(v){
  const showKnownLengths=workWithFigure&&s.solved[0];
  const statement=showKnownLengths?{...t,prompt:t.workWithFigure}:t;
  const fullCondition=showKnownLengths?`<details class="figure-condition"><summary>Полное условие</summary><p>${esc(t.prompt)}</p></details>`:'';
- const stepCards=indices.map(i=>{const p=t.steps[i];if(s.solved[i])return `<section class="step done ${s.shown[i]?'assisted':''}" data-step="${i}"><div class="step-head">${s.shown[i]?'Разобрано с помощью':'✓ Верно'} · ${v.mode==='solo'?'самостоятельный ответ':`шаг ${i+1}`}</div><h3>${lessonText(l,p.prompt)}</h3><div class="correct-answer">${lessonText(l,C.format(p.answer,p.options))}</div><p class="solution-note">${lessonText(l,p.solution)}</p></section>`;
+ const stepCards=indices.map(i=>{const p=t.steps[i];if(s.solved[i])return `<section class="step done ${s.shown[i]?'assisted':''}" data-step="${i}"><div class="step-head">${s.shown[i]?'Разобрано с помощью':'✓ Верно'} · ${v.mode==='solo'?(BOARD?'самостоятельный ответ':'ответ'):`шаг ${i+1}`}</div><h3>${lessonText(l,p.prompt)}</h3><div class="correct-answer">${lessonText(l,C.format(p.answer,p.options))}</div><p class="solution-note">${lessonText(l,p.solution)}</p></section>`;
   const hints=v.mode==='learn'?`<div class="hint-area">${s.mistakes[i]>=2?action('hint',s.hints[i]?'Подсказка открыта':'Нужна подсказка',`data-index="${i}" ${s.hints[i]?'disabled':''}`,'btn small secondary'):'<span class="hint-locked">Подсказка появится после двух неверных попыток.</span>'}${s.hints[i]?action('solution','Показать этот шаг',`data-index="${i}"`,'text-btn'):''}</div>${s.hints[i]?`<div class="hint-text">${lessonText(l,p.hint)}</div>`:''}`:'';
-  return `<section class="step current" data-step="${i}"><div class="step-head"><span class="number">${v.mode==='solo'?'?':i+1}</span>${v.mode==='solo'?(t.assessAllSteps?`самостоятельный шаг ${i+1} из ${t.steps.length}`:'Самостоятельный ответ'):`шаг ${i+1} из ${t.steps.length}`}</div><h3>${lessonText(l,p.prompt)}</h3><form data-submit="answer" data-index="${i}"><div class="answer-form"><div style="flex:1;min-width:0">${renderAnswer(p,s.answers[i],'task',i,l)}</div>${action('check','Проверить',`data-index="${i}"`,'btn')}</div></form>${feedback&&feedback.task===t.id&&feedback.index===i?`<div class="feedback" role="status">${lessonText(l,feedback.text)}</div>`:''}${hints}</section>`;});
+  return `<section class="step current" data-step="${i}"><div class="step-head"><span class="number">${v.mode==='solo'?'?':i+1}</span>${v.mode==='solo'?(t.assessAllSteps?`самостоятельный шаг ${i+1} из ${t.steps.length}`:'Самостоятельный ответ'):`шаг ${i+1} из ${t.steps.length}`}</div><h3>${lessonText(l,p.prompt)}</h3><form data-submit="answer" data-index="${i}"><div class="answer-form"><div style="flex:1;min-width:0">${renderAnswer(p,s.answers[i],'task',i,l)}</div>${action('check','Проверить',`data-index="${i}"`,'btn')}</div></form>${feedback&&feedback.task===t.id&&feedback.index===i?`<div class="feedback" role="status">${lessonText(l,feedback.text)}</div>`:''}${hints}${!BOARD&&v.mode==='solo'&&!isReview&&s.mistakes[i]?action('mode','Разобрать по шагам','data-mode="learn"','btn secondary'):''}</section>`;});
  const currentFigureStep=workWithFigure&&!isDone?stepCards.pop():'';
  const steps=stepCards.join('');
  const nextTask=isReview?null:l.tasks[ti+1]||ls[li+1]?.tasks[0],nextLesson=l.tasks[ti+1]?l:ls[li+1];
- const fresh=!BOARD&&isDone&&v.mode==='learn'?P.freshTask(store,l,t):null;
- const verified=!BOARD&&store.learning.verified[t.id];
- const soloHeading=BOARD?'Ответ найден самостоятельно':verified?'Новая задача решена самостоятельно':'Ответ верный';
- const retry=BOARD?action('mode','Попробовать самостоятельно','data-mode="solo"','btn secondary'):
-  fresh?taskButton(r.id,l.id,fresh.id,'Решить новую задачу по теме','solo','btn','fresh'):'';
- const complete=isDone?`<section class="complete"><h3>${v.mode==='solo'?soloHeading:s.shown.some(Boolean)?'Задание разобрано':'Все шаги выполнены'}</h3><p>${lessonText(l,t.finalExplanation)}</p>${!BOARD&&v.mode==='learn'&&s.shown.some(Boolean)?'<p>Один или несколько шагов разобраны с помощью.</p>':''}<div class="self-check"><label><input type="checkbox">Я могу объяснить ход решения и записать его в тетради.</label></div><div class="complete-actions">${v.mode==='learn'?retry:''}${nextTask?taskButton(r.id,nextLesson.id,nextTask.id,'Следующее задание →',v.mode,fresh?'btn secondary':'btn'):routeButton(r.id,'Вернуться к программе',fresh?'btn secondary':'btn')}${v.mode==='solo'&&!isReview?action('mode','Посмотреть шаги','data-mode="learn"','btn secondary'):''}</div></section>`:'';
+ const complete=isDone?completeCard(v,l,t,s,nextTask,nextLesson,isReview):'';
  const motion=motionAvailable(v)?window.VPRMotionPilot.render(store.learning.motion):'';
  const motionTask=motion&&store.learning.motion?.stop===2?P.freshTask(store,l,null,'exam'):null;
  const experiment=motionTask?motion+`<div class="motion-next">${taskButton(r.id,l.id,motionTask.id,'Проверить себя на новой задаче','solo','btn','fresh')}</div>`:motion;
- return `${crumb(r,l)}<div class="work-grid"><aside class="side"><div class="side-title">${esc(r.title)}</div>${list}</aside><section class="lesson-content"><details class="mobile-lessons"><summary>Все темы курса</summary><label class="visually-hidden" for="lesson-select">Выбери тему</label><select id="lesson-select" data-route="${r.id}">${ls.map((x,i)=>`<option value="${x.id}" ${x.id===l.id?'selected':''}>${i+1}. ${esc(x.title)}</option>`).join('')}</select></details><div class="lesson-heading"><div class="eyebrow">Тема ${li+1} из ${ls.length} · ${esc(l.section)}</div><h1>${esc(l.title)}</h1><p>${esc(l.goal)}</p></div>${v.mode==='learn'&&!geometry?theory:''}<div class="toolbar"><div class="segmented" aria-label="Режим работы"${isReview?" hidden":""}>${action('mode','По шагам',`data-mode="learn" aria-pressed="${v.mode==='learn'}"`,v.mode==='learn'?'selected':'')}${action('mode','Самостоятельно',`data-mode="solo" aria-pressed="${v.mode==='solo'}"`,v.mode==='solo'?'selected':'')}</div><div class="task-tabs" aria-label="Задания темы">${l.tasks.map((x,i)=>action('task',`${i+1}`,`data-route="${r.id}" data-lesson="${l.id}" data-task="${x.id}" data-mode="${v.mode}" aria-label="Задание ${i+1}${completed(x.id)?', пройдено':''}" aria-pressed="${x.id===t.id}"`,`task-tab ${x.id===t.id?'active':''} ${completed(x.id)?'completed':''}`)).join('')}</div></div><article class="task-card${workWithFigure?' figure-work':''}">${taskStatement(l,statement,workWithFigure?'':meta,v.mode==='learn'?s.solved[0]:isDone)}${currentFigureStep}${fullCondition}${workWithFigure?meta:''}</article>${experiment}${v.mode==='learn'?window.VPRPlot.render(t,s):''}<p class="mode-note">${v.mode==='learn'?'Проверяй по одному шагу. Выполненные действия останутся перед глазами.':(t.assessAllSteps?'Пройди всю цепочку обоснований без подсказок. Полное письменное доказательство обсуди с преподавателем.':'Реши в тетради и введи итоговый ответ. Подсказок в этом режиме нет. Развёрнутое решение обсуди с преподавателем.')}</p><div class="steps">${steps}</div>${complete}${v.mode==='learn'&&geometry?theory:''}<details class="notes"><summary>${BOARD?'Общие записи к заданию':'Мои записи к этому заданию'}</summary><label class="visually-hidden" for="task-notes">Черновик решения</label><textarea id="task-notes" maxlength="10000" placeholder="Запиши действия или то, что пока непонятно…">${esc(s.notes)}</textarea><p class="format-help">${BOARD?'Записи видны участникам комнаты.':'Записи сохраняются в этом браузере.'} Они не оцениваются автоматически.</p></details><div class="bottom-actions">${routeButton(r.id,'← К программе курса','btn secondary')}${action('restart','Повторить это задание','','text-btn')}</div><p class="storage-note">${BOARD?'Совместное решение сохраняется в комнате отдельно от личного прогресса.':storageOK?'Прогресс хранится в этом браузере. В разделе «Мой прогресс» можно скачать его копию.':'Сохранение недоступно. Скачай прогресс перед закрытием файла.'}</p></section></div>`;
+ return `${crumb(r,l)}<div class="work-grid"><aside class="side"><div class="side-title">${esc(r.title)}</div>${list}</aside><section class="lesson-content"><details class="mobile-lessons"><summary>Все темы курса</summary><label class="visually-hidden" for="lesson-select">Выбери тему</label><select id="lesson-select" data-route="${r.id}">${ls.map((x,i)=>`<option value="${x.id}" ${x.id===l.id?'selected':''}>${i+1}. ${esc(x.title)}</option>`).join('')}</select></details><div class="lesson-heading"><div class="eyebrow">Тема ${li+1} из ${ls.length} · ${esc(l.section)}</div><h1>${esc(l.title)}</h1><p>${esc(l.goal)}</p></div>${v.mode==='learn'&&!geometry?theory:''}<div class="toolbar"><div class="segmented" aria-label="Режим работы"${isReview?" hidden":""}>${action('mode','По шагам',`data-mode="learn" aria-pressed="${v.mode==='learn'}"`,v.mode==='learn'?'selected':'')}${action('mode','Самостоятельно',`data-mode="solo" aria-pressed="${v.mode==='solo'}"`,v.mode==='solo'?'selected':'')}</div><div class="task-tabs" aria-label="Задания темы">${l.tasks.map((x,i)=>action('task',`${i+1}`,`data-route="${r.id}" data-lesson="${l.id}" data-task="${x.id}" data-mode="${v.mode}" aria-label="Задание ${i+1}${completed(x.id)?', пройдено':''}" aria-pressed="${x.id===t.id}"`,`task-tab ${x.id===t.id?'active':''} ${completed(x.id)?'completed':''}`)).join('')}</div></div><article class="task-card${workWithFigure?' figure-work':''}">${taskStatement(l,statement,workWithFigure?'':meta,v.mode==='learn'?s.solved[0]:isDone)}${currentFigureStep}${fullCondition}${workWithFigure?meta:''}</article>${experiment}${v.mode==='learn'?window.VPRPlot.render(t,s):''}<p class="mode-note">${v.mode==='learn'?'Проверяй по одному шагу. Выполненные действия останутся перед глазами.':(t.assessAllSteps?'Пройди всю цепочку обоснований без подсказок. Полное письменное доказательство обсуди с преподавателем.':'Реши в тетради и введи итоговый ответ. Подсказок в этом режиме нет. Развёрнутое решение обсуди с преподавателем.')}</p><div class="steps">${steps}</div>${complete}${!isDone?returnButton(v):''}${v.mode==='learn'&&geometry?theory:''}<details class="notes"><summary>${BOARD?'Общие записи к заданию':'Мои записи к этому заданию'}</summary><label class="visually-hidden" for="task-notes">Черновик решения</label><textarea id="task-notes" maxlength="10000" placeholder="Запиши действия или то, что пока непонятно…">${esc(s.notes)}</textarea><p class="format-help">${BOARD?'Записи видны участникам комнаты.':'Записи сохраняются в этом браузере.'} Они не оцениваются автоматически.</p></details><div class="bottom-actions">${routeButton(r.id,'← К программе курса','btn secondary')}${action('restart','Повторить это задание','','text-btn')}</div><p class="storage-note">${BOARD?'Совместное решение сохраняется в комнате отдельно от личного прогресса.':storageOK?'Прогресс хранится в этом браузере. В разделе «Мой прогресс» можно скачать его копию.':'Сохранение недоступно. Скачай прогресс перед закрытием файла.'}</p></section></div>`;
 }
 function startDiagnostic(route){
  const s=store.session?.route===route?store.session:store.pendingSessions[route];
@@ -330,12 +381,12 @@ function errorsPage(route){
  const items=errorItems().filter(x=>!isMotionReview(x.task.id)&&(!route||x.lesson.routes.includes(route)));
  const cards=items.map(x=>{
   const id=route||x.lesson.routes[0],fresh=P.freshTask(store,x.lesson,x.task);
-  return `<article class="result-item"><div class="result-item-head"><div><h3>${esc(x.lesson.title)}</h3>${isGeometry(x.lesson,x.task)?taskStatement(x.lesson,x.task):`<p>${esc(x.task.prompt)}</p>`}<p>Неверных попыток: ${x.total}. ${completed(x.task.id)?'Задание уже пройдено.':'Пока не завершено.'}</p></div></div><div class="route-actions">${taskButton(id,x.lesson.id,x.task.id,'Вернуться к шагам','learn','btn small secondary')}${fresh?taskButton(id,x.lesson.id,fresh.id,'Решить новую задачу по теме','solo','btn small','fresh'):taskButton(id,x.lesson.id,x.task.id,'Повторить решение','solo','btn small')}</div></article>`;
+  return `<article class="result-item"><div class="result-item-head"><div><h3>${esc(x.lesson.title)}</h3>${isGeometry(x.lesson,x.task)?taskStatement(x.lesson,x.task):`<p>${esc(x.task.prompt)}</p>`}<p>Неверных попыток: ${x.total}. ${completed(x.task.id)?'Задание уже пройдено.':'Пока не завершено.'}</p></div></div><div class="route-actions">${taskButton(id,x.lesson.id,x.task.id,'Вернуться к шагам','learn','btn small secondary')}${fresh?practiceButton(id,x.lesson,x.task,fresh,'btn small'):shortCheck(store,x.task)?retryButton(id,x.lesson,x.task,'На других данных','btn small'):taskButton(id,x.lesson.id,x.task.id,'Повторить решение','solo','btn small')}</div></article>`;
  }).join('');
  return `<div class="crumb">${route?routeButton(route,esc(ROUTE.get(route).title),'text-btn'):action('home','Все курсы','','text-btn')}<span>/</span><span>Мои ошибки</span></div><div class="section-title"><h1 style="font-size:35px">Вернёмся к трудным местам</h1></div><p class="inline-note">Здесь задания, в которых были неверные попытки. После разбора попробуй решить новую задачу по теме.</p>${items.length?`<div class="result-list">${cards}</div>`:'<div class="empty"><h2>Пока записей нет</h2><p>Если в ответе будет ошибка, задание появится здесь.</p></div>'}`;
 }
-function progressPage(){const s=stats();return `<div class="crumb">${action('home','Все курсы','','text-btn')}<span>/</span><span>Мой прогресс</span></div><h1 style="font-size:35px">Учусь в своём темпе</h1><p class="inline-note">Общая основа обычного и углублённого маршрутов считается один раз. Повтор задания сохраняет отметку о предыдущем прохождении.</p><div class="report-grid"><div class="report-metric"><b>${s.done}</b><small>заданий пройдено</small></div><div class="report-metric"><b>${s.solo}</b><small>ответов в режиме «Самостоятельно»</small></div><div class="report-metric"><b>${s.assisted}</b><small>разобрано с помощью</small></div></div><div class="result-list">${D.routes.map(r=>{const st=stats(r.id),diag=store.diagnostics[r.id];return `<article class="result-item"><div class="result-item-head"><div><h3>${esc(r.title)} · ${esc(r.level)}</h3><p>Пройдено ${st.done} / ${st.total} · новых задач решено без помощи ${allTasks(r.id).filter(t=>store.learning.verified[t.id]).length}</p></div>${routeButton(r.id,'Открыть','btn small secondary')}</div><div class="progress-track" style="margin-top:12px"><div class="progress-fill" style="width:${Math.round(100*st.done/st.total)}%"></div></div>${diag?`<p>Диагностика: ${diag.ids.filter((id,i)=>C.judge(TASK.get(id).task.steps.at(-1).answer,diag.answers[i]).correct).length} / ${diag.ids.length} итоговых ответов.</p>`:''}</article>`;}).join('')}</div><div class="data-actions">${action('export','Скачать прогресс','','btn secondary')}${action('import','Загрузить прогресс','','btn secondary')}${action('print','Распечатать отчёт','','btn tertiary')}${action('errors','Открыть мои ошибки','','btn tertiary')}</div><p class="inline-note">Прогресс относится к этому браузеру и устройству. Перед сменой устройства скачай копию, затем загрузи её в тот же комплект курсов. Из кабинета открывается назначенный курс. Результаты этой практики хранятся в браузере отдельно от серверной истории кабинета; совместная комната хранит свой разбор.</p>${feedback?.import?`<p class="feedback ${feedback.ok?'good':''}" role="status">${esc(feedback.text)}</p>`:''}<input type="file" id="progress-file" accept="application/json,.json" hidden>`;}
-function aboutPage(){return `<article class="prose"><div class="tag">MathExam · авторские материалы</div><h1>Как устроены курсы</h1><p>Семь маршрутов для 5, 6, 7, 8 и 10 классов. В 7-м и 8-м предусмотрены обычный и углублённый маршруты. Для 9-го класса отдельная ВПР по математике не предусмотрена.</p><h2>От понимания к самостоятельности</h2><ol><li>Открой нужную тему или начни с диагностики.</li><li>В режиме «По шагам» проверь каждое действие. После двух неверных попыток можно открыть подсказку.</li><li>Сохраняй запись решения в тетради или поле «Мои записи». Уже выполненные шаги не исчезают.</li><li>В режиме «Самостоятельно» вводи итоговый ответ без подсказок. Для задач с полным решением объясни ход решения преподавателю.</li><li>Вернись к списку ошибок и попробуй ещё раз.</li></ol><h2>На какие материалы опираемся</h2><p>Структура направлений сверена с описаниями ВПР-2027 Рособрнадзора. Задания курса составлены для тренировки и не являются официальными КИМ. Краткие уроки и диагностика не воспроизводят целый экзаменационный вариант.</p><ul><li><a href="https://fioco.ru/obraztsi_i_opisaniya_vpr" target="_blank" rel="noopener noreferrer">ФИОКО: образцы и описания ВПР</a></li><li><a href="${esc(D.sources.primary_publication_index.url)}" target="_blank" rel="noopener noreferrer">Перечень образцов ВПР-2027 Центра мониторинга качества образования</a></li>${D.sources.routes.map(r=>`<li><a href="${esc(r.official_description_url)}" target="_blank" rel="noopener noreferrer">${r.grade} класс${r.level==='углублённый'?' · углублённый уровень':r.level==='базовый'?' · базовый уровень':''}: описание работы 2027</a> · <a href="${esc(r.read_description_mirror_url)}" target="_blank" rel="noopener noreferrer">копия того же документа</a></li>`).join('')}</ul><p>Проверка источников: 7 ноября 2026 года. В старших маршрутах важно отдельно готовиться к алгебре, геометрии и вероятности. Для геометрических доказательств и построений тренажёр даёт подготовительные действия; самостоятельные чертежи и полное доказательство проверяет преподаватель.</p><h2>Что сохраняется</h2><p>Ответы, пройденные шаги, использованные подсказки, ошибки, записи и результаты диагностики сохраняются локально. В разделе «Мой прогресс» есть переносимая копия данных. Личные ответы остаются в этом браузере; копию можно скачать и перенести. Для открытия страниц сайта и совместной комнаты нужен интернет.</p><p>Маршруты можно назначать через существующую программу ученика. Кнопка «На общую доску» открывает выбранную задачу: преподаватель создаёт комнату и передаёт ученику её ссылку. Общие ответы, подсказки, графики и записи не записываются в личный прогресс.</p><h2>Для преподавателя</h2><p>Все темы открыты. Можно показать условие на экране и вместе разобрать ход решения. На общей доске выбранная задача и действия синхронизируются; право управления передаётся средствами комнаты. Диагностика помогает выбрать темы, но не выставляет официальную отметку ВПР.</p>${action('home','К выбору курса')}</article>`;}
+function progressPage(){const s=stats();return `<div class="crumb">${action('home','Все курсы','','text-btn')}<span>/</span><span>Мой прогресс</span></div><h1 style="font-size:35px">Учусь в своём темпе</h1><p class="inline-note">Общая основа обычного и углублённого маршрутов считается один раз. Повтор задания сохраняет отметку о предыдущем прохождении.</p><div class="report-grid"><div class="report-metric"><b>${s.done}</b><small>заданий пройдено</small></div><div class="report-metric"><b>${allTasksVerified()}</b><small>новых задач без помощи</small></div><div class="report-metric"><b>${s.assisted}</b><small>разобрано с помощью</small></div></div><div class="result-list">${D.routes.map(r=>{const st=stats(r.id),diag=store.diagnostics[r.id];return `<article class="result-item"><div class="result-item-head"><div><h3>${esc(r.title)} · ${esc(r.level)}</h3><p>Пройдено ${st.done} / ${st.total} · новых задач решено без помощи ${allTasks(r.id).filter(t=>store.learning.verified[t.id]).length}</p></div>${routeButton(r.id,'Открыть','btn small secondary')}</div><div class="progress-track" style="margin-top:12px"><div class="progress-fill" style="width:${Math.round(100*st.done/st.total)}%"></div></div>${diag?`<p>Диагностика: ${diag.ids.filter((id,i)=>C.judge(TASK.get(id).task.steps.at(-1).answer,diag.answers[i]).correct).length} / ${diag.ids.length} итоговых ответов.</p>`:''}</article>`;}).join('')}</div><div class="data-actions">${action('export','Скачать прогресс','','btn secondary')}${action('import','Загрузить прогресс','','btn secondary')}${action('print','Распечатать отчёт','','btn tertiary')}${action('errors','Открыть мои ошибки','','btn tertiary')}</div><p class="inline-note">Прогресс относится к этому браузеру и устройству. Перед сменой устройства скачай копию, затем загрузи её в тот же комплект курсов. Из кабинета открывается назначенный курс. Результаты этой практики хранятся в браузере отдельно от серверной истории кабинета; совместная комната хранит свой разбор.</p>${feedback?.import?`<p class="feedback ${feedback.ok?'good':''}" role="status">${esc(feedback.text)}</p>`:''}<input type="file" id="progress-file" accept="application/json,.json" hidden>`;}
+function aboutPage(){return `<article class="prose"><div class="tag">MathExam · авторские материалы</div><h1>Как устроены курсы</h1><p>Семь маршрутов для 5, 6, 7, 8 и 10 классов. В 7-м и 8-м предусмотрены обычный и углублённый маршруты. Для 9-го класса отдельная ВПР по математике не предусмотрена.</p><h2>От понимания к самостоятельности</h2><ol><li>Открой нужную тему или начни с диагностики.</li><li>В режиме «По шагам» проверь каждое действие. После двух неверных попыток можно открыть подсказку.</li><li>Сохраняй запись решения в тетради или поле «Мои записи». Уже выполненные шаги не исчезают.</li><li>В режиме «Самостоятельно» вводи итоговый ответ без подсказок. Для задач с полным решением объясни ход решения преподавателю.</li><li>После разбора реши похожую задачу или проверь одно действие на других данных. Короткая проверка не меняет счётчик пройденных заданий. К трудным заданиям можно вернуться через «Мои ошибки».</li></ol><h2>На какие материалы опираемся</h2><p>Структура направлений сверена с описаниями ВПР-2027 Рособрнадзора. Задания курса составлены для тренировки и не являются официальными КИМ. Краткие уроки и диагностика не воспроизводят целый экзаменационный вариант.</p><ul><li><a href="https://fioco.ru/obraztsi_i_opisaniya_vpr" target="_blank" rel="noopener noreferrer">ФИОКО: образцы и описания ВПР</a></li><li><a href="${esc(D.sources.primary_publication_index.url)}" target="_blank" rel="noopener noreferrer">Перечень образцов ВПР-2027 Центра мониторинга качества образования</a></li>${D.sources.routes.map(r=>`<li><a href="${esc(r.official_description_url)}" target="_blank" rel="noopener noreferrer">${r.grade} класс${r.level==='углублённый'?' · углублённый уровень':r.level==='базовый'?' · базовый уровень':''}: описание работы 2027</a> · <a href="${esc(r.read_description_mirror_url)}" target="_blank" rel="noopener noreferrer">копия того же документа</a></li>`).join('')}</ul><p>Проверка источников: 7 ноября 2026 года. В старших маршрутах важно отдельно готовиться к алгебре, геометрии и вероятности. Для геометрических доказательств и построений тренажёр даёт подготовительные действия; самостоятельные чертежи и полное доказательство проверяет преподаватель.</p><h2>Что сохраняется</h2><p>Ответы, пройденные шаги, использованные подсказки, ошибки, записи и результаты диагностики сохраняются локально. В разделе «Мой прогресс» есть переносимая копия данных. Личные ответы остаются в этом браузере; копию можно скачать и перенести. Для открытия страниц сайта и совместной комнаты нужен интернет.</p><p>Маршруты можно назначать через существующую программу ученика. Кнопка «На общую доску» открывает выбранную задачу: преподаватель создаёт комнату и передаёт ученику её ссылку. Общие ответы, подсказки, графики и записи не записываются в личный прогресс.</p><h2>Для преподавателя</h2><p>Все темы открыты. Можно показать условие на экране и вместе разобрать ход решения. На общей доске выбранная задача и действия синхронизируются; право управления передаётся средствами комнаты. Диагностика помогает выбрать темы, но не выставляет официальную отметку ВПР.</p>${action('home','К выбору курса')}</article>`;}
 function render(){
  const previous=routeView;routeView=parse();const v=routeView;
  if(!applyingBoard&&(v.view!==previous.view||v.task!==previous.task||v.mode!==previous.mode))panels=emptyPanels();
@@ -343,6 +394,12 @@ function render(){
  try{
   const html=v.view==='route'?routePage(v.route):v.view==='lesson'?taskPage(v):v.view==='diagnostic'?diagnosticPage(v.route):v.view==='progress'?progressPage():v.view==='errors'?errorsPage(v.route):v.view==='about'?aboutPage():home();
   $('app').innerHTML=html;$('save-warning').classList.toggle('visible',!BOARD&&!storageOK);
+  if(!BOARD&&v.view==='lesson'&&v.mode==='learn'){
+   window.VPRPractice?.attach(document.querySelector('.short-check'),{
+    id:v.task,progress:store.learning,save,format:value=>lessonText(LESSON.get(v.lesson),value),
+    previous:TASK.get(v.task).task.steps.at(-1).answer
+   });
+  }
   document.title=(v.view==='lesson'?LESSON.get(v.lesson).title:v.route?ROUTE.get(v.route).title:'ВПР по математике')+' · MathExam';
   for(const [name,selector]of Object.entries(panelSelectors)){const el=document.querySelector(selector);if(el)el.open=panels[name];else panels[name]=false;}
   updateEntryLinks();
@@ -413,6 +470,27 @@ function integerCue(task, index, answer, value) {
  return '';
 }
 
+function allTasksVerified(){
+ return D.lessons.reduce((sum,lesson)=>sum+lesson.tasks.filter(t=>store.learning.verified[t.id]).length,0);
+}
+let focusAfterLink;
+function focusBlock(selector){
+ const el=document.querySelector(selector);
+ if(!el)return;
+ el.tabIndex=-1;
+ el.focus();
+}
+function focusStep(){
+ const current=document.querySelector('.step.current');
+ if(current){
+  const input=current.querySelector('[data-answer],.choice.chosen')||current.querySelector('.choice');
+  input?.focus({preventScroll:true});
+  if(input?.select)input.select();
+ }else{
+  focusBlock(document.querySelector('.short-check')?'.short-check h3':'.complete > h3');
+  document.querySelector('.short-check,.complete')?.scrollIntoView({block:'nearest'});
+ }
+}
 function check(index){
  if(!canEdit())return;
  const cur=current();if(!cur)return;
@@ -422,11 +500,13 @@ function check(index){
  if(!result.correct&&s.mode==='learn'&&p!==finalStep&&!t.assessAllSteps&&
     p.answer.kind!=='choice'&&finalStep.answer.kind!=='choice'&&C.judge(finalStep.answer,answer).correct){
   feedback={task:t.id,index,text:`Итоговый ответ верный. Сейчас ответь на вопрос «${p.prompt}»`};
+  if(!BOARD){markExposure(t.id);save();}
   render();
+  if(!BOARD)focusStep();
   changed();
   return;
  }
- if(!result.valid){feedback={task:t.id,index,text:result.message};render();changed();return;}
+ if(!result.valid){feedback={task:t.id,index,text:result.message};render();if(!BOARD)focusStep();changed();return;}
  if(result.correct){s.solved[index]=true;feedback=null;setAchievement(s,t);}
  else{
   s.mistakes[index]=Math.min(s.mistakes[index]+1,1e6);
@@ -446,12 +526,14 @@ function check(index){
     else if(index===2&&C.near(value,1000))cue='Сравни, от каких цен считаются повышение и снижение на 20%. Получаются ли одинаковые суммы?';
    }
    if(t.id==='g6-percent-6'&&index===2&&C.near(value,60))cue='Что считается целым для второго дня? Посмотри, сколько тетрадей было к его началу.';
+   if(!BOARD&&index===0&&!cue)cue=window.VPRPractice?.group(t.id)?.cue;
    message=cue||'Попробуй ещё раз: проверь знак, действие и единицы.';
-   if(s.mistakes[index]>=2)message+=' Теперь можно открыть подсказку.';
+   if(s.mistakes[index]>=2&&(BOARD||!s.hints[index]))message+=' Теперь можно открыть подсказку.';
   }
   feedback={task:t.id,index,text:`Пока не совпало. ${message}`};
  }
  s.updated=Date.now();if(save()===false)return;render();
+ if(!BOARD)focusStep();
  if(result.correct) scrollAfterStep(t,index,s.mode);
 }
 function scrollAfterStep(task, index, mode) {
@@ -467,7 +549,7 @@ function scrollAfterStep(task, index, mode) {
 }
 function diagnosticNext(skip){const s=store.session;if(!s||s.finished)return;const t=TASK.get(s.ids[s.index]).task;if(skip)s.answers[s.index]=null;else{const result=C.judge(t.steps.at(-1).answer,s.answers[s.index]);if(!result.valid){feedback={diagnostic:true,text:result.message};render();return;}}s.index++;feedback=null;if(s.index>=s.ids.length){s.finished=true;s.finishedAt=Date.now();store.diagnostics[s.route]=JSON.parse(JSON.stringify(s));}if(save()===false)return;render();window.scrollTo(0,0);}
 function download(){const blob=new Blob([JSON.stringify({...store,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='MathExam_VPR_progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
-function processAction(el){if(!canEdit())return;const a=el.dataset.action,d=el.dataset;if(a==='motion-predict'||a==='motion-stop'){updateMotion(a,d);return;}if(BOARD&&['about','progress','errors','diagnostic','diagnostic-new','diagnostic-next','diagnostic-skip','export','import','print'].includes(a))return;switch(a){case'home':go({});break;case'route':go({view:'route',route:d.route});break;case'task':go({view:'lesson',route:d.route,lesson:d.lesson,task:d.task,mode:d.mode||'learn'});break;case'mode':go({...routeView,mode:d.mode});break;case'about':go({view:'about'});break;case'progress':go({view:'progress'});break;case'errors':go({view:'errors',route:d.route||routeView.route});break;case'check':check(Number(d.index));break;case'choice':{const idx=Number(d.index),val=Number(d.choice);if(d.context==='task'){const cur=current();if(!cur||idx!==C.stage(cur.state,cur.task))return;cur.state.answers[idx]=val;cur.state.updated=Date.now();}else{const s=store.session;if(!s||s.finished||idx!==s.index)return;s.answers[idx]=val;}if(save()===false)return;feedback=null;render();break;}case'hint':{const cur=current(),i=Number(d.index);if(cur&&cur.state.mode==='learn'&&cur.state.mistakes[i]>=2&&C.stage(cur.state,cur.task)===i){cur.state.hints[i]=true;cur.state.updated=Date.now();if(save()===false)return;render();}break;}case'solution':{const cur=current(),i=Number(d.index);if(cur&&cur.state.mode==='learn'&&cur.state.hints[i]&&C.stage(cur.state,cur.task)===i){cur.state.shown[i]=true;cur.state.solved[i]=true;cur.state.updated=Date.now();setAchievement(cur.state,cur.task);if(save()===false)return;feedback=null;render();if(i===0&&cur.task.constructionNote)scrollAfterStep(cur.task,i,cur.state.mode);}break;}case'restart':{const cur=current();if(!cur)return;const mistakes=cur.state.mistakes.reduce((a,b)=>a+b,0);if(mistakes){const prev=store.errorHistory[cur.task.id];store.errorHistory[cur.task.id]={total:Math.min(1e9,(prev?.total||0)+mistakes),updated:Date.now()};}const next=C.blank(cur.task,cur.state.mode);next.notes=cur.state.notes;next.updated=Date.now();store.attempts[cur.state.mode+':'+cur.task.id]=next;if(save()===false)return;feedback=null;render();break;}case'diagnostic':startDiagnostic(d.route);break;case'diagnostic-new':store.session=null;delete store.pendingSessions[d.route];startDiagnostic(d.route);break;case'diagnostic-next':diagnosticNext(false);break;case'diagnostic-skip':diagnosticNext(true);break;case'export':download();break;case'import':$('progress-file').click();break;case'print':window.print();break;case'plot-add':{const cur=current();if(!cur||!cur.task.plot)return;const x=Number($('plot-x').value),y=Number($('plot-y').value);if($('plot-x').value===''||$('plot-y').value==='')return;addPlotPoint([x,y]);break;}case'plot-clear':{const cur=current();if(cur){cur.state.plotPoints=[];cur.state.updated=Date.now();panels.plot=true;if(save()===false)return;render();}break;}}}
+function processAction(el){if(!canEdit())return;const a=el.dataset.action,d=el.dataset;if(a==='motion-predict'||a==='motion-stop'){updateMotion(a,d);return;}if(BOARD&&['about','progress','errors','diagnostic','diagnostic-new','diagnostic-next','diagnostic-skip','export','import','print'].includes(a))return;switch(a){case'home':go({});break;case'route':go({view:'route',route:d.route});break;case'task':focusAfterLink=d.purpose;go({from:d.from,view:'lesson',route:d.route,lesson:d.lesson,task:d.task,mode:d.mode||'learn'});break;case'mode':go({...routeView,mode:d.mode});break;case'about':go({view:'about'});break;case'progress':go({view:'progress'});break;case'errors':go({view:'errors',route:d.route||routeView.route});break;case'check':check(Number(d.index));break;case'choice':{const idx=Number(d.index),val=Number(d.choice);if(d.context==='task'){const cur=current();if(!cur||idx!==C.stage(cur.state,cur.task))return;cur.state.answers[idx]=val;cur.state.updated=Date.now();}else{const s=store.session;if(!s||s.finished||idx!==s.index)return;s.answers[idx]=val;}if(save()===false)return;feedback=null;render();if(!BOARD)document.querySelector('.step.current .choice.chosen')?.focus();break;}case'hint':{const cur=current(),i=Number(d.index);if(cur&&cur.state.mode==='learn'&&cur.state.mistakes[i]>=2&&C.stage(cur.state,cur.task)===i){cur.state.hints[i]=true;if(!BOARD)feedback=null;cur.state.updated=Date.now();if(save()===false)return;render();if(!BOARD)focusBlock('.step.current .hint-text');}break;}case'solution':{const cur=current(),i=Number(d.index);if(cur&&cur.state.mode==='learn'&&cur.state.hints[i]&&C.stage(cur.state,cur.task)===i){cur.state.shown[i]=true;cur.state.solved[i]=true;cur.state.updated=Date.now();setAchievement(cur.state,cur.task);if(save()===false)return;feedback=null;render();if(!BOARD)focusStep();if(i===0&&cur.task.constructionNote)scrollAfterStep(cur.task,i,cur.state.mode);}break;}case'restart':{const cur=current();if(!cur)return;const mistakes=cur.state.mistakes.reduce((a,b)=>a+b,0);if(mistakes){const prev=store.errorHistory[cur.task.id];store.errorHistory[cur.task.id]={total:Math.min(1e9,(prev?.total||0)+mistakes),updated:Date.now()};}const next=C.blank(cur.task,cur.state.mode);next.notes=cur.state.notes;next.updated=Date.now();store.attempts[cur.state.mode+':'+cur.task.id]=next;if(save()===false)return;feedback=null;render();break;}case'diagnostic':startDiagnostic(d.route);break;case'diagnostic-new':store.session=null;delete store.pendingSessions[d.route];startDiagnostic(d.route);break;case'diagnostic-next':diagnosticNext(false);break;case'diagnostic-skip':diagnosticNext(true);break;case'export':download();break;case'import':$('progress-file').click();break;case'print':window.print();break;case'plot-add':{const cur=current();if(!cur||!cur.task.plot)return;const x=Number($('plot-x').value),y=Number($('plot-y').value);if($('plot-x').value===''||$('plot-y').value==='')return;addPlotPoint([x,y]);break;}case'plot-clear':{const cur=current();if(cur){cur.state.plotPoints=[];cur.state.updated=Date.now();panels.plot=true;if(save()===false)return;render();}break;}}}
 function motionAvailable(v){
  return !BOARD&&v.lesson===MOTION_LESSON&&v.mode==='learn'&&!!window.VPRMotionPilot;
 }
@@ -524,7 +606,12 @@ document.addEventListener('toggle',e=>{
 },true);
 window.addEventListener('hashchange',()=>{
  if(BOARD&&!canEdit()){history.replaceState(null,'',location.pathname+location.search+href(routeView));return;}
- feedback=null;render();changed();window.scrollTo(0,0);
+ feedback=null;render();changed();
+ if(!BOARD&&focusAfterLink==='short-check')focusBlock('.short-check h3');
+ else if(!BOARD&&focusAfterLink==='return')focusBlock(document.querySelector('.complete')?'.complete h3':'.step.current h3');
+ else if(!BOARD&&focusAfterLink==='fresh')focusBlock('.task-card');
+ else window.scrollTo(0,0);
+ focusAfterLink=null;
 });
 window.VPRApp={snapshot:()=>JSON.parse(JSON.stringify(store)),sanitize,routeLessons,stats,getView:()=>({...routeView}),entryPath};
 render();

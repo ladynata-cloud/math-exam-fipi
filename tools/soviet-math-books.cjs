@@ -211,9 +211,9 @@ function page(id,title,description,body) {
 <meta property="og:site_name" content="MathExam">
 <meta property="og:locale" content="ru_RU">
 <meta name="theme-color" content="#fbf8ef">
-<link rel="stylesheet" href="${prefix}books.css?v=5">
-<script defer src="${prefix}practice.js?v=6"></script>
-${id?`<script defer src="${prefix}explore.js?v=4"></script>`:''}
+<link rel="stylesheet" href="${prefix}books.css?v=${id==='mistakes'?7:6}">
+<script defer src="${prefix}practice.js?v=${!id?11:id==='mistakes'?12:8}"></script>
+${id && id!=='mistakes'?`<script defer src="${prefix}explore.js?v=4"></script>`:''}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head><body data-course="${id}">
@@ -317,8 +317,13 @@ function topicAttribute(id,key){
 // The six-week plans reuse existing lessons. Only their synthesis questions
 // have new keys. Reordering the library must not invalidate earlier attempts.
 const plans = require('../soviet-math/courses/weeks.json');
+const groups = require('../soviet-math/courses/mistakes.json');
+const cases = new Map(Object.values(groups).flat().map(c=>[c.id,c.title]));
 const figures = require('./soviet-math-weeks-art.cjs');
 const weeklyBook='/downloads/soviet-math/MathExam-6-nedel.pdf';
+const secondBook='/downloads/soviet-math/MathExam-6-nedel-2.pdf';
+const continuation={arithmetic:'series',algebra:'shift',geometry:'sections'};
+const subjectOf=plan=>Object.keys(continuation).find(id=>continuation[id]===plan.id)||plan.id;
 const weekId=(plan,i)=>'week-'+plan.id+'-'+(i+1);
 // The input is plain text. Escape first and allow one inner pair of
 // parentheses, as in 9^((n − 2)/2). Keep a base and its exponent together.
@@ -337,19 +342,22 @@ function weeklyLinks(id,key){
   const links=[];
   for(const plan of plans)plan.weeks.forEach((week,i)=>{
     if(week.pair.includes(id+'/'+key))
-      links.push(`<a href="../#${weekId(plan,i)}">${bySubject[plan.id]} · к плану на неделю ${i+1} →</a>`);
+      links.push(`<a href="../#${weekId(plan,i)}">${bySubject[subjectOf(plan)]}${continuation[plan.id]?'':' · вторая ступень'} · к плану на неделю ${i+1} →</a>`);
   });
   return links.join('');
 }
-function weeklyPlan(plan,j) {
-  const first=3+13*j;
+function weeklyPlan(plan) {
+  const subject=subjectOf(plan);
+  const first={arithmetic:3,algebra:16,geometry:29}[subject];
+  const next=continuation[plan.id];
+  const finish=(next?`<a href="#plan-${next}">Ко второй ступени →</a>`:'')+'<a href="#weeks">К другим планам →</a>';
   const n=plan.weeks.length;
   return `<details class="week-plan" id="plan-${plan.id}">
-<summary><span class="kicker">${bySubject[plan.id]}</span>
+<summary><span class="kicker">${bySubject[subject]}</span>
 <span class="plan-title">${escape(plan.title)}</span><span class="plan-count"></span></summary>
 <div class="plan-intro"><p>${escape(plan.intro)}</p>
 <div class="resources"><a href="#${weekId(plan,0)}" class="button plan-next">К первой неделе →</a>
-<a href="${weeklyBook}#page=${first}">Тетрадь · с. ${first}–${first+12} · PDF</a></div></div>
+<a href="${next?weeklyBook:secondBook}#page=${first}">Тетрадь · с. ${first}–${first+12} · PDF</a></div></div>
 ${plan.weeks.map((week,i)=>{
   const key=weekId(plan,i);
   return `<details class="week" id="${key}">
@@ -363,23 +371,29 @@ ${plan.weeks.map((week,i)=>{
 <p hidden class="format" id="format-${key}">Введи число без единиц измерения. Дробь можно записать через косую черту.</p>
 ${task({...week,q:week.problem,solution:week.steps.join(' ')},key,0,false)}</div></div>
 <nav aria-label="Переходы по плану"><a href="#plan-${plan.id}">В начало плана ↑</a>
-${i<n-1?`<a href="#${weekId(plan,i+1)}">Неделя ${i+2} →</a>`:'<a href="#weeks">К другим планам →</a>'}</nav>
+${i<n-1?`<a href="#${weekId(plan,i+1)}">Неделя ${i+2} →</a>`:finish}</nav>
 </div></details>`;
 }).join('\n')}
 </details>`;
 }
+const pictureDialog = `<dialog class="week-picture" aria-labelledby="picture-title">
+<form method="dialog"><b id="picture-title"></b><button type="submit" class="button" autofocus>Закрыть</button></form>
+<p class="meta">Если схема не помещается, прокрути её в сторону.</p>
+<div tabindex="0" role="region" aria-label="Увеличенная схема"></div>
+</dialog>`;
 function weeklySection(){
   return `<section class="info" id="weeks">
 <p class="kicker">Два занятия в неделю</p>
 <h2>К задаче Сканави за шесть недель</h2>
-<p>Выбери один план. Каждую неделю пройди два урока из разных книг, затем примени оба способа в одной задаче MathExam. Можно начать с любой недели.</p>
+<p>Выбери предмет и ступень. Каждую неделю пройди два урока из разных книг, затем примени оба способа в одной задаче MathExam. Можно начать с любой недели.</p>
+<p><a href="#weeks-1">Первая ступень</a> · Смеси, функции и окружности<br>
+<a href="#weeks-2">Вторая ступень</a> · Прогрессии, замена переменной и сечения пирамиды</p>
 <p class="meta">В плане отдельно отмечаются пройденные уроки и решённые задачи недели. Сайт проверяет число. Ход решения сверь с разбором. В тетради разборы даны в конце каждой части.</p>
-${plans.map(weeklyPlan).join('\n')}
-<dialog class="week-picture" aria-labelledby="picture-title">
-<form method="dialog"><b id="picture-title"></b><button type="submit" class="button" autofocus>Закрыть</button></form>
-<p class="meta">Если схема не помещается, прокрути её в сторону.</p>
-<div tabindex="0" role="region" aria-label="Увеличенная схема"></div>
-</dialog>
+<h3 id="weeks-1">Первая ступень</h3>
+${plans.filter(plan=>continuation[plan.id]).map(weeklyPlan).join('\n')}
+<h3 id="weeks-2">Вторая ступень</h3>
+${plans.filter(plan=>!continuation[plan.id]).map(weeklyPlan).join('\n')}
+${pictureDialog}
 </section>`;
 }
 
@@ -423,6 +437,11 @@ function shelf() {
 <section class="shelf newer" aria-label="Ещё три курса по 18 уроков">${firstEditions.map(card).join('\n')}</section>
 <section class="shelf originals" aria-label="Основные курсы">${subjects.map(card).join('\n')}</section>
 ${finder()}
+<section class="info" id="mistakes"><h2>Найди первую ошибку</h2>
+<p>Проверь четыре строки чужого решения. В какой строке впервые появилась ошибка? Исправь ответ и реши новую задачу тем же способом.</p>
+<div class="resources"><a class="button" href="mistakes/">Открыть практикум к Сканави</a>
+<a href="mistakes/#operations">Арифметика</a><a href="mistakes/#simplify">Алгебра</a><a href="mistakes/#plane">Геометрия</a></div>
+<p class="meta">18 разборов · 54 авторских задания · Сборник под редакцией М. И. Сканави, 1978 год</p></section>
 ${weeklySection()}
 <section class="info" id="paths"><h2>От школьной темы к задаче Сканави</h2>
 <p>Девять маршрутов по четыре занятия. Сначала освой приём на школьной задаче, затем попробуй применить его в сборнике. Можно начать с любого шага.</p>
@@ -433,15 +452,19 @@ ${weeklySection()}
 ${data[id].filter(l=>labs[id+'/'+l.id]).map(l=>`<a href="${id}/#${l.id}">${escape(labs[id+'/'+l.id].title)}</a>`).join('\n')}
 </div>`).join('\n')}</div></section>
 <section class="info" id="offline"><h2>Для печати и занятий без интернета</h2>
-<p>Скачай одну из тетрадей или весь комплект из десяти курсов и пятнадцати PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
-<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=7" download>Скачать комплект · ZIP</a></div>
-<div class="resources"><a href="${weeklyBook}">К Сканави за шесть недель · тетрадь для трёх планов · PDF</a></div>
+<p>Скачай одну из тетрадей или весь комплект из десяти курсов, практикума и восемнадцати PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
+<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=16" download>Скачать комплект · ZIP</a></div>
+<div class="resources"><a href="/downloads/soviet-math/MathExam-journal-252.pdf">Журнал по десяти книгам · 252 урока и 42 проверочные работы · PDF, 44 с.</a></div>
+<p class="meta">Выбери книгу на первом листе. Нажми на название урока, чтобы открыть его на сайте. Отметки можно вести на бумаге или в своей копии PDF. Результаты с сайта в журнал не переносятся.</p>
+<div class="resources"><a href="${weeklyBook}">К Сканави за шесть недель · первая ступень · PDF</a>
+<a href="${secondBook}">К Сканави за шесть недель · вторая ступень · PDF</a></div>
 <h3>Пчёлко и Поляк, Никитин, Колмогоров и соавторы</h3>
 <div class="resources"><a href="/downloads/soviet-math/MathExam-54-uroka.pdf">Книга занятий и решений · PDF</a>
 <a href="/downloads/soviet-math/MathExam-1964-1967-1987.pdf">Планы и проверочные работы · PDF</a></div>
 <h3>Сборник Сканави</h3>
 <p>В указателе найди страницу условия и страницу ответа. Нажми на тему, чтобы открыть соответствующий урок.</p>
-<div class="resources"><a href="/downloads/soviet-math/MathExam-Skanavi-1978.pdf">Указатель 36 задач · PDF</a></div>
+<div class="resources"><a href="/downloads/soviet-math/MathExam-Skanavi-1978.pdf">Указатель 36 задач · PDF</a>
+<a href="/downloads/soviet-math/MathExam-Skanavi-practice.pdf">Найди первую ошибку · 18 разборов · PDF</a></div>
 <p>В архив также входят тетрадь по учебникам Поповой, Макарычева и Погорелова, планы и разборы для четырёх курсов по 36 уроков, листы с рисунками и тетрадь «Шесть маршрутов к задачам Сканави».</p>
 </section>
 <section class="info"><h2>Как работать с книгой</h2>
@@ -449,17 +472,17 @@ ${data[id].filter(l=>labs[id+'/'+l.id]).map(l=>`<a href="${id}/#${l.id}">${escap
 <p>Выбери короткий курс из 18 уроков или пройди две ступени по 18 уроков. Класс на обложке указан по программе соответствующих лет. В конце некоторых занятий есть переход к той же теме у другого автора. Раздел «С чего начать» поможет выбрать тему. После каждых шести уроков — проверочная работа. Прогресс сохраняется в этом браузере.</p>
 <details><summary>Какие издания выбраны</summary><ol>${ids.map(id=>`<li><a href="${id}/">${editions[id].author}</a>. ${editions[id].book}</li>`).join('')}</ol></details></section>`);
 }
-function task(item,lesson,index,review) {
+function task(item,lesson,index,review,caption,figure='') {
   const {q,a,hint,wrong,feedback,solution}=item;
   for(const value of [q,a,hint,wrong,feedback,solution]) {
     if(typeof value!=='string' || !value.trim()) throw Error(lesson+' / '+index+' missing content');
   }
   const id = lesson+'-'+index;
   const formula = item.steps ? weeklyMath : escape;
-  const label = item.steps?'Задача недели':review ? 'Задача '+(index+1) : ['Потренируйся','Реши самостоятельно','Примени в новой ситуации'][index];
+  const label = caption || (item.steps?'Задача недели':review ? 'Задача '+(index+1) : ['Потренируйся','Реши самостоятельно','Примени в новой ситуации'][index]);
   return `<section class="task" data-key="${id}" data-answer="${escape(a)}" data-wrong="${escape(wrong)}">
 <h3>${item.steps?'':`<span>${index+1}</span> `}${label}</h3>
-<p id="q-${id}">${formula(q)}</p>
+<p id="q-${id}">${formula(q)}</p>${figure}
 <form hidden><label for="a-${id}">Ответ</label>
 <div class="input-row"><input id="a-${id}" type="text" maxlength="48" autocomplete="off" spellcheck="false" aria-describedby="q-${id} format-${lesson} f-${id}"><button class="button">Проверить</button></div></form>
 <p class="feedback" role="status" tabindex="-1" id="f-${id}"></p>
@@ -527,7 +550,7 @@ ${exampleModel(id,l)}`}
 ${review?`<section class="reason"><h3>Объясни в тетради</h3><p>${escape(l.argument[0])}</p>
 <details><summary>Сравнить рассуждения</summary><p>${escape(l.argument[1])}</p></details></section>`:''}
 ${related.length?`<section class="related"><h3>Маршрут по книгам</h3>${related.map(t=>trailLinks(t,id+'/'+l.id)).join('')}</section>`:''}
-<div class="resources">${weeklyLinks(id,l.id)}${companion(id,l.id)}${before}${l.drill?`<a href="/soviet-math/#${l.drill}">Дополнительный тренажёр и видео →</a>`:''}
+<div class="resources">${id==='skanavi' && cases.has(l.id)?`<a href="../mistakes/#${l.id}">Найди первую ошибку · ${escape(cases.get(l.id))}</a>`:''}${weeklyLinks(id,l.id)}${companion(id,l.id)}${before}${l.drill?`<a href="/soviet-math/#${l.drill}">Дополнительный тренажёр и видео →</a>`:''}
 <button type="button" class="print" hidden>Распечатать занятие</button></div>
 <nav class="pager" aria-label="Соседние занятия">
 <a href="#${back?back.id:'program'}">← ${back?back.position:'Оглавление'}</a>
@@ -591,7 +614,7 @@ ${group.map(l=>`<a${topicAttribute(id,l.id)} data-source="${l.review?'':escape(l
 <div class="actions"><a class="button" id="start" href="#${panels[0].id}">Начать курс →</a>${short?'<a class="secondary" href="#base">К программе</a>':'<a class="secondary" href="#advanced">К практикуму</a>'}
 ${e.links.map(([title,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${title} ↗</a>`).join('')}</div></div></div>
 ${newest.includes(id)?`<div class="resources print-links"><a href="/downloads/soviet-math/MathExam-54-uroka.pdf#page=${1+newest.indexOf(id)*37}">Занятия и решения · PDF</a><a href="/downloads/soviet-math/MathExam-1964-1967-1987.pdf#page=${6+newest.indexOf(id)*3}">План курса и проверочные · PDF</a></div>`:id==='skanavi'?'<div class="resources print-links"><a href="/downloads/soviet-math/MathExam-Skanavi-1978.pdf">Страницы условий и ответов к 36 задачам · PDF</a></div>':''}
-${placement(id)}
+${id==='skanavi'?'<div class="resources print-links"><a href="../mistakes/">Найди первую ошибку · 18 разборов к сборнику</a></div>':''}${placement(id)}
 <div class="overview"><div><h2>Программа курса</h2>
 <p class="meta">${summary}</p>
 <progress aria-label="Пройдено занятий" max="${panels.length}" value="0" hidden></progress><p id="progress" hidden></p></div>
@@ -612,9 +635,14 @@ ${stages.map(([name,note],s)=>`<section class="stage" id="${s?'advanced':'base'}
 <noscript><p>Можно читать уроки и открывать решения. Чтобы менять данные на рисунках, проверять ввод и сохранять прогресс, включи JavaScript.</p></noscript>
 ${panels.map((l,i)=>lessonPanel(id,l,i,panels)).join('\n')}`);
 }
-if (require.main===module) for (const id of ['',...ids]) {
+function mistakes(){
+  return require('./soviet-math-mistakes.cjs').render(groups,{
+    page,task,escape,reference,getLesson,cover,editions,pictureDialog
+  });
+}
+if (require.main===module) for (const id of ['',...ids,'mistakes']) {
   const dir=path.join(root,id);
-  const html=id?course(id):shelf();
+  const html=id==='mistakes'?mistakes():id?course(id):shelf();
   const file=path.join(dir,'index.html');
   if(process.argv.includes('--check')) {
     if(fs.readFileSync(file,'utf8')!==html)throw Error('Stale '+id+'/index.html');
@@ -623,4 +651,4 @@ if (require.main===module) for (const id of ['',...ids]) {
     fs.writeFileSync(file,html);
   }
 }
-module.exports={data,editions,course,shelf,directions,trails,starters,plans};
+module.exports={data,editions,course,shelf,directions,trails,starters,plans,mistakes};

@@ -2,6 +2,7 @@
 const skills={
  signs:{title:'Сложение и вычитание чисел с разными знаками',path:'/trainers/oge-basics/negative-add-subtract.html'},
  fractions:{title:'Общий знаменатель и действия с дробями',path:'/trainers/oge-basics/fraction-common-denominator.html'},
+ fractionDivide:{title:'Деление дробей: умножить на обратную',path:'/oge/skills/?route=task:n6-q-fraction-division'},
  part:{title:'Смысл дроби: часть одного целого',path:'/trainers/oge-basics/fraction-meaning.html'},
  percent:{title:'Процент от числа и восстановление целого',path:'/trainers/oge-basics/percentages/percent-of-number-and-whole.html'},
  change:{title:'Процентное изменение и новая база',path:'/trainers/oge-basics/percentages/percent-change.html'},
@@ -14,12 +15,13 @@ const skills={
  decimalAdd:{title:'Сложение десятичных дробей по разрядам',path:'/trainers/oge-basics/decimal-add-subtract.html'},
  area:{title:'Единицы площади',path:'/trainers/oge-basics/units-area.html'},
  lengthTime:{title:'Единицы длины и времени',path:'/trainers/oge-basics/units-length-time.html'},
+ volumeUnits:{title:'Кубические единицы: три измерения',path:'/oge/skills/?route=task:n2-q-stove-volume'},
  height:{title:'Основание и высота параллелограмма',path:'/geometry-course/atlas/area-parallelogram.html'}
 };
 const nextStep=(why,key=null)=>({why,key});
 const targeted={
  choice: nextStep('Запиши полную стоимость для одного магазина: цена набора × количество + доставка. После этого сравни магазины.'),
- units: nextStep('Нарисуй куб со стороной 1 дм. Сколько сантиметров по одному ребру? Почему для объёма нужно умножить это число на себя три раза?'),
+ units: nextStep('Нарисуй куб со стороной 1 дм. Сколько сантиметров по одному ребру? Почему для объёма нужно умножить это число на себя три раза?', 'volumeUnits'),
  'practice-delivery': nextStep('Сначала посчитай стоимость товаров в одном магазине. Сравни её с порогом: при точном равенстве доставка остаётся платной.'),
  'practice-luggage': nextStep('Возьми одну сумку и проверь её размеры и массу по очереди. Одного нарушения достаточно, чтобы исключить сумку.'),
  'practice-rental': nextStep('Сколько стокилометровых отрезков в маршруте? Используй это число, чтобы найти расход на всю поездку, а затем прибавь к цене топлива аренду.'),
@@ -44,10 +46,13 @@ const targeted={
  'practice-temperature': ({stepIndex,task})=>stepIndex===1&&task?.params?.c<0
    ?nextStep('Прибавь 32 к уже найденному отрицательному слагаемому.', 'signs')
    :null,
+ fractions: ({stepIndex})=>stepIndex===1
+   ?nextStep('После деления приведи слагаемые к общему знаменателю.', 'fractions')
+   :nextStep('Запиши вторую дробь, поменяй местами её числитель и знаменатель и замени деление умножением.', 'fractionDivide'),
  'practice-fraction-expression': ({stepIndex})=>stepIndex===1
    ?nextStep('После деления приведи слагаемые к общему знаменателю.', 'fractions')
-   :null,
- 'practice-fraction-divide': nextStep('Запиши дробь, на которую делишь. Поменяй в ней местами числитель и знаменатель и замени деление умножением.'),
+   :nextStep('Сначала отдельно выполни деление дробей: вторую дробь замени обратной и умножь.', 'fractionDivide'),
+ 'practice-fraction-divide': nextStep('Запиши дробь, на которую делишь. Поменяй в ней местами числитель и знаменатель и замени деление умножением.', 'fractionDivide'),
  'practice-fraction-percent': nextStep('Прими целое за 100%. Сначала запиши данную долю десятичной дробью, затем умножь её на 100.', 'percent'),
  'practice-percent-change': nextStep('Сначала найди процент от исходной цены. Затем по условию прибавь его денежное значение или вычти.', 'change'),
  'practice-percent-reverse': nextStep('Прими прежнюю цену за 100%. Сколько процентов старой цены осталось после скидки?', 'change')

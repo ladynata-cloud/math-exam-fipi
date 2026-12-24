@@ -181,6 +181,18 @@
     }
     if(map==="1"||map==="0")state.map=map==="1";
   }
+  // Keep only a same-origin return to the two EGE Base work surfaces. All
+  // other unknown parameters are still removed by the public URL normalizer.
+  var courseReturn=(function(){
+    try{
+      var values=new URL(window.location.href).searchParams.getAll("returnTo");
+      if(values.length!==1||!values[0]||values[0].length>300)return "";
+      var target=new URL(values[0],window.location.origin),separate=target.pathname==="/ege-baza/path/index.html"&&target.search==="?practice=recovery";
+      if(target.origin!==window.location.origin||(target.search&&!separate)||!["/ege-baza/path/index.html","/ege-baza/work-rate/index.html"].includes(target.pathname))return "";
+      if(!/^#(?:lesson=[a-z]+(?:-[a-z]+)*|learn|practice|map)$/.test(target.hash))return "";
+      return target.pathname+target.search+target.hash;
+    }catch(_){return "";}
+  })();
   function syncLocation(){
     try{
       var url=new URL(window.location.href),params=new URLSearchParams();
@@ -190,6 +202,7 @@
       else if(state.mode==="creative")params.set("mode","creative");
       if(state.map)params.set("map","1");
       if(pdfEdition)params.set("edition","79");
+      if(courseReturn)params.set("returnTo",courseReturn);
       url.search=params.toString();url.hash="";
       if(url.href!==window.location.href)window.history.replaceState(window.history.state,"",url.href);
     }catch(_){}
@@ -667,12 +680,19 @@
       // Keep a pending original one-off retry and its saved work available.
       // Once used with help, advance to fresh numbers instead of disclosing
       // the same solution again.
-      var choice=family||workshop||retry;
+      // Geometry retries are written for the exact operation that was just
+      // helped. A generated family or workshop may share a broad skill while
+      // asking for a different construction or proof, so keep those as the
+      // fallback in topics 15–19 and 23–25. Preserve the accepted order in
+      // the already released foundation and algebra topics.
+      var exactGeometry=/^n(?:1[5-9]|2[3-5])-/.test(first.id);
+      var choice=exactGeometry&&retry?retry:family||retry||workshop;
       if(similar&&(similar.resume||!retry||state.taskStates[retry.id]?.helpUsed)){
         action=similarButton(similar,"Проверить себя на новом примере");
       }else if(choice){
-        var target=family?'data-action="variant" data-family="'+esc(choice.id)+'"':'data-action="open-task" data-task="'+esc(choice.id)+'"';
-        var label=family?"Другой пример":workshop?"Мастерская":(progress[choice.id]||state.taskStates[choice.id]?"Повторить пример":"Другой пример");
+        var generated=choice===family;
+        var target=generated?'data-action="variant" data-family="'+esc(choice.id)+'"':'data-action="open-task" data-task="'+esc(choice.id)+'"';
+        var label=generated?"Другой пример":choice===workshop?"Мастерская":(progress[choice.id]||state.taskStates[choice.id]?"Повторить пример":"Другой пример");
         action='<button type="button" class="primary cursor-interaction" data-follow-up="'+esc(first.id)+'" '+target+'>'+
           label+' · '+esc(choice.title)+'</button>';
       }
