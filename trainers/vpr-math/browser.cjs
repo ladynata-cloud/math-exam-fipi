@@ -340,6 +340,7 @@ async function layout(page, label, illustration = false) {
     assert.equal(await mobile.evaluate(() => VPRApp.snapshot().session.index), 0);
     await mobile.locator('[data-action=diagnostic-next]').click();
     assert.equal(await mobile.evaluate(() => VPRApp.snapshot().session.index), 1);
+    await require('./graph-journeys.cjs')(browser, origin, shot);
     assert.deepEqual(errors, [], 'No browser runtime exceptions');
     console.log('VPR_BROWSER_OK: seven routes, public selected-task link, pre-room draft, full host/SDK/Socket.IO, immediate grant/release, prior-task roundtrips, graph, tuple, notes, retained ink, both reloads, private isolation, and 320/390/1280 layout');
   } catch (error) {

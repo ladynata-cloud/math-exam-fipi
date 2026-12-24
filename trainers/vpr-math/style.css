@@ -166,3 +166,14 @@ figure.diagram svg {
  .short-check .answer-form>*{width:100%}
  .short-check{padding:.85rem}
 }
+/* Only the current step can reveal its own drawing aid. The SVG stays
+   unmarked in independent practice, diagnostics and printed statements. */
+@media screen {
+ .figure-work:has(> .step.current[data-step="0"] .hint-text) > .diagram [data-guide="0"],
+ .figure-work:has(> .step.current[data-step="1"] .hint-text) > .diagram [data-guide="1"],
+ .figure-work:has(> .step.current[data-step="2"] .hint-text) > .diagram [data-guide="2"],
+ .figure-work:has(> .step.current[data-step="3"] .hint-text) > .diagram [data-guide="3"] {
+  display:inline;
+ }
+ .diagram svg:has([data-guide]) {width:100%;max-height:280px}
+}
