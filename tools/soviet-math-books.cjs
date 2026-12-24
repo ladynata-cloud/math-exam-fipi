@@ -247,7 +247,7 @@ function page(id,title,description,body) {
 <meta property="og:locale" content="ru_RU">
 <meta name="theme-color" content="#fbf8ef">
 <link rel="stylesheet" href="${prefix}books.css?v=${!id||id==='larichev'?8:id==='mistakes'?7:6}">
-<script defer src="${prefix}practice.js?v=${!id?11:id==='mistakes'?12:id==='larichev'?13:8}"></script>
+<script defer src="${prefix}practice.js?v=${!id||id==='larichev'?14:id==='mistakes'?12:8}"></script>
 ${id && id!=='mistakes'?`<script defer src="${prefix}explore.js?v=${id==='larichev'?5:4}"></script>`:''}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>

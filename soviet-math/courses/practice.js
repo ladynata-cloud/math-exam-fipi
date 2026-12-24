@@ -22,6 +22,11 @@
   function buildIndex(link) {
     const source=normalize(link.dataset.source);
     const title=normalize(link.textContent).replace(source,' ')+' '+normalize(link.dataset.topics||'');
+    // Keep a worked example from one section and a numbered problem from
+    // the next on their own pages (Larichev, §§ 28–29).
+    if(/ · с\. \d+ · § \d+ · /.test(source)){
+      return source.split(/\s*·\s*(?=§)/).map(ref=>indexReferences(ref,title+' '+ref));
+    }
     // Nikitin can refer to figures from different printed pages within
     // one lesson. Keep each drawing with its own paragraph and pages.
     if(source.startsWith('§') && source.includes('черт.')){

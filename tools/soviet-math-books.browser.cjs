@@ -258,13 +258,16 @@ async function checkBookSelection(p){
     ['Пчёлко совместная работа','pchelko/#joint'],['Никитин рейсмус','nikitin/#gauge'],
     ['Никитин п. 2 § 111','nikitin/#hexagon'],['Никитин § 89 с. 166','nikitin/#shadow'],
     ['Никитин черт. 198 с. 79','nikitin/#gauge'],['Никитин § 59 черт. 272 с. 118','nikitin/#hinge'],
+    ['Ларичев § 28 с. 91','larichev/#factors'],['Ларичев § 29 с. 93','larichev/#factors'],
+    ['Ларичев § 29 № 551 с. 93','larichev/#factors'],
     ['Ивашев-Мусатов ОДЗ','kolmogorov/#log']
   ]){
     await p.fill('#find-all',q);
     assert.equal(await p.locator('.hit:visible').getAttribute('href'),expected,q);
   }
   for(const q of ['Пчёлко и Поляк № 2 с. 42','Пчёлко № 277 с. 46','Ивашев-Мусатов № 45 (б)','Никитин § 23 черт. 150 с. 54',
-                   'Никитин § 44 черт. 272','Никитин черт. 198 с. 78','Никитин черт. 373 с. 166','Колмогоров 1964']){
+                   'Никитин § 44 черт. 272','Никитин черт. 198 с. 78','Никитин черт. 373 с. 166','Колмогоров 1964',
+                   'Ларичев § 28 с. 93','Ларичев § 29 с. 91','Ларичев § 28 № 551 с. 93','Ларичев § 29 № 551 с. 91']){
     await p.fill('#find-all',q);
     assert.equal(await p.locator('.hit:visible').count(),0,q);
   }
