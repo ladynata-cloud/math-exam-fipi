@@ -39,7 +39,6 @@ const url=new URL("https://mathexam.space/ege-profil/start/"),ctx={
 };
 vm.runInNewContext(fs.readFileSync(require.resolve('../ege-profil/rehearsal/entry.js'),'utf8'),ctx);
 function selection(hash) {url.hash=hash;return [...ctx.ProfileRehearsal.selection()];}
-const state=S.create(D,{getItem(){return null;},setItem(){}},{publicAttempts:true});
 
 function asText(x){
  for(let d=1;d<=10000;d++){
@@ -61,6 +60,7 @@ const finish=(store,l,s,mode='independent')=>{
  assert(s.done);
 };
 test('132 исходных условия ведут к соответствующему действию, включая повтор после помощи',()=>{
+ const state=S.create(D,memory(),{publicAttempts:true});
  let count=0;
  for(const [id,list] of Object.entries(expected)){
   const l=get(id),keys=list.split(' ');

@@ -136,6 +136,10 @@ test('Клавиатура · ошибка в №9, разбор, новые д�
   const next=(await read(page)).sessions[session];
   assert.notEqual(next.taskId,s.taskId);
   assert(!next.wrong&&!next.assisted&&!next.familiar&&!next.draft);
+  await page.goto(start+'#practice/calc-sign/independent');
+  await page.locator('.condition-panel [data-local-extrema]').waitFor();
+  assert.match(await page.locator('[data-local-extrema]').textContent(),/внутри отрезка/);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  });
 });
 test('№2 · пятнадцать типичных ошибок на реальных формах, включая знак косинуса',async()=>{

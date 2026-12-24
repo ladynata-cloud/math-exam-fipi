@@ -208,7 +208,20 @@ async function accept(page, value) {
         await page.locator('.result-panel').waitFor();
         assert.equal((await stored(page)).records['geo-right'].independent.length, 0, 'Explained work never earns independent mastery');
         journeys++;
-        if (item.id === 'geo-right-cosine') { await page.locator('#another').click(); await page.locator('#answer-form').waitFor(); }
+        if (item.id === 'geo-right-cosine') {
+          // Cosine and tangent both have answer 15. Check the distinct
+          // intervening condition before continuing the full tangent journey.
+          await page.locator('#another').click(); await page.locator('#answer-form').waitFor();
+          const middle = await session(page, 'independent');
+          assert.equal(middle.taskId, 'geo-right-perimeter');
+          assert(!middle.familiar && !middle.assisted && !middle.draft);
+          await page.locator('#hint').click();
+          assert.equal((await session(page, 'independent')).assisted, true);
+          await accept(page, 30);
+          await page.locator('.result-panel').waitFor();
+          assert.equal((await stored(page)).records['geo-right'].independent.length, 0);
+          await page.locator('#another').click(); await page.locator('#answer-form').waitFor();
+        }
       }
       await context.close();
     }

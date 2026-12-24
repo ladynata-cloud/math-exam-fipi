@@ -324,6 +324,19 @@
     if (main || path === '/ege-profil/trigonometry/') return;
     const trigger = button(host,before);
     if (!trigger) return;
+    // The local extrema in this graph exercise are interior points. Keep
+    // this reading instruction beside the drawing, outside the shared bank.
+    if (first && trigger.dataset.rehearse==='dLocal' && location.hash.startsWith('#practice/calc-sign/')) {
+      const panel=host.closest('.focused-practice');
+      const condition=panel?.querySelector('.task-condition');
+      if (condition && !panel.querySelector('[data-local-extrema]')) {
+        const note=document.createElement('p');
+        note.dataset.localExtrema='';
+        note.className='small';
+        note.textContent='Здесь ищем точку локального экстремума внутри отрезка. Концы отрезка не рассматриваем.';
+        condition.after(note);
+      }
+    }
     // On the result screen the next full task can use another method.
     // Keep the focused exercise beside it and explain the two choices.
     const handoff = host.closest('.result-panel')?.querySelector('.result-handoff');
