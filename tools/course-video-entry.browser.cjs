@@ -336,6 +336,8 @@ async function main() {
       if (part === 'guided draft') await savedPage.locator('#stepAnswer').fill('19/');
       else if (part === 'final draft') {
         await savedPage.locator('#returnToAnswer').click();
+        assert.equal(await savedPage.locator('#answer').evaluate(el => el === document.activeElement), true, 'Return focuses the final input');
+        assert.equal(await savedPage.locator('#taskStepsBody').isVisible(), false, 'Outer help hides retained steps');
         await savedPage.locator('#answer').fill('271');
       } else if (part === 'reopened guidance') {
         await savedPage.locator('#taskHelp > summary').click();
