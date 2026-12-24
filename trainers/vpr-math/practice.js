@@ -47,10 +47,76 @@ function sanitize(id,s){
   correct:!shown&&s.correct===true&&!!judge(row.answer,s.value).correct};
 }
 
-function correction(row,previous,value){
+// Draw from the short check's own data. Keep the original text as a fallback
+// if a prompt changes shape or the browser cannot display the diagram.
+const charts={
+ 'g5-data-1':{labels:['Пн','Вт','Ср'],question:'Сколько книг выдали за понедельник и среду?'},
+ 'g5-data-2':{labels:['Хор','Оркестр','Театр'],question:'На сколько больше участников в хоре, чем в оркестре?'},
+ 'g6-data-1':{labels:['1-й день','2-й день','3-й день'],question:'Сколько билетов продали за последние два дня?'}
+};
+function retryGraphic(id,row){
+ if(id==='g6-coordinates-4'){
+  const match=row.prompt.match(/^От начала координат прошли (\d+) клетки влево и (\d+) вверх\. Цена клетки 1\./);
+  if(!match||+match[1]>5||+match[2]>4||!judge(row.answer,'-'+match[1]+';'+match[2]).correct)return;
+  const cx=144-24*match[1],cy=130-24*match[2];
+  const grid=Array.from({length:9},(_,i)=>'M'+(24+i*24)+' 10v168').join('')+
+   Array.from({length:8},(_,i)=>'M24 '+(10+i*24)+'h192').join('');
+  return {
+   question:'Какие координаты у точки B? Одна клетка равна единице. Введи x и y через точку с запятой.',
+   description:match[0].replace('прошли','до точки B прошли'),
+   height:188,
+   drawing:'<path d="'+grid+'" stroke="#9fb5aa"/>'+
+    '<path d="M17 130H231l-7-4m7 4l-7 4M144 183V3l-4 7m4-7l4 7" stroke="#173a30" stroke-width="2" fill="none"/>'+
+    '<text x="222" y="119">x</text><text x="157" y="17">y</text><text x="132" y="148">0</text>'+
+    '<text x="168" y="148">1</text><text x="156" y="111">1</text>'+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="#176848"/><text x="'+cx+'" y="'+(cy-10)+'">B</text>'
+  };
+ }
+ const chart=charts[id];
+ if(!chart)return;
+ const description=row.prompt.split('. ')[0]+'.';
+ const values=(description.match(/\d+/g)||[]).map(Number);
+ if(values.length!==3||values.some(v=>v<1||v>99))return;
+ const [a,b,c]=values;
+ const expected=id==='g5-data-1'?a+c:id==='g5-data-2'?a-b:b+c;
+ if(expected!==row.answer)return;
+ const scale=94/Math.max(...values);
+ const bars=values.map((v,i)=>{
+  const x=42+i*78,h=scale*v;
+  return '<rect x="'+(x-19)+'" y="'+(126-h)+'" width="38" height="'+h+'" fill="#247052"/>'+
+   '<text x="'+x+'" y="'+(119-h)+'">'+v+'</text><text x="'+x+'" y="147">'+chart.labels[i]+'</text>';
+ }).join('');
+ return {question:chart.question,description,values,height:158,
+  drawing:bars+'<path d="M8 126H232" stroke="#173a30" stroke-width="2"/>'};
+}
+function graphicCorrection(id,graphic,row,value){
+ if(id==='g6-coordinates-4'){
+  if(judge([...row.answer].reverse(),value).correct)return 'Сначала запиши x по горизонтальной оси, затем y по вертикальной.';
+  const xCorrect=judge(row.answer[0],value.split(';')[0]).correct;
+  return xCorrect?'Проверь y. Отсчитай клетки от оси x до точки B. Выше нуля значения положительные.':
+   'Проверь x. Отсчитай клетки от оси y до точки B. Слева от нуля значения отрицательные.';
+ }
+ const [a,b,c]=graphic.values;
+ const is=n=>judge(n,value).correct;
+ if(id==='g5-data-2'){
+  if(is(a+b))return 'Получилось количество участников двух кружков вместе. Найди, на сколько один столбец выше другого.';
+  if(is(b-a))return 'Сравни высоты. Из большего числа участников вычти меньшее.';
+  if(is(a-c)||is(c-b))return 'Для сравнения нужны только хор и оркестр. Закрой столбец театра.';
+  return 'Сравни столбцы хора и оркестра. Сколько участников соответствует разнице высот?';
+ }
+ if(is(a+b+c))return 'Получилось за все три дня. Оставь только два дня из вопроса.';
+ if(id==='g5-data-1'){
+  if(is(a+b)||is(b+c))return 'Проверь дни. На диаграмме вторник стоит между понедельником и средой. Пропусти его.';
+  return 'Сложи числа над столбцами «Пн» и «Ср».';
+ }
+ if(is(a+b))return 'Это продажи за первые два дня. Нужны два последних столбца.';
+ return 'Сложи число билетов за второй день с числом билетов за третий.';
+}
+function correction(row,previous,value,id,graphic){
  if(previous.kind!=='choice'&&root.VPRCore.judge(previous,value).correct){
   return 'Такой ответ был в разобранной задаче. Сравни оба условия и выпиши изменившиеся данные.';
  }
+ if(graphic)return graphicCorrection(id,graphic,row,value);
  if(Array.isArray(row.answer)){
   if(judge([...row.answer].reverse(),value).correct)return 'Проверь порядок чисел. Что в условии просят записать первым?';
   const index=value.split(';').findIndex((part,i)=>!judge(row.answer[i],part).correct);
@@ -70,6 +136,10 @@ function correction(row,previous,value){
 function attach(host,{id,progress,save,format,previous}){
  const row=group(id);
  if(!host||!row?.prompt)return;
+ const graphic=retryGraphic(id,row);
+ const illustration=graphic?
+  '<figure class="diagram"><svg viewBox="0 0 240 '+graphic.height+'" role="img" aria-label="'+format(graphic.description)+'" fill="#173a30" font-size="16" text-anchor="middle">'+
+  graphic.drawing+'</svg></figure><details><summary>Данные текстом</summary><p id="retry-data">'+format(graphic.description)+'</p></details>':'';
  let state=progress.practice[id]||{value:'',errors:0,shown:false,correct:false};
  const tuple=Array.isArray(row.answer);
  const persist=patch=>{
@@ -80,9 +150,10 @@ function attach(host,{id,progress,save,format,previous}){
   const finished=state.correct||state.shown;
   const label=state.shown?'Разбор открыт':state.correct?(state.errors?'Ошибка исправлена':'Верно с первой попытки'):'На других данных';
   const answer=(tuple?row.answer.join('; '):String(row.answer)).replace(/\./g,',');
-  host.innerHTML='<h3 tabindex="-1">'+label+'</h3><p class="retry-question" id="retry-question">'+format(row.prompt)+'</p>'+
+  host.innerHTML='<h3 tabindex="-1">'+label+'</h3>'+illustration+
+   '<p class="retry-question" id="retry-question">'+format(graphic?.question||row.prompt)+'</p>'+
    (finished?'<div class="retry-result" role="status"><strong>Ответ · '+format(answer)+'</strong><p>'+format(row.solution)+'</p></div>':
-    '<form class="retry-form"><div class="answer-form"><input class="answer-input" aria-labelledby="retry-question" aria-describedby="retry-message" autocomplete="off" maxlength="160" placeholder="'+(tuple?'Числа через ;':'Введи ответ')+'"><button class="btn" type="submit">Проверить себя</button></div>'+
+    '<form class="retry-form"><div class="answer-form"><input class="answer-input" aria-labelledby="retry-question" aria-describedby="'+(graphic?'retry-data ':'')+'retry-message" autocomplete="off" maxlength="160" placeholder="'+(tuple?'Числа через ;':'Введи ответ')+'"><button class="btn" type="submit">Проверить себя</button></div>'+
     '<p id="retry-message" role="status"></p><button type="button" class="text-btn" data-reveal>Разобрать решение</button></form>')+
    '<p class="retry-note">Проверяем одно действие. Прогресс курса не изменится.</p>';
   if(finished)return;
@@ -106,7 +177,7 @@ function attach(host,{id,progress,save,format,previous}){
    }else{
     persist({value:input.value,errors:Math.min(1000000,state.errors+1)});
     reveal.hidden=state.errors<2;
-    feedback.textContent=correction(row,previous,input.value);
+    feedback.textContent=correction(row,previous,input.value,id,graphic);
    }
    input.focus();
    input.select();
