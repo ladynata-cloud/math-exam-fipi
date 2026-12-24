@@ -25,6 +25,22 @@
     return entries;
   }
   function buildReferences(link) {
+    // Each bridge card cites three editions. Match a combined query within
+    // one edition and one source block, even when two books share a page.
+    if(link.dataset.books){
+      return JSON.parse(link.dataset.books).flatMap(({name,title,source})=>{
+        const book=normalize(name);
+        const author=book.split(/[, ]/)[0];
+        return buildReferences({
+          dataset:{source},textContent:link.dataset.source+' '+title
+        }).map(entry=>{
+          entry.author=author;
+          entry.label=book+' '+entry.label;
+          entry.headings.push(...(book.match(/часть ii?\b/g)||[]));
+          return entry;
+        });
+      });
+    }
     const source=normalize(link.dataset.source);
     const title=normalize(link.textContent).replace(source,' ')+' '+normalize(link.dataset.topics||'');
     // Keep a worked example from one section and a numbered problem from
@@ -89,6 +105,11 @@
     const within=(list,num)=>list.some(([a,b])=>num>=a && num<=b);
     // Match compound references exactly. In Makarychev a paragraph can
     // contain several points. Earlier courses use only one numbering system.
+    if(index.author){
+      const authors=q.match(/(?:^|\s)(?:ларичев|сканави)(?=[,\s]|$)/g)||[];
+      if(authors.some(a=>a.trim()!==index.author))return false;
+      q=q.replace(/(?:^|\s)(?:ларичев|сканави)(?=[,\s]|$),?/g,' ').trim();
+    }
     let exact=true;
     q=q.replace(/(?:^|\s)(группа [абв]|глава (?:\d+|[ivx]+)|часть ii?)(?=\s|[,·]|$)[,·]?/g,(_,ref)=>{
       if(!index.headings.includes(ref))exact=false;
@@ -122,7 +143,8 @@
   const one = (selector,root=document) => root.querySelector(selector);
   const all = (selector,root=document) => Array.from(root.querySelectorAll(selector));
   const id = document.body.dataset.course;
-  const checkFullEntry=!id || id==='mistakes' || id==='larichev' || id==='larichev-ii';
+  const companion=id==='mistakes'||id==='bridge';
+  const checkFullEntry=!id || companion || id==='larichev' || id==='larichev-ii';
   const prefix = 'mathExam.sovietBooks.v1.';
   const notice = one('#storage');
   const memory = new Map();
@@ -567,7 +589,7 @@
       one('.score',chapter).textContent='Решено '+done+' из 3 · Сразу без помощи '+solo;
     });
     const info=one('#progress');
-    info.textContent=(id==='mistakes'?'Завершено разборов ':'Пройдено уроков ')+count+' из '+(chapters.length-reviewCount)+
+    info.textContent=(id==='mistakes'?'Завершено разборов ':id==='bridge'?'Пройдено занятий ':'Пройдено уроков ')+count+' из '+(chapters.length-reviewCount)+
       (reviewCount?' · Проверочных '+reviews+' из '+reviewCount:'')+' · Сразу без помощи '+first+' из '+taskCount;
     info.hidden=false;
     const meter=one('progress');
@@ -580,10 +602,10 @@
       // Continue from the current part even if the pupil skipped the basics.
       const next=chapters.slice(previous).concat(chapters.slice(0,previous)).find(c=>!completed(c));
       start.href='#'+(next||chapters[0]).id;
-      start.textContent=next?'Продолжить →':id==='mistakes'?'Вернуться к началу →':'Перечитать курс →';
+      start.textContent=next?'Продолжить →':companion?'Вернуться к началу →':'Перечитать курс →';
     }else{
       start.href='#'+chapters[0].id;
-      start.textContent=id==='mistakes'?'Начать →':'Начать курс →';
+      start.textContent=companion?'Начать →':'Начать курс →';
     }
     const pending=all('.task.needs-repeat').length;
     repeatPanel.hidden=!pending;
@@ -828,7 +850,7 @@
     program.hidden=!!next;
     if(next){
       // Keep the last textbook on the shelf when a pupil opens the companion exercises.
-      if(id!=='mistakes')write('last',id);
+      if(!companion)write('last',id);
       write(id+'.last',next.id);
       document.title=one('h2',next).textContent+' · '+originalTitle;
     }else document.title=originalTitle;
@@ -874,7 +896,7 @@
     if(!event.key.startsWith(prefix))return;
     const box=storageKeys.get(event.key);
     if(box)cardState.get(box).sync(event);
-    if(box || (id==='mistakes' && event.key===prefix+id+'.last'))progress();
+    if(box || (companion && event.key===prefix+id+'.last'))progress();
     else refreshTrails();
   });
   watchFile(progress);

@@ -291,9 +291,9 @@ function page(id,title,description,body) {
 <meta property="og:site_name" content="MathExam">
 <meta property="og:locale" content="ru_RU">
 <meta name="theme-color" content="#fbf8ef">
-<link rel="stylesheet" href="${prefix}books.css?v=${!id||id==='larichev-ii'?9:id==='larichev'?8:id==='mistakes'?7:6}">
-<script defer src="${prefix}practice.js?v=${!id||id==='larichev'||id==='larichev-ii'?15:id==='mistakes'?12:8}"></script>
-${id && id!=='mistakes'?`<script defer src="${prefix}explore.js?v=${id==='larichev-ii'?6:id==='larichev'?5:4}"></script>`:''}
+<link rel="stylesheet" href="${prefix}books.css?v=${!id||['larichev','larichev-ii','bridge','skanavi'].includes(id)?10:id==='mistakes'?7:6}">
+<script defer src="${prefix}practice.js?v=${!id||['larichev','larichev-ii','bridge','skanavi'].includes(id)?16:id==='mistakes'?12:8}"></script>
+${id && id!=='mistakes' && id!=='bridge'?`<script defer src="${prefix}explore.js?v=${id==='larichev-ii'?6:id==='larichev'?5:4}"></script>`:''}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head><body data-course="${id}">
@@ -419,6 +419,7 @@ function topicAttribute(id,key){
 // The six-week plans reuse existing lessons. Only their synthesis questions
 // have new keys. Reordering the library must not invalidate earlier attempts.
 const plans = require('../soviet-math/courses/weeks.json');
+const bridge = require('./soviet-math-bridge.cjs');
 const groups = require('../soviet-math/courses/mistakes.json');
 const cases = new Map(Object.values(groups).flat().map(c=>[c.id,c.title]));
 const figures = require('./soviet-math-weeks-art.cjs');
@@ -542,6 +543,11 @@ function shelf() {
 <section class="shelf newer" aria-label="Ещё три курса по 18 уроков">${firstEditions.map(card).join('\n')}</section>
 <section class="shelf originals" aria-label="Основные курсы">${subjects.map(card).join('\n')}</section>
 ${finder()}
+<section class="info" id="bridge"><h2>От Ларичева к Сканави</h2>
+<p>Пройди путь от простого действия к задаче вступительного уровня. В каждом занятии три задачи и ссылки на обе части Ларичева и сборник Сканави.</p>
+<div class="resources"><a class="button" href="bridge/">Открыть практикум по алгебре</a>
+<a href="bridge/#square">Степени и корни</a><a href="bridge/#sum">Прогрессии и выбор</a><a href="bridge/#solution">От условия к уравнению</a></div>
+<p class="meta">12 занятий · 36 авторских задач · Листы для печати с отдельными решениями</p></section>
 <section class="info" id="mistakes"><h2>Найди первую ошибку</h2>
 <p>Проверь четыре строки чужого решения. В какой строке впервые появилась ошибка? Исправь ответ и реши новую задачу тем же способом.</p>
 <div class="resources"><a class="button" href="mistakes/">Открыть практикум к Сканави</a>
@@ -557,11 +563,14 @@ ${weeklySection()}
 ${data[id].filter(l=>labs[id+'/'+l.id]).map(l=>`<a href="${id}/#${l.id}">${escape(labs[id+'/'+l.id].title)}</a>`).join('\n')}
 </div>`).join('\n')}</div></section>
 <section class="info" id="offline"><h2>Для печати и занятий без интернета</h2>
-<p>Скачай одну из тетрадей или весь комплект из двенадцати курсов, практикума и 21 PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
-<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=18" download>Скачать комплект · ZIP</a></div>
+<p>Скачай одну из тетрадей или весь комплект из двенадцати курсов, двух практикумов и 23 PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
+<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=19" download>Скачать комплект · ZIP</a></div>
 <div class="resources"><a href="/downloads/soviet-math/MathExam-Larichev-1958.pdf">Ларичев · Часть I · Задачи и решения · PDF, 46 с.</a></div>
 <h3>Ларичев · Часть II · 1953</h3>
 <div class="resources">${secondPrint}</div>
+<h3>От Ларичева к Сканави</h3>
+<div class="resources"><a href="/downloads/soviet-math/MathExam-Bridge.pdf">Задания · PDF, 12 с.</a>
+<a href="/downloads/soviet-math/MathExam-Bridge-solutions.pdf">Решения и разбор ошибок · PDF, 12 с.</a></div>
 <h3>Для других курсов</h3>
 <div class="resources"><a href="/downloads/soviet-math/MathExam-journal-252.pdf">Журнал по десяти книгам · 252 урока и 42 проверочные работы · PDF, 44 с.</a></div>
 <p class="meta">Выбери книгу на первом листе. Нажми на название урока, чтобы открыть его на сайте. Отметки можно вести на бумаге или в своей копии PDF. Результаты с сайта в журнал не переносятся.</p>
@@ -659,7 +668,7 @@ ${exampleModel(id,l)}`}
 ${review?`<section class="reason"><h3>Объясни в тетради</h3><p>${escape(l.argument[0])}</p>
 <details><summary>Сравнить рассуждения</summary><p>${escape(l.argument[1])}</p></details></section>`:''}
 ${related.length?`<section class="related"><h3>Маршрут по книгам</h3>${related.map(t=>trailLinks(t,id+'/'+l.id)).join('')}</section>`:''}
-${extensionLink(id,l.id)}<div class="resources">${id==='skanavi' && cases.has(l.id)?`<a href="../mistakes/#${l.id}">Найди первую ошибку · ${escape(cases.get(l.id))}</a>`:''}${weeklyLinks(id,l.id)}${companion(id,l.id)}${before}${l.drill?`<a href="/soviet-math/#${l.drill}">Дополнительный тренажёр и видео →</a>`:''}
+${extensionLink(id,l.id)}<div class="resources">${id==='skanavi' && cases.has(l.id)?`<a href="../mistakes/#${l.id}">Найди первую ошибку · ${escape(cases.get(l.id))}</a>`:''}${bridge.related(id,l.id,escape)}${weeklyLinks(id,l.id)}${companion(id,l.id)}${before}${l.drill?`<a href="/soviet-math/#${l.drill}">Дополнительный тренажёр и видео →</a>`:''}
 <button type="button" class="print" hidden>Распечатать занятие</button></div>
 <nav class="pager" aria-label="Соседние занятия">
 <a href="#${back?back.id:'program'}">← ${back?back.position:'Оглавление'}</a>
@@ -745,14 +754,17 @@ ${stages.map(([name,note],s)=>`<section class="stage" id="${s?'advanced':'base'}
 <noscript><p>Можно читать уроки и открывать решения. Чтобы менять данные на рисунках, проверять ввод и сохранять прогресс, включи JavaScript.</p></noscript>
 ${panels.map((l,i)=>lessonPanel(id,l,i,panels)).join('\n')}`);
 }
+function workshop(){
+  return bridge.render({page,task,escape,getLesson,pictureDialog});
+}
 function mistakes(){
   return require('./soviet-math-mistakes.cjs').render(groups,{
     page,task,escape,reference,getLesson,cover,editions,pictureDialog
   });
 }
-if (require.main===module) for (const id of ['',...ids,'mistakes']) {
+if (require.main===module) for (const id of ['',...ids,'mistakes','bridge']) {
   const dir=path.join(root,id);
-  const html=id==='mistakes'?mistakes():id?course(id):shelf();
+  const html=id==='bridge'?workshop():id==='mistakes'?mistakes():id?course(id):shelf();
   const file=path.join(dir,'index.html');
   if(process.argv.includes('--check')) {
     if(fs.readFileSync(file,'utf8')!==html)throw Error('Stale '+id+'/index.html');
@@ -761,4 +773,4 @@ if (require.main===module) for (const id of ['',...ids,'mistakes']) {
     fs.writeFileSync(file,html);
   }
 }
-module.exports={data,editions,course,shelf,directions,trails,starters,plans,mistakes};
+module.exports={data,editions,course,shelf,directions,trails,starters,plans,mistakes,workshop};
