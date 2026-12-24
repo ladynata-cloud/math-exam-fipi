@@ -26,6 +26,15 @@ data.placement.larichev = algebra1958.map(section=>section.placement);
 data.titles.larichev = ['Буквы и числа со знаком','Выбор преобразования','От условия к уравнению'];
 data.checks.larichev = algebra1958.map(section=>section.checks);
 data.arguments.larichev = algebra1958.map(section=>section.argument);
+const algebra1953 = require('../soviet-math/courses/larichev-ii.json');
+const figures1953 = require('./soviet-math-larichev-ii-art.cjs');
+data['larichev-ii'] = algebra1953.flatMap(section=>section.lessons.map(lesson=>({
+  ...lesson, diagram:figures1953[lesson.id]
+})));
+data.placement['larichev-ii'] = algebra1953.map(section=>section.placement);
+data.titles['larichev-ii'] = algebra1953.map(section=>section.lessons[0].unit);
+data.checks['larichev-ii'] = algebra1953.map(section=>section.checks);
+data.arguments['larichev-ii'] = algebra1953.map(section=>section.argument);
 // Keep published exercise ids and answers unchanged. Reading assignments
 // refer to the numbered pages of the books, not the leaves of the scans.
 const {labs,draw} = require('../soviet-math/courses/explore.js');
@@ -123,21 +132,29 @@ const editions = {
     before:['../makarychev/#parabola','График параболы'],next:'skanavi'
   },
   larichev: {
-    label:'Задачи по алгебре', author:'П. А. Ларичев', year:'1958', level:'6–7 классы',
+    label:'Задачи по алгебре · часть I', author:'П. А. Ларичев', year:'1958', level:'6–7 классы',
     book:'«Сборник задач по алгебре». Часть I. Для 6–7 классов семилетней и средней школы. 10-е изд. М., Учпедгиз, 1958.',
     topic:'Как записать условие задачи, преобразовать выражение и проверить ответ по смыслу.',
     guide:'Сначала попробуй решить номер из книги. Если сборника под рукой нет, начни с примера. Запиши каждый переход на новой строке и проверь его подстановкой.',
     links:[['Оглавление издания','https://sheba.spb.ru/shkola/algebra-zad1-1958.htm']],
     before:['../arithmetic/#order','Порядок действий'], next:'algebra'
+  },
+  'larichev-ii': {
+    label:'Задачи по алгебре · часть II', author:'П. А. Ларичев', year:'1953', level:'8–10 классы',
+    book:'«Сборник задач по алгебре». Часть II. Для 8–10 классов средней школы. 4-е изд. М., Учпедгиз, 1953.',
+    topic:'Как проверить корни, построить график и понять, при каких значениях параметра меняется число решений.',
+    guide:'Открой задание по книге и запиши свой первый шаг. Сравни его с разбором. Затем реши три новые задачи. Через каждые шесть уроков тебя ждёт проверочная работа.',
+    links:[['Оглавление издания','https://sheba.spb.ru/shkola/algebra-zad2-1953.htm']],
+    before:['../larichev/#story','Задачи на системы из части I'], next:'skanavi'
   }
 };
 const ids = Object.keys(editions);
 const bySubject={arithmetic:'Арифметика',algebra:'Алгебра',geometry:'Геометрия',skanavi:'Сканави'};
 const pairings={popova:'arithmetic',makarychev:'algebra',pogorelov:'geometry',
-                  pchelko:'arithmetic',nikitin:'geometry',kolmogorov:'algebra',larichev:'algebra'};
+                  pchelko:'arithmetic',nikitin:'geometry',kolmogorov:'algebra',larichev:'algebra','larichev-ii':'algebra'};
 const shortName={arithmetic:'Принцев и Ягодовский',algebra:'Киселёв',geometry:'Киселёв',skanavi:'Сканави',
                  popova:'Попова',makarychev:'Макарычев и др.',pogorelov:'Погорелов',
-                 pchelko:'Пчёлко и Поляк',nikitin:'Никитин',kolmogorov:'Колмогоров и др.',larichev:'Ларичев'};
+                 pchelko:'Пчёлко и Поляк',nikitin:'Никитин',kolmogorov:'Колмогоров и др.',larichev:'Ларичев','larichev-ii':'Ларичев'};
 const coauthors={makarychev:'Миндюк Муравин',kolmogorov:'Колмогорова Абрамов Вейц Ивашев-Мусатов Ивлев Шварцбурд'};
 const reference=id=>shortName[id]+' · '+editions[id].year;
 const unitsIn=id=>additions.includes(id)?3:6;
@@ -160,7 +177,23 @@ const pairedTopics=[
   ['larichev','terms','terms'],['larichev','brackets','terms'],['larichev','multiply','polynomials'],
   ['larichev','identities','identities'],['larichev','factors','factors'],['larichev','reduce','fractions'],
   ['larichev','linear','equation'],['larichev','denominator','denominators'],['larichev','model','model'],
-  ['larichev','inequality','inequalities'],['larichev','systems','systems'],['larichev','story','systems']
+  ['larichev','inequality','inequalities'],['larichev','systems','systems'],['larichev','story','systems'],
+  ['larichev-ii','identities','identities','larichev'],['larichev-ii','line','linear'],
+  ['larichev-ii','power','powers'],['larichev-ii','root','roots'],
+  ['larichev-ii','radical','roots'],['larichev-ii','conjugate','conjugates'],
+  ['larichev-ii','incomplete','quadratic'],['larichev-ii','quadratic','quadratic'],
+  ['larichev-ii','vieta','vieta'],['larichev-ii','word','model'],
+  ['larichev-ii','biquadratic','biquadratic'],['larichev-ii','irrational','radical-equations'],
+  ['larichev-ii','parabola','vertex'],['larichev-ii','shift','vertex'],['larichev-ii','vertex','vertex'],
+  ['larichev-ii','pair','systems'],['larichev-ii','rectangle','systems','larichev'],
+  ['larichev-ii','progression','arithmetic-sequence'],['larichev-ii','geometric','geometric-sequence'],
+  ['larichev-ii','infinite','geometric-sequence'],['larichev-ii','inverse','fractional-powers'],
+  ['larichev-ii','fraction','fractional-powers'],['larichev-ii','logarithm','logarithms'],
+  ['larichev-ii','logrules','logarithms'],['larichev-ii','exponential','exponential'],
+  ['larichev-ii','interest','growth','kolmogorov'],['larichev-ii','counting','counting'],
+  ['larichev-ii','binomial','counting'],['larichev-ii','parameter','parameter'],
+  ['larichev-ii','signs','quadratic-inequalities'],['larichev-ii','discriminant','quadratic'],
+  ['larichev-ii','remainder','polynomial-division']
 ];
 function companion(id,key){
   const links=[];
@@ -174,6 +207,14 @@ function companion(id,key){
   return links.join('');
 }
 const furtherStudy={
+  'larichev-ii/radical':['nested-roots','Ищи под внешним корнем квадрат суммы или разности. Как определить знак при извлечении корня?'],
+  'larichev-ii/biquadratic':['quartic-center','Найди середину между крайними числами. Какая замена даст уравнение с чётными степенями?'],
+  'larichev-ii/pair':['simultaneous','После подстановки проверь все пары по обоим уравнениям.'],
+  'larichev-ii/geometric':['gp-middle','Вырази произведение крайних членов через средний член прогрессии.'],
+  'larichev-ii/inverse':['inverse-powers','Какой общий вид получат степени, если записать основания через одно и то же число?'],
+  'larichev-ii/logrules':['logs','Выпиши ограничения на все аргументы до объединения логарифмов.'],
+  'larichev-ii/counting':['marked-choice','Подумай, на каком шаге выбор одного участника нужно отличать от выбора остальных.'],
+  'larichev-ii/discriminant':['vieta-range','Убедись, что корни действительны, затем проверь условия на их сумму и произведение.'],
   'larichev/denominator':['equations','Сначала выпиши, при каких значениях знаменатели обращаются в нуль.'],
   'larichev/model':['mixture','Обозначь неизвестную массу буквой и запиши, сколько вещества было и сколько стало.'],
   'larichev/story':['digit-reversal','Обозначь цифры буквами. Какие два условия связывают их?']
@@ -193,6 +234,10 @@ const directions = {
 };
 for(const id of ids) directions[id]=[...(directions[id]||[]),...data.titles[id]];
 const prerequisites = {
+  'larichev-ii/curve':['algebra','roots'], 'larichev-ii/limit':['larichev-ii','geometric'],
+  'larichev-ii/complex':['larichev-ii','quadratic'], 'larichev-ii/final':['larichev-ii','progression'],
+  'larichev-ii/irrational':['larichev-ii','root'], 'larichev-ii/vertex':['larichev-ii','shift'],
+  'larichev-ii/binomial':['larichev-ii','counting'], 'larichev-ii/signs':['larichev-ii','vertex'],
   'geometry/similarity':['arithmetic','ratio'], 'geometry/pythagoras':['algebra','roots'],
   'geometry/areas':['arithmetic','fraction-product'], 'geometry/space':['geometry','pythagoras'],
   'algebra/model':['arithmetic','project'], 'algebra/fractions':['arithmetic','fractions'],
@@ -246,15 +291,15 @@ function page(id,title,description,body) {
 <meta property="og:site_name" content="MathExam">
 <meta property="og:locale" content="ru_RU">
 <meta name="theme-color" content="#fbf8ef">
-<link rel="stylesheet" href="${prefix}books.css?v=${!id||id==='larichev'?8:id==='mistakes'?7:6}">
-<script defer src="${prefix}practice.js?v=${!id||id==='larichev'?14:id==='mistakes'?12:8}"></script>
-${id && id!=='mistakes'?`<script defer src="${prefix}explore.js?v=${id==='larichev'?5:4}"></script>`:''}
+<link rel="stylesheet" href="${prefix}books.css?v=${!id||id==='larichev-ii'?9:id==='larichev'?8:id==='mistakes'?7:6}">
+<script defer src="${prefix}practice.js?v=${!id||id==='larichev'||id==='larichev-ii'?15:id==='mistakes'?12:8}"></script>
+${id && id!=='mistakes'?`<script defer src="${prefix}explore.js?v=${id==='larichev-ii'?6:id==='larichev'?5:4}"></script>`:''}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head><body data-course="${id}">
 <a class="skip" href="#main">Перейти к содержанию</a>
 <header class="bar"><div class="wrap"><a class="brand" data-mathexam-home-link target="_self" href="/"><b aria-hidden="true">∑</b> MathExam</a>
-<nav aria-label="Разделы сайта"><a href="/courses/">Все курсы</a>${id?'<a href="../">Все 11 курсов</a>':'<a href="/soviet-math/">Тренажёры</a>'}</nav></div></header>
+<nav aria-label="Разделы сайта"><a href="/courses/">Все курсы</a>${id?'<a href="../">Все 12 курсов</a>':'<a href="/soviet-math/">Тренажёры</a>'}</nav></div></header>
 <main class="wrap" id="main">
 <p id="storage" role="status" hidden></p>
 ${body}
@@ -281,9 +326,11 @@ function cover(id,i) {
     '<path d="M8 80H111M19 97V9M13 21Q60 142 107 21M60 96.625L105 38.7"/><circle cx="83.5" cy="66.375" r="4" fill="currentColor"/>',
     '<rect x="16" y="10" width="88" height="88"/><path d="M16 43H104M71 10V98"/>'+
     '<path fill="currentColor" fill-opacity=".25" d="M16 10H71V43H16ZM71 43H104V98H71Z"/>'+
-    '<path d="M35 27H51M43 19V35M81 27H94M35 67H51M35 74H51M82 65L94 77M82 77L94 65" stroke-width="3"/>'
+    '<path d="M35 27H51M43 19V35M81 27H94M35 67H51M35 74H51M82 65L94 77M82 77L94 65" stroke-width="3"/>',
+    '<path d="M10 81H113M60 100V6M15 15Q60 147 105 15M12 48H108"/>'+
+    '<circle cx="28.18" cy="48" r="3" fill="currentColor"/><circle cx="91.82" cy="48" r="3" fill="currentColor"/>'
   ];
-  return `<div class="cover ${id}" aria-hidden="true"><div><small>${['ТОМ I','ТОМ II','ТОМ III','ТОМ IV','СЧЁТ','ГРАФИК','ВЕКТОР','ОБЪЁМ','ДУГА','НАКЛОН','ФОРМУЛА'][i]}</small><svg viewBox="0 0 120 108" stroke="currentColor" fill="none" stroke-width="1.7">${plates[i]}</svg><b>${editions[id].year}</b></div></div>`;
+  return `<div class="cover ${id}" aria-hidden="true"><div><small>${['ТОМ I','ТОМ II','ТОМ III','ТОМ IV','СЧЁТ','ГРАФИК','ВЕКТОР','ОБЪЁМ','ДУГА','НАКЛОН','ФОРМУЛА','КОРНИ'][i]}</small><svg viewBox="0 0 120 108" stroke="currentColor" fill="none" stroke-width="1.7">${plates[i]}</svg><b>${editions[id].year}</b></div></div>`;
 }
 // Consecutive steps deliberately cross books. Each link works on its own,
 // including in a printed table of contents or without a browser session.
@@ -326,6 +373,16 @@ function trailLinks(trail,current=''){
 // The names pupils use to look up a method or an instrument may differ
 // from the title of the exercise. Keep these out of the citation index.
 const topicsByLesson={
+  'larichev-ii':{
+    identities:'разность квадратов', line:'линейная функция прямая угловой коэффициент',
+    radical:'преобразование корней', conjugate:'иррациональность знаменатель сопряжённое',
+    quadratic:'дискриминант формула корней', irrational:'ОДЗ область определения посторонние корни',
+    vertex:'выделение полного квадрата парабола', curve:'окружность график уравнения',
+    pair:'пересечение графиков система', infinite:'сумма бесконечной геометрической прогрессии',
+    interest:'сложные проценты вклад', counting:'сочетания перестановки комбинаторика',
+    binomial:'бином Ньютона', complex:'мнимая единица', signs:'метод интервалов',
+    remainder:'теорема Безу многочлен'
+  },
   larichev:{
     letters:'выражение с переменной', values:'подстановка значения', signed:'числовая прямая знак разность',
     brackets:'минус перед скобками', identities:'квадрат суммы разность квадратов квадрат разности',
@@ -356,7 +413,8 @@ const topicsByLesson={
 };
 function topicAttribute(id,key){
   const words=topicsByLesson[id]?.[key];
-  return words?` data-topics="${escape(words)}"`:'';
+  const part=id==='larichev'?'i':id==='larichev-ii'?'ii':'';
+  return (part?` data-part="${part}"`:'')+(words?` data-topics="${escape(words)}"`:'');
 }
 // The six-week plans reuse existing lessons. Only their synthesis questions
 // have new keys. Reordering the library must not invalidate earlier attempts.
@@ -444,7 +502,7 @@ ${pictureDialog}
 
 function finder(){
   return `<section class="info finder" id="finder" hidden aria-labelledby="finder-title">
-<h2 id="finder-title">Поиск по 11 курсам</h2>
+<h2 id="finder-title">Поиск по 12 курсам</h2>
 <div class="find-tools"><label>Тема, страница или номер упражнения
 <input type="search" id="find-all" placeholder="Попова, 1937, с. 3 или № 4.036"></label>
 <label>Учебник<select id="pick-book"><option value="">Все учебники</option>${ids.map(id=>
@@ -453,6 +511,8 @@ function finder(){
 ${ids.map(id=>data[id].map(l=>`<a class="hit" data-volume="${id}"${topicAttribute(id,l.id)} data-source="${escape(l.source)}" href="${id}/#${l.id}"><b>${editions[id].label} · ${reference(id)} · ${escape(l.title)}</b><small>${escape(l.source)}</small></a>`).join('\n')).join('\n')}
 </div><button type="button" class="secondary" id="all-hits" hidden>Показать все совпадения</button></section>`;
 }
+const secondPrint='<a href="/downloads/soviet-math/MathExam-Larichev-II-1953.pdf">Тетрадь · PDF, 48 с.</a>'+
+  '<a href="/downloads/soviet-math/MathExam-Larichev-II-1953-solutions.pdf">Подсказки и решения · PDF, 46 с.</a>';
 function shelf() {
   const card=id=>{
     const e=editions[id];
@@ -463,8 +523,8 @@ function shelf() {
 <span class="open">К оглавлению <span aria-hidden="true">→</span></span>
 <span class="tally" hidden></span></div></a>`;
   };
-  return page('',series+' · 11 курсов',
-    'Одиннадцать курсов для 3–11 классов. Арифметика, алгебра, начала анализа, геометрия и задачи Сканави. 270 уроков с указателями на страницы книг.',
+  return page('',series+' · 12 курсов',
+    'Двенадцать курсов для 3–11 классов. Арифметика, алгебра, начала анализа, геометрия и задачи Сканави. 306 уроков с указателями на страницы книг.',
     `<section class="intro"><div><p class="kicker">Библиотека MathExam &nbsp; / &nbsp; 3–11 классы</p>
 <h1>Математика по советским учебникам</h1>
 <p>Выбери учебник по предмету и классу или найди задачу по номеру. В каждом курсе есть задания для начала, пошаговые решения и проверочные работы.</p></div>
@@ -477,7 +537,8 @@ function shelf() {
 <label class="class-choice"><span>Класс</span><select id="pick-grade"><option value="">Все классы</option>${Array.from({length:9},(_,i)=>`<option value="${i+3}">${i+3} класс</option>`).join('')}</select></label>
 <div><a href="#finder">Найти номер ↓</a><a href="#weeks">План на 6 недель ↓</a></div></div>
 <div class="shelf-results" hidden><span role="status" id="shelf-count"></span><button type="button" class="text-button" id="reset-shelf">Сбросить выбор</button></div>
-<section class="shelf" aria-label="Новые курсы">${['larichev',...newest].map(card).join('\n')}</section>
+<section class="shelf volumes" aria-label="Две части задачника Ларичева">${['larichev','larichev-ii'].map(card).join('\n')}</section>
+<section class="shelf newer" aria-label="Три курса по 18 уроков">${newest.map(card).join('\n')}</section>
 <section class="shelf newer" aria-label="Ещё три курса по 18 уроков">${firstEditions.map(card).join('\n')}</section>
 <section class="shelf originals" aria-label="Основные курсы">${subjects.map(card).join('\n')}</section>
 ${finder()}
@@ -496,9 +557,12 @@ ${weeklySection()}
 ${data[id].filter(l=>labs[id+'/'+l.id]).map(l=>`<a href="${id}/#${l.id}">${escape(labs[id+'/'+l.id].title)}</a>`).join('\n')}
 </div>`).join('\n')}</div></section>
 <section class="info" id="offline"><h2>Для печати и занятий без интернета</h2>
-<p>Скачай одну из тетрадей или весь комплект из одиннадцати курсов, практикума и девятнадцати PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
-<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=17" download>Скачать комплект · ZIP</a></div>
-<div class="resources"><a href="/downloads/soviet-math/MathExam-Larichev-1958.pdf">Ларичев · Задачи по алгебре и решения · PDF, 46 с.</a></div>
+<p>Скачай одну из тетрадей или весь комплект из двенадцати курсов, практикума и 21 PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
+<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=18" download>Скачать комплект · ZIP</a></div>
+<div class="resources"><a href="/downloads/soviet-math/MathExam-Larichev-1958.pdf">Ларичев · Часть I · Задачи и решения · PDF, 46 с.</a></div>
+<h3>Ларичев · Часть II · 1953</h3>
+<div class="resources">${secondPrint}</div>
+<h3>Для других курсов</h3>
 <div class="resources"><a href="/downloads/soviet-math/MathExam-journal-252.pdf">Журнал по десяти книгам · 252 урока и 42 проверочные работы · PDF, 44 с.</a></div>
 <p class="meta">Выбери книгу на первом листе. Нажми на название урока, чтобы открыть его на сайте. Отметки можно вести на бумаге или в своей копии PDF. Результаты с сайта в журнал не переносятся.</p>
 <div class="resources"><a href="${weeklyBook}">К Сканави за шесть недель · первая ступень · PDF</a>
@@ -510,7 +574,7 @@ ${data[id].filter(l=>labs[id+'/'+l.id]).map(l=>`<a href="${id}/#${l.id}">${escap
 <p>В указателе найди страницу условия и страницу ответа. Нажми на тему, чтобы открыть соответствующий урок.</p>
 <div class="resources"><a href="/downloads/soviet-math/MathExam-Skanavi-1978.pdf">Указатель 36 задач · PDF</a>
 <a href="/downloads/soviet-math/MathExam-Skanavi-practice.pdf">Найди первую ошибку · 18 разборов · PDF</a></div>
-<p>В архив также входят тетрадь по учебникам Поповой, Макарычева и Погорелова, планы и разборы для четырёх курсов по 36 уроков, листы с рисунками и тетрадь «Шесть маршрутов к задачам Сканави».</p>
+<p>В архив также входят тетрадь по учебникам Поповой, Макарычева и Погорелова, планы и разборы для четырёх первых курсов по 36 уроков, листы с рисунками и тетрадь «Шесть маршрутов к задачам Сканави».</p>
 </section>
 <section class="info"><h2>Как работать с книгой</h2>
 <p>В оглавлении каждого курса есть указатели на конкретное издание. Найди параграф или номер, прочитай задание и запиши решение в тетради. Объяснения и тренировочные задачи подготовлены для MathExam. Их можно проходить и без книги.</p>
@@ -644,12 +708,12 @@ function course(id) {
     group.push(test);
     panels.push(...group);
     units.push(`<section class="unit">
-<p class="kicker">Часть ${i+1}</p><h2>${escape(unit)}</h2>
+<p class="kicker">${id==='larichev-ii'?'Раздел':'Часть'} ${i+1}</p><h2>${escape(unit)}</h2>
 ${group.map(l=>`<a${topicAttribute(id,l.id)} data-source="${l.review?'':escape(l.source)}" class="toc-link${labs[id+'/'+l.id]?' with-model':''}${l.review?' review':''}" href="#${l.id}"><span class="n">${l.num||'✎'}</span><span>${l.review?l.position:escape(l.title)}<small>${l.review?escape(l.title):escape(l.source)}</small>${labs[id+'/'+l.id]?'<small class="model-mark">Интерактивный пример</small>':''}</span></a>`).join('\n')}
 </section>`);
   }
   const stages=short?[['Основной курс','После каждых шести занятий проверь себя']]:[['Базовый курс','Освой основные способы решения'],['Практикум','Примени знакомые способы в новых условиях']];
-  const title = id==='larichev'?'Алгебра · Ларичев · курс к сборнику задач 1958 года':id==='skanavi'?'Сканави · курс к сборнику конкурсных задач 1978 года':e.label+' · '+e.author+' · курс к учебнику'+(short?' '+e.year+' года':'');
+  const title = id==='larichev-ii'?'Алгебра · Ларичев · часть II · курс к сборнику задач 1953 года':id==='larichev'?'Алгебра · Ларичев · курс к сборнику задач 1958 года':id==='skanavi'?'Сканави · курс к сборнику конкурсных задач 1978 года':e.label+' · '+e.author+' · курс к учебнику'+(short?' '+e.year+' года':'');
   const desc = `${e.level}. ${e.topic} ${summary}.`;
   return page(id,title,desc,`<section id="program">
 <div class="book-intro">${cover(id,ids.indexOf(id))}<div>
@@ -658,7 +722,8 @@ ${group.map(l=>`<a${topicAttribute(id,l.id)} data-source="${l.review?'':escape(l
 <p class="edition">${e.book}</p><p>${e.guide}</p>
 <div class="actions"><a class="button" id="start" href="#${panels[0].id}">Начать курс →</a>${short?'<a class="secondary" href="#base">К программе</a>':'<a class="secondary" href="#advanced">К практикуму</a>'}
 ${e.links.map(([title,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${title} ↗</a>`).join('')}</div></div></div>
-${id==='larichev'?'<div class="resources print-links"><a href="/downloads/soviet-math/MathExam-Larichev-1958.pdf">Тетрадь с решениями · PDF, 46 с.</a></div>':newest.includes(id)?`<div class="resources print-links"><a href="/downloads/soviet-math/MathExam-54-uroka.pdf#page=${1+newest.indexOf(id)*37}">Занятия и решения · PDF</a><a href="/downloads/soviet-math/MathExam-1964-1967-1987.pdf#page=${6+newest.indexOf(id)*3}">План курса и проверочные · PDF</a></div>`:id==='skanavi'?'<div class="resources print-links"><a href="/downloads/soviet-math/MathExam-Skanavi-1978.pdf">Страницы условий и ответов к 36 задачам · PDF</a></div>':''}
+${id==='larichev-ii'?`<div class="resources print-links">${secondPrint}<a href="../larichev/">К части I · 1958</a></div>`:''}
+${id==='larichev'?'<div class="resources print-links"><a href="../larichev-ii/">Продолжить · Часть II · 8–10 классы →</a><a href="/downloads/soviet-math/MathExam-Larichev-1958.pdf">Тетрадь с решениями · PDF, 46 с.</a></div>':newest.includes(id)?`<div class="resources print-links"><a href="/downloads/soviet-math/MathExam-54-uroka.pdf#page=${1+newest.indexOf(id)*37}">Занятия и решения · PDF</a><a href="/downloads/soviet-math/MathExam-1964-1967-1987.pdf#page=${6+newest.indexOf(id)*3}">План курса и проверочные · PDF</a></div>`:id==='skanavi'?'<div class="resources print-links"><a href="/downloads/soviet-math/MathExam-Skanavi-1978.pdf">Страницы условий и ответов к 36 задачам · PDF</a></div>':''}
 ${id==='skanavi'?'<div class="resources print-links"><a href="../mistakes/">Найди первую ошибку · 18 разборов к сборнику</a></div>':''}${placement(id)}
 <div class="overview"><div><h2>Программа курса</h2>
 <p class="meta">${summary}</p>
