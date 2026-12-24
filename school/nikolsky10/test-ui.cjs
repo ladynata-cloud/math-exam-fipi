@@ -62,4 +62,38 @@ assert(api.check('2π/4;2π/6',{kind:'set',answer:'pi/3;pi/2'}),'Root sets accep
 for(const hash of ['#lesson/constructor','#practice/constructor/1','#lesson/unknown','#lesson/p01/9999','#practice/unknown/1','#skills','#progress','#home']){nav(hash);assert(!d.querySelector('.error-page'),hash);}
 assert.deepEqual(errors,[]);
 const malformed=boot('{bad');assert(!malformed.d.querySelector('#storage-warning').hidden);assert.equal(malformed.w.localStorage.getItem('mathexam.nikolsky10.2022.v1'),'{bad');malformed.w.close();
+// Exercise the real submission path separately from the canonical-answer walk.
+const alternate=boot();
+const alt=alternate.w, doc=alternate.d, course=alt.NikolskyApp;
+for(const [hash,id,wrong,right,cue] of [
+ ['#lesson/p76/0','n10-11.2-1','π/2+πn','2pi*n+pi/2',/суммой 4/],
+ ['#lesson/p18/0','n10-2.8-1','[1;3)∪(5;+∞)','(5;+∞)∪(1;3)',/знаки/],
+ ['#lesson/p48/2','n10-6.5-3','[1 3;+∞)','[13;+∞)',/Аргумент логарифма/]
+]){
+ alt.history.replaceState(null,'',hash);
+ course.route();
+ const send=value=>{
+  const field=doc.querySelector('#final-answer');
+  field.value=value;
+  field.dispatchEvent(new alt.Event('input',{bubbles:true}));
+  doc.querySelector('#answer-form').dispatchEvent(new alt.Event('submit',{bubbles:true,cancelable:true}));
+ };
+ send(wrong);
+ assert.equal(course.getState().tasks[id].correct,false);
+ doc.querySelector('[data-action="hint"]').click();
+ assert.match(doc.querySelector('#problem .help').textContent,cue);
+ send(right);
+ const task=course.getState().tasks[id];
+ assert.ok(task.correct&&task.assisted&&!task.independent,id);
+ const restored=course.validateState(course.getState()).tasks[id];
+ assert.ok(restored.correct&&!restored.independent&&restored.value===right,id);
+}
+const suspicious=course.validateState({version:1,tasks:{
+ 'n10-6.5-3':{value:'[1 3;+∞)',correct:true,attempts:1,independent:true,note:'проверить границу'}
+},practice:{}}).tasks['n10-6.5-3'];
+assert.ok(!suspicious.correct&&!suspicious.independent);
+assert.equal(suspicious.value,'[1 3;+∞)');
+assert.equal(suspicious.note,'проверить границу');
+assert.deepEqual(alternate.errors,[]);
+alt.close();
 console.log(JSON.stringify({gate:'NIKOLSKY10_UI_OK',status:'PASS',renders,walkedSteps,flows:['all task/step answers','sticky assistance','detour return','notebook reload','source search and explicit subparts','leading-zero paragraph','escaped fraction and superscript rendering','equivalent pi answers','invalid routes','corrupt storage preserved']}));w.close();
