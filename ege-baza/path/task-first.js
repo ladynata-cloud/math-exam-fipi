@@ -1589,7 +1589,12 @@ function practiceRows(id){
   help.querySelector('summary').textContent=help.open?'Скрыть подсказку':'Подсказка к задаче';
   $('#returnToAnswer').onclick=()=>{
    finishGuide();
-   if(desk){$('.task-first-problem').classList.remove('focus-steps');steps.open=false;u.stepsOpen=false;}
+   if(desk){
+    $('.task-first-problem').classList.remove('focus-steps');
+    // A return from video practice hides the outer help, preserving the
+    // learner's open (or closed) place inside it for the next visit.
+    if(query.get('practice')!=='1'){steps.open=false;u.stepsOpen=false;}
+   }
    help.open=false;u.helpOpen=false;save();
    // Move the form before focusing it. A later details toggle would otherwise
    // detach the focused input and the first Enter could miss the answer.
