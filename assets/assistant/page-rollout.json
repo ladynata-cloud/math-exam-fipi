@@ -2331,10 +2331,10 @@
       "placement": "before-head-close"
     },
     "soviet-math/index.html": {
-      "beforeSha256": "5031292e498d475645261f2da82123a7f073bcbd2f90910265fa04150035f8bb",
-      "afterSha256": "2b58f070a9fbf0fd0116bffa7aa4e855d4f672bef3a675e4c75f886d6b323e9e",
+      "beforeSha256": "acd0f94c6782aea5aea4f3301078341a010a420439b01dc97c6b87b142bdda4a",
+      "afterSha256": "3ab44d85edea9260c8654d8d724cd7db8a048940bcfd3c26181909132cfa46ea",
       "placement": "before-head-close",
-      "sourceSha": "16a3eb10889a46a03b615be29741f268adcf25ee"
+      "sourceSha": "569beb705ba8f42b6615051d78518297e9fed5f3"
     },
     "stereo-course/index.html": {
       "beforeSha256": "77a6ebb14e5537b963088bc88385b279f3597842b7edecfb3e269da97ef847f2",
@@ -9688,6 +9688,22 @@
         "placement": "before-head-close"
       },
       "reason": "Load the reviewed VPR skill map and short practice on the existing trainer page.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "16a3eb10889a46a03b615be29741f268adcf25ee",
+      "sourceBaseSha": "569beb705ba8f42b6615051d78518297e9fed5f3",
+      "task": "docs/tasks/SOVIET_LARICHEV_1958_20261224.md",
+      "changedPaths": [
+        "soviet-math/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "5031292e498d475645261f2da82123a7f073bcbd2f90910265fa04150035f8bb",
+        "afterSha256": "2b58f070a9fbf0fd0116bffa7aa4e855d4f672bef3a675e4c75f886d6b323e9e",
+        "placement": "before-head-close",
+        "sourceSha": "16a3eb10889a46a03b615be29741f268adcf25ee"
+      },
+      "reason": "List the eleventh textbook course, Larichev's algebra, at the entrance to the Soviet collection. Preserve both existing navigator includes.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     }
   ],

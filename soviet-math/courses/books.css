@@ -45,6 +45,7 @@ main.wrap{padding:clamp(32px,4vw,64px) 0 54px}
 .shelf-results span{flex:1 1 270px}
 #offline h3{margin:22px 0 6px}
 .print-links{margin-bottom:20px}
+.larichev{--cloth:#803353;transform:rotate(-2deg)}
 .pchelko{--cloth:#8b4123}.nikitin{--cloth:#1e555e;transform:rotate(3deg)}.kolmogorov{--cloth:#533e74}
 #finder{scroll-margin-top:12px}
 .popova{--cloth:#844c18}.makarychev{--cloth:#42517e;transform:rotate(3deg)}.pogorelov{--cloth:#285749}
