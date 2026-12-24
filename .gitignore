@@ -42,3 +42,5 @@ artifacts/book-external-review.json
 # Printable OGE-2027 practice catalogue.
 !/oge/variants/2027/files/*.pdf
 !/oge/variants/2027/collections/*.pdf
+!/downloads/soviet-math/MathExam-Larichev-II-1953.pdf
+!/downloads/soviet-math/MathExam-Larichev-II-1953-solutions.pdf
