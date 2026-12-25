@@ -256,6 +256,17 @@
       '2³ = 2 · 2 · 2 = 8. При отрицательной степени: 2⁻¹ = 1/2.',
       [exponential(1, 2, 1, 3), logarithm(2, 2, -1, 3), exponential(3, 3, -2, 2), logarithm(4, 3, 2, 1), exponential(5, .5, 2, -2), logarithm(6, 2, 3, 4)])
   ];
+  // The original drawings still belong to existing attempts, the shared
+  // board and the checkpoint bank. Only new individual practice uses these
+  // marks. Every decreasing abscissa and every step answer is unchanged.
+  root.ProfileSlopePractice = [
+    graphReading(1, .08, 2, [-3,-2.5,-2,-1,0,1,2,2.5,3]),
+    graphReading(2, -.15, 2, [-3,-2,-1,0,.5,1.5,3]),
+    graphReading(3, .06, 2.5, [-4,-3.5,-2.5,-2,0,2,2.5,3.5,4]),
+    graphReading(4, -.05, 3, [-4,-2,-1,0,1,2,3,4]),
+    graphReading(5, .18, 1, [-2,-1.5,-1,-.5,0,.5,1,1.5,2]),
+    graphReading(6, -.15, 1.5, [-2,-1,-.5,.5,1,1.5,2])
+  ].map(task=>({...task, conditionVersion:2}));
   root.ProfileLessons = (root.ProfileLessons || []).concat(lessons);
   if (typeof module !== 'undefined' && module.exports) module.exports = lessons;
 })(globalThis);

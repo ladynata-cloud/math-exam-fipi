@@ -54,6 +54,8 @@
       return {message:q.mistake[1], help:true, first};
     if (r && final && matches(raw,r.trap[0]))
       return {message:r.trap[1], help:true};
+    if (final && Number.isFinite(q.heightCount) && matches(raw,q.heightCount))
+      return {message:'Столько точек по каждую сторону оси x. Положение точки показывает знак функции. Для знака производной сравни концы каждой касательной. Где правый конец ниже левого?', help:true};
     if (r && choice && matches(raw,q.steps[0][2]))
       return {message:r.resume[0], help:true};
     if (r?.other && choice && matches(raw,r.other[0]))
@@ -193,9 +195,14 @@
       notice.textContent = 'Храню черновик только до закрытия страницы.';
     };
     function task(restored) {
-      // Two first variants now distinguish the intermediate value from
-      // the final answer. Preserve the exact diagram/step in older work.
+      // Preserve the exact diagram and step of a saved attempt.
       const i = s.round%3;
+      if (key === 'dSlope' && i !== 0) {
+        // Only a new round gets a translated curve. A pre-update drawing
+        // may already have been studied even if the answer field is empty.
+        if (!restored) s.separateHeights = true;
+        return root.ProfileRehearsals[key](i,s.separateHeights !== true);
+      }
       if (i === 0 && (key === 'anLine' || key === 'anArea')) {
         const started = s.stage !== 'try' || s.draft || s.mistake || s.help;
         if (!restored || !started) s.distinctSteps = true;

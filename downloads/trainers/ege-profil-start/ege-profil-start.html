@@ -4898,7 +4898,9 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       mistake: tangent ? [y2-y1,'Это изменение y. Посчитай, сколько единиц вправо отделяют B от A, и найди изменение y за одну единицу x.'] :
         [k,k===c-a ?
           'Это число совпадает и с приращением x, и с наклоном. От точки B перейди к нужной абсциссе. Умножь длину этого перехода на наклон и прибавь к ординате B.' :
-          'Получился наклон. Перейди от B к точке с x = 3 и учти изменение y.'],
+          k===c && k===y2 ?
+          'Это число совпадает с наклоном прямой и с обеими координатами B. От B сдвинься на единицу вправо. Что нужно прибавить к ординате B?' :
+          'Число совпадает с наклоном прямой. Перейди от B к точке с x = 3 и учти изменение y.'],
       methods:[
         ['Разделить разность ординат на разность абсцисс', 'Для обеих разностей иди из A в B. Получишь изменение y на единицу x.'],
         ['Разделить разность абсцисс на разность ординат', 'В числителе нужен вертикальный прирост, в знаменателе горизонтальный.'],
@@ -7138,11 +7140,11 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
   }
 
   const bank = {
-    dSlope(i) {
+    dSlope(i, original = false) {
       const [a,k,offset,marked] = [
         [2,1/8,0.3,[-4,-3,-2,1,2,3,4]],
-        [2,-1/8,-0.4,[-4,-3,-2,0,2,3,4]],
-        [3,1/16,0.6,[-4,-3,-2,-1,0,1,2,4]]
+        [2,-1/8,original===true ? -0.4 : 1.5,[-4,-3,-2,0,2,3,4]],
+        [3,1/16,original===true ? 0.6 : -1.2,[-4,-3,-2,-1,0,1,2,4]]
       ][i];
       const f = x => k*x*(x*x-3*a*a)+offset;
       const slope = x => 3*k*(x*x-a*a);
@@ -7150,6 +7152,8 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       const flat = marked.filter(x=>slope(x)===0);
       const up = marked.filter(x=>slope(x)>0);
       const answer = down.length;
+      const below = marked.filter(x=>f(x)<0).length;
+      const above = marked.filter(x=>f(x)>0).length;
       const list = xs => xs.map(num).join(', ');
       let drawing = plot(f,178);
       for(const x of marked) {
@@ -7166,7 +7170,12 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         title:'Где касательная идёт вниз', unit:'', answer,
         prompt:`На графике y = f(x) отмечены точки с абсциссами ${list(marked)}. Короткие отрезки показывают касательные. В скольких отмеченных точках f′(x) < 0?`,
         figure:grid('y = f(x)','касательные',alt,drawing),
-        mistake:[answer+flat.length,'Такой счёт включает горизонтальные касательные. В этих точках производная равна нулю. Проверь строгое неравенство.'],
+        // When the two half-planes contain equal numbers of marks, either
+        // height count can lead to this guess. The slope is the invariant.
+        heightCount: below===above && below!==answer ? below : undefined,
+        mistake:[answer+flat.length, above===answer+flat.length ?
+          'Столько точек выше оси x. Столько же получится, если к убывающим касательным добавить горизонтальные. Оставь только те отрезки, у которых правый конец ниже левого.' :
+          'Проверь горизонтальные касательные. В таких точках производная равна нулю. Нужны только отрезки, у которых правый конец ниже левого.'],
         methods:[
           ['Посмотреть на наклон каждой касательной слева направо','Знак производной показывает, идёт ли касательная вверх или вниз при увеличении x.'],
           ['Посчитать точки ниже оси x','Высота точки даёт знак функции. Для производной важен наклон.'],
@@ -7174,8 +7183,8 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         ],
         steps:[
           ['Сколько отмеченных касательных горизонтальны?','Просмотри только короткие отрезки с точками. Сравни каждый с осью x.',flat.length,`Горизонтальный наклон при x = ${list(flat)}. Таких точек ${flat.length}.`],
-          ['Сколько отмеченных касательных идут вверх?','Для каждого наклонного отрезка сравни высоту правого конца с высотой левого. Считай отрезки с более высоким правым концом.',up.length,`Положительный наклон при x = ${list(up)}. Таких точек ${up.length}.`],
-          ['Сколько отмеченных точек имеют отрицательную производную?',`Из ${marked.length} отметок исключи горизонтальные касательные и те, что идут вверх. Проверь оставшиеся по рисунку.`,answer,`Убывающие касательные при x = ${list(down)}. Получаем ${marked.length} − ${flat.length} − ${up.length} = ${answer}.`]
+          ['Проверь наклон и выше, и ниже оси x. Сколько касательных идут вверх слева направо?','Для каждого наклонного отрезка сравни высоту правого конца с высотой левого. Считай отрезки с более высоким правым концом.',up.length,`Положительный наклон при x = ${list(up)}. Таких точек ${up.length}.`],
+          ['Сколько отмеченных точек имеют отрицательную производную?',`Смотри на наклон и выше, и ниже оси x. Из ${marked.length} отметок исключи горизонтальные касательные и те, что идут вверх. Проверь оставшиеся по рисунку.`,answer,`Убывающие касательные при x = ${list(down)}. Получаем ${marked.length} − ${flat.length} − ${up.length} = ${answer}.`]
         ],
         solution:`Касательная идёт вниз слева направо при x = ${list(down)}. Только здесь среди отметок f′(x) < 0. Ответ ${answer}.`
       };
@@ -7296,7 +7305,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
     const item = (value, message, ...resume) => ({trap:[value, message], resume});
     switch (key) {
       case 'dSlope': return item([5,5,7][i],
-        'Столько касательных не горизонтальны. Отдели те, которые при движении вправо опускаются, от тех, которые поднимаются.',
+        'Столько касательных не горизонтальны. Высота точки над осью x не определяет знак производной. Оставь отрезки, которые идут вниз слева направо.',
         'Это число горизонтальных касательных. Для строгого неравенства исключи их и проверь наклон остальных слева направо.',
         'Столько касательных поднимаются. Убери их и горизонтальные касательные из общего числа отмеченных точек.');
       case 'fShift': return item([-7,4,10][i],
@@ -7313,8 +7322,8 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
     }
   }
   for (const [key, make] of Object.entries(bank)) {
-    bank[key] = i => {
-      const task = make(i);
+    bank[key] = (i, original) => {
+      const task = make(i, original);
       task.recovery = recovery(key, i, task);
       return task;
     };
@@ -9926,6 +9935,8 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       return {message:q.mistake[1], help:true, first};
     if (r && final && matches(raw,r.trap[0]))
       return {message:r.trap[1], help:true};
+    if (final && Number.isFinite(q.heightCount) && matches(raw,q.heightCount))
+      return {message:'Столько точек по каждую сторону оси x. Положение точки показывает знак функции. Для знака производной сравни концы каждой касательной. Где правый конец ниже левого?', help:true};
     if (r && choice && matches(raw,q.steps[0][2]))
       return {message:r.resume[0], help:true};
     if (r?.other && choice && matches(raw,r.other[0]))
@@ -10065,9 +10076,14 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       notice.textContent = 'Храню черновик только до закрытия страницы.';
     };
     function task(restored) {
-      // Two first variants now distinguish the intermediate value from
-      // the final answer. Preserve the exact diagram/step in older work.
+      // Preserve the exact diagram and step of a saved attempt.
       const i = s.round%3;
+      if (key === 'dSlope' && i !== 0) {
+        // Only a new round gets a translated curve. A pre-update drawing
+        // may already have been studied even if the answer field is empty.
+        if (!restored) s.separateHeights = true;
+        return root.ProfileRehearsals[key](i,s.separateHeights !== true);
+      }
       if (i === 0 && (key === 'anLine' || key === 'anArea')) {
         const started = s.stage !== 'try' || s.draft || s.mistake || s.help;
         if (!restored || !started) s.distinctSteps = true;
@@ -12063,7 +12079,12 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
         const slope=x=>m.scale*(x*x-m.a*m.a);
         const down=m.marked.filter(x=>slope(x)<0),left=down.filter(x=>x<0).length,right=down.length-left;
         if(m.marked.filter(x=>slope(x)>0).length!==m.increasingCount)return null;
+        const height=x=>m.scale*x*(x*x-3*m.a*m.a);
+        const counts=[-1,1].map(side=>m.marked.filter(x=>side*height(x)>0).length);
+        const position=task.conditionVersion===2 ? [...new Set(counts)].map(n=>
+          [-1,n,'Проверьте наклон в каждой точке. Высота над осью показывает знак функции. Где график идёт вниз при движении вправо?']) : [];
         return diagnose([left,right,down.length],
+          ...position,
           [0,m.marked.filter(x=>x<0).length,'Это все отмеченные точки слева от нуля. Оставьте только те, где график идёт вниз при движении вправо.'],
           [1,m.marked.filter(x=>x>=0).length,'Для каждой отмеченной точки с неотрицательной абсциссой проверьте, идёт ли график вниз при движении вправо.'],
           [-1,down.length+m.marked.filter(x=>slope(x)===0).length,'Проверьте точки с горизонтальной касательной. Производная там равна нулю. Нужны строго отрицательные значения.'],
@@ -16792,6 +16813,17 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
       '2³ = 2 · 2 · 2 = 8. При отрицательной степени: 2⁻¹ = 1/2.',
       [exponential(1, 2, 1, 3), logarithm(2, 2, -1, 3), exponential(3, 3, -2, 2), logarithm(4, 3, 2, 1), exponential(5, .5, 2, -2), logarithm(6, 2, 3, 4)])
   ];
+  // The original drawings still belong to existing attempts, the shared
+  // board and the checkpoint bank. Only new individual practice uses these
+  // marks. Every decreasing abscissa and every step answer is unchanged.
+  root.ProfileSlopePractice = [
+    graphReading(1, .08, 2, [-3,-2.5,-2,-1,0,1,2,2.5,3]),
+    graphReading(2, -.15, 2, [-3,-2,-1,0,.5,1.5,3]),
+    graphReading(3, .06, 2.5, [-4,-3.5,-2.5,-2,0,2,2.5,3.5,4]),
+    graphReading(4, -.05, 3, [-4,-2,-1,0,1,2,3,4]),
+    graphReading(5, .18, 1, [-2,-1.5,-1,-.5,0,.5,1,1.5,2]),
+    graphReading(6, -.15, 1.5, [-2,-1,-.5,.5,1,1.5,2])
+  ].map(task=>({...task, conditionVersion:2}));
   root.ProfileLessons = (root.ProfileLessons || []).concat(lessons);
   if (typeof module !== 'undefined' && module.exports) module.exports = lessons;
 })(globalThis);
@@ -63215,6 +63247,13 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
       const x = px(point.x), y = py(point.y);
       if (x < box.left || x > box.right || y < box.top || y > box.bottom) continue;
       const name = point.name === 'Левый конец' ? 'a' : point.name === 'Правый конец' ? 'b' : point.name === 'Вершина' ? 'V' : point.name === 'Касание' ? 'T' : point.name;
+      if (task.meta.kind === 'graph-negative-count' && task.conditionVersion === 2) {
+        // Put each label along the normal, away from the curve and its tangent.
+        const m = task.meta, slope = 3 * m.scale * (point.x ** 2 - m.a ** 2);
+        const dy = 19 / Math.hypot(1, slope);
+        svg += text(x - slope * dy, y - dy + 6, name, 'text-anchor="middle" style="font-size:18px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
+        continue;
+      }
       svg += text(clamp(x + 8, 8, W - 68), clamp(y - 10, box.top + 14, box.bottom - 4), name, 'font-weight="600"');
     }
     svg += '</svg>';
@@ -63246,7 +63285,12 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     wrap.append(plot, legend, caption, controls, helperText, details); container.replaceChildren(wrap);
     const initial = sceneFor(task, context, options);
     options.cursor = task.meta.x ?? task.meta.x0 ?? task.meta.a?.[0] ?? task.meta.px ?? (initial.cursorDomain[0] + initial.cursorDomain[1]) / 2;
-    slider.min = String(initial.cursorDomain[0]); slider.max = String(initial.cursorDomain[1]); slider.step = String(niceStep(initial.cursorDomain[1] - initial.cursorDomain[0], 50) / 2); slider.value = String(options.cursor);
+    const [min,max] = initial.cursorDomain;
+    const step = niceStep(max - min, 50) / 2;
+    slider.min = String(min); slider.max = String(max);
+    // A native range starts at min. With .25 + n*.1 it skips every integer.
+    slider.step = String(context.individualPractice && min === .25 && step === .1 ? .05 : step);
+    slider.value = String(options.cursor);
     options.cursor = Number(slider.value);
     function assist() { if (independent && typeof context.onHelp === 'function') context.onHelp(); }
     function paint() {
@@ -63282,7 +63326,10 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
   root.ProfileTaskModels = root.ProfileTaskModels || {}; root.ProfileModels = root.ProfileModels || {};
   lessons.forEach(l => {
     l.tasks.forEach(task => {
-      const model = (container, current, context) => render(container, task, context);
+      const model = (container, current, context) => {
+        const updated = current?.id === task.id && root.ProfileSlopePractice?.includes(current);
+        return render(container, updated ? current : task, context);
+      };
       model.validateBoardState = (value, context) => validBoardState(task, context, value);
       root.ProfileTaskModels[task.id] = model;
     });
@@ -66390,7 +66437,9 @@ let applyingBoardState=false,boardNotifyTimer=null,boardNotify=()=>{},boardViews
 let boardRenderFeedback=()=>{},boardRenderHint=()=>{},boardRenderHelp=()=>{};
 // Keep selection for a new study link local to this page. The shared
 // catalogue, the board and the saved-attempt format keep their own order.
-const practiceCatalog=boardSession?lessons:lessons.map(lesson=>({...lesson}));
+const slopePractice=!boardSession&&globalThis.ProfileSlopePractice;
+const practiceCatalog=boardSession?lessons:lessons.map(lesson=>
+ lesson.id==='calc-graph'&&slopePractice ? {...lesson,tasks:slopePractice} : {...lesson});
 function createState(){
  let result;try{result=ProfileState.create(practiceCatalog,boardSession?boardSession.storage:localStorage,{publicAttempts:!boardSession});}catch(_){result=ProfileState.create(practiceCatalog,{getItem(){throw Error();}},{publicAttempts:!boardSession});}
  if(boardSession){const persist=result.persist,start=result.start;result.persist=()=>applyingBoardState?true:persist();result.start=(id,mode,fresh)=>{if(!applyingBoardState)return start(id,mode,fresh);const session=result.data.sessions[id+':'+mode];if(!session||fresh)throw new TypeError('Remote render cannot start an attempt');return session;};}
@@ -66614,7 +66663,19 @@ function lesson(l){
  formatDisplay();
  for(const mode of ['guided','plan','independent'])document.getElementById(mode).onclick=()=>{state.start(l.id,mode,!!state.data.sessions[l.id+':'+mode]?.done);location.hash='practice/'+l.id+'/'+mode;};
 }
-function current(l,mode){const s=state.start(l.id,mode),t=l.tasks.find(t=>t.id===s.taskId);return {s,t:!boardSession&&t?.conditionVersion&&globalThis.ProfileVectorCondition?ProfileVectorCondition(t,s):t};}
+function current(l,mode){
+ const s=state.start(l.id,mode);
+ // Resolve the lesson together with its drawing so that feedback, a retry
+ // and the worked solution all refer to the same set of points.
+ if(slopePractice&&l.id==='calc-graph'){
+  const updated=practiceCatalog.find(item=>item.id===l.id);
+  const revised=updated.tasks.find(task=>task.id===s.taskId);
+  const edition=s.conditionVersion===revised.conditionVersion ? updated : byId.get(l.id);
+  return {s,t:edition.tasks.find(task=>task.id===s.taskId),edition};
+ }
+ const t=l.tasks.find(t=>t.id===s.taskId);
+ return {s,t:!boardSession&&t?.conditionVersion&&globalThis.ProfileVectorCondition?ProfileVectorCondition(t,s):t};
+}
 function questionInput(q,draft){
  const answerUnit=ProfileTaskFirst.unit?.(q)||q.unit;
  const unit=answerUnit?'<p class="answer-unit-label">Единица ответа: <strong id="answer-unit" data-answer-unit>'+esc(answerUnit)+'</strong></p>':'';
@@ -66919,7 +66980,9 @@ function algebraStep(m){
 }
 function practice(l,mode){
  if(mode!=='independent'){const active=activeIndependent(l);if(active&&!active.done&&!active.answers.length)markHelp(active,'independent');}
- const {s,t}=current(l,mode);if(s.done){result(l,mode,s,t);return;}
+ const {s,t,edition}=current(l,mode);
+ if(edition)l=edition;
+ if(s.done){result(l,mode,s,t);return;}
  const q=mode==='guided'?t.steps[s.step]:{prompt:t.question||ProfileTaskFirst.question(t),answer:t.answer,answerExact:t.answerExact,choices:t.choices,choiceLabels:t.choiceLabels,unit:ProfileTaskFirst.unit?.(t)||t.unit,domain:t.domain,strictNumeric:t.strictNumeric,retry:t.retry,hint:t.steps[0].hint,why:t.explanation};
  const solved=mode==='guided'?s.answers.length>s.step:s.answers.length>0;
  const hasModel=!!globalThis.ProfileTaskModels?.[t.id],hasDrawingWalkthrough=['geo-right-sine','geo-right-cosine','geo-right-tangent'].includes(t.id)&&hasModel;
@@ -66976,7 +67039,7 @@ function practice(l,mode){
   if(boardSession)container.replaceChildren();
   const rememberControl=e=>{const control=e.target.closest('button,summary');if(control&&container.contains(control))controlIndex=[...container.querySelectorAll('button,summary')].indexOf(control);};
   container.addEventListener('click',rememberControl,true);
-  const dispose=globalThis.ProfileTaskModels[t.id](container,t,{vectorForm:!boardSession&&t.conditionVersion?document.getElementById('answer-form'):null,step:s.step,solved:mode==='guided'?s.answers.length>s.step:s.answers.length>0,mode:mode==='plan'?'independent':mode,completed:s.answers.length,isCurrent:ensureCurrent,onHelp(){
+  const dispose=globalThis.ProfileTaskModels[t.id](container,t,{individualPractice:!boardSession,vectorForm:!boardSession&&t.conditionVersion&&!edition?document.getElementById('answer-form'):null,step:s.step,solved:mode==='guided'?s.answers.length>s.step:s.answers.length>0,mode:mode==='plan'?'independent':mode,completed:s.answers.length,isCurrent:ensureCurrent,onHelp(){
    if(applyingBoardState)return true;if(!ensureCurrent())return false;markHelp(s,mode);helpLink('model',controlIndex);return true;
   },onExplain(){
    if(applyingBoardState)return true;if(!ensureCurrent())return false;helpLink('model',controlIndex);return true;
@@ -67060,7 +67123,7 @@ function practice(l,mode){
 function repair(l,mode){const {s}=current(l,mode);markHelp(s,mode);const p=l.prereq||{title:'Проверяем основы',text:'<p>Выделите известные величины. Сформулируйте, что нужно найти, и выберите одно действие.</p>'};shell(breadcrumb(l)+'<section class="panel repair-panel"><p class="eyebrow">Короткое возвращение к основе</p><h1>'+esc(p.title)+'</h1><div class="theory">'+p.text+'</div>'+prerequisiteLinks(l)+(p.href?'<p><a target="_blank" rel="noopener" href="'+esc(p.href)+'">Открыть дополнительный тренажёр в новой вкладке</a></p>':'')+'<a class="button" href="#practice/'+l.id+'/'+mode+'">Вернуться на сохранённый шаг</a><p class="small muted">'+(s.assisted?'Помощь отмечена. Закончите эту задачу, затем попробуйте новую.':'Ответ уже принят. Просмотр правила не меняет результат.')+'</p></section>');for(const link of main.querySelectorAll('.prerequisite-link'))link.onclick=()=>{if(!boardSession||link.target!=='_blank')setReturn('#practice/'+l.id+'/'+mode);};}
 function result(l,mode,s,t){
  const success=mode==='independent'&&!s.wrong&&!s.assisted&&!s.familiar;
- const idx=lessons.indexOf(l),next=byId.get(globalThis.ProfileReadiness?.next[l.id])||lessons.slice(idx+1).find(x=>x.group===l.group);
+ const idx=lessons.findIndex(item=>item.id===l.id),next=byId.get(globalThis.ProfileReadiness?.next[l.id])||lessons.slice(idx+1).find(x=>x.group===l.group);
  const handoff=!boardSession?state.independentHandoff(l.id,s):null;
  const basicsDone=l.vectorBasics&&ProfileVectorBasics.every(topic=>ProfileJourney.starterProgress(topic,state)===3);
  const starterResult=l.vectorBasics?'<a class="button" data-vector-continue href="#calm/2">'+(basicsDone?'К задачам ЕГЭ':'К основам векторов')+' →</a>':'';
@@ -67073,7 +67136,7 @@ function result(l,mode,s,t){
   main.querySelector('.result-panel .lead').insertAdjacentHTML('afterend',
    '<p><a href="#lesson/calc-extreme">Потренироваться с логарифмом и экспонентой</a></p>');
  }
- const resultModel=document.getElementById('result-model'),modelCleanup=resultModel?(ProfileTaskModels[t.id](resultModel,t,{mode:'independent',step:0,completed:t.finance?.schema===1?t.steps.length:0,solved:t.finance?.schema===1||!!t.vectorDiagram,hideWalkthrough:true,onHelp(){return true;}})||(()=>{})):(()=>{}),solutionCleanup=globalThis.ProfileSolutions?ProfileSolutions.mount(document.getElementById('result-solution'),t,{initialOpen:false}):(()=>{});
+ const resultModel=document.getElementById('result-model'),modelCleanup=resultModel?(ProfileTaskModels[t.id](resultModel,t,{individualPractice:!boardSession,mode:'independent',step:0,completed:t.finance?.schema===1?t.steps.length:0,solved:t.finance?.schema===1||!!t.vectorDiagram,hideWalkthrough:true,onHelp(){return true;}})||(()=>{})):(()=>{}),solutionCleanup=globalThis.ProfileSolutions?ProfileSolutions.mount(document.getElementById('result-solution'),t,{initialOpen:false}):(()=>{});
  trackBoardView('model',modelCleanup);trackBoardView('solution',solutionCleanup);formatDisplay();cleanup=()=>{modelCleanup();solutionCleanup();};
  if(handoff){
   const check=document.getElementById('independent-check');check.setAttribute('aria-describedby','independent-check-note');
