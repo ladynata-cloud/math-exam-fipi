@@ -9,8 +9,10 @@ COURSES = ROOT / 'soviet-math/courses'
 ARCHIVE = ROOT / 'downloads/soviet-math/MathExam-offline.zip'
 SUBJECTS = ('arithmetic', 'algebra', 'geometry', 'skanavi', 'popova', 'makarychev', 'pogorelov',
             'pchelko', 'nikitin', 'kolmogorov', 'larichev', 'larichev-ii', 'pogorelov-space', 'berezanskaya')
-PAGES = (*SUBJECTS, 'mistakes', 'bridge', 'cuts')
+PAGES = (*SUBJECTS, 'mistakes', 'bridge', 'cuts', 'volumes')
 DOWNLOADS = {
+    'MathExam-Volumes.pdf': 'Объёмы и площади поверхностей · Задания · 12 с.',
+    'MathExam-Volumes-solutions.pdf': 'Объёмы и площади поверхностей · Решения и разбор ошибок · 12 с.',
     'MathExam-Berezanskaya.pdf': 'Березанская · Арифметика · Тетрадь · 24 с.',
     'MathExam-Berezanskaya-solutions.pdf': 'Березанская · Арифметика · Подсказки и решения · 29 с.',
     'MathExam-Cuts.pdf': 'Сечения и расстояния · Задания · 12 с.',
@@ -54,6 +56,8 @@ MathExam  ·  https://mathexam.space/soviet-math/courses/
 В berezanskaya.html можно пройти курс арифметики по сборнику Е. С. Березанской 1935 года. В MathExam-Berezanskaya.pdf даны задания, в MathExam-Berezanskaya-solutions.pdf на тех же страницах напечатаны подсказки и решения. Разборы номеров из книги находятся в конце второго файла на с. 24–29. Переход из PDF к уроку на сайте требует подключения к интернету.
 
 Откройте pogorelov-space.html, чтобы перейти от планиметрии к стереометрии по книге А. В. Погорелова 1982 года. В MathExam-Pogorelov-space.pdf собраны примеры, задания и план для отметок. В MathExam-Pogorelov-space-solutions.pdf на тех же страницах находятся подсказки и решения. На с. 24–29 дополнительно разобраны номера книги. Ссылки из PDF на интерактивные уроки требуют интернета.
+
+В практикуме «Объёмы и площади поверхностей» (volumes.html) разобраны 12 упражнений Погорелова из §§ 20–21. Для самостоятельной работы есть 36 задач. Откройте MathExam-Volumes.pdf и MathExam-Volumes-solutions.pdf на одной и той же странице. Ссылки и QR-коды на бумаге ведут на сайт. Без сети используйте ссылки из volumes.html.
 
 В практикуме «Сечения и расстояния» (cuts.html) разберите 12 других упражнений Погорелова по шагам и решите 36 новых задач. Для печати откройте MathExam-Cuts.pdf и MathExam-Cuts-solutions.pdf. Номера листов совпадают. Ссылки и QR-коды в PDF ведут на сайт. Без сети открывайте задания из cuts.html.
 
@@ -187,7 +191,7 @@ def main():
         for name, payload in files.items():
             if archive.read(name) != payload:
                 raise ValueError('Stale ' + name)
-    print('SOVIET_OFFLINE_OK · 18 HTML, 29 PDF, license and instructions')
+    print('SOVIET_OFFLINE_OK · 19 HTML, 31 PDF, license and instructions')
 
 
 if __name__ == '__main__':
