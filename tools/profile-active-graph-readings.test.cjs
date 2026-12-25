@@ -49,7 +49,7 @@ async function visit(browser,width,offline){
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(7500);
-  const base=offline?require('node:url').pathToFileURL(path.resolve('downloads/trainers/ege-profil-start/ege-profil-start.html')).href:
+  const base=offline?require('node:url').pathToFileURL(path.resolve(process.env.PROFILE_GRAPH_FILE||'downloads/trainers/ege-profil-start/ege-profil-start.html')).href:
     'http://localhost/ege-profil/start/';
   if(offline)page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url());});
   else await page.route('**/*',route=>{
@@ -61,8 +61,10 @@ async function visit(browser,width,offline){
   await page.addInitScript(({key,lessons})=>{
     if(window!==window.top)return;
     const params=new URLSearchParams(location.search);
-    if(!params.has('case')||sessionStorage.graphCase===params.get('case'))return;
-    sessionStorage.graphCase=params.get('case');
+    // On file: reload Chromium may replace sessionStorage. Never seed the
+    // fixture over a real saved answer on that same reload.
+    if(!params.has('case')||localStorage.graphFixture===params.get('case'))return;
+    localStorage.graphFixture=params.get('case');
     const [id,i,old]=params.get('case').split('_'),mode=i<3?'plan':'independent';
     const tasks=lessons.find(l=>l.id===id).tasks;
     const seen=Object.fromEntries(tasks.filter(t=>t!==tasks[i]).map(t=>[t.id,1]));
@@ -97,6 +99,10 @@ async function visit(browser,width,offline){
         await page.reload();
         await drawing.waitFor();
         assert.equal(await drawing.locator('circle').count(),target.meta.marked.length);
+        const restored=await page.evaluate(key=>JSON.parse(localStorage[key]).sessions['calc-graph:independent'],storage);
+        assert.equal(restored.started,s.started);
+        assert.equal(restored.wrong,true);
+        assert.equal(restored.draft,String(n));
         assert.equal(await page.locator('#answer').inputValue(),String(n));
         await page.locator('#answer').fill(String(t.answer));
         await page.locator('#submit-answer').press('Enter');
