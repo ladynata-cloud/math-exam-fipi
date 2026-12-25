@@ -20,7 +20,8 @@
   const same = (x,y) => !!(x && y && x[0]*y[1]===x[1]*y[0]);
   const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
   // The citation above each construction can be copied into either search.
-  function cutsQuery(q) {
+  const construction=course=>course==='cuts'||course==='volumes';
+  function constructionQuery(q) {
     return q.replace(/·/g,' ').replace(/\s+/g,' ').trim()
       .replace(/^(?:(?:(?:а\.\s*в\.\s*)?погорелов|геометрия|1982)(?=$|[\s,])[, ]*)+/,'');
   }
@@ -148,7 +149,7 @@
   const one = (selector,root=document) => root.querySelector(selector);
   const all = (selector,root=document) => Array.from(root.querySelectorAll(selector));
   const id = document.body.dataset.course;
-  const companion=id==='mistakes'||id==='bridge'||id==='cuts';
+  const companion=id==='mistakes'||id==='bridge'||construction(id);
   const checkFullEntry=!id || companion || id==='larichev' || id==='larichev-ii' || id==='pogorelov-space' || id==='berezanskaya';
   const prefix = 'mathExam.sovietBooks.v1.';
   const notice = one('#storage');
@@ -268,7 +269,7 @@
 
   // Each lesson has a complete sequence for readers without JavaScript.
   // Change only the selected diagram, leaving exercise state and focus intact.
-  if(id==='cuts'){
+  if(construction(id)){
     all('.cut-example').forEach(section=>{
       const controls=one('.cut-controls',section);
       const buttons=all('button',controls),views=all('.cut-view',section);
@@ -304,7 +305,7 @@
       // A rotation or End may have scrolled the page behind the diagram.
       // Follow native focus restoration only if the opener is now off screen.
       const opener=document.activeElement;
-      if(id==='cuts' && opener?.matches('.cut-view .week-zoom')){
+      if(construction(id) && opener?.matches('.cut-view .week-zoom')){
         const {top,bottom}=opener.getBoundingClientRect();
         if(top<0 || bottom>innerHeight)opener.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
       }
@@ -324,7 +325,7 @@
       if(card.dataset.coauthors)words.push(...normalize(card.dataset.coauthors).split(' '));
       aliases.set(card.dataset.book,words);
     }
-    aliases.set('cuts',aliases.get('pogorelov-space'));
+    for(const key of ['cuts','volumes'])aliases.set(key,aliases.get('pogorelov-space'));
     const namesInPrint=new Set(Array.from(aliases.values()).flat());
     const grade=one('#pick-grade');
     const summary=one('.shelf-results');
@@ -373,12 +374,12 @@
         return !(/^др\.?$/.test(word) && keys[i-1]==='и' && namesInPrint.has(keys[i-2]));
       }).join(' ');
       let total=0;
-      const cutQuery=cutsQuery(q);
+      const cutQuery=constructionQuery(q);
       const filter=!!(q||book||names.length);
       for(const [el,idx] of hits){
         const match=filter && (!book || book===el.dataset.volume) &&
           names.every(word=>aliases.get(el.dataset.volume).includes(word)) &&
-          matchesText(idx,el.dataset.volume==='cuts'?cutQuery:q);
+          matchesText(idx,construction(el.dataset.volume)?cutQuery:q);
         if(match)total++;
         el.hidden=!match || (!expanded && total>6);
       }
@@ -578,7 +579,7 @@
   let active=null, pendingRepeat=null;
   function filter(){
     const value=normalize(search.value),mode=kind.value;
-    const q=id==='cuts'?cutsQuery(value):value;
+    const q=construction(id)?constructionQuery(value):value;
     let found=0;
     links.forEach((link,i)=>{
       const status=mode==='all' ||
