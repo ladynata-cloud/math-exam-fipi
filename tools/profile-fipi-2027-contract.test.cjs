@@ -272,6 +272,56 @@ function restoreAlgebraWording(lessons) {
   assert.equal(edits, 72);
 }
 
+// Restore exactly 34 text fields for №9–10. The full digest immediately
+// before and after this inverse also covers every numeric and structural field.
+function restoreAppliedWording(lessons) {
+  const tasks = new Map(lessons.flatMap(l => l.tasks).map(t => [t.id, t]));
+  let edits = 0;
+  function restore(record, field, previous) {
+    assert.equal(typeof record[field], 'string');
+    assert.notEqual(record[field], previous);
+    record[field] = previous;
+    edits++;
+  }
+  function restoreWhy(task, index, text) {
+    restore(task.steps[index], 'why', text);
+    restore(task, 'explanation', task.steps.map(s => s.why).join(' '));
+  }
+  const motion = lessons.find(l => l.id === 'applied-motion');
+  const work = lessons.find(l => l.id === 'applied-work');
+  restore(motion, 'intro', motion.intro.replace('72 · 6 : 2</b>. Вычисли правую часть, раскрой скобки и перенеси число влево. Получится квадратное уравнение.',
+    '72 · 6 : 2 = 216</b>. Теперь раскрываем скобки и переносим 216 влево: x² + 6x − 216 = 0. Дроби исчезли; осталось знакомое квадратное уравнение.'));
+  restore(work, 'intro', work.intro
+    .replace('Чтобы найти долю работы за час, раздели единицу на время всей работы в часах.', 'Если всю работу делают за 6 часов, за час выполняют 1/6 работы.')
+    .replace('тратит на заказ на 1 ч меньше.', 'заканчивает на 1 ч раньше.')
+    .replace('120 · 4 : 1</b>. Вычисли правую часть, раскрой скобки и перенеси число влево.', '120 · 4 : 1 = 480</b>. После раскрытия скобок получаем x² + 4x − 480 = 0.'));
+  for (const suffix of ['', '-new']) {
+    const get = name => tasks.get('applied-' + name + suffix);
+    const heat = get('formula-heat');
+    restore(heat.diagram.rows[1], 'name', 'Теплоёмкость c');
+    restore(heat.steps[0], 'hint', 'Два первых множителя — теплоёмкость и масса.');
+    restoreWhy(heat, 0, `c · m = ${heat.steps[0].answer}.`);
+    const brake = get('limit-braking');
+    const {speed, distance} = brake.meta;
+    restore(brake.diagram, 'target', 'Время до остановки t, с');
+    restore(brake.steps[0], 'prompt', `Подставляем S = ${distance}: ${speed}t − 1t² = ${distance}. Делим на 1 и переносим всё влево: t² − ${speed}t + ${distance} = 0. Вычисли дискриминант: ${speed}² − 4 · ${distance}.`);
+    restore(brake.steps[2], 'hint', `Второй корень равен ${speed - brake.answer}. Автомобиль остановится через ${speed / 2} с, поэтому второй корень не подходит.`);
+    const joint = get('work-joint'), missing = get('work-missing');
+    restore(joint.steps[0], 'prompt', `Какую долю бассейна заполняет первый насос за час? Запиши 1/${joint.meta.first}.`);
+    restore(joint.steps[0], 'hint', 'Весь бассейн принимаем за 1.');
+    restore(joint.steps[1], 'prompt', `Какую долю бассейна заполняет второй насос за час? Запиши 1/${joint.meta.second}.`);
+    restore(missing.steps[0], 'prompt', `Какую долю резервуара трубы наполняют вместе за час? Запиши 1/${missing.meta.joint}.`);
+    restore(missing.steps[0], 'hint', 'Весь резервуар — одна работа.');
+    const production = get('work-production');
+    const {amount, difference, gap} = production.meta;
+    restore(production, 'prompt', `Два мастера по отдельности выполняют заказ из ${amount} деталей. Первый делает на ${difference} детали в час больше и заканчивает на ${gap} ч раньше второго. Производительность постоянна. Сколько деталей в час делает второй мастер?`);
+    const mix = get('mixture-mix');
+    restoreWhy(mix, 4, `Нужно ${mix.answer} кг ${mix.meta.low}%-го раствора.`);
+  }
+  restoreWhy(tasks.get('applied-mixture-two-new'), 5, 'Взяли 24 кг 20%-го раствора.');
+  assert.equal(edits, 34);
+}
+
 // Preserve the exact pre-guidance banks from #1094. The new seals include all
 // fields and all extra conditions. Restore the earlier vectors before undoing literal copy changes.
 function beforeCourseGuidance() {
@@ -279,6 +329,8 @@ function beforeCourseGuidance() {
   // Check every field of the new edition before restoring the old wording and drawings.
   assert.equal(digest(banks[1]), '47fa4c49b516a4309e286fd01618fecfe0830d42b93bc4e9dbe02bd32117c500');
   restorePlaneEdition(banks[1]);
+  assert.equal(digest(banks[0]), 'b66e1b447c5d0fbe37eca8965b2bc93adb64231d8f352c8f2cc8423aff839c10');
+  restoreAppliedWording(banks[0]);
   // Seal the combined №3 + №7 bank before rolling back either set of edits.
   assert.equal(digest(banks[0]), 'fffbe07f64401575e6ec4f01ab98160620c2c80b83d65a12133bb151bc05bb5c');
   restoreAlgebraWording(banks[0]);

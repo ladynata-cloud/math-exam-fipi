@@ -493,6 +493,7 @@
         const d=m.speed**2-4*m.distance,r=Math.sqrt(d);
         return diagnose([d,r,(m.speed-r)/2],
           [1,d,'Это дискриминант. Извлеките из него квадратный корень.'],
+          [-1,m.speed/m.acceleration,'Это время до полной остановки. Подставьте заданный путь в формулу и выберите корень, который меньше времени остановки.'],
           [-1,(m.speed+r)/2,'Больший корень соответствует времени после остановки. Проверьте меньший корень.']);
       }
       case 'decay':{
@@ -503,7 +504,9 @@
       case 'voltage-limit':{
         if(!inLesson('applied-formula-limit',/^applied-limit-voltage(-new)?$/)||!numbers(m,['resistance','limit']))return null;
         const sq=m.resistance*m.limit;
-        return final([sq,Math.sqrt(sq)],sq,'Это верхняя граница квадрата напряжения. Для самого напряжения извлеките неотрицательный корень.');
+        return diagnose([sq,Math.sqrt(sq)],
+          [-1,sq,'Это верхняя граница квадрата напряжения. Для самого напряжения извлеките неотрицательный корень.'],
+          [-1,-Math.sqrt(sq),'Квадрат подходит, но напряжение по условию неотрицательно. Выберите допустимый корень.']);
       }
       case 'motion':
       case 'production':{
@@ -514,8 +517,12 @@
         const value=(travel?m.distance:m.amount)*m.difference/m.gap,d=m.difference**2+4*value,r=Math.sqrt(d),slow=(r-m.difference)/2,fast=slow+m.difference;
         const steps=[value,d,r,slow],askFast=travel&&m.askFast;
         if(askFast)steps.push(fast);
+        const negative=travel?'Скорость велосипедиста положительна. Возьмите другой корень и проверьте, чья скорость нужна.':
+          'Производительность мастера положительна. Возьмите другой корень и проверьте, сколько времени займёт заказ.';
         return diagnose(steps,
           [2,d,'Это дискриминант. Найдите его арифметический квадратный корень.'],
+          ...(askFast?[[3,-fast,negative]]:[]),
+          [-1,-fast,negative],
           [-1,askFast?slow:fast,!travel?'Это производительность первого мастера. Вычтите разницу в числе деталей за час.':
             askFast?'Это скорость более медленного велосипедиста. Прибавьте разницу скоростей.':'Это скорость более быстрого велосипедиста. Вычтите разницу скоростей.']);
       }
@@ -533,8 +540,10 @@
         if(!inLesson('applied-work',/^applied-work-missing(-new)?$/)||!numbers(m,['first','joint'])||m.first<=m.joint||m.joint<=0)return null;
         const rate=1/m.joint,second=rate-1/m.first;
         return diagnose([rate,second,1/second],
+          [0,m.joint,'Это время работы обеих труб. Разделите единицу на число часов, чтобы найти долю резервуара за час.'],
           [1,rate+1/m.first,'Из общей производительности вычтите производительность первой трубы.'],
-          [-1,second,'Это часть бассейна, заполняемая второй трубой за час. Разделите единицу на эту долю.']);
+          [-1,m.first-m.joint,'Вычитать нужно доли резервуара за час. Из совместной производительности вычтите производительность первой трубы.'],
+          [-1,second,'Это часть резервуара, заполняемая второй трубой за час. Разделите единицу на эту долю.']);
       }
       case 'dilution':{
         if(!inLesson('applied-mixture',/^applied-mixture-water(-new)?$/)||!numbers(m,['mass','initial','target'])||m.target<=0)return null;
@@ -629,6 +638,8 @@
         return diagnose([added,total,initial,salt,right,right/(m.high-m.low)],
           [2,total,'Это масса после добавки. Вычтите массу добавленной воды.'],
           [-1,initial,'Это масса обоих исходных растворов вместе. Выразите массу второго через массу первого.'],
+          [-1,initial-right/(m.high-m.low),'Это масса более крепкого раствора. Вычтите её из общей массы двух исходных растворов.'],
+          [-1,salt,'Это масса соли в исходной смеси. Запишите, сколько соли в каждом из двух растворов, и сложите эти количества.'],
           [-1,right,'Осталось разделить правую часть уравнения на разницу концентраций в процентных пунктах.']);
       }
       case 'exponential-value':
