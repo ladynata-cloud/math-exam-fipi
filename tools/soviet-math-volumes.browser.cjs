@@ -184,6 +184,16 @@ async function run(browser,width){
         const file='MathExam-Volumes'+tail+'.pdf#page='+(i+1);
         assert(links.includes(new URL((offline?'':'/downloads/soviet-math/')+file,catalog).href),id+' '+file);
       }
+      if(id==='corner'){
+        // The scan on p. 267 uses italic b. The answer on p. 284 is b³/6.
+        assert.match(await panel.innerText(),/рёбер равна b/);
+        const views=panel.locator('.cut-view');
+        for(const view of await views.all()){
+          const labels=await view.locator('svg text').allTextContents();
+          assert.equal(labels.filter(label=>label==='b').length,3);
+        }
+        assert.match(await views.last().locator('p').textContent(),/V = .*b³\/6/);
+      }
       await drawings(p,panel,card);
       assert.equal(await panel.locator('.task').count(),3);
       for(const [j,t] of card.tasks.entries()){
