@@ -126,12 +126,17 @@
         s.caption = 'Вершина и точка A заданы в условии. Пунктир можно включить, чтобы увидеть ось симметрии.';
         s.helperLabel = 'Показать ось симметрии'; s.helperText = 'Ось симметрии проходит через вершину. Одинаковое расстояние от неё даёт одинаковые значения y.';
         break;
-      case 'hyperbola-value':
-        range([m.h, m.px, m.target]); given(m.px, m.py, 'A'); s.target = m.target; s.breaks = [m.h];
+      case 'hyperbola-value': {
+        const xs = [m.h, m.px, m.target];
+        // The two points are on the same side of the asymptote. Show the
+        // opposite branch too, without moving any previously saved diagram.
+        if (task.conditionVersion === 2 && /^fn-hyperbola-[23]$/.test(task.id)) xs.push(2*m.h - m.target);
+        range(xs); given(m.px, m.py, 'A'); s.target = m.target; s.breaks = [m.h];
         s.minY = Math.min(0, m.b - 8, m.py - 2); s.maxY = Math.max(0, m.b + 8, m.py + 2); s.asymptotes = { x: m.h, y: m.b };
         s.caption = 'Две ветви не соединяются. Вертикальный пунктир: знаменатель равен нулю. На этой прямой точек графика нет.';
         s.helperLabel = 'Выделить асимптоты'; s.helperText = 'Вертикальная асимптота x = ' + fmt(m.h) + '; горизонтальная y = ' + fmt(m.b) + '.';
         break;
+      }
       case 'exponential-value':
         range([m.px, m.target]); given(m.px, m.py, 'A'); s.target = m.target;
         s.minY = Math.min(0, m.shift - 2); s.maxY = Math.max(m.py, fn(m.target), m.shift) + 3;
@@ -295,9 +300,10 @@
         svg += text(x - slope * dy, y - dy + 6, name, 'text-anchor="middle" style="font-size:18px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
         continue;
       }
-      if (task.meta.kind === 'logarithm-value' && task.conditionVersion === 2) {
+      if (task.conditionVersion === 2 && ['line-value','logarithm-value'].includes(task.meta.kind)) {
         const left = x > W - 100;
-        svg += text(x + (left ? -9 : 9), y + (left ? -10 : 21), name, 'text-anchor="' + (left ? 'end' : 'start') + '" style="font-size:17px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
+        const labelX = left ? x - 9 : Math.max(x + 9, zeroX + 8);
+        svg += text(labelX, y + (left ? -10 : 21), name, 'text-anchor="' + (left ? 'end' : 'start') + '" style="font-size:17px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
         continue;
       }
       if (task.meta.kind === 'hyperbola-value' && task.conditionVersion === 2) {
@@ -380,6 +386,7 @@
       const model = (container, current, context) => {
         const updated = current?.id === task.id && (root.ProfileSlopePractice?.includes(current) ||
           (context?.individualPractice && (root.ProfileHyperbolaPractice?.includes(current) ||
+            root.ProfileLinePractice?.includes(current) ||
             root.ProfileLogarithmPractice?.includes(current) ||
             root.ProfileParabolaPractice?.includes(current))));
         return render(container, updated ? current : task, context);
