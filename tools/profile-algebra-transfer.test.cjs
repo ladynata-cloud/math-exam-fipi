@@ -75,6 +75,10 @@ test('lLog uses the full argument for the strict domain and checks both legal an
     assert.deepEqual(roots,[q.answer]);
     const [bound,choice,value] = values(q);
     assert.equal(arg(bound),0);
+    // A positive solution alone cannot disprove the proposed domain x > 0.
+    assert.match(q.methods[1][0], /ОДЗ.*x > 0/u);
+    assert.match(q.methods[1][1], /x = −1/u);
+    assert.ok(arg(-1)>0 && q.answer!==-1 && !values(q).includes(-1));
     const options = plain(q.steps[1][0]).match(/-?\d+/g).map(Number);
     assert.equal(options.length,2);
     assert.deepEqual(options.filter(x=>arg(x)>0),[choice]);
