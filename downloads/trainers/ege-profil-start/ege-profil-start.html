@@ -5537,7 +5537,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         'Это полное давление в паскалях. Переведи его в килопаскали по соотношению из условия.');
       case 'aBrake': return item([39/16,84/20,154/36][i],
         'Такое время получилось бы при постоянной начальной скорости. Для торможения приравняй к данному расстоянию всю формулу пути, включая член с t².',
-        'Это время до полной остановки. Оставь только те корни уравнения пути, которые лежат от нуля до этого времени.',
+        'Это время до остановки. Приравняй формулу пути к заданному расстоянию. Приведи уравнение к виду t² + bt + c = 0 и найди дискриминант b² − 4c.',
         'Это дискриминант приведённого уравнения. Извлеки из него квадратный корень, прежде чем подставлять в формулу корней.',
         'Это корень из дискриминанта. Вычисли оба значения t и сравни их со временем остановки.');
       case 'aDecay': return item(-task.answer,
@@ -5549,8 +5549,8 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         'Получена верхняя граница квадрата напряжения. Извлеки квадратный корень, учитывая, какие U разрешены.');
       case 'aMotion': return item([20,2,10][i],
         'Это разность скоростей. Обозначь меньшую скорость через x и запиши время в пути для каждого как расстояние, делённое на скорость.',
-        'Разница во времени уже выражена в часах. Вычти время быстрого из времени медленного на том же пути.',
-        'Получено произведение скоростей. Представь большую скорость как меньшую плюс разность и реши квадратное уравнение.',
+        'Это разница во времени в часах. Чтобы найти произведение скоростей, умножь длину пути на разность скоростей и раздели результат на эту разницу во времени.',
+        'Это произведение скоростей. Умножь его на четыре и прибавь квадрат разности скоростей. Получишь дискриминант. Извлеки из него квадратный корень.',
         'Это корень из дискриминанта. Найди положительную меньшую скорость. Проверь, какую из двух скоростей требуется указать.');
       case 'aJoint': return item(task.mistake[0]/2,
         'Это среднее двух времён. При одновременной работе складываются доли, выполненные за одну единицу времени. Сравни результат с меньшим временем.',
@@ -5558,7 +5558,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         'Получена совместная производительность. Раздели единицу работы на эту долю, чтобы найти всё время.');
       case 'aProduction': return item([3,12,8][i],
         'Такова разница выработок. Запиши время каждого как объём его заказа, делённый на его выработку, и сравни времена.',
-        'Это произведение двух выработок. Раскрой скобки в выражении через x, чтобы получить квадратное уравнение.',
+        'Это произведение выработок. Умножь его на четыре и прибавь квадрат разности выработок. Из полученного дискриминанта извлеки квадратный корень.',
         'Это корень из дискриминанта. Примени формулу корней и проверь положительное значение как выработку второго.');
       case 'aMissing': return item([12,20,20][i],
         'Похоже на сумму времён. Вычти из совместной производительности долю работы, которую выполняет первый исполнитель за единицу времени.',
@@ -5829,7 +5829,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
           ? `Это и номер точки ${extra}, и сдвиг AB по горизонтали. Удвой оба сдвига AB и проверь, куда от C надо идти по вертикали.`
           : `Это сдвиг ${from + to} по горизонтали. ` + (Math.abs(k) > 1
             ? 'Умножь оба сдвига на коэффициент из условия и отложи их от C. Учитывай знак множителя.'
-            : k === 0 ? 'Умножь этот сдвиг и вертикальный сдвиг на нуль. Какое расстояние нужно пройти от новой начальной точки?'
+            : k === 0 ? 'Умножь оба сдвига на нуль. Определи, где окажется конец стрелки, и введи номер варианта с этой точкой.'
               : `${instruction} Начинай в точке ${base}.`),
         {
           numericTrap: scaledShift ? movement[0] : undefined,
@@ -6474,8 +6474,8 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       recovery:{
         trap:[(a+b)/100,`Это сумма ${r} и ${s}. У этих случаев разные шансы. Умножь ${r} на ${u}, а ${s} на вероятность того, что ${other}.`],
         resume:[
-          `Это вероятность того, что ${other}. Умножь её на ${s}, чтобы получить вероятность того, что ${second}. Затем учти другой случай.`,
-          `Это вероятность того, что ${first}. Учти также случай, когда ${other}. Умножь вероятность этого случая на ${s} и добавь к найденной доле.`,
+          `Это вероятность того, что ${other}. Сейчас найди вероятность того, что ${first}. Для первого случая умножь ${u} на ${r}.`,
+          `Это вероятность того, что ${first}. Теперь найди вероятность того, что ${second}. Для второго случая умножь ${v} на ${s}.`,
           `Это вероятность того, что ${second}. Осталось добавить вероятность того, что ${first}. Для неё перемножь ${u} и ${r}.`
         ]
       },
@@ -6860,7 +6860,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         'Получена абсцисса вершины. Подставь её вместо x в исходную функцию и найди ординату.');
       case 'eEnds': return item([-1,13,7][i],
         'Это значение при x = 0. Отметь вершину и оба конца отрезка. Где расстояние до оси симметрии наибольшее?',
-        'Это абсцисса вершины. По направлению ветвей проверь, почему для нужного экстремального значения надо сравнить концы отрезка.',
+        'Это абсцисса вершины. Сравни расстояния от неё до обоих концов отрезка по оси x. Введи координату дальнего конца.',
         'Это абсцисса более далёкого конца. Вычисли в нём значение функции, учитывая скобки при возведении в квадрат.');
       case 'eOutside': return item([43,-47,91][i],
         'Это значение на дальнем от вершины конце. Сравни его со значением на другом конце и ещё раз прочитай, какое из них нужно.',
@@ -6869,7 +6869,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       case 'eCubic': return item(-b,
         'Это отрицательный нуль производной. Сравни его с левой границей отрезка и проверь второй корень.',
         'Найден квадрат абсциссы. Выбери из двух корней уравнения тот, который принадлежит отрезку.',
-        'Это допустимый нуль производной. Сравни значения самой функции в нём и на двух концах отрезка.',
+        'Это нуль производной внутри отрезка. Возьми координату левого конца и подставь её в саму функцию. Вычисли полученное значение.',
         'Это значение на левом конце. Вычисли ещё значения на правом конце и в точке нулевой производной, затем сравни.');
       case 'eLog': return item(b-a,
         'Проверь знак сдвига. Чтобы из x минус постоянная получить x, прибавь эту постоянную к обеим частям. Проверь область определения.',
@@ -6881,7 +6881,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         'Это постоянная в скобке производной. Экспонента положительна, поэтому приравняй к нулю саму скобку и проверь смену знака.');
       case 'eTrig': return item([5,4,2][i],
         'Это значение функции при нулевом синусе. Сравни его со значениями на концах отрезка и во всех внутренних точках, где косинус равен нулю.',
-        'Это коэффициент при косинусе в производной. С учётом его знака определи, какое значение синуса нужно искать на заданном отрезке.',
+        `Это коэффициент при косинусе в производной. На единичной окружности выдели дугу для заданного отрезка. Найди ординату самой ${i === 1 ? 'нижней' : 'верхней'} точки этой дуги.`,
         'Это значение самого синуса на отрезке. Подставь его в исходное выражение, сохрани знак множителя и прибавь постоянную.');
     }
   }
@@ -7327,7 +7327,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       }
       case 'dInterval': return item(task.answer+2,
         'Проверь, не вошли ли в подсчёт оба конца отрезка. Внутри отрезка отмечай только переходы графика производной через ось.',
-        'Таково число нулей производной. У каждого сравни знаки слева и справа. Одного касания оси недостаточно.',
+        'Это число нулей производной. У каждого нуля сравни знаки производной слева и справа. Введи абсциссу того нуля, у которого знаки одинаковы.',
         'Это абсцисса касания без смены знака. Исключи её и посчитай оставшиеся нули со сменой знака.');
       case 'dLocal': return item(0,
         'В точке экстремума на этом рисунке нулю равна ордината графика производной. Найди абсциссу, проверив направление смены знака.',
@@ -8466,8 +8466,8 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         ? 'Так получается, если учесть два круглых основания. Проверь, есть ли второй круг у вершины конуса.'
         : 'Так получается, если добавить к боковой части один круг. Проверь, сколько одинаковых кругов ограничивают цилиндр сверху и снизу.',
         sideHint, cone
-          ? 'Это площадь боковой поверхности без π. Добавь к ней площадь единственного круглого основания, тоже без π.'
-          : 'Это боковая площадь без π. Для полной поверхности добавь площади двух круглых оснований, тоже без π.',
+          ? 'Это боковая площадь без π. Сейчас найди только площадь основания без π. Возведи радиус в квадрат.'
+          : 'Это боковая площадь без π. Нужна площадь двух оснований без π. Возведи радиус в квадрат и удвой результат.',
         cone
           ? `Это площадь основания без π. Для всей поверхности добавь произведение радиуса и образующей ${side} см.`
           : `Это сумма площадей двух оснований без π. Осталось добавить площадь боковой полосы без π. Умножь диаметр на высоту ${side} см.`)
@@ -8628,7 +8628,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       ['Чему равен общий объём, делённый на π?', 'Оба результата уже получены без множителя π. Сложи их.', cylinder + cone, `V / π = ${cylinder} + ${cone} = ${cylinder + cone} см³.`]
     ], 'Общий круг основания имеет нулевой объём. Складываем объёмы двух тел.',
     recovery(r ** 2 * (h + k) / 3, `Так получается, если поделить на три объём всего цилиндра суммарной высоты. Этот коэффициент нужен только верхней части высотой ${k} см.`,
-      `Это объём цилиндра без π. Добавь объём конуса без π — треть произведения квадрата того же радиуса на высоту ${k} см.`,
+      `Это объём цилиндра без π. Найди пока только объём конуса без π. Умножь квадрат радиуса на высоту ${k} см и раздели на три.`,
       `Это объём конуса без π. Добавь объём цилиндра без π — произведение квадрата радиуса на высоту ${h} см.`));
   };
 
@@ -9590,7 +9590,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       } : {
         trap:[a*cosine,`Это проекция вектора a на направление b. На какую длину ещё нужно умножить проекцию, чтобы получить скалярное произведение?`],
         resume:[
-          `Это произведение длин. Осталось учесть угол. Найди косинус ${constant}° и домножь на него это число.`,
+          `Это произведение длин. Введи пока только косинус ${constant}°. ${constant === 120 ? 'Представь угол как 180° − 60° и учти знак косинуса во второй четверти.' : 'Раздели равносторонний треугольник высотой пополам. Найди отношение прилежащего катета к гипотенузе.'}`,
           `Это косинус угла. Чтобы найти скалярное произведение, умножь его на обе длины ${a} и ${b}.`
         ]
       },
@@ -10068,7 +10068,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
     }[key];
     return related && new URL(related,location.origin+'/ege-profil/').href;
   }
-  function run(dialog, {ids, key, fill, last, change, fromHub}) {
+  function run(dialog, {ids, key, fill, last, change, fromHub, guardSwitch, resumeFailed}) {
     const bar = tag('header');
     const select = tag('select');
     select.setAttribute('aria-label','Навык');
@@ -10126,6 +10126,11 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         s.help = true;
       choices = order();
       save();
+      if (resumeFailed) {
+        resumeFailed = false;
+        if (!local && !conflict)
+          notice.textContent = 'Не удалось открыть начатую тему. Запись оставлена без изменений. Открыт обычный пример этого номера.';
+      }
       render('title');
     }
     function save() {
@@ -10142,7 +10147,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
           }
           saved = JSON.stringify(s);
           localStorage.setItem(storage+key,saved);
-          localStorage.setItem(last,key);
+          if (!resumeFailed) localStorage.setItem(last,key);
         } catch { warn(); }
       }
       memory.set(key,JSON.parse(JSON.stringify(s)));
@@ -10150,7 +10155,16 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
     }
     select.onchange = async () => {
       const next = select.value;
+      const restore = guardSwitch && notice.querySelector('button');
+      if (restore) restore.disabled = true;
       select.disabled = true;
+      // The menu already names the next skill, but this form still saves
+      // against the old one until the new bank has arrived.
+      if (guardSwitch) {
+        body.inert = true;
+        body.setAttribute('aria-busy','true');
+        if (!conflict) notice.textContent = 'Загружаем задание…';
+      }
       try {
         await change(next);
         if (!dialog.isConnected) return;
@@ -10158,8 +10172,16 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         start();
       } catch {
         select.value = key;
-        notice.textContent = 'Не удалось открыть выбранную тему. Попробуй ещё раз.';
-      } finally { select.disabled = false; }
+        if (!guardSwitch || !conflict)
+          notice.textContent = 'Не удалось открыть выбранную тему. Попробуй ещё раз.';
+      } finally {
+        select.disabled = false;
+        if (restore) restore.disabled = false;
+        if (guardSwitch) {
+          body.removeAttribute('aria-busy');
+          body.inert = conflict;
+        }
+      }
     };
     function advance(stage, target) {
       s.stage = stage;
@@ -10356,7 +10378,14 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
     start();
   }
   if (typeof module !== 'undefined') module.exports = {read,matches,feedback};
-  else root.ProfilePractice = {prepare};
+  else root.ProfilePractice = {prepare, canResume(key) {
+    // The full check needs the loaded bank. Never replace an unfamiliar
+    // draft with a fresh state merely by opening a number.
+    try {
+      const state = JSON.parse(localStorage.getItem(storage+key));
+      return valid(state, root.ProfileRehearsals[key]) && !state.result;
+    } catch { return false; }
+  }};
 })(globalThis);
 
 </script>
@@ -10713,7 +10742,25 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
   };
   const bankFor = key => Object.keys(banks).find(name => banks[name].split(' ').includes(key));
   const last = 'mathexam.profile.rehearsal.last';
+  function firstNumber(ids) {
+    return first && /^(?:[1-9]|1[0-2])$/.test(ids[0]) &&
+      location.hash.replace(/^#\/?/,'') === 'fipi/'+root.ProfileExamMap?.YEAR+'/'+ids[0];
+  }
   function preferred(ids) {
+    // Only the generic first-part number button may reopen unfinished work.
+    // Lesson, feedback and explicit skill links keep their own targets.
+    if (firstNumber(ids)) {
+      try {
+        const saved = localStorage.getItem(last);
+        if (ids.includes(saved) && bankFor(saved)?.endsWith('-transfer')) {
+          const s = JSON.parse(localStorage.getItem('mathexam.profile.rehearsal.v1.'+saved));
+          if (s?.result === '' && Number.isSafeInteger(s.round) && s.round >= 0 &&
+              typeof s.draft === 'string' && s.draft.length <= 60 &&
+              ((s.stage === 'try' && (s.draft.trim() || s.mistake === true || s.round > 0)) ||
+               (s.help === true && (s.stage === 'steps' || s.stage === 'method')))) return saved;
+        }
+      } catch {} // No writable storage or an unreadable draft. Keep the usual entry.
+    }
     if (main) {
       if (ids.includes(params.get('practice'))) return params.get('practice');
       try {
@@ -10756,7 +10803,9 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
     host.append(el, note);
     el.addEventListener('click', async () => {
       if (el.getAttribute('aria-busy') === 'true') return;
-      const key = book || select?.value || preferred(selection());
+      const candidates = selection();
+      let key = book || select?.value || preferred(candidates);
+      let resumeFailed = false;
       const target = location.href;
       const label = el.textContent;
       el.setAttribute('aria-busy','true');
@@ -10764,7 +10813,13 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       note.textContent = '';
       let open;
       try {
-        await Promise.all([load('practice'), load(bankFor(key))]);
+        await Promise.all([load('practice'), load(bankFor(key)).catch(error => {
+          // A failed automatic resume must leave the number itself available.
+          if (book || select || !firstNumber(candidates) || key === candidates[0]) throw error;
+          key = candidates[0];
+          resumeFailed = true;
+          return load(bankFor(key));
+        })]);
         if (!el.isConnected || target !== location.href) return;
         open = await root.ProfilePractice.prepare(base, el);
         if (!el.isConnected || target !== location.href) return;
@@ -10772,7 +10827,15 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         if (!el.isConnected || target !== location.href) return;
         if (trainer) document.dispatchEvent(new CustomEvent('profile-course-help-requested',
           {detail:{path:location.pathname,lessonId:key}}));
-        open({ids:selection(), key, fill, last, fromHub:main,
+        const available = selection();
+        if (!book && !select && firstNumber(available) && key !== available[0] &&
+            (preferred(available) !== key || !root.ProfilePractice.canResume?.(key))) {
+          key = available[0];
+          resumeFailed = true;
+          await load(bankFor(key));
+          if (!el.isConnected || target !== location.href) return;
+        }
+        open({ids:available, key, fill, last, fromHub:main, guardSwitch:firstNumber(available), resumeFailed,
           change: async next => {
             await load(bankFor(next));
             if (select) select.value = next;

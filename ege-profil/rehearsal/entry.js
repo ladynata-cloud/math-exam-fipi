@@ -350,7 +350,25 @@
   };
   const bankFor = key => Object.keys(banks).find(name => banks[name].split(' ').includes(key));
   const last = 'mathexam.profile.rehearsal.last';
+  function firstNumber(ids) {
+    return first && /^(?:[1-9]|1[0-2])$/.test(ids[0]) &&
+      location.hash.replace(/^#\/?/,'') === 'fipi/'+root.ProfileExamMap?.YEAR+'/'+ids[0];
+  }
   function preferred(ids) {
+    // Only the generic first-part number button may reopen unfinished work.
+    // Lesson, feedback and explicit skill links keep their own targets.
+    if (firstNumber(ids)) {
+      try {
+        const saved = localStorage.getItem(last);
+        if (ids.includes(saved) && bankFor(saved)?.endsWith('-transfer')) {
+          const s = JSON.parse(localStorage.getItem('mathexam.profile.rehearsal.v1.'+saved));
+          if (s?.result === '' && Number.isSafeInteger(s.round) && s.round >= 0 &&
+              typeof s.draft === 'string' && s.draft.length <= 60 &&
+              ((s.stage === 'try' && (s.draft.trim() || s.mistake === true || s.round > 0)) ||
+               (s.help === true && (s.stage === 'steps' || s.stage === 'method')))) return saved;
+        }
+      } catch {} // No writable storage or an unreadable draft. Keep the usual entry.
+    }
     if (main) {
       if (ids.includes(params.get('practice'))) return params.get('practice');
       try {
@@ -393,7 +411,9 @@
     host.append(el, note);
     el.addEventListener('click', async () => {
       if (el.getAttribute('aria-busy') === 'true') return;
-      const key = book || select?.value || preferred(selection());
+      const candidates = selection();
+      let key = book || select?.value || preferred(candidates);
+      let resumeFailed = false;
       const target = location.href;
       const label = el.textContent;
       el.setAttribute('aria-busy','true');
@@ -401,7 +421,13 @@
       note.textContent = '';
       let open;
       try {
-        await Promise.all([load('practice'), load(bankFor(key))]);
+        await Promise.all([load('practice'), load(bankFor(key)).catch(error => {
+          // A failed automatic resume must leave the number itself available.
+          if (book || select || !firstNumber(candidates) || key === candidates[0]) throw error;
+          key = candidates[0];
+          resumeFailed = true;
+          return load(bankFor(key));
+        })]);
         if (!el.isConnected || target !== location.href) return;
         open = await root.ProfilePractice.prepare(base, el);
         if (!el.isConnected || target !== location.href) return;
@@ -409,7 +435,15 @@
         if (!el.isConnected || target !== location.href) return;
         if (trainer) document.dispatchEvent(new CustomEvent('profile-course-help-requested',
           {detail:{path:location.pathname,lessonId:key}}));
-        open({ids:selection(), key, fill, last, fromHub:main,
+        const available = selection();
+        if (!book && !select && firstNumber(available) && key !== available[0] &&
+            (preferred(available) !== key || !root.ProfilePractice.canResume?.(key))) {
+          key = available[0];
+          resumeFailed = true;
+          await load(bankFor(key));
+          if (!el.isConnected || target !== location.href) return;
+        }
+        open({ids:available, key, fill, last, fromHub:main, guardSwitch:firstNumber(available), resumeFailed,
           change: async next => {
             await load(bankFor(next));
             if (select) select.value = next;
