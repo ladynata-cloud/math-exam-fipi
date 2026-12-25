@@ -267,6 +267,14 @@
     graphReading(5, .18, 1, [-2,-1.5,-1,-.5,0,.5,1,1.5,2]),
     graphReading(6, -.15, 1.5, [-2,-1,-.5,.5,1,1.5,2])
   ].map(task=>({...task, conditionVersion:2}));
+  // Keep the original questions in ProfileLessons. In the last two personal
+  // examples neither division by ±1 nor linear interpolation works. All four
+  // step values stay unchanged, including the final ordinate.
+  root.ProfileHyperbolaPractice = [
+    ...lessons.find(l=>l.id==='fn-hyperbola').tasks.slice(0,4),
+    {...hyperbola(5, 2, -5, 5, -3, 0), conditionVersion:2},
+    {...hyperbola(6, -1, 3, 1, -1, -5), conditionVersion:2}
+  ];
   root.ProfileLessons = (root.ProfileLessons || []).concat(lessons);
   if (typeof module !== 'undefined' && module.exports) module.exports = lessons;
 })(globalThis);

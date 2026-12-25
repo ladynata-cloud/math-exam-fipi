@@ -208,6 +208,29 @@ async function simulate(browser,width) {
     }
     await close();
   }
+  // fShift was stored without separateHeights even after dSlope adopted it.
+  // The pending answer belongs to the old graph until the next round starts.
+  const oldHyperbola={round:1,draft:'',work:'-6',step:1,stage:'steps',mistake:false,
+    wrong:false,hint:true,picked:[],help:true,result:'',attempt:''};
+  await page.evaluate(([k,s])=>localStorage.setItem(k,JSON.stringify(s)),[prefix+'fShift',oldHyperbola]);
+  await page.reload();
+  await open(11,'fShift');
+  assert.equal(await d.locator('.prompt').textContent(),bank.fShift(1,true).prompt);
+  assert.equal(await input.inputValue(),'-6');
+  await input.press('Enter');
+  await send('8');
+  assert.equal((await read('fShift')).result,'help');
+  await again();
+  assert.equal(await d.locator('.prompt').textContent(),bank.fShift(2).prompt);
+  await send('39'); // k multiplied by the new denominator, then shifted.
+  assert.equal((await read('fShift')).result,'');
+  await page.reload();
+  await open(11,'fShift');
+  assert.equal(await d.locator('.prompt').textContent(),bank.fShift(2).prompt);
+  assert.equal(await input.inputValue(),'39');
+  await send('7');
+  assert.equal((await read('fShift')).result,'help');
+  await close();
   assert.deepEqual(errors,[]);
   await page.close();
 }

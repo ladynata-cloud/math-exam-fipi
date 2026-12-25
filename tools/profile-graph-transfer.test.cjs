@@ -85,8 +85,9 @@ test('dSlope counts only descending tangents and agrees with slopes sampled on t
   }
 });
 
-test('fShift reconstructs the coefficient from A and verifies both branches and both asymptotes',()=>{
-  for (const q of variants('fShift')) {
+test('fShift reconstructs both editions from A and verifies both branches, axes and asymptotes',()=>{
+  for (const original of [false,true]) for (let i=0;i<3;i++) {
+    const q=bank.fShift(i,original);
     const [dx,b,xa,ya,t] = numbers(q.prompt);
     const k = (xa+dx)*(ya-b);
     assert.ok(k && dx && b && t+dx);
@@ -94,6 +95,12 @@ test('fShift reconstructs the coefficient from A and verifies both branches and 
     const {lines,points,segments} = drawing(q.figure);
     assert.deepEqual(points,[[xa,ya]]);
     assert.equal(lines.length,2);
+    assert.ok(lines.every(part=>part.length>=25),'each branch should have a visible arc');
+    assert.ok(lines.flat().some(([x,y])=>x===xa && Math.abs(y-ya)<.0001));
+    assert.match(q.figure,/<line x1="31" y1="130" x2="306" y2="130" stroke="#193d54"/);
+    assert.match(q.figure,/<line x1="166" y1="220" x2="166" y2="32" stroke="#193d54"/);
+    const [,u,v]=q.figure.match(/<text x="([\d.]+)" y="([\d.]+)"[^>]*>A<\/text>/);
+    assert.ok(+u>35 && +u<298 && +v>=50 && +v<=219,'point label inside grid');
     assert.ok(lines[0].every(([x])=>x < -dx) && lines[1].every(([x])=>x > -dx));
     for (const [x,y] of lines.flat()) near(y,f(x));
     assert.deepEqual(segments,[
@@ -103,6 +110,35 @@ test('fShift reconstructs the coefficient from A and verifies both branches and 
     assert.ok(Math.abs(f(t))>5,'target needs calculation beyond visible frame');
     assert.deepEqual(steps(q),[xa+dx,k,f(t)]);
     assert.equal(q.mistake[0],f(t)-b);
+    assert.equal(q.recovery.trap[0],ya*(xa+dx)/(t+dx)+b);
+    assert.equal(q.answer,[-9,8,7][i]);
+    if(original){
+      assert.deepEqual(numbers(q.prompt),[[-1,-1,3,3,0],[1,2,1,-1,-2],[2,1,1,3,-1]][i]);
+      assert.deepEqual(steps(q),[[2,8,-9],[2,-6,8],[3,6,7]][i]);
+      assert.equal(q.recovery.trap[0],[-7,4,10][i]);
+    }
+  }
+});
+
+test('№11 · неверные линейные подстановки не проходят ни на шаге, ни в ответе',()=>{
+  for (const q of variants('fShift')) {
+    const [dx,b,x,y,t]=numbers(q.prompt);
+    const a=x+dx, z=t+dx, k=(y-b)*a;
+    assert.ok(Math.abs(a)>1 && Math.abs(z)>1 && Math.abs(a)!==Math.abs(z));
+    assert.equal(new Set([...steps(q),z,q.mistake[0],q.recovery.trap[0]]).size,6);
+    for (const wrongK of [(y-b)/a,x*y,y*a]) {
+      assert.ok(practice.feedback(q,String(wrongK),1));
+      assert.ok(practice.feedback(q,String(wrongK/z+b)));
+    }
+    for (const wrong of [k*z+b,(y-b)*z/a+b,k/z,k/t+b,x*y,k,q.recovery.trap[0]]) {
+      assert.ok(Number.isFinite(wrong));
+      assert.ok(practice.feedback(q,String(wrong)));
+      assert.ok(practice.feedback(q,String(wrong),2));
+    }
+    assert.match(q.methods[2][1],/раздели k на полученный знаменатель/);
+    assert.equal(practice.feedback(q,String(q.recovery.trap[0])).message,q.recovery.trap[1]);
+    assert.equal(practice.feedback(q,String(q.mistake[0])).message,q.mistake[1]);
+    assert.equal(practice.feedback(q,String(k/z+b)),null);
   }
 });
 

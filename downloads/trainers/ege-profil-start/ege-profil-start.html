@@ -7139,6 +7139,12 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       `<polyline points="${p.join(' ')}" fill="none" stroke="${curve}" stroke-width="2.7"/>`).join('');
   }
 
+  // [h, b, xA, yA, target]. The new denominators have different magnitudes
+  // at A and the target. Neither has magnitude one, so multiplication and
+  // division cannot give the same result at either step.
+  const shifted = (i,original) => (original === true ?
+    [[1,-1,3,3,0],[-1,2,1,-1,-2],[-2,1,1,3,-1]] :
+    [[-1,-1,-5,3,1],[1,2,4,-2,-1],[-2,3,4,5,1]])[i];
   const bank = {
     dSlope(i, original = false) {
       const [a,k,offset,marked] = [
@@ -7189,14 +7195,14 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         solution:`Касательная идёт вниз слева направо при x = ${list(down)}. Только здесь среди отметок f′(x) < 0. Ответ ${answer}.`
       };
     },
-    fShift(i) {
-      const [h,b,x,y,t] = [[1,-1,3,3,0],[-1,2,1,-1,-2],[-2,1,1,3,-1]][i];
+    fShift(i, original = false) {
+      const [h,b,x,y,t] = shifted(i,original);
       const k = (x-h)*(y-b), answer = k/(t-h)+b;
       const formula = `k/(x${signed(-h)})${signed(b)}`;
       const A = `A(${num(x)}; ${num(y)})`;
       const drawing = line(X(h),40,X(h),220,accent,1.6,'5 4')+
         line(31,Y(b),301,Y(b),accent,1.6,'5 4')+
-        plot(z=>k/(z-h)+b)+point(x,y)+label(X(x)+12,Y(y)+(k>0?-10:19),'A','middle',accent);
+        plot(z=>k/(z-h)+b)+point(x,y)+label(X(x)+(y===5?-12:12),Y(y)+(k>0&&y<5?-10:19),'A','middle',accent);
       return {
         title:'Гипербола со сдвигами', unit:'', answer,
         prompt:`Гипербола y = ${formula} проходит через ${A}. Найди значение y при x = ${num(t)}.`,
@@ -7207,7 +7213,9 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         methods:[
           ['Подставить координаты A в формулу и выразить k','Вычти вертикальный сдвиг из ординаты и умножь результат на знаменатель.'],
           ['Умножить координаты точки A без учёта сдвигов','Учитывай обе пунктирные прямые. Координаты отсчитываются относительно их пересечения.'],
-          [`Принять ${num(t)} за значение k`,'Задана новая абсцисса. Коэффициент гиперболы сначала найди по точке A.']
+          original===true ?
+            [`Принять ${num(t)} за значение k`,'Задана новая абсцисса. Коэффициент гиперболы сначала найди по точке A.'] :
+            ['Умножить найденный k на новый знаменатель и прибавить сдвиг','В формуле гиперболы k стоит в числителе. При подстановке новой абсциссы раздели k на полученный знаменатель.']
         ],
         steps:[
           ['Какое значение принимает знаменатель в точке A?',`Подставь абсциссу ${num(x)} вместо x в выражение x${signed(-h)}.`,x-h,`Знаменатель равен ${num(x)}${signed(-h)} = ${num(x-h)}.`],
@@ -7300,7 +7308,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
     }
   };
   // One further misconception and the next move after each unfinished result.
-  function recovery(key, i, task) {
+  function recovery(key, i, task, original) {
     const [a, b, c] = task.steps.map(step => step[2]);
     const item = (value, message, ...resume) => ({trap:[value, message], resume});
     switch (key) {
@@ -7308,10 +7316,13 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         'Столько касательных не горизонтальны. Высота точки над осью x не определяет знак производной. Оставь отрезки, которые идут вниз слева направо.',
         'Это число горизонтальных касательных. Для строгого неравенства исключи их и проверь наклон остальных слева направо.',
         'Столько касательных поднимаются. Убери их и горизонтальные касательные из общего числа отмеченных точек.');
-      case 'fShift': return item([-7,4,10][i],
-        'Проверь, как найден k. До умножения на знаменатель вычти из ординаты A вертикальный сдвиг с его знаком.',
-        'Это знаменатель в точке A. Умножь его на разность между ординатой A и вертикальным сдвигом.',
-        'Это коэффициент k. Замени абсциссу точки A на запрошенную в условии и пересчитай знаменатель. В конце учти сдвиг по вертикали.');
+      case 'fShift': {
+        const [h,offset,x,y,t] = shifted(i,original);
+        return item(y*(x-h)/(t-h)+offset,
+          'Проверь, как найден k. До умножения на знаменатель вычти из ординаты A вертикальный сдвиг с его знаком.',
+          'Это знаменатель в точке A. Умножь его на разность между ординатой A и вертикальным сдвигом.',
+          'Это коэффициент k. Замени абсциссу точки A на запрошенную в условии и пересчитай знаменатель. В конце учти сдвиг по вертикали.');
+      }
       case 'dInterval': return item(task.answer+2,
         'Проверь, не вошли ли в подсчёт оба конца отрезка. Внутри отрезка отмечай только переходы графика производной через ось.',
         'Таково число нулей производной. У каждого сравни знаки слева и справа. Одного касания оси недостаточно.',
@@ -7324,7 +7335,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
   for (const [key, make] of Object.entries(bank)) {
     bank[key] = (i, original) => {
       const task = make(i, original);
-      task.recovery = recovery(key, i, task);
+      task.recovery = recovery(key, i, task, original);
       return task;
     };
   }
@@ -10078,9 +10089,10 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
     function task(restored) {
       // Preserve the exact diagram and step of a saved attempt.
       const i = s.round%3;
-      if (key === 'dSlope' && i !== 0) {
-        // Only a new round gets a translated curve. A pre-update drawing
-        // may already have been studied even if the answer field is empty.
+      if ((key === 'dSlope' && i !== 0) || key === 'fShift') {
+        // The flag is local to each skill's storage key. Prior fShift rounds
+        // never set it, even when dSlope had already adopted its new graph.
+        // Keep a saved drawing even if the answer field is still empty.
         if (!restored) s.separateHeights = true;
         return root.ProfileRehearsals[key](i,s.separateHeights !== true);
       }
@@ -12204,10 +12216,18 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
       case 'hyperbola-value':{
         if(!inLesson('fn-hyperbola',/^fn-hyperbola-[1-6]$/)||!numbers(m,['h','b','px','py','target'])||m.px===m.h||m.target===m.h)return null;
         const y=m.py-m.b,x=m.px-m.h,k=x*y,part=k/(m.target-m.h);
+        const denominator=m.target-m.h;
+        const linear=task.conditionVersion===2 ? [
+          [-1,k*denominator+m.b,'Проверьте действие со знаменателем. При подстановке новой абсциссы разделите k на новый знаменатель, затем прибавьте вертикальный сдвиг.'],
+          [-1,y/x*denominator+m.b,'У гиперболы постоянно произведение знаменателя и разности между ординатой и вертикальным сдвигом. Найдите его по точке A. Затем разделите на новый знаменатель и прибавьте сдвиг.']
+        ] : [];
         return diagnose([y,x,k,part+m.b],
+          ...linear,
           [2,y/x,'В формуле коэффициент стоит в числителе. Умножьте разность ординат на знаменатель.'],
           [-1,k,'Это числитель дроби. Подставьте в знаменатель абсциссу из вопроса.'],
-          [-1,part,'Это значение дроби. Прибавьте к нему сдвиг по вертикали с учётом знака.']);
+          [-1,part,task.conditionVersion===2 && part===x ?
+            'Это число совпадает со знаменателем в точке A и со значением дроби в новой точке. Для ординаты учтите ещё сдвиг по вертикали.' :
+            'Это значение дроби. Прибавьте к нему сдвиг по вертикали с учётом знака.']);
       }
       case 'extreme-quadratic':
       case 'extreme-cubic':{
@@ -16866,6 +16886,14 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     graphReading(5, .18, 1, [-2,-1.5,-1,-.5,0,.5,1,1.5,2]),
     graphReading(6, -.15, 1.5, [-2,-1,-.5,.5,1,1.5,2])
   ].map(task=>({...task, conditionVersion:2}));
+  // Keep the original questions in ProfileLessons. In the last two personal
+  // examples neither division by ±1 nor linear interpolation works. All four
+  // step values stay unchanged, including the final ordinate.
+  root.ProfileHyperbolaPractice = [
+    ...lessons.find(l=>l.id==='fn-hyperbola').tasks.slice(0,4),
+    {...hyperbola(5, 2, -5, 5, -3, 0), conditionVersion:2},
+    {...hyperbola(6, -1, 3, 1, -1, -5), conditionVersion:2}
+  ];
   root.ProfileLessons = (root.ProfileLessons || []).concat(lessons);
   if (typeof module !== 'undefined' && module.exports) module.exports = lessons;
 })(globalThis);
@@ -63296,6 +63324,11 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
         svg += text(x - slope * dy, y - dy + 6, name, 'text-anchor="middle" style="font-size:18px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
         continue;
       }
+      if (task.meta.kind === 'hyperbola-value' && task.conditionVersion === 2) {
+        const m = task.meta, rising = (m.py - m.b) * (m.px - m.h) < 0;
+        svg += text(x + 8, y + (rising ? 21 : -10), name, 'style="font-size:17px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
+        continue;
+      }
       svg += text(clamp(x + 8, 8, W - 68), clamp(y - 10, box.top + 14, box.bottom - 4), name, 'font-weight="600"');
     }
     svg += '</svg>';
@@ -63369,7 +63402,8 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
   lessons.forEach(l => {
     l.tasks.forEach(task => {
       const model = (container, current, context) => {
-        const updated = current?.id === task.id && root.ProfileSlopePractice?.includes(current);
+        const updated = current?.id === task.id && (root.ProfileSlopePractice?.includes(current) ||
+          (context?.individualPractice && root.ProfileHyperbolaPractice?.includes(current)));
         return render(container, updated ? current : task, context);
       };
       model.validateBoardState = (value, context) => validBoardState(task, context, value);
@@ -66479,9 +66513,15 @@ let applyingBoardState=false,boardNotifyTimer=null,boardNotify=()=>{},boardViews
 let boardRenderFeedback=()=>{},boardRenderHint=()=>{},boardRenderHelp=()=>{};
 // Keep selection for a new study link local to this page. The shared
 // catalogue, the board and the saved-attempt format keep their own order.
-const slopePractice=!boardSession&&globalThis.ProfileSlopePractice;
-const practiceCatalog=boardSession?lessons:lessons.map(lesson=>
- lesson.id==='calc-graph'&&slopePractice ? {...lesson,tasks:slopePractice} : {...lesson});
+function personalDrawings(id){
+ if(boardSession)return;
+ if(id==='calc-graph')return globalThis.ProfileSlopePractice;
+ if(id==='fn-hyperbola')return globalThis.ProfileHyperbolaPractice;
+}
+const practiceCatalog=boardSession?lessons:lessons.map(lesson=>{
+ const tasks=personalDrawings(lesson.id);
+ return tasks ? {...lesson,tasks} : {...lesson};
+});
 function createState(){
  let result;try{result=ProfileState.create(practiceCatalog,boardSession?boardSession.storage:localStorage,{publicAttempts:!boardSession});}catch(_){result=ProfileState.create(practiceCatalog,{getItem(){throw Error();}},{publicAttempts:!boardSession});}
  if(boardSession){const persist=result.persist,start=result.start;result.persist=()=>applyingBoardState?true:persist();result.start=(id,mode,fresh)=>{if(!applyingBoardState)return start(id,mode,fresh);const session=result.data.sessions[id+':'+mode];if(!session||fresh)throw new TypeError('Remote render cannot start an attempt');return session;};}
@@ -66709,10 +66749,10 @@ function current(l,mode){
  const s=state.start(l.id,mode);
  // Resolve the lesson together with its drawing so that feedback, a retry
  // and the worked solution all refer to the same set of points.
- if(slopePractice&&l.id==='calc-graph'){
+ if(personalDrawings(l.id)){
   const updated=practiceCatalog.find(item=>item.id===l.id);
   const revised=updated.tasks.find(task=>task.id===s.taskId);
-  const edition=s.conditionVersion===revised.conditionVersion ? updated : byId.get(l.id);
+  const edition=revised?.conditionVersion&&s.conditionVersion===revised.conditionVersion ? updated : byId.get(l.id);
   return {s,t:edition.tasks.find(task=>task.id===s.taskId),edition};
  }
  const t=l.tasks.find(t=>t.id===s.taskId);
