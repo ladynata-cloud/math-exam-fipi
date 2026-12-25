@@ -16,6 +16,7 @@
   function render(container, task, context = {}) {
     const { points, visible, shown, axes } = scene(task, context);
     const doc = container.ownerDocument;
+    const personal = context.individualPractice === true;
     const sumTask = task.id.startsWith('vec-basics-parallelogram-');
     const lengthTask = task.id.startsWith('vec-basics-length-');
     const origin = points[shown[0].from];
@@ -95,13 +96,16 @@
       const inset = Math.min(length / 3, 5);
       line(shift(start), shift([end[0] - dx / length * inset, end[1] - dy / length * inset]), colors[color], color === 'result' ? 3.6 : 2.8,
         { 'marker-end': 'url(#' + id + '-' + color + ')', ...attrs });
-      if (name && sumTask && color === 'result') {
-        label([13, 25], 'сумма', colors.result, { 'font-size': 14 });
+      if (name && color === 'result' && (sumTask || personal)) {
+        label([13, 25], sumTask ? 'сумма' : name, colors.result, { 'font-size': 14 });
       } else if (name) {
         const [x, y] = shift([start[0] + dx * .58, start[1] + dy * .58]);
-        // Place the two side labels outside the parallelogram.
+        // Keep side labels outside a parallelogram and off the endpoint
+        // letters of short horizontal or downward arrows.
         const other = sumTask && toScreen(opposite);
-        const distance = other && dy * (other[0] - start[0]) - dx * (other[1] - start[1]) > 0 ? -14 : 14;
+        const flip = other ? dy * (other[0] - start[0]) - dx * (other[1] - start[1]) > 0
+          : personal && ((dx === 0 && dy > 0) || (dy === 0 && dx > 0 && length <= 31));
+        const distance = flip ? -14 : 14;
         label([x + dy / length * distance, y - dx / length * distance + 4], name, colors[color],
           { 'text-anchor': 'middle', 'font-size': name.length > 3 ? 13 : 16 });
       }
@@ -135,6 +139,8 @@
         const side = at[0] < cx ? -1 : 1;
         label([x + 6 * side, at[1] < cy ? Math.min(172, y + 16) : Math.max(18, y - 6)], name, '#253c56',
           { 'text-anchor': side < 0 ? 'end' : 'start' });
+      } else if (personal && task.id.startsWith('vec-basics-scale-') && at[0] < 0 && at[1] === 0) {
+        label([x - 6, y + 16], name, '#253c56', { 'text-anchor': 'end' });
       } else label([x + 5, y - 6], name);
     }
     container.replaceChildren(svg);
