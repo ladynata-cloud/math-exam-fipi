@@ -61,9 +61,9 @@ diagram('embankment',[
   }
 });
 diagram('corner',[
-  'Три равных ребра SA, SB, SC попарно перпендикулярны. Вид со стороны вершины S.',
-  'Грань SAB выбрана основанием. Ребро CS служит высотой пирамиды.',
-  'В основании прямоугольный треугольник площадью 18, высота равна 6.'
+  'Рёбра SA, SB и SC длиной b попарно перпендикулярны. Вид со стороны вершины S.',
+  'Грань SAB выбрана основанием. Высота пирамиды CS равна b.',
+  'В основании прямоугольный треугольник площадью b²/2, высота равна b.'
 ],({step:s,tri,poly,path,line,point,text})=>{
   // Isometric projection viewed along the space diagonal. The three
   // projected axes make angles of 120°. Each mark projects a real square.
@@ -75,10 +75,10 @@ diagram('corner',[
   const mark=(a,b)=>a.map((v,i)=>S[i]+.155*(v+b[i]-2*S[i]));
   for(const [a,b] of [[A,B],[B,C],[C,A]])path([mark(a,S),mark(a,b),mark(b,S)],red,2);
   point(A,'A',-14,18);point(B,'B',14,18);point(C,'C',0,-9);
-  point(S,'S',-23,-17);text(125,145,'6');text(231,145,'6');text(198,88,'6',s>1?accent:ink);
+  point(S,'S',-23,-17);text(125,145,'b');text(231,145,'b');text(198,88,'b',s>1?accent:ink);
   if(s>1){
-    text(337,87,'Основание',muted,15);text(337,110,s===3?'S = 18':'△ SAB');
-    text(337,145,'Высота',muted,15);text(337,167,s===3?'CS = 6':'CS',accent);
+    text(337,87,'Основание',muted,15);text(337,110,s===3?'S = b²/2':'△ SAB');
+    text(337,145,'Высота',muted,15);text(337,167,s===3?'CS = b':'CS',accent);
   }
 });
 diagram('hex-cylinder',[
