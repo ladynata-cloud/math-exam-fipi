@@ -197,9 +197,10 @@
     function task(restored) {
       // Preserve the exact diagram and step of a saved attempt.
       const i = s.round%3;
-      if (key === 'dSlope' && i !== 0) {
-        // Only a new round gets a translated curve. A pre-update drawing
-        // may already have been studied even if the answer field is empty.
+      if ((key === 'dSlope' && i !== 0) || key === 'fShift') {
+        // The flag is local to each skill's storage key. Prior fShift rounds
+        // never set it, even when dSlope had already adopted its new graph.
+        // Keep a saved drawing even if the answer field is still empty.
         if (!restored) s.separateHeights = true;
         return root.ProfileRehearsals[key](i,s.separateHeights !== true);
       }

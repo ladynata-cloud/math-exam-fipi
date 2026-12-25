@@ -15,9 +15,15 @@ let applyingBoardState=false,boardNotifyTimer=null,boardNotify=()=>{},boardViews
 let boardRenderFeedback=()=>{},boardRenderHint=()=>{},boardRenderHelp=()=>{};
 // Keep selection for a new study link local to this page. The shared
 // catalogue, the board and the saved-attempt format keep their own order.
-const slopePractice=!boardSession&&globalThis.ProfileSlopePractice;
-const practiceCatalog=boardSession?lessons:lessons.map(lesson=>
- lesson.id==='calc-graph'&&slopePractice ? {...lesson,tasks:slopePractice} : {...lesson});
+function personalDrawings(id){
+ if(boardSession)return;
+ if(id==='calc-graph')return globalThis.ProfileSlopePractice;
+ if(id==='fn-hyperbola')return globalThis.ProfileHyperbolaPractice;
+}
+const practiceCatalog=boardSession?lessons:lessons.map(lesson=>{
+ const tasks=personalDrawings(lesson.id);
+ return tasks ? {...lesson,tasks} : {...lesson};
+});
 function createState(){
  let result;try{result=ProfileState.create(practiceCatalog,boardSession?boardSession.storage:localStorage,{publicAttempts:!boardSession});}catch(_){result=ProfileState.create(practiceCatalog,{getItem(){throw Error();}},{publicAttempts:!boardSession});}
  if(boardSession){const persist=result.persist,start=result.start;result.persist=()=>applyingBoardState?true:persist();result.start=(id,mode,fresh)=>{if(!applyingBoardState)return start(id,mode,fresh);const session=result.data.sessions[id+':'+mode];if(!session||fresh)throw new TypeError('Remote render cannot start an attempt');return session;};}
@@ -245,10 +251,10 @@ function current(l,mode){
  const s=state.start(l.id,mode);
  // Resolve the lesson together with its drawing so that feedback, a retry
  // and the worked solution all refer to the same set of points.
- if(slopePractice&&l.id==='calc-graph'){
+ if(personalDrawings(l.id)){
   const updated=practiceCatalog.find(item=>item.id===l.id);
   const revised=updated.tasks.find(task=>task.id===s.taskId);
-  const edition=s.conditionVersion===revised.conditionVersion ? updated : byId.get(l.id);
+  const edition=revised?.conditionVersion&&s.conditionVersion===revised.conditionVersion ? updated : byId.get(l.id);
   return {s,t:edition.tasks.find(task=>task.id===s.taskId),edition};
  }
  const t=l.tasks.find(t=>t.id===s.taskId);

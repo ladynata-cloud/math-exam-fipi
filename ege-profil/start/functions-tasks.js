@@ -293,6 +293,11 @@
         svg += text(x - slope * dy, y - dy + 6, name, 'text-anchor="middle" style="font-size:18px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
         continue;
       }
+      if (task.meta.kind === 'hyperbola-value' && task.conditionVersion === 2) {
+        const m = task.meta, rising = (m.py - m.b) * (m.px - m.h) < 0;
+        svg += text(x + 8, y + (rising ? 21 : -10), name, 'style="font-size:17px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
+        continue;
+      }
       svg += text(clamp(x + 8, 8, W - 68), clamp(y - 10, box.top + 14, box.bottom - 4), name, 'font-weight="600"');
     }
     svg += '</svg>';
@@ -366,7 +371,8 @@
   lessons.forEach(l => {
     l.tasks.forEach(task => {
       const model = (container, current, context) => {
-        const updated = current?.id === task.id && root.ProfileSlopePractice?.includes(current);
+        const updated = current?.id === task.id && (root.ProfileSlopePractice?.includes(current) ||
+          (context?.individualPractice && root.ProfileHyperbolaPractice?.includes(current)));
         return render(container, updated ? current : task, context);
       };
       model.validateBoardState = (value, context) => validBoardState(task, context, value);

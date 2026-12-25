@@ -43,6 +43,12 @@
       `<polyline points="${p.join(' ')}" fill="none" stroke="${curve}" stroke-width="2.7"/>`).join('');
   }
 
+  // [h, b, xA, yA, target]. The new denominators have different magnitudes
+  // at A and the target. Neither has magnitude one, so multiplication and
+  // division cannot give the same result at either step.
+  const shifted = (i,original) => (original === true ?
+    [[1,-1,3,3,0],[-1,2,1,-1,-2],[-2,1,1,3,-1]] :
+    [[-1,-1,-5,3,1],[1,2,4,-2,-1],[-2,3,4,5,1]])[i];
   const bank = {
     dSlope(i, original = false) {
       const [a,k,offset,marked] = [
@@ -93,14 +99,14 @@
         solution:`Касательная идёт вниз слева направо при x = ${list(down)}. Только здесь среди отметок f′(x) < 0. Ответ ${answer}.`
       };
     },
-    fShift(i) {
-      const [h,b,x,y,t] = [[1,-1,3,3,0],[-1,2,1,-1,-2],[-2,1,1,3,-1]][i];
+    fShift(i, original = false) {
+      const [h,b,x,y,t] = shifted(i,original);
       const k = (x-h)*(y-b), answer = k/(t-h)+b;
       const formula = `k/(x${signed(-h)})${signed(b)}`;
       const A = `A(${num(x)}; ${num(y)})`;
       const drawing = line(X(h),40,X(h),220,accent,1.6,'5 4')+
         line(31,Y(b),301,Y(b),accent,1.6,'5 4')+
-        plot(z=>k/(z-h)+b)+point(x,y)+label(X(x)+12,Y(y)+(k>0?-10:19),'A','middle',accent);
+        plot(z=>k/(z-h)+b)+point(x,y)+label(X(x)+(y===5?-12:12),Y(y)+(k>0&&y<5?-10:19),'A','middle',accent);
       return {
         title:'Гипербола со сдвигами', unit:'', answer,
         prompt:`Гипербола y = ${formula} проходит через ${A}. Найди значение y при x = ${num(t)}.`,
@@ -111,7 +117,9 @@
         methods:[
           ['Подставить координаты A в формулу и выразить k','Вычти вертикальный сдвиг из ординаты и умножь результат на знаменатель.'],
           ['Умножить координаты точки A без учёта сдвигов','Учитывай обе пунктирные прямые. Координаты отсчитываются относительно их пересечения.'],
-          [`Принять ${num(t)} за значение k`,'Задана новая абсцисса. Коэффициент гиперболы сначала найди по точке A.']
+          original===true ?
+            [`Принять ${num(t)} за значение k`,'Задана новая абсцисса. Коэффициент гиперболы сначала найди по точке A.'] :
+            ['Умножить найденный k на новый знаменатель и прибавить сдвиг','В формуле гиперболы k стоит в числителе. При подстановке новой абсциссы раздели k на полученный знаменатель.']
         ],
         steps:[
           ['Какое значение принимает знаменатель в точке A?',`Подставь абсциссу ${num(x)} вместо x в выражение x${signed(-h)}.`,x-h,`Знаменатель равен ${num(x)}${signed(-h)} = ${num(x-h)}.`],
@@ -204,7 +212,7 @@
     }
   };
   // One further misconception and the next move after each unfinished result.
-  function recovery(key, i, task) {
+  function recovery(key, i, task, original) {
     const [a, b, c] = task.steps.map(step => step[2]);
     const item = (value, message, ...resume) => ({trap:[value, message], resume});
     switch (key) {
@@ -212,10 +220,13 @@
         'Столько касательных не горизонтальны. Высота точки над осью x не определяет знак производной. Оставь отрезки, которые идут вниз слева направо.',
         'Это число горизонтальных касательных. Для строгого неравенства исключи их и проверь наклон остальных слева направо.',
         'Столько касательных поднимаются. Убери их и горизонтальные касательные из общего числа отмеченных точек.');
-      case 'fShift': return item([-7,4,10][i],
-        'Проверь, как найден k. До умножения на знаменатель вычти из ординаты A вертикальный сдвиг с его знаком.',
-        'Это знаменатель в точке A. Умножь его на разность между ординатой A и вертикальным сдвигом.',
-        'Это коэффициент k. Замени абсциссу точки A на запрошенную в условии и пересчитай знаменатель. В конце учти сдвиг по вертикали.');
+      case 'fShift': {
+        const [h,offset,x,y,t] = shifted(i,original);
+        return item(y*(x-h)/(t-h)+offset,
+          'Проверь, как найден k. До умножения на знаменатель вычти из ординаты A вертикальный сдвиг с его знаком.',
+          'Это знаменатель в точке A. Умножь его на разность между ординатой A и вертикальным сдвигом.',
+          'Это коэффициент k. Замени абсциссу точки A на запрошенную в условии и пересчитай знаменатель. В конце учти сдвиг по вертикали.');
+      }
       case 'dInterval': return item(task.answer+2,
         'Проверь, не вошли ли в подсчёт оба конца отрезка. Внутри отрезка отмечай только переходы графика производной через ось.',
         'Таково число нулей производной. У каждого сравни знаки слева и справа. Одного касания оси недостаточно.',
@@ -228,7 +239,7 @@
   for (const [key, make] of Object.entries(bank)) {
     bank[key] = (i, original) => {
       const task = make(i, original);
-      task.recovery = recovery(key, i, task);
+      task.recovery = recovery(key, i, task, original);
       return task;
     };
   }
