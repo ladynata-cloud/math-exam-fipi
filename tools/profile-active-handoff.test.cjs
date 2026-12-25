@@ -139,6 +139,108 @@ function complete(w,id,mode){
 }
 async function click(w,selector){w.document.querySelector(selector).click();await new Promise(resolve=>w.setTimeout(resolve,0));}
 
+test('Переход из короткого плана сохраняет редакцию рисунка и не переносит ответы между режимами',async()=>{
+ const id='calc-graph',taskId=id+'-1';
+ for(const version of [1,2]){
+  const source={taskId,step:0,draft:'8',answers:[],assisted:true,started:'2026-10-12T10:00:00Z'};
+  if(version===2)source.conditionVersion=2;
+  const seed={version:1,seen:{[taskId]:1},records:{},sessions:{[id+':plan']:source}};
+  const dom=boot(id,'plan',seed),w=dom.window,d=w.document;
+  try{
+   const condition=()=>d.querySelector('.condition-panel .task-condition').textContent;
+   const before=condition();
+   await click(w,'#repair-current');
+   const sessions=data(w).sessions,s=sessions[id+':guided'];
+   assert.equal(w.location.hash,'#practice/'+id+'/guided');
+   assert.equal(condition(),before);
+   assert.equal(w.sessionStorage.getItem('mathexam.profileReturn'),'#practice/'+id+'/plan');
+   assert.equal(s.conditionVersion,version);assert.equal(s.taskId,taskId);
+   assert.equal(s.draft,'');assert.deepEqual(s.answers,[]);assert(s.assisted);
+   assert.equal(sessions[id+':plan'].draft,'8');
+   assert.equal(sessions[id+':plan'].submissions.help,'support');
+   assert.equal(data(w).records[id]?.attempts||0,0);
+   const controller=controllers.get(w);
+   Object.assign(controller.data.sessions[id+':guided'],{step:1,answers:['1'],draft:'6'});
+   controller.persist();
+   const again=controller.remediate(id,taskId,'plan');
+   assert.equal(again.step,1);assert.equal(again.draft,'6');assert.equal(again.started,s.started);
+  }finally{w.close();}
+ }
+});
+
+test('Несовместимые черновики сохраняются, разбор текущего условия открывается только по отдельной кнопке',async()=>{
+ const id='calc-graph',taskId=id+'-1';
+ for(const other of [taskId,id+'-2']){
+  const plan={taskId,step:0,draft:'8',answers:[],assisted:true,started:'2026-10-12T10:00:00Z'};
+  const guided={taskId:other,conditionVersion:2,step:1,draft:'6',answers:['1'],assisted:true,started:'2026-10-13T10:00:00Z'};
+  const seed={version:1,seen:{[taskId]:1,[other]:1},records:{},sessions:{[id+':plan']:plan,[id+':guided']:guided}};
+  const dom=boot(id,'plan',seed),w=dom.window,d=w.document;
+  try{
+   const before=data(w);
+   await click(w,'#repair-current');
+   const read=()=>JSON.parse(w.localStorage.getItem(State.KEY));
+   assert.equal(w.location.hash,'#practice/'+id+'/plan');
+   assert.equal(w.sessionStorage.getItem('mathexam.profileReturn'),null);
+   assert.equal(d.getElementById('answer').value,'8');
+   assert.equal(d.getElementById('hint-box').hidden,false);
+   assert(d.getElementById('guided-draft-note'));
+   assert(!d.querySelector('#task-solution [data-solution-step]'));
+   assert.equal(read().sessions[id+':plan'].submissions.help,'support');
+   await click(w,'#task-solution [data-solution-open]');
+   assert.equal(d.querySelectorAll('#task-solution [data-solution-step]').length,1);
+   assert.equal(read().sessions[id+':plan'].submissions.help,'solution');
+   assert.deepEqual(read().sessions[id+':guided'],before.sessions[id+':guided']);
+   assert.deepEqual(read().seen,before.seen);
+   assert.equal(read().records[id]?.attempts||0,0);
+  }finally{w.close();}
+ }
+});
+
+test('В каждой теме прямая помощь из плана или самостоятельной задачи сохраняет другой пошаговый черновик',()=>{
+ for(const l of lessons)for(const mode of ['plan','independent']){
+  const storage=memory(),state=State.create([l],storage,{publicAttempts:true});
+  const source=state.start(l.id,mode);source.draft='51';
+  const guided=state.start(l.id,'guided');guided.draft='63';
+  assert.notEqual(source.taskId,guided.taskId);
+  state.persist();
+  const before=snapshot(storage);
+  assert.equal(state.remediate(l.id,source.taskId,mode),null);
+  const after=snapshot(storage);
+  assert.deepEqual(after.sessions[l.id+':guided'],before.sessions[l.id+':guided']);
+  assert.equal(after.sessions[l.id+':'+mode].draft,'51');
+  assert.deepEqual(after.records,before.records);
+  assert.deepEqual(after.seen,before.seen);
+ }
+});
+
+test('При конфликте без смены редакции есть отдельная кнопка под рисунком или в обычном разборе',async()=>{
+ const id='geo-right';
+ for(const kind of ['leg','sine','cosine','tangent']){
+  const mode=['leg','sine'].includes(kind)?'plan':'independent';
+  const source={taskId:id+'-'+kind,step:0,draft:'8',answers:[],assisted:mode==='plan',started:'2026-10-12T10:00:00Z'};
+  const guided={taskId:id+'-hypotenuse',step:1,draft:'6',answers:['225'],assisted:true,started:'2026-10-13T10:00:00Z'};
+  const seed={version:1,seen:{[source.taskId]:1,[guided.taskId]:1},records:{},sessions:{[id+':'+mode]:source,[id+':guided']:guided}};
+  const dom=boot(id,mode,seed),w=dom.window,d=w.document;
+  try{
+   const before=data(w);
+   await click(w,'#repair-current');
+   const model=kind!=='leg';
+   const open=model?'#task-model [data-trig-open]':'#task-solution [data-solution-open]';
+   const steps=model?'#task-model [data-trig-step]':'#task-solution [data-solution-step]';
+   assert.equal(d.getElementById('answer').value,'8');
+   assert(d.getElementById('guided-draft-note'));
+   assert.equal(d.querySelector(open).getAttribute('aria-expanded'),'false');
+   assert.equal(d.querySelectorAll(steps).length,0);
+   await click(w,open);
+   assert.equal(d.querySelectorAll(steps).length,1);
+   const after=JSON.parse(w.localStorage.getItem(State.KEY));
+   assert.deepEqual(after.sessions[id+':guided'],before.sessions[id+':guided']);
+   assert(after.sessions[id+':'+mode].assisted);
+   assert.equal(after.records[id]?.attempts||0,0);
+  }finally{w.close();}
+ }
+});
+
 test('№5 · только подсказка до ответа снимает самостоятельный зачёт',()=>{
  const id='prob-exact',mode='independent',session=id+':'+mode;
  for(const early of [false,true]){

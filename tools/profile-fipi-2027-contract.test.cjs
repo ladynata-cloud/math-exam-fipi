@@ -553,14 +553,28 @@ test('H02 preserves H01 parsing, START persistence and the existing exam bank', 
   // suite checks the legacy page using fixed 2026 task and scoring fixtures.
   const files = {
     'ege-profil/start/checks.js': 'cf2db7ec857df82b6aa5a2097a827f96f2da6e2c0e9a56f79c8087664715f242',
-    'ege-profil/start/state.js': 'dfa5eedcfbc8cb1316968cd3c16d6d6aa8ab7e791a3da038c6e1c5af3ae1619a',
+    'ege-profil/start/state.js': '62705a036b6e9c1b27b9a930dcfcf6ccb8676331a72d4509f0b7029fe03165ff',
     'ege-profil/exam/bank.js': '305b6bf3477df7c7c238f2b5885c177a144b2e7753d589c1357db8819fa377b8',
     'ege-profil/exam/variant.html': '5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d'
   };
   // Pin all four generations byte for byte. The files loop below checks
   // the entire current file, including the new ordering and history logic.
   // Undo only those edits and verify the full previously reviewed file too.
-  const beforeHistory = fs.readFileSync(path.join(root, 'ege-profil/start/state.js'), 'utf8')
+  // The personal handoff takes the source mode into account. Pin the entire
+  // new file above and restore just the previous remediate function so every
+  // earlier byte-for-byte contract also runs on the exact edition it covers.
+  const currentState = fs.readFileSync(path.join(root, 'ege-profil/start/state.js'), 'utf8');
+  const beforeHandoff = currentState.replace(
+    / function remediate\(id,taskId,fromMode=''\)\{[^]*?(?= return \{KEY,data,record,start,)/,
+    [
+      " function remediate(id,taskId){const l=known.get(id),t=l?.tasks.find(t=>t.id===taskId);if(!t)throw Error('Unknown remediation task');const saved=persist();const source=saved?refreshSession(id+':independent'):data.sessions[id+':independent'];if(source?.taskId===taskId&&!source.answers.length&&!source.done&&!source.registered){source.assisted=true;}",
+      " const key=id+':guided',old=saved?refreshSession(key):data.sessions[key];if(old?.taskId===taskId&&!old.done){persist();return old;}",
+      " const s={...condition(t,source?.taskId===taskId?source:null),taskId,step:0,wrong:false,assisted:true,familiar:!!data.seen[taskId],done:false,draft:'',answers:[],started:startedAt(),registered:false};data.seen[taskId]=Math.max(1,data.seen[taskId]||0);initTrace(s,key,true);data.sessions[key]=s;persist();return s;}",
+      ""
+    ].join('\n')
+  );
+  assert.equal(crypto.createHash('sha256').update(beforeHandoff).digest('hex'), 'dfa5eedcfbc8cb1316968cd3c16d6d6aa8ab7e791a3da038c6e1c5af3ae1619a');
+  const beforeHistory = beforeHandoff
     .replace(/const historyLessons = new Set\(\[[^]*?\]\);\n/, '')
     .replace('historyLessons.has(id)?priorWork', 'targetLessons.has(id)?priorWork')
     .replace('priorWork(id,includeIndependent=true)', 'priorWork(id)')

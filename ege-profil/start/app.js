@@ -648,7 +648,28 @@ function practice(l,mode){
   main.querySelector('.task-panel').append(host);
   coachCleanup=ProfilePracticeCoach.mount(host,{lesson:l,task:t,mode,session:s,isCurrent:ensureCurrent})||(()=>{});
  }
- calm.micro(l,t,s,mode);const pause=document.createElement('button');pause.type='button';pause.id='pause-practice';pause.className='button quiet';pause.textContent='Сделать паузу';main.querySelector('.practice-head').append(pause);pause.onclick=()=>{save();location.hash='pause/'+l.id+'/'+mode;};const repairCurrent=document.getElementById('repair-current');if(repairCurrent)repairCurrent.onclick=()=>{if(!ensureCurrent())return;markHelp(s,mode);setReturn('#practice/'+l.id+'/'+mode);state.remediate(l.id,t.id);location.hash='practice/'+l.id+'/guided';};
+ calm.micro(l,t,s,mode);const pause=document.createElement('button');pause.type='button';pause.id='pause-practice';pause.className='button quiet';pause.textContent='Сделать паузу';main.querySelector('.practice-head').append(pause);pause.onclick=()=>{save();location.hash='pause/'+l.id+'/'+mode;};
+ const repairCurrent=document.getElementById('repair-current');
+ if(repairCurrent)repairCurrent.onclick=()=>{
+  if(!ensureCurrent())return;
+  markHelp(s,mode);
+  const guided=boardSession?state.remediate(l.id,t.id):state.remediate(l.id,t.id,mode);
+  if(!guided){
+   // Keep both drafts. Opening the worked solution remains a separate choice.
+   const open=main.querySelector(hasDrawingWalkthrough?'#task-model [data-trig-open]':'#task-solution [data-solution-open]');
+   if(open?.getAttribute('aria-expanded')==='true')open.click();
+   if(!hasDrawingWalkthrough)showHint(true);
+   let note=main.querySelector('#guided-draft-note');
+   if(!note){
+    note=document.createElement('p');note.id='guided-draft-note';note.className='small';note.tabIndex=-1;
+    note.textContent='В пошаговом режиме сохранён другой черновик. Эту задачу можно разобрать здесь.';
+    (open||repairCurrent).before(note);
+   }
+   note.focus();note.scrollIntoView({block:'center'});
+   return;
+  }
+  setReturn('#practice/'+l.id+'/'+mode);location.hash='practice/'+l.id+'/guided';
+ };
  const form=document.getElementById('answer-form'),feed=document.getElementById('feedback'),next=document.getElementById('next'),submit=document.getElementById('submit-answer');next.disabled=!solved;next.hidden=!solved;
  function showFeedback(kind){
   boardFeedback=kind;feed.className='feedback'+(kind==='right'?' good':kind==='wrong'?' bad':'');
