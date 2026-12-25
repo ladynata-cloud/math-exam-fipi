@@ -348,11 +348,270 @@
     return left + ' ' + row.relation.replace('<', '&lt;') + ' ' + row.rightLabel;
   }
 
+  // Integer translations x -> x - d preserve monotonicity and all endpoint rules.
+  // Chosen once so that no new prompt repeats another row or a control item.
+  const offsets = [
+    2,-3,4,-5,-5,8,-2,4,3,-5,5,-6,-6,2,-3,4,4,-6,6,-2,-2,3,-4,5,
+    5,-6,2,-3,-3,4,-5,6,6,-2,3,-5,-4,6,-6,2,2,-4,4,-5,-7,6,-2,3,
+    3,-4,5,-6,-6,3,-3,7,4,-5,6,-2,-2,3,-4,6,5,-8,2,-3,-3,4,-6,6,
+    8,-2,3,-4,-4,5,-6,2,2,-3,4,-5,-5,6,-2,3,3,-6,5,-7,-6,2,-4,4
+  ];
+  function translate(s, d) {
+    return interval(s.lower === null ? null : s.lower + d, s.upper === null ? null : s.upper + d,
+      s.includeLower, s.includeUpper);
+  }
+  function followUp(variant, i) {
+    const source = createSet('practice', variant).rows[i];
+    const d = offsets[4 * variant + i];
+    const row = { ...source, solution: translate(source.solution, d) };
+    if (row.kind === 'linear') {
+      row.constant -= row.coefficient * d;
+      row.leftLabel = linearText(row.coefficient, row.constant);
+      row.expression = row.leftLabel + ' ' + row.relation + ' ' + row.rightLabel;
+    } else if (row.kind === 'rational') {
+      row.pole += d;
+      row.numeratorConstant -= row.numeratorSlope * d;
+      row.numeratorLabel = linearText(row.numeratorSlope, row.numeratorConstant);
+      row.denominatorLabel = linearText(1, -row.pole);
+      row.expression = '(' + row.numeratorLabel + ')/(' + row.denominatorLabel + ') ' + row.relation + ' 0';
+    } else {
+      const right = row.solution.upper === null;
+      Object.assign(row, makeRow(row.kind, row.base, row.level,
+        right ? row.solution.lower : row.solution.upper, right ? 'right' : 'left',
+        right ? row.solution.includeLower : row.solution.includeUpper));
+    }
+    const s = row.solution;
+    const endpoint = s.upper === null || (row.kind === 'rational' && s.lower !== null && s.upper === row.pole)
+      ? 'includeLower' : 'includeUpper';
+    let alternate;
+    if (s.lower !== null && s.upper !== null) {
+      // The pole or the lower domain boundary can never be included.
+      alternate = row.kind === 'log' ? interval(null, s.upper, false, s.includeUpper)
+        : { ...s, [endpoint === 'includeLower' ? 'includeUpper' : 'includeLower']: true };
+    } else {
+      alternate = s.lower === null ? interval(s.upper, null, s.includeUpper)
+        : interval(row.kind === 'log' ? row.shift : null, s.lower, false, s.includeLower);
+    }
+    const choices = [s, { ...s, [endpoint]: !s[endpoint] }, alternate, translate(s, Math.sign(d))];
+    const order = permutation((variant * 5 + i * 7 + 4) % 24);
+    return { row, choices: order.map(j => choices[j]), key: order.indexOf(0) };
+  }
+
+  function methodFor(r) {
+    if (r.kind === 'linear') {
+      return (r.constant ? 'Вычти из обеих частей число ' + numberText(r.constant) + '. ' : '') +
+        'Раздели обе части на ' + numberText(r.coefficient) +
+        (r.coefficient < 0 ? '. Делитель отрицательный, обрати знак.' : '. Делитель положительный, сохрани знак.');
+    }
+    if (r.kind === 'rational') return r.hint;
+    return (r.kind === 'log' ? 'Сначала запиши ОДЗ. Нужно ' + r.argument + ' > 0. Сравни аргумент со степенью основания. '
+      : 'Представь правую часть как степень с основанием ' + r.baseLabel + '. Сравни показатели. ') +
+      (r.base > 1 ? 'Основание больше единицы, сохрани знак.' : 'Основание между нулём и единицей, обрати знак.');
+  }
+
+  function probeFor(r) {
+    const test = r.kind === 'rational' ? 'Начни с точки, где ' + r.denominatorLabel + ' = 0. Дробь там не определена.'
+      : r.kind === 'log' ? 'Приравняй аргумент к нулю. Проверь, с какой стороны от этой точки логарифм определён.'
+      : 'Замени знак неравенства знаком равенства. Отметь найденную границу.';
+    return test + ' Возьми по числу между соседними границами и на крайних лучах. Подставь в исходное неравенство. Отдельно проверь сами границы.';
+  }
+
+  function explainRow(r) {
+    const n = numberText;
+    const reverse = { '>': '<', '<': '>', '≥': '≤', '≤': '≥' };
+    const sign = (r.kind === 'linear' ? r.coefficient : r.base - 1) < 0 ? reverse[r.relation] : r.relation;
+    let steps;
+    if (r.kind === 'linear') {
+      steps = linearText(r.coefficient, 0) + ' ' + r.relation + ' ' + n(r.right - r.constant)
+        + '. При делении на ' + n(r.coefficient) + (r.coefficient < 0 ? ' знак меняется' : ' знак сохраняется')
+        + '. Получаем x ' + sign + ' ' + n((r.right - r.constant) / r.coefficient) + '.';
+    } else if (r.kind === 'rational') {
+      steps = 'При x = ' + n(r.pole) + ' знаменатель равен нулю. Эту точку исключаем. ';
+      if (!r.numeratorSlope) {
+        steps += 'Числитель ' + n(r.numeratorConstant) + (r.numeratorConstant < 0 ? ' отрицательный' : ' положительный')
+          + '. Знаменатель слева от этой точки отрицателен, справа положителен. Нулю дробь не равна.';
+      } else {
+        const zero = -r.numeratorConstant / r.numeratorSlope;
+        const closed = '≤≥'.includes(r.relation);
+        steps += 'Нуль числителя x = ' + n(zero) + (closed ? ' входит в решение.' : ' не входит в решение.')
+          + ' Слева направо знаки дроби на трёх промежутках '
+          + (r.numeratorSlope > 0 ? 'плюс, минус, плюс.' : 'минус, плюс, минус.');
+      }
+    } else {
+      const log = r.kind === 'log';
+      const power = log ? Math.round(r.base ** r.level) : r.level;
+      const eq = '(' + r.baseLabel + ')^(' + n(r.level) + ') = ' + (log ? n(power) : r.rightLabel) + '. ';
+      steps = (log ? 'ОДЗ x > ' + n(r.shift) + '. ' : '') + eq +
+        (r.base < 1 ? 'Функция убывает, меняем знак. ' : 'Функция возрастает, сохраняем знак. ') +
+        r.argument + ' ' + sign + ' ' + n(power) + ', откуда x ' + sign + ' ' + n(power + r.shift) + '.'
+        + (log ? ' Пересекаем с ОДЗ.' : '');
+    }
+    return steps + ' Решение ' + intervalText(r.solution) + '.';
+  }
+
+  const practiceKey = 'mathexam.ege-baza.inequality-match.practice.v1';
+  const position = i => Number.isInteger(i) && i >= 0 && i < 4;
+  function freshPractice(variant, seen) {
+    const familiar = createSet('practice', variant).rows.some(row => seen.includes(row.expression));
+    return { variant, draft: '', submitted: false, seen, familiar, attempted: false, wrong: false,
+      assisted: false, row: 0, notice: '', trials: [null, null, null, null] };
+  }
+  // The current draft and the previous variants are per tab, separate from control.
+  function readPractice(index = null) {
+    try {
+      const key = index === null ? practiceKey : practiceKey + '.' + index;
+      const p = JSON.parse(sessionStorage.getItem(key));
+      if (p && (index === null || p.variant === index) && Number.isInteger(p.variant) && p.variant >= 0 && p.variant < VARIANTS &&
+          typeof p.draft === 'string' && /^\d{0,4}$/.test(p.draft) && p.submitted === false &&
+          [p.familiar, p.attempted, p.wrong, p.assisted].every(v => typeof v === 'boolean') &&
+          Array.isArray(p.seen) && p.seen.length <= 96 && p.seen.every(v => typeof v === 'string' && v.length <= 100) &&
+          position(p.row) && ['', 'result', 'hint', 'method', 'probe', 'explain', 'trial'].includes(p.notice) &&
+          (p.notice !== 'result' || validCode(p.draft)) &&
+          (p.attempted || (!p.wrong && ['', 'hint'].includes(p.notice))) &&
+          Array.isArray(p.trials) && p.trials.length === 4 &&
+          p.trials.every(t => t === null || (position(t.pick) || (t.pick === null && !t.wrong)) && typeof t.wrong === 'boolean' &&
+            typeof t.explain === 'boolean' && (!t.explain || t.wrong))) return p;
+    } catch { /* No storage is required for practice. */ }
+    return index === null ? freshPractice(0, []) : null;
+  }
+
+  function rowPractice(panel, state, save, message, set) {
+    const picker = panel.querySelector('[data-hint-row]');
+    picker.value = String(state.row);
+    const tools = panel.querySelector('.hint-controls');
+    // Keep an error beside the answer instead of below a stack of actions at 320 px.
+    tools.before(message);
+    const box = document.createElement('div');
+    box.dataset.rowWork = '';
+    panel.append(box);
+    function control(parent, name, label, action) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset[name] = '';
+      button.textContent = label;
+      button.onclick = action;
+      parent.append(button);
+      return button;
+    }
+    function show(kind, focus) {
+      state.notice = kind;
+      if (['hint', 'method', 'probe', 'explain'].includes(kind)) state.assisted = true;
+      save();
+      box.replaceChildren();
+      const i = state.row, row = set.rows[i];
+      if (kind === 'trial') {
+        message.textContent = 'Реши похожее неравенство с другими числами. Твоя запись для четырёх строк осталась в поле выше.';
+        renderTrial(i, focus);
+      } else if (kind) {
+        const text = kind === 'explain' ? explainRow(row) : kind === 'probe' ? probeFor(row)
+          : kind === 'method' ? methodFor(row) : row.hint;
+        message.textContent = 'Строка ' + LETTERS[i] + '. ' + text;
+        if (focus) message.scrollIntoView({ block: 'nearest' });
+      } else message.textContent = '';
+    }
+    function renderTrial(i, focus) {
+      const t = state.trials[i] || (state.trials[i] = { pick: null, wrong: false, explain: false });
+      const { row, choices, key } = followUp(state.variant, i);
+      const solved = t.pick === key;
+      box.innerHTML = '<h3 tabindex="-1">Ещё одно неравенство для строки ' + LETTERS[i] +
+        '</h3><p class="display-formula">' + rowMath(row) + '</p><p>Выбери промежуток. Без отметки.</p>' +
+        '<div class="exercise-actions"></div><p data-retry-note role="status"></p>';
+      const group = box.querySelector('.exercise-actions');
+      const note = box.querySelector('[data-retry-note]');
+      choices.forEach((s, j) => {
+        const b = control(group, 'interval', intervalText(s), () => {
+          t.pick = j;
+          if (j !== key) t.wrong = true;
+          renderTrial(i, true);
+        });
+        b.disabled = solved;
+        b.setAttribute('aria-pressed', String(t.pick === j));
+      });
+      if (solved) {
+        note.textContent = t.explain ? 'Верно после разбора.' : t.wrong ? 'Верно после исправления.' : 'Верно.';
+      } else if (t.wrong) {
+        const pick = choices[t.pick];
+        const pole = row.kind === 'rational' && ((pick.lower === row.pole && pick.includeLower) ||
+          (pick.upper === row.pole && pick.includeUpper));
+        note.textContent = 'Твой выбор ' + intervalText(pick) + '. ' + (pole
+          ? 'Подставь граничные точки в знаменатель. Входит ли в решение точка, где он равен нулю?'
+          : feedbackFor(row, pick));
+        if (!t.explain) control(box, 'retryExplain', 'Разбор нового неравенства', () => {
+          t.explain = true;
+          renderTrial(i, true);
+        });
+      }
+      if (t.explain) note.textContent += ' ' + explainRow(row);
+      const back = control(box, 'back', 'К четырём строкам', () => {
+        show('', false);
+        panel.querySelector('[name=answer]').focus();
+      });
+      save();
+      if (focus) {
+        const target = solved ? back : t.pick === null ? box.querySelector('h3') : group.children[t.pick];
+        target.focus();
+      }
+    }
+    panel.querySelector('[data-hint]').onclick = () => show('hint', true);
+    picker.onchange = () => { state.row = Number(picker.value); show(''); };
+    function enable() {
+      if (!state.attempted || tools.querySelector('[data-method]')) return;
+      control(tools, 'method', 'Способ без ответа', () => show('method', true));
+      control(tools, 'probe', 'Как проверить точкой', () => show('probe', true));
+      control(tools, 'explain', 'Разобрать строку', () => show('explain', true));
+      control(tools, 'trial', 'Та же строка с другими числами', () => show('trial', true));
+    }
+    enable();
+    if (state.notice && state.notice !== 'result') show(state.notice);
+    return {
+      edit() {
+        if (state.notice !== 'trial') state.notice = '';
+      },
+      result(correct, first) {
+        state.attempted = true;
+        state.notice = 'result';
+        if (!correct) {
+          state.wrong = true;
+          state.row = first;
+          picker.value = String(first);
+        }
+        box.replaceChildren();
+        enable();
+        save();
+        if (correct) {
+          const status = [state.assisted && 'с помощью', state.wrong && 'после исправления',
+            state.familiar && 'есть знакомые строки'].filter(Boolean).join(', ');
+          message.textContent = 'Верно. Все четыре промежутка выбраны правильно. ' +
+            (status ? 'Результат (' + status + ').' : 'Самостоятельно с первой попытки.');
+        }
+      }
+    };
+  }
+
   function mountExercise(mode) {
     const check = mode === 'check';
     const panel = document.getElementById(mode + '-panel').querySelector('[data-exercise]');
-    let state = check ? readCheckState() : { variant: 0, draft: '', submitted: false };
+    let state = check ? readCheckState() : readPractice();
+    const notebook = new Map();
+    function visit(variant) {
+      // Preserve unfinished entries without retaining any text outside the answer format.
+      const copy = { ...state, draft: /^\d{0,4}$/.test(state.draft) ? state.draft : '' };
+      notebook.set(state.variant, copy);
+      try { sessionStorage.setItem(practiceKey + '.' + state.variant, JSON.stringify(copy)); } catch { /* In memory. */ }
+      const seen = [...new Set([...state.seen, ...createSet('practice', state.variant).rows.map(r => r.expression)])];
+      const saved = notebook.get(variant) || readPractice(variant);
+      state = saved ? { ...saved, familiar: true, seen } : freshPractice(variant, seen);
+      save();
+      draw(true);
+    }
     function save() {
+      if (!check) {
+        try {
+          const draft = /^\d{0,4}$/.test(state.draft) ? state.draft : '';
+          sessionStorage.setItem(practiceKey, JSON.stringify({ ...state, draft }));
+        } catch { /* The same work stays available in memory. */ }
+        return;
+      }
       if (check) {
         try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* In-memory fallback. */ }
       }
@@ -376,6 +635,8 @@
       const input = panel.querySelector('[name=answer]'), submit = panel.querySelector('[type=submit]');
       const next = panel.querySelector('[data-next]'), message = panel.querySelector('[data-feedback]');
       input.value = state.draft;
+      const practice = check ? null : rowPractice(panel, state, save, message, set);
+      if (practice && state.familiar) panel.querySelector('[data-variant]').textContent += ' Есть знакомые строки.';
       function result() {
         const correct = state.draft === set.answer;
         if (check) {
@@ -384,27 +645,21 @@
           message.textContent = (correct ? 'Верно. Все четыре промежутка выбраны правильно.'
             : 'Ответ принят. В сопоставлении есть ошибка.')
             + (next.disabled ? ' Все варианты контроля в этой вкладке пройдены.' : ' Можно перейти к новому варианту.');
-        } else if (correct) {
-          message.textContent = 'Верно. Все четыре промежутка выбраны правильно. Попробуй следующий вариант.';
         } else {
           const i = [...state.draft].findIndex((digit, index) => digit !== set.answer[index]);
-          panel.querySelector('[data-hint-row]').value = String(i);
-          message.textContent = 'Проверь строку ' + LETTERS[i] + '. ' + feedbackFor(set.rows[i], set.choices[Number(state.draft[i]) - 1]);
+          practice.result(correct, i);
+          if (!correct) message.textContent = 'Проверь строку ' + LETTERS[i] + '. ' + feedbackFor(set.rows[i], set.choices[Number(state.draft[i]) - 1]);
         }
       }
       if (check) {
         next.disabled = !state.submitted;
         if (state.submitted) result();
-      } else {
-        panel.querySelector('[data-hint]').onclick = () => {
-          const i = Number(panel.querySelector('[data-hint-row]').value);
-          message.textContent = 'Строка ' + LETTERS[i] + '. ' + set.rows[i].hint;
-        };
-      }
+      } else if (state.notice === 'result') result();
       input.oninput = () => {
         if (state.submitted) return;
         state.draft = input.value;
-        message.textContent = '';
+        if (practice) practice.edit();
+        if (!practice || state.notice !== 'trial') message.textContent = '';
         save();
       };
       panel.querySelector('form').onsubmit = e => {
@@ -418,19 +673,29 @@
         state.submitted = check;
         save();
         result();
+        if (practice) message.scrollIntoView({ block: 'nearest' });
       };
       next.onclick = () => {
         if (check && (!state.submitted || state.variant === VARIANTS - 1)) return;
+        if (practice) return visit((state.variant + 1) % VARIANTS);
         state = { variant: (state.variant + 1) % VARIANTS, draft: '', submitted: false };
         save();
         draw(true);
       };
+      if (practice && state.seen.length) {
+        const previous = document.createElement('button');
+        previous.type = 'button';
+        previous.dataset.previous = '';
+        previous.textContent = 'Предыдущий вариант';
+        previous.onclick = () => visit((state.variant + VARIANTS - 1) % VARIANTS);
+        next.after(previous);
+      }
       if (moveFocus) panel.querySelector('[data-variant]').focus();
     }
     draw();
   }
 
-  if (typeof module === 'object' && module.exports) module.exports = { createSet, intervalText, modelAt, VARIANTS };
+  if (typeof module === 'object' && module.exports) module.exports = { createSet, intervalText, modelAt, VARIANTS, followUp, explainRow };
   if (typeof document !== 'undefined') {
     mountModel();
     mountExercise('practice');
