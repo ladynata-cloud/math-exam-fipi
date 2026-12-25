@@ -17,6 +17,7 @@ let boardRenderFeedback=()=>{},boardRenderHint=()=>{},boardRenderHelp=()=>{};
 // catalogue, the board and the saved-attempt format keep their own order.
 function personalDrawings(id){
  if(boardSession)return;
+ if(id==='fn-explog')return globalThis.ProfileLogarithmPractice;
  if(id==='calc-graph')return globalThis.ProfileSlopePractice;
  if(id==='fn-parabola')return globalThis.ProfileParabolaPractice;
  if(id==='fn-hyperbola')return globalThis.ProfileHyperbolaPractice;

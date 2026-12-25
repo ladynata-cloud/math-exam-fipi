@@ -4821,11 +4821,12 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
   const linear = n => Math.abs(n) === 1 ? (n < 0 ? ' − x' : ' + x') : term(n) + 'x';
   const arg = n => n < 0 ? '(' + num(n) + ')' : num(n);
   const point = (x, y) => '(' + num(x) + '; ' + num(y) + ')';
-  const X = x => 156 + 25 * x;
   const Y = y => 119 - 17 * y;
 
   // Visible grid and highlighted points use a single mathematical coordinate system.
-  function diagram(alt, graph, marks, tangent, shade) {
+  function diagram(alt, graph, marks, tangent, shade, centerX = 0) {
+    // Shift the horizontal window without changing the unit grid.
+    const X = x => 156 + 25 * (x-centerX);
     const ink = '#163d54', blue = '#006966', red = '#a1390d';
     function line(x1, y1, x2, y2, color, width = 1) {
       return '<line x1="' + x1 + '" x2="' + x2 + '" y1="' + y1 + '" y2="' + y2 +
@@ -4836,8 +4837,9 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       '" viewBox="0 0 310 240" font-family="system-ui,sans-serif" font-size="14" font-weight="600">';
     svg += '<rect width="310" height="240" rx="12" fill="#f3f8fa"/>';
     for (let j = -5; j <= 5; j++) {
-      svg += line(X(j),Y(-5),X(j),Y(5),'#cedce2') + line(X(-5),Y(j),X(5),Y(j),'#cedce2');
-      svg += label(X(j),224,num(j)) + label(16,Y(j)+5,num(j));
+      const x = centerX + j;
+      svg += line(X(x),Y(-5),X(x),Y(5),'#cedce2') + line(X(centerX-5),Y(j),X(centerX+5),Y(j),'#cedce2');
+      svg += label(X(x),224,num(x)) + label(16,Y(j)+5,num(j));
     }
     if (shade) {
       const [a,b] = shade;
@@ -4848,12 +4850,12 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         svg += '<polygon points="' + pts + '" fill="#74cbbc" fill-opacity="0.62" stroke="' + blue + '"/>';
       }
     }
-    svg += line(X(-5),Y(0),291,Y(0),ink,1.5) + line(X(0),Y(-5),X(0),23,ink,1.5);
-    svg += '<path d="M296 119l-8 -4v8Z M156 18l-4 8h8Z" fill="' + ink + '"/>' + label(299,111,'x') + label(170,21,'y');
+    svg += line(X(centerX-5),Y(0),291,Y(0),ink,1.5) + line(X(0),Y(-5),X(0),23,ink,1.5);
+    svg += '<path d="M296 119l-8 -4v8Z M' + X(0) + ' 18l-4 8h8Z" fill="' + ink + '"/>' + label(299,111,'x') + label(X(0)+14,21,'y');
     function plot(f, color, width) {
       let data = '', connected = false;
       for (let i=-200;i<=200;i++) {
-        const x=i/40, y=f(x);
+        const x=centerX+i/40, y=f(x);
         if (!Number.isFinite(y) || Math.abs(y)>5) { connected=false; continue; }
         data += (connected ? 'L' : 'M') + (+X(x).toFixed(3)) + ' ' + (+Y(y).toFixed(3));
         connected=true;
@@ -4869,10 +4871,10 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
           '" stroke="' + ink + '" stroke-width="1.5" fill="none"/>';
       }
     }
-    for (const [x,y,name] of marks) {
+    for (const [x,y,name,below] of marks) {
       svg += '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="4.7" fill="' + red + '" stroke="white" stroke-width="1.6"/>';
       if (name) {
-        const shift = y >= 4 ? 18 : -10;
+        const shift = below || y >= 4 ? 18 : -10;
         svg += '<text x="' + (X(x)+9) + '" y="' + (Y(y)+shift) +
           '" stroke="white" stroke-width="3" paint-order="stroke" fill="' + ink + '">' + name + '</text>';
       }
@@ -5111,26 +5113,39 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         solution:'При x = 1 основание равно ' + num(a) + '. При x = ' + num(x) + ' выходит y = ' + num(a**x) + term(c) + ' = ' + num(answer) + '.'
       };
     },
-    anBaseLog(i) {
-      const [a,c,p]=[[2,1,3],[1.5,-1,1],[2,-2,-1]][i];
+    anBaseLog(i, original=false) {
+      const inverse=i===0 && !original, cube=i===1 && !original;
+      const [a,c,p]=[[2,1,3],cube?[1.5,-3,3]:[1.5,-1,1],[2,-2,-1]][i];
       const f=t=>Math.log(t)/Math.log(a)+c, x=a**p, answer=p+c;
-      const A=point(a*a,2+c);
+      const atA=inverse?-1:2, px=a**atA, py=atA+c, A=point(px,py);
+      const identity=(inverse || cube ? 'logₐ '+num(px)+' = '+num(py)+' − '+arg(c)+' = '+num(atA)+'. Тогда ' : '') +
+        (inverse?'1/a':'a²') + ' = ' + num(px);
+      const power=cube ? num(px)+' · '+num(a)+' = '+num(x)+' = ('+num(a)+')³. ' : '';
       return {
         title:'Основание логарифма по точке',
         prompt:'График y = logₐ x' + term(c) + ' при a > 1 проходит через A' + A + '. Найди y при x = ' + num(x) + '.',
-        figure:diagram('Логарифмическая кривая, точка A' + A,f,[[a*a,2+c,'A']]),
+        figure:diagram('Логарифмическая кривая, точка A' + A,f,[[px,py,'A',inverse||cube]],null,null,inverse?4:0),
         answer,
         mistake:[p,'Получился сам логарифм. Примени к нему вертикальный сдвиг из формулы.'],
         methods:[
           ['Убрать сдвиг и записать определение логарифма','Перейди от logₐ u = v к равенству a в степени v равно u.'],
-          ['Взять абсциссу A в качестве основания','Логарифм основания по этому же основанию равен 1. Проверь, получится ли ордината A с учётом сдвига.'],
+          ['Взять абсциссу A в качестве основания',inverse ?
+            'Абсцисса точки A меньше единицы. Проверь условие a > 1 и найди показатель по ординате A.' :
+            'Логарифм основания по этому же основанию равен 1. Проверь, получится ли ордината A с учётом сдвига.'],
           ['Внести вертикальный сдвиг под знак логарифма как слагаемое','Прибавление числа к значению и к аргументу действует на график по-разному.']
         ],
         steps:[
-          ['Чему равно основание a?', 'Вычти из ординаты A сдвиг ' + num(c) + '. Полученное число — показатель, в который надо возвести a для получения ' + num(a*a) + '.',a,'a² = ' + num(a*a) + '. При a > 1 берём a = ' + num(a) + '.'],
-          ['Найди значение функции при x = ' + num(x) + '.', 'Представь положительное число ' + num(x) + ' как степень ' + num(a) + '. К показателю прибавь сдвиг с его знаком.',answer,'Показатель равен ' + num(p) + '. Значение функции равно ' + num(answer) + '.']
+          ['Чему равно основание a?', inverse ?
+            'Вычти из ординаты A сдвиг ' + num(c) + '. В степени −1 основание даёт обратное число. Какое число при умножении на ' + num(px) + ' даёт единицу?' : cube ?
+            'Из ординаты A вычти сдвиг ' + arg(c) + '. Вычитание отрицательного числа заменяется сложением. В какой степени a даёт ' + num(px) + '?' :
+            'Вычти из ординаты A сдвиг ' + num(c) + '. Полученное число — показатель, в который надо возвести a для получения ' + num(px) + '.',
+            a,identity + '. При a > 1 берём a = ' + num(a) + '.'],
+          ['Найди значение функции при x = ' + num(x) + '.', cube ?
+            'Уже известно, что a² = ' + num(px) + '. Умножь это число на a и сравни с ' + num(x) + '. Как изменился показатель? Учти сдвиг.' :
+            'Представь положительное число ' + num(x) + ' как степень ' + num(a) + '. К показателю прибавь сдвиг с его знаком.',
+            answer,power + 'Показатель равен ' + num(p) + '. Значение функции равно ' + num(answer) + '.']
         ],
-        solution:'Из A' + A + ' получаем a² = ' + num(a*a) + ', поэтому a = ' + num(a) + '. Оба аргумента положительны. При x = ' + num(x) + ' имеем y = ' + num(p) + term(c) + ' = ' + num(answer) + '.'
+        solution:'Из A' + A + ' получаем ' + identity + ', поэтому a = ' + num(a) + '. Оба аргумента положительны. ' + power + 'При x = ' + num(x) + ' имеем y = ' + num(p) + term(c) + ' = ' + num(answer) + '.'
       };
     }
   };
@@ -5182,7 +5197,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       case 'anBaseExp': return item([6,10,3][i],
         'Проверь направление вертикального сдвига. Когда вычисляешь y по известному основанию, используй знак перед числом из исходной формулы.',
         'Это основание степени. Возведи его в степень с заданным показателем и учти вертикальный сдвиг.');
-      case 'anBaseLog': return item([5,-1,-5][i],
+      case 'anBaseLog': return item(2*task.answer-task.mistake[0],
         'Проверь, не учтён ли сдвиг дважды. Сначала найди показатель, в который надо возвести основание для получения нового x, затем один раз учти сдвиг.',
         'Найдено основание логарифма. В какую степень нужно его возвести, чтобы получить требуемую абсциссу? Затем учти сдвиг.');
     }
@@ -10123,6 +10138,10 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         if (!restored) s.squareAtA = true;
         return root.ProfileRehearsals[key](i,s.squareAtA !== true);
       }
+      if (key === 'anBaseLog' && i < 2) {
+        if (!restored) s.distinctLogValues = true;
+        return root.ProfileRehearsals[key](i,s.distinctLogValues !== true);
+      }
       if ((key === 'dSlope' && i !== 0) || key === 'fShift') {
         // The flag is local to each skill's storage key. Prior fShift rounds
         // never set it, even when dSlope had already adopted its new graph.
@@ -12409,6 +12428,20 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
         if(!inLesson('fn-explog',exp?/^fn-explog-[135]$/:/^fn-explog-[246]$/)||!numbers(m,['px','py','base','shift','target'])||m.base<=0||m.base===1||
           (exp?m.px!==1||!close(m.base+m.shift,m.py):!close(m.base**(m.py-m.shift),m.px)))return null;
         const value=exp?m.base**m.target:Math.log(m.target)/Math.log(m.base);
+        if(!exp&&task.conditionVersion===2&&/^fn-explog-[24]$/.test(task.id)){
+          if(m.base<=1||m.px<=0||m.target<=0)return null;
+          const atA=m.py-m.shift;
+          const base='Это основание логарифма. В какую степень его нужно возвести, чтобы получить заданное значение x?';
+          return diagnose([atA,m.base,value,value+m.shift],
+            [0,m.py,'Это ордината точки A. Вычтите сдвиг, чтобы найти показатель степени в этой точке.'],
+            [1,atA,'Это показатель степени для точки A. Какое основание в этой степени даёт абсциссу точки A?'],
+            [2,m.base,base],
+            [2,-value,'Сравните аргумент с единицей. При основании больше единицы какой знак должен иметь показатель?'],
+            [-1,m.base,base+' Затем прибавьте сдвиг.'],
+            [-1,atA,'Это показатель степени для точки A. Найдите показатель для заданного значения x и учтите сдвиг.'],
+            [-1,m.target,'Это аргумент логарифма. Найдите его логарифм и прибавьте сдвиг.'],
+            [-1,value,'Это показатель степени для заданного аргумента. Для ординаты осталось прибавить сдвиг.']);
+        }
         return final([...(exp?[]:[m.py-m.shift]),m.base,value,value+m.shift],value,
           'Это значение до вертикального сдвига. Прибавьте свободное слагаемое со своим знаком.');
       }
@@ -17070,6 +17103,39 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     parabolas[2],
     {...parabola(4, 2, -9, 0, -1, 5), conditionVersion:2},
     parabolas[4], parabolas[5]
+  ];
+  // Only personal practice changes. Keep the two original logarithm questions
+  // for existing attempts, the shared board and the checkpoint bank.
+  function reciprocalLog(i, base, shift, atA, exponent) {
+    const px=base**atA, py=atA+shift, target=base**exponent, answer=exponent+shift;
+    const sup=n=>String(n).replace(/[-0-9]/g, d=>d==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+    const given=`a${sup(atA)} = ${f(px)}`;
+    const power=(Number.isInteger(base)?f(base):`(${f(base)})`)+sup(exponent);
+    const task=T('fn-explog-'+i,
+      `График y = logₐ(x)${add(shift)}, где a > 1, проходит через A(${f(px)}; ${f(py)}). Найди y при x = ${f(target)}.`, [
+        S(`Чему равен logₐ(${f(px)}) в точке A?`, atA,
+          `Подставь ординату ${f(py)} вместо y и вычти сдвиг ${f(shift)}.`,
+          `logₐ(${f(px)}) = ${f(py)} − ${f(shift)} = ${f(atA)}. Это показатель степени для точки A.`, 'point'),
+        S('Какое основание a подходит для точки A?', base,
+          atA===1 ? 'В первой степени число сохраняется. Какое число стоит под знаком логарифма?' :
+            `При показателе −1 получаем обратное число. Какое число в произведении с ${f(px)} даёт единицу?`,
+          `${given}, поэтому a = ${f(base)}.`, 'coefficient'),
+        S(`В какую степень нужно возвести ${f(base)}, чтобы получить ${f(target)}?`, exponent,
+          exponent<0 ? `Аргумент меньше единицы. Проверь произведение ${f(base)} · ${f(target)}. Какой показатель даёт число, обратное основанию?` :
+            `Начни с единицы и умножай на ${f(base)}, пока не получишь ${f(target)}. Сколько умножений понадобилось?`,
+          `${power} = ${f(target)}, поэтому logₐ(${f(target)}) = ${f(exponent)}.`, 'target'),
+        S(`Чему равна ордината графика при x = ${f(target)}?`, answer,
+          `К показателю для x = ${f(target)} прибавь сдвиг ${f(shift)}.`,
+          `y = ${f(exponent)}${add(shift)} = ${f(answer)}.`, 'target')
+      ], answer,
+      `В точке A получаем logₐ(${f(px)}) = ${f(py)} − ${f(shift)} = ${f(atA)}. Значит, ${given} и a = ${f(base)}. Оба аргумента положительны. Так как ${power} = ${f(target)}, ордината равна ${f(exponent)}${add(shift)} = ${f(answer)}.`,
+      {kind:'logarithm-value',base,shift,target,px,py});
+    return {...task, conditionVersion:2};
+  }
+  const expLog=lessons.find(l=>l.id==='fn-explog').tasks;
+  root.ProfileLogarithmPractice = [
+    expLog[0], reciprocalLog(2, 2.5, 3, 1, -1), expLog[2],
+    reciprocalLog(4, 4, 1, -1, 2), expLog[4], expLog[5]
   ];
   root.ProfileLessons = (root.ProfileLessons || []).concat(lessons);
   if (typeof module !== 'undefined' && module.exports) module.exports = lessons;
@@ -63506,6 +63572,11 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
         svg += text(x - slope * dy, y - dy + 6, name, 'text-anchor="middle" style="font-size:18px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
         continue;
       }
+      if (task.meta.kind === 'logarithm-value' && task.conditionVersion === 2) {
+        const left = x > W - 100;
+        svg += text(x + (left ? -9 : 9), y + (left ? -10 : 21), name, 'text-anchor="' + (left ? 'end' : 'start') + '" style="font-size:17px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
+        continue;
+      }
       if (task.meta.kind === 'hyperbola-value' && task.conditionVersion === 2) {
         const m = task.meta, rising = (m.py - m.b) * (m.px - m.h) < 0;
         svg += text(x + 8, y + (rising ? 21 : -10), name, 'style="font-size:17px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
@@ -63586,6 +63657,7 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
       const model = (container, current, context) => {
         const updated = current?.id === task.id && (root.ProfileSlopePractice?.includes(current) ||
           (context?.individualPractice && (root.ProfileHyperbolaPractice?.includes(current) ||
+            root.ProfileLogarithmPractice?.includes(current) ||
             root.ProfileParabolaPractice?.includes(current))));
         return render(container, updated ? current : task, context);
       };
@@ -66729,6 +66801,7 @@ let boardRenderFeedback=()=>{},boardRenderHint=()=>{},boardRenderHelp=()=>{};
 // catalogue, the board and the saved-attempt format keep their own order.
 function personalDrawings(id){
  if(boardSession)return;
+ if(id==='fn-explog')return globalThis.ProfileLogarithmPractice;
  if(id==='calc-graph')return globalThis.ProfileSlopePractice;
  if(id==='fn-parabola')return globalThis.ProfileParabolaPractice;
  if(id==='fn-hyperbola')return globalThis.ProfileHyperbolaPractice;

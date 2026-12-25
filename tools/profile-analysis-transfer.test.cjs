@@ -14,11 +14,12 @@ function verify(q, values) {
     for(const text of [prompt,hint,explanation]) assert.ok(text && !/undefined|NaN|Infinity/.test(text));
   }
 }
-function graph(q, f, marks, tangent) {
+function graph(q, f, marks, tangent, centerX=0) {
+  const origin=156-25*centerX;
   const circles = [...q.figure.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)"/g)];
-  assert.deepEqual(circles.map(([,x,y])=>[(Number(x)-156)/25,(119-Number(y))/17]),marks);
+  assert.deepEqual(circles.map(([,x,y])=>[(Number(x)-origin)/25,(119-Number(y))/17]),marks);
   for (const [x,y] of marks) {
-    assert.ok(Math.abs(x)<=5 && Math.abs(y)<=5);
+    assert.ok(Math.abs(x-centerX)<=5 && Math.abs(y)<=5);
     close((tangent || f)(x),y);
   }
   const lines=[...q.figure.matchAll(/<path d="([^"]+)" fill="none" stroke="#(006966|a1390d)" stroke-width="2[.]/g)];
@@ -27,7 +28,7 @@ function graph(q, f, marks, tangent) {
     const samples=[...d.matchAll(/[ML]([\d.]+) ([\d.]+)/g)];
     assert.ok(samples.length>20);
     for(const [,x,y] of samples) {
-      const value = (color==='006966'?f:tangent)((Number(x)-156)/25);
+      const value = (color==='006966'?f:tangent)((Number(x)-origin)/25);
       assert.ok(Math.abs((119-Number(y))/17-value)<0.00031);
     }
   }
@@ -125,8 +126,8 @@ test('№11 · восстановление функций из напечата
       }
       assert.equal(feedback(q,String(f(t))),null);
     }
-    for(const key of ['anBaseExp','anBaseLog']) {
-      const task=bank[key](i);
+    for(const [key,original] of [['anBaseExp',false],['anBaseLog',false],['anBaseLog',true]]) {
+      const task=bank[key](i,original);
       const [u,w,target]=numbers(task.prompt.split('A(')[1]);
       const [offset]=numbers(task.prompt);
       const log=key==='anBaseLog';
@@ -135,7 +136,30 @@ test('№11 · восстановление функций из напечата
       assert.ok(base>0 && base!==1 && (!log || (target>0 && base>1)));
       close(curve(target),task.answer);
       verify(task,[base,task.answer]);
-      graph(task,curve,[[u,w]]);
+      const inverse=log && i===0 && !original;
+      graph(task,curve,[[u,w]],null,inverse?4:0);
+      if(log && i===0) {
+        assert.deepEqual([u,w,target,base,task.answer],inverse?[0.5,0,8,2,4]:[4,3,8,2,4]);
+        if(inverse) {
+          assert.match(task.steps[0][1],/обратное число/);
+          assert.match(task.solution,/0 − 1 = −1/);
+          assert.notEqual(u,task.answer);
+          // The grid, axis and curve use the same origin. x = 8 is in view.
+          assert.match(task.figure,/<line x1="56" x2="56" y1="204" y2="23"/);
+          assert.match(task.figure,/M56 18l/);
+          assert.match(task.figure,/<text x="256" y="224" [^>]+>8<\/text>/);
+          assert.match(task.figure,/L256 51L/);
+        }
+      } else if(log && i===1) {
+        assert.deepEqual([u,w,target,base,task.answer],original?[2.25,1,1.5,1.5,0]:[2.25,-1,3.375,1.5,0]);
+        if(!original) {
+          assert.notEqual(target/base+offset,task.answer);
+          assert.equal(task.mistake[0],3);
+          assert.equal(task.recovery.trap[0],-3);
+          assert.match(task.solution,/−1 − [(]−3[)] = 2/);
+          assert.match(task.solution,/2,25 · 1,5 = 3,375/);
+        }
+      } else if(log) assert.deepEqual(task,bank[key](i));
     }
   }
 });

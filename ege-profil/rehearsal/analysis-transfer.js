@@ -5,11 +5,12 @@
   const linear = n => Math.abs(n) === 1 ? (n < 0 ? ' − x' : ' + x') : term(n) + 'x';
   const arg = n => n < 0 ? '(' + num(n) + ')' : num(n);
   const point = (x, y) => '(' + num(x) + '; ' + num(y) + ')';
-  const X = x => 156 + 25 * x;
   const Y = y => 119 - 17 * y;
 
   // Visible grid and highlighted points use a single mathematical coordinate system.
-  function diagram(alt, graph, marks, tangent, shade) {
+  function diagram(alt, graph, marks, tangent, shade, centerX = 0) {
+    // Shift the horizontal window without changing the unit grid.
+    const X = x => 156 + 25 * (x-centerX);
     const ink = '#163d54', blue = '#006966', red = '#a1390d';
     function line(x1, y1, x2, y2, color, width = 1) {
       return '<line x1="' + x1 + '" x2="' + x2 + '" y1="' + y1 + '" y2="' + y2 +
@@ -20,8 +21,9 @@
       '" viewBox="0 0 310 240" font-family="system-ui,sans-serif" font-size="14" font-weight="600">';
     svg += '<rect width="310" height="240" rx="12" fill="#f3f8fa"/>';
     for (let j = -5; j <= 5; j++) {
-      svg += line(X(j),Y(-5),X(j),Y(5),'#cedce2') + line(X(-5),Y(j),X(5),Y(j),'#cedce2');
-      svg += label(X(j),224,num(j)) + label(16,Y(j)+5,num(j));
+      const x = centerX + j;
+      svg += line(X(x),Y(-5),X(x),Y(5),'#cedce2') + line(X(centerX-5),Y(j),X(centerX+5),Y(j),'#cedce2');
+      svg += label(X(x),224,num(x)) + label(16,Y(j)+5,num(j));
     }
     if (shade) {
       const [a,b] = shade;
@@ -32,12 +34,12 @@
         svg += '<polygon points="' + pts + '" fill="#74cbbc" fill-opacity="0.62" stroke="' + blue + '"/>';
       }
     }
-    svg += line(X(-5),Y(0),291,Y(0),ink,1.5) + line(X(0),Y(-5),X(0),23,ink,1.5);
-    svg += '<path d="M296 119l-8 -4v8Z M156 18l-4 8h8Z" fill="' + ink + '"/>' + label(299,111,'x') + label(170,21,'y');
+    svg += line(X(centerX-5),Y(0),291,Y(0),ink,1.5) + line(X(0),Y(-5),X(0),23,ink,1.5);
+    svg += '<path d="M296 119l-8 -4v8Z M' + X(0) + ' 18l-4 8h8Z" fill="' + ink + '"/>' + label(299,111,'x') + label(X(0)+14,21,'y');
     function plot(f, color, width) {
       let data = '', connected = false;
       for (let i=-200;i<=200;i++) {
-        const x=i/40, y=f(x);
+        const x=centerX+i/40, y=f(x);
         if (!Number.isFinite(y) || Math.abs(y)>5) { connected=false; continue; }
         data += (connected ? 'L' : 'M') + (+X(x).toFixed(3)) + ' ' + (+Y(y).toFixed(3));
         connected=true;
@@ -53,10 +55,10 @@
           '" stroke="' + ink + '" stroke-width="1.5" fill="none"/>';
       }
     }
-    for (const [x,y,name] of marks) {
+    for (const [x,y,name,below] of marks) {
       svg += '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="4.7" fill="' + red + '" stroke="white" stroke-width="1.6"/>';
       if (name) {
-        const shift = y >= 4 ? 18 : -10;
+        const shift = below || y >= 4 ? 18 : -10;
         svg += '<text x="' + (X(x)+9) + '" y="' + (Y(y)+shift) +
           '" stroke="white" stroke-width="3" paint-order="stroke" fill="' + ink + '">' + name + '</text>';
       }
@@ -295,26 +297,39 @@
         solution:'При x = 1 основание равно ' + num(a) + '. При x = ' + num(x) + ' выходит y = ' + num(a**x) + term(c) + ' = ' + num(answer) + '.'
       };
     },
-    anBaseLog(i) {
-      const [a,c,p]=[[2,1,3],[1.5,-1,1],[2,-2,-1]][i];
+    anBaseLog(i, original=false) {
+      const inverse=i===0 && !original, cube=i===1 && !original;
+      const [a,c,p]=[[2,1,3],cube?[1.5,-3,3]:[1.5,-1,1],[2,-2,-1]][i];
       const f=t=>Math.log(t)/Math.log(a)+c, x=a**p, answer=p+c;
-      const A=point(a*a,2+c);
+      const atA=inverse?-1:2, px=a**atA, py=atA+c, A=point(px,py);
+      const identity=(inverse || cube ? 'logₐ '+num(px)+' = '+num(py)+' − '+arg(c)+' = '+num(atA)+'. Тогда ' : '') +
+        (inverse?'1/a':'a²') + ' = ' + num(px);
+      const power=cube ? num(px)+' · '+num(a)+' = '+num(x)+' = ('+num(a)+')³. ' : '';
       return {
         title:'Основание логарифма по точке',
         prompt:'График y = logₐ x' + term(c) + ' при a > 1 проходит через A' + A + '. Найди y при x = ' + num(x) + '.',
-        figure:diagram('Логарифмическая кривая, точка A' + A,f,[[a*a,2+c,'A']]),
+        figure:diagram('Логарифмическая кривая, точка A' + A,f,[[px,py,'A',inverse||cube]],null,null,inverse?4:0),
         answer,
         mistake:[p,'Получился сам логарифм. Примени к нему вертикальный сдвиг из формулы.'],
         methods:[
           ['Убрать сдвиг и записать определение логарифма','Перейди от logₐ u = v к равенству a в степени v равно u.'],
-          ['Взять абсциссу A в качестве основания','Логарифм основания по этому же основанию равен 1. Проверь, получится ли ордината A с учётом сдвига.'],
+          ['Взять абсциссу A в качестве основания',inverse ?
+            'Абсцисса точки A меньше единицы. Проверь условие a > 1 и найди показатель по ординате A.' :
+            'Логарифм основания по этому же основанию равен 1. Проверь, получится ли ордината A с учётом сдвига.'],
           ['Внести вертикальный сдвиг под знак логарифма как слагаемое','Прибавление числа к значению и к аргументу действует на график по-разному.']
         ],
         steps:[
-          ['Чему равно основание a?', 'Вычти из ординаты A сдвиг ' + num(c) + '. Полученное число — показатель, в который надо возвести a для получения ' + num(a*a) + '.',a,'a² = ' + num(a*a) + '. При a > 1 берём a = ' + num(a) + '.'],
-          ['Найди значение функции при x = ' + num(x) + '.', 'Представь положительное число ' + num(x) + ' как степень ' + num(a) + '. К показателю прибавь сдвиг с его знаком.',answer,'Показатель равен ' + num(p) + '. Значение функции равно ' + num(answer) + '.']
+          ['Чему равно основание a?', inverse ?
+            'Вычти из ординаты A сдвиг ' + num(c) + '. В степени −1 основание даёт обратное число. Какое число при умножении на ' + num(px) + ' даёт единицу?' : cube ?
+            'Из ординаты A вычти сдвиг ' + arg(c) + '. Вычитание отрицательного числа заменяется сложением. В какой степени a даёт ' + num(px) + '?' :
+            'Вычти из ординаты A сдвиг ' + num(c) + '. Полученное число — показатель, в который надо возвести a для получения ' + num(px) + '.',
+            a,identity + '. При a > 1 берём a = ' + num(a) + '.'],
+          ['Найди значение функции при x = ' + num(x) + '.', cube ?
+            'Уже известно, что a² = ' + num(px) + '. Умножь это число на a и сравни с ' + num(x) + '. Как изменился показатель? Учти сдвиг.' :
+            'Представь положительное число ' + num(x) + ' как степень ' + num(a) + '. К показателю прибавь сдвиг с его знаком.',
+            answer,power + 'Показатель равен ' + num(p) + '. Значение функции равно ' + num(answer) + '.']
         ],
-        solution:'Из A' + A + ' получаем a² = ' + num(a*a) + ', поэтому a = ' + num(a) + '. Оба аргумента положительны. При x = ' + num(x) + ' имеем y = ' + num(p) + term(c) + ' = ' + num(answer) + '.'
+        solution:'Из A' + A + ' получаем ' + identity + ', поэтому a = ' + num(a) + '. Оба аргумента положительны. ' + power + 'При x = ' + num(x) + ' имеем y = ' + num(p) + term(c) + ' = ' + num(answer) + '.'
       };
     }
   };
@@ -366,7 +381,7 @@
       case 'anBaseExp': return item([6,10,3][i],
         'Проверь направление вертикального сдвига. Когда вычисляешь y по известному основанию, используй знак перед числом из исходной формулы.',
         'Это основание степени. Возведи его в степень с заданным показателем и учти вертикальный сдвиг.');
-      case 'anBaseLog': return item([5,-1,-5][i],
+      case 'anBaseLog': return item(2*task.answer-task.mistake[0],
         'Проверь, не учтён ли сдвиг дважды. Сначала найди показатель, в который надо возвести основание для получения нового x, затем один раз учти сдвиг.',
         'Найдено основание логарифма. В какую степень нужно его возвести, чтобы получить требуемую абсциссу? Затем учти сдвиг.');
     }

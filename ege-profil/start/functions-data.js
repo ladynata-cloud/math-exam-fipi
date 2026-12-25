@@ -290,6 +290,39 @@
     {...parabola(4, 2, -9, 0, -1, 5), conditionVersion:2},
     parabolas[4], parabolas[5]
   ];
+  // Only personal practice changes. Keep the two original logarithm questions
+  // for existing attempts, the shared board and the checkpoint bank.
+  function reciprocalLog(i, base, shift, atA, exponent) {
+    const px=base**atA, py=atA+shift, target=base**exponent, answer=exponent+shift;
+    const sup=n=>String(n).replace(/[-0-9]/g, d=>d==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+    const given=`a${sup(atA)} = ${f(px)}`;
+    const power=(Number.isInteger(base)?f(base):`(${f(base)})`)+sup(exponent);
+    const task=T('fn-explog-'+i,
+      `График y = logₐ(x)${add(shift)}, где a > 1, проходит через A(${f(px)}; ${f(py)}). Найди y при x = ${f(target)}.`, [
+        S(`Чему равен logₐ(${f(px)}) в точке A?`, atA,
+          `Подставь ординату ${f(py)} вместо y и вычти сдвиг ${f(shift)}.`,
+          `logₐ(${f(px)}) = ${f(py)} − ${f(shift)} = ${f(atA)}. Это показатель степени для точки A.`, 'point'),
+        S('Какое основание a подходит для точки A?', base,
+          atA===1 ? 'В первой степени число сохраняется. Какое число стоит под знаком логарифма?' :
+            `При показателе −1 получаем обратное число. Какое число в произведении с ${f(px)} даёт единицу?`,
+          `${given}, поэтому a = ${f(base)}.`, 'coefficient'),
+        S(`В какую степень нужно возвести ${f(base)}, чтобы получить ${f(target)}?`, exponent,
+          exponent<0 ? `Аргумент меньше единицы. Проверь произведение ${f(base)} · ${f(target)}. Какой показатель даёт число, обратное основанию?` :
+            `Начни с единицы и умножай на ${f(base)}, пока не получишь ${f(target)}. Сколько умножений понадобилось?`,
+          `${power} = ${f(target)}, поэтому logₐ(${f(target)}) = ${f(exponent)}.`, 'target'),
+        S(`Чему равна ордината графика при x = ${f(target)}?`, answer,
+          `К показателю для x = ${f(target)} прибавь сдвиг ${f(shift)}.`,
+          `y = ${f(exponent)}${add(shift)} = ${f(answer)}.`, 'target')
+      ], answer,
+      `В точке A получаем logₐ(${f(px)}) = ${f(py)} − ${f(shift)} = ${f(atA)}. Значит, ${given} и a = ${f(base)}. Оба аргумента положительны. Так как ${power} = ${f(target)}, ордината равна ${f(exponent)}${add(shift)} = ${f(answer)}.`,
+      {kind:'logarithm-value',base,shift,target,px,py});
+    return {...task, conditionVersion:2};
+  }
+  const expLog=lessons.find(l=>l.id==='fn-explog').tasks;
+  root.ProfileLogarithmPractice = [
+    expLog[0], reciprocalLog(2, 2.5, 3, 1, -1), expLog[2],
+    reciprocalLog(4, 4, 1, -1, 2), expLog[4], expLog[5]
+  ];
   root.ProfileLessons = (root.ProfileLessons || []).concat(lessons);
   if (typeof module !== 'undefined' && module.exports) module.exports = lessons;
 })(globalThis);

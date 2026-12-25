@@ -295,6 +295,11 @@
         svg += text(x - slope * dy, y - dy + 6, name, 'text-anchor="middle" style="font-size:18px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
         continue;
       }
+      if (task.meta.kind === 'logarithm-value' && task.conditionVersion === 2) {
+        const left = x > W - 100;
+        svg += text(x + (left ? -9 : 9), y + (left ? -10 : 21), name, 'text-anchor="' + (left ? 'end' : 'start') + '" style="font-size:17px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
+        continue;
+      }
       if (task.meta.kind === 'hyperbola-value' && task.conditionVersion === 2) {
         const m = task.meta, rising = (m.py - m.b) * (m.px - m.h) < 0;
         svg += text(x + 8, y + (rising ? 21 : -10), name, 'style="font-size:17px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
@@ -375,6 +380,7 @@
       const model = (container, current, context) => {
         const updated = current?.id === task.id && (root.ProfileSlopePractice?.includes(current) ||
           (context?.individualPractice && (root.ProfileHyperbolaPractice?.includes(current) ||
+            root.ProfileLogarithmPractice?.includes(current) ||
             root.ProfileParabolaPractice?.includes(current))));
         return render(container, updated ? current : task, context);
       };

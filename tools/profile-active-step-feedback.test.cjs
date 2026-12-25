@@ -189,6 +189,46 @@ async function simulate(browser,width) {
   assert.equal((await read('dSlope')).result,'alone');
   await close();
 
+  await open(11,'anBaseLog');
+  const logPrompt=async (i,original)=>{
+    assert.equal(await d.locator('.prompt').textContent(),bank.anBaseLog(i,original).prompt);
+    assert.equal(await d.locator('figure svg circle').getAttribute('cx'),i===1?'212.25':original?'256':'68.5');
+  };
+  await logPrompt(0,false);
+  await send('2');
+  await next.press('Enter');
+  await input.fill('3');
+  await page.reload();
+  await open(11,'anBaseLog');
+  await logPrompt(0,false);
+  assert.equal((await read('anBaseLog')).step,1);
+  assert.equal(await input.inputValue(),'3');
+  await input.press('Enter');
+  assert.match(await d.locator('#message').textContent(),/сам логарифм/);
+  await send('4');
+  assert.equal((await read('anBaseLog')).result,'help');
+  await again();
+  await logPrompt(1,false);
+  await input.fill('−0,75');
+  await page.reload();
+  await open(11,'anBaseLog');
+  await logPrompt(1,false);
+  assert.equal(await input.inputValue(),'−0,75');
+  await send('0');
+  assert.equal((await read('anBaseLog')).result,'alone');
+  await close();
+  for (const round of [0,1]) for (const draft of ['','3']) {
+    const saved={round,draft,work:'',step:0,stage:'try',mistake:false,
+      wrong:false,hint:false,picked:[],help:false,result:'',attempt:''};
+    await page.evaluate(([k,s])=>localStorage.setItem(k,JSON.stringify(s)),[prefix+'anBaseLog',saved]);
+    await page.reload();
+    await open(11,'anBaseLog');
+    await logPrompt(round,true);
+    assert.equal(await input.inputValue(),draft);
+    await send(round?'0':'4');
+    assert.equal((await read('anBaseLog')).result,'alone');
+    await close();
+  }
   for (const [round,oldSides] of [[1,[4,3]],[2,[3,5]]]) {
     const saved={round, draft:'7',work:'',step:0, stage:'try', mistake:false,
       wrong:false,hint:false,picked:[],help:false,result:'',attempt:''};
