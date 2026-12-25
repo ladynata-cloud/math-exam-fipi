@@ -208,6 +208,30 @@ async function simulate(browser,width) {
     }
     await close();
   }
+  for (const round of [0,1,2]) {
+    const saved={round,draft:round?'13':'',work:'',step:0,stage:'try',mistake:false,
+      wrong:false,hint:false,picked:[],help:false,result:'',attempt:''};
+    await page.evaluate(([k,s])=>localStorage.setItem(k,JSON.stringify(s)),[prefix+'anParabola',saved]);
+    await page.reload();
+    await open(11,'anParabola');
+    const old=bank.anParabola(round,true), next=bank.anParabola((round+1)%3);
+    assert.equal(await d.locator('.prompt').textContent(),old.prompt);
+    assert.equal(await input.inputValue(),saved.draft);
+    await send(String(old.answer));
+    if(round===2) await d.getByText('Повторить знакомый пример',{exact:true}).press('Enter');
+    else await again();
+    assert.equal(await d.locator('.prompt').textContent(),next.prompt);
+    const wrong=String(next.unsquared[0]);
+    await send(wrong);
+    assert.match(await d.locator('#message').textContent(),/разность абсцисс/);
+    await page.reload();
+    await open(11,'anParabola');
+    assert.equal(await d.locator('.prompt').textContent(),next.prompt);
+    assert.equal(await input.inputValue(),wrong);
+    await send(String(next.answer));
+    assert.equal((await read('anParabola')).result,'help');
+    await close();
+  }
   // fShift was stored without separateHeights even after dSlope adopted it.
   // The pending answer belongs to the old graph until the next round starts.
   const oldHyperbola={round:1,draft:'',work:'-6',step:1,stage:'steps',mistake:false,

@@ -280,6 +280,16 @@
     {...hyperbola(5, 2, -5, 5, -3, 0), conditionVersion:2},
     {...hyperbola(6, -1, 3, 1, -1, -5), conditionVersion:2}
   ];
+  // A unit displacement hid a missing square in the coefficient or the
+  // requested ordinate. Keep the final answers and every previous attempt.
+  const parabolas=lessons.find(l=>l.id==='fn-parabola').tasks;
+  root.ProfileParabolaPractice = [
+    {...parabola(1, 1, -4, -2, 14, -1), conditionVersion:2},
+    {...parabola(2, -2, 11, -4, 7, 1), conditionVersion:2},
+    parabolas[2],
+    {...parabola(4, 2, -9, 0, -1, 5), conditionVersion:2},
+    parabolas[4], parabolas[5]
+  ];
   root.ProfileLessons = (root.ProfileLessons || []).concat(lessons);
   if (typeof module !== 'undefined' && module.exports) module.exports = lessons;
 })(globalThis);

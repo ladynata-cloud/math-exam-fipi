@@ -54,6 +54,8 @@
       return {message:q.mistake[1], help:true, first};
     if (r && final && matches(raw,r.trap[0]))
       return {message:r.trap[1], help:true};
+    if (final && q.unsquared?.some(value=>matches(raw,value)))
+      return {message:'Проверь обе подстановки. Сначала для точки A, затем для заданного x умножь разность абсцисс на саму себя. Не возводи в квадрат коэффициент или сдвиг по вертикали.', help:true};
     if (final && Number.isFinite(q.heightCount) && matches(raw,q.heightCount))
       return {message:'Столько точек по каждую сторону оси x. Положение точки показывает знак функции. Для знака производной сравни концы каждой касательной. Где правый конец ниже левого?', help:true};
     if (r && choice && matches(raw,q.steps[0][2]))
@@ -197,6 +199,10 @@
     function task(restored) {
       // Preserve the exact diagram and step of a saved attempt.
       const i = s.round%3;
+      if (key === 'anParabola') {
+        if (!restored) s.squareAtA = true;
+        return root.ProfileRehearsals[key](i,s.squareAtA !== true);
+      }
       if ((key === 'dSlope' && i !== 0) || key === 'fShift') {
         // The flag is local to each skill's storage key. Prior fShift rounds
         // never set it, even when dSlope had already adopted its new graph.
