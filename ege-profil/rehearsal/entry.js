@@ -1,14 +1,23 @@
 (function (root) {
   'use strict';
-  const base = document.currentScript.src;
-  const path = location.pathname.replace(/index\.html$/, '');
+  // Some readers execute a downloaded script after parsing the document.
+  // Recover the embedded entry by its own marker, never by the file name.
+  const source = '/ege-profil/rehearsal/entry.js';
+  const script = document.currentScript || (root.MathExamTrainerOffline &&
+    document.querySelector('script[data-inline-source="' + source + '"]'));
+  if (!script) return;
+  const base = script.src;
+  // A downloaded file can be renamed. Only our inlined START entry opts in.
+  const embedded = !base && root.MathExamTrainerOffline &&
+    script.dataset?.inlineSource === source;
+  const path = embedded ? '/ege-profil/start/' : location.pathname.replace(/index\.html$/, '');
   const main = path === '/ege-profil/';
   const first = path === '/ege-profil/start/';
   const second = path === '/ege-profil/part-two/';
   const params = new URLSearchParams(location.search);
   if (typeof root.HTMLDialogElement?.prototype.showModal !== 'function' ||
-      root.self !== root.top || !/^https?:$/.test(location.protocol) ||
-      root.MathExamTrainerOffline || params.get('groupLesson') === '1' ||
+      root.self !== root.top || params.get('groupLesson') === '1' ||
+      (!embedded && (!/^https?:$/.test(location.protocol) || root.MathExamTrainerOffline)) ||
       ['board','room','mirror','print'].some(k => params.has(k))) return;
 
   // Numbers here are display numbers, never legacy storage keys.
@@ -302,6 +311,11 @@
 
   const requests = new Map();
   function load(name) {
+    if (embedded) {
+      const present = name === 'practice' ? root.ProfilePractice?.prepare :
+        banks[name]?.split(' ').every(key => typeof root.ProfileRehearsals?.[key] === 'function');
+      return present ? Promise.resolve() : Promise.reject(new Error('Missing local practice module: ' + name));
+    }
     if (!requests.has(name)) requests.set(name, new Promise((resolve,reject) => {
       const s = document.createElement('script');
       s.src = new URL(name + '.js', base).href;

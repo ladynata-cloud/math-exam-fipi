@@ -106,12 +106,15 @@
     const host = tag('div');
     host.dataset.profilePractice = '';
     const view = host.attachShadow({mode:'open'});
-    const style = tag('link');
-    style.rel = 'stylesheet';
-    style.href = new URL('practice.css',base).href;
+    const embedded = !base && root.MathExamTrainerOffline;
+    const style = embedded
+      ? document.getElementById('profile-practice-style').content.querySelector('style').cloneNode(true)
+      : tag('link');
     const dialog = tag('dialog');
     dialog.setAttribute('aria-labelledby','title');
-    const ready = new Promise((resolve,reject) => {
+    const ready = embedded ? Promise.resolve() : new Promise((resolve,reject) => {
+      style.rel = 'stylesheet';
+      style.href = new URL('practice.css',base).href;
       style.onload = resolve;
       style.onerror = reject;
     });

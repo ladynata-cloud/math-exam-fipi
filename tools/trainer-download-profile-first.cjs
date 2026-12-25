@@ -164,6 +164,76 @@ async function checkStartExamRoutes(page) {
   assert.deepEqual(await readSavedWork(), saved, 'legacy and official routes preserve existing START answers, drafts, attempts and earned work');
 }
 
+async function checkStartPractice(page) {
+  const dir = path.join(__dirname, '../ege-profil/rehearsal');
+  const readAsset = name => fs.readFileSync(path.join(dir, name), 'utf8')
+    .replace(/\r\n/g, '\n').replace(/[\t ]+$/gm, '').trim();
+  // Verify the exact packaged sources as well as running a learner journey.
+  const files = fs.readdirSync(dir).filter(name => name.endsWith('.js')).sort();
+  const included = await page.locator('script[data-inline-source^="/ege-profil/rehearsal/"]').evaluateAll(
+    scripts => scripts.map(s => [s.dataset.inlineSource.split('/').pop(), s.textContent.trim()]));
+  assert.deepEqual(included.map(([name]) => name).sort(), files);
+  for (const [name, text] of included) {
+    assert.equal(hash(text), hash(readAsset(name).replace(/<\/script/gi, '<\\/script')), name);
+  }
+  const css = await page.locator('#profile-practice-style').evaluate(t => t.content.querySelector('style').textContent.trim());
+  assert.equal(hash(css), hash(readAsset('practice.css')));
+  const skills = files.filter(name => name.endsWith('-transfer.js')).flatMap(name => Object.keys(require(path.join(dir, name))));
+  const menus = new Set();
+  const go = async route => {
+    const url = new URL(page.url());
+    url.hash = route;
+    await page.goto(url.href);
+  };
+  for (let n = 1; n <= 12; n++) {
+    await go('#fipi/2027/' + n);
+    await page.locator('[data-rehearse="' + n + '"]').first().waitFor();
+    const keys = await page.evaluate(() => ProfileRehearsal.selection().filter(key =>
+      typeof ProfileRehearsals[key] === 'function'));
+    keys.forEach(key => menus.add(key));
+  }
+  assert.equal(skills.length, 186);
+  assert.deepEqual(skills.filter(key => !menus.has(key)), [], 'every first-part skill is reachable');
+
+  await go('#practice/stereo-box/independent');
+  await page.locator('#answer').fill('998');
+  await page.locator('#submit-answer').press('Enter');
+  const trigger = '[data-rehearse="sHeight"]';
+  await page.locator('#feedback ' + trigger).press('Enter');
+  const dialog = page.locator('[data-profile-practice] dialog[open]');
+  const field = dialog.locator('#value');
+  const submit = async value => { await field.fill(value); await field.press('Enter'); };
+  assert.equal(await dialog.locator('select').inputValue(), 'sHeight');
+  assert.match(await dialog.locator('.prompt').innerText(), /280/);
+  await finiteFigure(page, '[data-profile-practice] figure svg');
+  await submit('');
+  assert.doesNotMatch(await dialog.locator('#message').innerText(), /\d/);
+  await submit('40');
+  assert.match(await dialog.locator('#message').innerText(), /280/);
+  await page.reload();
+  assert.equal(await page.locator('#answer').inputValue(), '998');
+  await page.locator(trigger).first().press('Enter');
+  assert.equal(await field.inputValue(), '40');
+  const next = dialog.getByRole('button', { name: 'Продолжить со второго шага' });
+  assert(await next.evaluate(button => {
+    const panel = button.closest('dialog');
+    return panel.scrollWidth <= panel.clientWidth + 1 &&
+      button.getBoundingClientRect().bottom <= panel.getBoundingClientRect().bottom + 1 &&
+      panel.querySelector('#value').getBoundingClientRect().top >= panel.querySelector('header').getBoundingClientRect().bottom - 1;
+  }));
+  await next.press('Enter');
+  await submit('7');
+  assert.match(await dialog.locator('#status').innerText(), /с помощью/);
+  await dialog.getByRole('button', { name: 'Решить другую задачу' }).press('Enter');
+  assert.equal(await field.inputValue(), '');
+  await submit('3');
+  assert.match(await dialog.locator('#status').innerText(), /с первой попытки/);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'detached'});
+  const session = await page.evaluate(key => JSON.parse(localStorage[key]).sessions['stereo-box:independent'], startKey);
+  assert(session.assisted && !session.done && session.draft === '998', 'the original draft and its help flag survive');
+}
+
 const scenarios = {
   async 'ege-profil-start'(page) {
     await seedOtherProgress(page);
@@ -263,6 +333,7 @@ const scenarios = {
     assert.match(await page.locator('.result-panel h1').innerText(), /самостоятельно/);
     await checkStartNumericDomain(page);
     await checkStartExamRoutes(page);
+    await checkStartPractice(page);
     await otherProgressIntact(page);
   },
 
