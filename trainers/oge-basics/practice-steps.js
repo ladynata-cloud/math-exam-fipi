@@ -244,52 +244,200 @@
     next();
   }
 
+  // Option IDs identify roles (e.g. numerator), not what the pupil answers.
+  function valueOfAnswer(t) {
+    const raw = t.kind==='choice' ? t.options?.find(o=>o.id===t.answer)?.html : t.answer;
+    if (raw && typeof raw==='object') return raw.n/raw.d;
+    const parts = String(raw).replace('−','-').replace(',','.').split('/');
+    return Number(parts[0])/(parts.length===2 ? Number(parts[1]) : 1);
+  }
+
+  function nextExample(api, source) {
+    const before = valueOfAnswer(source);
+    for (let i=0;i<120;i++) {
+      const t = api.makePracticeTask();
+      if (t.skill!==source.skill || t.label!==source.label || t.prompt===source.prompt) continue;
+      if (t.skill==='parts' && t.answer!==source.answer) continue;
+      if (t.skill==='compare' && t.options.map(o=>o.html).sort().join('|')===source.options.map(o=>o.html).sort().join('|')) continue;
+      if (t.skill==='ceil' && t.prompt.includes('краски')!==source.prompt.includes('краски')) continue;
+      const after = valueOfAnswer(t);
+      if (Number.isFinite(before) && Number.isFinite(after) && Math.abs(before-after)>1e-8) return t;
+    }
+  }
+
+  // This ungraded exercise has its own draft in the current history entry.
+  // Never hydrate the native bank, counters, parent form or checkpoint from here.
+  function savedCheck(id) {
+    try {
+      const record = history.state?.mxBasicsCheck;
+      if (record?.id!==id || record.version!==1) return null;
+      const t = record.task;
+      if (![t.prompt,t.hint1,t.hint2,t.solution,t.skill,t.label].every(v=>typeof v==='string' && v.length<700) ||
+          !['choice','input'].includes(t.kind) || !Number.isFinite(valueOfAnswer(t))) return null;
+      if (t.kind==='choice' && (!Array.isArray(t.options) || t.options.length!==2 ||
+          !t.options.every(o=>typeof o.id==='string' && typeof o.html==='string' && o.html.length<50))) return null;
+      if (typeof record.draft!=='string' || record.draft.length>30 ||
+          !['wrong','method','solution','done','draft'].includes(record.status) ||
+          typeof record.assisted!=='boolean' || typeof record.corrected!=='boolean') return null;
+      if (record.status==='solution') record.assisted=true;
+      if (record.status==='method') record.guided=true;
+      return record;
+    } catch { return null; }
+  }
+
+  function saveCheck(record) {
+    try {
+      const prior=history.state;
+      if (prior!=null && Object.getPrototypeOf(prior)!==Object.prototype) return;
+      const draft=/^[0-9., /+−-]*$/.test(record.draft) || record.task.kind==='choice' ? record.draft : '';
+      const status=draft ? record.status : ['solution','method'].includes(record.status) ? record.status:'draft';
+      history.replaceState({...prior,mxBasicsCheck:{...record,draft,status}},'');
+    } catch { /* The in-memory check still works if browser history is unavailable. */ }
+  }
+
+  // The method is a separate choice after an attempt. Keep the final calculation
+  // behind the solution button, even when the learner comes back after a reload.
+  function checkMethod(t) {
+    const [a,b] = numbers(t.prompt);
+    switch (t.skill) {
+      case '0': case '1': case '2': case '3': case 'move': {
+        const right=t.skill==='move' ? t.prompt.includes('вправо') : ['0','3'].includes(t.skill);
+        const reason=t.skill==='3' ? 'Вычесть отрицательное число значит прибавить противоположное. '
+          : t.skill==='1' ? 'Прибавить отрицательное число значит вычесть его модуль. ' : '';
+        if (!b) return 'Если шагов нет, конечная точка совпадает со стартовой.';
+        return reason+'От точки '+fmt(a)+' двигайся '+(right?'вправо':'влево')+
+          '. Запиши это действием '+fmt(a)+(right?' + ':' − ')+b+'. Саму точку старта не считай.';
+      }
+      case 'kmm': return 'Каждый километр содержит 1000 метров. Вычисли '+fmt(a)+' · 1000.';
+      case 'm2cm2': return 'В квадрате со стороной 1 м помещается 100 рядов по 100 квадратных сантиметров. Вычисли '+fmt(a)+' · 10 000.';
+      case 'cm2m2': return 'Собери квадратные сантиметры в квадраты по 100 × 100 клеток. Вычисли '+fmt(a)+' : 10 000.';
+      case 'ceil': return 'Сначала возьми целую часть. Проверь, покроет ли она всю потребность. Если осталась даже часть упаковки, понадобится ещё одна целая.';
+      case 'int': case 'dec': {
+        const {digits,index}=rounding(t,[a]).model;
+        const right=digits[index+1];
+        return 'Округляем '+t.label.toLowerCase()+'. Сразу справа от цифры '+digits[index]+
+          ' стоит '+right+'. '+(Number(right)>=5?'Увеличь округляемый разряд на единицу.':'Сохрани цифру в этом разряде.')+
+          (t.skill==='int'?' Цифры правее замени нулями.':' Цифры правее отбрось.');
+      }
+      case 'compare': return /\d\/\d/.test(t.prompt) ? 'Доли одинакового размера. Сравни числа над чертой, чтобы узнать, где таких долей больше.'
+        : 'Отметь обе точки на числовой прямой. Из двух отрицательных чисел правее то, которое ближе к нулю. Положительные числа лежат правее нуля.';
+      case 'parts': return t.answer==='d' ? 'Представь полоску, разделённую на равные части. Чтобы найти их общее число, прочти знаменатель под чертой.'
+        : 'Представь полоску, разделённую на равные части. Сколько частей взяли, показывает числитель над чертой.';
+      case 'abs':return 'Отметь точку '+fmt(a)+' на прямой. Сосчитай единичные отрезки от неё до нуля. Направление здесь не важно.';
+      case 'opposite':return 'Отрази точку относительно нуля. Сохрани расстояние до нуля и поменяй сторону. Сам ноль останется на месте.';
+      case 'priority': return t.prompt.includes('·') ? 'Сначала найди произведение справа. Затем прибавь его к первому числу.'
+        : 'Вычисли частное справа. Затем вычти его из первого числа.';
+      default: return plain(t.hint2);
+    }
+  }
+
+  function openCheck(box, api, record, returning) {
+    const {id,task:fresh} = record;
+    const content = el('section','bs-work');
+    const caption = returning ? 'Возврат к знакомой задаче · без отметки' : 'Самопроверка · без отметки';
+    content.append(el('small','',caption),el('p','',plain(fresh.prompt)));
+    const feedback = el('div','bs-note');
+    feedback.setAttribute('role','status');
+    const options = el('div','bs-row');
+    const method = button('Как действовать без ответа',()=>{
+      record.guided=true;
+      record.status='method';
+      saveCheck(record);
+      showResult();
+      content.querySelector('input,button')?.focus();
+    });
+    const explain = button('Показать разбор',()=>{
+      record.assisted=true;
+      record.status='solution';
+      saveCheck(record);
+      showResult();
+      content.querySelector('input,button')?.focus();
+    });
+    const restore = button('К основной задаче',()=>{
+      const main = $('checkTask').hidden ? $('nextTask') : $('practiceAnswer').querySelector('input,button');
+      main?.focus();
+    });
+    const accepted = raw => fresh.kind==='choice' ? raw===fresh.answer : api.answerEqual(raw,fresh.answer,fresh.strict);
+    function showResult() {
+      options.replaceChildren();
+      feedback.textContent='';
+      if (record.status==='done' && accepted(record.draft)) {
+        const word = record.assisted ? 'Верно после разбора.' : record.guided ? 'Верно с подсказкой.' : returning ? 'Знакомая задача решена.' :
+          record.corrected ? 'Верно после исправления.' : 'Верно.';
+        feedback.classList.add('bs-done');
+        feedback.textContent=word+' '+plain(fresh.solution);
+        content.querySelectorAll('button,input').forEach(node=>node.disabled=true);
+      } else if (record.status==='solution') {
+        feedback.textContent='Разбор. '+checkMethod(fresh)+' '+plain(fresh.solution);
+      } else if (record.status==='method') {
+        feedback.textContent='Способ. '+checkMethod(fresh);
+        options.append(explain);
+      } else if (record.status==='wrong') {
+        const reduced = fresh.strict && api.answerEqual(record.draft,fresh.answer,false);
+        feedback.textContent = reduced ? 'Значение верное. Сократи дробь до конца.' : 'Проверь ещё раз. '+({
+          '3':'Замени вычитание прибавлением противоположного числа.',
+          kmm:'Сначала определи, какая единица мельче. Число метров должно стать больше.',
+          m2cm2:'Представь квадрат со стороной метр. Сколько рядов сантиметровых клеток и сколько клеток в каждом ряду?',
+          time:'Переведи один час в минуты. Затем возьми нужное количество таких часов.'
+        }[fresh.skill] || plain(fresh.hint1));
+        options.append(method,explain);
+      }
+      options.append(restore);
+    }
+    function check(raw) {
+      if (!raw) {feedback.textContent='Сначала запиши ответ.';return;}
+      if (fresh.kind==='input' && /\d\s+\d/.test(raw)) {
+        feedback.textContent='Убери пробел между цифрами. Нужен один ответ.';
+        return;
+      }
+      record.draft=raw;
+      const good=accepted(raw);
+      if (!good) record.corrected=true;
+      record.status=good?'done':'wrong';
+      if (fresh.kind==='choice') content.querySelectorAll('[data-option]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.option===raw)));
+      saveCheck(record);
+      showResult();
+      if (good) restore.focus({preventScroll:true});
+    }
+    if (fresh.kind==='choice') {
+      const row = el('div','bs-row');
+      for (const opt of fresh.options) {
+        const b=button(opt.html,()=>check(opt.id));
+        b.dataset.option=opt.id;
+        b.setAttribute('aria-pressed',String(record.draft===opt.id));
+        row.append(b);
+      }
+      content.append(row);
+    } else {
+      const mode = id.startsWith('negative') || fresh.strict || valueOfAnswer(fresh)<0 ? 'text':'decimal';
+      answerRow(content,check,mode,'Ответ в похожей задаче').textContent='Проверить себя';
+      const input=content.querySelector('input');
+      input.value=record.draft;
+      input.oninput=()=>{
+        record.draft=input.value;
+        if (!['solution','method'].includes(record.status)) record.status='draft';
+        saveCheck(record);
+        showResult();
+      };
+    }
+    content.append(feedback,options);
+    box.replaceChildren(content);
+    showResult();
+    content.querySelector('input:enabled,button:enabled')?.focus({preventScroll:true});
+    content.scrollIntoView?.({block:'nearest'});
+  }
+
   function followup(box, api, source, id) {
     // Generate only on request. A free check never advances the real streak.
     const start = button('Похожая задача для самопроверки',()=>{
-      let fresh;
-      for (let i=0;i<60;i++) {
-        const t = api.makePracticeTask();
-        if (t.skill!==source.skill || t.label!==source.label || t.prompt===source.prompt) continue;
-        if (t.skill==='parts' && t.answer!==source.answer) continue;
-        if (t.skill==='compare' && t.options.map(o=>o.html).sort().join('|')===source.options.map(o=>o.html).sort().join('|')) continue;
-        if (t.skill==='ceil' && t.prompt.includes('краски')!==source.prompt.includes('краски')) continue;
-        fresh=t;break;
-      }
+      const fresh=nextExample(api,source);
       if (!fresh) {
-        start.textContent='Выбери «Новый пример» для продолжения';
-        start.disabled=true;
+        start.textContent='Найти другой пример ещё раз';
         return;
       }
-      const content = el('section','bs-work');
-      content.append(el('small','','Самопроверка · без отметки'),el('p','',plain(fresh.prompt)));
-      const feedback = el('div','bs-note');
-      feedback.setAttribute('role','status');
-      function check(raw) {
-        if (!raw) {feedback.textContent='Сначала запиши ответ.';return;}
-        const ok = fresh.kind==='choice'?raw===fresh.answer:api.answerEqual(raw,fresh.answer,fresh.strict);
-        if (ok) {
-          feedback.classList.add('bs-done');
-          feedback.textContent='Верно. '+plain(fresh.solution);
-          content.querySelectorAll('button,input').forEach(node=>node.disabled=true);
-          $('nextTask').focus({preventScroll:true});
-        } else {
-          const reduced = fresh.strict && api.answerEqual(raw,fresh.answer,false);
-          feedback.textContent=reduced?'Сократи дробь до конца.':'Проверь ещё раз. '+plain(fresh.hint1);
-        }
-      }
-      if (fresh.kind==='choice') {
-        const row = el('div','bs-row');
-        for (const opt of fresh.options) row.append(button(opt.html,()=>check(opt.id)));
-        content.append(row);
-      } else {
-        const mode = id.startsWith('negative') || fresh.strict ? 'text':'decimal';
-        answerRow(content,check,mode,'Ответ в похожей задаче').textContent='Проверить себя';
-      }
-      content.append(feedback);
-      box.replaceChildren(content);
-      content.querySelector('input,button').focus({preventScroll:true});
-      content.scrollIntoView?.({block:'nearest'});
+      const record={id,version:1,task:fresh,draft:'',assisted:false,corrected:false,status:'draft'};
+      saveCheck(record);
+      openCheck(box,api,record,false);
     });
     box.replaceChildren(start);
   }
@@ -303,7 +451,18 @@
     panel.id='bs-work';
     panel.setAttribute('aria-label','Решение по шагам');
     const extra = el('div','bs-follow');
-    feedback.after(extra);
+    const previous = el('div','bs-follow');
+    feedback.after(extra,previous);
+    function offerReturn() {
+      previous.replaceChildren();
+      const last=savedCheck(contentId);
+      if (last && last.status!=='done') previous.append(button('Продолжить прошлую самопроверку',()=>{
+        openCheck(previous,api,last,true);
+      }));
+    }
+    extra.addEventListener('click',()=>{
+      if (extra.querySelector('.bs-work')) previous.replaceChildren();
+    });
     const ctrl = button('По шагам',()=>{
       if (practice.hidden || nativeCheck.hidden || api.state().current!==current) return;
       if (!panel.hidden) {close();return;}
@@ -333,6 +492,7 @@
       close();
       panel.replaceChildren();
       extra.replaceChildren();
+      offerReturn();
       ctrl.hidden=false;
       const nums = numbers(task.prompt);
       plan = plans[contentId](task,nums);
@@ -354,10 +514,12 @@
       }
     }
     function result() {
+      if (current && !extra.childElementCount && (nativeCheck.hidden ||
+          (api.state().attempts>0 && feedback.classList.contains('bad'))) &&
+          !(current.skill==='ceil' && current.prompt.includes('краски'))) followup(extra,api,current,contentId);
       if (nativeCheck.hidden) {
         ctrl.hidden = true;
         close();
-        if (current && !extra.childElementCount && !(current.skill==='ceil' && current.prompt.includes('краски'))) followup(extra,api,current,contentId);
       } else if (feedback.classList.contains('bad') && current && !current.strict) {
         const value = Number(answer.querySelector('input')?.value.trim().replace(',','.').replace('−','-'));
         const text = plan.diagnose(value);
