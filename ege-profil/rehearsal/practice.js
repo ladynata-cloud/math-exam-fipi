@@ -174,7 +174,7 @@
     }[key];
     return related && new URL(related,location.origin+'/ege-profil/').href;
   }
-  function run(dialog, {ids, key, fill, last, change, fromHub}) {
+  function run(dialog, {ids, key, fill, last, change, fromHub, guardSwitch, resumeFailed}) {
     const bar = tag('header');
     const select = tag('select');
     select.setAttribute('aria-label','Навык');
@@ -232,6 +232,11 @@
         s.help = true;
       choices = order();
       save();
+      if (resumeFailed) {
+        resumeFailed = false;
+        if (!local && !conflict)
+          notice.textContent = 'Не удалось открыть начатую тему. Запись оставлена без изменений. Открыт обычный пример этого номера.';
+      }
       render('title');
     }
     function save() {
@@ -248,7 +253,7 @@
           }
           saved = JSON.stringify(s);
           localStorage.setItem(storage+key,saved);
-          localStorage.setItem(last,key);
+          if (!resumeFailed) localStorage.setItem(last,key);
         } catch { warn(); }
       }
       memory.set(key,JSON.parse(JSON.stringify(s)));
@@ -256,7 +261,16 @@
     }
     select.onchange = async () => {
       const next = select.value;
+      const restore = guardSwitch && notice.querySelector('button');
+      if (restore) restore.disabled = true;
       select.disabled = true;
+      // The menu already names the next skill, but this form still saves
+      // against the old one until the new bank has arrived.
+      if (guardSwitch) {
+        body.inert = true;
+        body.setAttribute('aria-busy','true');
+        if (!conflict) notice.textContent = 'Загружаем задание…';
+      }
       try {
         await change(next);
         if (!dialog.isConnected) return;
@@ -264,8 +278,16 @@
         start();
       } catch {
         select.value = key;
-        notice.textContent = 'Не удалось открыть выбранную тему. Попробуй ещё раз.';
-      } finally { select.disabled = false; }
+        if (!guardSwitch || !conflict)
+          notice.textContent = 'Не удалось открыть выбранную тему. Попробуй ещё раз.';
+      } finally {
+        select.disabled = false;
+        if (restore) restore.disabled = false;
+        if (guardSwitch) {
+          body.removeAttribute('aria-busy');
+          body.inert = conflict;
+        }
+      }
     };
     function advance(stage, target) {
       s.stage = stage;
@@ -462,5 +484,12 @@
     start();
   }
   if (typeof module !== 'undefined') module.exports = {read,matches,feedback};
-  else root.ProfilePractice = {prepare};
+  else root.ProfilePractice = {prepare, canResume(key) {
+    // The full check needs the loaded bank. Never replace an unfamiliar
+    // draft with a fresh state merely by opening a number.
+    try {
+      const state = JSON.parse(localStorage.getItem(storage+key));
+      return valid(state, root.ProfileRehearsals[key]) && !state.result;
+    } catch { return false; }
+  }};
 })(globalThis);
