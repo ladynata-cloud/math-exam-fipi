@@ -1,9 +1,15 @@
 (function (root) {
   'use strict';
-  const base = document.currentScript.src;
+  // Some readers execute a downloaded script after parsing the document.
+  // Recover the embedded entry by its own marker, never by the file name.
+  const source = '/ege-profil/rehearsal/entry.js';
+  const script = document.currentScript || (root.MathExamTrainerOffline &&
+    document.querySelector('script[data-inline-source="' + source + '"]'));
+  if (!script) return;
+  const base = script.src;
   // A downloaded file can be renamed. Only our inlined START entry opts in.
   const embedded = !base && root.MathExamTrainerOffline &&
-    document.currentScript.dataset?.inlineSource === '/ege-profil/rehearsal/entry.js';
+    script.dataset?.inlineSource === source;
   const path = embedded ? '/ege-profil/start/' : location.pathname.replace(/index\.html$/, '');
   const main = path === '/ege-profil/';
   const first = path === '/ege-profil/start/';
