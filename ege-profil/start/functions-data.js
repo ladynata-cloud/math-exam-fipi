@@ -272,22 +272,52 @@
     graphReading(5, .18, 1, [-2,-1.5,-1,-.5,0,.5,1,1.5,2]),
     graphReading(6, -.15, 1.5, [-2,-1,-.5,.5,1,1.5,2])
   ].map(task=>({...task, conditionVersion:2}));
-  // Keep the original questions in ProfileLessons. In the last two personal
-  // examples neither division by ±1 nor linear interpolation works. All four
-  // step values stay unchanged, including the final ordinate.
+  // Only personal practice changes. Keep the original conditions for the
+  // shared board, the checkpoint bank and attempts started before this edit.
+  const lines=lessons.find(l=>l.id==='fn-line').tasks;
+  const thirdLine=line(3, [1,5], [5,11], -1);
+  thirdLine.steps[1].hint='Сохрани порядок точек. Из ординаты B вычти ординату A. От A к B прямая поднимается. Какой знак у изменения?';
+  thirdLine.steps[4].why='Δy = 6 показывает изменение ординаты от A к B. При x = −1 получаем y = −1,5 + 3,5 = 2.';
+  root.ProfileLinePractice = [
+    lines[0], lines[1], {...thirdLine, conditionVersion:2}, ...lines.slice(3)
+  ];
+  function shiftedPractice(i, h, b, px, py, target) {
+    const task=hyperbola(i, h, b, px, py, target);
+    const k=(py-b)*(px-h), denominator=target-h, part=k/denominator;
+    task.steps[0].hint='Из ординаты точки A вычти сдвиг '+par(b)+'. Получишь значение дроби в точке A. Оно понадобится для вычисления k.';
+    task.steps[0].why='В точке A при x = '+f(px)+' дробь равна '+f(py)+' − '+par(b)+' = '+f(py-b)+'.';
+    task.steps[3].why='Новый знаменатель равен '+f(denominator)+'. Значение дроби равно '+par(k)+' / '+f(denominator)+' = '+f(part)+'. Ордината y = '+f(part)+add(b)+' = '+f(task.answer)+'.';
+    return {...task, conditionVersion:2};
+  }
+  // In tasks 2 and 3 the ordinate differs from the requested abscissa and
+  // the fraction at A. In tasks 5 and 6 keep all four previous step values.
+  const hyperbolas=lessons.find(l=>l.id==='fn-hyperbola').tasks;
   root.ProfileHyperbolaPractice = [
-    ...lessons.find(l=>l.id==='fn-hyperbola').tasks.slice(0,4),
+    hyperbolas[0],
+    shiftedPractice(2, 5, 1, 7, 10, 11),
+    shiftedPractice(3, -1, -1, 2, -5, 5),
+    hyperbolas[3],
     {...hyperbola(5, 2, -5, 5, -3, 0), conditionVersion:2},
     {...hyperbola(6, -1, 3, 1, -1, -5), conditionVersion:2}
   ];
   // A unit displacement hid a missing square in the coefficient or the
   // requested ordinate. Keep the final answers and every previous attempt.
   const parabolas=lessons.find(l=>l.id==='fn-parabola').tasks;
+  function personalParabola(i,h,k,px,py,target) {
+    const task=parabola(i,h,k,px,py,target);
+    const a=task.steps[2].answer, dx=target-h;
+    if(dx**2===task.answer){
+      const why='y = '+par(a)+' · '+par(dx)+'²'+add(k)+' = '+f(a*dx**2)+add(k)+' = '+f(task.answer)+'. Квадрат разности здесь совпал с ординатой. Для проверки умножь квадрат на коэффициент и прибавь ординату вершины.';
+      task.steps[3].why=why;
+      task.explanation+=' '+why;
+    }
+    return {...task,conditionVersion:2};
+  }
   root.ProfileParabolaPractice = [
-    {...parabola(1, 1, -4, -2, 14, -1), conditionVersion:2},
-    {...parabola(2, -2, 11, -4, 7, 1), conditionVersion:2},
+    personalParabola(1, 1, -4, -2, 14, -1),
+    personalParabola(2, -2, 11, -4, 7, 1),
     parabolas[2],
-    {...parabola(4, 2, -9, 0, -1, 5), conditionVersion:2},
+    personalParabola(4, 2, -9, 0, -1, 5),
     parabolas[4], parabolas[5]
   ];
   // Only personal practice changes. Keep the two original logarithm questions

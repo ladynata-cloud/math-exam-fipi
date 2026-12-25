@@ -46,16 +46,51 @@ test('№8 · на всех шести рисунках считаем накл�
   }
 });
 
+const originalLines=lessons.find(l=>l.id==='fn-line');
+const lines={...originalLines,tasks:globalThis.ProfileLinePractice};
+test('№11 · на прямой изменение ординаты, наклон и искомое значение различаются',()=>{
+  const {forAnswer}=require('../ege-profil/start/practice-feedback.js');
+  const {check}=require('../ege-profil/start/checks.js');
+  assert.equal(lines.tasks.length,6);
+  for(const i of [0,1,3,4,5])assert.equal(lines.tasks[i],originalLines.tasks[i]);
+  const t=lines.tasks[2], old=originalLines.tasks[2];
+  assert.equal(t.id,old.id);
+  assert.equal(t.conditionVersion,2);
+  assert.equal(old.conditionVersion,undefined);
+  assert.deepEqual(old.steps.map(s=>s.answer),[4,2,0.5,2.5,2]);
+  assert.equal(t.answer,old.answer);
+  assert.deepEqual(old.meta.a,[1,3]);
+  assert.deepEqual(old.meta.b,[5,5]);
+  assert.equal(old.meta.target,-1);
+  const [x,y,u,v,z]=t.prompt.replaceAll('−','-').match(/-?\d+/g).map(Number);
+  const dx=u-x, dy=v-y, k=dy/dx, b=y-k*x;
+  assert.deepEqual(t.steps.map(s=>s.answer),[dx,dy,k,b,k*z+b]);
+  assert.equal(t.steps.at(-1).answer,t.answer);
+  assert.equal(new Set(t.steps.map(s=>s.answer)).size,5);
+  for(const wrong of [x,y,u,v,z,dx,dy,k,b,k*z,dx/dy,(dx/dy)*(z-x)+y,dy*(z-x)+y,y-k*(z-x)])
+    assert.equal(check(t.answer,String(wrong)),false,t.id+' '+wrong);
+  const s=models.sceneFor(t,{mode:'independent'},{help:true});
+  assert.deepEqual(s.triangle,[[x,y],[u,y],[u,v]]);
+  assert.deepEqual([s.fn(x),s.fn(u),s.fn(z)],[y,v,t.answer]);
+  const feedback=input=>forAnswer({lesson:lines,task:t,question:t,mode:'plan',step:0,input:String(input)});
+  assert.match(feedback(dy),/изменение ординаты/);
+  assert.match(feedback(dx+'/'+dy),/изменение y делят/);
+  assert.match(feedback(k),/наклон/);
+  assert.match(feedback(b),/свободный член/);
+  assert.match(feedback(k*z),/свободное слагаемое/);
+  assert.equal(feedback(t.answer),null);
+});
+
 test('№11 · на гиперболе деление и линейная подстановка дают разные результаты',()=>{
   const {forAnswer}=require('../ege-profil/start/practice-feedback.js');
   assert.equal(personal.tasks.length,6);
-  for(let i=0;i<4;i++)assert.equal(personal.tasks[i],hyperbola.tasks[i]);
-  for(const i of [4,5]){
+  for(const i of [0,3])assert.equal(personal.tasks[i],hyperbola.tasks[i]);
+  for(const i of [1,2,4,5]){
     const t=personal.tasks[i],old=hyperbola.tasks[i];
     assert.equal(t.id,old.id);
     assert.equal(old.conditionVersion,undefined);
     assert.equal(t.conditionVersion,2);
-    assert.deepEqual(t.steps.map(s=>s.answer),old.steps.map(s=>s.answer));
+    if(i>=4)assert.deepEqual(t.steps.map(s=>s.answer),old.steps.map(s=>s.answer));
     assert.equal(t.answer,old.answer);
     const [dx,b,x,y,z]=t.prompt.replaceAll('−','-').replace(/\s/g,'').match(/[+-]?\d+/g).map(Number);
     const den=z+dx,k=(x+dx)*(y-b);
@@ -79,6 +114,24 @@ test('№11 · на гиперболе деление и линейная под
     assert.match(cue(k*den+b),/разделите k/);
     assert.match(cue(((y-b)*den+b*(x+dx))+'/'+(x+dx)),/произведение/);
     assert.equal(cue(t.answer),null);
+    if(i<3){
+      const {check}=require('../ege-profil/start/checks.js');
+      assert.deepEqual(old.steps.map(s=>s.answer),i===1?[3,2,6,4]:[-3,2,-6,-3]);
+      assert.deepEqual([old.meta.px,old.meta.py,old.meta.target],i===1?[3,5,4]:[0,-4,1]);
+      assert.match(t.steps[0].why,/В точке A при x/);
+      assert.equal(new Set(t.steps.map(s=>s.answer)).size,4);
+      assert(Math.abs(x+dx)>1);
+      const part=k/den;
+      for(const wrong of [x,y,z,-dx,b,x+dx,y-b,k,den,part,part-b,(y-b)/den+b,k/(z-dx)+b,k/z+b])
+        assert.equal(check(t.answer,String(wrong)),false,t.id+' '+wrong);
+      assert(![x,y,z,-dx,b,x+dx,y-b,k,den].includes(part));
+      assert.match(cue(z),/абсцисса из вопроса/);
+      assert.match(cue(y-b),/дроби в точке A/);
+      assert.match(cue(x+dx),/знаменатель в точке A/);
+      assert.match(cue(den),/новый знаменатель/);
+      assert.match(cue(part),/значение дроби/);
+      assert(branches.every(branch=>branch.filter(([,v])=>v>s.minY&&v<s.maxY).length>20));
+    }
     if(i===5)assert.match(cue(2),/знаменателем.*значением дроби/);
   }
 });
@@ -112,6 +165,28 @@ test('№11 · квадрат разности при поиске коэффи�
       assert.match(response(guess),/обе подстановки/);
     }
     assert.equal(response(t.answer),null);
+  }
+});
+
+test('№11 · промежуточный квадрат и произведение до вертикального сдвига',()=>{
+  const {forAnswer}=require('../ege-profil/start/practice-feedback.js');
+  for(const [i,formula] of [[0,'2 · (−2)² − 4 = 8 − 4 = 4'],[3,'2 · 3² − 9 = 18 − 9 = 9']]){
+    const t=parabolaLesson.tasks[i];
+    assert.equal((t.meta.target-t.meta.h)**2,t.answer);
+    for (const text of [t.explanation,t.steps[3].why]){
+      assert.ok(text.includes(formula));
+      assert.match(text,/Квадрат разности здесь совпал с ординатой/);
+    }
+    assert.doesNotMatch(t.prompt,/совпал с ординатой/);
+  }
+  const t=parabolaLesson.tasks[0],m=t.meta;
+  assert.equal((m.py-m.k)/(m.px-m.h)*(m.target-m.h)+m.k,8);
+  assert.equal(t.steps[2].answer*(m.target-m.h)**2,8);
+  for(const mode of ['independent','plan','guided']){
+    const step=mode==='guided'?3:0,question=mode==='guided'?t.steps[step]:t;
+    const cue=forAnswer({lesson:parabolaLesson,task:t,question,mode,step,input:'8'});
+    assert.match(cue,/без вертикального сдвига.*пропуске квадрата.*обе подстановки.*ординату вершины/);
+    assert.doesNotMatch(cue,/\d/);
   }
 });
 
@@ -239,6 +314,11 @@ async function visit(browser,width,offline){
     await check();
     const wrong=String(t.steps[2].answer*(m.target-m.h)+m.k);
     if(!old){
+      if(i===0){
+        await page.locator('#answer').fill('8');
+        await page.locator('#submit-answer').press('Enter');
+        assert.match(await page.locator('#feedback').textContent(),/вертикального сдвига.*пропуске квадрата/);
+      }
       await page.locator('#answer').fill(wrong);
       await page.locator('#submit-answer').press('Enter');
       assert.match(await page.locator('#feedback').textContent(),/обе подстановки/);
@@ -252,7 +332,28 @@ async function visit(browser,width,offline){
     await page.locator('.result-panel [data-rehearse=anParabola]').waitFor();
     assert.equal(await page.locator('#result-model circle[data-given=true]').last().getAttribute('data-y'),String(m.py));
   }
-  for(const i of [4,5]) for(const old of [true,false]){
+  for(const old of [true,false]){
+    const s=await go('fn-line',2,old);
+    assert.equal(s.conditionVersion,old?1:2);
+    const task=(old?originalLines:lines).tasks[2], m=task.meta;
+    const points=area=>page.locator(area+' circle[data-given=true]').evaluateAll(nodes=>nodes.map(el=>[+el.dataset.x,+el.dataset.y]));
+    assert.deepEqual(await points('#task-model'),[m.a,m.b]);
+    if(!old){
+      await page.locator('#answer').fill(String(m.b[1]-m.a[1]));
+      await page.locator('#submit-answer').press('Enter');
+      assert.match(await page.locator('#feedback').textContent(),/изменение ординаты/);
+    }
+    await page.reload();
+    await page.locator('#task-model svg').waitFor();
+    assert.deepEqual(await points('#task-model'),[m.a,m.b]);
+    assert.equal(await page.locator('#answer').inputValue(),old?'8':String(m.b[1]-m.a[1]));
+    await page.locator('#answer').fill(String(task.answer));
+    await page.locator('#submit-answer').press('Enter');
+    await page.locator('#next').press('Enter');
+    await page.locator('.result-panel [data-rehearse=anLine]').waitFor();
+    assert.deepEqual(await points('#result-model'),[m.a,m.b]);
+  }
+  for(const i of [1,2,4,5]) for(const old of [true,false]){
     const s=await go('fn-hyperbola',i,old);
     assert.equal(s.conditionVersion,old?1:2);
     const task=(old?hyperbola:personal).tasks[i], m=task.meta;
@@ -268,15 +369,20 @@ async function visit(browser,width,offline){
     };
     await assertDrawing(model);
     assert.equal(await page.locator('#answer').inputValue(),old?'8':'');
-    const wrong=i===4?'-17':'11';
+    const [wrong,message]={
+      1:[String(m.target),/абсцисса из вопроса/],
+      2:[String(m.py-m.b),/дроби в точке A/],
+      4:['-17',/разделите k/],
+      5:['11',/произведение/]
+    }[i];
     if(!old){
       await page.locator('#answer').fill(wrong);
       await page.locator('#submit-answer').press('Enter');
-      assert.match(await page.locator('#feedback').textContent(),i===4?/разделите k/:/произведение/);
+      assert.match(await page.locator('#feedback').textContent(),message);
     }
     await page.reload();
     await model.locator('svg').waitFor();
-    const restored=await page.evaluate(key=>JSON.parse(localStorage[key]).sessions['fn-hyperbola:independent'],storage);
+    const restored=await page.evaluate(([key,mode])=>JSON.parse(localStorage[key]).sessions['fn-hyperbola:'+mode],[storage,i<3?'plan':'independent']);
     assert.equal(restored.started,s.started);
     assert.equal(restored.conditionVersion,s.conditionVersion);
     assert.equal(await page.locator('#answer').inputValue(),old?'8':wrong);
