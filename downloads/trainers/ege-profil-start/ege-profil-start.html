@@ -6717,6 +6717,10 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
     const x = vertex ? h : (leftFarther === far ? l : r);
     const answer = f(x);
     const branch = a > 0 ? 'вверх' : 'вниз';
+    const endNote = !vertex && f(x === l ? r : l) === x ?
+      'Абсцисса выбранного конца совпадает со значением функции на другом конце. ' : '';
+    const vertexNote = k === l || k === r ?
+      'Это число совпадает с абсциссой конца отрезка и со значением в вершине.' : 'Это значение в вершине.';
     const where = far ? 'дальше от вершины' : 'ближе к вершине';
     const why = vertex ? 'Абсцисса вершины лежит внутри заданного отрезка.' :
       far ? `В вершине достигается ${wanted(!min)} значение, а требуется ${goal}.` :
@@ -6731,7 +6735,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         x,`Расстояния равны ${Math.abs(l-h)} и ${Math.abs(r-h)}. Подходит x = ${num(x)}.`]);
     }
     steps.push([`Чему равно ${goal} значение функции?`,
-      `Ветви направлены ${branch}. Подставь ${num(x)} в выражение ${formula}. Сначала возведи аргумент в квадрат.`,
+      endNote + `Ветви направлены ${branch}. Подставь ${num(x)} в выражение ${formula}. Сначала возведи аргумент в квадрат.`,
       answer,`f(${num(x)}) = ${num(a)} · ${arg(x)}²${signed(b)} · ${arg(x)}${signed(c)} = ${num(answer)}.`]);
     return {
       title:vertex ? 'Аргумент или значение?' : far ? 'Где достигается экстремум?' : 'Какие точки допустимы?',
@@ -6739,7 +6743,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       prompt:`Найди ${goal} значение f(x) = ${formula} на отрезке ${interval}.`,
       mistake:vertex ?
         [h,`Ты нашёл абсциссу вершины. Вычисли f(${num(h)}), чтобы получить значение функции.`] :
-        [k,`Это значение в вершине. ${why} Сравни f(${num(l)}) и f(${num(r)}).`],
+        [k,`${vertexNote} ${why} Сравни f(${num(l)}) и f(${num(r)}).`],
       methods:[
         ['Найти вершину, проверить отрезок и направление ветвей',`Знак коэффициента при x² задаёт направление ветвей. Квадрат расстояния до оси симметрии помогает сравнить значения.`],
         vertex ? ['Взять только значения в концах отрезка','Проверь, есть ли между концами точка, где производная меняет знак.'] :
@@ -6865,7 +6869,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       case 'eEnds': return item([-1,13,7][i],
         'Это значение при x = 0. Отметь вершину и оба конца отрезка. Где расстояние до оси симметрии наибольшее?',
         'Это абсцисса вершины. Сравни расстояния от неё до обоих концов отрезка по оси x. Введи координату дальнего конца.',
-        'Это абсцисса более далёкого конца. Вычисли в нём значение функции, учитывая скобки при возведении в квадрат.');
+        task.steps[2][1]);
       case 'eOutside': return item([43,-47,91][i],
         'Это значение на дальнем от вершины конце. Сравни его со значением на другом конце и ещё раз прочитай, какое из них нужно.',
         'Вершина с такой абсциссой вне отрезка. Определи, к какому концу она ближе, и учти направление ветвей.',
@@ -12316,12 +12320,12 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
         const critical=quad?m.h:m.a,inside=m.left<=critical&&critical<=m.right;
         const f=x=>quad?m.a*(x-m.h)**2+m.k:x**3-3*m.a**2*x,values=[f(m.left),...(inside?[f(critical)]:[]),f(m.right)];
         const min=m.target==='min',best=(min?Math.min:Math.max)(...values);
+        const endNote=value=>value===m.left||value===m.right?'Это число совпадает с абсциссой конца отрезка. ':'';
         return diagnose([critical,...values,best],
           [-1,critical,inside?'Это абсцисса стационарной точки. Подставьте её в функцию и сравните результат со значениями на концах отрезка.':
             'Это абсцисса вершины за пределами отрезка. Сравните значения на концах отрезка.'],
-          ...(!inside?[[-1,f(critical),'Вершина не принадлежит отрезку. Сравните значения на его концах.']]:[]),
-          ...values.map(value=>[-1,value,min?'Это одно из проверяемых значений. Выберите наименьшее среди значений на концах и во всех стационарных точках внутри отрезка.':
-            'Это одно из проверяемых значений. Выберите наибольшее среди значений на концах и во всех стационарных точках внутри отрезка.']));
+          ...(!inside?[[-1,f(critical),endNote(f(critical))+'Такое значение функция принимает в вершине. Вершина не принадлежит отрезку. Подставьте в функцию оба конца отрезка и сравните результаты.']]:[]),
+          ...values.map(value=>[-1,value,endNote(value)+'Это одно из проверяемых значений. Выберите '+(min?'наименьшее':'наибольшее')+' среди значений на концах и во всех стационарных точках внутри отрезка.']));
       }
       case 'complement-chance':{
         if(!inLesson('prob-complement',/^prob-complement-chance-[25]$/)||!probability(m.p))return null;
@@ -63217,6 +63221,8 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
       }
       case 'extreme-quadratic': case 'extreme-cubic': {
         s.minX = m.left - .7; s.maxX = m.right + .7; s.interval = [m.left, m.right];
+        // The extra margin is for the drawing. Keep the saved board cursor domain unchanged.
+        if (context.individualPractice) s.cursorDomain = s.interval;
         given(m.left, fn(m.left), 'Левый конец', false); given(m.right, fn(m.right), 'Правый конец', false);
         if (help) {
           const critical = m.kind === 'extreme-quadratic' ? [m.h] : [-m.a, m.a];
@@ -66569,10 +66575,16 @@ if (typeof module !== "undefined") module.exports = PROGRESS_CODE;
         const x = Number(value);
         const exactInteger = !/\.\d*[1-9]/.test(value);
         if (x === t.answer && exactInteger) return finish(false);
-        if (x === t.near && exactInteger) support(t.explain);
+        // Both log bounds are integers. Number(value) can round a valid decimal back to the bound.
+        const whole = Number(value.split('.')[0]);
+        const outside = t.bound !== undefined && (whole < t.bound ||
+          (whole === t.bound && (exactInteger || value.startsWith('-'))));
+        if (outside && x === t.other && exactInteger)
+          support('Это значение функции в точке максимума. В качестве x оно не подходит, потому что аргумент логарифма неположителен. Найди допустимую абсциссу.');
+        else if (x === t.near && exactInteger) support(t.explain);
         else if (x === t.other && exactInteger) support(t.point ? 'Это значение функции. Где на оси x оно достигается?' :
           'Это координата x. Подставь её в исходную функцию и найди y.');
-        else if (t.bound !== undefined && x <= t.bound) support('При таком x аргумент логарифма неположителен. Начни с области определения.');
+        else if (outside) support('При таком x аргумент логарифма неположителен. Начни с области определения.');
         else support('Попробуй ещё раз. ' + t.hint);
         input.select();
       };

@@ -4,7 +4,7 @@ const test = require('node:test');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const bank = require('../ege-profil/rehearsal/extrema-transfer.js');
-const {matches} = require('../ege-profil/rehearsal/practice.js');
+const {matches, feedback} = require('../ege-profil/rehearsal/practice.js');
 
 const skills = ['eVertex','eEnds','eOutside','eCubic','eLog','eExp','eTrig'];
 const near = (a,b) => assert.ok(Math.abs(a-b) < 1e-8, a+' ≠ '+b);
@@ -227,5 +227,32 @@ test('№12 · защита старого прогресса и незавер�
       assert.equal(ui.saved().results,results);
       assert.equal(ui.saved().review,'h');
     }
+  }
+});
+
+test('№12 · одно число может быть и абсциссой, и значением функции',()=>{
+  for (const step of [-1,2]) {
+    const a=feedback(bank.eEnds(1),'−5',step), b=feedback(bank.eEnds(2),'8/2',step);
+    assert.ok(a.help && b.help);
+    assert.match(a.message,/абсциссой конца.*значением в вершине/);
+    assert.match(b.message,/Абсцисса выбранного конца.*значением функции на другом/);
+    assert.doesNotMatch(a.message,/27/);
+    assert.doesNotMatch(b.message,/17/);
+  }
+});
+
+test('№12 · строгое ОДЗ сохраняется по обе стороны от целых границ',()=>{
+  for (const [results,bound,inside,outside] of [
+    ['ss','3','3,00000000000000000001','2.99999999999999999999'],
+    ['ssss','−3','−2,999999999999999999','−3.000000000000000001']
+  ]) {
+    const ui=open(new Map([[storageKey,JSON.stringify({revision:2,results,help:false})]]));
+    const reply=x=>{ui.submit(x);return ui.control('[role=status]').textContent;};
+    assert.match(reply(bound),/неположителен/);
+    assert.match(reply(outside),/неположителен/);
+    assert.doesNotMatch(reply(inside),/неположителен/);
+    if(results==='ss')assert.match(reply('−3'),/значение функции.*аргумент логарифма неположителен/);
+    assert.equal(ui.saved().results,results);
+    assert.equal(ui.saved().help,true);
   }
 });

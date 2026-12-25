@@ -174,10 +174,16 @@
         const x = Number(value);
         const exactInteger = !/\.\d*[1-9]/.test(value);
         if (x === t.answer && exactInteger) return finish(false);
-        if (x === t.near && exactInteger) support(t.explain);
+        // Both log bounds are integers. Number(value) can round a valid decimal back to the bound.
+        const whole = Number(value.split('.')[0]);
+        const outside = t.bound !== undefined && (whole < t.bound ||
+          (whole === t.bound && (exactInteger || value.startsWith('-'))));
+        if (outside && x === t.other && exactInteger)
+          support('Это значение функции в точке максимума. В качестве x оно не подходит, потому что аргумент логарифма неположителен. Найди допустимую абсциссу.');
+        else if (x === t.near && exactInteger) support(t.explain);
         else if (x === t.other && exactInteger) support(t.point ? 'Это значение функции. Где на оси x оно достигается?' :
           'Это координата x. Подставь её в исходную функцию и найди y.');
-        else if (t.bound !== undefined && x <= t.bound) support('При таком x аргумент логарифма неположителен. Начни с области определения.');
+        else if (outside) support('При таком x аргумент логарифма неположителен. Начни с области определения.');
         else support('Попробуй ещё раз. ' + t.hint);
         input.select();
       };

@@ -244,3 +244,17 @@ test('three independent tasks in each theme have unseen conditions after all gui
     assert.equal(independent.size, 3); assert.equal(model.record(lesson.id).independent.length, 3);
   });
 });
+
+test('№12 · ползунок учитывает оба конца отрезка и исключает поля рисунка', () => {
+  const dom = new JSDOM('<div></div>'), host = dom.window.document.querySelector('div');
+  try {
+    for (const t of lessons.find(l => l.id === 'calc-extreme').tasks) {
+      const {left, right} = t.meta;
+      const clean = models.render(host, t, { mode: 'independent', individualPractice: true });
+      const slider = host.querySelector('input[type="range"]');
+      assert.deepEqual([Number(slider.min), Number(slider.max)], [left, right], t.id);
+      assert.deepEqual(models.sceneFor(t, {}).cursorDomain, [left - .7, right + .7], 'legacy board');
+      clean();
+    }
+  } finally { dom.window.close(); }
+});

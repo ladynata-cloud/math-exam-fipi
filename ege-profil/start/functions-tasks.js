@@ -103,6 +103,8 @@
       }
       case 'extreme-quadratic': case 'extreme-cubic': {
         s.minX = m.left - .7; s.maxX = m.right + .7; s.interval = [m.left, m.right];
+        // The extra margin is for the drawing. Keep the saved board cursor domain unchanged.
+        if (context.individualPractice) s.cursorDomain = s.interval;
         given(m.left, fn(m.left), 'Левый конец', false); given(m.right, fn(m.right), 'Правый конец', false);
         if (help) {
           const critical = m.kind === 'extreme-quadratic' ? [m.h] : [-m.a, m.a];
