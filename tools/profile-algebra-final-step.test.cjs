@@ -74,7 +74,17 @@ for (const lesson of lessons) {
     }
 
     if (task.meta.kind === 'special') {
-      const table = task.steps.at(-2), m = task.meta;
+      const [, reference, sign, table] = task.steps, m = task.meta;
+      const original = `${m.fn}(${m.degrees}°)`;
+      assert(sign.prompt.includes(original), `${label}: ask for the sign at the original angle`);
+      assert(table.prompt.includes(`${m.fn} ${reference.answer}°`), `${label}: use the acute angle for magnitude`);
+      assert.doesNotMatch(table.hint, /(?:√\s*\d|sqrt\(\d|\d\s*\/\s*\d)/, `${label}: no worked table value in the input hint`);
+      assert.match(table.why, /знак функции/i);
+      assert.doesNotMatch(table.why, /знак (исходного )?угла/i);
+      if (sign.answer === task.answer) {
+        assert.match(final.why, /модуль.*1.*совпал/i);
+        assert.doesNotMatch(final.retry, /одного знака.*недостаточно/i);
+      } else assert.doesNotMatch(final.why, /совпал/i);
       const a = Math.abs(Math[m.fn](rad(m.degrees)));
       const exactEntry = Math.abs(a - 0.5) < 1e-9 ? '1/2' : Math.abs(a - Math.SQRT1_2) < 1e-9 ? '√2/2' : 'sqrt(3)/2';
       assert.match(table.prompt, /по таблице/, `${label}: table lookup is practised before multiplication`);
@@ -90,11 +100,24 @@ for (const lesson of lessons) {
     }
     if (task.meta.kind === 'recover-cosine') {
       const magnitude = task.steps.at(-2);
+      if (magnitude.answer === task.answer) assert.match(final.why, /положителен.*модулю/i);
       assert.match(magnitude.prompt, /квадратный корень.*\|cos α\|/s, `${label}: square root is a separate operation`);
       assert(checker.check(magnitude.answer, `sqrt(1-(${task.meta.sinNum}/${task.meta.den})^2)`), `${label}: positive square root before sign`);
     }
     finalChecks++;
   }
+}
+// Coincidences are explained after the operation is complete.
+const expressions = require('../ege-profil/start/equations-data.js').flatMap(l => l.tasks);
+for (const [id, pattern] of [
+  ['expr-powers-6', /показатель.*совпали.*после деления/i],
+  ['expr-logarithms-2', /разность равна второму логарифму.*деление.*вычитания/i]
+]) {
+  const task = expressions.find(t => t.id === id);
+  assert(task.steps.slice(0, -1).some(step => step.answer === task.answer), id);
+  assert.match(task.steps.at(-1).why, pattern);
+  assert.match(task.explanation, pattern);
+  for (const step of task.steps) assert.doesNotMatch(step.hint, pattern);
 }
 assert.equal(counts.size, 8, 'All eight lesson families covered');
 for (const [kind, count] of counts) assert.equal(count, 6, `${kind}: all six authored variants`);
