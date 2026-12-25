@@ -363,7 +363,7 @@ function page(id,title,description,body) {
 <meta property="og:locale" content="ru_RU">
 <meta name="theme-color" content="#fbf8ef">
 <link rel="stylesheet" href="${prefix}books.css?v=${styleVersion}">
-<script defer src="${prefix}practice.js?v=${!id||id==='berezanskaya'?19:id==='cuts'?18:['larichev','larichev-ii','bridge','skanavi','pogorelov-space','pogorelov','geometry'].includes(id)?17:id==='mistakes'?12:8}"></script>
+<script defer src="${prefix}practice.js?v=${!id||id==='berezanskaya'?19:id==='cuts'?20:['larichev','larichev-ii','bridge','skanavi','pogorelov-space','pogorelov','geometry'].includes(id)?17:id==='mistakes'?12:8}"></script>
 ${id && !['mistakes','bridge','cuts'].includes(id)?`<script defer src="${prefix}explore.js?v=${id==='berezanskaya'?8:id==='pogorelov-space'?7:id==='larichev-ii'?6:id==='larichev'?5:4}"></script>`:''}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -672,7 +672,7 @@ ${data[id].filter(l=>labs[id+'/'+l.id]).map(l=>`<a href="${id}/#${l.id}">${escap
 </div>`).join('\n')}</div></section>
 <section class="info" id="offline"><h2>Для печати и занятий без интернета</h2>
 <p>Скачай одну из тетрадей или весь комплект из четырнадцати курсов, трёх практикумов и 29 PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
-<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=23" download>Скачать комплект · ZIP</a></div>
+<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=24" download>Скачать комплект · ZIP</a></div>
 <div class="resources"><a href="/downloads/soviet-math/MathExam-Larichev-1958.pdf">Ларичев · Часть I · Задачи и решения · PDF, 46 с.</a></div>
 <h3>Березанская · Арифметика · 1935</h3>
 <div class="resources">${arithmeticPrint}</div>

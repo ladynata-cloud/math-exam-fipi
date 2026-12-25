@@ -299,7 +299,16 @@
         region.scrollTop=0;
       });
     });
-    picture.addEventListener('close',()=>region.replaceChildren());
+    picture.addEventListener('close',()=>{
+      region.replaceChildren();
+      // A rotation or End may have scrolled the page behind the diagram.
+      // Follow native focus restoration only if the opener is now off screen.
+      const opener=document.activeElement;
+      if(id==='cuts' && opener?.matches('.cut-view .week-zoom')){
+        const {top,bottom}=opener.getBoundingClientRect();
+        if(top<0 || bottom>innerHeight)opener.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+      }
+    });
   }
 
   if (!id) {
