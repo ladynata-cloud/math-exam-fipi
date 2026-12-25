@@ -139,6 +139,27 @@ function complete(w,id,mode){
 }
 async function click(w,selector){w.document.querySelector(selector).click();await new Promise(resolve=>w.setTimeout(resolve,0));}
 
+test('№5 · только подсказка до ответа снимает самостоятельный зачёт',()=>{
+ const id='prob-exact',mode='independent',session=id+':'+mode;
+ for(const early of [false,true]){
+  const dom=boot(id,mode),w=dom.window,d=w.document;
+  try{
+   const taskId=data(w).sessions[session].taskId,t=w.ProfileLessons.find(l=>l.id===id).tasks.find(t=>t.id===taskId);
+   const controls=()=>d.querySelectorAll('#task-model .probability-task-model button');
+   if(early){controls()[0].click();controls()[0].click();}
+   assert.equal(data(w).sessions[session].assisted,early);
+   const form=d.getElementById('answer-form'),input=form.querySelector('input[type="text"]');
+   input.value=String(t.answer);input.dispatchEvent(new w.Event('input',{bubbles:true}));
+   form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+   assert.equal(controls().length,1);controls()[0].click();
+   assert.ok(d.querySelector('#task-model [data-pattern-cell]'));
+   assert.equal(data(w).sessions[session].submissions.help,early?'support':'none');
+   d.getElementById('next').click();
+   assert.deepEqual(data(w).records[id].independent,early?[]:[taskId]);
+  }finally{w.close();}
+ }
+});
+
 for(const mode of ['guided','plan'])test('public '+mode+' result visibly offers a direct different independent condition and keeps legacy choices',async()=>{
  const dom=boot(lesson.id,mode),w=dom.window,d=w.document;
  try{
