@@ -247,12 +247,17 @@
         solution:'F(x) = x²' + linear(c) + ' + C. В разности постоянная сокращается. F(' + b + ') = ' + initial + ' + ' + num(increment) + ' = ' + num(answer) + '.'
       };
     },
-    anParabola(i) {
+    anParabola(i, original = false) {
       const [h,v,a] = [[1,-2,2],[-1,3,-2],[2,1,1]][i];
-      const f=x=>a*(x-h)**2+v, x=h+1, target=h-2, answer=f(target);
+      // With a horizontal shift of one, skipping the square still found a.
+      const dx=original ? 1 : (i===0 ? -1.5 : 1.5);
+      const f=x=>a*(x-h)**2+v, x=h+dx, target=h-2, answer=f(target);
+      const coefficient='В точке A разность абсцисс равна ' + num(dx) +
+        '. Поэтому a = (' + num(f(x)) + ' − ' + arg(v) + ')/' + arg(dx) + '² = ' + num(a) + '.';
       const eq='a(x' + term(-h) + ')²' + term(v);
       return {
         title:'Парабола по вершине и точке',
+        unsquared:original ? [] : [a*dx*4+v, a*(-2)+v, a*dx*(-2)+v],
         prompt:'Парабола y = ' + eq + ' проходит через A' + point(x,f(x)) + '. Найди y при x = ' + num(target) + '.',
         figure:diagram('Парабола с вершиной ' + point(h,v) + ' и точкой A' + point(x,f(x)),f,[[h,v],[x,f(x),'A']]),
         answer,
@@ -263,10 +268,10 @@
           ['Заменить квадрат скобки удвоенной скобкой','Квадрат означает умножение выражения на себя.']
         ],
         steps:[
-          ['Найди коэффициент a.', 'Вычти ординату вершины из ординаты A и раздели на квадрат расстояния по горизонтали от вершины до A.',a,'При x = ' + x + ' квадрат равен 1, откуда a = ' + num(a) + '.'],
+          ['Найди коэффициент a.', 'Вычти ординату вершины из ординаты A и раздели на квадрат расстояния по горизонтали от вершины до A.',a,coefficient],
           ['Найди искомую ординату.', 'Подставь x = ' + num(target) + '. Сначала возведи в квадрат всю скобку, затем умножь на a и учти сдвиг по вертикали.',answer,num(a) + ' · 4' + term(v) + ' = ' + num(answer) + '.']
         ],
-        solution:'Сдвиг от вершины по горизонтали до A равен 1, поэтому a = ' + num(a) + '. Искомая точка на две единицы левее вершины. Получаем y = ' + num(a) + ' · (−2)²' + term(v) + ' = ' + num(answer) + '.'
+        solution:coefficient + ' Искомая точка на две единицы левее вершины. Получаем y = ' + num(a) + ' · (−2)²' + term(v) + ' = ' + num(answer) + '.'
       };
     },
     anBaseExp(i) {

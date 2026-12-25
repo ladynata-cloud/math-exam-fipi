@@ -562,7 +562,14 @@
       case 'parabola-value':{
         if(!inLesson('fn-parabola',/^fn-parabola-[1-6]$/)||!numbers(m,['h','k','px','py','target'])||m.px===m.h)return null;
         const sq=(m.px-m.h)**2,y=m.py-m.k,a=y/sq,part=a*(m.target-m.h)**2;
+        const fromA=m.px-m.h,toX=m.target-m.h;
+        const squareCue='Проверьте обе подстановки. Для каждой точки возведите в квадрат всю разность абсцисс. Коэффициент перед скобками остаётся вне квадрата.';
+        const unsquared=task.conditionVersion===2 ? [
+          [2,y/fromA,'Разделите разность ординат на квадрат разности абсцисс. При отрицательной разности квадрат положителен.'],
+          ...[a*toX,y/fromA*toX,y/fromA*toX**2].map(value=>[-1,value+m.k,squareCue])
+        ] : [];
         return diagnose([sq,y,a,part+m.k],
+          ...unsquared,
           [0,m.px-m.h,'Это разность абсцисс. Возведите её в квадрат.'],
           [-1,a,'Это коэффициент параболы. Подставьте в найденную формулу абсциссу из вопроса.'],
           ...(a!==part?[[-1,part,'Учтите ещё сдвиг по вертикали. Прибавьте ординату вершины со своим знаком.']]:[]));

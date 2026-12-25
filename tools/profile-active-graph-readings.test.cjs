@@ -83,6 +83,38 @@ test('№11 · на гиперболе деление и линейная под
   }
 });
 
+const quadratic=lessons.find(l=>l.id==='fn-parabola');
+const parabolaLesson={...quadratic,tasks:globalThis.ProfileParabolaPractice};
+test('№11 · квадрат разности при поиске коэффициента и ординаты',()=>{
+  const {forAnswer}=require('../ege-profil/start/practice-feedback.js');
+  assert.equal(parabolaLesson.tasks.length,6);
+  for (const [i,t] of parabolaLesson.tasks.entries()) {
+    const old=quadratic.tasks[i];
+    assert.equal(old.id,t.id);
+    assert.equal(old.answer,t.answer);
+    if(![0,1,3].includes(i)){assert.equal(t,old);continue;}
+    const [dx,k,h,v,x,y,z]=t.prompt.replaceAll('−','-').replace(/\s/g,'').match(/[+-]?\d+/g).map(Number);
+    assert.equal(h,-dx);
+    assert.equal(v,k);
+    const d=x-h,u=z-h,a=(y-k)/d**2;
+    assert.equal(t.conditionVersion,2);
+    assert.deepEqual(t.steps.map(s=>s.answer),[d**2,y-k,a,a*u**2+k]);
+    assert.equal(new Set(t.steps.map(s=>s.answer)).size,4);
+    assert.notEqual(t.answer,y);
+    const {scene,svg}=models.svgFor(t,{mode:'independent'},{},'verify');
+    assert.ok(scene.minY<Math.min(k,y,t.answer)&&scene.maxY>Math.max(k,y,t.answer));
+    assert.deepEqual([h,x,z].map(n=>scene.fn(n)),[v,y,t.answer]);
+    const dots=[...svg.matchAll(/<circle [^>]+data-given="true" data-x="([^"]+)" data-y="([^"]+)"/g)];
+    assert.deepEqual(dots.map(([,a,b])=>[+a,+b]),[[h,v],[x,y]]);
+    const response=input=>forAnswer({lesson:parabolaLesson,task:t,question:t,mode:'independent',step:0,input});
+    for (const guess of [a*u+k,(y-k)/d*u+k,(y-k)/d*u**2+k]){
+      assert.notEqual(t.answer,guess);
+      assert.match(response(guess),/обе подстановки/);
+    }
+    assert.equal(response(t.answer),null);
+  }
+});
+
 async function visit(browser,width,offline){
   const page=await browser.newPage({viewport:{width,height:width===320?640:760},offline});
   const errors=[];
@@ -144,6 +176,32 @@ async function visit(browser,width,offline){
         await page.locator('.result-panel a[href="#lesson/calc-value"]').waitFor();
       }
     }
+  }
+  for(const i of [0,1,3]) for(const old of [true,false]){
+    const s=await go('fn-parabola',i,old);
+    assert.equal(s.conditionVersion,old?1:2);
+    const t=(old?quadratic:parabolaLesson).tasks[i], m=t.meta;
+    const dots=page.locator('#task-model circle[data-given=true]');
+    const check=async()=>{
+      await dots.first().waitFor();
+      assert.deepEqual(await dots.evaluateAll(nodes=>nodes.map(el=>[+el.dataset.x,+el.dataset.y])),[[m.h,m.k],[m.px,m.py]]);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    };
+    await check();
+    const wrong=String(t.steps[2].answer*(m.target-m.h)+m.k);
+    if(!old){
+      await page.locator('#answer').fill(wrong);
+      await page.locator('#submit-answer').press('Enter');
+      assert.match(await page.locator('#feedback').textContent(),/обе подстановки/);
+    }
+    await page.reload();
+    await check();
+    assert.equal(await page.locator('#answer').inputValue(),old?'8':wrong);
+    await page.locator('#answer').fill(String(t.answer));
+    await page.locator('#submit-answer').press('Enter');
+    await page.locator('#next').press('Enter');
+    await page.locator('.result-panel [data-rehearse=anParabola]').waitFor();
+    assert.equal(await page.locator('#result-model circle[data-given=true]').last().getAttribute('data-y'),String(m.py));
   }
   for(const i of [4,5]) for(const old of [true,false]){
     const s=await go('fn-hyperbola',i,old);

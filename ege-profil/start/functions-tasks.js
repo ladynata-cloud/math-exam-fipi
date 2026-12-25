@@ -374,7 +374,8 @@
     l.tasks.forEach(task => {
       const model = (container, current, context) => {
         const updated = current?.id === task.id && (root.ProfileSlopePractice?.includes(current) ||
-          (context?.individualPractice && root.ProfileHyperbolaPractice?.includes(current)));
+          (context?.individualPractice && (root.ProfileHyperbolaPractice?.includes(current) ||
+            root.ProfileParabolaPractice?.includes(current))));
         return render(container, updated ? current : task, context);
       };
       model.validateBoardState = (value, context) => validBoardState(task, context, value);

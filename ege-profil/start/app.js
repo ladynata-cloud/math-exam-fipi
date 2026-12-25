@@ -18,6 +18,7 @@ let boardRenderFeedback=()=>{},boardRenderHint=()=>{},boardRenderHelp=()=>{};
 function personalDrawings(id){
  if(boardSession)return;
  if(id==='calc-graph')return globalThis.ProfileSlopePractice;
+ if(id==='fn-parabola')return globalThis.ProfileParabolaPractice;
  if(id==='fn-hyperbola')return globalThis.ProfileHyperbolaPractice;
 }
 const practiceCatalog=boardSession?lessons:lessons.map(lesson=>{

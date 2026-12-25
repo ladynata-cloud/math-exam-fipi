@@ -101,11 +101,30 @@ test('№8 · геометрическая площадь и приращени�
 });
 test('№11 · восстановление функций из напечатанных данных и проверка кривых',()=>{
   for(let i=0;i<3;i++){
-    const q=bank.anParabola(i);
-    const [shift,v,x,y,t]=numbers(q.prompt);
-    const a=(y-v)/(x+shift)**2, f=z=>a*(z+shift)**2+v;
-    verify(q,[a,f(t)]);
-    graph(q,f,[[-shift,v],[x,y]]);
+    const {feedback}=require('../ege-profil/rehearsal/practice.js');
+    for (const original of [true,false]) {
+      const q=bank.anParabola(i,original);
+      const [shift,v,x,y,t]=numbers(q.prompt);
+      const dx=x+shift, u=t+shift;
+      const a=(y-v)/dx**2, f=z=>a*(z+shift)**2+v;
+      verify(q,[a,f(t)]);
+      graph(q,f,[[-shift,v],[x,y]]);
+      assert.equal(q.answer,[6,-5,5][i]);
+      assert.equal(a,[2,-2,1][i]);
+      if(original){assert.equal(dx,1);continue;}
+      assert.notEqual(Math.abs(dx),1);
+      assert.notEqual(Math.abs(dx),Math.abs(u));
+      assert.notEqual(y,q.answer);
+      for(const guess of [(y-v)/dx*u**2+v,(y-v)/dx*u+v,a*u+v]){
+        assert.notEqual(guess,q.answer);
+        for(const step of [-1,1]) {
+          const cue=feedback(q,String(guess),step);
+          assert.ok(cue.help);
+          assert.match(cue.message,/разность абсцисс на саму себя/);
+        }
+      }
+      assert.equal(feedback(q,String(f(t))),null);
+    }
     for(const key of ['anBaseExp','anBaseLog']) {
       const task=bank[key](i);
       const [u,w,target]=numbers(task.prompt.split('A(')[1]);

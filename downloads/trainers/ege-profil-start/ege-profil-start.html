@@ -5055,12 +5055,17 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         solution:'F(x) = x²' + linear(c) + ' + C. В разности постоянная сокращается. F(' + b + ') = ' + initial + ' + ' + num(increment) + ' = ' + num(answer) + '.'
       };
     },
-    anParabola(i) {
+    anParabola(i, original = false) {
       const [h,v,a] = [[1,-2,2],[-1,3,-2],[2,1,1]][i];
-      const f=x=>a*(x-h)**2+v, x=h+1, target=h-2, answer=f(target);
+      // With a horizontal shift of one, skipping the square still found a.
+      const dx=original ? 1 : (i===0 ? -1.5 : 1.5);
+      const f=x=>a*(x-h)**2+v, x=h+dx, target=h-2, answer=f(target);
+      const coefficient='В точке A разность абсцисс равна ' + num(dx) +
+        '. Поэтому a = (' + num(f(x)) + ' − ' + arg(v) + ')/' + arg(dx) + '² = ' + num(a) + '.';
       const eq='a(x' + term(-h) + ')²' + term(v);
       return {
         title:'Парабола по вершине и точке',
+        unsquared:original ? [] : [a*dx*4+v, a*(-2)+v, a*dx*(-2)+v],
         prompt:'Парабола y = ' + eq + ' проходит через A' + point(x,f(x)) + '. Найди y при x = ' + num(target) + '.',
         figure:diagram('Парабола с вершиной ' + point(h,v) + ' и точкой A' + point(x,f(x)),f,[[h,v],[x,f(x),'A']]),
         answer,
@@ -5071,10 +5076,10 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
           ['Заменить квадрат скобки удвоенной скобкой','Квадрат означает умножение выражения на себя.']
         ],
         steps:[
-          ['Найди коэффициент a.', 'Вычти ординату вершины из ординаты A и раздели на квадрат расстояния по горизонтали от вершины до A.',a,'При x = ' + x + ' квадрат равен 1, откуда a = ' + num(a) + '.'],
+          ['Найди коэффициент a.', 'Вычти ординату вершины из ординаты A и раздели на квадрат расстояния по горизонтали от вершины до A.',a,coefficient],
           ['Найди искомую ординату.', 'Подставь x = ' + num(target) + '. Сначала возведи в квадрат всю скобку, затем умножь на a и учти сдвиг по вертикали.',answer,num(a) + ' · 4' + term(v) + ' = ' + num(answer) + '.']
         ],
-        solution:'Сдвиг от вершины по горизонтали до A равен 1, поэтому a = ' + num(a) + '. Искомая точка на две единицы левее вершины. Получаем y = ' + num(a) + ' · (−2)²' + term(v) + ' = ' + num(answer) + '.'
+        solution:coefficient + ' Искомая точка на две единицы левее вершины. Получаем y = ' + num(a) + ' · (−2)²' + term(v) + ' = ' + num(answer) + '.'
       };
     },
     anBaseExp(i) {
@@ -9956,6 +9961,8 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       return {message:q.mistake[1], help:true, first};
     if (r && final && matches(raw,r.trap[0]))
       return {message:r.trap[1], help:true};
+    if (final && q.unsquared?.some(value=>matches(raw,value)))
+      return {message:'Проверь обе подстановки. Сначала для точки A, затем для заданного x умножь разность абсцисс на саму себя. Не возводи в квадрат коэффициент или сдвиг по вертикали.', help:true};
     if (final && Number.isFinite(q.heightCount) && matches(raw,q.heightCount))
       return {message:'Столько точек по каждую сторону оси x. Положение точки показывает знак функции. Для знака производной сравни концы каждой касательной. Где правый конец ниже левого?', help:true};
     if (r && choice && matches(raw,q.steps[0][2]))
@@ -10099,6 +10106,10 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
     function task(restored) {
       // Preserve the exact diagram and step of a saved attempt.
       const i = s.round%3;
+      if (key === 'anParabola') {
+        if (!restored) s.squareAtA = true;
+        return root.ProfileRehearsals[key](i,s.squareAtA !== true);
+      }
       if ((key === 'dSlope' && i !== 0) || key === 'fShift') {
         // The flag is local to each skill's storage key. Prior fShift rounds
         // never set it, even when dSlope had already adopted its new graph.
@@ -12291,7 +12302,14 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
       case 'parabola-value':{
         if(!inLesson('fn-parabola',/^fn-parabola-[1-6]$/)||!numbers(m,['h','k','px','py','target'])||m.px===m.h)return null;
         const sq=(m.px-m.h)**2,y=m.py-m.k,a=y/sq,part=a*(m.target-m.h)**2;
+        const fromA=m.px-m.h,toX=m.target-m.h;
+        const squareCue='Проверьте обе подстановки. Для каждой точки возведите в квадрат всю разность абсцисс. Коэффициент перед скобками остаётся вне квадрата.';
+        const unsquared=task.conditionVersion===2 ? [
+          [2,y/fromA,'Разделите разность ординат на квадрат разности абсцисс. При отрицательной разности квадрат положителен.'],
+          ...[a*toX,y/fromA*toX,y/fromA*toX**2].map(value=>[-1,value+m.k,squareCue])
+        ] : [];
         return diagnose([sq,y,a,part+m.k],
+          ...unsquared,
           [0,m.px-m.h,'Это разность абсцисс. Возведите её в квадрат.'],
           [-1,a,'Это коэффициент параболы. Подставьте в найденную формулу абсциссу из вопроса.'],
           ...(a!==part?[[-1,part,'Учтите ещё сдвиг по вертикали. Прибавьте ординату вершины со своим знаком.']]:[]));
@@ -16997,6 +17015,16 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     ...lessons.find(l=>l.id==='fn-hyperbola').tasks.slice(0,4),
     {...hyperbola(5, 2, -5, 5, -3, 0), conditionVersion:2},
     {...hyperbola(6, -1, 3, 1, -1, -5), conditionVersion:2}
+  ];
+  // A unit displacement hid a missing square in the coefficient or the
+  // requested ordinate. Keep the final answers and every previous attempt.
+  const parabolas=lessons.find(l=>l.id==='fn-parabola').tasks;
+  root.ProfileParabolaPractice = [
+    {...parabola(1, 1, -4, -2, 14, -1), conditionVersion:2},
+    {...parabola(2, -2, 11, -4, 7, 1), conditionVersion:2},
+    parabolas[2],
+    {...parabola(4, 2, -9, 0, -1, 5), conditionVersion:2},
+    parabolas[4], parabolas[5]
   ];
   root.ProfileLessons = (root.ProfileLessons || []).concat(lessons);
   if (typeof module !== 'undefined' && module.exports) module.exports = lessons;
@@ -63512,7 +63540,8 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     l.tasks.forEach(task => {
       const model = (container, current, context) => {
         const updated = current?.id === task.id && (root.ProfileSlopePractice?.includes(current) ||
-          (context?.individualPractice && root.ProfileHyperbolaPractice?.includes(current)));
+          (context?.individualPractice && (root.ProfileHyperbolaPractice?.includes(current) ||
+            root.ProfileParabolaPractice?.includes(current))));
         return render(container, updated ? current : task, context);
       };
       model.validateBoardState = (value, context) => validBoardState(task, context, value);
@@ -66656,6 +66685,7 @@ let boardRenderFeedback=()=>{},boardRenderHint=()=>{},boardRenderHelp=()=>{};
 function personalDrawings(id){
  if(boardSession)return;
  if(id==='calc-graph')return globalThis.ProfileSlopePractice;
+ if(id==='fn-parabola')return globalThis.ProfileParabolaPractice;
  if(id==='fn-hyperbola')return globalThis.ProfileHyperbolaPractice;
 }
 const practiceCatalog=boardSession?lessons:lessons.map(lesson=>{
