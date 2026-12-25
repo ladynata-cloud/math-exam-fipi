@@ -1,0 +1,163 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {chromium} = require('playwright');
+const {feedback} = require('../ege-profil/rehearsal/practice.js');
+const dir = __dirname + '/../ege-profil/rehearsal/';
+const files = fs.readdirSync(dir).filter(name=>name.endsWith('.js') && !['practice.js','entry.js'].includes(name));
+const bank = Object.assign({},...files.map(name=>require(dir+name)));
+
+function exact(value) {
+  for (let d=1;d<=10000;d++) {
+    const n = Math.round(d*value);
+    if (n/d === value) return n+'/'+d;
+  }
+  throw Error('Missing rational input '+value);
+}
+
+test('Образцы записи не подсказывают ни ответ, ни следующий шаг',()=>{
+  const examples = ['', '  ', '−2/', '−2 / −00', '2.', '3:4', 'x=2'];
+  let count=0, parts=0;
+  for (const make of Object.values(bank)) for (let i=0;i<3;i++) {
+    const q=make(i);
+    for (let step=-1;step<q.steps.length;step++) {
+      for (const raw of examples) {
+        const advice=feedback(q,raw,step);
+        assert(advice.format && !advice.help && !advice.first);
+        assert.doesNotMatch(advice.message,/\d/);
+      }
+      const expected=step<0 ? q.answer : q.steps[step][2];
+      assert.equal(feedback(q,exact(expected),step),null,q.prompt);
+    }
+    assert.equal(feedback(q,exact(q.mistake[0])).message,q.mistake[1]);
+    for (const [j,part] of q.steps.slice(0,-1).entries()) {
+      assert.notEqual(part[2],q.answer,q.prompt);
+      const advice=feedback(q,exact(part[2]));
+      assert(advice.help && advice.message);
+      if (q.choiceCount && part[2] >= 1 && part[2] <= q.choiceCount) {
+        assert(!advice.first && !advice.part);
+        parts++;
+        continue;
+      }
+      assert.equal(advice.first,part[2]===q.steps[0][2],q.prompt);
+      if (part[2]!==q.mistake[0]) {
+        assert.equal(advice.part,part[0]);
+        const next=q.steps[j+1];
+        assert.equal(advice.message,next[j+2===q.steps.length ? 1 : 0]);
+      }
+      parts++;
+    }
+    count++;
+  }
+  assert.equal(count,708);
+  console.log(count+' exercises, '+parts+' intermediate values');
+});
+
+test('№2 · неверный номер варианта не подтверждает найденный сдвиг',()=>{
+  for (const [id,choice] of [['arCompare',4],['arStretch',2],['arReverse',2]]) {
+    const q=bank[id](0);
+    assert.equal(q.steps[0][2],choice);
+    assert(q.choiceCount>=choice);
+    const response=feedback(q,String(choice));
+    assert(response.help && !response.first && !response.part);
+    assert.equal(feedback(q,String(choice),0),null);
+  }
+});
+
+const prefix='mathexam.profile.rehearsal.v1.';
+async function simulate(browser,width) {
+  const page=await browser.newPage({viewport:{width,height:width===320 ? 568 : 720}});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(7500);
+  const base='http://localhost/ege-profil/start/';
+  await page.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    const file='.'+url.pathname+(url.pathname.endsWith('/')?'index.html':'');
+    if(url.origin!=='http://localhost' || file.includes('..') || !fs.existsSync(file)) return route.abort();
+    return route.fulfill({path:file});
+  });
+  const d=page.locator('[data-profile-practice] dialog[open]');
+  const input=d.locator('#value');
+  const next=d.getByRole('button',{name:'Продолжить со второго шага'});
+  const send=async raw=>{await input.fill(raw);await input.press('Enter');};
+  const read=id=>page.evaluate(k=>JSON.parse(localStorage[k]),prefix+id);
+  const open=async(n,id)=>{
+    await page.goto(base+'#fipi/2027/'+n,{waitUntil:'domcontentloaded'});
+    await page.locator('[data-rehearse="'+n+'"]').first().press('Enter');
+    await d.locator('select').selectOption(id);
+    await d.locator('#title').filter({hasText:bank[id](0).title}).waitFor();
+  };
+  const close=async()=>{await page.keyboard.press('Escape');await d.waitFor({state:'detached'});};
+  await open(7,'trSinTable');
+  for(const [text,pattern] of [['',/Сначала/],['3/',/знаменатель/],['3\/−00',/нулю/],['3,',/разделитель/]]) {
+    await send(text);
+    assert.match(await d.locator('#message').textContent(),pattern);
+    const state=await read('trSinTable');
+    assert(!state.help && !state.mistake && !state.result);
+  }
+  await send('−2');
+  assert.equal((await read('trSinTable')).result,'alone');
+  await close();
+  await open(3,'sHeight');
+  await send('80/2');
+  assert.match(await d.locator('#message').textContent(),/280/);
+  assert.match(await d.locator('.eyebrow').textContent(),/с помощью/);
+  assert(await next.isVisible());
+  assert(await next.evaluate(button=>{
+    const panel=button.closest('dialog'),rect=button.getBoundingClientRect();
+    return rect.bottom <= panel.getBoundingClientRect().bottom+1 &&
+      panel.querySelector('#message').getBoundingClientRect().top >= panel.querySelector('header').getBoundingClientRect().bottom-1 &&
+      panel.scrollWidth<=panel.clientWidth+1;
+  }));
+  await input.fill('80');
+  assert(!await next.isVisible());
+  await send('40');
+  await page.reload();
+  await open(3,'sHeight');
+  assert.equal(await input.inputValue(),'40');
+  assert.equal(await input.getAttribute('aria-invalid'),'true');
+  assert(await next.evaluate(button=>button.getBoundingClientRect().bottom<=button.closest('dialog').getBoundingClientRect().bottom+1));
+  await next.press('Enter');
+  assert.equal((await read('sHeight')).step,1);
+  assert.equal(await input.inputValue(),'');
+  assert.match(await d.locator('#step').textContent(),/высота/);
+  await send('40');
+  assert.match(await d.locator('#message').textContent(),/предыдущий шаг/);
+  await send('7');
+  assert.equal((await read('sHeight')).result,'help');
+  await d.getByText('Решить другую задачу',{exact:true}).press('Enter');
+  await send('3');
+  assert.equal((await read('sHeight')).result,'alone');
+  await close();
+
+  // Existing sessions keep their own condition and drawing, the new ones
+  // have four different quantities. No grade or history is copied over.
+  await open(11,'anLine');
+  assert.match(await d.locator('.prompt').textContent(),/B\(2; 2\)/);
+  await send('6');
+  assert(!await next.isVisible());
+  assert.match(await d.locator('#message').textContent(),/коэффициент k/);
+  await close();
+  await page.evaluate(k=>{
+    const s=JSON.parse(localStorage[k]);
+    delete s.distinctSteps;
+    s.draft='2';
+    localStorage[k]=JSON.stringify(s);
+  },prefix+'anLine');
+  await page.reload();
+  await open(11,'anLine');
+  assert.match(await d.locator('.prompt').textContent(),/B\(1; 0\)/);
+  assert.equal(await input.inputValue(),'2');
+  await send('4');
+  assert.equal((await read('anLine')).result,'help');
+  await close();
+  assert.deepEqual(errors,[]);
+  await page.close();
+}
+test('Пустой ввод, продолжение с найденной площади и прежний черновик на двух экранах',async()=>{
+  const browser=await chromium.launch();
+  try {for(const width of [320,1280])await simulate(browser,width);}
+  finally {await browser.close();}
+});

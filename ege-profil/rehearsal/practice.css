@@ -45,6 +45,10 @@ input[aria-invalid=true] {border-color:#9c431a}
 .hint,.good,.solution,.feedback:not(:empty),.notice:not(:empty) {padding:11px 14px;border-radius:12px;margin:10px 0}
 .hint {background:#fef3ce;color:#674106}
 .feedback:not(:empty),.notice:not(:empty) {background:#fff1e6;color:#84390f}
+.feedback strong {display:block}
+.feedback div + strong {margin-top:7px}
+.feedback:has(strong) {background:#fff5e0;color:#69440d;line-height:1.35}
+form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:100%}
 .notice:not(:empty) {margin:0 16px 14px}
 .good,.solution {background:#e8f6f0;color:#155746}
 .solution {font-size:17px}

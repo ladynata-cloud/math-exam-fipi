@@ -64,18 +64,22 @@
     return svg + '</svg>';
   }
 
-  function slopeProblem(i, tangent) {
+  function slopeProblem(i, tangent, original = false) {
     const [k,b] = (tangent ? [[1.5,0],[-2,1],[2.5,-1]] : [[2,-2],[-2,1],[1.5,-1]])[i];
     const line = x => k*x+b;
-    const a=-1, c=1, y1=line(a), y2=line(c), x=3;
+    // On the same line, B(2,2) separates Δx, Δy, k and y(3).
+    const a=-1, c=!tangent && !i && !original ? 2 : 1, y1=line(a), y2=line(c), x=3;
+    const dx = c-a, move = x-c;
+    const shift = move === 1 ? 'на единицу вправо' : 'на две единицы вправо';
     const data = 'A' + point(a,y1) + ' и B' + point(c,y2);
     const answer = tangent ? k : line(x);
     const steps = [
-      ['На сколько изменился x при переходе из A в B?', 'Из абсциссы B вычти абсциссу A. Отрицательную координату заключи в скобки.', c-a, 'Δx = 1 − (−1) = 2.'],
+      ['На сколько изменился x при переходе из A в B?', 'Из абсциссы B вычти абсциссу A. Отрицательную координату заключи в скобки.', dx, 'Δx = ' + c + ' − (−1) = ' + dx + '.'],
       ['Найди изменение y в том же направлении.', 'Вычти ординату A из ординаты B. Сохрани знак разности.', y2-y1, 'Δy = ' + num(y2) + ' − ' + arg(y1) + ' = ' + num(y2-y1) + '.'],
-      [tangent ? 'Чему равна производная в точке касания?' : 'Найди коэффициент k.', 'Раздели изменение по вертикали на изменение по горизонтали.', k, 'k = ' + num(y2-y1) + '/2 = ' + num(k) + '.']
+      [tangent ? 'Чему равна производная в точке касания?' : 'Найди коэффициент k.', 'Раздели изменение по вертикали на изменение по горизонтали.', k, 'k = ' + num(y2-y1) + '/' + dx + ' = ' + num(k) + '.']
     ];
-    if (!tangent) steps.push(['Каково значение y при x = 3?', 'От B до искомой точки ещё две единицы вправо. Прибавь к ординате B удвоенный наклон.',answer,'y = ' + num(y2) + ' + 2 · ' + arg(k) + ' = ' + num(answer) + '.']);
+    const ordinate = 'y = ' + num(y2) + ' + ' + move + ' · ' + arg(k) + ' = ' + num(answer) + '.';
+    if (!tangent) steps.push(['Каково значение y при x = 3?', 'От B сдвинься ' + shift + '. Прибавь к ординате B ' + (move === 1 ? 'коэффициент k.' : 'удвоенный коэффициент k.'),answer,ordinate]);
     return {
       title:tangent ? 'Наклон касательной' : 'Прямая по двум точкам',
       prompt: tangent ? 'При x = 0 к графику y = f(x) проведена касательная. На касательной отмечены ' + data + '. Найди f′(0).' :
@@ -91,8 +95,8 @@
         ['Взять только разность ординат', 'Проверь расстояние по горизонтали. Точки отстоят друг от друга более чем на единицу x.']
       ],
       steps,
-      solution:'Наклон равен (' + num(y2) + ' − ' + arg(y1) + ')/(1 − (−1)) = ' + num(k) + '. ' +
-        (tangent ? 'Производная в точке касания равна этому наклону.' : 'Из точки B сдвигаемся на 2 вправо. Новая ордината равна ' + num(y2) + ' + 2 · ' + arg(k) + ' = ' + num(answer) + '.')
+      solution:'Наклон равен (' + num(y2) + ' − ' + arg(y1) + ')/(' + c + ' − (−1)) = ' + num(k) + '. ' +
+        (tangent ? 'Производная в точке касания равна этому наклону.' : 'Из точки B сдвигаемся ' + shift + '. Получаем ' + ordinate)
     };
   }
 
@@ -174,7 +178,7 @@
     };
   }
 
-  function area(i, crossing) {
+  function area(i, crossing, original = false) {
     const [a,b,m,c] = (crossing ? [[-2,3,1,0],[-3,3,1,1],[-2,4,1,-1]] : [[0,2,1,2],[0,1,1,3],[0,3,1,2]])[i];
     const f=x=>m*x+c;
     const zero=c===0?0:-c/m, left=crossing?(zero-a)*Math.abs(f(a))/2:f(a), right=crossing?(b-zero)*f(b)/2:f(b);
@@ -200,6 +204,9 @@
         ['При каком x прямая встречает ось x?', 'Приравняй правую часть формулы прямой к нулю.',zero,'Пересечение при x = ' + num(zero) + '.'],
         ['Какова площадь треугольника ниже оси?', 'Умножь расстояние от левой границы до нуля функции на модуль значения слева и раздели на 2.',left,'Площадь слева равна ' + num(left) + '.'],
         ['Какова суммарная площадь?', 'Вычисли половину произведения катетов справа. Прибавь к найденной площади.',answer,num(left) + ' + ' + num(right) + ' = ' + num(answer) + '.']
+      ]:b-a===2 && !original ? [
+        ['Найди среднее арифметическое длин вертикальных сторон.', 'Подставь обе граничные абсциссы в уравнение прямой. Сложи ординаты и раздели сумму пополам.',(left+right)/2,'Полусумма оснований равна (' + num(left) + ' + ' + num(right) + ') / 2 = ' + num((left+right)/2) + '.'],
+        ['Найди площадь трапеции.', 'Умножь полусумму оснований на расстояние между вертикалями.',answer,num((left+right)/2) + ' · ' + (b-a) + ' = ' + num(answer) + '.']
       ]:[
         ['Найди сумму длин двух параллельных сторон.', 'Подставь в уравнение прямой обе граничные абсциссы. Сложи ординаты.',left+right,num(left) + ' + ' + num(right) + ' = ' + num(left+right) + '.'],
         ['Найди площадь трапеции.', 'Раздели сумму оснований пополам и умножь на расстояние между вертикалями.',answer,num(left+right) + ' · ' + (b-a) + ' / 2 = ' + num(answer) + '.']
@@ -210,11 +217,11 @@
   }
 
   const bank = {
-    anSlope:i=>slopeProblem(i,true), anLine:i=>slopeProblem(i,false),
+    anSlope:i=>slopeProblem(i,true), anLine:(i,original)=>slopeProblem(i,false,original===true),
     anQuadratic:i=>polynomial(i,2), anCubic:i=>polynomial(i,3),
     anReciprocal:i=>special(i,'reciprocal'), anLog:i=>special(i,'log'),
     anRoot:i=>special(i,'root'), anExp:i=>special(i,'exp'),
-    anArea:i=>area(i,false), anSplit:i=>area(i,true),
+    anArea:(i,original)=>area(i,false,original===true), anSplit:i=>area(i,true),
     anPrimitive(i) {
       const [a,b,c,initial]=[[1,3,2,4],[0,2,-1,8],[-1,2,3,2]][i];
       const primitive=x=>x*x+c*x;
