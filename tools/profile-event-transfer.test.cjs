@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const bank = require('../ege-profil/rehearsal/event-transfer.js');
+const {feedback} = require('../ege-profil/rehearsal/practice.js');
 const numbers = text => text.match(/\d+(?:,\d+)?/g).map(s => Number(s.replace(',', '.')));
 const rounded = value => Math.round(value * 10000) / 10000;
 function check(q, steps, mistake) {
@@ -19,10 +20,27 @@ test('№4 · дополнение и строгие границы в напе�
     const [p] = numbers(other.prompt);
     check(other, [100*p, 1-p], p);
     const [a, below, b, above, left, right] = numbers(range.prompt);
+    assert.match(range.prompt, /N принимает только целые значения/);
     assert.deepEqual([left,right], [a,b-1]);
     assert.ok(above > below && above <= 1 && below >= 0);
     check(range, [1-above, above-below], above);
   }
+});
+test('№5 · при равных шансах подсказка различает события без подстановки ответа', () => {
+  const order = bank.evOrder(1), any = bank.evAny(2);
+  for (const step of [-1, 2]) {
+    const cue = feedback(order, '1/4', step);
+    assert.ok(cue.help);
+    assert.match(cue.message, /успех, сбой.*два успеха/);
+    assert.doesNotMatch(cue.message, /0[.,]0625|1\/16/);
+    assert.equal(feedback(order, '1/16', step), null);
+    const other = feedback(any, '7/20', step);
+    assert.ok(other.help);
+    assert.match(other.message, /оба ростка.*только второй.*только первый/);
+    assert.doesNotMatch(other.message, /0[.,]85|17\/20/);
+    assert.equal(feedback(any, '17/20', step), null);
+  }
+  assert.match(feedback(any, '1/2', 1).message, /шансы.*равны/);
 });
 test('№5 · независимые исходы, включая перебор шестнадцати последовательностей', () => {
   for (let i=0; i<3; i++) {

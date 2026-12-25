@@ -6571,7 +6571,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       const answer = (high - low) / 100;
       return {
         title: 'Между двумя границами',
-        prompt: name + ' обозначили N. Известно, что P(N < ' + a + ') = ' + prob(low) + ', а P(N < ' + b + ') = ' + prob(high) + '. Какова вероятность получить от ' + a + ' до ' + (b - 1) + ' включительно?',
+        prompt: name + ' обозначили N. Величина N принимает только целые значения. Известно, что P(N < ' + a + ') = ' + prob(low) + ', а P(N < ' + b + ') = ' + prob(high) + '. Какова вероятность получить от ' + a + ' до ' + (b - 1) + ' включительно?',
         answer,
         recovery: {
           trap: [(high + low) / 100, 'Такова сумма двух данных вероятностей. Значения ниже ' + a + ' уже входят в группу «меньше ' + b + '». Убери их из этой группы.'],
@@ -6625,6 +6625,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         [50, 70, 'Два ростка', 'приживётся']
       ][i];
       const fail = (100 - p) * (100 - q), answer = (10000 - fail) / 10000;
+      const firstNote = p === 50 ? 'У первого ростка шансы прижиться и не прижиться равны. ' : '';
       return {
         title: 'Хотя бы один успех',
         prompt: story + '. Вероятность успеха первого равна ' + prob(p) + ', второго — ' + prob(q) + '. События независимы. Какова вероятность, что хотя бы один ' + action + '?',
@@ -6632,11 +6633,13 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         recovery: {
           trap: [(p + q) / 100, 'Сумма ' + prob(p) + ' и ' + prob(q) + ' больше единицы. В ней дважды посчитан случай двух успехов. Вычти вероятность этого случая один раз.'],
           resume: [
-            'Это вероятность первой неудачи. Для двух неудач умножь её на вероятность неудачи второго. Найди эту вероятность по данному шансу успеха ' + prob(q) + '.',
+            firstNote + 'Это вероятность первой неудачи. Для двух неудач умножь её на вероятность неудачи второго. Найди эту вероятность по данному шансу успеха ' + prob(q) + '.',
             'Это вероятность, что не будет ни одного успеха. Чтобы оставить все подходящие случаи, вычти её из единицы.'
           ]
         },
-        mistake: [p * q / 10000, 'Получилась вероятность двух успехов сразу. Подходят и случаи с единственным успехом. Какой единственный вариант нужно исключить?'],
+        mistake: [p * q / 10000, p === 50
+          ? 'И «прижились оба ростка», и «прижился только второй» дают эту вероятность. Подходит и случай, когда прижился только первый. Какой случай исключить?'
+          : 'Получилась вероятность двух успехов сразу. Подходят и случаи с единственным успехом. Какой единственный вариант нужно исключить?'],
         methods: [
           ['Исключить случай двух неудач', 'Остальные три сочетания дают хотя бы один успех.'],
           ['Оставить только два успеха', 'Слова «хотя бы один» допускают и один успех.'],
@@ -6644,10 +6647,10 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         ],
         steps: [
           ['Какова вероятность неудачи первого?', 'Вычти вероятность его успеха из 1.', (100 - p) / 100, 'Первая неудача имеет вероятность ' + prob(100 - p) + '.'],
-          ['Какова вероятность двух неудач?', 'Умножь найденное число на разность 1 − ' + prob(q) + '.', fail / 10000, prob(100 - p) + ' · ' + prob(100 - q) + ' = ' + display(fail / 10000) + '.'],
+          ['Какова вероятность двух неудач?', firstNote + 'Умножь найденное число на разность 1 − ' + prob(q) + '.', fail / 10000, prob(100 - p) + ' · ' + prob(100 - q) + ' = ' + display(fail / 10000) + '.'],
           ['Какова вероятность хотя бы одного успеха?', 'Вычти вероятность двух неудач из 1.', answer, '1 − ' + display(fail / 10000) + ' = ' + display(answer) + '.']
         ],
-        solution: 'Требованию противоречат только две неудачи. Вероятность равна 1 − (1 − ' + prob(p) + ')(1 − ' + prob(q) + ') = ' + display(answer) + '.'
+        solution: firstNote + 'Требованию противоречат только две неудачи. Вероятность равна 1 − (1 − ' + prob(p) + ')(1 − ' + prob(q) + ') = ' + display(answer) + '.'
       };
     },
     evOrder(i) {
@@ -6658,6 +6661,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       ][i];
       const q = 10 - p, numerator = p * p * q * q;
       const answer = numerator / 10000;
+      const pairNote = p === q ? 'Успех и сбой равновероятны. Пара «успех, сбой» даёт то же произведение, что и два успеха. ' : '';
       return {
         title: 'Заданный порядок событий',
         prompt: 'В каждом из четырёх независимых испытаний ' + phrase + ' с вероятностью ' + display(p / 10) + '. Сбой означает неудачу. Найди вероятность точного порядка «' + order + '».',
@@ -6666,7 +6670,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
           trap: [p * p * q / 1000, 'Такое число даёт произведение для двух успехов и одного сбоя. В порядке «' + order + '» проверь, есть ли отдельный множитель для каждого сбоя.'],
           resume: [
             'Это вероятность одного сбоя. Умножь её на вероятность успеха ' + display(p / 10) + ', чтобы учесть по одному исходу каждого вида.',
-            'Это произведение для одного успеха и одного сбоя. В заданной четвёрке каждого вида по два. Умножь найденное произведение само на себя.'
+            (pairNote || 'Это произведение для одного успеха и одного сбоя. ') + 'В заданной четвёрке каждого вида по два. Умножь найденное произведение само на себя.'
           ]
         },
         mistake: [6 * numerator / 10000, 'Ты учёл шесть расположений двух успехов. В условии задан единственный порядок. Оставь одно произведение.'],
@@ -6678,9 +6682,9 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         steps: [
           ['Какова вероятность одного сбоя?', 'Найди дополнение ' + display(p / 10) + ' до единицы.', q / 10, 'Вероятность сбоя равна ' + display(q / 10) + '.'],
           ['Чему равно произведение вероятностей одного успеха и одного сбоя?', 'Перемножь две вероятности. Порядок множителей на результат не влияет.', p * q / 100, display(p / 10) + ' · ' + display(q / 10) + ' = ' + prob(p * q) + '.'],
-          ['Какова вероятность указанной последовательности?', 'Успехов и сбоев по два. Возведи найденное произведение в квадрат.', answer, prob(p * q) + '² = ' + display(answer) + '.']
+          ['Какова вероятность указанной последовательности?', pairNote + 'Успехов и сбоев по два. Возведи найденное произведение в квадрат.', answer, prob(p * q) + '² = ' + display(answer) + '.']
         ],
-        solution: 'В порядке из условия получаем ' + order.split(', ').map(event => display((event === 'успех' ? p : q) / 10)).join(' · ') + ' = ' + display(answer) + '. Перестановки не нужны.'
+        solution: pairNote + 'В порядке из условия получаем ' + order.split(', ').map(event => display((event === 'успех' ? p : q) / 10)).join(' · ') + ' = ' + display(answer) + '. Перестановки не нужны.'
       };
     }
   };
@@ -62781,8 +62785,9 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     let opened = false, disposed = false;
     const shell = document.createElement('div'); shell.className = 'profile-task-model probability-task-model'; shell.dataset.taskId = task.id;
     shell.style.cssText = 'min-width:0;max-width:100%';
-    const title = document.createElement('p'); title.textContent = d.title; title.style.cssText = 'font-weight:700;margin:0 0 10px';
-    const svg = element('svg', { viewBox: '0 0 420 280', role: 'img', class: 'profile-task-svg', 'aria-label': d.title }, shell);
+    const caption = task.meta?.kind === 'afterdraw' ? 'Исходный состав мешка и первое извлечение' : d.title;
+    const title = document.createElement('p'); title.textContent = caption; title.style.cssText = 'font-weight:700;margin:0 0 10px';
+    const svg = element('svg', { viewBox: '0 0 420 280', role: 'img', class: 'profile-task-svg', 'aria-label': caption }, shell);
     svg.style.cssText = 'display:block;width:100%;max-width:100%;height:auto;background:#f6faf8;border:1px solid #d3dfdc;border-radius:12px';
     shell.prepend(title);
     const button = document.createElement('button'); button.type = 'button';
@@ -62876,8 +62881,7 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
       text(22, 207, 'П — попадание. М — промах.', { 'font-size': 17 });
     }
     function bernoulli() {
-      const show = opened || (!independent && ['count', 'both'].includes(step.focus));
-      if (!show) { drawRows([{ label: 'Независимых бросков', value: String(d.trials), key: 'all' }, { label: 'Вероятность попадания', value: f(d.p), key: 'event' }, { label: 'Нужно ровно попаданий', value: String(d.hits), key: 'count' }]); return; }
+      if (!opened) { drawRows([{ label: 'Независимых бросков', value: String(d.trials), key: 'all' }, { label: 'Вероятность попадания', value: f(d.p), key: 'event' }, { label: 'Нужно ровно попаданий', value: String(d.hits), key: 'count' }]); return; }
       const patterns = Array.from({ length: 2 ** d.trials }, (_, j) => Array.from({ length: d.trials }, (_, k) => (j >> (d.trials - 1 - k)) & 1)).filter(row => row.reduce((sum, x) => sum + x, 0) === d.hits);
       svg.setAttribute('viewBox', `0 0 420 ${78 + 45 * patterns.length}`);
       note(`Подходящие порядки: ровно ${d.hits} ${d.hits === 1 ? 'попадание' : 'попадания'}`);
@@ -62920,7 +62924,7 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     }
     function draw() {
       svg.replaceChildren(); svg.dataset.focus = opened || !independent ? step.focus : 'neutral';
-      element('title', {}, svg, d.title); element('desc', {}, svg, task.prompt);
+      element('title', {}, svg, caption); element('desc', {}, svg, task.prompt);
       if (d.type === 'tokens') tokens(); else if (d.type === 'distribution') distribution(); else if (d.type === 'lottery') lottery();
       else if (d.type === 'range') range(); else if (d.type === 'sequence') sequence(); else if (d.type === 'bernoulli') bernoulli();
       else if (d.type === 'uniform') uniform(); else if (d.type === 'normal') normal(); else drawRows(d.rows);
@@ -62933,11 +62937,11 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     }
     function toggle() {
       if (disposed) return;
-      if (!opened && independent && !context.solved && typeof context.onHelp === 'function') context.onHelp();
+      if (!opened && independent && !context.solved && typeof context.onHelp === 'function' && context.onHelp() === false) return;
       showOpened(!opened);
     }
     button.addEventListener('click', toggle); draw();
-    const cleanup = () => { disposed = true; button.removeEventListener('click', toggle); };
+    const cleanup = () => { disposed = true; button.removeEventListener('click', toggle); shell.remove(); };
     cleanup.getBoardState = () => ({ taskId: task.id, opened });
     cleanup.applyBoardState = value => {
       if (disposed || !validBoardState(task.id, value)) throw new TypeError('Invalid probability model board state');

@@ -138,6 +138,12 @@ test('all figures are task-bound, neutral in independent work, use native button
     assert.doesNotMatch(svg.innerHTML, /NaN|Infinity|undefined/, t.id);
     assert.equal(help, 0);
     assert.equal(container.querySelectorAll('[data-pattern-cell]').length, 0, t.id + ': no automatic enumeration');
+    if (t.meta.kind === 'afterdraw') {
+      const caption = container.querySelector('p').textContent;
+      assert.match(caption, /исходный состав.*первое извлечение/i);
+      assert.equal(svg.getAttribute('aria-label'), caption);
+      assert.equal(svg.querySelector('title').textContent, caption);
+    }
     if (t.diagram.type === 'distribution') {
       const unknown = t.diagram.probabilities.indexOf(null);
       if (unknown >= 0) assert.equal(container.querySelector(`[data-distribution-cell="1-${unknown}"]`).textContent, '?');
@@ -149,13 +155,28 @@ test('all figures are task-bound, neutral in independent work, use native button
       assert.equal(container.querySelectorAll('[data-pattern-cell]').length, count * t.meta.trials);
     }
     button.click(); assert.equal(help, 1, 'Hiding a hint is not a new hint');
+    assert.equal(container.querySelectorAll('[data-pattern-cell]').length, 0, t.id + ': hidden again');
     const before = svg.outerHTML; dispose(); button.click(); assert.equal(svg.outerHTML, before, t.id + ': dispose');
     container.replaceChildren(); let postHelp = 0;
     const release = window.ProfileTaskModels[t.id](container, t, { mode: 'independent', step: 0, solved: true, onHelp() { postHelp++; } });
     container.querySelector('button').click(); assert.equal(postHelp, 0, 'Reading after a correct answer does not remove credit'); release();
+    if (t.diagram.type === 'bernoulli') {
+      const refused = window.ProfileTaskModels[t.id](container, t, { mode: 'independent', onHelp: () => false });
+      container.querySelector('button').click();
+      assert.equal(refused.getBoardState().opened, false);
+      assert.equal(container.querySelectorAll('[data-pattern-cell]').length, 0);
+      refused();
+    }
     t.steps.forEach((s, step) => {
       container.replaceChildren(); const stop = window.ProfileTaskModels[t.id](container, t, { mode: 'guided', step });
       assert.doesNotMatch(container.querySelector('svg').innerHTML, /NaN|Infinity|undefined/, t.id + ':' + step);
+      if (t.diagram.type === 'bernoulli') {
+        const toggle = container.querySelector('button'), cells = () => container.querySelectorAll('[data-pattern-cell]').length;
+        const count = outcomes(t.meta.trials).filter(row => sum(row) === t.meta.hits).length;
+        assert.equal(cells(), 0, t.id + ':' + s.focus);
+        toggle.click(); assert.equal(cells(), count * t.meta.trials); assert.equal(toggle.getAttribute('aria-pressed'), 'true');
+        toggle.click(); assert.equal(cells(), 0); assert.equal(toggle.getAttribute('aria-pressed'), 'false');
+      }
       stop();
     });
   }
