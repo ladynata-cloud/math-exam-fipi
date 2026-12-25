@@ -9,8 +9,10 @@ COURSES = ROOT / 'soviet-math/courses'
 ARCHIVE = ROOT / 'downloads/soviet-math/MathExam-offline.zip'
 SUBJECTS = ('arithmetic', 'algebra', 'geometry', 'skanavi', 'popova', 'makarychev', 'pogorelov',
             'pchelko', 'nikitin', 'kolmogorov', 'larichev', 'larichev-ii', 'pogorelov-space')
-PAGES = (*SUBJECTS, 'mistakes', 'bridge')
+PAGES = (*SUBJECTS, 'mistakes', 'bridge', 'cuts')
 DOWNLOADS = {
+    'MathExam-Cuts.pdf': 'Сечения и расстояния · Задания · 12 с.',
+    'MathExam-Cuts-solutions.pdf': 'Сечения и расстояния · Решения и разбор ошибок · 12 с.',
     'MathExam-Pogorelov-space.pdf': 'Погорелов · Стереометрия · Тетрадь · 24 с.',
     'MathExam-Pogorelov-space-solutions.pdf': 'Погорелов · Стереометрия · Подсказки и решения · 29 с.',
     'MathExam-Bridge.pdf': 'От Ларичева к Сканави · Задания · 12 с.',
@@ -48,6 +50,8 @@ MathExam  ·  https://mathexam.space/soviet-math/courses/
 Доступны 324 урока, 54 проверочные работы, 1134 упражнения с автоматической проверкой, 54 вопроса для письменного рассуждения и 54 задачи для выбора стартовой темы.
 
 Откройте pogorelov-space.html, чтобы перейти от планиметрии к стереометрии по книге А. В. Погорелова 1982 года. В MathExam-Pogorelov-space.pdf собраны примеры, задания и план для отметок. В MathExam-Pogorelov-space-solutions.pdf на тех же страницах находятся подсказки и решения. На с. 24–29 дополнительно разобраны номера книги. Ссылки из PDF на интерактивные уроки требуют интернета.
+
+В практикуме «Сечения и расстояния» (cuts.html) разберите 12 других упражнений Погорелова по шагам и решите 36 новых задач. Для печати откройте MathExam-Cuts.pdf и MathExam-Cuts-solutions.pdf. Номера листов совпадают. Ссылки и QR-коды в PDF ведут на сайт. Без сети открывайте задания из cuts.html.
 
 В практикуме «От Ларичева к Сканави» (bridge.html) 12 занятий и 36 задач. В каждом занятии есть ссылки на уроки двух частей Ларичева и сборника Сканави. Можно начать с любой задачи. В MathExam-Bridge.pdf собраны листы с заданиями, а в MathExam-Bridge-solutions.pdf на тех же страницах — подсказки, решения и разборы ошибок. Ссылки из PDF ведут на сайт и требуют интернета. Без сети используйте ссылки из bridge.html.
 
@@ -179,7 +183,7 @@ def main():
         for name, payload in files.items():
             if archive.read(name) != payload:
                 raise ValueError('Stale ' + name)
-    print('SOVIET_OFFLINE_OK · 16 HTML, 25 PDF, license and instructions')
+    print('SOVIET_OFFLINE_OK · 17 HTML, 27 PDF, license and instructions')
 
 
 if __name__ == '__main__':
