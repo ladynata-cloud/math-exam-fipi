@@ -93,6 +93,19 @@ for (const lesson of lessons) {
     }
     if (task.meta.kind === 'logarithmic') {
       const domain = task.steps.at(-2), m = task.meta;
+      const [boundary, side, power, , candidate] = task.steps;
+      assert.doesNotMatch(boundary.retry, /1x\s*=|x\s*=\s*[−-]?\d/, label);
+      assert.match(side.retry, /Подставьте.*границы/u, label);
+      assert.doesNotMatch(side.retry, /[<>]/, label);
+      if (m.power === 0) for (const text of [power.hint, power.retry]) {
+        assert.match(text, /разделив|частно/u, label);
+        assert.doesNotMatch(text, /\b1\b|единиц/u, label);
+      }
+      if (m.a === 1) {
+        assert.doesNotMatch([candidate.prompt, candidate.hint, candidate.retry, final.hint, final.retry].join(' '), /1x/u, label);
+        assert.match(candidate.retry, /единицу/u, label);
+      }
+      if (m.a < 0) assert.match(candidate.retry, /знаки делимого и делителя/u, label);
       assert.match(domain.prompt, /Проверка ОДЗ.*аргумент/s, `${label}: domain is checked before the answer`);
       assert(oracle.solution * m.a + m.b > 0, `${label}: independent root in log domain`);
       assert(checker.check(domain.answer, String(oracle.solution * m.a + m.b)), `${label}: actual substituted argument is checked`);
@@ -118,6 +131,23 @@ for (const [id, pattern] of [
   assert.match(task.steps.at(-1).why, pattern);
   assert.match(task.explanation, pattern);
   for (const step of task.steps) assert.doesNotMatch(step.hint, pattern);
+}
+for (const task of expressions.filter(t => t.meta.kind === 'rational-equation')) {
+  const match = task.steps[0].why.match(/При x = (.+?) знаменатель равен нулю.*x ≠ (.+)\.$/u);
+  assert(match && match[1] === match[2], task.id);
+  assert(checker.check(-task.meta.b / task.meta.a, match[1]), task.id);
+  assert(!checker.check(task.answer, match[1]), task.id);
+}
+for (const [id, pattern] of [
+  ['eq-linear-3', /совпал с коэффициентом/u],
+  ['eq-rational-1', /совпал с правой частью/u],
+  ['eq-rational-5', /совпал с правой частью/u],
+  ['eq-root-5', /квадрат.*удвоенным.*3²/u],
+  ['eq-root-6', /совпал с границей ОДЗ.*нол/u]
+]) {
+  const task = expressions.find(t => t.id === id);
+  for (const text of [task.explanation, task.steps.at(-1).why]) assert.match(text, pattern, id);
+  for (const step of task.steps) assert.doesNotMatch(step.prompt + step.hint, pattern, id);
 }
 assert.equal(counts.size, 8, 'All eight lesson families covered');
 for (const [kind, count] of counts) assert.equal(count, 6, `${kind}: all six authored variants`);

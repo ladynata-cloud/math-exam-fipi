@@ -28,6 +28,8 @@ const cases=[
   ['eq-root-1',2,3,9,/квадрат/],
   ['algebra-exponential-1',-1,3,2,/показатель/],
   ['algebra-logarithmic-4',-1,'1/2','5/6',/аргумента/],
+  ['algebra-logarithmic-5',4,-5,5,/делимого и делителя/],
+  ['algebra-logarithmic-5',-1,-5,5,/делимого и делителя/],
   ['expr-powers-3',-1,-1,'1/5',/показатель/],
   ['expr-roots-1',-1,144,12,/общим корнем/],
   ['expr-roots-3',-1,0,14,/модулю/],

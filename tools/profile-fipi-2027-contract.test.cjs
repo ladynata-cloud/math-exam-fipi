@@ -322,6 +322,42 @@ function restoreAppliedWording(lessons) {
   assert.equal(edits, 34);
 }
 
+// Only the reviewed №6 text fields can differ from the sealed START bank.
+function restoreEquationWording(lessons) {
+  const tasks = new Map(lessons.flatMap(l => l.tasks).map(t => [t.id, t]));
+  let edits = 0;
+  function restore(record, field, previous) {
+    assert.equal(typeof record[field], 'string');
+    assert.notEqual(record[field], previous);
+    record[field] = previous;
+    edits++;
+  }
+  for (let i = 1; i <= 6; i++) {
+    const pole = ['2', '−0,5', '7', '4/3', '2,5', '4,5'][i-1];
+    restore(tasks.get(`eq-rational-${i}`).steps[0], 'why', `ОДЗ: x ≠ ${pole}. При этом x дробь не определена.`);
+    const {meta:{base, a, b, power}, steps} = tasks.get(`algebra-logarithmic-${i}`);
+    const arg = base ** power;
+    restore(steps[0], 'retry', `Для границы решите ${a}x = ${-b}: разделите ${-b} на ${a}. Нельзя просто потребовать x > 0: положительным должен быть весь аргумент.`);
+    restore(steps[1], 'retry', a>0 ? `Делим неравенство на положительное число ${a}: знак > сохраняется. Граница не включается.` : `Делим неравенство на отрицательное число ${a}: знак > меняется на <. Граница не включается.`);
+    restore(steps[2], 'hint', 'Нулевой показатель даёт 1; отрицательный — число, обратное соответствующей положительной степени.');
+    restore(steps[2], 'retry', `Нужно возвести ${base} в степень ${power}, а не умножить эти числа. При отрицательной степени переверните дробь; при нулевой получите 1.`);
+    if (Math.abs(a) === 1) restore(steps[4], 'prompt', `Теперь ${a}x = ${arg-b}. Найдите x, пока без проверки ОДЗ.`);
+    if (a === 1) restore(steps[4], 'hint', `Разделите ${arg-b} на ${a}. Дробь можно ввести без округления.`);
+    restore(steps[4], 'retry', `Нужен x, а не ${a}x. Делите обе части на ${a}; сохраните знак результата.`);
+    restore(steps[6], 'hint', `Вернитесь к найденному x из уравнения ${a}x = ${arg-b}. Последний шаг проверял аргумент, а не искомое x.`);
+    restore(steps[6], 'retry', `Не записывайте значение аргумента ${arg} вместо x. Решите ${a}x = ${arg-b} и введите x.`);
+  }
+  for (const id of ['eq-linear-3', 'eq-rational-1', 'eq-rational-5', 'eq-root-5', 'eq-root-6']) {
+    const task = tasks.get(id), last = task.steps.at(-1);
+    const suffix = last.why.match(/ (?:Корень здесь|Корень случайно|Здесь квадрат|Искомый x) [^.]*совпал.+$/u)?.[0];
+    assert.ok(suffix, id);
+    assert.ok(task.explanation.endsWith(suffix));
+    restore(last, 'why', last.why.slice(0, -suffix.length));
+    restore(task, 'explanation', task.explanation.slice(0, -suffix.length));
+  }
+  assert.equal(edits, 65);
+}
+
 // Preserve the exact pre-guidance banks from #1094. The new seals include all
 // fields and all extra conditions. Restore the earlier vectors before undoing literal copy changes.
 function beforeCourseGuidance() {
@@ -329,6 +365,8 @@ function beforeCourseGuidance() {
   // Check every field of the new edition before restoring the old wording and drawings.
   assert.equal(digest(banks[1]), '47fa4c49b516a4309e286fd01618fecfe0830d42b93bc4e9dbe02bd32117c500');
   restorePlaneEdition(banks[1]);
+  assert.equal(digest(banks[0]), 'fcbfefc9a774df2f9c12d0af38c7074e11ef014a80621bbb444be7928eb8011f');
+  restoreEquationWording(banks[0]);
   assert.equal(digest(banks[0]), 'b66e1b447c5d0fbe37eca8965b2bc93adb64231d8f352c8f2cc8423aff839c10');
   restoreAppliedWording(banks[0]);
   // Seal the combined №3 + №7 bank before rolling back either set of edits.
