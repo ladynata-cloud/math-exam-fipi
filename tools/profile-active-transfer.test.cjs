@@ -200,7 +200,12 @@ test('320 px · после ошибки в каждом из 390 исходны�
   let count=0;
   for(let i=0;i<6;i++){
    const mode=i<3?'plan':'independent';
-   const cases=lessons.map(l=>({id:l.id,task:l.tasks[i].id,answer:String(l.tasks[i].answer),skill:expected[l.id].split(' ')[i]}));
+   const cases=lessons.map(l=>{
+    // A fresh attempt can use different point names than the shared catalogue.
+    const current=globalThis.ProfileVectorPractice[l.id]?.[i] || l.tasks[i];
+    assert.equal(current.id,l.tasks[i].id);
+    return {id:l.id,task:current.id,answer:String(current.answer),skill:expected[l.id].split(' ')[i]};
+   });
    await page.goto(start+'?round='+i+'#practice/'+cases[0].id+'/'+mode);
    const failures=await page.evaluate(async({cases,mode,key})=>{
     const issues=[];
@@ -221,7 +226,9 @@ test('320 px · после ошибки в каждом из 390 исходны�
       input.value='987654';
       input.dispatchEvent(new Event('input',{bubbles:true}));
      }else{
-      const wrong=[...form.querySelectorAll('input[type=radio]')].find(el=>el.value!==answer);
+      const options=[...form.querySelectorAll('input[type=radio]')];
+      if(options.filter(el=>el.value===answer).length!==1)issues.push([task,'answer choice']);
+      const wrong=options.find(el=>el.value!==answer);
       if(!wrong){issues.push([task,'no choice']);continue;}
       wrong.click();
      }

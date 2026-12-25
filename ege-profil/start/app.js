@@ -20,6 +20,7 @@ function personalDrawings(id){
  if(id==='calc-graph')return globalThis.ProfileSlopePractice;
  if(id==='fn-parabola')return globalThis.ProfileParabolaPractice;
  if(id==='fn-hyperbola')return globalThis.ProfileHyperbolaPractice;
+ if(id.startsWith('vec-basics-'))return globalThis.ProfileVectorPractice?.[id];
 }
 const practiceCatalog=boardSession?lessons:lessons.map(lesson=>{
  const tasks=personalDrawings(lesson.id);

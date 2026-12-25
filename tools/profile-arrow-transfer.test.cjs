@@ -31,7 +31,8 @@ test('№2 · девять вводных уроков и 54 исходных у
   assert.equal(lessons.length, 9);
   for (const lesson of lessons) {
     assert.equal(lesson.tasks.length, 6);
-    for (const t of lesson.tasks) {
+    const personal = globalThis.ProfileVectorPractice[lesson.id] || [];
+    for (const t of [...lesson.tasks, ...personal]) {
       const [, key] = sourceTypes.find(([pattern]) => pattern.test(t.id.replace(/^vec-basics-/, '')));
       keys.add(key);
       const tasks = examples(key);

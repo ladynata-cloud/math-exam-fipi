@@ -199,6 +199,11 @@
     function task(restored) {
       // Preserve the exact diagram and step of a saved attempt.
       const i = s.round%3;
+      if ((key === '2' && i === 2) || (key === 'dot' && i === 1)) {
+        // The flag is scoped to the skill and round. Keep even empty drafts.
+        if (!restored) s.distinctSteps = true;
+        return root.ProfileRehearsals[key](i,s.distinctSteps !== true);
+      }
       if (key === 'anParabola') {
         if (!restored) s.squareAtA = true;
         return root.ProfileRehearsals[key](i,s.squareAtA !== true);
