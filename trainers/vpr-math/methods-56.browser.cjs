@@ -4,7 +4,9 @@ const {chromium}=require('playwright');
 const fs=require('node:fs'),path=require('node:path');
 const assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../..'),origin='https://mathexam.space';
-const tasks=require('./data.js').lessons.filter(l=>/^g[56]-/.test(l.id)).flatMap(l=>l.tasks);
+// Add --all to exercise the other five routes in the same keyboard journey.
+const all=process.argv.includes('--all');
+const tasks=require('./data.js').lessons.filter(l=>all||/^g[56]-/.test(l.id)).flatMap(l=>l.tasks);
 const groups=require('./practice-data.js'),core=require('./core.js');
 const examples=tasks.flatMap(t=>{
  const cut=t.id.lastIndexOf('-'),row=groups[t.id.slice(0,cut)].find(r=>r[0]===t.id.slice(cut+1));
@@ -29,7 +31,8 @@ async function run(b,width){
   });
  }),id);
  try{
-  assert.equal(examples.length,121);
+  assert.equal(examples.filter(({t})=>/^g[56]-/.test(t.id)).length,121);
+  assert.equal(examples.length,all?223:121);
   let count=0;
   for(const {t,row} of examples){
    const id=t.id,config=row[6];
@@ -50,6 +53,11 @@ async function run(b,width){
    await form.fill(config.wrong);
    await form.press('Enter');
    await fit(id);
+   if(!/^g[56]-/.test(id)){
+    const msg=await get('#retry-message').innerText();
+    assert(msg.length>30&&!msg.includes('Перечитай вопрос на карточке'),id);
+    if(!/^g8-percent-/.test(id))assert(msg.includes(config.why),id+' '+msg);
+   }
    const area=get('[data-methods]');
    const toggle=area.getByRole('button',{name:'Выбрать способ',exact:true});
    assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
