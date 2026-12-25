@@ -8,9 +8,11 @@ ROOT = Path(__file__).resolve().parents[1]
 COURSES = ROOT / 'soviet-math/courses'
 ARCHIVE = ROOT / 'downloads/soviet-math/MathExam-offline.zip'
 SUBJECTS = ('arithmetic', 'algebra', 'geometry', 'skanavi', 'popova', 'makarychev', 'pogorelov',
-            'pchelko', 'nikitin', 'kolmogorov', 'larichev', 'larichev-ii')
+            'pchelko', 'nikitin', 'kolmogorov', 'larichev', 'larichev-ii', 'pogorelov-space')
 PAGES = (*SUBJECTS, 'mistakes', 'bridge')
 DOWNLOADS = {
+    'MathExam-Pogorelov-space.pdf': 'Погорелов · Стереометрия · Тетрадь · 24 с.',
+    'MathExam-Pogorelov-space-solutions.pdf': 'Погорелов · Стереометрия · Подсказки и решения · 29 с.',
     'MathExam-Bridge.pdf': 'От Ларичева к Сканави · Задания · 12 с.',
     'MathExam-Bridge-solutions.pdf': 'От Ларичева к Сканави · Решения и разбор ошибок · 12 с.',
     'MathExam-Larichev-II-1953.pdf': 'Ларичев · Часть II · Тетрадь · 48 с.',
@@ -43,7 +45,9 @@ README = """МАТЕМАТИКА ПО СОВЕТСКИМ УЧЕБНИКАМ
 MathExam  ·  https://mathexam.space/soviet-math/courses/
 
 Распакуйте весь архив в одну папку и откройте index.html в браузере.
-Доступны 306 уроков, 51 проверочная работа, 1071 упражнение с автоматической проверкой, 51 вопрос для письменного рассуждения и 51 задача для выбора стартовой темы.
+Доступны 324 урока, 54 проверочные работы, 1134 упражнения с автоматической проверкой, 54 вопроса для письменного рассуждения и 54 задачи для выбора стартовой темы.
+
+Откройте pogorelov-space.html, чтобы перейти от планиметрии к стереометрии по книге А. В. Погорелова 1982 года. В MathExam-Pogorelov-space.pdf собраны примеры, задания и план для отметок. В MathExam-Pogorelov-space-solutions.pdf на тех же страницах находятся подсказки и решения. На с. 24–29 дополнительно разобраны номера книги. Ссылки из PDF на интерактивные уроки требуют интернета.
 
 В практикуме «От Ларичева к Сканави» (bridge.html) 12 занятий и 36 задач. В каждом занятии есть ссылки на уроки двух частей Ларичева и сборника Сканави. Можно начать с любой задачи. В MathExam-Bridge.pdf собраны листы с заданиями, а в MathExam-Bridge-solutions.pdf на тех же страницах — подсказки, решения и разборы ошибок. Ссылки из PDF ведут на сайт и требуют интернета. Без сети используйте ссылки из bridge.html.
 
@@ -166,7 +170,7 @@ def main():
     if args.write:
         with zipfile.ZipFile(ARCHIVE, 'w') as archive:
             for name, payload in sorted(files.items()):
-                header = zipfile.ZipInfo(name, date_time=(2026, 12, 24, 0, 0, 0))
+                header = zipfile.ZipInfo(name, date_time=(2026, 12, 25, 0, 0, 0))
                 header.external_attr = 0o100644 << 16
                 archive.writestr(header, payload, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
     with zipfile.ZipFile(ARCHIVE) as archive:
@@ -175,7 +179,7 @@ def main():
         for name, payload in files.items():
             if archive.read(name) != payload:
                 raise ValueError('Stale ' + name)
-    print('SOVIET_OFFLINE_OK · 15 HTML, 23 PDF, license and instructions')
+    print('SOVIET_OFFLINE_OK · 16 HTML, 25 PDF, license and instructions')
 
 
 if __name__ == '__main__':

@@ -14,6 +14,37 @@
       '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+size+'"/>';
     const trace=(d,color=ink,size=2,dash='')=>
       '<path d="'+d+'" stroke="'+color+'" stroke-width="'+size+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+    labs['pogorelov-space/normal'] = {
+      title:'Подвинь основание наклонной',label:'Длина проекции',min:3,max:12,at:12,
+      prompt:'Точка S остаётся на высоте 5 см. Двигай A по лучу из H. Как меняется длина наклонной SA при увеличении её проекции HA?',
+      why:'Треугольник SHA прямоугольный. При неизменном катете SH растёт квадрат второго катета HA, а с ним и квадрат гипотенузы SA. Поэтому из двух наклонных больше та, у которой больше проекция.',
+      render(x){
+        const ax=32+14*x, sq=25+x*x;
+        const drawing=trace('M32 57V127H210',ink)+trace('M32 114H45V127',ink,1.8)+
+          trace(`M32 57L${ax} 127`,red,3)+`<circle cx="${ax}" cy="127" r="4" fill="${red}"/>`+
+          txt(32,43,'S')+txt(19,145,'H')+txt(ax,148,'A',red)+txt(16,93,'5')+
+          txt((32+ax)/2,167,String(x),green,18)+txt(282,66,'SA² = 5² + '+x+'²')+
+          txt(282,99,'SA² = '+sq,red,18)+txt(282,134,'SA = '+(Number.isInteger(Math.sqrt(sq))?Math.sqrt(sq):'√'+sq),red,18);
+        return {drawing,value:`HA = ${x} см`,alt:`Проекция HA равна ${x} см, высота SH равна 5 см, прямой угол при H.`,
+          note:`Сумма квадратов катетов равна ${sq} см². Сравни её со значением на соседнем делении.`};
+      }
+    };
+    labs['pogorelov-space/sphere'] = {
+      title:'Сдвинь секущую плоскость',label:'Расстояние от центра',min:2,max:9,at:6,
+      prompt:'Радиус шара 10 см. Предскажи, как изменится площадь сечения, если плоскость отодвинуть от центра. Проверь догадку.',
+      why:'В прямоугольном треугольнике OHB длина OB постоянна. Чем больше OH, тем меньше HB² = 100 − OH². Площадь круга сечения равна π · HB², поэтому она уменьшается.',
+      render(h){
+        const y=100-8*h,sq=100-h*h,dx=8*Math.sqrt(sq);
+        const drawing=`<circle cx="100" cy="100" r="80" fill="${light}"/>`+
+          trace(`M100 100V${y}M100 100L${100+dx} ${y}`,ink)+
+          trace(`M${100-dx} ${y}H${100+dx}`,red,3)+trace(`M100 ${y+9}h9v-9`,ink,1.8)+
+          txt(99,119,'O')+txt(91,y-7,'H')+txt(114+dx,y,'B')+
+          txt(272,61,'OH = '+h+' см')+txt(272,94,'HB² = 100 − '+h+'²')+
+          txt(272,134,'S = '+sq+'π см²',red,18);
+        return {drawing,value:`OH = ${h} см`,alt:`Сечение на расстоянии ${h} см от центра шара. Радиус HB перпендикулярен OH.`,
+          note:`Квадрат радиуса сечения равен ${sq} см². Сравни с квадратом радиуса шара, равным 100 см².`};
+      }
+    };
     labs['larichev-ii/line'] = {
       title:'Найди нуль линейной функции',
       label:'Свободный член',min:-4,max:4,at:-3,

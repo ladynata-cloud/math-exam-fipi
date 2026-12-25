@@ -80,7 +80,7 @@
     const index={label,exercises:new Map(),pages:[],points:[],sections:[],figures:[],headings};
     // An exercise can have a subitem and its own printed page. The pages
     // of the accompanying theorem or figure do not identify the exercise.
-    const exercise=/№\s*(\d+(?:\.\d+)?)(?:\s*\(([а-яa-z])\))?(?:\s*(?:[,·]\s*с\.|на странице)\s*(\d+)(?:–(\d+))?)?/g;
+    const exercise=/№\s*(\d+(?:\.\d+)?)(?:\s*\(([а-яa-z]|\d+)\))?(?:\s*(?:[,·]\s*с\.|на странице)\s*(\d+)(?:–(\d+))?)?/g;
     for(const [,num,letter,start,end] of source.matchAll(exercise)){
       index.exercises.set(num,{letter,first:Number(start),last:Number(end||start)});
     }
@@ -122,7 +122,7 @@
       return ' ';
     }).trim().replace(/\s+/g,' ');
     if(!exact || !q)return exact;
-    const number=q.match(/^(?:№|номер)\s*(\d+(?:\.\d+)?)(?:\s*\(([а-яa-z])\))?(?:\s*[,·]?\s*(?:с(?:тр)?\.?|(?:на )?страниц[ае])\s*(\d+)(?:\s*[–−-]\s*(\d+))?)?$/) || q.match(/^(\d+\.\d+)$/);
+    const number=q.match(/^(?:№|номер)\s*(\d+(?:\.\d+)?)(?:\s*\(([а-яa-z]|\d+)\))?(?:\s*[,·]?\s*(?:с(?:тр)?\.?|(?:на )?страниц[ае])\s*(\d+)(?:\s*[–−-]\s*(\d+))?)?$/) || q.match(/^(\d+\.\d+)$/);
     if(number){
       const task=index.exercises.get(number[1]);
       if(!task || (number[2] && task.letter!==number[2]))return false;
@@ -144,7 +144,7 @@
   const all = (selector,root=document) => Array.from(root.querySelectorAll(selector));
   const id = document.body.dataset.course;
   const companion=id==='mistakes'||id==='bridge';
-  const checkFullEntry=!id || companion || id==='larichev' || id==='larichev-ii';
+  const checkFullEntry=!id || companion || id==='larichev' || id==='larichev-ii' || id==='pogorelov-space';
   const prefix = 'mathExam.sovietBooks.v1.';
   const notice = one('#storage');
   const memory = new Map();
@@ -309,8 +309,8 @@
       }
       for(const row of all('.shelf'))row.hidden=!one('[data-book]:not([hidden])',row);
       summary.hidden=!subject && !level;
-      one('#shelf-count').textContent=count?'Книг в подборке · '+count:
-        'Для этого класса по выбранному предмету книг пока нет. Попробуй соседний класс.';
+      one('#shelf-count').textContent=count?'Курсов в подборке · '+count:
+        'Для этого класса по выбранному предмету курсов пока нет. Попробуй соседний класс.';
     }
     function refreshShelf(){
       selectSubject(tabs.find(tab=>tab.getAttribute('aria-pressed')==='true').dataset.show);

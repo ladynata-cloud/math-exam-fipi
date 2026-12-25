@@ -4,7 +4,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {chromium}=require('playwright');
-const {sources,bank,asText,expected,D,selection}=require('./profile-transfer.test.cjs');
+const {sources,bank,asText,expected,D,fullCourse,selection}=require('./profile-transfer.test.cjs');
 for(const source of sources)require('./profile-'+source+'-transfer.test.cjs');
 const base='http://localhost',start=base+'/ege-profil/start/';
 const dialog='[data-profile-practice] dialog[open]';
@@ -92,7 +92,7 @@ test('320 px · весь новый банк через меню каждого 
    await page.locator('[data-profile-practice]').waitFor({state:'detached'});
    assert(await page.evaluate(()=>document.activeElement?.hasAttribute('data-rehearse')));
   }
-  assert.equal(count,204);
+  assert.equal(count,558);
   console.log(count+' conditions, '+steps+' steps and '+count*2+' wrong methods at 320px');
  });
 });
@@ -185,4 +185,60 @@ test('№2 · пятнадцать типичных ошибок на реаль
 test('№12 · восемь вопросов практикума и разбор в основном уроке',async()=>{
  await require('node:util').promisify(require('node:child_process').execFile)(
   process.execPath,['tools/profile-extreme.browser.cjs'],{timeout:100000});
+});
+test('320 px · после ошибки в каждом из 390 исходных условий предложено нужное действие',async()=>{
+ await run(async page=>{
+  const lessons=fullCourse.filter(l=>Object.hasOwn(expected,l.id));
+  const histories=Array.from({length:6},(_,i)=>Object.fromEntries(
+   lessons.flatMap(l=>l.tasks.filter(t=>t!==l.tasks[i]).map(t=>[t.id,1]))
+  ));
+  await page.addInitScript(({key,histories})=>{
+   if(window!==window.top||location.origin!=='http://localhost')return;
+   const seen=histories[new URL(location.href).searchParams.get('round')];
+   localStorage[key]=JSON.stringify({version:1,records:{},seen,sessions:{}});
+  },{key,histories});
+  let count=0;
+  for(let i=0;i<6;i++){
+   const mode=i<3?'plan':'independent';
+   const cases=lessons.map(l=>({id:l.id,task:l.tasks[i].id,answer:String(l.tasks[i].answer),skill:expected[l.id].split(' ')[i]}));
+   await page.goto(start+'?round='+i+'#practice/'+cases[0].id+'/'+mode);
+   const failures=await page.evaluate(async({cases,mode,key})=>{
+    const issues=[];
+    const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    for(const {id,task,answer,skill} of cases){
+     const hash='#practice/'+id+'/'+mode;
+     if(location.hash!==hash){
+      const changed=new Promise(resolve=>addEventListener('hashchange',resolve,{once:true}));
+      location.hash=hash;
+      await changed;
+     }
+     await frame();
+     const form=document.querySelector('#answer-form');
+     const state=()=>JSON.parse(localStorage[key]).sessions[id+':'+mode];
+     if(!form||state()?.taskId!==task){issues.push([task,'route',state()?.taskId]);continue;}
+     const input=form.querySelector('#answer');
+     if(input){
+      input.value='987654';
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+     }else{
+      const wrong=[...form.querySelectorAll('input[type=radio]')].find(el=>el.value!==answer);
+      if(!wrong){issues.push([task,'no choice']);continue;}
+      wrong.click();
+     }
+     form.requestSubmit();
+     await frame();
+     const button=document.querySelector('#feedback [data-rehearse]');
+     if(!state()?.wrong||button?.dataset.rehearse!==skill||!button.offsetWidth||button.textContent.includes('undefined')){
+      issues.push([task,'mistake',button?.dataset.rehearse]);
+     }
+     if(button&&(parseFloat(getComputedStyle(button).fontSize)<16||button.offsetHeight<44))issues.push([task,'button']);
+     if(document.documentElement.scrollWidth>innerWidth+1)issues.push([task,'overflow',document.documentElement.scrollWidth]);
+    }
+    return issues;
+   },{cases,mode,key});
+   assert.deepEqual(failures,[]);
+   count+=cases.length;
+  }
+  assert.equal(count,390);
+ });
 });
