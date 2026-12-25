@@ -95,10 +95,23 @@ async function drawing(p,panel,card){
         return x>=v.x&&y>=v.y&&x+width<=v.x+v.width&&y+height<=v.y+v.height;
       });
     }),where+' label outside drawing');
+    // Reflow or End can move the document behind a modal. Simulate the
+    // result without relying on engine-specific keyboard scrolling.
+    if(i===1||i===2){
+      await p.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+      assert(await zoom.evaluate(el=>el.getBoundingClientRect().bottom<0),where+' setup: opener still visible');
+    }
     if(i===1)await p.locator('dialog[open] button').press('Enter');
     else await p.keyboard.press('Escape');
     await big.waitFor({state:'hidden'});
+    // The close event runs after the dialog has stopped being visible.
+    await p.locator('dialog.week-picture svg').waitFor({state:'detached'});
     assert(await zoom.evaluate(focused),where+' lost focus');
+    assert(await zoom.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return r.top>=-1 && r.bottom<=innerHeight+1;
+    }),where+' focus off screen after closing');
+    assert.equal(await button.getAttribute('aria-pressed'),'true',where+' changed step');
   }
   assert.equal(versions.size,3,card.id+' repeated drawing');
 }
