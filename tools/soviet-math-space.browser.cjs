@@ -21,16 +21,56 @@ const answers=[
   [8,13,9],[15,40,60],[-8,-4,5],[144,7,10],[60,12,120],[15,121,128],[3,104,360],
   [48,20,5],[24,20,81],[12,24,13],[330,9,512],[108,18,380],[48,2500,90],[17,152,57]
 ];
+function serve(r){
+  const u=new URL(r.request().url()),f=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
+  return u.origin===origin&&f.startsWith(root+path.sep)&&fs.existsSync(f)?r.fulfill({path:f}):r.abort();
+}
+// Exercise native tab scrolling with the same fixed launcher as on the public site.
+// A missing shadow stylesheet makes the launcher inline and hides this regression.
+async function checkFocus(browser){
+  const ctx=await browser.newContext({reducedMotion:'reduce',serviceWorkers:'block'});
+  try{
+    if(!process.env.BOOKS_ORIGIN)await ctx.route('**/*',serve);
+    const p=await ctx.newPage();
+    p.setDefaultTimeout(8000);
+    for(const [width,height] of [[360,800],[1024,768],[1280,720],[1440,900]]){
+      await p.setViewportSize({width,height});
+      for(const [id,lesson] of [['pogorelov',''],['pogorelov','dot-product'],['geometry',''],['geometry','prism'],['geometry','sphere-cut']]){
+        await p.goto(course(id)+(lesson?'#'+lesson:''));
+        const launcher=p.locator('#maxexam-public-assistant .launcher');
+        await launcher.waitFor();
+        assert.equal(await launcher.evaluate(el=>getComputedStyle(el).position),'fixed','Load assets/assistant/widget.css');
+        await p.evaluate(()=>document.fonts.ready);
+        await p.locator('.skip').press('Enter');
+        let next=false,linked=false;
+        for(let i=0;i<60&&!next;i++){
+          await p.keyboard.press('Tab');
+          const state=await p.evaluate(()=>{
+            const el=document.activeElement;
+            if(!el.matches('.resources a,form input,form button,.pager .button,#search,#filter-kind'))return null;
+            const a=el.getBoundingClientRect();
+            const b=document.querySelector('#maxexam-public-assistant').shadowRoot.querySelector('.launcher').getBoundingClientRect();
+            return {text:el.textContent,link:el.matches('a[href*="pogorelov-space/"]'),next:el.matches('.pager .button,#filter-kind'),
+              visible:a.top>=0&&a.bottom<=innerHeight+1&&(a.bottom<=b.top||a.right<=b.left||a.left>=b.right||a.top>=b.bottom)};
+          });
+          if(!state)continue;
+          assert(state.visible,[width,id,lesson,state.text].join(' / '));
+          linked ||= state.link;
+          next=state.next;
+        }
+        assert(next&&(!lesson||linked),[width,id,lesson,'incomplete tab order'].join(' / '));
+      }
+    }
+    console.log('SPACE_FOCUS_OK: 2 course menus, 3 lessons, 4 viewports, keyboard navigation with fixed launcher');
+  }finally{await ctx.close();}
+}
 async function run(browser,width){
   const ctx=await browser.newContext({viewport:{width,height:800},reducedMotion:'reduce',serviceWorkers:'block'});
   const errors=[];
   ctx.setDefaultTimeout(7500);
   ctx.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
   if(offline)await ctx.setOffline(true);
-  else if(!process.env.BOOKS_ORIGIN)await ctx.route('**/*',r=>{
-    const u=new URL(r.request().url()),f=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
-    return u.origin===origin&&f.startsWith(root+path.sep)&&fs.existsSync(f)?r.fulfill({path:f}):r.abort();
-  });
+  else if(!process.env.BOOKS_ORIGIN)await ctx.route('**/*',serve);
   const old=prefix+'pogorelov.order-0';
   try{
     let p=await ctx.newPage();
@@ -102,6 +142,9 @@ async function run(browser,width){
   assert(['chromium','firefox','webkit'].includes(engine));
   const browser=await engines[engine].launch({executablePath:engine==='chromium'?
     process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined:engines[engine].executablePath()});
-  try{for(const width of [360,1280])await run(browser,width);}
+  try{
+    if(!offline&&engine==='chromium')await checkFocus(browser);
+    for(const width of [360,1280])await run(browser,width);
+  }
   finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -445,7 +445,7 @@ progress{width:min(360px,100%);height:10px;accent-color:var(--green);display:blo
 .bridge-ref{margin:18px 0 0;padding-top:12px;border-top:1px solid var(--rule);color:var(--soft);font-size:.9rem;line-height:1.55}
 .bridge-ref a{font-weight:600}
 @media screen {
-  html:has(> body:is([data-course="larichev"],[data-course="larichev-ii"],[data-course="pogorelov-space"],[data-course="bridge"],[data-course="skanavi"]) > #maxexam-public-assistant){
+  html:has(> body:is([data-course="geometry"],[data-course="pogorelov"],[data-course="larichev"],[data-course="larichev-ii"],[data-course="pogorelov-space"],[data-course="bridge"],[data-course="skanavi"]) > #maxexam-public-assistant){
     scroll-padding-block-end:calc(96px + env(safe-area-inset-bottom, 0px));
   }
 }
