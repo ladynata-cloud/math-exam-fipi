@@ -358,6 +358,31 @@ function restoreEquationWording(lessons) {
   assert.equal(edits, 65);
 }
 
+// №8 changes eleven text fields. Use the literal prior wording before checking every older seal.
+function restoreCalculusWording(lessons) {
+  const lesson = id => lessons.find(l => l.id === id);
+  const tasks = new Map(lessons.flatMap(l => l.tasks).map(t => [t.id, t]));
+  let edits = 0;
+  function restore(record, field, previous) {
+    assert.equal(typeof record[field], 'string');
+    assert.notEqual(record[field], previous);
+    record[field] = previous;
+    edits++;
+  }
+  restore(tasks.get('calc-tangent-2').steps[2], 'why', 'f′(0) = −1.');
+  restore(tasks.get('calc-tangent-2'), 'explanation', 'По касательной: Δx = 4, Δy = −4. Поэтому f′(0) = (−4) / 4 = −1.');
+  restore(tasks.get('calc-tangent-4').steps[2], 'why', 'f′(0) = 3.');
+  restore(tasks.get('calc-tangent-4'), 'explanation', 'По касательной: Δx = 3, Δy = 9. Поэтому f′(0) = 9 / 3 = 3.');
+  restore(lesson('calc-sign'), 'intro', '<p>Сначала прочитай подпись: здесь дан <b>y = f′(x)</b>.</p><p>Выше оси x: f′ > 0, сама функция возрастает. Ниже оси x: f′ < 0, сама функция убывает.</p><p><b>+ → −</b> означает максимум. <b>− → +</b> означает минимум. Если знак не сменился, экстремума нет.</p>');
+  restore(lesson('calc-graph'), 'intro', '<p>Здесь дан график <b>самой функции y = f(x)</b>.</p><p>Двигаемся слева направо. График идёт вверх — производная положительна. Вниз — отрицательна. Касательная горизонтальна — производная равна нулю.</p><p>Функция может быть выше оси x и при этом убывать. Высота графика и знак производной — разные вещи.</p>');
+  restore(lesson('calc-value'), 'intro', '<p>Для степеней: <b>(x²)′ = 2x</b>, <b>(x³)′ = 3x²</b>. Для числа: <b>(c)′ = 0</b>. Постоянный множитель сохраняется.</p><p>Ещё четыре правила: <b>(1/x)′ = −1/x²</b>; <b>(eˣ)′ = eˣ</b>; <b>(ln x)′ = 1/x</b> при x > 0; <b>(√x)′ = 1/(2√x)</b> при x > 0.</p><p>Чтобы найти f′(2), сначала запиши производную. Только потом подставь 2.</p>');
+  restore(lesson('calc-value'), 'why', 'Значение функции f(x) и значение её производной f′(x) — разные числа.');
+  restore(tasks.get('calc-value-3').steps[1], 'hint', 'Минус в формуле производной сохраняется.');
+  restore(tasks.get('calc-value-6').steps[1], 'hint', 'Минус в формуле производной сохраняется.');
+  restore(lesson('calc-special').prereq, 'text', '<p>√9 = 3. Число в нулевой степени равно 1. Для a/x сначала определяем ненулевой знаменатель.</p>');
+  assert.equal(edits, 11);
+}
+
 // Preserve the exact pre-guidance banks from #1094. The new seals include all
 // fields and all extra conditions. Restore the earlier vectors before undoing literal copy changes.
 function beforeCourseGuidance() {
@@ -365,6 +390,8 @@ function beforeCourseGuidance() {
   // Check every field of the new edition before restoring the old wording and drawings.
   assert.equal(digest(banks[1]), '47fa4c49b516a4309e286fd01618fecfe0830d42b93bc4e9dbe02bd32117c500');
   restorePlaneEdition(banks[1]);
+  assert.equal(digest(banks[0]), 'e7689548c5e2651ecb45e433aa7620b69cf3eb2491639af34a54ca8d766bd1e6');
+  restoreCalculusWording(banks[0]);
   assert.equal(digest(banks[0]), 'fcbfefc9a774df2f9c12d0af38c7074e11ef014a80621bbb444be7928eb8011f');
   restoreEquationWording(banks[0]);
   assert.equal(digest(banks[0]), 'b66e1b447c5d0fbe37eca8965b2bc93adb64231d8f352c8f2cc8423aff839c10');
