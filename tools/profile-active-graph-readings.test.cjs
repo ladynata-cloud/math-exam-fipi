@@ -115,6 +115,55 @@ test('№11 · квадрат разности при поиске коэффи�
   }
 });
 
+const originalLogs=lessons.find(l=>l.id==='fn-explog');
+const logs={...originalLogs,tasks:globalThis.ProfileLogarithmPractice};
+test('№11 · показатель в точке A, основание, показатель при новом x и ордината',()=>{
+  const {forAnswer}=require('../ege-profil/start/practice-feedback.js');
+  const {check}=require('../ege-profil/start/checks.js');
+  assert.equal(logs.tasks.length,6);
+  for(const [i,t] of logs.tasks.entries()){
+    const old=originalLogs.tasks[i];
+    if(![1,3].includes(i)){assert.equal(t,old);continue;}
+    assert.equal(t.id,old.id);
+    assert.equal(t.conditionVersion,2);
+    assert.equal(t.answer,old.answer);
+    const [shift,x,y,target]=t.prompt
+      .match(/^График y = logₐ\(x\) \+ (\d+), где a > 1, проходит через A\(([\d,]+); ([\d,]+)\)\. Найди y при x = ([\d,]+)\.$/u)
+      .slice(1).map(s=>Number(s.replace(',','.')));
+    const atA=y-shift,base=x**(1/atA);
+    assert(x>0 && target>0 && base>1);
+    const exponents=[-3,-2,-1,0,1,2,3].filter(k=>base**k===target);
+    assert.equal(exponents.length,1);
+    const [exponent]=exponents;
+    assert.deepEqual(t.steps.map(s=>s.answer),[atA,base,exponent,exponent+shift]);
+    assert.equal(t.answer,exponent+shift);
+    assert.equal(new Set(t.steps.map(s=>s.answer)).size,4);
+    for(const wrong of [x,y,target,atA,base,exponent,shift])assert.equal(check(t.answer,String(wrong)),false,t.id);
+    assert.equal(t.steps[1].hint.includes('обратное'),atA<0);
+    assert.equal(t.steps[2].hint.includes('обратное'),exponent<0);
+    assert.equal(t.steps[2].hint.includes('умножай'),exponent>0);
+    const scene=models.sceneFor(t,{mode:'independent'});
+    assert.deepEqual(scene.points.map(p=>[p.x,p.y]),[[x,y]]);
+    assert.equal(scene.target,target);
+    assert.equal(scene.fn(x),y);
+    assert.equal(scene.fn(target),t.answer);
+    assert(Number.isNaN(scene.fn(0))&&Number.isNaN(scene.fn(-1)));
+    assert(scene.cursorDomain[0]>0 && scene.cursorDomain[0]<=Math.min(x,target) && scene.cursorDomain[1]>=Math.max(x,target));
+    assert(scene.minY<Math.min(y,t.answer) && scene.maxY>Math.max(y,t.answer));
+    for(const [u] of models.curveSegments(scene,scene.curves[0]).flat())assert(u>0);
+    const cue=(input,step=-1)=>forAnswer({lesson:logs,task:t,input:String(input),question:step<0?t:t.steps[step],
+      mode:step<0?'independent':'guided',step:Math.max(step,0)});
+    assert.match(cue(y,0),/ордината точки A/);
+    assert.match(cue(atA,1),/показатель степени/);
+    assert.match(cue(-exponent,2),/знак/);
+    assert.match(cue(base),/основание логарифма/);
+    assert.match(cue(atA),/точки A/);
+    assert.match(cue(exponent),/прибавить сдвиг/);
+    assert.match(cue(target),/аргумент логарифма/);
+    assert.equal(cue(t.answer),null);
+  }
+});
+
 async function visit(browser,width,offline){
   const page=await browser.newPage({viewport:{width,height:width===320?640:760},offline});
   const errors=[];
@@ -249,9 +298,21 @@ async function visit(browser,width,offline){
     await page.locator('.result-panel [data-rehearse=fShift]').waitFor();
     await page.locator('.result-panel a[href="#lesson/fn-explog"]').waitFor();
   }
-  for(const [id,i] of [['calc-special',1],['calc-special',2],['calc-special',4],['fn-explog',1],['fn-explog',3],['fn-explog',5]]){
-    await go(id,i);
-    const m=lessons.find(l=>l.id===id).tasks[i].meta;
+  for(const [id,i,old] of [['calc-special',1],['calc-special',2],['calc-special',4],['fn-explog',1,true],['fn-explog',3,true],['fn-explog',1],['fn-explog',3],['fn-explog',5]]){
+    const session=await go(id,i,old);
+    const task=(id==='fn-explog'&&!old?logs:lessons.find(l=>l.id===id)).tasks[i], m=task.meta;
+    if(id==='fn-explog'&&i!==5){
+      assert.equal(session.conditionVersion,old?1:2);
+      if(!old){
+        await page.locator('#answer').fill(String(m.base));
+        await page.locator('#submit-answer').press('Enter');
+        assert.match(await page.locator('#feedback').textContent(),/основание логарифма/);
+      }
+      await page.reload();
+      assert.equal(await page.locator('#answer').inputValue(),old?'8':String(m.base));
+      assert.equal(await page.locator('#task-model circle[data-given=true]').getAttribute('data-x'),String(m.px));
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    }
     const range=page.locator('#task-model input[type=range]');
     assert.equal(Number(await range.inputValue()),m.x??m.px);
     assert.equal(await page.locator('#task-model [data-revealed-value]').count(),0);
@@ -259,9 +320,11 @@ async function visit(browser,width,offline){
     for(const x of [m.x??m.px,m.target].filter(Number.isFinite)){
       await range.evaluate((input,x)=>{input.value=String(x);input.dispatchEvent(new Event('input',{bubbles:true}));},x);
       assert.equal(Number(await range.inputValue()),x);
-      assert.ok((await page.locator('#task-model [data-revealed-value]').textContent()).startsWith('x = '+x+'.'));
+      const note=await page.locator('#task-model [data-revealed-value]').textContent();
+      assert.ok(note.startsWith('x = '+String(x).replace('.',',')+'.'));
+      if(x===m.target)assert.ok(note.includes('f(x) = '+task.answer+'.'));
     }
-    await page.locator('#answer').fill(String(lessons.find(l=>l.id===id).tasks[i].answer));
+    await page.locator('#answer').fill(String(task.answer));
     await page.locator('#submit-answer').press('Enter');
     await page.locator('#next').press('Enter');
     assert.equal(Number(await page.locator('#result-model input[type=range]').inputValue()),m.x??m.px);

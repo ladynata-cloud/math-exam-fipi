@@ -208,6 +208,10 @@
         if (!restored) s.squareAtA = true;
         return root.ProfileRehearsals[key](i,s.squareAtA !== true);
       }
+      if (key === 'anBaseLog' && i < 2) {
+        if (!restored) s.distinctLogValues = true;
+        return root.ProfileRehearsals[key](i,s.distinctLogValues !== true);
+      }
       if ((key === 'dSlope' && i !== 0) || key === 'fShift') {
         // The flag is local to each skill's storage key. Prior fShift rounds
         // never set it, even when dSlope had already adopted its new graph.

@@ -656,6 +656,20 @@
         if(!inLesson('fn-explog',exp?/^fn-explog-[135]$/:/^fn-explog-[246]$/)||!numbers(m,['px','py','base','shift','target'])||m.base<=0||m.base===1||
           (exp?m.px!==1||!close(m.base+m.shift,m.py):!close(m.base**(m.py-m.shift),m.px)))return null;
         const value=exp?m.base**m.target:Math.log(m.target)/Math.log(m.base);
+        if(!exp&&task.conditionVersion===2&&/^fn-explog-[24]$/.test(task.id)){
+          if(m.base<=1||m.px<=0||m.target<=0)return null;
+          const atA=m.py-m.shift;
+          const base='Это основание логарифма. В какую степень его нужно возвести, чтобы получить заданное значение x?';
+          return diagnose([atA,m.base,value,value+m.shift],
+            [0,m.py,'Это ордината точки A. Вычтите сдвиг, чтобы найти показатель степени в этой точке.'],
+            [1,atA,'Это показатель степени для точки A. Какое основание в этой степени даёт абсциссу точки A?'],
+            [2,m.base,base],
+            [2,-value,'Сравните аргумент с единицей. При основании больше единицы какой знак должен иметь показатель?'],
+            [-1,m.base,base+' Затем прибавьте сдвиг.'],
+            [-1,atA,'Это показатель степени для точки A. Найдите показатель для заданного значения x и учтите сдвиг.'],
+            [-1,m.target,'Это аргумент логарифма. Найдите его логарифм и прибавьте сдвиг.'],
+            [-1,value,'Это показатель степени для заданного аргумента. Для ординаты осталось прибавить сдвиг.']);
+        }
         return final([...(exp?[]:[m.py-m.shift]),m.base,value,value+m.shift],value,
           'Это значение до вертикального сдвига. Прибавьте свободное слагаемое со своим знаком.');
       }
