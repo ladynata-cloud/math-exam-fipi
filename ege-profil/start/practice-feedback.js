@@ -435,7 +435,12 @@
         const slope=x=>m.scale*(x*x-m.a*m.a);
         const down=m.marked.filter(x=>slope(x)<0),left=down.filter(x=>x<0).length,right=down.length-left;
         if(m.marked.filter(x=>slope(x)>0).length!==m.increasingCount)return null;
+        const height=x=>m.scale*x*(x*x-3*m.a*m.a);
+        const counts=[-1,1].map(side=>m.marked.filter(x=>side*height(x)>0).length);
+        const position=task.conditionVersion===2 ? [...new Set(counts)].map(n=>
+          [-1,n,'Проверьте наклон в каждой точке. Высота над осью показывает знак функции. Где график идёт вниз при движении вправо?']) : [];
         return diagnose([left,right,down.length],
+          ...position,
           [0,m.marked.filter(x=>x<0).length,'Это все отмеченные точки слева от нуля. Оставьте только те, где график идёт вниз при движении вправо.'],
           [1,m.marked.filter(x=>x>=0).length,'Для каждой отмеченной точки с неотрицательной абсциссой проверьте, идёт ли график вниз при движении вправо.'],
           [-1,down.length+m.marked.filter(x=>slope(x)===0).length,'Проверьте точки с горизонтальной касательной. Производная там равна нулю. Нужны строго отрицательные значения.'],

@@ -286,6 +286,13 @@
       const x = px(point.x), y = py(point.y);
       if (x < box.left || x > box.right || y < box.top || y > box.bottom) continue;
       const name = point.name === 'Левый конец' ? 'a' : point.name === 'Правый конец' ? 'b' : point.name === 'Вершина' ? 'V' : point.name === 'Касание' ? 'T' : point.name;
+      if (task.meta.kind === 'graph-negative-count' && task.conditionVersion === 2) {
+        // Put each label along the normal, away from the curve and its tangent.
+        const m = task.meta, slope = 3 * m.scale * (point.x ** 2 - m.a ** 2);
+        const dy = 19 / Math.hypot(1, slope);
+        svg += text(x - slope * dy, y - dy + 6, name, 'text-anchor="middle" style="font-size:18px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
+        continue;
+      }
       svg += text(clamp(x + 8, 8, W - 68), clamp(y - 10, box.top + 14, box.bottom - 4), name, 'font-weight="600"');
     }
     svg += '</svg>';
@@ -317,7 +324,12 @@
     wrap.append(plot, legend, caption, controls, helperText, details); container.replaceChildren(wrap);
     const initial = sceneFor(task, context, options);
     options.cursor = task.meta.x ?? task.meta.x0 ?? task.meta.a?.[0] ?? task.meta.px ?? (initial.cursorDomain[0] + initial.cursorDomain[1]) / 2;
-    slider.min = String(initial.cursorDomain[0]); slider.max = String(initial.cursorDomain[1]); slider.step = String(niceStep(initial.cursorDomain[1] - initial.cursorDomain[0], 50) / 2); slider.value = String(options.cursor);
+    const [min,max] = initial.cursorDomain;
+    const step = niceStep(max - min, 50) / 2;
+    slider.min = String(min); slider.max = String(max);
+    // A native range starts at min. With .25 + n*.1 it skips every integer.
+    slider.step = String(context.individualPractice && min === .25 && step === .1 ? .05 : step);
+    slider.value = String(options.cursor);
     options.cursor = Number(slider.value);
     function assist() { if (independent && typeof context.onHelp === 'function') context.onHelp(); }
     function paint() {
@@ -353,7 +365,10 @@
   root.ProfileTaskModels = root.ProfileTaskModels || {}; root.ProfileModels = root.ProfileModels || {};
   lessons.forEach(l => {
     l.tasks.forEach(task => {
-      const model = (container, current, context) => render(container, task, context);
+      const model = (container, current, context) => {
+        const updated = current?.id === task.id && root.ProfileSlopePractice?.includes(current);
+        return render(container, updated ? current : task, context);
+      };
       model.validateBoardState = (value, context) => validBoardState(task, context, value);
       root.ProfileTaskModels[task.id] = model;
     });

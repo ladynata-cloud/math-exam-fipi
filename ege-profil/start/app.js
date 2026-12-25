@@ -15,7 +15,9 @@ let applyingBoardState=false,boardNotifyTimer=null,boardNotify=()=>{},boardViews
 let boardRenderFeedback=()=>{},boardRenderHint=()=>{},boardRenderHelp=()=>{};
 // Keep selection for a new study link local to this page. The shared
 // catalogue, the board and the saved-attempt format keep their own order.
-const practiceCatalog=boardSession?lessons:lessons.map(lesson=>({...lesson}));
+const slopePractice=!boardSession&&globalThis.ProfileSlopePractice;
+const practiceCatalog=boardSession?lessons:lessons.map(lesson=>
+ lesson.id==='calc-graph'&&slopePractice ? {...lesson,tasks:slopePractice} : {...lesson});
 function createState(){
  let result;try{result=ProfileState.create(practiceCatalog,boardSession?boardSession.storage:localStorage,{publicAttempts:!boardSession});}catch(_){result=ProfileState.create(practiceCatalog,{getItem(){throw Error();}},{publicAttempts:!boardSession});}
  if(boardSession){const persist=result.persist,start=result.start;result.persist=()=>applyingBoardState?true:persist();result.start=(id,mode,fresh)=>{if(!applyingBoardState)return start(id,mode,fresh);const session=result.data.sessions[id+':'+mode];if(!session||fresh)throw new TypeError('Remote render cannot start an attempt');return session;};}
@@ -239,7 +241,19 @@ function lesson(l){
  formatDisplay();
  for(const mode of ['guided','plan','independent'])document.getElementById(mode).onclick=()=>{state.start(l.id,mode,!!state.data.sessions[l.id+':'+mode]?.done);location.hash='practice/'+l.id+'/'+mode;};
 }
-function current(l,mode){const s=state.start(l.id,mode),t=l.tasks.find(t=>t.id===s.taskId);return {s,t:!boardSession&&t?.conditionVersion&&globalThis.ProfileVectorCondition?ProfileVectorCondition(t,s):t};}
+function current(l,mode){
+ const s=state.start(l.id,mode);
+ // Resolve the lesson together with its drawing so that feedback, a retry
+ // and the worked solution all refer to the same set of points.
+ if(slopePractice&&l.id==='calc-graph'){
+  const updated=practiceCatalog.find(item=>item.id===l.id);
+  const revised=updated.tasks.find(task=>task.id===s.taskId);
+  const edition=s.conditionVersion===revised.conditionVersion ? updated : byId.get(l.id);
+  return {s,t:edition.tasks.find(task=>task.id===s.taskId),edition};
+ }
+ const t=l.tasks.find(t=>t.id===s.taskId);
+ return {s,t:!boardSession&&t?.conditionVersion&&globalThis.ProfileVectorCondition?ProfileVectorCondition(t,s):t};
+}
 function questionInput(q,draft){
  const answerUnit=ProfileTaskFirst.unit?.(q)||q.unit;
  const unit=answerUnit?'<p class="answer-unit-label">Единица ответа: <strong id="answer-unit" data-answer-unit>'+esc(answerUnit)+'</strong></p>':'';
@@ -544,7 +558,9 @@ function algebraStep(m){
 }
 function practice(l,mode){
  if(mode!=='independent'){const active=activeIndependent(l);if(active&&!active.done&&!active.answers.length)markHelp(active,'independent');}
- const {s,t}=current(l,mode);if(s.done){result(l,mode,s,t);return;}
+ const {s,t,edition}=current(l,mode);
+ if(edition)l=edition;
+ if(s.done){result(l,mode,s,t);return;}
  const q=mode==='guided'?t.steps[s.step]:{prompt:t.question||ProfileTaskFirst.question(t),answer:t.answer,answerExact:t.answerExact,choices:t.choices,choiceLabels:t.choiceLabels,unit:ProfileTaskFirst.unit?.(t)||t.unit,domain:t.domain,strictNumeric:t.strictNumeric,retry:t.retry,hint:t.steps[0].hint,why:t.explanation};
  const solved=mode==='guided'?s.answers.length>s.step:s.answers.length>0;
  const hasModel=!!globalThis.ProfileTaskModels?.[t.id],hasDrawingWalkthrough=['geo-right-sine','geo-right-cosine','geo-right-tangent'].includes(t.id)&&hasModel;
@@ -601,7 +617,7 @@ function practice(l,mode){
   if(boardSession)container.replaceChildren();
   const rememberControl=e=>{const control=e.target.closest('button,summary');if(control&&container.contains(control))controlIndex=[...container.querySelectorAll('button,summary')].indexOf(control);};
   container.addEventListener('click',rememberControl,true);
-  const dispose=globalThis.ProfileTaskModels[t.id](container,t,{vectorForm:!boardSession&&t.conditionVersion?document.getElementById('answer-form'):null,step:s.step,solved:mode==='guided'?s.answers.length>s.step:s.answers.length>0,mode:mode==='plan'?'independent':mode,completed:s.answers.length,isCurrent:ensureCurrent,onHelp(){
+  const dispose=globalThis.ProfileTaskModels[t.id](container,t,{individualPractice:!boardSession,vectorForm:!boardSession&&t.conditionVersion&&!edition?document.getElementById('answer-form'):null,step:s.step,solved:mode==='guided'?s.answers.length>s.step:s.answers.length>0,mode:mode==='plan'?'independent':mode,completed:s.answers.length,isCurrent:ensureCurrent,onHelp(){
    if(applyingBoardState)return true;if(!ensureCurrent())return false;markHelp(s,mode);helpLink('model',controlIndex);return true;
   },onExplain(){
    if(applyingBoardState)return true;if(!ensureCurrent())return false;helpLink('model',controlIndex);return true;
@@ -685,7 +701,7 @@ function practice(l,mode){
 function repair(l,mode){const {s}=current(l,mode);markHelp(s,mode);const p=l.prereq||{title:'Проверяем основы',text:'<p>Выделите известные величины. Сформулируйте, что нужно найти, и выберите одно действие.</p>'};shell(breadcrumb(l)+'<section class="panel repair-panel"><p class="eyebrow">Короткое возвращение к основе</p><h1>'+esc(p.title)+'</h1><div class="theory">'+p.text+'</div>'+prerequisiteLinks(l)+(p.href?'<p><a target="_blank" rel="noopener" href="'+esc(p.href)+'">Открыть дополнительный тренажёр в новой вкладке</a></p>':'')+'<a class="button" href="#practice/'+l.id+'/'+mode+'">Вернуться на сохранённый шаг</a><p class="small muted">'+(s.assisted?'Помощь отмечена. Закончите эту задачу, затем попробуйте новую.':'Ответ уже принят. Просмотр правила не меняет результат.')+'</p></section>');for(const link of main.querySelectorAll('.prerequisite-link'))link.onclick=()=>{if(!boardSession||link.target!=='_blank')setReturn('#practice/'+l.id+'/'+mode);};}
 function result(l,mode,s,t){
  const success=mode==='independent'&&!s.wrong&&!s.assisted&&!s.familiar;
- const idx=lessons.indexOf(l),next=byId.get(globalThis.ProfileReadiness?.next[l.id])||lessons.slice(idx+1).find(x=>x.group===l.group);
+ const idx=lessons.findIndex(item=>item.id===l.id),next=byId.get(globalThis.ProfileReadiness?.next[l.id])||lessons.slice(idx+1).find(x=>x.group===l.group);
  const handoff=!boardSession?state.independentHandoff(l.id,s):null;
  const basicsDone=l.vectorBasics&&ProfileVectorBasics.every(topic=>ProfileJourney.starterProgress(topic,state)===3);
  const starterResult=l.vectorBasics?'<a class="button" data-vector-continue href="#calm/2">'+(basicsDone?'К задачам ЕГЭ':'К основам векторов')+' →</a>':'';
@@ -698,7 +714,7 @@ function result(l,mode,s,t){
   main.querySelector('.result-panel .lead').insertAdjacentHTML('afterend',
    '<p><a href="#lesson/calc-extreme">Потренироваться с логарифмом и экспонентой</a></p>');
  }
- const resultModel=document.getElementById('result-model'),modelCleanup=resultModel?(ProfileTaskModels[t.id](resultModel,t,{mode:'independent',step:0,completed:t.finance?.schema===1?t.steps.length:0,solved:t.finance?.schema===1||!!t.vectorDiagram,hideWalkthrough:true,onHelp(){return true;}})||(()=>{})):(()=>{}),solutionCleanup=globalThis.ProfileSolutions?ProfileSolutions.mount(document.getElementById('result-solution'),t,{initialOpen:false}):(()=>{});
+ const resultModel=document.getElementById('result-model'),modelCleanup=resultModel?(ProfileTaskModels[t.id](resultModel,t,{individualPractice:!boardSession,mode:'independent',step:0,completed:t.finance?.schema===1?t.steps.length:0,solved:t.finance?.schema===1||!!t.vectorDiagram,hideWalkthrough:true,onHelp(){return true;}})||(()=>{})):(()=>{}),solutionCleanup=globalThis.ProfileSolutions?ProfileSolutions.mount(document.getElementById('result-solution'),t,{initialOpen:false}):(()=>{});
  trackBoardView('model',modelCleanup);trackBoardView('solution',solutionCleanup);formatDisplay();cleanup=()=>{modelCleanup();solutionCleanup();};
  if(handoff){
   const check=document.getElementById('independent-check');check.setAttribute('aria-describedby','independent-check-note');

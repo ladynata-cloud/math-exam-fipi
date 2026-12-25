@@ -136,6 +136,8 @@ async function simulate(browser,width) {
   // have four different quantities. No grade or history is copied over.
   await open(11,'anLine');
   assert.match(await d.locator('.prompt').textContent(),/B\(2; 2\)/);
+  await send('2');
+  assert.match(await d.locator('#message').textContent(),/наклоном.*координатами B/);
   await send('6');
   assert(!await next.isVisible());
   assert.match(await d.locator('#message').textContent(),/коэффициент k/);
@@ -153,6 +155,59 @@ async function simulate(browser,width) {
   await send('4');
   assert.equal((await read('anLine')).result,'help');
   await close();
+  // Distinguish height and direction in the dialog itself. A fresh drawing
+  // must survive a reload, while an older saved one must never be replaced.
+  const sides=()=>d.locator('figure svg circle').evaluateAll(nodes=>{
+    const yy=nodes.map(n=>Number(n.getAttribute('cy')));
+    return [yy.filter(y=>y>130).length,yy.filter(y=>y<130).length];
+  });
+  const again=()=>d.getByText('Решить другую задачу',{exact:true}).press('Enter');
+  await open(8,'dSlope');
+  assert.deepEqual(await sides(),[4,3]);
+  await send('1');
+  await again();
+  assert.deepEqual(await sides(),[2,5]);
+  await send('5');
+  assert.match(await d.locator('#message').textContent(),/Высота точки/);
+  await send('2');
+  await next.press('Enter');
+  await d.getByText('Подсказка',{exact:true}).press('Enter');
+  await input.fill('1');
+  await page.reload();
+  await open(8,'dSlope');
+  assert.deepEqual(await sides(),[2,5]);
+  assert.equal(await input.inputValue(),'1');
+  assert.equal((await read('dSlope')).step,1);
+  assert(await d.locator('.hint').isVisible());
+  assert(await d.evaluate(node=>node.scrollWidth<=node.clientWidth+1));
+  await input.press('Enter');
+  await send('4');
+  assert.equal((await read('dSlope')).result,'help');
+  await again();
+  assert.deepEqual(await sides(),[4,4]);
+  await send('5');
+  assert.equal((await read('dSlope')).result,'alone');
+  await close();
+
+  for (const [round,oldSides] of [[1,[4,3]],[2,[3,5]]]) {
+    const saved={round, draft:'7',work:'',step:0, stage:'try', mistake:false,
+      wrong:false,hint:false,picked:[],help:false,result:'',attempt:''};
+    await page.evaluate(([k,s])=>localStorage.setItem(k,JSON.stringify(s)),[prefix+'dSlope',saved]);
+    await page.reload();
+    await open(8,'dSlope');
+    assert.deepEqual(await sides(),oldSides);
+    assert.equal(await input.inputValue(),'7');
+    await send(round===1?'4':'5');
+    assert.equal((await read('dSlope')).result,'alone');
+    if(round===1){
+      await again();
+      assert.deepEqual(await sides(),[4,4]);
+      await send('4');
+      assert.match(await d.locator('#message').textContent(),/каждую сторону оси/);
+      assert.equal((await read('dSlope')).result,'');
+    }
+    await close();
+  }
   assert.deepEqual(errors,[]);
   await page.close();
 }

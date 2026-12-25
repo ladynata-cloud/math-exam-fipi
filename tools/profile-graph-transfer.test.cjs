@@ -167,3 +167,46 @@ test('dInterval counts extrema by sign changes on the rendered curve and exclude
   }
   assert.equal(directions.size,2,'include touching from above and from below');
 });
+
+test('№8 · высота отметок на SVG не даёт число отрицательных производных',()=>{
+  const counts = [[4,3,1],[2,5,4],[4,4,5]];
+  const oldCounts = [[4,3],[4,3],[3,5]];
+  const sides = ({points})=>[points.filter(([,y])=>y<0).length,points.filter(([,y])=>y>0).length];
+  for (let i=0;i<3;i++) {
+    const cur=bank.dSlope(i), prev=bank.dSlope(i,true);
+    const fresh=drawing(cur.figure), old=drawing(prev.figure);
+    const down = fresh.segments.filter(line=>line.to[1]<line.from[1]).length;
+    assert.deepEqual([...sides(fresh),down],counts[i]);
+    assert.deepEqual(sides(old),oldCounts[i]);
+    assert.equal(down,cur.answer);
+    assert.deepEqual(steps(cur),steps(prev));
+    assert.equal(cur.answer,prev.answer);
+    assert.equal(cur.prompt,prev.prompt);
+    // Compare the rendered orange tangents and their actual centres.
+    for (let j=0;j<fresh.segments.length;j++) {
+      const now=fresh.segments[j], before=old.segments[j];
+      const delta=[0,1.9,-1.8][i];
+      for(const end of ['from','to']) {
+        assert.equal(before[end][0],now[end][0]);
+        near(now[end][1]-before[end][1],delta);
+      }
+      const [x,y]=fresh.points[j];
+      assert.equal(x,old.points[j][0]);
+      near(y-old.points[j][1],delta);
+      // The centre clears the axis by more than the radius plus the outline.
+      assert.ok(Math.abs(y)*18>6);
+      assert.ok((5-Math.abs(y))*18>6);
+    }
+    for (const n of sides(fresh)) {
+      assert.notEqual(n,down);
+      const response=practice.feedback(cur,String(n));
+      assert.ok(response.help);
+      assert.match(response.message,/наклон|правый конец|вниз/);
+    }
+    assert.equal(practice.feedback(cur,String(down)),null);
+  }
+  assert.match(practice.feedback(bank.dSlope(2),'8/2').message,/каждую сторону оси/);
+  const local=practice.feedback(bank.dLocal(1),'2');
+  assert.match(local.message,/нулей/);
+  assert.match(local.message,/максимум/);
+});
