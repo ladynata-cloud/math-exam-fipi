@@ -126,7 +126,9 @@ function sanitize(id,s){
  if(!row?.prompt||typeof s.value!=='string'||s.value.length>160||
     !Number.isInteger(s.errors)||s.errors<0||s.errors>1000000)return null;
  const shown=s.errors>=2&&s.shown===true;
+ const check=s.checked===true&&s.errors>0&&!shown&&judge(row.answer,s.value);
  return {at:s.at,value:s.value,errors:s.errors,shown,
+  ...(check?.valid&&!check.correct?{checked:true}:{}),
   ...(id===revisedRetry&&s.revision===2?{revision:2}:{}),
   correct:!shown&&s.correct===true&&!!judge(row.answer,s.value).correct};
 }
@@ -196,9 +198,22 @@ function graphicCorrection(id,graphic,row,value){
  if(is(a+b))return 'Это продажи за первые два дня. Нужны два последних столбца.';
  return 'Сложи число билетов за второй день с числом билетов за третий.';
 }
+// These actions refer to the short condition, not to the solved task above.
+const fractionAction={
+ 'g5-fractions-2':'Обе дроби уже выражены в одиннадцатых. Сложи только числители.',
+ 'g5-fractions-3':'Вычти числители, сохрани знаменатель 15 и проверь, можно ли сократить дробь.',
+ 'g5-fractions-4':'Вырази две трети в шестых. Сравни числители и запиши бо́льшую дробь целиком.',
+ 'g5-fractions-6':'Уменьши целую часть на единицу, прибавь семь седьмых к дробной части и вычти пять седьмых.',
+ 'g6-fractions-1':'Найди наименьшее общее кратное 10 и 6. Во сколько раз увеличишь каждый знаменатель, во столько же раз увеличь его числитель.',
+ 'g6-fractions-2':'Сократи 7 с 14 и 9 с 12. Затем перемножь оставшиеся числители и знаменатели.',
+ 'g6-fractions-3':'Оставь 5/9 без изменения. Замени деление умножением на дробь, обратную 10/21.',
+ 'g6-fractions-4':'Приведи дробные части к двенадцатым. Уменьши целую часть на единицу и добавь к дробной части двенадцать двенадцатых.',
+ 'g6-fractions-5':'В скобках вырази обе доли в двадцать четвёртых. После вычитания умножь результат на дробь, обратную делителю.',
+ 'g6-fractions-6':'Обе доли взяты от 90 км. Найди путь за каждый день и вычти из 90 сумму этих расстояний.'
+};
 function correction(row,previous,value,id,graphic){
  if(previous.kind!=='choice'&&root.VPRCore.judge(previous,value).correct){
-  return 'Такой ответ был в разобранной задаче. Сравни оба условия и выпиши изменившиеся данные.';
+  return 'Такой ответ был в разобранной задаче. '+(fractionAction[id]||'Сравни оба условия и выпиши изменившиеся данные.');
  }
  if(graphic)return graphicCorrection(id,graphic,row,value);
  const matched=guidedTasks.get(id)?.retryMistakes?.find(m=>judge(m.value,value).correct);
@@ -216,6 +231,7 @@ function correction(row,previous,value,id,graphic){
  if(typeof row.answer==='string'&&value.includes(',')&&Math.abs(actual-expected)<0.01){
   return 'Попробуй записать точный ответ обыкновенной дробью без округления.';
  }
+ if(fractionAction[id])return fractionAction[id];
  return 'Перечитай вопрос на карточке. Проверь, что подставил новые числа и выполнил последнее действие.';
 }
 
@@ -234,10 +250,22 @@ function attach(host,{id,progress,save,format,previous}){
   graphic.drawing+'</svg></figure><details><summary>Данные текстом</summary><p id="retry-data">'+format(graphic.description)+'</p></details>':'';
  let state=progress.practice[id]||{value:'',errors:0,shown:false,correct:false};
  const tuple=Array.isArray(row.answer);
+ // save() merges the latest copy from the other tab. Rebind the controls
+ // if that copy won, including the original wording of an archived check.
+ const refresh=()=>{
+  if(!progress.practice[id]||progress.practice[id]===state)return false;
+  attach(host,{id,progress,save,format,previous});
+  const focus=host.querySelector('input')||host.querySelector('h3');
+  focus.focus();
+  return true;
+ };
  const persist=patch=>{
+  if(refresh())return false;
   state=progress.practice[id]={...state,...patch,at:Date.now()};
+  if(!state.checked)delete state.checked;
   if(id===revisedRetry)state.revision=2;
   save();
+  return !refresh();
  };
  const paint=()=>{
   const finished=state.correct||state.shown;
@@ -254,23 +282,25 @@ function attach(host,{id,progress,save,format,previous}){
   if(finished)return;
   const input=host.querySelector('input'),feedback=host.querySelector('#retry-message'),reveal=host.querySelector('[data-reveal]');
   input.value=state.value;
+  if(state.checked)feedback.textContent=correction(row,previous,state.value,id,graphic);
   reveal.hidden=state.errors<2;
   input.oninput=()=>{
    feedback.textContent='';
-   persist({value:input.value});
+   persist({value:input.value,checked:false});
   };
   host.querySelector('form').onsubmit=event=>{
    event.preventDefault();
+   if(refresh())return;
    const result=judge(row.answer,input.value);
    if(!result.valid){
     feedback.textContent=tuple?'Запиши числа в указанном порядке через точку с запятой.':'Введи число, например 2,5 или 3/4.';
    }else if(result.correct){
-    persist({correct:true,value:input.value});
+    if(!persist({correct:true,value:input.value,checked:false}))return;
     paint();
     host.querySelector('h3').focus();
     return;
    }else{
-    persist({value:input.value,errors:Math.min(1000000,state.errors+1)});
+    if(!persist({value:input.value,checked:true,errors:Math.min(1000000,state.errors+1)}))return;
     reveal.hidden=state.errors<2;
     feedback.textContent=correction(row,previous,input.value,id,graphic);
    }
@@ -279,7 +309,7 @@ function attach(host,{id,progress,save,format,previous}){
   };
   reveal.onclick=()=>{
    if(state.errors<2)return;
-   persist({shown:true});
+   if(!persist({shown:true,checked:false}))return;
    paint();
    host.querySelector('h3').focus();
   };
