@@ -309,12 +309,13 @@
       state.current=decimalTask(p.a,p.b,p.skill,p.story===true&&p.a!==p.b);
       state.draft=typeof p.draft==='string'?p.draft.slice(0,60):'';
       state.attempts=count(p.attempts)?p.attempts:0;
+      state.current.checked=p.checked===true&&state.attempts>0;
       state.help=count(p.help)?Math.min(p.help,2):0;
       if(state.help===2&&Number.isInteger(p.column)&&p.column>=-1&&p.column<=(state.current.story?4:3))state.column=p.column;
   }
   function save(){
     const t=state.current;
-    const pending=t&&!t.finished?{a:t.a,b:t.b,skill:t.skill,story:t.story,draft:state.draft,attempts:state.attempts,help:state.help,column:state.column}:null;
+    const pending=t&&!t.finished?{a:t.a,b:t.b,skill:t.skill,story:t.story,draft:state.draft,checked:t.checked===true,attempts:state.attempts,help:state.help,column:state.column}:null;
     state.pending=pending;
     const safe={...state,current:null,check:null,route:'home'};
     delete safe.draft;
@@ -358,6 +359,7 @@
   }
   for(const event of ['click','keydown'])qs('#lessonQuestion').addEventListener(event,validateLesson,true);
   function newTask(){
+    forgetExtra();
     const intro=firstExamples[state.independent+state.supported+state.reviewed];
     state.current=intro?decimalTask(...intro):randomDecimal();
     state.attempts=state.help=0;
@@ -384,7 +386,25 @@
     renderAnswerControl(qs('#practiceAnswer'));
     const input=qs('#practiceAnswer input');
     input.value=state.draft||'';
-    input.oninput=()=>{state.draft=input.value;save()};
+    const feedback=qs('#practiceFeedback');
+    input.oninput=()=>{
+      state.draft=input.value;
+      if(t.checked){
+        t.checked=false;
+        feedback.className='feedback';
+        feedback.replaceChildren();
+        qs('#hintStack [data-h="1"]')?.remove();
+      }
+      save();
+    };
+    if(t.checked){
+      const result=readDecimal(state.draft,t.answer);
+      if(!result.error&&!result.ok){
+        feedback.className='feedback show bad';
+        feedback.textContent=diagnose(t,state.draft);
+        if(!result.excess)comparePlaces(feedback,misplaced(t,Math.round(result.value*100)));
+      }
+    }
     if(state.help===2&&Number.isInteger(state.column))drawStep();
     counters();
   }
@@ -405,14 +425,43 @@
       }
     };
   }
-  // This second attempt is deliberately local. It never changes a saved
-  // practice counter, an unfinished task or the independent check.
-  function offerSimilar(original){
+  // A retry never changes the main counters. Keep one bounded record only for
+  // the latest finished exercise; a new primary draft always takes precedence.
+  const RETRY=OWN+'.similar.v1';
+  const position=s=>[s.independent,s.supported,s.reviewed].join('/');
+  function forgetExtra(){
+    try{localStorage.removeItem(RETRY)}catch{}
+  }
+  function loadExtra(){
+    if(state.pending)return;
+    try{
+      const p=JSON.parse(localStorage.getItem(RETRY));
+      if(!p||p.position!==position(state)||![p.a,p.b].every(v=>count(v)&&v>0&&v<=3000)||
+          !['add','sub'].includes(p.skill)||p.skill==='sub'&&p.b>p.a||
+          typeof p.draft!=='string'||p.draft.length>60)return;
+      return p;
+    }catch{}
+  }
+  function saveExtra(record){
+    try{
+      const main=JSON.parse(localStorage.getItem(OWN));
+      if(!main||main.pending||position(main)!==record.position)return;
+      const previous=loadExtra();
+      if(previous?.done||previous?.shown){
+        Object.assign(record,previous);
+        return;
+      }
+      if(previous?.missed)record.missed=true;
+      localStorage.setItem(RETRY,JSON.stringify(record));
+    }catch{} // The live exercise still works without storage.
+  }
+  function offerSimilar(original,record){
     const box=qs('#dcExtra');
     box.innerHTML='<button class="btn secondary" type="button" id="dcTry">Похожий пример без подсказки</button>';
-    qs('#dcTry').onclick=()=>{
+    function open(resuming=false){
+      record.opened=true;
       const task=similarDecimal(original);
-      const question=task.story?task.prompt:`${fmtDec(task.a)} ${task.sign} ${fmtDec(task.b)}`;
+      const question=task.story?task.prompt:fmtDec(task.a)+' '+task.sign+' '+fmtDec(task.b);
       box.innerHTML=`<div class="dc-extra-task">
         <p><b>Попробуй самостоятельно</b> · без зачёта</p>
         <p id="dcExtraQuestion">${question}</p>
@@ -420,30 +469,66 @@
             aria-labelledby="dcExtraQuestion" placeholder="${task.story?'Ответ в метрах':'Ответ'}" autocomplete="off">
             <button type="button" class="btn primary small" id="dcExtraCheck">Проверить</button></div>
         <p role="status"></p>
+        <button type="button" class="btn secondary small" id="dcExtraExplain" hidden>Разобрать этот пример</button>
       </div>`;
       const input=qs('#dcExtraValue'),button=qs('#dcExtraCheck'),feedback=box.querySelector('[role=status]');
-      let missed=false;
-      const check=()=>{
-        const result=readDecimal(input.value,task.answer);
-        if(result.error){feedback.textContent=result.error;input.focus();return}
-        if(!result.ok){
-          missed=true;
-          feedback.textContent=diagnose(task,input.value);
-          if(!result.excess)comparePlaces(feedback,misplaced(task,Math.round(result.value*100)));
-          input.select();
+      const explain=qs('#dcExtraExplain');
+      function display(){
+        input.value=record.draft;
+        const result=readDecimal(record.draft,task.answer);
+        if(record.shown===true&&record.missed===true){
+          feedback.innerHTML=task.solution+' Разбор открыт. Этот пример без зачёта.';
+        }else if(record.done===true&&result.ok){
+          feedback.className='dc-ok';
+          feedback.textContent=`${record.missed?'Ошибка исправлена.':'Верно с первой попытки!'} ${fixed(task.a)} ${task.sign} ${fixed(task.b)} = ${fixed(task.total)}`;
+        }else{
+          explain.hidden=!record.missed;
+          feedback.textContent='';
+          if(record.checked===true&&!result.ok){
+            feedback.textContent=result.error||diagnose(task,input.value);
+            if(!result.error&&!result.excess)comparePlaces(feedback,misplaced(task,Math.round(result.value*100)));
+          }
           return;
         }
         input.disabled=button.disabled=true;
-        feedback.className='dc-ok';
-        feedback.textContent=`${missed?'Ошибка исправлена.':'Верно с первой попытки!'} ${fixed(task.a)} ${task.sign} ${fixed(task.b)} = ${fixed(task.total)}${task.story?' м':''}.`;
+        explain.hidden=true;
+      }
+      function check(){
+        if(input.disabled)return;
+        record.draft=input.value;
+        const result=readDecimal(record.draft,task.answer);
+        record.checked=true;
+        if(!result.error&&!result.ok)record.missed=true;
+        if(result.ok)record.done=true;
+        saveExtra(record);
+        display();
+        if(input.disabled)qs('#nextTask').focus({preventScroll:true});
+        else input.select();
+      }
+      input.oninput=()=>{
+        record.checked=false;
+        record.draft=input.value.slice(0,60);
+        feedback.textContent='';
+        saveExtra(record);
+        if(record.done||record.shown)display();
+      };
+      explain.onclick=()=>{
+        record.shown=true;
+        saveExtra(record);
+        display();
         qs('#nextTask').focus({preventScroll:true});
       };
       button.onclick=check;
       input.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat&&!e.isComposing){e.preventDefault();check()}};
-      input.focus();
-    };
+      if(!resuming)saveExtra(record);
+      display();
+      if(!resuming)input.focus();
+    }
+    qs('#dcTry').onclick=()=>open();
+    if(record.opened===true)open(true);
   }
-  function finishPractice(message,kind){
+
+  function finishPractice(message,kind,resume){
     state.current.finished=true;
     qs('#practiceAnswer input').disabled=true;
     qs('#decimalSteps').hidden=true;
@@ -455,8 +540,15 @@
     for(const id of ['hint1','hint2','solutionBtn'])qs('#'+id).disabled=true;
     qs('#practiceFeedback').className='feedback show '+kind;
     qs('#practiceFeedback').innerHTML=message;
-    offerSimilar(state.current);
-    counters();save();
+    const t=state.current;
+    const record=resume||{a:t.a,b:t.b,skill:t.skill,story:t.story,position:position(state),
+      reviewed:kind==='info',original:state.draft.slice(0,60),draft:'',checked:false,missed:false};
+    if(!resume){
+      save();
+      saveExtra(record);
+    }
+    offerSimilar(t,record);
+    counters();
   }
   function checkPractice(){
     const t=state.current;
@@ -479,6 +571,7 @@
         (state.independent>=3?'Попробуй пять заданий без подсказок.':'Попробуй следующий пример без помощи.'),'good');
       return;
     }
+    t.checked=true;
     fb.className='feedback show bad';
     fb.textContent=diagnose(t,state.draft);
     if(qs('#hintStack [data-h="1"]'))qs('#hintStack [data-h="1"]').textContent=fb.textContent;
@@ -639,6 +732,17 @@
   // use its generated example after the introductory sequence.
   function startPractice(){
     if(state.route!=='practice')return;
+    const retry=loadExtra();
+    if(retry){
+      const t=decimalTask(retry.a,retry.b,retry.skill,retry.story===true);
+      state.current=t;
+      state.draft=typeof retry.original==='string'?retry.original.slice(0,60):'';
+      state.help=state.attempts=0;
+      renderPractice();
+      finishPractice((retry.reviewed?'Разбор просмотрен. ':'Основной пример завершён. ')+t.solution,
+        retry.reviewed?'info':'good',retry);
+      return;
+    }
     const native=state.current;
     if(native?.a!==undefined)return;
     const intro=firstExamples[state.independent+state.supported+state.reviewed];
@@ -652,6 +756,7 @@
   for(const link of document.querySelectorAll('[data-route=practice],#lessonNext'))link.addEventListener('click',startPractice);
   qs('#resetAll').addEventListener('click',()=>{
     if(api.state()===state)return;
+    forgetExtra();
     state=api.state();renderPractice();
   });
 })();
