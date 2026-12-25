@@ -41,12 +41,24 @@
     const last = q.steps.length-1;
     // A selected option number can equal a displacement on the drawing.
     // An incorrect choice is not evidence that the displacement was found.
-    const choice = !guided && q.choiceCount &&
+    const final = !guided || step === last;
+    const choice = final && q.choiceCount &&
       Array.from({length:q.choiceCount},(_,i)=>i+1).some(n=>matches(raw,n));
     const first = !guided && !choice && last > 0 && matches(raw,q.steps[0][2]);
-    if ((!guided || step === last) && matches(raw,q.mistake[0]))
+    const r = q.recovery;
+    // In a guided calculation the previous value is known. In a multiple
+    // choice question it can also name an option, so keep both meanings.
+    if (r && step>0 && !choice && matches(raw,q.steps[step-1][2]))
+      return {message:'Это ответ на предыдущий шаг. ' + r.resume[step-1], help:true};
+    if (final && matches(raw,q.mistake[0]))
       return {message:q.mistake[1], help:true, first};
-    if (choice) return {message:'Проверь выбранный вариант. ' + q.steps[0][1], help:true};
+    if (r && final && matches(raw,r.trap[0]))
+      return {message:r.trap[1], help:true};
+    if (r && choice && matches(raw,q.steps[0][2]))
+      return {message:r.resume[0], help:true};
+    if (r?.other && choice && matches(raw,r.other[0]))
+      return {message:r.other[1],help:true};
+    if (choice && !guided) return {message:'Проверь выбранный вариант. ' + q.steps[0][1], help:true};
     if (guided) {
       const repeated = step > 0 && matches(raw,q.steps[step-1][2]);
       const cue = hint ? q.steps[step][0] : q.steps[step][1];
@@ -58,6 +70,7 @@
       const action = i+1 === last ? next[1] : next[0];
       return {part:q.steps[i][0], message:action, help:true, first};
     }
+    if (r) return {message:'Проверь первый шаг. ' + q.steps[0][0], help:true};
     return {message:'Пока не совпало. Проверь, какую величину нужно найти. Можно выбрать способ или разобрать первый шаг.'};
   }
   const memory = new Map();
@@ -206,6 +219,9 @@
       s = restored || fresh(0);
       if (s.stage === 'done' || s.stage === 'try') s.hint = false;
       q = task(restored);
+      // A formerly unrecognised error in a pending draft may now show a cue.
+      if (s.stage === 'try' && s.wrong && q.recovery && feedback(q,s.draft)?.help)
+        s.help = true;
       choices = order();
       save();
       render('title');

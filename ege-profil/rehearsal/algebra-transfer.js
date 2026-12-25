@@ -71,6 +71,29 @@
       };
     }
   };
+  // One further misconception and the next move after each unfinished result.
+  function recovery(key, i, task) {
+    const [a, b, c] = task.steps.map(step => step[2]);
+    const item = (value, message, ...resume) => ({trap:[value, message], resume});
+    switch (key) {
+      case 'lPower': return item(-task.answer,
+        'Проверь знак при делении. Сравни знаки коэффициента при x и правой части после переноса числа.',
+        'Это показатель степени в правой части. Приравняй к нему показатель слева и перенеси свободное слагаемое.',
+        'Это значение всего члена с x. Раздели его на коэффициент при x с учётом знака.');
+      case 'lLog': return item(c - [2,15,4][i],
+        'Такое число получается для всего слагаемого с x. Раздели его на коэффициент при x и проверь знак аргумента.',
+        'Это граница области определения. Аргумент логарифма должен быть строго положительным. Проверь по числу слева и справа от границы.',
+        'В этой точке логарифм существует. Чтобы найти корень, возведи основание логарифма в степень из правой части.',
+        'Это значение аргумента. Приравняй к нему выражение под логарифмом и реши линейное уравнение.');
+    }
+  }
+  for (const [key, make] of Object.entries(bank)) {
+    bank[key] = i => {
+      const task = make(i);
+      task.recovery = recovery(key, i, task);
+      return task;
+    };
+  }
   if (typeof module !== 'undefined' && module.exports) module.exports = bank;
   else Object.assign(root.ProfileRehearsals ||= {}, bank);
 })(globalThis);
