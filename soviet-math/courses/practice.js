@@ -19,6 +19,11 @@
   }
   const same = (x,y) => !!(x && y && x[0]*y[1]===x[1]*y[0]);
   const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
+  // The citation above each construction can be copied into either search.
+  function cutsQuery(q) {
+    return q.replace(/·/g,' ').replace(/\s+/g,' ').trim()
+      .replace(/^(?:(?:(?:а\.\s*в\.\s*)?погорелов|геометрия|1982)(?=$|[\s,])[, ]*)+/,'');
+  }
   function buildIndex(link) {
     const entries=buildReferences(link);
     if(link.dataset.part)for(const entry of entries)entry.headings.push('часть '+link.dataset.part);
@@ -143,7 +148,7 @@
   const one = (selector,root=document) => root.querySelector(selector);
   const all = (selector,root=document) => Array.from(root.querySelectorAll(selector));
   const id = document.body.dataset.course;
-  const companion=id==='mistakes'||id==='bridge';
+  const companion=id==='mistakes'||id==='bridge'||id==='cuts';
   const checkFullEntry=!id || companion || id==='larichev' || id==='larichev-ii' || id==='pogorelov-space';
   const prefix = 'mathExam.sovietBooks.v1.';
   const notice = one('#storage');
@@ -261,6 +266,22 @@
     target.scrollIntoView();
   }
 
+  // Each lesson has a complete sequence for readers without JavaScript.
+  // Change only the selected diagram, leaving exercise state and focus intact.
+  if(id==='cuts'){
+    all('.cut-example').forEach(section=>{
+      const controls=one('.cut-controls',section);
+      const buttons=all('button',controls),views=all('.cut-view',section);
+      function show(index){
+        buttons.forEach((button,j)=>button.setAttribute('aria-pressed',String(j===index)));
+        views.forEach((view,j)=>{view.hidden=j!==index;});
+      }
+      buttons.forEach((button,i)=>button.addEventListener('click',()=>show(i)));
+      show(0);
+      controls.hidden=false;
+    });
+  }
+
   const picture=one('.week-picture');
   if(picture?.showModal){
     const region=one('div',picture);
@@ -294,6 +315,7 @@
       if(card.dataset.coauthors)words.push(...normalize(card.dataset.coauthors).split(' '));
       aliases.set(card.dataset.book,words);
     }
+    aliases.set('cuts',aliases.get('pogorelov-space'));
     const namesInPrint=new Set(Array.from(aliases.values()).flat());
     const grade=one('#pick-grade');
     const summary=one('.shelf-results');
@@ -342,10 +364,12 @@
         return !(/^др\.?$/.test(word) && keys[i-1]==='и' && namesInPrint.has(keys[i-2]));
       }).join(' ');
       let total=0;
+      const cutQuery=cutsQuery(q);
       const filter=!!(q||book||names.length);
       for(const [el,idx] of hits){
         const match=filter && (!book || book===el.dataset.volume) &&
-          names.every(word=>aliases.get(el.dataset.volume).includes(word)) && matchesText(idx,q);
+          names.every(word=>aliases.get(el.dataset.volume).includes(word)) &&
+          matchesText(idx,el.dataset.volume==='cuts'?cutQuery:q);
         if(match)total++;
         el.hidden=!match || (!expanded && total>6);
       }
@@ -544,7 +568,8 @@
   const completed=chapter=>all('.solved',chapter).length===3;
   let active=null, pendingRepeat=null;
   function filter(){
-    const q=normalize(search.value), mode=kind.value;
+    const value=normalize(search.value),mode=kind.value;
+    const q=id==='cuts'?cutsQuery(value):value;
     let found=0;
     links.forEach((link,i)=>{
       const status=mode==='all' ||
@@ -589,7 +614,7 @@
       one('.score',chapter).textContent='Решено '+done+' из 3 · Сразу без помощи '+solo;
     });
     const info=one('#progress');
-    info.textContent=(id==='mistakes'?'Завершено разборов ':id==='bridge'?'Пройдено занятий ':'Пройдено уроков ')+count+' из '+(chapters.length-reviewCount)+
+    info.textContent=(id==='mistakes'?'Завершено разборов ':companion?'Пройдено занятий ':'Пройдено уроков ')+count+' из '+(chapters.length-reviewCount)+
       (reviewCount?' · Проверочных '+reviews+' из '+reviewCount:'')+' · Сразу без помощи '+first+' из '+taskCount;
     info.hidden=false;
     const meter=one('progress');
