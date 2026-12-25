@@ -71,7 +71,7 @@
     const list = options.map((value, i) => (i + 1) + ') ' + value).join('. ');
     return {
       prompt: question + ' Введи номер варианта. ' + list + '.',
-      unit: '', answer, mistake: [code(choices[1]), clue],
+      unit: '', answer, choiceCount: options.length, mistake: [code(choices[1]), clue],
       steps: [...previous, ['Какой номер у верного варианта?', hint, answer, solution]],
       solution: solution + ' Подходит вариант ' + answer + '.'
     };

@@ -41,6 +41,9 @@ test('№8 и №11 · наклон прямой, точки и касание �
       const k=(v-y)/(u-x), line=t=>y+k*(t-x);
       if (key==='anLine') {
         verify(q,[u-x,v-y,k,line(3)]);
+        assert.equal(new Set(q.steps.map(s=>s[2])).size,4,'distinguish Δx, Δy, slope and requested ordinate');
+        assert(q.solution.includes('/('+u+' − (−1))'));
+        assert(q.solution.includes(v.toString().replace('-','−').replace('.',',')+' + '+(3-u)+' · '));
         graph(q,line,[[x,y],[u,v]]);
       } else {
         const f=t=>line(t)+0.65*t*t;
@@ -80,7 +83,13 @@ test('№8 · геометрическая площадь и приращени�
       const f=x=>x+c;
       let area=0;
       for(let x=a;x<b;x++) area+=Math.abs(f(x+0.5));
-      verify(q,key==='anArea'?[f(a)+f(b),area]:[-c||0,f(a)**2/2,area]);
+      if(key==='anArea') {
+        const total=f(a)+f(b);
+        const mean = i===0;
+        assert.match(q.steps[0][0],mean ? /среднее арифметическое/ : /сумму длин/);
+        verify(q,[mean ? total/2 : total,area]);
+        assert.notEqual(q.steps[0][2],area);
+      } else verify(q,[-c||0,f(a)**2/2,area]);
       graph(q,f,[[a,f(a)],[b,f(b)]]);
       assert.equal(q.figure.match(/<polygon/g).length,key==='anArea'?1:2);
       assert.equal(q.figure.match(/stroke-width="1.5" fill="none"/g).length,2);
