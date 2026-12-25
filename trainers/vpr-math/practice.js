@@ -278,7 +278,14 @@ function attach(host,{id,progress,save,format,previous}){
   if(!area||!row.method||!state.errors)return;
   area.hidden=false;
   const message=area.querySelector('[data-reason]');
-  const choices=area.querySelectorAll('button');
+  const toggle=area.querySelector('[data-method-toggle]');
+  const panel=area.querySelector('#retry-method-list');
+  function expand(open){
+   toggle.setAttribute('aria-expanded',String(open));
+   panel.hidden=!open;
+  }
+  toggle.onclick=()=>expand(panel.hidden);
+  const choices=panel.querySelectorAll('button');
   const keys=Number(id.slice(-1))%2?['bad','good']:['good','bad'];
   function explain(){
    for(const button of choices){
@@ -297,7 +304,7 @@ function attach(host,{id,progress,save,format,previous}){
     if(persist({strategy:key}))explain();
    };
   });
-  if(state.strategy)area.open=true;
+  if(state.strategy)expand(true);
   explain();
  };
  const paint=()=>{
@@ -312,9 +319,11 @@ function attach(host,{id,progress,save,format,previous}){
     (state.strategy?'<p>Тренировка с выбором способа.</p>':'')+'</div>':
     '<form class="retry-form"><div class="answer-form"><input class="answer-input" aria-labelledby="retry-question" aria-describedby="'+(graphic?'retry-data ':'')+'retry-message" autocomplete="off" maxlength="160" placeholder="'+(tuple?'Числа через ;':'Введи ответ')+'"><button class="btn" type="submit">Проверить себя</button></div>'+
     '<p id="retry-message" role="status"></p>'+
-    (row.method?'<details data-methods hidden><summary>Выбрать способ</summary><p>Что поможет решить эту задачу?</p>'+
+    (row.method?'<div data-methods hidden>'+
+     '<button type="button" class="btn secondary" data-method-toggle aria-controls="retry-method-list" aria-expanded="false">Выбрать способ</button>'+
+     '<div id="retry-method-list" hidden><p>Что поможет решить эту задачу?</p>'+
      '<p><button type="button" class="btn secondary full"></button></p><p><button type="button" class="btn secondary full"></button></p>'+
-     '<p data-reason role="status"></p></details>':'')+
+     '<p data-reason role="status"></p></div></div>':'')+
     '<button type="button" class="text-btn" data-reveal>Разобрать решение</button></form>')+
    '<p class="retry-note">Проверяем одно действие. Прогресс курса не изменится.</p>';
   if(finished)return;

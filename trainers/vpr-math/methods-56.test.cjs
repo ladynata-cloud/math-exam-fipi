@@ -49,6 +49,10 @@ test('The 121 grades 5–6 short questions use their own data and both methods w
    if(!/^(g5-(parts|data-[12]$)|g6-(ratio|percent|data-1$|coordinates-4$))/.test(id))assert(feedback.includes(why),id+' '+feedback);
    assert(!a.get('[data-methods]').hidden,id);
    assert.equal(a.buttons().length,2,id);
+   const toggle=a.get('[data-method-toggle]');
+   toggle.click();
+   assert.equal(toggle.getAttribute('aria-expanded'),'true',id);
+   assert.equal(a.get('#retry-method-list').hidden,false,id);
    if(a.buttons()[0].textContent===good)left++;else right++;
    a.choose(bad);
    assert.match(a.get('[data-reason]').textContent,/^Проверь/,id);

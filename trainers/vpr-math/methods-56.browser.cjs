@@ -51,7 +51,16 @@ async function run(b,width){
    await form.press('Enter');
    await fit(id);
    const area=get('[data-methods]');
-   await area.locator('summary').press('Enter');
+   const toggle=area.getByRole('button',{name:'Выбрать способ',exact:true});
+   assert.equal(await toggle.getAttribute('aria-expanded'),'false',id);
+   if(await get('.short-check svg').count()){
+    assert.equal(await get('.short-check summary').count(),1,id);
+    await get('.short-check summary').press('Enter');
+    assert(await get('#retry-data').isVisible(),id);
+    await get('.short-check summary').press('Enter');
+   }
+   await toggle.press('Enter');
+   assert.equal(await toggle.getAttribute('aria-expanded'),'true',id);
    const option=v=>area.getByRole('button',{name:v,exact:true});
    await option(config.bad).press('Enter');
    assert.match(await get('[data-reason]').innerText(),/^Проверь/,id);
