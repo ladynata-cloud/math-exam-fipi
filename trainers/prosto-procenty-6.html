@@ -222,6 +222,15 @@ h2{font-size:1.55rem}.explain,.ask{font-size:1.06rem}.topic{font-size:.865rem;ma
 #courseBack{display:inline-flex;align-items:center;color:var(--deep);font-weight:700;min-height:44px;text-underline-offset:4px;padding-block:6px}
 #courseReturn:not([hidden])+.title{margin-top:5px}
 #courseNext{max-width:fit-content;margin:20px auto;text-decoration:none;text-align:center;font-weight:700}
+
+#practice{overflow-wrap:anywhere;line-height:1.55;min-width:0;margin-top:12px}
+#practice p{margin:8px 0}
+#practice .btn{max-width:100%;margin:5px 5px 0 0;white-space:normal}
+#practice .another{padding:14px;background:#f4f2ff;border-radius:14px;margin-top:12px}
+#practice input{display:block;width:100%;max-width:13rem;font:inherit;border:2px solid #7966bc;background:#fff;border-radius:9px;padding:10px}
+#practice .attemptState{font-weight:bold;color:#483087}
+@media(max-width:600px){#practice{padding-right:36px}#practice .btn{width:100%;margin-right:0}#practice :focus{scroll-margin-block:72px}}
+#saveNote{padding:12px;background:#fff2cf;color:#563a08}
 </style>
 </head>
 <body>
@@ -238,6 +247,7 @@ h2{font-size:1.55rem}.explain,.ask{font-size:1.06rem}.topic{font-size:.865rem;ma
 <div class="progress"><div class="barline"><span>Решено</span><strong id="score">0 из 20</strong></div><div id="meter" aria-hidden="true"></div></div>
 </div>
 <noscript><p class="noscript">Открой файл в браузере с включённым JavaScript, чтобы выбирать дольки и проверять ответы.</p></noscript>
+<p role="status" id="saveNote" hidden></p>
 <section id="lesson" aria-labelledby="question">
 <div class="intro">
 <div class="topic"><span class="tag" id="step"></span><span id="chapter"></span></div>
@@ -261,6 +271,7 @@ h2{font-size:1.55rem}.explain,.ask{font-size:1.06rem}.topic{font-size:.865rem;ma
 <button id="check" class="btn main" type="submit">Проверить</button>
 <button id="next" class="btn main" type="button" hidden>Дальше</button>
 </div>
+<section id="practice" aria-label="Способы и самопроверка" hidden></section>
 </form>
 </section>
 <section class="donebox" id="done" hidden></section>
@@ -431,18 +442,237 @@ function upcoming(){
  }
  return ix;
 }
+const moreTasks=[
+ ["На листе 200 клеток. Сколько клеток составляют 1%?", 2, "Раздели все клетки на сто равных групп.", "200 : 100 = 2."],
+ ["На ленте из 100 делений закрашено 7. Сколько это процентов?", 7, "Сколько процентов даёт каждое деление?", "7 из 100 дают 7%."],
+ ["Сколько бусин составляют 10% от 80 бусин?", 8, "Подели бусины на десять равных групп.", "80 : 10 = 8."],
+ ["На сетке 10 на 10 закрашены 3 ряда и ещё 2 клетки. Сколько процентов закрашено?", 32, "Сначала посчитай клетки в трёх полных рядах.", "3 · 10 + 2 = 32 клетки из ста."],
+ ["Из десяти равных полосок закрасили девять. Сколько процентов закрашено?", 90, "Найди долю одной полоски и умножь на число закрашенных.", "100 : 10 · 9 = 90%."],
+ ["Сколько полосок в половине набора из 14 полосок?", 7, "Составь две равные группы.", "14 : 2 = 7."],
+ ["Из 20 одинаковых плиток жёлтые 5. Сколько это процентов?", 25, "Сколько раз пять плиток помещаются в двадцати?", "20 : 5 = 4. Одна из четырёх равных частей даёт 25%."],
+ ["Сколько маленьких квадратов в четверти сетки из 36 квадратов?", 9, "Собери четыре равные части.", "36 : 4 = 9."],
+ ["Две из четырёх равных секций закрашены. Сколько процентов закрашено?", 50, "Найди долю одной секции и удвой её.", "100 : 4 · 2 = 50%."],
+ ["Собрали 46% урожая. Сколько процентов осталось собрать?", 54, "Собранное и остаток вместе составляют всё целое.", "100 − 46 = 54%."],
+ ["Сколько конфет в половине коробки из 18 конфет?", 9, "Проверь, что выбрано столько же, сколько осталось.", "18 : 2 = 9."],
+ ["В коробке 28 конфет. Сколько конфет составляют 25%?", 7, "Подели коробку на четыре равные части.", "28 : 4 = 7."],
+ ["Берут по половине из коробок с 14 и 20 конфетами. На сколько конфет больше возьмут из второй?", 3, "Найди обе половины, затем сравни их вычитанием.", "20 : 2 − 14 : 2 = 10 − 7 = 3."],
+ ["Одну конфету взяли из коробки с 8 конфетами. Сколько это процентов?", 12.5, "Раздели сто процентов на число конфет.", "100 : 8 = 12,5%."],
+ ["В пачке 24 карточки. Сколько карточек составляют 75%?", 18, "Найди четверть и возьми её трижды.", "24 : 4 · 3 = 18."],
+ ["900 рублей разложили поровну в сто конвертов. Сколько рублей в каждом?", 9, "Распредели сумму между всеми конвертами.", "900 : 100 = 9."],
+ ["Сколько рублей составляет 1% от 1200 рублей?", 12, "Найди одну сотую.", "1200 : 100 = 12."],
+ ["Найди 4% от 600 рублей в рублях.", 24, "Определи стоимость одной сотой и умножь на четыре.", "600 : 100 · 4 = 24."],
+ ["Чему равны 10% от 170 рублей в рублях?", 17, "Десять сотых составляют одну десятую.", "170 : 10 = 17."],
+ ["Найди 1% от 450 рублей в рублях.", 4.5, "Раздели сумму на сто, не округляй дробную часть.", "450 : 100 = 4,5."],
+ ["Сколько рублей составляют 2% от 400 рублей?", 8, "Найди одну сотую новой суммы и удвой её.", "400 : 100 · 2 = 8."]
+];
+const stepIndex=()=>Number(second),stepData=()=>t,isNumber=()=>mode==='number';
+const practiceIndex=()=>ix+Number(second);
+function focusAnswer(){
+ (isNumber()?$('number'):document.querySelector('[data-k][tabindex="0"],[data-choice]'))?.focus();
+}
+function restoreFeedbackFlag(){feedbackShown=true}
+function restoreSelection(){
+ if(mode==='mark'&&Array.isArray(current.selected)){
+  picked=new Set(current.selected.filter(n=>Number.isInteger(n)&&n>=0&&n<count()));
+ }
+ if(mode==='choice'&&Number.isInteger(current.choice)&&t.options[current.choice]){
+  choice=current.choice;
+  for(const node of document.querySelectorAll('[data-choice]'))node.setAttribute('aria-pressed',String(+node.dataset.choice===choice));
+ }
+}
+function rememberPicture(){
+ if(!personal||solved)return;
+ current.detail=detail;
+ if(mode==='mark')current.selected=[...picked];
+ if(mode==='choice')current.choice=choice;
+ if(!feedbackShown)current.error='';
+ save();
+}
+function otherWay(){
+ return [
+ 'Сравни плитку с таблицей из ста клеток. На сколько клеток указывает один процент?',
+ 'Сосчитай невыделенные клетки. Вычти их число из ста.',
+ 'Раздели все дольки на десять равных групп. Закрась одну такую группу.',
+ 'Дополняй последний неполный ряд до целого. Из числа клеток в заполненных рядах вычти добавленные.',
+ 'От ста процентов вычти долю невыделенных полосок.',
+ 'Разбирай полоски парами. В каждой паре выдели одну полоску.',
+ 'Воспользуйся сеткой. Сосчитай маленькие дольки в выделенных полосках.',
+ 'Мысленно сложи плитку пополам дважды. Отметь часть размером с получившийся квадрат.',
+ 'Найди долю незакрашенной части. Вычти её из ста процентов.',
+ 'Дополни число жёлтых долек до ближайшего десятка, а затем до ста. Сложи оба дополнения.',
+ 'Составь пары из конфет. Из каждой пары возьми одну конфету.',
+ 'Найди половину коробки. Затем раздели эту половину ещё пополам.',
+ 'Сравни сначала размеры коробок. Как изменится разность, если взять половину каждой?',
+ 'Дели сто процентов пополам два раза. Сколько таких частей получится?',
+ 'Оставь одну четверть невыбранной. Сколько конфет окажется в остальных рядах?',
+ 'Переведи рубли в копейки и раздели поровну между конвертами. Вернись к рублям.',
+ 'Найди сначала десятую часть суммы, а затем десятую часть от полученного.',
+ 'Сложи деньги из трёх конвертов. Проверь результат делением на число конвертов.',
+ 'Найди стоимость одного процента, затем возьми десять таких частей.',
+ 'Сначала распредели деньги между десятью группами конвертов, потом поровну внутри одной группы.',
+ 'Проверь себя делением. Половина суммы за два процента должна равняться сумме за один процент.'
+ ][practiceIndex()];
+}
+// The same engine is inline in both downloads so each works by itself.
+const personal=window.self===window.top&&(()=>{
+ const q=new URLSearchParams(location.search);
+ return !['board','learning','embed','embedded','room','groupLesson','practice','exam','teacher'].some(k=>q.has(k))&&!q.getAll('mode').includes('exam');
+})();
+let previous=null,locked=false,records=Object.create(null),current;
+function rememberBase(raw){
+ previous=raw;
+ if(!personal||raw===null)return;
+ const data=JSON.parse(raw);
+ if(!data||!Number.isInteger(data.ix)||!tasks[data.ix]||!Array.isArray(data.passed))throw Error('saved progress');
+ for(const [id,r] of Object.entries(data.pctSteps||{})){
+  if(/^\d{1,2}:[01]$/.test(id)&&r&&typeof r==='object'&&!Array.isArray(r))records[id]=r;
+ }
+}
+function stopWriting(message){
+ locked=true;
+ $('saveNote').hidden=false;
+ $('saveNote').textContent=message+' Можно продолжать до обновления страницы.';
+}
+function writeProgress(data){
+ if(!personal){try{localStorage.setItem(key,JSON.stringify(data))}catch(e){}return}
+ if(locked)return;
+ try{
+  if(!finished&&solved&&current?.trial?.open){
+   data.ix=ix;data.finished=false;
+   if('si' in data)data.si=stepIndex();else data.second=!!stepIndex();
+  }
+  if(localStorage.getItem(key)!==previous){
+   stopWriting('В другой вкладке есть изменения. Её результаты сохранены.');return;
+  }
+  const raw=JSON.stringify({...data,pctSteps:records});
+  if(previous!==raw)localStorage.setItem(key,raw);
+  previous=raw;
+ }catch(e){stopWriting('Не удалось сохранить работу в браузере.')}
+}
+function exactDecimal(raw){
+ const s=raw.trim().replace(',','.');
+ if(!/^\d+(?:\.\d+)?$/.test(s))return NaN;
+ const [a,b='']=s.split('.'),tail=b.replace(/0+$/,'');
+ const normal=a.replace(/^0+(?=\d)/,'')+(tail?'.'+tail:'');
+ const v=Number(normal);
+ return String(v)===normal?v:NaN;
+}
+function beginStep(){
+ if(!personal)return;
+ const id=ix+':'+stepIndex();
+ const old=records[id]||{};
+ current=records[id]=old.complete?{repeat:true,trial:old.trial}:old;
+ if(passed.has(ix))current.repeat=true;
+ if(stepIndex()&&records[ix+':0']?.help)current.help=true;
+ if(!current.trial||typeof current.trial!=='object'||Array.isArray(current.trial))current.trial={};
+ attempts=Number.isSafeInteger(current.attempts)&&current.attempts>0?current.attempts:0;
+ hints=[1,2].includes(current.hints)?current.hints:0;
+ if(hints){
+  $('tip').innerHTML='<strong>'+ico('hint')+(hints===1?'Подсказка':'Ещё один шаг')+'</strong>'+stepData().hint[hints-1];
+  $('tip').hidden=false;
+  $('hint').innerHTML=ico('hint')+(hints===1?'Ещё подсказка':'Скрыть');
+ }
+ if(isNumber()){
+  const input=$('number');
+  input.value=typeof current.draft==='string'?current.draft.slice(0,24):'';
+  input.addEventListener('input',()=>{current.draft=input.value;current.error='';save()});
+ }else restoreSelection();
+ if(typeof current.error==='string'&&current.error){
+  const message=current.error.slice(0,700).replace(/^Попробуй ещё/,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  feedback(false,message,'Попробуй ещё');
+  if(isNumber())$('number').setAttribute('aria-invalid','true');
+  restoreFeedbackFlag();
+ }
+ paintPractice();
+}
+function updateError(){
+ if(!personal)return;
+ current.attempts=attempts;
+ current.error=$('feedback').textContent;
+ current.hints=hints;
+ if(isNumber())current.draft=$('number').value;
+ save();paintPractice();
+}
+function usedHelp(){
+ if(!personal||solved||finished)return;
+ current.help=true;current.hints=hints;
+ save();paintPractice();
+}
+function completeStep(){
+ if(!personal)return;
+ current.complete=true;current.error='';
+ current.outcome=current.repeat?(current.help?'Знакомое условие · с помощью':'Знакомое условие'):current.help?'С помощью':attempts?'После исправления':'Самостоятельно';
+ paintPractice();
+}
+function startAgain(){
+ if(personal){
+  // An unfinished retry keeps its history of assistance.
+  const id=ix+':0',old=records[id];
+  if(old&&!old.complete)records[id]={help:old.help,attempts:old.attempts,repeat:old.repeat,trial:old.trial};
+ }
+ jump(ix);
+}
+function paintPractice(){
+ if(!personal)return;
+ const panel=$('practice'),r=current.trial;
+ const [prompt,answer,action,solution]=moreTasks[practiceIndex()];
+ const btn=(id,title)=>'<button type="button" class="btn secondary" id="'+id+'">'+title+'</button>';
+ const state=solved?current.outcome:current.repeat?(current.help?'Знакомое условие · с помощью':'Знакомое условие'):current.help?'С помощью':'';
+ let html=state?'<p class="attemptState">'+state+'</p>':'';
+ if(attempts||solved||r.seen){
+  if(attempts&&!solved){
+   html+='<div class="extraWays">'+btn('method','Другой способ')+btn('steps','Разбор шага')+'</div>';
+  }
+  if(current.method&&!solved)html+='<p id="methodText" tabindex="-1">'+otherWay()+'</p>';
+  if(current.solution&&!solved)html+='<p id="stepSolution" tabindex="-1">'+stepData().yes+'</p>';
+  if(!r.open)html+=btn('newTask',r.done?'К знакомой задаче':r.seen?'Продолжить самопроверку':'Другая задача без баллов');
+  else{
+   const status=r.repeat?(r.help?'Знакомый повтор · с помощью':'Знакомый повтор'):r.help?'С помощью':r.wrong?'После исправления':'Самостоятельно';
+   html+='<section class="another"><strong>Самопроверка без баллов</strong><p id="fresh" tabindex="-1">'+prompt+'</p>'+
+    (r.repeat?'<p>Это условие уже встречалось.</p>':'')+
+    (r.done?'':'<label for="freshNumber">Ответ числом</label><input id="freshNumber" inputmode="decimal" maxlength="24" autocomplete="off">'+btn('freshCheck','Проверить ответ'))+
+    '<p role="status" id="freshStatus" tabindex="-1">'+(r.done?'Верно. '+status+'. Ответ — '+String(answer).replace('.',',')+'.':r.error?action:'')+'</p>'+
+    (r.shown?'<p id="freshSolution" tabindex="-1">'+solution+'</p>':r.wrong||r.done?btn('freshReveal','Разобрать задачу'):'')+
+    (r.done?btn('freshRepeat','Повторить знакомую задачу'):'')+btn('backToTask','К исходному заданию')+'</section>';
+  }
+ }
+ panel.hidden=!html;panel.innerHTML=html;
+ // Rebuild solely from course text and flags. Never insert a saved input as markup.
+ const on=(id,fn)=>{const node=$(id);if(node)node.onclick=fn};
+ const show=id=>{save();paintPractice();$(id)?.focus()};
+ on('method',()=>{current.help=current.method=true;show('methodText')});
+ on('steps',()=>{current.help=current.solution=true;show('stepSolution')});
+ on('newTask',()=>{r.open=r.seen=true;show('fresh')});
+ on('freshReveal',()=>{if(!r.done)r.help=true;r.shown=true;show('freshSolution')});
+ on('freshRepeat',()=>{current.trial={repeat:true,seen:true,open:true};show('fresh')});
+ on('backToTask',()=>{r.open=false;show('newTask');if(!solved)focusAnswer()});
+ const input=$('freshNumber');
+ if(input&&r.open&&!r.done){
+  input.value=typeof r.draft==='string'?r.draft.slice(0,24):'';
+  input.oninput=()=>{r.draft=input.value;r.error=false;$('freshStatus').textContent='';save()};
+  const check=()=>{
+   const value=exactDecimal(input.value);
+   if(!Number.isFinite(value)){$('freshStatus').textContent='Сначала запиши свой ответ числом.';input.focus();return}
+   r.draft=input.value;r.done=value===answer;r.error=!r.done;
+   if(!r.done)r.wrong=true;
+   show(r.done?'freshStatus':'freshNumber');
+  };
+  on('freshCheck',check);
+  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};
+ }
+}
 function save(){
  const midway=solved&&!!t?.second&&!second;
  const resume=solved&&!midway;
- try{localStorage.setItem(key,JSON.stringify({ix:resume?upcoming():ix,passed:[...passed],second:midway||(!resume&&second),finished:finished||(resume&&passed.size===N)}))}catch(e){}
+ writeProgress({ix:resume?upcoming():ix,passed:[...passed],second:midway||(!resume&&second),finished:finished||(resume&&passed.size===N)})
 }
-try{
- const data=JSON.parse(localStorage.getItem(key));
+try{rememberBase(localStorage.getItem(key));
+ const data=JSON.parse(previous);
  if(data&&Number.isInteger(data.ix)&&tasks[data.ix]&&Array.isArray(data.passed)){
   ix=data.ix;passed=new Set(data.passed.filter(n=>Number.isInteger(n)&&tasks[n]));
   second=!!(tasks[ix].second&&data.second);finished=!!(data.finished&&passed.size===N);
  }
-}catch(e){}
+}catch(e){if(personal)stopWriting('Не удалось прочитать запись. Прежние данные не изменены.')}
 const sub=()=>second?Object.assign({},tasks[ix],tasks[ix].second):tasks[ix];
 const kind=()=>t.pic||'choc';
 const unit=()=>t.unit||'%';
@@ -454,7 +684,9 @@ function progress(){
 }
 function jump(n,focus=true,keep=false){
  if(!tasks[n])return;
- ix=n;second=keep&&second;finished=false;t=sub();solved=false;hints=0;detail=false;attempts=0;drag=null;choice=null;
+ ix=n;second=keep&&second;finished=false;t=sub();
+ if(personal&&ix===0)t={...t,hint:['Сравни число выделенных долек с числом процентов в задании.','Если выбрано больше, чем нужно, повторное нажатие снимет выделение с дольки.']};
+ solved=false;hints=0;detail=false;attempts=0;drag=null;choice=null;
  mode=t.mode||(t.options?'choice':'number');
  picked=new Set(Array.from({length:t.fixed||0},(_,i)=>i));
  $('done').hidden=true;$('lesson').hidden=false;$('prev').disabled=ix===0&&!second;
@@ -469,7 +701,7 @@ function jump(n,focus=true,keep=false){
  $('tip').hidden=true;clearFeedback();
  $('controls').innerHTML=mode==='number'?'<div class="answer"><input id="number" enterkeyhint="done" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="?" aria-label="'+(unit()==='%'?'Число процентов':'Количество рублей')+'" aria-describedby="ask"><span>'+unit()+'</span></div>':mode==='choice'?'<div class="answer '+(t.long?'long':'')+'" role="group" aria-labelledby="ask">'+t.options.map((o,i)=>'<button type="button" class="choice" data-choice="'+i+'" aria-pressed="false">'+o+'</button>').join('')+'</div>':(ix===0?'<div class="demo">'+oneTile+'<span>Выбранная долька станет жёлтой. Ещё одно нажатие снимет выбор.</span></div>':'');
  if($('number'))$('number').addEventListener('input',clearFeedback);
- draw();progress();save();
+ beginStep();if(personal)detail=!!current.detail;draw();progress();if(focus||!personal)save();
  if(focus){
   $('question').focus({preventScroll:true});
   if(innerWidth<=800&&document.querySelector('.head').getBoundingClientRect().bottom<0)$('lesson').scrollIntoView({block:'start'});
@@ -538,7 +770,7 @@ function toggle(i,on,focus=false){
  if(active)active.tabIndex=-1;
  el.tabIndex=0;
  if(focus)el.focus({preventScroll:true});
- $('selection').textContent='Выбрано '+picked.size+' из '+count();
+ $('selection').textContent='Выбрано '+picked.size+' из '+count();rememberPicture();
 }
 const work=$('work');
 work.addEventListener('pointerdown',e=>{
@@ -579,13 +811,13 @@ work.addEventListener('keydown',e=>{
  }
 });
 $('caption').onclick=e=>{
- if(e.target.closest('#unpick')){picked.clear();clearFeedback();draw()}
- else if(e.target.closest('#divide')){detail=!detail;draw();$('divide')?.focus({preventScroll:true})}
+ if(e.target.closest('#unpick')){picked.clear();clearFeedback();draw();rememberPicture()}
+ else if(e.target.closest('#divide')){detail=!detail;draw();rememberPicture();if(detail)usedHelp();$('divide')?.focus({preventScroll:true})}
 };
 $('controls').onclick=e=>{
  const opt=e.target.closest('[data-choice]');
  if(!opt||solved)return;
- choice=+opt.dataset.choice;clearFeedback();
+ choice=+opt.dataset.choice;clearFeedback();rememberPicture();
  for(let el of document.querySelectorAll('.choice'))el.setAttribute('aria-pressed',String(el===opt));
 };
 function reveal(){
@@ -604,7 +836,7 @@ function showLower(){
 function hint(){
  hints=Math.min(hints+1,2);
  if(hints===2||ix===6||ix===12)reveal();
- if(feedbackShown&&$('feedback').textContent.includes(t.hint[hints-1]))clearFeedback();
+ if(!personal&&feedbackShown&&$('feedback').textContent.includes(t.hint[hints-1]))clearFeedback();
  $('tip').innerHTML='<strong>'+ico('hint')+(hints===1?'Подсказка':'Ещё один шаг')+'</strong>'+t.hint[hints-1];
  $('tip').hidden=false;
  $('hint').innerHTML=ico('hint')+(hints===1?'Ещё подсказка':'Скрыть');
@@ -613,13 +845,17 @@ function hint(){
 $('hint').onclick=()=>{
  if(hints<2)hint();
  else{$('tip').hidden=true;hints=0;$('hint').innerHTML=ico('hint')+'Подсказка'}
+ if(personal){current.detail=detail;usedHelp()}
 };
 function markError(){
  const d=t.a-picked.size,n=Math.abs(d);
  const text=kind()==='rows'?'полосок':kind()==='sweets'?'конфет':kind()==='four'?'частей':'долек';
+ if(personal&&ix===0)return 'Сравни число выделенных долек с числом сотых в одном проценте. Нажми повторно на лишние дольки.';
  if(ix===0)return 'Нужна только одна долька. Нажми ещё раз на каждую лишнюю жёлтую дольку.';
+ if(personal&&ix===2)return 'Сейчас выбрано '+picked.size+'%. Сравни с требуемой долей. Проверь, сколько долек даёт один ряд.';
  if(ix===2)return (d>0?'До 10% не хватает ещё ':'Лишних долек сейчас ')+n+'. Каждая долька даёт 1%.';
  if(ix===5||ix===10)return 'Пока выбрано '+picked.size+', а осталось '+(count()-picked.size)+'. Для половины эти числа должны быть равны. '+(d>0?'Выбери ещё.':'Сними часть выделения.');
+ if(personal&&ix===7)return 'Представь, что плитку делят поровну между четырьмя людьми. Выбери долю одного человека.';
  if(ix===7)return 'Четверть — одна из четырёх равных частей. Оставь жёлтым только один большой квадрат.';
  if(ix===14&&picked.size===4)return 'Сейчас выбрана одна четверть коробки. Нужно три такие четверти.';
  return (d>0?'Пока выбрано слишком мало ':'Пока выбрано слишком много ')+text+'. '+t.hint[Math.min(1,attempts-1)];
@@ -627,7 +863,7 @@ function markError(){
 function readNumber(){
  let raw=$('number').value.trim().replace(/\s*(?:%|％)$/u,unit()==='%'?'':'!').replace(/\s*(?:₽|руб\.?|рублей|рубля|рубль)$/iu,unit()==='₽'?'':'!').replace(',','.');
  if(!/^\d+(?:\.\d+)?$/.test(raw))return NaN;
- return Number(raw);
+ return personal?exactDecimal(raw):Number(raw);
 }
 $('action').onsubmit=e=>{
  e.preventDefault();if(solved)return;
@@ -645,7 +881,7 @@ $('action').onsubmit=e=>{
    if(hints===1){msg=t.hint[1];reveal()}
    else{$('tip').hidden=true;hints=0;$('hint').innerHTML=ico('hint')+'Подсказка'}
   }
-  feedback(false,msg,'Попробуй ещё');
+  feedback(false,msg,'Попробуй ещё');updateError();
   if(mode==='number'){$('number').setAttribute('aria-invalid','true');$('number').focus({preventScroll:true});$('number').select()}
   showLower();return;
  }
@@ -658,7 +894,7 @@ $('action').onsubmit=e=>{
  if(mode==='choice')for(let b of document.querySelectorAll('.choice'))b.disabled=true;
  if(ix===0)$('controls').innerHTML='';
  if(['rows','four','duo'].includes(kind()))detail=true;
- draw();progress();save();feedback(true,t.yes,'Верно!');
+ completeStep();draw();progress();save();feedback(true,t.yes,'Верно!');
  $('next').focus({preventScroll:true});showLower();
 };
 $('next').onclick=()=>{
@@ -670,8 +906,8 @@ $('next').onclick=()=>{
 $('prev').onclick=()=>{
  if(finished)jump(ix);else if(second)jump(ix);else if(ix>0)jump(ix-1);
 };
-$('redo').onclick=()=>jump(ix);
-function modal(title,content){
+$('redo').onclick=()=>startAgain();
+function modal(title,content){if(title==='Памятка о процентах')usedHelp();
  $('dialogTitle').textContent=title;
  $('dialogContent').innerHTML=content;
  if(!$('dialog').open)$('dialog').showModal();
@@ -701,7 +937,7 @@ $('dialogContent').onclick=e=>{
  const entry=e.target.closest('[data-index]');
  if(entry){$('dialog').close();jump(+entry.dataset.index)}
  if(e.target.id==='cancel')$('dialog').close();
- if(e.target.id==='confirm'){$('dialog').close();passed.clear();jump(0)}
+ if(e.target.id==='confirm'){$('dialog').close();passed.clear();if(personal)records=Object.create(null);jump(0)}
 };
 function finish(){
  finished=true;$('lesson').hidden=true;$('done').hidden=false;$('prev').disabled=false;$('redo').hidden=true;
