@@ -5,10 +5,54 @@ const map=require('../ege-profil/exam-map.js');
 const S=require('../ege-profil/start/state.js');
 const D=['geometry','algebra','applied','equations','functions','probability','stereo']
  .flatMap(n=>require('../ege-profil/start/'+n+'-data.js'));
-const sources=["vector","applied","first","triangle","extrema","graph","box","chance","algebra"];
+const fullCourse=D.concat(require('../ege-profil/start/vector-basics-data.js'));
+const sources=["plane","arrow","solid","event","symbol","trig","analysis","vector","applied","first","triangle","extrema","graph","box","chance","algebra"];
 const bank=Object.assign({},...sources.map(n=>require('../ege-profil/rehearsal/'+n+'-transfer.js')));
 const {matches}=require('../ege-profil/rehearsal/practice.js');
 const expected={
+ 'geo-angles':'plSum plEqual plExterior plRatio plBisect plParallel',
+ 'geo-similarity':'plSide plInside plPerimeter plArea plAreaSide plSplit',
+ 'geo-quadrilaterals':'plRectangle plHeight plRhombus plMidline plParallelogram plTrapezoid',
+ 'geo-circle':'plInscribed plCentral plDiameter plTangent plMajor plTangents',
+ 'vec-basics-reading':'arName arName arZero arName arName arZero',
+ 'vec-basics-equality':'arCompare arCopy arParallel arCompare arParallel arCopy',
+ 'vec-basics-triangle':'arWalk arMove arReturn arWalk arMove arWalk',
+ 'vec-basics-parallelogram':'arDiagonal arDiagonal arDiagonal arDiagonal arDiagonal arDiagonal',
+ 'vec-basics-difference':'arOpposite arDifference arDifference arOpposite arDifference arDifference',
+ 'vec-basics-scale':'arStretch arReverse arCollapse arStretch arReverse arStretch',
+ 'vec-basics-coordinates':'arGridX arGridY arPointY arGridX arPointY arPointX',
+ 'vec-basics-length':'arStraight arStraight arLength arLength arStraight arLength',
+ 'vec-basics-dot':'arRight arDot arDot arRight arDot arDot',
+ 'stereo-cube':'soCubeVolume soCubeEdge soCubeVolumeScale soCubeArea soCubeAreaScale soCubeNew',
+ 'stereo-prism':'soPrismVolume soPrismHeight soPrismBase soPrismVolume soPrismHeight soPrismSide',
+ 'stereo-pyramid':'soPyramidVolume soPyramidHeight soPyramidCompare soPyramidVolume soPyramidHeight soPyramidBase',
+ 'stereo-cylinder':'soCylinderVolume soCylinderSide soCylinderArea soCylinderDiameter soCylinderHeight soCylinderRadius',
+ 'stereo-cone':'soConeVolume soConeHeight soConeSide soConeVolume soConeSlant soConeArea',
+ 'stereo-sphere':'soSphereArea soSphereVolume soSphereRadius soSphereDiameter soSphereVolume soSphereScale',
+ 'stereo-compound':'soCut soTube soJoin soCut soTube soJoin',
+ 'prob-complement':'evRest evOther evRest evRest evOther evRest',
+ 'prob-range':'evRange evRange evRange evRange evRange evRange',
+ 'prob-independent':'evBoth evAny evOrder evBoth evAny evOrder',
+ 'eq-linear':'syLinear syLinear syLinear syLinear syLinear syLinear',
+ 'eq-rational':'syDenominator syDenominator syDenominator syDenominator syDenominator syDenominator',
+ 'eq-quadratic':'syLarger sySmaller syLarger sySmaller syLarger sySmaller',
+ 'eq-root':'syRoot syRoot syRoot syRoot syRoot syZeroRoot',
+ 'expr-powers':'syPowers syPowers syPowers syPowers syPowers syPowers',
+ 'expr-fractions':'syCancel syCancel syCancel syCancel syCancel syCancel',
+ 'expr-logarithms':'syLogSum syLogDiff syLogRatio syLogSum syLogDiff syLogRatio',
+ 'trig-angle':'trAngle trAngle trAngle trAngle trAngle trAngle',
+ 'trig-coordinates':'trSin trCos trSin trCos trSin trCos',
+ 'trig-special':'trSinTable trCosTable trSinTable trSinTable trCosTable trCosTable',
+ 'trig-tangent':'trTangent trTangent trTangent trTangent trTangent trTangent',
+ 'algebra-cosine':'trCosSign trCosSign trCosSign trCosSign trCosSign trCosSign',
+ 'algebra-double-angle':'trDouble trDouble trDouble trDouble trDouble trDouble',
+ 'calc-tangent':'anSlope anSlope anSlope anSlope anSlope anSlope',
+ 'calc-value':'anQuadratic anCubic anReciprocal anQuadratic anCubic anReciprocal',
+ 'calc-special':'anExp anLog anRoot anExp anLog anRoot',
+ 'calc-integral':'anArea anSplit anPrimitive anArea anSplit anPrimitive',
+ 'fn-line':'anLine anLine anLine anLine anLine anLine',
+ 'fn-parabola':'anParabola anParabola anParabola anParabola anParabola anParabola',
+ 'fn-explog':'anBaseExp anBaseLog anBaseExp anBaseLog anBaseExp anBaseLog',
  'geo-right':'gHyp gLeg gSin gCos gTan gPerimeter',
  'geo-area':'gArea gAltitude gParallelogram gShare gHeight gArea',
  'vec-coordinates':'vShift vShift vEnd vStart vShift vMove',
@@ -51,7 +95,7 @@ function memory(seed){
  let raw=seed&&JSON.stringify(seed);
  return {getItem:()=>raw||null,setItem:(key,v)=>{assert.equal(key,S.KEY);raw=v;}};
 }
-const get=id=>D.find(l=>l.id===id);
+const get=id=>fullCourse.find(l=>l.id===id);
 const task=(l,s)=>l.tasks.find(t=>t.id===s.taskId);
 const finish=(store,l,s,mode='independent')=>{
  const t=task(l,s);
@@ -59,8 +103,11 @@ const finish=(store,l,s,mode='independent')=>{
  store.finish(l.id,mode,s);
  assert(s.done);
 };
-test('132 исходных условия ведут к соответствующему действию, включая повтор после помощи',()=>{
- const state=S.create(D,memory(),{publicAttempts:true});
+test('390 исходных условия ведут к соответствующему действию, включая повтор после помощи',()=>{
+ const state=S.create(fullCourse,memory(),{publicAttempts:true});
+ const firstPart=map.entries.slice(0,12).flatMap(e=>e.lessonIds.concat(e.preparationIds));
+ assert.deepEqual(new Set(Object.keys(expected)),new Set(firstPart));
+ assert.equal(Object.keys(expected).length,65);
  let count=0;
  for(const [id,list] of Object.entries(expected)){
   const l=get(id),keys=list.split(' ');
@@ -68,7 +115,7 @@ test('132 исходных условия ведут к соответствую
   l.tasks.forEach((t,i)=>{
    for(const j of [0,1,2]){
     const example=bank[keys[i]](j);
-    assert(Math.abs(example.answer-t.answer)>1e-8,t.id+' discloses the same answer');
+    assert(Number.isFinite(Number(t.answer)) ? Math.abs(example.answer-Number(t.answer))>1e-8 : String(example.answer)!==String(t.answer),t.id+' discloses the same answer');
    }
    for(const mode of [i<3?'plan':'independent','guided']){
     const s=state.data.sessions[id+':'+mode]={taskId:t.id,draft:'123',wrong:true};
@@ -81,9 +128,9 @@ test('132 исходных условия ведут к соответствую
    count++;
   });
  }
- assert.equal(count,132);
+ assert.equal(count,390);
 });
-test('Из всех двенадцати номеров доступны 68 новых тренировок с тремя разными ответами',()=>{
+test('Из всех двенадцати номеров доступны 186 тренировок с тремя разными ответами',()=>{
  const keys=new Set();
  for(let n=1;n<=12;n++){
   const choices=selection('#fipi/2027/'+n);
@@ -104,13 +151,13 @@ test('Из всех двенадцати номеров доступны 68 но
   }
  }
  assert.deepEqual(keys,new Set(Object.keys(bank)));
- assert.equal(keys.size,68);
+ assert.equal(keys.size,186);
 });
 test('Прямой вход и переход из разбора предпочитают другой ответ, затем сохраняют черновик и статус повтора',()=>{
  const repeats=D.filter(l=>new Set(l.tasks.slice(-3).map(t=>t.answer)).size<3&&Number(map.forLesson(l.id)?.number)>0&&map.forLesson(l.id).number<=12);
  assert.equal(repeats.length,8);
  for(const l of repeats)for(const afterHelp of [false,true]){
-  const storage=memory(),create=()=>S.create(D,storage,{publicAttempts:true});
+  const storage=memory(),create=()=>S.create(fullCourse,storage,{publicAttempts:true});
   const st=create();
   let first;
   if(afterHelp){
@@ -143,11 +190,45 @@ test('История без счётчика посещений сохраняе
   const l=get(id),ids=l.tasks.slice(-3).map(t=>t.id);
   for(const key of ['guided','mistakes','recovered','checkpointIndependent','independent']){
    const storage=memory({version:1,records:{[id]:{[key]:ids}},seen:{},sessions:{}});
-   const st=S.create(D,storage,{publicAttempts:true}),s=st.start(id,'independent');
+   const st=S.create(fullCourse,storage,{publicAttempts:true}),s=st.start(id,'independent');
    assert.equal(s.familiar,true,id+' '+key);finish(st,l,s);
    assert.deepEqual(st.record(id).independent,key==='independent'?ids:[]);
    assert.deepEqual(JSON.parse(storage.getItem(S.KEY)).records[id][key],ids);
   }
  }
 });
-module.exports={sources,bank,asText,expected,D,selection};
+test('Старый черновик сохраняется, собственный первый визит не считается повтором',()=>{
+ const id='geo-circle',l=get(id),t=l.tasks[3],key=id+':independent';
+ for(const evidence of ['guided','checkpointIndependent','mistakes','recovered','visits','plan','clean']){
+  const draft={taskId:t.id,step:0,started:'2026-12-24T11:00:00Z',draft:'17/4',answers:[],familiar:false};
+  const sessions={[key]:draft};
+  if(evidence==='plan')sessions[id+':plan']={...draft,assisted:true};
+  const records=['clean','visits','plan'].includes(evidence)?{}:{[id]:{[evidence]:[t.id]}};
+  const seed={version:1,sessions,records,seen:{[t.id]:evidence==='visits'?2:1}};
+  for(const entry of ['direct','handoff','finish']){
+   const storage=memory(seed),st=S.create(fullCourse,storage,{publicAttempts:true});
+   const s=entry==='direct'?st.start(id,'independent'):entry==='handoff'?
+    st.independentHandoff(id,{taskId:l.tasks[0].id},true).session:st.data.sessions[key];
+   assert.equal(s.draft,draft.draft);
+   assert.equal(s.taskId,t.id);
+   if(entry!=='finish')assert.equal(s.familiar,evidence!=='clean',entry+' '+evidence);
+   finish(st,l,s);
+   assert.deepEqual(st.record(id).independent,evidence==='clean'?[t.id]:[],entry+' '+evidence);
+   assert.equal(s.familiar,evidence!=='clean');
+  }
+  const legacy=S.create(fullCourse,memory(seed));
+  assert.equal(legacy.start(id,'independent').familiar,false);
+ }
+});
+test('История из другой вкладки учитывается перед зачётом и не изменяет старые результаты',()=>{
+ const id='geo-circle',l=get(id),storage=memory(),st=S.create(fullCourse,storage,{publicAttempts:true});
+ const s=st.start(id,'independent'),other=JSON.parse(storage.getItem(S.KEY));
+ const old=l.tasks[5].id;
+ other.records[id]={independent:[old],guided:[s.taskId]};
+ storage.setItem(S.KEY,JSON.stringify(other));
+ finish(st,l,s);
+ assert(s.familiar);
+ assert.deepEqual(st.record(id).independent,[old]);
+ assert.deepEqual(st.record(id).recovered,[s.taskId]);
+});
+module.exports={sources,bank,asText,expected,D,fullCourse,selection};

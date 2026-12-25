@@ -11,6 +11,20 @@ const targetLessons = new Set([
  'vec-coordinates','vec-length','vec-operations','vec-dot',
  'prob-count','prob-conditional','stereo-box','calc-sign'
 ]);
+const historyLessons = new Set([
+ ...targetLessons,
+ 'geo-angles', 'geo-similarity', 'geo-quadrilaterals', 'geo-circle',
+ 'vec-basics-reading', 'vec-basics-equality', 'vec-basics-triangle', 'vec-basics-parallelogram',
+ 'vec-basics-difference', 'vec-basics-scale', 'vec-basics-coordinates', 'vec-basics-length',
+ 'vec-basics-dot', 'stereo-cube', 'stereo-prism', 'stereo-pyramid',
+ 'stereo-cylinder', 'stereo-cone', 'stereo-sphere', 'stereo-compound',
+ 'prob-complement', 'prob-range', 'prob-independent', 'eq-linear',
+ 'eq-rational', 'eq-quadratic', 'eq-root', 'expr-powers',
+ 'expr-fractions', 'expr-logarithms', 'trig-angle', 'trig-coordinates',
+ 'trig-special', 'trig-tangent', 'algebra-cosine', 'algebra-double-angle',
+ 'calc-tangent', 'calc-value', 'calc-special', 'calc-integral',
+ 'fn-line', 'fn-parabola', 'fn-explog'
+]);
 function create(lessons,storage,{publicAttempts=false}={}){
  const known=new Map(lessons.map(l=>[l.id,l])),tasks=new Set(lessons.flatMap(l=>l.tasks.map(t=>t.id)));let warning='',raw='',blocked=false;
  const data={version:1,records:{},seen:{},sessions:{}};
@@ -145,15 +159,21 @@ function create(lessons,storage,{publicAttempts=false}={}){
  }
  // Older saves can have credit, mistakes or assisted work without a visit
  // counter. The direct link must respect the same evidence as the handoff.
- function priorWork(id){
+ function priorWork(id,includeIndependent=true){
   const r=data.records[id]||{},seen=new Set();
   for(const kind of ['guided','independent','recovered','checkpointIndependent','mistakes'])for(const taskId of r[kind]||[])seen.add(taskId);
-  for(const mode of ['guided','plan','independent'])if(data.sessions[id+':'+mode])seen.add(data.sessions[id+':'+mode].taskId);
+  for(const mode of ['guided','plan','independent'])if((mode!=='independent'||includeIndependent)&&data.sessions[id+':'+mode])seen.add(data.sessions[id+':'+mode].taskId);
   return seen;
  }
- function start(id,mode,fresh=false){const l=known.get(id);if(!l||!['guided','plan','independent'].includes(mode))throw Error('Unknown lesson or mode');const key=id+':'+mode,hadSession=!!data.sessions[key];const saved=persist();const old=saved?refreshSession(key):data.sessions[key];if(old&&!fresh&&(hadSession||!old.done))return old;
+ // An old independent draft can predate visit counters. Its own session and
+ // first visit do not count as earlier work. Never relabel a completed result.
+ function checkDraft(id,mode,s){
+  if(!publicAttempts||mode!=='independent'||!historyLessons.has(id)||!s||s.done||s.registered||s.familiar||s.wrong||s.assisted)return;
+  if(data.seen[s.taskId]>1||priorWork(id,false).has(s.taskId))s.familiar=true;
+ }
+ function start(id,mode,fresh=false){const l=known.get(id);if(!l||!['guided','plan','independent'].includes(mode))throw Error('Unknown lesson or mode');const key=id+':'+mode,hadSession=!!data.sessions[key];const saved=persist();const old=saved?refreshSession(key):data.sessions[key];if(old&&!fresh&&(hadSession||!old.done)){checkDraft(id,mode,old);return old;}
  const pool=mode!=='independent'?l.tasks.slice(0,-3):l.tasks.slice(-3);
- const seen=publicAttempts&&mode==='independent'&&targetLessons.has(id)?priorWork(id):new Set();
+ const seen=publicAttempts&&mode==='independent'&&historyLessons.has(id)?priorWork(id):new Set();
  const familiar=t=>!!data.seen[t.id]||seen.has(t.id);
  const freshPool=pool.filter(t=>!familiar(t));
  const previous=[old,data.sessions[id+':guided'],data.sessions[id+':plan']].filter(s=>s?.done)
@@ -167,6 +187,7 @@ function create(lessons,storage,{publicAttempts=false}={}){
  function independentHandoff(id,completed,begin=false){
   const l=known.get(id);if(!l?.tasks.some(t=>t.id===completed?.taskId))throw Error('Unknown completed task');
   const key=id+':independent',saved=persist(),current=saved?refreshSession(key):data.sessions[key];
+  checkDraft(id,'independent',current);
   const sourceTime=Date.parse(completed.started)||0,currentTime=Date.parse(current?.started)||0;
   // Only the identifiable, earlier assisted source of this same remediation
   // may be replaced. A newer attempt (even of the same task), accepted work,
@@ -186,6 +207,7 @@ function create(lessons,storage,{publicAttempts=false}={}){
   // Read saved help/mistakes before awarding any credit, not after it.
   persist();const current=data.sessions[id+':'+mode];if(!sameAttempt(s,current)||current.registered)return false;
   if(current!==s){for(const flag of ['wrong','assisted','familiar'])current[flag]=current[flag]||s[flag];s=current;}
+  checkDraft(id,mode,s);
   const r=record(id);r.attempts++;if(mode!=='independent'&&!r.guided.includes(s.taskId))r.guided.push(s.taskId);if(mode==='independent'&&!s.wrong&&!s.assisted){const kind=s.familiar?'recovered':'independent';r[kind]||=[];if(!r[kind].includes(s.taskId))r[kind].push(s.taskId);}s.done=true;s.registered=true;persist();return true;}
  // A clean repeat is useful evidence of practice, never a new condition.
  function canAdvance(id){const r=record(id);return new Set([...r.independent,...(r.recovered||[])]).size>=2;}
