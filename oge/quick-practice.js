@@ -129,6 +129,50 @@
     ]
   };
 
+// The original pair is still a complete short exercise. A third condition
+  // lets a pupil try the same action after seeing the second explanation.
+  const extra = {
+    order:['36 − 4 · (2 + 5) = ?', '8', '36 − 4 · [2 + 5]', 'Сначала вычисли в скобках. Что нужно умножить на 4?',
+      {28:'Это произведение. Теперь вычти его из 36.',7:'В скобках верно. Умножь сумму на 4.'}, '2 + 5 = 7. Из 36 вычитаем 4 · 7 = 28. Остаётся 8.'],
+    division:['210 : 14 = ?', '15', '210 = [140] + 70', 'Раздели каждое слагаемое на 14 и сложи результаты.',
+      {10:'Посчитай ещё группы по 14 в оставшихся 70.',5:'Добавь группы из первой части.'}, '140 : 14 = 10 и 70 : 14 = 5. Всего 15.'],
+    decimals:['5,6 + 0,48 = ?', '6.08', '5,6[0] + 0,48', 'Сложи сотые. В каждых ста сотых одна целая.',
+      {'5.08':'Проверь, сколько целых получилось из сотых.', '1.08':'Сотые сложены. Добавь исходные целые.'}, '60 + 48 = 108 сотых. Это 1,08. Получаем 5 + 1,08 = 6,08.'],
+    fractions:['3/5 от 40 = ?', '24', '40 : 5 · [3]', 'Раздели целое на пять равных частей. Сколько таких частей нужно?',
+      {8:'Это одна часть. Возьми три такие части.',120:'Сначала найди одну пятую целого.'}, '40 : 5 = 8. В трёх частях 8 · 3 = 24.'],
+    denominator:['1/3 + 1/6 = ?', '1/2', '1/3 + 1/6 → [шестые]', 'Приведи первую дробь к шестым. Сосчитай все отмеченные клетки.',
+      {'2/9':'Знаменатели не складывай. Разбей целое на одинаковые доли.'}, '2/6 + 1/6 = 3/6 = 1/2.'],
+    negative:['−5 + 6 = ?', '1', '−5 → 0 → [?]', 'Начни слева от нуля. Сколько из шести шагов останется после нуля?',
+      {'-1':'После нуля продолжай вправо.', '-11':'Прибавляешь положительное число. Выбери направление вправо.'}, 'Пять шагов до нуля, ещё один вправо. Ответ 1.'],
+    rounding:['Округли 8,96 до десятых.', '9', '8,9[6]', 'Сравни цифру сотых с 5. Проверь, не получилась ли целая единица.',
+      {'8.9':'В сотых 6. Увеличь число десятых на одну.', '8.96':'Нужна только одна цифра после запятой.'}, 'Нужно увеличить 9 десятых на одну десятую. Десять десятых составляют единицу, получаем 9,0.'],
+    units:['2,75 часа — сколько минут?', '165', '2 ч + [0,75 ч]', 'Целые часы переведи в минуты. Затем найди три четверти часа.',
+      {195:'75 сотых часа и 75 минут имеют разную длительность. Возьми три четверти от 60.',45:'Добавь минуты из двух целых часов.'}, '2 · 60 = 120. Три четверти часа дают 60 : 4 · 3 = 45 минут. Вместе 165 минут.'],
+    area:['3 м² — сколько см²?', '30000', '3 · [100 · 100]', 'Найди площадь одного квадрата со стороной 100 см и утрой.',
+      {300:'Учитывай и длину ряда, и число рядов.',10000:'Это площадь одного квадрата. Их три.'}, '3 · 100 · 100 = 30 000 см².'],
+    percent:['10% от 260 = ?', '26', '100% → 260,   [10%] → ?', 'Раздели целое на равные части по десять процентов.',
+      {'2.6':'Получен один процент. Нужно десять таких частей.',234:'Это остаток. Найди саму десятую часть.'}, 'В ста процентах десять частей по 10%. Одна часть равна 260 : 10 = 26.'],
+    equations:['x + 7 = 18. Чему равен x?', '11', 'x + 7 [− 7] = 18 [− 7]', 'Что нужно сделать с обеими частями, чтобы слева остался x?',
+      {25:'Подставь это значение вместо x. Как отменить прибавление 7?'}, 'Вычтем по 7 из обеих частей. x = 18 − 7 = 11. Проверка даёт 11 + 7 = 18.'],
+    geometry:['Где вершина угла ∠CAB?', 'A', 'Лучи AC и AB', 'Найди общее начало двух лучей.',
+      {C:'Точка C лежит на первом луче. Где он начинается?',B:'Найди, откуда проведены оба луча.'}, 'Лучи AC и AB выходят из A. Это средняя буква в записи ∠CAB.']
+  };
+  const methods = {
+    order:['Начать со скобок','Сначала вычесть','Скобки задают множитель. До вычитания нужно получить произведение.'],
+    division:['Разбить делимое на удобные слагаемые','Разделить только сотни','Нужно учесть всё делимое. Подбери две части, которые делятся без остатка.'],
+    decimals:['Совместить запятые','Совместить последние цифры','Сотые складывают с сотыми. Справа к десятым можно дописать ноль.'],
+    fractions:['Найти долю по знаменателю','Разделить на числитель','Знаменатель показывает, на сколько равных частей разделить целое.'],
+    denominator:['Привести к общему знаменателю','Сложить знаменатели','Складывать можно доли одинакового размера. Сначала вырази обе дроби в таких долях.'],
+    negative:['От отрицательного числа идти вправо','Идти влево из-за первого минуса','Первое число задаёт старт. Направление задаёт прибавляемое число.'],
+    rounding:['Посмотреть на сотые','Сразу отбросить сотые','При округлении до десятых именно сотые показывают, нужно ли увеличить последнюю оставленную цифру.'],
+    units:['Умножить число часов на 60','Заменить запятую на двоеточие','В часе 60 минут. Дробная часть часа выражена в долях от 60.'],
+    area:['Перевести обе стороны квадрата','Умножить площадь на 100','Число клеток в ряду и число рядов зависят от единиц длины.'],
+    percent:['Найти часть от целого','Вычесть часть из целого','Требуется величина самой части. Уменьшать исходное число не нужно.'],
+    equations:['Выполнить обратное действие с обеих сторон','Изменить только левую часть','Равенство сохранится, если выполнить одно и то же действие с обеих сторон.'],
+    geometry:['Найти общее начало лучей','Выбрать последнюю букву','Вершина принадлежит обоим лучам. Проследи каждый из них до начала.']
+  };
+  for (const [key, task] of Object.entries(extra)) lessons[key].push(task);
+
   function math(el, text) {
     el.replaceChildren();
     for (const item of text.split(/(\[[^\]]+\]|\d+\/\d+)/g)) {
@@ -206,7 +250,118 @@
       training.textContent = 'В тренажёр по теме →';
       training.setAttribute('aria-label', 'В тренажёр по теме «' + card.querySelector('h3').firstChild.textContent + '»');
     }
-    let index = 0, helped = false;
+const choose = button('Выбрать способ','qp-help');
+    const ways = make('div','qp-aid');
+    ways.id = 'qp-ways-' + key;
+    choose.setAttribute('aria-controls',ways.id);
+    const why = make('p','');
+    why.setAttribute('role','status');
+    const [right,wrong,reason] = methods[key];
+    const warning = make('p','qp-note');
+    warning.setAttribute('role','status');
+    form.append(choose,ways,warning);
+    const original = details.querySelector('p').textContent;
+    const slot = 'mathexam.oge.quick.v1.' + key;
+    let index = 0, helped = false, familiar = false, mask = 0;
+    let choice = -1, revealed = false, missed = false;
+    let raw = null, local = false, conflict = false, failed = false;
+    function warn() {
+      local = true;
+      warning.textContent = 'Сейчас черновик доступен только на этой странице.';
+    }
+    function checkStorage() {
+      if (conflict) return false;
+      if (local) return true;
+      try {
+        if (localStorage.getItem(slot) === raw) return true;
+        conflict = true;
+        const reopen = button('Открыть сохранённое задание','qp-help');
+        warning.replaceChildren('Задание изменилось в другой вкладке. ',reopen);
+        reopen.onclick = () => {
+          conflict = false;
+          warning.textContent = '';
+          restore();
+          (row.hidden ? next : input).focus();
+        };
+        return false;
+      } catch { warn(); return true; }
+    }
+    function save() {
+      if (!checkStorage() || local) return;
+      mask |= 1 << index;
+      // Do not store arbitrary text pasted into a numeric/letter field.
+      const draft = input.value.slice(0,32);
+      const safe = (letters ? /^[a-cавс\s]*$/iu : /^[-−+0-9.,/\s]*$/u).test(draft);
+      const data = {v:1,index,mask,helped,familiar,choice,revealed,missed,done:row.hidden,
+        draft:safe ? draft : '',failed:safe && failed,aid:!aid.hidden,ways:!ways.hidden,solution:details.open};
+      try {
+        const value = JSON.stringify(data);
+        localStorage.setItem(slot,value);
+        raw = value;
+      } catch { warn(); }
+    }
+    function restore() {
+      let state;
+      try {
+        raw = localStorage.getItem(slot);
+        if (raw !== null) {
+          const s = JSON.parse(raw);
+          if (s?.v!==1 || ![0,1,2].includes(s.index) || !Number.isInteger(s.mask) || s.mask<1 || s.mask>7 ||
+              ![-1,0,1].includes(s.choice) || typeof s.draft!=='string' || s.draft.length>32 ||
+              !['done','helped','familiar','failed','aid','ways','solution','revealed','missed'].every(k=>typeof s[k]==='boolean')) throw Error();
+          state = s;
+        }
+      } catch { warn(); }
+      mask = state?.mask || 0;
+      // Once the core pair is complete, another visit starts a familiar pair.
+      const active = state && (!state.done || state.index===0);
+      index = active ? state.index : 0;
+      show();
+      if (!active) return;
+      familiar = state.familiar;
+      revealed = state.revealed || state.solution;
+      missed = state.missed;
+      choice = state.choice;
+      if (choice!==-1) explain(choice);
+      helped = state.helped || state.aid || state.ways || revealed || missed || choice!==-1;
+      input.value = state.draft;
+      if (state.done && state.draft && matcher(state.draft,letters)?.(tasks[index][1])) {
+        success(false);
+        return;
+      }
+      if (state.failed) diagnose();
+      if (state.aid) help(true);
+      if (state.ways) showMethods(true);
+      if (state.solution) details.open = true;
+    }
+    function showMethods(open) {
+      ways.hidden = !open;
+      choose.setAttribute('aria-expanded',String(open));
+      choose.textContent = open ? 'Скрыть способы' : 'Выбрать способ';
+      if (open) {
+        helped = true;
+        details.open = false;
+        help(false);
+      }
+    }
+    function explain(i) {
+      choice = i;
+      why.textContent = i ? reason : 'Подходит. ' + tasks[index][3];
+    }
+    function renderMethods() {
+      why.textContent = '';
+      const options = [right,wrong].map((label,i)=>{
+        const option = button(label,'qp-method');
+        option.onclick = () => {
+          explain(i);
+          save();
+        };
+        return option;
+      });
+      if (Math.random()<0.5) options.reverse();
+      ways.replaceChildren(...options,why);
+      showMethods(false);
+    }
     function help(open) {
       aid.hidden = !open;
       ask.setAttribute('aria-expanded',String(open));
@@ -223,9 +378,10 @@
       math(stem,question);
       aid.replaceChildren(formula);
       if (key === 'geometry') {
-        const [top, vertex, end] = index ? 'BCA' : 'ABC';
+        const [top, vertex, end] = ['ABC','BCA','CAB'][index];
         const drawing = make('div','qp-angle');
-        drawing.setAttribute('aria-hidden','true');
+        drawing.setAttribute('role','img');
+        drawing.setAttribute('aria-label','Угол между лучами ' + vertex + top + ' и ' + vertex + end);
         drawing.innerHTML = '<svg viewBox="0 0 210 100" width="210" height="100">'+
           '<path d="M141 8 L32 78 H200" stroke="#1b496b" stroke-width="3" fill="none"/>'+
           '<path d="M56 62 A29 29 0 0 1 61 78" fill="none" stroke="#ae5917" stroke-width="3"/>'+
@@ -237,8 +393,8 @@
       if (key === 'negative') {
         const line = make('div','qp-line');
         line.setAttribute('aria-hidden','true');
-        const start = index ? -6 : -3;
-        for (let n = start; n <= (index ? 3 : 6); n++) {
+        const start = [-3,-6,-5][index];
+        for (let n = start; n <= start + 9; n++) {
           const tick = make('span', n === start ? 'qp-origin' : '', String(n).replace('-', '−'));
           line.append(tick);
         }
@@ -246,7 +402,7 @@
       }
       if (['percent','fractions','denominator'].includes(key)) {
         const [cells,filled,second] = {
-          percent:[[5,1,0],[4,1,0]], fractions:[[4,3,0],[5,2,0]], denominator:[[6,3,2],[4,2,1]]
+          percent:[[5,1,0],[4,1,0],[10,1,0]], fractions:[[4,3,0],[5,2,0],[5,3,0]], denominator:[[6,3,2],[4,2,1],[6,2,1]]
         }[key][index];
         const strip = make('span','qp-strip');
         strip.setAttribute('aria-hidden','true');
@@ -255,9 +411,12 @@
       }
       aid.append(make('p','',hint));
       details.open = false;
-      if (solution) math(details.querySelector('p'),solution);
-      else math(details.querySelector('p'), details.querySelector('p').textContent);
-      phase.textContent = (index + 1) + ' из 2';
+      math(details.querySelector('p'),solution || original);
+      phase.textContent = index===2 ? 'Закрепление' : (index + 1) + ' из 2';
+      familiar = !!(mask & (1 << index));
+      choice = -1;
+      missed = revealed = failed = choose.hidden = false;
+      renderMethods();
       row.hidden = false;
       input.value = '';
       input.removeAttribute('aria-invalid');
@@ -268,53 +427,84 @@
       feedback.textContent = '';
       feedback.classList.remove('qp-right');
     }
-    ask.onclick = () => help(aid.hidden);
+choose.onclick = () => { showMethods(ways.hidden); save(); };
+    ask.onclick = () => {
+      showMethods(false);
+      help(aid.hidden);
+      save();
+    };
     next.onclick = () => {
-      index = 1;
+      if (!checkStorage() || !row.hidden || index===2) return;
+      index++;
       show();
+      save();
       input.focus();
     };
+    function opened() {
+      if (row.hidden) return;
+      revealed = helped = true;
+      help(false);
+      showMethods(false);
+      save();
+    }
+    // A summary click can be followed by a submit before the toggle event.
+    details.querySelector('summary').addEventListener('click',()=>{
+      if (!details.open) opened();
+    });
     details.addEventListener('toggle', () => {
-      if (details.open) {
-        helped = true;
-        help(false);
-      }
+      if (details.open) opened();
+      else if (!row.hidden && helped) save();
     });
     input.oninput = () => {
       input.removeAttribute('aria-invalid');
       feedback.textContent = '';
+      failed = false;
+      save();
     };
-    form.onsubmit = e => {
-      e.preventDefault();
-      if (row.hidden) return;
-      const [,answer,,hint,mistakes] = tasks[index];
-      const match = input.value.length <= 32 && matcher(input.value,letters);
-      if (match && match(answer)) {
-        const correct = index && !helped ? 'Верно без подсказки!' : 'Верно!';
-        feedback.textContent = correct + ' Ответ ' + input.value.trim() + (index ? '. Оба примера решены.' : '.');
-        feedback.classList.add('qp-right');
-        help(false);
-        ask.hidden = row.hidden = true;
-        next.hidden = !!index;
-        if (index) {
-          phase.textContent = 'Готово';
-          feedback.tabIndex = -1;
-          feedback.focus({preventScroll:true});
-        } else next.focus({preventScroll:true});
-        return;
+    function success(focus) {
+      const prefix = familiar ? 'Знакомый пример. ' : '';
+      const correct = revealed ? 'Верно после просмотра решения.' :
+        missed ? 'Верно после исправления.' : helped ? 'Верно с помощью.' : 'Верно без подсказки!';
+      feedback.textContent = prefix + correct + ' Ответ ' + input.value.trim() + (index===1 ? '. Оба примера решены.' : '.');
+      feedback.classList.add('qp-right');
+      failed = false;
+      help(false);
+      showMethods(false);
+      choose.hidden = ask.hidden = row.hidden = true;
+      next.hidden = index===2;
+      next.textContent = index ? 'Закрепить на новых данных' : 'Ещё пример';
+      if (index) phase.textContent = 'Готово';
+      if (focus) {
+        feedback.tabIndex = -1;
+        (next.hidden ? feedback : next).focus({preventScroll:true});
       }
+    }
+    function diagnose() {
+      const [,,,hint,mistakes] = tasks[index];
+      const match = input.value.length<=32 && matcher(input.value,letters);
+      failed = true;
       input.setAttribute('aria-invalid','true');
       if (match) {
-        const wrong = Object.keys(mistakes).find(match);
-        helped = true;
-        feedback.textContent = wrong ? mistakes[wrong] : 'Проверь ещё раз. ' + hint;
-        if (!wrong) help(false);
+        const error = Object.keys(mistakes).find(match);
+        missed = helped = true;
+        feedback.textContent = error ? mistakes[error] : 'Проверь ещё раз. ' + hint;
       } else feedback.textContent = letters ? 'Введи одну букву A, B или C.' :
         key === 'denominator' ? 'Запиши дробь через / с ненулевым знаменателем.' : 'Введи число без единиц измерения.';
-      input.focus({preventScroll:true});
-      input.select();
+    }
+    form.onsubmit = e => {
+      e.preventDefault();
+      if (row.hidden || !checkStorage()) return;
+      if (details.open) revealed = helped = true;
+      const match = input.value.length<=32 && matcher(input.value,letters);
+      if (match && match(tasks[index][1])) success(true);
+      else {
+        diagnose();
+        input.focus({preventScroll:true});
+        input.select();
+      }
+      save();
     };
-    show();
+    restore();
   }
 
   topicChoice();
