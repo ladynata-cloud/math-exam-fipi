@@ -128,6 +128,16 @@ async function run(browser) {
   await page.locator('#submit-answer').press('Enter');
   await page.locator('#feedback [data-rehearse]').press('Enter');
   await d.waitFor();
+  // The direct retry now targets the cosine in the active condition. Retain
+  // the original tangent scenario as well, including all its saved states.
+  const cosine = require('../ege-profil/rehearsal/triangle-transfer.js').gCos(0);
+  const toTangent = async () => {
+    await d.getByText(cosine.prompt,{exact:true}).waitFor();
+    assert.equal(await d.locator('select').inputValue(),'gCos');
+    await d.locator('select').selectOption('1');
+    await d.getByText(bank[1](0).prompt,{exact:true}).waitFor();
+  };
+  await toTangent();
   await submit('1/0');
   assert.equal((await state(1)).mistake,false);
   await submit('999');
@@ -142,12 +152,14 @@ async function run(browser) {
   const saved = await page.evaluate(()=>JSON.parse(localStorage['mathexam.profileStart2027.v1']).sessions['geo-right:independent']);
   assert(saved.assisted && !saved.done);
   await a.press('Enter');
+  await toTangent();
   assert.equal(await input.inputValue(),'989');
   await input.fill('17');
   await d.getByText('Подсказка',{exact:true}).press('Enter');
   assert.equal(await d.locator('.hint').textContent(),q.steps[0][1]);
   await page.reload();
   await a.press('Enter');
+  await toTangent();
   assert.equal(await input.inputValue(),'17');
   await d.getByText('Показать решение',{exact:true}).press('Enter');
   assert.equal((await state(1)).result,'shown');

@@ -105,6 +105,9 @@ async function review(browser){
     const zoom=p.locator('#week-sections-4 .week-zoom');
     const dialog=p.locator('.week-picture[open]');
     async function enlarge(){
+      // The fragment changes before hashchange opens the target week. An
+      // immediate press on a still hidden button can deliver Enter to body.
+      await atTarget('#week-sections-4','#week-sections-4[open]>summary');
       await zoom.press('Enter');
       await dialog.waitFor();
     }

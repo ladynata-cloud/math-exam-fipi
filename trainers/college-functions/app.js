@@ -49,6 +49,79 @@
   function input(name,label,helper='',placeholder=''){const a=attempt();return '<label class="answer-field">'+label+'<input data-answer="'+name+'" id="answer-'+name+'" type="text" maxlength="200" autocomplete="off" spellcheck="false" value="'+esc(String(a.drafts[name]||'').slice(0,200))+'" placeholder="'+esc(placeholder)+'">'+(helper?'<small>'+helper+'</small>':'')+'</label>';}
   function symbols(){return '<div class="symbol-pad" aria-label="Символы для ответа">'+['ℝ','∅','−','∞','∪','[',']','(',')',';','{','}'].map(s=>'<button type="button" data-symbol="'+s+'" aria-label="Вставить '+s+'">'+s+'</button>').join('')+'</div>';}
   function feedback(message,ok=false){feedbackCode=ok?(attempt().stage===2&&attempt().marked.length?'point-correct':'step-correct'):(attempt().stage===2?'point-wrong':'check-wrong');$('feedback').innerHTML='<div class="status '+(ok?'good':'bad')+'">'+esc(message)+'</div>';}
+  // Coach only the private learning attempt. Never infer a submission from a draft.
+  function domainPractice(){
+    return !BOARD && mode==='learn' && attempt().stage===0 && ['sqrt','log'].includes(task.family);
+  }
+  function domainPlan(){
+    const {b,c}=task.model.params;
+    const inner=b<0 ? c+' − x' : (b===1?'':b)+'x'+(c>0?' + '+c:c<0?' − '+Math.abs(c):'');
+    const root=task.family==='sqrt';
+    const target=root?'подкоренное выражение':'аргумент логарифма';
+    const compare=root?'Может ли под корнем стоять ноль?':'Существует ли логарифм нуля?';
+    const action='Приравняйте '+inner+' к нулю. Проверьте числа слева и справа от найденной границы. '+compare;
+    return {inner,target,compare,action};
+  }
+  function domainFeedback(value){
+    const parsed=E.parseSet(value);
+    if(!parsed)return 'Проверьте запись промежутка. Разделите границы точкой с запятой, у бесконечности ставьте круглую скобку.';
+    const {inner,target,compare,action}=domainPlan();
+    const right=task.domain.intervals[0], given=parsed.intervals[0];
+    if(parsed.intervals.length===1 && !parsed.points.length){
+      if(given.lo===right.lo && given.hi===right.hi)
+        return 'Граница и направление верны. Подставьте граничное число в '+inner+'. '+compare+' От этого зависит скобка.';
+      if(given.lo===right.hi || given.hi===right.lo)
+        return 'Проверьте сторону от границы. Возьмите число внутри записанного луча и подставьте его в '+inner+'. Допустим ли полученный знак?';
+    }
+    return 'Проверьте '+target+' '+inner+'. '+action;
+  }
+  function unusedDomain(){
+    return D.tasks.find(t=>t.family===task.family && t.id!==task.id && !store.seen[t.id] &&
+      !store.attempts['learn:'+t.id] && !store.attempts['test:'+t.id] &&
+      !store.results['learn:'+t.id] && !store.results['test:'+t.id] && !E.sameSet(t.domain,task.domain));
+  }
+  function renderDomainPractice(){
+    if(!domainPractice())return;
+    const a=attempt();
+    if(!a.errors)return;
+    if(a.domainChecked===true && a.drafts.domain)feedback(domainFeedback(a.drafts.domain));
+    const {target,inner,action}=domainPlan();
+    const choices=[['inside','Проверить '+target+' '+inner],['outside','Проверить знак всей функции y']];
+    if(Number(task.id.slice(1))%2)choices.reverse();
+    const selected=choices.some(([key])=>a.domainChoice===key);
+    const panel=document.createElement('section');
+    panel.id='domain-practice';
+    panel.innerHTML='<details'+(selected?' open':'')+'><summary>Выбрать способ</summary>'+
+      '<p>Что ограничивает допустимые x?</p><div class="step-actions">'+
+      choices.map(([key,label])=>'<button type="button" class="secondary" data-domain-choice="'+key+'" aria-pressed="'+(a.domainChoice===key)+'">'+esc(label)+'</button>').join('')+
+      '</div><p role="status" id="domain-reason"></p></details>'+
+      (unusedDomain()?'<button type="button" class="secondary" id="domain-other">Другая функция с новой областью определения</button><p>К этому черновику можно вернуться через список заданий.</p>':
+        '<p>Новых примеров с другой областью определения в этом разделе не осталось. Можно исправить ответ здесь.</p>');
+    $('step-actions').after(panel);
+    function explain(){
+      $('domain-reason').textContent=(a.domainChoice==='inside'?'Подходит. ':'Знак y относится к значениям функции. Здесь нужны допустимые x. ')+action;
+    }
+    if(selected)explain();
+    for(const button of panel.querySelectorAll('[data-domain-choice]')){
+      button.onclick=()=>{
+        a.domainChoice=button.dataset.domainChoice;
+        a.helpUsed=true;
+        $('assistance').textContent='С подсказкой';
+        for(const item of panel.querySelectorAll('[data-domain-choice]'))item.setAttribute('aria-pressed',String(item===button));
+        explain();
+        save();
+      };
+    }
+    const other=$('domain-other');
+    if(other)other.onclick=()=>{
+      const nextTask=unusedDomain();
+      if(nextTask){
+        selectTask(nextTask.id,'learn');
+        $('answer-domain').focus();
+      }
+    };
+  }
+
   function failureMessage(){const a=attempt(),v=a.drafts;
     if(a.stage===0)return 'Проверьте допустимые x и скобку на границе. Если записываете промежуток, разделите его концы точкой с запятой.';
     if(a.stage===1)return 'Проверьте выделенные значения y. Правильные вычисления сохранены.';
@@ -88,6 +161,10 @@
   function render(){const a=attempt();renderFamilies();$('task-id').textContent=task.id;$('formula').innerHTML=task.formulaHtml;$('step-counter').textContent=a.stage<8?'Шаг '+(a.stage+1)+' из 8':'Задача завершена';$('step-progress').style.width=(a.stage/8*100)+'%';$('assistance').textContent=a.helpUsed?'С подсказкой':a.errors?'Были исправления':'';
     $('feedback').innerHTML='';$('history').innerHTML=a.accepted.map((answer,i)=>'<div class="done-step"><b>✓ '+(i+1)+'. '+titles[i]+'</b><span>'+rich(answer)+'</span></div>').join('');
     renderGraph();renderStep();renderHelp();renderProgress();renderFeedback();
+    if(!BOARD){
+      $('domain-practice')?.remove();
+      renderDomainPractice();
+    }
     if(BOARD) renderRateBoard();
   }
   function renderStep(){const a=attempt(), s=a.stage;let body='';
@@ -120,7 +197,16 @@
   }
   function check(){const a=attempt(), v=a.drafts;
     if(!requireAnswers($('current-step')))return;
-    if(a.stage===0){if(E.sameSet(v.domain,task.domain))success('D(f) = '+setText(task.domain));else wrong('Проверьте допустимые x и скобку на границе. Если записываете промежуток, разделите его концы точкой с запятой.');}
+    if(a.stage===0){
+      if(E.sameSet(v.domain,task.domain)){
+        if(domainPractice()){delete a.domainChecked;delete a.domainChoice;}
+        success('D(f) = '+setText(task.domain));
+      }else if(domainPractice()){
+        a.domainChecked=true;
+        wrong(domainFeedback(v.domain));
+        $('domain-practice')?.remove();
+        renderDomainPractice();
+      }else wrong('Проверьте допустимые x и скобку на границе. Если записываете промежуток, разделите его концы точкой с запятой.');}
     else if(a.stage===1){let all=true;task.points.forEach((p,i)=>{const num=E.parseNumber(v['y'+i]);const ok=num!==null&&E.near(num,p.y);all=all&&ok;const el=document.querySelector('[data-answer="y'+i+'"]');el.classList.toggle('valid',ok);el.classList.toggle('invalid',!ok);$('row-status-'+i).textContent=ok?'✓ Верно':'Проверьте y';});if(all)success(task.points.map(pointLabel).join('; '));else wrong('Проверьте выделенные значения y. Правильные вычисления сохранены.');}
     else if(a.stage===3){if(E.sameSet(v.range,task.range))success('E(f) = '+setText(task.range));else wrong('Проверьте именно значения y. Достигается ли каждая граница? Нет ли пропущенных высот при скачке?');}
     else if(a.stage===4){if(E.sameZeros(v.zeros,task.zeros))success('Нули: '+(task.zeros.length?task.zeros.map(E.formatNumber).join('; '):'нет'));else wrong('Запишите значения x, где график пересекает Ox. Для кусочной функции каждый найденный x должен подходить условию своей строки.');}
@@ -146,7 +232,8 @@
     if(diag.index>=qs.length){const right=diag.answers.filter(x=>x.correct).length;const bad=diag.answers.filter(x=>!x.correct);const recommendation=bad.map(x=>x.family).find(x=>familyIds.includes(x))||familyIds[0];if(!BOARD){store.diagnostic={correct:right,date:Date.now()};save();renderProgress();}$('diagnostic-body').innerHTML='<div class="score">'+right+' / '+qs.length+'</div><h3>'+ (right===qs.length?'Основные правила знакомы':'Начнём с небольших шагов')+'</h3><p>'+esc(right===qs.length?'Попробуйте новую задачу в самостоятельном режиме.':'Рекомендуемый раздел: '+familyTitle(recommendation)+'. Откройте первую задачу в режиме «Учимся».')+'</p><ul class="summary-list">'+bad.map(x=>'<li><b>'+esc(x.id)+'</b>'+rich(x.explanation)+'</li>').join('')+'</ul><button id="start-recommended" data-family="'+esc(recommendation)+'">Перейти к практике</button><button id="restart-diagnostic" class="secondary">Пройти ещё раз</button>';return;}
     const q=qs[diag.index];$('diagnostic-body').innerHTML='<p class="diagnostic-count">Вопрос '+(diag.index+1)+' из '+qs.length+'</p><div class="diag-question">'+q.questionHtml+'</div><div class="diagnostic-options">'+q.optionItems.map(o=>'<button data-diag="'+esc(o.id)+'">'+o.labelHtml+'</button>').join('')+'</div>';
   }
-  function draftChanged(event){const el=event.target;if(el.dataset.answer){let value=el.value.slice(0,200);if(BOARD)value=value.replace(/[<>\u0000-\u001f\u007f]/g,'');attempt().drafts[el.dataset.answer]=value;el.value=value;feedbackCode='none';$('feedback').textContent='';document.querySelectorAll('.row-status').forEach(x=>x.textContent='');document.querySelectorAll('.points-table input').forEach(x=>x.classList.remove('valid','invalid'));save();}}
+  function draftChanged(event){const el=event.target;if(el.dataset.answer){let value=el.value.slice(0,200);if(BOARD)value=value.replace(/[<>\u0000-\u001f\u007f]/g,'');if(el.dataset.answer==='domain'&&domainPractice())delete attempt().domainChecked;
+    attempt().drafts[el.dataset.answer]=value;el.value=value;feedbackCode='none';$('feedback').textContent='';document.querySelectorAll('.row-status').forEach(x=>x.textContent='');document.querySelectorAll('.points-table input').forEach(x=>x.classList.remove('valid','invalid'));save();}}
   document.addEventListener('input',draftChanged);
   document.addEventListener('change',draftChanged);
   document.addEventListener('focusin',event=>{if(event.target.dataset.answer)focusedInput=event.target;});

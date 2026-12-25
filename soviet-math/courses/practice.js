@@ -20,8 +20,34 @@
   const same = (x,y) => !!(x && y && x[0]*y[1]===x[1]*y[0]);
   const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
   function buildIndex(link) {
+    const entries=buildReferences(link);
+    if(link.dataset.part)for(const entry of entries)entry.headings.push('часть '+link.dataset.part);
+    return entries;
+  }
+  function buildReferences(link) {
+    // Each bridge card cites three editions. Match a combined query within
+    // one edition and one source block, even when two books share a page.
+    if(link.dataset.books){
+      return JSON.parse(link.dataset.books).flatMap(({name,title,source})=>{
+        const book=normalize(name);
+        const author=book.split(/[, ]/)[0];
+        return buildReferences({
+          dataset:{source},textContent:link.dataset.source+' '+title
+        }).map(entry=>{
+          entry.author=author;
+          entry.label=book+' '+entry.label;
+          entry.headings.push(...(book.match(/часть ii?\b/g)||[]));
+          return entry;
+        });
+      });
+    }
     const source=normalize(link.dataset.source);
     const title=normalize(link.textContent).replace(source,' ')+' '+normalize(link.dataset.topics||'');
+    // Keep a worked example from one section and a numbered problem from
+    // the next on their own pages (Larichev, §§ 28–29).
+    if(/ · с\. \d+ · § \d+ · /.test(source)){
+      return source.split(/\s*·\s*(?=§)/).map(ref=>indexReferences(ref,title+' '+ref));
+    }
     // Nikitin can refer to figures from different printed pages within
     // one lesson. Keep each drawing with its own paragraph and pages.
     if(source.startsWith('§') && source.includes('черт.')){
@@ -54,7 +80,7 @@
     const index={label,exercises:new Map(),pages:[],points:[],sections:[],figures:[],headings};
     // An exercise can have a subitem and its own printed page. The pages
     // of the accompanying theorem or figure do not identify the exercise.
-    const exercise=/№\s*(\d+(?:\.\d+)?)(?:\s*\(([а-яa-z])\))?(?:\s*(?:[,·]\s*с\.|на странице)\s*(\d+)(?:–(\d+))?)?/g;
+    const exercise=/№\s*(\d+(?:\.\d+)?)(?:\s*\(([а-яa-z]|\d+)\))?(?:\s*(?:[,·]\s*с\.|на странице)\s*(\d+)(?:–(\d+))?)?/g;
     for(const [,num,letter,start,end] of source.matchAll(exercise)){
       index.exercises.set(num,{letter,first:Number(start),last:Number(end||start)});
     }
@@ -72,13 +98,18 @@
   }
   function matchesText(volumes,q) {
     if(!q)return true;
-    q=q.replace(/(^|\s)(?:часть\s+|ч\.\s*)(ii?)\b,?/g,'$1часть $2 ').replace(/[,·.]+$/,'').trim();
+    q=q.replace(/(^|\s)(?:часть\s+|ч\.\s*)(ii?|[12])\b,?/g,(_,space,part)=>space+'часть '+(part==='1'?'i':part==='2'?'ii':part)+' ').replace(/[,·.]+$/,'').trim();
     return volumes.some(index=>matchesVolume(index,q));
   }
   function matchesVolume(index,q) {
     const within=(list,num)=>list.some(([a,b])=>num>=a && num<=b);
     // Match compound references exactly. In Makarychev a paragraph can
     // contain several points. Earlier courses use only one numbering system.
+    if(index.author){
+      const authors=q.match(/(?:^|\s)(?:ларичев|сканави)(?=[,\s]|$)/g)||[];
+      if(authors.some(a=>a.trim()!==index.author))return false;
+      q=q.replace(/(?:^|\s)(?:ларичев|сканави)(?=[,\s]|$),?/g,' ').trim();
+    }
     let exact=true;
     q=q.replace(/(?:^|\s)(группа [абв]|глава (?:\d+|[ivx]+)|часть ii?)(?=\s|[,·]|$)[,·]?/g,(_,ref)=>{
       if(!index.headings.includes(ref))exact=false;
@@ -91,7 +122,7 @@
       return ' ';
     }).trim().replace(/\s+/g,' ');
     if(!exact || !q)return exact;
-    const number=q.match(/^(?:№|номер)\s*(\d+(?:\.\d+)?)(?:\s*\(([а-яa-z])\))?(?:\s*[,·]?\s*(?:с(?:тр)?\.?|(?:на )?страниц[ае])\s*(\d+)(?:\s*[–−-]\s*(\d+))?)?$/) || q.match(/^(\d+\.\d+)$/);
+    const number=q.match(/^(?:№|номер)\s*(\d+(?:\.\d+)?)(?:\s*\(([а-яa-z]|\d+)\))?(?:\s*[,·]?\s*(?:с(?:тр)?\.?|(?:на )?страниц[ае])\s*(\d+)(?:\s*[–−-]\s*(\d+))?)?$/) || q.match(/^(\d+\.\d+)$/);
     if(number){
       const task=index.exercises.get(number[1]);
       if(!task || (number[2] && task.letter!==number[2]))return false;
@@ -112,7 +143,8 @@
   const one = (selector,root=document) => root.querySelector(selector);
   const all = (selector,root=document) => Array.from(root.querySelectorAll(selector));
   const id = document.body.dataset.course;
-  const checkFullEntry=!id || id==='mistakes';
+  const companion=id==='mistakes'||id==='bridge';
+  const checkFullEntry=!id || companion || id==='larichev' || id==='larichev-ii' || id==='pogorelov-space';
   const prefix = 'mathExam.sovietBooks.v1.';
   const notice = one('#storage');
   const memory = new Map();
@@ -277,8 +309,8 @@
       }
       for(const row of all('.shelf'))row.hidden=!one('[data-book]:not([hidden])',row);
       summary.hidden=!subject && !level;
-      one('#shelf-count').textContent=count?'Книг в подборке · '+count:
-        'Для этого класса по выбранному предмету книг пока нет. Попробуй соседний класс.';
+      one('#shelf-count').textContent=count?'Курсов в подборке · '+count:
+        'Для этого класса по выбранному предмету курсов пока нет. Попробуй соседний класс.';
     }
     function refreshShelf(){
       selectSubject(tabs.find(tab=>tab.getAttribute('aria-pressed')==='true').dataset.show);
@@ -436,6 +468,7 @@
       const skip=one('.omit',card), feedback=one('.feedback',card);
       const tip=one('.tip',card), explain=one('.explain',card);
       const answer=rational(card.dataset.answer);
+      if(checkFullEntry)input.removeAttribute('maxlength');
       let review=false;
       function show(omitted){
         if(form.hidden)return;
@@ -457,6 +490,11 @@
       form.addEventListener('submit',event=>{
         event.preventDefault();
         if(form.hidden)return;
+        if(checkFullEntry && input.value.length>answerLimit){
+          feedback.textContent='В ответе больше '+answerLimit+' знаков. Сократи запись.';
+          input.focus();input.select();
+          return;
+        }
         const value=rational(input.value);
         if(same(value,answer)){show(false);return;}
         if(!value)feedback.textContent='Введи одно число, например −3, 1/2 или 0,5. В знаменателе нельзя ставить ноль.';
@@ -551,7 +589,7 @@
       one('.score',chapter).textContent='Решено '+done+' из 3 · Сразу без помощи '+solo;
     });
     const info=one('#progress');
-    info.textContent=(id==='mistakes'?'Завершено разборов ':'Пройдено уроков ')+count+' из '+(chapters.length-reviewCount)+
+    info.textContent=(id==='mistakes'?'Завершено разборов ':id==='bridge'?'Пройдено занятий ':'Пройдено уроков ')+count+' из '+(chapters.length-reviewCount)+
       (reviewCount?' · Проверочных '+reviews+' из '+reviewCount:'')+' · Сразу без помощи '+first+' из '+taskCount;
     info.hidden=false;
     const meter=one('progress');
@@ -564,10 +602,10 @@
       // Continue from the current part even if the pupil skipped the basics.
       const next=chapters.slice(previous).concat(chapters.slice(0,previous)).find(c=>!completed(c));
       start.href='#'+(next||chapters[0]).id;
-      start.textContent=next?'Продолжить →':id==='mistakes'?'Вернуться к началу →':'Перечитать курс →';
+      start.textContent=next?'Продолжить →':companion?'Вернуться к началу →':'Перечитать курс →';
     }else{
       start.href='#'+chapters[0].id;
-      start.textContent=id==='mistakes'?'Начать →':'Начать курс →';
+      start.textContent=companion?'Начать →':'Начать курс →';
     }
     const pending=all('.task.needs-repeat').length;
     repeatPanel.hidden=!pending;
@@ -751,7 +789,7 @@
       if(!canEdit())return;
       // Wait for the response and retry button to take their final positions.
       // On short screens keep the focused field available for corrections.
-      if(!id || id==='mistakes')queueMicrotask(()=>{
+      if(checkFullEntry)queueMicrotask(()=>{
         const nearest={block:'nearest',inline:'nearest'};
         result.scrollIntoView(nearest);
         if(document.activeElement===input)input.scrollIntoView(nearest);
@@ -812,7 +850,7 @@
     program.hidden=!!next;
     if(next){
       // Keep the last textbook on the shelf when a pupil opens the companion exercises.
-      if(id!=='mistakes')write('last',id);
+      if(!companion)write('last',id);
       write(id+'.last',next.id);
       document.title=one('h2',next).textContent+' · '+originalTitle;
     }else document.title=originalTitle;
@@ -858,7 +896,7 @@
     if(!event.key.startsWith(prefix))return;
     const box=storageKeys.get(event.key);
     if(box)cardState.get(box).sync(event);
-    if(box || (id==='mistakes' && event.key===prefix+id+'.last'))progress();
+    if(box || (companion && event.key===prefix+id+'.last'))progress();
     else refreshTrails();
   });
   watchFile(progress);

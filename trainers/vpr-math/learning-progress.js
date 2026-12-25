@@ -46,11 +46,19 @@ function merge(progress,incoming){
  }
  for(const [id,state] of entries(incoming.practice)){
   const old=progress.practice[id];
-  if(!old||state.at>old.at)progress.practice[id]=state;
-  if(old){
-   progress.practice[id].shown=old.shown||state.shown;
-   progress.practice[id].errors=Math.max(old.errors,state.errors);
+  if(!old){progress.practice[id]=state;continue;}
+  // A short check is terminal on success or reveal. A later keystroke in
+  // a stale tab must never turn it back into a draft. Keep the first finish
+  // and prefer a reveal if the two clocks tie.
+  const done=old.shown||old.correct,otherDone=state.shown||state.correct;
+  if(done||otherDone){
+   if(otherDone&&(!done||state.at<old.at||(state.at===old.at&&state.shown)))progress.practice[id]=state;
+   const winner=progress.practice[id],other=winner===state?old:state;
+   if(other.at<=winner.at)winner.errors=Math.max(winner.errors,other.errors);
+   continue;
   }
+  if(state.at>old.at)progress.practice[id]=state;
+  progress.practice[id].errors=Math.max(old.errors,state.errors);
  }
  if(incoming.motion&&(!progress.motion||incoming.motion.at>progress.motion.at))progress.motion=incoming.motion;
  return progress;
@@ -69,8 +77,19 @@ function exposed(store,id){
   Object.values(store.diagnostics).some(session=>session.ids.includes(id)));
 }
 
+// Direct links can bypass the short check. In these two pairs the same
+// final number can be copied after a completed walkthrough. A later clean
+// repeat can clear assisted, but cannot make the answer unfamiliar again.
+// Comparing numbers alone would also block unrelated skills.
+const sameAnswerPeer=new Map();
+for(const [a,b] of [['g7-percent-3','g7-percent-4'],['g8-percent-5','g8-percent-6']]){
+ sameAnswerPeer.set(a,b);
+ sameAnswerPeer.set(b,a);
+}
 function familiar(store,id){
- return exposed(store,id)||store.errorHistory[id]?.total||store.attempts['solo:'+id]?.mistakes.some(Boolean);
+ const peer=sameAnswerPeer.get(id);
+ return exposed(store,id)||store.errorHistory[id]?.total||store.attempts['solo:'+id]?.mistakes.some(Boolean)||
+  !!(peer&&store.achievements['learn:'+peer]);
 }
 
 function verify(store,id,at){
