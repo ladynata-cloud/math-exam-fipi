@@ -210,7 +210,7 @@
     gap: 26px;
     align-items: start;
   }
-  @media (max-width: 820px) { .studyLayout { grid-template-columns: 1fr; } }
+  @media (max-width: 820px) { .studyLayout { grid-template-columns: minmax(0, 1fr); } }
 
   .lawList {
     list-style: none;
@@ -622,6 +622,11 @@
 
   /* ---------- visual select small variants ---------- */
   .vennMini { width: 150px; height: 100px; }
+  @media (max-width: 520px) {
+    .lawNav { flex-wrap: wrap; }
+    .lawListTitle, .lawCard h2, .lawCardMeta { overflow-wrap: anywhere; }
+    .venn { max-width: 100%; height: auto; }
+  }
 </style>
 </head>
 <body>
