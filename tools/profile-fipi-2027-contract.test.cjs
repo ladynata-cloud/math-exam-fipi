@@ -371,14 +371,24 @@ test('H02 preserves H01 parsing, START persistence and the existing exam bank', 
   // suite checks the legacy page using fixed 2026 task and scoring fixtures.
   const files = {
     'ege-profil/start/checks.js': 'cf2db7ec857df82b6aa5a2097a827f96f2da6e2c0e9a56f79c8087664715f242',
-    'ege-profil/start/state.js': 'a92dad7ed9e973ae7f4852d8a4a8f2947a085ba87dd6a5b276ccd87a74ba75c2',
+    'ege-profil/start/state.js': 'dfa5eedcfbc8cb1316968cd3c16d6d6aa8ab7e791a3da038c6e1c5af3ae1619a',
     'ege-profil/exam/bank.js': '305b6bf3477df7c7c238f2b5885c177a144b2e7753d589c1357db8819fa377b8',
     'ege-profil/exam/variant.html': '5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d'
   };
-  // Pin all three generations byte for byte. The files loop below checks
+  // Pin all four generations byte for byte. The files loop below checks
   // the entire current file, including the new ordering and history logic.
   // Undo only those edits and verify the full previously reviewed file too.
-  const beforeTransfer = fs.readFileSync(path.join(root, 'ege-profil/start/state.js'), 'utf8')
+  const beforeHistory = fs.readFileSync(path.join(root, 'ege-profil/start/state.js'), 'utf8')
+    .replace(/const historyLessons = new Set\(\[[^]*?\]\);\n/, '')
+    .replace('historyLessons.has(id)?priorWork', 'targetLessons.has(id)?priorWork')
+    .replace('priorWork(id,includeIndependent=true)', 'priorWork(id)')
+    .replace("(mode!=='independent'||includeIndependent)&&", '')
+    .replace(/ \/\/ An old independent draft[^]*?(?= function start\(id,mode,)/, '')
+    .replace('{checkDraft(id,mode,old);return old;}', 'return old;')
+    .replace("  checkDraft(id,'independent',current);\n", '')
+    .replace('  checkDraft(id,mode,s);\n', '');
+  assert.equal(crypto.createHash('sha256').update(beforeHistory).digest('hex'), 'a92dad7ed9e973ae7f4852d8a4a8f2947a085ba87dd6a5b276ccd87a74ba75c2');
+  const beforeTransfer = beforeHistory
     .replace(/\/\/ The optional public practice dialog[^]*?(?=function create\(lessons,storage)/, '')
     .replace(/ if\(publicAttempts\)publicTask=[^]*?(?= function start\(id,mode,)/, '')
     .replace(/;\n const seen=publicAttempts&&mode[^]*?\n if\(!t\)t=pool.reduce/, ';let t=pool.find(t=>!data.seen[t.id]);if(!t)t=pool.reduce')
