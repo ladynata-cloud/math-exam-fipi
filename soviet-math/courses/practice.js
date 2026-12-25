@@ -149,7 +149,7 @@
   const all = (selector,root=document) => Array.from(root.querySelectorAll(selector));
   const id = document.body.dataset.course;
   const companion=id==='mistakes'||id==='bridge'||id==='cuts';
-  const checkFullEntry=!id || companion || id==='larichev' || id==='larichev-ii' || id==='pogorelov-space';
+  const checkFullEntry=!id || companion || id==='larichev' || id==='larichev-ii' || id==='pogorelov-space' || id==='berezanskaya';
   const prefix = 'mathExam.sovietBooks.v1.';
   const notice = one('#storage');
   const memory = new Map();
@@ -662,6 +662,12 @@
       return true;
     }
     const correct=rational(box.dataset.answer);
+    // A reduced answer is already in lowest terms in the course data.
+    // Equal values with a different denominator still need work on form.
+    function accepts(value,text){
+      return same(value,correct) && (!box.hasAttribute('data-reduced') ||
+        (value[1]===correct[1] && /^\+?\d+\s*\/\s*\d+$/.test(text.trim())));
+    }
     const again=document.createElement('button');
     again.className='redo text-button';
     again.type='button';
@@ -669,11 +675,16 @@
     const savedState=(fresh=false)=>{
       const record=read(key,fresh);
       if(!record || typeof record.draft!=='string' || record.draft.length>answerLimit ||
-        (record.done && !same(rational(record.draft),correct)))return {draft:''};
+        (record.done && !accepts(rational(record.draft),record.draft)))return {draft:''};
       return {...record};
     };
     let saved=savedState(), retry=null, editing=false;
     function mistake(value){
+      if(box.hasAttribute('data-reduced') && same(value,correct)){
+        result.textContent='Значение верное. Запиши несократимую дробь через косую черту. Если у числителя и знаменателя есть общий делитель больше единицы, раздели оба числа на него.';
+        solution.hidden=false;
+        return;
+      }
       const typical=same(value,rational(box.dataset.wrong));
       const source=typical?one('.specific',box):one('p',hint);
       result.replaceChildren(typical?'':'Пока не сходится. ',...source.cloneNode(true).childNodes);
@@ -831,7 +842,7 @@
       attempt.draft=input.value;
       attempt.checked=true;
       if(hint.open||solution.open)attempt.help=true;
-      if(same(value,correct)){
+      if(accepts(value,normalized)){
         let message='';
         if(retry){
           saved.pending=!!(retry.error||retry.help);

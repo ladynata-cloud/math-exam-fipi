@@ -8,9 +8,11 @@ ROOT = Path(__file__).resolve().parents[1]
 COURSES = ROOT / 'soviet-math/courses'
 ARCHIVE = ROOT / 'downloads/soviet-math/MathExam-offline.zip'
 SUBJECTS = ('arithmetic', 'algebra', 'geometry', 'skanavi', 'popova', 'makarychev', 'pogorelov',
-            'pchelko', 'nikitin', 'kolmogorov', 'larichev', 'larichev-ii', 'pogorelov-space')
+            'pchelko', 'nikitin', 'kolmogorov', 'larichev', 'larichev-ii', 'pogorelov-space', 'berezanskaya')
 PAGES = (*SUBJECTS, 'mistakes', 'bridge', 'cuts')
 DOWNLOADS = {
+    'MathExam-Berezanskaya.pdf': 'Березанская · Арифметика · Тетрадь · 24 с.',
+    'MathExam-Berezanskaya-solutions.pdf': 'Березанская · Арифметика · Подсказки и решения · 29 с.',
     'MathExam-Cuts.pdf': 'Сечения и расстояния · Задания · 12 с.',
     'MathExam-Cuts-solutions.pdf': 'Сечения и расстояния · Решения и разбор ошибок · 12 с.',
     'MathExam-Pogorelov-space.pdf': 'Погорелов · Стереометрия · Тетрадь · 24 с.',
@@ -47,7 +49,9 @@ README = """МАТЕМАТИКА ПО СОВЕТСКИМ УЧЕБНИКАМ
 MathExam  ·  https://mathexam.space/soviet-math/courses/
 
 Распакуйте весь архив в одну папку и откройте index.html в браузере.
-Доступны 324 урока, 54 проверочные работы, 1134 упражнения с автоматической проверкой, 54 вопроса для письменного рассуждения и 54 задачи для выбора стартовой темы.
+Доступны 342 урока, 57 проверочных работ, 1197 упражнений с автоматической проверкой, 57 вопросов для письменного рассуждения и 57 задач для выбора стартовой темы.
+
+В berezanskaya.html можно пройти курс арифметики по сборнику Е. С. Березанской 1935 года. В MathExam-Berezanskaya.pdf даны задания, в MathExam-Berezanskaya-solutions.pdf на тех же страницах напечатаны подсказки и решения. Разборы номеров из книги находятся в конце второго файла на с. 24–29. Переход из PDF к уроку на сайте требует подключения к интернету.
 
 Откройте pogorelov-space.html, чтобы перейти от планиметрии к стереометрии по книге А. В. Погорелова 1982 года. В MathExam-Pogorelov-space.pdf собраны примеры, задания и план для отметок. В MathExam-Pogorelov-space-solutions.pdf на тех же страницах находятся подсказки и решения. На с. 24–29 дополнительно разобраны номера книги. Ссылки из PDF на интерактивные уроки требуют интернета.
 
@@ -183,7 +187,7 @@ def main():
         for name, payload in files.items():
             if archive.read(name) != payload:
                 raise ValueError('Stale ' + name)
-    print('SOVIET_OFFLINE_OK · 17 HTML, 27 PDF, license and instructions')
+    print('SOVIET_OFFLINE_OK · 18 HTML, 29 PDF, license and instructions')
 
 
 if __name__ == '__main__':
