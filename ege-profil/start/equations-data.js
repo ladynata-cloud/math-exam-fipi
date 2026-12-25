@@ -116,6 +116,7 @@
     '<p>В 2³ основание — 2, показатель — 3. Это 2 · 2 · 2.</p>',
     [[2,4,3,5],[3,5,2,7],[5,2,3,6],[4,3,2,3],[2,6,-2,5],[3,-1,4,2]].map(([base,p,q,r],i)=>{
       const combined=p+q,exponent=combined-r,answer=base**exponent;
+      const note=answer===combined?` Показатель в числителе и значение всей дроби совпали. После деления показатель равен ${n(exponent)}. Вычисляем степень ${powerText(base,exponent)} = ${n(answer)}.`:'';
       return {id:'expr-powers-'+(i+1),prompt:`Найдите значение <b>(${base}<sup>${n(p)}</sup> · ${base}<sup>${n(q)}</sup>)/${base}<sup>${n(r)}</sup></b>.`,
         steps:[
           S(`В числителе степени перемножаются. Сложите показатели: ${n(p)} + (${n(q)}).`,combined,
@@ -123,8 +124,8 @@
           S(`Теперь делим на ${base}<sup>${n(r)}</sup>. Найдите показатель: ${n(combined)} − (${n(r)}).`,exponent,
             'При делении степеней с одинаковым ненулевым основанием показатели вычитаются.',`Всё выражение равно ${base}^(${n(exponent)}).`),
           S(`Вычислите ${base}<sup>${n(exponent)}</sup>.`,answer,
-            exponent===0?'Ненулевое число в нулевой степени равно 1.':exponent<0?`Это 1/${base}^${-exponent}. Ответ можно ввести дробью.`:'Возведите основание в найденную степень.',`Значение выражения: ${n(answer)}.`)
-        ],answer,explanation:`(${base}^(${n(p)}) · ${base}^(${n(q)}))/${base}^(${n(r)}) = ${base}^(${n(p)} + (${n(q)}) − (${n(r)})) = ${base}^(${n(exponent)}) = ${n(answer)}.`,
+            exponent===0?'Ненулевое число в нулевой степени равно 1.':exponent<0?`Это 1/${base}^${-exponent}. Ответ можно ввести дробью.`:'Возведите основание в найденную степень.',`Значение выражения: ${n(answer)}.${note}`)
+        ],answer,explanation:`(${base}^(${n(p)}) · ${base}^(${n(q)}))/${base}^(${n(r)}) = ${base}^(${n(p)} + (${n(q)}) − (${n(r)})) = ${base}^(${n(exponent)}) = ${n(answer)}.${note}`,
         meta:{kind:'power-expression',base,p,q,r},
         diagram:diagram(`(${powerText(base,p)} · ${powerText(base,q)}) / ${powerText(base,r)}`,null, [[`${powerText(base,combined)} / ${powerText(base,r)}`,null], [powerText(base,exponent),null], [n(answer),null]], ['Общее основание: '+base,'Показатели: '+[p,q,r].map(n).join('; ')]) };
     })));
@@ -175,6 +176,8 @@
     '<p>3⁴ = 81, поэтому log₃81 = 4. 5⁰ = 1, поэтому log₅1 = 0.</p>',
     [[2,5,3,'sum'],[3,4,2,'difference'],[5,3,2,'quotient'],[3,3,2,'sum'],[2,6,4,'difference'],[2,5,2,'quotient']].map(([base,p,q,operation],i)=>{
       const a=base**p,b=base**q,symbol=operation==='sum'?'+':operation==='difference'?'−':'/',answer=operation==='sum'?p+q:operation==='difference'?p-q:p/q;
+      const note=operation==='difference'&&answer===q
+        ? ` Первый логарифм вдвое больше второго, поэтому их разность равна второму логарифму.${answer===p/q?' Деление здесь дало бы то же число, но знак «−» требует вычитания.':''}` : '';
       return {id:'expr-logarithms-'+(i+1),prompt:`Найдите значение <b>log<sub>${base}</sub>${a} ${symbol} log<sub>${base}</sub>${b}</b>.`,
         steps:[
           S(`В какую степень нужно возвести ${base}, чтобы получить ${a}?`,p,
@@ -182,8 +185,8 @@
           S(`В какую степень нужно возвести ${base}, чтобы получить ${b}?`,q,
             'Точно так же найдите второй логарифм.',`${base}^${q} = ${b}, поэтому второй логарифм равен ${q}.`),
           S(`Вычислите ${p} ${symbol} ${q}.`,answer,
-            operation==='quotient'?'Разделите первое значение на второе. Второе значение не равно нулю.':'Теперь выполните действие, указанное между логарифмами.',`Значение выражения: ${n(answer)}.`)
-        ],answer,explanation:`${base}^${p} = ${a}, значит log${sub(base)}${a} = ${p}. ${base}^${q} = ${b}, значит log${sub(base)}${b} = ${q}. Поэтому ответ ${p} ${symbol} ${q} = ${n(answer)}. Основание ${base} > 0 и не равно 1; оба аргумента положительны.${operation==='quotient'?' Знаменатель равен '+q+' ≠ 0.':''}`,meta:{kind:'log-expression',base,a,b,operation},
+            operation==='quotient'?'Разделите первое значение на второе. Второе значение не равно нулю.':'Теперь выполните действие, указанное между логарифмами.',`Значение выражения: ${n(answer)}.${note}`)
+        ],answer,explanation:`${base}^${p} = ${a}, значит log${sub(base)}${a} = ${p}. ${base}^${q} = ${b}, значит log${sub(base)}${b} = ${q}. Поэтому ответ ${p} ${symbol} ${q} = ${n(answer)}.${note} Основание ${base} > 0 и не равно 1; оба аргумента положительны.${operation==='quotient'?' Знаменатель равен '+q+' ≠ 0.':''}`,meta:{kind:'log-expression',base,a,b,operation},
         diagram:diagram(`log${sub(base)}${a} ${symbol} log${sub(base)}${b}`,null, [[`${p} ${symbol} log${sub(base)}${b}`,null],[`${p} ${symbol} ${q}`,null],[n(answer),null]], ['Основание обоих логарифмов: '+base,'Аргументы: '+a+' и '+b]) };
     })));
   root.ProfileLessons = (root.ProfileLessons || []).concat(lessons);

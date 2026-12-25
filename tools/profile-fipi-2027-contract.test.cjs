@@ -233,6 +233,45 @@ function restorePlaneEdition(bank) {
   assert.equal(keys(), previousKeys);
 }
 
+// Restore only the 72 edited text fields in the 16 №7 problems. The earlier
+// wording is generated from the same untouched parameters and step answers.
+function restoreAlgebraWording(lessons) {
+  const tasks = new Map(lessons.flatMap(l => l.tasks).map(t => [t.id, t]));
+  let edits = 0;
+  function restore(record, field, previous) {
+    assert.equal(typeof record[field], 'string');
+    assert.notEqual(record[field], previous);
+    record[field] = previous;
+    edits++;
+  }
+  for (let i = 1; i <= 6; i++) {
+    const angle = tasks.get(`trig-angle-${i}`);
+    restore(angle.steps[2], 'retry', `Не берите угол из предыдущего шага: там мы нашли только луч. Для ответа нужно ${angle.meta.degrees}/180, без символа π.`);
+    const special = tasks.get(`trig-special-${i}`);
+    const {meta: {degrees, fn, scaleLabel}, steps, answer} = special;
+    const positive = steps[2].answer === 1;
+    const magnitude = scaleLabel === '2' ? '1/2' : `${scaleLabel}/2`;
+    restore(steps[1], 'hint', 'Во II четверти вычтите угол из 180°; в III — вычтите 180° из угла; в IV — угол из 360°.');
+    restore(steps[2], 'prompt', `Какой знак имеет ${fn} этого угла? Введите 1 или −1.`);
+    restore(steps[2], 'hint', 'Синус — y, косинус — x. Посмотрите, по какую сторону нужной оси находится точка.');
+    restore(steps[2], 'why', 'Сначала выбираем знак и только после этого умножаем точное значение.');
+    restore(steps[2], 'retry', 'Синус положителен сверху, косинус — справа. Отрицательный угол сам по себе не означает отрицательное значение любой функции.');
+    restore(steps[3], 'hint', 'Откройте таблицу в теории: найдите строку с острым углом и столбец нужной функции. Корень можно ввести как √2/2 или sqrt(2)/2.');
+    restore(steps[3], 'why', 'Симметрия сохраняет этот модуль. Знак исходного угла добавим при умножении.');
+    restore(steps[4], 'why', 'В ответ идёт значение всего произведения, включая множитель перед функцией.');
+    restore(steps[4], 'retry', `Одного знака или табличного значения недостаточно. Умножьте ${positive ? '' : '−'}${magnitude} на ${scaleLabel}; знак сохраните.`);
+    restore(special, 'explanation', `Угол ${degrees}° задаёт тот же луч, что ${steps[0].answer}°. Опорный острый угол — ${steps[1].answer}°, знак ${fn} — ${positive ? 'плюс' : 'минус'}. Подставив табличное значение и сократив произведение корней, получаем ${answer}.`);
+  }
+  for (const id of ['algebra-cosine-1', 'algebra-cosine-4']) {
+    restore(tasks.get(id).steps[4], 'why', 'В исходном задании нужен сам косинус, поэтому учитываем и корень, и четверть.');
+  }
+  const powers = tasks.get('expr-powers-6'), logs = tasks.get('expr-logarithms-2');
+  for (const task of [powers, logs]) restore(task.steps[2], 'why', `Значение выражения: ${task.answer}.`);
+  restore(powers, 'explanation', '(3^(−1) · 3^(4))/3^(2) = 3^(−1 + (4) − (2)) = 3^(1) = 3.');
+  restore(logs, 'explanation', '3^4 = 81, значит log₃81 = 4. 3^2 = 9, значит log₃9 = 2. Поэтому ответ 4 − 2 = 2. Основание 3 > 0 и не равно 1; оба аргумента положительны.');
+  assert.equal(edits, 72);
+}
+
 // Preserve the exact pre-guidance banks from #1094. The new seals include all
 // fields and all extra conditions. Restore the earlier vectors before undoing literal copy changes.
 function beforeCourseGuidance() {
@@ -240,6 +279,29 @@ function beforeCourseGuidance() {
   // Check every field of the new edition before restoring the old wording and drawings.
   assert.equal(digest(banks[1]), '47fa4c49b516a4309e286fd01618fecfe0830d42b93bc4e9dbe02bd32117c500');
   restorePlaneEdition(banks[1]);
+  // Seal the combined №3 + №7 bank before rolling back either set of edits.
+  assert.equal(digest(banks[0]), 'fffbe07f64401575e6ec4f01ab98160620c2c80b83d65a12133bb151bc05bb5c');
+  restoreAlgebraWording(banks[0]);
+  // №3 only changes three short reminders, one retry hint, six explanations and three model
+  // captions. Seal every field, then put the earlier wording back for the
+  // existing bank digests. In particular no numbers or task IDs are remapped.
+  assert.equal(digest(banks[0]), 'd0c046c65b5d04d936655ab16029ea538342cf4f074b65b09ebbfe67c148da20');
+  const stereo = new Map(banks[0].filter(l => l.group === 'stereometry').map(l => [l.id, l]));
+  stereo.get('stereo-prism').tasks.find(t => t.id === 'stereo-prism-volume-new').explanation = 'V = (5 · 12 : 2) · 6 = 180.';
+  stereo.get('stereo-prism').tasks.find(t => t.id === 'stereo-prism-lateral').explanation = 'Три боковые грани: 5 · 3 + 12 · 3 + 13 · 3 = 90. Основания в боковую поверхность не входят.';
+  stereo.get('stereo-pyramid').tasks.find(t => t.id === 'stereo-pyramid-height').explanation = 'S основания = 8² = 64. h = 3 · 64 : 64 = 3.';
+  stereo.get('stereo-cone').tasks.find(t => t.id === 'stereo-cone-volume').explanation = 'V/π = 3² · 8 : 3 = 24.';
+  stereo.get('stereo-sphere').tasks.find(t => t.id === 'stereo-sphere-area').explanation = 'S/π = 4 · 3² = 36.';
+  stereo.get('stereo-sphere').tasks.find(t => t.id === 'stereo-sphere-volume').explanation = 'V/π = 4 · 3³ : 3 = 36.';
+  const diagonal = stereo.get('stereo-box').tasks.find(t => t.id === 'stereo-box-diagonal');
+  diagonal.steps[2].hint = '13 · 13 = 169.';
+  diagonal.diagram.note = 'Оранжевая диагональ проходит внутри тела.';
+  stereo.get('stereo-box').prereq.text = '<p>Площадь прямоугольника: длина × ширина. Квадрат числа: число × само себя. Если d² = 169, то положительная длина d = 13.</p>';
+  stereo.get('stereo-cube').prereq.text = '<p>3² = 3 · 3 = 9. 3³ = 3 · 3 · 3 = 27. У куба шесть равных квадратных граней.</p>';
+  stereo.get('stereo-cylinder').prereq.text = '<p>Если диаметр равен 10, радиус равен 10 : 2 = 5. Запись V/π означает объём, делённый на π.</p>';
+  const pyramids = stereo.get('stereo-pyramid').tasks;
+  pyramids.find(t => t.id === 'stereo-pyramid-volume').diagram.note = 'Оранжевая высота перпендикулярна основанию. Это не боковое ребро.';
+  pyramids.find(t => t.id === 'stereo-pyramid-prism').diagram.labels.area = 'Основание как у призмы';
   // Nine vector diagrams have a second edition. Verify the entire new bank
   // before replaying the exact first edition for the older curriculum seals.
   assert.equal(digest(banks[0]), 'dbe27bb56c86d68e0fbf2b6aaac0ab3161a0a593974098ecc6bd440084c0f2cf');
@@ -328,7 +390,10 @@ test('H02 preserves the approved base curriculum, all task IDs, answers and orde
   // cube-edge steps. Seal the reviewed copy and independently restore the H02
   // bank: IDs, numerical answers, task ordering and every other field stay exact.
   assert.equal(digest(original.start), '1a346b954dc06d67ccbf2b8bdf206d5aeb575f42dd4e1e1f94f3cc44971fd1b6');
-  const restoredModules = {};
+  // Use the already restored stereometry wording for this older inverse.
+  const restoredModules = {
+    'ege-profil/start/stereo-data.js': plain(original.start.filter(l => l.group === 'stereometry'))
+  };
   const inverse = require('./fixtures/profile-reviewed-ratio-copy.json');
   assert.equal(inverse.length, 20);
   for (const entry of inverse) {
