@@ -2,8 +2,8 @@
 'use strict';
 const byId=new Map();
 for(const [lesson,rows] of Object.entries(root.VPRPracticeData||{})){
- for(const [numbers,title,cue,prompt,answer,solution] of rows){
-  const entry={title,cue,prompt,answer,solution};
+ for(const [numbers,title,cue,prompt,answer,solution,method] of rows){
+  const entry={title,cue,prompt,answer,solution,method};
   for(const number of numbers)byId.set(lesson+'-'+number,entry);
  }
 }
@@ -128,6 +128,7 @@ function sanitize(id,s){
  const shown=s.errors>=2&&s.shown===true;
  const check=s.checked===true&&s.errors>0&&!shown&&judge(row.answer,s.value);
  return {at:s.at,value:s.value,errors:s.errors,shown,
+  ...(row.method&&s.errors>0&&['good','bad'].includes(s.strategy)?{strategy:s.strategy}:{}),
   ...(check?.valid&&!check.correct?{checked:true}:{}),
   ...(id===revisedRetry&&s.revision===2?{revision:2}:{}),
   correct:!shown&&s.correct===true&&!!judge(row.answer,s.value).correct};
@@ -213,15 +214,17 @@ const fractionAction={
 };
 function correction(row,previous,value,id,graphic){
  if(previous.kind!=='choice'&&root.VPRCore.judge(previous,value).correct){
-  return 'Такой ответ был в разобранной задаче. '+(fractionAction[id]||'Сравни оба условия и выпиши изменившиеся данные.');
+  return 'Такой ответ был в разобранной задаче. '+(fractionAction[id]||row.method?.step||'Сравни оба условия и выпиши изменившиеся данные.');
  }
  if(graphic)return graphicCorrection(id,graphic,row,value);
  const matched=guidedTasks.get(id)?.retryMistakes?.find(m=>judge(m.value,value).correct);
  if(matched)return matched.message;
+ const method=row.method;
+ if(method&&judge(method.wrong.split(';'),value).correct)return method.why+' '+method.step;
  if(Array.isArray(row.answer)){
   if(judge([...row.answer].reverse(),value).correct)return 'Проверь порядок чисел. Что в условии просят записать первым?';
   const index=value.split(';').findIndex((part,i)=>!judge(row.answer[i],part).correct);
-  return 'Проверь число на позиции '+(index+1)+'. Сверь его с вопросом и единицами измерения.';
+  return 'Проверь число на позиции '+(index+1)+'. '+(method?.step||'Сверь его с вопросом и единицами измерения.');
  }
  const expected=root.VPRCore.number(row.answer),actual=root.VPRCore.number(value);
  if(actual===-expected)return 'Проверь знак. Какое действие определяет, по какую сторону от нуля лежит результат?';
@@ -232,6 +235,7 @@ function correction(row,previous,value,id,graphic){
   return 'Попробуй записать точный ответ обыкновенной дробью без округления.';
  }
  if(fractionAction[id])return fractionAction[id];
+ if(method)return method.step;
  return 'Перечитай вопрос на карточке. Проверь, что подставил новые числа и выполнил последнее действие.';
 }
 
@@ -267,6 +271,35 @@ function attach(host,{id,progress,save,format,previous}){
   save();
   return !refresh();
  };
+ // A wrong answer unlocks a choice of methods. Choosing either method
+ // is practice, never another submitted answer or a reason to reveal one.
+ const bindMethods=()=>{
+  const area=host.querySelector('[data-methods]');
+  if(!area||!row.method||!state.errors)return;
+  area.hidden=false;
+  const message=area.querySelector('[data-reason]');
+  const choices=area.querySelectorAll('button');
+  const keys=Number(id.slice(-1))%2?['bad','good']:['good','bad'];
+  function explain(){
+   for(const button of choices){
+    const chosen=button.dataset.strategy===state.strategy;
+    button.setAttribute('aria-pressed',String(chosen));
+    button.className=chosen?(state.strategy==='good'?'btn full':'btn warn full'):'btn secondary full';
+   }
+   message.textContent=state.strategy?
+    (state.strategy==='good'?'Подходит. ':'Проверь выбранный способ. ')+row.method.step:'';
+  }
+  choices.forEach((button,i)=>{
+   const key=keys[i];
+   button.dataset.strategy=key;
+   button.textContent=row.method[key];
+   button.onclick=()=>{
+    if(persist({strategy:key}))explain();
+   };
+  });
+  if(state.strategy)area.open=true;
+  explain();
+ };
  const paint=()=>{
   const finished=state.correct||state.shown;
   const label=state.shown?'Разбор открыт':state.correct?(state.errors?'Ошибка исправлена':'Верно с первой попытки'):'На других данных';
@@ -275,15 +308,21 @@ function attach(host,{id,progress,save,format,previous}){
   host.innerHTML='<h3 tabindex="-1">'+label+'</h3>'+illustration+
    (note?'<p class="retry-note">'+note+'</p>':'')+
    '<p class="retry-question" id="retry-question">'+format(graphic?.question||row.prompt)+'</p>'+
-   (finished?'<div class="retry-result" role="status"><strong>Ответ · '+format(answer)+'</strong><p>'+format(row.solution)+'</p></div>':
+   (finished?'<div class="retry-result" role="status"><strong>Ответ · '+format(answer)+'</strong><p>'+format(row.solution)+'</p>'+
+    (state.strategy?'<p>Тренировка с выбором способа.</p>':'')+'</div>':
     '<form class="retry-form"><div class="answer-form"><input class="answer-input" aria-labelledby="retry-question" aria-describedby="'+(graphic?'retry-data ':'')+'retry-message" autocomplete="off" maxlength="160" placeholder="'+(tuple?'Числа через ;':'Введи ответ')+'"><button class="btn" type="submit">Проверить себя</button></div>'+
-    '<p id="retry-message" role="status"></p><button type="button" class="text-btn" data-reveal>Разобрать решение</button></form>')+
+    '<p id="retry-message" role="status"></p>'+
+    (row.method?'<details data-methods hidden><summary>Выбрать способ</summary><p>Что поможет решить эту задачу?</p>'+
+     '<p><button type="button" class="btn secondary full"></button></p><p><button type="button" class="btn secondary full"></button></p>'+
+     '<p data-reason role="status"></p></details>':'')+
+    '<button type="button" class="text-btn" data-reveal>Разобрать решение</button></form>')+
    '<p class="retry-note">Проверяем одно действие. Прогресс курса не изменится.</p>';
   if(finished)return;
   const input=host.querySelector('input'),feedback=host.querySelector('#retry-message'),reveal=host.querySelector('[data-reveal]');
   input.value=state.value;
   if(state.checked)feedback.textContent=correction(row,previous,state.value,id,graphic);
   reveal.hidden=state.errors<2;
+  bindMethods();
   input.oninput=()=>{
    feedback.textContent='';
    persist({value:input.value,checked:false});
@@ -302,6 +341,7 @@ function attach(host,{id,progress,save,format,previous}){
    }else{
     if(!persist({value:input.value,checked:true,errors:Math.min(1000000,state.errors+1)}))return;
     reveal.hidden=state.errors<2;
+    bindMethods();
     feedback.textContent=correction(row,previous,input.value,id,graphic);
    }
    input.focus();
