@@ -49,8 +49,11 @@
       link.href=route.href;
       link.target='_blank';
       link.rel='noopener';
-      if(!online)continue;
       link.addEventListener('click',event=>{
+        // An intentional detour from this exercise counts as help, even when
+        // the pupil did not expand its step-by-step panel.
+        if(typeof rememberGuidance==='function')rememberGuidance();
+        if(!online)return;
         if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey){
           link.href=route.href;
           link.target='_blank';
@@ -58,7 +61,8 @@
         }
         const task=order[pos];
         const target=new URL(route);
-        const resumable=Number.isInteger(task)&&writeTab(returnKey,{cat,order,pos,shuffle,records,streak,hint:captureHint(task)});
+        const guided=typeof guidedTasks==='undefined'?[]:[...guidedTasks];
+        const resumable=Number.isInteger(task)&&writeTab(returnKey,{cat,order,pos,shuffle,records,streak,guided,hint:captureHint(task)});
         if(resumable){
           target.searchParams.set('oge6Task',String(task));
           history.replaceState({...history.state,oge6SupportTask:String(task)},'');
@@ -113,6 +117,10 @@
     }
     // Keep any results recorded while this tab was in the support trainer.
     records=cat===saved.cat?{...kept,...records}:kept;
+    if(typeof restoreGuidance==='function'){
+      if(cat!==saved.cat)guidedTasks.clear();
+      restoreGuidance(saved.guided,expected);
+    }
     if(cat!==saved.cat)streak=Number.isSafeInteger(saved.streak)&&saved.streak>=0?saved.streak:0;
     cat=saved.cat;order=saved.order;pos=saved.pos;shuffle=saved.shuffle===true;
     document.getElementById('shuffle').checked=shuffle;
@@ -137,6 +145,8 @@
     if(saved.index>session.plan.steps.length||(session.plan.steps[saved.index]?.prompt??null)!==saved.prompt)return;
     session.index=saved.index;
     session.open=saved.open===true;
+    // A previous page version may have captured the steps but no guidance list.
+    if(typeof restoreGuidance==='function'&&(session.open||session.index>0))restoreGuidance([order[pos]],order);
     const oldStep=saved.step;
     if(!oldStep)return;
     const step=hintStepState();

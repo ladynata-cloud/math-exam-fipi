@@ -150,6 +150,28 @@ test('accepted steps accumulate without filling or checking the main answer', t 
   }
   ui.enter('ans', rationalText(plan.answer || plan.final));
   ui.get('check').click();
+  assert.equal(ui.evaluate('currentRecord().status'), 'supported');
+  assert.equal(ui.evaluate('streak'), 0);
+  assert.equal(ui.evaluate('summarizeRecords(order,records).independent'), 0);
+  assert.equal(ui.evaluate('summarizeRecords(order,records).supported'), 1);
+  assert.match(ui.get('mark').textContent, /с помощью/);
+});
+
+test('a first unassisted answer earns one result that survives a move and a later hint', t => {
+  const ui = boot(t);
+  ui.enter('ans', '-31/50');
+  ui.get('check').click();
+  assert.equal(ui.evaluate('currentRecord().status'), 'solved-first');
+  assert.equal(ui.evaluate('streak'), 1);
+  assert.equal(ui.evaluate('summarizeRecords(order,records).independent'), 1);
+  assert.equal(ui.evaluate('summarizeRecords(order,records).supported'), 0);
+  ui.get('check').click();
+  assert.equal(ui.evaluate('pos'), 1);
+  assert.equal(ui.evaluate('records[order[0]].status'), 'solved-first');
+  assert.equal(ui.evaluate('streak'), 1);
+  ui.get('previous').click();
+  ui.get('hintToggle').click();
+  ui.get('check').click();
   assert.equal(ui.evaluate('currentRecord().status'), 'solved-first');
   assert.equal(ui.evaluate('streak'), 1);
 });
@@ -178,8 +200,13 @@ test('the next problem closes and clears hints while keeping earlier result hist
   assert.equal(ui.get('hintSteps').textContent.trim(), '');
   assert.equal(ui.get('hintToggle').getAttribute('aria-expanded'), 'false');
   assert.equal(ui.get('ans').value, '');
-  assert.equal(ui.evaluate('records[order[0]].status'), 'solved-first');
+  assert.equal(ui.evaluate('records[order[0]].status'), 'supported');
+  assert.equal(ui.evaluate('streak'), 0);
+  ui.enter('ans', '1,8');
+  ui.get('check').click();
+  assert.equal(ui.evaluate('currentRecord().status'), 'solved-first');
   assert.equal(ui.evaluate('streak'), 1);
+  assert.equal(ui.evaluate('summarizeRecords(order,records).supported'), 1);
 });
 
 test('all numerator-only tasks keep the required condition visible before help', t => {
@@ -260,3 +287,7 @@ test('all 174 tasks render and open a nonempty first hint without runtime errors
   }
   assert.equal(ui.evaluate('Object.keys(records).length'), 0);
 });
+
+// Run the focused scoring tests in the existing Task 6 job.
+require('./task6-independent-20261226.cjs');
+require('./task6-assessment-preservation.test.cjs');

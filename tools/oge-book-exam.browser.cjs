@@ -7,6 +7,7 @@ const {chromium}=require('playwright');
 const {restorePublicNavigator}=require('./public-navigator-preservation.cjs');
 const {restoreTrainerDownload}=require('./trainer-download-preservation.cjs');
 const {restoreFractionMultiplicationStep}=require('./task6-numerator-instruction.cjs');
+const {restoreTask6Page}=require('./task6-assessment-preservation.cjs');
 const videoContext=require('./oge-video-models-book-context.cjs');
 const {assets:videoAssets}=require('./oge-video-models-preservation.cjs');
 const ROOT=path.resolve(__dirname,'..'),PREFIX=(process.env.BOOK_PREFIX||'').replace(/\/$/,''),WIDTHS=(process.env.BOOK_EXAM_WIDTHS||'320,390,1280').split(',').map(Number);
@@ -85,7 +86,7 @@ async function captureInitialVisibleText(page,report){
   full=full.slice(0,offset)+full.slice(offset+summary.length+1);
  }
  const original=originalWayfindingHtml(beforeDownload,report.finalPath);
- const historical=report.finalPath===FRACTIONS_ROUTE?restoreFractionMultiplicationStep(original):original;
+ const historical=report.finalPath===FRACTIONS_ROUTE?restoreFractionMultiplicationStep(restoreTask6Page(original)):original;
  report.unfilteredInitialVisibleText=full;
  report.initialVisibleText=full.slice(label.length+1);
  report.publicWayfinding={kind:'oge-return-v1',visibleText:label,servedHtmlSha256:crypto.createHash('sha256').update(raw).digest('hex'),originalHtmlSha256:crypto.createHash('sha256').update(historical).digest('hex')};
