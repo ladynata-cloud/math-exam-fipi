@@ -3445,10 +3445,10 @@
       "sourceSha": "05deee3c431f163ec4fa5e349efbf68f05229ec8"
     },
     "foundations/fraction-studio.html": {
-      "beforeSha256": "fc487ada42413d338c102fdff801c3ac3e31ea1e720b1012f0962e2a8f4ecf02",
-      "afterSha256": "ac0133c6e954280c756d36beebb7f5032cf455607c4a5cb91a7a3fbded52970f",
+      "beforeSha256": "a90ac5d9b2fdf6f9d6681c5707801851bf0ca39eba8c6f320a3508cc77a574e9",
+      "afterSha256": "e86fa6b864e27f242338b71a80247d3f1d7e8fc47bcf87f0e73871dc5c711abb",
       "placement": "before-head-close",
-      "sourceSha": "20f427594e805b6cce1328ff50869eb9a88fbeef"
+      "sourceSha": "ac45a216e72db70119c17ca56d604c777655b23b"
     },
     "school/nelin/index.html": {
       "beforeSha256": "b0b34b2b98cc4ab733cd1359b55594f72fde92188911607449568ab62e6ed4a7",
@@ -9737,6 +9737,22 @@
       },
       "reason": "Refresh the two asset versions for the phone layout and independent practice in the Atanasyan textbook.",
       "bindingScope": "Only this page. Both navigator scripts and the global baseline are unchanged."
+    },
+    {
+      "previousSourceSha": "20f427594e805b6cce1328ff50869eb9a88fbeef",
+      "sourceBaseSha": "ac45a216e72db70119c17ca56d604c777655b23b",
+      "task": "docs/tasks/FRACTION_STUDIO_METHOD_20261225.md",
+      "changedPaths": [
+        "foundations/fraction-studio.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "fc487ada42413d338c102fdff801c3ac3e31ea1e720b1012f0962e2a8f4ecf02",
+        "afterSha256": "ac0133c6e954280c756d36beebb7f5032cf455607c4a5cb91a7a3fbded52970f",
+        "placement": "before-head-close",
+        "sourceSha": "20f427594e805b6cce1328ff50869eb9a88fbeef"
+      },
+      "reason": "Bind the reviewed fraction studio with restored drafts and feedback. Activate the existing navigator pair on HTTP(S) only so the saved lesson runs offline.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     }
   ],
   "coverageUpdates": [
