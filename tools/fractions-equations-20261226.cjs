@@ -265,16 +265,41 @@ async function tabs(context,href){
   }
   const repeat=await browser.newContext();
   const day=await repeat.newPage();
-  await day.clock.install({time:new Date('2026-12-26T04:00:00Z')});
+  const start=Date.parse('2026-12-27T04:00:00Z'),delay=2*86400000;
+  await day.clock.setFixedTime(start);
   await day.goto(origin+file);
   for(const [k,str] of answers[0].entries()){
    await choose(day,k+1);await submit(day,'#answer',str);
   }
-  await day.goto(origin+file+'#set-R');await day.waitForSelector('#question h2');
-  await day.clock.fastForward(2*86400000+1);await day.reload();
+  await day.clock.setFixedTime(start+delay-1);
+  await click(day,'К вариантам');
+  assert.match(await txt(day,'#later'),/Попробуй повторение с/);
+  await day.locator('#chooser summary').click();
+  await day.clock.setFixedTime(start+delay);
+  await click(day,'К вариантам');
+  await day.getByText('Повторение уже доступно.',{exact:true}).waitFor();
+  assert.match(await txt(day,'#later'),/Прошло два дня/);
+  await click(day,'Повторение');
+  assert.match(await day.textContent('#later'),/Прошло два дня/);
+  await submit(day,'#answer','15/0');
+  assert.match(await day.textContent('#later'),/Прошло два дня/);
   await submit(day,'#answer','15');
   assert.match(await day.textContent('#later'),/через два дня или позже/);
   await repeat.close();
+
+  const early=await browser.newContext();
+  const practice=await early.newPage();
+  await practice.clock.setFixedTime(start);
+  await practice.goto(origin+file+'#set-R');
+  await practice.locator('#answer:visible').waitFor();
+  assert.match(await practice.textContent('#later'),/После первого варианта/);
+  await submit(practice,'#answer','15');
+  assert.match(await practice.textContent('#later'),/Вариант считается тренировкой/);
+  await practice.clock.setFixedTime(start+3*86400000);
+  await practice.reload();
+  await practice.locator('#question h2').waitFor();
+  assert.match(await practice.textContent('#later'),/Вариант считается тренировкой/);
+  await early.close();
   const offline=await browser.newContext({offline:true,viewport:{width:360,height:720}});
   const tab=await offline.newPage();tab.setDefaultTimeout(4500);
   const online=await browser.newPage();

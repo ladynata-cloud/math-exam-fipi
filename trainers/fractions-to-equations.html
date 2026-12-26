@@ -364,8 +364,33 @@ function showStats(){
  const revealed=rows.filter(r=>r.reveal).length;
  $('summary').innerHTML='<div>С первой попытки <b>'+first+'</b></div><div>После исправления <b>'+fixed+'</b></div><div>С опорой <b>'+helped+'</b></div><div>Открыт разбор <b>'+revealed+'</b></div>';
  $('summary').append(el('p','Без подсказки решено '+(first+fixed)+' из 5.'));
- const when=state.completed+delay;
- $('later').textContent=!state.completed?'После первого варианта предложу дату повторения. Если сейчас начнёшь решать вариант повторения, он останется тренировкой.':state.beganReview?(state.beganReview&&state.completed&&state.beganReview>=when?'Повторение начато через два дня или позже.':'Ты начал решать раньше срока. Он считается тренировкой.'):Date.now()>=when?'Прошло два дня. Теперь можно решить новый вариант для повторения.':'Попробуй повторение с '+new Date(when).toLocaleString('ru-RU',{dateStyle:'long',timeStyle:'short'})+'. Если начнёшь решать раньше, вариант останется тренировкой.';
+ showReviewStatus();
+}
+function showReviewStatus(){
+ const completed=state.completed,started=state.beganReview,when=completed+delay;
+ const due=completed&&Date.now()>=when;
+ let detail,short;
+ if(started){
+   if(completed&&started>=when){
+     detail='Повторение начато через два дня или позже.';
+     short='Повторение уже начато.';
+   }else{
+     detail='Ты начал решать раньше срока. Вариант считается тренировкой.';
+     short='Вариант повторения начат как тренировка.';
+   }
+ }else if(due){
+   detail='Прошло два дня. Теперь можно решить новый вариант для повторения.';
+   short='Повторение уже доступно.';
+ }else if(completed){
+   const date=new Date(when).toLocaleString('ru-RU',{dateStyle:'long',timeStyle:'short'});
+   detail='Попробуй повторение с '+date+'. Если начнёшь решать раньше, вариант останется тренировкой.';
+   short='Повторение доступно с '+date+'.';
+ }else{
+   detail='После первого варианта предложу дату повторения. Если сейчас начнёшь решать вариант повторения, он останется тренировкой.';
+ }
+ $('later').textContent=detail;
+ const endNote=$('reviewStatusAtEnd');
+ if(endNote)endNote.textContent=short||detail;
 }
 function drawGuide(focus){
  const r=row(),t=task(v,i),list=steps(t),s=list[r.step];
@@ -442,7 +467,10 @@ function render(focus=false){
    else{
      if(!state.completed&&v<3){state.completed=Date.now();save()}
      $('end').innerHTML='<hr><h3>Вариант завершён</h3><p>Посмотри, что удалось без подсказки. В другой раз выбери задачу с новыми числами.</p>';
-     if(v<3)$('end').append(el('p',state.beganReview?'Повторение уже начато.':'Вернись к повторению через два дня.'));
+     if(v<3){
+       const reviewNote=el('p','');
+       reviewNote.id='reviewStatusAtEnd';$('end').append(reviewNote);
+     }
      if(!offline){
        const next=el('a','Следующий урок · найти целое по его доле →');
        next.href=HOME+'/equations/linear-pilot/#fraction-bridge';
@@ -588,6 +616,8 @@ function go(){
  savePosition();render();
 }
 addEventListener('hashchange',()=>edit(()=>{go();window.scrollTo(0,0)},true));
+$('chooser').addEventListener('toggle',()=>{if($('chooser').open)edit(showReviewStatus)});
+window.addEventListener('focus',()=>edit(showReviewStatus));
 edit(()=>{go();info()},true);
 })();
 </script>
