@@ -9,8 +9,10 @@ COURSES = ROOT / 'soviet-math/courses'
 ARCHIVE = ROOT / 'downloads/soviet-math/MathExam-offline.zip'
 SUBJECTS = ('arithmetic', 'algebra', 'geometry', 'skanavi', 'popova', 'makarychev', 'pogorelov',
             'pchelko', 'nikitin', 'kolmogorov', 'larichev', 'larichev-ii', 'pogorelov-space', 'berezanskaya')
-PAGES = (*SUBJECTS, 'mistakes', 'bridge', 'cuts', 'volumes', 'coordinates', 'angles')
+PAGES = (*SUBJECTS, 'mistakes', 'bridge', 'cuts', 'volumes', 'coordinates', 'angles', 'rotation')
 DOWNLOADS = {
+    'MathExam-Rotation.pdf': 'Тела вращения · Задания · 12 с.',
+    'MathExam-Rotation-solutions.pdf': 'Тела вращения · Решения и разбор ошибок · 12 с.',
     'MathExam-Angles.pdf': 'Углы в пространстве · Задания · 12 с.',
     'MathExam-Angles-solutions.pdf': 'Углы в пространстве · Решения и разбор ошибок · 12 с.',
     'MathExam-Coordinates.pdf': 'Координаты и векторы в пространстве · Задания · 12 с.',
@@ -60,6 +62,8 @@ MathExam  ·  https://mathexam.space/soviet-math/courses/
 В berezanskaya.html можно пройти курс арифметики по сборнику Е. С. Березанской 1935 года. В MathExam-Berezanskaya.pdf даны задания, в MathExam-Berezanskaya-solutions.pdf на тех же страницах напечатаны подсказки и решения. Разборы номеров из книги находятся в конце второго файла на с. 24–29. Переход из PDF к уроку на сайте требует подключения к интернету.
 
 Откройте pogorelov-space.html, чтобы перейти от планиметрии к стереометрии по книге А. В. Погорелова 1982 года. В MathExam-Pogorelov-space.pdf собраны примеры, задания и план для отметок. В MathExam-Pogorelov-space-solutions.pdf на тех же страницах находятся подсказки и решения. На с. 24–29 дополнительно разобраны номера книги. Ссылки из PDF на интерактивные уроки требуют интернета.
+
+В практикуме «Тела вращения» (rotation.html) разобраны 12 задач из § 19 учебника Погорелова. Для самостоятельной работы есть 36 задач. В MathExam-Rotation.pdf и MathExam-Rotation-solutions.pdf номер страницы совпадает с номером занятия.
 
 В практикуме «Углы в пространстве» (angles.html) разобраны 12 задач из §§ 17–18 учебника Погорелова. Для самостоятельной работы есть 36 задач. В MathExam-Angles.pdf и MathExam-Angles-solutions.pdf номер страницы совпадает с номером занятия.
 
@@ -199,7 +203,7 @@ def main():
         for name, payload in files.items():
             if archive.read(name) != payload:
                 raise ValueError('Stale ' + name)
-    print('SOVIET_OFFLINE_OK · 21 HTML, 35 PDF, license and instructions')
+    print('SOVIET_OFFLINE_OK · 22 HTML, 37 PDF, license and instructions')
 
 
 if __name__ == '__main__':
