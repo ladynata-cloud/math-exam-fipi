@@ -5,12 +5,14 @@
   const trackId = new URLSearchParams(location.search).get('track');
   const tracks = {
     school: {name: '5–6 классы', topics: ['fraction-meaning', 'decimals'], next: ['Сложить дроби с разными знаменателями', '/trainers/oge-basics/fraction-common-denominator.html']},
+    grade7: {name: '7 класс', next: ['Выбрать тему по учебнику', '/courses/']},
+    grade8: {name: '8 класс', next: ['Выбрать тему по учебнику', '/courses/']},
     oge: {name: 'ОГЭ', topics: ['fractions', 'linear'], next: ['Попробовать задания ОГЭ', '/oge/']},
     base: {name: 'ЕГЭ база', topics: ['percent', 'table'], next: ['Выбрать следующую тему ЕГЭ базы', '/ege-baza/']},
     profile: {name: 'ЕГЭ профиль', topics: ['roots', 'intervals'], next: ['Решить задачу второй части по шагам', '/exam-lab/first-move.html']}
   };
   if (!Object.hasOwn(tracks, trackId)) return;
-  if (!journey) {
+  if (!journey || (!tracks[trackId].topics && !window.MathExamMiddle?.[trackId])) {
     byId('intro').append(element('p', 'Банк задач не загрузился. Обновите страницу или откройте бесплатные темы на главной.'));
     return;
   }
@@ -68,24 +70,24 @@
   // Leave the cause open for other answers and for skipped questions.
   const contrasts = {
     'fraction-meaning': [
-      {'0': 'Четвёрка показывает, на сколько равных групп делятся яблоки. Сколько яблок в трёх таких группах?'},
+      {'0': 'Четвёрка показывает, на сколько равных групп делятся яблоки. Сколько яблок в трёх таких группах?', '2': 'Три четверти меньше целого. Проверьте, может ли яблок оказаться больше 12.'},
       {'0': 'Четверть каждого метра получит один ребёнок. А метров было три.', '1': 'Проверьте порядок деления: ленту длиной 3 метра делят между четырьмя детьми.'}
     ],
     decimals: [
-      {'0': 'Сравните 75 сотых и 80 сотых. Более длинная запись сама по себе не означает большее число.'},
+      {'0': 'Сравните 75 сотых и 80 сотых. Более длинная запись сама по себе не означает большее число.', '1': 'Допишите ноль справа в записи 0,8. Сравните число сотых в обеих дробях.'},
       {'0': 'Проверка умножением: 0,4 × 1,2 = 0,48. В исходной задаче делимое равно 4,8.', '2': 'Проверка умножением: 40 × 1,2 = 48. В исходной задаче делимое равно 4,8.'}
     ],
     fractions: [
-      {'0': 'В ответе 3/9 сложены и числители, и знаменатели. Сначала приведите обе дроби к долям одного размера.'},
-      {'1': 'В записи 5/7 сложены числители и знаменатели. Здесь между дробями стоит знак умножения.'}
+      {'0': 'В ответе 3/9 сложены и числители, и знаменатели. Сначала приведите обе дроби к долям одного размера.', '2': 'Сумма должна быть больше первого положительного слагаемого 2/3. Сравните с ним 1/2.'},
+      {'2': 'Оба множителя положительны и меньше единицы. Проверьте, может ли их произведение быть больше единицы.', '1': 'В записи 5/7 сложены числители и знаменатели. Здесь между дробями стоит знак умножения.'}
     ],
     linear: [
-      {'0': 'После вычитания двойки получено x/3 = 4. Остаётся найти сам x.'},
-      {'1': 'Проверьте знак: и −12, и делитель −3 отрицательны. Какой знак будет у частного?'}
+      {'0': 'После вычитания двойки получено x/3 = 4. Остаётся найти сам x.', '1': 'Проверьте подстановкой. После вычитания двойки число x/3 должно равняться четырём.'},
+      {'1': 'Проверьте знак: и −12, и делитель −3 отрицательны. Какой знак будет у частного?', '2': 'При x = 2 получается −6 + 5 = −1. Вычтите 5 из обеих частей исходного равенства.'}
     ],
     percent: [
-      {'0': '15% означает 15 сотых от 200. Попробуйте найти сначала одну сотую.'},
-      {'0': '99 получится, если вычесть 10% от новой цены. При повышении процент считали от старой цены.'}
+      {'0': '15% означает 15 сотых от 200. Попробуйте найти сначала одну сотую.', '2': '10% от 200 равны 20. Прибавьте половину этой величины, чтобы получить 15%.'},
+      {'0': '99 получится, если вычесть 10% от новой цены. При повышении процент считали от старой цены.', '1': '110 рублей — цена после повышения. До него цена была меньше. Сколько процентов старой цены теперь составляют 110 рублей?'}
     ],
     table: [
       {'0': '18 указано в строке понедельника. Найдите подпись «Вт».', '2': 'Для этого вопроса нужна одна ячейка. Вычитание потребуется, если надо сравнить дни.'},
@@ -93,7 +95,7 @@
     ],
     roots: [
       {'0': 'У 7π/6 ордината отрицательная. В условии синус положительный.', '2': 'У 11π/6 ордината отрицательная. Нужна точка выше горизонтальной оси.'},
-      {'2': 'Проверьте концы: и −π, и π подходят при целых k.'}
+      {'1': 'Проверьте ноль и обе границы отрезка подстановкой в x = πk.', '2': 'Проверьте концы: и −π, и π подходят при целых k.'}
     ],
     intervals: [
       {'0': 'Знак ≥ допускает равенство нулю, только когда сама дробь определена.', '1': 'Даже нулевой числитель не разрешает деление на ноль.'},
@@ -101,8 +103,10 @@
     ]
   };
   const track = tracks[trackId];
-  const questions = track.topics.flatMap(topic => (supplemental[topic] || journey.find(topic).questions)
+  const questions = window.MathExamMiddle?.[trackId] || track.topics.flatMap(topic => (supplemental[topic] || journey.find(topic).questions)
     .map((item, index) => ({...item, topic, step: steps[topic][index], contrasts: contrasts[topic][index]})));
+  const bank = window.MathExamBasicPractice?.[trackId] || window.MathExamExamPractice?.[trackId];
+  const retry = window.MathExamRetry?.({trackId, track, questions, bank, math, recordPractice});
   const draftKey = 'mathexam.diagnostic.v1.' + trackId;
   let answers = Array(questions.length).fill(null);
   let current = 0;
@@ -133,7 +137,7 @@
   function math(text) {
     const formula = document.createDocumentFragment();
     let start = 0;
-    for (const match of text.matchAll(/([0-9]*π|x|[0-9]+)\/([0-9]+)/gu)) {
+    for (const match of text.matchAll(/(√[0-9]+|[0-9]*π|x|[0-9]+)\/([0-9]+)/gu)) {
       formula.append(text.slice(start, match.index));
       const fraction = element('span');
       fraction.className = 'frac';
@@ -165,6 +169,7 @@
     byId('question').replaceChildren(math(q.prompt));
     byId('visual').replaceChildren();
     if (q.topic === 'table') byId('visual').append(tableModel());
+    if (q.figure) retry?.draw(byId('visual'), q.figure);
     byId('answers').replaceChildren();
     for (const [index, title] of [...q.choices, 'Пока не знаю'].entries()) {
       const input = element('input');
@@ -217,6 +222,7 @@
       reason.append('Разбор: ', math(q.explain));
       item.append(summary, question);
       if (q.topic === 'table') item.append(tableModel());
+      if (q.figure) retry?.draw(item, q.figure);
       item.append(chosen);
       const contrast = q.contrasts[answers[i]];
       if (contrast) {
@@ -225,8 +231,13 @@
         item.append(specific);
       }
       item.append(reason);
+      retry?.attach(item, i, q === first);
       byId('review').append(item);
     });
+    if (first && !byId('retry-start').hidden) {
+      byId('practice').classList.remove('primary');
+      byId('practice').textContent = 'Перейти к теме в курсе →';
+    }
     byId('sample').textContent = '«Здравствуйте, Наталья Михайловна! Прошли диагностику (' + track.name + '). ' +
       (first ? 'Хотим разобрать, как ' + first.step[0].toLocaleLowerCase('ru') + '.' : 'Хотим попробовать следующую задачу с преподавателем.') + '»';
     forgetDraft();
@@ -287,6 +298,8 @@
     }
   });
   byId('intro').hidden = true;
-  byId('quiz').hidden = false;
-  renderQuestion(false);
+  if (!retry?.openRepeat()) {
+    byId('quiz').hidden = false;
+    renderQuestion(false);
+  }
 })();

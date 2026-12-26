@@ -11,6 +11,7 @@ const files = new Map([
   [entry, 'lessons/diagnostika/index.html'],
   ['/assets/study-events.js', 'assets/study-events.js'],
   [entry + 'diagnostika.css', 'lessons/diagnostika/diagnostika.css'],
+  ...['foundations', 'middle', 'exams', 'retry'].map(name => [entry + name + '.js', 'lessons/diagnostika/' + name + '.js']),
   [entry + 'diagnostika.js', 'lessons/diagnostika/diagnostika.js'],
   ['/learning/school-journey.js', 'learning/school-journey.js'],
   ['/assets/assistant/navigator-data.js', 'assets/assistant/navigator-data.js'],
