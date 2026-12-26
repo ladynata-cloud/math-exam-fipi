@@ -2354,10 +2354,10 @@
       "placement": "before-head-close"
     },
     "stereo-course/textbook/index.html": {
-      "beforeSha256": "887e1ea29ffb0ff11a834a150f383bfad00c1fa4cbb328e597fa7c9a58b270de",
-      "afterSha256": "47daf4ec37bb7d088b81d27bc903c0354c412963d1dc7177b0f843d925c3b7b9",
+      "beforeSha256": "37161bdac63cbd5164211ea04e90b89fa724e1023f3a76556b3fa60b2a7f5f57",
+      "afterSha256": "465bf0c88595b68c350db931f0dd063991b7f8f9dc023668885bf6e342c256c6",
       "placement": "before-head-close",
-      "sourceSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e"
+      "sourceSha": "fa5b7880353ff6c1a3b08e1c3dde1f8b88e4f9c6"
     },
     "topics/delenie-ugolkom/index.html": {
       "beforeSha256": "2c0aa6e686e1789859f8aaf1425ac1456331da499f2349d22f525aac4dbd761c",
@@ -9721,6 +9721,22 @@
       },
       "reason": "List the second volume of Larichev as the twelfth course. Preserve the existing navigator includes.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e",
+      "sourceBaseSha": "fa5b7880353ff6c1a3b08e1c3dde1f8b88e4f9c6",
+      "task": "docs/tasks/STEREO_PRACTICE_RETURN_20261225.md",
+      "changedPaths": [
+        "stereo-course/textbook/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "887e1ea29ffb0ff11a834a150f383bfad00c1fa4cbb328e597fa7c9a58b270de",
+        "afterSha256": "47daf4ec37bb7d088b81d27bc903c0354c412963d1dc7177b0f843d925c3b7b9",
+        "placement": "before-head-close",
+        "sourceSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e"
+      },
+      "reason": "Refresh the two asset versions for the phone layout and independent practice in the Atanasyan textbook.",
+      "bindingScope": "Only this page. Both navigator scripts and the global baseline are unchanged."
     },
     {
       "previousSourceSha": "20f427594e805b6cce1328ff50869eb9a88fbeef",

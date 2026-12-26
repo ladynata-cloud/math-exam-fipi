@@ -13,11 +13,55 @@ const evidence={completed:false,commit:process.env.GITHUB_SHA||null,cards:cards.
 const resources=['index.html','assets/style.css','assets/engine.js','data/course.json'];
 evidence.resources=Object.fromEntries(resources.map(p=>[p,crypto.createHash('sha256').update(fs.readFileSync(root+'/stereo-course/textbook/'+p)).digest('hex')]));
 const key=l=>'mathExamTextbook.v1:'+bundle.catalog.book.id+':'+l.id+':r'+l.revision;
+// Exercise the longest nearby titles as well as both reported failures.
+// Wait for the standalone topic bar. It takes up space above the lesson.
+async function phoneFonts(browser,base){
+ const ids=[...newIds,...require('./additional414-baseline.json').ids];
+ assert.equal(new Set(ids).size,26);
+ evidence.phoneFonts=[];
+ for(const [width,height] of [[320,900],[390,844]]){
+  const page=await browser.newPage({viewport:{width,height}});
+  page.on('pageerror',e=>evidence.errors.push(e.message));
+  await page.goto(base+'#'+ids[0]);
+  await page.locator('#sg-link').waitFor();
+  await page.locator('[data-main-model] svg').waitFor();
+  for(const family of ['system-ui','"DejaVu Sans", sans-serif','"Liberation Sans", sans-serif']){
+   await page.evaluate(f=>{document.documentElement.style.fontFamily=f;},family);
+   for(const id of ids){
+    const m=await page.evaluate(async id=>{
+     if(!window.textbookApp.open(id))throw Error('Missing lesson '+id);
+     await document.fonts.ready;
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+     const title=document.querySelector('.textbook-lesson-header h1');
+     const prompt=document.querySelector('.textbook-prompt');
+     const svg=document.querySelector('[data-main-model] svg').getBoundingClientRect();
+     return {id,title:title.textContent,lines:Math.round(title.offsetHeight/parseFloat(getComputedStyle(title).lineHeight)),
+      font:parseFloat(getComputedStyle(prompt.querySelector('.textbook-condition')).fontSize),
+      overflow:document.documentElement.scrollWidth-innerWidth,scrollY,
+      promptTop:prompt.getBoundingClientRect().top,promptBottom:prompt.getBoundingClientRect().bottom,
+      svgTop:svg.top,svgHeight:svg.height,svgWidth:svg.width,bottom:svg.bottom};
+    },id);
+    evidence.phoneFonts.push({width,height,family,...m});
+    if(family==='system-ui'&&/^ex-main-041[26]-/.test(id)){
+     const file='phone-'+width+'-'+id+'.png';
+     await page.screenshot({path:path.join(out,file)});evidence.screenshots.push(file);
+    }
+    const info=JSON.stringify({width,height,family,...m});
+    assert.equal(m.title,bundle.lessons.find(c=>c.id===id).title,info);
+    assert(m.overflow<=1&&m.scrollY===0&&m.promptTop>=0&&m.promptBottom<=m.svgTop+1,info);
+    assert(m.font>=20&&m.svgWidth>=250&&m.svgHeight>=360&&m.bottom<=height,info);
+   }
+  }
+  await page.close();
+ }
+ console.log('ATANASYAN_PHONE_FONTS_OK',evidence.phoneFonts.length);
+}
 let server,browser;
 (async()=>{
  let base=process.env.MOBILE_LAYOUT_LIVE_URL;
  if(!base){server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));if(!f.startsWith(root+path.sep)){res.writeHead(403).end();return;}if(f.endsWith('textbook'))f+='/index.html';fs.readFile(f,(err,data)=>{if(err){res.writeHead(404).end();return;}res.setHeader('Content-Type',({'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json'})[path.extname(f)]||'application/octet-stream');res.end(data);});});await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port+'/stereo-course/textbook/';}
  browser=await chromium.launch({headless:true});
+ await phoneFonts(browser,base);
  for(const [width,height] of [[320,900],[390,844],[1280,900],[320,568],[390,664]]){
   const context=await browser.newContext({viewport:{width,height}}),page=await context.newPage();page.on('pageerror',e=>evidence.errors.push(e.message));
   for(const card of cards){
