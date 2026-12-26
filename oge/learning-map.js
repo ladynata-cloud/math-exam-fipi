@@ -277,14 +277,31 @@
         var records=Object.create(null), savedRecords=data.records;
         if(savedRecords && typeof savedRecords==='object')Object.keys(savedRecords).forEach(function(id){
           var r=savedRecords[id], index=Number(id);
-          if(!order.includes(index) || !r || !Number.isSafeInteger(r.wrongAttempts) || r.wrongAttempts<0 || (r.status!==null && ['solved-first','solved-retry','revealed','skipped'].indexOf(r.status)<0)){invalid();return;}
+          if(!order.includes(index) || !r || !Number.isSafeInteger(r.wrongAttempts) || r.wrongAttempts<0 || (r.status!==null && ['solved-first','solved-retry','supported','revealed','skipped'].indexOf(r.status)<0)){invalid();return;}
           records[id]=r;
         });
         else if(savedRecords!==undefined && savedRecords!==null)invalid();
-        order.forEach(function(id){var r=record(records[id]);if(['solved-first','solved-retry'].indexOf(r.status)>=0 && r.answerWasRevealed!==true)solved++;if(['solved-first','solved-retry','revealed','skipped'].indexOf(r.status)>=0 || count(r.wrongAttempts)>0)touched++;});
+        // Count completed guided practice as a visit, never as independent credit.
+        // Old v1 records did not distinguish opening a hint from a clean answer.
+        var marks={first:0,retry:0,supported:0,revealed:0,skipped:0};
+        order.forEach(function(id){
+          var r=record(records[id]);
+          // The trainer keeps a completed result when the answer is
+          // displayed on a later visit. Use its terminal status for totals.
+          if(r.status==='supported')marks.supported++;
+          else if(r.status==='revealed')marks.revealed++;
+          else if(r.status==='solved-first')marks.first++;
+          else if(r.status==='solved-retry')marks.retry++;
+          else if(r.status==='skipped')marks.skipped++;
+          if(r.status||count(r.wrongAttempts)>0)touched++;
+        });
+        solved=marks.first+marks.retry;
+        out.fractionMarks=marks;
         out.activity=solved;out.started=touched>0;
-        out.label='Верных в текущей подборке: '+solved+' из '+order.length;
-        out.coverage=coverage(solved,order.length,'Верных в текущей подборке');
+        out.label='Зачтено в подборке: '+solved+' из '+order.length+
+          ' · с первой попытки '+marks.first+' · после исправления '+marks.retry+
+          ' · с помощью '+marks.supported+' · ответ показан '+marks.revealed;
+        out.coverage=coverage(solved,order.length,'Зачтено в текущей подборке');
       }
     } else if(entry.source==='modules' || entry.source==='word') {
       var moduleIds=entry.id==='task-22'?['m1','m2','m3']:ids;
