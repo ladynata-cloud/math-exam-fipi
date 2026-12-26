@@ -20,7 +20,8 @@
   const same = (x,y) => !!(x && y && x[0]*y[1]===x[1]*y[0]);
   const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
   // The citation above each construction can be copied into either search.
-  const construction=course=>course==='cuts'||course==='volumes';
+  const constructionCourses=['cuts','volumes','coordinates'];
+  const construction=course=>constructionCourses.includes(course);
   function constructionQuery(q) {
     return q.replace(/·/g,' ').replace(/\s+/g,' ').trim()
       .replace(/^(?:(?:(?:а\.\s*в\.\s*)?погорелов|геометрия|1982)(?=$|[\s,])[, ]*)+/,'');
@@ -325,7 +326,7 @@
       if(card.dataset.coauthors)words.push(...normalize(card.dataset.coauthors).split(' '));
       aliases.set(card.dataset.book,words);
     }
-    for(const key of ['cuts','volumes'])aliases.set(key,aliases.get('pogorelov-space'));
+    for(const key of constructionCourses)aliases.set(key,aliases.get('pogorelov-space'));
     const namesInPrint=new Set(Array.from(aliases.values()).flat());
     const grade=one('#pick-grade');
     const summary=one('.shelf-results');
