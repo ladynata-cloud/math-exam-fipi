@@ -233,6 +233,156 @@ function restorePlaneEdition(bank) {
   assert.equal(keys(), previousKeys);
 }
 
+// Restore only the 72 edited text fields in the 16 №7 problems. The earlier
+// wording is generated from the same untouched parameters and step answers.
+function restoreAlgebraWording(lessons) {
+  const tasks = new Map(lessons.flatMap(l => l.tasks).map(t => [t.id, t]));
+  let edits = 0;
+  function restore(record, field, previous) {
+    assert.equal(typeof record[field], 'string');
+    assert.notEqual(record[field], previous);
+    record[field] = previous;
+    edits++;
+  }
+  for (let i = 1; i <= 6; i++) {
+    const angle = tasks.get(`trig-angle-${i}`);
+    restore(angle.steps[2], 'retry', `Не берите угол из предыдущего шага: там мы нашли только луч. Для ответа нужно ${angle.meta.degrees}/180, без символа π.`);
+    const special = tasks.get(`trig-special-${i}`);
+    const {meta: {degrees, fn, scaleLabel}, steps, answer} = special;
+    const positive = steps[2].answer === 1;
+    const magnitude = scaleLabel === '2' ? '1/2' : `${scaleLabel}/2`;
+    restore(steps[1], 'hint', 'Во II четверти вычтите угол из 180°; в III — вычтите 180° из угла; в IV — угол из 360°.');
+    restore(steps[2], 'prompt', `Какой знак имеет ${fn} этого угла? Введите 1 или −1.`);
+    restore(steps[2], 'hint', 'Синус — y, косинус — x. Посмотрите, по какую сторону нужной оси находится точка.');
+    restore(steps[2], 'why', 'Сначала выбираем знак и только после этого умножаем точное значение.');
+    restore(steps[2], 'retry', 'Синус положителен сверху, косинус — справа. Отрицательный угол сам по себе не означает отрицательное значение любой функции.');
+    restore(steps[3], 'hint', 'Откройте таблицу в теории: найдите строку с острым углом и столбец нужной функции. Корень можно ввести как √2/2 или sqrt(2)/2.');
+    restore(steps[3], 'why', 'Симметрия сохраняет этот модуль. Знак исходного угла добавим при умножении.');
+    restore(steps[4], 'why', 'В ответ идёт значение всего произведения, включая множитель перед функцией.');
+    restore(steps[4], 'retry', `Одного знака или табличного значения недостаточно. Умножьте ${positive ? '' : '−'}${magnitude} на ${scaleLabel}; знак сохраните.`);
+    restore(special, 'explanation', `Угол ${degrees}° задаёт тот же луч, что ${steps[0].answer}°. Опорный острый угол — ${steps[1].answer}°, знак ${fn} — ${positive ? 'плюс' : 'минус'}. Подставив табличное значение и сократив произведение корней, получаем ${answer}.`);
+  }
+  for (const id of ['algebra-cosine-1', 'algebra-cosine-4']) {
+    restore(tasks.get(id).steps[4], 'why', 'В исходном задании нужен сам косинус, поэтому учитываем и корень, и четверть.');
+  }
+  const powers = tasks.get('expr-powers-6'), logs = tasks.get('expr-logarithms-2');
+  for (const task of [powers, logs]) restore(task.steps[2], 'why', `Значение выражения: ${task.answer}.`);
+  restore(powers, 'explanation', '(3^(−1) · 3^(4))/3^(2) = 3^(−1 + (4) − (2)) = 3^(1) = 3.');
+  restore(logs, 'explanation', '3^4 = 81, значит log₃81 = 4. 3^2 = 9, значит log₃9 = 2. Поэтому ответ 4 − 2 = 2. Основание 3 > 0 и не равно 1; оба аргумента положительны.');
+  assert.equal(edits, 72);
+}
+
+// Restore exactly 34 text fields for №9–10. The full digest immediately
+// before and after this inverse also covers every numeric and structural field.
+function restoreAppliedWording(lessons) {
+  const tasks = new Map(lessons.flatMap(l => l.tasks).map(t => [t.id, t]));
+  let edits = 0;
+  function restore(record, field, previous) {
+    assert.equal(typeof record[field], 'string');
+    assert.notEqual(record[field], previous);
+    record[field] = previous;
+    edits++;
+  }
+  function restoreWhy(task, index, text) {
+    restore(task.steps[index], 'why', text);
+    restore(task, 'explanation', task.steps.map(s => s.why).join(' '));
+  }
+  const motion = lessons.find(l => l.id === 'applied-motion');
+  const work = lessons.find(l => l.id === 'applied-work');
+  restore(motion, 'intro', motion.intro.replace('72 · 6 : 2</b>. Вычисли правую часть, раскрой скобки и перенеси число влево. Получится квадратное уравнение.',
+    '72 · 6 : 2 = 216</b>. Теперь раскрываем скобки и переносим 216 влево: x² + 6x − 216 = 0. Дроби исчезли; осталось знакомое квадратное уравнение.'));
+  restore(work, 'intro', work.intro
+    .replace('Чтобы найти долю работы за час, раздели единицу на время всей работы в часах.', 'Если всю работу делают за 6 часов, за час выполняют 1/6 работы.')
+    .replace('тратит на заказ на 1 ч меньше.', 'заканчивает на 1 ч раньше.')
+    .replace('120 · 4 : 1</b>. Вычисли правую часть, раскрой скобки и перенеси число влево.', '120 · 4 : 1 = 480</b>. После раскрытия скобок получаем x² + 4x − 480 = 0.'));
+  for (const suffix of ['', '-new']) {
+    const get = name => tasks.get('applied-' + name + suffix);
+    const heat = get('formula-heat');
+    restore(heat.diagram.rows[1], 'name', 'Теплоёмкость c');
+    restore(heat.steps[0], 'hint', 'Два первых множителя — теплоёмкость и масса.');
+    restoreWhy(heat, 0, `c · m = ${heat.steps[0].answer}.`);
+    const brake = get('limit-braking');
+    const {speed, distance} = brake.meta;
+    restore(brake.diagram, 'target', 'Время до остановки t, с');
+    restore(brake.steps[0], 'prompt', `Подставляем S = ${distance}: ${speed}t − 1t² = ${distance}. Делим на 1 и переносим всё влево: t² − ${speed}t + ${distance} = 0. Вычисли дискриминант: ${speed}² − 4 · ${distance}.`);
+    restore(brake.steps[2], 'hint', `Второй корень равен ${speed - brake.answer}. Автомобиль остановится через ${speed / 2} с, поэтому второй корень не подходит.`);
+    const joint = get('work-joint'), missing = get('work-missing');
+    restore(joint.steps[0], 'prompt', `Какую долю бассейна заполняет первый насос за час? Запиши 1/${joint.meta.first}.`);
+    restore(joint.steps[0], 'hint', 'Весь бассейн принимаем за 1.');
+    restore(joint.steps[1], 'prompt', `Какую долю бассейна заполняет второй насос за час? Запиши 1/${joint.meta.second}.`);
+    restore(missing.steps[0], 'prompt', `Какую долю резервуара трубы наполняют вместе за час? Запиши 1/${missing.meta.joint}.`);
+    restore(missing.steps[0], 'hint', 'Весь резервуар — одна работа.');
+    const production = get('work-production');
+    const {amount, difference, gap} = production.meta;
+    restore(production, 'prompt', `Два мастера по отдельности выполняют заказ из ${amount} деталей. Первый делает на ${difference} детали в час больше и заканчивает на ${gap} ч раньше второго. Производительность постоянна. Сколько деталей в час делает второй мастер?`);
+    const mix = get('mixture-mix');
+    restoreWhy(mix, 4, `Нужно ${mix.answer} кг ${mix.meta.low}%-го раствора.`);
+  }
+  restoreWhy(tasks.get('applied-mixture-two-new'), 5, 'Взяли 24 кг 20%-го раствора.');
+  assert.equal(edits, 34);
+}
+
+// Only the reviewed №6 text fields can differ from the sealed START bank.
+function restoreEquationWording(lessons) {
+  const tasks = new Map(lessons.flatMap(l => l.tasks).map(t => [t.id, t]));
+  let edits = 0;
+  function restore(record, field, previous) {
+    assert.equal(typeof record[field], 'string');
+    assert.notEqual(record[field], previous);
+    record[field] = previous;
+    edits++;
+  }
+  for (let i = 1; i <= 6; i++) {
+    const pole = ['2', '−0,5', '7', '4/3', '2,5', '4,5'][i-1];
+    restore(tasks.get(`eq-rational-${i}`).steps[0], 'why', `ОДЗ: x ≠ ${pole}. При этом x дробь не определена.`);
+    const {meta:{base, a, b, power}, steps} = tasks.get(`algebra-logarithmic-${i}`);
+    const arg = base ** power;
+    restore(steps[0], 'retry', `Для границы решите ${a}x = ${-b}: разделите ${-b} на ${a}. Нельзя просто потребовать x > 0: положительным должен быть весь аргумент.`);
+    restore(steps[1], 'retry', a>0 ? `Делим неравенство на положительное число ${a}: знак > сохраняется. Граница не включается.` : `Делим неравенство на отрицательное число ${a}: знак > меняется на <. Граница не включается.`);
+    restore(steps[2], 'hint', 'Нулевой показатель даёт 1; отрицательный — число, обратное соответствующей положительной степени.');
+    restore(steps[2], 'retry', `Нужно возвести ${base} в степень ${power}, а не умножить эти числа. При отрицательной степени переверните дробь; при нулевой получите 1.`);
+    if (Math.abs(a) === 1) restore(steps[4], 'prompt', `Теперь ${a}x = ${arg-b}. Найдите x, пока без проверки ОДЗ.`);
+    if (a === 1) restore(steps[4], 'hint', `Разделите ${arg-b} на ${a}. Дробь можно ввести без округления.`);
+    restore(steps[4], 'retry', `Нужен x, а не ${a}x. Делите обе части на ${a}; сохраните знак результата.`);
+    restore(steps[6], 'hint', `Вернитесь к найденному x из уравнения ${a}x = ${arg-b}. Последний шаг проверял аргумент, а не искомое x.`);
+    restore(steps[6], 'retry', `Не записывайте значение аргумента ${arg} вместо x. Решите ${a}x = ${arg-b} и введите x.`);
+  }
+  for (const id of ['eq-linear-3', 'eq-rational-1', 'eq-rational-5', 'eq-root-5', 'eq-root-6']) {
+    const task = tasks.get(id), last = task.steps.at(-1);
+    const suffix = last.why.match(/ (?:Корень здесь|Корень случайно|Здесь квадрат|Искомый x) [^.]*совпал.+$/u)?.[0];
+    assert.ok(suffix, id);
+    assert.ok(task.explanation.endsWith(suffix));
+    restore(last, 'why', last.why.slice(0, -suffix.length));
+    restore(task, 'explanation', task.explanation.slice(0, -suffix.length));
+  }
+  assert.equal(edits, 65);
+}
+
+// №8 changes eleven text fields. Use the literal prior wording before checking every older seal.
+function restoreCalculusWording(lessons) {
+  const lesson = id => lessons.find(l => l.id === id);
+  const tasks = new Map(lessons.flatMap(l => l.tasks).map(t => [t.id, t]));
+  let edits = 0;
+  function restore(record, field, previous) {
+    assert.equal(typeof record[field], 'string');
+    assert.notEqual(record[field], previous);
+    record[field] = previous;
+    edits++;
+  }
+  restore(tasks.get('calc-tangent-2').steps[2], 'why', 'f′(0) = −1.');
+  restore(tasks.get('calc-tangent-2'), 'explanation', 'По касательной: Δx = 4, Δy = −4. Поэтому f′(0) = (−4) / 4 = −1.');
+  restore(tasks.get('calc-tangent-4').steps[2], 'why', 'f′(0) = 3.');
+  restore(tasks.get('calc-tangent-4'), 'explanation', 'По касательной: Δx = 3, Δy = 9. Поэтому f′(0) = 9 / 3 = 3.');
+  restore(lesson('calc-sign'), 'intro', '<p>Сначала прочитай подпись: здесь дан <b>y = f′(x)</b>.</p><p>Выше оси x: f′ > 0, сама функция возрастает. Ниже оси x: f′ < 0, сама функция убывает.</p><p><b>+ → −</b> означает максимум. <b>− → +</b> означает минимум. Если знак не сменился, экстремума нет.</p>');
+  restore(lesson('calc-graph'), 'intro', '<p>Здесь дан график <b>самой функции y = f(x)</b>.</p><p>Двигаемся слева направо. График идёт вверх — производная положительна. Вниз — отрицательна. Касательная горизонтальна — производная равна нулю.</p><p>Функция может быть выше оси x и при этом убывать. Высота графика и знак производной — разные вещи.</p>');
+  restore(lesson('calc-value'), 'intro', '<p>Для степеней: <b>(x²)′ = 2x</b>, <b>(x³)′ = 3x²</b>. Для числа: <b>(c)′ = 0</b>. Постоянный множитель сохраняется.</p><p>Ещё четыре правила: <b>(1/x)′ = −1/x²</b>; <b>(eˣ)′ = eˣ</b>; <b>(ln x)′ = 1/x</b> при x > 0; <b>(√x)′ = 1/(2√x)</b> при x > 0.</p><p>Чтобы найти f′(2), сначала запиши производную. Только потом подставь 2.</p>');
+  restore(lesson('calc-value'), 'why', 'Значение функции f(x) и значение её производной f′(x) — разные числа.');
+  restore(tasks.get('calc-value-3').steps[1], 'hint', 'Минус в формуле производной сохраняется.');
+  restore(tasks.get('calc-value-6').steps[1], 'hint', 'Минус в формуле производной сохраняется.');
+  restore(lesson('calc-special').prereq, 'text', '<p>√9 = 3. Число в нулевой степени равно 1. Для a/x сначала определяем ненулевой знаменатель.</p>');
+  assert.equal(edits, 11);
+}
+
 // Preserve the exact pre-guidance banks from #1094. The new seals include all
 // fields and all extra conditions. Restore the earlier vectors before undoing literal copy changes.
 function beforeCourseGuidance() {
@@ -240,6 +390,35 @@ function beforeCourseGuidance() {
   // Check every field of the new edition before restoring the old wording and drawings.
   assert.equal(digest(banks[1]), '47fa4c49b516a4309e286fd01618fecfe0830d42b93bc4e9dbe02bd32117c500');
   restorePlaneEdition(banks[1]);
+  assert.equal(digest(banks[0]), 'e7689548c5e2651ecb45e433aa7620b69cf3eb2491639af34a54ca8d766bd1e6');
+  restoreCalculusWording(banks[0]);
+  assert.equal(digest(banks[0]), 'fcbfefc9a774df2f9c12d0af38c7074e11ef014a80621bbb444be7928eb8011f');
+  restoreEquationWording(banks[0]);
+  assert.equal(digest(banks[0]), 'b66e1b447c5d0fbe37eca8965b2bc93adb64231d8f352c8f2cc8423aff839c10');
+  restoreAppliedWording(banks[0]);
+  // Seal the combined №3 + №7 bank before rolling back either set of edits.
+  assert.equal(digest(banks[0]), 'fffbe07f64401575e6ec4f01ab98160620c2c80b83d65a12133bb151bc05bb5c');
+  restoreAlgebraWording(banks[0]);
+  // №3 only changes three short reminders, one retry hint, six explanations and three model
+  // captions. Seal every field, then put the earlier wording back for the
+  // existing bank digests. In particular no numbers or task IDs are remapped.
+  assert.equal(digest(banks[0]), 'd0c046c65b5d04d936655ab16029ea538342cf4f074b65b09ebbfe67c148da20');
+  const stereo = new Map(banks[0].filter(l => l.group === 'stereometry').map(l => [l.id, l]));
+  stereo.get('stereo-prism').tasks.find(t => t.id === 'stereo-prism-volume-new').explanation = 'V = (5 · 12 : 2) · 6 = 180.';
+  stereo.get('stereo-prism').tasks.find(t => t.id === 'stereo-prism-lateral').explanation = 'Три боковые грани: 5 · 3 + 12 · 3 + 13 · 3 = 90. Основания в боковую поверхность не входят.';
+  stereo.get('stereo-pyramid').tasks.find(t => t.id === 'stereo-pyramid-height').explanation = 'S основания = 8² = 64. h = 3 · 64 : 64 = 3.';
+  stereo.get('stereo-cone').tasks.find(t => t.id === 'stereo-cone-volume').explanation = 'V/π = 3² · 8 : 3 = 24.';
+  stereo.get('stereo-sphere').tasks.find(t => t.id === 'stereo-sphere-area').explanation = 'S/π = 4 · 3² = 36.';
+  stereo.get('stereo-sphere').tasks.find(t => t.id === 'stereo-sphere-volume').explanation = 'V/π = 4 · 3³ : 3 = 36.';
+  const diagonal = stereo.get('stereo-box').tasks.find(t => t.id === 'stereo-box-diagonal');
+  diagonal.steps[2].hint = '13 · 13 = 169.';
+  diagonal.diagram.note = 'Оранжевая диагональ проходит внутри тела.';
+  stereo.get('stereo-box').prereq.text = '<p>Площадь прямоугольника: длина × ширина. Квадрат числа: число × само себя. Если d² = 169, то положительная длина d = 13.</p>';
+  stereo.get('stereo-cube').prereq.text = '<p>3² = 3 · 3 = 9. 3³ = 3 · 3 · 3 = 27. У куба шесть равных квадратных граней.</p>';
+  stereo.get('stereo-cylinder').prereq.text = '<p>Если диаметр равен 10, радиус равен 10 : 2 = 5. Запись V/π означает объём, делённый на π.</p>';
+  const pyramids = stereo.get('stereo-pyramid').tasks;
+  pyramids.find(t => t.id === 'stereo-pyramid-volume').diagram.note = 'Оранжевая высота перпендикулярна основанию. Это не боковое ребро.';
+  pyramids.find(t => t.id === 'stereo-pyramid-prism').diagram.labels.area = 'Основание как у призмы';
   // Nine vector diagrams have a second edition. Verify the entire new bank
   // before replaying the exact first edition for the older curriculum seals.
   assert.equal(digest(banks[0]), 'dbe27bb56c86d68e0fbf2b6aaac0ab3161a0a593974098ecc6bd440084c0f2cf');
@@ -328,7 +507,10 @@ test('H02 preserves the approved base curriculum, all task IDs, answers and orde
   // cube-edge steps. Seal the reviewed copy and independently restore the H02
   // bank: IDs, numerical answers, task ordering and every other field stay exact.
   assert.equal(digest(original.start), '1a346b954dc06d67ccbf2b8bdf206d5aeb575f42dd4e1e1f94f3cc44971fd1b6');
-  const restoredModules = {};
+  // Use the already restored stereometry wording for this older inverse.
+  const restoredModules = {
+    'ege-profil/start/stereo-data.js': plain(original.start.filter(l => l.group === 'stereometry'))
+  };
   const inverse = require('./fixtures/profile-reviewed-ratio-copy.json');
   assert.equal(inverse.length, 20);
   for (const entry of inverse) {
@@ -371,14 +553,28 @@ test('H02 preserves H01 parsing, START persistence and the existing exam bank', 
   // suite checks the legacy page using fixed 2026 task and scoring fixtures.
   const files = {
     'ege-profil/start/checks.js': 'cf2db7ec857df82b6aa5a2097a827f96f2da6e2c0e9a56f79c8087664715f242',
-    'ege-profil/start/state.js': 'dfa5eedcfbc8cb1316968cd3c16d6d6aa8ab7e791a3da038c6e1c5af3ae1619a',
+    'ege-profil/start/state.js': '62705a036b6e9c1b27b9a930dcfcf6ccb8676331a72d4509f0b7029fe03165ff',
     'ege-profil/exam/bank.js': '305b6bf3477df7c7c238f2b5885c177a144b2e7753d589c1357db8819fa377b8',
     'ege-profil/exam/variant.html': '5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d'
   };
   // Pin all four generations byte for byte. The files loop below checks
   // the entire current file, including the new ordering and history logic.
   // Undo only those edits and verify the full previously reviewed file too.
-  const beforeHistory = fs.readFileSync(path.join(root, 'ege-profil/start/state.js'), 'utf8')
+  // The personal handoff takes the source mode into account. Pin the entire
+  // new file above and restore just the previous remediate function so every
+  // earlier byte-for-byte contract also runs on the exact edition it covers.
+  const currentState = fs.readFileSync(path.join(root, 'ege-profil/start/state.js'), 'utf8');
+  const beforeHandoff = currentState.replace(
+    / function remediate\(id,taskId,fromMode=''\)\{[^]*?(?= return \{KEY,data,record,start,)/,
+    [
+      " function remediate(id,taskId){const l=known.get(id),t=l?.tasks.find(t=>t.id===taskId);if(!t)throw Error('Unknown remediation task');const saved=persist();const source=saved?refreshSession(id+':independent'):data.sessions[id+':independent'];if(source?.taskId===taskId&&!source.answers.length&&!source.done&&!source.registered){source.assisted=true;}",
+      " const key=id+':guided',old=saved?refreshSession(key):data.sessions[key];if(old?.taskId===taskId&&!old.done){persist();return old;}",
+      " const s={...condition(t,source?.taskId===taskId?source:null),taskId,step:0,wrong:false,assisted:true,familiar:!!data.seen[taskId],done:false,draft:'',answers:[],started:startedAt(),registered:false};data.seen[taskId]=Math.max(1,data.seen[taskId]||0);initTrace(s,key,true);data.sessions[key]=s;persist();return s;}",
+      ""
+    ].join('\n')
+  );
+  assert.equal(crypto.createHash('sha256').update(beforeHandoff).digest('hex'), 'dfa5eedcfbc8cb1316968cd3c16d6d6aa8ab7e791a3da038c6e1c5af3ae1619a');
+  const beforeHistory = beforeHandoff
     .replace(/const historyLessons = new Set\(\[[^]*?\]\);\n/, '')
     .replace('historyLessons.has(id)?priorWork', 'targetLessons.has(id)?priorWork')
     .replace('priorWork(id,includeIndependent=true)', 'priorWork(id)')

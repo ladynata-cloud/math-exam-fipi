@@ -157,3 +157,25 @@ for (const [id,kind] of Object.entries(kinds)) {
     }
   });
 }
+
+test('№9–10 · one number can arise from different mistakes', () => {
+  const {feedback} = require('../ege-profil/rehearsal/practice.js');
+  for (const [i, distance] of [39, 84, 154].entries()) {
+    const brake = bank.aBrake(i);
+    assert(brake.title.includes(distance + ' м'));
+    assert.doesNotMatch(brake.title, /время до остановки/i);
+    assert.match(feedback(bank.aHeat(i), String(bank.aHeat(i).mistake[0])).message, /килограммах.*килоджоулей/);
+  }
+  for (const i of [0, 1]) {
+    // (U/R)² and 2U/R both give 4.
+    const msg = feedback(bank.aPower(i), '4').message;
+    assert.match(msg, /напряжение само на себя.*сопротивление/);
+    assert.doesNotMatch(msg, /квадрат отношения/);
+  }
+  // 12/2 hours and the faster traveller's 6 km/h have the same number.
+  assert.match(feedback(bank.aMotion(1), '6').message, /часах.*скорость первого/);
+  // 12 − 8 = 8 / 2. A numeric submission alone cannot distinguish the two.
+  const msg = feedback(bank.aMissing(2), '4').message;
+  assert.doesNotMatch(msg, /ты вычел/i);
+  assert.match(msg, /доли работы.*производительности/);
+});

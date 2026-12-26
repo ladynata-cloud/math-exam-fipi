@@ -66,26 +66,42 @@
     ], [result(2, arrow(C, end, 'result'))]);
   }
 
-  function triangle(id, first, second, source) {
-    const firstEnd = first;
-    const end = sum(firstEnd, second);
+  // Keep the original point names and radio values for work already started.
+  // Each new set varies the endpoints and the position of each correct answer.
+  const variants = new Map();
+  function variant(build, args, labels, positions) {
+    const current = build(...args, labels);
+    current.steps.forEach(({ choices, answer }, i) => {
+      choices.splice(choices.indexOf(answer), 1);
+      choices.splice(positions[i], 0, answer);
+    });
+    variants.set(current.id, { ...current, conditionVersion: 2 });
+    return build(...args);
+  }
+
+  function triangle(id, first, second, source, labels) {
+    const [start, joint, last] = labels || 'ABC';
+    const end = sum(first, second);
     const closed = end.every(value => value === 0);
-    const finish = closed ? A : C;
-    const points = { A: [0, 0], B: firstEnd };
-    if (!closed) points.C = end;
+    const finish = closed ? start : last;
+    const points = { [start]: [0, 0], [joint]: first };
+    if (!closed) points[last] = end;
     if (source) Object.assign(points, { D: source, E: sum(source, second) });
-    const b = arrow(source ? D : B, source ? E : finish, 'b', 'b');
+    const b = arrow(source ? D : joint, source ? E : finish, 'b', 'b');
     const steps = [
-      step('Где должно быть начало второй стрелки?', B, 'Сначала пройди по стрелке a. Где ты остановился?', 'Вектор a оканчивается в B. Прикладываем туда начало вектора b, сохраняя его длину и направление.', [A, B, source ? D : C]),
-      step('Где закончится второй шаг?', finish, 'От B повтори направление и длину оранжевой стрелки.', 'Второй шаг заканчивается в точке ' + finish + '.', closed ? [A, B, E] : [B, C, source ? E : A]),
-      step('Какой вектор равен сумме a + b?', A + finish, 'Соедини начало первого шага с концом второго.', closed
-        ? 'Два шага привели обратно в A. Начало и конец совпадают, поэтому сумма равна нулевому вектору AA.'
-        : 'Весь путь начался в A и закончился в C. Стрелка AC изображает сумму a + b.',
-        closed ? ['BA', 'AA', 'AB'] : ['BC', 'CA', 'AC'])
+      step('Где должно быть начало второй стрелки?', joint, 'Сначала пройди по стрелке a. Где ты остановился?',
+        `Вектор a оканчивается в ${joint}. Прикладываем туда начало вектора b, сохраняя его длину и направление.`,
+        [start, joint, source ? D : last]),
+      step('Где закончится второй шаг?', finish, `От ${joint} повтори направление и длину оранжевой стрелки.`,
+        `Второй шаг заканчивается в точке ${finish}.`, closed ? [start, joint, E] : [joint, last, source ? E : start]),
+      step('Какой вектор равен сумме a + b?', start + finish, 'Соедини начало первого шага с концом второго.', closed
+        ? `Два шага привели обратно в ${start}. Начало и конец совпадают, поэтому сумма равна нулевому вектору ${start + start}.`
+        : `Весь путь начался в ${start} и закончился в ${last}. Стрелка ${start + last} изображает сумму a + b.`,
+        closed ? [joint + start, start + start, start + joint] : [labels ? start + joint : joint + last, last + start, start + last])
     ];
-    const given = [arrow(A, B, 'a', 'a'), b];
-    const reveal = [result(3, arrow(A, finish, 'result', 'сумма'))];
-    if (source) reveal.unshift(result(2, arrow(B, finish, 'b', 'b')));
+    const given = [arrow(start, joint, 'a', 'a'), b];
+    const reveal = [result(3, arrow(start, finish, 'result', 'сумма'))];
+    if (source) reveal.unshift(result(2, arrow(joint, finish, 'b', 'b')));
     return task(id, 'Сложи векторы a и b по правилу треугольника.', points, given, steps, reveal);
   }
 
@@ -133,26 +149,33 @@
         ], [result(2, arrow(p, q, 'guide'), arrow(r, q, 'guide')), result(3, arrow(o, q, 'result', 'сумма'))]));
   }
 
-  function opposite(id, from, to) {
-    return task(id, 'Дан вектор AB. Построй противоположный ему вектор.', { A: from, B: to }, [arrow(A, B)], [
-      step('Что станет началом стрелки после разворота AB?', B, 'Начало и конец поменяются местами.', 'Конец вектора AB — точка B. Она станет началом противоположной стрелки.', [A, B]),
-      step('Какой вектор противоположен AB?', 'BA', 'Сохрани длину и разверни стрелку.', 'У BA и AB одинаковая длина и противоположные направления. Записываем BA = −AB.', ['AB', 'AA', 'BA'])
-    ], [result(2, arrow(B, A, 'result'))]);
+  function opposite(id, from, to, [start, end] = 'AB') {
+    const forward = start + end, reverse = end + start;
+    return task(id, `Дан вектор ${forward}. Построй противоположный ему вектор.`, { [start]: from, [end]: to }, [arrow(start, end)], [
+      step(`Что станет началом стрелки после разворота ${forward}?`, end, 'Начало и конец поменяются местами.',
+        `Конец вектора ${forward} — точка ${end}. Она станет началом противоположной стрелки.`, [start, end]),
+      step(`Какой вектор противоположен ${forward}?`, reverse, 'Сохрани длину и разверни стрелку.',
+        `У ${reverse} и ${forward} одинаковая длина и противоположные направления. Записываем ${reverse} = −${forward}.`,
+        [forward, start + start, reverse])
+    ], [result(2, arrow(end, start, 'result'))]);
   }
 
-  function subtraction(id, first, second) {
-    return task(id, 'Векторы a и b имеют общее начало A. Построй разность a − b.',
-      { A: [0, 0], B: first, C: second }, [arrow(A, B, 'a', 'a'), arrow(A, C, 'b', 'b')], [
-        step('Где конец вычитаемого вектора b?', C, 'Вычитаем b. Проследи, куда указывает его наконечник.', 'Оранжевая стрелка b заканчивается в C.', [A, C, B]),
-        step('Какой вектор равен разности a − b?', 'CB', 'Какая стрелка доведёт от конца b до конца a? Тогда b вместе с этой стрелкой даст a.',
-          'Это CB: если пройти сначала по AC, а потом по CB, получится AB. Поэтому CB равно a − b. Другой способ — прибавить к a противоположный вектор к b.', ['BC', 'AC', 'CB'])
-      ], [result(2, arrow(C, B, 'result', 'разность'))]);
+  function subtraction(id, first, second, [origin, p, q] = 'ABC') {
+    const difference = q + p;
+    return task(id, `Векторы a и b имеют общее начало ${origin}. Построй разность a − b.`,
+      { [origin]: [0, 0], [p]: first, [q]: second }, [arrow(origin, p, 'a', 'a'), arrow(origin, q, 'b', 'b')], [
+        step('Где конец вычитаемого вектора b?', q, 'Вычитаем b. Проследи, куда указывает его наконечник.',
+          `Оранжевая стрелка b заканчивается в ${q}.`, [origin, q, p]),
+        step('Какой вектор равен разности a − b?', difference, 'Какая стрелка доведёт от конца b до конца a? Тогда b вместе с этой стрелкой даст a.',
+          `Это ${difference}: если пройти сначала по ${origin + q}, а потом по ${difference}, получится ${origin + p}. Поэтому ${difference} равно a − b. Другой способ — прибавить к a противоположный вектор к b.`,
+          [p + q, origin + q, difference])
+      ], [result(2, arrow(q, p, 'result', 'разность'))]);
   }
 
-  function scaling(id, a, factor) {
-    const target = factor === 0 ? A : C;
-    const points = { A: [0, 0], B: a, D: times(factor < 0 ? Math.abs(factor) : -Math.abs(factor || 1), a), E: [-a[1], a[0]] };
-    if (target === C) points.C = times(factor, a);
+  function scaling(id, a, factor, [end, reversed, side] = 'CDE') {
+    const target = factor === 0 ? A : end;
+    const points = { A: [0, 0], B: a, [reversed]: times(-factor || -1, a), [side]: [-a[1], a[0]] };
+    if (factor !== 0) points[end] = times(factor, a);
     const expression = minus(factor) + 'a';
     const direction = factor > 0 ? 'Сонаправлен с a' : factor < 0 ? 'Направлен противоположно a' : 'Нулевой';
     return task(id, 'Дан вектор a. Отложи вектор ' + expression + ' от точки A.', points, [arrow(A, B, 'a', 'a')], [
@@ -163,8 +186,8 @@
       step('В какой точке закончится вектор ' + expression + '?', target,
         factor === 0 ? 'Начало и конец нулевого вектора совпадают.' : 'Повтори длину a ' + Math.abs(factor) + ' раза в выбранном направлении.',
         factor === 0 ? 'У вектора 0a длина равна нулю. Его начало и конец — точка A.'
-          : 'Конец находится в C. Длина новой стрелки в ' + Math.abs(factor) + ' раза больше длины a.',
-        factor === 0 ? [A, D, B] : [D, B, C])
+          : 'Конец находится в ' + end + '. Длина новой стрелки в ' + Math.abs(factor) + ' раза больше длины a.',
+        factor === 0 ? [A, reversed, B] : [reversed, B, end])
     ], [result(2, arrow(A, target, 'result', expression))]);
   }
 
@@ -257,12 +280,12 @@
     lesson('triangle', 'Сложение по правилу треугольника', 'Поставь вторую стрелку в конец первой и изобрази весь путь.',
       'Отложи второй вектор от конца первого. Вектор суммы идёт от начала первого вектора к концу второго. То же правило работает, когда стрелки лежат на одной прямой.',
       'Проследи две стрелки по порядку. Отметь, где начался весь путь и где он закончился.', [
-        triangle('triangle-connected', [3, 0], [0, 2]),
-        triangle('triangle-transfer', [2, 1], [1, -2], [-2, 2]),
+        variant(triangle, ['triangle-connected', [3, 0], [0, 2], null], 'ABC', [2, 1, 0]),
+        variant(triangle, ['triangle-transfer', [2, 1], [1, -2], [-2, 2]], 'MNP', [0, 2, 2]),
         triangle('triangle-return', [3, 0], [-3, 0], [4, 2]),
-        triangle('triangle-left', [-2, 0], [0, 3]),
-        triangle('triangle-transfer-up', [1, -2], [2, 3], [-2, -2]),
-        triangle('triangle-inline', [0, 2], [0, 2], [2, -2])
+        variant(triangle, ['triangle-left', [-2, 0], [0, 3], null], 'BCA', [1, 0, 1]),
+        variant(triangle, ['triangle-transfer-up', [1, -2], [2, 3], [-2, -2]], 'KLM', [2, 1, 0]),
+        variant(triangle, ['triangle-inline', [0, 2], [0, 2], [2, -2]], 'NPR', [0, 2, 2])
       ]),
     lesson('parallelogram', 'Сложение по правилу параллелограмма', 'Отложи обе стрелки из одной точки и проведи диагональ суммы.',
       'Если у двух неколлинеарных векторов общее начало, дострой параллелограмм на этих стрелках. Сумма — диагональ из общего начала. По двум сторонам параллелограмма можно пройти в любом порядке: конец суммы будет тот же.',
@@ -278,21 +301,21 @@
       'У противоположных векторов одинаковая длина и противоположные направления. Вектор BA противоположен AB. Чтобы вычесть b, прибавь противоположный к b вектор. Если у a и b общее начало, стрелка a − b идёт от конца b к концу a.',
       'Представь, что уже прошёл по b. Какая стрелка доведёт тебя оттуда до конца a?', [
         opposite('opposite-horizontal', [0, 0], [3, 0]),
-        subtraction('difference-perpendicular', [3, 0], [0, 2]),
-        subtraction('difference-collinear', [4, 0], [1, 0]),
-        opposite('opposite-diagonal', [-1, -1], [1, 2]),
-        subtraction('difference-slanted', [-1, 2], [2, -1]),
-        subtraction('difference-left', [-3, 1], [-1, 2])
+        variant(subtraction, ['difference-perpendicular', [3, 0], [0, 2]], 'PMN', [0, 1]),
+        variant(subtraction, ['difference-collinear', [4, 0], [1, 0]], 'KLM', [2, 0]),
+        variant(opposite, ['opposite-diagonal', [-1, -1], [1, 2]], 'CD', [0, 1]),
+        variant(subtraction, ['difference-slanted', [-1, 2], [2, -1]], 'STR', [1, 2]),
+        variant(subtraction, ['difference-left', [-3, 1], [-1, 2]], 'KNP', [2, 0])
       ]),
     lesson('scale', 'Умножение вектора на число', 'Измени длину стрелки и проверь её направление.',
       'При умножении на положительное число направление сохраняется. При умножении на отрицательное — меняется на противоположное. Длина умножается на модуль числа. Умножение на нуль даёт нулевой вектор.',
       'Сначала посмотри на знак числа. Затем реши, во сколько раз изменится длина.', [
-        scaling('scale-two-right', [2, 0], 2),
-        scaling('scale-minus-two-up', [0, 2], -2),
+        variant(scaling, ['scale-two-right', [2, 0], 2], 'KLM', [0, 1]),
+        variant(scaling, ['scale-minus-two-up', [0, 2], -2], 'MLK', [1, 2]),
         scaling('scale-zero', [2, 1], 0),
-        scaling('scale-two-diagonal', [-1, 1], 2),
-        scaling('scale-minus-three', [1, -1], -3),
-        scaling('scale-three-up', [0, 1], 3)
+        variant(scaling, ['scale-two-diagonal', [-1, 1], 2], 'LKM', [2, 0]),
+        variant(scaling, ['scale-minus-three', [1, -1], -3], 'MLK', [0, 2]),
+        variant(scaling, ['scale-three-up', [0, 1], 3], 'KML', [1, 1])
       ]),
     lesson('coordinates', 'Координаты вектора по клеткам', 'Посчитай шаги от начала к концу и поставь знаки.',
       'Первая координата показывает изменение по горизонтали, вторая — по вертикали. Вправо и вверх считаем со знаком плюс, влево и вниз — со знаком минус. Если заданы координаты точек, вычти координаты начала из координат конца по каждой оси.',
@@ -325,6 +348,9 @@
         dot('dot-diagonal-right-angle', [1, 2], [-2, 1])
       ])
   ];
+  root.ProfileVectorPractice = Object.fromEntries(lessons
+    .filter(lesson => lesson.tasks.some(t => variants.has(t.id)))
+    .map(lesson => [lesson.id, lesson.tasks.map(t => variants.get(t.id) || t)]));
   root.ProfileVectorBasics = lessons;
   if (typeof module !== 'undefined' && module.exports) module.exports = lessons;
 })(globalThis);

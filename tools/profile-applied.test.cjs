@@ -231,3 +231,82 @@ test('all figures remain finite; only earned answers appear and instructional re
   }
   dom.window.close();
 });
+
+test('№9–10 · the measured quantity, units and the time difference agree with the question', () => {
+  const {forAnswer} = require('../ege-profil/start/practice-feedback.js');
+  const checker = require('../ege-profil/start/checks.js');
+  for (const lesson of lessons.filter(l => l.group === 'applied')) for (const task of lesson.tasks) {
+    const m = task.meta;
+    function diagnostic(wrong, marker, index = task.steps.length - 1) {
+      const modes = index === task.steps.length - 1 ? ['guided', 'plan', 'independent'] : ['guided'];
+      for (const mode of modes) {
+        const step = mode === 'guided' ? index : 0;
+        const question = mode === 'guided' ? task.steps[step] : task;
+        const request = input => forAnswer({lesson, task, question, step, mode, input: String(input)});
+        assert(!checker.check(question.answer, String(wrong)), task.id);
+        const message = request(wrong);
+        assert.match(message, marker, task.id);
+        assert.doesNotMatch(message, /\d/, task.id);
+        assert.equal(request(question.answer), null, task.id);
+      }
+    }
+    if (m.kind === 'heat') {
+      assert.equal(task.diagram.rows[1].name, 'Удельная теплоёмкость c');
+      assert.match(task.steps[0].why, /Дж\/°C/);
+      assert.match(task.steps[0].hint, /удельную теплоёмкость/);
+    }
+    if (m.kind === 'braking') {
+      const stop = m.speed / m.acceleration;
+      assert(task.answer < stop);
+      assert.equal(task.diagram.target, `Время прохождения ${m.distance} м, с`);
+      diagnostic(stop, /до полной остановки/);
+      diagnostic(2 * stop - task.answer, /после остановки/);
+    }
+    if (m.kind === 'voltage-limit') diagnostic(-task.answer, /неотрицательно/);
+    if (m.kind === 'motion' || m.kind === 'production') {
+      const negative = -(task.answer + (m.askFast ? 0 : m.difference));
+      diagnostic(negative, /положительна/);
+      if (m.askFast) diagnostic(negative, /положительна/, 3);
+      if (m.kind === 'production') assert.match(task.prompt, /каждый.*затрачивает.*меньше времени/);
+    }
+    if (m.kind === 'missing-worker') {
+      diagnostic(m.joint, /долю резервуара/, 0);
+      diagnostic(m.first - m.joint, /доли резервуара/);
+    }
+    if (m.kind === 'two-mixtures') {
+      const strong = task.steps[2].answer - task.answer, salt = task.steps[3].answer;
+      if (strong !== task.answer) diagnostic(strong, /крепкого раствора/);
+      if (salt !== task.answer) diagnostic(salt, /масса соли/);
+    }
+    if (['mixture', 'two-mixtures'].includes(m.kind) && task.steps.slice(0, -1).some(s => s.answer === task.answer)) {
+      assert.match(task.explanation, /совпала|Массы двух растворов равны/);
+    }
+  }
+});
+
+test('№10 · prompts, theory and optional tables do not solve the pending step', () => {
+  const {JSDOM} = require('jsdom');
+  const {render} = require('../ege-profil/start/applied-tasks.js');
+  const dom = new JSDOM('<div id="model"></div>');
+  const container = dom.window.document.getElementById('model');
+  try {
+    assert.doesNotMatch(lessons.find(l => l.id === 'applied-motion').intro, /216/);
+    const lesson = lessons.find(l => l.id === 'applied-work');
+    assert.doesNotMatch(lesson.intro, /480|1\/6/);
+    for (const task of lesson.tasks) {
+      const m = task.meta;
+      const hours = m.kind === 'joint-work' ? [m.first, m.second] : m.kind === 'missing-worker' ? [m.joint] : [];
+      for (const [step, time] of hours.entries()) {
+        const dispose = render(container, task, {mode:'guided', step, solved:false});
+        container.querySelector('[data-model-action="explain"]').click();
+        const table = container.querySelector('[aria-label="Связь величин"]');
+        assert(table);
+        const current = task.steps[step];
+        const shown = current.prompt + ' ' + current.hint + ' ' + table.textContent;
+        assert(!shown.includes('1/' + time), task.id);
+        if (step) assert(table.textContent.includes('1/' + hours[step - 1]), 'earned fraction retained');
+        dispose();
+      }
+    }
+  } finally { dom.window.close(); }
+});

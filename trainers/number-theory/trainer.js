@@ -38,6 +38,53 @@
   const requested = new URLSearchParams(window.location.search).get('task');
   let state = initial(taskMap.has(requested) ? requested : defaultTaskId, 'guided');
 
+  // Keep the private scratchpad out of the bridge schema and shared sessions.
+  const personal = window.parent === window &&
+    Array.from(new URLSearchParams(window.location.search).keys()).every(key => key === 'task');
+  const drafts = new Map();
+  let trail = emptyTrail();
+  function emptyTrail() {
+    return { attempted: false, solved: false, familiar: false, method: '', previous: '' };
+  }
+  function remember() {
+    if (!personal) return;
+    const saved = getState();
+    for (const field of ['answer', 'divisorDraftA', 'divisorDraftB', 'quotientDraftA', 'quotientDraftB']) {
+      if (!/^[0-9 ]*$/.test(saved[field])) {
+        saved[field] = '';
+        saved.feedback = { scope: 'none', code: 'none' };
+      }
+    }
+    drafts.set(state.taskId, { saved, trail: { ...trail } });
+    try {
+      const current = window.history.state;
+      if (current != null && Object.getPrototypeOf(current) !== Object.prototype) return;
+      const mxNumberPractice = { kind, requested, active: state.taskId, entries: Array.from(drafts.values()) };
+      window.history.replaceState({ ...current, mxNumberPractice }, '');
+    } catch { /* Navigation still works with the in-memory drafts. */ }
+  }
+  function resume() {
+    if (!personal || window.location.hash === '#lcm-jumps') return;
+    try {
+      const data = window.history.state?.mxNumberPractice;
+      if (!data || data.kind !== kind || data.requested !== requested) return;
+      list(data.entries, taskMap.size);
+      for (const entry of data.entries) {
+        const saved = validateState(entry.saved);
+        const info = entry.trail;
+        record(info, Object.keys(emptyTrail()));
+        if (typeof info.solved !== 'boolean' || typeof info.attempted !== 'boolean' || typeof info.familiar !== 'boolean' ||
+            !['', 'list', 'factors'].includes(info.method) || (info.method && !saved.hintUsed) ||
+            !(info.previous === '' || taskMap.has(info.previous))) fail();
+        drafts.set(saved.taskId, { saved, trail: info });
+      }
+      const active = drafts.get(data.active);
+      if (!active) fail();
+      state = validateState(active.saved);
+      trail = { ...active.trail };
+    } catch { drafts.clear(); }
+  }
+
   function fail() { throw new Error('Invalid number theory trainer state'); }
   function record(value, keys) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) fail();
@@ -155,7 +202,7 @@
   function clearFeedback() { state.feedback = { scope: 'none', code: 'none' }; }
   function feedback(scope, code) { state.feedback = { scope: scope, code: code }; }
   function advanceHint() { state.hintLevel = 1; }
-  function commit(focus) { render(focus); notify(); }
+  function commit(focus) { remember(); render(focus); notify(); }
   function positiveInteger(raw) {
     if (!/^[0-9]+$/.test(raw.trim())) return null;
     const n = Number(raw.trim());
@@ -246,13 +293,48 @@
   }
   function checkAnswer() {
     if (state.mode !== 'independent' && state.stage !== 'answer') return;
+    if (personal) {
+      const status = math.evaluateAnswer(kind, task().a, task().b, state.answer).status;
+      if (status === 'wrong') trail.attempted = true;
+      if (status === 'correct') trail.solved = true;
+    }
     feedback('answer', 'check'); commit('answer-input');
+  }
+  function hasWork() {
+    return trail.attempted || trail.solved || trail.familiar || state.hintUsed || state.answer.trim() || state.rowsA.length ||
+      state.activeA || state.divisorDraftA || state.feedback.scope === 'factor-a';
+  }
+  function switchTo(id, mode) {
+    const open = state.settingsOpen;
+    const from = state.taskId;
+    remember();
+    const old = drafts.get(id);
+    state = old ? validateState(old.saved) : initial(id, mode);
+    trail = old ? { ...old.trail } : emptyTrail();
+    if (old) trail.familiar = true;
+    trail.previous = from === id ? '' : from;
+    state.settingsOpen = open;
+    commit(state.mode === 'independent' ? 'answer-input' : 'divisor-a');
+    document.getElementById('trainer').scrollIntoView?.({ block: 'start' });
+  }
+  function practiceAgain() {
+    const items = math.bank.filter(entry => entry.level === task().level);
+    const start = items.indexOf(task()) + 1;
+    const answer = item => kind === 'nod' ? math.gcd(item.a, item.b) : math.lcm(item.a, item.b);
+    const previous = answer(task());
+    const working = hasWork();
+    const choices = items.slice(start).concat(items.slice(0, start - 1))
+      .filter(item => !working || answer(item) !== previous);
+    const next = choices.find(item => !drafts.has(item.id));
+    // When all suitable pairs have been seen, resume one instead of erasing its work.
+    switchTo((next || choices[0]).id, 'independent');
   }
   function chooseTask(offset, mode, level) {
     const entries = math.bank.filter(function (entry) { return entry.level === (level || task().level); });
     let index = entries.findIndex(function (entry) { return entry.id === state.taskId; });
     if (level) index = 0;
     else index = (index + offset + entries.length) % entries.length;
+    if (personal) return switchTo(entries[index].id, mode || state.mode);
     const open = state.settingsOpen;
     state = initial(entries[index].id, mode || state.mode);
     state.settingsOpen = open;
@@ -291,6 +373,21 @@
     const row = h('div', 'input-row'); row.append(field); wrap.append(row);
     return { wrap: wrap, row: row, field: field };
   }
+  function nextAction(code) {
+    const { a, b } = task();
+    const n = Number(state.answer);
+    if (kind === 'nod') {
+      if (code === 'not-greatest-divisor') {
+        return ' Раздели ' + a + ' и ' + b + ' на свой делитель. Найди ещё один общий простой множитель у частных.';
+      }
+      return ' Начни с деления ' + (a % n ? a : b) + ' на свой ответ. Если есть остаток, выпиши делители числа ' + Math.min(a, b) + ' от большего к меньшему и проверь, на какие из них делится ' + Math.max(a, b) + '.';
+    }
+    if (code === 'duplicated-common-factors' || code === 'not-least-multiple') {
+      return ' Разложи ' + a + ' и ' + b + ' на простые множители. Сравни, сколько раз каждый простой множитель встречается в двух разложениях. Выбери большее количество.';
+    }
+    return ' Раздели свой ответ на ' + (n % a ? a : b) + '. При остатке выписывай кратные числа ' +
+      Math.max(a, b) + ' по порядку и проверяй делимость на ' + Math.min(a, b) + '.';
+  }
   function feedbackText() {
     const f = state.feedback;
     if (f.scope === 'none') return null;
@@ -298,8 +395,11 @@
       const result = math.evaluateAnswer(kind, task().a, task().b, state.answer);
       let message = result.message;
       if (result.status === 'correct') {
-        message += state.guidedUsed ? ' Этот пример разобран по шагам.' :
-          state.hintUsed ? ' В этом примере использована подсказка.' : ' Ответ получен без подсказок.';
+        if (personal && trail.familiar) message += ' Это повтор знакомого примера.';
+        message += personal && trail.method ? ' Использован разбор.' :
+          state.guidedUsed ? ' Этот пример разобран по шагам.' :
+          state.hintUsed ? ' В этом примере использована подсказка.' :
+          personal && trail.familiar ? '' : ' Ответ получен без подсказок.';
       }
       return { text: message, tone: result.status === 'correct' ? 'success' : 'error' };
     }
@@ -552,24 +652,65 @@
     }
     return card;
   }
+  function renderMethods(card) {
+    const row = h('div', 'task-bottom');
+    for (const [id, label] of [['list', kind === 'nod' ? 'Перебрать делители' : 'Перебрать кратные'],
+      ['factors', 'Показать разбор']]) {
+      const control = button('method-' + id, label, 'secondary');
+      control.setAttribute('aria-pressed', String(trail.method === id));
+      row.append(control);
+    }
+    card.append(row);
+    if (!trail.method) return;
+    const { a, b } = task();
+    const info = analysis();
+    const box = h('div', 'hint-box');
+    box.id = 'number-method';
+    box.setAttribute('role', 'status');
+    if (trail.method === 'list') {
+      box.append(paragraph(kind === 'nod'
+        ? 'Выпиши делители числа ' + info.smaller + ' от большего к меньшему. На каждый раздели ' + info.larger + '. Остановись при первом делении без остатка.'
+        : 'Начни с числа ' + info.larger + '. Если оно не делится на ' + info.smaller + ', прибавь ' + info.larger + ' и снова проверь. Возьми первое подходящее число.'));
+    } else {
+      box.append(paragraph(a + ' = ' + expression(info.aFactors) + '. ' + b + ' = ' + expression(info.bFactors) + '.'));
+      if (kind === 'nod') {
+        box.append(paragraph(info.commonFactors.length
+          ? 'Из каждой пары одинаковых множителей возьми один. НОД = ' + expression(info.commonFactors) + ' = ' + info.gcd + '.'
+          : 'Общих простых множителей нет. Единственный общий положительный делитель равен 1.'));
+      } else {
+        box.append(paragraph(info.missingFromLarger.length
+          ? 'Добавь к большему числу только недостающие множители. НОК = ' + info.larger + ' × ' + expression(info.missingFromLarger) + ' = ' + info.lcm + '.'
+          : 'Большее число уже делится на меньшее. НОК = ' + info.lcm + '.'));
+      }
+    }
+    card.append(box);
+  }
   function renderAnswer() {
     const card = h('section', 'work-card'); card.id = 'answer-section';
     card.append(heading(state.mode === 'guided' ? 4 : '→', 'Вычисли ' + name + ' и проверь'));
     if (state.mode === 'independent') {
       card.append(paragraph(state.guidedUsed || state.hintUsed ? 'В этом примере открывалась поддержка. Можно закончить его или выбрать другой для самостоятельной проверки.' : 'Реши на листе или в уме. Разбор текущего примера можно открыть в любой момент.', 'independent-note'));
     }
+    if (personal && trail.familiar) card.append(paragraph('Знакомый пример. Продолжи своё решение.', 'independent-note'));
     const entry = input('answer-input', state.answer, name + '(' + task().a + ', ' + task().b + ') — впиши одно целое число:');
     entry.row.append(button('check-answer', 'Проверить', 'primary')); card.append(entry.wrap, feedbackNode('answer'));
-    const checked = state.feedback.scope === 'answer' && math.evaluateAnswer(kind, task().a, task().b, state.answer).status === 'correct';
+    const verdict = state.feedback.scope === 'answer' ? math.evaluateAnswer(kind, task().a, task().b, state.answer) : null;
+    if (personal && verdict?.status === 'wrong') {
+      const action = paragraph(nextAction(verdict.code).trim(), 'feedback info');
+      action.id = 'number-action'; action.setAttribute('role', 'status'); card.append(action);
+    }
+    const checked = verdict?.status === 'correct';
     if (checked) {
       const value = Number(state.answer.trim());
       const proof = kind === 'nod' ? task().a + ' : ' + value + ' = ' + (task().a / value) + ';  ' + task().b + ' : ' + value + ' = ' + (task().b / value) :
         value + ' : ' + task().a + ' = ' + (value / task().a) + ';  ' + value + ' : ' + task().b + ' = ' + (value / task().b);
       card.append(paragraph('Проверка: ' + proof + '.', 'answer-proof'));
     }
+    if (personal && state.mode === 'independent' && trail.attempted) renderMethods(card);
     helpControl(card);
     const fresh = h('div', 'fresh-row');
     fresh.append(button('fresh-independent', 'Другой пример самостоятельно →', 'secondary'));
+    if (personal && trail.previous) fresh.append(button('resume-previous', 'Вернуться к прошлому примеру', 'quiet'));
     card.append(fresh); return card;
   }
   function render(focus) {
@@ -584,6 +725,10 @@
       if (state.stage === 'answer') fragment.append(renderAnswer());
     } else fragment.append(renderAnswer());
     root.replaceChildren(fragment);
+    if (personal) {
+      const example = document.querySelector('.public-explanation p:last-child');
+      if (example) example.hidden = task().a === 12 && task().b === 18;
+    }
     const target = activeId && document.getElementById(activeId);
     if (target && !target.disabled) {
       target.focus({ preventScroll: true });
@@ -611,7 +756,17 @@
       if (id === 'show-guided-help') state.hintUsed = true;
       clearFeedback(); commit(); return;
     }
-    if (id === 'mode-independent') { state.mode = 'independent'; clearFeedback(); commit('answer-input'); return; }
+    if (id === 'mode-independent') {
+      if (personal && !hasWork() && state.mode === 'guided') state.guidedUsed = false;
+      state.mode = 'independent'; clearFeedback(); commit('answer-input'); return;
+    }
+    if (personal && (id === 'method-list' || id === 'method-factors')) {
+      trail.method = id.slice(7); state.hintUsed = true; commit(id); return;
+    }
+    if (personal && id === 'resume-previous' && trail.previous) {
+      switchTo(trail.previous, state.mode); return;
+    }
+    if (personal && id === 'fresh-independent') { practiceAgain(); return; }
     if (id === 'next-task' || id === 'previous-task') { chooseTask(id === 'next-task' ? 1 : -1); return; }
     if (id === 'fresh-independent') { chooseTask(1, 'independent'); return; }
     if (id === 'hint-toggle') { state.hintOpen = !state.hintOpen; if (state.hintOpen) state.hintUsed = true; commit('hint-toggle'); return; }
@@ -630,11 +785,13 @@
     if (!Object.prototype.hasOwnProperty.call(fields, target.id)) return;
     const value = target.value.replace(/[<>\u0000-\u001f]/g, '').slice(0, 24);
     if (target.value !== value) target.value = value;
+    if (personal && target.id === 'answer-input' && trail.solved) trail.familiar = true;
     state[fields[target.id]] = value;
     clearFeedback();
     root.querySelectorAll('.feedback').forEach(function (node) { node.textContent = ''; node.className = 'feedback'; });
+    root.querySelector('#number-action')?.remove();
     const proof = root.querySelector('.answer-proof'); if (proof) proof.remove();
-    notify();
+    remember(); notify();
   });
   root.addEventListener('change', function (event) {
     if (event.target.id === 'level-select') chooseTask(0, state.mode, Number(event.target.value));
@@ -647,14 +804,14 @@
   });
   root.addEventListener('toggle', function (event) {
     if (event.target.id !== 'task-settings' || !root.contains(event.target) || state.settingsOpen === event.target.open) return;
-    state.settingsOpen = event.target.open; notify();
+    state.settingsOpen = event.target.open; remember(); notify();
   }, true);
 
   if (window.parent !== window) document.body.classList.add('embedded');
   window.NumberTheoryTrainer = Object.freeze({ getState: getState, applyState: applyState, validateState: validateState });
   window.getBoardTrainerState = getState;
   window.applyBoardTrainerState = applyState;
-  render();
+  resume(); render();
   if (window.MathExamBoard) {
     window.MathExamBoard.register({
       id: 'grade6-' + kind, version: '1.1.0', stateSchemaVersion: 1,

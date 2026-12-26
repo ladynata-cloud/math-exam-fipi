@@ -133,5 +133,11 @@ test('№7 · формула двойного угла и допустимост
     near(q.steps[1][2], ratio);
     near(q.answer, coefficient * ratio);
     assert.equal(q.mistake[0], coefficient);
+    // In the first variant the entered value is also the correct step 2.
+    if (i === 0) assert.equal(q.mistake[0], q.steps[1][2]);
+    assert(q.mistake[1].includes('множитель ' + coefficient + ' перед синусом'));
+    assert.match(q.mistake[1], /коэффициент из формулы двойного угла.*умножить/);
+    assert.doesNotMatch(q.mistake[1], /только множитель/);
+    assert(!q.mistake[1].includes(String(q.answer)));
   }
 });
