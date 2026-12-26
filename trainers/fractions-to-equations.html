@@ -132,6 +132,7 @@ const URL_BASE=HOME+'/trainers/fractions-to-equations.html';
 const KEY='mathExam.fractionsToEquations.v1';
 const PAIR_ENTRY='mathExamFractionPair';
 const POSITION_ENTRY='mathExamFractionPosition';
+const TEACHER_ENTRY='mathExamFractionTeacherSet';
 const offline=location.protocol==='file:';
 if(offline){document.querySelector('[data-mathexam-home-link]').href=HOME+'/';$('download').hidden=true;}
 else if(typeof URL.createObjectURL==='function'){
@@ -304,6 +305,7 @@ function info(){
 function savePosition(dropHash=false){
  try{
    const entry={...history.state,[POSITION_ENTRY]:[v,i]};
+   if(location.hash==='#teacher')entry[TEACHER_ENTRY]=teacherSet;
    if(returnTo)entry[PAIR_ENTRY]=returnTo;
    else delete entry[PAIR_ENTRY];
    history.replaceState(entry,'',dropHash?location.pathname+location.search:location.href);
@@ -332,8 +334,7 @@ function setButtons(holder,active,change){
 function beginReview(){
  if(v===3&&!state.beganReview)state.beganReview=Date.now();
 }
-function savedPair(){
- const pair=history.state?.[PAIR_ENTRY];
+function checkedPair(pair){
  if(!pair||!Number.isInteger(pair.from)||!Number.isInteger(pair.to)||!Number.isInteger(pair.index))return null;
  const source=state.rows[pair.from]?.[pair.index];
  if(!source||!bank[pair.to]?.[pair.index]||pair.from===pair.to||pair.to===3||(!source.ok&&!source.reveal))return null;
@@ -527,7 +528,8 @@ function sheet(variant,keys){
  return '<section class="paper"><div class="tag">MathExam · Вариант '+names[variant]+'</div><h2>'+(keys?'Ключи и проверка':'От дробей до уравнений')+'</h2>'+(keys?'':'<p>Запиши решение. В уравнениях проверь ответ подстановкой.</p>')+'<ol>'+items.join('')+'</ol></section>';
 }
 function teacher(j,focus=false){
- teacherSet=j;$('student').hidden=true;$('teacher').hidden=false;
+ teacherSet=j;savePosition();
+ $('student').hidden=true;$('teacher').hidden=false;
  $('switch').href='#student';$('switch').textContent='К занятию';
  setButtons('sets',j,index=>teacher(index,true));
  $('open').href='#set-'+codes[j];$('url').value=URL_BASE+'#set-'+codes[j];
@@ -561,14 +563,24 @@ $('yes').onclick=()=>edit(()=>{
  returnTo=null;v=0;i=0;teacherSet=0;savePosition();save();go();
 },true);
 function go(){
- const position=history.state?.[POSITION_ENTRY];
+ const entry=history.state,hash=location.hash;
+ const position=entry?.[POSITION_ENTRY];
  if(Array.isArray(position)&&position.every(Number.isInteger)&&bank[position[0]]?.[position[1]]){
    [v,i]=position;
  }
- returnTo=location.hash?null:savedPair();
+ if(hash==='#teacher'||hash==='#student'){
+   // A change of view keeps the exercise and the way back in this tab.
+   returnTo=checkedPair(entry?.[PAIR_ENTRY])||checkedPair(returnTo);
+ }else{
+   returnTo=hash?null:checkedPair(entry?.[PAIR_ENTRY]);
+ }
  if(returnTo){v=returnTo.to;i=returnTo.index;}
- if(location.hash==='#teacher'){teacher(Math.min(v,2));return}
- const match=/^#set-([ABCR])$/.exec(location.hash);
+ if(hash==='#teacher'){
+   const saved=entry?.[TEACHER_ENTRY];
+   teacher(Number.isInteger(saved)&&saved>=0&&saved<3?saved:Math.min(v,2));
+   return;
+ }
+ const match=/^#set-([ABCR])$/.exec(hash);
  if(match){
    const variant=codes.indexOf(match[1]);
    if(v!==variant){v=variant;i=Math.max(0,state.rows[v].findIndex(x=>!x.ok&&!x.reveal));}
