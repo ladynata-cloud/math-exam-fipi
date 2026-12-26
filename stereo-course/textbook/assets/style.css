@@ -127,3 +127,36 @@ button{max-width:100%;white-space:normal}
 .ep-control{min-width:0}.ep-prompt{font-size:1.1rem;font-weight:700;line-height:1.4}.ep-form{margin:.5rem 0}.ep-form input{font-size:1.1rem;margin:.45rem 0;min-height:48px}.ep-symbols button{padding:.1rem .6rem;min-height:38px;font-size:1.05rem;min-width:44px;text-align:center}
 .ep-feedback:not(:empty),.ep-hint,.ep-correct,.ep-complete{padding:.6rem;border-radius:.5rem;margin:.55rem 0;line-height:1.45}.ep-feedback:not(:empty){background:#fff3da;border-left:4px solid #be8c27}.ep-hint{background:#f8faf9;border:1px solid #e0e9e2}.ep-correct,.ep-complete{background:#edf8ef;border-left:4px solid #297551}.ep-correct p,.ep-hint p{margin:.3rem 0}.ep-complete button{display:block;margin:.5rem 0}.ep-control>button{margin:.4rem 0}
 @media(max-width:760px){.ep-grid{grid-template-columns:1fr}.ep-panel{padding:.65rem}.ep-scene svg{max-height:265px}.ep-switch button{flex:1 1 100%}}
+
+/* Narrow reading pages. Leave room for a second title line with wider
+   system fonts. The scene viewer keeps its full viewBox and label scale. */
+@media (max-width: 430px) {
+  .textbook-reading .textbook-lesson-header {
+    row-gap: .15rem;
+    margin-block: .2rem .25rem;
+  }
+  .textbook-reading .textbook-lesson-header > button {
+    min-height: 44px;
+    font-size: .9rem;
+  }
+  .textbook-reading .textbook-lesson-header .companion-identity {
+    font-size: .9rem;
+    line-height: 1.3;
+  }
+  .textbook-reading .textbook-lesson-header > h1 {
+    min-width: 0;
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.18;
+    text-wrap: balance;
+  }
+  .textbook-reading .textbook-condition {
+    font-size: 1.06rem;
+    line-height: 1.36;
+    margin-bottom: .4rem;
+  }
+  .textbook-reading .textbook-goal {
+    line-height: 1.35;
+    margin-block: .4rem .5rem;
+  }
+}
