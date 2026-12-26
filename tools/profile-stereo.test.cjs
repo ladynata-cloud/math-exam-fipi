@@ -225,3 +225,24 @@ test('every task renders finite SVG; cone radius and height form a visible trian
   }
   dom.window.close();
 });
+
+test('№3 · совпадение чисел не означает совпадение величин', () => {
+  const task = id => tasks.find(t => t.id === 'stereo-' + id);
+  const { forAnswer } = require('../ege-profil/start/practice-feedback.js');
+  for (const id of ['prism-volume-new', 'prism-lateral']) {
+    const t = task(id);
+    const lesson = lessons.find(l => l.tasks.includes(t));
+    const message = forAnswer({ lesson, task: t, question: t, mode: 'independent', input: '30', step: 0 });
+    assert.match(message, /площад/);
+    assert.match(message, /периметр/);
+    assert.match(t.explanation, /3, 4 и 5/);
+    const p = 3 + 4 + 5, area = 3 * 4 / 2;
+    const factor = id === 'prism-lateral' ? p : area;
+    assert.notEqual(p, area);
+    assert(t.explanation.includes(factor + ' · ' + t.meta.h + ' = ' + factor * t.meta.h));
+  }
+  assert.match(task('pyramid-height').explanation, /кубических.*квадратных.*6/);
+  assert.match(task('cone-volume').explanation, /6² · 8 : 3 = 96.*48/);
+  assert.match(task('sphere-area').explanation, /4 раза.*8 раз/);
+  assert.match(task('sphere-volume').explanation, /r = 1.*V\/π = 4\/3.*S\/π = 4/);
+});

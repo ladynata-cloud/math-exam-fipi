@@ -10,7 +10,7 @@ const data = {titles:{}};
 const subjects = ['arithmetic','algebra','geometry','skanavi'];
 const firstEditions = ['popova','makarychev','pogorelov'];
 const newest = ['pchelko','nikitin','kolmogorov'];
-const additions = [...firstEditions,...newest,'larichev','pogorelov-space'];
+const additions = [...firstEditions,...newest,'larichev','pogorelov-space','berezanskaya'];
 data.placement={};
 for (const script of ['arithmetic','algebra','geometry','skanavi-1','skanavi-2','skanavi-3','checks',
                       ...subjects.map(id=>id+'-more'),...firstEditions,...newest]) {
@@ -44,6 +44,15 @@ data.placement['pogorelov-space'] = space.map(section=>section.placement);
 data.titles['pogorelov-space'] = ['Прямые, плоскости и расстояния','Координаты и сечения','От радиуса к площади и объёму'];
 data.checks['pogorelov-space'] = space.map(section=>section.checks);
 data.arguments['pogorelov-space'] = space.map(section=>section.argument);
+const arithmetic1935 = require('../soviet-math/courses/berezanskaya.json');
+const arithmeticArt = require('./soviet-math-berezanskaya-art.cjs');
+data.berezanskaya = arithmetic1935.flatMap(section=>section.lessons.map(lesson=>({
+  ...lesson, diagram:arithmeticArt[lesson.id]
+})));
+data.placement.berezanskaya = arithmetic1935.map(section=>section.placement);
+data.titles.berezanskaya = arithmetic1935.map(section=>section.lessons[0].unit);
+data.checks.berezanskaya = arithmetic1935.map(section=>section.checks);
+data.arguments.berezanskaya = arithmetic1935.map(section=>section.argument);
 // Keep published exercise ids and answers unchanged. Reading assignments
 // refer to the numbered pages of the books, not the leaves of the scans.
 const {labs,draw} = require('../soviet-math/courses/explore.js');
@@ -163,19 +172,33 @@ const editions = {
     guide:'Сначала наметь на чертеже нужное сечение. Перенеси его в тетрадь и отметь прямые углы. Открой задание по книге, сравни свой ход с разбором и реши три новые задачи.',
     links:[['Сведения об издании','https://sheba.spb.ru/shkola/geometr-06-10-1982.htm']],
     before:['../pogorelov/#cosine','Косинус угла'], next:'skanavi'
+  },
+  berezanskaya: {
+    label:'Задачи по арифметике', author:'Е. С. Березанская', year:'1935', level:'5–6 классы',
+    book:'«Сборник задач и упражнений по арифметике» для 5–6 классов. 4-е стереотипное издание. М., Учпедгиз, 1935.',
+    topic:'Как разбить число на равные части, найти целое по проценту и перейти от схемы к формуле.',
+    guide:'Открой задачу из книги и выбери первое действие. Сравни свой ход с разбором. По схеме реши пример и попробуй три новые задачи. В каждой главе нумерация начинается заново. Укажи главу римскими цифрами или добавь к номеру страницу. Попробуй найти «Глава II № 40».',
+    links:[['Сведения об издании','https://sheba.spb.ru/shkola/arifmetika-56-zadachi-1935.htm']],
+    before:['../pchelko/#six-places','Разряды и классы'], next:'larichev'
   }
 };
 const ids = Object.keys(editions);
 const bySubject={arithmetic:'Арифметика',algebra:'Алгебра',geometry:'Геометрия',skanavi:'Сканави'};
 const pairings={popova:'arithmetic',makarychev:'algebra',pogorelov:'geometry',
-                  pchelko:'arithmetic',nikitin:'geometry',kolmogorov:'algebra',larichev:'algebra','larichev-ii':'algebra','pogorelov-space':'geometry'};
+                  pchelko:'arithmetic',nikitin:'geometry',kolmogorov:'algebra',larichev:'algebra','larichev-ii':'algebra','pogorelov-space':'geometry',berezanskaya:'arithmetic'};
 const shortName={arithmetic:'Принцев и Ягодовский',algebra:'Киселёв',geometry:'Киселёв',skanavi:'Сканави',
                  popova:'Попова',makarychev:'Макарычев и др.',pogorelov:'Погорелов',
-                 pchelko:'Пчёлко и Поляк',nikitin:'Никитин',kolmogorov:'Колмогоров и др.',larichev:'Ларичев','larichev-ii':'Ларичев','pogorelov-space':'Погорелов'};
+                 pchelko:'Пчёлко и Поляк',nikitin:'Никитин',kolmogorov:'Колмогоров и др.',larichev:'Ларичев','larichev-ii':'Ларичев','pogorelov-space':'Погорелов',berezanskaya:'Березанская'};
 const coauthors={makarychev:'Миндюк Муравин',kolmogorov:'Колмогорова Абрамов Вейц Ивашев-Мусатов Ивлев Шварцбурд'};
 const reference=id=>shortName[id]+' · '+editions[id].year;
 const unitsIn=id=>additions.includes(id)?3:6;
 const pairedTopics=[
+  ['berezanskaya','place-value','digits'],['berezanskaya','total-change','transfer'],
+  ['berezanskaya','elapsed-time','duration','pchelko'],['berezanskaya','sum-and-difference','sum-difference'],
+  ['berezanskaya','common-divisor','prime-factors'],['berezanskaya','whole-from-part','whole','popova'],
+  ['berezanskaya','common-parts','fraction-sum'],['berezanskaya','fraction-measure','fraction-division'],
+  ['berezanskaya','decimal-columns','decimal-operations'],['berezanskaya','ratio-parts','whole-ratio'],
+  ['berezanskaya','percent-part','percent'],['berezanskaya','letter-rule','letters','larichev'],
   ['pogorelov-space','parallel','midline'],['pogorelov-space','dot','dot-product','pogorelov'],
   ['pogorelov-space','prism','prism'],['pogorelov-space','pyramid','pyramid'],
   ['pogorelov-space','cylinder','cylinder'],['pogorelov-space','cone','cone'],
@@ -228,6 +251,8 @@ function companion(id,key){
   return links.join('');
 }
 const furtherStudy={
+  'berezanskaya/mixed-forms':['operations','Найди главную дробную черту. Какие числа удобнее записать обыкновенными дробями?'],
+  'berezanskaya/percent-part':['mixture','Выпиши массу каждого раствора. Как вычислить массу вещества в нём по известной доле?'],
   'pogorelov-space/section':['section','Какие грани пересекает плоскость, параллельная основанию пирамиды? Сравни высоту отсечённой части с высотой всей пирамиды.'],
   'pogorelov-space/pyramid':['pyramid-areas','Разбей основание на шесть треугольников. Сопоставь их высоты с высотами боковых граней.'],
   'pogorelov-space/distance':['solid','Запиши квадрат пространственной диагонали как сумму квадратов трёх рёбер. Какие два слагаемых образуют квадрат диагонали грани?'],
@@ -259,6 +284,15 @@ const directions = {
 };
 for(const id of ids) directions[id]=[...(directions[id]||[]),...data.titles[id]];
 const prerequisites = {
+  'berezanskaya/place-value':['pchelko','six-places'], 'berezanskaya/total-change':['pchelko','warehouse'],
+  'berezanskaya/elapsed-time':['popova','measures'], 'berezanskaya/equal-groups':['popova','division'],
+  'berezanskaya/sum-and-difference':['popova','story'], 'berezanskaya/common-divisor':['arithmetic','divisibility'],
+  'berezanskaya/equal-shares':['arithmetic','fractions'], 'berezanskaya/whole-from-part':['popova','part'],
+  'berezanskaya/common-parts':['arithmetic','compare'], 'berezanskaya/fraction-measure':['pchelko','shares'],
+  'berezanskaya/decimal-columns':['popova','decimal'], 'berezanskaya/mixed-forms':['arithmetic','decimals'],
+  'berezanskaya/ratio-parts':['arithmetic','ratio'], 'berezanskaya/direct-rate':['pchelko','prices'],
+  'berezanskaya/inverse-rate':['arithmetic','product'], 'berezanskaya/percent-part':['popova','percent'],
+  'berezanskaya/percent-whole':['popova','whole'], 'berezanskaya/letter-rule':['arithmetic','order'],
   'pogorelov-space/plane':['geometry','space'], 'pogorelov-space/parallel':['pogorelov','thales'],
   'pogorelov-space/trace':['geometry','similarity'], 'pogorelov-space/normal':['geometry','pythagoras'],
   'pogorelov-space/incline':['geometry','altitude'], 'pogorelov-space/skew':['geometry','dihedral'],
@@ -310,7 +344,7 @@ function escape(value) {
 function page(id,title,description,body) {
   const url = 'https://mathexam.space' + base + (id ? id+'/' : '');
   const prefix = id ? '../' : './';
-  const styleVersion = id==='cuts'?13:['geometry','pogorelov'].includes(id) ? 12 :
+  const styleVersion = id==='volumes'?15:!id||id==='berezanskaya'?14:id==='cuts'?13:['geometry','pogorelov'].includes(id) ? 12 :
     !id||['larichev','larichev-ii','bridge','skanavi','pogorelov-space'].includes(id) ? 11 :
     id==='mistakes' ? 7 : 6;
   return `<!doctype html>
@@ -329,14 +363,14 @@ function page(id,title,description,body) {
 <meta property="og:locale" content="ru_RU">
 <meta name="theme-color" content="#fbf8ef">
 <link rel="stylesheet" href="${prefix}books.css?v=${styleVersion}">
-<script defer src="${prefix}practice.js?v=${!id||id==='cuts'?18:['larichev','larichev-ii','bridge','skanavi','pogorelov-space','pogorelov','geometry'].includes(id)?17:id==='mistakes'?12:8}"></script>
-${id && !['mistakes','bridge','cuts'].includes(id)?`<script defer src="${prefix}explore.js?v=${id==='pogorelov-space'?7:id==='larichev-ii'?6:id==='larichev'?5:4}"></script>`:''}
+<script defer src="${prefix}practice.js?v=${!id||id==='volumes'||id==='cuts'?21:id==='berezanskaya'?19:['larichev','larichev-ii','bridge','skanavi','pogorelov-space','pogorelov','geometry'].includes(id)?17:id==='mistakes'?12:8}"></script>
+${id && !['mistakes','bridge','cuts','volumes'].includes(id)?`<script defer src="${prefix}explore.js?v=${id==='berezanskaya'?8:id==='pogorelov-space'?7:id==='larichev-ii'?6:id==='larichev'?5:4}"></script>`:''}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head><body data-course="${id}">
 <a class="skip" href="#main">Перейти к содержанию</a>
 <header class="bar"><div class="wrap"><a class="brand" data-mathexam-home-link target="_self" href="/"><b aria-hidden="true">∑</b> MathExam</a>
-<nav aria-label="Разделы сайта"><a href="/courses/">Все курсы</a>${id?'<a href="../">Все 13 курсов</a>':'<a href="/soviet-math/">Тренажёры</a>'}</nav></div></header>
+<nav aria-label="Разделы сайта"><a href="/courses/">Все курсы</a>${id?'<a href="../">Все 14 курсов</a>':'<a href="/soviet-math/">Тренажёры</a>'}</nav></div></header>
 <main class="wrap" id="main">
 <p id="storage" role="status" hidden></p>
 ${body}
@@ -368,9 +402,11 @@ function cover(id,i) {
     '<circle cx="28.18" cy="48" r="3" fill="currentColor"/><circle cx="91.82" cy="48" r="3" fill="currentColor"/>',
     '<path d="M60 6L9 72L73 100L111 72Z M60 6L73 100"/>'+
     '<path d="M9 72L47 44L111 72M60 6L47 44M9 72H111" stroke-dasharray="4 4"/>'+
-    '<path d="M60 6V72H9ZM51 72V63H60" fill="currentColor" fill-opacity=".12"/>'
+    '<path d="M60 6V72H9ZM51 72V63H60" fill="currentColor" fill-opacity=".12"/>',
+    '<path d="M12 20H108V88H12ZM12 54H108M36 20V88M60 20V88M84 20V88"/>'+
+    '<path d="M12 20H108V54H60V88H12Z" fill="currentColor" fill-opacity=".4"/>'
   ];
-  return `<div class="cover ${id}" aria-hidden="true"><div><small>${['ТОМ I','ТОМ II','ТОМ III','ТОМ IV','СЧЁТ','ГРАФИК','ВЕКТОР','ОБЪЁМ','ДУГА','НАКЛОН','ФОРМУЛА','КОРНИ','СЕЧЕНИЕ'][i]}</small><svg viewBox="0 0 120 108" stroke="currentColor" fill="none" stroke-width="1.7">${plates[i]}</svg><b>${editions[id].year}</b></div></div>`;
+  return `<div class="cover ${id}" aria-hidden="true"><div><small>${['ТОМ I','ТОМ II','ТОМ III','ТОМ IV','СЧЁТ','ГРАФИК','ВЕКТОР','ОБЪЁМ','ДУГА','НАКЛОН','ФОРМУЛА','КОРНИ','СЕЧЕНИЕ','ДОЛИ'][i]}</small><svg viewBox="0 0 120 108" stroke="currentColor" fill="none" stroke-width="1.7">${plates[i]}</svg><b>${editions[id].year}</b></div></div>`;
 }
 // Consecutive steps deliberately cross books. Each link works on its own,
 // including in a printed table of contents or without a browser session.
@@ -413,6 +449,17 @@ function trailLinks(trail,current=''){
 // The names pupils use to look up a method or an instrument may differ
 // from the title of the exercise. Keep these out of the citation index.
 const topicsByLesson={
+  berezanskaya:{
+    'place-value':'разряды классы нули тысячи миллионы', 'total-change':'перекладывание слагаемые',
+    'elapsed-time':'часы минуты длительность', 'equal-groups':'деление на равные части по содержанию',
+    'sum-and-difference':'сумма разность уравнивание', 'common-divisor':'НОД наибольший общий делитель',
+    'equal-shares':'сокращение дроби', 'whole-from-part':'восстановить целое по доле',
+    'common-parts':'общий знаменатель сложение вычитание', 'fraction-measure':'деление на дробь мерка',
+    'decimal-columns':'десятичные дроби запятая вычитание столбиком', 'mixed-forms':'перевод десятичная обыкновенная дробь',
+    'ratio-parts':'пропорциональное деление доли', 'direct-rate':'приведение к единице скорость',
+    'inverse-rate':'постоянное произведение', 'percent-part':'проценты часть числа',
+    'percent-whole':'число по процентам', 'letter-rule':'буквенное выражение подстановка'
+  },
   'pogorelov-space':{
     plane:'аксиомы три точки', parallel:'параллельное проектирование средняя линия',
     trace:'две параллельные плоскости подобие', normal:'расстояние до плоскости',
@@ -470,6 +517,7 @@ function topicAttribute(id,key){
 // have new keys. Reordering the library must not invalidate earlier attempts.
 const plans = require('../soviet-math/courses/weeks.json');
 const cuts = require('./soviet-math-cuts.cjs');
+const volumes = require('./soviet-math-volumes.cjs');
 const bridge = require('./soviet-math-bridge.cjs');
 const groups = require('../soviet-math/courses/mistakes.json');
 const cases = new Map(Object.values(groups).flat().map(c=>[c.id,c.title]));
@@ -554,16 +602,19 @@ ${pictureDialog}
 
 function finder(){
   return `<section class="info finder" id="finder" hidden aria-labelledby="finder-title">
-<h2 id="finder-title">Поиск по ${ids.length} курсам и практикуму по стереометрии</h2>
+<h2 id="finder-title">Поиск по ${ids.length} курсам и двум практикумам по стереометрии</h2>
 <div class="find-tools"><label>Тема, страница или номер упражнения
 <input type="search" id="find-all" placeholder="Попова, 1937, с. 3 или № 4.036"></label>
 <label>Курс<select id="pick-book"><option value="">Все курсы</option>${ids.map(id=>
-    `<option value="${id}">${editions[id].label} · ${reference(id)}</option>`).join('')}<option value="cuts">Сечения и расстояния · Погорелов · 1982</option></select></label></div>
+    `<option value="${id}">${editions[id].label} · ${reference(id)}</option>`).join('')}<option value="cuts">Сечения и расстояния · Погорелов · 1982</option><option value="volumes">Объёмы и площади поверхностей · Погорелов · 1982</option></select></label></div>
 <p role="status" id="find-count" hidden></p><div class="hits" hidden>
 ${ids.map(id=>data[id].map(l=>`<a class="hit" data-volume="${id}"${topicAttribute(id,l.id)} data-source="${escape(l.source)}" href="${id}/#${l.id}"><b>${editions[id].label} · ${reference(id)} · ${escape(l.title)}</b><small>${escape(l.source)}</small></a>`).join('\n')).join('\n')}
 ${cuts.hits(escape)}
+${volumes.hits(escape)}
 </div><button type="button" class="secondary" id="all-hits" hidden>Показать все совпадения</button></section>`;
 }
+const arithmeticPrint='<a href="/downloads/soviet-math/MathExam-Berezanskaya.pdf">Тетрадь · PDF, 24 с.</a>'+
+  '<a href="/downloads/soviet-math/MathExam-Berezanskaya-solutions.pdf">Подсказки и решения · PDF, 29 с.</a>';
 const spacePrint='<a href="/downloads/soviet-math/MathExam-Pogorelov-space.pdf">Тетрадь · PDF, 24 с.</a>'+
   '<a href="/downloads/soviet-math/MathExam-Pogorelov-space-solutions.pdf">Подсказки и решения · PDF, 29 с.</a>';
 const secondPrint='<a href="/downloads/soviet-math/MathExam-Larichev-II-1953.pdf">Тетрадь · PDF, 48 с.</a>'+
@@ -578,8 +629,8 @@ function shelf() {
 <span class="open">К оглавлению <span aria-hidden="true">→</span></span>
 <span class="tally" hidden></span></div></a>`;
   };
-  return page('',series+' · 13 курсов',
-    'Тринадцать курсов для 3–11 классов. Арифметика, алгебра, начала анализа, геометрия и задачи Сканави. 324 урока с указателями на страницы книг.',
+  return page('',series+' · 14 курсов',
+    'Четырнадцать курсов для 3–11 классов. Арифметика, алгебра, начала анализа, геометрия и задачи Сканави. 342 урока с указателями на страницы книг.',
     `<section class="intro"><div><p class="kicker">Библиотека MathExam &nbsp; / &nbsp; 3–11 классы</p>
 <h1>Математика по советским учебникам</h1>
 <p>Выбери учебник по предмету и классу или найди задачу по номеру. В каждом курсе есть задания для начала, пошаговые решения и проверочные работы.</p></div>
@@ -593,10 +644,15 @@ function shelf() {
 <div><a href="#finder">Найти номер ↓</a><a href="#weeks">План на 6 недель ↓</a></div></div>
 <div class="shelf-results" hidden><span role="status" id="shelf-count"></span><button type="button" class="text-button" id="reset-shelf">Сбросить выбор</button></div>
 <section class="shelf volumes" aria-label="Две части задачника Ларичева">${['larichev','larichev-ii'].map(card).join('\n')}</section>
-<section class="shelf newer" aria-label="Три курса по 18 уроков">${newest.map(card).join('\n')}</section>
+<section class="shelf" aria-label="Четыре курса по 18 уроков">${['berezanskaya',...newest].map(card).join('\n')}</section>
 <section class="shelf" aria-label="Четыре курса по 18 уроков">${[...firstEditions,'pogorelov-space'].map(card).join('\n')}</section>
 <section class="shelf originals" aria-label="Основные курсы">${subjects.map(card).join('\n')}</section>
 ${finder()}
+<section class="info" id="volumes"><h2>Объёмы и площади поверхностей</h2>
+<p>Как узнать массу метра трубы или площадь конической крыши? Восстанови размеры по чертежу и проверь единицы ответа. В §§ 20–21 «Геометрии» Погорелова мы выбрали 12 задач для разбора. Ещё 36 задач ты решишь самостоятельно.</p>
+<div class="resources"><a class="button" href="volumes/">Открыть практикум об объёмах и площадях</a>
+<a href="volumes/#tank">Многогранники</a><a href="volumes/#hex-cylinder">Тела вращения</a><a href="volumes/#cylinder-net">Площади поверхностей</a></div>
+</section>
 <section class="info" id="cuts"><h2>Сечения и расстояния</h2>
 <p>Построй сечение по шагам и проверь себя на трёх новых задачах. В практикуме разобраны ещё 12 упражнений из «Геометрии» Погорелова 1982 года.</p>
 <div class="resources"><a class="button" href="cuts/">Открыть практикум по стереометрии</a>
@@ -622,11 +678,16 @@ ${weeklySection()}
 ${data[id].filter(l=>labs[id+'/'+l.id]).map(l=>`<a href="${id}/#${l.id}">${escape(labs[id+'/'+l.id].title)}</a>`).join('\n')}
 </div>`).join('\n')}</div></section>
 <section class="info" id="offline"><h2>Для печати и занятий без интернета</h2>
-<p>Скачай одну из тетрадей или весь комплект из тринадцати курсов, трёх практикумов и 27 PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
-<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=22" download>Скачать комплект · ZIP</a></div>
+<p>Скачай одну из тетрадей или весь комплект из четырнадцати курсов, четырёх практикумов и 31 PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
+<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=26" download>Скачать комплект · ZIP</a></div>
 <div class="resources"><a href="/downloads/soviet-math/MathExam-Larichev-1958.pdf">Ларичев · Часть I · Задачи и решения · PDF, 46 с.</a></div>
+<h3>Березанская · Арифметика · 1935</h3>
+<div class="resources">${arithmeticPrint}</div>
 <h3>Погорелов · Стереометрия · 1982</h3>
 <div class="resources">${spacePrint}</div>
+<h3>Объёмы и площади поверхностей · Погорелов · 1982</h3>
+<div class="resources"><a href="/downloads/soviet-math/MathExam-Volumes.pdf">Листы заданий · PDF, 12 с.</a>
+<a href="/downloads/soviet-math/MathExam-Volumes-solutions.pdf">Решения и разбор ошибок · PDF, 12 с.</a></div>
 <h3>Сечения и расстояния · Погорелов · 1982</h3>
 <div class="resources"><a href="/downloads/soviet-math/MathExam-Cuts.pdf">Листы заданий · PDF, 12 с.</a>
 <a href="/downloads/soviet-math/MathExam-Cuts-solutions.pdf">Решения и разбор ошибок · PDF, 12 с.</a></div>
@@ -662,7 +723,7 @@ function task(item,lesson,index,review,caption,figure='') {
   const id = lesson+'-'+index;
   const formula = item.steps ? weeklyMath : escape;
   const label = caption || (item.steps?'Задача недели':review ? 'Задача '+(index+1) : ['Потренируйся','Реши самостоятельно','Примени в новой ситуации'][index]);
-  return `<section class="task" data-key="${id}" data-answer="${escape(a)}" data-wrong="${escape(wrong)}">
+  return `<section class="task" data-key="${id}"${item.reduced?' data-reduced':''} data-answer="${escape(a)}" data-wrong="${escape(wrong)}">
 <h3>${item.steps?'':`<span>${index+1}</span> `}${label}</h3>
 <p id="q-${id}">${formula(q)}</p>${figure}
 <form hidden><label for="a-${id}">Ответ</label>
@@ -716,7 +777,7 @@ ${review ? `<p>Реши три задачи в тетради. Подсказк�
 <section class="concept">
 <p class="kicker">Главная мысль</p><p>${escape(l.theory)}</p>
 ${l.bookTask?`<details class="book-task"><summary>${id==='skanavi'?'Подсказка к номеру в сборнике':'Задание по книге'}</summary><p>${escape(l.bookTask)}</p></details>${l.bookSteps?`<details class="book-task proof"><summary>${['geometry','pogorelov','popova','nikitin'].includes(id)?'Сверить рассуждение по книге':id==='skanavi'?'Сверить решение номера из сборника':'Сверить решение упражнения'}</summary><ol>${l.bookSteps.map(s=>`<li>${escape(s)}</li>`).join('')}</ol></details>`:''}`:''}
-${id==='pogorelov-space'?`<figure class="case-figure">${l.diagram}<figcaption>Схема к примеру · <button class="week-zoom text-button" type="button" aria-haspopup="dialog" hidden>Увеличить схему</button></figcaption></figure>`:l.diagram?`<figure>${l.initialDiagram||l.diagram}<figcaption>К примеру · схема</figcaption></figure>`:''}
+${['pogorelov-space','berezanskaya'].includes(id)?`<figure class="case-figure">${l.diagram}<figcaption>Схема к примеру · <button class="week-zoom text-button" type="button" aria-haspopup="dialog" hidden>Увеличить схему</button></figcaption></figure>`:l.diagram?`<figure>${l.initialDiagram||l.diagram}<figcaption>К примеру · схема</figcaption></figure>`:''}
 </section>
 <section class="example"><p class="kicker">Пример с решением</p>
 <p><strong>${escape(l.example)}</strong></p>
@@ -726,13 +787,13 @@ ${l.initialDiagram?`<figure>${l.diagram}<figcaption>После доказате�
 ${exampleModel(id,l)}`}
 <section class="practice" aria-label="Задачи">
 <div class="row"><h2>${review?'Проверочная работа':'Три задачи для тебя'}</h2><span class="score" aria-live="polite"></span></div>
-<p class="format" id="format-${l.id}" hidden>Введи число без единиц измерения. Можно записать дробь, например 3/4, или десятичное число 0,75.</p>
+<p class="format" id="format-${l.id}" hidden>Введи число без единиц измерения. ${l.tasks.some(t=>t.reduced)?'Если требуется несократимая дробь, сократи её и запиши через косую черту, например 3/4.':'Можно записать дробь, например 3/4, или десятичное число 0,75.'}</p>
 <div class="tasks">${l.tasks.map((item,j)=>task(item,l.id,j,review)).join('\n')}</div>
 </section>
 ${review?`<section class="reason"><h3>Объясни в тетради</h3><p>${escape(l.argument[0])}</p>
 <details><summary>Сравнить рассуждения</summary><p>${escape(l.argument[1])}</p></details></section>`:''}
 ${related.length?`<section class="related"><h3>Маршрут по книгам</h3>${related.map(t=>trailLinks(t,id+'/'+l.id)).join('')}</section>`:''}
-${extensionLink(id,l.id)}<div class="resources">${id==='skanavi' && cases.has(l.id)?`<a href="../mistakes/#${l.id}">Найди первую ошибку · ${escape(cases.get(l.id))}</a>`:''}${bridge.related(id,l.id,escape)}${cuts.related(id,l.id,escape)}${weeklyLinks(id,l.id)}${companion(id,l.id)}${before}${l.drill?`<a href="/soviet-math/#${l.drill}">Дополнительный тренажёр и видео →</a>`:''}
+${extensionLink(id,l.id)}<div class="resources">${id==='skanavi' && cases.has(l.id)?`<a href="../mistakes/#${l.id}">Найди первую ошибку · ${escape(cases.get(l.id))}</a>`:''}${bridge.related(id,l.id,escape)}${cuts.related(id,l.id,escape)}${volumes.related(id,l.id,escape)}${weeklyLinks(id,l.id)}${companion(id,l.id)}${before}${l.drill?`<a href="/soviet-math/#${l.drill}">Дополнительный тренажёр и видео →</a>`:''}
 <button type="button" class="print" hidden>Распечатать занятие</button></div>
 <nav class="pager" aria-label="Соседние занятия">
 <a href="#${back?back.id:'program'}">← ${back?back.position:'Оглавление'}</a>
@@ -786,7 +847,7 @@ ${group.map(l=>`<a${topicAttribute(id,l.id)} data-source="${l.review?'':escape(l
 </section>`);
   }
   const stages=short?[['Основной курс','После каждых шести занятий проверь себя']]:[['Базовый курс','Освой основные способы решения'],['Практикум','Примени знакомые способы в новых условиях']];
-  const title = id==='larichev-ii'?'Алгебра · Ларичев · часть II · курс к сборнику задач 1953 года':id==='larichev'?'Алгебра · Ларичев · курс к сборнику задач 1958 года':id==='skanavi'?'Сканави · курс к сборнику конкурсных задач 1978 года':e.label+' · '+e.author+' · курс к учебнику'+(short?' '+e.year+' года':'');
+  const title = id==='berezanskaya'?'Арифметика · Березанская · курс к сборнику задач 1935 года':id==='larichev-ii'?'Алгебра · Ларичев · часть II · курс к сборнику задач 1953 года':id==='larichev'?'Алгебра · Ларичев · курс к сборнику задач 1958 года':id==='skanavi'?'Сканави · курс к сборнику конкурсных задач 1978 года':e.label+' · '+e.author+' · курс к учебнику'+(short?' '+e.year+' года':'');
   const desc = `${e.level}. ${e.topic} ${summary}.`;
   return page(id,title,desc,`<section id="program">
 <div class="book-intro">${cover(id,ids.indexOf(id))}<div>
@@ -796,7 +857,7 @@ ${group.map(l=>`<a${topicAttribute(id,l.id)} data-source="${l.review?'':escape(l
 <div class="actions"><a class="button" id="start" href="#${panels[0].id}">Начать курс →</a>${short?'<a class="secondary" href="#base">К программе</a>':'<a class="secondary" href="#advanced">К практикуму</a>'}
 ${e.links.map(([title,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${title} ↗</a>`).join('')}</div></div></div>
 ${id==='pogorelov'?'<div class="resources print-links"><a href="../pogorelov-space/">Продолжить · Стереометрия · 9–10 классы →</a></div>':''}
-${id==='pogorelov-space'?`<div class="resources print-links">${spacePrint}<a href="../cuts/">Сечения и расстояния · 12 новых разборов →</a><a href="../pogorelov/">К планиметрии · 6–8 классы</a></div>`:''}
+${id==='berezanskaya'?`<div class="resources print-links">${arithmeticPrint}</div>`:''}${id==='pogorelov-space'?`<div class="resources print-links">${spacePrint}<a href="../cuts/">Сечения и расстояния · 12 новых разборов →</a><a href="../volumes/">Объёмы и площади поверхностей · 12 разборов →</a><a href="../pogorelov/">К планиметрии · 6–8 классы</a></div>`:''}
 ${id==='larichev-ii'?`<div class="resources print-links">${secondPrint}<a href="../larichev/">К части I · 1958</a></div>`:''}
 ${id==='larichev'?'<div class="resources print-links"><a href="../larichev-ii/">Продолжить · Часть II · 8–10 классы →</a><a href="/downloads/soviet-math/MathExam-Larichev-1958.pdf">Тетрадь с решениями · PDF, 46 с.</a></div>':newest.includes(id)?`<div class="resources print-links"><a href="/downloads/soviet-math/MathExam-54-uroka.pdf#page=${1+newest.indexOf(id)*37}">Занятия и решения · PDF</a><a href="/downloads/soviet-math/MathExam-1964-1967-1987.pdf#page=${6+newest.indexOf(id)*3}">План курса и проверочные · PDF</a></div>`:id==='skanavi'?'<div class="resources print-links"><a href="/downloads/soviet-math/MathExam-Skanavi-1978.pdf">Страницы условий и ответов к 36 задачам · PDF</a></div>':''}
 ${id==='skanavi'?'<div class="resources print-links"><a href="../mistakes/">Найди первую ошибку · 18 разборов к сборнику</a></div>':''}${placement(id)}
@@ -818,7 +879,7 @@ ${stages.map(([name,note],s)=>`<section class="stage" id="${s?'advanced':'base'}
 <p>Урок считается пройденным, когда решены все три задачи. Отдельно отмечены решения без помощи с первой попытки. Если ответ получился после ошибки или с подсказкой, попробуй задачу ещё раз из раздела повторения. Первая попытка останется в статистике. Записи хранятся в этом браузере.</p>
 <div class="resources"><a href="${e.before[0]}">Повторить · ${e.before[1]}</a><a href="../${e.next}/">${id==='skanavi'?'К основам':'Следующий курс'} · ${editions[e.next].label} · ${reference(e.next)} →</a></div></section></section>
 <noscript><p>Можно читать уроки и открывать решения. Чтобы менять данные на рисунках, проверять ввод и сохранять прогресс, включи JavaScript.</p></noscript>
-${panels.map((l,i)=>lessonPanel(id,l,i,panels)).join('\n')}${id==='pogorelov-space'?pictureDialog:''}`);
+${panels.map((l,i)=>lessonPanel(id,l,i,panels)).join('\n')}${['pogorelov-space','berezanskaya'].includes(id)?pictureDialog:''}`);
 }
 function workshop(){
   return bridge.render({page,task,escape,getLesson,pictureDialog});
@@ -828,9 +889,9 @@ function mistakes(){
     page,task,escape,reference,getLesson,cover,editions,pictureDialog
   });
 }
-if (require.main===module) for (const id of ['',...ids,'mistakes','bridge','cuts']) {
+if (require.main===module) for (const id of ['',...ids,'mistakes','bridge','cuts','volumes']) {
   const dir=path.join(root,id);
-  const html=id==='cuts'?cuts.render({page,task,escape,getLesson,pictureDialog}):id==='bridge'?workshop():id==='mistakes'?mistakes():id?course(id):shelf();
+  const html=['cuts','volumes'].includes(id)?(id==='cuts'?cuts:volumes).render({page,task,escape,getLesson,pictureDialog}):id==='bridge'?workshop():id==='mistakes'?mistakes():id?course(id):shelf();
   const file=path.join(dir,'index.html');
   if(process.argv.includes('--check')) {
     if(fs.readFileSync(file,'utf8')!==html)throw Error('Stale '+id+'/index.html');

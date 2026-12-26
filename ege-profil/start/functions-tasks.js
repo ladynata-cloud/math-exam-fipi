@@ -103,6 +103,8 @@
       }
       case 'extreme-quadratic': case 'extreme-cubic': {
         s.minX = m.left - .7; s.maxX = m.right + .7; s.interval = [m.left, m.right];
+        // The extra margin is for the drawing. Keep the saved board cursor domain unchanged.
+        if (context.individualPractice) s.cursorDomain = s.interval;
         given(m.left, fn(m.left), 'Левый конец', false); given(m.right, fn(m.right), 'Правый конец', false);
         if (help) {
           const critical = m.kind === 'extreme-quadratic' ? [m.h] : [-m.a, m.a];
@@ -124,12 +126,17 @@
         s.caption = 'Вершина и точка A заданы в условии. Пунктир можно включить, чтобы увидеть ось симметрии.';
         s.helperLabel = 'Показать ось симметрии'; s.helperText = 'Ось симметрии проходит через вершину. Одинаковое расстояние от неё даёт одинаковые значения y.';
         break;
-      case 'hyperbola-value':
-        range([m.h, m.px, m.target]); given(m.px, m.py, 'A'); s.target = m.target; s.breaks = [m.h];
+      case 'hyperbola-value': {
+        const xs = [m.h, m.px, m.target];
+        // The two points are on the same side of the asymptote. Show the
+        // opposite branch too, without moving any previously saved diagram.
+        if (task.conditionVersion === 2 && /^fn-hyperbola-[23]$/.test(task.id)) xs.push(2*m.h - m.target);
+        range(xs); given(m.px, m.py, 'A'); s.target = m.target; s.breaks = [m.h];
         s.minY = Math.min(0, m.b - 8, m.py - 2); s.maxY = Math.max(0, m.b + 8, m.py + 2); s.asymptotes = { x: m.h, y: m.b };
         s.caption = 'Две ветви не соединяются. Вертикальный пунктир: знаменатель равен нулю. На этой прямой точек графика нет.';
         s.helperLabel = 'Выделить асимптоты'; s.helperText = 'Вертикальная асимптота x = ' + fmt(m.h) + '; горизонтальная y = ' + fmt(m.b) + '.';
         break;
+      }
       case 'exponential-value':
         range([m.px, m.target]); given(m.px, m.py, 'A'); s.target = m.target;
         s.minY = Math.min(0, m.shift - 2); s.maxY = Math.max(m.py, fn(m.target), m.shift) + 3;
@@ -286,6 +293,24 @@
       const x = px(point.x), y = py(point.y);
       if (x < box.left || x > box.right || y < box.top || y > box.bottom) continue;
       const name = point.name === 'Левый конец' ? 'a' : point.name === 'Правый конец' ? 'b' : point.name === 'Вершина' ? 'V' : point.name === 'Касание' ? 'T' : point.name;
+      if (task.meta.kind === 'graph-negative-count' && task.conditionVersion === 2) {
+        // Put each label along the normal, away from the curve and its tangent.
+        const m = task.meta, slope = 3 * m.scale * (point.x ** 2 - m.a ** 2);
+        const dy = 19 / Math.hypot(1, slope);
+        svg += text(x - slope * dy, y - dy + 6, name, 'text-anchor="middle" style="font-size:18px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
+        continue;
+      }
+      if (task.conditionVersion === 2 && ['line-value','logarithm-value'].includes(task.meta.kind)) {
+        const left = x > W - 100;
+        const labelX = left ? x - 9 : Math.max(x + 9, zeroX + 8);
+        svg += text(labelX, y + (left ? -10 : 21), name, 'text-anchor="' + (left ? 'end' : 'start') + '" style="font-size:17px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
+        continue;
+      }
+      if (task.meta.kind === 'hyperbola-value' && task.conditionVersion === 2) {
+        const m = task.meta, rising = (m.py - m.b) * (m.px - m.h) < 0;
+        svg += text(x + 8, y + (rising ? 21 : -10), name, 'style="font-size:17px" paint-order="stroke" stroke="#fff" stroke-width="3" font-weight="600"');
+        continue;
+      }
       svg += text(clamp(x + 8, 8, W - 68), clamp(y - 10, box.top + 14, box.bottom - 4), name, 'font-weight="600"');
     }
     svg += '</svg>';
@@ -317,7 +342,12 @@
     wrap.append(plot, legend, caption, controls, helperText, details); container.replaceChildren(wrap);
     const initial = sceneFor(task, context, options);
     options.cursor = task.meta.x ?? task.meta.x0 ?? task.meta.a?.[0] ?? task.meta.px ?? (initial.cursorDomain[0] + initial.cursorDomain[1]) / 2;
-    slider.min = String(initial.cursorDomain[0]); slider.max = String(initial.cursorDomain[1]); slider.step = String(niceStep(initial.cursorDomain[1] - initial.cursorDomain[0], 50) / 2); slider.value = String(options.cursor);
+    const [min,max] = initial.cursorDomain;
+    const step = niceStep(max - min, 50) / 2;
+    slider.min = String(min); slider.max = String(max);
+    // A native range starts at min. With .25 + n*.1 it skips every integer.
+    slider.step = String(context.individualPractice && min === .25 && step === .1 ? .05 : step);
+    slider.value = String(options.cursor);
     options.cursor = Number(slider.value);
     function assist() { if (independent && typeof context.onHelp === 'function') context.onHelp(); }
     function paint() {
@@ -353,7 +383,14 @@
   root.ProfileTaskModels = root.ProfileTaskModels || {}; root.ProfileModels = root.ProfileModels || {};
   lessons.forEach(l => {
     l.tasks.forEach(task => {
-      const model = (container, current, context) => render(container, task, context);
+      const model = (container, current, context) => {
+        const updated = current?.id === task.id && (root.ProfileSlopePractice?.includes(current) ||
+          (context?.individualPractice && (root.ProfileHyperbolaPractice?.includes(current) ||
+            root.ProfileLinePractice?.includes(current) ||
+            root.ProfileLogarithmPractice?.includes(current) ||
+            root.ProfileParabolaPractice?.includes(current))));
+        return render(container, updated ? current : task, context);
+      };
       model.validateBoardState = (value, context) => validBoardState(task, context, value);
       root.ProfileTaskModels[task.id] = model;
     });

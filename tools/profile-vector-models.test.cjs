@@ -100,7 +100,8 @@ assert.deepEqual(starters.slice(2, 5).map(lesson => lesson.id), ['vec-basics-tri
 for (const lesson of starters) {
   assert.equal(lesson.tasks.length, 6);
   assert.equal(typeof lesson.position, 'string');
-  for (const task of lesson.tasks) {
+  const personal = globalThis.ProfileVectorPractice[lesson.id] || [];
+  for (const task of [...lesson.tasks, ...personal]) {
     assert.equal(typeof globalThis.ProfileTaskModels[task.id], 'function');
     for (const question of [...task.steps, task]) {
       assert(checks.check(question.answer, String(question.answer), question.choices), task.id);
@@ -223,3 +224,37 @@ for (const topic of [sums, lengths]) {
   assert.equal(viaResult.session.conditionVersion, 2);
 }
 console.log('PROFILE_VECTOR_VARIANTS_OK: varied sums and lengths, legacy drafts, independent handoff');
+
+// Both pools require reading the drawing. Repeating one position or label
+// cannot solve a whole set, and an old radio value retains its own drawing.
+for (const name of ['triangle', 'difference', 'scale']) {
+  const topic = starters.find(l => l.id === 'vec-basics-' + name);
+  const tasks = globalThis.ProfileVectorPractice[topic.id];
+  assert.deepEqual(tasks.map(t => t.id), topic.tasks.map(t => t.id));
+  for (const pool of [tasks.slice(0, 3), tasks.slice(3)]) {
+    assert.equal(new Set(pool.map(t => t.answer)).size, 3);
+    for (const i of pool[0].steps.keys()) {
+      const slots = pool.map(t => t.steps[i].choices.indexOf(t.steps[i].answer));
+      assert.equal(new Set(slots).size, 3);
+    }
+    for (const t of pool) {
+      const { points, arrows } = t.vectorDiagram;
+      const start = arrows[0].from;
+      const destination = value => subtract(points[value.at(-1)], points[value.length === 1 ? start : value[0]]);
+      const correct = destination(t.answer);
+      const sameVector = ([x,y], [u,v]) => x === u && y === v;
+      assert.deepEqual(t.choices.filter(c => sameVector(destination(c), correct)), [t.answer], t.id);
+    }
+  }
+  const memory = new Map(), store = {getItem:k => memory.get(k) || null, setItem:(k,v) => memory.set(k,v)};
+  const reload = () => stateApi.create([{...topic,tasks}], store, {publicAttempts:true});
+  const old = stateApi.create([topic], store, {publicAttempts:true});
+  const draft = old.start(topic.id, 'independent');
+  draft.draft = topic.tasks[3].answer;
+  old.persist();
+  const resumed = reload().start(topic.id, 'independent');
+  assert.equal(resumed.conditionVersion, 1);
+  assert.equal(resumed.draft, draft.draft);
+  assert.equal(resumed.started, draft.started);
+  assert.equal(reload().start(topic.id, 'independent', true).conditionVersion, 2);
+}

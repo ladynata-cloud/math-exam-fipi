@@ -45,6 +45,7 @@ main.wrap{padding:clamp(32px,4vw,64px) 0 54px}
 .shelf-results span{flex:1 1 270px}
 #offline h3{margin:22px 0 6px}
 .print-links{margin-bottom:20px}
+.berezanskaya{--cloth:#265579;transform:rotate(-2deg)}
 .pogorelov-space{--cloth:#663556;transform:rotate(2deg)}
 .larichev-ii{--cloth:#155767;transform:rotate(2deg)}
 @media(min-width:1001px){
@@ -391,7 +392,7 @@ progress{width:min(360px,100%);height:10px;accent-color:var(--green);display:blo
 .case-figure .week-zoom{padding-block:10px}
 [data-course="mistakes"] .related p{margin-block:12px}
 [data-course="mistakes"] .related a{font-weight:650}
-#weeks .week-picture,:is([data-course="mistakes"],[data-course="bridge"],[data-course="cuts"],[data-course="pogorelov-space"]) .week-picture{width:min(95vw,850px);max-width:95vw;max-height:90vh;padding:14px;background:#fffefa;border:1px solid var(--rule);border-radius:14px;color:var(--ink)}
+#weeks .week-picture,:is([data-course="mistakes"],[data-course="bridge"],[data-course="cuts"],[data-course="volumes"],[data-course="pogorelov-space"],[data-course="berezanskaya"]) .week-picture{width:min(95vw,850px);max-width:95vw;max-height:90vh;padding:14px;background:#fffefa;border:1px solid var(--rule);border-radius:14px;color:var(--ink)}
 .week-picture::backdrop{background:#122c38a8}
 .week-picture form{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .week-picture div{overflow:auto;max-height:64vh;margin-top:8px}
@@ -400,12 +401,12 @@ progress{width:min(360px,100%);height:10px;accent-color:var(--green);display:blo
 /* SVG ink and labels have fixed colors. Keep their ground opaque without
    overriding the system palette on buttons, fields or the dialog itself. */
 @media screen and (forced-colors:active){
-  #weeks svg,.case-figure svg,:is([data-course="mistakes"],[data-course="bridge"],[data-course="cuts"],[data-course="pogorelov-space"]) .week-picture svg,
-  :is([data-course="larichev"],[data-course="larichev-ii"],[data-course="pogorelov-space"]) :is(figure,.model-art) svg{forced-color-adjust:none;background:#fff}
+  #weeks svg,.case-figure svg,:is([data-course="mistakes"],[data-course="bridge"],[data-course="cuts"],[data-course="volumes"],[data-course="pogorelov-space"],[data-course="berezanskaya"]) .week-picture svg,
+  :is([data-course="larichev"],[data-course="larichev-ii"],[data-course="pogorelov-space"],[data-course="berezanskaya"]) :is(figure,.model-art) svg{forced-color-adjust:none;background:#fff}
 }
 @media screen and (forced-colors:active) and (prefers-color-scheme:dark){
-  #weeks svg,.case-figure svg,:is([data-course="mistakes"],[data-course="bridge"],[data-course="cuts"],[data-course="pogorelov-space"]) .week-picture svg,
-  :is([data-course="larichev"],[data-course="larichev-ii"],[data-course="pogorelov-space"]) :is(figure,.model-art) svg{filter:invert(1) hue-rotate(180deg)}
+  #weeks svg,.case-figure svg,:is([data-course="mistakes"],[data-course="bridge"],[data-course="cuts"],[data-course="volumes"],[data-course="pogorelov-space"],[data-course="berezanskaya"]) .week-picture svg,
+  :is([data-course="larichev"],[data-course="larichev-ii"],[data-course="pogorelov-space"],[data-course="berezanskaya"]) :is(figure,.model-art) svg{filter:invert(1) hue-rotate(180deg)}
 }
 @media screen and (max-width:600px){
   .week-picture form{flex-direction:column-reverse;align-items:start}
@@ -442,9 +443,9 @@ progress{width:min(360px,100%);height:10px;accent-color:var(--green);display:blo
   .cover{display:none}
 }
 
-[data-course="cuts"] .concept h3{margin-bottom:10px}
-[data-course="cuts"] .concept h3:not(:first-child){margin-top:24px}
-[data-course="cuts"] .related p{margin-block:10px}
+:is([data-course="cuts"],[data-course="volumes"]) .concept h3{margin-bottom:10px}
+:is([data-course="cuts"],[data-course="volumes"]) .concept h3:not(:first-child){margin-top:24px}
+:is([data-course="cuts"],[data-course="volumes"]) .related p{margin-block:10px}
 .cut-prep{display:inline-block;margin-top:22px;font-weight:650}
 .cut-controls{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--rule);padding-bottom:12px}
 .cut-controls button{min-height:44px;background:white;border:1px solid var(--rule);padding:8px 12px;color:var(--ink);font-weight:600;font-size:.95rem;line-height:1.28;border-radius:8px}
@@ -476,7 +477,7 @@ progress{width:min(360px,100%);height:10px;accent-color:var(--green);display:blo
 .bridge-ref{margin:18px 0 0;padding-top:12px;border-top:1px solid var(--rule);color:var(--soft);font-size:.9rem;line-height:1.55}
 .bridge-ref a{font-weight:600}
 @media screen {
-  html:has(> body:is([data-course="geometry"],[data-course="pogorelov"],[data-course="larichev"],[data-course="larichev-ii"],[data-course="pogorelov-space"],[data-course="bridge"],[data-course="cuts"],[data-course="skanavi"]) > #maxexam-public-assistant){
+  html:has(> body:is([data-course="geometry"],[data-course="pogorelov"],[data-course="larichev"],[data-course="larichev-ii"],[data-course="pogorelov-space"],[data-course="berezanskaya"],[data-course="bridge"],[data-course="cuts"],[data-course="volumes"],[data-course="skanavi"]) > #maxexam-public-assistant){
     scroll-padding-block-end:calc(96px + env(safe-area-inset-bottom, 0px));
   }
 }

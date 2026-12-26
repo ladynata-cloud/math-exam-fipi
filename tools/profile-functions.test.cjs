@@ -116,6 +116,41 @@ test('eleven themes cover №9 and №12; every new condition has its own numeri
   }
 });
 
+test('№8 · значение и производная могут совпадать, например у экспоненты', () => {
+  const lesson = id => lessons.find(l => l.id === id);
+  const formula = lesson('calc-value');
+  assert.match(formula.why, /ордината.*наклон.*могут совпадать/);
+  assert.doesNotMatch(formula.why, /разные числа/);
+  assert.match(formula.intro, /f\(x\) = eˣ.*совпадают при любом x/);
+  const exponentials = lesson('calc-special').tasks.filter(t => t.meta.kind === 'derivative-exponential');
+  assert.deepEqual(exponentials.map(t => t.meta.a), [4, -3]);
+  for (const {meta, answer, id} of exponentials) {
+    const f = models.functionFor(meta);
+    for (const x of [-1, 0, 1]) close((f(x + 1e-5) - f(x - 1e-5)) / 2e-5, f(x), id);
+    assert.equal(f(meta.x), answer);
+  }
+  assert.match(lesson('calc-graph').intro, /x³.*возрастает.*f′\(0\) = 0/);
+  assert.match(lesson('calc-sign').intro, /локальные экстремумы.*внутри/);
+  assert.match(lesson('calc-special').prereq.text, /ненулевое число в нулевой степени/);
+  for (const t of formula.tasks.filter(t => t.meta.kind === 'derivative-reciprocal')) {
+    assert.match(t.steps.at(-1).hint, /противоположное a/);
+    assert.equal(Math.sign(t.answer), -Math.sign(t.meta.a));
+  }
+});
+
+test('№8 · совпадение наклона с другим числом объясняется в разборе', () => {
+  const [first, second, , fourth] = lessons.find(l => l.id === 'calc-tangent').tasks;
+  const {a, b} = second.meta;
+  assert.equal((b[0] - a[0]) / (b[1] - a[1]), second.answer);
+  assert.equal(fourth.meta.value, fourth.answer);
+  assert.notEqual(first.meta.value, first.answer);
+  for (const [t, cue] of [[second, /обратное отношение Δx\/Δy.*−1/], [fourth, /совпал с ординатой точки касания/]]) {
+    assert.match(t.steps.at(-1).why, cue);
+    assert.match(t.explanation, cue);
+    assert.doesNotMatch(t.steps.at(-1).hint, cue);
+  }
+});
+
 test('definition domains, endpoint extrema, and zero derivative without an extremum are respected', () => {
   for (const t of tasks) {
     const m = t.meta;
@@ -243,4 +278,18 @@ test('three independent tasks in each theme have unseen conditions after all gui
     for (let i = 0; i < 3; i++) { const s = model.start(lesson.id, 'independent', true); assert.ok(!guided.has(s.taskId) && !s.familiar, lesson.id); independent.add(s.taskId); model.finish(lesson.id, 'independent', s); }
     assert.equal(independent.size, 3); assert.equal(model.record(lesson.id).independent.length, 3);
   });
+});
+
+test('№12 · ползунок учитывает оба конца отрезка и исключает поля рисунка', () => {
+  const dom = new JSDOM('<div></div>'), host = dom.window.document.querySelector('div');
+  try {
+    for (const t of lessons.find(l => l.id === 'calc-extreme').tasks) {
+      const {left, right} = t.meta;
+      const clean = models.render(host, t, { mode: 'independent', individualPractice: true });
+      const slider = host.querySelector('input[type="range"]');
+      assert.deepEqual([Number(slider.min), Number(slider.max)], [left, right], t.id);
+      assert.deepEqual(models.sceneFor(t, {}).cursorDomain, [left - .7, right + .7], 'legacy board');
+      clean();
+    }
+  } finally { dom.window.close(); }
 });

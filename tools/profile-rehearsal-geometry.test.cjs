@@ -22,11 +22,17 @@ const checks={
     close(angle(A,C,B),90);
     close(dist(B,C)/dist(A,C),p/q,.0001);
   },
-  '2'([ax,ay,bx,by,cx,cy,dx,dy,m],[u,v,a],{heads}){
+  '2'([ax,ay,bx,by,cx,cy,dx,dy,m],[u,v,a],{lines,heads}){
+    assert.deepEqual(lines.slice(-2).map(p=>ungrid(p[0])),[[ax,ay],[cx,cy]]);
     assert.deepEqual(heads.slice(-2).map(p=>ungrid(p[0])),[[bx,by],[dx,dy]]);
     close(ax+u,bx);
     close(cx+v,dx);
     close(a,(m*bx-dx)-(m*ax-cx));
+    assert.notEqual(a,m*(bx+ax)-(dx+cx),'endpoint sums');
+    assert.notEqual(a,m*bx-dx,'only terminal points');
+    assert.notEqual(a,u+v,'AB + CD');
+    assert.notEqual(a,m*(by-ay)-(dy-cy),'wrong axis');
+    assert.notEqual(a,m*Math.hypot(u,by-ay)-Math.hypot(v,dy-cy),'lengths');
   },
   '3'([V,H,h],[k,part,a],{figure}){
     // Recover the base radius from capacity in cubic centimetres.
@@ -90,6 +96,8 @@ const checks={
     close(p,x*u);
     close(q,y*v);
     close(2*a,x*x+y*y+u*u+v*v-(x-u)**2-(y-v)**2);
+    assert.notEqual(a,x*v+y*u,'cross products');
+    assert.notEqual(a,Math.hypot(x,y)*Math.hypot(u,v),'product of lengths');
   },
   projection([ma,mb,ha],[h2,b2,a]){
     close(ma*ma,h2+ha*ha);
@@ -100,6 +108,20 @@ const checks={
 };
 
 assert.deepEqual(Object.keys(bank).sort(),Object.keys(checks).sort());
+test('№2 · старые черновики сохраняют координаты, шаги и итог',()=>{
+  const first=bank['2'](2,true), second=bank.dot(1,true);
+  assert.match(first.prompt,/A\(−2; 2\), B\(2; 1\), C\(−4; −1\), D\(−2; −2\)/);
+  assert.match(second.prompt,/A\(−4; 2\) и B\(−2; −2\)/);
+  assert.deepEqual(first.steps.map(s=>s[2]),[4,2,6]);
+  assert.deepEqual(second.steps.map(s=>s[2]),[8,-4,4]);
+  assert.deepEqual(bank.dot(1).steps.map(s=>s[2]),[8,-4,4]);
+  for(const [key,changed] of [['2',2],['dot',1]])for(const i of [0,1,2]){
+    const old=bank[key](i,true), current=bank[key](i);
+    assert.equal(current.answer,old.answer);
+    if(i===changed)assert.notEqual(current.figure,old.figure);
+    else assert.deepEqual(current,old);
+  }
+});
 for(const [key,verify] of Object.entries(checks)){
   test(`profile geometry ${key} · three independent attempts`,()=>{
     const tasks=[0,1,2].map(bank[key]);
