@@ -20,11 +20,14 @@
   const same = (x,y) => !!(x && y && x[0]*y[1]===x[1]*y[0]);
   const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
   // The citation above each construction can be copied into either search.
-  const constructionCourses=['cuts','volumes','coordinates','angles','rotation','spheres'];
+  const constructionCourses=['cuts','volumes','coordinates','angles','rotation','spheres','polyhedra'];
   const construction=course=>constructionCourses.includes(course);
   function constructionQuery(q) {
     return q.replace(/·/g,' ').replace(/\s+/g,' ').trim()
-      .replace(/^(?:(?:(?:а\.\s*в\.\s*)?погорелов|геометрия|1982)(?=$|[\s,])[, ]*)+/,'');
+      .replace(/^(?:(?:(?:а\.\s*в\.\s*)?погорелов|геометрия|1982)(?=$|[\s,])[, ]*)+/,'')
+      // Keep a printed page followed by an exercise out of the free-text
+      // fallback. A partial number like 2 would otherwise match page 235.
+      .replace(/^((?:§\s*\d+[, ]+)?)(?:с(?:тр)?\.?|(?:на )?страниц[ае])\s*(\d+(?:\s*[–−-]\s*\d+)?)(?:,\s*|\s+)((?:№|номер)\s*\d+(?:\s*\((?:[а-яa-z]|\d+)\))?)$/, '$1$3, с. $2');
   }
   function buildIndex(link) {
     const entries=buildReferences(link);
@@ -150,7 +153,7 @@
   const one = (selector,root=document) => root.querySelector(selector);
   const all = (selector,root=document) => Array.from(root.querySelectorAll(selector));
   const id = document.body.dataset.course;
-  const solidGeometry=id==='rotation'||id==='spheres';
+  const solidGeometry=id==='rotation'||id==='spheres'||id==='polyhedra';
   const companion=id==='mistakes'||id==='bridge'||construction(id);
   const checkFullEntry=!id || companion || id==='larichev' || id==='larichev-ii' || id==='pogorelov-space' || id==='berezanskaya';
   const prefix = 'mathExam.sovietBooks.v1.';
