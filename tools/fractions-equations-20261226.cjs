@@ -53,7 +53,24 @@ async function exercise(page,href){
  await submit(page,'#answer','14/24');assert.match(await txt(page,'#feedback'),/С опорой/);
  assert.match(await txt(page,'#summary'),/Без подсказки решено 0/);
  await click(page,'Похожая задача без помощи');assert.match(await txt(page,'#question'),/ВАРИАНТ Б/i);
+ const back=page.getByRole('button',{name:'← Назад к заданию 2 · А',exact:true});
+ await page.fill('#answer','11/');
+ await page.reload();
+ assert.match(await txt(page,'#question'),/ВАРИАНТ Б · 2 ИЗ 5/i);
+ assert.equal(await page.inputValue('#answer'),'11/');
+ assert.equal(await back.count(),1);
+ const shared=await page.context().newPage();
+ try{
+   await shared.goto(href+'#set-C');
+   assert.match(await txt(shared,'#question'),/ВАРИАНТ В/i);
+   assert.equal(await shared.getByRole('button',{name:'← Назад к заданию 2 · А',exact:true}).count(),0);
+ }finally{await shared.close()}
  await submit(page,'#answer','11/24');assert.match(await txt(page,'#feedback'),/С первой попытки/);
+ await back.press('Enter');
+ assert.match(await txt(page,'#question'),/ВАРИАНТ А · 2 ИЗ 5/i);
+ assert.match(await txt(page,'#feedback'),/С опорой/);
+ await page.reload();assert.equal(await back.count(),0);
+ await page.locator('#chooser summary').click();await click(page,'Вариант Б');
  await choose(page,3);await submit(page,'#answer','1');await submit(page,'#answer','11/18');
  assert.match(await txt(page,'#feedback'),/После исправления/);
  await choose(page,4);await click(page,'Показать решение');
@@ -64,7 +81,11 @@ async function exercise(page,href){
  await submit(page,'#part','+');assert.match(await txt(page,'#guideBody'),/Общая доля/);
  await click(page,'К своему примеру');await checkFit(page,'story');
  await page.click('#switch');await page.waitForSelector('#teacher:visible');
- await click(page,'Вариант В');assert.match(await page.inputValue('#url'),/#set-C$/);
+ const choice=page.getByRole('button',{name:'Вариант В',exact:true});
+ await choice.press('Enter');assert.match(await page.inputValue('#url'),/#set-C$/);
+ assert.equal(await choice.evaluate(node=>document.activeElement===node),true);
+ await page.keyboard.press('Tab');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'url');
  assert.equal(await page.locator('#worksheet li').count(),5);
  assert.equal(await page.locator('#solutions li').count(),5);
  await checkFit(page,'teacher');

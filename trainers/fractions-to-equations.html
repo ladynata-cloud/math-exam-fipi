@@ -130,6 +130,7 @@ const $=id=>document.getElementById(id);
 const HOME='https://mathexam.space';
 const URL_BASE=HOME+'/trainers/fractions-to-equations.html';
 const KEY='mathExam.fractionsToEquations.v1';
+const PAIR_ENTRY='mathExamFractionPair';
 const offline=location.protocol==='file:';
 if(offline){document.querySelector('[data-mathexam-home-link]').href=HOME+'/';$('download').hidden=true;}
 else if(typeof URL.createObjectURL==='function'){
@@ -288,9 +289,23 @@ function setButtons(holder,active,change){
 function beginReview(){
  if(v===3&&!state.beganReview)state.beganReview=Date.now();
 }
-function move(variant,index,focus=true){
+function savedPair(){
+ const pair=history.state?.[PAIR_ENTRY];
+ if(!pair||!Number.isInteger(pair.from)||!Number.isInteger(pair.to)||!Number.isInteger(pair.index))return null;
+ const source=state.rows[pair.from]?.[pair.index];
+ if(!source||!bank[pair.to]?.[pair.index]||pair.from===pair.to||pair.to===3||(!source.ok&&!source.reveal))return null;
+ return pair;
+}
+function move(variant,index,focus=true,pair=null){
+ if(!pair&&v===variant&&i===index)pair=returnTo;
+ returnTo=pair;
  v=variant;i=index;$('chooser').open=false;
- if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+ try{
+   const entry={...history.state};
+   if(pair)entry[PAIR_ENTRY]=pair;
+   else delete entry[PAIR_ENTRY];
+   history.replaceState(entry,'',location.pathname+location.search);
+ }catch{}
  save();render(focus);
 }
 function showStats(){
@@ -374,7 +389,7 @@ function render(focus=false){
    const other=freshPair();
    const left=state.rows[v].findIndex(x=>!x.ok&&!x.reveal);
    const next=state.rows[v].findIndex((x,j)=>j>i&&!x.ok&&!x.reveal);
-   if(other!==null&&(r.help||r.attempts>1))button('controls','Похожая задача без помощи',()=>{returnTo=[v,i];move(other,i)},true);
+   if(other!==null&&(r.help||r.attempts>1))button('controls','Похожая задача без помощи',()=>move(other,i,true,{from:v,to:other,index:i}),true);
    if(left>=0)button('controls','К заданию '+((next>=0?next:left)+1)+' →',()=>move(v,next>=0?next:left),!r.help);
    else{
      if(!state.completed&&v<3){state.completed=Date.now();save()}
@@ -389,8 +404,8 @@ function render(focus=false){
    }
  }
  if(returnTo){
-   const [old,idx]=returnTo;
-   button('controls','← Назад к заданию '+(idx+1)+' · '+names[old],()=>{returnTo=null;move(old,idx)});
+   const {from,index}=returnTo;
+   button('controls','← Назад к заданию '+(index+1)+' · '+names[from],()=>move(from,index));
  }
  showStats();drawGuide(false);setButtons('variants',v,j=>move(j,0));$('variants').tabIndex=-1;
  if(focus)stepFocus('question');
@@ -438,13 +453,14 @@ function sheet(variant,keys){
  });
  return '<section class="paper"><div class="tag">MathExam · Вариант '+names[variant]+'</div><h2>'+(keys?'Ключи и проверка':'От дробей до уравнений')+'</h2>'+(keys?'':'<p>Запиши решение. В уравнениях проверь ответ подстановкой.</p>')+'<ol>'+items.join('')+'</ol></section>';
 }
-function teacher(j){
+function teacher(j,focus=false){
  teacherSet=j;$('student').hidden=true;$('teacher').hidden=false;
  $('switch').href='#student';$('switch').textContent='К занятию';
- setButtons('sets',j,teacher);
+ setButtons('sets',j,index=>teacher(index,true));
  $('open').href='#set-'+codes[j];$('url').value=URL_BASE+'#set-'+codes[j];
  $('copyInfo').textContent='';$('worksheet').innerHTML=sheet(j,false);$('keys').open=false;
  $('solutions').innerHTML=sheet(j,true);$('print').innerHTML=sheet(j,false);
+ if(focus)$('sets').children[j].focus();
 }
 $('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText($('url').value);$('copyInfo').textContent='Ссылка скопирована.'}
@@ -466,7 +482,8 @@ $('yes').onclick=()=>{
  $('confirm').hidden=true;state=fresh();returnTo=null;v=0;i=0;teacherSet=0;info();go();
 };
 function go(){
- returnTo=null;
+ returnTo=location.hash?null:savedPair();
+ if(returnTo){v=returnTo.to;i=returnTo.index;}
  if(location.hash==='#teacher'){teacher(Math.min(v,2));return}
  const match=/^#set-([ABCR])$/.exec(location.hash);
  if(match){
