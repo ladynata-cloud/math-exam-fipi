@@ -20,7 +20,7 @@
   const same = (x,y) => !!(x && y && x[0]*y[1]===x[1]*y[0]);
   const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
   // The citation above each construction can be copied into either search.
-  const constructionCourses=['cuts','volumes','coordinates'];
+  const constructionCourses=['cuts','volumes','coordinates','angles'];
   const construction=course=>constructionCourses.includes(course);
   function constructionQuery(q) {
     return q.replace(/·/g,' ').replace(/\s+/g,' ').trim()
