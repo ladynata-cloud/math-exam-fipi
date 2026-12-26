@@ -161,6 +161,15 @@ test('each skill catches a specific likely mistake in the first task', () => {
     });
   }
 });
+test('percentage-part feedback for 24 names the original total, not the partial result', () => {
+  const part = bank.base[0][0];
+  assert.equal(240 * 0.10, 24);
+  assert.equal(24 + 240 * 0.05, number(part.answer));
+  assert.match(part.trap[24], /10% от 240/);
+  assert.match(part.trap[24], /5% от всех 240 книг/);
+  assert.match(part.trap[24], /прибавьте к 24/);
+});
+
 test('original price starts from its percentage, including the reversed-base misconception', () => {
   const price = bank.base[1][0];
   assert.equal(price.figure.type, 'price');

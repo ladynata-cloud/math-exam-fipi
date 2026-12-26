@@ -140,6 +140,18 @@ async function run() {
       totals.links++;
     }
     await page.setViewportSize({width:390,height:844});
+    // A student who found 10% must use the total, not the partial result, for the remaining 5%.
+    await quiz('base',[0,2,1,2]);
+    await page.locator('#retry-start').click();
+    assert.match(await page.innerText('#retry-title'),/240/);
+    await enter('24');
+    assert.match(await page.innerText('#reply'),/5% от всех 240 книг/);
+    assert.ok(!await page.isDisabled('#response'));
+    await enter('36');
+    assert.match(await page.innerText('#reply'),/Верно после помощи/);
+    await page.locator('#advance').click();
+    await enter('960');
+    assert.match(await page.innerText('#reply'),/Верно с первой попытки/);
     await quiz('base',[1,0,1,2]);
     assert.match(await page.innerText('#step-why'),/99/);
     await page.locator('#retry-start').press('Enter');
