@@ -3215,9 +3215,10 @@
       "sourceSha": "1141ab9a58b19d20c60d9cdf249b26691d4c856c"
     },
     "trainers/oge-task6-fractions.html": {
-      "beforeSha256": "39b0cb433507e6f4a411825516b766a9dde02296edf4ebfeb672b0acbec34ea4",
-      "afterSha256": "92c28b210123e6151fab96b6845ac8605e23ccee677d585a2a60e3acecb7e4cf",
-      "placement": "before-head-close"
+      "beforeSha256": "7cdedee2f95fab75eedbf6734adae1ff97bdc89a91c373d1989042de969095a6",
+      "afterSha256": "235cc0c48459ac8b829700320d95a856ea3b92d858dbd38c157a08a427d64197",
+      "placement": "before-head-close",
+      "sourceSha": "7971aa593990cd2f724d27becb100724d3365958"
     },
     "trainers/oge-task7-number-line.html": {
       "beforeSha256": "7c4a2788375da7da39d111cda59458268c995c4cba98b4364f378c816886ae07",
@@ -9737,6 +9738,21 @@
         "sourceSha": "20f427594e805b6cce1328ff50869eb9a88fbeef"
       },
       "reason": "Bind the reviewed fraction studio with restored drafts and feedback. Activate the existing navigator pair on HTTP(S) only so the saved lesson runs offline.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "7971aa593990cd2f724d27becb100724d3365958",
+      "task": "docs/tasks/OGE6_ASSISTED_20261226.md",
+      "changedPaths": [
+        "trainers/oge-task6-fractions.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "39b0cb433507e6f4a411825516b766a9dde02296edf4ebfeb672b0acbec34ea4",
+        "afterSha256": "92c28b210123e6151fab96b6845ac8605e23ccee677d585a2a60e3acecb7e4cf",
+        "placement": "before-head-close"
+      },
+      "reason": "Preserve the OGE 6 bank and distinguish guided practice from independent answers.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     }
   ],
