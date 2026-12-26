@@ -9,8 +9,10 @@ COURSES = ROOT / 'soviet-math/courses'
 ARCHIVE = ROOT / 'downloads/soviet-math/MathExam-offline.zip'
 SUBJECTS = ('arithmetic', 'algebra', 'geometry', 'skanavi', 'popova', 'makarychev', 'pogorelov',
             'pchelko', 'nikitin', 'kolmogorov', 'larichev', 'larichev-ii', 'pogorelov-space', 'berezanskaya')
-PAGES = (*SUBJECTS, 'mistakes', 'bridge', 'cuts', 'volumes')
+PAGES = (*SUBJECTS, 'mistakes', 'bridge', 'cuts', 'volumes', 'coordinates')
 DOWNLOADS = {
+    'MathExam-Coordinates.pdf': 'Координаты и векторы в пространстве · Задания · 12 с.',
+    'MathExam-Coordinates-solutions.pdf': 'Координаты и векторы в пространстве · Решения и разбор ошибок · 12 с.',
     'MathExam-Volumes.pdf': 'Объёмы и площади поверхностей · Задания · 12 с.',
     'MathExam-Volumes-solutions.pdf': 'Объёмы и площади поверхностей · Решения и разбор ошибок · 12 с.',
     'MathExam-Berezanskaya.pdf': 'Березанская · Арифметика · Тетрадь · 24 с.',
@@ -56,6 +58,8 @@ MathExam  ·  https://mathexam.space/soviet-math/courses/
 В berezanskaya.html можно пройти курс арифметики по сборнику Е. С. Березанской 1935 года. В MathExam-Berezanskaya.pdf даны задания, в MathExam-Berezanskaya-solutions.pdf на тех же страницах напечатаны подсказки и решения. Разборы номеров из книги находятся в конце второго файла на с. 24–29. Переход из PDF к уроку на сайте требует подключения к интернету.
 
 Откройте pogorelov-space.html, чтобы перейти от планиметрии к стереометрии по книге А. В. Погорелова 1982 года. В MathExam-Pogorelov-space.pdf собраны примеры, задания и план для отметок. В MathExam-Pogorelov-space-solutions.pdf на тех же страницах находятся подсказки и решения. На с. 24–29 дополнительно разобраны номера книги. Ссылки из PDF на интерактивные уроки требуют интернета.
+
+В практикуме «Координаты и векторы в пространстве» (coordinates.html) разобраны 12 упражнений из § 17 учебника Погорелова. Для самостоятельной работы есть 36 задач. Номер занятия совпадает со страницей в файлах MathExam-Coordinates.pdf и MathExam-Coordinates-solutions.pdf. Ссылки и QR-коды на бумаге ведут на сайт. Без сети используйте ссылки из coordinates.html.
 
 В практикуме «Объёмы и площади поверхностей» (volumes.html) разобраны 12 упражнений Погорелова из §§ 20–21. Для самостоятельной работы есть 36 задач. Откройте MathExam-Volumes.pdf и MathExam-Volumes-solutions.pdf на одной и той же странице. Ссылки и QR-коды на бумаге ведут на сайт. Без сети используйте ссылки из volumes.html.
 
@@ -191,7 +195,7 @@ def main():
         for name, payload in files.items():
             if archive.read(name) != payload:
                 raise ValueError('Stale ' + name)
-    print('SOVIET_OFFLINE_OK · 19 HTML, 31 PDF, license and instructions')
+    print('SOVIET_OFFLINE_OK · 20 HTML, 33 PDF, license and instructions')
 
 
 if __name__ == '__main__':

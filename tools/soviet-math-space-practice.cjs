@@ -1,5 +1,5 @@
 'use strict';
-module.exports=function spacePractice({id,cards,art,groups,nextBook,booklet,title,chapters,example,description,intro,companion,previous,topics}){
+module.exports=function spacePractice({id,cards,art,groups,nextBook,booklet,title,chapters,example,description,intro,previous,topics}){
 const labels=['Начало','Построение','Проверка'];
 const base='/downloads/soviet-math/MathExam-'+booklet;
 const num=i=>String(i+1).padStart(2,'0');
@@ -9,7 +9,7 @@ function check(){
   for(const c of cards){
     if(!/^[a-z-]+$/.test(c.id)||!Object.hasOwn(art,c.id)||!nextBook[c.id]||
        art[c.id].length!==3||c.steps.length!==3||c.tasks.length!==3||
-       !/^§ \d+ · № \d+, с\. \d+$/.test(c.source)||refs.has(c.source)||
+       !/^§ \d+ · № \d+(?: \([1-9]\d*\))?, с\. \d+$/.test(c.source)||refs.has(c.source)||
        [c.title,c.lead,c.bookTask,...c.steps].some(t=>typeof t!=='string'||!t.trim()))throw Error('Invalid construction '+c.id);
     refs.add(c.source);
     for(const t of c.tasks)if(t.a===t.wrong||![t.a,t.wrong].every(v=>/^-?\d+(?:\/[1-9]\d*)?$/.test(v)))throw Error('Invalid answer '+c.id);
@@ -26,7 +26,8 @@ function keywords(c,i){
 function hits(escape){
   return cards.map((c,i)=>`<a class="hit"${topics?` data-topics="${escape(keywords(c,i))}"`:""} data-volume="${id}" data-source="${escape(c.source)}" href="${id}/#${c.id}"><b>Погорелов · 1982 · Практикум · ${escape(c.title)}</b><small>${escape(c.source)}</small></a>`).join('\n');
 }
-function render({escape,getLesson,task,page,pictureDialog}){
+function render({escape,getLesson,task,page,pictureDialog,spacePractices}){
+  const companions=Array.from(spacePractices,([slug,item])=>slug===id?'':`<a href="../${slug}/">${escape(item.title)}</a>`).join('');
   const units=groups.map((label,j)=>`<section class="unit">
 <p class="kicker">Часть ${j+1}</p><h2>${label}</h2>
 ${cards.slice(j*4,j*4+4).map((c,k)=>`<a class="toc-link" href="#${c.id}" data-source="${escape(c.source)}" data-topics="${topics?escape(keywords(c,j*4+k)):label} Погорелов 1982"><span class="n">${num(j*4+k)}</span><span>${escape(c.title)}<small>${escape(c.source)}</small></span></a>`).join('\n')}</section>`).join('\n');
@@ -66,9 +67,9 @@ ${labels.map((l,j)=>`<button type="button" aria-pressed="${j===0}" aria-controls
     `<section id="program">
 <div class="intro"><p class="kicker">Геометрия · 9–10 классы · Практикум</p>
 <h1 tabindex="-1">${title}</h1>
-<p>А. В. Погорелов. «Геометрия». М., Просвещение, 1982. §§ ${chapters}.</p>
+<p>А. В. Погорелов. «Геометрия». М., Просвещение, 1982. ${/^\d+$/.test(chapters)?'§':'§§'} ${chapters}.</p>
 <p>${intro}</p></div>
-<div class="actions"><a class="button" id="start" href="#${cards[0].id}">Начать →</a><a class="secondary" href="#base">Выбрать тему</a><a href="../pogorelov-space/">К курсу стереометрии</a><a href="../${companion[0]}/">${companion[1]}</a></div>
+<div class="actions"><a class="button" id="start" href="#${cards[0].id}">Начать →</a><a class="secondary" href="#base">Выбрать тему</a><a href="../pogorelov-space/">К курсу стереометрии</a>${companions}</div>
 <div class="resources"><a href="${base}.pdf">Листы заданий · PDF</a><a href="${base}-solutions.pdf">Решения и разбор ошибок · PDF</a></div>
 <div class="overview"><div><h2>Мои результаты</h2><p class="meta">12 занятий · 36 задач</p>
 <progress aria-label="Завершено занятий" max="12" value="0" hidden></progress><p id="progress" hidden></p></div>
@@ -86,5 +87,5 @@ ${labels.map((l,j)=>`<button type="button" aria-pressed="${j===0}" aria-controls
 ${panels.join('\n')}
 ${pictureDialog}`);
 }
-return {render,related,hits};
+return {title,render,related,hits};
 };
