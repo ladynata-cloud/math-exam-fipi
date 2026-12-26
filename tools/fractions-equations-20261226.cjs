@@ -155,7 +155,21 @@ async function entrances(page,origin){
   await repeat.close();
   const offline=await browser.newContext({offline:true,viewport:{width:360,height:720}});
   const tab=await offline.newPage();tab.setDefaultTimeout(4500);
-  await exercise(tab,pathToFileURL(path.join(root,file)).href);
+  const online=await browser.newPage();
+  await online.goto(origin+file);
+  await online.fill('#answer','1938577/11553');
+  await online.click('#switch');
+  await online.locator('#keys summary').click();
+  const [download]=await Promise.all([online.waitForEvent('download'),online.click('#download')]);
+  const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'mx-fractions-'));
+  try{
+    const saved=path.join(tmp,'lesson.html');
+    await download.saveAs(saved);
+    const source=fs.readFileSync(saved,'utf8');
+    assert.doesNotMatch(source,/<script\b[^>]*\bsrc\s*=|1938577/i);
+    assert.doesNotMatch(source.split('<script>')[0],/<li>/i);
+    await exercise(tab,pathToFileURL(saved).href);
+  }finally{fs.rmSync(tmp,{recursive:true,force:true});await online.close()}
   await offline.close();
   const blocked=await browser.newContext();await blocked.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('disabled')}}));
   const no=await blocked.newPage();await no.goto(origin+file);

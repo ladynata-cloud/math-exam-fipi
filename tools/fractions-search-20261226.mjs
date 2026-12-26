@@ -78,3 +78,8 @@ test('В выдаче учителя есть лист с ответами и з
   }
   assert.deepEqual(await searchUI('topics')('общий знаменатель'),[trainer]);
 });
+
+test('Короткое название ведёт сразу на занятие по дробям и уравнениям',()=>{
+  const text='От дробей до уравнений';
+  assert.equal(api.respond({text,pathname:'/'}).links[0]?.url,'/trainers/fractions-to-equations.html');
+});

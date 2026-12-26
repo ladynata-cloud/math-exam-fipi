@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>От дробей до уравнений — пошаговый тренажёр | MathExam</title>
+<title>От дробей до уравнений | MathExam</title>
 <meta name="description" content="Научись приводить дроби к общему знаменателю, вычитать их и находить неизвестное в уравнении. Полоски, подсказки, самостоятельные задания и листы для печати.">
 <link rel="canonical" href="https://mathexam.space/trainers/fractions-to-equations.html">
 <style>
@@ -65,6 +65,8 @@ footer{margin:24px auto 38px;font-size:.88em;color:var(--mute)}
 @media(max-width:540px){body{font-size:16px}#path button{font-size:.87em;padding:8px 1px}#path .long{display:none}#path span{font-size:.78em}nav#path{gap:4px}form .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}input{width:100%;padding-inline:9px}.actions{gap:8px}.card{padding:15px}.story{font-size:1.08em}button{padding-inline:11px}.row{gap:7px}}
 @media print{@page{margin:15mm}body{background:white;color:#111;font-size:13pt}body>*{display:none!important}body>#print{display:block!important}.paper{margin:0;border:0;padding:0}.paper li{break-inside:avoid;padding-bottom:24px}.paper h2{font-size:20pt}}
 </style>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
 <body>
 <header><b>∑ MathExam</b><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="#teacher" id="switch">Учителю</a></header>
@@ -130,6 +132,13 @@ const URL_BASE=HOME+'/trainers/fractions-to-equations.html';
 const KEY='mathExam.fractionsToEquations.v1';
 const offline=location.protocol==='file:';
 if(offline){document.querySelector('[data-mathexam-home-link]').href=HOME+'/';$('download').hidden=true;}
+else if(typeof URL.createObjectURL==='function'){
+ // Take the unfilled template before reading progress or starting the site navigator.
+ const template=document.documentElement.cloneNode(true);
+ template.querySelectorAll('script[src]').forEach(node=>node.remove());
+ const lesson=new Blob(['<!doctype html>\n',template.outerHTML],{type:'text/html;charset=utf-8'});
+ $('download').href=URL.createObjectURL(lesson);
+}
 const labels=['Равные дроби','Разность','Слагаемое','Вычитаемое','Задача'];
 const titles=['Заполни окошко','Вычисли разность','Найди неизвестное слагаемое','Найди неизвестное вычитаемое','Составь уравнение и реши'];
 const codes=['A','B','C','R'];
