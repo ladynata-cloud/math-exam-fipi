@@ -60,6 +60,20 @@ async function exercise(page,href){
  assert.match(await txt(page,'#question'),/ВАРИАНТ Б · 2 ИЗ 5/i);
  assert.equal(await page.inputValue('#answer'),'11/');
  assert.equal(await back.count(),1);
+
+ // Choosing a print variant and reloading the teacher view must not switch
+ // the exercise or remove its way back when the learner resumes.
+ await page.click('#switch');await page.locator('#teacher:visible').waitFor();
+ await page.getByRole('button',{name:'Вариант В',exact:true}).press('Enter');
+ await page.reload();await page.locator('#teacher:visible').waitFor();
+ assert.match(await page.inputValue('#url'),/#set-C$/);
+ assert.match(await txt(page,'#worksheet .tag'),/ВАРИАНТ В/i);
+ assert.match(await page.textContent('#solutions .tag'),/ВАРИАНТ В/i);
+ await page.click('#switch');await page.locator('#student:visible').waitFor();
+ assert.match(await txt(page,'#question'),/ВАРИАНТ Б · 2 ИЗ 5/i);
+ assert.equal(await page.inputValue('#answer'),'11/');
+ assert.equal(await back.count(),1);
+
  const shared=await page.context().newPage();
  try{
    await shared.goto(href+'#set-C');
