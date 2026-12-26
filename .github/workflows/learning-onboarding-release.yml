@@ -12,6 +12,7 @@ on:
       - 'board-server/**'
       - 'learning/**'
       - 'tools/learning-onboarding*'
+      - 'tools/learning-notebook.browser.cjs'
       - '.github/workflows/learning-onboarding-release.yml'
   workflow_dispatch:
 
@@ -35,13 +36,15 @@ jobs:
       - name: Locked dependencies and synthetic persistence checks
         run: |
           npm --prefix board-server ci --include=optional
-          node --test board-server/test/learning-onboarding.test.js
+          node --test board-server/test/learning-onboarding.test.js board-server/test/learning-notebook.test.js
           node tools/learning-onboarding-rollback.cjs d74b8d599a5031a0620679a76dd08151fa171661
       - name: Install pinned browser
         run: |
           npm install --prefix "$RUNNER_TEMP/onboarding-browser" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
           "$RUNNER_TEMP/onboarding-browser/node_modules/.bin/playwright" install --with-deps chromium
           echo "NODE_PATH=$RUNNER_TEMP/onboarding-browser/node_modules" >> "$GITHUB_ENV"
+      - name: Private learner notebook across a reconnect and database restart
+        run: node tools/learning-notebook.browser.cjs
       - name: Existing free route and credential receipt privacy
         run: node tools/learning-free-route.browser.cjs
       - name: Onboarding, retained work and concurrent program editing
