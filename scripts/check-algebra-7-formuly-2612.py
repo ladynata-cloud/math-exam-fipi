@@ -89,6 +89,10 @@ with sync_playwright() as pw:
         page.on("pageerror",lambda e: errors.append(str(e)))
         page.on("request",lambda req: requests.append(req.url))
         page.goto(PAGE)
+        home=page.locator('[data-mathexam-home-link]')
+        assert home.get_attribute('href')=='/' and home.get_attribute('target')=='_self'
+        assert home.bounding_box()['height']>=44
+        home.click(trial=True)
         assert page.evaluate(check_all,samples)==69
         page.reload()
         assert page.inner_text('#score')=='18 из 18'

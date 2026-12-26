@@ -21,7 +21,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,t
 svg{display:block;flex-shrink:0}svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}.row{display:flex;align-items:center;gap:10px}.split{justify-content:space-between}
 .wrap{width:min(1120px,94%);margin:auto}header{background:#fff;border-bottom:1px solid var(--line)}
-header>.wrap{height:74px}.brand{gap:9px;font-size:23px;letter-spacing:-.9px;font-weight:800}.brand span span{color:var(--blue)}.course{font-size:14px;color:var(--muted);padding-left:20px;border-left:1px solid #cfdaeb;margin-left:10px}
+header>.wrap{height:74px}.brand{min-height:46px;color:inherit;text-decoration:none;gap:9px;font-size:23px;letter-spacing:-.9px;font-weight:800}.brand span span{color:var(--blue)}.course{font-size:14px;color:var(--muted);padding-left:20px;border-left:1px solid #cfdaeb;margin-left:10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:12px;padding:12px 19px;min-height:48px;color:var(--blue);font-size:16px;line-height:1.25;background:#fff;border:1px solid #cdd9ee}
 .btn:hover:not(:disabled){background:#f6f9ff}.btn.primary{background:var(--blue);border-color:var(--blue);color:white;box-shadow:0 3px 6px #254fc11c}.btn.primary:hover:not(:disabled){background:#2147ac}
 .btn.mini{min-height:42px;font-size:14px;padding:10px 14px;border-radius:11px}.link{font-size:14px;color:var(--blue);display:inline-flex;align-items:center;gap:6px;min-height:42px}.link:hover{text-decoration:underline}
@@ -87,9 +87,9 @@ dialog::backdrop{background:#11275377}dialog h2{font-size:23px}dialog p{margin:1
 </head>
 <body>
 <header><div class="wrap row split">
-  <div class="row"><div class="brand row">
+  <div class="row"><a class="brand row" href="/" target="_self" data-mathexam-home-link aria-label="На главную MathExam" title="На главную MathExam">
   <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#254fc1"/><path d="M7 25V11l11 12 11-12v14" fill="none" stroke="white" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="18" cy="10" r="3" fill="#8be7ce"/></svg>
-  <span>Math<span>Exam</span></span></div><span class="course">Алгебра · 7 класс</span></div>
+  <span>Math<span>Exam</span></span></a><span class="course">Алгебра · 7 класс</span></div>
   <button class="btn mini" id="results"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V4m0 16h16M9 15v-4m5 4V5m5 10V8"/></svg>Мои итоги</button>
 </div></header>
 <main class="wrap">
