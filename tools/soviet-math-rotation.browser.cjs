@@ -115,8 +115,26 @@ async function exercise(p,box,t,answer,error,key){
   const input=box.locator('input'),result=box.locator('.feedback');
   async function submit(v){await input.fill(String(v));await input.press('Enter');}
   assert.equal(await box.getAttribute('data-key'),key);
+  if(key==='axial-diagonal-0'){
+    // Reach the first field by keyboard from the diagram, including file://.
+    await p.locator('#axial-diagonal .week-zoom:visible').focus();
+    await p.keyboard.press('Tab');
+    assert(await input.evaluate(focus));
+    await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true)))));
+    assert(await input.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return r.top>=0 && r.bottom<=innerHeight;
+    }),key+' input partially outside viewport');
+  }
   assert.equal(await box.locator('[id^="q-"]').textContent(),t.q,key);
   assert(await box.locator('.answer').isHidden(),key);
+  if(key==='hex-prism-0'){
+    // Neither the prompt nor a rejected draft should supply the tangent.
+    assert.match(await p.locator('#format-hex-prism').textContent(),/2\/5 или 0,4/);
+    await submit('1/');
+    assert.match(await result.textContent(),/2\/5 или 0,4/);
+    assert(await box.locator('.answer').isHidden(),key);
+  }
   await submit(error);
   assert.equal(await result.textContent(),t.feedback,key);
   assert.doesNotMatch(await box.getAttribute('class'),/solved/,key);
