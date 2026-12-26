@@ -121,7 +121,9 @@ async function entrances(page,origin){
  await page.locator('[data-oge6-return]').click();
  await page.waitForSelector('#hintPanel:visible');
  assert.equal(await page.inputValue('#ans'),'5/');assert.equal(await page.inputValue('#stepAnswer'),'17/');
- await page.goto(origin+'/#otkryt-21');await page.waitForURL(task);
+ await page.goto(origin+'/#otkryt-21');await page.waitForSelector('#home-view-link:visible');
+ assert.equal(await page.getAttribute('#home-view-link','href'),task);
+ await page.frameLocator('#home-view-stage iframe:visible').locator('#ans').waitFor();
  await page.goto(origin+'/');await submit(page,'#mx-school-query','ОГЭ 6 дроби');
  await page.locator('#mx-school-answer a[href$="/oge-task6-fractions.html"]').click();await page.waitForURL(task);
 }
