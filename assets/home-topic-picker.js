@@ -15,6 +15,9 @@
   viewerLink.setAttribute('aria-label','Открыть в новой вкладке');
 
   for (const [index, link] of links.entries()) {
+    // The full page owns the draft and the same-tab return from a fraction lesson.
+    // Keep the existing position so older #otkryt links reach the same task.
+    if (link.pathname === '/trainers/oge-task6-fractions.html') link.setAttribute('data-open-page', '');
     if (link.origin !== location.origin || link.hasAttribute('data-open-page')) continue;
     link.addEventListener('click', event => {
       if (event.defaultPrevented || event.button !== 0 ||

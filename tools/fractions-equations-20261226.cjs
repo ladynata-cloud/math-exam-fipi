@@ -1,0 +1,165 @@
+// Run from the repository with Playwright and Chromium. Only synthetic student data.
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'..'),file='/trainers/fractions-to-equations.html';
+const answers=[['8','7/12','8/15','13/24','0,7'],['9','11/24','11/18','0.3','13/20'],['15','9/20','7/24','8/15','17/24'],['15','5/24','7/12','1/2','13/21']];
+const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css','.json':'application/json'};
+const server=http.createServer((req,res)=>{
+ try{
+   const url=new URL(req.url,'http://localhost');let src=path.resolve(root,'.'+decodeURIComponent(url.pathname));
+   if(src!==root&&!src.startsWith(root+path.sep))throw Error();
+   if(fs.statSync(src).isDirectory())src=path.join(src,'index.html');
+   if(!mime[path.extname(src)])throw Error();
+   res.setHeader('content-type',mime[path.extname(src)]);res.end(fs.readFileSync(src));
+ }catch{res.statusCode=404;res.end()}
+});
+const checkFit=async(page,where)=>{
+ const delta=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+ assert(delta<=1,where+' overflow '+delta);
+};
+const submit=async(page,field,str)=>{await page.fill(field,str);await page.press(field,'Enter')};
+const txt=(p,s)=>p.locator(s).innerText();
+const choose=(p,n)=>p.locator('#path button').nth(n-1).click();
+const click=(p,s)=>p.getByRole('button',{name:s,exact:true}).click();
+async function exercise(page,href){
+ await page.goto(href);
+ await checkFit(page,'start');
+ await page.fill('#answer','not a number');
+ assert(!await page.evaluate(()=>JSON.stringify(localStorage).includes('not a number')));
+ await page.fill('#answer','');
+ await choose(page,2);
+ for(const bad of ['1/0','7/12tail','7e12','0,5.3','7/12/1']){
+  await submit(page,'#answer',bad);assert.match(await txt(page,'#feedback'),/Попытка не засчитана/);
+ }
+ await submit(page,'#answer','2/10');
+ await click(page,'Что проверить?');assert.match(await txt(page,'#feedback'),/Знаменатель/);
+ await page.fill('#answer','7/');
+ await click(page,'Разобрать по шагам');
+ await submit(page,'#part','24');assert.match(await txt(page,'#reply'),/наименьший/);
+ await submit(page,'#part','12');
+ await page.fill('#part','9');
+ await page.reload();
+ assert.equal(await page.inputValue('#answer'),'7/');
+ assert.equal(await page.inputValue('#part'),'9');
+ assert.match(await txt(page,'#guideBody'),/Первая дробь/);
+ await checkFit(page,'hint');
+ if(process.env.MX_INSPECT)await page.screenshot({path:process.env.MX_INSPECT+'-hint-'+page.viewportSize().width+'.png',fullPage:true});
+ for(const a of ['9','2','7'])await submit(page,'#part',a);
+ await click(page,'Записать ответ');
+ assert.equal(await page.inputValue('#answer'),'7/');
+ await submit(page,'#answer','14/24');assert.match(await txt(page,'#feedback'),/С опорой/);
+ assert.match(await txt(page,'#summary'),/Без подсказки решено 0/);
+ await click(page,'Похожая задача без помощи');assert.match(await txt(page,'#question'),/ВАРИАНТ Б/i);
+ await submit(page,'#answer','11/24');assert.match(await txt(page,'#feedback'),/С первой попытки/);
+ await choose(page,3);await submit(page,'#answer','1');await submit(page,'#answer','11/18');
+ assert.match(await txt(page,'#feedback'),/После исправления/);
+ await choose(page,4);await click(page,'Показать решение');
+ await submit(page,'#answer','3/10');assert.match(await txt(page,'#feedback'),/Разбор открыт/);
+ await checkFit(page,'solved equation');
+ await choose(page,5);await click(page,'Разобрать по шагам');
+ await submit(page,'#part','-');assert.match(await txt(page,'#reply'),/двух частей/);
+ await submit(page,'#part','+');assert.match(await txt(page,'#guideBody'),/Общая доля/);
+ await click(page,'К своему примеру');await checkFit(page,'story');
+ await page.click('#switch');await page.waitForSelector('#teacher:visible');
+ await click(page,'Вариант В');assert.match(await page.inputValue('#url'),/#set-C$/);
+ assert.equal(await page.locator('#worksheet li').count(),5);
+ assert.equal(await page.locator('#solutions li').count(),5);
+ await checkFit(page,'teacher');
+ await page.evaluate(()=>{window.print=()=>{}});
+ if(process.env.MX_INSPECT)await page.pdf({path:process.env.MX_INSPECT+'-list.pdf',format:'A4'});
+ await page.click('#printA');assert.match(await page.textContent('#print'),/Ключи и проверка/);
+ if(process.env.MX_INSPECT)await page.pdf({path:process.env.MX_INSPECT+'-key.pdf',format:'A4'});
+ await page.click('#printQ');assert.doesNotMatch(await page.textContent('#print'),/Ключи|подстановкой:/);
+ await page.click('#open');await page.waitForSelector('#student:visible');
+ assert.match(await txt(page,'#question'),/ВАРИАНТ В/i);
+ await submit(page,'#answer','15');
+ assert.match(await txt(page,'#feedback'),/С опорой/);
+ await page.click('#clear');await page.click('#yes');
+}
+async function variants(page,href){
+ for(const [j,variant] of answers.entries()){
+   await page.goto(href+'#set-'+'ABCR'[j]);
+   for(const [k,str] of variant.entries()){
+     await choose(page,k+1);await submit(page,'#answer',str);
+     assert.match(await txt(page,'#feedback'),/С первой попытки/,j+'-'+k);
+     await checkFit(page,'solution '+j+'-'+k);
+   }
+   assert.match(await txt(page,'#summary'),/Без подсказки решено 5 из 5/);
+   assert.match(await txt(page,'#end'),/Вариант завершён/);
+ }
+}
+async function entrances(page,origin){
+ await page.goto(origin+'/');await page.waitForSelector('#mx-school-query');
+ for(const query of ['Виленкин 5 § 35','Виленкин 5 пункт 35']){
+   await submit(page,'#mx-school-query',query);
+   await page.waitForSelector('#mx-school-answer a[href*="v5-unit/35"]');
+   assert.equal((await txt(page,'#mx-school-answer')).includes('Возможно'),query.includes('§'));
+ }
+ for(const id of ['drobi','uravneniya']){
+   await page.goto(origin+'/#'+id);
+   await page.locator('#'+id+' a[href="'+file+'"]').click();await page.waitForURL(origin+file);
+   await checkFit(page,id);
+ }
+ await page.goto(origin+'/#learning-journey');
+ await page.selectOption('#sj-topic','fractions');
+ assert.equal(await page.locator('#sj-resources a[href="'+file+'"]').count(),1);
+ await page.goto(origin+'/pedagogam/');
+ await submit(page,'#mx-school-query','общий знаменатель');
+ await page.waitForSelector('#mx-school-answer a[href$="#fraction-common"]');
+ await page.locator('#mx-school-answer a[href$="#teacher"]').click();
+ await page.waitForSelector('#teacher:visible');
+ const task=origin+'/trainers/oge-task6-fractions.html';
+ await page.goto(origin+'/#ekzameny');
+ await page.locator('#ekzameny a[href$="/oge-task6-fractions.html"]').click();
+ await page.waitForURL(task);
+ await page.click('#hintToggle');await page.fill('#ans','5/');await page.fill('#stepAnswer','17/');
+ await page.click('#settings summary');
+ await page.getByRole('link',{name:'Потренировать общий знаменатель',exact:true}).click();
+ await page.locator('[data-oge6-return]').click();
+ await page.waitForSelector('#hintPanel:visible');
+ assert.equal(await page.inputValue('#ans'),'5/');assert.equal(await page.inputValue('#stepAnswer'),'17/');
+ await page.goto(origin+'/#otkryt-21');await page.waitForURL(task);
+ await page.goto(origin+'/');await submit(page,'#mx-school-query','ОГЭ 6 дроби');
+ await page.locator('#mx-school-answer a[href$="/oge-task6-fractions.html"]').click();await page.waitForURL(task);
+}
+(async()=>{
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const origin='http://127.0.0.1:'+server.address().port;
+ let browser;
+ try{
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true});
+  for(const width of [320,360,1280]){
+    const context=await browser.newContext({viewport:{width,height:820}});
+    await context.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('file:')?r.continue():r.abort());
+    const page=await context.newPage(),errors=[];
+    page.setDefaultTimeout(4500);page.on('pageerror',e=>errors.push(String(e)));
+    await exercise(page,origin+file);await variants(page,origin+file);
+    await entrances(page,origin);
+    assert.deepEqual(errors,[]);
+    await context.close();console.log(width+'px OK');
+  }
+  const repeat=await browser.newContext();
+  const day=await repeat.newPage();
+  await day.clock.install({time:new Date('2026-12-26T04:00:00Z')});
+  await day.goto(origin+file);
+  for(const [k,str] of answers[0].entries()){
+   await choose(day,k+1);await submit(day,'#answer',str);
+  }
+  await day.goto(origin+file+'#set-R');await day.waitForSelector('#question h2');
+  await day.clock.fastForward(2*86400000+1);await day.reload();
+  await submit(day,'#answer','15');
+  assert.match(await day.textContent('#later'),/через два дня или позже/);
+  await repeat.close();
+  const offline=await browser.newContext({offline:true,viewport:{width:360,height:720}});
+  const tab=await offline.newPage();tab.setDefaultTimeout(4500);
+  await exercise(tab,pathToFileURL(path.join(root,file)).href);
+  await offline.close();
+  const blocked=await browser.newContext();await blocked.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('disabled')}}));
+  const no=await blocked.newPage();await no.goto(origin+file);
+  await submit(no,'#answer','8');assert.match(await txt(no,'#feedback'),/С первой попытки/);assert.match(await txt(no,'#storage'),/открытой вкладке/);
+  console.log('FRACTIONS_EQUATIONS_OK');
+ }finally{if(browser)await browser.close();server.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

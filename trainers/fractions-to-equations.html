@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>От дробей до уравнений — пошаговый тренажёр | MathExam</title>
+<meta name="description" content="Научись приводить дроби к общему знаменателю, вычитать их и находить неизвестное в уравнении. Полоски, подсказки, самостоятельные задания и листы для печати.">
+<link rel="canonical" href="https://mathexam.space/trainers/fractions-to-equations.html">
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#143b40;--teal:#086756;--soft:#e6f4ee;--bg:#f8f8f3;--line:#cbdcd7;--mute:#435f63;--clay:#9e3f22;--gold:#ffdea4}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.53 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{max-width:980px;margin:auto;padding:0 24px}header,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding-block:14px;border-bottom:1px solid var(--line);font-size:.92em}
+header b{margin-right:auto;font: bold 24px Georgia,serif}
+a{color:var(--teal);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+header a,footer a,summary{display:inline-flex;align-items:center;min-height:44px}
+header a{font-weight:600}summary{cursor:pointer;display:list-item;padding:9px 0;color:var(--teal);font-weight:650}
+h1,h2,h3,p{margin:0 0 .72em}h1,h2{font-family:Georgia,serif;font-weight:700;line-height:1.13;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px);margin:24px 0 12px;letter-spacing:-.03em}
+h2{font-size:clamp(23px,3vw,30px)}h3{font-size:1.1em}
+button,input,select{font:inherit;color:inherit;min-height:46px;max-width:100%;border:1.3px solid #8da7a1;background:white;border-radius:10px;padding:9px 14px;min-width:0}
+button,.btn{font-weight:650;cursor:pointer;line-height:1.35;color:var(--teal);transition:background .12s}
+button:hover,.btn:hover{background:#e8f4ed}button.primary,.btn{background:var(--teal);color:white;border-color:var(--teal)}
+button.primary:hover,.btn:hover{background:#11453d}.btn{display:inline-block;padding:11px 15px;border-radius:10px;text-decoration:none}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #b05022;outline-offset:3px}
+input{width:205px;font-size:1.15em;border-color:#78948d}input::placeholder{font-size:.84em}
+.actions{gap:9px;margin:12px 0 4px;font-size:.93em}.small,small{font-size:.88em;color:var(--mute)}
+.tag{font-size:.78rem;text-transform:uppercase;letter-spacing:.085em;color:var(--teal);font-weight:750;margin:0 0 10px}
+nav#path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:18px 0 14px}
+#path button{padding:10px 6px;font-size:.88em;border-color:var(--line)}
+#path button[aria-current]{background:var(--ink);color:white}#path span{display:block;font-size:.81em;font-weight:500;line-height:1.25;margin-top:3px}
+.frame{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) 263px;align-items:start}
+.card,aside,.sheet{border:1px solid var(--line);background:white;border-radius:18px;padding:clamp(16px,3.3vw,30px);min-width:0}
+aside{background:var(--soft);border:none;padding:20px}aside h3{margin-bottom:5px}
+aside p{font-size:.94em}aside a{display:block;padding:9px 0;min-height:42px}
+hr{border:none;border-top:1px solid var(--line);margin:18px 0}
+.math{display:inline-flex;align-items:center;justify-content:center;gap:.32em;font:500 1.16em/1.2 Georgia,serif;font-variant-numeric:lining-nums;max-width:100%}
+.f{display:inline-grid;text-align:center;grid-template-rows:auto auto;font-size:.92em;line-height:1.08;vertical-align:middle;min-width:1.06em;font-family:Georgia,serif;font-variant-numeric:lining-nums}
+.f>span:first-child{border-bottom:1.6px solid currentColor;padding:0 .09em .08em}.f>span+span{padding-top:.08em}
+.formula{min-height:88px;display:flex;justify-content:flex-start;align-items:center;gap:12px;margin:5px 0 16px;font-size:clamp(25px,4vw,36px);line-height:1.25}
+.story{font-size:1.14em;line-height:1.85;margin:8px 0 17px}
+label{display:block;font-weight:650;margin-bottom:5px}
+.message:not(:empty){border-radius:8px;padding:11px 14px;margin:12px 0;background:#fff2e4;color:#803617}
+.message.good:not(:empty){background:var(--soft);color:var(--ink)}
+#guide{border-top:2px solid var(--teal);padding-top:16px;margin-top:18px;scroll-margin-top:12px}
+#question{scroll-margin-top:12px}
+#guide .math,.message .math{font-size:1.26em}
+.ribbons{margin:12px 0;background:#f6faf8;padding:14px 12px;border-radius:10px}
+.strip{display:flex;align-items:center;gap:12px;margin:6px 0}
+.strip .f{font-size:1.1em;min-width:30px}
+.bar{height:30px;flex:1;background:white;display:flex;border:1px solid #628984;border-radius:4px;overflow:hidden}
+.bar i{flex:1;min-width:0}.bar i+i{border-left:1px solid #96b5ae}.bar i.paint{background:var(--teal)}.bar.ochre i.paint{background:#c66c2d}
+.bar i.split{border-left:2px solid #163b3e}
+#summary{padding-top:8px}#summary li{margin-bottom:8px}
+.variants{margin-block:14px}.variants button[aria-pressed=true]{color:white;background:var(--ink)}
+footer{margin:24px auto 38px;font-size:.88em;color:var(--mute)}
+#links{display:flex;flex-wrap:wrap;gap:0 18px}
+.paper{margin-top:24px;border-top:1px solid var(--line);padding-top:20px}
+.paper li{padding:8px 0 14px 8px;line-height:1.65}
+.blank{display:inline-block;min-width:90px;border-bottom:1px solid currentColor}
+#url{width:100%;font-size:.9em}#print{display:none}
+@media(max-width:760px){.frame{grid-template-columns:1fr}main,header,footer{padding-inline:15px}header{gap:8px;font-size:.83em;padding-block:6px}header b{font-size:20px}h1{margin-top:18px}aside{padding:16px}}
+@media(max-width:540px){body{font-size:16px}#path button{font-size:.87em;padding:8px 1px}#path .long{display:none}#path span{font-size:.78em}nav#path{gap:4px}form .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}input{width:100%;padding-inline:9px}.actions{gap:8px}.card{padding:15px}.story{font-size:1.08em}button{padding-inline:11px}.row{gap:7px}}
+@media print{@page{margin:15mm}body{background:white;color:#111;font-size:13pt}body>*{display:none!important}body>#print{display:block!important}.paper{margin:0;border:0;padding:0}.paper li{break-inside:avoid;padding-bottom:24px}.paper h2{font-size:20pt}}
+</style>
+</head>
+<body>
+<header><b>∑ MathExam</b><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="#teacher" id="switch">Учителю</a></header>
+<main>
+<h1>От дробей до уравнений</h1>
+<noscript><p>Для проверки ответа включи JavaScript. Можно начать с <a href="https://mathexam.space/topics/obyknovennye-drobi/">разбора на полосках</a> или <a href="https://mathexam.space/equations/linear-pilot/">модели уравнения</a>.</p></noscript>
+<section id="student" hidden>
+<p id="lead"></p>
+<nav id="path" aria-label="Задачи занятия"></nav>
+<div class="frame">
+<section class="card" id="card">
+<div id="question" tabindex="-1"></div>
+<form id="answerForm" novalidate>
+<label id="label" for="answer">Ответ</label>
+<div class="row"><input id="answer" aria-describedby="format" autocomplete="off" maxlength="40" autocapitalize="off" spellcheck="false"><button class="primary">Проверить</button></div>
+<small id="format"></small>
+</form>
+<div role="status" id="feedback" class="message"></div>
+<div class="actions" id="controls"></div>
+<section id="guide" hidden>
+<div id="guideBody" tabindex="-1"></div>
+<form id="stepForm"><label for="part" id="partLabel"></label>
+<div class="row"><input id="part" maxlength="40" autocomplete="off" autocapitalize="off"><button class="primary">Проверить шаг</button></div>
+</form>
+<div id="reply" class="message" role="status"></div>
+<div class="actions" id="stepActions"></div>
+</section>
+<div id="end"></div>
+</section>
+<aside>
+<h3 id="asideTitle">Если трудно</h3><div id="advice"></div>
+<hr><h3>Мои результаты</h3><div id="summary"></div>
+</aside>
+</div>
+<details id="chooser"><summary>Другой вариант и повторение</summary><div class="row variants" id="variants"></div><p id="later" class="small"></p></details>
+</section>
+<section class="sheet" id="teacher" hidden>
+<h2>Занятие и лист для печати</h2>
+<p>Выберите вариант. По ссылке и на листе будут одни и те же пять заданий. Ученику можно отправить ссылку или выдать лист без ответов.</p>
+<div class="row variants" id="sets"></div>
+<label for="url">Ссылка ученику на сайт</label><input id="url" readonly>
+<div class="actions"><button id="copy">Скопировать ссылку</button><a id="open" class="btn">Открыть как ученик</a></div>
+<p role="status" id="copyInfo"></p>
+<div class="actions"><button id="printQ">Печать без ответов</button><button id="printA">Печать ключей</button></div>
+<p class="small">После просмотра или печати ключей нерешённые задания этого варианта на этом устройстве засчитываются только с опорой. На другом устройстве ученика это ничего не изменит.</p>
+<div id="worksheet"></div>
+<details id="keys"><summary>Ответы и проверка уравнений</summary><div id="solutions"></div></details>
+<hr><h3>Что наблюдать на уроке</h3>
+<p>Попросите объяснить, что осталось тем же при изменении знаменателя. В третьем и четвёртом заданиях сравните роли неизвестного. В пятом предложите записать уравнение до вычислений.</p>
+<p>После разбора дайте тот же номер из другого варианта. Спросите, как проверить результат подстановкой. Через два дня предложите повторение с новыми числами.</p>
+</section>
+</main>
+<footer><div id="links"><a id="download" href="https://mathexam.space/trainers/fractions-to-equations.html" download="MathExam_Fractions.html">Скачать занятие для работы без интернета</a><a href="https://mathexam.space/#learning-journey">Карта тем MathExam</a></div>
+<p id="storage"></p><button id="clear" hidden>Очистить этот маршрут</button>
+<div id="confirm" hidden>Удалить только результаты этого маршрута на устройстве? <button id="yes">Удалить</button> <button id="no">Отмена</button></div></footer>
+<div id="print"></div>
+<script>
+'use strict';
+(function(){
+const $=id=>document.getElementById(id);
+const HOME='https://mathexam.space';
+const URL_BASE=HOME+'/trainers/fractions-to-equations.html';
+const KEY='mathExam.fractionsToEquations.v1';
+const offline=location.protocol==='file:';
+if(offline){document.querySelector('[data-mathexam-home-link]').href=HOME+'/';$('download').hidden=true;}
+const labels=['Равные дроби','Разность','Слагаемое','Вычитаемое','Задача'];
+const titles=['Заполни окошко','Вычисли разность','Найди неизвестное слагаемое','Найди неизвестное вычитаемое','Составь уравнение и реши'];
+const codes=['A','B','C','R'];
+const names=['А','Б','В','Повторение'];
+// First row gives a/b = ?/d. Rows 2–4 use the difference a/b − c/d. Row 5 uses the sum.
+const bank=[
+ [[2,3,0,12],[3,4,1,6],[7,10,1,6],[7,8,1,3],[1,5,1,2]],
+ [[3,5,0,15],[5,6,3,8],[5,6,2,9],[4,5,1,2],[1,4,2,5]],
+ [[3,4,0,20],[7,10,1,4],[2,3,3,8],[5,6,3,10],[1,3,3,8]],
+ [[5,6,0,18],[3,8,1,6],[5,6,1,4],[9,10,2,5],[2,7,1,3]]
+];
+function gcd(a,b){return b?gcd(b,a%b):Math.abs(a)}
+function frac(n,d){return '<span class="f" role="math" aria-label="'+n+' из '+d+'"><span>'+n+'</span><span>'+d+'</span></span>'}
+function math(s){return '<span class="math">'+s+'</span>'}
+function simple(n,d){let g=gcd(n,d);return d===g?String(n/g):frac(n/g,d/g)}
+function task(v,i){
+ const [a,b,c,d]=bank[v][i],k=b*d/gcd(b,d),p=a*k/b,q=c*k/d,plus=i===4;
+ const A=frac(a,b),B=frac(c,d),sign=plus?'+':'−';
+ const num=i===0?p:plus?p+q:p-q,den=i===0?1:k;
+ const result=simple(num,den),calc=math(A+' '+sign+' '+B);
+ const model=[A+' = '+frac('□',d),A+' − '+B,'x + '+B+' = '+A,A+' − x = '+B,'x − '+A+' = '+B][i];
+ const prompt=i===4?'Из кувшина вылили '+A+' л, и осталось '+B+' л. Сколько литров воды было в кувшине сначала?':math(model);
+ return {a,b,c,d,k,p,q,i,A,B,num,den,result,model,prompt,sign,calc,plus};
+}
+function solution(t){
+ const {a,b,d,k,p,q,i,A,B,num,result,model,sign}=t;
+ if(i===0)return math(A+' = '+frac(p,d))+' &nbsp; Обе части дроби умножили на '+(d/b)+'.';
+ const chain=math(frac(p,k)+' '+sign+' '+frac(q,k)+' = '+frac(num,k)+(gcd(num,k)>1?' = '+result:''));
+ const check=['','',result+' + '+B+' = '+A,A+' − '+result+' = '+B,result+' − '+A+' = '+B][i];
+ return (i===4?math(model)+'<br>':'')+(i>1?'x = ':'')+t.calc+' = '+chain+(i===4?' л':'')+(check?'<br>Проверка подстановкой: '+math(check):'');
+}
+// Exact finite fractions. No approximate rounding, extra suffix or partial parsing.
+function read(s){
+ s=s.trim().replaceAll('−','-').replace(',','.');
+ let m=s.match(/^([+-]?)(\d{1,8})\s*\/\s*(\d{1,8})$/);
+ if(m)return +m[3]?[Number(m[1]+m[2]),+m[3]]:null;
+ m=s.match(/^([+-]?)(\d{1,8})(?:\.(\d{1,8}))?$/);
+ if(!m||m[2].length+(m[3]||'').length>12)return null;
+ return [Number(m[1]+m[2]+(m[3]||'')),10**(m[3]||'').length];
+}
+function matches(pair,n,d=1){return pair[0]*d===n*pair[1]}
+function ribbon(n,d,group,second=false,hide=false){
+ let cells='';
+ for(let j=0;j<d;j++)cells+='<i class="'+(j<n?'paint ':'')+(j&&group>1&&j%group===0?'split':'')+'"></i>';
+ return '<div class="strip">'+frac(hide?'□':n,d)+'<div class="bar '+(second?'ochre':'')+'" aria-hidden="true">'+cells+'</div></div>';
+}
+function visual(t,stage){
+ const {a,b,c,d,k,p,q,i}=t;
+ let parts=ribbon(a,b,1);
+ if(i===0||stage===1)parts+=ribbon(p,k,k/b,false,true);
+ else if(stage===2)parts=ribbon(c,d,1,true)+ribbon(q,k,k/d,true,true);
+ else if(stage===3)parts=ribbon(p,k,k/b)+ribbon(q,k,k/d,true);
+ else parts+=ribbon(c,d,1,true);
+ return '<div class="ribbons">'+parts+'</div>';
+}
+
+function steps(t){
+ const {a,b,c,d,k,p,q,i,A,B,sign,plus}=t;
+ if(i===0)return [
+   {name:'Дополнительный множитель',ask:'Во сколько раз нужно увеличить '+b+', чтобы получить '+d+'?',target:k/b,hint:'Раздели '+d+' на '+b+'. Именно столько маленьких частей получится из одной старой доли.'},
+   {name:'Одинаковая длина',ask:'Сколько маленьких долей составят ту же длину, что и закрашенная часть первой полоски?'+visual(t,1),target:p,hint:'Знаменатель увеличился в '+(k/b)+' раз. Умножь числитель '+a+' на тот же множитель.'}
+ ];
+ const list=[];
+ if(i>1){
+   const prompt=i===2?'Чтобы оставить x в левой части, какое действие с '+B+' выполнишь в обеих частях?':
+     i===3?'Вспомни связь: вычитаемое и разность в сумме дают уменьшаемое. Как получить x из '+A+' и '+B+'?':
+     'Обозначим начальное количество воды через x. '+math(t.model)+'. Как вернуть к остатку вылитую воду?';
+   list.push({name:'Выбери действие',ask:prompt,sign,target:plus?'+':'−',
+    hint:i===2?'Убери добавленную долю с обеих сторон равенства.':i===3?'Попробуй с целыми числами. Если 9 − x = 4, как найти, сколько убрали?':'Вода до переливания состоит из двух частей. Соедини их.'});
+ }
+ list.push(
+ {name:'Общая доля',ask:(i>1?'Получили x = '+t.calc+'.<br>':'')+'Какое наименьшее натуральное число делится и на '+b+', и на '+d+'?'+visual(t,0),target:k,hint:'Выпиши по порядку кратные '+Math.max(b,d)+'. Проверь каждое делением на '+Math.min(b,d)+' до первого совпадения.'},
+ {name:'Первая дробь',ask:math(A+' = '+frac('□',k))+' &nbsp; Сколько долей закрашено на нижней полоске?'+visual(t,1),target:p,hint:'Из каждой доли получится '+k+' : '+b+' = '+(k/b)+' новых. Закрашено '+a+' старых долей. Умножь '+a+' на '+(k/b)+'.'},
+ {name:'Вторая дробь',ask:math(B+' = '+frac('□',k))+' &nbsp; Найди новый числитель.'+visual(t,2),target:q,hint:'Раздели '+k+' на '+d+'. Затем умножь числитель '+c+' на полученное число.'},
+ {name:'Действие с числителями',ask:math(frac(p,k)+' '+sign+' '+frac(q,k)+' = '+frac('□',k))+'<br>Каким будет числитель до сокращения?'+visual(t,3),target:t.num,hint:'Все доли теперь одинакового размера. Вычисли только '+p+' '+sign+' '+q+'. Знаменатель '+k+' оставь.'});
+ return list;
+}
+function error(t,pair){
+ const {i,b,d,a,c,num,den,k,p,q}=t;
+ if(i===0){
+   if(matches(pair,d/b))return 'Это дополнительный множитель. На него ещё нужно умножить числитель '+a+'.';
+   if(matches(pair,a,b))return 'Значение всей дроби верно. Сейчас запиши только число в окошке.';
+   return 'Сравни знаменатели '+b+' и '+d+'. Во сколько раз изменится числитель?';
+ }
+ if(i===4&&matches(pair,c*b-a*d,b*d))return 'До переливания воды было больше, чем осталось. Как вернуть вылитую часть?';
+ if(i!==4&&matches(pair,a*d+c*b,b*d))return i===1?'Ты получил сумму. Посмотри на знак между дробями.':i===2?'Похоже, ты ещё раз прибавил известное слагаемое. Как отменить прибавление?':'Если вычесть столько, получится отрицательное число. Сверь со знаком правой части.';
+ if(matches(pair,-num,den))return 'Получилось число с противоположным знаком. Сравни, какая из дробей больше, и проверь порядок действия.';
+ if(matches(pair,num))return 'Это числитель при знаменателе '+k+'. Теперь запиши всю дробь.';
+ if(!t.plus&&b!==d&&matches(pair,a-c,b-d))return 'Так бывает, если вычесть числители и знаменатели по отдельности. Сначала сделай доли одинаковыми.';
+ if(matches(pair,t.plus?a+c:a-c,b+d))return 'Знаменатель показывает размер доли. Найди одинаковые доли, прежде чем считать их количество.';
+ if(matches(pair,t.plus?a+c:a-c,k))return 'Проверь, как изменились числители при переходе к общему знаменателю '+k+'.';
+ return i===1?'Проверь обе дроби. Если знаменатель умножили на число, что нужно сделать с числителем?':i===4?'Из найденного количества вычти вылитую часть. Получился остаток по условию?':'Подставь свой ответ вместо x. Получились равные числа слева и справа?';
+}
+function blank(){return {draft:'',attempts:0,help:false,open:false,step:0,part:'',seen:false,ok:false,reveal:false}}
+const fresh=()=>({version:1,variant:0,index:0,completed:0,beganReview:0,rows:bank.map(rows=>rows.map(blank))});
+function bounded(n,max){return Number.isSafeInteger(n)&&n>=0&&n<=max?n:0}
+function digits(s){return typeof s==='string'&&/^[\d.,+/\s−-]{0,40}$/.test(s)?s:''}
+let saveOK=true;
+function readState(){
+ const s=fresh();
+ try{
+  const prev=JSON.parse(localStorage.getItem(KEY));
+  if(prev?.version===1&&Array.isArray(prev.rows)){
+   s.variant=bounded(prev.variant,3);s.index=bounded(prev.index,4);
+   s.completed=bounded(prev.completed,Date.now());s.beganReview=bounded(prev.beganReview,Date.now());
+   s.rows.forEach((row,v)=>row.forEach((r,i)=>{
+     const x=prev.rows[v]?.[i]; if(!x)return;
+     r.draft=digits(x.draft);r.part=digits(x.part);r.attempts=bounded(x.attempts,1000000);
+     r.reveal=x.reveal===true;r.seen=x.seen===true;r.help=x.help===true||r.reveal||r.seen;
+     const t=task(v,i),pair=read(r.draft);
+     r.ok=!!(x.ok===true&&pair&&matches(pair,t.num,t.den)&&r.attempts>0);
+     r.open=r.help&&!r.ok&&x.open===true;r.step=r.help?bounded(x.step,steps(t).length):0;
+   }));
+  }
+ }catch{saveOK=false}
+ return s;
+}
+let returnTo=null;
+let state=readState(),v=state.variant,i=state.index,teacherSet=Math.min(v,2);
+const status=r=>r.reveal?'Разбор открыт':r.ok?r.help?'С опорой':r.attempts===1?'С первой попытки':'После исправления':r.help?'В разборе':r.attempts?'Есть попытка':'Впереди';
+const row=()=>state.rows[v][i];
+const delay=2*86400000;
+function info(){
+ $('storage').textContent=saveOK?'Числовой черновик и результаты этого маршрута остаются в данном браузере. На другом устройстве они не появятся.':'Браузер не разрешил сохранить результат. Занятие можно закончить в открытой вкладке.';
+ $('clear').hidden=!state.rows.flat().some(r=>r.attempts||r.help||r.draft||r.part)&&!state.beganReview;
+}
+function save(){
+ state.variant=v;state.index=i;
+ try{localStorage.setItem(KEY,JSON.stringify(state));saveOK=true}catch{saveOK=false}
+ info();
+}
+function el(tag,txt){let e=document.createElement(tag);e.textContent=txt;return e}
+function button(where,label,act,primary=false){
+ let b=el('button',label);b.type='button';b.addEventListener('click',act);
+ if(primary)b.className='primary';$(where).append(b);return b;
+}
+function note(id,s='',good=false){
+ const n=$(id);n.classList.toggle('good',good);n.innerHTML=s;
+}
+function stepFocus(id){const n=$(id);n.focus({preventScroll:true});n.scrollIntoView({block:'nearest'})}
+function setButtons(holder,active,change){
+ $(holder).replaceChildren();
+ for(let j=0;j<(holder==='sets'?3:4);j++){
+   const b=button(holder,j===3?names[j]:'Вариант '+names[j],()=>change(j));b.setAttribute('aria-pressed',j===active?'true':'false');
+ }
+}
+function beginReview(){
+ if(v===3&&!state.beganReview)state.beganReview=Date.now();
+}
+function move(variant,index,focus=true){
+ v=variant;i=index;$('chooser').open=false;
+ if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+ save();render(focus);
+}
+function showStats(){
+ const rows=state.rows[v];
+ $('path').replaceChildren();
+ labels.forEach((t,j)=>{
+   const b=button('path','',()=>move(v,j)),r=rows[j];
+   b.append(document.createTextNode(String(j+1)),el('span',t));b.lastChild.className='long';
+   let short=r.reveal?'Разбор':r.ok?r.help?'С опорой':'Верно':r.help?'Шаги':r.attempts?'Повтори':'';
+   if(short)b.append(el('span',short));
+   if(j===i)b.setAttribute('aria-current','step');
+   b.setAttribute('aria-label',(j+1)+'. '+t+' · '+status(r));
+ });
+ const first=rows.filter(r=>r.ok&&!r.help&&r.attempts===1).length;
+ const fixed=rows.filter(r=>r.ok&&!r.help&&r.attempts>1).length;
+ const helped=rows.filter(r=>r.ok&&r.help&&!r.reveal).length;
+ const revealed=rows.filter(r=>r.reveal).length;
+ $('summary').innerHTML='<div>С первой попытки <b>'+first+'</b></div><div>После исправления <b>'+fixed+'</b></div><div>С опорой <b>'+helped+'</b></div><div>Открыт разбор <b>'+revealed+'</b></div>';
+ $('summary').append(el('p','Без подсказки решено '+(first+fixed)+' из 5.'));
+ const when=state.completed+delay;
+ $('later').textContent=!state.completed?'После первого варианта предложу дату повторения. Если сейчас начнёшь решать вариант повторения, он останется тренировкой.':state.beganReview?(state.beganReview&&state.completed&&state.beganReview>=when?'Повторение начато через два дня или позже.':'Ты начал решать раньше срока. Он считается тренировкой.'):Date.now()>=when?'Прошло два дня. Теперь можно решить новый вариант для повторения.':'Попробуй повторение с '+new Date(when).toLocaleString('ru-RU',{dateStyle:'long',timeStyle:'short'})+'. Если начнёшь решать раньше, вариант останется тренировкой.';
+}
+function drawGuide(focus){
+ const r=row(),t=task(v,i),list=steps(t),s=list[r.step];
+ $('guide').hidden=!r.open||r.ok;
+ if($('guide').hidden)return;
+ $('stepActions').replaceChildren();note('reply');
+ $('guideBody').innerHTML=s?'<p class="tag">Шаг '+(r.step+1)+' из '+list.length+'</p><h3>'+s.name+'</h3><div>'+s.ask+'</div>':'<h3>Вернись к своему ответу</h3><p>Все шаги выполнены. '+(i===0?'Впиши найденный числитель.':'Собери дробь из полученного числителя и общего знаменателя. Можно сократить.')+'</p>';
+ $('stepForm').hidden=!s;
+ if(s){
+   $('partLabel').textContent=s.sign?'Введи + или −':'Твой ответ на шаг';
+   $('part').value=r.part;$('part').inputMode=s.sign?'text':'numeric';
+   button('stepActions','Подсказка к шагу',()=>note('reply',s.hint));
+ }
+ button('stepActions',s?'К своему примеру':'Записать ответ',()=>{r.open=false;save();render();stepFocus('answer')},!s);
+ if(focus)stepFocus('guideBody');
+}
+function help(){
+ const r=row();if(r.ok)return;
+ r.help=true;r.open=true;beginReview();save();render();stepFocus('guideBody');
+}
+function reveal(){
+ const r=row();if(r.ok)return;
+ r.help=r.reveal=true;r.open=false;beginReview();save();render();stepFocus('feedback');
+}
+function freshPair(){
+ for(let d=1;d<=2;d++){
+   const other=(v+d)%3;
+   if(other!==v&&!state.rows[other][i].attempts&&!state.rows[other][i].help&&!state.rows[other][i].draft)return other;
+ }
+ if(v===3&&!state.rows[0][i].attempts&&!state.rows[0][i].help&&!state.rows[0][i].draft)return 0;
+ return null;
+}
+function render(focus=false){
+ $('teacher').hidden=true;$('student').hidden=false;
+ $('switch').href='#teacher';$('switch').textContent='Учителю';
+ const t=task(v,i),r=row(),variant=v===3?'Повторение':'Вариант '+names[v];
+ $('lead').textContent=v===3?'Пять заданий с другими числами. Попробуй без подсказок.':'Реши сам или разбери трудный шаг. Можно начать с любого номера.';
+ $('question').innerHTML='<p class="tag">'+variant+' · '+(i+1)+' из 5</p><h2>'+titles[i]+'</h2><div class="'+(i===4?'story':'formula')+'">'+t.prompt+'</div>';
+ $('label').textContent=['Число в окошке','Ответ','x =','x =','Сколько литров было?'][i];
+ $('answer').value=r.draft;$('answerForm').hidden=r.ok;
+ $('format').textContent=i===0?'Запиши только числитель.':'Введи число или дробь через /, например 2/7. Без единиц измерения.';
+ $('advice').innerHTML='<p>Можно разобрать один шаг и продолжить с места остановки. Ответ после разбора будет отмечен отдельно.</p>';
+ if(!offline){
+   const resources=[['/school/index.html?course=vilenkin5#v5-unit/35','Виленкин · 5 класс · п. 35'],['/trainers/oge-basics/fraction-common-denominator.html?start=strips','Общий знаменатель'],['/equations/linear-pilot/#fraction-bridge','Уравнения и доли'],['/trainers/oge-task6-fractions.html','ОГЭ · № 6']];
+   const extra=document.createElement('details');extra.append(el('summary','Уроки в новой вкладке'));
+   for(const [url,name] of resources){let a=el('a',name);a.href=HOME+url;a.target='_blank';a.rel='noopener';a.onclick=()=>{if(!r.ok){r.help=true;beginReview();save();showStats()}};extra.append(a)}
+   $('advice').append(extra);
+ }
+ $('controls').replaceChildren();$('end').replaceChildren();
+ note('feedback');$('feedback').tabIndex=-1;
+ if(r.ok||r.reveal){
+   const head=r.ok?'Верно. '+status(r)+'. ':'Показано решение. Самостоятельный зачёт за этот пример не ставится.';
+   note('feedback','<strong>'+head+'</strong><p>'+solution(t)+'</p>',r.ok);
+ }else if(r.help)note('feedback',r.seen?'На этом устройстве открывали ключи. Задача доступна для тренировки.':'Этот пример решаем с опорой. Черновик остался в поле ответа.',true);
+ if(!r.ok&&!r.reveal&&!r.open){
+   button('controls',r.step||r.part?'Продолжить разбор':'Разобрать по шагам',help);
+   button('controls','Показать решение',reveal);
+ }
+ if(r.reveal||r.ok){
+   const other=freshPair();
+   const left=state.rows[v].findIndex(x=>!x.ok&&!x.reveal);
+   const next=state.rows[v].findIndex((x,j)=>j>i&&!x.ok&&!x.reveal);
+   if(other!==null&&(r.help||r.attempts>1))button('controls','Похожая задача без помощи',()=>{returnTo=[v,i];move(other,i)},true);
+   if(left>=0)button('controls','К заданию '+((next>=0?next:left)+1)+' →',()=>move(v,next>=0?next:left),!r.help);
+   else{
+     if(!state.completed&&v<3){state.completed=Date.now();save()}
+     $('end').innerHTML='<hr><h3>Вариант завершён</h3><p>Посмотри, что удалось без подсказки. В другой раз выбери задачу с новыми числами.</p>';
+     if(v<3)$('end').append(el('p',state.beganReview?'Повторение уже начато.':'Вернись к повторению через два дня.'));
+     if(!offline){
+       const next=el('a','Следующий урок · найти целое по его доле →');
+       next.href=HOME+'/equations/linear-pilot/#fraction-bridge';
+       $('end').append(next,document.createElement('hr'));
+     }
+     if(v!==3)button('end','К вариантам',()=>{$('chooser').open=true;stepFocus('variants')});
+   }
+ }
+ if(returnTo){
+   const [old,idx]=returnTo;
+   button('controls','← Назад к заданию '+(idx+1)+' · '+names[old],()=>{returnTo=null;move(old,idx)});
+ }
+ showStats();drawGuide(false);setButtons('variants',v,j=>move(j,0));$('variants').tabIndex=-1;
+ if(focus)stepFocus('question');
+}
+$('answer').oninput=()=>{row().draft=digits($('answer').value.slice(0,40));save()};
+$('part').oninput=()=>{row().part=digits($('part').value.slice(0,40));save()};
+$('stepForm').onsubmit=e=>{
+ e.preventDefault();
+ const r=row(),s=steps(task(v,i))[r.step];
+ if(!r.open||!s||r.ok)return;
+ const x=$('part').value.trim().replaceAll('−','-'),valid=s.sign?/^[+-]$/.test(x):/^\d{1,8}$/.test(x);
+ if(!valid){note('reply',s.sign?'Введи один знак действия, плюс или минус.':'Запиши одно целое неотрицательное число.');return}
+ if(s.sign?x!==s.target.replace('−','-'):+x!==s.target){
+   const multiple=!s.sign&&s.name==='Общая доля'&&+x>0&&+x%s.target===0;
+   note('reply',multiple?'Подходит как общий знаменатель. Найди наименьший такой знаменатель.':s.hint);
+   $('part').select();return;
+ }
+ r.step++;r.part='';save();drawGuide(true);
+};
+$('answerForm').onsubmit=e=>{
+ e.preventDefault();
+ const t=task(v,i),r=row(),x=$('answer').value.trim(),pair=read(x);
+ if(r.ok)return;
+ if(!pair||(!i&&!/^[+]?\d+$/.test(x))){
+   note('feedback',!i?'Здесь нужен целый числитель. Попытка не засчитана.':'Проверь запись числа. Дробь запиши через /, знаменатель не может быть нулём. Попытка не засчитана.');return;
+ }
+ beginReview();r.attempts++;r.draft=x;
+ if(matches(pair,t.num,t.den)){r.ok=true;r.open=false;save();render();stepFocus('feedback');return}
+ save();showStats();
+ if(r.help)note('feedback',error(t,pair)+(r.reveal?'<br>'+solution(t):''));
+ else{
+   note('feedback','Ответ пока не совпал. Можешь исправить его самостоятельно.');
+   const hint=button('feedback','Что проверить?',()=>{
+     r.help=true;save();render();note('feedback',error(t,pair));stepFocus('answer');
+   });
+   hint.style.marginTop='8px';hint.style.display='block';
+ }
+ $('answer').select();
+};
+
+function sheet(variant,keys){
+ const items=bank[variant].map((_,index)=>{
+   const t=task(variant,index);
+   return '<li><b>'+titles[index]+'.</b> '+(keys?'<div>'+solution(t)+'</div>':t.prompt+' &nbsp; <span class="blank"></span>')+'</li>';
+ });
+ return '<section class="paper"><div class="tag">MathExam · Вариант '+names[variant]+'</div><h2>'+(keys?'Ключи и проверка':'От дробей до уравнений')+'</h2>'+(keys?'':'<p>Запиши решение. В уравнениях проверь ответ подстановкой.</p>')+'<ol>'+items.join('')+'</ol></section>';
+}
+function teacher(j){
+ teacherSet=j;$('student').hidden=true;$('teacher').hidden=false;
+ $('switch').href='#student';$('switch').textContent='К занятию';
+ setButtons('sets',j,teacher);
+ $('open').href='#set-'+codes[j];$('url').value=URL_BASE+'#set-'+codes[j];
+ $('copyInfo').textContent='';$('worksheet').innerHTML=sheet(j,false);$('keys').open=false;
+ $('solutions').innerHTML=sheet(j,true);$('print').innerHTML=sheet(j,false);
+}
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('url').value);$('copyInfo').textContent='Ссылка скопирована.'}
+ catch{$('url').select();$('copyInfo').textContent='Скопируйте выделенную ссылку вручную.'}
+};
+$('printQ').onclick=()=>{$('print').innerHTML=sheet(teacherSet,false);window.print()};
+function recordKeys(){
+ for(const r of state.rows[teacherSet])if(!r.ok){r.seen=r.help=true}
+ save();
+}
+$('keys').addEventListener('toggle',()=>{if($('keys').open)recordKeys()});
+$('printA').onclick=()=>{recordKeys();$('print').innerHTML=sheet(teacherSet,true);window.print()};
+window.addEventListener('afterprint',()=>{$('print').innerHTML=sheet(teacherSet,false)});
+window.addEventListener('beforeprint',()=>{if(!$('student').hidden)$('print').innerHTML=sheet(v,false)});
+$('clear').onclick=()=>{$('confirm').hidden=false;stepFocus('no')};
+$('no').onclick=()=>{$('confirm').hidden=true;stepFocus('clear')};
+$('yes').onclick=()=>{
+ try{localStorage.removeItem(KEY)}catch{saveOK=false}
+ $('confirm').hidden=true;state=fresh();returnTo=null;v=0;i=0;teacherSet=0;info();go();
+};
+function go(){
+ returnTo=null;
+ if(location.hash==='#teacher'){teacher(Math.min(v,2));return}
+ const match=/^#set-([ABCR])$/.exec(location.hash);
+ if(match){
+   const variant=codes.indexOf(match[1]);
+   if(v!==variant){v=variant;i=Math.max(0,state.rows[v].findIndex(x=>!x.ok&&!x.reveal));}
+ }
+ render();
+}
+addEventListener('hashchange',()=>{go();window.scrollTo(0,0)});
+go();info();
+})();
+</script>
+</body>
+</html>
