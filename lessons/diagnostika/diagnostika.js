@@ -236,7 +236,9 @@
     });
     if (first && !byId('retry-start').hidden) {
       byId('practice').classList.remove('primary');
-      byId('practice').textContent = 'Перейти к теме в курсе →';
+      byId('practice').textContent = first.topic === 'table'
+        ? 'Дальше в ЕГЭ — максимум и минимум на диаграмме →'
+        : 'Перейти к теме в курсе →';
     }
     byId('sample').textContent = '«Здравствуйте, Наталья Михайловна! Прошли диагностику (' + track.name + '). ' +
       (first ? 'Хотим разобрать, как ' + first.step[0].toLocaleLowerCase('ru') + '.' : 'Хотим попробовать следующую задачу с преподавателем.') + '»';

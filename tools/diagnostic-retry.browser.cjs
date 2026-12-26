@@ -67,6 +67,7 @@ async function run() {
           answers[i]=(answers[i]+1)%3;
           if (i>0) answers[0]=3; // A mistake has priority over an earlier skip.
           await quiz(id,answers);
+          if (id==='base' && i>=2) assert.match(await page.innerText('#practice'),/максимум и минимум/);
           await page.locator('#retry-start').click();
           await fit();
           const tasks = await page.evaluate(({id,i}) =>

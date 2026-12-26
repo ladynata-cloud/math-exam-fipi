@@ -172,12 +172,33 @@ function restoreAppendZeroParser(source) {
   return source.slice(0, start) + before + source.slice(end);
 }
 
+function restoreDiagnosticBank(source) {
+  const marker = 'definitions["percentages/percent-of-number-and-whole"]';
+  const current = marker + '=function(seed){';
+  const legacy = marker + '.v1=function(seed){';
+  assert.equal(source.split(current).length, 2, 'one current percentage definition');
+  assert.equal(source.split(legacy).length, 2, 'one archived percentage definition');
+  const start = source.indexOf(current), next = source.indexOf(legacy);
+  const end = source.indexOf('\ndefinitions[', next) + 1;
+  assert(start < next && next < end);
+  const original = source.slice(next,end).replace(legacy,current);
+  const hash = value => createHash('sha256').update(value).digest('hex');
+  assert.equal(hash(source.slice(start,next)), 'b5d302b324271084d8ab22795dc79ecd3b8984e3f55aa70a159e7fcb37c33a4f');
+  assert.equal(hash(original), '3a9a49180b6d192aae31f75c2d98df16484e54a73ed04a0166ad2a4468b945b0');
+  return source.slice(0,start) + original + source.slice(end);
+}
+
 function restoreHistoricalBytes(file, source) {
   const permitted = file === 'trainers/oge-basics/learning-bank.js'
     ? ['negativeComparison', 'percentDecrease']
     : file === 'trainers/oge-basics/percentages/percent-change.html'
       ? ['percentDecrease'] : [];
   let restored = String(source);
+  if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreDiagnosticBank(restored);
+  if (file === 'trainers/oge-basics/learning-contracts.js') restored = inverseFragments(restored, [
+    {before: ' const varied=contentId===ESTIMATE', after: " const percentPart=contentId==='percentages/percent-of-number-and-whole';\n const varied=percentPart||contentId===ESTIMATE"},
+    {before: '  source=bank[contentId](seed);', after: '  const generate=percentPart&&generatorVersion===1?bank[contentId].v1:bank[contentId];\n  source=generate(seed);'}
+  ]);
   if (file === 'trainers/oge-basics/percentages/percent-of-number-and-whole.html') {
     restored = restoreDiagnosticPercent(restored, 'style');
     const include = '<script defer src="percent-part-entry.js"></script>';
