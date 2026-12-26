@@ -1,7 +1,7 @@
 'use strict';
-module.exports=function spacePractice({id,cards,art,groups,nextBook,booklet,title,chapters,example,description,intro,previous,topics}){
+module.exports=function spacePractice({id,cards,art,groups,nextBook,booklet,title,chapters,example,description,intro,previous,topics,guide}){
 // Keep the format example distinct from the first tangent in § 19, no. 7.
-const fractionExample=id==='rotation'||id==='spheres'?'2/5 или 0,4':'3/4 или 0,75';
+const fractionExample=id==='rotation'||id==='spheres'||id==='polyhedra'?'2/5 или 0,4':'3/4 или 0,75';
 const labels=['Начало','Построение','Проверка'];
 const base='/downloads/soviet-math/MathExam-'+booklet;
 const num=i=>String(i+1).padStart(2,'0');
@@ -81,7 +81,15 @@ ${labels.map((l,j)=>`<button type="button" aria-pressed="${j===0}" aria-controls
 <div class="review-panel" id="revisit" hidden><p role="status"></p><button type="button" id="again" class="secondary">Повторить задачи</button></div>
 <div id="matches" hidden><span role="status"></span> <button class="text-button" type="button" id="clear-search">Сбросить фильтры</button></div>
 <section class="stage" id="base" aria-labelledby="${id}-list"><div class="stage-heading"><h2 id="${id}-list" tabindex="-1">Выбери занятие</h2></div>
-<div class="units">${units}</div></section>
+<div class="units">${units}</div></section>${guide?`
+<details class="info" id="guide"><summary>${escape(guide.title)}</summary>
+<p>${escape(guide.example)}</p>
+<div class="segment-views">${guide.views.map((svg,i)=>`<figure>${svg}<figcaption>${escape(guide.captions[i])}</figcaption></figure>`).join('\n')}</div>
+<h3>К какому разбору перейти</h3>
+${guide.entries.map(([slug,explanation])=>{
+  const item=cards.find(c=>c.id===slug);
+  return `<p>${escape(explanation)} <a href="#${slug}">${escape(item.title)} →</a></p>`;
+}).join('\n')}</details>`:''}
 <section class="info"><h2>Как повторять</h2>
 <p>Номер и страница относятся к задаче учебника. Её условие пересказано, а три задания после разбора составлены для MathExam. Если понадобилась подсказка, доведи решение до верного ответа. Задача попадёт в очередь на повторение. В следующий раз попробуй решить её без помощи.</p>
 <p>Записи хранятся в этом браузере. Результаты практикума и основного курса учитываются отдельно.</p></section>
