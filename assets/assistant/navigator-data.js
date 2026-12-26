@@ -458,6 +458,7 @@
     ["catalog-trainers-ege-profile-yashchenko-lines-1-2","Задания 1 и 2 · 36 вариантов Ященко","/trainers/ege-profile/yashchenko-lines-1-2.html","Практика",[]],
     ["catalog-trainers-equations-builder","Собери решение уравнения","/trainers/equations-builder.html","Практика",[]],
     ["catalog-trainers-finance-nonstandard-trainer","Финансовая математика: нестандартные схемы","/trainers/finance-nonstandard-trainer.html","Практика",[]],
+    ["catalog-trainers-fractions-to-equations","От дробей до уравнений","/trainers/fractions-to-equations.html","Практика",[]],
     ["catalog-trainers-geometry-7-control-work","Углы и треугольники · контрольная по геометрии 7 класса","/trainers/geometry-7/control-work.html","Практика",[]],
     ["catalog-trainers-geometry-area-repair","Площади фигур — работа над ошибками","/trainers/geometry-area-repair.html","Практика",[]],
     ["catalog-trainers-inequalities-number-line-reader","Неравенства: читаем числовую прямую","/trainers/inequalities-number-line-reader.html","Практика",[]],

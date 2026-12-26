@@ -9,8 +9,10 @@ COURSES = ROOT / 'soviet-math/courses'
 ARCHIVE = ROOT / 'downloads/soviet-math/MathExam-offline.zip'
 SUBJECTS = ('arithmetic', 'algebra', 'geometry', 'skanavi', 'popova', 'makarychev', 'pogorelov',
             'pchelko', 'nikitin', 'kolmogorov', 'larichev', 'larichev-ii', 'pogorelov-space', 'berezanskaya')
-PAGES = (*SUBJECTS, 'mistakes', 'bridge', 'cuts', 'volumes', 'coordinates', 'angles', 'rotation', 'spheres')
+PAGES = (*SUBJECTS, 'mistakes', 'bridge', 'cuts', 'volumes', 'coordinates', 'angles', 'rotation', 'spheres', 'polyhedra')
 DOWNLOADS = {
+    'MathExam-Polyhedra.pdf': 'Призмы и пирамиды · Задания · 12 с.',
+    'MathExam-Polyhedra-solutions.pdf': 'Призмы и пирамиды · Решения и разбор ошибок · 12 с.',
     'MathExam-Spheres.pdf': 'Сфера и многогранники · Задания · 12 с.',
     'MathExam-Spheres-solutions.pdf': 'Сфера и многогранники · Решения и разбор ошибок · 12 с.',
     'MathExam-Rotation.pdf': 'Тела вращения · Задания · 12 с.',
@@ -64,6 +66,8 @@ MathExam  ·  https://mathexam.space/soviet-math/courses/
 В berezanskaya.html можно пройти курс арифметики по сборнику Е. С. Березанской 1935 года. В MathExam-Berezanskaya.pdf даны задания, в MathExam-Berezanskaya-solutions.pdf на тех же страницах напечатаны подсказки и решения. Разборы номеров из книги находятся в конце второго файла на с. 24–29. Переход из PDF к уроку на сайте требует подключения к интернету.
 
 Откройте pogorelov-space.html, чтобы перейти от планиметрии к стереометрии по книге А. В. Погорелова 1982 года. В MathExam-Pogorelov-space.pdf собраны примеры, задания и план для отметок. В MathExam-Pogorelov-space-solutions.pdf на тех же страницах находятся подсказки и решения. На с. 24–29 дополнительно разобраны номера книги. Ссылки из PDF на интерактивные уроки требуют интернета.
+
+В практикуме «Призмы и пирамиды» (polyhedra.html) разобраны 12 задач из § 18 Погорелова, с. 234–237. Для тренировки есть 36 задач. В MathExam-Polyhedra.pdf и MathExam-Polyhedra-solutions.pdf номер страницы совпадает с номером занятия.
 
 В практикуме «Сфера и многогранники» (spheres.html) разобраны 12 задач из § 19 Погорелова, с. 251–252. Для тренировки есть 36 задач. В MathExam-Spheres.pdf и MathExam-Spheres-solutions.pdf номер страницы совпадает с номером занятия.
 
@@ -207,7 +211,7 @@ def main():
         for name, payload in files.items():
             if archive.read(name) != payload:
                 raise ValueError('Stale ' + name)
-    print('SOVIET_OFFLINE_OK · 23 HTML, 39 PDF, license and instructions')
+    print('SOVIET_OFFLINE_OK · 24 HTML, 41 PDF, license and instructions')
 
 
 if __name__ == '__main__':
