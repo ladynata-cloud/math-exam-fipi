@@ -23,8 +23,8 @@ const originalIds=['arithmetic','algebra','geometry','skanavi'];
 const secondGroup=['popova','makarychev','pogorelov'];
 const newest=['pchelko','nikitin','kolmogorov'];
 const additional=[...secondGroup,...newest,'larichev'];
-assert.deepEqual(ids,[...originalIds,...additional,'larichev-ii','pogorelov-space']);
-const blocks=id=>additional.includes(id) || id==='pogorelov-space'?3:6;
+assert.deepEqual(ids,[...originalIds,...additional,'larichev-ii','pogorelov-space','berezanskaya']);
+const blocks=id=>additional.includes(id) || ['pogorelov-space','berezanskaya'].includes(id)?3:6;
 const questions = new Set(), chapters = new Set(), numbers=new Set();
 for (const id of ids) {
   const list=data[id];
@@ -42,8 +42,8 @@ for (const id of ids) {
     if(id==='arithmetic' && (list.indexOf(l)<18 || l.drill))assert(sources.forTopic(l.drill));
     assert(l.bookTask.length>60 && l.bookSteps.length===3,l.id);
     for(const step of l.bookSteps)assert(step.length>15 && !/undefined|NaN|\[object/.test(step),step);
-    if(['arithmetic','algebra','makarychev','pogorelov','pchelko','kolmogorov','larichev','larichev-ii','pogorelov-space'].includes(id))assert.match(l.source,/№ \d/);
-    if(['geometry','pogorelov','nikitin','kolmogorov','pogorelov-space'].includes(id))assert.match(l.diagram,/role="img".*aria-label="/);
+    if(['arithmetic','algebra','makarychev','pogorelov','pchelko','kolmogorov','larichev','larichev-ii','pogorelov-space','berezanskaya'].includes(id))assert.match(l.source,/№ \d/);
+    if(['geometry','pogorelov','nikitin','kolmogorov','pogorelov-space','berezanskaya'].includes(id))assert.match(l.diagram,/role="img".*aria-label="/);
     if(id==='skanavi'){
       assert(l.bookTask.length>60);
       const [,chapter,num] = l.source.match(/^Глава (\d+).*№ (\d+\.\d+)/);
@@ -59,7 +59,9 @@ for (const id of ids) {
     for(const text of [t.solution,t.feedback,t.hint])assert(text.length>=12 && !/undefined|NaN|\[object/.test(text),text);
   }
 }
-assert.equal(chapters.size,16);assert.equal(numbers.size,36);assert.equal(questions.size,1134);
+assert.deepEqual(data.berezanskaya.flatMap(l=>l.tasks.filter(t=>t.reduced).map(t=>[l.id,t.a])),
+  [['equal-shares','3/7'],['equal-shares','2/5'],['mixed-forms','3/8']]);
+assert.equal(chapters.size,16);assert.equal(numbers.size,36);assert.equal(questions.size,1197);
 function serve(r){
   const u=new URL(r.request().url());
   const file=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
@@ -105,6 +107,11 @@ const twelveBooks=[...originalIds,...additional,'larichev-ii'].sort().map(k=>[
 ]);
 assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(twelveBooks)).digest('hex'),
   '963a951ccd1ebf2b48add2ef1efdef449fbce371a052d170af59dbadd2a9eb53','v6 exercises changed');
+const previousCourses=ids.filter(k=>k!=='berezanskaya').sort().map(k=>[
+  k,data[k].map(l=>[l.id,l.tasks]),data.checks[k],starters[k]
+]);
+assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(previousCourses)).digest('hex'),
+  'aa96476d37acc6b78c4158edb734f9429c31419d3fb5482fa757de8fddab0a7b','v7 exercises changed');
 const starterQs=new Set(questions);
 for (const id of ids) {
   assert.equal(starters[id].length,blocks(id));
@@ -115,7 +122,7 @@ for (const id of ids) {
     for(const text of [t.hint,t.solution,t.feedback])assert(text.length>=12&&!/undefined|NaN/.test(text));
   }
 }
-assert.equal(starterQs.size,1188);
+assert.equal(starterQs.size,1254);
 // A 49th non-zero digit must not be silently discarded by maxlength before validation.
 async function checkLarichevEntry(browser){
   const p=await open(browser,360);
@@ -192,7 +199,7 @@ async function checkPlacement(browser){
   await p.close();
 }
 const {labs,draw}=require('../soviet-math/courses/explore.js');
-assert.equal(Object.keys(labs).length,36);
+assert.equal(Object.keys(labs).length,38);
 for(const id of ids) {
   const visuals=data[id].map((l,i)=>labs[id+'/'+l.id]?i:-1).filter(n=>n>=0);
   assert.equal(visuals.length,blocks(id)===6?4:2);
@@ -212,11 +219,11 @@ for(const model of Object.values(labs)){
     positions++;
   }
 }
-assert.equal(positions,294);
+assert.equal(positions,317);
 async function checkBookSelection(p){
   const atGrade={
-    3:['popova'],4:['pchelko','popova'],5:['arithmetic'],
-    6:['larichev','nikitin','makarychev','pogorelov','arithmetic'],
+    3:['popova'],4:['pchelko','popova'],5:['berezanskaya','arithmetic'],
+    6:['larichev','berezanskaya','nikitin','makarychev','pogorelov','arithmetic'],
     7:['larichev','nikitin','pogorelov','algebra','geometry'],8:['larichev-ii','nikitin','pogorelov','algebra','geometry'],
     9:['larichev-ii','kolmogorov','pogorelov-space','algebra','geometry'],10:['larichev-ii','kolmogorov','pogorelov-space','algebra','geometry','skanavi'],
     11:['geometry','skanavi']
@@ -234,7 +241,7 @@ async function checkBookSelection(p){
   assert.deepEqual(await visible(),[]);
   assert.match(await p.locator('#shelf-count').innerText(),/пока нет/);
   await p.locator('#reset-shelf').press('Enter');
-  assert.equal((await visible()).length,13);
+  assert.equal((await visible()).length,14);
   assert.equal(await p.evaluate(()=>document.activeElement.dataset.show),'');
   const trails=await p.locator('#paths .trail').evaluateAll(groups=>groups.map(g=>
     Array.from(g.querySelectorAll('a'),a=>a.getAttribute('href'))));
@@ -247,8 +254,8 @@ async function checkBookSelection(p){
       assert(data[id].some(l=>l.id===hash),href);
     }
   }
-  const names={'pogorelov-space':'Погорелов','larichev-ii':'Ларичев',larichev:'Ларичев',pchelko:'Пчелко Поляк',nikitin:'Никитин',kolmogorov:'Колмогоров Вейц'};
-  for(const id of [...newest,'larichev','larichev-ii','pogorelov-space']){
+  const names={berezanskaya:'Березанская','pogorelov-space':'Погорелов','larichev-ii':'Ларичев',larichev:'Ларичев',pchelko:'Пчелко Поляк',nikitin:'Никитин',kolmogorov:'Колмогоров Вейц'};
+  for(const id of [...newest,'larichev','larichev-ii','pogorelov-space','berezanskaya']){
     for(const l of data[id]){
       const label=l.source.match(/№ \d+(?: \([а-я]\))?|черт\. \d+/)?.[0] || l.source.match(/§ \d+/)[0];
       const page=l.source.slice(l.source.indexOf(label)).match(/(?:^|\s)(с\. \d+)/)[1];
@@ -268,6 +275,9 @@ async function checkBookSelection(p){
     ['Пчёлко совместная работа','pchelko/#joint'],['Никитин рейсмус','nikitin/#gauge'],
     ['Никитин п. 2 § 111','nikitin/#hexagon'],['Никитин § 89 с. 166','nikitin/#shadow'],
     ['Никитин черт. 198 с. 79','nikitin/#gauge'],['Никитин § 59 черт. 272 с. 118','nikitin/#hinge'],
+    ['Березанская Глава II № 40','berezanskaya/#total-change'],
+    ['Е. С. Березанская Глава VII № 40 (3), с. 134','berezanskaya/#percent-whole'],
+    ['Березанская № 4 с. 147','berezanskaya/#letter-rule'],
     ['Погорелов § 19 № 28 с. 250','pogorelov-space/#sphere'],
     ['Погорелов § 15 № 4 (1), с. 186','pogorelov-space/#parallel'],
     ['Погорелов § 16 № 54 (2), с. 201','pogorelov-space/#skew'],
@@ -282,7 +292,8 @@ async function checkBookSelection(p){
     await p.fill('#find-all',q);
     assert.equal(await p.locator('.hit:visible').getAttribute('href'),expected,q);
   }
-  for(const q of ['Погорелов § 16 № 54 (1), с. 201','Погорелов § 19 № 28 с. 249','Пчёлко и Поляк № 2 с. 42','Пчёлко № 277 с. 46','Ивашев-Мусатов № 45 (б)','Никитин § 23 черт. 150 с. 54',
+  for(const q of ['Березанская Глава II № 40 с. 134','Березанская № 8 (а) с. 4','Березанская № 4 с. 148',
+                   'Погорелов § 16 № 54 (1), с. 201','Погорелов § 19 № 28 с. 249','Пчёлко и Поляк № 2 с. 42','Пчёлко № 277 с. 46','Ивашев-Мусатов № 45 (б)','Никитин § 23 черт. 150 с. 54',
                    'Никитин § 44 черт. 272','Никитин черт. 198 с. 78','Никитин черт. 373 с. 166','Колмогоров 1964',
                    'Ларичев часть II § 28 с. 91','Ларичев часть 1 № 703 с. 106','Ларичев 1958 Глава XV № 1524',
                    'Ларичев § 28 с. 93','Ларичев § 29 с. 91','Ларичев § 28 № 551 с. 93','Ларичев § 29 № 551 с. 91']){
@@ -290,12 +301,12 @@ async function checkBookSelection(p){
     assert.equal(await p.locator('.hit:visible').count(),0,q);
   }
   await p.fill('#find-all','');
-  console.log('BOOK_SELECTION_OK: grades 3–11, nine routes, 126 book references');
+  console.log('BOOK_SELECTION_OK: grades 3–11, nine routes, 144 book references');
 }
 async function checkModels(browser){
   const p=await open(browser,320);
   await visit(p,base);
-  assert.equal(await p.locator('#examples a').count(),36);
+  assert.equal(await p.locator('#examples a').count(),38);
   for(const id of ids){
     await visit(p,base+id+'/');
     await p.selectOption('#filter-kind','models');
@@ -575,11 +586,11 @@ async function visit(p,url) {
     await visit(p,origin+'/courses/');
     await p.locator('a[href="/soviet-math/courses/"]').first().press('Enter');
     await p.waitForURL(base);
-    assert.equal(await p.locator('.volume').count(),13);
+    assert.equal(await p.locator('.volume').count(),14);
     const journal=p.locator('#offline a[href="/downloads/soviet-math/MathExam-journal-252.pdf"]');
     assert(await journal.isVisible());
     assert.match(await journal.innerText(),/252 урока и 42 проверочные работы/);
-    for(const [key,n] of [['geometry',4],['skanavi',1],['arithmetic',3],['algebra',5],['',13]]){
+    for(const [key,n] of [['geometry',4],['skanavi',1],['arithmetic',4],['algebra',5],['',14]]){
       await p.locator(`[data-show="${key}"]`).press('Enter');
       assert.equal(await p.locator('.volume:visible').count(),n);
       assert.equal(await p.locator(`[data-show="${key}"]`).getAttribute('aria-pressed'),'true');
@@ -605,7 +616,7 @@ async function visit(p,url) {
         const ids=all('[id]').map(e=>e.id);
         must(ids.length===new Set(ids).size,'duplicate id');
         for(const a of all('a[href^="#"]'))must(document.getElementById(a.hash.slice(1)),a.hash);
-        const required=['popova','makarychev','pogorelov','pchelko','nikitin','kolmogorov','larichev','pogorelov-space'].includes(id)?3:6;
+        const required=['popova','makarychev','pogorelov','pchelko','nikitin','kolmogorov','larichev','pogorelov-space','berezanskaya'].includes(id)?3:6;
         must(all('.lesson').length===required*7 && all('.reason').length===required,'chapter count');
         let count=0;
         for(const link of all('.toc-link')){
@@ -625,6 +636,14 @@ async function visit(p,url) {
             must(visible(input)&&!visible(el('.answer')),box.dataset.key);
             enter('7/0');
             must(/Знаменатель/.test(feedback.innerText)&&!visible(el('.answer')),'invalid entry');
+            if(id==='berezanskaya'){
+              const unchanged={'equal-shares-0':'18/42','equal-shares-1':'14/35','mixed-forms-0':'0,375'}[box.dataset.key];
+              if(unchanged){
+                must(lesson.querySelector('.format').innerText.includes('несократимая дробь'),'reduction format');
+                enter(unchanged);
+                must(!box.classList.contains('solved') && feedback.innerText.includes('несократимую дробь'),box.dataset.key+' reduction');
+              }
+            }
             enter(box.dataset.wrong);
             must(feedback.innerText===el('.specific').textContent,box.dataset.key+' mistake');
             el('.hint summary').click();
@@ -705,14 +724,15 @@ async function visit(p,url) {
     await checkPlacement(browser);
     await checkModels(browser);
     console.log("MODELS_OK",positions,"positions");
-    assert.equal(companions.size,188);
+    assert.equal(companions.size,212);
     for(const pair of companions)assert(companions.has(pair.split(' ').reverse().join(' ')),pair);
     await checkRevision(browser);
     await checkTabs(browser);
     assert.deepEqual(errors,[]);
-    console.log('SOVIET_PRACTICUM_OK: 54 placement questions, search, repeat, cross-tab and legacy data');
-    console.log('SOVIET_BOOK_COURSES_OK: 324 lessons, 54 reviews, 1134 exercises, 36 Skanavi book numbers');
+    console.log('SOVIET_PRACTICUM_OK: 57 placement questions, search, repeat, cross-tab and legacy data');
+    console.log('SOVIET_BOOK_COURSES_OK: 342 lessons, 57 reviews, 1197 exercises, 36 Skanavi book numbers');
     console.log('SOVIET_TWELVE_BOOKS_OK');
     console.log('SOVIET_THIRTEEN_COURSES_OK');
+    console.log('SOVIET_FOURTEEN_COURSES_OK');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

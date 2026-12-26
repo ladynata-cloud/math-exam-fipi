@@ -160,15 +160,13 @@ async function profileCase(base,item,width){
   if(item.hidden)checkInterior(before.lines.filter(n=>n.feature===item.hidden),item.id+' '+item.hidden);
   if(item.equator){const equator=before.lines.filter(n=>n.feature==='equator');assert(equator.some(n=>n.hidden)&&equator.some(n=>!n.hidden),'sphere equator has front/back arcs');}
   if(item.tube){const rim=before.lines.filter(n=>n.feature==='inner-rim');assert(rim.length>30&&rim.every(n=>!n.hidden),'visible tube opening rim');}
-  await capture(selector,'profile-'+item.id+'-default-'+width+'.png',{renderer:'profile',id:item.id,width,stage:'default'});
+  const initialFile=await capture(selector,'profile-'+item.id+'-default-'+width+'.png',{renderer:'profile',id:item.id,width,stage:'default'});
+  // The interior diagonal must be visible as a dashed line before any rotation.
+  if(item.pixels)await pixelControl(selector,'[data-feature="'+item.hidden+'"]',initialFile,{renderer:'profile',id:item.id,width,stage:'default'});
   await page.locator(selector).focus();for(let i=0;i<5;i++)await page.keyboard.press('ArrowRight');for(let i=0;i<2;i++)await page.keyboard.press('ArrowUp');await settle();
   const rotated=await geometry(selector);checkGeometry(rotated,item.id+' rotated');assert.notEqual(rotated.yaw,before.yaw,'real keyboard rotation changes camera');
   if(item.hidden)checkInterior(rotated.lines.filter(n=>n.feature===item.hidden),item.id+' rotated '+item.hidden);
   const rotatedFile=await capture(selector,'profile-'+item.id+'-rotated-'+width+'.png',{renderer:'profile',id:item.id,width,stage:'rotated'});
-  // In the initial box camera, the interior diagonal projects underneath the
-  // thicker visible front height. The existing user rotation separates them,
-  // so the pixel control measures exposed dash gaps without changing drawing
-  // styles or weakening the contrast/count thresholds.
   if(item.pixels)await pixelControl(selector,'[data-feature="'+item.hidden+'"]',rotatedFile,{renderer:'profile',id:item.id,width,stage:'rotated'});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'profile page has no horizontal overflow');
   evidence.journeys.push({renderer:'profile',id:item.id,width,condition:task.prompt,before,rotated});save();await context.close();context=null;page=null;
@@ -197,9 +195,9 @@ async function t14Case(base,item,width){
   try{
     const base=await host();const {chromium}=require('playwright');browser=await chromium.launch({headless:true,executablePath:process.env.VISIBILITY_PROFILE_CHROMIUM||undefined,args:['--no-sandbox']});
     for(const width of evidence.widths){for(const item of cases)await profileCase(base,item,width);for(const item of t14Cases)await t14Case(base,item,width);}
-    assert.equal(evidence.journeys.length,34);assert.equal(evidence.screenshots.length,68);assert.equal(evidence.pixelControls.length,4);assert.deepEqual(evidence.errors,[]);
+    assert.equal(evidence.journeys.length,34);assert.equal(evidence.screenshots.length,68);assert.equal(evidence.pixelControls.length,6);assert.deepEqual(evidence.errors,[]);
     assert.deepEqual(Object.fromEntries([...sourceFiles].sort().map(file=>[file,hash(fs.readFileSync(path.join(root,file)))])),sourceHashes,'tested source unchanged');
-    evidence.completed=true;save();console.log('PROFILE_VISIBILITY_BROWSER_OK: 34 actual journeys, 68 production PNGs, 4 actual pixel controls, source hashes verified');
+    evidence.completed=true;save();console.log('PROFILE_VISIBILITY_BROWSER_OK: 34 actual journeys, 68 production PNGs, 6 actual pixel controls, source hashes verified');
   }catch(error){
     evidence.failure=String(error.stack||error);
     if(page)try{await page.screenshot({path:path.join(out,'failure.png'),fullPage:true});}catch(captureError){evidence.failureScreenshotError=String(captureError);}

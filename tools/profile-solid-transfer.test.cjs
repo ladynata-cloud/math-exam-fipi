@@ -80,6 +80,36 @@ const kinds = {
   'box-minus-cube': 'soCut', 'tube-coefficient': 'soTube', 'cylinder-plus-cone': 'soJoin'
 };
 
+test('№3 · у конуса одно основание, а ошибочные способы расчёта объёма дают другие числа', () => {
+  for (const i of [0, 1, 2]) {
+    const q = bank.soConeVolume(i);
+    const [r, h] = q.prompt.match(/\d+/g).map(Number);
+    // At r = 6 the wrong 2rh has the same value as r²h/3.
+    assert.match(q.methods[1][0], /r²h без деления/);
+    assert.match(q.methods[2][0], /радиус на высоту/);
+    for (const value of [r * r * h, r * h]) assert.notEqual(q.answer, value);
+    assert.match(bank.soConeSide(i).methods[1][0], /основание$/);
+    assert.match(bank.soCylinderSide(i).methods[1][0], /оба основания$/);
+    assert.match(bank.soConeArea(i).steps[2][3], /S основания /);
+  }
+});
+
+test('№3 · одно число может получиться двумя способами у трубы и куба', () => {
+  const tube = bank.soTube(0);
+  const [outer, inner, length] = tube.prompt.match(/\d+/g).map(Number);
+  assert.equal((outer - inner) ** 2 * length, outer ** 2 - inner ** 2);
+  assert.equal(tube.mistake[0], tube.steps[1][2]);
+  assert.match(tube.mistake[1], /площади кольца.*квадраты радиусов.*длину трубы/);
+  assert(tube.mistake[1].includes(length + ' см'));
+  assert.doesNotMatch(tube.mistake[1], /ты возвёл/i);
+  assert(!tube.mistake[1].includes(String(tube.answer)));
+  const cube = bank.soCubeArea(0);
+  const edge = Number(cube.prompt.match(/\d+/)[0]);
+  assert.equal(cube.mistake[0], edge ** 3);
+  assert.equal(cube.mistake[0], 4 * edge ** 2);
+  assert.match(cube.mistake[1], /объём.*площадь четырёх.*всех граней/);
+});
+
 test('№3 · для каждого из 42 условий все три результата отличаются от исходного', () => {
   const keys = new Set();
   const prompts = new Set();

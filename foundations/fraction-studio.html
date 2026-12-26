@@ -194,8 +194,28 @@
     #feedback-answer,#park-status {font:1rem/1.45 system-ui,sans-serif}
   </style>
 
+  <!-- Keep the shared pair inert in a downloaded copy, including during preload. -->
+  <template id="studio-navigator">
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+  </template>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (location.protocol === 'file:') {
+        // Only the in-page exercises and return links exist in a standalone file.
+        for (const link of document.querySelectorAll('[data-mathexam-home-link], #park-more, #courseReturn')) {
+          link.hidden = true;
+        }
+        return;
+      }
+      if (location.protocol !== 'https:' && location.protocol !== 'http:') return;
+      const template = document.getElementById('studio-navigator');
+      const scripts = document.importNode(template.content, true);
+      // Dynamic classic scripts are async by default. Data must run before the widget.
+      for (const script of scripts.querySelectorAll('script')) script.async = false;
+      template.replaceWith(scripts);
+    }, {once: true});
+  </script>
 </head>
 <body>
   <a data-mathexam-home-link href="/" target="_self">← На главную</a>

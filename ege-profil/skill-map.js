@@ -9,7 +9,9 @@
   // Practice needs a native modal to isolate keyboard input and focus.
   // Keep the original map and its single request in non-modal clients.
   let rehearsal;
-  if (typeof document !== 'undefined' && document.currentScript?.src &&
+  if (root.MathExamTrainerOffline && root.ProfileRehearsal) {
+    rehearsal = Promise.resolve(root.ProfileRehearsal);
+  } else if (typeof document !== 'undefined' && document.currentScript?.src &&
       typeof root.HTMLDialogElement?.prototype.showModal === 'function' &&
       root.self === root.top && /^https?:$/.test(location.protocol) &&
       /^\/(?:ege-profil\/(?!exam\/|homework\/)|trainers\/ege-profile\/)/.test(location.pathname)) {

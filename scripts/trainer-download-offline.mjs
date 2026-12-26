@@ -13,6 +13,32 @@ export function exportStandalone(root, html, entry) {
   const read = (sitePath, encoding) => fs.readFileSync(path.join(root, sitePath), encoding);
   const scriptText = code => code.replace(/<\/script/gi, '<\\/script');
   const json = value => JSON.stringify(value).replaceAll('<', '\\u003c');
+  const withPractice = entry.slug === 'ege-profil-start';
+  const skillMap = '/ege-profil/skill-map.js';
+  if (withPractice && (source.pathname !== '/ege-profil/start/index.html' || !inline.has(skillMap))) {
+    throw new Error('START practice requires its course and skill map');
+  }
+
+  // The skill map normally fetches these on demand. Only the standalone
+  // START export embeds them. Include reviewed files in dependency order,
+  // before the map mounts and before app.js starts the first lesson.
+  function embedStartPractice() {
+    const dir = '/ege-profil/rehearsal/';
+    const banks = [
+      'core', 'geometry', 'equations', 'deep', 'parameters',
+      'algebra-transfer', 'analysis-transfer', 'applied-transfer', 'arrow-transfer',
+      'box-transfer', 'chance-transfer', 'event-transfer', 'extrema-transfer',
+      'first-transfer', 'graph-transfer', 'plane-transfer', 'solid-transfer',
+      'symbol-transfer', 'triangle-transfer', 'trig-transfer', 'vector-transfer'
+    ];
+    // Keep the dialog CSS inert until it is cloned into the shadow root.
+    const css = read(dir + 'practice.css', 'utf8').replace(/<\/style/gi, '<\\/style');
+    deferred.push(`<template id="profile-practice-style"><style>\n${css}\n</style></template>`);
+    for (const name of [...banks, 'practice', 'entry']) {
+      const file = dir + name + '.js';
+      deferred.push(`<script data-inline-source="${file}">\n${scriptText(read(file, 'utf8'))}\n</script>`);
+    }
+  }
 
   const imagePaths = [...(entry.offlineImages || [])];
   for (const id of entry.offlineCourseExamples || []) {
@@ -45,6 +71,10 @@ export function exportStandalone(root, html, entry) {
       if (/\s(?:async|type|integrity)\b/i.test(attrs)) throw new Error(`Unsupported script attributes: ${tag}`);
       const options = attrs.replace(src[0], '').replace(/\s+defer\b/i, '');
       const script = `<script data-inline-source="${key}"${options}>\n${scriptText(read(key, 'utf8'))}\n</script>`;
+      if (withPractice && key === skillMap) {
+        if (!/\sdefer\b/i.test(attrs)) throw new Error('Expected the deferred START skill map');
+        embedStartPractice();
+      }
       if (!/\sdefer\b/i.test(attrs)) return script;
       deferred.push(script);
       return '';

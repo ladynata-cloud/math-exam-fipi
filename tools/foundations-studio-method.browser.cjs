@@ -6,8 +6,11 @@ const {pathToFileURL}=require('node:url');
 const path=require('node:path');
 const studio=pathToFileURL(path.resolve(__dirname,'../foundations/fraction-studio.html')).href;
 async function run(browser,width){
- const context=await browser.newContext({offline:true,viewport:{width,height:820}});
- const p=await context.newPage(),errors=[];
+ const context=await browser.newContext({offline:true,serviceWorkers:'block',viewport:{width,height:820}});
+ const p=await context.newPage(),errors=[],requests=[];
+ p.on('request',r=>{
+   if(r.url().split('#')[0]!==studio || !r.isNavigationRequest())requests.push(r.url());
+ });
  p.setDefaultTimeout(6000);
  p.on('pageerror',e=>errors.push(e.message));
  const el=id=>p.locator('#'+id),txt=id=>el(id).innerText();
@@ -18,6 +21,8 @@ async function run(browser,width){
      (e.getBoundingClientRect().left>=-1&&e.getBoundingClientRect().right<=innerWidth+1))));
  try{
   await p.goto(studio);
+  assert.equal(await p.locator('script[src]').count(),0);
+  assert.equal(await p.locator('a:visible:not([href^="#"])').count(),0);
   await el('ribbon-handle').press('ArrowLeft');await press('ribbon-next');
   for(let i=0;i<3;i++)await el('ribbon-handle').press('ArrowRight');
   await answer('ribbon-value','10/24');
@@ -76,10 +81,14 @@ async function run(browser,width){
   assert.match(await txt('park-status'),/после просмотра разбора/);
   assert.equal(await p.locator('#park-grid span').count(),18);
   assert.equal(await p.locator('#park-grid span:empty').count(),13);
+  assert(await el('park-more').isHidden());
+  await p.locator('#ribbon-park a[href="#ribbon-play"]').press('Enter');
+  await el('ribbon-handle').waitFor();
+  assert.deepEqual(requests,[],'The complete studio must work from one file');
   assert.deepEqual(errors,[]);
   console.log('STUDIO_METHOD_OK',width);
  }finally{await context.close();}
 }
-(async()=>{const browser=await chromium.launch();
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH});
  try{for(const width of [320,1280])await run(browser,width);}finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

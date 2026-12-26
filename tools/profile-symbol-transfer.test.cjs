@@ -133,6 +133,16 @@ test('№7 · разность квадратов сверяется до сок
   }
 });
 
+test('№7 · ответ на второй шаг совпадает с разностью логарифмов', () => {
+  const q = bank.syLogSum(1);
+  const [p, r] = stepAnswers(q);
+  assert.equal(q.mistake[0], p - r);
+  assert.equal(q.mistake[0], r);
+  assert.match(q.mistake[1], /второго логарифма.*log₃ 81.*Сложи/);
+  assert.doesNotMatch(q.mistake[1], /Получилась разность/);
+  assert(!q.mistake[1].includes(String(q.answer)));
+});
+
 test('№7 · сумма, разность и частное логарифмов проверяются по напечатанным аргументам', () => {
   for (const key of ['syLogSum', 'syLogDiff', 'syLogRatio']) for (const i of [0, 1, 2]) {
     const q = bank[key](i);

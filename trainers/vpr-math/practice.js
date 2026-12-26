@@ -2,8 +2,8 @@
 'use strict';
 const byId=new Map();
 for(const [lesson,rows] of Object.entries(root.VPRPracticeData||{})){
- for(const [numbers,title,cue,prompt,answer,solution] of rows){
-  const entry={title,cue,prompt,answer,solution};
+ for(const [numbers,title,cue,prompt,answer,solution,method] of rows){
+  const entry={title,cue,prompt,answer,solution,method};
   for(const number of numbers)byId.set(lesson+'-'+number,entry);
  }
 }
@@ -126,7 +126,10 @@ function sanitize(id,s){
  if(!row?.prompt||typeof s.value!=='string'||s.value.length>160||
     !Number.isInteger(s.errors)||s.errors<0||s.errors>1000000)return null;
  const shown=s.errors>=2&&s.shown===true;
+ const check=s.checked===true&&s.errors>0&&!shown&&judge(row.answer,s.value);
  return {at:s.at,value:s.value,errors:s.errors,shown,
+  ...(row.method&&s.errors>0&&['good','bad'].includes(s.strategy)?{strategy:s.strategy}:{}),
+  ...(check?.valid&&!check.correct?{checked:true}:{}),
   ...(id===revisedRetry&&s.revision===2?{revision:2}:{}),
   correct:!shown&&s.correct===true&&!!judge(row.answer,s.value).correct};
 }
@@ -196,17 +199,32 @@ function graphicCorrection(id,graphic,row,value){
  if(is(a+b))return 'Это продажи за первые два дня. Нужны два последних столбца.';
  return 'Сложи число билетов за второй день с числом билетов за третий.';
 }
+// These actions refer to the short condition, not to the solved task above.
+const fractionAction={
+ 'g5-fractions-2':'Обе дроби уже выражены в одиннадцатых. Сложи только числители.',
+ 'g5-fractions-3':'Вычти числители, сохрани знаменатель 15 и проверь, можно ли сократить дробь.',
+ 'g5-fractions-4':'Вырази две трети в шестых. Сравни числители и запиши бо́льшую дробь целиком.',
+ 'g5-fractions-6':'Уменьши целую часть на единицу, прибавь семь седьмых к дробной части и вычти пять седьмых.',
+ 'g6-fractions-1':'Найди наименьшее общее кратное 10 и 6. Во сколько раз увеличишь каждый знаменатель, во столько же раз увеличь его числитель.',
+ 'g6-fractions-2':'Сократи 7 с 14 и 9 с 12. Затем перемножь оставшиеся числители и знаменатели.',
+ 'g6-fractions-3':'Оставь 5/9 без изменения. Замени деление умножением на дробь, обратную 10/21.',
+ 'g6-fractions-4':'Приведи дробные части к двенадцатым. Уменьши целую часть на единицу и добавь к дробной части двенадцать двенадцатых.',
+ 'g6-fractions-5':'В скобках вырази обе доли в двадцать четвёртых. После вычитания умножь результат на дробь, обратную делителю.',
+ 'g6-fractions-6':'Обе доли взяты от 90 км. Найди путь за каждый день и вычти из 90 сумму этих расстояний.'
+};
 function correction(row,previous,value,id,graphic){
  if(previous.kind!=='choice'&&root.VPRCore.judge(previous,value).correct){
-  return 'Такой ответ был в разобранной задаче. Сравни оба условия и выпиши изменившиеся данные.';
+  return 'Такой ответ был в разобранной задаче. '+(fractionAction[id]||row.method?.step||'Сравни оба условия и выпиши изменившиеся данные.');
  }
  if(graphic)return graphicCorrection(id,graphic,row,value);
  const matched=guidedTasks.get(id)?.retryMistakes?.find(m=>judge(m.value,value).correct);
  if(matched)return matched.message;
+ const method=row.method;
+ if(method&&judge(method.wrong.split(';'),value).correct)return method.why+' '+method.step;
  if(Array.isArray(row.answer)){
   if(judge([...row.answer].reverse(),value).correct)return 'Проверь порядок чисел. Что в условии просят записать первым?';
   const index=value.split(';').findIndex((part,i)=>!judge(row.answer[i],part).correct);
-  return 'Проверь число на позиции '+(index+1)+'. Сверь его с вопросом и единицами измерения.';
+  return 'Проверь число на позиции '+(index+1)+'. '+(method?.step||'Сверь его с вопросом и единицами измерения.');
  }
  const expected=root.VPRCore.number(row.answer),actual=root.VPRCore.number(value);
  if(actual===-expected)return 'Проверь знак. Какое действие определяет, по какую сторону от нуля лежит результат?';
@@ -216,6 +234,8 @@ function correction(row,previous,value,id,graphic){
  if(typeof row.answer==='string'&&value.includes(',')&&Math.abs(actual-expected)<0.01){
   return 'Попробуй записать точный ответ обыкновенной дробью без округления.';
  }
+ if(fractionAction[id])return fractionAction[id];
+ if(method)return method.step;
  return 'Перечитай вопрос на карточке. Проверь, что подставил новые числа и выполнил последнее действие.';
 }
 
@@ -234,10 +254,58 @@ function attach(host,{id,progress,save,format,previous}){
   graphic.drawing+'</svg></figure><details><summary>Данные текстом</summary><p id="retry-data">'+format(graphic.description)+'</p></details>':'';
  let state=progress.practice[id]||{value:'',errors:0,shown:false,correct:false};
  const tuple=Array.isArray(row.answer);
+ // save() merges the latest copy from the other tab. Rebind the controls
+ // if that copy won, including the original wording of an archived check.
+ const refresh=()=>{
+  if(!progress.practice[id]||progress.practice[id]===state)return false;
+  attach(host,{id,progress,save,format,previous});
+  const focus=host.querySelector('input')||host.querySelector('h3');
+  focus.focus();
+  return true;
+ };
  const persist=patch=>{
+  if(refresh())return false;
   state=progress.practice[id]={...state,...patch,at:Date.now()};
+  if(!state.checked)delete state.checked;
   if(id===revisedRetry)state.revision=2;
   save();
+  return !refresh();
+ };
+ // A wrong answer unlocks a choice of methods. Choosing either method
+ // is practice, never another submitted answer or a reason to reveal one.
+ const bindMethods=()=>{
+  const area=host.querySelector('[data-methods]');
+  if(!area||!row.method||!state.errors)return;
+  area.hidden=false;
+  const message=area.querySelector('[data-reason]');
+  const toggle=area.querySelector('[data-method-toggle]');
+  const panel=area.querySelector('#retry-method-list');
+  function expand(open){
+   toggle.setAttribute('aria-expanded',String(open));
+   panel.hidden=!open;
+  }
+  toggle.onclick=()=>expand(panel.hidden);
+  const choices=panel.querySelectorAll('button');
+  const keys=Number(id.slice(-1))%2?['bad','good']:['good','bad'];
+  function explain(){
+   for(const button of choices){
+    const chosen=button.dataset.strategy===state.strategy;
+    button.setAttribute('aria-pressed',String(chosen));
+    button.className=chosen?(state.strategy==='good'?'btn full':'btn warn full'):'btn secondary full';
+   }
+   message.textContent=state.strategy?
+    (state.strategy==='good'?'Подходит. ':'Проверь выбранный способ. ')+row.method.step:'';
+  }
+  choices.forEach((button,i)=>{
+   const key=keys[i];
+   button.dataset.strategy=key;
+   button.textContent=row.method[key];
+   button.onclick=()=>{
+    if(persist({strategy:key}))explain();
+   };
+  });
+  if(state.strategy)expand(true);
+  explain();
  };
  const paint=()=>{
   const finished=state.correct||state.shown;
@@ -247,31 +315,42 @@ function attach(host,{id,progress,save,format,previous}){
   host.innerHTML='<h3 tabindex="-1">'+label+'</h3>'+illustration+
    (note?'<p class="retry-note">'+note+'</p>':'')+
    '<p class="retry-question" id="retry-question">'+format(graphic?.question||row.prompt)+'</p>'+
-   (finished?'<div class="retry-result" role="status"><strong>Ответ · '+format(answer)+'</strong><p>'+format(row.solution)+'</p></div>':
+   (finished?'<div class="retry-result" role="status"><strong>Ответ · '+format(answer)+'</strong><p>'+format(row.solution)+'</p>'+
+    (state.strategy?'<p>Тренировка с выбором способа.</p>':'')+'</div>':
     '<form class="retry-form"><div class="answer-form"><input class="answer-input" aria-labelledby="retry-question" aria-describedby="'+(graphic?'retry-data ':'')+'retry-message" autocomplete="off" maxlength="160" placeholder="'+(tuple?'Числа через ;':'Введи ответ')+'"><button class="btn" type="submit">Проверить себя</button></div>'+
-    '<p id="retry-message" role="status"></p><button type="button" class="text-btn" data-reveal>Разобрать решение</button></form>')+
+    '<p id="retry-message" role="status"></p>'+
+    (row.method?'<div data-methods hidden>'+
+     '<button type="button" class="btn secondary" data-method-toggle aria-controls="retry-method-list" aria-expanded="false">Выбрать способ</button>'+
+     '<div id="retry-method-list" hidden><p>Что поможет решить эту задачу?</p>'+
+     '<p><button type="button" class="btn secondary full"></button></p><p><button type="button" class="btn secondary full"></button></p>'+
+     '<p data-reason role="status"></p></div></div>':'')+
+    '<button type="button" class="text-btn" data-reveal>Разобрать решение</button></form>')+
    '<p class="retry-note">Проверяем одно действие. Прогресс курса не изменится.</p>';
   if(finished)return;
   const input=host.querySelector('input'),feedback=host.querySelector('#retry-message'),reveal=host.querySelector('[data-reveal]');
   input.value=state.value;
+  if(state.checked)feedback.textContent=correction(row,previous,state.value,id,graphic);
   reveal.hidden=state.errors<2;
+  bindMethods();
   input.oninput=()=>{
    feedback.textContent='';
-   persist({value:input.value});
+   persist({value:input.value,checked:false});
   };
   host.querySelector('form').onsubmit=event=>{
    event.preventDefault();
+   if(refresh())return;
    const result=judge(row.answer,input.value);
    if(!result.valid){
     feedback.textContent=tuple?'Запиши числа в указанном порядке через точку с запятой.':'Введи число, например 2,5 или 3/4.';
    }else if(result.correct){
-    persist({correct:true,value:input.value});
+    if(!persist({correct:true,value:input.value,checked:false}))return;
     paint();
     host.querySelector('h3').focus();
     return;
    }else{
-    persist({value:input.value,errors:Math.min(1000000,state.errors+1)});
+    if(!persist({value:input.value,checked:true,errors:Math.min(1000000,state.errors+1)}))return;
     reveal.hidden=state.errors<2;
+    bindMethods();
     feedback.textContent=correction(row,previous,input.value,id,graphic);
    }
    input.focus();
@@ -279,7 +358,7 @@ function attach(host,{id,progress,save,format,previous}){
   };
   reveal.onclick=()=>{
    if(state.errors<2)return;
-   persist({shown:true});
+   if(!persist({shown:true,checked:false}))return;
    paint();
    host.querySelector('h3').focus();
   };

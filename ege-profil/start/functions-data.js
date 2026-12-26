@@ -16,13 +16,18 @@
   function tangent(i, a, b, x0, curve) {
     const dx = b[0] - a[0], dy = b[1] - a[1], slope = dy / dx;
     const value = a[1] + slope * (x0 - a[0]);
+    const note = slope === -1
+      ? ' Здесь Δy = −Δx, поэтому обратное отношение Δx/Δy тоже равно −1. Наклон вычисляют по формуле Δy/Δx.'
+      : slope === value
+        ? ' Здесь наклон касательной совпал с ординатой точки касания. Наклон показывает, на сколько меняется y вдоль касательной при увеличении x на единицу.'
+        : '';
     const pair = p => '(' + p.map(f).join('; ') + ')';
     return T('calc-tangent-' + i,
       'На рисунке — график y = f(x) и касательная к нему в точке с абсциссой x₀ = ' + f(x0) + '. Касательная проходит через A' + pair(a) + ' и B' + pair(b) + '. Найди f′(' + f(x0) + ').', [
         S('Найди изменение x от A к B: ' + f(b[0]) + ' − ' + par(a[0]) + '.', dx, `Смотри на точки касательной. По горизонтали пройди от ${f(a[0])} до ${f(b[0])} и посчитай единичные отрезки.`, 'По горизонтали: Δx = ' + f(dx) + '.', 'run'),
         S('Найди изменение y от A к B: ' + f(b[1]) + ' − ' + par(a[1]) + '.', dy, 'Из ординаты B вычти ординату A. При движении по касательной вверх изменение положительно, вниз — отрицательно.', 'По вертикали: Δy = ' + f(dy) + '.', 'rise'),
-        S('Раздели изменение y на изменение x: ' + par(dy) + ' : ' + f(dx) + '.', slope, 'Узнай, как изменится высота за одну единицу вправо. В числителе запиши Δy, а в знаменателе — Δx.', 'f′(' + f(x0) + ') = ' + f(slope) + '.', 'slope')
-      ], slope, 'По касательной: Δx = ' + f(dx) + ', Δy = ' + f(dy) + '. Поэтому f′(' + f(x0) + ') = ' + par(dy) + ' / ' + f(dx) + ' = ' + f(slope) + '.',
+        S('Раздели изменение y на изменение x: ' + par(dy) + ' : ' + f(dx) + '.', slope, 'Узнай, как изменится высота за одну единицу вправо. В числителе запиши Δy, а в знаменателе — Δx.', 'f′(' + f(x0) + ') = ' + f(slope) + '.' + note, 'slope')
+      ], slope, 'По касательной: Δx = ' + f(dx) + ', Δy = ' + f(dy) + '. Поэтому f′(' + f(x0) + ') = ' + par(dy) + ' / ' + f(dx) + ' = ' + f(slope) + '.' + note,
       { kind: 'tangent', a, b, x0, curve, value });
   }
   function signs(i, left, right, coefficient, target) {
@@ -70,7 +75,7 @@
       const { a, x } = data, answer = -a / (x * x);
       return T(id, 'Дана функция f(x) = ' + f(a) + '/x, x ≠ 0. Найди f′(' + f(x) + ').', [
         S('Для f(x) = a/x производная f′(x) = −a/x². Найди ' + par(x) + '².', x * x, 'Квадрат отрицательного числа тоже положителен.', 'x² = ' + f(x * x) + '.', 'derivative'),
-        S('Вычисли ' + par(-a) + ' : ' + f(x * x) + '.', answer, 'Минус в формуле производной сохраняется.', 'f′(' + f(x) + ') = ' + f(answer) + '.', 'derivative')
+        S('Вычисли ' + par(-a) + ' : ' + f(x * x) + '.', answer, 'Квадрат ненулевого x положителен. В числителе −a, то есть число, противоположное a.', 'f′(' + f(x) + ') = ' + f(answer) + '.', 'derivative')
       ], answer, 'f′(x) = ' + f(-a) + '/x². Подставляем x = ' + f(x) + ': ' + par(-a) + ' / ' + f(x * x) + ' = ' + f(answer) + '.', { kind: 'derivative-reciprocal', ...data });
     }
     if (kind === 'exponential') {
@@ -206,24 +211,24 @@
       'В записи A(2; 5) первое число — x, второе — y. При движении вправо Δx положительно.',
       [tangent(1, [-1, -1], [2, 5], 1, .45), tangent(2, [-2, 4], [2, 0], 0, -.35), tangent(3, [0, 1], [4, 3], 2, .3), tangent(4, [-2, -3], [1, 6], 0, .5), tangent(5, [-1, 4], [3, 2], 1, -.3), tangent(6, [-2, 3], [3, 3], 1, .4)]),
     L('calc-sign', 9, 'График производной: где максимум и минимум', 'Не путать график функции с графиком её производной.',
-      '<p>Сначала прочитай подпись: здесь дан <b>y = f′(x)</b>.</p><p>Выше оси x: f′ > 0, сама функция возрастает. Ниже оси x: f′ < 0, сама функция убывает.</p><p><b>+ → −</b> означает максимум. <b>− → +</b> означает минимум. Если знак не сменился, экстремума нет.</p>',
+      '<p>Сначала прочитай подпись: здесь дан <b>y = f′(x)</b>.</p><p>Выше оси x: f′ > 0, сама функция возрастает. Ниже оси x: f′ < 0, сама функция убывает.</p><p><b>+ → −</b> означает максимум. <b>− → +</b> означает минимум. В этих задачах ищем локальные экстремумы внутри промежутка. Если слева и справа от нуля производной её знак один и тот же, экстремума в этой точке нет.</p>',
       'Нуль производной — только кандидат. Для экстремума проверяем знак слева и справа.',
       'Абсцисса — координата x. Экстремум бывает максимумом или минимумом.',
       [signs(1, -2, 3, .3, 'minimum'), signs(2, -3, 1, -.4, 'minimum'), touch(3, 2, .35), signs(4, -1, 4, .25, 'maximum'), signs(5, -4, 2, -.2, 'maximum'), touch(6, -1, -.3)]),
     L('calc-graph', 9, 'График функции: где производная отрицательна', 'Смотрим, куда идёт график, а не где он расположен.',
-      '<p>Здесь дан график <b>самой функции y = f(x)</b>.</p><p>Двигаемся слева направо. График идёт вверх — производная положительна. Вниз — отрицательна. Касательная горизонтальна — производная равна нулю.</p><p>Функция может быть выше оси x и при этом убывать. Высота графика и знак производной — разные вещи.</p>',
+      '<p>Здесь дан график <b>самой функции y = f(x)</b>.</p><p>Смотри на касательную в отмеченной точке. Если слева направо она поднимается, производная положительна. Если опускается, производная отрицательна. Если касательная горизонтальна, производная равна нулю.</p><p>Например, функция f(x) = x³ возрастает, но f′(0) = 0.</p><p>Функция может быть выше оси x и при этом убывать. Высота графика и знак производной — разные вещи.</p>',
       'Сначала прочитай подпись графика: f или f′. Для них действуют разные способы чтения.',
       'Отрицательная производная означает отрицательный наклон касательной, то есть движение графика вниз при росте x.',
       [graphReading(1, .2, 2, [-3, -2, -1, 0, 1, 2, 3]), graphReading(2, -.15, 2, [-3, -1, 0, 1, 3]), graphReading(3, .08, 3, [-4, -3, -2, 0, 2, 3, 4]), graphReading(4, -.1, 3, [-4, -3, -1, 1, 3, 4]), graphReading(5, .3, 1, [-2, -1, -.5, 0, .5, 1, 2]), graphReading(6, -.25, 1, [-2, -1, 0, 1, 2])]),
     L('calc-value', 9, 'Производная по формуле: подставить число', 'Сначала производная, потом значение x.',
-      '<p>Для степеней: <b>(x²)′ = 2x</b>, <b>(x³)′ = 3x²</b>. Для числа: <b>(c)′ = 0</b>. Постоянный множитель сохраняется.</p><p>Ещё четыре правила: <b>(1/x)′ = −1/x²</b>; <b>(eˣ)′ = eˣ</b>; <b>(ln x)′ = 1/x</b> при x > 0; <b>(√x)′ = 1/(2√x)</b> при x > 0.</p><p>Чтобы найти f′(2), сначала запиши производную. Только потом подставь 2.</p>',
-      'Значение функции f(x) и значение её производной f′(x) — разные числа.',
+      '<p>Для степеней: <b>(x²)′ = 2x</b>, <b>(x³)′ = 3x²</b>. Для числа: <b>(c)′ = 0</b>. Постоянный множитель сохраняется.</p><p>Ещё четыре правила: <b>(1/x)′ = −1/x²</b>; <b>(eˣ)′ = eˣ</b>; <b>(ln x)′ = 1/x</b> при x > 0; <b>(√x)′ = 1/(2√x)</b> при x > 0.</p><p>Чтобы найти f′(2), сначала запиши производную. Только потом подставь 2.</p><p>Для f(x) = eˣ ордината точки графика и наклон касательной совпадают при любом x, потому что f′(x) = eˣ.</p>',
+      'f(x) — ордината точки графика, а f′(x) — наклон касательной в этой точке. Их численные значения могут совпадать.',
       'x² = x · x. В выражении −3x² сначала возводим x в квадрат, затем умножаем на −3.',
       [derivative(1, 'quadratic', { a: 2, b: -3, c: 1, x: 2 }), derivative(2, 'cubic', { a: 1, b: -5, x: -2 }), derivative(3, 'reciprocal', { a: 12, x: -2 }), derivative(4, 'quadratic', { a: -3, b: 4, c: 2, x: -1 }), derivative(5, 'cubic', { a: 2, b: -3, x: 1 }), derivative(6, 'reciprocal', { a: -18, x: 3 })]),
     L('calc-special', 9, 'Производная: экспонента, логарифм и корень', 'Три правила и подстановка числа.',
       '<p><b>(eˣ)′ = eˣ</b>. Число e — основание натурального логарифма. Здесь достаточно знать: e⁰ = 1.</p><p><b>(ln x)′ = 1/x</b> при x > 0. Запись ln x означает натуральный логарифм.</p><p><b>(√x)′ = 1/(2√x)</b> при x > 0. Постоянный множитель перед функцией сохраняется.</p>',
       'Проверь, можно ли подставить данное x. Для ln x и формулы производной √x здесь нужны положительные x.',
-      '√9 = 3. Число в нулевой степени равно 1. Для a/x сначала определяем ненулевой знаменатель.',
+      '√9 = 3. Любое ненулевое число в нулевой степени равно 1. Для a/x сначала определяем ненулевой знаменатель.',
       [derivative(1, 'exponential', { a: 4 }, 'calc-special'), derivative(2, 'logarithm', { a: 6, x: 3 }, 'calc-special'), derivative(3, 'root', { a: 8, x: 4 }, 'calc-special'), derivative(4, 'exponential', { a: -3 }, 'calc-special'), derivative(5, 'logarithm', { a: 10, x: 4 }, 'calc-special'), derivative(6, 'root', { a: 12, x: 9 }, 'calc-special')]),
     L('calc-extreme', 9, 'Наибольшее и наименьшее значение на отрезке', 'Проверяем точки внутри и оба конца.',
       '<p>Найди, где f′(x) = 0. Оставь только точки внутри данного отрезка.</p><p>Вычисли <b>саму функцию f(x)</b> в этих точках и на <b>обоих концах отрезка</b>. Сравни значения.</p><p>Если спрашивают значение функции, в ответ идёт <b>y</b>. Если спрашивают точку максимума или минимума, нужен <b>x</b>. Здесь спрашивается значение.</p>',
@@ -255,6 +260,98 @@
       'Сначала убираем сдвиг, затем работаем со степенью или логарифмом.',
       '2³ = 2 · 2 · 2 = 8. При отрицательной степени: 2⁻¹ = 1/2.',
       [exponential(1, 2, 1, 3), logarithm(2, 2, -1, 3), exponential(3, 3, -2, 2), logarithm(4, 3, 2, 1), exponential(5, .5, 2, -2), logarithm(6, 2, 3, 4)])
+  ];
+  // The original drawings still belong to existing attempts, the shared
+  // board and the checkpoint bank. Only new individual practice uses these
+  // marks. Every decreasing abscissa and every step answer is unchanged.
+  root.ProfileSlopePractice = [
+    graphReading(1, .08, 2, [-3,-2.5,-2,-1,0,1,2,2.5,3]),
+    graphReading(2, -.15, 2, [-3,-2,-1,0,.5,1.5,3]),
+    graphReading(3, .06, 2.5, [-4,-3.5,-2.5,-2,0,2,2.5,3.5,4]),
+    graphReading(4, -.05, 3, [-4,-2,-1,0,1,2,3,4]),
+    graphReading(5, .18, 1, [-2,-1.5,-1,-.5,0,.5,1,1.5,2]),
+    graphReading(6, -.15, 1.5, [-2,-1,-.5,.5,1,1.5,2])
+  ].map(task=>({...task, conditionVersion:2}));
+  // Only personal practice changes. Keep the original conditions for the
+  // shared board, the checkpoint bank and attempts started before this edit.
+  const lines=lessons.find(l=>l.id==='fn-line').tasks;
+  const thirdLine=line(3, [1,5], [5,11], -1);
+  thirdLine.steps[1].hint='Сохрани порядок точек. Из ординаты B вычти ординату A. От A к B прямая поднимается. Какой знак у изменения?';
+  thirdLine.steps[4].why='Δy = 6 показывает изменение ординаты от A к B. При x = −1 получаем y = −1,5 + 3,5 = 2.';
+  root.ProfileLinePractice = [
+    lines[0], lines[1], {...thirdLine, conditionVersion:2}, ...lines.slice(3)
+  ];
+  function shiftedPractice(i, h, b, px, py, target) {
+    const task=hyperbola(i, h, b, px, py, target);
+    const k=(py-b)*(px-h), denominator=target-h, part=k/denominator;
+    task.steps[0].hint='Из ординаты точки A вычти сдвиг '+par(b)+'. Получишь значение дроби в точке A. Оно понадобится для вычисления k.';
+    task.steps[0].why='В точке A при x = '+f(px)+' дробь равна '+f(py)+' − '+par(b)+' = '+f(py-b)+'.';
+    task.steps[3].why='Новый знаменатель равен '+f(denominator)+'. Значение дроби равно '+par(k)+' / '+f(denominator)+' = '+f(part)+'. Ордината y = '+f(part)+add(b)+' = '+f(task.answer)+'.';
+    return {...task, conditionVersion:2};
+  }
+  // In tasks 2 and 3 the ordinate differs from the requested abscissa and
+  // the fraction at A. In tasks 5 and 6 keep all four previous step values.
+  const hyperbolas=lessons.find(l=>l.id==='fn-hyperbola').tasks;
+  root.ProfileHyperbolaPractice = [
+    hyperbolas[0],
+    shiftedPractice(2, 5, 1, 7, 10, 11),
+    shiftedPractice(3, -1, -1, 2, -5, 5),
+    hyperbolas[3],
+    {...hyperbola(5, 2, -5, 5, -3, 0), conditionVersion:2},
+    {...hyperbola(6, -1, 3, 1, -1, -5), conditionVersion:2}
+  ];
+  // A unit displacement hid a missing square in the coefficient or the
+  // requested ordinate. Keep the final answers and every previous attempt.
+  const parabolas=lessons.find(l=>l.id==='fn-parabola').tasks;
+  function personalParabola(i,h,k,px,py,target) {
+    const task=parabola(i,h,k,px,py,target);
+    const a=task.steps[2].answer, dx=target-h;
+    if(dx**2===task.answer){
+      const why='y = '+par(a)+' · '+par(dx)+'²'+add(k)+' = '+f(a*dx**2)+add(k)+' = '+f(task.answer)+'. Квадрат разности здесь совпал с ординатой. Для проверки умножь квадрат на коэффициент и прибавь ординату вершины.';
+      task.steps[3].why=why;
+      task.explanation+=' '+why;
+    }
+    return {...task,conditionVersion:2};
+  }
+  root.ProfileParabolaPractice = [
+    personalParabola(1, 1, -4, -2, 14, -1),
+    personalParabola(2, -2, 11, -4, 7, 1),
+    parabolas[2],
+    personalParabola(4, 2, -9, 0, -1, 5),
+    parabolas[4], parabolas[5]
+  ];
+  // Only personal practice changes. Keep the two original logarithm questions
+  // for existing attempts, the shared board and the checkpoint bank.
+  function reciprocalLog(i, base, shift, atA, exponent) {
+    const px=base**atA, py=atA+shift, target=base**exponent, answer=exponent+shift;
+    const sup=n=>String(n).replace(/[-0-9]/g, d=>d==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+    const given=`a${sup(atA)} = ${f(px)}`;
+    const power=(Number.isInteger(base)?f(base):`(${f(base)})`)+sup(exponent);
+    const task=T('fn-explog-'+i,
+      `График y = logₐ(x)${add(shift)}, где a > 1, проходит через A(${f(px)}; ${f(py)}). Найди y при x = ${f(target)}.`, [
+        S(`Чему равен logₐ(${f(px)}) в точке A?`, atA,
+          `Подставь ординату ${f(py)} вместо y и вычти сдвиг ${f(shift)}.`,
+          `logₐ(${f(px)}) = ${f(py)} − ${f(shift)} = ${f(atA)}. Это показатель степени для точки A.`, 'point'),
+        S('Какое основание a подходит для точки A?', base,
+          atA===1 ? 'В первой степени число сохраняется. Какое число стоит под знаком логарифма?' :
+            `При показателе −1 получаем обратное число. Какое число в произведении с ${f(px)} даёт единицу?`,
+          `${given}, поэтому a = ${f(base)}.`, 'coefficient'),
+        S(`В какую степень нужно возвести ${f(base)}, чтобы получить ${f(target)}?`, exponent,
+          exponent<0 ? `Аргумент меньше единицы. Проверь произведение ${f(base)} · ${f(target)}. Какой показатель даёт число, обратное основанию?` :
+            `Начни с единицы и умножай на ${f(base)}, пока не получишь ${f(target)}. Сколько умножений понадобилось?`,
+          `${power} = ${f(target)}, поэтому logₐ(${f(target)}) = ${f(exponent)}.`, 'target'),
+        S(`Чему равна ордината графика при x = ${f(target)}?`, answer,
+          `К показателю для x = ${f(target)} прибавь сдвиг ${f(shift)}.`,
+          `y = ${f(exponent)}${add(shift)} = ${f(answer)}.`, 'target')
+      ], answer,
+      `В точке A получаем logₐ(${f(px)}) = ${f(py)} − ${f(shift)} = ${f(atA)}. Значит, ${given} и a = ${f(base)}. Оба аргумента положительны. Так как ${power} = ${f(target)}, ордината равна ${f(exponent)}${add(shift)} = ${f(answer)}.`,
+      {kind:'logarithm-value',base,shift,target,px,py});
+    return {...task, conditionVersion:2};
+  }
+  const expLog=lessons.find(l=>l.id==='fn-explog').tasks;
+  root.ProfileLogarithmPractice = [
+    expLog[0], reciprocalLog(2, 2.5, 3, 1, -1), expLog[2],
+    reciprocalLog(4, 4, 1, -1, 2), expLog[4], expLog[5]
   ];
   root.ProfileLessons = (root.ProfileLessons || []).concat(lessons);
   if (typeof module !== 'undefined' && module.exports) module.exports = lessons;
