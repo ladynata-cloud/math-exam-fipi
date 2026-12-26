@@ -131,6 +131,7 @@ const HOME='https://mathexam.space';
 const URL_BASE=HOME+'/trainers/fractions-to-equations.html';
 const KEY='mathExam.fractionsToEquations.v1';
 const PAIR_ENTRY='mathExamFractionPair';
+const POSITION_ENTRY='mathExamFractionPosition';
 const offline=location.protocol==='file:';
 if(offline){document.querySelector('[data-mathexam-home-link]').href=HOME+'/';$('download').hidden=true;}
 else if(typeof URL.createObjectURL==='function'){
@@ -234,16 +235,16 @@ function error(t,pair){
  return i===1?'Проверь обе дроби. Если знаменатель умножили на число, что нужно сделать с числителем?':i===4?'Из найденного количества вычти вылитую часть. Получился остаток по условию?':'Подставь свой ответ вместо x. Получились равные числа слева и справа?';
 }
 function blank(){return {draft:'',attempts:0,help:false,open:false,step:0,part:'',seen:false,ok:false,reveal:false}}
-const fresh=()=>({version:1,variant:0,index:0,completed:0,beganReview:0,rows:bank.map(rows=>rows.map(blank))});
+const fresh=()=>({version:1,variant:0,index:0,completed:0,beganReview:0,reset:0,rows:bank.map(rows=>rows.map(blank))});
 function bounded(n,max){return Number.isSafeInteger(n)&&n>=0&&n<=max?n:0}
 function digits(s){return typeof s==='string'&&/^[\d.,+/\s−-]{0,40}$/.test(s)?s:''}
-let saveOK=true;
-function readState(){
+let saveOK=true,lastSaved,state=fresh();
+function readState(raw){
  const s=fresh();
- try{
-  const prev=JSON.parse(localStorage.getItem(KEY));
-  if(prev?.version===1&&Array.isArray(prev.rows)){
+ const prev=JSON.parse(raw);
+ if(prev?.version===1&&Array.isArray(prev.rows)){
    s.variant=bounded(prev.variant,3);s.index=bounded(prev.index,4);
+   s.reset=bounded(prev.reset,Number.MAX_SAFE_INTEGER);
    s.completed=bounded(prev.completed,Date.now());s.beganReview=bounded(prev.beganReview,Date.now());
    s.rows.forEach((row,v)=>row.forEach((r,i)=>{
      const x=prev.rows[v]?.[i]; if(!x)return;
@@ -253,12 +254,46 @@ function readState(){
      r.ok=!!(x.ok===true&&pair&&matches(pair,t.num,t.den)&&r.attempts>0);
      r.open=r.help&&!r.ok&&x.open===true;r.step=r.help?bounded(x.step,steps(t).length):0;
    }));
-  }
- }catch{saveOK=false}
+ }
  return s;
 }
-let returnTo=null;
-let state=readState(),v=state.variant,i=state.index,teacherSet=Math.min(v,2);
+function syncProgress(){
+ // Read changes from other tabs before editing. The open variant and task belong to this tab.
+ if(!saveOK)return false;
+ try{
+   const raw=localStorage.getItem(KEY);
+   if(raw===lastSaved)return false;
+   const latest=readState(raw);
+   const cleared=typeof lastSaved==='string'&&(raw===null||latest.reset!==state.reset);
+   state=latest;lastSaved=raw;
+   return cleared;
+ }catch{saveOK=false;return false}
+}
+function edit(apply,afterReset=false){
+ const reset=state.reset;
+ const run=()=>{
+   const cleared=syncProgress();
+   if(!afterReset&&(cleared||state.reset!==reset)){
+     if($('teacher').hidden)render();
+     else teacher(teacherSet);
+     return;
+   }
+   apply();
+ };
+ if(!saveOK||typeof navigator.locks?.request!=='function'){run();return}
+ // Keep the read, change and write together across tabs that share this storage.
+ let entered=false;
+ navigator.locks.request(KEY,()=>{entered=true;run()}).catch(error=>{
+   if(entered){console.error(error);return}
+   run();
+ });
+}
+function editCurrent(apply){
+ const variant=v,index=i;
+ edit(()=>{if(v===variant&&i===index)apply()});
+}
+syncProgress();
+let returnTo=null,displayedGuideStep=null,v=state.variant,i=state.index,teacherSet=Math.min(v,2);
 const status=r=>r.reveal?'Разбор открыт':r.ok?r.help?'С опорой':r.attempts===1?'С первой попытки':'После исправления':r.help?'В разборе':r.attempts?'Есть попытка':'Впереди';
 const row=()=>state.rows[v][i];
 const delay=2*86400000;
@@ -266,9 +301,17 @@ function info(){
  $('storage').textContent=saveOK?'Числовой черновик и результаты этого маршрута остаются в данном браузере. На другом устройстве они не появятся.':'Браузер не разрешил сохранить результат. Занятие можно закончить в открытой вкладке.';
  $('clear').hidden=!state.rows.flat().some(r=>r.attempts||r.help||r.draft||r.part)&&!state.beganReview;
 }
+function savePosition(dropHash=false){
+ try{
+   const entry={...history.state,[POSITION_ENTRY]:[v,i]};
+   if(returnTo)entry[PAIR_ENTRY]=returnTo;
+   else delete entry[PAIR_ENTRY];
+   history.replaceState(entry,'',dropHash?location.pathname+location.search:location.href);
+ }catch{}
+}
 function save(){
  state.variant=v;state.index=i;
- try{localStorage.setItem(KEY,JSON.stringify(state));saveOK=true}catch{saveOK=false}
+ try{const raw=JSON.stringify(state);localStorage.setItem(KEY,raw);lastSaved=raw;saveOK=true}catch{saveOK=false}
  info();
 }
 function el(tag,txt){let e=document.createElement(tag);e.textContent=txt;return e}
@@ -300,19 +343,14 @@ function move(variant,index,focus=true,pair=null){
  if(!pair&&v===variant&&i===index)pair=returnTo;
  returnTo=pair;
  v=variant;i=index;$('chooser').open=false;
- try{
-   const entry={...history.state};
-   if(pair)entry[PAIR_ENTRY]=pair;
-   else delete entry[PAIR_ENTRY];
-   history.replaceState(entry,'',location.pathname+location.search);
- }catch{}
- save();render(focus);
+ savePosition(true);save();render(focus);
 }
+function changeTask(variant,index){edit(()=>move(variant,index),true)}
 function showStats(){
  const rows=state.rows[v];
  $('path').replaceChildren();
  labels.forEach((t,j)=>{
-   const b=button('path','',()=>move(v,j)),r=rows[j];
+   const b=button('path','',()=>changeTask(v,j)),r=rows[j];
    b.append(document.createTextNode(String(j+1)),el('span',t));b.lastChild.className='long';
    let short=r.reveal?'Разбор':r.ok?r.help?'С опорой':'Верно':r.help?'Шаги':r.attempts?'Повтори':'';
    if(short)b.append(el('span',short));
@@ -331,6 +369,7 @@ function showStats(){
 function drawGuide(focus){
  const r=row(),t=task(v,i),list=steps(t),s=list[r.step];
  $('guide').hidden=!r.open||r.ok;
+ displayedGuideStep=$('guide').hidden?null:r.step;
  if($('guide').hidden)return;
  $('stepActions').replaceChildren();note('reply');
  $('guideBody').innerHTML=s?'<p class="tag">Шаг '+(r.step+1)+' из '+list.length+'</p><h3>'+s.name+'</h3><div>'+s.ask+'</div>':'<h3>Вернись к своему ответу</h3><p>Все шаги выполнены. '+(i===0?'Впиши найденный числитель.':'Собери дробь из полученного числителя и общего знаменателя. Можно сократить.')+'</p>';
@@ -340,15 +379,19 @@ function drawGuide(focus){
    $('part').value=r.part;$('part').inputMode=s.sign?'text':'numeric';
    button('stepActions','Подсказка к шагу',()=>note('reply',s.hint));
  }
- button('stepActions',s?'К своему примеру':'Записать ответ',()=>{r.open=false;save();render();stepFocus('answer')},!s);
+ const shownStep=r.step;
+ button('stepActions',s?'К своему примеру':'Записать ответ',()=>editCurrent(()=>{
+   const current=currentGuide(shownStep);if(!current)return;
+   current.open=false;save();render();stepFocus('answer');
+ }),!s);
  if(focus)stepFocus('guideBody');
 }
 function help(){
- const r=row();if(r.ok)return;
+ const r=row();if(r.ok||r.reveal){render();return}
  r.help=true;r.open=true;beginReview();save();render();stepFocus('guideBody');
 }
 function reveal(){
- const r=row();if(r.ok)return;
+ const r=row();if(r.ok||r.reveal){render();return}
  r.help=r.reveal=true;r.open=false;beginReview();save();render();stepFocus('feedback');
 }
 function freshPair(){
@@ -372,7 +415,7 @@ function render(focus=false){
  if(!offline){
    const resources=[['/school/index.html?course=vilenkin5#v5-unit/35','Виленкин · 5 класс · п. 35'],['/trainers/oge-basics/fraction-common-denominator.html?start=strips','Общий знаменатель'],['/equations/linear-pilot/#fraction-bridge','Уравнения и доли'],['/trainers/oge-task6-fractions.html','ОГЭ · № 6']];
    const extra=document.createElement('details');extra.append(el('summary','Уроки в новой вкладке'));
-   for(const [url,name] of resources){let a=el('a',name);a.href=HOME+url;a.target='_blank';a.rel='noopener';a.onclick=()=>{if(!r.ok){r.help=true;beginReview();save();showStats()}};extra.append(a)}
+   for(const [url,name] of resources){let a=el('a',name);a.href=HOME+url;a.target='_blank';a.rel='noopener';a.onclick=()=>editCurrent(()=>{if(!row().ok){row().help=true;beginReview();save();showStats()}});extra.append(a)}
    $('advice').append(extra);
  }
  $('controls').replaceChildren();$('end').replaceChildren();
@@ -382,15 +425,19 @@ function render(focus=false){
    note('feedback','<strong>'+head+'</strong><p>'+solution(t)+'</p>',r.ok);
  }else if(r.help)note('feedback',r.seen?'На этом устройстве открывали ключи. Задача доступна для тренировки.':'Этот пример решаем с опорой. Черновик остался в поле ответа.',true);
  if(!r.ok&&!r.reveal&&!r.open){
-   button('controls',r.step||r.part?'Продолжить разбор':'Разобрать по шагам',help);
-   button('controls','Показать решение',reveal);
+   button('controls',r.step||r.part?'Продолжить разбор':'Разобрать по шагам',()=>editCurrent(help));
+   button('controls','Показать решение',()=>editCurrent(reveal));
  }
  if(r.reveal||r.ok){
    const other=freshPair();
    const left=state.rows[v].findIndex(x=>!x.ok&&!x.reveal);
    const next=state.rows[v].findIndex((x,j)=>j>i&&!x.ok&&!x.reveal);
-   if(other!==null&&(r.help||r.attempts>1))button('controls','Похожая задача без помощи',()=>move(other,i,true,{from:v,to:other,index:i}),true);
-   if(left>=0)button('controls','К заданию '+((next>=0?next:left)+1)+' →',()=>move(v,next>=0?next:left),!r.help);
+   if(other!==null&&(r.help||r.attempts>1))button('controls','Похожая задача без помощи',()=>editCurrent(()=>{
+     const destination=freshPair();
+     if(destination===null){render();return}
+     move(destination,i,true,{from:v,to:destination,index:i});
+   }),true);
+   if(left>=0)button('controls','К заданию '+((next>=0?next:left)+1)+' →',()=>changeTask(v,next>=0?next:left),!r.help);
    else{
      if(!state.completed&&v<3){state.completed=Date.now();save()}
      $('end').innerHTML='<hr><h3>Вариант завершён</h3><p>Посмотри, что удалось без подсказки. В другой раз выбери задачу с новыми числами.</p>';
@@ -405,18 +452,39 @@ function render(focus=false){
  }
  if(returnTo){
    const {from,index}=returnTo;
-   button('controls','← Назад к заданию '+(index+1)+' · '+names[from],()=>move(from,index));
+   button('controls','← Назад к заданию '+(index+1)+' · '+names[from],()=>changeTask(from,index));
  }
- showStats();drawGuide(false);setButtons('variants',v,j=>move(j,0));$('variants').tabIndex=-1;
+ showStats();drawGuide(false);setButtons('variants',v,j=>changeTask(j,0));$('variants').tabIndex=-1;
  if(focus)stepFocus('question');
 }
-$('answer').oninput=()=>{row().draft=digits($('answer').value.slice(0,40));save()};
-$('part').oninput=()=>{row().part=digits($('part').value.slice(0,40));save()};
+$('answer').oninput=()=>{
+ const draft=digits($('answer').value.slice(0,40));
+ editCurrent(()=>{
+   if(row().ok){render();return}
+   row().draft=draft;save();
+ });
+};
+function currentGuide(shownStep){
+ const r=row();
+ if(r.ok||!r.open||r.step!==shownStep){render();return null}
+ return r;
+}
+$('part').oninput=()=>{
+ const shownStep=displayedGuideStep,draft=digits($('part').value.slice(0,40));
+ editCurrent(()=>{
+   const r=currentGuide(shownStep);if(!r)return;
+   r.part=draft;save();
+ });
+};
 $('stepForm').onsubmit=e=>{
  e.preventDefault();
- const r=row(),s=steps(task(v,i))[r.step];
- if(!r.open||!s||r.ok)return;
- const x=$('part').value.trim().replaceAll('−','-'),valid=s.sign?/^[+-]$/.test(x):/^\d{1,8}$/.test(x);
+ const shownStep=displayedGuideStep,x=$('part').value.trim().replaceAll('−','-');
+ editCurrent(()=>submitStep(shownStep,x));
+};
+function submitStep(shownStep,x){
+ const r=currentGuide(shownStep);if(!r)return;
+ const s=steps(task(v,i))[r.step];if(!s)return;
+ const valid=s.sign?/^[+-]$/.test(x):/^\d{1,8}$/.test(x);
  if(!valid){note('reply',s.sign?'Введи один знак действия, плюс или минус.':'Запиши одно целое неотрицательное число.');return}
  if(s.sign?x!==s.target.replace('−','-'):+x!==s.target){
    const multiple=!s.sign&&s.name==='Общая доля'&&+x>0&&+x%s.target===0;
@@ -424,11 +492,15 @@ $('stepForm').onsubmit=e=>{
    $('part').select();return;
  }
  r.step++;r.part='';save();drawGuide(true);
-};
+}
 $('answerForm').onsubmit=e=>{
  e.preventDefault();
- const t=task(v,i),r=row(),x=$('answer').value.trim(),pair=read(x);
- if(r.ok)return;
+ const x=$('answer').value.trim();
+ editCurrent(()=>submitAnswer(x));
+};
+function submitAnswer(x){
+ const t=task(v,i),r=row(),pair=read(x);
+ if(r.ok){render();return}
  if(!pair||(!i&&!/^[+]?\d+$/.test(x))){
    note('feedback',!i?'Здесь нужен целый числитель. Попытка не засчитана.':'Проверь запись числа. Дробь запиши через /, знаменатель не может быть нулём. Попытка не засчитана.');return;
  }
@@ -438,13 +510,14 @@ $('answerForm').onsubmit=e=>{
  if(r.help)note('feedback',error(t,pair)+(r.reveal?'<br>'+solution(t):''));
  else{
    note('feedback','Ответ пока не совпал. Можешь исправить его самостоятельно.');
-   const hint=button('feedback','Что проверить?',()=>{
-     r.help=true;save();render();note('feedback',error(t,pair));stepFocus('answer');
-   });
+   const hint=button('feedback','Что проверить?',()=>editCurrent(()=>{
+     if(row().ok){render();return}
+     row().help=true;save();render();note('feedback',error(t,pair));stepFocus('answer');
+   }));
    hint.style.marginTop='8px';hint.style.display='block';
  }
  $('answer').select();
-};
+}
 
 function sheet(variant,keys){
  const items=bank[variant].map((_,index)=>{
@@ -467,21 +540,31 @@ $('copy').onclick=async()=>{
  catch{$('url').select();$('copyInfo').textContent='Скопируйте выделенную ссылку вручную.'}
 };
 $('printQ').onclick=()=>{$('print').innerHTML=sheet(teacherSet,false);window.print()};
-function recordKeys(){
- for(const r of state.rows[teacherSet])if(!r.ok){r.seen=r.help=true}
+function recordKeys(variant){
+ for(const r of state.rows[variant])if(!r.ok){r.seen=r.help=true}
  save();
 }
-$('keys').addEventListener('toggle',()=>{if($('keys').open)recordKeys()});
-$('printA').onclick=()=>{recordKeys();$('print').innerHTML=sheet(teacherSet,true);window.print()};
+$('keys').addEventListener('toggle',()=>{
+ if($('keys').open){const variant=teacherSet;edit(()=>recordKeys(variant));}
+});
+$('printA').onclick=()=>{
+ const variant=teacherSet;
+ edit(()=>{recordKeys(variant);$('print').innerHTML=sheet(variant,true);window.print();});
+};
 window.addEventListener('afterprint',()=>{$('print').innerHTML=sheet(teacherSet,false)});
 window.addEventListener('beforeprint',()=>{if(!$('student').hidden)$('print').innerHTML=sheet(v,false)});
 $('clear').onclick=()=>{$('confirm').hidden=false;stepFocus('no')};
 $('no').onclick=()=>{$('confirm').hidden=true;stepFocus('clear')};
-$('yes').onclick=()=>{
- try{localStorage.removeItem(KEY)}catch{saveOK=false}
- $('confirm').hidden=true;state=fresh();returnTo=null;v=0;i=0;teacherSet=0;info();go();
-};
+$('yes').onclick=()=>edit(()=>{
+ const reset=state.reset+1;
+ $('confirm').hidden=true;state=fresh();state.reset=reset;
+ returnTo=null;v=0;i=0;teacherSet=0;savePosition();save();go();
+},true);
 function go(){
+ const position=history.state?.[POSITION_ENTRY];
+ if(Array.isArray(position)&&position.every(Number.isInteger)&&bank[position[0]]?.[position[1]]){
+   [v,i]=position;
+ }
  returnTo=location.hash?null:savedPair();
  if(returnTo){v=returnTo.to;i=returnTo.index;}
  if(location.hash==='#teacher'){teacher(Math.min(v,2));return}
@@ -490,10 +573,10 @@ function go(){
    const variant=codes.indexOf(match[1]);
    if(v!==variant){v=variant;i=Math.max(0,state.rows[v].findIndex(x=>!x.ok&&!x.reveal));}
  }
- render();
+ savePosition();render();
 }
-addEventListener('hashchange',()=>{go();window.scrollTo(0,0)});
-go();info();
+addEventListener('hashchange',()=>edit(()=>{go();window.scrollTo(0,0)},true));
+edit(()=>{go();info()},true);
 })();
 </script>
 </body>

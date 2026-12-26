@@ -20,10 +20,11 @@ const checkFit=async(page,where)=>{
  const delta=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
  assert(delta<=1,where+' overflow '+delta);
 };
-const submit=async(page,field,str)=>{await page.fill(field,str);await page.press(field,'Enter')};
+const settled=page=>page.evaluate(()=>navigator.locks?.request('mathExam.fractionsToEquations.v1',()=>{}));
+const submit=async(page,field,str)=>{await page.fill(field,str);await page.press(field,'Enter');await settled(page)};
 const txt=(p,s)=>p.locator(s).innerText();
-const choose=(p,n)=>p.locator('#path button').nth(n-1).click();
-const click=(p,s)=>p.getByRole('button',{name:s,exact:true}).click();
+const choose=async(p,n)=>{await p.locator('#path button').nth(n-1).click();await settled(p)};
+const click=async(p,s)=>{await p.getByRole('button',{name:s,exact:true}).click();await settled(p)};
 async function exercise(page,href){
  await page.goto(href);
  await checkFit(page,'start');
@@ -40,7 +41,7 @@ async function exercise(page,href){
  await click(page,'Разобрать по шагам');
  await submit(page,'#part','24');assert.match(await txt(page,'#reply'),/наименьший/);
  await submit(page,'#part','12');
- await page.fill('#part','9');
+ await page.fill('#part','9');await settled(page);
  await page.reload();
  assert.equal(await page.inputValue('#answer'),'7/');
  assert.equal(await page.inputValue('#part'),'9');
@@ -54,7 +55,7 @@ async function exercise(page,href){
  assert.match(await txt(page,'#summary'),/Без подсказки решено 0/);
  await click(page,'Похожая задача без помощи');assert.match(await txt(page,'#question'),/ВАРИАНТ Б/i);
  const back=page.getByRole('button',{name:'← Назад к заданию 2 · А',exact:true});
- await page.fill('#answer','11/');
+ await page.fill('#answer','11/');await settled(page);
  await page.reload();
  assert.match(await txt(page,'#question'),/ВАРИАНТ Б · 2 ИЗ 5/i);
  assert.equal(await page.inputValue('#answer'),'11/');
@@ -66,7 +67,7 @@ async function exercise(page,href){
    assert.equal(await shared.getByRole('button',{name:'← Назад к заданию 2 · А',exact:true}).count(),0);
  }finally{await shared.close()}
  await submit(page,'#answer','11/24');assert.match(await txt(page,'#feedback'),/С первой попытки/);
- await back.press('Enter');
+ await back.press('Enter');await settled(page);
  assert.match(await txt(page,'#question'),/ВАРИАНТ А · 2 ИЗ 5/i);
  assert.match(await txt(page,'#feedback'),/С опорой/);
  await page.reload();assert.equal(await back.count(),0);
@@ -91,14 +92,14 @@ async function exercise(page,href){
  await checkFit(page,'teacher');
  await page.evaluate(()=>{window.print=()=>{}});
  if(process.env.MX_INSPECT)await page.pdf({path:process.env.MX_INSPECT+'-list.pdf',format:'A4'});
- await page.click('#printA');assert.match(await page.textContent('#print'),/Ключи и проверка/);
+ await page.click('#printA');await settled(page);assert.match(await page.textContent('#print'),/Ключи и проверка/);
  if(process.env.MX_INSPECT)await page.pdf({path:process.env.MX_INSPECT+'-key.pdf',format:'A4'});
  await page.click('#printQ');assert.doesNotMatch(await page.textContent('#print'),/Ключи|подстановкой:/);
  await page.click('#open');await page.waitForSelector('#student:visible');
  assert.match(await txt(page,'#question'),/ВАРИАНТ В/i);
  await submit(page,'#answer','15');
  assert.match(await txt(page,'#feedback'),/С опорой/);
- await page.click('#clear');await page.click('#yes');
+ await page.click('#clear');await page.click('#yes');await settled(page);
 }
 async function variants(page,href){
  for(const [j,variant] of answers.entries()){
@@ -148,6 +149,85 @@ async function entrances(page,origin){
  await page.goto(origin+'/');await submit(page,'#mx-school-query','ОГЭ 6 дроби');
  await page.locator('#mx-school-answer a[href$="/oge-task6-fractions.html"]').click();await page.waitForURL(task);
 }
+async function tabs(context,href){
+ const a=await context.newPage(),b=await context.newPage();
+ await a.goto(href+'#set-A');
+ await b.goto(href+'#set-B');
+ await submit(a,'#answer','8');
+ await choose(a,2);
+ await click(a,'Разобрать по шагам');
+ await submit(a,'#part','12');
+ await a.fill('#part','9');
+ await a.fill('#answer','7/');
+ await submit(b,'#answer','9');
+ assert.match(await txt(b,'#feedback'),/С первой попытки/);
+ await a.reload();
+ assert.match(await txt(a,'#question'),/ВАРИАНТ А · 2 ИЗ 5/i);
+ assert.match(await txt(a,'#summary'),/Без подсказки решено 1 из 5/);
+ assert.equal(await a.inputValue('#answer'),'7/');
+ assert.equal(await a.inputValue('#part'),'9');
+ assert.match(await txt(a,'#guideBody'),/Первая дробь/);
+ for(const value of ['9','2','7'])await submit(a,'#part',value);
+ await click(a,'Записать ответ');
+ await submit(a,'#answer','7/12');
+ assert.match(await txt(a,'#feedback'),/С опорой/);
+ await b.reload();
+ assert.match(await txt(b,'#question'),/ВАРИАНТ Б/i);
+ assert.match(await txt(b,'#summary'),/Без подсказки решено 1 из 5/);
+
+ await a.goto(href+'#set-C');
+ await b.goto(href+'#set-C');
+ await submit(a,'#answer','5');
+ await submit(b,'#answer','15');
+ assert.match(await txt(b,'#feedback'),/После исправления/);
+ await a.fill('#answer','999');await settled(a);
+ assert.match(await txt(a,'#feedback'),/После исправления/);
+ assert.equal(await a.inputValue('#answer'),'15');
+
+ await choose(a,4);await choose(b,4);
+ await click(b,'Показать решение');
+ await submit(a,'#answer','8/15');
+ assert.match(await txt(a,'#feedback'),/Разбор открыт/);
+ assert.match(await txt(a,'#summary'),/Без подсказки решено 1 из 5/);
+
+ await a.click('#clear');await a.click('#yes');await settled(a);
+ await choose(b,2);
+ await submit(b,'#answer','9/20');
+ await a.goto(href+'#set-A');
+ assert.match(await txt(a,'#summary'),/Без подсказки решено 0 из 5/);
+ await b.reload();
+ assert.match(await txt(b,'#summary'),/Без подсказки решено 1 из 5/);
+
+ await choose(a,1);
+ await a.fill('#answer','8');await settled(a);
+ await b.click('#clear');await b.click('#yes');await settled(b);
+ await b.goto(href+'#set-B');await choose(b,2);
+ await submit(b,'#answer','11/24');
+ await a.evaluate(()=>{
+   const form=document.getElementById('answerForm');
+   form.requestSubmit();form.requestSubmit();
+ });
+ await settled(a);
+ assert.equal(await a.inputValue('#answer'),'');
+ assert.match(await txt(a,'#summary'),/Без подсказки решено 0 из 5/);
+ await b.click('#clear');await b.click('#yes');await settled(b);
+
+ await a.goto(href);await a.goto(href+'#set-A');
+ await b.goto(href);await b.goto(href+'#set-B');
+ if(await a.evaluate(()=>typeof navigator.locks?.request==='function')){
+   await choose(a,1);await choose(b,1);
+   // Schedule both native form submissions at the same wall time in two pages.
+   const runAt=Date.now()+200;
+   await Promise.all([[a,'8'],[b,'9']].map(([page,value])=>page.evaluate(({runAt,value})=>{
+     document.getElementById('answer').value=value;
+     setTimeout(()=>document.getElementById('answerForm').requestSubmit(),Math.max(0,runAt-Date.now()));
+   },{runAt,value})));
+   for(const page of [a,b])await page.getByText('Верно. С первой попытки.',{exact:false}).first().waitFor();
+   await a.reload();await b.reload();
+   for(const page of [a,b])assert.match(await txt(page,'#summary'),/Без подсказки решено 1 из 5/);
+ }
+ await a.close();await b.close();
+}
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;
@@ -162,7 +242,12 @@ async function entrances(page,origin){
     await exercise(page,origin+file);await variants(page,origin+file);
     await entrances(page,origin);
     assert.deepEqual(errors,[]);
-    await context.close();console.log(width+'px OK');
+    await context.close();
+    const shared=await browser.newContext({viewport:{width,height:820}});
+    await shared.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+    await tabs(shared,origin+file);
+    await shared.close();
+    console.log(width+'px OK');
   }
   const repeat=await browser.newContext();
   const day=await repeat.newPage();
@@ -194,6 +279,11 @@ async function entrances(page,origin){
     await exercise(tab,pathToFileURL(saved).href);
   }finally{fs.rmSync(tmp,{recursive:true,force:true});await online.close()}
   await offline.close();
+  const noLocks=await browser.newContext({viewport:{width:360,height:720}});
+  await noLocks.addInitScript(()=>Object.defineProperty(navigator,'locks',{value:undefined}));
+  await noLocks.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+  await tabs(noLocks,origin+file);
+  await noLocks.close();
   const blocked=await browser.newContext();await blocked.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('disabled')}}));
   const no=await blocked.newPage();await no.goto(origin+file);
   await submit(no,'#answer','8');assert.match(await txt(no,'#feedback'),/С первой попытки/);assert.match(await txt(no,'#storage'),/открытой вкладке/);
