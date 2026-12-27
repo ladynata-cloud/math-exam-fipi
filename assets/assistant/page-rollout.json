@@ -2776,10 +2776,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/fraction-common-denominator.html": {
-      "beforeSha256": "cc9851e618e3dba36b9f9c3969029ec1e27a584c76223d485645fa642e183ac2",
-      "afterSha256": "11d94117dadd39aef82890d6bb7cfcec63a6a293d35cebb54758ddae08a62745",
+      "beforeSha256": "b9d2354cfc0aaf27511af9a051dcd09a597074b3ccdca7118e4837c488d5486d",
+      "afterSha256": "023c9975c265b6d00491fb9a658a0492a4b0020c0e05b2ef42d4f06f7590135f",
       "placement": "before-head-close",
-      "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
+      "sourceSha": "9001d7f9433c98daa1b00952cc3cdf396977cd90"
     },
     "trainers/oge-basics/fraction-meaning.html": {
       "beforeSha256": "8039ca6904e9caf5b416c96c803bc17a5a249d7d1000c1e89524eced0df4263d",
@@ -3195,9 +3195,10 @@
       "sourceSha": "3066b1052e8bd742f984a20119d358f62c08a584"
     },
     "trainers/oge-task15-triangles.html": {
-      "beforeSha256": "c2c9bb9adfea61847635f30f19a311fff2247dcad83f85581c2bf3ed2fd09e13",
-      "afterSha256": "489e1e06c9f63ad8c8af42e6a790b0377c282605629e0693110a3cdaec4df9e7",
-      "placement": "before-head-close"
+      "beforeSha256": "4bb23ca3df4b44d48d611f92ec1fc9fae6715d4c9b3393e067ac083fe6f1ff9f",
+      "afterSha256": "4636db1252f4c5b7cdd9e17ca4504e2841002c007e344d338cc684517827e8a4",
+      "placement": "before-head-close",
+      "sourceSha": "9001d7f9433c98daa1b00952cc3cdf396977cd90"
     },
     "trainers/oge-task16-circle.html": {
       "beforeSha256": "9e713f4d19fad4e0032b503ad766706dd5b919bb6644d31d6f9bdd38fe86e269",
@@ -3235,10 +3236,10 @@
       "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-task23-geometry-calculations.html": {
-      "beforeSha256": "d6427b429914dc059c5da34d0f4cc7f3c1ec08badbadbb2d946bd5436d9a5652",
-      "afterSha256": "d3a308d46699d9308290730ea423960c2372732bdf08569b40d2451326a24db3",
+      "beforeSha256": "94d7203fc8b3587759fa6f31e9d7ed1cdd26f905fcbf34b3d23e8f0dd533e6cf",
+      "afterSha256": "8b213941d04b310935c641e950e7553fe525c2c35c83d0eb892bf769a69f6236",
       "placement": "before-head-close",
-      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      "sourceSha": "9001d7f9433c98daa1b00952cc3cdf396977cd90"
     },
     "trainers/oge-task24-proofs.html": {
       "beforeSha256": "21e3716c5911675de85ce3db21e4ca92826fcf9f92009e3cc2aa543d74c59403",
@@ -3270,10 +3271,10 @@
       "sourceSha": "3066b1052e8bd742f984a20119d358f62c08a584"
     },
     "trainers/oge-task9-equations.html": {
-      "beforeSha256": "121c6c986287faf41c64803f25f48b9b9bd32eb1c7188f1c4ec8668056a32963",
-      "afterSha256": "00ca209924a4df56cd99c1021bf3ec1d49790833b681faa4a45ce3cd4b1e92b5",
+      "beforeSha256": "80cf5dc6b1cba85e1f7ae4766a25f73c64f6ed7084385fc6e43d8da08b374dce",
+      "afterSha256": "6c060ad81a3dc87e67b5005dff6002e31f3decf7a15fd66f2f808a2ca16ecc6e",
       "placement": "before-head-close",
-      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      "sourceSha": "9001d7f9433c98daa1b00952cc3cdf396977cd90"
     },
     "trainers/oge13-inequalities-series.html": {
       "beforeSha256": "fc3dc9bdc70ceff201fdd546b4cb867285c2dba56ce933f92a57ca004244c85e",
@@ -10785,6 +10786,69 @@
       },
       "reason": "Keep the final question visible when a wrong card immediately precedes a completed proof.",
       "bindingScope": "Only the printed SAS trainer, with its exact original navigator pair."
+    },
+    {
+      "previousSourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "sourceBaseSha": "9001d7f9433c98daa1b00952cc3cdf396977cd90",
+      "task": "docs/tasks/OGE_BOOK_SCHOOL_75.md",
+      "changedPaths": [
+        "trainers/oge-task9-equations.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "121c6c986287faf41c64803f25f48b9b9bd32eb1c7188f1c4ec8668056a32963",
+        "afterSha256": "00ca209924a4df56cd99c1021bf3ec1d49790833b681faa4a45ce3cd4b1e92b5",
+        "placement": "before-head-close",
+        "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      },
+      "reason": "Проверенный публичный урок поверх принятой версии. Навигатор сохраняет тот же код подключения.",
+      "bindingScope": "The two byte sets of this single public page are pinned to the lesson commit."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "9001d7f9433c98daa1b00952cc3cdf396977cd90",
+      "task": "docs/tasks/OGE_BOOK_SCHOOL_75.md",
+      "changedPaths": [
+        "trainers/oge-task15-triangles.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c2c9bb9adfea61847635f30f19a311fff2247dcad83f85581c2bf3ed2fd09e13",
+        "afterSha256": "489e1e06c9f63ad8c8af42e6a790b0377c282605629e0693110a3cdaec4df9e7",
+        "placement": "before-head-close"
+      },
+      "reason": "Проверенный публичный урок поверх принятой версии. Навигатор сохраняет тот же код подключения.",
+      "bindingScope": "The two byte sets of this single public page are pinned to the lesson commit."
+    },
+    {
+      "previousSourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "sourceBaseSha": "9001d7f9433c98daa1b00952cc3cdf396977cd90",
+      "task": "docs/tasks/OGE_BOOK_SCHOOL_75.md",
+      "changedPaths": [
+        "trainers/oge-task23-geometry-calculations.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "d6427b429914dc059c5da34d0f4cc7f3c1ec08badbadbb2d946bd5436d9a5652",
+        "afterSha256": "d3a308d46699d9308290730ea423960c2372732bdf08569b40d2451326a24db3",
+        "placement": "before-head-close",
+        "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      },
+      "reason": "Проверенный публичный урок поверх принятой версии. Навигатор сохраняет тот же код подключения.",
+      "bindingScope": "The two byte sets of this single public page are pinned to the lesson commit."
+    },
+    {
+      "previousSourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b",
+      "sourceBaseSha": "9001d7f9433c98daa1b00952cc3cdf396977cd90",
+      "task": "docs/tasks/OGE_BOOK_SCHOOL_75.md",
+      "changedPaths": [
+        "trainers/oge-basics/fraction-common-denominator.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "cc9851e618e3dba36b9f9c3969029ec1e27a584c76223d485645fa642e183ac2",
+        "afterSha256": "11d94117dadd39aef82890d6bb7cfcec63a6a293d35cebb54758ddae08a62745",
+        "placement": "before-head-close",
+        "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
+      },
+      "reason": "Проверенный публичный урок поверх принятой версии. Навигатор сохраняет тот же код подключения.",
+      "bindingScope": "The two byte sets of this single public page are pinned to the lesson commit."
     }
   ],
   "coverageUpdates": [
