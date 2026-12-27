@@ -133,6 +133,8 @@ function installDrafts(){
   if(!VD||state.mode==='teacher'||!field.matches('#master-table .calc-cell,.substep[data-pd-main] input')||field.hasAttribute('data-teacher-filled'))return;
   const values=drafts.get(VD.v.code)||{};
   const k=field.dataset.sub||field.dataset.tire+':'+field.dataset.cell;
+  if(field.dataset.sub&&field.closest('.substep.done')){delete values[k];return;}
+  if(!field.dataset.sub&&prog.solvedSteps[1]){delete values[k];return;}
   values[k]={value:/^[0-9.,+\s-]{0,48}$/.test(field.value)?field.value:'',done:field.classList.contains('correct')};
   drafts.set(VD.v.code,values);
  }
@@ -172,7 +174,7 @@ function installDrafts(){
   const teacher=state.mode==='teacher';nativeMode();
   for(const field of qa('.step-section .substep-input,.step-section .substep-check-btn,.step-section .quiz-opt')){
    if(teacher&&!field.disabled){field.disabled=true;field.dataset.tvlTeacher='1';}
-   if(!teacher&&field.dataset.tvlTeacher){field.disabled=false;delete field.dataset.tvlTeacher;}
+   if(!teacher&&field.dataset.tvlTeacher){if(!field.closest('.substep.done'))field.disabled=false;delete field.dataset.tvlTeacher;}
   }
   if(!teacher){
    const values=drafts.get(VD.v.code)||{};
@@ -184,7 +186,14 @@ function installDrafts(){
   }
   if(reset)reset.disabled=teacher;result();
  };
- global.markStepDone=function(idx){nativeMark(idx);result();};
+ global.markStepDone=function(idx){
+  nativeMark(idx);
+  const values=drafts.get(VD.v.code);
+  if(values)for(const k of Object.keys(values)){
+   if((idx===1&&k.includes(':'))||CHECKS[k]?.stepIdx===idx)delete values[k];
+  }
+  result();
+ };
 
 }
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',installDrafts);else installDrafts();

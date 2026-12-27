@@ -1342,6 +1342,7 @@ function practiceRows(id){
   };
   // Formatting problems do not spend a first attempt. The checker still owns all
   // mathematical decisions, including multiple valid digit strings.
+  const zeroDenominator=value=>/\/\s*[+−-]?0(?:[,.]0*)?$/.test(value.trim());
   function formatIssue(item,value){
    if(!desk||root.PathPracticeView.answerChoices(item))return '';
    const entered=value.trim();
@@ -1349,7 +1350,7 @@ function practiceRows(id){
    if(['solutions','multi'].includes(item.answerKind))return /^\d+$/.test(entered)?'':'Введи только цифры подряд, без пробелов.';
    if(item.rule||item.exactValue||item.answerKind||!Number.isFinite(item.a??item.answer))return '';
    if(D.parse(entered)!==null)return '';
-   return /\/\s*[+−-]?0(?:[,.]0*)?$/.test(entered)?'Знаменатель дроби не может равняться нулю.':'Не удалось прочитать число. Введи, например, 0,75 или 3/4 без единиц измерения.';
+   return zeroDenominator(entered)?'Знаменатель дроби не может равняться нулю.':'Не удалось прочитать число. Введи, например, 0,75 или 3/4 без единиц измерения.';
   }
   function finalAdvice(value){
    if(!desk||t.id==='round')return learningFeedback(t,value);
@@ -1370,7 +1371,14 @@ function practiceRows(id){
    if(!value.trim())return feedback('Сначала запиши ответ на вопрос задачи.',true);
    if(l.done)return feedback('Этот вариант уже проверен. Нажми «Ещё задача этого типа».');
    const issue=formatIssue(t,value);
-   if(issue)return feedback(issue+' Попытка не потрачена.',true);
+   if(issue){
+    feedback(issue+' Попытка не потрачена.',true);
+    if(zeroDenominator(value)){
+     root.EgeRemediation.show({id:meta.id,meta,task:t,value:value.replace(/−/g,'-'),expected:t.answer,openSteps});
+     $('#ege-remediation a')?.addEventListener('click',markHelp,{once:true});
+    }
+    return;
+   }
    const ok=D.correct(t,value),independent=!l.attempted&&!l.help&&!seen(t);
    l.attempted=true;expose(t);
    if(ok){
@@ -1521,8 +1529,7 @@ function practiceRows(id){
     }
     markHelp();
     const issue=formatIssue(step,value);
-    if(issue){$('#stepFeedback').textContent=issue;return;}
-    if(D.correct(step,value)){
+    if(!issue&&D.correct(step,value)){
      root.EgeRemediation.clear?.();
      u.stepAnswers[l.step]=value;
      l.step++;
@@ -1543,10 +1550,10 @@ function practiceRows(id){
      const fallback=desk
       ? retryMessage(t,value,l.step)||'Проверь этот шаг. '+hintText()
       : 'Проверь этот шаг. '+(route||planeTasks.has(t.id) ? hintText() : step.why);
-     u.stepFeedback=root.PathPracticeView.wrongFeedback(step,value,planeFeedback(t,value,l.step)||fallback);
+     u.stepFeedback=issue||root.PathPracticeView.wrongFeedback(step,value,planeFeedback(t,value,l.step)||fallback);
      $('#stepFeedback').innerHTML=M(u.stepFeedback);
      $('#stepFeedback').className='feedback bad';
-     root.EgeRemediation.show({id:meta.id,meta,task:t,stepIndex:l.step,value,expected:step.a,feedback:$('#stepFeedback')});
+     root.EgeRemediation.show({id:meta.id,meta,task:t,stepIndex:l.step,value:value.replace(/−/g,'-'),expected:step.a,feedback:$('#stepFeedback')});
      if(desk){
       const reminder=$('#stepFeedback + #ege-remediation');
       const repeated=reminder?.querySelector('p');

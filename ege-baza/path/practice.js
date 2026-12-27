@@ -38,7 +38,10 @@ add('transport',1,'Места для всех пассажиров','При по
 
 // Personal transfer variants only. The first book example and archived exam seeds
 // still use the historical generator. A permutation alone is not a new exercise.
-D.unitsMatchPractice=function(seed){
+// Use the same permutation as the public key for this family. Changing
+// the real-world examples must not change the meaning of a seed.
+const unitOrder=(seed,original=false)=>matchingOrder(seed,0x27d4eb2d,original);
+D.unitsMatchPractice=function(seed,version=2){
  const sets=[
   [
    ['Высота баскетбольного кольца над полом','305 см','Мысленно поставь под кольцо взрослого человека. Кольцо заметно выше него.','305 см — чуть больше трёх метров.'],
@@ -59,7 +62,9 @@ D.unitsMatchPractice=function(seed){
    ['Ширина листа бумаги А4','21 см','Представь лист на школьной парте.','Короткая сторона листа А4 имеет длину 210 мм.']
   ]
  ];
- const rows=sets[seed%sets.length],order=matchingOrder(seed,0x57d6aa23,false);
+ const k=Math.abs(Math.trunc(seed)), rows=sets[k%sets.length];
+ // Keep already opened drafts on their original order until the next task.
+ const order=version===1?matchingOrder(k,0x57d6aa23,false):unitOrder(k);
  const labels=rows.map(r=>r[0]),choices=order.map(i=>rows[i][1]);
  const answer=rows.map((_,i)=>order.indexOf(i)+1).join('');
  const task=make('Установи соответствие. Запиши четыре цифры в порядке А, Б, В, Г.',answer,
@@ -68,7 +73,8 @@ D.unitsMatchPractice=function(seed){
  for(const step of task.steps)step.strict=true;
  return task;
 };
-add('units-match',2,'Соотнести величину и единицу','Сначала оцени порядок величины, затем сравни единицы. Миллиметры и метры отличаются в тысячу раз.','units',5,(k,original=false)=>{let labels=['Толщина листа бумаги','Высота письменного стола','Длина железнодорожного вагона','Глубина океанской впадины'],values=['0,1 мм','75 см','24 м','11 км'],order=matchingOrder(k,0x27d4eb2d,original),choices=order.map(i=>values[i]),answer=values.map(v=>choices.indexOf(v)+1).join('');return make('Установи соответствие. Запиши четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Это малая доля миллиметра.','Высота стола меньше метра.','В вагоне помещается много рядов мест.','Здесь расстояние измеряется километрами.']).steps,'units-match',{order},{answerKind:'match',labels,choices});});
+D.unitsMatchPractice.version=2;
+add('units-match',2,'Соотнести величину и единицу','Сначала оцени порядок величины, затем сравни единицы. Миллиметры и метры отличаются в тысячу раз.','units',5,(k,original=false)=>{let labels=['Толщина листа бумаги','Высота письменного стола','Длина железнодорожного вагона','Глубина океанской впадины'],values=['0,1 мм','75 см','24 м','11 км'],order=unitOrder(k,original),choices=order.map(i=>values[i]),answer=values.map(v=>choices.indexOf(v)+1).join('');return make('Установи соответствие. Запиши четыре цифры в порядке А, Б, В, Г.',answer,seq('',labels,choices,answer,['Это малая доля миллиметра.','Высота стола меньше метра.','В вагоне помещается много рядов мест.','Здесь расстояние измеряется километрами.']).steps,'units-match',{order},{answerKind:'match',labels,choices});});
 add('time',2,'Часы, минуты и секунды','В одном часе 60 минут, а не 100. Десятичная часть часа — доля от 60 минут.','units',5,k=>{let h=1+k%4,m=5*(1+k%11);return make(`Фильм длится ${h} ч ${m} мин. Сколько всего минут длится фильм?`,60*h+m,steps(['Переведи часы в минуты.',60*h,'Каждый час содержит 60 минут.'],['Прибавь оставшиеся минуты.',60*h+m,'Складываем величины в одинаковых единицах.']),'time',{h,m});});
 add('area-units',2,'Перевод единиц площади','В 1 м² помещается 100·100 квадратных сантиметров. Для площади коэффициент длины нужно возвести в квадрат.','units',5,k=>{let a=2+k%19;return make(`Площадь листа равна ${F(a/10)} м². Сколько это квадратных сантиметров?`,a*1000,steps(['Сколько сантиметров в метре?',100,'Это перевод длины.'],['Сколько см² в 1 м²?',10000,'100 рядов по 100 квадратов.'],['Площадь листа в см²?',a*1000,'Умножь число квадратных метров на 10 000.']),'area-units',{a});});
 
@@ -258,8 +264,7 @@ add('mixture-water',20,'Добавить воду до нужной концен
 add('average-speed',20,'Средняя скорость: не среднее чисел','Всегда дели весь путь на всё время. При равных расстояниях времена могут отличаться.','proportion',16,k=>{let slow=[30,45,60,75][k%4],fast=slow*2,d=slow*(1+k%5);return make(`Первые ${d} км автомобиль ехал ${slow} км/ч, следующие ${d} км — ${fast} км/ч. Найди среднюю скорость на всём пути.`,4*slow/3,steps(['Время первого участка, ч?',d/slow,'Путь делим на скорость.'],['Время второго участка, ч?',d/fast,'На второй участок ушло меньше времени.'],['Средняя скорость?',fraction(4*slow,3),'Два расстояния делим на сумму двух времён.']),'average-speed',{slow,fast,d},{model:{kind:'journey',dist:[d,d,0],speed:[slow,fast,1]}});});
 
 add('sets',21,'Два множества и пересечение','При сложении двух количеств общие элементы посчитаны дважды. Их нужно вычесть один раз.','logic',16,k=>{let both=3+k%8,onlyA=7+k%5,onlyB=5+k%6,A=onlyA+both,B=onlyB+both,total=onlyA+onlyB+both;return make(`Все ${total} ученика посещают хотя бы один из двух кружков. Математику посещают ${A}, робототехнику — ${B}. Сколько учеников посещают оба кружка?`,both,steps(['Сумма численностей кружков?',A+B,'Здесь общие участники попали в сумму два раза.'],['Сколько лишних подсчётов?',both,'Вычти число различных учеников.']),'sets',{A,B,total});});
-add('integer-budget',21,'Баллы за верные и неверные ответы','Сравни результат с ситуацией, когда всё решено верно. Каждая ошибка уменьшает результат на сумму награды и штрафа.','logic',16,k=>{let n=10+k%13,errors=1+k%6,reward=5,penalty=2,score=reward*n-(reward+penalty)*errors;const progressKey=`Ученик ответил на все ${n} вопросов. За верный ответ дают ${reward} баллов, за неверный снимают ${penalty}. Получено ${score} баллов. Сколько ответов были верными?`;
-return make(`В тесте ${D.counted(n,'вопрос','вопроса','вопросов')}. Ученик ответил на все вопросы. За верный ответ дают ${reward} баллов, за неверный снимают ${penalty}. Итог — ${D.counted(score,'балл','балла','баллов')}. Сколько верных ответов дал ученик?`,n-errors,steps(['Баллов, если бы всё было верно?',reward*n,'По '+reward+' баллов за каждый вопрос.'],['На сколько баллов одна ошибка уменьшает результат относительно верного ответа?',reward+penalty,'Не получены '+reward+' баллов и дополнительно сняты '+penalty+'.'],['Неверных ответов?',errors,'Недостающие баллы раздели на потери от одной ошибки.'],['Верных ответов?',n-errors,'Из общего количества вычти ошибки.']),'integer-budget',{n,reward,penalty,score},{progressKey});});
+add('integer-budget',21,'Баллы за верные и неверные ответы','Сравни результат с ситуацией, когда всё решено верно. Каждая ошибка уменьшает результат на сумму награды и штрафа.','logic',16,k=>{let n=10+k%13,errors=1+k%6,reward=5,penalty=2,score=reward*n-(reward+penalty)*errors;return make(`Ученик ответил на все ${n} вопросов. За верный ответ дают ${reward} баллов, за неверный снимают ${penalty}. Получено ${score} баллов. Сколько ответов были верными?`,n-errors,steps(['Баллов, если бы всё было верно?',reward*n,'По '+reward+' баллов за каждый вопрос.'],['На сколько баллов одна ошибка уменьшает результат относительно верного ответа?',reward+penalty,'Не получены '+reward+' баллов и дополнительно сняты '+penalty+'.'],['Неверных ответов?',errors,'Недостающие баллы раздели на потери от одной ошибки.'],['Верных ответов?',n-errors,'Из общего количества вычти ошибки.']),'integer-budget',{n,reward,penalty,score});});
 add('whole-count',21,'Оценка числа участников',
   'По сумме баллов найди нижнюю и верхнюю границы числа участников. Затем покажи, как набрать эту сумму.',
   'logic',16,k=>{

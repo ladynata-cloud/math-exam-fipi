@@ -2,6 +2,16 @@
 const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Format authored mathematical text only; never alter answers or saved work.
 function math(text) {
+ // This exact historical wording doubles as the identity of a saved score
+ // problem. Apply declension only here, wherever its condition is displayed.
+ if(typeof text==='string'&&text.startsWith('Ученик ответил на все ')){
+  const m=text.match(/^Ученик ответил на все (\d+) вопросов\. За верный ответ дают (\d+) баллов, за неверный снимают (\d+)\. Получено (\d+) баллов\. Сколько ответов были верными\?$/);
+  if(m){
+   const [,n,reward,penalty,total]=m;
+   const points=value=>PathData.counted(+value,'балл','балла','баллов');
+   text=`В тесте ${PathData.counted(+n,'вопрос','вопроса','вопросов')}. Ученик ответил на все вопросы. За верный ответ дают ${points(reward)}, за неверный снимают ${points(penalty)}. Итог — ${points(total)}. Сколько ответов были верными?`;
+  }
+ }
  // An entire parenthesized numerator or x is a single part of the fraction.
  const algebra=String(text).length<500&&String(text).match(/(?<![\p{L}\p{N}_/])(\((?:[−+–. ·,0-9xy-]|\([−0-9/]+\))+\)|x|\d+)\/(\d+|x|\([−0-9]+\))(?![\p{L}\p{N}_/])/u);
  if(algebra&&/[x()]/.test(algebra[0])){
