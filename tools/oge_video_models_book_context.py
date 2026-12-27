@@ -11,6 +11,7 @@ HEIGHT_LESSON = json.loads((ROOT / 'tools/fixtures/oge22-height-lesson.json').re
 GRAPH_INTERSECTIONS = json.loads((ROOT / 'tools/fixtures/oge22-intersections-display.json').read_text())
 QUADRILATERAL_ANGLES = json.loads((ROOT / 'tools/fixtures/oge17-right-angles-display.json').read_text())
 PROOF_ANGLES = json.loads((ROOT / 'tools/fixtures/oge24-proof-angles-display.json').read_text())
+LITRES = json.loads((ROOT / 'tools/fixtures/oge-litres-native-edits.json').read_text(encoding='utf-8'))
 INDEPENDENT = json.loads((ROOT / 'tools/fixtures/oge-independent-lessons.json').read_text())
 EXAM_RECOVERY = json.loads((ROOT / 'tools/fixtures/oge25-exam-recovery.json').read_text())
 LABEL = 'Разобраться на модели'
@@ -79,7 +80,37 @@ def restore_display_fragments(file, raw, rule):
     return raw
 
 
+def restore_litres_edits(file, raw):
+    """Invert one reviewed full UTF-8 page, never a partial or stale delta."""
+    rule = LITRES.get(file)
+    if not isinstance(rule, dict) or sha(raw) != rule.get('afterSha256'):
+        return raw
+    changes = rule.get('changes')
+    if not isinstance(changes, list) or not changes:
+        return raw
+    # Offsets refer to the complete served page, including the download panel.
+    # Work backwards so replacements cannot invalidate any earlier offset.
+    result, limit = raw, len(raw)
+    for change in reversed(changes):
+        if not isinstance(change, dict) or set(change) != {'offset', 'before', 'after'}:
+            return raw
+        start = change['offset']
+        if type(start) is not int or start < 0 or not all(
+                isinstance(change[key], str) for key in ('before', 'after')):
+            return raw
+        after = change['after'].encode('utf-8')
+        end = start + len(after)
+        if end > limit or raw[start:end] != after:
+            return raw
+        result = result[:start] + change['before'].encode('utf-8') + result[end:]
+        limit = start
+    return result if sha(result) == rule.get('beforeSha256') else raw
+
+
 def without_download_controls(file, raw):
+    # Only the historical comparison uses the inverse. The receipt and
+    # resource checks in both callers keep the actual bytes that were served.
+    raw = restore_independent_lesson(file, restore_litres_edits(file, raw))
     slug = DOWNLOAD_PAGES.get(file)
     if not slug or b'data-trainer-download' not in raw:
         return raw
@@ -119,7 +150,7 @@ def verified_context(record):
         if context['kind'] != 'oge-video-models-closed-v1' or context['closed'] is not True: return None
         if context['label'] != LABEL or context['summaryHtml'] != SUMMARY_HTML: return None
         raw = (ROOT / file).read_bytes()
-        teaching = without_download_controls(file, restore_independent_lesson(file, raw))
+        teaching = without_download_controls(file, raw)
         block = ('<!-- OGE video-model investigations: standalone practice -->\n'
                  '<link rel="stylesheet" href="oge-video-models.css">\n'
                  '<script defer src="oge-video-graphs.js"></script>\n'
