@@ -407,7 +407,7 @@ expect('c7',6,distanceToPlane(origin,[3,0,0],[0,6,0],[0,0,6]));
 expect('c7','transfer',norm(vec([2,-1,4],foot([2,-1,4],[2,-1,2],1))));
 expect('c7','later',foot([4,4,5],[1,2,-2],2));
 expect('c8',5,cosine([4,4,4],cross([4,0,4],[0,4,4])));
-expect('c8','transfer',cosine([3,4,12],[0,0,1]));
+expect('c8','transfer',cosine([8,9,12],[1,0,0]));
 expect('c8','later',degrees(Math.asin(cosine([2,-1,1],[1,3,1]))));
 const adjacent = planeCos([3,3,4],[6,0,0],origin,[6,6,0]);
 expect('c9',5,adjacent);

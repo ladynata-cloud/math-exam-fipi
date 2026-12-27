@@ -119,7 +119,7 @@ function mountSkills(number,lesson){
  });
 }
 function correctedWithoutHelp(record){return record.independent&&record.attempts.find(a=>a.kind==='final')?.correct===false;}
-function status(task,record){if(record.independent)return `<span class="tag ok">${correctedWithoutHelp(record)?'Исправлено без подсказки':'Ответы самостоятельно'}</span>`;if(record.completed)return '<span class="tag help">Ответы с опорой</span>';if(record.attemptCount||record.drafts.proof||record.drafts.openFinal?.trim()||record.drafts.final.some(Boolean)||record.drafts.steps.some(Boolean)||record.solvedSteps.length)return '<span class="tag">Продолжить работу</span>';return '<span class="tag">Можно начать</span>';}
+function status(task,record){if(record.independent)return `<span class="tag ok">${correctedWithoutHelp(record)?'Исправлено без подсказки':'Ответы самостоятельно'}</span>`;if(record.completed)return '<span class="tag help">Ответы с опорой</span>';if(record.constructionStep>0||record.attemptCount||record.drafts.proof||record.drafts.openFinal?.trim()||record.drafts.final.some(Boolean)||record.drafts.steps.some(Boolean)||record.solvedSteps.length)return '<span class="tag">Продолжить работу</span>';return '<span class="tag">Можно начать</span>';}
 function stats(items){const out={total:0,completed:0,independent:0,helped:0,pending:0};items.forEach(l=>l.tasks.forEach(task=>{const r=store.read(task.id);out.total++;if(r.completed)out.completed++;if(r.independent)out.independent++;else if(r.completed)out.helped++;if(r.completed&&task.proof)out.pending++;}));return out;}
 function badges(s){return `<div class="stats"><span class="tag">${s.total} условий</span><span class="tag ok">Самостоятельные ответы: ${s.independent}</span><span class="tag help">С опорой: ${s.helped}</span></div>`;}
 function resume(items=allLessons){let best=null;for(const lesson of items)for(let index=0;index<lesson.tasks.length;index++){const task=lesson.tasks[index],r=store.read(task.id);if(r.updatedAt&&!r.completed&&(!best||r.updatedAt>best.r.updatedAt))best={lesson,task,index,r};}return best;}
@@ -135,7 +135,7 @@ function home(){
  const official=examMap.entries.filter(entry=>entry.part===2),extras=examMap.extras.filter(entry=>entry.legacyPartTwo);
  const topics=lessons.filter(lesson=>entryFor(lesson.exam)?.number);
  const s=stats(topics),last=resume();
- main.innerHTML=`<p class="eyebrow">Профильный ЕГЭ · ФИПИ 2027</p><h1>Вторая часть: от метода до обоснования</h1><p class="lead">Задания экзамена №13–19. В каждой теме можно решить первые три условия с опорой, затем взять новое условие для самостоятельной проверки. Сохраняются ответы, первая попытка и ваше обоснование.</p><p>Здесь ${topics.length} тем и ${s.total} условий по уравнениям, геометрии, неравенствам, параметрам и числам. Отдельный раздел №16 посвящён письменному решению финансовых задач. Ещё 6 тем и 36 условий по оптимизации находятся в дополнительном разделе ниже.</p>${badges(s)}${last?`<a class="button" href="${taskURL(last.task.id,last.r.helped&&!last.r.drafts.openFinal?.trim()?'guided':modeFor(last.index))}">Продолжить: ${esc(last.lesson.title)}</a>`:''}<h2>Подготовка к №13–19</h2><div class="grid">${official.map(courseCard).join('')}</div><h2>Дополнительная подготовка</h2><p>Оптимизация развивает работу с моделью и ограничениями. Это дополнительная тема, а не отдельный официальный номер экзамена.</p><div class="grid">${extras.map(courseCard).join('')}</div><aside class="panel"><h2>Как оценивать результат</h2><p>Запишите ход рассуждений и проверьте его по критериям. Доказательство остаётся на проверку преподавателю.</p><p>После подсказки условие отмечается как работа с опорой. Для новой самостоятельной проверки откройте другое условие.</p><a href="/ege-profil/start/#calm">Первая часть №1–12 и школьные основы →</a></aside>`;
+ main.innerHTML=`<p class="eyebrow">Профильный ЕГЭ · ФИПИ 2027</p><h1>Вторая часть: от метода до обоснования</h1><p class="lead">Задания экзамена №13–19. В каждой теме можно решить первые три условия с опорой, затем взять новое условие для самостоятельной проверки. Сохраняются ответы, первая попытка и ваше обоснование.</p><p>Здесь ${topics.length} тем и ${s.total} условий по уравнениям, геометрии, неравенствам, параметрам и числам. Отдельный раздел №16 посвящён письменному решению финансовых задач. Ещё 6 тем и 36 условий по оптимизации находятся в дополнительном разделе ниже.</p>${badges(s)}${last?`<a class="button" href="${taskURL(last.task.id,(last.r.helped||last.r.constructionStep>0)&&!last.r.drafts.openFinal?.trim()?'guided':modeFor(last.index))}">Продолжить: ${esc(last.lesson.title)}</a>`:''}<h2>Подготовка к №13–19</h2><div class="grid">${official.map(courseCard).join('')}</div><h2>Дополнительная подготовка</h2><p>Оптимизация развивает работу с моделью и ограничениями. Это дополнительная тема, а не отдельный официальный номер экзамена.</p><div class="grid">${extras.map(courseCard).join('')}</div><aside class="panel"><h2>Как оценивать результат</h2><p>Запишите ход рассуждений и проверьте его по критериям. Доказательство остаётся на проверку преподавателю.</p><p>После подсказки условие отмечается как работа с опорой. Для новой самостоятельной проверки откройте другое условие.</p><a href="/ege-profil/start/#calm">Первая часть №1–12 и школьные основы →</a></aside>`;
 }
 function finance(){
  const entry=examMap.get(16),last=resume(financeLessons);
@@ -324,7 +324,9 @@ function stereoSpaceLinks(route){
 function stereoSpaceEntry(){
  return `<p>Поворачивай фигуру, отмечай точки и проверяй каждый шаг. В задачах на выбор метода сравни разные решения.</p>
  <nav class="actions" aria-label="Векторы и координаты в пространстве">
-  <a class="button" href="${spaceCourse}#skills">Карта навыков №14</a>
+  <a class="button" href="${spaceCourse}#route">С нуля до зачёта · 12 этапов</a>
+  <a class="button quiet" href="${spaceCourse}#practice">Новые задачи с доказательством</a>
+  <a class="button quiet" href="${spaceCourse}#skills">Карта навыков №14</a>
   <a class="button quiet" href="${spaceCourse}#vectors">Векторы в пространстве</a>
   <a class="button quiet" href="${spaceCourse}#coordinates">Метод координат</a>
   <a class="button quiet" href="${spaceCourse}#methods">Выбор метода</a>
@@ -429,6 +431,7 @@ function cubeTrial(){
    <div>Выбери в выделенной грани две пересекающиеся прямые, перпендикулярные ${target}.</div>
    <div class="cube-actions">${choices.map(name=>`<button type="button" aria-pressed="false">${name}</button>`).join('')}</div>
    <div class="cube-note" role="status">Оранжевым выделено ребро ${target}.</div>
+   <p><a href="${spaceCourse}#route">Мой маршрут №14 · начать с нуля или продолжить →</a></p>
    <button type="button" class="cube-next" hidden>${next?'Вернуться к первой грани':'Попробовать на другой грани'} →</button></div>`;
   const note=section.querySelector('.cube-note'),more=section.querySelector('.cube-next');
   const marks=next?
@@ -456,7 +459,7 @@ function stereoRouteMap(group){
  if(stereoRoutes.length!==group.length||!stereoRoutes.every(r=>group.some(l=>l.id===r.id)))return '';
  const cards=stereoRoutes.map(route=>{
   const lesson=group.find(l=>l.id===route.id),s=stats([lesson]),next=stereoFresh(lesson);
-  return `<article class="card" data-stereo-route="${route.id}"><p class="eyebrow">${esc(route.phase)}</p><h3>${esc(route.title)}</h3><p><strong>Первый ход:</strong> ${esc(route.first)}</p><p>${stereoSpaceLinks(route)}</p><p class="caption">Если трудно: ${stereoPrep(route)}</p><p class="caption">${s.independent} из ${s.total} условий с самостоятельным ответом · с опорой: ${s.helped}. Письменное доказательство проверяет учитель.</p><div class="actions"><a class="button" href="#lesson/${lesson.id}">Вся тема</a><a class="button quiet" href="${taskURL(lesson.tasks[0].id,'guided')}">Разбор по шагам</a><a class="button quiet" href="${next.href}">${next.label}</a></div></article>`;
+  return `<article class="card" data-stereo-route="${route.id}"><p class="eyebrow">${esc(route.phase)}</p><h3>${esc(route.title)}</h3><p><strong>Первый ход:</strong> ${esc(route.first)}</p><p>${stereoSpaceLinks(route)}</p><p class="caption">Если трудно: ${stereoPrep(route)}</p><p class="caption">Всего условий — ${s.total} · самостоятельных ответов — ${s.independent} из ${lesson.tasks.length-3} · с опорой: ${s.helped}. Письменное доказательство проверяет учитель.</p><div class="actions"><a class="button" href="#lesson/${lesson.id}">Вся тема</a><a class="button quiet" href="${taskURL(lesson.tasks[0].id,'guided')}">Разбор по шагам</a><a class="button quiet" href="${next.href}">${next.label}</a></div></article>`;
  }).join('');
  return `<section class="panel" id="stereo-route-map" aria-labelledby="stereo-route-title"><p class="eyebrow">Учебная карта · задание №14</p><h2 id="stereo-route-title">От чертежа до полного решения</h2>${stereoSpaceEntry()}<div class="grid"><article class="card"><h3>1. Восстановить основу</h3><p><a href="/ege-profil/start/#calm/1">Планиметрия</a> · <a href="/ege-profil/start/#calm/2">Векторы из №2</a> · <a href="/stereo-course/literacy/">Пространственная грамотность</a></p><p><a href="/ege-profil/atanasyan-10-11/#route">Весь маршрут по Атанасяну</a> · <a href="/stereo-course/sections/">Сечения с нуля</a></p></article><article class="card"><h3>2. Выбрать метод</h3><p>Что легче найти на рисунке — проекцию, высоту или координаты точек? Если сомневаешься, попробуй диагностику ниже.</p><p><a href="/ege-profil/atanasyan-10-11/#practice">Дополнительные полные задачи с двумя пунктами</a></p></article></div><details id="stereo-diagnostic"><summary>Мини-диагностика: шесть первых ходов (без зачёта)</summary><form id="stereo-diagnostic-form"><p>Ответь на вопросы. Если не знаешь — пропусти. Проверка подскажет, что повторить. Это не оценка экзамена и не меняет прогресс.</p>${stereoRoutes.map((r,i)=>`<fieldset class="checklist"><legend><strong>${i+1}. ${esc(r.q)}</strong></legend>${r.opts.map((o,j)=>`<label><input type="radio" name="stereo-q-${i}" value="${j}">${esc(o)}</label>`).join('')}</fieldset>`).join('')}<button type="submit">Показать мой маршрут</button><div id="stereo-diagnostic-result" aria-live="polite"></div></form></details><h2>3. Шесть связанных маршрутов</h2><div class="grid">${cards}</div><h2>4. Решить оба пункта</h2><p>Сначала выполни построение и напиши доказательство пункта а), затем расчёт пункта б). Проверь ответ, сопоставь доказательство с критериями и покажи его преподавателю. Подсказка или просмотр решения — работа с опорой; затем возьми новое условие.</p><p><a href="/books/ege/second-try.html#p14">Проверить три ученических решения</a> · <a href="/ege-profil/trainers/stereo-t14.html">Дополнительная подборка задач</a> · <a href="#progress">Журнал ответов</a></p></section>`;
 }
@@ -479,7 +482,7 @@ function bindStereoRouteMap(){
 }
 function exam(number){
  const group=lessons.filter(l=>l.exam===number);if(!group.length)return missing();const s=stats(group),last=resume(group);
- main.innerHTML=`<a class="back" href="#map">← Все номера второй части</a><p class="eyebrow">ЕГЭ 2027 · ${esc(labelFor(number))}</p><h1>${titles[number]}</h1>${badges(s)}${number===20&&root.self===root.top?`<p><a class="button quiet" href="/trainers/ege-methods.html">Оценка плюс пример</a></p>`:''}${last?`<p><a class="button" href="${taskURL(last.task.id,last.r.helped&&!last.r.drafts.openFinal?.trim()?'guided':modeFor(last.index))}">Продолжить сохранённое условие</a></p>`:''}<div class="grid">${group.map((lesson,i)=>`<section class="card"><span class="eyebrow">Тема ${i+1} из ${group.length}</span><h2>${esc(lesson.title)}</h2><p>${esc(lesson.goal)}</p><p class="caption">${lesson.tasks.length} условий · ${stats([lesson]).independent} самостоятельных ответов</p><a class="button" href="#lesson/${lesson.id}">Начать или продолжить</a></section>`).join('')}</div><section class="panel"><h2>Проверка без подсказок</h2><p>Выберите по одному новому условию каждой темы. Сначала сами определите способ решения. После проверки вернитесь к темам, где понадобилась помощь.</p><div class="actions">${group.map(l=>{const choice=practiceChoice(l),unseen=choice?.task||l.tasks[3];return `<a class="button quiet" href="${taskURL(unseen.id,'independent')}">${esc(l.title)}${!choice?' · повтор':hasIndependentWork(choice.r)?' · продолжить':''}</a>`;}).join('')}</div></section>`;
+ main.innerHTML=`<a class="back" href="#map">← Все номера второй части</a><p class="eyebrow">ЕГЭ 2027 · ${esc(labelFor(number))}</p><h1>${titles[number]}</h1>${badges(s)}${number===20&&root.self===root.top?`<p><a class="button quiet" href="/trainers/ege-methods.html">Оценка плюс пример</a></p>`:''}${last?`<p><a class="button" href="${taskURL(last.task.id,(last.r.helped||last.r.constructionStep>0)&&!last.r.drafts.openFinal?.trim()?'guided':modeFor(last.index))}">Продолжить сохранённое условие</a></p>`:''}<div class="grid">${group.map((lesson,i)=>`<section class="card"><span class="eyebrow">Тема ${i+1} из ${group.length}</span><h2>${esc(lesson.title)}</h2><p>${esc(lesson.goal)}</p><p class="caption">${lesson.tasks.length} условий · ${stats([lesson]).independent} самостоятельных ответов</p><a class="button" href="#lesson/${lesson.id}">Начать или продолжить</a></section>`).join('')}</div><section class="panel"><h2>Проверка без подсказок</h2><p>Выберите по одному новому условию каждой темы. Сначала сами определите способ решения. После проверки вернитесь к темам, где понадобилась помощь.</p><div class="actions">${group.map(l=>{const choice=practiceChoice(l),unseen=choice?.task||l.tasks[3];return `<a class="button quiet" href="${taskURL(unseen.id,'independent')}">${esc(l.title)}${!choice?' · повтор':hasIndependentWork(choice.r)?' · продолжить':''}</a>`;}).join('')}</div></section>`;
  if(number===15){
   const markup=stereoRouteMap(group);
   if(markup){
@@ -545,7 +548,7 @@ function lessonView(lesson){
  }
  if(isFinance(lesson))return;
  const stereoRoute=lesson.exam===15&&stereoRoutes.find(r=>r.id===lesson.id);
- if(stereoRoute)main.querySelector('h1').insertAdjacentHTML('afterend',`<section class="panel" aria-label="Маршрут стереометрии"><p><strong>Первый ход:</strong> ${esc(stereoRoute.first)}</p><p>${stereoSpaceLinks(stereoRoute)}</p><p>Если не получается: ${stereoPrep(stereoRoute)}</p><p><a href="${groupURL(15)}">← Вся карта маршрутов стереометрии</a></p></section>`);
+ if(stereoRoute)main.querySelector('h1').insertAdjacentHTML('afterend',`<section class="panel" aria-label="Маршрут стереометрии"><p><a href="${spaceCourse}#route">Мой маршрут №14 · 12 этапов</a></p><p><strong>Первый ход:</strong> ${esc(stereoRoute.first)}</p><p>${stereoSpaceLinks(stereoRoute)}</p><p>Если не получается: ${stereoPrep(stereoRoute)}</p><p><a href="${groupURL(15)}">← Вся карта маршрутов стереометрии</a></p></section>`);
  if(numberLab){numbers.session(main,lesson);mountSkills(lesson.exam);workshopLink(lesson,true);return;}
  mountSkills(lesson.exam,lesson);
  const lab=document.getElementById('model-lab');
@@ -557,7 +560,7 @@ function lessonView(lesson){
  });
  if(hasEquationLab && root.location.hash.split('/')[2]==='model')lab.open=true;
 }
-function taskCard(task,i,mode){return `<a class="task-link" href="${taskURL(task.id,mode)}"><strong>Условие ${i+1}</strong><small>${i<3?'Учимся решать':'Проверяем себя'}</small>${status(task,store.read(task.id))}</a>`;}
+function taskCard(task,i,mode){const r=store.read(task.id);if(task.proofPlan&&r.constructionStep>0&&!r.completed)mode="guided";return `<a class="task-link" href="${taskURL(task.id,mode)}"><strong>Условие ${i+1}</strong><small>${i<3?'Учимся решать':'Проверяем себя'}</small>${status(task,store.read(task.id))}</a>`;}
 function resetStepDescription(){
  const input=document.getElementById('step-answer');
  if(!input)return;
@@ -893,13 +896,15 @@ function proofFigure(figure){
  return figure?`<figure class="diagram solution-figure">${figure.diagram}<figcaption>${esc(figure.caption)}</figcaption></figure>`:'';
 }
 function constructionIndex(task,record){
- if(record.solvedSteps.length||record.drafts.steps[0]?.trim())return task.construction.length;
+ // Calculation drafts saved before the proof activity stay intact.
+ // Only the explicit construction counter proves a choice was made.
+ if(!task.proofPlan&&(record.solvedSteps.length||record.drafts.steps[0]?.trim()))return task.construction.length;
  return record.constructionStep||0;
 }
 function constructionForm(task,record){
  const index=constructionIndex(task,record),item=task.construction[index];
  if(!item)return '';
- return `<section class="panel" data-construction="${index}"><h2>Построим линейный угол</h2>${proofFigure(item.figure)}<p>${esc(item.prompt)}</p><div class="actions">${item.choices.map((choice,i)=>`<button type="button" data-ray="${i}">${esc(choice)}</button>`).join('')}</div><p role="status" data-ray-feedback></p></section>`;
+ return `<section class="panel" data-construction="${index}"><p class="eyebrow">Пункт а) · довод ${index+1} из ${task.construction.length}</p><h2 tabindex="-1" data-proof-question>${esc(task.constructionTitle||'Построим линейный угол')}</h2>${index&&task.construction[index-1].why?`<p class="feedback ok">${esc(task.construction[index-1].why)}</p>`:''}${proofFigure(item.figure)}<p>${esc(item.prompt)}</p><div class="actions">${item.choices.map((choice,i)=>`<button type="button" data-ray="${i}">${esc(choice)}</button>`).join('')}</div><p role="status" data-ray-feedback></p></section>`;
 }
 function workshopLink(lesson,inLesson=false){
  if(!root.Profile19Explore)return;
@@ -914,7 +919,7 @@ function guidedView(task,r,lesson){
  const stepIndex=r.solvedSteps.length,step=task.steps[stepIndex];
  const advice=step&&r.hints.includes(stepIndex)?(numbers?.has(lesson)&&numbers.hint(task,stepIndex))||step.hint:'';
  const cue=advice?`<div class="hint" id="step-advice" tabindex="-1"><p data-method-question>${advice}</p></div>`:'';
- return `<section class="panel"><h2>Решение по шагам</h2>${r.solvedSteps.length?`<ol class="steps">${r.solvedSteps.map(i=>`<li class="step-done">${task.steps[i].prompt}<br><strong>${task.steps[i].explanation}</strong></li>`).join('')}</ol>`:''}${step?`<form id="step-form">${task.construction?proofFigure(stepIndex===1?task.angleQuestionFigure:task.solutionFigures[stepIndex]):''}<p class="eyebrow">Шаг ${stepIndex+1} из ${task.steps.length}</p><label class="field"><span>${step.prompt}</span><input id="step-answer" type="text" maxlength="500" autocomplete="off" value="${esc(r.drafts.steps[stepIndex]||'')}"${cue?' aria-describedby="step-advice"':''}></label>
+ return `<section class="panel"><h2>Решение по шагам</h2>${r.solvedSteps.length?`<ol class="steps">${r.solvedSteps.map(i=>`<li class="step-done">${task.steps[i].prompt}<br><strong>${task.steps[i].explanation}</strong></li>`).join('')}</ol>`:''}${step?`<form id="step-form">${task.construction?proofFigure(task.calculationFigures?.[stepIndex]||(stepIndex===1?task.angleQuestionFigure:task.solutionFigures[stepIndex])):''}<p class="eyebrow">Шаг ${stepIndex+1} из ${task.steps.length}</p><label class="field"><span>${step.prompt}</span><input id="step-answer" type="text" maxlength="500" autocomplete="off" value="${esc(r.drafts.steps[stepIndex]||'')}"${cue?' aria-describedby="step-advice"':''}></label>
  <div class="actions"><button type="submit">Проверить шаг</button><button type="button" id="step-hint" class="quiet">${cue?'К подсказке':'Нужна подсказка'}</button></div></form>${cue}`:'<p class="feedback ok">Шаги пройдены. Теперь соберите итоговые ответы ниже.</p>'}</section>`;}
 // Special equation, union and number-theory checkers have their own help.
 // In ordinary multipart tasks the cue belongs to one field, not to the whole lesson.
@@ -1018,6 +1023,26 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
  if(lesson.exam===15){
   const layout=main.querySelector('.task-layout');
   layout.classList.add('stereo-work');
+  const stage=({projection:4,'line-plane':6,dihedral:6,distance:6,section:7,'coordinate-angle':6})[task.meta.kind];
+  if(stage)main.querySelector('.back').insertAdjacentHTML('afterend',`<p><a href="${spaceCourse}#route/${stage}">Мой маршрут №14 · проверить этап ${stage}</a></p>`);
+  if(task.proofPlan){
+   const work=layout.querySelector('.work');
+   if(mode==='plan')work.querySelector('.steps')?.insertAdjacentHTML('afterbegin','<li><strong>Пункт а).</strong> '+esc(task.proofPlan)+'</li>');
+   if(mode==='guided'){
+    const pending=constructionIndex(task,r)<task.construction.length;
+    const final=work.querySelector('#final-form');
+    if(pending){
+     final.hidden=true;
+     final.previousElementSibling.textContent='Сначала обоснуйте пункт а)';
+     work.querySelector('#request-help').remove();
+     work.querySelector('#field-help')?.remove();
+    }else{
+     work.querySelector('h2').textContent='Пункт б) · вычисления';
+     work.insertAdjacentHTML('afterbegin',`<section class="panel" data-proof-outline><h2 tabindex="-1" data-proof-question>Пункт а) · доводы собраны</h2><ol class="steps">${task.construction.map(q=>`<li>${esc(q.why)}</li>`).join('')}</ol><p>Свяжите доводы своими словами. Полноту записи проверит учитель.</p><button class="quiet" type="button" data-write-proof>Записать доказательство</button></section>`);
+     work.querySelector('[data-write-proof]').onclick=()=>nearby(document.getElementById('proof-draft'));
+    }
+   }
+  }
   const note=layout.querySelector('.condition>.caption');
   if(note)note.textContent='Размеры бери из условия. Проекция искажает углы и длины.';
  }
@@ -1093,7 +1118,7 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   }
   return 0;
  }
- if(fieldHints&&r.hints.includes(99)){
+ if(fieldHints&&r.hints.includes(99)&&document.getElementById('field-help')){
   for(const button of main.querySelectorAll('[data-cue]'))button.onclick=()=>selectFieldHelp(+button.dataset.cue,true);
   selectFieldHelp(helpIndex(),false);
  }
@@ -1238,9 +1263,18 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   const index=constructionIndex(task,r),question=task.construction[index];
   for(const button of main.querySelectorAll('[data-ray]'))button.onclick=async()=>{
    if(!isCurrent()||!question)return;
-   if(Number(button.dataset.ray)!==question.answer){main.querySelector('[data-ray-feedback]').textContent=question.hint;return;}
+   const picked=Number(button.dataset.ray);
+   if(picked!==question.answer){
+    const note=main.querySelector('[data-ray-feedback]');
+    note.className='feedback error';
+    note.textContent=question.errors?.[picked]||question.hint;
+    return;
+   }
    await store.patch(task.id,s=>{s.constructionStep=Math.max(s.constructionStep||0,index+1);});
-   if(isCurrent()){await taskView(item,mode,viewVersion);main.querySelector('[data-ray], #step-answer')?.focus({preventScroll:true});}
+   if(isCurrent()){
+    await taskView(item,mode,viewVersion);
+    if(isCurrent())nearby(main.querySelector('[data-proof-question], [data-ray], #step-answer'));
+   }
   };
  }
  bind('show-solution','click',async()=>{await store.patch(task.id,s=>{s.helped=true;s.solution=true;s.solutionSteps=Math.max(1,s.solutionSteps);});await taskView(item,mode,viewVersion);if(!isCurrent())return;feedback('Разбор открыт; это условие отмечено как работа с опорой.');});
