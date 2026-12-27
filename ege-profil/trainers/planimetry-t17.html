@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
+<script defer src="../start/checks.js"></script>
 <script defer src="../exam-map.js?v=20261115-fipi-map"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -49,7 +50,7 @@
   .feedback.ok{background:var(--okbg);color:var(--ok)}
   .feedback.bad{background:var(--badbg);color:var(--red)}
   .figure{margin:12px 0;overflow-x:auto}
-  .figure svg{display:block;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:8px}
+  .figure svg{display:block;max-width:100%;height:auto;margin:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
   details.support{border:1px dashed var(--line);border-radius:8px;background:rgba(255,255,255,.6);padding:10px 12px;margin-bottom:10px}
   details.support summary{cursor:pointer;font-weight:700;color:var(--ink-strong)}
   details.support p{margin:8px 0 0}
@@ -69,13 +70,27 @@
   .steps .step.on{display:block}
   .answerline{border-left:3px solid var(--red);background:rgba(255,255,255,.65);padding:9px 12px;margin-top:8px;display:none;font-weight:700}
   .answerline.on{display:block}
-  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
-  .chips button{border:1.5px solid var(--ink);background:#fff;color:var(--ink-strong);border-radius:8px;min-width:44px;padding:8px 0;font:700 15px/1 inherit;cursor:pointer}
-  .chips button[aria-pressed="true"]{background:var(--ink);color:#fff}
   .crit{font-size:13px;color:var(--muted);margin:4px 0 0}
   .view{display:none}
   .view.on{display:block}
   .hintline{font-size:13px;color:var(--muted);margin-top:6px}
+  .route{display:flex;flex-wrap:wrap;gap:.45rem 1rem;margin:10px 0}
+  .route a{font-size:.95rem;font-weight:650;text-underline-offset:.18em}
+  .wrap{overflow-wrap:anywhere}
+  #selfQuestions fieldset{margin:12px 0;padding:4px 12px 8px;min-width:0;border:1px solid var(--line);border-radius:8px}
+  #selfQuestions legend{font-weight:700}
+  #selfQuestions label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+  #selfQuestions input{width:18px;height:18px;flex-shrink:0}
+  button,input[type=text]{font:inherit;min-height:44px}
+  .btn,.tab,.pool button{font:inherit;font-weight:650;min-height:44px;max-width:100%;white-space:normal}
+  .proof li:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  textarea{display:block;width:100%;font:inherit;border:1px solid var(--ink);border-radius:8px;margin:.45rem 0;padding:.6rem;resize:vertical}
+  .crit{color:var(--graphite);font-size:.95rem;padding-left:1.3rem}
+  .crit li+li{margin-top:5px}
+  .small,.hintline{font-size:.91rem;color:#485460}
+  .feedback.on:not(.bad):not(.ok){background:#e8efff;color:var(--ink-strong)}
+  @media(max-width:540px){.wrap{padding:18px 12px 50px}.card{padding:12px}.plist{grid-template-columns:1fr}
+    .pcard{min-width:0}.figure svg text{font-size:19px}}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -89,7 +104,13 @@
   <a class="back" href="../index.html">← Курс</a>
   <p class="eyebrow">задание 17 · развёрнутый ответ · 3 балла</p>
   <h1>Планиметрия с доказательством</h1>
-  <p class="lede">Пункт а) — доказать, пункт б) — вычислить. Здесь доказательства собираются по шагам, а каждый шаг подсвечивает на чертеже ровно то, о чём говорит.</p>
+  <p class="lede">Соберите доказательство из готовых шагов, объясните его своими словами и проверьте вычисление. Для самостоятельной пробы возьмите новую задачу в разделе «Зачёт».</p>
+  <nav class="route" aria-label="Маршрут планиметрии">
+    <a href="../part-two/index.html#fipi/2027/17">Все темы № 17</a>
+    <a href="../planimetry-oral/">Планиметрия вслух</a>
+    <a href="../part-two/plane-exam.html">Зачёт без названия метода →</a>
+  </nav>
+  <p id="saveWarning" role="status" hidden>Браузер не сохранил результат. Скопируйте нужные записи перед выходом.</p>
 
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-view="supports">Опоры</button>
@@ -99,15 +120,15 @@
   <section class="view on" id="view-supports">
     <div class="card">
       <h2>Восемь опор задачи 17</h2>
-      <p class="small muted">Почти каждая задача 17 стоит на двух-трёх из этих фактов. Разверните и проговорите каждый своими словами.</p>
+      <p class="small muted">Для каждой из шести задач пригодятся несколько свойств. Откройте нужное, закройте и попробуйте назвать все условия его применения.</p>
       <details class="support"><summary>Вписанный угол — половина дуги</summary><p>Вписанный угол равен половине центрального, опирающегося на ту же дугу. Следствия: углы, опирающиеся на одну дугу, равны; угол, опирающийся на диаметр, прямой.</p></details>
       <details class="support"><summary>Касательная и хорда</summary><p>Угол между касательной и хордой, проведённой в точку касания, равен вписанному углу, опирающемуся на эту хорду (половине дуги, заключённой внутри угла). Касательная перпендикулярна радиусу в точке касания.</p></details>
-      <details class="support"><summary>Пересекающиеся хорды</summary><p>Если хорды AB и CD пересекаются в точке P, то AP·PB = CP·PD. Это следствие подобия треугольников APC и DPB по двум углам.</p></details>
+      <details class="support"><summary>Пересекающиеся хорды</summary><p>Если хорды AB и CD пересекаются внутри окружности в точке P, то AP·PB = CP·PD. Это следствие подобия треугольников APC и DPB по двум углам.</p></details>
       <details class="support"><summary>Касательная и секущая</summary><p>Если из точки M проведены касательная MA и секущая MBC, то MA² = MB·MC. За этим тоже стоит подобие: △MAB ∼ △MCA.</p></details>
-      <details class="support"><summary>Признаки подобия и k²</summary><p>Подобие доказывают по двум углам или по углу и отношению прилежащих сторон. Отношение сходственных отрезков равно k, отношение площадей — k².</p></details>
-      <details class="support"><summary>Биссектриса и равные дуги</summary><p>Равные вписанные углы высекают равные дуги, а равные дуги стягиваются равными хордами. Биссектриса вписанного угла делит противоположную дугу пополам.</p></details>
-      <details class="support"><summary>Вписанный четырёхугольник</summary><p>Четырёхугольник вписан в окружность тогда и только тогда, когда суммы его противоположных углов равны 180°.</p></details>
-      <details class="support"><summary>Параллельность и углы</summary><p>Накрест лежащие углы при параллельных прямых и секущей равны — и наоборот: равенство накрест лежащих углов доказывает параллельность. Параллельные основания дают подобные треугольники при диагоналях.</p></details>
+      <details class="support"><summary>Признаки подобия и k²</summary><p>Признаки подобия треугольников — два равных угла, пропорциональные стороны и равные углы между ними или пропорциональность всех трёх пар сторон. Отношение сходственных отрезков равно k, отношение площадей — k².</p></details>
+      <details class="support"><summary>Биссектриса и равные дуги</summary><p>В одной окружности равные вписанные углы высекают равные дуги, а равные дуги стягиваются равными хордами. Биссектриса вписанного угла делит противоположную дугу пополам.</p></details>
+      <details class="support"><summary>Вписанный четырёхугольник</summary><p>Выпуклый четырёхугольник можно вписать в окружность тогда и только тогда, когда сумма двух противоположных углов равна 180°.</p></details>
+      <details class="support"><summary>Параллельность и углы</summary><p>Накрест лежащие углы при параллельных прямых и секущей равны — и наоборот: равенство накрест лежащих углов доказывает параллельность. В трапеции треугольники, образованные основаниями и отрезками диагоналей до точки их пересечения, подобны.</p></details>
     </div>
   </section>
 
@@ -117,36 +138,70 @@
       <p><button class="btn ghost" id="backToList">← Ко всем задачам</button></p>
       <div class="card">
         <p class="mono small" id="tTag" style="color:var(--red);font-weight:700"></p>
-        <h2 id="tTitle"></h2>
+        <h2 id="tTitle" tabindex="-1"></h2>
         <p id="tCond" style="font-size:17px"></p>
         <div class="figure" id="tFig"></div>
         <p class="hintline">Наведите на шаг доказательства или нажмите на него — на чертеже подсветится то, о чём он говорит.</p>
       </div>
       <div class="card">
         <h3>Пункт а) — соберите доказательство</h3>
-        <p class="small muted">Выбирайте шаги в правильном порядке. Ошибки: <b class="mono" id="tErr">0</b></p>
+        <p class="small muted">Выбирайте обоснованный шаг. Независимые доводы можно менять местами. Ошибок — <b class="mono" id="tErr">0</b></p>
         <ol class="proof" id="tProof"></ol>
         <div class="pool" id="tPool"></div>
-        <div class="feedback" id="tProofFb"></div>
+        <div class="feedback" id="tProofFb" role="status"></div>
         <p style="margin-top:10px"><button class="btn ghost" id="tShowAll">Показать доказательство целиком</button></p>
       </div>
       <div class="card">
         <h3>Пункт б) — вычислите</h3>
         <p id="tCondB" style="font-size:16.5px"></p>
+        <p id="inputHelp" class="small">Можно ввести число, десятичную дробь или обыкновенную дробь через знак /.</p>
         <div class="row">
-          <input type="text" id="tB" inputmode="decimal" autocomplete="off" aria-label="Ответ пункта б">
+          <input type="text" id="tB" maxlength="120" spellcheck="false" aria-describedby="inputHelp" autocomplete="off" aria-label="Ответ пункта б">
           <button class="btn" id="tBCheck">Проверить</button>
+          <button class="btn ghost" id="hintB">Подсказка</button>
           <button class="btn ghost" id="tBSol">Решение по шагам</button>
         </div>
-        <div class="feedback" id="tBFb"></div>
+        <div class="feedback" id="tBFb" role="status"></div>
         <div class="steps" id="tBSteps"></div>
         <div class="answerline" id="tBAns"></div>
       </div>
       <div class="card red">
         <h3>Самооценка по критериям</h3>
-        <p class="small muted">Запишите оба пункта на бумаге полностью, сверьтесь и поставьте балл, как эксперт.</p>
-        <div class="chips" id="tSelf"></div>
-        <p class="crit">3 — доказательство а) полное и б) обоснованно верно · 2 — б) верно, но в а) есть пробел (или а) безупречно, а в б) вычислительная ошибка) · 1 — верно выполнен только один пункт частично: есть идея доказательства или верный ход в б) без ответа · 0 — решение не соответствует критериям</p>
+        <label for="reason"><strong>Ваше обоснование</strong></label>
+        <p class="small" id="question"></p>
+        <textarea id="reason" aria-describedby="question" maxlength="6000" rows="4" placeholder="а) Почему утверждение верно? б) Как получен ответ?"></textarea>
+        <p class="small">Сверьте то, что записали до подсказок. Оцените, доказан ли пункт а) и зависит ли расчёт в б) от недоказанного утверждения. Текст проверяет учитель.</p>
+        <ul class="crit">
+          <li><b>3</b> — а) доказан, в б) обоснован верный ответ.</li>
+          <li><b>2</b> — б) верно обоснован независимо от недоказанного а). Либо а) доказан и в обоснованном решении б) допущена арифметическая ошибка.</li>
+          <li><b>1</b> — доказан только а). Либо при отсутствии доказательства а) обоснованное решение б) содержит арифметическую ошибку. Ещё один случай — верный расчёт б) опирается на недоказанный пункт а).</li>
+          <li><b>0</b> — ни одно из условий выше не выполнено. Одной идеи или только числа недостаточно.</li>
+        </ul>
+        <form id="selfQuestions">
+          <fieldset>
+            <legend>1. Есть ли полное доказательство а)?</legend>
+            <label><input type="radio" name="a" value="yes"> Да, каждый переход обоснован.</label>
+            <label><input type="radio" name="a" value="no"> Нет или осталась только идея.</label>
+          </fieldset>
+          <fieldset>
+            <legend>2. Зависит ли решение б) от утверждения а)?</legend>
+            <label><input type="radio" name="b" value="own"> Нет, есть самостоятельное обоснование.</label>
+            <label><input type="radio" name="b" value="uses"> Да, в расчёте использован результат а).</label>
+            <label><input type="radio" name="b" value="none"> Нет обоснованного хода решения.</label>
+          </fieldset>
+          <fieldset>
+            <legend>3. Чем закончился расчёт в б)?</legend>
+            <label><input type="radio" name="result" value="right"> Ответ верный.</label>
+            <label><input type="radio" name="result" value="arithmetic"> Ошибка только в арифметике.</label>
+            <label><input type="radio" name="result" value="other"> Не закончил или есть ошибка в рассуждении.</label>
+          </fieldset>
+        </form>
+        <p class="small" id="selfNote" role="status"></p>
+        <button class="btn" type="button" id="tSelf" disabled>Сохранить самооценку</button>
+        <nav class="route" aria-label="Дальнейшая работа">
+          <a href="expert.html">Сравнить оценки работ</a>
+          <a href="../part-two/plane-exam.html">Новая задача без подсказок →</a>
+        </nav>
       </div>
     </div>
   </section>
@@ -196,24 +251,27 @@ var G17 = (function(){
   function onCircle(C,R,ang){ return [C[0]+R*Math.cos(deg(ang)), C[1]+R*Math.sin(deg(ang))]; }
   function parseAns(s){
     if (s == null) return NaN;
-    s = String(s).trim().replace(",", ".").replace("−", "-").replace(/\s+/g,"");
-    return s ? Number(s) : NaN;
+    s = String(s).trim().replace(/,/g, ".").replace(/−/g, "-");
+    if (typeof ProfileCheck !== "undefined" && typeof ProfileCheck.number === "function") return ProfileCheck.number(s);
+    // В автономной копии общего разбора чисел может не быть.
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\s*\/\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+))?$/.test(s)) return NaN;
+    var parts=s.split("/").map(Number);
+    return parts.length===1 ? parts[0] : parts[1] ? parts[0]/parts[1] : NaN;
   }
   function eq(user, right){
     var u = parseAns(user);
-    return !isNaN(u) && Math.abs(u - right) < 1e-6;
+    return Number.isFinite(u) && Math.abs(u - right) <= 1e-9;
   }
 
   var PROBLEMS = [
     { id:"p1", tag:"пересекающиеся хорды", title:"Две хорды в одной точке",
-      cond:"Хорды AB и CD окружности пересекаются в точке P. а) Докажите, что треугольники APC и DPB подобны.",
+      cond:"Хорды AB и CD пересекаются внутри окружности в точке P. а) Докажите, что треугольники APC и DPB подобны.",
       condB:"б) Найдите PD, если AP = 6, BP = 4, CP = 8.",
       answer:3,
       proof:[
-        { t:"Рассмотрим треугольники APC и DPB, образованные хордами.", hl:["triAPC","triDPB"] },
-        { t:"∠CAB и ∠CDB — вписанные углы, опирающиеся на одну и ту же дугу CB, поэтому они равны.", hl:["angA","angD","arcCB"], needs:[0] },
-        { t:"∠APC и ∠DPB равны как вертикальные.", hl:["angP1","angP2"], needs:[0] },
-        { t:"В треугольниках APC и DPB два угла соответственно равны, значит △APC ∼ △DPB по двум углам.", hl:["triAPC","triDPB"], needs:[1,2], early:"Сначала обоснуйте равенство обеих пар углов." }
+        { t:"Так как P лежит на AB и CD, имеем ∠CAP = ∠CAB и ∠PDB = ∠CDB. Вписанные углы CAB и CDB опираются на одну дугу CB, поэтому ∠CAP = ∠PDB.", hl:["angA","angD","arcCB"] },
+        { t:"∠APC и ∠DPB равны как вертикальные.", hl:["angP1","angP2"], needs:[] },
+        { t:"В треугольниках APC и DPB два угла соответственно равны, значит △APC ∼ △DPB по двум углам.", hl:["triAPC","triDPB"], needs:[0,1] }
       ],
       solB:[
         "Из подобия △APC ∼ △DPB (A ↔ D, P ↔ P, C ↔ B): AP/DP = CP/BP.",
@@ -239,7 +297,7 @@ var G17 = (function(){
       ansLine:"Ответ: A₁C₁ = 6." },
 
     { id:"p3", tag:"биссектриса и дуги", title:"Биссектриса до описанной окружности",
-      cond:"Биссектриса угла B треугольника ABC пересекает описанную окружность в точке W. а) Докажите, что WA = WC.",
+      cond:"Биссектриса угла B треугольника ABC вторично пересекает описанную окружность в точке W. а) Докажите, что WA = WC.",
       condB:"б) Найдите WA, если ∠ABC = 90°, а AC = 8√2.",
       answer:8,
       proof:[
@@ -266,7 +324,7 @@ var G17 = (function(){
       solB:[
         "Коэффициент подобия k = BC/AD = 4/12 = 1/3, поэтому BO/OD = CO/OA = 1/3.",
         "Площади подобных треугольников относятся как k²: S(DOA) = 9·S(BOC) = 27.",
-        "Треугольники AOB и BOC имеют общую высоту из вершины B к прямой AC, значит S(AOB)/S(BOC) = AO/OC = 3, то есть S(AOB) = 9. Аналогично S(COD) = 9.",
+        "Треугольники AOB и BOC имеют общую высоту из вершины B к прямой AC, значит S(AOB)/S(BOC) = AO/OC = 3, то есть S(AOB) = 9. Сравним COD и COB с общей высотой из C к BD. Получаем S(COD)/S(COB) = OD/OB = 3, поэтому S(COD) = 9.",
         "S(ABCD) = 3 + 27 + 9 + 9 = 48."
       ],
       ansLine:"Ответ: 48." },
@@ -276,8 +334,8 @@ var G17 = (function(){
       condB:"б) Найдите BC, если MA = 6, MB = 4.",
       answer:5,
       proof:[
-        { t:"У треугольников MAB и MCA угол M общий.", hl:["angM"] },
-        { t:"∠MAB — угол между касательной и хордой AB; он равен вписанному углу ∠ACB, опирающемуся на ту же дугу AB.", hl:["angA","angC","arcAB"], needs:[] },
+        { t:"Луч MB совпадает с лучом MC, поэтому у треугольников MAB и MCA угол M общий.", hl:["angM"] },
+        { t:"∠MAB — угол между касательной и хордой AB. Он равен вписанному углу ∠ACB, опирающемуся на ту же дугу AB. Так как B между M и C, то ∠ACB = ∠ACM.", hl:["angA","angC","arcAB"], needs:[] },
         { t:"Два угла соответственно равны, значит △MAB ∼ △MCA по двум углам.", hl:["triMAB","triMCA"], needs:[0,1], early:"Сначала установите оба угловых соотношения." }
       ],
       solB:[
@@ -288,15 +346,15 @@ var G17 = (function(){
       ansLine:"Ответ: BC = 5." },
 
     { id:"p6", tag:"две окружности", title:"Внешнее касание",
-      cond:"Окружности с центрами O₁ и O₂ касаются внешним образом в точке K. Прямая, проходящая через K, второй раз пересекает первую окружность в точке A, а вторую — в точке B. а) Докажите, что O₁A ∥ O₂B.",
-      condB:"б) Найдите BK, если радиусы окружностей равны 3 и 6, а AK = 4.",
+      cond:"Окружности с центрами O₁ и O₂ касаются внешним образом в точке K. Через K проведена секущая, отличная от линии центров O₁O₂. Она вторично пересекает первую окружность в точке A, а вторую — в точке B. а) Докажите, что O₁A ∥ O₂B.",
+      condB:"б) Найдите BK, если радиусы первой и второй окружностей равны соответственно 3 и 6, а AK = 4.",
       answer:8,
       proof:[
-        { t:"Точка касания K лежит на отрезке O₁O₂ — линии центров.", hl:["lineOO","ptK"] },
+        { t:"Точка касания K лежит на отрезке O₁O₂. Окружности лежат по разные стороны общей касательной в K, поэтому K лежит между A и B.", hl:["lineOO","ptK"] },
         { t:"Треугольники O₁AK и O₂BK равнобедренные: O₁A = O₁K = r₁ и O₂B = O₂K = r₂.", hl:["triO1AK","triO2BK"], needs:[] },
         { t:"Углы при вершине K равны как вертикальные: ∠AKO₁ = ∠BKO₂.", hl:["angK1","angK2"], needs:[0] },
-        { t:"Тогда равны и углы при основаниях: ∠O₁AK = ∠O₂BK.", hl:["angA","angB"], needs:[1,2] },
-        { t:"Это накрест лежащие углы при прямых O₁A и O₂B и секущей AB; их равенство доказывает O₁A ∥ O₂B.", hl:["segO1A","segO2B"] }
+        { t:"По свойству углов при основаниях ∠O₁AK = ∠AKO₁ = ∠BKO₂ = ∠O₂BK.", hl:["angA","angB"], needs:[1,2] },
+        { t:"Углы O₁AK и O₂BK накрест лежащие при прямых O₁A и O₂B и секущей AB. Из их равенства следует O₁A ∥ O₂B.", hl:["segO1A","segO2B"] }
       ],
       solB:[
         "Равнобедренные треугольники O₁AK и O₂BK имеют равные углы, значит подобны, причём AK и BK — сходственные основания: AK/BK = r₁/r₂.",
@@ -347,10 +405,11 @@ if (typeof module !== "undefined") module.exports = G17;
       return reg(opt.hl || [], n);
     }
     function pt(p, name, dx, dy){
-      svg.appendChild(el("circle", { cx:p[0], cy:-p[1], r:3.4, fill:"#2A2F38" }));
+      var marker=el("circle", { cx:p[0], cy:-p[1], r:3.4, fill:"#2A2F38" });
+      svg.appendChild(marker);
       var t = el("text", { x:p[0] + (dx||8), y:-p[1] + (dy||-8), "font-size":15, "font-weight":700, fill:"#16307F" });
       t.textContent = name; svg.appendChild(t);
-      return t;
+      return marker;
     }
     function angArc(V, P1, P2, r, opt){ /* дуга угла при вершине V между лучами на P1 и P2 */
       opt = opt || {};
@@ -426,22 +485,27 @@ if (typeof module !== "undefined") module.exports = G17;
   var DRAW = {
     p1: function(){
       var sc = scene(420, 320), c = [0,0], R = 130;
-      var A = G17.onCircle(c,R,160), B = G17.onCircle(c,R,-35), C = G17.onCircle(c,R,78), D = G17.onCircle(c,R,232);
-      var Pt = G17.inter(A,B,C,D);
+      // Направления хорд единичные. Проекции OP на них равны 1 и −2,5.
+      var u = G17.onCircle(c,1,-18), v = G17.onCircle(c,1,61), w = [-u[1],u[0]];
+      var q = G17.add(u, G17.mul(w,(-2.5-G17.dot(u,v))/G17.dot(w,v)));
+      var scale = R / Math.sqrt(24 + G17.dot(q,q)), Pt = G17.mul(q,scale);
+      function along(d,k){ return G17.add(Pt,G17.mul(d,k*scale)); }
+      function angle(a){ return Math.atan2(a[1],a[0])*180/Math.PI; }
+      var A = along(u,-6), B = along(u,4), C = along(v,8), D = along(v,-3);
       sc.circle(c, R);
-      sc.arcOn(c, R, -35, 78, { color:"#1E3A9F", hl:["arcCB"] });
+      sc.arcOn(c, R, angle(B), angle(C), { color:"#1E3A9F", hl:["arcCB"] });
       sc.seg(A,B,{hl:["triAPC","triDPB"]}); sc.seg(C,D,{hl:["triAPC","triDPB"]});
       sc.seg(A,C,{color:"#1E3A9F", hl:["triAPC"]}); sc.seg(D,B,{color:"#1E3A9F", hl:["triDPB"]});
       sc.angArc(A, C, B, 22, {hl:["angA"]}); sc.angArc(D, C, B, 22, {hl:["angD"]});
       sc.angArc(Pt, A, C, 15, {hl:["angP1"]}); sc.angArc(Pt, D, B, 15, {hl:["angP2"]});
-      sc.pt(A,"A",-20,-2); sc.pt(B,"B",8,12); sc.pt(C,"C",4,-10); sc.pt(D,"D",-8,20); sc.pt(Pt,"P",8,-10);
-      sc.label([Pt[0]-58, Pt[1]+34], "6"); sc.label([Pt[0]+34, Pt[1]-18], "4");
-      sc.label([Pt[0]+16, Pt[1]+44], "8"); sc.label([Pt[0]-34, Pt[1]-34], "?");
+      sc.pt(A,"A",-20,-2); sc.pt(B,"B",8,12); sc.pt(C,"C",4,-10); sc.pt(D,"D",-8,20); sc.pt(Pt,"P",18,-4);
+      sc.label([Pt[0]-70, Pt[1]+29], "6",16); sc.label([Pt[0]+30, Pt[1]-36], "4",16);
+      sc.label([Pt[0]+25, Pt[1]+80], "8",16); sc.label([Pt[0]-38, Pt[1]-29], "?",16);
       return sc;
     },
     p2: function(){
-      var sc = scene(420, 300);
-      var A = [-150,-90], B = [10,120], C = [170,-90];
+      var sc = scene(340, 330);
+      var A = [-120,-110], B = [0,130], C = [100,-70];
       var A1 = G17.foot(A,B,C), C1 = G17.foot(C,A,B);
       sc.seg(A,B,{hl:["triABC","triABA1","triA1BC1"]});
       sc.seg(B,C,{hl:["triABC","triCBC1","triA1BC1"]});
@@ -457,13 +521,16 @@ if (typeof module !== "undefined") module.exports = G17;
       return sc;
     },
     p3: function(){
-      var sc = scene(420, 340), c = [0,0], R = 135;
+      var sc = scene(360, 340), c = [0,0], R = 135;
       var A = [-R,0], C = [R,0], B = G17.onCircle(c,R,115), W = [0,-R];
       sc.circle(c,R);
       sc.seg(A,B); sc.seg(B,C); sc.seg(A,C,{dash:"6 5"});
       sc.seg(B,W,{color:"#1E3A9F"});
       sc.seg(W,A,{color:"#1E3A9F", hl:["segWA"]}); sc.seg(W,C,{color:"#1E3A9F", hl:["segWC"]});
-      sc.tick(W,A,{hl:["segWA"]}); sc.tick(W,C,{hl:["segWC"]});
+      sc.markEqual=function(){
+        sc.tick(W,A,{hl:["segWA"]}); sc.tick(W,C,{hl:["segWC"]});
+      };
+      sc.markRight=function(){ sc.rightMark(W,A,C,12); sc.markRight=null; };
       sc.angArc(B, A, W, 22, {hl:["angB1"]});
       sc.angArc(B, W, C, 30, {hl:["angB2"]});
       sc.arcOn(c,R,180,270,{color:"#1E3A9F",hl:["arcAW"]});
@@ -474,7 +541,7 @@ if (typeof module !== "undefined") module.exports = G17;
     },
     p4: function(){
       var sc = scene(430, 300);
-      var A = [-160,-85], D = [160,-85], B = [-55,75], C = [55,75];
+      var A = [-150,-75], D = [150,-75], B = [-70,75], C = [30,75];
       var O = G17.inter(A,C,B,D);
       sc.seg(A,D,{hl:["baseAD","triDOA"]}); sc.seg(B,C,{hl:["baseBC","triBOC"]});
       sc.seg(A,B); sc.seg(D,C);
@@ -485,15 +552,15 @@ if (typeof module !== "undefined") module.exports = G17;
       sc.reg(["triDOA"], sc.seg(D,O,{color:"#1E3A9F", w:2.5}));
       sc.angArc(B, C, D, 18, {hl:["angB"]}); sc.angArc(D, A, B, 18, {hl:["angD"]});
       sc.angArc(C, B, A, 18, {hl:["angC"]}); sc.angArc(A, D, C, 18, {hl:["angA"]});
-      sc.pt(A,"A",-22,14); sc.pt(B,"B",-20,-6); sc.pt(C,"C",8,-6); sc.pt(D,"D",10,14); sc.pt(O,"O",10,-4);
-      sc.label([-30,85],"BC = 4"); sc.label([-38,-108],"AD = 12");
+      sc.pt(A,"A",-22,14); sc.pt(B,"B",-20,-6); sc.pt(C,"C",8,-6); sc.pt(D,"D",10,14); sc.pt(O,"O",-7,29);
+      sc.label([-44,92],"BC = 4",16); sc.label([-38,-103],"AD = 12",16);
       return sc;
     },
     p5: function(){
-      var sc = scene(460, 300), c = [60,0], R = 105;
-      var M = [-190,0];
+      var sc = scene(460, 300), c = [68.5,0], R = 97.5;
+      var M = [-185,0];
       var A = G17.tangentUp(M,c,R);
-      var u = G17.norm([Math.cos(G17.deg(-11)), Math.sin(G17.deg(-11))]);
+      var u = [1,0];
       var ts = G17.lineCircle(M,u,c,R);
       var B = G17.add(M, G17.mul(u, ts[0])), C = G17.add(M, G17.mul(u, ts[1]));
       sc.circle(c,R);
@@ -508,16 +575,16 @@ if (typeof module !== "undefined") module.exports = G17;
       sc.angArc(M, A, C, 26, {hl:["angM"]});
       sc.angArc(A, M, B, 20, {hl:["angA"]});
       sc.angArc(C, A, B, 20, {hl:["angC"]});
-      sc.pt(M,"M",-22,4); sc.pt(A,"A",-6,-12); sc.pt(B,"B",-8,20); sc.pt(C,"C",10,10);
+      sc.pt(M,"M",-28,6); sc.pt(A,"A",-6,-12); sc.pt(B,"B",-17,20); sc.pt(C,"C",9,21);
       sc.label([G17.mul(G17.add(M,A),0.5)[0]-14, G17.mul(G17.add(M,A),0.5)[1]+16],"6");
-      sc.label([G17.mul(G17.add(M,B),0.5)[0]-6, G17.mul(G17.add(M,B),0.5)[1]-14],"4");
+      sc.label([G17.mul(G17.add(M,B),0.5)[0]-6, G17.mul(G17.add(M,B),0.5)[1]-22],"4");
       return sc;
     },
     p6: function(){
-      var sc = scene(470, 320);
-      var O1 = [-75,0], r1 = 55, O2 = [75,0], r2 = 95;
-      var K = [-20,0];
-      var u = [Math.cos(G17.deg(38)), Math.sin(G17.deg(38))];
+      var sc = scene(370, 280);
+      var O1 = [-100,0], r1 = 50, O2 = [50,0], r2 = 100;
+      var K = [-50,0];
+      var u = [2/3, Math.sqrt(5)/3];
       var t1 = G17.lineCircle(K,u,O1,r1).filter(function(t){ return Math.abs(t) > 1e-6; })[0];
       var A = G17.add(K, G17.mul(u, t1));
       var t2 = G17.lineCircle(K,u,O2,r2).filter(function(t){ return Math.abs(t) > 1e-6; })[0];
@@ -526,23 +593,32 @@ if (typeof module !== "undefined") module.exports = G17;
       sc.seg(O1,O2,{dash:"6 5", hl:["lineOO"]});
       sc.seg(A,B,{color:"#1E3A9F"});
       sc.reg(["triO1AK"], sc.seg(O1,A,{color:"#1E3A9F", w:2.5, hl:["segO1A"]}));
-      sc.reg(["triO1AK"], sc.seg(O1,K,{color:"#1E3A9F", w:2.5}));
+      sc.reg(["triO1AK","lineOO"], sc.seg(O1,K,{color:"#1E3A9F", w:2.5}));
       sc.reg(["triO2BK"], sc.seg(O2,B,{color:"#1E3A9F", w:2.5, hl:["segO2B"]}));
-      sc.reg(["triO2BK"], sc.seg(O2,K,{color:"#1E3A9F", w:2.5}));
+      sc.reg(["triO2BK","lineOO"], sc.seg(O2,K,{color:"#1E3A9F", w:2.5}));
       sc.angArc(K, A, O1, 16, {hl:["angK1"]});
       sc.angArc(K, B, O2, 16, {hl:["angK2"]});
       sc.angArc(A, K, O1, 15, {hl:["angA"]});
       sc.angArc(B, K, O2, 15, {hl:["angB"]});
-      var kd = sc.pt(K,"K",-6,22); sc.reg(["ptK"], kd);
-      sc.pt(A,"A",-22,10); sc.pt(B,"B",10,-6);
-      sc.pt(O1,"O₁",-8,22); sc.pt(O2,"O₂",-8,22);
+      var kd = sc.pt(K,"K",4,22); sc.reg(["ptK"], kd);
+      sc.pt(A,"A",-22,18); sc.pt(B,"B",8,-12);
+      sc.pt(O1,"O₁",-22,-8); sc.pt(O2,"O₂",-8,22);
       return sc;
     }
   };
 
   /* ---------- хранение ---------- */
   var TID = "planimetry-t17";
-  function readAll(){ try{ return JSON.parse(localStorage.getItem("mathExamCourseProgress.v1")||"{}"); }catch(e){ return {}; } }
+  var session = {};
+  function readAll(){
+    if (!document.getElementById("saveWarning").hidden) return session;
+    try{
+      var parsed = JSON.parse(localStorage.getItem("mathExamCourseProgress.v1")||"{}");
+      if (parsed && typeof parsed==="object" && !Array.isArray(parsed)) return parsed;
+    }catch(e){}
+    document.getElementById("saveWarning").hidden=false;
+    return session;
+  }
   function st(){ var a = readAll(); return a[TID] || {}; }
   function save(taskId, patch){
     try{
@@ -551,8 +627,9 @@ if (typeof module !== "undefined") module.exports = G17;
       s.tasks = s.tasks || {};
       var t = s.tasks[taskId] || (s.tasks[taskId] = {});
       Object.keys(patch).forEach(function(k){ t[k] = patch[k]; });
-      localStorage.setItem("mathExamCourseProgress.v1", JSON.stringify(all));
-    }catch(e){}
+      session=all;
+      if (document.getElementById("saveWarning").hidden) localStorage.setItem("mathExamCourseProgress.v1", JSON.stringify(all));
+    }catch(e){document.getElementById("saveWarning").hidden=false;}
   }
 
   document.querySelectorAll(".tab").forEach(function(tab){
@@ -572,26 +649,116 @@ if (typeof module !== "undefined") module.exports = G17;
       var t = s[p.id] || {};
       var b = document.createElement("button");
       b.className = "pcard";
+      var status=[];
+      if(t.proofFirst)status.push("а) собрано без ошибок");
+      else if(t.proofHelp)status.push("а) с помощью");
+      else if(t.proof)status.push("а) собрано");
+      if(t.bFirst)status.push("б) число верно без подсказки");
+      else if(t.bHelp)status.push(t.b?"б) число верно с помощью":"б) с помощью");
+      else if(t.b)status.push("б) число верно");
+      if(t.reason)status.push("есть запись");
+      if(Number.isInteger(t.self))status.push("самооценка "+t.self+"/3");
+      if(!status.length && t.seen)status.push("уже открывали");
       b.innerHTML = '<span class="tag">' + p.tag + '</span><h3 style="margin:6px 0 4px">' + p.title + '</h3>' +
         '<span class="small muted">' + p.cond.slice(0, 80) + '…</span>' +
-        ((t.proof || t.b || t.self != null) ? '<div class="done">' +
-          (t.proof ? "доказательство ✓ " : "") + (t.b ? "· б) ✓ " : "") +
-          (t.self != null ? "· самооценка: " + t.self : "") + '</div>' : "");
+        (status.length ? '<div class="done">'+status.join(" · ")+'</div>' : "");
       b.addEventListener("click", function(){ openTask(p); });
       listHost.appendChild(b);
     });
   }
   var cur = null, curScene = null, placed = new Set(), errors = 0;
+  var guides = {
+    p1:{
+      first:"Для подобия по двум углам нужны две пары равных углов. Ищите их на окружности и внутри неё.",
+      work:"Запишите 8 · PD = 6 · 4. Разделите обе части на 8. Проверьте ответ обратной подстановкой.",
+      why:"Какие углы равны благодаря хордам, а какие — по свойству пересекающихся прямых? Укажите соответствие вершин.",
+      proof:["У каких углов вершины на окружности и общая дуга CB?","Посмотрите на пересечение хорд. Найдите пару вертикальных углов."],
+      hint:["Сопоставьте в треугольниках APC и DPB стороны, лежащие напротив одинаковых углов.","В равенстве AP · PB = CP · PD подставьте три длины и выделите неизвестный множитель."],
+      mistakes:{4:"Это длина BP. Проверьте, получается ли при таком PD одно и то же произведение на каждой хорде.",8:"Это длина CP. Условие не говорит, что P делит CD пополам. Сравните 6 · 4 и 8 · PD.",24:"Получено произведение AP · PB. Какая известная длина умножается на PD?",12:"Проверьте пары множителей. Слева нужны оба отрезка AB, справа оба отрезка CD."}
+    },
+    p2:{
+      first:"Сначала нужны проекции сторон на лучи угла B. Используйте высоты.",
+      work:"Запишите A₁C₁/10 = 3/5. Сначала найдите одну пятую от 10, затем три пятых.",
+      why:"Почему BA₁ сопоставляется именно с BA? Объясните, откуда берётся коэффициент подобия.",
+      proof:["В треугольнике ABA₁ укажите гипотенузу и прилежащий к углу B катет.","В треугольнике CBC₁ выразите BC₁ через косинус угла B.","Сравните отношения BA₁/BA и BC₁/BC. Какой угол заключён между сторонами в каждой паре?"],
+      hint:["Какая сторона большого треугольника соответствует A₁C₁? Сопоставьте стороны напротив B.","Переходите от ABC к меньшему треугольнику. Умножьте AC на cos B один раз."],
+      mistakes:{10:"Это длина AC. При коэффициенте меньше единицы сходственная сторона малого треугольника короче.",0.6:"Найден коэффициент. На какую известную длину нужно его умножить?",3.6:"Получилось 10 · (3/5)². Квадрат коэффициента нужен для отношения площадей. Здесь ищем длину.",8:"Это 10 · sin B. Какая из проекций при B является прилежащим катетом?"}
+    },
+    p3:{
+      first:"Свяжите биссектрису с вписанными углами, затем переходите к дугам и хордам.",
+      work:"Поделите (8√2)² на 2, чтобы найти квадрат катета. Возьмите положительный корень.",
+      why:"Как из равенства углов следует равенство хорд? Где в пункте б) используется прямой угол?",
+      proof:["Рассмотрите два угла, которые образует BW со сторонами угла B.","Какие дуги высекают эти два равных вписанных угла?"],
+      hint:["Найдите угол AWC через противоположный угол вписанного четырёхугольника.","Обозначьте WA = WC = x. Запишите по теореме Пифагора x² + x² = (8√2)²."],
+      mistakes:{64:"Если это квадрат WA, осталось извлечь положительный корень.",128:"Это AC². Разделите его между двумя равными квадратами катетов.",4:"Проверьте, даёт ли сумма двух квадратов этой длины квадрат AC.",[4*Math.SQRT2]:"Получена половина AC. Это радиус, а WA — катет равнобедренного прямоугольного треугольника.",[8*Math.SQRT2]:"Это гипотенуза AC. Каким будет отношение гипотенузы к катету?"}
+    },
+    p4:{
+      first:"Сначала обоснуйте равенство углов при основаниях трапеции.",
+      work:"Сложите четыре площади. Начните со значения 3 и прибавьте к нему две площади, большие в 3 раза, и ещё одну, большую в 9 раз.",
+      why:"Почему для одних пар площадей нужен квадрат коэффициента, а для других достаточно сравнить основания?",
+      proof:["Какие углы при B и D образует секущая BD с параллельными основаниями?","Рассмотрите накрест лежащие углы при C и A для секущей AC."],
+      hint:["Сравните BOC и DOA. Во сколько раз отличаются их основания и во сколько раз площади?","Площадь трапеции состоит из четырёх частей. Для AOB и BOC сравните AO и OC при общей высоте из B. Затем повторите сравнение из C."],
+      mistakes:{3:"Это площадь BOC. Определите площадь подобного ему треугольника DOA.",9:"Такова площадь одного бокового треугольника. Сколько частей отделили диагонали?",27:"Получена площадь DOA. Осталось учесть BOC и оба боковых треугольника.",30:"Сложены только площади треугольников при основаниях. Сопоставьте AOB и BOC по общей высоте.",39:"Похоже, не хватает одной из четырёх частей. Сравните площади AOB и COD."}
+    },
+    p5:{
+      first:"Сначала нужны пары равных углов. Рассмотрите исходящие из M лучи и касательную.",
+      work:"Запишите BC = MA²/MB − MB. Сначала возведите 6 в квадрат, затем разделите на 4 и вычтите 4.",
+      why:"На какую дугу опираются сравниваемые углы? Покажите на чертеже всю секущую и её внутреннюю часть.",
+      proof:["Какие лучи с началом M совпадают у двух треугольников?","Проверьте угол между MA и AB. Какой вписанный угол опирается на ту же дугу?"],
+      hint:["В соотношение MA² = MB · MC входит вся длина от M до дальней точки C. Найдите MC.","Точки идут в порядке M, B, C. Вычтите внешнюю часть секущей из всей длины MC."],
+      mistakes:{9:"Это MC. В ответе нужен внутренний отрезок BC. Где на чертеже начинается искомая часть?",36:"Получено MA². Сначала найдите MC из равенства MB · MC = MA².",4:"Это внешняя часть MB. Какие два отрезка дают в сумме MC?",13:"Чтобы перейти от MC к BC, уберите MB. Проследите порядок точек M, B, C."}
+    },
+    p6:{
+      first:"Сначала нужны данные о взаимном расположении точек и углах при основании каждого треугольника.",
+      work:"Запишите BK/4 = 6/3. Найдите коэффициент и умножьте длину меньшего основания на него.",
+      why:"Почему углы при A и B накрест лежащие? Как соотносятся размеры двух треугольников?",
+      proof:["Установите, между какими точками на каждой прямой лежит K.","Найдите пары радиусов одной и той же окружности.","Определите, какие углы при пересечении AB и O₁O₂ вертикальные.","Перенесите равенство углов при K к углам при A и B через равнобедренные треугольники."],
+      hint:["Какие стороны подобных треугольников являются радиусами? Сравните радиус второй окружности с первым.","Переходите от AK к BK. В пропорции BK/AK = O₂K/O₁K подставьте длины и выразите BK."],
+      mistakes:{2:"Это отношение радиусов. Умножьте на него длину сходственного основания AK.",4:"Это AK. Второй радиус больше первого. Как должно измениться основание?",6:"Это радиус O₂K. Переходите от AK к BK с помощью отношения радиусов.",12:"Это длина диаметра второй окружности. Секущая не проходит через центры."}
+    }
+  };
+  var wrongCount, hintLevel, proofMiss, bHelp, proofHelp, wasKnown, lastWrong;
+  function showBHint(value){
+    var g=guides[cur.id], msg=hintLevel<2 ? g.hint[hintLevel] : g.work, specific=false;
+    if (Number.isFinite(value)) {
+      var key=Object.keys(g.mistakes).find(function(k){return Math.abs(+k-value)<1e-8;});
+      var repeated=Number.isFinite(lastWrong)&&Math.abs(lastWrong-value)<1e-8;
+      if (value<=0) msg="Искомая величина положительна. "+msg;
+      else if (key && !repeated) {msg=g.mistakes[key];specific=true;}
+      lastWrong=value;
+    }
+    if(!specific)hintLevel++;
+    bHelp=true;
+    if(placed.size!==cur.proof.length)proofHelp=true;
+    save(cur.id,{bHelp:true,proofHelp:proofHelp});
+    var out=document.getElementById("tBFb");
+    out.className=Number.isFinite(value)?"feedback on bad":"feedback on";
+    out.textContent=msg;
+    var next=document.getElementById("hintB");
+    next.disabled=hintLevel>=3;
+    next.textContent=next.disabled?"Подсказки просмотрены":"Ещё подсказка";
+    document.getElementById("tB").focus();
+  }
   function openTask(p){
     cur = p; placed.clear(); errors = 0;
+    var before=(st().tasks||{})[p.id]||{};
+    wrongCount=0; hintLevel=0; lastWrong=NaN; proofMiss={};
+    bHelp=!!before.bHelp; proofHelp=!!before.proofHelp;
+    wasKnown=!!(before.seen || before.b || before.proof || before.self!=null || before.reason || bHelp || proofHelp);
+    if(!before.seen)save(cur.id,{seen:true});
+    document.getElementById("reason").value=before.reason||"";
+    document.getElementById("question").textContent=guides[p.id].why;
+    document.getElementById("hintB").disabled=false;
+    document.getElementById("hintB").textContent="Подсказка";
     document.getElementById("taskList").style.display = "none";
     document.getElementById("taskView").style.display = "block";
-    document.getElementById("tTag").textContent = "опора: " + p.tag;
+    document.getElementById("tTag").textContent = (wasKnown?"Повтор · ":"Подготовка · ") + p.tag;
     document.getElementById("tTitle").textContent = p.title;
     document.getElementById("tCond").textContent = p.cond;
     document.getElementById("tCondB").textContent = p.condB;
     document.getElementById("tErr").textContent = "0";
     curScene = DRAW[p.id]();
+    curScene.svg.setAttribute("aria-label",p.title+". "+p.cond+" "+p.condB);
     var fig = document.getElementById("tFig");
     fig.innerHTML = ""; fig.appendChild(curScene.svg);
     document.getElementById("tProof").innerHTML = "";
@@ -604,6 +771,7 @@ if (typeof module !== "undefined") module.exports = G17;
       b.textContent = p.proof[i].t;
       b.dataset.step = i;
       b.addEventListener("mouseenter", function(){ applyHl(curScene, p.proof[i].hl); });
+      b.addEventListener("focus", function(){ applyHl(curScene, p.proof[i].hl); });
       b.addEventListener("click", function(){
         if (placed.has(i)) return;
         var step = p.proof[i], needs = step.needs || (i ? [i-1] : []);
@@ -613,14 +781,27 @@ if (typeof module !== "undefined") module.exports = G17;
           fb.className = "feedback";
           if (placed.size === p.proof.length){
             fb.className = "feedback on ok";
-            fb.textContent = "Доказательство собрано" + (errors ? " (ошибок по пути: " + errors + ")." : " без единой ошибки.");
-            save(p.id, { proof: true });
+            fb.textContent = "Доказательство собрано" + (proofHelp ? " с помощью." : wasKnown ? " при повторе." : " без ошибок.") + " Восстановите ход рассуждений своими словами.";
+            save(p.id, !wasKnown && !proofHelp ? {proof:true,proofFirst:true} : {proof:true});
           }
         } else {
           errors++;
           document.getElementById("tErr").textContent = errors;
           fb.className = "feedback on bad";
-          fb.textContent = step.early || "Какое утверждение нужно обосновать перед этим шагом?";
+          proofHelp=true;
+          save(cur.id,{proofHelp:true});
+          var missing=needs.find(function(j){return !placed.has(j);});
+          // Подсказываем первое доступное обоснование в цепочке предпосылок.
+          while(missing>0){
+            var prev=(p.proof[missing].needs||[missing-1]).find(function(j){return !placed.has(j);});
+            if(prev===undefined)break;
+            missing=prev;
+          }
+          var key=i+"-"+missing;
+          proofMiss[key]=(proofMiss[key]||0)+1;
+          fb.textContent = proofMiss[key]===1 ? (step.early || guides[p.id].first) :
+            (proofMiss[key]===2 ? guides[p.id].proof[missing] : "Попробуйте этот шаг и объясните его. "+p.proof[missing].t);
+          if(proofMiss[key]>1)applyHl(curScene,p.proof[missing].hl);
           b.classList.add("shake");
           setTimeout(function(){ b.classList.remove("shake"); }, 500);
         }
@@ -637,19 +818,31 @@ if (typeof module !== "undefined") module.exports = G17;
     });
     var ans = document.getElementById("tBAns");
     ans.className = "answerline"; ans.textContent = p.ansLine;
+    var form=document.getElementById("selfQuestions");
+    form.reset();
+    if(before.review){
+      ["a","b","result"].forEach(function(name){form.elements[name].value=before.review[name]||"";});
+    }
     renderSelf();
     applyHl(curScene, []);
+    document.getElementById("tTitle").focus();
   }
   function addProofStep(i){
     placed.add(i);
     var li = document.createElement("li");
     li.textContent = cur.proof[i].t;
+    li.tabIndex=0;
+    li.addEventListener("focus",function(){applyHl(curScene,cur.proof[i].hl);});
+    if (curScene.markEqual && placed.size===cur.proof.length)curScene.markEqual();
     li.addEventListener("mouseenter", function(){ applyHl(curScene, cur.proof[i].hl); });
     li.addEventListener("click", function(){ applyHl(curScene, cur.proof[i].hl); });
     document.getElementById("tProof").appendChild(li);
     applyHl(curScene, cur.proof[i].hl);
   }
   document.getElementById("tShowAll").addEventListener("click", function(){
+    if (placed.size===cur.proof.length) return;
+    proofHelp=true;
+    save(cur.id,{proofHelp:true});
     cur.proof.forEach(function(_, i){ if (!placed.has(i)) addProofStep(i); });
     document.getElementById("tPool").innerHTML = "";
     var fb = document.getElementById("tProofFb");
@@ -661,32 +854,77 @@ if (typeof module !== "undefined") module.exports = G17;
     document.getElementById("taskList").style.display = "grid";
     renderList();
   });
+  document.getElementById("reason").addEventListener("input",function(){
+    save(cur.id,{reason:this.value});
+  });
+  document.getElementById("hintB").addEventListener("click",function(){showBHint();});
   document.getElementById("tBCheck").addEventListener("click", function(){
-    var fb = document.getElementById("tBFb");
-    if (G17.eq(document.getElementById("tB").value, cur.answer)){
-      fb.className = "feedback on ok"; fb.textContent = "Верно.";
-      save(cur.id, { b: true });
+    var fb = document.getElementById("tBFb"), input=document.getElementById("tB");
+    var value=G17.parseAns(input.value);
+    if (!Number.isFinite(value)){
+      fb.className="feedback on bad";
+      fb.textContent="Введите число или дробь с ненулевым знаменателем. Проверьте запись и попробуйте ещё раз.";
+      input.focus();return;
+    }
+    if (G17.eq(input.value, cur.answer)){
+      fb.className = "feedback on ok";
+      fb.textContent = "Число верно. " + (bHelp||proofHelp||wrongCount ? "Работа с помощью." : wasKnown ? "Повтор знакомой задачи." : "Вычисление без подсказки.") + " Запишите, как вы его получили.";
+      var answer={b:true,bHelp:bHelp || proofHelp};
+      if(!wasKnown && !answer.bHelp)answer.bFirst=true;
+      save(cur.id,answer);
     } else {
-      fb.className = "feedback on bad"; fb.textContent = "Пока нет — раскройте решение по шагам.";
+      wrongCount++;
+      showBHint(value);
+      input.select();
     }
   });
   document.getElementById("tB").addEventListener("keydown", function(e){ if (e.key === "Enter") document.getElementById("tBCheck").click(); });
   document.getElementById("tBSol").addEventListener("click", function(){
+    if (curScene.markRight)curScene.markRight();
+    if(placed.size!==cur.proof.length){
+      proofHelp=true;
+      save(cur.id,{proofHelp:true});
+    }
+    bHelp=true;
+    save(cur.id,{bHelp:true});
+    document.getElementById("tBFb").className="feedback on";
+    document.getElementById("tBFb").textContent="Разбор открыт. Следующий ответ здесь будет отмечен как работа с помощью.";
     document.querySelectorAll("#tBSteps .step").forEach(function(s){ s.classList.add("on"); });
     document.getElementById("tBAns").classList.add("on");
   });
+  var selfQuestions=document.getElementById("selfQuestions");
   function renderSelf(){
-    var host = document.getElementById("tSelf");
-    host.innerHTML = "";
-    var chosen = ((st().tasks || {})[cur.id] || {}).self;
-    for (var i = 0; i <= 3; i++)(function(i){
-      var b = document.createElement("button");
-      b.textContent = i;
-      b.setAttribute("aria-pressed", chosen === i ? "true" : "false");
-      b.addEventListener("click", function(){ save(cur.id, { self: i }); renderSelf(); });
-      host.appendChild(b);
-    })(i);
+    var saved = ((st().tasks || {})[cur.id] || {}).self;
+    var fields=selfQuestions.elements;
+    var a=fields.a.value, b=fields.b.value, result=fields.result.value;
+    var note=document.getElementById("selfNote"), button=document.getElementById("tSelf");
+    var previous=Number.isInteger(saved) ? "Сохранённая самооценка — "+saved+" из 3. " : "";
+    if (!a || !b || !result) {
+      note.textContent=previous+"Ответьте на три вопроса, чтобы сверить балл.";
+      button.disabled=true;
+      return;
+    }
+    var score=a==="yes"?1:0;
+    var explanation=score ? "Засчитано доказательство а)." : "Идея или число без обоснования балла не дают.";
+    if (b!=="none" && result!=="other") {
+      if (a==="no" && b==="uses"){
+        if(result==="right") score=1;
+        explanation="Расчёт в б) опирается на недоказанный пункт а). Восстановите доказательство.";
+      } else {
+        score+=result==="right"?2:1;
+        explanation=result==="arithmetic" ? "Проверьте арифметику в б), сохранив обоснованный ход решения." :
+          a==="yes" ? "Оба пункта обоснованы." : "Обоснование б) не требует результата а).";
+      }
+    }
+    note.textContent="По вашим ответам — "+score+" из 3. "+explanation+" "+previous;
+    button.disabled=false;
+    button.onclick=function(){
+      save(cur.id,{self:score,review:{a:a,b:b,result:result}});
+      note.textContent="Самооценка — "+score+" из 3. "+explanation+" Окончательную оценку даёт учитель.";
+      button.disabled=true;
+    };
   }
+  selfQuestions.addEventListener("change",renderSelf);
   renderList();
 })();
 </script>

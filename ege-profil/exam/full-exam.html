@@ -182,7 +182,7 @@
   </section>
 </div>
 
-<script src="bank.js"></script>
+<script src="bank.js?v=20261227-17"></script>
 <script src="practice-2027.js?v=20261117"></script>
 <script>
 /* ================= ЛОГИКА (без DOM) ================= */
@@ -364,10 +364,14 @@ if (typeof module !== "undefined") module.exports = FE;
   function genTasks(seed){
     if (edition2027) return practice;
     bankSeed(seed);
-    return modules.map(function(m){ return { id:m.id, title:m.title, detailed:!!m.detailed, t:m.make() }; });
+    return modules.map(function(m){
+      const warmup = m.id === 17 && A.plane17 !== true;
+      return { id:m.id, title:warmup ? "Разминка по планиметрии из сохранённой попытки" : m.title,
+               detailed:!!m.detailed, t:m.id === 17 && !warmup ? m.make(true) : m.make() };
+    });
   }
   function trainerHref(line){
-    if (!edition2027) return FE.TRAINER[line];
+    if (!edition2027 && line !== 17) return FE.TRAINER[line];
     const section = line <= 12 || line === 16 ? "start" : "part-two";
     return "../" + section + "/index.html#fipi/2027/" + line;
   }
@@ -395,6 +399,8 @@ if (typeof module !== "undefined") module.exports = FE;
     if (!ready) return;
     A = { seed: (Date.now() ^ (Math.random()*1e9)) >>> 0, start: Date.now(),
           noTimer: document.getElementById("optNoTimer").checked, answers:{}, marks:{}, done:false };
+    // Прежние незавершённые попытки сохраняют исходное условие №17.
+    if (!edition2027) A.plane17 = true;
     saveActive();
     beginExam();
   });
@@ -584,7 +590,7 @@ if (typeof module !== "undefined") module.exports = FE;
           '</ol><p class="answerline">' + x.t.answerLine + '</p></details>' +
           rubricView(x.t) +
           '<p class="small muted" style="margin-top:10px">' +
-          (edition2027 ? "Сверьте свою запись и поставьте учебный балл" : "Сверьте свою запись на бумаге и поставьте балл, как поставил бы эксперт") +
+          (edition2027 || x.id === 17 ? "Сверьте свою запись и поставьте учебный балл" : "Сверьте свою запись на бумаге и поставьте балл, как поставил бы эксперт") +
           ' (максимум ' + FE.MAXP[x.id] + '):</p>' +
           '<div class="chips" data-line="' + x.id + '"></div>' +
           '<p class="practice"><a href="' + trainerHref(x.id) + '">→ отработать эту линию в тренажёре</a></p>';
@@ -607,7 +613,7 @@ if (typeof module !== "undefined") module.exports = FE;
     });
   }
   function rubricView(task){
-    if (!edition2027 || !Array.isArray(task.rubric)) return "";
+    if (!Array.isArray(task.rubric)) return "";
     const points = task.rubric.map(row => "<li><b>" + esc(row.points) + "</b>. " + esc(row.criterion) + "</li>").join("");
     const source = task.criteriaUrl ? '<p><a href="' + esc(task.criteriaUrl) + '">Критерии ФИПИ</a></p>' : "";
     return '<details class="support"><summary>Учебные критерии</summary><ul>' + points + '</ul>' + source + '</details>';
