@@ -315,6 +315,17 @@ function answerFeedback(q,input,l,t,mode,step){
   const specific=ProfilePracticeFeedback.forAnswer({lesson:l,task:t,question:q,step,mode,input});
   if(specific)return specific;
  }
+ if(!boardSession&&!boardAdapter&&mode!=='guided'&&!q.strictNumeric&&!q.retry&&!q.choices){
+  // Keep the authored diagnostics above. A final-answer attempt has no active guided step.
+  const value=ProfileCheck.number(input);
+  if((l.id==='prob-count'||l.id==='prob-independent')&&(value<0||value>1))return 'Вероятность лежит от 0 до 1. Проверьте, не записано ли число исходов или количество процентов вместо вероятности.';
+  if(l.id==='applied-formula-limit'&&t.meta?.kind==='braking'&&value>t.meta.speed/t.meta.acceleration)return 'Сравните время с моментом остановки. Разделите начальную скорость на замедление. После остановки эта формула пути уже не действует.';
+  if(['vec-length','stereo-cube','applied-motion'].includes(l.id)&&value<=0)return l.id==='vec-length'?'Длина не бывает отрицательной. Проверьте, допускает ли условие нулевой ответ.':'Искомая величина должна быть положительной. Проверьте знак и смысл результата.';
+  if(['geo-angles','vec-length','stereo-cube','prob-count','prob-independent','algebra-exponential','expr-powers','calc-tangent','applied-formula-limit','applied-motion','fn-line','calc-extreme'].includes(l.id)){
+   const intermediate=t.steps.slice(0,-1).some(row=>typeof row.answer==='number'&&ProfileCheck.check(row.answer,input,null,row));
+   if(intermediate)return 'Это значение встречается в промежуточном вычислении. Перечитайте последний вопрос и проверьте, какое действие осталось выполнить.';
+  }
+ }
  if(!boardSession&&!boardAdapter&&mode==='guided'&&!q.strictNumeric&&!q.retry){
   const cue=shortCue(t,step,mode)||q.hint;
   if(cue&&!/<[a-z]/i.test(cue))return cue;
@@ -681,11 +692,20 @@ function practice(l,mode){
   else feed.textContent=kind==='empty'?'Сначала введите или выберите ответ.':kind==='format'?'Не удалось прочитать число. Введите, например, 0,75 или 3/4. Это не считается ошибкой решения.':kind==='wrong'?'Пока не сходится. '+answerFeedback(q,s.draft,l,t,mode,s.step) : '';
   formatDisplay(feed);
  }
- boardRenderFeedback=showFeedback;showFeedback(solved?'right':'none');
+ // A past error affects credit for this attempt, but does not make a later step wrong.
+ const submitted=s.submissions;
+ const last=!boardSession&&submitted?.taskId===t.id&&submitted.started===s.started?
+  submitted.steps.find(item=>item.step===(mode==='guided'?s.step:0))?.last:null;
+ const currentWrong=!solved&&s.wrong&&last?.correct===false&&last.answer===s.draft;
+ boardRenderFeedback=showFeedback;showFeedback(solved?'right':currentWrong?'wrong':'none');
+ if(!boardSession&&submitted?.taskId===t.id&&submitted.started===s.started)document.getElementById('difficulty-help').hidden=!currentWrong;
  if(solved)for(const input of form.querySelectorAll('input'))input.disabled=true;
  if(boardSession)for(const input of form.querySelectorAll('input[type="text"]'))input.maxLength=200;
  function draft(){if(!ensureCurrent())return false;s.draft=String(new FormData(form).get('answer')||'');if(boardSession){s.draft=s.draft.slice(0,200);const input=form.querySelector('input[type="text"]');if(input){s.draft=s.draft.replace(/</g,'‹').replace(/>/g,'›');input.value=s.draft;}}save();return true;}
  form.addEventListener('input',draft);form.addEventListener('change',draft);
+ if(!boardSession)form.addEventListener('input',()=>{
+  if(!submit.disabled){showFeedback('none');document.getElementById('difficulty-help').hidden=true;}
+ });
  form.onsubmit=e=>{
   e.preventDefault();if(submit.disabled||!draft())return;
   if(!s.draft.trim()){showFeedback('empty');return;}

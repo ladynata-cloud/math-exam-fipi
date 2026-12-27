@@ -17349,12 +17349,13 @@ const api={items,extras,progress};root.ProfileSecondPart=api;if(typeof module!==
     ], answer, { kind: 'pressure', surface, density, gravity, depth }, [row('На поверхности p₀', surface, 'Па'), row('Плотность ρ', density, 'кг/м³'), row('Ускорение g', gravity, 'м/с²'), row('Глубина h', depth, 'м')], 'Давление p, кПа', 'Сначала формула даёт давление в паскалях. Перевод в килопаскали — отдельное последнее действие.');
   }
   function braking(id, speed, acceleration, distance) {
+    const squareTerm = acceleration === 2 ? 't²' : f(acceleration / 2) + 't²';
     const coefficient = 2 * speed / acceleration, constant = 2 * distance / acceleration;
     const discr = coefficient ** 2 - 4 * constant, radical = Math.sqrt(discr), answer = (coefficient - radical) / 2, second = (coefficient + radical) / 2;
-    return T(id, `Автомобиль начал тормозить со скорости ${speed} м/с с постоянным замедлением ${acceleration} м/с². До остановки путь за t секунд равен S = ${speed}t − ${f(acceleration / 2)}t². За какое время он проедет ${distance} м? Найди время в секундах; формула применяется только до остановки.`, [
-      S(`Подставляем S = ${distance}: ${speed}t − ${f(acceleration / 2)}t² = ${distance}. Переносим всё в правую часть равенства, затем меняем части местами. ${acceleration === 2 ? '' : 'Делим обе части на ' + f(acceleration / 2) + '. '}Получаем t² − ${f(coefficient)}t + ${f(constant)} = 0. Вычисли дискриминант: ${f(coefficient)}² − 4 · ${f(constant)}.`, discr, 'Знак среднего коэффициента отрицательный, но его квадрат положительный.', `D = ${f(discr)}.`),
+    return T(id, `Автомобиль начал тормозить со скорости ${speed} м/с с постоянным замедлением ${acceleration} м/с². До остановки путь за t секунд равен S = ${speed}t − ${squareTerm}. За какое время он проедет ${distance} м? Найди время в секундах; формула применяется только до остановки.`, [
+      S(`Подставляем S = ${distance}: ${speed}t − ${squareTerm} = ${distance}. Переносим всё в правую часть равенства, затем меняем части местами. ${acceleration === 2 ? '' : 'Делим обе части на ' + f(acceleration / 2) + '. '}Получаем t² − ${f(coefficient)}t + ${f(constant)} = 0. Вычисли дискриминант: ${f(coefficient)}² − 4 · ${f(constant)}.`, discr, 'Знак среднего коэффициента отрицательный, но его квадрат положительный.', `D = ${f(discr)}.`),
       S(`Найди квадратный корень из ${f(discr)}.`, radical, 'Нужен неотрицательный корень.', `√D = ${f(radical)}.`),
-      S(`Вычисли меньший корень: (${f(coefficient)} − ${f(radical)}) : 2.`, answer, `Скорость упадёт до нуля через ${speed} : ${acceleration} секунд. Сравни оба корня с этим временем. Какой из них относится к движению автомобиля?`, `t = ${f(answer)} с. Другой корень ${f(second)} с позже остановки (${f(speed / acceleration)} с), его не берём.`, 'target')
+      S(`Корни имеют вид (${f(coefficient)} ± ${f(radical)}) : 2. Какой из них задаёт время до остановки? Запиши это время в секундах.`, answer, `Скорость упадёт до нуля через ${speed} : ${acceleration} секунд. Сравни оба корня с этим временем. Какой из них относится к движению автомобиля?`, `t = ${f(answer)} с. Другой корень ${f(second)} с позже остановки (${f(speed / acceleration)} с), его не берём.`, 'target')
     ], answer, { kind: 'braking', speed, acceleration, distance }, [row('Начальная скорость', speed, 'м/с'), row('Замедление', acceleration, 'м/с²'), row('Пройденный путь', distance, 'м')], `Время прохождения ${distance} м, с`, 'После остановки формула торможения больше не описывает движение. Из двух корней подходит только время от 0 до момента остановки.');
   }
   function decay(id, coefficient, initial, final) {
@@ -66004,7 +66005,7 @@ root.ProfileCalmUI={create,KEY};
     function permitted() { return !disposed && (typeof options.onHelp !== 'function' || options.onHelp() !== false); }
     function updateNext() {
       next.setAttribute('aria-disabled', String(shown === authored.length));
-      next.textContent = shown < authored.length ? `Следующий шаг: ${shown + 1} из ${authored.length}` : `Все ${authored.length} шагов открыты`;
+      next.textContent = shown < authored.length ? `Следующий шаг: ${shown + 1} из ${authored.length}` : `Разбор завершён. Открыто шагов — ${authored.length} из ${authored.length}`;
     }
     function appendStep() {
       const step = authored[shown], item = document.createElement('li');
@@ -67267,6 +67268,17 @@ function answerFeedback(q,input,l,t,mode,step){
   const specific=ProfilePracticeFeedback.forAnswer({lesson:l,task:t,question:q,step,mode,input});
   if(specific)return specific;
  }
+ if(!boardSession&&!boardAdapter&&mode!=='guided'&&!q.strictNumeric&&!q.retry&&!q.choices){
+  // Keep the authored diagnostics above. A final-answer attempt has no active guided step.
+  const value=ProfileCheck.number(input);
+  if((l.id==='prob-count'||l.id==='prob-independent')&&(value<0||value>1))return 'Вероятность лежит от 0 до 1. Проверьте, не записано ли число исходов или количество процентов вместо вероятности.';
+  if(l.id==='applied-formula-limit'&&t.meta?.kind==='braking'&&value>t.meta.speed/t.meta.acceleration)return 'Сравните время с моментом остановки. Разделите начальную скорость на замедление. После остановки эта формула пути уже не действует.';
+  if(['vec-length','stereo-cube','applied-motion'].includes(l.id)&&value<=0)return l.id==='vec-length'?'Длина не бывает отрицательной. Проверьте, допускает ли условие нулевой ответ.':'Искомая величина должна быть положительной. Проверьте знак и смысл результата.';
+  if(['geo-angles','vec-length','stereo-cube','prob-count','prob-independent','algebra-exponential','expr-powers','calc-tangent','applied-formula-limit','applied-motion','fn-line','calc-extreme'].includes(l.id)){
+   const intermediate=t.steps.slice(0,-1).some(row=>typeof row.answer==='number'&&ProfileCheck.check(row.answer,input,null,row));
+   if(intermediate)return 'Это значение встречается в промежуточном вычислении. Перечитайте последний вопрос и проверьте, какое действие осталось выполнить.';
+  }
+ }
  if(!boardSession&&!boardAdapter&&mode==='guided'&&!q.strictNumeric&&!q.retry){
   const cue=shortCue(t,step,mode)||q.hint;
   if(cue&&!/<[a-z]/i.test(cue))return cue;
@@ -67633,11 +67645,20 @@ function practice(l,mode){
   else feed.textContent=kind==='empty'?'Сначала введите или выберите ответ.':kind==='format'?'Не удалось прочитать число. Введите, например, 0,75 или 3/4. Это не считается ошибкой решения.':kind==='wrong'?'Пока не сходится. '+answerFeedback(q,s.draft,l,t,mode,s.step) : '';
   formatDisplay(feed);
  }
- boardRenderFeedback=showFeedback;showFeedback(solved?'right':'none');
+ // A past error affects credit for this attempt, but does not make a later step wrong.
+ const submitted=s.submissions;
+ const last=!boardSession&&submitted?.taskId===t.id&&submitted.started===s.started?
+  submitted.steps.find(item=>item.step===(mode==='guided'?s.step:0))?.last:null;
+ const currentWrong=!solved&&s.wrong&&last?.correct===false&&last.answer===s.draft;
+ boardRenderFeedback=showFeedback;showFeedback(solved?'right':currentWrong?'wrong':'none');
+ if(!boardSession&&submitted?.taskId===t.id&&submitted.started===s.started)document.getElementById('difficulty-help').hidden=!currentWrong;
  if(solved)for(const input of form.querySelectorAll('input'))input.disabled=true;
  if(boardSession)for(const input of form.querySelectorAll('input[type="text"]'))input.maxLength=200;
  function draft(){if(!ensureCurrent())return false;s.draft=String(new FormData(form).get('answer')||'');if(boardSession){s.draft=s.draft.slice(0,200);const input=form.querySelector('input[type="text"]');if(input){s.draft=s.draft.replace(/</g,'‹').replace(/>/g,'›');input.value=s.draft;}}save();return true;}
  form.addEventListener('input',draft);form.addEventListener('change',draft);
+ if(!boardSession)form.addEventListener('input',()=>{
+  if(!submit.disabled){showFeedback('none');document.getElementById('difficulty-help').hidden=true;}
+ });
  form.onsubmit=e=>{
   e.preventDefault();if(submit.disabled||!draft())return;
   if(!s.draft.trim()){showFeedback('empty');return;}

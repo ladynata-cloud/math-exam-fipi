@@ -170,7 +170,7 @@
       const solution = VIEWS[key].solve();
       const units = { 1: 'Запиши четыре цифры подряд в порядке строк таблицы.', 2: 'Сколько целых упаковок нужно купить?', 3: 'Запиши площадь в квадратных метрах.', 4: 'Запиши, на сколько процентов больше площадь.', 5: 'Запиши наименьшую полную стоимость в рублях.' };
       const node = api.question({
-        id: 'apartment-' + group,
+        id: 'apartment-' + group, context: identity,
         number: group,
         condition,
         fields: [{ key: 'answer', label: units[group], value: cache.value, type: 'text', inputMode: group < 3 ? 'numeric' : 'decimal' }],
@@ -235,13 +235,13 @@
         mountApartment();
       }));
       const questions = [1, 2, 3, 4, 5].map(card);
-      api.mount({ title: 'Квартира · задания 1–5', condition: apartmentCondition(), visual: apartmentFigure(), controls, questions, nativeRoots: [nativeRoot] });
+      api.mount({ title: 'Квартира · задания 1–5', condition: apartmentCondition(), visual: apartmentFigure(), controls, questions, nativeRoots: [nativeRoot], restart: () => { drafts.clear(); mountApartment(); } });
     }
     mountApartment();
-    global.PracticalBoard?.register({id:'practice-1-5-apartments',get:()=>({plan:planIndex,selected:{...selected},snapshots:[1,2,3,4,5].map(g=>({...snapshots.get(g),objects:snapshots.get(g).objects.slice()}))}),
+    api.keepVariant?.({id:'practice-1-5-apartments',get:()=>({plan:planIndex,selected:{...selected},snapshots:[1,2,3,4,5].map(g=>({...snapshots.get(g),objects:snapshots.get(g).objects.slice()}))}),
       valid:d=>global.PracticalBoard.exact(d,['plan','selected','snapshots'])&&Number.isInteger(d.plan)&&d.plan>=0&&d.plan<PLANS.length&&global.PracticalBoard.exact(d.selected,['1','2','3','4','5'])&&[1,2,3,4,5].every(g=>typeof d.selected[g]==='string'&&VIEWS[d.selected[g]]?.g===g)&&Array.isArray(d.snapshots)&&d.snapshots.length===5&&d.snapshots.every(x=>global.PracticalBoard.exact(x,['plan','objects','room','A','B'])&&x.plan===d.plan&&Array.isArray(x.objects)&&x.objects.length===4&&new Set(x.objects).size===4&&x.objects.every(v=>Object.values(PLANS[d.plan].rooms).some(r=>r.role===v))&&[x.room,x.A,x.B].every(v=>Number.isInteger(v)&&v>=1&&v<=8))&&(d.selected[4]!=='4.x'||(()=>{const x=d.snapshots[3],cells=n=>PLANS[d.plan].rooms[n].r.reduce((sum,r)=>sum+r[2]*r[3],0),a=cells(x.A),b=cells(x.B);return a>b&&Number.isInteger((a-b)*100/b);})()),
       describe:d=>[1,2,3,4,5].map(g=>global.PracticalBoard.description(({1:'map',2:'packs',3:'area',4:'percent',5:d.selected[g]==='5.2'?'cost':'compare'})[g],{answer:null},4)),
-      set:d=>{planIndex=d.plan;switchPlan(d.plan);drafts.clear();snapshots.clear();for(const g of [1,2,3,4,5]){selected[g]=d.selected[g];snapshots.set(g,{...d.snapshots[g-1],objects:d.snapshots[g-1].objects.slice()});}state.solved=new Set();state.streak=0;mountApartment();}});
+      set:d=>{planIndex=d.plan;switchPlan(d.plan);drafts.clear();snapshots.clear();for(const g of [1,2,3,4,5]){selected[g]=d.selected[g];snapshots.set(g,{...d.snapshots[g-1],objects:d.snapshots[g-1].objects.slice()});}if(global.OgeCourseSharedMode){state.solved=new Set();state.streak=0;}mountApartment();}});
   });
 
   api.register('land-plots', function plotVariant() {
@@ -351,7 +351,7 @@
       const labels = { match: 'Запиши четыре цифры подряд в порядке столбцов таблицы.', geom: 'Запиши найденную величину', tiles: 'Сколько целых упаковок понадобилось?', percent: 'Запиши ответ в процентах.', econ: /часов/.test(conditionNode.textContent) ? 'Через сколько часов окупится разница расходов?' : 'Запиши наименьшую стоимость покупки с доставкой в рублях.' };
       const label = record.type === 'geom' ? labels.geom + ' (' + record.unit.replace('кв.м', 'м²') + ').' : labels[record.type];
       const node = api.question({
-        id: 'plot-' + (record.index + 1), number: record.index + 1,
+        id: 'plot-' + (record.index + 1), context: query('#vnum')?.textContent, number: record.index + 1,
         condition: conditionNode,
         fields: [{ key: 'answer', label, value: record.draft, type: 'text', inputMode: record.type === 'match' ? 'numeric' : 'decimal' }],
         page: 'land', helpType: record.type,
@@ -397,7 +397,7 @@
       next.type = 'button';
       next.addEventListener('click', () => { query('#newvar-btn').click(); mountPlot(); });
       controls.append(next);
-      api.mount({ title: 'Дачный участок · задания 1–5', condition: condition(), visual: plotFigure(), controls, questions: records.map(card), nativeRoots: [nativeRoot] });
+      api.mount({ title: 'Дачный участок · задания 1–5', condition: condition(), visual: plotFigure(), controls, questions: records.map(card), nativeRoots: [nativeRoot], restart: () => global.location.reload() });
     }
     mountPlot();
     global.PracticalBoard?.register({id:'practice-1-5-land-plots',...global.PracticalNativeVariant,set:d=>{global.PracticalNativeVariant.set(d);mountPlot();}});

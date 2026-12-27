@@ -4248,6 +4248,51 @@ const el=(tag,text,cls)=>{const n=doc.createElement(tag);if(text!=null)n.textCon
 const fmt=n=>Number(n.toFixed(2)).toLocaleString('ru-RU');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const memories=new Map();
+
+// Карточки выбора типа задания должны работать и без мыши.
+function prepareTypeCards(){
+ for(const card of doc.querySelectorAll('#main .rzcard,#main .tcard')){
+  if(card.hasAttribute('tabindex'))continue;
+  card.setAttribute('role','button');card.tabIndex=0;
+  card.addEventListener('keydown',event=>{
+   if(event.target!==card||event.defaultPrevented||!['Enter',' '].includes(event.key))return;
+   event.preventDefault();if(!event.repeat)card.click();
+  });
+ }
+}
+
+// После зачёта показываем именно отправленное число, включая неверные ответы.
+// У №17 остаётся ещё одна попытка, пока «Ответить» доступна.
+function refreshControls(){
+ prepareTypeCards();
+ const [answer,check,next]=({16:['#qAns','#qCheck','#qNext'],17:['#ans','#chk','#nxt'],18:['#qIn','#qOk','#qNext']})[page];
+ const field=q(answer),submit=q(check),proceed=q(next);
+ if(!field||!submit)return;
+ if(page===18&&proceed&&!submit.disabled)submit.disabled=true;
+ if(submit.disabled&&proceed&&!field.disabled)field.disabled=true;
+}
+if(page===16&&!global.OgeGeometryBoardMode){
+
+// Пробел между цифрами не должен превращать два числа в один ответ.
+function checkNumberFormat(event){
+ const action=event.target.closest?.('#qCheck,#check');
+ if(event.type==='click'&&!action)return;
+ if(event.type==='keydown'&&(event.key!=='Enter'||!event.target.matches('#qAns,#ans')))return;
+ const field=doc.querySelector((action||event.target).id.startsWith('q')?'#qAns':'#ans');
+ if(!field||field.disabled||!/\d\s+\d/.test(field.value))return;
+ event.preventDefault();event.stopImmediatePropagation();
+ field.setCustomValidity('Запишите одно число без пробелов между цифрами.');
+ field.reportValidity();field.setCustomValidity('');
+}
+doc.addEventListener('click',checkNumberFormat,true);
+doc.addEventListener('keydown',checkNumberFormat,true);
+
+}
+if(page!==15&&!global.OgeGeometryBoardMode&&q('#main')){
+ refreshControls();
+ new MutationObserver(refreshControls).observe(q('#main'),{subtree:true,childList:true,attributes:true,attributeFilter:['disabled']});
+}
+
 function details(label){const d=el('details',null,'ocg-details');d.append(el('summary',label));return d;}
 function button(text,action){const b=el('button',text,'ocg-button');b.type='button';b.addEventListener('click',action);return b;}
 function range(host,key,label,min,max,value,step=1){const wrap=el('label',null,'ocg-control'),caption=el('span',label),out=el('output',fmt(value)),input=el('input');input.type='range';Object.assign(input,{min,max,value,step});input.dataset.geometryControl=key;input.setAttribute('aria-label',label);wrap.append(caption,out,input);host.append(wrap);input.addEventListener('input',()=>out.textContent=fmt(+input.value));return input;}
