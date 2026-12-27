@@ -228,10 +228,10 @@
       "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142"
     },
     "courses/vilenkin-5-part-1/index.html": {
-      "beforeSha256": "c24a34c8deb89261c203c4a3a25ac5baf88f7fc23f086797cadf8fdcc1d6d758",
-      "afterSha256": "7c29c295f0ccfaf195228fa3849f5ebc06c969690097632c69807a14c878d823",
+      "beforeSha256": "384cf52aa78492c12001364e49fc891ac8acb18369b79c21ca3f827e8a3ef648",
+      "afterSha256": "fda1aac97cd42105a0e107b8ee82568cbb9e2bbf1ac3fcffceb9d3e90a9b23e5",
       "placement": "before-head-close",
-      "sourceSha": "229f3617a44c093618626efc74fa01db4a4472af"
+      "sourceSha": "db9d2932153f318dc4b2b7d38cfb5f319c7157f0"
     },
     "courses/vilenkin-6-part-1/textbook.html": {
       "beforeSha256": "4ba09b250295e5ddb7394cfb028dd95637b50b6b1928e1fb2fd171def6ec58b6",
@@ -2314,10 +2314,10 @@
       "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
     },
     "school/peterson5/index.html": {
-      "beforeSha256": "05fbfaf31871ca0a723c9a9dfdb49a39262c1f413dbfc08d5816700dd5980de1",
-      "afterSha256": "c812476d8682083eee0400af6243b6093fa9c55c47684fc1c709dde474843773",
+      "beforeSha256": "5d0796400bd10453e8cf4beb8d84986b49aef22463a96a2c3a0508900c014883",
+      "afterSha256": "a21f4201aa0cc32145d946310c6c485ea166cf5335c1efb836bb63949ca1e3f2",
       "placement": "before-head-close",
-      "sourceSha": "73020eb59cea3f60526c6a4aef81714838282468"
+      "sourceSha": "db9d2932153f318dc4b2b7d38cfb5f319c7157f0"
     },
     "school/peterson6/topics/droby-i-desyatichnye/index.html": {
       "beforeSha256": "922041dbe60ea1a11cc16b1b25fd587356563378d2f3c3c122145fb98f2be143",
@@ -10128,6 +10128,38 @@
         "sourceSha": "1ff8cbbbfaccce08204de352a6cacaec8cfc6061"
       },
       "reason": "Profile task 15. Align the new course entry, corrected inequalities, independent work and generated variants with their reviewed source.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "73020eb59cea3f60526c6a4aef81714838282468",
+      "sourceBaseSha": "db9d2932153f318dc4b2b7d38cfb5f319c7157f0",
+      "task": "docs/tasks/SEO_GRADE5_DISCOVERY_20261227.md",
+      "changedPaths": [
+        "school/peterson5/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "05fbfaf31871ca0a723c9a9dfdb49a39262c1f413dbfc08d5816700dd5980de1",
+        "afterSha256": "c812476d8682083eee0400af6243b6093fa9c55c47684fc1c709dde474843773",
+        "placement": "before-head-close",
+        "sourceSha": "73020eb59cea3f60526c6a4aef81714838282468"
+      },
+      "reason": "Grade 5 course discovery and navigation. Exact shared navigator pair retained.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "229f3617a44c093618626efc74fa01db4a4472af",
+      "sourceBaseSha": "db9d2932153f318dc4b2b7d38cfb5f319c7157f0",
+      "task": "docs/tasks/SEO_GRADE5_DISCOVERY_20261227.md",
+      "changedPaths": [
+        "courses/vilenkin-5-part-1/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c24a34c8deb89261c203c4a3a25ac5baf88f7fc23f086797cadf8fdcc1d6d758",
+        "afterSha256": "7c29c295f0ccfaf195228fa3849f5ebc06c969690097632c69807a14c878d823",
+        "placement": "before-head-close",
+        "sourceSha": "229f3617a44c093618626efc74fa01db4a4472af"
+      },
+      "reason": "Grade 5 course discovery and navigation. Exact shared navigator pair retained.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     }
   ],
