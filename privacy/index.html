@@ -68,7 +68,13 @@
     p { margin: .65rem 0 0; }
     #contact { background: #e4f1e9; padding: clamp(1rem, 3vw, 1.6rem); border: 0; border-radius: 1rem; }
     #contact a { font-weight: bold; }
-    footer { border-top: 1px solid var(--line); color: #485f57; padding-bottom: 78px; }
+    footer { border-top: 1px solid var(--line); color: #485f57; }
+    .top .brand { margin-right: auto; }
+    [data-school-navigator] { width: 44px; height: 44px; flex: none; }
+    @media (max-width: 400px) {
+      .top { gap: 5px; font-size: 14px; }
+      .top .brand { font-size: 19px; gap: 5px; }
+    }
     @media (max-width: 48rem), (max-height: 24rem) {
       .content { display: block; padding-block: 1rem 2rem; }
       .contents {
@@ -95,10 +101,11 @@
     }
   </style>
 </head>
-<body data-compact-navigator>
-  <header class="wrap top">
-    <a class="brand" href="/" aria-label="MathExam — на главную"><span aria-hidden="true">∑</span>MathExam</a>
+<body>
+  <header class="wrap top" id="mathexam-home-navigation">
+    <a class="brand" data-mathexam-home-link href="/" target="_self" aria-label="MathExam — на главную"><span aria-hidden="true">∑</span>MathExam</a>
     <a href="/lessons/">О занятиях</a>
+    <span data-school-navigator></span>
   </header>
   <main>
     <div class="intro">

@@ -121,7 +121,7 @@
     let open = false, greeted = false, difficultyCount = 0, referralShown = false;
     let dialog = null, welcomeCard = null;
     const host = element('div', undefined, { id: HOST_ID, class: privateClasses });
-    if (document.body.classList.contains('math-home') || document.body.hasAttribute('data-compact-navigator') || document.querySelector('header.showcase-header')) {
+    if (document.body.classList.contains('math-home') || document.querySelector('header.showcase-header')) {
       host.setAttribute('data-small-launcher','');
     }
     const shadow = host.attachShadow({ mode: 'open' });
@@ -181,8 +181,11 @@
     footer.append(element('small', 'История только на этой странице.'), clear);
     panel.append(header, log, form, footer);
     shadow.append(stylesheet, panel, launcher);
-    const courseSlot = document.querySelector('[data-geometry-navigation]');
-    if (courseSlot && /^\/geometry-memory\/(?:index\.html)?$/.test(root.location.pathname)) {
+    const courseSlot = /^\/geometry-memory\/(?:index\.html)?$/.test(root.location.pathname)
+      ? document.querySelector('[data-geometry-navigation]')
+      : /^(?:\/route\/fractions|\/privacy)\/(?:index\.html)?$/.test(root.location.pathname)
+        ? document.querySelector('header [data-school-navigator]') : null;
+    if (courseSlot) {
       const local = document.createElement('style');
       local.textContent = '.launcher{position:static;display:flex;min-height:44px;width:44px;height:44px;padding:6px;justify-content:center;border-radius:50%;box-shadow:none}.launcher-label{display:none}';
       shadow.append(local);

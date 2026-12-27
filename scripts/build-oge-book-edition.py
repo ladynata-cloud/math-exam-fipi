@@ -284,7 +284,7 @@ PUBLIC_SPEED_HOME_DELTA = (
 # The live navigation and family links are outside the fixed edition. The
 # zero-based, half-open line ranges are valid only for this exact input.
 # Restore the full startup page first, then use the existing historical chain.
-PUBLIC_LAYOUT_HOME_SHA = "ddaad527b37eb72b27aac308343704b24c47824d860363e89d33816958f63813"
+PUBLIC_LAYOUT_HOME_SHA = "9a05bd909d7feba701057a71ad3bc9b7801de95f3bf630817f5dd7a7523839af"
 PUBLIC_LAYOUT_HOME_DELTA = (
     (44, 45, "  const searchURL = '/assets/assistant/school-discovery.js?v=20261227home';\n"),
     (47, 48, "  style.href = '/assets/assistant/school-navigation.css?v=20261219';\n"),
@@ -566,12 +566,12 @@ PUBLIC_LAYOUT_HOME_DELTA = (
         '<!-- ==================== ФУТЕР (единый для всего сайта) ==================== -->\n'
     )),
     (502, 503, '  <div class="container">\n'),
-    (504, 520, (
+    (504, 521, (
         '      <h2>MathExam</h2>\n'
         '      <p>Интерактивные тренажёры по математике.<br>\n'
         '      Помогают учителю и ученику — не заменяют их.</p>\n'
     )),
-    (522, 528, (
+    (523, 529, (
         '      <h2>Разделы</h2>\n'
         '      <ul>\n'
         '        <li><a href="/pedagogam/">Педагогам — материалы для урока</a></li>\n'
@@ -599,12 +599,12 @@ PUBLIC_LAYOUT_HOME_DELTA = (
         '        <li><a href="mailto:nata4os@bk.ru">Написать письмо</a></li>\n'
         '      </ul>\n'
     )),
-    (530, 535, (
+    (531, 536, (
         '  <div class="footer-bottom">\n'
         '    <p id="other-courses"><a class="lab-link" href="/laboratory/">Лаборатория репетитора</a></p>\n'
         '    MathExam · mathexam.space · Наталья Михайловна\n'
     )),
-    (537, 537, '\n'),
+    (538, 538, '\n'),
 )
 
 

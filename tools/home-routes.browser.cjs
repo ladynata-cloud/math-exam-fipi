@@ -36,6 +36,7 @@ async function run(browser,width) {
     assert.deepEqual(grades,['class-5','class-6','class-7','class-8','class-9','class-10-11']);
     for(const grade of grades) assert(html.includes('id="'+grade+'"'));
     await fits();
+    assert(await p.locator('footer a[href="/topics/metod-arzhenikova/"]').isVisible());
     assert(await p.locator('a[href="/oge/variants/2027/"]').first().isVisible());
     await click('.choices [href="#ekzameny"]');
     await p.locator('.exam-pick a[href="/oge/"]').waitFor();
@@ -55,6 +56,20 @@ async function run(browser,width) {
     }
     await click('.choices [href="#drobi"]');
     await click('#drobi .route-invite');
+    const inlineNavigator=async()=>{
+      const launcher=p.locator('header [data-school-navigator] .launcher');
+      await launcher.waitFor();
+      assert.equal(await p.locator('#maxexam-public-assistant').count(),1);
+      assert.equal(await launcher.evaluate(el=>getComputedStyle(el).position),'static');
+      assert(await launcher.evaluate(el=>el.getBoundingClientRect().bottom <= document.querySelector('main').getBoundingClientRect().top));
+      await launcher.click();
+      const ask=p.locator('#maxexam-public-assistant textarea');
+      await ask.waitFor();
+      await ask.press('Escape');
+      assert(!await ask.isVisible());
+      await fits();
+    };
+    await inlineNavigator();
     const solve=async(...values)=>{
       const fields=p.locator('#work input');
       assert.equal(await fields.count(),values.length);
@@ -84,8 +99,7 @@ async function run(browser,width) {
     assert.match(await question(),/решён самостоятельно/);
     await click('footer [href="/privacy/"]');
     await p.locator('#practice').waitFor();
-    await p.locator('#maxexam-public-assistant[data-small-launcher] .launcher').waitFor();
-    assert.equal(await p.locator('#maxexam-public-assistant').count(),1);
+    await inlineNavigator();
     await fits();
     assert.deepEqual(errors,[]);
     console.log('PASS home, courses, exams, gallery, support and transfer, privacy',width);
