@@ -2766,10 +2766,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/fraction-common-denominator.html": {
-      "beforeSha256": "cc9851e618e3dba36b9f9c3969029ec1e27a584c76223d485645fa642e183ac2",
-      "afterSha256": "11d94117dadd39aef82890d6bb7cfcec63a6a293d35cebb54758ddae08a62745",
+      "beforeSha256": "d34651e5bf254479cc831ccd78a1cf2b969cd6dbc7d019215d93c603f594b3be",
+      "afterSha256": "1fc490fda05276a69e750843dd7d327bf80816c64cb5be240d73b9c985dfb597",
       "placement": "before-head-close",
-      "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
+      "sourceSha": "61deb0502013cce58f2e4317cfa5d472c5c6d391"
     },
     "trainers/oge-basics/fraction-meaning.html": {
       "beforeSha256": "8039ca6904e9caf5b416c96c803bc17a5a249d7d1000c1e89524eced0df4263d",
@@ -3170,9 +3170,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task15-triangles.html": {
-      "beforeSha256": "c2c9bb9adfea61847635f30f19a311fff2247dcad83f85581c2bf3ed2fd09e13",
-      "afterSha256": "489e1e06c9f63ad8c8af42e6a790b0377c282605629e0693110a3cdaec4df9e7",
-      "placement": "before-head-close"
+      "beforeSha256": "4bb23ca3df4b44d48d611f92ec1fc9fae6715d4c9b3393e067ac083fe6f1ff9f",
+      "afterSha256": "4636db1252f4c5b7cdd9e17ca4504e2841002c007e344d338cc684517827e8a4",
+      "placement": "before-head-close",
+      "sourceSha": "61deb0502013cce58f2e4317cfa5d472c5c6d391"
     },
     "trainers/oge-task16-circle.html": {
       "beforeSha256": "9e713f4d19fad4e0032b503ad766706dd5b919bb6644d31d6f9bdd38fe86e269",
@@ -3207,9 +3208,10 @@
       "sourceSha": "ed0b2b10a19056411b807cbcbd44fb1176966f4d"
     },
     "trainers/oge-task23-geometry-calculations.html": {
-      "beforeSha256": "6668811aa12bcc07603dfb1d314ff424d973c926ddd14005f2657bfa74c1607c",
-      "afterSha256": "86ecf98b7f79cb036fd3c9d8c4aced12b338e3f618131bcf69129c89b7439b2c",
-      "placement": "before-head-close"
+      "beforeSha256": "9674f42678f3479693555a24e8d00d609010a6a1cf5c5376dfa26130ad9b974f",
+      "afterSha256": "9c7e0c6091014c041a4649ce1f75f70947613677f97f5d55bee3c2a00e2b6442",
+      "placement": "before-head-close",
+      "sourceSha": "61deb0502013cce58f2e4317cfa5d472c5c6d391"
     },
     "trainers/oge-task24-proofs.html": {
       "beforeSha256": "21e3716c5911675de85ce3db21e4ca92826fcf9f92009e3cc2aa543d74c59403",
@@ -3240,10 +3242,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task9-equations.html": {
-      "beforeSha256": "2b91ea514ade0402c2a32287c083872aefe29403d39eece5c5722666626a1b51",
-      "afterSha256": "3edbd3652fbcbf69571066a5a577eb9c170d95981ec13a69449c059795132f12",
+      "beforeSha256": "04b1b070825ee5b5e0c89790abbd7ed0c22786a0613351fd2c4350964d950a58",
+      "afterSha256": "97e08430bd90e267af21942d1b0e9aef3572eca6594a374dca6a95f93f9dc45d",
       "placement": "before-head-close",
-      "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
+      "sourceSha": "61deb0502013cce58f2e4317cfa5d472c5c6d391"
     },
     "trainers/oge13-inequalities-series.html": {
       "beforeSha256": "fc3dc9bdc70ceff201fdd546b4cb867285c2dba56ce933f92a57ca004244c85e",
@@ -10161,6 +10163,68 @@
       },
       "reason": "Grade 5 course discovery and navigation. Exact shared navigator pair retained.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b",
+      "sourceBaseSha": "61deb0502013cce58f2e4317cfa5d472c5c6d391",
+      "task": "docs/tasks/OGE_BOOK_SCHOOL_75.md",
+      "changedPaths": [
+        "trainers/oge-task9-equations.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "2b91ea514ade0402c2a32287c083872aefe29403d39eece5c5722666626a1b51",
+        "afterSha256": "3edbd3652fbcbf69571066a5a577eb9c170d95981ec13a69449c059795132f12",
+        "placement": "before-head-close",
+        "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
+      },
+      "reason": "Public book lessons, targeted responses, independent practice and geometry. Original navigator pair kept exactly.",
+      "bindingScope": "Only this complete web page. Both payloads are bound to the lesson commit."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "61deb0502013cce58f2e4317cfa5d472c5c6d391",
+      "task": "docs/tasks/OGE_BOOK_SCHOOL_75.md",
+      "changedPaths": [
+        "trainers/oge-task15-triangles.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c2c9bb9adfea61847635f30f19a311fff2247dcad83f85581c2bf3ed2fd09e13",
+        "afterSha256": "489e1e06c9f63ad8c8af42e6a790b0377c282605629e0693110a3cdaec4df9e7",
+        "placement": "before-head-close"
+      },
+      "reason": "Public book lessons, targeted responses, independent practice and geometry. Original navigator pair kept exactly.",
+      "bindingScope": "Only this complete web page. Both payloads are bound to the lesson commit."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "61deb0502013cce58f2e4317cfa5d472c5c6d391",
+      "task": "docs/tasks/OGE_BOOK_SCHOOL_75.md",
+      "changedPaths": [
+        "trainers/oge-task23-geometry-calculations.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "6668811aa12bcc07603dfb1d314ff424d973c926ddd14005f2657bfa74c1607c",
+        "afterSha256": "86ecf98b7f79cb036fd3c9d8c4aced12b338e3f618131bcf69129c89b7439b2c",
+        "placement": "before-head-close"
+      },
+      "reason": "Public book lessons, targeted responses, independent practice and geometry. Original navigator pair kept exactly.",
+      "bindingScope": "Only this complete web page. Both payloads are bound to the lesson commit."
+    },
+    {
+      "previousSourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b",
+      "sourceBaseSha": "61deb0502013cce58f2e4317cfa5d472c5c6d391",
+      "task": "docs/tasks/OGE_BOOK_SCHOOL_75.md",
+      "changedPaths": [
+        "trainers/oge-basics/fraction-common-denominator.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "cc9851e618e3dba36b9f9c3969029ec1e27a584c76223d485645fa642e183ac2",
+        "afterSha256": "11d94117dadd39aef82890d6bb7cfcec63a6a293d35cebb54758ddae08a62745",
+        "placement": "before-head-close",
+        "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
+      },
+      "reason": "Public book lessons, targeted responses, independent practice and geometry. Original navigator pair kept exactly.",
+      "bindingScope": "Only this complete web page. Both payloads are bound to the lesson commit."
     }
   ],
   "coverageUpdates": [

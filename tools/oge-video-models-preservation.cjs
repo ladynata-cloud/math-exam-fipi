@@ -4,6 +4,7 @@
 const assert = require('node:assert/strict');
 const {restoreTrainerDownload} = require('./trainer-download-preservation.cjs');
 const {restoreIndependentLesson} = require('./oge-independent-preservation.cjs');
+const {restoreBookSchool} = require('./oge-school-preservation.cjs');
 const {graphScale} = require('./fixtures/oge-video-models-native-bytes.json');
 const heightLesson = require('./fixtures/oge22-height-lesson.json');
 const graphIntersections = require('./fixtures/oge22-intersections-display.json');
@@ -31,13 +32,29 @@ function snippet(number) {
     + '<script defer src="oge-video-models.js" data-oge-video-task="' + number + '"></script>\n'
     + (Number(number) === 15 ? triangleModel : '');
 }
+function restoreSchoolLesson(file, source) {
+  if (file !== entries[15] && file !== entries[23]) return source;
+  if (file !== entries[15] || source.includes('oge-task15-model.js')) {
+    return restoreBookSchool(file, source);
+  }
+  // The published task 15 also exists without its optional final script.
+  // Reinsert just that line for the two full-page hash checks, then put
+  // the page back in the same variant before checking the include block.
+  const full = snippet(15);
+  const shorter = full.replace(triangleModel, '');
+  const candidate = source.replace(shorter, full);
+  if (candidate === source) return source;
+  const previous = restoreBookSchool(file, candidate);
+  if (previous === candidate || !previous.includes(full)) return source;
+  return previous.replace(full, shorter);
+}
 function restoreVideoModels(file, source) {
   const original = String(source);
   const row = Object.entries(entries).find(([, name]) => name === file);
   if (!row) return original;
   const marker = /OGE video-model investigations|oge-video-(?:models|graphs|geometry)|oge-task15-model\.js/;
   if (!marker.test(original)) return original;
-  const teaching = restoreTrainerDownload(file, original);
+  const teaching = restoreTrainerDownload(file, restoreSchoolLesson(file, original));
   const block = snippet(row[0]);
   const include = Number(row[0]) === 15 && !teaching.includes('oge-task15-model.js') ? block.replace(triangleModel, '') : block;
   assert.equal(teaching.split(include).length, 2, file + ': one exact reviewed video-model include block');
