@@ -243,12 +243,12 @@ function gTiles(){
   if(RAND()<0.5){ const n=packs(plot.pathTiles,8);
     return {type:'tiles',kind:'num',unit:'уп',answer:n,
       q:`Все дорожки внутри участка выложены плиткой 1×1 м. Всего на дорожки ушло ${plot.pathTiles} плиток. Плитка продаётся упаковками по 8 штук. Сколько упаковок понадобилось?`,
-      sol:`${plot.pathTiles} : 8 = ${(plot.pathTiles/8).toFixed(2)} → округляем вверх → <b>${n}</b> упаковки.`};
+      sol:`${plot.pathTiles} : 8 = ${String(plot.pathTiles/8).replace('.', ',')}. Нужно купить <b>${n}</b> уп. Проверьте, хватит ли плиток в ${n-1} уп.: ${n-1} · 8 = ${(n-1)*8}, а нужно ${plot.pathTiles}.`};
   }
   const area=areaM(plot.platform.w*plot.platform.h), n=packs(area,3.5);
   return {type:'tiles',kind:'num',unit:'уп',answer:n,
     q:`Между гаражом и сараем — площадка ${plot.platform.w}×${plot.platform.h} = ${plot.platform.w*plot.platform.h} клеток, вымощенная плиткой. Тротуарная плитка продаётся упаковками на 3,5 кв.м. Сколько упаковок понадобилось на площадку?`,
-    sol:`Площадь площадки ${plot.platform.w*plot.platform.h}·${CA} = ${area} кв.м. ${area} : 3,5 ≈ ${(area/3.5).toFixed(2)} → вверх → <b>${n}</b> упаковок.`};
+    sol:`Площадь площадки ${plot.platform.w*plot.platform.h}·${CA} = ${area} кв.м. ${area} : 3,5 ≈ ${(area/3.5).toFixed(2).replace('.', ',')}. Из ${n-1} уп. можно покрыть только ${String((n-1)*3.5).replace('.', ',')} м². Нужно купить <b>${n}</b> уп.`};
 }
 const PCT=[
   {a:6,  q:'Сколько процентов площади всего участка занимает баня?',  sol:'Баня 9 кл, участок 150 кл. 9 : 150 · 100% = <b>6%</b>.'},
@@ -410,8 +410,12 @@ function doCheck(){
   if(q.kind==='digits') ok=raw.replace(/\s/g,'')===q.answer;
   else{const normalized=raw.replace(/\s/g,'').replace(',','.');const v=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)?Number(normalized):NaN;ok=isFinite(v)&&near(v,q.answer);}
   r.answered=true;r.correct=ok;r.input=raw;
-  if(ok){state.perType[q.type]=Math.min(MASTERY,state.perType[q.type]+1);state.streak++;}else state.streak=0;
-  save();renderProgress();renderTabs();
+  if(!window.PracticalVariant?.alreadyChecked?.(TOPIC,state.vcount,state.idx)){
+    if(ok){state.perType[q.type]=Math.min(MASTERY,state.perType[q.type]+1);state.streak++;}
+    else state.streak=0;
+    save();
+  }
+  renderProgress();renderTabs();
   document.getElementById('in').disabled=true;
   const ansTxt=q.kind==='digits'?q.answer:(q.answer+' '+q.unit);
   const fb=document.getElementById('fb');fb.className='fb show '+(ok?'good':'bad');
@@ -428,6 +432,7 @@ document.getElementById('next-btn').addEventListener('click',nextStep);
 document.getElementById('newvar-btn').addEventListener('click',()=>{state.vcount++;save();newVariant();});
 document.getElementById('reset-btn').addEventListener('click',()=>{
   if(confirm('Сбросить прогресс по участку?')){
+    window.PracticalVariant?.clearAttempts?.('land');
     TYPES.forEach(t=>state.perType[t]=0);state.streak=0;
     try{(window.PracticalPageStorage || localStorage).removeItem(OWN);if(window.CourseProgress)CourseProgress.clear(TOPIC);else{const d=JSON.parse((window.PracticalPageStorage || localStorage).getItem(MAP)||'{}');delete d[TOPIC];(window.PracticalPageStorage || localStorage).setItem(MAP,JSON.stringify(d));}}catch(e){}
     renderProgress();newVariant();

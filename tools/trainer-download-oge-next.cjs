@@ -79,16 +79,22 @@ module.exports = {
     const prefix = '#mar-root ';
     const check = page.locator(prefix + '[id$="-ck"]');
     const feedback = page.locator(prefix + '[id$="-fb"]');
+    const progress = () => page.evaluate(() => JSON.stringify(localStorage));
+    const initial = await progress();
     await check.click();
-    assert.match(await feedback.innerText(), /Введи ответ/);
+    assert.equal(await feedback.innerText(), 'Введи число или заполни числитель и знаменатель дроби.');
+    assert(await check.isEnabled(), 'empty input must leave the attempt open');
+    assert.equal(await progress(), initial, 'empty input must not cost an attempt');
     await page.locator(prefix + '.aw-dec').fill('0,7');
     await check.click();
     assert(await feedback.evaluate(node => node.classList.contains('no')));
     await page.locator(prefix + '[id$="-tofrac"]').click();
     await page.locator(prefix + '.aw-n').fill('3');
     await page.locator(prefix + '.aw-d').fill('0');
+    const afterMiss = await progress();
     await check.click();
     assert(await check.isEnabled(), 'denominator zero was accepted');
+    assert.equal(await progress(), afterMiss, 'denominator zero must not change the score');
     await page.locator(prefix + '.aw-d').fill('10');
     await check.click();
     assert.match(await feedback.innerText(), /Верно!/);
@@ -166,6 +172,19 @@ module.exports = {
     await openReference(page, '#courseHintPanel .ocr-sheet', loadImage);
     await page.getByRole('button', { name: 'Вернуться к моему ответу' }).click();
     assert(await page.locator('#chk').isDisabled(), 'showing the only worked step completes the assisted example');
+
+    // The accepted answer is one quarter of the parallelogram's area.
+    // Both formula crops must be included, even on an offline cold start.
+    assert.equal(await page.evaluate(() => {
+      CUR = build('parTriCBE', { S:196 }, { gen:true, srcLab:'Авторский пример' });
+      renderTrain(false);
+      return CUR.ans;
+    }), 49);
+    await page.locator('#courseHintToggle').click();
+    await openReference(page, '#courseHintPanel .ocr-sheet', loadImage);
+    const crops = page.locator('#courseHintPanel .ocr-sheet > figure img');
+    assert.equal(await crops.count(), 2);
+    for (const image of await crops.all()) await loadImage(image);
   },
   async 'oge-task18-grid'(page) {
     const answer = await page.evaluate(() => {

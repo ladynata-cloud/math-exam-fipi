@@ -32,7 +32,9 @@ function currentPage(file){
  if(prior!==live){
   assert.equal(live.split(snippet).length,2,file+': single live navigator');
   assert.equal(publicHtml,live.replace(snippet,''),file+': validated live navigator');
-  const bindings=rollout.sourceBindingUpdates.filter(x=>x.task==='docs/tasks/OGE_LITRES_DEC27.md'&&
+  const later=/^trainers\/oge-1-5-trainers\/practice-1-5-(land-plots|stoves|tariffs|tires)\.html$/.test(file);
+  const task=later?'docs/tasks/OGE_DOWNLOADS_DEC28.md':'docs/tasks/OGE_LITRES_DEC27.md';
+  const bindings=rollout.sourceBindingUpdates.filter(x=>x.task===task&&
     x.changedPaths.length===1&&x.changedPaths[0]===file&&x.previousBinding?.afterSha256===sha(prior));
   assert.equal(bindings.length,1,file+': exact pre-Litres navigator binding');
   assert.equal(prior.split(snippet).length,2,file+': single historical navigator');

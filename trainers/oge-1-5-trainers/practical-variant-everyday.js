@@ -88,8 +88,8 @@ V.register('stoves',function(){
  let records=[],selected=[0,0,0,0,0],serial=0;
  const make=(g,t,fresh,seed=global.PracticalBoard?.seed())=>({g,t,seed,fresh,spec:global.PracticalBoard?global.PracticalBoard.seeded(seed,()=>GROUPS[g].tasks[t].gen(fresh)):GROUPS[g].tasks[t].gen(fresh),draft:{},passed:false});
  function ensure(slot){const [g,t]=sets[slot][selected[slot]];const key=g+':'+t;return records[slot][key]||(records[slot][key]=make(g,t,false));}
- function check(rec,values){
-  state.g=rec.g;state.t=rec.t;state.current=rec.spec;renderCard(rec.spec);
+ function check(rec,values,repeat){
+  state.g=rec.g;state.t=rec.t;state.current={...rec.spec,repeat};renderCard(rec.spec);
   if(rec.spec.match)all('#task-card .stove-select').forEach((s,i)=>s.value=values['match'+i]||'');else q('#answer-input').value=values.answer||'';
   q('#check-btn').click();const feedback=q('#feedback'),ok=feedback.classList.contains('correct');rec.passed=rec.passed||ok;rec.draft={...values};
   if(!ok&&rec.advice){
@@ -113,7 +113,7 @@ V.register('stoves',function(){
    condition.append(scrollFigure(arcFigure(rec.t===0?'rect':'sag',nums[0],nums[1]),'Арка кожуха — дуга окружности'));}
   if(rec.g===1&&rec.t===2)condition.append(V.el('p','Окон в парной нет.'));
   const fields=s.match?s.match.map((r,i)=>({key:'match'+i,label:r.label+' — номер печи',value:rec.draft['match'+i]||'',type:'select',options:[['','Выбери номер'],...s.options.map(o=>[o.v,o.t])]})):[{key:'answer',label:(s.meta.split('·').pop().trim())+(s.unit?' ('+s.unit+')':''),value:rec.draft.answer||''}];
-  const c=V.question({id:'stoves-'+slot+'-'+serial,number:slot+1,page:'stoves',title:s.meta,condition,fields,helpType:s.meta,helpNative:()=>'<ol>'+s.hint.map(x=>'<li>'+x+'</li>').join('')+'</ol><details><summary>Полный разбор</summary>'+s.solution.map(x=>'<p>'+x+'</p>').join('')+'</details>',onDraft:values=>{rec.draft={...values};rec.result=null;},check:values=>check(rec,values),status:rec.result});
+  const c=V.question({id:'stoves-'+slot+'-'+serial,number:slot+1,page:'stoves',title:s.meta,condition,fields,helpType:s.meta,helpNative:()=>'<ol>'+s.hint.map(x=>'<li>'+x+'</li>').join('')+'</ol><details><summary>Полный разбор</summary>'+s.solution.map(x=>'<p>'+x+'</p>').join('')+'</details>',onDraft:values=>{rec.draft={...values};rec.result=null;},check:(values,repeat)=>check(rec,values,repeat),status:rec.result});
   c.dataset.prototype=rec.g+':'+rec.t;c.prepend(select('Другой вопрос №'+(slot+1),sets[slot].map(([g,t],i)=>[String(i),GROUPS[g].tasks[t].short]),String(selected[slot]),value=>{selected[slot]=+value;if(global.OgeCourseSharedMode)records[slot]={};c.replaceWith(card(slot));}));
   if(s.regen)c.append(button('Другие числа для этого вопроса',()=>{const [g,t]=sets[slot][selected[slot]];records[slot][g+':'+t]=make(g,t,true);c.replaceWith(card(slot));}));
   return c;
@@ -137,11 +137,11 @@ V.register('paper-sheets',function(){
  const roots=[q('body>.wrap')].filter(Boolean),sets=[[0],[1],[2],[3,5],[4]];let records=[],selected=[0,0,0,0,0],serial=0;
  function make(index,seed=global.PracticalBoard?.seed()){return{index,seed,spec:global.PracticalBoard?global.PracticalBoard.seeded(seed,()=>TYPES[index].make()):TYPES[index].make(),draft:{},solved:false};}
  function ensure(slot){const index=sets[slot][selected[slot]];return records[slot][index]||(records[slot][index]=make(index));}
- function check(rec,values){state.typeIdx=rec.index;state.inst=rec.spec;state.instSolved=rec.solved;renderTask();if(rec.spec.kind==='match'){q('#matchAns').value=values.answer||'';}else q('#numAns').value=values.answer||'';onCheck();rec.solved=state.instSolved;const fb=q('#feedback');rec.draft={...values};return rec.result={ok:fb.classList.contains('ok'),html:fractionMarkup(fb.innerHTML)};}
+ function check(rec,values,repeat){state.typeIdx=rec.index;state.inst=rec.spec;state.instSolved=rec.solved||!!repeat;renderTask();if(rec.spec.kind==='match'){q('#matchAns').value=values.answer||'';}else q('#numAns').value=values.answer||'';onCheck();rec.solved=state.instSolved;const fb=q('#feedback');rec.draft={...values};return rec.result={ok:fb.classList.contains('ok'),html:fractionMarkup(fb.innerHTML)};}
  function card(slot){const rec=ensure(slot),s=rec.spec,condition=V.el('div');condition.append(node(s.promptHTML));
   if(s.kind==='match')condition.append(node('<table><caption>Размеры листов для задания 1</caption><thead><tr><th>Номер листа</th><th>Длина, мм</th><th>Ширина, мм</th></tr></thead><tbody>'+s.sheets.map(row=>`<tr><th>${row.id}</th><td>${row.long}</td><td>${row.short}</td></tr>`).join('')+'</tbody></table>'));
   const label=s.kind==='match'?'Номера листов подряд в порядке '+s.order.join(', '):s.typeId==='count'?'Количество листов (шт.)':s.typeId==='area'?'Площадь листа ('+s.unit+')':s.typeId==='mass'?'Масса пачки ('+s.unit+')':'Отношение, округлённое до десятых';
-  const c=V.question({id:'paper-'+slot+'-'+serial,number:slot+1,page:'paper-sheets',title:TYPE_LABELS[s.typeId],condition,fields:[{key:'answer',label,value:rec.draft.answer||''}],helpType:s.typeId,helpNative:()=>fractionMarkup(s.hintHTML+'<details><summary>Полный разбор</summary>'+s.solveHTML+'</details>'),check:values=>check(rec,values),onDraft:values=>{rec.draft={...values};rec.result=null;},status:rec.result});c.dataset.prototype=s.typeId;
+  const c=V.question({id:'paper-'+slot+'-'+serial,number:slot+1,page:'paper-sheets',title:TYPE_LABELS[s.typeId],condition,fields:[{key:'answer',label,value:rec.draft.answer||''}],helpType:s.typeId,helpNative:()=>fractionMarkup(s.hintHTML+'<details><summary>Полный разбор</summary>'+s.solveHTML+'</details>'),check:(values,repeat)=>check(rec,values,repeat),onDraft:values=>{rec.draft={...values};rec.result=null;},status:rec.result});c.dataset.prototype=s.typeId;
   if(sets[slot].length>1)c.prepend(select('Другой вопрос №'+(slot+1),sets[slot].map((idx,i)=>[String(i),TYPE_LABELS[TYPES[idx].id]]),String(selected[slot]),value=>{selected[slot]=+value;if(global.OgeCourseSharedMode)records[slot]={};c.replaceWith(card(slot));}));
   c.append(button('Другие числа для этого вопроса',()=>{records[slot][rec.index]=null;c.replaceWith(card(slot));}));return c;
  }
