@@ -59,6 +59,11 @@ function offlineHtml(file) {
   if (/navigator-(?:widget|data)\.js\b/i.test(clean.toString("utf8"))) {
     throw new Error(`Unbound public navigator dependency in offline source: ${name}`);
   }
+  // Both the standalone map and the lessons in this folder ZIP predate the
+  // site menu. Root-relative menu assets would otherwise resolve to file:///assets/.
+  if (name.startsWith("trainers/oge-1-5-trainers/") && clean.includes("/assets/oge-wayfinding.")) {
+    return Buffer.from(stripOgeMenu(clean.toString("utf8")));
+  }
   return clean;
 }
 
