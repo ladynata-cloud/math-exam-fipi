@@ -123,14 +123,17 @@
     const host = element('div', undefined, { id: HOST_ID, class: privateClasses });
     const shadow = host.attachShadow({ mode: 'open' });
     const stylesheet = element('link', undefined, { rel: 'stylesheet', href: CSS });
+    const launcherLabel = document.body.classList.contains('math-home')
+      ? 'Навигатор. Найти тему или учебник'
+      : 'Открыть навигатор по MathExam';
     const launcher = element('button', undefined, {
-      type: 'button', class: 'launcher ym-disable-clickmap', 'aria-label': 'Открыть навигатор по MathExam',
+      type: 'button', class: 'launcher ym-disable-clickmap', 'aria-label': launcherLabel,
       'aria-expanded': 'false', 'aria-controls': 'maxexam-public-panel',
       title: 'Найти тему, тренажёр или учебник на MathExam'
     });
     launcher.append(element('span', '∑', { class: 'launcher-mark', 'aria-hidden': 'true' }));
     const launcherText = element('span', undefined, { class: 'launcher-label' });
-    launcherText.append(element('strong', 'Навигатор'), element('span', 'Найти тему или учебник'));
+    launcherText.append(element('strong', 'Навигатор'), ' ', element('span', 'Найти тему или учебник'));
     launcher.append(launcherText);
     const panel = element('section', undefined, {
       id: 'maxexam-public-panel', class: 'panel ' + privateClasses, role: 'dialog', 'aria-modal': 'false',
@@ -235,7 +238,7 @@
     function setOpen(value, returnFocus = true) {
       if (value && !permittedPath(root.location.pathname)) return;
       open = value; panel.hidden = !value; launcher.setAttribute('aria-expanded', String(value));
-      launcher.setAttribute('aria-label', value ? 'Закрыть навигатор' : 'Открыть навигатор по MathExam');
+      launcher.setAttribute('aria-label', value ? 'Закрыть навигатор' : launcherLabel);
       if (value) { updateServiceChoice(); greet(); input.focus(); }
       else {
         cancelPending(true);

@@ -248,7 +248,58 @@ PUBLIC_BOOK_CONTINUE_HOME_SHA = "97cd22861498fa05f0fbc202e95334f8663318b2902d351
 PUBLIC_PRACTICE_HOME_SHA = "ad4eda53008dde7709a493a8885a710e0517c1f294f834fa4e6a6ccad1cfaed0"
 
 
+# Public startup only. Restore the complete prior homepage before stripping
+# the bookmark. The complete input and output checks follow the workshop
+# boundary diagnostics, so malformed workshop content keeps its own error.
+PUBLIC_SPEED_HOME_SHA = "2fb30abcddad55791c02fa2d06a0679acb069790cb6c375865f6028a4c5a4b3c"
+PUBLIC_SPEED_START = '<!-- Use the existing local font stacks. Fetch search resources with the first wave. -->'
+PUBLIC_SPEED_BLOCK_SHA = "968213b3ec4fedd6c3d8d07151943a12e6a7d1cf2f2b5e356b471bfd85be3ddd"
+PUBLIC_PREVIOUS_FONTS = (
+    '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+    '<link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">\n'
+)
+PUBLIC_SPEED_HOME_DELTA = (
+    ('  .math-home .site-footer h2 {margin:0 0 8px;font:bold .95rem/1.55 "PT Sans",system-ui,"Segoe UI",sans-serif;color:var(--ink)}\n'
+     '  /* Reserve the search row while the local catalogue is loading. */\n'
+     '  .math-home .mx-find-pending {min-height:84px;display:grid;align-content:center}\n',
+     ""),
+    ('<script defer src="/assets/lesson-funnel.js?v=20261227home"></script>\n',
+     '<script defer src="/assets/lesson-funnel.js?v=20261026"></script>\n'),
+    ('          <!-- The expiry check runs after the static links. -->\n',
+     "          <script>if (Date.now() < Date.parse('2027-01-04T15:00:00+07:00')) document.getElementById('jan-ege-2027').hidden = false;</script>\n"),
+    ('      <h2>MathExam</h2>\n',
+     '      <h4>MathExam</h4>\n'),
+    ('      <h2>Разделы</h2>\n',
+     '      <h4>Разделы</h4>\n'),
+    ('      <h2>Запись на занятия</h2>\n',
+     '      <h4>Запись на занятия</h4>\n'),
+    ('</section>\n'
+     "<script>if (Date.now() < Date.parse('2027-01-04T15:00:00+07:00')) document.getElementById('jan-ege-2027').hidden = false;</script>\n",
+     '</section>\n'),
+)
+
+
+def _undo_home_startup(text):
+    if PUBLIC_SPEED_START not in text:
+        return text
+    # Match the entire inline loader by digest without maintaining another copy.
+    start = text.index(PUBLIC_SPEED_START)
+    end = text.find("</script>\n", start)
+    block = text[start:end + len("</script>\n")]
+    if end == -1 or text.count(PUBLIC_SPEED_START) != 1 or sha(block.encode()) != PUBLIC_SPEED_BLOCK_SHA:
+        raise ValueError("Public school journey changed; unreviewed startup script")
+    text = text.replace(block, PUBLIC_PREVIOUS_FONTS, 1)
+    for current, previous in PUBLIC_SPEED_HOME_DELTA:
+        if text.count(current) != 1:
+            raise ValueError("Public school journey changed; missing or duplicate startup block")
+        text = text.replace(current, previous, 1)
+    return text
+
+
 def restore_geometry_home(text):
+    if sha(text.encode()) == PUBLIC_SPEED_HOME_SHA:
+        text = _undo_home_startup(text)
     error = "Public school journey changed; review the public home additions"
     if "book-continue" in text:
         if text.count(PUBLIC_BOOK_CONTINUE) != 1:
@@ -329,9 +380,13 @@ PUBLIC_DECEMBER_HOMES = {
 
 
 def strip_public_school_home(text):
-    raw = text
-    current_picker = PUBLIC_PICKER_ASSETS in text
-    text = remove_school_journey(text)
+    raw = _undo_home_startup(text)
+    current_picker = PUBLIC_PICKER_ASSETS in raw
+    restored = remove_school_journey(raw)
+    if raw != text and (sha(text.encode()) != PUBLIC_SPEED_HOME_SHA or
+                        sha(raw.encode()) != PUBLIC_BOOK_CONTINUE_HOME_SHA):
+        raise ValueError("Public school journey changed; unreviewed homepage startup")
+    text = restored
     if "book-continue" in raw and (
             sha(raw.encode()) != PUBLIC_BOOK_CONTINUE_HOME_SHA or
             sha(raw.replace(PUBLIC_BOOK_CONTINUE, "", 1).encode()) != PUBLIC_PRACTICE_HOME_SHA):

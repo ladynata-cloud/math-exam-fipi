@@ -33,9 +33,143 @@
   }
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<!-- Use the existing local font stacks. Fetch search resources with the first wave. -->
+<script>
+/* Prepare the small-screen menu and topic links before the search data arrives. */
+(() => {
+  'use strict';
+  const params = new URLSearchParams(location.search);
+  if (window.self !== window.top || !/^https?:$/.test(location.protocol) || window.MathExamBookEdition ||
+        window.OgeCourseSharedMode || window.MathExamLearning?.managed ||
+        ['embed','embedded','board','print','preview','offline','room','teacher','learning','groupLesson','g7-board','exam'].some(key => params.has(key))) return;
+  const searchURL = '/assets/assistant/school-discovery.js?v=20261227home';
+  const style = document.createElement('link');
+  style.id = 'mx-school-style';
+  style.href = '/assets/assistant/school-navigation.css?v=20261219';
+  style.rel = 'stylesheet';
+  style.setAttribute('blocking','render');
+  const preload = document.createElement('link');
+  preload.rel = 'preload';
+  preload.as = 'script';
+  preload.href = searchURL;
+  document.head.append(style,preload);
+
+  // Register before stylesheets so the first layout never depends on the catalogue.
+  const observer = new MutationObserver(() => {
+    if (!document.querySelector('#vybor .picker-more')) return;
+    observer.disconnect();
+    if (document.body.dataset.profileBoard) return;
+    document.body.dataset.mxSchool = 'home';
+    prepare();
+  });
+  observer.observe(document.documentElement, {childList:true, subtree:true});
+
+  function prepare() {
+    const one = selector => document.querySelector(selector);
+    function node(tag, type, text) {
+      const n = document.createElement(tag);
+      if (type) n.className = type;
+      if (text) n.textContent = text;
+      return n;
+    }
+    function button(type, label) {
+      const b = node('button', type, label);
+      b.type = 'button';
+      return b;
+    }
+    // Only enhance the standard school header. Keep the real links and their order.
+    const menu = one('header.site-header .container > nav.site-nav');
+    if (menu && !menu.parentElement.querySelector('button, [aria-controls]')) {
+      const toggle = button('mx-menu-toggle','Разделы');
+      menu.id ||= 'mx-sections';
+      toggle.setAttribute('aria-controls',menu.id);
+      toggle.setAttribute('aria-expanded','false');
+      menu.before(toggle);
+      toggle.addEventListener('click', () => {
+        toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded') !== 'true'));
+      });
+      menu.parentElement.addEventListener('keydown',event => {
+        if (event.key === 'Escape' && toggle.offsetWidth && toggle.getAttribute('aria-expanded') === 'true') {
+          event.preventDefault();
+          toggle.setAttribute('aria-expanded','false');
+          toggle.focus();
+        }
+      });
+    }
+    const choices = one('#vybor .choices');
+    if (!choices) return;
+    const front = one('#vybor .picker-intro');
+    if (front) front.textContent = 'Разберись на примере. Затем реши похожую задачу без подсказки.';
+    const access = node('nav','mx-school-roles');
+    access.setAttribute('aria-label','Как будете заниматься');
+    for (const [url,label] of [
+      ['/courses/','По учебнику'],['/topics/','По теме'],['/#ekzameny','ОГЭ и ЕГЭ'],['/pedagogam/','Учителю'],
+      ['/pedagogam/deepseek/','Создать тренажёр']
+    ]) {
+      const a = node('a','',label);
+      if (url === '/pedagogam/deepseek/') {
+        a.className='mx-web-course';
+        a.replaceChildren(node('span','','Веб-кодинг'),node('span','',label));
+      }
+      a.href = url;
+      access.append(a);
+    }
+    const account = menu?.querySelector('a[href$="/learning/#route"]');
+    if(account) {
+      const shortcut = account.cloneNode(true);
+      shortcut.className='mx-account';
+      access.querySelector('.mx-web-course')?.before(shortcut);
+    }
+    one('#vybor .picker-introduction')?.before(access);
+
+    const placement = window.matchMedia('(max-width:760px)');
+    const firstPanel = one('#vybor .picker-introduction');
+    function placeTopics() {
+      // The six topic links keep their DOM reading order on a phone.
+      const teacher = firstPanel?.querySelector('.picker-teacher');
+      if (placement.matches && teacher) teacher.before(choices);
+      else firstPanel?.after(choices);
+    }
+    placement.addEventListener?.('change',placeTopics);
+    placeTopics();
+    const fold = one('#mission .mission-principles');
+    const heading = one('#mission-title');
+    if (fold && heading && window.matchMedia) {
+      const compact = placement;
+      const control = button('mx-mission-button',heading.textContent);
+      const name = node('span','mx-mission-name',heading.textContent);
+      fold.id ||= 'mx-principles';
+      control.setAttribute('aria-controls',fold.id);
+      control.setAttribute('aria-expanded','false');
+      function refresh() {
+        control.hidden = !compact.matches;
+        name.hidden = compact.matches;
+        fold.hidden = compact.matches && control.getAttribute('aria-expanded') !== 'true';
+      }
+      heading.replaceChildren(name,control);
+      control.addEventListener('click',() => {
+        control.setAttribute('aria-expanded',String(control.getAttribute('aria-expanded') !== 'true'));
+        refresh();
+      });
+      compact.addEventListener?.('change',refresh);
+      refresh();
+    }
+    const pending = node('div', 'mx-find mx-find-pending', 'Загружается поиск по школе…');
+    front?.after(pending);
+    document.addEventListener('DOMContentLoaded', () => {
+      function fallback() {
+        if (pending.isConnected) pending.textContent = 'Поиск недоступен. Выбери тему или открой «Все тренажёры».';
+      }
+      if (!window.MathExamPublicAssistantData) return fallback();
+      const search = document.createElement('script');
+      search.id = 'mx-school-script';
+      search.src = searchURL;
+      search.onload = search.onerror = fallback;
+      document.head.append(search);
+    }, {once:true});
+  }
+})();
+</script>
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/math-home.css?v=20261105">
 <link rel="stylesheet" href="/assets/school-journey-home.css">
@@ -69,6 +203,9 @@
     .author { flex-wrap:wrap; padding:18px; }
     .actions .btn { width:100%; text-align:center; }
   }
+  .math-home .site-footer h2 {margin:0 0 8px;font:bold .95rem/1.55 "PT Sans",system-ui,"Segoe UI",sans-serif;color:var(--ink)}
+  /* Reserve the search row while the local catalogue is loading. */
+  .math-home .mx-find-pending {min-height:84px;display:grid;align-content:center}
 </style>
 <link rel="stylesheet" href="/assets/lesson-contacts.css?v=20261025">
 <link rel="stylesheet" href="/assets/home-topic-picker.css?v=20261204">
@@ -81,7 +218,7 @@
 <!-- school-home:assets-end -->
 <script defer src="/assets/study-events.js"></script>
 <script defer src="/assets/showcase-events.js"></script>
-<script defer src="/assets/lesson-funnel.js?v=20261026"></script>
+<script defer src="/assets/lesson-funnel.js?v=20261227home"></script>
 </head>
 <body class="math-home">
 <a class="skip-link" href="#main-content">К содержанию</a>
@@ -134,7 +271,7 @@
             <div class="picker-first-actions"><a class="picker-contact" href="/lessons/#contact">Обсудить занятия</a><a class="picker-try" href="#sample-action">Попробовать задачу</a></div>
           </div>
           <div id="jan-ege-2027" hidden style="margin-top:12px"><a style="color:#125743;font:600 16px/1.45 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px" href="/lessons/january-2027/">Профильный ЕГЭ · январские интенсивы · 4 400 ₽ за курс →</a></div>
-          <script>if (Date.now() < Date.parse('2027-01-04T15:00:00+07:00')) document.getElementById('jan-ege-2027').hidden = false;</script>
+          <!-- The expiry check runs after the static links. -->
         </div>
         <section class="picker-sample" aria-labelledby="sample-title">
           <h2 id="sample-title">Что больше — половина или две четверти?</h2>
@@ -472,12 +609,12 @@
 <footer class="site-footer">
   <div class="container">
     <div>
-      <h4>MathExam</h4>
+      <h2>MathExam</h2>
       <p>Интерактивные тренажёры по математике.<br>
       Помогают учителю и ученику — не заменяют их.</p>
     </div>
     <div>
-      <h4>Разделы</h4>
+      <h2>Разделы</h2>
       <ul>
         <li><a href="/pedagogam/">Педагогам — материалы для урока</a></li>
         <li><a href="/partners/">Партнёрам — рекомендовать занятия</a></li>
@@ -493,7 +630,7 @@
       </ul>
     </div>
     <div>
-      <h4>Запись на занятия</h4>
+      <h2>Запись на занятия</h2>
       <ul>
         <li><a href="https://t.me/ladynata3000">Написать в Telegram</a></li>
         <li><a href="https://vk.ru/ladynata3000">Написать во ВКонтакте</a></li>
@@ -526,6 +663,7 @@
   </header>
   <div id="home-view-stage"></div>
 </section>
+<script>if (Date.now() < Date.parse('2027-01-04T15:00:00+07:00')) document.getElementById('jan-ege-2027').hidden = false;</script>
 <script defer src="/assets/book-continue.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
