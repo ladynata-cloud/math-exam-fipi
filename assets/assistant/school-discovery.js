@@ -1,5 +1,5 @@
-/* One search engine, several entrances. All destinations come from the public
-   catalogue. This optional layer never modifies grades, attempts or book state. */
+/* One search engine, several entrances. Catalogue matches can be accompanied by
+   fixed local teaching tools. Never modify grades, attempts or book state. */
 (function () {
   'use strict';
   const page = document.body.dataset.mxSchool;
@@ -82,7 +82,7 @@
         !/мерзляк|виленкин|петерс[ое]н|дорофеев|макарычев|никольск|симметри|§|№|номер|пункт|п\.|стр\.|с\./i.test(text))
       return answer;
     try {
-      const {searchBooks} = await import('./book-search.js?v=20261219');
+      const {searchBooks} = await import('./book-search.js?v=20261226');
       return await searchBooks(text) || answer;
     } catch { return answer; }
   }
@@ -114,7 +114,7 @@
     try {
       const ref=state()?.mathExamReturn?.book;
       if(ref && performance.getEntriesByType('navigation')[0]?.type==='back_forward')
-        import('./book-search.js?v=20261219').then(m=>m.bookLabel(ref)).then(text=>{if(text)restore(text);}).catch(()=>{});
+        import('./book-search.js?v=20261226').then(m=>m.bookLabel(ref)).then(text=>{if(text)restore(text);}).catch(()=>{});
     } catch { /* No restoration on this browser. */ }
   }
   function inputBox(label, example) {
@@ -186,6 +186,17 @@
         if (!entry || seen.has(entry.url) || entry.url === location.pathname) continue;
         seen.add(entry.url);
         live.append(link(entry, row.title));
+      }
+      // Attach only to this reviewed result in the teacher's search. Never
+      // infer a URL from a free-form query or override privacy/exam decisions.
+      if (page === 'teacher' && seen.has(destination('fraction-common')?.url)) {
+        const resources = [
+          {url:'/praktika/domashka/#fraction-common',title:'Общий знаменатель · готовая домашняя работа'},
+          {url:'/trainers/fractions-to-equations.html#teacher',title:'От дробей до уравнений · лист и ответы для учителя'}
+        ];
+        for (const resource of resources) {
+          if (safe(resource) && !seen.has(resource.url)) live.append(link(resource));
+        }
       }
       if (!seen.size && !(answer.actions || []).length && entries.has('/trainers/')) {
         live.append(link(entries.get('/trainers/')));

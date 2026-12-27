@@ -15,6 +15,9 @@
   viewerLink.setAttribute('aria-label','Открыть в новой вкладке');
 
   for (const [index, link] of links.entries()) {
+    // Let the card open the complete practice with same-tab return. A saved
+    // #otkryt-21 still opens its original viewer and its full-page link.
+    if (link.pathname === '/trainers/oge-task6-fractions.html') continue;
     if (link.origin !== location.origin || link.hasAttribute('data-open-page')) continue;
     link.addEventListener('click', event => {
       if (event.defaultPrevented || event.button !== 0 ||

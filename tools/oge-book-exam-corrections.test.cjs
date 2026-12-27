@@ -6,6 +6,7 @@ const {restorePublicNavigator}=require('./public-navigator-preservation.cjs');
 const {restoreTrainerDownload}=require('./trainer-download-preservation.cjs');
 const {tyrePage,restoreTyreHints}=require('./oge-tyre-hints-preservation.cjs');
 const {restoreVideoModels,restoreGraphScale}=require('./oge-video-models-preservation.cjs');
+const {restoreTask6Page}=require('./task6-assessment-preservation.cjs');
 const {restoreFractionMultiplicationStep}=require('./task6-numerator-instruction.cjs');
 const {fractionsReturn,restoreFractionsReturn}=require('./oge-fractions-return-preservation.cjs');
 const root=path.resolve(__dirname,'..');
@@ -27,7 +28,7 @@ function currentPage(file){
  const teaching=restoreTyreHints(file,publicHtml);
  let html=restoreVideoModels(file,withoutReturnShell(restoreTrainerDownload(file,teaching)));
  if(file==='trainers/oge-task6-fractions.html'){
-  html=restoreFractionMultiplicationStep(html);
+  html=restoreFractionMultiplicationStep(restoreTask6Page(html));
   const replacement='<main class="wrap">\n\n<header>';
   assert.equal(html.split(replacement).length,2,'Exact removed legacy return position');
   html=html.replace(replacement,'<main class="wrap">\n<nav class="course-return"><a href="../oge/">← К курсу ОГЭ</a></nav>\n<header>');

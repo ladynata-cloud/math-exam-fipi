@@ -97,7 +97,31 @@ function restoreAreaBankBytes(source) {
   return source.slice(0, start) + inverseFragments(line, areaFields) + source.slice(end);
 }
 
+// The diagnostic revision changes one inline script and three CSS rules.
+// Reject every unknown byte, restore reviewed line ranges, then apply the older
+// entry migration. Both original archive hashes and current hashes remain pinned.
+function restoreDiagnosticPercent(source, tag) {
+  const receipt = require('node:fs').readFileSync(require.resolve('./fixtures/diagnostic-retry-inverse.json'));
+  const hash = data => createHash('sha256').update(data).digest('hex');
+  assert.equal(hash(receipt), '0791c184fff11209d4c8c93dd33d9c4ce91632535bad19b2e43a553b228a6510', 'reviewed diagnostic inverse');
+  const {before,after,reverseLines} = JSON.parse(receipt)[tag];
+  const open = '<' + tag + '>', close = '</' + tag + '>';
+  const bare = tag === 'script' && !source.includes(open);
+  if (!bare) assert.equal(source.split(open).length, 2, 'one reviewed inline ' + tag);
+  const start = bare ? 0 : source.indexOf(open) + open.length;
+  const end = bare ? source.length : source.indexOf(close, start);
+  assert(end > start);
+  const body = source.slice(start, end);
+  assert.equal(hash(body), after, 'exact reviewed percentage ' + tag);
+  const lines = body.match(/[^\n]*\n|[^\n]+$/g);
+  for (const [from,to,old] of reverseLines.reverse()) lines.splice(from,to-from,old);
+  const restored = lines.join('');
+  assert.equal(hash(restored), before, 'percentage predecessor ' + tag);
+  return source.slice(0,start) + restored + source.slice(end);
+}
+
 function restorePercentPartScript(source) {
+  source = restoreDiagnosticPercent(source, 'script');
   const fragments = [
       ['if(task.partIntro)state.partIntroDone=true;', ''],
       [`  const entryParams=new URLSearchParams(location.search);
@@ -148,13 +172,35 @@ function restoreAppendZeroParser(source) {
   return source.slice(0, start) + before + source.slice(end);
 }
 
+function restoreDiagnosticBank(source) {
+  const marker = 'definitions["percentages/percent-of-number-and-whole"]';
+  const current = marker + '=function(seed){';
+  const legacy = marker + '.v1=function(seed){';
+  assert.equal(source.split(current).length, 2, 'one current percentage definition');
+  assert.equal(source.split(legacy).length, 2, 'one archived percentage definition');
+  const start = source.indexOf(current), next = source.indexOf(legacy);
+  const end = source.indexOf('\ndefinitions[', next) + 1;
+  assert(start < next && next < end);
+  const original = source.slice(next,end).replace(legacy,current);
+  const hash = value => createHash('sha256').update(value).digest('hex');
+  assert.equal(hash(source.slice(start,next)), 'b5d302b324271084d8ab22795dc79ecd3b8984e3f55aa70a159e7fcb37c33a4f');
+  assert.equal(hash(original), '3a9a49180b6d192aae31f75c2d98df16484e54a73ed04a0166ad2a4468b945b0');
+  return source.slice(0,start) + original + source.slice(end);
+}
+
 function restoreHistoricalBytes(file, source) {
   const permitted = file === 'trainers/oge-basics/learning-bank.js'
     ? ['negativeComparison', 'percentDecrease']
     : file === 'trainers/oge-basics/percentages/percent-change.html'
       ? ['percentDecrease'] : [];
   let restored = String(source);
+  if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreDiagnosticBank(restored);
+  if (file === 'trainers/oge-basics/learning-contracts.js') restored = inverseFragments(restored, [
+    {before: ' const varied=contentId===ESTIMATE', after: " const percentPart=contentId==='percentages/percent-of-number-and-whole';\n const varied=percentPart||contentId===ESTIMATE"},
+    {before: '  source=bank[contentId](seed);', after: '  const generate=percentPart&&generatorVersion===1?bank[contentId].v1:bank[contentId];\n  source=generate(seed);'}
+  ]);
   if (file === 'trainers/oge-basics/percentages/percent-of-number-and-whole.html') {
+    restored = restoreDiagnosticPercent(restored, 'style');
     const include = '<script defer src="percent-part-entry.js"></script>';
     assert.equal(restored.split(include).length, 2, 'one exact first-task script include');
     restored = restorePercentPartScript(restored.replace(include, ''));

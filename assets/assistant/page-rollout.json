@@ -3097,9 +3097,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/percentages/percent-of-number-and-whole.html": {
-      "beforeSha256": "7cd7306e4232c531428ff8519505bd40da3934169179b39b7a75ef56440faf39",
-      "afterSha256": "5524be9c4a9e33f9219f2690915fed205c2abb056279fca2b19ccfdd701ae791",
-      "placement": "before-head-close"
+      "beforeSha256": "145f0336afcf9b67378772870b169d94d4e4515f8d2b27b22eb956aa1963455b",
+      "afterSha256": "1602d12af8d8f98c5fcfc5d540b87b17951386ff9f1d9c812ba69d4612d3b16b",
+      "placement": "before-head-close",
+      "sourceSha": "fa9f09a2c3cfed414f754dd20c8096d0aede3b9c"
     },
     "trainers/oge-basics/percentages/proportion.html": {
       "beforeSha256": "2938c06f68671499e48c2b84d0f061927d8e550a5aad2ccb13d2935871b4c0ff",
@@ -3214,9 +3215,10 @@
       "sourceSha": "1141ab9a58b19d20c60d9cdf249b26691d4c856c"
     },
     "trainers/oge-task6-fractions.html": {
-      "beforeSha256": "39b0cb433507e6f4a411825516b766a9dde02296edf4ebfeb672b0acbec34ea4",
-      "afterSha256": "92c28b210123e6151fab96b6845ac8605e23ccee677d585a2a60e3acecb7e4cf",
-      "placement": "before-head-close"
+      "beforeSha256": "7cdedee2f95fab75eedbf6734adae1ff97bdc89a91c373d1989042de969095a6",
+      "afterSha256": "235cc0c48459ac8b829700320d95a856ea3b92d858dbd38c157a08a427d64197",
+      "placement": "before-head-close",
+      "sourceSha": "7971aa593990cd2f724d27becb100724d3365958"
     },
     "trainers/oge-task7-number-line.html": {
       "beforeSha256": "7c4a2788375da7da39d111cda59458268c995c4cba98b4364f378c816886ae07",
@@ -9736,6 +9738,21 @@
         "sourceSha": "20f427594e805b6cce1328ff50869eb9a88fbeef"
       },
       "reason": "Bind the reviewed fraction studio with restored drafts and feedback. Activate the existing navigator pair on HTTP(S) only so the saved lesson runs offline.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "7971aa593990cd2f724d27becb100724d3365958",
+      "task": "docs/tasks/OGE6_ASSISTED_20261226.md",
+      "changedPaths": [
+        "trainers/oge-task6-fractions.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "39b0cb433507e6f4a411825516b766a9dde02296edf4ebfeb672b0acbec34ea4",
+        "afterSha256": "92c28b210123e6151fab96b6845ac8605e23ccee677d585a2a60e3acecb7e4cf",
+        "placement": "before-head-close"
+      },
+      "reason": "Preserve the OGE 6 bank and distinguish guided practice from independent answers.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     }
   ],

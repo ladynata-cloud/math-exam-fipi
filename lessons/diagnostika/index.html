@@ -6,11 +6,15 @@
   <meta name="referrer" content="origin">
   <meta http-equiv="Content-Security-Policy" content="script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'self'">
   <title>С чего начать математику? Бесплатная экспресс-диагностика | MathExam</title>
-  <meta name="description" content="Четыре короткие задачи для 5–6 классов, ОГЭ, ЕГЭ базы или профиля. Результат с объяснениями и бесплатным упражнением для самостоятельной практики без регистрации.">
+  <meta name="description" content="Четыре задачи для 5–8 классов, ОГЭ или ЕГЭ. Результат с объяснениями и бесплатным упражнением для самостоятельной практики без регистрации.">
   <link rel="canonical" href="https://mathexam.space/lessons/diagnostika/">
   <link rel="stylesheet" href="./diagnostika.css">
   <script defer src="/assets/study-events.js"></script>
   <script defer src="/learning/school-journey.js"></script>
+  <script defer src="./foundations.js"></script>
+  <script defer src="./exams.js"></script>
+  <script defer src="./middle.js"></script>
+  <script defer src="./retry.js"></script>
   <script defer src="./diagnostika.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -25,6 +29,8 @@
       <h2>Выберите свою цель</h2>
       <nav class="tracks" aria-label="Цели диагностики">
         <a href="?track=school"><strong>5–6 классы</strong><span>Понять дроби и запятую</span></a>
+        <a href="?track=grade7"><strong>7 класс</strong><span>Уравнения, степени, функции и углы</span></a>
+        <a href="?track=grade8"><strong>8 класс</strong><span>Корни, дроби, уравнения и теорема Пифагора</span></a>
         <a href="?track=oge"><strong>ОГЭ</strong><span>Проверить дроби и уравнения</span></a>
         <a href="?track=base"><strong>ЕГЭ база</strong><span>Разобраться с ценами и данными</span></a>
         <a href="?track=profile"><strong>ЕГЭ профиль</strong><span>Найти первый ход в № 13 и 15</span></a>
@@ -44,12 +50,44 @@
       <a class="change" href="./">Выбрать другую цель</a>
       <button id="restart" type="button" hidden>Начать заново</button>
     </section>
+    <section id="retry" hidden aria-labelledby="retry-title">
+      <p class="eyebrow" id="retry-stage"></p>
+      <h1 id="retry-title" tabindex="-1"></h1>
+      <div id="retry-visual"></div>
+      <form id="solve" autocomplete="off">
+        <label for="response" id="format">Ваш ответ</label>
+        <div class="response-row">
+          <input type="text" inputmode="decimal" id="response" maxlength="48" spellcheck="false" aria-labelledby="format" aria-describedby="retry-title">
+          <button type="button" class="key" id="minus" aria-label="Изменить знак">−</button>
+          <button type="button" class="key" id="slash" aria-label="Ввести дробную черту">/</button>
+          <button type="submit" class="primary" id="check">Проверить</button>
+        </div>
+      </form>
+      <div role="status" id="reply" aria-live="polite"></div>
+      <div class="actions">
+        <button type="button" id="advance" class="primary" hidden></button>
+        <button type="button" id="hint">Подсказка</button>
+        <button type="button" id="explain">Показать решение</button>
+      </div>
+      <div id="later" hidden>
+        <h2>Проверьте себя завтра</h2>
+        <p>Сохраните ссылку на ещё одну задачу по этому навыку. В ней нет ваших ответов.</p>
+        <a id="repeat-link">Открыть задачу на повторение</a>
+        <button id="copy-link" type="button">Скопировать ссылку</button>
+        <p id="link-status" role="status"></p>
+      </div>
+      <div class="actions retrace">
+        <button type="button" id="return-report">Вернуться к результату</button>
+        <a href="./" id="new-test" hidden>Пройти диагностику</a>
+      </div>
+    </section>
     <section id="report" hidden aria-labelledby="report-title">
       <p class="eyebrow" id="report-track"></p>
       <h1 id="report-title" tabindex="-1">Ваш первый маршрут</h1>
       <p id="observation"></p>
-      <div class="next"><h2 id="step-title"></h2><p id="step-why"></p><a id="practice" class="primary"></a></div>
+      <div class="next"><h2 id="step-title"></h2><p id="step-why"></p><button type="button" id="retry-start" class="primary" hidden>Потренировать этот шаг</button><a id="practice" class="primary"></a></div>
       <h2>Как получились четыре задачи</h2>
+      <p>Откройте любой пункт, чтобы увидеть разбор и потренироваться.</p>
       <div id="review"></div>
       <div class="teacher">
         <h2>Разобрать результат с преподавателем</h2>

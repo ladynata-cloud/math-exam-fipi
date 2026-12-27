@@ -54,8 +54,10 @@ COLLECTION_ENTRIES = {
         ('Сборник ОГЭ-2026 · Ромб и трапеция →',
          'fd4172be848c98ecec4c69dd4831da53b9b21f2728745c29855958f74bdb5fba'),
     ('67', '/trainers/oge-task6-fractions.html'):
+        # #1319 changes assessment. The original task payload is independently
+        # restored before checking its historical visual-review hash.
         ('Сборник ОГЭ-2026 · Дробь в знаменателе →',
-         '92c28b210123e6151fab96b6845ac8605e23ccee677d585a2a60e3acecb7e4cf'),
+         '235cc0c48459ac8b829700320d95a856ea3b92d858dbd38c157a08a427d64197'),
 }
 
 
@@ -328,6 +330,12 @@ def collection_context_selftest():
         prompt = 'Вычислите 1 + 2.'
         visible = caption + ' ' + labels + ' ' + prompt
         assert accepted(record, visible)
+        if ident == '67':
+            stale = copy.deepcopy(record)
+            old_page = '92c28b210123e6151fab96b6845ac8605e23ccee677d585a2a60e3acecb7e4cf'
+            stale['resources'][route]['sha256'] = old_page
+            stale['publicWayfinding']['servedHtmlSha256'] = old_page
+            assert not accepted(stale, visible)
         for text in (visible.replace('2026', '2025'), caption + ' ' + visible,
                      visible.replace(caption + ' ', ''), visible.replace(labels, ''), visible.replace(prompt, '9 ' + prompt)):
             assert not accepted(record, text)

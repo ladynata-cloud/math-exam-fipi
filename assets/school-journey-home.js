@@ -13,6 +13,17 @@
   const element=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
   const button=(text,handler)=>{const b=element('button',text);b.type='button';b.addEventListener('click',handler);return b;};
   const link=(text,href)=>{const a=element('a',text);a.href=href;return a;};
+  const fractionsPath='/trainers/fractions-to-equations.html';
+  const routeLabel='От дробей до уравнений · 5 задач с разбором';
+  // A direct link outside the numbered viewer. Do not shift saved #otkryt links.
+  for(const id of ['drobi','uravneniya']){
+    const list=by(id)?.querySelector('.lesson-list');
+    if(!list)continue;
+    const li=element('li'),a=link(routeLabel,fractionsPath);
+    a.className='lesson-title';
+    a.style.cssText='display:flex;align-items:center;min-height:48px;padding:.65rem 1rem;color:#085949;background:#e6f4ee;border-radius:12px';
+    li.append(a);list.append(li);
+  }
   function showStorageNote(){note.textContent=saved?'Запоминается только выбранная тема в этом браузере, не уровень знаний.':'Браузер не разрешил прочитать или сохранить выбор. Можно продолжать заниматься.';}
   function persist(){try{localStorage.setItem(key,JSON.stringify(choice));saved=true;}catch(_){saved=false;}showStorageNote();}
   function setNode(id){if(!m.find(id))return;choice={goal:choice.goal,node:id};topic.value=id;persist();render();topic.focus();}
@@ -36,6 +47,9 @@
       const li=element('li');li.append(link(label,href));by('sj-resources').append(li);
     });
     if(!hrefs.length)by('sj-resources').append(element('li','Вход пока недоступен. Выберите соседнюю тему.'));
+    if(['fraction-meaning','fractions','linear'].includes(n.id)){
+      const li=element('li');li.append(link(routeLabel,fractionsPath));by('sj-resources').append(li);
+    }
     by('sj-before').replaceChildren();
     n.before.forEach(id=>{const li=element('li');li.append(button(m.find(id).title,()=>setNode(id)));by('sj-before').append(li);});
     by('sj-before-wrap').hidden=!n.before.length;

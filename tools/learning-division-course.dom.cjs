@@ -56,8 +56,24 @@ function historicalAreaEnvelope(entry) {
 
 const hashTasks = tasks => crypto.createHash('sha256').update(JSON.stringify(tasks)).digest('hex');
 assert.equal(currentTasks.filter(([id]) => id === 'units-area').length, 5);
-assert.equal(hashTasks(currentTasks), '7e8a941ffc0d8ec25fcf57332c3b456c6bd4430018134364fee78f5010ea2cdf', 'reviewed current output for all 180 tasks');
-const beforeArea = currentTasks.map(historicalAreaEnvelope);
+assert.equal(hashTasks(currentTasks), '1d2b8fcb6bed8bedca4909e02ec86b81d81055b4e8061294a35a792525ecd367', 'reviewed current output for all 180 tasks');
+// Restore only the five percent samples via the public, versioned factory.
+// The previous digest still binds every original field and every unrelated topic.
+const percentId = 'percentages/percent-of-number-and-whole';
+assert.equal(currentTasks.filter(([id]) => id === percentId).length, 5);
+const beforePercent = currentTasks.map(entry => {
+  const [id, seed, current] = entry;
+  if (id !== percentId) return entry;
+  assert.equal(current.taskSpec.generatorVersion, 2);
+  assert.deepEqual(current, remediation.create(id, seed, {generatorVersion:2}));
+  const legacy = remediation.create(id, seed, {generatorVersion:1});
+  assert.equal(Object.hasOwn(legacy.taskSpec, 'generatorVersion'), false);
+  assert.deepEqual(current.state, legacy.state);
+  assert.deepEqual(remediation.normalize(legacy.taskSpec, legacy.state), legacy.state);
+  return [id, seed, legacy];
+});
+assert.equal(hashTasks(beforePercent), '7e8a941ffc0d8ec25fcf57332c3b456c6bd4430018134364fee78f5010ea2cdf', 'all 180 entries before the percent revision');
+const beforeArea = beforePercent.map(historicalAreaEnvelope);
 assert.equal(currentTasks.filter(([id]) => id === 'fraction-meaning').length, 5);
 assert.equal(hashTasks(beforeArea), 'f76318f48e29c4bca8ade70eeeecc2b0f0e513b6ff7930b3ab710a50a90985ee', 'Only the reviewed new fraction lessons may differ');
 const oldTasks = beforeArea.map(historicalFractionEnvelope);

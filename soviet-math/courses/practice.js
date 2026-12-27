@@ -20,11 +20,14 @@
   const same = (x,y) => !!(x && y && x[0]*y[1]===x[1]*y[0]);
   const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
   // The citation above each construction can be copied into either search.
-  const constructionCourses=['cuts','volumes','coordinates'];
+  const constructionCourses=['cuts','volumes','coordinates','angles','rotation','spheres','polyhedra'];
   const construction=course=>constructionCourses.includes(course);
   function constructionQuery(q) {
     return q.replace(/·/g,' ').replace(/\s+/g,' ').trim()
-      .replace(/^(?:(?:(?:а\.\s*в\.\s*)?погорелов|геометрия|1982)(?=$|[\s,])[, ]*)+/,'');
+      .replace(/^(?:(?:(?:а\.\s*в\.\s*)?погорелов|геометрия|1982)(?=$|[\s,])[, ]*)+/,'')
+      // Keep a printed page followed by an exercise out of the free-text
+      // fallback. A partial number like 2 would otherwise match page 235.
+      .replace(/^((?:§\s*\d+[, ]+)?)(?:с(?:тр)?\.?|(?:на )?страниц[ае])\s*(\d+(?:\s*[–−-]\s*\d+)?)(?:,\s*|\s+)((?:№|номер)\s*\d+(?:\s*\((?:[а-яa-z]|\d+)\))?)$/, '$1$3, с. $2');
   }
   function buildIndex(link) {
     const entries=buildReferences(link);
@@ -150,6 +153,7 @@
   const one = (selector,root=document) => root.querySelector(selector);
   const all = (selector,root=document) => Array.from(root.querySelectorAll(selector));
   const id = document.body.dataset.course;
+  const solidGeometry=id==='rotation'||id==='spheres'||id==='polyhedra';
   const companion=id==='mistakes'||id==='bridge'||construction(id);
   const checkFullEntry=!id || companion || id==='larichev' || id==='larichev-ii' || id==='pogorelov-space' || id==='berezanskaya';
   const prefix = 'mathExam.sovietBooks.v1.';
@@ -846,7 +850,8 @@
       const normalized=numberText(input.value);
       const value=rational(normalized);
       if(!value){
-        result.textContent=/\/\s*0+\s*$/.test(input.value)?'Знаменатель не может быть нулём. Проверь дробь.':'Запиши одно число, например −2, 0,75 или 3/4.';
+        result.textContent=/\/\s*0+\s*$/.test(input.value)?'Знаменатель не может быть нулём. Проверь дробь.':
+          solidGeometry?'Запиши одно число, например 2/5 или 0,4.':'Запиши одно число, например −2, 0,75 или 3/4.';
         input.focus();
         return;
       }
@@ -879,6 +884,17 @@
     });
   }
   all('.task').forEach(prepare);
+  // Native Tab scrolling can leave part of the focused control off screen.
+  // Keep headings, pointer navigation and already visible controls in place.
+  if(solidGeometry)document.addEventListener('focusin',({target})=>{
+    if(!target.closest('article.lesson')||!target.matches('input,button,summary,a'))return;
+    requestAnimationFrame(()=>{
+      if(document.activeElement!==target||!target.matches(':focus-visible'))return;
+      const r=target.getBoundingClientRect();
+      if(r.height>0&&r.height<=innerHeight&&(r.top<0||r.bottom>innerHeight))
+        target.scrollIntoView({block:'center',inline:'nearest'});
+    });
+  });
   all('.format, .filter, .print').forEach(el=>el.hidden=false);
   all('.print').forEach(button=>button.addEventListener('click',()=>window.print()));
   search.addEventListener('input',filter);

@@ -5,6 +5,7 @@ const {restoreNumberInput}=require('./oge-number-input-preservation.cjs');
 const {restoreRootTeaching}=require('./oge8-root-domains-preservation.cjs');
 const {restoreRootAcceptance}=require('./oge8-root-acceptance-preservation.cjs');
 const {restoreOge7Input}=require('./oge7-number-input-preservation.cjs');
+const {restoreTask6Scoring}=require('./task6-assessment-preservation.cjs');
 const {restoreFractionMultiplicationStep}=require('./task6-numerator-instruction.cjs');
 const {restoreReviewedDrawing}=require('./oge-video-models-preservation.cjs');
 const independentLessons=require('./fixtures/oge-independent-lessons.json');
@@ -197,6 +198,7 @@ for(const p of routes.pages){
   }
   if(p==='trainers/oge-task6-fractions.html'||p==='trainers/drobi-oge-trainer.html'){
     assert.equal(actualScripts.length,1,p+' one reviewed inline engine');
+    if(p==='trainers/oge-task6-fractions.html')actualScripts[0]=restoreTask6Scoring(actualScripts[0]);
     actualScripts[0]=restoreFractionMultiplicationStep(actualScripts[0]);
   }
   if(p==='trainers/oge-task7-number-line.html'){

@@ -49,3 +49,52 @@ caption { text-align: left; font-weight: 600 }
 td, th { text-align: center; border: 1px solid var(--line); padding: .3em .65em }
 .teacher a, header a, .change { display:inline-flex; align-items:center; min-height:44px }
 .teacher p:has(a) { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem .6rem; margin:.5rem 0 }
+
+/* Targeted practice shares the assessment page and its existing focus order. */
+main { padding-bottom: 7rem }
+fieldset { min-width: 0 }
+#intro .tracks strong { font-size: 1.16rem }
+.tracks a:hover, .answers label:hover { border-color: var(--green); background: #f0f7f0 }
+button:hover:not(:disabled), .primary:hover { border-color: var(--green) }
+.primary:hover { background: #0e4939 }
+button, .primary, .tracks a, #repeat-link { min-height: 44px }
+input:focus-visible, summary:focus-visible { outline: 3px solid #995a00; outline-offset: 3px }
+button, .primary, summary { max-width: 100%; overflow-wrap: anywhere }
+#practice:not(.primary), #repeat-link { display: block; padding-block: .7rem }
+#practice:not(.primary) { font-size: .96rem }
+#reply, .retry-mark, #link-status { overflow-wrap: anywhere }
+#retry-title { font-size: clamp(1.55rem,4vw,2.1rem); line-height: 1.28; font-weight: 500 }
+#retry-stage { margin-bottom: .85rem }
+#format { display: block; color: var(--muted); font-size: .98rem }
+.response-row { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: .45rem .8rem }
+#response { min-width: 6rem; width: 9rem; flex: 1 1 8rem; font: inherit; font-size: 1.25rem;
+  padding: .6rem; background: white; border: 1px solid #758f84; color: var(--ink); border-radius: .5rem }
+.key { min-width: 44px; padding: .5rem; font-weight: 650 }
+#response:disabled { opacity: 1; background: #e8eee8; color: var(--ink) }
+#reply:not(:empty), #later { margin-block: 1rem; padding: 1rem; border-radius: .6rem; background: #e5eee7 }
+#reply[data-tone="try"]:not(:empty) { background: #fff0d8; color: #693912 }
+#reply[data-tone="good"] { color: #104c38; background: #dcefe1 }
+#reply p:last-child, #link-status:empty { margin: 0 }
+#later h2 { margin-top: 0 }
+.retry-mark { color: var(--green); font-size: .96rem }
+.retrace { padding-top: 1.2rem; margin-top: 1.6rem; border-top: 1px solid var(--line) }
+#new-test { padding: .6rem 0 }
+#review button { margin: .45rem 0; color: var(--green) }
+.diagram { display: block; max-width: 100%; width: 22rem; height: auto; margin: .75rem auto;
+  background: #fffefa; border: 1px solid var(--line); border-radius: .65rem }
+.diagram text { font: 600 16px system-ui, sans-serif; fill: #163d32 }
+.diagram text.ask { fill: #a45013; font-size: 19px }
+#retry-visual table, #visual table { width: min(100%, 22rem); margin-inline: auto }
+#retry-visual caption, #visual caption { font-size: .95em; color: var(--muted); text-align: center }
+#retry-visual th, #visual th { color: var(--green); background: #e8f1e8 }
+#retry-visual tbody tr:nth-child(even) td { background: #fafbf9 }
+@media (max-width: 500px) {
+  header { font-size: .8em; gap: .5rem }
+  .brand { white-space: nowrap; font-size: 1.18rem }
+  header > a:last-child { text-align: right }
+  #intro .tracks a { padding: .7rem .85rem }
+  #retry .actions button { padding: .65rem .82rem }
+  #check, #retry-start, #advance { width: 100% }
+  #retry-title { font-size: 1.43rem }
+  .teacher, .next { padding: .9rem }
+}
