@@ -15,6 +15,94 @@
       }
     ]
   },
+  "trainers/oge-1-5-trainers/practical-variant-buildings.js": {
+    "beforeSha256": "b5398736d7cdc3310786d32fa9818aafc348e59d2b77ba110262d6f617fd20ae",
+    "afterSha256": "0fd9ea2e64f285be865c151c4138903570a80370edeff08934d222c2c24bc3c7",
+    "changes": [
+      {
+        "offset": 11171,
+        "before": "",
+        "after": " attemptId: identity,"
+      }
+    ]
+  },
+  "trainers/oge-1-5-trainers/practical-variant-everyday.js": {
+    "beforeSha256": "9a8788fd45d1a270fa8b4c761d8a34c4bde813d3803c83da31d6c6eae313e4de",
+    "afterSha256": "eba9723f7eec880ef80e407d58a685f06ce0225bfbec9cbb69aa61eabf7c4427",
+    "changes": [
+      {
+        "offset": 10149,
+        "before": "){\n  state.g=rec.g;state.t=rec.t;state.current=rec.spec",
+        "after": ",repeat){\n  state.g=rec.g;state.t=rec.t;state.current={...rec.spec,repeat}"
+      },
+      {
+        "offset": 12709,
+        "before": "values=>check(rec,values",
+        "after": "(values,repeat)=>check(rec,values,repeat"
+      },
+      {
+        "offset": 16714,
+        "before": "){state.typeIdx=rec.index;state.inst=rec.spec;state.instSolved=rec.solved",
+        "after": ",repeat){state.typeIdx=rec.index;state.inst=rec.spec;state.instSolved=rec.solved||!!repeat"
+      },
+      {
+        "offset": 18251,
+        "before": "values=>check(rec,values",
+        "after": "(values,repeat)=>check(rec,values,repeat"
+      }
+    ]
+  },
+  "trainers/oge-1-5-trainers/practical-variant.js": {
+    "beforeSha256": "f404a0679444f3ed629fdcffb767d4b30906c19dda828c4935b310f828804ae4",
+    "afterSha256": "582199462fcfb989eea6b453569c073d5f44f41d1e5ed5a841c63a96337e0e3e",
+    "changes": [
+      {
+        "offset": 57273,
+        "before": "Keep help and unsuccessful attempts attached to a specific problem\n// across subtype changes during this visit. No new storage or board field",
+        "after": "Remember only flags for the same exercise. Never copy input values, hints,\n// solutions or board data into the personal history. Render counters change\n// on reload and are not exercise identifier"
+      },
+      {
+        "offset": 57497,
+        "before": "",
+        "after": "const logKey=page=>'mathExam.practicalVariant.'+page+'.attempts.v1';\nfunction clearAttempts(page){\n if(global.OgeCourseSharedMode)return;\n visited.clear();\n try{global.PracticalPageStorage.removeItem(logKey(page));}catch(e){}\n}\nfunction attemptId(options,condition){\n const page=options.page;\n if(options.attemptId)return options.attemptId;\n if(page==='land'||page==='tariffs'){\n  const variant=global.PracticalNativeVariant?.get().variant;\n  if(variant)return variant+'-'+options.number;\n }\n if(page==='roads-grid'||page==='roads-schema')return options.id;\n return JSON.stringify([options.number,options.helpType,condition.textContent,\n  options.fields.map(field=>field.label)]);\n}\nfunction attemptFlags(page,id,update){\n if(global.OgeCourseSharedMode)return {};\n try{\n  const key=logKey(page), storage=global.PracticalPageStorage||global.localStorage;\n  const rows=JSON.parse(storage.getItem(key)||'[]');\n  const entries=new Map(Array.isArray(rows)?rows.filter(row=>Array.isArray(row)&&\n   row.length===2&&typeof row[0]==='string'&&Number.isInteger(row[1])&&row[1]>=1&&row[1]<=7):[]);\n  const flags=entries.get(id)||0;\n  if(update){\n   const mask=flags|(update.help?1:0)|(update.missed?2:0)|(update.solved?4:0);\n   if(mask!==flags){\n    entries.delete(id);entries.set(id,mask);\n    storage.setItem(key,JSON.stringify([...entries].slice(-100)));\n   }\n  }\n  return {help:!!(flags&1),missed:!!(flags&2),solved:!!(flags&4)};\n }catch(e){return {};}\n}\n// Land and tariffs allow just one scored check per question in a numbered\n// variant. Replay still runs the native checker, including its full solution.\n// Only a real submission updates the course branch. Each mask has five bits.\nfunction alreadyChecked(topic,variant,index){\n if(global.OgeCourseSharedMode||!global.CourseProgress)return false;\n const progress=global.CourseProgress.get(topic);\n if(!progress)return false;\n const checks=progress.variantChecks, id='v'+variant, bit=1<<index;\n const valid=checks&&typeof checks==='object'&&!Array.isArray(checks);\n const previous=valid&&Number.isInteger(checks[id])?checks[id]:0;\n if(previous&bit)return true;\n global.CourseProgress.write(topic,progress.solved,progress.total,\n  {variantChecks:{...(valid?checks:{}),[id]:previous|bit}});\n return false;\n}\n"
+      },
+      {
+        "offset": 60412,
+        "before": "JSON.stringify([options.page,options.id,options.helpType,condition.textContent]);\n const history=identity&&visited.get(identity)||{};",
+        "after": "attemptId(options,condition);\n const history=identity?(visited.get(identity)||attemptFlags(options.page,identity)):{};\n function remember(flag){\n  if(!identity)return;\n  history[flag]=true;visited.set(identity,history);\n  attemptFlags(options.page,identity,history);\n }"
+      },
+      {
+        "offset": 64212,
+        "before": "{history.help=true;visited.set(identity,history);}",
+        "after": "remember('help');"
+      },
+      {
+        "offset": 65590,
+        "before": "history.missed=true;visited.set(identity,history",
+        "after": "true;if(!restored)remember('missed'"
+      },
+      {
+        "offset": 65660,
+        "before": "feedback.append(el('div',helpUsed?'Получилось с помощью.':missed?'Получилось после исправления.':hadDraft?'Удалось завершить задачу.':'В этой карточке получилось с первой проверки без подсказки.','pv-attempt')",
+        "after": "const repeat=history.solved||single&&missed;\n   const label=helpUsed?'Получилось с помощью.':missed?'Получилось после исправления.':\n    repeat?'Повторное решение.':hadDraft?'Удалось завершить задачу.':\n    'В этой карточке получилось с первой проверки без подсказки.';\n   feedback.append(el('div',label+(single&&repeat?' Для зачёта реши новый вариант.':''),'pv-attempt'));\n   remember('solved'"
+      },
+      {
+        "offset": 66279,
+        "before": "useHelp()",
+        "after": "helpUsed=true"
+      },
+      {
+        "offset": 68037,
+        "before": "",
+        "after": ",!!history.solved"
+      },
+      {
+        "offset": 75214,
+        "before": "",
+        "after": ",alreadyChecked,clearAttempts"
+      }
+    ]
+  },
   "trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": {
     "beforeSha256": "b2866a9bc1371e2fe5aca9fbe2fa33d3646f8b743337b50c627c34d94cfb8d4d",
     "afterSha256": "0ad28d91a179c583746e33084c38cef04fc16adb8d3e7acda91489d6ff51d184",
@@ -161,6 +249,32 @@
       }
     ]
   },
+  "trainers/oge-1-5-trainers/practice-1-5-land-plots.html": {
+    "beforeSha256": "7cee93a4a79c0b8b3cd0eda9ffbd42342cb2bb3b4005f8b48d36f835c7decb11",
+    "afterSha256": "cf68f7768a215372ae2e40cf2dd05937d3438cec1d7053e80eb411cac33c6583",
+    "changes": [
+      {
+        "offset": 17160,
+        "before": "(plot.pathTiles/8).toFixed(2)} → округляем вверх → <b>${n}</b> упаковки",
+        "after": "String(plot.pathTiles/8).replace('.', ',')}. Нужно купить <b>${n}</b> уп. Проверьте, хватит ли плиток в ${n-1} уп.: ${n-1} · 8 = ${(n-1)*8}, а нужно ${plot.pathTiles}"
+      },
+      {
+        "offset": 18023,
+        "before": "} → вверх → <b>${n}</b> упаковок",
+        "after": ".replace('.', ',')}. Из ${n-1} уп. можно покрыть только ${String((n-1)*3.5).replace('.', ',')} м². Нужно купить <b>${n}</b> уп"
+      },
+      {
+        "offset": 32025,
+        "before": "ok){state.perType[q.type]=Math.min(MASTERY,state.perType[q.type]+1);state.streak++;}else state.streak=0;\n  save();",
+        "after": "!window.PracticalVariant?.alreadyChecked?.(TOPIC,state.vcount,state.idx)){\n    if(ok){state.perType[q.type]=Math.min(MASTERY,state.perType[q.type]+1);state.streak++;}\n    else state.streak=0;\n    save();\n  }\n  "
+      },
+      {
+        "offset": 33744,
+        "before": "",
+        "after": "    window.PracticalVariant?.clearAttempts?.('land');\n"
+      }
+    ]
+  },
   "trainers/oge-1-5-trainers/practice-1-5-map.html": {
     "beforeSha256": "b999292288ed150c5c04acdae9d88b5d15fa7dc119ffc90da70a020e5a04bd86",
     "afterSha256": "90d0e016913c59c72daab2f7a93ad0ed65c8a814e4e7870057f1d0496cff4aa0",
@@ -189,7 +303,7 @@
   },
   "trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html": {
     "beforeSha256": "9364560b631ea70c58526aa8e02d0518bc553f804ea6482b5940c1d15be3b92a",
-    "afterSha256": "87cb11c2ce535143dcb29dc4051824b50c769f85e2051241de0e840b49146530",
+    "afterSha256": "b8eba50aca39768310eb2043d13acb0971d62f760490a66c5b3abd3fe3ecd54e",
     "changes": [
       {
         "offset": 25566,
@@ -197,12 +311,22 @@
         "after": "',', '.').replace(/^−/, '-');\n  // Spaces may group thousands in a decimal, but never concatenate parts of a fraction.\n  const fraction = s.match(/^([+-]?\\d+)\\s*\\/\\s*(\\d+)$/);\n  if (fraction) {\n    const n = Number(fraction[1]), d = Number(fraction[2]);\n    return Number.isSafeInteger(n) && Number.isSafeInteger(d) && d > 0 ? n / d : null;\n  }\n  if (!/^[+-]?(?:(?:\\d+|\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+)(?:\\.\\d+)?|\\.\\d+)$/.test(s)) return null;\n  const v = Number(s.replace(/[ \\u00a0\\u202f]/g, ''));\n  return Number.isFinite(v) ? v : null"
       },
       {
-        "offset": 53960,
+        "offset": 36722,
+        "before": "листов",
+        "after": "'+plural(ans,'лист','листа','листов')+'"
+      },
+      {
+        "offset": 47215,
+        "before": "Пачка '+pack+' лист. — '+ru(totalG)+' г'+(unit==='кг'?' = <b>'+ru(value)+' кг</b>':' = ",
+        "after": "Масса пачки из '+pack+' листов равна '+ru(perG)+' · '+pack+' = '+(unit==='кг'?ru(totalG)+' г = <b>'+ru(value)+' кг</b>':'"
+      },
+      {
+        "offset": 54049,
         "before": "",
         "after": "  if (/^[+-]?\\d+\\s+\\d+\\s*\\/\\s*\\d+$/.test(String(raw).trim())) {\n    return {ok:false, msg:'Вижу целую часть и дробь. Для смешанного числа сложи эти части и запиши результат одной дробью или десятичным числом.'};\n  }\n"
       },
       {
-        "offset": 54335,
+        "offset": 54424,
         "before": "Введите число — можно с запятой (например, 0,7) или дробью (1/8)",
         "after": "Запиши одно число с запятой или одну дробь с ненулевым знаменателем"
       }
@@ -221,6 +345,79 @@
         "offset": 99809,
         "before": "const tol=Math.max(Math.abs(answer)*0.005, 0.05);\n    const correct=Math.abs(val-answer)<tol",
         "after": "// All generated routes have exact distances and terminating travel times.\n    // Never accept the cost of a different basket by relative tolerance.\n    const correct=unit==='руб'?val===answer:Math.abs(val-answer)<1e-9"
+      }
+    ]
+  },
+  "trainers/oge-1-5-trainers/practice-1-5-stoves.html": {
+    "beforeSha256": "75832a50624b375a7d8f9106cba3c4f3f78eea270de07ec20f6b320d9a6afce6",
+    "afterSha256": "15882d19adf09b56e7f5c5559e26b67e1c3e5e1159c683d9cf188ac8ba4e34e2",
+    "changes": [
+      {
+        "offset": 77956,
+        "before": "",
+        "after": "  if (state.current?.repeat) return;\n"
+      }
+    ]
+  },
+  "trainers/oge-1-5-trainers/practice-1-5-tariffs.html": {
+    "beforeSha256": "dbdf4c74009a84961f62d1304c4b014718c26781710e2795e7a4be4145e1e728",
+    "afterSha256": "76110ec62fa383a33ed7718c18708411e65570c28ec20cd6cec5475ce0fdcb6c",
+    "changes": [
+      {
+        "offset": 30571,
+        "before": "ok){ state.perType[q.type]=Math.min(MASTERY,state.perType[q.type]+1); state.streak++; }\n  else state.streak=0;\n  save(); renderProgress(); ",
+        "after": "!window.PracticalVariant?.alreadyChecked?.(TOPIC,state.vcount,state.idx)){\n    if(ok){state.perType[q.type]=Math.min(MASTERY,state.perType[q.type]+1);state.streak++;}\n    else state.streak=0;\n    save();\n  }\n  renderProgress();"
+      },
+      {
+        "offset": 32343,
+        "before": "",
+        "after": "    window.PracticalVariant?.clearAttempts?.('tariffs');\n"
+      }
+    ]
+  },
+  "trainers/oge-1-5-trainers/practice-1-5-tires.html": {
+    "beforeSha256": "248595abc0709bb1f13cac1a9d4fe70d03c57f8aac6fbf20616640a0149df752",
+    "afterSha256": "9cadbc6bb3d5eea3beb7862c6dae926ab9406e9f8c960eddee1ac82fff77e6fc",
+    "changes": [
+      {
+        "offset": 34131,
+        "before": "",
+        "after": "        <button class=\"reset-btn\" id=\"reset-btn\">Сбросить этот вариант</button>\n"
+      },
+      {
+        "offset": 36977,
+        "before": "        <button class=\"reset-btn\" id=\"reset-btn\">Сбросить этот вариант</button>\n",
+        "after": ""
+      },
+      {
+        "offset": 99366,
+        "before": "){\n  const s=loadStore();\n  const p = s.byCode && s.byCode[code];\n  if(p) return { solvedSteps:p.solvedSteps||[false,false,false,false,false,false,false], streak:p.streak||0, currentStep:p.currentStep||0 };\n  return { solvedSteps:[false,false,false,false,false,false,false], streak:0, currentStep:",
+        "after": ",reset=false){\n  const saved=reset ? null : loadStore().byCode?.[code];\n  const solvedSteps=Array.from({length:7},(_,i)=>saved?.solvedSteps?.[i]===true);\n  const streak=Number.isInteger(saved?.streak) && saved.streak>=0 ? saved.streak : 0;\n  const step=saved?.currentStep;\n  return { solvedSteps, streak, currentStep:Number.isInteger(step) && step>=0 && step<7 ? step : "
+      },
+      {
+        "offset": 104377,
+        "before": "saveStore(",
+        "after": "goToStep(idx"
+      },
+      {
+        "offset": 162675,
+        "before": "loadVariant(idx",
+        "after": "restoreSolvedCards(){\n  // Each code fixes all five questions. Rebuild only previously accepted\n  // final answers, without submitting checks or increasing the streak.\n  for(const [id,check] of Object.entries(CHECKS)){\n    if(!check.isFinal || !prog.solvedSteps[check.stepIdx]) continue;\n    const sub=document.getElementById(id);\n    const input=sub.querySelector('.substep-input');\n    input.value=fmt(check.correct);\n    input.classList.add('correct');\n    markSubstepDone(sub);\n    showFb(sub.querySelector('.substep-feedback'),'correct','<b>Верно!</b> Ответ сохранён.');\n  }\n}\nfunction loadVariant(idx,reset=false"
+      },
+      {
+        "offset": 163444,
+        "before": "{ solvedSteps:[false,false,false,false,false,false,false], streak:0, currentStep:0 }",
+        "after": "loadProgFor(VARIANTS[state.variantIdx].code,reset)"
+      },
+      {
+        "offset": 163533,
+        "before": "goToStep(0);\n  saveStore(",
+        "after": "restoreSolvedCards();\n  goToStep(prog.currentStep"
+      },
+      {
+        "offset": 165784,
+        "before": "loadVariant(state.variantIdx)",
+        "after": "{\n    if(confirm('Сбросить ответы и прогресс только в этом варианте?')) loadVariant(state.variantIdx,true);\n  }"
       }
     ]
   },

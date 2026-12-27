@@ -307,6 +307,15 @@ body.minimal-course{background:#f6f7f5;color:#202820;font:18px/1.7 system-ui,-ap
 .ocp-step-figure figcaption{padding:4px 0;font-size:14px;color:#4b5a50}
 
 </style>
+<style>
+/* В режиме «Показать целиком» оставляем место для ввода под чертежом. */
+@media (max-width:540px){
+  .minimal-course .train-host .card>.q-text{margin-bottom:10px}
+  .minimal-course .train-host .card>.minimal-hint-toggle{margin:10px 0}
+  .minimal-course .train-host .card>.ans-row{margin-top:10px}
+  .minimal-course .train-host .card>.ocp-references details:not([open]){margin:4px 0}
+}
+</style>
 <style data-inline-source="/assets/oge-wayfinding.css">
 /* Ordinary links remain usable without JavaScript, history or saved state. */
 nav.oge-wayfinding{box-sizing:border-box;display:flex!important;position:relative;flex:0 0 auto;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:4px 16px;width:100%;max-width:1100px;margin:0 auto!important;padding:6px 16px!important;background:#f6f7f2!important;border:0!important;border-bottom:1px solid #d8e0d6!important;border-radius:0!important;box-shadow:none!important;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif!important;text-align:left!important;z-index:1}
@@ -546,7 +555,14 @@ const frac=(u,d)=>'<span class="frac"><span class="up">'+u+'</span><span class="
 
 /* парсер ответа: целое / десятичное (запятая) / дробь a/b / радикал k√m */
 function parseAns(s){
-  s=String(s==null?'':s).trim().toLowerCase().replace(/\s+/g,'');
+  s=String(s==null?'':s).trim().toLowerCase().replace(/−/g,'-');
+  const mixed=/^(-?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/.exec(s);
+  if(mixed){
+    const [,sign,whole,n,d]=mixed;
+    return +n<+d?(sign?-1:1)*(+whole+n/d):NaN;
+  }
+  if(/\d\s+\d/.test(s))return NaN;
+  s=s.replace(/\s+/g,'');
   if(!s)return NaN;
   s=s.replace(/,/g,'.').replace(/√/g,'sqrt').replace(/корень/g,'sqrt');
   let m=s.match(/^(-?\d+(?:\.\d+)?)?sqrt\(?(\d+(?:\.\d+)?)\)?$/);
@@ -815,6 +831,14 @@ SUBS.trapBis={theme:'quad',name:'Боковая сторона трапеции'
   refWhy:'В трапеции углы A и B при боковой стороне AB — односторонние (AD ∥ BC), их сумма 180°. Половины (биссектрисы) в сумме дают 90°, значит угол AFB прямой. AB — гипотенуза прямоугольного треугольника AFB.'};
 
 /* 4. trapLeg — боковая сторона AB (радикал); дано ∠B=α,∠C=β,CD */
+// Выбираем свободную длину BC так, чтобы перпендикуляр из C попадал внутрь AD.
+// В условии и в интерактивном построении используем одну и ту же трапецию.
+function trapLegPoints({al,be,CD}){
+  const alpha=al*Math.PI/180,beta=be*Math.PI/180,h=CD*Math.sin(beta);
+  const A={x:h/Math.tan(alpha),y:0},B={x:0,y:h};
+  const C={x:A.x+0.8*h,y:h},D={x:C.x-CD*Math.cos(beta),y:0};
+  return {A,B,C,D};
+}
 SUBS.trapLeg={theme:'quad',name:'Боковая сторона (через углы)',
   ANG:{30:1,45:2,60:3,90:4,120:3,135:2,150:1},
   /* ∠B + ∠C = 180° дало бы AB ∥ CD — параллелограмм, а не трапецию */
@@ -824,35 +848,32 @@ SUBS.trapLeg={theme:'quad',name:'Боковая сторона (через уг�
   calc(p){return p.CD*Math.sin(p.be*Math.PI/180)/Math.sin(p.al*Math.PI/180);},
   ansStr(p){const ba=SUBS.trapLeg.ANG[p.al],bb=SUBS.trapLeg.ANG[p.be];const t=p.CD/ba;const r=simpRad(t,1,ba*bb);return radStr(r.k,r.m);},
   text(p){return `В трапеции <b>ABCD</b> с основаниями <b>BC</b> и <b>AD</b> боковая сторона <b>CD</b> равна <b>${p.CD}</b>, угол <b>B</b> равен <b>${p.al}°</b>, а угол <b>C</b> — <b>${p.be}°</b>. Найдите <b>AB</b>. Ответ запишите в виде k√m.`;},
-  fig(p){const al=p.al,be=p.be,CD=p.CD,h=CD*Math.sin(be*Math.PI/180);const AB=h/Math.sin(al*Math.PI/180);
-    const BC=Math.max(h*0.9, (AB*Math.cos(al*Math.PI/180)+CD*Math.cos(be*Math.PI/180))*0.55+h*0.3);
-    const B={x:0,y:h},C={x:BC,y:h};
-    const D={x:C.x-CD*Math.cos(be*Math.PI/180),y:0};
-    const A={x:B.x+AB*Math.cos(al*Math.PI/180),y:0};
+  fig(p){const {al,be,CD}=p,{A,B,C,D}=trapLegPoints(p);
     const f=mkFig(410,300,40);
     f.poly([A,B,C,D],{fill:CO.bluefill,col:CO.ink,w:2.2});
     f.ang(B,C,A,{txt:al+'°',r:24,n:1}); f.ang(C,D,B,{txt:be+'°',r:24,n:1});
     f.slbl(C,D,String(CD),{side:1,off:15}); f.slbl(A,B,'?',{side:-1,off:16,col:CO.blue,fs:16});
     f.lbl(A,'A',{dx:12,dy:9}); f.lbl(B,'B',{dx:-12,dy:-6}); f.lbl(C,'C',{dx:12,dy:-6}); f.lbl(D,'D',{dx:-4,dy:12});
+    f.assert('Трапеция выпукла, основание высоты из C внутри AD',B.x<C.x&&A.x<C.x&&C.x<D.x&&B.y>A.y);
     f.nearAssert('BC∥AD',(C.x-B.x)*(A.y-D.y)-(C.y-B.y)*(A.x-D.x),0,1e-4);
     f.nearAssert('∠B=α',V.angDeg(B,C,A),al,1.0); f.nearAssert('∠C=β',V.angDeg(C,D,B),be,1.0);
     f.nearAssert('CD задано',V.dist(C,D),CD,1e-6);
     return f;},
   sol(p){const h=p.CD*Math.sin(p.be*Math.PI/180);const as=SUBS.trapLeg.ansStr(p);return [
-    `Высота трапеции из вершины C: h = CD·sin C = ${p.CD}·sin ${p.be}° = ${fmt(h)}.`,
-    `Та же высота из вершины B: h = AB·sin B, значит AB = h / sin B = h / sin ${p.al}°.`,
+    `Опустим из C перпендикуляр на AD. Угол при D равен 180° − ${p.be}° = ${180-p.be}°, а sin D = sin C. Поэтому h = CD·sin C = ${p.CD}·sin ${p.be}° ≈ ${fmt(h)}.`,
+    `Опустим из A перпендикуляр на BC. Он равен той же высоте, ведь основания параллельны. Получаем h = AB·sin B, значит AB = h / sin ${p.al}°.`,
     `AB = (${p.CD}·sin ${p.be}°) / sin ${p.al}° = <b>${as}</b> ≈ ${fmt(SUBS.trapLeg.calc(p))}.`];},
   traps(p){const swap=p.CD*Math.sin(p.al*Math.PI/180)/Math.sin(p.be*Math.PI/180);const hh=p.CD*Math.sin(p.be*Math.PI/180);return [
     {v:swap,e:tolAns(swap),m:'Синусы перепутаны местами. AB = CD·sin C / sin B (делим на синус искомого угла B).'},
     {v:hh,e:tolAns(hh),m:'Это только высота трапеции (CD·sin C). Надо ещё разделить на sin B, чтобы получить боковую сторону AB.'}];},
   ref:`AB = ${T('CD · sin C','sin B')}  (обе боковые дают одну высоту h)`,
-  refWhy:'Проведя высоты из B и C к основанию AD, получаем одну и ту же высоту трапеции: h = CD·sin C = AB·sin B. Отсюда AB = CD·sin C / sin B. Синусы 30°,45°,60°,120°,135°,150° дают ответ в виде корня.'};
+  refWhy:'Опусти из C перпендикуляр на AD. Найди угол при D, вспомнив, что сумма углов C и D равна 180°. Какая сторона в этом прямоугольном треугольнике лежит напротив угла D?'};
 
 /* 5. rhombAng — углы ромба; дано d (центр→сторона), D (диагональ) */
 SUBS.rhombAng={theme:'quad',name:'Углы ромба',
   gen(){const d=rnd(8,22);return {d,D:4*d};},
   calc(p){const s=2*p.d/p.D;const phi=Math.asin(Math.min(1,s))*180/Math.PI;return 2*phi;},   // острый угол
-  text(p){return `Диагональ <b>AC</b> ромба <b>ABCD</b> равна <b>${p.D}</b>, а точка пересечения диагоналей удалена от его стороны на <b>${p.d}</b>. Найдите углы ромба.`;},
+  text(p){return `Диагональ <b>AC</b> ромба <b>ABCD</b> равна <b>${p.D}</b>, а точка пересечения диагоналей удалена от его стороны на <b>${p.d}</b>. Найдите острый угол ромба. Введите одно число в градусах.`;},
   fig(p){const pI=p.D/2,q=pI/Math.sqrt(3);        // строим 60/120-ромб
     const O={x:0,y:0},A={x:-pI,y:0},Cc={x:pI,y:0},B={x:0,y:q},D={x:0,y:-q};
     const M=V.foot(O,A,B);
@@ -861,7 +882,7 @@ SUBS.rhombAng={theme:'quad',name:'Углы ромба',
     f.seg(A,Cc,{col:CO.aux,w:1.5,dash:'5 4'}); f.seg(B,D,{col:CO.aux,w:1.5,dash:'5 4'});
     f.seg(O,M,{col:CO.blue,w:2.2}); f.rt(M,O,A,{col:CO.red}); f.dot(O,{r:3});
     f.slbl(O,M,String(p.d),{side:1,off:13,col:CO.blue}); f.slbl(A,Cc,String(p.D),{side:1,off:15,along:58});
-    f.ang(A,B,D,{txt:'?',r:19,n:1}); f.ang(B,A,Cc,{txt:'?',r:17,n:1});
+    f.ang(A,B,D,{txt:'?',r:19,n:1}); f.rt(O,B,Cc,{col:CO.red});
     f.lbl(A,'A',{dx:-12,dy:2}); f.lbl(B,'B',{dx:0,dy:-13}); f.lbl(Cc,'C',{dx:12,dy:2}); f.lbl(D,'D',{dx:0,dy:14}); f.lbl(O,'O',{dx:-13,dy:14}); f.lbl(M,'H',{dx:-7,dy:-9});
     f.nearAssert('OM⊥AB',(O.x-M.x)*(B.x-A.x)+(O.y-M.y)*(B.y-A.y),0,1e-6);
     f.nearAssert('OM=d',V.dist(O,M),p.d,1e-6); f.nearAssert('AC=D',V.dist(A,Cc),p.D,1e-6);
@@ -870,11 +891,12 @@ SUBS.rhombAng={theme:'quad',name:'Углы ромба',
   sol(p){const s=2*p.d/p.D;const phi=Math.round(Math.asin(Math.min(1,s))*180/Math.PI);return [
     `Пусть O — центр. AO = AC/2 = ${p.D}/2 = ${p.D/2}. Перпендикуляр OH к стороне AB равен ${p.d}.`,
     `В прямоугольном треугольнике AOH: sin∠OAH = OH / AO = ${p.d} / ${p.D/2} = ${fmt(s)}, значит ∠OAH = ${phi}°.`,
-    `Диагональ AC делит угол A пополам, поэтому угол A = 2·${phi}° = <b>${2*phi}°</b>. Тогда углы ромба: <b>${2*phi}°, ${180-2*phi}°, ${2*phi}°, ${180-2*phi}°</b>.`];},
+    `Диагональ AC делит угол A пополам, поэтому искомый острый угол A = 2·${phi}° = <b>${2*phi}°</b>.`];},
   traps(p){const phi=Math.round(SUBS.rhombAng.calc(p)/2);return [
-    {v:phi,e:1.5,m:`${phi}° — это только половина угла (∠OAH). Диагональ делит угол ромба пополам, поэтому сам угол вдвое больше: ${2*phi}°.`},
+    {v:phi,e:1.5,m:`${phi}° — это угол OAH. Диагональ делит угол ромба пополам. Сколько таких углов в угле BAD?`},
+    {v:180-2*phi,m:'Получился тупой угол. Вспомни, чему равна сумма двух соседних углов ромба.'},
     {v:90,e:1.5,m:'Диагонали ромба перпендикулярны, но углы самого ромба другие — ищите через sin∠OAH = d / (D/2).'}];},
-  ansEqCustom(val,p){const a=SUBS.rhombAng.calc(p);return ansEq(val,a)||ansEq(val,180-a);},
+  ansEqCustom(val,p){const a=SUBS.rhombAng.calc(p);return ansEq(val,a);},
   ref:`sin${T('∠A','2')} = ${T('d','D/2')} = ${T('2d','D')},  затем угол ромба = 2·${T('∠A','2')}`,
   refWhy:'Половина диагонали AO — гипотенуза прямоугольного треугольника AOH (OH ⊥ стороне). sin острого угла OAH = d/(D/2). Диагональ ромба является биссектрисой угла, поэтому угол вершины вдвое больше найденного.'};
 
@@ -1181,9 +1203,9 @@ SUBS.secKP1={theme:'circ',name:'Секущие: окружность через 
     `Угол A — общий, значит △AKP подобен △ACB. Отсюда KP / CB = AK / AC.`,
     `KP = CB·AK / AC = AK / (AC : CB) = ${p.AK} / ${fmt(p.k)} = <b>${fmt(kp)}</b>.`];},
   traps(p){return [
-    {v:p.AK*p.k,m:'Коэффициент применён наоборот. Так как AC больше BC в '+fmt(p.k)+' раз, KP меньше AK: KP = AK / '+fmt(p.k)+'.'}];},
+    {v:p.AK*p.k,m:'Сравни KP и AK. Им соответствуют CB и AC, причём AC больше CB в '+fmt(p.k)+' раза. Должен ли KP быть больше AK?'}];},
   ref:`△AKP ∼ △ACB  ⟹  KP = ${T('AK','k')},  где k = AC : BC`,
-  refWhy:'Точки K, B, C, P лежат на одной окружности, поэтому KBCP — вписанный четырёхугольник и ∠AKP = ∠ACB. С общим углом A треугольники AKP и ACB подобны с коэффициентом BC : AC = 1 : k.'};
+  refWhy:'Точки K, B, C, P лежат на одной окружности, поэтому KBCP — вписанный четырёхугольник и ∠AKP = ∠ACB. Угол A общий. При переходе от △ACB к △AKP коэффициент подобия равен AK / AC = KP / CB. По условию AC = k·BC. Подставь это в пропорцию и вырази KP.'};
 
 /* 16. secKP2 — отрезок KP; дано AP и BC=AB/m; KP=AP/m */
 SUBS.secKP2={theme:'circ',name:'Секущие: окружность через B и C (дано AP)',
@@ -1213,9 +1235,9 @@ SUBS.secKP2={theme:'circ',name:'Секущие: окружность через 
     `Значит KP / CB = AP / AB, откуда KP = CB·AP / AB = AP / (AB : CB).`,
     `KP = ${p.AP} / ${fmt(p.m)} = <b>${fmt(kp)}</b>.`];},
   traps(p){return [
-    {v:p.AP*p.m,m:'Коэффициент наоборот: AB больше BC, поэтому KP = AP / '+fmt(p.m)+' (меньше AP).'}];},
+    {v:p.AP*p.m,m:'Сравни KP и AP. Им соответствуют CB и AB, причём AB больше BC в '+fmt(p.m)+' раза. Должен ли KP быть больше AP?'}];},
   ref:`△APK ∼ △ABC  ⟹  KP = ${T('AP','m')},  где m = AB : BC`,
-  refWhy:'K, B, C, P концикличны, значит ∠APK = ∠ABC. С общим углом A треугольники APK и ABC подобны с коэффициентом BC : AB = 1 : m, поэтому KP = AP / m.'};
+  refWhy:'Точки K, B, C, P лежат на одной окружности, значит ∠APK = ∠ABC. Угол A общий. При переходе от △ABC к △APK коэффициент подобия равен AP / AB = KP / CB. Подставь AB = m·BC в пропорцию и вырази KP.'};
 
 /* 17. rectPK — отрезок PK; окружность на диаметре BH; BPHK — прямоугольник; PK=BH */
 SUBS.rectPK={theme:'circ',name:'Прямоугольник в высоте (найти PK)',
@@ -1367,18 +1389,18 @@ GUIDE.trapBis=p=>{const c=Math.sqrt(p.AF*p.AF+p.BF*p.BF);return [
 
 GUIDE.trapLeg=p=>{const h=p.CD*S30[p.be],AB=h/S30[p.al];
   return [
-  {t:'num',ans:h,accept:v=>stepEq(v,h),q:'Проведём высоту из вершины C к нижнему основанию. Высота трапеции <b>h = CD·sin C</b> = '+p.CD+'·sin '+p.be+'°. Чему равна h? (можно десятичной дробью)',
-   tip:'sin '+p.be+'° = '+fmt(S30[p.be])+', умножь на '+p.CD+'.',ok:'Верно: боковая сторона × синус угла при основании даёт высоту.',res:'h = '+fmt(h)},
-  {t:'num',ans:AB,accept:v=>ansEq(v,AB),q:'Та же высота получается из вершины B: <b>h = AB·sin B</b>, значит AB = h / sin B = h / sin '+p.al+'°. Найди AB точно — в виде k√m.',
-   tip:'Раздели '+fmt(h)+' на sin '+p.al+'° = '+fmt(S30[p.al])+'.',ok:'Отлично!',res:'AB = '+SUBS.trapLeg.ansStr(p)}];};   /* итог — тот же, что в решении и в проверке */
+  {t:'num',ans:h,accept:v=>stepEq(v,h),q:'В прямоугольном треугольнике CHD высота CH лежит напротив угла D. Так как ∠D = 180° − '+p.be+'°, то sin D = sin C. Высота трапеции <b>h = CD·sin C</b> = '+p.CD+'·sin '+p.be+'°. Чему равна h? (можно десятичной дробью)',
+   tip:'Замени sin '+p.be+'° на sin '+(180-p.be)+'°. Умножь точное значение синуса на '+p.CD+'.',ok:'Верно: боковая сторона × синус угла при основании даёт высоту.',res:'h = '+fmt(h)},
+  {t:'num',ans:AB,accept:v=>ansEq(v,AB),q:'Проведи из A перпендикуляр к BC. Его длина равна той же высоте, так что <b>h = AB·sin B</b>, значит AB = h / sin B = h / sin '+p.al+'°. Найди AB точно — в виде k√m.',
+   tip:'Чтобы не потерять точность, раздели '+p.CD+'·sin '+(180-p.be)+'° на sin '+p.al+'° без округления.',ok:'Отлично!',res:'AB = '+SUBS.trapLeg.ansStr(p)}];};   /* итог — тот же, что в решении и в проверке */
 
 GUIDE.rhombAng=p=>{const s=2*p.d/p.D,phi=Math.round(Math.asin(Math.min(1,s))*180/Math.PI);return [
   {t:'num',ans:p.D/2,q:'O — точка пересечения диагоналей. Половина данной диагонали <b>AO = AC/2 = '+p.D+'/2</b>. Чему равна AO?',
    tip:p.D+' / 2.',ok:'Верно.',res:'AO = '+(p.D/2)},
   {t:'num',ans:phi,accept:v=>ansEq(v,phi,0.6),q:'Перпендикуляр OH к стороне даёт прямоугольный △AOH: sin∠OAH = OH/AO = '+p.d+'/'+(p.D/2)+'. Найди острый угол ∠OAH (в градусах).',
-   tip:'sin∠OAH = '+fmt(s)+' ⟹ ∠OAH = arcsin('+fmt(s)+').',ok:'Верно: sin∠OAH = d / (D/2).',res:'∠OAH = '+phi+'°'},
-  {t:'num',ans:2*phi,accept:v=>ansEq(v,2*phi)||ansEq(v,180-2*phi),q:'Диагональ ромба — <b>биссектриса</b> его угла. Значит угол вершины A = 2·∠OAH. Чему он равен?',
-   tip:'2 · '+phi+'°.',ok:'Готово! Угол ромба = 2·'+phi+'° = '+(2*phi)+'°, а соседний = '+(180-2*phi)+'°. Итог: '+(2*phi)+'° и '+(180-2*phi)+'°.',res:'углы: '+(2*phi)+'° и '+(180-2*phi)+'°'}];};
+   tip:'В таблице синусов найди число '+fmt(s)+'. Какому острому углу оно соответствует?',ok:'Верно: sin∠OAH = d / (D/2).',res:'∠OAH = '+phi+'°'},
+  {t:'num',ans:2*phi,accept:v=>ansEq(v,2*phi),q:'Диагональ ромба — <b>биссектриса</b> его угла. Значит угол вершины A = 2·∠OAH. Чему он равен?',
+   tip:'Какой угол получили на предыдущем шаге? Удвой его.',ok:'Острый угол ромба равен 2·'+phi+'° = '+(2*phi)+'°.',res:'∠BAD = '+(2*phi)+'°'}];};
 
 GUIDE.trapEF=p=>{const EF=p.BC+(p.AD-p.BC)*p.m/(p.m+p.n);return [
   {t:'choice',ci:0,opts:['CF : CD = m : (m+n)','DF : CD = m : (m+n)','CF : DF = (m+n) : m'],
@@ -1496,7 +1518,7 @@ const RECOG={
   pgramBis:{cue:'Параллелограмм и биссектриса угла, пересекающая сторону.',key:'Биссектриса даёт равнобедренный треугольник (сторона = отрезок), затем периметр'},
   trapBis:{cue:'Трапеция и биссектрисы двух углов при боковой стороне, пересекающиеся в точке.',key:'Биссектрисы дают прямой угол; боковая — гипотенуза (Пифагор)'},
   trapLeg:{cue:'Трапеция, где даны два угла при основании и одна боковая сторона.',key:'Одна высота из двух боковых: h = CD·sin C = AB·sin B'},
-  rhombAng:{cue:'Ромб, где дано расстояние от центра до стороны и диагональ; ищут углы.',key:'sin(полуугла) = 2d/D, угол ромба вдвое больше'},
+  rhombAng:{cue:'Ромб, где дано расстояние от центра до стороны и диагональ; ищут острый угол.',key:'sin(полуугла) = 2d/D, угол ромба вдвое больше'},
   trapEF:{cue:'Трапеция и отрезок, параллельный основаниям, делящий боковую в отношении.',key:'Линейная доля между основаниями: EF = BC + (AD−BC)·CF/CD'},
   circR:{cue:'Треугольник, где даны два угла и радиус описанной окружности.',key:'Теорема синусов: сторона = 2R·sin(противолежащего угла)'},
   hAB:{cue:'Прямоугольный треугольник с двумя катетами; ищут высоту к гипотенузе.',key:'Высота к гипотенузе через площадь: h = a·b/c'},
@@ -1641,7 +1663,7 @@ function clear(n){while(n&&n.firstChild)n.removeChild(n.firstChild);}
 /* ---------- отображение ответа ---------- */
 function ansDisplay(sub,p){const S=SUBS[sub];
   if(sub==='trapLeg')return S.ansStr(p);
-  if(sub==='rhombAng'){const a=S.calc(p);return fmt(a)+'° и '+fmt(180-a)+'°';}
+  if(sub==='rhombAng')return fmt(S.calc(p))+'°';
   return exactStr(S.calc(p));}
 
 /* ---------- пул задач для тренировки: сначала банк (реальные), потом генерация ---------- */
@@ -1680,7 +1702,7 @@ function buildTask(mount,task,mode,onDone){
   card.appendChild(el('div','q-text',S.text(task.p)));
 
   const row=el('div','ans-row');
-  const inp=el('input','ans-inp');inp.type='text';inp.setAttribute('inputmode','decimal');inp.placeholder='ответ';
+  const inp=el('input','ans-inp');inp.type='text';inp.setAttribute('inputmode',task.sub==='trapLeg'||!isDec2(S.calc(task.p))?'text':'decimal');inp.placeholder=task.sub==='trapLeg'?'например, 3√2':'ответ';
   const btn=el('button','btn primary','Проверить');btn.dataset.boardAction='answer';
   row.appendChild(inp);row.appendChild(btn);card.appendChild(row);
   const fb=el('div','fb');fb.setAttribute('role','status');fb.setAttribute('aria-live','polite');card.appendChild(fb);
@@ -1721,8 +1743,8 @@ function buildTask(mount,task,mode,onDone){
     const ok=S.ansEqCustom?S.ansEqCustom(val,task.p):ansEq(val,task.exp!=null?task.exp:S.calc(task.p));
     tries++;
     if(mode==='quiz')CP.mlog(task.sub,ok);   // зачёт: одна попытка — один вердикт в журнал
-    if(ok){fb.className='fb good';fb.innerHTML='✓ Верно!'+(gaveHint?' (с подсказкой)':'');
-      if(mode==='train'&&!shown){CP.solvedOne(task.sub); if(!missed)CP.mlog(task.sub,true);}
+    if(ok){fb.className='fb good';fb.innerHTML='✓ Верно!'+(gaveHint?' (с подсказкой)':missed?' (после исправления)':'');
+      if(mode==='train'&&!shown&&!gaveHint){CP.solvedOne(task.sub); if(!missed)CP.mlog(task.sub,true);}
       ev(gaveHint?'solved_hint':'solved',{sub:task.sub,mode});finishCard(gaveHint?'okhint':'ok');return;}
     if(mode==='quiz'){fb.className='fb bad';fb.innerHTML='✗ Неверно. Правильный ответ: <b>'+ansDisplay(task.sub,task.p)+'</b>';
       ev('quiz_wrong',{sub:task.sub});finishCard('fail');return;}
@@ -1768,7 +1790,7 @@ function buildTask(mount,task,mode,onDone){
   }
   mount.appendChild(card);
   inp.focus();
-  return {beginGuided(){if(resolved)return null;resolved=true;inp.disabled=true;btn.disabled=true;if(tools)tools.querySelectorAll('button').forEach(b=>b.disabled=true);return {shown,missed};}};
+  return {beginGuided(){if(resolved)return null;resolved=true;inp.disabled=true;btn.disabled=true;if(tools)tools.querySelectorAll('button').forEach(b=>b.disabled=true);return {shown:shown||gaveHint,missed};}};
 }
 
 /* ================= РЕЖИМ: РАЗБОР ================= */
@@ -1823,9 +1845,7 @@ function openRazbor(sub){
 const CONSTRUCT={};
 /* trapLeg: перетащить перпендикуляр из вершины C на основание AD (или его продолжение) */
 CONSTRUCT.trapLeg=function(holder,p,onDone){
-  const al=p.al,be=p.be,CD=p.CD,h=CD*Math.sin(be*Math.PI/180),AB=h/Math.sin(al*Math.PI/180);
-  const BC=Math.max(h*0.9,(AB*Math.cos(al*Math.PI/180)+CD*Math.cos(be*Math.PI/180))*0.55+h*0.3);
-  const B={x:0,y:h},C={x:BC,y:h},D={x:C.x-CD*Math.cos(be*Math.PI/180),y:0},A={x:B.x+AB*Math.cos(al*Math.PI/180),y:0};
+  const {A,B,C,D}=trapLegPoints(p);
   const W=380,H=300,pad=46,pts=[A,B,C,D];
   let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;pts.forEach(q=>{mnx=Math.min(mnx,q.x);mxx=Math.max(mxx,q.x);mny=Math.min(mny,q.y);mxy=Math.max(mxy,q.y);});
   const s=Math.min((W-2*pad)/(mxx-mnx),(H-2*pad)/(mxy-mny)),ox=(W-s*(mxx-mnx))/2,oy=(H-s*(mxy-mny))/2;
@@ -1841,6 +1861,11 @@ CONSTRUCT.trapLeg=function(holder,p,onDone){
   txt(SB,'B',-12,-6);txt(SC,'C',12,-8);txt(SD,'D',7,13);txt(SA,'A',-7,13);
   const hline=eln('line',{x1:SC.x,y1:SC.y,x2:SC.x,y2:SC.y,stroke:CO.blue,'stroke-width':2.8,'stroke-linecap':'round'});svg.appendChild(hline);
   const ra=eln('path',{d:'',fill:'none',stroke:CO.red,'stroke-width':1.8,opacity:0});svg.appendChild(ra);
+  // CH — общий перпендикуляр к основаниям. Нижний знак относится к △CHD.
+  const atC=eln('path',{d:'M'+(SC.x-11)+' '+SC.y+' v11 h11',fill:'none',stroke:CO.red,'stroke-width':1.8,opacity:0});
+  svg.appendChild(atC);
+  const nameH=eln('text',{x:SC.x,y:baseY+19,'font-size':14,'font-weight':700,'text-anchor':'middle',fill:CO.ink,opacity:0});
+  nameH.textContent='H';svg.appendChild(nameH);
   const foot=eln('circle',{cx:SC.x,cy:SC.y,r:0,fill:CO.blue});svg.appendChild(foot);
   const pulse=eln('circle',{cx:SC.x,cy:SC.y,r:10,fill:'none',stroke:CO.blue,'stroke-width':2.5,'pointer-events':'none'});
   pulse.appendChild(eln('animate',{attributeName:'r',values:'10;19;10',dur:'1.3s',repeatCount:'indefinite'}));
@@ -1850,11 +1875,12 @@ CONSTRUCT.trapLeg=function(holder,p,onDone){
   holder.appendChild(svg);
   const fb=el('div','fb');fb.setAttribute('role','status');fb.setAttribute('aria-live','polite');holder.appendChild(fb);
   let hx=SC.x,hy=SC.y,dragging=false,solved=false;
-  function raPath(){const sq=11;return 'M'+footX+' '+(baseY-sq)+' L'+(footX-sq)+' '+(baseY-sq)+' L'+(footX-sq)+' '+baseY;}
+  function raPath(){const sq=11;return 'M'+footX+' '+(baseY-sq)+' L'+(footX+sq)+' '+(baseY-sq)+' L'+(footX+sq)+' '+baseY;}
   function update(){hline.setAttribute('x2',hx);hline.setAttribute('y2',hy);foot.setAttribute('cx',hx);foot.setAttribute('cy',hy);foot.setAttribute('r',dragging||solved?3.2:0);handle.setAttribute('cx',hx);handle.setAttribute('cy',hy);
     const onBase=Math.abs(hy-baseY)<0.5,perp=onBase&&Math.abs(hx-footX)<0.5;
     hline.setAttribute('stroke',perp?CO.ok:(onBase?CO.ang:CO.blue));
-    if(perp){ra.setAttribute('d',raPath());ra.setAttribute('opacity',1);}else ra.setAttribute('opacity',0);}
+    if(perp)ra.setAttribute('d',raPath());
+    [ra,atC,nameH].forEach(mark=>mark.setAttribute('opacity',perp?1:0));}
   function toSvg(ev){const r=svg.getBoundingClientRect();return {x:(ev.clientX-r.left)/r.width*W,y:(ev.clientY-r.top)/r.height*H};}
   function down(ev){if(solved)return;dragging=true;pulse.style.display='none';handle.setAttribute('cursor','grabbing');fb.className='fb';fb.innerHTML='';try{handle.setPointerCapture(ev.pointerId);}catch(e){}ev.preventDefault();}
   function move(ev){if(!dragging)return;const q=toSvg(ev);hx=Math.max(14,Math.min(W-14,q.x));hy=Math.max(14,Math.min(H-14,q.y));
@@ -1882,7 +1908,7 @@ CONSTRUCT.trapLeg=function(holder,p,onDone){
 let trainMode='guided';
 const REVIEW={on:CP.REVIEW, empty:false};   // ?mode=review: задачи только из открытых типов журнала
 const nudgedSolo=new Set();
-const PNOTE23='<details class="pnote"><summary>О прогрессе: подсказки ничего не отнимают</summary><div>Баллов и «звёздочек» здесь нет. Задача засчитывается как решённая, если ответ получен без показа решения; ошибка, исправленная самостоятельно, этому не мешает. Если показан шаг с готовым числом («🪜 Шаг за шагом», «Показать шаг») или всё решение («Сдаюсь — решение»), задача отмечается «решение показано» — к такому типу стоит вернуться. Ошибки попадают в «Работу над ошибками» курса; тип уходит оттуда после трёх задач подряд, решённых без промаха.</div></details>';
+const PNOTE23='<details class="pnote"><summary>Как учитывается решение</summary><div>Если решаешь задачу целиком, можно исправить ошибку самостоятельно. Если открываешь подсказку к формуле, шаг с решением или весь ответ, попробуй затем решить новую задачу без помощи. В режиме «Веду по шагам» засчитываются задачи, в которых все шаги выполнены с первой попытки и без показа результата. Ошибки попадают в «Работу над ошибками» курса; тип уходит оттуда после трёх задач подряд, решённых без промаха.</div></details>';
 function renderTrain(main){
   clear(main);
   const mt=el('div','mode-toggle');
@@ -1965,14 +1991,13 @@ function buildGuided(mount,task,onDone,opts){
     box.appendChild(wrap);box.appendChild(fb);ladder.appendChild(box);
   }
   function done(){
-    const clean=!anyReveal&&!finalRevealed;
+    const clean=!anyReveal&&!finalRevealed&&!missed;
     if(clean)recordClean(task.sub);
-    /* все числа шагов ввёл ученик, ничего не показано — задача решена (по шагам) */
-    if(clean){CP.solvedOne(task.sub); if(!missed)CP.mlog(task.sub,true);}
+    if(clean){CP.solvedOne(task.sub);CP.mlog(task.sub,true);}
     const fin=el('div','guide-done');
-    fin.innerHTML='<div class="gd-h">'+(finalRevealed?'Решение разобрано — в следующий раз получится самостоятельно.':(anyReveal?'Решение собрано — метод закреплён.':'✓ Всё решение пройдено без подсказок!'))+'</div><div class="gd-ans">Ответ: <b>'+ansDisplay(task.sub,task.p)+'</b></div>';
+    fin.innerHTML='<div class="gd-h">'+(finalRevealed?'Решение разобрано — в следующий раз получится самостоятельно.':(anyReveal?'Решение разобрано с помощью. Попробуй другую задачу сам.':missed?'Ошибки исправлены. Проверь себя на другой задаче.':'✓ Всё решение пройдено без подсказок!'))+'</div><div class="gd-ans">Ответ: <b>'+ansDisplay(task.sub,task.p)+'</b></div>';
     card.appendChild(fin);
-    ev(finalRevealed?'gaveup':'solved',{sub:task.sub,mode:'guided'});
+    ev(finalRevealed?'gaveup':clean?'solved':'solved_hint',{sub:task.sub,mode:'guided'});
     if(clean&&masteryOf(task.sub)>=3&&!nudgedSolo.has(task.sub)){
       nudgedSolo.add(task.sub);
       const nud=el('div','solo-nudge');
@@ -2011,7 +2036,7 @@ function buildGuided(mount,task,onDone,opts){
       idx++;renderStep();}
     if(st.t==='num'){
       const row=el('div','ans-row');
-      const inp=el('input','ans-inp');inp.type='text';inp.setAttribute('inputmode','decimal');inp.placeholder='ответ этого шага';
+      const inp=el('input','ans-inp');inp.type='text';inp.setAttribute('inputmode',!isDec2(st.ans)?'text':'decimal');inp.placeholder='ответ этого шага';
       const b=el('button','btn primary','Проверить');b.dataset.boardAction='step:'+idx;
       row.appendChild(inp);row.appendChild(b);box.appendChild(row);box.appendChild(fb);
       function chk(){if(box.classList.contains('done'))return;
@@ -5625,6 +5650,16 @@ root.OgeCourseProof={topic23,topic24,topic25,proofStepTopics,calculationStepTopi
     check.removeEventListener('click', showAfterAttempt);
   }
   check.addEventListener('click', showAfterAttempt);
+})();
+
+// Optional practice is entered only by a dedicated link on the public map.
+// Keep the normal trainer usable when modules or styles cannot be loaded.
+(function () {
+  'use strict';
+  const hit = /^[?]lesson=([1-9]|1[0-9]|2[0-5])$/.exec(location.search);
+  if (!hit || !/^https?:$/.test(location.protocol) || location.hash ||
+      window.self !== window.top || window.MathExamBookEdition) return;
+  import('/oge/lesson-practice.js').then(m => m.start(Number(hit[1]))).catch(() => {});
 })();
 
 </script>
