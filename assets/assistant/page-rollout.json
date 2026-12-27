@@ -2962,10 +2962,10 @@
       "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-basics/multiplication-division/decimal-divisor-shift.html": {
-      "beforeSha256": "696474ffa18c1faa504114d574bfd101eb0d7d2e3c1e26367b3242d0a10cfc0d",
-      "afterSha256": "f229e0e08797d8ef0021837409ac1b23e7cacd76f08a354070d2b519bf1c6630",
+      "beforeSha256": "00e55667757e0dc4f7975bd5d959061aab50a261f06067f8467b00de4601db7e",
+      "afterSha256": "23bfe4b22feef858ac9218de0e0bc247f6a5c9ddf6521162dd3f2c30229fb748",
       "placement": "before-head-close",
-      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      "sourceSha": "db100ee0b4385d03b91993f50eba763f3ff67c53"
     },
     "trainers/oge-basics/multiplication-division/division-append-zeros.html": {
       "beforeSha256": "36eb04a1f42e1c7b77bb08ae60413caa886067f24b627212b5c058a6d434c538",
@@ -3006,10 +3006,10 @@
       "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-basics/multiplication-division/long-division-mixed-checkpoint.html": {
-      "beforeSha256": "015fe8683553e6ee122305cba3e4889c48e273e298f0e6e0142820aa3f830129",
-      "afterSha256": "8ad3c49be4924af5e2ad05f41429aecb747fac4a961fe1f41dbbf70499f06cfb",
+      "beforeSha256": "601e3594794c9292317ae1886824365ebd671f7ce1f4d93007867f768563b1c2",
+      "afterSha256": "933663eb356fcfa870cddd5f1ad70712564ae30746ff7e492e08b2a082c0bc54",
       "placement": "before-head-close",
-      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      "sourceSha": "db100ee0b4385d03b91993f50eba763f3ff67c53"
     },
     "trainers/oge-basics/multiplication-division/long-division-one-digit.html": {
       "beforeSha256": "881ba4a352b7be348ce1ceeb688892718bf12aa38971e84a8619b0e3fd23a47c",
@@ -10249,22 +10249,6 @@
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     },
     {
-      "previousSourceSha": "fbefba35ec96226f197f37e37f9245bace039822",
-      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
-      "task": "docs/tasks/OGE_LITRES_DEC27.md",
-      "changedPaths": [
-        "trainers/oge-basics/multiplication-division/decimal-divisor-shift.html"
-      ],
-      "previousBinding": {
-        "beforeSha256": "bcf3d505323e4862331ab67408441e51cec74aa6cad07904ff48346a6abf26f6",
-        "afterSha256": "f937b0829e590c7226b5741efd631f017bbd8c10cf33f78220e2d5506939de43",
-        "placement": "before-head-close",
-        "sourceSha": "fbefba35ec96226f197f37e37f9245bace039822"
-      },
-      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
-      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
-    },
-    {
       "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
       "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
       "task": "docs/tasks/OGE_LITRES_DEC27.md",
@@ -10274,21 +10258,6 @@
       "previousBinding": {
         "beforeSha256": "01685c0be741a9e8002822cd04ed2261456a17e19b856797ab0686d09031511e",
         "afterSha256": "5c75dd1ab4c2623d042b5dbabc1c4cb565bbb1a83e06a6e2938af394145a3365",
-        "placement": "before-head-close"
-      },
-      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
-      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
-    },
-    {
-      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
-      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
-      "task": "docs/tasks/OGE_LITRES_DEC27.md",
-      "changedPaths": [
-        "trainers/oge-basics/multiplication-division/long-division-mixed-checkpoint.html"
-      ],
-      "previousBinding": {
-        "beforeSha256": "c1f7274007283fae3b1b79e733588564e739917bfa08a2b6e9fe9454e4c7932e",
-        "afterSha256": "de0ed514ed49f6c1d55d3a333d9f57e6e34921df99748bfbfdf0ed36dcddc01a",
         "placement": "before-head-close"
       },
       "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
@@ -10685,6 +10654,37 @@
       "previousBinding": {
         "beforeSha256": "d5f523bd98dd5254d8b21867a5ccb9d05d31bfae5f9c45abd1694cb42e8f35a7",
         "afterSha256": "5e3aa3774ff199fc590575f9d383dcd9ec6f89f1d607be73bfdc4fcad611071e",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "fbefba35ec96226f197f37e37f9245bace039822",
+      "sourceBaseSha": "db100ee0b4385d03b91993f50eba763f3ff67c53",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/decimal-divisor-shift.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "bcf3d505323e4862331ab67408441e51cec74aa6cad07904ff48346a6abf26f6",
+        "afterSha256": "f937b0829e590c7226b5741efd631f017bbd8c10cf33f78220e2d5506939de43",
+        "placement": "before-head-close",
+        "sourceSha": "fbefba35ec96226f197f37e37f9245bace039822"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "db100ee0b4385d03b91993f50eba763f3ff67c53",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/long-division-mixed-checkpoint.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c1f7274007283fae3b1b79e733588564e739917bfa08a2b6e9fe9454e4c7932e",
+        "afterSha256": "de0ed514ed49f6c1d55d3a333d9f57e6e34921df99748bfbfdf0ed36dcddc01a",
         "placement": "before-head-close"
       },
       "reason": "Litres reader journey. Preserve the exact shared navigator pair.",

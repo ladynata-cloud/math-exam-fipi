@@ -86,3 +86,24 @@ test('Book 34. Every multiplication choice is unambiguous, including the former 
   }
   assert.equal(count, 56);
 });
+
+for (const name of ['decimal-divisor-shift','long-division-mixed-checkpoint']) {
+  test('Division. A decimal point stays at the original boundary in '+name, () => {
+    const html=readTrainer('trainers/oge-basics/multiplication-division/'+name+'.html');
+    const start=html.indexOf('function builtQuotient()');
+    const display=new Function('state',html.slice(start,html.indexOf('function renderDigits(',start))+'\nreturn builtQuotient();');
+    const state={task:{commaBefore:1},quotient:'2',commaPlaced:false};
+    assert.equal(display(state),'2');
+    state.commaPlaced=true;
+    assert.equal(display(state),'2,');
+    state.quotient='23';
+    assert.equal(display(state),'2,3');
+    state.quotient='2,3';
+    assert.equal(display(state),'2,3');
+    state.quotient='2036';
+    state.task.commaBefore=2;
+    assert.equal(display(state),'20,36');
+    state.task.commaBefore=-1;
+    assert.equal(display(state),'2036');
+  });
+}
