@@ -469,10 +469,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/planimetry-t17.html": {
-      "beforeSha256": "1dc3786d042f1fccd23c388c4b6149bc66c797d093e28c187889b7ceecf898fa",
-      "afterSha256": "c4ec67afcbc1bbf01a3fa596d0281abd1c36f65aded76df8048cd7df617d712a",
+      "beforeSha256": "603cdc34e4f4ccde5b4b0ffed4e0a28b234764739a07bae5056106b4cdf1f47f",
+      "afterSha256": "26900359d4b89ba3e90adde57325a141090b3821d946ee095c117fb78de1ca35",
       "placement": "before-head-close",
-      "sourceSha": "1ff8cbbbfaccce08204de352a6cacaec8cfc6061"
+      "sourceSha": "9c8e6f9c558177f91c3875bd5b8cdc4235bef69c"
     },
     "ege-profil/trainers/planimetry-yashchenko-t1.html": {
       "beforeSha256": "3dfdfd6aa93d86dec58c067ce415bf80d471aa9ef0384edafb94efa24ed8ea1e",
@@ -9877,7 +9877,7 @@
     },
     {
       "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
-      "sourceBaseSha": "1ff8cbbbfaccce08204de352a6cacaec8cfc6061",
+      "sourceBaseSha": "9c8e6f9c558177f91c3875bd5b8cdc4235bef69c",
       "task": "docs/tasks/PROFILE_17_PROOF_20261227.md",
       "changedPaths": [
         "ege-profil/trainers/planimetry-t17.html"
