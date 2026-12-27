@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Задание 14 · Стереометрия с доказательством</title>
+<meta name="description" content="Шесть задач по стереометрии с подсветкой чертежа, сборкой доказательства и вычислениями. Для тренировки к заданию 14 профильного ЕГЭ по математике.">
 <link rel="canonical" href="https://mathexam.space/ege-profil/trainers/stereo-t14.html">
 <style>
   :root{
@@ -88,6 +89,22 @@
   .bigscore{font:800 34px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink-strong)}
   .view{display:none}
   .view.on{display:block}
+  .wrap{overflow-wrap:anywhere}
+  .pool button,.tab,.btn,.chips button,input[type=text]{min-height:44px;font-family:inherit}
+  .pool button{font-size:15px;line-height:1.45}
+  input[type=text]{font-size:16px;max-width:100%}
+  .proof li:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+  .dots .ok::after,.dots .bad::after{display:block;text-align:center;color:#fff;font-size:13px;line-height:17px}
+  .dots span{width:21px;height:21px}
+  .dots .ok::after{content:"✓"}
+  .dots .bad::after{content:"×"}
+  @media(max-width:480px){
+    .wrap{padding:16px 12px 64px}
+    .card{padding:12px}
+    .plist{grid-template-columns:1fr}
+    .row input[type=text]{flex:1 1 124px;min-width:0}
+    .tab,.btn{padding:8px 11px}
+  }
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -101,9 +118,11 @@
   <a class="back" href="../index.html">← Курс</a>
   <p class="eyebrow">задание 14 · развёрнутый ответ · 3 балла</p>
   <h1>Стереометрия с доказательством</h1>
-  <p class="lede">Пункт а) стоит целый балл и почти всегда решается одним признаком в три строчки — его сдают реже всего, потому что не пишут. Пункт б) считается по знакомой схеме: объём, апофема, линейный угол.</p>
+  <p class="lede">Здесь шесть задач для тренировки. В пункте а) соберите доказательство, в пункте б) обоснуйте вычисления. Программа проверяет шаги и число. Полное решение сравните с образцом.</p>
+  <p><a href="../part-two/#fipi/2027/14">№14 с начала</a> · <a href="../space-methods/#skills">Выбрать навык</a> · <a href="../space-methods/#bank">Решить задачу ЕГЭ</a></p>
 
-  <div class="tabs" role="tablist">
+  <p class="small" role="status" id="storageWarning" hidden>Хранилище браузера недоступно. Новые результаты видны до перезагрузки страницы.</p>
+  <div class="tabs" role="tablist" aria-label="Режим работы">
     <button class="tab" role="tab" aria-selected="true" data-view="support">Опоры</button>
     <button class="tab" role="tab" aria-selected="false" data-view="tasks">Задачи</button>
     <button class="tab" role="tab" aria-selected="false" data-view="drill">Быстрый счёт</button>
@@ -113,15 +132,15 @@
   <section class="view on" id="view-support">
     <div class="card">
       <h2>Восемь опор</h2>
-      <p class="small muted">Почти каждый пункт а) — это одна из первых четырёх карточек, а почти каждый пункт б) — одна из последних четырёх.</p>
-      <details class="support"><summary>Признак перпендикулярности прямой и плоскости</summary><p>Если прямая перпендикулярна двум <b>пересекающимся</b> прямым плоскости, она перпендикулярна всей плоскости — а значит и любой прямой в ней. Слово «пересекающимся» обязано прозвучать в доказательстве: без него признак неверен и балл не ставят.</p></details>
-      <details class="support"><summary>Теорема о трёх перпендикулярах</summary><p>Прямая в плоскости перпендикулярна наклонной тогда и только тогда, когда она перпендикулярна её проекции. Это главный инструмент построения линейного угла и доказательства перпендикулярности апофемы ребру основания.</p></details>
-      <details class="support"><summary>Признак перпендикулярности плоскостей</summary><p>Если плоскость проходит через прямую, перпендикулярную другой плоскости, то плоскости перпендикулярны. Схема доказательства всегда одна: сначала показываем, что прямая перпендикулярна плоскости, потом замечаем, что она лежит во второй плоскости.</p></details>
-      <details class="support"><summary>Параллельность и сечения</summary><p>Две параллельные плоскости пересекаются третьей по параллельным прямым — это позволяет достроить сечение. Прямая параллельна плоскости, если она параллельна какой-нибудь прямой этой плоскости.</p></details>
-      <details class="support"><summary>Метод объёмов</summary><p>Расстояние от точки до плоскости: d = 3V/S, где V — объём пирамиды с вершиной в этой точке, а S — площадь грани, лежащей в плоскости. Объём одной и той же пирамиды считают двумя способами — это самый надёжный путь в пункте б).</p></details>
-      <details class="support"><summary>Линейный угол двугранного угла</summary><p>Из точки на ребре проводим в обеих гранях перпендикуляры к ребру — угол между ними и есть искомый. В правильной пирамиде это угол между апофемой и её проекцией: косинус равен отношению радиуса вписанной окружности основания к апофеме.</p></details>
-      <details class="support"><summary>Правильная пирамида: три треугольника</summary><p>Высота h, апофема m, радиус вписанной окружности основания r и радиус описанной R связаны двумя прямоугольными треугольниками: m² = h² + r² (для боковой грани) и l² = h² + R² (для бокового ребра). Почти любой счёт сводится к этим двум равенствам.</p></details>
-      <details class="support"><summary>Как писать пункт а)</summary><p>Три строчки: что перпендикулярно чему и почему (ссылка на теорему), что прямые пересекаются, вывод по признаку. Чертёж обязателен, но сам по себе не доказательство. Фразы «очевидно» и «из рисунка видно» балла не приносят.</p></details>
+      <p class="small muted">Выберите карточку, затем откройте «Задачи». Если трудно начать, возьмите задачу «Призма: медиана как высота». Найдите в основании равносторонний треугольник.</p>
+      <details class="support"><summary>Признак перпендикулярности прямой и плоскости</summary><p>Если прямая перпендикулярна двум <b>пересекающимся</b> прямым одной плоскости, то она перпендикулярна этой плоскости. Назовите обе прямые и точку их пересечения.</p><p>Например, в кубе ребро AA₁ перпендикулярно AB и AD. Эти прямые пересекаются в A и лежат в основании. Следовательно, AA₁ ⊥ (ABCD).</p></details>
+      <details class="support"><summary>Теорема о трёх перпендикулярах</summary><p>Пусть SA ⊥ α, K лежит в α и K ≠ A. Проекция наклонной SK на α — отрезок AK. Прямая в α через K перпендикулярна SK тогда и только тогда, когда она перпендикулярна AK.</p><p>Сначала найдите основание перпендикуляра A. Соедините его с K. Теперь перпендикулярность можно проверить в плоском рисунке.</p></details>
+      <details class="support"><summary>Признак перпендикулярности плоскостей</summary><p>Если одна плоскость содержит прямую, перпендикулярную другой плоскости, то эти плоскости перпендикулярны.</p><p>В кубе плоскость (ABB₁) содержит ребро AA₁, перпендикулярное основанию. Поэтому (ABB₁) ⊥ (ABCD).</p></details>
+      <details class="support"><summary>Параллельность и сечения</summary><p>Если прямая <b>не лежит в плоскости</b> и параллельна прямой этой плоскости, то она параллельна плоскости.</p><p>В кубе AB ∥ CD, но обе прямые лежат в основании. Зато A₁B₁ ∥ AB и A₁B₁ не лежит в основании, поэтому A₁B₁ ∥ (ABCD).</p><p>Две параллельные плоскости пересекаются третьей по параллельным прямым. Это помогает перенести направление с одной грани на другую при построении сечения.</p></details>
+      <details class="support"><summary>Метод объёмов</summary><p>Чтобы найти расстояние от вершины до плоскости противоположной грани, выберите эту грань основанием пирамиды. Из V = S·d/3 следует d = 3V/S, где S — площадь выбранного основания.</p><p>Для тетраэдра удобно сначала вычислить объём по одной грани и известной высоте, затем выбрать другую грань и найти неизвестную высоту.</p></details>
+      <details class="support"><summary>Линейный угол двугранного угла</summary><p>Из одной точки ребра проведите в каждой грани луч, перпендикулярный ребру и направленный внутрь этой грани. Угол между лучами — линейный угол двугранного угла. Обоснуйте оба перпендикуляра.</p><p>В правильной пирамиде для угла боковой грани с основанием возьмите середину ребра основания. Нужные лучи идут к вершине и к центру основания. Косинус равен отношению радиуса вписанной в основание окружности к апофеме.</p></details>
+      <details class="support"><summary>Правильная пирамида и два прямоугольных треугольника</summary><p>Апофема m — высота боковой грани из вершины пирамиды. Если h — высота пирамиды, r — расстояние от центра основания до середины его стороны, то m² = h² + r².</p><p>Для бокового ребра l нужна другая проекция. Она идёт от центра основания к вершине основания и равна радиусу описанной окружности R. Поэтому l² = h² + R².</p></details>
+      <details class="support"><summary>Как писать пункт а)</summary><p>Отметьте на чертеже данные и назовите то, что нужно доказать. Выберите признак или теорему. Проверьте каждое условие её применения, затем запишите вывод.</p><p>Например, фразе «по рисунку прямой угол» недостаёт обоснования. Если медиана проведена к основанию равнобедренного треугольника, то она является высотой. Укажите, почему треугольник равнобедренный.</p></details>
     </div>
   </section>
 
@@ -140,29 +159,36 @@
       <div class="card">
         <h3>Пункт а) — соберите доказательство</h3>
         <p class="small muted" id="tAskA"></p>
-        <p class="small muted">Выбирайте шаги в правильном порядке. Ошибки: <b class="mono" id="tErr">0</b></p>
+        <p class="small muted">Выберите шаг, все основания для которого уже есть. Независимые шаги можно поменять местами. Ошибки: <b class="mono" id="tErr">0</b></p>
         <ol class="proof" id="tProof"></ol>
         <div class="pool" id="tPool"></div>
-        <div class="feedback" id="tProofFb"></div>
+        <div class="feedback" id="tProofFb" role="status" aria-live="polite"></div>
         <p style="margin-top:10px"><button class="btn ghost" id="tShowAll">Показать доказательство целиком</button></p>
       </div>
       <div class="card">
         <h3>Пункт б) — вычислите</h3>
         <p id="tCondB" style="font-size:16.5px"></p>
         <div class="row">
-          <input type="text" id="tB" inputmode="decimal" autocomplete="off" aria-label="Ответ пункта б">
+          <input type="text" id="tB" maxlength="130" aria-describedby="tBHelp" autocomplete="off" aria-label="Ответ пункта б">
           <button class="btn" id="tBCheck">Проверить</button>
           <button class="btn ghost" id="tBSol">Решение по шагам</button>
         </div>
-        <div class="feedback" id="tBFb"></div>
+        <p class="hintline" id="tBHelp">Можно ввести дробь 7/5, корень √7 или sqrt(7). Округляйте только по условию.</p>
+        <div class="feedback" id="tBFb" role="status" aria-live="polite"></div>
         <div class="steps" id="tBSteps"></div>
         <div class="answerline" id="tBAns"></div>
       </div>
       <div class="card red">
         <h3>Самооценка по критериям</h3>
-        <p class="small muted">Запишите оба пункта на бумаге полностью, сверьтесь с разбором и поставьте балл, как поставил бы эксперт.</p>
+        <p class="small muted">Восстановите решение своими словами без подсказок. Есть ли в нём все условия применённых теорем? Если убрать пункт а), останется ли решение б) обоснованным? Проверьте работу сверху вниз и выберите первый подходящий балл.</p>
+        <ul class="crit">
+          <li><b>3 балла.</b> Доказан пункт а), верно и обоснованно решён б).</li>
+          <li><b>2 балла.</b> Пункт б) верно решён независимо от недоказанного а). Ещё один случай — а) доказан, а в обоснованном решении б) допущена только арифметическая ошибка.</li>
+          <li><b>1 балл.</b> Доказан а), либо в обоснованном решении б) допущена только арифметическая ошибка, либо верное решение б) использует недоказанное утверждение а).</li>
+          <li><b>0 баллов.</b> Ни один из этих случаев не подходит. Одного числа без обоснования недостаточно.</li>
+        </ul>
+        <p class="small">Это ваша самооценка. Тренажёр не выставляет экзаменационный балл.</p>
         <div class="chips" id="tSelf"></div>
-        <p class="crit">3 — доказательство а) полное и б) обоснованно верно · 2 — верно получен ответ в б) (или а) безупречно, а в б) только вычислительная ошибка) · 1 — верно доказан пункт а) · 0 — решение не соответствует критериям</p>
       </div>
     </div>
   </section>
@@ -171,25 +197,27 @@
   <section class="view" id="view-drill">
     <div class="card">
       <h2>Пять счётных навыков</h2>
-      <p class="small muted">То, что в пункте б) считают на автомате: апофема, медиана, объём, расстояние через объём, косинус двугранного угла.</p>
+      <p class="small muted">Потренируйте вычисления для пункта б). Серия растёт за верные первые ответы без разбора.</p>
       <p class="mono small" id="dTag" style="color:var(--red);font-weight:700"></p>
       <p id="dText" style="font-size:17px"></p>
       <div class="row">
-        <input type="text" id="dAnswer" inputmode="decimal" autocomplete="off" aria-label="Ответ">
+        <input type="text" id="dAnswer" maxlength="130" aria-describedby="dAnswerHelp" autocomplete="off" aria-label="Ответ">
         <button class="btn" id="dCheck">Проверить</button>
         <button class="btn ghost" id="dSol">Разбор</button>
         <button class="btn ghost" id="dNext">Другой вопрос</button>
       </div>
-      <div class="feedback" id="dFb"></div>
+      <p class="hintline" id="dAnswerHelp">Можно ввести дробь 7/5, корень √7 или sqrt(7). Для бесконечной дроби подойдёт точная запись или приближение с семью знаками после запятой.</p>
+      <div class="feedback" id="dFb" role="status" aria-live="polite"></div>
       <p class="mono small muted" style="margin-top:12px">серия верных подряд: <b id="dStreak">0</b></p>
     </div>
     <div class="card red">
       <h2>Зачёт: 8 вопросов</h2>
       <p class="small muted">Все пять типов вперемешку, без разбора по ходу. Зачёт сдан от 7 верных.</p>
       <div class="dots" id="zDots"></div>
-      <div id="zDone" style="display:none">
+      <div id="zDone" style="display:none" role="status">
         <p class="bigscore" id="zScore"></p>
         <p id="zVerdict"></p>
+        <div id="zReview"></div>
       </div>
       <p><button class="btn" id="zStart">Начать зачёт</button></p>
     </div>
@@ -276,13 +304,13 @@ var G14 = (function(){
         { t:"Диагонали квадрата ABCD перпендикулярны, поэтому BD ⊥ AC.", hl:["BD","AC"] },
         { t:"Ребро AA₁ перпендикулярно плоскости основания, значит AA₁ ⊥ BD.", hl:["AA1","BD"] },
         { t:"Прямая BD перпендикулярна двум пересекающимся прямым AC и AA₁ плоскости ACC₁A₁, поэтому BD ⊥ плоскости ACC₁A₁, а значит BD ⊥ AC₁.", hl:["BD","AC1"] },
-        { t:"Четырёхугольник AB₁C₁D — прямоугольник, ведь AB₁ ∥ DC₁ и AB₁ = DC₁. Поэтому прямая AC₁ лежит в плоскости AB₁D.", hl:["AB1","AC1","AD"] },
+        { t:"Грани ABB₁A₁ и DCC₁D₁ совмещаются переносом на вектор AD, поэтому AB₁ ∥ DC₁ и AB₁ = DC₁. Значит, AB₁C₁D — параллелограмм, его диагональ AC₁ лежит в плоскости AB₁D.", hl:["AB1","AC1","AD"] },
         { t:"В квадрате ABB₁A₁ диагонали перпендикулярны: A₁B ⊥ AB₁. Кроме того AD ⊥ плоскости ABB₁A₁, откуда A₁B ⊥ AD.", hl:["A1B","AB1","AD"] },
         { t:"Значит A₁B перпендикулярна двум пересекающимся прямым AB₁ и AD плоскости AB₁D, то есть A₁B ⊥ плоскости AB₁D, и потому A₁B ⊥ AC₁.", hl:["A1B","AC1"] },
         { t:"Итак, AC₁ перпендикулярна пересекающимся прямым BD и A₁B плоскости A₁BD. По признаку AC₁ ⊥ плоскости A₁BD.", hl:["AC1","A1BD"] }
       ],
-      askB:"б) Найдите расстояние от точки A до плоскости A₁BD. Ответ округлите до сотых.",
-      answer:2*Math.sqrt(3), tol:0.011,
+      askB:"б) Найдите расстояние от точки A до плоскости A₁BD. Дайте точный ответ или округлите до сотых.",
+      answer:2*Math.sqrt(3), digits:2,
       bSteps:[
         "Возьмём пирамиду с вершиной A₁ и основанием ABD. Её объём V = ⅓ · S(ABD) · AA₁ = ⅓ · 18 · 6 = 36.",
         "Треугольник A₁BD равносторонний: его стороны — диагонали граней куба, каждая равна 6√2.",
@@ -296,7 +324,7 @@ var G14 = (function(){
       derive:{ K:["mid","B","C"] },
       extra:[["A","C"],["B","D"],["S","O"],["S","K"],["A","K"]],
       faces:[["S","B","C"]],
-      cond:"В правильной четырёхугольной пирамиде SABCD сторона основания равна 6, а высота равна 4. Точка K — середина ребра BC.",
+      cond:"В правильной четырёхугольной пирамиде SABCD сторона основания равна 6, а высота SO равна 4. Точка O — центр основания, K — середина ребра BC.",
       askA:"а) Докажите, что прямая BD перпендикулярна прямой SC.",
       proof:[
         { t:"Основание — квадрат, поэтому его диагонали перпендикулярны: BD ⊥ AC.", hl:["BD","AC"] },
@@ -305,7 +333,7 @@ var G14 = (function(){
         { t:"Прямая SC лежит в плоскости SAC, а прямая, перпендикулярная плоскости, перпендикулярна каждой прямой этой плоскости. Значит BD ⊥ SC.", hl:["BD","SC"] }
       ],
       askB:"б) Найдите расстояние от точки A до плоскости SBC.",
-      answer:4.8, tol:1e-6,
+      answer:4.8,
       bSteps:[
         "SK — апофема: она равна √(SO² + OK²) = √(16 + 9) = 5, где OK = 3 — половина стороны основания.",
         "Площадь боковой грани: S(SBC) = ½ · BC · SK = ½ · 6 · 5 = 15.",
@@ -326,8 +354,8 @@ var G14 = (function(){
         { t:"Боковое ребро AA₁ перпендикулярно плоскости основания, а CM лежит в этой плоскости, значит AA₁ ⊥ CM.", hl:["AA1","CM"] },
         { t:"Прямые AB и AA₁ пересекаются в точке A и лежат в плоскости ABB₁A₁, а CM перпендикулярна обеим. По признаку CM ⊥ плоскости ABB₁A₁.", hl:["CM","ABB1A1"] }
       ],
-      askB:"б) Найдите объём пирамиды с вершиной C и основанием ABB₁A₁. Ответ округлите до сотых.",
-      answer:48*Math.sqrt(3), tol:0.011,
+      askB:"б) Найдите объём пирамиды с вершиной C и основанием ABB₁A₁. Дайте точный ответ или округлите до сотых.",
+      answer:48*Math.sqrt(3), digits:2,
       bSteps:[
         "По пункту а) отрезок CM перпендикулярен плоскости основания пирамиды, то есть CM — её высота.",
         "В равностороннем треугольнике со стороной 6 медиана равна 6 · √3/2 = 3√3.",
@@ -344,13 +372,13 @@ var G14 = (function(){
       cond:"Дан куб ABCDA₁B₁C₁D₁ с ребром 6. Точка E — середина ребра CC₁, точка F — середина ребра DC.",
       askA:"а) Докажите, что сечение куба плоскостью AB₁E — трапеция AB₁EF.",
       proof:[
-        { t:"Грани ABB₁A₁ и DCC₁D₁ параллельны, а секущая плоскость пересекает их по прямым AB₁ и EF. Две параллельные плоскости пересекаются третьей по параллельным прямым, поэтому AB₁ ∥ EF.", hl:["AB1","EF"] },
-        { t:"Прямая, проходящая через E параллельно AB₁, пересекает ребро DC в его середине F: спускаясь от E на 3 вниз, мы смещаемся на 3 в сторону D.", hl:["EF","F"] },
-        { t:"Значит сечение — четырёхугольник AB₁EF, у которого стороны AB₁ и EF параллельны.", hl:["AB1EF"] },
-        { t:"AB₁ — диагональ грани и равна 6√2, а EF = 3√2, потому что треугольник ECF — половина такого же квадрата. Стороны разной длины, поэтому AB₁EF — трапеция, а не параллелограмм.", hl:["AB1","EF"] }
+        { t:"Грани ABB₁A₁ и DCC₁D₁ параллельны. След секущей плоскости на первой грани — AB₁. На плоскости второй грани след проходит через E параллельно AB₁.", hl:["AB1","EF"] },
+        { t:"Так как DC₁ ∥ AB₁, этот след параллелен DC₁. В треугольнике CDC₁ он проходит через середину E стороны CC₁ и пересекает CD в середине F. Следовательно, EF ∥ AB₁.", hl:["EF","F"] },
+        { t:"Отрезки AB₁, B₁E, EF и FA последовательно лежат на четырёх гранях куба и замыкают контур сечения. Получили четырёхугольник AB₁EF.", hl:["AB1EF"] },
+        { t:"Диагональ AB₁ равна 6√2. Средняя линия EF треугольника CDC₁ равна DC₁/2 = 3√2. Параллельные стороны имеют разную длину, поэтому AB₁EF — трапеция.", hl:["AB1","EF"] }
       ],
       askB:"б) Найдите площадь этого сечения.",
-      answer:40.5, tol:1e-6,
+      answer:40.5,
       bSteps:[
         "Основания трапеции: AB₁ = 6√2 и EF = 3√2.",
         "Боковые стороны равны: AF = √(6² + 3²) = 3√5 и B₁E = √(6² + 3²) = 3√5, значит трапеция равнобокая.",
@@ -364,7 +392,7 @@ var G14 = (function(){
       derive:{ M:["mid","B","C"] },
       extra:[["A","M"],["S","M"],["S","O"]],
       faces:[["S","B","C"]],
-      cond:"В правильной треугольной пирамиде SABC сторона основания равна 12, а высота равна 6. Точка M — середина ребра BC.",
+      cond:"В правильной треугольной пирамиде SABC сторона основания равна 12, а высота SO равна 6. Точка O — центр основания, M — середина ребра BC.",
       askA:"а) Докажите, что рёбра SA и BC перпендикулярны.",
       proof:[
         { t:"Треугольник ABC равносторонний, AM — его медиана, а значит и высота: BC ⊥ AM.", hl:["AM","BC"] },
@@ -373,7 +401,7 @@ var G14 = (function(){
         { t:"Прямая SA лежит в плоскости SAM, поэтому BC ⊥ SA.", hl:["BC","AS"] }
       ],
       askB:"б) Найдите расстояние от точки A до плоскости SBC.",
-      answer:9, tol:1e-6,
+      answer:9,
       bSteps:[
         "Площадь основания: S(ABC) = (√3/4) · 144 = 36√3, объём пирамиды V = ⅓ · 36√3 · 6 = 72√3.",
         "Медиана основания AM = 12 · √3/2 = 6√3, а центр O делит её в отношении 2 : 1, поэтому OM = 2√3.",
@@ -387,7 +415,7 @@ var G14 = (function(){
       derive:{ K:["mid","B","C"] },
       extra:[["A","C"],["B","D"],["S","O"],["S","K"],["O","K"]],
       faces:[["S","B","C"],["S","B","D"]],
-      cond:"В правильной четырёхугольной пирамиде SABCD сторона основания равна 8, а высота равна 3. Точка K — середина ребра BC.",
+      cond:"В правильной четырёхугольной пирамиде SABCD сторона основания равна 8, а высота SO равна 3. Точка O — центр основания, K — середина ребра BC.",
       askA:"а) Докажите, что плоскость SBD перпендикулярна плоскости SAC.",
       proof:[
         { t:"Диагонали квадрата перпендикулярны: BD ⊥ AC.", hl:["BD","AC"] },
@@ -396,11 +424,11 @@ var G14 = (function(){
         { t:"Прямая BD лежит в плоскости SBD. Плоскость, проходящая через прямую, перпендикулярную другой плоскости, перпендикулярна этой плоскости. Значит SBD ⊥ SAC.", hl:["BD","SBD"] }
       ],
       askB:"б) Найдите косинус угла между плоскостью SBC и плоскостью основания.",
-      answer:0.8, tol:1e-6,
+      answer:0.8,
       bSteps:[
         "Ребро двугранного угла — прямая BC. Отрезок OK перпендикулярен BC, так как O — центр квадрата, а K — середина стороны.",
         "Апофема SK тоже перпендикулярна BC: по теореме о трёх перпендикулярах, ведь OK — проекция SK на плоскость основания.",
-        "Значит ∠SKO — линейный угол искомого двугранного угла. В нём OK = 4 (половина стороны), SO = 3, поэтому SK = √(9 + 16) = 5.",
+        "Значит ∠SKO — линейный угол искомого двугранного угла. В прямоугольном треугольнике SOK катеты OK = 4 и SO = 3, поэтому SK = √(9 + 16) = 5.",
         "cos∠SKO = OK : SK = 4 : 5 = 0,8."
       ],
       bAns:"Ответ: 0,8." }
@@ -428,46 +456,127 @@ var G14 = (function(){
   }
   function dMedian(){
     var a = pick([4,6,8,10,12,14,16,20]);
-    var ans = Math.round(a*Math.sqrt(3)/2*100)/100;
-    return { type:"median", answer:ans, tol:0.011,
-      text:"Найдите высоту равностороннего треугольника со стороной " + a + ". Ответ округлите до сотых.",
-      sol:"Высота равностороннего треугольника равна a·√3/2 = " + a + " · 0,866… = " + (a/2) + "√3 ≈ " + ans + "." };
+    var ans = a*Math.sqrt(3)/2;
+    return { type:"median", answer:ans, digits:2,
+      text:"Найдите высоту равностороннего треугольника со стороной " + a + ". Дайте точный ответ или округлите до сотых.",
+      sol:"Высота равностороннего треугольника равна a·√3/2 = " + (a/2) + "√3 ≈ " + ans.toFixed(2).replace(".", ",") + "." };
   }
   function dVolume(){
     var a = pick([3,4,6,9,12]), h = pick([4,5,6,8,10,12]);
-    return { type:"volume", answer:a*a*h/3,
+    var n=a*a*h, exact=n%3===0 ? String(n/3) : n+"/3";
+    return { type:"volume", answer:n/3,
       text:"Найдите объём правильной четырёхугольной пирамиды со стороной основания " + a + " и высотой " + h + ".",
-      sol:"V = ⅓ · S · h = ⅓ · " + (a*a) + " · " + h + " = " + (a*a*h/3) + "." };
+      sol:"V = ⅓ · S · h = ⅓ · " + (a*a) + " · " + h + " = " + exact + "." };
   }
   function dDistance(){
     var d = pick([2,3,4,5,6,8]), S = pick([6,9,12,15,18,24,30]);
     var V = d*S/3;
     return { type:"distance", answer:d,
-      text:"Объём пирамиды равен " + V + ", а площадь грани, лежащей в плоскости α, равна " + S + ". Найдите расстояние от вершины, не принадлежащей α, до этой плоскости.",
+      text:"Объём пирамиды равен " + V + ", площадь её основания равна " + S + ". Найдите расстояние от вершины пирамиды до плоскости основания.",
       sol:"Из V = ⅓ · S · d получаем d = 3V : S = " + (3*V) + " : " + S + " = " + d + "." };
   }
   function dDihedral(){
     var t = pick(TRIPLES), h = t[0], r = t[1], m = t[2];
-    return { type:"dihedral", answer:Math.round(r/m*1000)/1000,
+    return { type:"dihedral", answer:r/m,
       text:"В правильной четырёхугольной пирамиде сторона основания равна " + (2*r) + ", а высота равна " + h + ". Найдите косинус угла между боковой гранью и плоскостью основания.",
-      sol:"Косинус равен отношению радиуса вписанной окружности основания к апофеме: r : m = " + r + " : " + m + " = " + (Math.round(r/m*1000)/1000) + "." };
+      sol:"Косинус равен отношению радиуса вписанной окружности основания к апофеме: r : m = " + r + " : " + m + " = " + r + "/" + m + "." };
   }
   var GENS = [dApothem, dMedian, dVolume, dDistance, dDihedral];
   function drill(){ return pick(GENS)(); }
 
-  function parse(s){
-    if (s == null) return NaN;
-    s = String(s).trim().replace(",", ".").replace("−", "-").replace(/\s+/g, "");
-    return s ? Number(s) : NaN;
+  // Same arithmetic grammar as space-methods/math.js, kept inline for saved copies.
+ function parse(raw) {
+  try {
+   if (typeof raw !== 'string' && typeof raw !== 'number') return NaN;
+   const source=String(raw).trim().toLowerCase();
+   if(!source || source.length>130 || /[0-9.,]\s+[0-9.,]/.test(source))return NaN;
+   const s=source.replace(/\s+/g,'').replace(/[,]/g,'.').replace(/[−–—]/gu,'-').replace(/[⋅×·∙]/gu,'*')
+    .replace(/[∶:÷⁄]/gu,'/').replace(/²/g,'^2').replace(/³/g,'^3').replace(/корень|sqrt/g,'√').replace(/pi/g,'π');
+   let i=0;
+   const fail=()=>{throw Error('expression');};
+   const guard=n=>Number.isFinite(n)&&Math.abs(n)<1e14?n:fail();
+   const get=ch=>s[i]===ch&&!!++i;
+   function atom(){
+    if(get('(')){const n=sum();if(!get(')'))fail();return n;}
+    if(get('√'))return guard(Math.sqrt(atom()));
+    if(get('π'))return Math.PI;
+    const m=/^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)/.exec(s.slice(i));
+    if(!m)fail();i+=m[0].length;return guard(Number(m[0]));
+   }
+   function unary(){
+    if(get('-'))return -unary();
+    if(get('+'))return unary();
+    const n=atom();
+    if(get('^')){const p=unary(); if(Math.abs(p)>16||(!n&&!p))fail();return guard(n**p);}
+    return n;
+   }
+   function mul(){
+    let n=unary();
+    while(i<s.length){
+     if(get('/'))n=guard(n/unary());
+     else if(get('*')||['√','π','('].includes(s[i]))n=guard(n*unary());
+     else break;
+    }return n;
+   }
+   function sum(){
+    let n=mul();
+    while(i<s.length){
+     if(get('+'))n=guard(n+mul());else if(get('-'))n=guard(n-mul());else break;
+    }return n;
+   }
+   const n=sum();return i===s.length?guard(n):NaN;
+  }catch{return NaN;}
+ }
+  function check(input,t){
+    var value=parse(input);
+    if(!Number.isFinite(value))return false;
+    if(Math.abs(value-t.answer)<=1e-7)return true;
+    return t.digits===2 && Math.abs(value-Number(t.answer.toFixed(2)))<=1e-9;
   }
-  function check(input, t){
-    var v = parse(input);
-    return !isNaN(v) && Math.abs(v - t.answer) <= (t.tol || 1e-6);
+
+  // Each array lists the steps that must already be justified. Indices start at zero.
+  var needs={
+    t1:[[],[],[0,1],[],[],[3,4],[2,5]],
+    t2:[[],[],[0,1],[2]],
+    t3:[[],[],[0,1]],
+    t4:[[],[0],[1],[2]],
+    t5:[[],[],[0,1],[2]],
+    t6:[[],[],[0,1],[2]]
+  };
+  function ready(p,i,done){return needs[p.id][i].every(function(j){return done.has(j);});}
+  var hints={
+    t1:"В одном тетраэдре выберите по очереди основания ABD и A₁BD. Какой множитель входит в формулу объёма?",
+    t2:"Нужен объём тетраэдра ASBC. Какую часть площади квадрата занимает ABC?",
+    t3:"В качестве основания возьмите прямоугольник ABB₁A₁. Какая медиана служит высотой пирамиды?",
+    t4:"Высота трапеции идёт поперёк оснований. Как найти её по боковой стороне и половине разности оснований?",
+    t5:"Вычислите объём по основанию ABC. Для расстояния от A нужна площадь противоположной грани SBC.",
+    t6:"Найдите в сечении SKO прилежащий к углу SKO катет и гипотенузу. Какое отношение даёт косинус?",
+    apothem:"Апофема идёт к середине стороны основания. Возьмите за катеты высоту и половину стороны.",
+    median:"Высота делит сторону пополам. Примените теорему Пифагора и округлите лишь в конце.",
+    volume:"Умножьте площадь квадрата на высоту и разделите произведение на три. Можно ввести дробь.",
+    distance:"Выразите высоту из формулы V = S·h/3.",
+    dihedral:"Для косинуса разделите половину стороны основания на апофему. Удобнее оставить точную дробь."
+  };
+  function quiz(){
+    // The test covers all five skills. Three distinct skills occur twice.
+    function shuffled(list){
+      for(var i=list.length-1;i>0;i--){
+        var j=rnd(0,i), v=list[i]; list[i]=list[j]; list[j]=v;
+      }
+      return list;
+    }
+    var order=shuffled(GENS.slice()), set=order.concat(order.slice(0,3)), used=new Set();
+    return shuffled(set).map(function(generate){
+      var task=generate();
+      for(var i=0;i<32 && used.has(task.text);i++)task=generate();
+      used.add(task.text);
+      return task;
+    });
   }
 
   return { rnd:rnd, pick:pick, sub:sub, add:add, mul:mul, dot:dot, cross:cross, len:len, dist:dist,
            mid:mid, triArea:triArea, tetVol:tetVol, planeDist:planeDist, proj:proj, tok:tok,
-           FIGS:FIGS, PROBLEMS:PROBLEMS, points:points, drill:drill, GENS:GENS, parse:parse, check:check };
+           FIGS:FIGS, PROBLEMS:PROBLEMS, points:points, drill:drill, GENS:GENS, parse:parse, check:check, ready:ready, hints:hints, quiz:quiz };
 })();
 if (typeof module !== "undefined") module.exports = G14;
 </script>
@@ -720,9 +829,15 @@ if (typeof module !== "undefined") module.exports = G14;
   var KEY = "mathExamCourseProgress.v1";
   function isObj(v){ return !!v && typeof v === "object" && !Array.isArray(v); }
   function cnt(v){ return (typeof v === "number" && isFinite(v) && v >= 0) ? v : 0; }
+  var temporary = null;
+  function offline(){
+    var p = document.getElementById("storageWarning");
+    if (p) p.hidden = false;
+  }
   function readAll(){
+    if (temporary) return temporary;
     try{ var v = JSON.parse(localStorage.getItem(KEY) || "{}"); return isObj(v) ? v : {}; }
-    catch(e){ return {}; }
+    catch(e){ offline(); return {}; }
   }
   /* tasks[id]: { proof:true, b:true, self:0..3 } — прочее отбрасывается */
   function clean(s){
@@ -747,7 +862,7 @@ if (typeof module !== "undefined") module.exports = G14;
       var s = all[TID] = clean(all[TID]);
       fn(s);
       localStorage.setItem(KEY, JSON.stringify(all));
-    }catch(e){}
+    }catch(e){ temporary=all; offline(); }
   }
   function saveTask(id, patch){
     save(function(s){
@@ -757,6 +872,17 @@ if (typeof module !== "undefined") module.exports = G14;
   }
 
   document.querySelectorAll(".tab").forEach(function(tab){
+    tab.setAttribute("aria-controls","view-"+tab.dataset.view);
+    tab.addEventListener("keydown",function(e){
+      var tabs=Array.from(document.querySelectorAll(".tab"));
+      var index=tabs.indexOf(tab);
+      if(e.key==="ArrowLeft")index=(index+tabs.length-1)%tabs.length;
+      else if(e.key==="ArrowRight")index=(index+1)%tabs.length;
+      else if(e.key==="Home")index=0;
+      else if(e.key==="End")index=tabs.length-1;
+      else return;
+      e.preventDefault();tabs[index].focus();tabs[index].click();
+    });
     tab.addEventListener("click", function(){
       document.querySelectorAll(".tab").forEach(function(x){ x.setAttribute("aria-selected", x === tab ? "true" : "false"); });
       document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("on"); });
@@ -777,16 +903,22 @@ if (typeof module !== "undefined") module.exports = G14;
         '<h3 style="margin:6px 0 4px">' + p.title + '</h3>' +
         '<span class="small muted">' + p.cond.slice(0, 76) + '…</span>' +
         ((t.proof || t.b || t.self != null) ? '<div class="done">' +
-          (t.proof ? "а) собрано ✓ " : "") + (t.b ? "· б) ✓ " : "") +
+          (t.proof ? "а) собрано ✓ " : "") + (t.b ? (t.bKind==="help" ? "· б) с разбором " : t.bKind==="retry" ? "· б) исправлено " : "· б) число верно ") : "") +
           (t.self != null ? "· балл: " + t.self : "") + '</div>' : "");
       b.addEventListener("click", function(){ openTask(p); });
       listHost.appendChild(b);
     });
   }
-  var cur = null, curScene = null, expected = 0, errCount = 0;
+  var cur = null, curScene = null, done = new Set(), errCount = 0;
+  var bHelp=false,bMistake=false;
+  var formatTip="Введите число, дробь или выражение с корнем. Проверьте скобки и знаменатель.";
+  function reply(fb,state,text){
+    fb.className="feedback on "+state;
+    fb.textContent=text;
+  }
 
   function openTask(p){
-    cur = p; expected = 0; errCount = 0;
+    cur = p; done = new Set(); errCount = 0; bHelp=false; bMistake=false;
     document.getElementById("taskList").style.display = "none";
     document.getElementById("taskView").style.display = "block";
     document.getElementById("tTag").textContent = "приём: " + p.tag;
@@ -802,6 +934,11 @@ if (typeof module !== "undefined") module.exports = G14;
     document.getElementById("tProof").innerHTML = "";
     document.getElementById("tProofFb").className = "feedback";
     document.getElementById("tB").value = "";
+    document.getElementById("tBCheck").disabled=false;
+    document.getElementById("tB").readOnly=false;
+    document.getElementById("tShowAll").disabled=false;
+    document.getElementById("tBSol").disabled=false;
+    document.getElementById("tBSol").textContent="Решение по шагам";
     document.getElementById("tBFb").className = "feedback";
     document.getElementById("tBAns").className = "answerline";
     var steps = document.getElementById("tBSteps");
@@ -818,7 +955,10 @@ if (typeof module !== "undefined") module.exports = G14;
   }
   function addProofStep(i){
     var li = document.createElement("li");
+    done.add(i);
     li.textContent = cur.proof[i].t;
+    li.tabIndex=0;
+    li.addEventListener("focus", function(){ applyHl(curScene, cur.proof[i].hl); });
     li.addEventListener("mouseenter", function(){ applyHl(curScene, cur.proof[i].hl); });
     li.addEventListener("click", function(){ applyHl(curScene, cur.proof[i].hl); });
     document.getElementById("tProof").appendChild(li);
@@ -827,60 +967,86 @@ if (typeof module !== "undefined") module.exports = G14;
   function buildPool(p){
     var pool = document.getElementById("tPool");
     pool.innerHTML = "";
-    var order = p.proof.map(function(_, i){ return i; }).sort(function(){ return Math.random() - 0.5; });
+    var order = p.proof.map(function(_, i){ return i; });
+    for(var k=order.length-1;k>0;k--){
+      var j=G14.rnd(0,k), swap=order[j];
+      order[j]=order[k]; order[k]=swap;
+    }
     order.forEach(function(i){
       var b = document.createElement("button");
       b.textContent = p.proof[i].t;
       b.dataset.step = i;
-      b.addEventListener("mouseenter", function(){ applyHl(curScene, p.proof[i].hl); });
+      function highlight(){ applyHl(curScene,p.proof[i].hl); }
+      b.addEventListener("mouseenter", highlight);
+      b.addEventListener("focus", highlight);
       b.addEventListener("click", function(){
-        if (parseInt(b.dataset.step, 10) === expected){
-          addProofStep(expected);
-          b.remove();
-          expected++;
-          if (expected >= p.proof.length){
-            var fb = document.getElementById("tProofFb");
-            fb.className = "feedback on ok";
-            fb.textContent = "Доказательство собрано. Теперь запишите его на бумаге своими словами — именно это оценивает эксперт.";
-            saveTask(p.id, { proof:true });
-            renderList();
-          }
-        } else {
+        var fb=document.getElementById("tProofFb");
+        if(done.has(i))return;
+        if(!G14.ready(p,i,done)){
           errCount++;
-          document.getElementById("tErr").textContent = errCount;
+          document.getElementById("tErr").textContent=errCount;
           b.classList.add("bad");
-          setTimeout(function(){ b.classList.remove("bad"); }, 480);
+          setTimeout(function(){b.classList.remove("bad");},480);
+          var tip = p.id==="t4"
+            ? "Сначала найдите направление следа, затем его точку на CD. Замкните контур и сравните основания."
+            : i===p.proof.length-1
+              ? "Проверьте, что предыдущими шагами уже установлены все факты для этого вывода."
+              : p.id==="t1" && i===5
+                ? "Сначала укажите, в какой плоскости лежит AC₁, и докажите, что A₁B перпендикулярна двум её прямым."
+                : "Сначала обоснуйте перпендикулярность обеим прямым. Где эти прямые пересекаются?";
+          reply(fb,"hint",tip);
+          return;
+        }
+        addProofStep(i);
+        b.remove();
+        if(done.size===p.proof.length){
+          reply(fb,"ok","Доказательство собрано. Восстановите его своими словами и обоснуйте вычисления в пункте б).");
+          document.getElementById("tShowAll").disabled=true;
+          saveTask(p.id,{proof:true});
+          renderList();
+        }else{
+          reply(fb,"ok","Шаг обоснован. Собрано "+done.size+" из "+p.proof.length+".");
+          var next=pool.querySelector("button");
+          if(next)next.focus({preventScroll:true});
         }
       });
       pool.appendChild(b);
     });
   }
   document.getElementById("tShowAll").addEventListener("click", function(){
-    while (expected < cur.proof.length){ addProofStep(expected); expected++; }
+    cur.proof.forEach(function(_,i){ if(!done.has(i))addProofStep(i); });
     document.getElementById("tPool").innerHTML = "";
-    var fb = document.getElementById("tProofFb");
-    fb.className = "feedback on hint";
-    fb.textContent = "Доказательство целиком. Проверьте, что в вашей записи есть слово «пересекающимся» и ссылка на признак.";
+    this.disabled=true;
+    reply(document.getElementById("tProofFb"),"hint","Разбор открыт. Для каждого вывода назовите его основание. Просмотр не засчитывается как сборка доказательства.");
   });
   document.getElementById("tBCheck").addEventListener("click", function(){
-    var fb = document.getElementById("tBFb");
-    if (isNaN(G14.parse(document.getElementById("tB").value))) return;
-    if (G14.check(document.getElementById("tB").value, cur)){
-      fb.className = "feedback on ok"; fb.textContent = "Верно.";
-      saveTask(cur.id, { b:true });
+    var fb = document.getElementById("tBFb"),field=document.getElementById("tB");
+    if(field.readOnly)return;
+    if(!Number.isFinite(G14.parse(field.value)))return reply(fb,"hint",formatTip);
+    if(G14.check(field.value,cur)){
+      reply(fb,"ok",bHelp ? "Число верно после разбора. Попробуйте следующую задачу самостоятельно." :
+        bMistake ? "Число исправлено. Теперь проверьте обоснование." : "Число верно. Обоснование вычислений сверьте с разбором.");
+      field.readOnly=true;
+      this.disabled=true;
+      saveTask(cur.id,{b:true,bKind:bHelp?"help":bMistake?"retry":"first"});
       renderList();
-    } else {
-      fb.className = "feedback on bad";
-      fb.textContent = "Пока нет. Откройте решение по шагам.";
+    }else{
+      bMistake=true;
+      reply(fb,"bad",G14.hints[cur.id]+(cur.digits ? " Проверьте округление до сотых." : ""));
     }
   });
   document.getElementById("tB").addEventListener("keydown", function(e){ if (e.key === "Enter") document.getElementById("tBCheck").click(); });
   document.getElementById("tBSol").addEventListener("click", function(){
+    bHelp=true;
     var list = document.querySelectorAll("#tBSteps .step");
     var shown = 0;
     list.forEach(function(s){ if (s.classList.contains("on")) shown++; });
     if (shown < list.length){ list[shown].classList.add("on"); shown++; }
-    if (shown >= list.length) document.getElementById("tBAns").classList.add("on");
+    if (shown >= list.length) {
+      document.getElementById("tBAns").classList.add("on");
+      this.textContent="Решение открыто";
+      this.disabled=true;
+    }else this.textContent="Следующий шаг ("+(shown+1)+" из "+list.length+")";
   });
   function renderSelf(){
     var host = document.getElementById("tSelf");
@@ -902,13 +1068,18 @@ if (typeof module !== "undefined") module.exports = G14;
   renderList();
 
   /* ---------- быстрый счёт ---------- */
-  var D = null, streak = 0;
+  var D = null, streak = 0, attempted=false;
   var Z = { active:false, i:0, score:0, marks:[] };
   function newDrill(){
-    D = G14.drill();
+    D = Z.active ? Z.tasks[Z.i] : G14.drill();
+    attempted=false;
+    document.getElementById("dCheck").disabled=false;
+    document.getElementById("dAnswer").readOnly=false;
+    document.getElementById("zStart").disabled=Z.active;
     document.getElementById("dTag").textContent = Z.active ? "зачёт · вопрос " + (Z.i + 1) + " из 8" : "тренировка";
     document.getElementById("dText").textContent = D.text;
     document.getElementById("dAnswer").value = "";
+    document.getElementById("dFb").textContent = "";
     document.getElementById("dFb").className = "feedback";
     document.getElementById("dSol").disabled = Z.active;
     document.getElementById("dNext").disabled = Z.active;
@@ -923,41 +1094,64 @@ if (typeof module !== "undefined") module.exports = G14;
     }
   }
   document.getElementById("dCheck").addEventListener("click", function(){
-    if (isNaN(G14.parse(document.getElementById("dAnswer").value))) return;
-    var ok = G14.check(document.getElementById("dAnswer").value, D);
-    var fb = document.getElementById("dFb");
-    fb.className = "feedback on " + (ok ? "ok" : "bad");
-    fb.textContent = ok ? "Верно." : "Неверно. Правильный ответ: " + D.answer + ".";
-    if (Z.active){
-      Z.marks.push(ok); if (ok) Z.score++;
-      Z.i++; zDots();
-      if (Z.i >= 8){
-        Z.active = false;
-        var passed = Z.score >= 7;
-        document.getElementById("zDone").style.display = "block";
-        document.getElementById("zScore").textContent = Z.score + " / 8";
-        document.getElementById("zVerdict").textContent = passed
-          ? "Зачёт сдан: счётная часть пункта б) не подведёт."
-          : "Зачёт не сдан: нужно 7 из 8. Потренируйтесь в свободном режиме и вернитесь.";
-        save(function(s){ s.drillBest = Math.max(s.drillBest || 0, Z.score); if (passed) s.passed = true; });
-        newDrill();
-      } else setTimeout(newDrill, 850);
-    } else {
-      streak = ok ? streak + 1 : 0;
-      document.getElementById("dStreak").textContent = streak;
+    var field=document.getElementById("dAnswer"),fb=document.getElementById("dFb");
+    if(field.readOnly)return;
+    if(!Number.isFinite(G14.parse(field.value)))return reply(fb,"hint",formatTip);
+    var ok=G14.check(field.value,D);
+    if(!Z.active){
+      if(!attempted){
+        streak=ok?streak+1:0;
+        document.getElementById("dStreak").textContent=streak;
+      }
+      reply(fb,ok?"ok":"bad",ok?(attempted?"Теперь верно. Возьмите новый вопрос.":"Верно.") : G14.hints[D.type]);
+      attempted=true;
+      if(ok){field.readOnly=true;this.disabled=true;}
+      return;
     }
+    // Move immediately, clearing the input before a second click can be counted.
+    Z.marks.push(ok);
+    if(ok)Z.score++;
+    Z.i++;zDots();
+    if(Z.i<8){
+      newDrill();
+      field.focus();
+      return;
+    }
+    Z.active=false;
+    var passed=Z.score>=7;
+    document.getElementById("zDone").style.display="block";
+    document.getElementById("zScore").textContent=Z.score+" / 8";
+    document.getElementById("zVerdict").textContent=passed
+      ? "Зачёт по вычислениям сдан. Попробуйте полную задачу с доказательством."
+      : "Для зачёта нужно 7 из 8. Разберите ошибки и повторите тренировку.";
+    var review=document.getElementById("zReview");
+    review.innerHTML="";
+    Z.tasks.forEach(function(task,i){
+      if(Z.marks[i])return;
+      var line=document.createElement("p");
+      line.className="small";
+      line.textContent=(i+1)+". "+task.text+" "+task.sol;
+      review.appendChild(line);
+    });
+    save(function(s){s.drillBest=Math.max(s.drillBest || 0,Z.score);if(passed)s.passed=true;});
+    newDrill();
+    document.getElementById("zDone").scrollIntoView({block:"center"});
   });
   document.getElementById("dAnswer").addEventListener("keydown", function(e){ if (e.key === "Enter") document.getElementById("dCheck").click(); });
   document.getElementById("dSol").addEventListener("click", function(){
-    var fb = document.getElementById("dFb");
-    fb.className = "feedback on hint"; fb.textContent = D.sol;
+    if(Z.active)return;
+    if(!attempted){streak=0;document.getElementById("dStreak").textContent="0";}
+    attempted=true;
+    reply(document.getElementById("dFb"),"hint",D.sol);
   });
   document.getElementById("dNext").addEventListener("click", function(){ if (!Z.active) newDrill(); });
   document.getElementById("zStart").addEventListener("click", function(){
-    Z = { active:true, i:0, score:0, marks:[] };
+    if(Z.active)return;
+    Z = { active:true, i:0, score:0, marks:[], tasks:G14.quiz() };
     save(function(s){ s.runs = (s.runs || 0) + 1; });
     document.getElementById("zDone").style.display = "none";
     zDots(); newDrill();
+    document.getElementById("dAnswer").focus({preventScroll:true});
     document.getElementById("dText").scrollIntoView({ behavior:"smooth", block:"center" });
   });
   newDrill(); zDots();
