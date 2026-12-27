@@ -521,6 +521,6 @@ choose.onclick = () => { showMethods(ways.hidden); save(); };
       document.querySelector('script[data-oge-school-entry]')) return;
   const src = document.createElement('script');
   src.dataset.ogeSchoolEntry = '1';
-  src.src = '/assets/oge-book-path.js';
+  src.src = '/assets/oge-wayfinding.js';
   document.head.append(src);
 })();

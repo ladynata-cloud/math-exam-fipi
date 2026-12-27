@@ -170,7 +170,10 @@ def run():
             check_trapezoids(p)
             if width == 360:
                 zoom = p.locator(".train-host .ocp-figure-zoom")
+                assert zoom.get_attribute("aria-pressed") == "true"
+                zoom.click()
                 assert zoom.get_attribute("aria-pressed") == "false"
+                assert p.locator(".train-host .ocp-figure-pan").first.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
                 zoom.click()
                 assert zoom.get_attribute("aria-pressed") == "true"
                 assert p.evaluate("()=>document.documentElement.scrollWidth<=innerWidth")

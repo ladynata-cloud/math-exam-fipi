@@ -247,13 +247,8 @@
   }`;
   document.head.append(style);
   new MutationObserver(()=>{
-    // Fit the entire initial drawing once. The reader may zoom at any time.
-    if(matchMedia('(max-width:540px)').matches){
-      for(const b of document.querySelectorAll('.train-host .ocp-figure-zoom:not([data-initial-fit])')){
-        b.dataset.initialFit='1';
-        if(b.getAttribute('aria-pressed')==='true')b.click();
-      }
-    }
+    // Keep the full trainer's large, readable labels at first sight.
+    // Its own zoom toggle switches between the large and full drawings.
     if(current?.mode!=='guided'||current.task.sub!=='trapLeg')return;
     for(const input of current.mount.querySelectorAll('.step:not(.done) .ans-inp')){
       input.inputMode='text';

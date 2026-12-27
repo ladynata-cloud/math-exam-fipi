@@ -44,6 +44,9 @@ def load(page, number):
     page.wait_for_selector(".bh-toggle")
     page.click(".bs-practice-options summary")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    assert page.is_visible(".bs-practice-options .note")
+    if number == 47:
+        assert "до повышения" in page.inner_text(".bs-practice-options .note")
 
 
 def draw(page, values):
@@ -165,6 +168,19 @@ def prices(page, number):
         page.click(".bh-toggle")
         assert "200" not in page.inner_text(".bs-hint-output")
         assert "с поддержкой" in answer(page, 200)
+        for form in (.01, .8):
+            exercise(page, PRICE, [.3,.21,.1,form])
+            assert "₽" not in page.inner_text("#p-q")
+            assert "долю исходного числа" in answer(page, 415)
+            assert "рубл" not in page.text_content("#p-fb")
+            assert "изменение" in answer(page, 60)
+            assert "после исправления" in answer(page, 460)
+        exercise(page, "Два изменения подряд", [.01,.3,.3,.1,.8])
+        assert "500" in page.inner_text("#p-q")
+        page.click(".bh-toggle")
+        text = page.inner_text(".bs-hint-output")
+        assert "20% от 500" in text and "600" not in text
+        assert "с поддержкой" in answer(page, 480)
     print(number, "· distinct 60/415 feedback, hint levels, units and decrease")
 
 
@@ -182,6 +198,19 @@ def reverse_price(page):
     assert "с поддержкой" in answer(page, "400 ₽", enter=True)
     load(page, 47)
     counts(page, 0, 1)
+    page.click(".bs-navigation summary")
+    page.click("[data-nav=learn]")
+    page.locator("#l-q .choice").filter(has_text="Целое").click()
+    page.click("#l-check")
+    page.click("#l-next")
+    page.fill("#lesson-in", "7 00")
+    page.press("#lesson-in", "Enter")
+    assert "Проверьте запись" in page.inner_text("#l-fb")
+    assert page.is_disabled("#l-next")
+    page.fill("#lesson-in", "700")
+    page.press("#lesson-in", "Enter")
+    assert "Верно" in page.inner_text("#l-fb")
+    assert page.is_enabled("#l-next")
     print("47 · reverse price 460 ₽ at +15%, diagnosis for 391 ₽, solution and F5")
 
 
@@ -237,10 +266,25 @@ def checkpoint(page, number):
     load(page, number)
     after = record(page, number)
     assert after["lastCheck"]["score"] == after["bestCheck"] == n
+    assert f"{n} из {n}" in page.inner_text("#percent-last-check")
     if before:
         for key in ("independent", "supported", "reviewed", "streak"):
             assert before[key] == after[key]
     print(number, "· full check", n, "/", n, "stored separately")
+
+
+def zero_result(page):
+    # A submitted zero has a saved date and should be reported explicitly.
+    load(page, 44)
+    page.click(".bs-navigation summary")
+    page.click("[data-nav=check]")
+    page.click("#check-start")
+    page.click("#check-finish")
+    load(page, 44)
+    assert "0 из 6" in page.inner_text("#percent-last-check")
+    page.click(".bs-navigation summary")
+    page.click("[data-nav=home]")
+    assert "0 из 6" in page.inner_text("#home-best")
 
 
 if __name__ == "__main__":
@@ -257,6 +301,7 @@ if __name__ == "__main__":
             reverse_price(page)
             prices(page, 43)
             prices(page, 45)
+            zero_result(page)
             for k in TOPICS:
                 checkpoint(page, k)
             for mode in ("board=1", "mode=exam"):

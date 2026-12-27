@@ -308,6 +308,54 @@ body.study .reader-full-course,body.study #overall,body.study #choose,body.study
 @media(max-width:750px){#school .top h1,#school .top .secondary{max-width:100%}}
 @media(max-width:560px){#school .top{padding:17px}#school .sheet{margin:9px 0}#school .heading{margin:15px 0 10px}#school .progress{margin:6px 0}#school .sheet .secondary{font-size:15px}}
 
+#continueLesson #school-check.primary{background:#115e4b;color:white;border-color:#115e4b}
+#continueLesson #course:not(.primary){padding:10px 8px;text-align:center}
+#school [hidden]{display:none!important}
+#school .steps a{overflow-wrap:anywhere}
+
+/* The question, its diagram and the next action belong together. */
+#task, #picker, #more, #school, #continueLesson, footer, header>*{min-width:0;overflow-wrap:anywhere}
+#task .meta{gap:3px}
+#task .track{margin-bottom:8px}
+#task #title{margin:5px 0 9px}
+#task #form{margin-top:9px}
+#task #form .actions{margin-top:7px;gap:6px}
+#task #form .actions button{min-height:44px;padding:7px 10px;font-size:16px}
+#task #drawing{margin-top:7px}
+#task #drawing .ob-figure{max-height:192px}
+#task #form label{margin:6px 0 4px}
+header{padding:8px 0;gap:6px}
+#overall{font-size:15px}
+#overall:empty{display:none}
+#task .actions button,#more a,#more button,#continueLesson a{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:620px){
+ body:has(#task:not([hidden])) header{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px}
+ body:has(#task:not([hidden])) header>div:first-child{display:none}
+ body:has(#task:not([hidden])) header .reader-full-course{width:auto;text-align:center;line-height:1.12;font-size:14px;padding:4px;min-height:44px}
+ #choose,#school-home{justify-content:center;line-height:1.15;text-align:center;min-height:44px}
+ #overall{font-size:14px;line-height:1.2;text-align:center}
+ #task{padding:12px}
+ #task #problem{font-size:18px;line-height:1.29}
+ #task #title{font-size:20px;line-height:1.14}
+ #task #drawing .ob-figure{max-height:177px}
+ #task #form label{font-size:14px}
+ #task #form .actions button{padding:6px 8px}
+ #task #form .row{gap:7px}
+ #task #form #answer{font-size:20px;padding:6px 10px}
+ #task #form #negative{padding:4px 7px}
+}
+@media(min-width:621px){
+ #task{padding:18px}
+ #task #problem{font-size:22px}
+ #task #title{font-size:24px}
+ #task #drawing .ob-figure{max-height:195px}
+}
+@media(max-width:360px){
+ #task #form .actions button{font-size:15px;padding-inline:5px}
+ #task #drawing .ob-figure{max-height:163px}
+ #task #form .actions{gap:5px}
+}
+
 </style>
 </head>
 <body>
@@ -375,7 +423,7 @@ body.study .reader-full-course,body.study #overall,body.study #choose,body.study
     <p id="problem"></p>
     <div id="drawing" hidden></div>
     <form id="form" novalidate>
-      <label for="answer">Введи число без единиц, например 2,5</label>
+      <label for="answer">Число без единиц, например 2,5</label>
       <div class="row">
         <input id="answer" inputmode="decimal" autocomplete="off" maxlength="24" placeholder="Ответ">
         <button type="button" id="negative" aria-label="Изменить знак числа">−</button>
@@ -505,7 +553,7 @@ body.study .reader-full-course,body.study #overall,body.study #choose,body.study
 {"title":"Участки · №1–5","pages":[23],"key":"06","current":"/trainers/oge-1-5-trainers/practice-1-5-land-plots.html","hint":"Ограда идёт вдоль границы. Сложи четыре стороны и вычти проём.","problems":[{"question":"Прямоугольный участок 18 на 25 м. На одной стороне оставят ворота шириной 3 м. Сколько метров забора нужно?","answer":"83","proof":"2 · (18 + 25) − 3 = 83 м","wrong":"86"},{"question":"Прямоугольный участок 14 на 22 м. На одной стороне оставят ворота шириной 4 м. Сколько метров забора нужно?","answer":"68","proof":"2 · (14 + 22) − 4 = 68 м","wrong":"72"},{"question":"Прямоугольный участок 17 на 24 м. На одной стороне оставят ворота шириной 5 м. Сколько метров забора нужно?","answer":"77","proof":"2 · (17 + 24) − 5 = 77 м","wrong":"82"}],"alternate":[23],"cue":"Проверь, будет ли забор там, где оставят ворота."},
 {"title":"Сюжеты №1–5 · форматы бумаги","pages":[14],"key":"07","current":"/trainers/oge-1-5-trainers/practice-1-5-map.html","hint":"Один лист делят пополам. При следующем делении удваивается уже новое количество.","problems":[{"question":"Количество листов А3 равно 3. Сколько листов А5 получится без отходов, если каждый раз резать лист пополам до следующего формата?","answer":"12","proof":"А3 → А4 → А5. 3 · 2 · 2 = 12","wrong":"6"},{"question":"Количество листов А3 равно 6. Сколько листов А5 получится без отходов, если каждый раз резать лист пополам до следующего формата?","answer":"24","proof":"А3 → А4 → А5. 6 · 2 · 2 = 24","wrong":"12"},{"question":"Количество листов А3 равно 8. Сколько листов А5 получится без отходов, если каждый раз резать лист пополам до следующего формата?","answer":"32","proof":"А3 → А4 → А5. 8 · 2 · 2 = 32","wrong":"16"}],"alternate":[14],"cue":"После одного разреза получится А4. Что нужно сделать с каждым таким листом ещё раз?"},
 {"title":"Листы бумаги · №1–5","pages":[28],"key":"08","current":"/trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html","hint":"При переходе к следующему формату площадь уменьшается вдвое.","problems":[{"question":"Площадь листа А0 в модели равна 10 000 см². При переходе к следующему формату лист разрезают пополам. Какова площадь А2 в см²?","answer":"2500","proof":"10 000 : 2² = 2500 см²","wrong":"5000"},{"question":"Площадь листа А0 в модели равна 10 000 см². При переходе к следующему формату лист разрезают пополам. Какова площадь А3 в см²?","answer":"1250","proof":"10 000 : 2³ = 1250 см²","wrong":"5000"},{"question":"Площадь листа А0 в модели равна 10 000 см². При переходе к следующему формату лист разрезают пополам. Какова площадь А4 в см²?","answer":"625","proof":"10 000 : 2⁴ = 625 см²","wrong":"5000"}],"alternate":[28],"cue":"Половина листа А0 — это А1. Сколько ещё раз придётся разделить лист?"},
-{"title":"Дороги по клеткам · №1–5","pages":[17],"key":"09","current":"/trainers/oge-1-5-trainers/practice-1-5-roads-grid.html","hint":"Сначала найди гипотенузу в клетках. Учти масштаб.","problems":[{"question":"От А до Б по сетке идут вправо, потом вверх. Число клеток по горизонтали — 3, по вертикали — 4. Одна клетка соответствует 2 км. Найди прямое расстояние в км.","answer":"10","proof":"√(3² + 4²) · 2 = 10 км","wrong":"14"},{"question":"От А до Б по сетке идут вправо, потом вверх. Число клеток по горизонтали — 6, по вертикали — 8. Одна клетка соответствует 3 км. Найди прямое расстояние в км.","answer":"30","proof":"√(6² + 8²) · 3 = 30 км","wrong":"42"},{"question":"От А до Б по сетке идут вправо, потом вверх. Число клеток по горизонтали — 5, по вертикали — 12. Одна клетка соответствует 2 км. Найди прямое расстояние в км.","answer":"26","proof":"√(5² + 12²) · 2 = 26 км","wrong":"34"}],"alternate":[17],"cue":"Такова длина пути вдоль сетки. Прямой путь — гипотенуза, он короче."},
+{"title":"Дороги по клеткам · №1–5","pages":[17],"key":"09","current":"/trainers/oge-1-5-trainers/practice-1-5-roads-grid.html","hint":"Сначала найди гипотенузу в клетках. Учти масштаб.","problems":[{"question":"Из А в Б идут на 3 клетки вправо и на 4 вверх. Сторона клетки — 2 км. Сколько километров от А до Б по прямой?","answer":"10","proof":"√(3² + 4²) · 2 = 10 км","wrong":"14"},{"question":"Из А в Б идут на 6 клеток вправо и на 8 вверх. Сторона клетки — 3 км. Сколько километров от А до Б по прямой?","answer":"30","proof":"√(6² + 8²) · 3 = 30 км","wrong":"42"},{"question":"Из А в Б идут на 5 клеток вправо и на 12 вверх. Сторона клетки — 2 км. Сколько километров от А до Б по прямой?","answer":"26","proof":"√(5² + 12²) · 2 = 26 км","wrong":"34"}],"alternate":[17],"cue":"Такова длина пути вдоль сетки. Прямой путь — гипотенуза, он короче."},
 {"title":"Дороги без клеток · №1–5","pages":[19],"key":"10","current":"/trainers/oge-1-5-trainers/practice-1-5-roads-schema.html","hint":"На каждом участке раздели расстояние на скорость, затем сложи время.","problems":[{"question":"Автобус проехал 15 км со скоростью 60 км/ч, затем 20 км со скоростью 40 км/ч. Сколько минут он был в пути без остановок?","answer":"45","proof":"(15 : 60 + 20 : 40) · 60 = 45 мин","wrong":"35"},{"question":"Автобус проехал 12 км со скоростью 60 км/ч, затем 10 км со скоростью 40 км/ч. Сколько минут он был в пути без остановок?","answer":"27","proof":"(12 : 60 + 10 : 40) · 60 = 27 мин","wrong":"22"},{"question":"Автобус проехал 25 км со скоростью 60 км/ч, затем 8 км со скоростью 40 км/ч. Сколько минут он был в пути без остановок?","answer":"37","proof":"(25 : 60 + 8 : 40) · 60 = 37 мин","wrong":"33"}],"alternate":[19],"cue":"Километры и минуты — разные величины. На втором участке за час проезжают меньше километров."},
 {"title":"Печь для бани · №1–5","pages":[22],"key":"11","current":"/trainers/oge-1-5-trainers/practice-1-5-stoves.html","hint":"Для объёма нужны три измерения. Не ограничивайся площадью пола.","problems":[{"question":"Для выбора печи нужен объём парной. Её размеры 3 м, 2 м и 2,5 м. Найди объём в м³.","answer":"15","proof":"3 · 2 · 2,5 = 15 м³","wrong":"6"},{"question":"Для выбора печи нужен объём парной. Её размеры 4 м, 3 м и 2,2 м. Найди объём в м³.","answer":"26,4","proof":"4 · 3 · 2,2 = 26,4 м³","wrong":"12"},{"question":"Для выбора печи нужен объём парной. Её размеры 2 м, 2 м и 2,4 м. Найди объём в м³.","answer":"9,6","proof":"2 · 2 · 2,4 = 9,6 м³","wrong":"4"}],"alternate":[22],"cue":"Получилась площадь основания. Как учесть высоту парной?"},
 {"title":"Тарифы · №1–5","pages":[26],"key":"12","current":"/trainers/oge-1-5-trainers/practice-1-5-tariffs.html","hint":"Плати дополнительно только за минуты сверх пакета.","problems":[{"question":"Тариф стоит 370 ₽ в месяц и включает 200 минут. Сверх пакета каждая минута стоит 3 ₽. За месяц потрачено 218 минут. Сколько рублей заплатят?","answer":"424","proof":"370 + (218 − 200) · 3 = 424 ₽","wrong":"1024"},{"question":"Тариф стоит 420 ₽ в месяц и включает 300 минут. Сверх пакета каждая минута стоит 3 ₽. За месяц потрачено 325 минут. Сколько рублей заплатят?","answer":"495","proof":"420 + (325 − 300) · 3 = 495 ₽","wrong":"1395"},{"question":"Тариф стоит 490 ₽ в месяц и включает 400 минут. Сверх пакета каждая минута стоит 3 ₽. За месяц потрачено 415 минут. Сколько рублей заплатят?","answer":"535","proof":"490 + (415 − 400) · 3 = 535 ₽","wrong":"1735"}],"alternate":[26],"cue":"Часть минут уже оплачена. Вычти из общего времени минуты пакета."},
@@ -655,10 +703,10 @@ body.study .reader-full-course,body.study #overall,body.study #choose,body.study
   function roads(i) {
     const [w,h,m]=[[3,4,2],[6,8,3],[5,12,2],[8,6,'0,5']][i],u=156/h,x=160-w*u/2;
     const A=[x,180],B=[x+w*u,24],C=[x+w*u,180];
-    return svg(i===3?245:215,`Путь по сетке из А в Б. Вправо на ${w} клеток, затем вверх на ${h}. Обозначен отрезок АБ.`,
+    return svg(i===3?245:215,`Путь по сетке из А в Б. Вправо на ${w} ${w===3?'клетки':'клеток'}, затем вверх на ${h}. Обозначен отрезок АБ.`,
       grid(x,24,w,h,u)+line([A,C,B],ink,3)+line([A,B],teal,3.6)+square(A,C,B)+
       point(A,'А',-15,7)+point(B,'Б',15,7)+label(shift(mid(A,C),0,23),w)+label(shift(mid(B,C),21,6),h)+
-      label(shift(mid(A,B),-18,-4),'?',teal,21)+(i===3?label([160,232],'Сторона клетки · 0,5 км',teal):label([52,41],'Клетка',ink,16)+label([52,63],m+' км',teal)));
+      label(shift(mid(A,B),-18,-4),'?',teal,21)+(i===3?label([160,232],'Сторона клетки · 0,5 км',teal):label([52,41],'Клетка',ink,16)+label([52,68],m+' км',teal)));
   }
   function exterior(i) {
     const [a,b]=[[37,46],[65,47],[54,39],[47,56]][i],w=190,
@@ -3617,7 +3665,7 @@ const school=(()=>{
     actions.append(button(last?'Входная проба':'Подобрать первый урок →',()=>open('start'),last?'':'primary'),button('Найти страницу',lookup));
     hero.append(actions);host.append(hero);
     const progress=sheet(),total=order.filter(k=>checkData(k).grades.length===2).length,soloCount=order.filter(k=>checked(k)===2).length;
-    progress.append(node('h2','Мои проверки'),node('p','Обе задачи решены без помощи в '+soloCount+' темах из '+order.length+'.'));
+    progress.append(node('h2','Мои проверки'),node('p','Обе задачи с первой попытки без помощи · '+soloCount+' из '+order.length+' тем.'));
     const bar=node('span','','progress'),fill=node('i');fill.style.width=(soloCount/order.length*100)+'%';bar.append(fill);progress.append(bar);
     const due=order.filter(k=>recall.state(k).ready);
     const a=nav();a.append(button('Итоги для учителя',()=>open('record')));
@@ -3626,8 +3674,8 @@ const school=(()=>{
     host.append(progress);
     const priorProbe=load('probe');
     if(Array.isArray(priorProbe)&&priorProbe.length===5&&priorProbe.some(v=>v!==1)){
-      const needs=priorProbe.findIndex(x=>x!==1),k=probe[needs][2];
-      if(checked(k)<2)progress.append(button('Из входной пробы · '+data.get(k).title,()=>learn(k),'minor'));
+      const needs=priorProbe.findIndex((x,i)=>x!==1&&checkData(probe[i][2]).grades.length<2),k=probe[needs]?.[2];
+      if(k)progress.append(button('Из входной пробы · '+data.get(k).title,()=>learn(k),'minor'));
     }
     let diag;
     try{diag=JSON.parse(localStorage.getItem('mathExamCourseProgress.v1'))?.practiceEntryDiagnostic2026}catch{}
@@ -3645,7 +3693,7 @@ const school=(()=>{
       if(i===0)host.append(node('h2','Если нужно повторить основы','heading'));
       const d=node('details','','unit'),summary=node('summary'),name=node('span',c.title),group=node('div','','lessons');
       d.dataset.section=i;d.open=last?c.keys.includes(last):i===6;
-      name.append(node('small',c.note));summary.append(node('b',String(i>=6?i-5:i+5).padStart(2,'0')),name);d.append(summary,group);
+      name.append(node('small',c.note));summary.append(node('b',String(i>=6?i-5:i+6).padStart(2,'0')),name);d.append(summary,group);
       if(i===6)group.append(full('05','Диагностика · 10 заданий'));
       for(const k of c.keys){
         const r=checkData(k);
@@ -3714,6 +3762,15 @@ const school=(()=>{
     const p=node('p','','question');format(p,question);card.append(p);
     const diagram=node('div','','ob-canvas');if(window.ogeBookFigures.probe?.(diagram,k,state.i))card.append(diagram);
     const msg=node('div','','msg');msg.setAttribute('role','status');
+    const skill=priorSkill[k],support=node('div');
+    function syncSupport(){
+      support.hidden=!skill||!!returnTo||!(state.misses||state.hint||state.done&&mark!=='solo');
+    }
+    if(skill&&!returnTo){
+      support.append(node('p','Трудно продолжить? Повтори один навык, затем вернись к этому вопросу.','secondary'),
+        button('Повторить · '+data.get(skill).title,()=>learn(skill,k),'minor'));
+    }
+    syncSupport();
     function persist(){store('check.'+k,state)}
     function finish(grade){
       if(state.done)return;
@@ -3733,7 +3790,7 @@ const school=(()=>{
         msg.textContent=state.exact?cue+(state.hint?'\n'+hint:''):state.hint||state.misses?hint:'';
         msg.className='msg try';
         reveal.hidden=!(state.hint||state.misses>=2);
-        ask.disabled=state.hint;
+        ask.disabled=state.hint;syncSupport();
       };
       const {input,buttons}=form(card,raw=>{
         if(raw===decimal(answer)){
@@ -3761,7 +3818,7 @@ const school=(()=>{
         const target=order[order.indexOf(k)+1];
         if(returnTo)next.append(button('Вернуться · '+data.get(returnTo).title,goBack,'primary'));
         else if(score<2)next.append(button('Закрепить · '+c.title,()=>learn(k),'primary'));
-        if(target)next.append(button('Дальше · '+data.get(target).title,()=>learn(target),score===2&&!returnTo?'primary':''));
+        if(target)next.append(button('Следующий урок · '+data.get(target).title,()=>learn(target),score===2&&!returnTo?'primary':''));
         else next.append(button('Мои итоги',()=>open('record'),'primary'));
         next.append(button('Ещё раз без изменения отметки',()=>{
           store('check.'+k,fresh(0,state.grades,true));check(k);top();
@@ -3770,11 +3827,7 @@ const school=(()=>{
       }
       card.append(next);
     }
-    const foot=sheet(),links=nav(),skill=priorSkill[k];
-    if((state.misses||state.hint||state.done&&mark!=='solo')&&skill&&!returnTo){
-      foot.append(node('p','Трудно продолжить? Повтори один навык, затем вернись к этому вопросу.','secondary'));
-      links.append(button('Повторить · '+data.get(skill).title,()=>learn(skill,k)));
-    }
+    const foot=sheet(),links=nav();foot.append(support);
     links.append(button('К трём задачам',()=>learn(k,returnTo)),full(k));
     if(returnTo)links.append(button('Назад · '+data.get(returnTo).title,goBack));
     foot.append(links);host.append(foot);
@@ -3787,8 +3840,42 @@ const school=(()=>{
       for(const num of t.split('/'))f.append(node('span',num));parent.append(f);
     }
   }
+  // Read the existing course counters only on the report screen. Never convert
+  // progress, a visit, or someone else's cached answers into checkpoint grades.
+  let nativeReady;
+  function nativeReport(){
+    const script=src=>new Promise((done,fail)=>{
+      const s=document.createElement('script');
+      s.src=src;s.onload=done;s.onerror=fail;
+      document.head.append(s);
+    });
+    if(!nativeReady)nativeReady=Promise.resolve()
+      .then(()=>window.RV||script('/oge/registry.js'))
+      .then(()=>window.OgeLearningMap||script('/oge/learning-map.js'))
+      .catch(e=>{nativeReady=null;throw e;});
+    return nativeReady.then(()=>{
+      const v=window.OgeLearningMap.snapshot(localStorage);
+      if(!v.storageAvailable)throw Error('no saved state');
+      return v.steps.filter(s=>s.started).map(s=>s.title+' — '+s.label+
+        (!['plot','fractions'].includes(s.source)&&s.coverage&&s.coverage.value?' · '+s.coverage.label.toLowerCase()+' '+s.coverage.value+'/'+s.coverage.total:''));
+    });
+  }
+  function download(box){
+    const file=new Blob(['\uFEFF',box.value],{type:'text/plain;charset=utf-8'});
+    const a=node('a');a.href=URL.createObjectURL(file);a.download='MathExam_OGE_result.txt';
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  }
   function report(){
     const lines=['Курс молодого ОГЭшника · '+edition+' стр.'];
+    const entered=load('probe');
+    if(Array.isArray(entered)&&entered.length&&entered.length<=5&&entered.every(n=>[0,1,2].includes(n))){
+      const weak=entered.map((n,i)=>n===1?null:data.get(probe[i][2]).title+(n===2?' (пропуск)':'')).filter(Boolean);
+      lines.push('Входная проба · выполнено '+entered.length+'/5, верно '+entered.filter(n=>n===1).length+(weak.length?'. Повторить — '+weak.join(', '):''));
+    }
+    if(!inFile)try{
+      const d=JSON.parse(localStorage.getItem('mathExamCourseProgress.v1'))?.practiceEntryDiagnostic2026;
+      if(Number.isInteger(d?.lastScore)&&d.lastScore>=0&&d.lastScore<=10)lines.push('Последняя диагностика №1–5 · '+d.lastScore+' из 10');
+    }catch{}
     for(const k of order){
       const r=learning(k),s=checkData(k),delayed=recall.state(k);
       let figure;
@@ -3802,14 +3889,37 @@ const school=(()=>{
       if(delayed.results.some(Boolean))out.push('Повторение · '+delayed.results.map(g=>({solo:'самостоятельно после перерыва',guided:'с помощью',seen:'с разбором',warmup:'досрочно'}[g?.grade]||'впереди')).join(', '));
       lines.push(out.join(' — '));
     }
-    const panel=title('Итоги для учителя','Здесь собраны попытки в заданиях книги в этом браузере. Полные тренажёры ведут свои результаты отдельно.');
-    if(lines.length===1){panel.append(node('p','Пока нет попыток. Реши первую задачу.','guide'),button('Начать',()=>open('start'),'primary'));return}
-    const box=node('textarea');box.readOnly=true;box.rows=10;box.value=lines.join('\n\n');box.setAttribute('aria-label','Текст результата');
+    const panel=title('Итоги для учителя','Здесь только работа в этом браузере. Проверь текст и передай его учителю самостоятельно.');
+    const note=node('p',inFile?'В файле хранятся только попытки из этого курса. На сайте своя история.':'Читаю результаты полных тренажёров…','secondary');
+    note.setAttribute('role','status');
+    const empty=node('div'),row=nav(),box=node('textarea');
+    empty.append(node('p','Здесь пока нет попыток. Реши первую задачу.','guide'),button('Начать',()=>open('start'),'primary'));
+    box.readOnly=true;box.rows=11;box.setAttribute('aria-label','Текст результата');
     const msg=node('p','','secondary');msg.setAttribute('role','status');
-    panel.append(box,button('Скопировать результат',async()=>{
+    row.append(button('Скопировать результат',async()=>{
       try{await navigator.clipboard.writeText(box.value);msg.textContent='Скопировано. Можно вставить в сообщение учителю.'}
       catch{box.focus();box.select();msg.textContent='Текст выделен. Выбери «Копировать» в меню браузера.'}
-    },'primary'),msg);
+    },'primary'),button('Сохранить в файл',()=>download(box)));
+    panel.append(note,empty,box,row,msg);
+    function show(){
+      row.hidden=box.hidden=lines.length===1;
+      empty.hidden=!row.hidden;
+      box.value=lines.join('\n\n');
+    }
+    if(inFile){show();return;}
+    box.hidden=row.hidden=empty.hidden=true;
+    let finished=false;
+    function complete(records){
+      if(finished||!panel.isConnected)return;
+      finished=true;
+      if(records?.length){
+        lines.push('Полные тренажёры · практика за всё время в этом браузере. Самостоятельность по этим счётчикам не определяется.\n'+records.join('\n'));
+        note.textContent='Внизу приведена практика в полных тренажёрах. Она не меняет оценку за самостоятельные задачи.';
+      }else note.textContent=records?'В общих счётчиках полных тренажёров пока нет попыток.':'Доступны итоги уроков книги. Для добавления полных тренажёров открой итоги при подключении к сайту.';
+      show();
+    }
+    nativeReport().then(complete).catch(()=>complete(null));
+    setTimeout(()=>complete(null),3500);
   }
   function render(k,r,last){
     const links=$('school-links');links.replaceChildren();current=k;
@@ -3824,9 +3934,19 @@ const school=(()=>{
     const next=button(checkData(k).grades.length===2?'Моя проверка · '+checked(k)+'/2 самостоятельно':'Проверка · две новые задачи',()=>open('check',k),last?'primary':'');
     next.id='school-check';
     $('school-check')?.remove();
-    if(last)$('continueLesson').insertBefore(next,$('follow'));
+    if(last){
+      const full=$('course');
+      $('continueLesson').insertBefore(next,full);
+      full.classList.remove('primary');
+      if(focusedPractice[k])full.textContent='Дополнительно · '+full.textContent;
+    }
     else links.append(next);
-    $('course').onclick=()=>{store('opened.'+k,true);remember(k,'lesson')};
+    for(const id of ['course','deep'])$(id).onclick=()=>{
+      store('opened.'+k,true);
+      const extra=focusedPractice[k]?.[0];
+      if(extra&&lessonUrl(extra)===$(id).href)store('extra',{k,edition,back:returnTo,backScreen,time:Date.now()});
+      remember(k,'lesson');
+    };
   }
   function address(params){
     clear();returnTo=eligible(params.get('backTo'))?params.get('backTo'):null;
@@ -3921,7 +4041,7 @@ function draw(){
   }
   const target=nextSkills[active];
   $('follow').hidden=!(last&&target);
-  if(target)text('follow','Дальше · '+data.get(target).title);
+  if(target)text('follow','Связанная тема · '+data.get(target).title);
   $('continueLesson').hidden=!last;
   if(last){
     const titles={'61':'№20 · Алгебра с письменным решением','62':'№21 · Составить уравнение по условию',

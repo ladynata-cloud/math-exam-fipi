@@ -37,34 +37,67 @@ def practice(page):
 
 def fractions(page):
     load(page, "oge-task6-fractions")
-    # Every task must have a working operation-specific prompt. Use a deliberately
-    # unlikely input to reach every fallback, including reductions and powers.
-    count = page.evaluate("""()=>{
-      let n=0;
-      for(const task of TASKS){
-        const plan=Task6Hints.plan(task);
-        for(const step of plan.steps){
-          const hint=stepAdvice(step,[9271n,1n]);
-          if(!hint||hint.includes('undefined'))throw Error(step.prompt);
-          n++;
-        }
-      }
-      return n;
-    }""")
-    assert count >= 1000
+    page.wait_for_selector("#task6-credit", state="attached")
     assert page.locator("#ans").input_value() == ""
     enter(page, "#ans", "0,62")
-    assert "знак" in page.locator("#mark").inner_text()
+    assert "Пока неверно" in page.locator("#mark").inner_text()
+    assert "знак" in page.locator("#task6-advice").inner_text()
+    enter(page, "#ans", "-0,62")
+    assert page.locator("#task6-advice").count() == 0
+    # The established score includes an unassisted correction; the first-try
+    # count remains separate. Extra advice must not modify either record.
+    assert page.evaluate("streak===1 && currentRecord().status==='solved-retry'")
+    assert page.locator(".state-first").text_content() == "0"
+    assert page.locator(".state-retry").text_content() == "1"
+    page.click("#settings summary")
+    page.click("#restart")
+    page.click("#settings summary")
+    enter(page, "#ans", "0,62")
     page.locator("#hintToggle").click()
     enter(page, "#stepAnswer", 55)
-    assert "делит" in page.locator("#stepFeedback").inner_text().lower()
+    assert "делит" in page.locator("#task6-step-advice").inner_text().lower()
     page.reload()
     page.wait_for_timeout(200)
     enter(page, "#ans", "-0,62")
     assert "помощ" in page.locator("#mark").inner_text()
     assert page.locator(".state-first").text_content() == "0"
     assert page.locator(".state-supported").text_content() == "1"
-    print("№6", count, "steps, help survives reload")
+    # Exercise the actual event handlers and both layers of feedback for every
+    # task and every step. Do not export private advice functions for a test.
+    count = page.evaluate("""async () => {
+      const el=id=>document.getElementById(id);
+      let n=0;
+      cat='all'; startSet();
+      for(pos=0;pos<order.length;pos++){
+        renderTask();
+        el('ans').value='9271291003';
+        el('check').click();
+        await Promise.resolve();
+        if(!el('task6-advice')?.textContent)throw Error('Missing task advice '+pos);
+        el('hintToggle').click();
+        const session=hintSession();
+        for(const step of session.plan.steps){
+          el('stepAnswer').value='9271291003';
+          el('stepCheck').click();
+          await Promise.resolve();
+          const hint=el('task6-step-advice')?.textContent;
+          if(!hint||hint.includes('undefined'))throw Error(step.prompt);
+          el('stepAnswer').value=step.expected.join('/');
+          el('stepCheck').click();
+          await Promise.resolve();
+          if(el('task6-step-advice'))throw Error('Stale advice '+pos);
+          n++;
+        }
+        const t=TASKS[order[pos]];
+        el('ans').value=t.mode==='numerator'?String(t.n):t.n+'/'+t.d;
+        el('check').click();
+        await Promise.resolve();
+        if(currentRecord().status!=='supported'||streak!==0)throw Error('Credit '+pos);
+      }
+      return n;
+    }""")
+    assert count >= 1000
+    print("№6", count, "steps, help survives reload and correction keeps credit")
 
 
 def common(page):

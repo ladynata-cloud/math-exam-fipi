@@ -70,7 +70,7 @@ const CATS = [
 const NUMER_PROMPT = 'Найдите значение выражения. Представьте результат в виде несократимой обыкновенной дроби. В ответ запишите числитель этой дроби.';
 const STATUS_TEXT = {
   'solved-first':'✓ самостоятельно с первой',
-  'solved-retry':'↻ исправлено без открытия разбора',
+  'solved-retry':'↻ самостоятельно после ошибок',
   supported:'◇ решено с помощью',
   revealed:'👁 ответ показан', skipped:'— пропущено'
 };
@@ -164,7 +164,7 @@ function applyCurrent(kind){
   const result=applyTaskEvent(currentRecord(),kind);
   records[order[pos]]=result.record;
   if(result.resetStreak) streak=0;
-  if(result.independentCredit&&result.record.status==='solved-first') streak++;
+  if(result.independentCredit) streak++;
   saveProgress();
   return result;
 }
@@ -265,79 +265,11 @@ function renderHint(){
   $('stepPrompt').textContent=step.prompt;$('stepExpression').innerHTML=step.expressionHtml||'';$('stepNote').textContent=step.note||'';$('stepAnswer').parentElement.hidden=false;
   $('stepAnswer').setAttribute('aria-label',step.answerLabel||'Ответ на шаг');renderStepLab();
 }
-// Use the exact rational operands of the current step. A plausible mistake
-// is a reason to ask a question, not a claim about the learner's thought.
-function stepAdvice(step,value){
-  const [a,b]=step.audit.args;
-  const fmt=([n,d])=>d===1n?String(n):n+'/'+d;
-  const [n,d]=value;
-  const same=x=>n*x[1]===d*x[0];
-  if(n*step.expected[1]===-d*step.expected[0])return step.kind==='sub'?'Проверь порядок вычитания. Из какого числа вычитается второе?':'Проверь знак. Каким он должен быть после этого действия?';
-  switch(step.kind){
-    case 'lcm':{
-      if(n%d||n/d<=0n)return 'Общий знаменатель — целое число больше нуля.';
-      const k=n/d;
-      if(k%a[0]===0n&&k%b[0]===0n)return 'Общий знаменатель подходит, но можно взять меньше. Найди первое общее кратное.';
-      const test=k%a[0]?a[0]:b[0];
-      return 'Делится ли '+k+' на '+test+' без остатка? Ищи первое число, кратное и '+a[0]+', и '+b[0]+'.';
-    }
-    case 'gcd':
-      if(n%d||n/d<=0n)return 'Нужен положительный целый делитель.';
-      if(a[0]%(n/d)===0n&&b[0]%(n/d)===0n)return 'Это общий делитель. Сократи на него и проверь, можно ли сократить ещё.';
-      return 'Раздели '+fmt(a)+' и '+fmt(b)+' на своё число. В обоих случаях должно получиться целое.';
-    case 'numerator':return same(a)?'Получилась вся дробь. Запиши только верхнее число.':'Проверь, какое число стоит над дробной чертой после сокращения.';
-    case 'mul':
-      if(step.answerLabel==='Числитель'&&same(b))return 'Это один из множителей. Найди произведение для нового числителя.';
-      if(same(a)||same(b))return 'Это один из множителей. Умножь его на второй, сохраняя знак.';
-      if(a[0]===0n||b[0]===0n)return 'Что получится, если один из множителей равен нулю?';
-      return 'Раздели своё произведение на '+fmt(b)+'. Должно получиться '+fmt(a)+'.';
-    case 'div':
-      if(step.answerLabel==='Обратная дробь')return 'Умножь введённое число на исходную дробь. У взаимно обратных чисел произведение равно 1.';
-      return 'Умножь свой ответ на '+fmt(b)+'. Получится ли делимое '+fmt(a)+'?';
-    case 'sub':
-        return 'Проверка сложением. Прибавь к своему ответу '+fmt(b)+'. Должно получиться '+fmt(a)+'.';
-    case 'add':return 'Вычти из своего ответа второе слагаемое '+fmt(b)+'. Получится ли первое число '+fmt(a)+'?';
-    case 'pow':return 'Проверь показатель степени. Сколько одинаковых множителей в произведении?';
-    default:return step.note||step.prompt;
-  }
-}
-function fractionAdvice(task,value){
-  const plan=hintSession().plan;
-  const [n,d]=value,[a,b]=plan.final;
-  if(task.mode==='numerator'){
-    if(eqFrac(value,a,b))return 'Дробь найдена. В ответ запиши только её числитель.';
-    if(eqFrac(value,b,1))return 'Это знаменатель несократимой дроби. Какое число осталось над чертой?';
-    if(n%d===0n&&a!==0n&&n/d!==0n&&(n/d)%a===0n&&(n/d)/a>1n)
-      return 'Проверь сокращение. Делятся ли оба числа в дроби на один и тот же делитель?';
-  }
-  const tree=Task6Hints.parse(task.html);
-  if(eqFrac(value,-plan.answer[0],plan.answer[1])){
-    if(tree.op==='-')return 'Проверь знак разности. Какое число больше, уменьшаемое или вычитаемое?';
-    if(tree.op==='*'||tree.op==='/')return 'Проверь знак результата. У исходных чисел одинаковые или разные знаки?';
-    if(tree.op==='+')return 'Проверь знак суммы. При разных знаках сравни модули слагаемых.';
-    return 'Сверь знак результата со знаком перед скобками или дробью.';
-  }
-  if(tree.kind==='binary'&&(tree.op==='+'||tree.op==='-')){
-    const [ln,ld]=Task6Hints.evaluate(tree.left),[rn,rd]=Task6Hints.evaluate(tree.right);
-    const sign=tree.op==='+'?1n:-1n;
-    if(ld!==rd&&ld+sign*rd!==0n&&eqFrac(value,ln+sign*rn,ld+sign*rd))
-      return 'Проверь дробные доли. Знаменатели '+ld+' и '+rd+' задают разный размер частей. К какому общему знаменателю их можно привести?';
-    if(eqFrac(value,ln*rd-sign*rn*ld,ld*rd))return 'Проверь действие между дробями. В выражении стоит '+(sign===1n?'плюс.':'минус.');
-    if(task.mode!=='numerator'&&ld!==rd&&eqFrac(value,ln+sign*rn,b))
-      return 'Проверь новые числители. Во сколько раз изменился каждый знаменатель? Во столько же раз меняется его числитель.';
-  }
-  const first=plan.steps[0];
-  if(first.kind==='lcm'){
-    const [u,v]=first.audit.args;
-    return 'Начни с общего знаменателя. Какое наименьшее число делится и на '+u[0]+', и на '+v[0]+'?';
-  }
-  return 'Проверь первое действие. '+first.prompt+(first.note?' '+first.note:'');
-}
 function checkHintStep(){
   const session=hintSession(),step=session.plan.steps[session.index];if(!step)return;
   const input=$('stepAnswer'),parsed=parseInput(input.value),feedback=$('stepFeedback'),stepState=hintStepState();stepState.draft=input.value;
   if(!parsed.ok){feedback.textContent=FORMAT_MESSAGES[parsed.error];feedback.className='bad';stepState.feedback=feedback.textContent;stepState.valid=false;input.setAttribute('aria-invalid','true');return;}
-  if(!eqFrac(parsed.value,step.expected[0],step.expected[1])){feedback.textContent=stepAdvice(step,parsed.value);feedback.className='bad';stepState.feedback=feedback.textContent;stepState.valid=false;input.setAttribute('aria-invalid','true');return;}
+  if(!eqFrac(parsed.value,step.expected[0],step.expected[1])){feedback.textContent='Пока не сходится. Попробуй ещё раз или открой помощь с этим шагом.';feedback.className='bad';stepState.feedback=feedback.textContent;stepState.valid=false;input.setAttribute('aria-invalid','true');return;}
   stepState.valid=true;stepState.feedback='Верно.';session.index++;renderHint();
   if(session.index<session.plan.steps.length){$('stepAnswer').focus({preventScroll:true});$('stepFeedback').textContent='Верно. Этот шаг записан выше.';$('stepFeedback').className='ok';}
   else $('ans').focus({preventScroll:true});
@@ -360,12 +292,10 @@ function check(){
     if(isIndependent(before.status))showMessage('✓ Верно. Самостоятельный результат уже учтён; повтор не увеличивает серию.',true);
     else if(result.record.status==='supported')showMessage('Верно! Решено с помощью. Попробуй новый пример самостоятельно.',true);
     else if(result.record.status==='revealed')showMessage('Верно, но ответ уже был показан — в самостоятельный результат не засчитывается.',false);
-    else showMessage('✓ Верно! '+(result.record.status==='solved-first'?'Самостоятельно с первой попытки.':'Исправлено после ошибки без открытия разбора.'),true);
+    else showMessage('✓ Верно! '+(result.record.status==='solved-first'?'Самостоятельно с первой попытки.':'Самостоятельно после ошибок.'),true);
     finishAnswer();
   }else{
-    applyCurrent('wrong');
-    const advice=fractionAdvice(task,parsed.value);
-    showMessage(advice,false);input.setAttribute('aria-invalid','true');input.select();
+    applyCurrent('wrong');showMessage('Пока неверно. Проверь знак, порядок действий и сокращение дроби.',false);input.setAttribute('aria-invalid','true');input.select();
   }
   renderStats();renderNavigation();$('taskState').textContent=statusLabel(currentRecord());
 }
@@ -389,7 +319,7 @@ function finishAnswer(){
 function next(){pos++;saveProgress();renderTask();}
 function renderStats(){
   const count=summarizeRecords(order,records);
-  $('counter').textContent='с первой попытки '+count.first+' · исправлено '+count.retry+' · с помощью '+count.supported+' · ответ показан '+count.revealed+' · пропущено '+count.skipped+' · из '+count.total;
+  $('counter').textContent='самостоятельно '+count.independent+' · с помощью '+count.supported+' · ответ показан '+count.revealed+' · пропущено '+count.skipped+' · из '+count.total;
   $('stats').innerHTML='<span>✓ самостоятельно с первой: <b class="state-first">'+count.first+'</b></span>'+
     '<span>↻ после ошибок: <b class="state-retry">'+count.retry+'</b></span>'+
     '<span>◇ с помощью: <b class="state-supported">'+count.supported+'</b></span>'+
@@ -412,7 +342,7 @@ function renderNavigation(){
 function renderSummary(){
   const count=summarizeRecords(order,records);
   $('card').innerHTML='<div class="summary"><h2 id="taskHeading" tabindex="-1">Раздел завершён</h2>'+
-    '<div class="bigscore">'+count.first+' / '+count.total+'</div><p>С первой попытки без подсказок '+count.first+' из '+count.total+'.</p>'+
+    '<div class="bigscore">'+count.independent+' / '+count.total+'</div><p>Самостоятельно '+count.independent+' из '+count.total+'.</p>'+
     '<p>✓ с первой: '+count.first+' · ↻ после ошибок: '+count.retry+' · ◇ с помощью: '+count.supported+' · 👁 ответ показан: '+count.revealed+' · — пропущено: '+count.skipped+' · ○ ещё не пройдено: '+count.unseen+'.</p>'+
     '<button type="button" class="b-primary" id="again">Повторить задания банка</button><p>Хочешь другие числа? Продолжай по одному действию:</p><p><a href="./drobi-oge-trainer.html#practice=fraction-mixed" target="_blank" rel="noopener">Ещё примеры с обычными дробями →</a></p><p><a href="./drobi-oge-trainer.html#practice=decimal-mixed" target="_blank" rel="noopener">Ещё примеры с десятичными дробями →</a></p></div>';
   $('again').onclick=startSet;renderStats();renderNavigation();$('taskHeading').focus();

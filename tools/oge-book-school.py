@@ -107,6 +107,7 @@ def restore(browser):
     p.goto(PRACTICE+'?school=check&t=d07&edition=75')
     p.fill('#check-input','999')
     p.press('#check-input','Enter')
+    assert p.get_by_role('button',name='Повторить ·',exact=False).first.is_visible()
     p.reload()
     assert p.locator('#school .msg').inner_text()
     p.get_by_role('button',name='Повторить ·',exact=False).first.click()
@@ -132,6 +133,70 @@ def restore(browser):
     assert p.locator('#recall').is_visible()
     assert not errors,errors
     print('Return to original question, F5, quota and deferred recall OK',flush=True)
+    ctx.close()
+
+def extras(browser):
+    ctx,p,errors=profile(browser,360)
+    p.goto(PRACTICE+'?school=plan')
+    for k in ['01','07','14','19','42','52','d04']:
+        p.evaluate("""k=>{
+          school.learn(k);
+          const send=v=>{$('answer').value=v;$('form').requestSubmit()};
+          for(let i=0;i<3;i++){
+            send(item().answer);
+            if(i<2)$('next').click();
+          }
+        }""",k)
+        assert p.locator('#continueLesson').evaluate("e=>e.firstElementChild.id==='school-check'")
+        with p.expect_popup() as popup:
+            p.locator('#continueLesson #course').click()
+        tab=popup.value
+        tab.set_default_timeout(5000)
+        tab.wait_for_load_state()
+        tab.reload()
+        link=tab.get_by_role('link',name='К проверке по книге')
+        link.wait_for()
+        assert parse_qs(urlsplit(link.get_attribute('href')).query)['t']==[k]
+        fits(tab)
+        link.click()
+        tab.wait_for_selector('#check-input')
+        assert tab.evaluate('school.checkData("01").grades.length')==0
+        tab.close()
+    assert not errors,errors
+    print('7 optional extensions return to their original checks after a reload',flush=True)
+    ctx.close()
+
+def report(browser):
+    ctx,p,errors=profile(browser,360)
+    p.goto(PRACTICE+'?school=plan')
+    assert p.locator('.unit summary b').all_inner_texts()==[f'{i:02d}' for i in range(1,12)]
+    p.evaluate("""()=>{
+        const saved={'oge-t10-veroyatnost':{runs:1,best:6,total:8},practiceEntryDiagnostic2026:{lastScore:9}};
+        localStorage.setItem('mathExamCourseProgress.v1',JSON.stringify(saved));
+        put('school.2.probe',[0,2,1,1,2]);
+        school.open('check','04');
+        for(const [i,q] of ogeBookMastery['04'].entries()){
+            if(!i)document.querySelector('#school form .actions button:nth-child(2)').click();
+            $('check-input').value=q[1];$('check-input').form.requestSubmit();
+            if(!i)document.querySelector('#school .steps button').click();
+        }
+        school.open('plan');
+    }""")
+    p.get_by_role('button',name='Из входной пробы',exact=False).click()
+    assert 't=16' in p.url,p.url
+    p.click('#school-home')
+    p.get_by_role('button',name='Итоги для учителя').click()
+    box=p.locator('#school textarea')
+    box.wait_for()
+    summary=box.input_value()
+    assert '№10' in summary and '6 из 8' in summary and '9 из 10' in summary and 'с подсказкой, самостоятельно' in summary,summary
+    with p.expect_download() as download:
+        p.get_by_role('button',name='Сохранить в файл').click()
+    assert Path(download.value.path()).read_text(encoding='utf-8-sig')==summary
+    assert p.evaluate("school.checkData('53').grades.length===0")
+    fits(p)
+    assert not errors,errors
+    print('Diagnostic, probe queue, full trainer counters and separate classroom report OK',flush=True)
     ctx.close()
 
 def diagnosis(browser,w):
@@ -171,9 +236,11 @@ if __name__=='__main__':
     with sync_playwright() as pw:
         b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
         try:
+            extras(b)
+            report(b)
+            restore(b)
             for width in [360,1280]:
                 for fn in [diagnosis,destinations]:
                     fn(b,width)
                 pairs(b,width,width==360)
-            restore(b)
         finally:b.close()

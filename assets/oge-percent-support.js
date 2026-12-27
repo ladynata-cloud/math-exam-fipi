@@ -120,7 +120,25 @@
     if (slug === 'percent-of-number-and-whole') {
       explanation.append(' Задачи на цену до повышения встречаются в упражнении «Число по проценту». В каждом варианте проверки есть такая задача.');
     }
-    chips.after(explanation);
+    // The task-first layout moves the entire stats block after loading.
+    // Keep the explanation with the counters whichever script arrived first.
+    const last = document.createElement('div');
+    last.id = 'percent-last-check';
+    last.style.flexBasis = explanation.style.flexBasis = '100%';
+    $('s-ind').closest('.stats').append(last, explanation);
+    function showCheck() {
+      const record = read(), score = record?.lastCheck;
+      last.hidden = !score;
+      if (!score) return;
+      last.textContent = 'Последняя проверка — ' + score.score + ' из ' + score.total +
+        '. Лучший результат — ' + record.bestCheck + ' из ' + score.total + '.';
+      // The old overview treated a recorded zero as an unattempted check.
+      $('home-best').textContent = last.textContent;
+    }
+    showCheck();
+    document.addEventListener('click', event => {
+      if (event.target.closest('[data-nav="home"], [data-go="home"]')) showCheck();
+    });
     $('s-sup').nextElementSibling.textContent = 'после ошибки или подсказки';
 
     // The script's state is private. Its own blank() and renderChips() both
@@ -182,6 +200,7 @@
             if (field.value.trim() && !checkField(field)) return;
           }
           run.call(this, event);
+          showCheck();
           return;
         }
         if (id === 'p-check' && !validate($('practice-in'), $('p-fb'))) return;
