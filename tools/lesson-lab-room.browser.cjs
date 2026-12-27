@@ -110,7 +110,32 @@ async function actions(unit,t,s){
   const current=await same(s,t);assert.notDeepEqual(current,before,selector);
   for(const [field,value] of Object.entries(verify))assert.deepEqual(current[field],value,selector);
  };
- if(unit==='pyth'){
+ if(unit==='atansections'){
+    await act('[data-choice="1"]',{result:-1});
+    await act('[data-choice="0"]',{result:1});
+    await act('#forward',{k:1});
+    await act('[data-choice="0"]',{result:1});
+    await act('#forward',{k:2});
+    await act('[data-choice="1"]',{result:1});
+    await act('#forward',{k:3});
+    for(const [i,p] of [...'QPNM'].entries()){
+      await act('svg [data-pick="'+p+'"]',{sel:[...'QPNM'.slice(0,i+1)],result:i===3?1:0});
+    }
+    await act('#numberList',{ref:true});
+    await act('[data-problem="4"]',{task:4,k:0});
+    await f(s).locator('#chapter').selectOption({index:1});
+    assert.equal((await same(s,t)).task,6);
+    await f(s).locator('#task').selectOption('8');
+    assert.equal((await same(s,t)).task,8);
+    for(let i=0;i<2;i++){
+      await f(s).getByRole('button',{name:i?/PK ∥ AC/:/MN = 5 см/}).first().click();
+      assert.equal((await same(s,t)).result,1);
+      await act('#forward',{k:i+1});
+    }
+    await f(s).locator('#answer').fill('22');
+    assert.equal((await same(s,t)).draft,'22');
+    await act('#check',{result:1});
+ }else if(unit==='pyth'){
     await act('[data-pick="8"]',{result:1});
     await act('#forward',{k:1});
     await act('[data-pick="6"]',{result:1});
@@ -172,6 +197,6 @@ async function actions(unit,t,s){
   const requested=process.argv[2];
   if(fixture)await test(browser,'fixture',false);
   else if(requested)await test(browser,requested,!!process.argv[3]);
-  else for(const [i,unit]of ['pyth','quad','sections','college'].entries())await test(browser,unit,i%2===1);
+  else for(const [i,unit]of ['pyth','quad','sections','college','atansections','atansections'].entries())await test(browser,unit,i%2===1);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
