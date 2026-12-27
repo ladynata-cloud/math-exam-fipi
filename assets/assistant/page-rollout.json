@@ -1005,9 +1005,10 @@
       "placement": "before-head-close"
     },
     "geometry-course/trainers/ch2-p1-t3-proof-sas.html": {
-      "beforeSha256": "aa8b29ddba7e19009d03817e9b545853c3699260931a0dda265b7ec6a97a3e7a",
-      "afterSha256": "4ac447c31eaf5c2ef98a337aeb690295bd57f4fb93ac4ce439001e584d7f07e3",
-      "placement": "before-head-close"
+      "beforeSha256": "9fdb20a3ccb5ef6f63a0e52ca25c34b63a3f04c298dedd18e8b97491687b062d",
+      "afterSha256": "1c22f6c4f7ba16e65fd9294ff34cd1c8310d123979768f67870436391182790b",
+      "placement": "before-head-close",
+      "sourceSha": "2eba740cabf5d50258196edd74c60f8b3b06bb19"
     },
     "geometry-course/trainers/ch2-p1-t4-find-equal.html": {
       "beforeSha256": "b87b9316b8588892753fb4fa4c79599656715ee127ae002e5551d42fbdf32fa3",
@@ -10769,6 +10770,21 @@
       },
       "reason": "Keep progress on reopening the book exercises and clarify worked answers.",
       "bindingScope": "Only the named page. The navigator scripts and global baseline stay unchanged."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "2eba740cabf5d50258196edd74c60f8b3b06bb19",
+      "task": "docs/tasks/OGE_DOWNLOADS_DEC28.md",
+      "changedPaths": [
+        "geometry-course/trainers/ch2-p1-t3-proof-sas.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "aa8b29ddba7e19009d03817e9b545853c3699260931a0dda265b7ec6a97a3e7a",
+        "afterSha256": "4ac447c31eaf5c2ef98a337aeb690295bd57f4fb93ac4ce439001e584d7f07e3",
+        "placement": "before-head-close"
+      },
+      "reason": "Keep the final question visible when a wrong card immediately precedes a completed proof.",
+      "bindingScope": "Only the printed SAS trainer, with its exact original navigator pair."
     }
   ],
   "coverageUpdates": [

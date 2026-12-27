@@ -84,6 +84,14 @@ for (const supplement of [...supplements, sphere, mixed, circumspheres, round, v
     chain.push(amendment);
   }
 }
+// Exact change on the printed proof page in 2eba740cabf5d50258196edd74c60f8b3b06bb19.
+// The original 71-file aggregate and all existing negative controls still run.
+const printedProof = 'geometry-course/trainers/ch2-p1-t3-proof-sas.html';
+assert(!Object.hasOwn(amendmentChains, printedProof));
+amendmentChains[printedProof] = [{
+  beforeSHA256: '4ac447c31eaf5c2ef98a337aeb690295bd57f4fb93ac4ce439001e584d7f07e3',
+  afterSHA256: '1c22f6c4f7ba16e65fd9294ff34cd1c8310d123979768f67870436391182790b'
+}];
 assert.deepEqual(baseline.groups.map(group => group.group), ['geometry_textbook', 'first_steps', 'legacy_trainers', 'stereo_textbook', 'literacy', 'ege_bridge']);
 function filesAt(relative) {
   const name = path.join(root, relative);

@@ -17,6 +17,35 @@ async function openPrinted(page, entry) {
   await page.locator('article a.go[href="' + entry + '"]').click();
   assert.equal(new URL(page.url()).pathname, entry);
 }
+// A late redraw from the first wrong card used to replace all three
+// quiz options after a fast transition. Keep the normal click path too.
+async function checkFastProof(page, entry) {
+  await page.goto(entry);
+  await page.evaluate(() => {
+    const pick = text => {
+      const card = [...document.querySelectorAll('#pool button')].find(b => b.textContent.startsWith(text));
+      if (!card) throw Error('Missing proof card ' + text);
+      card.click();
+    };
+    for (const text of ['Измерим стороны', 'Так как ∠A', 'AB = A₁B₁, поэтому',
+      'AC = A₁C₁, поэтому', 'Точки B и C', 'Треугольники полностью']) pick(text);
+    document.querySelector('#nextBtn').click();
+  });
+  const question = page.getByRole('button', {name: /^Если равный угол лежит не между/});
+  assert(await question.isVisible(), 'Quiz should open immediately');
+  // Span the original 420 ms timer, even if the question was initially visible.
+  await page.waitForTimeout(650);
+  assert(await question.isVisible(), 'Old distractor erased the quiz');
+  assert.equal(await page.locator('#pool button').count(), 3);
+  const wrong = page.getByRole('button', {name: /^Без разницы/});
+  await wrong.click();
+  assert(await wrong.isDisabled());
+  assert(await page.locator('#fin').isHidden());
+  await question.click();
+  assert.match(await page.locator('#finLbl').innerText(), /Ошибок по пути: 2\./);
+  await page.getByRole('button', {name: 'Собрать ещё раз'}).click();
+  assert(await page.getByRole('button', {name: /Измерим стороны/}).isEnabled());
+}
 async function finishProof(page) {
   await page.getByRole('button', {name: /Измерим стороны/}).click();
   await page.getByRole('button', {name: /Подсказка/}).click();
@@ -67,6 +96,8 @@ async function run() {
       });
       const page = await context.newPage();
       await openPrinted(page, proof);
+      await checkFastProof(page, page.url());
+      await openPrinted(page, proof);
       await finishProof(page);
       await checkPractice(page, 24, 'AB ∥ CD', 'route-second-n24-congruence');
       await page.getByRole('button', {name: 'Собрать ещё раз'}).click();
@@ -84,6 +115,7 @@ async function run() {
       const page = await context.newPage();
       for (const [id, file, finish, expected] of [[24, proof, finishProof, 'AB ∥ CD'], [25, tangent, finishTangent, '24 см']]) {
         const local = path.join(process.env.GEOMETRY_OFFLINE_FOLDER, file.slice('/geometry-course/'.length));
+        if (id === 24) await checkFastProof(page, pathToFileURL(local).href);
         await page.goto(pathToFileURL(local).href);
         await finish(page);
         const section = page.locator('section[aria-labelledby="oge' + id + '-written"]');
