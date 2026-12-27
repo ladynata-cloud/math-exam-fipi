@@ -36,6 +36,7 @@ async function run(browser,width) {
     assert.deepEqual(grades,['class-5','class-6','class-7','class-8','class-9','class-10-11']);
     for(const grade of grades) assert(html.includes('id="'+grade+'"'));
     await fits();
+    assert(await p.locator('a[href="/oge/variants/2027/"]').first().isVisible());
     await click('.choices [href="#ekzameny"]');
     await p.locator('.exam-pick a[href="/oge/"]').waitFor();
     assert.deepEqual(await p.locator('.exam-pick a').evaluateAll(a=>a.map(x=>x.pathname)),
@@ -83,6 +84,8 @@ async function run(browser,width) {
     assert.match(await question(),/решён самостоятельно/);
     await click('footer [href="/privacy/"]');
     await p.locator('#practice').waitFor();
+    await p.locator('#maxexam-public-assistant[data-small-launcher] .launcher').waitFor();
+    assert.equal(await p.locator('#maxexam-public-assistant').count(),1);
     await fits();
     assert.deepEqual(errors,[]);
     console.log('PASS home, courses, exams, gallery, support and transfer, privacy',width);

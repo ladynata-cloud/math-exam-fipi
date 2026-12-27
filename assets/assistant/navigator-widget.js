@@ -121,7 +121,7 @@
     let open = false, greeted = false, difficultyCount = 0, referralShown = false;
     let dialog = null, welcomeCard = null;
     const host = element('div', undefined, { id: HOST_ID, class: privateClasses });
-    if (document.body.classList.contains('math-home') || document.querySelector('header.showcase-header')) {
+    if (document.body.classList.contains('math-home') || document.body.hasAttribute('data-compact-navigator') || document.querySelector('header.showcase-header')) {
       host.setAttribute('data-small-launcher','');
     }
     const shadow = host.attachShadow({ mode: 'open' });

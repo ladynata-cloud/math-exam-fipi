@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Сложение дробей с разными знаменателями по шагам | MathExam</title>
-<meta name="description" content="Сложи дроби, найди общий знаменатель на полосках и проверь себя на новом примере. Если трудно, повтори таблицу умножения и вернись к своей задаче.">
+<meta name="description" content="Тренажёр для 5–6 классов. Найди общий знаменатель на полосках и сложи дроби. Если трудно, повтори таблицу умножения, вернись к задаче и проверь себя на новом примере.">
 <link rel="canonical" href="https://mathexam.space/route/fractions/">
 <meta name="theme-color" content="#103d40">
 <style>
@@ -65,7 +65,7 @@ input.wide{width:4.7em}
 summary{cursor:pointer;font-weight:650;min-height:44px;line-height:1.4;padding:10px 0}
 .links{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 22px}
 .links a{padding:9px 0;min-height:44px;font-weight:600}
-footer{border-top:1px solid var(--line);padding:22px 0 32px;font-size:15px}
+footer{border-top:1px solid var(--line);padding:22px 0 78px;font-size:15px}
 [hidden]{display:none!important}
 @media(max-width:520px){
   body{font-size:16px}
@@ -84,7 +84,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 32px;font-size:15px}
 @media(max-width:350px){.math{font-size:21px}.math input{font-size:18px}.stripRow{gap:2px}.exercise{padding-inline:3px}li{font-size:12px}}
 </style>
 </head>
-<body>
+<body data-compact-navigator>
 <header><nav aria-label="Разделы MathExam"><a class="logo" href="/"><span aria-hidden="true">∑</span>MathExam</a><a href="/#drobi">← К дробям</a></nav></header>
 <main>
 <p class="eyebrow">5–6 классы · Проверка с разбором</p>
@@ -389,5 +389,7 @@ render();
 save();
 })();
 </script>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </body>
 </html>

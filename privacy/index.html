@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#104b40">
   <title>Как MathExam использует данные | Ученикам и родителям</title>
-  <meta name="description" content="Где сохраняются ответы в тренажёрах MathExam, кто видит работы в кабинете, как работают поиск и статистика посещений и куда написать о своих данных.">
+  <meta name="description" content="Где MathExam сохраняет ответы на задания, кто видит работы в кабинете, как работают поиск и статистика посещений и куда написать о своих данных.">
   <link rel="canonical" href="https://mathexam.space/privacy/">
   <style>
     * { box-sizing: border-box; }
@@ -68,7 +68,7 @@
     p { margin: .65rem 0 0; }
     #contact { background: #e4f1e9; padding: clamp(1rem, 3vw, 1.6rem); border: 0; border-radius: 1rem; }
     #contact a { font-weight: bold; }
-    footer { border-top: 1px solid var(--line); color: #485f57; }
+    footer { border-top: 1px solid var(--line); color: #485f57; padding-bottom: 78px; }
     @media (max-width: 48rem), (max-height: 24rem) {
       .content { display: block; padding-block: 1rem 2rem; }
       .contents {
@@ -95,7 +95,7 @@
     }
   </style>
 </head>
-<body>
+<body data-compact-navigator>
   <header class="wrap top">
     <a class="brand" href="/" aria-label="MathExam — на главную"><span aria-hidden="true">∑</span>MathExam</a>
     <a href="/lessons/">О занятиях</a>
@@ -151,5 +151,7 @@
     <a href="/">← На главную MathExam</a>
     <span>Обновлено <time datetime="2026-12-27">27 декабря 2026 года</time></span>
   </footer>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </body>
 </html>
