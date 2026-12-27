@@ -1289,7 +1289,10 @@ function standardTask(skill){
         `<h3>3. Как связаны данные</h3><p style="font-size:21px;font-weight:950;color:var(--blue-deep);text-align:center">${frac(format(diff),format(before))} = ${frac('x','100')}</p>`
       ],
       steps:[`Изменение: ${format(diff)} руб.`,`Старая цена ${format(before)} руб — это 100%.`,`x = ${format(diff)} · 100 ÷ ${format(before)} = <strong>${format(percent)}%</strong>.`],
-      diagnose:v=>near(v,after/before*100)?'Вы нашли, сколько процентов новая цена составляет от старой. Вопрос просит <b>процент изменения</b>, поэтому сначала нужна разница.':`Сначала найдите разницу между ${format(after)} и ${format(before)}.`};
+      diagnose:v=>near(v,diff)&&near(v,after/before*100)
+        ?'Это число подходит и для разницы в рублях, и для доли новой цены в процентах. Сколько процентов от прежней цены составляет сама разница?'
+        :near(v,diff)?`Это разница в рублях. Старая цена ${format(before)} ₽ — это 100%. Какую долю от неё составляют ${format(diff)} ₽? Вырази эту долю в процентах.`
+        :near(v,after/before*100)?'Вы нашли, сколько процентов новая цена составляет от старой. Вопрос просит <b>процент изменения</b>, поэтому сначала нужна разница.':`Сначала найдите разницу между ${format(after)} и ${format(before)}.`};
   }
   if(skill==='apply'){
     const before=pick([120,160,200,240,300,400,500,600,800]);const percent=pick([10,15,20,25,30,40,50]);const direction=Math.random()<.5?'up':'down';const newPercent=direction==='up'?100+percent:100-percent;const answer=before*newPercent/100;
@@ -1431,7 +1434,7 @@ function updateCreditChip(){
   if(shared){chip.textContent=ts.solutionShown?'Совместный разбор':ts.hintLevel||ts.wrongAttempts?'Совместно · с поддержкой':'Совместная практика';line.textContent='Общий ответ не записывается как самостоятельное освоение.';return;}
   if(ts.solutionShown){chip.classList.add('reviewed');chip.textContent='Разобрано — без зачёта';line.innerHTML='<span class="outcome-dot reviewed"></span><span>Полное решение открыто.</span>';return;}
   if(ts.hintLevel>0||ts.wrongAttempts>0){chip.classList.add('supported');chip.textContent='С подсказкой / после исправления';line.innerHTML='<span class="outcome-dot supported"></span><span>Правильный ответ будет отмечен как решение с поддержкой.</span>';return;}
-  chip.textContent='Без подсказок — можно получить «Самостоятельно»';line.innerHTML='<span class="outcome-dot"></span><span>Верно с первой попытки и без подсказок.</span>';
+  chip.textContent='Без подсказок — можно получить «Самостоятельно»';line.innerHTML='<span class="outcome-dot"></span><span>'+(ts.answered?'Верно с первой попытки и без подсказок.':'Для самостоятельного зачёта реши с первой попытки без подсказок.')+'</span>';
 }
 function practiceCheck(){
   const ts=state.taskState;if(ts.answered||ts.solutionShown)return;

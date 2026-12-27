@@ -103,12 +103,17 @@ function msg(t,c){el('fb').textContent=t;el('fb').className='fb '+c}
 function mark(){document.querySelectorAll('.digit[data-i]').forEach(function(d){d.className='digit'});var t=document.querySelector('.digit[data-i="'+task.ti+'"]'),l=document.querySelector('.digit[data-i="'+task.li+'"]');if(t)t.classList.add('target');if(step!=='target'&&step!=='look'&&l)l.classList.add('look');var focus=step==='look'||step==='decision'?l:t;if(focus&&typeof focus.scrollIntoView==='function')focus.scrollIntoView({block:'nearest',inline:'center'})}
 function clickDigit(i){if(solved)return;if(step==='target'){if(i===task.ti){step='look';mark();setInstr();msg('Верно. Теперь выбери цифру справа.','ok')}else{hadMistake=true;msg('Нужна цифра над подписью «'+placeLabel(task.p)+'».','err')}return}if(step==='look'){if(i===task.li){step='decision';mark();setInstr();el('decision').hidden=false;msg('Цифра справа — '+task.ld+'. Теперь выбери действие.','ok')}else{hadMistake=true;msg('Нажми на цифру сразу справа от синей.','err')}}}
 function decide(d){if(step!=='decision'){msg('Сначала нажми на нужную цифру и на её соседку справа.','tip');return}if(d===task.decision){step='answer';el('decision').hidden=true;setInstr();msg(d==='up'?'Верно: справа 5–9. Увеличиваем синюю цифру на 1.':'Верно: справа 0–4. Синюю цифру оставляем.','ok');el('ans').focus()}else{hadMistake=true;msg(task.decision==='up'?'Справа 5 или больше. Увеличь синюю цифру на 1.':'Справа меньше 5. Синюю цифру оставь.','err')}}
-function norm(v){var s=String(v).replace(/\s/g,'').replace(',','.');return /^\d+(?:\.\d+)?$/.test(s)?Number(s):NaN}
+function norm(v){
+ var s=String(v).trim().replace(',','.');
+ // Spaces may group thousands but cannot merge unrelated digits.
+ if(!/^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:\.\d+)?$/.test(s))return NaN;
+ return Number(s.replace(/[ \u00a0\u202f]/g,''));
+}
 function explain(){var a=task.ld>=5?'увеличиваем синюю цифру на 1':'оставляем синюю цифру';var tail=task.p>=1?'Все цифры справа заменяем нулями.':task.p===0?'Запятую и цифры после неё убираем.':'Цифры справа от синей убираем.';return 'Смотрим на '+task.ld+' — '+a+'. '+tail+(task.ld>=5&&task.map[task.ti].ch==='9'?' Если получилось 10, пишем 0 и добавляем 1 слева.':'')}
 function check(){
  if(solved){msg('Этот пример уже учтён. Нажми «Следующий пример».','tip');return}
  if(el('ans').value.trim()===''){msg('Введи ответ.','err');return}
- if(!Number.isFinite(norm(el('ans').value))){msg('Введи только число. Для дробной части можно поставить запятую.','err');return}
+ if(!Number.isFinite(norm(el('ans').value))){msg('Проверь запись числа. Пробелом можно отделить группу из трёх цифр. Дробную часть отдели запятой.','err');return}
  if(step!=='answer'){msg('Сначала выполни шаг над числом. Подсказка покажет, куда нажать.','tip');return}
  if(norm(el('ans').value)!==task.ans){hadMistake=true;msg('Пока не получилось. '+explain()+' Попробуй ещё раз.','err');return}
  solved=true;stats.total++;stats.date=new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});

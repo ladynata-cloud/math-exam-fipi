@@ -42,7 +42,15 @@ function assertPreservedMap(html) {
 }
 
 function assertPreservedTrainer(html, file) {
-  html = withoutReturnShell(restorePublicNavigator(file.path,html).toString('utf8'));
+  const {restoreLitresEdits}=require('./oge-litres-preservation.cjs');
+  const {snippet}=require('./public-navigator-preservation.cjs');
+  const entry=require('./fixtures/oge-litres-native-edits.json')[file.path];
+  assert.equal(sha(html),entry.afterSha256,file.path+' exact live page');
+  assert.equal(restorePublicNavigator(file.path,html).toString('utf8'),html.replace(snippet,''),file.path+' exact live navigator');
+  const original=restoreLitresEdits(file.path,html);
+  assert.equal(sha(original),entry.beforeSha256,file.path+' exact previous page');
+  assert.equal(original.split(snippet).length,2,file.path+' one previous navigator');
+  html=withoutReturnShell(original.replace(snippet,''));
   const addition = `<link rel="canonical" href="https://mathexam.space/${file.path}">\n`;
   assert.equal(html.split(addition).length, 2, file.path + ': one exact HTTPS self-canonical');
   assert(html.indexOf(addition) < html.indexOf('</head>'), file.path + ': canonical remains in head');

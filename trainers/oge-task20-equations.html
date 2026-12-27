@@ -679,10 +679,18 @@ function fracField(host, opts){
     if(mode==='frac'){
       var n=fr.querySelector('.fnumIn').value.trim(), d=fr.querySelector('.fdenIn').value.trim();
       if(n===''&&d==='') return '';
-      if(d==='') d='1';
+      if(!/^[+−-]?\d+$/.test(n)||!/^[+−-]?\d+$/.test(d))return '?';
       return n+'/'+d;
     }
-    return dec.value.trim();
+    // Не превращаем 1 1/2 в 11/2 при удалении пробелов в ядре.
+    var raw=dec.value.trim().replace(/−/g,'-');
+    var mixed=/^([+-]?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/.exec(raw);
+    if(mixed){
+      var d=BigInt(mixed[4]), n=BigInt(mixed[3]);
+      if(d===0n||n>=d)return '?';
+      return mixed[1]+(BigInt(mixed[2])*d+n)+'/'+d;
+    }
+    return /\d\s+\d/.test(raw)?'?':raw;
   }
   return {read:read, focus:function(){(mode==='dec'?dec:fr.querySelector('.fnumIn')).focus();}};
 }
@@ -931,7 +939,11 @@ function mountStepper(host, cfg){
       ck.addEventListener('click',function(){
         var r=st.check(w.read);
         if(r.ok){ node.classList.add('done'); node.querySelectorAll('input,select,button').forEach(function(x){x.disabled=true;}); advance(i); }
-        else { fb.className='fb no show'; fb.innerHTML=st.reasonText?st.reasonText(r):'Не сходится — попробуй ещё раз.'; }
+        else {
+          if(cfg.onStepError)cfg.onStepError();
+          fb.className='fb no show';
+          fb.innerHTML=st.reasonText?st.reasonText(r):'Не сходится — попробуй ещё раз.';
+        }
       });
       sh.addEventListener('click',function(){
         if(cfg.onReveal)cfg.onReveal();
@@ -1026,7 +1038,7 @@ function mountMarathon(host, engine){
     var btns=el('<div class="btns"></div>');var ck=el('<button class="btn primary" type="button">Проверить</button>');btns.appendChild(ck);box.appendChild(btns);
     var fb=el('<div class="fb" role="status" aria-live="polite"></div>');box.appendChild(fb);arena.appendChild(box);
     var skip=el('<button class="btn ghost minimal-new" type="button">Другая задача →</button>');box.appendChild(skip);skip.onclick=function(){round(fresh());};
-    var done=false,peeked=false;
+    var done=false,peeked=false,corrected=false;
     function markRevealed(){if(done)return;peeked=true;state.streak=0;refreshTop();}
     function nextBtn(cls){
       if($('.nextbtn',box))return;
@@ -1036,9 +1048,14 @@ function mountMarathon(host, engine){
     }
     ck.addEventListener('click',function(){
       if(done)return;
+      var badDen=Array.from(wslot.querySelectorAll('.fracin')).find(function(f){
+        var d=f.querySelector('.fdenIn').value.trim();
+        return f.style.display!=='none' && (/^[+−-]?0+$/.test(d)||(!d&&f.querySelector('.fnumIn').value.trim()));
+      });
+      if(badDen){fb.className='fb no show';fb.textContent='Заполни знаменатель. На ноль делить нельзя.';badDen.querySelector('.fdenIn').focus();return;}
       var r=R.check(w.read, data);
-      if(r.ok){fb.className='fb ok show';fb.innerHTML=peeked?'Верно. Один из шагов был показан — самостоятельный зачёт не начисляется.':'<b>Верно!</b> '+(R.okNote||'');done=true;wslot.querySelectorAll('input,select,button').forEach(function(x){x.disabled=true;});if(!peeked){state.solved++;state.streak++;}refreshTop();ck.disabled=true;sh.disabled=true;nextBtn();}
-      else{ fb.className='fb no show'; fb.innerHTML=(R.reasonText?R.reasonText(r):'Пока неверно — посмотри решение по шагам, если застрял.'); if(state.streak){state.streak=0;refreshTop();} }
+      if(r.ok){fb.className='fb ok show';fb.innerHTML=peeked?'Верно с помощью разбора. Самостоятельный зачёт не начисляется.':(corrected?'<b>Верно после исправления.</b> ':'<b>Верно!</b> ')+(R.okNote||'');done=true;wslot.querySelectorAll('input,select,button').forEach(function(x){x.disabled=true;});if(!peeked){state.solved++;state.streak++;}refreshTop();ck.disabled=true;sh.disabled=true;nextBtn();}
+      else{ corrected=true;fb.className='fb no show'; fb.innerHTML=(R.reasonText?R.reasonText(r):'Пока неверно — посмотри решение по шагам, если застрял.'); if(state.streak){state.streak=0;refreshTop();} }
     });
     sh.addEventListener('click',function(){
       if(done)return;markRevealed();done=true;ck.disabled=true;sh.disabled=true;
@@ -1049,7 +1066,7 @@ function mountMarathon(host, engine){
     steps.addEventListener('click',function(){
       var opening=hintPanel.hidden;hintPanel.hidden=!opening;steps.setAttribute('aria-expanded',String(opening));
       if(opening&&!hintBuilt){
-        var cfg=R.stepper(data);cfg.onNew=function(){round(fresh());};cfg.onReveal=markRevealed;mountStepper(stepHost,cfg);hintBuilt=true;
+        var cfg=R.stepper(data);cfg.onNew=function(){round(fresh());};cfg.onReveal=markRevealed;cfg.onStepError=function(){corrected=true;peeked=true;state.streak=0;refreshTop();};mountStepper(stepHost,cfg);hintBuilt=true;
       }
     });
   }
@@ -1071,11 +1088,21 @@ R.A=function(d){
     head:'Найдите значение выражения',
     problemHTML:'<b>'+target+'</b>, если '+cond,
     mount:function(h){return fracField(h,{noToggle:true,ph:''});},
-    check:function(read){return {ok:M.checkInt(read(), Fr.fromInt(d.ans))};},
+    check:function(read){
+      var raw=read();
+      return {ok:M.checkInt(raw,Fr.fromInt(d.ans)),value:M.parseFrac(raw)};
+    },
+    reasonText:function(result){
+      var value=result.value;
+      if(!value)return 'Введи число. Если пока не знаешь ответ, открой подсказку и начни со знаменателя.';
+      if(value.eq(Fr.fromInt(linVal)))return 'Получена только часть '+lin+'. Сравни с вопросом. Что ещё надо прибавить?';
+      if(value.eq(Fr.fromInt(d.C-linVal)))return 'Проверь знак. Чтобы получить '+lin+', вычти числитель из произведения '+d.k+' на знаменатель. На другой стороне останется '+d.r+' − '+d.k+'·'+d.r+'.';
+      return 'Умножь '+d.k+' на каждое слагаемое знаменателя. Вычти из результата числитель и выдели '+lin+'.';
+    },
     okNote:'',
     solutionHTML:
-      '<div class="step">1) Умножаем на знаменатель: '+num+' = '+d.k+'\u00b7('+den+').</div>'+
-      '<div class="step">2) Раскрываем и переносим всё влево — линейная часть: <b>'+lin+' = '+linVal+'</b>.</div>'+
+      '<div class="step">1) Дробь определена, значит '+den+' ≠ 0. Умножаем на знаменатель. Получаем '+num+' = '+d.k+'\u00b7('+den+').</div>'+
+      '<div class="step">2) Из правой части вычтем числитель. Соберём слагаемые с буквами. Получим '+lin+' = '+d.r+' − '+d.k+'·'+d.r+', то есть <b>'+lin+' = '+linVal+'</b>.</div>'+
       '<div class="step">3) Подставляем: '+target+' = '+linVal+' + '+d.C+' = <span class="ans-chip">'+d.ans+'</span></div>',
     stepper:function(dd){return stA(dd);}
   };
@@ -1145,10 +1172,10 @@ function stA(d){
     steps:[
       {info:true, q:'Условие — дробь, равная числу '+d.k+'. Умножаем обе части на знаменатель, чтобы убрать дробь.', reveal:num+' = '+d.k+' \u00b7 ('+den+')'},
       {info:true, q:'Раскрой скобки в правой части: умножь '+d.k+' на каждое слагаемое.', reveal:num+' = '+expRHS},
-      {q:'Перенеси все слагаемые в одну сторону и приведи подобные так, чтобы слева получилось выражение '+lin+' (оно же стоит в цели). Чему равно '+lin+'?',
+      {q:'Вычти левую часть равенства из правой и приравняй результат к нулю. Перенеси свободные числа направо, оставив слева '+lin+' (оно же стоит в цели). Чему равно '+lin+'?',
        mount:function(h){return fracField(h,{noToggle:true});},
        check:function(r){return {ok:M.checkInt(r(),Fr.fromInt(linVal))};},
-       reasonText:function(){return 'Собери подобные аккуратно: '+lin+' = '+linVal+'.';},
+       reasonText:function(){return 'Для '+lin+' разность свободных чисел справа равна '+d.r+' − '+d.k+'·'+d.r+'. Сначала выполни умножение.';},
        reveal:lin+' = '+linVal},
       {q:'Подставь найденное в целевое выражение: '+target+' = ('+lin+') + '+d.C+' = '+linVal+' + '+d.C+' = ?',
        mount:function(h){return fracField(h,{noToggle:true});},
@@ -2011,14 +2038,14 @@ function makeIneqStepper(){ var p=makeIneq(); return p.kind==='D1'?stD1(p.d):stD
 /* ---------- тексты ошибок для наборов ---------- */
 function rootsetReason(r){
   if(r.reason==='parse') return 'Один из корней записан непонятно. Используй целое, дробь (например 1/2) или переключатель дроби.';
-  if(r.reason==='missing') return 'Найдены не все корни — есть ещё. Добавь недостающие.';
-  if(r.reason==='extra') return 'Есть лишний корень, которого быть не должно. Проверь.';
+  if(r.reason==='missing') return 'Проверь каждый множитель по отдельности. Какие ещё значения обращают хотя бы один из них в ноль? Добавь недостающие корни.';
+  if(r.reason==='extra') return 'Подставь каждый корень в исходное уравнение. Удали значение, для которого выражение не определено или равенство не выполняется.';
   return 'Набор корней не совпал. Проверь и количество, и значения.';
 }
 function pointReason(r){
   if(r.reason==='parse') return 'Координата записана непонятно. Используй целое или дробь.';
   if(r.reason==='count') return 'Число решений не совпадает: у тебя '+r.have+', нужно '+r.need+'.';
-  return 'Решения не совпали. Проверь пары (x; y).';
+  return 'Подставь каждую пару (x; y) сначала в первое уравнение, затем во второе. Обе части каждого равенства должны совпасть.';
 }
 
 /* ============================ ТЕОРИЯ (мини-задачи) ============================ */

@@ -2,7 +2,8 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {JSDOM,ResourceLoader,VirtualConsole}=require('jsdom');
 const {corrections,restoreHistoricalBytes}=require('./oge-book-exam-corrections.cjs');
-const {restorePublicNavigator}=require('./public-navigator-preservation.cjs');
+const {restoreLitresEdits}=require('./oge-litres-preservation.cjs');
+const {restorePublicNavigator,snippet,rollout}=require('./public-navigator-preservation.cjs');
 const {restoreTrainerDownload}=require('./trainer-download-preservation.cjs');
 const {tyrePage,restoreTyreHints}=require('./oge-tyre-hints-preservation.cjs');
 const {restoreVideoModels,restoreGraphScale}=require('./oge-video-models-preservation.cjs');
@@ -23,7 +24,21 @@ function withoutReturnShell(html) {
   return html.replace(head, '').replace(bar, '');
 }
 function currentPage(file){
- let publicHtml=restorePublicNavigator(file,fs.readFileSync(path.join(root,file))).toString('utf8');
+ // Both receipts cover the full served page. Validate its navigator separately
+ // before stripping the identical pair from the historical page.
+ const raw=fs.readFileSync(path.join(root,file)), live=raw.toString('utf8');
+ const prior=restoreLitresEdits(file,live);
+ let publicHtml=restorePublicNavigator(file,raw).toString('utf8');
+ if(prior!==live){
+  assert.equal(live.split(snippet).length,2,file+': single live navigator');
+  assert.equal(publicHtml,live.replace(snippet,''),file+': validated live navigator');
+  const bindings=rollout.sourceBindingUpdates.filter(x=>x.task==='docs/tasks/OGE_LITRES_DEC27.md'&&
+    x.changedPaths.length===1&&x.changedPaths[0]===file&&x.previousBinding?.afterSha256===sha(prior));
+  assert.equal(bindings.length,1,file+': exact pre-Litres navigator binding');
+  assert.equal(prior.split(snippet).length,2,file+': single historical navigator');
+  publicHtml=prior.replace(snippet,'');
+  assert.equal(sha(publicHtml),bindings[0].previousBinding.beforeSha256,file+': historical page without navigator');
+ }
  if(file==='trainers/oge-task6-fractions.html') publicHtml=restoreFractionsReturn(publicHtml);
  const teaching=restoreTyreHints(file,publicHtml);
  let html=restoreVideoModels(file,withoutReturnShell(restoreTrainerDownload(file,teaching)));

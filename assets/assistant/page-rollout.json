@@ -2686,9 +2686,10 @@
       "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
     "trainers/oge-1-5-trainers/percent-table-trainer.html": {
-      "beforeSha256": "907560506879ff0044c24c5325c242683c9c545c91056c7d69ca0d183894d18b",
-      "afterSha256": "0cd5ef7d913047069ad84c4e45ad8720626214099186d39e29ac39c192fd0ef4",
-      "placement": "before-head-close"
+      "beforeSha256": "e8402934914848550a4bfb398f12dd1b6084fb42e03f37b146c8116476769a16",
+      "afterSha256": "2ee5e0aef8a0f8a33ae9c3085b0d747682ee0d741cd582e99ed723572aafab24",
+      "placement": "before-head-close",
+      "sourceSha": "3066b1052e8bd742f984a20119d358f62c08a584"
     },
     "trainers/oge-1-5-trainers/practice-1-5-apartments.html": {
       "beforeSha256": "c643cc5d2dc010443ad15c4067a224ed84f11bb6bdf68706a66281ba360fe5ff",
@@ -2696,9 +2697,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": {
-      "beforeSha256": "8b8ed95196b322e11af5e2f9a78610972965e8f6ba3afdb6159a1964e3dd548e",
-      "afterSha256": "b2866a9bc1371e2fe5aca9fbe2fa33d3646f8b743337b50c627c34d94cfb8d4d",
-      "placement": "before-head-close"
+      "beforeSha256": "15f56f23b2af4fa92f4ecb71e78fe93970b7fa222dd95f4dcf39b2aac6e2895f",
+      "afterSha256": "0ad28d91a179c583746e33084c38cef04fc16adb8d3e7acda91489d6ff51d184",
+      "placement": "before-head-close",
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-1-5-trainers/practice-1-5-land-plots.html": {
       "beforeSha256": "547a7368ac7526f860bdd6d82e9e9298f4a12967e151c77faa8ddcb05849d82e",
@@ -2706,14 +2708,16 @@
       "placement": "before-head-close"
     },
     "trainers/oge-1-5-trainers/practice-1-5-map.html": {
-      "beforeSha256": "9c06c81e04ae5e948f1b6790e6b03d81671977fdf99ea44a35876f4aec764168",
-      "afterSha256": "b999292288ed150c5c04acdae9d88b5d15fa7dc119ffc90da70a020e5a04bd86",
-      "placement": "before-head-close"
+      "beforeSha256": "d8f59c065e81234198e9fbedd1df421808fce5d146e485909f236b5523a261e9",
+      "afterSha256": "90d0e016913c59c72daab2f7a93ad0ed65c8a814e4e7870057f1d0496cff4aa0",
+      "placement": "before-head-close",
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html": {
-      "beforeSha256": "684e3be783876aa9508c41cba2a18bd45020498ce35612ca25810ed5c26c989b",
-      "afterSha256": "9364560b631ea70c58526aa8e02d0518bc553f804ea6482b5940c1d15be3b92a",
-      "placement": "before-head-close"
+      "beforeSha256": "694a6290199e38779ae0999a362c9a3d527b93821806682a73bcd4f989b06c83",
+      "afterSha256": "87cb11c2ce535143dcb29dc4051824b50c769f85e2051241de0e840b49146530",
+      "placement": "before-head-close",
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-1-5-trainers/practice-1-5-plan-reading.html": {
       "beforeSha256": "ae967332fe7166ed7776c734d6e5e66f0bc8bcc1985afa9cc96e3fa7f732964c",
@@ -2721,9 +2725,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-1-5-trainers/practice-1-5-roads-grid.html": {
-      "beforeSha256": "59920014f4d35501fcc0f8043ceb75421cdaa6a6bf73e6e3fdc05c474f4f8744",
-      "afterSha256": "942191268f61293fbfc21e5842d91b5d8f35bd7a12994079a61e5936e9f5fe53",
-      "placement": "before-head-close"
+      "beforeSha256": "eca86a6380697bc1edadcb278c8d2efde489d2cdce79047da924324e4a0dbc75",
+      "afterSha256": "42f46f4f88161ee26ff09bc9112b3d39cf837163151eb7d767db850fccee7200",
+      "placement": "before-head-close",
+      "sourceSha": "3066b1052e8bd742f984a20119d358f62c08a584"
     },
     "trainers/oge-1-5-trainers/practice-1-5-roads-schema.html": {
       "beforeSha256": "af8de16e9e45190b0ed3976d32595da38d7d85f13fa32fda8e0c80d2f37f60d4",
@@ -2951,16 +2956,16 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/multiplication-division/decimal-division-natural.html": {
-      "beforeSha256": "67a437e64d32c7a95e3d6291db6c11305f1a4d3d6a25d1d0493be43091b27fee",
-      "afterSha256": "d1328a94f0eb0b9ae7c9c902dba3f3ef187837901eb17b1612d70253769b748d",
+      "beforeSha256": "2946f0ac7924d7ee0161bbbb0e5809cc2f8c291f48cb7891b0e6b55c80131e43",
+      "afterSha256": "ac840b2cd87088ead18545e9b0392695014ca03115af65a6fc4c98c682587c4b",
       "placement": "before-head-close",
-      "sourceSha": "95564ea6d5a8f8f67d034a60b4c178d9e517982a"
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-basics/multiplication-division/decimal-divisor-shift.html": {
-      "beforeSha256": "bcf3d505323e4862331ab67408441e51cec74aa6cad07904ff48346a6abf26f6",
-      "afterSha256": "f937b0829e590c7226b5741efd631f017bbd8c10cf33f78220e2d5506939de43",
+      "beforeSha256": "00e55667757e0dc4f7975bd5d959061aab50a261f06067f8467b00de4601db7e",
+      "afterSha256": "23bfe4b22feef858ac9218de0e0bc247f6a5c9ddf6521162dd3f2c30229fb748",
       "placement": "before-head-close",
-      "sourceSha": "fbefba35ec96226f197f37e37f9245bace039822"
+      "sourceSha": "db100ee0b4385d03b91993f50eba763f3ff67c53"
     },
     "trainers/oge-basics/multiplication-division/division-append-zeros.html": {
       "beforeSha256": "36eb04a1f42e1c7b77bb08ae60413caa886067f24b627212b5c058a6d434c538",
@@ -2995,40 +3000,46 @@
       "sourceSha": "64ddc0df6f5460585b627e78f7f0b9d772342d41"
     },
     "trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html": {
-      "beforeSha256": "01685c0be741a9e8002822cd04ed2261456a17e19b856797ab0686d09031511e",
-      "afterSha256": "5c75dd1ab4c2623d042b5dbabc1c4cb565bbb1a83e06a6e2938af394145a3365",
-      "placement": "before-head-close"
+      "beforeSha256": "307eb29735e15ba34cfeedfb4a12488cdcc41506a2ec0d69f3ce96d5fbe09ed9",
+      "afterSha256": "0e4e74b40c4de847cd5ffdb735042ea26a3c676513eeaa3fa7acb9615e3c4a00",
+      "placement": "before-head-close",
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-basics/multiplication-division/long-division-mixed-checkpoint.html": {
-      "beforeSha256": "c1f7274007283fae3b1b79e733588564e739917bfa08a2b6e9fe9454e4c7932e",
-      "afterSha256": "de0ed514ed49f6c1d55d3a333d9f57e6e34921df99748bfbfdf0ed36dcddc01a",
-      "placement": "before-head-close"
+      "beforeSha256": "601e3594794c9292317ae1886824365ebd671f7ce1f4d93007867f768563b1c2",
+      "afterSha256": "933663eb356fcfa870cddd5f1ad70712564ae30746ff7e492e08b2a082c0bc54",
+      "placement": "before-head-close",
+      "sourceSha": "db100ee0b4385d03b91993f50eba763f3ff67c53"
     },
     "trainers/oge-basics/multiplication-division/long-division-one-digit.html": {
-      "beforeSha256": "c817c8c25c18fc3d35dfccea5695a4786910b6c2d07a1baa2a934bd43ce14c0a",
-      "afterSha256": "1459066f91b9d4cc53495f4160257f91de1bf946ce4d10f764e22d68465c06a3",
-      "placement": "before-head-close"
+      "beforeSha256": "881ba4a352b7be348ce1ceeb688892718bf12aa38971e84a8619b0e3fd23a47c",
+      "afterSha256": "4500cda6a75b68efcf4dcb5387a2109f5eb5cf5fd7428a4c154f6bba7a986858",
+      "placement": "before-head-close",
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-basics/multiplication-division/long-division-quotient-digit.html": {
-      "beforeSha256": "aeb2c4c235d4cd3ce687ddacdc3ef55723e01a18e7e3ee75549de5303cc1b389",
-      "afterSha256": "259e91e93f3335a5da49a96671b78601f84df7d1ee3e9208ae2d4ed5a4e78b37",
+      "beforeSha256": "e82750aed3628a193e35091c7874ca0f3a1d808d3cd284021d0ebe63aff1bb64",
+      "afterSha256": "13662d4474f3a913a09f04c6c19e872ab0aa3db55c3556845dcd9eb4b301dfe6",
       "placement": "before-head-close",
-      "sourceSha": "b780ecb374bd9a8d0246ec427219ae01feed731c"
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-basics/multiplication-division/long-division-two-digit.html": {
-      "beforeSha256": "7b241c10acee38d7272c779cf9864b7b3ab9b5bdb0394e2e7314483eb31e79a3",
-      "afterSha256": "fd981654dbf8a6653c03cd9e415fd5b59b7f44a12f242200f06e2ad0b92bf3ac",
-      "placement": "before-head-close"
+      "beforeSha256": "93ba38d80dfbaf3009fbc75efe62e28e4d5e063ef593b764eb8ef08751e0cc9a",
+      "afterSha256": "358cf0dfe3fec9eaf20bf5495c1f9b6ef665cd8e5bdd3b05987825bdec616def",
+      "placement": "before-head-close",
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-basics/multiplication-division/long-division-with-remainder.html": {
-      "beforeSha256": "8bdc610465c36f57d45084f056967bef9b10d54c841b6665bc40c2ed0d159ed0",
-      "afterSha256": "ce03f69f01b52a0a219aeff8ac2268c02745f993bc9231be32c71386f0a31154",
-      "placement": "before-head-close"
+      "beforeSha256": "847d58c4264121d065822bcedea1cbf1b06ffca1c6f8016fcbda7232350b6e65",
+      "afterSha256": "13043539f65704e3fb3fc346f9b8dfdd4bc95a79bae5143912d4a2826ec1b749",
+      "placement": "before-head-close",
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-basics/multiplication-division/long-division-zero-in-quotient.html": {
-      "beforeSha256": "e5a115811877c980980cadb3b4e1be6720a44e748e154241f3cfbb5a5701c7b1",
-      "afterSha256": "c0139a1c55a713c35afc2c6b18f103ed478693057432f236ecdb09bc6874ed15",
-      "placement": "before-head-close"
+      "beforeSha256": "e246ad613b7f0208ad2dff23317b85e418e97ed6b8321aa1dda0428720039fd2",
+      "afterSha256": "d224c5734861fd28f711557e1c67e66ac27b5be282ac54f2b8990d80cd5b51c0",
+      "placement": "before-head-close",
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-basics/multiplication-division/multiplication-ladder.html": {
       "beforeSha256": "7642edfd87ce156c05d42cddcc53d9070f407cf9f52968b19896802e0fde02e1",
@@ -3036,9 +3047,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/multiplication-division/multiplication-meaning.html": {
-      "beforeSha256": "20f8c694bd2a59064f26721654cdc6e93fb81fd2cde0b04a71d27fa98ae17dfd",
-      "afterSha256": "51ce0edf915ac56547d029c1e26451221d5e18b55ab692a6cdc6ad720cca07d3",
-      "placement": "before-head-close"
+      "beforeSha256": "885379b764cade382388997ba04465d928d1384f03bc22144d3cac59cea83352",
+      "afterSha256": "668246244f3758e027d98355dbb55c09d4c04722bdb5495ef8032e9c9f6d6c52",
+      "placement": "before-head-close",
+      "sourceSha": "0b5d59c00f872e8a8b0025138303402fffde9a2d"
     },
     "trainers/oge-basics/multiplication-division/multiplication-mixed.html": {
       "beforeSha256": "159bdfebd01a5f0e4f70bf71162b1ddcf01f73e8b13c5425f3e42e5765261dca",
@@ -3086,35 +3098,40 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/percentages/percent-change.html": {
-      "beforeSha256": "678e644c9a12ba5eef859e46f943b80bb7b29c2108f26348b0b828f5572de921",
-      "afterSha256": "4e533122ee5e00410ea50469096826bbf13b85559d2833aadb99a1e640b06665",
-      "placement": "before-head-close"
+      "beforeSha256": "11cbe09d17b7c43bb4c06463d668fe70cdbc0cab89997f93b55ec99dd1b04989",
+      "afterSha256": "d3ed38126a7a403c165fb8afa0423343d1ae0a114306010bc6aee9695c4c0e6a",
+      "placement": "before-head-close",
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-basics/percentages/percent-choose-question.html": {
-      "beforeSha256": "48eec0b6434f41c7b886a1dc0979f743eca9c68124d7fa30ac195a56d703a94e",
-      "afterSha256": "b02f01f24453b9baf431e39bc52d29c7f4c7d43648d9f1d2a95a63a44f21e487",
-      "placement": "before-head-close"
+      "beforeSha256": "ee8a0e9ac948fa153f8cfca02c929070b756931d337d54a2b8bd5b51baa3c3d4",
+      "afterSha256": "8f701a99636a02427cdf12f8860b2f4eaa866c2cd51209b7575c162b82b1ea47",
+      "placement": "before-head-close",
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-basics/percentages/percent-final-checkpoint.html": {
-      "beforeSha256": "0687eaee173cd54a8b9abd700d0d5d32ab57fe4c4854feccc257f8af3b7581b9",
-      "afterSha256": "d5d96a127461ebbad51deb5ba9d1a441fec4c20d7f702c8fba50ca314bd13341",
-      "placement": "before-head-close"
+      "beforeSha256": "92aa648fe2fded7dcf28735c10bfafd5516ed04f81d652428348a8ef01b37544",
+      "afterSha256": "f2dc96c502b44201e11cf71975436251da4b61970e14a15c5c22bf9f59a6910b",
+      "placement": "before-head-close",
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-basics/percentages/percent-meaning.html": {
-      "beforeSha256": "aa11a94437c0de34e4d0b98c9794de59beefb7aba2aa6a45d516d1e666c794b3",
-      "afterSha256": "e2ec22ad3873df5a2354ce4069ab85ab522dd988dc202bcd6259cd8406c631d6",
-      "placement": "before-head-close"
+      "beforeSha256": "1e269422d375b895430ecfcc82fd219888c69eefa2a764f92f6127d333ceb37c",
+      "afterSha256": "07c4b04ca1a5806955bc6dd5ae4b7311d2e7ccbee54181e7fb4698ad5c0d37ba",
+      "placement": "before-head-close",
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-basics/percentages/percent-of-number-and-whole.html": {
-      "beforeSha256": "145f0336afcf9b67378772870b169d94d4e4515f8d2b27b22eb956aa1963455b",
-      "afterSha256": "1602d12af8d8f98c5fcfc5d540b87b17951386ff9f1d9c812ba69d4612d3b16b",
+      "beforeSha256": "87cf89eec9b39d7cbdc0abc040ffe583dd3adc33366e208f5f7a36ef92e879b5",
+      "afterSha256": "6460229eab3c4e50f5c5a6d105f5771c077489112913dc55b0191fd7caa860f8",
       "placement": "before-head-close",
-      "sourceSha": "fa9f09a2c3cfed414f754dd20c8096d0aede3b9c"
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-basics/percentages/proportion.html": {
-      "beforeSha256": "2938c06f68671499e48c2b84d0f061927d8e550a5aad2ccb13d2935871b4c0ff",
-      "afterSha256": "de584183d970527119d0bcdbe20adf69d20e68bcc11d59955b4d8e2dc5509b96",
-      "placement": "before-head-close"
+      "beforeSha256": "b53a3654aa9b63a3add8978efbdea7c57b92b19a556852da7c6581d2cd2e0690",
+      "afterSha256": "49d4f80af50ff207871220d85021add3986c2b7344a5c9dd7dd85c484042f0dd",
+      "placement": "before-head-close",
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-basics/rounding.html": {
       "beforeSha256": "c2a7c531487dd974d0fa392b8a189bfb9715ccd78e3816b7006ce971b3908dfb",
@@ -3144,9 +3161,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task10-probability.html": {
-      "beforeSha256": "27ce83177197af8fb87bbc9c09ca27425d1c738a5797f3b342b379e290f70c4f",
-      "afterSha256": "aa291d84cd73ab55e31d13398d0cce22580c006e4cebe49c90f8a96c3e998388",
-      "placement": "before-head-close"
+      "beforeSha256": "36ee41b21728254128d315ccc893286f7f5b1a07d0fef86d44dedd5e7861492e",
+      "afterSha256": "7b44b4815f705941d62cc7f6a16281c5a58ed4520bb42e4c7a4a7f4fbbec0722",
+      "placement": "before-head-close",
+      "sourceSha": "3066b1052e8bd742f984a20119d358f62c08a584"
     },
     "trainers/oge-task11-graphs-trainer.html": {
       "beforeSha256": "c83105225e2d333ba3ed5d268e86bb4802b78f95a6ff98299cf66e282eaf4c56",
@@ -3155,9 +3173,10 @@
       "sourceSha": "f9e25fab7000a169385717842b56b49240c74cbe"
     },
     "trainers/oge-task12-formulas-trainer.html": {
-      "beforeSha256": "18c3afc02af9ac2c637655b8cb444c5341b0e6f43138e4c30fc437afed7ad7fb",
-      "afterSha256": "07f4ae156c07639477fe0051f4bd53258942a28b193853b103763cf6e2c89478",
-      "placement": "before-head-close"
+      "beforeSha256": "0787286ec3a6d092a53405e5cc6cf4e0e5bd8e36e122d83da71f85b326d0e5b1",
+      "afterSha256": "0129d7ad2b3b3cb5c01cbb70f0e08fbc8d3d783fe1195f2b13e94882095ad1d5",
+      "placement": "before-head-close",
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-task12-sources.html": {
       "beforeSha256": "05df188165cbd4f3678d8770eb5fef91608a05eee4a6d970d1f53b1d8f3ed644",
@@ -3165,9 +3184,10 @@
       "placement": "before-main-open"
     },
     "trainers/oge-task14-progressions.html": {
-      "beforeSha256": "06f879e5ac6f0bcbc36974ddea8f16b4563416df5a201f5f6c038d82f1377756",
-      "afterSha256": "7447e516294d94e7dc1193cbfdff5744990c20d7463ace699c4cf02b9078a54a",
-      "placement": "before-head-close"
+      "beforeSha256": "73a4892514ac1b3067eb6cac7cb8537f4e9e5ca71fe6e6228fa8bc606201afe7",
+      "afterSha256": "e31a7a1fe1882e8a1e0aba419ad7328627e1c63b615d212c4740ffc8077692f8",
+      "placement": "before-head-close",
+      "sourceSha": "3066b1052e8bd742f984a20119d358f62c08a584"
     },
     "trainers/oge-task15-triangles.html": {
       "beforeSha256": "c2c9bb9adfea61847635f30f19a311fff2247dcad83f85581c2bf3ed2fd09e13",
@@ -3180,36 +3200,40 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task17-quadrilaterals.html": {
-      "beforeSha256": "24aab3967d00ee03622d979637b58f2d01c9bd551dc729ca42f39926fad8dcb5",
-      "afterSha256": "fd4172be848c98ecec4c69dd4831da53b9b21f2728745c29855958f74bdb5fba",
-      "placement": "before-head-close"
+      "beforeSha256": "f016f2e16261f972183b1dcda55824cca25969cf5ded6aaae58c1ccabf007b2e",
+      "afterSha256": "1e632a2117ed556ff8d8cfe564595edb09a9d1af951cb84560a43fe6aa03b39a",
+      "placement": "before-head-close",
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-task18-grid.html": {
-      "beforeSha256": "4b7f21f87d585aea1ddd0954fb360877ee2bb099dbf71a5c69fcb1ecad12bb4d",
-      "afterSha256": "21917c2b3d7b44274d941e0d2c05188dbe897605660260c5512830cb4a7c6a2b",
-      "placement": "before-head-close"
+      "beforeSha256": "9fa5c0a2c0413e313d400bc756ddf0bb90066e0de41c01481143f94c16321458",
+      "afterSha256": "244a051d747943f71ab6a2e7567b9a44edb6707ce2275b62d55899b79d2a2e31",
+      "placement": "before-head-close",
+      "sourceSha": "3066b1052e8bd742f984a20119d358f62c08a584"
     },
     "trainers/oge-task20-equations.html": {
-      "beforeSha256": "9413b683f5ff1930a2108400eec0a4614c867a173b21c411fca77d4e3f24c143",
-      "afterSha256": "6c089599629810751b434e1ab7b059ba2ccc56f434f8da88ac2388e4099e99f6",
-      "placement": "before-head-close"
+      "beforeSha256": "98573f7b5dfedcde632f7330ce4a1f96e25daaa4a14403eacdc16c5bc06d299c",
+      "afterSha256": "8dc74b1dc15c23beb411969c6bf4846118f7aaba2c6b08550e36c3643dc98eb5",
+      "placement": "before-head-close",
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-task21-word-problems.html": {
-      "beforeSha256": "d4ac0c43aa05a6c84d143058eb6cc5d8829a2c515dec1995c3d7d1938354a9e3",
-      "afterSha256": "8a4b7abffe1fce7af1d28f125edd139758c25badaa874732636cfdc80dc59a76",
+      "beforeSha256": "9227b501799ece4b4d94031ac3128c3e5d4822b1d28b7b28e2e37b01f5a6a11c",
+      "afterSha256": "3e6634eae237d454c5b10f5e780a58b072641565576da4bfe1776318bc5c5d01",
       "placement": "before-head-close",
-      "sourceSha": "ed0b2b10a19056411b807cbcbd44fb1176966f4d"
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-task22-functions-graphs.html": {
-      "beforeSha256": "669190df6bdbc0db8179e9fb60cbbfc2ecf98ac41a1c30ab9a0c51ea8594bf5a",
-      "afterSha256": "7299d3766b7f6b475b20306b1653a368011839244d2184f6dea73ab4a220ed64",
+      "beforeSha256": "b6112c0d7f04ed373ee4de971eaaee6668920eb065bf4610919791494547df51",
+      "afterSha256": "b9444582a29afb9bdf9372d0c2de95184789f231f2dbf5c71b8d849ab56907d0",
       "placement": "before-head-close",
-      "sourceSha": "ed0b2b10a19056411b807cbcbd44fb1176966f4d"
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-task23-geometry-calculations.html": {
-      "beforeSha256": "6668811aa12bcc07603dfb1d314ff424d973c926ddd14005f2657bfa74c1607c",
-      "afterSha256": "86ecf98b7f79cb036fd3c9d8c4aced12b338e3f618131bcf69129c89b7439b2c",
-      "placement": "before-head-close"
+      "beforeSha256": "d6427b429914dc059c5da34d0f4cc7f3c1ec08badbadbb2d946bd5436d9a5652",
+      "afterSha256": "d3a308d46699d9308290730ea423960c2372732bdf08569b40d2451326a24db3",
+      "placement": "before-head-close",
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-task24-proofs.html": {
       "beforeSha256": "21e3716c5911675de85ce3db21e4ca92826fcf9f92009e3cc2aa543d74c59403",
@@ -3235,15 +3259,16 @@
       "placement": "before-head-close"
     },
     "trainers/oge-task8-powers-roots.html": {
-      "beforeSha256": "d5f523bd98dd5254d8b21867a5ccb9d05d31bfae5f9c45abd1694cb42e8f35a7",
-      "afterSha256": "5e3aa3774ff199fc590575f9d383dcd9ec6f89f1d607be73bfdc4fcad611071e",
-      "placement": "before-head-close"
+      "beforeSha256": "8377dc3096d57f9af5c418023a43fddfe758386c5bac56622731493a303eac2b",
+      "afterSha256": "283d19f96de3054d418d2713cc4c5f21fb23a5d8416f10e66a1bd6032472fe3c",
+      "placement": "before-head-close",
+      "sourceSha": "3066b1052e8bd742f984a20119d358f62c08a584"
     },
     "trainers/oge-task9-equations.html": {
-      "beforeSha256": "2b91ea514ade0402c2a32287c083872aefe29403d39eece5c5722666626a1b51",
-      "afterSha256": "3edbd3652fbcbf69571066a5a577eb9c170d95981ec13a69449c059795132f12",
+      "beforeSha256": "121c6c986287faf41c64803f25f48b9b9bd32eb1c7188f1c4ec8668056a32963",
+      "afterSha256": "00ca209924a4df56cd99c1021bf3ec1d49790833b681faa4a45ce3cd4b1e92b5",
       "placement": "before-head-close",
-      "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge13-inequalities-series.html": {
       "beforeSha256": "fc3dc9bdc70ceff201fdd546b4cb867285c2dba56ce933f92a57ca004244c85e",
@@ -3282,10 +3307,10 @@
       "placement": "before-head-close"
     },
     "trainers/rounding-stepwise.html": {
-      "beforeSha256": "b9cbaefcc141f49dc0c812ebc9b8b0fffafef30f3b35286fcc2011c83f1c639e",
-      "afterSha256": "e99cdb6569b36a292068795d251396c738d35f262bfda74816557cf5ddd54743",
+      "beforeSha256": "89a86df38be611951a9ff057c7fa99155d20262dc9328ed93fedcfe37c613478",
+      "afterSha256": "adf80fca332630fa2f835a98512e38063ddce02a2ab332aed3da49ad7b7caff7",
       "placement": "before-head-close",
-      "sourceSha": "b72e3b4eb4a376e1794ba8ebe8cef410b5a971b8"
+      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/simple-equations-stepwise.html": {
       "beforeSha256": "11ba0edec0f5a2ea8d6cbe41dceb9d92f4d858225a6e6d7d64a3a754d2c1ed4d",
@@ -10160,6 +10185,509 @@
         "sourceSha": "229f3617a44c093618626efc74fa01db4a4472af"
       },
       "reason": "Grade 5 course discovery and navigation. Exact shared navigator pair retained.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "8b8ed95196b322e11af5e2f9a78610972965e8f6ba3afdb6159a1964e3dd548e",
+        "afterSha256": "b2866a9bc1371e2fe5aca9fbe2fa33d3646f8b743337b50c627c34d94cfb8d4d",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-1-5-trainers/practice-1-5-map.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "9c06c81e04ae5e948f1b6790e6b03d81671977fdf99ea44a35876f4aec764168",
+        "afterSha256": "b999292288ed150c5c04acdae9d88b5d15fa7dc119ffc90da70a020e5a04bd86",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "684e3be783876aa9508c41cba2a18bd45020498ce35612ca25810ed5c26c989b",
+        "afterSha256": "9364560b631ea70c58526aa8e02d0518bc553f804ea6482b5940c1d15be3b92a",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "95564ea6d5a8f8f67d034a60b4c178d9e517982a",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/decimal-division-natural.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "67a437e64d32c7a95e3d6291db6c11305f1a4d3d6a25d1d0493be43091b27fee",
+        "afterSha256": "d1328a94f0eb0b9ae7c9c902dba3f3ef187837901eb17b1612d70253769b748d",
+        "placement": "before-head-close",
+        "sourceSha": "95564ea6d5a8f8f67d034a60b4c178d9e517982a"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "01685c0be741a9e8002822cd04ed2261456a17e19b856797ab0686d09031511e",
+        "afterSha256": "5c75dd1ab4c2623d042b5dbabc1c4cb565bbb1a83e06a6e2938af394145a3365",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/long-division-one-digit.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c817c8c25c18fc3d35dfccea5695a4786910b6c2d07a1baa2a934bd43ce14c0a",
+        "afterSha256": "1459066f91b9d4cc53495f4160257f91de1bf946ce4d10f764e22d68465c06a3",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "b780ecb374bd9a8d0246ec427219ae01feed731c",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/long-division-quotient-digit.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "aeb2c4c235d4cd3ce687ddacdc3ef55723e01a18e7e3ee75549de5303cc1b389",
+        "afterSha256": "259e91e93f3335a5da49a96671b78601f84df7d1ee3e9208ae2d4ed5a4e78b37",
+        "placement": "before-head-close",
+        "sourceSha": "b780ecb374bd9a8d0246ec427219ae01feed731c"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/long-division-two-digit.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7b241c10acee38d7272c779cf9864b7b3ab9b5bdb0394e2e7314483eb31e79a3",
+        "afterSha256": "fd981654dbf8a6653c03cd9e415fd5b59b7f44a12f242200f06e2ad0b92bf3ac",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/long-division-with-remainder.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "8bdc610465c36f57d45084f056967bef9b10d54c841b6665bc40c2ed0d159ed0",
+        "afterSha256": "ce03f69f01b52a0a219aeff8ac2268c02745f993bc9231be32c71386f0a31154",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/long-division-zero-in-quotient.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "e5a115811877c980980cadb3b4e1be6720a44e748e154241f3cfbb5a5701c7b1",
+        "afterSha256": "c0139a1c55a713c35afc2c6b18f103ed478693057432f236ecdb09bc6874ed15",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/percentages/percent-change.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "678e644c9a12ba5eef859e46f943b80bb7b29c2108f26348b0b828f5572de921",
+        "afterSha256": "4e533122ee5e00410ea50469096826bbf13b85559d2833aadb99a1e640b06665",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/percentages/percent-choose-question.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "48eec0b6434f41c7b886a1dc0979f743eca9c68124d7fa30ac195a56d703a94e",
+        "afterSha256": "b02f01f24453b9baf431e39bc52d29c7f4c7d43648d9f1d2a95a63a44f21e487",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/percentages/percent-final-checkpoint.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "0687eaee173cd54a8b9abd700d0d5d32ab57fe4c4854feccc257f8af3b7581b9",
+        "afterSha256": "d5d96a127461ebbad51deb5ba9d1a441fec4c20d7f702c8fba50ca314bd13341",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/percentages/percent-meaning.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "aa11a94437c0de34e4d0b98c9794de59beefb7aba2aa6a45d516d1e666c794b3",
+        "afterSha256": "e2ec22ad3873df5a2354ce4069ab85ab522dd988dc202bcd6259cd8406c631d6",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "fa9f09a2c3cfed414f754dd20c8096d0aede3b9c",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/percentages/percent-of-number-and-whole.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "145f0336afcf9b67378772870b169d94d4e4515f8d2b27b22eb956aa1963455b",
+        "afterSha256": "1602d12af8d8f98c5fcfc5d540b87b17951386ff9f1d9c812ba69d4612d3b16b",
+        "placement": "before-head-close",
+        "sourceSha": "fa9f09a2c3cfed414f754dd20c8096d0aede3b9c"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/percentages/proportion.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "2938c06f68671499e48c2b84d0f061927d8e550a5aad2ccb13d2935871b4c0ff",
+        "afterSha256": "de584183d970527119d0bcdbe20adf69d20e68bcc11d59955b4d8e2dc5509b96",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-task12-formulas-trainer.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "18c3afc02af9ac2c637655b8cb444c5341b0e6f43138e4c30fc437afed7ad7fb",
+        "afterSha256": "07f4ae156c07639477fe0051f4bd53258942a28b193853b103763cf6e2c89478",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-task17-quadrilaterals.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "24aab3967d00ee03622d979637b58f2d01c9bd551dc729ca42f39926fad8dcb5",
+        "afterSha256": "fd4172be848c98ecec4c69dd4831da53b9b21f2728745c29855958f74bdb5fba",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-task20-equations.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "9413b683f5ff1930a2108400eec0a4614c867a173b21c411fca77d4e3f24c143",
+        "afterSha256": "6c089599629810751b434e1ab7b059ba2ccc56f434f8da88ac2388e4099e99f6",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "ed0b2b10a19056411b807cbcbd44fb1176966f4d",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-task21-word-problems.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "d4ac0c43aa05a6c84d143058eb6cc5d8829a2c515dec1995c3d7d1938354a9e3",
+        "afterSha256": "8a4b7abffe1fce7af1d28f125edd139758c25badaa874732636cfdc80dc59a76",
+        "placement": "before-head-close",
+        "sourceSha": "ed0b2b10a19056411b807cbcbd44fb1176966f4d"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "ed0b2b10a19056411b807cbcbd44fb1176966f4d",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-task22-functions-graphs.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "669190df6bdbc0db8179e9fb60cbbfc2ecf98ac41a1c30ab9a0c51ea8594bf5a",
+        "afterSha256": "7299d3766b7f6b475b20306b1653a368011839244d2184f6dea73ab4a220ed64",
+        "placement": "before-head-close",
+        "sourceSha": "ed0b2b10a19056411b807cbcbd44fb1176966f4d"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-task23-geometry-calculations.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "6668811aa12bcc07603dfb1d314ff424d973c926ddd14005f2657bfa74c1607c",
+        "afterSha256": "86ecf98b7f79cb036fd3c9d8c4aced12b338e3f618131bcf69129c89b7439b2c",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-task9-equations.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "2b91ea514ade0402c2a32287c083872aefe29403d39eece5c5722666626a1b51",
+        "afterSha256": "3edbd3652fbcbf69571066a5a577eb9c170d95981ec13a69449c059795132f12",
+        "placement": "before-head-close",
+        "sourceSha": "2e33429d107286b1b063fb47b9b830c45dd0ef3b"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "b72e3b4eb4a376e1794ba8ebe8cef410b5a971b8",
+      "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/rounding-stepwise.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "b9cbaefcc141f49dc0c812ebc9b8b0fffafef30f3b35286fcc2011c83f1c639e",
+        "afterSha256": "e99cdb6569b36a292068795d251396c738d35f262bfda74816557cf5ddd54743",
+        "placement": "before-head-close",
+        "sourceSha": "b72e3b4eb4a376e1794ba8ebe8cef410b5a971b8"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "0b5d59c00f872e8a8b0025138303402fffde9a2d",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/multiplication-meaning.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "20f8c694bd2a59064f26721654cdc6e93fb81fd2cde0b04a71d27fa98ae17dfd",
+        "afterSha256": "51ce0edf915ac56547d029c1e26451221d5e18b55ab692a6cdc6ad720cca07d3",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "3066b1052e8bd742f984a20119d358f62c08a584",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-1-5-trainers/percent-table-trainer.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "907560506879ff0044c24c5325c242683c9c545c91056c7d69ca0d183894d18b",
+        "afterSha256": "0cd5ef7d913047069ad84c4e45ad8720626214099186d39e29ac39c192fd0ef4",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "3066b1052e8bd742f984a20119d358f62c08a584",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-1-5-trainers/practice-1-5-roads-grid.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "59920014f4d35501fcc0f8043ceb75421cdaa6a6bf73e6e3fdc05c474f4f8744",
+        "afterSha256": "942191268f61293fbfc21e5842d91b5d8f35bd7a12994079a61e5936e9f5fe53",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "3066b1052e8bd742f984a20119d358f62c08a584",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-task10-probability.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "27ce83177197af8fb87bbc9c09ca27425d1c738a5797f3b342b379e290f70c4f",
+        "afterSha256": "aa291d84cd73ab55e31d13398d0cce22580c006e4cebe49c90f8a96c3e998388",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "3066b1052e8bd742f984a20119d358f62c08a584",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-task14-progressions.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "06f879e5ac6f0bcbc36974ddea8f16b4563416df5a201f5f6c038d82f1377756",
+        "afterSha256": "7447e516294d94e7dc1193cbfdff5744990c20d7463ace699c4cf02b9078a54a",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "3066b1052e8bd742f984a20119d358f62c08a584",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-task18-grid.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "4b7f21f87d585aea1ddd0954fb360877ee2bb099dbf71a5c69fcb1ecad12bb4d",
+        "afterSha256": "21917c2b3d7b44274d941e0d2c05188dbe897605660260c5512830cb4a7c6a2b",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "3066b1052e8bd742f984a20119d358f62c08a584",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-task8-powers-roots.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "d5f523bd98dd5254d8b21867a5ccb9d05d31bfae5f9c45abd1694cb42e8f35a7",
+        "afterSha256": "5e3aa3774ff199fc590575f9d383dcd9ec6f89f1d607be73bfdc4fcad611071e",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "fbefba35ec96226f197f37e37f9245bace039822",
+      "sourceBaseSha": "db100ee0b4385d03b91993f50eba763f3ff67c53",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/decimal-divisor-shift.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "bcf3d505323e4862331ab67408441e51cec74aa6cad07904ff48346a6abf26f6",
+        "afterSha256": "f937b0829e590c7226b5741efd631f017bbd8c10cf33f78220e2d5506939de43",
+        "placement": "before-head-close",
+        "sourceSha": "fbefba35ec96226f197f37e37f9245bace039822"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "db100ee0b4385d03b91993f50eba763f3ff67c53",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/long-division-mixed-checkpoint.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c1f7274007283fae3b1b79e733588564e739917bfa08a2b6e9fe9454e4c7932e",
+        "afterSha256": "de0ed514ed49f6c1d55d3a333d9f57e6e34921df99748bfbfdf0ed36dcddc01a",
+        "placement": "before-head-close"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     }
   ],

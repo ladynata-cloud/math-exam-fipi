@@ -1,4 +1,5 @@
 'use strict';
+const {restoreLitresEdits} = require('./oge-litres-preservation.cjs');
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
@@ -57,16 +58,24 @@ test('22: the new step uses this exact graph, both numerical roots and exact dom
 });
 
 test('22: only the exact teaching changes round-trip to the previous Git blob and the historical engine hash',()=>{
-  const before=fragments.reduce((s,f)=>s.replace(f.after,()=>f.before),html);
+  const teaching=restoreLitresEdits(file,html);
+  const before=fragments.reduce((s,f)=>s.replace(f.after,()=>f.before),teaching);
   assert.equal(createHash('sha1').update('blob '+Buffer.byteLength(before)+'\0'+before).digest('hex'),sourceBlob);
   const native=s=>createHash('sha256').update(restoreGraphScale(file,restoreVideoModels(file,s))).digest('hex');
   const pin=require('./fixtures/oge-video-models-native-bytes.json').pages[file].sha256;
   assert.equal(native(html),pin);
+  assert.equal(native(teaching),pin);
   assert.equal(native(before),pin);
   for(const {before,after} of fragments){
-    assert.equal(html.split(after).length,2);
+    // The latest feedback also handles modulus tasks. Check its live branch
+    // and the entire previous feedback fragment on the recovered revision.
+    const live=after.startsWith("else if(problem.kind==='piecewise'){")
+      ? "else if(problem.kind==='piecewise'||problem.kind==='modulus'){" : after;
+    assert.equal(html.split(live).length,2);
+    assert.equal(teaching.split(after).length,2);
     for(const replacement of [before,after+after,'unreviewed']){
-      assert.notEqual(native(html.replace(after,()=>replacement)),pin);
+      assert.notEqual(native(html.replace(live,()=>replacement)),pin);
+      assert.notEqual(native(teaching.replace(after,()=>replacement)),pin);
     }
   }
   assert.notEqual(native(html.replace('s+=segCount(p,m)','s+=2*segCount(p,m)')),pin);

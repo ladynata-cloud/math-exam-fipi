@@ -54,14 +54,41 @@ function historicalAreaEnvelope(entry) {
   return [contentId, seed, legacy];
 }
 
+// The LitRes review changed only eight instructional strings in lessons 3 and 5.
+// Revert those fields on a copy. Answer options, scoring, seeds and saved state still
+// have to reproduce the entire prior 180-entry digest, including property order.
+function historicalProportionEnvelope(entry) {
+  const [contentId, seed, current] = entry;
+  if (contentId !== 'percentages/proportion') return entry;
+  const old = clone(current);
+  const tickets = old.taskSpec.lessons[2];
+  const pumps = old.taskSpec.lessons[4];
+  assert.match(tickets.html, /240 : 4 = x : 7/);
+  assert.match(tickets.question.prompt, /8 таких же билетов/);
+  assert.match(pumps.html, /5 : 3 = x : 6/);
+  assert.match(pumps.question.prompt, /при той же производительности каждого/);
+  tickets.lead = "Главное правило записи: в одном отношении — только одна величина.";
+  tickets.html = "<p>«За 4 часа насос налил 240 литров. Сколько за 7 часов?»</p><p>Часы сравниваем с часами, литры с литрами:</p><p><span style=\"font-size:20px\">4 : 7 = 240 : x</span></p><p>Слева отношение времени, справа — отношение объёмов, и порядок в обеих частях один: сначала то, что относится к четырём часам.</p><div class=\"note\">Запись вида «4 : 240 = 7 : x» тоже верна — важно лишь, чтобы соответствие не нарушалось. А вот «240 : 7 = 4 : x» неверна: внутри одного отношения смешаны литры и часы.</div>";
+  tickets.question.prompt = "5 билетов стоят 400 ₽. Какая пропорция для стоимости 8 билетов составлена верно?";
+  tickets.question.wrong['3'] = "В левом отношении смешаны рубли и штуки.";
+  pumps.title = "Когда пропорция не работает";
+  pumps.lead = "Пропорция годится не всегда — и это стоит уметь замечать.";
+  pumps.html = "<p>Пропорция описывает <b>прямую</b> зависимость: больше одного — больше другого во столько же раз. Билеты, литры, граммы — так и работают.</p><p>Но бывает наоборот. «5 рабочих выполнят заказ за 6 дней. За сколько дней справятся 3 рабочих?»</p><p>Рабочих стало меньше — значит дней понадобится <b>больше</b>, а не меньше. Прямая пропорция 5 : 3 = 6 : x дала бы 3,6 дня, то есть быстрее. Это заведомо неверно.</p><p>Здесь постоянна общая работа: 5 · 6 = 30 человеко-дней. Тогда 3 · x = 30 и x = <b>10</b> дней.</p><div class=\"note\">Проверяйте направление до вычислений: если одна величина растёт, а вторая должна убывать, обычная пропорция не подходит.</div>";
+  pumps.question.prompt = "4 насоса наполняют бассейн за 9 часов. Двум насосам понадобится:";
+  return [contentId, seed, old];
+}
+
 const hashTasks = tasks => crypto.createHash('sha256').update(JSON.stringify(tasks)).digest('hex');
 assert.equal(currentTasks.filter(([id]) => id === 'units-area').length, 5);
-assert.equal(hashTasks(currentTasks), '1d2b8fcb6bed8bedca4909e02ec86b81d81055b4e8061294a35a792525ecd367', 'reviewed current output for all 180 tasks');
+assert.equal(currentTasks.filter(([id]) => id === 'percentages/proportion').length, 5);
+assert.equal(hashTasks(currentTasks), '4394271548b73b9c542be945173f689c9ff9e78a1b00b3bbc8a73e66d14b540b', 'reviewed output for all 180 tasks after the proportion revision');
+const beforeProportion = currentTasks.map(historicalProportionEnvelope);
+assert.equal(hashTasks(beforeProportion), '1d2b8fcb6bed8bedca4909e02ec86b81d81055b4e8061294a35a792525ecd367', 'all 180 entries before the proportion revision');
 // Restore only the five percent samples via the public, versioned factory.
 // The previous digest still binds every original field and every unrelated topic.
 const percentId = 'percentages/percent-of-number-and-whole';
 assert.equal(currentTasks.filter(([id]) => id === percentId).length, 5);
-const beforePercent = currentTasks.map(entry => {
+const beforePercent = beforeProportion.map(entry => {
   const [id, seed, current] = entry;
   if (id !== percentId) return entry;
   assert.equal(current.taskSpec.generatorVersion, 2);

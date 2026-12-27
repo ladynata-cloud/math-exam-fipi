@@ -5,8 +5,10 @@
 #oge-book-step summary::-webkit-details-marker{display:none}
 #oge-book-step summary b{font-size:14px;color:#285b55;letter-spacing:.01em}
 #oge-book-step summary span{margin-right:auto}
-#oge-book-step summary span:after{content:" ＋";font-weight:700}
-#oge-book-step[open] summary span:after{content:" −"}
+#oge-book-step summary .bk-cta{display:block;color:white;background:var(--book-teal);padding:9px 13px;border-radius:10px;font-size:15px;font-weight:650;line-height:1.4}
+#oge-book-step[open] summary .bk-cta{background:#e2f2eb;color:#165543}
+#oge-book-step summary:focus-visible{outline:3px solid #8d5505;outline-offset:2px}
+@media(max-width:540px){#oge-book-step summary .bk-cta{margin-top:6px;width:100%;text-align:center}}
 #oge-book-step[open] summary{border-bottom:1px solid var(--book-line)}
 #oge-book-step .bk-grid{display:grid;gap:12px 24px;grid-template-columns:minmax(220px,2fr) minmax(0,3fr);padding:16px;align-items:center;background:#fff;max-width:1000px;margin:auto}
 #oge-book-step .bk-art{background:#f6f8f6;border-radius:12px}
@@ -99,3 +101,11 @@
   #oge-book-step + .bk-course .bk-return{width:100%;margin:4px auto 0}
   #oge-book-step + .bk-course .bk-return select{font-size:14px;padding:0}
 }
+
+#oge-book-step .bk-transfer{border-top:1px solid var(--book-line);background:white;padding:14px 16px}
+#oge-book-step .bk-transfer h3{font-size:19px;line-height:1.3;color:var(--book-teal);margin:0}
+#oge-book-step .bk-transfer p,#oge-book-step .bk-transfer li{margin:7px 0;line-height:1.5;color:var(--book-ink)}
+#oge-book-step .bk-transfer textarea{box-sizing:border-box;display:block;width:100%;max-width:100%;padding:10px;border:1px solid #7fada1;background:#fcfffd;color:var(--book-ink);border-radius:10px;font:16px/1.45 system-ui,sans-serif;resize:vertical}
+#oge-book-step .bk-transfer .bk-note{font-size:14px}
+#oge-book-step .bk-transfer ol{padding-left:1.45em}
+#oge-book-step .bk-transfer button{margin:5px 6px 5px 0}

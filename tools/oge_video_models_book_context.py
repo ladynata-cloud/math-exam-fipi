@@ -4,6 +4,8 @@ import json
 import pathlib
 import re
 
+from oge_litres_edits import LITRES, restore_litres_edits
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PINS = json.loads((ROOT / 'tools/fixtures/oge-video-models-native-bytes.json').read_text())
 UPDATES = json.loads((ROOT / 'tools/fixtures/oge-worked-steps-native-bytes.json').read_text())
@@ -80,6 +82,9 @@ def restore_display_fragments(file, raw, rule):
 
 
 def without_download_controls(file, raw):
+    # Only the historical comparison uses the inverse. The receipt and
+    # resource checks in both callers keep the actual bytes that were served.
+    raw = restore_independent_lesson(file, restore_litres_edits(file, raw))
     slug = DOWNLOAD_PAGES.get(file)
     if not slug or b'data-trainer-download' not in raw:
         return raw
@@ -119,7 +124,7 @@ def verified_context(record):
         if context['kind'] != 'oge-video-models-closed-v1' or context['closed'] is not True: return None
         if context['label'] != LABEL or context['summaryHtml'] != SUMMARY_HTML: return None
         raw = (ROOT / file).read_bytes()
-        teaching = without_download_controls(file, restore_independent_lesson(file, raw))
+        teaching = without_download_controls(file, raw)
         block = ('<!-- OGE video-model investigations: standalone practice -->\n'
                  '<link rel="stylesheet" href="oge-video-models.css">\n'
                  '<script defer src="oge-video-graphs.js"></script>\n'

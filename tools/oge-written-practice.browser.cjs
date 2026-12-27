@@ -201,7 +201,7 @@ async function run() {
         const optionalNavigation = new Map([
           ['https://mathexam.test/assets/assistant/navigator-data.js?v=20261105-site1',{path:'assets/assistant/navigator-data.js',type:'application/javascript'}],
           ['https://mathexam.test/assets/assistant/navigator-widget.js?v=20261105-site1',{path:'assets/assistant/navigator-widget.js',type:'application/javascript'}],
-          ['https://mathexam.test/assets/assistant/widget.css?v=20261105-site1',{path:'assets/assistant/widget.css',type:'text/css'}]
+          ['https://mathexam.test/assets/assistant/widget.css?v=20261227routes',{path:'assets/assistant/widget.css',type:'text/css'}]
         ]);
         await context.addInitScript(values => { for (const [k,v] of Object.entries(values)) localStorage.setItem(k,v); },baseline);
         await context.route('**/*', async route => {
