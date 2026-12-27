@@ -23,11 +23,14 @@ const args = process.argv.slice(2);
 const onlyArgs = args.filter(arg => arg.startsWith("--only="));
 const onlySlugs = new Set(onlyArgs.map(arg => arg.slice("--only=".length)));
 const downloadsOnly = args.includes("--downloads-only");
-if (args.some(arg => arg !== "--downloads-only" && !onlyArgs.includes(arg))) {
-  throw new Error("Usage: node scripts/build-trainer-downloads.mjs [--only=slug ...] [--downloads-only]");
+const checkInline = args.includes("--check-inline");
+if ((downloadsOnly && checkInline) || args.some(arg => !["--downloads-only", "--check-inline"].includes(arg) && !onlyArgs.includes(arg))) {
+  throw new Error("Usage: node scripts/build-trainer-downloads.mjs [--only=slug ...] [--downloads-only | --check-inline]");
 }
 for (const slug of onlySlugs) {
-  if (!manifest.trainers.some(entry => entry.slug === slug && entry.public)) throw new Error(`Unknown public trainer: ${slug}`);
+  const entry = manifest.trainers.find(item => item.slug === slug && item.public);
+  if (!entry) throw new Error(`Unknown public trainer: ${slug}`);
+  if (checkInline && !entry.inlineAssets?.length) throw new Error(`No inline assets: ${slug}`);
 }
 
 function repoPath(sitePath) {
@@ -400,6 +403,55 @@ Compress-Archive -Path $items.FullName -DestinationPath $dst -Force
   }
 }
 
+function renderHtml(entry) {
+  const source = offlineHtml(repoPath(entry.sourceHtml)).toString("utf8");
+  const html = entry.adaptation?.preserveSourceSpacing
+    ? stripInjectedAdaptation(source, entry)
+    : stripDownloadPanel(source);
+  // The sections course already builds and validates its own standalone edition.
+  const exported = entry.standaloneSource
+    ? fs.readFileSync(repoPath(entry.standaloneSource), "utf8")
+    : entry.adaptation
+      ? exportStandalone(root, html.trimEnd() + "\n", entry)
+      : inlineTrainerAssets(fixLocalAssetLinks(html), entry);
+
+  return entry.mode === "single" && !entry.standaloneSource
+    ? standaloneLinks(exported, entry.sourceHtml)
+    : exported;
+}
+
+// Use the actual exporter, including its escaping, embedded images and link rules.
+// Check the ZIP member itself, independent of compression, timestamps and platform.
+function checkInlineDownloads() {
+  let checked = 0, failed = 0;
+  for (const entry of manifest.trainers) {
+    if (!entry.public || !entry.inlineAssets?.length || (onlySlugs.size && !onlySlugs.has(entry.slug))) continue;
+    checked++;
+    try {
+      const expected = renderHtml(entry);
+      const actual = fs.readFileSync(repoPath(entry.downloadHtml));
+      if (!actual.equals(Buffer.from(expected))) {
+        const tags = expected.match(/<(script|style) data-inline-source="[^"]+"[^>]*>[\s\S]*?<\/\1>/g) || [];
+        const stale = tags.filter(tag => !actual.includes(tag)).map(tag => tag.split('"')[1]);
+        throw new Error(`HTML differs from build${stale.length ? ': ' + stale.join(', ') : ''}`);
+      }
+      const zip = spawnSync("python3", ["-c", `
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    name = sys.argv[2]
+    if archive.namelist().count(name) != 1 or archive.read(name) != sys.stdin.buffer.read():
+        sys.exit("ZIP must contain one byte-identical " + name)
+`, repoPath(entry.package), path.basename(entry.downloadHtml)], {input: actual, encoding: "utf8"});
+      if (zip.status !== 0) throw new Error(zip.stderr || zip.error || "ZIP check failed");
+    } catch (error) {
+      failed++;
+      console.error(`${entry.slug}: ${error.message}`);
+    }
+  }
+  console.log(`Inline downloads checked: ${checked}, failed: ${failed}`);
+  if (failed || !checked) process.exitCode = 1;
+}
+
 function prepareTrainer(entry) {
   if (!entry.public) return;
 
@@ -415,24 +467,23 @@ function prepareTrainer(entry) {
     warnings.push(`Не найден HTML: ${entry.sourceHtml}`);
     return;
   }
-  const source = offlineHtml(sourceFile).toString("utf8");
-  const html = entry.adaptation?.preserveSourceSpacing
-    ? stripInjectedAdaptation(source, entry)
-    : stripDownloadPanel(source);
-  // The sections course already builds and validates its own standalone edition.
-  const exported = entry.standaloneSource
-    ? fs.readFileSync(repoPath(entry.standaloneSource), "utf8")
-    : entry.adaptation
-      ? exportStandalone(root, html.trimEnd() + "\n", entry)
-      : inlineTrainerAssets(fixLocalAssetLinks(html), entry);
-
-  const cleanHtml = entry.mode === "single" && !entry.standaloneSource
-    ? standaloneLinks(exported, entry.sourceHtml)
-    : exported;
+  const cleanHtml = renderHtml(entry);
 
   const destDir = path.join(downloadsRoot, entry.slug);
   const pkgDir = path.join(tmpRoot, entry.slug);
-  removeDir(destDir);
+  // Separate classroom handouts share this directory but are not build products.
+  const keep = new Set(entry.independentDownloads || []);
+  if (keep.size && fs.lstatSync(destDir, {throwIfNoEntry: false})?.isDirectory()) {
+    for (const item of fs.readdirSync(destDir, {withFileTypes: true})) {
+      if (keep.has(item.name)) {
+        if (!item.isFile()) throw new Error(`Expected a regular classroom handout: ${item.name}`);
+      } else {
+        removeDir(path.join(destDir, item.name));
+      }
+    }
+  } else {
+    removeDir(destDir);
+  }
   removeDir(pkgDir);
   ensureDir(destDir);
   ensureDir(pkgDir);
@@ -599,26 +650,30 @@ function updateSitePages() {
   );
 }
 
-ensureDir(downloadsRoot);
-removeDir(tmpRoot);
-try {
-  for (const entry of manifest.trainers || []) {
-    if (onlySlugs.size && !onlySlugs.has(entry.slug)) continue;
-    prepareTrainer(entry);
+if (checkInline) {
+  checkInlineDownloads();
+} else {
+  ensureDir(downloadsRoot);
+  removeDir(tmpRoot);
+  try {
+    for (const entry of manifest.trainers || []) {
+      if (onlySlugs.size && !onlySlugs.has(entry.slug)) continue;
+      prepareTrainer(entry);
+    }
+
+    if (!downloadsOnly && manifest.trainers.some(entry => built.includes(entry.slug) && entry.ogeTask)) updateOgeDownloads();
+    if (!onlySlugs.size && !downloadsOnly) updateSitePages();
+
+    manifest.updated = new Date().toISOString().slice(0, 10);
+    fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+  } finally {
+    removeDir(tmpRoot);
   }
 
-  if (!downloadsOnly && manifest.trainers.some(entry => built.includes(entry.slug) && entry.ogeTask)) updateOgeDownloads();
-  if (!onlySlugs.size && !downloadsOnly) updateSitePages();
-
-  manifest.updated = new Date().toISOString().slice(0, 10);
-  fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
-} finally {
-  removeDir(tmpRoot);
-}
-
-console.log(`Создано/обновлено тренажёров: ${built.length}`);
-for (const slug of built) console.log(`- ${slug}`);
-if (warnings.length) {
-  console.log("\nПредупреждения:");
-  for (const warning of warnings) console.log(`- ${warning}`);
+  console.log(`Создано/обновлено тренажёров: ${built.length}`);
+  for (const slug of built) console.log(`- ${slug}`);
+  if (warnings.length) {
+    console.log("\nПредупреждения:");
+    for (const warning of warnings) console.log(`- ${warning}`);
+  }
 }
