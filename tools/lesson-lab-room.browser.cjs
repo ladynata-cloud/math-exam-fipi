@@ -2,6 +2,8 @@
 // Local, disposable teacher/student integration test. Use only with a local server.
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
+// Add --oge to the pyth test to enter task 32 in a fresh or prepared room.
+const oge=process.argv[2]==='pyth'&&process.argv.includes('--oge');
 const fixture=process.argv.includes('--fixture');
 const site='http://127.0.0.1:31011',server='http://127.0.0.1:31010';
 const trainer=fixture?'vilenkin5-35':'lesson-lab',adapter=fixture?'Vilenkin35Board':'LessonLabBoard';
@@ -40,6 +42,7 @@ async function test(browser,unit,carry){
  }
  const url=new URL(site+'/trainers/trainer-board.html');
  url.searchParams.set('trainer','/trainers/'+trainer+'.html?unit='+(!carry&&unit==='sections'?'pyth':unit));
+ if(oge)url.searchParams.set('trainer','/trainers/lesson-lab.html?unit=pyth&n=32');
  url.searchParams.set('server',server);
  try{
    const t=await open(url.toString());
@@ -51,7 +54,16 @@ async function test(browser,unit,carry){
        await t.locator('#openedTrainerTitle').filter({hasText:'сечени'}).waitFor();
      }
      assert.equal((await state(t)).unit,unit);
-     if(carry) await click(t,'#help');
+     if(oge){
+       assert.equal((await state(t)).task,31,'direct link n=32');
+       assert.equal(await f(t).locator('#ogeType').inputValue(),'0');
+       await f(t).locator('#answer').fill('5');
+       await click(t,'#check');
+       assert.equal((await state(t)).result,-1);
+       assert.match(await f(t).locator('#response').innerText(),/промежутки/);
+       await click(t,'#help');
+       assert.equal((await state(t)).hint,true);
+     }else if(carry) await click(t,'#help');
    }
    const before=await state(t);
    await t.locator('#openShare').click();
@@ -64,6 +76,13 @@ async function test(browser,unit,carry){
    const s=await open(invite,true);await isReady(s);
    const initial=await same(t,s);
    if(!fixture){assert.equal(initial.unit,unit);assert.equal(initial.hint,carry)}
+   if(oge){
+     assert.equal(initial.task,31,'room preserved selected n=32');
+     assert.equal(initial.draft,carry?'5':'','prepared draft or clean input');
+     assert.equal(initial.result,carry?-1:0,'wrong answer preserved only if requested');
+     assert.equal(await f(s).locator('#ogeType').inputValue(),'0');
+     if(carry)assert.match(await f(s).locator('#tip').innerText(),/вправо/);
+   }
    assert.equal(await s.locator('#trainerFrame').evaluate(el=>el.inert),true);
    if(fixture)await f(t).locator('#edit').press('End');
    else await click(t,'#help');
@@ -80,11 +99,34 @@ async function test(browser,unit,carry){
    await t.waitForFunction(()=>!document.querySelector('#trainerFrame').inert);
    await same(s,t);
    if(fixture)await f(t).locator('#edit').press('ArrowLeft');
-   else await f(t).locator('#task').selectOption('1');
+   else if(oge){
+     await f(t).getByRole('button',{name:'12 и 5',exact:true}).click();
+     assert.equal((await same(t,s)).result,1);
+   }else await f(t).locator('#task').selectOption('1');
    await same(t,s);
    await s.reload({waitUntil:'domcontentloaded'});
    await isReady(s);
    await same(t,s);
+   if(oge){
+     assert.equal((await state(s)).task,48);
+     assert.equal((await state(s)).k,1);
+     assert.equal((await state(s)).result,1);
+     assert.equal(await f(s).locator('#ogeType').inputValue(),'5');
+     assert.equal(await f(s).locator('button[aria-label="Вариант Б"]').getAttribute('aria-current'),'true');
+     await click(t,'#forward');
+     assert.equal((await same(t,s)).k,2);
+     for(let i=31;i<55;i++){
+       await f(t).locator('#task').selectOption(String(i));
+       assert.equal((await same(t,s)).task,i);
+       assert.equal(await f(s).locator('#ogeType').inputValue(),String((i-31)%12));
+       assert.equal(await f(t).locator('#intro').innerText(),await f(s).locator('#intro').innerText());
+       assert.equal(await f(t).locator('#art svg').innerHTML(),await f(s).locator('#art svg').innerHTML());
+       await click(t,'#help');
+       assert.equal((await same(t,s)).hint,true);
+       assert.equal(await f(t).locator('#tip').innerText(),await f(s).locator('#tip').innerText());
+     }
+     console.log('PASS OGE 32–55, 24 mirrored tasks, diagrams, hints, variants');
+   }
    if(unit==='college'){
      await click(t,'[data-exam="11"]');
      for(const p of [t,s]){
@@ -135,6 +177,28 @@ async function actions(unit,t,s){
     await f(s).locator('#answer').fill('22');
     assert.equal((await same(s,t)).draft,'22');
     await act('#check',{result:1});
+ }else if(oge){
+    await f(s).locator('#answer').fill('4');
+    assert.equal((await same(s,t)).draft,'4');
+    assert.equal(await f(t).locator('#answer').inputValue(),'4');
+    await act('#check',{task:31,result:1});
+    await act('#forward',{task:31,k:1});
+    await f(s).locator('#answer').fill('3');
+    assert.equal((await same(s,t)).draft,'3');
+    await act('#check',{task:31,result:1});
+    await f(s).locator('#ogeType').selectOption('5');
+    assert.equal((await same(s,t)).task,36);
+    assert.equal(await f(t).locator('#ogeType').inputValue(),'5');
+    assert.match(await f(t).locator('#intro').innerText(),/ромба/);
+    await act('button[aria-label="Вариант Б"]',{task:48,k:0});
+    assert.equal(await f(t).locator('button[aria-label="Вариант Б"]').getAttribute('aria-current'),'true');
+    assert.match(await f(t).locator('#intro').innerText(),/периметр ромба/);
+    await f(s).getByRole('button',{name:'AC = BD',exact:true}).click();
+    assert.equal((await same(s,t)).result,-1);
+    assert.match(await f(t).locator('#response').innerText(),/диагонал/);
+    await f(s).getByRole('button',{name:'AC ⟂ BD',exact:true}).click();
+    assert.equal((await same(s,t)).result,1);
+    await act('#forward',{task:48,k:1});
  }else if(unit==='pyth'){
     await act('[data-pick="8"]',{result:1});
     await act('#forward',{k:1});
@@ -196,7 +260,7 @@ async function actions(unit,t,s){
  try{
   const requested=process.argv[2];
   if(fixture)await test(browser,'fixture',false);
-  else if(requested)await test(browser,requested,!!process.argv[3]);
+  else if(requested)await test(browser,requested,process.argv.slice(3).some(arg=>arg!=='--oge'));
   else for(const [i,unit]of ['pyth','quad','sections','college','atansections','atansections'].entries())await test(browser,unit,i%2===1);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
