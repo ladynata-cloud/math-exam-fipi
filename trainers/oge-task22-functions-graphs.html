@@ -1586,7 +1586,7 @@ function renderMarathon(mod,host){
     }
     score.tries++;
     if(!r)corrected=true;
-    if(r){solvedThis=true;ansHost.querySelectorAll('input,select,button').forEach(b=>b.disabled=true);checkButton.disabled=true;if(!repeated&&!peeked&&!helpBuilt)score.solved++;feedback(fb,true,repeated?'Верно. Это условие уже разобрано. Попробуй новую задачу самостоятельно.':peeked?'Верно (ответ был показан).':helpBuilt?'Верно с помощью графика. Реши следующую задачу без подсказки.':corrected?'Верно после исправления.':'Верно!','');}else if(problem.kind==='piecewise'||problem.kind==='modulus'){
+    if(r){solvedThis=true;ansHost.querySelectorAll('input,select,button').forEach(b=>b.disabled=true);checkButton.disabled=true;if(!repeated&&!peeked&&!helpBuilt)score.solved++;feedback(fb,true,peeked?'Верно (ответ был показан).':helpBuilt?'Верно с помощью графика. Реши следующую задачу без подсказки.':repeated?'Верно. Это условие уже разобрано. Попробуй новую задачу самостоятельно.':corrected?'Верно после исправления.':'Верно!','');}else if(problem.kind==='piecewise'||problem.kind==='modulus'){
       const given=input.getAtoms();
       const m=criticalMs(problem.pieces).find(v=>memberPoint(given,v)!==memberPoint(problem.atoms,v));
       feedback(fb,false,'',m?`Пока не совпадает. Проверь m = ${m}. Сколько точек даёт каждая часть графика? Сравни сумму с условием.`:'Пока не совпадает. Проверь по одной высоте между соседними особыми значениями и по обе стороны от крайних.');
