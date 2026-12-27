@@ -80,6 +80,59 @@ async function checkPractice(page, number, answer, route) {
   await section.locator('summary').click();
   assert((await solution.innerText()).includes(answer));
 }
+async function checkProofSketch(context, url) {
+  let page = await context.newPage();
+  try {
+    await page.goto(url);
+    await page.locator('[data-stage="1"]').click();
+    const investigation = page.locator('#geo-board');
+    const originalPoints = await investigation.locator('.point-select option').count();
+    await page.locator('[data-stage="5"]').click();
+    const text = 'Радиус перпендикулярен касательной в точке касания.';
+    await page.locator('#written').fill(text);
+    await page.locator('[data-stage="2"]').click();
+    const sketch = () => page.locator('#proof-board');
+    const openSketch = () => page.getByText('Свободное поле для чертежа к доказательству', {exact: true}).click();
+    await openSketch();
+    const initialPoints = await sketch().locator('.point-select option').count();
+    const initialSegments = await sketch().locator('.object-select option').count();
+
+    async function addPoint() {
+      await sketch().getByText('Все инструменты и точный выбор', {exact: true}).click();
+      await sketch().locator('[data-tool="point"]').click();
+      await sketch().locator('.point-x').fill('320');
+      await sketch().locator('.point-y').fill('85');
+      await sketch().locator('[data-act="move"]').click();
+    }
+    await addPoint();
+    const added = await sketch().locator('.point-select option').last().getAttribute('value');
+    await sketch().locator('[data-tool="segment"]').click();
+    for (const point of ['A', added]) {
+      await sketch().locator('.point-select').selectOption(point);
+      await sketch().locator('[data-act="select"]').click();
+    }
+    assert.equal(await sketch().locator('.object-select option').count(), initialSegments + 1);
+    await page.locator('[data-stage="1"]').click();
+    assert.equal(await investigation.locator('.point-select option').count(), originalPoints);
+    await page.locator('[data-stage="2"]').click();
+    assert.equal(await sketch().locator('.object-select option').count(), initialSegments + 1);
+
+    await page.close();
+    page = await context.newPage();
+    await page.goto(url);
+    assert.equal(await sketch().locator('.point-select option').count(), initialPoints + 1);
+    assert.equal(await sketch().locator('.object-select option').count(), initialSegments + 1);
+    await openSketch();
+    await sketch().locator('[data-act="reset"]').click();
+    await page.reload();
+    assert.equal(await sketch().locator('.object-select option').count(), initialSegments);
+    assert.equal(await sketch().locator('.point-select option').count(), initialPoints);
+    await page.locator('[data-stage="5"]').click();
+    assert.equal(await page.locator('#written').inputValue(), text);
+  } finally {
+    await page.close();
+  }
+}
 async function run() {
   const browser = await chromium.launch({executablePath: process.env.GEOMETRY_CHROMIUM || undefined, args: ['--no-sandbox']});
   try {
@@ -108,6 +161,7 @@ async function run() {
       await checkPractice(page, 25, '24 см', 'task:n23-q-tangent');
       await page.getByRole('button', {name: 'Вернуться к работе'}).click();
       assert(await page.locator('#written').isVisible());
+      await checkProofSketch(context, origin + tangent);
       await context.close();
     }
     if (process.env.GEOMETRY_OFFLINE_FOLDER) {
@@ -125,6 +179,9 @@ async function run() {
         assert((await solution.innerText()).includes(expected));
         assert.equal(new URL(await section.getByRole('link').getAttribute('href')).origin, origin);
       }
+      await checkProofSketch(context, pathToFileURL(path.join(
+        process.env.GEOMETRY_OFFLINE_FOLDER, tangent.slice('/geometry-course/'.length)
+      )).href);
       await context.close();
       console.log('OGE_BOOK_GEOMETRY_OFFLINE_OK');
     }
