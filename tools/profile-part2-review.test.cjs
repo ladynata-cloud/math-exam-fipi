@@ -270,12 +270,25 @@ test('Chromium: course and 2027 probe journal, correction and preserved storage 
           const stepTask = projection.tasks[2];
           const stepPath = 'part-two/#task/' + stepTask.id + '/guided';
           await learner.goto(base + stepPath);
+          for (const [index, name] of ['В точке A', 'AK', 'Применить теорему о трёх перпендикулярах'].entries()) {
+            const proof = learner.locator('[data-construction="' + index + '"]');
+            await proof.waitFor();
+            assert.equal(await learner.locator('#step-answer').count(), 0);
+            assert(await learner.locator('#final-form').isHidden());
+            await proof.getByRole('button', { name, exact: true }).click();
+          }
+          await learner.locator('#step-answer').waitFor();
+          const prepared = await learner.evaluate(key => JSON.parse(localStorage.getItem(key)), state.PREFIX + stepTask.id);
+          assert.equal(prepared.constructionStep, 3);
+          assert.equal(prepared.attemptCount, 0);
           await learner.locator('#step-answer').fill('99');
           await learner.locator('#step-form button[type=submit]').click();
           await remaining.getByText('Шаг 1', { exact: false }).waitFor();
           const stepLink = remaining.getByRole('link', { name: /Вернуться к условию 3/ });
           assert.equal(await stepLink.getAttribute('href'), stepPath);
           await stepLink.click();
+          await journal.locator('#step-answer').waitFor();
+          assert.equal(await journal.locator('[data-proof-outline] li').count(), 3);
           assert.equal(await journal.locator('#step-answer').inputValue(), '99');
           await journal.locator('#step-answer').fill(String(stepTask.steps[0].answers[0]));
           await journal.locator('#step-form button[type=submit]').click();

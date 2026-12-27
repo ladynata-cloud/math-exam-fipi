@@ -387,6 +387,26 @@ function restoreCalculusWording(lessons) {
 // fields and all extra conditions. Restore the earlier vectors before undoing literal copy changes.
 function beforeCourseGuidance() {
   const banks = plain([start, partTwo, require('../ege-profil/part-two/content-finance.js')]);
+  // The new geometry explanations precede the historical inverse for plane geometry.
+  // Check the whole bank and permit only the 46 text edits, never answer keys or task IDs.
+  assert.equal(digest(banks[1]), '21bf0ee0f477b1d9d4567fa09f5fa543cb2238cab6cbcff35267802adc284a75');
+  const stereoCopy = require('./fixtures/profile14-before-proof-20261227.json');
+  assert.equal(stereoCopy.length, 46);
+  const fields = new Set();
+  for (const [[id, ...keys], oldText] of stereoCopy) {
+    const lesson = banks[1].find(row => row.id === id);
+    assert.equal(lesson.exam, 15);
+    const field = keys.join('.');
+    assert.match(field, /^(?:theory[.][0-9]+|tasks[.][0-9]+[.](?:prompt|solution[.][0-9]+|steps[.][0-9]+[.]prompt|finalHints[.][0-9]+))$/);
+    const row = keys.slice(0, -1).reduce((obj, key) => obj[key], lesson);
+    const key = keys.at(-1);
+    assert.equal(typeof row[key], 'string');
+    assert.equal(typeof oldText, 'string');
+    assert.notEqual(row[key], oldText);
+    row[key] = oldText;
+    fields.add(id + '/' + field);
+  }
+  assert.equal(fields.size, 46);
   // Check every field of the new edition before restoring the old wording and drawings.
   assert.equal(digest(banks[1]), '47fa4c49b516a4309e286fd01618fecfe0830d42b93bc4e9dbe02bd32117c500');
   restorePlaneEdition(banks[1]);

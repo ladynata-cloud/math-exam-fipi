@@ -43,6 +43,7 @@ function create({items,data,read,nav,link,notation,rich,route,used}){
   if(!r)return null;
   if(!r.done)return {href:route(x,mode),title:x.title,label:'Продолжить занятие'};
   if(mode==='learn'&&!x.final&&!data(x.id).modes?.transfer?.done)return {href:x.id+'/transfer',title:x.title,label:'Решить самостоятельно'};
+  if(!group(x.id))return {href:'practice',title:x.title,label:'Другие задачи практикума'};
   const g=group(x.id),keys=[...g.lessons,...g.exam];
   const next=keys.slice(keys.indexOf(x.id)+1).find(k=>!entry(k).complete);
   if(next)return {href:entry(next).href,title:title(next),label:'Дальше по теме'};
@@ -109,7 +110,9 @@ function create({items,data,read,nav,link,notation,rich,route,used}){
     };
     const caption=document.createElement('p');
     caption.className='mini';
-    caption.textContent='Общие шаги ниже — «'+x.methods[0].title+'». '+(index?'В конце сравни их со своим способом.':'В конце сравни разные способы.');
+    caption.innerHTML=index&&root.MEPaths14?.[x.id]?.[index]
+      ?nav(x.id+'/path'+index,'Пройти этим способом →','btn primary')
+      :'Дальше по шагам · '+notation(x.methods[0].title);
     host.append(caption);
    },
    choose(i,o){
@@ -120,6 +123,7 @@ function create({items,data,read,nav,link,notation,rich,route,used}){
    }});
  }
  function solutions(x,r){
+  if(x.pathIndex!=null)return null;
   const option=root.MESpaceChoices?.[x.id]?.options[r.choice];
   const preferred=option?.method;
   if(preferred==null)return null;
