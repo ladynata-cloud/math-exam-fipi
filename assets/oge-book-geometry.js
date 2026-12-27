@@ -132,7 +132,11 @@
   const topic=topics[number];
   if (!topic) return;
   const actions={16:'Найти вписанный угол',24:'Доказать, что AB = CB',25:'Две окружности · найти AB'};
-  panel.innerHTML=`<summary><b></b><span>${actions[number]}</span></summary><div class="bk-grid"></div>`;
+  panel.innerHTML=`<summary><b></b><span>${actions[number]}</span><strong class="bk-cta">Решить задачу из книги</strong></summary><div class="bk-grid"></div>`;
+  const action=panel.querySelector('.bk-cta');
+  panel.addEventListener('toggle',()=>{
+    action.textContent=panel.open?'Свернуть задачу':'Решить задачу из книги';
+  });
   const body=panel.querySelector('.bk-grid');
   const find=selector=>panel.querySelector(selector);
   const steps=topic.steps;

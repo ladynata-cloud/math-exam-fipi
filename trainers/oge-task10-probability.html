@@ -299,7 +299,7 @@ function fIsTerm(f){return fToDec(f)!==null;}
 // строка вида "0,25" | "0.25" | "3/8" | "5" -> дробь или null
 function parseAns(s){
   if(s==null) return null;
-  s=String(s).trim().replace(/\u2212/g,'-').replace(/\s+/g,'');
+  s=String(s).trim().replace(/\u2212/g,'-').replace(/\s*\/\s*/g,'/');
   if(!s) return null;
   let m=s.match(/^(-?\d+)\/(\d+)$/);
   if(m){ if(BigInt(m[2])===0n) return null; return F(m[1],m[2]); }
