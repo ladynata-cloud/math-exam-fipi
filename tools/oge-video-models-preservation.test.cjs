@@ -140,12 +140,13 @@ test('task17 square and rectangle signs are the only approved change to the nati
   }
 });
 
-test('Litres revisions restore the 40 preceding Git blobs and reject partial or extra changes', () => {
+test('Litres revisions restore the 41 preceding Git blobs and reject partial or extra changes', () => {
   const edits = require('./fixtures/oge-litres-native-edits.json');
   const {createHash} = require('node:crypto');
   // Git blobs at f6c03dcdffb04e9ddb7baaf49997b67b8bf07332. The workflow may
   // have shallow history, so the earlier object IDs are pinned separately.
   const blobs = {
+    "trainers/oge13-inequalities-series.html": "8f0cc8182ba6b36e6d3a266f528f26bf366a9fb2",
     "trainers/oge-1-5-trainers/percent-table-trainer.html": "c1c708092ca4cc3c02ed1a29c8e79320784f0028",
     "trainers/oge-1-5-trainers/practical-variant-buildings.js": "68af209e0b3f5d97e1f8c1288e15f1b03b7e4a36",
     "trainers/oge-1-5-trainers/practical-variant-everyday.js": "dcfd83f8d3685db55cf37fca139db476f7aad095",

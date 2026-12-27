@@ -98,6 +98,27 @@ async function check(browser,width){
       await panel2.getByRole('button',{name:'Сравнить с образцом'}).click();
       assert.match(await panel2.locator('ol').innerText(),number===24?/BE = CD/:/156/);
       assert.equal(await draft.inputValue(),note);
+      await page.reload();
+      await panel.waitFor();
+      await panel.locator('summary').press('Enter');
+      assert(await panel2.isVisible(), 'Recorded draft must open without replaying the worked example');
+      assert.equal(await draft.inputValue(),note);
+      assert(await panel2.locator('ol').isHidden());
+      await draft.fill('');
+      await page.reload();
+      await panel.waitFor();
+      await panel.locator('summary').press('Enter');
+      assert(await panel2.isHidden());
+      assert.equal(await draft.inputValue(),'');
+      // Replay to check that clearing the text leaves the regular lesson path intact.
+      for (const [step,value] of answers.entries()){
+        if(typeof value==='number')await panel.locator('form button').nth(value).click();
+        else{
+          await panel.locator('input').fill(value);
+          await panel.locator('input').press('Enter');
+        }
+        if(step<answers.length-1)await panel.locator('.bk-row .bk-go').press('Enter');
+      }
       await noOverflow();
     }
     const links=panel.locator('a');

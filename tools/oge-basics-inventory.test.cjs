@@ -92,7 +92,7 @@ test('Litres source receipts cover every changed page and reject extra edits to 
     assert.equal(restoreLitresEdits(file, source + '!'), source + '!');
   }
   const pages = Object.keys(bookEdits).filter(file => file.endsWith('.html'));
-  assert.equal(pages.length, 37);
+  assert.equal(pages.length, 38);
   for (const file of pages) {
     const source = fs.readFileSync(path.join(root, file), 'utf8');
     priorPage(file, source);

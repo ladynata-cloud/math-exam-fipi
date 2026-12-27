@@ -694,7 +694,7 @@ class GeneratorTests(unittest.TestCase):
         scripts = {'trainers/oge-1-5-trainers/practical-variant.js',
                    'trainers/oge-1-5-trainers/practical-variant-buildings.js',
                    'trainers/oge-1-5-trainers/practical-variant-everyday.js'}
-        self.assertEqual(len(pages), 40)
+        self.assertEqual(len(pages), 41)
         self.assertEqual({path for path in pages if not path.endswith('.html')}, scripts)
         task9 = "trainers/oge-task9-equations.html"
         self.assertEqual(pages[task9]["beforeSha256"], builder.NUMBER_INPUT[task9]["after"])

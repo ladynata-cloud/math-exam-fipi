@@ -163,7 +163,7 @@
   };
   // A complete worked example leads to a new problem without multiple choice.
   // The pupil compares arguments. Never award a mark for opening the model.
-  let transfer;
+  let transfer, draft;
   if (number==='24' || number==='25') {
     const prove=number==='24';
     const question=prove
@@ -188,13 +188,28 @@
     transfer.tabIndex=-1;
     transfer.hidden=true;
     transfer.innerHTML=`<h3>Теперь самостоятельно</h3><p>${question}</p>
-      <label>Запиши ход решения<textarea rows="4" autocomplete="off" spellcheck="false"></textarea></label>
-      <p class="bk-note">Самопроверка без баллов. Черновик останется здесь до обновления страницы.</p>
+      <label>Запиши ход решения<textarea rows="4" autocomplete="off" spellcheck="false" maxlength="12000"></textarea></label>
+      <p class="bk-note">Самопроверка без баллов. Черновик хранится в этом браузере. Чтобы удалить его, очисти поле.</p>
       <button type="button" aria-expanded="false">С чего начать?</button>
       <p hidden>${hint}</p>
       <button type="button" aria-expanded="false">Сравнить с образцом</button>
       <div hidden><ol>${model.map(line=>'<li>'+line+'</li>').join('')}</ol>
       <b>${prove?'В твоём доказательстве указаны обе пары сторон, угол между ними и причина равенства BE и CD?':'В твоём решении есть обоснование для каждой длины и формула площади?'}</b></div>`;
+    draft=transfer.querySelector('textarea');
+    const draftKey='mathexam.ogeBook.written.v1.'+number;
+    const draftNote=transfer.querySelector('.bk-note');
+    const unavailable='Самопроверка без баллов. Браузер не сохранил черновик. Скопируй текст перед закрытием страницы.';
+    const savedNote=draftNote.textContent;
+    try{
+      draft.value=(localStorage.getItem(draftKey)||'').slice(0,draft.maxLength);
+    }catch(e){draftNote.textContent=unavailable;}
+    draft.addEventListener('input',()=>{
+      try{
+        if(draft.value.trim())localStorage.setItem(draftKey,draft.value);
+        else localStorage.removeItem(draftKey);
+        draftNote.textContent=savedNote;
+      }catch(e){draftNote.textContent=unavailable;}
+    });
     for(const button of transfer.querySelectorAll('button')){
       const target=button.nextElementSibling, label=button.textContent;
       button.onclick=()=>{
@@ -207,7 +222,7 @@
   }
   function render(focus) {
     if(transfer){
-      transfer.hidden=true;
+      transfer.hidden=!draft.value.trim();
       for(const b of transfer.querySelectorAll('button[aria-expanded="true"]'))b.click();
     }
     const s=steps[i];
