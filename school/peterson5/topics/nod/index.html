@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#166753">
+<title>Как найти НОД двух чисел, 5 класс — примеры и задачи | MathExam</title>
+<meta name="description" content="Как найти НОД чисел 18 и 24 по списку делителей и разложению на простые множители. Задачи на одинаковые наборы, взаимно простые числа и раскрой лент.">
+<link rel="canonical" href="https://mathexam.space/school/peterson5/topics/nod/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="MathExam">
+<meta property="og:title" content="Как найти НОД двух чисел, 5 класс — примеры и задачи | MathExam">
+<meta property="og:description" content="Как найти НОД чисел 18 и 24 по списку делителей и разложению на простые множители. Задачи на одинаковые наборы, взаимно простые числа и раскрой лент.">
+<meta property="og:url" content="https://mathexam.space/school/peterson5/topics/nod/">
+<link rel="stylesheet" href="../lesson.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://mathexam.space/school/peterson5/topics/nod/#material","url":"https://mathexam.space/school/peterson5/topics/nod/","name":"Наибольший общий делитель двух чисел","description":"Как найти НОД чисел 18 и 24 по списку делителей и разложению на простые множители. Задачи на одинаковые наборы, взаимно простые числа и раскрой лент.","inLanguage":"ru","isAccessibleForFree":true,"educationalLevel":"5 класс","learningResourceType":"Разбор и практические задания","teaches":"Наибольший общий делитель","isPartOf":{"@type":"Course","name":"Дорофеев и Петерсон. Математика, 5 класс","url":"https://mathexam.space/school/peterson5/"},"publisher":{"@type":"Organization","name":"MathExam","url":"https://mathexam.space/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MathExam","item":"https://mathexam.space/"},{"@type":"ListItem","position":2,"name":"Петерсон, 5 класс","item":"https://mathexam.space/school/peterson5/"},{"@type":"ListItem","position":3,"name":"Наибольший общий делитель","item":"https://mathexam.space/school/peterson5/topics/nod/"}]}]}</script>
+<script defer src="../practice.js"></script>
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<div class="wrap">
+<header><nav class="crumbs" aria-label="Путь к теме">
+<a class="brand" href="/"><b aria-hidden="true">м</b>MathExam</a>
+<span aria-hidden="true">/</span><a href="/school/peterson5/">Петерсон · 5 класс</a>
+<span aria-hidden="true">/</span><span aria-current="page">Тема 19</span>
+</nav></header>
+<main id="main">
+<div class="hero">
+<div class="intro">
+<p class="eyebrow">Делимость натуральных чисел · 5 класс</p>
+<h1>Наибольший общий делитель двух чисел</h1>
+<p class="lead">НОД — самое большое натуральное число, на которое оба данных числа делятся без остатка. Он подскажет, сколько одинаковых наборов можно собрать, если нужно использовать все предметы.</p>
+<div class="actions"><a class="primary" href="#practice">Решить три задания</a><a class="link" href="/school/peterson5/#topic/p19/discover">К уроку 19 →</a></div>
+</div>
+<figure class="visual">
+<p class="eyebrow">18 карандашей и 24 ручки</p>
+<p class="value">НОД(18, 24) = 6</p>
+<div class="row"><p class="label">Карандаши в шести наборах</p><div class="blocks"><span class="chip g">3</span><span class="chip g">3</span><span class="chip g">3</span><span class="chip g">3</span><span class="chip g">3</span><span class="chip g">3</span></div></div>
+<div class="row"><p class="label">Ручки в тех же наборах</p><div class="blocks"><span class="chip o">4</span><span class="chip o">4</span><span class="chip o">4</span><span class="chip o">4</span><span class="chip o">4</span><span class="chip o">4</span></div></div>
+<figcaption>Каждый столбец — один набор. В нём 3 карандаша и 4 ручки. Всего наборов 6.</figcaption>
+</figure>
+</div>
+<section aria-labelledby="example">
+<div class="section-head"><h2 id="example">Почему нельзя собрать больше шести наборов</h2></div>
+<div class="methods">
+<div class="card">
+<h3>Сравним делители</h3>
+<p>Выпиши все делители числа 18. Каждую пару найди умножением, например 2 · 9 = 18.</p>
+<p class="math">18 → 1, 2, 3, 6, 9, 18</p>
+<p class="math">24 → 1, 2, 3, 4, 6, 8, 12, 24</p>
+<p>В обеих строках есть 1, 2, 3 и 6. Самое большое из них — 6. Нельзя составить больше шести одинаковых наборов без остатка.</p>
+</div>
+<div class="card">
+<h3>Найдём общие множители</h3>
+<p>Разложи оба числа на простые множители. Сопоставь каждой двойке и тройке в первой строке такую же во второй.</p>
+<p class="math">18 = 2 · 3 · 3</p>
+<p class="math">24 = 2 · 2 · 2 · 3</p>
+<p>Общими оказались одна двойка и одна тройка. Вторая тройка из 18 не нашла пары в 24. Каждую пару учитываем один раз.</p>
+<p class="math">НОД(18, 24) = 2 · 3 = 6</p>
+</div>
+</div>
+<p class="remember"><strong>Чем НОД отличается от НОК?</strong> НОД делит оба числа, поэтому не превышает меньшего. НОК сам делится на оба числа и не может быть меньше большего.</p>
+</section>
+<section class="quiz" id="practice" aria-labelledby="practice-title">
+<div class="section-head"><h2 id="practice-title">Попробуй сам</h2><span class="progress" role="status"></span></div>
+<noscript><p class="note">Реши вопросы по порядку и открой разбор для самопроверки. Для ввода ответов нужен JavaScript.</p></noscript>
+<article class="card" aria-labelledby="task1">
+<h3 id="task1">1. Наборы для выставки</h3>
+<p class="task">Из 30 красных и 45 синих флажков собери как можно больше одинаковых наборов без остатка.</p>
+<div class="step" data-answer="15" data-why="30 = 2 · 3 · 5, а 45 = 3 · 3 · 5. Общие множители 3 и 5 дают 15." data-wrong="{&quot;5&quot;:&quot;5 делит оба числа, но 30 и 45 делятся ещё и на 3. Проверь произведение 5 и 3.&quot;,&quot;90&quot;:&quot;Это общее кратное. Число наборов должно делить каждый запас флажков.&quot;}" data-factor="gcd 30 45" data-retry="Разложи 30 и 45 на простые множители. Отметь пары одинаковых множителей и перемножь по одному из каждой пары.">
+<p class="question" id="q1-1"><strong>Шаг 1.</strong> Сколько наборов получится? Найди НОД(30, 45).</p>
+<details class="hint"><summary>Подсказка к шагу 1</summary><p>Разложи 30 и 45 на простые множители. Отметь пары одинаковых множителей и перемножь по одному из каждой пары.</p></details>
+</div>
+<div class="step" data-answer="2" data-why="В каждом из 15 наборов по 2 красных флажка." data-wrong="{&quot;3&quot;:&quot;30 красных флажков при такой раскладке хватило бы только на 10 наборов.&quot;,&quot;15&quot;:&quot;Столько наборов. Теперь раздели на это число запас красных.&quot;}" data-retry="Раздели все 30 красных флажков поровну между найденными наборами.">
+<p class="question" id="q1-2"><strong>Шаг 2.</strong> Сколько красных флажков положишь в один набор?</p>
+<details class="hint"><summary>Подсказка к шагу 2</summary><p>Раздели все 30 красных флажков поровну между найденными наборами.</p></details>
+</div>
+<div class="step" data-answer="3" data-why="Проверка умножением даёт 15 · 3 = 45." data-wrong="{&quot;2&quot;:&quot;По два у нас красных флажка. Синих больше.&quot;}" data-retry="Раздели 45 синих флажков на то же число наборов.">
+<p class="question" id="q1-3"><strong>Шаг 3.</strong> Сколько синих флажков будет в каждом наборе?</p>
+<details class="hint"><summary>Подсказка к шагу 3</summary><p>Раздели 45 синих флажков на то же число наборов.</p></details>
+</div>
+<details class="solution"><summary>Открыть решение и ответ</summary><p>НОД(30, 45) = 3 · 5 = 15. В наборе 30 : 15 = 2 красных и 45 : 15 = 3 синих флажка.</p></details>
+</article>
+<article class="card" aria-labelledby="task2">
+<h3 id="task2">2. Взаимно простые числа</h3>
+<p class="task">Найди общий делитель чисел 8 и 15. Оба числа составные.</p>
+<div class="step" data-answer="2" data-why="В разложении 8 = 2 · 2 · 2 встречаются только двойки." data-wrong="{&quot;4&quot;:&quot;4 можно разложить ещё на два множителя, больших единицы.&quot;}" data-retry="Начни с произведения 2 · 4. Разложи и четвёрку на простые множители.">
+<p class="question" id="q2-1"><strong>Шаг 1.</strong> Какой единственный простой множитель встречается в разложении восьмёрки?</p>
+<details class="hint"><summary>Подсказка к шагу 1</summary><p>Начни с произведения 2 · 4. Разложи и четвёрку на простые множители.</p></details>
+</div>
+<div class="step" data-answer="1" data-why="Такие числа называют взаимно простыми." data-wrong="{&quot;0&quot;:&quot;Нулём делить нельзя. У любых двух натуральных чисел есть хотя бы один общий делитель.&quot;}" data-factor="gcd 8 15" data-retry="У двойки нет пары в разложении 15. Вспомни, какое число делит любое натуральное число.">
+<p class="question" id="q2-2"><strong>Шаг 2.</strong> Чему равен НОД(8, 15), если 15 = 3 · 5?</p>
+<details class="hint"><summary>Подсказка к шагу 2</summary><p>У двойки нет пары в разложении 15. Вспомни, какое число делит любое натуральное число.</p></details>
+</div>
+<details class="solution"><summary>Открыть решение и ответ</summary><p>Общих простых множителей у 8 и 15 нет. Оба делятся на 1. Значит, НОД(8, 15) = 1. Взаимно простые числа могут быть составными.</p></details>
+</article>
+<article class="card" aria-labelledby="task3">
+<h3 id="task3">3. Самостоятельно</h3>
+<p class="task">Есть две ленты длиной 42 и 56 см. Разрежь их без остатка на одинаковые куски наибольшей возможной длины.</p>
+<div class="step" data-answer="14" data-why="Из первой ленты получится 3 куска, из второй 4." data-wrong="{&quot;7&quot;:&quot;Отрезки по 7 см можно попарно объединить на каждой ленте.&quot;,&quot;98&quot;:&quot;Это общая длина. Каждый кусок должен помещаться даже на короткой ленте.&quot;}" data-factor="gcd 42 56" data-retry="Длина одного куска должна делить и 42, и 56. Начни с поиска общих простых множителей.">
+<p class="question" id="q3-1">Сколько сантиметров в каждом куске?</p>
+<details class="hint"><summary>Подсказка</summary><p>Длина одного куска должна делить и 42, и 56. Начни с поиска общих простых множителей.</p></details>
+</div>
+<details class="solution"><summary>Открыть решение и ответ</summary><p>42 = 2 · 3 · 7. Число 56 = 2 · 2 · 2 · 7. Общие множители дают 2 · 7 = 14 см. Проверка даёт 42 = 3 · 14 и 56 = 4 · 14.</p></details>
+</article>
+<p class="note" style="margin-top:1rem">Эта короткая тренировка не меняет результаты курса. При обновлении страницы ответы сбросятся.</p>
+</section>
+<section class="continue" aria-labelledby="next">
+<p class="eyebrow">Петерсон · 5 класс · тема 19</p>
+<h2 id="next">Продолжить в курсе</h2>
+<p>Открой урок «Наибольший общий делитель». Там можно перейти к тренировкам и самостоятельной проверке.</p>
+<div class="actions"><a class="primary" href="/school/peterson5/#topic/p19/discover">Открыть урок 19 →</a><a class="link" href="/school/peterson5/">Все 43 темы</a></div>
+<div class="related">
+<div><a href="/school/peterson5/topics/delimost-na-3-i-9/">Признаки делимости на 3 и 9 →</a><p>Как быстро увидеть множитель 3.</p></div>
+<div><a href="/school/peterson5/topics/nok/">Наименьшее общее кратное →</a><p>Как отличить равные наборы от повторяющихся событий.</p></div>
+</div>
+</section>
+</main>
+<footer class="foot">
+<p>Примеры MathExam к учебнику Г. В. Дорофеева и Л. Г. Петерсон «Математика. 5 класс». Часть 1, с. 133. БИНОМ, 2019.</p>
+<nav class="back" aria-label="Другие разделы"><a href="/school/peterson5/">Курс Петерсона</a><a href="/courses/">Курсы по учебникам</a><a href="/">Главная MathExam</a></nav>
+</footer>
+</div>
+</body>
+</html>
