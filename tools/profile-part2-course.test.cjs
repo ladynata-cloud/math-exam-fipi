@@ -147,6 +147,11 @@ test('legacy second-part routes retain their topics and show current labels with
   if(legacy===15){
    assert.deepEqual([...actual].sort(),[...expected].sort(),'all original lessons exactly once');
    assert.deepEqual(actual,['p2-15-projection','p2-15-line-plane','p2-15-dihedral','p2-15-section-volume','p2-15-distance','p2-15-coordinate-angle']);
+  }else if(legacy===20){
+   // The immutable bank retains its original order. Both entry points must
+   // use the same six topics, starting at the experiment on two boards.
+   assert.deepEqual([...actual].sort(),[...expected].sort(),'all original number lessons exactly once');
+   assert.deepEqual(actual,['numbers-invariant','numbers-counterexample','numbers-remainders','numbers-digits','numbers-diophantine','numbers-extremum']);
   }else assert.deepEqual(actual,expected);
   const canonical=official?'fipi/2027/'+official:'topic/optimization';
   w.history.replaceState({},'','#'+canonical);await w.ProfilePartTwoApp.render();

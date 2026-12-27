@@ -332,9 +332,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/exam/variant.html": {
-      "beforeSha256": "731a06d0dca481c3c3c5795c902f37024f0f852d69feba1451eec07793e10fcf",
-      "afterSha256": "5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d",
-      "placement": "before-head-close"
+      "beforeSha256": "c89e7bdcb7d79f10f03ffa2f86112cfce53882c32f48601bd7778791df3d110f",
+      "afterSha256": "4e97ede1c18d91de60fd48b4f92841305a3755616bcab28d9cbf8347674fabf4",
+      "placement": "before-head-close",
+      "sourceSha": "46b58c5af1aa13f79b7ff4b30bc162959025052f"
     },
     "ege-profil/homework/index.html": {
       "beforeSha256": "df98d033e8490664179e7676544f6910f7530e33d1ff23e7a2920c0a441bdb2f",
@@ -353,10 +354,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "fc87488196a6e5950162e56873aec65cc163a43ee5477d118c7e5726b02a9725",
-      "afterSha256": "9af25e2e26004855908eb4cf1efe32482405f703ff9d75572aa6d85b46259563",
+      "beforeSha256": "4139fd2746e112a3b47222aa3c101905f35b12c8bf0283dc4f730f33a8f4ef46",
+      "afterSha256": "6659880dcd36fabeec73e440a5ae818b04bad1e97cfd2ac4f26a5a82aaa55b9a",
       "placement": "before-head-close",
-      "sourceSha": "088a29b9aaabf6b0830b7d9616780b5920824078"
+      "sourceSha": "46b58c5af1aa13f79b7ff4b30bc162959025052f"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -413,10 +414,10 @@
       "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
     "ege-profil/trainers/numbers-t19.html": {
-      "beforeSha256": "c34c8415ce2ba5ca3815dcc10726da6bba04d89494c248f7452b75bbb5ae9b46",
-      "afterSha256": "112e2cff1eecfec8605cd445bf09ea07a68989eec6c78de707ee68f2c1da177e",
+      "beforeSha256": "3ff3e3434bbd16f69d24fba9ac84781813e214c4c5435a7bb5a0fa955f51a7c5",
+      "afterSha256": "c8e71c1fca1a9852b27f6644c83c7c32f0b5affd65b1d18966b5b04f2fb57a9c",
       "placement": "before-head-close",
-      "sourceSha": "544d99c22b1351794b029fef0e19a5dd5abdd0f2"
+      "sourceSha": "46b58c5af1aa13f79b7ff4b30bc162959025052f"
     },
     "ege-profil/trainers/parameters-18/fractional.html": {
       "beforeSha256": "624c7c73b128186825554a34ccc487ccb85409476a1100be3f53c230740bacb5",
@@ -9754,6 +9755,53 @@
       },
       "reason": "Preserve the OGE 6 bank and distinguish guided practice from independent answers.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "088a29b9aaabf6b0830b7d9616780b5920824078",
+      "sourceBaseSha": "46b58c5af1aa13f79b7ff4b30bc162959025052f",
+      "task": "docs/tasks/PROFILE19_GUIDED_20261227.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "fc87488196a6e5950162e56873aec65cc163a43ee5477d118c7e5726b02a9725",
+        "afterSha256": "9af25e2e26004855908eb4cf1efe32482405f703ff9d75572aa6d85b46259563",
+        "placement": "before-head-close",
+        "sourceSha": "088a29b9aaabf6b0830b7d9616780b5920824078"
+      },
+      "reason": "Guide learners from the first number experiment to independent written practice for profile task 19.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or navigator placement."
+    },
+    {
+      "previousSourceSha": "544d99c22b1351794b029fef0e19a5dd5abdd0f2",
+      "sourceBaseSha": "46b58c5af1aa13f79b7ff4b30bc162959025052f",
+      "task": "docs/tasks/PROFILE19_GUIDED_20261227.md",
+      "changedPaths": [
+        "ege-profil/trainers/numbers-t19.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c34c8415ce2ba5ca3815dcc10726da6bba04d89494c248f7452b75bbb5ae9b46",
+        "afterSha256": "112e2cff1eecfec8605cd445bf09ea07a68989eec6c78de707ee68f2c1da177e",
+        "placement": "before-head-close",
+        "sourceSha": "544d99c22b1351794b029fef0e19a5dd5abdd0f2"
+      },
+      "reason": "Guide learners from the first number experiment to independent written practice for profile task 19.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or navigator placement."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "46b58c5af1aa13f79b7ff4b30bc162959025052f",
+      "task": "docs/tasks/PROFILE19_GUIDED_20261227.md",
+      "changedPaths": [
+        "ege-profil/exam/variant.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "731a06d0dca481c3c3c5795c902f37024f0f852d69feba1451eec07793e10fcf",
+        "afterSha256": "5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d",
+        "placement": "before-head-close"
+      },
+      "reason": "Guide learners from the first number experiment to independent written practice for profile task 19.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or navigator placement."
     }
   ],
   "coverageUpdates": [
