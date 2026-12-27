@@ -154,6 +154,26 @@ module.exports = {
     assert.equal(await draft.inputValue(), text);
     await card.getByRole('button', { name: 'Дальше →', exact: true }).click();
     assert.equal(await card.locator(':scope > div:not(.minimal-hint) .numin').inputValue(), '');
+
+    const replay = async () => {
+      await page.locator('#courseSettings > summary').click();
+      await nativeExample(page, [.15, .2, .6], () => page.locator('#picker .mcard').filter({ has: page.getByText('Уравнение с корнем', { exact: true }) }).click());
+      await page.locator('#courseSettings > summary').click();
+    };
+    await replay();
+    const condition = await card.locator('.prompt').innerText();
+    await card.getByRole('button', { name: 'Хочешь подсказку?', exact: true }).click();
+    await card.getByText('Готовое решение', { exact: true }).click();
+    await card.getByRole('button', { name: 'Показать ответ и решение', exact: true }).click();
+    const solved = () => page.locator('#body .stat.solved b').textContent();
+    const before = await solved();
+    await page.reload();
+    await replay();
+    assert.equal(await card.locator('.prompt').innerText(), condition);
+    await field.fill('-2');
+    await card.locator(':scope > .btns .primary').click();
+    assert.match(await card.locator(':scope > .fb').innerText(), /это условие уже разобрано/i);
+    assert.equal(await solved(), before);
   },
 
   async 'oge-task21-word-problems'(page) {
@@ -177,6 +197,22 @@ module.exports = {
     assert.equal(await draft.inputValue(), text);
     await card.getByRole('button', { name: 'Следующая задача →', exact: true }).click();
     assert.equal(await card.locator(':scope > div:not(.minimal-hint) .af > span:first-child input').first().inputValue(), '');
+
+    const replay = () => nativeExample(page, [.18, .5, .01, .3, .1], () => card.getByRole('button', { name: 'Другая задача →', exact: true }).click());
+    await replay();
+    const condition = await card.locator('.problem').innerText();
+    await card.getByRole('button', { name: 'Хочешь подсказку?', exact: true }).click();
+    await card.getByText('Готовое решение', { exact: true }).click();
+    await card.getByRole('button', { name: 'Показать полное решение', exact: true }).click();
+    const solved = () => page.evaluate(() => __T.PROG.t1 || 0);
+    const before = await solved();
+    await page.reload();
+    await replay();
+    assert.equal(await card.locator('.problem').innerText(), condition);
+    await answer.locator(':scope > span:first-child input').fill('72');
+    await answer.locator(':scope > .primary').click();
+    assert.match(await answer.locator('.fbk').innerText(), /это условие уже разобрано/i);
+    assert.equal(await solved(), before);
   },
 
   async 'oge-task22-functions-graphs'(page, loadImage) {
@@ -240,6 +276,25 @@ module.exports = {
     assert(await check.isDisabled());
     assert.match(await feedback.innerText(), /Верно/);
     assert.equal(await draft.inputValue(), text, 'automatic answer grading must retain written reasoning');
+
+    const condition = await card.locator('.statement').innerText();
+    const solved = () => page.evaluate(() => JSON.parse(localStorage.getItem('mathExam.oge22.practice.v1')).m3.solved);
+    const before = await solved();
+    assert.equal(before, 0);
+    // Damaged counters must not discard knowledge of the assisted condition.
+    await page.evaluate(() => localStorage.setItem('mathExam.oge22.practice.v1', '{broken'));
+    await page.reload();
+    await page.locator('#courseSettings > summary').click();
+    await page.locator('.mod-btn[data-mod="m3"]').click();
+    await page.locator('#courseSettings > summary').click();
+    await nativeExample(page, [.9, .9, .8, .35], () => another.click());
+    assert.equal(await card.locator('.statement').innerText(), condition);
+    await card.getByRole('button', { name: '+ значение', exact: true }).click();
+    await values.nth(0).fill('2,5');
+    await values.nth(1).fill('3');
+    await check.click();
+    assert.match(await feedback.innerText(), /это условие уже разобрано/i);
+    assert.equal(await solved(), before);
     await another.click();
     assert(await check.isEnabled());
   },
@@ -271,6 +326,44 @@ module.exports = {
       window.OgeCourseProof.decorate();
     }, { DH, CH });
     assert.equal(await page.locator('.ocp-writing textarea').inputValue(), text, 'geometry calculation draft did not survive reload');
+
+    // A small generated bank can repeat a written condition after reload.
+    // Only select an existing result of the real generator.
+    const go = val => page.evaluate(value => {
+      const random = Math.random;
+      try {
+        Math.random = () => value;
+        const input = document.querySelector('.filter-bar select');
+        input.value = 'rhombAng';
+        input.onchange();
+      } finally {Math.random = random;}
+    }, val);
+    await page.evaluate(() => {
+      upd(rec => {
+        for (const item of ARCHIVE.filter(row => row.sub === 'rhombAng')) rec.seenArch[item.id] = 1;
+      });
+    });
+    await go(.12);
+    const original = await card.locator('.q-text').innerText();
+    assert.match(original, /равна 36/);
+    await card.locator('.minimal-hint-toggle').click();
+    await card.locator('.minimal-help-actions summary').click();
+    await card.locator('[data-board-action="give"]').click();
+    assert.match(await card.locator('.sol-ans').innerText(), /60/);
+    assert(await card.locator('.ans-inp').isDisabled());
+    await page.reload();
+    await go(.12);
+    assert.equal(await card.locator('.q-text').innerText(), original);
+    await card.locator('.ans-inp').fill('60');
+    await card.locator('[data-board-action="answer"]').click();
+    assert.match(await card.locator(':scope > .fb').innerText(), /это условие уже разобрано/);
+    const solved = () => page.evaluate(() => CP.readAll()[TID].solvedByType.rhombAng || 0);
+    assert.equal(await solved(), 0);
+    await go(.35);
+    assert.notEqual(await card.locator('.q-text').innerText(), original);
+    await card.locator('.ans-inp').fill('60');
+    await card.locator('[data-board-action="answer"]').click();
+    assert.equal(await solved(), 1);
   },
 
   async 'oge-task25-geometry'(page) {

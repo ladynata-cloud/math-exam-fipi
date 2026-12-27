@@ -2204,6 +2204,32 @@ function retryAdvice(key,p,part){
     case 't11':return part.unit==='кг'?'Найди массу кислоты в '+p.m1+' кг раствора. Раздели полученное в пункте а) число процентов на 100, затем умножь на массу раствора.':'При равных массах среднее двух концентраций равно '+p.d+'%. Сравни это с результатом смешивания '+p.m1+' кг и '+p.m2+' кг.';
   }
 }
+// Keep assistance attached to the displayed condition across new rounds and reloads.
+const shownPracticeKey='mathExam.oge21.shownConditions.v1';
+const shownPractice=new Set();
+function readShownPractice(){
+  try{
+    const entries=JSON.parse(localStorage.getItem(shownPracticeKey)||'[]');
+    if(Array.isArray(entries))for(const entry of entries.slice(-200)){
+      if(typeof entry==='string'&&entry.length<=4000)shownPractice.add(entry);
+    }
+    while(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);
+  }catch{}
+}
+function rememberShownPractice(condition){
+  if(window.OgeCourseSharedMode||condition.length>4000)return;
+  readShownPractice();
+  shownPractice.delete(condition);
+  shownPractice.add(condition);
+  if(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);
+  try{localStorage.setItem(shownPracticeKey,JSON.stringify([...shownPractice]));}catch{}
+}
+function wasShownPractice(condition){
+  if(window.OgeCourseSharedMode)return false;
+  readShownPractice();
+  return shownPractice.has(condition);
+}
+
 function renderDrill(m,host){
   const card=el('div','card');card.innerHTML='<div class="problem" data-slot="stmt"></div>';host.appendChild(card);
   const slot=$('[data-slot="stmt"]',card);
@@ -2213,14 +2239,16 @@ function renderDrill(m,host){
   const solDetails=el('details');solDetails.appendChild(el('summary',null,'Готовое решение'));hintPanel.appendChild(solDetails);
   const reveals=el('div','btnrow');solDetails.appendChild(reveals);
   const ansHost=el('div');ansHost.style.marginTop='22px';card.appendChild(ansHost);
-  let p,peeked=false,solvedThis=false,hintBuilt=false,corrected=false;
+  let p,condition,repeated=false,peeked=false,solvedThis=false,hintBuilt=false,corrected=false;
   const sol=solutionButton(m,()=>p,true,()=>scorePeek());solDetails.appendChild(sol.wrap);
   const rowBtns=el('div','btnrow'),skip=el('button','btn ghost','Другая задача →'),nextB=el('button','btn primary','Следующая задача →');
   rowBtns.appendChild(skip);rowBtns.appendChild(nextB);card.appendChild(rowBtns);
   function scoreOK(){if(solvedThis)return;solvedThis=true;if(window.OgeCourseSharedMode)return;if(!peeked){SCORE.streak++;SCORE.best=Math.max(SCORE.best,SCORE.streak);bumpProg(m.key);}}
-  function scorePeek(){peeked=true;if(window.OgeCourseSharedMode)return;SCORE.streak=0;renderScore();}
+  function scorePeek(){rememberShownPractice(condition);peeked=true;if(window.OgeCourseSharedMode)return;SCORE.streak=0;renderScore();}
   function go(){
-    p=m.gen();peeked=false;solvedThis=false;hintBuilt=false;corrected=false;slot.innerHTML=m.statement(p);
+    p=m.gen();solvedThis=false;hintBuilt=false;corrected=false;slot.innerHTML=m.statement(p);
+    condition=m.key+':'+slot.textContent.replace(/\s+/g,' ').trim();
+    repeated=wasShownPractice(condition);peeked=repeated;
     ansHost.innerHTML='';stepHost.innerHTML='';vizPanel.innerHTML='';reveals.innerHTML='';nextB.style.display='none';sol.reset();solDetails.open=false;hintPanel.hidden=true;byStep.setAttribute('aria-expanded','false');
     const parts=m.finalParts(p);let doneCount=0;
     parts.forEach(part=>{
@@ -2230,7 +2258,7 @@ function renderDrill(m,host){
         onWrong:()=>{corrected=true;if(!window.OgeCourseSharedMode){SCORE.streak=0;renderScore();}},
         onDone:state=>{
           if(state==='peek'){scorePeek();nextB.style.display='';}
-          else if(peeked||corrected)af.node.querySelector('.fbk').textContent=peeked?'Верно с помощью. Попробуй новую задачу самостоятельно.':'Верно после исправления.';
+          else if(peeked||corrected)af.node.querySelector('.fbk').textContent=repeated?'Верно. Это условие уже разобрано. Попробуй новую задачу самостоятельно.':peeked?'Верно с помощью. Попробуй новую задачу самостоятельно.':'Верно после исправления.';
           doneCount++;if(doneCount>=parts.length){if(!peeked)scoreOK();nextB.style.display='';nextB.focus();}
         }});
       af.inp.setAttribute('aria-label',lab.textContent.replace(/:\s*$/,''));row.appendChild(af.node);ansHost.appendChild(row);

@@ -1014,7 +1014,7 @@
   },
   "trainers/oge-task20-equations.html": {
     "beforeSha256": "6c089599629810751b434e1ab7b059ba2ccc56f434f8da88ac2388e4099e99f6",
-    "afterSha256": "8dc74b1dc15c23beb411969c6bf4846118f7aaba2c6b08550e36c3643dc98eb5",
+    "afterSha256": "f653797d44b146b4aabeaf4a9781495ff944fb4126fb2e7f4456fd7c66ce9c7c",
     "changes": [
       {
         "offset": 42161,
@@ -1032,52 +1032,57 @@
         "after": "\n          if(cfg.onStepError)cfg.onStepError();\n          fb.className='fb no show';\n          fb.innerHTML=st.reasonText?st.reasonText(r):'Не сходится — попробуй ещё раз.';\n       "
       },
       {
-        "offset": 63634,
+        "offset": 60168,
         "before": "",
-        "after": ",corrected=false"
+        "after": "// Keep assistance attached to the displayed condition across new rounds and reloads.\nconst shownPracticeKey='mathExam.oge20.shownConditions.v1';\nconst shownPractice=new Set();\nfunction readShownPractice(){\n  try{\n    const entries=JSON.parse(localStorage.getItem(shownPracticeKey)||'[]');\n    if(Array.isArray(entries))for(const entry of entries.slice(-200)){\n      if(typeof entry==='string'&&entry.length<=4000)shownPractice.add(entry);\n    }\n    while(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);\n  }catch{}\n}\nfunction rememberShownPractice(condition){\n  if(window.OgeCourseSharedMode||condition.length>4000)return;\n  readShownPractice();\n  shownPractice.delete(condition);\n  shownPractice.add(condition);\n  if(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);\n  try{localStorage.setItem(shownPracticeKey,JSON.stringify([...shownPractice]));}catch{}\n}\nfunction wasShownPractice(condition){\n  if(window.OgeCourseSharedMode)return false;\n  readShownPractice();\n  return shownPractice.has(condition);\n}\n\n"
       },
       {
-        "offset": 64054,
+        "offset": 64708,
+        "before": ";\n    function markRevealed(){if(done)return",
+        "after": ",corrected=false;\n    var condition=moduleKey+':'+(R.head||'')+':'+R.problemHTML;\n    function markRevealed(){if(done)return;rememberShownPractice(condition)"
+      },
+      {
+        "offset": 65225,
         "before": "",
         "after": "      var badDen=Array.from(wslot.querySelectorAll('.fracin')).find(function(f){\n        var d=f.querySelector('.fdenIn').value.trim();\n        return f.style.display!=='none' && (/^[+−-]?0+$/.test(d)||(!d&&f.querySelector('.fnumIn').value.trim()));\n      });\n      if(badDen){fb.className='fb no show';fb.textContent='Заполни знаменатель. На ноль делить нельзя.';badDen.querySelector('.fdenIn').focus();return;}\n"
       },
       {
-        "offset": 64612,
-        "before": ". Один из шагов был показан — самостоятельный зачёт не начисляется.':'<b>Верно!</b> '+(R.okNote||'');done=true;wslot.querySelectorAll('input,select,button').forEach(function(x){x.disabled=true;});if(!peeked){state.solved++;state.streak++;}refreshTop();ck.disabled=true;sh.disabled=true;nextBtn();}\n      else{ ",
-        "after": " с помощью разбора. Самостоятельный зачёт не начисляется.':(corrected?'<b>Верно после исправления.</b> ':'<b>Верно!</b> ')+(R.okNote||'');done=true;wslot.querySelectorAll('input,select,button').forEach(function(x){x.disabled=true;});if(!peeked){state.solved++;state.streak++;}refreshTop();ck.disabled=true;sh.disabled=true;nextBtn();}\n      else{ corrected=true;"
+        "offset": 65726,
+        "before": "fb.className='fb ok show';fb.innerHTML=peeked?'Верно. Один из шагов был показан — самостоятельный зачёт не начисляется.':'<b>Верно!</b> '+(R.okNote||'');done=true;wslot.querySelectorAll('input,select,button').forEach(function(x){x.disabled=true;});if(!peeked){state.solved++;state.streak++;}refreshTop();ck.disabled=true;sh.disabled=true;nextBtn();}\n      else{ ",
+        "after": "\n        var repeated=!peeked&&wasShownPractice(condition);\n        if(repeated){peeked=true;state.streak=0;}\n        fb.className='fb ok show';fb.innerHTML=repeated?'Верно. Это условие уже разобрано. Попробуй новую задачу самостоятельно.':peeked?'Верно с помощью разбора. Самостоятельный зачёт не начисляется.':(corrected?'<b>Верно после исправления.</b> ':'<b>Верно!</b> ')+(R.okNote||'');done=true;wslot.querySelectorAll('input,select,button').forEach(function(x){x.disabled=true;});if(!peeked){state.solved++;state.streak++;}refreshTop();ck.disabled=true;sh.disabled=true;nextBtn();}\n      else{ corrected=true;"
       },
       {
-        "offset": 65883,
+        "offset": 67315,
         "before": "",
-        "after": "cfg.onStepError=function(){corrected=true;peeked=true;state.streak=0;refreshTop();};"
+        "after": "cfg.onStepError=function(){corrected=true;markRevealed();};"
       },
       {
-        "offset": 66705,
+        "offset": 68112,
         "before": "return {ok:M.checkInt(read(), Fr.fromInt(d.ans))};",
         "after": "\n      var raw=read();\n      return {ok:M.checkInt(raw,Fr.fromInt(d.ans)),value:M.parseFrac(raw)};\n    },\n    reasonText:function(result){\n      var value=result.value;\n      if(!value)return 'Введи число. Если пока не знаешь ответ, открой подсказку и начни со знаменателя.';\n      if(value.eq(Fr.fromInt(linVal)))return 'Получена только часть '+lin+'. Сравни с вопросом. Что ещё надо прибавить?';\n      if(value.eq(Fr.fromInt(d.C-linVal)))return 'Проверь знак. Чтобы получить '+lin+', вычти числитель из произведения '+d.k+' на знаменатель. На другой стороне останется '+d.r+' − '+d.k+'·'+d.r+'.';\n      return 'Умножь '+d.k+' на каждое слагаемое знаменателя. Вычти из результата числитель и выдели '+lin+'.';\n    "
       },
       {
-        "offset": 67761,
+        "offset": 69168,
         "before": "Умножаем на знаменатель: '+num+' = '+d.k+'\\u00b7('+den+').</div>'+\n      '<div class=\"step\">2) Раскрываем и переносим всё влево — линейная часть:",
         "after": "Дробь определена, значит '+den+' ≠ 0. Умножаем на знаменатель. Получаем '+num+' = '+d.k+'\\u00b7('+den+').</div>'+\n      '<div class=\"step\">2) Из правой части вычтем числитель. Соберём слагаемые с буквами. Получим '+lin+' = '+d.r+' − '+d.k+'·'+d.r+', то есть"
       },
       {
-        "offset": 72526,
+        "offset": 73933,
         "before": "Перенеси все слагаемые в одну сторону и приведи подобные так, чтобы слева получилось выражение",
         "after": "Вычти левую часть равенства из правой и приравняй результат к нулю. Перенеси свободные числа направо, оставив слева"
       },
       {
-        "offset": 72992,
+        "offset": 74399,
         "before": "Собери подобные аккуратно: '+lin+' = '+linVal+'",
         "after": "Для '+lin+' разность свободных чисел справа равна '+d.r+' − '+d.k+'·'+d.r+'. Сначала выполни умножение"
       },
       {
-        "offset": 136841,
+        "offset": 138248,
         "before": "Найдены не все корни — есть ещё. Добавь недостающие.';\n  if(r.reason==='extra') return 'Есть лишний корень, которого быть не должно. Проверь",
         "after": "Проверь каждый множитель по отдельности. Какие ещё значения обращают хотя бы один из них в ноль? Добавь недостающие корни.';\n  if(r.reason==='extra') return 'Подставь каждый корень в исходное уравнение. Удали значение, для которого выражение не определено или равенство не выполняется"
       },
       {
-        "offset": 137766,
+        "offset": 139173,
         "before": "Решения не совпали. Проверь пары (x; y)",
         "after": "Подставь каждую пару (x; y) сначала в первое уравнение, затем во второе. Обе части каждого равенства должны совпасть"
       }
@@ -1085,7 +1090,7 @@
   },
   "trainers/oge-task21-word-problems.html": {
     "beforeSha256": "8a4b7abffe1fce7af1d28f125edd139758c25badaa874732636cfdc80dc59a76",
-    "afterSha256": "3e6634eae237d454c5b10f5e780a58b072641565576da4bfe1776318bc5c5d01",
+    "afterSha256": "1c92658c305c8e1c7bf1afdee6b4ccc2b84c1fd8c06eb0050902762371e679d7",
     "changes": [
       {
         "offset": 29324,
@@ -1140,25 +1145,30 @@
       {
         "offset": 178716,
         "before": "",
-        "after": "function retryAdvice(key,p,part){\n  switch(key){\n    case 't1':return 'Только первый велосипедист стоял '+p.tau+' мин. Переведи это время в часы. Сумма двух пройденных расстояний должна быть '+p.D+' км.';\n    case 't2':return 'На обратном пути скорость увеличилась на '+p.d+' км/ч. Прибавь остановку ко времени обратного пути. Совпало ли оно со временем поездки туда?';\n    case 't3':return 'Раздели '+p.D+' км на каждую из двух скоростей. Проверь, равна ли разность времён '+p.dt+' ч.';\n    case 't4':return 'Прими длину половины пути за S. Сравни время первого на пути 2S с суммой времён второго на двух участках по S.';\n    case 't5':return 'Первый бежал час, до конца круга осталось '+p.rem+' км. Второй завершил круг за (60 − '+p.tau+') мин. Запиши длину круга двумя способами.';\n    case 't6':return 'Сначала запиши скорость '+p.viz.legs[0].label+'. По течению скорость реки прибавляют к собственной, против течения вычитают. Затем найди время на первом участке длиной '+p.viz.legs[0].dist+' км.';\n    case 't7':return 'Поезд и пешеход движутся '+(p.toward?'навстречу друг другу. Сложи скорости.':'в одну сторону. Вычти из скорости поезда скорость пешехода.')+' Переведи результат из км/ч в м/с перед умножением на '+p.t+' с.';\n    case 't8':return p.half?'Половины пути одинаковые. Сравни время на каждой половине, взяв по '+lcm(p.v1,p.v2)+' км.':'Сначала раздели '+p.Ss[0]+' км на '+p.Vs[0]+' км/ч. Так же найди время на двух других участках.';\n    case 't9':return 'Раздели '+p.viz.amount+(p.viz.kind==='pipes'?' л':' дет.')+' на каждую производительность. Проверь, у кого меньше время и на сколько.';\n    case 't10':return 'При сушке масса сухого вещества сохраняется. Найди его долю до сушки (100% − '+p.pw+'%) и после неё (100% − '+p.qw+'%).';\n    case 't11':return part.unit==='кг'?'Найди массу кислоты в '+p.m1+' кг раствора. Раздели полученное в пункте а) число процентов на 100, затем умножь на массу раствора.':'При равных массах среднее двух концентраций равно '+p.d+'%. Сравни это с результатом смешивания '+p.m1+' кг и '+p.m2+' кг.';\n  }\n}\n"
+        "after": "function retryAdvice(key,p,part){\n  switch(key){\n    case 't1':return 'Только первый велосипедист стоял '+p.tau+' мин. Переведи это время в часы. Сумма двух пройденных расстояний должна быть '+p.D+' км.';\n    case 't2':return 'На обратном пути скорость увеличилась на '+p.d+' км/ч. Прибавь остановку ко времени обратного пути. Совпало ли оно со временем поездки туда?';\n    case 't3':return 'Раздели '+p.D+' км на каждую из двух скоростей. Проверь, равна ли разность времён '+p.dt+' ч.';\n    case 't4':return 'Прими длину половины пути за S. Сравни время первого на пути 2S с суммой времён второго на двух участках по S.';\n    case 't5':return 'Первый бежал час, до конца круга осталось '+p.rem+' км. Второй завершил круг за (60 − '+p.tau+') мин. Запиши длину круга двумя способами.';\n    case 't6':return 'Сначала запиши скорость '+p.viz.legs[0].label+'. По течению скорость реки прибавляют к собственной, против течения вычитают. Затем найди время на первом участке длиной '+p.viz.legs[0].dist+' км.';\n    case 't7':return 'Поезд и пешеход движутся '+(p.toward?'навстречу друг другу. Сложи скорости.':'в одну сторону. Вычти из скорости поезда скорость пешехода.')+' Переведи результат из км/ч в м/с перед умножением на '+p.t+' с.';\n    case 't8':return p.half?'Половины пути одинаковые. Сравни время на каждой половине, взяв по '+lcm(p.v1,p.v2)+' км.':'Сначала раздели '+p.Ss[0]+' км на '+p.Vs[0]+' км/ч. Так же найди время на двух других участках.';\n    case 't9':return 'Раздели '+p.viz.amount+(p.viz.kind==='pipes'?' л':' дет.')+' на каждую производительность. Проверь, у кого меньше время и на сколько.';\n    case 't10':return 'При сушке масса сухого вещества сохраняется. Найди его долю до сушки (100% − '+p.pw+'%) и после неё (100% − '+p.qw+'%).';\n    case 't11':return part.unit==='кг'?'Найди массу кислоты в '+p.m1+' кг раствора. Раздели полученное в пункте а) число процентов на 100, затем умножь на массу раствора.':'При равных массах среднее двух концентраций равно '+p.d+'%. Сравни это с результатом смешивания '+p.m1+' кг и '+p.m2+' кг.';\n  }\n}\n// Keep assistance attached to the displayed condition across new rounds and reloads.\nconst shownPracticeKey='mathExam.oge21.shownConditions.v1';\nconst shownPractice=new Set();\nfunction readShownPractice(){\n  try{\n    const entries=JSON.parse(localStorage.getItem(shownPracticeKey)||'[]');\n    if(Array.isArray(entries))for(const entry of entries.slice(-200)){\n      if(typeof entry==='string'&&entry.length<=4000)shownPractice.add(entry);\n    }\n    while(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);\n  }catch{}\n}\nfunction rememberShownPractice(condition){\n  if(window.OgeCourseSharedMode||condition.length>4000)return;\n  readShownPractice();\n  shownPractice.delete(condition);\n  shownPractice.add(condition);\n  if(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);\n  try{localStorage.setItem(shownPracticeKey,JSON.stringify([...shownPractice]));}catch{}\n}\nfunction wasShownPractice(condition){\n  if(window.OgeCourseSharedMode)return false;\n  readShownPractice();\n  return shownPractice.has(condition);\n}\n\n"
       },
       {
-        "offset": 183042,
+        "offset": 184071,
+        "before": "peeked=false,solvedThis=false,hintBuilt",
+        "after": "condition,repeated=false,peeked=false,solvedThis=false,hintBuilt=false,corrected"
+      },
+      {
+        "offset": 184710,
         "before": "",
-        "after": ",corrected=false"
+        "after": "rememberShownPractice(condition);"
       },
       {
-        "offset": 183768,
-        "before": "",
-        "after": "corrected=false;"
+        "offset": 184854,
+        "before": "peeked=false;solvedThis=false;hintBuilt=false;slot.innerHTML=m.statement(p)",
+        "after": "solvedThis=false;hintBuilt=false;corrected=false;slot.innerHTML=m.statement(p);\n    condition=m.key+':'+slot.textContent.replace(/\\s+/g,' ').trim();\n    repeated=wasShownPractice(condition);peeked=repeated"
       },
       {
-        "offset": 184365,
+        "offset": 185611,
         "before": "onDone:state=>{if(state==='peek'){scorePeek();nextB.style.display='';}doneCount++;if(doneCount>=parts.length){if(!peeked)scoreOK();nextB.style.display='';nextB.focus();}",
-        "after": "retryText:retryAdvice(m.key,p,part),\n        onWrong:()=>{corrected=true;if(!window.OgeCourseSharedMode){SCORE.streak=0;renderScore();}},\n        onDone:state=>{\n          if(state==='peek'){scorePeek();nextB.style.display='';}\n          else if(peeked||corrected)af.node.querySelector('.fbk').textContent=peeked?'Верно с помощью. Попробуй новую задачу самостоятельно.':'Верно после исправления.';\n          doneCount++;if(doneCount>=parts.length){if(!peeked)scoreOK();nextB.style.display='';nextB.focus();}\n        "
+        "after": "retryText:retryAdvice(m.key,p,part),\n        onWrong:()=>{corrected=true;if(!window.OgeCourseSharedMode){SCORE.streak=0;renderScore();}},\n        onDone:state=>{\n          if(state==='peek'){scorePeek();nextB.style.display='';}\n          else if(peeked||corrected)af.node.querySelector('.fbk').textContent=repeated?'Верно. Это условие уже разобрано. Попробуй новую задачу самостоятельно.':peeked?'Верно с помощью. Попробуй новую задачу самостоятельно.':'Верно после исправления.';\n          doneCount++;if(doneCount>=parts.length){if(!peeked)scoreOK();nextB.style.display='';nextB.focus();}\n        "
       },
       {
-        "offset": 185309,
+        "offset": 186698,
         "before": ");scorePeek();}",
         "after": ",p);}scorePeek();"
       }
@@ -1166,7 +1176,7 @@
   },
   "trainers/oge-task22-functions-graphs.html": {
     "beforeSha256": "7299d3766b7f6b475b20306b1653a368011839244d2184f6dea73ab4a220ed64",
-    "afterSha256": "b9444582a29afb9bdf9372d0c2de95184789f231f2dbf5c71b8d849ab56907d0",
+    "afterSha256": "86a0f29c3835157117a25c142082dca10c9050cee6bab14982cdbfe709224962",
     "changes": [
       {
         "offset": 4320,
@@ -1249,24 +1259,29 @@
         "after": "и k &gt; 0 прямая y = kx пересекает полную"
       },
       {
-        "offset": 101045,
+        "offset": 97928,
+        "before": "",
+        "after": "// Keep assistance attached to the displayed condition across new rounds and reloads.\nconst shownPracticeKey='mathExam.oge22.shownConditions.v1';\nconst shownPractice=new Set();\nfunction readShownPractice(){\n  try{\n    const entries=JSON.parse(localStorage.getItem(shownPracticeKey)||'[]');\n    if(Array.isArray(entries))for(const entry of entries.slice(-200)){\n      if(typeof entry==='string'&&entry.length<=4000)shownPractice.add(entry);\n    }\n    while(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);\n  }catch{}\n}\nfunction rememberShownPractice(condition){\n  if(window.OgeCourseSharedMode||condition.length>4000)return;\n  readShownPractice();\n  shownPractice.delete(condition);\n  shownPractice.add(condition);\n  if(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);\n  try{localStorage.setItem(shownPracticeKey,JSON.stringify([...shownPractice]));}catch{}\n}\nfunction wasShownPractice(condition){\n  if(window.OgeCourseSharedMode)return false;\n  readShownPractice();\n  return shownPractice.has(condition);\n}\n\n"
+      },
+      {
+        "offset": 101590,
+        "before": "",
+        "after": "condition,repeated,"
+      },
+      {
+        "offset": 102138,
         "before": "",
         "after": "  let corrected=false;\n"
       },
       {
-        "offset": 101699,
-        "before": "",
-        "after": "orrected=false;c"
+        "offset": 102792,
+        "before": "heckButton.disabled=false;helpBuilt=false;stepsBuilt=false;stmt.innerHTML=statementHtml(problem);makeInput();fb.className='fb';fb.textContent='';retryRow.innerHTML='';helpPanel.hidden=true;hint.setAttribute('aria-expanded','false');solDetails.open=false;stepsHost.innerHTML='';stepsBtn.hidden=false;}\n  hint.onclick=()=>{const opening=helpPanel.hidden;helpPanel.hidden=!opening;hint.setAttribute('aria-expanded',String(opening));if(opening&&!helpBuilt){gv.show(problem);helpBuilt=true;}};\n  stepsBtn.onclick=()=>{if(!stepsBuilt){renderStep(mod,stepsHost,problem,newProblem,()=>{peeked=true;});stepsBuilt=true;stepsBtn.hidden=true;}};\n  const checkButton=btn('btn-check','Проверить',()=>{if(solvedThis)return;const r=grade();if(r===null){feedback(fb,false,'','Собери ответ выше.');return;}score.tries++;if(r){solvedThis=true;ansHost.querySelectorAll('input,select,button').forEach(b=>b.disabled=true);checkButton.disabled=true;if(!peeked)score.solved++;feedback(fb,true,peeked?'Верно (ответ был показан).':'Верно!','');}else if(problem.kind==='piecewise",
+        "after": "orrected=false;checkButton.disabled=false;helpBuilt=false;stepsBuilt=false;stmt.innerHTML=statementHtml(problem);\n    condition=mod.id+':'+stmt.innerHTML;\n    repeated=wasShownPractice(condition);\n    makeInput();fb.className='fb';fb.textContent='';retryRow.innerHTML='';helpPanel.hidden=true;hint.setAttribute('aria-expanded','false');solDetails.open=false;stepsHost.innerHTML='';stepsBtn.hidden=false;}\n  hint.onclick=()=>{const opening=helpPanel.hidden;helpPanel.hidden=!opening;hint.setAttribute('aria-expanded',String(opening));if(opening&&!helpBuilt){gv.show(problem);helpBuilt=true;rememberShownPractice(condition);}};\n  stepsBtn.onclick=()=>{if(!stepsBuilt){renderStep(mod,stepsHost,problem,newProblem,()=>{peeked=true;rememberShownPractice(condition);});stepsBuilt=true;stepsBtn.hidden=true;}};\n  const checkButton=btn('btn-check','Проверить',()=>{\n    if(solvedThis)return;\n    const r=grade();\n    if(r===null){\n      feedback(fb,false,'',mod.answerKind==='atoms'\n        ?'Добавь значение или промежуток. Проверь порядок границ, запись чисел и знаменатели.'\n        :'Запиши каждое значение отдельно. Проверь, что знаменатель не равен нулю.');\n      return;\n    }\n    score.tries++;\n    if(!r)corrected=true;\n    if(r){solvedThis=true;ansHost.querySelectorAll('input,select,button').forEach(b=>b.disabled=true);checkButton.disabled=true;if(!repeated&&!peeked&&!helpBuilt)score.solved++;feedback(fb,true,peeked?'Верно (ответ был показан).':helpBuilt?'Верно с помощью графика. Реши следующую задачу без подсказки.':repeated?'Верно. Это условие уже разобрано. Попробуй новую задачу самостоятельно.':corrected?'Верно после исправления.':'Верно!','');}else if(problem.kind==='piecewise'||problem.kind==='modulus"
       },
       {
-        "offset": 102411,
-        "before": "if(solvedThis)return;const r=grade();if(r===null){feedback(fb,false,'','Собери ответ выше.');return;}score.tries++;if(r){solvedThis=true;ansHost.querySelectorAll('input,select,button').forEach(b=>b.disabled=true);checkButton.disabled=true;if(!peeked)score.solved++;feedback(fb,true,peeked?'Верно (ответ был показан).':'Верно!','');}else if(problem.kind==='piecewise",
-        "after": "\n    if(solvedThis)return;\n    const r=grade();\n    if(r===null){\n      feedback(fb,false,'',mod.answerKind==='atoms'\n        ?'Добавь значение или промежуток. Проверь порядок границ, запись чисел и знаменатели.'\n        :'Запиши каждое значение отдельно. Проверь, что знаменатель не равен нулю.');\n      return;\n    }\n    score.tries++;\n    if(!r)corrected=true;\n    if(r){solvedThis=true;ansHost.querySelectorAll('input,select,button').forEach(b=>b.disabled=true);checkButton.disabled=true;if(!peeked&&!helpBuilt)score.solved++;feedback(fb,true,peeked?'Верно (ответ был показан).':helpBuilt?'Верно с помощью графика. Реши следующую задачу без подсказки.':corrected?'Верно после исправления.':'Верно!','');}else if(problem.kind==='piecewise'||problem.kind==='modulus"
-      },
-      {
-        "offset": 103966,
-        "before": " feedback(fb,false,'','Пока не совпадает — проверь значения.');",
-        "after": "{\n      const x=problem.xh.toString();\n      const clue=problem.sub==='inv_kx'?'Подставь x = '+x+' в 1/x. С каким наклоном прямая из начала координат проходит через полученную точку?'\n        :problem.sub==='parab_kx'?'Проверь оба касания. Затем проведи прямую через пустой кружок при x = '+x+'.'\n        :'Сравни два уровня. К какому значению приближается график вдали от оси Oy? Какое значение исключили при x = '+x+'?';\n      feedback(fb,false,'',clue);\n    }"
+        "offset": 105367,
+        "before": " feedback(fb,false,'','Пока не совпадает — проверь значения.');updScore();});row.appendChild(checkButton);\n  solDetails.appendChild(btn('btn-show','Показать ответ',()=>{peeked=true",
+        "after": "{\n      const x=problem.xh.toString();\n      const clue=problem.sub==='inv_kx'?'Подставь x = '+x+' в 1/x. С каким наклоном прямая из начала координат проходит через полученную точку?'\n        :problem.sub==='parab_kx'?'Проверь оба касания. Затем проведи прямую через пустой кружок при x = '+x+'.'\n        :'Сравни два уровня. К какому значению приближается график вдали от оси Oy? Какое значение исключили при x = '+x+'?';\n      feedback(fb,false,'',clue);\n    }updScore();});row.appendChild(checkButton);\n  solDetails.appendChild(btn('btn-show','Показать ответ',()=>{peeked=true;rememberShownPractice(condition)"
       }
     ]
   },

@@ -171,9 +171,34 @@
   // The native task announces changes before its positive journal writes.
   // Block only an undeserved positive record. Real mistakes still reach CP.
   if(CP.RO)return;
+  const shownKey='mathExam.oge23.shownConditions.v1';
+  const shown=new Set();
+  function readShown() {
+    try {
+      const entries=JSON.parse(localStorage.getItem(shownKey)||'[]');
+      if(Array.isArray(entries))for(const entry of entries.slice(-200)){
+        if(typeof entry==='string'&&entry.length<=1000)shown.add(entry);
+      }
+      while(shown.size>200)shown.delete(shown.values().next().value);
+    } catch {}
+  }
+  function markHelp(active) {
+    active.help=true;
+    readShown();
+    const {condition}=active;
+    shown.delete(condition);
+    shown.add(condition);
+    if(shown.size>200)shown.delete(shown.values().next().value);
+    try {localStorage.setItem(shownKey,JSON.stringify([...shown]));} catch {}
+  }
   let current=null;
   const nativeBuild=buildTask,nativeGuide=buildGuided;
-  const run=(mount,task,mode)=>({mount,task,mode,help:false,miss:false});
+  function run(mount,task,mode) {
+    const condition=task.sub+':'+SUBS[task.sub].text(task.p);
+    if(mode!=='quiz')readShown();
+    return {mount,task,mode,condition,help:false,miss:false,
+      repeated:mode!=='quiz'&&shown.has(condition),wrongSteps:new Map()};
+  }
   buildTask=function(mount,task,mode,onDone){
     current=run(mount,task,mode);
     const result=nativeBuild(mount,task,mode,onDone);
@@ -199,24 +224,35 @@
   buildGuided=function(mount,task,onDone,options={}){
     const prior=current?.task===task?current:null;
     current=run(mount,task,'guided');
-    current.help=!!(prior?.help||options.initialShown);
+    if(prior?.help||options.initialShown)markHelp(current);
     current.miss=!!(prior?.miss||options.initialMissed);
     return nativeGuide(mount,task,onDone,{...options,initialShown:current.help,initialMissed:current.miss});
   };
-  const assisted=sub=>current?.task.sub===sub&&current.mode!=='quiz'&&(current.help||current.miss);
+  const assisted=sub=>current?.task.sub===sub&&current.mode!=='quiz'&&(current.help||current.miss||current.repeated);
   const solved=CP.solvedOne,log=CP.mlog,clean=recordClean,emit=ev;
   CP.solvedOne=sub=>{if(!assisted(sub))solved(sub);};
   CP.mlog=(sub,ok)=>{if(!ok||!assisted(sub))log(sub,ok);};
   recordClean=sub=>{if(!assisted(sub))clean(sub);};
   ev=function(event,data){
     if(current&&current.mode!=='quiz'&&data?.sub===current.task.sub){
-      if(['hint','step_hint','construct_shown'].includes(event))current.help=true;
-      if(['recog_wrong','opt_wrong'].includes(event))current.miss=true;
+      if(['hint','step_hint','construct_shown','gaveup'].includes(event))markHelp(current);
+      if(['recog_wrong','opt_wrong'].includes(event)){
+        current.miss=true;
+        if(current.mode==='guided'){
+          const step=event==='recog_wrong'?'method':data.step;
+          const mistakes=(current.wrongSteps.get(step)||0)+1;
+          current.wrongSteps.set(step,mistakes);
+          if(mistakes===2)markHelp(current);
+        }
+      }
       if((event==='solved'||event==='solved_hint')&&assisted(data.sub)){
         const guided=current.mode==='guided';
         const status=current.mount.querySelector(guided?'.guide-done .gd-h':'.fb.good');
-        if(status)status.textContent=(current.help?'Верно с помощью.':'Верно, ошибка исправлена.')+
-          ' Для самостоятельного зачёта реши другую задачу с первой попытки.';
+        if(status){
+          const message=current.help?'Верно с помощью.':
+            current.repeated?'Верно. Это условие уже разобрано.':'Верно, ошибка исправлена.';
+          status.textContent=message+' Для самостоятельного зачёта реши другую задачу с первой попытки.';
+        }
         event='solved_hint';
       }
     }
@@ -227,7 +263,7 @@
   document.addEventListener('toggle',e=>{
     const t=e.target;
     if(!t.open||!current||current.mode==='quiz'||!current.mount.contains(t))return;
-    if(t.matches('.ocp-references details, .step:not(.done) details.ocp-step-reason'))current.help=true;
+    if(t.matches('.ocp-references details, .step:not(.done) details.ocp-step-reason'))markHelp(current);
   },true);
   const nativeTrain=renderTrain;
   renderTrain=function(main){
