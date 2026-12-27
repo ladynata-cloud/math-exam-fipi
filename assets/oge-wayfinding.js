@@ -576,10 +576,10 @@
   }else if(bar){
     // The native exercise and its first input come before supplementary links.
     const graphSettings = path==='/trainers/oge-task11-graphs-trainer.html' && id('task11-settings');
-    const exercise = document.querySelector('main,[role="main"]');
+    const quotientExercise = path.endsWith('/quotient-estimate.html') && document.querySelector('main.estimate-page');
     if(graphSettings)graphSettings.before(host);
-    else if(exercise)exercise.after(host);
-    else document.body.append(host);
+    else if(quotientExercise)quotientExercise.after(host);
+    else bar.after(host);
   }else{
     const geometry=id('oge-book-step');
     if(geometry){

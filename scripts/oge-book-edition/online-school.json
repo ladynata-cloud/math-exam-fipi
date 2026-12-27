@@ -2,8 +2,8 @@
   "base": "5b9904c7bb31689214e1b8c2afb2ad4e97bdd886",
   "wayfinding": {
     "before": "6b01decd72ce0e186b133546be1d7f723b57b124040d0d854519680da2d7b01e",
-    "after": "1208a8225ffac71b1bc65a59445a00dada498c030a3087c28749b0a65711feaf",
-    "suffix_sha256": "7d07b37f951201ca5fe4afec11d95bf08d0a28528ac266412499163687eb4531"
+    "after": "f65a3570158aaed8391c2d58564950faf63cac50b8202da047f5b0989488778c",
+    "suffix_sha256": "3e9c429550c20e53a0f007964b02945310fb357dff4f61793d5743aa573d895e"
   },
   "pages": {
     "trainers/oge-task9-equations.html": {
