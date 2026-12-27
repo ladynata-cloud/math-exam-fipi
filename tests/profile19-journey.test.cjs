@@ -120,3 +120,33 @@ test('Source and standalone delivery at phone and desktop widths',{
  }
  assert.deepEqual(errors,[]);
 });
+
+test('Only fresh eligible lessons are recommended. Early repeats remain optional.',t=>{
+ const {w,m,q}=fixture(t);
+ const ids=['invariant','counterexample','remainders','digits','diophantine','extremum'];
+ const group=ids.map(name=>({id:'numbers-'+name,tasks:[1,2,3,4,5,6].map(n=>({id:name+'-'+n}))}));
+ const store={read:id=>({drafts:{final:[],proof:'',steps:[]},helped:id.startsWith('invariant-')})};
+ w.Profile19First={progress:()=>({done:16,total:16})};
+ w.Profile19Route.boardDone();
+ function mount(){
+  m.innerHTML='<section class="n19-start"><div><p class="eyebrow"></p><h2></h2><p></p><a></a></div></section><div class="grid"></div>';
+  w.Profile19Route.mount(m,group,store);
+  return q('.n19-start a').hash;
+ }
+ assert.equal(mount(),'#lesson/numbers-counterexample/model');
+ assert.match(q('.r19-path').textContent,/0 из 6/);
+ store.read=()=>({helped:true});
+ assert.equal(mount(),'#work19/bridge/1');
+ for(let n=1;n<=8;n++){
+  const [plan,values]=steps[n-1];
+  w.localStorage.setItem('mathExam.nineteen.route.v1.unit.'+n,JSON.stringify({index:values.length+(plan===null?1:2)}));
+ }
+ w.Profile19Papers={25:{},26:{},27:{},28:{}};
+ const paper=(n,age)=>w.localStorage.setItem('mathExam.nineteen.notebook.v1.written.v1.'+n,
+   JSON.stringify({attempts:[{time:Date.now()-age*86400000,text:'Проверить'}]}));
+ paper(25,1);assert.equal(mount(),'#work19/proof/write/27');
+ paper(27,1);assert.equal(mount(),'#work19/proof/write');
+ paper(25,4);assert.equal(mount(),'#work19/proof/write/26');
+ w.localStorage.setItem('mathExam.nineteen.notebook.v1.written.v1.28',JSON.stringify({parts:['Новый черновик']}));
+ assert.equal(mount(),'#work19/proof/write/28');
+});

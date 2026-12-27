@@ -30,11 +30,11 @@ function paperProgress(){
    written.push(n);
    if(n%2&&Date.now()-last.time>=3*86400000)due.push(n+1);
   }
-  if((!last||r?.editing)&&(r?.draft?.trim?.()||Array.isArray(r?.parts)&&r.parts.some(x=>typeof x==='string'&&x.trim())))drafts.push(n);
+  if((!last||r?.editing)&&(typeof r?.draft==='string'&&r.draft.trim()||Array.isArray(r?.parts)&&r.parts.some(x=>typeof x==='string'&&x.trim())))drafts.push(n);
  }
  const review=due.find(n=>!written.includes(n));
- const next=drafts[0]||review||all.find(n=>n%2&&!written.includes(n))||all.find(n=>!written.includes(n));
- return {next:next?paper+next:'#work19/proof/write',count:written.length,total:all.length,draft:!!drafts.length,review};
+ const next=drafts[0]||review||all.find(n=>n%2&&!written.includes(n));
+ return {next:next?paper+next:'#work19/proof/write',count:written.length,total:all.length,draft:!!drafts.length,review,waiting:!next&&written.length<all.length};
 }
 function after(lesson,r,mode,original){
  if(mode!=='independent'||!r.independent)return original;
@@ -53,12 +53,16 @@ function mount(main,group,store){
  const ready=x=>x.records.some(r=>r.independent);
  const completed=lessons.filter(ready).length;
  const seen=read('board').done===true||lessons[0]?.records.some(r=>r.completed);
- const pending=lessons.find(x=>!ready(x));
+ const available=x=>x.records.slice(3).some(r=>!r.completed&&!r.helped);
+ const pending=lessons.find(x=>!ready(x)&&available(x));
+ const used=lessons.filter(x=>!ready(x)&&!available(x)).length;
  const fresh=pending?.l.tasks.find((t,i)=>i>=3&&!pending.records[i].attemptCount&&!pending.records[i].helped&&!pending.records[i].completed);
  let nextLesson='#lesson/'+path[0];
  if(pending){
   const lesson=pending.l;
-  const started=pending.records.findIndex(r=>!r.completed&&(r.attemptCount||r.drafts.final.some(Boolean)||r.drafts.steps.some(Boolean)||r.drafts.proof.trim()));
+  const work=r=>!r.completed&&(r.attemptCount||r.drafts.final.some(Boolean)||r.drafts.steps.some(Boolean)||r.drafts.proof.trim());
+  const trial=pending.records.findIndex((r,i)=>i>=3&&!r.helped&&work(r));
+  const started=trial>=0?trial:pending.records.findIndex(work);
   if(started>=0){
    const mode=started>=3&&!pending.records[started].helped?'independent':'guided';
    nextLesson='#task/'+lesson.tasks[started].id+'/'+mode;
@@ -70,7 +74,7 @@ function mount(main,group,store){
  const rows=[
   ['Две доски','Сравни два опыта. Объясни, почему вывод верен при любом ходе.',seen?'Есть результат по теме':'Старт','#lesson/numbers-invariant/model'],
   ['Мой первый балл','Различи, где нужен пример, а где доказательство невозможности.',first.done+' из '+first.total,'#work19/first'],
-  ['Шесть основных тем','В каждой реши хотя бы одно новое условие без подсказок.',completed+' из '+group.length,nextLesson],
+  ['Шесть основных тем','В каждой реши хотя бы одно новое условие без подсказок.'+(used?' Тем без оставшихся новых условий и без самостоятельного зачёта — '+used+'. Для тренировки можно выбрать задачу из практикума.':''),completed+' из '+group.length,nextLesson],
   ['Как выбрать метод','Попробуй разные способы. Проверь себя на изменённом условии.',bridge.done+' из '+units.length,base],
   ['Письменная работа','Реши а, б, в. Через три дня возьми парную задачу и передай обе работы учителю.',written.count+' из '+written.total,'#work19/proof/write']
  ];
@@ -84,11 +88,15 @@ function mount(main,group,store){
   '</ol><p class="caption">Можно начать с любого шага. В шести темах считаются самостоятельные ответы, в письменном разделе — сохранённые работы из девяти новых пар. Баллы за доказательства выставляет учитель.</p>'+
   '<a href="#work19">Нужна конкретная задача? Поиск по 114 разборам →</a></section>';
  if(stage){
-  const name=stage===4&&written.draft?'Продолжить черновик':stage===4&&written.review?'Пора решить парную задачу':rows[stage][0];
+  const name=stage!==4?rows[stage][0]:written.draft?'Продолжить черновик':
+   written.review?'Пора решить парную задачу':written.waiting?'Проверить даты повторения':
+   written.count===written.total?'Все работы сохранены':rows[stage][0];
   const text=hero.firstElementChild;
   text.querySelector('.eyebrow').textContent='Следующий шаг · '+(stage+1)+' из 5';
   text.querySelector('h2').textContent=name;
-  text.querySelector('h2 + p').textContent=rows[stage][1];
+  text.querySelector('h2 + p').textContent=stage===4&&written.waiting?
+   'У каждой пары своя дата повторения. Пока можно разобрать трудную задачу из практикума.':
+   stage===4&&written.count===written.total&&!written.draft?'Сверь решения с учителем. Для повторной попытки открой нужную работу.':rows[stage][1];
   const a=text.querySelector('a');
   a.href=next;
   a.textContent='Продолжить →';
