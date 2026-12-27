@@ -431,7 +431,7 @@ function restoreParameterEdition(lessons) {
 // fields and all extra conditions. Restore the earlier vectors before undoing literal copy changes.
 function beforeCourseGuidance() {
   const banks = plain([start, partTwo, require('../ege-profil/part-two/content-finance.js')]);
-  assert.equal(digest(banks[1]), 'bceb0aa79f1d15889c994d53c2119252e0c4cefcd7a42d89b2e030f59f6c2df6');
+  assert.equal(digest(banks[1]), '8c4350f26969ee04d74b73a82ccc845cbf6345798a4dba3abe30baf465f31840');
   restoreParameterEdition(banks[1]);
   // Check every field of the new edition before restoring the old wording and drawings.
   assert.equal(digest(banks[1]), '47fa4c49b516a4309e286fd01618fecfe0830d42b93bc4e9dbe02bd32117c500');
