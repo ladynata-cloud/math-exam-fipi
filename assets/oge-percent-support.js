@@ -113,7 +113,12 @@
     series.id = 'percent-series';
     series.setAttribute('role', 'status');
     series.style.cssText = 'font-size:14px;line-height:1.45;margin-bottom:8px';
-    question.before(series);
+    // Give the first short-phone screen to the illustrated exercise and input.
+    if (slug === 'percent-of-number-and-whole' && params.get('start') === 'part') {
+      $('view-practice').append(series);
+    } else {
+      question.before(series);
+    }
     const explanation = document.createElement('p');
     explanation.className = 'note';
     explanation.textContent = 'Галочка появится за три верных ответа подряд с первой попытки по одному навыку. После ошибки, подсказки или разбора серия начинается заново. Проверка идёт отдельно.';
@@ -211,7 +216,7 @@
           lock();
         } else if (id === 'p-check' && fb.classList.contains('good')) {
           setHelpHidden(true);
-          if (wrong && !assisted) fb.querySelector('b').textContent = 'Верно после исправления.';
+          if (wrong && !assisted) fb.querySelector('b').textContent = 'Верно после исправления, с поддержкой.';
           lock();
         } else {
           if (id !== 'p-check') {
