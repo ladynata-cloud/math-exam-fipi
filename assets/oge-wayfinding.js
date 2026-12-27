@@ -578,9 +578,11 @@
     const graphSettings = path==='/trainers/oge-task11-graphs-trainer.html' && id('task11-settings');
     const quotientExercise = path.endsWith('/quotient-estimate.html') && document.querySelector('main.estimate-page');
     const roundingExercise = path==='/trainers/rounding-stepwise.html' && document.querySelector('main.page');
+    const fractionExercise = path.endsWith('/fraction-common-denominator.html') && document.querySelector('main.wrap');
     if(graphSettings)graphSettings.before(host);
     else if(quotientExercise)quotientExercise.after(host);
     else if(roundingExercise)roundingExercise.after(host);
+    else if(fractionExercise)fractionExercise.after(host);
     else bar.after(host);
   }else{
     const geometry=id('oge-book-step');
