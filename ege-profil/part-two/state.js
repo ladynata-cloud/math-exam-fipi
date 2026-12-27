@@ -319,6 +319,21 @@ function completeSet(input,variable){
  for(let term of terms){
   term=term.trim();
   if(!term)return null;
+  // The parameter form |a| = c names the same singleton or pair as ±c
+  // only when c is nonnegative. Preserve exact rational comparisons.
+  if(variable==='a'){
+   const magnitude=/^\|\s*a\s*\|\s*=\s*(.+)$/.exec(term)||/^(.+?)\s*=\s*\|\s*a\s*\|$/.exec(term);
+   if(magnitude){
+    const value=parseEndpoint(magnitude[1],false);
+    if(!value)return null;
+    if(value.numerator<0n)tokens.push('(0;0)');
+    else{
+     const c=value.numerator+'/'+value.denominator;
+     tokens.push('{-'+c+';'+c+'}');
+    }
+    continue;
+   }
+  }
   const pair=new RegExp('^(?:'+variable+'\\s*=\\s*)?±\\s*(.+)$').exec(term);
   if(pair){
    if(!/^\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?$/.test(pair[1]))return null;

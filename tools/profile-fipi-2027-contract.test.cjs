@@ -383,13 +383,57 @@ function restoreCalculusWording(lessons) {
   assert.equal(edits, 11);
 }
 
+// Restore only the four appended questions, the new retry prompts and the
+// previous wording. All original IDs, task prompts, step keys and finals
+// remain in place for every historical assertion below.
+function restoreParameterEdition(lessons) {
+  const group = lessons.filter(l => l.id.startsWith('param-'));
+  assert.equal(group.length, 6);
+  for (const l of group) {
+    assert.equal(l.tasks.length, 6);
+    for (const t of l.tasks) {
+      for (const s of t.steps) {
+        assert.ok(typeof s.revisit === 'string' && s.revisit.trim().length > 0);
+        delete s.revisit;
+      }
+      if (l.id !== 'param-system') continue;
+      const R = t.meta.R;
+      assert.deepEqual(t.steps.slice(3).map(s=>s.answers), [[2*R*R], [0], [R*R], [-R-1]]);
+      t.steps.splice(3, 4);
+      t.steps[0].prompt = 'Сколько значений x даёт один корень t = |x| > 0?';
+      t.steps[0].hint = 'Отметьте на оси все точки на расстоянии t от нуля. Проверьте, все ли возможные знаки x вы учли.';
+      t.steps[0].explanation = 'Каждый положительный t даёт две точки системы.';
+      t.steps[1].prompt = `При t = 0 необходимо a² = ${R*R}. Какое отрицательное значение a является кандидатом?`;
+      t.steps[1].explanation = `Проверяем a = −${R} и a = ${R}.`;
+      t.steps[2].hint = 'Ищем t > 0. Разделите 2t(t − ' + R + ') = 0 на 2t и решите оставшееся уравнение.';
+      t.steps[2].explanation = `t = 0 даёт одну точку, t = ${R} — две: всего три.`;
+      t.finalHints = [`Для нечётного числа точек нужен x = 0. Какая из возможностей a = ±${R} даёт ещё и положительный корень по t = |x|?`,
+        'Найдите, сколько различных положительных корней может иметь квадратное уравнение по t = |x|. Сколько точек даёт каждый такой корень?'];
+      t.solution = [
+        `Положим t = |x| ≥ 0. Тогда t² + (t + a)² = ${R*R}, то есть 2t² + 2at + a² − ${R*R} = 0.`,
+        `Для трёх точек необходим t = 0, значит a = ±${R}. При a = ${R} вторым корнем будет −${R}, он недопустим; остаётся одна точка.`,
+        `При a = −${R} корни t = 0 и t = ${R}. Получаем (0; −${R}), (${R}; 0), (−${R}; 0): ровно три точки.`,
+        `Квадратное уравнение даёт не более двух положительных t, то есть не более четырёх точек. При a = −6·${R}/5 оба корня положительны и различны: a² < 2R², a < 0, a² > R². Поэтому максимум четыре достижим.`
+      ];
+    }
+  }
+  const system = group.find(l=>l.id === 'param-system');
+  system.title = 'Система с |x|: считать точки, а не корни замены';
+  system.goal = 'Различать число неотрицательных корней замены и число решений исходной системы.';
+  system.theory = [
+    'После замены t = |x| нужно сохранить t ≥ 0.',
+    'Корень t &gt; 0 даёт два значения x: ±t. Корень t = 0 даёт только одно.',
+    'Для нечётного числа точек системы сначала проверьте возможность t = 0; затем считайте остальные допустимые корни.'
+  ];
+}
+
 // Preserve the exact pre-guidance banks from #1094. The new seals include all
 // fields and all extra conditions. Restore the earlier vectors before undoing literal copy changes.
 function beforeCourseGuidance() {
   const banks = plain([start, partTwo, require('../ege-profil/part-two/content-finance.js')]);
   // №15. Seal the entire current Part Two bank before undoing only the
   // 36 follow-up blocks, six revised prompts and four appended explanations.
-  assert.equal(digest(banks[1]), 'd12b8a27eec2fca57774de0a282e3005fc8caaef7a0bdf4177f7e2d99e4370c6');
+  assert.equal(digest(banks[1]), '15f791a930c9bbca548ad65fb94a2e0b03ab54bb2d0c65e1ad554d78bad73108');
   {
     const tasks = banks[1].filter(l => l.exam === 16).flatMap(l => l.tasks);
     assert.equal(tasks.length, 36);
@@ -417,6 +461,8 @@ function beforeCourseGuidance() {
     assert.equal(explanations.length, 4);
   }
 
+  assert.equal(digest(banks[1]), '0592094acdc492b1129472143558b30ba317ef29c39dd7721b35354ef490c428');
+  restoreParameterEdition(banks[1]);
   // The new geometry explanations precede the historical inverse for plane geometry.
   // Check the whole bank and permit only the 46 text edits, never answer keys or task IDs.
   assert.equal(digest(banks[1]), '21bf0ee0f477b1d9d4567fa09f5fa543cb2238cab6cbcff35267802adc284a75');
