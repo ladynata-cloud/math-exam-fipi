@@ -132,6 +132,7 @@ footer{font-size:.87rem;padding:12px 3px}
 <footer id="foot"></footer>
 </main>
 <script src="board-bridge.js"></script>
+<script src="atanasyan-sections.js?v=20261227"></script>
 <script>
 (()=>{
 'use strict';
@@ -1407,6 +1408,12 @@ register('college', (() => {
   return {title:'Колледж · Билет № 1',subtitle:'Графики и разминка · Задания № 7–24 с пошаговым решением',css,tasks};
 })());
 const board=window!==parent&&window.frameElement?.id==='trainerFrame';
+if(window.AtanasyanSections)register('atansections',window.AtanasyanSections());
+else if(new URLSearchParams(location.search).get('unit')==='atansections'){
+ $('title').textContent='Сечения по Атанасяну';
+ $('work').textContent='Не удалось загрузить задания. Обновите страницу, чтобы повторить загрузку.';
+ $('nav').remove();$('board').remove();return;
+}
 if(board)document.body.classList.add('board');
 const keys=Object.keys(units),items=key=>units[key].tasks;
 const addr=new URLSearchParams(location.search),startUnit=Object.hasOwn(units,addr.get('unit'))?addr.get('unit'):'pyth';
@@ -1516,10 +1523,21 @@ function examNumber(n){
   $('examMsg').textContent='Перейти к билету может учитель, когда ход у него. Проверьте подключение комнаты.';
  }
 }
-const names={pyth:'Теорема Пифагора',quad:'Неполные квадратные уравнения',sections:'Сечения многогранников',college:'Колледж · Графики и билет № 1'};
+const names={atansections:'Атанасян · Сечения 10–11',pyth:'Теорема Пифагора',quad:'Неполные квадратные уравнения',sections:'Сечения многогранников',college:'Колледж · Графики и билет № 1'};
 for(const u of keys)$('unit').add(new Option(names[u],u));
 function ticketMenu(unit){
  const area=$('ticket');
+ area.setAttribute('aria-label',S.unit==='atansections'?'Карта курса':'Билет № 1');
+ if(S.unit==='atansections'){
+  const group=unit.tasks[S.task].group;
+  const chapters=[...new Set(unit.tasks.map(t=>t.group))];
+  const within=unit.tasks.map((t,i)=>({t,i})).filter(({t})=>t.group===group);
+  area.innerHTML='<select id="chapter" aria-label="Раздел курса">'+chapters.map(g=>'<option value="'+unit.tasks.findIndex(t=>t.group===g)+'"'+(g===group?' selected':'')+'>'+esc(g)+'</option>').join('')+'</select>'+
+    '<button id="numberList" aria-expanded="'+S.ref+'">'+(S.ref?'Скрыть номера':'Номера раздела')+' · '+within.filter(({i})=>S.done.includes(i)).length+'/'+within.length+'</button>'+
+    (S.ref?'<div class="numbers">'+within.map(({t,i})=>'<button data-problem="'+i+'"'+(i===S.task?' aria-current="step"':'')+' title="'+esc(t.name)+'">'+(S.done.includes(i)?'✓ ':'')+esc(t.code)+'</button>').join('')+'</div>':'');
+  $('chapter').onchange=e=>go(Number(e.target.value));
+  return;
+ }
  if(S.unit!=='college'){area.replaceChildren();return}
  let solved=0;
  const buttons=unit.tasks.map((t,i)=>{
@@ -1537,13 +1555,17 @@ function nav(unit){
  $('sub').textContent=unit.subtitle;
  document.body.className=(board?'board ':'')+S.unit;
  $('unit').value=S.unit;
- $('ticket').hidden=S.unit!=='college';
+ $('ticket').hidden=S.unit!=='college'&&S.unit!=='atansections';
  ticketMenu(unit);
- const menu=$('task');menu.replaceChildren();let group;
+ const menu=$('task');
+ const signature=S.unit+'|'+S.done.join(',');
+ if(menu.dataset.signature!==signature){
+ menu.dataset.signature=signature;menu.replaceChildren();let group;
  list.forEach((entry,i)=>{
   if(group?.label!==entry.group){group=document.createElement('optgroup');group.label=entry.group;menu.append(group)}
-  group.append(new Option((S.done.includes(i)?'✓ ':'')+(entry.number?'':(i+1)+'. ')+entry.name,String(i)));
+  group.append(new Option((S.done.includes(i)?'✓ ':'')+(entry.number||entry.code?'':(i+1)+'. ')+entry.name,String(i)));
  });
+ }
  menu.value=String(S.task);
  $('prev').disabled=!S.task;$('next').disabled=S.task===list.length-1;
  const url='/trainers/lesson-lab.html?unit='+S.unit+(S.task?'&n='+(S.task+1):'');
@@ -1578,7 +1600,7 @@ function render(){
  const error=S.result!==-1?'':typeof s.error==='function'?s.error(value(S,s)):s.error;
  const later=solved?(final?'К повторению':'Следующее задание →'):'Дальше →';
  $('work').innerHTML=
-  '<div class="meta"><b>'+esc(t.number?'№ '+t.number+' · '+(t.number>20?'Дополнительная часть':'Обязательная часть'):t.group)+'</b><span>Шаг '+(S.k+1)+' из '+count+'</span></div>'+
+  '<div class="meta"><b>'+esc(t.code?t.name:t.number?'№ '+t.number+' · '+(t.number>20?'Дополнительная часть':'Обязательная часть'):t.group)+'</b><span>Шаг '+(S.k+1)+' из '+count+'</span></div>'+
   '<div class="rail">'+t.steps.map((_,i)=>'<span class="'+(i<S.k||i===S.k&&ok?'past':i===S.k?'now':'')+'"></span>').join('')+'</div>'+
   (t.intro?'<div id="intro">'+t.intro+'</div>':'')+
   '<div id="split" class="'+(drawing?'with':'')+'">'+(drawing?'<div id="art">'+drawing+'</div>':'')+
@@ -1646,6 +1668,10 @@ document.addEventListener('click',e=>{
  else if(d.ticket&&S.unit==='college'){
   const target=items(S.unit).findIndex(t=>t.number===Number(d.ticket));
   if(target>=0&&target!==S.task)go(target);
+ }
+ else if(S.unit==='atansections'&&b.id==='numberList'){S.ref=!S.ref;change()}
+ else if(S.unit==='atansections'&&d.problem!==undefined){
+  if(Number(d.problem)===S.task){S.ref=false;change()}else go(Number(d.problem));
  }
  else if(d.exam)examNumber(Number(d.exam));
  else if(b.id==='help'){S.hint=!S.hint;if(S.hint)mark('helped');change()}
