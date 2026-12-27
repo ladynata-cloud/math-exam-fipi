@@ -9981,9 +9981,13 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         help:true
       };
     }
-    if (n === 0n) return {first:step < 0,part:q.steps[0][0],help:true,message:repeat
-      ? `При a = 0 корни 0 и ${sum}. Нуль не положителен. Теперь по условию D > 0 найди правую границу.`
-      : `При a = 0 получаем x(x − ${sum}) = 0. Один корень нулевой. Нужен положительный параметр. Когда корни совпадут?`};
+    if (n === 0n) return {
+      first:step < 0,part:q.steps[0][0],help:true,
+      context:repeat
+        ? `При a = 0 корни 0 и ${sum}. Нуль не положителен. Теперь по условию D > 0 найди правую границу.`
+        : `При a = 0 получаем x(x − ${sum}) = 0. Один корень нулевой. Нужен положительный параметр.`,
+      message:q.steps[1][0]
+    };
     if (n < 0n) return {help:true,message:repeat
       ? `По Виету x₁x₂ = a. Отрицательное произведение означает разные знаки. Какой знак нужен у a?`
       : 'Могут ли два положительных числа иметь отрицательное произведение? Проверь знак a.'};
@@ -10370,6 +10374,7 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
       function show(error) {
         if (error.part) {
           msg.replaceChildren(tag('strong','','Число подходит к этому шагу'),tag('div','',error.part),
+            ...(error.context ? [tag('div','',error.context)] : []),
             tag('strong','','Дальше'),tag('div','',error.message));
         } else msg.textContent = error.message;
         if (error.probe) {

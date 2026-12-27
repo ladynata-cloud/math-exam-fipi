@@ -209,6 +209,8 @@ test('Rehearsal distinguishes both ends, weak maximum, noninteger, negative D an
   const q=bank[18](i),{limit}=q.parameterRoots;
   assert.equal(feedback(q,String(limit-1)),null);
   assert.equal(feedback(q,'0').first,true);
+  assert.match(feedback(q,'0').context,/нулевой/);
+  assert.equal(feedback(q,'0').message,q.steps[1][0]);
   assert.equal(feedback(q,'0',0),null);
   assert.equal(feedback(q,String(limit),1),null);
   assert.match(feedback(q,String(limit)).message,/дискриминант/);
