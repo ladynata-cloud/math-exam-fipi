@@ -274,10 +274,43 @@ def diagnosis(browser,w):
     print(w,'9/10 → tyres → next attempt, tile and AC labels OK',flush=True)
     ctx.close()
 
+def two_tabs(browser):
+    ctx, first, errors = profile(browser, 360)
+    stale = ctx.new_page()
+    stale.on('pageerror', lambda error: errors.append(str(error)))
+    # A suspended tab can resume before it processes its queued storage event.
+    stale.add_init_script("""const originalOn = window.addEventListener;
+      window.addEventListener = function(type, listener, options) {
+        if (type !== 'storage') originalOn.call(this, type, listener, options);
+      };""")
+    checkpoint = PRACTICE + '?t=d07&school=check'
+    for tab in (first, stale):
+        tab.goto(checkpoint)
+        tab.locator('#check-input').wait_for()
+    first.get_by_role('button', name='Подсказка', exact=True).click()
+    stale.locator('#check-input').fill('7')
+    stale.locator('#check-input').press('Enter')
+    assert stale.evaluate("school.checkData('d07').hint")
+    stale.locator('#check-input').fill('3')
+    stale.locator('#check-input').press('Enter')
+    assert stale.evaluate("school.checkData('d07').grades") == ['help']
+    first.reload()
+    first.get_by_role('button', name='Вторая задача', exact=False).click()
+    first.locator('#check-input').fill('5')
+    first.locator('#check-input').press('Enter')
+    # An old action cannot erase the already completed stage.
+    stale.get_by_role('button', name='Вторая задача', exact=False).click()
+    stale.reload()
+    assert stale.evaluate("school.checkData('d07').grades") == ['help', 'solo']
+    assert not errors, errors
+    print('Late events across two tabs keep help, mistakes and finished grades', flush=True)
+    ctx.close()
+
 if __name__=='__main__':
     with sync_playwright() as pw:
         b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
         try:
+            two_tabs(b)
             book_page(b)
             extras(b)
             report(b)

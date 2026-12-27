@@ -38,7 +38,9 @@ function currentPage(file){
   publicHtml=prior.replace(snippet,'');
  }
  if(prior!==reviewed){
-  const bindings=rollout.sourceBindingUpdates.filter(x=>x.task==='docs/tasks/OGE_LITRES_DEC27.md'&&
+  const later=/^trainers\/oge-1-5-trainers\/practice-1-5-(land-plots|stoves|tariffs|tires)\.html$/.test(file);
+  const task=later?'docs/tasks/OGE_DOWNLOADS_DEC28.md':'docs/tasks/OGE_LITRES_DEC27.md';
+  const bindings=rollout.sourceBindingUpdates.filter(x=>x.task===task&&
     x.changedPaths.length===1&&x.changedPaths[0]===file&&x.previousBinding?.afterSha256===sha(prior));
   assert.equal(bindings.length,1,file+': exact pre-Litres navigator binding');
   assert.equal(sha(publicHtml),bindings[0].previousBinding.beforeSha256,file+': historical page without navigator');

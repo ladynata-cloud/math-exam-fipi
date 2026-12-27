@@ -109,3 +109,23 @@
 #oge-book-step .bk-transfer .bk-note{font-size:14px}
 #oge-book-step .bk-transfer ol{padding-left:1.45em}
 #oge-book-step .bk-transfer button{margin:5px 6px 5px 0}
+
+/* On a narrow phone the closed entry used to stack the title, the exercise
+   and three rows of links in two half-width columns. Keep both rows usable
+   above the proof. Opening the exercise still gives it the entire width. */
+@media screen and (max-width:480px){
+ .thematic-lesson #oge-book-step:not([open]),
+ .thematic-lesson #oge-book-step:not([open]) + .bk-course{grid-column:1/-1}
+ .thematic-lesson #oge-book-step:not([open]) summary{
+   display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:2px 6px
+ }
+ .thematic-lesson #oge-book-step:not([open]) summary span:after{content:none}
+ .thematic-lesson #oge-book-step:not([open]) summary .bk-cta{
+   grid-column:2;grid-row:1/3;margin:0;padding:5px 2px;min-height:44px;
+   display:grid;place-items:center;line-height:1.25
+ }
+ .thematic-lesson #oge-book-step:not([open]) + .bk-course{
+   display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;margin-top:4px
+ }
+ .thematic-lesson #oge-book-step:not([open]) + .bk-course .bk-return{margin:0;width:auto}
+}

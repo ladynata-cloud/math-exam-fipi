@@ -215,7 +215,7 @@
       if((event==='solved'||event==='solved_hint')&&assisted(data.sub)){
         const guided=current.mode==='guided';
         const status=current.mount.querySelector(guided?'.guide-done .gd-h':'.fb.good');
-        if(status)status.textContent=(current.help?'Решено с помощью.':'Ошибка исправлена.')+
+        if(status)status.textContent=(current.help?'Верно с помощью.':'Верно, ошибка исправлена.')+
           ' Для самостоятельного зачёта реши другую задачу с первой попытки.';
         event='solved_hint';
       }

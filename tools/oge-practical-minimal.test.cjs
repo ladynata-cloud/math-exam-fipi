@@ -64,7 +64,33 @@ test('all inline engines match their reviewed snapshots outside explicit UI norm
   inline(html).forEach((s,i)=>new vm.Script(s,{filename:name+':'+i}));
   // Reverse only exact reviewed book corrections; historical hashes stay pinned.
   const file='trainers/oge-1-5-trainers/'+name;
-  const original=/^(?:percent-table-trainer|practice-1-5-roads-grid)\.html$/.test(name)?restoreLitresEdits(file,html):html;
+  let original=/^(?:percent-table-trainer|practice-1-5-(?:roads-grid|land-plots|stoves|tariffs|tires))\.html$/.test(name)?restoreLitresEdits(file,html):html;
+  // The reviewed paper engine already includes the stricter Litres parser.
+  // Recover that exact revision for this gate, including the parser.
+  if(name==='practice-1-5-paper-sheets.html'){
+    const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
+    assert.equal(hash(html),'b8eba50aca39768310eb2043d13acb0971d62f760490a66c5b3abd3fe3ecd54e');
+    const edits=[
+      {
+        "offset": 36722,
+        "before": "листов",
+        "after": "'+plural(ans,'лист','листа','листов')+'"
+      },
+      {
+        "offset": 47215,
+        "before": "Пачка '+pack+' лист. — '+ru(totalG)+' г'+(unit==='кг'?' = <b>'+ru(value)+' кг</b>':' = ",
+        "after": "Масса пачки из '+pack+' листов равна '+ru(perG)+' · '+pack+' = '+(unit==='кг'?ru(totalG)+' г = <b>'+ru(value)+' кг</b>':'"
+      }
+    ];
+    let raw=Buffer.from(html);
+    for(const {offset,before,after} of edits.reverse()){
+      const end=offset+Buffer.byteLength(after);
+      assert.equal(raw.subarray(offset,end).toString(),after);
+      raw=Buffer.concat([raw.subarray(0,offset),Buffer.from(before),raw.subarray(end)]);
+    }
+    assert.equal(hash(raw),'87cb11c2ce535143dcb29dc4051824b50c769f85e2051241de0e840b49146530');
+    original=raw.toString();
+  }
   const historical=restoreHistoricalBytes(file,restoreTyreHints(file,original));
   const normalized=normalize(name,inline(historical).join('\n'));
   assert.equal(crypto.createHash('sha256').update(normalized).digest('hex'),ENGINE_HASHES[name],name);

@@ -141,14 +141,20 @@ function create({main,items,bank,extra,read,write,state,nav,esc,rich,render,mark
     note.className='good';note.textContent=why;field.readOnly=true;form.querySelector('.actions').remove();
    };
    if(row.done){solved();return;}
-   field.oninput=()=>{row.value=field.value;keep();};
+   field.oninput=()=>{
+    if(note.className==='notice'){note.textContent='';note.className='';}
+    row.value=field.value;keep();
+   };
    form.querySelector('[type=button]').onclick=()=>{row.help=true;keep();note.className='soft';note.textContent=hint;};
    form.onsubmit=e=>{
     e.preventDefault();row.value=field.value;
+    if(!Number.isFinite(MEMath.read(field.value))){
+     note.className='notice';note.textContent='Введи число или дробь. Например, 1/2.';field.focus();return;
+    }
     if(!MEMath.eq(field.value,expected)){
      row.misses=(row.misses||0)+1;keep();note.className='notice';
      const reason=Object.entries(errors).find(([v])=>MEMath.eq(v,field.value))?.[1];
-     note.textContent=Number.isFinite(MEMath.read(field.value))?(reason||hint):'Введи число или дробь. Например, 1/2.';
+     note.textContent=reason||hint;
      return;
     }
     row.done=Date.now();keep();solved();
@@ -286,7 +292,8 @@ function create({main,items,bank,extra,read,write,state,nav,esc,rich,render,mark
   for(const b of main.querySelectorAll('[data-symbol14]'))b.onclick=()=>{
    const el=f.number14,i=el.selectionStart,j=el.selectionEnd,s=b.textContent;
    if(el.value.length>126)return;
-   el.setRangeText(s==='√'?'√()':s,i,j,'end');el.focus();if(s==='√')el.setSelectionRange(i+2,i+2);capture();
+   el.setRangeText(s==='√'?'√()':s,i,j,'end');el.focus();if(s==='√')el.setSelectionRange(i+2,i+2);
+   el.dispatchEvent(new Event('input',{bubbles:true}));
   };
   sketch($('#sketch14'),p,save);
   const markHelp=v=>{
@@ -322,7 +329,11 @@ function create({main,items,bank,extra,read,write,state,nav,esc,rich,render,mark
     <p id="missing14" role="status"></p><details><summary>Как оценивают оба пункта</summary><p>3 балла требуют верного доказательства а) и обоснованного ответа б). Если а) пропущено, самостоятельное верное решение б) даёт 2 балла. Если оно опирается на недоказанное а), возможен 1 балл. За одно верное доказательство а) тоже можно получить 1 балл.</p>
     <p>При арифметической ошибке в обоснованном б) получают 2 балла с верным а) и 1 без него. <a href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory">Материалы ФИПИ</a></p></details>`;
    const boxes=[...main.querySelectorAll('[data-criterion]')];
-   for(const el of boxes)el.onchange=()=>{p.checks=boxes.map(b=>b.checked);save();};
+   for(const el of boxes)el.onchange=()=>{
+    p.checks=boxes.map(b=>b.checked);
+    if(p.checks.every(Boolean))$('#missing14').textContent='';
+    save();
+   };
    const end=()=>{
     forPrint();$('#attempt14').textContent=result(p);
     out.textContent='Число верно. Самопроверка завершена. Покажи запись обоих пунктов учителю.';
@@ -382,9 +393,10 @@ function create({main,items,bank,extra,read,write,state,nav,esc,rich,render,mark
   const out=$('#observe14'),field=$('#prediction14 input');
   $('#before14').onclick=()=>{draw(1);out.className='soft';out.textContent='Исходное положение. SO = '+h+', MP = '+h/2+'.';};
   $('#scale14').onchange=()=>{field.value='';$('#before14').click();};
+  field.oninput=()=>{if(out.className!=='soft'){out.textContent='';out.className='';}};
   $('#prediction14').onsubmit=e=>{
    e.preventDefault();const r=+$('#scale14').value;
-   if(!Number.isFinite(MEMath.read(field.value))){out.textContent='Введи число или дробь, например 1/2.';return;}
+   if(!Number.isFinite(MEMath.read(field.value))){out.className='notice';out.textContent='Введи число или дробь, например 1/2.';return;}
    draw(r);const yes=MEMath.eq(r,field.value);
    out.className=yes?'good':'notice';
    const format=v=>v.toLocaleString('ru-RU',{maximumFractionDigits:2});

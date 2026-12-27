@@ -400,6 +400,41 @@ Compress-Archive -Path $items.FullName -DestinationPath $dst -Force
   }
 }
 
+
+// The downloadable map opens web lessons. Inside the ZIP the SAME map must
+// keep its sibling links, including the diagnostic's extra packaging exercise.
+function packageOgePlots(pkgDir, webMap) {
+  const practiceDir = path.join(pkgDir, 'oge-basics');
+  const basics = repoPath('trainers/oge-basics');
+  const extra = 'oge-basics/rounding.html?practice=packages';
+  ensureDir(practiceDir);
+  for (const asset of ['learning-loader.js', 'basics-help.css', 'basics-help.js',
+    'basics-standalone.css', 'basics-standalone.js', 'practice-steps.js']) {
+    copyFile(path.join(basics, asset), path.join(practiceDir, asset));
+  }
+  const rounding = stripOgeMenu(offlineHtml(path.join(basics, 'rounding.html')).toString('utf8'));
+  fs.writeFileSync(path.join(practiceDir, 'rounding.html'), rounding.replace(
+    '<a href="index.html">← К карте математической базы</a>',
+    '<a href="../practice-1-5-entry-diagnostic-2026.html">← К диагностике</a>'), 'utf8');
+
+  for (const name of fs.readdirSync(pkgDir)) {
+    if (!name.endsWith('.html') || name === 'index.html') continue;
+    const file = path.join(pkgDir, name);
+    if (name === 'oge-1-5-trainers.html') continue;
+    let html = stripOgeMenu(stripDownloadPanel(fs.readFileSync(file, 'utf8')))
+      .replace(/<link\b[^>]*\bhref="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"]*"[^>]*>\s*/gi, '');
+    if (name === 'practice-1-5-entry-diagnostic-2026.html') {
+      if (html.split('../' + extra).length !== 2) throw Error('Unexpected packaging exercise URL');
+      html = html.replace('../' + extra, extra);
+    }
+    fs.writeFileSync(file, html, 'utf8');
+  }
+  // Readers may start with either filename. Neither should leave the archive.
+  copyFile(path.join(pkgDir, 'practice-1-5-map.html'), path.join(pkgDir, 'oge-1-5-trainers.html'));
+  return stripOgeMenu(webMap).replace('<div class="wrap">', '<div class="wrap">\n' +
+    '<p>Эта карта открывает занятия на сайте. Для работы без интернета <a href="https://mathexam.space/downloads/trainers/oge-1-5-trainers/oge-1-5-trainers-package.zip">скачайте ZIP</a>, распакуйте его и откройте index.html.</p>');
+}
+
 function prepareTrainer(entry) {
   if (!entry.public) return;
 
@@ -459,6 +494,11 @@ function prepareTrainer(entry) {
   for (const asset of entry.assets || []) {
     copyAssetToPackage(asset, destDir, Boolean(entry.assetCopyRoot));
     copyAssetToPackage(asset, pkgDir, Boolean(entry.assetCopyRoot));
+  }
+
+  if (entry.slug === 'oge-1-5-trainers' && entry.mode === 'folder') {
+    const linkedMap = packageOgePlots(pkgDir, cleanHtml);
+    fs.writeFileSync(path.join(destDir, htmlName), linkedMap, 'utf8');
   }
 
   if (entry.slug === 'geometry-course' && entry.mode === 'folder') {

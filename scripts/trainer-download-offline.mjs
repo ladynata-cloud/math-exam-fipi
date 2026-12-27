@@ -5,6 +5,24 @@ const origin = 'https://mathexam.space';
 const mime = { '.gif': 'image/gif', '.png': 'image/png' };
 const policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:";
 
+// The classroom adapter normally records graph help even outside a room.
+// The download omits that adapter. Remember help against the native task
+// object so closing the panel cannot erase it or affect the next question.
+function trackGeometryHelp() {
+  const current = document.body.dataset.ogeGeometry === '17' ? () => CUR : () => TR.task;
+  const helped = new WeakSet();
+  Object.defineProperty(window, 'OgeGeometryHelpUsed', { get: () => helped.has(current()) });
+  document.addEventListener('click', event => {
+    const button = event.target.closest('button,a,[data-act],summary');
+    if (!button) return;
+    if ((button.id === 'courseHintToggle' && document.getElementById('courseHintPanel')?.hidden) ||
+        button.closest('#courseHintPanel')) {
+      const task = current();
+      if (task) helped.add(task);
+    }
+  }, true);
+}
+
 export function exportStandalone(root, html, entry) {
   const source = new URL(entry.sourceHtml, origin);
   const inline = new Set(entry.inlineAssets);
@@ -67,6 +85,10 @@ export function exportStandalone(root, html, entry) {
       const src = attrs.match(/\s+src="([^"]+)"/i);
       if (!src) return tag;
       const key = asset(src[1]);
+      if (!key && new URL(src[1], source).pathname === '/trainers/oge-geometry-board.js' &&
+          ['/trainers/oge-task17-quadrilaterals.html', '/trainers/oge-task18-grid.html'].includes(source.pathname)) {
+        return `<script data-offline-geometry-help>\n(${scriptText(trackGeometryHelp.toString())})();\n</script>`;
+      }
       if (!key) return '';
       if (/\s(?:async|type|integrity)\b/i.test(attrs)) throw new Error(`Unsupported script attributes: ${tag}`);
       const options = attrs.replace(src[0], '').replace(/\s+defer\b/i, '');

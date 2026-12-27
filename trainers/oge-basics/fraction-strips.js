@@ -222,11 +222,11 @@ function mountStripLesson(host, practiceUrl) {
       reason = 'Впиши целое число над чертой ' + (first ? 'первой' : 'второй') + ' дроби.';
     } else if (factor === 1) {
       reason = 'Размер клетки уже тот же. Сверь число цветных клеток с числителем этой дроби.';
-    } else if (hint) {
-      reason = 'Чтобы узнать число клеток в одной доле, раздели ' + p.common + ' на ' + d + '.' +
-        (n > 1 ? ' Сколько клеток в ' + n + ' таких долях?' : ' Проверь по закрашенной части.');
-    } else if (entered === (first ? p.rightParts : p.leftParts)) {
+    } else if (entered === (first ? p.rightParts : p.leftParts) && entered !== n) {
       reason = 'Столько закрашено на другой полоске. Пересчитай клетки от начала до цветного края на этой.';
+    } else if (hint) {
+      reason = 'Клеток в одной доле: ' + p.common + ' : ' + d + ' = ' + factor + '.' +
+        (n > 1 ? ' Сколько клеток в ' + n + ' таких долях?' : ' Проверь по закрашенной части.');
     } else if (entered === p.common) {
       reason = 'Это все клетки полоски. Сосчитай только закрашенные.';
     } else if (entered === factor && n > 1) {

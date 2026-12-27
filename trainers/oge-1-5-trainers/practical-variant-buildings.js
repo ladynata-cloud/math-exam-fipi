@@ -170,7 +170,7 @@
       const solution = VIEWS[key].solve();
       const units = { 1: 'Запиши четыре цифры подряд в порядке строк таблицы.', 2: 'Сколько целых упаковок нужно купить?', 3: 'Запиши площадь в квадратных метрах.', 4: 'Запиши, на сколько процентов больше площадь.', 5: 'Запиши наименьшую полную стоимость в рублях.' };
       const node = api.question({
-        id: 'apartment-' + group,
+        id: 'apartment-' + group, attemptId: identity,
         number: group,
         condition,
         fields: [{ key: 'answer', label: units[group], value: cache.value, type: 'text', inputMode: group < 3 ? 'numeric' : 'decimal' }],
