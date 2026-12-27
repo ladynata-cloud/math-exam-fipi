@@ -17,11 +17,15 @@ const lessonLabel=lesson=>isFinance(lesson)?examMap.label(16):labelFor(lesson.ex
 const lessonGroupURL=lesson=>isFinance(lesson)?examMap.hash(16):groupURL(lesson.exam);
 // Route by the public exam map. The stored legacy keys put optimization
 // between inequalities and geometry, and finance has a separate question bank.
+function chapterLessons(number){
+ const group=lessons.filter(l=>l.exam===number);
+ return number===20&&root.Profile19Route?root.Profile19Route.order(group):group;
+}
 const writtenCourse=(examMap?.entries||[]).filter(e=>e.part===2).flatMap(e=>
- e.number===16?financeLessons:lessons.filter(l=>l.exam===e.legacyPartTwo));
+ e.number===16?financeLessons:chapterLessons(e.legacyPartTwo));
 function lessonSequence(lesson){
  if(writtenCourse.includes(lesson))return writtenCourse;
- return isFinance(lesson)?financeLessons:lessons.filter(l=>l.exam===lesson.exam);
+ return isFinance(lesson)?financeLessons:chapterLessons(lesson.exam);
 }
 const main=document.getElementById('main'),banner=document.getElementById('save-warning'),API=root.ProfilePartTwoState;
 const byLesson=new Map(allLessons.map(l=>[l.id,l])),byTask=new Map();
@@ -111,7 +115,9 @@ function mountSkills(number,lesson){
  if(!root.ProfileSkillMap||root.self!==root.top)return;
  let target=main.querySelector('.modes');
  if(!target){
-  target=document.createElement('div');main.querySelector('h1').after(target);
+  target=document.createElement('div');
+  const path=number===20&&!lesson&&main.querySelector('.r19-path');
+  if(path)path.append(target);else main.querySelector('h1').after(target);
  }
  root.ProfileSkillMap.mount(target,[number],{
   lesson:lesson&&{title:lesson.title,skill:lesson.goal},
@@ -502,7 +508,7 @@ function practiceOrder(group,number){
  return parameterOrder;
 }
 function exam(number){
- const group=lessons.filter(l=>l.exam===number);if(!group.length)return missing();const s=stats(group),last=resume(group);
+ const group=chapterLessons(number);if(!group.length)return missing();const s=stats(group),last=resume(group);
  main.innerHTML=`<a class="back" href="#map">← Все номера второй части</a><p class="eyebrow">ЕГЭ 2027 · ${esc(labelFor(number))}</p><h1>${titles[number]}</h1>${badges(s)}${number===20&&root.self===root.top?`<p><a class="button quiet" href="/trainers/ege-methods.html">Оценка плюс пример</a></p>`:''}${last?`<p><a class="button" href="${taskURL(last.task.id,last.r.helped&&!last.r.drafts.openFinal?.trim()?'guided':modeFor(last.index))}">Продолжить сохранённое условие</a></p>`:''}<div class="grid">${group.map((lesson,i)=>`<section class="card"><span class="eyebrow">Тема ${i+1} из ${group.length}</span><h2>${esc(lesson.title)}</h2><p>${esc(lesson.goal)}</p><p class="caption">${lesson.tasks.length} условий · ${stats([lesson]).independent} самостоятельных ответов</p><a class="button" href="#lesson/${lesson.id}">Начать или продолжить</a></section>`).join('')}</div><section class="panel"><h2>Проверка без подсказок</h2><p>Выберите по одному новому условию каждой темы. Сначала сами определите способ решения. После проверки вернитесь к темам, где понадобилась помощь.</p><div class="actions">${practiceOrder(group,number).map((l,i)=>{const choice=practiceChoice(l,null,number===19),unseen=choice?.task||l.tasks[3];return `<a class="button quiet" href="${taskURL(unseen.id,'independent')}">${number===19?'Задача '+(i+1):esc(l.title)}${!choice?' · повтор':hasIndependentWork(choice.r)?' · продолжить':''}</a>`;}).join('')}</div></section>`;
  if(number===15){
   const markup=stereoRouteMap(group);
@@ -517,6 +523,7 @@ function exam(number){
  if(number===20&&numbers){
   numbers.decorateMap(main,group,store);
   root.Profile19Workshop?.entry(main);
+  root.Profile19Route?.mount(main,group,store);
  }
  mountSkills(number);
  if(number===14)root.ProfileEquationSchoolWorkshop?.mount(main,root.ProfileEquationSchoolRoute);
@@ -533,7 +540,7 @@ function exam(number){
    link.textContent=topic.title;
    nav.append(link);
   }
-  main.querySelector('.stats').after(nav);
+  if(number===20)main.append(nav);else main.querySelector('.stats').after(nav);
  }
  if(entryFor(number)?.number===15&&root.location.protocol!=='file:'){
   const actions=document.createElement('div');
@@ -801,7 +808,7 @@ function completion(item,r,mode,nextIndependent,review,equation){
   nextIndependent&&offerFresh?practiceLink(nextIndependent):
   nextTask?`<a class="button" href="${taskURL(nextTask.id,modeFor(index+1))}">Следующее условие →</a>`:
   nextLesson?`<a class="button" href="#lesson/${nextLesson.id}">Следующая тема →</a>`:'';
- return `<section class="panel complete" id="completion"><h2>Ответы приняты</h2><p>${correctedWithoutHelp(r)?'Ответ исправлен самостоятельно после первой попытки.':r.independent?'Вычислительная часть решена самостоятельно.':'Это работа с опорой или повтор учебного условия.'}${task.proof?' Письменное обоснование требует проверки.':''}</p><div class="actions">${nextLink}<a class="button quiet" href="${lessonGroupURL(lesson)}">Все темы · ${esc(lessonLabel(lesson))}</a></div>${!nextIndependent?'<p class="caption">Новые самостоятельные условия этой темы закончились. Повтор знакомого условия не увеличивает счётчик.</p>':''}</section>`;
+ return `<section class="panel complete" id="completion"><h2>Ответы приняты</h2><p>${correctedWithoutHelp(r)?'Ответ исправлен самостоятельно после первой попытки.':r.independent?'Вычислительная часть решена самостоятельно.':'Это работа с опорой или повтор учебного условия.'}${task.proof?' Письменное обоснование требует проверки.':''}</p><div class="actions">${lesson.exam===20&&root.Profile19Route?root.Profile19Route.after(lesson,r,mode,nextLink):nextLink}<a class="button quiet" href="${lessonGroupURL(lesson)}">Все темы · ${esc(lessonLabel(lesson))}</a></div>${!nextIndependent?'<p class="caption">Новые самостоятельные условия этой темы закончились. Повтор знакомого условия не увеличивает счётчик.</p>':''}</section>`;
 }
 function equationFeedback(status){
  if(status==='correct')return 'Ответ верен.';
@@ -1269,7 +1276,9 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
    if(isNumber){
     const box=document.getElementById('number-step-error');
     box.className='feedback error';box.hidden=false;
-    box.textContent=numbers.guidedError(task,i,value);
+    const misses=store.read(task.id).attempts.filter(a=>a.kind==='step-'+i&&!a.correct).length;
+    box.textContent=numbers.guidedError(task,i,value,misses);
+    input.setAttribute('aria-invalid','true');
     return;
    }
    input.setAttribute('aria-invalid','true');
@@ -1364,7 +1373,11 @@ function addVisualPractice(route){
  first.textContent='Первый шаг самостоятельно';
  first.setAttribute('aria-label','Первый шаг самостоятельно · №'+number);
  if(lesson)title.before(first);
- else{box.append(first);title.after(box)}
+ else{
+  box.append(first);
+  const related=number===19&&main.querySelector('.n19-more');
+  if(related)related.after(box);else title.after(box);
+ }
  if(number===17)return;
  const link=document.createElement('a');
  link.className='button quiet';
@@ -1378,7 +1391,10 @@ function addVisualPractice(route){
   box.append(' ',link);
  }
 }
-async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='work19'&&root.Profile19Workshop){root.Profile19Workshop.render(main,route.slice(1));}else if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);if(version!==routeVersion)return;}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();addVisualPractice(route);
+async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='work19'&&root.Profile19Workshop){
+ const view=route[1]==='first'?root.Profile19First:route[1]==='bridge'?root.Profile19Route:null;
+ (view||root.Profile19Workshop).render(main,route.slice(1));
+}else if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);if(version!==routeVersion)return;}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();addVisualPractice(route);
  const trial=main.querySelector('.cube-proof');
  if(trial)main.querySelector('h1').after(trial);
  const schoolHeading=main.querySelector('[data-school-title]');

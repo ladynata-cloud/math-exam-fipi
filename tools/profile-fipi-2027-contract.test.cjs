@@ -555,8 +555,18 @@ test('H02 preserves H01 parsing, START persistence and the existing exam bank', 
     'ege-profil/start/checks.js': 'cf2db7ec857df82b6aa5a2097a827f96f2da6e2c0e9a56f79c8087664715f242',
     'ege-profil/start/state.js': '62705a036b6e9c1b27b9a930dcfcf6ccb8676331a72d4509f0b7029fe03165ff',
     'ege-profil/exam/bank.js': '305b6bf3477df7c7c238f2b5885c177a144b2e7753d589c1357db8819fa377b8',
-    'ege-profil/exam/variant.html': '5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d'
+    'ege-profil/exam/variant.html': '4e97ede1c18d91de60fd48b4f92841305a3755616bcab28d9cbf8347674fabf4'
   };
+  // The legacy self-check still scores one fragment exactly as before.
+  // Seal the whole new page, then undo only the five display changes to
+  // check every byte of the preceding version, including the scoring logic.
+  const priorVariant = fs.readFileSync(path.join(root, 'ege-profil/exam/variant.html'), 'utf8')
+    .replace('(module.id === 19 ? "фрагмент освоен" : "освоено")', '"освоено"')
+    .replace('module.id === 19 ? "фрагмент · самооценка 0–2" : ', '')
+    .replace(/module\.id === 19 \? "В вопросе о возможности [^"]+" : /, '')
+    .replace(/        if \(module\.id === 19\) \{\n          const full = [^]*?\n        \}\n/, '')
+    .replace('зачтено ${variantSolved} из 19 тренировочных заданий. №19 здесь представлен фрагментом.', 'полностью решено ${variantSolved} из 19 заданий.');
+  assert.equal(crypto.createHash('sha256').update(priorVariant).digest('hex'), '5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d');
   // Pin all four generations byte for byte. The files loop below checks
   // the entire current file, including the new ordering and history logic.
   // Undo only those edits and verify the full previously reviewed file too.
