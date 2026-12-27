@@ -151,7 +151,22 @@
     .variant-banner { display: none; margin-bottom: 16px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; }
     .variant-banner.visible { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
     .source { margin: 20px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
-    .hidden { display: none; }
+    .hidden, #school15-row[hidden] { display: none; }
+    .math15 { display:inline; line-height:1.75; }
+    .math15 sup, .math15 sub { font-size:.75em; line-height:0; }
+    .frac15 { display:inline-grid; grid-template-columns:minmax(0,1fr); vertical-align:middle; text-align:center; max-width:100%; line-height:1.45; }
+    .frac15 > span { padding:.12em .2em; }
+    .frac15 > span:first-child { border-bottom:1px solid currentColor; }
+    .line15 .trainer, .line15 .trainer-top > *, .line15 .task > * { min-width:0; overflow-wrap:anywhere; }
+    .line15 .task { min-height:0; }
+    .line15 .task-text { line-height:1.25; }
+    .line15 .feedback { color:var(--text); }
+    .line15 .grade-row button { flex:auto; }
+    .line15 .theory { margin-bottom:16px; }
+    #help15 { margin-top:12px; }
+    #help15 p { margin:8px 0; }
+    #score-note15, #record15 { font-size:14px; margin:8px 0 0; }
+    #school15 { display:inline-flex; align-items:center; min-height:44px; padding:7px 12px; border:1px solid currentColor; border-radius:12px; font-weight:650; }
     @media (max-width: 840px) {
       .shell { padding: 16px; }
       .hero { grid-template-columns: 1fr; }
@@ -160,12 +175,18 @@
       .group-label { grid-column: 1 / -1; }
       .module { grid-template-columns: 28px minmax(0, 1fr); }
       .module-state { grid-column: 2; }
+      .line15 .layout { grid-template-columns:minmax(0,1fr); }
+      .line15 .layout .trainer { grid-row:1; }
     }
     @media (max-width: 540px) {
       .modules { grid-template-columns: 1fr; }
       .answer-row { grid-template-columns: 1fr; }
       .toolbar > button { flex: 1 1 130px; }
       .field { width: 100%; justify-content: space-between; }
+      .line15 .shell { padding:10px; }
+      .line15 .card { padding:12px; }
+      .line15 .progress-summary, .line15 .toolbar > *, .line15 .layout > * { min-width:0; }
+      .line15 .variant-banner { flex-wrap:wrap; }
     }
   </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
@@ -195,9 +216,10 @@
 
       </div>
       <div class="progress-summary">
-        <div class="progress-label"><span>Освоено линий без №17</span><strong id="mastered-label">0 из 18</strong></div>
+        <div class="progress-label"><span>Пройдено линий без №17</span><strong id="mastered-label">0 из 18</strong></div>
         <progress id="course-progress" max="18" value="0">0 из 18</progress>
         <a href="../part-two/plane-exam.html">№17 — отдельный зачёт</a>
+        <div id="score-note15" hidden>Для № 15 нужны хотя бы три самооценки без подсказок со средним от 1,5. Обоснование проверяет учитель.</div>
       </div>
     </section>
 
@@ -257,21 +279,32 @@
           <label id="paper17" class="hidden"><input type="checkbox"> Я записал решение на бумаге</label>
           <div class="actions">
             <button class="primary" id="show-model">Показать эталон и оценить</button>
+            <button type="button" id="export15" hidden>Скачать решение для учителя</button>
           </div>
+          <p id="record15" role="status" hidden></p>
         </div>
 
         <div class="actions">
           <button id="hint">Подсказка</button>
           <button id="next">Новое задание</button>
         </div>
+        <section id="help15" aria-label="Подсказки к задаче" hidden>
+          <div class="actions">
+            <button type="button" data-guide="0">Первый шаг</button>
+            <button type="button" data-guide="1">Преобразование</button>
+            <button type="button" data-guide="2">Границы</button>
+          </div>
+          <p id="cue15" role="status"></p>
+        </section>
         <div class="feedback" id="feedback">Решите задачу. Для заданий второй части важен не только ответ, но и видимый ход решения.</div>
+        <p id="school15-row" class="actions" hidden><a id="school15" href="../school-15/" target="_blank" rel="noopener">Школа № 15 · вернуться к обучению</a></p>
       </section>
     </div>
 
     <p class="source">Методическая карта построена по 19 линиям офлайн-сборника открытого банка ФИПИ: 1 083 задачи и 468 прототипов, обновление 03.06.2026. Формулировки и числовые параметры тренажёра создаются заново по типовым моделям, а не копируются дословно.</p>
   </main>
 
-  <script src="bank.js?v=20261227-17"></script>
+  <script src="bank.js?v=20261227-school15-17"></script>
   <script>
     (() => {
       const $ = (selector) => document.querySelector(selector);
@@ -293,10 +326,11 @@
         18:"../trainers/parameters-t18.html", 19:"../trainers/numbers-t19.html"
       };
       const currentModule = () => modules.find(module => module.id === currentId);
-      const mastered = (id) => {
+      const practiced = (id) => {
         if (id === 17) return false; // Здесь тренируется один навык, даже при наличии старых баллов.
         const module = modules.find(item => item.id === id);
         const s = stat(id);
+        if (id === 15) return s.self15 >= 3 && s.selfPoints15 >= 1.5 * s.self15;
         if (module.detailed) return s.attempts >= 3 && s.points / s.attempts >= 1.5;
         return s.correct >= 3 && s.correct / Math.max(1, s.attempts) >= .7;
       };
@@ -324,8 +358,10 @@
           const s = stat(module.id);
           const button = document.createElement("button");
           button.className = `module${module.id === currentId ? " active" : ""}`;
-          button.innerHTML = `<span class="module-number">${module.id}</span><span class="module-title">${module.title}</span><span class="module-state ${mastered(module.id) ? "done" : ""}">${mastered(module.id) ? (module.id === 19 ? "фрагмент освоен" : "освоено") : module.detailed ? `${s.points}/${s.attempts*2 || 0} б.` : `${s.correct}/${s.attempts}`}</span>`;
-          if (module.id === 17) button.querySelector(".module-state").textContent = "разминка";
+          const label = module.id === 17 ? "разминка"
+            : module.id === 15 ? `самооценок ${s.attempts}`
+            : practiced(module.id) ? (module.id === 19 ? "фрагмент освоен" : "освоено") : module.detailed ? `${s.points}/${s.attempts*2 || 0} б.` : `${s.correct}/${s.attempts}`;
+          button.innerHTML = `<span class="module-number">${module.id}</span><span class="module-title">${module.title}</span><span class="module-state ${practiced(module.id) ? "done" : ""}">${label}</span>`;
           button.addEventListener("click", () => {
             currentId = module.id;
             setMode("topic");
@@ -335,7 +371,8 @@
       }
 
       function renderProgress() {
-        const count = modules.filter(module => mastered(module.id)).length;
+        const count = modules.filter(module => practiced(module.id)).length;
+        $("#score-note15").hidden = !is15() && !stat(15).attempts;
         $("#mastered-label").textContent = `${count} из 18`;
         $("#course-progress").value = count;
       }
@@ -347,6 +384,141 @@
           return b ? a/b : NaN;
         }
         return Number(normalized);
+      }
+
+
+      // Only generated numbers and the student's plain text are persisted.
+      // Reconstruct all markup from a known family, never from saved HTML.
+      const draftKey15 = "profile-ege-variant15-draft-v1";
+      const bags15 = new Map();
+      let work15 = null;
+      const is15 = () => currentId === 15;
+      const status15 = () => work15.help ? "С опорой" : "Без подсказок тренажёра";
+      function clearDraft15() {
+        try { sessionStorage.removeItem(draftKey15); } catch {}
+      }
+      function persist15() {
+        if (!is15() || !work15 || mode !== "topic" || answered) return;
+        try {
+          sessionStorage.setItem(draftKey15, JSON.stringify({
+            ...work15, draft: $("#written-solution").value
+          }));
+        } catch {
+          $("#record15").textContent = "Восстановление черновика недоступно. Скачайте текст перед закрытием.";
+        }
+      }
+      function task15(restore) {
+        const {pools, make} = currentModule();
+        if (restore) {
+          try {
+            const w = JSON.parse(sessionStorage.getItem(draftKey15));
+            if (w && [1,2,3].includes(w.level) && pools[w.level].includes(w.family)
+                && Number.isInteger(w.seed) && w.seed >= 0 && w.seed <= 0xffffffff
+                && typeof w.draft === "string" && typeof w.help === "boolean"
+                && typeof w.revealed === "boolean" && (w.cue === null || [0,1,2].includes(w.cue))) {
+              $("#difficulty").value = String(w.level);
+              work15 = { level:w.level, family:w.family, seed:w.seed, draft:w.draft,
+                help:w.help || w.cue !== null, cue:w.cue, revealed:w.revealed };
+              bags15.set(w.level, pools[w.level].filter(name => name !== w.family));
+              return make(w.family, w.seed);
+            }
+          } catch {}
+        }
+        const level = difficulty();
+        let bag = bags15.get(level);
+        if (!bag?.length) {
+          bag = pools[level].slice();
+          bags15.set(level, bag);
+        }
+        const family = bag.splice(rand(0, bag.length-1), 1)[0];
+        work15 = { level, family, seed:rand(0,0xffffffff), draft:"", help:false, cue:null, revealed:false };
+        return make(family, work15.seed);
+      }
+      function nextCondition(initial = false) {
+        currentTask = is15() ? task15(initial) : currentModule().make();
+        showTask(initial);
+      }
+      function update15() {
+        const hasText = !!$("#written-solution").value.trim();
+        $("#export15").disabled = !hasText;
+        $("#show-model").textContent = hasText ? "Сверить решение с эталоном" : "Разобрать пример без оценки";
+        $("#record15").textContent = status15() + (work15.revealed
+          ? " · исходная запись зафиксирована." : " · после открытия эталона запись фиксируется.");
+        if (work15.cue !== null) {
+          $("#help15").hidden = false;
+          $("#cue15").textContent = currentTask.hints[work15.cue];
+          document.querySelectorAll("[data-guide]").forEach(b =>
+            b.setAttribute("aria-pressed", String(Number(b.dataset.guide) === work15.cue)));
+        }
+        persist15();
+      }
+      function assist15(cue) {
+        if (!is15() || answered || work15.revealed) return;
+        work15.help = true;
+        if (cue !== undefined) work15.cue = cue;
+        update15();
+      }
+      function review15(draft, steps) {
+        const fb = $("#feedback");
+        const model = `<ol class="solution-steps">${steps}</ol><strong>${currentTask.answerLine}</strong>`;
+        work15.revealed = true;
+        $("#written-solution").readOnly = true;
+        $("#show-model").disabled = $("#hint").disabled = true;
+        $("#help15").hidden = true;
+        fb.className = "feedback hint";
+        if (!draft) {
+          answered = true;
+          clearDraft15();
+          $("#record15").textContent = "Учебный пример · без оценки.";
+          fb.innerHTML = "<strong>Разбор без записи решения.</strong> Для самопроверки возьмите новое условие." + model;
+          return;
+        }
+        update15();
+        $("#help15").hidden = true;
+        fb.innerHTML = `<strong>Сравните ход решения. Другой обоснованный способ тоже подходит.</strong>
+          ${model}<p>${currentTask.check}</p>
+          <strong>Учебная самооценка</strong>
+          <ul>
+            <li><b>2 балла.</b> Все переходы обоснованы и получен верный ответ.</li>
+            <li><b>1 балл.</b> При верном ходе решения на ответ повлияла вычислительная ошибка или ошибочен только выбор строгости на допустимой границе, включая пропущенное допустимое равенство.</li>
+            <li><b>0 баллов.</b> В ответ попало запрещённое значение, нарушена равносильность переходов, записана только идея или ответ без обоснования либо нет оснований для 1 или 2 баллов.</li>
+          </ul>
+          <p>Письменное обоснование проверяет учитель. Здесь сохраняется ваша самооценка.</p>
+          <div class="grade-row">${[0,1,2].map(g => `<button type="button" data-grade="${g}">${g} из 2</button>`).join("")}</div>`;
+        document.querySelectorAll("[data-grade]").forEach(button => button.addEventListener("click", () => {
+          if (answered) return;
+          const grade = Number(button.dataset.grade);
+          work15.grade = grade;
+          recordResult(grade);
+          clearDraft15();
+          fb.innerHTML = `<strong>${status15()} · самооценка ${grade} из 2.</strong>
+            Проверку обоснования оставьте учителю. ${work15.help ? "Возьмите другое условие без подсказок." : "Можно скачать запись для проверки."}
+            ${model}<p>${currentTask.check}</p>`;
+        }));
+      }
+      function text15() {
+        const formula = $("#task-text").cloneNode(true);
+        // A logarithm in an exponent has its own subscript.
+        for (const tag of ["sub","sup"]) {
+          formula.querySelectorAll(tag).forEach(el => el.replaceWith((tag === "sup" ? "^" : "_") + "(" + el.textContent + ")"));
+        }
+        formula.querySelectorAll(".frac15").forEach(el => el.replaceWith(
+          `(${el.children[0].textContent})/(${el.children[1].textContent})`));
+        return formula.textContent;
+      }
+      function download15() {
+        if (!is15() || !$("#written-solution").value.trim()) return;
+        const report = [
+          "MathExam · ЕГЭ по математике · № 15", text15(), "",
+          "Запись ученика", $("#written-solution").value, "",
+          status15(), work15.revealed ? "Запись зафиксирована перед показом эталона." : "Эталон ещё не открывали.",
+          work15.grade === undefined ? "Самооценки нет." : `Самооценка ${work15.grade} из 2.`,
+          "Обоснование ожидает проверки учителем."
+        ].join("\n");
+        const url = URL.createObjectURL(new Blob(["\ufeff",report], {type:"text/plain;charset=utf-8"}));
+        const link = document.createElement("a");
+        link.href = url; link.download = "MathExam-15.txt"; link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
       }
 
       function showTask(initial) {
@@ -362,8 +534,6 @@
         $("#paper17").classList.toggle("hidden", !warmup);
         $("#paper17 input").checked = false;
         $("#paper17 input").disabled = false;
-        $("#hint").disabled = false;
-        $("#show-model").textContent = warmup ? "Сверить решение" : "Показать эталон и оценить";
         $("#theory").textContent = module.id === 19 ? "В вопросе о возможности для ответа «да» постройте и проверьте пример. Для «нет» нужен довод для всех допустимых случаев. Если ищете все решения, проверьте каждый подходящий делитель и объясните полноту перебора. " : module.theory + " ";
         const theoryLink = document.createElement("a");
         theoryLink.href = LINE_TRAINER[module.id];
@@ -380,7 +550,22 @@
         if (warmup) $("#prototypes").insertAdjacentHTML("beforeend",
           '<br><a href="../part-two/index.html#fipi/2027/17">Карта №17</a> · <a href="../part-two/plane-exam.html">Полный зачёт №17</a> · <a href="full-exam.html?edition=2027">Пробник 2027</a>');
         $("#topic-score").textContent = scoreText(module, s);
+        document.body.classList.toggle("line15", is15());
+        $("#theory").hidden = $("#prototypes").hidden = is15();
+        $("#school15-row").hidden = $("#export15").hidden = $("#record15").hidden = !is15();
+        $("#help15").hidden = true;
+        $("#hint").disabled = false;
+        $("#hint").textContent = is15() ? "Выбрать подсказку" : "Подсказка";
+        $("#show-model").textContent = warmup ? "Сверить решение" : "Показать эталон и оценить";
+        $("#written-solution").readOnly = false;
         $("#task-text").innerHTML = currentTask.text;
+        if (is15()) {
+          $("#task-text").setAttribute("role","math");
+          $("#task-text").setAttribute("aria-label",text15());
+        } else {
+          $("#task-text").removeAttribute("role");
+          $("#task-text").removeAttribute("aria-label");
+        }
         $("#task-visual").innerHTML = currentTask.visual || "";
         $("#short-zone").classList.toggle("hidden", module.detailed);
         $("#written-zone").classList.toggle("hidden", !module.detailed);
@@ -399,6 +584,12 @@
           : "Введите краткий ответ. Десятичную дробь можно записать через запятую.";
         answered = false;
         secondTry = false;
+        if (is15()) {
+          $("#written-solution").value = work15.draft;
+          $("#feedback").textContent = "Запишите решение с обоснованием и ответ. Если нужен пример, можно открыть эталон с пустым полем без оценки.";
+          update15();
+          if (work15.revealed) showModel();
+        }
         renderModules();
         renderProgress();
         persistId();
@@ -407,29 +598,43 @@
       }
 
       function newTask() {
+        if (work15) {
+          clearDraft15();
+          work15 = null;
+        }
         if (mode === "mix") {
-          const pool = modules.filter(module => module.id === 17 ? !stat(17).correct : !mastered(module.id));
+          const pool = modules.filter(module => module.id === 17 ? !stat(17).correct : !practiced(module.id));
           currentId = pick(pool.length ? pool : modules).id;
         } else if (mode === "variant") {
           currentId = variantIndex + 1;
           $("#variant-step").textContent = `Задание ${variantIndex + 1} из 19`;
-          $("#variant-score").textContent = `Решено: ${variantSolved}`;
+          $("#variant-score").textContent = `Максимум по проверке и самооценке · ${variantSolved}`;
         }
-        currentTask = currentModule().make();
-        showTask();
+        nextCondition();
       }
 
-      const scoreText = (module, s) => module.id === 17 ? `Разминок — ${s.attempts}`
-        : module.detailed ? `${s.points} баллов за ${s.attempts} попыток` : `${s.correct} верных из ${s.attempts}`;
+      function scoreText(module, s) {
+        if (module.id === 17) return `Разминок — ${s.attempts}`;
+        if (module.id !== 15) return module.detailed ? `${s.points} баллов за ${s.attempts} попыток` : `${s.correct} верных из ${s.attempts}`;
+        const old = s.attempts - statCount(s.self15) - statCount(s.aided15);
+        return `Самооценки · без подсказок ${statCount(s.self15)} · с опорой ${statCount(s.aided15)}` +
+          (old > 0 ? ` · прежние ${old}` : "") + ` · всего ${s.points} из ${2*s.attempts} баллов`;
+      }
 
       /* alreadyCounted — попытка записана раньше, на первой ошибке */
       function recordResult(points, alreadyCounted) {
         const module = currentModule();
-        const full = points === (module.detailed ? 2 : 1);
+        const full = points === (module.detailed ? 2 : 1) && !(is15() && work15.help);
         const s = bumpStat(module.id, r => {
           if (!alreadyCounted) r.attempts++;
           r.points += points;
-          if (full) r.correct++;
+          if (is15()) {
+            if (work15.help) r.aided15 = statCount(r.aided15) + 1;
+            else {
+              r.self15 = statCount(r.self15) + 1;
+              r.selfPoints15 = statCount(r.selfPoints15) + points;
+            }
+          } else if (full) r.correct++;
         });
         if (full && mode === "variant") variantSolved++;
         answered = true;
@@ -474,6 +679,7 @@
         if (answered) return;
         const draft = $("#written-solution").value.trim();
         const steps = currentTask.model.map(step => `<li>${step}</li>`).join("");
+        if (is15()) return review15(draft, steps);
         $("#feedback").className = "feedback hint";
         if (currentId === 17) {
           const written = draft || $("#paper17 input").checked;
@@ -505,6 +711,11 @@
 
       function advance() {
         if (mode === "variant") {
+          if (is15() && work15.revealed && !answered) {
+            $("#record15").textContent = "Выберите балл самооценки под эталоном.";
+            $("#feedback [data-grade]")?.focus();
+            return;
+          }
           if (!answered) {
             if (currentId === 17 && $("#feedback [data-grade]")) {
               $("#feedback [data-grade]").focus();
@@ -516,7 +727,7 @@
           }
           if (variantIndex === 18) {
             $("#feedback").className = "feedback ok";
-            $("#feedback").innerHTML = `<strong>Выполнено тренировок — ${variantSolved} из 19.</strong> В №17 засчитана только разминка при самостоятельном решении. №19 здесь представлен фрагментом. Для нового варианта нажмите кнопку режима ещё раз.`;
+            $("#feedback").innerHTML = `<strong>Вариант завершён. Максимум по проверке и самооценке за ${variantSolved} из 19 тренировочных заданий.</strong> В №17 засчитана только разминка при самостоятельном решении. №19 здесь представлен фрагментом. Письменные решения передайте учителю. Для нового варианта нажмите кнопку режима ещё раз.`;
             $("#next").disabled = true;
             return;
           }
@@ -544,8 +755,23 @@
       $("#check-short").addEventListener("click", checkShort);
       $("#short-answer").addEventListener("keydown", event => { if (event.key === "Enter") checkShort(); });
       $("#show-model").addEventListener("click", showModel);
+      $("#written-solution").addEventListener("input", () => { if (is15()) update15(); });
+      $("#export15").addEventListener("click", download15);
+      $("#school15").addEventListener("click", () => assist15());
+      $("#school15").addEventListener("auxclick", () => assist15());
+      document.querySelectorAll("[data-guide]").forEach(b =>
+        b.addEventListener("click", () => assist15(Number(b.dataset.guide))));
       $("#hint").addEventListener("click", () => {
         if (currentId === 17) helped17 = true;
+        if (is15()) {
+          $("#help15").hidden = false;
+          if (work15.cue === null) {
+            $("#cue15").textContent = "Выберите, на каком месте вы остановились. Открытая подсказка отмечает работу с опорой.";
+            document.querySelectorAll("[data-guide]").forEach(b => b.setAttribute("aria-pressed", "false"));
+          }
+          $("#help15 button").focus();
+          return;
+        }
         $("#feedback").className = "feedback hint";
         $("#feedback").textContent = currentTask.hint;
       });
@@ -573,8 +799,7 @@
         renderProgress();
       });
 
-      currentTask = currentModule().make();
-      showTask(true);
+      nextCondition(true);
     })();
   </script>
 </body>

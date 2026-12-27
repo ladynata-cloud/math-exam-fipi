@@ -431,6 +431,36 @@ function restoreParameterEdition(lessons) {
 // fields and all extra conditions. Restore the earlier vectors before undoing literal copy changes.
 function beforeCourseGuidance() {
   const banks = plain([start, partTwo, require('../ege-profil/part-two/content-finance.js')]);
+  // №15. Seal the entire current Part Two bank before undoing only the
+  // 36 follow-up blocks, six revised prompts and four appended explanations.
+  assert.equal(digest(banks[1]), '15f791a930c9bbca548ad65fb94a2e0b03ab54bb2d0c65e1ad554d78bad73108');
+  {
+    const tasks = banks[1].filter(l => l.exam === 16).flatMap(l => l.tasks);
+    assert.equal(tasks.length, 36);
+    const prompts = [], explanations = [];
+    for (const task of tasks) {
+      assert.match(task.id, /^p16-(?:repeated-root|exponential-interval|fixed-log|variable-base|radical-inequality|cancelled-hole)-[1-6]$/);
+      assert.deepEqual(Object.keys(task.followup), ['retry', 'fields']);
+      assert.equal(task.followup.retry.length, task.steps.length);
+      assert.equal(task.followup.fields.length, task.final.length);
+      delete task.followup;
+      if (!task.id.startsWith('p16-variable-base-')) continue;
+      const step = task.steps[2];
+      const match = /^При 0 < (.+?) < 1 и допустимом аргументе какой знак нужен между аргументом \((.+?)\) и основанием \(\1\)\? Совместимость условий проверим отдельно\.$/.exec(step.prompt);
+      assert(match, task.id);
+      step.prompt = `В случае 0 < ${match[1]} < 1 какой знак нужен между аргументом (${match[2]}) и основанием (${match[1]})?`;
+      prompts.push(task.id);
+      if (/[1236]$/.test(task.id)) {
+        const suffix = ' Теперь проверим, совместимы ли условия на основание и аргумент.';
+        assert(step.explanation.endsWith(suffix), task.id);
+        step.explanation = step.explanation.slice(0, -suffix.length);
+        explanations.push(task.id);
+      }
+    }
+    assert.equal(prompts.length, 6);
+    assert.equal(explanations.length, 4);
+  }
+
   assert.equal(digest(banks[1]), '0592094acdc492b1129472143558b30ba317ef29c39dd7721b35354ef490c428');
   restoreParameterEdition(banks[1]);
   // The new geometry explanations precede the historical inverse for plane geometry.
@@ -623,12 +653,33 @@ test('H02 preserves H01 parsing, START persistence and the existing exam bank', 
     'ege-profil/exam/bank.js': '305b6bf3477df7c7c238f2b5885c177a144b2e7753d589c1357db8819fa377b8',
     'ege-profil/exam/variant.html': '4e97ede1c18d91de60fd48b4f92841305a3755616bcab28d9cbf8347674fabf4'
   };
+  // The task 15 update is limited to the following line spans. Seal both
+  // current files and each changed block before replaying the old lines.
+  // The original hashes and the independent task 19 inverse remain mandatory.
+  const source15 = require('./fixtures/profile15-exam-previous.json');
+  assert.deepEqual(Object.keys(source15), ['bank.js', 'variant.html']);
+  const hash15 = text => crypto.createHash('sha256').update(text).digest('hex');
+  const previous15 = {};
+  for (const [file, {current, edits}] of Object.entries(source15)) {
+    const name = 'ege-profil/exam/' + file;
+    const source = fs.readFileSync(path.join(root, name), 'utf8');
+    assert.equal(hash15(source), current, name + ' current version');
+    const lines = source.split(/(?<=\n)/);
+    let at = 0, prior = '';
+    for (const [start, end, seal, oldLines] of edits) {
+      assert(at <= start && start <= end && end <= lines.length);
+      assert.equal(hash15(lines.slice(start, end).join('')), seal, name + ' line ' + (start + 1));
+      prior += lines.slice(at, start).join('') + oldLines.join('');
+      at = end;
+    }
+    previous15[name] = prior + lines.slice(at).join('');
+  }
   // Each current file and its full predecessor are sealed independently.
   // Restore only the reviewed №17 hunks, from the end of the file upwards.
   // Each hunk is [first line, line count in the new text, original lines].
   // Hash both sides before running the pre-existing №19 preservation check.
   const prior17=(file,digest,edits)=>{
-    const current=fs.readFileSync(path.join(root,file),'utf8');
+    const current=previous15[file];
     assert.equal(crypto.createHash('sha256').update(current).digest('hex'),digest,file+' with the plane geometry update');
     const lines=current.split('\n');
     for(const [first,count,before] of edits)lines.splice(first-1,count,...before);
@@ -712,7 +763,7 @@ test('H02 preserves H01 parsing, START persistence and the existing exam bank', 
     .replaceAll('...condition(t),', '').replace('...condition(t,s),', '')
     .replace('...condition(t,source?.taskId===taskId?source:null),', '');
   assert.equal(crypto.createHash('sha256').update(legacyState).digest('hex'), '3ebfbbd56d01d0a710e253acbc086c3a9a6b0a59d2302ee3ae8904dce29d2bac');
-  for (const [file, expected] of Object.entries(files)) assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex'), expected, file);
+  for (const [file, expected] of Object.entries(files)) assert.equal(crypto.createHash('sha256').update(previous15[file] ?? fs.readFileSync(path.join(root, file))).digest('hex'), expected, file);
 });
 
 test('H02 all canonical routes show their number and real lessons without writing progress', async () => {
