@@ -14,10 +14,11 @@ const html = fs.readFileSync(path.join(root, 'ege-profil/trainers/stereo-t14.htm
 const shared = fs.readFileSync(path.join(root, 'stereo-course/assets/task-scene-viewer.js'), 'utf8');
 const hash = text => crypto.createHash('sha256').update(text).digest('hex');
 const geometry = html.match(/<script>\n(\/\* ================= ГЕОМЕТРИЯ.*?<\/script>)/s)[1];
-assert.equal(hash(geometry), '736c2060342fc55ff9039d4168cf560bd16afeeb68e4ba1b01c2cd5d6e7b4720', 'tasks, formulae and original geometry remain unchanged');
-// Keep the historical receipt. Restore the hash-bound navigator payload and
-// require the exact H02 registry/skill-map includes, so any other page change
-// stays visible. The original geometry and outside-scene receipts stay intact.
+assert.equal(hash(geometry), '8fdc58058e7ec1d91cf6cc0575aa1dac34f4bce58a9fffa9c4a381e9ec7e559d', 'tasks and formulae must match the reviewed 2026-12-27 lesson');
+// The lesson wording, accepted answers and the proof flow changed on 2026-12-27.
+// Check the renderer separately against the published pre-edit implementation.
+// Restore the hash-bound navigator payload and require the exact H02 registry
+// and skill-map includes. Other changes remain subject to the full outside-scene hash.
 const examMapInclude = '<script defer src="../exam-map.js?v=20261115-fipi-map"></script>\n';
 const skillMapIncludes = [
   '<link rel="stylesheet" href="../skill-map.css?v=20261111-skills">',
@@ -42,8 +43,10 @@ for (const changed of [
   restored.replace('skill-map.js?v=20261115-fipi-map', 'skill-map.js?v=unknown'),
   restored.replace(examMapInclude, '').replace(skillMapIncludes, skillMapIncludes + examMapInclude),
 ]) assert.throws(() => restoreCourseBindings(changed), 'unreviewed bindings cannot erase a page change');
+assert.equal(hash(original.slice(original.indexOf('/* ================= ИНТЕРФЕЙС'), original.indexOf('  /* ---------- хранение ---------- */'))),
+  'a97f98396bbf1d3b65cdfc2c88da46e2989e0d1ba665d9afb97cc4ae03a31070', 'entire original renderer must remain unchanged');
 const outsideScene = original.slice(0, original.indexOf('/* ================= ИНТЕРФЕЙС')) + original.slice(original.indexOf('  /* ---------- хранение ---------- */'));
-assert.equal(hash(outsideScene), '926d0da0482466d42385b07e9cc93d2f39bd5b71c8fae66b10dcd445a1f2056a', 'all other UI, lesson data and storage remain unchanged');
+assert.equal(hash(outsideScene), '65d73d27da9ee60580957c55b1529a478081ad1622fcd6207ef6e4f810153481', 'UI, lesson data and storage must match the reviewed 2026-12-27 revision');
 const core = (source, begin, end) => source.split(begin + '\n')[1].split(end)[0];
 assert.equal(core(html, '  // BEGIN GENERATED PROFILE VISIBILITY FALLBACK', '  // END GENERATED PROFILE VISIBILITY FALLBACK'),
   core(shared, '  // BEGIN SHARED VISIBILITY CORE', '  // END SHARED VISIBILITY CORE'), 'embedded core must be byte-identical');

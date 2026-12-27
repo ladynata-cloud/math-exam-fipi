@@ -67,7 +67,22 @@ const server=http.createServer((req,res)=>{try{let file=path.resolve(root,'.'+de
    const assisted=lessons[0].tasks[5];await go('#task/'+assisted.id+'/independent');await page.locator('#request-help').click();await page.getByText('Подсказка открыта. Для самостоятельной проверки потом выберите другое условие.',{exact:true}).waitFor();await fill(assisted);await page.locator('#final-form button[type=submit]').click();await page.locator('#completion').waitFor();r=await record(assisted.id);assert(r.helped&&r.completed&&!r.independent);
    await page.reload();await page.locator('#completion').waitFor();assert(!(await record(assisted.id)).independent);
    // One completed guided step is retained when moving to another task and back.
-   const guided=lessons.find(l=>l.exam===15).tasks[0];await go('#task/'+guided.id+'/guided');await page.locator('#step-answer').fill(String(guided.steps[0].answers[0]));await page.locator('#step-form button[type=submit]').click();await page.waitForFunction(id=>window.ProfilePartTwoApp.store.read(id).solvedSteps.length===1,guided.id);await go('#exam/15');await go('#task/'+guided.id+'/guided');assert.equal((await record(guided.id)).solvedSteps.length,1);
+   const guided=lessons.find(l=>l.exam===15).tasks[0];await go('#task/'+guided.id+'/guided');
+   assert.equal(guided.id,'p2-15-projection-1');
+   for(const [index,name] of ['В точке A','AK','Применить теорему о трёх перпендикулярах'].entries()){
+    const proof=page.locator('[data-construction="'+index+'"]');
+    await proof.waitFor();
+    assert.equal(await page.locator('#step-answer').count(),0);
+    assert(await page.locator('#final-form').isHidden());
+    await proof.getByRole('button',{name,exact:true}).click();
+   }
+   await page.locator('#step-answer').waitFor();
+   assert.equal((await record(guided.id)).constructionStep,3);
+   assert.equal((await record(guided.id)).attemptCount,0);
+   await page.locator('#step-answer').fill(String(guided.steps[0].answers[0]));await page.locator('#step-form button[type=submit]').click();await page.waitForFunction(id=>window.ProfilePartTwoApp.store.read(id).solvedSteps.length===1,guided.id);await go('#exam/15');await go('#task/'+guided.id+'/guided');
+   await page.locator('#step-answer').waitFor();
+   assert.equal((await record(guided.id)).constructionStep,3);
+   assert.equal((await record(guided.id)).solvedSteps.length,1);
    await go('#progress');assert.match(await page.locator('#main').innerText(),/автоматически не оцениваются/);
    await context.close();
   }
