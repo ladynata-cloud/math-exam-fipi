@@ -508,30 +508,95 @@
   },
   "trainers/oge-basics/percentages/proportion.html": {
     "beforeSha256": "de584183d970527119d0bcdbe20adf69d20e68bcc11d59955b4d8e2dc5509b96",
-    "afterSha256": "945625a326be8253bd8e7a2d855ed89054df2022c0f9a9cf320d69c9c42af3c0",
+    "afterSha256": "49d4f80af50ff207871220d85021add3986c2b7344a5c9dd7dd85c484042f0dd",
     "changes": [
       {
-        "offset": 34196,
+        "offset": 15926,
+        "before": "Одинаковые величины должны стоять на одинаковых местах: часы к часам, литры к литрам",
+        "after": "Запишите данные парами. Если сравниваете две ситуации, сохраняйте их порядок по обе стороны знака равенства"
+      },
+      {
+        "offset": 18972,
+        "before": "Литры и часы перепутаны местами: слева стоит отношение часов, значит справа должно быть отношение литров в том же порядке.'],\n         [h2+' : '+h+' = '+v+' : x','Порядок нарушен: '+h+' часам отвечает '+v+' литров, поэтому '+h+' должно стоять первым.'],\n         [v+' : '+h2+' = '+h+' : x','В одном отношении смешаны литры и часы. В каждом отношении должна быть одна величина",
+        "after": "Слева сначала '+h+' ч. Какой объём воды насос налил за это время? Поставьте его справа первым.'],\n         [h2+' : '+h+' = '+v+' : x','Слева сначала '+h2+' ч. Им соответствует неизвестный объём. Проверьте порядок чисел справа.'],\n         [v+' : '+h2+' = '+h+' : x','Объём '+v+' л получен за '+h+' ч. Для сравнения скоростей делите каждый объём на его время. Справа тоже должны получиться литры в час"
+      },
+      {
+        "offset": 19706,
+        "before": "<b>'+k+'</b> тетрадей стоят",
+        "after": "За <b>'+k+'</b> '+plural(k,'тетрадь','тетради','тетрадей')+' заплатили"
+      },
+      {
+        "offset": 20345,
+        "before": "В одном отношении смешаны рубли и штуки.",
+        "after": "Слева получилась цена одной тетради в рублях. Справа вы делите количество на стоимость. Как записать цену одной тетради и справа?"
+      },
+      {
+        "offset": 20685,
+        "before": "порции",
+        "after": "'+plural(m,'порцию','порции','порций')+'"
+      },
+      {
+        "offset": 21146,
+        "before": "В одном отношении смешаны граммы и порции",
+        "after": "Для '+m+' порций взяли бы '+d+' г крупы. Чтобы сравнить массу одной порции, разделите каждую массу на соответствующее число порций"
+      },
+      {
+        "offset": 21752,
+        "before": "В левом отношении — одна величина, в правом — другая. Смешивать их внутри одного отношения нельзя.',\n  hint2:'Порядок должен совпадать: если слева первым стоит меньшее, справа тоже первым стоит то, что ему отвечает",
+        "after": "Запишите в первую строку два числа, которые относятся к одной ситуации. Во вторую поместите оставшееся число и x в том же порядке.',\n  hint2:'Сравните первую строку со второй в каждом столбце. Можно также сравнить значения на одну единицу, если обе дроби составлены одинаково"
+      },
+      {
+        "offset": 29106,
+        "before": "Главное правило записи: в одном отношении — только одна величина.',\n html:'<p>«За 4 часа насос налил 240 литров. Сколько за 7 часов",
+        "after": "Сначала определите, какие величины соответствуют друг другу. Затем решите, что будете сравнивать.',\n html:'<p>«За 4 часа насос налил 240 литров. Сколько он нальёт за 7 часов с той же скоростью"
+      },
+      {
+        "offset": 29866,
+        "before": "Запись вида «4 : 240 = 7 : x» тоже верна — важно лишь, чтобы соответствие не нарушалось. А вот «240 : 7 = 4 : x» неверна: внутри одного отношения смешаны литры и часы.</div>',\n question:()=>({type:'choice',prompt:'5 билетов стоят 400 ₽. Какая пропорция для стоимости 8",
+        "after": "Можно сравнить скорости. Из 240 : 4 = x : 7 получаем одинаковое число литров в час. Можно сравнить и время на один литр. Тогда 4 : 240 = 7 : x. В записи 240 : 7 = 4 : x перепутаны и пары чисел, и единицы.</div>',\n question:()=>({type:'choice',prompt:'5 билетов стоят 400 ₽. Какая пропорция для стоимости 8 таких же"
+      },
+      {
+        "offset": 30800,
+        "before": "В левом отношении смешаны рубли и штуки",
+        "after": "За 400 ₽ купили пять билетов. Чтобы сравнить цену одного билета, разделите каждую стоимость на число купленных за неё билетов"
+      },
+      {
+        "offset": 31216,
+        "before": "В каждом отношении должна быть только одна величина, а порядок в обеих частях — совпадать",
+        "after": "Проверьте соответствие. Пяти билетам отвечают 400 ₽, восьми билетам — x ₽"
+      },
+      {
+        "offset": 33003,
+        "before": "Когда пропорция не работает',short:'Ловушка',\n intro:'Пропорция годится не всегда — и это стоит уметь замечать.',\n html:'<p>Пропорция описывает <b>прямую</b> зависимость: больше одного — больше другого во столько же раз. Билеты, литры, граммы — так и работают.</p>'\n  +'<p>Но бывает наоборот. «5 рабочих выполнят заказ за 6 дней. За сколько дней справятся 3 рабочих",
+        "after": "Прямая или обратная зависимость?',short:'Ловушка',\n intro:'Сначала выясните, как связаны величины.',\n html:'<p>При <b>прямой пропорциональности</b> с увеличением одной величины в несколько раз другая возрастает во столько же раз. Например, при постоянной цене за два билета платим вдвое больше, чем за один.</p>'\n  +'<p>Но бывает наоборот. «5 рабочих выполнят заказ за 6 дней. За сколько дней справятся 3 рабочих, если все работают с одинаковой постоянной производительностью"
+      },
+      {
+        "offset": 34302,
+        "before": "Проверяйте направление до вычислений: если одна величина растёт, а вторая должна убывать, обычная пропорция не подходит.</div>',\n question:()=>({type:'choice',prompt:'4 насоса наполняют бассейн за 9 часов. Двум насосам понадобится:",
+        "after": "Это обратная пропорциональность. Произведение числа рабочих и времени постоянно. Запишем второе отношение в обратном порядке. Получим 5 : 3 = x : 6.</div>',\n question:()=>({type:'choice',prompt:'4 одинаковых насоса наполняют бассейн за 9 часов. Сколько времени понадобится двум таким насосам при той же производительности каждого?"
+      },
+      {
+        "offset": 35491,
         "before": "s=>{const t=String(s??'').trim().replace(/\\s/g,'').replace(',','.')\n  .replace(/%|руб(?:\\.|лей|ля)?|₽|км|см|мм|кг|г|л|шт\\.?|человек|мин|ч/gi,'');\n  if(!t||!/^-?\\d+(?:\\.\\d+)?$/.test(t))return NaN;return Number(t)",
         "after": "(s,unit='')=>{\n  let t=String(s??'').trim().replace('−','-').replace(',','.');\n  // Only a suffix matching the label of this specific answer field is allowed.\n  if(unit==='₽')t=t.replace(/(?:₽|руб(?:\\.|лей|ля|ль)?)$/i,'').trim();\n  else if(unit&&t.toLowerCase().endsWith(unit.toLowerCase()))t=t.slice(0,-unit.length).trim();\n  if(!/^-?(?:\\d+|\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+)(?:\\.\\d+)?$/.test(t))return NaN;\n  const value=Number(t.replace(/[ \\u00a0\\u202f]/g,''));\n  return Number.isFinite(value)?value:NaN;\n"
       },
       {
-        "offset": 38781,
+        "offset": 40076,
         "before": "",
         "after": ",t.unit"
       },
       {
-        "offset": 40401,
+        "offset": 41696,
         "before": "'Сначала введите или выберите ответ",
         "after": "v===null?'Выберите ответ.':'Проверьте, что требуется найти. Введите только число без единиц. Дробную часть можно отделить запятой"
       },
       {
-        "offset": 42334,
+        "offset": 43629,
         "before": "'Сначала введите или выберите ответ",
         "after": "v===null?'Выберите ответ.':'Проверьте, что требуется найти. Введите только число без единиц. Дробную часть можно отделить запятой"
       },
       {
-        "offset": 46258,
+        "offset": 47553,
         "before": "пусто",
         "after": "нет ответа в нужном формате"
       }
@@ -1052,42 +1117,62 @@
   },
   "trainers/oge-task9-equations.html": {
     "beforeSha256": "3edbd3652fbcbf69571066a5a577eb9c170d95981ec13a69449c059795132f12",
-    "afterSha256": "1d78aacd81806a599e30e8633577c34ec5bb87a9d05f444c3e70cc4715f2270a",
+    "afterSha256": "00ca209924a4df56cd99c1021bf3ec1d49790833b681faa4a45ce3cd4b1e92b5",
     "changes": [
       {
-        "offset": 208763,
+        "offset": 205291,
+        "before": "",
+        "after": "explicit=false"
+      },
+      {
+        "offset": 205383,
+        "before": "if(!hintUsed){hintUsed=true;tally.hinted++;onTally();if(tally.onHint)tally.onHint();}",
+        "after": "// Manipulating a model affects this attempt only. An explicit hint\n    // must still be recorded if the learner explored the model first.\n    if(hintUsed&&!explicit)return;\n    if(!hintUsed){hintUsed=true;tally.hinted++;onTally();}\n    if(tally.onHint)tally.onHint(explicit);"
+      },
+      {
+        "offset": 205938,
+        "before": "",
+        "after": "true"
+      },
+      {
+        "offset": 206630,
+        "before": "",
+        "after": "true"
+      },
+      {
+        "offset": 208976,
         "before": "done.innerHTML=",
         "after": "const prior=opts.previousHelp&&opts.previousHelp();\n      done.innerHTML=prior==='shown'&&!tally.shown?'Готово. Ранее ты уже открывал шаг этой задачи.':\n        !prior &&"
       },
       {
-        "offset": 265215,
+        "offset": 265428,
         "before": "filteredTasks().forEach(t=>list.appendChild(makeMaraCard(t, paintProgress",
         "after": "const previousHelp=marathonHelp();\n    filteredTasks().forEach(t=>list.appendChild(makeMaraCard(t, paintProgress, previousHelp[t.id]"
       },
       {
-        "offset": 265993,
+        "offset": 266206,
         "before": "function makeMaraCard(t, onProgress",
         "after": "// Счётчики марафона действуют на открытой странице. При повторе той же\n// карточки учитываем помощь из ветки тренажёра, без хранения самих ответов.\nfunction marathonHelp(){\n  const record=CP.readAll()[TID];\n  return CP.isObj(record)&&CP.isObj(record.maraHelp)?record.maraHelp:{};\n}\n\nfunction makeMaraCard(t, onProgress, previousHelp"
       },
       {
-        "offset": 268873,
+        "offset": 269086,
         "before": "",
         "after": "  const note=elt('p','pen-note');\n  note.hidden=true;\n  ansField.before(note);\n  function applyHelp(kind,unsaved=false){\n    if(maraState.solved.has(t.id))return;\n    if(kind==='shown')st.shown=true;\n    if(kind==='hint')st.hinted=true;\n    if(!st.shown&&!st.hinted)return;\n    note.hidden=false;\n    note.textContent=(st.shown\n      ?'Шаг уже показан. Проверь ответ здесь, а для самостоятельного решения выбери другое задание.'\n      :'Подсказка уже была. Правильный ответ пойдёт в счёт решённых с подсказкой.')\n      +(unsaved?' Не удалось сохранить отметку о помощи. Она действует до закрытия или обновления страницы.':'');\n  }\n  applyHelp(previousHelp);\n  function recordHelp(kind){\n    if(maraState.solved.has(t.id))return;\n    const flag=st.shown?'shown':kind;\n    applyHelp(flag);\n    if(CP.RO||window.OgeCourseSharedMode)return;\n    CP.saveRec(rec=>{\n      if(!CP.isObj(rec.maraHelp))rec.maraHelp={};\n      if(rec.maraHelp[t.id]!=='shown')rec.maraHelp[t.id]=flag;\n    });\n    const saved=marathonHelp()[t.id];\n    applyHelp(saved,saved!=='shown'&&saved!==flag);\n  }\n"
       },
       {
-        "offset": 270371,
+        "offset": 270584,
         "before": "",
         "after": "    // Ученик мог посмотреть разбор в другой вкладке.\n    const saved=marathonHelp()[t.id];\n    if(saved==='shown'||saved==='hint')applyHelp(saved);\n"
       },
       {
-        "offset": 271338,
+        "offset": 271551,
         "before": " if(!st.verdict&&!st.shown){ st.verdict='miss'; CP.mlog(t.fam,false); }",
         "after": "\n    if(!st.verdict&&!st.shown&&marathonHelp()[t.id]!=='shown'){ st.verdict='miss'; CP.mlog(t.fam,false); }\n "
       },
       {
-        "offset": 272173,
-        "before": "st.hinted=true; helped(); },\n    onShow(){ st.shown=true; helped(); }",
-        "after": "recordHelp('hint'); helped(); },\n    onShow(){ recordHelp('shown'); helped(); },\n    previousHelp:()=>st.shown?'shown':st.hinted?'hint':''"
+        "offset": 272383,
+        "before": "){ st.hinted=true; helped(); },\n    onShow(){ st.shown=true; helped(); }",
+        "after": "explicit){ if(explicit)recordHelp('hint');else st.hinted=true; helped(); },\n    onShow(explicit){ if(explicit)recordHelp('shown');else st.shown=true; helped(); },\n    previousHelp:()=>st.shown?'shown':st.hinted?'hint':''"
       }
     ]
   },

@@ -2849,9 +2849,13 @@ function makeStep(factory, state, idx, onResolve, tally, onTally){
     }
   }
   bCheck.addEventListener('click',tryCheck);
-  function useHint(){
+  function useHint(explicit=false){
     if(tally.completed||(tally.isComplete&&tally.isComplete()))return;
-    if(!hintUsed){hintUsed=true;tally.hinted++;onTally();if(tally.onHint)tally.onHint();}
+    // Manipulating a model affects this attempt only. An explicit hint
+    // must still be recorded if the learner explored the model first.
+    if(hintUsed&&!explicit)return;
+    if(!hintUsed){hintUsed=true;tally.hinted++;onTally();}
+    if(tally.onHint)tally.onHint(explicit);
   }
   function showDiscovery(){
     if(discoveryShown||tally.completed||(tally.isComplete&&tally.isComplete()))return;
@@ -2859,7 +2863,7 @@ function makeStep(factory, state, idx, onResolve, tally, onTally){
   }
   bHint.addEventListener('click',()=>{
     if(resolved)return;
-    useHint();
+    useHint(true);
     fb.className='fb'; fb.style.color='var(--accent)';
     fb.innerHTML='💡 '+def.hint;
   });
@@ -2870,7 +2874,7 @@ function makeStep(factory, state, idx, onResolve, tally, onTally){
     revealBox.className='reveal-box'; revealBox.style.display='block';
     revealBox.innerHTML=def.reveal.html+'<span class="tag">— подсмотрено, шаг не засчитан</span>';
     tally.shown++; onTally();
-    if(tally.onShow)tally.onShow();
+    if(tally.onShow)tally.onShow(true);
     lock('shown');
   });
 
@@ -3801,8 +3805,8 @@ function makeMaraCard(t, onProgress, previousHelp){
   const hooks={note:true,
     isComplete:()=>maraState.solved.has(t.id)||maraState.shown.has(t.id),
     onMiss:miss,
-    onHint(){ recordHelp('hint'); helped(); },
-    onShow(){ recordHelp('shown'); helped(); },
+    onHint(explicit){ if(explicit)recordHelp('hint');else st.hinted=true; helped(); },
+    onShow(explicit){ if(explicit)recordHelp('shown');else st.shown=true; helped(); },
     previousHelp:()=>st.shown?'shown':st.hinted?'hint':'',
     onComplete(){ markSolved(); }};   // лестница, где всё ввёл ученик, — решено; с показом — «показан разбор»
   bStep.addEventListener('click',()=>{
