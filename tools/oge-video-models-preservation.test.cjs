@@ -140,17 +140,24 @@ test('task17 square and rectangle signs are the only approved change to the nati
   }
 });
 
-test('Litres revisions restore the 33 preceding Git blobs and reject partial or extra changes', () => {
+test('Litres revisions restore the 40 preceding Git blobs and reject partial or extra changes', () => {
   const edits = require('./fixtures/oge-litres-native-edits.json');
   const {createHash} = require('node:crypto');
   // Git blobs at f6c03dcdffb04e9ddb7baaf49997b67b8bf07332. The workflow may
   // have shallow history, so the earlier object IDs are pinned separately.
   const blobs = {
     "trainers/oge-1-5-trainers/percent-table-trainer.html": "c1c708092ca4cc3c02ed1a29c8e79320784f0028",
+    "trainers/oge-1-5-trainers/practical-variant-buildings.js": "68af209e0b3f5d97e1f8c1288e15f1b03b7e4a36",
+    "trainers/oge-1-5-trainers/practical-variant-everyday.js": "dcfd83f8d3685db55cf37fca139db476f7aad095",
+    "trainers/oge-1-5-trainers/practical-variant.js": "cb7e1b3d6052f396d709f7f3f1a583e2f8b22687",
     "trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": "9e44b08ef147d5ec634076a5a62dfe8acfe8f17e",
+    "trainers/oge-1-5-trainers/practice-1-5-land-plots.html": "3918fe635afc537dea57224956aa64a53079a3eb",
     "trainers/oge-1-5-trainers/practice-1-5-map.html": "32f055597bdd29ecbc7d4f1b2d3286b574dace67",
     "trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html": "aa76ee03911efa79b10a08e8dc021240de099ded",
     "trainers/oge-1-5-trainers/practice-1-5-roads-grid.html": "e99bbae97627dc1968d51e814fd6645f91cc4594",
+    "trainers/oge-1-5-trainers/practice-1-5-stoves.html": "040daea1635c9f49721603630dbedf56eba5462b",
+    "trainers/oge-1-5-trainers/practice-1-5-tariffs.html": "03bef4c1841105984da1b737e851d21c9ab09561",
+    "trainers/oge-1-5-trainers/practice-1-5-tires.html": "53c7488481b8792e07d7a9613ecd7602d87cb7ca",
     "trainers/oge-basics/multiplication-division/decimal-division-natural.html": "7bd7bbf7a98f51368f70794a6a1cd868205b29d7",
     "trainers/oge-basics/multiplication-division/decimal-divisor-shift.html": "008da3165cbeb85411eede257a82892ebff16427",
     "trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html": "17f7b0a2dbff791ba54dbad33ccad7d1bbb35da2",

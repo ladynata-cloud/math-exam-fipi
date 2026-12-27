@@ -48,7 +48,7 @@ async function openSheet(scope, loadImage) {
   assert.match(await image.getAttribute('src'), /^data:image\/png/);
 }
 
-async function algebraDraft(card, text) {
+async function algebraDraft(card, text, taskNumber) {
   // The enhancement scans native task changes on a queued timer. Wait for the
   // notebook to belong to this condition before typing into the new task.
   await card.page().waitForFunction(node => {
@@ -58,7 +58,11 @@ async function algebraDraft(card, text) {
   }, await card.elementHandle());
   const notebook = card.locator('.oca-work');
   await notebook.locator('textarea').fill(text);
-  assert.match(await notebook.innerText(), /не оценивает правильность доказательства/);
+  const note = notebook.locator('.oca-note');
+  assert(await note.isVisible());
+  assert.equal(await note.innerText(), taskNumber === 22
+    ? 'Здесь сохраняется твоя запись. Кнопка проверки ответа не оценивает правильность доказательства.'
+    : 'Текст сохраняется. Тренажёр проверяет ответ и не оценивает письменное обоснование.');
   await notebook.locator('.oca-save-status').filter({ hasText: /сохранена/ }).waitFor();
   assert.match(await notebook.locator('.oca-save-status').innerText(), /сохранена/);
   assert.equal(await notebook.locator('textarea').inputValue(), text);
@@ -116,7 +120,7 @@ module.exports = {
     const card = page.locator('#body .qbox');
     assert.match(await card.locator('.prompt').innerText(), /1\s*−\s*x/);
     const text = 'ОДЗ: x ≤ 1. После вычитания корней: x² − x − 6 = 0. Корень 3 не подходит.';
-    const draft = await algebraDraft(card, text);
+    const draft = await algebraDraft(card, text, 20);
     const field = card.locator(':scope > div:not(.minimal-hint) .numin').first();
     await field.fill('3');
     await card.getByRole('button', { name: 'Хочешь подсказку?', exact: true }).click();
@@ -140,7 +144,7 @@ module.exports = {
     assert.match(await card.locator('.problem').innerText(), /96 км/);
     assert.match(await card.locator('.problem').innerText(), /второй велосипедист/);
     const text = 'x — путь второго велосипедиста, км. (96−x)/10 + 36/60 = x/24. Ответ проверю в условии.';
-    const draft = await algebraDraft(card, text);
+    const draft = await algebraDraft(card, text, 21);
     await card.getByRole('button', { name: 'Хочешь подсказку?', exact: true }).click();
     await graphic(card.locator('.minimal-help svg').first());
     const notice = card.locator('.minimal-help .oca-assisted-notice');
@@ -196,18 +200,21 @@ module.exports = {
     }
     await openSheet(card.locator('.minimal-help'), loadImage);
     const text = 'x ≠ 0, 2. График y=3−1/x с выколотой точкой (2; 2,5). Нет общих точек при m=2,5 или m=3.';
-    const draft = await algebraDraft(card, text);
+    const draft = await algebraDraft(card, text, 22);
     await card.getByRole('button', { name: 'Вернуться к заданию', exact: true }).click();
     const check = card.locator(':scope > .btn-row .btn-check'), feedback = card.locator(':scope > .fb');
     await check.click();
-    assert.match(await feedback.innerText(), /Собери ответ/);
+    assert.equal(await feedback.innerText(), 'Запиши каждое значение отдельно. Проверь, что знаменатель не равен нулю.');
+    assert(await check.isEnabled(), 'empty set counted as an answer');
     await card.getByRole('button', { name: '+ значение', exact: true }).click();
     const values = card.locator('.ans-host .v-dec');
     await values.nth(0).fill('2');
     await values.nth(1).fill('3');
     await check.click();
     assert(await check.isEnabled(), 'old excluded-point answer was accepted');
-    assert.match(await feedback.innerText(), /Пока не совпадает/);
+    assert.equal(await feedback.innerText(), 'Сравни два уровня. К какому значению приближается график вдали от оси Oy? Какое значение исключили при x = 2?');
+    assert.equal(await values.nth(0).inputValue(), '2');
+    assert.equal(await values.nth(1).inputValue(), '3');
     await values.nth(0).fill('2,5');
     await check.click();
     assert(await check.isDisabled());

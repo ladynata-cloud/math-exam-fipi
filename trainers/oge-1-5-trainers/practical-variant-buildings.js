@@ -170,7 +170,7 @@
       const solution = VIEWS[key].solve();
       const units = { 1: 'Запиши четыре цифры подряд в порядке строк таблицы.', 2: 'Сколько целых упаковок нужно купить?', 3: 'Запиши площадь в квадратных метрах.', 4: 'Запиши, на сколько процентов больше площадь.', 5: 'Запиши наименьшую полную стоимость в рублях.' };
       const node = api.question({
-        id: 'apartment-' + group, context: identity,
+        id: 'apartment-' + group, attemptId: identity,
         number: group,
         condition,
         fields: [{ key: 'answer', label: units[group], value: cache.value, type: 'text', inputMode: group < 3 ? 'numeric' : 'decimal' }],
@@ -351,7 +351,7 @@
       const labels = { match: 'Запиши четыре цифры подряд в порядке столбцов таблицы.', geom: 'Запиши найденную величину', tiles: 'Сколько целых упаковок понадобилось?', percent: 'Запиши ответ в процентах.', econ: /часов/.test(conditionNode.textContent) ? 'Через сколько часов окупится разница расходов?' : 'Запиши наименьшую стоимость покупки с доставкой в рублях.' };
       const label = record.type === 'geom' ? labels.geom + ' (' + record.unit.replace('кв.м', 'м²') + ').' : labels[record.type];
       const node = api.question({
-        id: 'plot-' + (record.index + 1), context: query('#vnum')?.textContent, number: record.index + 1,
+        id: 'plot-' + (record.index + 1), number: record.index + 1,
         condition: conditionNode,
         fields: [{ key: 'answer', label, value: record.draft, type: 'text', inputMode: record.type === 'match' ? 'numeric' : 'decimal' }],
         page: 'land', helpType: record.type,

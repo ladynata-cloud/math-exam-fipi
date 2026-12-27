@@ -93,93 +93,18 @@ function explain(host,step,fallback,pending=false,proofFigure=null){const state=
  box.append(e('p',text(reasoning)));const topics=topicsForStep(step,fallback);R.topicCards(box,topics);R.sheetCards(box,cropsFor(topics));host.append(box);
 }
 const shared=root.OgeCourseSharedMode===true;
-const draftStore='oge-course-proof-drafts-v1';
-function readMap(storageKey,fallback={}){
- if(shared)return fallback;
- try{
-  const saved=JSON.parse(root.localStorage.getItem(storageKey)||'{}');
-  if(saved&&typeof saved==='object'&&!Array.isArray(saved))return saved;
- }catch(_){}
- return fallback;
-}
-let drafts=readMap(draftStore);
-// При одновременном редактировании оставляем текст первой вкладки на месте.
-// Вторая вкладка работает со своей копией, даже если карточка перерисована.
-const activeCopies=new Map();
-const originalKey=id=>id.replace(/^copy\|\d+\|/,'');
-function draftArchive(section,key,getCurrentKey){
- const archive=e('details',null,'ocp-writing-note');
- const title=e('summary');
- title.className='ocp-writing-note';title.style.cssText='cursor:pointer;padding:12px 0;color:#176747';
- const list=e('div');list.style.overflowWrap='anywhere';
- archive.append(title,list);section.append(archive);
- function refresh(){
-  const saved=readMap(draftStore,drafts);
-  const ids=Object.keys(saved).reverse().filter(id=>id!==getCurrentKey()&&originalKey(id).startsWith(taskNo+'|')&&typeof saved[id]==='string'&&saved[id].trim());
-  const same=ids.filter(id=>originalKey(id)===key);
-  title.textContent=same.length?'Другие версии этой записи · '+same.length+' и записи к другим задачам':'Мои записи к другим задачам';
-  if(!archive.open)return;
-  list.replaceChildren();
-  for(const id of [...same,...ids.filter(id=>originalKey(id)!==key)]){
-   const taskKey=originalKey(id),type=taskKey.split('|')[1];
-   const fromBank=taskNo===24&&typeof byId==='object'?byId[type]:taskNo===25&&typeof byId==='function'?byId(+type):null;
-   const label=fromBank?.title||'тип '+type.replace(/^t/,'');
-   const version=id===taskKey?'Основная запись':'Копия от '+new Date(+id.split('|')[1]).toLocaleString('ru-RU');
-   const condition=taskNo===23?taskKey.slice(3):'№'+taskNo+' · '+label;
-   const headingText=taskKey===key?version:condition+(id===taskKey?'':' · '+version);
-   const entry=e('details'),heading=e('summary',headingText),body=e('p',saved[id]);
-   entry.open=taskKey===key;
-   heading.style.cssText='cursor:pointer;padding:10px 0';
-   body.style.whiteSpace='pre-wrap';entry.append(heading,body);list.append(entry);
-  }
-  if(!list.childElementCount)list.append(e('p','Других записей к заданию №'+taskNo+' пока нет.'));
- }
- archive.addEventListener('toggle',refresh);refresh();
- return refresh;
-}
+const draftStore='oge-course-proof-drafts-v1';let drafts={};if(!shared)try{drafts=JSON.parse(root.localStorage.getItem(draftStore)||'{}')||{};}catch(_){}if(Array.isArray(drafts)||typeof drafts!=='object')drafts={};
 function draft(anchor,key,proof=false){
  if(!anchor||anchor.parentElement?.querySelector(':scope > .ocp-writing'))return;
  const section=e('details',null,'ocp-writing');section.dataset.taskKey=key;
  const summary=e('summary',proof?'Записать своё доказательство':'Записать ход решения');
  const label=e('label',proof?'Обоснуй каждый вывод: что известно, что следует и почему.':'Запиши равенства и вычисления; укажи теорему для каждого геометрического вывода.');
- drafts=readMap(draftStore,drafts);
- let id=activeCopies.get(key)||key;
  const textarea=e('textarea');textarea.rows=4;textarea.placeholder=proof?'Дано → вывод → обоснование → что требовалось доказать.':'Например: треугольник прямоугольный, поэтому применяю теорему Пифагора…';
- textarea.setAttribute('aria-label',proof?'Своя запись доказательства':'Своя запись решения');textarea.value=typeof drafts[id]==='string'?drafts[id]:'';
- let lastSeen=textarea.value;
+ textarea.setAttribute('aria-label',proof?'Своя запись доказательства':'Своя запись решения');textarea.value=typeof drafts[key]==='string'?drafts[key]:'';
  const note=e('p',shared?'Запись видна участникам этой комнаты. Личный зачёт не изменяется.':'Запись сохраняется в этом браузере. Свободный текст можно обсудить с преподавателем. Ответ или собранные шаги проверяются отдельно.','ocp-writing-note');
  label.append(textarea);section.append(summary,label,note);
  if(shared)textarea.maxLength=6000;
- const refresh=shared?null:draftArchive(section,key,()=>id);
- const conflictNotice='В другой вкладке изменили эту запись. Ваш текст сохраняется отдельной копией. Обе версии можно прочитать ниже.';
- if(!shared&&id!==key)note.textContent=conflictNotice;
- if(!shared)note.setAttribute('role','status');
- textarea.addEventListener('input',()=>{
-  if(shared)textarea.value=textarea.value.replace(/</g,'＜').replace(/>/g,'＞').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').slice(0,6000);
-  // Перед обновлением читаем записи других заданий из соседних вкладок.
-  drafts=readMap(draftStore,drafts);
-  const current=typeof drafts[id]==='string'?drafts[id]:'';
-  const conflict=!shared&&current!==lastSeen&&current!==textarea.value;
-  if(conflict){
-   let stamp=Date.now();
-   while(Object.hasOwn(drafts,'copy|'+stamp+'|'+key))stamp++;
-   id='copy|'+stamp+'|'+key;
-   activeCopies.set(key,id);
-  }
-  delete drafts[id];
-  if(textarea.value)drafts[id]=textarea.value;
-  lastSeen=textarea.value;
-  const keys=Object.keys(drafts);
-  if(keys.length>100){
-   const oldest=keys.find(k=>originalKey(k)!==key)||keys.find(k=>k!==id&&k!==key);
-   if(oldest)delete drafts[oldest];
-  }
-  if(shared)return;
-  try{root.localStorage.setItem(draftStore,JSON.stringify(drafts));}
-
-  catch(_){note.textContent='Запись остаётся на этой странице. Сохранение в браузере сейчас недоступно.';return;}
-  if(conflict){note.textContent=conflictNotice;refresh();}
- });
+ textarea.addEventListener('input',()=>{if(shared)textarea.value=textarea.value.replace(/</g,'＜').replace(/>/g,'＞').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').slice(0,6000);drafts[key]=textarea.value;const keys=Object.keys(drafts);if(keys.length>100)delete drafts[keys[0]];if(!shared)try{root.localStorage.setItem(draftStore,JSON.stringify(drafts));}catch(_){note.textContent='Запись остаётся на этой странице. Сохранение в браузере сейчас недоступно.';}});
  // The optional notebook follows the native answer / proof workspace, so it never
  // pushes the nearby help button or answer controls out of the way.
  anchor.parentElement.append(section);
@@ -235,54 +160,7 @@ function decorate24(){const main=q('#view');if(!main||typeof ST==='undefined'||!
 }
 function decorate25(){if(typeof trS==='undefined'||!trS)return;const main=q('#panel-train'),condition=q('.cond',main);if(!condition)return;const topics=topic25[trS.id]||[];referencePanel(q('#courseHintPanel',main)||condition,topics);draft(condition,'25|'+trS.id+'|'+JSON.stringify(trS.p));qa('.gsteps>li,.hintbox .steps>li',main).forEach((node,i)=>{const st=trS.b.steps[i];if(st)explain(node,{...st,why:extraReasons25[trS.id+':'+i]||st.why,theoryTopics:calculationStepTopics[trS.id]?.[i]},topics,!!q('.gq',node));});}
 function correctReferenceCopy(){if(taskNo!==25)return;qa('.notsheet').forEach(n=>{if(n.textContent.includes('Вписанный угол на диаметр = 90° есть на листе'))n.textContent='Свойства вписанного угла на диаметр в справочном листе ОГЭ нет: его нужно обосновать теоремой о вписанном угле. Формулу для хорды получаем из теоремы синусов; дальнейшее равенство — вывод решения.';});}
-
-// Карточки выбора типа задания должны работать и без мыши.
-function prepareTypeCards(){
- for(const card of d.querySelectorAll('#view .mcard,#panel-train .tcard,#panel-learn .tcard')){
-  if(card.hasAttribute('tabindex'))continue;
-  card.setAttribute('role','button');card.tabIndex=0;
-  card.addEventListener('keydown',event=>{
-   if(event.target!==card||event.defaultPrevented||!['Enter',' '].includes(event.key))return;
-   event.preventDefault();if(!event.repeat)card.click();
-  });
- }
-}
-
-// Ошибка в записи не расходует попытку и не становится верным ответом.
-function validateNotation(event){
- if(event.type==='keydown'&&event.key!=='Enter')return;
- const target=event.target;
- let fields=[],message='';
- if(taskNo===23){
-  if(event.type==='keydown'?!target.matches('.ans-inp'):!target.closest('button[data-board-action]'))return;
-  const row=target.closest('.ans-row');
-  if(!row)return;
-  fields=qa('.ans-inp',row).filter(input=>{
-   const v=input.value.replace(/\s+/g,'');
-   return /√|sqrt|корень/i.test(v)&&/[()]/.test(v)&&!/(?:√|sqrt|корень)\([^()]+\)$/i.test(v);
-  });
-  message='Проверьте скобки. Например, 3√2 или 3√(2).';
- }else if(taskNo===25){
-  if(event.type==='keydown'?!target.matches('input.num,#gAsk'):!target.closest('[data-act="tr-check"],[data-act="g-check"],[data-act="exam-answer"]'))return;
-  const panel=target.closest('#panel-train,#panel-exam');
-  if(!panel)return;
-  const guided=target.matches('#gAsk')||target.closest('[data-act="g-check"]');
-  fields=qa(guided?'#gAsk':'input[data-ai]',panel).filter(input=>{
-   const v=input.value.trim();
-   return v&&!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(v);
-  });
-  message='Впишите одно число без пробелов между цифрами, например 7,5.';
- }
- const field=fields.find(input=>!input.disabled);
- if(!field)return;
- event.preventDefault();event.stopImmediatePropagation();
- field.setCustomValidity(message);field.reportValidity();field.setCustomValidity('');
-}
-if(!shared&&taskNo!==24){
- d.addEventListener('click',validateNotation,true);
- d.addEventListener('keydown',validateNotation,true);
-}
-let queued=false,disposed=false;function decorate(){queued=false;if(disposed)return;if(!shared)prepareTypeCards();if(taskNo===23)decorate23();if(taskNo===24)decorate24();if(taskNo===25)decorate25();correctReferenceCopy();primaryFigures();const toggle=q('#courseHintToggle');if(toggle&&!toggle.dataset.ocpClose){toggle.dataset.ocpClose='1';toggle.textContent=toggle.getAttribute('aria-expanded')==='true'?'Убрать подсказку':'Хочешь подсказку?';toggle.addEventListener('click',()=>{toggle.textContent=toggle.getAttribute('aria-expanded')==='true'?'Убрать подсказку':'Хочешь подсказку?';});}d.documentElement.dataset.ogeCourseProof='ready';}
+let queued=false,disposed=false;function decorate(){queued=false;if(disposed)return;if(taskNo===23)decorate23();if(taskNo===24)decorate24();if(taskNo===25)decorate25();correctReferenceCopy();primaryFigures();const toggle=q('#courseHintToggle');if(toggle&&!toggle.dataset.ocpClose){toggle.dataset.ocpClose='1';toggle.textContent=toggle.getAttribute('aria-expanded')==='true'?'Убрать подсказку':'Хочешь подсказку?';toggle.addEventListener('click',()=>{toggle.textContent=toggle.getAttribute('aria-expanded')==='true'?'Убрать подсказку':'Хочешь подсказку?';});}d.documentElement.dataset.ogeCourseProof='ready';}
 if(taskNo===23&&typeof buildTask==='function'){const nativeBuild=buildTask;buildTask=function(mount,task,mode,onDone){const result=nativeBuild(mount,task,mode,onDone);if(mode!=='quiz')current23=task;decorate();return result;};}
 const observer=new MutationObserver(()=>{if(!queued){queued=true;queueMicrotask(decorate);}});observer.observe(d.body,{subtree:true,childList:true});
 d.addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;const isReference=button.matches('.sp-go')||((taskNo===23)&&button.classList.contains('link-btn')&&/формула/.test(button.textContent));if(!isReference)return;const panel=q('.ocp-references');if(!panel)return;event.preventDefault();event.stopImmediatePropagation();const details=q('details',panel);details.open=true;details.querySelector('summary').focus();},true);
@@ -316,5 +194,5 @@ function applyState(state){
  c.zoom.forEach((x,i)=>{if((x.getAttribute('aria-pressed')==='true')!==state.zoom[i])x.click();});
  c.figures.forEach((x,i)=>{if((x.getAttribute('aria-pressed')==='true')!==state.figureLarge[i])x.click();});
 }
-root.OgeCourseProof={topic23,topic24,topic25,proofStepTopics,calculationStepTopics,extraReasons25,topicsForStep,cropsFor,decorate,captureState,validateState,applyState,dispose:()=>{d.removeEventListener("click",validateNotation,true);d.removeEventListener("keydown",validateNotation,true);disposed=true;observer.disconnect();}};decorate();d.addEventListener('DOMContentLoaded',decorate,{once:true});
+root.OgeCourseProof={topic23,topic24,topic25,proofStepTopics,calculationStepTopics,extraReasons25,topicsForStep,cropsFor,decorate,captureState,validateState,applyState,dispose:()=>{disposed=true;observer.disconnect();}};decorate();d.addEventListener('DOMContentLoaded',decorate,{once:true});
 })(window);

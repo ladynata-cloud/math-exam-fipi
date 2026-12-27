@@ -691,7 +691,11 @@ class GeneratorTests(unittest.TestCase):
 
     def test_litres_inverse_precedes_number_input_and_public_navigation(self):
         pages = builder.litres.LITRES
-        self.assertEqual(len(pages), 33)
+        scripts = {'trainers/oge-1-5-trainers/practical-variant.js',
+                   'trainers/oge-1-5-trainers/practical-variant-buildings.js',
+                   'trainers/oge-1-5-trainers/practical-variant-everyday.js'}
+        self.assertEqual(len(pages), 40)
+        self.assertEqual({path for path in pages if not path.endswith('.html')}, scripts)
         task9 = "trainers/oge-task9-equations.html"
         self.assertEqual(pages[task9]["beforeSha256"], builder.NUMBER_INPUT[task9]["after"])
         for source, rule in pages.items():
@@ -701,7 +705,11 @@ class GeneratorTests(unittest.TestCase):
                 prior = builder.litres.restore_litres_edits(source, raw)
                 self.assertEqual(builder.sha(prior), rule["beforeSha256"])
                 self.assertNotEqual(raw, prior)
-                self.assertIn(b"assets/assistant/navigator-", prior)
+                if source in scripts:
+                    self.assertNotIn(b"assets/assistant/navigator-", prior)
+                    self.assertNotIn(b"assets/assistant/navigator-", raw)
+                else:
+                    self.assertIn(b"assets/assistant/navigator-", prior)
                 for edition in (builder.Edition(), builder.Edition("v2", builder.PUBLISHED_V1)):
                     reviewed = builder.sanitize(source, prior.decode(), edition)
                     self.assertEqual(builder.sanitize(source, raw.decode(), edition), reviewed)

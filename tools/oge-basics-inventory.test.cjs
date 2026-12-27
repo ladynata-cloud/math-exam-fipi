@@ -76,8 +76,24 @@ function priorBank(live) {
 }
 
 test('Litres source receipts cover every changed page and reject extra edits to pages and bank', () => {
-  assert.equal(Object.keys(bookEdits).length, 33);
-  for (const file of Object.keys(bookEdits)) {
+  const assets = Object.keys(bookEdits).filter(file => !file.endsWith('.html'));
+  assert.deepEqual(assets.sort(), [
+    "trainers/oge-1-5-trainers/practical-variant-buildings.js",
+    "trainers/oge-1-5-trainers/practical-variant-everyday.js",
+    "trainers/oge-1-5-trainers/practical-variant.js"
+  ]);
+  for (const file of assets) {
+    const source = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.equal(sha256(source), bookEdits[file].afterSha256);
+    assert.ok(!source.includes(snippet));
+    const prior = restoreLitresEdits(file, source);
+    assert.equal(sha256(prior), bookEdits[file].beforeSha256);
+    assert.notEqual(prior, source);
+    assert.equal(restoreLitresEdits(file, source + '!'), source + '!');
+  }
+  const pages = Object.keys(bookEdits).filter(file => file.endsWith('.html'));
+  assert.equal(pages.length, 37);
+  for (const file of pages) {
     const source = fs.readFileSync(path.join(root, file), 'utf8');
     priorPage(file, source);
     assert.throws(() => priorPage(file, source + '\n'), /exact live Litres page/);

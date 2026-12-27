@@ -1005,9 +1005,10 @@
       "placement": "before-head-close"
     },
     "geometry-course/trainers/ch2-p1-t3-proof-sas.html": {
-      "beforeSha256": "aa8b29ddba7e19009d03817e9b545853c3699260931a0dda265b7ec6a97a3e7a",
-      "afterSha256": "4ac447c31eaf5c2ef98a337aeb690295bd57f4fb93ac4ce439001e584d7f07e3",
-      "placement": "before-head-close"
+      "beforeSha256": "9fdb20a3ccb5ef6f63a0e52ca25c34b63a3f04c298dedd18e8b97491687b062d",
+      "afterSha256": "1c22f6c4f7ba16e65fd9294ff34cd1c8310d123979768f67870436391182790b",
+      "placement": "before-head-close",
+      "sourceSha": "2eba740cabf5d50258196edd74c60f8b3b06bb19"
     },
     "geometry-course/trainers/ch2-p1-t4-find-equal.html": {
       "beforeSha256": "b87b9316b8588892753fb4fa4c79599656715ee127ae002e5551d42fbdf32fa3",
@@ -2703,9 +2704,10 @@
       "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-1-5-trainers/practice-1-5-land-plots.html": {
-      "beforeSha256": "547a7368ac7526f860bdd6d82e9e9298f4a12967e151c77faa8ddcb05849d82e",
-      "afterSha256": "7cee93a4a79c0b8b3cd0eda9ffbd42342cb2bb3b4005f8b48d36f835c7decb11",
-      "placement": "before-head-close"
+      "beforeSha256": "30273ce712a7ba32b0141d4da639f720f7bfb1358d240cd020cfe02751db011c",
+      "afterSha256": "cf68f7768a215372ae2e40cf2dd05937d3438cec1d7053e80eb411cac33c6583",
+      "placement": "before-head-close",
+      "sourceSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e"
     },
     "trainers/oge-1-5-trainers/practice-1-5-map.html": {
       "beforeSha256": "d8f59c065e81234198e9fbedd1df421808fce5d146e485909f236b5523a261e9",
@@ -2714,10 +2716,10 @@
       "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html": {
-      "beforeSha256": "694a6290199e38779ae0999a362c9a3d527b93821806682a73bcd4f989b06c83",
-      "afterSha256": "87cb11c2ce535143dcb29dc4051824b50c769f85e2051241de0e840b49146530",
+      "beforeSha256": "dc4582fa0ae65235b541c209844eb40bc0ef6e217296db14c49cb6ea4db8f8e6",
+      "afterSha256": "b8eba50aca39768310eb2043d13acb0971d62f760490a66c5b3abd3fe3ecd54e",
       "placement": "before-head-close",
-      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      "sourceSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e"
     },
     "trainers/oge-1-5-trainers/practice-1-5-plan-reading.html": {
       "beforeSha256": "ae967332fe7166ed7776c734d6e5e66f0bc8bcc1985afa9cc96e3fa7f732964c",
@@ -2741,19 +2743,22 @@
       "placement": "before-head-close"
     },
     "trainers/oge-1-5-trainers/practice-1-5-stoves.html": {
-      "beforeSha256": "50b4cc2229d59d9fe064580829de3829fae4043a0a19e6643c3f32af39207099",
-      "afterSha256": "75832a50624b375a7d8f9106cba3c4f3f78eea270de07ec20f6b320d9a6afce6",
-      "placement": "before-head-close"
+      "beforeSha256": "cdf76cf8b8629b133debf6d1609756e0d65f9999edeab629690ff3117f84d860",
+      "afterSha256": "15882d19adf09b56e7f5c5559e26b67e1c3e5e1159c683d9cf188ac8ba4e34e2",
+      "placement": "before-head-close",
+      "sourceSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e"
     },
     "trainers/oge-1-5-trainers/practice-1-5-tariffs.html": {
-      "beforeSha256": "53e6d2ab21a2b726a5466d080f95d3c5804a1a6d65de341919e982e48e34b98c",
-      "afterSha256": "dbdf4c74009a84961f62d1304c4b014718c26781710e2795e7a4be4145e1e728",
-      "placement": "before-head-close"
+      "beforeSha256": "8059f26ca7075be18cf9a8e1165e1679acf17838cf02a1baba31b9b66f4dec71",
+      "afterSha256": "76110ec62fa383a33ed7718c18708411e65570c28ec20cd6cec5475ce0fdcb6c",
+      "placement": "before-head-close",
+      "sourceSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e"
     },
     "trainers/oge-1-5-trainers/practice-1-5-tires.html": {
-      "beforeSha256": "bb93a2bad6df1382f7ee93cf65b3a29ed30bcb8d8edc0ea5c183d08b7d2bcc3e",
-      "afterSha256": "248595abc0709bb1f13cac1a9d4fe70d03c57f8aac6fbf20616640a0149df752",
-      "placement": "before-head-close"
+      "beforeSha256": "d091cb350e4b2dd7352e6771f8c61833a0ae751c01affb580d31abc02f082d99",
+      "afterSha256": "9cadbc6bb3d5eea3beb7862c6dae926ab9406e9f8c960eddee1ac82fff77e6fc",
+      "placement": "before-head-close",
+      "sourceSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e"
     },
     "trainers/oge-2027-analogue-1.html": {
       "beforeSha256": "391306468ebb767fd6bddc6b90099979c9bcc5fe7c00cb99c75ae0a0cd78d68e",
@@ -10689,6 +10694,97 @@
       },
       "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e",
+      "task": "docs/tasks/OGE_DOWNLOADS_DEC28.md",
+      "changedPaths": [
+        "trainers/oge-1-5-trainers/practice-1-5-land-plots.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "547a7368ac7526f860bdd6d82e9e9298f4a12967e151c77faa8ddcb05849d82e",
+        "afterSha256": "7cee93a4a79c0b8b3cd0eda9ffbd42342cb2bb3b4005f8b48d36f835c7decb11",
+        "placement": "before-head-close"
+      },
+      "reason": "Keep progress on reopening the book exercises and clarify worked answers.",
+      "bindingScope": "Only the named page. The navigator scripts and global baseline stay unchanged."
+    },
+    {
+      "previousSourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "sourceBaseSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e",
+      "task": "docs/tasks/OGE_DOWNLOADS_DEC28.md",
+      "changedPaths": [
+        "trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "694a6290199e38779ae0999a362c9a3d527b93821806682a73bcd4f989b06c83",
+        "afterSha256": "87cb11c2ce535143dcb29dc4051824b50c769f85e2051241de0e840b49146530",
+        "placement": "before-head-close",
+        "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      },
+      "reason": "Keep progress on reopening the book exercises and clarify worked answers.",
+      "bindingScope": "Only the named page. The navigator scripts and global baseline stay unchanged."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e",
+      "task": "docs/tasks/OGE_DOWNLOADS_DEC28.md",
+      "changedPaths": [
+        "trainers/oge-1-5-trainers/practice-1-5-stoves.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "50b4cc2229d59d9fe064580829de3829fae4043a0a19e6643c3f32af39207099",
+        "afterSha256": "75832a50624b375a7d8f9106cba3c4f3f78eea270de07ec20f6b320d9a6afce6",
+        "placement": "before-head-close"
+      },
+      "reason": "Keep progress on reopening the book exercises and clarify worked answers.",
+      "bindingScope": "Only the named page. The navigator scripts and global baseline stay unchanged."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e",
+      "task": "docs/tasks/OGE_DOWNLOADS_DEC28.md",
+      "changedPaths": [
+        "trainers/oge-1-5-trainers/practice-1-5-tariffs.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "53e6d2ab21a2b726a5466d080f95d3c5804a1a6d65de341919e982e48e34b98c",
+        "afterSha256": "dbdf4c74009a84961f62d1304c4b014718c26781710e2795e7a4be4145e1e728",
+        "placement": "before-head-close"
+      },
+      "reason": "Keep progress on reopening the book exercises and clarify worked answers.",
+      "bindingScope": "Only the named page. The navigator scripts and global baseline stay unchanged."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e",
+      "task": "docs/tasks/OGE_DOWNLOADS_DEC28.md",
+      "changedPaths": [
+        "trainers/oge-1-5-trainers/practice-1-5-tires.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "bb93a2bad6df1382f7ee93cf65b3a29ed30bcb8d8edc0ea5c183d08b7d2bcc3e",
+        "afterSha256": "248595abc0709bb1f13cac1a9d4fe70d03c57f8aac6fbf20616640a0149df752",
+        "placement": "before-head-close"
+      },
+      "reason": "Keep progress on reopening the book exercises and clarify worked answers.",
+      "bindingScope": "Only the named page. The navigator scripts and global baseline stay unchanged."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "2eba740cabf5d50258196edd74c60f8b3b06bb19",
+      "task": "docs/tasks/OGE_DOWNLOADS_DEC28.md",
+      "changedPaths": [
+        "geometry-course/trainers/ch2-p1-t3-proof-sas.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "aa8b29ddba7e19009d03817e9b545853c3699260931a0dda265b7ec6a97a3e7a",
+        "afterSha256": "4ac447c31eaf5c2ef98a337aeb690295bd57f4fb93ac4ce439001e584d7f07e3",
+        "placement": "before-head-close"
+      },
+      "reason": "Keep the final question visible when a wrong card immediately precedes a completed proof.",
+      "bindingScope": "Only the printed SAS trainer, with its exact original navigator pair."
     }
   ],
   "coverageUpdates": [
