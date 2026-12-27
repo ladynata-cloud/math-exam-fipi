@@ -7,6 +7,20 @@
   // The shared investigations already exclude boards, exams and embedded pages.
   if (!bank || !investigation || !main) return;
 
+
+// Пробел между цифрами не должен превращать два числа в один ответ.
+function checkNumberFormat(event){
+ const action=event.target.closest?.('#qCheck,#check');
+ if(event.type==='click'&&!action)return;
+ if(event.type==='keydown'&&(event.key!=='Enter'||!event.target.matches('#qAns,#ans')))return;
+ const field=main.querySelector((action||event.target).id.startsWith('q')?'#qAns':'#ans');
+ if(!field||field.disabled||!/\d\s+\d/.test(field.value))return;
+ event.preventDefault();event.stopImmediatePropagation();
+ field.setCustomValidity('Запишите одно число без пробелов между цифрами.');
+ field.reportValidity();field.setCustomValidity('');
+}
+main.addEventListener('click',checkNumberFormat,true);
+main.addEventListener('keydown',checkNumberFormat,true);
   const sideRole = {
     AB: 'AB — гипотенуза. Она лежит напротив прямого угла C.',
     BC: 'BC — катет напротив угла A.',

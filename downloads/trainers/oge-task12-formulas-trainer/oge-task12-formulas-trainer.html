@@ -3784,7 +3784,37 @@ const api={topicCards,sheetCards,getTopic};root.OgeCourseReference=api;if(typeof
     const anchor=card.querySelector('.oca-instruction')||statement;anchor.after(box);
   }
   function statementOf(card){let s=card.querySelector(routes[number][1]);if(s)return s;return [...card.children].find(n=>!n.classList.contains('oca-owned')&&!n.matches('details,button,.minimal-hint'))||card.firstElementChild;}
+  // При переключении между дробью и числом пустое поле остаётся пустым.
+  // Не подменяем неверную запись числом из предыдущей попытки.
+  if(number===22&&!shared)d.addEventListener('click',event=>{
+    const toggle=event.target.closest?.('.v-tog');
+    if(!toggle)return;
+    const group=toggle.closest('.vinput');
+    if(!group)return;
+    const decimal=group.querySelector('.v-dec'),numerator=group.querySelector('.v-num'),denominator=group.querySelector('.v-den');
+    if(!decimal||!numerator||!denominator)return;
+    const raw=field=>field.value.trim().replace(/−/g,'-');
+    const integer=s=>/^[+-]?\d+$/.test(s),nonzero=s=>integer(s)&&!/^[-+]?0+$/.test(s);
+    const invalid=(field,message)=>{
+      event.preventDefault();event.stopImmediatePropagation();
+      field.setCustomValidity(message);field.reportValidity();field.setCustomValidity('');
+    };
+    if(decimal.classList.contains('hidden')){
+      const n=raw(numerator),d=raw(denominator);
+      if(!n&&!d)decimal.value='';
+      else if(!integer(n)||!nonzero(d))invalid(!integer(n)?numerator:denominator,'Введите целые числитель и знаменатель. Знаменатель не может быть нулём. Для сброса очистите оба поля.');
+    }else{
+      const v=raw(decimal),f=v.split('/').map(s=>s.trim());
+      if(!v)numerator.value=denominator.value='';
+      else if(!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(v)&&!(f.length===2&&integer(f[0])&&nonzero(f[1])))invalid(decimal,'Введите число или очистите поле, чтобы перейти к дроби.');
+    }
+  },true);
   function enhanceCard(card){
+      if(number===12&&card.querySelector('.diag-report')){
+        const result=d.querySelector('#focus');
+        if(result&&!card.querySelector('.oca-quiz-result'))card.prepend(node('p',clean(result.textContent),'oca-quiz-result'));
+        return;
+      }
       const statement=statementOf(card);if(!statement)return;const key=clean(statement.innerHTML);if(!key)return;
       const previous=cards.get(card);if(previous&&previous!==key){card.querySelectorAll('.oca-work,.oca-instruction,.oca-exploration,.oca-reference').forEach(n=>n.remove());}
       cards.set(card,key);inputGuidance(card);work(card,statement,key);

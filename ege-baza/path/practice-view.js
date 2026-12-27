@@ -2,6 +2,16 @@
 const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Format authored mathematical text only; never alter answers or saved work.
 function math(text) {
+ // This exact historical wording doubles as the identity of a saved score
+ // problem. Apply declension only here, wherever its condition is displayed.
+ if(typeof text==='string'&&text.startsWith('Ученик ответил на все ')){
+  const m=text.match(/^Ученик ответил на все (\d+) вопросов\. За верный ответ дают (\d+) баллов, за неверный снимают (\d+)\. Получено (\d+) баллов\. Сколько ответов были верными\?$/);
+  if(m){
+   const [,n,reward,penalty,total]=m;
+   const points=value=>PathData.counted(+value,'балл','балла','баллов');
+   text=`В тесте ${PathData.counted(+n,'вопрос','вопроса','вопросов')}. Ученик ответил на все вопросы. За верный ответ дают ${points(reward)}, за неверный снимают ${points(penalty)}. Итог — ${points(total)}. Сколько ответов были верными?`;
+  }
+ }
  // An entire parenthesized numerator or x is a single part of the fraction.
  const algebra=String(text).length<500&&String(text).match(/(?<![\p{L}\p{N}_/])(\((?:[−+–. ·,0-9xy-]|\([−0-9/]+\))+\)|x|\d+)\/(\d+|x|\([−0-9]+\))(?![\p{L}\p{N}_/])/u);
  if(algebra&&/[x()]/.test(algebra[0])){
@@ -434,7 +444,7 @@ function bindChoices(host,onChange) {
  const draw=()=>buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.answerChoice===input.value)));
  buttons.forEach(button=>button.onclick=()=>{if(host.inert)return;input.value=button.dataset.answerChoice;draw();onChange(input.value);});draw();
 }
-function markup(t,omitVisual=false){return `<div class="task-support">${omitVisual?'':visual(t)}${t.labels&&(!t.display?.intervals||omitVisual)?`<ol class="match-labels" type="A">${t.labels.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}${t.choices&&!answerChoices(t)?`<ol class="task-choices">${t.choices.map(x=>`<li>${math(x)}</li>`).join('')}</ol>`:''}</div>`;}
+function markup(t,omitVisual=false){return `<div class="task-support">${omitVisual?'':visual(t)}${t.labels&&(!t.display?.intervals||omitVisual)&&(t.id!=='practice-number-match'||omitVisual||t.display?.kind!=='numberline')?`<ol class="match-labels" type="A">${t.labels.map((x,i)=>`<li>${t.id==='practice-units-match'?'<b>'+'АБВГ'[i]+'.</b> ':''}${math(x)}</li>`).join('')}</ol>`:''}${t.choices&&!answerChoices(t)?`<ol class="task-choices">${t.choices.map(x=>`<li>${t.id==='practice-number-match'?math(x).replace('log_2(','log<sub>2</sub>('):math(x)}</li>`).join('')}</ol>`:''}</div>`;}
 root.PathPracticeView={study,entry,bindEntry,diagnosis,displayedChoices,stepQuestion,guidedHint,math,markup,visual,polygon,answerChoices,answerText,answerForm,bindChoices,wrongFeedback};
 if(!root.PathModels)return;
 const previous=PathModels.mount;

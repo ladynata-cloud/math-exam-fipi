@@ -2549,6 +2549,7 @@ function read(k){
   for(let i=0;i<3;i++){
     const t=s[i]||{};
     s[i]={value:typeof t.value==='string'?t.value.slice(0,40):'',attempt:t.attempt===true,
+      practiced:t.practiced===true,repeat:t.repeat===true,
       helped:t.helped===true,seen:t.seen===true,miss:t.miss===true,hint:t.hint===true};
   }
   if(![0,1,2].includes(s.current))s.current=0;
@@ -2634,11 +2635,14 @@ function normalizeGuide(){
  if(!Array.isArray(s.work))s.work=[];
  if(!Array.isArray(s.lakes))s.lakes=[];
 }
-function markSupport(){
+function markSupport(guidedOnly=false){
  // Opening the lesson list or changing tabs is not evidence that the learner used a hint.
  for(let i=0;i<3;i++){
   if(!unit.written&&i!==s.lesson)continue;
-  if(!s[i].attempt||!judge(task(i),s[i].value))s[i].helped=true;
+  if(!s[i].attempt||!judge(task(i),s[i].value)){
+    if(guidedOnly===true&&unit.written)s[i].practiced=true;
+    else s[i].helped=true;
+  }
  }
  save();tabs();
 }
@@ -2813,7 +2817,7 @@ function showGuide(area){
   if(choice?!value:!rational(value)){
    note(choice?'Сначала выбери вариант на рисунке или в списке.':'Введи число. Можно записать дробь через / или использовать десятичную запятую. Знаменатель не должен быть нулём.',true);return;
   }
-  markSupport();g.values[at]=value;
+  markSupport(true);g.values[at]=value;
   if(choice?value===model.a:equals(value,model.a)){
    g.solved=at+1;g.help=0;save();successful();
   }else{
@@ -3316,6 +3320,7 @@ function route(){
   id('bookmark').textContent = 'Моя книга · с. '+page+' ↗';
   id('page-note').textContent = 'В расширенной книге «'+level(key)+'» ('+total+' с.) вернитесь на с. '+page+'. '+
     (offline ? 'Если PDF открылся с начала, введите номер страницы.' : 'В читалке или на бумаге откройте эту страницу вручную.');
+  if(unit.written&&!offline)id('page-note').textContent+=' Если вы пришли из серии «Патрон к патрону», вернитесь во вкладку с вашим практикумом.';
   const destination = offline ? unit.local+'#page='+page : 'my-book.html#'+key[0]+page;
   reader.href = destination;
   reader.textContent = 'Мой PDF · с. '+page+' ↗';
@@ -3369,7 +3374,7 @@ function verdict(i){
   const t=s[i];
   if(!t.attempt)return t.value?'Черновик':t.helped?'Без ответа':'Открыть';
   if(!judge(task(i),t.value))return 'Исправить';
-  return t.helped?'Верно с помощью':t.miss?'Исправлено':'Сразу верно';
+  return t.helped?'Верно с помощью':t.miss?'Исправлено':t.repeat?'Верно при повторении':t.practiced?'После тренировки':'Сразу верно';
 }
 function tabs(){
   const labels=unit.written?['Работа А','Работа Б','Работа В']:['Задача 1','Задача 2','Задача 3'];
@@ -3415,7 +3420,7 @@ function draw(){
     const ok=t.attempt&&judge(q,t.value)===true;
     if(t.attempt){
       if(ok){
-        const note=t.helped?'После помощи.':t.miss?'После исправления.':'С первой попытки.';
+        const note=t.helped?'После помощи.':t.miss?'После исправления.':t.repeat?'При повторной проверке.':t.practiced?'После пошаговой тренировки.':'С первой попытки.';
         feedback.textContent=(written?'Место определено верно. ':'Ответ верный. ')+note;
       }else{
         feedback.classList.add('bad');
@@ -3456,6 +3461,16 @@ function draw(){
           const missing=[0,1,2].find(j=>!s[j].attempt||!judge(task(j),s[j].value));
           if(missing!==undefined)next.append(button('Вернуться к №'+(missing+1),()=>jump(missing)));
           else next.append(e('p',written?'Запишите полное решение самостоятельно. Проверьте его по трём пунктам.':'Через три дня повторите задачу без подсказок. Попробуйте объяснить выбор действия вслух.'));
+        }
+        if(written&&ok&&[0,1,2].every(j=>s[j].attempt&&judge(task(j),s[j].value))){
+          const repeat=button('Проверить работы ещё раз',()=>{
+            const [a,b,c]=orders[s.order];
+            s.order=orders.findIndex(row=>row[0]===b&&row[1]===c&&row[2]===a);
+            for(let j=0;j<3;j++)s[j]={value:'',attempt:false,repeat:true};
+            jump(0);
+          });
+          repeat.id='againWritten';
+          next.append(repeat);
         }
         more.append(next);
       }
