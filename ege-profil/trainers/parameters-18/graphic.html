@@ -46,6 +46,7 @@
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .feedback{margin-top:12px;border-radius:8px;padding:10px 12px;font-weight:600;display:none}
   .feedback.on{display:block}
+  .feedback.warn{background:#fff3d4;color:#744900}
   .feedback.ok{background:var(--okbg);color:var(--ok)}
   .feedback.bad{background:var(--badbg);color:var(--red)}
   .figure{margin:12px 0;overflow-x:auto}
@@ -75,6 +76,11 @@
   .view{display:none}
   .view.on{display:block}
   .crit{font-size:13px;color:var(--muted);margin:4px 0 0}
+  .path18{display:flex;flex-wrap:wrap;gap:8px 18px;margin:6px 0 16px;padding:12px 16px;background:#edf3ff;border-radius:12px}
+  .path18 a{color:#16307f;font-weight:700;text-underline-offset:3px}
+  .wrap{overflow-wrap:anywhere}
+  .transfer{margin-top:12px;padding:12px;border-left:3px solid #16307f;background:#edf3ff}
+  @media(max-width:540px){.cases,.methods,.plist{grid-template-columns:1fr}.row>*{max-width:100%}}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -86,9 +92,13 @@
 <body>
 <div class="wrap">
   <a class="back" href="index.html">← Оглавление</a>
+  <nav class="path18" aria-label="Маршрут по заданию 18">
+    <a href="school.html">Мой маршрут №18</a>
+    <a href="workshop.html#abs1">Дальше · письменная задача с модулем →</a>
+  </nav>
   <p class="eyebrow">задание 18 · практикум · 6 задач · дриллы · зачёт</p>
   <h1>Параметр на графике</h1>
-  <p><a href="workshop.html">Пошаговый практикум №18 · 60 задач с проверкой →</a></p>
+  <p><a href="workshop.html">Пошаговый практикум №18 · задачи с проверкой →</a></p>
   <p class="lede">Параметр — это не «страшная буква», а семейство: одна картинка, которую двигает ползунок. Здесь этот взгляд ставится руками — на шести задачах трёх главных методов.</p>
 
   <div class="tabs" role="tablist">
@@ -126,6 +136,7 @@
         <p class="mono small" id="tMethod" style="color:var(--red);font-weight:700"></p>
         <h2 id="tTitle"></h2>
         <p id="tCond" style="font-size:17px"></p>
+        <p id="tDerivative" class="rule" hidden><b>Если производная пока незнакома.</b> Она показывает наклон графика в точке. На промежутке, где производная положительна, функция растёт, а где отрицательна — убывает. У многочлена ищи смену направления среди нулей производной. Для этой задачи нужны два правила. Производная x³ равна 3x², а производная cx равна c. Сложи производные слагаемых и сравни результат с нулём.</p>
         <div class="row" id="tSliderRow"><label class="mono small" for="tSlider">a</label><input type="range" id="tSlider"><span class="mono small" id="tSliderVal"></span></div>
         <div id="tExactControls" hidden>
           <p class="small muted">Ползунок выбирает десятичные значения. Для точного касания выберите a = ±3√2.</p>
@@ -133,27 +144,32 @@
         </div>
         <div class="figure" id="tFig"></div>
         <p class="liveinfo" id="tLive"></p>
+        <p class="small muted">Запиши решение на бумаге. Для тренировки пройди четыре шага. Если пройти хотя бы один шаг, открыть подсказку или разбор, для зачёта ключевого вопроса появится новая задача.</p>
+        <p><label for="tInput" id="tPrompt" aria-live="polite"></label></p>
         <div class="row" style="margin-top:8px">
-          <button class="btn" id="tStepBtn">Следующий шаг разбора</button>
-          <button class="btn ghost" id="tAnsBtn">Показать ответ</button>
+          <input type="text" id="tInput" autocomplete="off" placeholder="Число или дробь">
+          <button class="btn" id="tStepBtn">Проверить шаг</button>
+          <button class="btn ghost" id="tHint">Подсказка</button>
+          <button class="btn ghost" id="tAnsBtn">Показать разбор</button>
         </div>
+        <div class="feedback" role="status" id="tResponse"></div>
         <div class="steps" id="tSteps"></div>
         <div class="answerline" id="tAnswer"></div>
       </div>
       <div class="card">
-        <h3>Ключ-вопрос</h3>
+        <h3 id="tKeyTitle">Ключевой вопрос</h3>
         <p id="tKeyQ"></p>
         <div class="row">
-          <input type="text" id="tKeyInput" inputmode="decimal" autocomplete="off" aria-label="Ответ на ключ-вопрос">
+          <input type="text" id="tKeyInput" inputmode="text" autocomplete="off" aria-label="Ответ на ключ-вопрос">
           <button class="btn" id="tKeyCheck">Проверить</button>
         </div>
-        <div class="feedback" id="tKeyFb"></div>
+        <div class="feedback" id="tKeyFb" role="status"></div>
       </div>
       <div class="card red">
-        <h3>Самооценка по критериям</h3>
-        <p class="small muted">Решите задачу на бумаге полностью, сверьтесь с разбором и поставьте себе балл, как поставил бы эксперт.</p>
+        <h3>Проверь письменное решение</h3>
+        <p class="small muted">Отметь, сколько пунктов выполнено. Эта учебная шкала не предсказывает экзаменационный балл.</p>
         <div class="chips" id="tSelf"></div>
-        <p class="crit">4 — обоснованно получен верный ответ · 3 — верный ответ, но в обосновании пробел или потерян краевой случай · 2 — верно разобран один из существенных случаев · 1 — задача сведена к исследованию семейства (замена, график), но не доведена · 0 — решение не соответствует критериям</p>
+        <p class="crit">1. Записаны ограничения. 2. Обоснован выбор всех граничных значений. 3. Посчитаны решения между границами и на самих границах. 4. Ответ содержит все подходящие a без лишних значений.</p>
       </div>
     </div>
   </section>
@@ -188,6 +204,7 @@
   </section>
 </div>
 
+<script src="number-input.js?v=20261227-1"></script>
 <script>
 /* ================= ЛОГИКА (без DOM) ================= */
 var P18 = (function(){
@@ -263,14 +280,12 @@ var P18 = (function(){
     return s.replace(".", ",").replace("-", "−");
   }
   function parseAns(s){
-    if (s == null) return NaN;
-    s = String(s).trim().replace(",", ".").replace("−", "-").replace(/\s+/g,"");
-    if (!s) return NaN;
-    return Number(s);
+    if (typeof parseParameterNumber === "function") return parseParameterNumber(s);
+    return /^-?\d+$/.test(String(s).trim()) ? Number(s) : NaN;
   }
   function eq(user, right){
-    var u = parseAns(user);
-    return !isNaN(u) && Math.abs(u - right) < 1e-6;
+    if (typeof parameterEquals === "function") return parameterEquals(user, right);
+    return String(user).trim() === String(right);
   }
   return { rnd:rnd, pick:pick, zigzag:zigzag, countA:countA, drill:drill, schedule:schedule, parseCount:parseCount, fmt:fmt, parseAns:parseAns, eq:eq };
 })();
@@ -508,7 +523,7 @@ if (typeof module !== "undefined") module.exports = P18;
       },
       steps:[
         "Исследуем g(x) = x³ − 3x: производная g′(x) = 3x² − 3 обращается в ноль при x = ±1.",
-        "Локальный максимум g(−1) = 2, локальный минимум g(1) = −2 — две ключевые высоты картинки.",
+        "Производная положительна при |x| > 1 и отрицательна при |x| < 1. Функция возрастает, затем убывает и снова возрастает. Локальный максимум g(−1) = 2, локальный минимум g(1) = −2.",
         "Горизонталь y = a: три решения при −2 < a < 2, два решения при a = ±2 (касание в вершине плюс пересечение), одно — когда горизонталь выше максимума или ниже минимума.",
         "Ровно одно решение ⇔ a < −2 или a > 2."
       ],
@@ -560,6 +575,108 @@ if (typeof module !== "undefined") module.exports = P18;
       listHost.appendChild(b);
     });
   }
+  // The questions follow the four mathematical steps in TASKS, in order.
+  var questions = {
+    z1:[
+      ["В какой точке меняется знак выражения x + 3?", -3, "Найди нуль выражения под вторым модулем.", "Реши x + 3 = 0."],
+      ["Чему равна сумма расстояний при x = 0?", 4, "Ноль лежит между точками излома.", "Сложи |0 − 1| и |0 + 3|."],
+      ["При x > 1 чему равен коэффициент при x после раскрытия обоих модулей?", 2, "Оба подмодульных выражения положительны.", "Приведи подобные слагаемые в (x − 1) + (x + 3)."],
+      ["Сколько решений при a = 5?", 2, "Сравни высоту уровня с высотой горизонтального участка.", "Посчитай пересечения с левым и правым лучами."]
+    ],
+    z2:[
+      ["Чему равен радиус окружности?", 3, "Справа в уравнении стоит квадрат радиуса.", "Возьми положительный корень из 9."],
+      ["Каким должно быть расстояние от центра до прямой для единственной общей точки?", 3, "Одна точка означает касание.", "Радиус, проведённый к точке касания, перпендикулярен прямой."],
+      ["Для прямой Ax + By + C = 0 расстояние от начала координат равно |C|/√(A² + B²). Чему равно A² + B² у x − y + a = 0?", 2, "Выдели коэффициенты при x и y.", "Сложи квадраты 1 и −1."],
+      ["Сколько разных значений a дают касание?", 2, "Расстояние зависит от |a|.", "Уравнение |a| = 3√2 допускает оба знака."]
+    ],
+    z3:[
+      ["Если один корень a, второй равен a + c. Найди c по сумме корней.", 1, "По Виету сумма равна 2a + 1.", "Сравни 2a + c и 2a + 1."],
+      ["На сколько больший корень превосходит меньший?", 1, "Вычти меньший корень из большего.", "Вычисли (a + 1) − a."],
+      ["При каком a больший корень совпадает с правой границей интервала?", 3, "Правый конец интервала равен 4.", "Реши a + 1 = 4."],
+      ["Сколько концов найденного интервала для a войдёт в ответ?", 0, "Проверь, разрешено ли равенство на концах исходного интервала.", "Один из корней там равен −2 или 4. Интервал открыт."]
+    ],
+    z4:[
+      ["Каково наименьшее допустимое значение t = |x|?", 0, "Модуль — расстояние от нуля.", "Какое расстояние у x = 0?"],
+      ["Чему равен дискриминант уравнения по t?", 4, "Вычисли (−2a)² − 4(a² − 1).", "Раскрой скобки и сократи слагаемые с a²."],
+      ["Сколько различных x даёт t = 0?", 1, "Проверь, различны ли числа t и −t.", "Уравнение |x| = 0 верно только в начале координат."],
+      ["При a = −1 сколько всего различных x получится?", 1, "Подставь −1 в оба выражения t = a ± 1.", "Получаются 0 и −2. Отрицательный t невозможен."]
+    ],
+    z5:[
+      ["Чему равна положительная точка, где производная равна нулю?", 1, "Производная равна 3x² − 3.", "Реши x² = 1 и выбери положительный корень."],
+      ["Чему равно g(−1)?", 2, "Подставь −1 в x³ − 3x.", "Вычисли −1 + 3."],
+      ["Сколько различных решений при a = 2?", 2, "Касание даёт одну точку. Исследуй правую ветвь.", "Разложи x³ − 3x − 2 = (x + 1)²(x − 2)."],
+      ["Сколько лучей нужно для записи всех подходящих a?", 2, "Уровни за пределами экстремумов дают одно пересечение.", "Рассмотри отдельно уровни ниже минимума и выше максимума."]
+    ],
+    z6:[
+      ["Каково наименьшее допустимое t = √(x + 3)?", 0, "Корень неотрицателен.", "Проверь x = −3."],
+      ["После замены вырази a через t. Каков коэффициент при t²?", -1, "Подставь x = t² − 3 в t = x + a.", "Перенеси t² в левую часть."],
+      ["Чему равна высота вершины графика g(t)?", "13/4", "Вершина достигается при t = 1/2.", "Сложи −1/4 + 1/2 + 3."],
+      ["Сколько допустимых значений t даёт нижняя граница a = 3?", 2, "Реши −t² + t + 3 = 3.", "Оба корня t(1 − t) = 0 неотрицательны."]
+    ]
+  };
+  var transfer = {
+    z1:["При каком a уравнение |x + 5| + |x − 2| = a имеет бесконечно много решений?",7],
+    z2:["Для окружности x² + y² = 16 и прямой y = x + a найди a² при касании.",32],
+    z3:["Сколько целых a дают оба корня a и a + 1 внутри интервала (−1; 6)?",5],
+    z4:["При каком a уравнение (|x| − a)² = 9 имеет ровно три корня?",3],
+    z5:["Найди наименьшее положительное целое a, при котором x³ − 12x = a имеет ровно один корень.",17],
+    z6:["Найди верхнюю границу множества a, при которых √(x + 2) = x + a имеет два корня.","9/4"]
+  };
+  var transferHint = {
+    z1:"Найди длину отрезка с концами −5 и 2. Сравни её с суммой расстояний от точки этого отрезка до концов.",
+    z2:"При касании |a|/√2 равно радиусу. Возведи обе части в квадрат и найди a².",
+    z3:"Проверь обе строгие границы a > −1 и a + 1 < 6. Выпиши целые a между ними.",
+    z4:"Уравнение даёт |x| = a ± 3. Одно из этих чисел должно равняться нулю, другое должно быть положительным.",
+    z5:"Найди локальный максимум из 3x² − 12 = 0. При равенстве уровню максимума есть ещё одно пересечение.",
+    z6:"После замены t = √(x + 2) получаем a = −t² + t + 2. Найди высоту вершины при t = 1/2."
+  };
+  var keyHint = {
+    z1:"Найди высоту горизонтального участка графика.",
+    z2:"Сравни |a|/√2 с радиусом, затем возведи обе части в квадрат.",
+    z3:"Проверь, входят ли концы интервала. Выпиши целые значения между ними.",
+    z4:"Из двух значений t одно равно нулю, а второе должно быть положительным.",
+    z5:"Проверь, сколько решений на уровне локального максимума. Нужно положительное целое a.",
+    z6:"Левая граница — высота графика g(t) в начале допустимого луча."
+  };
+  var byId = function(id){ return document.getElementById(id); };
+  var helpKey = "mathExam.params.help.v1.graphic", helped = {}, attempts = 0;
+  try {
+    var stored = JSON.parse(localStorage.getItem(helpKey));
+    if (isObj(stored)) helped = stored;
+  } catch(e){}
+  var originalWithHint = false;
+  function showKey(){
+    originalWithHint = false;
+    var assisted = helped[cur.id] === true;
+    byId("tKeyTitle").textContent = assisted ? "Самостоятельно · новая задача" : "Ключевой вопрос";
+    byId("tKeyQ").textContent = assisted ? transfer[cur.id][0] : cur.key.q;
+    byId("tKeyInput").value = "";
+    byId("tKeyFb").className = "feedback";
+    byId("tKeyFb").textContent = "";
+  }
+  function useHelp(keepOriginal){
+    if (helped[cur.id] === true) return;
+    helped[cur.id] = true;
+    try { localStorage.setItem(helpKey, JSON.stringify(helped)); } catch(e){}
+    if (keepOriginal) originalWithHint = true;
+    else showKey();
+  }
+  function promptStep(){
+    var question = questions[cur.id][stepIx];
+    attempts = 0;
+    byId("tInput").value = "";
+    byId("tInput").disabled = byId("tStepBtn").disabled = byId("tHint").disabled = !question;
+    byId("tPrompt").textContent = question ? "Шаг " + (stepIx + 1) + " из 4. " + question[0] :
+      "Сверь обоснование на бумаге и реши самостоятельную задачу ниже.";
+  }
+  function response(style, text){
+    byId("tResponse").className = "feedback on " + style;
+    byId("tResponse").textContent = text;
+  }
+  function hint(){
+    useHelp();
+    response("warn", questions[cur.id][stepIx][attempts++ ? 3 : 2]);
+  }
   var cur = null, stepIx = 0, exactParameter = null;
   function openTask(t){
     cur = t; stepIx = 0; exactParameter = null;
@@ -568,6 +685,7 @@ if (typeof module !== "undefined") module.exports = P18;
     document.getElementById("tMethod").textContent = "метод: " + t.method;
     document.getElementById("tTitle").textContent = t.title;
     document.getElementById("tCond").textContent = t.cond;
+    byId("tDerivative").hidden = t.id !== "z5";
     var stepsHost = document.getElementById("tSteps");
     stepsHost.innerHTML = "";
     t.steps.forEach(function(s){
@@ -576,9 +694,10 @@ if (typeof module !== "undefined") module.exports = P18;
     });
     var ans = document.getElementById("tAnswer");
     ans.className = "answerline"; ans.textContent = t.answer;
-    document.getElementById("tKeyQ").textContent = t.key.q;
-    document.getElementById("tKeyInput").value = "";
-    document.getElementById("tKeyFb").className = "feedback";
+    byId("tResponse").className = "feedback";
+    byId("tResponse").textContent = "";
+    promptStep();
+    showKey();
     var slider = document.getElementById("tSlider");
     slider.min = t.slider.min; slider.max = t.slider.max; slider.step = t.slider.step; slider.value = t.slider.val;
     document.getElementById("tExactControls").hidden = t.id !== "z2";
@@ -607,15 +726,29 @@ if (typeof module !== "undefined") module.exports = P18;
   }
   document.getElementById("tExactMinus").addEventListener("click", function(){ exactTangent(-1); });
   document.getElementById("tExactPlus").addEventListener("click", function(){ exactTangent(1); });
-  document.getElementById("tStepBtn").addEventListener("click", function(){
-    var steps = document.querySelectorAll("#tSteps .step");
-    if (stepIx < steps.length){ steps[stepIx].classList.add("on"); stepIx++; }
-    if (stepIx >= steps.length) this.disabled = true;
+  byId("tHint").addEventListener("click", hint);
+  byId("tInput").addEventListener("keydown", function(e){ if (e.key === "Enter") byId("tStepBtn").click(); });
+  byId("tStepBtn").addEventListener("click", function(){
+    var answer = byId("tInput").value;
+    if (!answer.trim() || Number.isNaN(P18.parseAns(answer))) {
+      response("warn","Введи одно число или дробь с ненулевым знаменателем.");
+      return;
+    }
+    if (!P18.eq(answer, questions[cur.id][stepIx][1])) { hint(); return; }
+    useHelp();
+    byId("tSteps").children[stepIx++].classList.add("on");
+    promptStep();
+    response("ok", "Верно. Обоснование шага добавлено ниже.");
+    if (stepIx === cur.steps.length) byId("tAnswer").classList.add("on");
+    else byId("tInput").focus();
   });
-  document.getElementById("tAnsBtn").addEventListener("click", function(){
+  byId("tAnsBtn").addEventListener("click", function(){
+    useHelp();
     document.querySelectorAll("#tSteps .step").forEach(function(s){ s.classList.add("on"); });
-    document.getElementById("tStepBtn").disabled = true;
-    document.getElementById("tAnswer").classList.add("on");
+    stepIx = cur.steps.length;
+    promptStep();
+    byId("tResponse").className = "feedback";
+    byId("tAnswer").classList.add("on");
   });
   document.getElementById("backToList").addEventListener("click", function(){
     document.getElementById("taskView").style.display = "none";
@@ -625,11 +758,26 @@ if (typeof module !== "undefined") module.exports = P18;
   });
   document.getElementById("tKeyCheck").addEventListener("click", function(){
     var fb = document.getElementById("tKeyFb");
-    if (P18.eq(document.getElementById("tKeyInput").value, cur.key.a)){
+    var transferred = helped[cur.id] === true && !originalWithHint;
+    var expected = transferred ? transfer[cur.id][1] : cur.key.a;
+    if (P18.eq(document.getElementById("tKeyInput").value, expected)){
+      if (originalWithHint) {
+        showKey();
+        fb.className = "feedback on ok";
+        fb.textContent = "Верно с подсказкой. Для зачёта реши новый вопрос выше.";
+        return;
+      }
       fb.className = "feedback on ok"; fb.textContent = "Верно.";
       save({ key: cur.id });
     } else {
-      fb.className = "feedback on bad"; fb.textContent = "Пока нет — сверьтесь с разбором.";
+      fb.className = "feedback on bad";
+      var value = byId("tKeyInput").value;
+      if (!value.trim() || Number.isNaN(P18.parseAns(value))) {
+        fb.textContent = "Введи одно число или дробь.";
+        return;
+      }
+      if (!transferred) useHelp(true);
+      fb.textContent = (transferred ? transferHint : keyHint)[cur.id];
     }
   });
   document.getElementById("tKeyInput").addEventListener("keydown", function(e){ if (e.key === "Enter") document.getElementById("tKeyCheck").click(); });

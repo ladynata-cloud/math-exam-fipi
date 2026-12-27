@@ -69,6 +69,11 @@
   .dots span{width:14px;height:14px;border:1.5px solid var(--ink);border-radius:3px}
   .dots span.ok{background:var(--ink)}
   .dots span.bad{background:var(--red);border-color:var(--red)}
+  .path18{display:flex;flex-wrap:wrap;gap:8px 18px;margin:6px 0 16px;padding:12px 16px;background:#edf3ff;border-radius:12px}
+  .path18 a{color:#16307f;font-weight:700;text-underline-offset:3px}
+  .wrap{overflow-wrap:anywhere}
+  .transfer{margin-top:12px;padding:12px;border-left:3px solid #16307f;background:#edf3ff}
+  @media(max-width:540px){.cases,.methods,.plist{grid-template-columns:1fr}.row>*{max-width:100%}}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -80,6 +85,10 @@
 <body>
 <div class="wrap">
   <a class="back" href="index.html">← Оглавление</a>
+  <nav class="path18" aria-label="Маршрут по заданию 18">
+    <a href="school.html">Мой маршрут №18</a>
+    <a href="graphic.html">Дальше · графики и подсчёт решений →</a>
+  </nav>
   <p class="eyebrow">задание 18 · глава 4 · иррациональные уравнения</p>
   <h1>Иррациональные уравнения</h1>
   <p class="lede">Возведение в квадрат — сделка с дьяволом: корень исчезает, но к уравнению тайно подклеивается второе, «призрачное». Плата за сделку — условие на знак правой части, и кто его забывает, тот получает посторонние корни. В этой главе призраков видно глазами.</p>
@@ -95,11 +104,11 @@
   <section class="view on" id="view-idea">
     <div class="card">
       <h2>Равносильные переходы — три штампа</h2>
-      <p>Учи их как таблицу умножения; ОДЗ отдельно выписывать не нужно — она уже внутри:</p>
+      <p>Сначала проверь, где определены выражения A и B. Далее используй неотрицательность арифметического корня.</p>
       <div class="cases">
         <div class="rule"><b>√A = B</b> ⇔ A = B² <b>и</b> B ≥ 0.<br><span class="small muted">Без условия B ≥ 0 квадрат склеивает √A = B с призраком −√A = B.</span></div>
-        <div class="rule"><b>√A ≤ B</b> ⇔ 0 ≤ A ≤ B².<br><span class="small muted">Здесь B ≥ 0 получается само: A ≥ 0 и A ≤ B².</span></div>
-        <div class="rule"><b>√A ≥ B</b> ⇔ A ≥ B², если B ≥ 0; и просто A ≥ 0, если B &lt; 0.<br><span class="small muted">Отрицательному B корень проигрывает автоматически — вся ОДЗ подходит.</span></div>
+        <div class="rule"><b>√A ≤ B</b> ⇔ <b>B ≥ 0 и</b> 0 ≤ A ≤ B².<br><span class="small muted">Если A = 1 и B = −2, то 0 ≤ 1 ≤ 4, но √1 ≤ −2 неверно. Знак B проверяй до возведения в квадрат.</span></div>
+        <div class="rule"><b>√A ≥ B</b> ⇔ A ≥ B², если B ≥ 0; и просто A ≥ 0, если B &lt; 0.<br><span class="small muted">При B &lt; 0 любой определённый корень больше B.</span></div>
       </div>
       <div class="feedback warn on" style="margin-top:14px">С параметром знак правой части часто зависит от параметра — и разбор «B ≥ 0 или B &lt; 0» превращается в разбор значений параметра. Это и есть типовой сюжет задач теста 0510.</div>
     </div>
@@ -128,7 +137,7 @@
       <p class="liveinfo" id="sInfo"></p>
       <p>При каком значении a прямая <b>касается</b> кривой (ровно один корень касанием)?</p>
       <div class="row">
-        <input type="text" id="sAns" inputmode="decimal" autocomplete="off" aria-label="значение a">
+        <input type="text" id="sAns" inputmode="text" autocomplete="off" aria-label="значение a">
         <button class="btn" id="sCheck">Проверить</button>
       </div>
       <div class="feedback" id="sFb"></div>
@@ -160,7 +169,7 @@
       <p class="liveinfo" id="pInfo"></p>
       <p>При каком значении p длина отрезка решений равна 9?</p>
       <div class="row">
-        <input type="text" id="pAns" inputmode="decimal" autocomplete="off" aria-label="значение p">
+        <input type="text" id="pAns" inputmode="text" autocomplete="off" aria-label="значение p">
         <button class="btn" id="pCheck">Проверить</button>
       </div>
       <div class="feedback" id="pFb"></div>
@@ -193,7 +202,7 @@
   <section class="view" id="view-test">
     <div class="card red">
       <h2>Квиз по тесту 0510</h2>
-      <p class="small muted">Пять вопросов. Ответ — число; дробь пиши через точку, запятую или как -1/4.</p>
+      <p class="small muted">Пять вопросов. Ответ — число; дробь пиши через точку, запятую или как 2/5.</p>
       <div class="dots" id="quizDots"></div>
       <div id="quizList"></div>
       <div class="row" style="margin-top:6px">
@@ -211,7 +220,7 @@
   </section>
 </div>
 
-<script src="number-input.js"></script>
+<script src="number-input.js?v=20261227-1"></script>
 <script>
 (function(){
   "use strict";
@@ -326,9 +335,9 @@
     $("#sCheck").addEventListener("click",function(){
       var n=parseParameterNumber($("#sAns").value), fb=$("#sFb");
       if(n===null){ fb.className="feedback warn on"; fb.textContent="Впиши значение a."; return; }
-      if(!isNaN(n)&&Math.abs(n+0.25)<1e-9){
+      if(parameterEquals($("#sAns").value,-0.25)){
         fb.className="feedback ok on";
-        fb.textContent="Верно: a = −1/4. Алгебраически это D = 0 у уравнения x² − x − a = 0, полученного возведением в квадрат. Касание — всегда граница между «два корня» и «ни одного».";
+        fb.textContent="Верно: a = −1/4. Алгебраически это D = 0 у уравнения x² − x − a = 0, полученного возведением в квадрат. В этой задаче слева от касания корней нет, а сразу справа их два.";
         save({key:"kasanie"});
       } else {
         fb.className="feedback bad on";
@@ -394,7 +403,7 @@
       if(!cur) return;
       var k=parseParameterNumber($("#rk").value), h=parseParameterNumber($("#rh").value), v=parseParameterNumber($("#rv").value);
       if(k===null||h===null||v===null){ fb.className="feedback warn on"; fb.textContent="Впиши все три коэффициента."; return; }
-      var ok=Math.abs(k-cur.k)<1e-9&&Math.abs(h-cur.h)<1e-9&&Math.abs(v-cur.v)<1e-9;
+      var ok=parameterEquals($("#rk").value,cur.k)&&parameterEquals($("#rh").value,cur.h)&&parameterEquals($("#rv").value,cur.v);
       if(ok){
         streak++; if(streak>best){best=streak; save({drillBest:best});}
         $("#rStreak").textContent=streak; $("#rBest").textContent=best;
@@ -449,9 +458,9 @@
     $("#pCheck").addEventListener("click",function(){
       var n=parseParameterNumber($("#pAns").value), fb=$("#pFb");
       if(n===null){ fb.className="feedback warn on"; fb.textContent="Впиши значение p."; return; }
-      if(!isNaN(n)&&Math.abs(n-3)<1e-9){
+      if(parameterEquals($("#pAns").value,3)){
         fb.className="feedback ok on";
-        fb.textContent="Верно: длина отрезка равна p², и p² = 9 при p = 3 (p = −3 не годится — при отрицательном p решений нет вовсе). В тесте 0510 та же задача была с длиной 25 — ответ 5.";
+        fb.textContent="Верно: длина отрезка равна p², и p² = 9 при p = 3 (p = −3 не годится — при отрицательном p решений нет вовсе).";
         save({key:"otrezok"});
       } else {
         fb.className="feedback bad on";
@@ -474,7 +483,7 @@
         why:"Верно. Когда правая часть — положительная константа, условия на знак выполняются сами, и разбора случаев нет." },
       { p:"Решите уравнение √(2x − a) = x при каждом a.", err:true,
         work:"ОДЗ: 2x − a ≥ 0.\nВозводим: 2x − a = x² → x² − 2x + a = 0.\nx = 1 ± √(1 − a).\nОтвет: при a ≤ 1 корни x = 1 ± √(1 − a); при a > 1 корней нет.",
-        why:"Ошибка — выписана ОДЗ, но забыто главное условие x ≥ 0 (правая часть). При a < 0 корень 1 − √(1 − a) отрицателен и посторонний: например, при a = −3 он равен −1, а √(2·(−1) + 3) = 1 ≠ −1. Верно: при a < 0 один корень 1 + √(1 − a); при 0 ≤ a ≤ 1 оба корня; при a > 1 корней нет." },
+        why:"Ошибка — выписана ОДЗ, но забыто главное условие x ≥ 0 (правая часть). При a < 0 корень 1 − √(1 − a) отрицателен и посторонний: например, при a = −3 он равен −1, а √(2·(−1) + 3) = 1 ≠ −1. Верно: при a < 0 один корень 1 + √(1 − a); при 0 ≤ a < 1 два корня, при a = 1 один; при a > 1 корней нет." },
       { p:"Решите неравенство √(x + 3) ≥ p при каждом p.", err:true,
         work:"Возводим обе части в квадрат:\nx + 3 ≥ p² → x ≥ p² − 3.\nОтвет: x ∈ [p² − 3; +∞) при любом p.",
         why:"Ошибка — при p ≤ 0 возводить нельзя: корень и так не меньше отрицательного числа, подходит вся ОДЗ x ≥ −3. Формула x ≥ p² − 3 при p < 0 теряет кусок [−3; p² − 3). Верно: при p ≤ 0 x ≥ −3; при p > 0 x ≥ p² − 3." },
@@ -529,42 +538,13 @@
       { t:"5. Сколько корней имеет уравнение 8√(x + a) = x + 4 при a = 0?", a:2,
         s:"Замена t = √x ≥ 0: 8t = t² + 4 → t² − 8t + 4 = 0.\nt = 4 ± √12 — оба корня положительны.\nКаждый t ≥ 0 даёт ровно один x.\nОтвет: 2." }
     ];
-    var list=$("#quizList"), dots=$("#quizDots");
-    quiz.forEach(function(q,i){
-      var wrap=document.createElement("div");
-      wrap.className="card"; wrap.style.background="rgba(255,255,255,.55)"; wrap.style.borderColor="var(--line)"; wrap.style.marginBottom="12px";
-      wrap.innerHTML='<p class="qtask fx">'+q.t+'</p>'
-        +'<div class="row"><label class="mono small">Ответ:</label>'
-        +'<input type="text" inputmode="decimal" autocomplete="off" data-i="'+i+'" aria-label="ответ на вопрос '+(i+1)+'">'
-        +'<button class="btn ghost" data-sol="'+i+'">Разбор</button></div>'
-        +'<div class="sol qsol" id="qsol'+i+'">'+q.s+'</div>';
-      list.appendChild(wrap);
-      dots.appendChild(document.createElement("span"));
-    });
-    $$("[data-sol]",list).forEach(function(btn){
-      btn.addEventListener("click",function(){ $("#qsol"+btn.dataset.sol).classList.toggle("on"); });
-    });
-    $("#quizCheck").addEventListener("click",function(){
-      var right=0, filled=0;
-      $$("input[data-i]",list).forEach(function(inp,i){
-        var n=parseParameterNumber(inp.value); var d=dots.children[i];
-        d.className="";
-        if(n===null) return;
-        filled++;
-        if(!isNaN(n)&&Math.abs(n-quiz[i].a)<1e-9){ right++; d.className="ok"; }
-        else d.className="bad";
-      });
-      var fb=$("#quizFb");
-      if(filled<quiz.length){ fb.className="feedback warn on"; fb.textContent="Заполнены не все поля: "+filled+" из "+quiz.length+"."; }
-      else if(right===quiz.length){ fb.className="feedback ok on"; fb.textContent="5 из 5 — глава закрыта. Призраки больше не пройдут в твой ответ."; save({passed:true,key:"quiz"}); }
-      else { fb.className="feedback bad on"; fb.textContent="Верно "+right+" из "+quiz.length+". Открой разбор в неверных: почти всегда дело в знаке правой части."; }
-    });
-    $("#quizReset").addEventListener("click",function(){
-      $$("input[data-i]",list).forEach(function(inp){inp.value="";});
-      Array.prototype.forEach.call(dots.children,function(d){d.className="";});
-      $("#quizFb").className="feedback";
-      $$(".qsol",list).forEach(function(s){s.classList.remove("on");});
-    });
+    parameterQuiz(quiz,TID,save,"quiz",[
+      ["Начни со знака p. Возведение в квадрат даёт верхнюю границу, ОДЗ даёт нижнюю.", "При каком p множество решений √(x + 7) ≤ p имеет длину 36?", 6, "При p ≥ 0 концы отрезка равны −7 и p² − 7. Вычти левый конец из правого.", "Решения имеют вид 2 ≤ x ≤ 2 + p² при p ≥ 0. Вычти левый конец из правого и сравни с 25."],
+      ["Если p ≤ 0, подходит вся ОДЗ. Для p > 0 вырази левую границу через p.", "При каком p множество решений √(x + 2) ≥ p равно [7; +∞)?", 3, "Для p > 0 сравни p² − 2 с левой границей 7.", "При положительном p левая граница — p² − 3. Приравняй её к 13 и проверь знак p."],
+      ["Корень неотрицателен. Сначала разбери p = 0, затем исследуй дискриминант.", "При каком p неравенство √(px² + px + 2) ≤ 0 имеет единственное решение?", 8, "Нужен единственный нуль подкоренного выражения. При p ≠ 0 сравни p² − 8p с нулём.", "При p ≠ 0 нужно p² − 4p = 0. Отдельно подставь p = 0 в исходное неравенство."],
+      ["После возведения в квадрат проверь двойной корень и знак x.", "При каком a графики y = √(2x + a) и y = x касаются?", -1, "Касание соответствует двойному корню x² − 2x − a = 0. Проверь знак этого корня.", "Получаем x² − x − a = 0 при x ≥ 0. Приравняй 1 + 4a к нулю и проверь знак двойного корня."],
+      ["Положи t = √x. Сколько неотрицательных корней будет у квадратного уравнения?", "Сколько решений у 4√x = x + 4?", 1, "Положи t = √x. Сколько различных корней у (t − 2)² = 0?", "Получится t² − 8t + 4 = 0. Исследуй дискриминант, сумму и произведение корней."]
+    ]);
   })();
 
   /* =======================================================
@@ -593,7 +573,6 @@
       btn.addEventListener("click",function(){
         var el=$("#hsol"+btn.dataset.h); el.classList.toggle("on");
         btn.textContent=el.classList.contains("on")?"Скрыть разбор":"Показать разбор";
-        if(el.classList.contains("on")) save({key:"hw"+btn.dataset.h});
       });
     });
   })();

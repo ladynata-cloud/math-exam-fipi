@@ -93,11 +93,29 @@ const TRAINERS = [
     good: r => isObj(r.keys) && isObj(r.self) && r.self.z1 === 3 && r.self.z2 === undefined && r.runs === 1 && isCount(r.drillBest) && isBool(r.passed),
     dom: d => !d.querySelector('#taskList img') && !/undefined|NaN/.test(d.getElementById('taskList').textContent) }
 ];
-['intro', 'linear', 'quadratic', 'fractional', 'irrational'].forEach(ch => TRAINERS.push({
+// Просмотр разбора ничего не записывает. Проверяем восстановление после
+// реального решения всех вопросов и отсутствие зачёта за открытие ответа.
+const chapterQuiz = {
+  intro: ['quiz', ['0', '1', '4', '1', '2']],
+  linear: ['quiz2109', ['5/2', '−5', '−20', '10', '30']],
+  quadratic: ['vieta', ['0;−1', '−3', '−2']],
+  fractional: ['quiz', ['1', '−3', '4;0;−4', '2']],
+  irrational: ['quiz', ['5', '4', '4', '−1/4', '2']]
+};
+Object.keys(chapterQuiz).forEach(ch => TRAINERS.push({
   file: 'trainers/parameters-18/' + ch + '.html', tid: 'param18-' + ch,
   fields: { keys: [1, 2], drillBest: 'x', passed: 'yes' },
-  act(d){ d.querySelector('[data-h]').click(); },
-  good: r => isObj(r.keys) && Object.keys(r.keys).some(k => /^hw/.test(k) && r.keys[k] === true) && isCount(r.drillBest) && isBool(r.passed)
+  act(d, w){
+    const previous = w.localStorage.getItem(KEY);
+    d.querySelector('[data-h]').click();
+    ok(d.querySelector('#hsol0').classList.contains('on'), ch + ' показ разбора');
+    ok(w.localStorage.getItem(KEY) === previous, ch + ' чтение не должно менять результат');
+    ok(d.querySelectorAll('#quizList [data-i]').length === chapterQuiz[ch][1].length, ch + ' все поля зачёта');
+    chapterQuiz[ch][1].forEach((value,i) => { d.getElementById('qval'+i).value = value; });
+    d.getElementById('quizCheck').click();
+  },
+  good: r => isObj(r.keys) && r.keys[chapterQuiz[ch][0]] === true &&
+    !Object.keys(r.keys).some(k => /^hw/.test(k)) && isCount(r.drillBest) && r.passed === true
 }));
 
 TRAINERS.forEach(T => {
