@@ -355,10 +355,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "3a40c6328fc96ea6044e0962de9860b93a01f88e766eb005eb4c9d8aef562dc9",
-      "afterSha256": "951b2f0b66fcca46f5466e0eb178cce78a78ef59c44ecae299f7743cc6fed1a8",
+      "beforeSha256": "00e0bfba587ab1acbab3b91e1d154c6de36f98f12f1233190520de4bf17e52ac",
+      "afterSha256": "cccf26c64c44a15a80a7705b6cb820d4ea90dd7d318637d8239ee19c06acc081",
       "placement": "before-head-close",
-      "sourceSha": "1ff8cbbbfaccce08204de352a6cacaec8cfc6061"
+      "sourceSha": "0cd243aedfb7afb96e6f1ea1696f8762590730eb"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -490,9 +490,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/stereo-t14.html": {
-      "beforeSha256": "a27b36de81e91fd32c5a32912456ace144df4e4ac436789b1327cc626e7c4ed8",
-      "afterSha256": "1c05f7cc63c63787babd7eb3a710b21e31f56abba4e03e27ce5d6af501fae5da",
-      "placement": "before-head-close"
+      "beforeSha256": "5fda5b62e35953dbbac61715d071b45680550f669ce8780883d2b8b9aabfa54f",
+      "afterSha256": "9a7dd637bfa503cf238914fa846f7e716bcb3868183b63360f9d8620af69e06b",
+      "placement": "before-head-close",
+      "sourceSha": "0cd243aedfb7afb96e6f1ea1696f8762590730eb"
     },
     "ege-profil/trainers/stereo/index.html": {
       "beforeSha256": "43b74161de2cdac4b114a3e7277acd6ca029ca3354afb003d604cc34742f7073",
@@ -3468,10 +3469,10 @@
       "sourceSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f"
     },
     "ege-profil/space-methods/index.html": {
-      "beforeSha256": "680fd42d5e91407d759022b6f24432e1dc4784c968cd1565ccbfc5fd88f41014",
-      "afterSha256": "37b5d87f998530c9909b0ae7ed5e17ab5cb52a381ba7d95ac4597b641da5e853",
+      "beforeSha256": "6d115c25a906d6960fab6f86f1a82b3b603c7519fedff36b62464b3d0bbcf76e",
+      "afterSha256": "488ad6574b91c12e949681eaefd381edbf840bc7fdf9a12d2344c3f315cb518c",
       "placement": "before-head-close",
-      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
+      "sourceSha": "0cd243aedfb7afb96e6f1ea1696f8762590730eb"
     },
     "stereo-course/pogorelov-10-11/index.html": {
       "beforeSha256": "21685a2b2b92066721bc4aa49c6f77bfeb7590380da7600c56e6f511a5ed09cc",
@@ -9888,6 +9889,53 @@
         "placement": "before-head-close"
       },
       "reason": "Profile 17 proof course, independent practice and evaluation. Exact navigator pair preserved.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "1ff8cbbbfaccce08204de352a6cacaec8cfc6061",
+      "sourceBaseSha": "0cd243aedfb7afb96e6f1ea1696f8762590730eb",
+      "task": "docs/tasks/PROFILE14_ROUTE_20261227.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "3a40c6328fc96ea6044e0962de9860b93a01f88e766eb005eb4c9d8aef562dc9",
+        "afterSha256": "951b2f0b66fcca46f5466e0eb178cce78a78ef59c44ecae299f7743cc6fed1a8",
+        "placement": "before-head-close",
+        "sourceSha": "1ff8cbbbfaccce08204de352a6cacaec8cfc6061"
+      },
+      "reason": "Profile 14 proof practice, personal route and precision fixes. Keep the two existing navigator includes unchanged.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8",
+      "sourceBaseSha": "0cd243aedfb7afb96e6f1ea1696f8762590730eb",
+      "task": "docs/tasks/PROFILE14_ROUTE_20261227.md",
+      "changedPaths": [
+        "ege-profil/space-methods/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "680fd42d5e91407d759022b6f24432e1dc4784c968cd1565ccbfc5fd88f41014",
+        "afterSha256": "37b5d87f998530c9909b0ae7ed5e17ab5cb52a381ba7d95ac4597b641da5e853",
+        "placement": "before-head-close",
+        "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
+      },
+      "reason": "Profile 14 proof practice, personal route and precision fixes. Keep the two existing navigator includes unchanged.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "0cd243aedfb7afb96e6f1ea1696f8762590730eb",
+      "task": "docs/tasks/PROFILE14_ROUTE_20261227.md",
+      "changedPaths": [
+        "ege-profil/trainers/stereo-t14.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a27b36de81e91fd32c5a32912456ace144df4e4ac436789b1327cc626e7c4ed8",
+        "afterSha256": "1c05f7cc63c63787babd7eb3a710b21e31f56abba4e03e27ce5d6af501fae5da",
+        "placement": "before-head-close"
+      },
+      "reason": "Profile 14 proof practice, personal route and precision fixes. Keep the two existing navigator includes unchanged.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     }
   ],
