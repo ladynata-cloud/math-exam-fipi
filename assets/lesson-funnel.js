@@ -99,7 +99,16 @@
     d.head.appendChild(relay);
   }
   tag.onload = forwardStudyEvents;
-  d.head.appendChild(tag);
+  // Keep the queue and click handlers available from the start. Only the
+  // public homepage waits for window.load before fetching the remote tag.
+  function attachTag() {
+    if (!tag.parentNode) d.head.appendChild(tag);
+  }
+  if (page === '/' && d.readyState !== 'complete') {
+    w.addEventListener('load', attachTag, {once: true});
+  } else {
+    attachTag();
+  }
   send(counter, 'init', {defer: true, webvisor: false, clickmap: false,
     trackLinks: false, trackHash: false, ecommerce: false, disableYtm: true});
   var referrer = '';

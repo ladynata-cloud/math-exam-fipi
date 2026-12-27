@@ -518,8 +518,27 @@ class GeneratorTests(unittest.TestCase):
             with self.subTest(), self.assertRaisesRegex(ValueError, "Public school journey"):
                 builder.strip_public_school_home(changed)
 
+    def test_home_startup_keeps_the_exact_bookmark_home(self):
+        current = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(hashlib.sha256(current.encode()).hexdigest(),
+                         "2fb30abcddad55791c02fa2d06a0679acb069790cb6c375865f6028a4c5a4b3c")
+        previous = builder._undo_home_startup(current)
+        self.assertEqual(builder.strip_public_school_home(current),
+                         builder.strip_public_school_home(previous))
+        start = current.index(builder.PUBLIC_SPEED_START)
+        script = current[start:current.index("</script>\n", start) + len("</script>\n")]
+        self.assertEqual(hashlib.sha256(script.encode()).hexdigest(), builder.PUBLIC_SPEED_BLOCK_SHA)
+        with self.assertRaises(ValueError):
+            builder.strip_public_school_home(current.replace("const searchURL", "let searchURL", 1))
+        for block in [script, *(live for live, _ in builder.PUBLIC_SPEED_HOME_DELTA)]:
+            self.assertEqual(current.count(block), 1)
+            for replacement in ("", block * 2, "<!-- changed -->" + block):
+                with self.subTest(block=block[:60]), self.assertRaises(ValueError):
+                    builder.strip_public_school_home(current.replace(block, replacement, 1))
+
     def test_latest_public_home_restores_the_reviewed_geometry_home(self):
-        latest = (ROOT / "index.html").read_text(encoding="utf-8")
+        live_home = (ROOT / "index.html").read_text(encoding="utf-8")
+        latest = builder._undo_home_startup(live_home)
         self.assertEqual(hashlib.sha256(latest.encode()).hexdigest(),
                          "97cd22861498fa05f0fbc202e95334f8663318b2902d351b42e84b0134443c98")
         raw = latest.replace(builder.PUBLIC_BOOK_CONTINUE, "", 1)
@@ -528,7 +547,7 @@ class GeneratorTests(unittest.TestCase):
         main = raw.replace(builder.PUBLIC_PRACTICE_LINK, "", 1)
         self.assertEqual(hashlib.sha256(main.encode()).hexdigest(),
                          "acc513aa6bf17a5345901c7501fbec0cc717868137ddb6e2d6b252215e12c7dd")
-        for current in (latest, raw, main):
+        for current in (live_home, latest, raw, main):
             restored = builder.restore_geometry_home(current)
             self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(),
                              "9508e854c1c3bb74077b5e236ce193c96955c5bfc1f3624d981620f12db63ee8")

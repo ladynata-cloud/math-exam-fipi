@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   const page = document.body.dataset.mxSchool;
+  const pending = page === 'home' && document.querySelector('#vybor .mx-find-pending');
   const api = window.MathExamPublicAssistantData;
   if (!page || !api || !Array.isArray(api.catalogue) || typeof api.respond !== 'function') return;
   const one = selector => document.querySelector(selector);
@@ -367,9 +368,8 @@
     }
     fold.append(task);
   }
-  function schoolFront() {
-    const choices = one('#vybor .choices');
-    if (!choices) return;
+  // A cached copy of the previous home has no early header or reserved search row.
+  function legacyHeader(choices) {
     const front = one('#vybor .picker-intro');
     if (front) front.textContent = 'Разберись на примере. Затем реши похожую задачу без подсказки.';
     const access = node('nav','mx-school-roles');
@@ -404,6 +404,33 @@
     }
     placement.addEventListener?.('change',placeTopics);
     placeTopics();
+    const fold = one('#mission .mission-principles');
+    const heading = one('#mission-title');
+    if (fold && heading && window.matchMedia) {
+      const compact = window.matchMedia('(max-width:760px)');
+      const control = button('mx-mission-button',heading.textContent);
+      const name = node('span','mx-mission-name',heading.textContent);
+      fold.id ||= 'mx-principles';
+      control.setAttribute('aria-controls',fold.id);
+      control.setAttribute('aria-expanded','false');
+      function refresh() {
+        control.hidden = !compact.matches;
+        name.hidden = compact.matches;
+        fold.hidden = compact.matches && control.getAttribute('aria-expanded') !== 'true';
+      }
+      heading.replaceChildren(name,control);
+      control.addEventListener('click',() => {
+        control.setAttribute('aria-expanded',String(control.getAttribute('aria-expanded') !== 'true'));
+        refresh();
+      });
+      compact.addEventListener?.('change',refresh);
+      refresh();
+    }
+  }
+  function schoolFront() {
+    const choices = one('#vybor .choices');
+    if (!choices) return;
+    if (!pending) legacyHeader(choices);
     const topics = {
       drobi:['Дроби','Доли, общий знаменатель, десятичные дроби','Сравни части целого на рисунке. Попробуй показать одну и ту же долю двумя способами.'],
       schet:['Вычисления','Таблица умножения, столбик, деление уголком','Можно повторить одно действие. Если в столбике потерялся разряд, вернись к шагу, на котором остановился.'],
@@ -433,28 +460,6 @@
     for (const [id,label,keys] of practice) {
       const topic = document.getElementById(id);
       recommendations(topic?.querySelector('.picker-primary'),label,keys,topic);
-    }
-    const fold = one('#mission .mission-principles');
-    const heading = one('#mission-title');
-    if (fold && heading && window.matchMedia) {
-      const compact = window.matchMedia('(max-width:760px)');
-      const control = button('mx-mission-button',heading.textContent);
-      const name = node('span','mx-mission-name',heading.textContent);
-      fold.id ||= 'mx-principles';
-      control.setAttribute('aria-controls',fold.id);
-      control.setAttribute('aria-expanded','false');
-      function refresh() {
-        control.hidden = !compact.matches;
-        name.hidden = compact.matches;
-        fold.hidden = compact.matches && control.getAttribute('aria-expanded') !== 'true';
-      }
-      heading.replaceChildren(name,control);
-      control.addEventListener('click',() => {
-        control.setAttribute('aria-expanded',String(control.getAttribute('aria-expanded') !== 'true'));
-        refresh();
-      });
-      compact.addEventListener?.('change',refresh);
-      refresh();
     }
   }
   const options = {
@@ -639,7 +644,9 @@
   const percentages = ['percent-intro','percent-guided','percent-words','percent-solo'];
   if (page === 'catalog') catalog();
   if (page === 'home') {
-    one('#vybor .picker-intro')?.after(inputBox('Поиск по всей школе','Мерзляк 8 § 20'));
+    const box = inputBox('Поиск по всей школе','Мерзляк 8 § 20');
+    if (pending) pending.replaceWith(box);
+    else one('#vybor .picker-intro')?.after(box);
     schoolFront();
     mountPinned();
     sixths();

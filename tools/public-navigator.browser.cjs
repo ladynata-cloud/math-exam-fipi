@@ -161,7 +161,8 @@ for (const item of catalogue) {
         assert.match(await launcher.innerText(), /Навигатор/);
         assert.equal(await panel.isVisible(), false);
         const box = await assertLauncherLayout(page,filename,viewport);
-        assert.equal(await launcher.getAttribute('aria-label'), 'Открыть навигатор по MathExam');
+        assert.equal(await launcher.getAttribute('aria-label'), filename === 'index.html'
+          ? 'Навигатор. Найти тему или учебник' : 'Открыть навигатор по MathExam');
         if (filename === 'index.html') await page.screenshot({ path: path.join(out, `home-${viewport.width}.png`) });
         await launcher.click();
         await panel.waitFor({state:'visible'});

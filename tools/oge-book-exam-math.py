@@ -43,9 +43,9 @@ TRAINER_ENTRY_PREFIXES = {
 
 # The standalone source widget inserts one collection link before the reviewed
 # trainer links. Retain the exact page, widget, route, and original prefix.
-# #1222 changed only two school search asset versions. Rechecked all three
-# collection labels, destinations and prefixes at 320, 390 and 1280 pixels.
-COLLECTION_WIDGET_SHA = '8dcaa4316ef7903dbfbf2dcd5be119074106064e3ca5d934b39ef141b4b8e173'
+# Home launcher accessibility update. Review the three OGE links independently
+# of the home label and continue to require the exact served widget bytes.
+COLLECTION_WIDGET_SHA = 'a938d552f5d30b92b58cfae19a7ad3a1dc81492b19af6c7077f0e3c64bc2665d'
 COLLECTION_ENTRIES = {
     ('58', '/trainers/oge-task16-circle.html'):
         ('Сборник ОГЭ-2026 · 4 типа задач на окружность →',
