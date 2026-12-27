@@ -113,6 +113,28 @@
     }
     placement.addEventListener?.('change',placeTopics);
     placeTopics();
+    const fold = one('#mission .mission-principles');
+    const heading = one('#mission-title');
+    if (fold && heading && window.matchMedia) {
+      const compact = placement;
+      const control = button('mx-mission-button',heading.textContent);
+      const name = node('span','mx-mission-name',heading.textContent);
+      fold.id ||= 'mx-principles';
+      control.setAttribute('aria-controls',fold.id);
+      control.setAttribute('aria-expanded','false');
+      function refresh() {
+        control.hidden = !compact.matches;
+        name.hidden = compact.matches;
+        fold.hidden = compact.matches && control.getAttribute('aria-expanded') !== 'true';
+      }
+      heading.replaceChildren(name,control);
+      control.addEventListener('click',() => {
+        control.setAttribute('aria-expanded',String(control.getAttribute('aria-expanded') !== 'true'));
+        refresh();
+      });
+      compact.addEventListener?.('change',refresh);
+      refresh();
+    }
     const pending = node('div', 'mx-find mx-find-pending', 'Загружается поиск по школе…');
     front?.after(pending);
     document.addEventListener('DOMContentLoaded', () => {
@@ -193,7 +215,6 @@
 <main id="main-content">
 <div class="container home-picker" id="home-picker">
     <section class="picker-home" id="vybor" aria-labelledby="home-title">
-      <div class="mx-school-roles"></div>
       <div class="picker-introduction">
         <div>
           <p class="picker-kicker">Тренажёры по математике · 5–11 классы · Бесплатно</p>
@@ -203,6 +224,10 @@
             <span>Класс</span>
             <a href="/courses/#class-5">5</a><a href="/courses/#class-6">6</a><a href="/courses/#class-7">7</a>
             <a href="/courses/#class-8">8</a><a href="/courses/#class-9">9</a><a href="/courses/#class-10-11" aria-label="10 и 11 классы">10–11</a>
+          </nav>
+          <nav class="mx-school-roles" aria-label="Учебники и создание тренажёров">
+            <a href="/courses/">Все учебники</a>
+            <a href="/pedagogam/deepseek/" class="mx-web-course"><span>Веб-кодинг</span><span>Создать тренажёр</span></a>
           </nav>
         </div>
         <section class="picker-sample" aria-labelledby="sample-title">
@@ -513,7 +538,6 @@
     <div id="other-courses">
       <h2>Учителям</h2>
       <a href="/kollegam/">Тренажёры на уроке</a>
-      <a href="/pedagogam/deepseek/">Создать тренажёр</a>
       <a href="/school-discovery/">Математическая мастерская</a>
       <a href="/school-discovery/atlas/">Карта навыков</a>
       <a href="/topics/metod-arzhenikova/">Метод Арженикова</a>
