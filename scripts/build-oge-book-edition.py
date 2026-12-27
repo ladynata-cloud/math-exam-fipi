@@ -834,6 +834,30 @@ PUBLIC_LESSON_ENTRY = """
   import('/oge/lesson-practice.js').then(m => m.start(Number(hit[1]))).catch(() => {});
 })();
 """
+PRE_SCHOOL_GRAPH_WAYFINDING = PERCENT_GRAPH_WAYFINDING + PUBLIC_LESSON_ENTRY
+
+# Online-only teaching changes. Pin the reversal data as well as the exact
+# inputs and outputs, independently of the live files being packaged.
+ONLINE_SCHOOL_SHA256 = "a18e0330d574779bfb19badfe87730e63d928958b68754d157198a324b172544"
+ONLINE_SCHOOL_FILE = DATA / "online-school.json"
+online_data = ONLINE_SCHOOL_FILE.read_bytes()
+if sha(online_data) != ONLINE_SCHOOL_SHA256:
+    raise ValueError("Public school reversal data changed; review before packaging")
+ONLINE_SCHOOL = json.loads(online_data)
+
+
+def reviewed_wayfinding_suffix(raw):
+    """Only the reviewed, append-only extension belongs to the public loader."""
+    record = ONLINE_SCHOOL["wayfinding"]
+    prefix = PRE_SCHOOL_GRAPH_WAYFINDING.encode()
+    suffix = raw[len(prefix):]
+    if (sha(prefix) != record["before"] or not raw.startswith(prefix) or not suffix
+            or sha(suffix) != record["suffix_sha256"] or sha(raw) != record["after"]):
+        raise ValueError("Public graph wayfinding changed; review before packaging")
+    return suffix.decode()
+
+
+PUBLIC_LESSON_ENTRY += reviewed_wayfinding_suffix((ROOT / "assets/oge-wayfinding.js").read_bytes())
 PUBLIC_GRAPH_WAYFINDING = PERCENT_GRAPH_WAYFINDING + PUBLIC_LESSON_ENTRY
 BOOK_GRAPH_WAYFINDING = "/* The board/cabinet owns navigation inside its embedded trainer. */\n(function(){\n  'use strict';\n  const nav=document.querySelector('nav.oge-wayfinding');\n  if(nav&&(window.self!==window.top||new URLSearchParams(location.search).get('board')==='1'))nav.hidden=true;\n})();\n"
 
@@ -907,7 +931,46 @@ def strip_live_practice(source, text):
     return original
 
 
+def restore_online_school(source, text):
+    """Undo only the reviewed online edits before older input restorations."""
+    page = ONLINE_SCHOOL["pages"].get(source)
+    if page is None:
+        return text
+    raw = text.encode()
+    digest = sha(raw)
+    # Historical comparisons also exercise the exact page before the
+    # Litres corrections and the earlier decimal-input change.
+    if (digest == litres.LITRES.get(source, {}).get("beforeSha256")
+            or digest == NUMBER_INPUT.get(source, {}).get("before")):
+        return text
+    # The dependency audit also reconstructs the exact page before the
+    # standalone video models. It must not accept an arbitrary missing tag.
+    variants = [page]
+    if "without_video" in page:
+        variants.append(page["without_video"])
+    for record in variants:
+        if digest == record["before"]:
+            return text
+        if digest != record["after"]:
+            continue
+        # Byte offsets descend, so each splice preserves all earlier offsets.
+        boundary = len(raw)
+        for change in record["changes"]:
+            start = change["offset"]
+            end = start + change["length"]
+            if not 0 <= start <= end <= boundary or sha(raw[start:end]) != change["sha256"]:
+                raise ValueError(f"Public school fragment changed in {source}")
+            raw = raw[:start] + change["original"].encode() + raw[end:]
+            boundary = start
+        if sha(raw) != record["before"]:
+            raise ValueError(f"Public school fragment did not restore {source}")
+        return raw.decode()
+    label = "Public number input" if source in NUMBER_INPUT else "Public school page"
+    raise ValueError(f"{label} changed in {source}")
+
+
 def restore_public_controls(source, text):
+    text = restore_online_school(source, text)
     # Full-page hashes and byte offsets precede the earlier number-input
     # revision and HTML cleanup (navigator, board and download scripts).
     # Preserve the actual served bytes in sourceFiles throughout.
@@ -957,7 +1020,7 @@ def sanitize(source, text, edition):
     text = restore_public_controls(source, text)
     if source == "assets/oge-wayfinding.js":
         if text not in (PRE_PERCENT_GRAPH_WAYFINDING, PERCENT_GRAPH_WAYFINDING,
-                        PUBLIC_GRAPH_WAYFINDING, BOOK_GRAPH_WAYFINDING):
+                        PRE_SCHOOL_GRAPH_WAYFINDING, PUBLIC_GRAPH_WAYFINDING, BOOK_GRAPH_WAYFINDING):
             raise ValueError("Public graph wayfinding changed; review before packaging")
         text = BOOK_GRAPH_WAYFINDING
     if source == "index.html":
@@ -1230,7 +1293,7 @@ def build(edition=Edition()):
         "sourceFiles": [{"path": p, "sha256": sha(info["raw"]), "dependencies": dependencies[p], **({"canonical": info["canonical"]} if info["canonical"] else {})} for p, info in sorted(files.items())],
         "generatorInputs": [{"path": p.relative_to(ROOT).as_posix(), "sha256": sha(p.read_bytes())}
                             for p in [Path(__file__), DATA / "urls.json", DATA / "number-input.json",
-                                      DATA / "bootstrap.js", DATA / "edition.css", LITRES_MODULE, litres.FIXTURE]],
+                                      ONLINE_SCHOOL_FILE, DATA / "bootstrap.js", DATA / "edition.css", LITRES_MODULE, litres.FIXTURE]],
         "files": [{"path": p, "bytes": len(data), "sha256": sha(data)} for p, data in sorted(output.items())],
         "verificationLimit": "Hashes and closure do not establish learner completion; see the separate per-page audit registry."
     }

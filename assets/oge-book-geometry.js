@@ -363,3 +363,15 @@
     }
   }
 })();
+
+// Optional united book route. Never load the personal course in shared or exam views.
+(() => {
+  if (self !== top || !/^https?:$/.test(location.protocol) || window.MathExamBookEdition ||
+      window.OgeCourseSharedMode || window.MathExamLearning?.managed ||
+      /[?&](?:board|teacher|learning|groupLesson|g7-board|room|exam|embed|embedded|offline|preview|print)(?:=|&|$)/.test(location.search) ||
+      document.querySelector('script[data-oge-school-entry]')) return;
+  const src = document.createElement('script');
+  src.dataset.ogeSchoolEntry = '1';
+  src.src = '/assets/oge-wayfinding.js';
+  document.head.append(src);
+})();

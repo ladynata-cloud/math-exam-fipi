@@ -5,7 +5,7 @@ import json
 import subprocess
 import unittest
 from oge_video_models_book_context import INDEPENDENT, restore_independent_lesson
-from oge_video_models_book_context import LITRES, restore_litres_edits
+from oge_video_models_book_context import LITRES, restore_litres_edits, restore_book_school, SCHOOL_PAGES
 from unittest.mock import patch
 from oge_video_models_book_context import ROOT, PINS, UPDATES, LABEL, SUMMARY_HTML, ASSETS, GRAPH_INTERSECTIONS, sha, restore_graph_intersections, without_closed_video_summary, without_closed_video_geometry
 
@@ -18,7 +18,12 @@ class ContextTests(unittest.TestCase):
     def test_litres_inverse_requires_both_full_hashes_and_exact_byte_ranges(self):
         for file, rule in LITRES.items():
             with self.subTest(file=file):
-                raw = (ROOT / file).read_bytes()
+                live = (ROOT / file).read_bytes()
+                raw = restore_book_school(file, live)
+                if file in SCHOOL_PAGES:
+                    self.assertEqual(sha(live), SCHOOL_PAGES[file]['after'])
+                    self.assertEqual(restore_book_school(file, live + b'!'), live + b'!')
+                    self.assertNotEqual(live, raw)
                 self.assertEqual(sha(raw), rule['afterSha256'])
                 restored = restore_litres_edits(file, raw)
                 self.assertNotEqual(sha(restored), sha(raw))

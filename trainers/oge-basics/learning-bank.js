@@ -86,10 +86,10 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
   const esc=s=>String(s).replace(/[&<>\"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[m]));
   const normalize=s=>String(s??'').trim().replace(/\s+/g,'').replace(',','.').replace('−','-');
   function parseValue(raw){
-    const s=normalize(raw);
-    if(!s) return null;
+    const s=String(raw??'').trim().replace(/\s*\/\s*/g,'/').replace(',','.').replace('−','-');
+    if(!s||s.length>32) return null;
     if(/^[-+]?\d+\/[-+]?\d+$/.test(s)){
-      let [n,d]=s.split('/').map(Number);if(!d)return null;return {type:'rat',raw:(d<0?{n:-n,d:-d}:{n,d}),...simplify(n,d)};
+      let [n,d]=s.split('/').map(Number);if(!d||!Number.isSafeInteger(n)||!Number.isSafeInteger(d))return null;return {type:'rat',raw:(d<0?{n:-n,d:-d}:{n,d}),...simplify(n,d)};
     }
     if(!/^[-+]?\d+(?:\.\d+)?$/.test(s))return null;const v=Number(s);return Number.isFinite(v)?{type:'num',v}:null;
   }
@@ -102,7 +102,7 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
     }
     if(typeof answer==='number'){
       const p=parseValue(raw);if(!p)return false;
-      const v=p.type==='rat'?p.n/p.d:p.v;return Math.abs(v-answer)<1e-8;
+      return p.type==='rat'?p.d===1&&p.n===answer:p.v===answer;
     }
     return normalize(raw)===normalize(answer);
   }

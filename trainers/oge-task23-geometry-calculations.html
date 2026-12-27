@@ -1512,38 +1512,6 @@ function nextTask(filter){
   return {sub,p:SUBS[sub].gen(),fromArch:false};
 }
 
-// A generated condition may return after the archive ends. Keep its help
-// status separate from the existing topic totals and from shared classrooms.
-const shownPracticeKey='mathExam.oge23.shownConditions.v1';
-const shownPractice=new Set();
-function readShownPractice(){
-  if(CP.RO||window.OgeCourseSharedMode)return;
-  try{
-    const entries=JSON.parse(localStorage.getItem(shownPracticeKey)||'[]');
-    if(Array.isArray(entries))for(const entry of entries.slice(-200)){
-      if(typeof entry==='string'&&entry.length<=1000)shownPractice.add(entry);
-    }
-    while(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);
-  }catch{}
-}
-function practiceCondition(task){
-  return task.sub+':'+SUBS[task.sub].text(task.p);
-}
-function rememberShownPractice(task){
-  if(CP.RO||window.OgeCourseSharedMode)return;
-  readShownPractice();
-  const key=practiceCondition(task);
-  shownPractice.delete(key);
-  shownPractice.add(key);
-  if(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);
-  try{localStorage.setItem(shownPracticeKey,JSON.stringify([...shownPractice]));}catch{}
-}
-function wasShownPractice(task){
-  if(CP.RO||window.OgeCourseSharedMode)return false;
-  readShownPractice();
-  return shownPractice.has(practiceCondition(task));
-}
-
 /* ================= ЯДРО: карточка задачи (тренировка / зачёт) ================= */
 function buildTask(mount,task,mode,onDone){
   clear(mount);
@@ -1586,7 +1554,6 @@ function buildTask(mount,task,mode,onDone){
     card.appendChild(next);
   }
   function revealSolution(){
-    if(mode==='train')rememberShownPractice(task);
     const box=el('div','sol');box.appendChild(el('div','sol-h','Решение'));
     S.sol(task.p).forEach((s,i)=>box.appendChild(el('div','sol-step','<b>'+(i+1)+'.</b> '+s)));
     box.appendChild(el('div','sol-ans','Ответ: <b>'+ansDisplay(task.sub,task.p)+'</b>'));
@@ -1600,14 +1567,9 @@ function buildTask(mount,task,mode,onDone){
     const ok=S.ansEqCustom?S.ansEqCustom(val,task.p):ansEq(val,task.exp!=null?task.exp:S.calc(task.p));
     tries++;
     if(mode==='quiz')CP.mlog(task.sub,ok);   // зачёт: одна попытка — один вердикт в журнал
-    if(ok){
-      const repeated=mode==='train'&&wasShownPractice(task)&&!gaveHint&&!shown;
-      const helped=shown||gaveHint||repeated;
-      fb.className='fb good';
-      fb.textContent='✓ Верно!'+(repeated?' (это условие уже разобрано)':helped?' (с подсказкой)':missed?' (после исправления)':'');
-      if(mode==='train'&&!helped){CP.solvedOne(task.sub);if(!missed)CP.mlog(task.sub,true);}
-      ev(helped?'solved_hint':'solved',{sub:task.sub,mode});finishCard(helped?'okhint':'ok');return;
-    }
+    if(ok){fb.className='fb good';fb.innerHTML='✓ Верно!'+(gaveHint?' (с подсказкой)':missed?' (после исправления)':'');
+      if(mode==='train'&&!shown&&!gaveHint){CP.solvedOne(task.sub); if(!missed)CP.mlog(task.sub,true);}
+      ev(gaveHint?'solved_hint':'solved',{sub:task.sub,mode});finishCard(gaveHint?'okhint':'ok');return;}
     if(mode==='quiz'){fb.className='fb bad';fb.innerHTML='✗ Неверно. Правильный ответ: <b>'+ansDisplay(task.sub,task.p)+'</b>';
       ev('quiz_wrong',{sub:task.sub});finishCard('fail');return;}
     // тренировка: диагностика по введённому
@@ -1624,13 +1586,13 @@ function buildTask(mount,task,mode,onDone){
   if(mode!=='quiz'){
     tools=el('div','tools');
     const bHint=el('button','btn ghost','💡 Подсказка');bHint.dataset.boardAction='hint';
-    bHint.onclick=()=>{gaveHint=true;if(mode==='train')rememberShownPractice(task);ev('hint',{sub:task.sub});
+    bHint.onclick=()=>{gaveHint=true;ev('hint',{sub:task.sub});
       let h=$('hintbox-'+task.sub);
       if(!card.querySelector('.hintbox')){const hb=el('div','hintbox');hb.innerHTML='<b>Как подступиться.</b> '+S.refWhy+'<div class="hint-f">'+S.ref+'</div>';card.insertBefore(hb,fb);}
       bHint.disabled=true;};
     const bStep=el('button','btn ghost','🪜 Шаг за шагом');bStep.dataset.boardAction='solution-step';
     const steps=S.sol(task.p);
-    bStep.onclick=()=>{gaveHint=true;if(mode==='train')rememberShownPractice(task);
+    bStep.onclick=()=>{gaveHint=true;
       /* шаг с готовым вычислением («… = 12») — показ результата, а не подсказка */
       if(/=\s*(<[^>]+>\s*)*[−-]?\d/.test(steps[stepIdx]))shown=true;
       if(stepIdx===0){card.insertBefore(el('div','stepbox','<b>Пошагово</b>'),fb);}
@@ -1853,12 +1815,11 @@ function buildGuided(mount,task,onDone,opts){
     box.appendChild(wrap);box.appendChild(fb);ladder.appendChild(box);
   }
   function done(){
-    const repeated=wasShownPractice(task)&&!anyReveal&&!finalRevealed;
-    const clean=!anyReveal&&!finalRevealed&&!missed&&!repeated;
+    const clean=!anyReveal&&!finalRevealed&&!missed;
     if(clean)recordClean(task.sub);
     if(clean){CP.solvedOne(task.sub);CP.mlog(task.sub,true);}
     const fin=el('div','guide-done');
-    fin.innerHTML='<div class="gd-h">'+(finalRevealed?'Решение разобрано — в следующий раз получится самостоятельно.':(anyReveal?'Решение разобрано с помощью. Попробуй другую задачу сам.':repeated?'Это условие уже разобрано. Продолжи на новой задаче.':missed?'Ошибки исправлены. Проверь себя на другой задаче.':'✓ Всё решение пройдено без подсказок!'))+'</div><div class="gd-ans">Ответ: <b>'+ansDisplay(task.sub,task.p)+'</b></div>';
+    fin.innerHTML='<div class="gd-h">'+(finalRevealed?'Решение разобрано — в следующий раз получится самостоятельно.':(anyReveal?'Решение разобрано с помощью. Попробуй другую задачу сам.':missed?'Ошибки исправлены. Проверь себя на другой задаче.':'✓ Всё решение пройдено без подсказок!'))+'</div><div class="gd-ans">Ответ: <b>'+ansDisplay(task.sub,task.p)+'</b></div>';
     card.appendChild(fin);
     ev(finalRevealed?'gaveup':clean?'solved':'solved_hint',{sub:task.sub,mode:'guided'});
     if(clean&&masteryOf(task.sub)>=3&&!nudgedSolo.has(task.sub)){
@@ -1883,7 +1844,7 @@ function buildGuided(mount,task,onDone,opts){
       box.appendChild(el('div','step-ok','Высота построена: перпендикуляр из C на основание. Теперь посчитаем её по шагам.'));
       ev('construct_ok',{sub:task.sub}); renderStep(); }
     const api=CONSTRUCT[task.sub](holder,task.p,fin);
-    skip.onclick=()=>{ anyReveal=true; rememberShownPractice(task); ev('construct_shown',{sub:task.sub}); api.showAnswer(); };   // построение выполнил тренажёр — это показ
+    skip.onclick=()=>{ anyReveal=true; ev('construct_shown',{sub:task.sub}); api.showAnswer(); };   // построение выполнил тренажёр — это показ
   }
   function renderStep(){
     if(idx>=steps.length){done();return;}
@@ -1895,8 +1856,7 @@ function buildGuided(mount,task,onDone,opts){
     function advance(revealed){box.classList.add('done');
       box.appendChild(el('div','step-ok',(revealed?'':'✓ ')+st.ok));
       if(st.res)box.appendChild(el('div','step-res',st.res));
-      if(revealed&&isLast)finalRevealed=true;
-      if(revealed){anyReveal=true;rememberShownPractice(task);}
+      if(revealed&&isLast)finalRevealed=true;if(revealed)anyReveal=true;
       idx++;renderStep();}
     if(st.t==='num'){
       const row=el('div','ans-row');
@@ -2358,6 +2318,7 @@ if(!CP.RO && document.documentElement.nodeType===1){
   };
 }
 </script>
+<script src="/assets/oge-23-support.js"></script>
 <script src="task19-textbook-data.js"></script>
 <script src="task19-reference.js"></script>
 <script src="oge-course-reference.js"></script>
