@@ -133,6 +133,7 @@ test('legacy second-part routes retain their topics and show current labels with
   // one primary lesson entry per route. Check those entries individually;
   // the deliberate learning order differs from the legacy bank order.
   const routeIds=()=>{
+   if(legacy===18)return [...d.querySelectorAll('.path17 .p17row a[href^="#lesson/"]')].map(a=>a.hash.slice(8));
    if(legacy!==15)return [...d.querySelectorAll('.grid .card a[href^="#lesson/"]')].map(a=>a.hash.slice(8));
    const cards=[...d.querySelectorAll('#stereo-route-map [data-stereo-route]')];
    return cards.map(card=>{
@@ -147,6 +148,10 @@ test('legacy second-part routes retain their topics and show current labels with
   if(legacy===15){
    assert.deepEqual([...actual].sort(),[...expected].sort(),'all original lessons exactly once');
    assert.deepEqual(actual,['p2-15-projection','p2-15-line-plane','p2-15-dihedral','p2-15-section-volume','p2-15-distance','p2-15-coordinate-angle']);
+  }else if(legacy===18){
+   assert.deepEqual([...actual].sort(),[...expected].sort(),'all original plane geometry lessons exactly once');
+   assert.deepEqual(actual,['p2-18-similarity','p2-18-altitude','p2-18-tangents','p2-18-cyclic','p2-18-bisector','p2-18-cevians']);
+   assert.equal(d.querySelectorAll('.path17 [data-probe]').length,6);
   }else if(legacy===20){
    // The immutable bank retains its original order. Both entry points must
    // use the same six topics, starting at the experiment on two boards.
