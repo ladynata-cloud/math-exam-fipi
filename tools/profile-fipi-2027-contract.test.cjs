@@ -607,12 +607,44 @@ test('H02 preserves H01 parsing, START persistence and the existing exam bank', 
       at = end;
     }
     previous15[name] = prior + lines.slice(at).join('');
-    assert.equal(hash15(previous15[name]), files[name], name + ' original version');
   }
-  // The legacy self-check still scores one fragment exactly as before.
-  // Seal the whole new page, then undo only the five display changes to
-  // check every byte of the preceding version, including the scoring logic.
-  const priorVariant = previous15['ege-profil/exam/variant.html']
+  // Each current file and its full predecessor are sealed independently.
+  // Restore only the reviewed №17 hunks, from the end of the file upwards.
+  // Each hunk is [first line, line count in the new text, original lines].
+  // Hash both sides before running the pre-existing №19 preservation check.
+  const prior17=(file,digest,edits)=>{
+    const current=previous15[file];
+    assert.equal(crypto.createHash('sha256').update(current).digest('hex'),digest,file+' with the plane geometry update');
+    const lines=current.split('\n');
+    for(const [first,count,before] of edits)lines.splice(first-1,count,...before);
+    const previous=lines.join('\n');
+    assert.equal(crypto.createHash('sha256').update(previous).digest('hex'),files[file],file+' before the plane geometry update');
+    files[file]=digest;
+    return previous;
+  };
+  prior17('ege-profil/exam/bank.js','195c38604909e7cc26431564d277131ff2a86120971d0c5e11d04f45ce43e31f',[
+    [165, 33, ["          theory: \"Пункт а) — обычно подобие по двум углам или свойство окружности: назовите равные углы и обоснуйте, почему они равны (вписанные на одну дугу, касательная и хорда, накрест лежащие). Пункт б): коэффициент подобия k для отрезков и k² для площадей. Чертёж по линейке с обозначениями из условия — часть решения.\",", "          prototypes: \"Прототипы: доказательство и вычисление в окружностях, треугольниках и четырёхугольниках.\",", "          make() {", "            const p=pick([[9,16,12],[4,9,6],[16,25,20]]);", "            return longTask(`Высота прямоугольного треугольника, проведённая к гипотенузе, делит гипотенузу на отрезки ${p[0]} и ${p[1]}. Найдите длину этой высоты.`, \"Используйте свойство: квадрат высоты к гипотенузе равен произведению её проекций.\",", "              [`Обозначим высоту h, а отрезки гипотенузы p = ${p[0]} и q = ${p[1]}.`,`Из подобия треугольников следует h² = pq.`,`h² = ${p[0]}·${p[1]} = ${p[0]*p[1]}.`,`Так как h > 0, получаем h = ${p[2]}.`],", "              `Ответ: ${p[2]}.`);"]]
+  ]);
+  const beforeVariant17=prior17('ege-profil/exam/variant.html','eecf9f4fbf3cb2bab2e05f9528913fbe6f246f53ca4d0ad1e7c5fcad49f339f3',[
+    [548, 1, []],
+    [519, 1, ["            $(\"#feedback\").innerHTML = `<strong>Вариант завершён: зачтено ${variantSolved} из 19 тренировочных заданий. №19 здесь представлен фрагментом.</strong> Для нового варианта нажмите кнопку режима ещё раз.`;"]],
+    [509, 4, []],
+    [478, 19, []],
+    [422, 2, ["      const scoreText = (module, s) => module.detailed ? `${s.points} баллов за ${s.attempts} попыток` : `${s.correct} верных из ${s.attempts}`;"]],
+    [411, 1, ["          const pool = modules.filter(module => !mastered(module.id));"]],
+    [395, 3, ["        $(\"#feedback\").textContent = module.detailed"]],
+    [380, 3, ["        $(\"#topic-score\").textContent = module.detailed ? `${s.points} баллов за ${s.attempts} попыток` : `${s.correct} верных из ${s.attempts}`;"]],
+    [356, 11, ["        $(\"#topic-group\").innerHTML = `${module.group} · №${module.id}<span class=\"badge\">${module.id === 19 ? \"фрагмент · самооценка 0–2\" : module.detailed ? \"самооценка 0–2\" : \"автопроверка\"}</span>`;", "        $(\"#topic-title\").textContent = module.title;"]],
+    [339, 1, ["        $(\"#mastered-label\").textContent = `${count} из 19`;"]],
+    [328, 1, []],
+    [297, 1, []],
+    [284, 1, []],
+    [274, 1, ["  <script src=\"bank.js\"></script>"]],
+    [257, 1, []],
+    [198, 3, ["        <div class=\"progress-label\"><span>Освоено линий</span><strong id=\"mastered-label\">0 из 19</strong></div>", "        <progress id=\"course-progress\" max=\"19\" value=\"0\">0 из 19</progress>"]]
+  ]);
+  // Verify the exact pre-№19 edition as well.
+  const priorVariant = beforeVariant17
     .replace('(module.id === 19 ? "фрагмент освоен" : "освоено")', '"освоено"')
     .replace('module.id === 19 ? "фрагмент · самооценка 0–2" : ', '')
     .replace(/module\.id === 19 \? "В вопросе о возможности [^"]+" : /, '')
