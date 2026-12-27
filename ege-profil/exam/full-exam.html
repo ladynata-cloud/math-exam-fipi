@@ -135,6 +135,10 @@
       <h2>Перед стартом</h2>
       <p>Приготовьте бумагу, ручку и линейку — калькулятор на экзамене запрещён, здесь тоже обойдитесь без него. Таймер идёт по реальному времени: перезагрузка страницы и закрытие вкладки его не останавливают, ровно как на экзамене.</p>
       <p class="small muted"><label class="check"><input type="checkbox" id="optNoTimer"> тренировочный режим без таймера</label></p>
+      <div id="legacyPlane17" class="small" hidden>
+        <label class="check"><input type="checkbox" id="optPlane17"> Заменить разминку № 17 на задачу с доказательством и вычислением</label>
+        <p>В исходном варианте 2026 года по этой теме только вычисление. Для подготовки к обоим пунктам выберите замену или <a href="full-exam.html?edition=2027">откройте пробник 2027</a>. Выбор действует при новом старте.</p>
+      </div>
       <p class="row">
         <button class="btn" id="startBtn">Начать экзамен</button>
         <button class="btn ghost" id="resumeBtn" style="display:none"></button>
@@ -272,6 +276,7 @@ if (typeof module !== "undefined") module.exports = FE;
 (function(){
   "use strict";
   const edition2027 = new URLSearchParams(window.location.search).get("edition") === "2027";
+  document.getElementById("legacyPlane17").hidden = edition2027;
   const practice = window.ProfilePractice2027;
   const ready = !edition2027 || Array.isArray(practice) && practice.length === 19 &&
     practice.every((item, index) => item.id === index + 1 && item.detailed === (index >= 12) && !!item.t);
@@ -366,7 +371,7 @@ if (typeof module !== "undefined") module.exports = FE;
     bankSeed(seed);
     return modules.map(function(m){
       const warmup = m.id === 17 && A.plane17 !== true;
-      return { id:m.id, title:warmup ? "Разминка по планиметрии из сохранённой попытки" : m.title,
+      return { id:m.id, title:warmup ? "Разминка по планиметрии · вариант 2026" : m.title,
                detailed:!!m.detailed, t:m.id === 17 && !warmup ? m.make(true) : m.make() };
     });
   }
@@ -400,7 +405,7 @@ if (typeof module !== "undefined") module.exports = FE;
     A = { seed: (Date.now() ^ (Math.random()*1e9)) >>> 0, start: Date.now(),
           noTimer: document.getElementById("optNoTimer").checked, answers:{}, marks:{}, done:false };
     // Прежние незавершённые попытки сохраняют исходное условие №17.
-    if (!edition2027) A.plane17 = true;
+    if (!edition2027) A.plane17 = document.getElementById("optPlane17").checked;
     saveActive();
     beginExam();
   });
@@ -589,6 +594,7 @@ if (typeof module !== "undefined") module.exports = FE;
           x.t.model.map(function(s){ return "<li>" + s + "</li>"; }).join("") +
           '</ol><p class="answerline">' + x.t.answerLine + '</p></details>' +
           rubricView(x.t) +
+          (!edition2027 && x.id === 17 && !A.plane17 ? '<p class="small">Здесь оценивается только разминка в старом варианте. Чтобы проверить готовность к № 17, <a href="../part-two/plane-exam.html">решите оба пункта</a>.</p>' : '') +
           '<p class="small muted" style="margin-top:10px">' +
           (edition2027 || x.id === 17 ? "Сверьте свою запись и поставьте учебный балл" : "Сверьте свою запись на бумаге и поставьте балл, как поставил бы эксперт") +
           ' (максимум ' + FE.MAXP[x.id] + '):</p>' +
