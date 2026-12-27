@@ -324,7 +324,7 @@
           const s = stat(module.id);
           const button = document.createElement("button");
           button.className = `module${module.id === currentId ? " active" : ""}`;
-          button.innerHTML = `<span class="module-number">${module.id}</span><span class="module-title">${module.title}</span><span class="module-state ${mastered(module.id) ? "done" : ""}">${mastered(module.id) ? "освоено" : module.detailed ? `${s.points}/${s.attempts*2 || 0} б.` : `${s.correct}/${s.attempts}`}</span>`;
+          button.innerHTML = `<span class="module-number">${module.id}</span><span class="module-title">${module.title}</span><span class="module-state ${mastered(module.id) ? "done" : ""}">${mastered(module.id) ? (module.id === 19 ? "фрагмент освоен" : "освоено") : module.detailed ? `${s.points}/${s.attempts*2 || 0} б.` : `${s.correct}/${s.attempts}`}</span>`;
           if (module.id === 17) button.querySelector(".module-state").textContent = "разминка";
           button.addEventListener("click", () => {
             currentId = module.id;
@@ -356,7 +356,7 @@
         const warmup = module.id === 17;
         helped17 = false;
         $("#topic-group").innerHTML = warmup ? '№17 · Планиметрия<span class="badge">разминка без баллов ЕГЭ</span>'
-          : `${module.group} · №${module.id}<span class="badge">${module.detailed ? "самооценка 0–2" : "автопроверка"}</span>`;
+          : `${module.group} · №${module.id}<span class="badge">${module.id === 19 ? "фрагмент · самооценка 0–2" : module.detailed ? "самооценка 0–2" : "автопроверка"}</span>`;
         $("#topic-title").textContent = warmup ? "Высота к гипотенузе" : module.title;
         $("#difficulty").closest("label").classList.toggle("hidden", warmup);
         $("#paper17").classList.toggle("hidden", !warmup);
@@ -364,12 +364,18 @@
         $("#paper17 input").disabled = false;
         $("#hint").disabled = false;
         $("#show-model").textContent = warmup ? "Сверить решение" : "Показать эталон и оценить";
-        $("#theory").textContent = module.theory + " ";
+        $("#theory").textContent = module.id === 19 ? "В вопросе о возможности для ответа «да» постройте и проверьте пример. Для «нет» нужен довод для всех допустимых случаев. Если ищете все решения, проверьте каждый подходящий делитель и объясните полноту перебора. " : module.theory + " ";
         const theoryLink = document.createElement("a");
         theoryLink.href = LINE_TRAINER[module.id];
         theoryLink.target = "_blank"; theoryLink.rel = "noopener";
         theoryLink.textContent = "Опоры и тренажёр этой линии →";
         $("#theory").appendChild(theoryLink);
+        if (module.id === 19) {
+          const full = document.createElement("a");
+          full.href = "../part-two/#work19/proof/write/25";
+          full.textContent = "Другая задача №19 целиком · три пункта →";
+          $("#theory").append(document.createElement("br"), "Здесь 0–2 — ваша оценка одного фрагмента. За полное задание №19 на экзамене можно получить до 4 баллов. ", full);
+        }
         $("#prototypes").textContent = module.prototypes;
         if (warmup) $("#prototypes").insertAdjacentHTML("beforeend",
           '<br><a href="../part-two/index.html#fipi/2027/17">Карта №17</a> · <a href="../part-two/plane-exam.html">Полный зачёт №17</a> · <a href="full-exam.html?edition=2027">Пробник 2027</a>');
@@ -510,7 +516,7 @@
           }
           if (variantIndex === 18) {
             $("#feedback").className = "feedback ok";
-            $("#feedback").innerHTML = `<strong>Выполнено тренировок — ${variantSolved} из 19.</strong> В №17 засчитана только разминка при самостоятельном решении. Для нового варианта нажмите кнопку режима ещё раз.`;
+            $("#feedback").innerHTML = `<strong>Выполнено тренировок — ${variantSolved} из 19.</strong> В №17 засчитана только разминка при самостоятельном решении. №19 здесь представлен фрагментом. Для нового варианта нажмите кнопку режима ещё раз.`;
             $("#next").disabled = true;
             return;
           }
