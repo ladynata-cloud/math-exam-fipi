@@ -73,6 +73,11 @@
   .bigfx{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;font-weight:700;color:var(--ink-strong);margin:8px 0 4px}
   ul.tight{margin:6px 0 0;padding-left:20px}
   ul.tight li{margin:3px 0}
+  .path18{display:flex;flex-wrap:wrap;gap:8px 18px;margin:6px 0 16px;padding:12px 16px;background:#edf3ff;border-radius:12px}
+  .path18 a{color:#16307f;font-weight:700;text-underline-offset:3px}
+  .wrap{overflow-wrap:anywhere}
+  .transfer{margin-top:12px;padding:12px;border-left:3px solid #16307f;background:#edf3ff}
+  @media(max-width:540px){.cases,.methods,.plist{grid-template-columns:1fr}.row>*{max-width:100%}}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -84,6 +89,10 @@
 <body>
 <div class="wrap">
   <a class="back" href="index.html">← Оглавление</a>
+  <nav class="path18" aria-label="Маршрут по заданию 18">
+    <a href="school.html">Мой маршрут №18</a>
+    <a href="linear.html">Дальше · линейные уравнения →</a>
+  </nav>
   <p class="eyebrow">задание 18 · урок 0 · введение</p>
   <h1>Что такое параметр</h1>
   <p class="lede">В уравнении <span class="fx">a·x = 5</span> две буквы, но роли у них разные: <b>x</b> мы ищем, а <b>a</b> кто-то уже выбрал — просто не сказал нам, что именно. Этот урок — про то, как думать о такой букве и что на самом деле означает «решить задачу с параметром».</p>
@@ -110,15 +119,16 @@
 
     <div class="card">
       <h2>Что значит «решить»</h2>
-      <p>Решить задачу с параметром — дать ответ <b>для каждого</b> значения параметра. Поэтому ответ — не число, а <b>словарь</b>: «при таких a — то-то, при таких — сё-то». Для <span class="fx">a·x = 5</span> полный ответ выглядит так:</p>
+      <p>Сначала подчеркни, что просят найти. Если нужно <b>решить уравнение для каждого a</b>, разбей значения параметра на случаи и для каждого запиши все x. Так получится «словарь» ответов.</p>
+      <p>Если просят <b>найти все a, при которых корней нет</b>, выбери из словаря только подходящие значения a. Для <span class="fx">a·x = 5</span> ответ на этот вопрос — одно число, a = 0. Сравни с полным решением ниже.</p>
       <div class="rule" style="margin-top:8px"><span class="fx">при a = 0 корней нет;  при a ≠ 0 единственный корень x = 5/a.</span></div>
-      <div class="feedback warn on" style="margin-top:14px">Главная ошибка новичка — написать x = 5/a и успокоиться. Деление на a законно только при a ≠ 0: одна строка ответа потеряна, и на экзамене это минус балл, а то и два.</div>
+      <div class="feedback warn on" style="margin-top:14px">Главная ошибка новичка — написать x = 5/a и успокоиться. Деление на a законно только при a ≠ 0: при a = 0 нужно вернуться к исходному уравнению.</div>
     </div>
 
     <div class="card">
       <h2>Задание 18 на ЕГЭ и маршрут курса</h2>
       <p>Задача с параметром — задание 18 профильного ЕГЭ: развёрнутый ответ, до <b>4 баллов</b>. Эксперт проверяет не только ответ, но и <b>обоснованность</b>: разобраны ли все случаи, не потеряны ли особые значения, законен ли каждый переход.</p>
-      <p>В курсе три инструмента, и мы освоим их по очереди:</p>
+      <p>В первых главах понадобятся три приёма. <a href="school.html">Весь маршрут и входная проверка</a> помогут выбрать следующую тему.</p>
       <ul class="tight">
         <li><b>Аналитический метод</b> — честный разбор случаев формулами (главы 1–6);</li>
         <li><b>Графический метод</b> — семейство линий в плоскости XOY: двигаем параметр, считаем пересечения (практикум «Параметр на графике»);</li>
@@ -143,7 +153,7 @@
       <p class="liveinfo" id="wInfo2"></p>
       <p>При каком значении a уравнение <span class="fx">a·x = 5</span> не имеет корней?</p>
       <div class="row">
-        <input type="text" id="wAns" inputmode="decimal" autocomplete="off" aria-label="значение a">
+        <input type="text" id="wAns" inputmode="text" autocomplete="off" aria-label="значение a">
         <button class="btn" id="wCheck">Проверить</button>
       </div>
       <div class="feedback" id="wFb"></div>
@@ -173,7 +183,7 @@
       <p class="liveinfo" id="gInfo"></p>
       <p>При каком значении a уравнение <span class="fx">|x| = a</span> имеет ровно один корень?</p>
       <div class="row">
-        <input type="text" id="gAns" inputmode="decimal" autocomplete="off" aria-label="значение a">
+        <input type="text" id="gAns" inputmode="text" autocomplete="off" aria-label="значение a">
         <button class="btn" id="gCheck">Проверить</button>
       </div>
       <div class="feedback" id="gFb"></div>
@@ -224,7 +234,7 @@
   </section>
 </div>
 
-<script src="number-input.js"></script>
+<script src="number-input.js?v=20261227-1"></script>
 <script>
 (function(){
   "use strict";
@@ -308,8 +318,8 @@
       } else {
         var r2=5/a;
         body='<circle cx="'+SX(r2)+'" cy="'+base+'" r="6" fill="'+(Math.abs(a)===0.5?"#B5720E":"#16307F")+'"/>';
-        if(Math.abs(a)===0.5){ msg="a·x = 5 → x = 5/a = "+fmt(r2)+" · корень у края: при a → 0 он улетает в бесконечность"; col="#B5720E"; }
-        else { msg="a·x = 5 → x = 5/a = "+fmt(r2)+" · один корень"; col="#16307F"; }
+        if(Math.abs(a)===0.5){ msg="a·x = 5 → x = 5/a "+(Number.isInteger(100*r2)?"= ":"≈ ")+fmt(r2)+" · корень у края: при a → 0 он улетает в бесконечность"; col="#B5720E"; }
+        else { msg="a·x = 5 → x = 5/a "+(Number.isInteger(100*r2)?"= ":"≈ ")+fmt(r2)+" · один корень"; col="#16307F"; }
       }
       $("#wFig2").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" role="img" aria-label="корень уравнения a умножить на x равно 5">'
         +axis("a · x = 5")+body+'</svg>';
@@ -320,13 +330,13 @@
     $("#wCheck").addEventListener("click",function(){
       var n=parseParameterNumber($("#wAns").value), fb=$("#wFb");
       if(n===null){ fb.className="feedback warn on"; fb.textContent="Впиши значение a."; return; }
-      if(!isNaN(n)&&Math.abs(n)<1e-9){
+      if(parameterEquals($("#wAns").value,0)){
         fb.className="feedback ok on";
         fb.textContent="Верно: при a = 0 уравнение превращается в 0·x = 5 — левая часть всегда ноль, корней нет. Это первое «особое значение параметра» в курсе.";
         save({key:"opasno"});
       } else {
         fb.className="feedback bad on";
-        fb.textContent="Не то. Подведи ползунок к значению, где точка-корень исчезает совсем.";
+        fb.textContent="При любом ненулевом a есть корень x = 5/a, даже если его не видно на экране. Когда деление невозможно?";
       }
     });
     $("#wAns").addEventListener("keydown",function(e){ if(e.key==="Enter") $("#wCheck").click(); });
@@ -425,7 +435,7 @@
     $("#gCheck").addEventListener("click",function(){
       var n=parseParameterNumber($("#gAns").value), fb=$("#gFb");
       if(n===null){ fb.className="feedback warn on"; fb.textContent="Впиши значение a."; return; }
-      if(!isNaN(n)&&Math.abs(n)<1e-9){
+      if(parameterEquals($("#gAns").value,0)){
         fb.className="feedback ok on";
         fb.textContent="Верно: ровно один корень только при a = 0 — горизонталь проходит через вершину галочки. Запомни этот кадр: перестройки числа корней всегда происходят в таких особых положениях.";
         save({key:"grafik"});
@@ -505,42 +515,13 @@
       { t:"5. При каком значении a уравнение (x − a)(x − 2) = 0 имеет ровно один корень?", a:2,
         s:"Корни произведения: x = a и x = 2.\nОдин корень — когда они склеились: a = 2.\nОтвет: 2." }
     ];
-    var list=$("#quizList"), dots=$("#quizDots");
-    quiz.forEach(function(q,i){
-      var wrap=document.createElement("div");
-      wrap.className="card"; wrap.style.background="rgba(255,255,255,.55)"; wrap.style.borderColor="var(--line)"; wrap.style.marginBottom="12px";
-      wrap.innerHTML='<p class="qtask fx">'+q.t+'</p>'
-        +'<div class="row"><label class="mono small">Ответ:</label>'
-        +'<input type="text" inputmode="decimal" autocomplete="off" data-i="'+i+'" aria-label="ответ на вопрос '+(i+1)+'">'
-        +'<button class="btn ghost" data-sol="'+i+'">Разбор</button></div>'
-        +'<div class="sol qsol" id="qsol'+i+'">'+q.s+'</div>';
-      list.appendChild(wrap);
-      dots.appendChild(document.createElement("span"));
-    });
-    $$("[data-sol]",list).forEach(function(btn){
-      btn.addEventListener("click",function(){ $("#qsol"+btn.dataset.sol).classList.toggle("on"); });
-    });
-    $("#quizCheck").addEventListener("click",function(){
-      var right=0, filled=0;
-      $$("input[data-i]",list).forEach(function(inp,i){
-        var n=parseParameterNumber(inp.value); var d=dots.children[i];
-        d.className="";
-        if(n===null) return;
-        filled++;
-        if(!isNaN(n)&&Math.abs(n-quiz[i].a)<1e-9){ right++; d.className="ok"; }
-        else d.className="bad";
-      });
-      var fb=$("#quizFb");
-      if(filled<quiz.length){ fb.className="feedback warn on"; fb.textContent="Заполнены не все поля: "+filled+" из "+quiz.length+"."; }
-      else if(right===quiz.length){ fb.className="feedback ok on"; fb.textContent="5 из 5 — урок закрыт. Ты говоришь на языке параметра; впереди глава 1."; save({passed:true,key:"quiz"}); }
-      else { fb.className="feedback bad on"; fb.textContent="Верно "+right+" из "+quiz.length+". Открой разбор в неверных и попробуй снова."; }
-    });
-    $("#quizReset").addEventListener("click",function(){
-      $$("input[data-i]",list).forEach(function(inp){inp.value="";});
-      Array.prototype.forEach.call(dots.children,function(d){d.className="";});
-      $("#quizFb").className="feedback";
-      $$(".qsol",list).forEach(function(s){s.classList.remove("on");});
-    });
+    parameterQuiz(quiz,TID,save,"quiz",[
+      ["При ненулевом коэффициенте можно разделить обе части. Когда деление невозможно?", "При каком a уравнение (a − 6)x = 9 не имеет корней?", 6, "Сравни коэффициент a − 6 с нулём. Справа всегда 9.", "Если a ≠ 0, деление даёт x = 12/a. Проверь оставшийся случай прямо в a·x = 12."],
+      ["Подставь a. Отличай значение x от количества найденных x.", "Сколько корней у 3x + a = 1 при a = −8?", 1, "Запиши 3x = 1 + 8. Сколько значений x получится после деления?", "После подстановки имеешь x − 3 = 10. Посчитай, сколько разных x получится, если прибавить 3 к обеим частям."],
+      ["Сравни высоту горизонтали с вершиной графика y = |x|.", "При каком a уравнение |x| = 2a + 6 имеет один корень?", -3, "Для единственного решения |x| правая часть должна равняться нулю. Проверь 2a + 6.", "Какое значение a − 4 нужно, чтобы числа a − 4 и −(a − 4) совпали?"],
+      ["Сначала выбери строку по условию на a. Затем посчитай знаменатель.", "Для того же ответа найди x при a = −1.", -1.5, "Число −1 попадает в случай a ≠ 1. Вычисли 3/(−1 − 1).", "Так как 4 ≠ 1, вычисли 3/(4 − 1)."],
+      ["Приравняй каждый множитель к нулю. Когда два полученных числа совпадают?", "При каком a уравнение (x + a)(x − 5) = 0 имеет один корень?", -5, "Первый множитель даёт x = −a, второй даёт x = 5. Приравняй эти значения.", "Два кандидата совпадут, когда нуль множителя x − a совпадёт с нулём множителя x − 2."]
+    ]);
   })();
 
   /* =======================================================
@@ -569,7 +550,6 @@
       btn.addEventListener("click",function(){
         var el=$("#hsol"+btn.dataset.h); el.classList.toggle("on");
         btn.textContent=el.classList.contains("on")?"Скрыть разбор":"Показать разбор";
-        if(el.classList.contains("on")) save({key:"hw"+btn.dataset.h});
       });
     });
   })();
