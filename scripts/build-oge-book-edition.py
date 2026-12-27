@@ -9,6 +9,7 @@ import argparse
 from dataclasses import dataclass
 import hashlib
 import html
+import importlib.util
 from html.parser import HTMLParser
 import json
 from pathlib import Path, PurePosixPath
@@ -19,6 +20,13 @@ from urllib.parse import urljoin, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = "https://mathexam.space"
 DATA = ROOT / "scripts/oge-book-edition"
+# Keep the historical inverse independent of neighbouring video-model fixtures.
+# A clean --check checkout has only the files named in generatorInputs.
+LITRES_MODULE = ROOT / "tools/oge_litres_edits.py"
+_litres_spec = importlib.util.spec_from_file_location("oge_litres_edits", LITRES_MODULE)
+litres = importlib.util.module_from_spec(_litres_spec)
+_litres_spec.loader.exec_module(litres)
+
 LEGACY_BASE = "139b944a70f2e8ba4d340d152d08807fad03e5da"
 PUBLISHED_V1 = "4a90592077934d9a6d8a617b4afa50938798efb2"
 
@@ -900,6 +908,11 @@ def strip_live_practice(source, text):
 
 
 def restore_public_controls(source, text):
+    # Full-page hashes and byte offsets precede the earlier number-input
+    # revision and HTML cleanup (navigator, board and download scripts).
+    # Preserve the actual served bytes in sourceFiles throughout.
+    if source in litres.LITRES:
+        text = litres.restore_litres_edits(source, text.encode("utf-8")).decode("utf-8")
     if source == "trainers/oge-course/index.html":
         text = strip_live_practice(source, text)
     if source in NUMBER_INPUT:
@@ -1215,7 +1228,9 @@ def build(edition=Edition()):
         "retainedLocalBoundary": "Roads-grid requires the original state validator; its copied board register is always inert, including inside an iframe.",
         "redirectContract": "Short aliases and the task-13 legacy redirect preserve the complete query and fragment; the original public redirect is unchanged.",
         "sourceFiles": [{"path": p, "sha256": sha(info["raw"]), "dependencies": dependencies[p], **({"canonical": info["canonical"]} if info["canonical"] else {})} for p, info in sorted(files.items())],
-        "generatorInputs": [{"path": p.relative_to(ROOT).as_posix(), "sha256": sha(p.read_bytes())} for p in [Path(__file__), DATA / "urls.json", DATA / "number-input.json", DATA / "bootstrap.js", DATA / "edition.css"]],
+        "generatorInputs": [{"path": p.relative_to(ROOT).as_posix(), "sha256": sha(p.read_bytes())}
+                            for p in [Path(__file__), DATA / "urls.json", DATA / "number-input.json",
+                                      DATA / "bootstrap.js", DATA / "edition.css", LITRES_MODULE, litres.FIXTURE]],
         "files": [{"path": p, "bytes": len(data), "sha256": sha(data)} for p, data in sorted(output.items())],
         "verificationLimit": "Hashes and closure do not establish learner completion; see the separate per-page audit registry."
     }

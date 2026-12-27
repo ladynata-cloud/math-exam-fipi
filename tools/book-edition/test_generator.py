@@ -689,6 +689,50 @@ class GeneratorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Public graph wayfinding"):
                 builder.sanitize(path, changed, edition)
 
+    def test_litres_inverse_precedes_number_input_and_public_navigation(self):
+        pages = builder.litres.LITRES
+        self.assertEqual(len(pages), 29)
+        task9 = "trainers/oge-task9-equations.html"
+        self.assertEqual(pages[task9]["beforeSha256"], builder.NUMBER_INPUT[task9]["after"])
+        for source, rule in pages.items():
+            with self.subTest(source=source):
+                raw = (ROOT / source).read_bytes()
+                self.assertEqual(builder.sha(raw), rule["afterSha256"])
+                prior = builder.litres.restore_litres_edits(source, raw)
+                self.assertEqual(builder.sha(prior), rule["beforeSha256"])
+                self.assertNotEqual(raw, prior)
+                self.assertIn(b"assets/assistant/navigator-", prior)
+                for edition in (builder.Edition(), builder.Edition("v2", builder.PUBLISHED_V1)):
+                    reviewed = builder.sanitize(source, prior.decode(), edition)
+                    self.assertEqual(builder.sanitize(source, raw.decode(), edition), reviewed)
+                    self.assertNotIn("assets/assistant/navigator-", reviewed)
+                    self.assertNotIn("data-trainer-download", reviewed)
+                # One unreviewed byte cannot be hidden by the inverse.
+                changed = raw + b"!"
+                self.assertEqual(builder.litres.restore_litres_edits(source, changed), changed)
+
+    def test_litres_keeps_candidate_bytes_and_records_served_hashes(self):
+        edition = builder.Edition("v2", builder.PUBLISHED_V1)
+        current, manifest = builder.build(edition)
+        pages = builder.litres.LITRES
+        previous = {ROOT / path: builder.litres.restore_litres_edits(path, (ROOT / path).read_bytes())
+                    for path in pages}
+        original = Path.read_bytes
+        with patch.object(Path, "read_bytes", lambda p: previous[p] if p in previous else original(p)):
+            prior, old_manifest = builder.build(edition)
+        # Only the manifest itself tracks the different source page hashes.
+        self.assertEqual(set(current), set(prior))
+        for name in current:
+            if name != edition.prefix + "manifest.json":
+                self.assertEqual(builder.sha(current[name]), builder.sha(prior[name]), name)
+        sources = {item["path"]: item for item in manifest["sourceFiles"]}
+        old_sources = {item["path"]: item for item in old_manifest["sourceFiles"]}
+        self.assertEqual(sources.keys(), old_sources.keys())
+        for path in pages.keys() & sources.keys():
+            self.assertEqual(sources[path]["sha256"], pages[path]["afterSha256"])
+            self.assertEqual(old_sources[path]["sha256"], pages[path]["beforeSha256"])
+            self.assertEqual(sources[path]["dependencies"], old_sources[path]["dependencies"])
+
     def test_live_number_inputs_preserve_both_origins_and_reject_other_changes(self):
         for path, expected in (
             ("trainers/oge-task9-equations.html", "b941c4587339740271867642f456874d6cf555ab11d78f8899bbf7205f6bd68b"),

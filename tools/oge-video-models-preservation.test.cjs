@@ -140,7 +140,7 @@ test('task17 square and rectangle signs are the only approved change to the nati
   }
 });
 
-test('Litres revisions restore the 28 preceding Git blobs and reject partial or extra changes', () => {
+test('Litres revisions restore the 29 preceding Git blobs and reject partial or extra changes', () => {
   const edits = require('./fixtures/oge-litres-native-edits.json');
   const {createHash} = require('node:crypto');
   // Git blobs at f6c03dcdffb04e9ddb7baaf49997b67b8bf07332. The workflow may
@@ -158,6 +158,7 @@ test('Litres revisions restore the 28 preceding Git blobs and reject partial or 
     "trainers/oge-basics/multiplication-division/long-division-two-digit.html": "f217210bd1bca0910c1ccfd4b41065a25986dce1",
     "trainers/oge-basics/multiplication-division/long-division-with-remainder.html": "76396454d0d75a9b043f83450a004d5fa446cfb0",
     "trainers/oge-basics/multiplication-division/long-division-zero-in-quotient.html": "a42399b3df2f931679e53652d1068815c75375a1",
+    "trainers/oge-basics/multiplication-division/multiplication-meaning.html": "7ea91d91a499b36345b4ee0ace575a29bd033c81",
     "trainers/oge-basics/percentages/percent-change.html": "332d8a6cbfa61f53b72585bd3e7ad19d09976724",
     "trainers/oge-basics/percentages/percent-choose-question.html": "a8cf77d20247743fd95d396292ccdb1bde8809e6",
     "trainers/oge-basics/percentages/percent-final-checkpoint.html": "3737bcf4d194878c710ffffbbf34cb406fa31835",

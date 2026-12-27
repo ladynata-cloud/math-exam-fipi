@@ -351,6 +351,17 @@
       }
     ]
   },
+  "trainers/oge-basics/multiplication-division/multiplication-meaning.html": {
+    "beforeSha256": "51ce0edf915ac56547d029c1e26451221d5e18b55ab692a6cdc6ad720cca07d3",
+    "afterSha256": "668246244f3758e027d98355dbb55c09d4c04722bdb5495ef8032e9c9f6d6c52",
+    "changes": [
+      {
+        "offset": 31375,
+        "before": "b=2+Math.floor(Math.random()*8),type=Math.floor(Math.random()*4)",
+        "after": "draw=2+Math.floor(Math.random()*8),type=Math.floor(Math.random()*4);\n // Distinct factors show the swap and prevent 2 + 2 being another correct answer.\n const b=(type===1||type===3)&&draw===a?a+1:draw"
+      }
+    ]
+  },
   "trainers/oge-basics/percentages/percent-change.html": {
     "beforeSha256": "4e533122ee5e00410ea50469096826bbf13b85559d2833aadb99a1e640b06665",
     "afterSha256": "d3ed38126a7a403c165fb8afa0423343d1ae0a114306010bc6aee9695c4c0e6a",

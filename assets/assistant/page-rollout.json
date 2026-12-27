@@ -3045,9 +3045,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/multiplication-division/multiplication-meaning.html": {
-      "beforeSha256": "20f8c694bd2a59064f26721654cdc6e93fb81fd2cde0b04a71d27fa98ae17dfd",
-      "afterSha256": "51ce0edf915ac56547d029c1e26451221d5e18b55ab692a6cdc6ad720cca07d3",
-      "placement": "before-head-close"
+      "beforeSha256": "885379b764cade382388997ba04465d928d1384f03bc22144d3cac59cea83352",
+      "afterSha256": "668246244f3758e027d98355dbb55c09d4c04722bdb5495ef8032e9c9f6d6c52",
+      "placement": "before-head-close",
+      "sourceSha": "0b5d59c00f872e8a8b0025138303402fffde9a2d"
     },
     "trainers/oge-basics/multiplication-division/multiplication-mixed.html": {
       "beforeSha256": "159bdfebd01a5f0e4f70bf71162b1ddcf01f73e8b13c5425f3e42e5765261dca",
@@ -10606,6 +10607,21 @@
         "afterSha256": "e99cdb6569b36a292068795d251396c738d35f262bfda74816557cf5ddd54743",
         "placement": "before-head-close",
         "sourceSha": "b72e3b4eb4a376e1794ba8ebe8cef410b5a971b8"
+      },
+      "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "0b5d59c00f872e8a8b0025138303402fffde9a2d",
+      "task": "docs/tasks/OGE_LITRES_DEC27.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/multiplication-meaning.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "20f8c694bd2a59064f26721654cdc6e93fb81fd2cde0b04a71d27fa98ae17dfd",
+        "afterSha256": "51ce0edf915ac56547d029c1e26451221d5e18b55ab692a6cdc6ad720cca07d3",
+        "placement": "before-head-close"
       },
       "reason": "Litres reader journey. Preserve the exact shared navigator pair.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."

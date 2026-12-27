@@ -59,3 +59,30 @@ for (const name of ['percent-change','percent-choose-question','percent-final-ch
     assert.ok(Number.isNaN(parse('15%','₽')));
   });
 }
+
+test('Book 34. Every multiplication choice is unambiguous, including the former 2 + 2 case', () => {
+  const source = readTrainer('trainers/oge-basics/multiplication-division/multiplication-meaning.html');
+  const plural = source.split('\n').find(line => line.includes('const plural='));
+  const generator = source.slice(source.indexOf('function makePracticeTask()'), source.indexOf('function makeCheckSet()'));
+  const make = new Function('Math', plural + '\n' + generator + '\nreturn makePracticeTask();');
+  let count = 0;
+  for (let a = 2; a <= 8; a++) for (let raw = 2; raw <= 9; raw++) for (let kind = 0; kind < 4; kind++) {
+    const draws = [(a - 1.5) / 7, (raw - 1.5) / 8, (kind + 0.5) / 4];
+    const task = make({floor: Math.floor, abs: Math.abs, random: () => draws.shift()});
+    assert.equal(draws.length, 0);
+    const b = (kind === 1 || kind === 3) && raw === a ? a + 1 : raw;
+    if (kind !== 1) {
+      assert.equal(task.answer, a * b);
+      if (kind === 3) assert.notEqual(a, b);
+      continue;
+    }
+    assert.equal(task.answer, 'g');
+    assert.ok(task.prompt.includes(a + ' группах по ' + b + '?'));
+    assert.notEqual(a, b);
+    assert.deepEqual(task.options.map(o => o.html), [a+' · '+b+' и '+b+' · '+a, a+' + '+b, a*b+' : '+a]);
+    assert.notEqual(a + b, a * b);
+    assert.notEqual((a * b) / a, a * b);
+    count++;
+  }
+  assert.equal(count, 56);
+});
