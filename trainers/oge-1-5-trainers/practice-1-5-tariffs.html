@@ -425,9 +425,12 @@ function doCheck(){
   if(q.kind==='digits') ok = raw.replace(/\s/g,'')===q.answer;
   else { const normalized=raw.replace(/\s/g,'').replace(',','.');const v=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)?Number(normalized):NaN; ok=isFinite(v)&&near(v,q.answer); }
   r.answered=true; r.correct=ok; r.input=raw;
-  if(ok){ state.perType[q.type]=Math.min(MASTERY,state.perType[q.type]+1); state.streak++; }
-  else state.streak=0;
-  save(); renderProgress(); renderTabs();
+  if(!window.PracticalVariant?.alreadyChecked?.(TOPIC,state.vcount,state.idx)){
+    if(ok){state.perType[q.type]=Math.min(MASTERY,state.perType[q.type]+1);state.streak++;}
+    else state.streak=0;
+    save();
+  }
+  renderProgress();renderTabs();
   document.getElementById('in').disabled=true;
   const ansTxt = q.kind==='digits'?q.answer:(fmt(q.answer)+' '+q.unit);
   const fb=document.getElementById('fb');
@@ -451,6 +454,7 @@ document.getElementById('next-btn').addEventListener('click',nextStep);
 document.getElementById('newvar-btn').addEventListener('click',()=>{state.vcount++;save();newScenario();});
 document.getElementById('reset-btn').addEventListener('click',()=>{
   if(confirm('Сбросить прогресс по тарифам?')){
+    window.PracticalVariant?.clearAttempts?.('tariffs');
     TYPES.forEach(t=>state.perType[t]=0);state.streak=0;state.vcount=1;
     try{(window.PracticalPageStorage || localStorage).removeItem(OWN_KEY);if(window.CourseProgress)CourseProgress.clear(TOPIC);else{const d=JSON.parse((window.PracticalPageStorage || localStorage).getItem(MAP_KEY)||'{}');delete d[TOPIC];(window.PracticalPageStorage || localStorage).setItem(MAP_KEY,JSON.stringify(d));}}catch(e){}
     renderProgress();newScenario();
