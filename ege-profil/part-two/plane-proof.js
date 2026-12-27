@@ -493,7 +493,7 @@ function mount(host,task,options={}){
   if(!work&&!passed&&state.n<total)ui+=btn('resume','Продолжить по шагам','pp17-link');
   ui+='<p class="pp17-note pp17-used"'+(state.used?'':' hidden')+'>Учебная работа с опорой. Для проверки себя возьми новое условие.</p>';
   if(state.n>0||state.looked)ui+='<div>'+btn('restart','Пройти шаги снова','pp17-link')+'</div>';
-  ui+='<p class="pp17-save hint" role="status" hidden></p>';
+  ui+='<p class="pp17-save pp17-note" role="status" hidden></p>';
   host.innerHTML='<style>'+styles+'</style>'+ui;
   warning();
   if(state.phase==='compare'){
