@@ -272,7 +272,7 @@ function current(){
  return mode==='learn'?lesson.steps[viewStep]:mode==='solo'?lesson.final:lesson[mode];
 }
 function openLesson(x){
- const g=group(x),isBank=g==='bank',guided=mode==='learn',isExtra=extra.includes(x),xs=isExtra?extra:tracks[g][0];
+ const g=group(x),isBank=g==='bank',guided=mode==='learn',isExtra=extra.some(p=>p.id===x.id),xs=isExtra?extra:tracks[g][0];
  record=x.pathIndex!=null?data(x.id).paths?.[x.pathIndex]||{}:state(x.id,mode);viewStep=record.step||0;
  const t=guided||isBank?x:x[mode];
  let tabs=isBank?[['solo','Решаю сам'],['learn','Разбор по шагам']]:[['learn','По шагам'],['transfer','Новая задача'],['later','Повторение']];
@@ -393,7 +393,7 @@ function theory(x){
  ${(x.prep||[]).map(k=>items.get(k)?'<p>'+nav(k,items.get(k).title+' →','')+'</p>':'').join('')}</details>`;
 }
 function nextButtons(x){
- const g=group(x),xs=tracks[g][0],next=xs[xs.findIndex(t=>t.id===x.id)+1];
+ const g=group(x),xs=extra.some(p=>p.id===x.id)?extra:tracks[g][0],next=xs[xs.findIndex(t=>t.id===x.id)+1];
  if(skills){
   const solo=mode==='learn'&&g!=='bank'?nav(route(x,'transfer'),'Решить самому →','btn primary'):'';
   const later=mode==='transfer'&&!state(id,'later').done?'<p class="mini">Вернись через 3 дня для повторения.</p>':'';

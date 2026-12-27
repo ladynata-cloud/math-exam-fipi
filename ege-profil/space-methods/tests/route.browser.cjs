@@ -93,8 +93,9 @@ const base='https://lesson.test/ege-profil/space-methods/';
    }
    for(const x of MEExtra14)await through(x.id,'',x.steps);
    for(const [id,paths] of Object.entries(MEPaths14))for(const [i,p] of Object.entries(paths)){
+    const primary=JSON.stringify(store(id)?.modes?.learn);
     await through(id,'/path'+i,p.steps);
-    ok(store(id).paths[i].done&&!store(id).modes?.learn?.done,'branch independence');
+    ok(store(id).paths[i].done&&primary===JSON.stringify(store(id).modes?.learn),'branch independence');
    }
    for(const pair of [['M','F'],['F','M'],['M','P'],['P','M']]){
     localStorage.setItem('me.space14.v1.b2601',JSON.stringify({modes:{learn:{step:2}}}));
