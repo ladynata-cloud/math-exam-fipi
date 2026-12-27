@@ -332,9 +332,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/exam/variant.html": {
-      "beforeSha256": "731a06d0dca481c3c3c5795c902f37024f0f852d69feba1451eec07793e10fcf",
-      "afterSha256": "5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d",
-      "placement": "before-head-close"
+      "beforeSha256": "7ba771b9886cdaf23550249a7bf683e0c978d2837f7fcbc46526403a26dd5ba2",
+      "afterSha256": "fd927905f0cd20e001b638d5f735ae6617e4a41aae1176983598c48ec7ae3341",
+      "placement": "before-head-close",
+      "sourceSha": "ea83fd869474c85a9b644b8399a7243620359482"
     },
     "ege-profil/homework/index.html": {
       "beforeSha256": "df98d033e8490664179e7676544f6910f7530e33d1ff23e7a2920c0a441bdb2f",
@@ -342,10 +343,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "7b40ba11762f3335e19692d8359c1a7919d41b1a456addf462859949e67e3890",
-      "afterSha256": "0b8443aadd4e1cfd08de4d97d3636d7bede07e2102c60a90358e970841469c01",
+      "beforeSha256": "076bcc0658ef21c5333a5b48d788ed58a0624bc06bfb4bd30ddd9764abd866f7",
+      "afterSha256": "f9621485662d77c75cf009f5aac825771b2cc68e975d9c8cc4623f105021b33b",
       "placement": "before-head-close",
-      "sourceSha": "1a9d55988097285310a2f700b237952582c0112e"
+      "sourceSha": "ea83fd869474c85a9b644b8399a7243620359482"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -353,10 +354,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "fc87488196a6e5950162e56873aec65cc163a43ee5477d118c7e5726b02a9725",
-      "afterSha256": "9af25e2e26004855908eb4cf1efe32482405f703ff9d75572aa6d85b46259563",
+      "beforeSha256": "bd2a0fecf922d04aea3c37588fc223e702b35787d562cc73d9690df28efac875",
+      "afterSha256": "7239877443838d90d55fc5dc3eea98d8ece78be7427828825dd544afdd7e400f",
       "placement": "before-head-close",
-      "sourceSha": "088a29b9aaabf6b0830b7d9616780b5920824078"
+      "sourceSha": "ea83fd869474c85a9b644b8399a7243620359482"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -401,10 +402,10 @@
       "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
     },
     "ege-profil/trainers/inequalities.html": {
-      "beforeSha256": "edeef77917e8f1b407fc718d187b4a3eee4573faa4cab25c62595f0c698d2030",
-      "afterSha256": "1a74209c851131277d3f169486a690731a194a406ac8d0d4d5b158cae0954a7b",
+      "beforeSha256": "492c653eb8081fe26212cc111f7ea4e8a280625a15d5717353f1ca27036636ef",
+      "afterSha256": "eec0f52c20925d9a19323675de9c665bb6d1fb4edca2e2872e4277722aa9a848",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "ea83fd869474c85a9b644b8399a7243620359482"
     },
     "ege-profil/trainers/interval-method.html": {
       "beforeSha256": "ebe396b143f500e0eadf98fa63cfa342000b95ec51a738b6809496d6c64075e0",
@@ -9753,6 +9754,69 @@
         "placement": "before-head-close"
       },
       "reason": "Preserve the OGE 6 bank and distinguish guided practice from independent answers.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "1a9d55988097285310a2f700b237952582c0112e",
+      "sourceBaseSha": "ea83fd869474c85a9b644b8399a7243620359482",
+      "task": "docs/tasks/EGE15_SCHOOL_20261227.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7b40ba11762f3335e19692d8359c1a7919d41b1a456addf462859949e67e3890",
+        "afterSha256": "0b8443aadd4e1cfd08de4d97d3636d7bede07e2102c60a90358e970841469c01",
+        "placement": "before-head-close",
+        "sourceSha": "1a9d55988097285310a2f700b237952582c0112e"
+      },
+      "reason": "Profile task 15. Align the new course entry, corrected inequalities, independent work and generated variants with their reviewed source.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "088a29b9aaabf6b0830b7d9616780b5920824078",
+      "sourceBaseSha": "ea83fd869474c85a9b644b8399a7243620359482",
+      "task": "docs/tasks/EGE15_SCHOOL_20261227.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "fc87488196a6e5950162e56873aec65cc163a43ee5477d118c7e5726b02a9725",
+        "afterSha256": "9af25e2e26004855908eb4cf1efe32482405f703ff9d75572aa6d85b46259563",
+        "placement": "before-head-close",
+        "sourceSha": "088a29b9aaabf6b0830b7d9616780b5920824078"
+      },
+      "reason": "Profile task 15. Align the new course entry, corrected inequalities, independent work and generated variants with their reviewed source.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36",
+      "sourceBaseSha": "ea83fd869474c85a9b644b8399a7243620359482",
+      "task": "docs/tasks/EGE15_SCHOOL_20261227.md",
+      "changedPaths": [
+        "ege-profil/trainers/inequalities.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "edeef77917e8f1b407fc718d187b4a3eee4573faa4cab25c62595f0c698d2030",
+        "afterSha256": "1a74209c851131277d3f169486a690731a194a406ac8d0d4d5b158cae0954a7b",
+        "placement": "before-head-close",
+        "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      },
+      "reason": "Profile task 15. Align the new course entry, corrected inequalities, independent work and generated variants with their reviewed source.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "ea83fd869474c85a9b644b8399a7243620359482",
+      "task": "docs/tasks/EGE15_SCHOOL_20261227.md",
+      "changedPaths": [
+        "ege-profil/exam/variant.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "731a06d0dca481c3c3c5795c902f37024f0f852d69feba1451eec07793e10fcf",
+        "afterSha256": "5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d",
+        "placement": "before-head-close"
+      },
+      "reason": "Profile task 15. Align the new course entry, corrected inequalities, independent work and generated variants with their reviewed source.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     }
   ],
