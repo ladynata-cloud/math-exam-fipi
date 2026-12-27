@@ -43,9 +43,9 @@ TRAINER_ENTRY_PREFIXES = {
 
 # The standalone source widget inserts one collection link before the reviewed
 # trainer links. Retain the exact page, widget, route, and original prefix.
-# Home launcher accessibility update. Review the three OGE links independently
-# of the home label and continue to require the exact served widget bytes.
-COLLECTION_WIDGET_SHA = 'a938d552f5d30b92b58cfae19a7ad3a1dc81492b19af6c7077f0e3c64bc2665d'
+# #1334 changes launcher placement, consent text and asset versions.
+# The three OGE collection links and page bytes below were reviewed unchanged.
+COLLECTION_WIDGET_SHA = '81c0880001f5b97a365fd6a26076f1518375c84e7716dd6d0aae9c9822006e57'
 COLLECTION_ENTRIES = {
     ('58', '/trainers/oge-task16-circle.html'):
         ('Сборник ОГЭ-2026 · 4 типа задач на окружность →',
@@ -330,6 +330,9 @@ def collection_context_selftest():
         prompt = 'Вычислите 1 + 2.'
         visible = caption + ' ' + labels + ' ' + prompt
         assert accepted(record, visible)
+        stale_widget = copy.deepcopy(record)
+        stale_widget['resources'][widget]['sha256'] = 'a938d552f5d30b92b58cfae19a7ad3a1dc81492b19af6c7077f0e3c64bc2665d'
+        assert not accepted(stale_widget, visible), 'Do not normalize a previously served widget'
         if ident == '67':
             stale = copy.deepcopy(record)
             old_page = '92c28b210123e6151fab96b6845ac8605e23ccee677d585a2a60e3acecb7e4cf'
