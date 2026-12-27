@@ -231,7 +231,19 @@ function litresBankEdits() {
   });
 }
 
+function restoreSchoolBank(live) {
+  const hash = text => createHash('sha256').update(text).digest('hex');
+  const priorHash = 'd93f751bcaa2fd1c21bcb240c2301b4f1a75f1f60327b533fb37c57f174b1846';
+  if (hash(live) === priorHash) return live;
+  assert.equal(hash(live), '8f259d7385c4a147236e3b591c03146bf1fc114db21fc6d27b08536724559f4d',
+    'reviewed live bank: exact live bank of the unified course');
+  const prior = restoreDenominatorParser(live);
+  assert.equal(hash(prior), priorHash, 'recover the bank on main');
+  return prior;
+}
+
 function restoreLitresBank(live) {
+  live = restoreSchoolBank(live);
   let source = live;
   for (const {marker, changes} of litresBankEdits()) {
     assert.equal(source.split(marker).length, 2, 'one ' + marker);
@@ -258,7 +270,7 @@ function restoreHistoricalBytes(file, source) {
     : file === 'trainers/oge-basics/percentages/percent-change.html'
       ? ['percentDecrease'] : [];
   let restored = String(source);
-  if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreDiagnosticBank(restoreDenominatorParser(restored));
+  if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreDiagnosticBank(restored);
   if (file === 'trainers/oge-basics/learning-contracts.js') restored = inverseFragments(restored, [
     {before: ' const varied=contentId===ESTIMATE', after: " const percentPart=contentId==='percentages/percent-of-number-and-whole';\n const varied=percentPart||contentId===ESTIMATE"},
     {before: '  source=bank[contentId](seed);', after: '  const generate=percentPart&&generatorVersion===1?bank[contentId].v1:bank[contentId];\n  source=generate(seed);'}
@@ -280,4 +292,4 @@ function restoreHistoricalBytes(file, source) {
   return restored;
 }
 
-module.exports = {litresBankEdits, restoreLitresBank, corrections, fractionMeaningCorrections, restoreFractionMeaningBytes, restoreHistoricalBytes, restorePercentPartScript};
+module.exports = {restoreSchoolBank, litresBankEdits, restoreLitresBank, corrections, fractionMeaningCorrections, restoreFractionMeaningBytes, restoreHistoricalBytes, restorePercentPartScript};

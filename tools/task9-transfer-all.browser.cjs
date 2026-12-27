@@ -191,6 +191,7 @@ async function completedStepJourney(page,url,width){
    learner.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
    await learner.goto(url);await chooseBankFilter(learner,'Дополнительная практика');const card=learner.locator('#mara-list > .task-card:not([hidden])');await card.getByRole('button',{name:'Хочешь подсказку?',exact:true}).click();const panel=card.locator('.minimal-hint-panel');
    await completeKnownLinearStep(panel);const accepted=panel.locator('.step.done').first(),lab=accepted.locator('.transfer-lab').first();
+   await accepted.waitFor();
    const values=await accepted.locator('input').evaluateAll(inputs=>inputs.map(input=>({value:input.value,disabled:input.disabled})));assert(values.length&&values.every(i=>i.disabled));
    assert((await readTerms(lab)).every(t=>!t.disabled),'accepted steps retain live cards');assert.equal(await lab.getByRole('button',{name:'Перейти к сложению',exact:true}).isVisible(),false,'completed collection no longer prompts entry into locked fields');
    const before=await credit(learner);assert.equal((await bankRecord(learner,0)).record.hinted,false);

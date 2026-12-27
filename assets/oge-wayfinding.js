@@ -574,7 +574,12 @@
     const target=document.querySelector('.oge-reader,#book-readers');
     if(target)target.after(host);
   }else if(bar){
-    bar.after(host);
+    // The native exercise and its first input come before supplementary links.
+    const graphSettings = path==='/trainers/oge-task11-graphs-trainer.html' && id('task11-settings');
+    const exercise = document.querySelector('main,[role="main"]');
+    if(graphSettings)graphSettings.before(host);
+    else if(exercise)exercise.after(host);
+    else document.body.append(host);
   }else{
     const geometry=id('oge-book-step');
     if(geometry){

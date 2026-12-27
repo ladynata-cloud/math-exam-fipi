@@ -10,16 +10,16 @@ const {hash, label, summaryHtml, pins, receipt} = require('./oge-video-models-bo
 const {pages} = require('../scripts/oge-book-edition/online-school.json');
 const read = file => readFileSync(path.resolve(__dirname, '..', file));
 
-// The full pages at f6c03dcdffb04e9ddb7baaf49997b67b8bf07332, before
+// The full pages at 5b9904c7bb31689214e1b8c2afb2ad4e97bdd886, before
 // removing download controls or model includes. Keep the original native
 // pins independent of the reversible website changes.
 const previous = {
   15: '489e1e06c9f63ad8c8af42e6a790b0377c282605629e0693110a3cdaec4df9e7',
-  23: '86ecf98b7f79cb036fd3c9d8c4aced12b338e3f618131bcf69129c89b7439b2c'
+  23: 'd3a308d46699d9308290730ea423960c2372732bdf08569b40d2451326a24db3'
 };
 const published = {
   15: '4636db1252f4c5b7cdd9e17ca4504e2841002c007e344d338cc684517827e8a4',
-  23: '9c7e0c6091014c041a4649ce1f75f70947613677f97f5d55bee3c2a00e2b6442'
+  23: '8b213941d04b310935c641e950e7553fe525c2c35c83d0eb892bf769a69f6236'
 };
 
 for (const task of [15, 23]) {
