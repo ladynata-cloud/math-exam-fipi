@@ -691,7 +691,7 @@ class GeneratorTests(unittest.TestCase):
 
     def test_litres_inverse_precedes_number_input_and_public_navigation(self):
         pages = builder.litres.LITRES
-        self.assertEqual(len(pages), 29)
+        self.assertEqual(len(pages), 33)
         task9 = "trainers/oge-task9-equations.html"
         self.assertEqual(pages[task9]["beforeSha256"], builder.NUMBER_INPUT[task9]["after"])
         for source, rule in pages.items():

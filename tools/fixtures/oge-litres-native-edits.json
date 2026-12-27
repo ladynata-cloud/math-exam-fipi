@@ -1,4 +1,20 @@
 {
+  "trainers/oge-1-5-trainers/percent-table-trainer.html": {
+    "beforeSha256": "0cd5ef7d913047069ad84c4e45ad8720626214099186d39e29ac39c192fd0ef4",
+    "afterSha256": "2ee5e0aef8a0f8a33ae9c3085b0d747682ee0d741cd582e99ed723572aafab24",
+    "changes": [
+      {
+        "offset": 91480,
+        "before": "",
+        "after": "diff)&&near(v,after/before*100)\n        ?'Это число подходит и для разницы в рублях, и для доли новой цены в процентах. Сколько процентов от прежней цены составляет сама разница?'\n        :near(v,diff)?`Это разница в рублях. Старая цена ${format(before)} ₽ — это 100%. Какую долю от неё составляют ${format(diff)} ₽? Вырази эту долю в процентах.`\n        :near(v,"
+      },
+      {
+        "offset": 111641,
+        "before": "Верно с первой попытки и без подсказок.",
+        "after": "'+(ts.answered?'Верно с первой попытки и без подсказок.':'Для самостоятельного зачёта реши с первой попытки без подсказок.')+'"
+      }
+    ]
+  },
   "trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": {
     "beforeSha256": "b2866a9bc1371e2fe5aca9fbe2fa33d3646f8b743337b50c627c34d94cfb8d4d",
     "afterSha256": "0ad28d91a179c583746e33084c38cef04fc16adb8d3e7acda91489d6ff51d184",
@@ -189,6 +205,22 @@
         "offset": 54335,
         "before": "Введите число — можно с запятой (например, 0,7) или дробью (1/8)",
         "after": "Запиши одно число с запятой или одну дробь с ненулевым знаменателем"
+      }
+    ]
+  },
+  "trainers/oge-1-5-trainers/practice-1-5-roads-grid.html": {
+    "beforeSha256": "942191268f61293fbfc21e5842d91b5d8f35bd7a12994079a61e5936e9f5fe53",
+    "afterSha256": "42f46f4f88161ee26ff09bc9112b3d39cf837163151eb7d767db850fccee7200",
+    "changes": [
+      {
+        "offset": 99371,
+        "before": ".replace(/\\s/g,'');\n    const val=raw===''?NaN:Number(raw)",
+        "after": ";\n    const decimal=/^[+-]?(?:(?:\\d+|\\d{1,3}(?: \\d{3})+)(?:\\.\\d+)?|\\.\\d+)$/.test(raw);\n    const val=decimal?Number(raw.replace(/ /g,'')):NaN"
+      },
+      {
+        "offset": 99809,
+        "before": "const tol=Math.max(Math.abs(answer)*0.005, 0.05);\n    const correct=Math.abs(val-answer)<tol",
+        "after": "// All generated routes have exact distances and terminating travel times.\n    // Never accept the cost of a different basket by relative tolerance.\n    const correct=unit==='руб'?val===answer:Math.abs(val-answer)<1e-9"
       }
     ]
   },
@@ -615,12 +647,32 @@
   },
   "trainers/oge-task10-probability.html": {
     "beforeSha256": "aa291d84cd73ab55e31d13398d0cce22580c006e4cebe49c90f8a96c3e998388",
-    "afterSha256": "eb0201950f83d5cc39a1107a6f9cfb49afa6b2733f38daf7528b187ff8dd63fc",
+    "afterSha256": "7b44b4815f705941d62cc7f6a16281c5a58ed4520bb42e4c7a4a7f4fbbec0722",
     "changes": [
       {
-        "offset": 19961,
+        "offset": 14252,
+        "before": "(0,25) ",
+        "after": ""
+      },
+      {
+        "offset": 19954,
         "before": "+/g,'",
         "after": "*\\/\\s*/g,'/"
+      },
+      {
+        "offset": 73264,
+        "before": "0,25",
+        "after": "ответ"
+      },
+      {
+        "offset": 74904,
+        "before": "ответ: десятичной дробью (например 0,25) или этажной дробью справа",
+        "after": "число или заполни числитель и знаменатель дроби"
+      },
+      {
+        "offset": 85206,
+        "before": "",
+        "after": "<span style=\"flex-basis:100%\">В серию входят завершённые задачи без показа шагов, в том числе после подсказки или исправления ошибки.</span>"
       }
     ]
   },
@@ -652,6 +704,57 @@
         "offset": 139205,
         "before": "",
         "after": "    if(p.hadUnit){showFeedback('info','Запиши только число, без единиц. Попытка не потрачена.');return;}\n"
+      }
+    ]
+  },
+  "trainers/oge-task14-progressions.html": {
+    "beforeSha256": "7447e516294d94e7dc1193cbfdff5744990c20d7463ace699c4cf02b9078a54a",
+    "afterSha256": "e31a7a1fe1882e8a1e0aba419ad7328627e1c63b615d212c4740ffc8077692f8",
+    "changes": [
+      {
+        "offset": 30164,
+        "before": "",
+        "after": "// Согласуем слово только в готовом ответе. До проверки поле не подсказывает окончание числа.\nT14.answerUnit=task=>task.unit===\"открыток\"\n  ? plur(task.ans.n,[\"открытка\",\"открытки\",\"открыток\"])\n  : task.unit||\"\";\n"
+      },
+      {
+        "offset": 57670,
+        "before": "открыток. Каждый день она подписывает на одно и то же число открыток больше, чем в предыдущий день. За первый день Саша подписала \"+\n        N(a1)+\" открыток",
+        "after": "\"+W.plur(S,[\"открытку\",\"открытки\",\"открыток\"])+\". Каждый день она подписывает на одно и то же число открыток больше, чем в предыдущий день. За первый день Саша подписала \"+\n        N(a1)+\" \"+W.plur(a1,[\"открытку\",\"открытки\",\"открыток\"])+\""
+      },
+      {
+        "offset": 115331,
+        "before": "task.unit",
+        "after": "T.answerUnit(task)"
+      },
+      {
+        "offset": 155884,
+        "before": "task.unit||\"\"",
+        "after": "T.answerUnit(task)"
+      },
+      {
+        "offset": 172813,
+        "before": "task.unit||\"\"",
+        "after": "T.answerUnit(task)"
+      },
+      {
+        "offset": 176731,
+        "before": "",
+        "after": "    <div class=\"stat\">Ошибка обнуляет серию. Исправленный ответ начинает новую серию, если шаги не были показаны. Подсказки разрешены.</div>\n"
+      },
+      {
+        "offset": 181771,
+        "before": "(task.unit||\"\"",
+        "after": "T.answerUnit(task"
+      },
+      {
+        "offset": 184312,
+        "before": "task.unit||\"\"",
+        "after": "T.answerUnit(task)"
+      },
+      {
+        "offset": 188487,
+        "before": "r.t.unit||\"\"",
+        "after": "T.answerUnit(r.t)"
       }
     ]
   },
@@ -688,12 +791,17 @@
   },
   "trainers/oge-task18-grid.html": {
     "beforeSha256": "21917c2b3d7b44274d941e0d2c05188dbe897605660260c5512830cb4a7c6a2b",
-    "afterSha256": "5fd1a83c90cfb68466710b4d468a294cb0637f6453d70558450be417bb9753e4",
+    "afterSha256": "244a051d747943f71ab6a2e7567b9a44edb6707ce2275b62d55899b79d2a2e31",
     "changes": [
       {
         "offset": 19944,
         "before": "+/g,'",
         "after": "*\\/\\s*/g,'/"
+      },
+      {
+        "offset": 41960,
+        "before": "c",
+        "after": "с"
       }
     ]
   },
@@ -1123,6 +1231,22 @@
         "offset": 164350,
         "before": "",
         "after": "!isDec2(st.ans)?'text':"
+      }
+    ]
+  },
+  "trainers/oge-task8-powers-roots.html": {
+    "beforeSha256": "5e3aa3774ff199fc590575f9d383dcd9ec6f89f1d607be73bfdc4fcad611071e",
+    "afterSha256": "283d19f96de3054d418d2713cc4c5f21fb23a5d8416f10e66a1bd6032472fe3c",
+    "changes": [
+      {
+        "offset": 126386,
+        "before": "У каждой задачи есть «Решить по шагам» — та же задача, разобранная на проверяемые шаги; решённая по шагам без показа засчитыв",
+        "after": "Кнопка «Хочешь подсказку?» открывает решение по шагам. Если выполнишь все шаги без показа ответа, задача засчит"
+      },
+      {
+        "offset": 129835,
+        "before": "е выходит — «Решить по шагам»: ступени открываются по одной",
+        "after": "ажми «Хочешь подсказку?», чтобы решить задачу по шагам"
       }
     ]
   },

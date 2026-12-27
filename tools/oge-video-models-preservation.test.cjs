@@ -140,15 +140,17 @@ test('task17 square and rectangle signs are the only approved change to the nati
   }
 });
 
-test('Litres revisions restore the 29 preceding Git blobs and reject partial or extra changes', () => {
+test('Litres revisions restore the 33 preceding Git blobs and reject partial or extra changes', () => {
   const edits = require('./fixtures/oge-litres-native-edits.json');
   const {createHash} = require('node:crypto');
   // Git blobs at f6c03dcdffb04e9ddb7baaf49997b67b8bf07332. The workflow may
   // have shallow history, so the earlier object IDs are pinned separately.
   const blobs = {
+    "trainers/oge-1-5-trainers/percent-table-trainer.html": "c1c708092ca4cc3c02ed1a29c8e79320784f0028",
     "trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": "9e44b08ef147d5ec634076a5a62dfe8acfe8f17e",
     "trainers/oge-1-5-trainers/practice-1-5-map.html": "32f055597bdd29ecbc7d4f1b2d3286b574dace67",
     "trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html": "aa76ee03911efa79b10a08e8dc021240de099ded",
+    "trainers/oge-1-5-trainers/practice-1-5-roads-grid.html": "e99bbae97627dc1968d51e814fd6645f91cc4594",
     "trainers/oge-basics/multiplication-division/decimal-division-natural.html": "7bd7bbf7a98f51368f70794a6a1cd868205b29d7",
     "trainers/oge-basics/multiplication-division/decimal-divisor-shift.html": "008da3165cbeb85411eede257a82892ebff16427",
     "trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html": "17f7b0a2dbff791ba54dbad33ccad7d1bbb35da2",
@@ -167,12 +169,14 @@ test('Litres revisions restore the 29 preceding Git blobs and reject partial or 
     "trainers/oge-basics/percentages/proportion.html": "c00ad666f98101abc329e3363d3c0bea93af65dd",
     "trainers/oge-task10-probability.html": "3247797685f43f71f0b6e67f780b1c93367a674d",
     "trainers/oge-task12-formulas-trainer.html": "254dd980c0c634c0e069db6b345fc13fd5b97d97",
+    "trainers/oge-task14-progressions.html": "9ddc6198936f9fb09d66eabcff679806b1c85384",
     "trainers/oge-task17-quadrilaterals.html": "7240f51914afe498ad7e3aba7c40aa8b2596f60b",
     "trainers/oge-task18-grid.html": "5e145e8e8fa87ebe783ce503d75877f803bffa2d",
     "trainers/oge-task20-equations.html": "7794559859d744f78a450366c5e750312ae637e1",
     "trainers/oge-task21-word-problems.html": "8fa2f72e1b4f3902fef51cd5090ca7c4359f1628",
     "trainers/oge-task22-functions-graphs.html": "eb7a96900e4b1d9f2c84b40afc62522420384ab5",
     "trainers/oge-task23-geometry-calculations.html": "1ce637f9ebfa2f70f90d63d011421d1785888a9d",
+    "trainers/oge-task8-powers-roots.html": "3834465c45a7c827ef191f1824218e0d6774d4a9",
     "trainers/oge-task9-equations.html": "b2695918b4fd3b356006e4b30470339bf151135d",
     "trainers/rounding-stepwise.html": "c4e7d861533b2ead3f568c344f8f97686a3b626c"
   };

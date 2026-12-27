@@ -1,4 +1,5 @@
 'use strict';
+const {restoreLitresEdits}=require('./oge-litres-preservation.cjs');
 const {restoreTyreHints}=require('./oge-tyre-hints-preservation.cjs');
 const retainedEngine=require('./oge-practical-retained-engine.cjs');
 const {restoreHistoricalBytes}=require('./oge-book-exam-corrections.cjs');
@@ -63,7 +64,8 @@ test('all inline engines match their reviewed snapshots outside explicit UI norm
   inline(html).forEach((s,i)=>new vm.Script(s,{filename:name+':'+i}));
   // Reverse only exact reviewed book corrections; historical hashes stay pinned.
   const file='trainers/oge-1-5-trainers/'+name;
-  const historical=restoreHistoricalBytes(file,restoreTyreHints(file,html));
+  const original=/^(?:percent-table-trainer|practice-1-5-roads-grid)\.html$/.test(name)?restoreLitresEdits(file,html):html;
+  const historical=restoreHistoricalBytes(file,restoreTyreHints(file,original));
   const normalized=normalize(name,inline(historical).join('\n'));
   assert.equal(crypto.createHash('sha256').update(normalized).digest('hex'),ENGINE_HASHES[name],name);
  }

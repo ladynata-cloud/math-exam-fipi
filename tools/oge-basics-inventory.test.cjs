@@ -76,7 +76,7 @@ function priorBank(live) {
 }
 
 test('Litres source receipts cover every changed page and reject extra edits to pages and bank', () => {
-  assert.equal(Object.keys(bookEdits).length, 29);
+  assert.equal(Object.keys(bookEdits).length, 33);
   for (const file of Object.keys(bookEdits)) {
     const source = fs.readFileSync(path.join(root, file), 'utf8');
     priorPage(file, source);

@@ -160,6 +160,33 @@ def apartments(page):
     assert 'после исправления' in feedback
 
 
+def roads(page):
+    # First basket. A nearby price belongs to a different store.
+    totals = [3 * bread + 2 * meat + 3 * potatoes
+              for bread, meat, potatoes in [(26, 360, 16), (28, 350, 15), (35, 330, 22), (25, 400, 17)]]
+    assert totals == [846, 829, 831, 926]
+    q = page.locator('.pv-question[data-question="5"]')
+    assert 'картофеля' in q.inner_text()
+    for value in [831, 830, 828, 829.01, 829]:
+        q.locator('[data-pv-field]').first.fill(str(value))
+        q.locator('.pv-check').click()
+        assert q.get_attribute('data-result') == ('correct' if value == min(totals) else 'incorrect')
+    assert 'после исправления' in q.locator('.pv-feedback').inner_text()
+
+
+def price(page):
+    page.locator('summary:has-text("Выбрать навык")').click()
+    page.locator('[data-skill=change]:visible').first.click()
+    before, after = map(int, re.findall(r'\d+', page.inner_text('#practice-answer-label')))
+    page.fill('#practice-input', str(abs(after - before)))
+    page.click('#practice-check')
+    assert 'разниц' in page.inner_text('#practice-feedback')
+    assert 'процент' in page.inner_text('#practice-feedback')
+    page.fill('#practice-input', str(abs(after - before) * 100 // before))
+    page.click('#practice-check')
+    assert 'исправления' in page.inner_text('#practice-feedback')
+
+
 def topics(page):
     page.goto(MAP)
     page.click('a[href="#plots"]')
@@ -178,9 +205,12 @@ def topics(page):
             paper(page)
         elif link.endswith('apartments.html'):
             apartments(page)
+        elif link.endswith('roads-grid.html'):
+            roads(page)
         page.go_back()
     page.click('a[href="percent-table-trainer.html"]')
     assert page.is_visible('#practice-input')
+    price(page)
 
 
 if __name__ == '__main__':
