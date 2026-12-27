@@ -11,7 +11,9 @@ body{margin:0;color:#153a34;background:#f7f6f0;font:1.07rem/1.55 system-ui,sans-
 main{width:min(100%,46rem);margin:auto;padding:clamp(1.2rem,7vw,5rem) 1.2rem}
 a{color:#07584a;text-underline-offset:.2em}
 a:focus-visible{outline:3px solid #a34a24;outline-offset:3px}
-.brand{font-size:1.35rem;font-weight:750;text-decoration:none}
+.brand{display:inline-flex;align-items:center;gap:.7rem;flex-wrap:wrap;min-height:48px;font-size:1.35rem;font-weight:750;text-decoration:none}
+.brand span{font-size:.96rem;font-weight:550;text-decoration:underline;text-underline-offset:.2em}
+main>a:last-child{display:inline-flex;align-items:center;min-height:48px}
 .code{margin:2.4rem 0 0;color:#874121;font-weight:650}
 h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.15;letter-spacing:-.03em;margin:.48rem 0}
 p{max-width:35em}
@@ -23,7 +25,7 @@ nav a span{display:block;color:#38564d;font-weight:400;font-size:1rem}
 </head>
 <body>
 <main>
-<a class="brand" href="/">∑ MathExam</a>
+<a class="brand" href="/" target="_self" data-mathexam-home-link>∑ MathExam <span>На главную</span></a>
 <p class="code">Ошибка 404</p>
 <h1>Страница не найдена</h1>
 <p>Проверьте, целиком ли скопирована ссылка. Найти нужную тему можно по классу, учебнику или номеру задания на экзамене.</p>
