@@ -700,7 +700,13 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(pages[task9]["beforeSha256"], builder.NUMBER_INPUT[task9]["after"])
         for source, rule in pages.items():
             with self.subTest(source=source):
-                raw = (ROOT / source).read_bytes()
+                live = (ROOT / source).read_bytes()
+                raw = builder.restore_online_school(source, live.decode()).encode()
+                if source in builder.ONLINE_SCHOOL["pages"]:
+                    self.assertEqual(builder.sha(live), builder.ONLINE_SCHOOL["pages"][source]["after"])
+                    self.assertNotEqual(live, raw)
+                    with self.assertRaisesRegex(ValueError, "Public .* changed"):
+                        builder.restore_online_school(source, live.decode() + "!")
                 self.assertEqual(builder.sha(raw), rule["afterSha256"])
                 prior = builder.litres.restore_litres_edits(source, raw)
                 self.assertEqual(builder.sha(prior), rule["beforeSha256"])
@@ -713,6 +719,7 @@ class GeneratorTests(unittest.TestCase):
                 for edition in (builder.Edition(), builder.Edition("v2", builder.PUBLISHED_V1)):
                     reviewed = builder.sanitize(source, prior.decode(), edition)
                     self.assertEqual(builder.sanitize(source, raw.decode(), edition), reviewed)
+                    self.assertEqual(builder.sanitize(source, live.decode(), edition), reviewed)
                     self.assertNotIn("assets/assistant/navigator-", reviewed)
                     self.assertNotIn("data-trainer-download", reviewed)
                 # One unreviewed byte cannot be hidden by the inverse.
@@ -723,7 +730,8 @@ class GeneratorTests(unittest.TestCase):
         edition = builder.Edition("v2", builder.PUBLISHED_V1)
         current, manifest = builder.build(edition)
         pages = builder.litres.LITRES
-        previous = {ROOT / path: builder.litres.restore_litres_edits(path, (ROOT / path).read_bytes())
+        previous = {ROOT / path: builder.litres.restore_litres_edits(
+                        path, builder.restore_online_school(path, (ROOT / path).read_text()).encode())
                     for path in pages}
         original = Path.read_bytes
         with patch.object(Path, "read_bytes", lambda p: previous[p] if p in previous else original(p)):
@@ -737,7 +745,8 @@ class GeneratorTests(unittest.TestCase):
         old_sources = {item["path"]: item for item in old_manifest["sourceFiles"]}
         self.assertEqual(sources.keys(), old_sources.keys())
         for path in pages.keys() & sources.keys():
-            self.assertEqual(sources[path]["sha256"], pages[path]["afterSha256"])
+            school = builder.ONLINE_SCHOOL["pages"].get(path)
+            self.assertEqual(sources[path]["sha256"], school["after"] if school else pages[path]["afterSha256"])
             self.assertEqual(old_sources[path]["sha256"], pages[path]["beforeSha256"])
             self.assertEqual(sources[path]["dependencies"], old_sources[path]["dependencies"])
 

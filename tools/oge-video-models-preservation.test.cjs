@@ -1,4 +1,5 @@
 'use strict';
+const {restoreBookSchool}=require('./oge-school-preservation.cjs');
 const {restoreLitresEdits} = require('./oge-litres-preservation.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -190,8 +191,10 @@ test('Litres revisions restore the 41 preceding Git blobs and reject partial or 
   };
   assert.deepEqual(Object.keys(edits).sort(), Object.keys(blobs).sort());
   for (const [file, blob] of Object.entries(blobs)) {
-    const raw = fs.readFileSync(path.join(ROOT, file));
-    const source = raw.toString('utf8');
+    const live = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const source = restoreBookSchool(file, live);
+    if (source !== live) assert.equal(restoreBookSchool(file, live + '!'), live + '!');
+    const raw = Buffer.from(source);
     const prior = restoreLitresEdits(file, source);
     assert.notEqual(prior, source, file);
     const gitBlob = createHash('sha1').update('blob ' + Buffer.byteLength(prior) + '\0').update(prior).digest('hex');

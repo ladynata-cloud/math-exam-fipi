@@ -1,6 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{execFileSync}=require('node:child_process'),{JSDOM}=require('jsdom');
 const {createHash}=require('node:crypto');
+const {restoreBookSchool}=require('./oge-school-preservation.cjs');
+const {pages:schoolPages}=require('../scripts/oge-book-edition/online-school.json');
 const {restoreLitresEdits}=require('./oge-litres-preservation.cjs');
 const bookEdits=require('./fixtures/oge-litres-native-edits.json');
 const {restoreNumberInput}=require('./oge-number-input-preservation.cjs');
@@ -142,7 +144,11 @@ for(const p of routes.pages){
   const baseline=taskSource?taskSource.window.document:od;
   // Keep route/link checks on the live document. The historical teaching
   // comparison runs on the exact pre-book bytes, including every other edit.
-  const rawBook=read(p);
+  const live=read(p), rawBook=restoreBookSchool(p,live);
+  if(Object.hasOwn(schoolPages,p)){
+    assert.notEqual(live,rawBook,p+' exact online lesson edits');
+    assert.equal(restoreBookSchool(p,live+' '),live+' ',p+' preserve unknown bytes');
+  }
   const restoredBook=restoreLitresEdits(p,rawBook);
   let reviewed;
   if(Object.hasOwn(bookEdits,p)){
@@ -153,7 +159,7 @@ for(const p of routes.pages){
     // hash on each side, followed by the original, separately pinned gate.
     reviewed=parse(restoredBook,p);
   }
-  const teachingDoc=reviewed?reviewed.window.document:d;
+  const teachingDoc=reviewed?reviewed.window.document:live===rawBook?d:parse(rawBook,p).window.document;
   const engines=scripts(teachingDoc);
   if(Object.hasOwn(independentLessons,p)){
     // Pin all three graph engines and the proof engine before inverting the
