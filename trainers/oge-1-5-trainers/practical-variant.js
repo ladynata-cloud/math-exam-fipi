@@ -442,9 +442,17 @@ function personalSheet(shell,stream,reference,condition){
 // on reload and are not exercise identifiers.
 const visited=new Map();
 const logKey=page=>'mathExam.practicalVariant.'+page+'.attempts.v1';
+// Opening a hint is read-only. Keep it in memory until a real submission
+// or the student leaves this page (including reload and normal tab close).
+const pendingHelp=new Map();
+global.addEventListener('pagehide',()=>{
+ for(const [id,page] of pendingHelp)attemptFlags(page,id,{help:true});
+ pendingHelp.clear();
+});
 function clearAttempts(page){
  if(global.OgeCourseSharedMode)return;
  visited.clear();
+ pendingHelp.clear();
  try{global.PracticalPageStorage.removeItem(logKey(page));}catch(e){}
 }
 function attemptId(options,condition){
@@ -502,7 +510,9 @@ function question(options){
  function remember(flag){
   if(!identity)return;
   history[flag]=true;visited.set(identity,history);
+  if(flag==='help'){pendingHelp.set(identity,options.page);return;}
   attemptFlags(options.page,identity,history);
+  pendingHelp.delete(identity);
  }
  const form=el('form',null,'pv-answer-form'),fields=new Map(),requiredFields=new Set();
  for(const spec of options.fields||[]){const label=el('label',null,'pv-field');label.append(el('span',spec.label||'Запиши ответ.'));let input;
