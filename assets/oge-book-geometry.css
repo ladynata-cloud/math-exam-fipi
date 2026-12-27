@@ -101,3 +101,11 @@
   #oge-book-step + .bk-course .bk-return{width:100%;margin:4px auto 0}
   #oge-book-step + .bk-course .bk-return select{font-size:14px;padding:0}
 }
+
+#oge-book-step .bk-transfer{border-top:1px solid var(--book-line);background:white;padding:14px 16px}
+#oge-book-step .bk-transfer h3{font-size:19px;line-height:1.3;color:var(--book-teal);margin:0}
+#oge-book-step .bk-transfer p,#oge-book-step .bk-transfer li{margin:7px 0;line-height:1.5;color:var(--book-ink)}
+#oge-book-step .bk-transfer textarea{box-sizing:border-box;display:block;width:100%;max-width:100%;padding:10px;border:1px solid #7fada1;background:#fcfffd;color:var(--book-ink);border-radius:10px;font:16px/1.45 system-ui,sans-serif;resize:vertical}
+#oge-book-step .bk-transfer .bk-note{font-size:14px}
+#oge-book-step .bk-transfer ol{padding-left:1.45em}
+#oge-book-step .bk-transfer button{margin:5px 6px 5px 0}

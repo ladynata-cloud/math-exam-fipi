@@ -142,7 +142,16 @@ def rounding(page, place):
     assert f'149 до {name} → {correct}' in page.text_content('#history')
 
 
-def equations(page, reveal=False):
+def progress(page):
+    return page.evaluate("JSON.parse(localStorage.getItem('mathExamCourseProgress.v1') || '{}')")
+
+
+def equations(page, mode):
+    key = 'oge-t9-uravneniya'
+    if mode == 'blocked':
+        page.add_init_script("""Object.defineProperty(window, 'localStorage', {
+            get() {throw new Error('Storage denied');}
+        });""")
     page.goto('/trainers/oge-task9-equations.html')
     card = page.locator('[data-task-id=exam-demo-2027]')
     assert '3(x + 8) − 2(x − 8) = 8' in card.locator('.task-q').inner_text()
@@ -158,25 +167,63 @@ def equations(page, reveal=False):
 
     # The step-by-step helper has its own counters. Read the marathon total.
     results = page.locator('#pane-mara .counters').filter(has_text='из 140')
-    if reveal:
-        page.click('.minimal-hint:visible')
-        for _ in range(5):
-            page.locator('button.reveal:enabled:visible').first.click()
-        assert 'подсмотрено, шаг не засчитан' in card.inner_text()
-        assert 'x = −32' in card.inner_text()
-    else:
+    if mode == 'correct':
+        before = progress(page)
         assert 'Не разобрала ответ' in submit('')
+        assert progress(page) == before
         assert 'знак не тот' in submit('32')
         assert 'Решено: 0 из 140' in results.text_content()
-    assert '✓ верно' in submit('-32')
-    print(results.text_content())
-    if reveal:
+        assert '✓ верно' in submit('-32')
+        assert 'Решено: 1 из 140' in results.text_content()
+        assert 'без подсказок: 1' in results.text_content()
+        saved = progress(page)
+        assert saved[key]['solvedByType']['LB'] == 1
+        page.click('.minimal-hint:visible')
+        assert page.locator('button.reveal:enabled:visible').count() == 0
+        assert progress(page) == saved
+        return
+    page.click('.minimal-hint:visible')
+    if mode == 'hint':
+        card.get_by_text('Подсказка', exact=True).first.click()
+        page.reload()
+        assert '✓ верно' in submit('-32')
+        assert 'Решено: 1 из 140' in results.text_content()
+        assert 'без подсказок: 0' in results.text_content()
+        assert progress(page)[key]['solvedByType']['LB'] == 1
+        return
+    for _ in range(5 if mode == 'shown' else 1):
+        page.locator('button.reveal:enabled:visible').first.click()
+    assert 'подсмотрено, шаг не засчитан' in card.inner_text()
+    if mode == 'shown':
+        assert 'x = −32' in card.inner_text()
+    if mode == 'blocked':
+        assert 'Не удалось сохранить' in card.inner_text()
+    if mode != 'partial':
+        assert '✓ верно' in submit('-32')
         assert 'Решено: 0 из 140' in results.text_content()
         assert 'показан разбор: 1' in results.text_content()
-    else:
-        assert 'Решено: 1 из 140' in results.text_content()
+        if mode == 'blocked':
+            return
+    saved = progress(page)
+    assert saved[key]['maraHelp'] == {'exam-demo-2027': 'shown'}
     page.reload()
+    assert field.input_value() == '' and 'Шаг уже показан' in card.inner_text()
+    assert '✓ верно' in submit('-32')
     print('После обновления', results.text_content())
+    assert 'Решено: 0 из 140' in results.text_content()
+    assert 'показан разбор: 1' in results.text_content()
+    assert progress(page) == saved
+    # Simulate the documented reset (delete this trainer's branch only).
+    page.evaluate("""key => {
+        const name = 'mathExamCourseProgress.v1';
+        const data = JSON.parse(localStorage.getItem(name));
+        delete data[key];
+        localStorage.setItem(name, JSON.stringify(data));
+    }""", key)
+    page.reload()
+    assert '✓ верно' in submit('-32')
+    assert 'без подсказок: 1' in results.text_content()
+    assert progress(page)[key]['solvedByType']['LB'] == 1
 
 
 def brief(page):
@@ -201,8 +248,9 @@ def brief(page):
 def run(browser, origin):
     errors = []
     for test, args in [(rounding, (1,)), (rounding, (2,)), (series, (False,)),
-                       (series, (True,)), (reverse_price, ()), (equations, (False,)),
-                       (equations, (True,)), (brief, ()), (units, ())]:
+                       (series, (True,)), (reverse_price, ()), (equations, ('correct',)),
+                       (equations, ('shown',)), (equations, ('partial',)),
+                       (equations, ('blocked',)), (equations, ('hint',)), (brief, ()), (units, ())]:
         print(test.__name__, args, flush=True)
         page = browser.new_page(base_url=origin, viewport={'width': 1366, 'height': 900})
         page.set_default_timeout(5000)

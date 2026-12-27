@@ -2913,7 +2913,9 @@ function runSteps(container, factories, opts){
       if(opts.onComplete)opts.onComplete(tally, state);
       const done=document.createElement('div'); done.className='fb good';
       done.style.marginTop='10px';
-      done.innerHTML= tally.shown===0 && tally.hinted===0
+      const prior=opts.previousHelp&&opts.previousHelp();
+      done.innerHTML=prior==='shown'&&!tally.shown?'Готово. Ранее ты уже открывал шаг этой задачи.':
+        !prior && tally.shown===0 && tally.hinted===0
         ? '🎉 Решено полностью самостоятельно!'
         : (tally.shown===0 ? '👍 Готово — все шаги решены.' : 'Готово. Показанные шаги в следующий раз попробуй сам.');
       stepsWrap.appendChild(done);
@@ -3681,7 +3683,8 @@ function buildMaraTab(root){
         filt.querySelector('.chip').classList.add('on'); renderList(); });
       bn.appendChild(x); list.appendChild(bn);
     }
-    filteredTasks().forEach(t=>list.appendChild(makeMaraCard(t, paintProgress)));
+    const previousHelp=marathonHelp();
+    filteredTasks().forEach(t=>list.appendChild(makeMaraCard(t, paintProgress, previousHelp[t.id])));
     paintProgress();
     OGEMinimal.paginate(list,":scope > .task-card");
   }
@@ -3698,7 +3701,14 @@ function buildMaraTab(root){
   OGEMinimal.group(root,[intro,filt,prog],"Выбрать тему · мои результаты");
 }
 
-function makeMaraCard(t, onProgress){
+// Счётчики марафона действуют на открытой странице. При повторе той же
+// карточки учитываем помощь из ветки тренажёра, без хранения самих ответов.
+function marathonHelp(){
+  const record=CP.readAll()[TID];
+  return CP.isObj(record)&&CP.isObj(record.maraHelp)?record.maraHelp:{};
+}
+
+function makeMaraCard(t, onProgress, previousHelp){
   const card=document.createElement('div'); card.className='task-card'+(maraState.solved.has(t.id)?' solved':maraState.shown.has(t.id)?' shown':'');
   card.dataset.taskId=t.id;
   const badge=document.createElement('div'); badge.className='src-badge';
@@ -3731,10 +3741,40 @@ function makeMaraCard(t, onProgress){
      задача в solvedByType не идёт и журнал молчит; вердикт журнала — один
      на задачу: первый промах сразу, успех — только без промахов */
   const st=maraRec(t.id);
+  const note=elt('p','pen-note');
+  note.hidden=true;
+  ansField.before(note);
+  function applyHelp(kind,unsaved=false){
+    if(maraState.solved.has(t.id))return;
+    if(kind==='shown')st.shown=true;
+    if(kind==='hint')st.hinted=true;
+    if(!st.shown&&!st.hinted)return;
+    note.hidden=false;
+    note.textContent=(st.shown
+      ?'Шаг уже показан. Проверь ответ здесь, а для самостоятельного решения выбери другое задание.'
+      :'Подсказка уже была. Правильный ответ пойдёт в счёт решённых с подсказкой.')
+      +(unsaved?' Не удалось сохранить отметку о помощи. Она действует до закрытия или обновления страницы.':'');
+  }
+  applyHelp(previousHelp);
+  function recordHelp(kind){
+    if(maraState.solved.has(t.id))return;
+    const flag=st.shown?'shown':kind;
+    applyHelp(flag);
+    if(CP.RO||window.OgeCourseSharedMode)return;
+    CP.saveRec(rec=>{
+      if(!CP.isObj(rec.maraHelp))rec.maraHelp={};
+      if(rec.maraHelp[t.id]!=='shown')rec.maraHelp[t.id]=flag;
+    });
+    const saved=marathonHelp()[t.id];
+    applyHelp(saved,saved!=='shown'&&saved!==flag);
+  }
   function sealSteps(){
     if(maraState.solved.has(t.id)||maraState.shown.has(t.id))stepHost.querySelectorAll('.step').forEach(step=>step.dispatchEvent(new Event('task9complete')));
   }
   function markSolved(){
+    // Ученик мог посмотреть разбор в другой вкладке.
+    const saved=marathonHelp()[t.id];
+    if(saved==='shown'||saved==='hint')applyHelp(saved);
     if(st.shown&&!maraState.solved.has(t.id)){ // ответ после показанной ступени — «показан разбор», не «решено» (как в 7 и 8)
       maraState.shown.add(t.id); card.classList.add('shown'); sealSteps(); onProgress&&onProgress(); return;
     }
@@ -3746,7 +3786,9 @@ function makeMaraCard(t, onProgress){
     if(!st.shown&&!st.counted){ st.counted=true; CP.solvedOne(t.fam); if(!st.verdict){ st.verdict='ok'; CP.mlog(t.fam,true); } }
     onProgress&&onProgress();
   }
-  function miss(){ if(!st.verdict&&!st.shown){ st.verdict='miss'; CP.mlog(t.fam,false); } }
+  function miss(){
+    if(!st.verdict&&!st.shown&&marathonHelp()[t.id]!=='shown'){ st.verdict='miss'; CP.mlog(t.fam,false); }
+  }
   function doCheck(){
     if(a._input.readOnly)return;
     const res=checkFinal(t, getRaw(a));
@@ -3759,8 +3801,9 @@ function makeMaraCard(t, onProgress){
   const hooks={note:true,
     isComplete:()=>maraState.solved.has(t.id)||maraState.shown.has(t.id),
     onMiss:miss,
-    onHint(){ st.hinted=true; helped(); },
-    onShow(){ st.shown=true; helped(); },
+    onHint(){ recordHelp('hint'); helped(); },
+    onShow(){ recordHelp('shown'); helped(); },
+    previousHelp:()=>st.shown?'shown':st.hinted?'hint':'',
     onComplete(){ markSolved(); }};   // лестница, где всё ввёл ученик, — решено; с показом — «показан разбор»
   bStep.addEventListener('click',()=>{
     if(stepHost.dataset.open){stepHost.hidden=!stepHost.hidden;bStep.setAttribute('aria-expanded',String(!stepHost.hidden));return;}

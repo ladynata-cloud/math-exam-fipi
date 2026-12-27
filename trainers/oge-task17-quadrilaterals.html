@@ -1117,9 +1117,16 @@ function parseAns(str){
   const v=parseFloat(str);
   return (isFinite(v)&&/^-?\d*\.?\d+$/.test(str))?v:null;
 }
+// Старые записи общей доски уже могли получить зачёт за «17,17».
+// Только при проверке и воспроизведении такой записи сохраняем исходный вердикт.
+function replayingLengthPair(task){
+  return task.key==='rhombHeightSegments' && task.ansFmt==='concat' &&
+    window.OgeGeometryBoard?.isApplyingState?.()===true;
+}
 function isRight(task,raw){
   if(task.ansFmt==='concat'){
     const digits=String(raw??'').trim();
+    if(replayingLengthPair(task))return digits.replace(/\D/g,'')===String(task.ans);
     return /^\d+$/.test(digits)&&digits===String(task.ans);
   }
   const v=parseAns(raw); if(v==null)return false;
@@ -1437,7 +1444,7 @@ function renderTrain(newTask){hdr();
   const finish=()=>{done=true;$('ans').disabled=true;$('nxt').style.display='inline-block';$('chk').disabled=true;};
   $('chk').onclick=()=>{if(done)return;const raw=$('ans').value;
     /* пустое или нечисловое поле — не попытка и не промах */
-    if(t.ansFmt==='concat'&&!/^\d+$/.test(raw.trim())){fb.className='msg warn';fb.textContent='Запиши обе длины подряд, только цифрами. Проверь, что сумма отрезков равна стороне ромба.';return;}
+    if(t.ansFmt==='concat'&&!replayingLengthPair(t)&&!/^\d+$/.test(raw.trim())){fb.className='msg warn';fb.textContent='Запиши обе длины подряд, только цифрами. Проверь, что сумма отрезков равна стороне ромба.';return;}
     if(!raw.trim()||(t.ansFmt!=='concat'&&parseAns(raw)==null)){fb.className='msg warn';fb.textContent='Впишите ответ числом: целое, десятичная дробь или дробь вида 7/2.';return;}
     if(isRight(t,raw)){
       fb.className='msg ok';fb.textContent='Верно! Ответ: '+fnum(t.ans)+'.'+(shown?' Шаги решения были открыты — задача засчитана как разобранная.':'');
