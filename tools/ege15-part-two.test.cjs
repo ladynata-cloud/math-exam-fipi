@@ -158,7 +158,7 @@ test('diagnosis, retry advice, explicit help and first-pass credits survive relo
  await go(w,taskHash(fixed));
  await submit(w,'x≤-3 или x>6');
  await submit(w,alternatives[0][5]);
- assert.match(item(w,'completion').textContent,/Исправлено после замечания/);
+ assert.match(item(w,'completion').textContent,/Ответ исправлен самостоятельно после замечания/);
  await go(w,mainHash);
  assert.match(item(w,'inequality-check').textContent,/первой попытки — 1.*после замечания — 1.*с опорой — 1/);
  for(const [id,button] of [['fixed-log-4','request-help'],['variable-base-4','show-solution']]){

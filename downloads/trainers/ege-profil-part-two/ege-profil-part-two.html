@@ -1659,7 +1659,7 @@ const api={number,check};root.ProfileCheck=api;if(typeof module!=='undefined')mo
           S('При каком x аргумент логарифма обращается в нуль?',[f(b),b],
             `Найдите нуль выражения ${minus(b)} и отметьте, с какой стороны от него аргумент положителен.`,
             `Нужно x > ${f(b)}.`),
-          S(`При 0 < ${minus(a)} < 1 и допустимом аргументе какой знак нужен между ${minus(b)} и ${minus(a)}? Совместимость условий проверим отдельно.`,['≤','<='],
+          S(`При 0 < ${minus(a)} < 1 и допустимом аргументе какой знак нужен между аргументом (${minus(b)}) и основанием (${minus(a)})? Совместимость условий проверим отдельно.`,['≤','<='],
             `Представьте единицу как логарифм самого основания ${minus(a)}. Как меняется сравнение аргументов для убывающего логарифма?`,
             `Нужно ${minus(b)} ≤ ${minus(a)}. Вычитаем x из обеих частей. Получаем ${f(-b)} ≤ ${-a}. Это ${b>=a?'верно. Теперь проверим, совместимы ли условия на основание и аргумент':'неверно, поэтому в этом случае решений нет'}.`,'relation'),
           S('Сколько непустых промежутков останется в ответе?',kind==='empty'?0:1,
@@ -28274,7 +28274,7 @@ function mountSkills(number,lesson){
 function correctedWithoutHelp(record){return record.independent&&record.attempts.find(a=>a.kind==='final')?.correct===false;}
 const inequality=task=>task.id.startsWith('p16-');
 function inequalityStatus(r){
- if(r.independent)return correctedWithoutHelp(r)?'Исправлено после замечания':'Верно с первой попытки';
+ if(r.independent)return correctedWithoutHelp(r)?'Ответ исправлен самостоятельно после замечания':'Верно с первой попытки';
  if(r.completed&&!r.helped&&/-[123]$/.test(r.taskId))return 'Выполнено учебное условие';
  return r.completed?'Решено с опорой':r.helped?'Продолжить с опорой':'';
 }

@@ -127,7 +127,7 @@ function mountSkills(number,lesson){
 function correctedWithoutHelp(record){return record.independent&&record.attempts.find(a=>a.kind==='final')?.correct===false;}
 const inequality=task=>task.id.startsWith('p16-');
 function inequalityStatus(r){
- if(r.independent)return correctedWithoutHelp(r)?'Исправлено после замечания':'Верно с первой попытки';
+ if(r.independent)return correctedWithoutHelp(r)?'Ответ исправлен самостоятельно после замечания':'Верно с первой попытки';
  if(r.completed&&!r.helped&&/-[123]$/.test(r.taskId))return 'Выполнено учебное условие';
  return r.completed?'Решено с опорой':r.helped?'Продолжить с опорой':'';
 }

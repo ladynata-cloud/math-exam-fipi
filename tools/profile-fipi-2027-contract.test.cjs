@@ -389,7 +389,7 @@ function beforeCourseGuidance() {
   const banks = plain([start, partTwo, require('../ege-profil/part-two/content-finance.js')]);
   // №15. Seal the entire current Part Two bank before undoing only the
   // 36 follow-up blocks, six revised prompts and four appended explanations.
-  assert.equal(digest(banks[1]), 'a8079b55baf5d3da16e9d1cba3182a91d0341591b77945db05218a91830a4724');
+  assert.equal(digest(banks[1]), '6bb3a624a166ac33bc86019eb016a6f6650c8fa5ec093a5875d5eb4079b135d7');
   {
     const tasks = banks[1].filter(l => l.exam === 16).flatMap(l => l.tasks);
     assert.equal(tasks.length, 36);
@@ -402,7 +402,7 @@ function beforeCourseGuidance() {
       delete task.followup;
       if (!task.id.startsWith('p16-variable-base-')) continue;
       const step = task.steps[2];
-      const match = /^При 0 < (.+?) < 1 и допустимом аргументе какой знак нужен между (.+?) и \1\? Совместимость условий проверим отдельно\.$/.exec(step.prompt);
+      const match = /^При 0 < (.+?) < 1 и допустимом аргументе какой знак нужен между аргументом \((.+?)\) и основанием \(\1\)\? Совместимость условий проверим отдельно\.$/.exec(step.prompt);
       assert(match, task.id);
       step.prompt = `В случае 0 < ${match[1]} < 1 какой знак нужен между аргументом (${match[2]}) и основанием (${match[1]})?`;
       prompts.push(task.id);
