@@ -1,0 +1,33 @@
+.r19-path ol{list-style:none;padding:0;counter-reset:journey;margin:0}
+.r19-path li{counter-increment:journey;border-bottom:1px solid var(--line)}
+.r19-path li a{display:grid;grid-template-columns:2.1rem minmax(0,1fr) auto;align-items:center;gap:0 .7rem;padding:.7rem;border-radius:12px;text-decoration:none}
+.r19-path li a:before{content:counter(journey);grid-row:span 2;display:grid;place-items:center;background:var(--paper);border:1px solid var(--line);border-radius:50%;width:2.1rem;height:2.1rem;font-weight:650}
+.r19-path li[aria-current] a{background:#e5f4ed}
+.r19-path li[aria-current] a:before{background:var(--accent);color:white}
+.r19-path li a:hover b,.r19-list a:hover b{text-decoration:underline}
+.r19-path span{grid-column:2/-1;color:var(--ink);font-size:.92rem}
+.r19-path small{font-weight:600;white-space:nowrap}
+.n19-start.r19-resume{display:block}
+.r19,.r19-path{overflow-wrap:anywhere}
+.r19-story{font-size:1.13rem;max-width:70ch}
+.r19-plan,.r19-guide{border-left:4px solid var(--accent);padding:.75rem 1rem;background:#edf6f1}
+.r19-guide{margin-top:1rem;background:var(--help);border-color:#a9711a}
+.r19-log{margin-bottom:1rem}
+.r19-log summary{cursor:pointer;padding:12px 0;font-weight:600}
+.r19-log li{margin-bottom:.55rem}
+.r19-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1rem;margin:1.3rem 0}
+.r19-list .panel{margin:0}
+.r19-list a{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.45rem;min-height:48px;padding:.7rem 0;border-top:1px solid var(--line)}
+.r19-list a:has(b){text-decoration:none}
+.r19-list a span{font-size:.88rem}
+.r19-options{display:grid;gap:.7rem}
+.r19-options button{text-align:left;justify-content:start;font-weight:500;line-height:1.5;white-space:normal}
+.r19-options button:hover{background:#e8f4ef}
+.r19-error{color:#8f2f25;font-weight:600}
+.r19 form{display:flex;flex-wrap:wrap;gap:.8rem}
+.r19 input{min-width:0;width:10rem;max-width:100%;border:1.5px solid var(--accent);padding:.5rem;border-radius:8px}
+.r19 input[aria-invalid=true]{border-color:#8f2f25}
+.r19 h2:focus{outline:none}
+.r19 h2{scroll-margin:20vh}
+.r19 a:focus-visible,.r19 button:focus-visible,.r19-path a:focus-visible{outline:3px solid #944f06;outline-offset:3px}
+@media(max-width:520px){.r19-path li a{grid-template-columns:2.1rem minmax(0,1fr);padding:.8rem .25rem}.r19-path small{grid-column:2}.r19-path span{grid-column:1/-1;margin-top:.35rem}.r19 form>*{flex:1 1 10rem}.r19-story{font-size:1.03rem}}

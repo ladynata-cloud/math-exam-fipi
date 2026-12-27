@@ -355,7 +355,7 @@
           const button = document.createElement("button");
           button.className = `module${module.id === currentId ? " active" : ""}`;
           const label = module.id === 15 ? `самооценок ${s.attempts}`
-            : practiced(module.id) ? "освоено" : module.detailed ? `${s.points}/${s.attempts*2 || 0} б.` : `${s.correct}/${s.attempts}`;
+            : practiced(module.id) ? (module.id === 19 ? "фрагмент освоен" : "освоено") : module.detailed ? `${s.points}/${s.attempts*2 || 0} б.` : `${s.correct}/${s.attempts}`;
           button.innerHTML = `<span class="module-number">${module.id}</span><span class="module-title">${module.title}</span><span class="module-state ${practiced(module.id) ? "done" : ""}">${label}</span>`;
           button.addEventListener("click", () => {
             currentId = module.id;
@@ -520,14 +520,20 @@
         syncSaved();
         const module = currentModule();
         const s = stat(module.id);
-        $("#topic-group").innerHTML = `${module.group} · №${module.id}<span class="badge">${module.detailed ? "самооценка 0–2" : "автопроверка"}</span>`;
+        $("#topic-group").innerHTML = `${module.group} · №${module.id}<span class="badge">${module.id === 19 ? "фрагмент · самооценка 0–2" : module.detailed ? "самооценка 0–2" : "автопроверка"}</span>`;
         $("#topic-title").textContent = module.title;
-        $("#theory").textContent = module.theory + " ";
+        $("#theory").textContent = module.id === 19 ? "В вопросе о возможности для ответа «да» постройте и проверьте пример. Для «нет» нужен довод для всех допустимых случаев. Если ищете все решения, проверьте каждый подходящий делитель и объясните полноту перебора. " : module.theory + " ";
         const theoryLink = document.createElement("a");
         theoryLink.href = LINE_TRAINER[module.id];
         theoryLink.target = "_blank"; theoryLink.rel = "noopener";
         theoryLink.textContent = "Опоры и тренажёр этой линии →";
         $("#theory").appendChild(theoryLink);
+        if (module.id === 19) {
+          const full = document.createElement("a");
+          full.href = "../part-two/#work19/proof/write/25";
+          full.textContent = "Другая задача №19 целиком · три пункта →";
+          $("#theory").append(document.createElement("br"), "Здесь 0–2 — ваша оценка одного фрагмента. За полное задание №19 на экзамене можно получить до 4 баллов. ", full);
+        }
         $("#prototypes").textContent = module.prototypes;
         $("#topic-score").textContent = scoreText(module, s);
         document.body.classList.toggle("line15", is15());
@@ -681,7 +687,7 @@
           }
           if (variantIndex === 18) {
             $("#feedback").className = "feedback ok";
-            $("#feedback").innerHTML = `<strong>Вариант завершён. Максимум по проверке и самооценке за ${variantSolved} из 19 заданий.</strong> Письменные решения передайте учителю. Для нового варианта нажмите кнопку режима ещё раз.`;
+            $("#feedback").innerHTML = `<strong>Вариант завершён. Максимум по проверке и самооценке за ${variantSolved} из 19 тренировочных заданий. №19 здесь представлен фрагментом.</strong> Письменные решения передайте учителю. Для нового варианта нажмите кнопку режима ещё раз.`;
             $("#next").disabled = true;
             return;
           }

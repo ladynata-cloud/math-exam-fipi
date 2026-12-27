@@ -387,6 +387,36 @@ function restoreCalculusWording(lessons) {
 // fields and all extra conditions. Restore the earlier vectors before undoing literal copy changes.
 function beforeCourseGuidance() {
   const banks = plain([start, partTwo, require('../ege-profil/part-two/content-finance.js')]);
+  // №15. Seal the entire current Part Two bank before undoing only the
+  // 36 follow-up blocks, six revised prompts and four appended explanations.
+  assert.equal(digest(banks[1]), 'a8079b55baf5d3da16e9d1cba3182a91d0341591b77945db05218a91830a4724');
+  {
+    const tasks = banks[1].filter(l => l.exam === 16).flatMap(l => l.tasks);
+    assert.equal(tasks.length, 36);
+    const prompts = [], explanations = [];
+    for (const task of tasks) {
+      assert.match(task.id, /^p16-(?:repeated-root|exponential-interval|fixed-log|variable-base|radical-inequality|cancelled-hole)-[1-6]$/);
+      assert.deepEqual(Object.keys(task.followup), ['retry', 'fields']);
+      assert.equal(task.followup.retry.length, task.steps.length);
+      assert.equal(task.followup.fields.length, task.final.length);
+      delete task.followup;
+      if (!task.id.startsWith('p16-variable-base-')) continue;
+      const step = task.steps[2];
+      const match = /^При 0 < (.+?) < 1 и допустимом аргументе какой знак нужен между (.+?) и \1\? Совместимость условий проверим отдельно\.$/.exec(step.prompt);
+      assert(match, task.id);
+      step.prompt = `В случае 0 < ${match[1]} < 1 какой знак нужен между аргументом (${match[2]}) и основанием (${match[1]})?`;
+      prompts.push(task.id);
+      if (/[1236]$/.test(task.id)) {
+        const suffix = ' Теперь проверим, совместимы ли условия на основание и аргумент.';
+        assert(step.explanation.endsWith(suffix), task.id);
+        step.explanation = step.explanation.slice(0, -suffix.length);
+        explanations.push(task.id);
+      }
+    }
+    assert.equal(prompts.length, 6);
+    assert.equal(explanations.length, 4);
+  }
+
   // Check every field of the new edition before restoring the old wording and drawings.
   assert.equal(digest(banks[1]), '47fa4c49b516a4309e286fd01618fecfe0830d42b93bc4e9dbe02bd32117c500');
   restorePlaneEdition(banks[1]);
@@ -555,8 +585,40 @@ test('H02 preserves H01 parsing, START persistence and the existing exam bank', 
     'ege-profil/start/checks.js': 'cf2db7ec857df82b6aa5a2097a827f96f2da6e2c0e9a56f79c8087664715f242',
     'ege-profil/start/state.js': '62705a036b6e9c1b27b9a930dcfcf6ccb8676331a72d4509f0b7029fe03165ff',
     'ege-profil/exam/bank.js': '305b6bf3477df7c7c238f2b5885c177a144b2e7753d589c1357db8819fa377b8',
-    'ege-profil/exam/variant.html': '5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d'
+    'ege-profil/exam/variant.html': '4e97ede1c18d91de60fd48b4f92841305a3755616bcab28d9cbf8347674fabf4'
   };
+  // The task 15 update is limited to the following line spans. Seal both
+  // current files and each changed block before replaying the old lines.
+  // The original hashes and the independent task 19 inverse remain mandatory.
+  const source15 = require('./fixtures/profile15-exam-previous.json');
+  assert.deepEqual(Object.keys(source15), ['bank.js', 'variant.html']);
+  const hash15 = text => crypto.createHash('sha256').update(text).digest('hex');
+  const previous15 = {};
+  for (const [file, {current, edits}] of Object.entries(source15)) {
+    const name = 'ege-profil/exam/' + file;
+    const source = fs.readFileSync(path.join(root, name), 'utf8');
+    assert.equal(hash15(source), current, name + ' current version');
+    const lines = source.split(/(?<=\n)/);
+    let at = 0, prior = '';
+    for (const [start, end, seal, oldLines] of edits) {
+      assert(at <= start && start <= end && end <= lines.length);
+      assert.equal(hash15(lines.slice(start, end).join('')), seal, name + ' line ' + (start + 1));
+      prior += lines.slice(at, start).join('') + oldLines.join('');
+      at = end;
+    }
+    previous15[name] = prior + lines.slice(at).join('');
+    assert.equal(hash15(previous15[name]), files[name], name + ' original version');
+  }
+  // The legacy self-check still scores one fragment exactly as before.
+  // Seal the whole new page, then undo only the five display changes to
+  // check every byte of the preceding version, including the scoring logic.
+  const priorVariant = previous15['ege-profil/exam/variant.html']
+    .replace('(module.id === 19 ? "фрагмент освоен" : "освоено")', '"освоено"')
+    .replace('module.id === 19 ? "фрагмент · самооценка 0–2" : ', '')
+    .replace(/module\.id === 19 \? "В вопросе о возможности [^"]+" : /, '')
+    .replace(/        if \(module\.id === 19\) \{\n          const full = [^]*?\n        \}\n/, '')
+    .replace('зачтено ${variantSolved} из 19 тренировочных заданий. №19 здесь представлен фрагментом.', 'полностью решено ${variantSolved} из 19 заданий.');
+  assert.equal(crypto.createHash('sha256').update(priorVariant).digest('hex'), '5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d');
   // Pin all four generations byte for byte. The files loop below checks
   // the entire current file, including the new ordering and history logic.
   // Undo only those edits and verify the full previously reviewed file too.
@@ -603,7 +665,7 @@ test('H02 preserves H01 parsing, START persistence and the existing exam bank', 
     .replaceAll('...condition(t),', '').replace('...condition(t,s),', '')
     .replace('...condition(t,source?.taskId===taskId?source:null),', '');
   assert.equal(crypto.createHash('sha256').update(legacyState).digest('hex'), '3ebfbbd56d01d0a710e253acbc086c3a9a6b0a59d2302ee3ae8904dce29d2bac');
-  for (const [file, expected] of Object.entries(files)) assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex'), expected, file);
+  for (const [file, expected] of Object.entries(files)) assert.equal(crypto.createHash('sha256').update(previous15[file] ?? fs.readFileSync(path.join(root, file))).digest('hex'), expected, file);
 });
 
 test('H02 all canonical routes show their number and real lessons without writing progress', async () => {
