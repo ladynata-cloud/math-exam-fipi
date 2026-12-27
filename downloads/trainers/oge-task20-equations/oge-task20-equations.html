@@ -1114,6 +1114,32 @@ function mountStepper(host, cfg){
 
 /* ---------- компонент: марафон ---------- */
 // engine: {gen()->data, render(data)->{problemHTML, mount(host)->{read}, check(read)->{ok,reason?}, reasonText?, solutionHTML, stepper(data)->cfg}}
+// Keep assistance attached to the displayed condition across new rounds and reloads.
+const shownPracticeKey='mathExam.oge20.shownConditions.v1';
+const shownPractice=new Set();
+function readShownPractice(){
+  try{
+    const entries=JSON.parse(localStorage.getItem(shownPracticeKey)||'[]');
+    if(Array.isArray(entries))for(const entry of entries.slice(-200)){
+      if(typeof entry==='string'&&entry.length<=4000)shownPractice.add(entry);
+    }
+    while(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);
+  }catch{}
+}
+function rememberShownPractice(condition){
+  if(window.OgeCourseSharedMode||condition.length>4000)return;
+  readShownPractice();
+  shownPractice.delete(condition);
+  shownPractice.add(condition);
+  if(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);
+  try{localStorage.setItem(shownPracticeKey,JSON.stringify([...shownPractice]));}catch{}
+}
+function wasShownPractice(condition){
+  if(window.OgeCourseSharedMode)return false;
+  readShownPractice();
+  return shownPractice.has(condition);
+}
+
 function mountMarathon(host, engine){
   clear(host);
   var state={streak:0, solved:0, n:0, lastSig:null};
@@ -1159,7 +1185,8 @@ function mountMarathon(host, engine){
     var fb=el('<div class="fb" role="status" aria-live="polite"></div>');box.appendChild(fb);arena.appendChild(box);
     var skip=el('<button class="btn ghost minimal-new" type="button">Другая задача →</button>');box.appendChild(skip);skip.onclick=function(){round(fresh());};
     var done=false,peeked=false,corrected=false;
-    function markRevealed(){if(done)return;peeked=true;state.streak=0;refreshTop();}
+    var condition=moduleKey+':'+(R.head||'')+':'+R.problemHTML;
+    function markRevealed(){if(done)return;rememberShownPractice(condition);peeked=true;state.streak=0;refreshTop();}
     function nextBtn(cls){
       if($('.nextbtn',box))return;
       var nx=el('<button class="btn next nextbtn morebtn">Дальше \u2192</button>');
@@ -1174,7 +1201,10 @@ function mountMarathon(host, engine){
       });
       if(badDen){fb.className='fb no show';fb.textContent='Заполни знаменатель. На ноль делить нельзя.';badDen.querySelector('.fdenIn').focus();return;}
       var r=R.check(w.read, data);
-      if(r.ok){fb.className='fb ok show';fb.innerHTML=peeked?'Верно с помощью разбора. Самостоятельный зачёт не начисляется.':(corrected?'<b>Верно после исправления.</b> ':'<b>Верно!</b> ')+(R.okNote||'');done=true;wslot.querySelectorAll('input,select,button').forEach(function(x){x.disabled=true;});if(!peeked){state.solved++;state.streak++;}refreshTop();ck.disabled=true;sh.disabled=true;nextBtn();}
+      if(r.ok){
+        var repeated=!peeked&&wasShownPractice(condition);
+        if(repeated){peeked=true;state.streak=0;}
+        fb.className='fb ok show';fb.innerHTML=repeated?'Верно. Это условие уже разобрано. Попробуй новую задачу самостоятельно.':peeked?'Верно с помощью разбора. Самостоятельный зачёт не начисляется.':(corrected?'<b>Верно после исправления.</b> ':'<b>Верно!</b> ')+(R.okNote||'');done=true;wslot.querySelectorAll('input,select,button').forEach(function(x){x.disabled=true;});if(!peeked){state.solved++;state.streak++;}refreshTop();ck.disabled=true;sh.disabled=true;nextBtn();}
       else{ corrected=true;fb.className='fb no show'; fb.innerHTML=(R.reasonText?R.reasonText(r):'Пока неверно — посмотри решение по шагам, если застрял.'); if(state.streak){state.streak=0;refreshTop();} }
     });
     sh.addEventListener('click',function(){
@@ -1186,7 +1216,7 @@ function mountMarathon(host, engine){
     steps.addEventListener('click',function(){
       var opening=hintPanel.hidden;hintPanel.hidden=!opening;steps.setAttribute('aria-expanded',String(opening));
       if(opening&&!hintBuilt){
-        var cfg=R.stepper(data);cfg.onNew=function(){round(fresh());};cfg.onReveal=markRevealed;cfg.onStepError=function(){corrected=true;peeked=true;state.streak=0;refreshTop();};mountStepper(stepHost,cfg);hintBuilt=true;
+        var cfg=R.stepper(data);cfg.onNew=function(){round(fresh());};cfg.onReveal=markRevealed;cfg.onStepError=function(){corrected=true;markRevealed();};mountStepper(stepHost,cfg);hintBuilt=true;
       }
     });
   }

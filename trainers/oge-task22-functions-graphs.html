@@ -1511,6 +1511,32 @@ function renderStep(mod,host,preset,onNew,onReveal){
 /* ============================================================
    MARATHON MODE
    ============================================================ */
+// Keep assistance attached to the displayed condition across new rounds and reloads.
+const shownPracticeKey='mathExam.oge22.shownConditions.v1';
+const shownPractice=new Set();
+function readShownPractice(){
+  try{
+    const entries=JSON.parse(localStorage.getItem(shownPracticeKey)||'[]');
+    if(Array.isArray(entries))for(const entry of entries.slice(-200)){
+      if(typeof entry==='string'&&entry.length<=4000)shownPractice.add(entry);
+    }
+    while(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);
+  }catch{}
+}
+function rememberShownPractice(condition){
+  if(window.OgeCourseSharedMode||condition.length>4000)return;
+  readShownPractice();
+  shownPractice.delete(condition);
+  shownPractice.add(condition);
+  if(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);
+  try{localStorage.setItem(shownPracticeKey,JSON.stringify([...shownPractice]));}catch{}
+}
+function wasShownPractice(condition){
+  if(window.OgeCourseSharedMode)return false;
+  readShownPractice();
+  return shownPractice.has(condition);
+}
+
 function renderMarathon(mod,host){
   host.innerHTML='';
   const score={solved:0,tries:0},results=el('details','minimal-results');results.appendChild(el('summary',null,'Мои результаты · подтипы'));
@@ -1528,7 +1554,7 @@ function renderMarathon(mod,host){
   const ansHost=el('div','ans-host');host.appendChild(ansHost);const fb=el('div','fb');fb.setAttribute('role','status');fb.setAttribute('aria-live','polite');host.appendChild(fb);
   const row=el('div','btn-row');host.appendChild(row);const retryRow=el('div','btn-row');host.appendChild(retryRow);
   host.appendChild(el('p','minimal-proof-note','Проверяется ответ. Построение графика и развёрнутое решение выполни в тетради.'));host.appendChild(results);
-  let problem,input,peeked,solvedThis=false,helpBuilt=false,stepsBuilt=false;
+  let problem,input,condition,repeated,peeked,solvedThis=false,helpBuilt=false,stepsBuilt=false;
   function updScore(){
     scoreEl.innerHTML=`Решено: <b>${score.solved}</b> · попыток: ${score.tries}`;
     if(window.OgeCourseSharedMode)return;
@@ -1543,9 +1569,12 @@ function renderMarathon(mod,host){
   let corrected=false;
   function makeInput(){ansHost.innerHTML='';if(mod.answerKind==='atoms'){input=makeAnswerBuilder();ansHost.appendChild(el('div','ans-lab','Ответ:'));ansHost.appendChild(input.el);}else{input=makeValueList(problem.varname);ansHost.appendChild(input.el);}}
   function grade(){if(mod.answerKind==='atoms'){const at=input.getAtoms();if(at===null||at.length===0)return null;return setsEqual(at,problem.atoms);}const vs=input.getVals();if(vs===null||vs.length===0)return null;return valsEqual(vs,problem.vals);}
-  function newProblem(){problem=genProblemFiltered(mod,subFilter);host.__problem=problem;peeked=false;solvedThis=false;corrected=false;checkButton.disabled=false;helpBuilt=false;stepsBuilt=false;stmt.innerHTML=statementHtml(problem);makeInput();fb.className='fb';fb.textContent='';retryRow.innerHTML='';helpPanel.hidden=true;hint.setAttribute('aria-expanded','false');solDetails.open=false;stepsHost.innerHTML='';stepsBtn.hidden=false;}
-  hint.onclick=()=>{const opening=helpPanel.hidden;helpPanel.hidden=!opening;hint.setAttribute('aria-expanded',String(opening));if(opening&&!helpBuilt){gv.show(problem);helpBuilt=true;}};
-  stepsBtn.onclick=()=>{if(!stepsBuilt){renderStep(mod,stepsHost,problem,newProblem,()=>{peeked=true;});stepsBuilt=true;stepsBtn.hidden=true;}};
+  function newProblem(){problem=genProblemFiltered(mod,subFilter);host.__problem=problem;peeked=false;solvedThis=false;corrected=false;checkButton.disabled=false;helpBuilt=false;stepsBuilt=false;stmt.innerHTML=statementHtml(problem);
+    condition=mod.id+':'+stmt.innerHTML;
+    repeated=wasShownPractice(condition);
+    makeInput();fb.className='fb';fb.textContent='';retryRow.innerHTML='';helpPanel.hidden=true;hint.setAttribute('aria-expanded','false');solDetails.open=false;stepsHost.innerHTML='';stepsBtn.hidden=false;}
+  hint.onclick=()=>{const opening=helpPanel.hidden;helpPanel.hidden=!opening;hint.setAttribute('aria-expanded',String(opening));if(opening&&!helpBuilt){gv.show(problem);helpBuilt=true;rememberShownPractice(condition);}};
+  stepsBtn.onclick=()=>{if(!stepsBuilt){renderStep(mod,stepsHost,problem,newProblem,()=>{peeked=true;rememberShownPractice(condition);});stepsBuilt=true;stepsBtn.hidden=true;}};
   const checkButton=btn('btn-check','Проверить',()=>{
     if(solvedThis)return;
     const r=grade();
@@ -1557,7 +1586,7 @@ function renderMarathon(mod,host){
     }
     score.tries++;
     if(!r)corrected=true;
-    if(r){solvedThis=true;ansHost.querySelectorAll('input,select,button').forEach(b=>b.disabled=true);checkButton.disabled=true;if(!peeked&&!helpBuilt)score.solved++;feedback(fb,true,peeked?'Верно (ответ был показан).':helpBuilt?'Верно с помощью графика. Реши следующую задачу без подсказки.':corrected?'Верно после исправления.':'Верно!','');}else if(problem.kind==='piecewise'||problem.kind==='modulus'){
+    if(r){solvedThis=true;ansHost.querySelectorAll('input,select,button').forEach(b=>b.disabled=true);checkButton.disabled=true;if(!repeated&&!peeked&&!helpBuilt)score.solved++;feedback(fb,true,repeated?'Верно. Это условие уже разобрано. Попробуй новую задачу самостоятельно.':peeked?'Верно (ответ был показан).':helpBuilt?'Верно с помощью графика. Реши следующую задачу без подсказки.':corrected?'Верно после исправления.':'Верно!','');}else if(problem.kind==='piecewise'||problem.kind==='modulus'){
       const given=input.getAtoms();
       const m=criticalMs(problem.pieces).find(v=>memberPoint(given,v)!==memberPoint(problem.atoms,v));
       feedback(fb,false,'',m?`Пока не совпадает. Проверь m = ${m}. Сколько точек даёт каждая часть графика? Сравни сумму с условием.`:'Пока не совпадает. Проверь по одной высоте между соседними особыми значениями и по обе стороны от крайних.');
@@ -1568,7 +1597,7 @@ function renderMarathon(mod,host){
         :'Сравни два уровня. К какому значению приближается график вдали от оси Oy? Какое значение исключили при x = '+x+'?';
       feedback(fb,false,'',clue);
     }updScore();});row.appendChild(checkButton);
-  solDetails.appendChild(btn('btn-show','Показать ответ',()=>{peeked=true;feedbackPeek(fb,'');fb.innerHTML='Ответ: <b>'+mathDisplay(problem.answer)+'</b>';if(!retryRow.querySelector('.btn-retry'))retryRow.appendChild(retryBtn(newProblem));}));
+  solDetails.appendChild(btn('btn-show','Показать ответ',()=>{peeked=true;rememberShownPractice(condition);feedbackPeek(fb,'');fb.innerHTML='Ответ: <b>'+mathDisplay(problem.answer)+'</b>';if(!retryRow.querySelector('.btn-retry'))retryRow.appendChild(retryBtn(newProblem));}));
   row.appendChild(btn('btn-new','Другая задача →',newProblem));updScore();newProblem();
 }
 
