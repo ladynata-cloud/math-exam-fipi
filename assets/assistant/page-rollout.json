@@ -327,10 +327,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/exam/full-exam.html": {
-      "beforeSha256": "688056d27a1a080e3f3354ebe3db02637cdaae2353bc1f6b5033e7a76d8830c2",
-      "afterSha256": "c5c545fd894113772fc8e87b219e74e0e13d37fc26b70577b4c0929b4e484259",
+      "beforeSha256": "81d65cc8b390f26eece5a4aab646f1c043701949f8c9ddcbf01788430556915e",
+      "afterSha256": "8b206433df4bfc54ef31812617fa0099c1fda6dbcb261344ca6f74ce3e89ff98",
       "placement": "before-head-close",
-      "sourceSha": "1ff8cbbbfaccce08204de352a6cacaec8cfc6061"
+      "sourceSha": "305688f952a2d0738004dd34f4cbad649ff4ca64"
     },
     "ege-profil/exam/variant.html": {
       "beforeSha256": "b1c8ff901e43b4aa224a1ff35451b031e4fdbe5b2b6a1a5f39decfd8c1d2140c",
@@ -9814,7 +9814,7 @@
     },
     {
       "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
-      "sourceBaseSha": "1ff8cbbbfaccce08204de352a6cacaec8cfc6061",
+      "sourceBaseSha": "305688f952a2d0738004dd34f4cbad649ff4ca64",
       "task": "docs/tasks/PROFILE_17_PROOF_20261227.md",
       "changedPaths": [
         "ege-profil/exam/full-exam.html"
