@@ -47,7 +47,7 @@
     'finance.html':groups[16], 'numbers-t19.html':groups[19], 'parameters-t18.html':groups[18],
     'expert.html':'13 14 15 16 17 18 19', 'parameters-18/':'param 18 rationalParam radicalParam graphParam domain',
     'parameters-18/intro.html':'param 18', 'parameters-18/linear.html':'param 18',
-    'parameters-18/workshop.html':groups[18], 'parameters-18/graphic.html':'graphParam 18 param',
+    'parameters-18/school.html':groups[18], 'parameters-18/workshop.html':groups[18], 'parameters-18/graphic.html':'graphParam 18 param',
     'parameters-18/fractional.html':'rationalParam domain param', 'parameters-18/quadratic.html':groups[18],
     'parameters-18/irrational.html':'radicalParam domain 18',
     '/trainers/ege-methods.html':'bound 19',
