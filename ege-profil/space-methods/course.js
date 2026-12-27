@@ -359,12 +359,19 @@ function controls(q){
  <div class="keypad">${pad.map(k=>btn('symbol',k)).join('')}</div>
  ${simple?'':'<p class="mini">Можно ввести 0,5 или 1/2, √3 или sqrt(3).</p>'}`;
 }
+function clearOldCheck(){
+ const f=$('#fb');
+ // Leave open hints and reasoning visible while the student is working.
+ if(f&&(f.querySelector('strong')?.textContent==='Проверь ещё раз'||!f.querySelector('strong'))){
+  f.replaceChildren();f.className='fb';
+ }
+}
 function pickPoint(k){
  if(mode!=='learn'||current()?.type!=='points'||ok)return;
  if(selected.includes(k))selected=selected.filter(v=>v!==k);
  else{if(selected.length>=current().a.length)selected.shift();selected.push(k);}
  if(skills){record.pending={step:viewStep,value:[...selected]};save();}
- showPicked();
+ clearOldCheck();showPicked();
  syncPlot();
 }
 function showPicked(){
@@ -650,7 +657,8 @@ function chooseSymbol(s){
  const el=activeField&&activeField.isConnected?activeField:$('#step input');if(!el)return;
  const i=el.selectionStart,j=el.selectionEnd;if(el.value.length>126)return;
  el.setRangeText(s==='√'?'√()':s,i,j,'end');
- el.focus();if(s==='√')el.setSelectionRange(i+2,i+2);keepDraft();
+ el.focus();if(s==='√')el.setSelectionRange(i+2,i+2);
+ el.dispatchEvent(new Event('input',{bubbles:true}));
 }
 document.addEventListener('click',e=>{
  if(e.target.closest('.skip')){e.preventDefault();main.focus();return;}
@@ -692,7 +700,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='step'){e.preventDefault
 document.addEventListener('focusin',e=>{if(e.target.matches('#step input'))activeField=e.target;});
 document.addEventListener('input',e=>{
  if(!lesson)return;
- if(e.target.matches('#step input')){e.target.classList.remove('bad');keepDraft();}
+ if(e.target.matches('#step input')){e.target.classList.remove('bad');clearOldCheck();keepDraft();}
  if(e.target.id==='note'){record.note=e.target.value;$('.printtext').textContent=record.note;save();}
 });
 document.addEventListener('change',e=>{

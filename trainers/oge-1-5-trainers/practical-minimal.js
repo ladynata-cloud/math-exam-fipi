@@ -214,5 +214,191 @@ function init(){
   doc.documentElement.dataset.practicalMinimal='ready';
 }
 global.PracticalMinimal={mountHint,fold};
+// The worksheet UI reads the native controls and the existing attempt flags.
+// Only the current selection and unfinished numeric inputs belong to this tab.
+function startWorksheet(){
+ if(doc.body.dataset.practicalVariant!=='1')return;
+ const page=doc.body.dataset.practicalPage;
+ const single=page==='tariffs'||page==='land-plots';
+ if(page==='roads-grid'&&global.OgeCourseSharedMode===undefined){
+  global.OgeCourseSharedMode=global.parent!==global||new URLSearchParams(global.location.search).get('board')==='1';
+ }
+ // Validate notation before legacy text cleaners can silently drop letters,
+ // signs or units. The original checker still decides mathematical validity.
+ doc.addEventListener('submit',event=>{
+  if(!event.target.matches('.pv-answer-form'))return;
+  const card=event.target.closest('.pv-question');
+  if(!card||card.__practicalQuestion.fields.size!==1)return;
+  const input=one('[data-pv-field]',card);
+  if(input.disabled||input.tagName==='SELECT')return;
+  const raw=input.value.trim().replace(/^−/,'-');
+  const code=card.dataset.question==='1';
+  const fraction=page==='paper-sheets'&&!code&&/^[+-]?\d+\s*\/\s*\d+$/.test(raw);
+  const decimal=/^[+-]?(?:(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:[.,]\d+)?|[.,]\d+)$/.test(raw);
+  // The matching forms for paper and rooms strip signs. Refuse a signed
+  // sequence that could otherwise be credited as a complete code. A wrong
+  // digit count still goes to the native length feedback for this exact sheet.
+  const matching=code&&(page==='paper-sheets'||page==='apartments');
+  const losesSign=matching&&/^[+-]/.test(raw)&&raw.length-1===all('.pv-question-condition tbody tr',card).length;
+  if(!raw||(code?/^[+-]?\d+$/.test(raw)&&!losesSign:fraction||decimal))return;
+  event.preventDefault();event.stopPropagation();
+  input.setAttribute('aria-invalid','true');
+  one('.pv-feedback',card).textContent=code?'Запиши только номера подряд, без знаков и букв.':(one('.pv-format',card)?.textContent||'Запиши ответ числом, без букв и единиц измерения.');
+  input.focus();
+ },true);
+ if(global.OgeCourseSharedMode){
+  // Tariff and plot generators rebuild the query when selecting a variant.
+  if(single){
+   const retainBoard=()=>{
+    const url=new URL(global.location.href);
+    if(url.searchParams.get('board')==='1')return;
+    url.searchParams.set('board','1');global.history.replaceState(global.history.state,'',url.href);
+   };
+   retainBoard();new MutationObserver(retainBoard).observe(doc.body,{childList:true});
+  }
+  return;
+ }
+ const sheetKey='mathExam.drafts.v2.'+page;
+ const story=page==='land-plots'?'land':page;
+ const flagsKey='mathExam.practicalVariant.'+story+'.attempts.v1';
+ const identities=new WeakMap();
+ const studied=new Set();
+ const current=()=>one('.pv-shell');
+ const cards=shell=>all('.pv-task-stream > .pv-question',shell);
+ const number=value=>typeof value==='string'&&/^[0-9.,+/\s−-]{1,64}$/.test(value)?value:'';
+ let provider=null,saved=null,skipDraft=false;
+ try{saved=JSON.parse(global.sessionStorage.getItem(sheetKey));}catch(_){}
+ function restoreVariant(data){
+  if(!provider||!provider.valid(data))return;
+  // These two selectors normally initialise a shared task. Preserve the
+  // personal in-memory record when only the displayed numbers are changing.
+  const local=(page==='stoves'||page==='apartments')&&typeof state==='object'?state:null;
+  const previous=local&&{solved:local.solved,streak:local.streak};
+  try{provider.set(data);}finally{if(local)Object.assign(local,previous);}
+ }
+ global.PracticalMinimal.connectVariant=spec=>{
+  if(single)return;
+  provider=spec;
+  if(saved?.descriptor)try{restoreVariant(saved.descriptor);}catch(_){}
+ };
+ function identity(card){
+  const o=card.__practicalQuestion.options;
+  if(o.attemptId)return o.attemptId;
+  if(single)return global.PracticalNativeVariant.get().variant+'-'+o.number;
+  if(page.startsWith('roads-'))return o.id;
+  return JSON.stringify([o.number,o.helpType,one('.pv-question-condition',card).textContent,o.fields.map(f=>f.label)]);
+ }
+ function flags(){
+  try{return new Map(JSON.parse(global.localStorage.getItem(flagsKey)||'[]'));}catch(_){return new Map();}
+ }
+ // The original form closes after a scored miss on tariffs and plots.
+ // Record any later study for the next visit in the same help bit, never
+ // as a second answer, with the same pagehide timing as the native form.
+ function rememberStudy(event){
+  const card=event.target.closest?.('.pv-question');
+  if(!card||card.dataset.result!=='incorrect')return;
+  if(event.target.closest('.pv-help-button,.pv-recovery'))studied.add(identities.get(card));
+ }
+ doc.addEventListener('click',rememberStudy,true);
+ doc.addEventListener('toggle',event=>{if(event.target.matches?.('.pv-recovery[open]'))rememberStudy(event);},true);
+ global.addEventListener('pagehide',()=>{
+  if(studied.size)try{
+   const rows=flags();
+   for(const id of studied)if(id&&Number.isInteger(rows.get(id)))rows.set(id,rows.get(id)|1);
+   global.localStorage.setItem(flagsKey,JSON.stringify([...rows].slice(-100)));
+   studied.clear();
+  }catch(_){}
+  try{
+   const shell=current();
+   if(!shell||skipDraft){global.sessionStorage.removeItem(sheetKey);return;}
+   const inputs=[];
+   if(!page.startsWith('roads-'))for(const card of cards(shell)){
+    if(card.dataset.result)continue;
+    const q=card.__practicalQuestion;
+    const values=Object.fromEntries([...q.fields].map(([key,input])=>[key,number(input.value)]));
+    if(Object.values(values).some(Boolean))inputs.push([identities.get(card),values]);
+   }
+   const notebook=all('.pv-calculation',shell).map(field=>number(field.value));
+   global.sessionStorage.setItem(sheetKey,JSON.stringify({descriptor:provider?.get(),inputs,notebook,url:global.location.search}));
+  }catch(_){}
+ });
+ function resume(shell){
+  if(!saved)return;
+  if(Array.isArray(saved.inputs))for(const card of cards(shell)){
+   const q=card.__practicalQuestion;
+   const fields=saved.inputs.find(row=>row?.[0]===identities.get(card))?.[1];
+   if(!fields||card.dataset.result)continue;
+   for(const [key,input] of q.fields){
+    const value=number(fields[key]);
+    if(value&&!input.disabled&&!input.value)input.value=value;
+   }
+   q.options.onDraft?.(q.values());
+  }
+  if(saved.url===global.location.search)all('.pv-calculation',shell).forEach((field,i)=>field.value=number(saved.notebook?.[i]));
+  saved=null;
+ }
+ function prepare(card,rows){
+  if(identities.has(card))return;
+  const id=identity(card);identities.set(card,id);
+  const mask=rows.get(id)||0;
+  if(mask&4)card.dataset.pvEarlier=(mask&1)?'help':'solved';
+  const condition=one('.pv-question-condition',card);
+  if(page==='tariffs'){
+   const nodes=doc.createTreeWalker(condition,4);
+   for(let node=nodes.nextNode();node;node=nodes.nextNode()){
+    node.data=node.data.replace('количеству исходящих вызовов','расходу минут').replace('количество исходящих вызовов','расход минут');
+    if(node.nextSibling?.textContent?.startsWith('расходы составили'))node.data=node.data.replace(/абонент\s*$/,'');
+   }
+  }
+  if(card.dataset.result==='correct'&&(mask&1)&&!one('.pv-attempt',card)){
+   const label=doc.createElement('div');label.className='pv-attempt';label.textContent='Получилось с помощью.';
+   one('.pv-feedback',card).append(label);
+  }
+ }
+ function decorateSheet(shell){
+  const stream=one('.pv-task-stream',shell);
+  if(!stream||one('.pv-sheet-result',shell))return;
+  if(page==='stoves')for(const label of all('.pv-primary-visual .pv-room-diagram text',shell)){
+   if(label.textContent.startsWith('Дверь'))label.textContent=label.textContent.replace(/(\d)\.(\d)/g,'$1,$2');
+  }
+  const row=doc.createElement('div');row.className='pv-variant-controls';
+  const result=doc.createElement('p');result.className='pv-sheet-result';result.setAttribute('role','status');
+  const repeat=doc.createElement('button');repeat.type='button';repeat.className='pv-repeat';repeat.textContent='Повторить вариант';
+  repeat.addEventListener('click',()=>{
+   if(!global.confirm('Очистить ответы в этом варианте? Сведения о прошлых проверках и подсказках сохранятся.'))return;
+   if(single){skipDraft=true;global.location.reload();return;}
+   if(page.startsWith('roads-'))shell.dispatchEvent(new Event('practical-repeat'));
+   else if(provider)restoreVariant(provider.get());
+   one('.pv-start')?.focus();
+  });
+  row.append(result,repeat);one('.pv-controls',shell).after(row);
+  function update(){
+   const allCards=cards(shell);
+   const right=allCards.filter(c=>c.dataset.result==='correct');
+   const helped=right.filter(c=>one('.pv-attempt',c)?.textContent.includes('с помощью')).length;
+   const checked=allCards.filter(c=>c.dataset.result).length;
+   const previous=allCards.filter(c=>!c.dataset.result&&c.dataset.pvEarlier);
+   const assisted=previous.filter(c=>c.dataset.pvEarlier==='help').length;
+   const lines=[];
+   if(checked)lines.push('Верно '+right.length+' из '+allCards.length+(helped?' · с помощью '+helped:'')+(checked<allCards.length?' · без проверки '+(allCards.length-checked):''));
+   if(previous.length)lines.push('Ранее решено '+previous.length+' из '+allCards.length+(assisted?' · с помощью '+assisted:''));
+   result.hidden=!lines.length;
+   result.textContent=lines.join('. ');
+   repeat.hidden=!checked;
+  }
+  function prepareCards(){
+   const rows=flags();
+   for(const card of cards(shell))prepare(card,rows);
+   update();
+  }
+  prepareCards();resume(shell);
+  new MutationObserver(prepareCards).observe(stream,{childList:true});
+  new MutationObserver(update).observe(stream,{subtree:true,attributes:true,attributeFilter:['data-result']});
+ }
+ const mount=()=>{const shell=current();if(shell)decorateSheet(shell);};
+ new MutationObserver(mount).observe(doc.body,{childList:true});mount();
+}
+if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',startWorksheet);else startWorksheet();
+
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',()=>global.setTimeout(init,0));else init();
 })(window);
