@@ -172,6 +172,29 @@ function restoreAppendZeroParser(source) {
   return source.slice(0, start) + before + source.slice(end);
 }
 
+// Inverse only inside the common-denominator generator. Reject repeated or
+// modified fragments. All other code still has to match the historical hash.
+function restoreDenominatorParser(source) {
+  const marker = 'definitions["fraction-common-denominator"]=function(seed){';
+  assert.equal(source.split(marker).length, 2, 'one denominator definition');
+  const start = source.indexOf(marker);
+  const end = source.indexOf('\ndefinitions[', start);
+  assert(end > start);
+  let definition = source.slice(start, end);
+  for (const {before, after} of [
+    {before: "    const s=normalize(raw);\n    if(!s) return null;\n",
+     after: "    const s=String(raw??'').trim().replace(/\\s*\\/\\s*/g,'/').replace(',','.').replace('\u2212','-');\n    if(!s||s.length>32) return null;\n"},
+    {before: "      let [n,d]=s.split('/').map(Number);if(!d)return null;return {type:'rat',raw:(d<0?{n:-n,d:-d}:{n,d}),...simplify(n,d)};\n",
+     after: "      let [n,d]=s.split('/').map(Number);if(!d||!Number.isSafeInteger(n)||!Number.isSafeInteger(d))return null;return {type:'rat',raw:(d<0?{n:-n,d:-d}:{n,d}),...simplify(n,d)};\n"},
+    {before: "      const v=p.type==='rat'?p.n/p.d:p.v;return Math.abs(v-answer)<1e-8;\n",
+     after: "      return p.type==='rat'?p.d===1&&p.n===answer:p.v===answer;\n"},
+  ]) {
+    assert.equal(definition.split(after).length, 2, 'one exact denominator parser correction');
+    definition = definition.replace(after, () => before);
+  }
+  return source.slice(0, start) + definition + source.slice(end);
+}
+
 function restoreDiagnosticBank(source) {
   const marker = 'definitions["percentages/percent-of-number-and-whole"]';
   const current = marker + '=function(seed){';
@@ -194,7 +217,7 @@ function restoreHistoricalBytes(file, source) {
     : file === 'trainers/oge-basics/percentages/percent-change.html'
       ? ['percentDecrease'] : [];
   let restored = String(source);
-  if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreDiagnosticBank(restored);
+  if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreDiagnosticBank(restoreDenominatorParser(restored));
   if (file === 'trainers/oge-basics/learning-contracts.js') restored = inverseFragments(restored, [
     {before: ' const varied=contentId===ESTIMATE', after: " const percentPart=contentId==='percentages/percent-of-number-and-whole';\n const varied=percentPart||contentId===ESTIMATE"},
     {before: '  source=bank[contentId](seed);', after: '  const generate=percentPart&&generatorVersion===1?bank[contentId].v1:bank[contentId];\n  source=generate(seed);'}

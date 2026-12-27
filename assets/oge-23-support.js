@@ -135,8 +135,10 @@
     const f=originalRhomb.call(rhomb,p),[,B,C]=f.ops.find(o=>o.t==='poly').P;
     const O=f.ops.find(o=>o.t==='dot').p;
     const atB=f.ops.findIndex(o=>o.t==='ang'&&o.v===B);
-    if(atB>=0)f.ops.splice(atB,1);
-    f.rt(O,B,C,{col:CO.red});
+    if(atB>=0){
+      f.ops.splice(atB,1);
+      f.rt(O,B,C,{col:CO.red});
+    }
     return f;
   };
   rhomb.text=p=>`В ромбе <b>ABCD</b> диагональ AC равна <b>${p.D}</b>. Точка O пересечения диагоналей удалена от стороны AB на <b>${p.d}</b>. Найди <b>острый угол</b> ромба. Введи одно число в градусах.`;

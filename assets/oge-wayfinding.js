@@ -89,11 +89,12 @@
 // Lesson data derived from #bank in books/oge-practice and the five full-length maths modules.
 (() => {
   'use strict';
-  const landing = performance.getEntriesByType?.('navigation')?.[0]?.name;
+  if (!/^https?:$/.test(location.protocol) || window.self !== window.top) return;
+  const landing = window.performance?.getEntriesByType?.('navigation')?.[0]?.name;
   const params = new URLSearchParams(location.search);
   const before = landing ? new URL(landing).searchParams : params;
-  if (self !== top || window.MathExamBookEdition || window.OgeCourseSharedMode ||
-      window.MathExamLearning?.managed || !/^https?:$/.test(location.protocol) ||
+  if (window.MathExamBookEdition || window.OgeCourseSharedMode ||
+      window.MathExamLearning?.managed ||
       [params,before].some(p=>['exam','board','teacher','learning','embed','embedded','room','groupLesson','print','offline','preview','g7-board','skillReturn','skillReturnMode'].some(k=>p.has(k)) ||
        p.getAll('mode').some(x=>['exam','teacher'].includes(x)))) return;
   const lessons = {
