@@ -354,10 +354,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "4139fd2746e112a3b47222aa3c101905f35b12c8bf0283dc4f730f33a8f4ef46",
-      "afterSha256": "6659880dcd36fabeec73e440a5ae818b04bad1e97cfd2ac4f26a5a82aaa55b9a",
+      "beforeSha256": "766b03d4fd80d6211b0dd1cf05bab732921ae8d279b386cb7ab58c8fb46362d4",
+      "afterSha256": "d4bfb27bf1bc408e19a5dd89bff2ec76ae44ed61856a5cf747a0afec19cc5ec1",
       "placement": "before-head-close",
-      "sourceSha": "46b58c5af1aa13f79b7ff4b30bc162959025052f"
+      "sourceSha": "daa40689bed7beea40df7a2881298b36416b4c20"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -420,41 +420,46 @@
       "sourceSha": "46b58c5af1aa13f79b7ff4b30bc162959025052f"
     },
     "ege-profil/trainers/parameters-18/fractional.html": {
-      "beforeSha256": "624c7c73b128186825554a34ccc487ccb85409476a1100be3f53c230740bacb5",
-      "afterSha256": "bd1b3e7a9221381e8e2b628f96992c1a02465231299caa276c5effdb7b25189b",
-      "placement": "before-head-close"
+      "beforeSha256": "4bba5148c55c9219ff5f44c5a434e9f41dcd4ef4f51f8776fe89c976dbcf512e",
+      "afterSha256": "50b5c6148b2cdad5bbe7dce66453e19f074db532f72e6f99410c249fbfbbe7d6",
+      "placement": "before-head-close",
+      "sourceSha": "daa40689bed7beea40df7a2881298b36416b4c20"
     },
     "ege-profil/trainers/parameters-18/graphic.html": {
-      "beforeSha256": "84b7f062aa9ab2aa63fe39775cc5d1f6e2b276d4ecd911e90e708c0d9d49f506",
-      "afterSha256": "f1405866042a2efa33ad4bf5d5baf39461035c9592d10906c257880d5253b9f9",
+      "beforeSha256": "637f016696ce81d31c3810b2b3b7546a99af1e2cad5e6facafa3bee4405c5078",
+      "afterSha256": "69730862a60344df2d429875fbea155b765ee6faf961ea9a3383b7037bcedb5a",
       "placement": "before-head-close",
-      "sourceSha": "f09888de46b04f12da99bb13431703638edd2f17"
+      "sourceSha": "daa40689bed7beea40df7a2881298b36416b4c20"
     },
     "ege-profil/trainers/parameters-18/index.html": {
-      "beforeSha256": "5851b8518a609c0db9477ccd5028e17c3c3eacac19f9b44c97378a15f7c0ab99",
-      "afterSha256": "f039254e757ebf69b9bf4740352297cc2bbd4c2f360f0818303b1c7446680fab",
+      "beforeSha256": "5df87cb1e0ebc21552ef3578377319ab0f821dba022f8373374a445ab2e70409",
+      "afterSha256": "6839205705546e8ecd774670f3bd17259bc8d167f0ce1668d66d40abaaf9a01c",
       "placement": "before-head-close",
-      "sourceSha": "f09888de46b04f12da99bb13431703638edd2f17"
+      "sourceSha": "daa40689bed7beea40df7a2881298b36416b4c20"
     },
     "ege-profil/trainers/parameters-18/intro.html": {
-      "beforeSha256": "c2d405f918bd255ff4b49e4f442f4e1c5d9dc789156582911cf6866a0f69896e",
-      "afterSha256": "64c1e7c976d9825160c7756d6ccccb72b249160f03b47ab8592f11cf5d9ed4a1",
-      "placement": "before-head-close"
+      "beforeSha256": "9b35111744c9d63f41e37cde7c36650dc5f96eed0bc7977b4a71e091c339919b",
+      "afterSha256": "5de3bd4c1da0ee902b608889d9a8936d84c2a8f8c5217ce7e431d073f8e47d8c",
+      "placement": "before-head-close",
+      "sourceSha": "daa40689bed7beea40df7a2881298b36416b4c20"
     },
     "ege-profil/trainers/parameters-18/irrational.html": {
-      "beforeSha256": "872dcaacbb7409e8bed0e837b9ed300ffe0d4744eb17169662457b25c765c841",
-      "afterSha256": "a9d7a9439b8fe001c012adebd9651aa94a1d4e99101aa666a5ef8698d4e98ca8",
-      "placement": "before-head-close"
+      "beforeSha256": "99f04c8270f2b75ef26fbb6d5aaa50f3b26d5ed445e485e434fb193ede400dd1",
+      "afterSha256": "7e04742d9cfe093f392c57f7959452945fbdd10810ac71b37b5fe4946e9bd190",
+      "placement": "before-head-close",
+      "sourceSha": "daa40689bed7beea40df7a2881298b36416b4c20"
     },
     "ege-profil/trainers/parameters-18/linear.html": {
-      "beforeSha256": "16e18e1be318ed10bb2063b1e3af4b0f1e4b2b144470d5a5e90ec8ab922a1641",
-      "afterSha256": "3771e73ae0a19da265982f14f6374c90ded708eeee289401e43302cbe74eb89f",
-      "placement": "before-head-close"
+      "beforeSha256": "edd8752c65bcd92f11b577bd253e31053e1e837851afc2222881454fbc93c43e",
+      "afterSha256": "4cef75cb8f47370e98709c30ce36990389b973763e9d9d07de3328e674776884",
+      "placement": "before-head-close",
+      "sourceSha": "daa40689bed7beea40df7a2881298b36416b4c20"
     },
     "ege-profil/trainers/parameters-18/quadratic.html": {
-      "beforeSha256": "206fe3efde70460588270ab0c95dfd5a47acb0d761ef205d3ab20676386ee5fb",
-      "afterSha256": "a6dd75a5bf0af333497eb0a81e786555fb23a59e355684472f3bc010377004c0",
-      "placement": "before-head-close"
+      "beforeSha256": "e720713b36c055be341c8cd80b9c895839c773009efd84149cc7595aafa4c8a9",
+      "afterSha256": "8a75011ad8f86fdadfc392f6dd5118a35e1fb5c0997ad0e4533543620fecde56",
+      "placement": "before-head-close",
+      "sourceSha": "daa40689bed7beea40df7a2881298b36416b4c20"
     },
     "ege-profil/trainers/parameters-t18.html": {
       "beforeSha256": "5b25ac69cc623180c2b0277021c0aa2a6f83706cce339f4204d36b6ed0737069",
@@ -9801,6 +9806,129 @@
         "placement": "before-head-close"
       },
       "reason": "Guide learners from the first number experiment to independent written practice for profile task 19.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or navigator placement."
+    },
+    {
+      "previousSourceSha": "46b58c5af1aa13f79b7ff4b30bc162959025052f",
+      "sourceBaseSha": "daa40689bed7beea40df7a2881298b36416b4c20",
+      "task": "docs/tasks/PROFILE18_INDEPENDENT_20261227.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "4139fd2746e112a3b47222aa3c101905f35b12c8bf0283dc4f730f33a8f4ef46",
+        "afterSha256": "6659880dcd36fabeec73e440a5ae818b04bad1e97cfd2ac4f26a5a82aaa55b9a",
+        "placement": "before-head-close",
+        "sourceSha": "46b58c5af1aa13f79b7ff4b30bc162959025052f"
+      },
+      "reason": "Connect the profile 18 parameter course to the school route and independent practice.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or navigator placement."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "daa40689bed7beea40df7a2881298b36416b4c20",
+      "task": "docs/tasks/PROFILE18_INDEPENDENT_20261227.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-18/fractional.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "624c7c73b128186825554a34ccc487ccb85409476a1100be3f53c230740bacb5",
+        "afterSha256": "bd1b3e7a9221381e8e2b628f96992c1a02465231299caa276c5effdb7b25189b",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect the profile 18 parameter course to the school route and independent practice.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or navigator placement."
+    },
+    {
+      "previousSourceSha": "f09888de46b04f12da99bb13431703638edd2f17",
+      "sourceBaseSha": "daa40689bed7beea40df7a2881298b36416b4c20",
+      "task": "docs/tasks/PROFILE18_INDEPENDENT_20261227.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-18/graphic.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "84b7f062aa9ab2aa63fe39775cc5d1f6e2b276d4ecd911e90e708c0d9d49f506",
+        "afterSha256": "f1405866042a2efa33ad4bf5d5baf39461035c9592d10906c257880d5253b9f9",
+        "placement": "before-head-close",
+        "sourceSha": "f09888de46b04f12da99bb13431703638edd2f17"
+      },
+      "reason": "Connect the profile 18 parameter course to the school route and independent practice.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or navigator placement."
+    },
+    {
+      "previousSourceSha": "f09888de46b04f12da99bb13431703638edd2f17",
+      "sourceBaseSha": "daa40689bed7beea40df7a2881298b36416b4c20",
+      "task": "docs/tasks/PROFILE18_INDEPENDENT_20261227.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-18/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "5851b8518a609c0db9477ccd5028e17c3c3eacac19f9b44c97378a15f7c0ab99",
+        "afterSha256": "f039254e757ebf69b9bf4740352297cc2bbd4c2f360f0818303b1c7446680fab",
+        "placement": "before-head-close",
+        "sourceSha": "f09888de46b04f12da99bb13431703638edd2f17"
+      },
+      "reason": "Connect the profile 18 parameter course to the school route and independent practice.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or navigator placement."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "daa40689bed7beea40df7a2881298b36416b4c20",
+      "task": "docs/tasks/PROFILE18_INDEPENDENT_20261227.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-18/intro.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c2d405f918bd255ff4b49e4f442f4e1c5d9dc789156582911cf6866a0f69896e",
+        "afterSha256": "64c1e7c976d9825160c7756d6ccccb72b249160f03b47ab8592f11cf5d9ed4a1",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect the profile 18 parameter course to the school route and independent practice.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or navigator placement."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "daa40689bed7beea40df7a2881298b36416b4c20",
+      "task": "docs/tasks/PROFILE18_INDEPENDENT_20261227.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-18/irrational.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "872dcaacbb7409e8bed0e837b9ed300ffe0d4744eb17169662457b25c765c841",
+        "afterSha256": "a9d7a9439b8fe001c012adebd9651aa94a1d4e99101aa666a5ef8698d4e98ca8",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect the profile 18 parameter course to the school route and independent practice.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or navigator placement."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "daa40689bed7beea40df7a2881298b36416b4c20",
+      "task": "docs/tasks/PROFILE18_INDEPENDENT_20261227.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-18/linear.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "16e18e1be318ed10bb2063b1e3af4b0f1e4b2b144470d5a5e90ec8ab922a1641",
+        "afterSha256": "3771e73ae0a19da265982f14f6374c90ded708eeee289401e43302cbe74eb89f",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect the profile 18 parameter course to the school route and independent practice.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or navigator placement."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "daa40689bed7beea40df7a2881298b36416b4c20",
+      "task": "docs/tasks/PROFILE18_INDEPENDENT_20261227.md",
+      "changedPaths": [
+        "ege-profil/trainers/parameters-18/quadratic.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "206fe3efde70460588270ab0c95dfd5a47acb0d761ef205d3ab20676386ee5fb",
+        "afterSha256": "a6dd75a5bf0af333497eb0a81e786555fb23a59e355684472f3bc010377004c0",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect the profile 18 parameter course to the school route and independent practice.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or navigator placement."
     }
   ],

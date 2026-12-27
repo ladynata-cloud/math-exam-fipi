@@ -9,7 +9,7 @@ header .bar{gap:12px 24px}
 a{color:var(--jade);font-weight:650;text-underline-offset:.2em}
 .bar a,.button,.tile{text-decoration:none}
 .bar a:hover,.tile:hover b{text-decoration:underline}
-.brand{font-size:1.2rem;display:flex;gap:8px;align-items:center;margin-right:auto;letter-spacing:-.4px}
+.brand{min-height:44px;font-size:1.2rem;display:flex;gap:8px;align-items:center;margin-right:auto;letter-spacing:-.4px}
 nav.bar{gap:4px;padding-block:12px}
 nav a{padding:.52rem .7rem;border-radius:20px}
 nav [aria-current]{background:var(--mint)}

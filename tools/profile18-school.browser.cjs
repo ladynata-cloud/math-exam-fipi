@@ -33,6 +33,10 @@ const server=http.createServer((req,res)=>{
    };
    const submit=async s=>{await page.fill('#answer',s);await page.click('#submit')};
    await page.goto(base);await fit('home');
+   const home=page.locator('a[data-mathexam-home-link][href="/"][target="_self"]');
+   const homeBox=await home.boundingBox();
+   assert(homeBox&&homeBox.x>=0&&homeBox.x+homeBox.width<=width+1&&homeBox.height>=44,'home link '+width);
+   await home.click({trial:true});
    await page.click('.hero a.main');await page.locator('.pick').first().waitFor();await fit('first');
    await page.getByText('Отброшу второй',{exact:false}).click();await page.locator('#reply:visible').waitFor();
    await page.getByText('Приравняю каждый',{exact:false}).click();
