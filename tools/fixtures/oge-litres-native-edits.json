@@ -1272,7 +1272,7 @@
   },
   "trainers/oge-task23-geometry-calculations.html": {
     "beforeSha256": "86ecf98b7f79cb036fd3c9d8c4aced12b338e3f618131bcf69129c89b7439b2c",
-    "afterSha256": "d3a308d46699d9308290730ea423960c2372732bdf08569b40d2451326a24db3",
+    "afterSha256": "daa71d779496aad65ca658d609553c9fa030dbcdd0e09e2dc0a269c558b0579a",
     "changes": [
       {
         "offset": 20125,
@@ -1375,67 +1375,97 @@
         "after": "return fmt(S.calc(p))+'°';"
       },
       {
-        "offset": 136573,
+        "offset": 135804,
+        "before": "",
+        "after": "// A generated condition may return after the archive ends. Keep its help\n// status separate from the existing topic totals and from shared classrooms.\nconst shownPracticeKey='mathExam.oge23.shownConditions.v1';\nconst shownPractice=new Set();\nfunction readShownPractice(){\n  if(CP.RO||window.OgeCourseSharedMode)return;\n  try{\n    const entries=JSON.parse(localStorage.getItem(shownPracticeKey)||'[]');\n    if(Array.isArray(entries))for(const entry of entries.slice(-200)){\n      if(typeof entry==='string'&&entry.length<=1000)shownPractice.add(entry);\n    }\n    while(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);\n  }catch{}\n}\nfunction practiceCondition(task){\n  return task.sub+':'+SUBS[task.sub].text(task.p);\n}\nfunction rememberShownPractice(task){\n  if(CP.RO||window.OgeCourseSharedMode)return;\n  readShownPractice();\n  const key=practiceCondition(task);\n  shownPractice.delete(key);\n  shownPractice.add(key);\n  if(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);\n  try{localStorage.setItem(shownPracticeKey,JSON.stringify([...shownPractice]));}catch{}\n}\nfunction wasShownPractice(task){\n  if(CP.RO||window.OgeCourseSharedMode)return false;\n  readShownPractice();\n  return shownPractice.has(practiceCondition(task));\n}\n\n"
+      },
+      {
+        "offset": 137867,
         "before": "'decimal');inp.placeholder=",
         "after": "task.sub==='trapLeg'||!isDec2(S.calc(task.p))?'text':'decimal');inp.placeholder=task.sub==='trapLeg'?'например, 3√2':"
       },
       {
-        "offset": 139719,
-        "before": "'');\n      if(mode==='train'&&!shown",
-        "after": "missed?' (после исправления)':'');\n      if(mode==='train'&&!shown&&!gaveHint"
+        "offset": 139965,
+        "before": "",
+        "after": "    if(mode==='train')rememberShownPractice(task);\n"
       },
       {
-        "offset": 143118,
+        "offset": 140971,
+        "before": "fb.className='fb good';fb.innerHTML='✓ Верно!'+(gaveHint?' (с подсказкой)':'');\n      if(mode==='train'&&!shown){CP.solvedOne(task.sub); if(!missed)CP.mlog(task.sub,true);}\n      ev(gaveHint?'solved_hint':'solved',{sub:task.sub,mode});finishCard(gaveHint?'okhint':'ok');return;",
+        "after": "\n      const repeated=mode==='train'&&wasShownPractice(task)&&!gaveHint&&!shown;\n      const helped=shown||gaveHint||repeated;\n      fb.className='fb good';\n      fb.textContent='✓ Верно!'+(repeated?' (это условие уже разобрано)':helped?' (с подсказкой)':missed?' (после исправления)':'');\n      if(mode==='train'&&!helped){CP.solvedOne(task.sub);if(!missed)CP.mlog(task.sub,true);}\n      ev(helped?'solved_hint':'solved',{sub:task.sub,mode});finishCard(helped?'okhint':'ok');return;\n    "
+      },
+      {
+        "offset": 142603,
+        "before": "",
+        "after": "if(mode==='train')rememberShownPractice(task);"
+      },
+      {
+        "offset": 143124,
+        "before": "",
+        "after": "if(mode==='train')rememberShownPractice(task);"
+      },
+      {
+        "offset": 144747,
         "before": "",
         "after": ":shown||gaveHint"
       },
       {
-        "offset": 146674,
+        "offset": 148303,
         "before": "al=p.al,be=p.be,CD=p.CD,h=CD*Math.sin(be*Math.PI/180),AB=h/Math.sin(al*Math.PI/180);\n  const BC=Math.max(h*0.9,(AB*Math.cos(al*Math.PI/180)+CD*Math.cos(be*Math.PI/180))*0.55+h*0.3);\n  const B={x:0,y:h},C={x:BC,y:h},D={x:C.x-CD*Math.cos(be*Math.PI/180),y:0},A={x:B.x+AB*Math.cos(al*Math.PI/180),y:0}",
         "after": "{A,B,C,D}=trapLegPoints(p)"
       },
       {
-        "offset": 148388,
+        "offset": 150017,
         "before": "",
         "after": "  // CH — общий перпендикуляр к основаниям. Нижний знак относится к △CHD.\n  const atC=eln('path',{d:'M'+(SC.x-11)+' '+SC.y+' v11 h11',fill:'none',stroke:CO.red,'stroke-width':1.8,opacity:0});\n  svg.appendChild(atC);\n  const nameH=eln('text',{x:SC.x,y:baseY+19,'font-size':14,'font-weight':700,'text-anchor':'middle',fill:CO.ink,opacity:0});\n  nameH.textContent='H';svg.appendChild(nameH);\n"
       },
       {
-        "offset": 149703,
+        "offset": 151332,
         "before": "-sq)+' '+(baseY-sq)+' L'+(footX-",
         "after": "+sq)+' '+(baseY-sq)+' L'+(footX+"
       },
       {
-        "offset": 150144,
+        "offset": 151773,
         "before": "{ra.setAttribute('d',raPath());ra.setAttribute('opacity',1);}else ra.setAttribute('opacity',0",
         "after": "ra.setAttribute('d',raPath());\n    [ra,atC,nameH].forEach(mark=>mark.setAttribute('opacity',perp?1:0)"
       },
       {
-        "offset": 153214,
+        "offset": 154843,
         "before": "О прогрессе: подсказки ничего не отнимают</summary><div>Баллов и «звёздочек» здесь нет. Задача засчитывается как решённая, если ответ получен без показа решения; ошибка, исправленная самостоятельно, этому не мешает. Если показан шаг с готовым числом («🪜 Шаг за шагом», «Показать шаг») или всё решение («Сдаюсь — решение»), задача отмечается «решение показано» — к такому типу стоит вернуться",
         "after": "Как учитывается решение</summary><div>Если решаешь задачу целиком, можно исправить ошибку самостоятельно. Если открываешь подсказку к формуле, шаг с решением или весь ответ, попробуй затем решить новую задачу без помощи. В режиме «Веду по шагам» засчитываются задачи, в которых все шаги выполнены с первой попытки и без показа результата"
       },
       {
-        "offset": 160655,
-        "before": "",
-        "after": "&&!missed"
+        "offset": 162252,
+        "before": "clean=!anyReveal&&!finalReveal",
+        "after": "repeated=wasShownPractice(task)&&!anyReveal&&!finalRevealed;\n    const clean=!anyReveal&&!finalRevealed&&!missed&&!repeat"
       },
       {
-        "offset": 160706,
+        "offset": 162417,
         "before": "/* все числа шагов ввёл ученик, ничего не показано — задача решена (по шагам) */\n    if(clean){CP.solvedOne(task.sub); if(!missed)",
         "after": "if(clean){CP.solvedOne(task.sub);"
       },
       {
-        "offset": 161001,
+        "offset": 162712,
         "before": "собрано — метод закреплён",
-        "after": "разобрано с помощью. Попробуй другую задачу сам.':missed?'Ошибки исправлены. Проверь себя на другой задаче"
+        "after": "разобрано с помощью. Попробуй другую задачу сам.':repeated?'Это условие уже разобрано. Продолжи на новой задаче.':missed?'Ошибки исправлены. Проверь себя на другой задаче"
       },
       {
-        "offset": 161408,
+        "offset": 163226,
         "before": "'solved",
         "after": "clean?'solved':'solved_hint"
       },
       {
-        "offset": 164350,
+        "offset": 165262,
+        "before": "",
+        "after": "rememberShownPractice(task); "
+      },
+      {
+        "offset": 166000,
+        "before": "if(revealed)anyReveal=true;",
+        "after": "\n      if(revealed){anyReveal=true;rememberShownPractice(task);}"
+      },
+      {
+        "offset": 166234,
         "before": "",
         "after": "!isDec2(st.ans)?'text':"
       }

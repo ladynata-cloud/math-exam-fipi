@@ -271,6 +271,44 @@ module.exports = {
       window.OgeCourseProof.decorate();
     }, { DH, CH });
     assert.equal(await page.locator('.ocp-writing textarea').inputValue(), text, 'geometry calculation draft did not survive reload');
+
+    // A small generated bank can repeat a written condition after reload.
+    // Only select an existing result of the real generator.
+    const go = val => page.evaluate(value => {
+      const random = Math.random;
+      try {
+        Math.random = () => value;
+        const input = document.querySelector('.filter-bar select');
+        input.value = 'rhombAng';
+        input.onchange();
+      } finally {Math.random = random;}
+    }, val);
+    await page.evaluate(() => {
+      upd(rec => {
+        for (const item of ARCHIVE.filter(row => row.sub === 'rhombAng')) rec.seenArch[item.id] = 1;
+      });
+    });
+    await go(.12);
+    const original = await card.locator('.q-text').innerText();
+    assert.match(original, /равна 36/);
+    await card.locator('.minimal-hint-toggle').click();
+    await card.locator('.minimal-help-actions summary').click();
+    await card.locator('[data-board-action="give"]').click();
+    assert.match(await card.locator('.sol-ans').innerText(), /60/);
+    assert(await card.locator('.ans-inp').isDisabled());
+    await page.reload();
+    await go(.12);
+    assert.equal(await card.locator('.q-text').innerText(), original);
+    await card.locator('.ans-inp').fill('60');
+    await card.locator('[data-board-action="answer"]').click();
+    assert.match(await card.locator(':scope > .fb').innerText(), /это условие уже разобрано/);
+    const solved = () => page.evaluate(() => CP.readAll()[TID].solvedByType.rhombAng || 0);
+    assert.equal(await solved(), 0);
+    await go(.35);
+    assert.notEqual(await card.locator('.q-text').innerText(), original);
+    await card.locator('.ans-inp').fill('60');
+    await card.locator('[data-board-action="answer"]').click();
+    assert.equal(await solved(), 1);
   },
 
   async 'oge-task25-geometry'(page) {

@@ -3235,10 +3235,10 @@
       "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-task23-geometry-calculations.html": {
-      "beforeSha256": "d6427b429914dc059c5da34d0f4cc7f3c1ec08badbadbb2d946bd5436d9a5652",
-      "afterSha256": "d3a308d46699d9308290730ea423960c2372732bdf08569b40d2451326a24db3",
+      "beforeSha256": "6aba4f4aa93468986f1a487ae88a1473ccec6287bf7bd9368cf1b8e4c77fa767",
+      "afterSha256": "daa71d779496aad65ca658d609553c9fa030dbcdd0e09e2dc0a269c558b0579a",
       "placement": "before-head-close",
-      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      "sourceSha": "7cc149320074c211850bb38776545cf45e6c861e"
     },
     "trainers/oge-task24-proofs.html": {
       "beforeSha256": "21e3716c5911675de85ce3db21e4ca92826fcf9f92009e3cc2aa543d74c59403",
@@ -10801,6 +10801,22 @@
       },
       "reason": "Keep the effect of a revealed solution on the fixed inequality card after reopen.",
       "bindingScope": "Only this exact inequality page."
+    },
+    {
+      "previousSourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "sourceBaseSha": "7cc149320074c211850bb38776545cf45e6c861e",
+      "task": "docs/tasks/OGE_LITRES_REPEATED_CONDITION_DEC28.md",
+      "changedPaths": [
+        "trainers/oge-task23-geometry-calculations.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "d6427b429914dc059c5da34d0f4cc7f3c1ec08badbadbb2d946bd5436d9a5652",
+        "afterSha256": "d3a308d46699d9308290730ea423960c2372732bdf08569b40d2451326a24db3",
+        "placement": "before-head-close",
+        "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      },
+      "reason": "Retain the shown condition on the active task 23 training page.",
+      "bindingScope": "Only this exact public page."
     }
   ],
   "coverageUpdates": [
