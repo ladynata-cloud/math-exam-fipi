@@ -135,6 +135,26 @@ def restore(browser):
     print('Return to original question, F5, quota and deferred recall OK',flush=True)
     ctx.close()
 
+def book_page(browser):
+    ctx,p,errors=profile(browser,320)
+    p.goto(PRACTICE+'?edition=75&open=1&p=28')
+    assert p.evaluate("active==='08'")
+    p.locator('#book-note>button').click()
+    assert p.evaluate("active==='67'")
+    p.locator('#book-note summary').click()
+    for value,hint in [('14','делится ли'),('48','половина'),('24','после сокращения')]:
+        p.locator('#book-note').get_by_role('button',name=value,exact=True).click()
+        assert hint in p.locator('#book-note [role=status]').inner_text()
+        assert p.evaluate("record.grades.length===0&&school.checkData('67').grades.length===0")
+        fits(p)
+    p.locator('#book-note>button').click()
+    assert p.evaluate("active==='16'")
+    p.locator('#school-links .return').click()
+    assert p.evaluate("active==='67'")
+    assert not errors,errors
+    print('Page 28 → paper or fractions, three denominators, no credit for reading, return OK',flush=True)
+    ctx.close()
+
 def extras(browser):
     ctx,p,errors=profile(browser,360)
     p.goto(PRACTICE+'?school=plan')
@@ -147,7 +167,7 @@ def extras(browser):
             if(i<2)$('next').click();
           }
         }""",k)
-        assert p.locator('#continueLesson').evaluate("e=>e.firstElementChild.id==='school-check'")
+        assert p.locator('#continueLesson').evaluate("e=>e.firstElementChild.id==='course'&&e.children[1].id==='school-check'&&e.firstElementChild.classList.contains('primary')")
         with p.expect_popup() as popup:
             p.locator('#continueLesson #course').click()
         tab=popup.value
@@ -236,6 +256,7 @@ if __name__=='__main__':
     with sync_playwright() as pw:
         b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
         try:
+            book_page(b)
             extras(b)
             report(b)
             restore(b)

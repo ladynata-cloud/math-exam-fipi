@@ -356,6 +356,14 @@ header{padding:8px 0;gap:6px}
  #task #form .actions{gap:5px}
 }
 
+#book-note{margin:12px 0;padding:13px 15px;border:1px solid #bcd9d1;border-radius:12px;color:#173c36;background:#f1f9f6;font-size:17px;overflow-wrap:anywhere}
+#book-note summary{cursor:pointer;min-height:44px;font-weight:700;padding:9px 0}
+#book-note p:not(:empty),#book-note>button{margin-top:10px}
+#book-note p.good{color:#085142}
+#book-note p.try{color:#794007}
+#book-note>button{font-size:16px}
+#book-note .actions{display:grid;grid-template-columns:repeat(3,1fr)}
+
 </style>
 </head>
 <body>
@@ -446,6 +454,7 @@ header{padding:8px 0;gap:6px}
       <button id="again" hidden>Повторить эти 3 задачи</button>
     </div>
     <div id="school-links"></div>
+    <aside id="book-note" hidden></aside>
     <div id="reviewInfo"></div>
     <div id="transfer" hidden><h2>Проверь идею</h2><p id="prompt"></p><div id="options" class="actions"></div><p id="reason" role="status"></p></div>
     <div id="bookMini" hidden></div>
@@ -3921,7 +3930,45 @@ const school=(()=>{
     nativeReport().then(complete).catch(()=>complete(null));
     setTimeout(()=>complete(null),3500);
   }
+  // Two printed sections share page 28. The printed address still opens paper.
+  function bookNote(k){
+    const part=$('book-note');
+    const token=k+'-'+edition;
+    if(part.dataset.topic===token)return;
+    part.dataset.topic=token;part.hidden=true;part.replaceChildren();
+    if(k==='08'&&edition==='75'){
+      part.append(node('strong','С. 28 · здесь начинаются и дроби'),
+        node('p','Ссылка вверху страницы относится к листам бумаги. Ниже начинается задание №6.'),
+        button('Перейти к дробям · №6',()=>learn('67')));
+    }else if(k==='04'&&edition==='75'){
+      part.append(node('strong','С. 24–25 · сравни планы'),
+        node('p','В книге сторона клетки равна 0,4 м. На новом плане масштаб может измениться. Прежде чем считать площадь, найди длину стороны одной клетки на своём чертеже.'));
+    }else if(k==='16'||k==='67'){
+      const more=node('details'),group=node('div','','actions'),response=node('p');
+      const label=edition==='75'?'С. 28 · проверим «вредный совет»':'Как выбрать общий знаменатель?';
+      more.append(node('summary',label));
+      const question=node('p');format(question,'Для суммы 1/6 + 1/8 выбери наименьший общий знаменатель.');
+      response.setAttribute('role','status');
+      more.append(question,group,response);
+      const explain=(value)=>{
+        response.replaceChildren();
+        if(value===14)response.textContent='14 получилось сложением знаменателей. Можно ли целое число четырнадцатых собрать ровно в одну шестую? Проверь, делится ли 14 на 6.';
+        if(value===48)response.textContent='48 подходит и для шестых, и для восьмых. Но это произведение знаменателей. Проверь, будет ли его половина делиться и на 6, и на 8.';
+        if(value===24){
+          response.textContent='Верно. Среди кратных восьми 8, 16 и 24 первое число, которое делится на 6, — это 24. ';
+          const solution=node('p');format(solution,'1/6 + 1/8 = 4/24 + 3/24 = 7/24. Со знаменателем 48 получилось бы 14/48. Это тот же ответ после сокращения.');
+          response.append(solution);
+        }
+        response.className=value===24?'good':'try';
+      };
+      for(const n of [14,48,24])group.append(button(String(n),()=>explain(n)));
+      part.append(more);
+      if(k==='67')part.append(button('Повторить общий знаменатель',()=>learn('16',returnTo||'67')));
+    }else return;
+    part.hidden=false;
+  }
   function render(k,r,last){
+    bookNote(k);
     const links=$('school-links');links.replaceChildren();current=k;
     const prereq=priorSkill[k];
     if(returnTo===k)returnTo=null;
@@ -3936,9 +3983,15 @@ const school=(()=>{
     $('school-check')?.remove();
     if(last){
       const full=$('course');
-      $('continueLesson').insertBefore(next,full);
-      full.classList.remove('primary');
-      if(focusedPractice[k])full.textContent='Дополнительно · '+full.textContent;
+      if(focusedPractice[k]){
+        // A topic overview promises a specific full exercise, followed by the
+        // independent check. Both links stay immediately beside the result.
+        $('continueLesson').insertBefore(next,$('follow'));
+        full.textContent='Практика · '+full.textContent;
+      }else{
+        $('continueLesson').insertBefore(next,full);
+        full.classList.remove('primary');
+      }
     }
     else links.append(next);
     for(const id of ['course','deep'])$(id).onclick=()=>{
