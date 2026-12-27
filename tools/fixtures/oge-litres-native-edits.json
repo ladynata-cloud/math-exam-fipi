@@ -1518,6 +1518,27 @@
       }
     ]
   },
+  "trainers/oge13-inequalities-series.html": {
+    "beforeSha256": "b3e7d997e9e5b4827440ef468d325f6fca5f28131bcef2602e7d950d9e06d0fa",
+    "afterSha256": "735b2883251d38598f535edcdddde770c2f9bf910d75369d31a649fa329bc403",
+    "changes": [
+      {
+        "offset": 15975,
+        "before": "",
+        "after": "const assistedKey='mathExam.oge13.assisted.v1';\nconst assistedTasks=new Set();\nfunction readAssistedTasks(){\n if(window.OgeCourseSharedMode)return;\n try{\n  const values=JSON.parse(localStorage.getItem(assistedKey)||'[]');\n  if(Array.isArray(values))for(const value of values){\n   if(typeof value!=='string')continue;\n   const match=/^(linear|quad|graph|special|systems):(\\d+)$/.exec(value);\n   if(match&&Number(match[2])<DATA[match[1]].length)assistedTasks.add(value);\n  }\n }catch{}\n}\nfunction markAssisted(){\n if(window.OgeCourseSharedMode)return;\n readAssistedTasks();\n assistedTasks.add(mod+':'+idx[mod]);\n try{localStorage.setItem(assistedKey,JSON.stringify([...assistedTasks]));}catch{}\n}\n"
+      },
+      {
+        "offset": 28612,
+        "before": "checked=ok;if(!ok||!revealedSteps)rec(ok);setMsg(ok?(revealedSteps",
+        "after": "readAssistedTasks();\n const assisted=revealedSteps>0||assistedTasks.has(mod+':'+idx[mod]);\n checked=ok;if(!ok||!assisted)rec(ok);setMsg(ok?(assisted"
+      },
+      {
+        "offset": 35607,
+        "before": "revealedSteps=Math.min(workedSteps(mod,current(),idx[mod]).length,revealedSteps+1);renderWorkedSteps();}\nfunction showSolution(){",
+        "after": "markAssisted();revealedSteps=Math.min(workedSteps(mod,current(),idx[mod]).length,revealedSteps+1);renderWorkedSteps();}\nfunction showSolution(){markAssisted();"
+      }
+    ]
+  },
   "trainers/rounding-stepwise.html": {
     "beforeSha256": "e99cdb6569b36a292068795d251396c738d35f262bfda74816557cf5ddd54743",
     "afterSha256": "adf80fca332630fa2f835a98512e38063ddce02a2ab332aed3da49ad7b7caff7",

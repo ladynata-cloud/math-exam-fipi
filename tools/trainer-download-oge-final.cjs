@@ -109,6 +109,26 @@ module.exports = {
     await page.locator('#next').click();
     assert(await page.locator('#check').isEnabled());
     assert.equal(await page.locator('#chips [aria-pressed="true"]').count(), 0);
+
+    await page.locator('#settings > summary').click();
+    await page.locator('#taskPicker').selectOption('linear:0');
+    const correctBefore = await page.locator('#correct').textContent();
+    await page.locator('#hintToggle').click();
+    await page.locator('#solutionDetails summary').click();
+    await page.getByRole('button',{name:'Показать решение',exact:true}).click();
+    assert.match(await page.locator('#solutionText').innerText(), /0,4/);
+    await page.reload();
+    await page.locator('#settings > summary').click();
+    await page.locator('#taskPicker').selectOption('linear:0');
+    assert.match(await page.locator('#taskText').innerText(), /3 − 2x/);
+    await page.locator('#choices button').filter({hasText:'(−∞; 0,4]'}).click();
+    await page.locator('#check').click();
+    assert.match(await page.locator('#msg').innerText(), /объяснением/);
+    assert.equal(await page.locator('#correct').textContent(),correctBefore);
+    await page.locator('#taskPicker').selectOption('linear:1');
+    await page.locator('#choices button').filter({hasText:'(−∞; −2]'}).click();
+    await page.locator('#check').click();
+    assert.equal(await page.locator('#correct').textContent(),String(Number(correctBefore)+1));
   },
 
   async 'oge-task20-equations'(page, loadImage) {
