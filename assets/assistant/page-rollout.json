@@ -3217,22 +3217,22 @@
       "sourceSha": "3066b1052e8bd742f984a20119d358f62c08a584"
     },
     "trainers/oge-task20-equations.html": {
-      "beforeSha256": "98573f7b5dfedcde632f7330ce4a1f96e25daaa4a14403eacdc16c5bc06d299c",
-      "afterSha256": "8dc74b1dc15c23beb411969c6bf4846118f7aaba2c6b08550e36c3643dc98eb5",
+      "beforeSha256": "821e8427f155532f2d6cd6e0fc91b82915be99e857998d602efe4d4c3d2b99c4",
+      "afterSha256": "f653797d44b146b4aabeaf4a9781495ff944fb4126fb2e7f4456fd7c66ce9c7c",
       "placement": "before-head-close",
-      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      "sourceSha": "88f59fd6d2d52ba4b88fb13064f5c8cd98ce57d2"
     },
     "trainers/oge-task21-word-problems.html": {
-      "beforeSha256": "9227b501799ece4b4d94031ac3128c3e5d4822b1d28b7b28e2e37b01f5a6a11c",
-      "afterSha256": "3e6634eae237d454c5b10f5e780a58b072641565576da4bfe1776318bc5c5d01",
+      "beforeSha256": "5096cd69fa2e9983444b2884b7c3010373eaa34e1ecd5c6a165d2cdf0c42321a",
+      "afterSha256": "1c92658c305c8e1c7bf1afdee6b4ccc2b84c1fd8c06eb0050902762371e679d7",
       "placement": "before-head-close",
-      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      "sourceSha": "88f59fd6d2d52ba4b88fb13064f5c8cd98ce57d2"
     },
     "trainers/oge-task22-functions-graphs.html": {
-      "beforeSha256": "b6112c0d7f04ed373ee4de971eaaee6668920eb065bf4610919791494547df51",
-      "afterSha256": "b9444582a29afb9bdf9372d0c2de95184789f231f2dbf5c71b8d849ab56907d0",
+      "beforeSha256": "d4dc23ffeefd6ca3f704dbc444e741172bb1f5ea50f6c6bd3416a9686723fe9f",
+      "afterSha256": "def855cefb1d6f326c051b800224c64b847dd5ee46f1c9a52a9ed5961e19d978",
       "placement": "before-head-close",
-      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      "sourceSha": "88f59fd6d2d52ba4b88fb13064f5c8cd98ce57d2"
     },
     "trainers/oge-task23-geometry-calculations.html": {
       "beforeSha256": "6aba4f4aa93468986f1a487ae88a1473ccec6287bf7bd9368cf1b8e4c77fa767",
@@ -10816,6 +10816,54 @@
         "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
       },
       "reason": "Retain the shown condition on the active task 23 training page.",
+      "bindingScope": "Only this exact public page."
+    },
+    {
+      "previousSourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "sourceBaseSha": "88f59fd6d2d52ba4b88fb13064f5c8cd98ce57d2",
+      "task": "docs/tasks/OGE_LITRES_REPEATED_CONDITION_DEC28.md",
+      "changedPaths": [
+        "trainers/oge-task20-equations.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "98573f7b5dfedcde632f7330ce4a1f96e25daaa4a14403eacdc16c5bc06d299c",
+        "afterSha256": "8dc74b1dc15c23beb411969c6bf4846118f7aaba2c6b08550e36c3643dc98eb5",
+        "placement": "before-head-close",
+        "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      },
+      "reason": "Retain assistance on the same displayed practice condition.",
+      "bindingScope": "Only this exact public page."
+    },
+    {
+      "previousSourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "sourceBaseSha": "88f59fd6d2d52ba4b88fb13064f5c8cd98ce57d2",
+      "task": "docs/tasks/OGE_LITRES_REPEATED_CONDITION_DEC28.md",
+      "changedPaths": [
+        "trainers/oge-task21-word-problems.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "9227b501799ece4b4d94031ac3128c3e5d4822b1d28b7b28e2e37b01f5a6a11c",
+        "afterSha256": "3e6634eae237d454c5b10f5e780a58b072641565576da4bfe1776318bc5c5d01",
+        "placement": "before-head-close",
+        "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      },
+      "reason": "Retain assistance on the same displayed practice condition.",
+      "bindingScope": "Only this exact public page."
+    },
+    {
+      "previousSourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
+      "sourceBaseSha": "88f59fd6d2d52ba4b88fb13064f5c8cd98ce57d2",
+      "task": "docs/tasks/OGE_LITRES_REPEATED_CONDITION_DEC28.md",
+      "changedPaths": [
+        "trainers/oge-task22-functions-graphs.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "b6112c0d7f04ed373ee4de971eaaee6668920eb065bf4610919791494547df51",
+        "afterSha256": "b9444582a29afb9bdf9372d0c2de95184789f231f2dbf5c71b8d849ab56907d0",
+        "placement": "before-head-close",
+        "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      },
+      "reason": "Retain assistance on the same displayed practice condition.",
       "bindingScope": "Only this exact public page."
     }
   ],

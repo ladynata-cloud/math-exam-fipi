@@ -154,6 +154,26 @@ module.exports = {
     assert.equal(await draft.inputValue(), text);
     await card.getByRole('button', { name: 'Дальше →', exact: true }).click();
     assert.equal(await card.locator(':scope > div:not(.minimal-hint) .numin').inputValue(), '');
+
+    const replay = async () => {
+      await page.locator('#courseSettings > summary').click();
+      await nativeExample(page, [.15, .2, .6], () => page.locator('#picker .mcard').filter({ has: page.getByText('Уравнение с корнем', { exact: true }) }).click());
+      await page.locator('#courseSettings > summary').click();
+    };
+    await replay();
+    const condition = await card.locator('.prompt').innerText();
+    await card.getByRole('button', { name: 'Хочешь подсказку?', exact: true }).click();
+    await card.getByText('Готовое решение', { exact: true }).click();
+    await card.getByRole('button', { name: 'Показать ответ и решение', exact: true }).click();
+    const solved = () => page.locator('#body .stat.solved b').textContent();
+    const before = await solved();
+    await page.reload();
+    await replay();
+    assert.equal(await card.locator('.prompt').innerText(), condition);
+    await field.fill('-2');
+    await card.locator(':scope > .btns .primary').click();
+    assert.match(await card.locator(':scope > .fb').innerText(), /это условие уже разобрано/i);
+    assert.equal(await solved(), before);
   },
 
   async 'oge-task21-word-problems'(page) {
@@ -177,6 +197,22 @@ module.exports = {
     assert.equal(await draft.inputValue(), text);
     await card.getByRole('button', { name: 'Следующая задача →', exact: true }).click();
     assert.equal(await card.locator(':scope > div:not(.minimal-hint) .af > span:first-child input').first().inputValue(), '');
+
+    const replay = () => nativeExample(page, [.18, .5, .01, .3, .1], () => card.getByRole('button', { name: 'Другая задача →', exact: true }).click());
+    await replay();
+    const condition = await card.locator('.problem').innerText();
+    await card.getByRole('button', { name: 'Хочешь подсказку?', exact: true }).click();
+    await card.getByText('Готовое решение', { exact: true }).click();
+    await card.getByRole('button', { name: 'Показать полное решение', exact: true }).click();
+    const solved = () => page.evaluate(() => __T.PROG.t1 || 0);
+    const before = await solved();
+    await page.reload();
+    await replay();
+    assert.equal(await card.locator('.problem').innerText(), condition);
+    await answer.locator(':scope > span:first-child input').fill('72');
+    await answer.locator(':scope > .primary').click();
+    assert.match(await answer.locator('.fbk').innerText(), /это условие уже разобрано/i);
+    assert.equal(await solved(), before);
   },
 
   async 'oge-task22-functions-graphs'(page, loadImage) {
@@ -240,6 +276,22 @@ module.exports = {
     assert(await check.isDisabled());
     assert.match(await feedback.innerText(), /Верно/);
     assert.equal(await draft.inputValue(), text, 'automatic answer grading must retain written reasoning');
+
+    const condition = await card.locator('.statement').innerText();
+    const solved = () => page.evaluate(() => JSON.parse(localStorage.getItem('mathExam.oge22.practice.v1')).m3.solved);
+    const before = await solved();
+    await page.reload();
+    await page.locator('#courseSettings > summary').click();
+    await page.locator('.mod-btn[data-mod="m3"]').click();
+    await page.locator('#courseSettings > summary').click();
+    await nativeExample(page, [.9, .9, .8, .35], () => another.click());
+    assert.equal(await card.locator('.statement').innerText(), condition);
+    await card.getByRole('button', { name: '+ значение', exact: true }).click();
+    await values.nth(0).fill('2,5');
+    await values.nth(1).fill('3');
+    await check.click();
+    assert.match(await feedback.innerText(), /это условие уже разобрано/i);
+    assert.equal(await solved(), before);
     await another.click();
     assert(await check.isEnabled());
   },
