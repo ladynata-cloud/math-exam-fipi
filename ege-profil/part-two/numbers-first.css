@@ -1,0 +1,38 @@
+/* Compact step-by-step lessons in the existing №19 workshop. */
+.first19 .first-score{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin:20px 0}
+.first19 .first-score progress{height:13px;flex:1 1 190px;accent-color:var(--accent);max-width:100%}
+.first19 .first-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 6px;border-top:1px solid var(--line);line-height:1.35;text-decoration:none}
+.first19 .first-row :is(span,small){min-width:0}
+.first19 .first-row small{flex:0 1 110px;text-align:right;font-size:.81rem;font-weight:540}
+.first19 .first-row:is(:hover,[aria-current]){background:var(--soft);text-decoration:underline}
+.first19 .first-step{border-top:4px solid var(--accent)}
+.first19 .first-step h2{scroll-margin:32px}
+.first19 .first-step h2:focus{outline:none}
+.first19 .first-step .guide{margin:0 0 16px}
+.first19 .first-condition .condition-text b{color:var(--accent)}
+.first19 .first-condition textarea{min-height:110px}
+.first19 .first-picks{display:grid;grid-template-columns:1fr;gap:9px;margin:12px 0 16px}
+.first19 .first-picks .quiet{justify-content:flex-start;text-align:left;line-height:1.42;padding:11px 13px;color:var(--deep);font-weight:550;border-color:#94b4a9}
+.first19 .first-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:10px;margin-bottom:10px}
+.first19 .first-fields.short{grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr))}
+.first19 .first-fields label{font-size:.92rem;line-height:1.4;display:flex;justify-content:flex-end;flex-direction:column;min-width:0}
+.first19 .first-step [data-model]{margin:8px 0;border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+.first19 .first-step [data-attention]{font-size:.86rem}
+.first19 :where([data-solution],[data-tip-box],#first-msg){scroll-margin-block:22px}
+.first19 .first-step [data-repeat]{font-weight:550}
+.first19 .first-condition details{margin:10px 0 0}
+.first19 .path{gap:4px 12px}
+.first19 .path a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:740px){
+ .first19 .workbench{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .first19 .first-step.box{margin:0}
+ .first19 .first-step h2{font-size:1.15rem}
+ .first19 .first-condition .condition-text{font-size:1.02rem;line-height:1.44}
+ .first19 .first-picks .quiet{padding:10px 11px}
+ .first19 .path a{font-size:.88rem}
+ .first19 .first-score{align-items:flex-start;gap:5px;flex-direction:column}
+ .first19 .first-score progress{flex:none;width:100%}
+ .first19 .first-fields.short{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.first19 .first-related{display:inline-flex;align-items:center;min-height:44px}
+.first19 .workbench>.box{margin-top:0}

@@ -92,7 +92,7 @@ const cases={
     'Записей семь, поэтому делаем семь ходов. Останется 28 − 14 = 14.'],
    bad:2,why:'После каждого хода записей становится на одну меньше. Седьмой ход сделать уже нельзя.',
    fix:'Пока есть хотя бы два числа, можно сделать ход. До одной записи ровно шесть ходов. В любом порядке останется 28 − 6 · 2 = 16.',
-   tip:'Сложи числа от 1 до 7. Как изменится сумма при замене одной пары?'},
+   tip:'Сколько записей остаётся после каждого хода? Считай переходы от семи записей до одной.'},
  diophantine:{
    q:'Сколько положительных целых пар (u, v) удовлетворяют u² − v² = 35?',
    lines:['Положим d = u − v, e = u + v. Тогда d · e = 35 и 0 < d < e.',
@@ -104,6 +104,7 @@ const cases={
 };
 function proofExercise(panel,key,advance){
  const item=cases[key];
+ const tried=[];
  panel.innerHTML=`<h3>Найди первую ошибку</h3><p>${item.q}</p>
    <p class="caption">Нажми на первую строку, в которой нарушена логика решения.</p>
    <div class="n19-lines">${item.lines.map((s,i)=>`<button type="button"><b>${i+1}</b><span>${s}</span></button>`).join('')}</div>
@@ -112,6 +113,15 @@ function proofExercise(panel,key,advance){
  buttons.forEach((b,i)=>b.onclick=()=>{
    if(i!==item.bad){
      reply.className='n19-err';
+     tried[i]=(tried[i]||0)+1;
+     if(tried[i]===2){
+       reply.textContent=i<item.bad?'До этой строки включительно всё верно. Проверь переход от неё к следующей строке. '+item.tip:'Вывод уже опирается на неверный шаг. Прочти предыдущую строку отдельно. '+item.tip;
+       return;
+     }
+     if(tried[i]>2){
+       reply.textContent='Разберём вместе. '+item.why+' Найди строку, в которой это произошло впервые.';
+       return;
+     }
      reply.textContent=i<item.bad?'Эта строка верна. '+item.tip:'Ошибка возникла раньше. Проверь, на чём основан этот вывод.';
      return;
    }
@@ -140,14 +150,17 @@ function session(main,lesson){
    host.hidden=true;
    tail.hidden=false;
    proofExercise(tail,key,()=>{
+     if(key==='invariant'&&box.dataset.explored)root.Profile19Route?.boardDone?.();
      step(2);
-     tail.insertAdjacentHTML('beforeend',`<div class="n19-choices"><a class="button" href="#task/${first}/guided">Решить по шагам</a><a href="#task/${lesson.tasks[3].id}/independent">Попробовать без подсказок</a></div>`);
+     tail.insertAdjacentHTML('beforeend',`<div class="n19-choices"><a class="button" href="#task/${first}/guided">Решить по шагам</a>${key==='invariant'?'<a href="#work19/first">Мой первый балл →</a>':''}<a href="#task/${lesson.tasks[3].id}/independent">Попробовать без подсказок</a></div>`);
    });
    const h=tail.querySelector('h3');h.tabIndex=-1;h.focus({preventScroll:true});box.scrollIntoView({block:'start'});
  };
  const start=()=>{
    step(0);host.hidden=false;tail.hidden=true;host.replaceChildren();tail.replaceChildren();
+   delete box.dataset.explored;
    labs[key](host,()=>{
+     box.dataset.explored='yes';
      tail.hidden=false;
      tail.innerHTML='<button class="n19-primary" type="button">Дальше · найди ошибку</button>';
      tail.querySelector('button').onclick=openProof;
@@ -512,10 +525,10 @@ function session(main,lesson){
 labs.invariant = function (host, done) {
   const fresh = () => ({values:[1,2,3,4,5], sums:[15], selected:-1, line:'', first:''});
   const boards = [fresh(), fresh()];
-  let prediction, proved = false, finished = false;
+  let prediction, proved = false, finished = false, reasonErrors=0, misses=0;
   host.innerHTML = `
     <h3>Две доски. Два разных финала?</h3>
-    <p>На каждой доске числа от 1 до 5. Выбери два числа и замени их одним по правилу <b>a + b − 2</b>. Продолжай, пока не останется одно число.</p>
+    <p data-old-rule>На каждой доске числа от 1 до 5. Выбери два числа и замени их одним по правилу <b>a + b − 2</b>. Продолжай, пока не останется одно число.</p>
     <div data-predict><p><b>Можно ли получить разные ответы, меняя порядок ходов?</b></p>
       <div class="n19-choices"><button type="button">Да</button><button type="button">Нет</button><button type="button">Хочу проверить</button></div>
     </div>
@@ -534,9 +547,9 @@ labs.invariant = function (host, done) {
       <p role="status"></p>
     </div>
     <div data-transfer hidden>
-      <div class="n19-ok"><b>Почему всегда 7?</b> Убираем a + b и возвращаем a + b − 2. Сумма теряет 2, а записей становится на одну меньше. Пока записей хотя бы две, ход возможен. За четыре хода останется одно число, равное всей сумме.<p class="n19-math">15 − 4 · 2 = 7</p></div>
-      <details><summary>Что же здесь неизменно?</summary><p>Пусть S — сумма, m — число записей. Величина S − 2m не меняется, ведь S и 2m одновременно уменьшаются на 2. Это и есть инвариант.</p></details>
-      <h4>Теперь без доски</h4>
+      <details data-example><summary>Вспомнить опыт с досками</summary><div class="n19-ok"><b>Почему всегда 7?</b> Убираем a + b и возвращаем a + b − 2. Сумма теряет 2, а записей становится на одну меньше. Пока записей хотя бы две, ход возможен. За четыре хода останется одно число, равное всей сумме.<p class="n19-math">15 − 4 · 2 = 7</p></div>
+      <details><summary>Что же здесь неизменно?</summary><p>Пусть S — сумма, m — число записей. Величина S − 2m не меняется, ведь S и 2m одновременно уменьшаются на 2. Это и есть инвариант.</p></details></details>
+      <h4>Теперь без доски</h4><p class="caption">Если понадобится помощь, раскрой разбор опыта выше.</p>
       <p>Записаны числа от 1 до 6. Теперь пара превращается в <b>a + b − 3</b>. Разрешены любые целые результаты хода. Какое число останется?</p>
       <div class="n19-choices"><input type="text" inputmode="numeric" aria-label="Последнее число" size="5" maxlength="12"><button class="n19-primary" type="button">Проверить</button></div>
       <p role="status"></p>
@@ -597,23 +610,41 @@ labs.invariant = function (host, done) {
       if (i!==1) {
         const status = reason.querySelector('[role=status]');
         status.className='n19-err';
+        reasonErrors++;
+        if(reasonErrors>=2){
+          status.textContent=reasonErrors===2?'До хода в сумме было a + b, после него осталось a + b − 2. Зависит ли потеря от выбора пары?':'У каждой пары потеря ровно 2. Пять записей переходят в четыре, три, две и одну. Какой довод использует оба факта?';
+          return;
+        }
         status.textContent = i===0 ? 'Проверили два порядка, а как исключить иной исход при третьем? Сравни изменения сумм.' :
           'Пять записей определяют число ходов. Что происходит с суммой, когда заменяем любую пару?';
         return;
       }
       proved=true;
+      el('[data-game]').hidden=true;
+      el('[data-old-rule]').hidden=true;
       reason.hidden=true;
       transfer.hidden=false;
-      transfer.querySelector('input').focus({preventScroll:true});
+      transfer.querySelector('input').focus();
     };
   });
   const input = transfer.querySelector('input'), check = transfer.querySelector('button');
   check.onclick = () => {
     const value = input.value.trim(), status = transfer.querySelector('[role=status]');
-    const number = /^[-+]?\d+$/.test(value) ? Number(value) : NaN;
+    const canonical=root.Profile19Coach?.integer(value)??(/^[-+]?\d+$/.test(value)?value:null);
+    const number=canonical===null?NaN:Number(canonical);
+    input.setAttribute('aria-invalid',String(number!==6));
     status.className = number===6?'n19-ok':'n19-err';
     if (number!==6) {
-      status.textContent = !Number.isFinite(number)?'Введи одно целое число.':number===3 ?
+      if(!Number.isFinite(number)){
+        status.textContent=value?'Введи целое число или точную дробь с целым значением.':'Введи ответ. Пустое поле не считается ошибкой.';
+        return;
+      }
+      misses++;
+      if(misses>=2){
+        status.textContent=misses===2?'Записи исчезают по одной. Проследи путь 6 → 5 → 4 → 3 → 2 → 1. Сколько стрелок и сколько раз вычитаем 3?':'Сумма в начале равна 1 + 2 + 3 + 4 + 5 + 6 = 21. После пяти ходов останется 21 − 5 · 3. Вычисли это число.';
+        return;
+      }
+      status.textContent = number===3 ?
         'Из шести записей должна остаться одна. Сколько ходов нужно для этого?' : number===11 ?
         'При потере 2 за ход получилось бы 11. Проверь новое правило, теперь за ход теряем 3.' :
         'Сложи числа от 1 до 6. Вычитай по 3 за каждый ход, пока из шести записей не останется одна.';
@@ -764,7 +795,19 @@ function hint(task,i){
    `Ищи делители d, начиная с 1, пока d² меньше ${N}. Обратную пару не считай. В этом примере оба множителя каждой пары нечётные.`][i];
  }
 }
-function guidedError(task,i,value){
+function guidedError(task,i,value,misses=1){
+ if(misses>=2){
+   const {family,m,r,s,c,n,q,N,S}=task.meta;
+   const scaffold={
+    remainders:['Выпиши над первыми числами ряда их остатки. Над первым стоит '+r+', дальше уменьшай остаток на 1, после нуля ставь '+m+'. Сколько переходов до '+s+'?', 'Подставь своё k в выражение '+r+' + '+m+' · k. Ответ здесь — само число.', 'Соседние целые взаимно просты. Вычисли '+m+' · '+(m+1)+'.'],
+    digits:['В выражении 10a + b − 10b − a собери 9a и −9b. Уменьшение равно 9(a − b).','Запиши два равенства одно под другим. Их сумма даёт 2a = '+s+' + (a − b). Нужна цифра a.','Перечисли все целые a от max(1, '+s+' − 9) до min(9, '+s+'). Какое из этих чисел наименьшее?'],
+    extremum:['Сравни две ближайшие половины числа '+S+'. У равных слагаемых разность 0, у соседних 1.','Используй 2x = '+S+' − (y − x). Не забудь разделить на 2.','Подставь меньшее слагаемое x в x · ('+S+' − x).'],
+    counterexample:['У двух соседей первый шанс попасть в кратное '+q+' возникает, когда n + 1 = '+q+'.','Получится ('+q+' − 1) · '+q+' + '+q+'. Вынеси общий множитель.','Проверь, чему равно '+q+' · '+q+'. Какой простой делитель повторяется?'],
+    invariant:['Подставь пару 2 и 5. Вместо 7 в сумме будет 7 − '+c+'. Какова потеря?','Пройди от '+n+' до 1 с шагом −1. Считай переходы, начиная с нуля.','Перемножь '+n+' и '+(n+1)+'. В таком подсчёте каждое число встретилось дважды.'],
+    diophantine:['Проверь пару множителей 1 и '+N+'. Который можно взять за u − v, если v > 0?', 'Если u + v = '+N+' и u − v = 1, то 2v = '+N+' − 1.','Проверь по порядку все d от 1 до '+Math.floor(Math.sqrt(N))+'. Выпиши пары d и '+N+' / d с целым вторым множителем, большим d.']
+   }[family]?.[i];
+   if(scaffold)return (misses===2?'Ещё один шаг. ':'Сверь вычисление. '+hint(task,i)+' ')+scaffold;
+ }
  const {family,m,r,s}=task.meta;
  const x=Number(value.trim().replace(',','.'));
  if(family==='remainders'&&i===0&&Number.isSafeInteger(x)&&x>=0&&x<=10000){
