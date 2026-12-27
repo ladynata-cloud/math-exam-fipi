@@ -110,7 +110,7 @@
          ok:'При внешнем касании O₁O₂ = 4 + 9 = 13.'},
         {q:'Как расположены радиусы O₁A и O₂B относительно AB?', options:['Лежат на AB','Перпендикулярны AB'],answer:1,
          hint:'Вспомни свойство радиуса, проведённого в точку касания.',
-         wrong:'У каждого радиуса с касательной только одна общая точка. Какой угол отмечают в этой точке?',
+         wrong:'Проведи радиус к точке касания. Какой угол он образует с касательной по теореме?',
          ok:'Радиусы перпендикулярны AB, поэтому они параллельны друг другу.'},
         {q:'Как провести из O₁ отрезок до O₂B, чтобы получить прямоугольник?', options:['Параллельно AB','Через B','Перпендикулярно AB'],answer:0,
          hint:'Новая сторона прямоугольника должна лежать напротив AB.',
@@ -132,7 +132,11 @@
   const topic=topics[number];
   if (!topic) return;
   const actions={16:'Найти вписанный угол',24:'Доказать, что AB = CB',25:'Две окружности · найти AB'};
-  panel.innerHTML=`<summary><b></b><span>${actions[number]}</span></summary><div class="bk-grid"></div>`;
+  panel.innerHTML=`<summary><b></b><span>${actions[number]}</span><strong class="bk-cta">Решить по шагам</strong></summary><div class="bk-grid"></div>`;
+  const action=panel.querySelector('.bk-cta');
+  panel.addEventListener('toggle',()=>{
+    action.textContent=panel.open?'Свернуть задачу':'Решить по шагам';
+  });
   const body=panel.querySelector('.bk-grid');
   const find=selector=>panel.querySelector(selector);
   const steps=topic.steps;
@@ -157,7 +161,55 @@
     feedback.dataset.state=state;
     feedback.textContent=msg;
   };
+  // A complete worked example leads to a new problem without multiple choice.
+  // The pupil compares arguments. Never award a mark for opening the model.
+  let transfer;
+  if (number==='24' || number==='25') {
+    const prove=number==='24';
+    const question=prove
+      ? 'В треугольнике ABC стороны AB и AC равны. Точки D и E лежат соответственно на AB и AC, причём BD = CE. Докажи, что BE = CD.'
+      : 'В равнобедренную трапецию с основаниями 8 и 18 вписана окружность. Найди площадь трапеции. Объясни, где понадобилось условие об окружности.';
+    const hint=prove
+      ? 'В каких треугольниках BE и CD будут соответствующими сторонами? Запиши AD и AE через разности известных отрезков.'
+      : 'Из одной вершины проведены две касательные. Сравни их отрезки от вершины до точек касания. Как связаны суммы противоположных сторон?';
+    const model=prove ? [
+      'Если D и E совпали с A, то BE = BA = CA = CD. В остальных случаях рассмотрим △ABE и △ACD.',
+      'AB = AC и BD = CE по условию. Вычитаем равные отрезки. AD = AB − BD = AC − CE = AE.',
+      'Углы BAE и CAD совпадают, так как лучи AE и AC совпадают, как и лучи AD и AB. Это углы между равными сторонами.',
+      'Треугольники равны по двум сторонам и углу между ними. Значит, BE = CD как соответствующие стороны.'
+    ] : [
+      'Отрезки касательных, проведённых из каждой вершины, попарно равны. В каждой сумме противоположных сторон встречается по одному отрезку из каждой пары.',
+      'Поэтому сумма боковых сторон равна 8 + 18 = 26. Они равны, значит, каждая равна 13.',
+      'Две высоты с концов меньшего основания отсекают равные прямоугольные треугольники. Горизонтальный катет равен (18 − 8) / 2 = 5.',
+      'Высота равна √(13² − 5²) = 12. Площадь равна (18 + 8) · 12 / 2 = 156.'
+    ];
+    transfer=document.createElement('section');
+    transfer.className='bk-transfer';
+    transfer.tabIndex=-1;
+    transfer.hidden=true;
+    transfer.innerHTML=`<h3>Теперь самостоятельно</h3><p>${question}</p>
+      <label>Запиши ход решения<textarea rows="4" autocomplete="off" spellcheck="false"></textarea></label>
+      <p class="bk-note">Самопроверка без баллов. Черновик останется здесь до обновления страницы.</p>
+      <button type="button" aria-expanded="false">С чего начать?</button>
+      <p hidden>${hint}</p>
+      <button type="button" aria-expanded="false">Сравнить с образцом</button>
+      <div hidden><ol>${model.map(line=>'<li>'+line+'</li>').join('')}</ol>
+      <b>${prove?'В твоём доказательстве указаны обе пары сторон, угол между ними и причина равенства BE и CD?':'В твоём решении есть обоснование для каждой длины и формула площади?'}</b></div>`;
+    for(const button of transfer.querySelectorAll('button')){
+      const target=button.nextElementSibling, label=button.textContent;
+      button.onclick=()=>{
+        target.hidden=!target.hidden;
+        button.setAttribute('aria-expanded',String(!target.hidden));
+        button.textContent=target.hidden?label:target.tagName==='P'?'Скрыть подсказку':'Скрыть образец';
+      };
+    }
+    body.after(transfer);
+  }
   function render(focus) {
+    if(transfer){
+      transfer.hidden=true;
+      for(const b of transfer.querySelectorAll('button[aria-expanded="true"]'))b.click();
+    }
     const s=steps[i];
     find('.bk-art').innerHTML=topic.draw(i);
     find('.bk-count').textContent=`Шаг ${i+1} из ${steps.length}`;
@@ -196,9 +248,10 @@
     const done=i===steps.length-1;
     if(done){
       panel.classList.add('bk-done');
+      if(transfer) transfer.hidden=false;
       links.firstElementChild.textContent='Решить три задачи →';
     }
-    (done?links.firstElementChild:next).focus({preventScroll:true});
+    (done?(transfer||links.firstElementChild):next).focus({preventScroll:true});
   }
   form.onsubmit=e=>{
     e.preventDefault();

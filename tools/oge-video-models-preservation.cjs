@@ -1,4 +1,5 @@
 'use strict';
+const {restoreLitresEdits} = require('./oge-litres-preservation.cjs');
 // Invert only the nine reviewed, additive lesson includes. The historical
 // candidate/engine hashes remain the authority for every other byte.
 const assert = require('node:assert/strict');
@@ -54,7 +55,7 @@ function restoreVideoModels(file, source) {
   if (!row) return original;
   const marker = /OGE video-model investigations|oge-video-(?:models|graphs|geometry)|oge-task15-model\.js/;
   if (!marker.test(original)) return original;
-  const teaching = restoreTrainerDownload(file, restoreSchoolLesson(file, original));
+  const teaching = restoreTrainerDownload(file, restoreLitresEdits(file, restoreSchoolLesson(file, original)));
   const block = snippet(row[0]);
   const include = Number(row[0]) === 15 && !teaching.includes('oge-task15-model.js') ? block.replace(triangleModel, '') : block;
   assert.equal(teaching.split(include).length, 2, file + ': one exact reviewed video-model include block');

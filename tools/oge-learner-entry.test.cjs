@@ -2,6 +2,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{execFileSync}=require('node:child_process'),{JSDOM}=require('jsdom');
 const {createHash}=require('node:crypto');
 const {restoreBookSchool}=require('./oge-school-preservation.cjs');
+const {pages:schoolPages}=require('../scripts/oge-book-edition/online-school.json');
+const {restoreLitresEdits}=require('./oge-litres-preservation.cjs');
+const bookEdits=require('./fixtures/oge-litres-native-edits.json');
 const {restoreNumberInput}=require('./oge-number-input-preservation.cjs');
 const {restoreRootTeaching}=require('./oge8-root-domains-preservation.cjs');
 const {restoreRootAcceptance}=require('./oge8-root-acceptance-preservation.cjs');
@@ -139,18 +142,25 @@ for(const p of routes.pages){
   const scripts=doc=>[...doc.scripts].filter(s=>!s.src).map(s=>s.textContent.replace(/\r\n/g,'\n'));
   const taskSource=taskSources[p]?parse(execFileSync('git',['show',taskSources[p]+':'+p],{cwd:root,encoding:'utf8',maxBuffer:8e6}),p):null;
   const baseline=taskSource?taskSource.window.document:od;
-  // Check the full reviewed web payload first. Only its exact, reversible
-  // lesson edits can be removed for the older teaching-engine comparison.
-  // All controls and navigation below still use the live DOM.
-  let teaching=d;
-  if(['trainers/oge-basics/fraction-common-denominator.html','trainers/oge-task9-equations.html',
-      'trainers/oge-task15-triangles.html','trainers/oge-task23-geometry-calculations.html'].includes(p)){
-    const current=read(p),oldVersion=restoreBookSchool(p,current);
-    assert.notEqual(oldVersion,current,p+' exact online edits');
-    assert.equal(restoreBookSchool(p,current+' '),current+' ',p+' unknown bytes stay visible');
-    teaching=parse(oldVersion,p).window.document;
+  // Keep route/link checks on the live document. The historical teaching
+  // comparison runs on the exact pre-book bytes, including every other edit.
+  const live=read(p), rawBook=restoreBookSchool(p,live);
+  if(Object.hasOwn(schoolPages,p)){
+    assert.notEqual(live,rawBook,p+' exact online lesson edits');
+    assert.equal(restoreBookSchool(p,live+' '),live+' ',p+' preserve unknown bytes');
   }
-  const engines=scripts(teaching);
+  const restoredBook=restoreLitresEdits(p,rawBook);
+  let reviewed;
+  if(Object.hasOwn(bookEdits,p)){
+    assert.equal(createHash('sha256').update(rawBook).digest('hex'),bookEdits[p].afterSha256,p+' exact live Litres page');
+    assert.notEqual(restoredBook,rawBook,p+' book edits must be reversible');
+    assert.equal(createHash('sha256').update(restoredBook).digest('hex'),bookEdits[p].beforeSha256,p+' exact prior Litres page');
+    // This CI checkout is shallow. The source release fixture pins the full
+    // hash on each side, followed by the original, separately pinned gate.
+    reviewed=parse(restoredBook,p);
+  }
+  const teachingDoc=reviewed?reviewed.window.document:live===rawBook?d:parse(rawBook,p).window.document;
+  const engines=scripts(teachingDoc);
   if(Object.hasOwn(independentLessons,p)){
     // Pin all three graph engines and the proof engine before inverting the
     // exact reviewed edits. Historical controls and engines are still checked.
@@ -253,7 +263,7 @@ for(const p of routes.pages){
     assert.equal(scriptHash(actualScripts[0]),'ea0ff835f55c1ed183e1c3806d2caf1e73ff833fadeeeb86f1dc2984b5207066',p+' exact reviewed numeric-entry script');
     assert.deepEqual(actualScripts.slice(1),historicalScripts.slice(1),p+' free equation engines preserved');
   }else if(Object.hasOwn(foundationAuditScripts,p)){
-    const foundation=scripts(teaching);
+    const foundation=scripts(teachingDoc);
     if(p==='trainers/oge-basics/order-of-operations.html'){
       assert.equal(foundation.length,1,p+' one inline script');
       foundation[0]=restoreNumberInput(p,foundation[0],0);
@@ -308,7 +318,11 @@ for(const p of routes.pages){
     oldControls.splice(pagerEnd+1,0,button);
     assert(d.querySelector('#variant-results #check-all'),p+' check button in results');
   }
-  assert.deepEqual(controls(d,panel),oldControls,p+' teaching controls preserved');
+  if(reviewed){
+    const historicPanel=teachingDoc.querySelector('body > .download-panel[data-trainer-download]');
+    assert.deepEqual(controls(teachingDoc,historicPanel),oldControls,p+' prior teaching controls preserved');
+    reviewed.window.close();
+  } else assert.deepEqual(controls(d,panel),oldControls,p+' teaching controls preserved');
   if(taskSource)taskSource.window.close();
  }
  dom.window.close();old.window.close();

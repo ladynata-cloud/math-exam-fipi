@@ -31,28 +31,15 @@
   }
   function diagnosis(){
     const box=id('review-box'),results=id('result'),topics=id('topic-results'),area=id('diagnostic');
-    if(!box||!results||!area||!topics||id('back-results'))return;
-    const ids=['09','10','13','11','06','04','12','08','43','47'];
-    const hints=[
-      'Найди число клеток на двух участках пути, затем примени масштаб.',
-      'Прямой путь — гипотенуза. Возведи длины катетов в квадрат и сложи.',
-      'Ширина шины соответствует 100%. Сколько миллиметров составляет 1% ширины? Умножь на число процентов профиля.',
-      'Найди объём парной. В какой из интервалов он попадает?',
-      'Сколько плиток поместится в одном ряду? Сколько будет рядов?',
-      'Сначала раздели площадь пола на площадь покрытия из одной упаковки. Хватит ли целой части?',
-      'Вычти включённые минуты. Сверх пакета оплачивается только остаток. Прибавь его стоимость к тарифу.',
-      'При каждом разрезе число листов удваивается. Сколько раз поменялся формат?',
-      'Найди, сколько процентов цены осталось после скидки или стало после повышения.',
-      'Прежняя цена — 100%. Определи процент, которому соответствует новая цена, затем найди 1%.'
+    if(!box||!results||!area||!topics||area.dataset.ogeBookRoutes)return;
+    area.dataset.ogeBookRoutes='1';
+    const routes=[
+      ['09','practice-1-5-roads-grid.html'],['10','practice-1-5-roads-schema.html'],
+      ['13','practice-1-5-tires.html'],['11','practice-1-5-stoves.html'],
+      ['06','practice-1-5-land-plots.html'],['04','practice-1-5-apartments.html'],
+      ['12','practice-1-5-tariffs.html'],['08','practice-1-5-paper-sheets.html'],
+      ['43','percent-table-trainer.html'],['47','percent-table-trainer.html']
     ];
-    function back(){
-      area.hidden=true;results.hidden=false;
-      id('review-btn').focus({preventScroll:true});results.scrollIntoView({block:'start'});
-    }
-    const tab=document.querySelector('.mode-switch [data-mode="diagnostic"]');
-    tab?.addEventListener('click',e=>{
-      if(document.body.dataset.mode==='review'&&!area.hidden){e.stopImmediatePropagation();back();}
-    },true);
     function prepare(){
       const pic=id('question-visual')?.querySelector('svg[aria-label*="плитк"]');
       if(pic&&!pic.dataset.tiled){
@@ -69,34 +56,18 @@
       }
       if(document.body.dataset.mode!=='review'||!box.classList.contains('show')||box.querySelector('[data-book-return]'))return;
       const i=Number(id('current-num').textContent)-1;
-      const row=topics.querySelectorAll('.topic-result')[Math.min(i,8)];
-      const lesson=row?.querySelector('a[href]');
-      if(!lesson||!ids[i])return;
-      const footer=create('div');footer.dataset.bookReturn=ids[i];footer.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px';
-      if(box.classList.contains('incorrect')){
-        const detail=create('details'),label=create('summary','Разобрать решение');
-        detail.append(label);
-        const solution=box.querySelector('.answer-pill');
-        if(solution){
-          const text=solution.previousElementSibling;
-          if(text&&text.tagName==='DIV')detail.append(text);
-          detail.append(solution);
-        }
-        const hint=create('p',hints[i]);
-        const practice=lesson.cloneNode(true);
-        practice.textContent='Открыть тренажёр · '+row.querySelector('h4').textContent+' ↗';
-        practice.className='btn btn-primary';
-        const quick=create('a','Новая задача по теме ↗');
-        quick.href=from()+'&t='+ids[i]+'&school=check';quick.target='_blank';quick.rel='noopener';
-        box.append(hint,detail);footer.append(practice,quick);
-      }
-      const button=create('button','К результату и новому варианту');
-      button.type='button';button.className='btn btn-secondary';button.onclick=back;
-      footer.append(button);box.append(footer);
+      const route=routes[i];
+      if(!route||!box.classList.contains('incorrect'))return;
+      const [key,destination]=route;
+      const footer=create('div');footer.dataset.bookReturn=key;
+      footer.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:9px 0';
+      const practice=create('a','Открыть тренажёр ↗');
+      practice.href=destination;practice.target='_blank';practice.rel='noopener';
+      practice.className='btn btn-primary';
+      const quick=create('a','Новая задача по теме ↗');
+      quick.href=from()+'&t='+key+'&school=check';quick.target='_blank';quick.rel='noopener';
+      footer.append(practice,quick);box.append(footer);
     }
     new MutationObserver(prepare).observe(area,{subtree:true,childList:true});prepare();
-    new MutationObserver(()=>{
-      for(const row of topics.children)row.style.order=row.classList.contains('good')?'1':'0';
-    }).observe(topics,{childList:true});
   }
 })();

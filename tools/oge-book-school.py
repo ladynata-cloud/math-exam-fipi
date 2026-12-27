@@ -62,9 +62,18 @@ def destinations(browser,w):
         check.click()
         p.locator('#check-input').wait_for()
         assert p.evaluate('location.search.includes("school=check")')
+        assert p.evaluate("school.checkData(new URL(location).searchParams.get('t')).grades.length===0")
+        fits(p)
+        # Use the two visible return links, including the warm-up for home entries.
+        p.get_by_role('button',name='К трём задачам',exact=True).click()
+        assert p.locator('#task').is_visible()
+        p.locator('#school-check').click()
+        assert p.locator('#check-input').is_visible()
+        p.reload()
+        assert p.locator('#check-input').is_visible()
         fits(p)
     assert not errors, sorted(set(errors))
-    print(w,'75 printed entries → full practice → checkpoint',flush=True)
+    print(w,'75 printed entries → full practice → checkpoint → warm-up → checkpoint after F5',flush=True)
     ctx.close()
 
 def pairs(browser,w,help_mode):
@@ -95,6 +104,14 @@ def pairs(browser,w,help_mode):
           if(!i)document.querySelector('#school .steps button').click();
           total++;
         }
+        const index=school.order.indexOf(k);
+        const next=[...document.querySelectorAll('#school button')]
+          .find(button=>button.textContent.startsWith('Следующий урок · '));
+        if(index+1<school.order.length){
+          ok(next,'missing next lesson');
+          next.click();
+          ok(active===school.order[index+1]&&!document.getElementById('task').hidden,'wrong next lesson');
+        }else ok(!next,'last lesson should have results');
       }
       return total;
     }""",help_mode)
@@ -237,7 +254,12 @@ def diagnosis(browser,w):
     p.click('#review-btn')
     assert p.locator('[data-book-return="13"] a').first.get_attribute('href').endswith('practice-1-5-tires.html')
     assert not p.locator('.answer-pill').first.is_visible()
-    p.click('[data-book-return] button')
+    assert '100%' in p.locator('#correction-hint').inner_text()
+    p.fill('#correction-answer','123')
+    p.locator('#correction-form button').click()
+    assert 'исправ' in p.locator('#correction-status').inner_text().lower()
+    p.click('#back-results')
+    assert p.inner_text('#score-val')=='9'
     assert p.locator('#result').is_visible() and p.locator('#retry-btn').is_visible()
     p.click('#retry-btn')
     assert p.locator('#variant-select').input_value()=='1'

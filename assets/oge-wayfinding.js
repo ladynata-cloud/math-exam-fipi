@@ -571,29 +571,10 @@
   const bar=document.querySelector('nav.oge-wayfinding');
   if(home){
     nav.className='top';
-    const target=document.querySelector('.reader-start,#book-readers');
-    if(target)target.before(host);
+    const target=document.querySelector('.oge-reader,#book-readers');
+    if(target)target.after(host);
   }else if(bar){
-    // Preserve the ordinary links, including keyboard access and original names.
-    const prior=Array.from(bar.children).filter(e=>e.tagName==='A');
-    prior.forEach((a,i)=>{
-      const label=a.textContent.trim();
-      if(!label)return;
-      if(!a.hasAttribute('aria-label'))a.setAttribute('aria-label',label);
-      a.title=label;
-      a.dataset.schoolIcon=i===0?'←':a.pathname==='/'?'⌂':'…';
-    });
-    bar.append(host);
-    const css=create('style',`
-      nav.oge-wayfinding:has([data-oge-school]){flex-wrap:nowrap!important;gap:4px!important;padding-block:0!important}
-      nav.oge-wayfinding:has([data-oge-school])>a{white-space:nowrap!important}
-      @media(max-width:760px){
-        nav.oge-wayfinding:has([data-oge-school]){padding-inline:4px!important;gap:1px!important}
-        nav.oge-wayfinding>a[data-school-icon]{font-size:0!important;overflow:hidden;flex:0 0 34px;padding:0!important;justify-content:center;text-decoration:none!important}
-        nav.oge-wayfinding>a[data-school-icon]::before{content:attr(data-school-icon);font-size:23px;font-weight:600}
-        #maxexam-public-assistant[data-oge-inline]+nav.oge-wayfinding:has([data-oge-school]){padding-left:47px!important}
-      }
-    `);document.head.append(css);
+    bar.after(host);
   }else{
     const geometry=id('oge-book-step');
     if(geometry){

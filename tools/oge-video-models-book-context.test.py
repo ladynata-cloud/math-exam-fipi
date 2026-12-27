@@ -5,6 +5,7 @@ import json
 import subprocess
 import unittest
 from oge_video_models_book_context import INDEPENDENT, restore_independent_lesson
+from oge_video_models_book_context import LITRES, restore_litres_edits, restore_book_school, SCHOOL_PAGES
 from unittest.mock import patch
 from oge_video_models_book_context import ROOT, PINS, UPDATES, LABEL, SUMMARY_HTML, ASSETS, GRAPH_INTERSECTIONS, sha, restore_graph_intersections, without_closed_video_summary, without_closed_video_geometry
 
@@ -14,6 +15,31 @@ spec.loader.exec_module(math)
 
 
 class ContextTests(unittest.TestCase):
+    def test_litres_inverse_requires_both_full_hashes_and_exact_byte_ranges(self):
+        for file, rule in LITRES.items():
+            with self.subTest(file=file):
+                live = (ROOT / file).read_bytes()
+                raw = restore_book_school(file, live)
+                if file in SCHOOL_PAGES:
+                    self.assertEqual(sha(live), SCHOOL_PAGES[file]['after'])
+                    self.assertEqual(restore_book_school(file, live + b'!'), live + b'!')
+                    self.assertNotEqual(live, raw)
+                self.assertEqual(sha(raw), rule['afterSha256'])
+                restored = restore_litres_edits(file, raw)
+                self.assertNotEqual(sha(restored), sha(raw))
+                self.assertEqual(sha(restored), rule['beforeSha256'])
+                for altered in (raw + b'!', raw[1:], restored):
+                    self.assertEqual(restore_litres_edits(file, altered), altered)
+                self.assertEqual(restore_litres_edits('other.html', raw), raw)
+                for key in ('afterSha256', 'beforeSha256'):
+                    with patch.dict(rule, {key: '0' * 64}):
+                        self.assertEqual(restore_litres_edits(file, raw), raw)
+                first = rule['changes'][0]
+                for change in ({'offset': -1}, {'offset': len(raw) + 1},
+                               {'after': first['after'] + '!'}, {'before': first['before'] + '!'}):
+                    with patch.dict(first, change):
+                        self.assertEqual(restore_litres_edits(file, raw), raw)
+
     def test_independent_lesson_inverse_requires_both_complete_page_hashes(self):
         self.assertEqual(set(INDEPENDENT), {'trainers/oge-task11-graphs-trainer.html',
                                             'trainers/oge-task24-proofs.html'})
@@ -140,10 +166,19 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(GRAPH_INTERSECTIONS['task'], 'docs/tasks/TRAINER_DOWNLOADS_STAGE4_20261114.md')
         self.assertEqual(len(GRAPH_INTERSECTIONS['fragments']), 3)
         target = ROOT / file
-        raw = target.read_bytes()
+        # The historical intersection controls operate on the preceding
+        # complete revision. Also reject changes to the currently served one.
+        served = target.read_bytes()
+        raw = restore_litres_edits(file, served)
+        self.assertEqual(sha(raw), LITRES[file]['beforeSha256'])
         self.assertNotEqual(restore_graph_intersections(file, raw), raw)
         self.assertEqual(restore_graph_intersections('unrelated.html', raw), raw)
-        mutations = []
+        mutations = [served + b'!']
+        for change in LITRES[file]['changes']:
+            pos = change['offset']
+            altered = served[:pos] + b'!' + served[pos:]
+            self.assertEqual(restore_litres_edits(file, altered), altered)
+            mutations.append(altered)
         for fragment in GRAPH_INTERSECTIONS['fragments']:
             after = fragment['after'].encode()
             self.assertEqual(raw.count(after), 1)

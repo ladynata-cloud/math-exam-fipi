@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-const {corrections, fractionMeaningCorrections, restoreHistoricalBytes} = require('./oge-book-corrections.cjs');
+const {litresBankEdits, restoreLitresBank, corrections, fractionMeaningCorrections, restoreHistoricalBytes} = require('./oge-book-corrections.cjs');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const sha = text => createHash('sha256').update(text).digest('hex');
@@ -87,9 +87,30 @@ test('generated remediation bank remains byte-for-byte reproducible from trainer
   assert.match(result, /35 source trainers/);
 });
 
+test('all 23 Litres generator changes are bound to their own definition', () => {
+  const live = read(bankFile);
+  let count = 0;
+  for (const {marker, changes} of litresBankEdits()) {
+    const start = live.indexOf(marker);
+    assert(start >= 0);
+    for (const {before, after} of changes) {
+      const offset = live.indexOf(after, start);
+      assert(offset > start && offset < live.indexOf('\ndefinitions[', start + marker.length));
+      for (const replacement of [before, after + after, after + '/* extra change */']) {
+        const mutated = live.slice(0, offset) + replacement + live.slice(offset + after.length);
+        assert.throws(() => restoreLitresBank(mutated), {name:'AssertionError'});
+      }
+      count++;
+    }
+  }
+  assert.equal(count, 23);
+  assert.throws(() => restoreLitresBank(live + '\n'), /reviewed live bank/);
+  assert.throws(() => restoreLitresBank(restoreLitresBank(live)), {name:'AssertionError'});
+});
+
 test('preservation normalization rejects rollback, duplicates and any unrelated bank change', () => {
   const baseline = JSON.parse(read('docs/tasks/OGE_BASICS_CONTEXTUAL_ROUTES.json'));
-  const source = read(bankFile), expected = baseline.unchangedContent[bankFile];
+  const source = restoreLitresBank(read(bankFile)), expected = baseline.unchangedContent[bankFile];
   const preserved = value => assert.equal(sha(restoreHistoricalBytes(bankFile, value)), expected);
   preserved(source);
   for (const {before, after} of [...Object.values(corrections), ...fractionMeaningCorrections]) {

@@ -179,19 +179,31 @@ async function completeKnownLinearStep(panel){
 }
 async function completedStepJourney(page,url,width){
  for(const useBeforeFinish of[true,false]){
-  await page.goto(url);await chooseBankFilter(page,'Дополнительная практика');const card=page.locator('#mara-list > .task-card:not([hidden])');await card.getByRole('button',{name:'Хочешь подсказку?',exact:true}).click();const panel=card.locator('.minimal-hint-panel');
-  await completeKnownLinearStep(panel);const accepted=panel.locator('.step.done').first(),lab=accepted.locator('.transfer-lab').first();
-  const values=await accepted.locator('input').evaluateAll(inputs=>inputs.map(input=>({value:input.value,disabled:input.disabled})));assert(values.length&&values.every(i=>i.disabled));
-  assert((await readTerms(lab)).every(t=>!t.disabled),'accepted steps retain live cards');assert.equal(await lab.getByRole('button',{name:'Перейти к сложению',exact:true}).isVisible(),false,'completed collection no longer prompts entry into locked fields');
-  const before=await credit(page);assert.equal((await bankRecord(page,0)).record.hinted,false);
-  if(useBeforeFinish){await exerciseTransfer(page,lab,{touch:width<600});assert.equal((await bankRecord(page,0)).record.hinted,true,'exploring an earlier accepted step records help while later work remains');assert.equal(await credit(page),before);}
-  assert.deepEqual(await accepted.locator('input').evaluateAll(inputs=>inputs.map(input=>({value:input.value,disabled:input.disabled}))),values);
-  assert.equal(await panel.locator('.step.active').count(),1,'exploration never advances the current step');
-  const final=panel.locator('.step.active');await final.locator('input').first().fill('10');await final.getByRole('button',{name:'Проверить',exact:true}).click();
-  const finished=await bankRecord(page,0),progress=await credit(page);assert.equal(finished.record.counted,true);assert.equal(finished.clean.length,useBeforeFinish?0:1);
-  await exerciseTransfer(page,lab,{touch:width<600});assert.deepEqual(await bankRecord(page,0),finished,'post-completion exploration does not retroactively change credit');assert.equal(await credit(page),progress);
-  assert.deepEqual(await accepted.locator('input').evaluateAll(inputs=>inputs.map(input=>({value:input.value,disabled:input.disabled}))),values);await fits(page,'live accepted step '+width);
-  if(!useBeforeFinish)await accepted.screenshot({path:path.join(artifacts,width+'-completed-step-live.png')});
+  // Each case describes an independent learner with their own practice history.
+  const session=await page.context().browser().newContext({
+   viewport:page.viewportSize(),hasTouch:width<600,reducedMotion:'reduce'
+  });
+  try{
+   const learner=await session.newPage();
+   learner.setDefaultTimeout(15000);
+   const errors=[];
+   learner.on('pageerror',e=>errors.push(e.message));
+   learner.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+   await learner.goto(url);await chooseBankFilter(learner,'Дополнительная практика');const card=learner.locator('#mara-list > .task-card:not([hidden])');await card.getByRole('button',{name:'Хочешь подсказку?',exact:true}).click();const panel=card.locator('.minimal-hint-panel');
+   await completeKnownLinearStep(panel);const accepted=panel.locator('.step.done').first(),lab=accepted.locator('.transfer-lab').first();
+   const values=await accepted.locator('input').evaluateAll(inputs=>inputs.map(input=>({value:input.value,disabled:input.disabled})));assert(values.length&&values.every(i=>i.disabled));
+   assert((await readTerms(lab)).every(t=>!t.disabled),'accepted steps retain live cards');assert.equal(await lab.getByRole('button',{name:'Перейти к сложению',exact:true}).isVisible(),false,'completed collection no longer prompts entry into locked fields');
+   const before=await credit(learner);assert.equal((await bankRecord(learner,0)).record.hinted,false);
+   if(useBeforeFinish){await exerciseTransfer(learner,lab,{touch:width<600});assert.equal((await bankRecord(learner,0)).record.hinted,true,'exploring an earlier accepted step records help while later work remains');assert.equal(await credit(learner),before);}
+   assert.deepEqual(await accepted.locator('input').evaluateAll(inputs=>inputs.map(input=>({value:input.value,disabled:input.disabled}))),values);
+   assert.equal(await panel.locator('.step.active').count(),1,'exploration never advances the current step');
+   const final=panel.locator('.step.active');await final.locator('input').first().fill('10');await final.getByRole('button',{name:'Проверить',exact:true}).click();
+   const finished=await bankRecord(learner,0),progress=await credit(learner);assert.equal(finished.record.counted,true);assert.equal(finished.clean.length,useBeforeFinish?0:1);
+   await exerciseTransfer(learner,lab,{touch:width<600});assert.deepEqual(await bankRecord(learner,0),finished,'post-completion exploration does not retroactively change credit');assert.equal(await credit(learner),progress);
+   assert.deepEqual(await accepted.locator('input').evaluateAll(inputs=>inputs.map(input=>({value:input.value,disabled:input.disabled}))),values);await fits(learner,'live accepted step '+width);
+   if(!useBeforeFinish)await accepted.screenshot({path:path.join(artifacts,width+'-completed-step-live.png')});
+   assert.deepEqual(errors,[],'no runtime errors in the independent learner profile');
+  }finally{await session.close();}
  }
  return{liveCards:true,lockedAcceptedAnswers:true,unfinishedAssistance:true,noRetroactiveCreditChange:true};
 }

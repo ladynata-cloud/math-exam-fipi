@@ -407,7 +407,7 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
       save();
       feedback.className = 'feedback show good';
       feedback.innerHTML = independent ? `<strong>Самостоятельно — отлично.</strong> ${task.solution}`
-        : `<strong>${state.attempts>1?'Исправлено после ошибки.':'Получилось с поддержкой.'}</strong> ${task.solution}`;
+        : `<strong>${state.attempts>1?'Получилось с поддержкой. Ошибка исправлена.':'Получилось с поддержкой.'}</strong> ${task.solution}`;
       finishPracticeAnswer(box, task, true);
       updatePracticeMeter();
       qs('#solutionBtn').disabled = true;

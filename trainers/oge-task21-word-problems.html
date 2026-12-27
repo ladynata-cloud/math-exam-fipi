@@ -394,7 +394,7 @@ button,.btn,.chip,.mode,.mod-btn,.tab,.addbtn,.rmini,.rm-btn{min-height:44px}.bt
    ================================================================== */
 function gcdB(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b){const t=a%b;a=b;b=t;}return a||1n;}
 class Rn{
-  constructor(n,d){ n=BigInt(n); d=(d===undefined)?1n:BigInt(d); if(d===0n)d=1n; if(d<0n){n=-n;d=-d;} const g=gcdB(n,d); this.n=n/g; this.d=d/g; }
+  constructor(n,d){ n=BigInt(n); d=(d===undefined)?1n:BigInt(d); if(d===0n)throw new RangeError('Знаменатель не может быть нулём'); if(d<0n){n=-n;d=-d;} const g=gcdB(n,d); this.n=n/g; this.d=d/g; }
   static from(x){
     if(x instanceof Rn) return x;
     if(typeof x==='bigint') return new Rn(x,1n);
@@ -499,16 +499,16 @@ function answerField(opts){
   wrap.appendChild(btnCheck); if(opts.revealHost)opts.revealHost.appendChild(btnShow);else wrap.appendChild(btnShow);
   let fx=null;
   if(opts.allowFrac){ fx=el('button','fx','дробью');fx.type='button'; wrap.appendChild(fx); }
-  const fbk = el('span','fbk'); wrap.appendChild(fbk);
+  const fbk = el('span','fbk'); fbk.setAttribute('role','status'); wrap.appendChild(fbk);
 
   let fracMode=false, locked=false;
   if(fx) fx.onclick=()=>{ if(locked)return; fracMode=!fracMode; decBox.style.display=fracMode?'none':'inline-flex'; fracBox.style.display=fracMode?'inline-flex':'none'; fx.textContent=fracMode?'десятичной':'дробью'; (fracMode?fn:inp).focus(); };
 
-  function parseDec(s){ s=s.trim().replace(',','.').replace(/\s+/g,''); if(s==='')return null; if(!/^-?\d*\.?\d+$/.test(s))return null; return parseFloat(s); }
+  function parseDec(s){ s=s.trim().replace(',','.').replace(/−/g,'-'); if(s==='')return null; if(!/^-?\d*\.?\d+$/.test(s))return null; return parseFloat(s); }
   function correct(){
     if(fracMode){
-      const a=fn.value.trim().replace(/\s/g,''), b=fd.value.trim().replace(/\s/g,'');
-      if(!/^-?\d+$/.test(a)||!/^\d+$/.test(b)||b==='0') return null;
+      const a=fn.value.trim().replace(/−/g,'-'), b=fd.value.trim();
+      if(!/^-?\d+$/.test(a)||!/^\d+$/.test(b)||BigInt(b)===0n) return null;
       return new Rn(BigInt(a),BigInt(b)).eq(ansR);
     } else {
       const v=parseDec(inp.value); if(v===null) return null;
@@ -520,9 +520,9 @@ function answerField(opts){
   btnCheck.onclick=()=>{
     if(locked)return;
     const r=correct();
-    if(r===null){ wrap.classList.remove('ok'); wrap.classList.add('bad'); fbk.className='fbk bad'; fbk.textContent='впиши число'; return; }
+    if(r===null){ wrap.classList.remove('ok'); wrap.classList.add('bad'); fbk.className='fbk bad'; fbk.textContent=fracMode?(/^0+$/.test(fd.value.trim())?'На ноль делить нельзя. Проверь знаменатель.':'Впиши целые числа в числитель и знаменатель. Знаменатель должен быть положительным.'):'Впиши число, например 2,5.'; return; }
     if(r){ wrap.classList.remove('bad'); wrap.classList.add('ok'); fbk.className='fbk ok'; fbk.textContent='верно'; lock(); opts.onDone&&opts.onDone('ok'); }
-    else { wrap.classList.remove('ok'); wrap.classList.add('bad'); fbk.className='fbk bad'; fbk.textContent='ещё раз';
+    else { wrap.classList.remove('ok'); wrap.classList.add('bad'); fbk.className='fbk bad'; fbk.textContent=opts.retryText||'ещё раз';if(opts.onWrong)opts.onWrong();
       if(opts.wrongHint && !wrap._hinted){ wrap._hinted=true; const h=el('div','hintline'); h.style.color='#7a5310'; h.style.fontStyle='normal'; h.innerHTML='💡 '+opts.wrongHint; if(wrap.parentNode)wrap.parentNode.appendChild(h); } }
   };
   btnShow.onclick=()=>{
@@ -2043,7 +2043,29 @@ function render(){
   try{window.scrollTo({top:0,behavior:'auto'});}catch(e){}
 }
 
-function readableModels(host){
+function readableModels(host,p){
+  if(p?.viz?.kind==='seg'||p?.viz?.kind==='half'){
+    // Оставляем в модели время на полосках. Числовой ответ доступен в полном решении.
+    const cap=host.querySelector('.vizcard .vcap'),show=host.querySelector('.vizcard .vbtn');
+    if(cap&&show){
+      cap.hidden=true;
+      const clue=el('p','vizsub');clue.hidden=true;
+      clue.textContent='Сложи времена на полосках. На какое число нужно разделить весь путь?';
+      show.addEventListener('click',()=>{clue.hidden=false;});
+      cap.after(clue);
+    }
+  }
+  if(p?.viz?.kind==='seg'){
+    const title=host.querySelector('.vizcard .vt'),sub=host.querySelector('.vizcard .vizsub');
+    if(title)title.textContent='Сколько времени занял каждый участок?';
+    const labels=host.querySelectorAll('svg text[text-anchor="end"]');
+    labels.forEach((label,i)=>{if(p.Ss[i])label.textContent=p.Ss[i]+' км при '+p.Vs[i]+' км/ч';});
+    if(sub)sub.textContent='Раздели длину каждого участка на его скорость. Сравни времена на полосках. Затем раздели весь путь на сумму времён.';
+  }
+  if(p?.viz?.kind==='half'){
+    const sub=host.querySelector('.vizcard .vizsub');
+    if(sub)sub.textContent='Для сравнения возьмём по '+lcm(p.v1,p.v2)+' км на каждую половину. Какой участок займёт больше времени? Нажми «Показать», чтобы проверить.';
+  }
   host.querySelectorAll('svg.viz-svg').forEach(svg=>{
     if(svg.parentElement.classList.contains('minimal-model-scroll'))return;
     const scroll=el('div','minimal-model-scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Рисунок: прокрутка влево и вправо');
@@ -2056,6 +2078,15 @@ function readableModels(host){
 // The same meeting can also be solved by adding the two distances.
 function guidedSteps(m,p){
   const steps=m.steps(p);
+  if(m.key==='t8'&&p.half){
+    const half=lcm(p.v1,p.v2),t1=half/p.v1,t2=half/p.v2;
+    return [
+      {t:'note',html:'Возьмём по '+half+' км на каждую половину. Если увеличить оба участка в одно и то же число раз, время увеличится во столько же раз, а средняя скорость не изменится.'},
+      {t:'num',q:'Сколько часов заняла первая половина при скорости '+p.v1+' км/ч?',ans:Rn.from(t1),unit:'ч',retry:'Раздели '+half+' км на '+p.v1+' км/ч.'},
+      {t:'num',q:'Сколько часов заняла вторая половина при скорости '+p.v2+' км/ч?',ans:Rn.from(t2),unit:'ч',retry:'Второй участок тоже равен '+half+' км.'},
+      {t:'num',q:'Весь путь равен '+(2*half)+' км. Найди среднюю скорость, используя оба времени.',ans:p.avgR,unit:'км/ч',allowFrac:true,retry:'Сложи '+t1+' ч и '+t2+' ч. Раздели весь путь на полученное время.',revealHTML:'<div class="eqline">'+frac(2*half,t1+' + '+t2)+' = '+fmt(p.avgR)+' км/ч</div>'}
+    ];
+  }
   if(m.key!=='t1') return steps;
   const {D,v1,v2,tau}=p, {T,distA,distB}=p.viz;
   const stop=frac(tau,60), moving='t − '+stop;
@@ -2111,7 +2142,7 @@ function renderLearn(m,host){
     const p=m.gen();
     if(model){
       model.replaceChildren();
-      try{ m.viz(model,p); readableModels(model); }catch(e){ model.replaceChildren(); }
+      try{ m.viz(model,p); readableModels(model,p); }catch(e){ model.replaceChildren(); }
     }
     slot.innerHTML=m.statement(p);
     runSteps(stepHost,guidedSteps(m,p),{regen:go});
@@ -2140,7 +2171,7 @@ function renderStepsMode(m,host){
   function render(){
     const st=m.statement(curP); slot.innerHTML=st;
     barSlot.innerHTML=''; const gb=givenBar(st); if(gb)barSlot.appendChild(gb);
-    vizEl.innerHTML=''; if(m.viz){ try{ m.viz(vizEl,curP); readableModels(vizEl); }catch(e){} }
+    vizEl.innerHTML=''; if(m.viz){ try{ m.viz(vizEl,curP); readableModels(vizEl,curP); }catch(e){} }
     sol.reset(); body.innerHTML='';
     if(STEPMODE==='full'){ sol.wrap.style.display='none'; runSteps(body, guidedSteps(m,curP), {regen:()=>{ curP=m.gen(); render(); }}); }
     else { // short: answer fields + full-solution button
@@ -2158,6 +2189,21 @@ function renderStepsMode(m,host){
   fresh.onclick=go; go();
 }
 
+function retryAdvice(key,p,part){
+  switch(key){
+    case 't1':return 'Только первый велосипедист стоял '+p.tau+' мин. Переведи это время в часы. Сумма двух пройденных расстояний должна быть '+p.D+' км.';
+    case 't2':return 'На обратном пути скорость увеличилась на '+p.d+' км/ч. Прибавь остановку ко времени обратного пути. Совпало ли оно со временем поездки туда?';
+    case 't3':return 'Раздели '+p.D+' км на каждую из двух скоростей. Проверь, равна ли разность времён '+p.dt+' ч.';
+    case 't4':return 'Прими длину половины пути за S. Сравни время первого на пути 2S с суммой времён второго на двух участках по S.';
+    case 't5':return 'Первый бежал час, до конца круга осталось '+p.rem+' км. Второй завершил круг за (60 − '+p.tau+') мин. Запиши длину круга двумя способами.';
+    case 't6':return 'Сначала запиши скорость '+p.viz.legs[0].label+'. По течению скорость реки прибавляют к собственной, против течения вычитают. Затем найди время на первом участке длиной '+p.viz.legs[0].dist+' км.';
+    case 't7':return 'Поезд и пешеход движутся '+(p.toward?'навстречу друг другу. Сложи скорости.':'в одну сторону. Вычти из скорости поезда скорость пешехода.')+' Переведи результат из км/ч в м/с перед умножением на '+p.t+' с.';
+    case 't8':return p.half?'Половины пути одинаковые. Сравни время на каждой половине, взяв по '+lcm(p.v1,p.v2)+' км.':'Сначала раздели '+p.Ss[0]+' км на '+p.Vs[0]+' км/ч. Так же найди время на двух других участках.';
+    case 't9':return 'Раздели '+p.viz.amount+(p.viz.kind==='pipes'?' л':' дет.')+' на каждую производительность. Проверь, у кого меньше время и на сколько.';
+    case 't10':return 'При сушке масса сухого вещества сохраняется. Найди его долю до сушки (100% − '+p.pw+'%) и после неё (100% − '+p.qw+'%).';
+    case 't11':return part.unit==='кг'?'Найди массу кислоты в '+p.m1+' кг раствора. Раздели полученное в пункте а) число процентов на 100, затем умножь на массу раствора.':'При равных массах среднее двух концентраций равно '+p.d+'%. Сравни это с результатом смешивания '+p.m1+' кг и '+p.m2+' кг.';
+  }
+}
 function renderDrill(m,host){
   const card=el('div','card');card.innerHTML='<div class="problem" data-slot="stmt"></div>';host.appendChild(card);
   const slot=$('[data-slot="stmt"]',card);
@@ -2167,26 +2213,32 @@ function renderDrill(m,host){
   const solDetails=el('details');solDetails.appendChild(el('summary',null,'Готовое решение'));hintPanel.appendChild(solDetails);
   const reveals=el('div','btnrow');solDetails.appendChild(reveals);
   const ansHost=el('div');ansHost.style.marginTop='22px';card.appendChild(ansHost);
-  let p,peeked=false,solvedThis=false,hintBuilt=false;
+  let p,peeked=false,solvedThis=false,hintBuilt=false,corrected=false;
   const sol=solutionButton(m,()=>p,true,()=>scorePeek());solDetails.appendChild(sol.wrap);
   const rowBtns=el('div','btnrow'),skip=el('button','btn ghost','Другая задача →'),nextB=el('button','btn primary','Следующая задача →');
   rowBtns.appendChild(skip);rowBtns.appendChild(nextB);card.appendChild(rowBtns);
   function scoreOK(){if(solvedThis)return;solvedThis=true;if(window.OgeCourseSharedMode)return;if(!peeked){SCORE.streak++;SCORE.best=Math.max(SCORE.best,SCORE.streak);bumpProg(m.key);}}
   function scorePeek(){peeked=true;if(window.OgeCourseSharedMode)return;SCORE.streak=0;renderScore();}
   function go(){
-    p=m.gen();peeked=false;solvedThis=false;hintBuilt=false;slot.innerHTML=m.statement(p);
+    p=m.gen();peeked=false;solvedThis=false;hintBuilt=false;corrected=false;slot.innerHTML=m.statement(p);
     ansHost.innerHTML='';stepHost.innerHTML='';vizPanel.innerHTML='';reveals.innerHTML='';nextB.style.display='none';sol.reset();solDetails.open=false;hintPanel.hidden=true;byStep.setAttribute('aria-expanded','false');
     const parts=m.finalParts(p);let doneCount=0;
     parts.forEach(part=>{
       const row=el('div');row.style.margin='16px 0';const lab=el('div','answer-label',part.label);row.appendChild(lab);
       const af=answerField({ans:part.ans,unit:part.unit,allowFrac:part.allowFrac,revealHTML:part.revealHTML,revealHost:reveals,
-        onDone:state=>{if(state==='peek'){scorePeek();nextB.style.display='';}doneCount++;if(doneCount>=parts.length){if(!peeked)scoreOK();nextB.style.display='';nextB.focus();}}});
+        retryText:retryAdvice(m.key,p,part),
+        onWrong:()=>{corrected=true;if(!window.OgeCourseSharedMode){SCORE.streak=0;renderScore();}},
+        onDone:state=>{
+          if(state==='peek'){scorePeek();nextB.style.display='';}
+          else if(peeked||corrected)af.node.querySelector('.fbk').textContent=peeked?'Верно с помощью. Попробуй новую задачу самостоятельно.':'Верно после исправления.';
+          doneCount++;if(doneCount>=parts.length){if(!peeked)scoreOK();nextB.style.display='';nextB.focus();}
+        }});
       af.inp.setAttribute('aria-label',lab.textContent.replace(/:\s*$/,''));row.appendChild(af.node);ansHost.appendChild(row);
     });
   }
   byStep.onclick=()=>{
     const opening=hintPanel.hidden;hintPanel.hidden=!opening;byStep.setAttribute('aria-expanded',String(opening));
-    if(opening&&!hintBuilt){if(m.viz){m.viz(vizPanel,p);readableModels(vizPanel);scorePeek();}runSteps(stepHost,guidedSteps(m,p),{regen:go});hintBuilt=true;}
+    if(opening&&!hintBuilt){if(m.viz){m.viz(vizPanel,p);readableModels(vizPanel,p);}scorePeek();runSteps(stepHost,guidedSteps(m,p),{regen:go});hintBuilt=true;}
   };
   skip.onclick=go;nextB.onclick=go;go();
 }
