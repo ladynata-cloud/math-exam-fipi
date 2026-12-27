@@ -280,6 +280,9 @@ module.exports = {
     const condition = await card.locator('.statement').innerText();
     const solved = () => page.evaluate(() => JSON.parse(localStorage.getItem('mathExam.oge22.practice.v1')).m3.solved);
     const before = await solved();
+    assert.equal(before, 0);
+    // Damaged counters must not discard knowledge of the assisted condition.
+    await page.evaluate(() => localStorage.setItem('mathExam.oge22.practice.v1', '{broken'));
     await page.reload();
     await page.locator('#courseSettings > summary').click();
     await page.locator('.mod-btn[data-mod="m3"]').click();

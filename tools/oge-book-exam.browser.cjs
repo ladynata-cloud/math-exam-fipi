@@ -185,6 +185,7 @@ async function graphs11(p,r){const before=await storage(p),data=await source(p,'
 async function truth19(p,r){const before=await storage(p),statement=await text(p.locator('#statement'));record(r,'start',statement.length>15);oracle(r,statement,false,'independent mathematics: non-square rhombus has unequal diagonals');await p.locator('#hintToggle').click();record(r,'hints',await p.locator('#hintPanel').isVisible()&&await text(p.locator('#statement'))===statement,{statementRetained:true});await p.locator('#hintToggle').click();await p.locator('#btnTrue').click();record(r,'wrong-answer',await p.locator('#answerPanel').getAttribute('data-correct')==='false',{feedback:await text(p.locator('#resultTitle'))});await p.locator('#nextCard').click();const next=await text(p.locator('#statement'));record(r,'next-example',next!==statement);const data=await source(p,'window.Task19Data.cards.find(c=>c.text===document.querySelector("#statement").textContent.trim())');oracle(r,next,data.truth,'source-derived read-only truth bank; first rhombus independently checked');await p.locator(data.truth?'#btnTrue':'#btnFalse').click();record(r,'correct-answer',await p.locator('#answerPanel').getAttribute('data-correct')==='true',{feedback:await text(p.locator('#resultTitle'))});record(r,'finish',await p.locator('#btnTrue').isDisabled()&&await p.locator('#btnFalse').isDisabled(),{scope:'one wrong and one correct assertion'});await saved(p,r,before,/task19/i);}
 async function graph22(p,r){
  const host=p.locator('.panel:not(.hidden) .mode-host[data-mode="marathon"]'),before=await storage(p);
+ r.graphCondition=await text(host.locator('.statement'));
  const data=await host.evaluate(e=>JSON.parse(JSON.stringify(e.__problem,(_k,v)=>typeof v==='bigint'?String(v):v)));
  oracle(r,await text(host),data.atoms||data.vals,'source-derived read-only host.__problem; independent graph analysis pending',{task:data});
  record(r,'start',await host.isVisible());
@@ -340,6 +341,20 @@ async function corruptedStorageRegression(p,r){
  await p.evaluate(key=>localStorage.setItem(key,'{broken'),key);
  await p.reload({waitUntil:'load'});await tick(p);
  const fault={id:r.id,route:r.route,width:r.width,actions:[],oracles:[],fixture:{key,raw:'{broken',purpose:'Corrupted pre-existing browser storage; not learner-result evidence.'}};
+ if(!PREFIX&&number===22&&r.graphCondition){
+  // The preceding scenario opened graph help. Its condition stays assisted
+  // across reload even if the result counters were damaged.
+  const host=p.locator('.panel:not(.hidden) .mode-host[data-mode="marathon"]');
+  const newExample=host.getByRole('button',{name:'Другая задача →',exact:true});
+  const prompt=host.locator('.statement');
+  let current=await text(prompt);
+  for(let i=0;current===r.graphCondition&&i<8;i++){
+   await newExample.click();
+   current=await text(prompt);
+  }
+  record(fault,'fresh-condition-after-corruption',current!==r.graphCondition,
+   {previousCondition:r.graphCondition,currentCondition:current});
+ }
  await scenario(p,fault);
  const raw=await p.evaluate(key=>localStorage.getItem(key),key);
  let parsed=null;try{parsed=JSON.parse(raw);}catch{}
@@ -449,3 +464,4 @@ async function corruptedStorageRegression(p,r){
  }finally{await browser.close();await new Promise(r=>server.close(r));}
  if(reports.some(r=>r.status!=='PASS_SELECTED_CASE'))process.exitCode=1;
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});
+
