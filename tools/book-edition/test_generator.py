@@ -431,7 +431,7 @@ class GeneratorTests(unittest.TestCase):
         # Exercise all pre-layout contracts on the exact reviewed predecessor.
         current = (ROOT / "index.html").read_bytes()
         self.assertEqual(hashlib.sha256(current).hexdigest(),
-                         "2bb4e3c54e04c5f48a889874749a46ec48e1ba27ba9ce64bdaddfca06c6e5a5c")
+                         "ff776afd77de718d11880a9dfa5a05fa0e3425bbfefdcf9c570e3e5ecaa4841b")
         previous = builder._undo_home_layout(current.decode("utf-8"))
         self.assertEqual(hashlib.sha256(previous.encode()).hexdigest(),
                          "2fb30abcddad55791c02fa2d06a0679acb069790cb6c375865f6028a4c5a4b3c")

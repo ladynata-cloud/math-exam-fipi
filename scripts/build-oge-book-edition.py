@@ -284,7 +284,7 @@ PUBLIC_SPEED_HOME_DELTA = (
 # The live navigation and family links are outside the fixed edition. The
 # zero-based, half-open line ranges are valid only for this exact input.
 # Restore the full startup page first, then use the existing historical chain.
-PUBLIC_LAYOUT_HOME_SHA = "2bb4e3c54e04c5f48a889874749a46ec48e1ba27ba9ce64bdaddfca06c6e5a5c"
+PUBLIC_LAYOUT_HOME_SHA = "ff776afd77de718d11880a9dfa5a05fa0e3425bbfefdcf9c570e3e5ecaa4841b"
 PUBLIC_LAYOUT_HOME_DELTA = (
     (44, 45, "  const searchURL = '/assets/assistant/school-discovery.js?v=20261227home';\n"),
     (47, 48, "  style.href = '/assets/assistant/school-navigation.css?v=20261219';\n"),
@@ -317,8 +317,33 @@ PUBLIC_LAYOUT_HOME_DELTA = (
         "      const teacher = firstPanel?.querySelector('.picker-teacher');\n"
         '      if (placement.matches && teacher) teacher.before(choices);\n'
     )),
-    (159, 160, '<script defer src="/assets/school-journey-home.js?v=20261125-pilot4"></script>\n'),
-    (169, 169, (
+    (115, 137, (
+        "    const fold = one('#mission .mission-principles');\n"
+        "    const heading = one('#mission-title');\n"
+        '    if (fold && heading && window.matchMedia) {\n'
+        '      const compact = placement;\n'
+        "      const control = button('mx-mission-button',heading.textContent);\n"
+        "      const name = node('span','mx-mission-name',heading.textContent);\n"
+        "      fold.id ||= 'mx-principles';\n"
+        "      control.setAttribute('aria-controls',fold.id);\n"
+        "      control.setAttribute('aria-expanded','false');\n"
+        '      function refresh() {\n'
+        '        control.hidden = !compact.matches;\n'
+        '        name.hidden = compact.matches;\n'
+        "        fold.hidden = compact.matches && control.getAttribute('aria-expanded') !== 'true';\n"
+        '      }\n'
+        '      heading.replaceChildren(name,control);\n'
+        "      control.addEventListener('click',() => {\n"
+        "        control.setAttribute('aria-expanded',String(control.getAttribute('aria-expanded') !== 'true'));\n"
+    )),
+    (138, 140, (
+        '      });\n'
+        "      compact.addEventListener?.('change',refresh);\n"
+        '      refresh();\n'
+        '    }\n'
+    )),
+    (162, 163, '<script defer src="/assets/school-journey-home.js?v=20261125-pilot4"></script>\n'),
+    (172, 172, (
         '  .math-home > .mathexam-mission { padding:16px 0 18px; }\n'
         '  .math-home.home-view-open > .mathexam-mission { display:none; }\n'
         '  .mathexam-mission #mission-title { margin:0; font-size:clamp(1.25rem, 2.1vw, 1.6rem); }\n'
@@ -330,9 +355,9 @@ PUBLIC_LAYOUT_HOME_DELTA = (
         '  }\n'
         '\n'
     )),
-    (180, 180, '<link rel="stylesheet" href="/assets/lesson-contacts.css?v=20261025">\n'),
-    (191, 192, ''),
-    (196, 196, (
+    (183, 183, '<link rel="stylesheet" href="/assets/lesson-contacts.css?v=20261025">\n'),
+    (194, 195, ''),
+    (199, 199, (
         '<section class="section mathexam-mission" id="mission" aria-labelledby="mission-title">\n'
         '  <div class="container">\n'
         '    <h2 id="mission-title">Миссия MathExam</h2>\n'
@@ -346,20 +371,20 @@ PUBLIC_LAYOUT_HOME_DELTA = (
         '</section>\n'
         '\n'
     )),
-    (199, 200, '    <a class="logo" href="/">\n'),
-    (204, 204, (
+    (202, 203, '    <a class="logo" href="/">\n'),
+    (207, 207, (
         '      <a href="/" aria-current="page">Главная</a>\n'
         '      <a href="/novinki/">Новинки</a>\n'
         '      <a href="/praktika/">Практикум</a>\n'
     )),
-    (205, 207, (
+    (208, 210, (
         '      <a href="/oge/">ОГЭ</a>\n'
         '      <a href="/ege-baza/">ЕГЭ база</a>\n'
         '      <a href="/ege-profil/">ЕГЭ профиль</a>\n'
         '      <a href="/courses/">Учебные курсы</a>\n'
     )),
-    (209, 210, '      <a href="/lessons/">Занятия с преподавателем</a>\n'),
-    (221, 231, (
+    (212, 213, '      <a href="/lessons/">Занятия с преподавателем</a>\n'),
+    (224, 234, (
         '          <p class="picker-intro">На занятии мы разбираем трудный шаг вместе. Потом ученик решает похожую задачу сам.</p>\n'
         '          <div class="picker-teacher">\n'
         '            <a class="picker-author" href="/lessons/"><img src="/lessons/natalya-alyabeva.webp" alt="" width="44" height="44"><span><strong>Наталья Алябьева</strong><small>Репетитор, автор MathExam</small></span></a>\n'
@@ -368,35 +393,35 @@ PUBLIC_LAYOUT_HOME_DELTA = (
         '          <div id="jan-ege-2027" hidden style="margin-top:12px"><a style="color:#125743;font:600 16px/1.45 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px" href="/lessons/january-2027/">Профильный ЕГЭ · январские интенсивы · 4 400 ₽ за курс →</a></div>\n'
         '          <!-- The expiry check runs after the static links. -->\n'
     )),
-    (242, 243, '          <a class="picker-next-demo" href="/lessons/demos/">Попробовать другие темы →</a>\n'),
-    (248, 249, '          <span><span class="card-title">Не понимаю дроби</span><span class="card-note">Доли, общий знаменатель, запятая</span></span>\n'),
-    (252, 253, '          <span><span class="card-title">Путаюсь в счёте</span><span class="card-note">Таблица, столбик, уголок</span></span>\n'),
-    (256, 257, '          <span><span class="card-title">Не умею решать уравнения</span><span class="card-note">Найти x, раскрыть скобки</span></span>\n'),
-    (260, 261, '          <span><span class="card-title">Путаюсь в процентах</span><span class="card-note">Проценты, отношения, пропорции</span></span>\n'),
-    (264, 265, '          <span><span class="card-title">Трудно с геометрией</span><span class="card-note">Углы, треугольники, окружность</span></span>\n'),
-    (268, 269, '          <span><span class="card-title">Трудно с ОГЭ или ЕГЭ</span><span class="card-note">Дроби, схемы, диаграммы, векторы</span></span>\n'),
-    (273, 277, (
+    (245, 246, '          <a class="picker-next-demo" href="/lessons/demos/">Попробовать другие темы →</a>\n'),
+    (251, 252, '          <span><span class="card-title">Не понимаю дроби</span><span class="card-note">Доли, общий знаменатель, запятая</span></span>\n'),
+    (255, 256, '          <span><span class="card-title">Путаюсь в счёте</span><span class="card-note">Таблица, столбик, уголок</span></span>\n'),
+    (259, 260, '          <span><span class="card-title">Не умею решать уравнения</span><span class="card-note">Найти x, раскрыть скобки</span></span>\n'),
+    (263, 264, '          <span><span class="card-title">Путаюсь в процентах</span><span class="card-note">Проценты, отношения, пропорции</span></span>\n'),
+    (267, 268, '          <span><span class="card-title">Трудно с геометрией</span><span class="card-note">Углы, треугольники, окружность</span></span>\n'),
+    (271, 272, '          <span><span class="card-title">Трудно с ОГЭ или ЕГЭ</span><span class="card-note">Дроби, схемы, диаграммы, векторы</span></span>\n'),
+    (276, 280, (
         '        <a href="/lessons/diagnostika/">Не знаю, с чего начать — пройти короткую диагностику</a>\n'
         '        <a class="examples-link" href="#school-discovery">Посмотреть интерактивные примеры</a>\n'
         '        <a href="/widgets/#daily">Решить задачу дня</a>\n'
     )),
-    (282, 283, '      <h2 id="fraction-title" class="picker-title" tabindex="-1">Не понимаю дроби</h2>\n'),
-    (287, 289, ''),
-    (295, 296, ''),
-    (300, 301, '      <h2 id="count-title" class="picker-title" tabindex="-1">Путаюсь в счёте</h2>\n'),
-    (311, 312, ''),
-    (316, 317, '      <h2 id="equation-title" class="picker-title" tabindex="-1">Не умею решать уравнения</h2>\n'),
-    (326, 327, ''),
-    (331, 332, '      <h2 id="percent-title" class="picker-title" tabindex="-1">Путаюсь в процентах</h2>\n'),
-    (343, 344, ''),
-    (348, 349, '      <h2 id="geometry-title" class="picker-title" tabindex="-1">Трудно с геометрией</h2>\n'),
-    (360, 361, ''),
-    (365, 370, (
+    (285, 286, '      <h2 id="fraction-title" class="picker-title" tabindex="-1">Не понимаю дроби</h2>\n'),
+    (290, 292, ''),
+    (298, 299, ''),
+    (303, 304, '      <h2 id="count-title" class="picker-title" tabindex="-1">Путаюсь в счёте</h2>\n'),
+    (314, 315, ''),
+    (319, 320, '      <h2 id="equation-title" class="picker-title" tabindex="-1">Не умею решать уравнения</h2>\n'),
+    (329, 330, ''),
+    (334, 335, '      <h2 id="percent-title" class="picker-title" tabindex="-1">Путаюсь в процентах</h2>\n'),
+    (346, 347, ''),
+    (351, 352, '      <h2 id="geometry-title" class="picker-title" tabindex="-1">Трудно с геометрией</h2>\n'),
+    (363, 364, ''),
+    (368, 373, (
         '      <h2 id="exam-title" class="picker-title" tabindex="-1">Трудно с ОГЭ или ЕГЭ</h2>\n'
         '      <p class="picker-intro">Выбери знакомый тип задания.</p>\n'
     )),
-    (377, 378, ''),
-    (379, 379, (
+    (380, 381, ''),
+    (382, 382, (
         '</div>\n'
         '<div class="container home-picker-resources">\n'
         '  <div class="home-workshop-nav">\n'
@@ -413,26 +438,26 @@ PUBLIC_LAYOUT_HOME_DELTA = (
         '    <nav aria-label="Семье и учителю"><a href="/lessons/">Семьям</a><a href="/pedagogam/">Педагогам</a><a href="/partners/">Партнёрам</a></nav>\n'
         '  </div>\n'
     )),
-    (429, 429, '  <p class="kicker">Бесплатно · Без обязательной регистрации</p>\n'),
-    (430, 431, (
+    (432, 432, '  <p class="kicker">Бесплатно · Без обязательной регистрации</p>\n'),
+    (433, 434, (
         '  <p>Выберите цель и текущую тему. Можно начинать с любой точки, возвращаться к основам и продолжать работу в знакомом курсе.</p>\n'
         '  <p class="sj-note">Первая версия общей карты. Короткие пробы помогают выбрать занятие; они не заменяют полную диагностику. Старшие темы пока соединены ссылками на действующие курсы.</p>\n'
         '  <div id="sj-fallback" role="navigation" aria-label="Быстрые переходы к учебным курсам"><p><strong>Быстрые переходы:</strong> <a href="/foundations/">Основы</a> · <a href="/equations/linear-pilot/">Уравнения</a> · <a href="/geometry-course/">Геометрия</a> · <a href="/courses/">Курсы по классам</a> · <a href="/oge/">ОГЭ</a> · <a href="/ege-baza/">ЕГЭ база</a> · <a href="/ege-profil/">ЕГЭ профиль</a></p></div>\n'
     )),
-    (438, 444, (
+    (441, 447, (
         '        <h3 id="sj-title"></h3><p>Открыть действующие учебные материалы:</p><ul id="sj-resources"></ul>\n'
         '        <div id="sj-before-wrap"><p>Если здесь трудно, можно проверить:</p><ul id="sj-before"></ul></div>\n'
         '        <p id="sj-probe-note"></p><form id="sj-probe" novalidate></form>\n'
         '        <div id="sj-result" role="status" aria-live="polite" hidden></div>\n'
     )),
-    (445, 450, (
+    (448, 453, (
         '      <div class="sj-card">\n'
         '        <h3>Рекомендуемая последовательность</h3><p>Это не обязательные ступени. Можно выбрать любую тему и сразу перейти к экзамену или учебнику.</p>\n'
         '        <details><summary>Показать карту тем для моей цели</summary><ol id="sj-map"></ol></details>\n'
         '        <p id="sj-target"></p><p id="sj-storage" class="sj-note"></p>\n'
         '        <p><a href="/trainers/oge-basics/multiplication-division/arzhenikov-map.html#journey">Открыть пространственную карту Арженикова</a></p>\n'
     )),
-    (453, 468, (
+    (456, 471, (
         '</div></section>\n'
         '<section class="section home-directions" aria-labelledby="where-to-start"><div class="container">\n'
         '  <h2 id="where-to-start">Что будем изучать?</h2>\n'
@@ -455,7 +480,7 @@ PUBLIC_LAYOUT_HOME_DELTA = (
         '  <p>Индивидуальные онлайн-занятия с Натальей Михайловной: от школьных тем до экзаменационных задач.</p>\n'
         '  <div class="actions"><a class="btn" href="/lessons/">Форматы и стоимость занятий</a><a class="btn secondary" href="/lessons/#examples">Попробовать задания</a><a class="btn secondary" href="/lessons/#contact">Обсудить занятия</a></div>\n'
     )),
-    (470, 496, (
+    (473, 499, (
         '<!-- seo-topic-links:start -->\n'
         '<section class="section" aria-labelledby="topic-explanations">\n'
         '  <div class="container">\n'
@@ -485,7 +510,7 @@ PUBLIC_LAYOUT_HOME_DELTA = (
         '    <p class="byline">На занятиях с преподавателем начинайте с выданной ссылки.\n'
         '      Для самостоятельной работы выбирайте одну тему за раз.</p>\n'
     )),
-    (499, 509, (
+    (502, 512, (
         '<div class="container">\n'
         '<!-- lesson-contacts:start -->\n'
         '<section class="me-contacts" aria-label="Занятия и новые материалы">\n'
@@ -501,13 +526,13 @@ PUBLIC_LAYOUT_HOME_DELTA = (
         '      <p>Подписывайтесь на разборы и тренажёры там, где вам удобно.</p>\n'
         '      <div class="me-contact-actions"><a class="me-contact-button me-contact-secondary" href="https://t.me/mathexamspace" target="_blank" rel="noopener noreferrer">Канал в Telegram</a><a class="me-contact-button me-contact-secondary" href="https://max.ru/join/KKMgzGoEUezcYD_sJGMdvP1hcy90-3sTiZvkRk1_I3c" target="_blank" rel="noopener noreferrer">Канал в MAX</a></div><p class="me-contact-note">Также <a href="https://vk.com/mathexamspace" target="_blank" rel="noopener noreferrer">группа ВКонтакте</a> и <a href="https://dzen.ru/mathexamspace" target="_blank" rel="noopener noreferrer">Дзен</a>.</p>\n'
     )),
-    (512, 515, (
+    (515, 518, (
         '<!-- lesson-contacts:end -->\n'
         '</div>\n'
         '<!-- ==================== ОБ АВТОРЕ ==================== -->\n'
         '<section class="section">\n'
     )),
-    (516, 523, (
+    (519, 526, (
         '    <div class="author">\n'
         '      <div class="author-mark" aria-hidden="true">НМ</div>\n'
         '      <div>\n'
@@ -535,18 +560,18 @@ PUBLIC_LAYOUT_HOME_DELTA = (
         '      </div>\n'
         '    </div>\n'
     )),
-    (526, 526, (
+    (529, 529, (
         '</main>\n'
         '\n'
         '<!-- ==================== ФУТЕР (единый для всего сайта) ==================== -->\n'
     )),
-    (527, 528, '  <div class="container">\n'),
-    (529, 545, (
+    (530, 531, '  <div class="container">\n'),
+    (532, 548, (
         '      <h2>MathExam</h2>\n'
         '      <p>Интерактивные тренажёры по математике.<br>\n'
         '      Помогают учителю и ученику — не заменяют их.</p>\n'
     )),
-    (547, 553, (
+    (550, 556, (
         '      <h2>Разделы</h2>\n'
         '      <ul>\n'
         '        <li><a href="/pedagogam/">Педагогам — материалы для урока</a></li>\n'
@@ -574,12 +599,12 @@ PUBLIC_LAYOUT_HOME_DELTA = (
         '        <li><a href="mailto:nata4os@bk.ru">Написать письмо</a></li>\n'
         '      </ul>\n'
     )),
-    (555, 560, (
+    (558, 563, (
         '  <div class="footer-bottom">\n'
         '    <p id="other-courses"><a class="lab-link" href="/laboratory/">Лаборатория репетитора</a></p>\n'
         '    MathExam · mathexam.space · Наталья Михайловна\n'
     )),
-    (562, 562, '\n'),
+    (565, 565, '\n'),
 )
 
 

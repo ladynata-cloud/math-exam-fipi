@@ -113,28 +113,31 @@
     }
     placement.addEventListener?.('change',placeTopics);
     placeTopics();
-    const fold = one('#mission .mission-principles');
-    const heading = one('#mission-title');
-    if (fold && heading && window.matchMedia) {
-      const compact = placement;
-      const control = button('mx-mission-button',heading.textContent);
-      const name = node('span','mx-mission-name',heading.textContent);
-      fold.id ||= 'mx-principles';
-      control.setAttribute('aria-controls',fold.id);
-      control.setAttribute('aria-expanded','false');
-      function refresh() {
-        control.hidden = !compact.matches;
-        name.hidden = compact.matches;
-        fold.hidden = compact.matches && control.getAttribute('aria-expanded') !== 'true';
-      }
-      heading.replaceChildren(name,control);
-      control.addEventListener('click',() => {
-        control.setAttribute('aria-expanded',String(control.getAttribute('aria-expanded') !== 'true'));
+    // The header may be parsed before the footer reaches the browser.
+    document.addEventListener('DOMContentLoaded', () => {
+      const fold = one('#mission .mission-principles');
+      const heading = one('#mission-title');
+      if (fold && heading && window.matchMedia) {
+        const compact = placement;
+        const control = button('mx-mission-button',heading.textContent);
+        const name = node('span','mx-mission-name',heading.textContent);
+        fold.id ||= 'mx-principles';
+        control.setAttribute('aria-controls',fold.id);
+        control.setAttribute('aria-expanded','false');
+        function refresh() {
+          control.hidden = !compact.matches;
+          name.hidden = compact.matches;
+          fold.hidden = compact.matches && control.getAttribute('aria-expanded') !== 'true';
+        }
+        heading.replaceChildren(name,control);
+        control.addEventListener('click',() => {
+          control.setAttribute('aria-expanded',String(control.getAttribute('aria-expanded') !== 'true'));
+          refresh();
+        });
+        compact.addEventListener?.('change',refresh);
         refresh();
-      });
-      compact.addEventListener?.('change',refresh);
-      refresh();
-    }
+      }
+    }, {once:true});
     const pending = node('div', 'mx-find mx-find-pending', 'Загружается поиск по школе…');
     front?.after(pending);
     document.addEventListener('DOMContentLoaded', () => {

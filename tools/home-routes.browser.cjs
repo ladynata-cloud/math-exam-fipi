@@ -10,9 +10,21 @@ const origin='https://mathexam.space';
 async function run(browser,width) {
   const ctx=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
   const errors=[];
+  // Force the parser to yield after the menu, before the mission HTML exists.
+  // A single-chunk local response can otherwise hide a first-load race.
   await ctx.route('**/*',route=>{
     const u=new URL(route.request().url());
     if (u.origin!==origin) return route.abort();
+    if(u.pathname==='/pause-after-menu.js') {
+      return route.fulfill({contentType:'application/javascript',body:
+        'document.body.dataset.earlyHeader=String(!!document.querySelector(".mx-menu-toggle")&&!document.querySelector("#mission"))'});
+    }
+    if(u.pathname==='/') {
+      const source=fs.readFileSync(path.join(root,'index.html'),'utf8');
+      const anchor='<!-- school-home:hero-start -->';
+      return route.fulfill({contentType:'text/html; charset=utf-8',body:source.replace(anchor,
+        '<script src="/pause-after-menu.js"></script>'+anchor)});
+    }
     const file=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
     if (!file.startsWith(root+path.sep) || !fs.statSync(file,{throwIfNoEntry:false})?.isFile()){
       errors.push(u.pathname);
@@ -29,6 +41,13 @@ async function run(browser,width) {
     const question=()=>p.locator('#task').innerText();
     await p.goto(origin+'/');
     await p.locator('#mx-school-query').waitFor();
+    assert.equal(await p.locator('body').getAttribute('data-early-header'),'true');
+    if(width<=760){
+      await click('.mx-mission-button');
+      assert.equal(await p.locator('#mission li:visible').count(),4);
+      await click('.mx-mission-button');
+      assert.equal(await p.locator('#mission li:visible').count(),0);
+    } else assert.equal(await p.locator('#mission li:visible').count(),4);
     assert.equal(await p.locator('.site-header .site-nav > a').count(),6);
     assert.equal(await p.locator('.choices .picker-card:visible').count(),6);
     const html=fs.readFileSync(path.join(root,'courses/index.html'),'utf8');
