@@ -327,15 +327,16 @@
       "placement": "before-head-close"
     },
     "ege-profil/exam/full-exam.html": {
-      "beforeSha256": "93c521cbba36b97d2321a33bef0563ab9bb10082f9a925641466de8aba4a1951",
-      "afterSha256": "38ba52d4e7fbbeb5d61ae93342e203c261c604edda671d860d77c2d14d1448c1",
-      "placement": "before-head-close"
+      "beforeSha256": "81d65cc8b390f26eece5a4aab646f1c043701949f8c9ddcbf01788430556915e",
+      "afterSha256": "8b206433df4bfc54ef31812617fa0099c1fda6dbcb261344ca6f74ce3e89ff98",
+      "placement": "before-head-close",
+      "sourceSha": "305688f952a2d0738004dd34f4cbad649ff4ca64"
     },
     "ege-profil/exam/variant.html": {
-      "beforeSha256": "c89e7bdcb7d79f10f03ffa2f86112cfce53882c32f48601bd7778791df3d110f",
-      "afterSha256": "4e97ede1c18d91de60fd48b4f92841305a3755616bcab28d9cbf8347674fabf4",
+      "beforeSha256": "b1c8ff901e43b4aa224a1ff35451b031e4fdbe5b2b6a1a5f39decfd8c1d2140c",
+      "afterSha256": "eecf9f4fbf3cb2bab2e05f9528913fbe6f246f53ca4d0ad1e7c5fcad49f339f3",
       "placement": "before-head-close",
-      "sourceSha": "46b58c5af1aa13f79b7ff4b30bc162959025052f"
+      "sourceSha": "1ff8cbbbfaccce08204de352a6cacaec8cfc6061"
     },
     "ege-profil/homework/index.html": {
       "beforeSha256": "df98d033e8490664179e7676544f6910f7530e33d1ff23e7a2920c0a441bdb2f",
@@ -343,10 +344,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "7b40ba11762f3335e19692d8359c1a7919d41b1a456addf462859949e67e3890",
-      "afterSha256": "0b8443aadd4e1cfd08de4d97d3636d7bede07e2102c60a90358e970841469c01",
+      "beforeSha256": "6c82f183976402160dc44e8fa080243f5fb9873988d18e71bedafdb7eeb61de6",
+      "afterSha256": "2013eba9fce986772f967111b4623ca3123bb4cc104c19880bb7515618401dca",
       "placement": "before-head-close",
-      "sourceSha": "1a9d55988097285310a2f700b237952582c0112e"
+      "sourceSha": "1ff8cbbbfaccce08204de352a6cacaec8cfc6061"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -354,10 +355,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "657130eaf444795c45ce90f7410d6863d7dadd574bb051c12fa5823f87dda299",
-      "afterSha256": "6d222b2dd40c3e4000d49f12a85c21612ac08a0b484ca7f0c15a1371f1579ad1",
+      "beforeSha256": "3a40c6328fc96ea6044e0962de9860b93a01f88e766eb005eb4c9d8aef562dc9",
+      "afterSha256": "951b2f0b66fcca46f5466e0eb178cce78a78ef59c44ecae299f7743cc6fed1a8",
       "placement": "before-head-close",
-      "sourceSha": "7dd168b9db022f63427d78f95924a9d7558d272e"
+      "sourceSha": "1ff8cbbbfaccce08204de352a6cacaec8cfc6061"
     },
     "ege-profil/review.html": {
       "beforeSha256": "5effe8293bf705faef8f72b5f9d1c780cb5eaea3fde3bd7d052c6688ea9ee411",
@@ -468,9 +469,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/planimetry-t17.html": {
-      "beforeSha256": "ab89d344ca5ab16d723cc0d0cb3406a53d1527a3549aadc5b5acf6eda1ec34fc",
-      "afterSha256": "647a7ff6cc68f135fef590eb49c66ea97595ad6fda88ad16954c43ca307aa111",
-      "placement": "before-head-close"
+      "beforeSha256": "603cdc34e4f4ccde5b4b0ffed4e0a28b234764739a07bae5056106b4cdf1f47f",
+      "afterSha256": "26900359d4b89ba3e90adde57325a141090b3821d946ee095c117fb78de1ca35",
+      "placement": "before-head-close",
+      "sourceSha": "9c8e6f9c558177f91c3875bd5b8cdc4235bef69c"
     },
     "ege-profil/trainers/planimetry-yashchenko-t1.html": {
       "beforeSha256": "3dfdfd6aa93d86dec58c067ce415bf80d471aa9ef0384edafb94efa24ed8ea1e",
@@ -488,10 +490,9 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/stereo-t14.html": {
-      "beforeSha256": "5fda5b62e35953dbbac61715d071b45680550f669ce8780883d2b8b9aabfa54f",
-      "afterSha256": "9a7dd637bfa503cf238914fa846f7e716bcb3868183b63360f9d8620af69e06b",
-      "placement": "before-head-close",
-      "sourceSha": "7dd168b9db022f63427d78f95924a9d7558d272e"
+      "beforeSha256": "a27b36de81e91fd32c5a32912456ace144df4e4ac436789b1327cc626e7c4ed8",
+      "afterSha256": "1c05f7cc63c63787babd7eb3a710b21e31f56abba4e03e27ce5d6af501fae5da",
+      "placement": "before-head-close"
     },
     "ege-profil/trainers/stereo/index.html": {
       "beforeSha256": "43b74161de2cdac4b114a3e7277acd6ca029ca3354afb003d604cc34742f7073",
@@ -3467,10 +3468,10 @@
       "sourceSha": "70ffcdb3d760082c3e8782790028c0a5d7bb389f"
     },
     "ege-profil/space-methods/index.html": {
-      "beforeSha256": "6d115c25a906d6960fab6f86f1a82b3b603c7519fedff36b62464b3d0bbcf76e",
-      "afterSha256": "488ad6574b91c12e949681eaefd381edbf840bc7fdf9a12d2344c3f315cb518c",
+      "beforeSha256": "680fd42d5e91407d759022b6f24432e1dc4784c968cd1565ccbfc5fd88f41014",
+      "afterSha256": "37b5d87f998530c9909b0ae7ed5e17ab5cb52a381ba7d95ac4597b641da5e853",
       "placement": "before-head-close",
-      "sourceSha": "7dd168b9db022f63427d78f95924a9d7558d272e"
+      "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
     },
     "stereo-course/pogorelov-10-11/index.html": {
       "beforeSha256": "21685a2b2b92066721bc4aa49c6f77bfeb7590380da7600c56e6f511a5ed09cc",
@@ -3519,6 +3520,12 @@
       "afterSha256": "2d0f8ef63bba13d0197ee36712bba82f81430721dfe426c23dd0e78a72a0dc62",
       "placement": "before-head-close",
       "sourceSha": "bc572c932047f6e28921c960468bdda987f9e06e"
+    },
+    "ege-profil/part-two/plane-exam.html": {
+      "beforeSha256": "29083f5d8103ae60a67f0b8488503fc6de895f0e0150b0a2cf03908ee1ecad0e",
+      "afterSha256": "8b05c56b72bade5afa30d90c49d0a8a85e76d8ed896d55bac4d1defdf4945e06",
+      "placement": "before-head-close",
+      "sourceSha": "fc276c9714573b6b48b88630464d868ce79da9a3"
     }
   },
   "provenance": {
@@ -4205,7 +4212,8 @@
     "school/merzlyak/index.html": "sitemap; courses/index.html; trainers/index.html",
     "school/nikolsky11/index.html": "sitemap; courses/index.html; trainers/index.html",
     "stereo-course/guide/index.html": "sitemap",
-    "trainers/college-stereometry/sphere/index.html": "sitemap; trainers/college-stereometry/index.html"
+    "trainers/college-stereometry/sphere/index.html": "sitemap; trainers/college-stereometry/index.html",
+    "ege-profil/part-two/plane-exam.html": "sitemap; ege-profil/index.html"
   },
   "excluded": {
     "school/peterson6/index.html": "private/archived/helper/board/offline",
@@ -9805,9 +9813,56 @@
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or navigator placement."
     },
     {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "305688f952a2d0738004dd34f4cbad649ff4ca64",
+      "task": "docs/tasks/PROFILE_17_PROOF_20261227.md",
+      "changedPaths": [
+        "ege-profil/exam/full-exam.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "93c521cbba36b97d2321a33bef0563ab9bb10082f9a925641466de8aba4a1951",
+        "afterSha256": "38ba52d4e7fbbeb5d61ae93342e203c261c604edda671d860d77c2d14d1448c1",
+        "placement": "before-head-close"
+      },
+      "reason": "Profile 17 proof course, independent practice and evaluation. Exact navigator pair preserved.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
       "previousSourceSha": "46b58c5af1aa13f79b7ff4b30bc162959025052f",
-      "sourceBaseSha": "7dd168b9db022f63427d78f95924a9d7558d272e",
-      "task": "docs/tasks/PROFILE14_ROUTE_20261227.md",
+      "sourceBaseSha": "1ff8cbbbfaccce08204de352a6cacaec8cfc6061",
+      "task": "docs/tasks/PROFILE_17_PROOF_20261227.md",
+      "changedPaths": [
+        "ege-profil/exam/variant.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c89e7bdcb7d79f10f03ffa2f86112cfce53882c32f48601bd7778791df3d110f",
+        "afterSha256": "4e97ede1c18d91de60fd48b4f92841305a3755616bcab28d9cbf8347674fabf4",
+        "placement": "before-head-close",
+        "sourceSha": "46b58c5af1aa13f79b7ff4b30bc162959025052f"
+      },
+      "reason": "Profile 17 proof course, independent practice and evaluation. Exact navigator pair preserved.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "1a9d55988097285310a2f700b237952582c0112e",
+      "sourceBaseSha": "1ff8cbbbfaccce08204de352a6cacaec8cfc6061",
+      "task": "docs/tasks/PROFILE_17_PROOF_20261227.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7b40ba11762f3335e19692d8359c1a7919d41b1a456addf462859949e67e3890",
+        "afterSha256": "0b8443aadd4e1cfd08de4d97d3636d7bede07e2102c60a90358e970841469c01",
+        "placement": "before-head-close",
+        "sourceSha": "1a9d55988097285310a2f700b237952582c0112e"
+      },
+      "reason": "Profile 17 proof course, independent practice and evaluation. Exact navigator pair preserved.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "46b58c5af1aa13f79b7ff4b30bc162959025052f",
+      "sourceBaseSha": "1ff8cbbbfaccce08204de352a6cacaec8cfc6061",
+      "task": "docs/tasks/PROFILE_17_PROOF_20261227.md",
       "changedPaths": [
         "ege-profil/part-two/index.html"
       ],
@@ -9817,38 +9872,22 @@
         "placement": "before-head-close",
         "sourceSha": "46b58c5af1aa13f79b7ff4b30bc162959025052f"
       },
-      "reason": "Profile 14 proof practice, personal route and precision fixes. Keep the two existing navigator includes unchanged.",
-      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
-    },
-    {
-      "previousSourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8",
-      "sourceBaseSha": "7dd168b9db022f63427d78f95924a9d7558d272e",
-      "task": "docs/tasks/PROFILE14_ROUTE_20261227.md",
-      "changedPaths": [
-        "ege-profil/space-methods/index.html"
-      ],
-      "previousBinding": {
-        "beforeSha256": "680fd42d5e91407d759022b6f24432e1dc4784c968cd1565ccbfc5fd88f41014",
-        "afterSha256": "37b5d87f998530c9909b0ae7ed5e17ab5cb52a381ba7d95ac4597b641da5e853",
-        "placement": "before-head-close",
-        "sourceSha": "2233947b393ebeeb34a9804d574c14fe14e6e2b8"
-      },
-      "reason": "Profile 14 proof practice, personal route and precision fixes. Keep the two existing navigator includes unchanged.",
+      "reason": "Profile 17 proof course, independent practice and evaluation. Exact navigator pair preserved.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     },
     {
       "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
-      "sourceBaseSha": "7dd168b9db022f63427d78f95924a9d7558d272e",
-      "task": "docs/tasks/PROFILE14_ROUTE_20261227.md",
+      "sourceBaseSha": "9c8e6f9c558177f91c3875bd5b8cdc4235bef69c",
+      "task": "docs/tasks/PROFILE_17_PROOF_20261227.md",
       "changedPaths": [
-        "ege-profil/trainers/stereo-t14.html"
+        "ege-profil/trainers/planimetry-t17.html"
       ],
       "previousBinding": {
-        "beforeSha256": "a27b36de81e91fd32c5a32912456ace144df4e4ac436789b1327cc626e7c4ed8",
-        "afterSha256": "1c05f7cc63c63787babd7eb3a710b21e31f56abba4e03e27ce5d6af501fae5da",
+        "beforeSha256": "ab89d344ca5ab16d723cc0d0cb3406a53d1527a3549aadc5b5acf6eda1ec34fc",
+        "afterSha256": "647a7ff6cc68f135fef590eb49c66ea97595ad6fda88ad16954c43ca307aa111",
         "placement": "before-head-close"
       },
-      "reason": "Profile 14 proof practice, personal route and precision fixes. Keep the two existing navigator includes unchanged.",
+      "reason": "Profile 17 proof course, independent practice and evaluation. Exact navigator pair preserved.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     }
   ],
@@ -10106,6 +10145,14 @@
         "trainers/college-stereometry/sphere/index.html"
       ],
       "reason": "Owner-approved sphere lesson with contextual error feedback and dedicated browser acceptance."
+    },
+    {
+      "sourceBaseSha": "fc276c9714573b6b48b88630464d868ce79da9a3",
+      "task": "docs/tasks/PROFILE_17_PROOF_20261227.md",
+      "addedPages": [
+        "ege-profil/part-two/plane-exam.html"
+      ],
+      "reason": "Profile 17 written exam tasks. A public entry in the profile catalog and an exact shared navigator pair."
     }
   ]
 }

@@ -114,6 +114,8 @@ function parameterGraphRoutes(){
 function mountSkills(number,lesson){
  if(!root.ProfileSkillMap||root.self!==root.top)return;
  let target=main.querySelector('.modes');
+ if(number===18&&main.querySelector('.path17 .p17grid'))target=main.querySelector('.path17 .p17grid>div');
+ else if(number===18&&target)target=main.querySelector('.task-theory .panel')||target;
  if(!target){
   target=document.createElement('div');
   const path=number===20&&!lesson&&main.querySelector('.r19-path');
@@ -489,6 +491,7 @@ function bindStereoRouteMap(){
 function exam(number){
  const group=chapterLessons(number);if(!group.length)return missing();const s=stats(group),last=resume(group);
  main.innerHTML=`<a class="back" href="#map">← Все номера второй части</a><p class="eyebrow">ЕГЭ 2027 · ${esc(labelFor(number))}</p><h1>${titles[number]}</h1>${badges(s)}${number===20&&root.self===root.top?`<p><a class="button quiet" href="/trainers/ege-methods.html">Оценка плюс пример</a></p>`:''}${last?`<p><a class="button" href="${taskURL(last.task.id,(last.r.helped||last.r.constructionStep>0)&&!last.r.drafts.openFinal?.trim()?'guided':modeFor(last.index))}">Продолжить сохранённое условие</a></p>`:''}<div class="grid">${group.map((lesson,i)=>`<section class="card"><span class="eyebrow">Тема ${i+1} из ${group.length}</span><h2>${esc(lesson.title)}</h2><p>${esc(lesson.goal)}</p><p class="caption">${lesson.tasks.length} условий · ${stats([lesson]).independent} самостоятельных ответов</p><a class="button" href="#lesson/${lesson.id}">Начать или продолжить</a></section>`).join('')}</div><section class="panel"><h2>Проверка без подсказок</h2><p>Выберите по одному новому условию каждой темы. Сначала сами определите способ решения. После проверки вернитесь к темам, где понадобилась помощь.</p><div class="actions">${group.map(l=>{const choice=practiceChoice(l),unseen=choice?.task||l.tasks[3];return `<a class="button quiet" href="${taskURL(unseen.id,'independent')}">${esc(l.title)}${!choice?' · повтор':hasIndependentWork(choice.r)?' · продолжить':''}</a>`;}).join('')}</div></section>`;
+ if(number===18)root.PlaneRoute17?.map(main,group,store);
  if(number===15){
   const markup=stereoRouteMap(group);
   if(markup){
@@ -557,6 +560,7 @@ function lessonView(lesson){
  const stereoRoute=lesson.exam===15&&stereoRoutes.find(r=>r.id===lesson.id);
  if(stereoRoute)main.querySelector('h1').insertAdjacentHTML('afterend',`<section class="panel" aria-label="Маршрут стереометрии"><p><a href="${spaceCourse}#route">Мой маршрут №14 · 12 этапов</a></p><p><strong>Первый ход:</strong> ${esc(stereoRoute.first)}</p><p>${stereoSpaceLinks(stereoRoute)}</p><p>Если не получается: ${stereoPrep(stereoRoute)}</p><p><a href="${groupURL(15)}">← Вся карта маршрутов стереометрии</a></p></section>`);
  if(numberLab){numbers.session(main,lesson);mountSkills(lesson.exam);workshopLink(lesson,true);return;}
+ if(lesson.exam===18)root.PlaneRoute17?.lesson(main,lesson);
  mountSkills(lesson.exam,lesson);
  const lab=document.getElementById('model-lab');
  if(!hasEquationLab&&!root.ProfilePartTwoLabs){lab.hidden=true;return;}
@@ -959,6 +963,7 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
  if(viewVersion!==routeVersion)return;
  const {lesson,index}=item;
  const isNumber=numbers?.has(lesson);
+ const plane=lesson.exam===18,planeBlind=plane&&mode==='independent';
  const noMethod=isNumber&&mode==='independent';
  const task=noMethod?numbers.independent(item.task):item.task;
  const sameTask=previous?.item.task.id===task.id;
@@ -972,10 +977,10 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
  const conflictingDraft=captureProofConflict?.(r.drafts.proof)??null;
  const equation=root.ProfileEquationFields?.forTask(lesson,task,mode,independentEligible);
  const examPractice=mode==='independent' && equation?.answer.type==='finite-pi' && root.location.hash.endsWith('/trig-exam');
- const returnURL=examPractice?'#fipi/2027/13/school/exam':'#lesson/'+lesson.id;
- const backLabel=noMethod?'К теме':examPractice?'К самостоятельным работам':lesson.title;
- const taskTitle=noMethod?'Самостоятельная задача №19':examPractice?'Самостоятельная работа №13':lesson.title;
- const proofTask=examPractice?{...task,proof:{prompt:'Запишите решение обоих пунктов и обоснуйте полноту ответа.',criteria:[
+ const returnURL=planeBlind?'#fipi/2027/17':examPractice?'#fipi/2027/13/school/exam':'#lesson/'+lesson.id;
+ const backLabel=planeBlind?'К маршруту № 17':noMethod?'К теме':examPractice?'К самостоятельным работам':lesson.title;
+ const taskTitle=planeBlind?'Самостоятельная задача № 17':noMethod?'Самостоятельная задача №19':examPractice?'Самостоятельная работа №13':lesson.title;
+ const proofTask=planeBlind?{...task,proof:{...task.proof,prompt:'Сначала запишите пункт а). Обоснуйте каждый переход. Затем решите б) и отметьте, где использован результат а), или приведите независимый способ.'}}:examPractice?{...task,proof:{prompt:'Запишите решение обоих пунктов и обоснуйте полноту ответа.',criteria:[
   'Каждый переход обоснован с учётом его условий.',
   'Записаны все решения исходного уравнения.',
   'Для каждого выбранного угла показано, почему он входит в промежуток. Обосновано, почему других подходящих углов нет.'
@@ -1067,7 +1072,7 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
     await store.flush();
     if(isCurrent())root.location.assign(first.href);
    });
-   if(lesson.exam===15)main.querySelector('.task-layout').after(first);
+   if(lesson.exam===15||plane)main.querySelector('.task-layout').after(first);
    else main.querySelector('h1').after(first);
   }
  }
@@ -1075,7 +1080,8 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   const layout=main.querySelector('.task-layout'),modes=main.querySelector('.modes');
   layout.querySelector('.work').prepend(modes);
  }
- if(!isFinance(lesson)&&!examPractice&&!noMethod)mountSkills(lesson.exam,setFields?undefined:lesson);
+ if(plane)root.PlaneRoute17?.task(main,item,mode,r,store);
+ if(!isFinance(lesson)&&!examPractice&&!noMethod&&!planeBlind)mountSkills(lesson.exam,setFields?undefined:lesson);
  if(lesson.exam===15){
   const modes=main.querySelector('.modes');
   // Keep every mode directly reachable, including when returning from a
@@ -1128,6 +1134,17 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
  if(fieldHints&&r.hints.includes(99)&&document.getElementById('field-help')){
   for(const button of main.querySelectorAll('[data-cue]'))button.onclick=()=>selectFieldHelp(+button.dataset.cue,true);
   selectFieldHelp(helpIndex(),false);
+  if(plane&&root.PlaneRoute17){
+   const last=r.attempts.findLast(a=>a.kind==='final');
+   if(last&&!last.correct)finalFields.forEach((f,i)=>{
+    const value=observedFinal[i].trim();
+    if(value&&value===last.answers[i]&&!check(f.answers,value)){
+     const note=document.createElement('p');
+     note.className='p17-cue';note.textContent=root.PlaneRoute17.feedback(task,'final',i,value,r);
+     document.getElementById('field-help-'+i).prepend(note);
+    }
+   });
+  }
  }
  offerGraph(r);
  main.querySelectorAll('.modes a').forEach(link=>link.addEventListener('click',event=>{if(link.getAttribute('href')===root.location.hash){event.preventDefault();render();}}));
@@ -1186,12 +1203,15 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
    if(fieldHints){
     const shown=r.hints.includes(99);
     const rest=wrongFields.slice(1).map(i=>i+1);
-    const detail=spatialFeedback(task,first,values[first]);
+    const detail=plane&&(!planeBlind||shown)?root.PlaneRoute17?.feedback(task,'final',first,values[first],updated):spatialFeedback(task,first,values[first]);
     const message='Проверьте поле «'+finalFields[first].label+'».'+(detail?' '+detail:'')+
      (rest.length?' Ещё нужно исправить '+(rest.length===1?'поле ':'поля ')+rest.join(', ')+'.':'')+
      (shown?' Подсказка к нему открыта ниже.':' Нажмите «Хочу подсказку», чтобы разобрать это поле.');
     feedback(message,'error');
-    if(shown)selectFieldHelp(first,false);
+    if(shown){
+     if(plane)main.querySelectorAll('.p17-cue').forEach(node=>node.remove());
+     selectFieldHelp(first,false);
+    }
    }else{
     const guidance=(isNumber?numbers.finalError(task,first):'Сверьте ограничения и вычисления.')+(updated.wrong>=2?' Можно открыть подсказку.':'');
     feedback(openResult?(first===0?openResult.hint:'Проверьте поле «'+finalFields[first].label+'».'):`Проверьте поля ${wrongFields.map(i=>i+1).join(', ')}. ${guidance}`,'error');
@@ -1231,7 +1251,7 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
    }
    input.setAttribute('aria-invalid','true');
    const opened=document.getElementById('step-advice');
-   const message=opened?'Пока не совпало. Проверьте этот шаг по подсказке ниже.':step.hint;
+   const message=(plane&&root.PlaneRoute17?.feedback(task,'step-'+i,0,value,store.read(task.id)))||(opened?'Пока не совпало. Проверьте этот шаг по подсказке ниже.':step.hint);
    const note=feedback(message,'error',true);
    input.focus({preventScroll:true});
    (opened||note).scrollIntoView?.({block:'nearest'});
@@ -1331,7 +1351,8 @@ function addVisualPractice(route){
  else{
   box.append(first);
   const related=number===19&&main.querySelector('.n19-more');
-  if(related)related.after(box);else title.after(box);
+  const panel=number===17&&main.querySelector('.path17 .p17grid>div');
+  if(panel)panel.append(box);else if(related)related.after(box);else title.after(box);
  }
  if(number===17)return;
  const link=document.createElement('a');
@@ -1360,7 +1381,7 @@ root.addEventListener('hashchange',async()=>{
  const hash=root.location.hash,[page,id]=hash.slice(1).split('/');
  const lessonId=page==='task'?byTask.get(id)?.lesson.id:page==='lesson'?id:'';
  await render();
- if(root.location.hash===hash&&(page==='work19'||(page==='exam'&&id==='20')||hash==='#fipi/2027/19'||lessonId.startsWith('numbers-')||(page==='exam'&&id==='19')||(page==='fipi'&&hash==='#fipi/2027/18')||Object.hasOwn(parameterGraphs,lessonId)))root.scrollTo(0,0);
+ if(root.location.hash===hash&&(hash==='#fipi/2027/17'||lessonId.startsWith('p2-18-')||page==='work19'||(page==='exam'&&id==='20')||hash==='#fipi/2027/19'||lessonId.startsWith('numbers-')||(page==='exam'&&id==='19')||(page==='fipi'&&hash==='#fipi/2027/18')||Object.hasOwn(parameterGraphs,lessonId)))root.scrollTo(0,0);
 });
 root.addEventListener('storage',event=>{
  if(!event.key?.startsWith(API.PREFIX)||main.querySelector('.w19'))return;
