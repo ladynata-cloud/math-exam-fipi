@@ -223,6 +223,44 @@
   [data-mx-school] .site-header .site-nav {margin-block:0}
   [data-mx-school="courses"] .site-header {background:#fff}
   [data-mx-school="courses"] .site-header .site-nav a {font-weight:500}
+  /* Only the five enhanced public headers use this row. Keep local links
+     in a disclosure so opening it on a desktop does not shift the lesson. */
+  [data-mx-school] .site-header .mx-hub-nav {margin-left:auto}
+  [data-mx-school] .site-header .mx-hub-nav > a {
+    display:flex;align-items:center;min-height:44px;font-weight:600;white-space:nowrap
+  }
+  [data-mx-school] .mx-hub-more {position:relative;font:600 15px/1.35 var(--mx-ui);color:var(--mx-deep)}
+  [data-mx-school] .mx-hub-more summary {
+    display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none
+  }
+  [data-mx-school] .mx-hub-more summary::-webkit-details-marker {display:none}
+  [data-mx-school] .mx-hub-more summary::after {
+    content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;
+    transform:translateY(-2px) rotate(45deg)
+  }
+  [data-mx-school] .mx-hub-more[open] summary::after {transform:translateY(2px) rotate(225deg)}
+  [data-mx-school] .mx-hub-links {
+    position:absolute;z-index:25;right:0;top:100%;display:grid;width:230px;
+    max-height:min(70vh,390px);overflow:auto;overscroll-behavior:contain;
+    background:#fff;border:1px solid var(--mx-edge);border-radius:12px;
+    box-shadow:0 6px 22px #12343c1a;padding:8px 15px
+  }
+  [data-mx-school] .site-header .mx-hub-links a {display:flex;align-items:center;min-height:44px;font-weight:500}
+  [data-mx-school="vpr"] .vpr-header.site-header {position:static}
+  [data-mx-school="vpr"] .vpr-header .vpr-wrap.container {max-width:1100px;padding-block:8px}
+  /* Retain the fast links in the page when the header is collapsed, embedded
+     or not enhanced. On a wide screen only hide exact duplicates. */
+  @media (min-width:761px) {
+    [data-mx-school="catalog"]:has(.mx-hub-nav) #trainer-search nav.stats > a:is([href="/courses/"],[href="/pedagogam/"],[href$="/learning/#route"]),
+    [data-mx-school="courses"]:has(.mx-hub-nav) #library .library-top > a[href$="/learning/#route"],
+    [data-mx-school="courses"]:has(.mx-hub-nav) #library .library-paths > a:is([href="/#ekzameny"],[href="/pedagogam/"]) {display:none}
+  }
+  @media (min-width:761px) and (max-width:940px) {
+    [data-mx-school] .site-header .container:has(.mx-hub-nav) {padding-inline:12px;gap:8px}
+    [data-mx-school] .site-header .mx-hub-nav {gap:2px 8px}
+    [data-mx-school] .site-header .mx-hub-nav > a,
+    [data-mx-school] .mx-hub-more {font-size:13px}
+  }
   [data-mx-school="courses"] main > .eyebrow {margin:14px 0}
   [data-mx-school="catalog"] .search-box #search:focus {outline:none}
   [data-mx-school="catalog"] .search-box:focus-within {outline:2px solid var(--mx-accent);outline-offset:3px}
@@ -250,6 +288,11 @@
     [data-mx-school="home"] .site-header .mx-menu-toggle[aria-expanded="false"] + .site-nav a:not([href="/pedagogam/"]):not([href="/trainers/"]) {display:none}
     [data-mx-school="home"] .site-header .mx-menu-toggle + .site-nav a[href="/pedagogam/"] {color:var(--mx-accent);font-weight:700}
     [data-mx-school] .site-header .mx-menu-toggle + .site-nav a {display:flex;align-items:center;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+    [data-mx-school] .mx-hub-more {grid-column:1/-1;border-top:1px solid var(--mx-edge)}
+    [data-mx-school] .mx-hub-links {
+      position:static;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;
+      width:100%;max-height:none;overflow:visible;border:0;padding:0;box-shadow:none
+    }
     [data-mx-school] .mx-picks > .mx-route,[data-mx-school] .mx-match > .mx-route {scroll-margin-bottom:76px}
     [data-mx-school] .mx-find .mx-input::placeholder {font-size:15px}
     [data-mx-school] .mx-find .mx-input {font-size:16px}

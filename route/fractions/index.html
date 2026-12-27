@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сложение дробей с разными знаменателями по шагам | MathExam</title>
+<meta name="description" content="Тренажёр для 5–6 классов. Найди общий знаменатель на полосках и сложи дроби. Если трудно, повтори таблицу умножения, вернись к задаче и проверь себя на новом примере.">
+<link rel="canonical" href="https://mathexam.space/route/fractions/">
+<meta name="theme-color" content="#103d40">
+<style>
+:root{--ink:#10363b;--green:#00685f;--muted:#465f61;--line:#d2dfd8;--mint:#e8f4ee;--ochre:#9a5312}
+*{box-sizing:border-box}
+body{margin:0;background:#f8f8f0;color:var(--ink);font:17px/1.52 system-ui,sans-serif}
+a{color:var(--green);text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+button{min-height:46px;font-weight:650;line-height:1.3;border-radius:11px;padding:.75em 1em;background:white;border:1px solid #a6bdb8;cursor:pointer}
+button:hover{background:var(--mint)}
+:focus-visible{outline:3px solid #a25716;outline-offset:4px}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,main,footer{width:min(790px,92%);margin:auto}
+nav,footer,.actions,.bottom{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+nav{padding:16px 0;font-size:15px;font-weight:600}
+.logo{display:flex;align-items:center;gap:.4em;color:var(--ink);font:bold 23px Georgia,serif;text-decoration:none}
+.logo span{background:var(--ink);color:white;border-radius:8px;padding:3px 7px;font-weight:400}
+main{padding:clamp(16px,4vw,42px) 0}
+h1,h2,p{margin:0}
+h1{font:700 clamp(34px,5vw,52px)/1.12 Georgia,serif;letter-spacing:-.035em;margin:.1em 0 .55em}
+h2{font-size:clamp(21px,3vw,26px);line-height:1.24;letter-spacing:-.025em;scroll-margin-top:2em}
+h2:focus{outline:none}
+.eyebrow{color:var(--green);font-size:14px;font-weight:680}
+#work{background:#fff;border-radius:24px;border:1px solid var(--line);box-shadow:0 9px 24px #11383c06;overflow:hidden}
+ol{list-style:none;display:flex;margin:0;padding:0;background:#f0f5ef;border-bottom:1px solid var(--line)}
+li{flex:1;text-align:center;padding:13px 5px;font-size:15px;font-weight:650;color:var(--muted)}
+li[aria-current]{background:var(--ink);color:white}
+form{padding:clamp(16px,4vw,34px);display:grid;gap:17px}
+.lead{color:var(--muted);margin-top:6px}
+.math{font:600 30px/1.2 Georgia,serif;font-variant-numeric:lining-nums;display:flex;gap:.48em;align-items:center;justify-content:center}
+.frac{display:inline-grid;text-align:center;vertical-align:middle;align-items:center;font-variant-numeric:tabular-nums}
+.frac>span{padding:.08em .2em;min-width:1.25em}
+.frac>span+span{border-top:2px solid currentColor}
+input{border:1.5px solid #779994;border-radius:8px;min-height:44px;text-align:center;min-width:0;width:3em;background:white;font:600 24px/1.2 system-ui,sans-serif}
+input[aria-invalid]{border-color:#ad5100;box-shadow:0 0 0 1px #ad5100}
+input.wide{width:4.7em}
+.exercise{background:#f5f8f4;border:1px solid #dfe9e1;border-radius:16px;display:grid;gap:15px;padding:18px 10px}
+.stripRow{display:grid;align-items:center;grid-template-columns:2.2em 1fr;gap:.6em;font:600 19px Georgia,serif}
+.ribbon{display:grid;border:1px solid #426760;border-radius:5px;overflow:hidden;min-height:33px;background:white}
+.ribbon i+i{border-left:1px solid #819d91}
+.ribbon .mark{border-left:2px solid var(--ink)}
+.ribbon .filled{background:#64baa4}
+.stripRow~.stripRow .filled{background:#f0b862}
+.group{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:17px;font-weight:650}
+.group b{padding:3px 7px;background:white;border:1px solid var(--line);border-radius:6px}
+.group b.match{border-color:#35766a;background:#caeade}
+.actions{justify-content:flex-start;margin-top:2px}
+.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover{background:#064d47}
+.caption{font-size:15px;color:var(--muted);text-align:center}
+.feedback:not(:empty){border-left:4px solid var(--green);background:var(--mint);padding:12px 15px;border-radius:0 10px 10px 0}
+.feedback:empty{display:none}
+.feedback.warn{background:#fff4df;border-color:var(--ochre);color:#683b15}
+.feedback button{display:block;margin-top:12px;font-size:16px}
+#restart{font-size:15px;background:none;border:0;color:var(--green);padding:0;text-decoration:underline;text-underline-offset:.22em}
+.bottom{font-size:14px;color:var(--muted);margin:6px 0 18px}
+summary{cursor:pointer;font-weight:650;min-height:44px;line-height:1.4;padding:10px 0}
+.links{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 22px}
+.links a{padding:9px 0;min-height:44px;font-weight:600}
+footer{border-top:1px solid var(--line);padding:22px 0 32px;font-size:15px}
+[hidden]{display:none!important}
+@media(max-width:520px){
+  body{font-size:16px}
+  .logo{font-size:20px}
+  .math{font-size:25px;gap:.34em}
+  input{font-size:21px}
+  .actions button,.links a{width:100%}
+  li{font-size:13px;padding:12px 3px}
+  .actions,.bottom{gap:6px}
+  #work{border-radius:18px}
+  nav{padding:10px 0}
+  form{gap:13px}
+  .exercise{padding:14px 6px}
+  .links{grid-template-columns:1fr}
+}
+[data-school-navigator]{width:44px;height:44px;flex:none}
+@media(max-width:400px){nav{gap:5px;font-size:14px}.logo{font-size:19px;gap:5px}}
+@media(max-width:350px){.math{font-size:21px}.math input{font-size:18px}.stripRow{gap:2px}.exercise{padding-inline:3px}li{font-size:12px}}
+</style>
+</head>
+<body>
+<header id="mathexam-home-navigation"><nav aria-label="Разделы MathExam"><a class="logo" data-mathexam-home-link href="/" target="_self" aria-label="MathExam — на главную"><span aria-hidden="true">∑</span>MathExam</a><a href="/#drobi">← К дробям</a><span data-school-navigator></span></nav></header>
+<main>
+<p class="eyebrow">5–6 классы · Проверка с разбором</p>
+<h1>Сложение дробей</h1>
+<section id="work" aria-label="Задание">
+<noscript><p>Для проверки ответов включи JavaScript. Можно также открыть <a href="/topics/obyknovennye-drobi/">разбор обычных дробей</a>.</p></noscript>
+</section>
+<div class="bottom"><span id="saved"></span><button id="restart" hidden>Другой пример</button></div>
+<details id="more">
+<summary>Ещё тренажёры по теме</summary>
+<div class="links">
+<a href="/trainers/oge-basics/fraction-common-denominator.html?start=strips">Сложение и вычитание дробей</a>
+<a href="/trainers/grade6-nok.html">Как найти НОК</a>
+<a href="/trainers/oge-basics/multiplication-division/multiplication-mixed.html">Таблица умножения</a>
+<a href="/foundations/">Курс «Математические основы»</a>
+</div>
+</details>
+</main>
+<footer><a href="/">Главная MathExam</a><a href="/privacy/">Как сайт использует данные</a></footer>
+<script>
+(() => {
+'use strict';
+// Соседние задания требуют разных общих знаменателей.
+const tasks = [
+  [1,4,1,6], [2,9,1,6], [3,8,1,6], [2,5,1,3],
+  [3,4,1,6], [1,3,3,8], [1,5,2,3], [1,6,1,9],
+  [1,2,1,3], [2,3,1,4], [1,6,1,8], [2,7,1,3]
+];
+const get = id => document.getElementById(id);
+const key = 'mathexam.route.fractions.v1';
+const phases = ['solve','lcm','times','change','retry','done'];
+const initial = i => ({i,phase:'solve',solo:false,help:false,table:false,row:0,fields:[],accepted:false});
+const fresh = i => (i+1)%tasks.length;
+function problem(i) {
+  const [a,b,c,d] = tasks[i];
+  let n = b;
+  while (n%d) n += b;
+  const left = a*(n/b), right = c*(n/d);
+  const facts = [];
+  for (const unit of [b,d]) {
+    for (let k=2;k<=n/unit;k++) facts.push([unit,k]);
+  }
+  return {a,b,c,d,n,left,right,sum:left+right,facts};
+}
+let state = initial(0);
+function read() {
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+    if (!data || !Number.isInteger(data.i) || !tasks[data.i] || !phases.includes(data.phase)
+      || !Number.isInteger(data.row) || data.row<0 || data.row>problem(data.i).facts.length
+      || !Array.isArray(data.fields) || !data.fields.every(x=>typeof x==='string' && /^\d{0,6}$/.test(x))) return;
+    state = {i:data.i,phase:data.phase,row:data.row,solo:!!data.solo,
+      help:!!data.help,table:!!data.table,fields:data.fields.slice(0,2),accepted:data.accepted===true};
+  } catch {}
+}
+function save() {
+  try {
+    localStorage.setItem(key,JSON.stringify(state));
+    get('saved').textContent = 'Твой шаг сохраняется в этом браузере.';
+  } catch {
+    get('saved').textContent = 'Сейчас шаги сохраняются только до закрытия страницы.';
+  }
+}
+const frac = (a,b) => {
+  const label = typeof a==='number'?' role="img" aria-label="Дробь с числителем '+a+' и знаменателем '+b+'"':'';
+  return '<span class="frac"'+label+'><span>'+a+'</span><span>'+b+'</span></span>';
+};
+const input = (name,wide=false) => '<input type="text" inputmode="numeric" autocomplete="off" aria-label="'+name+'" class="'+(wide?'wide':'')+'">';
+const answer = () => frac(input('Числитель ответа',true),input('Знаменатель ответа',true));
+const math = body => '<div class="math">'+body+'</div>';
+const equation = p => frac(p.a,p.b)+' + '+frac(p.c,p.d);
+const box = body => '<div class="exercise">'+body+'</div>';
+const original = p => math(equation(p));
+const action = (id,title,primary=false) => '<button type="'+(id==='check'?'submit':'button')+'" id="'+id+'" class="'+(primary?'primary':'')+'">'+title+'</button>';
+function strip(a,b,n=b) {
+  const part=n/b;
+  let cells='';
+  for (let i=0;i<n;i++) cells+='<i class="'+(i<a*part?'filled ':'')+(i && i%part===0?'mark':'')+'"></i>';
+  return '<div class="stripRow">'+frac(a,b)+'<div class="ribbon" role="img" aria-label="Закрашено '+(a*part)+' из '+n+' равных частей" style="grid-template-columns:repeat('+n+',1fr)">'+cells+'</div></div>';
+}
+function rows(p) {
+  return [p.b,p.d].map(unit=>{
+    const multiples=[unit];
+    p.facts.slice(0,state.row).forEach(([u,k])=>{ if (u===unit) multiples.push(u*k); });
+    return '<div class="group">Кратные '+unit+' '+multiples.map(x=>'<b class="'+(x===p.n&&state.row===p.facts.length?'match':'')+'">'+x+'</b>').join('')+'</div>';
+  }).join('');
+}
+const fields = () => [...document.querySelectorAll('#work input')];
+function go(phase) {
+  state.phase=phase;
+  state.accepted=false;
+  state.fields=[];
+  save();
+  render(true);
+}
+function guided(phase='lcm') {
+  state.solo=false;
+  state.help=true;
+  if (phase==='times') {
+    state.table=true;
+    state.row=0;
+  }
+  go(phase);
+}
+function transfer() {
+  state.i=fresh(state.i);
+  state.solo=true;
+  state.row=0;
+  go('solve');
+}
+function restart() {
+  state=initial(fresh(state.i));
+  get('more').open=false;
+  go('solve');
+}
+function render(focus=false) {
+  const p=problem(state.i);
+  const {a,b,c,d,n,left,right,facts}=p;
+  const phase=state.phase;
+  let title,lead,body,side='',check='Проверить';
+  const rank=phase==='done'?2:state.solo?1:0;
+  if (phase==='solve') {
+    title=state.solo?'Реши новый пример самостоятельно':'Сложи две дроби';
+    lead=state.solo?'Запиши ответ без подсказок. Если потребуется разбор, потом будет ещё один пример.':'Каждая полоска обозначает одно целое. Какую часть одной полоски займут оба цветных отрезка вместе?';
+    body=box((state.solo?'':strip(a,b)+strip(c,d))+math(equation(p)+' = '+answer()));
+    side=action('guide',state.solo?'Нужна помощь':'Разобрать по шагам');
+  } else if (phase==='lcm') {
+    title='Найди общий знаменатель';
+    lead='Полоски одинаковой длины. На какое наименьшее число равных частей можно разделить каждую, сохранив все границы долей?';
+    body=box(strip(a,b)+strip(c,d)+(state.row===facts.length?rows(p):''))
+      +'<p>Ищи наименьшее общее кратное. Оно делится и на '+b+', и на '+d+' без остатка.</p>'
+      +math('НОК ('+b+', '+d+') = '+input('Наименьшее общее кратное'));
+    side=action('times','Составить таблицу кратных');
+  } else if (phase==='times') {
+    title='Составь два ряда кратных';
+    const fact=facts[state.row];
+    lead=fact?'Умножай '+fact[0]+' на числа по порядку. Ищем первое совпадение двух рядов.':'В обоих рядах появилось одинаковое число. Это наименьший общий знаменатель.';
+    body=box(rows(p)+(fact?math(fact[0]+' · '+fact[1]+' = '+input('Произведение')):''));
+    check=fact?'Добавить число':'Вернуться к НОК';
+    if (fact) side=action('back','Уже знаю НОК');
+  } else if (phase==='change') {
+    title='Сколько новых долей закрашено?';
+    lead='Теперь на каждой полоске '+n+' равных частей. Жирные линии показывают прежние границы. Впиши новые числители.';
+    body=box(strip(a,b,n)+math(frac(a,b)+' = '+frac(input('Числитель первой дроби'),n))
+      +strip(c,d,n)+math(frac(c,d)+' = '+frac(input('Числитель второй дроби'),n)));
+    side=action('split','Как найти множитель?');
+  } else if (phase==='retry') {
+    title='Вернись к своему примеру';
+    lead='У обеих дробей теперь одинаковые доли. Сложи их количество и запиши результат.';
+    body=box(original(p)+math(frac(left,n)+' + '+frac(right,n)+' = '+answer()));
+    side=action('again','Снова посмотреть на полоски');
+  } else {
+    title='Новый пример решён самостоятельно';
+    lead=state.help?'После разбора получилось решить другой пример без подсказок.':'Оба примера решены без подсказок.';
+    body=box(original(p)+math(frac(left,n)+' + '+frac(right,n)+' = '+frac(p.sum,n)))
+      +'<p>Приведи дроби к общему знаменателю, сложи числители и сохрани знаменатель. Затем проверь, можно ли сократить ответ.</p>'
+      +(state.table?'<p>Чтобы быстрее находить общие кратные, <a href="/trainers/oge-basics/multiplication-division/multiplication-mixed.html">потренируй умножение и деление</a>.</p>':'');
+    check='Ещё два примера';
+    get('more').open=true;
+  }
+  get('work').innerHTML='<ol aria-label="Этапы">'+[state.help?'1. Разбор':'1. Проба','2. Проверка','3. Итог'].map((name,i)=>'<li'+(rank===i?' aria-current="step"':'')+'>'+name+'</li>').join('')+'</ol>'
+    +'<form novalidate><div><h2 id="task" tabindex="-1">'+title+'</h2><p class="lead">'+lead+'</p></div>'+body
+    +'<div class="feedback" id="notice" role="status" aria-live="polite" aria-atomic="true"></div>'
+    +'<div class="actions">'+action('check',check,true)+side+'</div></form>';
+  get('restart').hidden=phase==='done';
+  fields().forEach((el,i)=>{
+    el.value=state.fields[i]||'';
+    el.oninput=()=>{
+      const pasted=el.value.match(/^\s*(\d{1,6})\s*[\/⁄]\s*(\d{1,6})\s*$/);
+      if (pasted && ['solve','retry'].includes(phase)) {
+        fields()[0].value=pasted[1]; fields()[1].value=pasted[2];
+      }
+      state.accepted=false;
+      state.fields=fields().map(x=>/^\d{0,6}$/.test(x.value.trim())?x.value.trim():'');
+      if (phase==='solve') {
+        get('guide').textContent=state.solo?'Нужна помощь':'Разобрать по шагам';
+        get('guide').onclick=()=>guided();
+      }
+      fields().forEach(x=>x.removeAttribute('aria-invalid'));
+      get('notice').textContent='';
+      save();
+    };
+  });
+  const bind=(id,fn)=>{if(get(id))get(id).onclick=fn;};
+  bind('guide',()=>guided());
+  bind('times',()=>guided('times'));
+  bind('back',()=>go('lcm'));
+  bind('again',()=>go('change'));
+  bind('split',()=>{
+    if (+fields()[0].value!==left) hint(0);
+    else if (+fields()[1].value!==right) hint(1);
+    else get('check').click();
+  });
+  function hint(index) {
+    const u=index?d:b, v=index?c:a;
+    tell('Раздели '+n+' на '+u+'. Столько новых долей помещается в одной прежней. Умножь '+v+' на найденное число.',index,true);
+  }
+  function tell(message,index,ok=false) {
+    const note=get('notice');
+    note.className='feedback'+(ok?'':' warn');
+    note.textContent=message;
+    if (index!==undefined) {
+      const el=fields()[index];
+      if (!ok) el.setAttribute('aria-invalid','true');
+      el.focus();
+      el.select();
+    }
+  }
+  function next(message,label,fn) {
+    tell(message,undefined,true);
+    fields().forEach(x=>x.readOnly=true);
+    document.querySelector('.actions').hidden=true;
+    get('notice').insertAdjacentHTML('beforeend',action('next',label,true));
+    get('next').onclick=fn;
+    get('next').focus();
+  }
+  document.querySelector('#work form').onsubmit=e=>{
+    e.preventDefault();
+    if (get('next')) {get('next').click();return;}
+    if (phase==='done') {restart();return;}
+    if (phase==='times' && state.row===facts.length) {go('lcm');return;}
+    const vals=fields().map(x=>x.value.trim());
+    const bad=vals.findIndex(x=>!/^\d{1,6}$/.test(x));
+    if (bad>=0) {
+      tell(vals[bad]?'Впиши целое число от 0 до 999999.':'Впиши число в пустое окошко.',bad);
+      return;
+    }
+    const [x,y]=vals.map(Number);
+    if (phase==='times') {
+      const [u,k]=facts[state.row];
+      if (x!==u*k) {
+        const last=u*(k-1);
+        const why=x===u+k?'Ты сложил множители. ':x===last?'Это предыдущее кратное. ':'Проверь число '+x+'. ';
+        tell(why+'К предыдущему результату '+last+' прибавь ещё '+u+'.',0);
+        return;
+      }
+      state.row+=1;
+      go('times');
+      if (fields().length) fields()[0].focus();
+      return;
+    }
+    if (phase==='lcm') {
+      if (x===n) {go('change');return;}
+      if (!x) {tell('Кратные для общего знаменателя ищем среди положительных чисел. Начни с '+Math.max(b,d)+'.',0);return;}
+      if (x%b===0 && x%d===0) {
+        tell(x+' подходит как общий знаменатель. Попробуй найти меньший. Начни с '+Math.max(b,d)+' и проверяй его кратные.',0);
+      } else {
+        const unit=x%b?b:d;
+        tell(x+' не делится на '+unit+' без остатка. Составь два ряда кратных и найди первое совпадение.',0);
+      }
+      return;
+    }
+    if (phase==='change') {
+      if (x===left && y===right) {go('retry');return;}
+      const index=x===left?1:0;
+      const orig=index?c:a, unit=index?d:b, val=index?y:x;
+      let why=val===orig?'Числитель остался прежним. ':val===n/unit?'Это число частей в одной старой доле. ':'Проверь, откуда получилось '+val+'. ';
+      tell(why+'На '+(index?'нижней':'верхней')+' полоске '+orig+' '+(orig===1?'закрашенная доля':'закрашенные доли')+' старого размера. Посчитай все закрашенные части нового размера.',index);
+      return;
+    }
+    if (y===0) {tell('Знаменатель показывает число равных частей в целом. Он не может быть нулём.',1);return;}
+    if (x*n===p.sum*y) {
+      if (state.solo) {go('done');return;}
+      state.accepted=true;
+      save();
+      next('Верно! Теперь попробуй с другими числами.','Решить самостоятельно',transfer);
+      return;
+    }
+    const common=y%b===0 && y%d===0;
+    if (phase==='retry') {
+      if (y!==n) tell('Доли уже одинаковые. Для проверки оставь в знаменателе '+n+' и запиши сумму числителей сверху.',1);
+      else tell('Знаменатель верный. Проверь, сколько получится, если к '+left+' прибавить '+right+'.',0);
+      return;
+    }
+    // После содержательной подсказки проверка будет на другом примере.
+    state.solo=false;
+    state.help=true;
+    save();
+    get('task').textContent='Проверь свой ответ';
+    document.querySelector('.lead').textContent='Исправь ответ или разбери этот пример по шагам. Затем реши ещё один самостоятельно.';
+    const stages=document.querySelectorAll('#work li');
+    stages[1].removeAttribute('aria-current');
+    stages[0].setAttribute('aria-current','step');
+    stages[0].textContent='1. Разбор';
+    const why=y===b+d?'Число '+y+' — сумма знаменателей. Чтобы сделать доли одинаковыми, найди число, которое делится и на '+b+', и на '+d+'.'
+      :common?'Число '+y+' делится на оба знаменателя. Проверь, во сколько раз увеличился знаменатель каждой дроби, и во столько же раз увеличь её числитель.'
+      :'Проверь размер долей. Найди число, которое делится и на '+b+', и на '+d+' без остатка.';
+    tell(why,common?0:1);
+    get('guide').textContent=common?'Проверить числители':'Найти общий знаменатель';
+    get('guide').onclick=()=>guided(common?'change':'lcm');
+    get('check').textContent='Проверить ещё раз';
+  };
+  if (focus) get('task').focus();
+  if (state.accepted && (phase==='solve'||phase==='retry') && !state.solo
+      && +state.fields[1]>0 && +state.fields[0]*n===p.sum*Number(state.fields[1])) {
+    get('check').click();
+  }
+}
+get('restart').onclick=()=>{if(confirm('Начать с другого примера? Текущий шаг будет сброшен.'))restart();};
+read();
+render();
+save();
+})();
+</script>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</body>
+</html>

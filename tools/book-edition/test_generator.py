@@ -427,9 +427,60 @@ class GeneratorTests(unittest.TestCase):
         self.assertFalse(any(asset in record["dependencies"] for record in manifest["sourceFiles"]))
         self.assertNotIn(asset.encode(), output[edition.prefix + route])
 
+    def _startup_home(self):
+        # Exercise all pre-layout contracts on the exact reviewed predecessor.
+        current = (ROOT / "index.html").read_bytes()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "ff776afd77de718d11880a9dfa5a05fa0e3425bbfefdcf9c570e3e5ecaa4841b")
+        previous = builder._undo_home_layout(current.decode("utf-8"))
+        self.assertEqual(hashlib.sha256(previous.encode()).hexdigest(),
+                         "2fb30abcddad55791c02fa2d06a0679acb069790cb6c375865f6028a4c5a4b3c")
+        return previous
+
+    def test_public_layout_restores_exact_startup_and_fixed_home(self):
+        current = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(current.encode(), (ROOT / "index.html").read_bytes())
+        previous = self._startup_home()
+        self.assertNotEqual(current, previous)
+        self.assertEqual(builder._undo_home_layout(previous), previous)
+        self.assertEqual(builder.restore_geometry_home(current), builder.restore_geometry_home(previous))
+        self.assertEqual(builder.strip_public_topic_picker(current), builder.strip_public_topic_picker(previous))
+        fixed = builder.strip_public_school_home(current)
+        self.assertEqual(fixed, builder.strip_public_school_home(previous))
+        self.assertEqual(hashlib.sha256(fixed.encode()).hexdigest(),
+                         "761f71864835bbfc13f72bb6c56513043690f2cd0adea4ed9169deafc514689c")
+        self.assertNotIn('href="/privacy/"', fixed)
+        self.assertNotIn("school-entrance.css", fixed)
+        self.assertEqual(builder.strip_public_school_home(fixed), fixed)
+
+    def test_public_layout_rejects_changed_input_and_incorrect_restoration(self):
+        current = (ROOT / "index.html").read_text(encoding="utf-8")
+        for sample in (
+            'href="/privacy/"',
+            'href="/assets/school-entrance.css',
+            'id="learning-journey"',
+            'id="sj-heading"',
+            'id="home-picker"',
+            'id="home-viewer"',
+            'src="/assets/book-continue.js"',
+            'src="/assets/study-events.js"',
+            'id="mission-title"',
+        ):
+            self.assertEqual(current.count(sample), 1)
+            for replacement in ("", sample * 2, "<!-- changed -->" + sample):
+                changed = current.replace(sample, replacement, 1)
+                with self.subTest(sample=sample[:60], replacement=replacement[:20]), self.assertRaisesRegex(
+                        ValueError, "Public school journey"):
+                    builder.strip_public_school_home(changed)
+        with self.assertRaisesRegex(ValueError, "unreviewed homepage layout"):
+            builder.strip_public_school_home(current + "<!-- unrelated -->")
+        with patch.object(builder, "PUBLIC_LAYOUT_HOME_DELTA", ()):
+            with self.assertRaisesRegex(ValueError, "layout did not restore startup home"):
+                builder.strip_public_school_home(current)
+
     def test_live_school_journey_is_excluded_from_fixed_book_home(self):
         edition = builder.Edition("v2", builder.PUBLISHED_V1)
-        raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        raw = self._startup_home()
         current_cta = builder.PUBLIC_SCHOOL_HOME_CTA.replace('href="/trainers/"','href="#vybor"')
         for fragment in (builder.PUBLIC_SCHOOL_HOME_INCLUDES,
                          builder.PUBLIC_SCHOOL_HOME_SECTION,
@@ -474,6 +525,11 @@ class GeneratorTests(unittest.TestCase):
 
     def test_picker_boundaries_reject_unreviewed_content_and_duplicate_assets(self):
         raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        for page in (raw, self._startup_home()):
+            with self.subTest(revision=builder.sha(page.encode())):
+                self._check_picker_boundaries(page)
+
+    def _check_picker_boundaries(self, raw):
         for broken in (
             raw.replace("Что сейчас трудно?", "Подменённая тема", 1),
             raw.replace(builder.PUBLIC_PICKER_VIEWER, builder.PUBLIC_PICKER_VIEWER + "<div id=\"home-viewer\"></div>", 1),
@@ -487,6 +543,11 @@ class GeneratorTests(unittest.TestCase):
     def test_current_picker_version_and_exact_public_deltas_fail_closed(self):
         raw = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertEqual((ROOT / "index.html").read_bytes(), raw.encode("utf-8"))
+        for page in (raw, self._startup_home()):
+            with self.subTest(revision=builder.sha(page.encode())):
+                self._check_picker_deltas(page)
+
+    def _check_picker_deltas(self, raw):
         self.assertEqual(raw.count(builder.PUBLIC_PICKER_ASSETS), 1)
         self.assertEqual(hashlib.sha256(builder.strip_public_school_home(raw).encode()).hexdigest(),
                          "761f71864835bbfc13f72bb6c56513043690f2cd0adea4ed9169deafc514689c")
@@ -504,6 +565,11 @@ class GeneratorTests(unittest.TestCase):
 
     def test_public_bookmark_requires_exact_input_and_position(self):
         raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        for page in (raw, self._startup_home()):
+            with self.subTest(revision=builder.sha(page.encode())):
+                self._check_bookmark(page)
+
+    def _check_bookmark(self, raw):
         loader = '<script defer src="/assets/book-continue.js"></script>\n'
         self.assertEqual(raw.count(loader), 1)
         previous = raw.replace(loader, "", 1)
@@ -519,7 +585,7 @@ class GeneratorTests(unittest.TestCase):
                 builder.strip_public_school_home(changed)
 
     def test_home_startup_keeps_the_exact_bookmark_home(self):
-        current = (ROOT / "index.html").read_text(encoding="utf-8")
+        current = self._startup_home()
         self.assertEqual(hashlib.sha256(current.encode()).hexdigest(),
                          "2fb30abcddad55791c02fa2d06a0679acb069790cb6c375865f6028a4c5a4b3c")
         previous = builder._undo_home_startup(current)
@@ -537,7 +603,7 @@ class GeneratorTests(unittest.TestCase):
                     builder.strip_public_school_home(current.replace(block, replacement, 1))
 
     def test_latest_public_home_restores_the_reviewed_geometry_home(self):
-        live_home = (ROOT / "index.html").read_text(encoding="utf-8")
+        live_home = self._startup_home()
         latest = builder._undo_home_startup(live_home)
         self.assertEqual(hashlib.sha256(latest.encode()).hexdigest(),
                          "97cd22861498fa05f0fbc202e95334f8663318b2902d351b42e84b0134443c98")
@@ -697,6 +763,11 @@ class GeneratorTests(unittest.TestCase):
 
     def test_workshop_boundaries_fail_closed(self):
         raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        for page in (raw, self._startup_home()):
+            with self.subTest(revision=builder.sha(page.encode())):
+                self._check_workshop_boundaries(page)
+
+    def _check_workshop_boundaries(self, raw):
         assets_start, assets_end, hero_start, hero_end = builder.WORKSHOP_BOUNDARIES
         for marker in builder.WORKSHOP_BOUNDARIES:
             self.assertEqual(raw.count(marker), 1)
