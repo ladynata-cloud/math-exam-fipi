@@ -139,6 +139,12 @@ function mount(host){
      if (!first && (divide ? value('k') === p.k : value('v') === p.v)) return 'Оба числа подходят. Нажми «Проверить шаг».';
      const start = first ? 'Первая дробь. ' : 'Первая строка верна. Вторая дробь. ';
      const [n,d,k] = first ? [p.a,p.b,p.m] : [p.c,p.d,p.k];
+     const v=value(divide?(first?'m':'k'):(first?'u':'v'));
+     if(v===p.L)return start+(divide?
+       'Это общий знаменатель. На какое число надо умножить '+d+', чтобы получить '+p.L+'?':
+       'Это число под чертой. Каким станет числитель '+n+', если каждую долю разделили на '+k+' частей?');
+     if(divide&&v===(first?p.k:p.m)&&p.m!==p.k)return start+'Этот множитель подходит для другой дроби. Проверь, чему равно '+p.L+' : '+d+'.';
+     if(!divide&&v===k&&n>1)return start+'Это дополнительный множитель. Во сколько раз нужно увеличить числитель '+n+'?';
      if (divide) return start + 'На что умножить ' + d + ', чтобы получить ' + p.L + '? Вычисли ' + p.L + ' : ' + d + '.';
      if (k!==1 && value(first?'u':'v')===n)
        return start + `Каждую из ${n} долей разделили на ${k} равных частей. Теперь посчитай все части, ${n} · ${k}.`;
@@ -148,6 +154,9 @@ function mount(host){
    if (stage === 'operate') {
      if (p.op === '<') return 'Обе дроби со знаменателем ' + p.L + '. Сравни ' + p.u + ' и ' + p.v + '. '+
        (p.u===p.v?'Что ставят между одинаковыми числами?':'Направь острый угол знака к меньшему числу.');
+     if(value('n')===p.L&&p.N!==p.L)return 'Это общий знаменатель. Какие два числа стоят над чертой после приведения?';
+     if(value('n')===(p.op==='+'?p.u-p.v:p.u+p.v)&&value('n')!==p.N)
+       return 'Сверь знак между дробями. Какое действие надо выполнить с новыми числителями?';
      if (value('n')===(p.op==='+'?p.a+p.c:p.a-p.c) && value('n')!==p.N)
        return `В исходных дробях доли разного размера. Теперь они одинаковые. Вычисли ${p.u} ${p.op} ${p.v}.`;
      return 'Под чертой остаётся ' + p.L + '. Над чертой вычисли ' + p.u + ' ' + p.op + ' ' + p.v + '.';
@@ -220,7 +229,8 @@ function mount(host){
    title='Пример решён!';
    const final=p.op==='<'?`${frac(p.a,p.b)} ${esc(p.compare)} ${frac(p.c,p.d)}`:
      `${common}<span class="fg-computation">= ${frac(p.N,p.L)}</span>${p.g>1?`<span class="fg-computation">= ${frac(p.N/p.g,p.L/p.g)}</span>`:''}`;
-   const message=variant&&!assisted?(missed?'Ошибка исправлена.':'Получилось с первой попытки!'):'Все шаги выполнены.';
+   const message=assisted?'Выполнено с помощью. Попробуй следующий пример без подсказки.':
+     variant?(missed?'Ошибка исправлена.':'Получилось с первой попытки!'):'Все шаги выполнены. Теперь проверь себя на другом примере.';
    body=`<div class="fg-math">${final}</div><p class="fg-mark">${message}</p>`;
    action=solved.size===exercises.length?'Решить пять заданий без подсказок':'Следующий пример →';
    if(variant<variants[index].length)
@@ -232,7 +242,7 @@ function mount(host){
    return (i===8?'<optgroup label="Большие знаменатели">':'')+option+(i===9?'</optgroup>':'');
  }).join('');
  host.innerHTML=`<div class="fg-top">
-    <span class="fg-count">${variant?'К примеру '+(index+1):'Пример '+(index+1)+' из '+exercises.length} · решено ${solved.size}</span>
+    <span class="fg-count">${variant?'К примеру '+(index+1):'Пример '+(index+1)+' из '+exercises.length} · пройдено по шагам ${solved.size}</span>
     <select id="fg-select" aria-label="Выбрать пример">${options}</select>
   </div>
   <div class="fg-math fg-expression" aria-label="Исходные дроби">${eq(p)}</div>
@@ -263,6 +273,7 @@ function mount(host){
  if($('check'))$('check').onclick=check;
  if($('help'))$('help').onclick=()=>{
    help=!help;
+   if(help)assisted=true;
    $('hint').textContent=nextHint();
    $('hint').hidden=!help;
    $('help').textContent=help?'Скрыть подсказку':'Подсказка';
@@ -329,6 +340,10 @@ function mount(host){
      result('Значение верно. На какое число ещё можно разделить и числитель, и знаменатель?');
    }else if(b===p.b+p.d||p.op==='−'&&b===p.b-p.d){
      result(`Знаменатель показывает размер доли. Найди число, которое делится и на ${p.b}, и на ${p.d}.`);
+   }else if(b===p.L && a===(p.op==='+'?p.a+p.c:p.a-p.c)){
+     result('Знаменатель верный. При изменении размера долей нужно пересчитать и числители. Во сколько раз изменилась каждая доля?');
+   }else if(b===p.L && a===(p.op==='+'?p.u-p.v:p.u+p.v)){
+     result('Проверь знак между дробями. Что нужно сделать с новыми числителями?');
    }else if(b===p.L){
      const [n,d]=p.k>1?[p.c,p.d]:[p.a,p.b];
      result(`Общий знаменатель верный. Во сколько раз увеличили ${d}? Во столько же раз увеличь ${n}.`);

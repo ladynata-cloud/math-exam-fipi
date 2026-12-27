@@ -73,3 +73,25 @@
       window.self !== window.top || window.MathExamBookEdition) return;
   import('/oge/lesson-practice.js').then(m => m.start(Number(hit[1]))).catch(() => {});
 })();
+
+// Keep the native division model and gradebook in charge of the exercise.
+(() => {
+  if (window.self !== window.top || !/^https?:$/.test(location.protocol) || window.MathExamBookEdition ||
+      !/^\/trainers\/oge-basics\/(?:multiplication-division|percentages)\/(?!index\.)/.test(location.pathname) ||
+      !location.pathname.endsWith('.html') || /[?&](board|learning|teacher|exam|room|embed|groupLesson)\b/.test(location.search)) return;
+  const s = document.createElement('script');
+  s.src = location.pathname.includes('/percentages/') ? '/assets/oge-percent-support.js' : '/assets/oge-division-support.js';
+  document.head.append(s);
+})();
+
+// Optional united book route. Never load the personal course in shared or exam views.
+(() => {
+  if (self !== top || !/^https?:$/.test(location.protocol) || window.MathExamBookEdition ||
+      window.OgeCourseSharedMode || window.MathExamLearning?.managed ||
+      /[?&](?:board|teacher|learning|groupLesson|g7-board|room|exam|embed|embedded|offline|preview|print)(?:=|&|$)/.test(location.search) ||
+      document.querySelector('script[data-oge-school-entry]')) return;
+  const src = document.createElement('script');
+  src.dataset.ogeSchoolEntry = '1';
+  src.src = '/assets/oge-book-path.js';
+  document.head.append(src);
+})();

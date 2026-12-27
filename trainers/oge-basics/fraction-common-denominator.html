@@ -39,7 +39,7 @@ button,input{font:inherit}button{touch-action:manipulation}a{color:inherit}[hidd
 @media(max-width:850px){.hero,.learn-layout,.task-layout{grid-template-columns:1fr}.hero-art{min-height:230px}.side{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard{grid-template-columns:1fr}.route-grid{grid-template-columns:1fr}.route p{min-height:0}.stats{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:560px){.wrap{padding:22px 12px 62px}.topbar-in{padding:8px 11px}.brand-copy{display:none}.hero-copy,.lesson,.task-card,.check-card,.result{padding:19px}.hero{gap:13px}.hero-art{min-height:190px}.big-symbol{width:145px;height:145px;font-size:58px}.side{grid-template-columns:1fr}.choice-grid{grid-template-columns:1fr}.stats,.status-row,.result-grid{grid-template-columns:1fr}.dashboard-main{align-items:flex-start}.ring{width:90px;height:90px}.task-prompt{font-size:18px}.head{align-items:flex-start;flex-direction:column}.practice-head{align-items:flex-start;flex-direction:column}.meter{width:100%}.number-line{min-width:410px}.route-grid{gap:10px}}
 </style>
-<script defer src="fraction-strips.js?v=20261204"></script><script src="learning-loader.js?v=base-checkpoints-20261118"></script><link rel="stylesheet" href="/assets/oge-wayfinding.css?v=20261104">
+<script defer src="fraction-strips.js?v=20261227"></script><script src="learning-loader.js?v=base-checkpoints-20261118"></script><link rel="stylesheet" href="/assets/oge-wayfinding.css?v=20261104">
 <script defer src="/assets/oge-wayfinding.js"></script>
 <script defer src="/assets/oge-fractions-return.js?v=20261118-drafts"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
@@ -100,10 +100,10 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
   const esc=s=>String(s).replace(/[&<>\"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[m]));
   const normalize=s=>String(s??'').trim().replace(/\s+/g,'').replace(',','.').replace('−','-');
   function parseValue(raw){
-    const s=normalize(raw);
-    if(!s) return null;
+    const s=String(raw??'').trim().replace(/\s*\/\s*/g,'/').replace(',','.').replace('−','-');
+    if(!s||s.length>32) return null;
     if(/^[-+]?\d+\/[-+]?\d+$/.test(s)){
-      let [n,d]=s.split('/').map(Number);if(!d)return null;return {type:'rat',raw:(d<0?{n:-n,d:-d}:{n,d}),...simplify(n,d)};
+      let [n,d]=s.split('/').map(Number);if(!d||!Number.isSafeInteger(n)||!Number.isSafeInteger(d))return null;return {type:'rat',raw:(d<0?{n:-n,d:-d}:{n,d}),...simplify(n,d)};
     }
     if(!/^[-+]?\d+(?:\.\d+)?$/.test(s))return null;const v=Number(s);return Number.isFinite(v)?{type:'num',v}:null;
   }
@@ -116,7 +116,7 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
     }
     if(typeof answer==='number'){
       const p=parseValue(raw);if(!p)return false;
-      const v=p.type==='rat'?p.n/p.d:p.v;return Math.abs(v-answer)<1e-8;
+      return p.type==='rat'?p.d===1&&p.n===answer:p.v===answer;
     }
     return normalize(raw)===normalize(answer);
   }
@@ -155,7 +155,15 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
           bad: 'Переберите кратные 5. Какое из них первым делится и на 2?',
         },
       },
-      ...SPEC.lessons.slice(2),
+      ...SPEC.lessons.slice(2).map((lesson,index)=>({...lesson,question:{
+        ...lesson.question,
+        strict:index===2,
+        bad:[
+          'Сравни знаменатели 5 и 15. Во сколько раз надо увеличить числитель 2?',
+          'Сколько четвертей в одной половине? Прибавь ещё одну четверть.',
+          'Сначала сложи две четверти. Можно ли разделить оба числа в полученной дроби на 2?'
+        ][index]
+      }})),
       {
         title: 'При вычитании знаменатель тоже сохраняется',
         short: 'Вычитание',
@@ -192,7 +200,7 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
       const scan = `Переберите кратные ${d2}. Какое из них первым делится и на ${d1}?`;
       return {kind:'input', skill, label:'Наименьший общий знаменатель',
         prompt:`Найдите наименьший общий знаменатель для <strong>${fraction(1, d1)}</strong> и <strong>${fraction(1, d2)}</strong>.`,
-        answer:denominator, error:scan, hint1:scan,
+        answer:denominator, parts:{d1,d2}, error:scan, hint1:scan,
         hint2:'Общее кратное должно делиться на оба знаменателя.',
         solution:`Наименьший общий знаменатель — <strong>${denominator}</strong>.`};
     }
@@ -203,7 +211,7 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
       const factor = denominator / d1;
       return {kind:'input', skill, label:'Приведение дроби',
         prompt:`Приведите <strong>${fraction(n, d1)}</strong> к знаменателю ${denominator}. Каким будет числитель?`,
-        answer:n * factor, error:'Найдите, во сколько раз увеличился знаменатель. Во столько же раз увеличится числитель.',
+        answer:n * factor, parts:{n,d1,denominator,factor}, error:'Найдите, во сколько раз увеличился знаменатель. Во столько же раз увеличится числитель.',
         hint1:`Разделите ${denominator} на ${d1}.`,
         hint2:`Умножьте ${n} на полученный множитель.`,
         solution:`${denominator} : ${d1} = ${factor}; ${n} · ${factor} = <strong>${n * factor}</strong>.`};
@@ -220,7 +228,8 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
       : `${n1}/${d1} ${sign} ${n2}/${d2}`;
     return {kind:'input', skill, strict:true, label:subtract ? 'Вычитание дробей' : 'Сложение дробей',
       prompt:`Вычислите <strong>${expression}</strong>. Запишите несократимую дробь через /.`,
-      answer, error:'Проверьте общий знаменатель и вычислите числитель результата.',
+      answer, parts:{n1,d1,n2,d2,left,right,denominator,numerator,subtract,converted:!!example},
+      error:'Проверьте общий знаменатель и вычислите числитель результата.',
       hint1:example ? 'Знаменатели уже равны. Сложите числители и сохраните знаменатель.'
         : `К какому общему знаменателю можно привести ${d1} и ${d2}?`,
       hint2:example ? `В числителе будет ${left} + ${right}. Знаменатель останется ${denominator}.`
@@ -329,11 +338,61 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
   }
   function readTaskAnswer(box,t){if(t.kind==='choice'){const x=box.querySelector('.choice.selected');return x?x.dataset.id:''}return box.querySelector('input')?.value||''}
   function bindChoiceSelection(box){box.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{box.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected','correct','wrong'));b.classList.add('selected')})}
+  function addressMistake(task,raw){
+    const p=parseValue(raw);
+    if(!p)return /\/\s*0+\s*$/.test(raw)?'Под чертой не может стоять ноль. На сколько равных частей разделили целое?':
+      'Впиши одно число. Для дроби используй черту / между числителем и знаменателем.';
+    const value=p.type==='rat'?p.n/p.d:p.v;
+    const {d1,d2,denominator,n,factor,n1,n2,left,right,numerator,subtract,converted}=task.parts;
+    if(task.skill==='lcm'){
+      if(!Number.isInteger(value)||value<=0)return 'Общий знаменатель должен быть положительным целым числом.';
+      if(value%d1===0&&value%d2===0)return 'Общий знаменатель найден. Есть ли меньшее кратное '+d2+', которое делится и на '+d1+'?';
+      const missed=[d1,d2].filter(d=>value%d);
+      return (value===d1+d2?'Сумма знаменателей не подходит. ':'')+'Проверь деление '+value+' на '+missed[0]+'. Нужен результат без остатка. '+task.hint1;
+    }
+    if(task.skill==='expand'){
+      if(value===denominator)return 'Это новый знаменатель. Над чертой нужно число закрашенных долей. Чему равно '+denominator+' : '+d1+'?';
+      if(n>1&&value===factor)return 'Это множитель для одной доли. На него нужно умножить прежний числитель '+n+'.';
+      if(value===n)return 'Это прежний числитель. Во сколько раз знаменатель вырос с '+d1+' до '+denominator+'?';
+      return 'Проверь равенство дробей. Раздели новый знаменатель '+denominator+' на прежний '+d1+', затем умножь на '+n+'.';
+    }
+    if(answerEqual(raw,task.answer,false)){
+      return p.type==='rat'?'Значение верное. Раздели числитель и знаменатель на их наибольший общий делитель.':
+        'Запиши значение обыкновенной несократимой дробью через /.';
+    }
+    const x=converted?left:n1, y=converted?right:n2, a=converted?denominator:d1, b=converted?denominator:d2;
+    const op=subtract?'−':'+';
+    if(p.type==='num'){
+      if(value===numerator)return 'Это числитель. Сколько таких равных частей в целом? Введи дробь через /.';
+      if(value===denominator)return 'Это общий знаменатель. Чему равен числитель после действия '+op+'? Запиши оба числа через /.';
+      return 'Оцени величину результата. Дробь удобно записать через /. '+task.hint1;
+    }
+    const {n:top,d:bottom}=p.raw;
+    if(bottom===a+b||subtract&&bottom===a-b)return 'Проверь размер одной доли. После приведения меняются только числители. '+task.hint1;
+    if(bottom%a===0&&bottom%b===0){
+      if(!converted&&top===(subtract?x-y:x+y))return 'Знаменатель подходит. При его изменении каждую долю разделили на меньшие. Во сколько раз вырос каждый числитель?';
+      if(subtract&&top===x*(bottom/a)+y*(bottom/b))return 'Получилась сумма. Какое действие стоит между дробями?';
+      return 'Проверь числитель. Вычисли '+x+' · '+(bottom/a)+' '+op+' '+y+' · '+(bottom/b)+'. Под чертой оставь '+bottom+'.';
+    }
+    return 'Сначала запиши результат до сокращения. '+task.hint1;
+  }
+  function updatePracticeMeter(){
+    qs('#independentCount').textContent=state.independent;
+    qs('#supportedCount').textContent=state.supported;
+    qs('#reviewedCount').textContent=state.reviewed;
+    qs('#practiceBar').style.width=Math.min(100,state.independent/3*100)+'%';
+    qs('#practiceTarget').textContent=Math.min(3,state.independent)+' / 3';
+  }
   function checkPractice() {
     const task = state.current;
     const box = qs('#practiceAnswer');
     const raw = readTaskAnswer(box, task);
-    if (qs('#checkTask').hidden || !raw.trim()) return;
+    if(qs('#checkTask').hidden)return;
+    if(!raw.trim()){
+      qs('#practiceFeedback').className='feedback show info';
+      qs('#practiceFeedback').textContent='Сначала введи ответ. Пустое поле не считается ошибкой.';
+      return;
+    }
     state.attempts++;
     const correct = task.kind === 'choice' ? raw === task.answer : answerEqual(raw, task.answer, task.strict);
     const feedback = qs('#practiceFeedback');
@@ -348,19 +407,17 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
       save();
       feedback.className = 'feedback show good';
       feedback.innerHTML = independent ? `<strong>Самостоятельно — отлично.</strong> ${task.solution}`
-        : `<strong>Получилось с поддержкой.</strong> ${task.solution}`;
+        : `<strong>${state.attempts>1?'Исправлено после ошибки.':'Получилось с поддержкой.'}</strong> ${task.solution}`;
       finishPracticeAnswer(box, task, true);
+      updatePracticeMeter();
       qs('#solutionBtn').disabled = true;
       qs('#checkTask').hidden = true;
       qs('#nextTask').hidden = false;
       return;
     }
     rememberStarterAssistance(task);
-    const near = task.strict && answerEqual(raw, task.answer, false);
-    feedback.className = 'feedback show bad';
-    feedback.innerHTML = near ? 'Значение верное, но дробь ещё не сокращена до конца. Разделите числитель и знаменатель на их общий делитель.'
-      : state.attempts >= 2 ? 'Пока не получилось. Откройте первую подсказку — она покажет следующий шаг.'
-        : (task.error || 'Проверьте ответ и попробуйте ещё раз.');
+    feedback.className='feedback show bad';
+    feedback.textContent=addressMistake(task,raw);
     markPracticeWrong(box, task);
     if (state.attempts >= 2 && state.help === 0) showHint(1);
   }
@@ -389,6 +446,7 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
     }
     qs('#solutionBtn').disabled = true;
     finishPracticeAnswer(qs('#practiceAnswer'), task, false);
+    updatePracticeMeter();
     const feedback = qs('#practiceFeedback');
     feedback.className = 'feedback show info';
     feedback.textContent = task.starterStep !== undefined
@@ -415,10 +473,10 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
       : 'Посмотрите разбор заданий с ошибками, потренируйте эти действия и попробуйте снова.';
     qs('#reviewList').innerHTML = answers.map(({task, raw, ok}, index) => {
       const selected = task.kind === 'choice' ? task.options.find(option => option.id === raw)?.html : raw;
-      const correct = task.kind === 'choice' ? task.options.find(option => option.id === task.answer)?.html : fmtAnswer(task.answer);
       return `<div class="review-item ${ok ? 'good' : 'bad'}"><b>${index + 1}. ${ok ? 'Верно' : 'Повторить'} · ${esc(task.label)}</b>
-        <p>${task.prompt}</p><p>Ваш ответ <strong>${esc(selected ?? '—')}</strong>. Верный ответ <strong>${esc(correct ?? '—')}</strong>.</p>
-        <p>${task.solution}</p></div>`;
+        <p>${task.prompt}</p><p>Ваш ответ <strong>${esc(selected ?? '—')}</strong>.</p>
+        ${ok?'<p>'+task.solution+'</p>':
+          '<p>'+esc(addressMistake(task,raw))+'</p><details><summary>Проверить решение</summary><p>'+task.solution+'</p></details>'}</div>`;
     }).join('');
   }
   function resetCheckView(){qs('#checkCard').hidden=false;qs('#checkResult').hidden=true;startCheck()}

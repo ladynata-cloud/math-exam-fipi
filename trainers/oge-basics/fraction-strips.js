@@ -223,7 +223,10 @@ function mountStripLesson(host, practiceUrl) {
     } else if (factor === 1) {
       reason = 'Размер клетки уже тот же. Сверь число цветных клеток с числителем этой дроби.';
     } else if (hint) {
-      reason = 'Клеток в одной старой доле: ' + p.common + ' : ' + d + ' = ' + factor + '. Вычисли ' + n + ' · ' + factor + '.';
+      reason = 'Чтобы узнать число клеток в одной доле, раздели ' + p.common + ' на ' + d + '.' +
+        (n > 1 ? ' Сколько клеток в ' + n + ' таких долях?' : ' Проверь по закрашенной части.');
+    } else if (entered === (first ? p.rightParts : p.leftParts)) {
+      reason = 'Столько закрашено на другой полоске. Пересчитай клетки от начала до цветного края на этой.';
     } else if (entered === p.common) {
       reason = 'Это все клетки полоски. Сосчитай только закрашенные.';
     } else if (entered === factor && n > 1) {
@@ -237,6 +240,9 @@ function mountStripLesson(host, practiceUrl) {
     field.select();
   }
   function helpSum(p, n, d) {
+    if (d === 2*p.common && n === p.sum) {
+      return 'Закрашенные клетки сосчитаны верно. За целое берём одну полоску. Сколько клеток в ней?';
+    }
     if (d === p.left + p.right) {
       return 'Сложены знаменатели? ' + p.left + ' + ' + p.right + ' = ' + d + '. Проверь, делится ли ' + d + ' на оба знаменателя без остатка.';
     }
@@ -303,7 +309,7 @@ function mountStripLesson(host, practiceUrl) {
     let body = '<ul class="fs-totals">' + Object.entries(outcomes).filter(([key]) => key !== 'skipped' || practice.results.includes(key)).map(([key,label]) =>
       '<li>' + label + ': <b>' + practice.results.filter(value => value === key).length + '</b></li>').join('') + '</ul>';
     if (!missed.length) return body + '<p>Все восемь с первой попытки. Попробуй теперь разложить знаменатели столбиком.</p>';
-    body += '<p>Повтори эти примеры в тетради. Затем открой нужную строку и сравни числители.</p>';
+    body += '<p>Мысленно приведи дроби к одному знаменателю. Затем открой строку и сравни числители.</p>';
     return body + missed.map(i => {
       const p = practiceSet[i];
       return '<details class="fs-review"><summary>№ ' + (i+1) + ' · ' + addends(p) + '</summary>' +

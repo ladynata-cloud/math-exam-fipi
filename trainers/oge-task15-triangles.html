@@ -1713,7 +1713,7 @@ function buildGen(k){return build(k,SUBS[k].gen(),{kind:'gen'});}
 
 /* ================= Ответы ================= */
 function parseAns(s){
-  s=String(s==null?'':s).trim().replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/,/g,'.');
+  s=String(s==null?'':s).trim().replace(/[−–—]/g,'-').replace(/\s*\/\s*/g,'/').replace(/,/g,'.');
   if(!s)return NaN;
   const m=s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
   if(m){const d=parseFloat(m[2]);return d?parseFloat(m[1])/d:NaN;}
@@ -1961,8 +1961,8 @@ function renderRazborDetail(){
 
 /* ---------- Тренировка ---------- */
 /* строка над лестницей до первого нажатия (решение D3, дословно) */
-const LADDER_NOTE='Подсказки помогают учиться: задача будет отмечена «с подсказкой», а не как самостоятельная. «Показать шаг» открывает результат ступени — после этого задача в счёт решённых не пойдёт (промахом это не считается). Ответ задачи — на последней ступени.';
-const PNOTE15='<details class="pnote"><summary>О прогрессе: подсказки ничего не отнимают</summary><div>Баллов и «звёздочек» здесь нет. Задача засчитывается как решённая, если ответ получен без «Показать шаг»; ошибка, исправленная самостоятельно, этому не мешает. В счётчике «Решено» сохраняется учебный результат. Содержательные подсказки и пояснения ошибок отмечаются отдельно: «с подсказкой». Они не считаются самостоятельной серией и не закрывают работу над ошибками. Решение по шагам без подсказок отмечается отдельно от решения сразу. Старые результаты не переклассифицируются. Ошибки попадают в «Работу над ошибками» курса. Каждый способ решения закрывается после трёх задач подряд без промаха; весь тип — когда повторены все способы, в которых были ошибки.</div></details>';
+const LADDER_NOTE='Решение по шагам без ошибок и помощи засчитывается как самостоятельное. После подсказки или исправления это учебный результат. «Показать шаг» открывает ответ шага, и пример остаётся разобранным.';
+const PNOTE15='<details class="pnote"><summary>Как учитываются подсказки и исправления</summary><div>«Решено» включает задачи с подсказкой и после исправления. Самостоятельная серия растёт только при верном ответе с первой попытки без помощи. «Показать шаг» открывает готовый результат. Такой пример остаётся разобранным и в число решённых не входит. Для повторения каждого трудного способа реши три задачи подряд без ошибок и помощи.</div></details>';
 const MSG_NUM='Введите число: целое или десятичную дробь (через запятую или точку).';
 /* ответ задания 15 — целое или конечная десятичная дробь, корни бывают только в условии (поправка 1 делегата) */
 function numMsg(s){return /√|sqrt|корен/i.test(String(s))?'Ответ задания 15 записывается числом без корня — целым или десятичной дробью. Корни бывают только в условии.':MSG_NUM;}
@@ -1988,7 +1988,7 @@ function trHelp(kind){
 function trFinish(){
   if(!tr||tr.done)return;
   tr.done=true;
-  const clean=!tr.shown, independent=clean&&!tr.hinted;
+  const clean=!tr.shown, independent=clean&&!tr.hinted&&!tr.missed;
   // Preserve educational credit; never label assisted work as independent.
   if(clean){CP.solvedOne(tr.t.k);if(independent&&!tr.missed)logTaskVerdict(tr.t,true);}
   streak=independent&&!tr.missed?streak+1:0;
@@ -2054,10 +2054,14 @@ function renderTrain(){
     if(tr.done||tr.ladder||fresh(tr.t0))return;
     const v=parseAns(inp.value);
     if(!isFinite(v)){fb.className='fb show';fb.textContent=numMsg(inp.value);return;}
-    if(eqAns(v,t.ans)){trFinish();doneUi(`Верно! Ответ ${fmtNum(t.ans)}.${tr.hinted?' Решено с подсказкой — учебная задача засчитана.':tr.missed?' Ошибку вы исправили сами — задача засчитана.':''}`,'ok');}
+    if(eqAns(v,t.ans)){trFinish();doneUi(`Верно! Ответ ${fmtNum(t.ans)}.${tr.hinted?(tr.missed?' Исправлено с подсказкой. Это учебный результат.':' Решено с подсказкой — учебная задача засчитана.'):tr.missed?' Ошибку вы исправили сами — задача засчитана.':''}`,'ok');}
     else{
       trMiss();
-      const d=matchDiag(v,t.diag);
+      const first=t.steps[0];
+      const partial=t.steps.slice(0,-1).findIndex(step=>eqAns(step.a,v));
+      const d=matchDiag(v,t.diag)||(v<=0?'Сопоставь знак ответа с чертежом. Может ли искомая величина быть нулевой или отрицательной?':
+        partial>=0?'Это значение одного из промежуточных шагов. Следующий вопрос — '+t.steps[partial+1].q:
+        first.hint||('Начни с первого действия. '+first.q));
       if(d)trHelp('feedback');
       fb.className=d?'fb diag show':'fb bad show';
       fb.innerHTML=(d||'Пока неверно. Сверьтесь с чертежом: что дано и что спрашивают.')+' Можно попробовать ещё раз или открыть «Решить по шагам».'; reveal(fb);
@@ -2087,7 +2091,7 @@ function mountLadder(root,t,h){
     const s=t.steps[idx], last=idx===t.steps.length-1, id='ls'+(++_lid);
     const div=document.createElement('div');div.className='lstep';
     div.innerHTML=`<div class="q"><span class="sn">Шаг ${idx+1}.</span> ${s.q}</div>
-      <div class="row"><input class="ans" id="${id}i" inputmode="decimal" autocomplete="off" aria-label="Ответ шага ${idx+1}">
+      <div class="row"><input class="ans" id="${id}i" inputmode="${isDec(s.a)?'decimal':'text'}" autocomplete="off" aria-label="Ответ шага ${idx+1}">
       <button type="button" id="${id}c">Проверить</button>${s.hint?`<button type="button" class="soft" id="${id}h">Подсказка</button>`:''}
       <button type="button" class="sec" id="${id}s">Показать шаг</button></div>
       <div class="fb" id="${id}f" role="status" aria-live="polite"></div>`;

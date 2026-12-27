@@ -1,0 +1,179 @@
+"""Check real lesson transitions in an isolated browser. CHROMIUM may supply an executable."""
+import json
+import os
+from pathlib import Path
+from urllib.parse import urlsplit,parse_qs
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+HOST = 'https://mathexam.space'
+PRACTICE = HOST+'/books/oge-practice/'
+ROWS = [r for r in json.loads((ROOT/'docs/reports/oge-published-20261118-links.json').read_text())['rows']
+        if r['kind']!='external']
+assert len(ROWS)==75
+
+def profile(browser,w):
+    ctx=browser.new_context(viewport={'width':w,'height':800}, service_workers='block')
+    errors=[]
+    def local(route):
+        u=urlsplit(route.request.url)
+        if u.hostname!='mathexam.space':
+            route.abort()
+            return
+        f=ROOT/u.path.lstrip('/')
+        if f.is_dir():f/='index.html'
+        if f.is_file() and ROOT in f.resolve().parents:
+            route.fulfill(path=f)
+        else:
+            if route.request.resource_type in ['script','stylesheet','document']:
+                errors.append(u.path)
+            route.fulfill(status=404)
+    ctx.route('**/*',local)
+    page=ctx.new_page()
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.set_default_timeout(5000)
+    return ctx,page,errors
+
+def fits(p):
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),p.url
+
+def destinations(browser,w):
+    ctx,p,errors=profile(browser,w)
+    for r in ROWS:
+        p.goto(r['printed'])
+        if r['kind']=='fixed-alias':
+            a=p.locator('#practice')
+            assert a.evaluate('a=>a.href')==r['recommended'],r
+            a.click()
+        host=p.locator('[data-oge-school]')
+        host.wait_for()
+        k=host.get_attribute('data-oge-school')
+        if r['kind']=='fixed-alias':
+            assert k==r['id'] or (r['id']=='01' and k=='d04'),(k,r)
+        else:
+            assert p.url.split('#')[0].split('?')[0]==r['recommended'].split('?')[0],(p.url,r)
+        links=host.locator('a')
+        assert links.count()==3
+        assert all(links.nth(i).bounding_box()['height']>=43 for i in range(3)),r
+        fits(p)
+        check=links.last
+        u=check.evaluate('a=>a.href')
+        assert u.startswith(PRACTICE) and 'school=check' in u
+        check.click()
+        p.locator('#check-input').wait_for()
+        assert p.evaluate('location.search.includes("school=check")')
+        fits(p)
+    assert not errors, sorted(set(errors))
+    print(w,'75 printed entries → full practice → checkpoint',flush=True)
+    ctx.close()
+
+def pairs(browser,w,help_mode):
+    ctx,p,errors=profile(browser,w)
+    p.goto(PRACTICE+'?school=plan')
+    assert p.locator('[data-lesson]').count()==76
+    n=p.evaluate("""assisted=>{
+      const send = v=>{const input=document.getElementById('check-input');input.value=v;input.form.requestSubmit()};
+      if(new Set(school.order).size!==76)throw Error('duplicate');
+      let total=0;
+      for(const k of school.order){
+        school.open('check',k);
+        const ok=(b,l)=>{if(!b)throw Error(k+' '+l)};
+        for(const [i,q] of ogeBookMastery[k].entries()){
+          ok(q.length===6&&decimal(q[1])!==null&&decimal(q[4])!==decimal(q[1]),'bad question');
+          ok(document.documentElement.scrollWidth<=innerWidth+1,'width');
+          send('');send('2 3');ok(!school.checkData(k).misses,'blank and bad format');
+          if(assisted){
+            send(q[4]);
+            ok(document.querySelector('#school .msg').innerText.includes(q[5]),'cue');
+            document.querySelector('#school form .actions button:nth-child(2)').click();
+            ok(document.querySelector('#school .msg').innerText.includes(q[2]),'hint');
+          }
+          send(q[1].replace('.',','));
+          const g=school.checkData(k).grades;
+          ok(g[i]===(assisted?'help':'solo'),'credit');
+          ok(document.documentElement.scrollWidth<=innerWidth+1,'answer width');
+          if(!i)document.querySelector('#school .steps button').click();
+          total++;
+        }
+      }
+      return total;
+    }""",help_mode)
+    assert n==152 and not errors,errors
+    print(w,n,'corrected' if help_mode else 'solo',flush=True)
+    ctx.close()
+
+def restore(browser):
+    ctx,p,errors=profile(browser,360)
+    p.goto(PRACTICE+'?school=check&t=d07&edition=75')
+    p.fill('#check-input','999')
+    p.press('#check-input','Enter')
+    p.reload()
+    assert p.locator('#school .msg').inner_text()
+    p.get_by_role('button',name='Повторить ·',exact=False).first.click()
+    assert 't=d04' in p.url
+    p.click('#school-check')
+    p.reload()
+    p.get_by_role('button',name='Назад ·',exact=False).click()
+    assert 't=d07' in p.url and 'school=check' in p.url
+    p.fill('#check-input',p.evaluate("ogeBookMastery.d07[0][1]"))
+    p.press('#check-input','Enter')
+    assert p.evaluate("school.checkData('d07').grades[0]")== 'fixed'
+    p.get_by_role('button',name='Вторая задача →').click()
+    p.evaluate("""()=>{Storage.prototype.setItem=()=>{throw new DOMException('Quota','QuotaExceededError')}}""")
+    p.fill('#check-input',p.evaluate("ogeBookMastery.d07[1][1]"))
+    p.press('#check-input','Enter')
+    assert p.evaluate("school.checkData('d07').grades")==['fixed','solo']
+    p.goto(PRACTICE+'?t=16')
+    p.evaluate("""()=>{for(const n of [5,4,7]){ $('answer').value=String(n);$('form').requestSubmit();$('next').click() }}""")
+    p.evaluate('()=>{Date.now=()=>performance.timeOrigin+3*86400000;school.open("plan")}')
+    p.get_by_role('button',name='Повторить после перерыва',exact=False).first.click()
+    assert 'school=' not in p.url and 'review=1' in p.url
+    p.reload()
+    assert p.locator('#recall').is_visible()
+    assert not errors,errors
+    print('Return to original question, F5, quota and deferred recall OK',flush=True)
+    ctx.close()
+
+def diagnosis(browser,w):
+    ctx,p,errors=profile(browser,w)
+    p.goto(HOST+'/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html')
+    p.wait_for_selector('[data-oge-school]')
+    p.click('#start-btn')
+    for i,x in enumerate(['16','10','60','2','96','7','670','4','2040','600']):
+        if i==4:
+            assert p.evaluate("""()=>{
+              const labels=[...document.querySelectorAll('#question-visual svg text')].map(n=>n.getBoundingClientRect());
+              return labels.length===4&&labels.every((a,i)=>labels.slice(i+1).every(b=>a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top));
+            }""")
+        if i==3:p.select_option('#answer-control',x)
+        else:p.fill('#answer-control',x)
+        p.click('#next-btn' if i<9 else '#finish-btn')
+    assert p.inner_text('#score-val')=='9'
+    p.click('#review-btn')
+    assert p.locator('[data-book-return="13"] a').first.get_attribute('href').endswith('practice-1-5-tires.html')
+    assert not p.locator('.answer-pill').first.is_visible()
+    p.click('[data-book-return] button')
+    assert p.locator('#result').is_visible() and p.locator('#retry-btn').is_visible()
+    p.click('#retry-btn')
+    assert p.locator('#variant-select').input_value()=='1'
+    p.goto(PRACTICE+'?school=plan')
+    assert 'Диагностика №1–5 · 9 из 10' in p.locator('#school').inner_text()
+    p.goto(HOST+'/trainers/oge-task23-geometry-calculations.html')
+    p.wait_for_selector('[data-oge-school]')
+    p.evaluate("()=>{curFilter='rhombAng';setTab('train')}")
+    p.wait_for_selector('svg[data-ac-caption]')
+    assert p.locator('svg[data-ac-caption]').first.evaluate("s=>[...s.querySelectorAll('text')].some(e=>e.textContent.startsWith('AC = ')&&+e.getAttribute('x')===s.viewBox.baseVal.width/2)")
+    assert not errors,errors
+    print(w,'9/10 → tyres → next attempt, tile and AC labels OK',flush=True)
+    ctx.close()
+
+if __name__=='__main__':
+    with sync_playwright() as pw:
+        b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
+        try:
+            for width in [360,1280]:
+                for fn in [diagnosis,destinations]:
+                    fn(b,width)
+                pairs(b,width,width==360)
+            restore(b)
+        finally:b.close()
