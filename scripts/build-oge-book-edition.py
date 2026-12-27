@@ -143,6 +143,7 @@ PUBLIC_SCHOOL_HOME_ASSETS = {
     "assets/school-discovery-carousel.js",
     "assets/school-discovery-model.css",
     "assets/school-discovery.js",
+    "assets/school-entrance.css",
     "assets/school-journey-home.css",
     "assets/school-journey-home.js",
     "learning/division-course-map.js",
@@ -280,6 +281,360 @@ PUBLIC_SPEED_HOME_DELTA = (
 )
 
 
+# The live navigation and family links are outside the fixed edition. The
+# zero-based, half-open line ranges are valid only for this exact input.
+# Restore the full startup page first, then use the existing historical chain.
+PUBLIC_LAYOUT_HOME_SHA = "4b55cbd61c4efafff7fbee5158a16c795db9b26b3edc1cdeb6573186158aa7d5"
+PUBLIC_LAYOUT_HOME_DELTA = (
+    (44, 45, "  const searchURL = '/assets/assistant/school-discovery.js?v=20261227home';\n"),
+    (47, 48, "  style.href = '/assets/assistant/school-navigation.css?v=20261219';\n"),
+    (101, 105, (
+        "    if (front) front.textContent = 'Разберись на примере. Затем реши похожую задачу без подсказки.';\n"
+        "    const access = node('nav','mx-school-roles');\n"
+        "    access.setAttribute('aria-label','Как будете заниматься');\n"
+        '    for (const [url,label] of [\n'
+        "      ['/courses/','По учебнику'],['/topics/','По теме'],['/#ekzameny','ОГЭ и ЕГЭ'],['/pedagogam/','Учителю'],\n"
+        "      ['/pedagogam/deepseek/','Создать тренажёр']\n"
+        '    ]) {\n'
+        "      const a = node('a','',label);\n"
+        "      if (url === '/pedagogam/deepseek/') {\n"
+        "        a.className='mx-web-course';\n"
+        "        a.replaceChildren(node('span','','Веб-кодинг'),node('span','',label));\n"
+        '      }\n'
+        '      a.href = url;\n'
+        '      access.append(a);\n'
+        '    }\n'
+        '    const account = menu?.querySelector(\'a[href$="/learning/#route"]\');\n'
+        '    if(account) {\n'
+        '      const shortcut = account.cloneNode(true);\n'
+        "      shortcut.className='mx-account';\n"
+        "      access.querySelector('.mx-web-course')?.before(shortcut);\n"
+        '    }\n'
+        "    one('#vybor .picker-introduction')?.before(access);\n"
+        '\n'
+    )),
+    (109, 111, (
+        "      const teacher = firstPanel?.querySelector('.picker-teacher');\n"
+        '      if (placement.matches && teacher) teacher.before(choices);\n'
+    )),
+    (115, 115, (
+        "    const fold = one('#mission .mission-principles');\n"
+        "    const heading = one('#mission-title');\n"
+        '    if (fold && heading && window.matchMedia) {\n'
+        '      const compact = placement;\n'
+        "      const control = button('mx-mission-button',heading.textContent);\n"
+        "      const name = node('span','mx-mission-name',heading.textContent);\n"
+        "      fold.id ||= 'mx-principles';\n"
+        "      control.setAttribute('aria-controls',fold.id);\n"
+        "      control.setAttribute('aria-expanded','false');\n"
+        '      function refresh() {\n'
+        '        control.hidden = !compact.matches;\n'
+        '        name.hidden = compact.matches;\n'
+        "        fold.hidden = compact.matches && control.getAttribute('aria-expanded') !== 'true';\n"
+        '      }\n'
+        '      heading.replaceChildren(name,control);\n'
+        "      control.addEventListener('click',() => {\n"
+        "        control.setAttribute('aria-expanded',String(control.getAttribute('aria-expanded') !== 'true'));\n"
+        '        refresh();\n'
+        '      });\n'
+        "      compact.addEventListener?.('change',refresh);\n"
+        '      refresh();\n'
+        '    }\n'
+    )),
+    (137, 138, '<script defer src="/assets/school-journey-home.js?v=20261125-pilot4"></script>\n'),
+    (147, 147, (
+        '  .math-home > .mathexam-mission { padding:16px 0 18px; }\n'
+        '  .math-home.home-view-open > .mathexam-mission { display:none; }\n'
+        '  .mathexam-mission #mission-title { margin:0; font-size:clamp(1.25rem, 2.1vw, 1.6rem); }\n'
+        '  .mathexam-mission .mission-principles { list-style:none; margin:.75rem 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem 1.5rem; }\n'
+        '  .mathexam-mission .mission-principles li { border-inline-start:3px solid #b87942; padding:.2rem 0 .2rem .75rem; font-family:"PT Serif", Georgia, serif; font-size:clamp(1rem, 1.8vw, 1.3rem); font-weight:700; line-height:1.35; overflow-wrap:break-word; min-width:0; }\n'
+        '  @media (max-width:520px) {\n'
+        '    .mathexam-mission .mission-principles { gap:.5rem .65rem; }\n'
+        '    .mathexam-mission .mission-principles li { padding-inline-start:.5rem; }\n'
+        '  }\n'
+        '\n'
+    )),
+    (158, 158, '<link rel="stylesheet" href="/assets/lesson-contacts.css?v=20261025">\n'),
+    (169, 170, ''),
+    (174, 174, (
+        '<section class="section mathexam-mission" id="mission" aria-labelledby="mission-title">\n'
+        '  <div class="container">\n'
+        '    <h2 id="mission-title">Миссия MathExam</h2>\n'
+        '    <ul class="mission-principles">\n'
+        '      <li>Знания — достояние каждого.</li>\n'
+        '      <li>Свобода творчества — право учителя.</li>\n'
+        '      <li>Технологии служат человеку.</li>\n'
+        '      <li>Ни один ребёнок не должен считать себя безнадёжным.</li>\n'
+        '    </ul>\n'
+        '  </div>\n'
+        '</section>\n'
+        '\n'
+    )),
+    (177, 178, '    <a class="logo" href="/">\n'),
+    (182, 182, (
+        '      <a href="/" aria-current="page">Главная</a>\n'
+        '      <a href="/novinki/">Новинки</a>\n'
+        '      <a href="/praktika/">Практикум</a>\n'
+    )),
+    (183, 185, (
+        '      <a href="/oge/">ОГЭ</a>\n'
+        '      <a href="/ege-baza/">ЕГЭ база</a>\n'
+        '      <a href="/ege-profil/">ЕГЭ профиль</a>\n'
+        '      <a href="/courses/">Учебные курсы</a>\n'
+    )),
+    (187, 188, '      <a href="/lessons/">Занятия с преподавателем</a>\n'),
+    (195, 196, ''),
+    (200, 206, (
+        '          <p class="picker-intro">На занятии мы разбираем трудный шаг вместе. Потом ученик решает похожую задачу сам.</p>\n'
+        '          <div class="picker-teacher">\n'
+        '            <a class="picker-author" href="/lessons/"><img src="/lessons/natalya-alyabeva.webp" alt="" width="44" height="44"><span><strong>Наталья Алябьева</strong><small>Репетитор, автор MathExam</small></span></a>\n'
+        '            <div class="picker-first-actions"><a class="picker-contact" href="/lessons/#contact">Обсудить занятия</a><a class="picker-try" href="#sample-action">Попробовать задачу</a></div>\n'
+        '          </div>\n'
+        '          <div id="jan-ege-2027" hidden style="margin-top:12px"><a style="color:#125743;font:600 16px/1.45 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px" href="/lessons/january-2027/">Профильный ЕГЭ · январские интенсивы · 4 400 ₽ за курс →</a></div>\n'
+        '          <!-- The expiry check runs after the static links. -->\n'
+    )),
+    (217, 218, '          <a class="picker-next-demo" href="/lessons/demos/">Попробовать другие темы →</a>\n'),
+    (223, 224, '          <span><span class="card-title">Не понимаю дроби</span><span class="card-note">Доли, общий знаменатель, запятая</span></span>\n'),
+    (227, 228, '          <span><span class="card-title">Путаюсь в счёте</span><span class="card-note">Таблица, столбик, уголок</span></span>\n'),
+    (231, 232, '          <span><span class="card-title">Не умею решать уравнения</span><span class="card-note">Найти x, раскрыть скобки</span></span>\n'),
+    (235, 236, '          <span><span class="card-title">Путаюсь в процентах</span><span class="card-note">Проценты, отношения, пропорции</span></span>\n'),
+    (239, 240, '          <span><span class="card-title">Трудно с геометрией</span><span class="card-note">Углы, треугольники, окружность</span></span>\n'),
+    (243, 244, '          <span><span class="card-title">Трудно с ОГЭ или ЕГЭ</span><span class="card-note">Дроби, схемы, диаграммы, векторы</span></span>\n'),
+    (248, 251, (
+        '        <a href="/lessons/diagnostika/">Не знаю, с чего начать — пройти короткую диагностику</a>\n'
+        '        <a class="examples-link" href="#school-discovery">Посмотреть интерактивные примеры</a>\n'
+        '        <a href="/widgets/#daily">Решить задачу дня</a>\n'
+    )),
+    (256, 257, '      <h2 id="fraction-title" class="picker-title" tabindex="-1">Не понимаю дроби</h2>\n'),
+    (261, 263, ''),
+    (269, 270, ''),
+    (274, 275, '      <h2 id="count-title" class="picker-title" tabindex="-1">Путаюсь в счёте</h2>\n'),
+    (285, 286, ''),
+    (290, 291, '      <h2 id="equation-title" class="picker-title" tabindex="-1">Не умею решать уравнения</h2>\n'),
+    (300, 301, ''),
+    (305, 306, '      <h2 id="percent-title" class="picker-title" tabindex="-1">Путаюсь в процентах</h2>\n'),
+    (317, 318, ''),
+    (322, 323, '      <h2 id="geometry-title" class="picker-title" tabindex="-1">Трудно с геометрией</h2>\n'),
+    (334, 335, ''),
+    (339, 344, (
+        '      <h2 id="exam-title" class="picker-title" tabindex="-1">Трудно с ОГЭ или ЕГЭ</h2>\n'
+        '      <p class="picker-intro">Выбери знакомый тип задания.</p>\n'
+    )),
+    (351, 352, ''),
+    (353, 353, (
+        '</div>\n'
+        '<div class="container home-picker-resources">\n'
+        '  <div class="home-workshop-nav">\n'
+        '    <div class="actions"><a class="btn" href="#learning-journey">Найти свой учебный маршрут</a><a class="btn secondary" href="#vybor">Выбрать тренажёр</a><a class="btn secondary" href="/foundations/">Начать с основ</a></div>\n'
+        '    <a href="/school-discovery/">Открыть мастерскую отдельно</a>\n'
+        '    <a href="/school-discovery/atlas/">Карта навыков</a>\n'
+        '  </div>\n'
+        '  <div class="home-school-links">\n'
+        '    <nav aria-label="Занятия по классу">\n'
+        '      <a href="/foundations/"><strong>5–6 классы</strong> Числа и дроби</a>\n'
+        '      <a href="/courses/"><strong>7–9 классы</strong> Школьный курс</a>\n'
+        '      <span><strong>10–11 классы</strong> ЕГЭ · <a href="/ege-baza/">База</a> · <a href="/ege-profil/">Профиль</a></span>\n'
+        '    </nav>\n'
+        '    <nav aria-label="Семье и учителю"><a href="/lessons/">Семьям</a><a href="/pedagogam/">Педагогам</a><a href="/partners/">Партнёрам</a></nav>\n'
+        '  </div>\n'
+    )),
+    (403, 403, '  <p class="kicker">Бесплатно · Без обязательной регистрации</p>\n'),
+    (404, 405, (
+        '  <p>Выберите цель и текущую тему. Можно начинать с любой точки, возвращаться к основам и продолжать работу в знакомом курсе.</p>\n'
+        '  <p class="sj-note">Первая версия общей карты. Короткие пробы помогают выбрать занятие; они не заменяют полную диагностику. Старшие темы пока соединены ссылками на действующие курсы.</p>\n'
+        '  <div id="sj-fallback" role="navigation" aria-label="Быстрые переходы к учебным курсам"><p><strong>Быстрые переходы:</strong> <a href="/foundations/">Основы</a> · <a href="/equations/linear-pilot/">Уравнения</a> · <a href="/geometry-course/">Геометрия</a> · <a href="/courses/">Курсы по классам</a> · <a href="/oge/">ОГЭ</a> · <a href="/ege-baza/">ЕГЭ база</a> · <a href="/ege-profil/">ЕГЭ профиль</a></p></div>\n'
+    )),
+    (412, 418, (
+        '        <h3 id="sj-title"></h3><p>Открыть действующие учебные материалы:</p><ul id="sj-resources"></ul>\n'
+        '        <div id="sj-before-wrap"><p>Если здесь трудно, можно проверить:</p><ul id="sj-before"></ul></div>\n'
+        '        <p id="sj-probe-note"></p><form id="sj-probe" novalidate></form>\n'
+        '        <div id="sj-result" role="status" aria-live="polite" hidden></div>\n'
+    )),
+    (419, 424, (
+        '      <div class="sj-card">\n'
+        '        <h3>Рекомендуемая последовательность</h3><p>Это не обязательные ступени. Можно выбрать любую тему и сразу перейти к экзамену или учебнику.</p>\n'
+        '        <details><summary>Показать карту тем для моей цели</summary><ol id="sj-map"></ol></details>\n'
+        '        <p id="sj-target"></p><p id="sj-storage" class="sj-note"></p>\n'
+        '        <p><a href="/trainers/oge-basics/multiplication-division/arzhenikov-map.html#journey">Открыть пространственную карту Арженикова</a></p>\n'
+    )),
+    (427, 442, (
+        '</div></section>\n'
+        '<section class="section home-directions" aria-labelledby="where-to-start"><div class="container">\n'
+        '  <h2 id="where-to-start">Что будем изучать?</h2>\n'
+        '  <div class="entry-grid">\n'
+        '    <article class="entry"><span class="kicker">Начать с простого</span><h3><a href="/foundations/">Математические основы</a></h3><p>Счёт, дроби, проценты и уравнения. Можно вернуться к трудному шагу.</p><a class="go" href="/foundations/">Подтянуть основы</a><a class="route-more" href="/trainers/long-division-stepwise.html">Деление столбиком (уголком)</a></article>\n'
+        '    <article class="entry"><span class="kicker">Школьная программа</span><h3><a href="/courses/">Курсы по учебникам</a></h3><p>Выберите класс и учебник: Виленкин, Петерсон, Макарычев, Атанасян и другие.</p><a class="go" href="/courses/">Найти свой учебник</a></article>\n'
+        '    <article class="entry"><span class="kicker">5–8 и 10 классы</span><h3><a href="/vpr/">Подготовка к ВПР</a></h3><p>Семь маршрутов по математике: объяснения, проверка каждого шага, самостоятельная практика и работа на общей доске.</p><a class="go" href="/vpr/">Выбрать класс и уровень</a></article>\n'
+        '    <article class="entry" id="oge-models"><span class="kicker">9 класс</span><h3><a href="/oge/">ОГЭ по математике</a></h3><p>Шины, квартиры, графики и геометрия. Наглядные модели, задания 1–25 и пробники.</p><a class="go" href="/oge/">Перейти к ОГЭ</a><a class="route-more" href="/trainers/oge-course/">Все темы ОГЭ</a><a class="route-more" href="/oge/#oge-models">Рассмотреть модели ОГЭ</a><a class="route-more" href="/oge/variants/2027/">Пробники с ответами · PDF</a></article>\n'
+        '    <article class="entry"><span class="kicker">11 класс</span><h3><a href="/ege-baza/">ЕГЭ · базовый уровень</a></h3><p>Повторение нужных навыков, задания по номерам и справочные листы.</p><a class="go" href="/ege-baza/">Открыть базовый ЕГЭ</a></article>\n'
+        '    <article class="entry"><span class="kicker">10–11 классы</span><h3><a href="/ege-profil/">ЕГЭ · профильный уровень</a></h3><p>Алгебра, геометрия и задачи с развёрнутым решением.</p><a class="go" href="/ege-profil/">Открыть профильный ЕГЭ</a></article>\n'
+        '    <article class="entry"><span class="kicker">7–11 классы</span><h3><a href="/geometry-course/">Геометрия</a></h3><p>Чертежи, построения и доказательства. От первых признаков равенства до стереометрии.</p><a class="go" href="/geometry-course/">Геометрия 7–9 классов</a><a class="route-more" href="/geometry-course/textbook/">Задачи по номерам учебника Атанасяна</a><a class="route-more" href="/stereo-course/textbook/">Геометрия 10–11 классов</a></article>\n'
+        '  </div>\n'
+        '  <p class="home-catalog-link"><a href="/books/">Книги для подготовки к ОГЭ и ЕГЭ по математике · PDF</a></p>\n'
+        '  <p class="home-catalog-link"><a href="/books/oge-links.html">Читателям «Курса молодого ОГЭшника»: открыть тренажёры и наглядные модели →</a></p>\n'
+        '  <p class="home-catalog-link"><a href="/trainers/">Все тренажёры — поиск по теме →</a></p>\n'
+        '</div></section>\n'
+        '<section class="section lesson-entry" aria-labelledby="other-lessons-title"><div class="container">\n'
+        '  <p class="kicker">5–11 классы · ОГЭ · ЕГЭ базовый и профильный</p>\n'
+        '  <h2 id="other-lessons-title">Если нужна помощь преподавателя</h2>\n'
+        '  <p>Индивидуальные онлайн-занятия с Натальей Михайловной: от школьных тем до экзаменационных задач.</p>\n'
+        '  <div class="actions"><a class="btn" href="/lessons/">Форматы и стоимость занятий</a><a class="btn secondary" href="/lessons/#examples">Попробовать задания</a><a class="btn secondary" href="/lessons/#contact">Обсудить занятия</a></div>\n'
+    )),
+    (444, 470, (
+        '<!-- seo-topic-links:start -->\n'
+        '<section class="section" aria-labelledby="topic-explanations">\n'
+        '  <div class="container">\n'
+        '    <h2 id="topic-explanations">Разобраться в одной теме</h2>\n'
+        '    <p>Нажмите на название темы, чтобы посмотреть разбор, или сразу откройте тренировку.</p>\n'
+        '    <div class="entry-grid">\n'
+        '      <article class="entry"><h3><a href="/topics/metod-arzhenikova/">Метод Арженикова: считать и понимать</a></h3><p>Житейские задачи, действия с предметами и 24 исследования. Бесплатно онлайн и без интернета.</p><a class="go" href="/trainers/oge-basics/multiplication-division/arzhenikov-map.html">Открыть математический город →</a></article>\n'
+        '      <article class="entry"><h3><a href="/topics/delenie-ugolkom/">Деление столбиком (уголком)</a></h3><p>От выбора первой цифры частного до деления десятичных дробей.</p><a class="go" href="/trainers/long-division-stepwise.html">Решать деление по шагам →</a></article>\n'
+        '      <article class="entry"><h3><a href="/topics/obyknovennye-drobi/">Обыкновенные дроби</a></h3><p>Общий знаменатель, четыре действия и сокращение ответа.</p><a class="go" href="/trainers/oge-task6-fractions.html">Решать дроби из №6 ОГЭ →</a></article>\n'
+        '      <article class="entry"><h3><a href="/topics/procenty/">Задачи на проценты</a></h3><p>Часть, целое и процент — три типа задач через пропорции.</p><a class="go" href="/trainers/oge-basics/percentages/percent-of-number-and-whole.html">Решать задачи на проценты →</a></article>\n'
+        '      <article class="entry"><h3><a href="/topics/lineynye-uravneniya/">Линейные уравнения</a></h3><p>Скобки, подобные слагаемые, перенос и проверка корня.</p><a class="go" href="/trainers/oge-task9-equations.html">Решать уравнения из №9 ОГЭ →</a></article>\n'
+        '      <article class="entry"><h3><a href="/topics/oge-geometriya/">Геометрия ОГЭ</a></h3><p>Связываем условие, чертёж и нужное свойство фигуры.</p><a class="go" href="/trainers/oge-task15-triangles.html">Решать задачи на треугольники →</a></article>\n'
+        '    </div>\n'
+        '    <p><a href="/topics/">Все разборы по темам →</a> · <a href="/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html">Диагностика практических задач ОГЭ</a></p>\n'
+        '  </div>\n'
+        '</section>\n'
+        '<!-- seo-topic-links:end -->\n'
+        '\n'
+        '<section class="section">\n'
+        '  <div class="container">\n'
+        '    <h2>Как заниматься</h2>\n'
+        '    <div class="cols-3">\n'
+        '      <div><h3>1. Разберите пример</h3><p>Прочитайте условие. Проследите, откуда берётся каждый шаг решения.</p></div>\n'
+        '      <div><h3>2. Попробуйте сами</h3><p>Решите похожее задание. Если застряли, воспользуйтесь доступной подсказкой или повторите основу.</p></div>\n'
+        '      <div><h3>3. Проверьте понимание</h3><p>Решите новое задание без подсказок. При ошибке найдите трудный шаг и потренируйтесь ещё.</p></div>\n'
+        '    </div>\n'
+        '    <p class="byline">На занятиях с преподавателем начинайте с выданной ссылки.\n'
+        '      Для самостоятельной работы выбирайте одну тему за раз.</p>\n'
+    )),
+    (473, 483, (
+        '<div class="container">\n'
+        '<!-- lesson-contacts:start -->\n'
+        '<section class="me-contacts" aria-label="Занятия и новые материалы">\n'
+        '  <div class="me-contact-grid">\n'
+        '    <div class="me-contact-card"><p class="me-contact-label">Индивидуальные онлайн-занятия</p>\n'
+        '      <h2>Нужна помощь с математикой?</h2>\n'
+        '      <p>Разберём трудные шаги, вернёмся к нужным основам и потренируемся на похожих задачах. Занятия ведёт Наталья Михайловна, автор MathExam.</p>\n'
+        '      <div class="me-contact-actions"><a class="me-contact-button" href="https://t.me/ladynata3000" target="_blank" rel="noopener noreferrer">Написать в Telegram</a><a class="me-contact-button me-contact-secondary" href="https://vk.ru/ladynata3000" target="_blank" rel="noopener noreferrer">Написать во ВКонтакте</a></div>\n'
+        '      <p class="me-contact-note"><a href="/lessons/">Как проходят занятия →</a> · Можно написать класс и тему, с которой нужна помощь.</p>\n'
+        '    </div>\n'
+        '    <div class="me-contact-card me-contact-channel"><p class="me-contact-label">Материалы для самостоятельной работы</p>\n'
+        '      <h2>Хотите другие задачи и новые темы?</h2>\n'
+        '      <p>Подписывайтесь на разборы и тренажёры там, где вам удобно.</p>\n'
+        '      <div class="me-contact-actions"><a class="me-contact-button me-contact-secondary" href="https://t.me/mathexamspace" target="_blank" rel="noopener noreferrer">Канал в Telegram</a><a class="me-contact-button me-contact-secondary" href="https://max.ru/join/KKMgzGoEUezcYD_sJGMdvP1hcy90-3sTiZvkRk1_I3c" target="_blank" rel="noopener noreferrer">Канал в MAX</a></div><p class="me-contact-note">Также <a href="https://vk.com/mathexamspace" target="_blank" rel="noopener noreferrer">группа ВКонтакте</a> и <a href="https://dzen.ru/mathexamspace" target="_blank" rel="noopener noreferrer">Дзен</a>.</p>\n'
+    )),
+    (486, 489, (
+        '<!-- lesson-contacts:end -->\n'
+        '</div>\n'
+        '<!-- ==================== ОБ АВТОРЕ ==================== -->\n'
+        '<section class="section">\n'
+    )),
+    (490, 497, (
+        '    <div class="author">\n'
+        '      <div class="author-mark" aria-hidden="true">НМ</div>\n'
+        '      <div>\n'
+        '        <h2>От автора</h2>\n'
+        '        <p>\n'
+        '          Меня зовут Наталья Михайловна. Много лет я работала учителем математики\n'
+        '          в школе, сейчас занимаюсь с учениками как репетитор и делаю интерактивные\n'
+        '          тренажёры — по тем темам, где детям нужнее всего спокойная,\n'
+        '          многократная отработка.\n'
+        '        </p>\n'
+        '        <p>\n'
+        '          Тренажёры не заменяют учителя. Объяснить, увлечь, заметить, где ребёнок\n'
+        '          «поплыл», — это работа живого человека. Тренажёр берёт на себя рутину:\n'
+        '          терпеливо проверяет, подсказывает и даёт столько попыток, сколько нужно,\n'
+        '          чтобы навык закрепился.\n'
+        '        </p>\n'
+        '        <p class="byline">\n'
+        '          <a href="/kollegam/">Коллегам — как пользоваться тренажёрами на уроках и дома</a>.\n'
+        '        </p>\n'
+        '        <p class="byline">\n'
+        '          Новые тренажёры и разборы — в группе\n'
+        '          <a href="https://vk.com/mathexamspace" rel="noopener">ВКонтакте</a> и на канале в\n'
+        '          <a href="https://dzen.ru/mathexamspace" rel="noopener">Дзене</a>.\n'
+        '        </p>\n'
+        '      </div>\n'
+        '    </div>\n'
+    )),
+    (500, 500, (
+        '</main>\n'
+        '\n'
+        '<!-- ==================== ФУТЕР (единый для всего сайта) ==================== -->\n'
+    )),
+    (501, 502, '  <div class="container">\n'),
+    (503, 519, (
+        '      <h2>MathExam</h2>\n'
+        '      <p>Интерактивные тренажёры по математике.<br>\n'
+        '      Помогают учителю и ученику — не заменяют их.</p>\n'
+    )),
+    (521, 527, (
+        '      <h2>Разделы</h2>\n'
+        '      <ul>\n'
+        '        <li><a href="/pedagogam/">Педагогам — материалы для урока</a></li>\n'
+        '        <li><a href="/partners/">Партнёрам — рекомендовать занятия</a></li>\n'
+        '        <li><a href="/">Главная</a></li>\n'
+        '        <li><a href="/trainers/">Каталог тренажёров</a></li>\n'
+        '        <li><a href="/courses/">Курсы по учебникам</a></li>\n'
+        '        <li><a href="/oge/">ОГЭ по математике</a></li>\n'
+        '        <li><a href="/ege-baza/">ЕГЭ база</a></li>\n'
+        '        <li><a href="/ege-profil/">ЕГЭ профиль</a></li>\n'
+        '        <li><a href="/foundations/">Математические основы — отдельный курс</a></li>\n'
+        '        <li><a href="/trainers/oge-basics/">ПредОГЭ — быстрый выбор навыка</a></li>\n'
+        '        <li><a href="https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route">Мой кабинет</a></li>\n'
+        '      </ul>\n'
+        '    </div>\n'
+        '    <div>\n'
+        '      <h2>Запись на занятия</h2>\n'
+        '      <ul>\n'
+        '        <li><a href="https://t.me/ladynata3000">Написать в Telegram</a></li>\n'
+        '        <li><a href="https://vk.ru/ladynata3000">Написать во ВКонтакте</a></li>\n'
+        '        <li><a href="https://t.me/mathexamspace">Канал в Telegram</a></li>\n'
+        '        <li><a href="https://max.ru/join/KKMgzGoEUezcYD_sJGMdvP1hcy90-3sTiZvkRk1_I3c">Канал в MAX</a></li>\n'
+        '        <li><a href="https://vk.com/mathexamspace" rel="noopener">Группа ВКонтакте</a></li>\n'
+        '        <li><a href="https://dzen.ru/mathexamspace" rel="noopener">Дзен</a></li>\n'
+        '        <li><a href="mailto:nata4os@bk.ru">Написать письмо</a></li>\n'
+        '      </ul>\n'
+    )),
+    (529, 534, (
+        '  <div class="footer-bottom">\n'
+        '    <p id="other-courses"><a class="lab-link" href="/laboratory/">Лаборатория репетитора</a></p>\n'
+        '    MathExam · mathexam.space · Наталья Михайловна\n'
+    )),
+    (536, 536, '\n'),
+)
+
+
+def _undo_home_layout(text):
+    if 'href="/assets/school-entrance.css' not in text:
+        return text
+    if sha(text.encode()) != PUBLIC_LAYOUT_HOME_SHA:
+        # Preserve the workshop diagnostics on a rejected page. Exclude only
+        # the public search and picker references outside the two boundaries.
+        for reference in (
+            "'/assets/assistant/school-discovery.js?v=20261227routes'",
+            '"#school-discovery"',
+            '"/?discovery=balance#school-discovery"',
+            '"/?discovery=pythagoras#school-discovery"',
+            '"/?discovery=section3d#school-discovery"',
+            '"/school-discovery/"',
+            '"/school-discovery/atlas/"',
+        ):
+            text = text.replace(reference, "", 1)
+        restore_book_home_hero(text)
+        raise ValueError("Public school journey changed; unreviewed homepage layout")
+    lines = text.splitlines(keepends=True)
+    for start, end, prior in reversed(PUBLIC_LAYOUT_HOME_DELTA):
+        lines[start:end] = [prior]
+    previous = "".join(lines)
+    if sha(previous.encode()) != PUBLIC_SPEED_HOME_SHA:
+        raise ValueError("Public school journey changed; layout did not restore startup home")
+    return previous
+
+
 def _undo_home_startup(text):
     if PUBLIC_SPEED_START not in text:
         return text
@@ -298,6 +653,7 @@ def _undo_home_startup(text):
 
 
 def restore_geometry_home(text):
+    text = _undo_home_layout(text)
     if sha(text.encode()) == PUBLIC_SPEED_HOME_SHA:
         text = _undo_home_startup(text)
     error = "Public school journey changed; review the public home additions"
@@ -318,6 +674,7 @@ def restore_geometry_home(text):
 
 
 def strip_public_topic_picker(text):
+    text = _undo_home_layout(text)
     markers = ('home-picker', 'home-topic-picker', 'home-viewer', 'data-home-view')
     if not any(marker in text for marker in markers):
         return text, False
@@ -380,6 +737,7 @@ PUBLIC_DECEMBER_HOMES = {
 
 
 def strip_public_school_home(text):
+    text = _undo_home_layout(text)
     raw = _undo_home_startup(text)
     current_picker = PUBLIC_PICKER_ASSETS in raw
     restored = remove_school_journey(raw)

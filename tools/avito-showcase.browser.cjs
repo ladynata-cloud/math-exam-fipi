@@ -188,6 +188,8 @@ async function metadataAndLinks(page) {
   for (const track of ['school', 'oge', 'base', 'profile']) allowed.add('/lessons/diagnostika/?track=' + track);
   allowed.add('/lessons/demos/');
   allowed.add('/lessons/diagnostika/');
+  allowed.add('/privacy/');
+  assert.equal(await page.locator('footer a[href="/privacy/"]').count(), 1);
   allowed.add('https://www.avito.ru/profile/messenger');
   for (const link of links) {
     if (link.href.startsWith('#')) {
@@ -267,7 +269,14 @@ async function responsiveCase(browser, width) {
     assert.equal(await page.locator('.hero .hero-author img').evaluate(img => img.complete && img.naturalWidth > 0), true);
     assert.match(await page.locator('.hero-prices').innerText(), /1\s600.*55 минут/s);
     assert.match(await page.locator('.hero-prices').innerText(), /до 4 человек.*800/s);
+    assert.equal(await page.locator('.showcase-nav a[href="#exam-samples"]').count(), 1);
     await page.locator('.hero .button[href="#exam-samples"]').click();
+    await inViewport(page, '#exam-samples', 'examples by school grade', true);
+    for (const [label, fragment] of [['5–6', 'demo-division'], ['7–9', 'demo-graphs'], ['10–11', 'demo-ege']]) {
+      const example = page.locator('#exam-samples a[href="#' + fragment + '"]');
+      assert(await example.isVisible());
+      assert((await example.innerText()).includes(label));
+    }
     for (const sample of examSamples) {
       const entrance = sample.route + '?from=lessons';
       await popup(page, page.locator('.exam-sample[href="' + entrance + '"]'), base + entrance, '#condition:not(:empty)', async tab => {

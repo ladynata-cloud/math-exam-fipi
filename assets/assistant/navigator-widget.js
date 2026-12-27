@@ -42,7 +42,7 @@
 (function (root) {
   'use strict';
   const HOST_ID = 'maxexam-public-assistant';
-  const CSS = '/assets/assistant/widget.css?v=20261105-site1';
+  const CSS = '/assets/assistant/widget.css?v=20261227routes';
   const SITE = 'https://mathexam.space';
   const CABINET = 'https://mathexam-board-ladynata.msk1.amvera.tech';
   const privateClasses = 'ym-hide-content ym-disable-clickmap';
@@ -121,6 +121,9 @@
     let open = false, greeted = false, difficultyCount = 0, referralShown = false;
     let dialog = null, welcomeCard = null;
     const host = element('div', undefined, { id: HOST_ID, class: privateClasses });
+    if (document.body.classList.contains('math-home') || document.querySelector('header.showcase-header')) {
+      host.setAttribute('data-small-launcher','');
+    }
     const shadow = host.attachShadow({ mode: 'open' });
     const stylesheet = element('link', undefined, { rel: 'stylesheet', href: CSS });
     const launcherLabel = document.body.classList.contains('math-home')
@@ -161,14 +164,14 @@
     const status = element('p', '', { role: 'status', class: 'status', 'aria-live': 'polite' });
     const useService = element('input', undefined, {type:'checkbox'});
     const serviceChoice = element('label', undefined, {hidden:''});
-    serviceChoice.append(useService, ' Отправлять вопросы серверу MathExam');
+    serviceChoice.append(useService, ' Разрешить отправку вопросов в MathExam для поиска по сайту');
     function serviceAvailable() {
       return root.SiteDialogueClient?.enabled === true && typeof root.SiteDialogueClient.ask === 'function';
     }
     function updateServiceChoice() {
       serviceChoice.hidden = !serviceAvailable();
       title.querySelector('.role-label').textContent = !serviceChoice.hidden && useService.checked
-        ? 'Поиск по сайту · сервер разрешён' : 'Поиск по сайту · в браузере';
+        ? 'Поиск по сайту · с отправкой вопросов' : 'Поиск по сайту · в браузере';
     }
     updateServiceChoice();
     root.addEventListener('site-dialogue-ready', updateServiceChoice);
@@ -994,7 +997,7 @@
     if (document.getElementById('mx-school-style')) return;
     document.body.dataset.mxSchool = hub || 'common';
     document.head.append(element('link', undefined, {
-      id: 'mx-school-style', rel: 'stylesheet', href: '/assets/assistant/school-navigation.css?v=20261219'
+      id: 'mx-school-style', rel: 'stylesheet', href: '/assets/assistant/school-navigation.css?v=20261227routes'
     }));
     if (hub === 'teacher' && !root.location.search && !document.getElementById('mx-lesson-desk')) {
       document.head.append(element('script', undefined, {
@@ -1003,7 +1006,7 @@
     }
     if (!hub || !root.MathExamPublicAssistantData) return;
     document.head.append(element('script', undefined, {
-      id: 'mx-school-script', src: '/assets/assistant/school-discovery.js?v=20261219'
+      id: 'mx-school-script', src: '/assets/assistant/school-discovery.js?v=20261227routes'
     }));
   }
   function start() {
