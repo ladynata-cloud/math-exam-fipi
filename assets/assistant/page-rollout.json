@@ -327,13 +327,13 @@
       "placement": "before-head-close"
     },
     "ege-profil/exam/full-exam.html": {
-      "beforeSha256": "93c521cbba36b97d2321a33bef0563ab9bb10082f9a925641466de8aba4a1951",
-      "afterSha256": "38ba52d4e7fbbeb5d61ae93342e203c261c604edda671d860d77c2d14d1448c1",
+      "beforeSha256": "688056d27a1a080e3f3354ebe3db02637cdaae2353bc1f6b5033e7a76d8830c2",
+      "afterSha256": "c5c545fd894113772fc8e87b219e74e0e13d37fc26b70577b4c0929b4e484259",
       "placement": "before-head-close"
     },
     "ege-profil/exam/variant.html": {
-      "beforeSha256": "731a06d0dca481c3c3c5795c902f37024f0f852d69feba1451eec07793e10fcf",
-      "afterSha256": "5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d",
+      "beforeSha256": "6743641dec58501c77ae17b3c066e21854c66e59b112c91b76aa8fdcf8012923",
+      "afterSha256": "0984e57bfc290a65502cb6ff3fa1d878371f3968b94a0d92552c254fd6598ecd",
       "placement": "before-head-close"
     },
     "ege-profil/homework/index.html": {
@@ -342,8 +342,8 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "7b40ba11762f3335e19692d8359c1a7919d41b1a456addf462859949e67e3890",
-      "afterSha256": "0b8443aadd4e1cfd08de4d97d3636d7bede07e2102c60a90358e970841469c01",
+      "beforeSha256": "6c82f183976402160dc44e8fa080243f5fb9873988d18e71bedafdb7eeb61de6",
+      "afterSha256": "2013eba9fce986772f967111b4623ca3123bb4cc104c19880bb7515618401dca",
       "placement": "before-head-close",
       "sourceSha": "1a9d55988097285310a2f700b237952582c0112e"
     },
@@ -353,8 +353,8 @@
       "placement": "before-head-close"
     },
     "ege-profil/part-two/index.html": {
-      "beforeSha256": "fc87488196a6e5950162e56873aec65cc163a43ee5477d118c7e5726b02a9725",
-      "afterSha256": "9af25e2e26004855908eb4cf1efe32482405f703ff9d75572aa6d85b46259563",
+      "beforeSha256": "07c43d793096e2cb116974a10e9f34437c42aa1c41abf6cf9832943eacd1ae94",
+      "afterSha256": "1ce79616b0e2438a8bb0b6d0ccc92980601b9557704af7e171d3f4294ef0c2cf",
       "placement": "before-head-close",
       "sourceSha": "088a29b9aaabf6b0830b7d9616780b5920824078"
     },
@@ -467,8 +467,8 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/planimetry-t17.html": {
-      "beforeSha256": "ab89d344ca5ab16d723cc0d0cb3406a53d1527a3549aadc5b5acf6eda1ec34fc",
-      "afterSha256": "647a7ff6cc68f135fef590eb49c66ea97595ad6fda88ad16954c43ca307aa111",
+      "beforeSha256": "1dc3786d042f1fccd23c388c4b6149bc66c797d093e28c187889b7ceecf898fa",
+      "afterSha256": "c4ec67afcbc1bbf01a3fa596d0281abd1c36f65aded76df8048cd7df617d712a",
       "placement": "before-head-close"
     },
     "ege-profil/trainers/planimetry-yashchenko-t1.html": {
@@ -9753,6 +9753,83 @@
         "placement": "before-head-close"
       },
       "reason": "Preserve the OGE 6 bank and distinguish guided practice from independent answers.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "312a3a8e37d2276e1b7dbac7c4fde571a4c45801",
+      "sourceBaseSha": "fc276c9714573b6b48b88630464d868ce79da9a3",
+      "task": "docs/tasks/PROFILE_17_PROOF_20261227.md",
+      "changedPaths": [
+        "ege-profil/exam/full-exam.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "93c521cbba36b97d2321a33bef0563ab9bb10082f9a925641466de8aba4a1951",
+        "afterSha256": "38ba52d4e7fbbeb5d61ae93342e203c261c604edda671d860d77c2d14d1448c1",
+        "placement": "before-head-close"
+      },
+      "reason": "Profile 17 proof course, independent practice and evaluation. Exact navigator pair preserved.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "0ae37ecd45c90ffdbc2c44d7af456bb72c462b7d",
+      "sourceBaseSha": "fc276c9714573b6b48b88630464d868ce79da9a3",
+      "task": "docs/tasks/PROFILE_17_PROOF_20261227.md",
+      "changedPaths": [
+        "ege-profil/exam/variant.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "731a06d0dca481c3c3c5795c902f37024f0f852d69feba1451eec07793e10fcf",
+        "afterSha256": "5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d",
+        "placement": "before-head-close"
+      },
+      "reason": "Profile 17 proof course, independent practice and evaluation. Exact navigator pair preserved.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "1a9d55988097285310a2f700b237952582c0112e",
+      "sourceBaseSha": "fc276c9714573b6b48b88630464d868ce79da9a3",
+      "task": "docs/tasks/PROFILE_17_PROOF_20261227.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7b40ba11762f3335e19692d8359c1a7919d41b1a456addf462859949e67e3890",
+        "afterSha256": "0b8443aadd4e1cfd08de4d97d3636d7bede07e2102c60a90358e970841469c01",
+        "placement": "before-head-close",
+        "sourceSha": "1a9d55988097285310a2f700b237952582c0112e"
+      },
+      "reason": "Profile 17 proof course, independent practice and evaluation. Exact navigator pair preserved.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "088a29b9aaabf6b0830b7d9616780b5920824078",
+      "sourceBaseSha": "fc276c9714573b6b48b88630464d868ce79da9a3",
+      "task": "docs/tasks/PROFILE_17_PROOF_20261227.md",
+      "changedPaths": [
+        "ege-profil/part-two/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "fc87488196a6e5950162e56873aec65cc163a43ee5477d118c7e5726b02a9725",
+        "afterSha256": "9af25e2e26004855908eb4cf1efe32482405f703ff9d75572aa6d85b46259563",
+        "placement": "before-head-close",
+        "sourceSha": "088a29b9aaabf6b0830b7d9616780b5920824078"
+      },
+      "reason": "Profile 17 proof course, independent practice and evaluation. Exact navigator pair preserved.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "08d80f14da385f7a72247640996f1f06032d20c3",
+      "sourceBaseSha": "fc276c9714573b6b48b88630464d868ce79da9a3",
+      "task": "docs/tasks/PROFILE_17_PROOF_20261227.md",
+      "changedPaths": [
+        "ege-profil/trainers/planimetry-t17.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "ab89d344ca5ab16d723cc0d0cb3406a53d1527a3549aadc5b5acf6eda1ec34fc",
+        "afterSha256": "647a7ff6cc68f135fef590eb49c66ea97595ad6fda88ad16954c43ca307aa111",
+        "placement": "before-head-close"
+      },
+      "reason": "Profile 17 proof course, independent practice and evaluation. Exact navigator pair preserved.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     }
   ],
