@@ -193,7 +193,7 @@ body{background:#f6f7f5!important;color:#202820;font-family:var(--ui);font-size:
 <div class="wrap">
 <a class="crumbs" href="../oge/">← Курс ОГЭ</a>
 <h1>ОГЭ по математике. Задание 10: вероятность</h1>
-<div class="sub">Четыре режима: сначала <b>учимся</b>, потом решаем <b>по шагам</b>, затем — <b>марафон</b> и <b>зачёт</b> из 10 задач. Не сходится — пробуй снова: тренажёр подскажет, где ошибка. Подсказки ничего не отнимают. Ответ вводим десятичной дробью (0,25) или, нажав «ввести дробью», обыкновенной.</div>
+<div class="sub">Четыре режима: сначала <b>учимся</b>, потом решаем <b>по шагам</b>, затем — <b>марафон</b> и <b>зачёт</b> из 10 задач. Не сходится — пробуй снова: тренажёр подскажет, где ошибка. Подсказки ничего не отнимают. Ответ вводим десятичной дробью или, нажав «ввести дробью», обыкновенной.</div>
 
 <nav class="tabs" role="tablist">
 <button id="tabb-uch" class="on" role="tab" aria-selected="true" onclick="showTab('uch')">Учимся</button>
@@ -1027,7 +1027,7 @@ function awHTML(id,intOnly){
   if(intOnly) return `<input id="${id}-dec" class="aw-one" inputmode="numeric" autocomplete="off" aria-label="ответ — целое число">`;
   return `<span class="aw" id="${id}-aw">
     <span class="aw-decwrap">
-      <input id="${id}-dec" class="aw-dec" inputmode="decimal" placeholder="0,25" autocomplete="off" aria-label="ответ десятичной дробью">
+      <input id="${id}-dec" class="aw-dec" inputmode="decimal" placeholder="ответ" autocomplete="off" aria-label="ответ десятичной дробью">
       <button type="button" class="aw-tog" id="${id}-tofrac">ввести дробью</button>
     </span>
     <span class="aw-frwrap" hidden>
@@ -1051,7 +1051,7 @@ function awLock(id){['-dec','-n','-d','-tofrac','-todec','-ck','-sh'].forEach(s=
 function awFocus(id){if(!userActed)return;const f=el(id+'-dec');if(f&&!f.disabled)try{f.focus({preventScroll:true});}catch(e){}}
 function setFB(id,cls,html){const f=el(id+'-fb');if(!f)return;f.className='fb'+(cls?' '+cls:'');f.innerHTML=html;}
 function bindEnter(id,fn){['-dec','-n','-d'].forEach(s=>{const e=el(id+s);if(e)e.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();fn();}});});}
-const MSG_EMPTY='Введи ответ: десятичной дробью (например 0,25) или этажной дробью справа.';
+const MSG_EMPTY='Введи число или заполни числитель и знаменатель дроби.';
 const MSG_WRONG='Пока неверно — попробуй ещё раз.';
 const OVER1=' И проверь себя: вероятность не бывает больше 1.';
 /* строка над лестницей до первого нажатия (решения D3, D21) */
@@ -1237,7 +1237,7 @@ function renderStats(){
   let rows='';TYPE_LIST.forEach(([c,n])=>{const b=s.byType[c];if(b)rows+=`<tr><td>${c} ${n}</td><td>${b.correct}</td><td>${b.shown}</td></tr>`;});
   box.innerHTML=
     `<span>Решено верно: <b>${s.correct}</b></span><span>С показанными шагами: <b>${s.shown}</b></span>`+
-    `<span>Серия: <b>${s.streak}</b> (лучшая ${s.best})</span>`+
+    `<span>Серия: <b>${s.streak}</b> (лучшая ${s.best})</span><span style="flex-basis:100%">В серию входят завершённые задачи без показа шагов, в том числе после подсказки или исправления ошибки.</span>`+
     `<button class="act ghost" id="mar-reset" style="margin:0">Сбросить прогресс</button>`+
     (rows?`<details class="bytype" style="flex-basis:100%"><summary>по типам</summary><table><tr><th>тип</th><th>верно</th><th>с показом</th></tr>${rows}</table></details>`:'')+
     `<div id="mar-confirm" style="flex-basis:100%" aria-live="polite"></div>`;
