@@ -172,6 +172,19 @@ module.exports = {
     await openReference(page, '#courseHintPanel .ocr-sheet', loadImage);
     await page.getByRole('button', { name: 'Вернуться к моему ответу' }).click();
     assert(await page.locator('#chk').isDisabled(), 'showing the only worked step completes the assisted example');
+
+    // The accepted answer is one quarter of the parallelogram's area.
+    // Both formula crops must be included, even on an offline cold start.
+    assert.equal(await page.evaluate(() => {
+      CUR = build('parTriCBE', { S:196 }, { gen:true, srcLab:'Авторский пример' });
+      renderTrain(false);
+      return CUR.ans;
+    }), 49);
+    await page.locator('#courseHintToggle').click();
+    await openReference(page, '#courseHintPanel .ocr-sheet', loadImage);
+    const crops = page.locator('#courseHintPanel .ocr-sheet > figure img');
+    assert.equal(await crops.count(), 2);
+    for (const image of await crops.all()) await loadImage(image);
   },
   async 'oge-task18-grid'(page) {
     const answer = await page.evaluate(() => {
