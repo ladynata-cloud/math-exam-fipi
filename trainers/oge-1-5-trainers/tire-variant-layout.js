@@ -128,8 +128,11 @@ function installDrafts(){
   const mode=state.mode==='teacher'?'Учитель. Решения доступны в подсказках. Для ответа вернись в тренировку.':state.mode==='learn'?'Обучение. Открой подсказку и выбери разбор по шагам.':'Тренировка.';
   text(progress,[mode,'Верно '+n+' из 5.',marking,table].filter(Boolean).join(' '));
  }
+ let changing=false;
  function record(e){
   const field=e.target;
+  // Removing the focused row can fire change after the next code is active.
+  if(changing||!field.isConnected)return;
   if(!VD||state.mode==='teacher'||!field.matches('#master-table .calc-cell,.substep[data-pd-main] input')||field.hasAttribute('data-teacher-filled'))return;
   const values=drafts.get(VD.v.code)||{};
   const k=field.dataset.sub||field.dataset.tire+':'+field.dataset.cell;
@@ -161,14 +164,31 @@ function installDrafts(){
   result();
  }
  global.render=function(){
-  nativeRender();restore();
+  nativeRender();
+  if(!shared){
+   for(const field of qa('#variant-select,#master-table .calc-cell,.step-section input'))field.autocomplete='off';
+  }
+  restore();
  };
  global.loadVariant=function(idx,reset=false){
+  // Back and Forward should open this entry's worksheet, not another tab's
+  // last selection. The native selector keeps explicit author links first.
+  if(!shared&&!VD){
+   const saved=global.history.state?.mathExamTireVariant;
+   if(VARIANTS.some(v=>v.code===saved))idx=initialVariantIndex({selectedCode:saved},global.location.search);
+  }
   if(reset){
    drafts.delete(VARIANTS[idx].code);
    for(const toggle of qa('.step-section .pd-toggle[aria-expanded="true"]'))toggle.click();
   }
-  nativeVariant(idx,reset);
+  changing=true;
+  try{nativeVariant(idx,reset);}finally{changing=false;}
+  if(!shared)try{
+   const entry=global.history.state;
+   if(entry===null||Object.getPrototypeOf(entry)===Object.prototype){
+    global.history.replaceState({...entry,mathExamTireVariant:VD.v.code},'');
+   }
+  }catch(_){}
  };
  global.applyMode=function(){
   const teacher=state.mode==='teacher';nativeMode();
