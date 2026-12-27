@@ -84,6 +84,8 @@ footer{border-top:1px solid var(--line);padding:22px 0 32px;font-size:15px}
 [data-school-navigator]{width:44px;height:44px;flex:none}
 @media(max-width:400px){nav{gap:5px;font-size:14px}.logo{font-size:19px;gap:5px}}
 @media(max-width:350px){.math{font-size:21px}.math input{font-size:18px}.stripRow{gap:2px}.exercise{padding-inline:3px}li{font-size:12px}}
+.lesson-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-radius:13px;text-decoration:none;border:1px solid #98cdbb;background:#e7f4ee;margin:-3px 0 18px;color:#07594c;line-height:1.3}
+.lesson-link:hover{background:#d5efe2}.lesson-link strong{font-size:17px}.lesson-link small{display:block;font-size:14px;margin-top:4px}.lesson-link b{font-size:24px}
 </style>
 </head>
 <body>
@@ -91,6 +93,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 32px;font-size:15px}
 <main>
 <p class="eyebrow">5–6 классы · Проверка с разбором</p>
 <h1>Сложение дробей</h1>
+<a class="lesson-link" href="/route/fractions/lesson/"><span><strong>Как складывать дроби? Урок на лентах</strong><small>Разобраться с нуля за 15–20 минут</small></span><b aria-hidden="true">→</b></a>
 <section id="work" aria-label="Задание">
 <noscript><p>Для проверки ответов включи JavaScript. Можно также открыть <a href="/topics/obyknovennye-drobi/">разбор обычных дробей</a>.</p></noscript>
 </section>
@@ -375,6 +378,9 @@ function render(focus=false) {
       :common?'Число '+y+' делится на оба знаменателя. Проверь, во сколько раз увеличился знаменатель каждой дроби, и во столько же раз увеличь её числитель.'
       :'Проверь размер долей. Найди число, которое делится и на '+b+', и на '+d+' без остатка.';
     tell(why,common?0:1);
+    if(y===b+d&&x===a+c){
+      get('notice').insertAdjacentHTML('beforeend',' <a href="/route/fractions/lesson/">Сравнить длины на лентах →</a>');
+    }
     get('guide').textContent=common?'Проверить числители':'Найти общий знаменатель';
     get('guide').onclick=()=>guided(common?'change':'lcm');
     get('check').textContent='Проверить ещё раз';
