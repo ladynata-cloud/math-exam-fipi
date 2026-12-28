@@ -213,6 +213,14 @@
     if (event.type==='click' && ['hint1','hint2','solution'].includes(target.id)) {
       if (!state.task || state.phase === 'done') {block(event);return;}
       if(target.id==='solution'){setTimeout(prepare,0);return;}
+      // The dedicated decimal lesson already has a first hint for each
+      // conversion and notebook step. Its digit hint assumes a visible table,
+      // so keep our table-free first hint and guarded second hints there.
+      if (target.id === 'hint1' && state.task.mode === 'decimalDivisor' &&
+          el('normalizeDividend') && state.phase !== 'digit') {
+        el('hintStack').replaceChildren();
+        return;
+      }
       block(event);
       rememberHelp(state);
       const more = target.id==='hint2';
