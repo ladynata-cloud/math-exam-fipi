@@ -131,7 +131,7 @@ async function check(browser,width,height,js=true){
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   try{
-    for(const size of [[320,640],[360,640],[375,667],[390,700],[390,866],[412,730],[430,740],[760,740],[1280,850],[390,700,false]]){
+    for(const size of [[303,640],[306,640],[320,640],[360,640],[375,667],[390,700],[390,866],[412,730],[430,740],[760,740],[1280,850],[390,700,false]]){
       await check(browser,...size);
     }
   }finally{await browser.close()}

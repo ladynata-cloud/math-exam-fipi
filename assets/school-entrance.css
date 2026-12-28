@@ -441,6 +441,12 @@ body.math-home {
   display:inline-flex;align-items:center;min-height:44px;color:#006354;
   font-weight:650;text-underline-offset:4px
 }
+/* A 320px window with a classic scrollbar can have only 303px of usable width. */
+@media screen and (max-width:340px) {
+  .math-home[data-mx-school="home"] > .site-header .container {column-gap:8px;padding-inline:10px}
+  .math-home[data-mx-school="home"] .site-header .mx-menu-toggle[aria-expanded="false"] + .site-nav {column-gap:7px}
+  .math-home #home-title {font-size:32px}
+}
 /* Keep the three answer buttons in view without reducing touch targets. */
 @media screen and (max-width:760px) and (max-height:780px) {
   .math-home #home-picker {padding-top:10px}
