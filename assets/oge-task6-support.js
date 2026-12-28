@@ -92,7 +92,8 @@
     const field = byId(step ? 'stepAnswer' : 'ans');
     const parsed = field && parseInput(field.value);
     let text = '';
-    if (feedback.classList.contains('bad') && !field?.readOnly && parsed?.ok) {
+    if (!step && feedback.classList.contains('ok')) byId('task6-step-advice')?.remove();
+    if (feedback.textContent && feedback.classList.contains('bad') && !field?.readOnly && parsed?.ok) {
       const task = TASKS[order[pos]];
       if (step) {
         const session = hintSessions[order[pos]];
@@ -110,6 +111,20 @@
     tip.setAttribute('role', 'status');
     if (!tip.isConnected) feedback.after(tip);
     tip.textContent = text;
+    // Keep the learner's caret. Only a check from this field or its button
+    // should move the page, never a restored draft or a background update.
+    const button = byId(step ? 'stepCheck' : 'check');
+    if (document.activeElement !== field && document.activeElement !== button) return;
+    requestAnimationFrame(() => {
+      if (!tip.isConnected || tip.textContent !== text || !tip.getClientRects().length ||
+          (document.activeElement !== field && document.activeElement !== button)) return;
+      const viewport = window.visualViewport;
+      const top = viewport?.offsetTop || 0;
+      const bottom = top + (viewport?.height || window.innerHeight);
+      const bounds = tip.getBoundingClientRect();
+      if (bounds.bottom > bottom || bounds.top < top)
+        tip.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    });
   }
 
   // Both keyboard and button submissions change these two live regions.

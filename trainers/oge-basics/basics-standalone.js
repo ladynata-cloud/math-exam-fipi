@@ -162,13 +162,34 @@
     const supported = ['order-of-operations', 'negative-add-subtract', 'negative-number-line',
       'units-area', 'units-length-time', 'multiplication-division', 'rounding', 'fraction-meaning'];
     const query = new URLSearchParams(location.search);
-    if (generic && supported.includes(contentId) && d.currentScript?.src &&
+    const singlePractice = generic &&
         root.self === root.top && !root.MathExamBookEdition &&
         location.pathname === '/trainers/oge-basics/' + contentId + '.html' &&
         !['board','learning','embed','embedded','room','groupLesson','exam','teacher'].some(k => query.has(k)) &&
-        !query.getAll('mode').includes('exam')) {
+        !query.getAll('mode').includes('exam');
+    const check = $('checkTask');
+    if (singlePractice && check) {
+      // Legacy pages save immediately but paint these counters only on the
+      // next task. Read the native result without re-rendering the exercise.
+      function showPracticeTotals() {
+        if (practice.hidden || !check.hidden) return;
+        const state = root.__trainerDebug?.state?.();
+        for (const key of ['reviewed', 'supported', 'independent']) {
+          const counter = $(key + 'Count'), value = state?.[key];
+          if (!counter || !Number.isSafeInteger(value) || value < 0 || counter.textContent === String(value)) continue;
+          counter.textContent = String(value);
+          if (key === 'independent' && $('practiceTarget') && $('practiceBar')) {
+            $('practiceTarget').textContent = Math.min(3, value) + ' / 3';
+            $('practiceBar').style.width = Math.min(100, value / 3 * 100) + '%';
+          }
+        }
+      }
+      check.addEventListener('click', showPracticeTotals);
+      solution?.addEventListener('click', showPracticeTotals);
+    }
+    if (singlePractice && supported.includes(contentId) && d.currentScript?.src) {
       const script = d.createElement('script');
-      script.src = new URL('practice-steps.js?v=20261223', d.currentScript.src).href;
+      script.src = new URL('practice-steps.js?v=20261228', d.currentScript.src).href;
       script.onload = () => root.MathExamBasicsSteps?.mount({practice, host, helper, markUsed, contentId});
       d.head.append(script);
     }

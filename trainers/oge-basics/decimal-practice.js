@@ -197,7 +197,6 @@
     const box=detail.querySelector('.dc-exchange');
     let current=0;
     function draw(){
-      qs('#hintStack').replaceChildren();
       const {before,after,unknown,question,retry}=moves[current];
       const row=(name,values,hide)=>`<tr><th scope="row">${name}</th>${values.map((n,i)=>
         `<td class="${hide&&i===unknown?'dc-current':''}">${hide&&i===unknown?'?':n}</td>`).join('')}</tr>`;
@@ -226,38 +225,69 @@
       };
       box.querySelector('button').onclick=check;
       input.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat&&!e.isComposing){e.preventDefault();check()}};
-      input.focus();
+      describeStep();
+      focusStep(input);
     }
     detail.ontoggle=()=>{
       if(!detail.isConnected)return;
-      if(!detail.open)qs('#hintStack').replaceChildren();
-      else if(!box.children.length)draw();
+      if(detail.open&&!box.children.length)draw();
+      else if(!panel.hidden)describeStep();
     };
+  }
+  // The help panel and the working area are separate. Keep the instruction
+  // in the panel in sync with the action that receives keyboard focus.
+  const shortOperand=t=>[t.a,t.b].find(n=>n%10===0&&n%100!==0);
+  function describeStep(){
+    const t=state.current, i=state.column;
+    const short=shortOperand(t);
+    const hint=document.createElement('div');
+    hint.className='hint';hint.dataset.h='2';
+    if(qs('#dcTrade[open] #dcTradeValue'))hint.textContent='Сравни строки «Было» и «Стало». Впиши число вместо вопросительного знака.';
+    else if(i===4)hint.textContent='Что нужно найти в задаче о лентах — общую длину или остаток? Выбери действие.';
+    else if(i===3)hint.textContent=short===undefined?
+      `Совмести запятые в числах ${fmtDec(t.a)} и ${fmtDec(t.b)}. Выбери, как расположить сотые.`:
+      `Выбери запись для ${fmtDec(short)}. Цифра ${parts(short)[1]} должна остаться в разряде десятых.`;
+    else if(i>=0)hint.textContent=`Сейчас считаем ${labels[i]}. Вычисли ${columnStep(t,i).expr} и впиши результат под таблицей.`;
+    else hint.textContent='Перепиши нижнюю строку таблицы в поле «Ответ» и нажми «Проверить».';
+    qs('#hintStack').replaceChildren(hint);
+  }
+  function focusStep(target){
+    const panel=qs('#decimalSteps'), hint=qs('#hintStack [data-h="2"]');
+    target.focus({preventScroll:true});
+    panel.scrollIntoView?.({block:'center',behavior:'instant'});
+    if(hint?.offsetHeight&&panel.contains(target)&&
+        panel.getBoundingClientRect().bottom-hint.getBoundingClientRect().top<=window.innerHeight-16){
+      hint.scrollIntoView?.({block:'nearest',behavior:'instant'});
+    }
+    target.scrollIntoView?.({block:'nearest',behavior:'instant'});
   }
   function setStepsVisible(open){
     qs('#decimalSteps').hidden=!open;
     qs('#showSteps').textContent=open?'К ответу':'По шагам';
     qs('#showSteps').setAttribute('aria-expanded',String(open));
-    if(open)qs('#hintStack').replaceChildren();
+    if(open)describeStep();
+    else qs('#hintStack [data-h="2"]')?.remove();
   }
   function drawStep(){
     const panel=qs('#decimalSteps'), t=state.current, i=state.column;
     setStepsVisible(true);
     if(i===4){
-      panel.innerHTML='<p><b>Как получить нужную длину?</b></p><div class="actions"><button class="btn secondary" data-op="add">Сложить длины</button><button class="btn secondary" data-op="sub">Вычесть одну длину из другой</button></div><p role="status"></p>';
+      panel.innerHTML=`<p id="dcQuestion"><b>${t.prompt}</b></p><div class="actions" role="group" aria-labelledby="dcQuestion"><button class="btn secondary" data-op="add">Сложить длины</button><button class="btn secondary" data-op="sub">Вычесть одну длину из другой</button></div><p role="status"></p>`;
       panel.querySelectorAll('button').forEach(button=>button.onclick=()=>{
         if(button.dataset.op===t.skill){state.column--;save();drawStep();return}
         panel.querySelector('[role="status"]').textContent=t.hint1;
+        focusStep(button);
       });
+      focusStep(panel.querySelector('button'));
       return;
     }
     if(i===3){
-      const short=[t.a,t.b].find(n=>n%10===0&&n%100!==0);
+      const short=shortOperand(t);
       const correct=short===undefined?'Сотые под сотыми':fixed(short);
       const wrong=short===undefined?'Сотые под десятыми':fixed(short-9*parts(short)[1]);
       const choices=(t.a+t.b)%2?[wrong,correct]:[correct,wrong];
-      panel.innerHTML=`${t.story?'<p>'+fmtDec(t.a)+' '+t.sign+' '+fmtDec(t.b)+'</p>':''}<p><b>${short===undefined?'Как совместить разряды в столбике?':'Как записать '+fmtDec(short)+' с двумя знаками после запятой?'}</b></p>
-        <div class="actions">${choices.map(c=>`<button type="button" class="btn secondary">${c}</button>`).join('')}</div><p role="status"></p>`;
+      panel.innerHTML=`${t.story||short===undefined?'<p>'+fmtDec(t.a)+' '+t.sign+' '+fmtDec(t.b)+'</p>':''}<p id="dcQuestion"><b>${short===undefined?'Как совместить разряды в столбике?':'Как записать '+fmtDec(short)+' с двумя знаками после запятой?'}</b></p>
+        <div class="actions" role="group" aria-labelledby="dcQuestion">${choices.map(c=>`<button type="button" class="btn secondary">${c}</button>`).join('')}</div><p role="status"></p>`;
       panel.querySelectorAll('button').forEach(button=>button.onclick=()=>{
         if(button.textContent===correct){state.column--;save();drawStep();return}
         const feedback=panel.querySelector('[role="status"]');
@@ -267,12 +297,14 @@
         if(short!==undefined)comparePlaces(feedback,short);
         else if(!panel.querySelector('table'))
           feedback.insertAdjacentHTML('afterend',grid(parts(t.a),parts(t.b),['?','?','?'],t.sign,2));
+        focusStep(button);
       });
+      focusStep(panel.querySelector('button'));
       return;
     }
     if(i<0){
       panel.innerHTML=grid(parts(t.a),parts(t.b),parts(t.total),t.sign)+'<p>Прочитай нижнюю строку и запиши ответ. Последний ноль после запятой можно опустить, если он есть.</p>';
-      qs('#practiceAnswer input').focus();
+      focusStep(qs('#practiceAnswer input'));
       return;
     }
     const step=columnStep(t,i);
@@ -287,18 +319,19 @@
     check.onclick=()=>{
       const status=panel.querySelector('[role="status"]');
       status.className='';
-      if(!/^\d+$/.test(field.value.trim())){status.textContent='Впиши целое число для этого столбца.';return}
+      if(!/^\d+$/.test(field.value.trim())){status.textContent='Впиши целое число для этого столбца.';focusStep(field);return}
       const answer=Number(field.value);
       if(answer===step.value){state.column--;save();drawStep();return}
       if(step.carry&&answer===step.value-1)status.textContent='Ты сложил две цифры. Добавь ещё 1, которую перенесли справа.';
       else if(step.value>=10&&answer===step.value%10)status.textContent='Последняя цифра верна. Пока впиши всю сумму, вместе с десятком.';
       else if(t.skill==='sub')status.textContent=`Для проверки прибавь ${step.lower[i]} к своему числу. Должно получиться ${step.upper[i]}. Попробуй ещё раз.`;
       else status.textContent=`Начни с ${step.upper[i]} и прибавь ${step.lower[i]}${step.carry?', затем добавь ещё 1':''}. Запиши всю сумму.`;
+      focusStep(field);
       field.select();
     };
-    field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();check.click()}};
+    field.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat&&!e.isComposing){e.preventDefault();check.click()}};
     offerExchange(panel,t,i,step);
-    field.focus();
+    focusStep(field);
   }
 
 
@@ -549,6 +582,7 @@
     }
     offerSimilar(t,record);
     counters();
+    if(!resume&&state.help===2)qs('#nextTask').focus();
   }
   function checkPractice(){
     const t=state.current;
@@ -594,10 +628,9 @@
       const steps=qs('#decimalSteps');
       if(steps.children.length){
         setStepsVisible(true);
-        (steps.querySelector('#dcTrade[open] input')||steps.querySelector('#dcValue')||
-          steps.querySelector('button')||qs('#practiceAnswer input')).focus();
+        focusStep(steps.querySelector('#dcTrade[open] input')||steps.querySelector('#dcValue')||
+          steps.querySelector('button')||qs('#practiceAnswer input'));
       }else drawStep();
-      steps.scrollIntoView?.({block:'nearest'});
     }else{
       const hint=document.createElement('div');
       hint.className='hint';hint.dataset.h='1';
@@ -673,6 +706,8 @@
   // fully usable without this script or without the shared help loader.
   const style=document.createElement('style');
   style.textContent=`
+    #hintStack [data-h="2"]{scroll-margin-top:12px}
+    #decimalSteps :focus-visible{outline:3px solid var(--accent-deep);outline-offset:2px}
     #dcTrade{background:#fff;border-radius:12px;padding:0 8px;margin-bottom:8px}
     #dcTrade summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700}
     #dcTrade[open]+.dc-column{display:none}
@@ -712,6 +747,7 @@
   qs('#hintStack').after(checkpoint);
   qs('#checkResult .result-grid').outerHTML='<a class="link" id="nextSkill" href="/trainers/long-division-stepwise.html#decimalNatural">Делить десятичную дробь на натуральное число →</a>';
   qs('#showSteps').setAttribute('aria-controls','decimalSteps');
+  qs('#hint2').setAttribute('aria-controls','decimalSteps');
   qs('#showSteps').onclick=()=>{
     if(qs('#decimalSteps').hidden)showHint(2);
     else{
