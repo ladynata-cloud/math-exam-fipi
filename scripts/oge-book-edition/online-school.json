@@ -323,6 +323,18 @@
           }
         ]
       }
+    },
+    "trainers/oge-1-5-trainers/practical-variant.js": {
+      "before": "e2178575556d376814ae5be0606850ff8facd906573c4a549efab9743fa588e8",
+      "after": "532934c5fcc60511f07a451c62f40f1ea5437958a34b14b98f76d47667e8fa2f",
+      "changes": [
+        {
+          "offset": 70817,
+          "length": 2051,
+          "sha256": "9adac62974fc08667e839ed905c77421267ea5ce4f7f1ff2a447927549e2f182",
+          "original": "function prepareFigures(host){\n for(const svg of host.querySelectorAll('svg')){\n  let wrap=svg.closest('.pv-figure-scroll');\n  if(wrap?.dataset.pvFigureReady==='1')continue;\n  if(!wrap){wrap=el('div',null,'pv-figure-scroll');svg.before(wrap);wrap.append(svg);}\n  wrap.dataset.pvFigureReady='1';wrap.tabIndex=0;wrap.setAttribute('role','region');if(!wrap.hasAttribute('aria-label'))wrap.setAttribute('aria-label',svg.getAttribute('aria-label')||'Рисунок к условию');\n  const zoom=el('button','Увеличить рисунок','pv-zoom');zoom.type='button';zoom.setAttribute('aria-pressed','false');const note=el('p','Рисунок можно прокручивать вправо и влево.','pv-scroll-note');\n  zoom.addEventListener('click',()=>{const large=zoom.getAttribute('aria-pressed')!=='true';wrap.classList.toggle('pv-figure-large',large);zoom.setAttribute('aria-pressed',String(large));zoom.textContent=large?'Уменьшить рисунок':'Увеличить рисунок';});wrap.after(zoom);if(!wrap.parentElement.querySelector('.pv-scroll-note'))zoom.after(note);"
+        }
+      ]
     }
   }
 }
