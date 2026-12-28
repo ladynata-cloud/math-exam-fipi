@@ -434,6 +434,30 @@ body.math-home {
   .math-home #mxq-riddle #mxq-pick::before {display:none}
   .math-home #vybor .choices .picker-card {padding:10px;gap:6px}
 }
+.math-home .mx-home-extras .percent-practice {
+  display:flex;gap:4px 20px;flex-wrap:wrap
+}
+.math-home .percent-practice a {
+  display:inline-flex;align-items:center;min-height:44px;color:#006354;
+  font-weight:650;text-underline-offset:4px
+}
+/* Keep the three answer buttons in view without reducing touch targets. */
+@media screen and (max-width:760px) and (max-height:780px) {
+  .math-home #home-picker {padding-top:10px}
+  .math-home #vybor .picker-intro:has(+ .mx-find) {display:none}
+  .math-home #vybor .mx-find {margin:16px 0 0}
+  .math-home #vybor .find-class {margin-top:10px}
+}
+@media screen and (max-width:760px) and (max-height:699px) {
+  .math-home #vybor .picker-kicker {display:none}
+  .math-home #home-title {margin-top:0}
+}
+@media screen and (max-width:760px) {
+  /* Leave room only when the navigator floats outside the header. */
+  .math-home:has(> #maxexam-public-assistant) #mxq-play .answers {margin-right:40px}
+  .math-home:has(> #maxexam-public-assistant) #mxq-play .answers button {padding-inline:3px}
+  .math-home:has(> #maxexam-public-assistant) #mxq-riddle .feet {padding-right:38px}
+}
 @media(forced-colors:active) {
   .math-home #vybor .choices .symbol {background:none;color:LinkText;font-size:14px}
   .math-home #vybor .choices .fraction {visibility:visible}
