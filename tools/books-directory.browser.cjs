@@ -51,7 +51,11 @@ async function load(page){
         await check();
       }
       await page.locator('.mx-show-all').click();
-      assert.equal(await page.locator('.course-group:visible').count(),12);
+      // The source catalogue now includes the Soviet textbook collection too.
+      assert.deepEqual(await page.locator('.course-group:visible').evaluateAll(groups=>groups.map(g=>g.id)),[
+        'class-5','class-6','class-7','class-8','class-9','plane','class-10-11',
+        'probability','space','soviet-books','arithmetic','skills','exams'
+      ]);
       await grade.filter({hasText:/^8$/}).click();
       await page.locator('#class-8 a[href$="source-78"]').first().click();
       await page.locator('#section-term').fill('43');
