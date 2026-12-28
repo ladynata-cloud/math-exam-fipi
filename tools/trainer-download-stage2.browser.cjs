@@ -254,7 +254,9 @@ const scenarios = {
     assert(await page.locator('.ocp-figure-main svg, .ocp-figure-shell svg, #view svg').first().isVisible());
     await page.locator('#courseSettings > summary').click();
     await page.locator('#tabs').getByRole('button', { name: 'Разбор', exact: true }).click();
-    await page.locator('#view .mcard').filter({ hasText: 'Подобие треугольников в трапеции' }).click();
+    const type = page.locator('#view .mcard').filter({ hasText: 'Подобие треугольников в трапеции' });
+    assert.equal(await type.getAttribute('tabindex'), '0');
+    await type.press('Enter');
     const wrong = page.locator(`button[onclick^="pickCard({type:'x'"]`).first();
     await wrong.click();
     assert.equal(await page.evaluate(() => ST.placed), 0);

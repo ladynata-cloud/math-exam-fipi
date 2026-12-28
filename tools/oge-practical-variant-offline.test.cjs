@@ -11,6 +11,29 @@ const unpacked = fs.mkdtempSync(path.join(os.tmpdir(), 'oge-practical-offline-')
 execFileSync('unzip', ['-q', path.join(root, 'downloads/trainers/oge-1-5-trainers/oge-1-5-trainers-package.zip'), '-d', unpacked]);
 test.after(() => fs.rmSync(unpacked, { recursive: true, force: true }));
 
+test('web map and local lessons use the same current practical script', () => {
+  const entry = require('../downloads/trainers-manifest.json').trainers.find(item => item.slug === 'oge-1-5-trainers');
+  const source = entry.sourceDir + '/practical-minimal.js';
+  const script = fs.readFileSync(path.join(root, source), 'utf8');
+  const map = new JSDOM(fs.readFileSync(path.join(root, entry.downloadHtml), 'utf8'));
+  try {
+    const doc = map.window.document;
+    const copies = doc.querySelectorAll(`script[data-inline-source="${source}"]`);
+    assert.equal(copies.length, 1);
+    assert.ok(copies[0].textContent === '\n' + script.replace(/<\/script/gi, '<\\/script') + '\n', 'rebuild the downloadable map');
+    assert.ok(fs.readFileSync(path.join(unpacked, 'practical-minimal.js'), 'utf8') === script, 'rebuild the lesson ZIP');
+
+    // The single HTML links to web lessons. Only the ZIP contains the lessons themselves.
+    const links = new Set([...doc.querySelectorAll('a.card')].map(a => a.href));
+    assert.equal(links.size, 12);
+    for (const url of links) {
+      const name = path.posix.basename(new URL(url).pathname);
+      assert.equal(url, 'https://mathexam.space' + entry.sourceDir + '/' + name);
+      assert.ok(fs.statSync(path.join(unpacked, name)).isFile(), name);
+    }
+  } finally { map.window.close(); }
+});
+
 for (const slug of ['roads-grid', 'roads-schema', 'apartments', 'land-plots', 'stoves', 'tariffs', 'paper-sheets', 'tires']) {
   test('downloaded archive boots offline: ' + slug, async () => {
     const errors = [], missing = [], vc = new VirtualConsole();
