@@ -170,7 +170,11 @@ function factory(){
     const source=practiceByProbe[id]?.[index]||n.source;
     const href=publicResource(source,registry);
     if(!href)return null;
-    if(id==='percent'&&index===1)return {href,action:'Найти цену до повышения · «Разобраться» → «Целое»'};
+    if(id==='percent'&&index===0)return {href:href+'?start=part',action:'Найти проценты от числа'};
+    if(id==='percent'&&index===1)return {
+      href:'/ege-baza/path/index.html#lesson=practice-percent-reverse',
+      action:'Восстановить исходную цену по новой'
+    };
     return {href,action:registry.get(source).title||n.title};
   }
   function selection(value){

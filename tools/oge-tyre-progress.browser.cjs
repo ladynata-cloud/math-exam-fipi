@@ -14,7 +14,7 @@ const cards = ['t1-final', 't2-H', 't3-D', 't4-diff', 't5-final'];
 const first = '0ACF28';
 const second = '0FF955';
 
-async function check(browser, width) {
+async function check(browser, width, tableOnly = false) {
   const context = await browser.newContext({
     viewport:{width, height:800}, isMobile:width < 500, hasTouch:width < 500,
     locale:'ru-RU', serviceWorkers:'block'
@@ -77,6 +77,40 @@ async function check(browser, width) {
 
     await page.goto(pageURL);
     await ready();
+    if (tableOnly) {
+      // A wrong row and the wrong extreme need different actions. Neither
+      // the inline feedback nor the optional final hint should name the answer.
+      async function tableAttempt(index, correct, cases) {
+        await ui('#variant-select').selectOption(String(index));
+        await openMenu();
+        await ui('#step-stepper [data-step="2"]').click();
+        const feedback = ui('#t1-final .substep-feedback');
+        for (const [value, action] of cases) {
+          await answer('t1-final', value, false);
+          assert.equal(await field('t1-final').inputValue(), value);
+          const text = await feedback.innerText();
+          assert.ok(!text.includes(correct), 'Answer disclosed in ' + text);
+          assert.match(text, action);
+          assert.equal(await ui('#t1-final.done').count(), 0);
+        }
+        const hint = await ui('#section-2 .substep-hint').last().textContent();
+        assert.ok(!hint.includes(correct), 'Explicit hint disclosed ' + correct);
+        assert.match(hint, /прочерк/);
+        assert.ok((await ui('#section-2 .teacher-block .answer-display').textContent()).includes(correct));
+        await answer('t1-final', correct);
+        assert.equal(await ui('#t1-final.done').count(), 1);
+      }
+      await tableAttempt(0, '195', [['185', /прочерк/], ['205', /меньш/], ['16', /миллиметрах/], ['199', /строки/]]);
+      await tableAttempt(1, '235', [['225', /прочерк/], ['245', /меньш/]]);
+      await tableAttempt(4, '235', [['215', /больш/], ['225', /больш/]]);
+      await page.reload();
+      await ready();
+      await status('07BC41', {'t1-final':'235'}, 2, 1, 3);
+      assert.deepEqual(errors, []);
+      console.log('PASS tyre table hints, retry, fresh min/max and reload at ' + width);
+      return;
+    }
+
     // First set. 225 * 40 / 100 = 90. Factory diameter 14*25.4+2*185*0.70.
     await answer('t2-H', '9000', false);
     await answer('t2-H', '90');
@@ -121,6 +155,7 @@ async function check(browser, width) {
 (async () => {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
   try {
+    for (const width of [360, 1280]) await check(browser, width, true);
     for (const width of [360, 1366]) await check(browser, width);
   } finally {
     await browser.close();

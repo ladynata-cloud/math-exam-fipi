@@ -377,7 +377,7 @@
   },
   "trainers/oge-1-5-trainers/practice-1-5-tires.html": {
     "beforeSha256": "248595abc0709bb1f13cac1a9d4fe70d03c57f8aac6fbf20616640a0149df752",
-    "afterSha256": "9cadbc6bb3d5eea3beb7862c6dae926ab9406e9f8c960eddee1ac82fff77e6fc",
+    "afterSha256": "5bb7766f917c735d4579970888f7d03a3cd9641db3bfbe44bcd3c419b02b43c1",
     "changes": [
       {
         "offset": 34131,
@@ -400,22 +400,32 @@
         "after": "goToStep(idx"
       },
       {
-        "offset": 162675,
+        "offset": 135111,
+        "before": "    ${subHTML('t1-final','3',`Выбери ${extreme}`,`Из подходящих ширин <span class=\"math\">{${okW.join(', ')}}</span> выбери <b>${extreme}</b>.`,'мм',`${extN.charAt(0).toUpperCase()+extN.slice(1)} из {${okW.join(', ')}} — это ${ans}.`,true)}\n",
+        "after": "    ${subHTML('t1-final','3',`Выбери ${extreme}`,`Из подходящих ширин <span class=\"math\">{${okW.join(', ')}}</span> выбери <b>${extreme}</b>.`,'мм',`В столбце ${disk}″ пропусти строки с прочерком. Сравни ширины слева у оставшихся строк и выбери ${extreme}.`,true)}\n"
+      },
+      {
+        "offset": 136782,
+        "before": "  CHECKS['t1-final']={correct:ans,tol:0.5,stepIdx:2,isFinal:true,hint:v=>{ const other=mode==='min'?Math.max.apply(null,okW):Math.min.apply(null,okW); if(Math.abs(v-other)<0.5) return `Это ${mode==='min'?'самое большое':'самое маленькое'} значение. А нужно ${extN}: ${ans}.`; if(v<100) return 'Это профиль/диск, а в ответ — ширина шины в мм.'; return `${extN.charAt(0).toUpperCase()+extN.slice(1)} из {${okW.join(', ')}} — это ${ans}.`; }};\n",
+        "after": "  CHECKS['t1-final']={correct:ans,tol:0.5,stepIdx:2,isFinal:true,hint:v=>{\n    if(v===disk) return 'Это диаметр диска в дюймах. Найди его столбец, а ширину в миллиметрах прочитай слева.';\n    const row=compat.rows.find(r=>r.w===v);\n    if(!row) return 'Такой строки в таблице нет. Проверь ширину в первом столбце. Она указана в миллиметрах.';\n    if(!row.cells[disk]) return `В строке ${v} мм под ${disk}″ стоит прочерк. Ищи в этом столбце строки с маркировкой шины.`;\n    return `Эта ширина подходит для диска ${disk}″. Есть ли в этом столбце шина ${mode==='min'?'меньшей':'большей'} ширины?`;\n  }};\n"
+      },
+      {
+        "offset": 163113,
         "before": "loadVariant(idx",
         "after": "restoreSolvedCards(){\n  // Each code fixes all five questions. Rebuild only previously accepted\n  // final answers, without submitting checks or increasing the streak.\n  for(const [id,check] of Object.entries(CHECKS)){\n    if(!check.isFinal || !prog.solvedSteps[check.stepIdx]) continue;\n    const sub=document.getElementById(id);\n    const input=sub.querySelector('.substep-input');\n    input.value=fmt(check.correct);\n    input.classList.add('correct');\n    markSubstepDone(sub);\n    showFb(sub.querySelector('.substep-feedback'),'correct','<b>Верно!</b> Ответ сохранён.');\n  }\n}\nfunction loadVariant(idx,reset=false"
       },
       {
-        "offset": 163444,
+        "offset": 163882,
         "before": "{ solvedSteps:[false,false,false,false,false,false,false], streak:0, currentStep:0 }",
         "after": "loadProgFor(VARIANTS[state.variantIdx].code,reset)"
       },
       {
-        "offset": 163533,
+        "offset": 163971,
         "before": "goToStep(0);\n  saveStore(",
         "after": "restoreSolvedCards();\n  goToStep(prog.currentStep"
       },
       {
-        "offset": 165784,
+        "offset": 166222,
         "before": "loadVariant(state.variantIdx)",
         "after": "{\n    if(confirm('Сбросить ответы и прогресс только в этом варианте?')) loadVariant(state.variantIdx,true);\n  }"
       }
@@ -1176,7 +1186,7 @@
   },
   "trainers/oge-task22-functions-graphs.html": {
     "beforeSha256": "7299d3766b7f6b475b20306b1653a368011839244d2184f6dea73ab4a220ed64",
-    "afterSha256": "86a0f29c3835157117a25c142082dca10c9050cee6bab14982cdbfe709224962",
+    "afterSha256": "cf86fb713572e59ef12526189a90d0fc3dc2aceb74c72cf14b40c69829453e4d",
     "changes": [
       {
         "offset": 4320,
@@ -1274,14 +1284,24 @@
         "after": "  let corrected=false;\n"
       },
       {
-        "offset": 102792,
+        "offset": 102696,
+        "before": "",
+        "after": "checkedAnswer=false;"
+      },
+      {
+        "offset": 102812,
         "before": "heckButton.disabled=false;helpBuilt=false;stepsBuilt=false;stmt.innerHTML=statementHtml(problem);makeInput();fb.className='fb';fb.textContent='';retryRow.innerHTML='';helpPanel.hidden=true;hint.setAttribute('aria-expanded','false');solDetails.open=false;stepsHost.innerHTML='';stepsBtn.hidden=false;}\n  hint.onclick=()=>{const opening=helpPanel.hidden;helpPanel.hidden=!opening;hint.setAttribute('aria-expanded',String(opening));if(opening&&!helpBuilt){gv.show(problem);helpBuilt=true;}};\n  stepsBtn.onclick=()=>{if(!stepsBuilt){renderStep(mod,stepsHost,problem,newProblem,()=>{peeked=true;});stepsBuilt=true;stepsBtn.hidden=true;}};\n  const checkButton=btn('btn-check','Проверить',()=>{if(solvedThis)return;const r=grade();if(r===null){feedback(fb,false,'','Собери ответ выше.');return;}score.tries++;if(r){solvedThis=true;ansHost.querySelectorAll('input,select,button').forEach(b=>b.disabled=true);checkButton.disabled=true;if(!peeked)score.solved++;feedback(fb,true,peeked?'Верно (ответ был показан).':'Верно!','');}else if(problem.kind==='piecewise",
         "after": "orrected=false;checkButton.disabled=false;helpBuilt=false;stepsBuilt=false;stmt.innerHTML=statementHtml(problem);\n    condition=mod.id+':'+stmt.innerHTML;\n    repeated=wasShownPractice(condition);\n    makeInput();fb.className='fb';fb.textContent='';retryRow.innerHTML='';helpPanel.hidden=true;hint.setAttribute('aria-expanded','false');solDetails.open=false;stepsHost.innerHTML='';stepsBtn.hidden=false;}\n  hint.onclick=()=>{const opening=helpPanel.hidden;helpPanel.hidden=!opening;hint.setAttribute('aria-expanded',String(opening));if(opening&&!helpBuilt){gv.show(problem);helpBuilt=true;rememberShownPractice(condition);}};\n  stepsBtn.onclick=()=>{if(!stepsBuilt){renderStep(mod,stepsHost,problem,newProblem,()=>{peeked=true;rememberShownPractice(condition);});stepsBuilt=true;stepsBtn.hidden=true;}};\n  const checkButton=btn('btn-check','Проверить',()=>{\n    if(solvedThis)return;\n    const r=grade();\n    if(r===null){\n      feedback(fb,false,'',mod.answerKind==='atoms'\n        ?'Добавь значение или промежуток. Проверь порядок границ, запись чисел и знаменатели.'\n        :'Запиши каждое значение отдельно. Проверь, что знаменатель не равен нулю.');\n      return;\n    }\n    score.tries++;\n    if(!r)corrected=true;\n    if(r){solvedThis=true;ansHost.querySelectorAll('input,select,button').forEach(b=>b.disabled=true);checkButton.disabled=true;if(!repeated&&!peeked&&!helpBuilt)score.solved++;feedback(fb,true,peeked?'Верно (ответ был показан).':helpBuilt?'Верно с помощью графика. Реши следующую задачу без подсказки.':repeated?'Верно. Это условие уже разобрано. Попробуй новую задачу самостоятельно.':corrected?'Верно после исправления.':'Верно!','');}else if(problem.kind==='piecewise'||problem.kind==='modulus"
       },
       {
-        "offset": 105367,
+        "offset": 105387,
         "before": " feedback(fb,false,'','Пока не совпадает — проверь значения.');updScore();});row.appendChild(checkButton);\n  solDetails.appendChild(btn('btn-show','Показать ответ',()=>{peeked=true",
         "after": "{\n      const x=problem.xh.toString();\n      const clue=problem.sub==='inv_kx'?'Подставь x = '+x+' в 1/x. С каким наклоном прямая из начала координат проходит через полученную точку?'\n        :problem.sub==='parab_kx'?'Проверь оба касания. Затем проведи прямую через пустой кружок при x = '+x+'.'\n        :'Сравни два уровня. К какому значению приближается график вдали от оси Oy? Какое значение исключили при x = '+x+'?';\n      feedback(fb,false,'',clue);\n    }updScore();});row.appendChild(checkButton);\n  solDetails.appendChild(btn('btn-show','Показать ответ',()=>{peeked=true;rememberShownPractice(condition)"
+      },
+      {
+        "offset": 106400,
+        "before": "",
+        "after": "  let checkedAnswer=false;\n  if(!window.OgeCourseSharedMode){\n    // Bind once to the persistent answer area, including values added later.\n    ansHost.addEventListener('input',()=>{checkedAnswer=false;});\n    ansHost.addEventListener('click',event=>{if(event.target.closest('button'))checkedAnswer=false;});\n    checkButton.addEventListener('click',()=>{checkedAnswer=true;});\n    ansHost.addEventListener('keydown',event=>{\n      if(event.key!=='Enter'||event.defaultPrevented||event.isComposing||event.keyCode===229||\n         event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||\n         !event.target.matches('input.v-dec,input.v-num,input.v-den'))return;\n      event.preventDefault();\n      if(event.repeat||checkedAnswer||checkButton.disabled||event.target.disabled)return;\n      checkButton.click();\n    });\n  }\n"
       }
     ]
   },
