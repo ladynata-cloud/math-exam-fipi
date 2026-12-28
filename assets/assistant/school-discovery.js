@@ -44,6 +44,7 @@
       existing.delete(url);
       a.href = url;
       a.textContent = title;
+      if (url === location.pathname.replace(/\/index\.html$/, '/')) a.setAttribute('aria-current','page');
       if (url === account && url !== '/learning/') {
         a.target = '_blank';
         a.rel = 'noopener noreferrer';

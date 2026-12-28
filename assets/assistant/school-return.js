@@ -73,6 +73,14 @@
   const here = readURL(location.href);
   const arrival = performance.getEntriesByType('navigation')[0]?.name;
   if (!here || arrival && !readURL(arrival)) return;
+  // Only the strip exercise links back to the short check. Do not turn the
+  // check into a general navigation hub or change previous hub indices.
+  const strips = here.pathname === '/trainers/oge-basics/fraction-common-denominator.html' &&
+    here.search === '?start=strips' && (!here.hash || here.hash === '#practice');
+  const plan = '/#learning-journey';
+  allow.set(plan, 'К плану занятий');
+  const check = '/route/fractions/';
+  if (strips) allow.set(check, 'К своему примеру');
   const nav = window.navigation;
   // Older browsers strip the fragment from a referrer. Hand off only a
   // public hub index and a catalogue id, once, in the same tab.
@@ -173,8 +181,14 @@
     }
   } catch (_) { /* Ordinary labelled links remain available. */ }
   const exact = previous ? readURL(previous.url) : referrer;
-  const path = previousHint(referrer) || known(exact);
+  const source = previousHint(referrer) || known(exact);
+  // Legacy browsers strip the anchor and consume their one-time hint.
+  // Only reuse a plan marker when the referrer is still the public home.
+  const fromPlan = !nav && reentry !== 'navigate' && saved?.plan === true;
+  const path = strips && !previous && source === '/' ? (fromPlan ? plan : '/#drobi') : source;
   if (!path) return;
+  if (clean(here) === check && (path === '/#drobi' || path === '/') &&
+      document.querySelector('#mathexam-home-navigation a[href="/#drobi"]')) return;
   const savedSource = previous?.getState()?.mathExamReturn;
   // Reuse the exam's own navigation for unrelated entries. An extra bar
   // above a task can push a first-screen diagram out of view on a phone.
@@ -212,6 +226,46 @@
   const head = container.querySelector(':scope > header.site-header');
   if (head) head.after(host);
   else container.prepend(host);
+  if (strips && [plan,check,'/#drobi','/trainers/'].includes(path)) {
+    // The strip lesson is optional. If its assets fail, leave the original
+    // course and book controls intact. The trainer owns both sets of drafts.
+    function simplifyStrips() {
+      if (!document.body.classList.contains('fs-show-entry')) return;
+      const scoped = document.createElement('style');
+      scoped.textContent = `
+        body.fs-show-entry :is(nav.oge-wayfinding,[data-oge-reader-path],[data-oge-school]){display:none!important}
+        body.fs-show-entry #maxexam-public-assistant[data-oge-inline="bar"]{position:absolute;top:0;right:0;width:56px;height:56px}
+      `;
+      document.head.append(scoped);
+      bar.setAttribute('aria-label','Сложение дробей');
+      bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px';
+      style.textContent += 'nav a+a{text-align:right}@media(max-width:600px){nav{padding:6px 60px 6px 12px}a{font-size:14px}}';
+      const practice = document.createElement('a');
+      practice.href = '#practice';
+      practice.textContent = 'Решить самому';
+      // Following the complete URL without a fragment reloads the page and
+      // drops the original referring topic. Use the trainer's own hash router.
+      document.getElementById('fs-entry').addEventListener('click',e=>{
+        if (!e.target.closest('a.fs-intro') || location.hash !== '#practice' ||
+            e.defaultPrevented || e.button || e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) return;
+        e.preventDefault();
+        location.hash = '';
+      });
+      function syncPractice() {
+        if (!nav && path === plan) {
+          try {
+            if (!history.state) history.replaceState({mathExamReturn:{plan:true}},'');
+          } catch (_) { /* The ordinary link to the topic remains available on reload. */ }
+        }
+        if (location.hash === '#practice') practice.remove();
+        else bar.append(practice);
+      }
+      window.addEventListener('hashchange',syncPractice);
+      syncPractice();
+    }
+    if (document.readyState === 'complete') simplifyStrips();
+    else window.addEventListener('load',simplifyStrips,{once:true});
+  }
   // A floating button can cover the last square of the chocolate bar.
   // When a school return is available, give the existing control its own
   // place next to the link. Keep its shadow root, keyboard and dialog.

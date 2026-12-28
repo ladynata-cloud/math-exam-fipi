@@ -126,3 +126,44 @@ test('school view includes the senior stage and existing cross-topic practice',(
   for(const [id,url] of Object.entries(published)){assert(m.find(id).extra.includes(url),id);local(url);}
   assert(m.find('linear').extra.includes('/equations/linear-pilot/'));
 });
+
+test('the plan and atlas point to the same lesson for each visible goal and skill',()=>{
+  require('../ege-baza/skill-map-data.js');
+  const base=global.EgeBazaSkillMaps, profile=require('../ege-profil/skill-map-data.js');
+  const atlas=require('../school-discovery/atlas/atlas-data.js')(m,registry,base,profile);
+  for(const g of m.goals){
+    for(const id of g.path){
+      const primary=m.lessonRoute(g.id,id,registry);
+      assert(primary?.action && primary.href,g.id+' '+id);
+      local(primary.href);
+      if(atlas.nodes(g.id).some(n=>n.id===id))assert.deepEqual(primary,atlas.route(g.id,id));
+    }
+  }
+  assert.equal(m.lessonRoute('school','fractions',registry).href,'/trainers/oge-basics/fraction-common-denominator.html?start=strips');
+  assert.equal(m.lessonRoute('oge','fractions',registry).href,'/oge/skills/?topic=n6');
+  assert.equal(m.lessonRoute('oge','linear',registry).href,'/oge/skills/?topic=n9');
+  assert.equal(m.lessonRoute('algebra','linear',registry).href,'/equations/linear-pilot/');
+  assert.equal(m.lessonRoute('algebra','quadratic',registry).href,'/school/makarychev8/#lesson/p20');
+  for(const [id,key] of [['linear','equations-linear'],['percent','percent'],['probability','probability']])
+    assert.equal(m.lessonRoute('base',id,registry).href,base.forLesson(key).href);
+  assert.equal(m.lessonRoute('unlisted','linear',registry),null);
+  assert.equal(m.lessonRoute('school','missing',registry),null);
+  assert.equal(m.lessonRoute('base','linear',registry,{forLesson:()=>({href:'//outside.invalid/'})}),null);
+});
+test('probe practice resolves a public exercise and distinguishes the operation',()=>{
+  for (const n of m.nodes) n.questions.forEach((question,i)=>{
+    const practice=m.practiceFor(n.id,i,registry);
+    assert(practice?.action,question.prompt);
+    local(practice.href);
+  });
+  for(const [id,i,pattern] of [
+    ['add',1,/pre7-add-carry/],['division',1,/division-with-remainder/],
+    ['fractions',0,/^\/route\/fractions\/$/],['fractions',1,/fraction-product-cancel/],
+    ['decimals',0,/decimal-compare/],['decimals',1,/decimal-divisor-scale/],
+    ['divisibility',0,/v6f-lcm-find/],['ratio',0,/v6f-ratio-split/]
+  ])assert.match(m.practiceFor(id,i,registry).href,pattern);
+  assert.match(m.practiceFor('percent',1,registry).href,/percent-of-number-and-whole/);
+  assert.equal(m.practiceFor('fractions',-1,registry),null);
+  assert.equal(m.practiceFor('geometry',0,registry),null);
+  assert.equal(m.practiceFor('fractions',1,{get:()=>({url:'/learning/#private'})}),null);
+});

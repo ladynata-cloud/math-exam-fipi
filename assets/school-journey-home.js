@@ -132,29 +132,89 @@
     toggle.setAttribute('aria-controls',check.id);
     check.before(toggle);
   }
+  // The current choice still uses the original key. Remember a detour's
+  // starting point only while this page is open, never as a learning result.
+  let lastStep=null;
+  function showPlanPosition(g,n){
+    const header=by('sj-target'),position=g.path.indexOf(n.id);
+    const line=element('span');
+    line.className='sj-position';
+    header.replaceChildren(line);
+    if(position>=0){
+      lastStep={goal:g.id,node:n.id};
+      line.textContent='Тема '+(position+1)+' из '+g.path.length+' · '+n.title;
+    }else{
+      line.textContent='Сейчас ты повторяешь тему вне плана.';
+      const previous=lastStep?.goal===g.id?lastStep.node:null;
+      const target=m.find(previous||g.start);
+      header.append(button((previous?'Вернуться к теме «':'К началу плана · «')+target.title+'»',()=>setNode(target.id)));
+    }
+    header.append(link('Курс по выбранной цели →',g.href));
+  }
+  function showResources(g,n){
+    const list=by('sj-resources'),seen=new Set();
+    const basic=m.resource(n.id,registry);
+    const primary=m.lessonRoute?.(g.id,n.id,registry);
+    list.replaceChildren();
+    const more=element('details'),other=element('ul');
+    function add(href,text){
+      if(!m.publicHref(href)||seen.has(href))return;
+      const li=element('li');
+      li.append(link(text,href));
+      (seen.size?other:list).append(li);
+      seen.add(href);
+    }
+    if(primary)add(primary.href,primary.action);
+    // A short check stays next to the lesson; it is a different action.
+    if(n.id==='fractions'){
+      const li=element('li');
+      li.append(link('Проверить сложение дробей','/route/fractions/'));
+      list.append(li);
+    }
+    add(basic,registry.get?.(n.source)?.title||n.title);
+    const alternatives={
+      '/topics/obyknovennye-drobi/':'Разбор примера с дробями',
+      '/topics/procenty/':'Примеры с процентами',
+      '/school/makarychev7/':'Алгебра, 7 класс · Макарычев',
+      '/school/makarychev8/':'Алгебра, 8 класс · Макарычев',
+      '/trainers/like-terms-factory.html':'Привести подобные слагаемые',
+      '/trainers/negative-numbers-line.html':'Отметить числа на прямой',
+      '/trainers/oge-basics/arithmetic-route.html':'Повторить арифметику',
+      '/trainers/oge-task21-word-problems.html':'Текстовые задачи ОГЭ №21',
+      '/trainers/motion-grade6/':'Задачи на движение',
+      '/trainers/oge-task22-functions-graphs.html':'Графики ОГЭ №22',
+      '/trainers/college-functions/':'Практикум по функциям',
+      '/trainers/oge-written-practice.html':'Оформить решение второй части',
+      '/trainers/tyurin-statistics/':'Статистика по Тюрину',
+      '/ege-profil/trainers/probability-t45.html?topic=basic':'Вероятность · ЕГЭ №4 и №5',
+      '/ege-profil/trainers/derivative-t8.html':'Производная · ЕГЭ №8',
+      '/ege-profil/trigonometry/':'Курс тригонометрии',
+      '/ege-profil/':'Профильный ЕГЭ',
+      '/geometry-course/textbook/':'Задачи из учебника Атанасяна',
+      '/geometry-course/':'Курс геометрии',
+      '/stereo-course/textbook/':'Учебник стереометрии',
+      '/equations/linear-pilot/':'Линейные уравнения по шагам',
+      '/equations/':'Все типы уравнений',
+      '/foundations/':'Восстановить основы'
+    };
+    for(const href of n.extra){
+      const title=href.includes('arzhenikov-map')?'Задачи по схемам Арженикова':alternatives[href];
+      add(href,title||n.title);
+    }
+    if(['fraction-meaning','fractions','linear'].includes(n.id))add(fractionsPath,routeLabel);
+    if(!seen.size)list.append(element('li','Вход пока недоступен. Выбери соседнюю тему.'));
+    if(other.childElementCount){
+      more.append(element('summary','Другие материалы по теме'),other);
+      const li=element('li');li.className='sj-more';li.append(more);list.append(li);
+    }
+  }
   function render(expand=true){
     const g=m.goal(choice.goal),n=m.find(choice.node);
     map.replaceChildren();
     for(const id of g.path){const li=element('li'),b=button(m.find(id).title,()=>setNode(id));if(id===n.id)b.setAttribute('aria-current','step');li.append(b);map.append(li);}
-    by('sj-target').replaceChildren(link('Курс по выбранной цели →',g.href));
+    showPlanPosition(g,n);
     by('sj-title').textContent=n.title;
-    const main=m.resource(n.id,registry),hrefs=[...new Set([main,...n.extra].map(m.publicHref).filter(Boolean))];
-    by('sj-resources').replaceChildren();
-    const firstLabel=n.id==='stereo'?'Открыть учебник →':
-      ['quadratic','geometry','trig'].includes(n.id)?'Открыть курс →':'Открыть тренажёр →';
-    hrefs.forEach((href,i)=>{
-      const label=href.includes('arzhenikov-map')?'Задачи по схемам Арженикова':i===0?firstLabel:i===1?'Другой способ изучения →':'Дополнительная практика →';
-      const li=element('li');li.append(link(label,href));by('sj-resources').append(li);
-    });
-    if(!hrefs.length)by('sj-resources').append(element('li','Вход пока недоступен. Выберите соседнюю тему.'));
-    if(['fraction-meaning','fractions','linear'].includes(n.id)){
-      const li=element('li');li.append(link(routeLabel,fractionsPath));by('sj-resources').append(li);
-    }
-    if(n.id==='fractions'){
-      const li=element('li');
-      li.append(link('Проверить сложение дробей','/route/fractions/'));
-      by('sj-resources').prepend(li);
-    }
+    showResources(g,n);
     by('sj-before').replaceChildren();
     n.before.forEach(id=>{const li=element('li');li.append(button(m.find(id).title,()=>setNode(id)));by('sj-before').append(li);});
     by('sj-before-wrap').hidden=!n.before.length;
@@ -196,11 +256,23 @@
     result.append(element('p',repeated?'Вы уже видели разбор этой пары в текущей вкладке. Это упражнение для повторения, а не новая самостоятельная проверка.':r.kind==='two-correct'?'Это ещё не подтверждение освоения. Решите новые задачи самостоятельно.':unanswered===2?'Без ответов нельзя определить, что именно вызывает затруднение. Можно начать с объяснения текущей темы.':unanswered===1?'Одна проба осталась без ответа. Этого недостаточно, чтобы определить уровень знаний или причину затруднения. Можно разобрать текущую тему.':'По двум задачам нельзя определить точную причину ошибки. Начните с разбора текущей темы; при необходимости проверьте её основы.'));
     const ul=element('ul');n.questions.forEach((q,i)=>ul.append(element('li',(answers[i]==='?'?'Ответ не дан. Разбор: ':answers[i]===q.answer?'Верно. ':'Ответ не совпал. Разбор: ')+q.explain)));result.append(ul);
     result.append(element('p','Разбор уже показан. Повтор этих же задач не является новой самостоятельной проверкой.'));
-    if(n.id==='fractions'){
-      result.append(link('Сложить новые дроби самостоятельно','/route/fractions/'));
+    // A submitted error offers a more precise starting point than a skipped task.
+    const wrong=answers.findIndex((a,i)=>a!=='?'&&a!==n.questions[i].answer);
+    const missed=wrong===-1?answers.indexOf('?'):wrong;
+    if(missed>=0){
+      const practice=m.practiceFor?.(n.id,missed,registry);
+      if(practice){
+        const lead=element('p','К задаче '+(missed+1)+' · ');
+        lead.className='sj-practice';
+        lead.append(link(practice.action,practice.href));
+        result.append(lead);
+      }
+      for(const id of n.before)result.append(button('Проверить основу: '+m.find(id).title,()=>setNode(id)));
+    }else{
+      if(n.id==='fractions')result.append(link('Сложить новые дроби самостоятельно','/route/fractions/'));
+      const next=m.next(choice.goal,n.id);
+      if(next)result.append(button('Посмотреть следующий шаг: '+next.title,()=>setNode(next.id)));
     }
-    if(r.kind==='two-correct'){const next=m.next(choice.goal,n.id);if(next)result.append(button('Посмотреть следующий шаг: '+next.title,()=>setNode(next.id)));}
-    else for(const id of n.before)result.append(button('Проверить основу: '+m.find(id).title,()=>setNode(id)));
   });
   goal.addEventListener('change',()=>{const g=m.goal(goal.value);if(!g)return;choice={goal:g.id,node:g.start};topic.value=choice.node;persist();render();});
   topic.addEventListener('change',()=>{if(!m.find(topic.value))return;choice={goal:choice.goal,node:topic.value};persist();render();});
