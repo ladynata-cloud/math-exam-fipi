@@ -51,6 +51,17 @@ async function check(browser,width,height,js=true){
         }),'An answer is covered');
       }
       await fits();
+      if(width<=375){
+        // Also cover a wide Cyrillic serif on a narrow screen.
+        const wide=await page.addStyleTag({content:
+          '#home-title, #mxq-riddle h2 {font-family:Georgia,"DejaVu Serif",serif!important}'});
+        for(const choice of await row.all()){
+          const r=await choice.boundingBox();
+          assert(r.y+r.height<=height, 'Wide serif clipped at '+width+'×'+height);
+        }
+        await fits();
+        await wide.evaluate(style=>style.remove());
+      }
       await item('.mx-puzzle-guide > summary').first().click();
       assert.deepEqual(await item('.percent-practice a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),
         [sheet+'#skidki',sheet]);
