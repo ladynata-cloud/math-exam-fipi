@@ -3233,10 +3233,10 @@
       "sourceSha": "88f59fd6d2d52ba4b88fb13064f5c8cd98ce57d2"
     },
     "trainers/oge-task22-functions-graphs.html": {
-      "beforeSha256": "1ebece2459799b77011a428c788a885442bc17562dda3851f74b5f1ed8d1482c",
-      "afterSha256": "86a0f29c3835157117a25c142082dca10c9050cee6bab14982cdbfe709224962",
+      "beforeSha256": "2f276c50db39e4db9d5364bf2409b6e56233cb138eda1d3586ffd1094fbf9ce6",
+      "afterSha256": "cf86fb713572e59ef12526189a90d0fc3dc2aceb74c72cf14b40c69829453e4d",
       "placement": "before-head-close",
-      "sourceSha": "009f87949f25e0faa00fd60231b0295642a0470b"
+      "sourceSha": "b3717bff35320a7a002021e8d74c91be011bee8d"
     },
     "trainers/oge-task23-geometry-calculations.html": {
       "beforeSha256": "94d7203fc8b3587759fa6f31e9d7ed1cdd26f905fcbf34b3d23e8f0dd533e6cf",
@@ -10918,6 +10918,22 @@
       "bindingScope": "Only this exact public page."
     },
     {
+      "previousSourceSha": "009f87949f25e0faa00fd60231b0295642a0470b",
+      "sourceBaseSha": "b3717bff35320a7a002021e8d74c91be011bee8d",
+      "task": "docs/tasks/OGE22_ENTER_20261228.md",
+      "changedPaths": [
+        "trainers/oge-task22-functions-graphs.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "1ebece2459799b77011a428c788a885442bc17562dda3851f74b5f1ed8d1482c",
+        "afterSha256": "86a0f29c3835157117a25c142082dca10c9050cee6bab14982cdbfe709224962",
+        "placement": "before-head-close",
+        "sourceSha": "009f87949f25e0faa00fd60231b0295642a0470b"
+      },
+      "reason": "Check numeric answers once per Enter in OGE 22 practice. Preserve the existing navigator pair.",
+      "bindingScope": "Only this exact public page."
+    },
+    {
       "previousSourceSha": "9bd67a7797c2f9d75eb92398e8d17a9a40959c69",
       "sourceBaseSha": "310b424e804310a3ce73069fa97e68c120294759",
       "task": "docs/tasks/OGE_BOOK_PROOF_SKETCH_DEC28.md",
@@ -10996,54 +11012,6 @@
       "bindingScope": "Only this exact public page."
     },
     {
-      "previousSourceSha": "310b424e804310a3ce73069fa97e68c120294759",
-      "sourceBaseSha": "01858917ad25a2d6dcebdf0f96d013e9ddd326da",
-      "task": "docs/tasks/SCHOOL_GEOMETRY_FEEDBACK_20261228.md",
-      "changedPaths": [
-        "geometry-course/atlas/chords-tangent.html"
-      ],
-      "previousBinding": {
-        "beforeSha256": "c133c23fa8dbe996affde1fa03c27698777a812ce8b367f2fb2af8b50568beba",
-        "afterSha256": "23cb07b47e0b340ab69dc6beb16af132297d764df83eab686cafc32cfdf564ad",
-        "placement": "before-head-close",
-        "sourceSha": "310b424e804310a3ce73069fa97e68c120294759"
-      },
-      "reason": "Bind the updated geometry lesson to its exact committed source without changing the navigator pair.",
-      "bindingScope": "Only this exact public page."
-    },
-    {
-      "previousSourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55",
-      "sourceBaseSha": "01858917ad25a2d6dcebdf0f96d013e9ddd326da",
-      "task": "docs/tasks/SCHOOL_GEOMETRY_FEEDBACK_20261228.md",
-      "changedPaths": [
-        "geometry-course/atlas/inscribed.html"
-      ],
-      "previousBinding": {
-        "beforeSha256": "152038840223cf586d31ced384166abbf809ecb05f94cff9da3fdeebd7da18fe",
-        "afterSha256": "e4c38d7b691d8f44d6e6096f373506579f80f5b8490c5ca95c8c04c6c77fbb1d",
-        "placement": "before-head-close",
-        "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
-      },
-      "reason": "Bind the updated geometry lesson to its exact committed source without changing the navigator pair.",
-      "bindingScope": "Only this exact public page."
-    },
-    {
-      "previousSourceSha": "1141ab9a58b19d20c60d9cdf249b26691d4c856c",
-      "sourceBaseSha": "01858917ad25a2d6dcebdf0f96d013e9ddd326da",
-      "task": "docs/tasks/SCHOOL_GEOMETRY_FEEDBACK_20261228.md",
-      "changedPaths": [
-        "trainers/oge-task25-geometry.html"
-      ],
-      "previousBinding": {
-        "beforeSha256": "38e163faa784cbf6d5ea1e3c996cdeddbdad64bb9e4171236b8bad4bd6b90dc4",
-        "afterSha256": "f1e383db44d939f7e178fa7f347144b834dc09df5f15b3807df1199d93a5cd7a",
-        "placement": "before-head-close",
-        "sourceSha": "1141ab9a58b19d20c60d9cdf249b26691d4c856c"
-      },
-      "reason": "Bind the updated geometry lesson to its exact committed source without changing the navigator pair.",
-      "bindingScope": "Only this exact public page."
-    },
-    {
       "previousSourceSha": "64ddc0df6f5460585b627e78f7f0b9d772342d41",
       "sourceBaseSha": "4dff684365869f1976a5d9ed99c94e281586157e",
       "task": "docs/tasks/SCHOOL_BASICS_20261228.md",
@@ -11104,6 +11072,54 @@
         "sourceSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e"
       },
       "reason": "Identify the reviewed public lesson with its existing unchanged navigator pair.",
+      "bindingScope": "Only this exact public page."
+    },
+    {
+      "previousSourceSha": "310b424e804310a3ce73069fa97e68c120294759",
+      "sourceBaseSha": "01858917ad25a2d6dcebdf0f96d013e9ddd326da",
+      "task": "docs/tasks/SCHOOL_GEOMETRY_FEEDBACK_20261228.md",
+      "changedPaths": [
+        "geometry-course/atlas/chords-tangent.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c133c23fa8dbe996affde1fa03c27698777a812ce8b367f2fb2af8b50568beba",
+        "afterSha256": "23cb07b47e0b340ab69dc6beb16af132297d764df83eab686cafc32cfdf564ad",
+        "placement": "before-head-close",
+        "sourceSha": "310b424e804310a3ce73069fa97e68c120294759"
+      },
+      "reason": "Bind the updated geometry lesson to its exact committed source without changing the navigator pair.",
+      "bindingScope": "Only this exact public page."
+    },
+    {
+      "previousSourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55",
+      "sourceBaseSha": "01858917ad25a2d6dcebdf0f96d013e9ddd326da",
+      "task": "docs/tasks/SCHOOL_GEOMETRY_FEEDBACK_20261228.md",
+      "changedPaths": [
+        "geometry-course/atlas/inscribed.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "152038840223cf586d31ced384166abbf809ecb05f94cff9da3fdeebd7da18fe",
+        "afterSha256": "e4c38d7b691d8f44d6e6096f373506579f80f5b8490c5ca95c8c04c6c77fbb1d",
+        "placement": "before-head-close",
+        "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
+      },
+      "reason": "Bind the updated geometry lesson to its exact committed source without changing the navigator pair.",
+      "bindingScope": "Only this exact public page."
+    },
+    {
+      "previousSourceSha": "1141ab9a58b19d20c60d9cdf249b26691d4c856c",
+      "sourceBaseSha": "01858917ad25a2d6dcebdf0f96d013e9ddd326da",
+      "task": "docs/tasks/SCHOOL_GEOMETRY_FEEDBACK_20261228.md",
+      "changedPaths": [
+        "trainers/oge-task25-geometry.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "38e163faa784cbf6d5ea1e3c996cdeddbdad64bb9e4171236b8bad4bd6b90dc4",
+        "afterSha256": "f1e383db44d939f7e178fa7f347144b834dc09df5f15b3807df1199d93a5cd7a",
+        "placement": "before-head-close",
+        "sourceSha": "1141ab9a58b19d20c60d9cdf249b26691d4c856c"
+      },
+      "reason": "Bind the updated geometry lesson to its exact committed source without changing the navigator pair.",
       "bindingScope": "Only this exact public page."
     }
   ],

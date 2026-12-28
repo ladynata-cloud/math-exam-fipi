@@ -39,6 +39,27 @@ a:focus-visible{outline:3px solid #9e421d;outline-offset:3px}
     ['/trainers/percent-proportion-word-problems-6.html','К текстовым задачам'],
     ['/learning/grade6-ratios-proportions.html','К пропорциям']
   ]);
+  const ratios = '/learning/grade6-ratios-proportions.html';
+  const carried = location.search === '?from=ratios';
+  const referrer = document.referrer ? new URL(document.referrer) : null;
+  const ratioReferrer = referrer?.origin === location.origin &&
+    referrer.pathname === ratios && !referrer.search && !location.search;
+  if (carried || ratioReferrer) {
+    back.href = ratios;
+    back.textContent = '← К пропорциям';
+    document.querySelectorAll('a[href="index.html"],a[href="practice.html"]').forEach(link => {
+      link.href += '?from=ratios';
+    });
+    const nav = window.navigation;
+    const entry = nav?.entries().filter(item => item.index < nav.currentEntry.index &&
+      item.url === location.origin + ratios).at(-1);
+    if (entry) back.addEventListener('click', event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      nav.traverseTo(entry.key).finished.catch(() => location.assign(ratios));
+    });
+    return;
+  }
   if (!document.referrer || location.search) return;
   try {
     const ref = new URL(document.referrer);
@@ -188,7 +209,7 @@ function summaryBlock(){
    const n=states.filter(s=>s.done&&match(s)).length;
    return i===4&&!n?'':'<li><span>'+label+'</span><b>'+n+'</b></li>';
  }).join('');
- const next=guide?'<a class="next-lesson" href="practice.html">Попробовать 9 задач самостоятельно →</a>':
+ const next=guide?'<a class="next-lesson" href="practice.html' + (document.getElementById('returnToTopic')?.getAttribute('href') === '/learning/grade6-ratios-proportions.html' ? '?from=ratios' : '') + '">Попробовать 9 задач самостоятельно →</a>':
     '<a class="next-lesson" href="homework.pdf">Открыть новые задания для тетради →</a>';
  const redo=states.filter(s=>s.done&&s.revealed&&s.redo).length;
  return '<div class="eyebrow">Итоги занятия</div><h2>Пройдено '+states.filter(s=>s.done).length+' из '+bank.length+
