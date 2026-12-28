@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://mathexam.space{{ page.canonical }}">
+<title>{{ page.title }} · Курс молодого ОГЭшника · MathExam</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f7f1;color:#153c37;font:1.06rem/1.5 system-ui,sans-serif}
+main{max-width:58rem;margin:auto;padding:1rem clamp(1rem,4vw,2.5rem) 3rem}
+a{display:flex;align-items:center;min-height:46px;color:#07594c;text-underline-offset:.2em}
+a:hover{color:#844017}
+a:focus-visible{outline:3px solid #a34a24;outline-offset:3px}
+header,nav{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1.4rem}
+header{justify-content:space-between;border-bottom:1px solid #becdc3;padding-bottom:.7rem}
+header a{font-size:clamp(1rem,4.5vw,1.25rem);font-weight:750;text-decoration:none}
+header span{font-size:.93rem;color:#425f57}
+h1{font-size:clamp(1.8rem,5vw,2.8rem);letter-spacing:-.035em;line-height:1.12;margin:1.6rem 0 .7rem}
+p{margin:.6rem 0;max-width:40rem}
+nav{font-size:1rem;font-weight:600}
+h2{margin:1.8rem 0 .6rem;font-size:1.2rem}
+ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:.55rem}
+li a{height:100%;padding:.75rem .9rem;border:1px solid #c9d7ce;background:white;border-radius:.7rem;gap:.7rem;font-weight:550;text-decoration:none}
+li a:hover{border-color:currentColor;text-decoration:underline}
+b{min-width:2.4rem;color:#97451c;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a href="/book/oge/2026-10-31/v2/">∑ MathExam · К началу книги</a>
+  <span>Книжная редакция · 31.10.2026 · v2</span>
+</header>
+<h1>{{ page.title }}</h1>
+<p>{{ page.intro }}</p>
+<nav aria-label="Разделы книги">
+  <a href="/book/oge/2026-10-31/v2/trainers/oge-course/">Курс ОГЭ</a>
+  <a href="/book/oge/2026-10-31/v2/trainers/oge-1-5-trainers/practice-1-5-map.html">Задания 1–5</a>
+  <a href="/book/oge/2026-10-31/v2/trainers/oge-basics/">Повторить основы</a>
+</nav>
+{{ content }}
+</main>
+</body>
+</html>
