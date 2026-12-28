@@ -10807,6 +10807,21 @@
       "bindingScope": "Only this exact inequality page."
     },
     {
+      "sourceBaseSha": "f7c38b9105b02b656c3b7190ada7632775517144",
+      "task": "docs/tasks/SCHOOL_INEQUALITY_FEEDBACK_20261228.md",
+      "changedPaths": [
+        "trainers/oge13-inequalities-series.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "895e88e9690d65b738e0cc97d57b4bad5c9ea9c82147049e7367b2ed24b08316",
+        "afterSha256": "735b2883251d38598f535edcdddde770c2f9bf910d75369d31a649fa329bc403",
+        "placement": "before-head-close",
+        "sourceSha": "ffd10cd7122b3bf99e7c990e4cdcf5bde60aa0a1"
+      },
+      "reason": "Differentiate reverse rays and intervals while retaining every problem and answer.",
+      "bindingScope": "Only the declared exercise page."
+    },
+    {
       "previousSourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
       "sourceBaseSha": "1ba20e8f377522230e1891a4ebda65e9e3a34718",
       "task": "docs/tasks/OGE_BOOK_SCHOOL_75.md",
@@ -11041,21 +11056,6 @@
       },
       "reason": "Identify the reviewed public lesson with its existing unchanged navigator pair.",
       "bindingScope": "Only this exact public page."
-    },
-    {
-      "sourceBaseSha": "f7c38b9105b02b656c3b7190ada7632775517144",
-      "task": "docs/tasks/SCHOOL_INEQUALITY_FEEDBACK_20261228.md",
-      "changedPaths": [
-        "trainers/oge13-inequalities-series.html"
-      ],
-      "previousBinding": {
-        "beforeSha256": "895e88e9690d65b738e0cc97d57b4bad5c9ea9c82147049e7367b2ed24b08316",
-        "afterSha256": "735b2883251d38598f535edcdddde770c2f9bf910d75369d31a649fa329bc403",
-        "placement": "before-head-close",
-        "sourceSha": "ffd10cd7122b3bf99e7c990e4cdcf5bde60aa0a1"
-      },
-      "reason": "Differentiate reverse rays and intervals while retaining every problem and answer.",
-      "bindingScope": "Only the declared exercise page."
     }
   ],
   "coverageUpdates": [
