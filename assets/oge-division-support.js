@@ -53,6 +53,35 @@
         return '';
     }
   }
+  // A second prompt to count repeats the question. Let the learner
+  // track the actual decimal places without advancing or filling the answer.
+  function markDecimalPlaces(box, divisor) {
+    const parts = /^(\d+)[,.](\d+)$/.exec(divisor);
+    if (!parts) return;
+    const digits = document.createElement('div');
+    digits.setAttribute('role','group');
+    digits.setAttribute('aria-label','Делитель ' + divisor + '. Цифры после запятой');
+    digits.style.cssText = 'display:flex;align-items:center;gap:6px;margin:8px 0;font-weight:bold;font-size:1.15em';
+    digits.append(parts[1] + ',');
+    for (const digit of parts[2]) {
+      const key = document.createElement('button');
+      key.type = 'button';
+      key.textContent = digit;
+      key.className = 'btn secondary';
+      key.style.cssText = 'min-width:44px;min-height:44px;padding:6px;font:inherit';
+      key.setAttribute('aria-pressed','false');
+      key.addEventListener('click', () => {
+        const marked = key.getAttribute('aria-pressed') !== 'true';
+        key.setAttribute('aria-pressed',String(marked));
+        key.classList.toggle('primary',marked);
+        key.classList.toggle('secondary',!marked);
+        key.textContent = marked ? digit + ' ✓' : digit;
+      });
+      digits.append(key);
+    }
+    box.textContent = 'Отметь по очереди цифры после запятой. Ноль тоже занимает разряд.';
+    box.append(digits,'Каждая отметка — один шаг запятой вправо. Сколько шагов нужно? Введи это число в поле ответа.');
+  }
   function rememberHelp(state) {
     state.clean = false;
     state.help = Math.max(1, state.help);
@@ -227,6 +256,8 @@
       const box = document.createElement('div');
       box.className = 'hint';
       box.textContent = currentHint(state,more);
+      if (more && state.phase === 'shiftCount' && el('normalizeDivisor'))
+        markDecimalPlaces(box,state.task.origDivisor);
       el('hintStack').replaceChildren(box);
       if (more && state.phase === 'digit') {
         document.querySelectorAll('#multiples .multiple span').forEach(span=>span.hidden=false);
