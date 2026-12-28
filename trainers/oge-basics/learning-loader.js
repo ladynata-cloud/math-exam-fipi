@@ -135,12 +135,12 @@ const hide=document.createElement('style');hide.textContent='html.learning-remed
  for(const element of document.body.children)if(!['SCRIPT','STYLE','LINK'].includes(element.tagName))element.setAttribute('data-remediation-standalone','');
  const main=document.createElement('main');main.id='learning-remediation-root';main.textContent='Подключаем сохранённое задание…';document.body.append(main);
  try{
-  for(const file of ['../learning-bridge.js','../../learning/division-course-map.js?v=multiplication-complete-20261019','multiplication-division/division-lab-core.js','multiplication-division/multiplication-column-core.js?v=multiplication-complete-20261019','learning-bank.js','multiplication-division/quotient-estimate-core.js?v=arithmetic-robots-20261019','multiplication-division/division-course-core.js?v=arithmetic-robots-20261019','learning-contracts.js?v=arithmetic-robots-20261019'])await script(file);
+  for(const file of ['../learning-bridge.js','../../learning/division-course-map.js?v=multiplication-complete-20261019','multiplication-division/division-lab-core.js','multiplication-division/multiplication-column-core.js?v=multiplication-complete-20261019','learning-bank.js?v=basics-20261228','multiplication-division/quotient-estimate-core.js?v=arithmetic-robots-20261019','multiplication-division/division-course-core.js?v=arithmetic-robots-20261019','learning-contracts.js?v=basics-20261228'])await script(file);
   // Extra explanations must not prevent an existing saved task from opening.
   try{await script('learning-scaffolds.js?v=arithmetic-robots-20261019');}catch(_){}
   try{await script('../../learning/multiplication-support.js?v=multiplication-complete-20261019');}catch(_){}
   try{await contextualHelp();}catch(_){}
-  await script('learning-managed.js?v=fraction-controls-20261114');
+  await script('learning-managed.js?v=basics-20261228');
  }
  catch(error){main.textContent='Тренажёр не загрузился. Обновите страницу: сохранённая работа останется в кабинете.';}
 })();
