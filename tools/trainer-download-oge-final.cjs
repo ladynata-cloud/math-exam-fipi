@@ -295,8 +295,37 @@ module.exports = {
     await check.click();
     assert.match(await feedback.innerText(), /это условие уже разобрано/i);
     assert.equal(await solved(), before);
-    await another.click();
+    const tries = () => page.evaluate(() => JSON.parse(localStorage.getItem('mathExam.oge22.practice.v1')).m3.tries);
+    const baseline = await tries();
+    await nativeExample(page, [.9, .9, .8, .45], () => another.click());
+    assert.notEqual(await card.locator('.statement').innerText(), condition);
     assert(await check.isEnabled());
+    const first = values.first();
+    await first.press('Enter');
+    assert.match(await feedback.innerText(), /Запиши каждое значение отдельно/);
+    assert.equal(await tries(), baseline);
+    await first.fill('2');
+    await first.press('Control+Enter');
+    await first.dispatchEvent('keydown', { key: 'Enter', isComposing: true });
+    await first.dispatchEvent('keydown', { key: 'Enter', repeat: true });
+    assert.equal(await tries(), baseline);
+    await first.press('Enter');
+    assert.match(await feedback.innerText(), /Сравни два уровня/);
+    await first.press('Enter');
+    assert.equal(await tries(), baseline + 1, 'repeated Enter must not duplicate a wrong attempt');
+    await card.getByRole('button', { name: '+ значение', exact: true }).click();
+    await card.locator('.ans-host .v-tog').last().click();
+    const num = card.locator('.ans-host .v-num').last(), den = card.locator('.ans-host .v-den').last();
+    await num.fill('5');
+    await den.fill('2');
+    await num.press('Enter');
+    assert.equal(await tries(), baseline + 2);
+    await num.fill('6');
+    await den.press('Enter');
+    assert.match(await feedback.innerText(), /Верно/);
+    assert(await check.isDisabled());
+    await den.dispatchEvent('keydown', { key: 'Enter' });
+    assert.equal(await tries(), baseline + 3);
   },
 
   async 'oge-task23-geometry-calculations'(page) {

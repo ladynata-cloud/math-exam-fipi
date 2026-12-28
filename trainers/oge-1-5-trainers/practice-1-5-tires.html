@@ -1033,7 +1033,7 @@ function renderTask1(){
     <div class="calc-table-wrap"><table class="compat-table"><thead><tr><th>Ширина, мм</th>${th}</tr></thead><tbody>${body}</tbody></table></div>
     ${subHTML('t1-col','1','Какой столбец нужен?',`В задаче дан диск <span class="math">${disk} дюймов</span>. Введи номер столбца.`,'дюйм',`Диск ${disk}″ → и столбец берём ${disk}″.`,false)}
     ${subHTML('t1-widths','2','Какие ширины подходят?',`В столбце ${disk}″ выпиши все ширины, где стоит размер (не «—»), через запятую.`,'мм',`В столбце ${disk}″ размеры есть в строках: ${okW.join(', ')}.`,true,true)}
-    ${subHTML('t1-final','3',`Выбери ${extreme}`,`Из подходящих ширин <span class="math">{${okW.join(', ')}}</span> выбери <b>${extreme}</b>.`,'мм',`${extN.charAt(0).toUpperCase()+extN.slice(1)} из {${okW.join(', ')}} — это ${ans}.`,true)}
+    ${subHTML('t1-final','3',`Выбери ${extreme}`,`Из подходящих ширин <span class="math">{${okW.join(', ')}}</span> выбери <b>${extreme}</b>.`,'мм',`В столбце ${disk}″ пропусти строки с прочерком. Сравни ширины слева у оставшихся строк и выбери ${extreme}.`,true)}
     <div class="teacher-block"><div class="label">Решение задачи 1</div>
       <div class="step">Берём столбец «диск ${disk}″».</div>
       <div class="step">Размеры есть в строках: ${okW.join(', ')}.</div>
@@ -1045,7 +1045,13 @@ function renderTask1(){
   </div>`;
   CHECKS['t1-col']={correct:disk,tol:0.5,stepIdx:2,hint:v=>`В задаче дан диск ${disk} дюймов — значит, и столбец ${disk}.`};
   CHECKS['t1-widths']={custom:'multi',expect:okW,okMsg:`В столбце ${disk}″ подходят: ${okW.join(', ')}.`,hint:got=>{ if(got.some(x=>x<100)) return 'Это профили (второе число). А нужны ШИРИНЫ — первый столбец таблицы.'; return `В столбце ${disk}″ размеры есть в строках: ${okW.join(', ')}. Выпиши все ширины через запятую.`; }};
-  CHECKS['t1-final']={correct:ans,tol:0.5,stepIdx:2,isFinal:true,hint:v=>{ const other=mode==='min'?Math.max.apply(null,okW):Math.min.apply(null,okW); if(Math.abs(v-other)<0.5) return `Это ${mode==='min'?'самое большое':'самое маленькое'} значение. А нужно ${extN}: ${ans}.`; if(v<100) return 'Это профиль/диск, а в ответ — ширина шины в мм.'; return `${extN.charAt(0).toUpperCase()+extN.slice(1)} из {${okW.join(', ')}} — это ${ans}.`; }};
+  CHECKS['t1-final']={correct:ans,tol:0.5,stepIdx:2,isFinal:true,hint:v=>{
+    if(v===disk) return 'Это диаметр диска в дюймах. Найди его столбец, а ширину в миллиметрах прочитай слева.';
+    const row=compat.rows.find(r=>r.w===v);
+    if(!row) return 'Такой строки в таблице нет. Проверь ширину в первом столбце. Она указана в миллиметрах.';
+    if(!row.cells[disk]) return `В строке ${v} мм под ${disk}″ стоит прочерк. Ищи в этом столбце строки с маркировкой шины.`;
+    return `Эта ширина подходит для диска ${disk}″. Есть ли в этом столбце шина ${mode==='min'?'меньшей':'большей'} ширины?`;
+  }};
 }
 
 /* ===== RENDER: TASK 2 (H, from table) ===== */

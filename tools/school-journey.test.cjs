@@ -162,7 +162,8 @@ test('probe practice resolves a public exercise and distinguishes the operation'
     ['decimals',0,/decimal-compare/],['decimals',1,/decimal-divisor-scale/],
     ['divisibility',0,/v6f-lcm-find/],['ratio',0,/v6f-ratio-split/]
   ])assert.match(m.practiceFor(id,i,registry).href,pattern);
-  assert.match(m.practiceFor('percent',1,registry).href,/percent-of-number-and-whole/);
+  assert.match(m.practiceFor('percent',0,registry).href,/percent-of-number-and-whole\.html\?start=part$/);
+  assert.equal(m.practiceFor('percent',1,registry).href,'/ege-baza/path/index.html#lesson=practice-percent-reverse');
   assert.equal(m.practiceFor('fractions',-1,registry),null);
   assert.equal(m.practiceFor('geometry',0,registry),null);
   assert.equal(m.practiceFor('fractions',1,{get:()=>({url:'/learning/#private'})}),null);
