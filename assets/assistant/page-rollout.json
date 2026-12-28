@@ -3233,10 +3233,10 @@
       "sourceSha": "88f59fd6d2d52ba4b88fb13064f5c8cd98ce57d2"
     },
     "trainers/oge-task22-functions-graphs.html": {
-      "beforeSha256": "1ebece2459799b77011a428c788a885442bc17562dda3851f74b5f1ed8d1482c",
-      "afterSha256": "86a0f29c3835157117a25c142082dca10c9050cee6bab14982cdbfe709224962",
+      "beforeSha256": "2f276c50db39e4db9d5364bf2409b6e56233cb138eda1d3586ffd1094fbf9ce6",
+      "afterSha256": "cf86fb713572e59ef12526189a90d0fc3dc2aceb74c72cf14b40c69829453e4d",
       "placement": "before-head-close",
-      "sourceSha": "009f87949f25e0faa00fd60231b0295642a0470b"
+      "sourceSha": "b3717bff35320a7a002021e8d74c91be011bee8d"
     },
     "trainers/oge-task23-geometry-calculations.html": {
       "beforeSha256": "94d7203fc8b3587759fa6f31e9d7ed1cdd26f905fcbf34b3d23e8f0dd533e6cf",
@@ -11040,6 +11040,22 @@
         "sourceSha": "0d9e60b3f38feb81b11385861ccee1a5c5c40cb3"
       },
       "reason": "Identify the reviewed public lesson with its existing unchanged navigator pair.",
+      "bindingScope": "Only this exact public page."
+    },
+    {
+      "previousSourceSha": "009f87949f25e0faa00fd60231b0295642a0470b",
+      "sourceBaseSha": "b3717bff35320a7a002021e8d74c91be011bee8d",
+      "task": "docs/tasks/OGE22_ENTER_20261228.md",
+      "changedPaths": [
+        "trainers/oge-task22-functions-graphs.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "1ebece2459799b77011a428c788a885442bc17562dda3851f74b5f1ed8d1482c",
+        "afterSha256": "86a0f29c3835157117a25c142082dca10c9050cee6bab14982cdbfe709224962",
+        "placement": "before-head-close",
+        "sourceSha": "009f87949f25e0faa00fd60231b0295642a0470b"
+      },
+      "reason": "Check numeric answers once per Enter in OGE 22 practice. Preserve the existing navigator pair.",
       "bindingScope": "Only this exact public page."
     }
   ],
