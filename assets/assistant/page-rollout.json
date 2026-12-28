@@ -3103,8 +3103,8 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/percentages/percent-change.html": {
-      "beforeSha256": "11cbe09d17b7c43bb4c06463d668fe70cdbc0cab89997f93b55ec99dd1b04989",
-      "afterSha256": "d3ed38126a7a403c165fb8afa0423343d1ae0a114306010bc6aee9695c4c0e6a",
+      "beforeSha256": "f9c0157ef6d6947440e64e14c3d30957a9ebd8848c338b574b73a4a93c072f30",
+      "afterSha256": "b6c363ddf134f251701cebda51f9acfca02cb13e8210f609e313fa11d8c7c167",
       "placement": "before-head-close",
       "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
@@ -3115,8 +3115,8 @@
       "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-basics/percentages/percent-final-checkpoint.html": {
-      "beforeSha256": "92aa648fe2fded7dcf28735c10bfafd5516ed04f81d652428348a8ef01b37544",
-      "afterSha256": "f2dc96c502b44201e11cf71975436251da4b61970e14a15c5c22bf9f59a6910b",
+      "beforeSha256": "0bc2be72dafb00de58657f823154fb4b8d245b0b81adddccbd8c50d8942a2443",
+      "afterSha256": "380dcad68de5824620dc44a48bc6b896ac424a89385e9bff7e8ed59ec3f65731",
       "placement": "before-head-close",
       "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
@@ -10929,6 +10929,34 @@
       },
       "reason": "Preserve the proof sketch on the active printed lesson.",
       "bindingScope": "Only the active tangent atlas page."
+    },
+    {
+      "sourceBaseSha": "6a43e431091a6c50e9ce9bb8156710945c25c5bd",
+      "task": "docs/tasks/SCHOOL_PERCENT_DIRECTION_20261228.md",
+      "changedPaths": [
+        "trainers/oge-basics/percentages/percent-change.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "11cbe09d17b7c43bb4c06463d668fe70cdbc0cab89997f93b55ec99dd1b04989",
+        "afterSha256": "d3ed38126a7a403c165fb8afa0423343d1ae0a114306010bc6aee9695c4c0e6a",
+        "placement": "before-head-close",
+        "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      },
+      "reason": "Align percent feedback with the active direction of change. Preserve the exact existing navigator pair."
+    },
+    {
+      "sourceBaseSha": "6a43e431091a6c50e9ce9bb8156710945c25c5bd",
+      "task": "docs/tasks/SCHOOL_PERCENT_DIRECTION_20261228.md",
+      "changedPaths": [
+        "trainers/oge-basics/percentages/percent-final-checkpoint.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "92aa648fe2fded7dcf28735c10bfafd5516ed04f81d652428348a8ef01b37544",
+        "afterSha256": "f2dc96c502b44201e11cf71975436251da4b61970e14a15c5c22bf9f59a6910b",
+        "placement": "before-head-close",
+        "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      },
+      "reason": "Align percent feedback with the active direction of change. Preserve the exact existing navigator pair."
     }
   ],
   "coverageUpdates": [

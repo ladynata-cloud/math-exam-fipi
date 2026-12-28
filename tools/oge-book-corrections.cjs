@@ -242,8 +242,39 @@ function restoreSchoolBank(live) {
   return prior;
 }
 
+// Invert only the reviewed directional feedback for the older content hashes.
+const percentFeedback = Object.freeze({
+  "trainers/oge-basics/percentages/percent-change.html": [
+    {
+      "before": "         {v:r2(up?n+p:n-p),msg:'Проценты нельзя прибавлять как рубли. Сначала найдите '+p+'% от '+n+', и уже это число '+(up?'прибавляйте.':'вычитайте.')},",
+      "after": "         {v:r2(up?n+p:n-p),msg:'Проценты нельзя '+(up?'прибавлять':'вычитать')+' как рубли. Сначала найдите '+p+'% от '+n+', и уже это число '+(up?'прибавляйте.':'вычитайте.')},"
+    }
+  ],
+  "trainers/oge-basics/percentages/percent-final-checkpoint.html": [
+    {
+      "before": "         {v:r2(up?n+p:n-p),msg:'Проценты нельзя прибавлять как рубли: '+p+'% от '+n+' — это '+fmt(n*p/100)+'.'}],",
+      "after": "         {v:r2(up?n+p:n-p),msg:'Проценты нельзя '+(up?'прибавлять':'вычитать')+' как рубли. Сначала найдите '+p+'% от '+n+', затем '+(up?'прибавьте к':'вычтите из')+' исходной цены найденную сумму.'}],"
+    },
+    {
+      "before": "  hint1:''+p+'% от '+n+' = '+fmt(n*p/100)+'.',hint2:(up?'Прибавьте':'Вычтите')+' найденное к '+n+'.',",
+      "after": "  hint1:''+p+'% от '+n+' = '+fmt(n*p/100)+'.',hint2:(up?'Прибавьте найденное к':'Вычтите найденное из')+' '+n+'.',"
+    }
+  ]
+});
+function restorePercentFeedback(file, source) {
+  const changes = file === 'trainers/oge-basics/learning-bank.js'
+    ? Object.values(percentFeedback).flat()
+    : percentFeedback[file] || [];
+  for (const {before, after} of changes) {
+    assert.equal(source.split(after).length, 2, 'one exact directional percent fragment in ' + file);
+    assert.equal(source.includes(before), false, 'obsolete percent feedback in ' + file);
+    source = source.replace(after, () => before);
+  }
+  return source;
+}
+
 function restoreLitresBank(live) {
-  live = restoreSchoolBank(live);
+  live = restoreSchoolBank(restorePercentFeedback('trainers/oge-basics/learning-bank.js', live));
   let source = live;
   for (const {marker, changes} of litresBankEdits()) {
     assert.equal(source.split(marker).length, 2, 'one ' + marker);
@@ -269,7 +300,7 @@ function restoreHistoricalBytes(file, source) {
     ? ['negativeComparison', 'percentDecrease']
     : file === 'trainers/oge-basics/percentages/percent-change.html'
       ? ['percentDecrease'] : [];
-  let restored = String(source);
+  let restored = restorePercentFeedback(file === 'trainers/oge-basics/learning-bank.js' ? '' : file, String(source));
   if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreDiagnosticBank(restored);
   if (file === 'trainers/oge-basics/learning-contracts.js') restored = inverseFragments(restored, [
     {before: ' const varied=contentId===ESTIMATE', after: " const percentPart=contentId==='percentages/percent-of-number-and-whole';\n const varied=percentPart||contentId===ESTIMATE"},

@@ -1342,6 +1342,7 @@ nav.oge-wayfinding[hidden]{display:none!important}
     'percent-meaning': {title:'Что означает процент?', question:'Закрашено 25 клеток из 100. Сколько это процентов?', answer:25, model:'percent', hint:'Одна клетка из ста — один процент.', why:'25 клеток из ста — это 25%.', children:['fraction-parts']},
     'percent-part': {title:'Найти часть от числа', question:'Найди 25% от 80. Это одна из четырёх равных частей.', answer:20, model:'quarter', hint:'Раздели 80 поровну на 4 части.', why:'80 : 4 = 20. Одна четверть — это 25%.', children:['divide']},
     'percent-change': {title:'Прибавить найденную часть', question:'Цена 50 рублей выросла на 20%. На сколько рублей выросла цена?', answer:10, model:'fifths', hint:'20% — одна из пяти равных частей. Сначала найди саму прибавку.', why:'50 : 5 = 10 рублей — прибавка. Новая цена была бы 60 рублей.', children:['percent-part']},
+    'percent-decrease': {title:'Вычесть найденную часть', question:'Цена 50 рублей снизилась на 20%. Какой она стала?', answer:40, model:'fifths', hint:'Найди одну пятую от 50. Эту часть убери из прежней цены.', why:'50 : 5 = 10 рублей — размер скидки. 50 − 10 = 40 рублей.', children:['percent-part']},
     proportion: {title:'От нескольких предметов к одному', question:'Три одинаковых билета стоят 240 рублей. Сколько стоит один?', answer:80, model:'tickets', hint:'Раздели общую стоимость поровну между тремя билетами.', why:'240 : 3 = 80 рублей.', children:['divide']},
     'fraction-parts': {title:'Равные части', question:'Какая часть полоски закрашена? Запиши дробь.', answer:[3,4], model:'fraction', hint:'Всего 4 равные части. Закрашены 3 из них.', why:'Закрашены три четверти.', children:['divide']},
     'fraction-equivalent': {title:'Сделать одинаковые части', question:'Половину полоски разделили на четверти. Сколько четвертей в половине?', answer:2, model:'equivalent', hint:'Сравни закрашенную длину двух одинаковых полосок.', why:'Одна половина занимает столько же места, сколько две четверти.', children:['fraction-parts']},
@@ -1383,7 +1384,14 @@ nav.oge-wayfinding[hidden]{display:none!important}
     const stepSkill = {start:'first-part',bring:'bring',partial:'bring',subtract:'subtract',add:'add',sum:'add',digit:'quotient',product:'multiply',multiply:'multiply','remainder-check':'compare','final-remainder':'subtract',comma:'decimal'}[kind];
     if(stepSkill)return stepSkill;
     if (/^shift(?:-|$)|^decimal-shift$/.test(kind)) return 'decimal-shift';
-    if (/percent-change/.test(id)) return 'percent-change';
+    if (id === 'percent-change' || id === 'percent-final-checkpoint') {
+      // Standalone tasks pass visible text; the embedded trainer passes HTML.
+      const prompt = String(context?.prompt || context?.question?.prompt || '').replace(/<[^>]*>/g, '');
+      const decreasedBy = /(?:снизилась|уменьшили) на\s+\d|изменилась на\s+[−-]\s*\d/i;
+      const oneChange = !/затем|сначала|подряд/i.test(prompt);
+      if (oneChange && decreasedBy.test(prompt)) return 'percent-decrease';
+      if (id === 'percent-change') return 'percent-change';
+    }
     if (/proportion/.test(id)) return 'proportion';
     if (/percent-meaning/.test(id)) return 'percent-meaning';
     if (/percent/.test(id)) return 'percent-part';
@@ -1430,6 +1438,7 @@ nav.oge-wayfinding[hidden]{display:none!important}
     'percent-meaning': {question:'Из 100 равных клеток закрашено 40. Сколько это процентов?', answer:40, hint:'Процент означает одну сотую целого.', why:'40 клеток из 100 — это 40%.'},
     'percent-part': {question:'Теперь целое равно 120. Найди 25% от 120.', answer:30, hint:'Процент прежний: это всё ещё одна четверть. Раздели новое целое на 4.', why:'120 : 4 = 30. Было 25% от 80 — 20; процент тот же, но целое и часть увеличились в полтора раза.'},
     'percent-change': {question:'Цена 90 рублей выросла на 20%. На сколько рублей выросла цена?', answer:18, hint:'Сначала найди одну пятую от 90. Спрашивают прибавку, а не новую цену.', why:'90 : 5 = 18 рублей — прибавка. Новая цена равна 108 рублям, это другой вопрос.'},
+    'percent-decrease': {question:'Цена 90 рублей снизилась на 20%. Какой она стала?', answer:72, hint:'Сколько рублей составляет одна пятая от 90? Вычти столько из 90.', why:'90 : 5 = 18 рублей — размер скидки. 90 − 18 = 72 рубля.'},
     proportion: {question:'Четыре одинаковых билета стоят 280 рублей. Сколько стоит один?', answer:70, hint:'Все билеты стоят одинаково. Раздели 280 на число билетов.', why:'280 : 4 = 70 рублей. Проверка: 4 · 70 = 280.'},
     'fraction-parts': {question:'Полоску разделили на 8 равных частей и взяли 5. Какую часть целого взяли? Запиши дробь.', answer:[5,8], hint:'В знаменателе — все равные части; в числителе — взятые.', why:'Взяли 5 из 8 равных частей: 5/8. Равные записи, например 10/16, тоже подходят.'},
     'fraction-equivalent': {question:'Треть полоски разделили на двенадцатые доли того же целого. Сколько двенадцатых долей в одной трети?', answer:4, hint:'Размер целого не меняется. Каждую треть делят на четыре одинаковые части.', why:'1/3 = 4/12. Изменился размер доли, но закрашенная длина осталась прежней.'},
@@ -1457,6 +1466,7 @@ nav.oge-wayfinding[hidden]{display:none!important}
   const understanding = Object.freeze({
     'percent-part': {question:'18 — это 30% числа. Найди всё число: сколько составляет 100%?', answer:60, hint:'30 равных сотых составляют 18. Сначала найди одну сотую, затем всё число.', why:'18 : 30 · 100 = 60. Проверка: 30% от 60 равны 18.'},
     'percent-change': {question:'Цена выросла на 20%. Прибавка составила 24 рубля. Какой была цена до повышения?', answer:120, hint:'Прибавка — это 20% первоначальной цены. Первоначальная цена — 100%.', why:'24 : 20 · 100 = 120 рублей. После повышения цена стала 144 рубля, а спрашивали первоначальную.'},
+    'percent-decrease': {question:'Цена снизилась на 20%. Скидка составила 24 рубля. Какой была цена до снижения?', answer:120, hint:'Скидка — это 20% первоначальной цены. Найди всю первоначальную цену, то есть 100%.', why:'24 : 20 · 100 = 120 рублей. Спрашивали цену до снижения.'},
     'fraction-parts': {question:'Три равные части составляют четверть всей полоски. На сколько таких равных частей разделена вся полоска?', answer:12, hint:'В целом четыре четверти. В каждой четверти по три такие части.', why:'4 · 3 = 12 частей. Проверка: три из двенадцати — 3/12 = 1/4.'},
     'fraction-equivalent': {question:'Миша прибавил 1 к числителю и знаменателю: 1/2 → 2/3. Получилась ли равная дробь?', answer:'no', choices:[['yes','Да, доля не изменилась'],['no','Нет, доля изменилась']], hint:'Сравни обе дроби в шестых долях одного целого.', why:'1/2 = 3/6, а 2/3 = 4/6. Это контрпример: прибавление одного числа к числителю и знаменателю не всегда сохраняет значение дроби.'},
     'fraction-add': {question:'Найди пропущенную дробь: 1/3 + □ = 5/6.', answer:[1,2], hint:'Представь одну треть в шестых долях. Сколько шестых не хватает до пяти?', why:'1/3 = 2/6. Не хватает 3/6 = 1/2. Проверка: 2/6 + 3/6 = 5/6.'},
