@@ -50,7 +50,6 @@ const sourcePath=(script,file)=>{
 // PR441 adds one exact public return script; it is not part of either math
 // engine. Keep every historical dependency and reject any changed/extra tag.
 function exerciseScripts(html,file){
- html=require('./public-navigator-preservation.cjs').restorePublicNavigator(file,html).toString('utf8');
  // Permit only the reviewed return adapter on the decimal entry. Preserve
  // every mathematical source pin and reject altered or extra executable tags.
  if(file===decimalEntry){
@@ -172,19 +171,55 @@ function checkGuided(file,html){
   new vm.Script(bank.body,{filename:file});
  }
 }
-for(const file of linked){
- if(guidedSources[file])checkGuided(file,read(file));
- else checkManaged(file,read(file));
+// Undo only the eight reviewed full-page edits before the older navigation,
+// managed runtime and original mathematics checks. A rollback must fail too.
+const {restorePublicNavigator,snippet}=require('./public-navigator-preservation.cjs');
+const {restoreLitresEdits}=require('./oge-litres-preservation.cjs');
+const receipts=require('./fixtures/oge-litres-native-edits.json');
+const digest=text=>require('node:crypto').createHash('sha256').update(text).digest('hex');
+const changed=linked.filter(file=>Object.hasOwn(receipts,file));
+assert.deepEqual(changed,linked.filter(file=>file!==searchEntry&&file!==prefix+'division-append-zeros.html'));
+function predecessor(file,html){
+ if(!changed.includes(file))return restorePublicNavigator(file,html).toString('utf8');
+ const receipt=receipts[file];
+ assert.equal(digest(html),receipt.afterSha256,file+': exact reviewed live source');
+ // Both receipts authenticate the full live document, including navigation.
+ assert.equal(html.split(snippet).length,2,file+': one navigator pair');
+ assert.equal(restorePublicNavigator(file,html).toString('utf8'),html.replace(snippet,''),file);
+ const prior=restoreLitresEdits(file,html);
+ assert.notEqual(prior,html,file+': the approved correction must be reversible');
+ assert.equal(digest(prior),receipt.beforeSha256,file+': exact source before the review');
+ assert.equal(prior.split(snippet).length,2,file+': unchanged navigator pair');
+ return prior.replace(snippet,'');
 }
+function checkEntry(file,html){
+ if(guidedSources[file])checkGuided(file,html);
+ else checkManaged(file,html);
+}
+for(const file of linked)checkEntry(file,predecessor(file,read(file)));
 
 // Exercise the protection itself: a new runtime contract must still reject
 // mathematical edits, a missing guard, broken dependencies and active old code.
 let mutations=0;
+for(const file of changed){
+ const live=read(file),prior=restoreLitresEdits(file,live);
+ const {after}=receipts[file].changes[0];
+ assert(after&&live.includes(after));
+ for(const invalid of [prior,live.replace(after,()=>after+after),live+'\n']){
+  assert.throws(()=>predecessor(file,invalid),/exact reviewed live source/);
+  mutations++;
+ }
+}
 rejects(prefix+'division-append-zeros.html','digits.slice(0,boundary)','digits.slice(0,boundary+1)','reject moving the comma');
 rejects(prefix+'division-append-zeros.html','Math.floor(cur/d)','Math.ceil(cur/d)','reject changing division outside the display');
 function rejects(file,from,to,reason){
  const html=read(file);assert(html.includes(from),'mutation fixture missing: '+reason);
- assert.throws(()=>guidedSources[file]?checkGuided(file,html.replace(from,to)):checkManaged(file,html.replace(from,to)),reason);
+ // Mutate the restored entry as well so each original assertion still runs
+ // independently of the new whole-page checksum.
+ const prior=predecessor(file,html);
+ assert(prior.includes(from),'historical mutation fixture missing: '+reason);
+ assert.throws(()=>checkEntry(file,prior.replace(from,to)),reason);
+ assert.throws(()=>checkEntry(file,predecessor(file,html.replace(from,to))),reason);
  mutations++;
 }
 const appendZeros=prefix+'division-append-zeros.html';

@@ -48,6 +48,10 @@ async function checkBrief(page,e,origin,edition){
  const label=overview?'Найти страницу книги':written?'Разминка · три задачи':short[e.id]||'Три задачи по теме';
  assert.equal(await link.textContent(),label+' →');
  const lesson=page.locator('#practice'+suffix);
+ const first=page.locator('.route:visible a').first();
+ const firstId=['05','07','14','19','42'].includes(e.id)?'practice':'brief';
+ assert.equal(await first.getAttribute('id'),firstId+suffix,'First action from the book '+e.id);
+ assert((await first.boundingBox()).y<(await (firstId==='practice'?link:lesson).boundingBox()).y);
  assert.equal(await lesson.getAttribute('href'),e.current+context);
  assert.equal(await lesson.textContent(),(written?'Задание №'+(Number(e.id)-41)+' целиком':full[e.id]||'Открыть тренажёр')+' →');
  const numbers=pdf&&overview?(e.id==='01'?[4]:[5,79]):row.pages;

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#104b40">
+  <title>Как MathExam использует данные | Ученикам и родителям</title>
+  <meta name="description" content="Где MathExam сохраняет ответы на задания, кто видит работы в кабинете, как работают поиск и статистика посещений и куда написать о своих данных.">
+  <link rel="canonical" href="https://mathexam.space/privacy/">
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: light; --green: #104b40; --line: #ceddd5; }
+    body {
+      margin: 0;
+      background: #fbfcf8;
+      color: #203b34;
+      font: 1.075rem/1.62 "Segoe UI", Arial, sans-serif;
+      overflow-wrap: anywhere;
+    }
+    .wrap { width: min(64rem, 90%); margin-inline: auto; }
+    a { color: #00664e; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+    a:hover { text-decoration-thickness: 2px; }
+    a:focus-visible { outline: 3px solid #994312; outline-offset: 4px; }
+    .top, footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .3rem 1rem;
+      padding-block: .85rem;
+      font-size: 1rem;
+    }
+    .top a, footer a { display: inline-flex; align-items: center; min-height: 44px; }
+    .brand {
+      gap: .55rem;
+      color: var(--green);
+      font: bold 1.32rem Georgia, serif;
+      text-decoration: none;
+    }
+    .brand span {
+      display: grid;
+      place-items: center;
+      width: 2.15rem;
+      height: 2.15rem;
+      color: white;
+      background: var(--green);
+      border-radius: .65rem;
+    }
+    .intro {
+      background: var(--green);
+      color: white;
+      padding-block: clamp(1.8rem, 5vw, 3.5rem);
+    }
+    h1, h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; text-wrap: balance; }
+    h1 { font-size: clamp(1.95rem, 5vw, 3.4rem); line-height: 1.1; }
+    .intro p { color: #e3f4eb; max-width: 47rem; margin: 1rem 0 0; font-size: 1.15rem; }
+    .content {
+      display: grid;
+      grid-template-columns: 14rem minmax(0, 1fr);
+      gap: clamp(1rem, 6vw, 5rem);
+      padding-block: 2.5rem;
+    }
+    .contents { align-self: start; position: sticky; top: 1rem; }
+    .contents a { display: flex; align-items: center; min-height: 44px; font-size: 1rem; }
+    section { scroll-margin-top: 1.25rem; }
+    section + section { margin-top: 1.6rem; border-top: 1px solid var(--line); padding-top: 1.6rem; }
+    h2 { color: var(--green); font-size: clamp(1.44rem, 3vw, 1.85rem); line-height: 1.22; }
+    p { margin: .65rem 0 0; }
+    #contact { background: #e4f1e9; padding: clamp(1rem, 3vw, 1.6rem); border: 0; border-radius: 1rem; }
+    #contact a { font-weight: bold; }
+    footer { border-top: 1px solid var(--line); color: #485f57; }
+    .top .brand { margin-right: auto; }
+    [data-school-navigator] { width: 44px; height: 44px; flex: none; }
+    @media (max-width: 400px) {
+      .top { gap: 5px; font-size: 14px; }
+      .top .brand { font-size: 19px; gap: 5px; }
+    }
+    @media (max-width: 48rem), (max-height: 24rem) {
+      .content { display: block; padding-block: 1rem 2rem; }
+      .contents {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1.3rem;
+        padding-bottom: .75rem;
+        margin-bottom: 1.4rem;
+        border-bottom: 1px solid var(--line);
+      }
+      .intro p { font-size: 1.05rem; }
+    }
+    @media print {
+      body, .intro, .intro p, #contact { background: white; color: black; font-size: 11pt; }
+      .wrap { width: 100%; }
+      .top, footer, .contents { display: none; }
+      .content { display: block; padding-block: 1rem; }
+      .intro, #contact { padding: 0; }
+      h1 { font-size: 22pt; }
+      h2 { font-size: 15pt; }
+      section { break-inside: avoid; }
+      section + section { margin-top: .6rem; padding-top: .6rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap top" id="mathexam-home-navigation">
+    <a class="brand" data-mathexam-home-link href="/" target="_self" aria-label="MathExam — на главную"><span aria-hidden="true">∑</span>MathExam</a>
+    <a href="/lessons/">О занятиях</a>
+    <span data-school-navigator></span>
+  </header>
+  <main>
+    <div class="intro">
+      <div class="wrap">
+        <h1>Как MathExam использует данные</h1>
+        <p>Открытые тренажёры доступны без регистрации. Если вы решаете задание в личном кабинете, преподаватель видит вашу работу.</p>
+      </div>
+    </div>
+    <div class="wrap content">
+      <nav class="contents" aria-label="На этой странице">
+        <a href="#practice">Тренажёры</a>
+        <a href="#search">Поиск</a>
+        <a href="#account">Кабинет</a>
+        <a href="#statistics">Статистика</a>
+        <a href="#contact">Связаться</a>
+      </nav>
+      <div>
+        <section id="practice">
+          <h2>Что остаётся в браузере</h2>
+          <p>Браузер может запомнить выбранную тему, закладку в учебнике или последний шаг решения. Чтобы продолжить, откройте тренажёр на том же устройстве в том же браузере.</p>
+          <p>Если в настройках браузера удалить данные сайта <strong>mathexam.space</strong>, сохранённые здесь закладки и черновики исчезнут. Работы, которые уже сохранились в личном кабинете, останутся на сервере.</p>
+        </section>
+        <section id="search">
+          <h2>Поиск и навигатор</h2>
+          <p>Для поиска достаточно темы и класса, например «проценты, 6 класс». Не вводите имя, телефон и ссылки на личные задания.</p>
+          <p>Поиск на главной и навигатор по умолчанию подбирают материалы в браузере. Кнопка «Очистить чат» убирает переписку с экрана.</p>
+          <p>Если в навигаторе есть опция отправки вопросов на сервер, она изначально выключена. Когда вы её включаете, сервис MathExam может получить текст вопроса, адрес страницы, класс и выбранную тему.</p>
+        </section>
+        <section id="account">
+          <h2>Кто видит работу в кабинете</h2>
+          <p>Кабинет MathExam размещён отдельно, на платформе Amvera. Для входа браузер сохраняет файл cookie. Сервер хранит имя, логин, задания, решения, результаты и загруженные фотографии работ.</p>
+          <p>Учитель видит решения и проверяет фотографии. Родитель с доступом к кабинету видит задания и результаты своего ребёнка. На групповом уроке преподаватель может показать участникам доску или решение одного из учеников.</p>
+          <p>На общем компьютере после занятия выйдите из кабинета. Ссылку для входа и код держите при себе.</p>
+        </section>
+        <section id="statistics">
+          <h2>Что учитывает статистика</h2>
+          <p>На главной, на странице занятий и в некоторых других разделах работает Яндекс Метрика. Она помогает узнать, сколько человек открыли страницу или перешли к записи на урок. Сайт может передать в Метрику сведения о начале и завершении диагностики без ответов ученика.</p>
+          <p>Метрика использует <a href="https://yandex.ru/support/metrica/ru/general/cookie-usage" rel="noreferrer">cookie и хранилище браузера</a>. Вебвизор и карта кликов отключены. MathExam не загружает этот счётчик, если браузер передаёт сигнал Do Not Track или Global Privacy Control. У Яндекса также есть <a href="https://yandex.ru/support/metrica/ru/general/opt-out" rel="noreferrer">блокировщик Метрики</a>.</p>
+          <p>Открытые страницы размещены на <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" rel="noreferrer">GitHub Pages</a>. Для защиты сервиса GitHub записывает IP-адрес посетителя.</p>
+        </section>
+        <section id="contact">
+          <h2>Вопрос о ваших данных</h2>
+          <p>Напишите Наталье Михайловне Алябьевой на <a href="mailto:nata4os@bk.ru">nata4os@bk.ru</a>. Можно узнать, какие данные сохранились, попросить их исправить или удалить. Укажите раздел сайта и опишите ситуацию. Пароль, код входа и личную ссылку присылать не нужно.</p>
+          <p>Если вы пишете через почту, Telegram или ВКонтакте, выбранный сервис обрабатывает сообщение по своим правилам.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap">
+    <a href="/">← На главную MathExam</a>
+    <span>Обновлено <time datetime="2026-12-27">27 декабря 2026 года</time></span>
+  </footer>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</body>
+</html>

@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   const page = document.body.dataset.mxSchool;
+  const pending = page === 'home' && document.querySelector('#vybor .mx-find-pending');
   const api = window.MathExamPublicAssistantData;
   if (!page || !api || !Array.isArray(api.catalogue) || typeof api.respond !== 'function') return;
   const one = selector => document.querySelector(selector);
@@ -17,10 +18,76 @@
     b.type = 'button';
     return b;
   }
-  // Only enhance the standard school header. Keep the real links and their order.
-  const menu = one('header.site-header .container > nav.site-nav');
-  if (menu && ['home','catalog','courses','topics','teacher','vpr','basics','percent'].includes(page)
+  // The loader also runs the search in the embedded catalogue. Its parent
+  // already has navigation. Do not add header controls to that catalogue.
+  const hub = ['catalog','courses','topics','teacher','vpr'].includes(page);
+  const menu = one(page === 'vpr' ? 'header.vpr-header .vpr-wrap > nav'
+    : 'header.site-header .container > nav.site-nav');
+  function publicHeader() {
+    if (window.self !== window.top || document.body.dataset.mxShelf ||
+        window.MathExamBookEdition || window.OgeCourseSharedMode ||
+        window.MathExamLearning?.managed || document.body.dataset.profileBoard) return false;
+    const params = new URLSearchParams(location.search);
+    return !['embed','embedded','board','print','preview','offline','room','teacher',
+      'learning','groupLesson','g7-board','exam','private','homework'].some(key => params.has(key));
+  }
+  function schoolSections(nav) {
+    const existing = new Map([...nav.querySelectorAll(':scope > a[href]')].map(a => [a.getAttribute('href'), a]));
+    const account = existing.has('/learning/') ? '/learning/' : api.catalogue.find(cabinet)?.url;
+    if (!account) return;
+    const sections = [
+      ['/trainers/', 'Все тренажёры'], ['/courses/', 'По учебнику'], ['/#ekzameny', 'Экзамены'],
+      ['/pedagogam/', 'Учителям'], [account, 'Мой кабинет'], ['/lessons/', 'Занятия']
+    ];
+    const main = sections.map(([url, title]) => {
+      const a = existing.get(url) || node('a');
+      existing.delete(url);
+      a.href = url;
+      a.textContent = title;
+      if (url === account && url !== '/learning/') {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.setAttribute('aria-label', 'Мой кабинет (откроется в новой вкладке)');
+      }
+      return a;
+    });
+    // Keep the original local routes, including the board and the individual
+    // exam courses. The native disclosure is part of the same navigation.
+    const more = node('details', 'mx-hub-more');
+    const summary = node('summary', '', 'Ещё');
+    const group = node('div', 'mx-hub-links');
+    for (const [url, title] of [['/topics/', 'Разборы тем'], ['/vpr/', 'ВПР']]) {
+      if (existing.has(url)) continue;
+      const a = node('a','',title);
+      a.href = url;
+      existing.set(url,a);
+    }
+    group.append(...existing.values());
+    more.append(summary,group);
+    if (page === 'vpr') {
+      nav.closest('header').classList.add('site-header');
+      nav.parentElement.classList.add('container');
+      nav.classList.add('site-nav');
+    }
+    nav.classList.add('mx-hub-nav');
+    nav.replaceChildren(...main,more);
+    more.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !more.open) return;
+      event.preventDefault();
+      event.stopPropagation();
+      more.open = false;
+      summary.focus();
+    });
+    document.addEventListener('click', event => {
+      if (more.open && !more.contains(event.target)) more.open = false;
+    });
+    more.addEventListener('focusout', event => {
+      if (event.relatedTarget && !more.contains(event.relatedTarget)) more.open = false;
+    });
+  }
+  if (menu && (hub ? publicHeader() : ['home','basics','percent'].includes(page))
       && !menu.parentElement.querySelector('button, [aria-controls]')) {
+    if (hub) schoolSections(menu);
     const toggle = button('mx-menu-toggle','Разделы');
     menu.id ||= 'mx-sections';
     toggle.setAttribute('aria-controls',menu.id);
@@ -367,9 +434,8 @@
     }
     fold.append(task);
   }
-  function schoolFront() {
-    const choices = one('#vybor .choices');
-    if (!choices) return;
+  // A cached copy of the previous home has no early header or reserved search row.
+  function legacyHeader(choices) {
     const front = one('#vybor .picker-intro');
     if (front) front.textContent = 'Разберись на примере. Затем реши похожую задачу без подсказки.';
     const access = node('nav','mx-school-roles');
@@ -404,6 +470,33 @@
     }
     placement.addEventListener?.('change',placeTopics);
     placeTopics();
+    const fold = one('#mission .mission-principles');
+    const heading = one('#mission-title');
+    if (fold && heading && window.matchMedia) {
+      const compact = window.matchMedia('(max-width:760px)');
+      const control = button('mx-mission-button',heading.textContent);
+      const name = node('span','mx-mission-name',heading.textContent);
+      fold.id ||= 'mx-principles';
+      control.setAttribute('aria-controls',fold.id);
+      control.setAttribute('aria-expanded','false');
+      function refresh() {
+        control.hidden = !compact.matches;
+        name.hidden = compact.matches;
+        fold.hidden = compact.matches && control.getAttribute('aria-expanded') !== 'true';
+      }
+      heading.replaceChildren(name,control);
+      control.addEventListener('click',() => {
+        control.setAttribute('aria-expanded',String(control.getAttribute('aria-expanded') !== 'true'));
+        refresh();
+      });
+      compact.addEventListener?.('change',refresh);
+      refresh();
+    }
+  }
+  function schoolFront() {
+    const choices = one('#vybor .choices');
+    if (!choices) return;
+    if (!pending) legacyHeader(choices);
     const topics = {
       drobi:['Дроби','Доли, общий знаменатель, десятичные дроби','Сравни части целого на рисунке. Попробуй показать одну и ту же долю двумя способами.'],
       schet:['Вычисления','Таблица умножения, столбик, деление уголком','Можно повторить одно действие. Если в столбике потерялся разряд, вернись к шагу, на котором остановился.'],
@@ -433,28 +526,6 @@
     for (const [id,label,keys] of practice) {
       const topic = document.getElementById(id);
       recommendations(topic?.querySelector('.picker-primary'),label,keys,topic);
-    }
-    const fold = one('#mission .mission-principles');
-    const heading = one('#mission-title');
-    if (fold && heading && window.matchMedia) {
-      const compact = window.matchMedia('(max-width:760px)');
-      const control = button('mx-mission-button',heading.textContent);
-      const name = node('span','mx-mission-name',heading.textContent);
-      fold.id ||= 'mx-principles';
-      control.setAttribute('aria-controls',fold.id);
-      control.setAttribute('aria-expanded','false');
-      function refresh() {
-        control.hidden = !compact.matches;
-        name.hidden = compact.matches;
-        fold.hidden = compact.matches && control.getAttribute('aria-expanded') !== 'true';
-      }
-      heading.replaceChildren(name,control);
-      control.addEventListener('click',() => {
-        control.setAttribute('aria-expanded',String(control.getAttribute('aria-expanded') !== 'true'));
-        refresh();
-      });
-      compact.addEventListener?.('change',refresh);
-      refresh();
     }
   }
   const options = {
@@ -639,7 +710,9 @@
   const percentages = ['percent-intro','percent-guided','percent-words','percent-solo'];
   if (page === 'catalog') catalog();
   if (page === 'home') {
-    one('#vybor .picker-intro')?.after(inputBox('Поиск по всей школе','Мерзляк 8 § 20'));
+    const box = inputBox('Поиск по всей школе','Мерзляк 8 § 20');
+    if (pending) pending.replaceWith(box);
+    else one('#vybor .picker-intro')?.after(box);
     schoolFront();
     mountPinned();
     sixths();

@@ -43,7 +43,28 @@ assert.equal(home.querySelectorAll('h1').length, 1);
 // The relocated OGE landing retains its independent starting routes.
 const invitation = home.querySelector('.lesson-entry');
 assert(invitation, 'Published lesson invitation remains on home');
-assert.match(invitation.textContent, /5–11 классы · ОГЭ · ЕГЭ базовый и профильный/);
+// The published school home identifies grades and exams in its title and
+// course links. Keep their presence mandatory together with the exact offer.
+assert.match(home.title,/5–11 классы, ОГЭ и ЕГЭ/);
+assert.equal(invitation.querySelector('h2').textContent.trim(),'Занятия с Натальей Михайловной');
+assert.match(invitation.textContent,/Автор MathExam · 25 лет преподавания/);
+for (const [url,label] of [['/oge/','ОГЭ'],['/ege-baza/','ЕГЭ'],['/ege-profil/','ЕГЭ']]) {
+  const card=home.querySelector('.home-directions article a[href="'+url+'"]').closest('article');
+  assert(card.textContent.includes(label),'School direction and grade-specific invitation '+url);
+}
+const schoolFooter = [
+  ['Ученикам', ['/novinki/', '/praktika/', '/topics/', '/trainers/oge-basics/', '/books/', '/books/oge-links.html']],
+  ['Учителям', ['/kollegam/', '/school-discovery/', '/school-discovery/atlas/', '/topics/metod-arzhenikova/',
+    '/trainers/oge-basics/multiplication-division/arzhenikov-map.html#journey', '/laboratory/']],
+  ['О школе', ['/lessons/demos/', '/partners/', '/privacy/']]
+];
+const groups = [...home.querySelectorAll('footer.site-footer .school-foot > div')];
+assert.equal(groups.length,schoolFooter.length);
+schoolFooter.forEach(([label,urls],i)=>{
+  assert.equal(groups[i].querySelector('h2').textContent.trim(),label);
+  assert.deepEqual([...groups[i].querySelectorAll(':scope > a[href^="/"]')].map(a=>a.getAttribute('href')),urls);
+});
+assert.equal(groups[0].querySelector('a[href="/books/oge-links.html"]').textContent.trim(),'Курс молодого ОГЭшника');
 for (const href of ['/lessons/', '/lessons/#examples', '/lessons/#contact']) {
   assert(invitation.querySelector('a[href="' + href + '"]'), 'Lesson invitation entry: ' + href);
 }
@@ -93,7 +114,7 @@ for (const file of ['index.html', 'oge/index.html', 'trainers/oge-course/index.h
   const partnerLinks = page.querySelectorAll('.site-nav a[href="/partners/"], footer a[href="/partners/"]');
   assert.equal(partnerLinks.length, file === 'index.html' ? 1 : 0, file + ' partner navigation count');
   if (file === 'index.html') {
-    assert(partnerLinks[0].matches('footer.site-footer li > a'), 'Partner link belongs in the home footer');
+    assert(partnerLinks[0].matches('footer.site-footer .school-foot > div:last-child > a'), 'Partner link belongs in the home footer');
     assert.match(partnerLinks[0].textContent.trim(), /^Партнёрам(?:\s|$)/u);
     assert.equal(doc('partners/index.html').querySelector('link[rel="canonical"]').href, 'https://mathexam.space/partners/');
   }
@@ -103,7 +124,7 @@ for (const file of ['index.html', 'oge/index.html', 'trainers/oge-course/index.h
     const links = page.querySelectorAll('.site-nav a[href="' + url + '"], footer a[href="' + url + '"]');
     assert.equal(links.length, file === 'index.html' ? 1 : 0, file + ' navigation count for ' + url);
     if (file === 'index.html') {
-      assert(links[0].matches('.site-nav > a'), url + ' belongs in the main navigation');
+      assert(links[0].matches('footer.site-footer .school-foot > div:first-child > a'), url + ' belongs in the learner footer');
       assert.equal(links[0].textContent.trim(), label);
       assert.equal(doc(url.slice(1) + 'index.html').querySelector('link[rel="canonical"]').href,
         'https://mathexam.space' + url);
@@ -116,7 +137,9 @@ for (const file of ['index.html', 'oge/index.html', 'trainers/oge-course/index.h
     // The teacher-material entry is already published on the general home (PR441).
     // Keep it scoped to home; OGE navigation retains its narrower allowlist.
     const permitted = file === 'index.html' ? new Set([...allowedNav, '/courses/', '/ege-baza/', '/ege-profil/', '/pedagogam/']) : allowedNav;
-    if (file === 'index.html' && anchor === partnerLinks[0]) permitted.add('/partners/');
+    if (file === 'index.html' && anchor.matches('footer.site-footer .school-foot > div > a')) {
+      for(const [,urls] of schoolFooter)for(const url of urls)permitted.add(url);
+    }
     if (publicEntries.has(anchor)) permitted.add(href);
     assert(permitted.has(href), file + ' has an unexpected navigation destination: ' + href);
   }

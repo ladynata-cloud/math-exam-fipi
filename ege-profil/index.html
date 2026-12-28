@@ -212,6 +212,10 @@
   .first-three-link:hover{background:#edf2ff}
   .first-three-link strong{font-size:19px;line-height:1.3}
   .first-three-link span{font-size:14px;line-height:1.5;color:var(--graphite)}
+  .profile-15-card{display:flex;flex-direction:column}
+  .profile-15-card .first-three-link{flex:1;min-height:0;border-radius:12px 12px 0 0}
+  .profile-15-course{display:flex;align-items:center;min-height:44px;padding:8px 15px;border:1.5px solid #62877f;border-top:0;border-radius:0 0 12px 12px;color:var(--ink);font-size:15px;font-weight:700;text-underline-offset:3px}
+  .profile-15-course:is(:hover,:focus-visible){background:#edf7f2}
   .first-three-other{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
   .first-three-other summary{cursor:pointer;min-height:44px;font-weight:700;color:var(--ink)}
   @media(max-width:680px){.first-three-links{grid-template-columns:1fr}.first-three-link{min-height:96px}}
@@ -407,6 +411,7 @@
     <p><a class="btn" href="start/index.html#calm">Продолжить первую часть →</a> <a class="btn" href="part-two/index.html">Вторая часть: задания №13–19 →</a></p>
     <p><a class="btn" href="exam/full-exam.html?edition=2027">Написать пробный ЕГЭ-2027</a></p>
     <p><a class="btn" href="atanasyan-10-11/index.html">Атанасян 10–11: отдельный курс к стереометрии №14 →</a></p>
+    <p><a class="btn" href="/ege-profil/school-15/">№ 15. Неравенства с нуля</a> От диагностики до самостоятельного зачёта.</p>
     <h2 id="course-catalog" tabindex="-1" style="scroll-margin-top:80px">Каталог курса · №1–19</h2>
     <p><a data-mixed="profile" href="/books/ege/repeat/?level=profile" style="font-weight:700;text-decoration:underline;text-underline-offset:3px">Три задачи из разных тем</a></p>
     <nav class="first-three-links" aria-label="Первые три задания профильного ЕГЭ">
@@ -437,9 +442,12 @@
     <nav class="first-three-links" aria-labelledby="part-two-map">
       <a class="first-three-link" data-exam-number="13" href="part-two/index.html#fipi/2027/13"><strong>13. Уравнения с отбором</strong><span>Метод, ОДЗ, все корни и отбор.</span></a>
       <a class="first-three-link" data-exam-number="14" href="part-two/index.html#fipi/2027/14"><strong>14. Стереометрия</strong><span>Чертёж, доказательство и вычисление.</span></a>
-      <a class="first-three-link" data-exam-number="15" href="part-two/index.html#fipi/2027/15"><strong>15. Неравенства</strong><span>ОДЗ, знаки, нули и границы ответа.</span></a>
+      <div class="profile-15-card">
+        <a class="first-three-link" data-exam-number="15" href="part-two/index.html#fipi/2027/15"><strong>15. Неравенства</strong><span>Решать задачи по темам.</span></a>
+        <a class="profile-15-course" href="/ege-profil/school-15/" aria-label="Начать с нуля — неравенства № 15">Начать с нуля →</a>
+      </div>
       <a class="first-three-link" data-exam-number="16" href="start/index.html#fipi/2027/16"><strong>16. Финансовая задача</strong><span>Подготовка: проценты, платежи, вклады и модели.</span></a>
-      <a class="first-three-link" data-exam-number="17" href="part-two/index.html#fipi/2027/17"><strong>17. Планиметрия</strong><span>Дополнительная линия, доказательство, ответ.</span></a>
+      <a class="first-three-link" data-exam-number="17" href="part-two/index.html#fipi/2027/17"><strong>17. Планиметрия</strong><span>От основ к доказательству и полному решению.</span></a>
       <a class="first-three-link" data-exam-number="18" href="part-two/index.html#fipi/2027/18"><strong>18. Параметры</strong><span>Особые значения и полное число решений.</span></a>
       <a class="first-three-link" data-exam-number="19" href="part-two/index.html#fipi/2027/19"><strong>19. Числа и их свойства</strong><span>Пример, оценка, делимость и доказательство.</span></a>
     </nav>
@@ -574,7 +582,7 @@
       </li>
       <li class="line"><span class="num">17</span>
         <div><div class="line-name">Планиметрия: доказательство и вычисление</div><div class="line-proto">окружности, подобие, отношения площадей</div></div>
-        <div class="line-links"><a class="pill" target="_blank" rel="noopener" href="trainers/planimetry-t17.html">Планиметрия с доказательством</a><a class="ghostlink" target="_blank" rel="noopener" href="exam/variant.html?m=17">вариант</a></div>
+        <div class="line-links"><a class="pill" href="part-two/index.html#fipi/2027/17">Начать с основ</a><a class="pill" href="part-two/plane-exam.html">12 задач целиком</a><a class="ghostlink" href="planimetry-oral/index.html#mixed">Перенос</a><a class="ghostlink" href="exam/variant.html?m=17">Разминка</a></div>
       </li>
       <li class="line"><span class="num">18</span>
         <div><div class="line-name">Задача с параметром</div><div class="line-proto">число решений, графический метод, системы</div></div>
@@ -706,7 +714,7 @@
         <p>Шесть задач формата «а) докажите, б) найдите»: доказательство собирается из перемешанных шагов, и каждый шаг подсвечивает на чертеже ровно то, о чём говорит. Плюс восемь опор-теорем.</p>
         <p class="meta">6 задач · сборка доказательств · самооценка 0–3</p>
         <div class="progress" data-progress="p17"></div>
-        <p class="open"><a class="btn" target="_blank" rel="noopener" href="trainers/planimetry-t17.html">Открыть</a></p>
+        <p class="open"><a class="btn" target="_blank" rel="noopener" href="trainers/planimetry-t17.html">Открыть</a> <a href="part-two/index.html#fipi/2027/17">Весь маршрут № 17</a></p>
       </article>
 
       <article class="card">

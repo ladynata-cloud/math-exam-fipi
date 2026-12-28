@@ -183,11 +183,30 @@ async function metadataAndLinks(page) {
     assert.equal(links.filter(link => link.href === href).length, expectedEntries, 'reviewed MathExam activity links: ' + href);
     allowed.add(href);
   }
+  const winter = '/lessons/january-2027/';
+  for (const href of ['/school/peterson5/', '/courses/vilenkin-5/', '/school/peterson5/topics/smeshannye-chisla/', winter]) {
+    const section = href === winter ? '#ege #winter-profile' : '#school';
+    const selector = section + ' a[href="' + href + '"]';
+    assert.equal(links.filter(link => link.href === href).length, 1, 'unique course link: ' + href);
+    assert.equal(await page.locator(selector).count(), 1, 'correct teaching direction: ' + href);
+    const destination = fs.readFileSync(path.join(root, href, 'index.html'), 'utf8');
+    if (href === winter) {
+      assert.match(destination, /<meta name="robots" content="noindex,follow">/);
+      const open = await page.evaluate(() => Date.now() < Date.parse('2027-01-04T15:00:00+07:00'));
+      assert.equal(await page.locator(selector).isVisible(), open, 'seasonal offer deadline');
+    } else {
+      assert(destination.includes('https://mathexam.space' + href), 'course has its public URL: ' + href);
+      assert(await page.locator(selector).isVisible(), 'visible fifth-grade link: ' + href);
+    }
+    allowed.add(href);
+  }
   const entryDemos = ['fractions', 'decimals', 'percent', 'probability', 'trig', 'oge25', 'profile18', 'section', 'equations'];
   for (const topic of entryDemos) allowed.add('/lessons/demos/#' + topic);
   for (const track of ['school', 'oge', 'base', 'profile']) allowed.add('/lessons/diagnostika/?track=' + track);
   allowed.add('/lessons/demos/');
   allowed.add('/lessons/diagnostika/');
+  allowed.add('/privacy/');
+  assert.equal(await page.locator('footer a[href="/privacy/"]').count(), 1);
   allowed.add('https://www.avito.ru/profile/messenger');
   for (const link of links) {
     if (link.href.startsWith('#')) {
@@ -267,7 +286,14 @@ async function responsiveCase(browser, width) {
     assert.equal(await page.locator('.hero .hero-author img').evaluate(img => img.complete && img.naturalWidth > 0), true);
     assert.match(await page.locator('.hero-prices').innerText(), /1\s600.*55 минут/s);
     assert.match(await page.locator('.hero-prices').innerText(), /до 4 человек.*800/s);
+    assert.equal(await page.locator('.showcase-nav a[href="#exam-samples"]').count(), 1);
     await page.locator('.hero .button[href="#exam-samples"]').click();
+    await inViewport(page, '#exam-samples', 'examples by school grade', true);
+    for (const [label, fragment] of [['5–6', 'demo-division'], ['7–9', 'demo-graphs'], ['10–11', 'demo-ege']]) {
+      const example = page.locator('#exam-samples a[href="#' + fragment + '"]');
+      assert(await example.isVisible());
+      assert((await example.innerText()).includes(label));
+    }
     for (const sample of examSamples) {
       const entrance = sample.route + '?from=lessons';
       await popup(page, page.locator('.exam-sample[href="' + entrance + '"]'), base + entrance, '#condition:not(:empty)', async tab => {

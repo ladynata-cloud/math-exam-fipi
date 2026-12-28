@@ -1,0 +1,239 @@
+/* Public home only. The topic picker and its bookmarked viewer keep their IDs. */
+.math-home {
+  --ocean:#0e393c; --leaf:#00675c; --line:#cbded6;
+  --display:Georgia,"Times New Roman",serif;
+  --text:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  background:#f9f9f4; color:var(--ocean); font:16px/1.5 var(--text);
+}
+.math-home a:focus-visible,.math-home button:focus-visible,.math-home summary:focus-visible {
+  outline:3px solid #ae4614;outline-offset:3px
+}
+.math-home :where(a,button,summary,input,select) {scroll-margin-block:100px}
+.math-home [hidden] {display:none!important}
+.math-home .site-header .site-nav a[href="/lessons/"] {
+  background:#e6f4ea;padding:9px 14px;border-radius:10px;color:#055950;font-weight:650
+}
+.math-home[data-mx-school="home"] > .site-header .site-nav {column-gap:clamp(12px,2.1vw,32px)}
+.math-home .site-header .site-nav a {font-size:15px}
+.math-home .site-header .container {flex-wrap:wrap}
+.math-home #home-picker {padding-block:clamp(26px,3.5vw,46px) 22px}
+.math-home #vybor .mx-school-roles {
+  display:flex;align-items:center;flex-wrap:wrap;gap:0 20px;margin:6px 0 0;
+  font:550 14px/1.35 var(--text)
+}
+.math-home #vybor .mx-school-roles a {
+  display:inline-flex;align-items:center;color:#225d59;min-height:44px;
+  text-underline-offset:3px;text-decoration:underline;text-decoration-color:#8dafaa
+}
+.math-home #vybor .mx-school-roles a+a {margin-left:0}
+.math-home #vybor .mx-school-roles a+a::before {display:none}
+.math-home #vybor .mx-school-roles a.mx-web-course {
+  background:none;flex-direction:row;gap:7px;padding:0;text-decoration:none
+}
+.math-home #vybor .mx-web-course span+span {
+  font:inherit;text-decoration:underline;text-decoration-color:#8dafaa;text-underline-offset:3px
+}
+.math-home #vybor .mx-web-course span:first-child {
+  font-size:12px;background:#e6f2ea;padding:3px 6px;border-radius:5px
+}
+.math-home #vybor .mx-school-roles a:hover,
+.math-home #vybor .mx-web-course:hover span+span {text-decoration-color:currentColor}
+@media (max-width:760px) {
+  .math-home #vybor .mx-school-roles {justify-content:space-between;gap:0 8px;margin:2px 0 0}
+  .math-home #vybor .mx-school-roles a {font-size:14px}
+  .math-home #vybor .mx-school-roles a.mx-web-course {gap:5px}
+  .math-home #mission .container:has(.mission-principles[hidden]) {gap:0}
+}
+@media (max-width:365px) {
+  .math-home #vybor .mx-school-roles a.mx-web-course {flex-direction:column;gap:0;align-items:flex-start}
+  .math-home #vybor .mx-web-course span:first-child {padding:0;background:none}
+}
+.math-home #vybor .picker-introduction {align-items:center;gap:clamp(22px,4vw,58px)}
+.math-home .home-picker .picker-sample {
+  position:relative;isolation:isolate;overflow:hidden;border:1px solid #b6d6c9;border-radius:22px;
+  background:linear-gradient(110deg,#e4f5e9,#edf7f0);padding:clamp(20px,2vw,28px)
+}
+.math-home .picker-sample::after {
+  content:"";position:absolute;inset:0 0 auto auto;z-index:-1;width:45%;height:150px;
+  background:linear-gradient(#519e8d27 1px,transparent 1px),linear-gradient(90deg,#519e8d27 1px,transparent 1px);
+  background-size:17px 17px;mask-image:linear-gradient(220deg,#000,transparent 70%)
+}
+.math-home .picker-sample .picker-next-demo {font-weight:650;color:#07584e;padding-bottom:0}
+.math-home .find-class {display:flex;align-items:center;flex-wrap:wrap;gap:7px;color:#3e6361}
+.find-class span {font-size:15px;margin-right:4px}
+.find-class a,.exam-pick a,.related-reading a,.route-invite {
+  color:#00574d;background:#fff;border:1px solid var(--line);text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;padding:8px 14px
+}
+.find-class a {min-width:44px;font-weight:650;font-size:16px;padding:6px 10px}
+.math-home .find-class a:hover,.fast-courses a:hover,.exam-pick a:hover,.related-reading a:hover,.route-invite:hover {background:#e5f2ed;border-color:#478977}
+.math-home .home-picker .choices {margin-top:28px;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.math-home #vybor .picker-card {min-height:104px;padding:14px 16px;gap:13px}
+.math-home .home-picker .choices .picker-card .card-title {font-size:22px}
+.math-home #vybor .card-note {font:15px/1.35 var(--text)}
+.math-home #vybor .picker-more {display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;justify-content:flex-start;padding:0;margin:14px 0 0}
+.math-home #vybor .picker-more a {font-size:15px;min-height:44px;display:flex;align-items:center;color:#165953;text-underline-offset:4px}
+.math-home #vybor .picker-more a:first-child {background:var(--leaf);color:#fff;border-radius:11px;padding:10px 18px;font-weight:650;text-decoration:none}
+.math-home #vybor .picker-more a:first-child:hover,.math-home .book-lesson:hover {background:#004b41}
+.exam-pick,.related-reading {display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.exam-pick a {background:#075e57;color:white;font-weight:650}
+.exam-pick a:hover {color:#064e45}
+.route-invite {display:grid;justify-content:start;gap:5px;margin:16px 0;padding:18px;background:#fff3de;border-color:#e4cfac}
+.route-invite span {color:#475b57}
+.math-home #learning-journey {background:#eaf2ed;padding:32px 0;scroll-margin-top:84px}
+.math-home :is(.sj,.discoveries,.meet) h2 {
+  margin:0;color:var(--ocean);font:700 clamp(27px,2.65vw,38px)/1.15 var(--display);letter-spacing:-.02em
+}
+.math-home .sj .journey-lead {margin:8px 0 16px;color:#3d5e5e}
+.math-home .sj-controls {gap:16px;margin:0 0 14px}
+.math-home .sj-controls label {color:#254d4e;font-size:15px}
+.math-home .sj-controls select {font-size:16px;border-color:#9ebbb3;border-radius:10px;padding:10px}
+.math-home .sj-columns {margin:0;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start}
+.math-home .sj-card {padding:20px;border-color:var(--line);border-radius:15px}
+.math-home .sj h3 {font:700 22px/1.2 var(--display);margin:0 0 8px;color:var(--ocean)}
+.math-home .sj p,.math-home .sj ul {margin-block:6px}
+.math-home .sj a {color:#035e54;text-underline-offset:3px}
+.math-home .sj :is(#sj-resources,#sj-before) {display:flex;flex-wrap:wrap;gap:2px 18px;padding:0;list-style:none}
+.math-home .sj li {margin:0}
+.math-home .sj :is(#sj-resources a,#sj-target a) {display:inline-flex;align-items:center;min-height:42px;font-size:15px}
+.math-home .sj #sj-resources li:first-child a {font-weight:700}
+.math-home .sj button {border-color:#a4c3b8;color:#09574c;border-radius:10px}
+.math-home .sj :is(.check-choice,button[type="submit"]) {background:#066359;color:white;padding-inline:18px;margin:6px 0 0;font-weight:650}
+.math-home .sj :is(.check-choice,button[type="submit"]):hover {background:#004c41}
+.math-home .sj .check-choice[aria-expanded="true"] {background:#eef6f1;color:#15403c}
+.math-home #sj-plan {min-width:0}
+.math-home #sj-probe {display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+.math-home .sj #sj-probe fieldset {margin:0;border-color:#c0d5cc;padding:8px;overflow-wrap:anywhere;min-width:0}
+.math-home #sj-probe label:hover {background:#edf8f1;border-radius:6px}
+.math-home #sj-probe input {accent-color:var(--leaf)}
+.math-home #sj-probe button {justify-self:start;grid-column:1/-1}
+.math-home #sj-probe button:disabled {opacity:.65}
+.math-home .sj #sj-check {margin-top:12px}
+.math-home .sj summary {font-weight:650;color:#00584c}
+.math-home .sj .sj-note {color:#4c6362;font-size:14px}
+.math-home .sj #sj-map button {border:0;padding:6px 10px}
+.math-home .sj #sj-before-wrap {margin:12px 0}
+.math-home .sj .home-directions {padding:0;margin-top:22px}
+.math-home .sj #where-to-start {font:700 18px/1.3 var(--text);margin:0 0 10px}
+.fast-courses {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fast-courses #sj-fallback {display:contents}
+.math-home .fast-courses h3 {margin:0;font:inherit}
+.math-home .fast-courses a {
+  display:flex;align-items:center;justify-content:space-between;gap:4px;font:600 15px/1.3 var(--text);
+  min-height:48px;background:#fff;border:1px solid var(--line);border-radius:10px;text-decoration:none;padding:10px 14px
+}
+.fast-courses a::after {content:"→";color:var(--leaf)}
+.math-home .fast-courses a:hover {background:#f6fffa;border-color:var(--leaf)}
+.math-home .discoveries {padding-block:36px}
+.discover-title {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;margin-bottom:18px}
+.discover-title a {display:flex;align-items:center;min-height:44px;font-weight:650;color:var(--leaf)}
+.discover-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.discover-grid a {
+  display:flex;align-items:center;gap:16px;border-radius:16px;color:var(--ocean);padding:18px;
+  background:#e4f3ed;text-decoration:none;min-height:132px;border:1px solid transparent
+}
+.discover-grid a:nth-child(2) {background:#fff0d9}
+.discover-grid a:nth-child(3) {background:#e9eefb}
+.discover-grid a:hover {border-color:var(--leaf)}
+.discover-grid small,.discover-grid strong {display:block}
+.discover-grid strong {font:700 21px/1.18 var(--display)}
+.discover-grid small {font-size:13px;margin-bottom:6px;color:#365351}
+.discover-grid svg {width:30%;max-width:98px;flex:none}
+.math-home .lesson-entry {padding-block:4px 36px}
+.meet {display:grid;grid-template-columns:150px 1fr;align-items:center;gap:28px;background:#fff;padding:28px;border-radius:20px;border:1px solid var(--line)}
+.meet img {display:block;max-width:100%;height:auto;border-radius:50%;object-fit:cover}
+.meet .eyeline {color:var(--leaf);font-weight:650;font-size:15px;margin:0 0 6px}
+.meet p {margin:9px 0;max-width:80ch}
+.math-home .meet h2 {font-size:clamp(26px,2.4vw,32px)}
+.meet .actions {margin:16px 0 0;align-items:center;gap:4px 22px}
+.meet .actions a {display:inline-flex;align-items:center;min-height:44px;color:var(--leaf);font-weight:600;font-size:15px}
+.meet .actions .book-lesson {color:white;background:var(--leaf);padding:10px 16px;border-radius:10px;text-decoration:none}
+.math-home #mission {background:#103a40;padding-block:24px;color:white}
+.math-home #mission-title {font:700 21px/1.25 var(--display);margin:0;color:inherit}
+.math-home #mission .mission-principles:not([hidden]) {display:grid;list-style:none;gap:12px 22px;margin:0;padding:0}
+.math-home .site-footer {padding:26px 0 88px;margin:0;border:0;background:#fff}
+.math-home .site-footer .school-foot {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.math-home .school-foot h2 {font-size:17px;color:var(--ocean)}
+.math-home .school-foot a,.math-home .foot-news a {display:block;width:fit-content;padding:5px 0;color:#235957;text-underline-offset:3px;font-size:15px}
+.social,.math-home .site-footer .foot-news {display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.math-home .site-footer .foot-news {padding-top:14px;border-top:1px solid var(--line);margin-top:18px}
+.foot-news a:last-child {margin-left:auto}
+@media(max-width:980px) {
+  .discover-grid a {flex-direction:column;align-items:start}
+  .discover-grid svg {width:80px}
+  .math-home #vybor .picker-card {padding:12px;gap:10px}
+  .math-home .home-picker .choices .picker-card .card-title {font-size:19px}
+  .math-home #vybor .card-note {font-size:14px}
+  .math-home .sj #sj-probe {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px) {
+  .math-home #home-picker {padding-block:18px 12px}
+  .math-home .site-header {position:static}
+  .math-home #vybor .picker-introduction {gap:12px}
+  .math-home #vybor .picker-more {gap:2px 18px;justify-content:center;margin-top:8px}
+  .math-home #vybor .picker-more a {font-size:14px}
+  .math-home #vybor .picker-card {min-height:76px;padding:10px;gap:7px}
+  .math-home #vybor .choices {grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 0}
+  .math-home #vybor .choices .picker-card .card-title {font:650 16px/1.18 var(--text);letter-spacing:-.03em}
+  .math-home #vybor .choices .picker-card .card-note {display:none}
+  .math-home #vybor .picker-sample {padding:17px}
+  .math-home #vybor .picker-sample h2 {font-size:22px}
+  .math-home #vybor .find-class {gap:5px}
+  .math-home .find-class a {font-size:15px;min-width:40px;flex:1;padding-inline:5px}
+  .math-home .mx-find {margin:12px 0}
+  .math-home .sj-columns,.math-home .sj-controls {grid-template-columns:minmax(0,1fr);gap:12px}
+  .math-home #learning-journey,.math-home .discoveries {padding-block:24px}
+  .math-home .sj-card {padding:15px}
+  .math-home .sj-plan {padding-block:12px}
+  .math-home .sj #sj-resources {gap:0 14px}
+  .math-home .sj #sj-resources a {min-height:38px}
+  .fast-courses {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .math-home .fast-courses a {font-size:14px;padding:8px;min-height:52px}
+  .discover-title {margin-bottom:9px}
+  .discover-grid {grid-template-columns:1fr;gap:10px}
+  .discover-grid a {flex-direction:row;align-items:center;min-height:100px;padding:12px 16px}
+  .discover-grid svg {width:25%}
+  .discover-grid strong {font-size:20px}
+  .meet {grid-template-columns:76px minmax(0,1fr);align-items:center;gap:12px;padding:18px}
+  .meet>div {display:contents}
+  .meet :is(p,.actions,#jan-ege-2027) {grid-column:1/-1;margin:0}
+  .meet img {grid-column:1;grid-row:1}
+  .meet h2 {grid-column:2;grid-row:1}
+  .math-home .meet h2 {font-size:22px}
+  .meet .actions {margin:0}
+  .math-home .site-footer .school-foot {grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .math-home .school-foot a,.math-home .foot-news a {min-height:40px;display:flex;align-items:center}
+  .math-home .school-foot>div:last-child {grid-column:1/-1}
+}
+@media(max-width:385px) {
+  .math-home .find-class span {position:absolute;clip-path:inset(50%)}
+  .math-home .find-class a {min-width:36px}
+  .math-home #vybor .choices .picker-card .card-title {font-size:15px}
+  .math-home .site-footer .school-foot {column-gap:12px}
+}
+.math-home .find-class a:last-child {flex:0 0 auto;min-width:58px;white-space:nowrap}
+.math-home #vybor .choices .picker-card::after {content:"→";font:500 21px/1 var(--text)}
+.math-home .home-picker .choices > li,.math-home .picker-card > span {min-width:0;overflow-wrap:anywhere}
+.math-home .home-picker .choices .symbol {flex-shrink:0;white-space:nowrap}
+.math-home .site-header .site-nav {white-space:normal;max-width:100%;flex-wrap:wrap}
+.math-home #mission .container {gap:18px}
+.math-home #mission .mission-principles {grid-template-columns:repeat(2,minmax(0,1fr))}
+.math-home .sj .fast-courses #sj-fallback {display:contents}
+@media(max-width:760px) {
+  .math-home .choices .picker-card {display:grid;align-content:start}
+  .math-home #vybor .choices .picker-card::after {display:none}
+  .math-home .site-header .site-nav a {white-space:normal}
+  .math-home .site-header .site-nav a[href="/lessons/"] {padding:4px 7px}
+  .math-home #mission .mission-principles {grid-template-columns:1fr}
+  .math-home #vybor .picker-sample h2 {padding-right:25px}
+}
+@media(max-width:435px) {
+  .math-home #vybor .choices .picker-card {grid-template-columns:minmax(0,1fr)}
+  .math-home .site-header:has(.mx-menu-toggle) .site-nav a {font-size:14px}
+  .math-home #vybor .symbol {justify-self:start}
+}
+@media(max-width:760px) {
+  .math-home[data-mx-school="home"] .site-header .mx-menu-toggle[aria-expanded="false"] + .site-nav a[href="/lessons/"] {
+    display:flex;min-height:40px;background:transparent;padding-inline:0
+  }
+}

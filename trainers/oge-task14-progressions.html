@@ -486,6 +486,10 @@ function plur(n, forms){ n=Math.abs(Number(n)); const t=n%100, u=n%10;
 const seatW=(n)=>plur(n,["место","места","мест"]);
 const timesW=(n)=>plur(n,["раз","раза","раз"]);
 T14.words={minWord,minWordN,hourWord,dayWordN,plur,seatW,timesW};
+// Согласуем слово только в готовом ответе. До проверки поле не подсказывает окончание числа.
+T14.answerUnit=task=>task.unit==="открыток"
+  ? plur(task.ans.n,["открытка","открытки","открыток"])
+  : task.unit||"";
 T14.nb=nb; T14.N=N;
 
 /* ---------- Лента шагов (HTML) ---------- */
@@ -881,8 +885,8 @@ GENS["AP-SUM2DAY"] = {
     const facts={sub, a1:F(a1), d:F(d), Nd, k:kk, S:F(S)};
     let text, unit;
     if(sub==="cards"){
-      text="Саше надо подписать "+N(S)+" открыток. Каждый день она подписывает на одно и то же число открыток больше, чем в предыдущий день. За первый день Саша подписала "+
-        N(a1)+" открыток, а вся работа была выполнена за "+N(Nd)+" дней. Сколько открыток было подписано за "+kk+"-й день?";
+      text="Саше надо подписать "+N(S)+" "+W.plur(S,["открытку","открытки","открыток"])+". Каждый день она подписывает на одно и то же число открыток больше, чем в предыдущий день. За первый день Саша подписала "+
+        N(a1)+" "+W.plur(a1,["открытку","открытки","открыток"])+", а вся работа была выполнена за "+N(Nd)+" дней. Сколько открыток было подписано за "+kk+"-й день?";
       unit="открыток";
     } else {
       text="Грузовик перевозит партию щебня массой "+N(S)+" тонн, каждый день увеличивая норму перевозки на одно и то же число тонн. За первый день было перевезено "+
@@ -1620,7 +1624,7 @@ function shortTape(vals, labels, arrow, gp, maxCells){
 function ways(task){
   const f=task.facts, c=task.code;
   let wf="", wt="";
-  const ansS=nb(fmtN(task.ans))+(task.unit? " "+task.unit:"");
+  const ansS=nb(fmtN(task.ans))+(task.unit? " "+T.answerUnit(task):"");
 
   if(c==="AP-VAL"){
     const trans=f.trans;
@@ -2141,7 +2145,7 @@ function drawCompare(){
   if(doneF && doneT){
     if(stepBtn) stepBtn.disabled=true;
     final.innerHTML=`
-      <div class="fb ok" style="display:block;margin-top:12px">Ответ: ${nb(fmtN(task.ans))} ${task.unit||""}. Оба столбца пришли к одному числу.</div>
+      <div class="fb ok" style="display:block;margin-top:12px">Ответ: ${nb(fmtN(task.ans))} ${T.answerUnit(task)}. Оба столбца пришли к одному числу.</div>
       <div class="human">Формула короче, но это ровно та же цепочка действий, что и в таблице: столько же переходов, тот же множитель или та же прибавка. Формула — это просто сжатая запись таблицы шагов.</div>`;
   } else {
     if(stepBtn) stepBtn.disabled=false;
@@ -2426,7 +2430,7 @@ function newStepTask(){
       const div=document.createElement("div");
       div.className="card"; div.style.marginTop="10px";
       div.innerHTML=`<div class="fb ok" style="display:block">${shown?"Разобрали задачу до конца. Часть шагов была показана — эта задача в счёт решённых не идёт; попробуй следующую без показа.":"Отлично, решено полностью самостоятельно!"}</div>
-        <p><b>Ответ:</b> ${nb(fmtN(task.ans))} ${task.unit||""}</p>
+        <p><b>Ответ:</b> ${nb(fmtN(task.ans))} ${T.answerUnit(task)}</p>
         <details class="spoil"><summary>Тот же ответ двумя способами</summary>
           <div class="ways">
             <div class="way wf"><h4>📐 Формула</h4>${w.f}</div>
@@ -2497,6 +2501,7 @@ function renderStats(){
   const strong=Object.keys(s.by).sort((a,b)=>s.by[b]-s.by[a])[0];
   host.innerHTML=`
     <div class="stat">Серия верных: <b>${s.streak}</b></div>
+    <div class="stat">Ошибка обнуляет серию. Исправленный ответ начинает новую серию, если шаги не были показаны. Подсказки разрешены.</div>
     <div class="stat">Сегодня решено: <b>${s.days[localDate()]||0}</b></div>
     <div class="stat">Всего решено: <b>${s.total}</b></div>
     ${s.quiz?`<div class="stat">Зачёт: <b>${s.quiz.best} из ${s.quiz.total}</b>${s.quiz.passed?" — сдан":""}</div>`:""}
@@ -2574,7 +2579,7 @@ function checkMarathon(ans, fb){
   if(Fr.eq(v,task.ans)){
     M.done=true; recDone(M.rec);
     ans.lock();
-    fb.className="fb ok"; fb.innerHTML="Верно! Ответ "+nb(fmtN(task.ans))+" "+(task.unit||"")+".";
+    fb.className="fb ok"; fb.innerHTML="Верно! Ответ "+nb(fmtN(task.ans))+" "+T.answerUnit(task)+".";
     showMarAfter();
     return;
   }
@@ -2614,7 +2619,7 @@ function solveInMarathon(){
       M.done=true; M.ladder=false;
       const ok=recDone(M.rec);
       const div=document.createElement("div"); div.style.marginTop="8px";
-      div.innerHTML=`<div class="fb ${ok?"ok":"info"}" style="display:block">${ok?"Решено по шагам самостоятельно — засчитано! Ответ ":"Разобрали. Были показанные шаги — задача в счёт решённых не идёт (промахом это не считается). Ответ "}${nb(fmtN(task.ans))} ${task.unit||""}.</div>
+      div.innerHTML=`<div class="fb ${ok?"ok":"info"}" style="display:block">${ok?"Решено по шагам самостоятельно — засчитано! Ответ ":"Разобрали. Были показанные шаги — задача в счёт решённых не идёт (промахом это не считается). Ответ "}${nb(fmtN(task.ans))} ${T.answerUnit(task)}.</div>
         <div class="btnrow"><button class="btn" type="button" id="m-next3">Следующая задача →</button></div>`;
       document.getElementById("mstep-list").appendChild(div);
       const nx=div.querySelector("#m-next3"); nx.onclick=()=>{ userActed=true; nextMarathon(); };
@@ -2674,7 +2679,7 @@ function finishQuiz14(el,quiz,res){
       ?"Зачёт сдан: "+score+" из "+QUIZ_TOTAL+" (нужно "+PASS_AT+")."
       :"Для зачёта нужно "+PASS_AT+" из "+QUIZ_TOTAL+". Разбери ошибки ниже — и попробуй ещё раз."}</p></div>
     <div class="card"><h3>Разбор зачёта</h3>${res.map((r,i)=>`<div class="step ${r.ok?"done":"peeked"}"><div class="stq">${i+1}. ${esc(r.t.chip)}</div>
-      <div>${r.ok?"✓ верно: ":"✗ твой ответ "+nb(fmtN(r.v))+"; верный: "}${nb(fmtN(r.t.ans))} ${r.t.unit||""}</div>
+      <div>${r.ok?"✓ верно: ":"✗ твой ответ "+nb(fmtN(r.v))+"; верный: "}${nb(fmtN(r.t.ans))} ${T.answerUnit(r.t)}</div>
       ${r.ok?"":`<div class="small">${r.diag||("Разбери такую задачу во вкладке «Пошагово» — «"+esc(T.GENS[r.t.code].title)+"».")}</div>`}</div>`).join("")}</div>
     <div class="btnrow"><button class="btn" type="button" id="q-again">Пройти ещё раз</button></div>`;
   el.querySelector("#q-again").onclick=()=>{ userActed=true; runQuiz(el); };

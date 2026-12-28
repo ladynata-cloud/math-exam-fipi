@@ -72,9 +72,10 @@ svg.grapher{display:block;width:100%;height:auto;max-height:440px;background:#ff
 .badge-t2{fill:var(--measure);font-size:17px;font-weight:800;text-anchor:middle}
 
 /* slider */
+.levels[hidden],.btn[hidden],.mhelp[hidden]{display:none!important}
 .slider-wrap{display:flex;align-items:center;gap:12px;padding:8px 6px 4px}
 .slider-lab{flex:none;min-width:78px;font-weight:700;color:var(--measure);font-size:14px}
-.mslider{flex:1;accent-color:var(--measure);height:22px}
+.mslider{min-width:0;flex:1;accent-color:var(--measure);height:22px}
 
 /* statement */
 .statement{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:12px;box-shadow:var(--shadow)}
@@ -692,9 +693,9 @@ class Grapher{
     const lx=svgEl('text',{x:this.X(x1)-4,y:this.Y(0)-6,class:'axis-lab'});lx.textContent='x';g.appendChild(lx);
     const ly=svgEl('text',{x:this.X(0)+6,y:this.Y(y1)+12,class:'axis-lab'});ly.textContent='y';g.appendChild(ly);
     // integer ticks labels (sparse)
-    for(let x=Math.ceil(x0);x<=x1;x++){if(x===0)continue;if((x1-x0)>16&&x%2)continue;
+    for(let x=Math.ceil(x0);x<=x1;x++){if(x===0)continue;if(x%Math.ceil(22/this.scale))continue;
       const t=svgEl('text',{x:this.X(x),y:this.Y(0)+14,class:'tick'});t.textContent=x;g.appendChild(t);}
-    for(let y=Math.ceil(y0);y<=y1;y++){if(y===0)continue;if((y1-y0)>16&&y%2)continue;
+    for(let y=Math.ceil(y0);y<=y1;y++){if(y===0)continue;if(y%Math.ceil(17/this.scale))continue;
       const t=svgEl('text',{x:this.X(0)-8,y:this.Y(y)+4,class:'tick tickY'});t.textContent=y;g.appendChild(t);}
   }
   // sample one piece into polyline points (math coords), breaking on out-of-range jumps
@@ -841,6 +842,10 @@ function autoRange(pieces){
   ymin=Math.floor(ymin-1.5);ymax=Math.ceil(ymax+1.5);
   // clamp size
   if(ymax-ymin>22){ymin=Math.max(ymin,-11);ymax=Math.min(ymax,11);}
+  // Большие значения на хвостах графика можно отсечь, особые уровни — нельзя.
+  const levels=criticalMs(pieces).map(m=>m.toNum());
+  ymin=Math.min(ymin,-1,Math.floor(Math.min(...levels)-1));
+  ymax=Math.max(ymax,1,Math.ceil(Math.max(...levels)+1));
   if(xmax-xmin>22){const mid=(xmin+xmax)/2;xmin=Math.floor(mid-10);xmax=Math.ceil(mid+10);}
   return {xmin,xmax,ymin,ymax};
 }
@@ -863,8 +868,16 @@ function makeValueInput(){
       const f=readDec();if(f){num.value=`${f.n<0n?'-':''}${f.n<0n?-f.n:f.n}`;den.value=`${f.d}`;}num.focus();}
     else{mode='dec';frac.classList.add('hidden');dec.classList.remove('hidden');
       try{const f=readFrac();if(f)dec.value=f.d===1n?`${f.n}`:f.toString();}catch(e){}dec.focus();}};
-  function readDec(){const v=dec.value.trim();if(v==='')return null;try{return Frac.fromNum(v.replace(',','.'));}catch(e){return null;}}
-  function readFrac(){const n=num.value.trim(),d=den.value.trim();if(n===''||d==='')return null;try{return new Frac(BigInt(n),BigInt(d));}catch(e){return null;}}
+  function readDec(){
+    const v=dec.value.trim().replace(/−/g,'-').replace(',','.');
+    if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+|\d+\s*\/\s*[+-]?\d+)$/.test(v))return null;
+    try{return Frac.fromNum(v);}catch(e){return null;}
+  }
+  function readFrac(){
+    const n=num.value.trim().replace(/−/g,'-'),d=den.value.trim().replace(/−/g,'-');
+    if(!/^[+-]?\d+$/.test(n)||!/^[+-]?\d+$/.test(d))return null;
+    try{return new Frac(BigInt(n),BigInt(d));}catch(e){return null;}
+  }
   wrap.append(dec,frac,tog);
   return {el:wrap,getFrac:()=>mode==='dec'?readDec():readFrac(),
     setFrac:(f)=>{mode='dec';frac.classList.add('hidden');dec.classList.remove('hidden');dec.value=f?(f.d===1n?`${f.n}`:f.toString()):'';},
@@ -942,14 +955,16 @@ function graphSpec(problem){
 function hyperRange(holeX,fn){
   let xmin=-7,xmax=7,ymin=-7,ymax=7;
   const hx=holeX,hy=fn(holeX);
-  if(hx<xmin+1)xmin=Math.floor(hx-2);if(hx>xmax-1)xmax=Math.ceil(hx+2);
+  const rx=Math.ceil(Math.abs(hx)+1),ry=Math.ceil(Math.abs(hy)+1);
+  xmin=Math.min(xmin,-rx);xmax=Math.max(xmax,rx);
+  ymin=Math.min(ymin,-ry);ymax=Math.max(ymax,ry);
   if(hy<ymin+1)ymin=Math.floor(hy-2);if(hy>ymax-1)ymax=Math.ceil(hy+2);
   return {xmin,xmax,ymin,ymax};
 }
 function parabHoleRange(spec){
   const R=Math.max(Math.abs(spec.holeX),Math.sqrt(spec.pN),3)+1.5;
   const xm=Math.ceil(R);
-  let ymin=Math.min(spec.holeY,-2*spec.pN)-1.5; ymin=Math.max(Math.floor(ymin),-12);
+  const ymin=Math.floor(Math.min(spec.holeY,-2*spec.pN)-1.5);
   return {xmin:-xm,xmax:xm,ymin,ymax:2};
 }
 function specRange(spec){
@@ -978,34 +993,91 @@ function makeGraphView(withSlider,measureKind){
   const svg=svgEl('svg');scroll.appendChild(svg);
   box.appendChild(el('p','minimal-model-note','График можно прокручивать влево и вправо.'));
   const g=new Grapher(svg);
-  let slider,label,problem,curSpec;
+  let slider,label,problem,throughHole,status,nav,lower,higher;
+  let stops=[],current=0;
+  function jump(level){
+    if(!level)return;
+    // Сохраняем дробь для подписи и вычислений, даже если она между двумя делениями.
+    slider.step='any';
+    slider.value=level.toNum();
+    redraw(level);
+  }
+  function levelStops(pieces){
+    const levels=criticalMs(pieces);
+    if(!levels.length)return [];
+    const result=[levels[0].sub(Fr(1))];
+    levels.forEach((v,i)=>{
+      if(i)result.push(v.add(levels[i-1]).div(Fr(2)));
+      result.push(v);
+    });
+    result.push(levels.at(-1).add(Fr(1)));
+    return result;
+  }
   if(withSlider){
     const sc=el('div','slider-wrap');
     label=el('span','slider-lab','');
     slider=el('input','mslider');slider.type='range';slider.setAttribute('aria-label','Положение прямой');
     sc.append(label,slider);box.appendChild(sc);
-    slider.addEventListener('input',()=>redraw());
+    // Особую точку можно исследовать и с телефона, даже если наклон периодический.
+    throughHole=el('button','btn btn-step','Провести прямую через выколотую точку');
+    throughHole.type='button';throughHole.hidden=true;
+    status=el('p','mhelp');status.setAttribute('role','status');status.hidden=true;
+    throughHole.classList.add('through-hole');
+    throughHole.onclick=()=>jump(holeLevel());
+    nav=el('div','btn-row levels');nav.hidden=true;
+    lower=btn('btn-step','Уровень ниже',()=>jump(stops.slice().reverse().find(v=>v.toNum()<current-1e-10)));
+    higher=btn('btn-step','Уровень выше',()=>jump(stops.find(v=>v.toNum()>current+1e-10)));
+    nav.append(lower,higher,el('p','mhelp','Проверяй высоты вершин и границ частей графика. Сравни, сколько точек получается на самой границе и между соседними уровнями.'));
+    box.append(throughHole,nav,status);
+    slider.addEventListener('input',()=>{
+      slider.step=problem.kind==='hyperbola'?0.01:0.25;
+      redraw();
+    });
   }
-  function redraw(){
+  function holeLevel(){
+    if(problem.kind!=='hyperbola')return null;
+    return problem.sub==='shift_m'?Fr(problem.C).sub(Fr(1).div(problem.xh)):problem.yh.div(problem.xh);
+  }
+  function redraw(exact){
     if(!problem)return;
-    const spec=graphSpec(problem);curSpec=spec;
-    if(!withSlider){drawStatic(g,problem);return;}
-    const v=parseFloat(slider.value);
-    if(spec.type==='pieces'){drawStatic(g,problem);g.addMeasureH(v,spec.pieces);label.innerHTML=(spec.measure==='H'?'y = ':'y = ')+fmtNum(v);}
-    else if(spec.measure==='K'){drawStatic(g,problem);g.addLineK(v,spec.intersectK);label.innerHTML='y = '+fmtNum(v)+'·x';}
-    else{drawStatic(g,problem);g.addMeasureH(v,[],spec.intersectHm(v));label.innerHTML='y = '+fmtNum(v);}
+    const spec=drawStatic(g,problem);
+    if(!withSlider)return;
+    const v=exact?exact.toNum():Number(slider.value);
+    current=v;
+    lower.disabled=!stops.some(m=>m.toNum()<v-1e-10);
+    higher.disabled=!stops.some(m=>m.toNum()>v+1e-10);
+    const formatted=exact&&100n%exact.d!==0n?exact.toString():String(Math.round(v*100)/100).replace('.',',');
+    const count=spec.type==='pieces'?g.addMeasureH(v,spec.pieces)
+      :spec.measure==='K'?g.addLineK(v,spec.intersectK):g.addMeasureH(v,[],spec.intersectHm(v));
+    label.textContent='y = '+formatted+(spec.measure==='K'?'·x':'');
+    const lineLabel=svg.querySelector('.measure-lab');
+    if(lineLabel)lineLabel.textContent='y='+formatted;
+    slider.setAttribute('aria-valuetext',label.textContent+'. Общих точек — '+count);
+    const hole=holeLevel();
+    const outside=[...svg.querySelectorAll('.xmark')].filter(point=>{
+      const x=Number(point.getAttribute('cx')),y=Number(point.getAttribute('cy'));
+      return x<0||x>g.W||y<0||y>g.H;
+    }).length;
+    status.hidden=false;
+    status.textContent='Общих точек — '+count+'. '
+      +(outside?'За краем рисунка осталось точек — '+outside+'. ':'')
+      +(hole?(Math.abs(hole.toNum()-v)<1e-10
+        ?'Прямая проходит через пустой кружок. Эту точку не считаем.'
+        :'Проследи за пустым кружком. Когда прямая проходит через него?'):'');
   }
-  function fmtNum(v){return (Math.round(v*100)/100).toString();}
   return {el:box,
     show(prob){problem=prob;const spec=graphSpec(prob);
       if(withSlider){
-        if(spec.type==='pieces'){const r=specRange(spec);slider.min=r.ymin;slider.max=r.ymax;slider.step=0.5;slider.value=((r.ymin+r.ymax)/2).toFixed(1);}
+        throughHole.hidden=spec.type==='pieces';
+        nav.hidden=spec.type!=='pieces';
+        stops=nav.hidden?[]:levelStops(spec.pieces);
+        if(spec.type==='pieces'){const r=specRange(spec);slider.min=r.ymin;slider.max=r.ymax;slider.step=0.25;slider.value=((r.ymin+r.ymax)/2).toFixed(1);}
         else if(spec.measure==='K'){
           let kmax=3;
           if(prob.vals&&prob.vals.length)kmax=Math.max(kmax,...prob.vals.map(v=>Math.abs(v.toNum())));
-          kmax=Math.min(Math.ceil(kmax)+1,12);
-          slider.min=-kmax;slider.max=kmax;slider.step=0.05;slider.value=1;}
-        else{const r=hyperRange(spec.holeX,spec.fn);slider.min=r.ymin;slider.max=r.ymax;slider.step=0.25;slider.value=((r.ymin+r.ymax)/2).toFixed(2);}
+          kmax=Math.ceil(kmax)+1;
+          slider.min=-kmax;slider.max=kmax;slider.step=0.01;slider.value=1;}
+        else{const r=hyperRange(spec.holeX,spec.fn);slider.min=r.ymin;slider.max=r.ymax;slider.step=0.01;slider.value=((r.ymin+r.ymax)/2).toFixed(2);}
       }
       redraw();},
     stage(range,drawFn){g.setRange(range.xmin,range.xmax,range.ymin,range.ymax);g.clear();g.drawAxes();drawFn(g);},
@@ -1231,7 +1303,7 @@ function stepPlan(problem){
        hintHtml:`Это корень сокращённого множителя (нуль исходного знаменателя).`,
        showHtml:`Выколота точка (${P.xh.toString()}; ${P.yh.toString()}).`},
       {title:'Проводим прямую y = kx',kind:'vals',varname:'k',draw:dLine,
-       promptHtml:`Прямая y = kx идёт через начало и обычно пересекает гиперболу в двух точках. Ровно одна получится, если прямая пройдёт через выколотую точку. При каком k?`,answer:P.vals,
+       promptHtml:`При k &gt; 0 прямая y = kx пересекает полную гиперболу в двух точках. Ровно одна получится, если прямая пройдёт через выколотую точку. При каком k?`,answer:P.vals,
        hintHtml:`k = ${fracFromParts('1','x₀²',false)}. Подставьте x₀.`,
        showHtml:`k = ${fracFromParts('1','x₀²',false)} = <b>${P.vals[0].toString()}</b>. Прямая проходит через дырку — остаётся одна точка.`}
     ];
@@ -1439,6 +1511,32 @@ function renderStep(mod,host,preset,onNew,onReveal){
 /* ============================================================
    MARATHON MODE
    ============================================================ */
+// Keep assistance attached to the displayed condition across new rounds and reloads.
+const shownPracticeKey='mathExam.oge22.shownConditions.v1';
+const shownPractice=new Set();
+function readShownPractice(){
+  try{
+    const entries=JSON.parse(localStorage.getItem(shownPracticeKey)||'[]');
+    if(Array.isArray(entries))for(const entry of entries.slice(-200)){
+      if(typeof entry==='string'&&entry.length<=4000)shownPractice.add(entry);
+    }
+    while(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);
+  }catch{}
+}
+function rememberShownPractice(condition){
+  if(window.OgeCourseSharedMode||condition.length>4000)return;
+  readShownPractice();
+  shownPractice.delete(condition);
+  shownPractice.add(condition);
+  if(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);
+  try{localStorage.setItem(shownPracticeKey,JSON.stringify([...shownPractice]));}catch{}
+}
+function wasShownPractice(condition){
+  if(window.OgeCourseSharedMode)return false;
+  readShownPractice();
+  return shownPractice.has(condition);
+}
+
 function renderMarathon(mod,host){
   host.innerHTML='';
   const score={solved:0,tries:0},results=el('details','minimal-results');results.appendChild(el('summary',null,'Мои результаты · подтипы'));
@@ -1456,7 +1554,7 @@ function renderMarathon(mod,host){
   const ansHost=el('div','ans-host');host.appendChild(ansHost);const fb=el('div','fb');fb.setAttribute('role','status');fb.setAttribute('aria-live','polite');host.appendChild(fb);
   const row=el('div','btn-row');host.appendChild(row);const retryRow=el('div','btn-row');host.appendChild(retryRow);
   host.appendChild(el('p','minimal-proof-note','Проверяется ответ. Построение графика и развёрнутое решение выполни в тетради.'));host.appendChild(results);
-  let problem,input,peeked,solvedThis=false,helpBuilt=false,stepsBuilt=false;
+  let problem,input,condition,repeated,peeked,solvedThis=false,helpBuilt=false,stepsBuilt=false;
   function updScore(){
     scoreEl.innerHTML=`Решено: <b>${score.solved}</b> · попыток: ${score.tries}`;
     if(window.OgeCourseSharedMode)return;
@@ -1468,17 +1566,38 @@ function renderMarathon(mod,host){
       localStorage.setItem(progressKey,JSON.stringify(all));
     }catch(e){}
   }
+  let corrected=false;
   function makeInput(){ansHost.innerHTML='';if(mod.answerKind==='atoms'){input=makeAnswerBuilder();ansHost.appendChild(el('div','ans-lab','Ответ:'));ansHost.appendChild(input.el);}else{input=makeValueList(problem.varname);ansHost.appendChild(input.el);}}
   function grade(){if(mod.answerKind==='atoms'){const at=input.getAtoms();if(at===null||at.length===0)return null;return setsEqual(at,problem.atoms);}const vs=input.getVals();if(vs===null||vs.length===0)return null;return valsEqual(vs,problem.vals);}
-  function newProblem(){problem=genProblemFiltered(mod,subFilter);host.__problem=problem;peeked=false;solvedThis=false;checkButton.disabled=false;helpBuilt=false;stepsBuilt=false;stmt.innerHTML=statementHtml(problem);makeInput();fb.className='fb';fb.textContent='';retryRow.innerHTML='';helpPanel.hidden=true;hint.setAttribute('aria-expanded','false');solDetails.open=false;stepsHost.innerHTML='';stepsBtn.hidden=false;}
-  hint.onclick=()=>{const opening=helpPanel.hidden;helpPanel.hidden=!opening;hint.setAttribute('aria-expanded',String(opening));if(opening&&!helpBuilt){gv.show(problem);helpBuilt=true;}};
-  stepsBtn.onclick=()=>{if(!stepsBuilt){renderStep(mod,stepsHost,problem,newProblem,()=>{peeked=true;});stepsBuilt=true;stepsBtn.hidden=true;}};
-  const checkButton=btn('btn-check','Проверить',()=>{if(solvedThis)return;const r=grade();if(r===null){feedback(fb,false,'','Собери ответ выше.');return;}score.tries++;if(r){solvedThis=true;ansHost.querySelectorAll('input,select,button').forEach(b=>b.disabled=true);checkButton.disabled=true;if(!peeked)score.solved++;feedback(fb,true,peeked?'Верно (ответ был показан).':'Верно!','');}else if(problem.kind==='piecewise'){
+  function newProblem(){problem=genProblemFiltered(mod,subFilter);host.__problem=problem;peeked=false;solvedThis=false;corrected=false;checkButton.disabled=false;helpBuilt=false;stepsBuilt=false;stmt.innerHTML=statementHtml(problem);
+    condition=mod.id+':'+stmt.innerHTML;
+    repeated=wasShownPractice(condition);
+    makeInput();fb.className='fb';fb.textContent='';retryRow.innerHTML='';helpPanel.hidden=true;hint.setAttribute('aria-expanded','false');solDetails.open=false;stepsHost.innerHTML='';stepsBtn.hidden=false;}
+  hint.onclick=()=>{const opening=helpPanel.hidden;helpPanel.hidden=!opening;hint.setAttribute('aria-expanded',String(opening));if(opening&&!helpBuilt){gv.show(problem);helpBuilt=true;rememberShownPractice(condition);}};
+  stepsBtn.onclick=()=>{if(!stepsBuilt){renderStep(mod,stepsHost,problem,newProblem,()=>{peeked=true;rememberShownPractice(condition);});stepsBuilt=true;stepsBtn.hidden=true;}};
+  const checkButton=btn('btn-check','Проверить',()=>{
+    if(solvedThis)return;
+    const r=grade();
+    if(r===null){
+      feedback(fb,false,'',mod.answerKind==='atoms'
+        ?'Добавь значение или промежуток. Проверь порядок границ, запись чисел и знаменатели.'
+        :'Запиши каждое значение отдельно. Проверь, что знаменатель не равен нулю.');
+      return;
+    }
+    score.tries++;
+    if(!r)corrected=true;
+    if(r){solvedThis=true;ansHost.querySelectorAll('input,select,button').forEach(b=>b.disabled=true);checkButton.disabled=true;if(!repeated&&!peeked&&!helpBuilt)score.solved++;feedback(fb,true,peeked?'Верно (ответ был показан).':helpBuilt?'Верно с помощью графика. Реши следующую задачу без подсказки.':repeated?'Верно. Это условие уже разобрано. Попробуй новую задачу самостоятельно.':corrected?'Верно после исправления.':'Верно!','');}else if(problem.kind==='piecewise'||problem.kind==='modulus'){
       const given=input.getAtoms();
       const m=criticalMs(problem.pieces).find(v=>memberPoint(given,v)!==memberPoint(problem.atoms,v));
       feedback(fb,false,'',m?`Пока не совпадает. Проверь m = ${m}. Сколько точек даёт каждая часть графика? Сравни сумму с условием.`:'Пока не совпадает. Проверь по одной высоте между соседними особыми значениями и по обе стороны от крайних.');
-    }else feedback(fb,false,'','Пока не совпадает — проверь значения.');updScore();});row.appendChild(checkButton);
-  solDetails.appendChild(btn('btn-show','Показать ответ',()=>{peeked=true;feedbackPeek(fb,'');fb.innerHTML='Ответ: <b>'+mathDisplay(problem.answer)+'</b>';if(!retryRow.querySelector('.btn-retry'))retryRow.appendChild(retryBtn(newProblem));}));
+    }else{
+      const x=problem.xh.toString();
+      const clue=problem.sub==='inv_kx'?'Подставь x = '+x+' в 1/x. С каким наклоном прямая из начала координат проходит через полученную точку?'
+        :problem.sub==='parab_kx'?'Проверь оба касания. Затем проведи прямую через пустой кружок при x = '+x+'.'
+        :'Сравни два уровня. К какому значению приближается график вдали от оси Oy? Какое значение исключили при x = '+x+'?';
+      feedback(fb,false,'',clue);
+    }updScore();});row.appendChild(checkButton);
+  solDetails.appendChild(btn('btn-show','Показать ответ',()=>{peeked=true;rememberShownPractice(condition);feedbackPeek(fb,'');fb.innerHTML='Ответ: <b>'+mathDisplay(problem.answer)+'</b>';if(!retryRow.querySelector('.btn-retry'))retryRow.appendChild(retryBtn(newProblem));}));
   row.appendChild(btn('btn-new','Другая задача →',newProblem));updScore();newProblem();
 }
 

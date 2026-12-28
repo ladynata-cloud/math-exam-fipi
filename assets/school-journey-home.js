@@ -1,6 +1,19 @@
 /* Public home route; no API, no mastery writes and no personal data. */
 (function ui(){
   'use strict';
+  // Reuse the course links when the exam topic is open. The ordinary anchor
+  // reaches the same courses without JS and in a cached copy of the page.
+  const examLinks=document.querySelector('.exam-pick');
+  if(examLinks){
+    const fallback=examLinks.firstElementChild;
+    const links=['/vpr/','/oge/','/ege-baza/','/ege-profil/'].map(href=>
+      document.querySelector('.fast-courses a[href="'+href+'"]')?.cloneNode(true));
+    if(links.every(Boolean)){
+      const showExams=()=>examLinks.replaceChildren(...(location.hash==='#ekzameny'?links:[fallback]));
+      window.addEventListener('hashchange',showExams);
+      showExams();
+    }
+  }
   const root=document.getElementById('learning-journey'),m=window.MathExamSchoolJourney,registry=window.LearningPreparation;
   if(!root||!m||!registry)return; // the original static choices remain visible
   const by=id=>document.getElementById(id);
@@ -24,7 +37,7 @@
     a.style.cssText='display:flex;align-items:center;min-height:48px;padding:.65rem 1rem;color:#085949;background:#e6f4ee;border-radius:12px';
     li.append(a);list.append(li);
   }
-  function showStorageNote(){note.textContent=saved?'Запоминается только выбранная тема в этом браузере, не уровень знаний.':'Браузер не разрешил прочитать или сохранить выбор. Можно продолжать заниматься.';}
+  function showStorageNote(){note.textContent=saved?'Запоминается только твой выбор. К теме можно вернуться с этого устройства.':'Браузер не разрешил прочитать или сохранить выбор. Можно продолжать заниматься.';}
   function persist(){try{localStorage.setItem(key,JSON.stringify(choice));saved=true;}catch(_){saved=false;}showStorageNote();}
   function setNode(id){if(!m.find(id))return;choice={goal:choice.goal,node:id};topic.value=id;persist();render();topic.focus();}
   for(const g of m.goals){const o=element('option',g.title);o.value=g.id;goal.append(o);}
@@ -34,28 +47,53 @@
     topic.append(opt);
   }
   goal.value=choice.goal;topic.value=choice.node;
-  function render(){
+  const check=by('sj-check');
+  const toggle=button('Решить две задачи',()=>{
+    const opening=check.hidden;
+    check.hidden=!opening;
+    toggle.setAttribute('aria-expanded',String(opening));
+    toggle.textContent=opening?'Свернуть задачи':'Решить две задачи';
+    if(opening)form.querySelector('input')?.focus();
+  });
+  // The existing journey remains available when opened with a cached HTML file.
+  if(check){
+    toggle.className='check-choice';
+    toggle.setAttribute('aria-controls',check.id);
+    check.before(toggle);
+  }
+  function render(expand=true){
     const g=m.goal(choice.goal),n=m.find(choice.node);
     map.replaceChildren();
     for(const id of g.path){const li=element('li'),b=button(m.find(id).title,()=>setNode(id));if(id===n.id)b.setAttribute('aria-current','step');li.append(b);map.append(li);}
-    by('sj-target').replaceChildren(link('Открыть выбранный курс →',g.href));
+    by('sj-target').replaceChildren(link('Перейти к курсу →',g.href));
     by('sj-title').textContent=n.title;
     const main=m.resource(n.id,registry),hrefs=[...new Set([main,...n.extra].map(m.publicHref).filter(Boolean))];
     by('sj-resources').replaceChildren();
     hrefs.forEach((href,i)=>{
-      const label=href.includes('arzhenikov-map')?'Предметные модели и уроки по мотивам Арженикова':i===0?'Начать занятие →':i===1?'Другой способ изучения →':'Дополнительная практика →';
+      const label=href.includes('arzhenikov-map')?'Модели Арженикова':i===0?'Начать занятие →':i===1?'Другой способ изучения →':'Дополнительная практика →';
       const li=element('li');li.append(link(label,href));by('sj-resources').append(li);
     });
     if(!hrefs.length)by('sj-resources').append(element('li','Вход пока недоступен. Выберите соседнюю тему.'));
     if(['fraction-meaning','fractions','linear'].includes(n.id)){
       const li=element('li');li.append(link(routeLabel,fractionsPath));by('sj-resources').append(li);
     }
+    if(n.id==='fractions'){
+      const li=element('li');
+      li.append(link('Проверить сложение дробей','/route/fractions/'));
+      by('sj-resources').prepend(li);
+    }
     by('sj-before').replaceChildren();
     n.before.forEach(id=>{const li=element('li');li.append(button(m.find(id).title,()=>setNode(id)));by('sj-before').append(li);});
     by('sj-before-wrap').hidden=!n.before.length;
     probeChecked=false;form.replaceChildren();result.replaceChildren();result.hidden=true;
     const repeated=exposed.has(n.id);
-    by('sj-probe-note').textContent=n.questions.length?(repeated?'Вы уже видели разбор этих задач в текущей вкладке. Сейчас это повторение, а не новая самостоятельная проверка.':'Две короткие пробы для выбора занятия, а не оценка освоения. Если вы уже видели разбор, считайте эти задачи повторением.'):'Для этой темы общая входная проверка ещё не разработана. Можно сразу открыть курс; уровень знаний не определён.';
+    if(check){
+      toggle.hidden=!n.questions.length;
+      check.hidden=!expand||!n.questions.length;
+      toggle.setAttribute('aria-expanded',String(!check.hidden));
+      toggle.textContent=check.hidden?'Решить две задачи':'Свернуть задачи';
+    }
+    by('sj-probe-note').textContent=n.questions.length?(repeated?'Вы уже видели разбор этих задач. Можно повторить решение.':'Реши два примера. По ответам подберём следующий шаг.'):'Начни с занятия по выбранной теме.';
     form.hidden=!n.questions.length;
     n.questions.forEach((q,i)=>{
       const field=element('fieldset'),legend=element('legend',(i+1)+'. '+q.prompt);
@@ -85,6 +123,9 @@
     result.append(element('p',repeated?'Вы уже видели разбор этой пары в текущей вкладке. Это упражнение для повторения, а не новая самостоятельная проверка.':r.kind==='two-correct'?'Это ещё не подтверждение освоения. Решите новые задачи самостоятельно.':unanswered===2?'Без ответов нельзя определить, что именно вызывает затруднение. Можно начать с объяснения текущей темы.':unanswered===1?'Одна проба осталась без ответа. Этого недостаточно, чтобы определить уровень знаний или причину затруднения. Можно разобрать текущую тему.':'По двум задачам нельзя определить точную причину ошибки. Начните с разбора текущей темы; при необходимости проверьте её основы.'));
     const ul=element('ul');n.questions.forEach((q,i)=>ul.append(element('li',(answers[i]==='?'?'Ответ не дан. Разбор: ':answers[i]===q.answer?'Верно. ':'Ответ не совпал. Разбор: ')+q.explain)));result.append(ul);
     result.append(element('p','Разбор уже показан. Повтор этих же задач не является новой самостоятельной проверкой.'));
+    if(n.id==='fractions'){
+      result.append(link('Сложить новые дроби самостоятельно','/route/fractions/'));
+    }
     if(r.kind==='two-correct'){const next=m.next(choice.goal,n.id);if(next)result.append(button('Посмотреть следующий шаг: '+next.title,()=>setNode(next.id)));}
     else for(const id of n.before)result.append(button('Проверить основу: '+m.find(id).title,()=>setNode(id)));
   });
@@ -92,5 +133,5 @@
   topic.addEventListener('change',()=>{if(!m.find(topic.value))return;choice={goal:choice.goal,node:topic.value};persist();render();});
   // The same static shortcuts must stay visible with and without JavaScript.
   // They are real public entrances, not a hidden duplicate ahead of the old cards.
-  render();showStorageNote();details.hidden=false;
+  render(false);showStorageNote();details.hidden=false;
 })();

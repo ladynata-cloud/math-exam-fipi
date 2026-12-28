@@ -172,6 +172,29 @@ function restoreAppendZeroParser(source) {
   return source.slice(0, start) + before + source.slice(end);
 }
 
+// Inverse only inside the common-denominator generator. Reject repeated or
+// modified fragments. All other code still has to match the historical hash.
+function restoreDenominatorParser(source) {
+  const marker = 'definitions["fraction-common-denominator"]=function(seed){';
+  assert.equal(source.split(marker).length, 2, 'one denominator definition');
+  const start = source.indexOf(marker);
+  const end = source.indexOf('\ndefinitions[', start);
+  assert(end > start);
+  let definition = source.slice(start, end);
+  for (const {before, after} of [
+    {before: "    const s=normalize(raw);\n    if(!s) return null;\n",
+     after: "    const s=String(raw??'').trim().replace(/\\s*\\/\\s*/g,'/').replace(',','.').replace('\u2212','-');\n    if(!s||s.length>32) return null;\n"},
+    {before: "      let [n,d]=s.split('/').map(Number);if(!d)return null;return {type:'rat',raw:(d<0?{n:-n,d:-d}:{n,d}),...simplify(n,d)};\n",
+     after: "      let [n,d]=s.split('/').map(Number);if(!d||!Number.isSafeInteger(n)||!Number.isSafeInteger(d))return null;return {type:'rat',raw:(d<0?{n:-n,d:-d}:{n,d}),...simplify(n,d)};\n"},
+    {before: "      const v=p.type==='rat'?p.n/p.d:p.v;return Math.abs(v-answer)<1e-8;\n",
+     after: "      return p.type==='rat'?p.d===1&&p.n===answer:p.v===answer;\n"},
+  ]) {
+    assert.equal(definition.split(after).length, 2, 'one exact denominator parser correction');
+    definition = definition.replace(after, () => before);
+  }
+  return source.slice(0, start) + definition + source.slice(end);
+}
+
 function restoreDiagnosticBank(source) {
   const marker = 'definitions["percentages/percent-of-number-and-whole"]';
   const current = marker + '=function(seed){';
@@ -186,6 +209,59 @@ function restoreDiagnosticBank(source) {
   assert.equal(hash(source.slice(start,next)), 'b5d302b324271084d8ab22795dc79ecd3b8984e3f55aa70a159e7fcb37c33a4f');
   assert.equal(hash(original), '3a9a49180b6d192aae31f75c2d98df16484e54a73ed04a0166ad2a4468b945b0');
   return source.slice(0,start) + original + source.slice(end);
+}
+
+// learning-remediation-bank.cjs copies the generator portion of each page.
+// Only the first change to each division or multiplication generator and
+// the first 13 proportion changes fall inside those extraction boundaries.
+// Never substitute globally: the same parser occurs in the older route 24.
+function litresBankEdits() {
+  const receipts = require('./fixtures/oge-litres-native-edits.json');
+  const ids = [
+    'decimal-division-natural', 'decimal-divisor-shift', 'long-division-from-simple-to-decimals',
+    'long-division-mixed-checkpoint', 'long-division-one-digit', 'long-division-quotient-digit',
+    'long-division-two-digit', 'long-division-with-remainder', 'long-division-zero-in-quotient',
+    'multiplication-meaning'
+  ].map(name => 'multiplication-division/' + name).concat('percentages/proportion');
+  return ids.map(id => {
+    const count = id === 'percentages/proportion' ? 13 : 1;
+    const changes = receipts['trainers/oge-basics/' + id + '.html'].changes.slice(0, count);
+    assert.equal(changes.length, count, id);
+    return {marker: 'definitions["' + id + '"]=function(seed){', changes};
+  });
+}
+
+function restoreSchoolBank(live) {
+  const hash = text => createHash('sha256').update(text).digest('hex');
+  const priorHash = 'd93f751bcaa2fd1c21bcb240c2301b4f1a75f1f60327b533fb37c57f174b1846';
+  if (hash(live) === priorHash) return live;
+  assert.equal(hash(live), '8f259d7385c4a147236e3b591c03146bf1fc114db21fc6d27b08536724559f4d',
+    'reviewed live bank: exact live bank of the unified course');
+  const prior = restoreDenominatorParser(live);
+  assert.equal(hash(prior), priorHash, 'recover the bank on main');
+  return prior;
+}
+
+function restoreLitresBank(live) {
+  live = restoreSchoolBank(live);
+  let source = live;
+  for (const {marker, changes} of litresBankEdits()) {
+    assert.equal(source.split(marker).length, 2, 'one ' + marker);
+    const start = source.indexOf(marker);
+    const end = source.indexOf('\ndefinitions[', start + marker.length);
+    assert(end > start, 'missing next definition after ' + marker);
+    let definition = source.slice(start, end);
+    for (const {before, after} of changes) {
+      assert(after && after !== before);
+      assert.equal(definition.split(after).length, 2, 'one reviewed fragment in ' + marker);
+      definition = definition.replace(after, () => before);
+    }
+    source = source.slice(0,start) + definition + source.slice(end);
+  }
+  const hash = text => createHash('sha256').update(text).digest('hex');
+  assert.equal(hash(live), 'd93f751bcaa2fd1c21bcb240c2301b4f1a75f1f60327b533fb37c57f174b1846', 'reviewed live bank');
+  assert.equal(hash(source), 'd618ee66c4d2fdfc83e13abb81a653177bae3940a4c6cde697c8278691440f49', 'pre-Litres bank');
+  return source;
 }
 
 function restoreHistoricalBytes(file, source) {
@@ -216,4 +292,4 @@ function restoreHistoricalBytes(file, source) {
   return restored;
 }
 
-module.exports = {corrections, fractionMeaningCorrections, restoreFractionMeaningBytes, restoreHistoricalBytes, restorePercentPartScript};
+module.exports = {restoreSchoolBank, litresBankEdits, restoreLitresBank, corrections, fractionMeaningCorrections, restoreFractionMeaningBytes, restoreHistoricalBytes, restorePercentPartScript};

@@ -142,7 +142,14 @@ default:throw new Error('Unknown '+id);
 }return t;}
 function parse(s){s=String(s??'').trim().replaceAll('−','-').replace(',','.');if(!s||s.length>80)return null;let m=s.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:\s*\/\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)))?$/);if(!m||m[2]!==undefined&&+m[2]===0)return null;const n=+m[1]/(m[2]===undefined?1:+m[2]);return Number.isFinite(n)?n:null;}
 function digits22(s,d){if(!/^[1-9]\d{4}$/.test(s)||+s%22!==0)return false;let p=0;for(let c of d)if(c===s[p])p++;return p===s.length;}
-function correct(t,s){if(t.rule)return digits22(String(s).trim(),t.digits);const x=parse(s);return x!==null&&Math.abs(x-(t.a??t.answer))<1e-6*Math.max(1,Math.abs(t.a??t.answer));}
+function correct(t,s){
+ if(t.rule)return digits22(String(s).trim(),t.digits);
+ const x=parse(s),expected=t.a??t.answer;
+ // An integer area of 1800 must not also accept 1800.001. A larger price or
+ // distance does not buy extra tolerance. Keep room for round-off in fractions.
+ const tolerance=Number.isInteger(expected)?1e-9:1e-6;
+ return x!==null&&Math.abs(x-expected)<tolerance;
+}
 // Display a value pupils can enter again without rounding away a valid answer.
 function answerText(item){
  const value=item&&typeof item==='object'?(item.a??item.answer):item;

@@ -1907,8 +1907,9 @@ function renderTask5(s,vr,a){
 function bindNumeric(answer, unit){
   const check=()=>{
     const input=document.getElementById('answer-input');
-    const raw=input.value.trim().replace(',', '.').replace(/\s/g,'');
-    const val=raw===''?NaN:Number(raw);
+    const raw=input.value.trim().replace(',', '.');
+    const decimal=/^[+-]?(?:(?:\d+|\d{1,3}(?: \d{3})+)(?:\.\d+)?|\.\d+)$/.test(raw);
+    const val=decimal?Number(raw.replace(/ /g,'')):NaN;
     const candidate=getState(), record=candidate.tasks[candidate.view.taskIndex], wasCompleted=record.completed;
     record.answer=input.value; record.checked=true;
     if(!Number.isFinite(val)){
@@ -1916,8 +1917,9 @@ function bindNumeric(answer, unit){
       commitLocalState(candidate);
       return;
     }
-    const tol=Math.max(Math.abs(answer)*0.005, 0.05);
-    const correct=Math.abs(val-answer)<tol;
+    // All generated routes have exact distances and terminating travel times.
+    // Never accept the cost of a different basket by relative tolerance.
+    const correct=unit==='руб'?val===answer:Math.abs(val-answer)<1e-9;
     record.feedback=correct?'correct':'incorrect';
     if(correct) record.completed=true;
     commitLocalState(candidate);

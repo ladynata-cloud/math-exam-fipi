@@ -4,6 +4,8 @@ import json
 import pathlib
 import re
 
+from oge_litres_edits import LITRES, restore_litres_edits
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PINS = json.loads((ROOT / 'tools/fixtures/oge-video-models-native-bytes.json').read_text())
 UPDATES = json.loads((ROOT / 'tools/fixtures/oge-worked-steps-native-bytes.json').read_text())
@@ -13,6 +15,7 @@ QUADRILATERAL_ANGLES = json.loads((ROOT / 'tools/fixtures/oge17-right-angles-dis
 PROOF_ANGLES = json.loads((ROOT / 'tools/fixtures/oge24-proof-angles-display.json').read_text())
 INDEPENDENT = json.loads((ROOT / 'tools/fixtures/oge-independent-lessons.json').read_text())
 EXAM_RECOVERY = json.loads((ROOT / 'tools/fixtures/oge25-exam-recovery.json').read_text())
+SCHOOL_PAGES = json.loads((ROOT / 'scripts/oge-book-edition/online-school.json').read_bytes())['pages']
 LABEL = 'Разобраться на модели'
 SUMMARY_HTML = '<summary data-ovm-open="">' + LABEL + '</summary>'
 ASSETS = ['/trainers/oge-video-models.css', '/trainers/oge-video-graphs.js',
@@ -27,6 +30,24 @@ DOWNLOAD_PAGES = {row['sourceHtml'][1:]: row['slug'] for row in
 
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
+
+
+def restore_book_school(file, raw):
+    """Check the complete live page, each byte range and the preceding page."""
+    page = SCHOOL_PAGES.get(file)
+    if not page or sha(raw) != page['after'] or not page['changes']:
+        return raw
+    result, limit = raw, len(raw)
+    for change in page['changes']:
+        start, length = change['offset'], change['length']
+        if type(start) is not int or type(length) is not int:
+            return raw
+        end = start + length
+        if not 0 <= start <= end <= limit or sha(result[start:end]) != change['sha256']:
+            return raw
+        result = result[:start] + change['original'].encode() + result[end:]
+        limit = start
+    return result if sha(result) == page['before'] else raw
 
 
 def restore_independent_lesson(file, raw):
@@ -80,6 +101,9 @@ def restore_display_fragments(file, raw, rule):
 
 
 def without_download_controls(file, raw):
+    # Only the historical comparison uses the inverse. The receipt and
+    # resource checks in both callers keep the actual bytes that were served.
+    raw = restore_independent_lesson(file, restore_litres_edits(file, raw))
     slug = DOWNLOAD_PAGES.get(file)
     if not slug or b'data-trainer-download' not in raw:
         return raw
@@ -119,7 +143,7 @@ def verified_context(record):
         if context['kind'] != 'oge-video-models-closed-v1' or context['closed'] is not True: return None
         if context['label'] != LABEL or context['summaryHtml'] != SUMMARY_HTML: return None
         raw = (ROOT / file).read_bytes()
-        teaching = without_download_controls(file, restore_independent_lesson(file, raw))
+        teaching = without_download_controls(file, restore_book_school(file, raw))
         block = ('<!-- OGE video-model investigations: standalone practice -->\n'
                  '<link rel="stylesheet" href="oge-video-models.css">\n'
                  '<script defer src="oge-video-graphs.js"></script>\n'

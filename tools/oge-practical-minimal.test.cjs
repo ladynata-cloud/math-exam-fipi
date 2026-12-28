@@ -1,4 +1,5 @@
 'use strict';
+const {restoreLitresEdits}=require('./oge-litres-preservation.cjs');
 const {restoreTyreHints}=require('./oge-tyre-hints-preservation.cjs');
 const retainedEngine=require('./oge-practical-retained-engine.cjs');
 const {restoreHistoricalBytes}=require('./oge-book-exam-corrections.cjs');
@@ -34,17 +35,19 @@ function normalize(name,text){
 // math gates are retained. Evidence: practical-variant-board, diagnostic-board,
 // percent-table-board, tire-exact-grading and the existing native/discovery suites.
 // roads-grid and the map remain pinned to their previously reviewed engines.
+// Litres: corrections without score inflation, zero last result and decimal/fraction input.
+// The same normalization and full hashes apply. Browser coverage: tools/oge-plots-litres.py.
 const ENGINE_HASHES={
   // Foundation practice audit, f55bfea: a link after a wrong packing answer.
   // The fingerprint still covers the entire normalized engine, including grading.
-  "practice-1-5-entry-diagnostic-2026.html": "ff4aeba28730b257b567323de36255c48338092fbc0b66baddc6f910cd1f7b47",
+  "practice-1-5-entry-diagnostic-2026.html": "bab6ecd8fdda986c22f5efc4db7f52f02ee2661d79dd3a6e7c92c6490b16fe21",
   "practice-1-5-tariffs.html": "deed6a7414def62124615ee2e219b2919bb785de88bcb1bea2b5139752595c83",
   "practice-1-5-plan-reading.html": "afc72aa727686ec192a33aa1da16795a2056296e8e7549dac89920f9b490c5f5",
   "practice-1-5-roads-grid.html": "0a8b72fc4c1a3554291e7d31569fc941982a558d9d5441d11b325774b4f17256",
-  "practice-1-5-paper-sheets.html": "fc1a87030ef315a618bfe110f65b3710cebed3b5579ddd0a8711853e413bceaa",
+  "practice-1-5-paper-sheets.html": "05c5cc4d1b643cca59d030d61768f261b34be33e1ec42da731b22d4012300638",
   "practice-1-5-land-plots.html": "9a3bd36188abccdeed4f1b23098642c90b0b88c9c923d2ffa65226739b4b655c",
   "practice-1-5-roads-schema.html": "79e22555fac90ec073c59e08c111cb60efb1988f331a900b964f012f7046411d",
-  "practice-1-5-map.html": "92a021c3a3a7c177f7efd9a6b439bd5e09139171758635b3bcb40b639bb2d903",
+  "practice-1-5-map.html": "64e352f4a8c5739d26adf1876026b27f7affb2bb026097eda88e6767543f9462",
   "practice-1-5-tires.html": "7c9d25a566219e37698076db1e2e55083ea251f93aab2f948643b4d24c5c5501",
   // PERCENT_CHECK_RESUME_20261109: independently reviewed exact source
   // e258e438cd30e396c7741741384911f0a424581d; same normalization, new
@@ -61,7 +64,34 @@ test('all inline engines match their reviewed snapshots outside explicit UI norm
   inline(html).forEach((s,i)=>new vm.Script(s,{filename:name+':'+i}));
   // Reverse only exact reviewed book corrections; historical hashes stay pinned.
   const file='trainers/oge-1-5-trainers/'+name;
-  const historical=restoreHistoricalBytes(file,restoreTyreHints(file,html));
+  let original=/^(?:percent-table-trainer|practice-1-5-(?:roads-grid|land-plots|stoves|tariffs|tires))\.html$/.test(name)?restoreLitresEdits(file,html):html;
+  // The reviewed paper engine already includes the stricter Litres parser.
+  // Recover that exact revision for this gate, including the parser.
+  if(name==='practice-1-5-paper-sheets.html'){
+    const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
+    assert.equal(hash(html),'b8eba50aca39768310eb2043d13acb0971d62f760490a66c5b3abd3fe3ecd54e');
+    const edits=[
+      {
+        "offset": 36722,
+        "before": "листов",
+        "after": "'+plural(ans,'лист','листа','листов')+'"
+      },
+      {
+        "offset": 47215,
+        "before": "Пачка '+pack+' лист. — '+ru(totalG)+' г'+(unit==='кг'?' = <b>'+ru(value)+' кг</b>':' = ",
+        "after": "Масса пачки из '+pack+' листов равна '+ru(perG)+' · '+pack+' = '+(unit==='кг'?ru(totalG)+' г = <b>'+ru(value)+' кг</b>':'"
+      }
+    ];
+    let raw=Buffer.from(html);
+    for(const {offset,before,after} of edits.reverse()){
+      const end=offset+Buffer.byteLength(after);
+      assert.equal(raw.subarray(offset,end).toString(),after);
+      raw=Buffer.concat([raw.subarray(0,offset),Buffer.from(before),raw.subarray(end)]);
+    }
+    assert.equal(hash(raw),'87cb11c2ce535143dcb29dc4051824b50c769f85e2051241de0e840b49146530');
+    original=raw.toString();
+  }
+  const historical=restoreHistoricalBytes(file,restoreTyreHints(file,original));
   const normalized=normalize(name,inline(historical).join('\n'));
   assert.equal(crypto.createHash('sha256').update(normalized).digest('hex'),ENGINE_HASHES[name],name);
  }
