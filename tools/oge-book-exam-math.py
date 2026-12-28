@@ -8,7 +8,7 @@ import argparse, datetime, hashlib, json, math, pathlib, re, sys
 import xml.etree.ElementTree as ET
 from fractions import Fraction
 from oge_litres_edits import LITRES, restore_litres_edits
-from oge_video_models_book_context import verified_context
+from oge_video_models_book_context import restore_book_school, verified_context
 from oge_worked_steps_book_context import matches_worked_steps_ui
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -99,11 +99,16 @@ def without_trainer_entry(record, text):
     collection = COLLECTION_ENTRIES.get((record['id'], route))
     if collection and source['sha256'] == COLLECTION_WIDGET_SHA:
         label, reviewed_sha = collection
-        # The receipt names the actual served HTML. Only the full, reviewed
-        # Litres delta on task 17 may precede the original collection pin.
+        # Bind to the served HTML and independently recover the exact
+        # collection page that was reviewed before the public teaching edits.
         file = route[1:]
         raw = (ROOT / file).read_bytes()
-        html_sha = LITRES[file]['afterSha256'] if record['id'] == '59' else reviewed_sha
+        if record['id'] == '58':
+            html_sha = digest(raw)
+            historical = restore_book_school(file, raw)
+        else:
+            html_sha = LITRES[file]['afterSha256'] if record['id'] == '59' else reviewed_sha
+            historical = restore_litres_edits(file, raw)
         page = record['resources'].get(route, {})
         prefix = label + ' ' + labels + ' '
         if (record.get('width') not in (320, 390, 1280) or
@@ -111,7 +116,7 @@ def without_trainer_entry(record, text):
                 page.get('sha256') != html_sha or source.get('status') != 200 or
                 (record.get('publicWayfinding') or {}).get('servedHtmlSha256') != html_sha or
                 digest(raw) != html_sha or
-                digest(restore_litres_edits(file, raw)) != reviewed_sha or
+                digest(historical) != reviewed_sha or
                 digest((ROOT / 'assets/assistant/navigator-widget.js').read_bytes()) != COLLECTION_WIDGET_SHA or
                 not text.startswith(prefix) or text.count(label) != 1):
             raise ValueError('Unexpected standalone OGE collection entry')
@@ -360,7 +365,7 @@ def collection_context_selftest():
     widget = '/assets/assistant/navigator-widget.js'
     for (ident, route), (caption, reviewed_sha) in COLLECTION_ENTRIES.items():
         page_sha = digest((ROOT / route[1:]).read_bytes())
-        if ident == '59':
+        if ident in ('58', '59'):
             assert page_sha != reviewed_sha
         else:
             assert page_sha == reviewed_sha
@@ -372,7 +377,7 @@ def collection_context_selftest():
         prompt = 'Вычислите 1 + 2.'
         visible = caption + ' ' + labels + ' ' + prompt
         assert accepted(record, visible)
-        if ident == '59':
+        if ident in ('58', '59'):
             # A valid old hash is not a receipt for today's served page.
             stale = copy.deepcopy(record)
             stale['publicWayfinding']['servedHtmlSha256'] = reviewed_sha
