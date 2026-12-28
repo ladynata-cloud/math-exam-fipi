@@ -11,6 +11,7 @@ on:
       - 'trainers/oge-basics/arithmetic-route.js'
       - 'assets/oge-wayfinding.css'
       - 'assets/oge-wayfinding.js'
+      - 'assets/oge-division-support.js'
       - 'downloads/trainers/long-division-stepwise/**'
       - 'downloads/trainers-manifest.json'
       - 'scripts/build-trainer-downloads.mjs'
