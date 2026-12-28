@@ -1727,7 +1727,7 @@ function trCheck(){
     logEvent({e:'solved', task:trS.id, via, mistakes:trS.wrong, hints:trS.hints});
   } else {
     trS.wrong++; bumpErr(trS.id); trMiss();
-    trS.fb={k:'err',msg:wrongMsg(b, trS.traps, r.vals) || 'Не сходится. Проверьте вычисления или откройте «🪜 Шаг за шагом».'};
+    trS.fb={k:'err',msg:wrongMsg(b, trS.traps, r.vals) || 'Не сходится. Проверьте вычисления или откройте '+TRAIN_HELP_PATH+'.'};
     logEvent({e:'quiz_wrong', task:trS.id, mode:'train'});
   }
   renderTrain();
@@ -1821,7 +1821,8 @@ function trapFar(t,a){
   return true;
 }
 function trapPair(m1,m2){return 'Такой ответ получается при одной из двух ошибок — найдите свою:<br>• '+m1+'<br>• '+m2;}
-const TRAP_MANY='Не сходится. Это число получается при нескольких разных ошибках — сверьте решение по шагам в «🪜 Шаг за шагом».';
+const TRAIN_HELP_PATH='«Хочешь подсказку?» → «Решать по шагам»';
+const TRAP_MANY='Не сходится. Это число получается при нескольких разных ошибках. Сверьте решение по шагам через '+TRAIN_HELP_PATH+'.';
 /* ловушки собранной задачи: только различимые с ответом, совпавшие между собой — одним сообщением */
 function trapsFor(T,p,b){
   const f=TRAPS[T.id];if(!f)return [];
