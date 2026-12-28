@@ -23,7 +23,7 @@
   <meta name="twitter:description" content="Попробуйте деление по разрядам, графики ОГЭ или отбор корней в ЕГЭ. Посмотрите, как проходит занятие на общей доске и сколько оно стоит.">
   <meta name="twitter:image" content="https://mathexam.space/lessons/lessons-social.jpg">
   <meta name="twitter:image:alt" content="Математика онлайн для 5–11 классов. Справа — преподаватель Наталья Алябьева.">
-  <link rel="stylesheet" href="/assets/lesson-showcase.css?v=20261204-audience">
+  <link rel="stylesheet" href="/assets/lesson-showcase.css?v=20261227-grades">
   <script defer src="/assets/lesson-funnel.js?v=20261026"></script>
 <link rel="stylesheet" href="/assets/trainer-previews.css?v=20261105">
 <script defer src="/assets/trainer-previews.js?v=20261105"></script>
@@ -48,7 +48,7 @@
       <nav class="showcase-nav" aria-label="Навигация">
         <a href="/" target="_self">На главную</a>
         <a href="#directions">Для кого</a>
-        <a href="#examples">Попробовать</a>
+        <a href="#exam-samples">Примеры</a>
         <a href="#formats">Цены</a>
         <a class="nav-contact" href="#contact">Записаться <span aria-hidden="true">↗</span></a>
       </nav>
@@ -148,19 +148,33 @@
         <p class="hero-author"><img src="/lessons/natalya-alyabeva.webp" width="64" height="64" alt="Наталья Михайловна Алябьева" decoding="async"><span>Наталья Михайловна Алябьева<br><small>25 лет преподавания</small></span></p>
         <h1 id="hero-title">Математика онлайн<br> для <em>5–11 классов</em></h1>
         <p class="hero-subjects">Школьная программа, ОГЭ и ЕГЭ</p>
-        <p class="hero-lead">На общей доске находим трудный шаг. Разбираем его вместе, затем ученик сам решает похожую задачу.</p>
+        <p class="hero-lead">Вместе находим трудный шаг и разбираем его на общей доске. Затем ребёнок сам решает похожую задачу.</p>
         <p class="hero-prices">Индивидуально — <strong>1 600 ₽</strong> за 55 минут.<br>Мини-группа до 4 человек — <strong>800 ₽</strong> с ученика за занятие.</p>
         <div class="actions">
           <a class="button" href="#contact">Обсудить занятия</a>
-          <a class="button button-light" href="#exam-samples">Попробовать задачу</a>
+          <a class="button button-light" href="#exam-samples">Выбрать пример по классу</a>
         </div>
       </div>
-      <section class="exam-samples" id="exam-samples" aria-labelledby="samples-title">
-        <p class="eyebrow">Профильный ЕГЭ · 10–11 классы</p>
-        <h2 id="samples-title">Где становится трудно?</h2>
-        <a class="exam-sample" href="/exam-lab/rescue.html?from=lessons" target="_blank" rel="noopener noreferrer"><strong>Теряю баллы в первой части <span aria-hidden="true">↗︎</span></strong><span>№ 2. Найдите по координатам, куда повернуть под прямым углом.</span></a>
-        <a class="exam-sample" href="/exam-lab/profile13.html?from=lessons" target="_blank" rel="noopener noreferrer"><strong>Не знаю, с чего начать вторую часть <span aria-hidden="true">↗︎</span></strong><span>№ 13. Поверните стрелки на окружности и отберите корни на отрезке.</span></a>
-        <a class="text-link" href="#examples">Примеры для других классов и уровней ↓</a>
+      <section class="exam-samples" id="exam-samples" aria-labelledby="samples-title" tabindex="-1">
+        <p class="eyebrow">Бесплатно · без регистрации</p>
+        <h2 id="samples-title">Попробуйте вместе</h2>
+        <a class="grade-sample" href="#demo-division">
+          <strong>5–6 классы</strong>
+          <span>Как разделить 48 на 2 по разрядам?</span>
+        </a>
+        <a class="grade-sample" href="#demo-graphs">
+          <strong>7–9 классы · ОГЭ</strong>
+          <span>Как узнать формулу по графику?</span>
+        </a>
+        <a class="grade-sample" href="#demo-ege">
+          <strong>10–11 классы · ЕГЭ</strong>
+          <span>Как найти гипотенузу по двум катетам?</span>
+        </a>
+        <div class="profile-samples">
+          <h3>Профильный ЕГЭ</h3>
+          <a class="exam-sample" href="/exam-lab/rescue.html?from=lessons" target="_blank" rel="noopener noreferrer">№ 2. Векторы <span aria-hidden="true">↗︎</span></a>
+          <a class="exam-sample" href="/exam-lab/profile13.html?from=lessons" target="_blank" rel="noopener noreferrer">№ 13. Отбор корней <span aria-hidden="true">↗︎</span></a>
+        </div>
       </section>
     </section>
 
@@ -290,8 +304,9 @@
       </ol>
       <div class="practice-note"><div class="training-models">
         <h3>Мои тренажёры и интерактивные модели</h3>
-        <p>Я автор учебных материалов на сайте MathExam. Я создаю их с помощью искусственного интеллекта (AI). На уроках мы можем вместе выполнять построения, изменять графики, поворачивать объёмные фигуры и разбирать каждый шаг решения. Между уроками ученик может вернуться к тренажёру и потренироваться сам.</p>
-        <p>Для конкретного ученика могу разработать отдельную модель или тренажёр — под трудную тему, задачу из учебника или нужный навык.</p>
+        <p>Я подбираю задачи и решаю, в каком порядке их разбирать. Создавать тренажёры MathExam мне помогает искусственный интеллект.</p>
+        <p>Например, на уроке мы поворачиваем модель конуса, пока не увидим прямоугольный треугольник. Ученик показывает на нём высоту и радиус, а затем сам находит длину образующей. Дома он может снова открыть модель и повторить решение.</p>
+        <p>Если ребёнку трудно разобраться с конкретной задачей из учебника, я могу сделать для него отдельный тренажёр.</p>
       </div></div>
     </section>
 
@@ -345,7 +360,12 @@
       </div>
     </section>
   </main>
-  <footer class="showcase-footer wrap"><a class="brand" href="/" target="_self"><span class="brand-mark" aria-hidden="true">∑</span>MathExam</a><p>Математика, которую можно понять.<br>Занятия с Натальей Михайловной.</p><a class="text-link" href="#examples">Вернуться к примерам <span aria-hidden="true">↑</span></a></footer>
+  <footer class="showcase-footer wrap">
+    <a class="brand" href="/" target="_self"><span class="brand-mark" aria-hidden="true">∑</span>MathExam</a>
+    <p>Математика, которую можно понять.<br>Занятия с Натальей Михайловной.</p>
+    <a class="text-link" href="/privacy/" target="_blank" rel="noopener noreferrer">Как сайт использует данные <span aria-hidden="true">↗</span></a>
+    <a class="text-link" href="#examples">Вернуться к примерам <span aria-hidden="true">↑</span></a>
+  </footer>
 
 <!-- MathExam public navigator -->
 <script defer src="/assets/lesson-draft-copy.js"></script>

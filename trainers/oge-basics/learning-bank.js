@@ -86,10 +86,10 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
   const esc=s=>String(s).replace(/[&<>\"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[m]));
   const normalize=s=>String(s??'').trim().replace(/\s+/g,'').replace(',','.').replace('−','-');
   function parseValue(raw){
-    const s=normalize(raw);
-    if(!s) return null;
+    const s=String(raw??'').trim().replace(/\s*\/\s*/g,'/').replace(',','.').replace('−','-');
+    if(!s||s.length>32) return null;
     if(/^[-+]?\d+\/[-+]?\d+$/.test(s)){
-      let [n,d]=s.split('/').map(Number);if(!d)return null;return {type:'rat',raw:(d<0?{n:-n,d:-d}:{n,d}),...simplify(n,d)};
+      let [n,d]=s.split('/').map(Number);if(!d||!Number.isSafeInteger(n)||!Number.isSafeInteger(d))return null;return {type:'rat',raw:(d<0?{n:-n,d:-d}:{n,d}),...simplify(n,d)};
     }
     if(!/^[-+]?\d+(?:\.\d+)?$/.test(s))return null;const v=Number(s);return Number.isFinite(v)?{type:'num',v}:null;
   }
@@ -102,7 +102,7 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
     }
     if(typeof answer==='number'){
       const p=parseValue(raw);if(!p)return false;
-      const v=p.type==='rat'?p.n/p.d:p.v;return Math.abs(v-answer)<1e-8;
+      return p.type==='rat'?p.d===1&&p.n===answer:p.v===answer;
     }
     return normalize(raw)===normalize(answer);
   }
@@ -366,7 +366,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -399,7 +407,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -524,7 +540,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -557,7 +581,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -590,7 +622,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -623,7 +663,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -656,7 +704,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -689,7 +745,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -722,7 +786,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -802,7 +874,9 @@ const SPEC = {"eyebrow": "Математическая база · один на
   const plural=(n,a,b,c)=>{const x=Math.abs(n)%100,y=x%10;return (x>10&&x<20)?c:y===1?a:(y>=2&&y<=4)?b:c};
 
 function makePracticeTask(){
- const a=2+Math.floor(Math.random()*7),b=2+Math.floor(Math.random()*8),type=Math.floor(Math.random()*4),p=a*b;
+ const a=2+Math.floor(Math.random()*7),draw=2+Math.floor(Math.random()*8),type=Math.floor(Math.random()*4);
+ // Distinct factors show the swap and prevent 2 + 2 being another correct answer.
+ const b=(type===1||type===3)&&draw===a?a+1:draw,p=a*b;
  if(type===0)return {kind:'input',skill:'groups',label:'Одинаковые группы',prompt:`${a} ${plural(a,'одинаковая группа','одинаковые группы','одинаковых групп')} по ${b} ${plural(b,'предмету','предмета','предметов')}. Сколько предметов всего?`,answer:p,hint1:`Запишите сложение: ${Array(a).fill(b).join(' + ')}.`,hint2:`Это ${a} · ${b}.`,solution:`${a} · ${b} = <strong>${p}</strong>.`};
  if(type===1)return {kind:'choice',skill:'meaning',label:'Читаем ситуацию',prompt:`Какие записи дают число предметов в ${a} ${plural(a,'группе','группах','группах')} по ${b}?`,options:[{id:'g',html:`${a} · ${b} и ${b} · ${a}`},{id:'s',html:`${a} + ${b}`},{id:'p',html:`${a*b} : ${a}`}],answer:'g',hint1:'Нужно умножение; множители можно переставить.',hint2:`Обе записи дают ${p}.`,solution:`${a} · ${b} = ${b} · ${a} = <strong>${p}</strong>.`};
  if(type===2)return {kind:'input',skill:'rows',label:'Ряды и столбцы',prompt:`В таблице ${a} ${plural(a,'ряд','ряда','рядов')}, в каждом по ${b} ${plural(b,'клетке','клетки','клеток')}. Сколько клеток всего?`,answer:p,hint1:'Число рядов умножьте на число клеток в ряду.',hint2:`${a} · ${b}.`,solution:`${a} · ${b} = <strong>${p}</strong>.`};
@@ -2403,7 +2477,7 @@ const MASTERY=3;
 const CHECK_PLAN=['solve','setup','via','solve','via','setup'];
 const SKILLS={
  solve:{label:'Найти неизвестный член',error:'Перемножьте крайние члены и средние — эти произведения равны. Из полученного равенства найдите неизвестное.'},
- setup:{label:'Составить пропорцию',error:'Одинаковые величины должны стоять на одинаковых местах: часы к часам, литры к литрам.'},
+ setup:{label:'Составить пропорцию',error:'Запишите данные парами. Если сравниваете две ситуации, сохраняйте их порядок по обе стороны знака равенства.'},
  via:{label:'Проценты через пропорцию',error:'Запишите два отношения: целое к ста и часть к её проценту.'}
 };
 
@@ -2436,21 +2510,21 @@ function taskSetup(){
   ()=>{const h=rnd(2,6),v=pick([120,180,240,300,360]),h2=rnd(7,12);
    return {text:'За <b>'+h+'</b> '+plural(h,'час','часа','часов')+' насос налил <b>'+v+'</b> литров. Сколько литров он нальёт за <b>'+h2+'</b> '+plural(h2,'час','часа','часов')+' с той же скоростью?',
     ok:h+' : '+h2+' = '+v+' : x',
-    bad:[[h+' : '+h2+' = x : '+v,'Литры и часы перепутаны местами: слева стоит отношение часов, значит справа должно быть отношение литров в том же порядке.'],
-         [h2+' : '+h+' = '+v+' : x','Порядок нарушен: '+h+' часам отвечает '+v+' литров, поэтому '+h+' должно стоять первым.'],
-         [v+' : '+h2+' = '+h+' : x','В одном отношении смешаны литры и часы. В каждом отношении должна быть одна величина.']]}},
+    bad:[[h+' : '+h2+' = x : '+v,'Слева сначала '+h+' ч. Какой объём воды насос налил за это время? Поставьте его справа первым.'],
+         [h2+' : '+h+' = '+v+' : x','Слева сначала '+h2+' ч. Им соответствует неизвестный объём. Проверьте порядок чисел справа.'],
+         [v+' : '+h2+' = '+h+' : x','Объём '+v+' л получен за '+h+' ч. Для сравнения скоростей делите каждый объём на его время. Справа тоже должны получиться литры в час.']]}},
   ()=>{const k=rnd(3,8),c=pick([150,210,240,270,300]),k2=rnd(9,15);
-   return {text:'<b>'+k+'</b> тетрадей стоят <b>'+c+'</b> ₽. Сколько стоят <b>'+k2+'</b> таких тетрадей?',
+   return {text:'За <b>'+k+'</b> '+plural(k,'тетрадь','тетради','тетрадей')+' заплатили <b>'+c+'</b> ₽. Сколько стоят <b>'+k2+'</b> таких тетрадей?',
     ok:k+' : '+k2+' = '+c+' : x',
     bad:[[k+' : '+k2+' = x : '+c,'Рубли переставлены: '+k+' тетрадям отвечает '+c+' ₽, значит '+c+' идёт первым.'],
          [k2+' : '+k+' = '+c+' : x','Порядок отношений не совпадает: слева сначала '+k2+', справа сначала '+c+', но '+c+' относится к '+k+'.'],
-         [c+' : '+k+' = '+k2+' : x','В одном отношении смешаны рубли и штуки.']]}},
+         [c+' : '+k+' = '+k2+' : x','Слева получилась цена одной тетради в рублях. Справа вы делите количество на стоимость. Как записать цену одной тетради и справа?']]}},
   ()=>{const m=rnd(2,5),d=pick([60,90,120,150]),m2=rnd(6,10);
-   return {text:'На <b>'+m+'</b> порции нужно <b>'+d+'</b> г крупы. Сколько крупы нужно на <b>'+m2+'</b> порций?',
+   return {text:'На <b>'+m+'</b> '+plural(m,'порцию','порции','порций')+' нужно <b>'+d+'</b> г крупы. Сколько крупы нужно на <b>'+m2+'</b> порций?',
     ok:m+' : '+m2+' = '+d+' : x',
     bad:[[m+' : '+m2+' = x : '+d,'Граммы переставлены: '+m+' порциям отвечает '+d+' г.'],
          [m2+' : '+m+' = '+d+' : x','Слева и справа разный порядок.'],
-         [d+' : '+m2+' = '+m+' : x','В одном отношении смешаны граммы и порции.']]}}
+         [d+' : '+m2+' = '+m+' : x','Для '+m+' порций взяли бы '+d+' г крупы. Чтобы сравнить массу одной порции, разделите каждую массу на соответствующее число порций.']]}}
  ];
  const s=pick(S)();
  const opts=[{t:s.ok,w:null}].concat(s.bad.map(b=>({t:b[0],w:b[1]})));
@@ -2458,8 +2532,8 @@ function taskSetup(){
  return {type:'choice',prompt:s.text+'<br><b>Какая пропорция составлена верно?</b>',
   options:mix.map(o=>o.t),answer:mix.findIndex(o=>!o.w),
   wrong:Object.fromEntries(mix.map((o,i)=>[i,o.w]).filter(x=>x[1])),
-  hint1:'В левом отношении — одна величина, в правом — другая. Смешивать их внутри одного отношения нельзя.',
-  hint2:'Порядок должен совпадать: если слева первым стоит меньшее, справа тоже первым стоит то, что ему отвечает.',
+  hint1:'Запишите в первую строку два числа, которые относятся к одной ситуации. Во вторую поместите оставшееся число и x в том же порядке.',
+  hint2:'Сравните первую строку со второй в каждом столбце. Можно также сравнить значения на одну единицу, если обе дроби составлены одинаково.',
   solution:'Верная запись: <b>'+s.ok+'</b>. Слева отношение одной величины, справа — другой, и порядок в обеих частях одинаковый.'};
 }
 
@@ -2538,19 +2612,19 @@ const LESSONS=[
  error:'Перемножьте крайние (3 и 24), результат разделите на известный средний (8).'},
 
 {title:'Как составить пропорцию',short:'Составить',
- intro:'Главное правило записи: в одном отношении — только одна величина.',
- html:'<p>«За 4 часа насос налил 240 литров. Сколько за 7 часов?»</p>'
+ intro:'Сначала определите, какие величины соответствуют друг другу. Затем решите, что будете сравнивать.',
+ html:'<p>«За 4 часа насос налил 240 литров. Сколько он нальёт за 7 часов с той же скоростью?»</p>'
   +'<p>Часы сравниваем с часами, литры с литрами:</p>'
   +'<p><span style="font-size:20px">4 : 7 = 240 : x</span></p>'
   +'<p>Слева отношение времени, справа — отношение объёмов, и порядок в обеих частях один: сначала то, что относится к четырём часам.</p>'
-  +'<div class="note">Запись вида «4 : 240 = 7 : x» тоже верна — важно лишь, чтобы соответствие не нарушалось. А вот «240 : 7 = 4 : x» неверна: внутри одного отношения смешаны литры и часы.</div>',
- question:()=>({type:'choice',prompt:'5 билетов стоят 400 ₽. Какая пропорция для стоимости 8 билетов составлена верно?',
+  +'<div class="note">Можно сравнить скорости. Из 240 : 4 = x : 7 получаем одинаковое число литров в час. Можно сравнить и время на один литр. Тогда 4 : 240 = 7 : x. В записи 240 : 7 = 4 : x перепутаны и пары чисел, и единицы.</div>',
+ question:()=>({type:'choice',prompt:'5 билетов стоят 400 ₽. Какая пропорция для стоимости 8 таких же билетов составлена верно?',
   options:['5 : 8 = 400 : x','5 : 8 = x : 400','8 : 5 = 400 : x','400 : 8 = 5 : x'],answer:0,
   wrong:{1:'Рубли переставлены: пяти билетам отвечает 400 ₽, значит 400 идёт первым.',
          2:'Порядок слева и справа разный: 400 ₽ относится к пяти билетам, а не к восьми.',
-         3:'В левом отношении смешаны рубли и штуки.'}}),
+         3:'За 400 ₽ купили пять билетов. Чтобы сравнить цену одного билета, разделите каждую стоимость на число купленных за неё билетов.'}}),
  success:'Слева отношение количества билетов, справа — отношение стоимостей, порядок одинаковый.',
- error:'В каждом отношении должна быть только одна величина, а порядок в обеих частях — совпадать.'},
+ error:'Проверьте соответствие. Пяти билетам отвечают 400 ₽, восьми билетам — x ₽.'},
 
 {title:'Проценты — это пропорция со ста',short:'Проценты',
  intro:'Теперь три вопроса о процентах сводятся к одной записи.',
@@ -2568,14 +2642,14 @@ const LESSONS=[
  success:'x : 240 = 100 : 40, откуда x = 240 · 100 : 40 = 600.',
  error:'Запишите x : 240 = 100 : 40 и примените правило крест-накрест.'},
 
-{title:'Когда пропорция не работает',short:'Ловушка',
- intro:'Пропорция годится не всегда — и это стоит уметь замечать.',
- html:'<p>Пропорция описывает <b>прямую</b> зависимость: больше одного — больше другого во столько же раз. Билеты, литры, граммы — так и работают.</p>'
-  +'<p>Но бывает наоборот. «5 рабочих выполнят заказ за 6 дней. За сколько дней справятся 3 рабочих?»</p>'
+{title:'Прямая или обратная зависимость?',short:'Ловушка',
+ intro:'Сначала выясните, как связаны величины.',
+ html:'<p>При <b>прямой пропорциональности</b> с увеличением одной величины в несколько раз другая возрастает во столько же раз. Например, при постоянной цене за два билета платим вдвое больше, чем за один.</p>'
+  +'<p>Но бывает наоборот. «5 рабочих выполнят заказ за 6 дней. За сколько дней справятся 3 рабочих, если все работают с одинаковой постоянной производительностью?»</p>'
   +'<p>Рабочих стало меньше — значит дней понадобится <b>больше</b>, а не меньше. Прямая пропорция 5 : 3 = 6 : x дала бы 3,6 дня, то есть быстрее. Это заведомо неверно.</p>'
   +'<p>Здесь постоянна общая работа: 5 · 6 = 30 человеко-дней. Тогда 3 · x = 30 и x = <b>10</b> дней.</p>'
-  +'<div class="note">Проверяйте направление до вычислений: если одна величина растёт, а вторая должна убывать, обычная пропорция не подходит.</div>',
- question:()=>({type:'choice',prompt:'4 насоса наполняют бассейн за 9 часов. Двум насосам понадобится:',
+  +'<div class="note">Это обратная пропорциональность. Произведение числа рабочих и времени постоянно. Запишем второе отношение в обратном порядке. Получим 5 : 3 = x : 6.</div>',
+ question:()=>({type:'choice',prompt:'4 одинаковых насоса наполняют бассейн за 9 часов. Сколько времени понадобится двум таким насосам при той же производительности каждого?',
   options:['Больше 9 часов','Меньше 9 часов','Ровно 9 часов'],answer:0,
   wrong:{1:'Насосов стало меньше, значит работа пойдёт медленнее.',
          2:'Время зависит от числа насосов, поэтому оно изменится.'}}),

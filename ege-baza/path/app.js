@@ -7,7 +7,7 @@ const M=text=>PathPracticeView.math(text);
 const integer=(n,max=1e9)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
 const answerOK=a=>a&&D.meta.some(m=>m.id===a.id)&&integer(a.seed)&&typeof a.value==='string'&&a.value.length<10000&&typeof a.correct==='boolean';
 const runOK=r=>r&&['exam','diagnostic'].includes(r.kind)&&Array.isArray(r.ids)&&r.ids.length===21&&r.ids.every(id=>D.meta.some(l=>l.id===id))&&Array.isArray(r.answers)&&r.answers.length<=21&&r.answers.every(answerOK)&&integer(r.seed)&&integer(r.i,21)&&Number.isFinite(r.start)&&(r.draft===undefined||typeof r.draft==='string'&&r.draft.length<=10000);
-function validLesson(k,l){return D.meta.some(m=>m.id===k)&&l&&integer(l.seed)&&(l.graphVersion===undefined||k==='practice-graph-match'&&l.graphVersion===2)&&(l.ratioVersion===undefined||k==='practice-right-ratio'&&l.ratioVersion===2)&&(l.roundVersion===undefined||k==='round'&&l.roundVersion===2)&&integer(l.stage,4)&&integer(l.step,20)&&integer(l.independent)&&integer(l.guided)&&typeof l.note==='string'&&l.note.length<=10000&&typeof l.draft==='string'&&l.draft.length<=10000&&typeof l.help==='boolean'&&typeof l.attempted==='boolean'&&Array.isArray(l.checks)&&(!window.PathTaskFirst||PathTaskFirst.valid(l.taskFirst));}
+function validLesson(k,l){return D.meta.some(m=>m.id===k)&&l&&integer(l.seed)&&(l.unitsVersion===undefined||k==='practice-units-match'&&[1,2].includes(l.unitsVersion))&&(l.graphVersion===undefined||k==='practice-graph-match'&&l.graphVersion===2)&&(l.ratioVersion===undefined||k==='practice-right-ratio'&&l.ratioVersion===2)&&(l.roundVersion===undefined||k==='round'&&l.roundVersion===2)&&integer(l.stage,4)&&integer(l.step,20)&&integer(l.independent)&&integer(l.guided)&&typeof l.note==='string'&&l.note.length<=10000&&typeof l.draft==='string'&&l.draft.length<=10000&&typeof l.help==='boolean'&&typeof l.attempted==='boolean'&&Array.isArray(l.checks)&&(!window.PathTaskFirst||PathTaskFirst.valid(l.taskFirst));}
 function valid(x){return x&&x.version===1&&integer(x.serial)&&x.lessons&&typeof x.lessons==='object'&&!Array.isArray(x.lessons)&&x.seen&&typeof x.seen==='object'&&!Array.isArray(x.seen)&&Object.keys(x.seen).length<20000&&Object.values(x.seen).every(v=>v===true)&&Array.isArray(x.runs)&&x.runs.length<=200&&x.runs.every(runOK)&&Object.entries(x.lessons).every(([k,l])=>validLesson(k,l))&&
  (x.page20===undefined||x.lessons.probability&&validLesson("probability",x.page20)&&x.page20.bankVersion===2)&&(!x.active||runOK(x.active));}
 
@@ -95,11 +95,13 @@ const stageLabels=['Понять','Исследовать','Решить по ш
 // Opening and replacing a saved task must agree about the generator needed
 // to recover the numbers. Never check a versioned answer against a legacy seed.
 function missingPersonalBank(l){
- return (l.roundVersion===2 && typeof D.roundPractice!=='function')||
+ return (l.unitsVersion!==undefined && (typeof D.unitsMatchPractice!=='function'||l.unitsVersion===2&&D.unitsMatchPractice.version!==2))||
+  (l.roundVersion===2 && typeof D.roundPractice!=='function')||
   (l.graphVersion===2 && typeof D.graphMatchPractice!=='function')||
   (l.ratioVersion===2 && typeof D.rightRatioPractice!=='function');
 }
 function personalTask(id,row){
+ if(id==='practice-units-match'&&row.unitsVersion)return D.unitsMatchPractice(row.seed,row.unitsVersion);
  if(id==='practice-graph-match'&&row.graphVersion===2)return D.graphMatchPractice(row.seed);
  if(id==='practice-right-ratio'&&row.ratioVersion===2)return D.rightRatioPractice(row.seed);
  if(id==='round'&&row.roundVersion===2)return D.roundPractice(row.seed);
@@ -141,6 +143,7 @@ function nextRatioSeed(previous,start){
 function fresh(id,stage=3){
  const l=lesson(id),meta=D.meta.find(m=>m.id===id),ege=meta&&!meta.grade7&&!meta.pre7,previous=ege?personalTask(id,l):null;
  const takeSeed=()=>{if(!ege)return state.serial++;const seed=state.serial;state.serial=seed>=1e9?11:seed+1;return seed;};
+ if(id==='practice-units-match'&&typeof D.unitsMatchPractice==='function')l.unitsVersion=D.unitsMatchPractice.version===2?2:1;
  if(id==='round'&&typeof D.roundPractice==='function')l.roundVersion=2;
  if(id==='practice-graph-match'&&D.graphMatchPractice)l.graphVersion=2;
  if(D.revisedFamily?.(id))l.bankVersion=2;

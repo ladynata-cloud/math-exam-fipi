@@ -18,10 +18,76 @@
     b.type = 'button';
     return b;
   }
-  // Only enhance the standard school header. Keep the real links and their order.
-  const menu = one('header.site-header .container > nav.site-nav');
-  if (menu && ['home','catalog','courses','topics','teacher','vpr','basics','percent'].includes(page)
+  // The loader also runs the search in the embedded catalogue. Its parent
+  // already has navigation. Do not add header controls to that catalogue.
+  const hub = ['catalog','courses','topics','teacher','vpr'].includes(page);
+  const menu = one(page === 'vpr' ? 'header.vpr-header .vpr-wrap > nav'
+    : 'header.site-header .container > nav.site-nav');
+  function publicHeader() {
+    if (window.self !== window.top || document.body.dataset.mxShelf ||
+        window.MathExamBookEdition || window.OgeCourseSharedMode ||
+        window.MathExamLearning?.managed || document.body.dataset.profileBoard) return false;
+    const params = new URLSearchParams(location.search);
+    return !['embed','embedded','board','print','preview','offline','room','teacher',
+      'learning','groupLesson','g7-board','exam','private','homework'].some(key => params.has(key));
+  }
+  function schoolSections(nav) {
+    const existing = new Map([...nav.querySelectorAll(':scope > a[href]')].map(a => [a.getAttribute('href'), a]));
+    const account = existing.has('/learning/') ? '/learning/' : api.catalogue.find(cabinet)?.url;
+    if (!account) return;
+    const sections = [
+      ['/trainers/', 'Все тренажёры'], ['/courses/', 'По учебнику'], ['/#ekzameny', 'Экзамены'],
+      ['/pedagogam/', 'Учителям'], [account, 'Мой кабинет'], ['/lessons/', 'Занятия']
+    ];
+    const main = sections.map(([url, title]) => {
+      const a = existing.get(url) || node('a');
+      existing.delete(url);
+      a.href = url;
+      a.textContent = title;
+      if (url === account && url !== '/learning/') {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.setAttribute('aria-label', 'Мой кабинет (откроется в новой вкладке)');
+      }
+      return a;
+    });
+    // Keep the original local routes, including the board and the individual
+    // exam courses. The native disclosure is part of the same navigation.
+    const more = node('details', 'mx-hub-more');
+    const summary = node('summary', '', 'Ещё');
+    const group = node('div', 'mx-hub-links');
+    for (const [url, title] of [['/topics/', 'Разборы тем'], ['/vpr/', 'ВПР']]) {
+      if (existing.has(url)) continue;
+      const a = node('a','',title);
+      a.href = url;
+      existing.set(url,a);
+    }
+    group.append(...existing.values());
+    more.append(summary,group);
+    if (page === 'vpr') {
+      nav.closest('header').classList.add('site-header');
+      nav.parentElement.classList.add('container');
+      nav.classList.add('site-nav');
+    }
+    nav.classList.add('mx-hub-nav');
+    nav.replaceChildren(...main,more);
+    more.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !more.open) return;
+      event.preventDefault();
+      event.stopPropagation();
+      more.open = false;
+      summary.focus();
+    });
+    document.addEventListener('click', event => {
+      if (more.open && !more.contains(event.target)) more.open = false;
+    });
+    more.addEventListener('focusout', event => {
+      if (event.relatedTarget && !more.contains(event.relatedTarget)) more.open = false;
+    });
+  }
+  if (menu && (hub ? publicHeader() : ['home','basics','percent'].includes(page))
       && !menu.parentElement.querySelector('button, [aria-controls]')) {
+    if (hub) schoolSections(menu);
     const toggle = button('mx-menu-toggle','Разделы');
     menu.id ||= 'mx-sections';
     toggle.setAttribute('aria-controls',menu.id);

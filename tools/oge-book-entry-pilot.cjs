@@ -185,9 +185,12 @@ function renderEntry(e){
   const practice=p=>'/books/oge-practice/?edition='+n+(overview?'':'&t='+e.id+'&p='+p);
   const also=overview?[]:pages.filter(p=>p!==page);
   const more=also.length?'<div class="more">Ещё в книге'+also.map(p=>'<a href="'+esc(practice(p))+'">с. '+p+'</a>').join('')+'</div>':'';
-  return '<div class="route '+(pdf?'pdf':'litres')+'"><p class="small">'+(pages.length===1?'Страница ':'Страницы ')+pages.join(', ')+'</p>'+
-   '<a id="brief'+suffix+'" class="primary" href="'+esc(practice(page))+'">'+text+' →</a>'+more+
-   '<div class="next"><a id="practice'+suffix+'" class="primary" href="'+esc(e.current+(pdf?'?edition=79':''))+'">'+(long[e.id]||'Открыть тренажёр')+' →</a></div></div>';
+  const brief='<a id="brief'+suffix+'" class="primary" href="'+esc(practice(page))+'">'+text+' →</a>';
+  const lesson='<a id="practice'+suffix+'" class="primary" href="'+esc(e.current+(pdf?'?edition=79':''))+'">'+(long[e.id]||'Открыть тренажёр')+' →</a>';
+  // The book promises a specific diagnostic or map here. Keep the warm-up available below it.
+  const mainFirst=['05','07','14','19','42'].includes(e.id);
+  const links=mainFirst?lesson+'<div class="next">'+brief+'</div>'+more:brief+more+'<div class="next">'+lesson+'</div>';
+  return '<div class="route '+(pdf?'pdf':'litres')+'"><p class="small">'+(pages.length===1?'Страница ':'Страницы ')+pages.join(', ')+'</p>'+links+'</div>';
  }
  const preview=renderPreview(e);
  const start=preview.indexOf('<p class="small">Страницы книги: ');

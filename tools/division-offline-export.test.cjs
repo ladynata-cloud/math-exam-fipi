@@ -16,6 +16,15 @@ const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const entry = require('../downloads/trainers-manifest.json').trainers.find(x => x.slug === 'long-division-stepwise');
 
+test('changes to every bundled resource trigger the guided division workflow', () => {
+  const workflow = read('.github/workflows/division-guided-quality.yml');
+  const paths = workflow.split('    paths:')[1].split('  workflow_dispatch:')[0];
+  const patterns = [...paths.matchAll(/^ +- '([^']+)'/gm)].map(match => match[1]);
+  for (const name of [sourceFile, ...entry.inlineAssets.map(asset => asset.slice(1))]) {
+    assert.ok(patterns.some(pattern => path.posix.matchesGlob(name, pattern)), 'Missing CI trigger: ' + name);
+  }
+});
+
 test('the sanctioned source update is bound to only its exact navigator pair', () => {
   const raw = read(sourceFile), row = rollout.addedPages[sourceFile];
   assert.equal(hash(raw), row.afterSha256);

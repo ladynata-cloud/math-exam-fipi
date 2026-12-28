@@ -59,11 +59,6 @@ function offlineHtml(file) {
   if (/navigator-(?:widget|data)\.js\b/i.test(clean.toString("utf8"))) {
     throw new Error(`Unbound public navigator dependency in offline source: ${name}`);
   }
-  // Both the standalone map and the lessons in this folder ZIP predate the
-  // site menu. Root-relative menu assets would otherwise resolve to file:///assets/.
-  if (name.startsWith("trainers/oge-1-5-trainers/") && clean.includes("/assets/oge-wayfinding.")) {
-    return Buffer.from(stripOgeMenu(clean.toString("utf8")));
-  }
   return clean;
 }
 
@@ -408,6 +403,49 @@ Compress-Archive -Path $items.FullName -DestinationPath $dst -Force
   }
 }
 
+
+function packagedOgeLesson(source) {
+  return stripOgeMenu(stripDownloadPanel(source))
+    .replace(/<link\b[^>]*\bhref="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"]*"[^>]*>\s*/gi, '');
+}
+
+// The downloadable map opens web lessons. Inside the ZIP the SAME map must
+// keep its sibling links, including the diagnostic's extra packaging exercise.
+function packageOgePlots(pkgDir, webMap) {
+  const practiceDir = path.join(pkgDir, 'oge-basics');
+  const basics = repoPath('trainers/oge-basics');
+  const extra = 'oge-basics/rounding.html?practice=packages';
+  ensureDir(practiceDir);
+  for (const asset of ['learning-loader.js', 'basics-help.css', 'basics-help.js',
+    'basics-standalone.css', 'basics-standalone.js', 'practice-steps.js']) {
+    copyFile(path.join(basics, asset), path.join(practiceDir, asset));
+  }
+  const rounding = stripOgeMenu(offlineHtml(path.join(basics, 'rounding.html')).toString('utf8'));
+  fs.writeFileSync(path.join(practiceDir, 'rounding.html'), rounding.replace(
+    '<a href="index.html">← К карте математической базы</a>',
+    '<a href="../practice-1-5-entry-diagnostic-2026.html">← К диагностике</a>'), 'utf8');
+
+  for (const name of fs.readdirSync(pkgDir)) {
+    if (!name.endsWith('.html') || name === 'index.html') continue;
+    const file = path.join(pkgDir, name);
+    if (name === 'oge-1-5-trainers.html') continue;
+    let html = packagedOgeLesson(fs.readFileSync(file, 'utf8'));
+    if (name === 'practice-1-5-entry-diagnostic-2026.html') {
+      if (html.split('../' + extra).length !== 2) throw Error('Unexpected packaging exercise URL');
+      html = html.replace('../' + extra, extra);
+    }
+    fs.writeFileSync(file, html, 'utf8');
+  }
+  // Readers may start with either filename. Neither should leave the archive.
+  copyFile(path.join(pkgDir, 'practice-1-5-map.html'), path.join(pkgDir, 'oge-1-5-trainers.html'));
+  return linkedOgeMap(webMap);
+}
+
+function linkedOgeMap(webMap) {
+  return stripOgeMenu(webMap).replace('<div class="wrap">', '<div class="wrap">\n' +
+    '<p>Эта карта открывает занятия на сайте. Для работы без интернета <a href="https://mathexam.space/downloads/trainers/oge-1-5-trainers/oge-1-5-trainers-package.zip">скачайте ZIP</a>, распакуйте его и откройте index.html.</p>');
+}
+
 function renderHtml(entry) {
   const source = offlineHtml(repoPath(entry.sourceHtml)).toString("utf8");
   const html = entry.adaptation?.preserveSourceSpacing
@@ -433,20 +471,26 @@ function checkInlineDownloads() {
     if (!entry.public || !entry.inlineAssets?.length || (onlySlugs.size && !onlySlugs.has(entry.slug))) continue;
     checked++;
     try {
-      const expected = renderHtml(entry);
+      const rendered = renderHtml(entry);
+      // The OGE map deliberately has different web and ZIP addresses.
+      const plots = entry.slug === 'oge-1-5-trainers' && entry.mode === 'folder';
+      const expected = plots ? linkedOgeMap(rendered) : rendered;
       const actual = fs.readFileSync(repoPath(entry.downloadHtml));
       if (!actual.equals(Buffer.from(expected))) {
         const tags = expected.match(/<(script|style) data-inline-source="[^"]+"[^>]*>[\s\S]*?<\/\1>/g) || [];
         const stale = tags.filter(tag => !actual.includes(tag)).map(tag => tag.split('"')[1]);
         throw new Error(`HTML differs from build${stale.length ? ': ' + stale.join(', ') : ''}`);
       }
+      const member = plots
+        ? packagedOgeLesson(offlineHtml(repoPath(entry.sourceHtml)).toString('utf8'))
+        : rendered;
       const zip = spawnSync("python3", ["-c", `
 import sys, zipfile
 with zipfile.ZipFile(sys.argv[1]) as archive:
     name = sys.argv[2]
     if archive.namelist().count(name) != 1 or archive.read(name) != sys.stdin.buffer.read():
         sys.exit("ZIP must contain one byte-identical " + name)
-`, repoPath(entry.package), path.basename(entry.downloadHtml)], {input: actual, encoding: "utf8"});
+`, repoPath(entry.package), path.basename(entry.downloadHtml)], {input: member, encoding: "utf8"});
       if (zip.status !== 0) throw new Error(zip.stderr || zip.error || "ZIP check failed");
     } catch (error) {
       failed++;
@@ -515,6 +559,11 @@ function prepareTrainer(entry) {
   for (const asset of entry.assets || []) {
     copyAssetToPackage(asset, destDir, Boolean(entry.assetCopyRoot));
     copyAssetToPackage(asset, pkgDir, Boolean(entry.assetCopyRoot));
+  }
+
+  if (entry.slug === 'oge-1-5-trainers' && entry.mode === 'folder') {
+    const linkedMap = packageOgePlots(pkgDir, cleanHtml);
+    fs.writeFileSync(path.join(destDir, htmlName), linkedMap, 'utf8');
   }
 
   if (entry.slug === 'geometry-course' && entry.mode === 'folder') {

@@ -164,6 +164,8 @@
     color: var(--gold); margin-bottom: 4px;
   }
 
+  .plots-link { display:inline-block; padding:12px 0; color:#176747; font-weight:600; }
+  #plots { scroll-margin-top:16px; }
   .foot {
     margin-top: 72px; padding-top: 32px;
     border-top: 1px solid var(--line);
@@ -322,12 +324,14 @@ body.pm-minimal .wrap{max-width:1040px;padding-top:22px}
 </head>
 <body data-practical-page="map">
 <div class="wrap">
+<p>Эта карта открывает занятия на сайте. Для работы без интернета <a href="https://mathexam.space/downloads/trainers/oge-1-5-trainers/oge-1-5-trainers-package.zip">скачайте ZIP</a>, распакуйте его и откройте index.html.</p>
 
   <header class="head">
     <div class="eyebrow">ОГЭ · математика · 9 класс</div>
     <h1>ОГЭ №1–5</h1>
     <p class="lede">Выберите сюжет или начните с диагностики: она подскажет, что потренировать сначала.</p>
 
+    <a href="#plots" class="plots-link">Выбрать один из восьми сюжетов ↓</a>
     <div class="progress-summary">
       <div>
         <div class="label">Пройдено</div>
@@ -437,7 +441,7 @@ body.pm-minimal .wrap{max-width:1040px;padding-top:22px}
   </section>
 
   <section class="section">
-    <h2 class="section-title">Восемь сюжетов задач 1–5</h2>
+    <h2 class="section-title" id="plots" tabindex="-1">Восемь сюжетов задач 1–5</h2>
     <p class="section-sub">Тренажёры разделены по типам — каждый отрабатывает свой набор приёмов</p>
     <div class="grid">
 
@@ -623,7 +627,7 @@ body.pm-minimal .wrap{max-width:1040px;padding-top:22px}
 
       if (card.dataset.diagnostic === 'true') {
         if (t.completed) {
-          const last = Number(t.lastScore) || solved;
+          const last = Number.isFinite(t.lastScore) ? t.lastScore : solved;
           const best = Number(t.bestScore) || solved;
           statusText.textContent = 'пройдена · ' + last + ' / 10';
           solvedCount.textContent = 'лучший результат ' + best + ' / 10';

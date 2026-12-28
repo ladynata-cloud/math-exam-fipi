@@ -1,6 +1,6 @@
 {
   "stage": "8",
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "notes": "Этап 8 добавляет курс «Делимость, остатки и инварианты» и 186 карточек «Сечения с нуля».",
   "trainers": [
     {
@@ -1253,6 +1253,7 @@
       "offlineImages": [
         "/trainers/task19-reference/pythagoras.png",
         "/trainers/task19-reference/polygon-angles.png",
+        "/trainers/task19-reference/triangle-area.png",
         "/trainers/task19-reference/parallelogram-area.png",
         "/trainers/task19-reference/rhombus-area.png",
         "/trainers/task19-reference/trapezoid-area.png",

@@ -164,6 +164,8 @@
     color: var(--gold); margin-bottom: 4px;
   }
 
+  .plots-link { display:inline-block; padding:12px 0; color:#176747; font-weight:600; }
+  #plots { scroll-margin-top:16px; }
   .foot {
     margin-top: 72px; padding-top: 32px;
     border-top: 1px solid var(--line);
@@ -213,6 +215,7 @@
     <h1>ОГЭ №1–5</h1>
     <p class="lede">Выберите сюжет или начните с диагностики: она подскажет, что потренировать сначала.</p>
 
+    <a href="#plots" class="plots-link">Выбрать один из восьми сюжетов ↓</a>
     <div class="progress-summary">
       <div>
         <div class="label">Пройдено</div>
@@ -322,7 +325,7 @@
   </section>
 
   <section class="section">
-    <h2 class="section-title">Восемь сюжетов задач 1–5</h2>
+    <h2 class="section-title" id="plots" tabindex="-1">Восемь сюжетов задач 1–5</h2>
     <p class="section-sub">Тренажёры разделены по типам — каждый отрабатывает свой набор приёмов</p>
     <div class="grid">
 
@@ -508,7 +511,7 @@
 
       if (card.dataset.diagnostic === 'true') {
         if (t.completed) {
-          const last = Number(t.lastScore) || solved;
+          const last = Number.isFinite(t.lastScore) ? t.lastScore : solved;
           const best = Number(t.bestScore) || solved;
           statusText.textContent = 'пройдена · ' + last + ' / 10';
           solvedCount.textContent = 'лучший результат ' + best + ' / 10';

@@ -84,6 +84,14 @@ for (const supplement of [...supplements, sphere, mixed, circumspheres, round, v
     chain.push(amendment);
   }
 }
+// Exact change on the printed proof page in 2eba740cabf5d50258196edd74c60f8b3b06bb19.
+// The original 71-file aggregate and all existing negative controls still run.
+const printedProof = 'geometry-course/trainers/ch2-p1-t3-proof-sas.html';
+assert(!Object.hasOwn(amendmentChains, printedProof));
+amendmentChains[printedProof] = [{
+  beforeSHA256: '4ac447c31eaf5c2ef98a337aeb690295bd57f4fb93ac4ce439001e584d7f07e3',
+  afterSHA256: '1c22f6c4f7ba16e65fd9294ff34cd1c8310d123979768f67870436391182790b'
+}];
 assert.deepEqual(baseline.groups.map(group => group.group), ['geometry_textbook', 'first_steps', 'legacy_trainers', 'stereo_textbook', 'literacy', 'ege_bridge']);
 function filesAt(relative) {
   const name = path.join(root, relative);
@@ -109,7 +117,24 @@ const midpointCorrection = {
   afterSHA256: 'fc19090cb07916adcea019d2adfe75f4cbc672741a2cf3e3af6ff069dae19454'
 };
 assert.equal(approvedAreaFiles[midpointCorrection.file], midpointCorrection.beforeSHA256);
-const newGroups = {geometry_textbook: {...approvedAreaFiles, ...gradeRoute.additions}, stereo_textbook: {...sphere.additions, ...extraCards}};
+// The shared download gate also protects the three previously released voice
+// additions (#1215, #1218, #1219). Freeze every path and byte from the voice
+// subtree of dcaca285c10d798f7caa741e90259ea869293b41, independently from
+// the eleven legacy files and their original amendment chains.
+const voice = require('./preservation-supplement-voice-1219.json');
+const voiceRoot = 'ege-profil/atanasyan-10-11/voice/';
+assert.equal(Object.keys(voice).length, 189);
+assert.equal(hash(JSON.stringify(voice)), '2ca20eafb636768aaaa35fd9ba1fba092261eb1440df684c4051d41d7e35277a');
+assert(Object.hasOwn(voice, voiceRoot + 'index.html'));
+for (const name of Object.keys(voice)) {
+  assert(name.startsWith(voiceRoot));
+  assert(/^(index\.html|media\/[a-f0-9]{18}\.json)$/.test(name.slice(voiceRoot.length)));
+}
+const newGroups = {
+  geometry_textbook: {...approvedAreaFiles, ...gradeRoute.additions},
+  stereo_textbook: {...sphere.additions, ...extraCards},
+  ege_bridge: voice
+};
 const viewportStyle = 'geometry-course/textbook/assets/style.css';
 function restoreViewportSelector(bytes) {
   // #828 allows the grade navigation between the course nav and textbook.
@@ -170,6 +195,10 @@ for (const group of baseline.groups.filter(group => newGroups[group.group])) {
   const sample = Object.keys(newGroups[group.group])[0];
   assert.throws(() => verify(group, file => file === sample ? Buffer.from('CHANGED') : fs.readFileSync(path.join(root, file))), /exact reviewed new source/);
 }
+const bridge = baseline.groups.find(group => group.group === 'ege_bridge');
+const audioSample = Object.keys(voice).find(name => name.startsWith(voiceRoot + 'media/'));
+assert.throws(() => verify(bridge, file => file === audioSample ? Buffer.from('CHANGED') : fs.readFileSync(path.join(root, file))), /exact reviewed new source/);
+assert.throws(() => verify(bridge, undefined, [voiceRoot + 'media/unapproved.json']), /exact protected file set size/);
 const geometryGroup = baseline.groups.find(group => group.group === 'geometry_textbook');
 const stylesheet = fs.readFileSync(path.join(root, viewportStyle), 'utf8');
 const readModifiedStyle = css => file => file === viewportStyle ? Buffer.from(css) : fs.readFileSync(path.join(root, file));
@@ -179,4 +208,4 @@ const routeFile = Object.keys(gradeRoute.additions)[0];
 for (const amended of [routeFile, midpointCorrection.file]) {
   assert.throws(() => verify(geometryGroup, file => file === amended ? Buffer.from('CHANGED') : fs.readFileSync(path.join(root, file))), /exact reviewed new source/);
 }
-console.log('ATANASYAN_HARMONIZATION_PRESERVATION_OK ' + JSON.stringify({geometryCards: 1425, stereoCards: currentStereo.lessons.length, preservedStereoCards: stereo.lessons.length, firstSteps: 255, literacy: 36, legacy: 70, protectedFiles: baseline.groups.reduce((n, group) => n + group.fileCount, 0), exactReviewedAmendments: Object.values(amendmentChains).reduce((n, chain) => n + chain.length, 0), amendedFiles: Object.keys(amendmentChains).length, negativeControls: 4 + Object.keys(amendmentChains).length + Object.keys(newGroups).length}));
+console.log('ATANASYAN_HARMONIZATION_PRESERVATION_OK ' + JSON.stringify({geometryCards: 1425, stereoCards: currentStereo.lessons.length, preservedStereoCards: stereo.lessons.length, firstSteps: 255, literacy: 36, legacy: 70, protectedFiles: baseline.groups.reduce((n, group) => n + group.fileCount, 0), exactReviewedAmendments: Object.values(amendmentChains).reduce((n, chain) => n + chain.length, 0), amendedFiles: Object.keys(amendmentChains).length, voiceAdditions: Object.keys(voice).length, negativeControls: 6 + Object.keys(amendmentChains).length + Object.keys(newGroups).length}));
