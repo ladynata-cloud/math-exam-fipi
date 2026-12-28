@@ -56,17 +56,40 @@ async function run(browser,width) {
     for(const grade of grades) assert(html.includes('id="'+grade+'"'));
     await fits();
     assert(await p.locator('footer a[href="/topics/metod-arzhenikova/"]').isVisible());
-    assert(await p.locator('a[href="/oge/variants/2027/"]').first().isVisible());
+    assert(await p.locator('.fast-courses a[href="/oge/variants/2027/"]').isVisible());
     await click('.choices [href="#ekzameny"]');
     await p.locator('.exam-pick a[href="/oge/"]').waitFor();
+    assert(await p.locator('#ekzameny a[href="/oge/variants/2027/"]').isVisible());
+    assert.equal(await p.locator('#oge-models').count(),1);
+    assert.match(await p.locator('#exam-title').innerText(),/ВПР/);
     assert.deepEqual(await p.locator('.exam-pick a').evaluateAll(a=>a.map(x=>x.pathname)),
       ['/vpr/','/oge/','/ege-baza/','/ege-profil/']);
     await click('#ekzameny .picker-back');
+    const planner=p.locator('#vybor a[href="#learning-journey"]');
+    assert.equal(await p.locator('#sj-details').isVisible(),false);
+    assert.equal(await planner.getAttribute('aria-expanded'),'false');
+    assert.equal(await p.locator('.fast-courses .course-row').count(),2);
+    assert.equal(await p.locator('#vybor .mx-web-course').count(),0);
+    assert.equal(await p.locator('#other-courses a[href="/pedagogam/deepseek/"]').isVisible(),true);
+    assert.match(await p.locator('.site-header a[href="/lessons/"]').innerText(),/Репетитор/);
+    await planner.press('Enter');
+    await p.locator('#sj-details').waitFor();
+    assert.equal(await planner.getAttribute('aria-expanded'),'true');
+    assert.equal(await p.locator('#sj-topic option').count(),22);
+    assert.equal(await p.locator('#sj-goal option').count(),7);
     await click('.check-choice');
     assert.equal(await p.locator('#sj-probe fieldset:visible').count(),2);
     await click('.check-choice');
     await p.locator('#sj-topic').selectOption('fractions');
     await p.locator('#sj-resources a[href="/route/fractions/"]').waitFor();
+    await p.locator('#sj-probe input[name="sj-q0"]').first().check();
+    await click('.plan-back');
+    await p.locator('#sj-details').waitFor({state:'hidden'});
+    assert.match(await planner.innerText(),/дробями/);
+    await planner.click();
+    await p.locator('#sj-details').waitFor();
+    assert.equal(await p.locator('#sj-probe input[name="sj-q0"]').first().isChecked(),true);
+    await fits();
     for (const scene of ['balance','pythagoras','section3d']) {
       await click('.discover-grid a[href*="'+scene+'"]');
       await p.locator('#mx-discover #'+scene+':visible').waitFor();
@@ -120,6 +143,21 @@ async function run(browser,width) {
     await p.locator('#practice').waitFor();
     await inlineNavigator();
     await fits();
+    for(const [path,menu] of [['oge-course','.site-header .site-nav'],['oge-basics','nav.oge-wayfinding']]){
+      for(const edition of ['', '?edition=79']){
+        const page=origin+'/trainers/'+path+'/';
+        await p.goto(page+edition);
+        const overview=p.locator(menu).getByRole('link',{name:'Обзор ОГЭ',exact:true});
+        await overview.waitFor();
+        assert.equal(await overview.getAttribute('href'),'/oge/'+edition);
+        await fits();
+        await overview.press('Enter');
+        await p.waitForURL(origin+'/oge/'+edition);
+        assert.equal(await p.locator('h1').first().innerText(),'ОГЭ по математике');
+      }
+      await p.goto(origin+'/trainers/'+path+'/?board=1');
+      assert.equal(await p.locator(menu).getByText('Обзор ОГЭ',{exact:true}).count(),0);
+    }
     assert.deepEqual(errors,[]);
     console.log('PASS home, courses, exams, gallery, support and transfer, privacy',width);
   } finally {await ctx.close();}

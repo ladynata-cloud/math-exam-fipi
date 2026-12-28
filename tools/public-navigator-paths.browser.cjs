@@ -48,13 +48,23 @@ module.exports = async function schoolPaths(browser,origin,out) {
       await tab.goto(origin+'/');
       await visible('.mx-school-roles');
       await check('entrance');
-      const workshop=one('.mx-school-roles a[href="/pedagogam/deepseek/"]');
+      const entry=one('header .site-nav a[href="/pedagogam/"]');
+      assert.equal(await entry.innerText(),'Учителям');
+      assert.equal(await entry.evaluate(el=>{
+        const rect=el.getBoundingClientRect();
+        return rect.left>=0 && rect.right<=innerWidth+1 && rect.top>=0 && rect.bottom<=innerHeight+1 && rect.width>0 && rect.height>0;
+      }),true,'Teacher hub on the first screen');
+      assert.equal(await one('#vybor a[href="/pedagogam/deepseek/"]').count(),0);
+      const workshop=one('#other-courses a[href="/pedagogam/deepseek/"]');
       assert.equal(await workshop.isVisible(),true);
-      assert.equal(await workshop.locator('span').evaluateAll(labels=>labels.every(el=>{
+      assert.match(await workshop.innerText(),/Создать тренажёр.*веб-кодинг/i);
+      await workshop.scrollIntoViewIfNeeded();
+      await workshop.click({trial:true});
+      assert.equal(await workshop.evaluate(el=>{
         const rect=el.getBoundingClientRect();
         return rect.left>=0 && rect.right<=innerWidth+1 && rect.top>=0 && rect.bottom<=innerHeight+1 && rect.width>0;
-      })),true,'Both parts of the web-coding link are on the first screen');
-      assert.deepEqual(await workshop.locator('span').allTextContents(),['Веб-кодинг','Создать тренажёр']);
+      }),true,'Direct workshop link fits the teacher section');
+      await tab.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
       assert.equal(await one('.picker-card:visible').count(),6);
       if(width<=760){
         await one('.mx-mission-button').click();

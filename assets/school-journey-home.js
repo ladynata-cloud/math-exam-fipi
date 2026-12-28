@@ -1,6 +1,67 @@
 /* Public home route; no API, no mastery writes and no personal data. */
 (function ui(){
   'use strict';
+  // Enhance only the live home. Preserve the static routes and numbered viewer
+  // links used by bookmarks, embedded lessons and the fixed book editions.
+  const standard = document.body.dataset.mxSchool === 'home' &&
+    !window.MathExamBookEdition && window.self === window.top;
+  const entrance = document.querySelector('#vybor a[href="#learning-journey"]');
+  const by=id=>document.getElementById(id);
+  function label(selector,text) {
+    const a=document.querySelector(selector);
+    if(a)a.textContent=text;
+  }
+  function arrangeHome() {
+    const teachers=by('other-courses'),workshop=document.querySelector('#vybor .mx-web-course');
+    const heading=teachers?.querySelector('h2');
+    if(heading&&workshop){
+      workshop.parentElement.setAttribute('aria-label','Каталог учебников');
+      workshop.replaceChildren('Создать тренажёр · веб-кодинг');
+      heading.after(workshop);
+    }
+    label('.site-header a[href="/lessons/"]','Репетитор');
+    label('.meet .actions a[href="/lessons/"]','Платные занятия и цены');
+    label('#vybor a[href="/lessons/diagnostika/"]','С чего начать? 4 задачи');
+    label('#vybor a[href="#ekzameny"] .card-title','ОГЭ, ЕГЭ и ВПР');
+    label('#exam-title','ОГЭ, ЕГЭ и ВПР');
+    label('footer a[href="/books/oge-links.html"]','Курс молодого ОГЭшника · по страницам книги');
+    label('#other-courses a[href="/topics/metod-arzhenikova/"]','Как решать задачи по схемам · метод Арженикова');
+    label('#other-courses a[href*="arzhenikov-map"]','Задачи по схемам · карта уроков');
+    label('.school-foot .social a[href*="t.me/"]','Telegram автора');
+    label('.school-foot .social a[href*="vk.ru/"]','ВКонтакте автора');
+    label('.foot-news > span','Новости MathExam');
+
+    // Group the existing links by purpose. Keep their canonical destinations
+    // in the HTML, so the exam picker and the shortcuts cannot drift apart.
+    const shortcuts=by('sj-fallback'),courses=shortcuts?.parentElement;
+    const exam=by('oge-models'),vpr=courses?.querySelector('a[href="/vpr/"]')?.closest('article');
+    const pdf=document.querySelector('#vybor a[href="/oge/variants/2027/"]');
+    if(!courses||!exam||exam.parentElement!==shortcuts||!vpr||!pdf)return;
+    const subjects=document.createElement('div'),exams=document.createElement('div');
+    const rows=[[subjects,'Школьные курсы'],[exams,'Экзамены и ВПР']];
+    for(const [row,title] of rows){
+      const h=document.createElement('strong');
+      h.textContent=title;
+      row.className='course-row';
+      row.setAttribute('role','group');
+      row.setAttribute('aria-label',title);
+      row.append(h);
+    }
+    let row=subjects;
+    for(const item of Array.from(shortcuts.children)){
+      if(item===exam)row=exams;
+      row.append(item);
+    }
+    exams.append(vpr,pdf);
+    shortcuts.append(subjects,exams);
+    courses.classList.add('grouped');
+    label('#where-to-start','Курсы и экзамены');
+    by('learning-journey')?.setAttribute('aria-label','План занятий, курсы и экзамены');
+    by('learning-journey')?.removeAttribute('aria-labelledby');
+    label('.fast-courses a[href="/foundations/"]','Основы математики');
+    label('.fast-courses a[href="/oge/variants/2027/"]','Пробники ОГЭ · PDF');
+  }
+  if(standard)arrangeHome();
   // Reuse the course links when the exam topic is open. The ordinary anchor
   // reaches the same courses without JS and in a cached copy of the page.
   const examLinks=document.querySelector('.exam-pick');
@@ -16,12 +77,16 @@
   }
   const root=document.getElementById('learning-journey'),m=window.MathExamSchoolJourney,registry=window.LearningPreparation;
   if(!root||!m||!registry)return; // the original static choices remain visible
-  const by=id=>document.getElementById(id);
   const key='mathExam.schoolJourney.selection.v1';
   let choice=m.selection(null),saved=true,probeChecked=false;
   // Exposure is only a transient tab-local UI fact, never mastery or a stored attempt.
   const exposed=new Set();
-  try{choice=m.selection(JSON.parse(localStorage.getItem(key)||'null'));}catch(_){saved=false;}
+  let previous=false;
+  try{
+    const raw=JSON.parse(localStorage.getItem(key)||'null');
+    choice=m.selection(raw);
+    previous=raw?.node===choice.node&&raw?.goal===choice.goal;
+  }catch(_){saved=false;}
   const goal=by('sj-goal'),topic=by('sj-topic'),map=by('sj-map'),details=by('sj-details'),form=by('sj-probe'),result=by('sj-result'),note=by('sj-storage');
   const element=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
   const button=(text,handler)=>{const b=element('button',text);b.type='button';b.addEventListener('click',handler);return b;};
@@ -38,7 +103,13 @@
     li.append(a);list.append(li);
   }
   function showStorageNote(){note.textContent=saved?'Запоминается только твой выбор. К теме можно вернуться с этого устройства.':'Браузер не разрешил прочитать или сохранить выбор. Можно продолжать заниматься.';}
-  function persist(){try{localStorage.setItem(key,JSON.stringify(choice));saved=true;}catch(_){saved=false;}showStorageNote();}
+  function showChoice(){
+    if(standard&&entrance)entrance.textContent=previous?'Мой план · '+m.find(choice.node).title:'Составить план занятий';
+  }
+  function persist(){
+    try{localStorage.setItem(key,JSON.stringify(choice));saved=true;}catch(_){saved=false;}
+    previous=true;showChoice();showStorageNote();
+  }
   function setNode(id){if(!m.find(id))return;choice={goal:choice.goal,node:id};topic.value=id;persist();render();topic.focus();}
   for(const g of m.goals){const o=element('option',g.title);o.value=g.id;goal.append(o);}
   for(const group of [...new Set(m.nodes.map(n=>n.group))]){
@@ -48,11 +119,11 @@
   }
   goal.value=choice.goal;topic.value=choice.node;
   const check=by('sj-check');
-  const toggle=button('Решить две задачи',()=>{
+  const toggle=button('Проверить себя · 2 задачи',()=>{
     const opening=check.hidden;
     check.hidden=!opening;
     toggle.setAttribute('aria-expanded',String(opening));
-    toggle.textContent=opening?'Свернуть задачи':'Решить две задачи';
+    toggle.textContent=opening?'Свернуть задачи':'Проверить себя · 2 задачи';
     if(opening)form.querySelector('input')?.focus();
   });
   // The existing journey remains available when opened with a cached HTML file.
@@ -65,12 +136,14 @@
     const g=m.goal(choice.goal),n=m.find(choice.node);
     map.replaceChildren();
     for(const id of g.path){const li=element('li'),b=button(m.find(id).title,()=>setNode(id));if(id===n.id)b.setAttribute('aria-current','step');li.append(b);map.append(li);}
-    by('sj-target').replaceChildren(link('Перейти к курсу →',g.href));
+    by('sj-target').replaceChildren(link('Курс по выбранной цели →',g.href));
     by('sj-title').textContent=n.title;
     const main=m.resource(n.id,registry),hrefs=[...new Set([main,...n.extra].map(m.publicHref).filter(Boolean))];
     by('sj-resources').replaceChildren();
+    const firstLabel=n.id==='stereo'?'Открыть учебник →':
+      ['quadratic','geometry','trig'].includes(n.id)?'Открыть курс →':'Открыть тренажёр →';
     hrefs.forEach((href,i)=>{
-      const label=href.includes('arzhenikov-map')?'Модели Арженикова':i===0?'Начать занятие →':i===1?'Другой способ изучения →':'Дополнительная практика →';
+      const label=href.includes('arzhenikov-map')?'Задачи по схемам Арженикова':i===0?firstLabel:i===1?'Другой способ изучения →':'Дополнительная практика →';
       const li=element('li');li.append(link(label,href));by('sj-resources').append(li);
     });
     if(!hrefs.length)by('sj-resources').append(element('li','Вход пока недоступен. Выберите соседнюю тему.'));
@@ -91,7 +164,7 @@
       toggle.hidden=!n.questions.length;
       check.hidden=!expand||!n.questions.length;
       toggle.setAttribute('aria-expanded',String(!check.hidden));
-      toggle.textContent=check.hidden?'Решить две задачи':'Свернуть задачи';
+      toggle.textContent=check.hidden?'Проверить себя · 2 задачи':'Свернуть задачи';
     }
     by('sj-probe-note').textContent=n.questions.length?(repeated?'Вы уже видели разбор этих задач. Можно повторить решение.':'Реши два примера. По ответам подберём следующий шаг.'):'Начни с занятия по выбранной теме.';
     form.hidden=!n.questions.length;
@@ -133,5 +206,39 @@
   topic.addEventListener('change',()=>{if(!m.find(topic.value))return;choice={goal:choice.goal,node:topic.value};persist();render();});
   // The same static shortcuts must stay visible with and without JavaScript.
   // They are real public entrances, not a hidden duplicate ahead of the old cards.
-  render(false);showStorageNote();details.hidden=false;
+  function startPlanner(){
+    render(false);
+    showStorageNote();
+    details.hidden=false;
+  }
+  if(standard&&entrance){
+    // Show the planner on explicit request, including old deep links.
+    // Hiding it keeps the form and any unsubmitted answers in the document.
+    const title=by('sj-heading'),intro=root.querySelector('.journey-lead');
+    const panel=element('div'),back=link('← К выбору темы','#vybor');
+    panel.id='sj-planner';
+    panel.setAttribute('role','region');
+    panel.setAttribute('aria-labelledby',title.id);
+    back.className='plan-back';
+    title.tabIndex=-1;
+    intro.textContent='Выбери цель и тему. Если есть две пробные задачи, можешь сначала проверить себя.';
+    title.before(panel);
+    panel.append(back,title,intro,details);
+    root.classList.add('plan-on-request');
+    entrance.setAttribute('aria-controls',panel.id);
+    showChoice();
+    function present(focus){
+      const target=by(location.hash.slice(1));
+      const active=target===root||!!(target&&panel.contains(target));
+      if(active&&details.hidden)startPlanner();
+      panel.hidden=!active;
+      entrance.setAttribute('aria-expanded',String(active));
+      if(active&&focus&&target===root){
+        title.focus({preventScroll:true});
+        root.scrollIntoView({block:'start'});
+      }
+    }
+    window.addEventListener('hashchange',()=>present(true));
+    present(false);
+  }else startPlanner();
 })();

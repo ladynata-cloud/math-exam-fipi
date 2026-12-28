@@ -237,3 +237,42 @@
     display:flex;min-height:40px;background:transparent;padding-inline:0
   }
 }
+
+/* Live school navigation. The unenhanced course links keep their layout. */
+.math-home .plan-on-request .home-directions {margin-top:0}
+.math-home #sj-planner {margin-bottom:24px}
+.math-home #sj-planner .plan-back {
+  display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600
+}
+.math-home .sj .fast-courses.grouped {display:block}
+.math-home .sj .fast-courses.grouped #sj-fallback {display:grid;gap:6px}
+.math-home .grouped .course-row {
+  display:flex;flex-wrap:wrap;gap:0 23px;align-items:center;min-width:0
+}
+.math-home .grouped .course-row + .course-row {padding-top:6px;border-top:1px solid #bed5cb}
+.math-home .grouped .course-row > strong {width:168px;font:700 16px/1.35 var(--text)}
+.math-home .grouped .course-row a {
+  min-height:44px;padding:6px 0;text-decoration:underline;text-underline-offset:4px;
+  text-decoration-color:#79a49b;background:none;border:none;border-radius:0
+}
+.math-home .grouped .course-row a:hover {color:#00332d;text-decoration-color:currentColor}
+.math-home .grouped .course-row a::after {display:none}
+.math-home #learning-journey:has(.grouped) #where-to-start {
+  position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px
+}
+.math-home #vybor .picker-more a {max-width:100%;overflow-wrap:anywhere}
+.math-home .school-foot>div {min-width:0;overflow-wrap:anywhere}
+.math-home #other-courses .mx-web-course {font-weight:650}
+.math-home .school-foot .social {gap:0 16px}
+@media(max-width:1000px) {
+  .math-home .grouped .course-row {gap:0 18px}
+  .math-home .grouped .course-row > strong {width:100%;padding-top:8px}
+}
+@media(max-width:760px) {
+  .math-home .grouped .course-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+  .math-home .grouped .course-row > strong,.math-home .grouped .course-row > a[href="/oge/variants/2027/"] {grid-column:1/-1}
+  .math-home .grouped .course-row a {justify-content:start;overflow-wrap:anywhere}
+  .math-home .site-footer .school-foot {grid-template-columns:1fr}
+  .math-home .site-footer .school-foot>div:last-child {grid-column:1/-1}
+  .math-home .school-foot h2 {margin-bottom:4px}
+}

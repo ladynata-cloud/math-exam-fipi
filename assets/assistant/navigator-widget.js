@@ -1069,6 +1069,29 @@
     const params = new URLSearchParams(location.search);
     if (['board','learning','embed','embedded','groupLesson','g7-board','room','teacher','exam'].some(k => params.has(k) || incoming?.searchParams.has(k))) return;
     const pagePath = location.pathname.replace(/\/index\.html$/, '/');
+    // Keep the overview distinct from the task map. The edition switch below
+    // handles these links too, without copying the reader's other parameters.
+    if ((pagePath === '/trainers/oge-course/' || pagePath === '/trainers/oge-basics/') &&
+        !window.MathExamBookEdition && !window.OgeCourseSharedMode &&
+        !['homework','print','offline','preview'].some(k => params.has(k)) &&
+        !params.getAll('mode').some(mode => ['exam','teacher'].includes(mode))) {
+      const course = pagePath === '/trainers/oge-course/';
+      const menu = course ? document.querySelector('.site-header .site-nav') : nav;
+      if (menu && !menu.querySelector('a[href="/oge/"],a[href="/oge/?edition=79"]')) {
+        const overview = document.createElement('a');
+        overview.href = '/oge/';
+        overview.textContent = 'Обзор ОГЭ';
+        if (course) menu.querySelector('a[aria-current="page"][href="/trainers/oge-course/"]')?.replaceWith(overview);
+        else {
+          // Leave room for the one-word home link beside the mobile launcher.
+          const home = menu.querySelector('a[href="/"]');
+          if (home) {
+            home.style.flexShrink = '0';
+            home.before(overview);
+          }
+        }
+      }
+    }
     const lessons = {
       "/oge/geometry/task-15-external-angle.html": ["02", "15", [49], "Отметь два внутренних угла, не смежных с внешним. Сравни их сумму с внешним углом."],
       "/trainers/oge-1-5-trainers/percent-table-trainer.html": ["03", "1–5", [12], "Определи, какое число принято за 100 %. Заполни таблицу, начиная с известной пары."],
