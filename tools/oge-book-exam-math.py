@@ -8,7 +8,7 @@ import argparse, datetime, hashlib, json, math, pathlib, re, sys
 import xml.etree.ElementTree as ET
 from fractions import Fraction
 from oge_litres_edits import LITRES, restore_litres_edits
-from oge_video_models_book_context import verified_context
+from oge_video_models_book_context import restore_book_school, verified_context
 from oge_worked_steps_book_context import matches_worked_steps_ui
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -99,11 +99,16 @@ def without_trainer_entry(record, text):
     collection = COLLECTION_ENTRIES.get((record['id'], route))
     if collection and source['sha256'] == COLLECTION_WIDGET_SHA:
         label, reviewed_sha = collection
-        # The receipt names the actual served HTML. Only the full, reviewed
-        # Litres delta on task 17 may precede the original collection pin.
+        # Bind to the served HTML and independently recover the exact
+        # collection page that was reviewed before the public teaching edits.
         file = route[1:]
         raw = (ROOT / file).read_bytes()
-        html_sha = LITRES[file]['afterSha256'] if record['id'] == '59' else reviewed_sha
+        if record['id'] == '58':
+            html_sha = digest(raw)
+            historical = restore_book_school(file, raw)
+        else:
+            html_sha = LITRES[file]['afterSha256'] if record['id'] == '59' else reviewed_sha
+            historical = restore_litres_edits(file, raw)
         page = record['resources'].get(route, {})
         prefix = label + ' ' + labels + ' '
         if (record.get('width') not in (320, 390, 1280) or
@@ -111,7 +116,7 @@ def without_trainer_entry(record, text):
                 page.get('sha256') != html_sha or source.get('status') != 200 or
                 (record.get('publicWayfinding') or {}).get('servedHtmlSha256') != html_sha or
                 digest(raw) != html_sha or
-                digest(restore_litres_edits(file, raw)) != reviewed_sha or
+                digest(historical) != reviewed_sha or
                 digest((ROOT / 'assets/assistant/navigator-widget.js').read_bytes()) != COLLECTION_WIDGET_SHA or
                 not text.startswith(prefix) or text.count(label) != 1):
             raise ValueError('Unexpected standalone OGE collection entry')
@@ -244,6 +249,55 @@ def matches_proof_figure_ui(record, text, fixture_texts, item, fixture_oracles):
                  for oracle in fixture_oracles) or reviewed_parallelogram(record, item)))
 
 
+# The four source-only controls in PR 1353 insert one label immediately before
+# the first SVG text on narrow screens. These are UI pins, not new math fixtures.
+FIGURE_PAGES = {
+    '08': ('paper-sheets', 'А0 — весь прямоугольник А1 А2 А3 А4 А5 А6 А6 Увеличить рисунок',
+           'b8eba50aca39768310eb2043d13acb0971d62f760490a66c5b3abd3fe3ecd54e',
+           '980b2092b7d09195fcdfb99619f5b35833912a18c10065ed8b900f7bd5ac1b27'),
+    '09': ('roads-grid', '4 1 3 2 Увеличить рисунок',
+           '42f46f4f88161ee26ff09bc9112b3d39cf837163151eb7d767db850fccee7200',
+           '3248a9c8f60155ca72776efb7f0249056609439094c45f5c722a19ab88c0d21f'),
+    '10': ('roads-schema', 'река пруд конюшня Антоновка (дано) 1 2 3 4 5 6 7 Увеличить рисунок',
+           'eadd82216a383704b9de4bb5056453b76705fc6a1218ec54402e8b091f62a39a',
+           '3845bfe9edb7548419d26114b6b92dc390dfbe282ca1c304df9922581454a83e'),
+    '12': ('tariffs', '0 0 50 0,5 100 1 150 1,5 200 2 250 2,5 300 3 350 3,5 400 4',
+           '76110ec62fa383a33ed7718c18708411e65570c28ec20cd6cec5475ce0fdcb6c',
+           'e3887f196da7ac8fb60efd524e7f3b13bf623bffe93ee922c98d4cb7e59eca9d'),
+}
+FIGURE_ASSETS = {
+    'practical-variant.css': 'ac7f159e385a17aea03717779fbe9ae1d69f06ed1073b6cf801c6ba3cf21b41e',
+    'practical-variant.js': '532934c5fcc60511f07a451c62f40f1ea5437958a34b14b98f76d47667e8fa2f',
+}
+
+
+def matches_figure_overview(record, text, original):
+    """Rebuild the precise new caption from the reviewed screen, never strip user text."""
+    pin = FIGURE_PAGES.get(record.get('id'))
+    if not pin or record.get('prefix') != '' or record.get('width') not in (320, 390):
+        return False
+    slug, anchor, html_sha, original_sha = pin
+    folder = '/trainers/oge-1-5-trainers/'
+    name = f'practice-1-5-{slug}.html'
+    if record.get('route') != folder + name or record.get('finalPath') != folder + name:
+        return False
+    navigation = record.get('publicWayfinding') or {}
+    if navigation.get('originalHtmlSha256') != original_sha:
+        return False
+    if not (record.get('sha256') == record.get('finalHtmlSha256') ==
+            navigation.get('servedHtmlSha256') == html_sha):
+        return False
+    for file, expected in {name: html_sha, **FIGURE_ASSETS}.items():
+        resource = record.get('resources', {}).get(folder + file, {})
+        if resource.get('status') != 200 or resource.get('sha256') != expected:
+            return False
+        if digest((ROOT / folder[1:] / file).read_bytes()) != expected:
+            return False
+    label = 'Показать рисунок целиком '
+    return (original.count(anchor) == 1 and label not in original and
+            text == record.get('initialVisibleText') == original.replace(anchor, label + anchor, 1))
+
+
 def exact_reviewed_context(record, oracle, fixtures):
     """Replay is limited to the manually reviewed condition and visible geometry.
 
@@ -292,6 +346,9 @@ def exact_reviewed_context(record, oracle, fixtures):
         elif text.endswith(' '+banner):text = text[:-len(banner)-1]
         else:return False
     item={'prompt':oracle['prompt'], 'expected':oracle['expected']}
+    if not record['prefix'] and record['id'] in FIGURE_PAGES and record['width'] in (320, 390):
+        return (geom(native_geometry) == fixture['geometrySha256'] and item in fixture['oracles']
+                and matches_figure_overview(record, text, fixture['visibleText']))
     if record['id']=='67':
         item['promptHtml']=oracle.get('promptHtml')
         if not oracle.get('promptHtml'):
@@ -360,7 +417,7 @@ def collection_context_selftest():
     widget = '/assets/assistant/navigator-widget.js'
     for (ident, route), (caption, reviewed_sha) in COLLECTION_ENTRIES.items():
         page_sha = digest((ROOT / route[1:]).read_bytes())
-        if ident == '59':
+        if ident in ('58', '59'):
             assert page_sha != reviewed_sha
         else:
             assert page_sha == reviewed_sha
@@ -372,7 +429,7 @@ def collection_context_selftest():
         prompt = 'Вычислите 1 + 2.'
         visible = caption + ' ' + labels + ' ' + prompt
         assert accepted(record, visible)
-        if ident == '59':
+        if ident in ('58', '59'):
             # A valid old hash is not a receipt for today's served page.
             stale = copy.deepcopy(record)
             stale['publicWayfinding']['servedHtmlSha256'] = reviewed_sha

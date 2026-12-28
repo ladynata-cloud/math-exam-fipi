@@ -416,6 +416,42 @@
           "original": "прибавлять как рубли: '+p+'% от '+n+' — это '+fmt(n*p/100)+'.'}],\n  hint1:''+p+'% от '+n+' = '+fmt(n*p/100)+'.',hint2:(up?'Прибавьте':'Вычтите')+' найденное к"
         }
       ]
+    },
+    "trainers/oge-task16-circle.html": {
+      "before": "520d630309c31d4469b273256505c0100c730db47c90c5aa2f3348ad62542578",
+      "after": "dce53ac9ea1e555e30f4bebde4565ffa083c81cfa938f3d24c43c73d6be5f281",
+      "changes": [
+        {
+          "offset": 170466,
+          "length": 986,
+          "sha256": "0bf72d976c722a3d2d96509f81ea372bd8ba8854cca0d72b867302f495156058",
+          "original": ""
+        },
+        {
+          "offset": 4233,
+          "length": 297,
+          "sha256": "da9f3265b04e18bb79ae06c28182bdceadb57a3bcec83a6348e27ce6d534a114",
+          "original": ""
+        }
+      ],
+      "without_video": {
+        "before": "0c3064a1524007510f22c3e8f982e3b52a8a9d278930367dd8df48b10bc95d7e",
+        "after": "acced189f71e683e5cb4b72a8e51f826690d7c785611b59cb720ee919d9a2d3a",
+        "changes": [
+          {
+            "offset": 170176,
+            "length": 986,
+            "sha256": "0bf72d976c722a3d2d96509f81ea372bd8ba8854cca0d72b867302f495156058",
+            "original": ""
+          },
+          {
+            "offset": 4233,
+            "length": 297,
+            "sha256": "da9f3265b04e18bb79ae06c28182bdceadb57a3bcec83a6348e27ce6d534a114",
+            "original": ""
+          }
+        ]
+      }
     }
   },
   "assets": {

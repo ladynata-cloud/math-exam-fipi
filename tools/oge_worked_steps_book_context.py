@@ -10,10 +10,11 @@ PINS = json.loads((ROOT / 'tools/fixtures/oge-worked-steps-book-ui.json').read_t
 OLD_HELP = 'Хочешь подсказку?'
 NEW_HELP = 'Разобрать по шагам'
 PAN = 'Если рисунок не помещается, прокрути его пальцем или кнопками. Стрелки клавиатуры тоже работают. ← ВлевоВправо → '
+CIRCLE_OVERVIEW = 'Показать рисунок целиком '
 
 
 def matches_worked_steps_ui(record, text, fixture_texts):
-    """Permit only the renamed help button and the absent, non-overflowing pan bar."""
+    """Recognize the exact help and figure controls in the reviewed captures."""
     try:
         pin = PINS['pages'].get(record['id'])
         if not pin or record['prefix'] != '' or record['width'] not in (320, 390, 1280):
@@ -41,8 +42,12 @@ def matches_worked_steps_ui(record, text, fixture_texts):
             if original.count(OLD_HELP) != 1 or NEW_HELP in original:
                 continue
             expected_text = original.replace(OLD_HELP, NEW_HELP, 1)
-            # Only the two seeded figures that fit on desktop lose this exact bar.
-            if record['width'] == 1280 and record['id'] in ('59', '60'):
+            if record['id'] == '58':
+                if expected_text.count(PAN) != 1:
+                    continue
+                controls = CIRCLE_OVERVIEW if record['width'] == 1280 else CIRCLE_OVERVIEW + PAN
+                expected_text = expected_text.replace(PAN, controls, 1)
+            elif record['width'] == 1280 and record['id'] in ('59', '60'):
                 if expected_text.count(PAN) != 1:
                     continue
                 expected_text = expected_text.replace(PAN, '', 1)

@@ -50,6 +50,13 @@ main{padding:18px 22px 26px}
 .chip.src{background:#fff}
 .grid{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start}
 @media(max-width:840px){.grid{grid-template-columns:1fr}}
+.circle-figure-toggle{margin-top:8px}
+.minimal-course .circle-train-grid .circle-figure-overview svg{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+}
+@media(min-width:900px){
+  .minimal-course .circle-train-grid{grid-template-columns:minmax(500px,1.35fr) minmax(0,1fr)}
+}
 .diagram{border:1px solid var(--line);border-radius:14px;background:var(--canvas);padding:6px;display:flex;align-items:center;justify-content:center}
 .diagram svg{max-width:100%;height:auto;display:block}
 .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
@@ -2167,6 +2174,25 @@ if((!CP.RO || window.OgeGeometryBoardMode === true) && document.documentElement.
   renderTrain=function(){originalRenderTrain();const main=document.getElementById('main');
     MinimalGeometry.secondary(main,[':scope > .filters',':scope > .pnote',':scope > .meta']);
     const task=main.querySelector('.task');if(!task)return;
+    const diagram=main.querySelector('.grid .diagram');
+    if(diagram?.querySelector('svg') && window.OgeGeometryBoardMode!==true){
+      diagram.closest('.grid').classList.add('circle-train-grid');
+      diagram.id='circle-task-diagram';
+      const overview=document.createElement('button');
+      overview.type='button';
+      overview.className='btn soft circle-figure-toggle';
+      overview.textContent='Показать рисунок целиком';
+      overview.setAttribute('aria-controls',diagram.id);
+      overview.setAttribute('aria-pressed','false');
+      overview.onclick=()=>{
+        const fit=diagram.classList.toggle('circle-figure-overview');
+        diagram.scrollLeft=0;
+        overview.setAttribute('aria-pressed',String(fit));
+        overview.textContent=fit?'Вернуть крупный рисунок':'Показать рисунок целиком';
+        window.dispatchEvent(new Event('resize'));
+      };
+      diagram.before(overview);
+    }
     const currentTask=trTask,help=MinimalGeometry.hint(task,'<h3>Разбор этой задачи по шагам</h3>');
     help.button.textContent='Разобрать по шагам';
     const steps=document.createElement('div');steps.id='task16Steps';help.panel.appendChild(steps);
