@@ -94,10 +94,84 @@ function factory(){
     const correct=n.questions.filter((item,i)=>item.answer===answers[i]).length;
     return {kind:correct===n.questions.length?'two-correct':correct===0?'practice':'check-again',correct};
   }
-  function resource(nodeId,registry){
-    const n=find(nodeId);if(!n)return null;
-    const item=n.source&&typeof registry?.get==='function'?registry.get(n.source):null;
+  function publicResource(source,registry){
+    const item=source&&typeof registry?.get==='function'?registry.get(source):null;
     return publicHref(item?.publicUrl)|| (item?.kind==='public'?publicHref(item.url):null);
+  }
+  function resource(nodeId,registry){
+    return publicResource(find(nodeId)?.source,registry);
+  }
+
+  // One recommended launch per (goal, skill) for both the atlas and the plan.
+  // Keep the full exam maps off the home page. The contract test compares
+  // these lightweight lesson links with the owning courses on every change.
+  const actions = {
+    place:'Разобрать число по разрядам', add:'Попробовать вычитание с переходом через разряд',
+    multiply:'Проверить табличное умножение', division:'Записать ноль в частном',
+    divisibility:'Применить признаки делимости', 'fraction-meaning':'Найти часть целого',
+    fractions:'Привести дроби к общему знаменателю', decimals:'Сложить десятичные дроби',
+    signed:'Сложить числа с разными знаками', ratio:'Составить пропорцию',
+    percent:'Найти процент от числа', expression:'Разобрать структуру выражения',
+    linear:'Решить линейное уравнение', modeling:'Составить уравнение по условию',
+    function:'Изменить коэффициент и сравнить графики', quadratic:'Решить неполное квадратное уравнение',
+    geometry:'Определить, какие точки лежат на прямой', proof:'Собрать доказательство',
+    probability:'Найти вероятность события', trig:'Решить тригонометрическое уравнение',
+    stereo:'Найти точки на одной грани', analysis:'Прочитать график производной'
+  };
+  const routes = {
+    quadratic:'/school/makarychev8/#lesson/p20', geometry:'/geometry-course/textbook/#atanasyan-7-9-main-1-part-1',
+    trig:'/ege-profil/trainers/trigonometry.html?topic=equations&skills=1',
+    stereo:'/stereo-course/sections/#starter-01'
+  };
+  const baseLessons = {
+    linear:['equations-linear','Решить линейное уравнение'],
+    percent:['percent','Найти процент от нужного целого'],
+    probability:['probability','Найти долю подходящих исходов']
+  };
+  function lessonRoute(area,id,registry,baseMaps,profileMaps){
+    const n=find(id);
+    if(!n||!goal(area))return null;
+    let action=actions[id],href=routes[id]||resource(id,registry)||n.extra[0];
+    if(id==='fractions'&&href==='/trainers/oge-basics/fraction-common-denominator.html')href+='?start=strips';
+    if(area==='algebra'&&id==='linear')href=n.extra[0];
+    if(area==='oge'&&(id==='linear'||id==='fractions')){
+      const number=id==='linear'?9:6;
+      href='/oge/skills/?topic=n'+number;
+      action=number===9?'Попробовать уравнение из задания №9':'Попробовать вычисление из задания №6';
+    }
+    if(area==='base'&&baseLessons[id]){
+      const [key,title]=baseLessons[id],lesson=baseMaps?.forLesson?.(key);
+      href=lesson?.href||'/ege-baza/path/index.html#lesson='+key;
+      action=title;
+    }
+    if(area==='profile'&&id==='analysis'&&(!profileMaps||profileMaps.trainers?.['derivative-graph'])){
+      href='/ege-profil/trainers/derivative-t8.html?skills=1';
+    }
+    if(!publicHref(href)||!action)return null;
+    return {href,action};
+  }
+  // A missed probe suggests a practice action. It never decides why a learner
+  // answered this way, whether they mastered a node or which goals are allowed.
+  const practiceByProbe = {
+    add:[null,'path:pre7-add-carry'],
+    division:[null,'oge-basics:multiplication-division/division-with-remainder'],
+    divisibility:['public:v6-lcm-find',null],
+    'fraction-meaning':['public:fraction-part-whole',null],
+    fractions:[null,'path:grade7-b-fraction-product-cancel'],
+    decimals:['path:pre7-decimal-compare','path:grade7-b-decimal-divisor-scale'],
+    signed:[null,'public:v6-subtract-negative'],
+    ratio:['public:v6-ratio-split',null],
+    expression:['public:v6-brackets-factor',null]
+  };
+  function practiceFor(id,index,registry){
+    const n=find(id);
+    if(!n||!Number.isInteger(index)||!n.questions[index])return null;
+    if(id==='fractions'&&index===0)return {href:'/route/fractions/',action:'Сложить новые дроби самостоятельно'};
+    const source=practiceByProbe[id]?.[index]||n.source;
+    const href=publicResource(source,registry);
+    if(!href)return null;
+    if(id==='percent'&&index===1)return {href,action:'Найти цену до повышения · «Разобраться» → «Целое»'};
+    return {href,action:registry.get(source).title||n.title};
   }
   function selection(value){
     if(value&&goal(value.goal)&&find(value.node))return {goal:value.goal,node:value.node};
@@ -147,6 +221,6 @@ function factory(){
     return true;
   }
   validate();
-  return {version:1,nodes,goals,find,goal,next,result,resource,publicHref,selection,validate,candidateEdges};
+  return {version:1,nodes,goals,find,goal,next,result,resource,lessonRoute,practiceFor,publicHref,selection,validate,candidateEdges};
 }
 );
