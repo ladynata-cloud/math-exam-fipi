@@ -1194,6 +1194,8 @@
         "/trainers/task19-reference/equilateral-triangle.png",
         "/trainers/task19-reference/sine-cosine.png",
         "/trainers/task19-reference/pythagoras.png",
+        "/trainers/task19-reference/trig-values.png",
+        "/trainers/task19-reference/polygon-angles.png",
         "/trainers/task19-reference/triangle-area.png",
         "/trainers/task19-reference/fipi-oge-2027-page-05.png",
         "/trainers/task19-reference/fipi-oge-2027-page-06.png"
@@ -1562,7 +1564,8 @@
         "/trainers/task19-textbook-data.js",
         "/trainers/task19-reference.js",
         "/trainers/oge-course-reference.js",
-        "/trainers/oge-course-proof.js"
+        "/trainers/oge-course-proof.js",
+        "/assets/oge-23-support.js"
       ],
       "offlineOmitAssets": [
         "/trainers/board-bridge.js",

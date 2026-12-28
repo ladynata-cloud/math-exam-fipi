@@ -514,7 +514,7 @@ const OGEMinimal={
     const cards=Array.from(grid.querySelectorAll(selector));if(!cards.length)return;
     const old=grid.nextElementSibling;if(old&&old.classList.contains('minimal-task-nav'))old.remove();
     const nav=document.createElement('div');nav.className='minimal-task-nav';
-    const next=document.createElement('button');next.type='button';next.className='btn minimal-next';next.textContent='Другое задание →';nav.appendChild(next);
+    const next=document.createElement('button');next.type='button';next.className='btn minimal-next';next.textContent='Следующее задание →';nav.appendChild(next);
     const options=document.createElement('details');options.className='minimal-options';
     const summary=document.createElement('summary');summary.textContent='Выбрать задание';options.appendChild(summary);
     const label=document.createElement('label');label.textContent='Задание ';const select=document.createElement('select');select.setAttribute('aria-label','Выбрать задание');label.appendChild(select);options.appendChild(label);nav.appendChild(options);
@@ -657,7 +657,7 @@ function parseNum(sRaw){
   if(sRaw===null||sRaw===undefined)return null;
   let s=String(sRaw).trim().replace(/−|–|—/g,'-').replace(/,/g,'.')
     .replace(/^([+-])\s+/, '$1').replace(/\s*\/\s*/g,'/');
-  if(!s)return null;
+  if(!s || s.length>128)return null;
   // A blank between a whole part and a fraction changes the value: 1 2/3 ≠ 12/3.
   const mixed=s.match(/^([+-]?)(\d+)[ \u00a0\u202f]+(\d+)\/(\d+)$/);
   if(mixed){
@@ -2599,7 +2599,7 @@ function mkAns(ph, cls){
   wrap.style.display='inline-flex'; wrap.style.alignItems='center';
   const inp=document.createElement('input');
   inp.type='text'; inp.inputMode='text'; inp.autocomplete='off'; inp.spellcheck=false;
-  inp.className='ans'+(cls?' '+cls:''); if(ph)inp.placeholder=ph;
+  inp.className='ans'+(cls?' '+cls:''); if(ph)inp.placeholder=ph;inp.maxLength=128;
   const prev=document.createElement('span'); prev.className='live-frac';
   inp.addEventListener('input',()=>{
     const v=inp.value.trim().replace(',', '.');
@@ -2970,7 +2970,7 @@ function runSteps(container, factories, opts){
   tally.completed=false;tally.isComplete=opts.isComplete||null;
   if(opts.note){ // решение D3: правило сказано до первого нажатия
     const note=document.createElement('p'); note.className='pen-note ladder-note';
-    note.textContent='Подсказки ничего не отнимают. «Показать шаг» открывает результат ступени — после этого задача в счёт решённых не пойдёт (промахом это не считается). Ответ задачи — на последней ступени.';
+    note.textContent='Выполненные шаги с подсказкой входят в учебный результат. Для самостоятельной серии нужен верный ответ с первой попытки без помощи. После «Показать шаг» пример отмечается как разобранный.';
     container.appendChild(note);
   }
   const counterEl=document.createElement('div'); counterEl.className='counters';
@@ -2988,7 +2988,7 @@ function runSteps(container, factories, opts){
       const done=document.createElement('div'); done.className='fb good';
       done.style.marginTop='10px';
       const prior=opts.previousHelp&&opts.previousHelp();
-      done.innerHTML=prior==='shown'&&!tally.shown?'Готово. Ранее ты уже открывал шаг этой задачи.':
+      done.innerHTML=opts.outcome ? opts.outcome() : prior==='shown'&&!tally.shown?'Готово. Ранее ты уже открывал шаг этой задачи.':
         !prior && tally.shown===0 && tally.hinted===0
         ? '🎉 Решено полностью самостоятельно!'
         : (tally.shown===0 ? '👍 Готово — все шаги решены.' : 'Готово. Показанные шаги в следующий раз попробуй сам.');
@@ -3458,7 +3458,7 @@ function finalTraps(t){
   const other=t.ask==='max'?'меньший':'больший';
   const ONE={other:'Это '+other+' корень. В условии просят '+askWord(t)+' — сравни корни на числовой прямой.',
     excl:'Этот корень посторонний: он обнуляет знаменатель. Проверь ОДЗ.',
-    sign:'Верное по модулю, но знак не тот. Проверь знаки.'};
+    sign:'Проверь знак. Подставь число вместе со знаком в обе части. Затем попробуй противоположное число.'};
   const ITEM={other:'это '+other+' корень, а в условии просят '+askWord(t),
     excl:'это посторонний корень — он обнуляет знаменатель',
     sign:'потерян знак'};
@@ -3472,7 +3472,7 @@ function finalTraps(t){
   out.forEach(o=>{
     if(o.k.length===1){ o.m=ONE[o.k[0]]; return; }
     if(t.fam==='QNB'&&o.k.indexOf('other')>=0&&o.k.indexOf('sign')>=0){
-      o.m='Это второй корень: у уравнения корни '+numHTML(sol.roots[0])+' и '+numHTML(sol.roots[1])+', а по условию нужен '+askWord(t)+'.';
+      o.m='Это один из корней. У противоположных чисел одинаковые квадраты. Какой корень '+askWord(t)+'?';
       return;
     }
     o.m='Такой ответ получается при одной из двух ошибок — найди свою: • '+o.k.map(k=>ITEM[k]).join('; • ')+'.';
@@ -3480,19 +3480,76 @@ function finalTraps(t){
   return out;
 }
 
+// Проверяем именно исходное равенство: при умножении на знаменатель
+// запрещённое значение могло бы ошибочно пройти такую проверку.
+function substitutionAdvice(t,v){
+  const {Lt,Rt}=taskTransferSource(t);
+  function side(ts){
+    let sum=F0;
+    for(const tm of ts){
+      if(!tm.rat){sum=fadd(sum,evalTermsAt([tm],v)); continue;}
+      const denominator=evalTermsAt(tm.rat.bot,v);
+      if(fzero(denominator))return null;
+      const term=fdiv(evalTermsAt(tm.rat.top,v),denominator);
+      sum=fadd(sum,tm.neg?fneg(term):term);
+    }
+    return sum;
+  }
+  const l=side(Lt),r=side(Rt);
+  if(!l||!r)return 'При таком x знаменатель равен нулю. Какое значение x нужно исключить до решения?';
+  // k(x + c) = b, в том числе с переставленными частями.
+  for(const [ts,other] of [[Lt,Rt],[Rt,Lt]]){
+    if(ts.length!==1||!ts[0].br||other.length!==1||other[0].x!==0||!other[0].c)continue;
+    const {k,inner}=ts[0].br, {A,B,C}=evalTermsABC(inner);
+    if(!fzero(A)||!feq(B,F1)||fzero(k)||fzero(C))continue;
+    const group=fdiv(other[0].c,k);
+    if(feq(v,group))return 'Получилось значение всей скобки. Как найти сам x в равенстве '+renderTerms(inner)+' = '+numHTML(v)+'?';
+    if(feq(v,fadd(group,C)))return 'Проверь обратное действие. Чтобы убрать '+(C.n<0n?'вычитание':'прибавление')+' числа '+numHTML(fabs(C))+', что нужно сделать с обеими частями?';
+  }
+  const {A,B,C}=taskNorm(t);
+  if(fzero(A)&&!fzero(B)&&feq(v,fneg(C))&&!feq(B,F1)&&!fzero(C))
+    return 'Проверь последний шаг. Если '+linHTML(B,F0)+' = '+numHTML(v)+', на какой коэффициент нужно разделить обе части?';
+  if(!fzero(A)&&fzero(B)&&feq(fmul(v,A),fneg(C)))
+    return 'Получилось значение x². Какие два числа при возведении в квадрат дадут это значение? Какой корень требуется?';
+  const safeLength=f=>String(f.n).length+String(f.d).length<=16;
+  const test=[v,l,r].every(safeLength)
+    ?'При x = '+numHTML(v)+' слева получается '+numHTML(l)+', справа '+numHTML(r)+'. '
+    :'Подставь своё значение x в обе части уравнения. ';
+  const move={
+    LB:'Проверь, умножилось ли каждое слагаемое в скобках на число перед ними.',
+    LF:'Проверь, на что умножено каждое слагаемое при избавлении от дробей.',
+    LSQ:'При раскрытии каждого квадрата проверь знак удвоенного произведения.',
+    QNC:'Вынеси x за скобки. Когда хотя бы один из множителей равен нулю?',
+    QNCm:'Перенеси всё в одну сторону и вынеси x за скобки. Не теряй нулевой корень.',
+    QNB:'Вырази x², затем сравни оба корня на числовой прямой.',
+    QP:'Приравняй каждый множитель к нулю по очереди.',
+    PROP:'Сравни произведения числителя каждой дроби и знаменателя другой.',
+    NZ:'Найди нули числителя и проверь знаменатель для каждого из них.',
+    Z:'Приведи дроби к общему знаменателю и приравняй числитель к нулю.',
+    XF:'При умножении на x не забудь умножить на него и правую часть.',
+    S2:'Запиши общий знаменатель и найди, какого множителя не хватает каждой дроби.',
+    SB:'Проверь, вернулся ли ты от вспомогательной переменной к x.'
+  };
+  return test+(move[t.fam]||(fzero(A)
+    ?'Собери слагаемые с x слева, свободные числа справа. Проверь знаки при переносе.'
+    :'Запиши уравнение с нулём справа. Проверь знаки коэффициентов в дискриминанте.'));
+}
+
 /* --- проверка финального ответа в марафоне --- */
 function checkFinal(t, raw){
   const key=taskKey(t);
   const v=parseNum(raw);
+  if(v===null&&!String(raw??'').trim())return {ok:false,need:true,msg:'Сначала введи значение x.'};
   if(v===null)return {ok:false,need:true,msg:'Не разобрала ответ. Пиши число: например 1,5 или −2 или 3/2.'};
   if(feq(v,key)){
     let msg='';
     if(!fisint(key)) msg='В бланк ОГЭ: <b>'+decStr(key)+'</b> — десятичной дробью через запятую.';
     return {ok:true, msg};
   }
+  if(taskNorm(t).excl.some(x=>feq(x,v)))return {ok:false,msg:'При таком x знаменатель равен нулю. Проверь ОДЗ и выбери допустимый корень.',trap:true};
   const trap=finalTraps(t).find(o=>feq(o.v,v));
   if(trap)return {ok:false,msg:trap.m,trap:true};
-  return {ok:false,msg:'Пока не сходится. Открой «Хочешь подсказку?» и попробуй решить по шагам.'};
+  return {ok:false,msg:substitutionAdvice(t,v)};
 }
 
 /* --- инлайн-решение задачи по шагам (общий для обоих режимов) --- */
@@ -3526,15 +3583,22 @@ function reviewTask(){
 /* --- запись прогресса задачи, решаемой по шагам (решения F8, D1) ---
    лестница, где все ступени ввёл ученик, — решено; «Показать шаг» —
    «решение показано»; промах — один раз на задачу и сразу. */
+function equationOutcome(shown,hinted,missed){
+  if(shown)return 'Ответ верный. В решении есть показанные шаги, поэтому пример не входит в счёт решённых.';
+  if(hinted)return 'Решено с подсказкой. Для самостоятельной серии попробуй другой пример.';
+  if(missed)return 'Исправлено после ошибки. Для самостоятельной серии реши новый пример с первой попытки.';
+  return 'Решено самостоятельно с первой попытки.';
+}
 function stepHooks(task){
-  const rec={missed:false,shown:false,done:false,completed:false};
+  const rec={missed:false,shown:false,hinted:false,done:false,completed:false};
   return {note:true,
     isComplete:()=>rec.completed,
     wasShown:()=>rec.shown,
     onMiss(){if(!rec.completed&&!rec.missed&&!rec.shown){rec.missed=true;CP.mlog(task.fam,false);}},
     onShow(){if(!rec.completed)rec.shown=true;},
-    onHint(){},
-    onComplete(){if(rec.completed)return;rec.completed=true;if(rec.done||rec.shown)return;rec.done=true;CP.solvedOne(task.fam);if(!rec.missed)CP.mlog(task.fam,true);}};
+    onHint(){if(!rec.completed)rec.hinted=true;},
+    outcome:()=>equationOutcome(rec.shown,rec.hinted,rec.missed),
+    onComplete(){if(rec.completed)return;rec.completed=true;if(rec.done||rec.shown)return;rec.done=true;CP.solvedOne(task.fam);if(!rec.missed&&!rec.hinted)CP.mlog(task.fam,true);}};
 }
 
 /* ============ ПОШАГОВО ============ */
@@ -3652,7 +3716,7 @@ function renderGenTask(item, card){
   function checkAnswer(){
     if(hooks.isComplete())return;
     const result=checkFinal(task,getRaw(a));
-    if(result.ok){hooks.onComplete();feedback.className='fb good generated-feedback';feedback.textContent=hooks.wasShown()?'Верно. Были показанные шаги — задача в счёт решённых не идёт.':'✓ Верно';}
+    if(result.ok){hooks.onComplete();feedback.className='fb good generated-feedback';feedback.innerHTML='✓ Верно. '+hooks.outcome()+' '+result.msg;}
     else{feedback.className='fb bad generated-feedback';feedback.innerHTML=result.msg;if(!result.need)hooks.onMiss();}
   }
   check.addEventListener('click',checkAnswer);a._input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkAnswer();}});
@@ -3735,7 +3799,7 @@ function buildMaraTab(root){
     const cleanN=shown.filter(t=>maraState.clean.has(t.id)).length;
     const shownN=shown.filter(t=>maraState.shown.has(t.id)&&!maraState.solved.has(t.id)).length;
     prog.innerHTML='<div class="counters"><span>Решено: <b>'+solvedN+'</b> из '+shown.length+'</span>'+
-      '<span>· без подсказок: <b>'+cleanN+'</b></span>'+(shownN?'<span>· показан разбор: <b>'+shownN+'</b></span>':'')+'</div>'+
+      '<span>· с первой попытки без подсказок: <b>'+cleanN+'</b></span>'+(shownN?'<span>· показан разбор: <b>'+shownN+'</b></span>':'')+'</div>'+
       '<div class="progress-bar"><span style="width:'+(shown.length?Math.round(solvedN/shown.length*100):0)+'%"></span></div>';
   }
   function filteredTasks(){
@@ -3815,6 +3879,36 @@ function makeMaraCard(t, onProgress, previousHelp){
      задача в solvedByType не идёт и журнал молчит; вердикт журнала — один
      на задачу: первый промах сразу, успех — только без промахов */
   const st=maraRec(t.id);
+  const savedKey='mathExam.oge9.attempt.'+t.id;
+  const privatePractice=!CP.RO&&!window.OgeCourseSharedMode&&!window.MathExamBookEdition;
+  // Remember marks, never the entered number. Opening a hint then reloading
+  // the same tab must not make this a fresh independent attempt.
+  if(privatePractice&&!st.restored){
+    st.restored=true;
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(savedKey)||'null');
+      if(saved&&saved.q===taskEqnHTML(t)&&saved.ask===t.ask){
+        st.hinted=saved.hinted===true;st.shown=saved.shown===true;
+        if(['miss','ok'].includes(saved.verdict))st.verdict=saved.verdict;
+        if(saved.counted===true){
+          st.counted=true;maraState.solved.add(t.id);card.classList.add('solved');
+          if(st.verdict==='ok'&&!st.hinted)maraState.clean.add(t.id);
+        }else if(saved.reviewed===true&&st.shown){
+          maraState.shown.add(t.id);card.classList.add('shown');
+        }
+      }
+    }catch{}
+  }
+  function remember(){
+    if(!privatePractice)return;
+    try{sessionStorage.setItem(savedKey,JSON.stringify({q:taskEqnHTML(t),ask:t.ask,verdict:st.verdict,
+      hinted:st.hinted,shown:st.shown,counted:st.counted,reviewed:maraState.shown.has(t.id)}));}catch{}
+  }
+  if(st.counted||st.shown||st.hinted||st.verdict==='miss'){
+    fb.textContent=st.counted?'Этот пример уже учтён. Повтор не увеличит счётчик.':
+      st.shown?'В этом примере был открыт шаг. Можно закончить для тренировки.':
+      st.hinted?'В этой задаче уже была подсказка.':'Продолжай после ошибки. Проверь подстановкой.';
+  }
   const note=elt('p','pen-note');
   note.hidden=true;
   ansField.before(note);
@@ -3850,33 +3944,33 @@ function makeMaraCard(t, onProgress, previousHelp){
     const saved=marathonHelp()[t.id];
     if(saved==='shown'||saved==='hint')applyHelp(saved);
     if(st.shown&&!maraState.solved.has(t.id)){ // ответ после показанной ступени — «показан разбор», не «решено» (как в 7 и 8)
-      maraState.shown.add(t.id); card.classList.add('shown'); sealSteps(); onProgress&&onProgress(); return;
+      maraState.shown.add(t.id); card.classList.add('shown'); sealSteps(); remember();onProgress&&onProgress(); return;
     }
     if(!maraState.solved.has(t.id)){   // статус ставится один раз: разбор после решения его не меняет
       maraState.solved.add(t.id);
-      if(!st.hinted&&!st.shown)maraState.clean.add(t.id);
+      if(!st.hinted&&!st.shown&&!st.verdict)maraState.clean.add(t.id);
     }
     card.classList.add('solved');sealSteps();
-    if(!st.shown&&!st.counted){ st.counted=true; CP.solvedOne(t.fam); if(!st.verdict){ st.verdict='ok'; CP.mlog(t.fam,true); } }
-    onProgress&&onProgress();
+    if(!st.shown&&!st.counted){ st.counted=true; CP.solvedOne(t.fam); if(!st.verdict&&!st.hinted){ st.verdict='ok'; CP.mlog(t.fam,true); } }
+    remember();onProgress&&onProgress();
   }
-  function miss(){
-    if(!st.verdict&&!st.shown&&marathonHelp()[t.id]!=='shown'){ st.verdict='miss'; CP.mlog(t.fam,false); }
-  }
+  function miss(){ if(!st.verdict&&!st.shown&&!st.counted&&marathonHelp()[t.id]!=='shown'){ st.verdict='miss'; CP.mlog(t.fam,false);remember(); } }
   function doCheck(){
     if(a._input.readOnly)return;
     const res=checkFinal(t, getRaw(a));
-    if(res.ok){ a._input.readOnly=true;bCheck.disabled=true;fb.className='fb good'; fb.innerHTML=(res.msg?res.msg+' ':'')+'✓ верно'; markSolved(); }
+    if(res.ok) applyHelp(marathonHelp()[t.id]);
+    if(res.ok){ a._input.readOnly=true;bCheck.disabled=true;fb.className='fb good'; fb.innerHTML=(res.msg?res.msg+' ':'')+'✓ Верно. '+(st.counted?'Повтор без изменения счётчика.':outcome()); markSolved(); }
     else { fb.className='fb bad'; fb.innerHTML=res.msg; if(!res.need)miss(); }
   }
   bCheck.addEventListener('click',doCheck);
   a._input.addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault(); doCheck();} });
   const helped=()=>{ if(!maraState.solved.has(t.id)){ maraState.clean.delete(t.id); onProgress&&onProgress(); } };
-  const hooks={note:true,
+  const outcome=()=>equationOutcome(st.shown,st.hinted,st.verdict==='miss');
+  const hooks={note:true,outcome,
     isComplete:()=>maraState.solved.has(t.id)||maraState.shown.has(t.id),
     onMiss:miss,
-    onHint(explicit){ if(explicit)recordHelp('hint');else st.hinted=true; helped(); },
-    onShow(explicit){ if(explicit)recordHelp('shown');else st.shown=true; helped(); },
+    onHint(explicit){ if(st.counted||maraState.shown.has(t.id))return; if(explicit)recordHelp('hint');else st.hinted=true; remember(); helped(); },
+    onShow(explicit){ if(st.counted||maraState.shown.has(t.id))return; if(explicit)recordHelp('shown');else st.shown=true; remember(); helped(); },
     previousHelp:()=>st.shown?'shown':st.hinted?'hint':'',
     onComplete(){ markSolved(); }};   // лестница, где всё ввёл ученик, — решено; с показом — «показан разбор»
   bStep.addEventListener('click',()=>{
@@ -4930,6 +5024,529 @@ window.OgeCourseReferenceEntry={update,dispose:()=>observer.disconnect()};
   if (!hit || !/^https?:$/.test(location.protocol) || location.hash ||
       window.self !== window.top || window.MathExamBookEdition) return;
   import('/oge/lesson-practice.js').then(m => m.start(Number(hit[1]))).catch(() => {});
+})();
+
+// Keep the native division model and gradebook in charge of the exercise.
+(() => {
+  if (window.self !== window.top || !/^https?:$/.test(location.protocol) || window.MathExamBookEdition ||
+      (location.pathname!=='/trainers/oge-task6-fractions.html' && !/^\/trainers\/oge-basics\/(?:multiplication-division|percentages)\/(?!index\.)/.test(location.pathname)) ||
+      !location.pathname.endsWith('.html') || window.OgeCourseSharedMode || window.MathExamLearning?.managed ||
+      /[?&](board|learning|teacher|exam|room|embed|embedded|groupLesson|print|offline|preview|g7-board|mode=(exam|teacher))\b/.test(location.search)) return;
+  const s = document.createElement('script');
+  s.src = location.pathname==='/trainers/oge-task6-fractions.html' ? '/assets/oge-task6-support.js' :
+    location.pathname.includes('/percentages/') ? '/assets/oge-percent-support.js' : '/assets/oge-division-support.js';
+  document.head.append(s);
+})();
+
+// Lesson data derived from #bank in books/oge-practice and the five full-length maths modules.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol) || window.self !== window.top) return;
+  const landing = window.performance?.getEntriesByType?.('navigation')?.[0]?.name;
+  const params = new URLSearchParams(location.search);
+  const before = landing ? new URL(landing).searchParams : params;
+  if (window.MathExamBookEdition || window.OgeCourseSharedMode ||
+      window.MathExamLearning?.managed ||
+      [params,before].some(p=>['exam','board','teacher','learning','embed','embedded','room','groupLesson','print','offline','preview','g7-board','skillReturn','skillReturnMode'].some(k=>p.has(k)) ||
+       p.getAll('mode').some(x=>['exam','teacher'].includes(x)))) return;
+  const lessons = {
+  "/oge/": [
+    "d04",
+    5,
+    5
+  ],
+  "/oge/geometry/task-15-external-angle.html": [
+    "02",
+    49,
+    49
+  ],
+  "/trainers/oge-1-5-trainers/percent-table-trainer.html": [
+    "03",
+    12,
+    12
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-apartments.html": [
+    "04",
+    25,
+    25
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": [
+    "05",
+    13,
+    13
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-land-plots.html": [
+    "06",
+    23,
+    23
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-map.html": [
+    "07",
+    14,
+    14
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html": [
+    "08",
+    28,
+    28
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-roads-grid.html": [
+    "09",
+    17,
+    17
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-roads-schema.html": [
+    "10",
+    19,
+    19
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-stoves.html": [
+    "11",
+    22,
+    22
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-tariffs.html": [
+    "12",
+    26,
+    26
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-tires.html": [
+    "13",
+    20,
+    20
+  ],
+  "/trainers/oge-basics/": [
+    "14",
+    9,
+    9
+  ],
+  "/trainers/oge-basics/decimal-add-subtract.html": [
+    "15",
+    9,
+    9
+  ],
+  "/trainers/oge-basics/fraction-common-denominator.html": [
+    "16",
+    11,
+    11
+  ],
+  "/trainers/oge-basics/fraction-meaning.html": [
+    "17",
+    11,
+    11
+  ],
+  "/trainers/oge-basics/multiplication-division.html": [
+    "18",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/": [
+    "19",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/column-multiplication-one-digit.html": [
+    "20",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/column-multiplication-two-digit.html": [
+    "21",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/decimal-division-natural.html": [
+    "22",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html": [
+    "23",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/division-append-zeros.html": [
+    "24",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/division-with-remainder.html": [
+    "25",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html": [
+    "26",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/long-division-mixed-checkpoint.html": [
+    "27",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/long-division-one-digit.html": [
+    "28",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/long-division-quotient-digit.html": [
+    "29",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/long-division-two-digit.html": [
+    "30",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/long-division-with-remainder.html": [
+    "31",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/long-division-zero-in-quotient.html": [
+    "32",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/multiplication-ladder.html": [
+    "33",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/multiplication-meaning.html": [
+    "34",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/multiplication-mixed.html": [
+    "35",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/multiplication-pythagoras-table.html": [
+    "36",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/multiplication-tricks.html": [
+    "37",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/tabular-division.html": [
+    "38",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/negative-add-subtract.html": [
+    "39",
+    11,
+    11
+  ],
+  "/trainers/oge-basics/negative-number-line.html": [
+    "40",
+    11,
+    11
+  ],
+  "/trainers/oge-basics/order-of-operations.html": [
+    "41",
+    9,
+    9
+  ],
+  "/trainers/oge-basics/percentages/": [
+    "42",
+    12,
+    12
+  ],
+  "/trainers/oge-basics/percentages/percent-change.html": [
+    "43",
+    12,
+    12
+  ],
+  "/trainers/oge-basics/percentages/percent-choose-question.html": [
+    "44",
+    12,
+    12
+  ],
+  "/trainers/oge-basics/percentages/percent-final-checkpoint.html": [
+    "45",
+    12,
+    12
+  ],
+  "/trainers/oge-basics/percentages/percent-meaning.html": [
+    "46",
+    12,
+    12
+  ],
+  "/trainers/oge-basics/percentages/percent-of-number-and-whole.html": [
+    "47",
+    12,
+    12
+  ],
+  "/trainers/oge-basics/percentages/proportion.html": [
+    "48",
+    12,
+    12
+  ],
+  "/trainers/oge-basics/rounding.html": [
+    "49",
+    11,
+    11
+  ],
+  "/trainers/oge-basics/units-area.html": [
+    "50",
+    11,
+    11
+  ],
+  "/trainers/oge-basics/units-length-time.html": [
+    "51",
+    11,
+    11
+  ],
+  "/trainers/oge-course/": [
+    "52",
+    5,
+    5
+  ],
+  "/trainers/oge-task10-probability.html": [
+    "53",
+    36,
+    36
+  ],
+  "/trainers/oge-task12-formulas-trainer.html": [
+    "55",
+    39,
+    39
+  ],
+  "/trainers/oge13-inequalities-series.html": [
+    "56",
+    44,
+    44
+  ],
+  "/trainers/oge-task14-progressions.html": [
+    "57",
+    48,
+    48
+  ],
+  "/trainers/oge-task17-quadrilaterals.html": [
+    "59",
+    52,
+    52
+  ],
+  "/trainers/oge-task18-grid.html": [
+    "60",
+    54,
+    54
+  ],
+  "/trainers/oge-task20-equations.html": [
+    "61",
+    57,
+    57
+  ],
+  "/trainers/oge-task21-word-problems.html": [
+    "62",
+    59,
+    59
+  ],
+  "/trainers/oge-task22-functions-graphs.html": [
+    "63",
+    60,
+    60
+  ],
+  "/trainers/oge-task23-geometry-calculations.html": [
+    "64",
+    62,
+    62
+  ],
+  "/trainers/oge-task6-fractions.html": [
+    "67",
+    30,
+    30
+  ],
+  "/trainers/oge-task8-powers-roots.html": [
+    "69",
+    33,
+    33
+  ],
+  "/trainers/task19-trainer.html": [
+    "71",
+    55,
+    55
+  ],
+  "/geometry-course/atlas/chords-tangent.html": [
+    "d01",
+    65,
+    66
+  ],
+  "/geometry-course/atlas/inscribed.html": [
+    "d02",
+    51,
+    51
+  ],
+  "/geometry-course/trainers/ch2-p1-t3-proof-sas.html": [
+    "d03",
+    63,
+    64
+  ],
+  "/trainers/oge-basics/multiplication-division/quotient-estimate.html": [
+    "d05",
+    11,
+    11
+  ],
+  "/trainers/oge-task11-graphs-trainer.html": [
+    "d06",
+    38,
+    38
+  ],
+  "/trainers/oge-task9-equations.html": [
+    "d07",
+    34,
+    34
+  ],
+  "/trainers/rounding-stepwise.html": [
+    "d08",
+    13,
+    13
+  ],
+  "/trainers/rounding-stepwise.html?place=1": [
+    "d09",
+    11,
+    11
+  ],
+  "/trainers/rounding-stepwise.html?place=2": [
+    "d10",
+    11,
+    11
+  ],
+  "/trainers/oge-task7-number-line.html": [
+    "roots",
+    31,
+    31
+  ],
+  "/trainers/oge-task15-triangles.html": [
+    "02",
+    49,
+    49
+  ],
+  "/trainers/oge-task16-circle.html": [
+    "d02",
+    51,
+    51
+  ],
+  "/trainers/oge-task24-proofs.html": [
+    "d03",
+    63,
+    64
+  ],
+  "/trainers/oge-task25-geometry.html": [
+    "d01",
+    65,
+    66
+  ]
+};
+  const path=location.pathname.replace(/\/index\.html$/,'/');
+  const place=params.get('place')||before.get('place');
+  const lookup=path.endsWith('/rounding-stepwise.html')&&['1','2'].includes(place)?path+'?place='+place:path;
+  if(!Object.hasOwn(lessons,lookup)||document.querySelector('[data-oge-school]'))return;
+  const [code,p75,p79]=lessons[lookup];
+  const id=x=>document.getElementById(x);
+  const create=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el};
+  const home=path==='/oge/'||path==='/trainers/oge-course/';
+  const select=home&&document.querySelector('.oge-reader select[name="edition"],#oge-reader-edition');
+  const storage='mathexam.oge.book.practice.v1.';
+  function read(k){try{return JSON.parse(localStorage.getItem(storage+k))}catch{return null}}
+  let edition=(params.get('edition')||before.get('edition'))==='79'?'79':'75';
+  const last=read('school.2.last');
+  const linkFrom=read('school.2.extra');
+  const originFor={'17':['01'],'41':['14','19'],'47':['42']};
+  const connected=v=>v&&v.edition===edition&&originFor[code]?.includes(v.k);
+  let extra=null;
+  // Only the four deliberate cross-topic detours offer the original check.
+  if(connected(linkFrom)&&Date.now()>=linkFrom.time&&Date.now()-linkFrom.time<90000){
+    extra=linkFrom;
+    try{history.replaceState({...history.state,ogeBookFrom:extra},'');}catch{}
+  }else if(connected(history.state?.ogeBookFrom))extra=history.state.ogeBookFrom;
+  const key=home&&path==='/oge/'&&last?.k==='01'?'01':code;
+  const from=()=>'/books/oge-practice/?edition='+edition;
+  function url(check){
+    const p=key==='01'?(edition==='79'?4:2):edition==='79'?p79:p75;
+    const back=last?.k===key&&/^(?:\d\d|d\d\d|roots)$/.test(last.back)?'&backTo='+last.back+(last.backScreen==='check'?'&backScreen=check':''):'';
+    return from()+'&t='+(key==='roots'?'40':key)+'&p='+p+(check?'&school=check':'')+back;
+  }
+  const host=create('div');host.dataset.ogeSchool=key;
+  const shadow=host.attachShadow({mode:'open'});
+  const style=create('style',`
+    :host{display:block;flex:1 1 100%;width:100%;min-width:0;max-width:100%;box-sizing:border-box;color-scheme:light}
+    *{box-sizing:border-box}
+    nav{font:600 15px/1.22 system-ui,sans-serif;display:flex;gap:5px;align-items:stretch;max-width:920px;margin:4px auto}
+    a{display:flex;justify-content:center;align-items:center;min-height:44px;flex:1 1 auto;text-align:center;color:#155144;border:1px solid #c0dacf;border-radius:9px;padding:5px 9px;text-decoration:none;background:#f4fbf8;min-width:0}
+    a.go{background:#175f51;color:white;border-color:#175f51}
+    a:hover{text-decoration:underline}a:focus-visible{outline:3px solid #b3610d;outline-offset:1px}
+    nav.top a{font-size:16px}
+    @media(max-width:400px){nav{gap:3px}nav a{font-size:13px;padding:4px 3px;overflow-wrap:anywhere}}
+    @media(max-width:470px){nav{font-size:14px}a{padding:5px 6px}nav.top a{font-size:15px}}
+    @media print{:host{display:none}}
+  `);
+  const nav=create('nav');nav.setAttribute('aria-label','Урок по книге');
+  const plan=create('a',home?'Мой курс по книге':'Мой курс');
+  const warm=create('a','Разминка');
+  const check=create('a','Проверка');check.className='go';
+  function update(){
+    if(select)edition=select.value==='79'?'79':'75';
+    const s=read('school.2.check.'+key);
+    const n=Array.isArray(s?.grades)&&s.grades.length===2?s.grades.filter(x=>x==='solo').length:null;
+    plan.href=from()+'&school=plan';warm.href=url(false);check.href=url(true);
+    if(home&&path==='/oge/'){
+      warm.href='/trainers/oge-course/?edition='+edition;
+      warm.textContent='Карта заданий';
+    }
+    check.textContent=n===null?(home?'Проверить себя':'Проверка'):'Без помощи · '+n+'/2';
+    if(extra){
+      check.href=from()+'&school=check&t='+extra.k;
+      if(/^(?:\d\d|d\d\d|roots)$/.test(extra.back))check.href+='&backTo='+extra.back+(extra.backScreen==='check'?'&backScreen=check':'');
+      check.textContent='К проверке по книге';
+    }
+    if(home){
+      const last=read('school.2.last');
+      const entry=Object.values(lessons).find(r=>r[0]===last?.k);
+      if(path!=='/oge/'&&entry&&entry[0]!==key&&last.edition===edition){
+        warm.href=from()+'&t='+(entry[0]==='roots'?'40':entry[0])+'&p='+entry[edition==='79'?2:1]+(last.screen==='check'?'&school=check':'');
+        warm.textContent='Продолжить';
+      }
+    }
+  }
+  update();window.addEventListener('pageshow',update);window.addEventListener('storage',update);
+  if(select)select.addEventListener('change',update);
+  nav.append(plan,warm,check);shadow.append(style,nav);
+  const bar=document.querySelector('nav.oge-wayfinding');
+  if(home){
+    nav.className='top';
+    const target=document.querySelector('.oge-reader,#book-readers');
+    if(target)target.after(host);
+  }else if(bar){
+    // The native exercise and its first input come before supplementary links.
+    const graphSettings = path==='/trainers/oge-task11-graphs-trainer.html' && id('task11-settings');
+    const quotientExercise = path.endsWith('/quotient-estimate.html') && document.querySelector('main.estimate-page');
+    const roundingExercise = path==='/trainers/rounding-stepwise.html' && document.querySelector('main.page');
+    const fractionExercise = path.endsWith('/fraction-common-denominator.html') && document.querySelector('main.wrap');
+    if(graphSettings)graphSettings.before(host);
+    else if(quotientExercise)quotientExercise.after(host);
+    else if(roundingExercise)roundingExercise.after(host);
+    else if(fractionExercise)fractionExercise.after(host);
+    else bar.after(host);
+  }else{
+    const geometry=id('oge-book-step');
+    if(geometry){
+      host.style.gridColumn="1 / -1";geometry.before(host);
+      const selector=document.querySelector('.bk-course select');
+      if(selector)selector.addEventListener('change',()=>{edition=selector.value==='79'?'79':'75';update()});
+    }
+  }
+  if(key==='05'||key==='64'){
+    const src=create('script');src.src='/assets/oge-book-path.js';document.head.append(src);
+  }
 })();
 
 </script>

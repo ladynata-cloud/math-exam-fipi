@@ -25,6 +25,33 @@ async function graphic(locator) {
   assert(await locator.evaluate(svg => svg.viewBox.baseVal.width > 0 && svg.childElementCount > 0));
 }
 
+// A random opening task can miss a broken reference sheet, especially
+// when lazy images stay inside a collapsed explanation. Check every subtype.
+async function geometrySheets(page) {
+  const missing = await page.evaluate(async () => {
+    const ids = document.body.dataset.ogeGeometry === '17' ? SUBKEYS : Object.keys(SUBS);
+    const files = new Set();
+    for (const key of ids) {
+      const [, , crops] = OgeGeometryDiscovery.config({ key });
+      for (const crop of crops) {
+        const { file, printedPage } = Task19Reference.crops[crop];
+        files.add(file);
+        files.add('/trainers/task19-reference/fipi-oge-2027-page-0' + printedPage + '.png');
+      }
+    }
+    const issues = [];
+    for (const file of files) {
+      const data = MathExamTrainerOffline.media(file);
+      if (!data.startsWith('data:image/png;base64,')) { issues.push(file); continue; }
+      const image = new Image();
+      image.src = data;
+      try { await image.decode(); } catch { issues.push(file); }
+    }
+    return issues;
+  });
+  assert.deepEqual(missing, [], 'missing or broken embedded geometry reference');
+}
+
 async function geometryFigure(page) {
   await graphic(page.locator('#main .ocg-primary-figure svg').first());
 }
@@ -129,6 +156,7 @@ module.exports = {
     assert.equal(await page.locator('#ans').inputValue(), '');
   },
   async 'oge-task16-circle'(page) {
+    await geometrySheets(page);
     const result = await page.evaluate(() => {
       trTask = buildArchive(ARCHIVE.find(task => task.nums.includes('311956')));
       trAtt = 0;
@@ -138,6 +166,11 @@ module.exports = {
       return { central: trTask.p.c, inscribed: trTask.ans };
     });
     assert.deepEqual(result, { central: 48, inscribed: 24 });
+    await page.locator('#ans').fill('2 4');
+    await page.locator('#ans').press('Enter');
+    assert.equal(await page.evaluate(() => trAtt), 0, 'spaces must not convert 2 4 into 24');
+    assert(await page.locator('#ans').isEnabled());
+    await page.locator('#ans').clear();
     await geometryFigure(page);
     await page.locator('#courseHintToggle').click();
     await page.locator('#hintBtn').click();
@@ -148,6 +181,7 @@ module.exports = {
     assert.equal(await page.locator('#courseHintPanel').isVisible(), false);
   },
   async 'oge-task17-quadrilaterals'(page, loadImage) {
+    await geometrySheets(page);
     const setRhombus = (d1, d2) => page.evaluate(({ d1, d2 }) => {
       CUR = build('rhombAreaDiag', { d1, d2 }, { gen: true, srcLab: 'Авторский пример' });
       renderTrain(false);
@@ -162,6 +196,7 @@ module.exports = {
     assert.notEqual(await figure.innerHTML(), original, 'changing diagonals did not update the drawing');
     assert.match(await page.locator('#tzone .task').innerText(), /12\s+и\s+8/);
     await gradeNumber(page, { input: '#ans', check: '#chk', feedback: '#fb', correct: 48, wrong: '42', accepted: /Верно!/ });
+    assert(await page.locator('#ans').isDisabled(), 'keep the submitted answer visible and locked');
     await page.locator('#nxt').click();
     assert.equal(await page.locator('#courseHintPanel').isVisible(), false);
 
@@ -187,6 +222,7 @@ module.exports = {
     for (const image of await crops.all()) await loadImage(image);
   },
   async 'oge-task18-grid'(page) {
+    await geometrySheets(page);
     const answer = await page.evaluate(() => {
       TR.task = archTask(ARCHIVE.find(task => task.id === 89));
       TR.done = false;
@@ -213,5 +249,13 @@ module.exports = {
     await gradeNumber(page, { input: '#ansIn', check: '#chkBtn', feedback: '#fb', correct: '1,5', wrong: '15', accepted: /Верно!/ });
     await page.locator('#nextBtn').click();
     assert.equal(await page.locator('#courseHintPanel').isVisible(), false);
+
+    await page.evaluate(() => startQuiz());
+    await page.locator('#qIn').fill('-999');
+    await page.locator('#qOk').click();
+    await page.locator('#qNext').waitFor();
+    assert.equal(await page.locator('#qIn').inputValue(), '-999');
+    assert(await page.locator('#qIn').isDisabled());
+    assert(await page.locator('#qOk').isDisabled());
   },
 };
