@@ -1344,6 +1344,72 @@ function open(allowed,onError,currentUnit){
 function download(data,name){const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcurrent};root.GeoStore=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
+</script><script>(function(root){
+  'use strict';
+  const key='mathExamGeometry.chords-tangent.proofSketch.v1';
+  let drawing=null;
+  let timer;
+  let dirty=false;
+  let storageAvailable=true;
+  let warning;
+
+  try {
+    drawing=GeoStore.drawing(JSON.parse(root.localStorage.getItem(key)||'null'));
+  } catch {
+    storageAvailable=false;
+  }
+
+  function showWarning(){
+    if(!warning)return;
+    warning.hidden=storageAvailable;
+  }
+
+  function save(){
+    clearTimeout(timer);
+    if(!dirty)return;
+    try {
+      root.localStorage.setItem(key,JSON.stringify(drawing));
+      storageAvailable=true;
+      dirty=false;
+    } catch {
+      storageAvailable=false;
+    }
+    showWarning();
+  }
+
+  function mount(element){
+    const lab=GeoLab.mount(element,{figure:'triangle',goal:'explore'},event=>{
+      if(event.type==='goal'||event.type==='goal-attempt')return;
+      const snapshot=GeoStore.drawing(JSON.parse(event.board.snapshot()));
+      if(!snapshot){
+        storageAvailable=false;
+        showWarning();
+        return;
+      }
+      drawing=snapshot;
+      dirty=true;
+      clearTimeout(timer);
+      timer=setTimeout(save,150);
+    });
+    if(drawing){
+      const restored=GeoStore.drawing(drawing);
+      lab.board.points=restored.points;
+      lab.board.objects=restored.objects;
+      lab.board.update();
+      lab.redraw();
+    }
+    warning=document.createElement('p');
+    warning.className='warning';
+    warning.setAttribute('role','status');
+    warning.textContent='Браузер не смог сохранить этот чертёж. Он доступен, пока открыта вкладка.';
+    showWarning();
+    element.append(warning);
+    return lab;
+  }
+
+  root.addEventListener('pagehide',save);
+  root.GeoProofSketch={mount};
+})(window);
 </script><script>(function(){'use strict';const C=window.COURSE_CONFIG,U=C.unit,P=C.topicProof||C.proof,T=GeoTasks,E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const notice=document.getElementById('storage-notice'),store=GeoStore.open(C.catalog.map(x=>x.id),m=>{notice.hidden=false;notice.textContent=m;},U.id),root=document.getElementById('lesson'),labels=['Понять','Исследовать','Доказать','Решить с опорой','Самостоятельно','Своими словами'],sequence=[1,0,2,3,4,5];let state=store.get(U.id),lab=null,timer=null,pending=null,showHint=false;
 function save(event){state=store.put(U.id,state,event)||state;if(state._conflict)setTimeout(render,0);}function defer(){store.checkpoint(U.id,state);clearTimeout(timer);timer=setTimeout(()=>save(),200);}window.addEventListener('pagehide',()=>{clearTimeout(timer);save();});
@@ -1380,7 +1446,7 @@ if(state.stage===5)h+='<h2>Теперь объясни сам</h2><p><strong>З�
 root.innerHTML=h+footer()+retainedUI();
 if(state.stage===0&&document.getElementById('extra-model')){GeoExperiments.mount(document.getElementById('extra-model'),C.experiment);}
 if(state.stage===1){GeoInvestigations.mount(document.getElementById('topic-investigation'),U.id,state.research,v=>{state.research=v;defer();});lab=GeoLab.mount(document.getElementById('geo-board'),{figure:U.figure,goal:U.goal},ev=>{state.moved=ev.moved||state.moved;state.drawing=JSON.parse(ev.board.snapshot());state.construction=ev.board.goal(U.goal).ok;if(ev.type==='reset')state.moved=false;defer();});if(state.drawing){lab.board.points=state.drawing.points;lab.board.objects=state.drawing.objects;lab.board.update();lab.redraw();}GeoExperiments.mount(document.getElementById('extra-model'),C.experiment);}
-if(state.stage===2){const el=document.getElementById('proof-board');GeoLab.mount(el,{figure:'triangle',goal:'explore'},()=>{});}
+if(state.stage===2){const el=document.getElementById('proof-board');GeoProofSketch.mount(el);}
 if(state.stage===3||state.stage===4){const a=document.getElementById('answer');if(a)a.value=state.draft;}
 root.querySelector('h2')?.setAttribute('tabindex','-1');}
 function answerUI(mode){return '<form id="answer-form" data-mode="'+mode+'"><label for="answer">Твой ответ</label><div class="answer-row"><input id="answer" autocomplete="off" spellcheck="false" placeholder="Число, дробь или ответ словами"><button class="primary" type="submit">Проверить</button></div></form><p class="muted">Дроби: <code>3/4</code>, корень: <code>sqrt(5)</code>, π: <code>2*pi</code>. Координаты: <code>2; -3</code>. Для десятичного ответа достаточно трёх знаков после запятой.</p><p id="answer-feedback" class="feedback" role="status"></p>';}
