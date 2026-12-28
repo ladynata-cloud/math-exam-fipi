@@ -2755,10 +2755,10 @@
       "sourceSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e"
     },
     "trainers/oge-1-5-trainers/practice-1-5-tires.html": {
-      "beforeSha256": "d091cb350e4b2dd7352e6771f8c61833a0ae751c01affb580d31abc02f082d99",
-      "afterSha256": "9cadbc6bb3d5eea3beb7862c6dae926ab9406e9f8c960eddee1ac82fff77e6fc",
+      "beforeSha256": "b331553d6a9a6094215b79f9a15f68ac4ee078122e17f67037a06f5a5f4ced59",
+      "afterSha256": "5bb7766f917c735d4579970888f7d03a3cd9641db3bfbe44bcd3c419b02b43c1",
       "placement": "before-head-close",
-      "sourceSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e"
+      "sourceSha": "b1ff0a9532b1ec2eda3b5b299b90e59b55a6c25d"
     },
     "trainers/oge-2027-analogue-1.html": {
       "beforeSha256": "391306468ebb767fd6bddc6b90099979c9bcc5fe7c00cb99c75ae0a0cd78d68e",
@@ -11038,6 +11038,22 @@
         "afterSha256": "22112d50e72e4c83fffaec1485c9543ba118459941290d763a51054ae3e4ba12",
         "placement": "before-head-close",
         "sourceSha": "0d9e60b3f38feb81b11385861ccee1a5c5c40cb3"
+      },
+      "reason": "Identify the reviewed public lesson with its existing unchanged navigator pair.",
+      "bindingScope": "Only this exact public page."
+    },
+    {
+      "previousSourceSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e",
+      "sourceBaseSha": "b1ff0a9532b1ec2eda3b5b299b90e59b55a6c25d",
+      "task": "docs/tasks/SCHOOL_TIRE_TABLE_20261228.md",
+      "changedPaths": [
+        "trainers/oge-1-5-trainers/practice-1-5-tires.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "d091cb350e4b2dd7352e6771f8c61833a0ae751c01affb580d31abc02f082d99",
+        "afterSha256": "9cadbc6bb3d5eea3beb7862c6dae926ab9406e9f8c960eddee1ac82fff77e6fc",
+        "placement": "before-head-close",
+        "sourceSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e"
       },
       "reason": "Identify the reviewed public lesson with its existing unchanged navigator pair.",
       "bindingScope": "Only this exact public page."

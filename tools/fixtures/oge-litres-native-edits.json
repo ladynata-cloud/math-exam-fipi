@@ -387,7 +387,7 @@
   },
   "trainers/oge-1-5-trainers/practice-1-5-tires.html": {
     "beforeSha256": "248595abc0709bb1f13cac1a9d4fe70d03c57f8aac6fbf20616640a0149df752",
-    "afterSha256": "9cadbc6bb3d5eea3beb7862c6dae926ab9406e9f8c960eddee1ac82fff77e6fc",
+    "afterSha256": "5bb7766f917c735d4579970888f7d03a3cd9641db3bfbe44bcd3c419b02b43c1",
     "changes": [
       {
         "offset": 34131,
@@ -410,22 +410,32 @@
         "after": "goToStep(idx"
       },
       {
-        "offset": 162675,
+        "offset": 135111,
+        "before": "    ${subHTML('t1-final','3',`Выбери ${extreme}`,`Из подходящих ширин <span class=\"math\">{${okW.join(', ')}}</span> выбери <b>${extreme}</b>.`,'мм',`${extN.charAt(0).toUpperCase()+extN.slice(1)} из {${okW.join(', ')}} — это ${ans}.`,true)}\n",
+        "after": "    ${subHTML('t1-final','3',`Выбери ${extreme}`,`Из подходящих ширин <span class=\"math\">{${okW.join(', ')}}</span> выбери <b>${extreme}</b>.`,'мм',`В столбце ${disk}″ пропусти строки с прочерком. Сравни ширины слева у оставшихся строк и выбери ${extreme}.`,true)}\n"
+      },
+      {
+        "offset": 136782,
+        "before": "  CHECKS['t1-final']={correct:ans,tol:0.5,stepIdx:2,isFinal:true,hint:v=>{ const other=mode==='min'?Math.max.apply(null,okW):Math.min.apply(null,okW); if(Math.abs(v-other)<0.5) return `Это ${mode==='min'?'самое большое':'самое маленькое'} значение. А нужно ${extN}: ${ans}.`; if(v<100) return 'Это профиль/диск, а в ответ — ширина шины в мм.'; return `${extN.charAt(0).toUpperCase()+extN.slice(1)} из {${okW.join(', ')}} — это ${ans}.`; }};\n",
+        "after": "  CHECKS['t1-final']={correct:ans,tol:0.5,stepIdx:2,isFinal:true,hint:v=>{\n    if(v===disk) return 'Это диаметр диска в дюймах. Найди его столбец, а ширину в миллиметрах прочитай слева.';\n    const row=compat.rows.find(r=>r.w===v);\n    if(!row) return 'Такой строки в таблице нет. Проверь ширину в первом столбце. Она указана в миллиметрах.';\n    if(!row.cells[disk]) return `В строке ${v} мм под ${disk}″ стоит прочерк. Ищи в этом столбце строки с маркировкой шины.`;\n    return `Эта ширина подходит для диска ${disk}″. Есть ли в этом столбце шина ${mode==='min'?'меньшей':'большей'} ширины?`;\n  }};\n"
+      },
+      {
+        "offset": 163113,
         "before": "loadVariant(idx",
         "after": "restoreSolvedCards(){\n  // Each code fixes all five questions. Rebuild only previously accepted\n  // final answers, without submitting checks or increasing the streak.\n  for(const [id,check] of Object.entries(CHECKS)){\n    if(!check.isFinal || !prog.solvedSteps[check.stepIdx]) continue;\n    const sub=document.getElementById(id);\n    const input=sub.querySelector('.substep-input');\n    input.value=fmt(check.correct);\n    input.classList.add('correct');\n    markSubstepDone(sub);\n    showFb(sub.querySelector('.substep-feedback'),'correct','<b>Верно!</b> Ответ сохранён.');\n  }\n}\nfunction loadVariant(idx,reset=false"
       },
       {
-        "offset": 163444,
+        "offset": 163882,
         "before": "{ solvedSteps:[false,false,false,false,false,false,false], streak:0, currentStep:0 }",
         "after": "loadProgFor(VARIANTS[state.variantIdx].code,reset)"
       },
       {
-        "offset": 163533,
+        "offset": 163971,
         "before": "goToStep(0);\n  saveStore(",
         "after": "restoreSolvedCards();\n  goToStep(prog.currentStep"
       },
       {
-        "offset": 165784,
+        "offset": 166222,
         "before": "loadVariant(state.variantIdx)",
         "after": "{\n    if(confirm('Сбросить ответы и прогресс только в этом варианте?')) loadVariant(state.variantIdx,true);\n  }"
       }

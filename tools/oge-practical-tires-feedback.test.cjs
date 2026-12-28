@@ -55,6 +55,17 @@ test('all 21 variants show the native five questions and exact givens together w
    const stream=doc.querySelector('#tvl-task-stream'),pane=doc.querySelector('#tvl-tables-pane');assert.ok(stream&&pane);
    for(const id of taskIds){const section=doc.querySelector('#section-'+id);assert.equal(section.closest('#tvl-task-stream'),stream);visible(section.querySelector('.card-intro'),w);visible(section.querySelector('[data-pd-main="1"] input'),w);const toggle=section.querySelector('.pd-toggle');visible(toggle,w);assert.equal(toggle.textContent,helpLabels[id]);}
    const expected=w.eval('VD.v.t1.compat'),table=doc.querySelector('#tvl-tables-pane .compat-table');visible(table,w);assert.equal(table.closest('.pd-panel,details'),null,'essential table is outside optional help');assert.equal(table.querySelectorAll('.win,.col-hl').length,0);
+   // Read the minimum/maximum from the table independently of the answer key.
+   const {disk,mode}=w.eval('VD.v.t1');
+   const widths=expected.rows.filter(row=>row.cells[disk]).map(row=>row.w);
+   const goal=Math[mode](...widths), final=w.eval("CHECKS['t1-final']");
+   assert.equal(final.correct,goal);
+   for(const row of expected.rows){
+    if(row.w===goal)continue;
+    const message=final.hint(row.w);
+    assert.ok(!message.includes(String(goal)),message);
+    assert.match(message,!row.cells[disk]?/прочерк/:mode==='min'?/меньшей/:/большей/);
+   }
    assert.deepEqual([...table.querySelectorAll('thead th')].slice(1).map(n=>n.textContent),Array.from(expected.disks,d=>d+'″'));
    assert.deepEqual([...table.querySelectorAll('tbody tr')].map(tr=>[...tr.cells].map(n=>n.textContent)),Array.from(expected.rows,r=>[String(r.w),...Array.from(expected.disks,d=>String(r.cells[d]||'—'))]));
    const master=doc.querySelector('#master-table');assert.equal(master.closest('#tvl-tables-pane'),pane);visible(master,w);assert.equal(doc.querySelectorAll('#master-table').length,1);assert.equal(doc.querySelectorAll('.tlf-shared-calculations').length,0,'one editable table replaces read-only copies');
