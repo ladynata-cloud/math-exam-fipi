@@ -990,7 +990,8 @@
     const publicGrade = root.MathExamPublicAssistantData?.publicGradeRoute?.(root.location.pathname,root.location.search);
     const planSkill = document.referrer === root.location.origin+'/' && [
       '/ege-profil/trainers/trigonometry.html?topic=equations&skills=1',
-      '/ege-profil/trainers/derivative-t8.html?skills=1'
+      '/ege-profil/trainers/derivative-t8.html?skills=1',
+      '/ege-profil/trainers/planimetry-yashchenko-t1.html?skills=1'
     ].some(route => root.location.href === root.location.origin+route);
     if (!shelf && (selectedGrade || publicGrade || planSkill || /^(?:|\?start=(?:part|strips))$/.test(root.location.search)) &&
         (hub || planes || path.startsWith('/pedagogam/') || document.referrer?.startsWith(root.location.origin + '/')) &&

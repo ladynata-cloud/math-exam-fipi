@@ -7,7 +7,10 @@ const demoMode=window.self!==window.top;
 let state=blank(), writable=true, cleanup=null, active=null;
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fmt(v){return e(v).replace(/\{\{mix:([−\-\d]+):([\d]+):([\d]+)\}\}/g,(_,w,n,d)=>'<span class="mixed">'+w+'<span class="fra"><span>'+n+'</span><span>'+d+'</span></span></span>').replace(/\{\{frac:([^{}:]+):([^{}]+)\}\}/g,(_,n,d)=>'<span class="fra" role="math" aria-label="('+n+') разделить на ('+d+')"><span>'+n+'</span><span>'+d+'</span></span>').replace(/\n/g,'<br>');}
-const byId=Object.fromEntries(D.lessons.map(l=>[l.id,l])), skills=Object.fromEntries(M.skills.map(s=>[s.id,s])), taskById=Object.fromEntries(D.lessons.flatMap(l=>l.tasks.map(t=>[t.id,t])));
+const equationPractice = new Set(['signed-divide', 'like-terms', 'linear-equation', 'signed-multiply']);
+const chapterSkills = (M.courseSkills || []).filter(skill => equationPractice.has(skill.id));
+const skills = Object.fromEntries([...M.skills, ...chapterSkills].map(skill => [skill.id, skill]));
+const byId=Object.fromEntries(D.lessons.map(l=>[l.id,l])), taskById=Object.fromEntries(D.lessons.flatMap(l=>l.tasks.map(t=>[t.id,t])));
 
 function record(v){return !!v&&typeof v==='object'&&!Array.isArray(v);}
 function taskSignature(t){return t.prompt+'\u241f'+t.answer+'\u241f'+(t.answerFormat||'');}

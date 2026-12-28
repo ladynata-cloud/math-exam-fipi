@@ -168,3 +168,15 @@ test('probe practice resolves a public exercise and distinguishes the operation'
   assert.equal(m.practiceFor('geometry',0,registry),null);
   assert.equal(m.practiceFor('fractions',1,{get:()=>({url:'/learning/#private'})}),null);
 });
+
+test('exam geometry opens the existing base and profile lessons for the same topic',()=>{
+  require('../ege-baza/registry.js');
+  const base=global.EgeBazaRegistry.pathFoundation[9].find(item=>item.id==='area-basics');
+  const profile=require('../ege-profil/registry.js').TRAINERS['ege-t1-yashchenko'];
+  const profileMap=require('../ege-profil/skill-map-data.js').trainers['planimetry-yashchenko'];
+  const school=m.lessonRoute('school','geometry',registry);
+  assert.equal(school.href,'/geometry-course/textbook/#atanasyan-7-9-main-1-part-1');
+  assert.equal(m.lessonRoute('base','geometry',registry).href,new URL(base.href,'https://mathexam.space/ege-baza/').pathname);
+  assert.equal(m.lessonRoute('profile','geometry',registry).href,'/ege-profil/'+profile.file+'?skills=1');
+  assert.equal(profileMap.challenges[0].id,'planimetry-yashchenko-design');
+});

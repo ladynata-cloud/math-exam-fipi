@@ -71,12 +71,13 @@
     return allow.has(path) ? path : '';
   };
   const arrival = performance.getEntriesByType('navigation')[0]?.name;
-  // Only these two complete public destinations may bypass the generic
+  // Only these complete public destinations may bypass the generic
   // query filter. They never become sources or use a stored return hint.
   const skill = window.navigation?.currentEntry && document.referrer === location.origin+'/' &&
     (!arrival || arrival === location.href) && [
       '/ege-profil/trainers/trigonometry.html?topic=equations&skills=1',
-      '/ege-profil/trainers/derivative-t8.html?skills=1'
+      '/ege-profil/trainers/derivative-t8.html?skills=1',
+      '/ege-profil/trainers/planimetry-yashchenko-t1.html?skills=1'
     ].some(route => location.href === location.origin+route);
   const here = skill ? new URL(location.href) : readURL(location.href);
   if (!here || !skill && arrival && !readURL(arrival)) return;
