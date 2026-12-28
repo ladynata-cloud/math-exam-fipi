@@ -1555,7 +1555,7 @@
   },
   "trainers/oge13-inequalities-series.html": {
     "beforeSha256": "b3e7d997e9e5b4827440ef468d325f6fca5f28131bcef2602e7d950d9e06d0fa",
-    "afterSha256": "735b2883251d38598f535edcdddde770c2f9bf910d75369d31a649fa329bc403",
+    "afterSha256": "a5e1f2b2239d0ddbe24345678b63139fb5bf67c380dac5511a4cd29b9c1b44f0",
     "changes": [
       {
         "offset": 15975,
@@ -1563,14 +1563,19 @@
         "after": "const assistedKey='mathExam.oge13.assisted.v1';\nconst assistedTasks=new Set();\nfunction readAssistedTasks(){\n if(window.OgeCourseSharedMode)return;\n try{\n  const values=JSON.parse(localStorage.getItem(assistedKey)||'[]');\n  if(Array.isArray(values))for(const value of values){\n   if(typeof value!=='string')continue;\n   const match=/^(linear|quad|graph|special|systems):(\\d+)$/.exec(value);\n   if(match&&Number(match[2])<DATA[match[1]].length)assistedTasks.add(value);\n  }\n }catch{}\n}\nfunction markAssisted(){\n if(window.OgeCourseSharedMode)return;\n readAssistedTasks();\n assistedTasks.add(mod+':'+idx[mod]);\n try{localStorage.setItem(assistedKey,JSON.stringify([...assistedTasks]));}catch{}\n}\n"
       },
       {
-        "offset": 28612,
-        "before": "checked=ok;if(!ok||!revealedSteps)rec(ok);setMsg(ok?(revealedSteps",
-        "after": "readAssistedTasks();\n const assisted=revealedSteps>0||assistedTasks.has(mod+':'+idx[mod]);\n checked=ok;if(!ok||!assisted)rec(ok);setMsg(ok?(assisted"
+        "offset": 28296,
+        "before": "",
+        "after": "function incorrectFeedback(t){\n const fallback='Пока не сходится. Можно изменить ответ или открыть подсказку.';\n if(mod==='linear'){\n  const source=T13L.source(t);\n  if(!source)return fallback;\n  const onLeft=choice=>choice.startsWith('(−∞; ');\n  const edge=choice=>onLeft(choice)?choice.split('; ')[1].slice(0,-1):choice.slice(1,choice.indexOf(';'));\n  if(edge(selectedChoice)!==edge(t.ans)||onLeft(selectedChoice)===onLeft(t.ans))return fallback;\n  const limit=T13L.number(source.boundary);\n  const probe=onLeft(selectedChoice)?Math.ceil(limit)-1:Math.floor(limit)+1;\n  const reason=T13L.number(source.a)<0?'Если после переноса x влево делишь на отрицательное число, знак меняется. ':'';\n  return 'Граница найдена верно, но луч направлен в другую сторону. '+reason+\n    'Подставь x = '+T13L.fmt(probe)+' из выбранного луча в исходное неравенство.';\n }\n if(mod==='quad'){\n  const expected=correctZones(t);\n  const outside=selectedZones[0]&&!selectedZones[1]&&selectedZones[2];\n  const inside=!selectedZones[0]&&selectedZones[1]&&!selectedZones[2];\n  if(outside&&expected[1]){\n   const probe=T13L.div(T13L.add(T13L.q(t.l1),T13L.q(t.l2)),T13L.q(2));\n   return 'Ты выбрал два внешних промежутка. Проверь знак выражения между корнями, например при x = '+T13L.html(probe)+'.';\n  }\n  if(inside&&!expected[1]){\n   const probe=Math.floor(t.r2)+1;\n   return 'Ты выбрал только средний промежуток. Проверь знак выражения за правым корнем при x = '+T13L.fmt(probe)+'.';\n  }\n }\n return fallback;\n}\n"
       },
       {
-        "offset": 35607,
-        "before": "revealedSteps=Math.min(workedSteps(mod,current(),idx[mod]).length,revealedSteps+1);renderWorkedSteps();}\nfunction showSolution(){",
-        "after": "markAssisted();revealedSteps=Math.min(workedSteps(mod,current(),idx[mod]).length,revealedSteps+1);renderWorkedSteps();}\nfunction showSolution(){markAssisted();"
+        "offset": 30442,
+        "before": " checked=ok;if(!ok||!revealedSteps)rec(ok);setMsg(ok?(revealedSteps?'Верно! Решено с пошаговым объяснением. Для самостоятельной проверки выбери другое задание.':'Верно!'):'Пока не сходится. Можно изменить ответ или открыть подсказку.',ok?'ok':'err');renderAll();\n",
+        "after": " readAssistedTasks();\n const assisted=revealedSteps>0||assistedTasks.has(mod+':'+idx[mod]);\n checked=ok;if(!ok||!assisted)rec(ok);setMsg(ok?(assisted?'Верно! Решено с пошаговым объяснением. Для самостоятельной проверки выбери другое задание.':'Верно!'):incorrectFeedback(t),ok?'ok':'err');renderAll();\n"
+      },
+      {
+        "offset": 37316,
+        "before": "function revealWorkedStep(){revealedSteps=Math.min(workedSteps(mod,current(),idx[mod]).length,revealedSteps+1);renderWorkedSteps();}\nfunction showSolution(){const t=current();solution=true;checked=true;hintOpen=true;if(mod==='quad'){selectedZones=correctZones(t).slice();setMsg('Ответ: '+mathHtml(answerText(t)),'warn')}else{selectedChoice=t.ans;setMsg('Ответ: '+mathHtml(t.ans),'warn')}renderAll();}\n",
+        "after": "function revealWorkedStep(){markAssisted();revealedSteps=Math.min(workedSteps(mod,current(),idx[mod]).length,revealedSteps+1);renderWorkedSteps();}\nfunction showSolution(){markAssisted();const t=current();solution=true;checked=true;hintOpen=true;if(mod==='quad'){selectedZones=correctZones(t).slice();setMsg('Ответ: '+mathHtml(answerText(t)),'warn')}else{selectedChoice=t.ans;setMsg('Ответ: '+mathHtml(t.ans),'warn')}renderAll();}\n"
       }
     ]
   },
