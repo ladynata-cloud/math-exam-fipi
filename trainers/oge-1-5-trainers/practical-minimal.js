@@ -242,6 +242,7 @@ function startWorksheet(){
   const losesSign=matching&&/^[+-]/.test(raw)&&raw.length-1===all('.pv-question-condition tbody tr',card).length;
   if(!raw||(code?/^[+-]?\d+$/.test(raw)&&!losesSign:fraction||decimal))return;
   event.preventDefault();event.stopPropagation();
+  card.__practicalQuestion.options.onInvalidNumber?.();
   input.setAttribute('aria-invalid','true');
   one('.pv-feedback',card).textContent=code?'Запиши только номера подряд, без знаков и букв.':(one('.pv-format',card)?.textContent||'Запиши ответ числом, без букв и единиц измерения.');
   input.focus();

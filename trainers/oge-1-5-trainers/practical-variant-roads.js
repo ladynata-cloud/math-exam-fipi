@@ -230,6 +230,17 @@
       });
     }
 
+    // The worksheet rejects malformed notation before the native checker runs.
+    // Keep the sanitized draft and mirror its error without charging an attempt.
+    function invalidNumber(index) {
+      if (index === 0) return;
+      const candidate = getState();
+      candidate.view.taskIndex = index;
+      candidate.tasks[index].checked = true;
+      candidate.tasks[index].feedback = 'invalid-number';
+      commitLocalState(candidate, { render: false });
+    }
+
     function check(index, values) {
       return inNative(() => {
         const selected = getState();
@@ -275,7 +286,7 @@
         // Native feedback is reused after a remote state update, without deriving
         // or presenting answer keys in an unanswered question.
         const status = record.feedback === 'none' ? undefined : { ok: record.feedback === 'correct', message: record.feedback === 'correct' ? 'Верно! Задание решено.' : record.feedback === 'incomplete' ? 'Заполни все строки.' : record.feedback === 'invalid-number' ? 'Введи число.' : 'Проверь ответ и попробуй ещё раз.' };
-        return api.question({ id: current.selection.variantKey + '-' + (index + 1), number: index + 1, condition: capture.condition, fields, page: 'roads-grid', helpType: helpTypes[index], onDraft: values => draft(index, values), check: values => check(index, values), status,
+        return api.question({ id: current.selection.variantKey + '-' + (index + 1), number: index + 1, condition: capture.condition, fields, page: 'roads-grid', helpType: helpTypes[index], onDraft: values => draft(index, values), onInvalidNumber: () => invalidNumber(index), check: values => check(index, values), status,
           helpSteps: index === 0 ? ['Найди в описании место, где шоссе поворачивает.', 'Определи направление поворота и проследи путь от начала до конца.', 'Сопоставь названия с номерами на плане.'] : undefined,
           helpNative: () => markup(capture.hint.replace(/из задачи 3/g, 'между начальным и конечным пунктами').replace(/сплошные синие линии/g, 'сплошные линии') + '<details><summary>Показать полное решение</summary>' + capture.solution + '</details>') });
       });
