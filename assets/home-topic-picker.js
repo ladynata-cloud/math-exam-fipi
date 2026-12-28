@@ -246,6 +246,36 @@
   const strips=original?.querySelector('.picker-strips');
   if (!original || !links || !fold || !summary || !strips || fold.open || original.contains(document.activeElement)) return;
 
+  function dockNavigator(){
+    const host=document.getElementById('maxexam-public-assistant');
+    const brand=document.querySelector('header.site-header .container > a.logo');
+    const shadow=host?.shadowRoot;
+    if(!brand || !shadow?.querySelector('.launcher')) return;
+    // On phones the fixed launcher can sit on the answer or restart button.
+    const phone = window.matchMedia('(max-width:760px)');
+    const style=document.createElement('style');
+    style.textContent=`@media screen and (max-width:760px) {
+      :host([data-small-launcher]) .launcher {position:static;display:flex;justify-content:center;
+        min-height:44px;width:44px;height:44px;border-radius:50%;box-shadow:none;padding:6px}
+      :host([data-small-launcher]) .launcher .launcher-label {
+        position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+      }
+      .panel {bottom:12px;max-height:calc(100dvh - 24px)}
+    }`;
+    shadow.append(style);
+    const placeHome = () => {
+      const focus = shadow.activeElement;
+      if (phone.matches) brand.before(host);
+      else document.body.append(host);
+      focus?.focus({preventScroll:true});
+    };
+    placeHome();
+    phone.addEventListener?.('change',placeHome);
+  }
+  // The public navigator is a deferred script later in the document.
+  if(document.getElementById('maxexam-public-assistant'))dockNavigator();
+  else document.addEventListener('DOMContentLoaded',dockNavigator,{once:true});
+
   const firstCard=document.createElement('div');
   firstCard.className='mx-home-puzzles';
   firstCard.innerHTML=`<section class="riddle" id="mxq-riddle" aria-label="Загадки">

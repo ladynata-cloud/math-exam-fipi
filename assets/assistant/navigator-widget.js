@@ -190,27 +190,6 @@
       local.textContent = '.launcher{position:static;display:flex;min-height:44px;width:44px;height:44px;padding:6px;justify-content:center;border-radius:50%;box-shadow:none}.launcher-label{display:none}';
       shadow.append(local);
       courseSlot.append(host);
-    } else if (document.body.classList.contains('math-home') &&
-               document.querySelector('header.site-header .container > a.logo') && root.matchMedia) {
-      // On phones the fixed launcher can sit on the answer or restart button.
-      const brand = document.querySelector('header.site-header .container > a.logo');
-      const phone = root.matchMedia('(max-width:760px)');
-      shadow.append(element('style', `@media screen and (max-width:760px) {
-        :host([data-small-launcher]) .launcher {position:static;display:flex;justify-content:center;
-          min-height:44px;width:44px;height:44px;border-radius:50%;box-shadow:none;padding:6px}
-        :host([data-small-launcher]) .launcher .launcher-label {
-          position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap
-        }
-        .panel {bottom:12px;max-height:calc(100dvh - 24px)}
-      }`));
-      const placeHome = () => {
-        const focus = shadow.activeElement;
-        if (phone.matches) brand.before(host);
-        else document.body.append(host);
-        focus?.focus({preventScroll:true});
-      };
-      placeHome();
-      phone.addEventListener?.('change',placeHome);
     } else document.body.append(host);
 
     function addMessage(text, visitor) {
@@ -827,23 +806,6 @@
       return;
     }
     const { links, anchor: selector = 'nav.oge-wayfinding', position = 'afterend', match, watch, lesson = true } = route;
-    if (path === '/trainers/oge-basics/fraction-meaning.html') {
-      // The links appear before the optional lesson CSS and practice controls arrive.
-      // Keep the first frame readable even if the extra stylesheet fails.
-      document.head.append(element('style', `
-        @media screen {
-          .wrap > .view {animation:none}
-          :where(nav.oge-wayfinding, nav.trainer-entry-links) {
-            display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;
-            margin:6px auto;padding:0 12px;max-width:68rem
-          }
-          :where(nav.oge-wayfinding, nav.trainer-entry-links) a {
-            display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere
-          }
-          #bs-chocolate > .bs-act {margin-top:14px}
-          #bs-chocolate .bs-note:not(:empty), #bs-chocolate .bs-done {margin-block:10px}
-        }`));
-    }
     let menu;
     let examplesNode;
     let previousAnchor;

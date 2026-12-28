@@ -532,6 +532,22 @@
     const prompt = $('practicePrompt'), answer = $('practiceAnswer'), nativeCheck = $('checkTask'), feedback = $('practiceFeedback');
     const normalHelp = host.querySelector('.bh-toggle');
     if (!normalHelp || !api?.state || !api.makePracticeTask || !api.answerEqual || !plans[contentId] || $('bs-work')) return;
+    if (contentId==='fraction-meaning') {
+      // Preserve readable links and opaque exercise cards without the optional lesson CSS.
+      document.head.append(el('style','', `
+        @media screen {
+          .wrap > .view {animation:none}
+          :where(nav.oge-wayfinding, nav.trainer-entry-links) {
+            display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;
+            margin:6px auto;padding:0 12px;max-width:68rem
+          }
+          :where(nav.oge-wayfinding, nav.trainer-entry-links) a {
+            display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere
+          }
+          #bs-chocolate > .bs-act {margin-top:14px}
+          #bs-chocolate .bs-note:not(:empty), #bs-chocolate .bs-done {margin-block:10px}
+        }`));
+    }
     const panel = el('section','bs-work');
     panel.id='bs-work';
     panel.setAttribute('aria-label','Решение по шагам');
