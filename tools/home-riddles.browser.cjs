@@ -29,7 +29,6 @@ async function verify(width) {
     await page.goto(origin + '/');
     const byId = id => page.locator('#mxq-' + id);
     const click = id => byId(id).click();
-    const action = name => byId('play').locator('[data-go="' + name + '"]').click();
     const choose = (key, index) => byId('play').locator('[data-' + key + '="' + index + '"]').click();
     const fits = async () => {
       const issues = await page.evaluate(() => {
@@ -53,10 +52,6 @@ async function verify(width) {
     assert.equal(await byId('practice').getAttribute('href'),origin + '/trainers/oge-basics/percentages/percent-change.html');
     if (width <= 760) assert((await byId('riddle').boundingBox()).y < (await page.locator('#vybor .choices').boundingBox()).y);
     await fits();
-    const submit = async(id,value) => {
-      await byId(id).fill(value);
-      await byId(id).press('Enter');
-    };
     if(width<=760){
       const launcher=page.locator('header #maxexam-public-assistant .launcher');
       assert.equal(await launcher.evaluate(el=>getComputedStyle(el).position),'static');
@@ -66,99 +61,85 @@ async function verify(width) {
       await chat.press('Escape');
       assert(!await chat.isVisible());
     }
+    const visualOnly = async () => {
+      assert.equal(await byId('riddle').locator('form,textarea,input:not([type=range])').count(),0);
+      assert.doesNotMatch(await byId('riddle').innerText(),/Верни прежнюю цену|Проверить|Нужна подсказка/);
+      await fits();
+    };
     await choose('try', 2);
-    assert.match(await byId('play').innerText(), /осталось заплатить/);
+    assert.match(await byId('receipt').innerText(),/осталось заплатить/);
     await click('again');
     await choose('try', 1);
-    assert.match(await byId('play').innerText(), /36\s%/);
-    assert.doesNotMatch(await byId('play').innerText(), /80/);
-    await submit('stepNum','80 ₽');
-    assert.match(await byId('play').innerText(),/Верно, экономия 36 %/);
+    await click('cut');
+    assert.match(await byId('receipt').innerText(),/Верно!.*36\s%/);
     await click('again');
-
-    const cases = [
-      [0, '20', '25', /20 % от цены/],
-      [2, '45', '60', /три четверти/],
-      [1, '<', '=', /знак у произведения/],
-      [0, '9', '2', /остался после деления/],
-      [0, '6', '5', /шаг раньше/]
-    ];
-    for (const [i,[guess,miss,correct,feedback]] of cases.entries()) {
-      await fits();
-      await choose('try', guess);
-      if (i === 0) {
-        assert.match(await byId('play').innerText(), /если сложить/);
-        assert.doesNotMatch(await byId('play').innerText(), /80/);
-        await submit('stepNum','');
-        assert.equal(await byId('stepHelp').isVisible(),false);
-        await submit('stepNum','100');
-        assert.match(await byId('stepHint').innerText(), /Вычти/);
-        assert(await byId('stepHelp').isVisible());
-        await fits();
-        await submit('stepNum','80');
-      } else if (i === 1) {
-        await set('weight', 80);
-        assert.match(await byId('portions').innerText(), /Поровну/);
+    for (const [i,guess] of [0,2,1,0,0].entries()) {
+      await visualOnly();
+      await choose('try',guess);
+      await visualOnly();
+      if(i===0) {
+        const money=async(price,saved)=>{
+          assert.equal(await byId('pay').textContent(),price+' ₽');
+          assert.equal(await byId('save').textContent(),saved+' ₽');
+          assert.equal(await byId('coins').locator('use.mxq-stash').count(),saved);
+          assert.equal(await byId('coins').locator('use:not(.mxq-stash)').count(),price);
+        };
+        assert.match(await byId('receipt').innerText(),/сложить/);
+        await money(80,20);
+        await click('cut');
+        await money(64,36);
+        await visualOnly();
+        await click('undo');
+        await money(80,20);
+        await click('undo');
+        await money(100,0);
+        await click('cut');
+        await money(80,20);
+      } else if(i===1) {
+        await set('weight',80);
+        assert.match(await byId('portions').innerText(),/Поровну/);
         await set('weight',60);
         assert.match(await byId('portions').innerText(),/У Ани на 10/);
         assert.equal(await byId('practice').getAttribute('href'),origin+'/trainers/oge-basics/fraction-meaning.html?from=chocolate');
-      } else if (i === 3) {
-        await submit('stepNum','7');
-        assert.match(await byId('stepHint').innerText(),/На 7 делить можно/);
-        await submit('stepNum','0');
-        assert.match(await byId('play').innerText(),/Ноль тоже корень/);
-      } else if (i === 4) {
-        await action('step');
-        await action('back');
-        await action('six');
-        assert.match(await byId('lead').innerText(), /61 < 64/);
-        for(const [a,b] of [[61,64],[51,32]]){
+      } else if(i===2) {
+        const power=n=>byId('powers').locator('[data-power="'+n+'"]').click();
+        const results=()=>byId('powerWork').locator('.mx-power-result').allTextContents();
+        assert.deepEqual(await results(),['−9','+9']);
+        await power(3);
+        assert.deepEqual(await results(),['−27','−27']);
+        await visualOnly();
+        await power(2);
+        assert.deepEqual(await results(),['−9','+9']);
+        assert((await byId('practice').getAttribute('href')).endsWith('/school/makarychev7/#lesson/p18/2'));
+      } else if(i===3) {
+        assert.match(await byId('rootNote').innerText(),/x\s=\s0/);
+        await click('divideRoot');
+        assert.match(await byId('rootPlot').textContent(),/x ≠ 0/);
+        assert.match(await byId('rootNote').innerText(),/ноль исключён/);
+        await visualOnly();
+        await click('divideRoot');
+        assert.doesNotMatch(await byId('rootPlot').textContent(),/x ≠ 0/);
+      } else {
+        assert.equal(await byId('racePlay').innerText(),'Пуск');
+        const compare=async(a,b)=>{
           const widths=await byId('bars').locator('.bar i').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().width/el.parentElement.getBoundingClientRect().width));
-          assert(Math.abs(widths[0]-a/65)<.001 && Math.abs(widths[1]-b/65)<.001);
-          await action('back');
-        }
-        await action('six');
+          assert(Math.abs(widths[0]-a/64)<.001 && Math.abs(widths[1]-b/64)<.001);
+          assert.equal(await byId('raceA').textContent(),String(a));
+          assert.equal(await byId('raceB').textContent(),String(b));
+        };
+        for(let turn=0;turn<6;turn++)await click('raceStep');
+        await compare(61,64);
+        assert.match(await byId('lead').innerText(),/61 < 64/);
+        await visualOnly();
+        await click('raceBack');
+        await compare(51,32);
+        await click('raceStart');
+        await compare(2,2);
+        for(let turn=0;turn<5;turn++)await click('raceStep');
+        await compare(52,64);
       }
-      await action('test');
-      if(i===2)assert((await byId('practice').getAttribute('href')).endsWith('/school/makarychev7/#lesson/p18/2'));
-      await byId('play').locator('details.hint > summary').click();
-      if (i===4){
-        assert.doesNotMatch(await byId('play').innerText(), /12/);
-        await byId('play').locator('details details summary').click();
-        assert.match(await byId('play').innerText(), /12/);
-      }
-      const reply = async value => {
-        if (i === 2) return choose('reply', value === '=' ? 1 : 0);
-        await byId('num').fill(value);
-        await byId('num').press('Enter');
-      };
-      if(i===3){
-        await reply('0');
-        assert.match(await byId('response').innerText(),/x − 2 = 0/);
-      }
-      await reply(miss);
-      assert.match(await byId('response').innerText(), feedback);
-      assert.equal(await byId('play').locator('details[open]').count(), 0);
-      await fits();
-      if(i===0){
-        const reveal=byId('play').locator('[data-go="solution"]');
-        assert(!await reveal.isVisible());
-        await submit('returnBase','');
-        assert(!await reveal.isVisible());
-        await submit('returnBase','80');
-        assert(await reveal.isVisible());
-      }
-      if(i===1){
-        await reply('15');
-        assert.match(await byId('response').innerText(),/одна четверть/);
-      }
-      if(i===4){
-        await reply('4');
-        assert.match(await byId('response').innerText(),/Сделай ещё шаг/);
-      }
-      await reply(correct);
-      assert.match(await byId('play').innerText(), /Верно!/);
-      await action('next');
+      await visualOnly();
+      await click('next');
     }
     assert.match(await byId('play').innerText(), /Две скидки подряд/);
     await click('pick');
@@ -227,21 +208,66 @@ async function verify(width) {
       assert.match(await sixths.locator('[role=status]').innerText(), result);
     }
     assert((await sixths.locator('a').getAttribute('href')).endsWith('fraction-studio.html#ribbon-play'));
-    await page.locator('.mx-revisit > summary').click();
-    assert.equal(await page.locator('.mx-revisit li details:not([open])').count(),5);
-    await page.locator('.mx-revisit li summary').nth(3).click();
-    assert.match(await page.locator('.mx-revisit li details[open]').innerText(),/−3 и 2/);
+    assert.equal(await page.locator('.mx-revisit').count(),0);
+    const sheet=await page.locator('.mx-puzzle-guide a.mxq-sheet').getAttribute('href');
+    assert.equal(sheet,'/school-discovery/riddles-practice.html');
     await page.locator('#mx-school-query').fill('ОГЭ 9 уравнения');
     await page.locator('#mx-school-query').press('Enter');
     await page.locator('.mx-find a[href*="oge-task9-equations"]').first().waitFor();
     assert.match(await byId('play').innerText(),/Две скидки подряд/);
     await checkChocolate(page,width);
+    await checkPractice(page,sheet);
     assert.deepEqual(errors, []);
     console.log('PASS puzzles, transfer, discoveries, old fractions', width);
   } finally {
     await browser.close();
   }
 }
+async function checkPractice(page,sheet){
+  await page.goto(origin+sheet);
+  const submit=async(id,value,message)=>{
+    const field=page.locator('#'+id);
+    await field.fill(value);
+    await field.press('Enter');
+    const note=field.locator('xpath=ancestor::form').locator('.feedback');
+    if(message)assert.match(await note.innerText(),message);
+    else assert(await note.evaluate(el=>el.classList.contains('right')));
+  };
+  await submit('starter1','',/Введи/);
+  await submit('starter1','100',/Вычти/);
+  await submit('starter1','80 ₽');
+  await submit('answer1','20',/20\s% от цены/);
+  assert(await page.locator('#returnBase').isVisible());
+  await submit('returnBase','80');
+  await submit('answer1','25 %');
+  assert(!await page.locator('#returnBase').isVisible());
+  await submit('answer2','45',/три четверти/);
+  await submit('answer2','15',/одна четверть/);
+  await submit('answer2','60 г');
+  await page.locator('#answer3 [data-sign="<"]').click();
+  assert.match(await page.locator('#answer3 .feedback').innerText(),/знак у произведения/);
+  await page.locator('#answer3 [data-sign="="]').click();
+  assert(await page.locator('#answer3 .right').isVisible());
+  await submit('starter4','7',/На 7 делить можно/);
+  await submit('starter4','0');
+  await submit('answer4','0',/x\s−\s2\s=\s0/);
+  await submit('answer4','9',/остался после деления/);
+  await submit('answer4','2');
+  await page.locator('#task5 .hint > summary').click();
+  assert.doesNotMatch(await page.locator('#task5').innerText(),/12/);
+  await page.locator('#task5 .hint details summary').click();
+  assert.match(await page.locator('#task5').innerText(),/12/);
+  await submit('answer5','6',/шаг раньше/);
+  await submit('answer5','4',/Сделай ещё шаг/);
+  await submit('answer5','5');
+  assert.equal(await page.locator('#revisit details:not([open])').count(),5);
+  await page.locator('#revisit summary').nth(3).click();
+  assert.match(await page.locator('#revisit details[open]').innerText(),/−3 и 2/);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.emulateMedia({media:'print'});
+  assert.equal(await page.locator('input:visible,.feedback:visible,details:visible').count(),0);
+}
+
 async function checkChocolate(page,width){
   const url=origin+'/trainers/oge-basics/fraction-meaning.html';
   if(width===390) await page.route('**/trainer-lesson-choice.css*',r=>r.abort());

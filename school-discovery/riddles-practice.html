@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пять математических загадок · Рабочий лист | MathExam</title>
+<meta name="description" content="Проценты, дроби, степени, корни и последовательности. Пять задач с подсказками и пять для повторения. Распечатайте лист без ответов или решите онлайн.">
+<link rel="canonical" href="https://mathexam.space/school-discovery/riddles-practice.html">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#133638;--green:#006b58;--rule:#c8d9cf;--muted:#486268;--serif:Georgia,'Times New Roman',serif}
+body{margin:0;background:#f0f4ee;color:var(--ink);font:17px/1.48 system-ui,sans-serif}
+main{width:min(806px,100%);margin:auto;background:#fffcf5;padding:0 clamp(18px,7vw,74px) 40px;box-shadow:0 0 24px #12493c0c}
+header,footer,.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:18px 0;border-bottom:1px solid var(--rule)}
+footer{border-top:1px solid var(--rule);border-bottom:0}
+a,summary{color:var(--green);font-size:15px;text-underline-offset:3px}
+.logo{font:700 22px var(--serif);text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.logo span{border-radius:50%;padding:6px;background:var(--green);color:white;font-size:18px;width:34px;height:34px;text-align:center}
+button,input{background:transparent;font:inherit;color:inherit;border:0;border-radius:0}
+button,summary{cursor:pointer;touch-action:manipulation}
+button{border:1px solid #87afa5;color:var(--green);font-size:15px;font-weight:650;border-radius:9px;min-height:42px;padding:6px 14px}
+button:hover,button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+:focus-visible{outline:3px solid #ae541c;outline-offset:3px}
+h1,h2,h3,p,ol{margin:0}
+h1,h2,h3{font-family:var(--serif);line-height:1.14;text-wrap:balance}
+h1{font-size:clamp(35px,6vw,49px);letter-spacing:-.025em}
+h2{font-size:clamp(27px,5vw,37px)}
+h3{font-size:24px;display:flex;gap:12px;align-items:baseline}
+h3 span, .top,li::marker{color:var(--green);font:700 15px system-ui,sans-serif;letter-spacing:.035em}
+.top{margin:27px 0 10px;font-size:14px}
+.intro{color:var(--muted);margin:8px 0 15px}
+article,li{border-top:1px solid var(--rule);padding:20px 0;scroll-margin:10px}
+article:target h3{text-decoration:underline;text-decoration-color:#d38a40;text-underline-offset:5px}
+article>p{margin:9px 0}
+.warm{color:#415d61;font-size:16px}
+.math{display:block;font:700 26px var(--serif);margin-top:8px}
+.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+input{height:42px;width:96px;padding:2px 4px;text-align:center;font-weight:650;border-bottom:1.6px solid var(--green);color:#214d7e}
+input:focus{background:#f1f5ea}
+.line label{font-size:16px}
+.line button{margin-left:4px}
+#answer3 button{font:700 23px var(--serif);width:52px;margin:0}
+.feedback:not(:empty),details p{font-size:16px;margin:8px 0;padding-left:12px;border-left:2px solid #c9763b;color:#863c13}
+.feedback.right:not(:empty),details p{color:#005d4e;border-color:#45987b}
+details{margin-top:5px}
+summary{width:fit-content;padding:8px 0;font-weight:600}
+article>details:not([open]){display:inline-block;margin-right:19px}
+details details{margin-left:14px}
+#base{margin:14px 0;padding-left:14px;border-left:2px solid #d7975e}
+#revisit{margin:18px 0 0;border-top:3px solid var(--green)}
+ol{padding-left:24px}
+li{padding:14px 0 10px 5px}
+.onpaper{display:none}
+@media(max-width:500px){
+ body{font-size:16px}
+ .line{gap:5px}
+ input{width:70px}
+ .line button{padding:6px 9px;min-height:44px}
+ .line label{font-size:15px}
+ button{font-size:14px}
+}
+@media(max-width:420px){.logo{font-size:18px;gap:4px}.logo span{width:28px;height:28px;font-size:15px}#print{font-size:13px;padding:6px 7px}.top{font-size:12px;gap:6px;margin-top:17px}.top a{font-size:12px}}
+@page{size:A4;margin:15mm 18mm}
+@media print{
+ body,main{background:white;color:#111;font:12pt/1.32 Georgia,serif;max-width:none;box-shadow:none;width:100%;padding:0}
+ header,footer,button,.top a,details,.line,.feedback,.intro,#base,noscript{display:none!important}
+ .top{margin:0 0 3mm}.top::after{content:"MathExam"}
+ .onpaper{display:block;font-size:11pt;margin:3mm 0}
+ h1,h2{font-size:23pt}
+ h3{font-size:15pt}
+ article,li{padding:3mm 0;break-inside:avoid}
+ article:target h3{text-decoration:none}
+ article>p,.warm{font:12pt/1.32 Georgia,serif;margin:2mm 0;color:inherit}
+ .math{display:inline;font-size:14pt}
+ .response::after{content:"Ответ";display:block;height:6mm;font-size:10pt;color:#414141;border-bottom:1px solid #999}
+ #revisit{break-before:page;margin:0;border:none}
+ #revisit li::after{display:block;content:"";height:25mm;border-bottom:1px dotted #aaa}
+}
+</style>
+</head>
+<body><main>
+<header><a class="logo" href="/" aria-label="MathExam, главная"><span>∑</span>MathExam</a><button type="button" id="print">Печать без ответов</button></header>
+<section aria-labelledby="sheet">
+<div class="top">Рабочий лист · 1 из 2<a href="#revisit">На следующий урок ↓</a></div>
+<h1 id="sheet">Пять загадок с новыми числами</h1>
+<p class="onpaper">Имя _______________________________________ &nbsp; Дата ______________</p>
+<p class="intro">Реши задачу и сверь ответ. Если застрял, открывай подсказки по одной.</p>
+<noscript>Реши задачи на бумаге и открой разбор. Для автоматической проверки включи JavaScript.</noscript>
+<article id="task1">
+  <h3><span>01</span>Верни прежнюю цену</h3>
+  <p class="warm" id="warm1">Товар стоил 100 ₽. Сначала сделали скидку 20 %. От какой цены будут считать вторую скидку?</p><form class="response" autocomplete="off" >
+  <div class="line"><label for="starter1">Цена</label>
+  <input id="starter1" aria-describedby="warm1" inputmode="decimal" maxlength="16" aria-label="Цена ₽" autocomplete="off"><span>₽</span>
+  <button type="submit">Сверить</button></div><p class="feedback" role="status"></p>
+ </form>
+  <p id="question1">После одной скидки цена упала со 100 до 80 ₽. На сколько процентов нужно поднять цену, чтобы снова получить 100 ₽?</p>
+  <form class="response" autocomplete="off" >
+  <div class="line"><label for="answer1">Рост</label>
+  <input id="answer1" aria-describedby="question1" inputmode="decimal" maxlength="16" aria-label="Рост %" autocomplete="off"><span>%</span>
+  <button type="submit">Сверить</button></div><p class="feedback" role="status"></p>
+ </form>
+  <div id="base" hidden><p id="basePrompt">Какую цену принимаем за 100 % перед повышением?</p><form class="response" autocomplete="off" >
+  <div class="line"><label for="returnBase">Цена</label>
+  <input id="returnBase" aria-describedby="basePrompt" inputmode="decimal" maxlength="16" aria-label="Цена ₽" autocomplete="off"><span>₽</span>
+  <button type="submit">Сверить</button></div><p class="feedback" role="status"></p>
+ </form></div>
+  <details class="hint"><summary>Подсказка</summary><p>Прибавить надо 20 ₽. Сколько стоил товар перед повышением?</p>
+   <details><summary>Следующий шаг</summary><p>Считаем от 80 ₽. Один процент равен 0,8 ₽. Раздели прибавку 20 ₽ на 0,8 ₽.</p></details>
+  </details>
+  <details class="solution"><summary>Разбор</summary><p>Теперь за 100 % принимаем 80 ₽. Четверть от 80 ₽ равна 20 ₽. Значит, цена выросла на 25 %.</p></details>
+ </article>
+<article id="task2">
+  <h3><span>02</span>Две равные порции</h3>
+
+  <p id="question2">Аня взяла половину плитки массой 90 г. Ваня взял три четверти другой плитки. Массы порций равны. Сколько весила целая плитка Вани?</p>
+  <form class="response" autocomplete="off" >
+  <div class="line"><label for="answer2">Масса</label>
+  <input id="answer2" aria-describedby="question2" inputmode="decimal" maxlength="16" aria-label="Масса г" autocomplete="off"><span>г</span>
+  <button type="submit">Сверить</button></div><p class="feedback" role="status"></p>
+ </form>
+
+  <details class="hint"><summary>Подсказка</summary><p>Узнай массу Аниной порции. У Вани такую же массу составляют три равные дольки из четырёх.</p>
+   <details><summary>Следующий шаг</summary><p>Половина от 90 г равна 45 г. Три четверти весят 45 г, одна четверть весит 15 г. Теперь возьми четыре такие части.</p></details>
+  </details>
+  <details class="solution"><summary>Разбор</summary><p>Половина от 90 г равна 45 г. У Вани это три четверти, поэтому одна четверть весит 15 г, а четыре четверти — 60 г.</p></details>
+ </article>
+<article id="task3">
+  <h3><span>03</span>А если взять куб?</h3>
+
+  <p id="question3">Сравни числа. Какой знак пропущен? <span class="math">−3³ &nbsp;?&nbsp; (−3)³</span></p>
+  <div class="response" id="answer3"><div class="line" role="group" aria-label="Знак сравнения" aria-describedby="question3">
+  <button data-sign="&lt;" aria-label="Меньше">&lt;</button><button data-sign="=" aria-label="Равно">=</button><button data-sign="&gt;" aria-label="Больше">&gt;</button>
+  </div><p class="feedback" role="status"></p></div>
+
+  <details class="hint"><summary>Подсказка</summary><p>Перемножь три числа (−3), (−3) и (−3). Получится плюс или минус?</p>
+   <details><summary>Следующий шаг</summary><p>Слева получаем −(3 · 3 · 3), справа (−3) · (−3) · (−3). У обоих результатов один и тот же знак.</p></details>
+  </details>
+  <details class="solution"><summary>Разбор</summary><p>Слева −(3 · 3 · 3) = −27. Справа (−3) · (−3) · (−3) = −27. При нечётной степени результаты совпали.</p></details>
+ </article>
+<article id="task4">
+  <h3><span>04</span>Кто исчез теперь?</h3>
+  <p class="warm" id="warm4">Обе части уравнения x² = 7x разделили на x. При каком значении x делитель равен нулю?</p><form class="response" autocomplete="off" >
+  <div class="line"><label for="starter4">x =</label>
+  <input id="starter4" aria-describedby="warm4" inputmode="decimal" maxlength="16" aria-label="x = " autocomplete="off"><span></span>
+  <button type="submit">Сверить</button></div><p class="feedback" role="status"></p>
+ </form>
+  <p id="question4">Обе части уравнения <b>(x − 2)² = 7(x − 2)</b> разделили на x − 2. Какой корень потеряли?</p>
+  <form class="response" autocomplete="off" >
+  <div class="line"><label for="answer4">x =</label>
+  <input id="answer4" aria-describedby="question4" inputmode="decimal" maxlength="16" aria-label="x = " autocomplete="off"><span></span>
+  <button type="submit">Сверить</button></div><p class="feedback" role="status"></p>
+ </form>
+
+  <details class="hint"><summary>Подсказка</summary><p>При каком x делитель x − 2 обращается в ноль? Проверь это число в исходном уравнении.</p>
+   <details><summary>Следующий шаг</summary><p>Если x − 2 = 0, то слева 0², справа 7 · 0. Равенство верно. Осталось решить x − 2 = 0.</p></details>
+  </details>
+  <details class="solution"><summary>Разбор</summary><p>Потеряли корень x = 2. При x = 2 обе части равны нулю. После деления осталось x − 2 = 7, то есть x = 9. У исходного уравнения два корня, 2 и 9.</p></details>
+ </article>
+<article id="task5">
+  <h3><span>05</span>Измени старт</h3>
+
+  <p id="question5">Два числа равны 2. На каждом шаге к первому прибавляют 10, а второе удваивают. На каком шаге второе впервые обгонит первое? Старт — шаг 0.</p>
+  <form class="response" autocomplete="off" >
+  <div class="line"><label for="answer5">Шаг</label>
+  <input id="answer5" aria-describedby="question5" inputmode="decimal" maxlength="16" aria-label="Шаг " autocomplete="off"><span></span>
+  <button type="submit">Сверить</button></div><p class="feedback" role="status"></p>
+ </form>
+
+  <details class="hint"><summary>Подсказка</summary><p>Посчитай первый шаг для обоих чисел. На каком шаге второе впервые обойдёт первое?</p>
+   <details><summary>Следующий шаг</summary><p>На первом шаге 2 + 10 = 12, а 2 · 2 = 4. Запиши оба ряда до первого обгона.</p></details>
+  </details>
+  <details class="solution"><summary>Разбор</summary><p>После четырёх шагов 42 > 32, а после пяти 52 < 64. Удвоение впервые вышло вперёд на пятом шаге.</p></details>
+ </article>
+</section>
+<section id="revisit" aria-labelledby="repeat">
+<div class="top">Рабочий лист · 2 из 2</div>
+<h2 id="repeat">На следующем уроке</h2>
+<p class="onpaper">Имя _______________________________________ &nbsp; Дата ______________</p>
+<p class="intro">Реши пять задач на бумаге без подсказок. Объясни решение и открой разбор.</p>
+<ol>
+  <li>Цену повысили на 25 %, а затем снизили на 20 %. Как она изменилась по сравнению с первоначальной?
+  <details><summary>Разбор 1</summary><p><b>Цена не изменилась.</b> Если она была 100 ₽, то стала 125 ₽. Скидка составила 25 ₽, и цена вернулась к 100 ₽. Если получилось +5 %, от какой цены ты считал 20 %?</p></details></li>
+  <li>Коля съел треть плитки массой 120 г, а Даша — четверть другой плитки. Порции равны по массе. Сколько весила целая плитка Даши?
+  <details><summary>Разбор 2</summary><p><b>160 г.</b> Коля съел 120 : 3 = 40 г. У Даши это четверть плитки. Вся плитка весит 40 · 4 = 160 г. Если получилось 40 г или 10 г, объясни, что весит 40 г — четверть или вся плитка?</p></details></li>
+  <li>Сравни −2⁴ и (−2)⁴. Какое число больше и на сколько?
+  <details><summary>Разбор 3</summary><p><b>(−2)⁴ больше на 32.</b> Слева −16, справа 16. Разность равна 16 − (−16) = 32. Если числа получились равными, в какой записи минус входит в основание степени?</p></details></li>
+  <li>Найди все корни уравнения (x + 3)² = 5(x + 3).
+  <details><summary>Разбор 4</summary><p><b>−3 и 2.</b> Вынесем общий множитель и получим (x + 3)(x − 2) = 0. Если нашёл только 2, при каком x множитель x + 3 равен нулю?</p></details></li>
+  <li>Сначала оба числа равны 5. На каждом шаге к первому прибавляют 8, второе удваивают. На каком шаге второе впервые станет больше первого? Старт — шаг 0.
+  <details><summary>Разбор 5</summary><p><b>На третьем шаге.</b> Получаем 13 и 10, затем 21 и 20, затем 29 и 40. Если ответил «на втором», назови оба числа за шаг до обгона.</p></details></li>
+  </ol>
+</section>
+<footer><a href="/">← На главную MathExam</a><a href="#task1">К первой задаче ↑</a></footer>
+</main>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ $('print').onclick=()=>window.print();
+ const steps={
+  starter1:[80,'Верно. После первой скидки осталось 100 − 20 = 80 ₽. От этой цены берут следующие 20 %.',
+   {20:'Это первая скидка. Сколько осталось заплатить?',64:'Это цена после двух скидок. Сколько стоил товар после первой?'},
+   'Первая скидка равна 20 ₽. Вычти её из начальной цены.'],
+  starter4:[0,'Верно. При x = 0 обе части равны нулю. Делить на ноль нельзя.',
+   {7:'На 7 делить можно. При каком x делитель равен нулю?'},'Делитель здесь сам x. На какое число делить нельзя?'],
+  returnBase:[80,'Да, 80 ₽. Какую долю от этой суммы составляют 20 ₽?',
+   {20:'Это прибавка. Нужна цена до повышения.'},'Сколько стоил товар сразу после скидки?'],
+  answer1:[25,null,{20:'Прибавить нужно 20 ₽. Составляют ли они 20 % от цены до повышения?',125:'125 % — вся новая цена. Вычти исходные 100 %.'}],
+  answer2:[60,null,{45:'45 г весят три четверти. Раздели это число на 3, чтобы найти одну четверть.',15:'Столько весит одна четверть. Сколько весят четыре такие части?'}],
+  answer3:['=',null,{'<':'Какой знак у произведения (−3) · (−3) · (−3)? А у числа −3³?','>':'Слева сначала возводим 3 в куб, потом ставим минус. Перемножь три отрицательных числа справа.'}],
+  answer4:[2,null,{0:'Подставь x = 0 в делитель x − 2. Получилось −2. А при каком x верно x − 2 = 0?',9:'Этот корень остался после деления. При каком x делитель x − 2 равен нулю?'}],
+  answer5:[5,null,{6:'На шестом шаге удвоение уже впереди. Сравни числа на шаг раньше.',4:'На четвёртом шаге 42 больше 32. Сделай ещё шаг в обоих рядах.'}]
+ };
+ function grade(field,value){
+  const row=field.closest('.response'), article=row.closest('article'), note=row.querySelector('.feedback');
+  const [target,success,mistakes,help]=steps[field.id];
+  const ok=value===target;
+  note.classList.toggle('right',ok);
+  if(field.id==='answer1') $('base').hidden=ok||value===null;
+  if(value===null){
+   note.textContent='Введи число.';
+   return;
+  }
+  if(ok){
+   note.textContent=success||'Верно! '+article.querySelector('.solution p').textContent;
+   if(!success) article.querySelectorAll('details').forEach(d=>d.open=false);
+  }else{
+   note.textContent=mistakes[value]||help||article.querySelector('.hint p').textContent;
+   if(field.matches('input'))field.select();
+  }
+ }
+ for(const form of document.forms){
+  const field=form.querySelector('input'), note=form.querySelector('.feedback');
+  const unit=field.nextElementSibling.textContent;
+  field.oninput=()=>{note.textContent=''};
+  form.onsubmit=e=>{
+   e.preventDefault();
+   let raw=field.value.trim().replace('−','-').replace(',','.');
+   if(unit&&raw.toLowerCase().endsWith(unit))raw=raw.slice(0,-1).trimEnd();
+   grade(field,/^[+-]?\d+(?:\.\d+)?$/.test(raw)?Number(raw):null);
+  };
+ }
+ const signs=$('answer3').querySelectorAll('button');
+ for(const sign of signs){
+  sign.setAttribute('aria-pressed','false');
+  sign.onclick=()=>{
+   signs.forEach(b=>b.setAttribute('aria-pressed',String(b===sign)));
+   grade($('answer3'),sign.dataset.sign);
+  };
+ }
+})();
+</script>
+</body>
+</html>
