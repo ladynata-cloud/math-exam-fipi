@@ -4,7 +4,7 @@ const C=require('./check.js'),M=require('../peterson6/math.js');
 const w={};vm.runInNewContext(fs.readFileSync(__dirname+'/data.js','utf8'),{window:w});const D=w.MakarychevCourse;
 assert.equal(D.lessons.length,46);assert.equal(new Set(D.lessons.map(l=>l.id)).size,46);
 assert.deepEqual(Array.from(D.lessons,l=>l.order),Array.from({length:46},(_,i)=>i+1));
-const ids=new Set(),skills=new Set(M.skills.map(s=>s.id));let tasks=0,steps=0,source=0;
+const ids=new Set(),skills=new Set(M.courseSkills.map(s=>s.id));let tasks=0,steps=0,source=0;
 for(const l of D.lessons){
  assert(l.theory.length>=3,l.id+' theory');assert(l.tasks.length>=6,l.id+' tasks');
  assert(['numberline','expression','equation','function','power','divisibility','polynomial','identity','system','halfplane'].includes(l.model),l.id+' model');assert(l.title&&l.page&&l.sourceRange,l.id+' metadata');
@@ -34,3 +34,9 @@ assert(!C.check('2 1/5',fractions[0]),'A mixed number must retain its integer pa
 assert(C.check('– 1 / 8',fractions[3]),'A spaced handwritten minus must remain valid');
 const allNumbers=D.sourceMap.sections.flatMap(s=>Array.from(s.exerciseNumbers||[]));assert.equal(allNumbers.length,1247);assert.equal(new Set(allNumbers).size,1247);
 console.log(JSON.stringify({status:'PASS',topics:46,tasks,steps,textbookTasks:source,exerciseMap:1247,checks:'schema, source refs, accepted answers, steps, input boundaries, root sets'}));
+
+const linear = D.lessons.find(lesson => lesson.id === 'p08');
+assert.deepEqual(Array.from(linear.tasks, task => Array.from(task.skills)), [
+  ['signed-divide'], ['like-terms'], ['linear-equation'], ['signed-multiply'],
+  ['like-terms'], ['like-terms'], ['linear-equation']
+], 'every linear-equation prompt offers one relevant existing practice action');
