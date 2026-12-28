@@ -300,7 +300,7 @@ function restoreHistoricalBytes(file, source) {
     ? ['negativeComparison', 'percentDecrease']
     : file === 'trainers/oge-basics/percentages/percent-change.html'
       ? ['percentDecrease'] : [];
-  let restored = restorePercentFeedback(file === 'trainers/oge-basics/learning-bank.js' ? '' : file, String(source));
+  let restored = String(source);
   if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreDiagnosticBank(restored);
   if (file === 'trainers/oge-basics/learning-contracts.js') restored = inverseFragments(restored, [
     {before: ' const varied=contentId===ESTIMATE', after: " const percentPart=contentId==='percentages/percent-of-number-and-whole';\n const varied=percentPart||contentId===ESTIMATE"},
@@ -323,4 +323,4 @@ function restoreHistoricalBytes(file, source) {
   return restored;
 }
 
-module.exports = {restoreSchoolBank, litresBankEdits, restoreLitresBank, corrections, fractionMeaningCorrections, restoreFractionMeaningBytes, restoreHistoricalBytes, restorePercentPartScript};
+module.exports = {restorePercentFeedback, restoreSchoolBank, litresBankEdits, restoreLitresBank, corrections, fractionMeaningCorrections, restoreFractionMeaningBytes, restoreHistoricalBytes, restorePercentPartScript};

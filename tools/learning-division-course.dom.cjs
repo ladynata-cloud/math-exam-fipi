@@ -78,11 +78,43 @@ function historicalProportionEnvelope(entry) {
   return [contentId, seed, old];
 }
 
+// Only messages for applying a percentage changed. Keep the historical
+// envelope digest independently pinned, including all conditions and keys.
+function beforeDirectionalPercentFeedback(entry) {
+  const [id, seed, current] = entry;
+  if (!['percentages/percent-change', 'percentages/percent-final-checkpoint'].includes(id)) return entry;
+  const old = clone(current);
+  const tasks = id === 'percentages/percent-change' ? [old.taskSpec.task] : old.taskSpec.items;
+  for (const task of tasks.filter(item => item.skill === 'apply')) restoreDirectionalTask(id, task);
+  return [id, seed, old];
+}
+
+function restoreDirectionalTask(id, task) {
+  const match = /<b>(\d+)<\/b>.*<b>(\d+)%<\/b>/.exec(task.prompt);
+  assert(match, task.prompt);
+  const [, base, rate] = match;
+  const up = task.answer > Number(base);
+  const error = task.traps.find(trap => trap.v === Number(base) + (up ? 1 : -1) * Number(rate));
+  assert(error, task.prompt);
+  const operation = up ? 'прибавлять' : 'вычитать';
+  if (id === 'percentages/percent-change') {
+    assert.equal(error.msg, `Проценты нельзя ${operation} как рубли. Сначала найдите ${rate}% от ${base}, и уже это число ${up ? 'прибавляйте.' : 'вычитайте.'}`);
+    error.msg = error.msg.replace(operation + ' как рубли', 'прибавлять как рубли');
+  } else {
+    assert.equal(error.msg, `Проценты нельзя ${operation} как рубли. Сначала найдите ${rate}% от ${base}, затем ${up ? 'прибавьте к' : 'вычтите из'} исходной цены найденную сумму.`);
+    assert.equal(task.hint2, `${up ? 'Прибавьте найденное к' : 'Вычтите найденное из'} ${base}.`);
+    const amount = String(Number(base) * Number(rate) / 100).replace('.', ',');
+    error.msg = `Проценты нельзя прибавлять как рубли: ${rate}% от ${base} — это ${amount}.`;
+    task.hint2 = `${up ? 'Прибавьте' : 'Вычтите'} найденное к ${base}.`;
+  }
+}
+
 const hashTasks = tasks => crypto.createHash('sha256').update(JSON.stringify(tasks)).digest('hex');
 assert.equal(currentTasks.filter(([id]) => id === 'units-area').length, 5);
 assert.equal(currentTasks.filter(([id]) => id === 'percentages/proportion').length, 5);
-assert.equal(hashTasks(currentTasks), '4394271548b73b9c542be945173f689c9ff9e78a1b00b3bbc8a73e66d14b540b', 'reviewed output for all 180 tasks after the proportion revision');
-const beforeProportion = currentTasks.map(historicalProportionEnvelope);
+const beforeDirection = currentTasks.map(beforeDirectionalPercentFeedback);
+assert.equal(hashTasks(beforeDirection), '4394271548b73b9c542be945173f689c9ff9e78a1b00b3bbc8a73e66d14b540b', 'reviewed output for all 180 tasks after the proportion revision');
+const beforeProportion = beforeDirection.map(historicalProportionEnvelope);
 assert.equal(hashTasks(beforeProportion), '1d2b8fcb6bed8bedca4909e02ec86b81d81055b4e8061294a35a792525ecd367', 'all 180 entries before the proportion revision');
 // Restore only the five percent samples via the public, versioned factory.
 // The previous digest still binds every original field and every unrelated topic.
