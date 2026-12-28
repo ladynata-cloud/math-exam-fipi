@@ -135,6 +135,25 @@ function safeError(error) {
         await page.goto(origin + '/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html');
         await page.locator('#answerArea input').waitFor();
         assert.equal(await page.locator('[data-skill-return]').count(), 0);
+        const bookEdition = edition ? '79' : '75';
+        if (edition) await page.goto(page.url() + '?edition=79');
+        await page.fill('#answerArea input', '2');
+        const task = await page.locator('#taskTitle').innerText();
+        assert(task.trim());
+        const reader = page.locator('[data-oge-reader-path="23"]');
+        await reader.getByRole('button', {name: /Книга · №6/}).click();
+        const indexLink = reader.getByRole('link', {name: 'Указатель · с. 10 (новая вкладка)', exact: true});
+        await noOverflow(page, 'book index link at ' + width);
+        const [index] = await Promise.all([page.waitForEvent('popup'), indexLink.click()]);
+        await index.waitForLoadState('load');
+        assert.equal(index.url(), origin + '/books/oge-links.html?edition=' + bookEdition + '&p=10#find-topic');
+        assert(await index.evaluate(() => window.opener === null));
+        assert.equal(await index.inputValue('#book-edition'), bookEdition);
+        assert.equal(await index.inputValue('#book-query'), '10');
+        await index.close();
+        assert.equal(await page.locator('#taskTitle').innerText(), task);
+        assert.equal(await page.inputValue('#answerArea input'), '2');
+        report.scenarios.push('Decimal division draft survives book index visit at ' + width + 'px');
         for (const query of ['?topic=n6', '?topic=base&board=1', '?topic=base&mode=exam', '?topic=base&mode=teacher']) {
           await ready(page, query);
           assert.equal(await link.count(), 0, query);

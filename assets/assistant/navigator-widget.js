@@ -1305,7 +1305,13 @@
     for (const p of pages) {
       const topic = key === '40' ? (p === 31 ? 'Корни' : 'Числа на прямой') : '3 задачи';
       actions.append(link('/books/oge-practice/?edition=' + edition + '&t=' + key + '&p=' + p,topic + ' · с. ' + p,'lesson'));
-      actions.append(link('/books/oge-links.html?edition=' + edition + '&p=' + p + '#find-topic','Указатель · с. ' + p));
+      const indexLink = link('/books/oge-links.html?edition=' + edition + '&p=' + p + '#find-topic','Указатель · с. ' + p);
+      if (key === '23') {
+        indexLink.target = '_blank';
+        indexLink.rel = 'noopener';
+        indexLink.textContent += ' (новая вкладка)';
+      }
+      actions.append(indexLink);
     }
     // Lines 1–5 are a single shared story, not five fixed task types.
     const start = number === '1–5' ? '/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html'
