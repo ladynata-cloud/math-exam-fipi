@@ -78,13 +78,45 @@ function historicalProportionEnvelope(entry) {
   return [contentId, seed, old];
 }
 
+// Only messages for applying a percentage changed. Keep the historical
+// envelope digest independently pinned, including all conditions and keys.
+function beforeDirectionalPercentFeedback(entry) {
+  const [id, seed, current] = entry;
+  if (!['percentages/percent-change', 'percentages/percent-final-checkpoint'].includes(id)) return entry;
+  const old = clone(current);
+  const tasks = id === 'percentages/percent-change' ? [old.taskSpec.task] : old.taskSpec.items;
+  for (const task of tasks.filter(item => item.skill === 'apply')) restoreDirectionalTask(id, task);
+  return [id, seed, old];
+}
+
+function restoreDirectionalTask(id, task) {
+  const match = /<b>(\d+)<\/b>.*<b>(\d+)%<\/b>/.exec(task.prompt);
+  assert(match, task.prompt);
+  const [, base, rate] = match;
+  const up = task.answer > Number(base);
+  const error = task.traps.find(trap => trap.v === Number(base) + (up ? 1 : -1) * Number(rate));
+  assert(error, task.prompt);
+  const operation = up ? 'прибавлять' : 'вычитать';
+  if (id === 'percentages/percent-change') {
+    assert.equal(error.msg, `Проценты нельзя ${operation} как рубли. Сначала найдите ${rate}% от ${base}, и уже это число ${up ? 'прибавляйте.' : 'вычитайте.'}`);
+    error.msg = error.msg.replace(operation + ' как рубли', 'прибавлять как рубли');
+  } else {
+    assert.equal(error.msg, `Проценты нельзя ${operation} как рубли. Сначала найдите ${rate}% от ${base}, затем ${up ? 'прибавьте к' : 'вычтите из'} исходной цены найденную сумму.`);
+    assert.equal(task.hint2, `${up ? 'Прибавьте найденное к' : 'Вычтите найденное из'} ${base}.`);
+    const amount = String(Number(base) * Number(rate) / 100).replace('.', ',');
+    error.msg = `Проценты нельзя прибавлять как рубли: ${rate}% от ${base} — это ${amount}.`;
+    task.hint2 = `${up ? 'Прибавьте' : 'Вычтите'} найденное к ${base}.`;
+  }
+}
+
 const hashTasks = tasks => crypto.createHash('sha256').update(JSON.stringify(tasks)).digest('hex');
 assert.equal(currentTasks.filter(([id]) => id === 'units-area').length, 5);
 assert.equal(currentTasks.filter(([id]) => id === 'percentages/proportion').length, 5);
-assert.equal(hashTasks(currentTasks), '944ece636669292df500636ab98896c4a8442e89506e8cc2b58ffd05cdbb8dde', 'all 180 tasks with the reviewed practice hints');
+const beforeDirection = currentTasks.map(beforeDirectionalPercentFeedback);
+assert.equal(hashTasks(beforeDirection), '944ece636669292df500636ab98896c4a8442e89506e8cc2b58ffd05cdbb8dde', 'all 180 tasks with the reviewed practice hints');
 // Only seven sampled tasks changed. Restore just their earlier hint text on
 // copies, retaining the full historical digests of conditions, answers and state.
-const beforeHints = currentTasks.map(entry => {
+const beforeHints = beforeDirection.map(entry => {
   const [id, seed, current] = entry;
   if (id === 'units-area') {
     const old = clone(current);

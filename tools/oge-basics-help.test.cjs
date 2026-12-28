@@ -58,7 +58,7 @@ test('read-only mode cannot reveal help, operate child models or emit a help eve
 });
 
 test('curriculum is finite and acyclic and the quoted mathematical answers independently agree',()=>{
-  const expected={'percent-meaning':25,'percent-part':80/4,'percent-change':50*20/100,proportion:240/3,'fraction-parts':3/4,'fraction-equivalent':4/2,'fraction-add':1/4+2/4,decimal:3/10,'decimal-add':3/10+2/10,rounding:Math.round(2.7),'decimal-shift':0.6*10,negative:-2+3,units:3*100,'area-units':3*3,order:3+4*2,'first-part':String(42).length,compare:6-4,bring:1*10+2,divide:12/3,quotient:Math.floor(29/6),'write-digit':26%10,'in-mind':Math.floor(26/10),multiply:4*3,subtract:12-5,add:7+5,count:8};
+  const expected={'percent-meaning':25,'percent-part':80/4,'percent-change':50*20/100,'percent-decrease':50-50*20/100,proportion:240/3,'fraction-parts':3/4,'fraction-equivalent':4/2,'fraction-add':1/4+2/4,decimal:3/10,'decimal-add':3/10+2/10,rounding:Math.round(2.7),'decimal-shift':0.6*10,negative:-2+3,units:3*100,'area-units':3*3,order:3+4*2,'first-part':String(42).length,compare:6-4,bring:1*10+2,divide:12/3,quotient:Math.floor(29/6),'write-digit':26%10,'in-mind':Math.floor(26/10),multiply:4*3,subtract:12-5,add:7+5,count:8};
   assert.deepEqual(Object.keys(H.curriculum).sort(),Object.keys(expected).sort());
   for(const [id,value]of Object.entries(expected)){assert(H.accepts(id,String(value)),id);assert(!H.accepts(id,String(value+1)),id);for(const bad of ['',' ','Infinity','NaN','1/0','2foo','<script>','1e2','--1'])assert(!H.accepts(id,bad),id+':'+bad);}
   const visit=(id,trail=[])=>{assert(H.curriculum[id],id);assert(!trail.includes(id),trail.join(' -> '));for(const child of H.curriculum[id].children)visit(child,[...trail,id]);};Object.keys(H.curriculum).forEach(id=>visit(id));
@@ -70,6 +70,21 @@ test('content and actual step choose relevant prerequisites; unknown topics get 
   for(const [id,skill]of cases)assert.equal(H.skillFor(id),skill);
   for(const [kind,skill]of Object.entries({digit:'quotient',product:'multiply',multiply:'multiply',add:'add',subtract:'subtract',bring:'bring',partial:'bring',start:'first-part','shift-count':'decimal-shift','shift-factor':'decimal-shift','shift-divisor':'decimal-shift','shift-dividend':'decimal-shift','remainder-check':'compare',comma:'decimal'}))assert.equal(H.skillFor('multiplication-division/course-decimal-divisor',{kind}),skill);
   assert(H.curriculum[H.skillFor('unknown')]);
+});
+
+test('the percent helper follows the direction in the current problem', () => {
+  const cases = [
+    ['percent-change', 'Цена <b>1500</b> ₽ снизилась на <b>10%</b>. Какой она стала?', 'percent-decrease'],
+    ['percent-change', 'Число 1500 уменьшили на 10%. Найдите результат.', 'percent-decrease'],
+    ['percent-change', 'Величина была равна 1500 и изменилась на −10%.', 'percent-decrease'],
+    ['percent-change', 'Цена 1500 ₽ выросла на 10%. Какой она стала?', 'percent-change'],
+    ['percent-final-checkpoint', 'Цена 1500 ₽ снизилась на 10%. Какой она стала?', 'percent-decrease'],
+    ['percent-final-checkpoint', 'Найдите 10% от 1500.', 'percent-part'],
+    ['percent-final-checkpoint', 'Сначала цена снизилась на 10%, затем выросла на 20%.', 'percent-part']
+  ];
+  for (const [id, prompt, expected] of cases) {
+    assert.equal(H.skillFor('percentages/' + id, {prompt}), expected, prompt);
+  }
 });
 
 test('column multiplication metadata chooses writing, in-mind, addition or multiplication before the shared digit kind',t=>{

@@ -10,7 +10,7 @@ const {restoreLitresEdits} = require('./oge-litres-preservation.cjs');
 const {restorePublicNavigator, snippet} = require('./public-navigator-preservation.cjs');
 const bookEdits = require('./fixtures/oge-litres-native-edits.json');
 const {restoreBookSchool} = require('./oge-school-preservation.cjs');
-const {restoreHistoricalBytes, restoreSchoolBank} = require('./oge-book-corrections.cjs');
+const {restoreHistoricalBytes, restoreSchoolBank, restorePercentFeedback} = require('./oge-book-corrections.cjs');
 const root = path.resolve(__dirname, '..');
 // Captured before the presentation migration; changing the UI must not silently
 // remove a course destination or replace its mathematical/checking engines.
@@ -50,7 +50,7 @@ function priorPage(file, source) {
 // Regenerate, rather than filtering JavaScript or replacing the previous
 // engine pins. The regular generator is only allowed to write in scratch.
 function priorBank(live) {
-  assert.equal(sha256(restoreSchoolBank(live)), 'd93f751bcaa2fd1c21bcb240c2301b4f1a75f1f60327b533fb37c57f174b1846', 'exact live bank');
+  assert.equal(sha256(restoreSchoolBank(restorePercentFeedback(bank,live))), 'd93f751bcaa2fd1c21bcb240c2301b4f1a75f1f60327b533fb37c57f174b1846', 'exact live bank');
   execFileSync(process.execPath, [path.join(root, generator), '--check'], {cwd: root});
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'oge-litres-bank-'));
   try {
