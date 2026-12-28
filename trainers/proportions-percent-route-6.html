@@ -41,6 +41,15 @@ function showFeedback(msg,kind){feedback=msg;feedbackClass=kind;const e=$('#feed
 function check(val){let t=tasks[state.task],s=t.steps[state.step];let correct;if(s.opts){correct=typeof s.a==='number'&&s.opts[0].match(/^\d+$/)?Number(s.opts[val])===s.a:val===s.a;}else{let v=String(val).trim().replace(',','.');correct=/^-?\d+(\.\d+)?$/.test(v)&&Math.abs(Number(v)-s.a)<1e-8;}if(!correct){showFeedback('Пока не получилось. '+s.h,'error');return;}let next=state.step+1;if(next===t.steps.length){let done=Array.from(new Set([...state.done,state.task]));setState({step:next,completed:true,done});}else{setState({step:next});const a=$('#answer');if(a)a.focus()}}
 function render(){$('#app').innerHTML=state.view==='intro'?intro():state.view==='tasks'?taskview():endview();if(state.view==='intro'){let i=state.intro;$('#back').onclick=()=>setState({intro:i-1});$('#next').onclick=()=>i<3?setState({intro:i+1}):setState({view:'tasks'});if(i===0){$('#pct-range').oninput=e=>updateGrid(e.target.value);document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>updateGrid(b.dataset.p))}}else if(state.view==='tasks'){$('#explain').onclick=()=>setState({view:'intro',intro:0});if(state.completed){$('#advance').onclick=()=>state.task===tasks.length-1?setState({view:'end'}):setState({task:state.task+1,step:0,completed:false})}else{if($('#ansform'))$('#ansform').onsubmit=e=>{e.preventDefault();check($('#answer').value)};document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>check(Number(b.dataset.choice)));$('#hint').onclick=()=>{state.hints++;save();showFeedback(tasks[state.task].steps[state.step].h,'hint')}}}else $('#restart').onclick=()=>setState({view:'intro',intro:0,task:0,step:0,completed:false,done:[],hints:0})}
 render();
+const wordContext = location.search === '?from=word-problems-oge' ? 'word-help-oge'
+  : location.search === '?from=word-problems' ? 'word-help' : '';
+if (wordContext && /^https?:$/.test(location.protocol) && window.top === window) {
+  const back = document.createElement('a');
+  back.href = '/trainers/percent-proportion-word-problems-6.html?from=' + wordContext + '#card';
+  back.textContent = '← К своей задаче на проценты';
+  back.style.cssText = 'display:inline-flex;align-items:center;min-height:44px;margin:8px 0';
+  document.getElementById('app').before(back);
+}
 </script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>

@@ -15,6 +15,10 @@ on:
       - 'assets/school-discovery-model.css'
       - 'tools/sync-school-discovery.cjs'
       - 'tools/school-journey.*'
+      - 'tools/school-percent-returns.browser.cjs'
+      - 'learning/grade6-percent-proportions/*.html'
+      - 'trainers/percent-proportion-word-problems-6.html'
+      - 'trainers/proportions-percent-route-6.html'
       - '.github/workflows/school-journey.yml'
   workflow_dispatch:
 permissions:
@@ -37,3 +41,4 @@ jobs:
           "$RUNNER_TEMP/route-qa/node_modules/.bin/playwright" install --with-deps chromium
           NODE_PATH="$RUNNER_TEMP/route-qa/node_modules" node tools/school-journey.browser.cjs
           NODE_PATH="$RUNNER_TEMP/route-qa/node_modules" node tools/school-discovery.browser.cjs
+          NODE_PATH="$RUNNER_TEMP/route-qa/node_modules" node tools/school-percent-returns.browser.cjs
