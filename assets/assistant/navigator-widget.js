@@ -1224,9 +1224,10 @@
     if (finder || !lesson || !nav?.attachShadow || document.querySelector('[data-oge-reader-path]')) return;
     const [key, number, printedPages, move] = lesson;
     const edition = pdf ? '79' : '75';
-    // The four multiplication detours do not load the full prerequisite menu.
-    // Use only its return control, and only on a visit from an exercise.
-    if (['33','35','36','37'].includes(key) && (params.has('skillReturn') || params.get('skillReturnMode') === 'tab') &&
+    // The base practice opens decimal division in a separate tab.
+    // Use the existing return control without the full prerequisite menu.
+    const decimalTab = key === '23' && params.get('skillReturnMode') === 'tab';
+    if ((decimalTab || ['33','35','36','37'].includes(key)) && (params.has('skillReturn') || params.get('skillReturnMode') === 'tab') &&
         [...params.keys()].every(k => ['edition','skillReturn','skillReturnMode'].includes(k)) &&
         !window.MathExamBookEdition && !window.MathExamRemediationManaged && !window.MathExamSkillSupport &&
         !document.querySelector('script[data-skill-support-loader],script[src*="skill-support.js"]')) {
@@ -1305,7 +1306,13 @@
     for (const p of pages) {
       const topic = key === '40' ? (p === 31 ? 'Корни' : 'Числа на прямой') : '3 задачи';
       actions.append(link('/books/oge-practice/?edition=' + edition + '&t=' + key + '&p=' + p,topic + ' · с. ' + p,'lesson'));
-      actions.append(link('/books/oge-links.html?edition=' + edition + '&p=' + p + '#find-topic','Указатель · с. ' + p));
+      const indexLink = link('/books/oge-links.html?edition=' + edition + '&p=' + p + '#find-topic','Указатель · с. ' + p);
+      if (key === '23') {
+        indexLink.target = '_blank';
+        indexLink.rel = 'noopener';
+        indexLink.textContent += ' (новая вкладка)';
+      }
+      actions.append(indexLink);
     }
     // Lines 1–5 are a single shared story, not five fixed task types.
     const start = number === '1–5' ? '/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html'
