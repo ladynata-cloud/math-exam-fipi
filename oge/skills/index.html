@@ -8642,7 +8642,7 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
     }).join("");
   }
   // syncLocation normalizes the URL after the first render.
-  var percentEntryAllowed=(function(){
+  var publicPracticeAllowed=(function(){
     if(window.self!==window.top||!/^https?:$/.test(window.location?.protocol))return false;
     var params=new URLSearchParams(window.location.search);
     return !['board','learning','embed','embedded','room','groupLesson','practice','exam','teacher'].some(function(k){return params.has(k);})
@@ -8650,7 +8650,7 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
   })();
   function percentSupport(t){
     if(!['n4-percent-base','n4-discount','n4-successive-percent','n4-original-price','n21-mixture'].includes(t.skillId)
-        || !percentEntryAllowed)return "";
+        || !publicPracticeAllowed)return "";
     var args=new URLSearchParams({from:"oge-skills",topic:state.topic});
     if(routeEntry(state.activeRun))args.set("route",state.activeRun);
     else if(state.mode==="creative")args.set("mode","creative");
@@ -8658,6 +8658,20 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
     return '<div class="support-links">'+supportLinksHTML([{
       label:"Просто проценты с нуля · что принять за 100%?",
       href:"/trainers/prosto-procenty-6.html?"+args.toString()
+    }])+'</div>';
+  }
+  // A detour opens separately so the starting task and its draft survive
+  // even when the browser refuses storage. Do not forward the entry query.
+  var baseDivisionAllowed=publicPracticeAllowed&&!window.MathExamBookEdition&&
+    /^\/oge\/skills\/(?:index\.html)?$/.test(window.location.pathname)&&
+    Array.from(new URLSearchParams(window.location.search)).every(function(pair){
+      return pair[0]==="mode"?["quick","creative"].includes(pair[1]):["topic","edition","map","route"].includes(pair[0]);
+    });
+  function baseDivisionHTML(){
+    if(!baseDivisionAllowed||state.topic!=="base"||state.mode!=="quick"||state.activeRun)return "";
+    return '<div class="support-links">'+supportLinksHTML([{
+      label:"Деление десятичных дробей · сдвиг запятой",newTab:true,
+      href:bookHref("/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html?skillReturnMode=tab")
     }])+'</div>';
   }
   function sourceLinksHTML(top){
@@ -9295,7 +9309,7 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
       return '<option value="'+esc(q.id)+'"'+(q.id===state.topic?" selected":"")+'>'+esc(q.title)+'</option>';
     }).join("")+'</select></div><div class="heading"><h1>'+esc(top.title)+'</h1></div>'+
     (state.backStack.length?'<button type="button" class="ghost return-link cursor-interaction" data-action="return">Вернуться к прежнему заданию</button>':"")+
-    '<div class="stage">'+content+'</div><details class="topic-about"><summary>Что разберём в этой теме</summary><p class="goal">'+esc(top.goal)+'</p>'+(top.writtenWorkNote?'<p class="written-work-note">'+esc(top.writtenWorkNote)+'</p>':"")+'</details>'+sourceLinksHTML(top)+
+    baseDivisionHTML()+'<div class="stage">'+content+'</div><details class="topic-about"><summary>Что разберём в этой теме</summary><p class="goal">'+esc(top.goal)+'</p>'+(top.writtenWorkNote?'<p class="written-work-note">'+esc(top.writtenWorkNote)+'</p>':"")+'</details>'+sourceLinksHTML(top)+
     '<nav class="modes" aria-label="Как заниматься"><button type="button" class="cursor-interaction" data-action="mode" data-mode="quick" aria-pressed="'+(!current&&state.mode==="quick")+'">Потренироваться</button><button type="button" class="cursor-interaction" data-action="mode" data-mode="creative" aria-pressed="'+(!current&&state.mode==="creative")+'">Разобраться в теме</button></nav>'+
     '<button type="button" class="ghost map-toggle cursor-interaction" data-action="map" aria-expanded="'+state.map+'">'+(state.map?"Свернуть карту навыков":"Открыть карту навыков")+'</button>'+(state.map?mapHTML():"")+seriesPickerHTML()+
     reviewsHTML()+'<footer class="footer"><span>'+(storageAvailable?"Ответы и подсказки сохраняются в этом браузере. В кабинет они не передаются.":"Ответы и подсказки доступны в этой открытой вкладке.")+'</span></footer>'+teacherHTML();

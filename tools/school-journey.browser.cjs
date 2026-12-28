@@ -110,6 +110,42 @@ const root=path.resolve(__dirname,'..');
       assert.equal(await page.locator('#sj-result li').filter({hasText:'Ответ не дан.'}).count(),1);
       const overflow=await page.locator('#learning-journey').evaluate(e=>e.scrollWidth>e.clientWidth+2);
       assert(!overflow,'route overflow at '+width);
+      for(const [goal,href,content] of [
+        ['school','/geometry-course/textbook/#atanasyan-7-9-main-1-part-1',page.locator('h1').filter({hasText:/К задаче №1/})],
+        ['base','/geometry-course/atlas/area-basics.html',page.locator('h1').filter({hasText:'Площадь: единичный квадрат и разрезание'})],
+        ['profile','/ege-profil/trainers/planimetry-yashchenko-t1.html?skills=1',page.locator('dialog[data-profile-skill-dialog][open]').getByText('Раздели сторону в заданном отношении',{exact:true})]
+      ]){
+        await page.locator('#sj-goal').selectOption(goal);
+        await page.locator('#sj-topic').selectOption('geometry');
+        const recommendation=page.locator('#sj-resources > li > a');
+        assert.equal(await recommendation.count(),1);
+        assert.equal(await recommendation.getAttribute('href'),href);
+        await recommendation.click();
+        await page.waitForURL(origin+href);
+        await content.waitFor({state:'visible'});
+        const returnToPlan=page.locator('#mx-school-return').getByRole('link',{name:/К плану занятий/});
+        await returnToPlan.click();
+        await page.waitForURL(origin+'/#learning-journey');
+        await page.locator('#sj-details').waitFor({state:'visible'});
+        assert.equal(await page.locator('#sj-goal').inputValue(),goal);
+        assert.equal(await page.locator('#sj-topic').inputValue(),'geometry');
+        const atlas=origin+'/school-discovery/atlas/#area/'+goal+'/skill/geometry';
+        await page.goto(atlas);
+        const launch=page.locator('.launch');
+        assert.equal(await launch.getAttribute('href'),href);
+        await launch.click();
+        await page.waitForURL(origin+href);
+        await content.waitFor({state:'visible'});
+        await page.goBack();
+        await page.waitForURL(atlas);
+        await launch.waitFor({state:'visible'});
+        await page.goto(origin+'/#learning-journey');
+      }
+      const directProfile=await context.newPage();
+      await directProfile.goto(origin+'/ege-profil/trainers/planimetry-yashchenko-t1.html?skills=1');
+      await directProfile.locator('dialog[data-profile-skill-dialog][open]').waitFor({state:'visible'});
+      assert.equal(await directProfile.locator('#mx-school-return').count(),0);
+      await directProfile.close();
       await context.close();
     }
     const staticContext=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:900}});

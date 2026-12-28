@@ -1,12 +1,20 @@
 {
   "trainers/oge-task25-geometry.html": {
     "beforeSha256": "68d8104b7c6729e7ba8008c3b61d0df97141f0e6adfba60e1fd8f862e18cf97e",
-    "afterSha256": "f1e383db44d939f7e178fa7f347144b834dc09df5f15b3807df1199d93a5cd7a",
+    "afterSha256": "f3d58540f2506ef5f70dec3a20522ef87cf20ac3bfd7e5871ed9ea8b17c30616",
     "scripts": [
       {
         "beforeSha256": "fe246b1d188a53ff3e88245a483edc3cb7321bac034fa9068d8dd2d7cad8e133",
-        "afterSha256": "afd9528a4c10342e186c86d92bcb08d602af60e538dd42031e716516dd30a5fa",
+        "afterSha256": "e335192ba797542c1069fdf5282525a9682a44698c4fe1f365255b7161d22734",
         "fragments": [
+          {
+            "before": "    trS.fb={k:'err',msg:wrongMsg(b, trS.traps, r.vals) || 'Не сходится. Проверьте вычисления или откройте «🪜 Шаг за шагом».'};\n",
+            "after": "    trS.fb={k:'err',msg:wrongMsg(b, trS.traps, r.vals) || 'Не сходится. Проверьте вычисления или откройте '+TRAIN_HELP_PATH+'.'};\n"
+          },
+          {
+            "before": "const TRAP_MANY='Не сходится. Это число получается при нескольких разных ошибках — сверьте решение по шагам в «🪜 Шаг за шагом».';\n",
+            "after": "const TRAIN_HELP_PATH='«Хочешь подсказку?» → «Решать по шагам»';\nconst TRAP_MANY='Не сходится. Это число получается при нескольких разных ошибках. Сверьте решение по шагам через '+TRAIN_HELP_PATH+'.';\n"
+          },
           {
             "before": "  if(t==='exam') renderExamIntro();\n",
             "after": "  // This tab keeps its DOM while hidden. Rebuilding it would lose a draft,\n  // the locked answer and Next button, or the completed quiz summary.\n  if(t==='exam'&&!exS&&!$('panel-exam').querySelector('[data-act=\"exam-again\"]')) renderExamIntro();\n"

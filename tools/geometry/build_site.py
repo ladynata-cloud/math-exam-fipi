@@ -74,6 +74,12 @@ for u in units:
   fragment=(Path(__file__).parent/'templates/tangent-book-practice.html').read_text()
   continuation=' '.join(line.strip() for line in fragment.splitlines()).replace('\\','\\\\').replace("'", "\\'")
  lesson=js('lesson.js').replace('<!--written-continuation-->',continuation)
+ practice_marker='(/* independent-practice-feedback */ U.bridge)'
+ if u['calc'] in ('inscribed','tangent'):
+  lesson_assets.append('independent-practice-feedback.js')
+  lesson=lesson.replace(practice_marker,'independentPracticeFeedback(U.calc,t,result.value)')
+ else:
+  lesson=lesson.replace(practice_marker,'U.bridge')
  if u['id']=='chords-tangent':
   lesson_assets.append('proof-sketch.js')
   proof_mount="GeoLab.mount(el,{figure:'triangle',goal:'explore'},()=>{});"
