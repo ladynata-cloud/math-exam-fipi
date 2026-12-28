@@ -376,7 +376,7 @@ html:has(.home-picker) { scroll-behavior: auto; }
 .mx-home-puzzles :is(h2,h3,p) {margin:0}
 .mx-home-puzzles :is(h2,h3) {font:700 26px/1.08 var(--serif); text-wrap:balance; color:inherit}
 .mx-home-puzzles a {color:var(--leaf)}
-.mx-home-puzzles :is(.row,.between,.tabs,.answers,.entry,.stages) {display:flex;align-items:center}
+.mx-home-puzzles :is(.row,.between,.tabs,.answers,.mxq-entry,.stages) {display:flex;align-items:center}
 .mx-home-puzzles .between {justify-content:space-between;gap:10px}
 .mx-home-puzzles .eyebrow {font-weight:680;color:var(--leaf);font-size:14px;line-height:1.25}
 .mx-home-puzzles .riddle {scroll-margin-top:96px}
@@ -422,10 +422,22 @@ html:has(.home-picker) { scroll-behavior: auto; }
 .mx-home-puzzles .math em {color:#943d10;font-weight:bold;font-style:normal}
 .mx-home-puzzles #mxq-play .symbolic {font:bold 34px var(--serif);text-align:center;padding:9px 0}
 .mx-home-puzzles #mxq-play .question {line-height:1.32;font-size:17px}
-.mx-home-puzzles .entry {gap:10px;flex-wrap:wrap}
-.mx-home-puzzles .entry input {width:92px;flex:auto;border:1px solid #77a795;background:#fff;border-radius:12px;padding:9px 12px;font-size:18px}
-.mx-home-puzzles .entry .unit {font-weight:600}
-.mx-home-puzzles .entry button {margin-left:auto}
+.mx-home-puzzles [hidden] {display:none!important}
+.mx-home-puzzles .mxq-entry {gap:10px;flex-wrap:wrap}
+.mx-home-puzzles #mxq-reason:empty {display:none}
+.mx-home-puzzles #mxq-reason>*+* {margin-top:8px}
+.mx-home-puzzles #mxq-reason label {display:block;font-weight:600}
+.mx-home-puzzles .mx-corner-count {font-size:15px;text-align:center;margin-bottom:6px}
+.mx-home-puzzles .mx-corner-count b {display:inline-block;background:#643994;color:#fff;border-radius:5px;padding:0 5px}
+.mx-home-puzzles #mxq-guessSign {justify-content:center;gap:5px}
+.mx-home-extras .mx-revisit ol {padding-left:1.45em;line-height:1.55}
+.mx-home-extras .mx-revisit li {padding:10px 0;border-top:1px solid #cbded6}
+.mx-home-extras .mx-revisit li::marker {font-weight:700}
+.mx-home-extras .mx-revisit details p {background:#e5f3eb;padding:10px 14px;border-radius:12px}
+@media print {.mx-home-extras .mx-revisit li details {display:none}}
+.mx-home-puzzles .mxq-entry input {width:92px;flex:auto;border:1px solid #77a795;background:#fff;border-radius:12px;padding:9px 12px;font-size:18px}
+.mx-home-puzzles .mxq-entry .unit {font-weight:600}
+.mx-home-puzzles .mxq-entry button {margin-left:auto}
 .mx-home-puzzles .msg {border-left:3px solid #b06023;padding-left:11px;color:#6e3911}
 .mx-home-puzzles details.hint {font-size:15px}
 .mx-home-puzzles .hint summary {padding:8px 0;color:var(--leaf);font-weight:600}
@@ -498,9 +510,9 @@ html:has(.home-picker) { scroll-behavior: auto; }
   .mx-home-puzzles #mxq-play .symbolic {font-size:30px}
   .mx-home-puzzles .answers button {font-size:17px;min-width:60px}
   .mx-home-puzzles #mxq-play p {font-size:15px}
-  .mx-home-puzzles .entry {gap:7px}
-  .mx-home-puzzles .entry input {width:65px}
-  .mx-home-puzzles .entry button {padding-inline:10px}
+  .mx-home-puzzles .mxq-entry {gap:7px}
+  .mx-home-puzzles .mxq-entry input {width:65px}
+  .mx-home-puzzles .mxq-entry button {padding-inline:10px}
   .mx-home-puzzles .next {white-space:nowrap}
   .mx-home-puzzles .stages button {font-size:14px;padding-inline:9px}
 }
@@ -557,6 +569,12 @@ html:has(.home-picker) { scroll-behavior: auto; }
   .math-home #vybor .picker-introduction:has(.mx-home-puzzles) {row-gap:12px}
 }
 @media (max-width:380px) {
-  .mx-home-puzzles .entry input {max-width:88px}
+  .mx-home-puzzles .mxq-entry input {max-width:88px}
   .mx-home-puzzles .stages {gap:6px}
+}
+
+@media screen and (max-width:760px) {
+  .math-home .site-header:has(#maxexam-public-assistant) {backdrop-filter:none}
+  .math-home .site-header #maxexam-public-assistant + a.logo {margin-right:auto}
+  .math-home .site-header #maxexam-public-assistant + a.logo .logo-mark {display:none}
 }

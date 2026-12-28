@@ -445,6 +445,88 @@
     box.replaceChildren(start);
   }
 
+  // This warm-up lives outside the graded task. Never replace a started answer
+  // if the optional script finished loading after the pupil began working.
+  function comparePortions(practice, api) {
+    const query = new URLSearchParams(location.search);
+    if (query.get('from')!=='chocolate' || query.has('oge6Task') || practice.hidden || location.hash) return;
+    const card = $('practicePrompt').closest('.task-card');
+    const answer = $('practiceAnswer');
+    const state = api.state();
+    if (!card || card.hidden || card.contains(document.activeElement) || state.attempts || state.help ||
+        $('checkTask').hidden || answer.querySelector('.selected') || answer.querySelector('input')?.value) return;
+
+    const warmup = el('section','bs-work');
+    warmup.id = 'bs-chocolate';
+    warmup.setAttribute('aria-label','Сравни порции шоколада');
+    const prompt = el('p','','У Ани половина плитки массой 120 г. У Вани две четверти плитки массой 80 г. Кто получил больше шоколада?');
+    const options = el('div','bs-row');
+    const note = el('div','bs-note');
+    note.setAttribute('role','status');
+    const picture = el('div','bs-picture');
+    function portion(label,parts,width) {
+      const strip=el('div','bs-strip');
+      strip.style.width=width;
+      strip.setAttribute('aria-hidden','true');
+      for(let i=0;i<parts;i++) strip.append(el('span',i<parts/2?'bs-colored':''));
+      picture.append(el('small','',label),strip);
+    }
+    const next = button('К тренировке по дробям →',()=>{
+      resume();
+      $('practicePrompt').tabIndex=-1;
+      $('practicePrompt').focus();
+    });
+    let drawn=false;
+    function compare(i) {
+      if (!drawn) {
+        portion('Аня · 120 г',2,'100%');
+        portion('Ваня · 80 г',4,'66.6667%');
+        drawn=true;
+      }
+      if (i!==0) {
+        note.textContent=i===2?'Доли равны, но целые разные. Сравни длины закрашенных частей.':
+          'Две четверти — это половина. Чья целая плитка тяжелее?';
+        return;
+      }
+      note.className='bs-done';
+      const question=el('p','','Верно, у Ани. На сколько граммов больше?');
+      note.before(question);
+      note.textContent='';
+      options.replaceChildren();
+      answerRow(options,(raw,field)=>{
+        const v=/^\d+(?:[.,]0+)?\s*г?$/i.test(raw)?parseFloat(raw):null;
+        if (v===20) {
+          question.remove();
+          note.className='bs-done';
+          note.textContent='Верно! Половина от 120 г весит 60 г, а две четверти от 80 г — 40 г. Разница составляет 20 г.';
+          options.remove();
+          next.focus({preventScroll:true});
+          return;
+        }
+        note.className='bs-note';
+        note.textContent=v===null?'Введи разницу в граммах.':v===60?'Это Анина порция. Вычти из неё порцию Вани.':
+          v===40?'Столько весит порция Вани. На сколько граммов тяжелее Анина?':
+          'Раздели массу каждой плитки пополам и найди разницу в граммах.';
+        field.select();
+      },'decimal','Разница в граммах');
+      options.querySelector('input').focus();
+    }
+    ['Аня','Ваня','Поровну'].forEach((label,i)=>options.append(button(label,()=>compare(i))));
+    warmup.append(el('small','','Две шоколадки · часть и целое'),prompt,picture,note,options,next);
+    card.before(warmup);
+    card.hidden=true;
+    // Switching exercise or route must always restore native practice.
+    const resume = ()=>{
+      card.hidden=false;
+      warmup.remove();
+      observer.disconnect();
+    };
+    const observer = new MutationObserver(resume);
+    observer.observe($('practicePrompt'),{childList:true});
+    observer.observe(practice,{attributes:true,attributeFilter:['hidden']});
+  }
+
+
   function mount({practice, host, helper, markUsed, contentId}) {
     const api = window.__trainerDebug;
     const prompt = $('practicePrompt'), answer = $('practiceAnswer'), nativeCheck = $('checkTask'), feedback = $('practiceFeedback');
@@ -554,6 +636,7 @@
       for (const item of document.querySelectorAll('body > [data-trainer-entry-links], body > [data-trainer-entry-examples]')) main.append(item);
     }
     refresh();
+    if (contentId==='fraction-meaning') comparePortions(practice,api);
   }
   window.MathExamBasicsSteps = {mount};
 })();

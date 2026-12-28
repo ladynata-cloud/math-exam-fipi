@@ -265,6 +265,7 @@
   <p class="prompt">Посчитай клетки в новом уголке. Сколько их будет в следующем?</p>
   <div class="diagram" id="mxq-squares"></div>
   <div class="readout" id="mxq-sum"></div>
+  <div class="mx-corner-count" id="mxq-corner"></div>
   <label class="control">Сторона <input id="mxq-size" type="range" min="1" max="10" value="5"><output id="mxq-sizeOut" for="mxq-size">5</output></label>
   <div class="tools"><button id="mxq-grow">Ещё уголок</button><button class="plain" data-why="proof">Почему так?</button></div>
   <p id="mxq-proof" class="why" hidden></p>
@@ -273,7 +274,7 @@
   <article class="lab peach">
   <div class="eyebrow">Геометрия · 8–9 классы</div>
   <h3>Что меняется, когда движется точка C?</h3>
-  <p class="prompt">Перетащи C по большой дуге. Следи за углом между хордами CA и CB.</p>
+  <p class="prompt">Перетащи C по дуге. Затем смени дугу и сравни углы.</p>
   <div class="diagram" id="mxq-circle"></div>
   <div class="readout" id="mxq-angles"></div>
   <label class="control">∠AOB <input id="mxq-alpha" type="range" min="36" max="168" step="2" value="112"><output id="mxq-alphaOut" for="mxq-alpha">112°</output></label>
@@ -283,8 +284,8 @@
   </article>
   <article class="lab violet">
   <div class="between"><div class="eyebrow">10–11 классы</div>
-  <div class="tabs" role="group" aria-label="Тема для старших классов"><button id="mxq-toCube" aria-pressed="true">Куб</button><button id="mxq-toWave" aria-pressed="false">Синус</button></div></div>
-  <div id="mxq-cubePart">
+  <div class="tabs" role="group" aria-label="Тема для старших классов"><button id="mxq-toWave" aria-pressed="true">Синус</button><button id="mxq-toCube" aria-pressed="false">Куб</button></div></div>
+  <div id="mxq-cubePart" hidden>
   <h3>Куда исчезнут три стороны сечения?</h3>
   <p class="prompt">Сдвинь плоскость к вершине куба. Следи за оранжевыми точками.</p>
   <div class="diagram" id="mxq-cube"></div>
@@ -293,9 +294,12 @@
   <div class="tools"><button id="mxq-slice">К вершине</button><button class="plain" data-why="section">Почему так?</button></div>
   <p id="mxq-section" class="why" hidden>Каждая сторона сечения лежит на грани куба. <b>Посчитай пересечённые грани.</b> Близко к вершине их три, а в середине плоскость пересекает все шесть. Ровно посередине она проходит через середины шести рёбер.</p>
   </div>
-  <div id="mxq-wavePart" hidden>
+  <div id="mxq-wavePart">
   <h3>Как окружность рисует волну?</h3>
-  <p class="prompt">Поверни радиус. Где окажется точка графика после половины оборота?</p>
+  <p class="prompt">Какой знак у синуса в III четверти? Сделай прогноз и проверь себя.</p>
+  <div class="tabs" id="mxq-guessSign" role="group" aria-label="Какой знак у синуса в III четверти?">
+  <button data-sign="+">Плюс</button><button data-sign="−">Минус</button><button data-sign="0">Ноль</button></div>
+  <p id="mxq-prediction" class="why" role="status" hidden></p>
   <div class="diagram" id="mxq-wave"></div>
   <div class="readout" id="mxq-sine"></div>
   <label class="control"><span id="mxq-fromDeg">0°</span><input id="mxq-turn" type="range" aria-label="Угол поворота" min="0" max="360" value="135"><span id="mxq-toDeg">360°</span></label>
@@ -343,6 +347,22 @@
   <p><b>Потерянный корень.</b> Прежде чем считать, предложите назвать значение, при котором делитель обращается в ноль, и проверить его подстановкой.</p>
   <p><b>Гонка.</b> Спросите, останется ли момент обгона прежним, если изменить старт. Дайте ученику составить две строки чисел.</p>
   <p>На следующем уроке дайте похожую задачу с новыми числами. Отметьте, что ученик сделал сам, где понадобился вопрос и где понадобился образец.</p>
+  </details>
+  <details class="mx-puzzle-guide mx-revisit">
+  <summary>На следующем уроке · 5 задач без подсказок</summary>
+  <p>Реши на бумаге. Объясни своё решение, затем открой разбор.</p>
+  <ol>
+  <li>Цену повысили на 25 %, а затем снизили на 20 %. Как она изменилась по сравнению с первоначальной?
+  <details><summary>Разбор 1</summary><p><b>Цена не изменилась.</b> Если она была 100 ₽, то стала 125 ₽. Скидка составила 25 ₽, и цена вернулась к 100 ₽. Если получилось +5 %, от какой цены ты считал 20 %?</p></details></li>
+  <li>Коля съел треть плитки массой 120 г, а Даша — четверть другой плитки. Порции равны по массе. Сколько весила целая плитка Даши?
+  <details><summary>Разбор 2</summary><p><b>160 г.</b> Коля съел 120 : 3 = 40 г. У Даши это четверть плитки. Вся плитка весит 40 · 4 = 160 г. Если получилось 40 г или 10 г, объясни, что весит 40 г — четверть или вся плитка?</p></details></li>
+  <li>Сравни −2⁴ и (−2)⁴. Какое число больше и на сколько?
+  <details><summary>Разбор 3</summary><p><b>(−2)⁴ больше на 32.</b> Слева −16, справа 16. Разность равна 16 − (−16) = 32. Если числа получились равными, в какой записи минус входит в основание степени?</p></details></li>
+  <li>Найди все корни уравнения (x + 3)² = 5(x + 3).
+  <details><summary>Разбор 4</summary><p><b>−3 и 2.</b> Вынесем общий множитель и получим (x + 3)(x − 2) = 0. Если нашёл только 2, при каком x множитель x + 3 равен нулю?</p></details></li>
+  <li>Два числа начинают с 5. На каждом шаге к первому прибавляют 8, второе удваивают. На каком шаге второе впервые станет больше первого? Старт — шаг 0.
+  <details><summary>Разбор 5</summary><p><b>На третьем шаге.</b> Получаем 13 и 10, затем 21 и 20, затем 29 и 40. Если ответил «на втором», назови оба числа за шаг до обгона.</p></details></li>
+  </ol>
   </details>`;
   links.after(extras);
   extras.prepend(fold);
@@ -360,18 +380,18 @@
    {name:'Две скидки',href:'/trainers/oge-basics/percentages/percent-change.html',link:'Тренажёр по процентам',
    title:'Две скидки подряд. Сколько сэкономишь?',choices:['40 %','36 %','64 %'],right:1,
    transfer:'Верни прежнюю цену',task:'После одной скидки цена упала со 100 до 80 ₽. На сколько процентов нужно поднять цену, чтобы снова получить 100 ₽?',value:25,unit:'%',hint:'Прибавить надо 20 ₽. Сколько стоил товар перед повышением?',calc:'Считаем от 80 ₽. Один процент равен 0,8 ₽. Раздели прибавку 20 ₽ на 0,8 ₽.',why:'Теперь за 100 % принимаем 80 ₽. Четверть от 80 ₽ равна 20 ₽. Значит, цена выросла на 25 %.'},
-   {name:'Две шоколадки',href:'/trainers/oge-basics/fraction-meaning.html',link:'Часть и целое',
+   {name:'Две шоколадки',href:'/trainers/oge-basics/fraction-meaning.html?from=chocolate',link:'Часть и целое',
    title:'Кому досталось больше граммов шоколада?',choices:['У Ани','У Вани','Поровну','Мало данных'],right:3,
    transfer:'Две равные порции',task:'Аня взяла половину плитки массой 90 г. Ваня взял три четверти другой плитки. Массы порций равны. Сколько весила целая плитка Вани?',value:60,unit:'г',hint:'Узнай массу Аниной порции. У Вани такую же массу составляют три равные дольки из четырёх.',calc:'Половина от 90 г равна 45 г. Три четверти весят 45 г, одна четверть весит 15 г. Теперь возьми четыре такие части.',why:'Половина от 90 г равна 45 г. У Вани это три четверти, поэтому одна четверть весит 15 г, а четыре четверти — 60 г.'},
    {name:'Минус и скобки',href:'/school/makarychev7/#lesson/p18/2',link:'Степень числа · 7 класс',
    title:'Какое число больше?',choices:['Левое','Равны','Правое'],right:2,
-   transfer:'А если взять куб?',task:'Сравни числа. Что поставить между ними?',extra:'−3³ &nbsp; ? &nbsp; (−3)³',answers:['<','=','>'],value:'=',hint:'Запиши каждую степень как произведение трёх множителей. Сколько отрицательных множителей справа?',calc:'Слева получаем −(3 · 3 · 3), справа (−3) · (−3) · (−3). У обоих результатов один и тот же знак.',why:'Слева −(3 · 3 · 3) = −27. Справа (−3) · (−3) · (−3) = −27. При нечётной степени результаты совпали.'},
+   transfer:'А если взять куб?',task:'Сравни числа. Что поставить между ними?',extra:'−3³ &nbsp; ? &nbsp; (−3)³',answers:['<','=','>'],value:'=',hint:'Перемножь три числа (−3), (−3) и (−3). Получится плюс или минус?',calc:'Слева получаем −(3 · 3 · 3), справа (−3) · (−3) · (−3). У обоих результатов один и тот же знак.',why:'Слева −(3 · 3 · 3) = −27. Справа (−3) · (−3) · (−3) = −27. При нечётной степени результаты совпали.'},
    {name:'Потерянный корень',href:'/trainers/oge-task9-equations.html',link:'Уравнения · ОГЭ № 9',
    title:'Все корни найдены?',asked:'Разделили обе части на x и получили x = 7.',choices:['Да','Нет','Не знаю'],right:1,
    transfer:'Кто исчез теперь?',task:'Уравнение разделили на x − 2. Какой корень потеряли?',extra:'(x − 2)² = 7(x − 2)',value:2,unit:'',hint:'При каком x делитель x − 2 обращается в ноль? Проверь это число в исходном уравнении.',calc:'Если x − 2 = 0, то слева 0², справа 7 · 0. Равенство верно. Осталось решить x − 2 = 0.',why:'При x = 2 обе части равны нулю. После деления осталось x − 2 = 7, то есть x = 9. У исходного уравнения два корня, 2 и 9.'},
    {name:'Гонка чисел',href:'/trainers/oge-task14-progressions.html',link:'Прогрессии · ОГЭ № 14',
    title:'Кто впереди после шести шагов?',asked:'Оба начинают с 1. На каждом шаге первый прибавляет 10, второй удваивает число.',choices:['+10','×2','Ничья'],right:1,
-   transfer:'Измени старт',task:'Теперь оба стартуют с 2. На каком шаге удвоение впервые обгонит прибавление 10? Считай старт нулевым шагом.',value:5,unit:'',hint:'На первом шаге числа равны 12 и 4. Продолжай оба ряда, пока второе число не станет больше первого.',calc:'На четвёртом шаге числа 42 и 32. Прибавь 10 к первому и удвой второе.',why:'После четырёх шагов 42 > 32, а после пяти 52 < 64. При старте с 2 обгон случился на шаг раньше.'}
+   transfer:'Измени старт',task:'Теперь оба стартуют с 2. На каком шаге удвоение впервые обгонит прибавление 10? Считай старт нулевым шагом.',value:5,unit:'',hint:'Посчитай первый шаг для обоих чисел. На каком шаге второе впервые обойдёт первое?',calc:'На четвёртом шаге числа 42 и 32. Прибавь 10 к первому и удвой второе.',why:'После четырёх шагов 42 > 32, а после пяти 52 < 64. При старте с 2 обгон случился на шаг раньше.'}
   ];
   let idx=0,p=puzzles[idx],first;
   const area=$('play');
@@ -455,14 +475,44 @@
   }
   const selfButton='<button class="primary" data-go="test">Проверить себя →</button>';
   function solution(title,body){put(bitTitle(title)+body+selfButton)}
+  function numberFrom(field,unit){
+   const raw=field.value.trim().replace('−','-').replace(',','.').replace(unit==='%'?/\s*%$/:unit==='г'?/\s*г$/i:unit==='₽'?/\s*₽$/:/^$/,'');
+   return /^[+-]?\d+(?:\.\d+)?$/.test(raw)?Number(raw):null
+  }
+  function shortStep(title,context,label,answer,hint,finish){
+   const unit=idx===0?'₽':'';
+   put(bitTitle(title)+context+`<label for="mxq-stepNum" class="question">${label}</label>
+    <form id="mxq-stepForm" class="mxq-entry" autocomplete="off">
+    <input id="mxq-stepNum" inputmode="decimal" maxlength="14" placeholder="Ответ"><span class="unit">${unit}</span>
+    <button class="primary">Проверить</button></form>
+    <p id="mxq-stepHint" class="msg" role="status" hidden></p>
+    <button id="mxq-stepHelp" class="plain" hidden>Разобрать вместе</button>`);
+   const field=$('stepNum'),message=$('stepHint'),help=$('stepHelp');
+   help.onclick=()=>finish(false);
+   $('stepForm').onsubmit=e=>{
+    e.preventDefault();
+    const val=numberFrom(field,unit);
+    if(val===answer){finish(true);return}
+    message.hidden=false;
+    message.textContent=val===null?'Введи число.':hint(val);
+    if(val!==null)help.hidden=false;
+    field.select()
+   }
+  }
   function explain(i){
    first=i;$('again').hidden=false;
    const yes=i===p.right;
    if(idx===0){
-    if(!yes){
-     put(bitTitle('От какой цены берём вторые 20 %?')+`<p>${i===0?'Сложить 20 и 20 хочется, но посмотри, как изменилась цена.':'64 % осталось заплатить. Нам нужна экономия. Проверим, от какой суммы считали вторую скидку.'}</p><div class="math center">100 ₽ − 20 ₽ = <strong>80 ₽</strong></div>`+opts(['От 100 ₽','От 80 ₽'],'base')+'<p id="mxq-baseHint" class="msg" hidden></p>');
-    }else showDiscount(true)
+    const info=i===0?'40 % получится, если сложить 20 % и 20 %. Обе скидки считали от одной цены?':
+       i===2?'64 % осталось заплатить. Нам нужна экономия.':'Проверим, как получилась экономия 36 %.';
+    shortStep('От какой цены берём вторые 20 %?',`<p>${info.replaceAll(' %',' %')}</p><p>Товар стоил 100 ₽. Первая скидка — 20 %.</p>`,
+     'Сколько рублей принимаем за 100 % перед второй скидкой?',80,
+     val=>val===20?'Это размер первой скидки. Сколько осталось заплатить?':
+      val===64?'Это цена уже после двух скидок. Нужна цена после первой.':
+      'Первая скидка равна 20 ₽. Вычти её из начальной цены.',
+     solved=>showDiscount(yes&&solved))
    }
+
    if(idx===1){
     solution(yes?'Верно. Нужна масса плиток.':'А если плитки разной массы?','<p>У каждого половина своей плитки. Анина плитка весит 80 г. Подбери массу целой плитки Вани так, чтобы порции стали равны.</p><div id="mxq-bars"></div><label class="control">Плитка Вани<input id="mxq-weight" type="range" min="40" max="160" step="10" value="120" aria-label="Масса целой плитки Вани в граммах"><output id="mxq-grams" for="mxq-weight"></output></label><p id="mxq-portions" class="center"></p>');
     $('weight').oninput=mass;mass()
@@ -471,8 +521,14 @@
     solution(yes?'Верно, правое число больше.':i===1?'Скобки меняют основание степени.':'Что именно возводим в квадрат?',`<div class="math"><em>−</em>3² = <em>−</em>(3 · 3) = <em>−9</em><br><strong>(−3)</strong>² = (−3) · (−3) = <strong>9</strong></div><p>Слева возводим в квадрат число 3, потом ставим минус. Справа умножаем −3 на −3.</p>`);
    }
    if(idx===3){
-    put(bitTitle(yes?'Какое число могло исчезнуть?':'Проверим, на что делили.')+'<p>При каком значении x нельзя делить на x?</p><div class="math center">x² = 7x</div>'+opts(['0','1','7'],'divisor')+'<p class="msg" id="mxq-zeroHint" hidden></p>');
+    shortStep(yes?'Какое число могло исчезнуть?':'Проверим, на что делили.',
+     '<div class="math center">x² = 7x</div><p>Обе части разделили на x.</p>',
+     'При каком x делитель равен нулю?',0,
+     val=>val===7?'На 7 делить можно. Какое значение x оказалось под запретом?':
+     'Делитель здесь сам x. Вспомни, на какое число делить нельзя, и проверь его подстановкой.',
+     showZero)
    }
+
    if(idx===4){
     put(bitTitle('Проверь свой прогноз')+`<div class="between"><b>Выбор · ${p.choices[first]}</b><span id="mxq-turnNo"></span></div><div id="mxq-bars"></div><div class="stages"><button data-go="back" aria-label="На шаг назад">−1</button><button data-go="step" class="primary">Шаг +1</button><button data-go="six">На 6-й шаг</button></div><p id="mxq-lead"></p><div id="mxq-transfer" hidden>${selfButton}</div>`);
     race(0)
@@ -506,27 +562,48 @@
   let attempts=0;
   function transfer(){
    attempts=0;
-   const input=p.answers?opts(p.answers,'reply'):`<form id="mxq-answerForm" class="entry" autocomplete="off"><input inputmode="decimal" maxlength="14" id="mxq-num" aria-label="Числовой ответ" placeholder="Ответ"><span class="unit">${p.unit}</span><button class="primary">Проверить</button></form>`;
-   put(bitTitle(p.transfer)+'<p class="question">'+p.task+'</p>'+(p.extra?'<div class="math center">'+p.extra+'</div>':'')+input+'<p id="mxq-response" class="msg" role="status" hidden></p><details class="hint"><summary>Нужна подсказка</summary><p>'+p.hint+'</p></details><button data-go="solution" class="plain" hidden>Показать решение</button>');
+   const input=p.answers?opts(p.answers,'reply'):`<form id="mxq-answerForm" class="mxq-entry" autocomplete="off"><input inputmode="decimal" maxlength="14" id="mxq-num" aria-label="Числовой ответ" placeholder="Ответ"><span class="unit">${p.unit}</span><button class="primary">Проверить</button></form>`;
+   const further=idx===4?'<details><summary>Сверить первый шаг</summary><p>2 + 10 = 12, а 2 · 2 = 4. Продолжай оба ряда.</p></details>':'';
+   put(bitTitle(p.transfer)+'<p class="question">'+p.task+'</p>'+(p.extra?'<div class="math center">'+p.extra+'</div>':'')+input+'<p id="mxq-response" class="msg" role="status" hidden></p><details class="hint"><summary>Нужна подсказка</summary><p>'+p.hint+'</p>'+further+'</details><div id="mxq-reason"></div><button data-go="solution" class="plain" hidden>Показать решение</button>');
    if($('answerForm'))$('answerForm').onsubmit=e=>{
-    e.preventDefault();const raw=$('num').value.trim().replace('−','-').replace(',','.').replace(p.unit==='%'?/\s*%$/:p.unit==='г'?/\s*г$/i:/^$/,'');
-    check(/^[+-]?\d+(?:\.\d+)?$/.test(raw)?Number(raw):null)
+    e.preventDefault();check(numberFrom($('num'),p.unit))
    }
   }
+  function returnBase(){
+   const box=$('reason');
+   if(box.hasChildNodes())return;
+   box.innerHTML=`<label for="mxq-returnBase">Какую цену в рублях принимаем за 100 % при повышении?</label>
+    <form class="mxq-entry" autocomplete="off"><input id="mxq-returnBase" inputmode="decimal" maxlength="14" placeholder="Цена"><span>₽</span>
+    <button>Сверить</button></form><p class="msg" role="status" hidden></p>`;
+   box.querySelector('form').onsubmit=e=>{
+    e.preventDefault();
+    const field=$('returnBase'),v=numberFrom(field,'₽'),msg=box.querySelector('p');
+    msg.hidden=false;
+    msg.textContent=v===null?'Введи цену числом.':v===80?'Да, 80 ₽. Какую долю этой суммы составляют 20 ₽?':
+      v===20?'Это прибавка. Нужна цена до повышения.':'Вспомни, сколько стоил товар сразу после скидки.';
+    if(v!==null)area.querySelector('[data-go="solution"]').hidden=false;
+    if(v===80){
+     box.querySelector('label').remove();box.querySelector('form').remove();$('num').select()
+    }else field.select()
+   }
+  }
+
   function showTransfer(success){
    const label=p.answers?'Оба числа равны −27.':idx===4?'Обгон на пятом шаге.':'Ответ '+p.value+(p.unit?' '+p.unit:'')+'.';
    put(bitTitle(success?'Верно! '+label:label)+'<p>'+p.why+'</p><button class="primary" data-go="next">Другая загадка →</button>')
   }
   function nextAction(val){
-    if(idx===0 && val===20) return 'Нужно прибавить 20 ₽. Если прибавить 20 % от 80 ₽, сколько рублей получится? Хватит ли этого?';
+    if(idx===0 && val===20) return 'Прибавить нужно 20 ₽. Составляют ли они 20 % от цены перед повышением?';
     if(idx===0 && val===125) return '125 % — вся новая цена. Вычти 100 %, которые были до повышения.';
     if(idx===1 && val===45) return '45 г весят три четверти. Раздели это число на 3, чтобы найти одну четверть.';
     if(idx===1 && val===15) return 'Столько весит одна четверть. Сколько весят четыре такие части?';
-    if(idx===2 && attempts===1) return 'Слева результат отрицательный. Определи знак произведения трёх отрицательных множителей справа и сравни модули.';
+    if(idx===2 && attempts===1) return 'Какой знак у произведения (−3) · (−3) · (−3)? А у числа −3³?';
     if(idx===3 && val===9) return 'Этот корень остался после деления. При каком x делитель x − 2 равен нулю?';
-    if(idx===3 && val===0) return 'Нулю должен равняться делитель. Подставь x = 0 в выражение x − 2 и проверь.';
+    if(idx===3 && val===0) return 'Подставь x = 0 в делитель x − 2. Получилось −2. А при каком x верно x − 2 = 0?';
     if(idx===4 && val===6) return 'На шестом шаге удвоение уже впереди. Сравни числа на шаг раньше.';
     if(idx===4 && val===4) return 'На четвёртом шаге 42 больше 32. Сделай ещё шаг в обоих рядах.';
+    if(idx===0 && $('returnBase'))return p.hint;
+    if(idx===4 && attempts===1)return p.hint;
     return attempts===1 && !area.querySelector('details').open ? p.hint : p.calc;
   }
   function check(val){
@@ -534,21 +611,16 @@
    const el=$('response');el.hidden=false;
    if(val===null){el.textContent='Введи число.';return}
    attempts++;
-   el.textContent=nextAction(val);area.querySelector('details').open=false;area.querySelector('[data-go="solution"]').hidden=false;
+   el.textContent=nextAction(val);
+   area.querySelectorAll('details').forEach(d=>d.open=false);
+   if(idx===0)returnBase();
+   else area.querySelector('[data-go="solution"]').hidden=false;
    if($('num'))$('num').select()
   }
   area.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b)return;
    const d=b.dataset;
    if('try' in d)explain(+d.try);
-   if('base' in d){
-    if(+d.base===1)showDiscount(false);
-    else{$('baseHint').hidden=false;$('baseHint').textContent='100 ₽ стоил товар до первой скидки. Посмотри, какая цена осталась после неё.'}
-   }
-   if('divisor' in d){
-    if(+d.divisor===0)showZero();
-    else{$('zeroHint').hidden=false;$('zeroHint').textContent='На '+[0,1,7][+d.divisor]+' делить можно. Вспомни, какое число не может быть делителем.'}
-   }
    if('reply' in d)check(p.answers[+d.reply]);
    if(d.go==='test')transfer();if(d.go==='solution')showTransfer(false);if(d.go==='next')start((idx+1)%puzzles.length);
    if(d.go==='back')race(count-1);if(d.go==='step')race(count+1);if(d.go==='six')race(6)
@@ -559,12 +631,15 @@
   function cubeSVG(step) {
     // Вершины и пересечения храним в сотых, чтобы совпадения на рёбрах были точными.
     const corners = Array.from({length:8}, (_,i) => [i&1, i>>1&1, i>>2&1].map(v=>100*v));
-    const cuts = new Map(), back = [], front = [];
+    const cuts = new Map(), back = [], front = [], trails = [];
+    const critical = step === 100 || step === 200;
+    const contractingFace = step < 150 ? 100 : 0;
+    const approaching = step !== 150 && step >= 100 && step <= 200;
     const a = 31*Math.PI/180, b = 20*Math.PI/180;
     const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
     function project([x,y,z]) {
       x -= 50; y -= 50; z -= 50;
-      return [160 + 1.07*(ca*x-sa*y), 84 + 1.07*(sb*(sa*x+ca*y)-cb*z)];
+      return [160 + 1.07*(ca*x-sa*y), 87 + 1.07*(sb*(sa*x+ca*y)-cb*z)];
     }
     const xy = p => project(p).map(v=>v.toFixed(2)).join(',');
     for (let i=0;i<8;i++) for (let d=0;d<3;d++) {
@@ -577,6 +652,13 @@
       const point = p.slice();
       point[d] = u;
       cuts.set(point.join(','),point);
+      // Each pair moves on two edges toward a single vertex of the cube.
+      // The six edges between levels 100 and 200 are distinct.
+      if (approaching && p[0]+p[1]+p[2] === 100) {
+        const target = step < 150 ? p : q;
+        const start = critical ? (step < 150 ? q : p) : point;
+        trails.push('M'+xy(start)+'L'+xy(target));
+      }
     }
     const [cx,cy] = project([step/3,step/3,step/3]);
     const angle = p => {const [x,y]=project(p); return Math.atan2(y-cy,x-cx);};
@@ -589,12 +671,24 @@
       '<g fill="none" stroke-linejoin="round" stroke-linecap="round">'+
       '<path d="'+back.join('')+'" stroke="#24345b" stroke-width="1.45" stroke-dasharray="4 4" opacity=".62"/>'+
       '<polygon points="'+points.map(xy).join(' ')+'" fill="#ffaf39" fill-opacity=".68"/>';
+    if (approaching) {
+      svg += '<path d="'+trails.join('')+'" stroke="#684eb0" stroke-width="4" opacity=".55"/>';
+    }
     points.forEach((p,i)=>{
       const q = points[(i+1)%n];
       const far = p.some((v,d)=>v===0 && q[d]===0);
-      svg += '<path d="M'+xy(p)+'L'+xy(q)+'" stroke="#a1470c" stroke-width="2.4"'+(far?' stroke-dasharray="4 4"':'')+'/>';
+      const shrinks = n===6 && approaching && p.some((v,d)=>v===contractingFace && q[d]===v);
+      const line = 'M'+xy(p)+'L'+xy(q);
+      if (shrinks) svg += '<path d="'+line+'" stroke="#fffbf4" stroke-width="6.5"/>';
+      svg += '<path d="'+line+'" stroke="'+(shrinks?'#ac1045':'#a1470c')+'" stroke-width="'+(shrinks?4.5:2.4)+'"'+(far?' stroke-dasharray="5 4"':'')+'/>';
     });
     svg += '<path d="'+front.join('')+'" stroke="#24345b" stroke-width="2.15"/></g>';
+    // The three rings coincide exactly with the corners at the transition.
+    if (approaching) for (const p of corners) {
+      if (p[0]+p[1]+p[2] !== (step<150?100:200)) continue;
+      const [x,y] = xy(p).split(',');
+      svg += '<circle cx="'+x+'" cy="'+y+'" r="8.1" stroke="#ac1045" fill="none" stroke-width="'+(critical?2.8:1.8)+'"'+(critical?'':' stroke-dasharray="3 3"')+'/>';
+    }
     for(const p of points) {
       const [x,y] = xy(p).split(',');
       svg += '<circle cx="'+x+'" cy="'+y+'" r="4.4" fill="#fff9e7" stroke="#883d0c" stroke-width="1.8"/><circle cx="'+x+'" cy="'+y+'" r="2.2" fill="#f48420"/>';
@@ -615,7 +709,7 @@
       '<circle cx="59" cy="83" r="48" fill="#fff" fill-opacity=".56" stroke="#7054b4" stroke-width="2.2"/>'+
       '<path d="M129 35H301 M129 131H301 M172 35V131 M215 35V131 M258 35V131 M301 35V131" stroke="#7054b4" stroke-opacity=".27" stroke-dasharray="3 4"/>'+
       '<path d="M5 83H113 M59 137V27 M129 137V20 M123 83H313 M125 25L129 20L133 25 M308 79L313 83L308 87" stroke="#24345b" stroke-width="1.3" opacity=".77"/>'+
-      '<polyline points="'+curve.join(' ')+'" stroke="#7054b4" opacity=".23" stroke-width="2.5"/>'+
+      ($('guessSign').hidden?'<polyline points="'+curve.join(' ')+'" stroke="#7054b4" opacity=".23" stroke-width="2.5"/>':'')+
       '<polyline points="'+curve.slice(0,deg+1).join(' ')+'" stroke="#6644b4" stroke-width="3.6"/>'+
       '<path d="M59 83L'+x+' '+y+'" stroke="#47377c" stroke-width="2.6"/>'+
       '<path d="M'+x+' 83V'+y+' M'+u+' 83V'+y+'" stroke="#c36419" stroke-width="2.6"/>'+
@@ -631,12 +725,20 @@
     const O=[160,87], R=61, rad=Math.PI/180, green='#006c5e', orange='#b94e11';
     const pt=(t,r=R)=>[160+r*Math.sin(t*rad),87-r*Math.cos(t*rad)];
     const xy=p=>p.map(v=>v.toFixed(2)).join(' ');
-    let c=-34, drag=null;
-    const limit=()=>158-Number(slider.value)/2;
+    const tabs=document.createElement('div');
+    tabs.className='tabs';
+    tabs.setAttribute('role','group');
+    tabs.setAttribute('aria-label','На какой дуге находится точка C?');
+    tabs.style.justifyContent='center';
+    tabs.innerHTML='<button type="button" id="mxq-majorArc">C на большой</button>'+
+      '<button type="button" id="mxq-minorArc">C на малой</button>';
+    box.before(tabs);
+    let c=-34, drag=null, minor=false;
+    // Считаем смещение от середины выбранной дуги. A и B не могут быть вершиной C.
+    const limit=()=>minor ? Number(slider.value)/2-16 : 158-Number(slider.value)/2;
     const clamp=t=>Math.max(-limit(),Math.min(limit(),t));
     box.tabIndex=0;
     box.setAttribute('role','slider');
-    box.setAttribute('aria-label','Положение точки C на большой дуге. Перемещай стрелками.');
     box.style.userSelect='none';
     function sector(o,a,b,r,color,fill){
       function along(p){
@@ -649,7 +751,13 @@
     function render(){
       const alpha=Number(slider.value), end=180-alpha/2;
       c=clamp(c);
-      const A=pt(-end), B=pt(end), C=pt(c);
+      const theta=minor?180-c:c;
+      const A=pt(-end), B=pt(end), C=pt(theta);
+      const arc=minor?360-alpha:alpha;
+      // На узкой дуге маркер вписанного угла не выходит за ближайшую хорду.
+      const radius=Math.min(19,Math.hypot(C[0]-A[0],C[1]-A[1])-5,
+        Math.hypot(C[0]-B[0],C[1]-B[1])-5);
+      const angleC=minor ? sector(C,A,B,radius,green,'#85d9bf') : sector(C,B,A,radius,green,'#85d9bf');
       // Для подписи центра выбираем свободный промежуток между радиусами и хордами.
       const lines=[[C,A],[C,B],[O,A],[O,B]];
       function space(p){
@@ -668,21 +776,31 @@
       box.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 174" aria-hidden="true">'+
         '<circle cx="160" cy="87" r="61" fill="#fffaf4" stroke="#916c51" stroke-width="1.6"/>'+
         '<g fill="none" stroke-linejoin="round" stroke-linecap="round">'+
-        '<path d="M'+xy(B)+' A61 61 0 0 1 '+xy(A)+'" stroke="#efa553" stroke-width="5"/>'+
-        (alpha===90 ? '<path d="M169 96 L160 105 L151 96" fill="none" stroke="'+orange+'" stroke-width="2.2"/>' : sector(O,B,A,19,orange,'#ffc384'))+sector(C,B,A,19,green,'#85d9bf')+
+        '<path d="M'+xy(B)+' A61 61 0 '+(minor?'1 0':'0 1')+' '+xy(A)+'" stroke="#e88b36" stroke-width="5"/>'+
+        (alpha===90 ? '<path d="M169 96 L160 105 L151 96" fill="none" stroke="'+orange+'" stroke-width="2.2"/>' : sector(O,B,A,19,orange,'#ffc384'))+angleC+
         '<path d="M'+xy(A)+' L160 87 L'+xy(B)+'" stroke="'+orange+'" stroke-width="2.1"/>'+
         '<path d="M'+xy(A)+' L'+xy(C)+' L'+xy(B)+'" stroke="'+green+'" stroke-width="2.4"/></g>'+
         dot(O,orange,4.2)+dot(A,'#263e41',4.5)+dot(B,'#263e41',4.5)+
         '<g font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#142e32" text-anchor="middle" stroke="#fff6e9" stroke-width="3" paint-order="stroke">'+
-        letter(pt(-end,76),'A')+letter(pt(end,76),'B')+letter(labelO,'O')+letter(pt(c,76),'C')+'</g>'+
-        '<g class="grip">'+dot(C,green,7)+'<circle cx="'+C[0]+'" cy="'+C[1]+'" r="18" fill="transparent" pointer-events="all"/></g></svg>';
+        letter(pt(-end,76),'A')+letter(pt(end,76),'B')+letter(labelO,'O')+letter(pt(theta,76),'C')+'</g>'+
+        '<g font-family="system-ui,sans-serif" font-size="14" text-anchor="middle" fill="#93400c">'+
+        '<text x="38" y="70">Дуга AB</text><text x="38" y="88">без C</text>'+
+        '<text x="38" y="110" font-weight="700" font-size="18">'+arc+'°</text></g>'+
+        '<g class="grip">'+dot(C,green,radius<14?5.4:7)+'<circle cx="'+C[0]+'" cy="'+C[1]+'" r="18" fill="transparent" pointer-events="all"/></g></svg>';
+      el('majorArc').setAttribute('aria-pressed',String(!minor));
+      el('minorArc').setAttribute('aria-pressed',String(minor));
+      box.setAttribute('aria-label','Положение C на '+(minor?'малой':'большой')+' дуге. Двигай стрелками.');
       box.setAttribute('aria-valuemin',-limit());
       box.setAttribute('aria-valuemax',limit());
       box.setAttribute('aria-valuenow',c);
-      box.setAttribute('aria-valuetext',c===0?'Верхняя точка':Math.abs(c)+'° '+(c<0?'влево':'вправо')+' от верхней точки');
+      box.setAttribute('aria-valuetext',(c===0?'Середина дуги':Math.abs(c)+'° '+(c<0?'влево':'вправо')+
+        ' от середины дуги')+'. Угол ACB равен '+arc/2+'°.');
       el('alphaOut').textContent=alpha+'°';
-      el('angles').innerHTML='<span style="color:'+orange+'">∠AOB = '+alpha+'°</span> · <span style="color:'+green+'">∠ACB = '+alpha/2+'°</span>';
-      el('arc').innerHTML='Вписанный угол равен половине центрального, если оба опираются на одну дугу. Пока C движется по большой дуге, <b>малая дуга AB</b> остаётся той же.';
+      el('angles').innerHTML='<span style="color:'+orange+'">∠AOB = '+alpha+'°</span> · <span style="color:'+green+'">∠ACB = '+arc/2+'°</span>';
+      el('arc').innerHTML='Вписанный угол равен половине градусной меры <b>дуги AB без точки C</b>. Она выделена оранжевым. '+
+        (minor ? 'Теперь это большая дуга. Из 360° вычитаем '+alpha+'° и получаем '+arc+'°. ' :
+          'Это малая дуга. Её мера равна углу AOB. ')+
+        '<b>∠ACB = '+arc+'° : 2 = '+arc/2+'°.</b> Пока C движется по одной дуге, угол не меняется.';
     }
     box.addEventListener('pointerdown',e=>{
       if(drag!==null||e.button!==0||!e.target.closest('.grip'))return;
@@ -693,7 +811,7 @@
       if(e.pointerId!==drag)return;
       const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(box.querySelector('svg').getScreenCTM().inverse());
       if(Math.hypot(p.x-160,p.y-87)<4)return;
-      const t=Math.round(Math.atan2(p.x-160,87-p.y)/rad);
+      const t=Math.round(Math.atan2(p.x-160,minor?p.y-87:87-p.y)/rad);
       c=Math.abs(t)>limit()&&Math.abs(c)===limit()?c:clamp(t);
       render();
     });
@@ -701,14 +819,27 @@
       if(drag===e.pointerId)drag=null;
     });
     box.addEventListener('keydown',e=>{
-      const k={ArrowLeft:c-5,ArrowDown:c-5,ArrowRight:c+5,ArrowUp:c+5,Home:-limit(),End:limit()};
+      const step=limit()<15?1:5;
+      const k={ArrowLeft:c-step,ArrowDown:c-step,ArrowRight:c+step,ArrowUp:c+step,Home:-limit(),End:limit()};
       if(!Object.hasOwn(k,e.key))return;
       e.preventDefault();c=clamp(k[e.key]);render();
     });
-    el('moveC').addEventListener('click',()=>{c=c< -20?0:c<20?Math.round(limit()*.7):-Math.round(limit()*.7);render();});
+    function chooseArc(next){
+      if(minor===next)return;
+      minor=next;
+      c=0;
+      render();
+    }
+    el('majorArc').addEventListener('click',()=>chooseArc(false));
+    el('minorArc').addEventListener('click',()=>chooseArc(true));
+    el('moveC').addEventListener('click',()=>{
+      const shift=Math.round(limit()*.8);
+      c=c<0?0:c===0?shift:-shift;
+      render();
+    });
     slider.addEventListener('input',render);
     render();
-})();
+  })();
 
   workshop.querySelectorAll('[data-why]').forEach(b=>{
    const panel=$(b.dataset.why),label=b.textContent;
@@ -724,7 +855,8 @@
     cells+=`<rect x="${x0+i*scale+.95}" y="${y0+j*scale+.95}" width="${scale-1.9}" height="${scale-1.9}" rx="${Math.min(3.8,scale/6)}" fill="${last?'#ffb353':fills[k]}" stroke="${last?'#b4611b':'#1d554f'}" stroke-opacity="${last ? .7 : .3}" stroke-width=".9"/>`
    }
    const last=2*n-1,edge=x0+n*scale;
-   $('squares').innerHTML=`<svg viewBox="0 0 320 174" role="img" aria-label="Квадрат ${n} на ${n}. Оранжевый слой содержит ${last} кл.">${cells}
+   $('squares').innerHTML=`<svg viewBox="0 0 320 174" role="img" aria-label="Квадрат ${n} на ${n}. В новом слое ${last} кл. Угловая клетка выделена фиолетовым.">${cells}
+   <path d="M${edge-scale+2} ${y0+(n-1)*scale+2}h${scale-4}v${scale-4}h-${scale-4}Z" fill="#643994" stroke="#472266" stroke-width="1" stroke-linejoin="round"/>
    <g stroke="#a3511e" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
    <path d="M${edge+5} 84 q13 -20 29 -17 M${edge+5} 84 l1 -9 M${edge+5} 84 l9 -2"/></g>
    <text x="${edge+35}" y="57" font-weight="700" font-size="21" font-family="Georgia,serif" font-style="italic" text-anchor="middle" fill="#964213">+${last}</text></svg>`;
@@ -732,20 +864,48 @@
    $('sum').textContent=(n===1?'1':n<=5?nums.join(' + '):'1 + 3 + … + '+last)+' = '+n+'² = '+n*n;
    $('sizeOut').textContent=n;
    $('grow').textContent=n===10?'Начать с одной клетки':'Ещё уголок';
-   $('proof').innerHTML=n===1?'Начинаем с одной клетки. Добавь к ней уголок из трёх клеток, и получится квадрат со стороной 2.':`Сначала считаем правый столбец, потом остаток нижнего ряда. Угловую клетку берём один раз. Получаем <b>${n} + ${n-1} = ${last}</b>. Каждый такой уголок увеличивает сторону квадрата на 1. Так из 1, 3, 5 и следующих нечётных чисел получаются квадраты. Сумма первых n положительных нечётных чисел равна n².`
+   $('corner').innerHTML=`Новый слой · ${n-1} + <b>1</b> + ${n-1} = ${last}`;
+   $('proof').innerHTML=(n===1?'Пока есть только угловая клетка. ':'Справа и снизу по '+(n-1)+' кл. без угла. Фиолетовую клетку считаем один раз. ')+
+    'Для квадрата со стороной n новый слой содержит <b>(n − 1) + 1 + (n − 1) = 2n − 1</b> клеток. Поэтому сумма первых n нечётных натуральных чисел равна n².'
   }
   $('size').oninput=()=>square(+$('size').value);
   $('grow').onclick=()=>{$('size').value=+$('size').value%10+1;square(+$('size').value)};
   square(+$('size').value);
-  function sliceCube(){
-   const step=+$('level').value,{svg,n}=cubeSVG(step);
-   $('cube').innerHTML=svg;
-   $('vertices').textContent=step===150?'Правильный шестиугольник':n===6?'Шестиугольник · 6 вершин':'Треугольник · 3 вершины';
-   $('slice').textContent=n===6?'К вершине':'К центру';
-   $('level').setAttribute('aria-valuetext',$('vertices').textContent)
+  function sliceCube() {
+    const step = +$('level').value;
+    const {svg,n} = cubeSVG(step);
+    const critical = step === 100 || step === 200;
+    const middle = step === 150;
+    const title = middle ? 'Правильный шестиугольник' :
+      n===6 ? 'Шестиугольник · 6 вершин' : 'Треугольник · 3 вершины';
+    const caption = middle ? 'Сдвинь плоскость к вершине куба. Какие стороны станут короче?' :
+      critical ? 'В каждом колечке две вершины сечения слились в одну.' :
+      n===6 ? 'Три малиновые стороны укорачиваются по пути к вершине куба.' :
+      'Плоскость пересекает три ребра куба. Найди их общую вершину.';
+    const why = middle ?
+      'Плоскость проходит через <b>середины шести рёбер</b> куба. Получились шесть равных сторон и шесть равных углов.' :
+      critical ?
+      'Плоскость проходит через <b>три вершины куба</b>. В каждой сходятся три ребра. Плоскость касается всех девяти рёбер, но точек пересечения только три. Каждая короткая сторона сжалась в точку.' :
+      n===6 ?
+      'Фиолетовые отрезки показывают путь шести точек вдоль рёбер куба. Двигай ползунок ' +
+      (step<150?'влево':'вправо') + '. Когда концы каждой малиновой стороны встретятся в кольце, <b>вместо шести вершин останется три</b>.' :
+      'Теперь на каждом из трёх рёбер, выходящих из ближайшей вершины куба, лежит по одной вершине сечения. Соедини их попарно и получишь <b>треугольник</b>.';
+    $('cube').innerHTML = svg;
+    $('cubePart').querySelector('.prompt').textContent = caption;
+    $('section').innerHTML = why;
+    $('vertices').textContent = title;
+    $('level').setAttribute('aria-valuetext', title+' · '+caption);
+    $('slice').textContent = n===6 || critical ? 'К вершине' : 'К центру';
   }
   $('level').oninput=sliceCube;
-  $('slice').onclick=()=>{const d=+$('level').value;$('level').value=d>100&&d<200?(d>150?240:60):150;sliceCube()};
+  $('slice').onclick = () => {
+    // Mirror the stops so movement on either side of the centre stays on that side.
+    const step = +$('level').value;
+    const distance = Math.min(step,300-step);
+    const next = distance>120 ? 120 : distance>100 ? 100 : distance===100 ? 60 : 150;
+    $('level').value = step>150 ? 300-next : next;
+    sliceCube();
+  };
   sliceCube();
   let showRad=false,frame=null;
   function gcd(a,b){return b?gcd(b,a%b):a}
@@ -764,10 +924,11 @@
   }
   function pause(){
    if(frame!==null)cancelAnimationFrame(frame);
-   frame=null;$('spin').textContent=+$('turn').value===360?'Сначала':'Пуск'
+   frame=null;$('spin').textContent=!$('guessSign').hidden?'Проверить на рисунке':+$('turn').value===360?'Сначала':'Пуск'
   }
   $('spin').onclick=()=>{
    if(frame!==null){pause();return}
+   if(!$('guessSign').hidden){predict('');return}
    if(+$('turn').value===360)$('turn').value=0;
    const first=+$('turn').value,t=performance.now();
    $('spin').textContent='Пауза';
@@ -778,7 +939,15 @@
    }
    frame=requestAnimationFrame(tick)
   };
-  $('turn').oninput=()=>{pause();drawSin()};$('mode').onclick=()=>{showRad=!showRad;drawSin()};
+  $('turn').oninput=()=>{
+   if(!$('guessSign').hidden){
+    $('guessSign').hidden=true;
+    $('prediction').textContent='Поверни радиус в III четверть. Где окажется точка относительно оси x?';
+    $('prediction').hidden=false
+   }
+   pause();drawSin()
+  };
+  $('mode').onclick=()=>{showRad=!showRad;drawSin()};
   function selectSenior(wave){
    pause();$('wavePart').hidden=!wave;$('cubePart').hidden=wave;
    $('toWave').setAttribute('aria-pressed',String(wave));$('toCube').setAttribute('aria-pressed',String(!wave));
@@ -787,6 +956,22 @@
    if(wave)drawSin()
   }
   $('toWave').onclick=()=>selectSenior(true);$('toCube').onclick=()=>selectSenior(false);
+  function predict(sign){
+   const note=$('prediction');
+   const result=sign==='−'?'Верно! ':sign==='0'?'При 180° синус равен нулю. ':sign==='+'?'Проверь знак. ':'';
+   note.textContent=result+'В III четверти точка ниже оси x, поэтому синус отрицателен.';
+   $('guessSign').hidden=true;
+   note.hidden=false;
+   $('turn').value=225;
+   pause();
+   drawSin();
+   $('spin').focus({preventScroll:true})
+  }
+  $('guessSign').onclick=e=>{
+   const btn=e.target.closest('button');
+   if(btn)predict(btn.dataset.sign)
+  };
+  selectSenior(true);
   window.addEventListener('pagehide',pause);
   window.addEventListener('hashchange',pause);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
