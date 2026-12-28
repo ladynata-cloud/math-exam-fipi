@@ -3106,7 +3106,7 @@
       "beforeSha256": "f9c0157ef6d6947440e64e14c3d30957a9ebd8848c338b574b73a4a93c072f30",
       "afterSha256": "b6c363ddf134f251701cebda51f9acfca02cb13e8210f609e313fa11d8c7c167",
       "placement": "before-head-close",
-      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      "sourceSha": "bd9f01d5339f5e2ddab40fb09add4cd04fb6f28c"
     },
     "trainers/oge-basics/percentages/percent-choose-question.html": {
       "beforeSha256": "ee8a0e9ac948fa153f8cfca02c929070b756931d337d54a2b8bd5b51baa3c3d4",
@@ -3118,7 +3118,7 @@
       "beforeSha256": "0bc2be72dafb00de58657f823154fb4b8d245b0b81adddccbd8c50d8942a2443",
       "afterSha256": "380dcad68de5824620dc44a48bc6b896ac424a89385e9bff7e8ed59ec3f65731",
       "placement": "before-head-close",
-      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      "sourceSha": "bd9f01d5339f5e2ddab40fb09add4cd04fb6f28c"
     },
     "trainers/oge-basics/percentages/percent-meaning.html": {
       "beforeSha256": "1e269422d375b895430ecfcc82fd219888c69eefa2a764f92f6127d333ceb37c",
@@ -10931,7 +10931,7 @@
       "bindingScope": "Only the active tangent atlas page."
     },
     {
-      "sourceBaseSha": "6a43e431091a6c50e9ce9bb8156710945c25c5bd",
+      "sourceBaseSha": "bd9f01d5339f5e2ddab40fb09add4cd04fb6f28c",
       "task": "docs/tasks/SCHOOL_PERCENT_DIRECTION_20261228.md",
       "changedPaths": [
         "trainers/oge-basics/percentages/percent-change.html"
@@ -10942,10 +10942,11 @@
         "placement": "before-head-close",
         "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
       },
-      "reason": "Align percent feedback with the active direction of change. Preserve the exact existing navigator pair."
+      "reason": "Align percent feedback with the active direction of change. Preserve the exact existing navigator pair.",
+      "bindingScope": "Only the declared exercise page, bound to the reviewed source commit."
     },
     {
-      "sourceBaseSha": "6a43e431091a6c50e9ce9bb8156710945c25c5bd",
+      "sourceBaseSha": "bd9f01d5339f5e2ddab40fb09add4cd04fb6f28c",
       "task": "docs/tasks/SCHOOL_PERCENT_DIRECTION_20261228.md",
       "changedPaths": [
         "trainers/oge-basics/percentages/percent-final-checkpoint.html"
@@ -10956,7 +10957,8 @@
         "placement": "before-head-close",
         "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
       },
-      "reason": "Align percent feedback with the active direction of change. Preserve the exact existing navigator pair."
+      "reason": "Align percent feedback with the active direction of change. Preserve the exact existing navigator pair.",
+      "bindingScope": "Only the declared exercise page, bound to the reviewed source commit."
     }
   ],
   "coverageUpdates": [

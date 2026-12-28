@@ -323,6 +323,30 @@
           }
         ]
       }
+    },
+    "trainers/oge-basics/percentages/percent-change.html": {
+      "before": "d3ed38126a7a403c165fb8afa0423343d1ae0a114306010bc6aee9695c4c0e6a",
+      "after": "b6c363ddf134f251701cebda51f9acfca02cb13e8210f609e313fa11d8c7c167",
+      "changes": [
+        {
+          "offset": 17932,
+          "length": 50,
+          "sha256": "d34958c9e37f2ac9fd9ea92217c1f5fe2c6b844483c8ad76ed88af1825d58406",
+          "original": "прибавлять"
+        }
+      ]
+    },
+    "trainers/oge-basics/percentages/percent-final-checkpoint.html": {
+      "before": "f2dc96c502b44201e11cf71975436251da4b61970e14a15c5c22bf9f59a6910b",
+      "after": "380dcad68de5824620dc44a48bc6b896ac424a89385e9bff7e8ed59ec3f65731",
+      "changes": [
+        {
+          "offset": 21414,
+          "length": 390,
+          "sha256": "33bd4b3bb3a0bf131fb84cac61d8849946ebc5a885ffee26b07681b92f9eaa3a",
+          "original": "прибавлять как рубли: '+p+'% от '+n+' — это '+fmt(n*p/100)+'.'}],\n  hint1:''+p+'% от '+n+' = '+fmt(n*p/100)+'.',hint2:(up?'Прибавьте':'Вычтите')+' найденное к"
+        }
+      ]
     }
   }
 }
