@@ -382,3 +382,35 @@ test('an explicit new round resets local models and selections while preserving 
   pick(ui, 'quad', 4); const newLab = help(ui); assert.notEqual(newLab, oldLab); assert.equal(newLab.querySelector('details').open, false);
   assert.equal(stats(ui), saved);
 });
+
+test('reversed rays and swapped quadratic intervals identify different next steps', t => {
+  const ui = boot(t);
+  ui.eval('jumpTask("linear:0")');
+  ui.get('choices').querySelectorAll('button')[2].click();
+  ui.get('check').click();
+  assert.match(ui.get('msg').textContent, /отрицательное число.*Подставь x = 1/);
+  assert.equal(ui.get('check').disabled, false);
+  assert.equal(ui.get('solutionText').hidden, true);
+  ui.get('choices').querySelectorAll('button')[1].click();
+  ui.get('check').click();
+  assert.match(ui.get('msg').textContent, /^Верно/);
+
+  ui.eval('jumpTask("quad:0")');
+  const choose = i => ui.get('chips').querySelectorAll('button')[i].click();
+  choose(0);
+  choose(2);
+  ui.get('check').click();
+  assert.match(ui.get('msg').textContent, /внешних промежутка.*x = 0/);
+  assert.equal(ui.get('check').disabled, false);
+  assert.equal(ui.get('solutionText').hidden, true);
+  choose(0);
+  choose(2);
+  choose(1);
+  ui.get('check').click();
+  assert.match(ui.get('msg').textContent, /^Верно/);
+
+  ui.eval('jumpTask("quad:1")');
+  choose(1);
+  ui.get('check').click();
+  assert.match(ui.get('msg').textContent, /средний промежуток.*x = 9/);
+});
