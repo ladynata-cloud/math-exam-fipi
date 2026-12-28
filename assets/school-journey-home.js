@@ -276,6 +276,20 @@
   });
   goal.addEventListener('change',()=>{const g=m.goal(goal.value);if(!g)return;choice={goal:g.id,node:g.start};topic.value=choice.node;persist();render();});
   topic.addEventListener('change',()=>{if(!m.find(topic.value))return;choice={goal:choice.goal,node:topic.value};persist();render();});
+  // On a history traversal the browser can restore <select> values after the
+  // page loads, even if storage is blocked. Keep the title and lesson in sync.
+  // A cached live document still owns its unanswered questions.
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted||performance.getEntriesByType?.('navigation')[0]?.type!=='back_forward')return;
+    requestAnimationFrame(()=>{
+      if(goal.value===choice.goal&&topic.value===choice.node)return;
+      if(!m.goal(goal.value)||!m.find(topic.value))return;
+      choice={goal:goal.value,node:topic.value};
+      previous=true;
+      showChoice();
+      if(!details.hidden)render(false);
+    });
+  });
   // The same static shortcuts must stay visible with and without JavaScript.
   // They are real public entrances, not a hidden duplicate ahead of the old cards.
   function startPlanner(){

@@ -70,9 +70,16 @@
     if (/^#(?:otkryt-|room|invite|auth|board|exam|pass|pin)/i.test(url.hash)) return '';
     return allow.has(path) ? path : '';
   };
-  const here = readURL(location.href);
   const arrival = performance.getEntriesByType('navigation')[0]?.name;
-  if (!here || arrival && !readURL(arrival)) return;
+  // Only these two complete public destinations may bypass the generic
+  // query filter. They never become sources or use a stored return hint.
+  const skill = window.navigation?.currentEntry && document.referrer === location.origin+'/' &&
+    (!arrival || arrival === location.href) && [
+      '/ege-profil/trainers/trigonometry.html?topic=equations&skills=1',
+      '/ege-profil/trainers/derivative-t8.html?skills=1'
+    ].some(route => location.href === location.origin+route);
+  const here = skill ? new URL(location.href) : readURL(location.href);
+  if (!here || !skill && arrival && !readURL(arrival)) return;
   // Only the strip exercise links back to the short check. Do not turn the
   // check into a general navigation hub or change previous hub indices.
   const strips = here.pathname === '/trainers/oge-basics/fraction-common-denominator.html' &&
@@ -180,6 +187,7 @@
       break;
     }
   } catch (_) { /* Ordinary labelled links remain available. */ }
+  if (skill && (previous?.url !== location.origin+plan || previous.index !== nav.currentEntry.index-1)) return;
   const exact = previous ? readURL(previous.url) : referrer;
   const source = previousHint(referrer) || known(exact);
   // Legacy browsers strip the anchor and consume their one-time hint.
@@ -226,6 +234,19 @@
   const head = container.querySelector(':scope > header.site-header');
   if (head) head.after(host);
   else container.prepend(host);
+  if (skill) {
+    // A modal makes the page inert. Move the same link in and out with the map.
+    function followMap() {
+      const dialog = document.querySelector('dialog[data-profile-skill-dialog]');
+      const header = dialog?.querySelector('.profile-skill-header');
+      if (!header) return;
+      const place = () => dialog.open ? header.after(host) : container.prepend(host);
+      new MutationObserver(place).observe(dialog,{attributes:true,attributeFilter:['open']});
+      place();
+    }
+    if (document.readyState === 'complete') followMap();
+    else window.addEventListener('load',followMap,{once:true});
+  }
   if (strips && [plan,check,'/#drobi','/trainers/'].includes(path)) {
     // The strip lesson is optional. If its assets fail, leave the original
     // course and book controls intact. The trainer owns both sets of drafts.
