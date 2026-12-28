@@ -132,6 +132,14 @@ function factory(){
     const n=find(id);
     if(!n||!goal(area))return null;
     let action=actions[id],href=routes[id]||resource(id,registry)||n.extra[0];
+    if(id==='geometry'&&area==='base'){
+      href='/geometry-course/atlas/area-basics.html';
+      action='Проверить, как складываются площади частей';
+    }
+    if(id==='geometry'&&area==='profile'){
+      href='/ege-profil/trainers/planimetry-yashchenko-t1.html?skills=1';
+      action='Разделить сторону в заданном отношении';
+    }
     if(id==='fractions'&&href==='/trainers/oge-basics/fraction-common-denominator.html')href+='?start=strips';
     if(area==='algebra'&&id==='linear')href=n.extra[0];
     if(area==='oge'&&(id==='linear'||id==='fractions')){
