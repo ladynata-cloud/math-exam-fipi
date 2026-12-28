@@ -34,7 +34,7 @@ function snippet(number) {
     + (Number(number) === 15 ? triangleModel : '');
 }
 function restoreSchoolLesson(file, source) {
-  if (file !== entries[15] && file !== entries[23]) return source;
+  if (file !== entries[15] && file !== entries[16] && file !== entries[23]) return source;
   if (file !== entries[15] || source.includes('oge-task15-model.js')) {
     return restoreBookSchool(file, source);
   }
