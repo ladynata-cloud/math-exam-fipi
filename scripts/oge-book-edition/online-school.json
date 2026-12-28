@@ -324,6 +324,75 @@
         ]
       }
     },
+    "trainers/oge-basics/multiplication-division/multiplication-tricks.html": {
+      "base": "d35868c4504ce6fa0062a15f908cf4f0f589e4e2",
+      "before": "f2af01ed8ad89822de4f7a3715f18d6951dd127ac91b160435dc2b844fc2650e",
+      "after": "190aebb2d39c826da58b8bac95fd5af38f4ca1a2d0852be576b3f087d819b355",
+      "changes": [
+        {
+          "offset": 29805,
+          "length": 781,
+          "sha256": "ace4c6c73065cbe3464a21440602a0ffd96b7d06c713efa423958cb5e8fa6e96",
+          "original": "${n} → ${2*n} → ${4*n}.`;sol=`${n} · 4 = ${2*n} · 2 = <strong>${p}</strong>.`}if(m===5){h1='Умножьте на 10 и возьмите половину.';h2=`${n*10} : 2.`;sol=`${n} · 5 = ${n*10} : 2 = <strong>${p}</strong>.`}if(m===6){h1='Умножьте на 5 и прибавьте ещё одно число.';h2=`${n*5} + ${n}.`;sol=`${n} · 6 = ${n*5} + ${n} = <strong>${p}</strong>.`}if(m===7){h1='Умножьте на 5 и на 2, результаты сложите.';h2=`${n*5} + ${n*2}.`;sol=`${n} · 7 = ${n*5} + ${n*2} = <strong>${p}</strong>.`}if(m===8){h1='Удвойте число три раза.';h2=`${n} → ${2*n} → ${4*n} → ${8*n}"
+        },
+        {
+          "offset": 28725,
+          "length": 329,
+          "sha256": "c2fa410a8883ab5d088510f5f596af1ee20d8920a7c8b87310226e1bbe1771aa",
+          "original": ""
+        },
+        {
+          "offset": 16211,
+          "length": 11,
+          "sha256": "5dd3be3d1f19b6ff322b32cf827b97863769fb3fdcbf71bbd318a66f4c4eda6a",
+          "original": "e-checkpoints-2026111"
+        }
+      ]
+    },
+    "trainers/oge-basics/units-area.html": {
+      "base": "d35868c4504ce6fa0062a15f908cf4f0f589e4e2",
+      "before": "22112d50e72e4c83fffaec1485c9543ba118459941290d763a51054ae3e4ba12",
+      "after": "7b7a8ba69b6d4f9b7bf51d78e42463a46a48bcd5605d2394ae2f4646aee2ae13",
+      "changes": [
+        {
+          "offset": 33649,
+          "length": 131,
+          "sha256": "61e4db4a55ef923174d26f11598f9dea45df8e82a4be9152ef0939d387ffb354",
+          "original": "${bcm} см = ${String(bcm/100).replace('.',',')} м"
+        },
+        {
+          "offset": 32422,
+          "length": 297,
+          "sha256": "43b20136c72b5a2120bb8ad51203f0bb3c0734835b72e2eeef9c5f4770a475cc",
+          "original": "1 м² = 10 000 см².',hint2:'Умножьте на 10 000.'"
+        },
+        {
+          "offset": 31384,
+          "length": 157,
+          "sha256": "ca4f840c8aed0dde31a9798e5391997cdde9a688f6f9ee5a1a2d591ead99c92a",
+          "original": "Из крупных единиц в мелкие — умножаем на 10 000."
+        },
+        {
+          "offset": 16702,
+          "length": 11,
+          "sha256": "5dd3be3d1f19b6ff322b32cf827b97863769fb3fdcbf71bbd318a66f4c4eda6a",
+          "original": "e-checkpoints-2026111"
+        }
+      ]
+    },
+    "trainers/oge-basics/multiplication-division/index.html": {
+      "base": "d35868c4504ce6fa0062a15f908cf4f0f589e4e2",
+      "before": "afc95cb9fdf18400ea790d6b6912ad39aff84d63cc5b1f92eeecbe7aa66f7fef",
+      "after": "219a78b9f9ec31f2f6a73624e7ad897c160efe86c53274e5fa95aacfac07959b",
+      "changes": [
+        {
+          "offset": 5548,
+          "length": 182,
+          "sha256": "8c29669cecef60dd49dc71ee597fb8f05b91317f0c82a629540d4c39b97c5e51",
+          "original": "Восемь ступеней, тренажёр Клода и два способа работать с кратными делителю"
+        }
+      ]
+    },
     "trainers/oge-basics/percentages/percent-change.html": {
       "before": "d3ed38126a7a403c165fb8afa0423343d1ae0a114306010bc6aee9695c4c0e6a",
       "after": "b6c363ddf134f251701cebda51f9acfca02cb13e8210f609e313fa11d8c7c167",
@@ -345,6 +414,58 @@
           "length": 390,
           "sha256": "33bd4b3bb3a0bf131fb84cac61d8849946ebc5a885ffee26b07681b92f9eaa3a",
           "original": "прибавлять как рубли: '+p+'% от '+n+' — это '+fmt(n*p/100)+'.'}],\n  hint1:''+p+'% от '+n+' = '+fmt(n*p/100)+'.',hint2:(up?'Прибавьте':'Вычтите')+' найденное к"
+        }
+      ]
+    }
+  },
+  "assets": {
+    "trainers/oge-basics/learning-bank.js": {
+      "base": "d35868c4504ce6fa0062a15f908cf4f0f589e4e2",
+      "before": "8f259d7385c4a147236e3b591c03146bf1fc114db21fc6d27b08536724559f4d",
+      "after": "17489d801ba57334d79ee9d8b922ece3d94d9ffdd84c61b7f227162095073f20",
+      "changes": [
+        {
+          "offset": 414609,
+          "length": 131,
+          "sha256": "61e4db4a55ef923174d26f11598f9dea45df8e82a4be9152ef0939d387ffb354",
+          "original": "${bcm} см = ${String(bcm/100).replace('.',',')} м"
+        },
+        {
+          "offset": 413382,
+          "length": 297,
+          "sha256": "43b20136c72b5a2120bb8ad51203f0bb3c0734835b72e2eeef9c5f4770a475cc",
+          "original": "1 м² = 10 000 см².',hint2:'Умножьте на 10 000.'"
+        },
+        {
+          "offset": 412344,
+          "length": 157,
+          "sha256": "ca4f840c8aed0dde31a9798e5391997cdde9a688f6f9ee5a1a2d591ead99c92a",
+          "original": "Из крупных единиц в мелкие — умножаем на 10 000."
+        },
+        {
+          "offset": 226692,
+          "length": 781,
+          "sha256": "ace4c6c73065cbe3464a21440602a0ffd96b7d06c713efa423958cb5e8fa6e96",
+          "original": "${n} → ${2*n} → ${4*n}.`;sol=`${n} · 4 = ${2*n} · 2 = <strong>${p}</strong>.`}if(m===5){h1='Умножьте на 10 и возьмите половину.';h2=`${n*10} : 2.`;sol=`${n} · 5 = ${n*10} : 2 = <strong>${p}</strong>.`}if(m===6){h1='Умножьте на 5 и прибавьте ещё одно число.';h2=`${n*5} + ${n}.`;sol=`${n} · 6 = ${n*5} + ${n} = <strong>${p}</strong>.`}if(m===7){h1='Умножьте на 5 и на 2, результаты сложите.';h2=`${n*5} + ${n*2}.`;sol=`${n} · 7 = ${n*5} + ${n*2} = <strong>${p}</strong>.`}if(m===8){h1='Удвойте число три раза.';h2=`${n} → ${2*n} → ${4*n} → ${8*n}"
+        },
+        {
+          "offset": 225612,
+          "length": 329,
+          "sha256": "c2fa410a8883ab5d088510f5f596af1ee20d8920a7c8b87310226e1bbe1771aa",
+          "original": ""
+        }
+      ]
+    },
+    "trainers/oge-basics/learning-contracts.js": {
+      "base": "d35868c4504ce6fa0062a15f908cf4f0f589e4e2",
+      "before": "438252029374436ccbe8eddc87ed275594b6cdab7e2007763e70a63430c9fec5",
+      "after": "e6254afd68c666312f63473154503a4a8ba5630ea81557a6f29de19a94733aea",
+      "changes": [
+        {
+          "offset": 6881,
+          "length": 445,
+          "sha256": "a2977e1dfd7430ea1d307c84d966550cb1a5c755d214a56f379f9c698f5e5ef6",
+          "original": ""
         }
       ]
     }

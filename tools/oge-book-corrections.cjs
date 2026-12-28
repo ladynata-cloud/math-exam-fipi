@@ -1,6 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
+const {restoreBookSchool} = require('./oge-school-preservation.cjs');
 
 // The 2026-10-31 book audit reproduced these two mathematical defects through
 // the learner UI. Historical preservation gates retain their original hashes:
@@ -232,6 +233,7 @@ function litresBankEdits() {
 }
 
 function restoreSchoolBank(live) {
+  live = restoreBookSchool('trainers/oge-basics/learning-bank.js', live);
   const hash = text => createHash('sha256').update(text).digest('hex');
   const priorHash = 'd93f751bcaa2fd1c21bcb240c2301b4f1a75f1f60327b533fb37c57f174b1846';
   if (hash(live) === priorHash) return live;
@@ -300,7 +302,7 @@ function restoreHistoricalBytes(file, source) {
     ? ['negativeComparison', 'percentDecrease']
     : file === 'trainers/oge-basics/percentages/percent-change.html'
       ? ['percentDecrease'] : [];
-  let restored = String(source);
+  let restored = restoreBookSchool(file, String(source));
   if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreDiagnosticBank(restored);
   if (file === 'trainers/oge-basics/learning-contracts.js') restored = inverseFragments(restored, [
     {before: ' const varied=contentId===ESTIMATE', after: " const percentPart=contentId==='percentages/percent-of-number-and-whole';\n const varied=percentPart||contentId===ESTIMATE"},

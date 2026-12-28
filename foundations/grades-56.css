@@ -229,6 +229,7 @@
   #course-5-6 *, #course-5-6 *::before, #course-5-6 *::after { animation: none !important; transition: none !important; }
 }
 .site-head { padding-block: 13px; }
+.site-head nav { flex-wrap: wrap; }
 .hero .eyebrow { display: none; }
 .f56-intro { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 10px; max-width: 880px; margin-inline: auto; }
 .f56-intro .f56-tools { margin: 0; }
@@ -240,13 +241,15 @@
   .hero .route-number { font-size: 39px; }
   .hero .route-note p { margin-top: 6px; }
 }
-@media (max-width: 680px) {
-  .site-head { padding-block: 7px; gap: 6px; align-items: center; }
-  .site-head nav { display: grid; gap: 3px; justify-items: end; }
-  .site-head nav a { font-size: 12px; line-height: 1.25; text-align: right; }
+@media (max-width: 780px) {
+  .site-head { padding-block: 7px; gap: 4px; align-items: flex-start; flex-direction: column; }
+  .site-head nav { gap: 3px 14px; justify-content: flex-start; }
+  .site-head nav a { font-size: 13px; line-height: 1.25; min-height: 32px; display: flex; align-items: center; }
   .site-head nav .compact { min-height: 31px; padding: 6px 9px; }
-  .site-head nav a:first-child { display: none; }
-  .site-head .brand span { max-width: 145px; }
+  .site-head nav a:first-child { display: flex; }
+  .site-head .brand span { max-width: none; }
+}
+@media (max-width: 680px) {
   .hero .lead { display: none; }
   .hero h1 { font-size: clamp(29px, 7.3vw, 38px); }
   .hero { padding-block: 10px; }

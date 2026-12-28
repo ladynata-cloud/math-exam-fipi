@@ -113,8 +113,25 @@ const hashTasks = tasks => crypto.createHash('sha256').update(JSON.stringify(tas
 assert.equal(currentTasks.filter(([id]) => id === 'units-area').length, 5);
 assert.equal(currentTasks.filter(([id]) => id === 'percentages/proportion').length, 5);
 const beforeDirection = currentTasks.map(beforeDirectionalPercentFeedback);
-assert.equal(hashTasks(beforeDirection), '4394271548b73b9c542be945173f689c9ff9e78a1b00b3bbc8a73e66d14b540b', 'reviewed output for all 180 tasks after the proportion revision');
-const beforeProportion = beforeDirection.map(historicalProportionEnvelope);
+assert.equal(hashTasks(beforeDirection), '944ece636669292df500636ab98896c4a8442e89506e8cc2b58ffd05cdbb8dde', 'all 180 tasks with the reviewed practice hints');
+// Only seven sampled tasks changed. Restore just their earlier hint text on
+// copies, retaining the full historical digests of conditions, answers and state.
+const beforeHints = beforeDirection.map(entry => {
+  const [id, seed, current] = entry;
+  if (id === 'units-area') {
+    const old = clone(current);
+    assert.equal(old.taskSpec.task.skill, 'm2cm2');
+    old.taskSpec.task.hint1 = '1 м² = 10 000 см².';
+    old.taskSpec.task.hint2 = 'Умножьте на 10 000.';
+    return [id, seed, old];
+  }
+  if (id !== 'multiplication-division/multiplication-tricks' || ![17, 12345].includes(seed)) return entry;
+  const old = clone(current);
+  old.taskSpec.task.hint2 = seed === 17 ? '5 → 10 → 20 → 40.' : '3 → 6 → 12.';
+  return [id, seed, old];
+});
+assert.equal(hashTasks(beforeHints), '4394271548b73b9c542be945173f689c9ff9e78a1b00b3bbc8a73e66d14b540b', 'reviewed output for all 180 tasks after the proportion revision');
+const beforeProportion = beforeHints.map(historicalProportionEnvelope);
 assert.equal(hashTasks(beforeProportion), '1d2b8fcb6bed8bedca4909e02ec86b81d81055b4e8061294a35a792525ecd367', 'all 180 entries before the proportion revision');
 // Restore only the five percent samples via the public, versioned factory.
 // The previous digest still binds every original field and every unrelated topic.

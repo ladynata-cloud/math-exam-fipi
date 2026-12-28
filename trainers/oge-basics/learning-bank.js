@@ -1025,7 +1025,7 @@ const SPEC = {"eyebrow": "Математическая база · один на
 
   const OWN = SPEC.storageKey;
   const SHARED = 'mathExamCourseProgress.v1';
-  const SKILL_ERR={};
+  const SKILL_ERR={trick4:'Для умножения на 4 нужно два удвоения. Проверьте, не остановились ли вы после первого.',trick8:'Для умножения на 8 нужно три удвоения. Проверьте, не остановились ли вы после второго.'};
   const qs = s => document.querySelector(s);
   const qsa = s => Array.from(document.querySelectorAll(s));
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -1035,7 +1035,7 @@ const SPEC = {"eyebrow": "Математическая база · один на
   const cleanNum=n=>{const v=Math.round(Number(n)*1e10)/1e10;return Math.abs(v-Math.round(v))<1e-10?Math.round(v):v};
   const niceNum=n=>String(cleanNum(n)).replace('.',',');
 
-function trickTask(){const n=3+Math.floor(Math.random()*12),m=[4,5,6,7,8,9][Math.floor(Math.random()*6)],p=n*m;let h1='',h2='',sol='';if(m===4){h1='Удвойте число дважды.';h2=`${n} → ${2*n} → ${4*n}.`;sol=`${n} · 4 = ${2*n} · 2 = <strong>${p}</strong>.`}if(m===5){h1='Умножьте на 10 и возьмите половину.';h2=`${n*10} : 2.`;sol=`${n} · 5 = ${n*10} : 2 = <strong>${p}</strong>.`}if(m===6){h1='Умножьте на 5 и прибавьте ещё одно число.';h2=`${n*5} + ${n}.`;sol=`${n} · 6 = ${n*5} + ${n} = <strong>${p}</strong>.`}if(m===7){h1='Умножьте на 5 и на 2, результаты сложите.';h2=`${n*5} + ${n*2}.`;sol=`${n} · 7 = ${n*5} + ${n*2} = <strong>${p}</strong>.`}if(m===8){h1='Удвойте число три раза.';h2=`${n} → ${2*n} → ${4*n} → ${8*n}.`;sol=`${n} · 8 = <strong>${p}</strong>.`}if(m===9){h1='Умножьте на 10 и вычтите само число.';h2=`${n*10} − ${n}.`;sol=`${n} · 9 = ${n*10} − ${n} = <strong>${p}</strong>.`}return {kind:'input',skill:'trick'+m,label:`Приём ×${m}`,prompt:`Вычислите: <strong>${n} · ${m}</strong>`,answer:p,hint1:h1,hint2:h2,solution:sol}}
+function trickTask(){const n=3+Math.floor(Math.random()*12),m=[4,5,6,7,8,9][Math.floor(Math.random()*6)],p=n*m;let h1='',h2='',sol='';if(m===4){h1='Удвойте число дважды.';h2=`После первого удвоения получилось ${2*n}. Сколько будет ${2*n} + ${2*n}?`;sol=`${n} · 4 = ${2*n} · 2 = <strong>${p}</strong>.`}if(m===5){h1='Умножьте на 10 и возьмите половину.';h2=`${n*10} : 2.`;sol=`${n} · 5 = ${n*10} : 2 = <strong>${p}</strong>.`}if(m===6){h1='Умножьте на 5 и прибавьте ещё одно число.';h2=`${n*5} + ${n}.`;sol=`${n} · 6 = ${n*5} + ${n} = <strong>${p}</strong>.`}if(m===7){h1='Умножьте на 5 и на 2, результаты сложите.';h2=`${n*5} + ${n*2}.`;sol=`${n} · 7 = ${n*5} + ${n*2} = <strong>${p}</strong>.`}if(m===8){h1='Удвойте число три раза.';h2=`${n} → ${2*n} → ${4*n}. Удвойте ${4*n} ещё раз.`;sol=`${n} · 8 = <strong>${p}</strong>.`}if(m===9){h1='Умножьте на 10 и вычтите само число.';h2=`${n*10} − ${n}.`;sol=`${n} · 9 = ${n*10} − ${n} = <strong>${p}</strong>.`}return {kind:'input',skill:'trick'+m,label:`Приём ×${m}`,prompt:`Вычислите: <strong>${n} · ${m}</strong>`,answer:p,hint1:h1,hint2:h2,solution:sol}}
 function makePracticeTask(){return trickTask()}
 function makeCheckSet(){return [4,5,6,7,9].map(m=>{const n=3+Math.floor(Math.random()*12),p=n*m;return {kind:'input',skill:'trick'+m,label:`Приём ×${m}`,prompt:`Вычислите: <strong>${n} · ${m}</strong>`,answer:p,hint1:'Выберите удобный приём.',hint2:`Можно разложить множитель ${m} на знакомые части.`,solution:`${n} · ${m} = <strong>${p}</strong>.`}})}
 
@@ -2725,7 +2725,7 @@ const SPEC = {"title": "Квадратные единицы без ловуше�
 
   const OWN = SPEC.storageKey;
   const SHARED = 'mathExamCourseProgress.v1';
-  const SKILL_ERR={"cm2m2": "В одном квадратном метре 10 000 квадратных сантиметров, а не 100.", "area": "Сначала переведите обе стороны в одни единицы, затем перемножьте их.", "m2cm2": "Из крупных единиц в мелкие — умножаем на 10 000."};
+  const SKILL_ERR={"cm2m2": "В одном квадратном метре 10 000 квадратных сантиметров, а не 100.", "area": "Сначала переведите обе стороны в одни единицы, затем перемножьте их.", "m2cm2": "В метре 100 см. Для площади учтите обе стороны квадрата. Сколько в нём рядов по 100 клеток?"};
   const qs = s => document.querySelector(s);
   const qsa = s => Array.from(document.querySelectorAll(s));
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -2736,9 +2736,9 @@ const SPEC = {"title": "Квадратные единицы без ловуше�
   const niceNum=n=>String(cleanNum(n)).replace('.',',');
 
 function makePracticeTask(){const type=Math.floor(Math.random()*3);
- if(type===0){const m=(1+Math.floor(Math.random()*30))/2;return {kind:'input',skill:'m2cm2',label:'м² в см²',prompt:`Переведите <strong>${String(m).replace('.',',')} м²</strong> в см².`,answer:cleanNum(m*10000),unit:'см²',hint1:'1 м² = 10 000 см².',hint2:'Умножьте на 10 000.',solution:`Получаем <strong>${niceNum(m*10000)} см²</strong>.`}}
+ if(type===0){const m=(1+Math.floor(Math.random()*30))/2;return {kind:'input',skill:'m2cm2',label:'м² в см²',prompt:`Переведите <strong>${String(m).replace('.',',')} м²</strong> в см².`,answer:cleanNum(m*10000),unit:'см²',hint1:'Представьте квадрат со стороной 1 м. Сколько клеток со стороной 1 см поместится в одном ряду?',hint2:`В квадратном метре 100 рядов по 100 клеток. Вычислите ${niceNum(m)} · 100 · 100.`,solution:`Получаем <strong>${niceNum(m*10000)} см²</strong>.`}}
  if(type===1){const m=(1+Math.floor(Math.random()*20))/2,cm=m*10000;return {kind:'input',skill:'cm2m2',label:'см² в м²',prompt:`Переведите <strong>${cm} см²</strong> в м².`,answer:cleanNum(m),unit:'м²',hint1:'Из маленьких единиц в большие делим.',hint2:'Разделите на 10 000.',solution:`${cm}:10000=<strong>${String(m).replace('.',',')} м²</strong>.`}}
- const a=1+Math.floor(Math.random()*8),bcm=(1+Math.floor(Math.random()*9))*50,ans=a*(bcm/100);return {kind:'input',skill:'area',label:'Площадь с переводом',prompt:`Стороны прямоугольника: <strong>${a} м</strong> и <strong>${bcm} см</strong>. Найдите площадь в м².`,answer:cleanNum(ans),unit:'м²',hint1:`Сначала переведите ${bcm} см в метры.`,hint2:`${bcm} см = ${String(bcm/100).replace('.',',')} м.`,solution:`${a} · ${String(bcm/100).replace('.',',')} = <strong>${niceNum(ans)} м²</strong>.`}
+ const a=1+Math.floor(Math.random()*8),bcm=(1+Math.floor(Math.random()*9))*50,ans=a*(bcm/100);return {kind:'input',skill:'area',label:'Площадь с переводом',prompt:`Стороны прямоугольника: <strong>${a} м</strong> и <strong>${bcm} см</strong>. Найдите площадь в м².`,answer:cleanNum(ans),unit:'м²',hint1:`Сначала переведите ${bcm} см в метры.`,hint2:`Разделите ${bcm} на 100. Умножьте результат на длину первой стороны в метрах.`,solution:`${a} · ${String(bcm/100).replace('.',',')} = <strong>${niceNum(ans)} м²</strong>.`}
 }
 function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length<5&&guard++<200){const t=makePracticeTask();const k=t.prompt+'|'+(t.options?t.options.map(o=>o.html).join(','):'');if(seen.has(k))continue;seen.add(k);out.push(t)}while(out.length<5)out.push(makePracticeTask());return out}
 

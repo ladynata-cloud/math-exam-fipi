@@ -2370,16 +2370,16 @@
       "sourceSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e"
     },
     "topics/delenie-ugolkom/index.html": {
-      "beforeSha256": "2c0aa6e686e1789859f8aaf1425ac1456331da499f2349d22f525aac4dbd761c",
-      "afterSha256": "5e66915582f05abc0cdeed37597fc74c875523bf60d71d3a72b1c3dfdd93f513",
+      "beforeSha256": "6d6efa004b47c8c587b4cdfbb0b274a5408d09f31bc9b6f59313a79980a3c634",
+      "afterSha256": "e83ab727d96c5d2d3d83181d16429a8dc28ec3b3c3e070860fe8476811ed0545",
       "placement": "before-head-close",
-      "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      "sourceSha": "4dff684365869f1976a5d9ed99c94e281586157e"
     },
     "topics/index.html": {
-      "beforeSha256": "496bdad207565ed05aaa597ada0ef15e94df8eb2fb3b9d897e96ac5db283daac",
-      "afterSha256": "5ba5b4e69cd794debd01e9265b626fffa28ca6e0f12bd61e0a1024f21434c25e",
+      "beforeSha256": "957abda15fc8ee28122d2e6026d6616b47cb78911771b655f8c33067c606b3e9",
+      "afterSha256": "eba5333c80d3773ee830f0738639e5cdd008497bd6bbaf71a516a881f62abe04",
       "placement": "before-head-close",
-      "sourceSha": "6531ca627ab707bb3139e595663532004af43521"
+      "sourceSha": "4dff684365869f1976a5d9ed99c94e281586157e"
     },
     "topics/lineynye-uravneniya/index.html": {
       "beforeSha256": "db10c962b7113a1c1a4e53e22df09e9833e516a48e040d5e2fd01c878fc4a35d",
@@ -2766,9 +2766,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/arithmetic-route.html": {
-      "beforeSha256": "269f3463c96cd22f30e341af4d38881fe3ee09ce7f96a372bdc3f69c9d89b711",
-      "afterSha256": "16b9d3cfebaef1d19d2d1bd2cbcf47367f7616e9eb9501ee1bebfd8ff8004f99",
-      "placement": "before-head-close"
+      "beforeSha256": "d82e927c1e17365454b7119aa623d4abfa362466aad5b1770db37e1bc39f9041",
+      "afterSha256": "1703372a4a89a9eb3dea0c4c060b2ea18d94a3fe37a1961c6524e2cae5068dac",
+      "placement": "before-head-close",
+      "sourceSha": "4dff684365869f1976a5d9ed99c94e281586157e"
     },
     "trainers/oge-basics/decimal-add-subtract.html": {
       "beforeSha256": "baa80ece237083e30171f7c1a0f21b3cce9e273bc7b6a17dc12c2bf0e77ad36d",
@@ -2979,9 +2980,10 @@
       "sourceSha": "8a499b3cf4d0deea06e1aa900b1d1c473e786a7d"
     },
     "trainers/oge-basics/multiplication-division/division-course.html": {
-      "beforeSha256": "559813167ab09af875138dd62c266abb4eef8d6e00201350c592d95faf52699e",
-      "afterSha256": "6d3bf85c672f0fc99fd0191f3be54caf74bd07d08bb011f426dd4727b6841f4b",
-      "placement": "before-head-close"
+      "beforeSha256": "60f44a7a6fe9da57e9813e22a5856405d4a44b1303365931511bd56e92a85941",
+      "afterSha256": "917401d05a430d2b116be7c84a79b2a0b87e46c8b5cf0e9d18d2d84e64f7c065",
+      "placement": "before-head-close",
+      "sourceSha": "4dff684365869f1976a5d9ed99c94e281586157e"
     },
     "trainers/oge-basics/multiplication-division/division-diagnostic.html": {
       "beforeSha256": "b03a31e6eab9a70766310634ee76de50a89844179f55bfe5af3807f56b7d9f40",
@@ -2999,10 +3001,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/multiplication-division/index.html": {
-      "beforeSha256": "22d9b1073e9eb1e3db0fd2cf9d5a7ca3647244cc40fa7fded6c51474ac41d118",
-      "afterSha256": "afc95cb9fdf18400ea790d6b6912ad39aff84d63cc5b1f92eeecbe7aa66f7fef",
+      "beforeSha256": "163889fe1d5eb13a43412937b455adea2b991af2c7c0c4271d52853e76f596be",
+      "afterSha256": "219a78b9f9ec31f2f6a73624e7ad897c160efe86c53274e5fa95aacfac07959b",
       "placement": "before-head-close",
-      "sourceSha": "64ddc0df6f5460585b627e78f7f0b9d772342d41"
+      "sourceSha": "4dff684365869f1976a5d9ed99c94e281586157e"
     },
     "trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html": {
       "beforeSha256": "307eb29735e15ba34cfeedfb4a12488cdcc41506a2ec0d69f3ce96d5fbe09ed9",
@@ -3068,9 +3070,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/multiplication-division/multiplication-tricks.html": {
-      "beforeSha256": "a387b79f73e0c59944c014912c27303fdb84e237f5dfacca03356603bf84e729",
-      "afterSha256": "f2af01ed8ad89822de4f7a3715f18d6951dd127ac91b160435dc2b844fc2650e",
-      "placement": "before-head-close"
+      "beforeSha256": "30bcb7fb296892ff4029ab93fcb079efc2e22b57e35434c113ed332283c8e80f",
+      "afterSha256": "190aebb2d39c826da58b8bac95fd5af38f4ca1a2d0852be576b3f087d819b355",
+      "placement": "before-head-close",
+      "sourceSha": "4dff684365869f1976a5d9ed99c94e281586157e"
     },
     "trainers/oge-basics/multiplication-division/quotient-estimate.html": {
       "beforeSha256": "0fa9c2dfa3e4168de353cb47020bce5cf2a1752837b33cc49be9adb0ce1457c8",
@@ -3144,10 +3147,10 @@
       "placement": "before-head-close"
     },
     "trainers/oge-basics/units-area.html": {
-      "beforeSha256": "33a3594d7bff50cd4571e1d85e1a0d12134d50ee16a42e1de2a0600c3db91542",
-      "afterSha256": "22112d50e72e4c83fffaec1485c9543ba118459941290d763a51054ae3e4ba12",
+      "beforeSha256": "686cb984110a86cc4816d7e4f26e8fda21ebc831ef4acc3b6be4dfd091a526db",
+      "afterSha256": "7b7a8ba69b6d4f9b7bf51d78e42463a46a48bcd5605d2394ae2f4646aee2ae13",
       "placement": "before-head-close",
-      "sourceSha": "0d9e60b3f38feb81b11385861ccee1a5c5c40cb3"
+      "sourceSha": "4dff684365869f1976a5d9ed99c94e281586157e"
     },
     "trainers/oge-basics/units-length-time.html": {
       "beforeSha256": "b90ed29f70764dfb7067db322ec8207c90258513bd04baf9daf272c07c3eb0e2",
@@ -10929,6 +10932,115 @@
       },
       "reason": "Preserve the proof sketch on the active printed lesson.",
       "bindingScope": "Only the active tangent atlas page."
+    },
+    {
+      "previousSourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180",
+      "sourceBaseSha": "4dff684365869f1976a5d9ed99c94e281586157e",
+      "task": "docs/tasks/SCHOOL_BASICS_20261228.md",
+      "changedPaths": [
+        "topics/delenie-ugolkom/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "2c0aa6e686e1789859f8aaf1425ac1456331da499f2349d22f525aac4dbd761c",
+        "afterSha256": "5e66915582f05abc0cdeed37597fc74c875523bf60d71d3a72b1c3dfdd93f513",
+        "placement": "before-head-close",
+        "sourceSha": "69e58d478f96053f64198926f8b8bcbf397ca180"
+      },
+      "reason": "Identify the reviewed public lesson with its existing unchanged navigator pair.",
+      "bindingScope": "Only this exact public page."
+    },
+    {
+      "previousSourceSha": "6531ca627ab707bb3139e595663532004af43521",
+      "sourceBaseSha": "4dff684365869f1976a5d9ed99c94e281586157e",
+      "task": "docs/tasks/SCHOOL_BASICS_20261228.md",
+      "changedPaths": [
+        "topics/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "496bdad207565ed05aaa597ada0ef15e94df8eb2fb3b9d897e96ac5db283daac",
+        "afterSha256": "5ba5b4e69cd794debd01e9265b626fffa28ca6e0f12bd61e0a1024f21434c25e",
+        "placement": "before-head-close",
+        "sourceSha": "6531ca627ab707bb3139e595663532004af43521"
+      },
+      "reason": "Identify the reviewed public lesson with its existing unchanged navigator pair.",
+      "bindingScope": "Only this exact public page."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "4dff684365869f1976a5d9ed99c94e281586157e",
+      "task": "docs/tasks/SCHOOL_BASICS_20261228.md",
+      "changedPaths": [
+        "trainers/oge-basics/arithmetic-route.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "269f3463c96cd22f30e341af4d38881fe3ee09ce7f96a372bdc3f69c9d89b711",
+        "afterSha256": "16b9d3cfebaef1d19d2d1bd2cbcf47367f7616e9eb9501ee1bebfd8ff8004f99",
+        "placement": "before-head-close"
+      },
+      "reason": "Identify the reviewed public lesson with its existing unchanged navigator pair.",
+      "bindingScope": "Only this exact public page."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "4dff684365869f1976a5d9ed99c94e281586157e",
+      "task": "docs/tasks/SCHOOL_BASICS_20261228.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/division-course.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "559813167ab09af875138dd62c266abb4eef8d6e00201350c592d95faf52699e",
+        "afterSha256": "6d3bf85c672f0fc99fd0191f3be54caf74bd07d08bb011f426dd4727b6841f4b",
+        "placement": "before-head-close"
+      },
+      "reason": "Identify the reviewed public lesson with its existing unchanged navigator pair.",
+      "bindingScope": "Only this exact public page."
+    },
+    {
+      "previousSourceSha": "64ddc0df6f5460585b627e78f7f0b9d772342d41",
+      "sourceBaseSha": "4dff684365869f1976a5d9ed99c94e281586157e",
+      "task": "docs/tasks/SCHOOL_BASICS_20261228.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "22d9b1073e9eb1e3db0fd2cf9d5a7ca3647244cc40fa7fded6c51474ac41d118",
+        "afterSha256": "afc95cb9fdf18400ea790d6b6912ad39aff84d63cc5b1f92eeecbe7aa66f7fef",
+        "placement": "before-head-close",
+        "sourceSha": "64ddc0df6f5460585b627e78f7f0b9d772342d41"
+      },
+      "reason": "Identify the reviewed public lesson with its existing unchanged navigator pair.",
+      "bindingScope": "Only this exact public page."
+    },
+    {
+      "previousSourceSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "4dff684365869f1976a5d9ed99c94e281586157e",
+      "task": "docs/tasks/SCHOOL_BASICS_20261228.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/multiplication-tricks.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "a387b79f73e0c59944c014912c27303fdb84e237f5dfacca03356603bf84e729",
+        "afterSha256": "f2af01ed8ad89822de4f7a3715f18d6951dd127ac91b160435dc2b844fc2650e",
+        "placement": "before-head-close"
+      },
+      "reason": "Identify the reviewed public lesson with its existing unchanged navigator pair.",
+      "bindingScope": "Only this exact public page."
+    },
+    {
+      "previousSourceSha": "0d9e60b3f38feb81b11385861ccee1a5c5c40cb3",
+      "sourceBaseSha": "4dff684365869f1976a5d9ed99c94e281586157e",
+      "task": "docs/tasks/SCHOOL_BASICS_20261228.md",
+      "changedPaths": [
+        "trainers/oge-basics/units-area.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "33a3594d7bff50cd4571e1d85e1a0d12134d50ee16a42e1de2a0600c3db91542",
+        "afterSha256": "22112d50e72e4c83fffaec1485c9543ba118459941290d763a51054ae3e4ba12",
+        "placement": "before-head-close",
+        "sourceSha": "0d9e60b3f38feb81b11385861ccee1a5c5c40cb3"
+      },
+      "reason": "Identify the reviewed public lesson with its existing unchanged navigator pair.",
+      "bindingScope": "Only this exact public page."
     },
     {
       "sourceBaseSha": "bd9f01d5339f5e2ddab40fb09add4cd04fb6f28c",

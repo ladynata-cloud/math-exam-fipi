@@ -61,6 +61,16 @@ function create(contentId,seed,options={}){
   }else{
    task=question(source.task);
    lessons=source.lessons.map(l=>({title:l.title,short:l.short||l.title,lead:l.lead||l.intro||'',html:l.html||'',question:question(typeof l.question==='function'?l.question():l.question)}));
+   // Preserve the exact practice text in saved v1 tasks, including hints.
+   if(contentId==='units-area'&&generatorVersion===1){
+    if(task.skill==='m2cm2'){
+     task.hint1='1 м² = 10 000 см².';
+     task.hint2='Умножьте на 10 000.';
+    }else if(task.skill==='area'){
+     const cm=Number(task.prompt.match(/<strong>(\d+) см<\/strong>/)[1]);
+     task.hint2=`${cm} см = ${String(cm/100).replace('.',',')} м.`;
+    }
+   }
    // Version 1 envelopes are stored with their complete original explanation.
    if(contentId==='units-area' && generatorVersion===1){
     const lesson=lessons[1];

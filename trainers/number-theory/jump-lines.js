@@ -162,6 +162,13 @@
   host.querySelector('[data-return]').addEventListener('click', () => {
     host.hidden = true;
     if (canonical()) { progress.opened = false; save(); }
+    // The fragment opens the model on entry. Once back in the exercise,
+    // reloading must resume this history entry's work instead of reopening it.
+    if (canonical() && window.location.hash === '#lcm-jumps') {
+      try {
+        window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+      } catch { /* Closing the model still works when browser history is unavailable. */ }
+    }
     document.getElementById('jump-launch')?.focus();
   });
   window.NumberTheoryJumpLines = Object.freeze({
