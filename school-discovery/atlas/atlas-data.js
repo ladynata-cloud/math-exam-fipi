@@ -6,7 +6,7 @@
   'use strict';
   const regions = {
     foundations: ['Первые шаги в счёте', 'Состав числа и действия', '10'],
-    school: ['Дроби и отношения', 'Базовая математика, 5–6 классы', '½'],
+    school: ['Школьная математика', 'Дроби, отношения и планиметрия', '½'],
     algebra: ['Школьная алгебра', 'Уравнения и графики', 'x'],
     geometry: ['Геометрия и сечения', 'От плоскости к пространству', '△'],
     oge: ['ОГЭ', 'Числа, модели, доказательства', '9'],
@@ -28,7 +28,7 @@
     if (!goal) return [];
     const path = goal.path.map(graph.find);
     if (area === 'foundations') return path.filter(n => n.group === 'Числа');
-    if (area === 'school') return path.filter(n => n.group === 'Дроби и отношения');
+    if (area === 'school') return path.filter(n => n.group === 'Дроби и отношения' || n.id === 'geometry');
     return path;
   }
   function groups(area) {
