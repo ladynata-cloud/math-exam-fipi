@@ -103,6 +103,8 @@ def restore_display_fragments(file, raw, rule):
 def without_download_controls(file, raw):
     # Only the historical comparison uses the inverse. The receipt and
     # resource checks in both callers keep the actual bytes that were served.
+    if file == 'trainers/oge-task16-circle.html':
+        raw = restore_book_school(file, raw)
     raw = restore_independent_lesson(file, restore_litres_edits(file, raw))
     slug = DOWNLOAD_PAGES.get(file)
     if not slug or b'data-trainer-download' not in raw:

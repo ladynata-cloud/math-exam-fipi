@@ -6,7 +6,7 @@ import json
 import subprocess
 import unittest
 from unittest.mock import patch
-from oge_worked_steps_book_context import ROOT, PINS, OLD_HELP, NEW_HELP, PAN, matches_worked_steps_ui
+from oge_worked_steps_book_context import ROOT, PINS, OLD_HELP, NEW_HELP, PAN, CIRCLE_OVERVIEW, matches_worked_steps_ui
 from oge_video_models_book_context import without_download_controls, restore_quadrilateral_angles, QUADRILATERAL_ANGLES
 
 spec = importlib.util.spec_from_file_location('book_math', ROOT / 'tools/oge-book-exam-math.py')
@@ -20,8 +20,10 @@ def case(ident, width):
     fixture = FIXTURES[ident].get('sourceVariant', FIXTURES[ident])
     original = fixture['visibleText']
     text = original.replace('Хочешь подсказку?', 'Разобрать по шагам')
-    if ident in ('59', '60') and width == 1280:
-        text = text.replace('Если рисунок не помещается, прокрути его пальцем или кнопками. Стрелки клавиатуры тоже работают. ← ВлевоВправо → ', '')
+    if ident == '58':
+        text = text.replace(PAN, CIRCLE_OVERVIEW if width == 1280 else CIRCLE_OVERVIEW + PAN, 1)
+    elif ident in ('59', '60') and width == 1280:
+        text = text.replace(PAN, '', 1)
     hashes = {route: hashlib.sha256((ROOT / route[1:]).read_bytes()).hexdigest()
               for route in [pin['route'], *PINS['assets']]}
     record = dict(id=ident, width=width, prefix='', route=pin['route'], finalPath=pin['route'],
