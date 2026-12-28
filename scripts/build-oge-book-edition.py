@@ -838,7 +838,7 @@ PRE_SCHOOL_GRAPH_WAYFINDING = PERCENT_GRAPH_WAYFINDING + PUBLIC_LESSON_ENTRY
 
 # Online-only teaching changes. Pin the reversal data as well as the exact
 # inputs and outputs, independently of the live files being packaged.
-ONLINE_SCHOOL_SHA256 = "a18e0330d574779bfb19badfe87730e63d928958b68754d157198a324b172544"
+ONLINE_SCHOOL_SHA256 = "758853d5554d0cff87eafe8a97bb2f09718da5235f56936ceaa042d804e3b90c"
 ONLINE_SCHOOL_FILE = DATA / "online-school.json"
 online_data = ONLINE_SCHOOL_FILE.read_bytes()
 if sha(online_data) != ONLINE_SCHOOL_SHA256:
@@ -906,7 +906,7 @@ PUBLIC_PRACTICE = {
         6182, 'b7ae2331c0ecdea2deab5b04e94dd49530ba32a09fc776d5a17917b6da3fa605'),
     'trainers/oge-basics/basics-standalone.js': (
         'practice-steps.js', '\n    // Only the live, single-pupil practice view. A slow or missing enhancement',
-        1075, '42404150941e9b4b091cd65019dd67f9350c9951e32c0c83e203be6e0ac21b47'),
+        2186, 'fd42c16e27b8cffbe1a5d0c9e5d791a286de196fec3d0fe63a158fb966ea03ac'),
     'trainers/oge-basics/navigation-minimal.css': (
         '.bs-public-hub', '\n/* Short training routes on the live hub. */',
         1359, '2f41e38ea326de4096769c3d45d774f882ec08fded068eb8c648bc450a5752d2'),

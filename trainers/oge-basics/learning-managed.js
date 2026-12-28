@@ -142,8 +142,12 @@ function feedback(f=state.feedback){
   html=(simple?'<strong>Попробуй ещё раз.</strong> ':'<strong>Пока не совпало.</strong> ')+(simple?esc(simple.error):diagnosis);
  }
  if(f.kind==='hint'){
-  const first=simple?.hint||q.hint||q.hint1||spec.rule||'Вернитесь к короткому объяснению темы.';
-  html='<strong>Подсказка.</strong> '+first+(!simple&&q.hint2&&q.hint2!==first?'<p>'+q.hint2+'</p>':'');
+  // Read only the current hints for a saved v1 practice question. Leave the
+  // original task, lesson content, scoring and persisted state untouched.
+  const hints=spec.contentId==='units-area'&&!spec.generatorVersion&&q===spec.task
+   ?api.create(spec.contentId,spec.seed,{generatorVersion:2}).taskSpec.task:q;
+  const first=simple?.hint||hints.hint||hints.hint1||spec.rule||'Вернитесь к короткому объяснению темы.';
+  html='<strong>Подсказка.</strong> '+first+(!simple&&hints.hint2&&hints.hint2!==first?'<p>'+hints.hint2+'</p>':'');
  }
  if(f.kind==='hint'||f.kind==='solution'){
   const scaffold=window.LearningScaffolds?.render(spec,q,{scope:f.scope,step:f.step,level:f.kind==='solution'?3:2})||'';
@@ -239,12 +243,27 @@ function render(focus){
  const target=focus?($('lm-answer')||(done&&training?$('lm-new'):null)):previous?.node.isConnected?previous.node:previous?.id?$(previous.id):null;if(target){target.focus({preventScroll:true});if(previous&&target.id===previous.id&&typeof target.setSelectionRange==='function')target.setSelectionRange(previous.start,previous.end);}
 }
 window.addEventListener?.('mathexam-basics-help-ready',()=>{if(spec&&window.MathExamBasicsHelp)render();});
+// Saved attempts include the original hints. Reconstruct only those exact
+// variants from the trusted generator, then render the current canonical task.
+function matchesPreviousPracticeHints(canonical,saved){
+ const {contentId}=canonical,task={...canonical.task};
+ if(contentId==='multiplication-division/multiplication-tricks'&&(task.skill==='trick4'||task.skill==='trick8')){
+  const n=task.answer/(task.skill==='trick4'?4:8);
+  task.hint2=task.skill==='trick4'?`${n} → ${2*n} → ${4*n}.`:`${n} → ${2*n} → ${4*n} → ${8*n}.`;
+ }else if(contentId==='units-area'&&canonical.generatorVersion===2&&['m2cm2','area'].includes(task.skill)){
+  const previous=api.create(contentId,canonical.seed,{generatorVersion:1}).taskSpec.task;
+  task.hint1=previous.hint1;
+  task.hint2=previous.hint2;
+ }else return false;
+ return JSON.stringify({...canonical,task})===saved;
+}
 window.MathExamLearning.register({trainerId:'oge-basics',contentVersion:1,getState:()=>state?clone(state):null,subscribe:callback=>{notify=callback;return()=>{notify=()=>{};};},applyState:payload=>{
  const canonical=api.create(payload.taskSpec.contentId,payload.taskSpec.seed,{generatorVersion:payload.taskSpec.generatorVersion||1}).taskSpec;
  // The account server adds this fixed identity envelope to every saved task.
  // Reconstruct it before the exact comparison; all authored content still matches.
  canonical.trainerId='oge-basics';canonical.id=canonical.contentId;
- if(JSON.stringify(canonical)!==JSON.stringify(payload.taskSpec))throw Error('Условие отличается от сохранённой версии тренажёра.');
+ const saved=JSON.stringify(payload.taskSpec);
+ if(JSON.stringify(canonical)!==saved&&!matchesPreviousPracticeHints(canonical,saved))throw Error('Условие отличается от сохранённой версии тренажёра.');
  spec=canonical;state=api.normalize(spec,payload.state);readOnly=payload.readOnly===true;render();
 }});
 })();
