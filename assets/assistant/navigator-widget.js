@@ -198,7 +198,9 @@
       shadow.append(element('style', `@media screen and (max-width:760px) {
         :host([data-small-launcher]) .launcher {position:static;display:flex;justify-content:center;
           min-height:44px;width:44px;height:44px;border-radius:50%;box-shadow:none;padding:6px}
-        :host([data-small-launcher]) .launcher .launcher-label {display:none}
+        :host([data-small-launcher]) .launcher .launcher-label {
+          position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+        }
         .panel {bottom:12px;max-height:calc(100dvh - 24px)}
       }`));
       const placeHome = () => {
