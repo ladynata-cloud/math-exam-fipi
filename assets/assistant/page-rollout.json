@@ -3233,10 +3233,10 @@
       "sourceSha": "88f59fd6d2d52ba4b88fb13064f5c8cd98ce57d2"
     },
     "trainers/oge-task22-functions-graphs.html": {
-      "beforeSha256": "1ebece2459799b77011a428c788a885442bc17562dda3851f74b5f1ed8d1482c",
-      "afterSha256": "86a0f29c3835157117a25c142082dca10c9050cee6bab14982cdbfe709224962",
+      "beforeSha256": "2f276c50db39e4db9d5364bf2409b6e56233cb138eda1d3586ffd1094fbf9ce6",
+      "afterSha256": "cf86fb713572e59ef12526189a90d0fc3dc2aceb74c72cf14b40c69829453e4d",
       "placement": "before-head-close",
-      "sourceSha": "009f87949f25e0faa00fd60231b0295642a0470b"
+      "sourceSha": "b3717bff35320a7a002021e8d74c91be011bee8d"
     },
     "trainers/oge-task23-geometry-calculations.html": {
       "beforeSha256": "94d7203fc8b3587759fa6f31e9d7ed1cdd26f905fcbf34b3d23e8f0dd533e6cf",
@@ -10549,36 +10549,6 @@
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     },
     {
-      "sourceBaseSha": "bd9f01d5339f5e2ddab40fb09add4cd04fb6f28c",
-      "task": "docs/tasks/SCHOOL_PERCENT_DIRECTION_20261228.md",
-      "changedPaths": [
-        "trainers/oge-basics/percentages/percent-change.html"
-      ],
-      "previousBinding": {
-        "beforeSha256": "11cbe09d17b7c43bb4c06463d668fe70cdbc0cab89997f93b55ec99dd1b04989",
-        "afterSha256": "d3ed38126a7a403c165fb8afa0423343d1ae0a114306010bc6aee9695c4c0e6a",
-        "placement": "before-head-close",
-        "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
-      },
-      "reason": "Align percent feedback with the active direction of change. Preserve the exact existing navigator pair.",
-      "bindingScope": "Only the declared exercise page, bound to the reviewed source commit."
-    },
-    {
-      "sourceBaseSha": "bd9f01d5339f5e2ddab40fb09add4cd04fb6f28c",
-      "task": "docs/tasks/SCHOOL_PERCENT_DIRECTION_20261228.md",
-      "changedPaths": [
-        "trainers/oge-basics/percentages/percent-final-checkpoint.html"
-      ],
-      "previousBinding": {
-        "beforeSha256": "92aa648fe2fded7dcf28735c10bfafd5516ed04f81d652428348a8ef01b37544",
-        "afterSha256": "f2dc96c502b44201e11cf71975436251da4b61970e14a15c5c22bf9f59a6910b",
-        "placement": "before-head-close",
-        "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
-      },
-      "reason": "Align percent feedback with the active direction of change. Preserve the exact existing navigator pair.",
-      "bindingScope": "Only the declared exercise page, bound to the reviewed source commit."
-    },
-    {
       "previousSourceSha": "b72e3b4eb4a376e1794ba8ebe8cef410b5a971b8",
       "sourceBaseSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50",
       "task": "docs/tasks/OGE_LITRES_DEC27.md",
@@ -10948,6 +10918,22 @@
       "bindingScope": "Only this exact public page."
     },
     {
+      "previousSourceSha": "009f87949f25e0faa00fd60231b0295642a0470b",
+      "sourceBaseSha": "b3717bff35320a7a002021e8d74c91be011bee8d",
+      "task": "docs/tasks/OGE22_ENTER_20261228.md",
+      "changedPaths": [
+        "trainers/oge-task22-functions-graphs.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "1ebece2459799b77011a428c788a885442bc17562dda3851f74b5f1ed8d1482c",
+        "afterSha256": "86a0f29c3835157117a25c142082dca10c9050cee6bab14982cdbfe709224962",
+        "placement": "before-head-close",
+        "sourceSha": "009f87949f25e0faa00fd60231b0295642a0470b"
+      },
+      "reason": "Check numeric answers once per Enter in OGE 22 practice. Preserve the existing navigator pair.",
+      "bindingScope": "Only this exact public page."
+    },
+    {
       "previousSourceSha": "9bd67a7797c2f9d75eb92398e8d17a9a40959c69",
       "sourceBaseSha": "310b424e804310a3ce73069fa97e68c120294759",
       "task": "docs/tasks/OGE_BOOK_PROOF_SKETCH_DEC28.md",
@@ -11087,6 +11073,36 @@
       },
       "reason": "Identify the reviewed public lesson with its existing unchanged navigator pair.",
       "bindingScope": "Only this exact public page."
+    },
+    {
+      "sourceBaseSha": "bd9f01d5339f5e2ddab40fb09add4cd04fb6f28c",
+      "task": "docs/tasks/SCHOOL_PERCENT_DIRECTION_20261228.md",
+      "changedPaths": [
+        "trainers/oge-basics/percentages/percent-change.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "11cbe09d17b7c43bb4c06463d668fe70cdbc0cab89997f93b55ec99dd1b04989",
+        "afterSha256": "d3ed38126a7a403c165fb8afa0423343d1ae0a114306010bc6aee9695c4c0e6a",
+        "placement": "before-head-close",
+        "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      },
+      "reason": "Align percent feedback with the active direction of change. Preserve the exact existing navigator pair.",
+      "bindingScope": "Only the declared exercise page, bound to the reviewed source commit."
+    },
+    {
+      "sourceBaseSha": "bd9f01d5339f5e2ddab40fb09add4cd04fb6f28c",
+      "task": "docs/tasks/SCHOOL_PERCENT_DIRECTION_20261228.md",
+      "changedPaths": [
+        "trainers/oge-basics/percentages/percent-final-checkpoint.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "92aa648fe2fded7dcf28735c10bfafd5516ed04f81d652428348a8ef01b37544",
+        "afterSha256": "f2dc96c502b44201e11cf71975436251da4b61970e14a15c5c22bf9f59a6910b",
+        "placement": "before-head-close",
+        "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      },
+      "reason": "Align percent feedback with the active direction of change. Preserve the exact existing navigator pair.",
+      "bindingScope": "Only the declared exercise page, bound to the reviewed source commit."
     }
   ],
   "coverageUpdates": [
