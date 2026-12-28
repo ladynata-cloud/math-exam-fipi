@@ -651,6 +651,34 @@
    editingParts=false;
   });
  }
+ // A quick observation before the existing factor columns. No extra scored step
+ // or saved field, so earlier drafts keep their step numbers and signatures.
+ function denominatorObservation(container,first,second){
+  var high=Math.max(first,second),low=Math.min(first,second);
+  var box=document.createElement('div');
+  box.className='v5-lcd-observation';
+  box.innerHTML='<p><b>Сравни знаменатели.</b> Делится ли '+high+' на '+low+' без остатка?</p>'+
+   '<div class="row"><button type="button" class="quiet">Да</button><button type="button" class="quiet">Нет</button></div>'+
+   '<p role="status"></p>';
+  var feedback=box.querySelector('[role="status"]'),choices=box.querySelectorAll('button');
+  choices.forEach(function(choice,index){
+   choice.setAttribute('aria-pressed','false');
+   choice.addEventListener('click',function(){
+    choices.forEach(function(b){b.setAttribute('aria-pressed',String(b===choice));});
+    var divides=high%low===0;
+    if((index===0)!==divides){
+     feedback.textContent='Проверь. Умножай '+low+' по очереди на 1, 2, 3 и дальше. Получится ровно '+high+' или ты перескочишь через него?';
+    }else if(high===low){
+     feedback.textContent='Верно. Доли уже одинаковые. Проверь это по разложению чисел ниже.';
+    }else if(divides){
+     feedback.textContent='Верно. Сколько долей со знаменателем '+high+' составляют одну долю со знаменателем '+low+'? Проверь свою догадку с помощью НОК.';
+    }else{
+     feedback.textContent='Верно. Ищи первое кратное числа '+high+', которое делится и на '+low+'. Ниже проверь его с помощью НОК.';
+    }
+   });
+  });
+  container.after(box);
+ }
  function lesson(){
   if(!session){var id=location.hash.split('/')[1];return begin(id,'learn');}
   var l=C.byId[session.id],t=session.task,isLearn=session.mode==='learn',parts=steps(),current=isLearn?parts[Math.min(session.step,parts.length-1)]:t,display=l.v6Course||l.edition==='v6'?v6Display:esc;
@@ -697,6 +725,9 @@
      draftTimer=setTimeout(flushDraftInput,300);
     };
    }
+  }
+  if(isLearn&&session.id==='v5f-fraction-lcd'&&session.step===0&&!session.correct&&!boardFrame&&current.factorWork){
+   denominatorObservation(main.querySelector('#task-panel .question'),current.factorWork.x,current.factorWork.y);
   }
   if(l.v6Course)mountV6FractionInput(input,current);
   document.getElementById('answer-form').onsubmit=function(e){e.preventDefault();check(document.getElementById('answer').value);};
@@ -905,6 +936,8 @@
   if(examBar&&!fromExam){
    const layout=workshopMenu.closest('.layout');
    if(!layout)return;
+   const route=location.hash.slice(1);
+   examBar.hidden=page==='v5-unit'||route==='course/vilenkin5'||route.startsWith('lesson/v5f-');
    if(page==='home'){
     const first=document.querySelector('body > .skip');
     if(first&&examBar.nextElementSibling!==first)first.before(examBar);
