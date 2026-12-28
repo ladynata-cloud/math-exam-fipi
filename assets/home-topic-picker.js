@@ -378,6 +378,12 @@
   extras.prepend(fold);
   summary.textContent='Сравни полоски и покажи половину в шестых долях';
   summary.after(strips);
+  const percentPractice=document.createElement('p');
+  percentPractice.className='percent-practice';
+  percentPractice.innerHTML=`
+   <a href="/school-discovery/percent-check.html#skidki">Две скидки · Разобрать ответ</a>
+   <a href="/school-discovery/percent-check.html">Через неделю · Задача про воду</a>`;
+  extras.querySelector('.mx-puzzle-guide').append(percentPractice);
   const fractionLink=original.querySelector('.picker-next-demo');
   if (fractionLink) {
     const next=fold.querySelector('.mx-sixths');
