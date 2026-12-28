@@ -74,6 +74,12 @@ for u in units:
   fragment=(Path(__file__).parent/'templates/tangent-book-practice.html').read_text()
   continuation=' '.join(line.strip() for line in fragment.splitlines()).replace('\\','\\\\').replace("'", "\\'")
  lesson=js('lesson.js').replace('<!--written-continuation-->',continuation)
+ if u['id']=='chords-tangent':
+  lesson_assets.append('proof-sketch.js')
+  proof_mount="GeoLab.mount(el,{figure:'triangle',goal:'explore'},()=>{});"
+  if lesson.count(proof_mount)!=1:
+   raise ValueError('The proof sketch mount changed in the tangent lesson')
+  lesson=lesson.replace(proof_mount,"GeoProofSketch.mount(el);")
  scripts=data('COURSE_CONFIG',cfg)+''.join(js(f) for f in lesson_assets)+lesson
  page=shell(u['title'],body,scripts,True)
  if u['id']=='area-triangle':

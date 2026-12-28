@@ -321,6 +321,25 @@
   window.addEventListener('pageshow',setEdition);
   setEdition();
   anchor.before(panel, path);
+  const lesson=document.getElementById('lesson');
+  const layout=lesson?.closest('.layout');
+  if(layout){
+    const container=anchor.parentElement;
+    const moveSchoolLinks=()=>{
+      const school=container.querySelector(':scope > [data-oge-school]');
+      if(!school)return;
+      const working=['2','3'].includes(lesson.dataset.lessonStage);
+      if(working && school.previousElementSibling!==layout)layout.after(school);
+      if(!working && school.nextElementSibling!==panel)panel.before(school);
+    };
+    // Keep the mathematical condition and first control on the first screen.
+    // The same links go back above the lesson when the learner returns to the map.
+    const observe=new MutationObserver(moveSchoolLinks);
+    observe.observe(lesson,{attributeFilter:['data-lesson-stage']});
+    observe.observe(container,{childList:true});
+    moveSchoolLinks();
+  }
+
   if (number==='24') {
     // The original buttons open the quiz and the result above the mobile toolbar.
     // Follow those transitions after the proof trainer has rendered the new step.
