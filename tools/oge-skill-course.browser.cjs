@@ -98,6 +98,52 @@ function safeError(error) {
     }
 
     for (const width of [320, 1280]) {
+      const c = await context({viewport: {width, height: 800}}), page = await c.newPage();
+      try {
+        const edition = width === 320 ? '&edition=79' : '';
+        if (width === 320) await c.addInitScript(() => Object.defineProperty(window, 'localStorage', {
+          get() { throw new DOMException('Synthetic blocked storage', 'SecurityError'); }
+        }));
+        await ready(page, '?topic=base' + edition);
+        const link = page.getByRole('link', {name: /Деление десятичных дробей/});
+        assert.equal(await link.count(), 1);
+        const box = await link.boundingBox();
+        assert(box && box.height >= 44 && box.y >= 0 && box.y + box.height <= 800);
+        const prompt = await page.locator('.task-prompt').innerText();
+        assert.match(prompt, /0,6.*0,08/);
+        await page.fill('#skill-answer', '0,');
+        const [tab] = await Promise.all([page.waitForEvent('popup'), link.press('Enter')]);
+        await tab.waitForLoadState('load');
+        assert.equal(tab.url(), origin + '/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html?skillReturnMode=tab' + edition);
+        assert(await tab.evaluate(() => window.opener === null));
+        await tab.locator('#answerArea input').waitFor();
+        const back = tab.getByRole('button', {name: 'Закрыть помощь и вернуться'});
+        await back.waitFor();
+        const hit = await back.boundingBox();
+        assert(hit && hit.height >= 44 && hit.y >= 0 && hit.y + hit.height <= 800);
+        await tab.fill('#answerArea input', '0');
+        await tab.press('#answerArea input', 'Enter');
+        await tab.locator('#feedback.show.bad').waitFor();
+        await noOverflow(tab, 'decimal division detour at ' + width);
+        await Promise.all([tab.waitForEvent('close'), back.click().catch(error => {
+          if (!tab.isClosed() || !error.message.includes('has been closed')) throw error;
+        })]);
+        assert.equal(await page.locator('.task-prompt').innerText(), prompt);
+        assert.equal(await page.inputValue('#skill-answer'), '0,');
+        assert.equal(await page.locator('.progress-dots .done').count(), 0);
+        await noOverflow(page, 'return to base practice at ' + width);
+        await page.goto(origin + '/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html');
+        await page.locator('#answerArea input').waitFor();
+        assert.equal(await page.locator('[data-skill-return]').count(), 0);
+        for (const query of ['?topic=n6', '?topic=base&board=1', '?topic=base&mode=exam', '?topic=base&mode=teacher']) {
+          await ready(page, query);
+          assert.equal(await link.count(), 0, query);
+        }
+        report.scenarios.push('Base practice to decimal division and back with the draft at ' + width + 'px');
+      } finally { await c.close(); }
+    }
+
+    for (const width of [320, 1280]) {
       const c = await context({viewport: {width, height: 900}}), page = await c.newPage();
       try {
         const plot = page.locator('.figure svg');

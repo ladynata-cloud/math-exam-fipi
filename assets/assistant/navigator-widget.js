@@ -1223,9 +1223,10 @@
     if (finder || !lesson || !nav?.attachShadow || document.querySelector('[data-oge-reader-path]')) return;
     const [key, number, printedPages, move] = lesson;
     const edition = pdf ? '79' : '75';
-    // The four multiplication detours do not load the full prerequisite menu.
-    // Use only its return control, and only on a visit from an exercise.
-    if (['33','35','36','37'].includes(key) && (params.has('skillReturn') || params.get('skillReturnMode') === 'tab') &&
+    // The base practice opens decimal division in a separate tab.
+    // Use the existing return control without the full prerequisite menu.
+    const decimalTab = key === '23' && params.get('skillReturnMode') === 'tab';
+    if ((decimalTab || ['33','35','36','37'].includes(key)) && (params.has('skillReturn') || params.get('skillReturnMode') === 'tab') &&
         [...params.keys()].every(k => ['edition','skillReturn','skillReturnMode'].includes(k)) &&
         !window.MathExamBookEdition && !window.MathExamRemediationManaged && !window.MathExamSkillSupport &&
         !document.querySelector('script[data-skill-support-loader],script[src*="skill-support.js"]')) {
