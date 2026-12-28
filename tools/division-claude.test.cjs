@@ -133,7 +133,7 @@ test('loaded history is text and navigation points to the live route',t=>{
   assert.match(w.document.querySelector('#history').textContent,/<img/);
   assert(w.document.querySelector('a[href="/trainers/oge-basics/multiplication-division/division-path.html"]'));
   assert(w.document.querySelector('a[href="/"]'));
-  assert.equal(w.document.title,'Деление уголком — тренажёр Клода | MathExam');
+  assert.equal(w.document.title,'Деление уголком — выбор цифры частного | MathExam');
 });
 
 test('invalid saved types and completion combinations never crash or erase the record',t=>{
@@ -173,4 +173,34 @@ test('notebook uses one measured column width and moves prose below the written 
   assert(w.document.querySelector('#ugolok .division-note'));
   assert.equal(w.document.querySelector('#ugolok .urow .division-note'),null,'prose cannot extend a digit row');
   const before=identity(w);w.dispatchEvent(new w.Event('resize'));assert.equal(identity(w),before,'responsive redraw preserves the attempt');
+});
+
+test('each quotient hint uses the current divisor and partial dividend on either layout',t=>{
+  for (const [n,d] of [['18',3],['252',4],['4032',4]]) {
+    const w=open(t,fixture(n,d)),doc=w.document;
+    one(w);
+    doc.querySelector('#hint').click();
+    assert.match(doc.querySelector('#fb').textContent,/Посчитай/);
+    assert.doesNotMatch(doc.querySelector('#fb').innerHTML, / = <b>/);
+    one(w);
+    const partial=w.plan.steps[0].partial;
+    if(n==='18') doc.querySelectorAll('#picker button')[5].click();
+    doc.querySelector('#hint').click();
+    const hint=doc.querySelector('#fb').textContent;
+    assert(hint.includes('кратных числа '+d+' ') && hint.includes('не превышает '+partial+'.'),hint);
+    doc.querySelector('#ndp').click();
+    doc.querySelector('[data-help="pick"]').click();
+    assert.equal(doc.querySelector('#helpAnswer').textContent,'Ответ. '+hint);
+    assert.doesNotMatch(hint,/справа|7, 14|ответ/);
+    if(n==='4032'){
+      for(let j=0;j<5&&w.stepIdx===0;j++)one(w);
+      assert.equal(w.plan.steps[w.stepIdx].type,'zero');
+      doc.querySelector('#hint').click();
+      assert.match(doc.querySelector('#fb').textContent,/место/);
+      assert.doesNotMatch(doc.querySelector('#fb').innerHTML,/<b>0<\/b>/);
+    }
+    complete(w);
+    assert.equal(w.stats.supported,1);
+    assert.equal(w.stats.right,0);
+  }
 });

@@ -1,14 +1,15 @@
 'use strict';
 const {createHash} = require('node:crypto');
-const {pages} = require('../scripts/oge-book-edition/online-school.json');
+const {pages, assets} = require('../scripts/oge-book-edition/online-school.json');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 
 // The offsets refer to bytes in the full, unmodified public page. Invert
 // disjoint ranges from the end so earlier offsets cannot move. Never return
 // a partial reconstruction to the independent historical checks.
 function restoreBookSchool(file, source) {
-  if (!Object.hasOwn(pages, file)) return source;
-  const {before, after, changes} = pages[file];
+  const records = file.endsWith('.js') ? assets : pages;
+  if (!Object.hasOwn(records, file)) return source;
+  const {before, after, changes} = records[file];
   if (sha(source) !== after || !Array.isArray(changes) || !changes.length) return source;
   let bytes = Buffer.from(source);
   let limit = bytes.length;

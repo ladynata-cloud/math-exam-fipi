@@ -1773,7 +1773,7 @@ function renderMarathon(mod,host){
   let corrected=false;
   function makeInput(){ansHost.innerHTML='';if(mod.answerKind==='atoms'){input=makeAnswerBuilder();ansHost.appendChild(el('div','ans-lab','Ответ:'));ansHost.appendChild(input.el);}else{input=makeValueList(problem.varname);ansHost.appendChild(input.el);}}
   function grade(){if(mod.answerKind==='atoms'){const at=input.getAtoms();if(at===null||at.length===0)return null;return setsEqual(at,problem.atoms);}const vs=input.getVals();if(vs===null||vs.length===0)return null;return valsEqual(vs,problem.vals);}
-  function newProblem(){problem=genProblemFiltered(mod,subFilter);host.__problem=problem;peeked=false;solvedThis=false;corrected=false;checkButton.disabled=false;helpBuilt=false;stepsBuilt=false;stmt.innerHTML=statementHtml(problem);
+  function newProblem(){checkedAnswer=false;problem=genProblemFiltered(mod,subFilter);host.__problem=problem;peeked=false;solvedThis=false;corrected=false;checkButton.disabled=false;helpBuilt=false;stepsBuilt=false;stmt.innerHTML=statementHtml(problem);
     condition=mod.id+':'+stmt.innerHTML;
     repeated=wasShownPractice(condition);
     makeInput();fb.className='fb';fb.textContent='';retryRow.innerHTML='';helpPanel.hidden=true;hint.setAttribute('aria-expanded','false');solDetails.open=false;stepsHost.innerHTML='';stepsBtn.hidden=false;}
@@ -1802,6 +1802,21 @@ function renderMarathon(mod,host){
       feedback(fb,false,'',clue);
     }updScore();});row.appendChild(checkButton);
   solDetails.appendChild(btn('btn-show','Показать ответ',()=>{peeked=true;rememberShownPractice(condition);feedbackPeek(fb,'');fb.innerHTML='Ответ: <b>'+mathDisplay(problem.answer)+'</b>';if(!retryRow.querySelector('.btn-retry'))retryRow.appendChild(retryBtn(newProblem));}));
+  let checkedAnswer=false;
+  if(!window.OgeCourseSharedMode){
+    // Bind once to the persistent answer area, including values added later.
+    ansHost.addEventListener('input',()=>{checkedAnswer=false;});
+    ansHost.addEventListener('click',event=>{if(event.target.closest('button'))checkedAnswer=false;});
+    checkButton.addEventListener('click',()=>{checkedAnswer=true;});
+    ansHost.addEventListener('keydown',event=>{
+      if(event.key!=='Enter'||event.defaultPrevented||event.isComposing||event.keyCode===229||
+         event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||
+         !event.target.matches('input.v-dec,input.v-num,input.v-den'))return;
+      event.preventDefault();
+      if(event.repeat||checkedAnswer||checkButton.disabled||event.target.disabled)return;
+      checkButton.click();
+    });
+  }
   row.appendChild(btn('btn-new','Другая задача →',newProblem));updScore();newProblem();
 }
 
