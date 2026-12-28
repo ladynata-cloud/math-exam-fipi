@@ -179,13 +179,42 @@ function renderNavigation(){
  const picker=$('taskPicker');if(!picker.options.length)MODS.forEach(([m,n])=>DATA[m].forEach((_,i)=>{const option=document.createElement('option');option.value=m+':'+i;option.textContent=n+' — '+(i+1)+' из '+DATA[m].length;picker.appendChild(option)}));picker.value=mod+':'+idx[mod];
 }
 function renderAll(){renderTabs();renderPanel();renderNavigation();renderStats()}
+function incorrectFeedback(t){
+ const fallback='Пока не сходится. Можно изменить ответ или открыть подсказку.';
+ if(mod==='linear'){
+  const source=T13L.source(t);
+  if(!source)return fallback;
+  const onLeft=choice=>choice.startsWith('(−∞; ');
+  const edge=choice=>onLeft(choice)?choice.split('; ')[1].slice(0,-1):choice.slice(1,choice.indexOf(';'));
+  if(edge(selectedChoice)!==edge(t.ans)||onLeft(selectedChoice)===onLeft(t.ans))return fallback;
+  const limit=T13L.number(source.boundary);
+  const probe=onLeft(selectedChoice)?Math.ceil(limit)-1:Math.floor(limit)+1;
+  const reason=T13L.number(source.a)<0?'Если после переноса x влево делишь на отрицательное число, знак меняется. ':'';
+  return 'Граница найдена верно, но луч направлен в другую сторону. '+reason+
+    'Подставь x = '+T13L.fmt(probe)+' из выбранного луча в исходное неравенство.';
+ }
+ if(mod==='quad'){
+  const expected=correctZones(t);
+  const outside=selectedZones[0]&&!selectedZones[1]&&selectedZones[2];
+  const inside=!selectedZones[0]&&selectedZones[1]&&!selectedZones[2];
+  if(outside&&expected[1]){
+   const probe=T13L.div(T13L.add(T13L.q(t.l1),T13L.q(t.l2)),T13L.q(2));
+   return 'Ты выбрал два внешних промежутка. Проверь знак выражения между корнями, например при x = '+T13L.html(probe)+'.';
+  }
+  if(inside&&!expected[1]){
+   const probe=Math.floor(t.r2)+1;
+   return 'Ты выбрал только средний промежуток. Проверь знак выражения за правым корнем при x = '+T13L.fmt(probe)+'.';
+  }
+ }
+ return fallback;
+}
 function checkAnswer(){
  if(checked||solution)return;
  if(mod!=='quad'&&selectedChoice===null||mod==='quad'&&!selectedZones.some(Boolean)){setMsg('Сначала выбери ответ.','info');return;}
  const t=current(),ok=mod==='quad'?selectedZones.every((v,i)=>v===correctZones(t)[i]):selectedChoice===t.ans;
  readAssistedTasks();
  const assisted=revealedSteps>0||assistedTasks.has(mod+':'+idx[mod]);
- checked=ok;if(!ok||!assisted)rec(ok);setMsg(ok?(assisted?'Верно! Решено с пошаговым объяснением. Для самостоятельной проверки выбери другое задание.':'Верно!'):'Пока не сходится. Можно изменить ответ или открыть подсказку.',ok?'ok':'err');renderAll();
+ checked=ok;if(!ok||!assisted)rec(ok);setMsg(ok?(assisted?'Верно! Решено с пошаговым объяснением. Для самостоятельной проверки выбери другое задание.':'Верно!'):incorrectFeedback(t),ok?'ok':'err');renderAll();
 }
 function workedSteps(family,t,index){
  const n=value=>String(value).replace('-','−').replace('.',',');
