@@ -54,12 +54,12 @@
   },
   "trainers/oge-1-5-trainers/practical-variant.js": {
     "beforeSha256": "f404a0679444f3ed629fdcffb767d4b30906c19dda828c4935b310f828804ae4",
-    "afterSha256": "e2178575556d376814ae5be0606850ff8facd906573c4a549efab9743fa588e8",
+    "afterSha256": "532934c5fcc60511f07a451c62f40f1ea5437958a34b14b98f76d47667e8fa2f",
     "changes": [
       {
-        "offset": 57273,
-        "before": "Keep help and unsuccessful attempts attached to a specific problem\n// across subtype changes during this visit. No new storage or board field",
-        "after": "Remember only flags for the same exercise. Never copy input values, hints,\n// solutions or board data into the personal history. Render counters change\n// on reload and are not exercise identifier"
+        "offset": 57270,
+        "before": "// Keep help and unsuccessful attempts attached to a specific problem\n// across subtype changes during this visit. No new storage or board fields.\n",
+        "after": "// Remember only flags for the same exercise. Never copy input values, hints,\n// solutions or board data into the personal history. Render counters change\n// on reload and are not exercise identifiers.\n"
       },
       {
         "offset": 57497,
@@ -67,39 +67,49 @@
         "after": "const logKey=page=>'mathExam.practicalVariant.'+page+'.attempts.v1';\n// Opening a hint is read-only. Keep it in memory until a real submission\n// or the student leaves this page (including reload and normal tab close).\nconst pendingHelp=new Map();\nglobal.addEventListener('pagehide',()=>{\n for(const [id,page] of pendingHelp)attemptFlags(page,id,{help:true});\n pendingHelp.clear();\n});\nfunction clearAttempts(page){\n if(global.OgeCourseSharedMode)return;\n visited.clear();\n pendingHelp.clear();\n try{global.PracticalPageStorage.removeItem(logKey(page));}catch(e){}\n}\nfunction attemptId(options,condition){\n const page=options.page;\n if(options.attemptId)return options.attemptId;\n if(page==='land'||page==='tariffs'){\n  const variant=global.PracticalNativeVariant?.get().variant;\n  if(variant)return variant+'-'+options.number;\n }\n if(page==='roads-grid'||page==='roads-schema')return options.id;\n return JSON.stringify([options.number,options.helpType,condition.textContent,\n  options.fields.map(field=>field.label)]);\n}\nfunction attemptFlags(page,id,update){\n if(global.OgeCourseSharedMode)return {};\n try{\n  const key=logKey(page), storage=global.PracticalPageStorage||global.localStorage;\n  const rows=JSON.parse(storage.getItem(key)||'[]');\n  const entries=new Map(Array.isArray(rows)?rows.filter(row=>Array.isArray(row)&&\n   row.length===2&&typeof row[0]==='string'&&Number.isInteger(row[1])&&row[1]>=1&&row[1]<=7):[]);\n  const flags=entries.get(id)||0;\n  if(update){\n   const mask=flags|(update.help?1:0)|(update.missed?2:0)|(update.solved?4:0);\n   if(mask!==flags){\n    entries.delete(id);entries.set(id,mask);\n    storage.setItem(key,JSON.stringify([...entries].slice(-100)));\n   }\n  }\n  return {help:!!(flags&1),missed:!!(flags&2),solved:!!(flags&4)};\n }catch(e){return {};}\n}\n// Land and tariffs allow just one scored check per question in a numbered\n// variant. Replay still runs the native checker, including its full solution.\n// Only a real submission updates the course branch. Each mask has five bits.\nfunction alreadyChecked(topic,variant,index){\n if(global.OgeCourseSharedMode||!global.CourseProgress)return false;\n const progress=global.CourseProgress.get(topic);\n if(!progress)return false;\n const checks=progress.variantChecks, id='v'+variant, bit=1<<index;\n const valid=checks&&typeof checks==='object'&&!Array.isArray(checks);\n const previous=valid&&Number.isInteger(checks[id])?checks[id]:0;\n if(previous&bit)return true;\n global.CourseProgress.write(topic,progress.solved,progress.total,\n  {variantChecks:{...(valid?checks:{}),[id]:previous|bit}});\n return false;\n}\n"
       },
       {
-        "offset": 60751,
-        "before": "JSON.stringify([options.page,options.id,options.helpType,condition.textContent]);\n const history=identity&&visited.get(identity)||{};",
-        "after": "attemptId(options,condition);\n const history=identity?(visited.get(identity)||attemptFlags(options.page,identity)):{};\n function remember(flag){\n  if(!identity)return;\n  history[flag]=true;visited.set(identity,history);\n  if(flag==='help'){pendingHelp.set(identity,options.page);return;}\n  attemptFlags(options.page,identity,history);\n  pendingHelp.delete(identity);\n }"
+        "offset": 60730,
+        "before": " const identity=key&&JSON.stringify([options.page,options.id,options.helpType,condition.textContent]);\n const history=identity&&visited.get(identity)||{};\n",
+        "after": " const identity=key&&attemptId(options,condition);\n const history=identity?(visited.get(identity)||attemptFlags(options.page,identity)):{};\n function remember(flag){\n  if(!identity)return;\n  history[flag]=true;visited.set(identity,history);\n  if(flag==='help'){pendingHelp.set(identity,options.page);return;}\n  attemptFlags(options.page,identity,history);\n  pendingHelp.delete(identity);\n }\n"
       },
       {
-        "offset": 64651,
-        "before": "{history.help=true;visited.set(identity,history);}",
-        "after": "remember('help');"
+        "offset": 64628,
+        "before": "  if(identity&&!locked){history.help=true;visited.set(identity,history);}\n",
+        "after": "  if(identity&&!locked)remember('help');\n"
       },
       {
-        "offset": 66029,
-        "before": "history.missed=true;visited.set(identity,history",
-        "after": "true;if(!restored)remember('missed'"
+        "offset": 66005,
+        "before": "  if(!result.ok){missed=history.missed=true;visited.set(identity,history);}\n",
+        "after": "  if(!result.ok){missed=true;if(!restored)remember('missed');}\n"
       },
       {
-        "offset": 66099,
-        "before": "feedback.append(el('div',helpUsed?'Получилось с помощью.':missed?'Получилось после исправления.':hadDraft?'Удалось завершить задачу.':'В этой карточке получилось с первой проверки без подсказки.','pv-attempt')",
-        "after": "const repeat=history.solved||single&&missed;\n   const label=helpUsed?'Получилось с помощью.':missed?'Получилось после исправления.':\n    repeat?'Повторное решение.':hadDraft?'Удалось завершить задачу.':\n    'В этой карточке получилось с первой проверки без подсказки.';\n   feedback.append(el('div',label+(single&&repeat?' Для зачёта реши новый вариант.':''),'pv-attempt'));\n   remember('solved'"
+        "offset": 66096,
+        "before": "   feedback.append(el('div',helpUsed?'Получилось с помощью.':missed?'Получилось после исправления.':hadDraft?'Удалось завершить задачу.':'В этой карточке получилось с первой проверки без подсказки.','pv-attempt'));\n",
+        "after": "   const repeat=history.solved||single&&missed;\n   const label=helpUsed?'Получилось с помощью.':missed?'Получилось после исправления.':\n    repeat?'Повторное решение.':hadDraft?'Удалось завершить задачу.':\n    'В этой карточке получилось с первой проверки без подсказки.';\n   feedback.append(el('div',label+(single&&repeat?' Для зачёта реши новый вариант.':''),'pv-attempt'));\n   remember('solved');\n"
       },
       {
-        "offset": 66718,
-        "before": "useHelp()",
-        "after": "helpUsed=true"
+        "offset": 66657,
+        "before": "  if(!example)example=buildRecovery(card,key,()=>{if(!locked)useHelp();});\n",
+        "after": "  if(!example)example=buildRecovery(card,key,()=>{if(!locked)helpUsed=true;});\n"
       },
       {
-        "offset": 68476,
+        "offset": 68414,
+        "before": "  try{lastCheck=true;const result=await options.check(values());report(result);}\n",
+        "after": "  try{lastCheck=true;const result=await options.check(values(),!!history.solved);report(result);}\n"
+      },
+      {
+        "offset": 70817,
         "before": "",
-        "after": ",!!history.solved"
+        "after": "const wholeFigurePages = new Set(['roads-grid', 'roads-schema', 'tariffs', 'paper-sheets']);\nfunction addFigureOverview(wrap, zoom, note) {\n const overview = el('button', 'Показать рисунок целиком', 'pv-overview');\n overview.type = 'button';\n overview.setAttribute('aria-pressed', 'false');\n function update(fitted) {\n  wrap.classList.toggle('pv-figure-fit', fitted);\n  overview.setAttribute('aria-pressed', String(fitted));\n  note.hidden = fitted;\n  if (fitted) wrap.scrollLeft = 0;\n }\n overview.addEventListener('click', () => {\n  const fitted = overview.getAttribute('aria-pressed') !== 'true';\n  if (fitted && zoom.getAttribute('aria-pressed') === 'true') zoom.click();\n  update(fitted);\n });\n zoom.addEventListener('click', () => update(false));\n wrap.before(overview);\n}\n\n"
       },
       {
-        "offset": 75653,
+        "offset": 72725,
         "before": "",
-        "after": ",alreadyChecked,clearAttempts"
+        "after": "  if (wholeFigurePages.has(doc.body.dataset.practicalPage) && wrap.closest('.pv-primary-visual')) {\n   addFigureOverview(wrap, zoom, note);\n  }\n"
+      },
+      {
+        "offset": 76515,
+        "before": "global.PracticalVariant={el,html,clone,help,question,mount,register,prepareFigures};\n",
+        "after": "global.PracticalVariant={el,html,clone,help,question,mount,register,prepareFigures,alreadyChecked,clearAttempts};\n"
       }
     ]
   },

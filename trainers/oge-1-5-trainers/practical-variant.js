@@ -625,6 +625,26 @@ function question(options){
  }};
  return card;
 }
+const wholeFigurePages = new Set(['roads-grid', 'roads-schema', 'tariffs', 'paper-sheets']);
+function addFigureOverview(wrap, zoom, note) {
+ const overview = el('button', 'Показать рисунок целиком', 'pv-overview');
+ overview.type = 'button';
+ overview.setAttribute('aria-pressed', 'false');
+ function update(fitted) {
+  wrap.classList.toggle('pv-figure-fit', fitted);
+  overview.setAttribute('aria-pressed', String(fitted));
+  note.hidden = fitted;
+  if (fitted) wrap.scrollLeft = 0;
+ }
+ overview.addEventListener('click', () => {
+  const fitted = overview.getAttribute('aria-pressed') !== 'true';
+  if (fitted && zoom.getAttribute('aria-pressed') === 'true') zoom.click();
+  update(fitted);
+ });
+ zoom.addEventListener('click', () => update(false));
+ wrap.before(overview);
+}
+
 function prepareFigures(host){
  for(const svg of host.querySelectorAll('svg')){
   let wrap=svg.closest('.pv-figure-scroll');
@@ -633,6 +653,9 @@ function prepareFigures(host){
   wrap.dataset.pvFigureReady='1';wrap.tabIndex=0;wrap.setAttribute('role','region');if(!wrap.hasAttribute('aria-label'))wrap.setAttribute('aria-label',svg.getAttribute('aria-label')||'Рисунок к условию');
   const zoom=el('button','Увеличить рисунок','pv-zoom');zoom.type='button';zoom.setAttribute('aria-pressed','false');const note=el('p','Рисунок можно прокручивать вправо и влево.','pv-scroll-note');
   zoom.addEventListener('click',()=>{const large=zoom.getAttribute('aria-pressed')!=='true';wrap.classList.toggle('pv-figure-large',large);zoom.setAttribute('aria-pressed',String(large));zoom.textContent=large?'Уменьшить рисунок':'Увеличить рисунок';});wrap.after(zoom);if(!wrap.parentElement.querySelector('.pv-scroll-note'))zoom.after(note);
+  if (wholeFigurePages.has(doc.body.dataset.practicalPage) && wrap.closest('.pv-primary-visual')) {
+   addFigureOverview(wrap, zoom, note);
+  }
  }
  for(const table of host.querySelectorAll('table')){if(table.closest('.pv-table-scroll'))continue;const wrap=el('div',null,'pv-table-scroll');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Таблица: можно прокручивать по горизонтали');table.before(wrap);wrap.append(table);}
 }
