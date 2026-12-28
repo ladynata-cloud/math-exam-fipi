@@ -82,6 +82,13 @@ const returnChanges=[
    ""]
 ];
 function restoreTask6Return(script){
+  // Undo only the reviewed public navigation and draft-feedback block.
+  // The original scoring inverse below still requires its entire input.
+  assert.equal(hash(script),'1d48bc02cd1368f9a06e3b7a009f8adf4efaf37a9b764e95bed3dbf87dded1cb','Current task 6 fraction return');
+  const start=script.indexOf('    const practice=!window.MathExamLearning?.managed&&');
+  const end=script.indexOf('      const route=new URL(link.getAttribute(');
+  assert(start>=0&&end>start,'Expected task 6 public return block');
+  script=script.slice(0,start)+`    for(const link of document.querySelectorAll('#settings aside[aria-label="Повторить дроби"] a')){\n`+script.slice(end);
   assert.equal(hash(script),'1decb227fc0fc1a809f6e73005d5c4adf3985f6983efaab6f7afb9df7a59cb55','Current task 6 support return');
   const previous=reverseExact(script,returnChanges);
   assert.equal(hash(previous),'85cdde870d07478670ac02f0d5e345d4eba7f5ee721d578f834481d0783973e8','Preserved pre-scoring support return');
