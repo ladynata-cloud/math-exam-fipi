@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Курс к учебнику Атанасяна · Геометрия 7–9</title>
-<meta name="description" content="Геометрия 7–9 классов по Атанасяну и соавторам, издание 2023 года. Найди задачу по номеру, разбери решение по шагам и потренируйся на интерактивном чертеже.">
+<meta name="description" content="Геометрия по Атанасяну, 7–9 классы, издание 2023 года. Поиск по номеру, разборы и чертежи. В 9 классе — задачи № 926–1431 и пункты 84–137.">
 <link rel="canonical" href="https://mathexam.space/geometry-course/textbook/">
 <link rel="stylesheet" href="assets/style.css">
 <style>
@@ -13,8 +13,25 @@
 </head><body><nav class="course-nav"><a href="../">Курс геометрии 7–9</a><a href="../../stereo-course/textbook/">Атанасян 10–11</a></nav>
 <div id="textbook-app"><h1>Курс к учебнику Атанасяна и соавторов · Геометрия 7–9</h1><p>Базовый уровень, 14-е переработанное издание, 2023. Авторские тренажёры к задачам и объяснения к параграфам и главам учебника.</p><!-- angle-entry:start -->
 <section id="angle-entry" aria-labelledby="angle-question">
+ <nav id="class-start" aria-label="Выбор класса и номера">
+  <div class="grade-route-links" style="margin:0;align-items:center">
+   <button hidden type="button" data-book-grade="7">7 класс · № 1–461</button>
+   <button hidden type="button" data-book-grade="8">8 класс · № 462–925</button>
+   <a id="grade9-course" class="catalog-lesson-link" href="/school/atanasyan9/"><strong>9 класс · № 926–1431</strong></a>
+  </div>
+  <p>Введи «№ 106» для поиска задачи или «п. 106» для поиска теоремы косинусов. В 9 классе можно начать с <a href="/school/atanasyan9/?chapter=10">векторов</a> или <a href="/school/atanasyan9/?chapter=11">координат</a>.</p>
+  <small>Повышенная трудность · <a href="/school/atanasyan9/?chapter=16#atanasyan-7-9-main-1431-part-1">№ 1431. Окружность девяти точек</a></small>
+ </nav>
  <h2 id="angle-question">Как найти третий угол треугольника?</h2>
  <p>В треугольнике ABC угол A равен 48°, угол B равен 67°. Чему равен угол C?</p>
+ <form id="check-third-angle" hidden style="margin:0">
+  <div class="me-live-controls">
+   <label for="third-angle-value" style="margin:0">Угол C, °</label>
+   <input id="third-angle-value" inputmode="decimal" autocomplete="off" maxlength="18" style="width:5em;margin:0;padding:.45rem" aria-describedby="third-angle-feedback">
+   <button type="submit">Проверить</button>
+  </div>
+  <p role="status" id="third-angle-feedback"></p>
+ </form>
  <details>
   <summary>Разобрать задачу на чертеже</summary>
   <svg viewBox="0 -6 215 168" width="245" style="display:block;max-width:100%;height:auto;margin:auto" role="img" aria-label="Треугольник ABC. У основания AB отмечены углы 48° и 67°. Нужно найти угол при вершине C.">
@@ -33,7 +50,6 @@
   </div>
   <a href="../trainers/ch4-p1-t2-proof-angle-sum.html">Почему сумма углов равна 180°?</a>
  </details>
- <a id="grade9-course" class="catalog-lesson-link" href="/school/atanasyan9/">9 класс · Задачи и теория по главам</a>
  <a id="angle-practice" href="../../ggb/15/">Решить задачу с углом 142°</a>
  <nav id="triangle-topics" aria-label="Треугольники по классам">
   <p><strong>Треугольники в учебнике Атанасяна</strong></p>
@@ -153,11 +169,55 @@
    const book = panel.querySelector('[data-open-book]');
    const summary = panel.querySelector('summary');
    if (!title?.nextElementSibling || !fallback || !book || !summary) return;
-   title.textContent = entry.querySelector('h2').textContent;
-   title.nextElementSibling.replaceWith(entry.querySelector('p'));
-   book.after(grade9, entry.querySelector('#angle-practice'));
-   panel.append(entry.querySelector('#triangle-topics'));
+   // Reuse the original search, routes and angle drawing in the public panel.
+   title.textContent = 'Найди задачу по номеру';
+   title.nextElementSibling.textContent = 'Атанасян и соавторы · базовый уровень · издание 2023 года';
+   const selection = entry.querySelector('#class-start');
+   const buttons = selection.querySelectorAll('[data-book-grade]');
+   const choices = selection.querySelector('.grade-route-links');
+   const oldLinks = book.parentElement;
+   choices.prepend(book);
+   const form = entry.querySelector('#check-third-angle');
+   const input = form.querySelector('input');
+   const response = form.querySelector('[role="status"]');
+   form.addEventListener('input', () => { response.textContent = ''; });
+   form.addEventListener('submit', event => {
+     event.preventDefault();
+     const raw = input.value.trim().replace(/\s*°$/, '').replace(',', '.');
+     const value = Number(raw);
+     if (!/^\+?\d+(?:\.\d+)?$/.test(raw)) response.textContent = 'Введи одно число в градусах.';
+     else if (/^\+?0*65(?:\.0+)?$/.test(raw)) response.textContent = 'Верно! 48° + 67° + 65° = 180°. Теперь проверь себя на другом чертеже.';
+     else if (value === 115) response.textContent = '115° — сумма двух известных углов. Сколько градусов осталось до 180°?';
+     else if (value === 19) response.textContent = '19° — разность данных углов. Чтобы узнать, сколько градусов они занимают вместе, сложи их.';
+     else if (value === 132 || value === 113) response.textContent = 'Ты вычел только один из углов. Вычти ещё ' + (value === 132 ? '67°.' : '48°.');
+     else if (value === 180) response.textContent = '180° дают все три угла вместе. Убери из этой суммы углы A и B.';
+     else response.textContent = 'Сложи свой ответ с 48° и 67°. Если получилось больше 180°, уменьши ответ. Если меньше, увеличь.';
+     if (response.getBoundingClientRect().bottom > innerHeight - 80) response.scrollIntoView({block:'end'});
+   });
+   form.hidden = false;
+   // Wait for grade-routes.js to mount the two native lists and reuse each one.
+   function showGrades() {
+     for (const button of buttons) {
+       const grade = container.querySelector('[data-route-grade="' + button.dataset.bookGrade + '"]');
+       button.hidden = !grade;
+       button.style.display = grade ? '' : 'none';
+     }
+   }
+   for (const button of buttons) button.addEventListener('click', () => {
+     const grade = container.querySelector('[data-route-grade="' + button.dataset.bookGrade + '"]');
+     if (!grade) return;
+     grade.open = true;
+     grade.querySelector('summary').focus({preventScroll:true});
+     grade.scrollIntoView({block:'start'});
+   });
+   new MutationObserver(showGrades).observe(container, {childList:true,subtree:true});
+   showGrades();
+   oldLinks.replaceWith(selection);
+   const details = summary.parentElement;
+   details.before(entry.querySelector('#angle-question'),entry.querySelector(':scope > p'),form);
+   details.after(entry.querySelector('#angle-practice'),entry.querySelector('#triangle-topics'));
    book.textContent = 'Найти по номеру · 7–9 классы';
+   book.classList.add('me-live-primary');
    book.setAttribute('aria-describedby', 'book-number-ranges');
    book.addEventListener('click', () => {
      // The existing catalog recreates its search field when returning from a lesson.

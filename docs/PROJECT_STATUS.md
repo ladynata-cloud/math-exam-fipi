@@ -1,3 +1,8 @@
+# 30 декабря 2026 — тематические разборы
+
+- Проверена публикация [предыдущего изменения №1372](https://github.com/ladynata-cloud/math-exam-fipi/pull/1372) на основной ветке. [Сборка Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52491525998) для `bd1ecb55` завершилась успешно.
+- [Десять входов в практику](tasks/TOPIC_PRACTICE_20261230.md) собраны на прежних адресах. Состояние выпуска фиксируется в PR и журнале Pages.
+
 # 29 декабря 2026 — занятия для учителей
 
 - Сверена основная ветка после [мастерской №1370](https://github.com/ladynata-cloud/math-exam-fipi/pull/1370)

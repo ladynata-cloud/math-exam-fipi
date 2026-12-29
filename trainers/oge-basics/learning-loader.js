@@ -113,6 +113,21 @@ async function contextualHelp(){
  await script('basics-help.js?v=basics-context-20261020');
 }
 if(!managed){
+ // The published HTML supplies this copy to the standalone lesson renderer.
+ // Only replace the two display fields of the known 201 example in memory.
+ if(!window.MathExamBookEdition && /\/multiplication-division\/long-division-(?:zero-in-quotient|mixed-checkpoint|from-simple-to-decimals)\.html$/.test(location.pathname)){
+  ready.then(()=>{
+   const rows=window.__trainerDebug?.CONFIG?.lessons?.zero;
+   if(!Array.isArray(rows))return;
+   const i=rows.findIndex(row=>row[2]==='Без нуля цифры частного сдвинутся и число станет в 10 раз меньше.' &&
+     row[4]?.prompt==='Что произойдёт, если в 201 пропустить 0?');
+   if(i<0)return;
+   const row=rows[i].slice();
+   row[2]='Двойка в числе 201 означает две сотни. Закрой ноль. В каком разряде теперь стоит двойка?';
+   row[3]='<div class="example">201 = 200 + 0 + 1. Ноль занимает место десятков.</div>';
+   rows[i]=row;
+  });
+ }
  // Keep the original teaching bank and its event handlers. Enhancement failures
  // leave the original working page available, including its native help.
  (async()=>{await ready;try{

@@ -358,6 +358,16 @@
     return section('division', action.kind === 'digit' ? 'Подбираем одну цифру' : 'Что сделать сейчас', body);
   }
   function lesson(spec, index) {
+    // Old cabinet attempts include their original lesson bytes. Correct the
+    // explanation for display without altering the task or its answer IDs.
+    const saved = spec?.lessons?.[index];
+    if (/^multiplication-division\/long-division-(?:zero-in-quotient|mixed-checkpoint|from-simple-to-decimals)$/.test(spec?.contentId) &&
+        saved?.lead === 'Без нуля цифры частного сдвинутся и число станет в 10 раз меньше.' &&
+        saved.question?.prompt === 'Что произойдёт, если в 201 пропустить 0?') {
+      return {...saved,
+        lead:'Двойка в числе 201 означает две сотни. Закрой ноль. В каком разряде теперь стоит двойка?',
+        html:'<div class="example">201 = 200 + 0 + 1. Ноль занимает место десятков.</div>'};
+    }
     if (spec?.contentId !== 'multiplication-division/long-division-quotient-digit' || !spec.lessons?.[index]) return null;
     const rows = [
       ['Сколько раз взять число', 'Сколько раз', 'Возьмём число 6 несколько раз. Больше 47 получать нельзя.', ['6 × 7 = 42. Можно взять 7 раз.', '6 × 8 = 48. Это уже больше 47.'], 'Сколько раз можно взять 7, чтобы не получилось больше 38?', 'Прибавляй по 7. Остановись перед числом, которое больше 38.'],
