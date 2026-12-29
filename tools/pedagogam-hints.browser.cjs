@@ -17,6 +17,25 @@ const values=[
  [11,['7'],['7; 0'],[0,2,5,8,10],'делении']
 ];
 const checkWidth=async p=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
+async function checkRoots(area,selectors){
+ for(const id of selectors){
+  const root=area.locator('#'+id+' .me-root');
+  assert.equal(await root.count(),1,id);
+  const fits=await root.evaluate(el=>{
+   const bar=getComputedStyle(el,'::before');
+   const box=el.getBoundingClientRect();
+   const sign=el.querySelector('.me-sign').getBoundingClientRect();
+   const arg=el.querySelector('.me-arg').getBoundingClientRect();
+   const power=el.querySelector('sup');
+   return box.width>0 && sign.width>0 && parseFloat(bar.borderTopWidth)>0 &&
+    sign.right>=box.left+parseFloat(bar.left)-1 && arg.left>=sign.right-1 &&
+    box.right-parseFloat(bar.right)>=arg.right-1 &&
+    (!power||power.getBoundingClientRect().right<=box.right+1) &&
+    parseFloat(getComputedStyle(el).fontSize)>=parseFloat(getComputedStyle(el.parentElement).fontSize);
+  });
+  assert.ok(fits,'radical bar over the whole expression in '+id);
+ }
+}
 async function enter(area,answers){
  const inputs=area.locator('#answer input,#answer textarea');
  if(await inputs.first().getAttribute('type')==='checkbox'){
@@ -82,7 +101,13 @@ async function download(page,selector){
    assert.ok(p.url().endsWith('#klass-'+grade));
    for(const width of [320,390,768,1280]){
     await p.setViewportSize({width,height:890});await checkWidth(p);
+    if(grade===8)await checkRoots(p,['claim','intro','newTask','hint-typeset']);
     if(grade===6&&[390,1280].includes(width))await p.screenshot({path:path.join(out,'podskazki-'+width+'.png'),fullPage:true});
+   }
+   if(grade===8){
+    await p.click('#pro > summary');
+    await checkRoots(p,['solution','again']);
+    await p.click('#pro > summary');
    }
    await p.locator('#exchange summary').click(); await p.fill('#comment','PRIVATE_TEST');
    await p.click('#try');
@@ -91,6 +116,10 @@ async function download(page,selector){
    assert.ok((await frame.locator('#reply').innerText()).includes(feedback),'feedback '+grade);
    await frame.locator('#ask').click();
    assert.equal(await frame.locator('#tip').textContent(),await p.inputValue('#question'));
+   if(grade===8){
+    await checkRoots(frame,['quote','prompt','tip']);
+    assert.equal(await frame.locator('#tip').innerText(),await p.inputValue('#question'));
+   }
    await enter(frame,first); await frame.locator('#next').click();
    assert.equal(await frame.locator('#ask').isVisible(),false);
    await enter(frame,second); await frame.locator('#next').click();
@@ -99,7 +128,10 @@ async function download(page,selector){
    const filename=await download(p,'#take');
    assert.ok(!fs.readFileSync(filename,'utf8').includes('PRIVATE_TEST'));
    await pupil.goto(pathToFileURL(filename).href);await checkWidth(pupil);
-   await enter(pupil,first);await pupil.click('#next');await enter(pupil,second);await pupil.click('#next');
+   if(grade===8)await checkRoots(pupil,['quote','prompt']);
+   await enter(pupil,first);await pupil.click('#next');
+   if(grade===8)await checkRoots(pupil,['prompt']);
+   await enter(pupil,second);await pupil.click('#next');
    assert.equal((await pupil.innerText('#status')).match(/с первой попытки/g).length,2);
    console.log('HINTS_OK',grade);
   }
