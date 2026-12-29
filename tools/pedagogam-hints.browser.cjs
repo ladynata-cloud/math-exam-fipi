@@ -114,6 +114,16 @@ async function download(page,selector){
   const back=p.locator('#matLink:visible, #mx-school-return a[href="/pedagogam/"]:visible');
   assert.equal(await back.count(),1);
   await back.click();await p.waitForURL(base+'/pedagogam/');
+  for(const width of [320,1280]){
+   await p.setViewportSize({width,height:900});
+   await p.goto(base+route+'index.html');
+   const home=p.locator('[data-mathexam-home-link]');
+   await home.scrollIntoViewIfNeeded();
+   const box=await home.boundingBox();
+   assert.ok(box && box.x>=0 && box.y>=0 && box.x+box.width<=width+1 && box.height>=44);
+   assert.equal(await home.getAttribute('target'),'_self');
+   await home.click();await p.waitForURL(base+'/');
+  }
   const staticPage=await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:780}});
   await staticPage.goto(base+route);
   assert.equal(await staticPage.locator('main li:visible').count(),7);
