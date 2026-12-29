@@ -1,71 +1,107 @@
 'use strict';
+// Requires jsdom 26.1.0 from the learning-quality workflow.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
+const {JSDOM} = require('jsdom');
 const base = path.join(__dirname, '../trainers/oge-basics');
-const bank = require(path.join(base, 'learning-bank.js'));
 const source = file => fs.readFileSync(path.join(base, file), 'utf8');
 const lessonPage = 'multiplication-division/long-division-zero-in-quotient';
-const loader = new vm.Script(source('learning-loader.js'));
-const scaffold = {};
-vm.runInNewContext(source('learning-scaffolds.js'), scaffold);
+const tick = () => new Promise(resolve => setImmediate(resolve));
+const original = 'Без нуля цифры частного сдвинутся и число станет в 10 раз меньше.';
+const prompt = 'Что произойдёт, если в 201 пропустить 0?';
 
-async function standalone(id, config, fixedBook = false) {
-  const location = new URL('https://mathexam.space/trainers/oge-basics/' + id + '.html');
-  let ready;
-  const document = {
-    readyState: 'loading',
-    currentScript: {src: new URL('/trainers/oge-basics/learning-loader.js', location).href},
-    addEventListener(name, fn) { if (name === 'DOMContentLoaded') ready = fn; },
-    createElement() { return {}; },
-    head: {append() {}}
+async function mount(t, id, managed = false, book = false) {
+  const url = 'https://mathexam.space/trainers/oge-basics/' + id + '.html' + (managed ? '?learning=1' : '');
+  const dom = new JSDOM(source(lessonPage + '.html'), {url, runScripts:'outside-only'});
+  t.after(() => dom.window.close());
+  const w = dom.window, d = w.document;
+  w.scrollTo = () => {};
+  w.MathExamBookEdition = book;
+  // Load the local public renderer and the real teaching scripts. Replace
+  // only the connection to the teacher's board with a test registration.
+  let adapter;
+  const append = d.head.append.bind(d.head);
+  d.head.append = element => {
+    if (element.tagName !== 'SCRIPT') return append(element);
+    const file = new URL(element.src).pathname;
+    if (file === '/trainers/learning-bridge.js') w.MathExamLearning = {register(value) {adapter = value;}};
+    else w.eval(source('../..' + file));
+    element.onload?.();
   };
-  const window = {MathExamBookEdition: fixedBook};
-  loader.runInNewContext({window, document, URL, URLSearchParams, location});
-  assert.equal(window.MathExamRemediationManaged, false);
-  window.__trainerDebug = {CONFIG:config};
-  ready();
-  await new Promise(resolve => setImmediate(resolve));
-  return config.lessons.zero;
+  w.eval(source('learning-loader.js'));
+  for (const script of d.scripts) if (!script.src) w.eval(script.textContent);
+  await tick();
+  assert.equal(w.MathExamRemediationManaged, managed);
+  return {w, d, adapter};
 }
 
-test('the standalone 201 example teaches place value without changing its question or any other row', async () => {
-  const config = JSON.parse(source(lessonPage + '.html').match(/const CONFIG = (.+);\r?\n/)[1]);
-  const old = structuredClone(config.lessons.zero);
-  const rows = await standalone(lessonPage, config);
-  assert.equal(rows.length, old.length);
-  assert.match(rows[1][2], /две сотни/);
-  assert.doesNotMatch(rows[1][2], /10 раз/);
-  assert.match(rows[1][3], /место десятков/);
-  assert.deepEqual(rows[1].slice(4), old[1].slice(4));
-  assert.equal(rows[1][4].options[rows[1][4].answer], 'Получится 21');
-  assert.deepEqual(rows.filter((_,i) => i !== 1), old.filter((_,i) => i !== 1));
+function corrected(lead, example) {
+  assert.match(lead.textContent, /две сотни/);
+  assert.doesNotMatch(lead.textContent, /10 раз/);
+  assert.match(example.textContent, /место десятков/);
+  assert.doesNotMatch(example.textContent, /\b21\b/);
+}
+
+test('ordinary lesson corrects only the visible 201 example and still accepts 21', async t => {
+  const {w, d} = await mount(t, lessonPage);
+  const originalRows = JSON.stringify(w.__trainerDebug.CONFIG.lessons.zero);
+  d.querySelector('[data-route="learn"]').click();
+  d.getElementById('lessonNext').click();
+  await tick();
+  corrected(d.getElementById('lessonLead'), d.getElementById('lessonContent'));
+  const choices = d.querySelectorAll('#lessonQuestion button');
+  assert.equal(choices[1].textContent, 'Получится 21');
+  choices[0].click();
+  assert(choices[0].classList.contains('wrong'));
+  choices[1].click();
+  assert(choices[1].classList.contains('correct'));
+  d.getElementById('lessonNext').click();
+  await tick();
+  assert.doesNotMatch(d.getElementById('lessonLead').textContent, /две сотни/);
+  d.getElementById('lessonPrev').click();
+  await tick();
+  corrected(d.getElementById('lessonLead'), d.getElementById('lessonContent'));
+  assert.equal(JSON.stringify(w.__trainerDebug.CONFIG.lessons.zero), originalRows);
 });
 
-for (const slug of ['zero-in-quotient', 'mixed-checkpoint', 'from-simple-to-decimals']) {
-  const contentId = 'multiplication-division/long-division-' + slug;
-  test('same corrected display for saved and standalone attempts in ' + slug, async () => {
-    const config = bank[contentId](1).config;
-    const lessons = config.lessons.zero.map(([title, short, lead, html, question]) =>
-      Object.freeze({title, short, lead, html, question:Object.freeze(question)}));
-    const spec = Object.freeze({contentId, lessons:Object.freeze(lessons)});
-    const original = JSON.stringify(spec);
-    const display = scaffold.LearningScaffolds.lesson(spec, 1);
-    const rows = await standalone(contentId, structuredClone(config));
-    assert.equal(display.lead, rows[1][2]);
-    assert.equal(display.html, rows[1][3]);
-    assert.equal(display.question, lessons[1].question);
-    assert.equal(JSON.stringify(spec), original);
-    assert.equal(scaffold.LearningScaffolds.lesson(spec, 0), null);
-    assert.equal(scaffold.LearningScaffolds.lesson({...spec, contentId:'elsewhere'}, 1), null);
-    const revised = [{...lessons[1], lead:'Уточнённое условие'}];
-    assert.equal(scaffold.LearningScaffolds.lesson({contentId, lessons:revised}, 0), null);
+for (const [slug, seed] of [['zero-in-quotient', 1], ['mixed-checkpoint', 2], ['from-simple-to-decimals', 359]]) {
+  const id = 'multiplication-division/long-division-' + slug;
+  test('saved work and read-only view keep the original answer IDs in ' + slug, async t => {
+    const {w, d, adapter} = await mount(t, id, true);
+    const saved = w.MathExamRemediation.create(id, seed);
+    Object.assign(saved.taskSpec, {trainerId: 'oge-basics', id});
+    const index = saved.taskSpec.lessons.findIndex(lesson => lesson.question?.prompt === prompt);
+    assert(index >= 0);
+    saved.state.view = 'learn';
+    saved.state.lessonIndex = index;
+    const before = JSON.stringify(saved);
+    for (const readOnly of [false, true]) {
+      adapter.applyState({...saved, readOnly});
+      await tick();
+      corrected(d.querySelector('.lm-card > h2 + p'), d.querySelector('.lm-lesson'));
+      const right = d.querySelector('[data-choice="1"]');
+      assert.equal(right.textContent, 'Получится 21');
+      assert.equal(right.disabled, readOnly);
+      if (!readOnly) {
+        right.click();
+        d.getElementById('lm-check').click();
+        await tick();
+        assert.equal(adapter.getState().lessonChecked[index], true);
+        corrected(d.querySelector('.lm-card > h2 + p'), d.querySelector('.lm-lesson'));
+      }
+      assert.equal(JSON.stringify(saved), before);
+    }
   });
 }
-test('fixed books and other trainers keep their own copies', async () => {
-  const config = bank[lessonPage](1).config;
-  assert.deepEqual(await standalone(lessonPage, structuredClone(config), true), config.lessons.zero);
-  assert.deepEqual(await standalone('other', structuredClone(config)), config.lessons.zero);
+
+test('fixed books and unrelated URLs retain their own lesson copy', async t => {
+  for (const [id, fixedBook] of [[lessonPage,true], ['other',false]]) {
+    const {d} = await mount(t, id, false, fixedBook);
+    d.querySelector('[data-route="learn"]').click();
+    d.getElementById('lessonNext').click();
+    await tick();
+    assert.equal(d.getElementById('lessonLead').textContent, original);
+  }
 });

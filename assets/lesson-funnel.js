@@ -143,7 +143,7 @@
   // Only on the two public topic pages. The four-problem practice is
   // inline. Opening the separate course is a link, not a confirmed attempt.
   if (page === '/topics/procenty/' || page === '/topics/delenie-ugolkom/') {
-    var practice = d.querySelector('[data-short-lesson]');
+    var practice = d.getElementById('topic-lesson');
     if (practice) {
       var practiceEvents = Object.create(null);
       var topic = page === '/topics/procenty/' ? 'percent' : 'division';
