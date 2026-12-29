@@ -16,6 +16,10 @@ const values=[
  [10,[4,10],[4,16],[1,3],'десяти'],
  [11,['7'],['7; 0'],[0,2,5,8,10],'делении']
 ];
+const retries={
+ 5:[[2.71],'тысячных'],6:[[30,25.2],'20 %'],7:[[5,12,12],'скобки'],
+ 8:[[0,1,2],'ноль'],9:[[4,43],'знак'],10:[[2,3],'положительны'],11:[[0,2,5,8],'правый']
+};
 const checkWidth=async p=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
 async function checkRoots(area,selectors){
  for(const id of selectors){
@@ -133,8 +137,66 @@ async function download(page,selector){
    if(grade===8)await checkRoots(pupil,['prompt']);
    await enter(pupil,second);await pupil.click('#next');
    assert.equal((await pupil.innerText('#status')).match(/с первой попытки/g).length,2);
+   // A missing or malformed input is not a mathematical attempt.
+   await pupil.click('#restart');
+   await pupil.click('button[type=submit]');
+   assert.equal(await pupil.locator('#reply').getAttribute('data-state'),'format');
+   assert.ok(await pupil.locator('#sketch').isHidden());
+   await enter(pupil,bad);
+   const message=await pupil.innerText('#reply');
+   assert.ok(message.includes(feedback));
+   assert.ok(await pupil.locator('#sketch').isHidden());
+   await enter(pupil,bad);
+   assert.notEqual(await pupil.innerText('#reply'),message);
+   await pupil.click('#sketch summary');
+   assert.ok((await pupil.innerText('#picture')).length>24);
+   await checkWidth(pupil);
+   await pupil.locator('#answer input,#answer textarea').first().fill('');
+   assert.ok(await pupil.locator('#sketch').isHidden());
+   assert.equal(await pupil.locator('#picture').textContent(),'');
+   await enter(pupil,first);await pupil.click('#next');
+   assert.ok(await pupil.locator('#checkHelp').isHidden());
+   const [attempt,clue]=retries[grade];
+   await enter(pupil,attempt);
+   assert.ok(await pupil.locator('#correction').isHidden());
+   assert.ok(!(await pupil.innerText('#reply')).includes(clue));
+   await pupil.click('#checkHelp');
+   assert.ok((await pupil.innerText('#correction')).includes(clue));
+   await checkWidth(pupil);
+   await enter(pupil,second);await pupil.click('#next');
+   const report=await pupil.innerText('#status');
+   assert.ok(report.includes('открыта схема')&&report.includes('открыт вопрос после ошибки'));
+   assert.ok(!report.includes('без подсказки на экране'));
+   await pupil.click('#explain summary');
+   assert.ok((await pupil.innerText('#bridge')).endsWith('?'));
+   await pupil.click('#restart');
+   await pupil.click('#leave summary');await pupil.click('#confirm');
+   await pupil.click('#leave summary');await pupil.click('#confirm');
+   assert.equal((await pupil.innerText('#status')).match(/нет проверенного ответа/g).length,2);
+   assert.ok(await pupil.locator('#explain').isHidden());
+   assert.ok(await pupil.locator('#explainNote').isHidden());
+   assert.ok((await pupil.innerText('#talk')).includes('проще начать'));
+   assert.equal(await pupil.locator('#history').innerText().then(t=>t.includes('Первый проверенный')),false);
+   await p.click('#observe');
+   const sheet=p.frameLocator('#sheet-'+grade);
+   assert.equal(await sheet.locator('#chosen').innerText(),grade+' КЛАСС');
+   await sheet.locator('#steps input').first().check();
+   await p.click('#closeSheet');
+   await p.locator('#offer').uncheck();
+   await p.click('#try');
+   await enter(frame,first);await frame.locator('#next').click();
+   await enter(frame,attempt);
+   assert.ok(await frame.locator('#checkHelp').isHidden());
+   await enter(frame,second);await frame.locator('#next').click();
+   assert.ok((await frame.locator('#status').innerText()).includes('после исправления, без подсказки на экране'));
+   await p.click('#shut');
+   await p.locator('#offer').check();
+   await p.click('#observe');
+   assert.ok(await sheet.locator('#steps input').first().isChecked());
+   await p.click('#closeSheet');
    console.log('HINTS_OK',grade);
   }
+  require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'pedagogam-hints-math.cjs'),out],{stdio:'inherit'});
   await p.goto(base+route+'#klass-7');
   assert.equal(await p.locator('#grades [aria-pressed=true]').innerText(),'7 класс');
   await p.fill('#question','<b>Проверка</b> & 1 < 4');

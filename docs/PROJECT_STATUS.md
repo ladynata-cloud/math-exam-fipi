@@ -1,3 +1,12 @@
+# 29 декабря 2026 — занятия для учителей
+
+- Сверена основная ветка после [мастерской №1370](https://github.com/ladynata-cloud/math-exam-fipi/pull/1370)
+  и [оформления корней №1371](https://github.com/ladynata-cloud/math-exam-fipi/pull/1371).
+  На момент начала работы [Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52483949508)
+  успешно опубликовал `70655359eaa34991e50bcd43d7e162e59b383cc7`. Проверены страница и загрузки.
+- В [новой задаче](tasks/TEACHER_FEEDBACK_20261229.md) готовятся вопросы после ошибок
+  и лист наблюдения в семи занятиях. Результат выпуска фиксируется отдельно в PR и Pages.
+
 # 24 ноября 2026 — уточнение экзамена в гостевом навигаторе
 
 - На старте [задачи](tasks/GUEST_NAVIGATOR_INFORMATICS_FOLLOWUP_20261124.md)
