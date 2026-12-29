@@ -61,7 +61,15 @@ async function download(page,selector){
   }
   await p.locator('.work-map a[href="'+route+'"]').click();
   await p.waitForURL(base+route);
+  await p.waitForLoadState('load');
   assert.equal(await p.locator('#grades button').count(),7);
+  const launcher=p.locator('#hint-nav .launcher');
+  await launcher.waitFor({state:'visible'});
+  assert.equal(await launcher.evaluate(e=>getComputedStyle(e).position),'static');
+  await launcher.click();
+  await p.locator('#maxexam-public-assistant .panel').waitFor({state:'visible'});
+  await p.keyboard.press('Escape');
+  assert.equal(await launcher.getAttribute('aria-expanded'),'false');
   for(const sel of ['#allpdf','a[href$=".zip"]']){
    const file=await download(p,sel);
    assert.deepEqual(fs.readFileSync(file),fs.readFileSync(path.join(__dirname,'../pedagogam/podskazki',path.basename(file))));
@@ -102,7 +110,10 @@ async function download(page,selector){
   await p.click('#try');const probe=p.frameLocator('#tester');await probe.locator('#ask').click();
   assert.equal(await probe.locator('#tip').textContent(),'<b>Проверка</b> & 1 < 4');
   assert.equal(await probe.locator('#tip b').count(),0);
-  await p.click('#shut');await p.click('#matLink');await p.waitForURL(base+'/pedagogam/');
+  await p.click('#shut');
+  const back=p.locator('#matLink:visible, #mx-school-return a[href="/pedagogam/"]:visible');
+  assert.equal(await back.count(),1);
+  await back.click();await p.waitForURL(base+'/pedagogam/');
   const staticPage=await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:780}});
   await staticPage.goto(base+route);
   assert.equal(await staticPage.locator('main li:visible').count(),7);
