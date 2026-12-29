@@ -44,12 +44,12 @@ async function verify(width) {
       el.value = n;
       el.dispatchEvent(new Event('input',{bubbles:true}));
     }, value);
-    assert.match(await byId('play').innerText(), /Две скидки подряд/);
+    assert.match(await byId('play').innerText(), /Кто впереди после шести шагов/);
     assert.equal(await page.locator('#mx-discover .scene').count(), 10);
     assert.equal(await page.locator('#mx-school-query').count(), 1);
     assert.equal(await page.locator('#vybor .choices a').count(), 6);
     assert.equal(await page.locator('[data-home-view], .picker-lesson, .mx-practice').nth(20).getAttribute('href'), '/trainers/oge-task6-fractions.html');
-    assert.equal(await byId('practice').getAttribute('href'),origin + '/trainers/oge-basics/percentages/percent-change.html');
+    assert.equal(await byId('practice').getAttribute('href'),origin + '/trainers/oge-task14-progressions.html');
     if (width <= 760) assert((await byId('riddle').boundingBox()).y < (await page.locator('#vybor .choices').boundingBox()).y);
     await fits();
     if(width<=760){
@@ -66,48 +66,90 @@ async function verify(width) {
       assert.doesNotMatch(await byId('riddle').innerText(),/Верни прежнюю цену|Проверить|Нужна подсказка/);
       await fits();
     };
-    await choose('try', 2);
-    assert.match(await byId('receipt').innerText(),/осталось заплатить/);
-    await click('again');
-    await choose('try', 1);
-    await click('cut');
-    assert.match(await byId('receipt').innerText(),/Верно!.*36\s%/);
-    await click('again');
-    for (const [i,guess] of [0,2,1,0,0].entries()) {
+    const race=async(a,b)=>{
+      const widths=await byId('bars').locator('.bar i').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().width/el.parentElement.getBoundingClientRect().width));
+      assert(Math.abs(widths[0]-a/64)<.001 && Math.abs(widths[1]-b/64)<.001);
+      assert.equal(await byId('raceA').textContent(),String(a));
+      assert.equal(await byId('raceB').textContent(),String(b));
+    };
+    const money=async(a,b)=>{
+      for(const [shop,price] of [['A',a],['B',b]]){
+        assert.equal(await byId('pay'+shop).textContent(),price+' ₽');
+        assert.equal(await byId('save'+shop).textContent(),(100-price)+' ₽');
+        const group=byId('coins').locator('[data-shop="'+shop+'"]');
+        assert.equal(await group.locator('use.mxq-stash').count(),100-price);
+        assert.equal(await group.locator('use:not(.mxq-stash)').count(),price);
+      }
+    };
+    for(const [i,guess] of [0,2,2,0,1,2,1,2,0,0].entries()){
+      assert.match(await byId('pick').innerText(),new RegExp('Загадка '+(i+1)+' из 10'));
       await visualOnly();
       await choose('try',guess);
       await visualOnly();
-      if(i===0) {
-        const money=async(price,saved)=>{
-          assert.equal(await byId('pay').textContent(),price+' ₽');
-          assert.equal(await byId('save').textContent(),saved+' ₽');
-          assert.equal(await byId('coins').locator('use.mxq-stash').count(),saved);
-          assert.equal(await byId('coins').locator('use:not(.mxq-stash)').count(),price);
-        };
-        assert.match(await byId('receipt').innerText(),/сложить/);
-        await money(80,20);
-        await click('cut');
-        await money(64,36);
+      if(i===0){
+        assert.equal(await byId('racePlay').innerText(),'Пуск');
+        for(let turn=0;turn<6;turn++)await click('raceStep');
+        await race(61,64);
+        assert.match(await byId('lead').innerText(),/61 < 64/);
         await visualOnly();
-        await click('undo');
-        await money(80,20);
-        await click('undo');
-        await money(100,0);
-        await click('cut');
-        await money(80,20);
-      } else if(i===1) {
+        await click('raceBack');
+        await race(51,32);
+        for(const [start,finish] of [[2,5],[3,4],[4,4],[5,3],[1,6]]){
+          await choose('race-start',start);
+          await race(start,start);
+          assert(await byId('raceBets').isVisible());
+          assert(!await byId('raceControls').isVisible());
+          await choose('race-guess',start===5?4:finish);
+          for(let k=1;k<=finish;k++){
+            await click('raceStep');
+            await race(start+10*k,start*2**k);
+            assert.equal(await byId('raceStep').isDisabled(),k===finish);
+          }
+          assert.match(await byId('lead').innerText(),start===5?/раньше/:/Точно!/);
+        }
+      } else if(i===1){
         await set('weight',80);
         assert.match(await byId('portions').innerText(),/Поровну/);
         await set('weight',60);
         assert.match(await byId('portions').innerText(),/У Ани на 10/);
         assert.equal(await byId('practice').getAttribute('href'),origin+'/trainers/oge-basics/fraction-meaning.html?from=chocolate');
-      } else if(i===2) {
+      } else if(i===2){
+        assert.equal(await byId('practice').getAttribute('href'),origin+'/trainers/oge-basics/percentages/percent-change.html');
+        assert.match(await byId('receipt').innerText(),/Оба раза/);
+        await money(60,80);
+        await click('cut');
+        await money(60,64);
+        assert.match(await byId('receipt').innerText(),/20\s% от 80\s₽.*16\s₽/);
+        assert.equal(await byId('coins').locator('[data-shop="A"] .mxq-four.mxq-stash').count(),4);
+        assert.equal(await byId('coins').locator('[data-shop="B"] .mxq-four:not(.mxq-stash)').count(),4);
+        await visualOnly();
+        await click('undo');
+        await money(60,80);
+        await click('undo');
+        await money(100,100);
+        await click('cut');
+        await money(60,80);
+        for(const choice of [1,0]){
+          await click('again');
+          await choose('try',choice);
+          await click('cut');
+          await money(60,64);
+          if(choice===0)assert.match(await byId('play').innerText(),/Верно!.*4\s₽/);
+        }
+      } else if(i===4){
         const power=n=>byId('powers').locator('[data-power="'+n+'"]').click();
         const results=()=>byId('powerWork').locator('.mx-power-result').allTextContents();
         assert.deepEqual(await results(),['−9','+9']);
         await power(3);
         assert.deepEqual(await results(),['−27','−27']);
         await visualOnly();
+        await power(4);
+        assert.deepEqual(await results(),['−81','+81']);
+        assert.equal(await byId('powerWork').locator('.mx-power-plus').count(),2);
+        await click('pairSigns');
+        assert.equal(await byId('powerWork').locator('.mx-power-single').count(),4);
+        await click('pairSigns');
+        assert.equal(await byId('powerWork').locator('.mx-power-plus').count(),2);
         await power(2);
         assert.deepEqual(await results(),['−9','+9']);
         assert((await byId('practice').getAttribute('href')).endsWith('/school/makarychev7/#lesson/p18/2'));
@@ -119,37 +161,53 @@ async function verify(width) {
         await visualOnly();
         await click('divideRoot');
         assert.doesNotMatch(await byId('rootPlot').textContent(),/x ≠ 0/);
+      } else if(i===5){
+        for(const [time,angle] of [[30,'75°'],[0,'90°'],[15,'7,5°'],[50,'175°'],[60,'120°']]){
+          await set('adjust',time);
+          assert((await byId('exhibit').textContent()).endsWith(angle));
+        }
+      } else if(i===6){
+        for(const n of [1,2,3,4]){
+          await set('adjust',n);
+          assert.equal(await byId('exhibit').locator('.mxq-bloom').count(),n*(8-n));
+        }
+      } else if(i===7){
+        for(let n=5;n<=9;n++){
+          await set('adjust',n);
+          assert.equal(await byId('exhibit').locator('.mxq-cord').count(),n*(n-1)/2);
+        }
+      } else if(i===8){
+        for(const n of [3,4,5]){
+          await choose('paint-size',n);
+          assert.equal(await byId('paintCount').textContent(),String((n-2)**3));
+          assert.equal(await byId('paintStage').locator('.mx-paint-core').count(),(n-2)**3);
+          assert.equal(await byId('paintStage').locator('.mx-paint-skin').count(),n**3-(n-2)**3);
+          await click('paintToggle');
+          assert(!await byId('paintStage').evaluate(el=>el.classList.contains('mx-paint-open')));
+          await click('paintToggle');
+        }
       } else {
-        assert.equal(await byId('racePlay').innerText(),'Пуск');
-        const compare=async(a,b)=>{
-          const widths=await byId('bars').locator('.bar i').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().width/el.parentElement.getBoundingClientRect().width));
-          assert(Math.abs(widths[0]-a/64)<.001 && Math.abs(widths[1]-b/64)<.001);
-          assert.equal(await byId('raceA').textContent(),String(a));
-          assert.equal(await byId('raceB').textContent(),String(b));
-        };
-        for(let turn=0;turn<6;turn++)await click('raceStep');
-        await compare(61,64);
-        assert.match(await byId('lead').innerText(),/61 < 64/);
-        await visualOnly();
-        await click('raceBack');
-        await compare(51,32);
-        await click('raceStart');
-        await compare(2,2);
-        for(let turn=0;turn<5;turn++)await click('raceStep');
-        await compare(52,64);
+        for(let day=16;day<=20;day++){
+          await set('adjust',day);
+          assert.equal(await byId('exhibit').locator('.mxq-leaf').count(),2**(day-16));
+        }
       }
       await visualOnly();
       await click('next');
     }
-    assert.match(await byId('play').innerText(), /Две скидки подряд/);
+    assert.match(await byId('play').innerText(), /Кто впереди после шести шагов/);
     await click('pick');
     await page.keyboard.press('Escape');
     assert.equal(await byId('pick').getAttribute('aria-expanded'), 'false');
     await click('next');
     assert.match(await byId('play').innerText(), /шоколада/);
     await click('pick');
+    assert.equal(await byId('topicsList').locator('button').count(),10);
+    await byId('topicsList').locator('button').last().click();
+    assert.match(await byId('play').innerText(),/кувшинками/);
+    await click('pick');
     await byId('topicsList').locator('button').first().click();
-    assert.match(await byId('play').innerText(), /Две скидки подряд/);
+    assert.match(await byId('play').innerText(), /Кто впереди после шести шагов/);
 
     for (let n = 1; n <= 10; n++) {
       await set('size', n);
@@ -214,7 +272,7 @@ async function verify(width) {
     await page.locator('#mx-school-query').fill('ОГЭ 9 уравнения');
     await page.locator('#mx-school-query').press('Enter');
     await page.locator('.mx-find a[href*="oge-task9-equations"]').first().waitFor();
-    assert.match(await byId('play').innerText(),/Две скидки подряд/);
+    assert.match(await byId('play').innerText(),/Кто впереди после шести шагов/);
     await checkChocolate(page,width);
     await checkPractice(page,sheet);
     assert.deepEqual(errors, []);

@@ -371,7 +371,8 @@
   extras.innerHTML=`<details class="mx-puzzle-guide">
   <summary>Для урока · Как отличить понимание от догадки</summary>
   <p>До нажатия попросите ученика предсказать результат и объяснить свой выбор. Затем измените одно условие на рисунке и сравните прогноз с тем, что получилось.</p>
-  <p>У скидок спросите, что во второй раз принято за 100 %. На весах попросите сделать порции равными, не меняя дробей. В степенях предложите предсказать знак при смене показателя. На графике найдите исчезнувшую точку. В гонке поменяйте старт.</p>
+  <p>У скидок спросите, что во второй раз принято за 100 %. На весах попросите сделать порции равными, не меняя дробей. В степенях предложите предсказать знак при смене показателя. На графике найдите исчезнувшую точку. В гонке предложите начать с 3, затем с 4. Обязательно ли изменится шаг первого обгона?</p>
+  <p>В следующих пяти загадках предложите вернуть часы к трём, изменить ширину клумбы при той же длине забора, найти повторно учтённую пару, снять окрашенные слои куба и узнать, какая часть пруда заросла днём раньше.</p>
   <p><a class="mxq-sheet" href="/school-discovery/riddles-practice.html">Самостоятельная работа · 5 задач сейчас и 5 на следующем уроке →</a></p>
   </details>`;
   links.after(extras);
@@ -393,16 +394,36 @@
   original.remove();
 
   const puzzles=[
-   {name:'Две скидки',href:'/trainers/oge-basics/percentages/percent-change.html',link:'Тренажёр по процентам',
-   title:'Две скидки подряд. Сколько сэкономишь?',choices:['40 %','36 %','64 %'],right:1},
-   {name:'Две шоколадки',href:'/trainers/oge-basics/fraction-meaning.html?from=chocolate',link:'Часть и целое',
-   title:'У кого больше шоколада в граммах?',choices:['У Ани','У Вани','Поровну','Мало данных'],right:3},
-   {name:'Минус и скобки',href:'/school/makarychev7/#lesson/p18/2',link:'Степень числа · 7 класс',
-   title:'Какое число больше?',choices:['Левое','Равны','Правое'],right:2},
-   {name:'Потерянный корень',href:'/trainers/oge-task9-equations.html',link:'Уравнения · ОГЭ № 9',
-   title:'Все корни найдены?',choices:['Да','Нет','Не знаю'],right:1},
    {name:'Гонка чисел',href:'/trainers/oge-task14-progressions.html',link:'Прогрессии · ОГЭ № 14',
-   title:'Кто впереди после шести шагов?',choices:['+10','×2','Ничья'],right:1},
+    title:'Кто впереди после шести шагов?',choices:['+10','×2','Ничья'],right:1,
+    teaser:raceTeaser,show:raceExperiment},
+   {name:'Две шоколадки',href:'/trainers/oge-basics/fraction-meaning.html?from=chocolate',link:'Часть и целое',
+    title:'У кого больше шоколада в граммах?',choices:['У Ани','У Вани','Поровну','Мало данных'],right:3,
+    teaser:()=>'<p>Каждый взял часть своей плитки.</p>'+chocolates(),show:guess=>portions(guess===p.right)},
+   {name:'Два магазина',href:'/trainers/oge-basics/percentages/percent-change.html',link:'Тренажёр по процентам',
+    title:'Какой магазин выгоднее?',choices:['А','Б','Одинаково'],right:0,
+    teaser:shopTeaser,show:wallet},
+   {name:'Потерянный корень',href:'/trainers/oge-task9-equations.html',link:'Уравнения · ОГЭ № 9',
+    title:'Все корни найдены?',choices:['Да','Нет','Не знаю'],right:1,
+    teaser:rootTeaser,show:guess=>showZero(guess===p.right)},
+   {name:'Минус и скобки',href:'/school/makarychev7/#lesson/p18/2',link:'Степень числа · 7 класс',
+    title:'Какое число больше?',choices:['Левое','Равны','Правое'],right:2,
+    teaser:signTeaser,show:signExperiment},
+   {name:'Часы',href:'/trainers/geometry-7/control-work.html',link:'Углы и треугольники',
+    title:'Какой угол между стрелками в 3:30?',choices:['60°','75°','90°'],right:1,
+    teaser:()=>clockFace(30,false).picture,show:clockExperiment},
+   {name:'Забор и цветы',href:'/trainers/oge-task18-grid.html',link:'Площадь по клеткам',
+    title:'Сколько цветов за забором?',choices:['7','15','16'],right:2,
+    teaser:gardenTeaser,show:gardenExperiment},
+   {name:'Рукопожатия',href:'/trainers/oge-task10-probability.html',link:'Вероятность · ОГЭ № 10',
+    title:'Сколько будет рукопожатий?',choices:['6','15','30'],right:1,
+    teaser:()=>'<p>Шестеро друзей встретились. Каждый пожал руку каждому ровно один раз.</p>'+web(6,false).picture,show:webExperiment},
+   {name:'Окрашенный куб',href:'/trainers/discovery-workshop.html?topic=section&start=practice',link:'Сечения куба',
+    title:'Сколько кубиков без краски?',choices:['0','1','6'],right:1,
+    teaser:paintTeaser,show:paintExperiment},
+   {name:'Кувшинки',href:'/trainers/oge-task14-progressions.html',link:'Прогрессии · ОГЭ № 14',
+    title:'Пруд с кувшинками',choices:['10-й','18-й','19-й'],right:2,
+    teaser:()=>'<p>Каждый день площадь под кувшинками удваивалась. На 20-й день они покрыли весь пруд. На какой день была занята половина?</p>'+pond(20,false).picture,show:pondExperiment}
   ];
   let idx=0,p=puzzles[idx];
   const area=$('play');
@@ -423,18 +444,6 @@
   function art(inside,desc,h=90){
    return `<svg viewBox="0 0 360 ${h}" class="fig" role="img" aria-label="${desc}" style="max-height:${h+2}px" xmlns="http://www.w3.org/2000/svg">${inside}</svg>`
   }
-  function price(){
-   const tag=(x,y,a,f,st,t)=>`<g transform="translate(${x} ${y}) rotate(${a})">
-   <path d="M-42 0 -25 -22H37Q44 -22 44 -15V15Q44 22 37 22H-25Z" transform="translate(1 4)" fill="#273637" opacity=".11"/>
-   <path d="M-42 0 -25 -22H37Q44 -22 44 -15V15Q44 22 37 22H-25Z" fill="${f}" stroke="${st}" stroke-width="1.7" stroke-linejoin="round"/>
-   <circle cx="-27" r="3.6" stroke="${st}" stroke-width="1.5" fill="white"/><text x="7" y="7" text-anchor="middle" font-family="system-ui" font-size="20" font-weight="750" fill="${t}">−20%</text></g>`;
-   return art(`<g fill="none" stroke="#317266" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-   <path d="M79 47Q104 25 120 40l-2 -9m2 9 -9 2M216 49Q238 28 252 44l-2 -9m2 9 -10 1"/>
-   <path d="M12 22l4 7M24 18l-1 8M4 32l7 3M341 24l6 -8M348 32l9 -3"/></g>
-   <text x="43" y="57" font-size="29" font-family="Georgia,serif" font-weight="bold" text-anchor="middle" fill="#0e393c">100 ₽</text>
-   <path d="M7 65q38 -5 66 -2" fill="none" stroke="#de883a" stroke-width="3" stroke-linecap="round"/>
-   ${tag(166,43,-8,'#ffbe63','#9b551d','#52280d')}${tag(301,45,8,'#087365','#074d47','#ffffff')}`,'Цена 100 рублей. Сначала скидка 20 процентов, потом ещё 20 процентов от новой цены.',86)
-  }
   function chocolates(){
    const bar=(x,angle,paper,ink,label,portion)=>`<g transform="translate(${x},39) rotate(${angle})">
    <rect x="-68" y="-24" width="88" height="48" rx="6" fill="#6c402e" stroke="#573120" stroke-width="2"/>
@@ -447,7 +456,11 @@
   }
   function menu(open){
    $('pick').setAttribute('aria-expanded',String(open));$('topicsList').hidden=!open;
-   if(open)$('topicsList').querySelector('[aria-current=true]').focus({preventScroll:true});
+   if(open){
+    const list=$('topicsList'),current=list.querySelector('[aria-current=true]');
+    list.scrollTop=current.offsetTop-(list.clientHeight-current.offsetHeight)/2;
+    current.focus({preventScroll:true});
+   }
   }
   $('pick').onclick=()=>menu($('topicsList').hidden);
   document.addEventListener('click',e=>{if(!$('topicsList').hidden&&!e.target.closest('#mxq-pick,#mxq-topicsList'))menu(false)});
@@ -461,85 +474,107 @@
    $('pick').innerHTML=`Загадка ${i+1} из ${puzzles.length} <span aria-hidden="true">▾</span>`;
    $('practice').href=root+p.href;$('practice').textContent=p.link;
    $('again').hidden=true;
-   let content;
-   if(i===0)content=price();
-   if(i===1)content='<p>Каждый взял часть своей плитки.</p>'+chocolates();
-   if(i===2)content=signTeaser();
-   if(i===3)content=rootTeaser();
-   if(i===4)content=raceTeaser();
-   put(bitTitle(p.title)+content+opts(p.choices,'try'),focus)
+   put(bitTitle(p.title)+p.teaser()+opts(p.choices,'try'),focus);
   }
-  // Each coin is one rouble. Remove two full columns, then two rows of the eight left.
+  function shopTeaser(){
+    const storefront=(x,label,offer,paper,ink,stripe)=>`<g transform="translate(${x} 1)">
+      <rect x="9" y="20" width="154" height="79" rx="9" fill="#002c2b" opacity=".6"/>
+      <rect x="9" y="16" width="154" height="79" rx="9" fill="${paper}" stroke="${ink}" stroke-width="2"/>
+      <path d="M17 48H155M18 85H154" stroke="${ink}" opacity=".44" stroke-width="1.6" stroke-dasharray="4 4"/>
+      ${Array.from({length:7},(_,i)=>{
+        const a=12+21*i,b=2+24*i;
+        return `<path d="M${a} 8h21L${b+24} 28v3a12 10 0 0 1-24 0v-3Z" fill="${i%2?paper:stripe}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>`;
+      }).join('')}
+      <circle cx="86" cy="25" r="21" fill="${ink}" stroke="${paper}" stroke-width="2.5"/>
+      <text x="86" y="34" font-size="26" fill="#fff">${label}</text>
+      <text x="86" y="75" font-size="${x?21:28}" fill="${ink}">${offer}</text>
+    </g>`;
+    return `<div class="mxq-shops"><p>У тебя 100 ₽. В обоих магазинах товар стоит 100 ₽ до скидок.</p>
+    <svg viewBox="0 0 356 102" role="img" aria-label="В магазине А скидка 40 процентов. В магазине Б сначала скидка 20 процентов, затем ещё 20 процентов." font-family="system-ui,sans-serif" text-anchor="middle" font-weight="750">
+      ${storefront(0,'А','−40%','#fff0c5','#733512','#ffb940')}
+      ${storefront(184,'Б','−20% → −20%','#efe8ff','#4b317d','#b698ff')}
+    </svg></div>`;
+  }
+
   function wallet(guess){
-   const dots=[];
-   for(let row=0;row<10;row++)for(let col=0;col<10;col++){
-    const batch=col>=8?1:row>=8?2:0, x=20+12*col, y=59+12*row;
-    const k=batch===1?row+10*(col-8):(row-8)*8+col;
-    const toX=batch===1?212+12*(k%10):224+12*col;
-    const toY=(batch===1?74:105)+12*Math.floor(k/(batch===1?10:8));
-    dots.push(`<use href="#mxq-coin" x="${x}" y="${y}" class="mxq-gold" data-batch="${batch}" style="--dx:${toX-x}px;--dy:${toY-y}px;--lag:${k*16}ms"/>`);
-   }
-   put(bitTitle('Сколько останется в кошельке?')+`<svg id="mxq-coins" viewBox="0 0 356 184" role="img">
-    <defs>
-     <linearGradient id="mxq-metal" x2=".45" y2="1"><stop stop-color="#fff9bb"/><stop offset=".53" stop-color="#ffcf58"/><stop offset="1" stop-color="#ff9a20"/></linearGradient>
-     <g id="mxq-coin">
-     <circle r="5.3" cy=".9" fill="#ac530c"/><circle r="5.1" stroke="#ffeb96" stroke-width=".55" fill="url(#mxq-metal)"/>
-     <path d="M-3.3 0Q-3.4 -3.5 .6 -3.5" fill="none" stroke="#fffce4" stroke-linecap="round" stroke-width="1.2"/>
-     </g>
-    </defs>
-    <rect width="356" height="184" fill="#0a3638" rx="15"/>
-    <path d="M11 53H137V175H11Z" fill="#04292a" stroke="#396764" stroke-dasharray="3 4" rx="7"/>
-    <g font-family="system-ui,sans-serif" font-size="15" text-anchor="middle" font-weight="600">
-     <text x="74" y="18" fill="#cbeede">К оплате</text>
-     <text x="266" y="18" fill="#ffdf90">Сэкономили</text>
-     <text x="74" y="45" font-size="27" id="mxq-pay" fill="white">100 ₽</text>
-     <text x="266" y="45" font-size="27" id="mxq-save" fill="#ffd474">0 ₽</text>
-    </g>
-    <g stroke-linejoin="round">
-    <path d="M194 70q0 -12 12 -12l102 -6q11 0 11 9v28H194Z" fill="#3e83ad" stroke="#b4daff" stroke-width="1.7"/>
-    <rect x="194" y="61" width="145" height="110" rx="12" fill="#22585d" stroke="#78c5c4" stroke-width="1.6"/>
-    <path d="M194 112Q267 151 339 112V159Q339 171 327 171H206Q194 171 194 159Z" fill="#11897e" stroke="#89dace" stroke-width="1.7"/>
-    <path d="M201 124V157Q201 164 208 164H325Q332 164 332 157V124" stroke="#a1eade" stroke-width="1.6" stroke-dasharray="4 4" fill="none"/>
-    <path d="M251 129h30v12a15 15 0 0 1 -30 0Z" fill="#084e50" stroke="#94e7d9" stroke-width="1.5"/>
-    <circle cx="266" cy="142" r="5" fill="#ffd474"/>
-    </g>
-    <path d="M149 111Q167 96 184 110l-8 -13m8 13-14 2" stroke="#a6e6db" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <g font-family="system-ui" text-anchor="middle" font-size="16" font-weight="700" fill="#ffdc87">
-     <text x="166" y="88">−20%</text><text id="mxq-moved" x="165" y="135"></text>
-    </g>
-    ${dots.join('')}</svg>
-    <p id="mxq-receipt" role="status"></p>
-    <div class="mxq-wallet-controls"><button id="mxq-undo" aria-label="Отменить последнюю скидку">←</button>
-    <button class="primary" id="mxq-cut"></button></div>`);
-   const svg=$('coins'),cut=$('cut'),back=$('undo');
-   let stage=0;
-   const more=guess===0?'Можно ли сложить 20 % и 20 %? ':guess===2?'64 % осталось заплатить. ':'';
-   function display(next){
-    stage=next;
-    const price=[100,80,64][stage],saved=100-price;
-    svg.setAttribute('aria-label',`По рублю за монету. К оплате ${price} ₽. Сэкономили ${saved} ₽.`);
-    svg.querySelectorAll('[data-batch]').forEach(c=>{
-     const group=+c.dataset.batch;
-     c.classList.toggle('mxq-stash',group>0&&group<=stage)
-    });
-    $('pay').textContent=price+' ₽';$('save').textContent=saved+' ₽';
-    $('moved').textContent=['','20 ₽','16 ₽'][stage];
-    $('receipt').textContent=stage===0?'Каждая монета — один рубль. Примени первую скидку.':
-     stage===1?more+'В кошельке уже 20 ₽. От какой суммы возьмём вторые 20 %?':
-     (guess===1?'Верно! ':'')+'Вторая скидка — 20 % от 80 ₽, то есть 16 ₽. Сэкономили 20 + 16 = 36 ₽ из 100 ₽. Это 36 %.';
-    cut.textContent=['Первая скидка −20 %','Ещё скидка −20 %','↻ Повторить'][stage];
-    back.disabled=stage===0;
-   }
-   cut.onclick=()=>display((stage+1)%3);
-   back.onclick=()=>display(Math.max(0,stage-1));
-   display(0);
-   // Commit the original grid before the first coin flight.
-   svg.getBoundingClientRect();
-   display(1)
+    // In each shop, one coin represents one rouble of the original 100.
+    function shop(id,letter,x,paper,ink){
+      const left=id==='A',coins=[];
+      for(let row=0;row<10;row++)for(let col=0;col<10;col++){
+        const group=left ? (row>=6?1:0) : row>=8?1:row===7 || (row===6 && col<6)?2:0;
+        const slot=left?row-6:row>=8?row-8:row===7?2:3;
+        const y=39+row*11.5,dy=160+slot*11.5-y;
+        const extra=col>=6 && row===(left?9:6);
+        coins.push(`<use href="#mxq-coin" x="${23+col*13}" y="${y}" data-batch="${group}" class="mxq-gold${extra?' mxq-four':''}" style="--dy:${dy}px;--lag:${(slot*10+col)*10}ms"/>`);
+      }
+      return `<g data-shop="${id}" transform="translate(${x} 0)">
+        <rect width="172" height="233" rx="14" fill="#052f30"/>
+        <rect width="172" height="29" rx="10" fill="${paper}"/>
+        <g fill="${ink}" font-size="18" font-weight="750">
+          <text x="20" y="21" text-anchor="middle">${letter}</text>
+          <path d="M38 5V24" stroke="${ink}" opacity=".45"/>
+          <text x="49" y="21">Цена</text><text id="mxq-pay${id}" x="161" y="21" text-anchor="end"></text>
+        </g>
+        <rect x="5" y="150" width="162" height="79" rx="10" fill="#17605b" stroke="#63afa1"/>
+        <path d="M9 203H163" stroke="#b1ecde" stroke-width="1.3" stroke-dasharray="4 3" opacity=".66"/>
+        <g font-weight="700" font-size="18" fill="#ffdf94">
+          <text x="14" y="223">Сдача</text><text id="mxq-save${id}" x="157" y="223" text-anchor="end"></text>
+        </g>
+        ${coins.join('')}
+        <g class="mxq-difference" fill="none" stroke-width="2">
+          <rect x="94" y="${left?187:100.5}" width="53" height="15" rx="7" stroke="#fff9d8"/>
+          ${left?'':'<rect x="94" y="187" width="53" height="15" rx="7" stroke="#ffdf94" stroke-dasharray="3 3"/>'}
+        </g>
+      </g>`;
+    }
+    put(bitTitle('Сколько сдачи получишь?')+`<svg id="mxq-coins" viewBox="0 0 356 233" role="img" font-family="system-ui,sans-serif">
+      <defs>
+        <linearGradient id="mxq-metal" x2=".4" y2="1"><stop stop-color="#fffcc4"/><stop offset=".48" stop-color="#ffda73"/><stop offset="1" stop-color="#ff9b21"/></linearGradient>
+        <linearGradient id="mxq-rose" x2=".4" y2="1"><stop stop-color="#ffe5cf"/><stop offset=".48" stop-color="#ff978f"/><stop offset="1" stop-color="#ef4b59"/></linearGradient>
+        <g id="mxq-coin">
+          <circle r="5.1" cy=".9" fill="#b3681b"/><circle r="4.9" stroke="#fff0ad" stroke-width=".55" style="fill:var(--mxq-face,url(#mxq-metal))"/>
+          <path d="M-3 0Q-2.9 -3 .6 -3" stroke="#fffce4" fill="none" stroke-linecap="round" stroke-width="1.2"/>
+        </g>
+      </defs>
+      ${shop('A','А',0,'#ffda87','#653307')}${shop('B','Б',184,'#e3d5ff','#492f71')}
+    </svg><p id="mxq-receipt"></p>
+    <div class="mxq-wallet-controls"><button type="button" id="mxq-undo" aria-label="На шаг назад">←</button>
+      <button type="button" id="mxq-cut" class="primary"></button></div>`);
+    const svg=$('coins'),cut=$('cut'),back=$('undo');
+    const title=$('play').querySelector('h2');
+    let stage=0;
+    function display(next){
+      stage=next;
+      const a=stage?60:100,b=[100,80,64][stage];
+      svg.dataset.stage=String(stage);
+      svg.setAttribute('aria-label',`Каждая монета — рубль. Магазин А, цена ${a} ₽, сдача ${100-a} ₽. Магазин Б, цена ${b} ₽, сдача ${100-b} ₽.`);
+      svg.querySelectorAll('[data-batch]').forEach(coin=>{
+        const group=+coin.dataset.batch;
+        coin.classList.toggle('mxq-stash',group>0 && group<=stage);
+      });
+      $('payA').textContent=a+' ₽';
+      $('payB').textContent=b+' ₽';
+      $('saveA').textContent=(100-a)+' ₽';
+      $('saveB').textContent=(100-b)+' ₽';
+      title.textContent=stage===2?(guess===0?'Верно! ':'')+'В магазине А на 4 ₽ дешевле':'Сколько сдачи получишь?';
+      const clue=['От какой цены считаем вторую скидку?','От какой цены берём вторые 20 %?','Оба раза берём 20 % от 100 ₽?'][guess];
+      $('receipt').textContent=[
+        'В каждом магазине начинаем со 100 ₽. Одна монета стоит 1 ₽.',
+        'В магазине А скидка 40 ₽, в магазине Б пока 20 ₽. '+clue,
+        'Вторая скидка — 20 % от 80 ₽, то есть 16 ₽. Четыре монеты в рамке магазин А вернёт тебе, а магазин Б оставит в кассе.'
+      ][stage];
+      cut.textContent=['Применить скидки','Б · Ещё 20 % скидки','↻ Повторить'][stage];
+      back.disabled=stage===0;
+    }
+    cut.onclick=()=>display((stage+1)%3);
+    back.onclick=()=>display(Math.max(0,stage-1));
+    display(0);
+    svg.getBoundingClientRect();
+    display(1);
   }
 
   function portions(yes){
-   put(bitTitle(yes?'Верно! Теперь взвесим.':'А если одна плитка тяжелее?')+`<p>Подбери массу Ваниной плитки так, чтобы порции стали равны.</p>
+   put(bitTitle(yes?'Верно! Теперь взвесим.':'А если одна плитка тяжелее?')+`<p>Массы плиток в задаче неизвестны. Уравняй порции, меняя массу Ваниной плитки.</p>
    <div id="mxq-chocolateScale"></div>
    <label class="control">Плитка Вани<input id="mxq-weight" type="range" min="40" max="160" step="10" value="120" aria-label="Масса целой плитки Вани в граммах"><output id="mxq-grams" for="mxq-weight"></output></label><p id="mxq-portions" class="center" role="status"></p>`);
    function draw(){
@@ -647,108 +682,432 @@
    return '<div id="mxq-bars" class="mx-racetrack">'+lane('+10','A','#ffbc49','#ce4d28',1)+lane('×2','B','#57ecdf','#167bce',2)+'</div>';
   }
   function raceTeaser(){
-   return '<p>Обе машины стартуют с 1. На каждом шаге первая прибавляет 10, вторая удваивает своё число.</p>'+raceLanes();
+   return '<p>Обе машины стартуют с 1. На каждом шаге жёлтая прибавляет 10, а синяя удваивает своё число.</p>'+raceLanes();
   }
   function raceExperiment(guess){
+   const choices=(key,first)=>Array.from({length:5},(_,i)=>{
+    const n=i+first, start=key==='start';
+    const attrs=start?'aria-pressed="'+(n===1)+'"'+(n===2?' id="mxq-raceStart"':''):'';
+    return '<button type="button" data-race-'+key+'="'+n+'" '+attrs+' aria-label="'+
+     (start?'Старт с '+n:'Шаг '+n)+'">'+n+'</button>';
+   }).join('');
    put(bitTitle('Гонка чисел')+`<div class="mx-race-score"><b id="mxq-turnNo"></b><span id="mxq-raceGuess"></span></div>
     ${raceLanes()}
-    <div class="mx-race-controls">
+    <div class="mx-race-controls" id="mxq-raceControls">
      <button type="button" id="mxq-raceBack" aria-label="На шаг назад">←</button>
      <button type="button" id="mxq-racePlay">Пауза</button>
      <button type="button" id="mxq-raceStep" aria-label="На шаг вперёд">→</button>
-     <button type="button" id="mxq-raceStart">Старт с 2</button>
-    </div><p id="mxq-lead"></p>`);
-   const board=$('bars'),play=$('racePlay'),back=$('raceBack'),step=$('raceStep'),change=$('raceStart');
-   const lanes=board.querySelectorAll('.bar');
-   let startValue=1,turn=0,timer;
-   const finish=()=>startValue===1?6:5;
+    </div>
+    <p id="mxq-lead" role="status" aria-atomic="true"></p>
+    <div id="mxq-raceStarts" class="mx-race-choices" role="group" aria-label="Выбери общее стартовое число" hidden>
+     <span>Старт</span>${choices('start',1)}
+    </div>
+    <div id="mxq-raceBets" hidden>
+     <p>На каком шаге ×2 впервые обгонит +10?</p>
+     <div class="mx-race-choices" role="group" aria-label="Предскажи шаг первого обгона">
+      <span>Шаг</span>${choices('guess',2)}
+     </div>
+    </div>`);
+   const board=$('bars'), play=$('racePlay'), back=$('raceBack'), step=$('raceStep');
+   const lanes=board.querySelectorAll('.bar'), starts=$('raceStarts'), bets=$('raceBets');
+   const controls=$('raceControls'), lead=$('lead'), motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+   let startValue=1, turn=0, prediction=null, timer=null;
+   const linear=n=>startValue+10*n, doubled=n=>startValue*2**n;
+   // Стоп-кадр именно при первом строгом обгоне. У обеих дорожек общая шкала 0…64.
+   function overtaken(){return doubled(turn)>linear(turn)}
    function pause(){
-    clearInterval(timer); timer=null;
-    play.textContent=turn===finish()?'Ещё раз':'Пуск';
+    clearInterval(timer);timer=null;
+    play.textContent=overtaken()?'Ещё раз':'Пуск';
+   }
+   function verdict(){
+    let note;
+    if(prediction===null){
+     note=['+10 уступает.','Точно!','Разница — '+(doubled(turn)-linear(turn))+'.'][guess];
+    }else if(prediction===turn)note='Точно!';
+    else if(prediction<turn)note='На шаге '+prediction+' ещё '+linear(prediction)+' > '+doubled(prediction)+'.';
+    else note='Обгон случился раньше!';
+    return note+' На шаге '+turn+' удвоение впервые вырвалось вперёд.';
    }
    function paint(){
-    const a=startValue+10*turn,b=startValue*2**turn;
+    const a=linear(turn), b=doubled(turn), done=overtaken();
     $('turnNo').textContent='Шаг '+turn;
-    $('raceGuess').textContent=startValue===1?'Прогноз · '+['+10','×2','ничья'][guess]:'Старт с 2';
+    $('raceGuess').textContent=!bets.hidden?'Старт с '+startValue:
+     'Прогноз · '+(prediction===null?['+10','×2','ничья'][guess]:'шаг '+prediction);
     $('raceA').textContent=a;$('raceB').textContent=b;
     lanes[0].style.setProperty('--at',a/64*100+'%');
     lanes[1].style.setProperty('--at',b/64*100+'%');
-    back.disabled=turn===0;step.disabled=turn===finish();
-    if(!timer||turn===finish())pause();
-    $('lead').textContent=!turn?'На старте поровну. Следи за расстоянием между машинами.':
-     turn<finish()?`Впереди +10. Отрыв — ${a-b}.`:
-     startValue===1?'На 5-м шаге 51 > 32. На 6-м уже 61 < 64. Удвоение вырывается вперёд!':
-     'На 4-м шаге 42 > 32. На 5-м уже 52 < 64. Обгон на шаг раньше!';
+    board.classList.toggle('mx-finish',done);
+    back.disabled=turn===0;step.disabled=done;
+    if(!timer||done)pause();
+    if(done)starts.hidden=false;
+    lead.textContent=done?verdict():turn===0?
+     (motion.matches&&!timer?'Иди по шагам кнопкой → или нажми «Пуск».':'На старте поровну. Следи за отрывом.') :
+     'Впереди +10. Отрыв — '+(a-b)+'.';
+    if(done){
+     const comparison=document.createElement('b');
+     comparison.textContent=linear(turn-1)+' > '+doubled(turn-1)+' → '+a+' < '+b;
+     lead.append(' ',comparison);
+    }
    }
    function run(){
-    if(turn===finish())turn=0;
-    paint();play.textContent='Пауза';
-    timer=setInterval(()=>{if(!board.isConnected){dispose();return}turn++;paint()},950);
+    if(overtaken())turn=0;
+    timer=setInterval(()=>{if(!board.isConnected){dispose();return}turn++;paint()},900);
+    play.textContent='Пауза';paint();
    }
-   function dispose(){pause();observer.disconnect();window.removeEventListener('pagehide',dispose)}
+   function launch(){
+    controls.hidden=lead.hidden=false;bets.hidden=true;
+    if(motion.matches)paint();else run();
+   }
+   function dispose(){
+    pause();observer.disconnect();
+    window.removeEventListener('pagehide',pause);
+    motion.removeEventListener?.('change',pause);
+   }
    const observer=new MutationObserver(()=>{if(!board.isConnected)dispose()});
    observer.observe($('play'),{childList:true});
-   window.addEventListener('pagehide',dispose);
+   window.addEventListener('pagehide',pause);
+   motion.addEventListener?.('change',pause);
    play.onclick=()=>timer?pause():run();
    back.onclick=()=>{pause();turn--;paint()};
    step.onclick=()=>{pause();turn++;paint()};
-   change.onclick=()=>{
-    pause();startValue=3-startValue;turn=0;
-    change.textContent='Старт с '+(3-startValue);
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)paint();else run();
+   starts.onclick=e=>{
+    const btn=e.target.closest('[data-race-start]');
+    if(!btn)return;
+    pause();startValue=+btn.dataset.raceStart;turn=0;
+    for(const b of starts.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===btn));
+    controls.hidden=lead.hidden=true;bets.hidden=false;
+    paint();
    };
-   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)paint();else run();
+   bets.onclick=e=>{
+    const btn=e.target.closest('[data-race-guess]');
+    if(!btn)return;
+    prediction=+btn.dataset.raceGuess;
+    launch();play.focus({preventScroll:true});
+   };
+   launch();
   }
 
   function signTeaser(){
-    return `<div class="mx-powers"><div class="mx-power-question" role="img" aria-label="Слева минус перед квадратом трёх. Справа минус три в скобках в квадрате.">
-      <span><span class="mx-negative">−</span>3²</span>
-      <span class="mx-power-mystery">?<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <path d="M48 8C23-2 1 17 5 39S41 67 55 48Q68 27 48 12Q42 8 32 8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
-      </svg></span>
-      <span><span class="mx-grouped">(<span class="mx-negative">−</span>3)</span>²</span>
-    </div></div>`;
+    return `<div class="mx-powers"><svg class="mx-power-question" viewBox="0 0 372 104" role="img"
+      aria-label="Слева минус перед квадратом трёх. Справа минус три в скобках в квадрате.">
+      <g text-anchor="middle" font-size="56" font-weight="700" fill="#fffdf1">
+        <text x="82" y="73"><tspan fill="#ffae8e">−</tspan><tspan fill="#9cf5d1">3</tspan>²</text>
+        <text x="186" y="65" fill="#ffda89" font-size="40" transform="rotate(-8 186 52)">?</text>
+        <text x="295" y="73"><tspan fill="#9cf5d1">(</tspan><tspan fill="#ffae8e">−</tspan><tspan fill="#9cf5d1">3)</tspan>²</text>
+      </g>
+      <g fill="none" stroke-width="3.1" stroke-linecap="round">
+        <path stroke="#9cf5d1" d="M75 83q13 -3 23 0M236 84q49 -5 95 0"/>
+        <path class="mx-power-ring" stroke="#ffda89" d="M198 26C163 12 140 63 173 77S234 37 194 27L184 26"/>
+      </g>
+    </svg></div>`;
   }
 
   function signExperiment(guess){
-    const title = guess===2 ? 'Верно, правое число больше!' :
-      guess===1 ? 'Почему числа разные?' : 'Почему справа больше?';
-    const minus = '<span class="mx-negative">−</span>';
-    const grouped = '<span class="mx-grouped">('+minus+'3)</span>';
-    function working(power){
-      const cube = power===3, exponent = cube?'³':'²';
-      const product = x => Array(power).fill(x).join('<span class="mx-times">·</span>');
-      const amount = cube?'27':'9';
-      return `<div class="mx-power-work">
-        <span>${minus}3${exponent}</span><span>=</span><span>${minus}(${product('3')})</span><span>=</span><span class="mx-power-result mx-negative">−${amount}</span>
-        <span>${grouped}${exponent}</span><span>=</span><span>${product(grouped)}</span><span>=</span><span class="mx-power-result ${cube?'mx-negative':'mx-grouped'}">${cube?'−':'+'}${amount}</span>
-      </div>
-      <p>${cube?'Два минуса дают плюс, а третий снова меняет знак. Оба числа равны.':'Слева в квадрат возводим 3, а минус ставим потом. Справа в квадрат возводим −3.'}</p>`;
+    const title = guess===2 ? 'Верно! (−3)² больше' :
+      guess===1 ? 'Почему знаки разные?' : 'Где минус останется?';
+    let power=2, paired=true;
+    const red='#ffab8a', pale='#fffcf2', mint='#9ff7cd', ink='#0e3736';
+    function working(){
+      const amount=3**power, exponent=['','','²','³','⁴'][power];
+      const odd=power%2===1, result=(odd?'−':'+')+amount;
+      const factor=p=>Array(power).fill(p).join(' · ');
+      const signs=odd?'Пара минусов даёт плюс, а третий минус остаётся.':
+        power===2?'Два минуса при умножении дают плюс.':'У каждой пары знак «+». При умножении двух плюсов снова получаем плюс.';
+      const desc='Минус перед степенью. −3'+exponent+' = −('+factor('3')+') = −'+amount+
+        '. Минус внутри скобок. (−3)'+exponent+' = '+factor('(−3)')+' = '+result+'.';
+      // Keep the minus on the lock in exactly the same place for each exponent.
+      let factors='', coins='';
+      const dx=power===4?48:56;
+      const pos=i=>186+(i-(power-1)/2)*dx;
+      function coin(x,plus,cls,offset,lag){
+        return `<g transform="translate(${x} 150)"><g class="${cls}" style="--mx-dx:${offset}px;--mx-lag:${lag}ms">
+          <circle cy="2" r="15" fill="${ink}"/>
+          <circle r="15" fill="${plus?mint:red}" stroke="${plus?'#c8ffe6':'#ffd7ae'}" stroke-width="1.4"/>
+          <path d="M-7 0H7${plus?'M0 -7V7':''}" stroke="${ink}" stroke-width="3.6" stroke-linecap="round"/>
+        </g></g>`;
+      }
+      for(let i=0;i<power;i++){
+        const x=pos(i), solo=odd&&i===power-1, delay=i<2?0:270;
+        factors+=`<text x="${x}" y="103" font-size="20">(<tspan fill="${red}">−</tspan>3)</text>`;
+        if(i)factors+=`<text x="${x-dx/2}" y="104" fill="#ffd17c" font-size="21">·</text>`;
+        if(paired&&!solo&&i%2===0){
+          const middle=x+dx/2;
+          coins+=`<path d="M${x-5} 113 Q${x-5} 122 ${middle} 130 Q${x+dx-5} 122 ${x+dx-5} 113" stroke="#a7f4d3" fill="none" stroke-width="1.8" stroke-linecap="round"/>`;
+          coins+=coin(x,false,'mx-power-merge',dx/2,delay)+coin(x+dx,false,'mx-power-merge',-dx/2,delay);
+          coins+=coin(middle,true,'mx-power-plus',0,delay);
+          if(power>2&&i===0)coins+=`<circle class="mx-power-product" cx="${(middle+(odd?pos(2):pos(2)+dx/2))/2}" cy="150" r="2.5" fill="#ffda89"/>`;
+        }else if(!paired||solo){
+          coins+=`<path d="M${x-5} 113L${x} 129" stroke="${red}" stroke-width="2" stroke-linecap="round"/>`;
+          coins+=coin(x,false,'mx-power-single',0,0);
+          if(!paired&&i)coins+=`<circle cx="${x-dx/2}" cy="150" r="2.5" fill="#ffda89"/>`;
+        }
+      }
+      return `<svg class="mx-power-work" viewBox="0 0 372 174" role="img" aria-label="${desc}" text-anchor="middle" font-weight="700" font-size="25" fill="${pale}">
+        <text x="37" y="45"><tspan fill="${red}">−</tspan>3${exponent}</text>
+        <text x="78" y="45">=</text>
+        <g class="mx-power-lock" transform="translate(110 37)">
+          <path d="M-8 -8V-14a8 8 0 0 1 16 0V-8" fill="none" stroke="#ffdc9a" stroke-width="4"/>
+          <rect x="-15" y="-10" width="30" height="24" rx="6" fill="#833e27"/>
+          <rect x="-15" y="-12" width="30" height="24" rx="6" fill="${red}" stroke="#ffdfac" stroke-width="1.4"/>
+          <path d="M-7 0H7" stroke="${ink}" stroke-width="3.6" stroke-linecap="round"/>
+        </g>
+        <text x="204" y="45" font-size="23">(${factor('3')})</text>
+        <text x="294" y="45">=</text>
+        <text class="mx-power-result" x="338" y="46" fill="${red}" font-size="29">−${amount}</text>
+        <path d="M8 68H364" stroke="#b7f5de" opacity=".33" stroke-dasharray="3 5"/>
+        <text x="37" y="105" font-size="23">(<tspan fill="${red}">−</tspan>3)${exponent}</text>
+        <text x="78" y="105">=</text>${factors}
+        <text x="294" y="105">=</text>
+        <text class="mx-power-result" x="338" y="106" fill="${odd?red:mint}" font-size="29">${result}</text>
+        ${coins}
+      </svg>
+      <p>Сверху возводим в степень только 3. Замок держит минус снаружи. ${paired?signs:'Сколько пар минусов в нижней строке?'}</p>`;
     }
-    put(bitTitle(title)+`<div class="mx-power-switch" id="mxq-powers" role="group" aria-label="Выбери степень">
-      <button type="button" data-power="2" aria-pressed="true">Квадрат · 2</button>
-      <button type="button" data-power="3" aria-pressed="false">Куб · 3</button>
-    </div><div class="mx-powers" id="mxq-powerWork">${working(2)}</div>`);
+    put(bitTitle(title)+`<div class="mx-power-switch" id="mxq-powers" role="group" aria-label="Показатель степени">
+      <button type="button" data-power="2" aria-label="2, квадрат" aria-pressed="true">2</button>
+      <button type="button" data-power="3" aria-label="3, куб" aria-pressed="false">3</button>
+      <button type="button" data-power="4" aria-label="4, четвёртая степень" aria-pressed="false">4</button>
+      <button type="button" id="mxq-pairSigns" aria-controls="mxq-powerWork">Разъединить</button>
+    </div><div class="mx-powers" id="mxq-powerWork">${working()}</div>`);
     $('powers').onclick = e=>{
-      const btn = e.target.closest('button[data-power]');
-      if(!btn || btn.getAttribute('aria-pressed')==='true')return;
-      const power = +btn.dataset.power;
-      for(const b of $('powers').children)b.setAttribute('aria-pressed',String(b===btn));
-      $('play').querySelector('h2').textContent = power===3?'Три минуса дадут плюс или минус?':title;
-      $('powerWork').innerHTML = working(power);
+      const btn=e.target.closest('button');
+      if(!btn)return;
+      if(btn===$('pairSigns'))paired=!paired;
+      else{
+        power=+btn.dataset.power;
+        paired=true;
+        for(const b of $('powers').querySelectorAll('[data-power]'))b.setAttribute('aria-pressed',String(b===btn));
+      }
+      $('pairSigns').textContent=paired?'Разъединить':'Собрать пары';
+      $('play').querySelector('h2').textContent=power===2?title:power===3?'Почему теперь поровну?':'Четыре минуса. Какой знак?';
+      $('powerWork').innerHTML=working();
     };
+  }
+
+  // Shared frame for the four experiments that vary one quantity at a time.
+  function sceneSVG(drawing,description,height=174){
+   return `<svg class="mxq-scene" viewBox="0 0 360 ${height}" role="img" aria-label="${description}">${drawing}</svg>`
+  }
+  function label(x,y,t,size=20,fill='#f9ffef'){
+   return `<text x="${x}" y="${y}" text-anchor="middle" fill="${fill}" font-family="system-ui,sans-serif" font-size="${size}" font-weight="700">${t}</text>`
+  }
+  function sliderScene(guess,title,subject,min,max,step,initial,draw){
+   const forecast=p.choices[guess];
+   put(bitTitle(title)+`<div id="mxq-exhibit"></div>
+     <label class="control" for="mxq-adjust">${subject}<input id="mxq-adjust" type="range" min="${min}" max="${max}" step="${step}" value="${initial}"><output for="mxq-adjust" id="mxq-setting"></output></label>
+     <p class="mxq-answer" id="mxq-note" role="status"></p>`);
+   const input=$('adjust');
+   function update(){
+    const n=+input.value;
+    const {picture,value,remark}=draw(n);
+    $('exhibit').innerHTML=picture;
+    $('setting').textContent=value;
+    input.setAttribute('aria-valuetext',value);
+    const response=guess===p.right?'Верно! ':'Твой прогноз — '+forecast+'. ';
+    $('note').textContent=(n===initial?response:'')+remark;
+   }
+   input.oninput=update;
+   update()
+  }
+
+  function polar(deg,r){
+   const angle=deg*Math.PI/180;
+   return [Math.sin(angle)*r,-Math.cos(angle)*r].map(x=>Math.round(x*100)/100)
+  }
+  function clockFace(minutes,answer){
+   const h=90+minutes/2,m=minutes*6;
+   const diff=(m-h+540)%360-180, angle=Math.abs(diff);
+   const asDegrees=a=>String(a).replace('.',',')+'°';
+   const time=minutes===60?'4:00':'3:'+String(minutes).padStart(2,'0');
+   const ticks=Array.from({length:60},(_,i)=>`<path d="M0 -72v${i%5?3:7}" transform="rotate(${6*i})" stroke="${i%5?'#648e92':'#e9fff3'}" stroke-width="${i%5?1:2.4}"/>`).join('');
+   const numerals=Array.from({length:12},(_,i)=>{
+    const [x,y]=polar(i*30,57);
+    return label(x,y+5,i||12,15)
+   }).join('');
+   const sector=answer?`<path d="M0 0 L${polar(h,39)} A39 39 0 0 ${diff>0?1:0} ${polar(m,39)}Z" fill="#ffcf6952" stroke="#ffe08c" stroke-width="1.5"/>`:'';
+   const right=angle===90?`<path d="M0 -12h12v12" fill="none" stroke="#fff" stroke-width="2"/>`:'';
+   const picture=sceneSVG(`<g transform="translate(97 86)">
+     <circle r="78" fill="#0f3041" stroke="#e8b467" stroke-width="5"/>
+     ${ticks}${numerals}${sector}
+     <g stroke-linecap="round"><path d="M0 0L${polar(h,32)}" stroke="#ffc167" stroke-width="7"/>
+     <path d="M0 0L${polar(m,44)}" stroke="#83ffde" stroke-width="4"/></g>
+     ${right}<circle r="5" fill="#fffceb"/></g>
+     ${label(266,57,time,28)}${label(266,91,'Меньший угол',16,'#c5e3dc')}
+     ${label(266,138,answer?asDegrees(angle):'?',39,'#ffcf78')}`,time+(answer?', меньший угол '+asDegrees(angle):', найди меньший угол'));
+   return {picture,value:time,remark:minutes===30?
+    'За полчаса короткая стрелка ушла от тройки на 15°. Осталось 90° − 15° = 75°.':
+    'Считаем от 12 по часовой стрелке. Короткая стрелка прошла '+asDegrees(h)+', длинная — '+asDegrees(m)+'. Меньший угол равен '+asDegrees(angle)+'.'}
+  }
+  function clockExperiment(guess){
+   sliderScene(guess,'Часовая стрелка тоже идёт','Время',0,60,5,30,n=>clockFace(n,true))
+  }
+
+  function garden(width,answer){
+   const length=8-width,count=length*width;
+   const cell=31,x=180-length*cell/2,y=87-width*cell/2;
+   const flowers=Array.from({length:count},(_,k)=>{
+    const col=k%length,row=Math.floor(k/length);
+    const flower=`<g transform="translate(15.5 15.5)"><g class="mxq-bloom" style="--delay:${k*25}ms">
+     ${Array.from({length:6},(_,j)=>`<ellipse cy="-5.6" rx="3.2" ry="5" transform="rotate(${j*60})" fill="${(row+col)%2?'#fda693':'#fffae1'}"/>`).join('')}
+     <circle r="4" fill="#ffb935"/></g></g>`;
+    return `<g transform="translate(${col*cell} ${row*cell})"><rect width="31" height="31" stroke="#75bc86" fill="#236650"/>${flower}</g>`
+   }).join('');
+   const boundary=`<rect width="${length*cell}" height="${width*cell}" stroke="#ffce82" fill="none" stroke-width="4"/>
+    <path d="M0 8H8V0" stroke="#fff" stroke-width="1.5" fill="none"/>`;
+   return {picture:sceneSVG(`<g transform="translate(${x} ${y})">${flowers}${boundary}</g>
+    ${label(180,y-7,length+' м',16,'#ffdc9e')}${label(x-29,92,width+' м',16,'#ffdc9e')}
+    ${answer?label(180,y+width*cell+21,count+' м²',19):''}`,
+    'Клумба '+width+' на '+length+' метров'+(answer?', площадь '+count+' м²':'')),
+    value:width+' м',remark:width===4?'Получился квадрат! На тех же 16 м забора поместилось 16 цветов вместо 7.':
+     'Длина забора прежняя. Сейчас '+width+' × '+length+' = '+count+' м². Попробуй сделать клумбу шире.'}
+  }
+  function gardenTeaser(){
+   return '<p>Из 16 м забора сделаем прямоугольную клумбу. По цветку на 1 м². Сколько цветов поместится максимум?</p>'+garden(1,false).picture
+  }
+  function gardenExperiment(guess){
+   sliderScene(guess,'Один забор, разные площади','Ширина',1,4,1,4,n=>garden(n,true))
+  }
+
+  function web(n,all){
+   const locations=Array.from({length:n},(_,i)=>polar(i*360/n,65));
+   const lines=[],dots=[];
+   locations.forEach(([x,y],i)=>{
+    for(let j=i+1;j<(all?n:Math.min(n,2));j++){
+     lines.push(`<path class="mxq-cord" d="M${x} ${y}L${locations[j]}" pathLength="1" style="--delay:${lines.length*48}ms" stroke="${i%2?'#ffc66d':'#69ead5'}" fill="none" stroke-width="2"/>`)
+    }
+    dots.push(`<circle cx="${x}" cy="${y}" r="14" fill="${i%2?'#ffcb76':'#8cf2cf'}" stroke="#103646" stroke-width="2"/>`+label(x,y+5,i+1,15,'#113444'))
+   });
+   const total=n*(n-1)/2;
+   return {picture:sceneSVG(`<g transform="translate(103 87)">${lines.join('')}${dots.join('')}</g>
+    ${label(265,48,n+' друзей',21)}${label(265,98,all?total:'?',42,'#ffcd78')}
+    ${label(265,128,(total===21?'рукопожатие':'рукопожатий'),16,'#c1f6e7')}`,n+' друзей. '+(all?total+(total===21?' пара':' пар'):'Показана первая пара')),
+    value:n+' чел.',remark:'У каждого по '+(n-1)+' '+(n===5?'рукопожатия':'рукопожатий')+'. Каждую пару посчитали дважды. '+n+' · '+(n-1)+' : 2 = '+total+'.'}
+  }
+  function webExperiment(guess){
+   sliderScene(guess,'Одна линия — одна пара','Друзья',5,9,1,6,n=>web(n,true))
+  }
+
+  function pond(day,answer){
+   const cells=2**(day-16), fraction=day===20?'Весь пруд':'1/'+(16/cells);
+   const leaves=Array.from({length:cells},(_,i)=>{
+    const x=i%4*37,y=Math.floor(i/4)*37;
+    return `<g transform="translate(${x} ${y})"><g class="mxq-leaf" style="--delay:${i*27}ms">
+     <rect width="37" height="37" fill="${i%3?'#187961':'#23775c'}"/>
+     <g transform="translate(18.5 18.5) rotate(${i*73})">
+     <path d="M0 0L16 -5A17 17 0 1 0 16 5Z" fill="${i%2?'#9ddb70':'#76c976'}" stroke="#247757" stroke-width="1.2"/>
+     <path d="M-14 0H0M-7 0l-4 -7M-6 0l-4 8" fill="none" stroke="#398764"/>
+     ${i%3===0?'<path d="M-1 -12Q11 -4 0 8Q-10 0 -1 -12M-12 -5Q1 -5 0 8Q-11 9 -12 -5M12 -5Q1 -5 0 8Q11 9 12 -5" fill="#ffe5f3"/><circle cy="3" r="4" fill="#ffbd48"/>':''}</g></g></g>`
+   }).join('');
+   const waves=Array.from({length:4},(_,i)=>`<path d="M8 ${22+37*i}q8 -6 16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0" stroke="#63ccd4" fill="none"/>`).join('');
+   return {picture:sceneSVG(`<g transform="translate(24 13)"><rect width="148" height="148" fill="#126183"/>${waves}${leaves}
+    <rect width="148" height="148" fill="none" stroke="#b6f7e6" stroke-width="2"/>
+    <path d="M0 9H9V0" stroke="white" fill="none" stroke-width="1.6"/></g>
+    ${label(261,53,'День '+day,20)}${label(261,95,fraction,27,'#ffda84')}
+    ${label(261,128,answer?cells+' из 16':'А половина?',17,'#bcf9ec')}`,
+    'День '+day+', занято '+cells+' из 16 равных участков воды'),
+    value:day+'-й',remark:day===19?'Удвои половину — получишь целое. Передвинь ползунок на день вперёд.':
+    day===20?'Сегодня занят весь пруд. Какую часть пруда занимали кувшинки вчера?':
+    'Занято '+fraction+' пруда. Сдвинь ползунок на один день вправо и посмотри, как удвоится площадь.'}
+  }
+  function pondExperiment(guess){
+   sliderScene(guess,'Отмотаем на сутки назад','День',16,20,1,19,n=>pond(n,true))
+  }
+
+  function paintTeaser(){
+    const cube=`<path d="M0 -60L52 -30 0 0 -52 -30Z" fill="#98ebff"/>
+      <path d="M-52 -30L0 0V60L-52 30Z" fill="#46bde9"/>
+      <path d="M52 -30L0 0V60L52 30Z" fill="#287cd8"/>`;
+    const cuts=[1,2].map(i=>{
+      const w=52*i/3,h=10*i;
+      return `<path d="M${w} ${h-60}l-52 30v60 M${-w} ${h-60}l52 30v60 M-52 ${2*h-30}l52 30 52 -30"/>`;
+    }).join('');
+    return `<p>Куб покрасили со всех сторон, а потом разрезали на 27 одинаковых кубиков.</p>
+      <svg class="mx-paint-teaser" viewBox="0 0 360 139" role="img" aria-label="Слева куб, покрашенный снаружи. Справа тот же куб после разрезания. Вдоль каждого ребра три кубика.">
+      <g stroke="#092e3d" stroke-width="1.8" stroke-linejoin="round">
+        <g transform="translate(80 69)">${cube}</g>
+        <g transform="translate(280 69)">${cube}<g stroke-width="2.3" fill="none">${cuts}</g></g>
+      </g>
+      <g transform="translate(68 25) rotate(29)" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M-25 0H-31V18H0V30" stroke="#224c6a" stroke-width="4" fill="none"/>
+        <rect x="-25" y="-9" width="51" height="18" rx="4" fill="#2384d8" stroke="#143e63" stroke-width="2"/>
+        <path d="M-21 -5H20" stroke="#9de7ff" stroke-width="3"/>
+        <rect x="-5" y="26" width="10" height="25" rx="4" fill="#ffbc57" stroke="#713a1e" stroke-width="2"/>
+      </g>
+      <path d="M148 75Q181 68 212 75M202 64L214 75 199 83" stroke="#ffda86" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="180" y="55" text-anchor="middle" fill="#fffdeb" font-size="20" font-weight="700">3×3×3</text></svg>`;
+  }
+
+  function paintExperiment(guess){
+    let n=3, open=true;
+    const title=['Что спрятано в центре?','Верно, один в центре!','У куба шесть граней. А внутри?'][guess];
+    put(bitTitle(title)+`<div id="mxq-paintStage"></div>
+      <div id="mxq-paintTools" role="group" aria-label="Число кубиков вдоль ребра">
+        ${[3,4,5].map(k=>`<button type="button" data-paint-size="${k}" aria-label="${k} вдоль ребра">${k}</button>`).join('')}
+        <button type="button" id="mxq-paintToggle" aria-controls="mxq-paintStage"></button>
+      </div><p id="mxq-paintNote"></p>`);
+    const stage=$('paintStage'), toggle=$('paintToggle'), tools=$('paintTools');
+    // Project three equal orthogonal edges at 30°, 150° and −90°.
+    // Increasing x+y+z paints pieces from the far corner towards the viewer.
+    function block(side,depth,step,ox,oy,shell){
+      const h=step/Math.sqrt(3), cubes=[];
+      for(let z=0;z<depth;z++)for(let y=0;y<side;y++)for(let x=0;x<side;x++){
+        const a=x-y,b=x+y-side+1-2*z+depth-1;
+        const dx=a*step, dy=b*h;
+        const skin=shell&&[x,y,z].some(v=>v===0||v===side-1);
+        const top=shell&&z===depth-1, left=shell&&y===side-1, right=shell&&x===side-1;
+        const cls=skin?'mx-paint-skin':shell?'mx-paint-core':'mx-paint-slice';
+        const motion=skin?` style="--px:${dx*.40}px;--py:${dy*.38}px;--wait:${(3*side-3-x-y-z)*32}ms"`:'';
+        cubes.push({order:x+y+z,svg:`<g transform="translate(${ox+dx} ${oy+dy})"><g class="${cls}"${motion}>
+          <path d="M0 ${-2*h}l${step} ${h}L0 0 ${-step} ${-h}Z" fill="${top?'#98ebff':'#ffe197'}"/>
+          <path d="M0 0l${-step} ${-h}v${2*h}L0 ${2*h}Z" fill="${left?'#46bde9':'#ffb54c'}"/>
+          <path d="M0 0l${step} ${-h}v${2*h}L0 ${2*h}Z" fill="${right?'#287cd8':'#e98539'}"/>
+        </g></g>`});
+      }
+      return cubes.sort((a,b)=>a.order-b.order).map(c=>c.svg).join('');
+    }
+    function draw(){
+      const k=n-2, total=k**3, rowH=181/k;
+      const width=Math.min(47,rowH*.73*k/(k+1));
+      const slices=Array.from({length:k},(_,i)=>{
+        const y=99+(i-(k-1)/2)*rowH;
+        return `<g class="mx-paint-layer" style="--delay:${i*90}ms">
+          ${block(k,1,width/k,257,y,false)}
+          <text x="327" y="${y+7}" stroke="none" fill="#fff9df" font-size="23" text-anchor="middle" font-weight="700">${i?'+ ':''}${k*k}</text>
+        </g>`;
+      }).join('');
+      stage.innerHTML=`<svg viewBox="0 0 360 198" role="img" aria-label="Куб ${n} на ${n} на ${n}. Внутри ${k} × ${k} × ${k}. Справа внутренние кубики по слоям.">
+        <g stroke="#0b3640" stroke-width="1.55" stroke-linejoin="round">
+          <path d="M89 14L162.6 56.5V141.5L89 184 15.4 141.5V56.5Z M89 184V99L15.4 56.5M89 99L162.6 56.5 M89 14V99L15.4 141.5M89 99L162.6 141.5"
+            stroke="#a4e2f4" opacity=".72" stroke-dasharray="4 4" fill="none"/>
+          ${block(n,n,73.61/n,89,99,true)}
+          <path d="M176 99H202l-8 -7M202 99l-8 7" stroke="#ffda86" stroke-width="3" fill="none" stroke-linecap="round"/>
+          ${slices}
+        </g>
+      </svg>
+      <div class="mx-paint-total"><span>${n} × ${n} × ${n}</span><span>Без краски · ${k}³ = <b id="mxq-paintCount">${total}</b></span></div>`;
+      for(const b of tools.querySelectorAll('[data-paint-size]'))b.setAttribute('aria-pressed',String(+b.dataset.paintSize===n));
+      $('play').querySelector('h2').textContent=n===3?title:'А если по '+n+' вдоль ребра?';
+      $('paintNote').textContent='Снимаем наружный слой. Внутри '+(k===1?'один кубик.':k===2?'два слоя по 4 кубика.':'три слоя по 9 кубиков.');
+      state();
+    }
+    function state(){
+      stage.classList.toggle('mx-paint-open',open);
+      toggle.textContent=open?'Собрать куб':'Снять слой';
+    }
+    tools.onclick=e=>{
+      const btn=e.target.closest('button');
+      if(!btn)return;
+      if(btn===toggle){open=!open;state();return}
+      n=+btn.dataset.paintSize;open=true;draw();
+    };
+    draw();
   }
 
   area.addEventListener('click',e=>{
    const choice=e.target.closest('button[data-try]');
    if(!choice)return;
-   const guess=+choice.dataset.try,yes=guess===p.right;
    $('again').hidden=false;
-   if(idx===0)wallet(guess);
-   if(idx===1)portions(yes);
-   if(idx===2)signExperiment(guess);
-   if(idx===3)showZero(yes);
-   if(idx===4)raceExperiment(guess)
+   p.show(+choice.dataset.try);
   });
 
   start(0,false);
@@ -1010,7 +1369,7 @@
     const why = middle ?
       'Плоскость проходит через <b>середины шести рёбер</b> куба. Получились шесть равных сторон и шесть равных углов.' :
       critical ?
-      'Плоскость проходит через <b>три вершины куба</b>. В каждой сходятся три ребра. Плоскость касается всех девяти рёбер, но точек пересечения только три. Каждая короткая сторона сжалась в точку.' :
+      'Плоскость проходит через <b>три вершины куба</b>. В каждой сходятся три ребра. У плоскости с девятью из двенадцати рёбер всего три общие точки. Каждая короткая сторона сжалась в точку.' :
       n===6 ?
       'Фиолетовые отрезки показывают путь шести точек вдоль рёбер куба. Двигай ползунок ' +
       (step<150?'влево':'вправо') + '. Когда концы каждой малиновой стороны встретятся в кольце, <b>вместо шести вершин останется три</b>.' :
