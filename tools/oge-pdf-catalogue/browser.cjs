@@ -117,9 +117,22 @@ const server = http.createServer((req, res) => {
       }
       for (const width of [320, 1280]) {
         await page.setViewportSize({width, height: 900});
-        for (const source of ['/', '/oge/']) {
+        // The home shortcuts move below the collapsed exam panel when JS is on.
+        // Test the actual shortcut and open the panel before exercising its own link.
+        const routes = [
+          ['/', javaScriptEnabled ? '.fast-courses' : '#vybor .picker-more'],
+          ['/oge/', 'body'],
+        ];
+        if (javaScriptEnabled) routes.push(['/', '#ekzameny']);
+        for (const [source, section] of routes) {
           await page.goto(origin + source);
-          await page.locator(`a[href="${destination}"]`).first().click();
+          if (section === '#ekzameny') {
+            await page.locator('.choices a[href="#ekzameny"]').click();
+            await page.waitForURL(origin + '/#ekzameny');
+          }
+          const entry = page.locator(`${section} a[href="${destination}"]`).first();
+          await entry.waitFor({state: 'visible'});
+          await entry.click();
           await page.waitForURL(origin + destination);
           assert.equal(await page.locator('.card').count(), 104);
           report.entry_clicks++;

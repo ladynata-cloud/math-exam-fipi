@@ -150,4 +150,7 @@ $('letter').onclick=()=>{if(!ok())return;download('\uFEFF'+letter(),'MathExam_Vo
 $('mail').onclick=()=>{if(!ok())return;const url='mailto:nata4os@bk.ru?subject='+encodeURIComponent('Вопрос по теме «'+cards[num].name+'»')+'&body='+encodeURIComponent(letter());if(url.length>1800){$('sent').textContent='Для почтовой ссылки текст длинный. Сохраните его в TXT и перенесите в письмо на nata4os@bk.ru.';return}location.href=url};
 })();
 </script>
+<!-- MathExam public navigator -->
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </body></html>
