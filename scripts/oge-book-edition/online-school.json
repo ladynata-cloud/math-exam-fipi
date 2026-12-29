@@ -1,0 +1,509 @@
+{
+  "base": "9d2439da8a3645a1662597c4a5567e245c13c834",
+  "wayfinding": {
+    "before": "6b01decd72ce0e186b133546be1d7f723b57b124040d0d854519680da2d7b01e",
+    "after": "e82bf75f1d9337be38d87e7bb60e48b2457c957cc1da6d8d8af5c69c8b6ffbac",
+    "suffix_sha256": "8bf2063e311977a278d780fe1f30d3abb43401a100033b9f6e088b45574ccac2"
+  },
+  "pages": {
+    "trainers/oge-task9-equations.html": {
+      "before": "00ca209924a4df56cd99c1021bf3ec1d49790833b681faa4a45ce3cd4b1e92b5",
+      "after": "6c060ad81a3dc87e67b5005dff6002e31f3decf7a15fd66f2f808a2ca16ecc6e",
+      "changes": [
+        {
+          "offset": 280029,
+          "length": 296,
+          "sha256": "5e402b65271f88d303440a1f11e7bce2d040a3ccb745964fd075fbdea309719f",
+          "original": "    onHint(explicit){ if(explicit)recordHelp('hint');else st.hinted=true; helped(); },\n    onShow(explicit){ if(explicit)recordHelp('shown');else st.shown=true; helped(); },\n"
+        },
+        {
+          "offset": 279827,
+          "length": 111,
+          "sha256": "aae7013d2e63630c0071014228cba15229562df5a56d2e7b9eb2ee4024fb908a",
+          "original": "  const hooks={note:true,\n"
+        },
+        {
+          "offset": 279198,
+          "length": 288,
+          "sha256": "88569b405d8f5277216a4d6ed4373b5d0f85e91bcf94de3613bfc23e0f9fc408",
+          "original": "    if(res.ok){ a._input.readOnly=true;bCheck.disabled=true;fb.className='fb good'; fb.innerHTML=(res.msg?res.msg+' ':'')+'✓ верно'; markSolved(); }\n"
+        },
+        {
+          "offset": 278955,
+          "length": 148,
+          "sha256": "919b62e26e3127eea388eaeb23e55cf7947ac12d99f193a74036a006dc07c337",
+          "original": "  function miss(){\n    if(!st.verdict&&!st.shown&&marathonHelp()[t.id]!=='shown'){ st.verdict='miss'; CP.mlog(t.fam,false); }\n  }\n"
+        },
+        {
+          "offset": 278769,
+          "length": 182,
+          "sha256": "a80ca6179687ca6726b3bc6c61637199a0c013a389848d7122d7130d53e017a8",
+          "original": "    if(!st.shown&&!st.counted){ st.counted=true; CP.solvedOne(t.fam); if(!st.verdict){ st.verdict='ok'; CP.mlog(t.fam,true); } }\n    onProgress&&onProgress();\n"
+        },
+        {
+          "offset": 278646,
+          "length": 71,
+          "sha256": "fa0017d4753ff12eee7ba67009989c52ad00cadfd89cb1f001c98db770ce5d55",
+          "original": "      if(!st.hinted&&!st.shown)maraState.clean.add(t.id);\n"
+        },
+        {
+          "offset": 278333,
+          "length": 120,
+          "sha256": "257a3ef91c0864fbf5d59ef2bd758dca16f9c77aef1e97adb66aafd549bf8969",
+          "original": "      maraState.shown.add(t.id); card.classList.add('shown'); sealSteps(); onProgress&&onProgress(); return;\n"
+        },
+        {
+          "offset": 274744,
+          "length": 1717,
+          "sha256": "1db5d5a210e0ca8766ecbfb82f602e1f8219440ee70e309ef8615cedefa98f3f",
+          "original": ""
+        },
+        {
+          "offset": 269615,
+          "length": 187,
+          "sha256": "c32bb12391bc8340a65291ed339a589310dbb29d7aa666c624403355aa2651a4",
+          "original": "      '<span>· без подсказок: <b>'+cleanN+'</b></span>'+(shownN?'<span>· показан разбор: <b>'+shownN+'</b></span>':'')+'</div>'+\n"
+        },
+        {
+          "offset": 263849,
+          "length": 156,
+          "sha256": "8bb55df32193eb5c1fbffcc478586138f1417250542623dd93cffbde4a155081",
+          "original": "    if(result.ok){hooks.onComplete();feedback.className='fb good generated-feedback';feedback.textContent=hooks.wasShown()?'Верно. Были показанные шаги — задача в счёт решённых не идёт.':'✓ Верно';}\n"
+        },
+        {
+          "offset": 256901,
+          "length": 298,
+          "sha256": "b5f46e34b84b6f7e3668b054e1f19e9d086adccfb1bdc5ae52ab43acbf99c60f",
+          "original": "    onHint(){},\n    onComplete(){if(rec.completed)return;rec.completed=true;if(rec.done||rec.shown)return;rec.done=true;CP.solvedOne(task.fam);if(!rec.missed)CP.mlog(task.fam,true);}};\n"
+        },
+        {
+          "offset": 256588,
+          "length": 80,
+          "sha256": "b769e08a41e88200d7cc696c754ba44d0f07a58751a3de2db3a95ccefe20d17b",
+          "original": "  const rec={missed:false,shown:false,done:false,completed:false};\n"
+        },
+        {
+          "offset": 255912,
+          "length": 650,
+          "sha256": "ca2357e579a38d22f94c2aa05fb8650f1c7a849a4e226fd257605bc71e830480",
+          "original": ""
+        },
+        {
+          "offset": 254076,
+          "length": 49,
+          "sha256": "7d62960f21da9e273368e2b1e3c2aa1377f890f7b9e11e4f6982a49bd41d84b1",
+          "original": "  return {ok:false,msg:'Пока не сходится. Открой «Хочешь подсказку?» и попробуй решить по шагам.'};\n"
+        },
+        {
+          "offset": 253766,
+          "length": 212,
+          "sha256": "2cbb0515000b616f8ddf02b0a30081569e19fbde78ff4d72aaf3933e232e23a8",
+          "original": ""
+        },
+        {
+          "offset": 253292,
+          "length": 120,
+          "sha256": "29ec7900f485ff14e1bec27cbdd2f9c415bb29db1063aba863be8f0057ce071c",
+          "original": ""
+        },
+        {
+          "offset": 248555,
+          "length": 4574,
+          "sha256": "043fa01428b06d47adbda26acc0f591a8d2ff9ac323cf6ba784a5c4229b58de3",
+          "original": ""
+        },
+        {
+          "offset": 248172,
+          "length": 172,
+          "sha256": "412457b876064c6b8f07a2963fc87261ced69f687e22fb088c57de240a171dfb",
+          "original": "      o.m='Это второй корень: у уравнения корни '+numHTML(sol.roots[0])+' и '+numHTML(sol.roots[1])+', а по условию нужен '+askWord(t)+'.';\n"
+        },
+        {
+          "offset": 247415,
+          "length": 190,
+          "sha256": "ab64627e62e35c2bf56b5cd4209c1cb2f5513bab258d48805658d5189ed7b6d4",
+          "original": "    sign:'Верное по модулю, но знак не тот. Проверь знаки.'};\n"
+        },
+        {
+          "offset": 209074,
+          "length": 170,
+          "sha256": "1f8e732ca8424d6bed887c0bb6aa499acc5ffc438f05974d64293882d3d49cab",
+          "original": "      done.innerHTML=prior==='shown'&&!tally.shown?'Готово. Ранее ты уже открывал шаг этой задачи.':\n"
+        },
+        {
+          "offset": 208070,
+          "length": 371,
+          "sha256": "5855bbda43d7104de08ce0937b7d38b8fd523a9821cd014258fb627b82de914a",
+          "original": "    note.textContent='Подсказки ничего не отнимают. «Показать шаг» открывает результат ступени — после этого задача в счёт решённых не пойдёт (промахом это не считается). Ответ задачи — на последней ступени.';\n"
+        },
+        {
+          "offset": 176386,
+          "length": 84,
+          "sha256": "da73c0da23fad9c06af4229f9643f97e28c3503a46426cac083f353b9d951ece",
+          "original": "  inp.className='ans'+(cls?' '+cls:''); if(ph)inp.placeholder=ph;\n"
+        },
+        {
+          "offset": 47191,
+          "length": 37,
+          "sha256": "12bc1dbfbcc0bd808f5bf9d82455a35bd2484af0b114ead4376f1e8b5acdd842",
+          "original": "  if(!s)return null;\n"
+        },
+        {
+          "offset": 38254,
+          "length": 181,
+          "sha256": "00135c104d97d040bfe08889d844b8794d1d8979f6f8fe08b9dd7eb79efe3c5f",
+          "original": "    const next=document.createElement('button');next.type='button';next.className='btn minimal-next';next.textContent='Другое задание →';nav.appendChild(next);\n"
+        }
+      ]
+    },
+    "trainers/oge-basics/fraction-common-denominator.html": {
+      "before": "11d94117dadd39aef82890d6bb7cfcec63a6a293d35cebb54758ddae08a62745",
+      "after": "023c9975c265b6d00491fb9a658a0492a4b0020c0e05b2ef42d4f06f7590135f",
+      "changes": [
+        {
+          "offset": 61395,
+          "length": 296,
+          "sha256": "e6687e9aba86811fc057be615bfec8d22e5b3d8ea22cc16ff8671fe492f3068b",
+          "original": "        <p>${task.prompt}</p><p>Ваш ответ <strong>${esc(selected ?? '—')}</strong>. Верный ответ <strong>${esc(correct ?? '—')}</strong>.</p>\n        <p>${task.solution}</p></div>`;\n"
+        },
+        {
+          "offset": 61246,
+          "length": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "original": "      const correct = task.kind === 'choice' ? task.options.find(option => option.id === task.answer)?.html : fmtAnswer(task.answer);\n"
+        },
+        {
+          "offset": 58296,
+          "length": 27,
+          "sha256": "b92c6046703885c0978980d253b7ab85971757fc2f4dc19e24c63b0d23e2f6d0",
+          "original": ""
+        },
+        {
+          "offset": 56803,
+          "length": 95,
+          "sha256": "f9320fad16395eca5d65acb2180d5d4c9636d46051ca77949d6c282d351af8ce",
+          "original": "    const near = task.strict && answerEqual(raw, task.answer, false);\n    feedback.className = 'feedback show bad';\n    feedback.innerHTML = near ? 'Значение верное, но дробь ещё не сокращена до конца. Разделите числитель и знаменатель на их общий делитель.'\n      : state.attempts >= 2 ? 'Пока не получилось. Откройте первую подсказку — она покажет следующий шаг.'\n        : (task.error || 'Проверьте ответ и попробуйте ещё раз.');\n"
+        },
+        {
+          "offset": 56599,
+          "length": 29,
+          "sha256": "ee3cae8493a9470d05764346f125a710e19977c3861c434c21e5d37862ed375d",
+          "original": ""
+        },
+        {
+          "offset": 56356,
+          "length": 198,
+          "sha256": "a3f73cdfb67286482c98232c10e06c28d15f70fb38eb1de8869e3355c24c0928",
+          "original": "        : `<strong>Получилось с поддержкой.</strong> ${task.solution}`;\n"
+        },
+        {
+          "offset": 55286,
+          "length": 287,
+          "sha256": "f789a9e36e6ee64bbf34e7af751d75272db25a276b57db591bb3574ec33ad943",
+          "original": "    if (qs('#checkTask').hidden || !raw.trim()) return;\n"
+        },
+        {
+          "offset": 50824,
+          "length": 4319,
+          "sha256": "b9216fb398e6c4dde62f7b4c09fe908a2df588755bb10aef443016966c592585",
+          "original": ""
+        },
+        {
+          "offset": 41466,
+          "length": 228,
+          "sha256": "b40cf108b39a0664a11feb86ccc6d478738d821841d9ba9d8affe68c48dc0c21",
+          "original": "      answer, error:'Проверьте общий знаменатель и вычислите числитель результата.',\n"
+        },
+        {
+          "offset": 40092,
+          "length": 230,
+          "sha256": "085753a3b93285f869858180d705db57e426c9b12417784cf6953ff11f569d0c",
+          "original": "        answer:n * factor, error:'Найдите, во сколько раз увеличился знаменатель. Во столько же раз увеличится числитель.',\n"
+        },
+        {
+          "offset": 39284,
+          "length": 67,
+          "sha256": "422e99316c4cea52122aa609f8ede66a6944eb54e9e9eec6443bbadc77d8ea8a",
+          "original": "        answer:denominator, error:scan, hint1:scan,\n"
+        },
+        {
+          "offset": 36555,
+          "length": 593,
+          "sha256": "05528466b2cb802b0301ad96e475b0a11ab91769bc6962cae6d7676599040f70",
+          "original": "      ...SPEC.lessons.slice(2),\n"
+        },
+        {
+          "offset": 34530,
+          "length": 64,
+          "sha256": "0942ce3f4cebf9791e3854e3df669b7219752c3056d2685770ae0d53a6736ad4",
+          "original": "      const v=p.type==='rat'?p.n/p.d:p.v;return Math.abs(v-answer)<1e-8;\n"
+        },
+        {
+          "offset": 33679,
+          "length": 177,
+          "sha256": "2a2a3d3f9852978b7ea25da03e4c34750128d0e47571a68fb424b0f785fbaedf",
+          "original": "      let [n,d]=s.split('/').map(Number);if(!d)return null;return {type:'rat',raw:(d<0?{n:-n,d:-d}:{n,d}),...simplify(n,d)};\n"
+        },
+        {
+          "offset": 33505,
+          "length": 134,
+          "sha256": "44709f5dc279315b0688e8441abda9160647b19dcd56919a375391524bb1072a",
+          "original": "    const s=normalize(raw);\n    if(!s) return null;\n"
+        },
+        {
+          "offset": 16018,
+          "length": 198,
+          "sha256": "55945345af89d81f92701c504623e75fe8dc134f2583e29d1c9d8ec237fc0f75",
+          "original": "<script defer src=\"fraction-strips.js?v=20261204\"></script><script src=\"learning-loader.js?v=base-checkpoints-20261118\"></script><link rel=\"stylesheet\" href=\"/assets/oge-wayfinding.css?v=20261104\">\n"
+        }
+      ]
+    },
+    "trainers/oge-task15-triangles.html": {
+      "before": "489e1e06c9f63ad8c8af42e6a790b0377c282605629e0693110a3cdaec4df9e7",
+      "after": "4636db1252f4c5b7cdd9e17ca4504e2841002c007e344d338cc684517827e8a4",
+      "changes": [
+        {
+          "offset": 203382,
+          "length": 159,
+          "sha256": "4aac23043b33c21acb9d514db7e5b39f103104429ccc32ff08ffbb0a2e6d414f",
+          "original": "      <div class=\"row\"><input class=\"ans\" id=\"${id}i\" inputmode=\"decimal\" autocomplete=\"off\" aria-label=\"Ответ шага ${idx+1}\">\n"
+        },
+        {
+          "offset": 200725,
+          "length": 560,
+          "sha256": "1e0b0665964ec1b1671f411207ff07102d926adc782df420b80fac27a55d133c",
+          "original": "      const d=matchDiag(v,t.diag);\n"
+        },
+        {
+          "offset": 200301,
+          "length": 398,
+          "sha256": "f4876f523539189c756281e78db9de6094376e07a210f1c306e198674955ca55",
+          "original": "    if(eqAns(v,t.ans)){trFinish();doneUi(`Верно! Ответ ${fmtNum(t.ans)}.${tr.hinted?' Решено с подсказкой — учебная задача засчитана.':tr.missed?' Ошибку вы исправили сами — задача засчитана.':''}`,'ok');}\n"
+        },
+        {
+          "offset": 194455,
+          "length": 68,
+          "sha256": "3f2ef0191fa4870ca1acaa1e6dfc8de9161810173449417b750408e9091bae0e",
+          "original": "  const clean=!tr.shown, independent=clean&&!tr.hinted;\n"
+        },
+        {
+          "offset": 191501,
+          "length": 1150,
+          "sha256": "6409ff2fe911a6c584d10da46e111d3290017e5a89378c363ddbaa6a002d7cdd",
+          "original": "const LADDER_NOTE='Подсказки помогают учиться: задача будет отмечена «с подсказкой», а не как самостоятельная. «Показать шаг» открывает результат ступени — после этого задача в счёт решённых не пойдёт (промахом это не считается). Ответ задачи — на последней ступени.';\nconst PNOTE15='<details class=\"pnote\"><summary>О прогрессе: подсказки ничего не отнимают</summary><div>Баллов и «звёздочек» здесь нет. Задача засчитывается как решённая, если ответ получен без «Показать шаг»; ошибка, исправленная самостоятельно, этому не мешает. В счётчике «Решено» сохраняется учебный результат. Содержательные подсказки и пояснения ошибок отмечаются отдельно: «с подсказкой». Они не считаются самостоятельной серией и не закрывают работу над ошибками. Решение по шагам без подсказок отмечается отдельно от решения сразу. Старые результаты не переклассифицируются. Ошибки попадают в «Работу над ошибками» курса. Каждый способ решения закрывается после трёх задач подряд без промаха; весь тип — когда повторены все способы, в которых были ошибки.</div></details>';\n"
+        },
+        {
+          "offset": 175204,
+          "length": 104,
+          "sha256": "81ab17c7962f5aea60241faeb9e1d7e0d1df3fc4ba98675f26a63000270a0bbb",
+          "original": "  s=String(s==null?'':s).trim().replace(/[−–—]/g,'-').replace(/\\s+/g,'').replace(/,/g,'.');\n"
+        }
+      ]
+    },
+    "trainers/oge-task23-geometry-calculations.html": {
+      "before": "d3a308d46699d9308290730ea423960c2372732bdf08569b40d2451326a24db3",
+      "after": "8b213941d04b310935c641e950e7553fe525c2c35c83d0eb892bf769a69f6236",
+      "changes": [
+        {
+          "offset": 200126,
+          "length": 50,
+          "sha256": "4b24b1d21c74ae3706fbf17fc8ec22706a3ccd81a25d64353eaea1e414f49518",
+          "original": ""
+        }
+      ],
+      "without_video": {
+        "before": "00176a3f4f54b72fbc32cc21e55fa1812ff9d406d6c940639785d0e1ec54d477",
+        "after": "fbe7d8b24a494aa533f35470041794870b09912738c2946fc4c5a229cbeb29cd",
+        "changes": [
+          {
+            "offset": 199836,
+            "length": 50,
+            "sha256": "4b24b1d21c74ae3706fbf17fc8ec22706a3ccd81a25d64353eaea1e414f49518",
+            "original": ""
+          }
+        ]
+      }
+    },
+    "trainers/oge-basics/multiplication-division/multiplication-tricks.html": {
+      "base": "d35868c4504ce6fa0062a15f908cf4f0f589e4e2",
+      "before": "f2af01ed8ad89822de4f7a3715f18d6951dd127ac91b160435dc2b844fc2650e",
+      "after": "190aebb2d39c826da58b8bac95fd5af38f4ca1a2d0852be576b3f087d819b355",
+      "changes": [
+        {
+          "offset": 29805,
+          "length": 781,
+          "sha256": "ace4c6c73065cbe3464a21440602a0ffd96b7d06c713efa423958cb5e8fa6e96",
+          "original": "${n} → ${2*n} → ${4*n}.`;sol=`${n} · 4 = ${2*n} · 2 = <strong>${p}</strong>.`}if(m===5){h1='Умножьте на 10 и возьмите половину.';h2=`${n*10} : 2.`;sol=`${n} · 5 = ${n*10} : 2 = <strong>${p}</strong>.`}if(m===6){h1='Умножьте на 5 и прибавьте ещё одно число.';h2=`${n*5} + ${n}.`;sol=`${n} · 6 = ${n*5} + ${n} = <strong>${p}</strong>.`}if(m===7){h1='Умножьте на 5 и на 2, результаты сложите.';h2=`${n*5} + ${n*2}.`;sol=`${n} · 7 = ${n*5} + ${n*2} = <strong>${p}</strong>.`}if(m===8){h1='Удвойте число три раза.';h2=`${n} → ${2*n} → ${4*n} → ${8*n}"
+        },
+        {
+          "offset": 28725,
+          "length": 329,
+          "sha256": "c2fa410a8883ab5d088510f5f596af1ee20d8920a7c8b87310226e1bbe1771aa",
+          "original": ""
+        },
+        {
+          "offset": 16211,
+          "length": 11,
+          "sha256": "5dd3be3d1f19b6ff322b32cf827b97863769fb3fdcbf71bbd318a66f4c4eda6a",
+          "original": "e-checkpoints-2026111"
+        }
+      ]
+    },
+    "trainers/oge-basics/units-area.html": {
+      "base": "d35868c4504ce6fa0062a15f908cf4f0f589e4e2",
+      "before": "22112d50e72e4c83fffaec1485c9543ba118459941290d763a51054ae3e4ba12",
+      "after": "7b7a8ba69b6d4f9b7bf51d78e42463a46a48bcd5605d2394ae2f4646aee2ae13",
+      "changes": [
+        {
+          "offset": 33649,
+          "length": 131,
+          "sha256": "61e4db4a55ef923174d26f11598f9dea45df8e82a4be9152ef0939d387ffb354",
+          "original": "${bcm} см = ${String(bcm/100).replace('.',',')} м"
+        },
+        {
+          "offset": 32422,
+          "length": 297,
+          "sha256": "43b20136c72b5a2120bb8ad51203f0bb3c0734835b72e2eeef9c5f4770a475cc",
+          "original": "1 м² = 10 000 см².',hint2:'Умножьте на 10 000.'"
+        },
+        {
+          "offset": 31384,
+          "length": 157,
+          "sha256": "ca4f840c8aed0dde31a9798e5391997cdde9a688f6f9ee5a1a2d591ead99c92a",
+          "original": "Из крупных единиц в мелкие — умножаем на 10 000."
+        },
+        {
+          "offset": 16702,
+          "length": 11,
+          "sha256": "5dd3be3d1f19b6ff322b32cf827b97863769fb3fdcbf71bbd318a66f4c4eda6a",
+          "original": "e-checkpoints-2026111"
+        }
+      ]
+    },
+    "trainers/oge-basics/multiplication-division/index.html": {
+      "base": "d35868c4504ce6fa0062a15f908cf4f0f589e4e2",
+      "before": "afc95cb9fdf18400ea790d6b6912ad39aff84d63cc5b1f92eeecbe7aa66f7fef",
+      "after": "219a78b9f9ec31f2f6a73624e7ad897c160efe86c53274e5fa95aacfac07959b",
+      "changes": [
+        {
+          "offset": 5548,
+          "length": 182,
+          "sha256": "8c29669cecef60dd49dc71ee597fb8f05b91317f0c82a629540d4c39b97c5e51",
+          "original": "Восемь ступеней, тренажёр Клода и два способа работать с кратными делителю"
+        }
+      ]
+    },
+    "trainers/oge-basics/percentages/percent-change.html": {
+      "before": "d3ed38126a7a403c165fb8afa0423343d1ae0a114306010bc6aee9695c4c0e6a",
+      "after": "b6c363ddf134f251701cebda51f9acfca02cb13e8210f609e313fa11d8c7c167",
+      "changes": [
+        {
+          "offset": 17932,
+          "length": 50,
+          "sha256": "d34958c9e37f2ac9fd9ea92217c1f5fe2c6b844483c8ad76ed88af1825d58406",
+          "original": "прибавлять"
+        }
+      ]
+    },
+    "trainers/oge-basics/percentages/percent-final-checkpoint.html": {
+      "before": "f2dc96c502b44201e11cf71975436251da4b61970e14a15c5c22bf9f59a6910b",
+      "after": "380dcad68de5824620dc44a48bc6b896ac424a89385e9bff7e8ed59ec3f65731",
+      "changes": [
+        {
+          "offset": 21414,
+          "length": 390,
+          "sha256": "33bd4b3bb3a0bf131fb84cac61d8849946ebc5a885ffee26b07681b92f9eaa3a",
+          "original": "прибавлять как рубли: '+p+'% от '+n+' — это '+fmt(n*p/100)+'.'}],\n  hint1:''+p+'% от '+n+' = '+fmt(n*p/100)+'.',hint2:(up?'Прибавьте':'Вычтите')+' найденное к"
+        }
+      ]
+    },
+    "trainers/oge-task16-circle.html": {
+      "before": "520d630309c31d4469b273256505c0100c730db47c90c5aa2f3348ad62542578",
+      "after": "dce53ac9ea1e555e30f4bebde4565ffa083c81cfa938f3d24c43c73d6be5f281",
+      "changes": [
+        {
+          "offset": 170466,
+          "length": 986,
+          "sha256": "0bf72d976c722a3d2d96509f81ea372bd8ba8854cca0d72b867302f495156058",
+          "original": ""
+        },
+        {
+          "offset": 4233,
+          "length": 297,
+          "sha256": "da9f3265b04e18bb79ae06c28182bdceadb57a3bcec83a6348e27ce6d534a114",
+          "original": ""
+        }
+      ],
+      "without_video": {
+        "before": "0c3064a1524007510f22c3e8f982e3b52a8a9d278930367dd8df48b10bc95d7e",
+        "after": "acced189f71e683e5cb4b72a8e51f826690d7c785611b59cb720ee919d9a2d3a",
+        "changes": [
+          {
+            "offset": 170176,
+            "length": 986,
+            "sha256": "0bf72d976c722a3d2d96509f81ea372bd8ba8854cca0d72b867302f495156058",
+            "original": ""
+          },
+          {
+            "offset": 4233,
+            "length": 297,
+            "sha256": "da9f3265b04e18bb79ae06c28182bdceadb57a3bcec83a6348e27ce6d534a114",
+            "original": ""
+          }
+        ]
+      }
+    }
+  },
+  "assets": {
+    "trainers/oge-basics/learning-bank.js": {
+      "base": "d35868c4504ce6fa0062a15f908cf4f0f589e4e2",
+      "before": "8f259d7385c4a147236e3b591c03146bf1fc114db21fc6d27b08536724559f4d",
+      "after": "17489d801ba57334d79ee9d8b922ece3d94d9ffdd84c61b7f227162095073f20",
+      "changes": [
+        {
+          "offset": 414609,
+          "length": 131,
+          "sha256": "61e4db4a55ef923174d26f11598f9dea45df8e82a4be9152ef0939d387ffb354",
+          "original": "${bcm} см = ${String(bcm/100).replace('.',',')} м"
+        },
+        {
+          "offset": 413382,
+          "length": 297,
+          "sha256": "43b20136c72b5a2120bb8ad51203f0bb3c0734835b72e2eeef9c5f4770a475cc",
+          "original": "1 м² = 10 000 см².',hint2:'Умножьте на 10 000.'"
+        },
+        {
+          "offset": 412344,
+          "length": 157,
+          "sha256": "ca4f840c8aed0dde31a9798e5391997cdde9a688f6f9ee5a1a2d591ead99c92a",
+          "original": "Из крупных единиц в мелкие — умножаем на 10 000."
+        },
+        {
+          "offset": 226692,
+          "length": 781,
+          "sha256": "ace4c6c73065cbe3464a21440602a0ffd96b7d06c713efa423958cb5e8fa6e96",
+          "original": "${n} → ${2*n} → ${4*n}.`;sol=`${n} · 4 = ${2*n} · 2 = <strong>${p}</strong>.`}if(m===5){h1='Умножьте на 10 и возьмите половину.';h2=`${n*10} : 2.`;sol=`${n} · 5 = ${n*10} : 2 = <strong>${p}</strong>.`}if(m===6){h1='Умножьте на 5 и прибавьте ещё одно число.';h2=`${n*5} + ${n}.`;sol=`${n} · 6 = ${n*5} + ${n} = <strong>${p}</strong>.`}if(m===7){h1='Умножьте на 5 и на 2, результаты сложите.';h2=`${n*5} + ${n*2}.`;sol=`${n} · 7 = ${n*5} + ${n*2} = <strong>${p}</strong>.`}if(m===8){h1='Удвойте число три раза.';h2=`${n} → ${2*n} → ${4*n} → ${8*n}"
+        },
+        {
+          "offset": 225612,
+          "length": 329,
+          "sha256": "c2fa410a8883ab5d088510f5f596af1ee20d8920a7c8b87310226e1bbe1771aa",
+          "original": ""
+        }
+      ]
+    },
+    "trainers/oge-basics/learning-contracts.js": {
+      "base": "d35868c4504ce6fa0062a15f908cf4f0f589e4e2",
+      "before": "438252029374436ccbe8eddc87ed275594b6cdab7e2007763e70a63430c9fec5",
+      "after": "e6254afd68c666312f63473154503a4a8ba5630ea81557a6f29de19a94733aea",
+      "changes": [
+        {
+          "offset": 6881,
+          "length": 445,
+          "sha256": "a2977e1dfd7430ea1d307c84d966550cb1a5c755d214a56f379f9c698f5e5ef6",
+          "original": ""
+        }
+      ]
+    }
+  }
+}

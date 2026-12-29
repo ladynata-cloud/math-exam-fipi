@@ -55,6 +55,7 @@ const topicURL=t=>(t.course==='ege-baza'?'/ege-baza/':'/school/'+t.course+'/')+'
   for(const [url,total] of [['/school/peterson6/',58],['/school/makarychev8/',51],['/ege-baza/',113]]){await plain.goto(base+url);assert.equal(await plain.locator('h1').count(),1);assert.equal(await plain.locator('main .ce-catalog .ce-links').last().locator('a').count(),total);assert.equal(await plain.locator('meta[name="robots"]').count(),0);}
   await plain.goto(base+topicURL(data[0]));await plain.locator('[data-ce-explanation]>summary').click();assert.match(await plain.locator('.ce-steps').innerText(),/11/);assert.equal(await plain.locator('.ce-controls').isVisible(),false);
   await require('./course-entrances-grade5.browser.cjs')(browser,base);
+  await require('./course-entrances-grade7.browser.cjs')(browser,base);
   assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);console.log('COURSE_ENTRANCES_BROWSER_OK:',count,'interactive routes, no-JS catalogues, exact rational answers, help retention, GIF controls and 320px layout');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});

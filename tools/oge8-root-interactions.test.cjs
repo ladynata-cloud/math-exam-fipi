@@ -107,7 +107,16 @@ test('power checker retains even/odd behavior and rejects unsupported exponents'
 });
 
 test('acceptance normalization restores the immutable PR485 page byte for byte', () => {
-  const native=restoreTrainerDownload('trainers/oge-task8-powers-roots.html',source);
+  const file='trainers/oge-task8-powers-roots.html';
+  const {restoreLitresEdits}=require('./oge-litres-preservation.cjs');
+  const expected=require('./fixtures/oge-litres-native-edits.json')[file];
+  const previous=restoreLitresEdits(file,source);
+  const digest=text=>crypto.createHash('sha256').update(text).digest('hex');
+  assert.equal(digest(source), expected.afterSha256);
+  assert.equal(digest(previous), expected.beforeSha256);
+  assert.notEqual(source, previous);
+  assert.equal(restoreLitresEdits(file,source+'!'),source+'!');
+  const native=restoreTrainerDownload(file,previous);
   const restored=restoreRootAcceptance(restoreRootAnchorLayout(native));
   assert.equal(crypto.createHash('sha256').update(restored).digest('hex'),'8ace32a9b021ed5c6597b1ae990539936b245d8bea0ff15f7a36255aa48f897b');
   const marker='Любое ненулевое число в нулевой степени — единица!';

@@ -1095,6 +1095,7 @@ function renderCard(t) {
 
 /* ===== handlers ===== */
 function markSolved() {
+  if (state.current?.repeat) return;
   const k = taskKey(state.g, state.t);
   if (!state.solved.has(k)) { state.solved.add(k); }
   state.streak++;

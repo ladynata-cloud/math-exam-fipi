@@ -109,4 +109,9 @@
     if (event.persisted) void refresh();
   });
   void refresh();
+  if (window.self === window.top && /^https?:$/.test(location.protocol) && location.pathname === '/ege-profil/review.html') {
+    const practice = document.createElement('script');
+    practice.src = '/ege-profil/rehearsal/entry.js';
+    document.head.append(practice);
+  }
 })(typeof globalThis === 'object' ? globalThis : this);

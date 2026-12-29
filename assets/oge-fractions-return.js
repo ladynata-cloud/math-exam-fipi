@@ -44,13 +44,57 @@
       if(event.target.closest('#restart,#again,#chips .chip:not(.on)'))clearDrafts();
     },true);
     document.getElementById('shuffle').addEventListener('change',clearDrafts,true);
-    for(const link of document.querySelectorAll('#settings aside[aria-label="Повторить дроби"] a')){
+    const practice=!window.MathExamLearning?.managed&&
+      !params.getAll('mode').some(mode=>['exam','teacher'].includes(mode))&&
+      !['board','teacher','learning','groupLesson','g7-board','room','exam','embed','embedded','offline','preview','print']
+        .some(key=>params.has(key));
+    if(practice){
+      // A changed draft is ungraded. Clear both the live message and the
+      // copy used when returning from a prerequisite, not the accepted steps.
+      function clearError(field,feedback){
+        if(!feedback.classList.contains('bad'))return;
+        field.removeAttribute('aria-invalid');
+        feedback.classList.remove('bad');
+        feedback.replaceChildren();
+      }
+      function clearStepError(){
+        const session=hintSessions[order[pos]];
+        const step=session?.steps[session.index];
+        if(!step||step.valid!==false)return;
+        step.feedback='';
+        step.valid=null;
+        clearError(document.getElementById('stepAnswer'),document.getElementById('stepFeedback'));
+      }
+      document.addEventListener('input',event=>{
+        if(event.target.id==='stepAnswer')clearStepError();
+        if(event.target.id==='ans')clearError(event.target,document.getElementById('mark'));
+      });
+      // Both submission paths run the native checker on the target first.
+      document.addEventListener('click',event=>{
+        if(answeredCur&&(event.target.id==='check'||event.target.id==='reveal'))clearStepError();
+      });
+      document.addEventListener('keydown',event=>{
+        if(answeredCur&&event.key==='Enter'&&event.target.id==='ans')clearStepError();
+      });
+    }
+    for(const link of document.querySelectorAll('#settings aside[aria-label="Повторить дроби"] a'))bindPracticeLink(link);
+    // The deferred navigator creates its links after this script runs.
+    if(online&&practice)document.addEventListener('DOMContentLoaded',()=>{
+      const link=document.querySelector('[data-trainer-entry-links] a[href="/trainers/oge-basics/fraction-common-denominator.html"]');
+      if(!link)return;
+      link.removeAttribute('aria-label'); // The normal action now stays in this tab.
+      bindPracticeLink(link);
+    },{once:true});
+    function bindPracticeLink(link){
       const route=new URL(link.getAttribute('href'),online?location.href:'https://mathexam.space/trainers/');
       link.href=route.href;
       link.target='_blank';
       link.rel='noopener';
-      if(!online)continue;
       link.addEventListener('click',event=>{
+        // An intentional detour from this exercise counts as help, even when
+        // the pupil did not expand its step-by-step panel.
+        if(typeof rememberGuidance==='function')rememberGuidance();
+        if(!online)return;
         if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey){
           link.href=route.href;
           link.target='_blank';
@@ -58,7 +102,8 @@
         }
         const task=order[pos];
         const target=new URL(route);
-        const resumable=Number.isInteger(task)&&writeTab(returnKey,{cat,order,pos,shuffle,records,streak,hint:captureHint(task)});
+        const guided=typeof guidedTasks==='undefined'?[]:[...guidedTasks];
+        const resumable=Number.isInteger(task)&&writeTab(returnKey,{cat,order,pos,shuffle,records,streak,guided,hint:captureHint(task)});
         if(resumable){
           target.searchParams.set('oge6Task',String(task));
           history.replaceState({...history.state,oge6SupportTask:String(task)},'');
@@ -113,6 +158,10 @@
     }
     // Keep any results recorded while this tab was in the support trainer.
     records=cat===saved.cat?{...kept,...records}:kept;
+    if(typeof restoreGuidance==='function'){
+      if(cat!==saved.cat)guidedTasks.clear();
+      restoreGuidance(saved.guided,expected);
+    }
     if(cat!==saved.cat)streak=Number.isSafeInteger(saved.streak)&&saved.streak>=0?saved.streak:0;
     cat=saved.cat;order=saved.order;pos=saved.pos;shuffle=saved.shuffle===true;
     document.getElementById('shuffle').checked=shuffle;
@@ -137,6 +186,8 @@
     if(saved.index>session.plan.steps.length||(session.plan.steps[saved.index]?.prompt??null)!==saved.prompt)return;
     session.index=saved.index;
     session.open=saved.open===true;
+    // A previous page version may have captured the steps but no guidance list.
+    if(typeof restoreGuidance==='function'&&(session.open||session.index>0))restoreGuidance([order[pos]],order);
     const oldStep=saved.step;
     if(!oldStep)return;
     const step=hintStepState();

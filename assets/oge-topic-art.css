@@ -1,0 +1,60 @@
+/* Each 64 × 64 cell is decorative. Names and numbers remain in the links. */
+.oge-all-topics-grid [data-oge-topic] {
+  position: relative;
+  padding-block: 17px 7px;
+}
+
+.oge-all-topics-grid [data-oge-topic]::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  background: url("oge-topic-art.svg") var(--topic-art) / 500% 500% no-repeat;
+  pointer-events: none;
+}
+
+[data-oge-topic="1"]  { --topic-art: 0% 0%; }
+[data-oge-topic="2"]  { --topic-art: 25% 0%; }
+[data-oge-topic="3"]  { --topic-art: 50% 0%; }
+[data-oge-topic="4"]  { --topic-art: 75% 0%; }
+[data-oge-topic="5"]  { --topic-art: 100% 0%; }
+[data-oge-topic="6"]  { --topic-art: 0% 25%; }
+[data-oge-topic="7"]  { --topic-art: 25% 25%; }
+[data-oge-topic="8"]  { --topic-art: 50% 25%; }
+[data-oge-topic="9"]  { --topic-art: 75% 25%; }
+[data-oge-topic="10"] { --topic-art: 100% 25%; }
+[data-oge-topic="11"] { --topic-art: 0% 50%; }
+[data-oge-topic="12"] { --topic-art: 25% 50%; }
+[data-oge-topic="13"] { --topic-art: 50% 50%; }
+[data-oge-topic="14"] { --topic-art: 75% 50%; }
+[data-oge-topic="15"] { --topic-art: 100% 50%; }
+[data-oge-topic="16"] { --topic-art: 0% 75%; }
+[data-oge-topic="17"] { --topic-art: 25% 75%; }
+[data-oge-topic="18"] { --topic-art: 50% 75%; }
+[data-oge-topic="19"] { --topic-art: 75% 75%; }
+[data-oge-topic="20"] { --topic-art: 100% 75%; }
+[data-oge-topic="21"] { --topic-art: 0% 100%; }
+[data-oge-topic="22"] { --topic-art: 25% 100%; }
+[data-oge-topic="23"] { --topic-art: 50% 100%; }
+[data-oge-topic="24"] { --topic-art: 75% 100%; }
+[data-oge-topic="25"] { --topic-art: 100% 100%; }
+
+@media (min-width: 621px) and (max-width: 660px) {
+  .oge-all-topics-grid [data-oge-topic] { padding-inline: 8px; }
+}
+
+@media (max-width: 480px) {
+  .oge-all-topics-grid [data-oge-topic] { padding: 8px 10px; gap: 8px; }
+  .oge-all-topics-grid [data-oge-topic]::after {
+    position: static;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .oge-all-topics-grid [data-oge-topic]::after { transition: transform 180ms ease-out; }
+  .oge-all-topics-grid [data-oge-topic]:is(:hover, :focus-visible)::after { transform: translateX(-3px) scale(1.05); }
+}

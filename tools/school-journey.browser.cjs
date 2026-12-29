@@ -17,7 +17,7 @@ const root=path.resolve(__dirname,'..');
     for(const width of [320,390,1280]){
       const context=await browser.newContext({viewport:{width,height:900}});
       await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
-      const page=await context.newPage();await page.goto(origin+'/');await page.locator('#sj-details').waitFor({state:'visible'});
+      const page=await context.newPage();await page.goto(origin+'/');await page.locator('#vybor a[href="#learning-journey"]').click();await page.locator('#sj-details').waitFor({state:'visible'});
       // Protect the legacy showcase contract as well as progressive enhancement.
       const direct=['/foundations/','/equations/linear-pilot/','/geometry-course/','/courses/','/oge/','/ege-baza/','/ege-profil/'];
       assert(await page.locator('#sj-fallback').isVisible(),'static course links remain visible after enhancement');
@@ -45,6 +45,8 @@ const root=path.resolve(__dirname,'..');
       await page.locator('#geometriya .picker-back').click();
       await page.locator('#home-title').waitFor({state:'visible'});
       for(const href of direct)assert(await page.locator('#sj-fallback a[href="'+href+'"]').isVisible(),'quick links after recall '+href);
+      await page.locator('#vybor a[href="#learning-journey"]').click();
+      await page.locator('#sj-details').waitFor({state:'visible'});
       await page.evaluate(()=>localStorage.setItem('unrelated-existing-trainer','keep'));
       await page.locator('#sj-goal').selectOption('algebra');
       assert.equal(await page.locator('#sj-topic').inputValue(),'linear');
@@ -108,6 +110,42 @@ const root=path.resolve(__dirname,'..');
       assert.equal(await page.locator('#sj-result li').filter({hasText:'Ответ не дан.'}).count(),1);
       const overflow=await page.locator('#learning-journey').evaluate(e=>e.scrollWidth>e.clientWidth+2);
       assert(!overflow,'route overflow at '+width);
+      for(const [goal,href,content] of [
+        ['school','/geometry-course/textbook/#atanasyan-7-9-main-1-part-1',page.locator('h1').filter({hasText:/К задаче №1/})],
+        ['base','/geometry-course/atlas/area-basics.html',page.locator('h1').filter({hasText:'Площадь: единичный квадрат и разрезание'})],
+        ['profile','/ege-profil/trainers/planimetry-yashchenko-t1.html?skills=1',page.locator('dialog[data-profile-skill-dialog][open]').getByText('Раздели сторону в заданном отношении',{exact:true})]
+      ]){
+        await page.locator('#sj-goal').selectOption(goal);
+        await page.locator('#sj-topic').selectOption('geometry');
+        const recommendation=page.locator('#sj-resources > li > a');
+        assert.equal(await recommendation.count(),1);
+        assert.equal(await recommendation.getAttribute('href'),href);
+        await recommendation.click();
+        await page.waitForURL(origin+href);
+        await content.waitFor({state:'visible'});
+        const returnToPlan=page.locator('#mx-school-return').getByRole('link',{name:/К плану занятий/});
+        await returnToPlan.click();
+        await page.waitForURL(origin+'/#learning-journey');
+        await page.locator('#sj-details').waitFor({state:'visible'});
+        assert.equal(await page.locator('#sj-goal').inputValue(),goal);
+        assert.equal(await page.locator('#sj-topic').inputValue(),'geometry');
+        const atlas=origin+'/school-discovery/atlas/#area/'+goal+'/skill/geometry';
+        await page.goto(atlas);
+        const launch=page.locator('.launch');
+        assert.equal(await launch.getAttribute('href'),href);
+        await launch.click();
+        await page.waitForURL(origin+href);
+        await content.waitFor({state:'visible'});
+        await page.goBack();
+        await page.waitForURL(atlas);
+        await launch.waitFor({state:'visible'});
+        await page.goto(origin+'/#learning-journey');
+      }
+      const directProfile=await context.newPage();
+      await directProfile.goto(origin+'/ege-profil/trainers/planimetry-yashchenko-t1.html?skills=1');
+      await directProfile.locator('dialog[data-profile-skill-dialog][open]').waitFor({state:'visible'});
+      assert.equal(await directProfile.locator('#mx-school-return').count(),0);
+      await directProfile.close();
       await context.close();
     }
     const staticContext=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:900}});
@@ -120,7 +158,7 @@ const root=path.resolve(__dirname,'..');
     await staticContext.close();
     const context=await browser.newContext();
     await context.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('blocked')}}));
-    const page=await context.newPage();await page.goto(origin+'/');await page.locator('#sj-details').waitFor({state:'visible'});
+    const page=await context.newPage();await page.goto(origin+'/');await page.locator('#vybor a[href="#learning-journey"]').click();await page.locator('#sj-details').waitFor({state:'visible'});
     assert.match(await page.locator('#sj-storage').innerText(),/не разрешил/);
     await page.locator('#sj-topic').selectOption('linear');assert(await page.locator('#sj-probe').isVisible());
     await context.close();
@@ -130,7 +168,7 @@ const root=path.resolve(__dirname,'..');
       await pair.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
       const key='mathExam.schoolJourney.selection.v1';
       const first=await pair.newPage();
-      await first.goto(origin+'/');await first.locator('#sj-details').waitFor({state:'visible'});
+      await first.goto(origin+'/#learning-journey');await first.locator('#sj-details').waitFor({state:'visible'});
       const seed=JSON.stringify({goal:'algebra',node:'linear'});
       await first.evaluate(({key,seed})=>{localStorage.setItem(key,seed);localStorage.setItem('sj-synthetic-legacy','keep');},{key,seed});
       const second=await pair.newPage();
@@ -140,7 +178,7 @@ const root=path.resolve(__dirname,'..');
         Storage.prototype.getItem=function(k){if(this===window.localStorage&&k===key&&probe.readDenied)throw new DOMException('test read denied','SecurityError');return get.call(this,k);};
         Storage.prototype.setItem=function(k,v){if(this===window.localStorage&&k===key){probe.writes++;if(probe.writeDenied)throw new DOMException('test quota','QuotaExceededError');}return set.call(this,k,v);};
       },key);
-      await second.goto(origin+'/');await second.locator('#sj-details').waitFor({state:'visible'});
+      await second.goto(origin+'/#learning-journey');await second.locator('#sj-details').waitFor({state:'visible'});
       assert.equal(await second.evaluate(()=>window.__sjStorageProbe.writes),0,'opening must never overwrite an unread choice');
       assert.equal(await first.evaluate(key=>localStorage.getItem(key),key),seed);
       assert.match(await second.locator('#sj-storage').innerText(),/не разрешил прочитать/);

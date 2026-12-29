@@ -422,6 +422,9 @@ window.MathJax = {
   @media (max-width:640px){
     .ll-rules-grid{grid-template-columns:minmax(0,1fr);}
     .circ-holder{grid-template-columns:minmax(0,1fr) !important;}
+    .trainer-head{flex-wrap:wrap; padding:14px;}
+    .trainer-head > div{flex:1 1 155px; min-width:0; overflow-wrap:anywhere;}
+    .trainer-head > span:last-child{max-width:100%;}
     .lm-row{flex-direction:column; gap:4px !important;}
     .lm-row > div{align-self:stretch;}
   }
@@ -457,7 +460,7 @@ window.MathJax = {
 
     <div class="nav-progress">
       <div class="nav-progress-bar"><div class="nav-progress-fill" id="progFill"></div></div>
-      <div class="nav-progress-text" id="progText">Пройдено 0 из 9</div>
+      <div class="nav-progress-text" id="progText">Пройдено 0 из 10</div>
     </div>
   </aside>
 
@@ -492,7 +495,7 @@ window.MathJax = {
   </div>
 </details>
 
-        <p class="hero-lead">Полный интерактивный курс по всем типам неравенств ЕГЭ — от метода интервалов до логарифмов. Каждая тема построена на методике учебника С.&nbsp;А.&nbsp;Шестакова и снабжена тренажёрами и живыми графиками, на которых решение видно глазами.</p>
+        <p class="hero-lead">Здесь можно повторить метод интервалов, разобраться с ограничениями и потренировать отдельные приёмы по материалам пособия С.&nbsp;А.&nbsp;Шестакова. Если вы впервые решаете № 15, начните с <a href="/ege-profil/school-15/">пошагового маршрута</a>.</p>
 
         <div class="figure hero-fig" id="hero-line"></div>
 
@@ -504,7 +507,7 @@ window.MathJax = {
         </div>
 
         <div class="stat-row">
-          <div class="stat"><b>8</b><span>типов неравенств</span></div>
+          <div class="stat"><b>10</b><span>учебных модулей</span></div>
           <div class="stat"><b>15+</b><span>интерактивных тренажёров</span></div>
           <div class="stat"><b>35+</b><span>графиков и схем</span></div>
         </div>
@@ -512,7 +515,7 @@ window.MathJax = {
 
       <div class="view" style="display:block; padding:14px 40px 0; max-width:980px; animation:none;">
         <h2 style="font-size:1.5rem; margin:36px 0 6px;">Программа курса</h2>
-        <p class="lead" style="margin-bottom:8px;">Один фундамент и восемь самостоятельных тем. Сначала пройдите <strong>«Общие методы»</strong> — а дальше открывайте любой раздел в любом порядке: темы независимы.</p>
+        <p class="lead" style="margin-bottom:8px;">Сначала разберитесь со знаками и границами ответа в «Общих методах». Затем выберите нужную тему. В последних двух модулях вы научитесь применять рационализацию и сочетать несколько приёмов.</p>
         <div class="home-grid" id="homeGrid"></div>
 
         <div class="card">
@@ -520,7 +523,7 @@ window.MathJax = {
             <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M5 8l7-5 7 5M5 8v8l7 5 7-5V8"/></svg></span>
             <h3>Как заниматься</h3>
           </div>
-          <p>Начните с модуля <strong>«Общие методы»</strong> — это фундамент, его приёмы работают во всех темах. После него разделы независимы: можно идти по порядку, а можно сразу к нужному (например, к логарифмам) — в конце «Общих методов» есть выбор раздела, и любой пункт доступен на панели слева.</p>
+          <p>Проверяйте себя по ходу решения. До раскрытия следующего шага объясните, какие значения допустимы, что можно преобразовать и сохранится ли при этом знак. В конце подставьте спорные граничные точки в исходное неравенство.</p>
           <p><strong>🎓 Режим занятия</strong> (кнопка вверху справа) перестраивает курс под живой урок: панель убирается, тренажёр занимает весь экран — удобно показать слева, а свою доску открыть справа. Под каждым модулем появляется блок «для занятия»: вопросы ученику, что построить на доске и домашка с ответами. А когда видите ошибку в тренажёре — это лучший момент: жмите «Разобрать до атомов» и доводите тему до конца.</p>
           <p style="margin-bottom:0;">Отмечайте пройденные модули кнопкой внизу страницы — прогресс виден на панели слева.</p>
         </div>
@@ -542,7 +545,7 @@ window.MathJax = {
           <h3>Основные понятия</h3>
         </div>
         <p>Решить неравенство — значит найти <strong>все</strong> значения переменной, при которых оно верно. Почти любое неравенство равносильными преобразованиями приводят к <strong>стандартному виду</strong> \(f(x)\vee 0\), где \(\vee\) — один из знаков \(>,\ <,\ \geq,\ \leq\).</p>
-        <p>Ключевое требование — <strong>равносильность</strong>: преобразование не должно ни терять решения, ни добавлять лишние. Главный источник ошибок — изменение области допустимых значений (ОДЗ): её сужают неаккуратные действия с корнями и логарифмами, а расширяет «освобождение» от знаменателя.</p>
+        <p>При равносильном переходе множество решений сохраняется. Не забывайте об области допустимых значений (ОДЗ). Например, после сокращения дроби сохраняйте запрет на нули исходного знаменателя. Объединяя логарифмы в один, оставляйте условия положительности каждого исходного аргумента.</p>
         <div class="warn">Нельзя умножать неравенство на выражение неизвестного знака. Например, переход \(\dfrac{a(x)}{b(x)}>0 \Rightarrow a(x)>0\) — грубая ошибка: знак дроби зависит и от знака знаменателя. Всё переносят в одну часть и приводят к общему знаменателю.</div>
       </div>
 
@@ -637,12 +640,12 @@ window.MathJax = {
           <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 21l-4.9 2.6.9-5.5-4-3.9L9.5 8z" transform="scale(.85) translate(2 1)"/></svg></span>
           <h3>Метод знакотождественных множителей</h3>
         </div>
-        <p>Два выражения называют <strong>знакотождественными</strong> на множестве, если в каждой его точке они имеют одинаковый знак (и одновременно обращаются в нуль). В произведении или дроби любой множитель можно заменить на знакотождественный — это резко упрощает иррациональные и логарифмические неравенства.</p>
+        <p>Два выражения называют <strong>знакотождественными</strong> на множестве, если в каждой его точке они имеют одинаковый знак (и одновременно обращаются в нуль). Сравнивая произведение или дробь с нулём, можно заменить множитель на знакотождественный. Сохраните все ограничения исходной задачи.</p>
         <table class="tbl">
           <tr><th>Выражение</th><th>Знакотождественно</th><th>Условие</th></tr>
           <tr><td>\(a^{f}-a^{g}\)</td><td>\((a-1)(f-g)\)</td><td>\(a>0\)</td></tr>
           <tr><td>\(\log_c u-\log_c v\)</td><td>\(u-v\)</td><td>\(c>1,\ u,v>0\)</td></tr>
-          <tr><td>\(\log_{c(x)} u\)</td><td>\(\dfrac{u-1}{c-1}\)</td><td>\(u>0,\ c>0\)</td></tr>
+          <tr><td>\(\log_{c(x)} u\)</td><td>\(\dfrac{u-1}{c-1}\)</td><td>\(u>0,\ c>0,\ c\ne1\)</td></tr>
           <tr><td>\(\sqrt[2k+1]{f}-\sqrt[2k+1]{g}\)</td><td>\(f-g\)</td><td>всегда</td></tr>
           <tr><td>\(\sqrt{f}-\sqrt{g}\)</td><td>\(f-g\)</td><td>\(f,g\geq 0\)</td></tr>
           <tr><td>\(\,|f|-\sqrt{g}\,\)</td><td>\(f^2-g\)</td><td>\(g\geq 0\)</td></tr>
@@ -950,7 +953,7 @@ window.MathJax = {
     <section class="view" data-view="m4" id="view-m4">
       <span class="eyebrow">Модуль 5 · иррациональные</span>
       <h2>Иррациональные неравенства</h2>
-      <p class="lead">Корень чётной степени неотрицателен и требует неотрицательного подкоренного выражения. Возводить в квадрат можно, только когда обе части одного знака. Отсюда — несколько «базовых схем», в которых уже учтены все случаи. Запоминать наизусть не обязательно: достаточно держать в голове логику со знаком правой части.</p>
+      <p class="lead">Квадратный корень неотрицателен. Сначала потребуйте, чтобы подкоренное выражение было неотрицательным. Затем проверьте знак правой части. Если обе части неотрицательны, сравнение их квадратов сохранит направление неравенства.</p>
 
       <div class="card">
         <div class="card-head">
@@ -969,7 +972,7 @@ window.MathJax = {
           <div class="rules-title">Корень против корня</div>
           <div class="rule">\(\sqrt{f}<\sqrt{g}\ \Leftrightarrow\ \begin{cases}f\geq0\\ f< g\end{cases}\) &nbsp;(условие \(g>0\) — следствие)</div>
         </div>
-        <div class="note">Логика проста: если правая часть отрицательна, неотрицательный корень либо заведомо больше её (тогда нужна только ОДЗ), либо заведомо не меньше — решений нет. Если правая часть неотрицательна, обе части одного знака и можно возводить в квадрат.</div>
+        <div class="note">При \(g<0\) на всей ОДЗ выполняется \(\sqrt f>g\), а неравенство \(\sqrt f< g\) решений не имеет. При \(g\geq0\) обе части неотрицательны, и их можно возвести в квадрат.</div>
       </div>
 
       <div class="card">
@@ -1143,7 +1146,7 @@ window.MathJax = {
           <div class="rule">Если \(a>1\): &nbsp;\(a^{f}\vee a^{g}\ \Leftrightarrow\ f\vee g\) &nbsp;— знак <strong>сохраняется</strong>.</div>
           <div class="rule">Если \(0< a<1\): &nbsp;\(a^{f}\vee a^{g}\ \Leftrightarrow\ f\,\overline{\vee}\,g\) &nbsp;— знак <strong>меняется</strong> на противоположный.</div>
         </div>
-        <p>Алгоритм: привести обе части к одному основанию, затем «снять» основание, не забыв про правило знака. ОДЗ у показательной функции нет — она определена при всех \(x\).</p>
+        <p>Приведите обе части к одному основанию и сравните показатели. При постоянном \(a>0\) степень \(a^t\) определена для любого действительного \(t\). Если в показателе стоит дробь или корень, учтите собственные ограничения этого выражения.</p>
         <div class="tip">Быстрый пример: \(2^{x^2+2x}\leq 2^{-1}\). Основание \(2>1\), знак сохраняем: \(x^2+2x\leq-1\Rightarrow(x+1)^2\leq0\Rightarrow x=-1\).</div>
       </div>
 
@@ -1215,7 +1218,7 @@ window.MathJax = {
     <section class="view" data-view="m7" id="view-m7">
       <span class="eyebrow">Модуль 8 · логарифмические</span>
       <h2>Логарифмические неравенства</h2>
-      <p class="lead">Логарифм — функция, обратная показательной: те же правила знака, но добавляется <strong>ОДЗ</strong> (под логарифмом — строго положительное выражение). «Снятие» логарифма называют потенцированием.</p>
+      <p class="lead">Сначала проверьте, определён ли \(\log_a f\). Нужно \(a>0,\ a\ne1,\ f>0\). Теперь сравните основание с единицей, чтобы понять, как изменится знак при переходе к аргументам. <a href="/ege-profil/school-15/">К маршруту № 15</a></p>
 
       <div class="card">
         <div class="card-head">
@@ -1273,7 +1276,7 @@ window.MathJax = {
             </div>
           </details>
         </div>
-        <div class="tip">Если основание <strong>переменное</strong> (например, \(\log_{6-x}\dots\)), рассматривают два случая — \(a>1\) и \(0< a<1\) — либо применяют метод знакотождественных множителей: \(\log_{c}u-\log_c v\sim u-v\) при \(c>1\) и \(\log_{c}u\sim\dfrac{u-1}{c-1}\).</div>
+        <div class="tip">При переменном основании сначала запишите ОДЗ. Для \(\log_{6-x}u\) это \(x<6,\ x\ne5,\ u>0\). Теперь можно разобрать два случая отдельно или использовать, что на этой ОДЗ у логарифма и дроби \(\dfrac{u-1}{5-x}\) одинаковые знаки и нули.</div>
       </div>
 
       <div class="quiz" id="quiz-m7"></div>
@@ -1303,9 +1306,9 @@ window.MathJax = {
       </div>
 
       <div class="card" style="background:linear-gradient(135deg,var(--brand),#7B6BF0); border:none; color:#fff; margin-top:40px;">
-        <h3 style="color:#fff; margin-top:0;">Восемь типов пройдено 💪</h3>
-        <p style="color:rgba(255,255,255,.92);">Вы освоили все восемь типов неравенств — от метода интервалов до логарифмов. Любая стандартная «Задача 15» теперь сводится к знакомой схеме: привести к виду \(f(x)\vee 0\), учесть ОДЗ и знак, выйти на метод интервалов.</p>
-        <p style="color:rgba(255,255,255,.92); margin-bottom:18px;">Остался один по-настоящему сильный приём, который ускоряет самые трудные задачи с переменным основанием, — <strong>метод рационализации</strong>.</p>
+        <h3 style="color:#fff; margin-top:0;">Как проверить себя</h3>
+        <p style="color:rgba(255,255,255,.92);">Перед переходом к следующему модулю решите пример с переменным основанием двумя способами. Сначала разделите допустимые значения на два случая по основанию.</p>
+        <p style="color:rgba(255,255,255,.92); margin-bottom:18px;">Затем примените рационализацию. Совпадают ли полученные множества, в том числе в граничных точках?</p>
         <button class="btn" style="background:#fff; color:var(--brand-d); border:none;" data-target="m8">К методу рационализации →</button>
       </div>
 
@@ -1348,7 +1351,7 @@ window.MathJax = {
           <div class="rule"><strong>3. Степени.</strong> Разность показательных с основанием \(>1\) \(\sim\) разность показателей: \(\;a^{u}-a^{v}\ \sim\ u-v\) при \(a>1\).</div>
           <div class="rule"><strong>4. Логарифмы.</strong> Разность логарифмов с основанием \(>1\) \(\sim\) разность аргументов: \(\;\log_a u-\log_a v\ \sim\ u-v\) при \(a>1,\ u,v>0\); и \(\log_a u\sim u-1\).</div>
         </div>
-        <div class="tip">Если основание <strong>меньше 1</strong>, перейдите к основанию, большему 1 (тогда знак неравенства развернётся), либо запомните перевёрнутый вариант: \(b(x)=v-u\) вместо \(u-v\).</div>
+        <div class="tip">При \(0< a<1\) функции \(a^t\) и \(\log_a t\) убывают. Для разности значений с аргументами \(u,v\) берите \(v-u\). Такая замена уже учитывает убывание, второй раз менять знак неравенства не нужно.</div>
       </div>
 
       <div class="card">
@@ -1375,11 +1378,11 @@ window.MathJax = {
             <tr><td style="padding:8px 12px;border-bottom:1px solid var(--line-2);">\(\log_a u-\log_a v\), \(0< a<1\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line-2);">\(v-u\) <span style="color:var(--ink-3);font-size:.85em;">(\(u,v>0\))</span></td></tr>
             <tr><td style="padding:8px 12px;border-bottom:1px solid var(--line-2);background:var(--surface-2);">\(\log_a u\), \(a>1\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line-2);background:var(--surface-2);">\(u-1\) <span style="color:var(--ink-3);font-size:.85em;">(\(u>0\))</span></td></tr>
             <tr><td style="padding:8px 12px;border-bottom:1px solid var(--line-2);">\(\log_a u\), \(0< a<1\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line-2);">\(1-u\) <span style="color:var(--ink-3);font-size:.85em;">(\(u>0\))</span></td></tr>
-            <tr><td style="padding:8px 12px;background:var(--surface-2);">\(\log_{c(x)} u\) (перем. основание)</td><td style="padding:8px 12px;background:var(--surface-2);">\(\dfrac{u-1}{c-1}\) <span style="color:var(--ink-3);font-size:.85em;">(\(u>0,\ c>0\))</span></td></tr>
+            <tr><td style="padding:8px 12px;background:var(--surface-2);">\(\log_{c(x)} u\) (перем. основание)</td><td style="padding:8px 12px;background:var(--surface-2);">\(\dfrac{u-1}{c-1}\) <span style="color:var(--ink-3);font-size:.85em;">(\(u>0,\ c>0,\ c\ne1\))</span></td></tr>
           </tbody>
         </table>
         </div>
-        <div class="note">Множитель \(\dfrac{u-1}{c-1}\) автоматически «выкалывает» точку \(c=1\): там основание недопустимо. Это удобнее классического разбора двух случаев — и спасает от потери решений.</div>
+        <div class="note">На ОДЗ логарифма подходят и \(\dfrac{u-1}{c-1}\), и \((u-1)(c-1)\). Чтобы из дроби получить произведение, умножьте её на положительное число \((c-1)^2\). При записи произведения сохраняйте запрет \(c\ne1\).</div>
       </div>
 
       <div class="card">
@@ -1416,7 +1419,7 @@ window.MathJax = {
           <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M4 12h7M4 18h12M16 8l3 3-3 3"/></svg></span>
           <h3>Синтез: главный навык — узнать метод</h3>
         </div>
-        <p>На экзамене половина успеха — за пару секунд понять, <strong>к какому типу</strong> относится неравенство и какой приём базовый. Этот тренажёр перемешивает все типы из курса.</p>
+        <p>Найдите признак, по которому можно выбрать первый приём. В логарифмических неравенствах обратите внимание, зависит ли основание от переменной.</p>
       </div>
 
       <div class="trainer" id="trainer-method"></div>
@@ -1430,24 +1433,24 @@ window.MathJax = {
           <div class="rules-title">Шпаргалка по всем типам</div>
           <div class="rule"><strong>Дробь.</strong> \(\dfrac{P}{Q}\vee 0\) — метод интервалов; нули \(Q\) всегда выколоты.</div>
           <div class="rule"><strong>Модуль.</strong> \(|f|< b\Leftrightarrow -b< f< b\); \(\ |f|>b\Leftrightarrow f<-b\) или \(f>b\).</div>
-          <div class="rule"><strong>Корень (чётный).</strong> \(\sqrt{f}< g\Leftrightarrow\{f\geq 0,\ g>0,\ f< g^2\}\); \(\ \sqrt{f}>g\Leftrightarrow\{g<0,\ f\geq 0\}\) или \(\{g\geq 0,\ f>g^2\}\). Нечётный корень — возводим в куб без ОДЗ.</div>
+          <div class="rule"><strong>Корень (чётный).</strong> \(\sqrt{f}< g\Leftrightarrow\{f\geq 0,\ g>0,\ f< g^2\}\); \(\ \sqrt{f}>g\Leftrightarrow\{g<0,\ f\geq 0\}\) или \(\{g\geq 0,\ f>g^2\}\). Для корня нечётной степени возведите обе части в ту же степень. Сохраните ограничения других выражений.</div>
           <div class="rule"><strong>Показательное.</strong> При \(a>1\) знак сохраняется, при \(0< a<1\) меняется; типичная замена \(t=a^{f}>0\).</div>
-          <div class="rule"><strong>Логарифмическое.</strong> ОДЗ \(f>0\); при \(a>1\) знак сохраняется, при \(0< a<1\) меняется; «\(\log_a f\leq b\)» добавляет \(f>0\).</div>
-          <div class="rule"><strong>Тригонометрическое.</strong> Единичная окружность + период; например \(\sin x\geq a\Rightarrow[\arcsin a+2\pi n;\ \pi-\arcsin a+2\pi n]\).</div>
+          <div class="rule"><strong>Логарифм.</strong> Для \(\log_a f\) нужны \(f>0,\ a>0,\ a\ne1\). При сравнении логарифмов с одинаковым основанием знак сохраняется при \(a>1\) и меняется при \(0< a<1\).</div>
+          <div class="rule"><strong>Тригонометрия.</strong> При \(-1\leq a\leq1\) решения \(\sin x\geq a\) задают дуги \(x\in[\arcsin a+2\pi n;\ \pi-\arcsin a+2\pi n]\) для \(n\in\mathbb Z\).</div>
           <div class="rule"><strong>Рационализация.</strong> Только при сравнении с нулём; меняем сложный множитель на знакотождественный из таблицы выше.</div>
         </div>
       </div>
 
       <div class="card" style="background:linear-gradient(135deg,var(--brand),#7B6BF0); border:none; color:#fff; margin-top:40px;">
-        <h3 style="color:#fff; margin-top:0;">Курс пройден 🎉</h3>
-        <p style="color:rgba(255,255,255,.92);">Теперь у вас есть полный набор: общие методы, восемь типов неравенств и метод рационализации для самых трудных задач. Любая «Задача 15» сводится к схеме <strong>«привести к \(f(x)\vee 0\) → учесть ОДЗ → метод интервалов»</strong>.</p>
-        <p style="color:rgba(255,255,255,.92); margin-bottom:18px;">Лучший способ закрепить — возвращаться к тренажёрам и прорешивать новые варианты, пока выбор метода не станет мгновенным.</p>
-        <button class="btn" style="background:#fff; color:var(--brand-d); border:none;" data-target="home">На главную</button>
+        <h3 style="color:#fff; margin-top:0;">Попробуйте выбрать приём самостоятельно</h3>
+        <p style="color:rgba(255,255,255,.92);">В следующем модуле есть задачи, где одного преобразования мало. До открытия шагов определите ОДЗ и выберите, с чего начать.</p>
+        <p style="color:rgba(255,255,255,.92); margin-bottom:18px;">После решения объясните, почему каждый переход сохраняет все допустимые решения.</p>
+        <a class="btn" style="background:#fff; color:var(--brand-d); border:none;" href="/ege-profil/school-15/">К маршруту № 15</a>
       </div>
 
       <div class="lesson-nav">
         <button class="btn" data-target="m7"><small>Назад</small><span>← Логарифмические</span></button>
-        <span></span>
+        <button class="btn next" data-target="m9"><small>Далее</small><span>Сложные задачи →</span></button>
       </div>
       <button class="btn ghost done-btn" data-done="m8">✓ Отметить модуль пройденным</button>
     </section>
@@ -1470,7 +1473,7 @@ window.MathJax = {
 
       <div class="lesson-nav">
         <button class="btn" data-target="m8"><small>Назад</small><span>← Метод рационализации</span></button>
-        <button class="btn" data-target="home"><small>В начало</small><span>На главную</span></button>
+        <a class="btn next" href="/ege-profil/school-15/"><small>Следующий шаг</small><span>К маршруту № 15 →</span></a>
       </div>
       <button class="btn ghost done-btn" data-done="m9">✓ Отметить модуль пройденным</button>
     </section>
@@ -2222,19 +2225,19 @@ function absTex(p){ return p===0?'|x|':(p>0?`|x-${p}|`:`|x+${-p}|`); }
 function denTex(r){ return r===0?'x':(r>0?`x-${r}`:`x+${-r}`); }
 
 /* небольшой каркас «карточки тренажёра» (head + body), возвращает части */
-function trainerShell(box, icoPath, title, sub, scoreId){
+function trainerShell(box, icoPath, title, sub, scoreId,scoreLabel='Решено'){
   box.innerHTML='';
   const head=document.createElement('div');head.className='trainer-head';
   head.innerHTML=`<span class="t-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icoPath}</svg></span>
     <div><h4>${title}</h4><p>${sub}</p></div>
     <span style="margin-left:auto;display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
-      <span class="score-chip" style="margin:0;">Решено: <b id="${scoreId}">0</b></span>
+      <span class="score-chip" style="margin:0;">${scoreLabel}: <b id="${scoreId}">0</b></span>
       <span class="score-chip" style="margin:0;background:#FFF4E6;border-color:#F1CB93;" title="Разобранные ошибки — лучший прогресс">🔬 разобрано: <b id="${scoreId}-a" style="color:var(--amber)">0</b></span>
     </span>`;
   const body=document.createElement('div');body.className='trainer-body';
   const task=document.createElement('div');task.className='center-math';task.style.fontSize='1.22rem';task.style.marginBottom='16px';
   const optWrap=document.createElement('div');
-  const fb=document.createElement('div');fb.className='feedback';
+  const fb=document.createElement('div');fb.className='feedback';fb.setAttribute('aria-live','polite');
   const foot=document.createElement('div');foot.className='quiz-foot';
   const newBtn=document.createElement('button');newBtn.className='btn';newBtn.textContent='Новая задача';
   foot.appendChild(newBtn);
@@ -2614,21 +2617,39 @@ function mountSignIdentity(box){
 
 /* ---------- ОБЩИЙ КАРКАС MCQ-ТРЕНАЖЁРА (с диагностикой) ---------- */
 function makeMcqTrainer(box, ico, title, sub, scoreId, genFn){
-  const P=trainerShell(box, ico, title, sub, scoreId); P._solved=0;
+  const P=trainerShell(box, ico, title, sub, scoreId, 'С первой попытки'); P._solved=0;
   function round(){
     P.fb.className='feedback';P.fb.innerHTML='';
     const data=genFn();
     P.task.innerHTML=data.qHtml; mj(P.task);
     P.optWrap.innerHTML='';
-    const items=data.options, ci=items.findIndex(o=>o.ok), btns=[]; let locked=false;
-    items.forEach((o,i)=>{
+    const items=data.options, btns=[];
+    let locked=false, firstTry=true;
+    items.forEach(o=>{
       const b=document.createElement('button');b.className='opt';b.innerHTML=o.html+'<span class="mark"></span>';
-      b.onclick=()=>{ if(locked)return;locked=true;
-        btns.forEach((bb,j)=>{bb.disabled=true;
-          if(j===ci){bb.classList.add('correct');bb.querySelector('.mark').textContent='✓';}
-          else if(j===i){bb.classList.add('wrong');bb.querySelector('.mark').textContent='✗';}});
-        if(i===ci){P._solved++;P.scoreEl().textContent=P._solved;P.fb.className='feedback ok show';P.fb.innerHTML=items[ci].msg||'Верно!';mj(P.fb);}
-        else{ showDiscovery(P.fb, o.msg||'Не то.', data.atoms||null, ()=>{P._atoms=(P._atoms||0)+1;const ae=P.atomsEl&&P.atomsEl();if(ae)ae.textContent=P._atoms;}); }
+      b.onclick=()=>{
+        if(locked||b.disabled)return;
+        if(!o.ok){
+          firstTry=false;
+          b.disabled=true;b.classList.add('wrong');b.querySelector('.mark').textContent='✗';
+          showDiscovery(P.fb, o.msg+' Попробуйте ещё раз.', data.atoms||null, ()=>{
+            P._atoms=(P._atoms||0)+1;
+            const ae=P.atomsEl&&P.atomsEl();if(ae)ae.textContent=P._atoms;
+          });
+          return;
+        }
+        locked=true;
+        btns.forEach((bb,j)=>{
+          bb.disabled=true;
+          if(items[j].ok){bb.classList.add('correct');bb.querySelector('.mark').textContent='✓';}
+        });
+        if(firstTry){P._solved++;P.scoreEl().textContent=P._solved;}
+        P.fb.className='feedback ok show';
+        P.fb.innerHTML=(firstTry?'':'<b>Теперь верно.</b> ')+(o.msg||'Верно!');
+        for(const other of items.filter(item=>item!==o&&item.ok)){
+          P.fb.innerHTML+='<div><b>Также подходит</b> '+other.html+'. '+other.msg+'</div>';
+        }
+        mj(P.fb);
       };
       P.optWrap.appendChild(b);btns.push(b);
     });
@@ -2641,62 +2662,62 @@ function makeMcqTrainer(box, ico, title, sub, scoreId, genFn){
 function mountRationalizeTrainer(box){
   const KINDS=[
     {expr:'\\log_5 u-\\log_5 v', cond:'\\;(u>0,\\ v>0)', ok:'u-v',
-     d:[['v-u','Это замена для основания меньше 1. При основании 5&gt;1 знак сохраняется: \\(u-v\\).'],
-        ['uv','Логарифм разности — это не разность логарифмов. \\(\\log u-\\log v\\sim u-v\\).'],
-        ['\\dfrac{u}{v}','Здесь нужна именно разность \\(u-v\\), а не частное.']],
+     d:[['v-u','Подставьте \\(u=5,\\ v=1\\). Разность логарифмов положительна. Какой знак даёт выбранная замена?'],
+        ['uv','Проверьте случай \\(u=v=2\\). Разность логарифмов равна нулю. Чему равно произведение?'],
+        ['\\dfrac{u}{v}','При \\(u=v=2\\) разность логарифмов равна нулю. Сравните с частным.']],
      why:'Разность логарифмов по основанию \\(>1\\) знакотождественна разности аргументов: \\(u-v\\) (при \\(u,v>0\\)).'},
     {expr:'\\log_7 u', cond:'\\;(u>0)', ok:'u-1',
-     d:[['1-u','Это для основания меньше 1. При \\(7>1\\): \\(\\log_7 u\\sim u-1\\).'],
-        ['u','Забыли вычесть единицу: \\(\\log_c u=\\log_c u-\\log_c 1\\sim u-1\\).'],
-        ['u-7','Вычитается единица, а не основание: \\(u-1\\).']],
+     d:[['1-u','При \\(u=7\\) логарифм равен единице. Проверьте знак выбранной разности.'],
+        ['u','Подставьте \\(u=1\\). Чему равен логарифм единицы?'],
+        ['u-7','При \\(u=7\\) разность равна нулю. Проверьте, равен ли нулю \\(\\log_7 7\\).']],
      why:'\\(\\log_c u=\\log_c u-\\log_c 1\\), поэтому при \\(c>1\\): \\(\\log_c u\\sim u-1\\) (при \\(u>0\\)).'},
     {expr:'\\log_{0{,}5} u', cond:'\\;(u>0)', ok:'1-u',
-     d:[['u-1','Это для основания больше 1. При \\(0<0{,}5<1\\) знак меняется: \\(1-u\\).'],
-        ['u','Нужна разность с единицей, причём с переворотом: \\(1-u\\).'],
-        ['0{,}5-u','Сравниваем с единицей, а не с основанием: \\(1-u\\).']],
+     d:[['u-1','Сравните \\(\\log_{0{,}5}2\\) с нулём. Какой знак даёт выбранная разность при \\(u=2\\)?'],
+        ['u','Сравните знаки логарифма и аргумента при \\(u=2\\). Основание меньше единицы.'],
+        ['0{,}5-u','При \\(u=0{,}5\\) разность равна нулю. Чему равен логарифм числа по тому же основанию?']],
      why:'Основание меньше 1 — знак переворачивается: \\(\\log_{0{,}5} u\\sim 1-u\\) (при \\(u>0\\)).'},
-    {expr:'\\log_{c} u\\ \\text{(перем. основание)}', cond:'\\;(u>0,\\ c>0)', ok:'\\dfrac{u-1}{c-1}',
-     d:[['\\dfrac{c-1}{u-1}','Числитель и знаменатель перепутаны: \\(\\dfrac{u-1}{c-1}\\).'],
-        ['(u-1)(c-1)','Это произведение, а нужна дробь \\(\\dfrac{u-1}{c-1}\\); заодно она «выкалывает» \\(c=1\\).'],
-        ['u-c','Сравниваем каждое выражение с единицей: \\(\\dfrac{u-1}{c-1}\\).']],
-     why:'Для переменного основания: \\(\\log_{c}u\\sim\\dfrac{u-1}{c-1}\\). Дробь автоматически выкалывает \\(c=1\\) (при \\(u>0,\\ c>0\\)).'},
+    {expr:'\\log_{c} u\\ \\text{(перем. основание)}', cond:'\\;(u>0,\\ c>0,\\ c\\ne1)', ok:'\\dfrac{u-1}{c-1}',
+     d:[['\\dfrac{c-1}{u-1}','Проверьте допустимое значение \\(u=1\\). Логарифм равен нулю. Будет ли определена предложенная дробь?'],
+        ['(u-1)(c-1)','Верно. Из дроби \\(\\dfrac{u-1}{c-1}\\) получаем произведение умножением на \\((c-1)^2>0\\). Сохраните запрет \\(c\\ne1\\).',true],
+        ['u-c','При \\(u=c=2\\) разность равна нулю. Чему равен \\(\\log_2 2\\)?']],
+     why:'На ОДЗ логарифма \\(\\log_c u=\\dfrac{\\ln u}{\\ln c}\\). Сравните \\(u\\) и \\(c\\) с единицей. Получим ту же таблицу знаков для \\(\\dfrac{u-1}{c-1}\\).'},
     {expr:'7^{u}-7^{v}', cond:'', ok:'u-v',
-     d:[['v-u','Это для основания меньше 1. При \\(7>1\\): \\(u-v\\).'],
-        ['7(u-v)','Множитель-основание не нужен: просто \\(u-v\\).'],
-        ['uv','Нужна разность показателей \\(u-v\\), а не произведение.']],
+     d:[['v-u','Сравните \\(7^2\\) и \\(7^1\\). Какой знак даёт выбранная разность при \\(u=2, v=1\\)?'],
+        ['7(u-v)','Верно. Множитель 7 положителен, поэтому знаки и нули те же, что у \\(u-v\\).',true],
+        ['uv','При \\(u=v=1\\) разность степеней равна нулю. Чему равно произведение?']],
      why:'Разность показательных с основанием \\(>1\\) знакотождественна разности показателей: \\(u-v\\).'},
     {expr:'(0{,}5)^{u}-(0{,}5)^{v}', cond:'', ok:'v-u',
      d:[['u-v','Основание меньше 1 — порядок переворачивается: \\(v-u\\).'],
-        ['0{,}5(u-v)','Множитель не нужен; из-за \\(0<0{,}5<1\\) берём \\(v-u\\).'],
-        ['uv','Нужна разность показателей с переворотом: \\(v-u\\).']],
+        ['0{,}5(u-v)','Подставьте \\(u=2, v=1\\). Сравните знак разности степеней со знаком предложенного выражения.'],
+        ['uv','При \\(u=v=1\\) разность равна нулю. Чему равно произведение?']],
      why:'Основание меньше 1 — знак меняется: \\((0{,}5)^{u}-(0{,}5)^{v}\\sim v-u\\).'},
     {expr:'|u|-|v|', cond:'', ok:'u^2-v^2',
-     d:[['|u-v|','Модуль разности — не то же самое. \\(|u|-|v|\\sim u^2-v^2\\).'],
-        ['u-v','Здесь именно разность квадратов: \\(u^2-v^2\\).'],
+     d:[['|u-v|','При \\(u=1, v=2\\) разность модулей отрицательна. Может ли модуль разности быть отрицательным?'],
+        ['u-v','Подставьте \\(u=-2, v=1\\). Какой знак даёт каждая из разностей?'],
         ['(u-v)^2','Это всегда \\(\\geq0\\) и теряет знак. Нужна \\(u^2-v^2\\).']],
      why:'Разность модулей знакотождественна разности квадратов: \\(|u|-|v|\\sim u^2-v^2\\).'},
     {expr:'\\sqrt{u}-\\sqrt{v}', cond:'\\;(u\\geq0,\\ v\\geq0)', ok:'u-v',
-     d:[['\\sqrt{u-v}','Корень разности — не то же самое. \\(\\sqrt u-\\sqrt v\\sim u-v\\).'],
-        ['u^2-v^2','Возводить в квадрат не нужно — просто \\(u-v\\).'],
-        ['v-u','Корень — возрастающая функция, порядок сохраняется: \\(u-v\\).']],
+     d:[['\\sqrt{u-v}','При \\(u=1, v=4\\) оба исходных корня определены. Можно ли извлечь квадратный корень из разности?'],
+        ['u^2-v^2','Верно. На \\([0;+\\infty)\\) и квадрат, и квадратный корень возрастают. При \\(u=v=0\\) обе разности тоже равны нулю.',true],
+        ['v-u','Подставьте \\(u=4, v=1\\). Сравните знак разности корней со знаком выбранной разности.']],
      why:'Корень — возрастающая функция, поэтому \\(\\sqrt u-\\sqrt v\\sim u-v\\) (при \\(u,v\\geq0\\)).'},
     {expr:'\\sqrt[3]{u}-\\sqrt[3]{v}', cond:'', ok:'u-v',
-     d:[['u^3-v^3','Возводить в куб не нужно: \\(\\sqrt[3]u-\\sqrt[3]v\\sim u-v\\).'],
-        ['\\sqrt[3]{u-v}','Корень разности — не то же самое. Ответ \\(u-v\\).'],
-        ['v-u','Кубический корень возрастает, порядок сохраняется: \\(u-v\\).']],
+     d:[['u^3-v^3','Верно. Обе функции, куб и кубический корень, возрастают на всей прямой. Разности имеют один и тот же знак.',true],
+        ['\\sqrt[3]{u-v}','Верно. Кубический корень сохраняет знак разности \\(u-v\\) и её нуль. Значения самих выражений могут различаться.',true],
+        ['v-u','Сравните \\(\\sqrt[3]{8}\\) и \\(\\sqrt[3]{1}\\). Какой знак нужен при \\(u=8, v=1\\)?']],
      why:'Корень нечётной степени возрастает на всей оси: \\(\\sqrt[3]u-\\sqrt[3]v\\sim u-v\\) (без ОДЗ на знак).'}
   ];
   const ico='<path d="M5 12h6M9 9l4 6M13 9l-4 6M15 12h4"/>';
-  makeMcqTrainer(box, ico, 'Тренажёр: выбери замену', 'Чем можно заменить выражение знакотождественно?', 'rz-score', function(){
+  makeMcqTrainer(box, ico, 'Тренажёр: выбери замену', 'Выберите одну подходящую замену. Верных вариантов может быть несколько.', 'rz-score', function(){
     const K=KINDS[Math.floor(Math.random()*KINDS.length)];
     const opts=[{html:`\\(${K.ok}\\)`,ok:true,msg:'Верно! '+K.why}];
-    K.d.forEach(p=>opts.push({html:`\\(${p[0]}\\)`,ok:false,msg:p[1]}));
+    K.d.forEach(([formula,msg,ok=false])=>opts.push({html:`\\(${formula}\\)`,ok,msg}));
     shuffle(opts);
-    const qHtml=`<div style="font-size:.92rem;color:var(--ink-2,#4E5778);margin-bottom:8px;font-family:var(--font-body)">В неравенстве вида \\(\\dots>0\\) множитель</div>\\(${K.expr}${K.cond}\\)<div style="font-size:.92rem;color:var(--ink-2,#4E5778);margin-top:8px;font-family:var(--font-body)">знакотождественно равен:</div>`;
+    const qHtml=`<div style="font-size:.92rem;color:var(--ink-2,#4E5778);margin-bottom:8px;font-family:var(--font-body)">Какое выражение имеет те же знаки и нули на всей указанной области?</div>\\(${K.expr}${K.cond}\\)`;
     const atoms={steps:[
-      'Весь приём опирается на одно правило: у <b>возрастающей</b> функции \\(\\operatorname{sign}\\bigl(a(t_1)-a(t_2)\\bigr)=\\operatorname{sign}(t_1-t_2)\\) — знак разности значений совпадает со знаком разности аргументов.',
+      'Сначала проверьте, где исходное выражение обращается в нуль. В тех же точках замена должна быть определена и равна нулю.',
       K.why,
-      'Поэтому в произведении или дроби (сравниваемой с нулём) сложный множитель можно смело заменить этим простым — знак неравенства не пострадает.'
+      'При сравнении произведения или дроби с нулём такая замена сохраняет ответ на исходной ОДЗ.'
     ], fig:null};
     return {qHtml, options:opts, atoms};
   });
@@ -2704,7 +2725,7 @@ function mountRationalizeTrainer(box){
 
 /* ---------- ТРЕНАЖЁР: УЗНАЙ МЕТОД (#trainer-method) ---------- */
 function mountMethodTrainer(box){
-  const TYPES=['Целое','Дробно-рациональное','С модулем','Иррациональное','Тригонометрическое','Показательное','Логарифмическое','Рационализация'];
+  const TYPES=['Целое','Дробно-рациональное','С модулем','Иррациональное','Тригонометрическое','Показательное','Логарифмическое с постоянным основанием','Логарифмическое с переменным основанием'];
   const BANK=[
     ['x^2-5x+6>0','Целое','Целый трёхчлен без дробей, корней и логарифмов — парабола и метод интервалов.'],
     ['x^2(x-1)(x+3)\\leq 0','Целое','Произведение линейных множителей — метод интервалов (учтите кратный корень \\(x=0\\)).'],
@@ -2718,22 +2739,22 @@ function mountMethodTrainer(box){
     ['\\cos x<-\\tfrac{\\sqrt2}{2}','Тригонометрическое','Косинус — дуга на окружности с периодом \\(2\\pi\\).'],
     ['2^{x-1}>8','Показательное','Степень с переменной в показателе — приводим к одному основанию.'],
     ['\\left(\\tfrac13\\right)^{x}\\geq 9','Показательное','Показательное; основание меньше 1 — знак при переходе меняется.'],
-    ['\\log_3(x-1)\\leq 2','Логарифмическое','Логарифм с числовым основанием — потенцируем с учётом ОДЗ.'],
-    ['\\log_{0{,}5}(2x-1)>-3','Логарифмическое','Логарифм с числовым основанием \\(0{,}5\\) — стандартное логарифмическое.'],
-    ['\\log_{x-1}(x+2)>1','Рационализация','Переменная в основании логарифма — быстрее всего метод знакотождественных множителей.'],
-    ['\\log_{2x-5}(5x-2)\\geq 1','Рационализация','Переменное основание — рационализация: разность логарифмов меняем на разность аргументов.']
+    ['\\log_3(x-1)\\leq 2','Логарифмическое с постоянным основанием','Логарифм с числовым основанием — потенцируем с учётом ОДЗ.'],
+    ['\\log_{0{,}5}(2x-1)>-3','Логарифмическое с постоянным основанием','Основание \\(0{,}5\\) меньше единицы. Учтите \\(2x-1>0\\) и измените направление сравнения при переходе к аргументам.'],
+    ['\\log_{x-1}(x+2)>1','Логарифмическое с переменным основанием','Сравните \\(x-1\\) с единицей. При \\(x>1,\\ x\\ne2\\) можно рассмотреть два случая или рационализировать разность логарифмов.'],
+    ['\\log_{2x-5}(5x-2)\\geq 1','Логарифмическое с переменным основанием','При \\(x>2{,}5,\\ x\\ne3\\) запишите единицу как \\(\\log_{2x-5}(2x-5)\\). Знак разности логарифмов совпадёт со знаком \\(\\dfrac{(5x-2)-(2x-5)}{2x-6}\\).']
   ];
   const ico='<path d="M4 6h10M4 12h7M4 18h12"/><path d="M16 8l3 3-3 3"/>';
-  makeMcqTrainer(box, ico, 'Тренажёр: узнай метод', 'Определите тип неравенства и базовый приём', 'mth-score', function(){
+  makeMcqTrainer(box, ico, 'Тренажёр: узнай метод', 'Сначала определите тип, затем сравните свой первый шаг с разбором.', 'mth-score', function(){
     const it=BANK[Math.floor(Math.random()*BANK.length)];
     const correct=it[1];
     const others=shuffle(TYPES.filter(t=>t!==correct)).slice(0,3);
     const opts=[{html:correct,ok:true,msg:'Верно! '+it[2]}];
-    others.forEach(t=>opts.push({html:t,ok:false,msg:'Не этот тип. Подсказка: '+it[2]}));
+    others.forEach(t=>opts.push({html:t,ok:false,msg:'Проверьте, где именно стоит переменная. '+it[2]}));
     shuffle(opts);
-    const qHtml=`<div style="font-size:.92rem;color:var(--ink-2,#4E5778);margin-bottom:8px;font-family:var(--font-body)">Какой тип / базовый метод?</div>\\(${it[0]}\\)`;
+    const qHtml=`<div style="font-size:.92rem;color:var(--ink-2,#4E5778);margin-bottom:8px;font-family:var(--font-body)">К какому типу относится неравенство?</div>\\(${it[0]}\\)`;
     const atoms={steps:[
-      'Тип узнают по характерному признаку: <b>корень</b> → иррациональное; <b>модуль</b> → с модулем; <b>логарифм</b> → логарифмическое; <b>x в показателе степени</b> → показательное; <b>sin, cos, tg</b> → тригонометрическое; <b>дробь</b> → дробно-рациональное; <b>переменная в основании</b> логарифма/степени → метод рационализации.',
+      'Сначала найдите действие, под знаком которого стоит переменная. В логарифме отдельно проверьте, зависит ли от переменной основание.',
       'В этом неравенстве: '+it[2]
     ], fig:null};
     return {qHtml, options:opts, atoms};
@@ -2746,8 +2767,8 @@ const M8_EX1 = {
   steps:[
     'ОДЗ: основание \\(2x-5>0,\\ 2x-5\\ne 1\\) и \\(5x-2>0\\). Перенесём единицу влево: \\(\\log_{2x-5}(5x-2)-1>0\\).',
     'Перейдём к основанию 2 (любому \\(>1\\)) и приведём к одной дроби: \\(\\dfrac{\\log_2(5x-2)}{\\log_2(2x-5)}-1>0 \\Rightarrow \\dfrac{\\log_2(5x-2)-\\log_2(2x-5)}{\\log_2(2x-5)}>0\\). В знаменателе \\(\\log_2(2x-5)=\\log_2(2x-5)-\\log_2 1\\).',
-    'Рационализация: разность логарифмов по основанию \\(>1\\) меняем на разность аргументов, а \\(\\log_2 t\\sim t-1\\): \\(\\dfrac{(5x-2)-(2x-5)}{(2x-5)-1}>0\\) при условиях \\(5x-2>0,\\ 2x-5>0\\).',
-    'Упростим: \\(\\dfrac{3x+3}{2x-6}>0 \\Rightarrow \\dfrac{x+1}{x-3}>0\\). Из ОДЗ остаётся главное условие \\(x>2{,}5\\).',
+    'Рационализация: разность логарифмов по основанию \\(>1\\) меняем на разность аргументов, а \\(\\log_2 t\\sim t-1\\): \\(\\dfrac{(5x-2)-(2x-5)}{(2x-5)-1}>0\\) при условиях \\(5x-2>0,\\ 2x-5>0,\\ x\\ne3\\).',
+    'Упростим: \\(\\dfrac{3x+3}{2x-6}>0 \\Rightarrow \\dfrac{x+1}{x-3}>0\\). Сохраняем ОДЗ \\(x>2{,}5,\\ x\\ne3\\).',
     'Метод интервалов: \\(\\dfrac{x+1}{x-3}>0\\) даёт \\(x<-1\\) или \\(x>3\\). С учётом \\(x>2{,}5\\) остаётся \\(x>3\\).'
   ],
   answer:'\\((3;+\\infty)\\)'
@@ -2788,7 +2809,7 @@ function mountAtomBreakdown(host, atoms){
   function atomRow(k){
     const s=document.createElement('div');s.className='atom';
     const no=document.createElement('span');no.className='an';no.textContent=String(k+1);
-    const bd=document.createElement('div');bd.style.flex='1';bd.innerHTML=atoms.steps[k];
+    const bd=document.createElement('div');bd.className='step-body';bd.style.flex='1';bd.innerHTML=atoms.steps[k];
     s.appendChild(no);s.appendChild(bd);return s;
   }
   function step(){
@@ -3041,7 +3062,7 @@ const TEACH = {
     ],
     build:'Покажите на одной оси, что \\(\\log_2 x\\) и \\(x-1\\) имеют одинаковые знаки (общий нуль в \\(x=1\\)) — отсюда и право на замену.',
     hw:[
-      {q:'\\(\\log_{x-1}(x+2)>1\\) — наметьте равносильную рациональную систему', a:'\\(\\dfrac{(x+2)-(x-1)}{(x-1)-1}>0\\) при \\(x+2>0,\\ x-1>0\\). Числитель \\(=3>0\\), значит \\(x-2>0\\). Ответ: \\((2;+\\infty)\\).'},
+      {q:'\\(\\log_{x-1}(x+2)>1\\) — наметьте равносильную рациональную систему', a:'\\(\\dfrac{(x+2)-(x-1)}{(x-1)-1}>0\\) при \\(x+2>0,\\ x-1>0,\\ x\\ne2\\). Числитель \\(=3>0\\), значит \\(x-2>0\\). Ответ: \\((2;+\\infty)\\).'},
       {q:'\\(\\log_{2x-5}(5x-2)\\ge 1\\)', a:'\\((3;+\\infty)\\)'}
     ]
   }
@@ -3296,7 +3317,8 @@ const HARD = [
        answer:'\\(\\left(\\tfrac19;\\ 27\\right)\\)'},
       {task:'\\(\\dfrac{4\\lg(2x-1)-1}{\\lg(2x-1)-1}\\leq 1\\)',
        steps:[
-         'ОДЗ: \\(2x-1>0\\Rightarrow x>0{,}5\\). Замена \\(t=\\lg(2x-1)\\): \\(\\dfrac{4t-1}{t-1}\\leq 1\\).',
+         'Для логарифма нужно \\(2x-1>0\\). Знаменатель тоже накладывает ограничение \\(\\lg(2x-1)\\ne1\\). Получаем \\(x>0{,}5,\\ x\\ne5{,}5\\).',
+         'Положим \\(t=\\lg(2x-1)\\). Тогда \\(t\\ne1\\) и \\(\\dfrac{4t-1}{t-1}\\leq1\\).',
          'Переносим в одну часть: \\(\\dfrac{4t-1}{t-1}-1\\leq 0\\Rightarrow\\dfrac{3t}{t-1}\\leq 0\\).',
          'Метод интервалов по \\(t\\): нуль числителя \\(t=0\\) (закрашен), нуль знаменателя \\(t=1\\) (выколот). Решение: \\(0\\leq t<1\\).',
          'Обратная замена: \\(\\{\\lg(2x-1)\\geq 0,\\ \\lg(2x-1)<1\\}\\Rightarrow\\{2x-1\\geq 1,\\ 2x-1<10\\}\\Rightarrow 1\\leq x<5{,}5\\).'
@@ -3310,7 +3332,7 @@ const HARD = [
     items:[
       {task:'\\(\\log_{6x}(x^{2}-15x+54)<1\\)',
        steps:[
-         'Основание переменное — разбираем два случая. Сначала область значений аргумента: \\(x^{2}-15x+54>0\\) (корни \\(6\\) и \\(9\\)) \\(\\Rightarrow x<6\\) или \\(x>9\\).',
+         'Для основания нужно \\(6x>0,\\ 6x\\ne1\\), то есть \\(x>0,\\ x\\ne\\tfrac16\\). Аргумент \\((x-6)(x-9)\\) положителен при \\(x<6\\) или \\(x>9\\).',
          '<b>Случай 1: основание \\(>1\\)</b>, т.е. \\(6x>1\\Rightarrow x>\\tfrac16\\). Знак сохраняется: \\(x^{2}-15x+54<6x\\Rightarrow x^{2}-21x+54<0\\) (корни \\(3\\) и \\(18\\)) \\(\\Rightarrow 3< x<18\\).',
          'Пересекаем с \\(x>\\tfrac16\\) и с ОДЗ \\((x<6\\ \\text{или}\\ x>9)\\): получаем \\((3;6)\\cup(9;18)\\).',
          '<b>Случай 2: \\(0<\\) основание \\(<1\\)</b>, т.е. \\(0< x<\\tfrac16\\). Знак <b>меняется</b>: \\(x^{2}-15x+54>6x\\Rightarrow x^{2}-21x+54>0\\Rightarrow x<3\\) или \\(x>18\\).',
@@ -3320,8 +3342,9 @@ const HARD = [
       {task:'\\(\\dfrac{\\log_2(3x+2)}{\\log_3(2x+3)}\\leq 0\\)',
        steps:[
          'Представим числитель и знаменатель как разности логарифмов: \\(\\log_2(3x+2)=\\log_2(3x+2)-\\log_2 1\\), и так же знаменатель. Это открывает путь к методу знакотождественных множителей.',
-         'ОДЗ: \\(3x+2>0\\) и \\(2x+3>0\\Rightarrow x>-\\tfrac23\\). Заменяем каждую разность логарифмов (основания \\(>1\\)) разностью аргументов: \\(\\dfrac{(3x+2)-1}{(2x+3)-1}\\leq 0\\Rightarrow\\dfrac{3x+1}{2x+2}\\leq 0\\).',
-         'Сокращаем знаменатель на 2 (знак не меняется): \\(\\dfrac{3x+1}{x+1}\\leq 0\\). Нули: \\(x=-\\tfrac13\\) (числитель, закрашен), \\(x=-1\\) (знаменатель, выколот).',
+         'Требуем \\(3x+2>0,\\ 2x+3>0,\\ 2x+3\\ne1\\). Последнее условие исключает нуль знаменателя. Вместе они дают \\(x>-\\tfrac23\\), и точка \\(-1\\) уже исключена.',
+         'Основания больше единицы. У каждого логарифма тот же знак, что у разности его аргумента и единицы. Получаем \\(\\dfrac{3x+1}{2x+2}\\leq0\\).',
+         'Умножаем обе части на 2, сохраняя знак: \\(\\dfrac{3x+1}{x+1}\\leq 0\\). Нули: \\(x=-\\tfrac13\\) (числитель, закрашен), \\(x=-1\\) (знаменатель, выколот).',
          'С учётом ОДЗ \\(x>-\\tfrac23\\) получаем \\(-\\tfrac23< x\\leq-\\tfrac13\\).'
        ],
        answer:'\\(\\left(-\\tfrac23;\\,-\\tfrac13\\right]\\)'}
@@ -3333,8 +3356,8 @@ const HARD = [
     items:[
       {task:'\\(\\dfrac{\\bigl(\\log_2(2x+1)-\\log_2(x+2)\\bigr)\\bigl(|x|-|x-2|\\bigr)}{\\sqrt{3x-2}-\\sqrt{2x-1}}\\leq 0\\)',
        steps:[
-         'ОДЗ: \\(3x-2\\geq 0\\) и \\(2x-1\\geq 0\\Rightarrow x\\geq\\tfrac23\\); знаменатель \\(\\neq 0\\Rightarrow x\\neq 1\\).',
-         'Заменяем каждый множитель знакотождественным (все — разности значений возрастающих функций): разность логарифмов \\(\\to (2x+1)-(x+2)=x-1\\); \\(|x|-|x-2|\\to x^{2}-(x-2)^{2}=4(x-1)\\); \\(\\sqrt{3x-2}-\\sqrt{2x-1}\\to(3x-2)-(2x-1)=x-1\\).',
+         'Корни определены при \\(x\\geq\\tfrac23\\), при этом оба аргумента логарифмов положительны. Равенство \\(3x-2=2x-1\\) даёт \\(x=1\\). Здесь знаменатель равен нулю, поэтому \\(x=1\\) исключаем.',
+         'Логарифм по основанию 2 и квадратный корень возрастают. Модули можно сравнить по квадратам. Сохраним знаки и нули каждого множителя. Разность логарифмов \\(\\to (2x+1)-(x+2)=x-1\\); \\(|x|-|x-2|\\to x^{2}-(x-2)^{2}=4(x-1)\\); \\(\\sqrt{3x-2}-\\sqrt{2x-1}\\to(3x-2)-(2x-1)=x-1\\).',
          'Неравенство превращается в \\(\\dfrac{(x-1)\\cdot 4(x-1)}{x-1}\\leq 0\\), то есть \\(4(x-1)\\leq 0\\) при \\(x\\neq 1\\).',
          'Отсюда \\(x\\leq 1\\). С учётом ОДЗ \\(x\\geq\\tfrac23,\\ x\\neq 1\\): \\(\\tfrac23\\leq x<1\\).'
        ],
@@ -3415,47 +3438,51 @@ const LOG_EX = [
   },
   {
     title:'Свойства логарифмов и замена переменной (§ 8.2)',
-    note:'Иногда выгоднее не сворачивать логарифмы (это сужает ОДЗ), а наоборот — или ввести новую переменную и получить рациональное неравенство.',
+    note:'Перед объединением логарифмов запишите условия на каждый аргумент. Если сохранить только положительность произведения, можно получить лишние решения.',
     items:[
       {task:'\\(9\\log_{12}(x^2-3x-4)\\leq 10+\\log_{12}\\dfrac{(x+1)^9}{x-4}\\)',
        steps:[
-         '\\(x^2-3x-4=(x+1)(x-4)\\). Чтобы не потерять ОДЗ, переходим к равносильной системе с условием \\((x+1)(x-4)>0\\) и сворачиваем логарифмы.',
+         'Оба аргумента должны быть положительны. Произведение \\((x+1)(x-4)\\) и дробь \\(\\dfrac{(x+1)^9}{x-4}\\) положительны, когда \\(x+1\\) и \\(x-4\\) одного знака. Значит, \\(x<-1\\) или \\(x>4\\).',
+         'Перенесём логарифм из правой части в левую и применим свойство разности логарифмов. На ОДЗ получим аргумент \\(\\dfrac{((x+1)(x-4))^9}{(x+1)^9/(x-4)}=(x-4)^{10}\\).',
          'После упрощения: \\(\\log_{12}(x-4)^{10}\\leq 10\\), то есть \\(10\\log_{12}|x-4|\\leq 10\\Rightarrow\\log_{12}|x-4|\\leq 1\\).',
          '\\(|x-4|\\leq 12\\Rightarrow -8\\leq x\\leq 16\\). Пересекаем с ОДЗ \\((x<-1\\) или \\(x>4)\\).'
        ],
        answer:'\\([-8;-1)\\cup(4;16]\\)'},
       {task:'\\(\\dfrac{4\\lg(2x-1)-1}{\\lg(2x-1)-1}\\leq 1\\)',
        steps:[
-         'ОДЗ: \\(2x-1>0\\Rightarrow x>0{,}5\\). Замена \\(t=\\lg(2x-1)\\): \\(\\dfrac{4t-1}{t-1}\\leq 1\\).',
+         'Для логарифма нужно \\(2x-1>0\\). Знаменатель тоже накладывает ограничение \\(\\lg(2x-1)\\ne1\\). Получаем \\(x>0{,}5,\\ x\\ne5{,}5\\).',
+         'Положим \\(t=\\lg(2x-1)\\). Тогда \\(t\\ne1\\) и \\(\\dfrac{4t-1}{t-1}\\leq1\\).',
          '\\(\\dfrac{4t-1}{t-1}-1\\leq 0\\Rightarrow\\dfrac{3t}{t-1}\\leq 0\\Rightarrow 0\\leq t<1\\).',
          'Обратно: \\(\\{\\lg(2x-1)\\geq0,\\ \\lg(2x-1)<1\\}\\Rightarrow\\{2x-1\\geq1,\\ 2x-1<10\\}\\Rightarrow 1\\leq x<5{,}5\\).'
        ],
        answer:'\\([1;\\ 5{,}5)\\)'},
-      {task:'\\(\\begin{cases}4^{x+1}-33\\cdot 2^{x}+8\\leq 0\\\\ 2\\log_2\\left|\\dfrac{x-1}{x+1{,}2}\\right|+\\log_2(x+1{,}2)^2\\geq 2\\end{cases}\\)',
+      {task:'\\(\\begin{cases}4^{x+1}-33\\cdot 2^{x}+8\\leq 0\\\\ 2\\log_2\\left|\\dfrac{x-1}{x+1{,}2}\\right|+\\log_2\\bigl((x+1{,}2)^2\\bigr)\\geq 2\\end{cases}\\)',
        steps:[
-         'Первое: \\(4(2^x)^2-33\\cdot2^x+8\\leq0\\), замена \\(t=2^x>0\\): \\(4t^2-33t+8\\leq0\\Rightarrow\\tfrac14\\leq t\\leq 8\\Rightarrow -2\\leq x\\leq 3\\).',
-         'Второе сворачивается к \\(\\log_2(x-1)^2\\geq 2\\) при ОДЗ \\(\\dfrac{x-1}{x+1{,}2}>0\\). Значит \\((x-1)^2\\geq4\\Rightarrow(x+1)(x-3)\\geq0\\).',
-         'С ОДЗ \\((x<-1{,}2\\) или \\(x>1)\\) второе даёт \\((-\\infty;-1{,}2)\\cup[3;+\\infty)\\). Пересекаем с \\([-2;3]\\).'
+         'В первой строке положим \\(t=2^x>0\\). Тогда \\(4t^2-33t+8=(4t-1)(t-8)\\). Произведение неположительно при \\(\\tfrac14\\leq t\\leq8\\), поэтому \\(-2\\leq x\\leq3\\).',
+         'Во второй строке модуль дроби положителен, когда сама дробь определена и отлична от нуля. Она может быть отрицательной. Исключим \\(x=1\\) и \\(x=-1{,}2\\). Тогда и аргумент второго логарифма положителен.',
+         'При \\(u\\ne0\\) верно \\(2\\log_2|u|=\\log_2(u^2)\\). После объединения логарифмов их общий аргумент равен \\(\\left(\\dfrac{x-1}{x+1{,}2}\\right)^2(x+1{,}2)^2=(x-1)^2\\). Запрет \\(x\\ne-1{,}2\\) сохраняется.',
+         'Так как \\(2>1\\), получаем \\((x-1)^2\\geq4\\). Это \\(x\\leq-1\\) или \\(x\\geq3\\). Пересечём с \\([-2;3]\\), затем удалим запрещённые точки.',
+         'Проверим \\(x=-1\\). Левая часть первого неравенства равна \\(-7{,}5\\), а левая часть второго равна \\(\\log_2 4=2\\). Обе строки выполнены, поэтому \\(-1\\) входит в ответ.'
        ],
-       answer:'\\([-2;-1{,}2)\\cup\\{3\\}\\)'}
+       answer:'\\([-2;-1{,}2)\\cup(-1{,}2;-1]\\cup\\{3\\}\\)'}
     ]
   },
   {
     title:'Переменное основание (§ 8.2): метод знакотождественных множителей',
-    note:'Логарифм с переменной в основании заменяют по правилу \\(\\log_{c}u\\sim\\dfrac{u-1}{c-1}\\) (при \\(u>0,\\ c>0\\)) или сводят к разности логарифмов. Это короче, чем разбор двух случаев.',
+    note:'Для \\(\\log_c u\\) проверяем \\(u>0,\\ c>0,\\ c\\ne1\\). На этой ОДЗ знак логарифма совпадает со знаком \\(\\dfrac{u-1}{c-1}\\).',
     items:[
       {task:'\\(\\log_{|x+2|}(4+7x-2x^2)\\leq 2\\)',
        steps:[
-         'Переходим к основанию 2 и заменяем разность логарифмов: \\(\\dfrac{(4+7x-2x^2)-(x+2)^2}{|x+2|-1}\\leq 0\\) при ОДЗ \\(4+7x-2x^2>0\\).',
-         'Числитель: \\(-3x^2+3x=-3x(x-1)\\); знаменатель: \\((x+2)^2-1=(x+1)(x+3)\\). Получаем \\(\\dfrac{x(x-1)}{(x+1)(x+3)}\\geq 0\\) при \\(-0{,}5< x<4\\).',
-         'Метод интервалов с учётом ОДЗ.'
+         'Аргумент \\((2x+1)(4-x)\\) положителен при \\(-0{,}5< x<4\\). Здесь основание \\(|x+2|=x+2>1\\), поэтому направление сравнения сохраняется.',
+         'Сравним аргумент с квадратом основания. Получаем \\(4+7x-2x^2\\leq(x+2)^2\\), откуда \\(-3x(x-1)\\leq0\\).',
+         'Получаем \\(x\\leq0\\) или \\(x\\geq1\\). Оставим только те точки, где аргумент положителен.'
        ],
        answer:'\\((-0{,}5;0]\\cup[1;4)\\)'},
       {task:'\\(\\log_{2-x}(x+2)\\cdot\\log_{x+3}(3-x)\\leq 0\\)',
        steps:[
-         'Каждый множитель — знакотождественно: \\(\\log_{2-x}(x+2)\\sim\\dfrac{x+1}{1-x}\\), \\(\\log_{x+3}(3-x)\\sim\\dfrac{2-x}{x+2}\\). ОДЗ: \\(-2< x<2\\).',
-         'Произведение приводим к стандартному виду: \\(\\dfrac{(x+1)(x-2)}{(x-1)(x+2)}\\leq 0\\), \\(-2< x<2\\).',
-         'Метод интервалов.'
+         'Аргументы положительны при \\(x>-2\\) и \\(x<3\\). Основания требуют \\(x<2,\\ x\\ne1,\\ x>-3,\\ x\\ne-2\\). В итоге \\(-2< x<2,\\ x\\ne1\\).',
+         'На этой ОДЗ у логарифмов те же знаки, что у дробей \\(\\dfrac{x+1}{1-x}\\) и \\(\\dfrac{2-x}{x+2}\\). Вторая дробь положительна.',
+         'Осталось решить \\(\\dfrac{x+1}{1-x}\\leq0\\). При \\(x<1\\) нужно \\(x\\leq-1\\), при \\(x>1\\) получаем отрицательную дробь. Пересекаем с ОДЗ.'
        ],
        answer:'\\((-2;-1]\\cup(1;2)\\)'},
       {task:'\\(\\log_{6-x}(8x-x^2-12)\\geq 1\\)',
@@ -3473,18 +3500,21 @@ const LOG_EX = [
     items:[
       {task:'\\(\\log_{0{,}5}\\Bigl(\\log_2\\bigl(\\log_3\\tfrac{2x-5}{5x+2}\\bigr)\\Bigr)>0\\)',
        steps:[
-         'Внешнее основание \\(0{,}5<1\\): \\(\\log_{0{,}5}(\\dots)>0\\Rightarrow 0<\\log_2(\\dots)<1\\). Раскрываем послойно.',
-         '\\(\\{\\log_3\\tfrac{2x-5}{5x+2}\\leq2,\\ \\log_3\\tfrac{2x-5}{5x+2}>1\\}\\Rightarrow\\{\\tfrac{2x-5}{5x+2}\\leq9,\\ \\tfrac{2x-5}{5x+2}>3\\}\\).',
-         'Перенося и приводя к общему знаменателю: \\(\\dfrac{43x+23}{5x+2}\\geq0\\) и \\(\\dfrac{13x+11}{5x+2}<0\\). Пересечение.'
+         'Обозначим \\(t=\\dfrac{2x-5}{5x+2}\\), где \\(x\\ne-\\tfrac25\\). Аргумент внешнего логарифма положителен. Так как его основание равно \\(0{,}5\\), условие задачи даёт \\(0<\\log_2(\\log_3 t)<1\\).',
+         'Логарифмы по основаниям 2 и 3 возрастают. Сначала получаем \\(1<\\log_3 t<2\\), затем \\(3< t<9\\). Все аргументы положительны. Обе границы строгие.',
+         'Из \\(t>3\\) получаем \\(\\dfrac{13x+11}{5x+2}<0\\). Знаки различны между нулём числителя и нулём знаменателя, значит \\(-\\tfrac{11}{13}< x<-\\tfrac25\\).',
+         'Из \\(t<9\\) получаем \\(\\dfrac{43x+23}{5x+2}>0\\). Знаки одинаковы при \\(x<-\\tfrac{23}{43}\\) или \\(x>-\\tfrac25\\). Берём пересечение с предыдущим промежутком.',
+         'При \\(x=-\\tfrac{11}{13}\\) имеем \\(t=3\\), и внешний логарифм не определён. При \\(x=-\\tfrac{23}{43}\\) имеем \\(t=9\\), и внешний логарифм равен нулю. Ни одна граница не подходит.'
        ],
-       answer:'\\(\\left(-\\tfrac{11}{13};\\,-\\tfrac{23}{43}\\right]\\)'},
+       answer:'\\(\\left(-\\tfrac{11}{13};\\,-\\tfrac{23}{43}\\right)\\)'},
       {task:'\\(\\log_{\\frac{3x-1}{x+2}}(2x^2+x-1)>\\log_{\\frac{3x-1}{x+2}}(11x-6-3x^2)\\)',
        steps:[
-         'Одинаковое переменное основание. Метод знакотождественных множителей: \\(\\dfrac{(2x^2+x-1)-(11x-6-3x^2)}{\\frac{3x-1}{x+2}-1}>0\\) при ОДЗ всех выражений.',
-         'Числитель: \\(5x^2-10x+5=5(x-1)^2\\). Значит либо \\(x=1\\), либо \\(\\dfrac{2x-3}{x+2}>0\\).',
-         'С учётом ОДЗ \\(\\tfrac23< x<3\\) второй случай даёт \\((1{,}5;3)\\).'
+         'Второй аргумент \\((3x-2)(3-x)\\) положителен при \\(\\tfrac23< x<3\\). На этом промежутке первый аргумент \\((2x-1)(x+1)\\) тоже положителен.',
+         'Основание \\(a=\\dfrac{3x-1}{x+2}\\) на этом промежутке положительно. Равенство \\(a=1\\) выполняется при \\(x=\\tfrac32\\). Исключаем эту точку.',
+         'Разность аргументов равна \\(5(x-1)^2\\). При \\(x=1\\) оба аргумента равны 2, и строгое неравенство не выполняется.',
+         'В остальных точках ОДЗ первый аргумент больше второго. Чтобы и первый логарифм был больше, нужно \\(a>1\\). Поскольку \\(x+2>0\\), получаем \\(3x-1>x+2\\), то есть \\(x>\\tfrac32\\). Учитываем верхнюю границу ОДЗ.'
        ],
-       answer:'\\(\\{1\\}\\cup(1{,}5;3)\\)'}
+       answer:'\\((1{,}5;3)\\)'}
     ]
   }
 ];
@@ -3512,7 +3542,7 @@ function mountLogSystemTrainer(box){
   const BIG=[{tex:'2'},{tex:'3'},{tex:'5'},{tex:'10'}];
   const SMALL=[{tex:'0{,}5'},{tex:'\\tfrac13'},{tex:'0{,}2'}];
   const ico='<path d="M4 7h7M4 12h7M4 17h7"/><path d="M15 9l3 3-3 3"/>';
-  makeMcqTrainer(box, ico, 'Тренажёр: собери равносильную систему', 'Как корректно убрать логарифм?', 'lsys-score', function(){
+  makeMcqTrainer(box, ico, 'Тренажёр: собери равносильную систему', 'Выберите одну равносильную запись. Верных вариантов может быть несколько.', 'lsys-score', function(){
     const decreasing=Math.random()<0.5;
     const pool=decreasing?SMALL:BIG;
     const base=pool[Math.floor(Math.random()*pool.length)];
@@ -3520,25 +3550,30 @@ function mountLogSystemTrainer(box){
     const b=[1,2,3][Math.floor(Math.random()*3)];
     const rel=['>','<','>=','<='][Math.floor(Math.random()*4)];
     const arg=denTex(p);
-    const thr=base.tex+'^{'+b+'}';
+    const thr=(decreasing?'\\left('+base.tex+'\\right)':base.tex)+'^{'+b+'}';
     const cr=decreasing?relFlipDir(rel):rel;
     const wr=decreasing?rel:relFlipDir(rel);
     const sysOK=`\\begin{cases}${arg}\\ ${REL_TEX[cr]}\\ ${thr}\\\\ ${arg}>0\\end{cases}`;
     const sysWrongDir=`\\begin{cases}${arg}\\ ${REL_TEX[wr]}\\ ${thr}\\\\ ${arg}>0\\end{cases}`;
-    const sysNoODZ=`${arg}\\ ${REL_TEX[cr]}\\ ${thr}\\quad(\\text{без ОДЗ})`;
+    const sysNoODZ=`${arg}\\ ${REL_TEX[cr]}\\ ${thr}`;
+    const implied=cr==='>'||cr==='>=';
     const sysWrongODZ=`\\begin{cases}${arg}\\ ${REL_TEX[cr]}\\ ${thr}\\\\ ${arg}<0\\end{cases}`;
     const opts=[
       {html:`\\(${sysOK}\\)`,ok:true,msg:'Верно! '+(decreasing?'основание меньше 1 — знак перевернули':'основание больше 1 — знак сохранили')+', и записали ОДЗ \\('+arg+'>0\\).'},
-      {html:`\\(${sysWrongDir}\\)`,ok:false,msg:decreasing?'Основание меньше 1 — знак нужно <b>перевернуть</b>.':'Основание больше 1 — знак <b>менять не нужно</b>.'},
-      {html:`\\(${sysNoODZ}\\)`,ok:false,msg:'Потеряна ОДЗ: аргумент логарифма обязан быть положительным — \\('+arg+'>0\\).'},
-      {html:`\\(${sysWrongODZ}\\)`,ok:false,msg:'ОДЗ записана неверно: аргумент логарифма <b>положителен</b>, \\('+arg+'>0\\).'}
+      {html:'\\('+sysWrongDir+'\\)',ok:false,msg:'Сравните основание \\('+base.tex+'\\) с единицей. При возрастании сравнение сохраняется, при убывании меняет направление.'},
+      {html:'\\('+sysNoODZ+'\\)',ok:implied,msg:implied
+        ? 'Верно. Из сравнения снизу с положительным числом \\('+thr+'\\) уже следует \\('+arg+'>0\\).'
+        : 'Попробуйте \\(x='+p+'\\). Аргумент равен нулю. Неравенство без отдельного условия допускает эту точку, хотя логарифм в ней не определён.'},
+      {html:'\\('+sysWrongODZ+'\\)',ok:false,msg:'Вторая строка требует отрицательного аргумента. Можно ли взять логарифм, если \\('+arg+'<0\\)?'}
     ];
     shuffle(opts);
     const qHtml=`<div style="font-size:.92rem;color:var(--ink-2,#4E5778);margin-bottom:8px;font-family:var(--font-body)">Равносильная система (или неравенство) для</div>\\(\\log_{${base.tex}}(${arg})\\ ${REL_TEX[rel]}\\ ${b}\\)`;
     const atoms={steps:[
       `Основание \\(${base.tex}\\) `+(decreasing?'<b>меньше 1</b> — функция убывает, поэтому при потенцировании знак неравенства <b>меняется</b>.':'<b>больше 1</b> — функция возрастает, поэтому знак <b>сохраняется</b>.'),
       `Потенцируем: \\(${arg}\\ ${REL_TEX[cr]}\\ ${thr}\\).`,
-      `Логарифм определён только при положительном аргументе — добавляем ОДЗ \\(${arg}>0\\). Это и есть равносильная система.`
+      implied
+        ? 'Поскольку \\('+thr+'>0\\), условие \\('+arg+'>0\\) выполнено автоматически. Его можно записать явно или опустить.'
+        : 'Верхняя граница не гарантирует положительности. Добавьте \\('+arg+'>0\\) отдельной строкой.'
     ], fig:null};
     return {qHtml, options:opts, atoms};
   });
@@ -3589,9 +3624,11 @@ function mountLogSolveTrainer(box){
       ? unionTex([{from:-Infinity,to:p+v,oa:true,ob:(cr==='<')}])
       : unionTex([{from:p,to:Infinity,oa:false,ob:true}]);
     const diag={};
-    diag[dDir]='Знак развёрнут не в ту сторону. Сначала определите: основание больше 1 (знак сохраняем) или меньше 1 (меняем).';
-    diag[dStrict]='Перепутана строгость границы: \\(\\circ\\) при строгом знаке, \\(\\bullet\\) при нестрогом.';
-    diag[dNoODZ]='Похоже, потеряна ОДЗ: условие \\('+arg+'>0\\) обрезает промежуток слева в точке \\(x='+p+'\\).';
+    diag[dDir]='Сравните основание \\('+base.tex+'\\) с единицей и решите, возрастает или убывает логарифм. Затем проверьте направление знака.';
+    diag[dStrict]='Подставьте \\(x='+(p+v)+'\\). Здесь получается равенство. Допускает ли его исходный знак \\('+REL_TEX[rel]+'\\)?';
+    diag[dNoODZ]=(cr==='<'||cr==='<=')
+      ? 'Подставьте \\(x='+p+'\\). В вашем ответе эта точка есть. Проверьте, определён ли логарифм.'
+      : 'Проверьте границу. При \\(x='+p+'\\) аргумент равен нулю. Где он равен \\('+v+'\\)?';
     const distract=[dDir,dStrict,dNoODZ,'\\mathbb{R}','\\varnothing'];
     P.task.innerHTML=`\\(\\log_{${base.tex}}(${arg})\\ ${REL_TEX[rel]}\\ ${b}\\)`;
     renderSetOptions(P, correctTex, distract,
@@ -3640,7 +3677,7 @@ function mountLogPractice(host){
 function setupLogLab(){
   const sec=document.querySelector('.view[data-view="m7"]'); if(!sec) return;
   const wrap=document.createElement('div');
-  const intro=document.createElement('div'); intro.innerHTML='<h3 style="font-size:1.5rem;margin:36px 0 6px;">Лаборатория логарифмов · вся глава 8</h3><p class="lead" style="margin-bottom:6px;">Полный разбор главы 8 пособия Шестакова. <b>§ 8.1</b> — простейшие логарифмические неравенства и переход к равносильной системе. <b>§ 8.2</b> — сложные приёмы: свойства логарифмов и переход к произведению, рационализация, переменное основание, замена переменной, знакотождественные множители. Ниже — тренажёры (в том числе на распознавание приёма ещё до решения), разборы примеров шаг за шагом по методике пособия и два задачника, которые можно перерешивать.</p>';
+  const intro=document.createElement('div'); intro.innerHTML='<h3 style="font-size:1.5rem;margin:36px 0 6px;">Лаборатория логарифмов · глава 8</h3><p class="lead" style="margin-bottom:6px;">Разборы по пособию С. А. Шестакова. <b>§ 8.1</b> — простейшие логарифмические неравенства и переход к равносильной системе. <b>§ 8.2</b> — сложные приёмы: свойства логарифмов и переход к произведению, рационализация, переменное основание, замена переменной, знакотождественные множители. Ниже — тренажёры (в том числе на распознавание приёма ещё до решения), разборы примеров шаг за шагом по методике пособия и два задачника, которые можно перерешивать.</p>';
   wrap.appendChild(intro);
 
   const baseH=document.createElement('h4'); baseH.textContent='§ 8.1. Простейшие неравенства: правила и многоступенчатый разбор'; baseH.style.cssText='margin:26px 0 4px;'; wrap.appendChild(baseH);
@@ -3738,7 +3775,7 @@ if(typeof LOG_EX!=='undefined'){
          answer:'\\(\\left(0;\\,\\dfrac{\\sqrt2}{2}\\right]\\cup(1;\\,256]\\)'},
         {task:'\\(\\dfrac{45}{\\left(\\log_2^2 x-2\\log_2 x\\right)^2}-\\dfrac{18}{\\log_2^2 x-2\\log_2 x}+1<0\\)',
          steps:[
-           'ОДЗ: \\(x>0\\). Обозначим \\(u=\\log_2^2 x-2\\log_2 x\\) (нужно \\(u\\neq0\\)): \\(\\dfrac{45}{u^2}-\\dfrac{18}{u}+1<0\\).',
+           'Для логарифма нужно \\(x>0\\). Знаменатель не должен быть равен нулю, поэтому исключаем \\(\\log_2 x=0\\) и \\(\\log_2 x=2\\), то есть \\(x=1\\) и \\(x=4\\). Обозначим \\(u=\\log_2^2 x-2\\log_2 x\\) (нужно \\(u\\neq0\\)): \\(\\dfrac{45}{u^2}-\\dfrac{18}{u}+1<0\\).',
            'Замена \\(v=\\dfrac1u\\): \\(45v^2-18v+1<0\\), корни \\(v=\\tfrac1{15}\\) и \\(v=\\tfrac13\\Rightarrow\\tfrac1{15}< v<\\tfrac13\\Rightarrow 3< u<15\\).',
            'Через \\(L=\\log_2 x\\): \\(3< L^2-2L<15\\). Левое \\(L^2-2L-3>0\\Rightarrow L<-1\\) или \\(L>3\\); правое \\(L^2-2L-15<0\\Rightarrow-3< L<5\\).',
            'Пересечение: \\(-3< L<-1\\) или \\(3< L<5\\). Через \\(x=2^{L}\\): \\(\\tfrac18< x<\\tfrac12\\) или \\(8< x<32\\).'
@@ -3762,7 +3799,7 @@ if(typeof LOG_EX!=='undefined'){
          steps:[
            'ОДЗ: \\(x>0,\\ x\\neq1\\) (остальные \\(x+k>0\\) следуют). Переходим к десятичному логарифму: каждый множитель \\(\\log_{x+k}(x+k+1)=\\dfrac{\\lg(x+k+1)}{\\lg(x+k)}\\).',
            'Произведение телескопически сокращается: \\(\\dfrac{\\lg(x+1)}{\\lg x}\\cdot\\dfrac{\\lg(x+2)}{\\lg(x+1)}\\cdots\\dfrac{\\lg(x+6)}{\\lg(x+5)}=\\dfrac{\\lg(x+6)}{\\lg x}=\\log_x(x+6)\\).',
-           'Получаем \\(\\log_x(x+6)\\leq2=\\log_x x^2\\). Рационализация переменного основания: \\(\\dfrac{(x+6)-x^2}{x-1}\\leq0\\Rightarrow\\dfrac{(x-3)(x+2)}{x-1}\\geq0\\) при \\(x>0\\).',
+           'Получаем \\(\\log_x(x+6)\\leq2=\\log_x x^2\\). Рационализация переменного основания: \\(\\dfrac{(x+6)-x^2}{x-1}\\leq0\\Rightarrow\\dfrac{(x-3)(x+2)}{x-1}\\geq0\\) при \\(x>0,\\ x\\ne1\\).',
            'Метод интервалов на \\((0;+\\infty)\\): \\((0;1)\\) и \\([3;+\\infty)\\). В точке \\(x=3\\) имеем \\(\\log_3 9=2\\) — равенство, входит.'
          ],
          answer:'\\((0;\\,1)\\cup[3;\\,+\\infty)\\)'}
@@ -3774,11 +3811,11 @@ if(typeof LOG_EX!=='undefined'){
 /* ---------- КАРТОЧКА-ШПАРГАЛКА «МЕТОДЫ § 8.2» ---------- */
 function mountLogMethodCard(host){
   const rows=[
-    ['Свойства логарифмов','\\(\\log_a x+\\log_a y=\\log_a(xy)\\), \\(\\;k\\log_a x=\\log_a x^{k}\\). Сворачивание <b>сужает ОДЗ</b> — переходите к равносильной системе; чётную степень вносите как модуль: \\(2\\log_a|t|=\\log_a t^{2}\\).'],
+    ['Свойства логарифмов','При \\(a>0,\\ a\\ne1\\) и \\(x,y>0\\) имеем \\(\\log_a x+\\log_a y=\\log_a(xy)\\). Сохраните оба ограничения. Проверка только \\(xy>0\\) может расширить ОДЗ, ведь произведение двух отрицательных чисел тоже положительно. При \\(t\\ne0\\) верно \\(2\\log_a|t|=\\log_a(t^2)\\).'],
     ['Рационализация (число)','\\(\\log_c u\\sim u-1\\) при \\(c>1\\) и \\(\\sim 1-u\\) при \\(0< c<1\\) (для \\(u>0\\)). В произведении или дроби, сравниваемой с нулём, логарифм заменяют этим простым выражением.'],
-    ['Перем. основание','\\(\\log_{g}f\\sim\\dfrac{f-1}{g-1}\\) при \\(f>0,\\ g>0\\) — дробь сама выкалывает \\(g=1\\). Для двух логарифмов: \\(\\log_{g}A\\lessgtr\\log_{g}B\\iff\\dfrac{A-B}{g-1}\\lessgtr0\\) (ОДЗ \\(A,B>0,\\ g>0\\)).'],
+    ['Перем. основание','\\(\\log_{g}f\\sim\\dfrac{f-1}{g-1}\\) при \\(f>0,\\ g>0,\\ g\\ne1\\) — дробь сама выкалывает \\(g=1\\). Для двух логарифмов: \\(\\log_{g}A\\lessgtr\\log_{g}B\\iff\\dfrac{A-B}{g-1}\\lessgtr0\\) (ОДЗ \\(A,B>0,\\ g>0,\\ g\\ne1\\)).'],
     ['Замена переменной','\\(a\\log_c^2 x+b\\log_c x+d\\) → квадратное относительно \\(t=\\log_c x\\); \\(a\\log_l f+b\\log_f l+d\\) → рациональное (\\(t\\) и \\(1/t\\)); многослойные \\(\\log(\\log(\\dots))\\) снимаем слой за слоем.'],
-    ['Типичные ловушки','При <b>строгом</b> знаке не закрывайте границу там, где логарифм обращается в нуль. Помните: аргумент \\(>0\\), основание \\(>0\\) и \\(\\neq1\\). Чётную степень под логарифмом — только через модуль.']
+    ['Типичные ловушки','При строгом сравнении равенство двух частей исключается. При нестрогом проверьте, определены ли обе части в точке равенства. Нули исходного знаменателя запрещены даже после сокращения.']
   ];
   const card=document.createElement('div'); card.className='card';
   let html='<div class="hard-group-title">Методы § 8.2: краткая шпаргалка</div><p class="hard-group-note">Пять приёмов, которыми решаются все сложные логарифмические неравенства из § 8.2. Держите их перед глазами на тренажёре и в задачнике ниже.</p>';
@@ -3795,7 +3832,7 @@ function mountLogMethodCard(host){
 function mountLogVarBaseTrainer(box){
   const ico='<path d="M4 12h5M7 9l4 6M11 9l-4 6M12 12h3M16.5 9.5v5M14.5 12h4"/>';
   makeMcqTrainer(box, ico, 'Тренажёр: рационализация переменного основания',
-    'Замените логарифмическое неравенство равносильным рациональным', 'lvb-score', function(){
+    'Выберите одно равносильное неравенство на исходной ОДЗ. Верных вариантов может быть несколько.', 'lvb-score', function(){
     const POOL=[-3,-2,-1,1,2,3];
     let a=POOL[Math.floor(Math.random()*POOL.length)];
     let b=POOL[Math.floor(Math.random()*POOL.length)];
@@ -3809,18 +3846,29 @@ function mountLogVarBaseTrainer(box){
     const flipFrac='\\dfrac{'+den+'}{'+num+'}\\ '+REL_TEX[rel]+'\\ 0';
     const noMinus='\\dfrac{'+fTex+'}{'+gTex+'}\\ '+REL_TEX[rel]+'\\ 0';
     const flipRel='\\dfrac{'+num+'}{'+den+'}\\ '+REL_TEX[relFlipDir(rel)]+'\\ 0';
+    // The reciprocal agrees away from f=1. A non-strict comparison needs
+    // this zero exactly when x=b+1 belongs to the domain (g>0, g≠1).
+    const zero=b+1;
+    const strict=rel==='>'||rel==='<';
+    const inDomain=zero>a&&zero!==a+1;
+    const inverseOK=strict||!inDomain;
+    const inverseWhy=!inDomain
+      ? 'На этой ОДЗ аргумент не достигает 1. При \\(x='+zero+'\\) основание равно \\('+(zero-a)+'\\), что недопустимо. Дробь нигде на ОДЗ не равна нулю, и обращение сохраняет знак.'
+      : strict
+        ? 'При \\(x='+zero+'\\) логарифм равен нулю. Эта точка не решает строгое неравенство, а в обратной дроби она исключена. В остальных точках ОДЗ знаки совпадают.'
+        : 'При \\(x='+zero+'\\) аргумент равен 1, а основание равно \\('+(zero-a)+'\\). Логарифм равен нулю, и нестрогий знак допускает эту точку. У обратной дроби здесь нуль знаменателя.';
     const opts=[
-      {html:'\\('+okTex+'\\)', ok:true, msg:'Верно! \\(\\log_{g}f\\sim\\dfrac{f-1}{g-1}\\): каждое выражение сравниваем с единицей, направление сохраняется, а дробь сама выкалывает \\(g=1\\).'},
-      {html:'\\('+flipFrac+'\\)', ok:false, msg:'Числитель и знаменатель перепутаны: вверху аргумент \\((f-1)\\), внизу основание \\((g-1)\\).'},
-      {html:'\\('+noMinus+'\\)', ok:false, msg:'Забыли сравнить с единицей: \\(\\log_c t=\\log_c t-\\log_c 1\\sim t-1\\), поэтому \\(\\dfrac{f-1}{g-1}\\).'},
-      {html:'\\('+flipRel+'\\)', ok:false, msg:'Знак менять не нужно: рационализация знакотождественна, направление неравенства сохраняется.'}
+      {html:'\\('+okTex+'\\)', ok:true, msg:'Верно. На исходной ОДЗ вычитаем 1 из аргумента и основания. Знаки числителя и знаменателя вместе дают знак логарифма.'},
+      {html:'\\('+flipFrac+'\\)', ok:inverseOK, msg:(inverseOK?'Верно. ':'')+inverseWhy},
+      {html:'\\('+noMinus+'\\)', ok:false, msg:'Эта дробь положительна на всей ОДЗ. Подставьте \\(x='+String(Math.max(a,b)+0.5).replace('.','{,}')+'\\) и сравните основание и аргумент с единицей. Какой знак имеет логарифм?'},
+      {html:'\\('+flipRel+'\\)', ok:false, msg:'Возьмите \\(x='+(Math.max(a,b)+2)+'\\). Здесь основание и аргумент больше 1. Сравните знаки логарифма и дроби. Нужно ли разворачивать неравенство?'}
     ];
     shuffle(opts);
-    const qHtml='<div style="font-size:.92rem;color:var(--ink-2,#4E5778);margin-bottom:8px;font-family:var(--font-body)">Равносильное рациональное неравенство (при ОДЗ \\('+fTex+'>0,\\ '+gTex+'>0\\)) для</div>\\(\\log_{'+gTex+'}('+fTex+')\\ '+REL_TEX[rel]+'\\ 0\\)';
+    const qHtml='<div style="font-size:.92rem;color:var(--ink-2,#4E5778);margin-bottom:8px;font-family:var(--font-body)">Сохраняем ОДЗ \\('+fTex+'>0,\\ '+gTex+'>0,\\ x\\ne '+(a+1)+'\\)</div>\\(\\log_{'+gTex+'}('+fTex+')\\ '+REL_TEX[rel]+'\\ 0\\)';
     const atoms={steps:[
-      'Сравниваем логарифм с нулём, то есть с \\(\\log_{g}1\\). Знак логарифма даёт правило: \\(\\operatorname{sign}\\log_{g}f=\\operatorname{sign}\\dfrac{f-1}{g-1}\\) (при \\(f>0,\\ g>0\\)).',
+      'Обозначим \\(g='+gTex+'\\), \\(f='+fTex+'\\). При \\(g>0,\\ g\\ne1,\\ f>0\\) логарифм \\(\\log_g f=\\dfrac{\\ln f}{\\ln g}\\). Сравните аргумент и основание с единицей.',
       'Поэтому \\(\\log_{'+gTex+'}('+fTex+')\\ '+REL_TEX[rel]+'\\ 0\\) равносильно \\(\\dfrac{'+num+'}{'+den+'}\\ '+REL_TEX[rel]+'\\ 0\\): в числителе \\(f-1\\), в знаменателе \\(g-1\\).',
-      'Дробная форма удобнее произведения \\((f-1)(g-1)\\): она автоматически исключает \\(g=1\\). Дальше — обычный метод интервалов с учётом ОДЗ.'
+      inverseWhy
     ], fig:null};
     return {qHtml, options:opts, atoms};
   });
@@ -3898,7 +3946,7 @@ function mountLogMethodPicker(box){
         ['F','Цепочки-произведения логарифмов нет — телескопу нечего сокращать.']],
      atoms:['Сигнал к свойствам: два логарифма с <b>одинаковым основанием</b>, соединённых знаком «\\(+\\)».',
             'Сумма логарифмов = логарифм произведения: \\(\\log_2 x+\\log_2(x+6)=\\log_2\\big(x(x+6)\\big)\\); правую часть пишем как \\(\\log_2 16\\).',
-            'Сворачивание сужает ОДЗ, поэтому сразу выписываем условия \\(x>0,\\ x+6>0\\) и переходим к равносильной системе.']},
+            'Сохраните \\(x>0,\\ x+6>0\\). При \\(x=-7\\) произведение равно 7 и удовлетворяет условию \\(x(x+6)\\leq16\\), но оба исходных логарифма не определены.']},
 
     {ineq:'\\log_3(x+2)+\\log_3(8-x)\\leq 1+\\log_3(x+4)', ok:'A',
      okMsg:'Все основания одинаковы (3). Слева сворачиваем сумму в \\(\\log_3\\big((x+2)(8-x)\\big)\\), единицу пишем как \\(\\log_3 3\\), а \\(\\log_3(x+4)\\) переносим: получаем \\(\\log_3\\dfrac{(x+2)(8-x)}{x+4}\\leq\\log_3 3\\).',
@@ -3920,19 +3968,19 @@ function mountLogMethodPicker(box){
 
     /* ---- C: переменное основание ---- */
     {ineq:'\\log_{6-x}(8x-x^2-12)\\geq 1', ok:'C',
-     okMsg:'Основание \\(6-x\\) зависит от \\(x\\) — это переменное основание. Единицу пишем как \\(\\log_{6-x}(6-x)\\) и рационализируем: \\(\\dfrac{(8x-x^2-12)-(6-x)}{(6-x)-1}\\geq0\\).',
+     okMsg:'На ОДЗ \\(2< x<6,\\ x\\ne5\\) основание \\(6-x\\) зависит от \\(x\\) — это переменное основание. Единицу пишем как \\(\\log_{6-x}(6-x)\\) и рационализируем: \\(\\dfrac{(8x-x^2-12)-(6-x)}{(6-x)-1}\\geq0\\).',
      d:[['A','Логарифм один — сворачивать в произведение нечего; трудность именно в переменном основании.'],
         ['D','Замена \\(t=\\log\\dots\\) не спасёт: само основание меняется вместе с \\(x\\).'],
-        ['B','Рационализация по числу \\(\\log_c u\\sim u-1\\) — для постоянного основания. Здесь основание переменное, нужна дробь \\(\\dfrac{f-1}{g-1}\\).']],
+        ['B','Сначала перенесите единицу влево. Как учесть, что основание \\(6-x\\) может быть и больше, и меньше единицы?']],
      atoms:['Главный признак: в основании стоит выражение с \\(x\\) — \\(\\log_{6-x}(\\dots)\\). Значит, метод переменного основания.',
             'Сравнение с числом превращаем в сравнение логарифмов: \\(1=\\log_{6-x}(6-x)\\).',
             'Рационализация \\(\\log_g f-\\log_g g\\sim\\dfrac{f-g}{g-1}\\) сама учитывает, больше или меньше единицы основание; ОДЗ: аргумент \\(>0\\), основание \\(>0,\\ \\neq1\\).']},
 
     {ineq:'\\log_{5x}(x^2-14x+48)<1', ok:'C',
-     okMsg:'Основание \\(5x\\) содержит \\(x\\). Пишем \\(1=\\log_{5x}(5x)\\) и рационализируем: \\(\\dfrac{(x^2-14x+48)-5x}{5x-1}<0\\).',
+     okMsg:'На ОДЗ \\(x>0,\\ x\\ne0{,}2,\\ (x-6)(x-8)>0\\) основание \\(5x\\) содержит \\(x\\). Пишем \\(1=\\log_{5x}(5x)\\) и рационализируем: \\(\\dfrac{(x^2-14x+48)-5x}{5x-1}<0\\).',
      d:[['A','Логарифм один, суммы нет — свойство сворачивания ни при чём.'],
         ['D','Замена одной переменной не уберёт зависимость основания от \\(x\\).'],
-        ['B','Формула \\(\\log_c u\\sim u-1\\) — только для числового основания; здесь основание \\(5x\\) переменное.']],
+        ['B','При \\(x=0{,}1\\) основание меньше 1, а при \\(x=1\\) больше 1. Как учесть оба случая при сравнении с единицей?']],
      atoms:['Основание \\(5x\\) — выражение с \\(x\\): это сразу метод переменного основания.',
             'Сравнение с единицей \\(=\\log_{5x}(5x)\\), затем \\(\\log_{5x}A-\\log_{5x}(5x)\\sim\\dfrac{A-5x}{5x-1}\\).',
             'ОДЗ строгая: \\(x^2-14x+48>0,\\ 5x>0,\\ 5x\\neq1\\) — точку, где основание равно 1, выкалываем.']},
@@ -3992,7 +4040,7 @@ function mountLogMethodPicker(box){
         ['A','Суммы логарифмов нет, есть произведение — собрать в один логарифм по «\\(\\log+\\log\\)» не получится.']],
      atoms:['Произведение трёх множителей сравнивается с нулём — работаем со знаком каждого через знакотождественную замену.',
             'Числовой логарифм: \\(\\log_3(x-1)^2\\sim(x-1)^2-1=x(x-2)\\). Переменное основание: \\(\\log_{x+3}(x+2)\\sim\\dfrac{x+1}{x+2}\\).',
-            'Подставляем множители, сокращаем общий положительный множитель и решаем рациональное неравенство методом интервалов при ОДЗ.']},
+            'На ОДЗ \\(x>-2,\\ x\\ne1\\) общий множитель \\(x+2\\) положителен. Сократите его и сохраните запрет \\(x\\ne1\\) при выборе промежутков.']},
 
     /* ---- F: телескоп ---- */
     {ineq:'\\log_x(x+1)\\cdot\\log_{x+1}(x+2)\\cdots\\log_{x+5}(x+6)\\leq 2', ok:'F',
@@ -4016,12 +4064,12 @@ function mountLogMethodPicker(box){
 
   const ico='<path d="M9 6h11M9 12h11M9 18h11M4 6l1.4 1.4L8 4.6M4 12l1.4 1.4L8 10.6M4 18l1.4 1.4L8 16.6"/>';
   makeMcqTrainer(box, ico, 'Тренажёр: распознай приём',
-    'Определите верный первый шаг — ещё до решения', 'lpick-score', function(){
+    'Выберите приём, который сразу упрощает запись. У задачи могут быть и другие решения.', 'lpick-score', function(){
     const it=PICK[Math.floor(Math.random()*PICK.length)];
     const options=[{html:M[it.ok], ok:true, msg:it.okMsg}];
     it.d.forEach(p=>options.push({html:M[p[0]], ok:false, msg:p[1]}));
     shuffle(options);
-    const qHtml='<div style="font-size:.92rem;color:var(--ink-2,#4E5778);margin-bottom:8px;font-family:var(--font-body)">Какой приём — верный <b>первый шаг</b> к решению?</div>\\('+it.ineq+'\\)';
+    const qHtml='<div style="font-size:.92rem;color:var(--ink-2,#4E5778);margin-bottom:8px;font-family:var(--font-body)">Какой <b>первый шаг</b> здесь наиболее прямой?</div>\\('+it.ineq+'\\)';
     return {qHtml, options, atoms:{steps:it.atoms, fig:null}};
   });
 }

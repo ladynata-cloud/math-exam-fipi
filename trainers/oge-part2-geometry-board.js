@@ -4,9 +4,162 @@
 (function(root,doc){
 'use strict';
 const page=Number((root.location.pathname.match(/oge-task(23|24|25)-/)||[])[1]);
-if(!page||!root.OgeCourseSharedMode||new URLSearchParams(root.location.search).get('selftest')==='1')return;
+if(!page||new URLSearchParams(root.location.search).get('selftest')==='1')return;
 const ids={23:'oge-task23-geometry-calculations',24:'oge-task24-proofs',25:'oge-task25-geometry'};
 const q=(s,host=doc)=>host.querySelector(s), qa=(s,host=doc)=>Array.from(host.querySelectorAll(s));
+// Personal pages have a local answer and notebook. Shared rooms use the
+// original protocol below and never initialize these storage handlers.
+if(!root.OgeCourseSharedMode){
+ if(root.OgeCourseSharedMode===false&&root.OgeCourseProof)installPersonalPractice();
+ return;
+}
+function installPersonalPractice(){
+  const e=(tag,text,cls)=>{
+   const node=doc.createElement(tag);
+   if(text!=null)node.textContent=text;
+   if(cls)node.className=cls;
+   return node;
+  };
+  const installed=new WeakSet();
+  const draftStore='oge-course-proof-drafts-v1';
+  function readMap(storageKey,fallback={}){
+   try{
+    const saved=JSON.parse(root.localStorage.getItem(storageKey)||'{}');
+    if(saved&&typeof saved==='object'&&!Array.isArray(saved))return saved;
+   }catch(_){}
+   return fallback;
+  }
+  let drafts=readMap(draftStore);
+  // При одновременном редактировании оставляем текст первой вкладки на месте.
+  // Вторая вкладка работает со своей копией, даже если карточка перерисована.
+  const activeCopies=new Map();
+  const originalKey=id=>id.replace(/^copy\|\d+\|/,'');
+  function draftArchive(section,key,getCurrentKey){
+   const archive=e('details',null,'ocp-writing-note');
+   const title=e('summary');
+   title.className='ocp-writing-note';title.style.cssText='cursor:pointer;padding:12px 0;color:#176747';
+   const list=e('div');list.style.overflowWrap='anywhere';
+   archive.append(title,list);section.append(archive);
+   function refresh(){
+    const saved=readMap(draftStore,drafts);
+    const ids=Object.keys(saved).reverse().filter(id=>id!==getCurrentKey()&&originalKey(id).startsWith(page+'|')&&typeof saved[id]==='string'&&saved[id].trim());
+    const same=ids.filter(id=>originalKey(id)===key);
+    title.textContent=same.length?'Другие версии этой записи · '+same.length+' и записи к другим задачам':'Мои записи к другим задачам';
+    if(!archive.open)return;
+    list.replaceChildren();
+    for(const id of [...same,...ids.filter(id=>originalKey(id)!==key)]){
+     const taskKey=originalKey(id),type=taskKey.split('|')[1];
+     const fromBank=page===24&&typeof byId==='object'?byId[type]:page===25&&typeof byId==='function'?byId(+type):null;
+     const label=fromBank?.title||'тип '+type.replace(/^t/,'');
+     const version=id===taskKey?'Основная запись':'Копия от '+new Date(+id.split('|')[1]).toLocaleString('ru-RU');
+     const condition=page===23?taskKey.slice(3):'№'+page+' · '+label;
+     const headingText=taskKey===key?version:condition+(id===taskKey?'':' · '+version);
+     const entry=e('details'),heading=e('summary',headingText),body=e('p',saved[id]);
+     entry.open=taskKey===key;
+     heading.style.cssText='cursor:pointer;padding:10px 0';
+     body.style.whiteSpace='pre-wrap';entry.append(heading,body);list.append(entry);
+    }
+    if(!list.childElementCount)list.append(e('p','Других записей к заданию №'+page+' пока нет.'));
+   }
+   archive.addEventListener('toggle',refresh);refresh();
+   return refresh;
+  }
+  function connectNotebook(section){
+   if(installed.has(section))return;
+   const key=section.dataset.taskKey;
+   const textarea=q('textarea',section),note=q('p.ocp-writing-note',section);
+   if(!key?.startsWith(page+'|')||!textarea||!note)return;
+   installed.add(section);
+   drafts=readMap(draftStore,drafts);
+   let id=activeCopies.get(key)||key;
+   textarea.value=typeof drafts[id]==='string'?drafts[id]:'';
+   let lastSeen=textarea.value;
+   const refresh=draftArchive(section,key,()=>id);
+   const conflictNotice='В другой вкладке изменили эту запись. Ваш текст сохраняется отдельной копией. Обе версии можно прочитать ниже.';
+   if(id!==key)note.textContent=conflictNotice;
+   note.setAttribute('role','status');
+   // Capture only this field's input before the original single-tab writer.
+   // This ensures a single save and keeps the other tab's draft intact.
+   section.addEventListener('input',event=>{
+    if(event.target!==textarea)return;
+    event.stopPropagation();
+    // Перед обновлением читаем записи других заданий из соседних вкладок.
+    drafts=readMap(draftStore,drafts);
+    const current=typeof drafts[id]==='string'?drafts[id]:'';
+    const conflict=current!==lastSeen&&current!==textarea.value;
+    if(conflict){
+     let stamp=Date.now();
+     while(Object.hasOwn(drafts,'copy|'+stamp+'|'+key))stamp++;
+     id='copy|'+stamp+'|'+key;
+     activeCopies.set(key,id);
+    }
+    delete drafts[id];
+    if(textarea.value)drafts[id]=textarea.value;
+    lastSeen=textarea.value;
+    const keys=Object.keys(drafts);
+    if(keys.length>100){
+     const oldest=keys.find(k=>originalKey(k)!==key)||keys.find(k=>k!==id&&k!==key);
+     if(oldest)delete drafts[oldest];
+    }
+    try{root.localStorage.setItem(draftStore,JSON.stringify(drafts));}
+    catch(_){note.textContent='Запись остаётся на этой странице. Сохранение в браузере сейчас недоступно.';return;}
+    if(conflict){note.textContent=conflictNotice;refresh();}
+   },true);
+  }
+  // Карточки выбора типа задания должны работать и без мыши.
+  function prepareTypeCards(){
+   for(const card of doc.querySelectorAll('#view .mcard,#panel-train .tcard,#panel-learn .tcard')){
+    if(card.hasAttribute('tabindex'))continue;
+    card.setAttribute('role','button');card.tabIndex=0;
+    card.addEventListener('keydown',event=>{
+     if(event.target!==card||event.defaultPrevented||!['Enter',' '].includes(event.key))return;
+     event.preventDefault();if(!event.repeat)card.click();
+    });
+   }
+  }
+
+  // Ошибка в записи не расходует попытку и не становится верным ответом.
+  function validateNotation(event){
+   if(event.type==='keydown'&&event.key!=='Enter')return;
+   const target=event.target;
+   let fields=[],message='';
+   if(page===23){
+    if(event.type==='keydown'?!target.matches('.ans-inp'):!target.closest('button[data-board-action]'))return;
+    const row=target.closest('.ans-row');
+    if(!row)return;
+    fields=qa('.ans-inp',row).filter(input=>{
+     const v=input.value.replace(/\s+/g,'');
+     return /√|sqrt|корень/i.test(v)&&/[()]/.test(v)&&!/(?:√|sqrt|корень)\([^()]+\)$/i.test(v);
+    });
+    message='Проверьте скобки. Например, 3√2 или 3√(2).';
+   }else if(page===25){
+    if(event.type==='keydown'?!target.matches('input.num,#gAsk'):!target.closest('[data-act="tr-check"],[data-act="g-check"],[data-act="exam-answer"]'))return;
+    const panel=target.closest('#panel-train,#panel-exam');
+    if(!panel)return;
+    const guided=target.matches('#gAsk')||target.closest('[data-act="g-check"]');
+    fields=qa(guided?'#gAsk':'input[data-ai]',panel).filter(input=>{
+     const v=input.value.trim();
+     return v&&!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(v);
+    });
+    message='Впишите одно число без пробелов между цифрами, например 7,5.';
+   }
+   const field=fields.find(input=>!input.disabled);
+   if(!field)return;
+   event.preventDefault();event.stopImmediatePropagation();
+   field.setCustomValidity(message);field.reportValidity();field.setCustomValidity('');
+  }
+  if(page!==24){
+   doc.addEventListener('click',validateNotation,true);
+   doc.addEventListener('keydown',validateNotation,true);
+  }
+
+  function refreshPersonal(){
+   prepareTypeCards();
+   for(const section of qa('.ocp-writing[data-task-key]'))connectNotebook(section);
+  }
+  refreshPersonal();
+  new MutationObserver(refreshPersonal).observe(doc.body,{childList:true,subtree:true});
+}
 const clone=x=>JSON.parse(JSON.stringify(x));
 const host=()=>q(page===23?'.train-host':page===24?'#view':'#panel-train');
 const inputs=()=>qa('input.ans-inp,input[data-ai],#gAsk',host()).filter(x=>!x.disabled&&!x.readOnly);
@@ -86,7 +239,7 @@ function start(){if(started)return;started=true;const main=q(page===23?'#main':p
  const label=doc.createElement('label');label.textContent='Тип задачи ';const picker=doc.createElement('select');picker.id='oge-part2-type';types().forEach(t=>{const option=doc.createElement('option');option.value=t.key;option.textContent=t.name;picker.append(option);});label.append(picker);controls.append(label);picker.addEventListener('change',()=>next(picker.value));
  if(page===24){const label=doc.createElement('label');label.textContent='Режим ';const select=doc.createElement('select');select.id='oge-part2-mode';[['train','Тренировка'],['recall','По памяти'],['justify','Обоснуй']].forEach(([value,text])=>{const o=doc.createElement('option');o.value=value;o.textContent=text;select.append(o);});label.append(select);controls.append(label);select.addEventListener('change',()=>next(task.key,select.value));}
  const button=doc.createElement('button');button.type='button';button.className='btn';button.textContent='Новая задача';button.addEventListener('click',()=>next());controls.append(button);const status=doc.createElement('p');status.id='oge-part2-status';status.textContent='Общая тренировка: полное решение записывайте с обоснованиями. Личный зачёт здесь не сохраняется.';status.style.cssText='flex-basis:100%;font-size:13px;margin:0';controls.append(status);main.before(controls);
- const style=doc.createElement('style');style.textContent='#courseSettings,.minimal-navigation,.tabs{display:none!important}#oge-part2-controls select{max-width:100%;padding:7px}';doc.head.append(style);
+ const style=doc.createElement('style');style.textContent='#courseSettings,.minimal-navigation,.tabs{display:none!important}#oge-part2-controls label{min-width:0;max-width:100%}#oge-part2-controls select{box-sizing:border-box;max-width:100%;padding:7px}';doc.head.append(style);
  next(types()[0].key,'train');previous=JSON.stringify(state());
  root.getBoardTrainerState=state;root.applyBoardTrainerState=apply;
  root.MathExamBoard.register({id:ids[page],version:'1.0.0',stateSchemaVersion:1,parentOrigin:root.location.origin,getState:state,applyState:apply,subscribe(fn){notify=fn;return()=>{notify=()=>{};};}});

@@ -1090,7 +1090,7 @@ a.trainer-catalog:focus-visible { outline:3px solid #12599d; outline-offset:3px;
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="trainer-breadcrumbs"><a class="trainer-catalog" href="/ege-profil/#course-catalog">Каталог курса · №1–19</a> <a href="../index.html" class="home-link">Обзор</a></div>
+      <div class="trainer-breadcrumbs"><a class="trainer-catalog" href="/ege-profil/#course-catalog">Каталог курса · №1–19</a> <a href="https://mathexam.space/ege-profil/index.html" class="home-link">Обзор</a></div>
       <h1>Финансовая математика: нестандартные схемы</h1>
       <p>Вклады, графики, кредиты, штрафы, сравнение планов.</p>
     </div>
@@ -4189,6 +4189,23 @@ document.addEventListener('DOMContentLoaded', init);
   let nextDialogId = 0;
   let directOpenUsed = false;
   let canSave = true;
+  // Practice needs a native modal to isolate keyboard input and focus.
+  // Keep the original map and its single request in non-modal clients.
+  let rehearsal;
+  if (root.MathExamTrainerOffline && root.ProfileRehearsal) {
+    rehearsal = Promise.resolve(root.ProfileRehearsal);
+  } else if (typeof document !== 'undefined' && document.currentScript?.src &&
+      typeof root.HTMLDialogElement?.prototype.showModal === 'function' &&
+      root.self === root.top && /^https?:$/.test(location.protocol) &&
+      /^\/(?:ege-profil\/(?!exam\/|homework\/)|trainers\/ege-profile\/)/.test(location.pathname)) {
+    const script = document.createElement('script');
+    script.src = new URL('rehearsal/entry.js', document.currentScript.src).href;
+    rehearsal = new Promise(resolve => {
+      script.onload = () => resolve(root.ProfileRehearsal);
+      script.onerror = () => resolve(null);
+    });
+    document.head.append(script);
+  }
 
   function normalized(value) {
     return String(value).normalize('NFKC').toLowerCase().trim()
@@ -4491,6 +4508,9 @@ document.addEventListener('DOMContentLoaded', init);
     dialog.append(body);
     entry.append(open, dialog);
     container.append(entry);
+    rehearsal?.then(api => {
+      if (entry.isConnected) api?.attach(entry, options.beforeLeave);
+    });
 
     function show() {
       const current = options.preferred?.();

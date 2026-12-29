@@ -1,4 +1,5 @@
 'use strict';
+const {restoreLitresEdits} = require('./oge-litres-preservation.cjs');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {JSDOM,ResourceLoader,VirtualConsole}=require('jsdom');
 const {restoreHistoricalBytes}=require('./oge-book-exam-corrections.cjs');
@@ -63,7 +64,8 @@ const inlineHashes={
 test('all eight inline engines match the mirror-audit snapshots after exact approved display changes',()=>{
  for(const [n,suffix]of Object.entries(files)){
   const file='trainers/oge-task'+n+'-'+suffix+'.html';
-  const html=restoreGraphScale(file,restoreHistoricalBytes(file,fs.readFileSync(path.join(root,file),'utf8')));
+  const source=restoreLitresEdits(file,fs.readFileSync(path.join(root,file),'utf8'));
+  const html=restoreGraphScale(file,restoreHistoricalBytes(file,source));
   let scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(x=>!(/\bsrc\s*=/.test(x[1]))).map(x=>x[2]).join('\n');
   // The 2027 copy update changes these two displayed sentences only.
   // Keep the reviewed full-engine digest, including all mathematics and grading.

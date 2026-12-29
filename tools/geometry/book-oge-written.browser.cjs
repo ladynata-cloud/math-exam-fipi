@@ -17,6 +17,35 @@ async function openPrinted(page, entry) {
   await page.locator('article a.go[href="' + entry + '"]').click();
   assert.equal(new URL(page.url()).pathname, entry);
 }
+// A late redraw from the first wrong card used to replace all three
+// quiz options after a fast transition. Keep the normal click path too.
+async function checkFastProof(page, entry) {
+  await page.goto(entry);
+  await page.evaluate(() => {
+    const pick = text => {
+      const card = [...document.querySelectorAll('#pool button')].find(b => b.textContent.startsWith(text));
+      if (!card) throw Error('Missing proof card ' + text);
+      card.click();
+    };
+    for (const text of ['Измерим стороны', 'Так как ∠A', 'AB = A₁B₁, поэтому',
+      'AC = A₁C₁, поэтому', 'Точки B и C', 'Треугольники полностью']) pick(text);
+    document.querySelector('#nextBtn').click();
+  });
+  const question = page.getByRole('button', {name: /^Если равный угол лежит не между/});
+  assert(await question.isVisible(), 'Quiz should open immediately');
+  // Span the original 420 ms timer, even if the question was initially visible.
+  await page.waitForTimeout(650);
+  assert(await question.isVisible(), 'Old distractor erased the quiz');
+  assert.equal(await page.locator('#pool button').count(), 3);
+  const wrong = page.getByRole('button', {name: /^Без разницы/});
+  await wrong.click();
+  assert(await wrong.isDisabled());
+  assert(await page.locator('#fin').isHidden());
+  await question.click();
+  assert.match(await page.locator('#finLbl').innerText(), /Ошибок по пути: 2\./);
+  await page.getByRole('button', {name: 'Собрать ещё раз'}).click();
+  assert(await page.getByRole('button', {name: /Измерим стороны/}).isEnabled());
+}
 async function finishProof(page) {
   await page.getByRole('button', {name: /Измерим стороны/}).click();
   await page.getByRole('button', {name: /Подсказка/}).click();
@@ -51,6 +80,62 @@ async function checkPractice(page, number, answer, route) {
   await section.locator('summary').click();
   assert((await solution.innerText()).includes(answer));
 }
+async function checkProofSketch(context, url) {
+  let page = await context.newPage();
+  try {
+    await page.goto(url);
+    await page.locator('[data-stage="1"]').click();
+    const investigation = page.locator('#geo-board');
+    const originalPoints = await investigation.locator('.point-select option').count();
+    await page.locator('[data-stage="5"]').click();
+    const text = 'Радиус перпендикулярен касательной в точке касания.';
+    await page.locator('#written').fill(text);
+    await page.locator('[data-stage="2"]').click();
+    const online = new URL(url).protocol === 'https:';
+    if (online) await page.locator('.layout + [data-oge-school]').waitFor();
+    const sketch = () => page.locator('#proof-board');
+    const openSketch = () => page.getByText('Свободное поле для чертежа к доказательству', {exact: true}).click();
+    await openSketch();
+    const initialPoints = await sketch().locator('.point-select option').count();
+    const initialSegments = await sketch().locator('.object-select option').count();
+
+    async function addPoint() {
+      await sketch().getByText('Все инструменты и точный выбор', {exact: true}).click();
+      await sketch().locator('[data-tool="point"]').click();
+      await sketch().locator('.point-x').fill('320');
+      await sketch().locator('.point-y').fill('85');
+      await sketch().locator('[data-act="move"]').click();
+    }
+    await addPoint();
+    const added = await sketch().locator('.point-select option').last().getAttribute('value');
+    await sketch().locator('[data-tool="segment"]').click();
+    for (const point of ['A', added]) {
+      await sketch().locator('.point-select').selectOption(point);
+      await sketch().locator('[data-act="select"]').click();
+    }
+    assert.equal(await sketch().locator('.object-select option').count(), initialSegments + 1);
+    await page.locator('[data-stage="1"]').click();
+    if (online) await page.locator('[data-oge-school] + #oge-book-step').waitFor();
+    assert.equal(await investigation.locator('.point-select option').count(), originalPoints);
+    await page.locator('[data-stage="2"]').click();
+    assert.equal(await sketch().locator('.object-select option').count(), initialSegments + 1);
+
+    await page.close();
+    page = await context.newPage();
+    await page.goto(url);
+    assert.equal(await sketch().locator('.point-select option').count(), initialPoints + 1);
+    assert.equal(await sketch().locator('.object-select option').count(), initialSegments + 1);
+    await openSketch();
+    await sketch().locator('[data-act="reset"]').click();
+    await page.reload();
+    assert.equal(await sketch().locator('.object-select option').count(), initialSegments);
+    assert.equal(await sketch().locator('.point-select option').count(), initialPoints);
+    await page.locator('[data-stage="5"]').click();
+    assert.equal(await page.locator('#written').inputValue(), text);
+  } finally {
+    await page.close();
+  }
+}
 async function run() {
   const browser = await chromium.launch({executablePath: process.env.GEOMETRY_CHROMIUM || undefined, args: ['--no-sandbox']});
   try {
@@ -67,6 +152,8 @@ async function run() {
       });
       const page = await context.newPage();
       await openPrinted(page, proof);
+      await checkFastProof(page, page.url());
+      await openPrinted(page, proof);
       await finishProof(page);
       await checkPractice(page, 24, 'AB ∥ CD', 'route-second-n24-congruence');
       await page.getByRole('button', {name: 'Собрать ещё раз'}).click();
@@ -77,6 +164,7 @@ async function run() {
       await checkPractice(page, 25, '24 см', 'task:n23-q-tangent');
       await page.getByRole('button', {name: 'Вернуться к работе'}).click();
       assert(await page.locator('#written').isVisible());
+      await checkProofSketch(context, origin + tangent);
       await context.close();
     }
     if (process.env.GEOMETRY_OFFLINE_FOLDER) {
@@ -84,6 +172,7 @@ async function run() {
       const page = await context.newPage();
       for (const [id, file, finish, expected] of [[24, proof, finishProof, 'AB ∥ CD'], [25, tangent, finishTangent, '24 см']]) {
         const local = path.join(process.env.GEOMETRY_OFFLINE_FOLDER, file.slice('/geometry-course/'.length));
+        if (id === 24) await checkFastProof(page, pathToFileURL(local).href);
         await page.goto(pathToFileURL(local).href);
         await finish(page);
         const section = page.locator('section[aria-labelledby="oge' + id + '-written"]');
@@ -93,6 +182,9 @@ async function run() {
         assert((await solution.innerText()).includes(expected));
         assert.equal(new URL(await section.getByRole('link').getAttribute('href')).origin, origin);
       }
+      await checkProofSketch(context, pathToFileURL(path.join(
+        process.env.GEOMETRY_OFFLINE_FOLDER, tangent.slice('/geometry-course/'.length)
+      )).href);
       await context.close();
       console.log('OGE_BOOK_GEOMETRY_OFFLINE_OK');
     }

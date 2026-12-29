@@ -144,7 +144,8 @@ async function accept(page, value) {
     await vectorEntry.waitFor();
     assert.equal(await vectorEntry.getByRole('link', { name: 'Начать с основ' }).count(), 1);
     for (const lesson of vectorStarters) {
-      for (const [index, task] of lesson.tasks.slice(0, 3).entries()) {
+      const tasks = globalThis.ProfileVectorPractice[lesson.id] || lesson.tasks;
+      for (const [index, task] of tasks.slice(0, 3).entries()) {
         await vectorEntry.waitFor();
         assert.equal(await vectorPage.locator('[data-vector-exam-practice]').count(), 0);
         await vectorEntry.locator('[data-exam-start="2"]').click();

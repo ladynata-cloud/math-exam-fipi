@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123f3b">
+<title>Как сложить дроби с разными знаменателями • Урок на лентах | MathExam</title>
+<meta name="description" content="Интерактивный урок для 5–6 классов. Соедини отрезки ленты, подбери одинаковые доли, проверь свою догадку и реши новую задачу без подсказок.">
+<link rel="canonical" href="https://mathexam.space/route/fractions/lesson/">
+<style>
+:root{--ink:#103b37;--slate:#45645e;--teal:#006858;--edge:#ceddd5;--sand:#f5f5ec;--light:#e5f4ed;--amber:#94500b;--gold:#ffce80}
+*{box-sizing:border-box}
+html{font:17px/1.48 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--sand)}
+body,h1,h2,p,ol,ul,figure,fieldset{margin:0}
+body{background:radial-gradient(ellipse at 85% 80%,#dfeee265,transparent 65%);min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+button,a,summary{touch-action:manipulation}
+button,a,summary,input{outline-offset:4px}
+:focus-visible{outline:3px solid #ab4904}
+h2:focus{outline:none}
+button,summary{cursor:pointer}
+a{color:var(--teal);text-underline-offset:4px}
+button{border-radius:12px;border:1px solid #9bb9ad;min-height:46px;padding:11px 18px;font-size:1rem;font-weight:630;background:white;line-height:1.32}
+button:hover{border-color:var(--teal);background:var(--light)}
+button:active{transform:translateY(1px)}
+button.main{background:var(--teal);border-color:var(--teal);color:white}
+button.main:hover{background:var(--ink)}
+button.sub{color:var(--teal);background:none;border-color:transparent;padding-inline:8px;text-decoration:underline;text-underline-offset:4px;font-size:.94rem}
+button.sub:hover{background:#edf6f1}
+[hidden]{display:none!important}
+header{background:white;border-bottom:1px solid var(--edge)}
+nav,main,footer{width:min(820px,93%);margin:0 auto}
+nav,.line,.toolrow,.toolbar,.row,.answerline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav,.line,.toolbar{justify-content:space-between}
+nav{padding:11px 0;font-size:.87rem;font-weight:630}
+.brand{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--ink);font:bold 23px Georgia,serif}
+.brand b{font:normal 23px Georgia,serif;display:grid;place-items:center;background:var(--ink);color:white;border-radius:10px;width:36px;height:36px}
+#navslot{min-width:44px;min-height:44px;margin-left:4px;display:flex}
+#quick{margin-left:auto}
+main{padding:24px 0 14px}
+h1{font:bold clamp(28px,4vw,38px)/1.18 Georgia,serif;letter-spacing:-.025em}
+.mini{font-size:.82rem;font-weight:600;color:var(--slate)}
+#journey{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:0;margin:19px 0}
+#journey li{font-size:.81rem;color:var(--slate);font-weight:600;display:grid;gap:6px}
+#journey li:before{content:"";height:5px;border-radius:4px;background:#d2dfd7}
+#journey li.done:before{background:#6cb4a2}
+#journey li[aria-current]{color:#005247;font-weight:740}
+#journey li[aria-current]:before{background:var(--teal)}
+#paper{background:#fff;border-radius:25px;border:1px solid var(--edge);box-shadow:0 12px 32px #12383208;overflow-wrap:anywhere}
+#form{padding:clamp(19px,4.6vw,35px);display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+h2{font:700 clamp(23px,4vw,31px)/1.15 system-ui,sans-serif;letter-spacing:-.034em;scroll-margin-top:18px}
+.intro{color:var(--slate);margin-top:8px;max-width:63ch}
+.figure{border:1px solid #d6e5de;border-radius:17px;padding:19px 23px;background-color:#f5f9f5;background-image:radial-gradient(#d9e8de 1px,transparent 1px);background-size:14px 14px}
+.scale{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--slate);font-size:.81rem;margin:0 0 7px 59px;font-variant-numeric:tabular-nums}
+.scale:before{content:"0"}
+.scale i{flex:1;height:9px;border-left:1px solid #809d93;border-right:1px solid #809d93;background:linear-gradient(#809d93,#809d93) center/100% 1px no-repeat}
+.strip{display:grid;grid-template-columns:49px 1fr;gap:10px;align-items:center;margin-top:15px}
+.strip:first-of-type{margin-top:0}
+.strip>.tag{text-align:center;font:600 21px Georgia,serif}
+.bar{position:relative;height:42px;border-radius:5px;background:#fff;box-shadow:0 0 0 1.4px #82a399}
+.bar .fill{position:absolute;inset-block:0;left:0;background:#68c6ae;border-radius:4px 0 0 4px}
+.bar .ochre{background:repeating-linear-gradient(125deg,#f5b958,#f5b958 6px,#ffcf7c 6px,#ffcf7c 10px)}
+.bar .rose{background:#eaa48b}
+.tick{position:absolute;top:0;height:100%;width:1px;background:#365e58}
+.edge{position:absolute;inset-block:-4px;border-left:2px solid #103b37;z-index:1}
+.edge.miss{border-color:#ad3a14;border-left-style:dashed}
+.compare{position:absolute;inset-block:-8px;border-left:2px dashed #13695b}
+.bar.grow .ochre{animation:join .46s ease-out}
+@keyframes join{from{transform:translateX(-80%);opacity:.1}}
+figcaption{font-size:.87rem;color:var(--slate);margin-top:16px;text-align:center}
+.math,.lineeq{font:600 clamp(25px,4vw,33px)/1.18 Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.lineeq,.answerline{display:flex;align-items:center;justify-content:center;gap:.37em;flex-wrap:wrap}
+.fr{display:inline-grid;text-align:center;vertical-align:middle;align-items:center;font-family:Georgia,serif;line-height:1.09;font-variant-numeric:lining-nums tabular-nums}
+.fr>span{min-width:1.28em;padding:.06em .14em .09em}
+.fr>span+span{border-top:1.8px solid currentColor}
+input{width:3.1em;max-width:100%;font:600 23px/1.1 system-ui;text-align:center;background:#fcfdfa;border:1.5px solid #5c9183;border-radius:9px;height:46px;min-width:0}
+input:focus{background:#eaf7f1}
+input[aria-invalid=true]{border-color:#b64e22}
+input:read-only{background:#ecf5ee;border-color:transparent}
+.answerline{gap:12px;font-weight:620}
+#notice:not(:empty),.explain{background:#ffefd7;border-radius:13px;color:#6b3e11;padding:13px 17px;border-left:4px solid #d5862c}
+#notice.good,.explain{color:#124c3f;background:#e5f5ec;border-color:#42967a}
+#notice p+p,.explain p+p{margin-top:7px}
+#notice:empty{display:none}
+#notice button{margin:9px 6px 0 0;font-size:.92rem}
+.choice{display:flex;align-items:center;gap:13px;text-align:left;font-weight:540;width:100%}
+.choice i{border:1px solid #bdd4ca;flex:none;width:29px;height:29px;text-align:center;padding:2px;font-style:normal;font-size:16px;border-radius:50%;color:var(--teal)}
+.choice.unfit{border-color:#dd955b;background:#fffbf3}
+.choice.right{background:var(--light);border-color:#398967}
+.choices{display:grid;gap:9px}
+.toolrow{gap:10px}
+.toolbar{gap:4px;margin-top:6px}
+.toolbar button{font-size:.84rem;color:var(--slate)}
+.multiples{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:7px 0;font-weight:540}
+.multiples b{background:white;padding:3px 7px;border:1px solid #b3d2c8;border-radius:6px}
+small{font-size:.83rem}
+details summary{font-size:.9rem;font-weight:630;min-height:44px;padding:10px 0;color:var(--teal)}
+details p{margin:9px 0}
+details ol{padding-left:1.25rem}
+footer{font-size:.8rem;color:var(--slate);padding:6px 0 30px}
+footer p{margin-top:10px}
+#record{padding:16px 20px;border:1px solid var(--edge);border-radius:13px;background:white}
+#result{font:inherit;white-space:pre-line;margin:0;overflow-wrap:anywhere}
+#result:focus{outline-offset:3px}
+.mathrow{display:flex;gap:16px;justify-content:space-around;align-items:center;flex-wrap:wrap}
+.list{display:grid;gap:10px}
+.stamp{color:var(--teal);font-weight:660;font-size:.86rem;letter-spacing:.02em}
+.storybox{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;background:var(--light);border-radius:14px;padding:16px}
+.storybox label{line-height:1.6}
+.transform{display:flex;align-items:center;gap:12px 32px;justify-content:center;flex-wrap:wrap;margin:13px auto}
+.transform .lineeq{font-size:22px}
+#aid:empty,.toolbar:has(button[hidden]+button[hidden]){display:none}
+@media(min-width:700px) and (max-height:860px){
+ main{padding-top:16px}#journey{margin:12px 0}#form{gap:14px;padding:24px 30px}.figure{padding:15px 20px}.strip{margin-top:10px}
+}
+@media(max-width:550px){
+ html{font-size:16px}nav{padding:7px 0;gap:7px}.brand{font-size:19px}.brand b{width:31px;height:31px;font-size:20px}
+ main{padding-top:15px}#journey{margin:12px 0;gap:4px}#journey li{font-size:.71rem;gap:4px}h1{font-size:26px}
+ #paper{border-radius:17px}#form{padding:17px;gap:14px}.intro{margin-top:6px}
+ .figure{padding:11px 14px 13px}.bar{height:33px}.strip{grid-template-columns:34px 1fr;gap:9px;margin-top:10px}
+ .strip>.tag{font-size:18px}.scale{margin-left:43px}
+ figcaption{margin-top:10px;font-size:.82rem}.toolrow{gap:5px}.toolrow .main{width:100%}
+ .choice{padding:10px;gap:10px}.transform .lineeq{font-size:20px}.toolbar{flex-wrap:nowrap}.toolbar button{font-size:.8rem}
+ .mathrow{gap:8px}input{width:2.55em;font-size:21px}
+ .fr>span{padding-inline:.07em}.mathrow .lineeq{font-size:23px;gap:.22em}
+}
+@media(max-width:365px){#journey li{font-size:.65rem}.brand{font-size:17px}#form{padding:13px}.choice{gap:7px}.mathrow{display:grid}.lineeq{gap:.25em}.mini{font-size:.74rem}#quick{font-size:.8rem}}
+input.long{font-size:18px;width:5em;padding:2px}
+@media(max-height:740px){
+ nav{padding:3px 0}main{padding-top:10px}#journey{margin:9px 0}#form{gap:11px;padding-block:15px}
+ .figure{padding-block:10px}.bar{height:31px}.strip{margin-top:8px}
+}
+@media(max-height:670px) and (max-width:550px){
+ #duration{display:none}#journey{margin:7px 0}#journey li{gap:2px}main{padding-top:7px}
+ h1{font-size:22px}h2{font-size:20px}.intro{margin-top:4px;line-height:1.35}
+ #form{padding:12px;gap:9px}.bar{height:27px}.strip{margin-top:6px}
+ .figure{padding-block:7px}figcaption{margin-top:5px}.scale{margin-bottom:3px}
+ #form[data-phase="join"] figcaption{display:none}
+ .mathrow{display:flex;gap:4px}.mathrow .lineeq{font-size:20px}
+ .mathrow input:not(.long){width:2.2em}
+ .choice{font-size:.94rem;padding:7px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+@media print{header,footer,button,#journey,.toolbar{display:none!important}#paper{border:none;box-shadow:none}body,html{background:white}}
+</style>
+</head>
+<body>
+<header id="mathexam-home-navigation"><nav aria-label="Урок">
+<a href="/" data-mathexam-home-link class="brand" aria-label="MathExam — на главную"><b aria-hidden="true">∑</b> MathExam</a>
+<a id="quick" href="/route/fractions/">К тренировке</a><span id="navslot" data-school-navigator></span>
+</nav></header>
+<main>
+<div class="line"><h1>Сложение дробей</h1><span class="mini" id="duration">5–6 классы · 15–20 мин</span></div>
+<div class="explain" id="newer" hidden role="alert">В другой вкладке уже изменили это занятие. Здесь ответы временно не сохраняются. <button type="button" id="sync">Открыть сохранённый шаг</button></div>
+<ol id="journey" aria-label="Ход занятия"></ol>
+<section id="paper" aria-label="Текущий шаг">
+<noscript><div class="explain"><p>У четверти метра и шестой части метра разная длина. На метровой ленте отметь 12 равных клеток. Сколько их в каждом отрезке?</p><p>Четверть занимает 3 клетки, шестая часть — 2. Получилось 5 из 12, то есть 5/12 метра. Проверь себя на 2/9 + 1/6. Для интерактивной проверки включи JavaScript.</p></div></noscript>
+<form id="form" novalidate></form>
+</section>
+<div class="toolbar"><button id="history" class="sub" type="button">Ход решения</button><button class="sub" id="restart" type="button">Сначала</button></div>
+<section id="record" hidden><h2 tabindex="-1" id="recordTitle">Ход решения</h2><ol id="log"></ol><button class="sub" id="closeRecord">Вернуться к задаче</button></section>
+</main>
+<footer>
+<p id="saved"></p>
+<p id="privacy"><a href="/privacy/">Как сайт использует данные</a></p>
+</footer>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const key='mx.fractions.length.v1';
+const bank=[
+  [1,4,1,6],[2,9,1,6],[3,8,1,6],[2,7,1,3],[2,5,1,4],[1,3,3,8],
+  [1,6,1,8],[1,4,2,9],[3,10,1,4],[1,6,2,5]
+];
+const stages=['book','join','judge','grid','convert','sum','direct','solo','why','finish'];
+const milestone=['Смысл','Разрезы','Сумма','Задачи','Итог'];
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function data(i){
+  const [a,b,c,d]=bank[i],m=b*d/gcd(b,d),l=a*m/b,r=c*m/d,k=gcd(l+r,m);
+  return {a,b,c,d,m,l,r,x:(l+r)/k,y:m/k,eq:a+'/'+b+' + '+c+'/'+d};
+}
+const fresh=()=>({i:0,step:'join',n:0,raw:[],wrong:0,errors:0,hints:0,help:false,
+  clue:0,count:0,got:false,ans:[],passed:[],trail:[],later:false,date:0,whyErrors:0,first:[],firstCheck:0,book:0});
+let s=fresh(),lastSaved=null;
+const validPair=a=>Array.isArray(a)&&a.length===2&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=999999)&&a[1]>0;
+const exact=(p,u,v)=>v>0&&u*p.y===p.x*v;
+function restore(){
+  try{
+    lastSaved=localStorage.getItem(key);
+    const x=JSON.parse(lastSaved);
+    if(!x||!Number.isInteger(x.i)||!bank[x.i]||!stages.includes(x.step))return;
+    const p=data(x.i);
+    if(![x.n,x.errors,x.wrong,x.clue,x.hints,x.count,x.whyErrors,x.firstCheck,x.date].every(n=>Number.isSafeInteger(n)&&n>=0) ||
+      x.date>8e15 || x.n>36 || (x.n&&(x.n%p.b||x.n%p.d)) ||
+      (!x.n&&['sum','convert'].includes(x.step)) ||
+      !Array.isArray(x.raw)||x.raw.length>2||!x.raw.every(v=>typeof v==='string'&&/^\d{0,6}$/.test(v))||
+      !Array.isArray(x.trail)||!x.trail.every(z=>typeof z==='string'&&z.length<260)||
+      ![x.got,x.later,x.help].every(t=>typeof t==='boolean'))return;
+    const ok=z=>z&&Array.isArray(z)&&Number.isInteger(z[0])&&bank[z[0]]&&validPair(z.slice(1,3))&&
+      exact(data(z[0]),z[1],z[2])&&Number.isSafeInteger(z[3])&&Number.isSafeInteger(z[4])&&typeof z[5]==='boolean';
+    if(![x.first,x.passed].every(a=>Array.isArray(a)&&a.length<=bank.length&&a.every(ok)))return;
+    if(x.got&&['direct','sum','solo'].includes(x.step)&&(!validPair(x.ans)||!exact(p,...x.ans)))return;
+    if(!Number.isInteger(x.book)||x.book<0||x.book>3)return;
+    if(x.got&&x.step==='grid'&&!x.n)return;
+    if(x.whyHint!==undefined&&typeof x.whyHint!=='boolean')return;
+    if(!x.got)x.ans=[];
+    s=x;
+  }catch{}
+}
+function newer(){
+  $('newer').hidden=false;
+  $('saved').textContent='Сохранение приостановлено. Чтобы увидеть последнюю запись, открой сохранённый шаг.';
+}
+window.addEventListener('storage',e=>{if((e.key===key||e.key===null)&&e.newValue!==lastSaved)newer();});
+$('sync').onclick=()=>window.location.reload();
+function save(){
+  try{
+    if(!$('newer').hidden||localStorage.getItem(key)!==lastSaved){newer();return;}
+    const current=JSON.stringify(s);
+    if(lastSaved!==current)localStorage.setItem(key,current);
+    lastSaved=current;
+    $('saved').textContent='Можно сделать паузу. Этот браузер запоминает шаг и ответы на этом устройстве.';
+  }catch{$('saved').textContent='Шаг сохранится только до закрытия или обновления страницы.';}
+}
+const note=t=>{if(s.trail.at(-1)!==t)s.trail.push(t);s.trail=s.trail.slice(-50);};
+function go(step){
+  Object.assign(s,{step,raw:[],clue:0,count:0,got:false,ans:[],wrong:0});
+  $('record').hidden=true;
+  draw(true);
+}
+function move(i){
+  Object.assign(s,{i,help:false,n:0,errors:0,hints:0});
+  go('solo');
+}
+const F=(a,b)=>'<span class="fr"'+(typeof a==='number'?' role="img" aria-label="'+a+' из '+b+'"':'')+'><span>'+a+'</span><span>'+b+'</span></span>';
+const eq=p=>F(p.a,p.b)+' + '+F(p.c,p.d);
+const line=t=>'<div class="lineeq">'+t+'</div>';
+const input=(label,id)=>'<input type="text" id="'+id+'" aria-label="'+label+'" autocomplete="off" inputmode="numeric" enterkeyhint="'+(id==='u'?'next':'done')+'" maxlength="16">';
+const answer=p=>line(eq(p)+' = '+F(input('Числитель ответа','u'),input('Знаменатель ответа','v')));
+const btn=(id,label,kind='')=>'<button type="'+(id==='check'?'submit':'button')+'" id="'+id+'" class="'+kind+'">'+label+'</button>';
+const main=(id,t)=>btn(id,t,'main');
+const sub=(id,t)=>btn(id,t,'sub');
+const field=()=>[...$('form').querySelectorAll('input')];
+const fracStep=()=>['direct','sum','solo'].includes(s.step);
+const unitLabel=()=>s.i===4?'весь путь':s.i===5?'вся книга':s.i===8?'1 л':'1 м';
+const story=()=>[4,5,8,9].includes(s.i);
+function question(p){
+  const A=F(p.a,p.b),B=F(p.c,p.d);
+  if(s.i===4)return 'Утром прошли '+A+' всего маршрута, после обеда ещё '+B+' всего маршрута. Какую часть пути прошли за день?';
+  if(s.i===5)return 'В понедельник прочитали '+A+' книги, во вторник ещё '+B+' той же книги. Какую часть книги прочитали?';
+  if(s.i===8)return 'В кувшин налили '+A+' литра сока и '+B+' литра воды. Сколько литров смеси получилось?';
+  return 'К отрезку длиной '+A+' м пришили встык второй длиной '+B+' м. Какова общая длина в метрах?';
+}
+function marks(n){
+  return Array.from({length:n-1},(_,i)=>'<i class="tick" style="left:'+100*(i+1)/n+'%"></i>').join('');
+}
+function strip(a,b,n=b,color='',together=null,ref=0){
+  const end=a/b,tail=together?together.c/together.d:0;
+  const second=!!together, fits=!(a*n%b);
+  const name=second?'Оба отрезка подряд':a+' из '+b+' равных частей';
+  const label=name+(n!==b&&n>1?'. На шкале '+n+' клеток. Край '+(fits?'на линии':'внутри клетки'):'');
+  return '<div class="strip"><div class="tag">'+(second?'∑':F(a,b))+'</div><div role="img" aria-label="'+label+'" class="bar'+(second?' grow':'')+'">'+
+    '<span class="fill '+color+'" style="width:'+100*end+'%"></span>'+
+    (second?'<span class="fill ochre" style="left:'+100*end+'%;width:'+100*tail+'%;border-radius:0 3px 3px 0"></span>':'')+
+    marks(n)+(!second&&n>b&&n%b===0?Array.from({length:b-1},(_,i)=>'<i class="tick" style="width:2px;background:#123f3b;left:'+100*(i+1)/b+'%"></i>').join(''):'')+'<i class="edge '+(!fits&&!second?'miss':'')+'" style="left:'+100*end+'%"></i>'+
+    (second?'<i class="edge" style="left:'+100*(end+tail)+'%"></i>':'')+
+    (ref?'<i class="compare" style="left:'+100*ref+'%"></i>':'')+'</div></div>';
+}
+function panel(html,caption,unit='1 м'){
+  return '<figure class="figure"><div class="scale"><i></i>'+unit+'</div>'+html+
+    (caption?'<figcaption>'+caption+'</figcaption>':'')+'</figure>';
+}
+function cuts(p,n=0){
+  const {a,b,c,d}=p;
+  return panel(strip(a,b,n||b)+strip(c,d,n||d,'ochre'),
+    n?'Клеток на шкале — '+n+'. '+(a*n%b||c*n%d?'Пунктир отмечает край внутри клетки.':n===b&&n===d?'Оба края на линиях.':'Жирные линии — границы прежних долей.'):'Обе шкалы начинаются с нуля.',
+    unitLabel());
+}
+function checkGrid(p,n){
+  const miss=[p.b,p.d].filter(u=>n%u);
+  if(miss.length===2)return 'Оба края внутри клеток. '+n+' не делится на '+p.b+' и на '+p.d+' без остатка.';
+  if(miss.length===1)return (n%p.b?'Верхний':'Нижний')+' край внутри клетки. Проверь деление '+n+' на '+miss[0]+'.';
+  return 'Оба края на линиях.';
+}
+function partCheck(p){
+  const n=s.n,first=Number($('u')?.value)!==p.a*n/p.b;
+  return first?[p.a,p.b,0]:[p.c,p.d,1];
+}
+function cutHint(p){
+  const [a,b,j]=partCheck(p);
+  return (j?'На нижней':'На верхней')+' полоске одна старая доля занимает '+s.n+' : '+b+' клеток.'+
+    (a>1?' Нужно взять таких долей: '+a+'.':' Сосчитай их до чёрной черты.');
+}
+function decisions(){
+  if(s.step==='judge')return [
+    'Да. Я сложу отдельно верхние и нижние числа.',
+    'Нет. Две десятых короче даже четверти, а к четверти ещё прибавили.',
+    'Нет. Доли разного размера вообще нельзя складывать.'
+  ];
+  return [
+    'Ответ неверен. Сумма больше 2/3, а 3/7 меньше даже половины.',
+    'Ответ неверен. Сумма двух правильных дробей всегда больше единицы.',
+    'Ответ подходит. Сложили отдельно числители и знаменатели.'
+  ];
+}
+const correctChoice=()=>s.step==='judge'?1:0;
+function choices(){
+  return '<div class="choices">'+decisions().map((t,i)=>btn('pick'+i,
+    '<i>'+'АБВ'[i]+'</i><span>'+t+'</span>','choice')).join('')+'</div>';
+}
+function whyWrong(i){
+  if(s.step==='judge')return i===0?'Проверь длину. Пунктир отмечает конец первой четверти. Доходит ли до него отрезок в две десятых?':
+    'Отрезки уже соединили. Значит, общая длина есть. Сравни её с четвертью метра.';
+  return i===1?'Проверь слово «всегда». Сколько получится, если сложить 1/4 и 1/4? Вернись к сравнению с половиной.':
+    'Результат 3/7 меньше половины. Посмотри, по какую сторону от половины находится первое слагаемое.';
+}
+function notice(t,good=false){
+  $('notice').className=good?'good':'';
+  $('notice').innerHTML=t;
+}
+function advanceText(){
+  if(s.step==='judge')return 'Подобрать деления';
+  if(s.step==='grid')return 'Посчитать клетки';
+  if(s.step==='convert')return 'Сложить доли';
+  if(s.step==='why')return 'А если целое изменилось?';
+  if(s.step==='book')return 'Итог занятия';
+  if(s.i===0)return 'Попробовать с другими дробями';
+  if(s.i===1)return 'Проверить себя';
+  if([2,4,6,8].includes(s.i)&&(s.help||s.errors))return 'Ещё одна проба без подсказок';
+  if([2,3,6,7].includes(s.i))return 'Решить задачу';
+  return s.later?'Сравнить результаты':'Проверить рассуждение';
+}
+function forward(){
+  if(s.step==='judge'){s.help=true;go('grid');return;}
+  if(s.step==='grid'){go('convert');return;}
+  if(s.step==='convert'){go('sum');return;}
+  if(s.step==='why'){go('book');return;}
+  if(s.step==='book'||(s.later&&s.i>=8&&(s.i===9||(!s.help&&!s.errors)))){
+    if(!s.date)s.date=Date.now();
+    go('finish');return;
+  }
+  if(s.i<2){move(s.i+1);return;}
+  if(s.i%2===0&&(s.help||s.errors)){move(s.i+1);return;}
+  if([2,3,6,7].includes(s.i)){move(s.i<6?4:8);return;}
+  go('why');
+}
+function victory(p){
+  const n=s.n;
+  if(s.step==='book')return 'В первый день оба раза прочитали 6 страниц. Потом взяли шестую часть либо от 24, либо от 18. Поэтому в первом случае прочитано 6 + 4 = 10 страниц, а во втором 6 + 3 = 9. Просто сложить 1/4 и 1/6 можно только в первом случае.';
+  if(s.step==='judge')return 'Да, прибавили положительную величину. Длина выросла. Теперь найдём, какими одинаковыми кусочками её измерить.';
+  if(s.step==='why')return 'Именно. Сумма положительных дробей больше каждого слагаемого. Оценка помогла заметить ошибку без вычисления точной суммы.';
+  if(s.step==='grid')return 'Оба края на линиях. '+n+' делится на '+p.b+' и на '+p.d+'. '+
+    (n===p.m?'Это наименьший общий знаменатель. Меньше клеток взять не получится.':'Это общий знаменатель. Можно взять и более крупные доли. Сравним в конце.');
+  if(s.step==='convert')return 'Длина каждого отрезка сохранилась. Одна клетка — это 1/'+n+' целого.';
+  const [u,v]=s.ans;
+  let t='Верно. '+(story()?('Вместе '+u+'/'+v+(['л','м'][s.i-8]?' '+['л','м'][s.i-8]:s.i===4?' пути':' книги')+'. '):'');
+  if(n&&n!==p.m)t+='На сетке из '+n+' клеток закрашено '+(n*p.x/p.y)+'. На сетке из '+p.m+' клеток та же длина занимает '+(p.l+p.r)+'. ';
+  if(v!==p.y)t+=u+'/'+v+' и '+p.x+'/'+p.y+' обозначают одно число. ';
+  if(s.i===0)t+='При сложении считаем доли одного размера. Размер доли остаётся прежним.';
+  else if(s.help||s.errors)t+='Ты справился с этим примером. В итоге будет видно, где понадобилась помощь.';
+  else t+='Ответ получен с первой попытки.';
+  return t;
+}
+function showSuccess(p){
+  $('aid').replaceChildren();
+  if(s.step==='grid')$('picture').innerHTML=cuts(p,s.n);
+  if(s.step==='direct')$('picture').replaceChildren();
+  field().forEach(el=>{el.readOnly=true;el.removeAttribute('aria-invalid');});
+  if(['judge','why'].includes(s.step)){
+    document.querySelectorAll('.choice').forEach((e,i)=>{e.disabled=true;e.hidden=i!==correctChoice();e.classList.add('right');});
+  }
+  notice(victory(p),true);
+  if(s.step==='convert'){
+    const times=(a,b)=>line(F(a,b)+' = '+F(a+' · '+s.n/b,b+' · '+s.n/b)+' = '+F(a*s.n/b,s.n));
+    $('notice').insertAdjacentHTML('beforeend','<div class="transform">'+times(p.a,p.b)+times(p.c,p.d)+'</div><p>В каждой дроби верхнее и нижнее числа умножили на один и тот же множитель.</p>');
+  }
+  if(s.step==='sum'&&s.n!==p.m){
+    $('picture').innerHTML=panel(strip(p.a,p.b,s.n,'',p)+strip(p.a,p.b,p.m,'',p),
+      'Сверху '+s.n+' клеток, снизу '+p.m+'. Края цветных отрезков остались на месте.',unitLabel());
+  }
+  $('tools').innerHTML=main('next',advanceText());
+  $('next').onclick=forward;
+}
+function pass(p,entry,pair){
+  if(s.got)return;
+  s.got=true;
+  if(entry)note(entry);
+  if(pair){
+    s.ans=pair;
+    s.passed.push([s.i,...pair,s.errors,s.hints,s.help]);
+  }
+  save();
+  showSuccess(p);
+  $('next').focus({preventScroll:true});
+  $('next').scrollIntoView({block:'nearest'});
+}
+function assist(){
+  if(s.step==='why')s.whyHint=true;
+  s.help=true;s.hints++;save();
+}
+function fail(t,index){
+  s.wrong++;s.errors++;
+  if(s.step==='why')s.whyErrors++;
+  save();
+  notice(t);
+  if(typeof index==='number')focusField(index);
+  if(s.wrong>=2||s.clue>0)reveal(true);
+  $('notice').scrollIntoView({block:'nearest'});
+}
+function focusField(index){
+  const el=field()[index];if(!el)return;
+  el.setAttribute('aria-invalid','true');
+  el.focus();el.select();
+}
+function multipleList(p){
+  const result=[];
+  for(const b of [p.b,p.d]){
+    for(let k=2;k*b<=p.m;k++)result.push([b,k]);
+  }
+  return result;
+}
+function ladder(p){
+  let rows='';
+  const seq=multipleList(p),i=Math.min(s.count,seq.length);
+  for(const u of [p.b,p.d]){
+    const arr=[u,...seq.slice(0,i).filter(z=>z[0]===u).map(z=>z[0]*z[1])];
+    rows+='<div class="multiples">Шаг '+u+' '+arr.map(v=>'<b>'+v+'</b>').join('')+'</div>';
+  }
+  if(i===seq.length)return '<div class="explain">'+rows+'Найди первое число, которое встретилось в обоих рядах. Впиши его в поле «Клеток в целом».</div>';
+  const [u,k]=seq[i],before=u*(k-1);
+  return '<div class="explain">'+rows+'<div class="row"><label for="add">'+before+' + '+u+' = </label>'+input('Следующее кратное','add')+
+    btn('count','Добавить')+'</div><div id="adder" role="status"></div></div>';
+}
+function bindLadder(p){
+  $('aid').innerHTML=ladder(p);
+  if(!$('add'))return;
+  const [u,k]=multipleList(p)[s.count],before=u*(k-1);
+  $('count').onclick=()=>{
+    if(!/^\d{1,5}$/.test($('add').value.trim())||Number($('add').value)!==k*u){
+      s.errors++;save();$('adder').textContent='Начни с '+before+'. Прибавляй по одному. Всего шагов — '+u+'. '+Array.from({length:u-1},(_,j)=>before+j+1).join(', ')+', … Какое число дальше?';
+      $('add').select();return;
+    }
+    s.count++;save();bindLadder(p);
+    if($('add'))$('add').focus();
+    else{
+      $('notice').replaceChildren(...$('aid').childNodes);
+      $('notice').classList.add('good');
+      $('den').focus({preventScroll:true});
+      $('den').select();
+      $('notice').scrollIntoView({block:'nearest'});
+      $('den').scrollIntoView({block:'nearest'});
+    }
+  };
+  $('add').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('count').click();}};
+}
+function guidance(p){
+  const [a,b,j]=partCheck(p);
+  const lead=j?'нижней':'верхней';
+  if(s.step==='book')return ['Посчитай, сколько страниц прочитали в первый день. Обрати внимание, от какого числа берут шестую часть во второй день.',
+    'Сначала прочитали 24 : 4 = 6 страниц. Осталось 18. В первой истории прибавь шестую часть от 24, во второй — от 18.'];
+  if(s.step==='judge')return ['Начни с зелёной части. Когда к ней приложили ещё один кусочек, длина увеличилась или уменьшилась?',
+    'Четверть занимает больше места, чем 2/10. Может ли сумма с положительной дробью стать меньше самой четверти?'];
+  if(s.step==='why')return ['Сравни первую дробь и предложенный ответ с половиной целого.',
+    'Два раза по 3/7 — это 6/7, меньше целого. А два раза по 2/3 — уже больше целого. Где должна оказаться сумма?'];
+  if(s.step==='grid')return ['Попробуй последовательно прибавлять '+Math.max(p.b,p.d)+'. Проверяй, делится ли результат на '+Math.min(p.b,p.d)+'.',
+    'Забыл таблицу умножения? Заполни два ряда сложением. Ищи первое совпадение.'];
+  if(s.step==='convert')return [cutHint(p),'Проследи за '+(j?'нижним':'верхним')+' краем. В каждой старой доле '+s.n/b+' новых. '+(a===1?'Впиши столько клеток, сколько занимает одна старая доля.':'На '+lead+' полоске посчитай '+a+' группы по '+s.n/b+'.')];
+  if(s.step==='sum')return ['Каждая клетка равна 1/'+s.n+' целого. Сколько занято на двух лентах вместе?',
+    'Обведи взглядом сначала '+p.a*s.n/p.b+' клеток, потом ещё '+p.c*s.n/p.d+'. Менялся ли размер клетки, когда полоски соединили?'];
+  if(story())return ['Обе доли относятся к одному целому. Целиком перечитай вопрос. Нас интересует всё вместе или остаток?',
+    'Отложи первую часть, затем добавь вторую. Обе нужно измерить долями одного размера.'];
+  return ['Сумма должна быть больше каждого слагаемого. Проверь это, прежде чем считать.',
+    'Найди число, которое делится и на '+p.b+', и на '+p.d+'. Затем посчитай, сколько новых долей содержит каждое слагаемое.'];
+}
+function reveal(auto=false){
+  const p=data(s.i);
+  const level=auto?Math.min(2,Math.max(s.clue,s.wrong-1)):Math.min(2,s.clue+1);
+  if(level<1)return;
+  if(level>s.clue||!s.clue)assist();
+  s.clue=level;save();
+  const t=guidance(p)[level-1];
+  if(!auto)notice(t,true);
+  else if(!$('notice').textContent.includes(t))$('notice').insertAdjacentHTML('beforeend','<p>'+t+'</p>');
+  if(s.step==='grid'&&level===2){
+    bindLadder(p);
+    if(!$('add')&&!auto)$('notice').replaceChildren(...$('aid').childNodes);
+  }
+  if(['direct','solo'].includes(s.step)){
+    $('strips').textContent='Разобрать на полосках';
+  }
+  if(s.step==='convert'&&level===2){
+    const [a,b]=partCheck(p),group=s.n/b;
+    $('aid').innerHTML='<div class="explain">Считай по группам. '+Array.from({length:a},()=>Array.from({length:group},()=>'●').join(' ')).join('　+　')+'</div>';
+  }
+  if(s.step==='sum'&&level===2){
+    $('aid').innerHTML='<div class="explain">На другом примере. Две пятых и одна пятая дают три пятых. '+line(F(2,5)+' + '+F(1,5)+' = '+F(3,5))+'Какая доля в твоём примере играет роль пятой части?</div>';
+  }
+  if(s.step==='why'&&level===2)$('aid').innerHTML=panel(strip(2,3,3,'',null,.5)+strip(3,7,7,'ochre',null,.5),'Пунктир проходит через половину.','1 целое');
+  if($('hint')){
+    $('hint').textContent=level<2?(s.step==='grid'?'Найти сложением':'Ещё подсказка'):'Напомнить шаг';
+  }
+}
+function grid(p,x){
+  if(x>0&&x<=36)$('picture').innerHTML=cuts(p,x);
+  else $('picture').innerHTML=cuts(p);
+  if(x===0){fail('Нужна хотя бы одна клетка. Начни с числа '+Math.max(p.b,p.d)+'.',0);return;}
+  if(x%p.b||x%p.d){
+    const unit=x%p.b?p.b:p.d;
+    const msg=x<=36?checkGrid(p,x):x+' не делится на '+unit+' без остатка.';
+    fail(msg+' Нужны целые клетки на обеих полосках.',0);return;
+  }
+  if(x>36){
+    notice(x+' — верный общий знаменатель. На рисунке поместится до 36 клеток. Найди меньшее общее кратное для этой сетки.',true);$('den').select();return;
+  }
+  s.n=x;pass(p,'Для '+p.eq+' выбрана сетка из '+x+' клеток.');
+}
+function convert(p,u,v){
+  const l=p.a*s.n/p.b,r=p.c*s.n/p.d;
+  if(l===u&&r===v){
+    pass(p,p.a+'/'+p.b+' = '+u+'/'+s.n+' и '+p.c+'/'+p.d+' = '+v+'/'+s.n+'.');return;
+  }
+  const j=l===u?1:0,old=j?p.c:p.a,b=j?p.d:p.b,val=j?v:u;
+  const lead=val===old?'Число долей осталось прежним, а сами доли стали меньше. ':
+    val===s.n/b&&old>1?'Это клетки в одной доле. У тебя таких долей '+old+'. ':'';
+  fail((j?'Первое равенство верно. ':'')+lead+cutHint(p),j);
+}
+function solve(p,u,v){
+  if(!v){fail('Ноль внизу не подходит. На сколько равных частей разделили целое?',1);return;}
+  if(exact(p,u,v)){
+    pass(p,p.eq+' = '+u+'/'+v+'.',[u,v]);return;
+  }
+  if(v===p.b+p.d&&u===p.a+p.c){
+    const smaller=(u*p.b<=p.a*v||u*p.d<=p.c*v);
+    const first=p.a*p.d>=p.c*p.b;
+    const which=first?p.a+'/'+p.b:p.c+'/'+p.d;
+    const t=smaller?'Сравни '+u+'/'+v+' и '+which+'. Сумма должна быть больше каждого слагаемого. ':
+      'Доли разного размера. Их пока нельзя считать одинаковыми. ';
+    if(!s.i&&s.step==='direct')$('picture').innerHTML=panel(strip(1,4)+strip(2,10,10,'rose',null,.25),'Пунктир отмечает четверть метра.');
+    fail(t+'Число '+v+' получилось бы при сложении знаменателей. Можно ли на сетке из '+v+' клеток отмерить обе доли целыми клетками?',1);return;
+  }
+  if(u===p.y&&v===p.x){fail('Сравни ответ с целым. В этой задаче обе части вместе меньше целого. Проверь, что стоит сверху и что снизу.',0);return;}
+  if(s.step==='sum'){
+    if(v!==s.n){
+      const a=p.a*s.n/p.b+p.c*s.n/p.d;
+      fail(u===a?'Ты верно сосчитал клетки. Какую долю целого занимает одна клетка?':'Проверь по рисунку. Запиши сначала результат в долях 1/'+s.n+', затем можно сократить.',1);
+    }else fail('Размер доли верный. Сложи количество клеток в каждом отрезке. Нужны все клетки до правого края.',0);
+    return;
+  }
+  if(!(v%p.b||v%p.d)){
+    const one=p.a*v/p.b,two=p.c*v/p.d;
+    const msg=u===p.a+p.c?'Размер долей изменился, а числители ты сложил в прежнем виде. ':
+      u===one||u===two?'Такая длина есть у одного из отрезков. Нужно учесть оба. ':'';
+    fail(msg+'Знаменатель '+v+' подходит. Во сколько раз он больше '+p.b+'? Что тогда произойдёт с числителем '+p.a+'?',0);return;
+  }
+  if(u*p.b<=p.a*v||u*p.d<=p.c*v){
+    fail('Этот ответ не больше одного из слагаемых. Прибавляем положительную часть. Должно получиться больше каждой из них.',0);return;
+  }
+  fail('Попробуй записать обе дроби в долях одного размера. Проверь преобразование каждой дроби до сокращения суммы.',0);
+}
+function submit(e){
+  e.preventDefault();
+  if(s.got||!$('check'))return;
+  const p=data(s.i),arr=field().filter(el=>el.id!=='add');
+  if(fracStep()&&!parsePair($('u')))parsePair($('v'));
+  const raw=arr.map(el=>el.value.trim());
+  const bad=raw.findIndex(v=>!/^\d{1,6}$/.test(v));
+  if(bad>=0){
+    notice(raw[bad]?'Нужно целое число до шести цифр.'+(fracStep()?' Дробь можно вставить целиком через черту.':''):'Заполни поле «'+arr[bad].getAttribute('aria-label')+'».');
+    focusField(bad);return;
+  }
+  const [u,v]=raw.map(Number);
+  if(s.step==='book'){
+    if(u!==10){fail(u===4?'Четыре страницы прочитали во второй день. Впиши итог за оба дня.':'В первой истории обе доли взяты от 24 страниц. Сколько будет четверть от 24 плюс шестая часть от 24?',0);return;}
+    if(v!==9){fail(v===10?'В первой истории верно. Для второй шестую часть нужно брать от того, что осталось после первого дня.':'В первой истории верно. Сколько страниц останется после первого дня? Раздели остаток на 6 и прибавь уже прочитанное.',1);return;}
+    s.book=s.clue?3:s.wrong?2:1;
+    pass(p,'У книги 24 страницы. Шестая часть всей книги и шестая часть остатка дали разные итоги — 10 и 9 страниц.');
+  }
+  else if(s.step==='grid')grid(p,u);
+  else if(s.step==='convert')convert(p,u,v);
+  else solve(p,u,v);
+}
+function parsePair(el){
+  const val=el.value.trim();
+  const pair=val.match(/^(\d{1,6})\s*[\/⁄]\s*(\d{1,6})$/);
+  const dec=val.match(/^0[.,](\d{1,5})$/);
+  if(pair){$('u').value=pair[1];$('v').value=pair[2];}
+  else if(dec&&el.id==='u'&&!$('v').value.trim()){
+    const a=Number(dec[1]),b=10**dec[1].length,g=gcd(a,b);
+    $('u').value=a/g;$('v').value=b/g;
+  }else return false;
+  field().forEach(f=>{fitInput(f);f.removeAttribute('aria-invalid');});
+  s.raw=[$('u').value,$('v').value];save();
+  return true;
+}
+function fitInput(el){
+  el.classList.toggle('long',el.value.length>3);
+}
+function fill(el){
+  const val=el.value.trim();
+  field().forEach(fitInput);
+  el.removeAttribute('aria-invalid');
+  s.raw=field().filter(x=>x.id!=='add').map(f=>/^\d{0,6}$/.test(f.value.trim())?f.value.trim():'');
+  if(!s.clue||!$('notice').classList.contains('good'))$('notice').textContent='';
+  if(s.step==='direct')$('picture').replaceChildren();
+  if(s.step==='convert'){$('aid').replaceChildren();$('notice').textContent='';}
+  if(s.step==='grid'){
+    const k=Number(val);
+    $('picture').innerHTML=cuts(data(s.i),Number.isInteger(k)&&k>0&&k<=36?k:0);
+  }
+  save();
+}
+function report(list){
+  return list.map(([i,u,v,errors,hints,help])=>{
+    const mode=help?'с помощью':errors?'после исправления':'с первой попытки без подсказок';
+    return (i===0?'Знакомство':i===1?'Тренировка':[4,5,8,9].includes(i)?'Задача':'Проверка')+' · '+data(i).eq+' = '+u+'/'+v+' — '+mode+'. Ошибок: '+errors+'. Подсказок открыто: '+hints+'.';
+  }).join('\n');
+}
+function review(){
+  const when=new Date(s.date);when.setDate(when.getDate()+7);
+  const nextDate=when.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+  const explanation=s.whyHint?'Обоснование выбрано с подсказкой.':s.whyErrors?'Обоснование выбрано после исправления.':'Обоснование выбрано сразу.';
+  const change=['Задача про разные целые пропущена.','Два разных целых различены с первой попытки.','В задаче про разные целые ответ исправлен.','Задача про разные целые решена с подсказкой.'][s.book];
+  const days=Math.max(0,Math.floor((s.firstCheck-s.date)/86400000));
+  const baseRecord=s.later?report(s.first)+'\n'+explanation+'\n'+change+'\n\nПовторная проверка · дней между попытками: '+days+'\n'+report(s.passed):
+    report(s.passed)+'\n'+explanation;
+  const record=s.later?baseRecord:baseRecord+'\n'+change;
+  const solo=s.passed.filter(z=>z[0]>=2&&!z[3]&&!z[5]);
+  const goodNew=solo.some(z=>[2,3,6,7].includes(z[0]));
+  const goodStory=solo.some(z=>[4,5,8,9].includes(z[0]));
+  const lead=goodNew&&goodStory?'Есть самостоятельное решение и примера, и задачи. Объясни ход решения вслух.':
+    'Что ещё проверить без опоры? '+(!goodNew?'Сложение на новых числах. ':'')+(!goodStory?'Выбор действия в задаче.':'');
+  return '<div class="explain">'+lead+'</div><p>Объясни своими словами, зачем понадобились одинаковые доли и почему после разрезания длина сохранилась.</p>'+
+    '<details><summary>Ответы и помощь по каждому заданию</summary><p id="result" tabindex="0"></p>'+btn('copy','Скопировать для учителя')+
+    '<small id="copied" role="status"></small></details>'+
+    (!s.later?'<p>Вернись через неделю, '+nextDate+'. Новые числа уже приготовлены. Повторение ниже можно открыть и раньше.</p>':
+    '<p>Повторная проверка пройдена. Сравни, где ты обошёлся без помощи в первый раз и сейчас.</p>')+
+    '<span hidden id="resultData">'+record+'</span>';
+}
+function draw(focus=false){
+  const p=data(s.i),{a,b,c,d}=p,n=s.n;
+  let title,lead='',body='',controls='',stage=0;
+  const picture=x=>'<div id="picture"'+(x?'':' style="display:contents"')+'>'+x+'</div>';
+  const asks=(t='Проверить')=>main('check',t)+sub('hint','Подсказка');
+  const caption='Целая шкала — '+unitLabel()+'.';
+  const choose=['judge','why'].includes(s.step);
+  $('form').dataset.phase=s.step;
+  if(s.step==='join'){
+    title='Какой длины закладка?';
+    lead='Для закладки взяли четверть метра и ещё шестую часть метра. Соедини их встык.';
+    body=cuts(p)+line(eq(p)+' = ?');
+    controls=main('join','Соединить отрезки')+sub('direct','Сразу решить');
+  }else if(s.step==='judge'){
+    title='Две десятых метра?';
+    lead='Сравни нижний отрезок с четвертью метра. Её конец отмечен пунктиром.';
+    body=panel(strip(1,4,1,'',p)+strip(2,10,10,'rose',null,.25),
+      'Вверху — оба отрезка вместе. Внизу — две десятых метра.')+choices();
+    controls=sub('hint','Подсказка')+sub('undo','Разъединить');
+  }else if(s.step==='grid'){
+    stage=1;
+    title='Подбери общую сетку';
+    lead='Сколько клеток нужно, чтобы оба цветных отрезка заканчивались точно на линиях сетки?';
+    body=picture(cuts(p,s.got?s.n:0))+'<div class="answerline"><label for="den">Клеток в целом</label>'+input('Число клеток в целом','den')+'</div>';
+    controls=asks('Проверить сетку')+sub('sums','Не помню таблицу умножения');
+  }else if(s.step==='convert'){
+    stage=1;
+    title='Сколько клеток в каждом отрезке?';
+    lead='Длина осталась прежней. Запиши те же дроби в новых долях.';
+    body=cuts(p,n)+'<div class="mathrow">'+line(F(a,b)+' = '+F(input('Клетки верхнего отрезка','u'),n))+
+      line(F(c,d)+' = '+F(input('Клетки нижнего отрезка','v'),n))+'</div>';
+    controls=asks()+sub('recut','Изменить сетку');
+  }else if(s.step==='sum'){
+    stage=2;
+    title='Сколько долей вместе?';
+    lead='В одной целой полоске '+n+' клеток. Какие доли получились после соединения?';
+    body=picture(panel(strip(a,b,n,'',p),caption,unitLabel()))+
+      line(F(a*n/b,n)+' + '+F(c*n/d,n)+' = '+F(input('Числитель ответа','u'),input('Знаменатель ответа','v')));
+    controls=asks()+sub('separate','К двум полоскам');
+  }else if(s.step==='direct'||s.step==='solo'){
+    stage=s.i>=2?3:2;
+    title=!s.i?'Какова общая длина в метрах?':s.i===1?'Теперь попробуй без рисунка':story()?'Выбери действие и реши':'Сложи без подсказки';
+    lead=story()?question(p):s.i===1?'У первой дроби теперь две доли. Если будет трудно, можно вернуться к полоскам.':'Запиши ответ обыкновенной дробью.';
+    body=picture('')+(story()?line('Ответ '+F(input('Числитель ответа','u'),input('Знаменатель ответа','v'))+([8,9].includes(s.i)?(s.i===8?' л':' м'):'')):answer(p))+
+      '<small class="mini" style="text-align:center">Можно вставить дробь целиком через знак /.</small>';
+    controls=asks()+sub('strips','Решить на полосках');
+  }else if(s.step==='book'){
+    stage=3;title='От чего взять шестую часть?';
+    lead='В книге 24 страницы. В первый день прочитали четверть книги. Сравни две истории. Сколько страниц прочитали за оба дня в каждой?';
+    body='<div class="storybox"><label for="u">Потом прочитали 1/6 <b>всей книги</b>.<br>Всего за два дня</label>'+input('Страниц в первой истории','u')+
+      '<label for="v">Потом прочитали 1/6 <b>оставшихся страниц</b>.<br>Всего за два дня</label>'+input('Страниц во второй истории','v')+'</div>';
+    controls=asks()+sub('skip','Пропустить дополнительную задачу');
+  }else if(s.step==='why'){
+    stage=3;title='Как заметить ошибку без подсчёта суммы?';
+    lead='Вот чужое решение. Какое объяснение убедительно?';
+    body=line(F(2,3)+' + '+F(1,4)+' = '+F(3,7))+choices();
+    controls=sub('hint','Подсказка');
+  }else{
+    stage=4;title=s.later?'Что получилось при повторении?':'Что получилось самостоятельно?';
+    body=review();
+    if(!s.later)controls=main('again','Открыть повторение');
+  }
+  if(s.i>=2&&s.step!=='finish')stage=3;
+  if(s.i>0&&['grid','convert','sum'].includes(s.step)){
+    body='<details><summary>Задача, к которой вернёмся</summary><p>'+(story()?question(p):line(eq(p)))+'</p></details>'+body;
+  }
+  $('duration').textContent=s.later?'Повторение':s.i>0&&s.step!=='finish'?'Новая задача':'5–6 классы · 15–20 мин';
+  $('journey').innerHTML=milestone.map((t,k)=>'<li '+(k===stage?'aria-current="step"':k<stage?'class="done"':'')+'>'+t+'</li>').join('');
+  $('form').innerHTML='<div><h2 id="ask" tabindex="-1">'+title+'</h2>'+(lead?'<p class="intro">'+lead+'</p>':'')+'</div>'+body+
+    '<div id="notice" role="status" aria-live="polite" aria-atomic="true"></div><div id="tools" class="toolrow">'+controls+'</div><div id="aid"></div>';
+  const bind=(id,fn)=>{if($(id))$(id).onclick=fn;};
+  $('history').hidden=!s.trail.length;
+  $('restart').hidden=s.step==='join';
+  field().forEach((el,j)=>{
+    el.value=s.raw[j]||'';fitInput(el);
+    el.oninput=e=>{fill(el);if(fracStep()&&e.inputType==='insertFromPaste'&&/[\/⁄]/.test(el.value))parsePair(el);};
+    if(fracStep())el.onchange=()=>{if(/[\/⁄]/.test(el.value))parsePair(el);};
+    if(el.id==='u')el.onkeydown=e=>{if(e.key==='Enter'&&fracStep()&&!el.readOnly)parsePair(el);if(e.key==='Enter'&&!el.readOnly&&!$('v').value){e.preventDefault();$('v').focus();}};
+  });
+  $('form').onsubmit=submit;
+  bind('skip',forward);
+  bind('join',()=>{note('Соединили 1/4 и 1/6 метра встык.');go('judge');});
+  bind('direct',()=>go('direct'));
+  bind('strips',()=>{assist();go('grid');});
+  bind('undo',()=>go('join'));
+  bind('recut',()=>go('grid'));
+  bind('separate',()=>go('convert'));
+  bind('hint',()=>{reveal();if($('aid').textContent)$('aid').scrollIntoView({block:'nearest'});});
+  bind('sums',()=>{s.clue=Math.max(1,s.clue);reveal();$('add')?.focus();});
+  if(choose)decisions().forEach((_,i)=>bind('pick'+i,()=>{
+    if(s.got)return;
+    if(i===correctChoice())pass(p,s.step==='judge'?'Две десятых меньше четверти. Сумма больше четверти.':'У 2/3 + 1/4 результат больше 2/3, поэтому 3/7 не подходит.');
+    else{$('pick'+i).classList.add('unfit');fail(whyWrong(i));}
+  }));
+  if(s.step==='finish'){
+    $('result').textContent=$('resultData').textContent;
+    bind('again',()=>{s.first=s.passed;s.passed=[];s.later=true;s.trail=[];s.firstCheck=Date.now();move(6);});
+    bind('copy',async()=>{
+      const text='Сложение дробей · MathExam\n'+$('result').textContent;
+      try{await navigator.clipboard.writeText(text);$('copied').textContent=' Результат скопирован. Вставь его в сообщение учителю.';}
+      catch{const r=document.createRange();r.selectNodeContents($('result'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(r);$('copied').textContent=' Текст выделен. Скопируй его вручную.';}
+    });
+  }
+  if(!s.got&&s.step==='grid'&&s.raw[0]&&+s.raw[0]<=36)$('picture').innerHTML=cuts(p,+s.raw[0]);
+  if(s.got)showSuccess(p);
+  else if(s.clue)reveal(true);
+  if(focus){
+    $('ask').focus({preventScroll:true});
+    const controls=$('tools').getBoundingClientRect();
+    const top=controls.bottom+scrollY>innerHeight?$('paper').getBoundingClientRect().top+scrollY-6:0;
+    window.scrollTo({top,behavior:'instant'});
+  }
+  save();
+}
+$('history').onclick=()=>{
+  $('log').replaceChildren(...s.trail.map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));
+  $('record').hidden=!$('record').hidden;
+  if(!$('record').hidden)$('recordTitle').focus();
+};
+$('closeRecord').onclick=()=>{$('record').hidden=true;$('ask').focus();};
+$('restart').onclick=()=>{
+  if(confirm('Начать урок сначала? Ответы и результаты этого занятия в данном браузере будут заменены.')){
+    s=fresh();go('join');
+  }
+};
+restore();draw();
+})();
+</script>
+<!-- online -->
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const host=document.getElementById('maxexam-public-assistant');
+  if(host){
+    host.setAttribute('data-oge-inline','');
+    if(host.shadowRoot){
+      const style=document.createElement('style');
+      style.textContent='.launcher-label{display:none}.launcher{border-radius:50%;padding:5px;justify-content:center}';
+      host.shadowRoot.append(style);
+    }
+    document.getElementById('navslot').append(host);
+  }
+});
+</script>
+<!-- /online -->
+</body>
+</html>

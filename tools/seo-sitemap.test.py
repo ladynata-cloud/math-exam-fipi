@@ -126,6 +126,102 @@ class SitemapDiscoveryTests(unittest.TestCase):
         tree = ET.parse(self.root / "sitemap.xml")
         return [item.text.removeprefix(ORIGIN) for item in tree.iter(NS + "loc")]
 
+    def test_release_adds_only_new_public_materials_and_rebuilds_static_cards(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        catalog = ["/courses/existing/", "/novinki/"]
+        self.manifest(catalog)
+        self.page("/courses/existing/", "<title>Старый курс</title>")
+        template = GENERATOR.parent.parent / "novinki/index.html"
+        (self.root / "novinki").mkdir()
+        page = self.root / "novinki/index.html"
+        page.write_text(template.read_text(encoding="utf-8"), encoding="utf-8")
+        source = self.root / "tools/novinki.json"
+        source.write_text('{"as_of":"2025-01-01","items":[]}', encoding="utf-8")
+        self.assert_success(self.run_generator())
+        self.assertEqual(json.loads(source.read_text())["items"], [])
+        self.assert_success(self.run_generator("--check"))
+
+        cases = {
+            "/trainers/new.html": '<title>Дроби &amp; части · 6 класс | MathExam</title>'
+                                  '<meta name="description" content="Сравни &lt;b&gt;дроби&lt;/b&gt;.">',
+            "/courses/geometry/": "<title>Геометрия · 7–9 классы · ОГЭ</title>",
+            "/courses/geometry/index.html": "<title>Геометрия · 7–9 классы · ОГЭ</title>",
+            "/trainers/hidden/": '<title>Тренажёр</title><meta name="robots" content="noindex">',
+            "/trainers/redirect/": '<title>Тренажёр</title><meta http-equiv="refresh" content="0;url=/courses/geometry/">',
+            "/trainers/alias/": '<title>Тренажёр</title><link rel="canonical" href="/courses/geometry/">',
+            "/trainers/demo-unit/": "<title>Демо</title>",
+            "/trainers/work/": "<title>Индивидуальное занятие</title>",
+            "/trainers/privatework/": "<title>Персональный тренажёр</title>",
+            "/trainers/work2/": "<title>Ключи к заданиям</title>",
+            "/trainers/work3/": "<title>Урок tutor@example.org</title>",
+            "/trainers/personal/": "<title>Занятие</title>",
+            "/articles/news/": "<title>Обзор тренажёров</title>",
+        }
+        for path, head in cases.items():
+            self.page(path, head)
+        self.manifest(catalog + list(cases))
+        before = datetime.now(ZoneInfo("Asia/Novosibirsk")).date().isoformat()
+        self.assert_success(self.run_generator())
+        after = datetime.now(ZoneInfo("Asia/Novosibirsk")).date().isoformat()
+        snapshot = (source.read_bytes(), page.read_bytes())
+        data = json.loads(snapshot[0])
+        self.assertIn(data["as_of"], (before, after))
+        self.assertEqual([i["url"] for i in data["items"]], ["/courses/geometry/", "/trainers/new.html"])
+        self.assertEqual([i["tags"] for i in data["items"]], ["7 о", "5"])
+        self.assertTrue(all(i["date"] == data["as_of"] for i in data["items"]))
+        self.assertIn("Дроби &amp; части", page.read_text())
+        self.assertIn("&lt;b&gt;дроби&lt;/b&gt;", page.read_text())
+        self.assertIn("За три недели — 2", page.read_text())
+        self.assert_success(self.run_generator("--check"))
+        self.assert_success(self.run_generator())
+        self.assertEqual(snapshot, (source.read_bytes(), page.read_bytes()))
+
+        page.write_text(page.read_text().replace("За три недели — 2", "За три недели — 9"))
+        self.assertNotEqual(self.run_generator("--check").returncode, 0)
+        self.assertIn("За три недели — 9", page.read_text())
+        self.page("/trainers/new.html", '<title>Дроби</title><meta name="robots" content="noindex">')
+        self.assert_success(self.run_generator())
+        self.assertNotIn("/trainers/new.html", page.read_text())
+        self.assertEqual(len(json.loads(source.read_text())["items"]), 1)
+        self.assert_success(self.run_generator("--check"))
+
+    def test_news_is_not_a_source_of_catalog_links(self):
+        self.manifest(["/novinki/", "/courses/"], ["/courses/"])
+        self.page("/novinki/", body='<a href="/courses/withdrawn/">No longer listed</a>')
+        self.page("/courses/")
+        self.page("/courses/withdrawn/", "<title>Курс</title>")
+        builder = load_tool("news_origin", GENERATOR).Builder(self.root)
+        self.assertEqual(builder.build(), [ORIGIN + "/courses/", ORIGIN + "/novinki/"])
+
+    def test_news_uses_git_base_even_after_manual_xml_changes(self):
+        self.manifest(["/novinki/"])
+        self.page("/novinki/")
+        page = self.root / "novinki/index.html"
+        page.write_bytes((GENERATOR.parent.parent / "novinki/index.html").read_bytes())
+        source = self.root / "tools/novinki.json"
+        source.write_text('{"as_of":"2025-01-01","items":[]}', encoding="utf-8")
+        self.assert_success(self.run_generator())
+        def git(*args):
+            subprocess.run(["git", *args], cwd=self.root, capture_output=True, check=True)
+        git("init", "-q")
+        git("add", "sitemap.xml")
+        git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", "base")
+        route = "/school/algebra/topics/roots/"
+        self.page(route, "<title>Корни</title>", "<svg><title>Чертёж</title></svg>")
+        self.manifest(["/novinki/", route])
+        self.assert_success(self.run_generator())
+        self.assertEqual(json.loads(source.read_text())["items"][0]["title"], "Корни")
+        git("add", "sitemap.xml")
+        git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", "manual XML")
+        source.write_text('{"as_of":"2025-01-01","items":[]}', encoding="utf-8")
+        self.assertNotEqual(self.run_generator("--check", "--base", "HEAD^").returncode, 0)
+        self.assert_success(self.run_generator("--base", "HEAD^"))
+        self.assertEqual(len(json.loads(source.read_text())["items"]), 1)
+        self.page(route, "<title>Индивидуальный урок</title>")
+        self.assert_success(self.run_generator())
+        self.assertEqual(json.loads(source.read_text())["items"], [])
+
     def test_only_reviewed_and_linked_public_pages_are_discovered(self):
         self.manifest(["/", "/public/", "/public/index.html", "/pinned/"], ["/public/"])
         self.page("/", body='<a href="/outside.html">Outside the reviewed section</a>')

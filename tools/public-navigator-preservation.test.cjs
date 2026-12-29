@@ -126,3 +126,100 @@ test('reviewed public search covers the live lesson index, routes and follow-ups
   }
   console.log('SCHOOL_SEARCH_INDEX_OK', stats);
 });
+
+test('textbook search uses published edition coordinates and distinguishes exercise, page and point', async t=>{
+  require('./public-navigator-books.cjs').verify();
+  const data = require('../assets/assistant/book-index.json');
+  const {searchBooks,bookLabel} = await import('../assets/assistant/book-search.js');
+  const request = t.mock.method(global,'fetch',async (path,options)=>{
+    assert.match(path,/^\/assets\/assistant\/book-index\.json\?v=\d+$/);
+    assert.deepEqual(options,{credentials:'omit',referrerPolicy:'no-referrer'});
+    return {ok:true,json:async()=>structuredClone(data)};
+  });
+  const first = async (text,url)=>{
+    const hit=await searchBooks(text);
+    assert.equal(hit?.links[0]?.url,url,text);
+    if(hit.links[0].ref) {
+      const printed=await bookLabel(hit.links[0].ref);
+      assert((await searchBooks(printed)).links.some(row=>row.url===url),printed);
+    }
+    return hit;
+  };
+  for (const t of data.units.filter(u=>u.author==='Мерзляк' && u.grade===8)) {
+    await first('Мерзляк 8 § '+t.point,t.url);
+    await first('Мерзляк 8, 2022 г., с. '+t.page,t.url);
+  }
+  assert.match((await first('Мерзляк 8 № 20','/school/merzlyak/#g8')).text,/Точного разбора пока нет/);
+  await first('Мерзляк 8 с. 20','/school/merzlyak/#g8/p3');
+  await first('Мерзляк 8 углублённый 2019 § 20','/school/index.html#book/source-65');
+  await first('Мерзляк 6 § 44','/school/merzlyak/#g6/p44');
+  const cards=(await searchBooks('Петерсон 7')).links;
+  assert.deepEqual(cards.map(x=>x.url),[101,102,103].map(id=>'/school/index.html#book/source-'+id));
+  for (const [i,row] of cards.entries()){
+    assert.match(row.title,/2011 · ч. [123] · Упражнения по темам класса/);
+    await first('Петерсон 7 2011 ч. '+(i+1),row.url);
+  }
+  await first('Петерсон 6 ч. 1 № 177б','/school/peterson6/#lesson/p08/1');
+  await first('Петерсон 6 ч. 3 тема 55','/school/peterson6/#lesson/p55');
+  await first('Петерсон 5 ч.1 № 1(3)','/school/peterson5/#lesson/p01/0');
+  await first('Виленкин 5 №1.1','/school/index.html?course=vilenkin5#lesson/v5f-printed-1-1');
+  await first('Виленкин 6 ч. 1 п. 22 с. 142','/school/index.html?course=vilenkin6#v6-unit/22');
+  await first('Виленкин 6 № 3.128 (б)','/courses/vilenkin-6-part-1/textbook.html#unit/22/task/v6-book-3-128-b');
+  for(const query of ['Виленкин 6 № 3.128 (в)','Виленкин 6 № 3.130']){
+    const hit=await first(query,'/school/index.html?course=vilenkin6#v6-unit/22');
+    assert.match(hit.text,/Точного разбора пока нет/);
+  }
+  await first('Никольский 11 п. 4.1','/school/nikolsky11/#u4.1');
+  await first('Макарычев 9 № 4б','/school/m9-exercises/index.html#4/1');
+  const exercise='Макарычев 9 №',base='/school/m9-exercises/index.html#';
+  for(const [query,n,indices] of [
+    ['79а',79,[0,1,2,3]],['79 (б)',79,[4,5,6,7]],['83а',83,[0]],['83б',83,[1]],
+    ['93',93,[0,1]],['93 (5 секунд)',93,[0]],['93 10 секунд',93,[1]],
+    ...[1,2,3,4,5].map(i=>['97 ('+i+')',97,[i-1]])
+  ]){
+    const hit=await searchBooks(exercise+query);
+    assert.deepEqual(hit.links.map(x=>x.url),indices.map(i=>base+n+'/'+i),query);
+    for(const row of hit.links)assert.equal(await bookLabel(row.ref),exercise+query);
+    if(n===93)for(const row of hit.links)assert.match(row.title,/№ 93 · (?:5|10) секунд · с\. 30/);
+  }
+  for(const query of ['79в','79 (1)','93 (5)','93 (10)','97 (6)']){
+    const hit=await searchBooks(exercise+query);
+    assert.ok(hit.links.every(x=>x.title.startsWith('Только тема')),query);
+  }
+  // Check all verbal action labels, including those with several words.
+  for(const item of require('../school/m9-exercises/data.js').exercises){
+    for(const [i,p] of item.parts.entries()){
+      if(!p.label||p.label.includes(' · ')||/^(?:\d*[а-я]|\d+)$/.test(p.label))continue;
+      const text=exercise+item.number+' ('+p.label+')';
+      await first(text,base+item.number+'/'+i);
+    }
+  }
+  const privateHit=await searchBooks(exercise+'79а личная запись');
+  assert.equal(privateHit.links.length,4);
+  for(const row of privateHit.links)assert.equal(await bookLabel(row.ref),'Макарычев 9 · 2023 · № 79 (а)');
+  const replacement=await first('Макарычев 8, 2024, № 1076','/school/makarychev8/#lesson/p42/43');
+  assert.match(replacement.text,/Точного разбора пока нет/);
+  assert.equal(replacement.links.filter(x=>x.title.startsWith('Авторский аналог')).length,2);
+  for (const text of [
+    'Петерсон 7','Петерсон 7 2011 ч. 2','Петерсон 7 часть 3','Мерзляк 8 с.20',
+    'Мерзляк 8 № 20','Мерзляк 8 дискриминант','Мерзляк 8, 2022, § 20, с. 164',
+    'Никольский 11 п.4.1','Петерсон 6 ч.3 тема 55','Петерсон 5 ч.1 №1(3)',
+    'Виленкин 6 2024 ч. 1 № 3.128 (б)','Виленкин 6 №3.130','Макарычев 8 2024 №1076'
+  ]) {
+    const found=await searchBooks(text);
+    assert.ok(found.links.length,text);
+    for(const row of found.links){
+      assert.ok(row.ref.every(Number.isSafeInteger));
+      assert.equal(await bookLabel(row.ref),text);
+    }
+  }
+  assert.equal(await bookLabel([-1,102]),'Петерсон 7 2011 · ч. 2');
+  assert.equal(await bookLabel([-2,900000]),'');
+  for(const text of ['Мерзляк 8 § 20 личная заметка','Мерзляк 8 § 20 323 128']){
+    const found=await searchBooks(text);
+    assert.equal(await bookLabel(found.links[0].ref),'Мерзляк 8 · 2022 · § 20 · с. 164');
+  }
+  assert.equal(await searchBooks('ОГЭ № 20'),null);
+  assert.equal(await searchBooks('ВПР 6 класс № 3'),null);
+  assert.equal(request.mock.callCount(),1);
+});

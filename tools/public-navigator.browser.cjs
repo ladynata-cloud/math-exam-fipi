@@ -90,6 +90,28 @@ for (const item of catalogue) {
       });
       return box;
     }
+    if(filename==='index.html' && viewport.width<=760){
+      // On the small home screen the fixed control covered puzzle answers.
+      // Require a full touch target in the brand row, clear of links and inputs.
+      assert.equal(await launcher.evaluate(e=>getComputedStyle(e).position),'static');
+      assert.ok(box.width>=44 && box.width<=56 && box.height>=44 && box.height<=56);
+      assert.ok(await host.evaluate(el=>{
+        const header=el.closest('header.site-header');
+        const brand=header?.querySelector('.logo');
+        const puzzle=document.getElementById('mxq-riddle');
+        if(!brand || !puzzle) return false;
+        const b=el.shadowRoot.querySelector('.launcher').getBoundingClientRect();
+        const logo=brand.getBoundingClientRect();
+        const midY=b.top+b.height/2;
+        if(midY<logo.top || midY>logo.bottom || b.bottom>puzzle.getBoundingClientRect().top) return false;
+        if(document.elementFromPoint(b.left+b.width/2,midY)!==el) return false;
+        return [...header.querySelectorAll('a,button')].every(item=>{
+          const r=item.getBoundingClientRect();
+          return !r.width || !r.height || r.left>=b.right || r.right<=b.left || r.bottom<=b.top || r.top>=b.bottom;
+        });
+      }),'Home navigator has its own touch target beside the brand and above the puzzle');
+      return box;
+    }
     if(!flow){
       assert.ok(box.x>viewport.width/2&&box.y>viewport.height/2);
       assert.equal(await launcher.evaluate(e=>getComputedStyle(e).position),'fixed');
@@ -161,7 +183,8 @@ for (const item of catalogue) {
         assert.match(await launcher.innerText(), /Навигатор/);
         assert.equal(await panel.isVisible(), false);
         const box = await assertLauncherLayout(page,filename,viewport);
-        assert.equal(await launcher.getAttribute('aria-label'), 'Открыть навигатор по MathExam');
+        assert.equal(await launcher.getAttribute('aria-label'), filename === 'index.html'
+          ? 'Навигатор. Найти тему или учебник' : 'Открыть навигатор по MathExam');
         if (filename === 'index.html') await page.screenshot({ path: path.join(out, `home-${viewport.width}.png`) });
         await launcher.click();
         await panel.waitFor({state:'visible'});

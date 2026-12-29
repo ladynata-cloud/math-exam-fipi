@@ -8,12 +8,14 @@
   const esc=value=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const key=senior?'mathexam.nikolsky11.2022.v1.':'mathexam.merzlyak.2022.v1.';
   const memory=new Map();
+  const params=new URLSearchParams(location.search);
+  const personal=window.self===window.top&&!['board','room','embed','embedded','groupLesson'].some(k=>params.has(k));
   const filters=new Map();
   // The choice belongs to this browser tab. A shared URL must open its topic.
-  try {if(senior && sessionStorage.getItem(key+'basic')==='1')filters.set('basic',true);}catch {}
+  try {if(personal && senior && sessionStorage.getItem(key+'basic')==='1')filters.set('basic',true);}catch {}
   function basicOnly(on) {
     filters.set('basic',on);
-    try {sessionStorage.setItem(key+'basic',on?'1':'0');}catch {}
+    try {if(personal)sessionStorage.setItem(key+'basic',on?'1':'0');}catch {}
   }
   const inTrack=t=>!senior||!filters.get('basic')||!t.code.endsWith('*');
   const link=(g,n)=>senior?(n?'#u'+books[11].topics[n-1].code.replace('*',''):'#contents'):'#g'+g+(n?'/p'+n:'');
@@ -25,12 +27,32 @@
     $('#storage-note').textContent='Сохранение отключено в браузере. Можно заниматься до закрытия этой страницы.';
   }
   function read(k) {
-    if(memory.has(k))return memory.get(k);
+    if(!personal||memory.has(k))return memory.get(k);
     try {return JSON.parse(localStorage.getItem(key+k));}
     catch {offline();return memory.get(k);}
   }
+  // The shared bookmark carries only a public, course-generated fragment.
+  // Never send the draft or its score to the home page.
+  function bookmark(n,finished=false){
+    if(!personal || !book?.topics[n-1])return;
+    const name='mathexam.bookmark.v1',ref=link(g,n);
+    try {
+      if(!finished)localStorage.setItem(name,JSON.stringify({type:'topic',ref}));
+      else {
+        const last=JSON.parse(localStorage.getItem(name));
+        if(last?.type==='topic'&&last.ref===ref)localStorage.removeItem(name);
+      }
+    } catch {}
+  }
   function write(k,value) {
-    try {localStorage.setItem(key+k, JSON.stringify(value));memory.delete(k);}
+    // A small pointer can still fit after a larger draft exceeded the quota.
+    // In that case the previous durable bookmark must keep its destination.
+    if(!personal||(k==='draft.last.'+g&&memory.size)){memory.set(k,value);return;}
+    try {
+      localStorage.setItem(key+k, JSON.stringify(value));
+      memory.delete(k);
+      if(k==='draft.last.'+g)bookmark(value);
+    }
     catch {memory.set(k,typeof value==='object'?{...value}:value);offline();}
   }
   function record(n) {
@@ -44,6 +66,50 @@
       first:['clean','help','error'].includes(data?.first)?data.first:null,
       done:data?.done===true
     };
+  }
+  // A draft is private input, never a solved step. Ignore replaced questions,
+  // stale attempts and corrupt values rather than applying them to a new task.
+  function draftFor(t,state){
+    if(state.solved>=3)return null;
+    const d=read('draft.'+g+'.'+t.n);
+    if(!d||d.round!==state.round||d.step!==state.solved||
+       typeof d.value!=='string'||d.value.length>40)return null;
+    const variant=t.extension&&state.round&&read('variant.'+g+'.'+t.n)===state.round;
+    const steps=variant?t.extension.repeat(state.round):t.steps;
+    return d.question===steps[state.solved][0]?d:null;
+  }
+  function bindAnswer(input,t,state,question,feedback){
+    const step=state.solved;
+    const name='draft.'+g+'.'+t.n;
+    let seen=draftFor(t,state);
+    input.value=seen?.value||'';
+    // Another tab can edit the very same question without advancing the step.
+    // Also compare the value for drafts written before revisions were added.
+    function current(){
+      if(!input.isConnected||input.readOnly)return false;
+      const saved=record(t.n);
+      const latest=draftFor(t,state);
+      if(saved.round===state.round&&saved.solved===step&&
+         latest?.revision===seen?.revision&&latest?.value===seen?.value)return true;
+      input.readOnly=true;
+      const reopen=document.createElement('button');
+      reopen.type='button';reopen.id='draft-reload';reopen.className='text';
+      reopen.textContent='Открыть последнее сохранение';
+      reopen.onclick=()=>{
+        route(true);
+        ($('#answer')||$('#work h2'))?.focus();
+      };
+      feedback.replaceChildren('В другой вкладке изменился ответ или шаг. Перед переходом можно скопировать свой ввод из поля. ',reopen);
+      return false;
+    }
+    input.addEventListener('input',()=>{
+      if(!current())return;
+      const revision=Number.isSafeInteger(seen?.revision)?seen.revision+1:1;
+      seen={step,round:state.round,question,value:input.value.slice(0,40),revision};
+      write(name,seen);
+      write('draft.last.'+g,t.n);
+    });
+    return current;
   }
   const norm=s=>s.toLowerCase().replaceAll('ё','е').trim();
   const matches=(t,q)=>{
@@ -84,10 +150,15 @@
     const done=info.filter(t=>t.done).length;
     function resume() {
       const track=topics.filter(inTrack);
-      const last=track.find(t=>t.n===read('last.'+g));
-      const next=last&&info[last.n-1].solved<3?last:
+      const pending=read('draft.last.'+g);
+      const recent=read('last.'+g);
+      const viewed=track.find(t=>t.n===recent);
+      const unfinished=t=>t?.extension?.pending?.(read)??t?.extension?.active(read);
+      const draft=track.find(t=>t.n===pending&&(draftFor(t,info[t.n-1])?.value||unfinished(t)));
+      const last=draft||viewed;
+      const next=last&&(info[last.n-1].solved<3||unfinished(last))?last:
         track.find(t=>t.n>(last?.n||0)&&!info[t.n-1].done)||track.find(t=>!info[t.n-1].done)||last||track[0];
-      const title=track.every(t=>info[t.n-1].done)?'Повторить':last?'Продолжить':'Начать';
+      const title=draft||unfinished(last)?'Продолжить':track.every(t=>info[t.n-1].done)?'Повторить':last?'Продолжить':'Начать';
       $('#start').href=link(g,next.n);
       $('#start').textContent=title+' с '+tag(next.n)+' →';
     }
@@ -187,10 +258,12 @@
       state.first=prior.first||state.first;
       write(g+'.'+t.n,state);
       write('last.'+g,t.n);write('grade',g);
+      if(state.solved===3)bookmark(t.n,true);
     };
     write('last.'+g,t.n);write('grade',g);
     $('#view').innerHTML='<nav class="crumbs line" aria-label="Путь к теме"><a href="'+link(g)+'">← '+course(g)+'</a><span>'+author+' · с. '+t.page+'</span></nav>'+
       '<h1 class="topic-title" tabindex="-1">'+code(t)+'. '+esc(t.title)+'</h1>'+
+      (g===6&&t.n===44&&window.self===window.top&&!['board','room','embed','embedded','groupLesson'].some(k=>new URLSearchParams(location.search).has(k))?'<div class="line" data-symmetry-lesson><a class="primary" href="/trainers/symmetry-6.html?book=merzlyak#task-2">Построить на сетке</a><a href="/trainers/symmetry-6.html?book=merzlyak#task-33">Найти ошибку в отражении</a><a href="/trainers/symmetry-6.html?book=merzlyak#task-5">Точка и центр</a><a href="/trainers/symmetry-6.html?book=merzlyak#task-6">Фигура и центр</a></div><p>Проверь свой чертёж. Ниже можно отдельно потренироваться считать клетки.</p>':'')+
       '<div class="practice"><div><section class="card" id="work" aria-label="Практика"></section>'+
       '<nav class="neighbors line" aria-label="Соседние параграфы">'+
       (previousTopic?'<a href="'+link(g,previousTopic)+'">← '+tag(previousTopic)+'</a>':'')+
@@ -199,6 +272,33 @@
       '<aside><details id="idea"><summary>Вспомнить правило</summary><p>'+esc(t.idea)+'</p></details>'+
       '<div id="lab"></div><section class="share"><h2>Для занятия</h2><div id="share"></div></section></aside></div>';
     teacher(t);
+    const baseTopic=t;
+    // Rounds already in progress before variants shipped keep their original
+    // coefficients until the learner explicitly starts another round.
+    const variantKey='variant.'+g+'.'+t.n;
+    function prepareRound() {
+      if(baseTopic.extension && state.round && read(variantKey)===state.round)t={...baseTopic,steps:baseTopic.extension.repeat(state.round)};
+      teacher(t);
+    }
+    if(t.extension&&state.round)prepareRound();
+    function extra(finished=false) {
+      if(!t.extension)return;
+      const start=document.createElement('button');
+      start.id='extra-start';
+      start.className=finished?'primary':'text';
+      start.textContent=t.extension.label(read);
+      start.onclick=()=>openExtra(true);
+      if(finished) {
+        const actions=$('#work .finish');
+        actions.querySelector('a').className='text';
+        actions.prepend(start);
+      } else $('#work').append(start);
+    }
+    function openExtra(focus) {
+      t.extension.open({read,write,esc,focus,host:$('#work'),idea:$('#idea'),
+        finishBookmark:()=>{if(!draftFor(t,record(t.n))?.value)bookmark(t.n,true);},
+        sheet:$('#worksheet'),share:$('#share'),back:()=>{prepareRound();draw(true);}});
+    }
     window.topicExperiment?.($('#lab'),g,t.n);
     $('#idea').ontoggle=()=>{
       if($('#idea').open && state.solved<3) {state.help=true;persist();}
@@ -219,7 +319,15 @@
       $('#work').innerHTML=progress(3)+'<h2 tabindex="-1">Все три шага пройдены</h2><p>'+first+'</p>'+
         completed(3)+'<div class="line finish"><a class="primary" href="'+link(g,next)+'">'+
         (next?'Перейти к '+tag(next)+' →':'Вернуться к темам')+'</a><button class="text" id="repeat">Решить ещё раз</button></div>';
-      $('#repeat').onclick=()=>{state.round++;state.solved=0;state.help=false;state.error=false;persist();draw(true);};
+      $('#repeat').onclick=()=>{
+        if(t.extension && record(t.n).round!==state.round){lesson(baseTopic);return;}
+        state.round++;state.solved=0;state.help=false;state.error=false;
+        if(t.extension)write(variantKey,state.round);
+        persist();
+        if(t.extension){prepareRound();window.topicExperiment?.($('#lab'),g,t.n);}
+        draw(true);
+      };
+      extra(true);
     }
     function draw(focus=false) {
       const i=state.solved;
@@ -233,6 +341,7 @@
         '<small id="format">Подойдут целые числа, десятичные и обычные дроби.</small></form>'+
         '<div id="feedback" role="status"></div><button class="text" id="hint" aria-controls="tip" aria-expanded="false">Подсказка</button><p id="tip" hidden></p>';
       const input=$('#answer'), feedback=$('#feedback');
+      const current=bindAnswer(input,t,state,q,feedback);
       if(focus)$('#work h2').focus();
       $('#hint').onclick=()=>{
         const tip=$('#tip');
@@ -245,7 +354,7 @@
       const form=$('#work form');
       form.onsubmit=e=>{
         e.preventDefault();
-        if(i!==state.solved)return;
+        if(i!==state.solved||!current())return;
         const value=parse(input.value);
         if(!Number.isFinite(value)) {
           feedback.textContent='Запиши одно число, например 0,5 или 1/2. Делить на ноль нельзя.';
@@ -260,9 +369,11 @@
           const prior=record(t.n);
           state.first=prior.first || ((state.help||prior.help||$('#idea').open)?'help':(state.error||prior.error)?'error':'clean');
         }
+        if(draftFor(t,state))write('draft.'+g+'.'+t.n,null);
         state.solved++;state.help=false;state.error=false;
         if(state.solved===3)state.done=true;
         persist();
+        $('#extra-start')?.remove();
         form.hidden=true;$('#hint').hidden=true;$('#tip').hidden=true;
         feedback.className='right';
         feedback.textContent='Верно! '+explain;
@@ -273,8 +384,10 @@
         next.onclick=()=>{if(i===1)$('#idea').open=false;draw(true);};
         next.focus();
       };
+      extra();
     }
-    draw();
+    if(t.extension?.active(read))openExtra(false);
+    else draw();
   }
   function route(initial) {
     const parts=location.hash.match(/^#g([5-9])(?:\/p([1-9]\d?))?$/);

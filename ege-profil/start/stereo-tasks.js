@@ -183,14 +183,14 @@
     const radiusBound = shape === 'sphere' ? a : ['cylinder', 'cone'].includes(shape) || (shape === 'compound' && ['tube', 'cylinder-cone'].includes(diagram.variant)) ? Math.hypot(a, (h + coneHeight) / 2) : Math.hypot(a / 2, b / 2, h / 2);
     const scale = 122 / Math.max(radiusBound, 0.01);
     const title = names[shape] || names.compound;
-    const schematicNote = (shape === 'prism' || shape === 'pyramid') && has('area') && !has('a') ? 'Форма основания показана условно: в задаче дана его площадь.' : 'Чертёж схематический. Используй числа из условия, не измеряй рисунок.';
+    const schematicNote = (shape === 'prism' || shape === 'pyramid') && has('area') && !has('a') ? 'Форма основания показана условно. Используй данные из условия.' : 'Чертёж схематический. Используй числа из условия, не измеряй рисунок.';
     const baseNote = independent ? schematicNote : (diagram.note || schematicNote);
     const unknownLength = numbers.some(n => n === null) || ['a', 'b', 'h', 'r', 'l', 'd'].some(key => labels[key] === '?');
     const problemNote = unknownLength && !baseNote.includes('Схема не в масштабе.') ? `${baseNote} Схема не в масштабе.` : baseNote;
     const focusDescriptions = {
       base: 'Зелёным выделено основание.',
       height: 'Оранжевая линия — высота. Она перпендикулярна основанию.',
-      section: 'Голубым выделено сечение, которое нужно для решения.',
+      section: 'Голубым выделен прямоугольный треугольник внутри тела.',
       surface: 'Поверхность состоит из всех наружных граней или поверхностей.',
       volume: 'Для объёма выделены основание и высота.',
       scale: 'Вращение меняет только вид. Размеры из условия остаются прежними.',
@@ -199,7 +199,9 @@
     let description = focusDescriptions[focus] || focusDescriptions.base;
     if (shape === 'sphere') description = focus === 'surface' ? 'Контур показывает поверхность шара. Радиус идёт от центра до поверхности.' : 'Радиус соединяет центр шара с точкой на его поверхности.';
     if (shape === 'compound') description = diagram.variant === 'tube' ? 'Внутри цилиндра — сквозное отверстие. Материал занимает кольцо между окружностями.' : diagram.variant === 'cylinder-cone' ? 'Цилиндр снизу, конус сверху. Высоту каждой части считаем отдельно.' : 'В верхнем углу вырезан куб. Оранжевые грани — границы выреза.';
-    if (diagram.target === 'lateral') description = 'Голубым выделена боковая поверхность. Основания в неё не входят.';
+    if (diagram.target === 'lateral') description = shape === 'cone'
+      ? 'Голубым выделена боковая поверхность. Основание в неё не входит.'
+      : 'Голубым выделена боковая поверхность. Основания в неё не входят.';
     if (has('diameter')) description = 'Диаметр проходит через центр от одного края до другого. Радиус — половина этого отрезка.';
     if (independent) description = 'Данные — на рисунке. Поверни фигуру, если нужно.';
     const labelList = Object.entries(labels).map(([key, value]) => `<span data-known-label="${esc(key)}" style="border:1px solid #d5e4dc;border-radius:8px;padding:5px 9px;background:#fff;overflow-wrap:anywhere">${esc(shown(key, value))}</span>`).join('');
@@ -294,10 +296,13 @@
       const forward = orientation <= 0;
       const lengths = points.slice(1).map((p, i) => Math.hypot(...sub(project(p), project(points[i]))));
       const total = lengths.reduce((sum, length) => sum + length, 0);
+      // The corner of a hidden right-angle marker must fall in the middle
+      // of a painted dash, never in the gap between its two short sides.
+      const offset = attrs.includes('data-feature="right-angle"') ? 2.5 - (forward ? lengths[0] : lengths[1]) : 0;
       let distance = 0;
       for (let i = 1; i < points.length; i++) {
         line3(points[i - 1], points[i], color, attrs, surface);
-        strokes.at(-1).curvePhase = { forward, start: forward ? distance : total - distance, length: lengths[i - 1] };
+        strokes.at(-1).curvePhase = { forward, start: (forward ? distance : total - distance) + offset, length: lengths[i - 1] };
         distance += lengths[i - 1];
       }
       return '';
@@ -431,7 +436,7 @@
     function rightAngle(origin, alongA, alongB) {
       const unit = v => mul(v, 0.09 / Math.max(Math.hypot(...v), 0.001));
       const u = unit(alongA), v = unit(alongB);
-      return curve3([add(origin, u), add(add(origin, u), v), add(origin, v)], C.height, 'style="stroke-width:1.8" data-feature="right-angle"');
+      return curve3([add(origin, u), add(add(origin, u), v), add(origin, v)], C.height, 'style="stroke-width:2.2" data-feature="right-angle"');
     }
     function solid(vertices, faces) {
       const center = mean(vertices);
@@ -476,15 +481,20 @@
       let out = solid(v, data.faces);
       feature('edge-a', v[3], v[2], 'a', C.ink);
       if (shape !== 'cube') feature('edge-b', v[2], v[1], 'b', C.ink);
-      feature('height', v[2], v[6], shape === 'cube' ? null : 'h', C.height);
-      if (diagram.target !== 'diagonal') out += rightAngle(v[2], sub(v[3], v[2]), sub(v[6], v[2]));
       if (diagram.target === 'diagonal') {
+        // With the initial camera, v[0]→v[6] is nearly hidden behind the
+        // front height for a 3×4 base. Use the other pair of opposite vertices.
+        const start = v[1], foot = v[3], top = v[7];
+        feature('height', foot, top, 'h', C.height);
         if (!independent) {
-          feature('base-diagonal', v[0], v[2], null, '#237856', true);
-          out += rightAngle(v[2], sub(v[0], v[2]), sub(v[6], v[2]));
+          feature('base-diagonal', start, foot, null, '#237856', true);
+          out += rightAngle(foot, sub(start, foot), sub(top, foot));
         }
-        feature('diagonal', v[0], v[6], 'd', '#855b98', true);
-        if (focus === 'section') out += polygon([v[0], v[2], v[6]], C.section, 'fill-opacity=".6" data-feature="section"');
+        feature('diagonal', start, top, 'd', '#855b98', true);
+        if (focus === 'section') out += polygon([start, foot, top], C.section, 'fill-opacity=".6" data-feature="section"');
+      } else {
+        feature('height', v[2], v[6], shape === 'cube' ? null : 'h', C.height);
+        out += rightAngle(v[2], sub(v[3], v[2]), sub(v[6], v[2]));
       }
       return out;
     }
@@ -513,7 +523,8 @@
       const low = -height / 2 + yOffset, high = height / 2 + yOffset;
       const lower = circlePoints(radius, low), upper = isCone ? null : circlePoints(radius, high), tip = [0, high, 0];
       const surface = roundSurface(isCone, radius, height, yOffset, options);
-      const topColor = focus === 'surface' ? '#cce8d9' : C.face;
+      const highlightSide = focus === 'surface' || (!independent && diagram.target === 'lateral');
+      const topColor = highlightSide ? '#cce8d9' : C.face;
       let out = polygon(lower, C.base, 'fill-opacity=".72" data-feature="base"');
       const panels = [];
       for (let i = 0; i < 48; i++) {
@@ -523,7 +534,7 @@
         const points = isCone ? [l, r, tip] : [l, r, tr, tl];
         panels.push({ points, depth: mean(points.map(rotated))[2] });
       }
-      out += panels.sort((u, v) => u.depth - v.depth).map(panel => polygon(panel.points, cut ? '#f1dfcd' : focus === 'surface' ? '#dde6f3' : C.face, 'fill-opacity=".88"')).join('');
+      out += panels.sort((u, v) => u.depth - v.depth).map(panel => polygon(panel.points, cut ? '#f1dfcd' : highlightSide ? '#dde6f3' : C.face, 'fill-opacity=".88"')).join('');
       if (!isCone) out += polygon(upper, topColor, 'fill-opacity=".9"');
       const tangentRatio = isCone ? radius / height * Math.tan(pitch) : 0;
       const angleOffset = Math.asin(clamp(tangentRatio, -1, 1));
@@ -555,6 +566,11 @@
       }
       return out;
     }
+    // Keep O and the dimension on opposite sides of the projected line, even
+    // when the diameter turns vertical and its midpoint stays at the centre.
+    function centerLabelSide() {
+      return Math.sin(yaw) * Math.cos(yaw) <= 0 ? 1 : -1;
+    }
     function sphere() {
       const O = [0, 0, 0], center = project(O), R = a * scale;
       const sphere = { center: rotated(O), radius: a }; surfaces.push({ sphere });
@@ -564,7 +580,9 @@
       const E = [a, 0, 0];
       if (has('diameter')) feature('diameter', [-a, 0, 0], E, 'diameter', C.radius);
       else feature('radius', O, E, 'r', C.radius, rotated(E)[2] < 0);
-      out += `<circle cx="${center[0]}" cy="${center[1]}" r="3.5" fill="${C.ink}"/><text x="${center[0] - 12}" y="${center[1] + 20}" font-size="17" fill="${C.ink}">O</text>`;
+      const equatorHeight = R * Math.sin(pitch);
+      const centerOffset = equatorHeight < 30 ? equatorHeight + 13 : 16;
+      out += `<circle cx="${center[0]}" cy="${center[1]}" r="3.5" fill="${C.ink}"/><text x="${center[0] - 17}" y="${center[1] + centerLabelSide() * centerOffset + 6}" text-anchor="middle" font-size="17" fill="${C.ink}" stroke="#fff" stroke-width="3" paint-order="stroke">O</text>`;
       return out;
     }
     function compound() {
@@ -646,8 +664,14 @@
         const p = project(item.point), width = Math.max(42, item.text.length * 9 + 16), half = Math.min(width / 2, 180);
         let dx = p[0] < 210 ? -22 : 22, dy = p[1] < 162 ? -19 : 22;
         if (item.name === 'height' || item.name === 'cone-height') { dx = p[0] > 235 ? 30 : -35; dy = 0; }
+        if (item.name === 'diagonal') { dx = 126; dy = -25; }
         if (item.name === 'slant') { dx = 29; dy = -12; }
         if (item.name === 'radius' || item.name === 'diameter') { dx = 4; dy = 26; }
+        if (shape === 'sphere') {
+          const center = project([0, 0, 0]);
+          dx = center[0] - p[0] + half + 14;
+          dy = center[1] - p[1] + 6 - centerLabelSide() * 68;
+        }
         let x = clamp(p[0] + dx, half + 8, 412 - half), y = clamp(p[1] + dy, 25, 307);
         const overlaps = () => occupied.some(box => Math.abs(x - box.x) < half + box.half + 5 && Math.abs(y - box.y) < 26);
         let tries = 0;

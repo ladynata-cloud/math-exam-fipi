@@ -15,7 +15,19 @@ let applyingBoardState=false,boardNotifyTimer=null,boardNotify=()=>{},boardViews
 let boardRenderFeedback=()=>{},boardRenderHint=()=>{},boardRenderHelp=()=>{};
 // Keep selection for a new study link local to this page. The shared
 // catalogue, the board and the saved-attempt format keep their own order.
-const practiceCatalog=boardSession?lessons:lessons.map(lesson=>({...lesson}));
+function personalDrawings(id){
+ if(boardSession)return;
+ if(id==='fn-line')return globalThis.ProfileLinePractice;
+ if(id==='fn-explog')return globalThis.ProfileLogarithmPractice;
+ if(id==='calc-graph')return globalThis.ProfileSlopePractice;
+ if(id==='fn-parabola')return globalThis.ProfileParabolaPractice;
+ if(id==='fn-hyperbola')return globalThis.ProfileHyperbolaPractice;
+ if(id.startsWith('vec-basics-'))return globalThis.ProfileVectorPractice?.[id];
+}
+const practiceCatalog=boardSession?lessons:lessons.map(lesson=>{
+ const tasks=personalDrawings(lesson.id);
+ return tasks ? {...lesson,tasks} : {...lesson};
+});
 function createState(){
  let result;try{result=ProfileState.create(practiceCatalog,boardSession?boardSession.storage:localStorage,{publicAttempts:!boardSession});}catch(_){result=ProfileState.create(practiceCatalog,{getItem(){throw Error();}},{publicAttempts:!boardSession});}
  if(boardSession){const persist=result.persist,start=result.start;result.persist=()=>applyingBoardState?true:persist();result.start=(id,mode,fresh)=>{if(!applyingBoardState)return start(id,mode,fresh);const session=result.data.sessions[id+':'+mode];if(!session||fresh)throw new TypeError('Remote render cannot start an attempt');return session;};}
@@ -239,7 +251,19 @@ function lesson(l){
  formatDisplay();
  for(const mode of ['guided','plan','independent'])document.getElementById(mode).onclick=()=>{state.start(l.id,mode,!!state.data.sessions[l.id+':'+mode]?.done);location.hash='practice/'+l.id+'/'+mode;};
 }
-function current(l,mode){const s=state.start(l.id,mode),t=l.tasks.find(t=>t.id===s.taskId);return {s,t:!boardSession&&t?.conditionVersion&&globalThis.ProfileVectorCondition?ProfileVectorCondition(t,s):t};}
+function current(l,mode){
+ const s=state.start(l.id,mode);
+ // Resolve the lesson together with its drawing so that feedback, a retry
+ // and the worked solution all refer to the same set of points.
+ if(personalDrawings(l.id)){
+  const updated=practiceCatalog.find(item=>item.id===l.id);
+  const revised=updated.tasks.find(task=>task.id===s.taskId);
+  const edition=revised?.conditionVersion&&s.conditionVersion===revised.conditionVersion ? updated : byId.get(l.id);
+  return {s,t:edition.tasks.find(task=>task.id===s.taskId),edition};
+ }
+ const t=l.tasks.find(t=>t.id===s.taskId);
+ return {s,t:!boardSession&&t?.conditionVersion&&globalThis.ProfileVectorCondition?ProfileVectorCondition(t,s):t};
+}
 function questionInput(q,draft){
  const answerUnit=ProfileTaskFirst.unit?.(q)||q.unit;
  const unit=answerUnit?'<p class="answer-unit-label">Единица ответа: <strong id="answer-unit" data-answer-unit>'+esc(answerUnit)+'</strong></p>':'';
@@ -291,6 +315,17 @@ function answerFeedback(q,input,l,t,mode,step){
   const specific=ProfilePracticeFeedback.forAnswer({lesson:l,task:t,question:q,step,mode,input});
   if(specific)return specific;
  }
+ if(!boardSession&&!boardAdapter&&mode!=='guided'&&!q.strictNumeric&&!q.retry&&!q.choices){
+  // Keep the authored diagnostics above. A final-answer attempt has no active guided step.
+  const value=ProfileCheck.number(input);
+  if((l.id==='prob-count'||l.id==='prob-independent')&&(value<0||value>1))return 'Вероятность лежит от 0 до 1. Проверьте, не записано ли число исходов или количество процентов вместо вероятности.';
+  if(l.id==='applied-formula-limit'&&t.meta?.kind==='braking'&&value>t.meta.speed/t.meta.acceleration)return 'Сравните время с моментом остановки. Разделите начальную скорость на замедление. После остановки эта формула пути уже не действует.';
+  if(['vec-length','stereo-cube','applied-motion'].includes(l.id)&&value<=0)return l.id==='vec-length'?'Длина не бывает отрицательной. Проверьте, допускает ли условие нулевой ответ.':'Искомая величина должна быть положительной. Проверьте знак и смысл результата.';
+  if(['geo-angles','vec-length','stereo-cube','prob-count','prob-independent','algebra-exponential','expr-powers','calc-tangent','applied-formula-limit','applied-motion','fn-line','calc-extreme'].includes(l.id)){
+   const intermediate=t.steps.slice(0,-1).some(row=>typeof row.answer==='number'&&ProfileCheck.check(row.answer,input,null,row));
+   if(intermediate)return 'Это значение встречается в промежуточном вычислении. Перечитайте последний вопрос и проверьте, какое действие осталось выполнить.';
+  }
+ }
  if(!boardSession&&!boardAdapter&&mode==='guided'&&!q.strictNumeric&&!q.retry){
   const cue=shortCue(t,step,mode)||q.hint;
   if(cue&&!/<[a-z]/i.test(cue))return cue;
@@ -308,9 +343,23 @@ function submissionHistory(t,s,mode){
  const answer=(event,step)=>{const q=mode==='guided'?t.steps[step]:t;return esc(q.choiceLabels?.[event.answer]||event.answer);};
  return '<details id="submission-history" class="earned-explanation" '+(!steps.length?'hidden':'')+'><summary>Мои ответы и исправления</summary><p class="small">'+(trace?.fromStart?'Здесь сохраняются первая и последняя отправки в этой попытке. Черновые правки сюда не попадают.':'История начата в уже открытой попытке. Более ранние ответы и помощь могли не сохраниться.')+'</p><ol>'+steps.map(item=>'<li data-submission-step="'+item.step+'">'+(mode==='guided'?'<b>Шаг '+(item.step+1)+'</b>':'<b>Ответ на задачу</b>')+'<p data-submission-first data-raw-math>'+(trace.fromStart?'Первая отправка':'Первая сохранённая отправка')+': '+answer(item.first,item.step)+' — '+(item.first.correct?'верно':'нужна правка')+'; '+context(item.first)+'.</p>'+(item.last.at!==item.first.at?'<p data-submission-latest data-raw-math>Последняя отправка: '+answer(item.last,item.step)+' — '+(item.last.correct?'верно':'нужна правка')+'; '+context(item.last)+'.</p>':'')+'</li>').join('')+'</ol></details>';
 }
+// Format only what the learner reads. Mistake-specific feedback and restored
+// work must keep the original task and question objects from the lesson.
+function displayPrompt(t,q=t){
+ if(boardSession||boardAdapter||t.meta?.kind!=='braking')return q.prompt;
+ if(q===t.steps[2]){
+  const {speed,acceleration}=t.meta;
+  return `Корни имеют вид (${format(2*speed/acceleration)} ± ${format(t.steps[1].answer)}) : 2. Какой из них задаёт время до остановки? Запиши это время в секундах.`;
+ }
+ return q.prompt.replace(' − 1t²',' − t²');
+}
+function solutionView(t){
+ if(boardSession||boardAdapter||t.meta?.kind!=='braking')return t;
+ return {...t,prompt:displayPrompt(t),steps:t.steps.map(q=>({...q,prompt:displayPrompt(t,q)}))};
+}
 function history(t,s,mode){
  const count=mode==='guided'?Math.min(s.answers.length,t.steps.length):0;
- return '<section id="solution-history" class="solution-history" '+(!count?'hidden':'')+'><h2>Уже нашли</h2><ol>'+t.steps.slice(0,count).map((q,i)=>'<li data-step="'+i+'"><span class="earned-number">'+(i+1)+'</span><div><p>'+q.prompt+'</p><strong>'+esc(q.choiceLabels?.[q.answer]||format(q.answerExact??q.answer))+(q.unit?' '+esc(q.unit):'')+'</strong>'+('<details class="earned-explanation"><summary>Почему так</summary><p>'+q.why+'</p></details>')+'</div></li>').join('')+'</ol></section>';
+ return '<section id="solution-history" class="solution-history" '+(!count?'hidden':'')+'><h2>Уже нашли</h2><ol>'+t.steps.slice(0,count).map((q,i)=>'<li data-step="'+i+'"><span class="earned-number">'+(i+1)+'</span><div><p>'+displayPrompt(t,q)+'</p><strong>'+esc(q.choiceLabels?.[q.answer]||format(q.answerExact??q.answer))+(q.unit?' '+esc(q.unit):'')+'</strong>'+('<details class="earned-explanation"><summary>Почему так</summary><p>'+q.why+'</p></details>')+'</div></li>').join('')+'</ol></section>';
 }
 const firstQuestions=Object.freeze({
  "geo-angles": "Какое условие связывает углы именно в этом треугольнике?",
@@ -544,13 +593,15 @@ function algebraStep(m){
 }
 function practice(l,mode){
  if(mode!=='independent'){const active=activeIndependent(l);if(active&&!active.done&&!active.answers.length)markHelp(active,'independent');}
- const {s,t}=current(l,mode);if(s.done){result(l,mode,s,t);return;}
+ const {s,t,edition}=current(l,mode);
+ if(edition)l=edition;
+ if(s.done){result(l,mode,s,t);return;}
  const q=mode==='guided'?t.steps[s.step]:{prompt:t.question||ProfileTaskFirst.question(t),answer:t.answer,answerExact:t.answerExact,choices:t.choices,choiceLabels:t.choiceLabels,unit:ProfileTaskFirst.unit?.(t)||t.unit,domain:t.domain,strictNumeric:t.strictNumeric,retry:t.retry,hint:t.steps[0].hint,why:t.explanation};
  const solved=mode==='guided'?s.answers.length>s.step:s.answers.length>0;
  const hasModel=!!globalThis.ProfileTaskModels?.[t.id],hasDrawingWalkthrough=['geo-right-sine','geo-right-cosine','geo-right-tangent'].includes(t.id)&&hasModel;
  const stamp=x=>[x.taskId,x.started,x.step,x.answers.length,x.done].join('|');let rendered=stamp(s);
  function ensureCurrent(){const live=state.start(l.id,mode);if(live!==s||stamp(live)!==rendered){practice(l,mode);return false;}return true;}
- shell(breadcrumb(l)+'<section class="practice-head"><div><p class="eyebrow">'+(mode==='guided'?'Решаем по шагам':mode==='plan'?'Решаем с коротким планом':'Решаем самостоятельно')+' · '+position(l)+'</p><h1>'+esc(l.title.split(':')[0])+'</h1></div><a class="text-link" href="#lesson/'+l.id+'">Вспомнить правило</a></section><div class="focused-practice '+(hasModel?'with-model':'')+(t.finance?' finance-practice':'')+'"><section class="panel condition-panel"><h2>Задача</h2><div class="task-condition">'+t.prompt+'</div>'+(t.finance?'<p class="finance-goal"><b>Нужно найти:</b> '+esc(t.targetLabel||t.diagram?.target||t.question||'ответ на вопрос задачи')+(t.unit?' <span>('+esc(t.unit)+')</span>':'')+'</p>':'')+'<div class="task-help-entry">'+button('Хочешь подсказку?','hint','button quiet')+'<section id="hint-box" class="hint-box" aria-label="Помощь к текущему шагу" hidden><h2>Что сделать сейчас?</h2><div class="short-hint">'+helpForStep(l,t,s,mode,q.hint||t.steps[0].hint)+'</div>'+(!hasDrawingWalkthrough?'<div id="task-solution"></div>':'')+'<details class="task-foundation"><summary>Нужно вспомнить правило?</summary><div>'+l.intro+'</div>'+(l.prereq?.text?'<details><summary>Объяснить ещё проще</summary>'+l.prereq.text+'</details>':'')+'</details><p class="small" id="hint-credit"></p></section></div>'+(hasModel&&!t.finance?'<div id="task-model" aria-label="Рисунок к задаче"></div>':'')+'<p class="small task-kind">'+(s.familiar?'Повтор знакомой задачи':'Новое условие')+'</p></section><section class="panel task-panel">'+(mode==='plan'?calm.plan(l):'')+(t.finance?'':history(t,s,mode))+'<div class="current-question"><p id="current-step" class="current-step">'+(mode==='guided'?'Шаг '+(s.step+1)+' из '+t.steps.length:'Ваше решение')+'</p><div class="question">'+q.prompt+'</div>'+(hasModel&&t.finance?'<div id="task-model" aria-label="Таблица к текущему шагу"></div>':'')+'<form id="answer-form">'+questionInput(q,s.draft)+'<div class="actions answer-actions"><button class="button" type="submit" id="submit-answer" '+(solved?'disabled hidden':'')+'>Проверить</button></div></form><div id="feedback" role="status" aria-live="polite" class="feedback '+(solved?'good':'')+'">'+(solved?'Верно. '+(mode==='guided'?q.why:'Можно завершить задачу.'):'')+'</div>'+submissionHistory(t,s,mode)+difficultyHelp(l,mode,s,solved)+'<div class="actions next-actions">'+button(mode==='guided'&&s.step<t.steps.length-1?'Следующий шаг →':'Завершить задачу','next')+'</div></div>'+(t.finance?history(t,s,mode):'')+'<details class="support-details"><summary>Нужна дополнительная помощь?</summary><p>Можно вспомнить основное правило и вернуться к этому шагу.</p>'+button('Разобраться с основой','repair','button quiet')+(mode!=='guided'?button('Разобрать эту задачу по шагам','repair-current','button quiet'):'')+'</details></section></div>');
+ shell(breadcrumb(l)+'<section class="practice-head"><div><p class="eyebrow">'+(mode==='guided'?'Решаем по шагам':mode==='plan'?'Решаем с коротким планом':'Решаем самостоятельно')+' · '+position(l)+'</p><h1>'+esc(l.title.split(':')[0])+'</h1></div><a class="text-link" href="#lesson/'+l.id+'">Вспомнить правило</a></section><div class="focused-practice '+(hasModel?'with-model':'')+(t.finance?' finance-practice':'')+'"><section class="panel condition-panel"><h2>Задача</h2><div class="task-condition">'+displayPrompt(t)+'</div>'+(t.finance?'<p class="finance-goal"><b>Нужно найти:</b> '+esc(t.targetLabel||t.diagram?.target||t.question||'ответ на вопрос задачи')+(t.unit?' <span>('+esc(t.unit)+')</span>':'')+'</p>':'')+'<div class="task-help-entry">'+button('Хочешь подсказку?','hint','button quiet')+'<section id="hint-box" class="hint-box" aria-label="Помощь к текущему шагу" hidden><h2>Что сделать сейчас?</h2><div class="short-hint">'+helpForStep(l,t,s,mode,q.hint||t.steps[0].hint)+'</div>'+(!hasDrawingWalkthrough?'<div id="task-solution"></div>':'')+'<details class="task-foundation"><summary>Нужно вспомнить правило?</summary><div>'+l.intro+'</div>'+(l.prereq?.text?'<details><summary>Объяснить ещё проще</summary>'+l.prereq.text+'</details>':'')+'</details><p class="small" id="hint-credit"></p></section></div>'+(hasModel&&!t.finance?'<div id="task-model" aria-label="Рисунок к задаче"></div>':'')+'<p class="small task-kind">'+(s.familiar?'Повтор знакомой задачи':'Новое условие')+'</p></section><section class="panel task-panel">'+(mode==='plan'?calm.plan(l):'')+(t.finance?'':history(t,s,mode))+'<div class="current-question"><p id="current-step" class="current-step">'+(mode==='guided'?'Шаг '+(s.step+1)+' из '+t.steps.length:'Ваше решение')+'</p><div class="question">'+displayPrompt(t,q)+'</div>'+(hasModel&&t.finance?'<div id="task-model" aria-label="Таблица к текущему шагу"></div>':'')+'<form id="answer-form">'+questionInput(q,s.draft)+'<div class="actions answer-actions"><button class="button" type="submit" id="submit-answer" '+(solved?'disabled hidden':'')+'>Проверить</button></div></form><div id="feedback" role="status" aria-live="polite" class="feedback '+(solved?'good':'')+'">'+(solved?'Верно. '+(mode==='guided'?q.why:'Можно завершить задачу.'):'')+'</div>'+submissionHistory(t,s,mode)+difficultyHelp(l,mode,s,solved)+'<div class="actions next-actions">'+button(mode==='guided'&&s.step<t.steps.length-1?'Следующий шаг →':'Завершить задачу','next')+'</div></div>'+(t.finance?history(t,s,mode):'')+'<details class="support-details"><summary>Нужна дополнительная помощь?</summary><p>Можно вспомнить основное правило и вернуться к этому шагу.</p>'+button('Разобраться с основой','repair','button quiet')+(mode!=='guided'?button('Разобрать эту задачу по шагам','repair-current','button quiet'):'')+'</details></section></div>');
  if(!boardSession&&mode==='guided'&&!l.vectorBasics&&s.step===0){
   const scheme=!hasModel&&algebraStep(t.meta);
   if(scheme)main.querySelector('.task-help-entry').insertAdjacentHTML('beforebegin','<p class="note" id="step-model">'+scheme+'</p>');
@@ -601,7 +652,7 @@ function practice(l,mode){
   if(boardSession)container.replaceChildren();
   const rememberControl=e=>{const control=e.target.closest('button,summary');if(control&&container.contains(control))controlIndex=[...container.querySelectorAll('button,summary')].indexOf(control);};
   container.addEventListener('click',rememberControl,true);
-  const dispose=globalThis.ProfileTaskModels[t.id](container,t,{vectorForm:!boardSession&&t.conditionVersion?document.getElementById('answer-form'):null,step:s.step,solved:mode==='guided'?s.answers.length>s.step:s.answers.length>0,mode:mode==='plan'?'independent':mode,completed:s.answers.length,isCurrent:ensureCurrent,onHelp(){
+  const dispose=globalThis.ProfileTaskModels[t.id](container,t,{individualPractice:!boardSession,vectorForm:!boardSession&&t.conditionVersion&&!edition?document.getElementById('answer-form'):null,step:s.step,solved:mode==='guided'?s.answers.length>s.step:s.answers.length>0,mode:mode==='plan'?'independent':mode,completed:s.answers.length,isCurrent:ensureCurrent,onHelp(){
    if(applyingBoardState)return true;if(!ensureCurrent())return false;markHelp(s,mode);helpLink('model',controlIndex);return true;
   },onExplain(){
    if(applyingBoardState)return true;if(!ensureCurrent())return false;helpLink('model',controlIndex);return true;
@@ -620,13 +671,34 @@ function practice(l,mode){
    const element=main.querySelector(selector);if(element)workspace.append(element);
   }
  }
- if(!hasDrawingWalkthrough&&globalThis.ProfileSolutions)solutionCleanup=trackBoardView('solution',ProfileSolutions.mount(document.getElementById('task-solution'),t,{onHelp:solutionHelp}));cleanup=()=>{modelCleanup();solutionCleanup();coachCleanup();};
+ if(!hasDrawingWalkthrough&&globalThis.ProfileSolutions)solutionCleanup=trackBoardView('solution',ProfileSolutions.mount(document.getElementById('task-solution'),solutionView(t),{onHelp:solutionHelp}));cleanup=()=>{modelCleanup();solutionCleanup();coachCleanup();};
  if(!boardSession&&mode!=='independent'&&globalThis.ProfilePracticeCoach?.supports(l)){
   const host=document.createElement('section');host.className='practice-coach-host';
   main.querySelector('.task-panel').append(host);
   coachCleanup=ProfilePracticeCoach.mount(host,{lesson:l,task:t,mode,session:s,isCurrent:ensureCurrent})||(()=>{});
  }
- calm.micro(l,t,s,mode);const pause=document.createElement('button');pause.type='button';pause.id='pause-practice';pause.className='button quiet';pause.textContent='Сделать паузу';main.querySelector('.practice-head').append(pause);pause.onclick=()=>{save();location.hash='pause/'+l.id+'/'+mode;};const repairCurrent=document.getElementById('repair-current');if(repairCurrent)repairCurrent.onclick=()=>{if(!ensureCurrent())return;markHelp(s,mode);setReturn('#practice/'+l.id+'/'+mode);state.remediate(l.id,t.id);location.hash='practice/'+l.id+'/guided';};
+ calm.micro(l,t,s,mode);const pause=document.createElement('button');pause.type='button';pause.id='pause-practice';pause.className='button quiet';pause.textContent='Сделать паузу';main.querySelector('.practice-head').append(pause);pause.onclick=()=>{save();location.hash='pause/'+l.id+'/'+mode;};
+ const repairCurrent=document.getElementById('repair-current');
+ if(repairCurrent)repairCurrent.onclick=()=>{
+  if(!ensureCurrent())return;
+  markHelp(s,mode);
+  const guided=boardSession?state.remediate(l.id,t.id):state.remediate(l.id,t.id,mode);
+  if(!guided){
+   // Keep both drafts. Opening the worked solution remains a separate choice.
+   const open=main.querySelector(hasDrawingWalkthrough?'#task-model [data-trig-open]':'#task-solution [data-solution-open]');
+   if(open?.getAttribute('aria-expanded')==='true')open.click();
+   if(!hasDrawingWalkthrough)showHint(true);
+   let note=main.querySelector('#guided-draft-note');
+   if(!note){
+    note=document.createElement('p');note.id='guided-draft-note';note.className='small';note.tabIndex=-1;
+    note.textContent='В пошаговом режиме сохранён другой черновик. Эту задачу можно разобрать здесь.';
+    (open||repairCurrent).before(note);
+   }
+   note.focus();note.scrollIntoView({block:'center'});
+   return;
+  }
+  setReturn('#practice/'+l.id+'/'+mode);location.hash='practice/'+l.id+'/guided';
+ };
  const form=document.getElementById('answer-form'),feed=document.getElementById('feedback'),next=document.getElementById('next'),submit=document.getElementById('submit-answer');next.disabled=!solved;next.hidden=!solved;
  function showFeedback(kind){
   boardFeedback=kind;feed.className='feedback'+(kind==='right'?' good':kind==='wrong'?' bad':'');
@@ -634,11 +706,20 @@ function practice(l,mode){
   else feed.textContent=kind==='empty'?'Сначала введите или выберите ответ.':kind==='format'?'Не удалось прочитать число. Введите, например, 0,75 или 3/4. Это не считается ошибкой решения.':kind==='wrong'?'Пока не сходится. '+answerFeedback(q,s.draft,l,t,mode,s.step) : '';
   formatDisplay(feed);
  }
- boardRenderFeedback=showFeedback;showFeedback(solved?'right':'none');
+ // A past error affects credit for this attempt, but does not make a later step wrong.
+ const submitted=s.submissions;
+ const last=!boardSession&&submitted?.taskId===t.id&&submitted.started===s.started?
+  submitted.steps.find(item=>item.step===(mode==='guided'?s.step:0))?.last:null;
+ const currentWrong=!solved&&s.wrong&&last?.correct===false&&last.answer===s.draft;
+ boardRenderFeedback=showFeedback;showFeedback(solved?'right':currentWrong?'wrong':'none');
+ if(!boardSession&&submitted?.taskId===t.id&&submitted.started===s.started)document.getElementById('difficulty-help').hidden=!currentWrong;
  if(solved)for(const input of form.querySelectorAll('input'))input.disabled=true;
  if(boardSession)for(const input of form.querySelectorAll('input[type="text"]'))input.maxLength=200;
  function draft(){if(!ensureCurrent())return false;s.draft=String(new FormData(form).get('answer')||'');if(boardSession){s.draft=s.draft.slice(0,200);const input=form.querySelector('input[type="text"]');if(input){s.draft=s.draft.replace(/</g,'‹').replace(/>/g,'›');input.value=s.draft;}}save();return true;}
  form.addEventListener('input',draft);form.addEventListener('change',draft);
+ if(!boardSession)form.addEventListener('input',()=>{
+  if(!submit.disabled){showFeedback('none');document.getElementById('difficulty-help').hidden=true;}
+ });
  form.onsubmit=e=>{
   e.preventDefault();if(submit.disabled||!draft())return;
   if(!s.draft.trim()){showFeedback('empty');return;}
@@ -685,20 +766,20 @@ function practice(l,mode){
 function repair(l,mode){const {s}=current(l,mode);markHelp(s,mode);const p=l.prereq||{title:'Проверяем основы',text:'<p>Выделите известные величины. Сформулируйте, что нужно найти, и выберите одно действие.</p>'};shell(breadcrumb(l)+'<section class="panel repair-panel"><p class="eyebrow">Короткое возвращение к основе</p><h1>'+esc(p.title)+'</h1><div class="theory">'+p.text+'</div>'+prerequisiteLinks(l)+(p.href?'<p><a target="_blank" rel="noopener" href="'+esc(p.href)+'">Открыть дополнительный тренажёр в новой вкладке</a></p>':'')+'<a class="button" href="#practice/'+l.id+'/'+mode+'">Вернуться на сохранённый шаг</a><p class="small muted">'+(s.assisted?'Помощь отмечена. Закончите эту задачу, затем попробуйте новую.':'Ответ уже принят. Просмотр правила не меняет результат.')+'</p></section>');for(const link of main.querySelectorAll('.prerequisite-link'))link.onclick=()=>{if(!boardSession||link.target!=='_blank')setReturn('#practice/'+l.id+'/'+mode);};}
 function result(l,mode,s,t){
  const success=mode==='independent'&&!s.wrong&&!s.assisted&&!s.familiar;
- const idx=lessons.indexOf(l),next=byId.get(globalThis.ProfileReadiness?.next[l.id])||lessons.slice(idx+1).find(x=>x.group===l.group);
+ const idx=lessons.findIndex(item=>item.id===l.id),next=byId.get(globalThis.ProfileReadiness?.next[l.id])||lessons.slice(idx+1).find(x=>x.group===l.group);
  const handoff=!boardSession?state.independentHandoff(l.id,s):null;
  const basicsDone=l.vectorBasics&&ProfileVectorBasics.every(topic=>ProfileJourney.starterProgress(topic,state)===3);
  const starterResult=l.vectorBasics?'<a class="button" data-vector-continue href="#calm/2">'+(basicsDone?'К задачам ЕГЭ':'К основам векторов')+' →</a>':'';
  const handoffLabel=handoff?.kind==='resume'?'Продолжить начатую задачу':handoff?.kind==='familiar'?'Повторить другое знакомое условие':'Проверить себя на другом условии';
  const handoffNote=handoff?.kind==='resume'?'Сначала продолжите уже начатую попытку: ответ и шаг сохранены.'+(handoff.assisted?' Она уже с помощью или после ошибки и останется тренировкой.':handoff.familiar?' Это повтор знакомого условия.':''):handoff?.kind==='familiar'?'Подходящие условия уже знакомы. Повтор поможет закрепить тему; он не увеличит число новых самостоятельных решений.':'Другое условие ещё не открывалось. Попробуйте решить его без подсказок.';
  const lead=success?'Новое условие, первая попытка, без подсказок.':mode!=='independent'?(boardSession?(mode==='plan'?'Решение с коротким планом завершено. Теперь попробуйте новое условие без помощи.':'Пошаговая практика завершена. Следующее новое условие поможет проверить понимание.'):(mode==='plan'?'Решение с коротким планом завершено.':'Пошаговая практика завершена.')):s.familiar?(!s.wrong&&!s.assisted?'Повтор решён без подсказок. Этот повтор знакомой задачи сохранён как закрепление; он не увеличивает число новых самостоятельных успехов.':'Это повтор знакомой задачи. Он сохранён как тренировка.'):'Решение с подсказкой или после ошибки сохранено как тренировка.';
- shell(breadcrumb(l)+'<section class="panel result-panel"><span class="result-symbol" aria-hidden="true">✓</span><p class="eyebrow">Задача завершена</p><h1>'+(success?'Вы решили самостоятельно.':'Разобрались — теперь закрепим.')+'</h1><p class="lead">'+lead+'</p>'+starterResult+(handoff?'<div class="result-handoff"><div class="actions">'+button(handoffLabel,'independent-check')+'</div><p class="small" id="independent-check-note">'+handoffNote+'</p></div>':'')+submissionHistory(t,s,mode)+history(t,s,mode)+(mode==='independent'&&l.tasks.slice(-3).every(task=>state.data.seen[task.id])?'<aside class="note"><b>Все три проверочных условия уже открывались.</b><p>Продолжайте без подсказок: два разных условия, решённых в новой попытке с первого раза, дадут отметку «Закреплено на знакомых задачах». После этого маршрут предложит следующую тему. Число новых самостоятельных решений останется прежним.</p></aside>':'')+'<div class="solution"><h2>Решение этой задачи</h2><div class="task-condition">'+t.prompt+'</div>'+(globalThis.ProfileTaskModels?.[t.id]?'<div id="result-model" aria-label="Рисунок к решённой задаче"></div>':'')+'<div id="result-solution"></div></div><p>'+status(l)+'</p><div class="actions">'+button(mode==='guided'?'Ещё задача по шагам':'Следующая задача','another',boardSession?'button':'button quiet')+button(mode==='guided'?(calm.enabled()&&!l.vectorBasics?'Попробовать короткий план':'Проверить себя'):mode==='plan'?'Проверить себя':'Вернуться к объяснению','switch','button quiet')+'</div>'+(next&&!l.vectorBasics?'<p><a href="#lesson/'+next.id+'">Следующая тема: '+esc(next.title)+' →</a></p>':'')+'<p><a href="#calm">Весь маршрут профиля</a></p><p><a href="#progress">Мой отчёт</a> · <a href="#part-one">Вся первая часть</a></p></section>');
+ shell(breadcrumb(l)+'<section class="panel result-panel"><span class="result-symbol" aria-hidden="true">✓</span><p class="eyebrow">Задача завершена</p><h1>'+(success?'Вы решили самостоятельно.':'Разобрались — теперь закрепим.')+'</h1><p class="lead">'+lead+'</p>'+starterResult+(handoff?'<div class="result-handoff"><div class="actions">'+button(handoffLabel,'independent-check')+'</div><p class="small" id="independent-check-note">'+handoffNote+'</p></div>':'')+submissionHistory(t,s,mode)+history(t,s,mode)+(mode==='independent'&&l.tasks.slice(-3).every(task=>state.data.seen[task.id])?'<aside class="note"><b>Все три проверочных условия уже открывались.</b><p>Продолжайте без подсказок: два разных условия, решённых в новой попытке с первого раза, дадут отметку «Закреплено на знакомых задачах». После этого маршрут предложит следующую тему. Число новых самостоятельных решений останется прежним.</p></aside>':'')+'<div class="solution"><h2>Решение этой задачи</h2><div class="task-condition">'+displayPrompt(t)+'</div>'+(globalThis.ProfileTaskModels?.[t.id]?'<div id="result-model" aria-label="Рисунок к решённой задаче"></div>':'')+'<div id="result-solution"></div></div><p>'+status(l)+'</p><div class="actions">'+button(mode==='guided'?'Ещё задача по шагам':'Следующая задача','another',boardSession?'button':'button quiet')+button(mode==='guided'?(calm.enabled()&&!l.vectorBasics?'Попробовать короткий план':'Проверить себя'):mode==='plan'?'Проверить себя':'Вернуться к объяснению','switch','button quiet')+'</div>'+(next&&!l.vectorBasics?'<p><a href="#lesson/'+next.id+'">Следующая тема: '+esc(next.title)+' →</a></p>':'')+'<p><a href="#calm">Весь маршрут профиля</a></p><p><a href="#progress">Мой отчёт</a> · <a href="#part-one">Вся первая часть</a></p></section>');
  if(!boardSession&&!boardAdapter)morePractice(main.querySelector('.result-panel'),vectorRows(l.id));
  if(l.id==='calc-extreme'&&!boardSession&&!boardAdapter&&globalThis.ProfileExtremePractice){
   main.querySelector('.result-panel .lead').insertAdjacentHTML('afterend',
    '<p><a href="#lesson/calc-extreme">Потренироваться с логарифмом и экспонентой</a></p>');
  }
- const resultModel=document.getElementById('result-model'),modelCleanup=resultModel?(ProfileTaskModels[t.id](resultModel,t,{mode:'independent',step:0,completed:t.finance?.schema===1?t.steps.length:0,solved:t.finance?.schema===1||!!t.vectorDiagram,hideWalkthrough:true,onHelp(){return true;}})||(()=>{})):(()=>{}),solutionCleanup=globalThis.ProfileSolutions?ProfileSolutions.mount(document.getElementById('result-solution'),t,{initialOpen:false}):(()=>{});
+ const resultModel=document.getElementById('result-model'),modelCleanup=resultModel?(ProfileTaskModels[t.id](resultModel,t,{individualPractice:!boardSession,mode:'independent',step:0,completed:t.finance?.schema===1?t.steps.length:0,solved:t.finance?.schema===1||!!t.vectorDiagram,hideWalkthrough:true,onHelp(){return true;}})||(()=>{})):(()=>{}),solutionCleanup=globalThis.ProfileSolutions?ProfileSolutions.mount(document.getElementById('result-solution'),t,{initialOpen:false}):(()=>{});
  trackBoardView('model',modelCleanup);trackBoardView('solution',solutionCleanup);formatDisplay();cleanup=()=>{modelCleanup();solutionCleanup();};
  if(handoff){
   const check=document.getElementById('independent-check');check.setAttribute('aria-describedby','independent-check-note');

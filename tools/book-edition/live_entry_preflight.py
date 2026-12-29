@@ -119,16 +119,22 @@ def add_brief(r, preview):
         entry += f'<div class="route {radio}"><p class="small">{section}' + ", ".join(map(str, numbers)) + '</p>'
         lookup = f"/books/oge-practice/?edition={size}"
         url = lookup if finder else lookup + f"&amp;t={i}&amp;p={page}"
-        entry += f'<a id="brief{suffix}" class="primary" href="{url}">{title} →</a>'
+        brief = f'<a id="brief{suffix}" class="primary" href="{url}">{title} →</a>'
+        more = ""
         if not finder and len(numbers) > 1:
-            entry += '<div class="more">Ещё в книге'
+            more += '<div class="more">Ещё в книге'
             for n in numbers:
                 if n != page:
-                    entry += f'<a href="{lookup}&amp;t={i}&amp;p={n}">с. {n}</a>'
-            entry += "</div>"
+                    more += f'<a href="{lookup}&amp;t={i}&amp;p={n}">с. {n}</a>'
+            more += "</div>"
         lesson = target + ("?edition=79" if size == 79 else "")
         label = full.get(i, "Открыть тренажёр")
-        entry += f'<div class="next"><a id="practice{suffix}" class="primary" href="{lesson}">{label} →</a></div></div>'
+        full_link = f'<a id="practice{suffix}" class="primary" href="{lesson}">{label} →</a>'
+        if i in ("05", "07", "14", "19", "42"):
+            entry += full_link + '<div class="next">' + brief + '</div>' + more
+        else:
+            entry += brief + more + '<div class="next">' + full_link + '</div>'
+        entry += '</div>'
     entry += '</div><p class="small">Уже решал в прежней версии? Твои результаты остались там.</p>'
     return (preview[:preview.index(start)].replace(b"</style>", css.encode() + b"</style>") +
             entry.encode() + preview[preview.index(end):])
@@ -225,6 +231,16 @@ def verify_base(root, base, entries, historical):
     for name, (old, new) in division_errata.checked(root, check_git=True).items():
         expected[name] = blob_id(new)
         expected[f"{division_errata.STORE}/{name.split('/')[3]}/{division_errata.NAME}.txt"] = blob_id(old)
+    # A pre-migration base must have precisely the five old entry blobs from
+    # f6c03dcd. Never accept a mixture or apply this rule to the candidate.
+    if active and blob_id(git(root, "show", base + ":tools/book-edition/live_entry_preflight.py")) == "009ce0a31dfa0925785d0e528211aa1b9059b468":
+        expected.update({
+            "b/oge26-2/05/index.html": "4862de534bb91030b0ade5b458c9bc8a97d2d65d",
+            "b/oge26-2/07/index.html": "c382418e00809e0743d421cb96905780f6a9fb50",
+            "b/oge26-2/14/index.html": "3a21c4172dc527b6896161e0ed280cd8f855bf2c",
+            "b/oge26-2/19/index.html": "beafdcc2c009f1361004eb45a9bbecedc8d51b06",
+            "b/oge26-2/42/index.html": "eca32dd751ea429e21b4af90a151be1abf2ece11",
+        })
     require(set(actual) == set(expected), "Base protected file or backup set changed")
     for name, blob in expected.items():
         require(actual[name] == blob, "Unexpected prior bytes: " + name)

@@ -95,7 +95,21 @@ async function journey(browser,width){
     await visit(angles,'#angles/2');
     assert.match(await page.innerText('main'),/№\s*14/);
     assert.equal(await page.innerText('main h1'),'Угол прямой с плоскостью');
-    await page.getByRole('heading',{name:'Решение по шагам'}).waitFor();
+    // The guided №14 route now asks for a proof before it exposes the calculation.
+    const mode=page.locator('main .modes [aria-current="page"]');
+    assert.equal(await mode.getAttribute('href'),new URL(angles,origin).hash);
+    assert.equal(await mode.getAttribute('aria-label'),'С опорой по шагам');
+    await page.getByRole('heading',{name:'Какой угол измеряем',exact:true}).waitFor();
+    for(const [index,name] of ['Вдоль CC₁','Диагональ AC','∠C₁AC'].entries()){
+      const proof=page.locator('main [data-construction="'+index+'"]');
+      await proof.waitFor();
+      assert.equal(await page.locator('#step-answer').count(),0);
+      assert(await page.locator('#final-form').isHidden());
+      await proof.getByRole('button',{name,exact:true}).click();
+    }
+    await page.getByRole('heading',{name:'Пункт а) · доводы собраны',exact:true}).waitFor();
+    await page.getByRole('heading',{name:'Пункт б) · вычисления',exact:true}).waitFor();
+    await page.locator('#step-answer').waitFor();
     const toggle=page.locator('#sg-link nav button'),pick=page.locator('#sg-link select');
     await toggle.click();assert.equal(await pick.inputValue(),'angles');
     await pick.selectOption('cone');

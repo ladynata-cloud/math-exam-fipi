@@ -56,3 +56,11 @@ test('both front doors have an ordinary atlas anchor, seven no-script routes and
   assert.ok(!preview.match(/<script[^>]+src=/));
   assert.ok(preview.includes('window.MathExamLabDocument') && preview.includes('https://mathexam.space/foundations/'));
 });
+
+test('planimetry remains selectable in the atlas for school and both exam goals', () => {
+  const skill = graph.find('geometry');
+  for (const goal of ['school', 'base', 'profile']) {
+    assert.ok(atlas.groups(goal).find(group => group.id === 'geometry')?.nodes.includes(skill));
+    assert.deepEqual(atlas.route(goal, skill.id), graph.lessonRoute(goal, skill.id, preparation));
+  }
+});

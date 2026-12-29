@@ -35,7 +35,10 @@ function fixture(id) {
   const p = vm.createContext({window:{},location:new URL(origin + '/trainers/trainer-board.html'),URL,TextEncoder,
     frame:{contentWindow:child},state:{trainerUrl:'/' + file + '?from=cabinet&note=%2B+%26#lesson/old'},
     creatingRoom:false,roomConnectGeneration:0,sheetRoom:null,privateDraftId:'',
-    timer:null,clearTimeout,persistLocalBoard:()=>true,roomStateReceived:true,
+    timer:null,setTimeout,clearTimeout,AbortController,Blob,persistLocalBoard:()=>true,roomStateReceived:true,
+    serverCheckGeneration:0,teacherSessionUnavailable:false,roomFeedback(){},logConnection(){},
+    publicSnapshot:()=>({currentPage:0,trainerUrl:p.state.trainerUrl,pages:[{id:'fixture-page',bg:'grid',strokes:[]}]}),
+    saveTeacherRoomSession:()=>true,replaceTeacherRoomUrl:()=>true,
     shared:{role:'teacher',server:'https://room.example',roomId:'new-room',connected:true,control:'teacher',me:{participantId:'teacher'},socket:{connected:true}},
     trainerRegistry:{status:'ready',server:'https://room.example',byId:new Map([[id,entry]]),byFile:new Map([[file,entry]])},
     setMirrorStatus(){}
@@ -51,6 +54,8 @@ function fixture(id) {
     part('function roomReady(){', 'let roomConnectGeneration=0;'),
     part('function addBoardSeedToTrainerUrl(', 'function compatLabel('),
     part('function bridgeStateFromPayload(', 'function requestTrainerState('),
+    part('function rememberServer(', 'let state=load();'),
+    part('async function roomRequest(', 'function roomFeedback('),
     part('async function createRoom(','async function connectRoom(){')
   ].join('\n'),p);
   return {p,child,selected,key,entry,route,file};
@@ -58,7 +63,7 @@ function fixture(id) {
 function roomCreationHarness(p, registry) {
   const calls={rooms:0,connected:0,navigations:[]};
   Object.assign(p,{serverUrl:{value:'https://room.example'},trainerUrl:{},studentLink:{},roomBadge:{},DEFAULT_SERVER:'https://room.example',SERVER_KEY:'server',
-    normalizeServer:value=>value,loadTrainerRegistry:()=>registry,setStatus(){},saveTeacherRoomSession(){},replaceTeacherRoomUrl(){},setControlState(){},setParticipants(){},
+    normalizeServer:value=>value,loadTrainerRegistry:()=>registry,setStatus(){},setControlState(){},setParticipants(){},
     setTrainerFrameSrc:value=>calls.navigations.push(value),save(){},makeStudentLink:()=> 'synthetic-invitation',updateControlUi(){},localStorage:{setItem(){}},
     fetch:async()=>{calls.rooms++;return {ok:true,json:async()=>({roomId:'fresh-room',teacherToken:'teacher-fixture',studentToken:'student-fixture'})};},
     connectRoom:async()=>{calls.connected++;}
@@ -121,7 +126,7 @@ for (const id of adapters.keys()) {
   test(id + ': continuing a room carries an immutable validated selection separately from URL and credentials', async () => {
     const {p,selected,route,file}=fixture(id), navigations=[],settings=[];
     Object.assign(p,{serverUrl:{value:'https://room.example'},trainerUrl:{},studentLink:{},roomBadge:{},DEFAULT_SERVER:'https://room.example',SERVER_KEY:'server',
-      normalizeServer:value=>value,loadTrainerRegistry:async()=>{},setStatus(){},saveTeacherRoomSession(){},replaceTeacherRoomUrl(){},setControlState(){},setParticipants(){},
+      normalizeServer:value=>value,loadTrainerRegistry:async()=>{},setStatus(){},setControlState(){},setParticipants(){},
       setTrainerFrameSrc:value=>navigations.push(value),save(){},makeStudentLink:()=> 'synthetic-invitation',updateControlUi(){},
       localStorage:{setItem:(key,value)=>settings.push([key,value])},fetch:async()=>({ok:true,json:async()=>({roomId:'fresh-room',teacherToken:'teacher-fixture',studentToken:'student-fixture'})}),connectRoom:async()=>{}
     });

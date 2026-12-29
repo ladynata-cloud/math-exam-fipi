@@ -14,6 +14,26 @@ async function context(browser,options={}){
  await c.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.fulfill({status:200,body:''}));
  c.on('page',p=>p.on('pageerror',e=>report.errors.push(e.message)));return c;
 }
+function sectionHeadingVisible(id) {
+ const heading=document.getElementById(id).querySelector('h2').getBoundingClientRect();
+ const header=document.querySelector('.site-header');
+ const bottom=header&&['sticky','fixed'].includes(getComputedStyle(header).position)?header.getBoundingClientRect().bottom:0;
+ return heading.top>=bottom&&heading.bottom<=innerHeight;
+}
+async function rapidSectionJumps(page) {
+ // A correct URL can still leave the heading offscreen if focus starts a competing scroll.
+ for(const sequence of [
+  ['all-topics','practical-types','math-literacy'],
+  ['all-topics','math-literacy','practical-types']
+ ]){
+  for(const id of sequence) await page.locator('.oge-section-nav a[href="#'+id+'"]').press('Enter');
+  const target=sequence.at(-1);
+  assert.equal(new URL(page.url()).hash,'#'+target,'final keyboard jump');
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(new URL(page.url()).hash,'#'+target);
+  assert(await page.evaluate(sectionHeadingVisible,target),'rapid keyboard jumps must show #'+target+' below the header on '+page.url());
+ }
+}
 async function allTopics(p){
  const links=p.locator('.oge-all-topics [data-oge-topic]');
  assert.equal(await links.count(),25,'25 direct topic entries without opening a menu');
@@ -39,12 +59,7 @@ async function allTopics(p){
   const jump=p.locator('.oge-section-nav a[href="#'+id+'"]');
   await jump.press('Enter');
   assert.equal(new URL(p.url()).hash,'#'+id,'keyboard section jump');
-  await p.waitForFunction(id=>{
-   const heading=document.getElementById(id).querySelector('h2').getBoundingClientRect();
-   const header=document.querySelector('.site-header');
-   const bottom=header&&['sticky','fixed'].includes(getComputedStyle(header).position)?header.getBoundingClientRect().bottom:0;
-   return heading.top>=bottom&&heading.bottom<=innerHeight;
-  },id);
+  await p.waitForFunction(sectionHeadingVisible,id);
  }
  const example=skills.first().locator('details');
  assert.equal(await example.getAttribute('open'),null,'answer starts folded');
@@ -119,7 +134,14 @@ async function destination(p,href){assert.equal(await p.locator('#model-link').g
    await p.locator('[data-orbit=all]').click();assert(await p.locator('.orbit-numbers').isVisible());await p.locator('[data-orbit=intro]').click();assert(!await p.locator('.orbit-numbers').isVisible());
    report.cases.push({width,status:'PASS',orbits:25,subtypes:53,checks:['layout','every selection and destination','paused pixels','keyboard','course navigation','first graph exercise','intro and all-map modes','topic illustrations','catalog visual continuity','three starting paths']});await c.close();
   }
-  const c=await context(browser,{reducedMotion:'no-preference'}),p=await c.newPage();await p.goto(base+'/oge/');await allTopics(p);await p.locator('.model-exhibit[data-renderer]').waitFor();
+  const c=await context(browser,{reducedMotion:'no-preference'}),p=await c.newPage();
+  await p.goto(base+'/trainers/oge-course/');
+  await rapidSectionJumps(p);
+  await p.goto(base+'/oge/');
+  await allTopics(p);
+  await rapidSectionJumps(p);
+  report.cases.push({status:'PASS',checks:['rapid keyboard section jumps on course and landing with normal motion']});
+  await p.locator('.model-exhibit[data-renderer]').waitFor();
   // Pointer selection is exercised at all four widths above. In this motion
   // case, keyboard activation avoids selecting during a smooth focus scroll.
   // Moving intro models must not pass as evidence for the 25-orbit view.

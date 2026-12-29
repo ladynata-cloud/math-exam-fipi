@@ -61,6 +61,44 @@ for key,c in COURSES.items():
  else:s=s.replace('</body>',footer+'\n</body>',1)
  if key=='peterson6':s=s.replace('src="/assets/course-examples','src="../../assets/course-examples').replace('href="/assets/course-examples','href="../../assets/course-examples')
  outputs[path]=s
+# Read the grade 7 lessons independently: grades 7 and 8 use the same window key.
+def makarychev7_entry():
+ path = 'school/makarychev7/index.html'
+ source = (ROOT / path).read_text()
+ script = """
+ global.window = global;
+ require('./school/makarychev7/data.js');
+ const {chapters, lessons} = MakarychevCourse;
+ console.log(JSON.stringify({chapters, lessons: lessons.map(({id, title, page, order, theory}) =>
+   ({id, title, page, order, idea: theory[0].text, example: theory[0].example}))}));
+ """
+ course = json.loads(subprocess.check_output(['node', '-e', script], cwd=ROOT, text=True))
+ lines = [
+  '<h1>Алгебра 7 класса по Макарычеву</h1>',
+  '<p>Все 46 тем издания 2024 года. Открой тему, чтобы прочитать правило и пример. Подробные решения есть для выбранных упражнений.</p>',
+  '<p class="panel soft"><a href="topics/umnozhenie-dvuchlenov/">Куда пропал член с x?</a> Проверь запись (2x − 3)(x + 5) = 2x² − 15 и найди два пропущенных произведения.</p>',
+  '<noscript>Примеры и разборы можно читать здесь. Чтобы решать задачи с проверкой и сохранять работу, включи JavaScript.</noscript>',
+ ]
+ for chapter in course['chapters']:
+  lines.append(f'<section class="panel"><h2>{chapter["id"]}. {e(chapter["title"])}</h2>')
+  for item in course['lessons']:
+   if not chapter['topics'][0] <= item['order'] <= chapter['topics'][1]:
+    continue
+   example = re.sub(r'\{\{frac:([^:{}]+):([^:{}]+)\}\}', r'(\1)/(\2)', e(item['example']))
+   lines.extend([
+    f'<details id="lesson/{item["id"]}"><summary>Тема {item["order"]}. {e(item["title"])} · с. {item["page"]}</summary>',
+    f'<p>{e(item["idea"])}</p><p>{example}</p>',
+    f'<a href="#lesson/{item["id"]}">Задачи к теме «{e(item["title"])}»</a></details>',
+   ])
+  lines.append('</section>')
+ markup = '\n    '.join(lines)
+ result, count = re.subn(r'(<main id="main" tabindex="-1">).*?(</main>)',
+                         lambda m: m[1] + '\n    ' + markup + '\n  ' + m[2], source, flags=re.S)
+ if count != 1 or '{{' in markup:
+  raise ValueError('Check grade 7 course markup and formula notation')
+ return {path: result}
+
+outputs.update(makarychev7_entry())
 outputs.update(grade5_entries(ROOT))
 args=argparse.ArgumentParser();args.add_argument('--check',action='store_true');check=args.parse_args().check
 changed=[]

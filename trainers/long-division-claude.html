@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Деление уголком — тренажёр Клода | MathExam</title>
-<meta name="description" content="Сохранённый тренажёр Клода: первое неполное делимое, цифры частного, таблица кратных, остаток и снос цифры. Пять уровней, помощь и сохранение шага.">
+<title>Деление уголком — выбор цифры частного | MathExam</title>
+<meta name="description" content="Как выбрать цифру частного по таблице кратных. Тренируйтесь находить первое неполное делимое, проверять остаток и сносить следующую цифру. Пять уровней с подсказками.">
 <link rel="canonical" href="https://mathexam.space/trainers/long-division-claude.html">
 <link rel="stylesheet" href="/trainers/oge-basics/skill-support.css">
 <!-- Adapted from the owner-provided final Claude division trainer (June 2026).
@@ -100,8 +100,7 @@ Publication adaptation: navigation, ordered levels, isolated attempt storage and
   .phase.done{background:#dcfce7;color:#166534;border-color:#bbf7d0}
 
   /* Цифровая клавиатура */
-  .picker{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:10px 0}
-  @media(max-width:600px){.picker{grid-template-columns:repeat(5,1fr)}}
+  .picker{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
   .dbtn{padding:14px 0;font-size:22px;background:#fff;border:2px solid #cbd5e1;color:#0f172a;border-radius:12px}
   .dbtn:hover{border-color:#2563eb}
   .dbtn.try-big{background:#fee4e2;border-color:#fecaca;color:#7a271a}
@@ -115,7 +114,9 @@ Publication adaptation: navigation, ordered levels, isolated attempt storage and
   @media(max-width:600px){.picker-area{flex-direction:column}}
   #multiplesWrap{flex:0 0 auto;background:#f8fafc;border:1px solid #e5e7eb;border-radius:14px;padding:10px 12px;min-width:140px}
   @media(max-width:600px){#multiplesWrap{min-width:0}}
+  @media(min-width:601px){#multiplesWrap{max-width:215px}}
   #picker{flex:1 1 auto;align-self:start}
+  @media(max-width:600px){#picker{align-self:stretch}}
   #multiplesTitle{font-size:13px;font-weight:800;color:#475569;margin-bottom:4px}
   #multiplesCaption{font-size:11px;color:#94a3b8;margin-bottom:8px;line-height:1.3}
   #multiplesCaption:empty{display:none}
@@ -202,14 +203,16 @@ Publication adaptation: navigation, ordered levels, isolated attempt storage and
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<noscript><style>.page > .grid {display:none}</style></noscript>
 </head>
 <body data-skill-support-saved="true">
 <main class="page">
 
   <section class="hero">
     <nav class="back" aria-label="Возврат"><a href="/">← На главную</a><a href="/trainers/oge-basics/multiplication-division/division-path.html">← К маршруту деления</a></nav>
-    <h1>Деление уголком — тренажёр Клода</h1>
+    <h1>Деление уголком — выбор цифры частного</h1>
     <p>Учимся выбирать цифры частного. Умножение и вычитание тренажёр показывает в уголке.</p>
+    <noscript><p>Для ввода ответов нужен JavaScript. Можно <a href="/topics/delenie-ugolkom/">разобрать деление уголком на примере</a> без него.</p></noscript>
     <details><summary>Как здесь учиться</summary>
     <p>Деление уголком — это <b>повторяемый алгоритм</b>, а не угадывание. Сначала находим <b>первое неполное делимое</b>, затем считаем, <b>сколько цифр</b> будет в частном, и только потом повторяем цикл: подобрать цифру → умножить → вычесть → проверить остаток → снести следующую цифру.</p><p>«Обучение» показывает подсказки. В «Тренировке» таблица кратных остаётся справочником, но правильная строка не выделена. Полное самостоятельное деление — на следующей ступени маршрута.</p></details>
     <div id="saveWarning" role="status" hidden></div>
@@ -354,7 +357,7 @@ Publication adaptation: navigation, ordered levels, isolated attempt storage and
         <h3>🎯 Главный вопрос</h3>
         <p>На каждом шаге задавай себе:</p>
         <p><b>«Сколько раз делитель помещается в текущем неполном делимом?»</b></p>
-        <p class="micro" style="font-size:12px;color:#78350f">Берём <b>наибольшее</b> количество. Считай по таблице кратных: самая большая строка ≤ неполного делимого — твой ответ. После вычитания проверяем: остаток меньше делителя.</p>
+        <p class="micro" style="font-size:12px;color:#78350f">Найди наибольшее произведение, которое не превышает неполного делимого. Цифра частного — первый множитель в этой строке.</p>
       </div>
 
       <h3>История</h3>
@@ -834,7 +837,7 @@ function renderPrompt(){
     p.innerHTML =
       'Мы получили новое неполное делимое: <b>'+step.partial+'</b>.<br>'+
       '<b>Сколько раз '+d+' помещается в '+step.partial+'?</b>'+
-      '<span class="micro">Считай по таблице кратных: самая большая строка ≤ '+step.partial+' — твой ответ.</span>';
+      '<span class="micro">Найди в таблице наибольшее произведение, не превышающее '+step.partial+'. Выбери первый множитель.</span>';
   } else {
     p.innerHTML =
       'Первое неполное делимое = <b>'+step.partial+'</b>.<br>'+
@@ -934,7 +937,7 @@ function renderMultiples(){
   if(mode==='learning'){
     el('multiplesTitle').textContent = 'Считаем ' + (MULT_NOUN[d] || d+' раз');
     if(targetQ>=1){
-      el('multiplesCaption').textContent = 'Самая большая строка ≤ '+partial+' — твой ответ.';
+      el('multiplesCaption').textContent = 'Какой первый множитель даёт наибольшее произведение, не превышающее '+partial+'?';
     } else {
       // нулевой шаг: ни одна семёрка не помещается
       el('multiplesCaption').textContent = 'Ни одна '+(d)+' не помещается в '+partial+' → в частное идёт 0.';
@@ -1178,7 +1181,7 @@ function hintMsg(){
     return;
   }
   if(phase==='countDigits'){
-    msg('Количество цифр в частном = (всего цифр в делимом) − (длина первого неполного делимого) + 1 = '+s.length+' − '+plan.firstLen+' + 1 = <b>'+plan.steps.length+'</b>.','tip');
+    msg('Для первого неполного делимого <b>'+s.slice(0,plan.firstLen)+'</b> нужна одна цифра частного. Посчитай, сколько цифр делимого осталось справа от него. Добавь по одному месту для каждой из них.','tip');
     return;
   }
   if(phase==='divide' && subPhase==='remcheck'){
@@ -1193,10 +1196,17 @@ function hintMsg(){
   }
   var step=plan.steps[stepIdx];
   if(step.type==='zero'){
-    msg('Подсказка: '+d+' не помещается в '+step.partial+' ни разу ('+step.partial+' &lt; '+d+'). В этой позиции цифра частного = <b>0</b>.','tip');
+    msg('Сравни '+step.partial+' и '+d+'. Даже один делитель не помещается. Какая цифра сохранит это место в частном?','tip');
     return;
   }
-  msg('Посмотри на таблицу справа: какая самая большая строка ≤ <span class="calc">'+step.partial+'</span>? Её цифра <b>q</b> и есть ответ. Это число раз, сколько '+d+' помещается в '+step.partial+'.','tip');
+  msg(pickHint(),'tip');
+}
+
+function pickHint(){
+  if(!problem || phase!=='divide' || subPhase!=='pick' || !plan.steps[stepIdx]) return HELP.pick;
+  var partial=plan.steps[stepIdx].partial, divisor=problem.divisor;
+  if(partial<divisor) return 'Неполное делимое '+partial+' меньше делителя '+divisor+'. Сколько полных групп получится? Сохрани место для этой цифры.';
+  return 'В таблице кратных числа <b>'+divisor+'</b> найди наибольшее произведение, которое не превышает <b>'+partial+'</b>. Выбери первый множитель из этой строки.';
 }
 
 /* ===== Показать решение ===== */
@@ -1223,7 +1233,7 @@ var HELP={
          'Каждая цифра частного — это один шаг алгоритма. Сколько шагов, столько и цифр.<br>'+
          'Ставим столько точек справа от делителя, чтобы заранее видеть, сколько цифр получим. Каждая точка — место для одной будущей цифры.',
   pick:  'Главный вопрос: <b>«Сколько раз делитель помещается в неполном делимом?»</b><br>'+
-         'Считай по таблице кратных справа: 7, 14, 21, 28… — это «одна семёрка», «две семёрки», «три семёрки» и так далее. Найди <b>самую большую</b> строку, которая ещё ≤ неполного делимого, — её множитель и есть твой ответ.',
+         'В таблице кратных найди наибольшее произведение, которое не превышает неполного делимого. Если такое произведение есть, выбери первый множитель в этой строке. Если все произведения больше, сохрани место в частном нулём.',
   big:   'Цифра «слишком большая», если её произведение q·d <b>больше неполного делимого</b> — столько раз делитель уже не помещается. Бери цифру меньше.',
   small: 'Цифра «слишком маленькая», если после вычитания <b>остаток ≥ делителя</b>. Это значит, что в неполном делимом ещё помещается хотя бы один делитель — то есть q можно было взять больше.',
   remainder: 'После каждого вычитания обязательно проверяем: <b>остаток должен быть меньше делителя</b>.<br>'+
@@ -1246,7 +1256,7 @@ document.querySelectorAll('.help-options button').forEach(function(b){
     markHelp();
     var k=b.getAttribute('data-help');
     var ha=el('helpAnswer');
-    ha.innerHTML='<b>Ответ.</b> '+HELP[k];
+    ha.innerHTML='<b>Ответ.</b> '+(k==='pick' ? pickHint() : HELP[k]);
     ha.classList.add('open');
   };
 });

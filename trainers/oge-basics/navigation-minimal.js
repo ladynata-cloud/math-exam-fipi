@@ -28,6 +28,38 @@
       const ordering=document.querySelector('#map')?.parentElement;
       if(ordering){const h=ordering.querySelector('h2');if(h)h.textContent='Выбрать тему';const p=ordering.querySelector(':scope > p');if(p)fold([p],'С чего начать');}
     }
+    // On the public hub, keep all legacy destinations but offer a short,
+    // recognisable problem before the specialist course on long division.
+    if(/^\/trainers\/oge-basics\/(?:index\.html)?$/.test(path) && window.self===window.top &&
+        !window.MathExamBookEdition && !new URLSearchParams(location.search).has('board')) {
+      const hero=document.querySelector('main>.map-hero'), arithmetic=document.getElementById('arithmetic');
+      if (hero && arithmetic) {
+        const first=hero.previousElementSibling;
+        if(first?.querySelector('a[href="multiplication-division/division-path.html"]')) arithmetic.after(first);
+        const intro=hero.querySelector('.lead');
+        const links=hero.querySelector('.nav-pills');
+        const samples={'#arithmetic':'8 + 3 · 4','#fractions':'3 из 8 частей','#negative':'−2 − (−5)',
+          '#measurement':'2 м² → см²','#percentages':'25% от 80'};
+        if(links && intro) {
+          links.className='bs-start';
+          links.setAttribute('role','navigation');
+          links.setAttribute('aria-label','Разделы по примерам');
+          for(const link of links.querySelectorAll('a')) {
+            const sample=samples[link.getAttribute('href')];
+            if(!sample)continue;
+            const label=document.createElement('span'),example=document.createElement('strong');
+            label.textContent=link.textContent;example.textContent=sample;
+            link.replaceChildren(label,example);
+          }
+          intro.textContent='Выбери раздел по примеру, затем открой нужное упражнение.';
+          intro.after(links);
+          hero.querySelector('h1').textContent='Математический ликбез';
+          hero.closest('main').classList.add('bs-public-hub');
+          const shortcuts=document.querySelector('.topbar');
+          if(shortcuts)hero.after(shortcuts);
+        }
+      }
+    }
     if(/arithmetic-route\.html$/.test(path)){
       const entry=document.getElementById('division-course-entry');if(entry)fold([entry],'Подробные линейки действий');
     }

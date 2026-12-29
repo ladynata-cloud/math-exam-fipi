@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="320" height="256" viewBox="0 0 320 256">
+  <title>Значки заданий профильного ЕГЭ</title>
+  <defs>
+    <linearGradient id="brass" x2="35%" y2="100%">
+      <stop stop-color="#9a5622"/>
+      <stop offset=".18" stop-color="#ffdf90"/>
+      <stop offset=".33" stop-color="#fff5c9"/>
+      <stop offset=".6" stop-color="#a96226"/>
+      <stop offset=".83" stop-color="#efb75f"/>
+      <stop offset="1" stop-color="#fff3c4"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="90%" y2="100%">
+      <stop stop-color="#f5ffff"/>
+      <stop offset=".36" stop-color="#9fc6d5"/>
+      <stop offset=".6" stop-color="#486b7e"/>
+      <stop offset=".89" stop-color="#d4f6fc"/>
+      <stop offset="1" stop-color="#658896"/>
+    </linearGradient>
+    <radialGradient id="enamel" cx="26%" cy="9%" r="98%">
+      <stop stop-color="#21626a"/>
+      <stop offset=".62" stop-color="#0d3544"/>
+      <stop offset="1" stop-color="#081d2e"/>
+    </radialGradient>
+    <linearGradient id="glass" x2="80%" y2="100%">
+      <stop stop-color="#7deadf"/>
+      <stop offset=".65" stop-color="#169890"/>
+      <stop offset="1" stop-color="#0c535c"/>
+    </linearGradient>
+    <linearGradient id="amber" x2="35%" y2="100%">
+      <stop stop-color="#fff6ca"/>
+      <stop offset=".55" stop-color="#ffd575"/>
+      <stop offset="1" stop-color="#d48935"/>
+    </linearGradient>
+    <g id="dial">
+      <rect x="1" y="1" width="62" height="62" rx="16" fill="#0a2635"/>
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#brass)"/>
+      <rect x="4" y="4" width="56" height="56" rx="13" fill="url(#enamel)" stroke="#102731"/>
+      <path fill="#9aeedc" opacity=".09" d="M5 36V17A12 12 0 0 1 17 5H47Q54 5 57 11Z"/>
+      <path fill="none" stroke="url(#steel)" stroke-width="1.5" d="M7 20V17A10 10 0 0 1 17 7H20M44 57H47A10 10 0 0 0 57 47V44"/>
+      <path fill="none" stroke="#f5e3b1" stroke-width="2.4" stroke-linecap="round" d="M11 50l2 2m38-40 2 2"/>
+    </g>
+    <circle id="pin" r="3.7" fill="url(#amber)" stroke="#fff7d2" stroke-width="1.25"/>
+    <circle id="stud" r="3.5" fill="url(#steel)" stroke="#e5feff" stroke-width="1.1"/>
+    <path id="variable" d="M0 2C3 -1 6 -1 8 6L10 13Q12 18 16 14M1 14Q3 17 8 8T16 2"/>
+    <g id="coin" stroke-width="1.4">
+      <path d="M0 0V5A10 4 0 0 0 20 5V0Z" fill="url(#brass)" stroke="#9d5b28"/>
+      <ellipse cx="10" rx="10" ry="4" fill="url(#amber)" stroke="#ffedac"/>
+    </g>
+  </defs>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+    <!-- 1. Площадь прямоугольного треугольника -->
+    <g>
+      <use xlink:href="#dial"/>
+      <path d="M16 14V47H51Z" stroke="#fff1bf" fill="url(#glass)"/>
+      <path d="M16 39H24V47" stroke="#fff7d2" stroke-width="2.5"/>
+      <path d="M39 47A12 12 0 0 1 42.27 38.78" stroke="#ffda76"/>
+      <use xlink:href="#pin" x="16" y="14"/>
+      <use xlink:href="#pin" x="51" y="47"/>
+    </g>
+    <!-- 2. Правило треугольника -->
+    <g transform="translate(64)">
+      <use xlink:href="#dial"/>
+      <path d="M13 44L25 15M16 19L25 15L28 24" stroke="#84edda"/>
+      <path d="M25 15L51 33M42 34L51 33L49 24" stroke="#e6fbff"/>
+      <path d="M13 44L51 33M45 41L51 33L42 29" stroke="#ffce68" stroke-width="3.5"/>
+      <use xlink:href="#pin" x="13" y="44"/>
+    </g>
+    <!-- 3. Пирамида -->
+    <g transform="translate(128)">
+      <use xlink:href="#dial"/>
+      <path d="M30 11L12 40L31 52L51 39Z" fill="url(#glass)"/>
+      <path d="M30 11L31 52L51 39Z" fill="#075060"/>
+      <path d="M12 40L39 29L51 39M39 29L30 11" stroke="#c0eff4" stroke-width="1.8" stroke-dasharray="3 4"/>
+      <path d="M30 11L12 40L31 52L51 39ZM30 11L31 52" stroke="#ffe8a4"/>
+      <use xlink:href="#pin" x="30" y="11"/>
+    </g>
+    <!-- 4. Игральная кость -->
+    <g transform="translate(192)">
+      <use xlink:href="#dial"/>
+      <g transform="rotate(-16 32 32)">
+        <rect x="15" y="18" width="34" height="34" rx="7" fill="#98511d"/>
+        <rect x="15" y="14" width="34" height="34" rx="7" fill="url(#amber)" stroke="#fff5ca" stroke-width="2"/>
+        <g fill="#0f3943">
+          <circle cx="23" cy="22" r="3"/>
+          <circle cx="41" cy="22" r="3"/>
+          <circle cx="32" cy="31" r="3"/>
+          <circle cx="23" cy="40" r="3"/>
+          <circle cx="41" cy="40" r="3"/>
+        </g>
+      </g>
+    </g>
+    <!-- 5. Дерево событий -->
+    <g transform="translate(256)">
+      <use xlink:href="#dial"/>
+      <path d="M49 27L30 20L14 32L30 44L49 37M30 44L49 50" stroke="#bde9ef" stroke-width="2.5"/>
+      <path d="M14 32L30 20L49 14" stroke="#ffc666" stroke-width="3.5"/>
+      <use xlink:href="#pin" x="14" y="32"/>
+      <use xlink:href="#pin" x="30" y="20"/>
+      <use xlink:href="#pin" x="49" y="14"/>
+      <use xlink:href="#stud" x="49" y="27"/>
+      <use xlink:href="#stud" x="30" y="44"/>
+      <use xlink:href="#stud" x="49" y="37"/>
+      <use xlink:href="#stud" x="49" y="50"/>
+    </g>
+
+    <!-- 6. Поиск неизвестного -->
+    <g transform="translate(0 64)">
+      <use xlink:href="#dial"/>
+      <g stroke="#ffda7b" stroke-width="3.5"><use xlink:href="#variable" x="10" y="24"/></g>
+      <path d="M30 28H39M30 35H39" stroke="#c3f0f0"/>
+      <path d="M43 24C44 17 54 19 53 26C52 30 47 30 47 35" stroke="#fff1c1" stroke-width="3.5"/>
+      <circle cx="47" cy="42" r="2.3" fill="#fff1c1"/>
+    </g>
+    <!-- 7. Корень из выражения -->
+    <g transform="translate(64 64)">
+      <use xlink:href="#dial"/>
+      <path d="M11 31L16 29L23 46L30 18H52" stroke="#a8f4e6" stroke-width="4"/>
+      <g stroke="#ffd479" stroke-width="3.5"><use xlink:href="#variable" x="34" y="27"/></g>
+    </g>
+    <!-- 8. Касательная и площадь под графиком -->
+    <g transform="translate(128 64)">
+      <use xlink:href="#dial"/>
+      <path d="M17 28.0625Q28.5 6.5 40 18V49H17Z" fill="url(#glass)" opacity=".8"/>
+      <path d="M11 49H53" stroke="#c2e4ed" stroke-width="2.3"/>
+      <path d="M12 39Q32 -11 52 39" stroke="#9bfaeb"/>
+      <path d="M32 10L54 32" stroke="#ffcc6b"/>
+      <use xlink:href="#pin" x="40" y="18"/>
+    </g>
+    <!-- 9. Скорость, путь и время -->
+    <g transform="translate(192 64)">
+      <use xlink:href="#dial"/>
+      <path d="M9 27Q12 23 13 30L15 40C19 38 24 28 21 26" stroke="#f8d288" stroke-width="3.5"/>
+      <path d="M25 29H34M25 35H34M38 32H54" stroke="#d6f8f7"/>
+      <path d="M52 16C48 12 40 15 42 19C43 22 51 20 50 25Q48 29 41 26M47 37L44 47Q43 52 50 49M41 40H52" stroke="#ffdd96"/>
+    </g>
+    <!-- 10. Задачи на смеси -->
+    <g transform="translate(256 64)">
+      <use xlink:href="#dial"/>
+      <path d="M20 35Q26 31 33 35T44 35L49 44Q52 50 45 50H19Q12 50 15 44Z" fill="url(#glass)"/>
+      <path d="M26 14V25L15 44Q12 50 19 50H45Q52 50 49 44L38 25V14" stroke="#bff6ed"/>
+      <path d="M22 14H42" stroke="#ffe399" stroke-width="4"/>
+      <path d="M20 35Q26 31 33 35T44 35" stroke="#ffe399" stroke-width="2.5"/>
+      <circle cx="31" cy="27" r="2.2" fill="#ffebaf"/>
+      <circle cx="26" cy="42" r="3.3" fill="#c7fff2"/>
+      <circle cx="38" cy="42" r="2.1" fill="#fff3ab"/>
+    </g>
+
+    <!-- 11. График квадратичной функции -->
+    <g transform="translate(0 128)">
+      <use xlink:href="#dial"/>
+      <path d="M11 35H53L48 31M23 52V11L19 16" stroke="#ace0e7" stroke-width="2.5"/>
+      <path d="M14 15Q32 80 50 15" stroke="#ffd572" stroke-width="3.5"/>
+      <use xlink:href="#pin" x="32" y="47.5"/>
+    </g>
+    <!-- 12. Максимум и минимум -->
+    <g transform="translate(64 128)">
+      <use xlink:href="#dial"/>
+      <path d="M12 17H52M12 47H52" stroke="#bdd8e5" stroke-width="1.9" stroke-dasharray="3 4"/>
+      <path d="M12 39Q15 17 22 17C31 17 33 47 42 47Q49 47 52 25" stroke="#72ebd5" stroke-width="3.5"/>
+      <use xlink:href="#pin" x="22" y="17"/>
+      <use xlink:href="#pin" x="42" y="47"/>
+    </g>
+    <!-- 13. Отбор корней на окружности -->
+    <g transform="translate(128 128)">
+      <use xlink:href="#dial"/>
+      <circle cx="32" cy="32" r="19" stroke="#b5d7e1" stroke-width="2.4"/>
+      <path d="M43.4 16.8L32 32H51A19 19 0 0 0 43.4 16.8Z" fill="url(#glass)" stroke="#92ecde" stroke-width="2"/>
+      <path d="M32 13A19 19 0 0 1 51 32" stroke="#ffcd62" stroke-width="4"/>
+      <use xlink:href="#pin" x="43.4" y="16.8"/>
+      <use xlink:href="#stud" x="43.4" y="47.2"/>
+      <circle cx="32" cy="32" r="2.2" fill="#f4ffff"/>
+    </g>
+    <!-- 14. Сечение тетраэдра -->
+    <g transform="translate(192 128)">
+      <use xlink:href="#dial"/>
+      <path d="M33 11L12 39L34 51L52 35Z" fill="url(#glass)" opacity=".62"/>
+      <path d="M12 39L52 35" stroke="#bdd7eb" stroke-width="1.9" stroke-dasharray="3 4"/>
+      <path d="M33 11L12 39L34 51L52 35ZM33 11L34 51" stroke="#b6fbed" stroke-width="2.7"/>
+      <path d="M22.5 25L33.5 31L42.5 23Z" fill="url(#amber)"/>
+      <path d="M22.5 25L42.5 23" stroke="#ffecb5" stroke-width="1.8" stroke-dasharray="2 3"/>
+      <path d="M22.5 25L33.5 31L42.5 23" stroke="#ffda7c" stroke-width="3"/>
+    </g>
+    <!-- 15. Интервал на числовой прямой -->
+    <g transform="translate(256 128)">
+      <use xlink:href="#dial"/>
+      <path d="M23 14L40 22L23 30" stroke="#ffda83" stroke-width="4"/>
+      <path d="M10 42H53L48 37M53 42L48 47" stroke="#b1e6e9" stroke-width="2.6"/>
+      <path d="M26 42H45" stroke="#ffcb66" stroke-width="4"/>
+      <circle cx="23" cy="42" r="4.5" stroke="#ffdf92" fill="#0a2d40"/>
+    </g>
+    <!-- 16. Вклады и платежи -->
+    <g transform="translate(0 192)">
+      <use xlink:href="#dial"/>
+      <path d="M13 28L25 19L34 22L48 12M39 12H48V20" stroke="#7df6da" stroke-width="3.3"/>
+      <use xlink:href="#coin" x="31" y="41"/>
+      <use xlink:href="#coin" x="31" y="35"/>
+      <use xlink:href="#coin" x="31" y="29"/>
+      <use xlink:href="#coin" x="12" y="42"/>
+      <use xlink:href="#coin" x="12" y="36"/>
+    </g>
+    <!-- 17. Вписанный треугольник и хорда -->
+    <g transform="translate(64 192)">
+      <use xlink:href="#dial"/>
+      <circle cx="32" cy="32" r="20" stroke="#a5efe6" stroke-width="2.6"/>
+      <path d="M20 16L51.2 26.4L26.4 51.2Z" stroke="#ffe0a1" fill="url(#glass)" fill-opacity=".5"/>
+      <path d="M20 16L48 44" stroke="#faf6ce" stroke-dasharray="3 4" stroke-width="2"/>
+      <use xlink:href="#pin" x="20" y="16"/>
+      <use xlink:href="#pin" x="51.2" y="26.4"/>
+      <use xlink:href="#pin" x="26.4" y="51.2"/>
+    </g>
+    <!-- 18. Число пересечений при сдвиге прямой -->
+    <g transform="translate(128 192)">
+      <use xlink:href="#dial"/>
+      <path d="M12 15Q32 79 52 15" stroke="#85f2df" stroke-width="3.4"/>
+      <path d="M10 29H54" stroke="#ffdb92"/>
+      <path d="M12 47H52" stroke="#e6f5ff" stroke-width="2" stroke-dasharray="3 4"/>
+      <use xlink:href="#pin" x="17" y="29"/>
+      <use xlink:href="#pin" x="47" y="29"/>
+      <use xlink:href="#stud" x="32" y="47"/>
+    </g>
+    <!-- 19. Треугольные числа -->
+    <g transform="translate(192 192)">
+      <use xlink:href="#dial"/>
+      <use xlink:href="#pin" x="32" y="15"/>
+      <use xlink:href="#stud" x="26" y="25"/>
+      <use xlink:href="#stud" x="38" y="25"/>
+      <use xlink:href="#pin" x="20" y="35"/>
+      <use xlink:href="#pin" x="32" y="35"/>
+      <use xlink:href="#pin" x="44" y="35"/>
+      <use xlink:href="#stud" x="14" y="45"/>
+      <use xlink:href="#stud" x="26" y="45"/>
+      <use xlink:href="#stud" x="38" y="45"/>
+      <use xlink:href="#stud" x="50" y="45"/>
+    </g>
+  </g>
+</svg>

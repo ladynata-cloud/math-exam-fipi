@@ -119,7 +119,7 @@ async function checkCoincidence(page,id){
   return positions.length;
 }
 (async()=>{
-  const browser=await chromium.launch({headless:true});
+  const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
   const errors=[],widths=[320,390,1280];
   let checked=0,positions=0;
   try{

@@ -148,6 +148,13 @@ async function checkFractionHintReturn(page, width) {
     await page.keyboard.press('Tab');
     assert(await bar.locator('a').nth(1).evaluate(e=>e===document.activeElement),file+' keyboard next return');
    }else if(!parent){
+    if(file==='index.html'){
+     // The current home has a first-level exam picker. Follow the visible
+     // route to its course link and keep the same direct return requirement.
+     await page.locator('#vybor a.picker-card[href="#ekzameny"]').click();
+     await page.locator('#ekzameny a[href="/trainers/oge-course/"]').waitFor({state:'visible'});
+     assert.equal(new URL(page.url()).hash,'#ekzameny');
+    }
     assert((await page.locator('a[href]').evaluateAll(els=>els.filter(e=>/\/trainers\/oge-course\/(?:index\.html)?$/.test(new URL(e.href).pathname)&&e.getBoundingClientRect().height>0).length))>0,file+' existing course return');
    }
    if(['trainers/task19-trainer.html','trainers/oge-task11-graphs-trainer.html','trainers/oge-1-5-trainers/practice-1-5-tires.html','trainers/oge-basics/percentages/proportion.html','trainers/oge-basics/multiplication-division/course-digit-choice.html','school/index.html','ege-baza/path/index.html','trainers/desyatichnye-drobi-level-1.html'].includes(file)){

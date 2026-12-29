@@ -1,7 +1,7 @@
 """Original basic probability/statistics packs, aligned to open MCNMO books.
 
 The official books are source references for scope and methods, not copied tasks.
-All variants use the same task structure; only small numerical data vary.
+Each work balances direct computation with reasoning and inverse problems.
 """
 from fractions import Fraction as F
 from statistics import median
@@ -47,10 +47,17 @@ def expr(x):
 
 
 def task(q, answer, solution, calculation):
-    return {"q": q, "a": val(answer), "solution": solution,
+    return {"q": q, "a": val(answer).replace("-", "−"), "solution": solution.replace(" -", " −"),
             "points": 2,
             "check": {"kind": "expression", "expr": calculation,
                       "expected": val(answer)}}
+
+
+def noun(n, one, few, many):
+    n = abs(n)
+    if 11 <= n % 100 <= 14:
+        return many
+    return one if n % 10 == 1 else few if 2 <= n % 10 <= 4 else many
 
 
 def number_list(xs):
@@ -87,316 +94,366 @@ def pack(pid, title, sections79, sections1011, maker):
 
 
 def statistics(v, control):
-    k = v + (6 if control else 1)
-    data = [k + 2, k, k + 4, k + 1, k + 3]
-    mean = F(sum(data), len(data))
-    median_data = [k, k + 1, k + 3, k + 5]
-    row = [k + 4, k + 6, k + 5]
-    out = [
-        task(f"В понедельник библиотеке вернули {row[0]} книг, во вторник — {row[1]}, в среду — {row[2]}. Сколько книг вернули за три дня?",
-             sum(row), f"Складываем количества: {' + '.join(map(str, row))} = {sum(row)} книг.", "+".join(map(str, row))),
-        task(f"Найдите среднее арифметическое чисел: {number_list(data)}.", mean,
-             f"Сумма равна {sum(data)}, чисел 5. Среднее: {sum(data)} : 5 = {val(mean)}.", f"({' + '.join(map(str, data))})/5"),
-        task(f"Найдите медиану набора: {number_list(median_data[::-1])}.", F(median(median_data)),
-             f"Упорядочим: {number_list(median_data)}. Медиана: ({median_data[1]} + {median_data[2]}) : 2 = {val(F(median(median_data)))}.", f"({median_data[1]}+{median_data[2]})/2"),
-        task(f"Найдите размах набора: {number_list([k + 8, k + 2, k + 6, k + 3])}.", 6,
-             f"Наибольшее число {k + 8}, наименьшее {k + 2}. Размах: {k + 8} − {k + 2} = 6.", f"{k+8}-{k+2}")]
-    if control:
-        # Unknown fourth datum with a prescribed arithmetic mean.
-        known = [k, k + 2, k + 4]
-        target = k + 3
-        answer = 4 * target - sum(known)
-        out.append(task(f"Среднее арифметическое четырёх чисел равно {target}. Три числа: {number_list(known)}. Найдите четвёртое число.", answer,
-                        f"Сумма четырёх чисел: 4 · {target} = {4*target}. Четвёртое: {4*target} − {sum(known)} = {answer}.", f"4*{target}-({' + '.join(map(str,known))})"))
-    return out
+    k = [9, 12, 14, 17, 21, 23, 25, 28][v + 4*control]
+    row = [k+4, k-2, k+v, k+7-v, k+2, k-1]
+    ordered = sorted(row)
+    mid = F(median(row))
+    scores = [k+2, k-3, k+1, k+5-v, k+v]
+    mean = F(sum(scores), len(scores))
+    if not control:
+        return [
+            task(f"Число приборов, собранных мастером за каждую из шести смен: {number_list(row)}. Найдите размах.",
+                 max(row)-min(row), f"Максимум равен {max(row)}, минимум равен {min(row)}. Размах равен {max(row)} − {min(row)} = {max(row)-min(row)}.", f"{max(row)}-{min(row)}"),
+            task(f"Время в пути до школы за пять дней в минутах: {number_list(scores)}. Сколько минут в среднем занимала дорога?",
+                 mean, f"За пять дней дорога заняла {sum(scores)} мин. В среднем это {sum(scores)} : 5 = {val(mean)} мин.", f"({'+'.join(map(str,scores))})/5"),
+            task(f"Результаты измерений: {number_list(row)}. Найдите медиану. Какие числа вы использовали?",
+                 mid, f"Ряд по возрастанию: {number_list(ordered)}. В середине стоят {ordered[2]} и {ordered[3]}. Их среднее равно {val(mid)}.", f"({ordered[2]}+{ordered[3]})/2"),
+            task(f"Первые четыре дня Оля читала в среднем по {k} страниц в день. Сколько нужно прочитать в пятый день, чтобы среднее стало {k+2}?",
+                 k+10, f"Нужно всего 5 · {k+2} = {5*(k+2)} страниц. Уже прочитано 4 · {k} = {4*k}. Осталось {5*(k+2)} − {4*k} = {k+10}.", f"5*{k+2}-4*{k}")]
+    n, m = 6+v, 2*(6+v)
+    return [
+        task(f"Число звонков по дням: {number_list(scores)}. В последней записи ошибка. Вместо неё должно быть {k+8+v}. Найдите верный размах.",
+             11+v, f"Заменяем {scores[-1]} на {k+8+v}. Минимум остался равен {k-3}, новый максимум равен {k+8+v}. Размах равен {k+8+v} − {k-3} = {11+v}.", f"{k+8+v}-{k-3}"),
+        task(f"Средний балл за шесть игр равен {k}. Результат седьмой игры равен {k+7}. Найдите новое среднее.",
+             k+1, f"Сумма за семь игр равна 6 · {k} + {k+7} = {7*(k+1)}. Делим на 7, получаем {k+1}.", f"(6*{k}+{k+7})/7"),
+        task(f"К набору {number_list(row)} добавили число {k+20}. Найдите медиану полученного набора.",
+             ordered[3], f"Расположим по возрастанию семь чисел: {number_list(ordered+[k+20])}. Четвёртое число делит ряд пополам. Это {ordered[3]}.", str(ordered[3])),
+        task(f"В первой группе {n} человек, их средний результат равен {k+12}. Во второй группе {m} человек, их средний результат равен {k}. Найдите общее среднее и объясните выбор весов.",
+             k+4, f"Вес каждого среднего равен числу участников группы. Сумма результатов равна {n} · {k+12} + {m} · {k} = {(n+m)*(k+4)}. Делим на {n+m} и получаем {k+4}.", f"({n}*{k+12}+{m}*{k})/({n}+{m})"),
+        task(f"В ряду {k-5}, {k-2}, {k}, x, {k+9}, {k+11} числа идут по возрастанию. Медиана равна {k+3}. Найдите x и проверьте порядок.",
+             k+6, f"Сумма двух средних чисел равна 2 · {k+3}. Значит, x = {2*(k+3)} − {k} = {k+6}. Порядок верен, поскольку {k} < {k+6} < {k+9}.", f"2*{k+3}-{k}")]
 
 
 def elementary(v, control):
-    red = v + (6 if control else 2)
-    blue = v + (4 if control else 3)
-    total = red + blue
-    n = 14 + 2 * v if control else 10 + 2 * v
-    fav = 5 + v if control else 3 + v
-    below = 5 if control else 4
+    a, b, c = 4+v, 3+2*v, 2+v+3*control
+    n = a+b+c
+    left, right, d = 4+v+6*control, 29+3*v+10*control, 3+v
+    multiples = list(range(((left+d-1)//d)*d, right+1, d))
+    total = right-left+1
+    high = 17+3*v+10*control
+    low = 5+v
+    marks = list(range(low, high+1))
+    odd = sum(x%2 for x in marks)
+    threshold = 2+v if not control else 4+v
+    if not control:
+        fav = [(i,j) for i in range(1,7) for j in range(1,7) if i-j==threshold]
+        q = f"Правильную игральную кость бросают дважды независимо. Какова вероятность, что в первый раз выпадет на {threshold} {noun(threshold, 'очко', 'очка', 'очков')} больше, чем во второй?"
+        calc = f"(6-{threshold})/36"
+    else:
+        fav = [(i,j) for i in range(1,7) for j in range(1,7) if i+j<threshold]
+        q = f"Правильную игральную кость бросают дважды независимо. Какова вероятность, что сумма очков окажется меньше {threshold}?"
+        calc = f"({threshold}-1)*({threshold}-2)/72"
     out = [
-        task(f"В мешке {red} красных и {blue} синих шаров. Все шары одинаковы на ощупь. Наугад достают один шар. Найдите вероятность того, что он красный.", F(red,total),
-             f"Всего {total} шаров, из них {red} красных. Вероятность: {red}/{total} = {val(F(red,total))}.", f"{red}/({red}+{blue})"),
-        task(f"На одинаковых карточках записаны числа от 1 до {n}. Наугад берут одну карточку. Найдите вероятность получить чётное число.", F(n//2,n),
-             f"Среди {n} чисел {n//2} чётных. Вероятность: {n//2}/{n} = 1/2.", f"{n//2}/{n}"),
-        task(f"На одинаковых карточках записаны числа от 1 до {n}. Наугад берут одну карточку. Найдите вероятность получить число не больше {fav}.", F(fav,n),
-             f"Подходят числа от 1 до {fav}: всего {fav}. Вероятность: {fav}/{n} = {val(F(fav,n))}.", f"{fav}/{n}"),
-        task(f"Бросают правильную игральную кость. Найдите вероятность того, что выпадет число очков меньше {below}.", F(below-1,6),
-             f"Подходят {below-1} исхода из 6. Вероятность: {below-1}/6 = {val(F(below-1,6))}.", f"({below}-1)/6")]
+        task(f"Бусины в мешке распределены по цвету так: красных {a}, синих {b}, белых {c}. Какова вероятность наугад вынуть бусину, которая не белая?",
+             F(a+b,n), f"Общее число бусин равно {a} + {b} + {c} = {n}. Подходят красные и синие. Их доля равна ({a} + {b}) : {n} = {val(F(a+b,n))}.", f"({a}+{b})/({a}+{b}+{c})"),
+        task(f"Наугад выбирают целое число от {left} до {right} включительно. Какова вероятность, что оно кратно {d}?",
+             F(len(multiples),total), f"Число возможных исходов равно {right} − {left} + 1 = {total}. Подходят {number_list(multiples)}. Их доля равна {val(F(len(multiples),total))}.", f"(floor({right}/{d})-floor(({left}-1)/{d}))/{total}"),
+        task(f"Участники получили номера от {low} до {high} включительно, по одному на каждого. Найдите вероятность, что у случайного участника номер нечётный.",
+             F(odd,len(marks)), f"Нечётные номера от {low+(low%2==0)} до {high-(high%2==0)} идут с шагом 2. Их {odd}, а всех номеров {len(marks)}. Вероятность равна {val(F(odd,len(marks)))}.", f"(ceiling({high}/2)-floor({low}/2))/{len(marks)}"),
+        task(q, F(len(fav),36),
+             f"Всего 36 равновозможных пар. Для первых бросков от 1 до 6 числа подходящих вторых бросков равны {number_list([sum(i==x for i,j in fav) for x in range(1,7)])}. Получаем {len(fav)}/36 = {val(F(len(fav),36))}.", calc)]
     if control:
-        out.append(task(f"В коробке {red} белых и {blue} чёрных карандашей. Наугад берут один карандаш. Найдите вероятность того, что он не белый.", F(blue,total),
-                        f"Не белые карандаши — чёрные. Их {blue} из {total}. Ответ: {val(F(blue,total))}.", f"{blue}/({red}+{blue})"))
+        extra = 3+v
+        target = F(a,a+b+extra)
+        out.append(task(f"К {a} красным и {b} белым шарам добавили несколько белых. Вероятность наугад взять красный стала {val(target)}. Сколько шаров добавили?",
+                        extra, f"Красных по-прежнему {a}. Новое общее число шаров равно {a} : {val(target)} = {a+b+extra}. Вычитаем исходные {a+b}, получаем {extra}.", f"{a}/{expr(target)}-{a}-{b}"))
     return out
 
 
 def events(v, control):
-    # Genuine Venn counts: intersection, A-only, B-only, neither.
-    common = 2 + v
-    only_a = (5 if control else 3) + v
-    only_b = (4 if control else 2) + v
-    neither = (6 if control else 4) + v
-    n = common + only_a + only_b + neither
-    a, b = common + only_a, common + only_b
-    stem = (f"В классе {n} учеников: {a} посещают шахматы, {b} — рисование, "
-            f"{common} — оба кружка. Случайным образом выбирают одного ученика. ")
+    both = 3+v+4*control
+    a, b, n = 2*both+3, both+7, 3*both+19
+    p, q, overlap = F(5+v,12), F(6+v+3*control,24), F(1+v+control,24)
+    union = p+q-overlap
+    d, end = 3+2*v, 48+12*control+4*v
+    # d is odd, so the least common multiple with 4 is 4d.
+    many = end//4+end//d-end//(4*d)
     out = [
-        task(stem + "Найдите вероятность того, что он посещает хотя бы один из этих кружков.", F(a+b-common,n),
-             f"Хотя бы один кружок посещают {a} + {b} − {common} = {a+b-common} учеников. Вероятность: {val(F(a+b-common,n))}.", f"({a}+{b}-{common})/{n}"),
-        task(stem + "Найдите вероятность того, что он посещает оба кружка.", F(common,n),
-             f"Оба кружка посещают {common} учеников из {n}. Вероятность: {val(F(common,n))}.", f"{common}/{n}"),
-        task(stem + "Найдите вероятность того, что он не посещает ни один из этих кружков.", F(neither,n),
-             f"Ни один кружок не посещают {n} − ({a} + {b} − {common}) = {neither} учеников. Вероятность: {val(F(neither,n))}.", f"1-({a}+{b}-{common})/{n}"),
-        task(stem + "Найдите вероятность того, что он посещает шахматы, но не посещает рисование.", F(only_a,n),
-             f"Только шахматы посещают {a} − {common} = {only_a} учеников. Вероятность: {val(F(only_a,n))}.", f"({a}-{common})/{n}")]
+        task(f"P(A) = {val(p)}, P(B) = {val(q)}. Вероятность наступления хотя бы одного из этих событий равна {val(union)}. Найдите P(A и B).",
+             overlap, f"При сложении вероятностей общую часть учитываем дважды. Она равна {val(p)} + {val(q)} − {val(union)} = {val(overlap)}.", f"{expr(p)}+{expr(q)}-{expr(union)}"),
+        task(f"В группе {n} {noun(n, 'человек', 'человека', 'человек')}. Английский учат {a}, испанский учат {b}, оба языка учат {both}. Какова вероятность, что случайный участник учит ровно один из этих языков?",
+             F(a+b-2*both,n), f"Только английский учат {a-both}, только испанский учат {b-both}. Искомая доля равна ({a-both} + {b-both}) : {n} = {val(F(a+b-2*both,n))}.", f"({a}+{b}-2*{both})/{n}"),
+        task(f"Из жетонов с номерами от 1 до {end} наугад берут один. Какова вероятность получить номер, кратный хотя бы одному из чисел 4 и {d}?",
+             F(many,end), f"Кратных 4 всего {end//4}, кратных {d} всего {end//d}. Общие кратны {4*d}, их {end//(4*d)}. Число подходящих номеров равно {end//4} + {end//d} − {end//(4*d)} = {many}. Вероятность равна {val(F(many,end))}.", f"(floor({end}/4)+floor({end}/{d})-floor({end}/lcm(4,{d})))/{end}"),
+        task(f"На экскурсии было {n+5} {noun(n+5, 'человек', 'человека', 'человек')}. Музей посетили {a+2}, театр посетили {b+1}, оба места посетили {both}. С какой вероятностью случайный участник не был ни там, ни там?",
+             F(n+5-a-b-3+both,n+5), f"Хотя бы одно место посетили {a+2} + {b+1} − {both} = {a+b+3-both}. Остальные составляют долю {n+5-a-b-3+both}/{n+5} = {val(F(n+5-a-b-3+both,n+5))}.", f"1-({a+2}+{b+1}-{both})/{n+5}")]
     if control:
-        out.append(task(stem + "Найдите вероятность того, что он посещает ровно один из двух кружков.", F(only_a+only_b,n),
-                        f"Ровно один кружок: ({a} − {common}) + ({b} − {common}) = {only_a+only_b} учеников. Вероятность: {val(F(only_a+only_b,n))}.", f"({a}+{b}-2*{common})/{n}"))
+        out.append(task(f"Вероятность выполнить обе задачи равна {val(overlap)}, ни одной — {val(1-union)}, первую — {val(p)}. Найдите вероятность выполнить вторую задачу.",
+                        q, f"Хотя бы одна задача выполнена с вероятностью 1 − {val(1-union)} = {val(union)}. Вычитаем вероятность первой и возвращаем пересечение. Получаем {val(union)} − {val(p)} + {val(overlap)} = {val(q)}.", f"1-{expr(1-union)}-{expr(p)}+{expr(overlap)}"))
     return out
 
 
 def independent(v, control):
-    p = F(v+1, 5)
-    q = F((v % 2)+2, 6 if control else 5)
-    stem = f"События A и B независимы. P(A) = {val(p)}, P(B) = {val(q)}. "
+    p, q, r = F(3+v,8+control), F(7-v,9+control), F((2,4,1,3)[v],6+control)
     out = [
-        task(stem + "Найдите вероятность того, что произойдут оба события.", p*q,
-             f"Для независимых событий: P(A и B) = {val(p)} · {val(q)} = {val(p*q)}.", f"{expr(p)}*{expr(q)}"),
-        task(stem + "Найдите вероятность того, что ни одно из событий не произойдёт.", (1-p)*(1-q),
-             f"P(не A и не B) = (1 − {val(p)}) · (1 − {val(q)}) = {val((1-p)*(1-q))}.", f"(1-{expr(p)})*(1-{expr(q)})"),
-        task(stem + "Найдите вероятность того, что произойдёт хотя бы одно из событий.", 1-(1-p)*(1-q),
-             f"Вычитаем из 1 вероятность того, что не произойдёт ни одно: 1 − (1 − {val(p)}) · (1 − {val(q)}) = {val(1-(1-p)*(1-q))}.", f"1-(1-{expr(p)})*(1-{expr(q)})"),
-        task(stem + "Найдите вероятность того, что A произойдёт, а B не произойдёт.", p*(1-q),
-             f"P(A и не B) = {val(p)} · (1 − {val(q)}) = {val(p*(1-q))}.", f"{expr(p)}*(1-{expr(q)})")]
+        task(f"События A и B независимы, P(A) = {val(p)}, P(B) = {val(q)}. Найдите вероятность наступления A без B.",
+             p*(1-q), f"Вероятность отсутствия B равна {val(1-q)}. По независимости получаем {val(p)} · {val(1-q)} = {val(p*(1-q))}.", f"{expr(p)}*(1-{expr(q)})"),
+        task(f"Два игрока независимо делают по броску. Первый попадает с вероятностью {val(p)}, второй промахивается с вероятностью {val(r)}. Найдите вероятность двух попаданий.",
+             p*(1-r), f"Второй попадает с вероятностью 1 − {val(r)} = {val(1-r)}. Умножаем вероятности попаданий и получаем {val(p*(1-r))}.", f"{expr(p)}*(1-{expr(r)})"),
+        task(f"Для запуска нужны оба блока. Они выходят из строя независимо с вероятностями {val(r)} и {val(1-q)}. Найдите вероятность, что запуск сорвётся из-за поломки.",
+             1-(1-r)*q, f"Оба блока исправны с вероятностью {val(1-r)} · {val(q)} = {val((1-r)*q)}. Вероятность хотя бы одной поломки равна 1 − {val((1-r)*q)} = {val(1-(1-r)*q)}.", f"1-(1-{expr(r)})*{expr(q)}"),
+        task(f"У двух независимых событий A и B вероятность того, что не произойдёт ни одно, равна {val((1-p)*(1-r))}. Известно P(A) = {val(p)}. Найдите P(B).",
+             r, f"Вероятность отсутствия B равна {val((1-p)*(1-r))} : {val(1-p)} = {val(1-r)}. Следовательно, P(B) = 1 − {val(1-r)} = {val(r)}.", f"1-{expr((1-p)*(1-r))}/(1-{expr(p)})")]
     if control:
-        out.append(task(stem + "Найдите вероятность того, что B произойдёт, а A не произойдёт.", (1-p)*q,
-                        f"P(не A и B) = (1 − {val(p)}) · {val(q)} = {val((1-p)*q)}.", f"(1-{expr(p)})*{expr(q)}"))
+        same = p*q+(1-p)*(1-q)
+        out.append(task(f"Два участника решают задачу независимо. Вероятности успеха равны {val(p)} и {val(q)}. Какова вероятность, что результат одинаков, то есть оба решат задачу или оба не решат?",
+                        same, f"Случаи несовместны. Сумма их вероятностей равна {val(p)} · {val(q)} + {val(1-p)} · {val(1-q)} = {val(same)}.", f"{expr(p)}*{expr(q)}+(1-{expr(p)})*(1-{expr(q)})"))
     return out
 
 
 def conditional(v, control):
-    girls = 10 + 2*v + (2 if control else 0)
-    boys = 8 + v + (3 if control else 0)
-    girls_club = 3 + v + (1 if control else 0)
-    boys_club = 2 + v + (1 if control else 0)
-    total_club = girls_club + boys_club
-    p_b = F(3+v, 12 if control else 10)
-    p_intersection = p_b*F(1,2)
-    p_given = F(v+1,6 if control else 5)
-    red, blue = v+3+(2 if control else 0), v+4
+    n, club, both = 13+2*v+4*control, 10+v, 3+v+control
+    p, q = F(3+v,9+control), F(2+v,8+control)
+    red, white = 5+v+3*control, 4+2*v
+    total = red+white
+    limit = (7 if control else 3)+v
+    pairs = [(i,j) for i in range(1,7) for j in range(1,7) if i+j==limit]
+    fav = sum(i<j for i,j in pairs)
     out = [
-        task(f"В классе {girls} девочек и {boys} мальчиков. Шахматы посещают {girls_club} девочек и {boys_club} мальчиков. Из всех девочек случайным образом выбирают одну. Найдите вероятность того, что она посещает шахматы.", F(girls_club,girls),
-             f"Выбор идёт только среди {girls} девочек. Подходят {girls_club}, поэтому вероятность равна {val(F(girls_club,girls))}.", f"{girls_club}/{girls}"),
-        task(f"В шахматном кружке {girls_club} девочек и {boys_club} мальчиков. Из участников кружка случайным образом выбирают одного. Найдите вероятность того, что выбран мальчик.", F(boys_club,total_club),
-             f"В кружке {total_club} человек, мальчиков {boys_club}. Вероятность: {val(F(boys_club,total_club))}.", f"{boys_club}/({girls_club}+{boys_club})"),
-        task(f"P(B) = {val(p_b)}, P(A и B) = {val(p_intersection)}. Найдите условную вероятность P(A при условии B).", F(1,2),
-             f"P(A при B) = P(A и B) : P(B) = {val(p_intersection)} : {val(p_b)} = 1/2.", f"{expr(p_intersection)}/{expr(p_b)}"),
-        task(f"P(B) = {val(p_b)}. Условная вероятность P(A при условии B) = {val(p_given)}. Найдите P(A и B).", p_b*p_given,
-             f"P(A и B) = P(B) · P(A при B) = {val(p_b)} · {val(p_given)} = {val(p_b*p_given)}.", f"{expr(p_b)}*{expr(p_given)}")]
+        task(f"В секции {n} {noun(n, 'пловец', 'пловца', 'пловцов')} и {club} бегунов. Оба вида спорта совмещают {both} {noun(both, 'человек', 'человека', 'человек')}. Среди пловцов наугад выбирают одного. Какова вероятность, что он не занимается бегом?",
+             F(n-both,n), f"Число возможных исходов равно числу пловцов, то есть {n}. Из них {n} − {both} = {n-both} не занимаются бегом. Доля равна {val(F(n-both,n))}.", f"({n}-{both})/{n}"),
+        task(f"Дано P(B) = {val(p)} и P(A и B) = {val(p*q)}. Найдите вероятность, что A не произошло, если известно, что B произошло.",
+             1-q, f"Условная вероятность A равна {val(p*q)} : {val(p)} = {val(q)}. Для противоположного события получаем 1 − {val(q)} = {val(1-q)}.", f"1-{expr(p*q)}/{expr(p)}"),
+        task(f"В коробке {red} красных и {white} {noun(white, 'белая фишка', 'белые фишки', 'белых фишек')}. Дважды вынимают по одной наугад без возвращения. Какова вероятность получить две красные фишки?",
+             F(red*(red-1),total*(total-1)), f"Вероятность первой красной равна {red}/{total}. Если она вынута, красных фишек останется {red-1}, а всего фишек {total-1}. Умножаем и получаем {val(F(red*(red-1),total*(total-1)))}.", f"{red}/{total}*({red}-1)/({total}-1)"),
+        task(f"Правильную игральную кость бросили дважды независимо. Сумма равна {limit}. Какова вероятность, что во второй раз выпало больше очков, чем в первый?",
+             F(fav,len(pairs)), f"При такой сумме первое число может быть от {pairs[0][0]} до {pairs[-1][0]}. Число равновозможных пар равно {len(pairs)}. Первое число должно быть меньше половины суммы. Подходящих пар {fav}, вероятность равна {val(F(fav,len(pairs)))}.", f"{fav}/(6-Abs(7-{limit}))")]
     if control:
-        out.append(task(f"В мешке {red} красных и {blue} синих шаров, одинаковых на ощупь. Один за другим без возвращения вынимают два шара. Известно, что первый шар красный. Найдите вероятность того, что второй шар синий.", F(blue,red+blue-1),
-                        f"После первого красного шара осталось {red+blue-1} шаров, из них {blue} синих. Вероятность: {val(F(blue,red+blue-1))}.", f"{blue}/({red}+{blue}-1)"))
+        left, right = 6+v, 3+v
+        out.append(task(f"Из двух коробок равновероятно выбирают одну, затем наугад берут шар. В каждой по 12 шаров. В первой {left} белых, во второй {right} белых. Вынут белый шар. Какова вероятность, что выбрана первая коробка?",
+                        F(left,left+right), f"Каждый из 24 шаров мог быть вынут с одинаковой вероятностью. Теперь возможны только белые шары. Их {left+right}. Из первой коробки {left}, поэтому вероятность равна {val(F(left,left+right))}.", f"({left}/12)/({left}/12+{right}/12)"))
     return out
 
 
 def binomial(v, control):
-    # Low denominators and at most three trials keep the arithmetic accessible.
-    p = F(v+1,5)
+    p, q, r = F(v+2,7+control), F(2*v+1,9+control), F(1+v,5+control)
     n = 3 if control else 2
+    power = '³' if control else '²'
+    exact = n*p**(n-1)*(1-p)
     out = [
-        task(f"Вероятность успеха в каждом испытании равна {val(p)}. Проводят {n} независимых испытания. Найдите вероятность успеха во всех испытаниях.", p**n,
-             f"Перемножаем вероятности успехов: ({val(p)})^{n} = {val(p**n)}.", f"{expr(p)}**{n}"),
-        task(f"Вероятность успеха в каждом испытании равна {val(p)}. Проводят {n} независимых испытания. Найдите вероятность того, что не будет ни одного успеха.", (1-p)**n,
-             f"Вероятность неудачи: 1 − {val(p)} = {val(1-p)}. Вероятность {n} неудач: ({val(1-p)})^{n} = {val((1-p)**n)}.", f"(1-{expr(p)})**{n}"),
-        task(f"Вероятность успеха в каждом испытании равна {val(p)}. Проводят {n} независимых испытания. Найдите вероятность ровно одного успеха.", n*p*(1-p)**(n-1),
-             f"Успех может стоять на любом из {n} мест. Вероятность: {n} · {val(p)} · ({val(1-p)})^{n-1} = {val(n*p*(1-p)**(n-1))}.", f"{n}*{expr(p)}*(1-{expr(p)})**{n-1}"),
-        task(f"Вероятность успеха в каждом испытании равна {val(p)}. Проводят {n} независимых испытания. Найдите вероятность хотя бы одного успеха.", 1-(1-p)**n,
-             f"Из 1 вычитаем вероятность отсутствия успехов: 1 − ({val(1-p)})^{n} = {val(1-(1-p)**n)}.", f"1-(1-{expr(p)})**{n}")]
+        task(f"Вероятность успеха в каждом опыте равна {val(p)}. Опыты независимы, их число равно {n}. Какова вероятность не получить ни одного успеха?",
+             (1-p)**n, f"Неудача в одном опыте имеет вероятность {val(1-p)}. Для всей серии получаем ({val(1-p)}){power} = {val((1-p)**n)}.", f"(1-{expr(p)})**{n}"),
+        task(f"Два независимых броска дают попадание с вероятностью {val(q)} каждый. Найдите вероятность попасть только при втором броске.",
+             (1-q)*q, f"Нужен строго определённый порядок. Сначала промах, затем попадание. Получаем {val(1-q)} · {val(q)} = {val((1-q)*q)}.", f"(1-{expr(q)})*{expr(q)}"),
+        task(f"Команда проводит {n} игры. Исходы независимы, вероятность победы в каждой игре равна {val(p)}. Найдите вероятность ровно одной игры без победы.",
+             exact, f"Место игры без победы можно выбрать {n} способами. Для каждого порядка перемножаем вероятность непобеды {val(1-p)} и вероятности побед. Получаем {val((1-p)*p**(n-1))}. Итого {n} · {val((1-p)*p**(n-1))} = {val(exact)}.", f"{n}*(1-{expr(p)})*{expr(p)}**{n-1}"),
+        task(f"Три независимых канала передают сообщение. Каждый доставляет его с вероятностью {val(r)}. Найдите вероятность хотя бы одной потери сообщения.",
+             1-r**3, f"Противоположное событие означает доставку по всем трём каналам. Вероятность потери хотя бы в одном канале равна 1 − ({val(r)})³ = {val(1-r**3)}.", f"1-{expr(r)}**3")]
     if control:
-        out.append(task(f"Вероятность успеха в каждом испытании равна {val(p)}. Проводят три независимых испытания. Найдите вероятность ровно двух успехов.", 3*p*p*(1-p),
-                        f"Одну неудачу можно поставить на 3 места. Вероятность: 3 · ({val(p)})² · {val(1-p)} = {val(3*p*p*(1-p))}.", f"3*{expr(p)}**2*(1-{expr(p)})"))
+        out.append(task(f"В каждом из трёх независимых испытаний вероятность успеха равна {val(q)}. Какова вероятность, что в серии встретятся и успех, и неудача? Обоснуйте способ.",
+                        1-q**3-(1-q)**3, f"Исключим два несовместных случая, когда все испытания завершились одинаково. Получаем 1 − ({val(q)})³ − ({val(1-q)})³ = {val(1-q**3-(1-q)**3)}.", f"1-{expr(q)}**3-(1-{expr(q)})**3"))
     return out
 
 
 def random_variable(v, control):
-    a = v + (5 if control else 1)
-    d = 2*(v+1)
-    lo, hi = a, a+d
-    mu = F(lo+hi,2)
-    variance = F((hi-lo)**2,4)
-    stem = f"Случайная величина X принимает значения {lo} и {hi}, каждое с вероятностью 1/2. "
+    lo, hi = 2+v+control, 6+2*v+control
+    p = F(v+2,7+control)
+    a, b = F(2+v,12), F(3+control,12)
+    rest = 1-a-b
+    mean = lo*p+hi*(1-p)
+    variance = (lo-mean)**2*p+(hi-mean)**2*(1-p)
+    price, bonus = 4+v, 12+12*control
     out = [
-        task(stem + "Найдите математическое ожидание X.", mu,
-             f"E(X) = {lo} · 1/2 + {hi} · 1/2 = {val(mu)}.", f"({lo}+{hi})/2"),
-        task(stem + f"Найдите вероятность события X > {val(mu)}.", F(1,2),
-             f"Условию удовлетворяет только значение {hi}, его вероятность 1/2.", "1/2"),
-        task(stem + "Найдите математическое ожидание X².", F(lo*lo+hi*hi,2),
-             f"E(X²) = ({lo}² + {hi}²) : 2 = {val(F(lo*lo+hi*hi,2))}.", f"({lo}**2+{hi}**2)/2"),
-        task(stem + "Найдите дисперсию X.", variance,
-             f"E(X) = {val(mu)}. D(X) = [({lo} − {val(mu)})² + ({hi} − {val(mu)})²] : 2 = {val(variance)}.", f"({lo}**2+{hi}**2)/2-(({lo}+{hi})/2)**2")]
+        task(f"Число заказов X за час равно нулю, одному или двум. Известно P(X = 0) = {val(a)}, P(X = 2) = {val(b)}. Найдите вероятность ровно одного заказа.",
+             rest, f"Три исхода исчерпывают все возможности. Для одного заказа остаётся 1 − {val(a)} − {val(b)} = {val(rest)}.", f"1-{expr(a)}-{expr(b)}"),
+        task(f"Автобус придёт через {lo} мин с вероятностью {val(p)}, иначе через {hi} мин. Найдите математическое ожидание времени до прихода автобуса в минутах.",
+             mean, f"Вероятность более долгого ожидания равна {val(1-p)}. Взвешиваем оба значения и получаем {lo} · {val(p)} + {hi} · {val(1-p)} = {val(mean)}.", f"{lo}*{expr(p)}+{hi}*(1-{expr(p)})"),
+        task(f"Плата за попытку в игре равна {price} жетонам. С вероятностью {val(a)} игрок получает {bonus} {noun(bonus, 'жетон', 'жетона', 'жетонов')}, иначе ему возвращают один жетон. Найдите ожидаемое изменение запаса жетонов.",
+             bonus*a+(1-a)-price, f"Средняя выплата равна {bonus} · {val(a)} + 1 · {val(1-a)} = {val(bonus*a+1-a)}. Вычитаем плату за попытку и получаем {val(bonus*a+1-a-price)}.", f"{bonus}*{expr(a)}+(1-{expr(a)})-{price}"),
+        task(f"Величина X равна {lo} с вероятностью {val(p)} и {hi} в остальных случаях. Найдите дисперсию величины X.",
+             variance, f"Среднее равно {val(mean)}. Усредняем квадраты отклонений с их вероятностями. Получаем ({lo} − {val(mean)})² · {val(p)} + ({hi} − {val(mean)})² · {val(1-p)} = {val(variance)}.", f"{lo}**2*{expr(p)}+{hi}**2*(1-{expr(p)})-({lo}*{expr(p)}+{hi}*(1-{expr(p)}))**2")]
     if control:
-        # A normalized three-point distribution requiring one simple linear step.
-        p = F(v+1,10)
-        q = F(2,10)
-        rest = 1-p-q
-        out.append(task(f"Случайная величина Y принимает только значения 0, 1 и 2. P(Y = 0) = {val(p)}, P(Y = 1) = {val(q)}. Найдите P(Y = 2).", rest,
-                        f"Сумма вероятностей равна 1: P(Y = 2) = 1 − {val(p)} − {val(q)} = {val(rest)}.", f"1-{expr(p)}-{expr(q)}"))
+        mu = 3*rest-a
+        var = a+9*rest-mu**2
+        out.append(task(f"Величина Z принимает только значения −1, 0 и 3. Вероятности первых двух значений равны {val(a)} и {val(b)} соответственно. Найдите дисперсию Z.",
+                        var, f"Оставшаяся вероятность равна {val(rest)}. Тогда E(Z) = 3 · {val(rest)} − {val(a)} = {val(mu)}. Для квадратов получаем {val(a)} + 9 · {val(rest)} = {val(a+9*rest)}. Вычитаем квадрат среднего и получаем {val(var)}.", f"{expr(a)}+9*{expr(rest)}-(3*{expr(rest)}-{expr(a)})**2"))
     return out
 
 
 def success_moments(v, control):
-    p = F(v+1,5)
-    n = 10 if control else 5
-    mean, variance = n*p, n*p*(1-p)
-    stem = f"Проводят {n} независимых испытаний с вероятностью успеха {val(p)} в каждом. X — число успехов. "
+    p = F(v+2,6+control)
+    n = 6*(3+v) if not control else 7*(3+v)
+    m, won = 16+4*v+17*control, 5+v+2*control
     out = [
-        task(stem + "Найдите математическое ожидание X.", mean,
-             f"E(X) = n · p = {n} · {val(p)} = {val(mean)}.", f"{n}*{expr(p)}"),
-        task(stem + "Найдите математическое ожидание числа неудач.", n*(1-p),
-             f"Вероятность неудачи {val(1-p)}. Среднее число неудач: {n} · {val(1-p)} = {val(n*(1-p))}.", f"{n}*(1-{expr(p)})"),
-        task(stem + "Найдите дисперсию X.", variance,
-             f"D(X) = n · p · (1 − p) = {n} · {val(p)} · {val(1-p)} = {val(variance)}.", f"{n}*{expr(p)}*(1-{expr(p)})"),
-        task(stem + "Найдите математическое ожидание случайной величины 2X.", 2*mean,
-             f"E(2X) = 2E(X) = 2 · {val(mean)} = {val(2*mean)}.", f"2*{n}*{expr(p)}")]
+        task(f"Игрок выполняет серию независимых бросков. Число бросков равно {n}. Вероятность промаха при каждом равна {val(p)}. Найдите ожидаемое число попаданий.",
+             n*(1-p), f"Попадание имеет вероятность {val(1-p)}. Среднее число попаданий равно {n} · {val(1-p)} = {val(n*(1-p))}.", f"{n}*(1-{expr(p)})"),
+        task(f"В серии из {m} независимых партий ожидаемое число побед равно {won}. Вероятность победы постоянна. Найдите её.",
+             F(won,m), f"Если вероятность победы равна p, то {m}p = {won}. Делим на {m} и получаем p = {val(F(won,m))}.", f"{won}/{m}"),
+        task(f"Проводят серию независимых испытаний. Всего их {n}, вероятность успеха постоянна. Среднее число успехов равно {val(n*p)}. Найдите дисперсию числа успехов.",
+             n*p*(1-p), f"Вероятность успеха равна {val(n*p)} : {n} = {val(p)}. Дисперсия равна np(1 − p) = {val(n*p)} · {val(1-p)} = {val(n*p*(1-p))}.", f"{expr(n*p)}*(1-{expr(n*p)}/{n})"),
+        task(f"Число независимых раундов равно {n}. При победе начисляют 3 очка, в остальных случаях снимают 2 очка. Вероятность победы в каждом раунде равна {val(p)}. Найдите ожидаемую сумму очков.",
+             n*(5*p-2), f"Если побед X, то результат равен 3X − 2({n} − X) = 5X − {2*n}. В среднем побед {val(n*p)}. Ожидаемая сумма равна 5 · {val(n*p)} − {2*n} = {val(n*(5*p-2))}.", f"3*{n}*{expr(p)}-2*{n}*(1-{expr(p)})")]
     if control:
-        out.append(task(stem + "Найдите математическое ожидание случайной величины X + 3.", mean+3,
-                        f"E(X + 3) = E(X) + 3 = {val(mean)} + 3 = {val(mean+3)}.", f"{n}*{expr(p)}+3"))
+        prob = F(2+v,6)
+        count = 6*(4+v)
+        expected = count*prob
+        disp = expected*(1-prob)
+        out.append(task(f"Число успехов в серии независимых испытаний с постоянной вероятностью успеха имеет среднее {val(expected)} и дисперсию {val(disp)}. Определите число испытаний и проверьте результат.",
+                        count, f"Отношение дисперсии к среднему равно 1 − p. Отсюда p = 1 − {val(disp)} : {val(expected)} = {val(prob)}. Значит, n = {val(expected)} : {val(prob)} = {count}. Проверка дисперсии даёт {count} · {val(prob)} · {val(1-prob)} = {val(disp)}.", f"{expr(expected)}/(1-{expr(disp)}/{expr(expected)})"))
     return out
-
-
-def times(n):
-    return "раза" if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14 else "раз"
 
 
 def frequency(v, control):
-    total = 40 if control else 20
-    hits = 16 + 2*v if control else 8 + v
-    rate = [F(1, 5), F(1, 4), F(2, 5), F(1, 2)][v]
-    samples = 40 if control else 20
-    surveyed = 100 if control else 50
-    chosen = 36 + 4*v if control else 18 + 2*v
-    n1, n2 = (20, 30) if control else (10, 20)
-    h1, h2 = (v+7, v+11) if control else (v+3, v+7)
+    n, misses = 40+10*v+45*control, 9+3*v+7*control
+    total = 60+60*control
+    rate = F(7+2*v,20)
+    taken = 10+2*v+(10+2*v)*control
+    surveyed = 50+30*control
+    n1, n2 = 12+v+10*control, 28-v+20*control
+    h1, h2 = 4+v+7*control, 8+2*v+10*control
+    pct = F((surveyed-taken)*100, surveyed)
     out = [
-        task(f"В серии из {total} бросков монеты орёл выпал {hits} {times(hits)}. Найдите относительную частоту выпадения орла.", F(hits, total),
-             f"Частота равна числу появлений события, делённому на число опытов: {hits}/{total} = {val(F(hits,total))}.", f"{hits}/{total}"),
-        task(f"Провели {samples} опытов. Относительная частота события A равна {val(rate)}. Сколько раз произошло событие A?", samples*rate,
-             f"Умножим число опытов на частоту: {samples} · {val(rate)} = {val(samples*rate)}.", f"{samples}*{expr(rate)}"),
-        task(f"Из {surveyed} опрошенных школьников {chosen} выбрали шахматы. Найдите долю выбравших шахматы в процентах.", F(chosen*100, surveyed),
-             f"Доля равна {chosen}/{surveyed}. В процентах: {chosen}/{surveyed} · 100% = {val(F(chosen*100,surveyed))}%.", f"{chosen}*100/{surveyed}"),
-        task(f"В первой серии из {n1} опытов событие A произошло {h1} {times(h1)}, во второй из {n2} опытов — {h2} {times(h2)}. Найдите его частоту по двум сериям вместе.", F(h1+h2, n1+n2),
-             f"Число опытов — {n1+n2}, число появлений события — {h1+h2}. Общая частота: ({h1} + {h2}) : ({n1} + {n2}) = {val(F(h1+h2,n1+n2))}.", f"({h1}+{h2})/({n1}+{n2})")]
+        task(f"Из {n} передач мяча неточными оказались {misses}. Найдите относительную частоту точных передач.",
+             F(n-misses,n), f"Точных передач было {n} − {misses} = {n-misses}. Делим их число на число всех передач и получаем {val(F(n-misses,n))}.", f"({n}-{misses})/{n}"),
+        task(f"Посеяли {total} семян. Доля всходов равна {val(rate)}. Сколько семян не взошло?",
+             total*(1-rate), f"Доля невзошедших семян равна 1 − {val(rate)} = {val(1-rate)}. Умножаем на {total} и получаем {val(total*(1-rate))}.", f"{total}*(1-{expr(rate)})"),
+        task(f"Из {surveyed} участников забега {taken} не финишировали. Какой процент участников дошёл до финиша?",
+             pct, f"Финишировали {surveyed-taken} из {surveyed}. Доля в процентах равна {surveyed-taken}/{surveyed} · 100% = {val(pct)}%.", f"({surveyed}-{taken})*100/{surveyed}"),
+        task(f"В первом туре из {n1} задач решено {h1}, во втором из {n2} решено {h2}. Найдите долю решённых задач по итогам двух туров. Почему важно учесть размеры туров?",
+             F(h1+h2,n1+n2), f"В турах разное число задач. Одинаковый вес имеет каждая задача. Всего решено {h1} + {h2} = {h1+h2} из {n1+n2}. Доля равна {val(F(h1+h2,n1+n2))}.", f"({h1}+{h2})/({n1}+{n2})")]
     out[2]['a'] += '%'
     if control:
-        out.append(task(f"В серии из {total} бросков монеты орёл выпал {hits} {times(hits)}. Найдите относительную частоту выпадения решки.", F(total-hits,total),
-                        f"Решка выпала {total} − {hits} = {total-hits} раз. Частота: {total-hits}/{total} = {val(F(total-hits,total))}.", f"({total}-{hits})/{total}"))
+        attempts = 30+4*v
+        hits = 17+2*v
+        threshold = F(3,4)
+        count = (threshold*attempts-hits)/(1-threshold)
+        out.append(task(f"Всего бросков {attempts}, из них удачных {hits}. Сколько раз подряд нужно ещё попасть, чтобы относительная частота попаданий стала равна {val(threshold)}?",
+                        count, f"При x новых попаданиях имеем ({hits} + x) : ({attempts} + x) = {val(threshold)}. Отсюда {4*hits} + 4x = {3*attempts} + 3x, поэтому x = {val(count)}.", f"(3*{attempts}-4*{hits})"))
     return out
 
 
+def variance_question(prompt, values):
+    mean = F(sum(values), len(values))
+    dev = [F(x)-mean for x in values]
+    squares = [d*d for d in dev]
+    var = sum(squares)/len(values)
+    calc = '+'.join(f'({x}-{expr(mean)})**2' for x in values)
+    offsets = number_list([val(d).replace('-', '−') for d in dev])
+    return task(f"{prompt}: {number_list(values)}.", var,
+                f"Среднее равно {val(mean)}. Отклонения: {offsets}. Сумма их квадратов равна {val(sum(squares))}. Делим на число наблюдений и получаем {val(sum(squares))} : {len(values)} = {val(var)}.", f"({calc})/{len(values)}")
+
+
 def data_variance(v, control):
-    k = v + (7 if control else 3)
-    data = [k-1, k+1, k-1, k+1]
-    spread = [k-2, k+2, k-2, k+2]
+    k = 9+v+7*control
+    delta = 2+v
+    data = [k-3, k+1, k+2, k+v, k-v]
+    score = k+delta if control else k-delta
+    spread = [k+delta, k, k-delta, k+2, k-2]
+    other = [k-4, k+2, k+1+v, k-1-v, k+3, k-1] if control else [k-3-v, k+1, k+2+v, k]
     out = [
-        task(f"Найдите среднее арифметическое набора: {number_list(data)}.", k,
-             f"Сумма равна {4*k}; чисел 4. Среднее: {4*k} : 4 = {k}.", f"({'+'.join(map(str,data))})/4"),
-        task(f"Среднее набора равно {k}. Найдите отклонение числа {k-2} от этого среднего.", -2,
-             f"Из значения вычитаем среднее: {k-2} − {k} = −2.", f"{k-2}-{k}"),
-        task(f"Найдите дисперсию набора: {number_list(data)}. Используйте среднее квадратов отклонений.", 1,
-             f"Среднее равно {k}. Отклонения: −1; 1; −1; 1. Дисперсия: (1 + 1 + 1 + 1) : 4 = 1.", f"({' + '.join(f'({x}-{k})**2' for x in data)})/4"),
-        task(f"Найдите дисперсию набора: {number_list(spread)}. Используйте среднее квадратов отклонений.", 4,
-             f"Среднее равно {k}. Отклонения: −2; 2; −2; 2. Дисперсия: (4 + 4 + 4 + 4) : 4 = 4.", f"({' + '.join(f'({x}-{k})**2' for x in spread)})/4")]
+        task(f"Определите среднее число заявок за день по данным за пять дней: {number_list(data)}.",
+             k, f"Сумма равна {sum(data)}. Делим её на 5 и получаем среднее {k}.", f"({'+'.join(map(str,data))})/5"),
+        task(f"Среднее время равно {k} мин. На одну поездку ушло {score} мин. Найдите отклонение её длительности от среднего в минутах и поясните знак.",
+             score-k, f"Из времени поездки вычитаем среднее. Получаем {score} − {k} = {score-k}. Поездка заняла на {delta} мин {'больше' if control else 'меньше'} обычного, поэтому знак {'положительный' if control else 'отрицательный'}.", f"{score}-{k}"),
+        variance_question("Найдите дисперсию ряда результатов", spread),
+        variance_question("Найдите дисперсию числа посетителей по дням", other)]
     if control:
-        constant = k+2
-        out.append(task(f"Найдите дисперсию набора: {constant}; {constant}; {constant}; {constant}.", 0,
-                        f"Среднее равно {constant}. Все отклонения равны 0, поэтому среднее их квадратов равно 0.", f"(4*({constant}-{constant})**2)/4"))
+        scale = 2+v%2
+        shifted = [scale*x for x in spread]
+        out.append(variance_question("Как изменяется дисперсия при умножении всех значений на одно число? Сравните с заданием № 3 и найдите дисперсию ряда", shifted))
+        out[-1]['solution'] = f"При умножении всех чисел на один и тот же множитель среднее и отклонения умножаются на него, а дисперсия умножается на его квадрат. Здесь множитель равен {scale}. Получаем {scale}² · {out[2]['a']} = {out[-1]['a']}."
     return out
 
 
 def counting_product(v, control):
-    n = [4,5,6,3][v] if control else 3 + v
-    other = 3 if control else 2
-    digits = ', '.join(str(x) for x in range(1,n+1))
+    n, other = 3+v+4*control, 3+control
+    digits = ', '.join(str(x) for x in range(n))
+    menus = [other, n, 3, 2] if control else [other, n, 2]
+    options = f"цветов фона — {other}, рисунков — {n}, " + ("шрифтов — 3, " if control else "") + "форматов — 2"
+    count = n*other*(6 if control else 2)
     out = [
-        task(f"В наборе: футболок — {n}, кепок — {other}; все вещи различны. Сколькими способами можно выбрать одну футболку и одну кепку?", n*other,
-             f"К каждой из {n} футболок подходит любая из {other} кепок. Получаем {n} · {other} = {n*other} способов.", f"{n}*{other}"),
-        task(f"В меню: супов — {other}, вторых блюд — {n}, напитков — 2. Сколько обедов можно составить, выбрав по одному из каждого вида?", 2*n*other,
-             f"Выборы независимы: {other} · {n} · 2 = {2*n*other} обедов.", f"{other}*{n}*2"),
-        task(f"Код состоит из двух цифр из набора {digits}. Цифры могут повторяться. Сколько разных кодов можно составить?", n*n,
-             f"Число вариантов на каждом месте — {n}. По правилу умножения: {n} · {n} = {n*n}.", f"{n}**2"),
-        task(f"Код состоит из двух разных цифр из набора {digits}. Сколько таких кодов можно составить?", n*(n-1),
-             f"Первую цифру выбираем {n} способами, вторую — {n-1} способами. Получаем {n} · {n-1} = {n*(n-1)}.", f"{n}*({n}-1)")]
+        task(f"От дома до парка ведут {n} {noun(n,'дорожка','дорожки','дорожек')}, от парка до школы ещё {other}. Сколько маршрутов из дома в школу через парк можно составить, пройдя по одной дорожке каждого участка?",
+             n*other, f"К каждой из {n} первых дорожек можно подобрать любую из {other} вторых. Число маршрутов равно {n} · {other} = {n*other}.", f"{n}*{other}"),
+        task(f"В редакторе открыток {options}. Сколько разных открыток получится, если выбрать по одному варианту каждого элемента?",
+             count, f"Выбор каждого элемента свободный. Число сочетаний равно произведению {' · '.join(map(str, menus))} = {count}.", '*'.join(map(str, menus))),
+        task(f"Сколько двузначных чисел можно записать цифрами из набора {digits}? Повторения разрешены. Учтите, что число не начинается с нуля.",
+             (n-1)*n, f"Ноль исключён, поэтому число вариантов для десятков равно {n-1}. Для единиц доступны все цифры. Получаем {n-1} · {n} = {(n-1)*n}.", f"({n}-1)*{n}"),
+        task(f"Найдите количество двузначных чисел с разными цифрами из набора {digits}. Объясните, как запрет повторений влияет на выбор цифры единиц.",
+             (n-1)**2, f"Цифра десятков не равна нулю, поэтому вариантов {n-1}. Для единиц можно взять ноль, но нельзя повторять десятки. Число вариантов снова равно {n-1}. Получаем {n-1} · {n-1} = {(n-1)**2}.", f"({n}-1)**2")]
     if control:
-        out.append(task(f"Из A в B можно проехать по одной из {n} дорог, из B в C — по одной из 2 дорог. Сколько маршрутов A–B–C можно выбрать, проходя по одной дороге на каждом участке?", 2*n,
-                        f"Каждую из {n} первых дорог можно соединить с любой из 2 вторых: {n} · 2 = {2*n}.", f"{n}*2"))
+        routes = n*other*(n-1)*(other-1)
+        out.append(task(f"Между A и B есть {n} дорог, между B и C есть {other} дороги. Все дороги двусторонние. Сколько маршрутов A–B–C–B–A можно составить без повторения дорог?",
+                        routes, f"Туда можно проехать {n} · {other} способами. Обратно на каждом участке на одну дорогу меньше. Получаем {n} · {other} · {other-1} · {n-1} = {routes}.", f"{n}*{other}*({other}-1)*({n}-1)"))
     return out
 
 
 def permutations(v, control):
-    # Each variant uses the same multiset of small object counts, rotated.
-    ns = [(3,4,4,5), (4,3,5,4), (4,5,3,4), (5,4,4,3)]
-    a, b, c, d = ns[(v+1)%4] if control else ns[v]
-    objects = 'открыток' if control else 'книг'
-    name = ['Антон', 'Борис', 'Вадим', 'Глеб'][v]
-    out = [
-        task(f"Вычислите {a}!.", factorial(a),
-             f"{a}! = {' · '.join(map(str,range(1,a+1)))} = {factorial(a)}.", '*'.join(map(str,range(1,a+1)))),
-        task(f"Ряд составляют из {b} разных {objects}. Сколько разных порядков возможно?", factorial(b),
-             f"На первое место можно поставить любой из {b} предметов, затем выбирать из оставшихся. Число порядков: {b}! = {factorial(b)}.", '*'.join(map(str,range(1,b+1)))),
-        task(f"Группа из {c} школьников выстраивается в очередь. Среди них — {name}. Сколько порядков возможно, если {name} стоит первым?", factorial(c-1),
-             f"Первое место занято. Остальных {c-1} школьников можно переставить {c-1}! = {factorial(c-1)} способами.", '*'.join(map(str,range(1,c)))),
-        task(f"Карточки с числами от 1 до {d} случайным образом располагают в ряд; все порядки равновозможны. Найдите вероятность порядка по возрастанию.", F(1,factorial(d)),
-             f"Всего {d}! = {factorial(d)} порядков. По возрастанию карточки стоят только в одном порядке. Вероятность: 1/{factorial(d)}.", f"1/({'*'.join(map(str,range(1,d+1)))})")]
+    a = 4+v+4*control
+    b = 5+(v+1)%4
+    c = 4+(v+2)%4+control
+    d = 4+(v+3)%4+control
+    name = ['Вера', 'Анна', 'Олег', 'Илья'][v]
+    objects = "экспонатов" if control else "плакатов"
     if control:
-        out.append(task(f"Случайно составляют ряд из {b} разных книг; все порядки равновозможны. Найдите вероятность того, что заранее выбранная книга окажется последней.", F(1,b),
-                        f"Любое из {b} мест равновероятно для выбранной книги. Последнее место одно: вероятность равна 1/{b}.", f"1/{b}"))
+        arrange = task(f"Сколькими способами можно расположить в ряд {b} разных {objects}, если для первого и последнего мест уже выбраны конкретные экспонаты и их места указаны?",
+                       factorial(b-2), f"Два места закреплены. Число оставшихся мест равно {b-2}. Число перестановок равно {b-2}! = {factorial(b-2)}.", f"factorial({b}-2)")
+        cards = task(f"Карточки с числами от 1 до {d} случайно выкладывают в ряд. Все порядки равновозможны. Какова вероятность, что на краях окажутся наименьшее и наибольшее числа в любом порядке?",
+                     F(2,d*(d-1)), f"Число способов выбрать две крайние карточки по порядку равно {d} · {d-1}. Подходят две расстановки крайних чисел. Получаем {val(F(2,d*(d-1)))}.", f"2*factorial({d}-2)/factorial({d})")
+    else:
+        arrange = task(f"Сколькими способами можно расположить в ряд {b} разных {objects}, если один заранее выбранный должен оказаться первым?",
+                       factorial(b-1), f"Один предмет уже закреплён. Свободных мест осталось {b-1}, число перестановок равно {b-1}! = {factorial(b-1)}.", f"factorial({b}-1)")
+        cards = task(f"Карточки с числами от 1 до {d} случайно выкладывают в ряд. Все порядки равновозможны. Какова вероятность, что числа идут строго по возрастанию или строго по убыванию?",
+                     F(2,factorial(d)), f"Всего порядков {d}! = {factorial(d)}. Подходят ровно два, по одному для каждого направления. Вероятность равна 2/{factorial(d)} = {val(F(2,factorial(d)))}.", f"2/factorial({d})")
+    out = [
+        task(f"Сократите одинаковые множители и вычислите отношение {a}! : {a-2}!",
+             a*(a-1), f"Разложим числитель. Он равен {a} · {a-1} · {a-2}!. После сокращения остаётся {a} · {a-1} = {a*(a-1)}.", f"factorial({a})/factorial({a-2})"),
+        arrange,
+        task(f"Среди {c} участников есть {name}. Сколько порядков выступлений возможно, если {name} выступает на первом или на последнем месте?",
+             2*factorial(c-1), f"Для указанного участника есть два места. Остальных можно разместить произвольно. Получаем 2 · {c-1}! = {2*factorial(c-1)}.", f"2*factorial({c}-1)"),
+        cards]
+    if control:
+        out.append(task(f"На полке в случайном порядке стоят {b} разных книг. Среди них два тома романа. Какова вероятность, что эти тома стоят рядом в любом порядке? Все расстановки равновозможны.",
+                        F(2,b), f"Объединим тома в один блок. Получим {b-1}! расстановок предметов, внутри блока ещё два порядка. Вероятность равна 2 · {b-1}! : {b}! = {val(F(2,b))}.", f"2*factorial({b}-1)/factorial({b})"))
     return out
 
 
 def combinations(v, control):
-    n = [5,6,7,4][v] if control else 4 + v
-    group_b = 3 if control else 2
+    n = (9 if control else 5)+v
+    m = 4 if control else 3
+    size = 3 if control else 2
     pairs = comb(n,2)
+    teams = comb(n-1,size-1)
+    target = 5+v+3*control
+    fav = [(i,target-i) for i in range(1,n+1) if i<target-i<=n]
     out = [
-        task(f"Из {n} разных книг выбирают две. Сколькими способами можно это сделать? Порядок выбора не учитывается.", pairs,
-             f"Упорядоченных пар {n} · {n-1}. Каждая неупорядоченная пара посчитана дважды: {n} · {n-1} : 2 = {pairs}.", f"{n}*({n}-1)/2"),
-        task(f"Из {n} школьников выбирают команду из {n-1} человек. Сколько разных команд можно составить?", n,
-             f"Достаточно выбрать одного школьника, который не войдёт в команду. Таких выборов {n}.", str(n)),
-        task(f"Красных карандашей — {n}, синих — {group_b}; все карандаши различны. Сколько пар из одного красного и одного синего карандаша можно выбрать?", n*group_b,
-             f"Красный карандаш выбираем {n} способами, синий — {group_b} способами. Количество пар: {n} · {group_b} = {n*group_b}.", f"{n}*{group_b}"),
-        task(f"Из {n} разных предметов случайно выбирают два; все пары равновозможны. Два предмета заранее отмечены. Найдите вероятность выбрать именно эту пару.", F(1,pairs),
-             f"Всего пар: {n} · {n-1} : 2 = {pairs}. Отмеченная пара одна, поэтому вероятность равна 1/{pairs}.", f"1/({n}*({n}-1)/2)")]
+        task(f"На карте {n} станций. Между каждой парой проводят одну линию связи. Сколько линий нужно провести?",
+             pairs, f"Для каждой станции можно выбрать любую из {n-1} других. Порядок не важен, поэтому пар вдвое меньше. Получаем {n} · {n-1} : 2 = {pairs}.", f"{n}*({n}-1)/2"),
+        task(f"Из {n} школьников выбирают группу из {size} человек. Лена среди этих школьников. Сколько групп можно составить с её участием?",
+             teams, (f"Лена уже выбрана. Из оставшихся {n-1} человек выбираем пару без учёта порядка. Получаем {n-1} · {n-2} : 2 = {teams}." if control else f"Одно место занимает Лена, второе может занять любой из остальных. Получаем {n} − 1 = {teams}."), f"binomial({n}-1,{size}-1)"),
+        task(f"Все шары пронумерованы. Красных шаров {n}, синих {m}. Сколькими способами можно выбрать два шара одного цвета без учёта порядка?",
+             pairs+comb(m,2), f"Пар красных шаров {n} · {n-1} : 2 = {pairs}. Пар синих {m} · {m-1} : 2 = {comb(m,2)}. Случаи не пересекаются, общее число пар равно {pairs+comb(m,2)}.", f"binomial({n},2)+binomial({m},2)"),
+        task(f"Карточки пронумерованы от 1 до {n}. Выбирают две без возвращения. Все пары равновозможны. Найдите вероятность, что сумма номеров равна {target}.",
+             F(len(fav),pairs), f"Всего пар {n} · {n-1} : 2 = {pairs}. Подходят {', '.join(f'({i}, {j})' for i,j in fav)}. Вероятность равна {val(F(len(fav),pairs))}.", f"{len(fav)}/binomial({n},2)")]
     if control:
-        triples = comb(n,3)
-        out.append(task(f"Из {n} разных открыток выбирают три. Сколькими способами можно это сделать? Порядок выбора не учитывается.", triples,
-                        f"Сначала считаем упорядоченные тройки и делим на 3! = 6: {n} · {n-1} · {n-2} : 6 = {triples}.", f"{n}*({n}-1)*({n}-2)/6"))
+        triangles = comb(n-1,3)
+        out.append(task(f"Из {n} различных точек на окружности одну отметили красным. Сколько треугольников с вершинами в данных точках не имеют красной вершины? Объясните, почему любая тройка остальных точек подходит.",
+                        triangles, f"Любая прямая пересекает окружность не более чем в двух точках. Поэтому любая тройка из оставшихся {n-1} точек даёт треугольник. Порядок вершин не важен. Получаем {n-1} · {n-2} · {n-3} : 6 = {triangles}.", f"binomial({n}-1,3)"))
     return out
 
 
 def geometric(v, control):
-    n = 16 + 4*v if control else 12 + 4*v
-    left = 5 if control else 4
-    right = left + 4
-    width = 5 + v if control else 4 + v
-    height = 4 if control else 3
-    duration = 24 + 4*v if control else 20 + 4*v
-    wait = 6 if control else 5
-    angle = [90,120,180,60][v] if control else [60,90,120,180][v]
+    start = 2+v+4*control
+    end = start+14+3*v+5*control
+    left, right = start+2, start+8+v
+    width, height = 9+v+3*control, 6+control
+    strip = 2+control
+    minimum = 1+control
+    duration = (16 if control else 11)+2*v
+    wait = 5+v+2*control
+    angle = 45+30*v+15*control
     out = [
-        task(f"Число x выбирают равномерно из отрезка [0; {n}]. Найдите вероятность того, что {left} ≤ x ≤ {right}.", F(right-left,n),
-             f"Длина всего отрезка {n}, подходящего — {right} − {left} = {right-left}. Вероятность: {right-left}/{n} = {val(F(right-left,n))}.", f"({right}-{left})/{n}"),
-        task(f"В прямоугольнике {width} см на {height} см закрашена полоса шириной 2 см на всю длину стороны {height} см. Точку выбирают равномерно из прямоугольника. Найдите вероятность попадания в полосу.", F(2,width),
-             f"Площадь полосы 2 · {height} = {2*height}, всего прямоугольника {width} · {height} = {width*height}. Отношение площадей: {val(F(2,width))}.", f"(2*{height})/({width}*{height})"),
-        task(f"Время ожидания равномерно распределено от 0 до {duration} минут. Найдите вероятность ожидания не более {wait} минут.", F(wait,duration),
-             f"Подходит промежуток длиной {wait} из всего промежутка длиной {duration}. Вероятность: {wait}/{duration} = {val(F(wait,duration))}.", f"{wait}/{duration}"),
-        task(f"Точку выбирают равномерно на окружности. Найдите вероятность попадания на заранее отмеченную дугу величиной {angle}°.", F(angle,360),
-             f"Доля длины дуги равна доле полного угла: {angle}/360 = {val(F(angle,360))}.", f"{angle}/360")]
+        task(f"Число x выбирают равномерно на отрезке [{start}; {end}]. Какова вероятность, что x окажется вне отрезка [{left}; {right}]?",
+             1-F(right-left,end-start), f"Длина всего отрезка равна {end-start}. Исключаем часть длиной {right} − {left} = {right-left}. Получаем вероятность {end-start-right+left}/{end-start} = {val(1-F(right-left,end-start))}.", f"1-({right}-{left})/({end}-{start})"),
+        task(f"На листе размером {width} см на {height} см вдоль двух противоположных сторон длиной {height} см закрасили по полосе шириной {strip} см. Найдите вероятность, что равномерно выбранная на листе точка попадёт на краску.",
+             F(2*strip,width), f"Полосы не пересекаются, их суммарная ширина {2*strip} см. Делим площадь полос {2*strip*height} см² на площадь листа {width*height} см² и получаем {val(F(2*strip,width))}.", f"2*{strip}*{height}/({width}*{height})"),
+        task(f"Время ожидания трамвая равномерно распределено от {minimum} до {duration} мин. Какова вероятность ждать дольше {wait} мин?",
+             F(duration-wait,duration-minimum), f"Нужен отрезок длиной {duration} − {wait} = {duration-wait} мин из общего промежутка в {duration-minimum} мин. Получаем {val(F(duration-wait,duration-minimum))}.", f"({duration}-{wait})/({duration}-{minimum})"),
+        task(f"На окружности отметили две непересекающиеся дуги по {angle}° каждая. Точку выбирают равномерно на окружности. Какова вероятность не попасть ни на одну дугу? Объясните роль радиуса.",
+             1-F(2*angle,360), f"На оставшуюся часть приходится 360° − 2 · {angle}° = {360-2*angle}°. Длины всех дуг пропорциональны радиусу, поэтому он сокращается. Вероятность равна {val(1-F(2*angle,360))}.", f"1-2*{angle}/360")]
     if control:
-        out.append(task(f"Внутри прямоугольника {width} см на 4 см расположен квадрат со стороной 2 см. Точку выбирают равномерно из прямоугольника. Найдите вероятность попадания в квадрат.", F(1,width),
-                        f"Площадь квадрата 2² = 4, прямоугольника {width} · 4 = {4*width}. Вероятность: 4/{4*width} = {val(F(1,width))}.", f"2**2/({width}*4)"))
+        side = v+3
+        out.append(task(f"В прямоугольнике {width} см на {height} см закрашен квадрат со стороной {side} см. Какова вероятность, что равномерно выбранная точка прямоугольника окажется вне квадрата? Объясните, влияет ли положение квадрата внутри листа.",
+                        1-F(side**2,width*height), f"Незакрашенная площадь равна {width} · {height} − {side}² = {width*height-side**2} см². Её доля равна {val(1-F(side**2,width*height))}. При перемещении квадрата внутри прямоугольника площади не меняются.", f"1-{side}**2/({width}*{height})"))
     return out
 
 

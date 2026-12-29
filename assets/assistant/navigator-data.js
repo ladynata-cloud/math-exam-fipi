@@ -146,6 +146,9 @@
     ['edition-mz8','Мерзляк · 8 класс · 2022','/school/merzlyak/#g8','Учебники',[],{grades:[8]}],
     ['edition-mz9','Мерзляк · 9 класс · 2022','/school/merzlyak/#g9','Учебники',[],{grades:[9]}],
     ['edition-list','Учебники по авторам и годам издания','/school/index.html#books','Учебники',[]],
+    ['edition-p7-1','Петерсон 7 · 2011 · ч. 1 · Упражнения по темам класса','/school/index.html#book/source-101','Учебники',[],{grades:[7]}],
+    ['edition-p7-2','Петерсон 7 · 2011 · ч. 2 · Упражнения по темам класса','/school/index.html#book/source-102','Учебники',[],{grades:[7]}],
+    ['edition-p7-3','Петерсон 7 · 2011 · ч. 3 · Упражнения по темам класса','/school/index.html#book/source-103','Учебники',[],{grades:[7]}],
     ['edition-m8-2013','Макарычев 8 · оглавление 2013 года','/school/index.html#book/source-78','Учебники',[]],
     ['edition-merz8','Мерзляк 8 · 24 параграфа алгебры','/school/index.html#book/source-64','Учебники',[]],
     ['edition-t7','Тюрин · оглавление для 7–9 классов','/school/index.html#book/source-113','Учебники',[]],
@@ -222,12 +225,14 @@
     ['sg-sections', 'Самопроверка по сечениям · задача с чертежом', '/stereo-course/guide/#sections', 'Геометрия', ['самопроверка по сечениям']],
     ['stereo', 'Атанасян: геометрия 10–11 классов', '/stereo-course/', 'Геометрия', ['атанасян', 'стереометрия', 'пространство']],
     ['merzlyak', 'Мерзляк: геометрия 7–9 классов', '/geometry-merzlyak/', 'Геометрия', ['мерзляк']],
+    ['merzlyak-study', 'Мерзляк · практика по геометрии 7–9 классов', '/geometry-merzlyak/study/', 'Геометрия', ['мерзляк практика по полугодиям', 'мерзляк задания по пунктам']],
     ['merzlyak10', 'Мерзляк: геометрия 10 класса, базовый уровень', '/stereo-course/merzlyak-10-base/', 'Геометрия', ['мерзляк 10', 'стереометрия', 'базовый уровень']],
     ['merzlyak-10-advanced', 'Мерзляк · геометрия 10 класса, углублённый уровень', '/stereo-course/merzlyak-10-advanced/', 'Геометрия', ['мерзляк 10 углублённый', 'геометрия 10 класс углублённый']],
     ['merzlyak-11-base', 'Мерзляк · геометрия 11 класса, базовый уровень', '/stereo-course/merzlyak-11-base/', 'Геометрия', ['мерзляк 11 базовый', 'геометрия 11 класс базовый']],
     ['merzlyak-11-advanced', 'Мерзляк · геометрия 11 класса, углублённый уровень', '/stereo-course/merzlyak-11-advanced/', 'Геометрия', ['мерзляк 11 углублённый', 'геометрия 11 класс углублённый']],
     ['pogorelov-upper', 'Погорелов 10–11 · геометрия по параграфам', '/stereo-course/pogorelov-10-11/', 'Учебники', ['погорелов 10', 'погорелов 11', 'стереометрия погорелов']],
     ['pogorelov', 'Погорелов: геометрия 7–9 классов', '/geometry-pogorelov/', 'Геометрия', ['погорелов']],
+    ['pogorelov-study', 'Погорелов · практика по геометрии 7–9 классов', '/geometry-pogorelov/study/', 'Геометрия', ['погорелов практика по полугодиям', 'погорелов задания по пунктам']],
     ['board', 'Тренажёр и цифровая доска', '/trainers/trainer-board.html', 'Инструменты', ['доска', 'инструменты урока']],
     ['mcko-pdf', 'МЦКО: варианты для печати (PDF)', '/trainers/mcko-linejka-4-variants.pdf', 'Ежедневные задания', ['мцко', 'печатный лист']],
     ['mcko', 'Линейка тренажёров МЦКО', '/trainers/trenazher-mcko-linejka-progress.html', 'Ежедневные задания', ['мцко', '6 класс']],
@@ -297,7 +302,7 @@
     ['prime-factors', 'Простые множители и таблица простых чисел', '/courses/vilenkin-6-part-1/textbook.html#unit/6', 'Основы', ['простые числа', 'разложение на простые множители', 'таблица простых чисел']],
     ['vilenkin5', 'Виленкин: 5 класс', '/school/index.html?course=vilenkin5#course/vilenkin5', 'Учебники', ['виленкин 5', 'пятый класс']],
     ['vilenkin5-part1', 'Виленкин: 5 класс, часть 1', '/courses/vilenkin-5-part-1/', 'Учебники', ['виленкин 5', 'первая часть']],
-    ['vilenkin6-topics', 'Виленкин 6 · 194 занятия по обеим частям', '/school/index.html?course=vilenkin6#course/vilenkin6', 'Учебники', ['виленкин 6', 'темы', 'обзор']],
+    ['vilenkin6-topics', 'Виленкин 6 · 185 тематических занятий, 6 проверочных работ и 3 проекта', '/school/index.html?course=vilenkin6#course/vilenkin6', 'Учебники', ['виленкин 6', 'темы', 'обзор']],
     ['makarychev7', 'Макарычев: алгебра 7 класса', '/school/makarychev7/', 'Учебники', ['макарычев 7', 'алгебра']],
     ['makarychev8', 'Макарычев: алгебра 8 класса', '/school/makarychev8/', 'Учебники', ['макарычев 8', 'алгебра']],
     ['makarychev9', 'Макарычев: алгебра 9 класса', '/school/index.html?course=makarychev9#course/makarychev9', 'Учебники', ['макарычев 9', 'алгебра']],
@@ -426,8 +431,17 @@
     ["catalog-geometry-course-trainers-ch4-p4-t2-distance-parallels","Расстояние между параллельными","/geometry-course/trainers/ch4-p4-t2-distance-parallels.html","Геометрия",["геометрия","Атанасян"]],
     ["catalog-geometry-course-trainers-ch4-p4-t3-construct-sss","Построение треугольника по трём сторонам","/geometry-course/trainers/ch4-p4-t3-construct-sss.html","Геометрия",["геометрия","Атанасян"]],
     ["catalog-geometry-course-trainers-ch4-p4-t4-construct-two-sides-angle","Треугольник по двум сторонам и углу","/geometry-course/trainers/ch4-p4-t4-construct-two-sides-angle.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-school-atanasyan9","Геометрия 9 класс по Атанасяну — задачи № 926–1431","/school/atanasyan9/","Учебники",[]],
     ["catalog-school-m9-exercises","Макарычев 9 · Задачи по номерам","/school/m9-exercises/","Учебники",[]],
+    ["catalog-school-makarychev-deep","Макарычев · Углублённая алгебра 7–9 классов","/school/makarychev-deep/","Учебники",[]],
+    ["catalog-school-makarychev7-topics-umnozhenie-dvuchlenov","Умножение двучленов. Куда пропал член с x?","/school/makarychev7/topics/umnozhenie-dvuchlenov/","Учебники",[]],
     ["catalog-school-makarychev8-topics-koren-iz-kvadrata","Корень из квадрата: почему нужен модуль — Макарычев, 8 класс","/school/makarychev8/topics/koren-iz-kvadrata/","Учебники",[]],
+    ["catalog-school-peterson5-topics-delimost-na-3-i-9","Признаки делимости на 3 и 9 с примерами, 5 класс","/school/peterson5/topics/delimost-na-3-i-9/","Учебники",[]],
+    ["catalog-school-peterson5-topics-nod","Как найти НОД двух чисел, 5 класс — примеры и задачи","/school/peterson5/topics/nod/","Учебники",[]],
+    ["catalog-school-peterson5-topics-nok","Как найти НОК двух чисел, 5 класс — примеры и задачи","/school/peterson5/topics/nok/","Учебники",[]],
+    ["catalog-school-peterson5-topics-slozhenie-i-vychitanie-drobey","Сложение и вычитание дробей с разными знаменателями","/school/peterson5/topics/slozhenie-i-vychitanie-drobey/","Учебники",[]],
+    ["catalog-school-peterson5-topics-smeshannye-chisla","Сложение и вычитание смешанных чисел, 5 класс","/school/peterson5/topics/smeshannye-chisla/","Учебники",[]],
+    ["catalog-school-peterson5-topics-sravnenie-drobey","Сравнение дробей с разными знаменателями, 5 класс","/school/peterson5/topics/sravnenie-drobey/","Учебники",[]],
     ["catalog-school-peterson6-textbook","Петерсон, 6 класс, часть 1 — задачи и решения по шагам","/school/peterson6/textbook/","Учебники",[]],
     ["catalog-school-peterson6-topics-droby-i-desyatichnye","Обыкновенные и десятичные дроби — Петерсон, 6 класс","/school/peterson6/topics/droby-i-desyatichnye/","Учебники",[]],
     ["catalog-school-peterson6-topics-dvizhenie-po-reke","Задачи на движение по реке — Петерсон, 6 класс","/school/peterson6/topics/dvizhenie-po-reke/","Учебники",[]],
@@ -435,7 +449,9 @@
     ["catalog-topics-delenie-ugolkom","Деление столбиком (уголком) — три примера по шагам","/topics/delenie-ugolkom/","Разбор",[]],
     ["catalog-topics-lineynye-uravneniya","Линейные уравнения — найди x на весах","/topics/lineynye-uravneniya/","Разбор",[]],
     ["catalog-trainers-angles-7","Углы и секущие — тренажёр по геометрии для 7 класса","/trainers/angles-7.html","Практика",[]],
+    ["catalog-trainers-area-acf","Площадь треугольника ACF в пространстве — тренажёр","/trainers/area-acf.html","Практика",[]],
     ["catalog-trainers-arifmetika","Арифметика 1–5 класс — тренажёр","/trainers/arifmetika.html","Практика",[]],
+    ["catalog-trainers-central-symmetry-6","Центральная симметрия по клеткам · 6 класс","/trainers/central-symmetry-6.html","Практика",[]],
     ["catalog-trainers-credit-differential-payment-trainer","Дифференцированные платежи — табличный тренажёр","/trainers/credit-differential-payment-trainer.html","Практика",[]],
     ["catalog-trainers-desyatichnye-drobi-level-1","Действия с десятичными дробями: 12 заданий","/trainers/desyatichnye-drobi-level-1.html","Практика",[]],
     ["catalog-trainers-drobi-oge-trainer","Дроби · тренажёр ОГЭ · задание 6","/trainers/drobi-oge-trainer.html","Практика",[]],
@@ -448,6 +464,7 @@
     ["catalog-trainers-ege-profile-yashchenko-lines-1-2","Задания 1 и 2 · 36 вариантов Ященко","/trainers/ege-profile/yashchenko-lines-1-2.html","Практика",[]],
     ["catalog-trainers-equations-builder","Собери решение уравнения","/trainers/equations-builder.html","Практика",[]],
     ["catalog-trainers-finance-nonstandard-trainer","Финансовая математика: нестандартные схемы","/trainers/finance-nonstandard-trainer.html","Практика",[]],
+    ["catalog-trainers-fractions-to-equations","От дробей до уравнений","/trainers/fractions-to-equations.html","Практика",[]],
     ["catalog-trainers-geometry-7-control-work","Углы и треугольники · контрольная по геометрии 7 класса","/trainers/geometry-7/control-work.html","Практика",[]],
     ["catalog-trainers-geometry-area-repair","Площади фигур — работа над ошибками","/trainers/geometry-area-repair.html","Практика",[]],
     ["catalog-trainers-inequalities-number-line-reader","Неравенства: читаем числовую прямую","/trainers/inequalities-number-line-reader.html","Практика",[]],
@@ -456,6 +473,7 @@
     ["catalog-trainers-like-terms-lab","Лаборатория подобных слагаемых","/trainers/like-terms-lab.html","Практика",[]],
     ["catalog-trainers-linear-inequalities-basic","Линейные неравенства: переносы и знак","/trainers/linear-inequalities-basic.html","Практика",[]],
     ["catalog-trainers-long-division-claude","Деление уголком · дополнительная тренировка","/trainers/long-division-claude.html","Практика",[]],
+    ["catalog-trainers-motion-782","№ 782 · Два мотоциклиста после встречи","/trainers/motion-782/","Практика",[]],
     ["catalog-trainers-negative-numbers","Отрицательные числа — тренажёр","/trainers/negative-numbers.html","Практика",[]],
     ["catalog-trainers-oge-1-5-trainers-practice-1-5-map","ОГЭ, задания 1–5: практические задачи и диагностика","/trainers/oge-1-5-trainers/practice-1-5-map.html","Практика",[]],
     ["catalog-trainers-oge-2027-analogue-1","Авторский аналог демоверсии ОГЭ-2027 по математике. Вариант 1","/trainers/oge-2027-analogue-1.html","Практика",[]],
@@ -513,6 +531,7 @@
     ["catalog-trainers-quadratic-inequalities-lab","Квадратные неравенства — парабола и интервалы","/trainers/quadratic-inequalities-lab.html","Практика",[]],
     ["catalog-trainers-recursion-ladder-paths","Рекурсивная лестница и дерево путей","/trainers/recursion_ladder_paths.html","Информатика",[]],
     ["catalog-trainers-school-workshop-check","Итоговая работа по математике · 5–11 классы","/trainers/school-workshop-check/","Практика",[]],
+    ["catalog-trainers-sections-79-85","Сечения параллелепипеда · Атанасян № 79–85","/trainers/sections-79-85.html","Практика",[]],
     ["catalog-trainers-skobki-7","Раскрываем скобки — тренажёр по алгебре для 7 класса","/trainers/skobki-7.html","Практика",[]],
     ["catalog-trainers-summa-raznost-759","Сумма и разность двух чисел · Задача № 759 и тренажёр","/trainers/summa-raznost-759.html","Практика",[]],
     ["catalog-trainers-symmetry-6","Осевая и центральная симметрия — тренажёр для 6 класса","/trainers/symmetry-6.html","Практика",[]],
@@ -521,6 +540,7 @@
     ["catalog-trainers-turing-trainer-universal","Машина Тьюринга · универсальный тренажёр","/trainers/turing-trainer-universal.html","Информатика",[]],
     ["catalog-trainers-turing-trainer-upgrade","Машина Тьюринга · дополнительные задачи","/trainers/turing-trainer-upgrade.html","Информатика",[]],
     ["catalog-trainers-tyurin-statistics-sum-dependence-lab","Ожидание и дисперсия суммы","/trainers/tyurin-statistics/sum-dependence-lab.html","Практика",[]],
+    ["catalog-trainers-vilenkin5-35","Приведение дробей к общему знаменателю · Виленкин, 5 класс, п. 35","/trainers/vilenkin5-35.html","Практика",[]],
     ["catalog-trainers-who-is-stronger","Сравнить модули чисел","/trainers/who-is-stronger.html","Практика",[]],
     // END public lesson index
   ];
@@ -1277,6 +1297,8 @@
       return topic(['units'], 'Выберите величину и проверьте, как меняется число при переходе к другой единице измерения.');
     if (/подобны.{0,3} слагаем|приве[сд].{0,10}подобн|приводи.{0,10}подобн/.test(text)) return topic(['like-terms','like-terms-train'], 'Соберите слагаемые с одинаковой буквенной частью, затем сравните коэффициенты.');
     if (/формул.{0,10}сокращенн.{0,10}умнож|разност.{0,6}квадрат|квадрат (?:суммы|разности)/.test(text)) return topic(['formulas','formulas-short'], 'Выберите формулу и проверьте её на примерах в обе стороны.');
+    if (/(?:умнож|перемнож|произведен)[а-я]* (?:два |двух )?двучлен|раскрыть две скобки|куда пропал член с [xх]/.test(text))
+      return topic(['catalog-school-makarychev7-topics-umnozhenie-dvuchlenov'], 'Проверьте равенство подстановкой. Сравните четыре произведения и найдите два слагаемых с x.');
     if (/систем.{0,14}уравнен/.test(text) && !/квадрат|логарифм|тригоно|нелинейн/.test(text)) return topic(['linear-systems'], 'Начните с системы линейных уравнений. В конце проверьте пару чисел в обоих уравнениях.');
     if (/линейн.{0,6}уравнен|вес[аы].{0,16}уравнен|уравнен.{0,18}вес[аы]/.test(text) && !/нелинейн/.test(text)) return topic(['linear-lab', 'simple-equations'], 'На модели весов попробуйте изменить обе части равенства одинаково, затем запишите решение.');
     if (/квадратн.{0,12}неравен/.test(text)) return topic(['quadratic-inequality'], 'Посмотрите, где парабола проходит выше или ниже оси абсцисс.');
@@ -2093,6 +2115,13 @@
       : 'Подготовленная подборка Иченской относится к 7 классу. Для другого класса выберите доступный материал в каталоге.',
       grade === null || grade === 7 ? ['ichenskaya', 'atanasyan-textbook'] : ['school', 'courses'], state));
     if (/петерс[ое]н|дорофеев/.test(text)) {
+      if (grade === 7 && /петерс[ое]н/.test(text)) {
+        if (/(?:19|20(?!11))\d{2}/.test(text))
+          return done(result('textbook','В указателе три части издания 2011 года. Сверьте год своей книги.',['edition-list'],state));
+        var part = /(?:част[ьи]|ч\.)\s*(?:3|iii|треть)/.test(text)?3:textbookPart(text);
+        return done(result('textbook','Выберите часть. Сопоставление с номерами упражнений пока не подтверждено.',
+          part?['edition-p7-'+part]:['edition-p7-1','edition-p7-2','edition-p7-3'],state));
+      }
       if (grade === 5) return done(result('textbook', 'В курсе Петерсона 5 класса выберите нужную тему. Если ищете конкретный номер, воспользуйтесь навигацией самого курса.', ['peterson5'], state));
       if (grade !== null && grade !== 6) return done(result('textbook', 'Для этого запроса лучше начать с каталога школьных курсов и выбрать класс и учебник.', ['school', 'courses'], state));
       if (grade !== 6 && context !== 'peterson6') return done(result('clarify', 'По Петерсону нужен 5 или 6 класс?', ['peterson5', 'peterson6'], state,
@@ -2128,7 +2157,7 @@
     if (/виленкин/.test(text)) {
       if (grade === 5) return done(result('textbook', 'Выберите тему курса Виленкина для 5 класса или откройте первую часть учебника.', textbookPart(text)===1 ? ['vilenkin5-part1', 'vilenkin5'] : ['vilenkin5', 'vilenkin5-part1'], state));
       if (grade === 6 && primeRequest) return done(primeFactors(state));
-      if (grade === 6) return done(result('textbook', 'В обновлённой первой части Виленкина 6 класса есть выбранные задания учебника, решения по шагам и таблица простых чисел в справке к теме. Весь годовой курс доступен по второй ссылке. Наличие темы не означает, что разобран каждый номер учебника.', ['vilenkin6-textbook', 'vilenkin6-topics'], state));
+      if (grade === 6) return done(result('textbook', 'Первая ссылка ведёт к выбранным заданиям по номерам из части 1. Вторая открывает годовой курс по обеим частям издания 2024 года. В нём 185 тематических занятий, 6 проверочных работ и 3 проекта.', ['vilenkin6-textbook', 'vilenkin6-topics'], state));
       if (grade !== null) return done(result('textbook', 'Для этого класса начните с каталога школьных курсов и проверьте автора и издание.', ['school', 'courses'], state));
       var primeSuffix = primeRequest ? ': таблица простых чисел' : '';
       return done(result('clarify', 'По Виленкину нужен 5 или 6 класс?', ['vilenkin5', 'vilenkin6-textbook'], state,

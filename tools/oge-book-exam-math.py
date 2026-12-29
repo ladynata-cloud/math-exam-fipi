@@ -7,7 +7,8 @@ Only explicitly reviewed prompt+geometry fixtures may receive a PASS.
 import argparse, datetime, hashlib, json, math, pathlib, re, sys
 import xml.etree.ElementTree as ET
 from fractions import Fraction
-from oge_video_models_book_context import verified_context
+from oge_litres_edits import LITRES, restore_litres_edits
+from oge_video_models_book_context import restore_book_school, verified_context
 from oge_worked_steps_book_context import matches_worked_steps_ui
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -43,7 +44,9 @@ TRAINER_ENTRY_PREFIXES = {
 
 # The standalone source widget inserts one collection link before the reviewed
 # trainer links. Retain the exact page, widget, route, and original prefix.
-COLLECTION_WIDGET_SHA = 'bd28eb46324235dee7416ee45ff3b44ef16dcc174e1bb1ecdf3510e858f9dbef'
+# #1346 and #1347: course overview and plan return. Exact collection links,
+# prefixes and destination questions rechecked on 320, 390 and 1280 px.
+COLLECTION_WIDGET_SHA = '8c8dc536010c111b512426b24ec4a9faf193dc9aced874176e04c7a0c0ec2b86'
 COLLECTION_ENTRIES = {
     ('58', '/trainers/oge-task16-circle.html'):
         ('Сборник ОГЭ-2026 · 4 типа задач на окружность →',
@@ -52,9 +55,37 @@ COLLECTION_ENTRIES = {
         ('Сборник ОГЭ-2026 · Ромб и трапеция →',
          'fd4172be848c98ecec4c69dd4831da53b9b21f2728745c29855958f74bdb5fba'),
     ('67', '/trainers/oge-task6-fractions.html'):
+        # #1319 changes assessment. The original task payload is independently
+        # restored before checking its historical visual-review hash.
         ('Сборник ОГЭ-2026 · Дробь в знаменателе →',
-         '92c28b210123e6151fab96b6845ac8605e23ccee677d585a2a60e3acecb7e4cf'),
+         '235cc0c48459ac8b829700320d95a856ea3b92d858dbd38c157a08a427d64197'),
 }
+
+# Only the source practice screen now states the credit rule before submission.
+# The pinned first question, next control, geometry and all six answers stay exact.
+PERCENT_ROUTE = '/trainers/oge-1-5-trainers/percent-table-trainer.html'
+PERCENT_REVIEWED_SHA = '0cd5ef7d913047069ad84c4e45ad8720626214099186d39e29ac39c192fd0ef4'
+PERCENT_WITHOUT_NAV_SHA = '3718a3b616283b4cbd0dc534c384524ae221c688c958e7ca2d4a13ae26eb073e'
+PERCENT_OLD = 'Проверить Верно с первой попытки и без подсказок. Хочешь подсказку?'
+PERCENT_NEW = 'Проверить Для самостоятельного зачёта реши с первой попытки без подсказок. Хочешь подсказку?'
+
+
+def percent_entry_receipt(record):
+    """Require both the current browser response and its exact reviewed predecessor."""
+    if (record.get('route') != PERCENT_ROUTE or record.get('finalPath') != PERCENT_ROUTE or
+            record.get('width') not in (320, 390, 1280)):
+        return False
+    file = PERCENT_ROUTE[1:]
+    raw = (ROOT / file).read_bytes()
+    live = digest(raw)
+    page = record.get('resources', {}).get(PERCENT_ROUTE, {})
+    navigation = record.get('publicWayfinding') or {}
+    return (isinstance(page, dict) and page.get('status') == 200 and
+            page.get('sha256') == navigation.get('servedHtmlSha256') == live and
+            record.get('sha256') == record.get('finalHtmlSha256') == live and
+            navigation.get('originalHtmlSha256') == PERCENT_WITHOUT_NAV_SHA and
+            live == LITRES[file]['afterSha256'] and live != PERCENT_REVIEWED_SHA and
+            digest(restore_litres_edits(file, raw)) == PERCENT_REVIEWED_SHA)
 
 
 def without_trainer_entry(record, text):
@@ -67,14 +98,25 @@ def without_trainer_entry(record, text):
         return text
     collection = COLLECTION_ENTRIES.get((record['id'], route))
     if collection and source['sha256'] == COLLECTION_WIDGET_SHA:
-        label, html_sha = collection
+        label, reviewed_sha = collection
+        # Bind to the served HTML and independently recover the exact
+        # collection page that was reviewed before the public teaching edits.
+        file = route[1:]
+        raw = (ROOT / file).read_bytes()
+        if record['id'] == '58':
+            html_sha = digest(raw)
+            historical = restore_book_school(file, raw)
+        else:
+            html_sha = LITRES[file]['afterSha256'] if record['id'] == '59' else reviewed_sha
+            historical = restore_litres_edits(file, raw)
         page = record['resources'].get(route, {})
         prefix = label + ' ' + labels + ' '
         if (record.get('width') not in (320, 390, 1280) or
                 not isinstance(page, dict) or page.get('status') != 200 or
                 page.get('sha256') != html_sha or source.get('status') != 200 or
                 (record.get('publicWayfinding') or {}).get('servedHtmlSha256') != html_sha or
-                digest((ROOT / route[1:]).read_bytes()) != html_sha or
+                digest(raw) != html_sha or
+                digest(historical) != reviewed_sha or
                 digest((ROOT / 'assets/assistant/navigator-widget.js').read_bytes()) != COLLECTION_WIDGET_SHA or
                 not text.startswith(prefix) or text.count(label) != 1):
             raise ValueError('Unexpected standalone OGE collection entry')
@@ -207,6 +249,55 @@ def matches_proof_figure_ui(record, text, fixture_texts, item, fixture_oracles):
                  for oracle in fixture_oracles) or reviewed_parallelogram(record, item)))
 
 
+# The four source-only controls in PR 1353 insert one label immediately before
+# the first SVG text on narrow screens. These are UI pins, not new math fixtures.
+FIGURE_PAGES = {
+    '08': ('paper-sheets', 'А0 — весь прямоугольник А1 А2 А3 А4 А5 А6 А6 Увеличить рисунок',
+           'b8eba50aca39768310eb2043d13acb0971d62f760490a66c5b3abd3fe3ecd54e',
+           '980b2092b7d09195fcdfb99619f5b35833912a18c10065ed8b900f7bd5ac1b27'),
+    '09': ('roads-grid', '4 1 3 2 Увеличить рисунок',
+           '42f46f4f88161ee26ff09bc9112b3d39cf837163151eb7d767db850fccee7200',
+           '3248a9c8f60155ca72776efb7f0249056609439094c45f5c722a19ab88c0d21f'),
+    '10': ('roads-schema', 'река пруд конюшня Антоновка (дано) 1 2 3 4 5 6 7 Увеличить рисунок',
+           'eadd82216a383704b9de4bb5056453b76705fc6a1218ec54402e8b091f62a39a',
+           '3845bfe9edb7548419d26114b6b92dc390dfbe282ca1c304df9922581454a83e'),
+    '12': ('tariffs', '0 0 50 0,5 100 1 150 1,5 200 2 250 2,5 300 3 350 3,5 400 4',
+           '76110ec62fa383a33ed7718c18708411e65570c28ec20cd6cec5475ce0fdcb6c',
+           'e3887f196da7ac8fb60efd524e7f3b13bf623bffe93ee922c98d4cb7e59eca9d'),
+}
+FIGURE_ASSETS = {
+    'practical-variant.css': 'ac7f159e385a17aea03717779fbe9ae1d69f06ed1073b6cf801c6ba3cf21b41e',
+    'practical-variant.js': '532934c5fcc60511f07a451c62f40f1ea5437958a34b14b98f76d47667e8fa2f',
+}
+
+
+def matches_figure_overview(record, text, original):
+    """Rebuild the precise new caption from the reviewed screen, never strip user text."""
+    pin = FIGURE_PAGES.get(record.get('id'))
+    if not pin or record.get('prefix') != '' or record.get('width') not in (320, 390):
+        return False
+    slug, anchor, html_sha, original_sha = pin
+    folder = '/trainers/oge-1-5-trainers/'
+    name = f'practice-1-5-{slug}.html'
+    if record.get('route') != folder + name or record.get('finalPath') != folder + name:
+        return False
+    navigation = record.get('publicWayfinding') or {}
+    if navigation.get('originalHtmlSha256') != original_sha:
+        return False
+    if not (record.get('sha256') == record.get('finalHtmlSha256') ==
+            navigation.get('servedHtmlSha256') == html_sha):
+        return False
+    for file, expected in {name: html_sha, **FIGURE_ASSETS}.items():
+        resource = record.get('resources', {}).get(folder + file, {})
+        if resource.get('status') != 200 or resource.get('sha256') != expected:
+            return False
+        if digest((ROOT / folder[1:] / file).read_bytes()) != expected:
+            return False
+    label = 'Показать рисунок целиком '
+    return (original.count(anchor) == 1 and label not in original and
+            text == record.get('initialVisibleText') == original.replace(anchor, label + anchor, 1))
+
+
 def exact_reviewed_context(record, oracle, fixtures):
     """Replay is limited to the manually reviewed condition and visible geometry.
 
@@ -219,6 +310,10 @@ def exact_reviewed_context(record, oracle, fixtures):
         fixture = fixture.get('sourceVariant', fixture)
     navigation = record.get('publicWayfinding')
     fixture_texts = [fixture['visibleText'], *fixture.get('alternativeVisibleTexts', [])]
+    if record['id'] == '03' and record['prefix'] == '':
+        if not percent_entry_receipt(record) or fixture['visibleText'].count(PERCENT_OLD) != 1:
+            return False
+        fixture_texts = [fixture['visibleText'].replace(PERCENT_OLD, PERCENT_NEW, 1)]
     if navigation:
         # The recorder retains raw visible text and exact payload hashes; only
         # the separately checked two-link return bar is outside the exercise.
@@ -251,6 +346,9 @@ def exact_reviewed_context(record, oracle, fixtures):
         elif text.endswith(' '+banner):text = text[:-len(banner)-1]
         else:return False
     item={'prompt':oracle['prompt'], 'expected':oracle['expected']}
+    if not record['prefix'] and record['id'] in FIGURE_PAGES and record['width'] in (320, 390):
+        return (geom(native_geometry) == fixture['geometrySha256'] and item in fixture['oracles']
+                and matches_figure_overview(record, text, fixture['visibleText']))
     if record['id']=='67':
         item['promptHtml']=oracle.get('promptHtml')
         if not oracle.get('promptHtml'):
@@ -317,7 +415,12 @@ def collection_context_selftest():
         except ValueError:
             return False
     widget = '/assets/assistant/navigator-widget.js'
-    for (ident, route), (caption, page_sha) in COLLECTION_ENTRIES.items():
+    for (ident, route), (caption, reviewed_sha) in COLLECTION_ENTRIES.items():
+        page_sha = digest((ROOT / route[1:]).read_bytes())
+        if ident in ('58', '59'):
+            assert page_sha != reviewed_sha
+        else:
+            assert page_sha == reviewed_sha
         record = {'id': ident, 'route': route, 'finalPath': route, 'width': 320, 'prefix': '',
                   'resources': {route: {'status': 200, 'sha256': page_sha},
                                 widget: {'status': 200, 'sha256': COLLECTION_WIDGET_SHA}},
@@ -326,6 +429,22 @@ def collection_context_selftest():
         prompt = 'Вычислите 1 + 2.'
         visible = caption + ' ' + labels + ' ' + prompt
         assert accepted(record, visible)
+        if ident in ('58', '59'):
+            # A valid old hash is not a receipt for today's served page.
+            stale = copy.deepcopy(record)
+            stale['publicWayfinding']['servedHtmlSha256'] = reviewed_sha
+            assert not accepted(stale, visible)
+            stale['resources'][route]['sha256'] = reviewed_sha
+            assert not accepted(stale, visible)
+        stale_widget = copy.deepcopy(record)
+        stale_widget['resources'][widget]['sha256'] = 'a938d552f5d30b92b58cfae19a7ad3a1dc81492b19af6c7077f0e3c64bc2665d'
+        assert not accepted(stale_widget, visible), 'Do not normalize a previously served widget'
+        if ident == '67':
+            stale = copy.deepcopy(record)
+            old_page = '92c28b210123e6151fab96b6845ac8605e23ccee677d585a2a60e3acecb7e4cf'
+            stale['resources'][route]['sha256'] = old_page
+            stale['publicWayfinding']['servedHtmlSha256'] = old_page
+            assert not accepted(stale, visible)
         for text in (visible.replace('2026', '2025'), caption + ' ' + visible,
                      visible.replace(caption + ' ', ''), visible.replace(labels, ''), visible.replace(prompt, '9 ' + prompt)):
             assert not accepted(record, text)
@@ -337,6 +456,43 @@ def collection_context_selftest():
                 changed = copy.deepcopy(record)
                 changed['resources'][url][key] = value
                 assert not accepted(changed, visible)
+
+
+def percent_entry_selftest(fixtures):
+    import copy
+    route = PERCENT_ROUTE
+    sha = digest((ROOT / route[1:]).read_bytes())
+    fixture = fixtures['03']
+    oracle = fixture['oracles'][0]
+    bar = '← Все темы ОГЭ Главная'
+    original = fixture['visibleText']
+    current = original.replace(PERCENT_OLD, PERCENT_NEW, 1)
+    record = {'id': '03', 'route': route, 'finalPath': route, 'prefix': '', 'width': 320,
+              'initialVisibleText': current, 'unfilteredInitialVisibleText': bar + ' ' + current,
+              'sha256': sha, 'finalHtmlSha256': sha, 'visibleSvgLabels': [],
+              'resources': {route: {'status': 200, 'sha256': sha}},
+              'publicWayfinding': {'kind': 'oge-return-v1', 'visibleText': bar,
+                                    'servedHtmlSha256': sha, 'originalHtmlSha256': PERCENT_WITHOUT_NAV_SHA}}
+    for width in (320, 390, 1280):
+        assert exact_reviewed_context(dict(record, width=width), oracle, fixtures)
+    for text in (original, current.replace('30%', '31%', 1),
+                 current.replace(PERCENT_NEW, ''), current + ' ' + PERCENT_NEW):
+        assert text != current
+        changed = dict(record, initialVisibleText=text, unfilteredInitialVisibleText=bar + ' ' + text)
+        assert not exact_reviewed_context(changed, oracle, fixtures)
+    for key, value in [('width', 800), ('route', '/'), ('finalPath', '/'), ('prefix', VARIANT_PREFIXES['frozen']),
+                       ('finalHtmlSha256', PERCENT_REVIEWED_SHA), ('sha256', PERCENT_REVIEWED_SHA),
+                       ('visibleSvgLabels', [{'svg': '<svg><text>31%</text></svg>'}])]:
+        assert not exact_reviewed_context(dict(record, **{key: value}), oracle, fixtures)
+    for key, value in [('expected', 61), ('prompt', oracle['prompt'] + ' changed')]:
+        assert not exact_reviewed_context(record, dict(oracle, **{key: value}), fixtures)
+    stale = copy.deepcopy(record)
+    stale['resources'][route]['status'] = 404
+    assert not exact_reviewed_context(stale, oracle, fixtures)
+    stale = copy.deepcopy(record)
+    stale['sha256'] = stale['finalHtmlSha256'] = PERCENT_REVIEWED_SHA
+    stale['resources'][route]['sha256'] = stale['publicWayfinding']['servedHtmlSha256'] = PERCENT_REVIEWED_SHA
+    assert not exact_reviewed_context(stale, oracle, fixtures)
 
 
 def rendered_fraction(html):
@@ -604,6 +760,7 @@ def main():
     fraction_evaluator_selftest()
     wayfinding_context_selftest(fixtures)
     collection_context_selftest()
+    percent_entry_selftest(fixtures)
     records=[];inputs=[];coverage=[];unreviewed=[]
     for variant in args.variants:
         aggregate=path(args.reports_root)/variant/'results.json'

@@ -201,6 +201,9 @@ class Builder:
                     pending.append(canonical)
                 continue
             result.add(ORIGIN + canonical)
+            # A generated card must not keep a withdrawn course in the sitemap.
+            if canonical in {"/novinki/", "/novinki/index.html"}:
+                continue
             for href in page.links:
                 target = local_path(href, base)
                 if target and self.permitted(target):
@@ -252,6 +255,7 @@ def main():
     parser.add_argument("--check", action="store_true", help="validate pages and require the exact generated sitemap")
     parser.add_argument("--verbose", action="store_true", help="show each intentionally omitted route")
     parser.add_argument("--root", type=Path, default=ROOT, help=argparse.SUPPRESS)
+    parser.add_argument("--base", help="compare the public routes with this Git revision for /novinki/")
     args = parser.parse_args()
     try:
         builder = Builder(args.root)
@@ -260,7 +264,9 @@ def main():
         sitemap = args.root / "sitemap.xml"
         if args.check:
             check_sitemap(sitemap, expected, urls, builder)
-        else:
+        from novinki import sync
+        sync(args.root, urls, verify=args.check, base=args.base)
+        if not args.check:
             sitemap.write_text(expected, encoding="utf-8")
         print(f"{'Checked' if args.check else 'Wrote'} sitemap.xml: {len(urls)} public canonical URLs")
         if builder.skipped:
@@ -269,7 +275,7 @@ def main():
         if args.verbose:
             for path, reason in sorted(builder.skipped.items()):
                 print(f"  {reason}: {path}")
-    except (SitemapError, OSError, KeyError, TypeError, ET.ParseError, json.JSONDecodeError) as error:
+    except (ValueError, OSError, KeyError, TypeError, ET.ParseError, json.JSONDecodeError) as error:
         print("Sitemap check failed: " + str(error), file=sys.stderr)
         return 1
     return 0

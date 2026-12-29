@@ -1433,7 +1433,7 @@ function buildMar(){
   const v=document.getElementById("view-mar");
   v.innerHTML=`<div class="card">
     <h2>Марафон · 160 задач для подготовки к ОГЭ 2027</h2>
-    <p>Подборка Math4Skill по заданию 8, все 32 сюжета. Вводи ответ как в бланке: целое число или десятичная дробь через запятую (например <b>0,5</b>). У каждой задачи есть «Решить по шагам» — та же задача, разобранная на проверяемые шаги; решённая по шагам без показа засчитывается.</p>
+    <p>Подборка Math4Skill по заданию 8, все 32 сюжета. Вводи ответ как в бланке: целое число или десятичная дробь через запятую (например <b>0,5</b>). Кнопка «Хочешь подсказку?» открывает решение по шагам. Если выполнишь все шаги без показа ответа, задача засчитается.</p>
     <div class="filters" id="marChips"></div>
     <div class="small" id="marCount" style="margin-top:6px"></div>
   </div>
@@ -1487,7 +1487,7 @@ function marCard(t){
       fb.textContent="верно ✓";fb.className="fb ok";inp.readOnly=true;div.querySelector(".ck").disabled=true;markDone();}
     else{inp.classList.remove("ok");inp.classList.add("no");
       const tr=finalTraps(t).find(o=>feq(o.v,v));
-      fb.textContent=tr?tr.m:"Пока не сходится. Не выходит — «Решить по шагам»: ступени открываются по одной.";fb.className="fb no";
+      fb.textContent=tr?tr.m:"Пока не сходится. Нажми «Хочешь подсказку?», чтобы решить задачу по шагам.";fb.className="fb no";
       miss();}
   };
   inp.addEventListener("keydown",e=>{if(e.key==="Enter")div.querySelector(".ck").click();});

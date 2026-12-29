@@ -123,12 +123,27 @@ async function journeys(browser) {
   await p.locator('#answer').waitFor();
   const second=await p.context().newPage();
   await second.goto(base+'#g7/p2');
-  const solve=()=>{const i=document.querySelectorAll('.steps .passed').length;const input=document.querySelector('#answer');
-    input.value=String(window.MathExamMerzlyak[7].topics[1].steps[i][1]);input.form.requestSubmit();document.querySelector('#next').click();};
+  const solve=(advance=true)=>{
+    const i=document.querySelectorAll('.steps .passed').length,input=document.querySelector('#answer');
+    input.value=String(window.MathExamMerzlyak[7].topics[1].steps[i][1]);
+    input.form.requestSubmit();
+    if(advance)document.querySelector('#next').click();
+  };
   await p.evaluate(solve);await p.reload();await p.locator('#answer').waitFor();
   assert.equal(await p.locator('.passed').count(),1);
-  await p.evaluate(solve);await p.evaluate(solve);await second.evaluate(solve);
+  await p.evaluate(solve);await p.evaluate(solve);
   const state=async()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),t);
+  const completed=await state();
+  // Submit a correct answer from the old step without an intervening input event.
+  await second.evaluate(solve,false);
+  assert.match(await second.locator('#feedback').innerText(),/другой вкладке/);
+  assert.equal(await second.locator('#next').count(),0);
+  assert.deepEqual(await state(),completed);
+  await second.locator('#draft-reload').press('Enter');
+  assert.equal(await second.locator('.passed').count(),3);
+  assert(await second.locator('#repeat').isVisible());
+  assert.equal(await second.locator('#work').innerText(),await p.locator('#work').innerText());
+  assert.deepEqual(await state(),completed);
   assert.equal((await state()).solved,3);
   assert.equal((await state()).first,'clean');
   await p.locator('#repeat').click();

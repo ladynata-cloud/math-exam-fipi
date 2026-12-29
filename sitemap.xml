@@ -181,7 +181,16 @@
     <loc>https://mathexam.space/ege-profil/part-two/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/ege-profil/part-two/plane-exam.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/planimetry-oral/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/ege-profil/review.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/school-15/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/ege-profil/space-methods/</loc>
@@ -251,6 +260,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/ege-profil/trainers/pryamougolny-treugolnik-trenazher.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/trainers/racionalizaciya-18.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/ege-profil/trainers/racionalizaciya-68.html</loc>
@@ -1051,6 +1063,9 @@
     <loc>https://mathexam.space/geometry-merzlyak/atlas/merzlyak-base-9-9.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/geometry-merzlyak/study/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/geometry-pogorelov/</loc>
   </url>
   <url>
@@ -1321,7 +1336,13 @@
     <loc>https://mathexam.space/geometry-pogorelov/semester/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/geometry-pogorelov/study/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/geometry-pogorelov/textbook/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/geometry-topics/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/ggb/15/</loc>
@@ -1334,6 +1355,30 @@
   </url>
   <url>
     <loc>https://mathexam.space/kollegam/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/kollegam/oshibki/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/kollegam/urok/10/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/kollegam/urok/11/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/kollegam/urok/5/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/kollegam/urok/6/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/kollegam/urok/7/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/kollegam/urok/8/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/kollegam/urok/9/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/laboratory/</loc>
@@ -1453,19 +1498,37 @@
     <loc>https://mathexam.space/praktika/laboratoriya/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/privacy/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/rounding-fresh-v8.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/rounding.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/route/fractions/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/route/fractions/lesson/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/school/alimov10-11/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/school/atanasyan9/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/school/m9-exercises/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/school/makarychev-deep/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/school/makarychev7/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/school/makarychev7/topics/umnozhenie-dvuchlenov/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/school/makarychev8/</loc>
@@ -1495,6 +1558,24 @@
     <loc>https://mathexam.space/school/peterson5/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/school/peterson5/topics/delimost-na-3-i-9/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/school/peterson5/topics/nod/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/school/peterson5/topics/nok/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/school/peterson5/topics/slozhenie-i-vychitanie-drobey/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/school/peterson5/topics/smeshannye-chisla/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/school/peterson5/topics/sravnenie-drobey/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/school/peterson6/</loc>
   </url>
   <url>
@@ -1511,6 +1592,78 @@
   </url>
   <url>
     <loc>https://mathexam.space/soviet-math/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/algebra/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/angles/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/arithmetic/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/berezanskaya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/bridge/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/coordinates/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/cuts/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/geometry/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/kolmogorov/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/larichev-ii/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/larichev/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/makarychev/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/mistakes/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/nikitin/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/pchelko/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/pogorelov-space/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/pogorelov/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/polyhedra/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/popova/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/rotation/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/skanavi/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/spheres/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/soviet-math/courses/volumes/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/stereo-course/</loc>
@@ -1576,10 +1729,16 @@
     <loc>https://mathexam.space/trainers/angles-7.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/area-acf.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/arifmetika.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/attestaciya-1-kurs.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/central-symmetry-6.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/college-functions/</loc>
@@ -1684,6 +1843,9 @@
     <loc>https://mathexam.space/trainers/formuly-sokrashchennogo-umnozheniya.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/fractions-to-equations.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/geometry-7/control-work.html</loc>
   </url>
   <url>
@@ -1745,6 +1907,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/trainers/merzlyak9-2014/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/motion-782/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/motion-grade6/</loc>
@@ -2119,6 +2284,9 @@
     <loc>https://mathexam.space/trainers/school-workshop-check/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/sections-79-85.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/simple-equations-stepwise.html</loc>
   </url>
   <url>
@@ -2162,6 +2330,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/trainers/tyurin-statistics/sum-dependence-lab.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/vilenkin5-35.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/vilenkin6-percent/</loc>

@@ -7,7 +7,7 @@ const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const math=s=>escape(s).replace(/(\|x² − [24]\| = a)/g,'<span class="power">$1</span>').replace(/([e2])\^\(([^)]+)\)/g,'<span class="power">$1<sup>$2</sup></span>');
 const levels=['','Основа','Практика','Сложная'];
 const idx=t=>String(tasks.indexOf(t)+1).padStart(2,'0');
-const v=t=>t.id==='q6'?'|a|':t.id==='q3'?'x':'a';
+const v=t=>parameterVariable(t);
 const key='MathExam.p18.practice.v1.';
 const memory=new Map();
 function failed(){
@@ -43,7 +43,7 @@ function readDraft(t,exam){
  return {teacher:limit(r.teacher,9e15),plan:text(r.plan,1400),signal:r.signal===true,
   begun:r.begun===true||limit(r.i,t.steps.length-1)>0||r.checked===true||r.shown===true||r.hint===1||limit(r.tries)>0||Boolean(text(r.value)),
   i:exam?0:limit(r.i,t.steps.length-1),done:r.done===true,help:r.help===true,
-  hint:limit(r.hint,2),errors:limit(r.errors),tries:limit(r.tries),value:text(r.value),note:text(r.note,6000),
+  hint:limit(r.hint,2),lastWrong:text(r.lastWrong),errors:limit(r.errors),tries:limit(r.tries),value:text(r.value),note:text(r.note,6000),
   criteria:2,flags:Array.from({length:4},(_,i)=>r.criteria===2&&r.flags?.[i]===true),checked:r.checked===true,shown:r.shown===true};
 }
 function link(t,exam=false){return '#'+(exam?'solo/':'')+t.id;}
@@ -155,8 +155,8 @@ main.addEventListener('click',e=>{
 });
 function card(t,review=false){
  const r=stats(t);
- return `<a class="card" href="${review?repeatLink(t,!r.retry):link(t)}"><span class="tag">${idx(t)} · ${levels[t.level]}</span>
- <h3>${math(groups[t.group])}</h3><p class="muted">${math(t.problem)}</p>
+ return `<a class="card" href="${review?repeatLink(t,!r.err):link(t)}"><span class="tag">${idx(t)} · ${levels[t.level]}</span>
+ <h3>${review?'Задача '+idx(t):math(groups[t.group])}</h3><p class="muted">${math(t.problem)}</p>
  ${review&&r.retry&&r.mistake?`<p>Вернись к шагу ${r.err||'с ответом'}. ${escape(r.mistake)}</p>`:''}
  <span class="status">${status(t)} →</span></a>`;
 }
@@ -182,9 +182,10 @@ function review(){
  const queue=tasks.filter(due),later=tasks.filter(t=>!due(t)&&stats(t).due).sort((a,b)=>stats(a).due-stats(b).due);
  main.innerHTML=`<p class="kicker">ЕГЭ профиль · №18</p><div class="row"><h1>Что повторить</h1>${explore()}</div>
  <p>По шагам пройдено ${guided.length} из ${tasks.length}. Верный итоговый ответ без подсказок в этой попытке — ${solo.length} из ${tasks.length}. После подсказки или разбора — ${assisted.length} из ${tasks.length}. Самопроверка записи — ${tasks.filter(t=>stats(t).reflected).length} из ${tasks.length}. Эти отметки могут пересекаться.</p>
+ <div class="actions">${btn('school.html#review','План повторения')}${btn('school.html#choice','Как выбрать метод')}${btn('school.html#proof','Проверить обоснование')}</div>
  <p class="muted">После ошибки вернись к трудному шагу. После подсказки или разбора проверь себя через день, после верного ответа без подсказок — через три дня. Письменное решение проверяется отдельно.</p>
  ${queue.length?`<div class="cards">${queue.map(t=>card(t,true)).join('')}</div>`:`<div class="result"><h2>Сейчас нет задач для повторения</h2>${btn(repeatLink(tasks.find(t=>!stats(t).exam&&!readDraft(t,true).help)||tasks.find(t=>!stats(t).exam)||tasks[0],true),'Проверить себя',true)}</div>`}
- ${later.length?`<div class="result"><h2>Дальше по плану</h2>${later.map(t=>`<p><a href="${repeatLink(t,true)}">${new Date(stats(t).due).toLocaleDateString('ru-RU')} · ${escape(t.title)}</a></p>`).join('')}</div>`:''}`;
+ ${later.length?`<div class="result"><h2>Дальше по плану</h2>${later.map(t=>`<p><a href="${repeatLink(t,true)}">${new Date(stats(t).due).toLocaleDateString('ru-RU')} · Задача ${idx(t)}</a></p>`).join('')}</div>`:''}`;
 }
 const methods=[
  ['Коэффициент может стать нулём','Отдели вырождение до деления. В оставшейся части используй дискриминант или связь между корнями.','alg1 alg2 alg3 geo3'],
@@ -199,12 +200,21 @@ const methods=[
  ['Неравенства и множества решений','Сравни множества на прямой или в плоскости (x, a). Для равносильности проверь оба включения.','q4 q5 q7 q8'],
  ['Нужны целые решения','Отметь целые точки и следи, в какой момент каждая входит в множество и когда покидает его.','abs7 abs10 q6 fun10']
 ];
+// Подсказка относится к попытке, даже если её скрыли или сменили режим.
+function recordAid(t){
+ const solo=readDraft(t,true);
+ if(!solo.done&&!solo.help)set('exam.'+t.id,{...solo,help:true});
+}
 function atlas(){
  main.innerHTML=`<p class="kicker">ЕГЭ профиль · №18</p><div class="row"><h1>Как выбрать метод</h1>${explore(null,'Расширенная практика')}</div>
  <p>Что бросается в глаза в условии? В 11 группах собраны 60 задач. В расширенной практике ещё 40 задач на перенос. <a href="workshop.html?practice=mix18">Проверь себя на трёх задачах со скрытыми методами →</a></p>
  <div class="methods">${methods.map(([name,idea,ids])=>`<details class="paper"><summary>${escape(name)}</summary><p>${escape(idea)}</p>${ids.split(' ').map(id=>{
  const t=idMap.get(id);return `<div class="row"><p><strong>${math(t.method)}</strong><br>${math(t.signal)}</p>${btn(link(t),`Задача ${idx(t)} →`)}</div>`;
  }).join('')}</details>`).join('')}</div>`;
+ main.querySelectorAll('.methods a').forEach(a=>a.onclick=()=>{
+  const task=idMap.get(a.hash.slice(1));
+  if(task)recordAid(task);
+ });
 }
 function axis(t){
  // Показываем ответ схематически. Равные отступы оставляют место даже для близких дробей.
@@ -236,11 +246,6 @@ function axis(t){
 function exercise(t,exam,repeat){
  const key=(exam?'exam.':'work.')+t.id;
  let d=readDraft(t,exam);
- // Подсказка относится к попытке, даже если её скрыли или сменили режим.
- function recordAid(){
-  const solo=readDraft(t,true);
-  if(!solo.done&&!solo.help)set('exam.'+t.id,{...solo,help:true});
- }
  const save=()=>{
   if(exam&&get(key)?.help===true)d.help=true;
   set(key,d);
@@ -248,15 +253,18 @@ function exercise(t,exam,repeat){
  function restart(){
   // Ученик может вернуться к предыдущей записи, даже если повтор начат по расписанию.
   if(d.plan||d.note)set('previous.'+key,{plan:d.plan,note:d.note});
-  d={...d,teacher:0,plan:'',signal:false,begun:false,i:0,checked:false,shown:false,errors:0,tries:0,value:'',done:false,help:false,hint:0,flags:[],note:''};
+  d={...d,teacher:0,plan:'',signal:false,begun:false,i:0,checked:false,shown:false,errors:0,tries:0,lastWrong:'',value:'',done:false,help:false,hint:0,flags:[],note:''};
   set(key,d);
  }
- if(repeat&&d.done)restart();
+ // После разбора запись об опоре может быть единственным содержимым
+ // черновика. Отложенная проверка начинает новую попытку с пустого поля.
+ const firstReview=exam&&d.help&&stats(t).guided&&due(t)&&!stats(t).retry&&!d.value&&!d.plan&&!d.note&&!d.errors;
+ if(repeat&&(d.done||firstReview))restart();
  const seq=tasks.indexOf(t),ts=t.steps;
  function moves(){
   return `<div class="actions" id="move">
    ${seq?btn(link(tasks[seq-1],exam),'← Назад'):''}
-   ${btn('#map'+(exam?'':'/'+t.group),exam?'Все задачи':groups[t.group])}
+   ${btn('#map'+(exam?'':'/'+t.group),exam||!d.begun?'Все задачи':groups[t.group])}
    ${seq<tasks.length-1?btn(link(tasks[seq+1],exam),'Следующая →'):''}</div>`;
  }
  function firstMove(){
@@ -278,7 +286,7 @@ function exercise(t,exam,repeat){
    </div>${moves()}`;
   $('plan').oninput=()=>{d.plan=$('plan').value;save();};
   function signal(){
-   if(d.signal)recordAid();
+   if(d.signal)recordAid(t);
    $('tryAlone').textContent=readDraft(t,true).help?'Ввести итоговый ответ':'Решить самостоятельно';
    $('signal18').hidden=!d.signal;
    $('signal18').innerHTML=d.signal?`<strong>${math(t.method)}</strong>${math(t.signal)}`:'';
@@ -322,7 +330,7 @@ function exercise(t,exam,repeat){
   save();
  };}
  function wrap(){
-  if(!exam&&(d.done||d.begun))recordAid();
+  if(!exam&&(d.done||d.begun))recordAid(t);
   if(d.done){finish();return;}
   if(!exam&&!d.begun){firstMove();return;}
   main.innerHTML=title()+`<div class="split"><div class="paper"><div class="question"><p class="condition">${math(t.problem)}</p></div><div id="step"></div></div>
@@ -348,11 +356,15 @@ function exercise(t,exam,repeat){
  function renderStep(){
   const s=exam?[t.id==='q6'?'Запиши подходящие значения |a| или полное множество значений a.':`Введи все подходящие значения ${v(t)}.`,t.answer]:ts[d.i];
   const pick=s.length===7;
+  const index=exam?undefined:d.i;
+  const variable=parameterVariable(t,index);
   if(!exam){
    $('history').hidden=d.i===0;
    $('past').innerHTML=steps(t,d.i);
   }
-  const prompt=exam?(d.help?'После подсказки или разбора':'Ответ без подсказок'):`Шаг ${d.i+1} из ${ts.length}`;
+  const previous=stats(t);
+  const retry=previous.exam||previous.assisted||previous.guided;
+  const prompt=exam?(d.help?'После подсказки или разбора':retry?'Повтор без подсказок':'Ответ без подсказок'):`Шаг ${d.i+1} из ${ts.length}`;
   const keyboard='−/;()[]{}∞∪|'.split('').map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('');
   const pickOrder=[[1,4,6],[4,6,1],[6,1,4],[4,1,6],[1,6,4],[6,4,1]][(seq*7+d.i*5+3)%6];
   $('step').innerHTML=`<div class="meta"><span class="tag">${prompt}</span>${exam?'':`<span>· ${levels[t.level]}</span>`}</div>
@@ -367,9 +379,9 @@ function exercise(t,exam,repeat){
    box.querySelectorAll('button').forEach(b=>b.onclick=()=>submit(s[+b.dataset.choice],b));
   }else{
    box.innerHTML=`<form id="entry"><input id="answer" type="text" aria-labelledby="question" aria-describedby="answer-format" autocomplete="off" maxlength="512" spellcheck="false" placeholder="Твой ответ" value="${escape(d.value)}">
-    <p class="muted" id="answer-format" style="margin:8px 0;line-height:1.5">Если в ответе несколько отдельных чисел, введи их через <strong>точку с запятой (;)</strong>. Например: <code>3;7</code> или <code>{3;7}</code>. Порядок не важен, фигурные скобки необязательны. Запятая используется для десятичных дробей.</p>
+    <p class="muted" id="answer-format" style="margin:8px 0;line-height:1.5">${escape(parameterVariableHint(variable))} Если в ответе несколько отдельных чисел, введи их через <strong>точку с запятой (;)</strong>. Например: <code>3;7</code> или <code>{3;7}</code>. Порядок не важен, фигурные скобки необязательны. Запятая используется для десятичных дробей.</p>
     <div class="keypad" aria-label="Символы для записи ответа">${keyboard}</div>
-    <details><summary class="muted">Другие форматы ответа</summary><p class="muted">Дробь можно ввести как 1/2 или 0,5. Для промежутка используй, например, (−∞;3]. Объединение обозначай ∪ или U. Можно писать 1 &lt; a ≤ 3 или |a| &lt; 2. Вычисли выражение до ввода.</p></details>
+    <details><summary class="muted">Другие форматы ответа</summary><p class="muted">Дробь можно ввести как 1/2 или 0,5. Для промежутка используй, например, (−∞;3]. Объединение обозначай ∪ или U. Для параметра a можно писать 1 &lt; a ≤ 3 или |a| &lt; 2. Вычисли выражение до ввода.</p></details>
     <div class="actions"><button class="primary" type="submit">Проверить${exam?' ответ':''}</button>${exam?'':'<button type="button" class="flat" id="hint">Подсказка</button>'}</div></form>`;
    const input=$('answer');
    input.oninput=()=>{d.value=input.value;save();};
@@ -382,40 +394,64 @@ function exercise(t,exam,repeat){
    $('feedback').innerHTML=`<strong>${escape(heading)}</strong>${math(message)}`;
   };
   function aids(){
-   if(exam)return;
-   $('help').innerHTML=(pick?'<button id="hint" class="flat">Подсказка</button>':'')+
-    (d.hint||d.tries>=2?'<button id="show">Разобрать этот шаг</button>':'');
-   $('hint').onclick=()=>{d.help=true;d.hint=1;save();say('С чего начать',s[2]);aids();};
-   if($('show'))$('show').onclick=()=>{d.help=true;d.shown=true;save();ack(s,true);};
+   const retry=d.tries>=2?'<button id="retryNote">Проверить в черновике</button>':'';
+   if(exam){
+    $('help').innerHTML=retry+(d.tries||d.hint?'<button id="getIdea">'+(d.hint?'Скрыть идею':'Открыть идею · с опорой')+'</button>':'');
+    if($('getIdea'))$('getIdea').onclick=()=>{
+     d.help=true;d.hint=d.hint?0:1;save();
+     main.querySelector('h1').textContent='Решение с опорой';
+     renderStep();
+     $('getIdea').focus({preventScroll:true});
+    };
+   }else{
+    $('help').innerHTML=retry+(pick?'<button id="hint" class="flat">Подсказка</button>':'')+
+     (d.hint||d.tries>=2?'<button id="show">Разобрать этот шаг</button>':'');
+    $('hint').textContent=d.hint?'Скрыть подсказку':'Подсказка';
+    $('hint').setAttribute('aria-expanded',String(Boolean(d.hint)));
+    $('hint').onclick=()=>{
+     d.help=true;d.hint=d.hint?0:1;save();
+     if(d.hint)say('С чего начать',s[2]);else $('feedback').textContent='';
+     aids();
+    };
+    if($('show'))$('show').onclick=()=>{d.help=true;d.shown=true;save();ack(s,true);};
+   }
+   if($('retryNote'))$('retryNote').onclick=()=>{
+    const details=$('note').closest('details');
+    if(details)details.open=true;
+    $('note').focus();
+   };
   }
-  if(!exam&&d.hint)say('С чего начать',s[2]);
+  if(d.hint)say('С чего начать',exam?t.signal:s[2]);
   aids();
   function submit(raw,b){
    if(d.checked||d.shown||d.done)return;
    if(!raw.trim()){say('Ответ пока пуст','Введи число или множество.');return;}
-   const final=exam||d.i===ts.length-1;
-   const wrongVariable=final&&
-    (v(t)==='x'?/[aytbkа]/i:v(t)==='|a|'?/[xytkх]/i:/[xytbkх]/i).test(raw.replace(/infinity|inf|бесконечность|sqrt/gi,''));
-   if(pick?raw===s[1]:!wrongVariable&&sameAnswer(raw,expected(s))){
+   if(pick?raw===s[1]:sameAnswer(raw,expected(s),variable)){
     d.checked=true;
     if(exam)complete();else{save();ack(s,false);}
     return;
    }
-   const syntax=pick||typeof parameterFormatError!=='function'?'':parameterFormatError(raw,expected(s));
-   if(wrongVariable||syntax){
-    say('Проверь запись',wrongVariable?'Нужны значения '+v(t)+'. Можно записать ответ без буквы.':syntax);
+   const syntax=pick?'':parameterFormatError(raw,expected(s),variable);
+   if(syntax){
+    say('Проверь запись',syntax);
     $('answer').focus();return;
    }
-   d.errors++;d.tries++;
+   const repeated=d.lastWrong&&(pick?d.lastWrong===raw:sameAnswer(raw,d.lastWrong,variable));
+   d.lastWrong=raw;d.errors++;d.tries++;d.hint=0;
    if(b){b.classList.add('bad');b.setAttribute('aria-invalid','true');}
    const typical=!exam&&(pick?raw===s[4]:sameAnswer(raw,s[4]));
-   const message=exam?'Проверь границы и особые случаи. За подсказкой можно перейти в разбор по шагам.':
-    typical?s[5]:pick?s[2]:formatFeedback(raw,expected(s));
+   const message=exam&&!d.help?'Ответ не совпал. Проверь последнее преобразование и ограничения задачи.':
+    typical?s[5]:pick?s[2]:formatFeedback(raw,expected(s),variable);
+   if(!exam&&(typical||pick||d.tries>=2))d.help=true;
    const issue=exam?'Перепроверь итоговое множество и границы.':s[0];
    saveResult(t,{retry:true,err:exam?0:d.i+1,mistake:issue});
    save();
-   say('Попробуй ещё раз',message);
-   if(!exam&&d.tries>=2&&!typical&&!pick)$('feedback').innerHTML+=`<br>${math(s[2])}`;
+   say(repeated?'Получился тот же ответ':d.tries>=2?'Проверь ещё один шаг':'Попробуй ещё раз',message);
+   if(d.tries>=2){
+    const action=parameterRetry(t,index);
+    const clue=!exam&&message!==s[2]&&d.tries===2?s[2]+' ':'';
+    $('feedback').innerHTML+='<span class="retry18">'+math(clue+action)+'</span>';
+   }
    if(!pick)$('answer').select();
    aids();
   }
@@ -428,7 +464,7 @@ function exercise(t,exam,repeat){
   $('next').focus({preventScroll:true});
   $('next').onclick=()=>{
    if(d.i===ts.length-1){complete();return;}
-   d.i++;d.checked=false;d.shown=false;d.hint=0;d.tries=0;d.value='';save();renderStep();
+   d.i++;d.checked=false;d.shown=false;d.hint=0;d.tries=0;d.lastWrong='';d.value='';save();renderStep();
    if($('step').getBoundingClientRect().top<0)$('step').scrollIntoView({block:'start'});
   };
  }
@@ -446,11 +482,17 @@ function exercise(t,exam,repeat){
   const fresh=related.find(u=>!stats(u).exam&&!stats(u).guided&&!get('work.'+u.id)&&!get('exam.'+u.id))||
     related.find(u=>!stats(u).exam)||related[0];
   const checks=[first,second,'Почему полученные условия и необходимы, и достаточны?',`Записан ли полный ответ для ${t.id==='q3'?'x':'a'}?`];
+  const r=stats(t);
+  const repeated=r.exam>1||r.guided||r.assisted;
+  const verdict=!exam?(d.help?'Шаги пройдены с помощью.':'Все шаги пройдены.'):
+   d.help?'Итоговый ответ получен с опорой. Повтори задачу завтра.':
+   d.errors?'Ответ исправлен после проверки.':
+   repeated?'На повторении ответ принят без подсказок.':'Ответ принят с первой попытки.';
   const previous=get('previous.'+key)||{};
   const prev=[text(previous.plan,1400),text(previous.note,6000)].filter(Boolean).join('\n');
   main.innerHTML=`<div class="article"><p class="kicker">Задача ${idx(t)} · ${exam?'Итоговый ответ верен':'Разбор завершён'}</p>
    <h1>${math(t.title)}</h1><p class="condition">${math(t.problem)}</p>
-   <div class="notice ok"><strong>${v(t)} ${/[({[∪]/.test(t.answer)?'∈':'='} ${math(t.answer)}</strong>${exam?(d.help?'Итоговый ответ получен с опорой. Повтори задачу завтра.':d.errors?'Ответ исправлен после проверки.':'Ответ принят с первой попытки.'):(d.help?'Шаги пройдены с помощью.':'Все шаги пройдены.')} ${d.errors?`Ошибочных попыток — ${d.errors}.`:''}</div>
+   <div class="notice ok"><strong>${v(t)} ${/[({[∪]/.test(t.answer)?'∈':'='} ${math(t.answer)}</strong>${verdict} ${d.errors?`Ошибочных попыток — ${d.errors}.`:''}</div>
    ${axis(t)}<section class="result">
     <h2>Проверь своё доказательство</h2>
     <p class="muted">Программа проверила ${exam?'итоговый ответ':'ответы на шагах'}. Отметь вопросы, на которые есть ответ в твоей записи.</p>
@@ -470,7 +512,7 @@ function exercise(t,exam,repeat){
     </section>
     <div class="actions">${btn(repeatLink(fresh,true),`Похожая задача · №${idx(fresh)}`,true)}
     ${after?btn(link(after,exam),'Следующая →'):btn('#review','Повторить')}
-    <button id="again">Пройти заново</button>${btn('#map','Все задачи')}</div>${explore(t)}</div>`;
+    ${btn('school.html#review','План повторения')}<button id="again">Пройти заново</button>${btn('#map','Все задачи')}</div>${explore(t)}</div>`;
   noteEvents();
   const count=()=>{$('proof').textContent=`Самопроверка · отмечено ${d.flags.filter(Boolean).length} из 4. ${d.flags.filter(Boolean).length===4?'Сверь запись с образцом.':'Дополни пропущенные обоснования.'}`;};
   count();

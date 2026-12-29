@@ -2,7 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import navigatorPreservation from "../tools/public-navigator-preservation.cjs";
+import { standaloneLinks, geometryCatalog } from "./trainer-download-links.mjs";
 import { exportStandalone } from "./trainer-download-offline.mjs";
+import { legacySingle } from "./legacy-trainer-download.mjs";
+import { packageConstructions } from "./azbuka-download-offline.mjs";
 import { prepareGeometryFolder } from "./geometry-download-offline.mjs";
 import { adaptationIncludes, adaptationPanel, adaptationPrompt, downloadPaths, guideUrl, writeAdaptationFiles } from "./trainer-download-adaptation.mjs";
 
@@ -20,11 +23,14 @@ const args = process.argv.slice(2);
 const onlyArgs = args.filter(arg => arg.startsWith("--only="));
 const onlySlugs = new Set(onlyArgs.map(arg => arg.slice("--only=".length)));
 const downloadsOnly = args.includes("--downloads-only");
-if (args.some(arg => arg !== "--downloads-only" && !onlyArgs.includes(arg))) {
-  throw new Error("Usage: node scripts/build-trainer-downloads.mjs [--only=slug ...] [--downloads-only]");
+const checkInline = args.includes("--check-inline");
+if ((downloadsOnly && checkInline) || args.some(arg => !["--downloads-only", "--check-inline"].includes(arg) && !onlyArgs.includes(arg))) {
+  throw new Error("Usage: node scripts/build-trainer-downloads.mjs [--only=slug ...] [--downloads-only | --check-inline]");
 }
 for (const slug of onlySlugs) {
-  if (!manifest.trainers.some(entry => entry.slug === slug && entry.public)) throw new Error(`Unknown public trainer: ${slug}`);
+  const entry = manifest.trainers.find(item => item.slug === slug && item.public);
+  if (!entry) throw new Error(`Unknown public trainer: ${slug}`);
+  if (checkInline && !entry.inlineAssets?.length) throw new Error(`No inline assets: ${slug}`);
 }
 
 function repoPath(sitePath) {
@@ -115,16 +121,30 @@ function fixLocalAssetLinks(html) {
     .replace(/href="\/assets\/download-panel\.css"/g, 'href="assets/download-panel.css"');
 }
 
+// The legacy single-file exports have no copy of the site navigation.
+// Strip just its known includes and static menu, leaving lesson assets alone.
+function stripOgeMenu(html) {
+  const fragments = [
+    '<link rel="stylesheet" href="/assets/oge-wayfinding.css?v=20261104">\n',
+    '<script defer src="/assets/oge-wayfinding.js"></script>\n',
+    /<nav class="oge-wayfinding" [^\n]*?<\/nav>\n\n/
+  ];
+  for (const fragment of fragments) {
+    const clean = html.replace(fragment, "");
+    if (clean === html) throw new Error("Unexpected OGE navigation in legacy download");
+    html = clean;
+  }
+  return html;
+}
+
 // Rounding is a single file. The public catalogue and OGE menu require the
 // website, and ../index.html would resolve to an unrelated file after download.
 // offlineHtml has already verified this source against the navigator manifest.
 function standaloneRounding(html) {
+  html = stripOgeMenu(html);
   const online = [
-    '<link rel="stylesheet" href="/assets/oge-wayfinding.css?v=20261104">\n',
-    '<script defer src="/assets/oge-wayfinding.js"></script>\n',
     '<script src="/books/ege/shared-catalog.js" defer></script>\n',
     /<style>\.reader-map\{[^<]*<\/style>\n/,
-    /<nav class="oge-wayfinding" [^\n]*<\/nav>\n\n/,
     /<details class="reader-routes" hidden [^>]*>\n<summary [^\n]*<\/summary>\n<div [^\n]*<\/div>\n<\/details>\n/
   ];
   for (const fragment of online) {
@@ -143,6 +163,10 @@ function standaloneRounding(html) {
 // Scripts are appended in manifest order after the DOM, preserving deferred startup.
 function inlineTrainerAssets(html, entry) {
   if (entry.slug === "rounding-stepwise") return standaloneRounding(html);
+  if (["decimal-cash-trainer", "linear-systems-trainer"].includes(entry.slug)) {
+    return stripOgeMenu(html);
+  }
+  html = legacySingle(root, html, entry);
   if (!Array.isArray(entry.inlineAssets) || !entry.inlineAssets.length) return html;
   const sources = new Map(entry.inlineAssets.map(sitePath => [sitePath, fs.readFileSync(repoPath(sitePath), "utf8")]));
   // Explicit online-only enhancements must not leave broken file:// requests.
@@ -379,6 +403,104 @@ Compress-Archive -Path $items.FullName -DestinationPath $dst -Force
   }
 }
 
+
+function packagedOgeLesson(source) {
+  return stripOgeMenu(stripDownloadPanel(source))
+    .replace(/<link\b[^>]*\bhref="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"]*"[^>]*>\s*/gi, '');
+}
+
+// The downloadable map opens web lessons. Inside the ZIP the SAME map must
+// keep its sibling links, including the diagnostic's extra packaging exercise.
+function packageOgePlots(pkgDir, webMap) {
+  const practiceDir = path.join(pkgDir, 'oge-basics');
+  const basics = repoPath('trainers/oge-basics');
+  const extra = 'oge-basics/rounding.html?practice=packages';
+  ensureDir(practiceDir);
+  for (const asset of ['learning-loader.js', 'basics-help.css', 'basics-help.js',
+    'basics-standalone.css', 'basics-standalone.js', 'practice-steps.js']) {
+    copyFile(path.join(basics, asset), path.join(practiceDir, asset));
+  }
+  const rounding = stripOgeMenu(offlineHtml(path.join(basics, 'rounding.html')).toString('utf8'));
+  fs.writeFileSync(path.join(practiceDir, 'rounding.html'), rounding.replace(
+    '<a href="index.html">← К карте математической базы</a>',
+    '<a href="../practice-1-5-entry-diagnostic-2026.html">← К диагностике</a>'), 'utf8');
+
+  for (const name of fs.readdirSync(pkgDir)) {
+    if (!name.endsWith('.html') || name === 'index.html') continue;
+    const file = path.join(pkgDir, name);
+    if (name === 'oge-1-5-trainers.html') continue;
+    let html = packagedOgeLesson(fs.readFileSync(file, 'utf8'));
+    if (name === 'practice-1-5-entry-diagnostic-2026.html') {
+      if (html.split('../' + extra).length !== 2) throw Error('Unexpected packaging exercise URL');
+      html = html.replace('../' + extra, extra);
+    }
+    fs.writeFileSync(file, html, 'utf8');
+  }
+  // Readers may start with either filename. Neither should leave the archive.
+  copyFile(path.join(pkgDir, 'practice-1-5-map.html'), path.join(pkgDir, 'oge-1-5-trainers.html'));
+  return linkedOgeMap(webMap);
+}
+
+function linkedOgeMap(webMap) {
+  return stripOgeMenu(webMap).replace('<div class="wrap">', '<div class="wrap">\n' +
+    '<p>Эта карта открывает занятия на сайте. Для работы без интернета <a href="https://mathexam.space/downloads/trainers/oge-1-5-trainers/oge-1-5-trainers-package.zip">скачайте ZIP</a>, распакуйте его и откройте index.html.</p>');
+}
+
+function renderHtml(entry) {
+  const source = offlineHtml(repoPath(entry.sourceHtml)).toString("utf8");
+  const html = entry.adaptation?.preserveSourceSpacing
+    ? stripInjectedAdaptation(source, entry)
+    : stripDownloadPanel(source);
+  // The sections course already builds and validates its own standalone edition.
+  const exported = entry.standaloneSource
+    ? fs.readFileSync(repoPath(entry.standaloneSource), "utf8")
+    : entry.adaptation
+      ? exportStandalone(root, html.trimEnd() + "\n", entry)
+      : inlineTrainerAssets(fixLocalAssetLinks(html), entry);
+
+  return entry.mode === "single" && !entry.standaloneSource
+    ? standaloneLinks(exported, entry.sourceHtml)
+    : exported;
+}
+
+// Use the actual exporter, including its escaping, embedded images and link rules.
+// Check the ZIP member itself, independent of compression, timestamps and platform.
+function checkInlineDownloads() {
+  let checked = 0, failed = 0;
+  for (const entry of manifest.trainers) {
+    if (!entry.public || !entry.inlineAssets?.length || (onlySlugs.size && !onlySlugs.has(entry.slug))) continue;
+    checked++;
+    try {
+      const rendered = renderHtml(entry);
+      // The OGE map deliberately has different web and ZIP addresses.
+      const plots = entry.slug === 'oge-1-5-trainers' && entry.mode === 'folder';
+      const expected = plots ? linkedOgeMap(rendered) : rendered;
+      const actual = fs.readFileSync(repoPath(entry.downloadHtml));
+      if (!actual.equals(Buffer.from(expected))) {
+        const tags = expected.match(/<(script|style) data-inline-source="[^"]+"[^>]*>[\s\S]*?<\/\1>/g) || [];
+        const stale = tags.filter(tag => !actual.includes(tag)).map(tag => tag.split('"')[1]);
+        throw new Error(`HTML differs from build${stale.length ? ': ' + stale.join(', ') : ''}`);
+      }
+      const member = plots
+        ? packagedOgeLesson(offlineHtml(repoPath(entry.sourceHtml)).toString('utf8'))
+        : rendered;
+      const zip = spawnSync("python3", ["-c", `
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    name = sys.argv[2]
+    if archive.namelist().count(name) != 1 or archive.read(name) != sys.stdin.buffer.read():
+        sys.exit("ZIP must contain one byte-identical " + name)
+`, repoPath(entry.package), path.basename(entry.downloadHtml)], {input: member, encoding: "utf8"});
+      if (zip.status !== 0) throw new Error(zip.stderr || zip.error || "ZIP check failed");
+    } catch (error) {
+      failed++;
+      console.error(`${entry.slug}: ${error.message}`);
+    }
+  }
+  console.log(`Inline downloads checked: ${checked}, failed: ${failed}`);
+  if (failed || !checked) process.exitCode = 1;
+}
+
 function prepareTrainer(entry) {
   if (!entry.public) return;
 
@@ -394,20 +516,23 @@ function prepareTrainer(entry) {
     warnings.push(`Не найден HTML: ${entry.sourceHtml}`);
     return;
   }
-  const source = offlineHtml(sourceFile).toString("utf8");
-  const html = entry.adaptation?.preserveSourceSpacing
-    ? stripInjectedAdaptation(source, entry)
-    : stripDownloadPanel(source);
-  // The sections course already builds and validates its own standalone edition.
-  const cleanHtml = entry.standaloneSource
-    ? fs.readFileSync(repoPath(entry.standaloneSource), "utf8")
-    : entry.adaptation
-      ? exportStandalone(root, html.trimEnd() + "\n", entry)
-      : inlineTrainerAssets(fixLocalAssetLinks(html), entry);
+  const cleanHtml = renderHtml(entry);
 
   const destDir = path.join(downloadsRoot, entry.slug);
   const pkgDir = path.join(tmpRoot, entry.slug);
-  removeDir(destDir);
+  // Separate classroom handouts share this directory but are not build products.
+  const keep = new Set(entry.independentDownloads || []);
+  if (keep.size && fs.lstatSync(destDir, {throwIfNoEntry: false})?.isDirectory()) {
+    for (const item of fs.readdirSync(destDir, {withFileTypes: true})) {
+      if (keep.has(item.name)) {
+        if (!item.isFile()) throw new Error(`Expected a regular classroom handout: ${item.name}`);
+      } else {
+        removeDir(path.join(destDir, item.name));
+      }
+    }
+  } else {
+    removeDir(destDir);
+  }
   removeDir(pkgDir);
   ensureDir(destDir);
   ensureDir(pkgDir);
@@ -436,10 +561,19 @@ function prepareTrainer(entry) {
     copyAssetToPackage(asset, pkgDir, Boolean(entry.assetCopyRoot));
   }
 
+  if (entry.slug === 'oge-1-5-trainers' && entry.mode === 'folder') {
+    const linkedMap = packageOgePlots(pkgDir, cleanHtml);
+    fs.writeFileSync(path.join(destDir, htmlName), linkedMap, 'utf8');
+  }
+
   if (entry.slug === 'geometry-course' && entry.mode === 'folder') {
     prepareGeometryFolder(root, repoPath(entry.sourceDir), pkgDir);
-    // The separately downloaded catalog has the same resource/link semantics
-    // as the catalog inside the complete archive.
+    const catalog = fs.readFileSync(path.join(pkgDir, htmlName), "utf8");
+    fs.writeFileSync(path.join(destDir, htmlName), geometryCatalog(catalog, entry.sourceHtml), "utf8");
+  }
+
+  if (entry.slug === 'azbuka-postroeniy-reviewed' && entry.mode === 'folder') {
+    packageConstructions(pkgDir, entry);
     fs.copyFileSync(path.join(pkgDir, htmlName), path.join(destDir, htmlName));
   }
 
@@ -570,26 +704,30 @@ function updateSitePages() {
   );
 }
 
-ensureDir(downloadsRoot);
-removeDir(tmpRoot);
-try {
-  for (const entry of manifest.trainers || []) {
-    if (onlySlugs.size && !onlySlugs.has(entry.slug)) continue;
-    prepareTrainer(entry);
+if (checkInline) {
+  checkInlineDownloads();
+} else {
+  ensureDir(downloadsRoot);
+  removeDir(tmpRoot);
+  try {
+    for (const entry of manifest.trainers || []) {
+      if (onlySlugs.size && !onlySlugs.has(entry.slug)) continue;
+      prepareTrainer(entry);
+    }
+
+    if (!downloadsOnly && manifest.trainers.some(entry => built.includes(entry.slug) && entry.ogeTask)) updateOgeDownloads();
+    if (!onlySlugs.size && !downloadsOnly) updateSitePages();
+
+    manifest.updated = new Date().toISOString().slice(0, 10);
+    fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+  } finally {
+    removeDir(tmpRoot);
   }
 
-  if (!downloadsOnly && manifest.trainers.some(entry => built.includes(entry.slug) && entry.ogeTask)) updateOgeDownloads();
-  if (!onlySlugs.size && !downloadsOnly) updateSitePages();
-
-  manifest.updated = new Date().toISOString().slice(0, 10);
-  fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
-} finally {
-  removeDir(tmpRoot);
-}
-
-console.log(`Создано/обновлено тренажёров: ${built.length}`);
-for (const slug of built) console.log(`- ${slug}`);
-if (warnings.length) {
-  console.log("\nПредупреждения:");
-  for (const warning of warnings) console.log(`- ${warning}`);
+  console.log(`Создано/обновлено тренажёров: ${built.length}`);
+  for (const slug of built) console.log(`- ${slug}`);
+  if (warnings.length) {
+    console.log("\nПредупреждения:");
+    for (const warning of warnings) console.log(`- ${warning}`);
+  }
 }

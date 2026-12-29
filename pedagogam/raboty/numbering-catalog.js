@@ -73,9 +73,8 @@
     if (label) label.textContent = contextText(contexts);
     section.dataset.workNumbers = contexts.map(item => `${item.collectionId}:${item.number}`).join('|');
     for (const link of section.querySelectorAll('[data-numbered-role]')) {
-      link.setAttribute('aria-label', `${names[work.kind]} ${contextText(contexts)}. ${work.title}. `
-        + (link.dataset.numberedRole === 'teacher' ? 'Ответы и решения' : 'Задания')
-        + (work.format === 'docx' ? ' Word' : ' PDF'));
+      const label = link.textContent.trim().replace(/\s+/g, ' ');
+      link.setAttribute('aria-label', `${label}. ${names[work.kind]} ${contextText(contexts)}. ${work.title}.`);
     }
   }
 

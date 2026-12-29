@@ -21,6 +21,14 @@ body.pv-exam{margin:0;background:#f5f7f4;color:#202d25;font:19px/1.75 system-ui,
 .pv-feedback{flex-basis:100%;font-weight:600;line-height:1.7}.pv-feedback:empty{display:none}.pv-correct{color:#176747}.pv-incorrect{color:#a23928}
 .pv-help{margin:18px 0 0}.pv-help-panel{margin-top:16px;border-top:1px solid #d7e3da;padding:16px 0 0}.pv-help-panel[hidden]{display:none!important}.pv-help-panel details{margin:16px 0;border:1px solid #d7e3da;border-radius:9px;padding:6px 14px}.pv-help-panel .pm-content{padding:6px 0 12px}.pv-help-panel .pd-first-step{font-size:19px}.pv-help-panel .pd-note{font-size:17px}.pv-help-panel .pd-control{font-size:18px}.pv-help-panel input[type=range]{width:100%;min-height:44px}
 .pv-table-scroll,.pv-figure-scroll{width:100%;max-width:100%;overflow:auto;overscroll-behavior-x:contain}.pv-figure-scroll svg{display:block;max-width:none;width:100%;height:auto;min-width:520px}.pv-figure-large svg{min-width:850px!important}.pv-zoom{margin-top:12px}.pv-scroll-note{font-size:16px!important;margin:8px 0 20px!important}
+.pv-shell .pv-overview { margin: 0 0 12px; }
+.pv-figure-fit svg { min-width: 0 !important; }
+@media (min-width: 1280px) {
+  body:is([data-practical-page="roads-grid"], [data-practical-page="roads-schema"], [data-practical-page="tariffs"], [data-practical-page="paper-sheets"]) .pv-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 29%);
+  }
+  .pv-shell .pv-overview { display: none; }
+}
 .pv-shell table{border-collapse:collapse;width:100%;margin:14px 0;font-size:18px;line-height:1.65}.pv-shell th,.pv-shell td{border:1px solid #c7d7cc;padding:10px 12px;text-align:center;vertical-align:middle}.pv-shell th{background:#edf4ee;font-weight:650}.pv-shell td input{min-width:95px}.pv-tables{margin-top:24px}.pv-shell small{font-size:17px}.pv-shell .frac,.pv-shell .pm-fraction{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 .2em}.pv-shell .frac>:first-child,.pv-shell .pm-fraction>:first-child{border-bottom:1.5px solid currentColor;padding:0 .25em .15em}.pv-shell .frac>:last-child,.pv-shell .pm-fraction>:last-child{padding:.15em .25em 0}
 .pv-shell .pv-subtype{display:grid;gap:8px;margin:0 0 18px}.pv-shell .pv-subtype select{width:100%}
 @media(max-width:900px){.pv-workspace{grid-template-columns:1fr}.pv-reference{position:static;max-height:none;overflow:visible}.pv-shell{max-width:800px}}

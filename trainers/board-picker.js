@@ -161,7 +161,12 @@ function mount(options){
  const checks=new Map();
  try{const data=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]');if(Array.isArray(data))recent=data.filter(x=>typeof x==='string').map(canonical).slice(0,12);}catch(_){}
  function titleFor(url){
-  const key=canonical(url),base=key.split('#')[0];
+  let key=canonical(url);
+  if(key.startsWith('/trainers/lesson-lab.html?')){
+   const topic=new URL(key,location.href).searchParams.get('unit');
+   if(topic)key='/trainers/lesson-lab.html?unit='+topic;
+  }
+  const base=key.split('#')[0];
   const entry=entries.find(x=>canonical(x.href)===key) ||
     (base!==key && entries.find(x=>canonical(x.href)===base));
   return entry?.title||'Тренажёр по ссылке';
@@ -184,11 +189,11 @@ function mount(options){
  function inspect(url){const u=new URL(url,location.href),key=headerKey(url);if(checks.has(key))return checks.get(key);const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);const request=fetch(u.href,{method:'HEAD',signal:controller.signal,credentials:'same-origin'}).then(r=>{if(r.status===404)return {kind:'missing'};if(!r.ok&&r.status!==405)return {kind:'error'};const xfo=(r.headers.get('x-frame-options')||'').toLowerCase(),csp=r.headers.get('content-security-policy')||'';if(xfo.includes('deny')||(/frame-ancestors\s+'none'/i.test(csp))||(u.origin!==location.origin&&xfo.includes('sameorigin')))return {kind:'blocked'};try{normalize(r.url);}catch(_){return {kind:'blocked'};}return {kind:'ok'};}).catch(()=>({kind:'unknown'})).finally(()=>clearTimeout(timer));checks.set(key,request);return request;}
  function loading(){const source=frame.getAttribute('src');if(!source||source==='about:blank')return;let url;try{url=normalize(source);}catch(e){error(e.message);return;}active=url;if(options.role()==='teacher')remember(url);loaded=false;check=null;const version=++generation;clearTimeout(timeout);show('loading','Загружаем тренажёр…');separate.href=new URL(url,location.href).href;$('openedTrainerTitle').textContent=titleFor(url);timeout=setTimeout(()=>{if(version===generation&&!loaded)show('error','Загрузка затянулась. Повторите попытку или откройте тренажёр отдельно.');},12000);inspect(url).then(result=>{if(version!==generation)return;check=result;update();});}
  function followLocation(){try{const u=frame.contentWindow.location;if(u.origin!==location.origin||u.href==='about:blank')return;const local=u.pathname+u.search+u.hash;separate.href=u.href;$('openedTrainerTitle').textContent=titleFor(local);if(options.role()==='teacher')remember(local);}catch(_){}}
- frame.addEventListener('load',()=>{try{frame.contentWindow.addEventListener('hashchange',followLocation);followLocation();}catch(_){}try{if(frame.contentWindow.location.href==='about:blank')return;}catch(_){}loaded=true;clearTimeout(timeout);update();});frame.addEventListener('error',()=>show('error','Не удалось загрузить тренажёр. Повторите попытку или откройте отдельно.'));new MutationObserver(loading).observe(frame,{attributes:true,attributeFilter:['src']});
+ frame.addEventListener('load',()=>{try{frame.contentWindow.addEventListener('hashchange',followLocation);frame.contentWindow.addEventListener('mathexam:lesson-selection',followLocation);followLocation();}catch(_){}try{if(frame.contentWindow.location.href==='about:blank')return;}catch(_){}loaded=true;clearTimeout(timeout);update();});frame.addEventListener('error',()=>show('error','Не удалось загрузить тренажёр. Повторите попытку или откройте отдельно.'));new MutationObserver(loading).observe(frame,{attributes:true,attributeFilter:['src']});
  $('retryOpenedTrainer').onclick=()=>{if(!active)return;checks.delete(headerKey(active));loading();options.retry();};loading();
  function setEntries(list){const seen=new Set();entries=list.filter(x=>{try{const key=canonical(x.href);if(seen.has(key))return false;seen.add(key);return typeof x.title==='string';}catch(_){return false;}});const groups=[...new Set(entries.map(x=>x.group))];group.replaceChildren(new Option('Все разделы',''),new Option('Недавние','recent'),...groups.map(x=>new Option(x,x)));renderRecent();render();if(active)$('openedTrainerTitle').textContent=titleFor(active);}
  setEntries(options.fallback.map(x=>({href:'/'+x.file,title:x.title,group:x.group})));
- fetch('board-picker-data.json?v=20261218-praktika').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{if(Array.isArray(data.entries))setEntries(data.entries);followLocation();}).catch(()=>{$('pickerCount').textContent='Полный каталог недоступен. Можно воспользоваться быстрым списком или ссылкой.';});
+ fetch('board-picker-data.json?v=20261220-lesson-lab').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{if(Array.isArray(data.entries))setEntries(data.entries);followLocation();}).catch(()=>{$('pickerCount').textContent='Полный каталог недоступен. Можно воспользоваться быстрым списком или ссылкой.';});
  const query=new URLSearchParams(location.search).get('trainer');if(query&&options.role()==='teacher')choose(query);
 }
 root.BoardPicker={normalize,canonical,petersonSelection,mount,error,clearError};

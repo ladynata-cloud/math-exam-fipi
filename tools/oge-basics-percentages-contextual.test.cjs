@@ -4,7 +4,7 @@ const {createHash} = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const {restoreHistoricalBytes} = require('./oge-book-corrections.cjs');
+const {restoreHistoricalBytes, restorePercentFeedback} = require('./oge-book-corrections.cjs');
 const {restorePublicNavigator} = require('./public-navigator-preservation.cjs');
 const root = path.resolve(__dirname, '..');
 const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/oge-basics-percentages-contextual-shell.json')));
@@ -42,7 +42,16 @@ function assertPreservedMap(html) {
 }
 
 function assertPreservedTrainer(html, file) {
-  html = withoutReturnShell(restorePublicNavigator(file.path,html).toString('utf8'));
+  const {restoreLitresEdits}=require('./oge-litres-preservation.cjs');
+  const {snippet}=require('./public-navigator-preservation.cjs');
+  const entry=require('./fixtures/oge-litres-native-edits.json')[file.path];
+  assert.equal(restorePublicNavigator(file.path,html).toString('utf8'),html.replace(snippet,''),file.path+' exact live navigator');
+  const prior = restorePercentFeedback(file.path,html);
+  assert.equal(sha(prior),entry.afterSha256,file.path+' exact last Litres page after the percent feedback inverse');
+  const original=restoreLitresEdits(file.path,prior);
+  assert.equal(sha(original),entry.beforeSha256,file.path+' exact previous page');
+  assert.equal(original.split(snippet).length,2,file.path+' one previous navigator');
+  html=withoutReturnShell(original.replace(snippet,''));
   const addition = `<link rel="canonical" href="https://mathexam.space/${file.path}">\n`;
   assert.equal(html.split(addition).length, 2, file.path + ': one exact HTTPS self-canonical');
   assert(html.indexOf(addition) < html.indexOf('</head>'), file.path + ': canonical remains in head');

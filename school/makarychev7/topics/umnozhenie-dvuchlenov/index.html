@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#166753">
+  <title>Умножение двучленов. Куда пропал член с x? | MathExam</title>
+  <meta name="description" content="Как раскрыть две скобки и не потерять слагаемые? Проверь равенство подстановкой, собери четыре произведения в таблице и реши другой пример. Алгебра, 7 класс.">
+  <link rel="canonical" href="https://mathexam.space/school/makarychev7/topics/umnozhenie-dvuchlenov/">
+  <meta property="og:title" content="Умножение двучленов. Куда пропал член с x?">
+  <meta property="og:description" content="Проверим равенство подстановкой и разберём, когда два линейных слагаемых дают ноль.">
+  <meta property="og:url" content="https://mathexam.space/school/makarychev7/topics/umnozhenie-dvuchlenov/">
+  <meta property="og:type" content="article">
+  <link rel="stylesheet" href="../../style.css?v=20261220-legibility">
+  <link rel="stylesheet" href="lesson.css">
+  <noscript><style>.online { display: none }</style></noscript>
+  <script defer src="lesson.js"></script>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+  <a class="skip" href="#main">К задаче</a>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">м</span>MathExam</a>
+    <a href="../../">Все темы алгебры · 7 класс</a>
+  </header>
+  <main id="main" tabindex="-1">
+    <p class="eyebrow">Алгебра · Умножение двучленов</p>
+    <h1>Куда пропал член с x?</h1>
+    <section aria-labelledby="start">
+      <h2 id="start">Какое число покажет ошибку?</h2>
+      <p>Подставь число вместо x. При каком значении левая и правая части различаются?</p>
+      <div class="paper">
+        <p class="formula">(2x − 3)(x + 5) = 2x² − 15</p>
+        <div class="row" id="numbers" role="group" aria-label="Подставь значение x" hidden>
+          <button type="button" data-x="0" aria-pressed="false">x = 0</button>
+          <button type="button" data-x="1" aria-pressed="false">x = 1</button>
+          <button type="button" data-x="-5" aria-pressed="false">x = −5</button>
+        </div>
+        <noscript>Подставь в обе части по очереди 0, 1 и −5. Вычисления можно проверить в разборе.</noscript>
+        <div id="comparison" role="status" aria-live="polite" aria-atomic="true"></div>
+      </div>
+      <details>
+        <summary>Как проверить запись в тетради?</summary>
+        <p>При x = 0 обе части равны −15. Но ноль скроет любое слагаемое с x. При x = 1 слева получаем (2 − 3) · (1 + 5) = −6, справа 2 − 15 = −13. При x = −5 слева 0, справа 35.</p>
+        <p>Одного несовпадения достаточно, чтобы опровергнуть тождество. Совпадение при одном значении x его ещё не доказывает.</p>
+      </details>
+    </section>
+    <section aria-labelledby="restore">
+      <h2 id="restore">Восстанови два произведения</h2>
+      <p>Каждый член первой скобки умножается на каждый член второй. Два произведения уже записаны. Какие два нужно добавить?</p>
+      <table>
+        <caption>Строки — из первой скобки, столбцы — из второй</caption>
+        <thead><tr><th scope="col">×</th><th scope="col">x</th><th scope="col">+5</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">2x</th><td>2x²</td><td class="missing">2x · 5</td></tr>
+          <tr><th scope="row">−3</th><td class="missing">(−3) · x</td><td>−15</td></tr>
+        </tbody>
+      </table>
+      <form id="coefficient" hidden>
+        <label for="sum">Какое число стоит перед x в сумме 2x · 5 и (−3) · x?</label>
+        <div class="row"><input id="sum" autocomplete="off" type="text" maxlength="12" aria-describedby="sum-format"><button>Проверить</button></div>
+        <p id="sum-format" class="small">Запиши только число, со знаком, если оно отрицательное.</p>
+        <p role="status" aria-live="polite"></p>
+      </form>
+      <details><summary>Подсказка к таблице</summary><p>В клетке справа вверху умножь 2 на 5 и оставь x. Теперь посмотри, с каким знаком перед x надо взять число из нижней строки.</p></details>
+      <details><summary>Сверить все четыре произведения</summary>
+        <p class="mathline">2x² + 10x − 3x − 15 = 2x² + 7x − 15.</p>
+        <p>Потерялось слагаемое 7x. При x = 1 именно семи не хватало, чтобы из −13 получить −6.</p>
+      </details>
+    </section>
+    <section aria-labelledby="another">
+      <h2 id="another">А здесь есть ошибка?</h2>
+      <p class="formula">(3x − 4)(3x + 4) = 9x² − 16</p>
+      <p>Здесь тоже нет члена с x. Проверь, какой получится сумма двух произведений с первой степенью x.</p>
+      <form id="fresh" hidden>
+        <label for="factor">Чему равен коэффициент при x после упрощения?</label>
+        <div class="row"><input id="factor" type="text" autocomplete="off" maxlength="12"><button>Проверить</button></div>
+        <p role="status" aria-live="polite"></p>
+      </form>
+      <details><summary>Нужна подсказка</summary><p>Для начала запиши рядом 3x · 4 и (−4) · 3x. Сравни их коэффициенты и знаки.</p></details>
+      <details><summary>Проверить рассуждение</summary>
+        <p>Равенство верно при любом x. Два произведения 12x и −12x дают в сумме ноль. Остаются 9x² и −16.</p>
+      </details>
+    </section>
+    <section class="panel" aria-label="Продолжение">
+      <h2>Попробуй без таблицы</h2>
+      <noscript>
+        <p>Раскрой скобки в выражении (a − 4)(a + 1).</p>
+        <details><summary>Сверить с решением</summary><p>a² + a − 4a − 4 = a² − 3a − 4.</p></details>
+      </noscript>
+      <div class="online">
+        <p>Раскрой скобки в новом примере и проверь свой ответ в курсе.</p>
+        <a class="button" href="../../#lesson/p29/1">Решить (a − 4)(a + 1) →</a>
+        <p class="small">Разминка не меняет результаты курса. Работа в тренажёре сохраняется в этом браузере.</p>
+      </div>
+      <details><summary>Задача для повтора через несколько дней</summary>
+        <p>Стороны прямоугольника равны (3t + 2) см и (2t − 1) см, где t &gt; 1. Вырази площадь многочленом. Объясни, что получилось с членом первой степени.</p>
+        <details><summary>Сверить площадь</summary><p>Площадь равна (6t² − 3t + 4t − 2) см², то есть (6t² + t − 2) см². При t = 2 для проверки получаем 8 · 3 = 24 см².</p></details>
+      </details>
+    </section>
+  </main>
+  <footer><a href="../../">Алгебра по Макарычеву · 7 класс</a><a href="/courses/">Все курсы</a></footer>
+</body>
+</html>

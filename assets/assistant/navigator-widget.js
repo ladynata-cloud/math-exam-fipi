@@ -42,7 +42,7 @@
 (function (root) {
   'use strict';
   const HOST_ID = 'maxexam-public-assistant';
-  const CSS = '/assets/assistant/widget.css?v=20261105-site1';
+  const CSS = '/assets/assistant/widget.css?v=20261227routes';
   const SITE = 'https://mathexam.space';
   const CABINET = 'https://mathexam-board-ladynata.msk1.amvera.tech';
   const privateClasses = 'ym-hide-content ym-disable-clickmap';
@@ -121,16 +121,22 @@
     let open = false, greeted = false, difficultyCount = 0, referralShown = false;
     let dialog = null, welcomeCard = null;
     const host = element('div', undefined, { id: HOST_ID, class: privateClasses });
+    if (document.body.classList.contains('math-home') || document.querySelector('header.showcase-header')) {
+      host.setAttribute('data-small-launcher','');
+    }
     const shadow = host.attachShadow({ mode: 'open' });
     const stylesheet = element('link', undefined, { rel: 'stylesheet', href: CSS });
+    const launcherLabel = document.body.classList.contains('math-home')
+      ? 'Навигатор. Найти тему или учебник'
+      : 'Открыть навигатор по MathExam';
     const launcher = element('button', undefined, {
-      type: 'button', class: 'launcher ym-disable-clickmap', 'aria-label': 'Открыть навигатор по MathExam',
+      type: 'button', class: 'launcher ym-disable-clickmap', 'aria-label': launcherLabel,
       'aria-expanded': 'false', 'aria-controls': 'maxexam-public-panel',
       title: 'Найти тему, тренажёр или учебник на MathExam'
     });
     launcher.append(element('span', '∑', { class: 'launcher-mark', 'aria-hidden': 'true' }));
     const launcherText = element('span', undefined, { class: 'launcher-label' });
-    launcherText.append(element('strong', 'Навигатор'), element('span', 'Найти тему или учебник'));
+    launcherText.append(element('strong', 'Навигатор'), ' ', element('span', 'Найти тему или учебник'));
     launcher.append(launcherText);
     const panel = element('section', undefined, {
       id: 'maxexam-public-panel', class: 'panel ' + privateClasses, role: 'dialog', 'aria-modal': 'false',
@@ -158,14 +164,14 @@
     const status = element('p', '', { role: 'status', class: 'status', 'aria-live': 'polite' });
     const useService = element('input', undefined, {type:'checkbox'});
     const serviceChoice = element('label', undefined, {hidden:''});
-    serviceChoice.append(useService, ' Отправлять вопросы серверу MathExam');
+    serviceChoice.append(useService, ' Разрешить отправку вопросов в MathExam для поиска по сайту');
     function serviceAvailable() {
       return root.SiteDialogueClient?.enabled === true && typeof root.SiteDialogueClient.ask === 'function';
     }
     function updateServiceChoice() {
       serviceChoice.hidden = !serviceAvailable();
       title.querySelector('.role-label').textContent = !serviceChoice.hidden && useService.checked
-        ? 'Поиск по сайту · сервер разрешён' : 'Поиск по сайту · в браузере';
+        ? 'Поиск по сайту · с отправкой вопросов' : 'Поиск по сайту · в браузере';
     }
     updateServiceChoice();
     root.addEventListener('site-dialogue-ready', updateServiceChoice);
@@ -175,8 +181,11 @@
     footer.append(element('small', 'История только на этой странице.'), clear);
     panel.append(header, log, form, footer);
     shadow.append(stylesheet, panel, launcher);
-    const courseSlot = document.querySelector('[data-geometry-navigation]');
-    if (courseSlot && /^\/geometry-memory\/(?:index\.html)?$/.test(root.location.pathname)) {
+    const courseSlot = /^\/geometry-memory\/(?:index\.html)?$/.test(root.location.pathname)
+      ? document.querySelector('[data-geometry-navigation]')
+      : /^(?:\/route\/fractions|\/privacy)\/(?:index\.html)?$/.test(root.location.pathname)
+        ? document.querySelector('header [data-school-navigator]') : null;
+    if (courseSlot) {
       const local = document.createElement('style');
       local.textContent = '.launcher{position:static;display:flex;min-height:44px;width:44px;height:44px;padding:6px;justify-content:center;border-radius:50%;box-shadow:none}.launcher-label{display:none}';
       shadow.append(local);
@@ -235,7 +244,7 @@
     function setOpen(value, returnFocus = true) {
       if (value && !permittedPath(root.location.pathname)) return;
       open = value; panel.hidden = !value; launcher.setAttribute('aria-expanded', String(value));
-      launcher.setAttribute('aria-label', value ? 'Закрыть навигатор' : 'Открыть навигатор по MathExam');
+      launcher.setAttribute('aria-label', value ? 'Закрыть навигатор' : launcherLabel);
       if (value) { updateServiceChoice(); greet(); input.focus(); }
       else {
         cancelPending(true);
@@ -979,7 +988,12 @@
       !document.body.classList.contains('arz-method') &&
       !/^\/(?:trainers|book|b|learning)\//.test(path);
     const publicGrade = root.MathExamPublicAssistantData?.publicGradeRoute?.(root.location.pathname,root.location.search);
-    if (!shelf && (selectedGrade || publicGrade || /^(?:|\?start=(?:part|strips))$/.test(root.location.search)) &&
+    const planSkill = document.referrer === root.location.origin+'/' && [
+      '/ege-profil/trainers/trigonometry.html?topic=equations&skills=1',
+      '/ege-profil/trainers/derivative-t8.html?skills=1',
+      '/ege-profil/trainers/planimetry-yashchenko-t1.html?skills=1'
+    ].some(route => root.location.href === root.location.origin+route);
+    if (!shelf && (selectedGrade || publicGrade || planSkill || /^(?:|\?start=(?:part|strips))$/.test(root.location.search)) &&
         (hub || planes || path.startsWith('/pedagogam/') || document.referrer?.startsWith(root.location.origin + '/')) &&
         !document.getElementById('mx-school-return-script')) {
       document.head.append(element('script', undefined, {
@@ -991,7 +1005,7 @@
     if (document.getElementById('mx-school-style')) return;
     document.body.dataset.mxSchool = hub || 'common';
     document.head.append(element('link', undefined, {
-      id: 'mx-school-style', rel: 'stylesheet', href: '/assets/assistant/school-navigation.css?v=20261215d'
+      id: 'mx-school-style', rel: 'stylesheet', href: '/assets/assistant/school-navigation.css?v=20261227routes'
     }));
     if (hub === 'teacher' && !root.location.search && !document.getElementById('mx-lesson-desk')) {
       document.head.append(element('script', undefined, {
@@ -1000,7 +1014,7 @@
     }
     if (!hub || !root.MathExamPublicAssistantData) return;
     document.head.append(element('script', undefined, {
-      id: 'mx-school-script', src: '/assets/assistant/school-discovery.js?v=20261216a'
+      id: 'mx-school-script', src: '/assets/assistant/school-discovery.js?v=20261227routes'
     }));
   }
   function start() {
@@ -1060,6 +1074,29 @@
     const params = new URLSearchParams(location.search);
     if (['board','learning','embed','embedded','groupLesson','g7-board','room','teacher','exam'].some(k => params.has(k) || incoming?.searchParams.has(k))) return;
     const pagePath = location.pathname.replace(/\/index\.html$/, '/');
+    // Keep the overview distinct from the task map. The edition switch below
+    // handles these links too, without copying the reader's other parameters.
+    if ((pagePath === '/trainers/oge-course/' || pagePath === '/trainers/oge-basics/') &&
+        !window.MathExamBookEdition && !window.OgeCourseSharedMode &&
+        !['homework','print','offline','preview'].some(k => params.has(k)) &&
+        !params.getAll('mode').some(mode => ['exam','teacher'].includes(mode))) {
+      const course = pagePath === '/trainers/oge-course/';
+      const menu = course ? document.querySelector('.site-header .site-nav') : nav;
+      if (menu && !menu.querySelector('a[href="/oge/"],a[href="/oge/?edition=79"]')) {
+        const overview = document.createElement('a');
+        overview.href = '/oge/';
+        overview.textContent = 'Обзор ОГЭ';
+        if (course) menu.querySelector('a[aria-current="page"][href="/trainers/oge-course/"]')?.replaceWith(overview);
+        else {
+          // Leave room for the one-word home link beside the mobile launcher.
+          const home = menu.querySelector('a[href="/"]');
+          if (home) {
+            home.style.flexShrink = '0';
+            home.before(overview);
+          }
+        }
+      }
+    }
     const lessons = {
       "/oge/geometry/task-15-external-angle.html": ["02", "15", [49], "Отметь два внутренних угла, не смежных с внешним. Сравни их сумму с внешним углом."],
       "/trainers/oge-1-5-trainers/percent-table-trainer.html": ["03", "1–5", [12], "Определи, какое число принято за 100 %. Заполни таблицу, начиная с известной пары."],
@@ -1187,9 +1224,10 @@
     if (finder || !lesson || !nav?.attachShadow || document.querySelector('[data-oge-reader-path]')) return;
     const [key, number, printedPages, move] = lesson;
     const edition = pdf ? '79' : '75';
-    // The four multiplication detours do not load the full prerequisite menu.
-    // Use only its return control, and only on a visit from an exercise.
-    if (['33','35','36','37'].includes(key) && (params.has('skillReturn') || params.get('skillReturnMode') === 'tab') &&
+    // The base practice opens decimal division in a separate tab.
+    // Use the existing return control without the full prerequisite menu.
+    const decimalTab = key === '23' && params.get('skillReturnMode') === 'tab';
+    if ((decimalTab || ['33','35','36','37'].includes(key)) && (params.has('skillReturn') || params.get('skillReturnMode') === 'tab') &&
         [...params.keys()].every(k => ['edition','skillReturn','skillReturnMode'].includes(k)) &&
         !window.MathExamBookEdition && !window.MathExamRemediationManaged && !window.MathExamSkillSupport &&
         !document.querySelector('script[data-skill-support-loader],script[src*="skill-support.js"]')) {
@@ -1268,7 +1306,13 @@
     for (const p of pages) {
       const topic = key === '40' ? (p === 31 ? 'Корни' : 'Числа на прямой') : '3 задачи';
       actions.append(link('/books/oge-practice/?edition=' + edition + '&t=' + key + '&p=' + p,topic + ' · с. ' + p,'lesson'));
-      actions.append(link('/books/oge-links.html?edition=' + edition + '&p=' + p + '#find-topic','Указатель · с. ' + p));
+      const indexLink = link('/books/oge-links.html?edition=' + edition + '&p=' + p + '#find-topic','Указатель · с. ' + p);
+      if (key === '23') {
+        indexLink.target = '_blank';
+        indexLink.rel = 'noopener';
+        indexLink.textContent += ' (новая вкладка)';
+      }
+      actions.append(indexLink);
     }
     // Lines 1–5 are a single shared story, not five fixed task types.
     const start = number === '1–5' ? '/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html'

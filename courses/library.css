@@ -74,3 +74,21 @@ body{background:#f8f8f3;color:#12343c}
  #library .links a{min-height:44px}
 }
 @media print{#library .mx-grade,.book-tools{display:none}#library .card{break-inside:avoid}}
+#library .library-top{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;font-size:15px;font-weight:600}
+#library .library-top a{display:inline-flex;align-items:center;min-height:44px}
+#library .library-paths{gap:6px;margin-top:12px}
+#library .library-paths a{justify-content:center;min-height:44px;padding:7px 14px;background:#e4f2ec;border-radius:8px;line-height:1.2}
+#library .library-paths a:hover{color:white;background:#00695f}
+#library .library-paths a+a:before{display:none}
+#library #peterson-7 .links a{min-height:44px;text-decoration:underline}
+@media(min-width:880px){
+ #library .library-top,#library .library-paths{max-width:62%}
+}
+@media(max-width:540px){
+ #library .library-top{justify-content:space-between;gap:0 10px}
+ #library .library-top .eyebrow{display:none}
+ #library .library-top a:last-child{margin-left:auto}
+ #library .library-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #library .library-paths a{padding:7px 5px}
+}
+@media print{#library .library-top a{display:none}}

@@ -219,6 +219,19 @@ async function checkExamFoundations(page, origin) {
  };
  await page.evaluate(() => localStorage.removeItem('mathexam.profile-alphabets.v1.coordinate-method/axes'));
  await page.goto(partTwo + '#task/p2-15-line-plane-1/guided');
+ // The same browser is used at both widths. Start the proof once and
+ // require the completed construction to survive the return and revisit.
+ const proof=page.locator('[data-proof-outline]');
+ if(page.viewportSize().width===320){
+  for(const [index,name] of ['Вдоль CC₁','Диагональ AC','∠C₁AC'].entries()){
+   const question=page.locator('[data-construction="'+index+'"]');
+   await question.waitFor();
+   assert.equal(await page.locator('#step-answer').count(),0);
+   await question.getByRole('button',{name,exact:true}).click();
+  }
+ }
+ await proof.waitFor();
+ assert.equal(await proof.locator('li').count(),3);
  await page.locator('#step-answer').fill('24601');
  await page.getByRole('button',{name:'Карта навыков'}).click();
  await page.getByRole('link',{name:'Выбираю оси и читаю координаты'}).click();
@@ -235,6 +248,7 @@ async function checkExamFoundations(page, origin) {
  assert.match(await page.getByRole('link',{name:'Следующий шаг'}).getAttribute('href'),/#\/coordinate-method\/vector$/);
  await page.getByRole('link',{name:'Вернуться к исходному заданию'}).click();
  assert.equal(await page.locator('#step-answer').inputValue(),'24601');
+ assert.equal(await proof.locator('li').count(),3);
  await page.goto(methods + '#/function-atlas');
  await page.getByRole('combobox',{name:'Функция'}).selectOption('hole');
  assert.equal(await page.locator('.az-atlas select option').count(),25);

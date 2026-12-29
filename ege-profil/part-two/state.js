@@ -96,8 +96,16 @@ function create(storage,options={}){
    return options.locks?.request?options.locks.request(PREFIX+id,action):action();};
   const result=queue.then(run);queue=result.catch(()=>{});return result;
  }
- function recordAttempt(v,{kind,answers,correct,mode,independentEligible}){
+ function recordAttempt(v,{kind,answers,correct,mode,independentEligible,mistake}){
   const record={id:String(Date.now())+'-'+(++serial),kind,answers:answers.map(x=>String(x).slice(0,500)),correct:!!correct,helped:v.helped||mode!=='independent',at:Date.now()};
+  // An error diagnosis alone leaves room for a self-correction. A second
+  // occurrence of this specific error unlocks a concrete hint and records it
+  // in the same transaction, including when another tab just submitted.
+  if(v.taskId.startsWith('p16-')&&!correct&&safe(mistake)){
+   record.mistake=mistake;
+   record.coached=v.attempts.some(a=>a.kind===kind&&a.mistake===mistake);
+   if(record.coached)record.helped=v.helped=true;
+  }
   v.attemptCount++;if(!correct)v.wrong++;v.attempts.push(record);
   // Preserve the first submission and the most recent 59. This is a bounded
   // attempt trace, not an unbounded learner-history export.
@@ -109,7 +117,7 @@ function create(storage,options={}){
   if(outcome==='correct'||outcome==='wrong')recordAttempt(v,{kind:'final',answers:Object.values(visible).map(value=>value.trim()),correct:outcome==='correct',mode,independentEligible});
   return outcome;
  }
- function attempt(id,{kind,answers,correct,mode,independentEligible=false,openFinal=false,saveFinalDraft=false}){return patch(id,v=>{
+ function attempt(id,{kind,answers,correct,mode,independentEligible=false,openFinal=false,saveFinalDraft=false,mistake}){return patch(id,v=>{
   if(kind==='final'&&saveFinalDraft){
    if(openFinal){
     const previous=v.attempts.at(-1);
@@ -118,7 +126,7 @@ function create(storage,options={}){
     if(answers.length>1){if(!v.drafts.final.length)v.drafts.final.push('');v.drafts.final[1]=answers[1];}
    }else v.drafts.final=answers;
   }
-  recordAttempt(v,{kind,answers,correct,mode,independentEligible});
+  recordAttempt(v,{kind,answers,correct,mode,independentEligible,mistake});
  });}
  return {read,patch,attempt,finishEquation,flush:()=>queue,key:id=>PREFIX+id};
 }
@@ -229,8 +237,15 @@ function independentSet(task) {
   case 'p16-exponential-interval':
    answer='['+first+';'+middle+']';
    feedback='Проверьте направление перехода от степени к показателю и подставьте обе границы в исходное неравенство.';break;
-  case 'p16-fixed-log':
   case 'p16-variable-base':
+   if(task.meta?.result==='bounded'){
+    answer='('+first+';'+middle+')';
+    feedback='Сравните нижние границы допустимых значений аргумента и основания. Где основание равно единице?';
+    break;
+   }
+   // The remaining variable-base cases have a ray or the empty set.
+   // falls through
+  case 'p16-fixed-log':
   case 'p16-radical-inequality':
    answer=middle===undefined?'∅':ray(first,middle);
    feedback=family==='p16-radical-inequality'?'Проверьте знак правой части до возведения в квадрат и допустимость каждой границы.':
@@ -264,6 +279,7 @@ function independentSet(task) {
   answers:[answer],feedback,
   format:'Введите всё множество. Примеры записи — [2; 8), {3; 6} или '+variable+' > 9. Для объединения используйте ∪ или «или», для бесконечности — ∞ или inf. Если решений нет, введите «нет».'
  };
+ if(!parameter)field.inequality={...task.meta,steps:task.steps};
  return extra?[field,extra]:[field];
 }
 // Convert a relation into interval notation before using exact rational
@@ -303,6 +319,21 @@ function completeSet(input,variable){
  for(let term of terms){
   term=term.trim();
   if(!term)return null;
+  // The parameter form |a| = c names the same singleton or pair as ±c
+  // only when c is nonnegative. Preserve exact rational comparisons.
+  if(variable==='a'){
+   const magnitude=/^\|\s*a\s*\|\s*=\s*(.+)$/.exec(term)||/^(.+?)\s*=\s*\|\s*a\s*\|$/.exec(term);
+   if(magnitude){
+    const value=parseEndpoint(magnitude[1],false);
+    if(!value)return null;
+    if(value.numerator<0n)tokens.push('(0;0)');
+    else{
+     const c=value.numerator+'/'+value.denominator;
+     tokens.push('{-'+c+';'+c+'}');
+    }
+    continue;
+   }
+  }
   const pair=new RegExp('^(?:'+variable+'\\s*=\\s*)?±\\s*(.+)$').exec(term);
   if(pair){
    if(!/^\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?$/.test(pair[1]))return null;
@@ -343,6 +374,98 @@ function holeMistakes(task,answer){
   !first.right&&!second.left&&second.hi===Infinity;
  return [lowerOK,holeOK].flatMap((ok,i)=>ok?[]:[i+1]);
 }
+// Compare the submitted SET, not its spelling. In particular a forbidden
+// point may be hidden inside a long interval or a union of several pieces.
+function inequalityError(field,actual){
+ const {kind,a,b,c,r,bad,strict,base,p,q,result,right,inside,steps}=field.inequality;
+ const expected=completeSet(field.answers[0],'x');
+ // Use authored fractions instead of rounded decimal representations.
+ const fraction=v=>kind==='variable-log-inequality'&&Math.abs(v)===Math.abs(b)
+  ?(v<0?'-':'')+String(steps[1].answers[0]).replace(/^-/,''):String(v);
+ const point=n=>parseEndpoint(fraction(n),false);
+ const has=n=>{
+  const x=point(n);
+  return actual.some(s=>(compare(s.lo,x)<0||s.left&&compare(s.lo,x)===0)&&
+    (compare(x,s.hi)<0||s.right&&compare(x,s.hi)===0));
+ };
+ const below=n=>actual.length>0&&compare(actual[0].lo,point(n))<0;
+ const above=n=>actual.length>0&&compare(actual.at(-1).hi,point(n))>0;
+ const between=(lo,hi)=>actual.some(s=>compare(s.lo,point(hi))<0&&compare(s.hi,point(lo))>0);
+ const linear=n=>n===0?'x':'x '+(n>0?'− ':'+ ')+fraction(Math.abs(n));
+ const issue=(mistake,hint,next)=>({mistake,hint,next});
+ const zeroDenominator=n=>issue('pole',
+  'В ответ попал нуль исходного знаменателя. Можно ли здесь делить?',
+  `Решите ${linear(n)} = 0. Отметьте найденную точку пустым кружком, даже если числитель там тоже равен нулю.`);
+ switch(kind){
+  case 'rational-repeated':
+   if(has(c))return zeroDenominator(c);
+   if(!has(a))return issue('isolated',
+    'Пропущен нуль числителя. Обязательно ли вместе с ним подходят и соседние числа?',
+    `Приравняйте к нулю (${linear(a)})². Подставьте найденное число в исходную дробь. Если точка подходит отдельно, запишите её в фигурных скобках.`);
+   if(!has(b))return issue('simple-zero',
+    'Пропущен нуль множителя первой степени в числителе. Проверьте знак ≥.',
+    `Подставьте нуль множителя ${linear(b)} в знаменатель. Если он не равен нулю, сравните значение дроби с нулём.`);
+   if(between(b,a)||between(a,c))return issue('even-sign',
+    'Рядом с нулём квадратного множителя в ответ попали лишние числа. Сравните знаки слева и справа.',
+    `Подставьте x = ${String(a-0.5).replace('.',',')} и x = ${String(a+0.5).replace('.',',')} в (${linear(b)})/(${linear(c)}). Как влияет положительный квадрат на знак дроби?`);
+   return issue('rays','Проверьте, все ли части внешних лучей отмечены.',
+    `Проверьте знаки (${linear(b)}) и (${linear(c)}) при x = ${b-1} и x = ${c+1}. Где ещё может измениться знак?`);
+  case 'exponential-inequality':{
+   const baseText=base===0.5?'1/2':String(base);
+   const t='('+baseText+')ˣ';
+   const [low,high]=steps.map(step=>step.answers[0]);
+   if(actual.length===1&&has(low)&&has(high)&&!below(low)&&!above(high))return issue('back-substitution',
+    'Ваши границы относятся к значению степени. Как перейти к показателю x?',
+    `Запишите обе границы в виде степеней с основанием ${baseText}. Сравните показатели этих степеней.`);
+   if(actual.length===1&&compare(actual[0].lo,expected[0].lo)===0&&compare(actual[0].hi,expected[0].hi)===0)return issue('closed',
+    'Границы найдены верно. Проверьте, допускается ли равенство на каждой из них.',
+    `Подставьте пропущенную границу в ${t} и вычислите левую часть. Удовлетворяет ли нуль знаку ≤?`);
+   if(actual.length>1&&(below(p)||above(q)))return issue('quadratic-side',
+    'В ответ включены значения снаружи отрезка. Проверьте знак квадратного трёхчлена за его корнями.',
+    `Положите t = ${t}. Справа от обоих корней каждый линейный множитель положителен. Сравните их произведение с нулём.`);
+   return issue('exponent','Сверьте границы по x с корнями неравенства по t. Проверьте направление перехода.',
+    `Сравните ${t} при x = 0 и x = 1. Какому из двух значений t соответствует меньший показатель?`);
+  }
+  case 'fixed-log-inequality':
+   if(has(c))return zeroDenominator(c);
+   if(has(a))return issue('log-zero','В ответе есть точка с нулевым аргументом логарифма. Проверьте область определения.',
+    `Найдите нуль ${linear(a)}. Чему равна дробь в этой точке и существует ли её логарифм?`);
+   if(between(a,c))return issue('log-negative','На части вашего множества аргумент логарифма отрицателен. Сравните знаки числителя и знаменателя.',
+    `Возьмите x между ${a} и ${c}. Определите знаки ${linear(a)} и ${linear(c)} по отдельности.`);
+   return issue('log-side','Проверьте, с какой стороны от единицы должен лежать положительный аргумент.',
+    `Сравните основание ${base===0.5?'1/2':base===0.25?'1/4':base} с единицей. Для аргумента u найдите знак u − 1 = ${c-a}/(${linear(c)}) на каждом допустимом луче.`);
+  case 'variable-log-inequality':
+   if(has(a+1))return issue('base-one','Вы включили точку, где основание логарифма равно единице. Проверьте допустимость основания.',
+    `Решите ${linear(a)} = 1. Вычеркните найденную точку из обоих случаев.`);
+   if(below(a)||has(a))return issue('base-positive','Для части вашего ответа основание неположительно. Выпишите условие на основание.',
+    `Отметьте на оси только значения, при которых ${linear(a)} > 0. Пересеките с вашим ответом.`);
+   if(below(b)||has(b))return issue('argument-positive','Аргумент логарифма должен быть строго положительным. Проверьте его на границе.',
+    `Решите ${linear(b)} > 0 и наложите это ограничение на оба случая основания.`);
+   if(result==='empty')return issue('empty-intersection',
+    'Проверьте, совместимы ли сравнение аргументов и допустимые значения основания.',
+    `Из ${linear(b)} > 0 выясните, может ли ${linear(a)} быть меньше 1. Для оставшегося случая сравните ${linear(b)} и ${linear(a)}.`);
+   return issue('log-direction','Проверьте оба случая основания. В каком из них логарифм убывает?',
+    `Если 0 < ${linear(a)} < 1, сравните ${linear(b)} ≤ ${linear(a)}. При основании больше 1 проверьте противоположное нестрогое сравнение.`);
+  case 'radical-inequality':
+   if(has(bad)||below(b))return issue('negative-right',
+    'Справа получаются отрицательные значения. Может ли неотрицательный корень быть меньше такого числа?',
+    `До возведения в квадрат решите ${linear(b)} ${strict?'>':'≥'} 0. Пересеките с промежутками, найденными после возведения в квадрат.`);
+   if(actual.length&&compare(actual[0].lo,point(r))===0&&has(r)===strict)return issue('radical-equality',
+    'Проверьте, разрешает ли знак исходного неравенства равенство на границе.',
+    `Подставьте больший корень уравнения (${linear(b)})² = ${linear(-a)} в исходное неравенство со знаком ${strict?'<':'≤'}.`);
+   return issue('radical-side','Проверьте выбор промежутков после возведения в квадрат.',
+    `Разложите (${linear(b)})² − (${linear(-a)}) на множители. Каков знак произведения справа от обоих корней?`);
+  case 'cancelled-inequality':
+   if(has(a))return issue('cancelled-hole',
+    'После сокращения в ответ вернулся нуль исходного знаменателя. Проверьте эту точку в исходной дроби.',
+    `Решите ${linear(a)} = 0 и отметьте запрет на луче. ${a===b?'Что изменится в скобке на границе?':inside?'На сколько частей разделится луч?':'Лежит ли эта точка на луче?'}`);
+   if(a!==b&&!has(b))return issue('lost-edge','Проверьте, можно ли оставить точку равенства.',
+    `Найдите нуль ${linear(b)} и подставьте его в исходный знаменатель ${linear(a)}. Обязательно ли исключать эту точку?`);
+   return issue('cancelled-side','Проверьте, все ли значения на нужной стороне от границы попали в ответ.',
+    `На допустимых x решите ${linear(b)} ${right?'≥':'≤'} 0 и проверьте, где находится нуль исходного знаменателя.`);
+ }
+ return issue('other',field.feedback,'Сравните свой ответ с исходным условием на каждой границе.');
+}
 function openAnswer(field,input){
  const rootList=field.excluded!==undefined;
  const normalize=value=>field.answerFormat==='complete-set'?completeSet(value,field.variable):normalizeAnswerSet(value,rootList);
@@ -356,6 +479,7 @@ function openAnswer(field,input){
   });
  });
  const excluded=rootList?parseEndpoint(String(field.excluded),false):null;
+ if(!correct&&field.inequality)return {recognized:true,correct,...inequalityError(field,actual)};
  const hint=excluded&&actual.some(span=>compare(span.lo,excluded)===0)
   ?'Одна из записанных точек обращает исходный знаменатель в нуль. Подставьте каждый кандидат в исходное уравнение.'
   :field.feedback;

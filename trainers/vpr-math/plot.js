@@ -19,8 +19,8 @@ function render(task,state){
  const pts=validPoints(state.plotPoints,p)?state.plotPoints:[],needed=count(p);
  const x=v=>left+(v-b.minX)*scale,y=v=>top+(b.maxY-v)*scale;
  let svg='';
- for(let i=b.minX;i<=b.maxX;i++)svg+=`<path d="M${x(i)} ${top}V${bottom}" stroke="${i===0?'#748e69':'#d9e5d0'}" stroke-width="${i===0?1.5:.6}"/><text x="${x(i)}" y="${bottom+18}" text-anchor="middle" font-size="10" fill="#65746a">${i}</text>`;
- for(let i=b.minY;i<=b.maxY;i++)svg+=`<path d="M${left} ${y(i)}H${right}" stroke="${i===0?'#748e69':'#d9e5d0'}" stroke-width="${i===0?1.5:.6}"/><text x="${left-10}" y="${y(i)+3}" text-anchor="end" font-size="10" fill="#65746a">${i}</text>`;
+ for(let i=b.minX;i<=b.maxX;i++)svg+=`<path d="M${x(i)} ${top}V${bottom}" stroke="${i===0?'#748e69':'#d9e5d0'}" stroke-width="${i===0?1.5:.6}"/><text x="${x(i)}" y="${bottom+18}" text-anchor="middle" font-size="12" fill="#394d40">${i}</text>`;
+ for(let i=b.minY;i<=b.maxY;i++)svg+=`<path d="M${left} ${y(i)}H${right}" stroke="${i===0?'#748e69':'#d9e5d0'}" stroke-width="${i===0?1.5:.6}"/><text x="${left-10}" y="${y(i)+3}" text-anchor="end" font-size="12" fill="#394d40">${i}</text>`;
  const distinct=new Set(pts.map(q=>q[0])).size===pts.length;
  if(pts.length===needed&&distinct){
   let path='';
@@ -32,11 +32,22 @@ function render(task,state){
  let message=`Отметь ${needed===3?'три':'две'} точки с разными x. Нажми на сетку или введи координаты.`;
  if(pts.length&&pts.length<needed)message=`Отмечено ${pts.length} из ${needed} точек. Продолжай построение.`;
  const ok=correct(pts,p);
- if(pts.length===needed)message=ok?'Построение верно: выбранные точки лежат на заданном графике.':!distinct?'Абсциссы совпали. Выбери точки с разными x.':'Одна из точек не подходит. Подставь её x в формулу и проверь y.';
+ if(pts.length===needed){
+  if(ok)message='Построение верно. Все выбранные точки лежат на заданном графике.';
+  else if(!distinct)message='Абсциссы совпали. Выбери точки с разными x.';
+  else{
+   const [u,v]=pts.find(([x,y])=>y!==yValue(p,x));
+   message=`Проверь точку (${u}; ${v}). `+(p.kind==='parabola'?
+    `Подставь x = ${u} в скобки, возведи результат в квадрат и учти сдвиг по вертикали.`:
+    `При x = ${u} сравни произведение kx с разностью ${v} − (${p.b}).`);
+  }
+ }
  const coord=pts.length?pts.map(q=>'('+q.join('; ')+')').join(', '):'пока не выбраны';
- const equation=p.kind==='parabola'?`y = (x ${p.h<0?'+ '+Math.abs(p.h):'− '+p.h})² ${p.k<0?'− '+Math.abs(p.k):'+ '+p.k}`:`y = ${p.k}x ${p.b<0?'− '+Math.abs(p.b):'+ '+p.b}`;
+ // The coefficient is the question in these tasks. Opening the lab still counts as help.
+ const unknown=p.kind==='line'&&/^g7-linear-function-[56]$/.test(task.id)&&!state.solved?.at(-1);
+ const equation=p.kind==='parabola'?`y = (x ${p.h<0?'+ '+Math.abs(p.h):'− '+p.h})² ${p.k<0?'− '+Math.abs(p.k):'+ '+p.k}`:`y = ${unknown?'k':p.k}x ${p.b<0?'− '+Math.abs(p.b):'+ '+p.b}`;
  const rectangle=`x="${left}" y="${top}" width="${right-left}" height="${bottom-top}"`;
- return `<details class="plot-lab"><summary>Построить ${noun} на сетке</summary><p>Задача: ${equation}. ${p.kind==='parabola'?'Удобно начать с вершины и двух симметричных точек.':'Выбери две точки с разными абсциссами.'}</p><svg id="interactive-plot" viewBox="0 0 ${width} ${height}" role="img" aria-label="Координатная сетка. Точки можно вводить в полях ниже." data-plot-task="${esc(task.id)}"><defs><clipPath id="plot-clip"><rect ${rectangle}/></clipPath></defs><rect ${rectangle} fill="#fafcf7"/>${svg}<text x="${right+10}" y="${bottom+18}" font-size="12" fill="#176848">x</text><text x="${left-12}" y="${top-10}" font-size="12" fill="#176848">y</text></svg><p class="plot-message ${ok?'ok':''}" role="status">${esc(message)}</p><div class="plot-inputs"><label>x <input id="plot-x" type="number" min="${b.minX}" max="${b.maxX}" step="1" aria-label="Координата x"></label><label>y <input id="plot-y" type="number" min="${b.minY}" max="${b.maxY}" step="1" aria-label="Координата y"></label><button type="button" data-action="plot-add" class="btn small secondary">Добавить точку</button><button type="button" data-action="plot-clear" class="text-btn">Очистить</button></div><p class="format-help">Точки: ${esc(coord)}. Построение дополняет шаги и не даёт отдельных баллов.</p></details>`;
+ return `<details class="plot-lab"><summary>Построить ${noun} на сетке</summary><p>Задача: ${equation}. ${p.kind==='parabola'?'Удобно начать с вершины и двух симметричных точек.':unknown?'При x = 0 высота равна свободному слагаемому. Вторую точку возьми из условия.':'Выбери две точки с разными абсциссами.'}</p><svg id="interactive-plot" viewBox="0 0 ${width} ${height}" role="img" aria-label="Координатная сетка. Точки можно вводить в полях ниже." data-plot-task="${esc(task.id)}"><defs><clipPath id="plot-clip"><rect ${rectangle}/></clipPath></defs><rect ${rectangle} fill="#fafcf7"/>${svg}<text x="${right+10}" y="${bottom+18}" font-size="12" fill="#176848">x</text><text x="${left-12}" y="${top-10}" font-size="12" fill="#176848">y</text></svg><p class="plot-message ${ok?'ok':''}" role="status">${esc(message)}</p><div class="plot-inputs"><label>x <input id="plot-x" type="number" min="${b.minX}" max="${b.maxX}" step="1" aria-label="Координата x"></label><label>y <input id="plot-y" type="number" min="${b.minY}" max="${b.maxY}" step="1" aria-label="Координата y"></label><button type="button" data-action="plot-add" class="btn small secondary">Добавить точку</button><button type="button" data-action="plot-clear" class="text-btn">Очистить</button></div><p class="format-help">Точки: ${esc(coord)}. Построение дополняет шаги и не даёт отдельных баллов.</p></details>`;
 }
 function point(event,svg,p){
  const b=bounds(p),{scale,left,top,right,bottom}=plotBox(b);

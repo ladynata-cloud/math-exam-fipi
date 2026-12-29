@@ -41,8 +41,10 @@ test('Published OGE entrances and scoped returns',()=>{
 
 test('OGE exercises keep the original route, task, family, topic and picker',()=>{
  assert.ok(read('oge/skills/index.html').includes(engine));
- const code=section(engine,'  function esc(s)','  function sourceLinksHTML(')+'percentSupport';
- const offer=(state,search='')=>run(code,{window:{location:{protocol:'https:',search}},state,
+ // Exercise the actual supportHref implementation in both page editions.
+ const code=section(engine,'  function bookHref(href)','  function updateNavigation(')+
+  section(engine,'  function esc(s)','  function sourceLinksHTML(')+'percentSupport';
+ const offer=(state,search='',pdfEdition=false)=>run(code,{pdfEdition,topics:[],window:{location:{protocol:'https:',search}},state,
   storageAvailable:true,routeEntry:x=>!!x});
  for(const [topic,skillId,activeRun] of [
   ['n4','n4-percent-base','route-practical-n4-percent'],
@@ -53,6 +55,7 @@ test('OGE exercises keep the original route, task, family, topic and picker',()=
  ]){
   const state={topic,activeRun,mode:'creative',map:true};
   const html=offer(state)({skillId});
+  assert.equal(offer(state,'?edition=79',true)({skillId}),html);
   const href=html.match(/href="([^"]+)"/)[1].replace(/&amp;/g,'&');
   assert.ok(href.startsWith(url+'oge-skills'));
   const dest=course(href.slice(href.indexOf('?')));

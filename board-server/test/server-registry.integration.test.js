@@ -152,6 +152,299 @@ function authPayload(room, participant, extra = {}) {
   return { roomId: room.roomId, token: participant.token, ...extra };
 }
 
+const probe = socket => socket.timeout(6500).emitWithAck('room:probe');
+
+async function probeFixture(t) {
+  const server = await startServer();
+  const sockets = [];
+  t.after(async () => {
+    for (const socket of sockets) socket.disconnect();
+    await server.stop();
+  });
+  const room = await createRoom(server.baseUrl);
+  async function join(role, target = room) {
+    const { socket } = await connectParticipant(server.baseUrl, target, role);
+    sockets.push(socket);
+    return socket;
+  }
+  return { room, baseUrl: server.baseUrl, join };
+}
+
+test('room probe reaches only joined tabs of the opposite role and leaves the sheet and turn intact', async t => {
+  const { baseUrl, room, join } = await probeFixture(t);
+  const teacher = await join('teacher');
+  const duplicate = await join('teacher');
+  const other = await join('student', await createRoom(baseUrl));
+  const checkedTabs = [];
+  duplicate.on('room:peer-check', ack => { checkedTabs.push('duplicate'); ack(false); });
+  other.on('room:peer-check', ack => { checkedTabs.push('other'); ack(true); });
+  const unjoined = createSocketClient(baseUrl, { forceNew: true, reconnection: false });
+  t.after(() => unjoined.disconnect());
+  await waitForSocketEvent(unjoined, 'connect');
+  assert.deepEqual(await probe(unjoined), { status: 'unavailable' });
+  assert.deepEqual(await unjoined.timeout(2500).emitWithAck('room:probe', {
+    roomId: room.roomId, token: room.teacherToken
+  }), { status: 'unavailable' });
+  assert.deepEqual(await probe(teacher), { status: 'offline' });
+
+  const student = await join('student');
+  const another = await join('student');
+  teacher.emit('board:stroke-end', {
+    pageIndex: 0, stroke: { kind: 'path', points: [{ x: 1, y: 1 }, { x: 2, y: 2 }] }
+  });
+  teacher.emit('control:grant', {});
+  const state = () => {
+    const response = waitForSocketEvent(teacher, 'room:state');
+    teacher.emit('room:state');
+    return response;
+  };
+  const before = await state();
+  assert.equal(before.state.pages[0].strokes.length, 1);
+  assert.equal(before.state.control, before.state.participants.find(p => p.role === 'student').id);
+  let requests = 0;
+  student.on('room:peer-check', (...args) => {
+    requests++;
+    assert.equal(args.length, 1, 'the peer receives only an ack function');
+    args[0](true);
+  });
+  another.on('room:peer-check', ack => ack(false));
+  teacher.on('room:peer-check', ack => ack(true));
+  assert.deepEqual(await teacher.timeout(2500).emitWithAck('room:probe', { role: 'teacher' }), { status: 'unavailable' });
+  assert.deepEqual(await probe(teacher), { status: 'ok' });
+  assert.deepEqual(await probe(duplicate), { status: 'busy' });
+  assert.deepEqual(checkedTabs, []);
+  const duplicateChecked = waitForSocketEvent(duplicate, 'room:peer-check');
+  assert.deepEqual(await probe(student), { status: 'ok' });
+  await duplicateChecked;
+  assert.deepEqual(await state(), before);
+  assert.equal(requests, 1);
+  assert.deepEqual(checkedTabs, ['duplicate']);
+});
+
+test('room probe times out on legacy tabs and accepts only a literal true confirmation', async t => {
+  const { join } = await probeFixture(t);
+  const teacher = await join('teacher');
+  const student = await join('student');
+  teacher.on('room:peer-check', ack => ack({ ready: true }));
+  assert.deepEqual(await probe(student), { status: 'timeout' });
+  const pending = probe(teacher);
+  assert.deepEqual(await probe(teacher), { status: 'busy' });
+  assert.deepEqual(await pending, { status: 'timeout' });
+});
+
+test('room probe drops delayed acknowledgements after either socket changes rooms', async t => {
+  const { baseUrl, join } = await probeFixture(t);
+  const teacher = await join('teacher');
+  const student = await join('student');
+  const second = await createRoom(baseUrl);
+  const firstCheck = waitForSocketEvent(student, 'room:peer-check');
+  const reverseCheck = waitForSocketEvent(teacher, 'room:peer-check');
+  const first = probe(teacher), reverse = probe(student);
+  const [studentAck, teacherAck] = await Promise.all([firstCheck, reverseCheck]);
+  const joined = waitForSocketEvent(student, 'room:state');
+  student.emit('room:join', { roomId: second.roomId, role: 'student', token: second.studentToken, proto: 2 });
+  await joined;
+  studentAck(true);
+  teacherAck(true);
+  assert.deepEqual(await first, { status: 'timeout' });
+  assert.deepEqual(await reverse, { status: 'unavailable' });
+});
+
+async function readRoom(socket) {
+  const response = waitForSocketEvent(socket, 'room:state');
+  socket.emit('room:state');
+  return (await response).state;
+}
+
+function rejoin(socket, room, role) {
+  const response = waitForSocketEvent(socket, 'room:state');
+  const token = role === 'teacher' ? room.teacherToken : room.studentToken;
+  socket.emit('room:join', { roomId: room.roomId, role, token, proto: 2 });
+  return response;
+}
+
+test('the room check returns sheet metadata only, bound to the current session', async t => {
+  const { room, baseUrl, join } = await probeFixture(t);
+  const teacher = await join('teacher');
+  const pupil = await join('student');
+  const check = socket => socket.timeout(3000).emitWithAck('room:check');
+  const outside = createSocketClient(baseUrl, { reconnection: false });
+  t.after(() => outside.disconnect());
+  assert.equal(await check(outside), null);
+  const { boardSync } = await rejoin(pupil, room, 'student');
+  assert.equal(boardSync, 1);
+  const empty = await check(pupil);
+  const stroke = { objectId: 'teacher-mark', kind: 'text', text: 'private work' };
+  teacher.emit('board:text-add', { pageIndex: 0, stroke });
+  const before = await readRoom(teacher);
+  const expected = { currentPage: 0, control: before.control, controlVersion: before.controlVersion,
+    pages: [[before.pages[0].id, 'grid', 1, stroke.objectId]] };
+  assert.deepEqual(await check(pupil), expected);
+  assert.deepEqual(await check(teacher), expected);
+  assert.deepEqual(await readRoom(teacher), before, 'checking changes neither the sheet nor the turn');
+  teacher.emit('board:stroke-undo', { pageIndex: 0 });
+  assert.deepEqual(await check(teacher), empty);
+  const other = await createRoom(baseUrl);
+  await rejoin(pupil, other, 'student');
+  assert.equal((await check(pupil)).pages[0][0], other.state.pages[0].id);
+});
+
+test('only a successful room switch releases the old turn, presence and event stream', async t => {
+  const { baseUrl, room, join } = await probeFixture(t);
+  const other = await createRoom(baseUrl);
+  const teacher = await join('teacher');
+  const student = await join('student');
+  const teacherB = await join('teacher', other);
+  const grant = waitForSocketEvent(student, 'control:changed');
+  teacher.emit('control:grant', {});
+  const firstTurn = await grant;
+  const repeated = await rejoin(student, room, 'student');
+  assert.equal(repeated.control, firstTurn.control);
+  assert.equal(repeated.controlVersion, firstTurn.controlVersion);
+  assert.equal(repeated.state.participants.find(p => p.role === 'student').onlineCount, 1);
+
+  const rejected = waitForSocketEvent(student, 'room:error');
+  student.emit('room:join', { roomId: other.roomId, role: 'student', token: 'invalid' });
+  await rejected;
+  const retained = await readRoom(student);
+  assert.equal(retained.roomId, room.roomId);
+  assert.equal(retained.control, firstTurn.control);
+  const received = waitForSocketEvent(student, 'board:bg-change');
+  teacher.emit('board:bg-change', { pageIndex: 0, bg: 'lined' });
+  await received;
+  assert.equal((await readRoom(teacher)).control, firstTurn.control);
+
+  const notices = [];
+  teacher.on('participants:state', data => notices.push(data.participants.find(p => p.role === 'student').onlineCount));
+  teacher.on('control:changed', data => notices.push(data.control));
+  await rejoin(student, other, 'student');
+  const oldRoom = await readRoom(teacher);
+  const oldStudent = oldRoom.participants.find(p => p.role === 'student');
+  assert.equal(oldStudent.onlineCount, 0);
+  assert.equal(oldStudent.connected, false);
+  assert.equal(oldRoom.control, room.state.control);
+  assert.equal(oldRoom.controlVersion, firstTurn.controlVersion + 1);
+  assert.deepEqual(notices, [0, room.state.control]);
+  assert.deepEqual(await probe(teacher), { status: 'offline' });
+  // Observe both rooms in a known order, without sleeping for a missing event.
+  const updates = [];
+  student.on('board:bg-change', data => updates.push(data.bg));
+  teacher.emit('board:bg-change', { pageIndex: 0, bg: 'blank' });
+  assert.equal((await readRoom(teacher)).pages[0].bg, 'blank');
+  const newUpdate = waitForSocketEvent(student, 'board:bg-change', data => data.bg === 'lined');
+  teacherB.emit('board:bg-change', { pageIndex: 0, bg: 'lined' });
+  await newUpdate;
+  assert.deepEqual(updates, ['lined']);
+});
+
+test('role changes count each tab once and return the turn only after the last student leaves', async t => {
+  const { room, join } = await probeFixture(t);
+  const teacher = await join('teacher');
+  const first = await join('student');
+  const second = await join('student');
+  const grant = waitForSocketEvent(first, 'control:changed');
+  teacher.emit('control:grant', {});
+  const studentTurn = await grant;
+  const counts = state => Object.fromEntries(state.participants.map(p => [p.role, p.onlineCount]));
+  await rejoin(first, room, 'teacher');
+  const stillOnline = await readRoom(teacher);
+  assert.deepEqual(counts(stillOnline), { teacher: 2, student: 1 });
+  assert.equal(stillOnline.control, studentTurn.control);
+  await rejoin(second, room, 'teacher');
+  const left = await readRoom(teacher);
+  assert.deepEqual(counts(left), { teacher: 3, student: 0 });
+  assert.equal(left.control, room.state.control);
+  assert.equal(left.controlVersion, studentTurn.controlVersion + 1);
+  const changed = waitForSocketEvent(teacher, 'participants:state');
+  first.disconnect();
+  assert.deepEqual(counts(await changed), { teacher: 2, student: 0 });
+});
+
+test('a forced turn change reconciles the old writer once before new strokes arrive', async t => {
+  const { join } = await probeFixture(t);
+  const teacher = await join('teacher'), pupil = await join('student');
+  const given = waitForSocketEvent(pupil, 'control:changed');
+  teacher.emit('control:grant', {});
+  await given;
+  const ink = { pageIndex: 0, stroke: { kind: 'path', points: [{ x: 20, y: 10 }] } };
+  const written = waitForSocketEvent(teacher, 'board:stroke-end');
+  pupil.emit('board:stroke-end', ink);
+  const accepted = (await written).stroke;
+  const order = [];
+  for (const name of ['control:changed', 'board:page-state', 'board:stroke-end']) {
+    pupil.on(name, () => order.push(name));
+  }
+  const sync = waitForSocketEvent(pupil, 'board:page-state');
+  const next = waitForSocketEvent(pupil, 'board:stroke-end');
+  teacher.emit('control:revoke', {});
+  teacher.emit('control:revoke', {});
+  teacher.emit('board:stroke-end', ink);
+  assert.deepEqual((await sync).page.strokes, [accepted]);
+  const after = (await next).stroke;
+  pupil.emit('board:clear-page', { pageIndex: 0 });
+  assert.deepEqual((await readRoom(pupil)).pages[0].strokes, [accepted, after]);
+  assert.deepEqual(order, ['control:changed', 'board:page-state', 'board:stroke-end']);
+});
+
+test('commands from an earlier turn cannot change the page or surrender a newly granted turn', async t => {
+  const { join } = await probeFixture(t);
+  const teacher = await join('teacher'), student = await join('student');
+  const first = waitForSocketEvent(student, 'control:changed');
+  teacher.emit('control:grant', {});
+  const previous = await first;
+  const ink = { pageIndex: 0, stroke: { kind: 'text', text: 'lesson' } };
+  const written = waitForSocketEvent(teacher, 'board:text-add');
+  student.emit('board:text-add', { ...ink, controlVersion: previous.controlVersion });
+  await written;
+  const current = waitForSocketEvent(student, 'control:changed', item => item.controlVersion === previous.controlVersion + 2);
+  teacher.emit('control:revoke', {});
+  teacher.emit('board:text-add', ink);
+  teacher.emit('control:grant', {});
+  const granted = await current;
+  const expected = await readRoom(student);
+  assert.equal(expected.pages[0].strokes.length, 2);
+  for (const name of ['board:text-add', 'board:stroke-undo', 'board:clear-page', 'control:release']) {
+    student.emit(name, { ...ink, controlVersion: previous.controlVersion });
+    assert.deepEqual(await readRoom(student), expected);
+  }
+  student.emit('control:release', { controlVersion: granted.controlVersion });
+  assert.notEqual((await readRoom(student)).control, granted.control);
+});
+
+test('drawing events relay only the drawing fields, including legacy text and object forms', async t => {
+  const { room, join } = await probeFixture(t);
+  const teacher = await join('teacher');
+  const student = await join('student');
+  const points = [{ x: 1, y: 2 }, { x: 3, y: 4 }];
+  async function draw(event, data) {
+    const response = waitForSocketEvent(student, event);
+    teacher.emit(event, {
+      roomId: room.roomId, token: room.teacherToken, internal: 'private', pageIndex: 0, ...data
+    });
+    const delivered = await response;
+    assert.deepEqual(Object.keys(delivered).sort(), ['pageIndex', ...Object.keys(data)].sort());
+    assert.equal(delivered.pageIndex, 0);
+    return delivered;
+  }
+  const path = { kind: 'path', points };
+  const start = await draw('board:stroke-start', { stroke: path });
+  assert.equal(start.stroke.authorId, room.state.control);
+  assert.deepEqual(start.stroke.points, points);
+  for (const update of [{ kind: 'path', points }, { kind: 'line', end: points[1] }]) {
+    assert.deepEqual(await draw('board:stroke-points', update), { pageIndex: 0, ...update });
+  }
+  const end = await draw('board:stroke-end', { stroke: path });
+  assert.deepEqual(end.stroke.points, points);
+  const objects = [end.stroke];
+  for (const key of ['stroke', 'text', 'object']) {
+    const delivered = await draw('board:text-add', { [key]: { kind: 'text', text: key } });
+    assert.equal(delivered[key].authorId, room.state.control);
+    assert.equal(delivered[key].text, key);
+    objects.push(delivered[key]);
+  }
+  assert.deepEqual((await readRoom(student)).pages[0].strokes, objects);
+});
+
 function bridgeState(room, participant, trainerId, state, extra = {}) {
   return authPayload(room, participant, {
     trainerId,
@@ -197,6 +490,7 @@ test('valid registry endpoint, health, CORS, and room API are compatible', async
   assert.equal(typeof health.roomTtlMs, 'number');
   assert.equal(typeof health.roomCleanupIntervalMs, 'number');
   assert.equal(health.features.roomTtlCleanup, true);
+  assert.equal(health.features.boardSync, 1);
   assert.equal(health.registryLoaded, true);
   assert.equal(health.registrySchemaVersion, 1);
   assert.equal(health.registryDigest, registry.digest);

@@ -608,6 +608,17 @@
   .badge.ok { background: #d6f1d6; color: #1f5520; border: 1px solid #a9d8a9; }
   .badge.err { background: #fadcdc; color: #7d1f1f; border: 1px solid #e4a8a8; }
   .err-text { color: #7d1f1f; }
+  .library-card, #lib-detail-meta { overflow-wrap: anywhere; }
+  @media (max-width: 520px) {
+    .card, .guide-panel { min-width: 0; }
+    .form-row label, .form-row input, .form-row select { min-width: 0; max-width: 100%; }
+    .tab-bar { position: static; }
+    .tab-panel, .guide-shell, .library-list, .library-grid, .uni-program-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .manual-mode input, .manual-mode button { max-width: 100%; }
+    .admin-details { overflow-x: auto; }
+  }
 </style>
 </head>
 <body>
