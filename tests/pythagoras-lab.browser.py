@@ -42,6 +42,14 @@ def check(browser, url, width, out):
     launcher = get('#maxexam-public-assistant .launcher')
     expect(launcher).to_be_visible()
     assert launcher.bounding_box()['y'] < get('main').bounding_box()['y']
+    home = get('[data-mathexam-home-link]')
+    expect(home).to_have_attribute('href', '/')
+    expect(home).to_have_attribute('target', '_self')
+    box = home.bounding_box()
+    assert box and box['height'] >= 44 and box['y'] >= 0
+    assert box['x'] >= 0 and box['x'] + box['width'] <= width
+    home.click(trial=True)
+    page.mouse.move(0, 0)
     hit('#maxexam-public-assistant .launcher')
     expect(get('#maxexam-public-assistant .panel')).to_be_visible()
     page.keyboard.press('Escape')
