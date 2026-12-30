@@ -1,3 +1,8 @@
+# 30 декабря 2026 — от двух скидок к самостоятельной проверке
+
+- [Выпуск №1373](https://github.com/ladynata-cloud/math-exam-fipi/pull/1373) на `27c23a05` опубликован [GitHub Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52605404829). На сайте проверены тематический разбор процентов, выбор задания и мастерская шестого класса.
+- [Маршрут по процентам](tasks/PERCENT_ROUTE_20261230.md) связывает школьный разбор, самостоятельные задачи и проверку через несколько дней. Состояние выпуска фиксируется в PR и Pages.
+
 # 30 декабря 2026 — тематические разборы
 
 - Проверена публикация [предыдущего изменения №1372](https://github.com/ladynata-cloud/math-exam-fipi/pull/1372) на основной ветке. [Сборка Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52491525998) для `bd1ecb55` завершилась успешно.

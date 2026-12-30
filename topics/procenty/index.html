@@ -95,7 +95,36 @@
 <p><strong>Задача.</strong> В кружках занимаются 45 из 150 учеников. Сколько это процентов?</p>
 <div class="table-scroll" role="region" aria-label="Соответствие величин в задаче об учениках" tabindex="0"><table><thead><tr><th scope="col">Ученики</th><th scope="col">Процент</th></tr></thead><tbody><tr><td>150 учеников</td><td>100%</td></tr><tr><td>45 учеников</td><td><var>p</var>%</td></tr></tbody></table></div>
 <ol class="solution-steps"><li><p class="formula">45 : 150 = p : 100</p><p>За целое принимаем всех 150 учеников.</p></li><li><p class="formula">p = 45 · 100 : 150 = 30</p><p>В кружках занимаются 30% учеников.</p></li></ol></section>
-<section aria-labelledby="change"><h2 id="change">Скидка и повторное изменение цены</h2><div class="worked-example"><p>Рюкзак стоил 1200 рублей. Сначала цену снизили на 15%, затем новую цену увеличили на 15%. Вернулась ли начальная цена?</p><p class="formula">1200 · 15 : 100 = 180; 1200 − 180 = 1020</p><p class="formula">1020 · 15 : 100 = 153; 1020 + 153 = 1173</p><p>Нет: после скидки за 100% принимаем уже 1020 рублей, а не 1200. Поэтому одинаковые проценты дают разные суммы.</p></div><p>Продолжение: <a href="/school/peterson6/topics/zadachi-na-procenty/">задачи на проценты по темам Петерсон, 6 класс</a> и <a href="/ege-baza/topics/izmenenie-tseny-procenty/">изменение цены на ЕГЭ базового уровня</a>.</p></section>
+<section aria-labelledby="change">
+<h2 id="change">Скидка и повторное изменение цены</h2>
+<p>Рюкзак стоил 1 200 ₽. Сначала цену снизили на 15 %, затем новую цену увеличили на 15 %. Вернулась ли начальная цена?</p>
+<p><strong>Сделай прогноз.</strong> Какая сумма больше — скидка или прибавка? Запиши, от какой цены считаешь каждую.</p>
+<details class="worked-example">
+<summary>Сравнить два ценника</summary>
+<p>Сначала за 100 % берём 1 200 ₽. Скидка составляет 1 200 · 15 : 100 = 180 ₽. Остаётся 1 020 ₽.</p>
+<p>Теперь за 100 % берём 1 020 ₽. Прибавка составляет 1 020 · 15 : 100 = 153 ₽.</p>
+<p>Новая цена 1 020 + 153 = 1 173 ₽. Скидка на 27 ₽ больше прибавки.</p>
+</details>
+<div class="tp"><div class="tp-panel">
+<p class="tp-row" id="sheet-back" style="margin-bottom:14px" hidden><a class="tp-primary">← Продолжить свою задачу</a></p>
+
+<h3>Проверь, от чего считать второй процент</h3>
+<div class="tp-row tp-gap"><a id="discount-start" class="tp-primary" href="/school-discovery/percent-check.html#skidki">Разобрать две скидки →</a>
+<a href="/school-discovery/percent-check.html">Решить самому · Вода в баке</a></div>
+<p class="tp-note"><a href="/#two-shops">Вернуться к двум магазинам</a> · <a href="/trainers/oge-basics/percentages/percent-change.html#two-changes">ОГЭ · Два изменения подряд</a></p>
+</div></div>
+<script>
+{
+  const sheet = new URLSearchParams(location.search).get('sheet');
+  if (['skidki','water','club','week'].includes(sheet)) {
+    const back = document.getElementById('sheet-back');
+    back.querySelector('a').href = '/school-discovery/percent-check.html#' + sheet;
+    back.hidden = false;
+    document.getElementById('discount-start').classList.remove('tp-primary');
+  }
+}
+</script>
+<p>Продолжение: <a href="/school/peterson6/topics/zadachi-na-procenty/">задачи на проценты по темам Петерсон, 6 класс</a> и <a href="/ege-baza/topics/izmenenie-tseny-procenty/">изменение цены на ЕГЭ базового уровня</a>.</p></section>
 <p><a href="/widgets/play.html?kind=price">Проверить ошибку в другом чеке</a> · <a href="/downloads/widgets/procenty-10-minut.pdf">Лист на 10 минут для ученика и преподавателя (PDF)</a></p>
 
 <section aria-labelledby="check"><h2 id="check">Как не перепутать три типа задач</h2>
