@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "6981d8daddd796734fd38f493d209f9837103154",
+  "baseSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -2191,8 +2191,8 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "grade7/index.html": {
-      "beforeSha256": "eb2f27f7bca56e3e176177aed7acbd2fe8b713c4cafd9a8c869e8ceaf7e29a2a",
-      "afterSha256": "754dd210f462b84b1d45115727e55c10f8ee102d28e89bf803a13856bfd6ff5d",
+      "beforeSha256": "75aa68ab7d45d1955f6f3e30ee86643a50770671208c235756b3b1f113df0539",
+      "afterSha256": "43b79d3d28493e10a37d6a938e8bde33398d90c526fff10f8d4d9fc7cf3a3437",
       "placement": "before-head-close"
     },
     "laboratory/index.html": {
@@ -11362,6 +11362,15 @@
       },
       "reason": "Preserve both navigator tags on the reviewed percentage lesson and its return links.",
       "bindingScope": "Only the declared page, bound to the reviewed source commit."
+    },
+    {
+      "previousBaseSha": "6981d8daddd796734fd38f493d209f9837103154",
+      "sourceBaseSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "task": "docs/tasks/MCKO7_2026.md",
+      "changedPaths": [
+        "grade7/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [
