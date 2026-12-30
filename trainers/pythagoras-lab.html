@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Теорема Пифагора · Один квадрат или два? | MathExam</title>
+<meta name="description" content="Опыт по геометрии для 8 класса. Передвинь четыре треугольника, объясни равенство площадей и реши задачу про экран.">
+<link rel="canonical" href="https://mathexam.space/trainers/pythagoras-lab.html">
+<meta name="theme-color" content="#f8f6ed">
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#102f3d;--sub:#495f64;--line:#d5ddd6;--teal:#086a60;--aqua:#ccebe1;--paper:#f8f6ed;--rust:#a33e17;--white:#fffefa;--serif:Georgia,"Times New Roman",serif;
+ font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--paper);font-size:17px;line-height:1.45}
+*{box-sizing:border-box}
+body,h1,h2,p,figure{margin:0}
+[hidden]{display:none!important}
+button,a,input{font:inherit;color:inherit;touch-action:manipulation}
+button,a{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{border:0;background:none;padding:0;text-align:inherit}
+button,a{text-underline-offset:4px}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #e36222;outline-offset:4px}
+button:disabled{cursor:default}
+a:hover,.text:hover{text-decoration:underline}
+svg{display:block}
+.shell{width:min(1120px,94%);margin:auto}
+header,.brand,.share,.steps,.step,.tools,.strip,.foot,.choice,.link,.play,.next,.go,.navlinks,.labelrow,.follow,.ratio,.formline{display:flex;align-items:center}
+header,.strip,.foot,.labelrow{justify-content:space-between;gap:14px}
+header{padding:17px 0;border-bottom:1px solid #bdcac5}
+.brand,.link,.next,.share,.go{text-decoration:none;gap:.55em}
+.brand{font-size:23px;font-weight:800;letter-spacing:-.9px;gap:8px}
+.brand svg{width:35px}
+.navlinks{gap:28px;font-size:15px;font-weight:600}
+.share{border:1px solid #b5c5bf;border-radius:40px;height:42px;padding:0 16px;color:var(--teal)}
+.share svg,.link svg,.next svg,.go svg,.play svg{width:20px;height:20px;flex:none}
+.share:hover{background:#e4eee7}
+.strip{padding:22px 0}
+.section-name,.eyebrow,.tiny{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:750}
+.section-name{color:var(--teal)}
+.steps{gap:22px}
+.step{min-height:42px;gap:7px;color:var(--sub);font-weight:600;font-size:15px}
+.step b{display:grid;place-items:center;background:#e7e9e0;width:26px;height:26px;font-size:13px;border-radius:50%}
+.step[aria-current=step]{color:var(--teal)}
+.step[aria-current=step] b,.step:hover b{background:var(--teal);color:white}
+.stage{display:grid;grid-template-columns:1.09fr 1fr;align-items:stretch;border:1px solid var(--line);border-radius:26px;background:var(--white);overflow:hidden;box-shadow:0 10px 30px #173e3710}
+.board{background-color:var(--ink);color:white;display:flex;flex-direction:column;align-items:center;position:relative;justify-content:center;min-width:0;padding:20px 22px 18px;isolation:isolate}
+.board:has(#drawing:not([hidden])){justify-content:flex-start}
+.board:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,#21515f70,transparent 73%),radial-gradient(#70999856 1px,transparent 1.2px) center/20px 20px}
+.labelrow{width:100%;color:#deeee9}
+.tiny{font-size:11px;letter-spacing:1.4px}
+.ratio{gap:5px}
+.ratio button{color:#e3f2eb;border:1px solid #729698;font-size:14px;font-variant-numeric:tabular-nums;min-width:54px;text-align:center;border-radius:99px;min-height:36px}
+.ratio [aria-pressed=true]{color:var(--ink);background:#ffe6a3;border-color:#ffe6a3;font-weight:bold}
+.drawing{width:min(100%,454px);align-self:center;margin:0 auto;display:block}
+.drawing text{pointer-events:none}
+.tools{width:min(100%,460px);gap:15px;min-height:52px;margin:0 auto}
+.play{gap:8px;font-size:15px;min-height:44px;font-weight:650;white-space:nowrap}
+#rewind{font-size:14px}
+input[type=range]{margin:0;min-width:30px;flex:1;height:40px;accent-color:#ffe39b;cursor:pointer;width:100%}
+.board :focus-visible{outline-color:#ffdc70}
+.board button:hover{color:#ffe6a3}
+.board button[aria-pressed=true]:hover{color:#133e41}
+.copy{padding:clamp(24px,3.55vw,50px);align-self:center;min-width:0}
+.eyebrow{color:var(--rust);margin-bottom:13px;display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:"";height:2px;width:25px;background:currentColor}
+h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.045em;font-size:clamp(37px,4.15vw,57px);line-height:1.02;text-wrap:balance}
+.lead{font-size:clamp(17px,1.44vw,20px);line-height:1.36;margin-top:18px}
+.options{display:grid;gap:9px;margin:22px 0}
+.choice{border:1.4px solid #bed0c8;border-radius:13px;background:white;padding:12px 15px;gap:12px;min-height:51px;font-size:17px;line-height:1.32}
+.choice:before{content:"";flex:none;width:16px;height:16px;border:1.5px solid #718e8e;border-radius:50%}
+.choice[aria-pressed=true],.choice:hover{border-color:var(--teal);background:#ecf7f2}
+.choice[aria-pressed=true]:before{border-color:var(--teal);box-shadow:inset 0 0 0 4px white;background:var(--teal)}
+.go,.next{border-radius:13px;padding:14px 18px;min-height:54px;font-size:16px;line-height:1.25;font-weight:bold;justify-content:center;text-align:center;background:var(--teal);color:white;width:100%}
+.go:hover,.next:hover{background:#09534f}
+.text{color:var(--teal);font-weight:650;font-size:15px;padding:10px 0;min-height:43px}
+.note,.foot,.proofnote,#saved{font-size:14px;color:var(--sub)}
+.note{margin-top:14px}
+.feedback{margin:14px 0;padding:12px 15px;border-radius:9px;background:#fef0dd;color:#79380f;font-size:16px}
+.good{color:#064f47;background:#def3ed}
+.feedback:empty{display:none}
+.formula{font-family:var(--serif);font-size:32px;line-height:1.15;margin:18px 0 10px;letter-spacing:.01em}
+.formula em{font-style:italic}
+.follow{justify-content:space-between;gap:14px;flex-wrap:wrap}
+.foot{padding:18px 0 25px;gap:8px 24px;flex-wrap:wrap}
+.foot a{color:var(--teal);font-weight:650}
+.foot .link{min-height:38px}
+#shareInfo{background:var(--aqua);padding:12px 18px;border-radius:12px;margin-top:12px;font-size:15px}
+#shareInfo input{max-width:100%;width:100%;font-size:16px;margin-top:5px}
+#proofFig{width:100%;display:flex;align-items:center;flex-wrap:wrap;justify-content:center;margin:auto 0;gap:10px}
+#proofFig .mini{width:min(100%,285px)}
+#proofFig .twins{width:48%}
+#proofFig .twins text{font-size:31px}
+#proofFig .twins text[font-size="47"]{font-size:48px}
+#proofFig p{width:100%;text-align:center;color:#f7edce;font-size:18px}
+#proofFig .equation{font:italic 33px var(--serif);color:#ffe6a3;margin-top:18px}
+#proofFig .single{width:min(100%,428px)}
+#proofFig .diagram{width:min(100%,428px)}
+#proofFig .diagram text{font:600 23px Arial,sans-serif;fill:#fff3ce}
+#proofFig .diagram .var{font:italic 32px var(--serif)}
+.proofnote{margin-top:15px}
+.formline{gap:9px;margin:5px 0 9px}
+.formline input{min-width:0;width:100%;border:1.5px solid #92aaa5;border-radius:11px;padding:11px;background:#fff;line-height:1.4;font-size:19px}
+.formline b{margin-right:8px}
+label{font-size:16px;font-weight:650;display:block;margin-top:18px}
+.formline .go{width:auto}
+#help{line-height:1.42;font-size:16px;margin:0 0 15px;padding-left:15px;border-left:3px solid #f7aa54}
+#help p+p{margin-top:8px}
+.switch-task{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;border-top:1px solid var(--line);padding-top:14px}
+.switch-task button{border-radius:8px;padding:8px 12px;font-size:15px;color:var(--teal);background:#eef4f0;min-height:38px}
+.switch-task button[aria-pressed=true]{background:#ccebe1;font-weight:bold;color:#114038}
+#task h2,#proof h2{font-size:clamp(36px,3.65vw,48px)}
+#task .options,#proof .options{margin:17px 0 10px}
+#task .choice,#proof .choice{font-size:16px}
+@media(max-width:920px){
+ .stage{grid-template-columns:1fr 1fr}
+ #proofFig .twins text{font-size:35px}
+ .copy{padding:24px}
+ .board{padding:15px}
+ .labelrow{gap:6px;flex-wrap:wrap}
+ .tiny{font-size:10px;letter-spacing:.7px}
+ .step{font-size:14px}
+ .section-name{font-size:11px;letter-spacing:.8px}
+ .steps{gap:12px}
+ .tools{gap:9px}
+ .ratio button{min-width:43px}
+ .choice{padding:10px 12px}
+ .strip{padding:14px 0}
+}
+@media(max-width:730px){
+ :root{font-size:16px}
+ .shell{width:min(95%,540px)}
+ .stage{display:flex;flex-direction:column;border-radius:19px;overflow:visible}
+ header{padding:10px 2px}
+ .brand{font-size:19px;gap:4px}
+ .brand svg{width:28px}
+ .navlinks{gap:10px;font-size:13px}
+ .link,.share{gap:4px}
+ .share{padding:0 9px;height:38px}
+ .share svg,.link svg{width:15px}
+ .strip{padding:5px 2px}
+ .section-name{display:none}
+ .steps{width:100%;justify-content:space-between;gap:4px}
+ .step{font-size:13px;gap:4px}
+ .step b{width:21px;height:21px;font-size:12px}
+ .board{border-radius:18px 18px 0 0;padding:9px 15px 5px}
+ .copy{width:100%;padding:20px 20px 23px}
+ #experiment .options{grid-template-columns:repeat(3,1fr);gap:5px}
+ #experiment .choice{font-size:clamp(12px,3.5vw,15px);justify-content:center;padding:8px 2px;line-height:1.2;text-align:center}
+ #experiment .choice:before{display:none}
+ #experiment .choice[aria-pressed=true]{color:white;background:var(--teal)}
+ #experiment .go,#experiment .next{min-height:46px;padding:11px 10px}
+ #experiment .lead{font-size:16px}
+ #experiment .note{margin-top:9px;font-size:13px}
+ #experiment .feedback{font-size:15px;padding:9px 12px;margin:10px 0}
+ #proofFig .twins text{font-size:33px}
+ #proofFig .twins text[font-size="47"]{font-size:48px}
+ .drawing{width:min(100%,38svh,345px)}
+ .labelrow{flex-wrap:nowrap}
+ .ratio button{font-size:13px;min-width:40px;min-height:33px}
+ .tools{min-height:38px}
+ .play{min-height:39px;font-size:14px}
+ .eyebrow{margin:0 0 6px;font-size:10px;letter-spacing:1.3px}
+ .lead{font-size:17px;margin-top:10px}
+ h1,h2,#proof h2,#task h2{font-size:clamp(30px,8.2vw,39px);line-height:1.06}
+ .options{gap:7px;margin:13px 0}
+ .choice{font-size:16px;min-height:44px;padding:9px 12px}
+ #proofFig .single{width:min(100%,33svh,295px)}
+ #proofFig .diagram{width:min(90%,330px)}
+ #proofFig .equation{margin-top:0;font-size:26px}
+ #proofFig{gap:6px;padding:6px 0}
+ #proofFig p{font-size:15px}
+ .formline .go{font-size:15px;padding:10px 12px;min-height:49px}
+ .foot{padding:10px 6px 25px}
+}
+@media(max-width:410px){
+ .navlinks .link svg,.wide{display:none}
+ .step{font-size:12px;gap:3px}
+ .step b{width:18px;height:18px}
+ .copy{padding:16px}
+ .tiny{letter-spacing:.1px}
+ .board{padding-left:10px;padding-right:10px}
+ .navlinks{gap:8px;font-size:12px}
+ .brand{font-size:17px}
+ .share{padding:0 6px}
+ .tools{gap:7px}
+}
+@media(max-width:355px){
+ #experiment .choice{font-size:12px}
+ .switch-task{gap:4px}
+ .switch-task button{padding:8px 7px;font-size:13px}
+ .step b{display:none}
+ .step[aria-current=step]{text-decoration:underline;text-underline-offset:5px}
+ .step{font-size:13px}
+ .navlinks .link{white-space:nowrap;font-size:11px}
+ .navlinks{gap:6px}
+ .brand svg{width:24px}
+ .share{padding:0 5px}
+ .share svg{display:none}
+ .ratio button{min-width:37px}
+ .copy{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media print{
+ .shell{width:100%}
+ .steps,.navlinks,.tools,.ratio,.foot,.share,.go,.next,.text,#saved,#shareInfo{display:none!important}
+ .stage{display:block;break-inside:avoid;box-shadow:none}
+ .drawing,#proofFig{width:70mm}
+ .board{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .copy{padding:12px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+ <header>
+  <a class="brand" href="/" data-mathexam-home-link>
+   <svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="8" fill="#102f3d"/><path d="M6 16H12L17 26L25 9H30" stroke="#ffe7a6" stroke-width="3" stroke-linejoin="round" fill="none"/><path d="M18 8H8V13H15Z" fill="#56cabc"/></svg>MathExam
+  </a>
+  <div class="navlinks">
+   <a href="./grade8-roots-pythagoras.html" class="link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7" stroke="currentColor" fill="none" stroke-width="2"/></svg>К тренажёру</a>
+   <button class="share" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M7 11l-2 2a4.25 4.25 0 0 0 6 6l2-2M17 13l2-2a4.25 4.25 0 0 0-6-6l-2 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Поделиться</button>
+  </div>
+ </header>
+ <div id="shareInfo" role="status" hidden></div>
+ <div class="strip">
+  <p class="section-name">Геометрия &nbsp; / &nbsp; 8 класс</p>
+  <nav class="steps" aria-label="Шаги занятия">
+   <button class="step" data-step="0"><b>1</b>Опыт</button>
+   <button class="step" data-step="1"><b>2</b>Доказательство</button>
+   <button class="step" data-step="2"><b>3</b>Проверь себя</button>
+  </nav>
+ </div>
+ <main class="stage">
+  <figure class="board">
+   <div id="presets" class="labelrow">
+    <span class="tiny">Длины катетов</span>
+    <div class="ratio" role="group" aria-label="Длины катетов">
+     <button data-preset="0">3 и 4</button><button data-preset="1">2 и 5</button><button data-preset="2">4 и 4</button>
+    </div>
+   </div>
+   <svg class="drawing" viewBox="-38 -38 436 436" role="img" aria-label="Четыре треугольника в квадратной рамке" id="drawing"></svg>
+   <div class="tools" id="controls">
+    <button id="play" class="play"></button>
+    <input id="slider" aria-label="Перестановка треугольников" type="range" min="0" max="100" step="1" value="0">
+    <button id="rewind" class="play" aria-label="Вернуть начальное положение">В начало</button>
+   </div>
+   <div id="proofFig" hidden></div>
+  </figure>
+  <section class="copy" id="experiment">
+   <div class="eyebrow">Теорема Пифагора</div>
+   <h1 tabindex="-1">Куда исчезнет квадрат?</h1>
+   <p class="lead">Как изменится площадь заштрихованной части, если сдвинуть треугольники?</p>
+   <div class="options" role="group" aria-label="Твой прогноз">
+    <button class="choice" data-guess="0">Уменьшится</button>
+    <button class="choice" data-guess="1">Останется прежней</button>
+    <button class="choice" data-guess="2">Увеличится</button>
+   </div>
+   <button class="go" id="move">Проверить догадку <span aria-hidden="true">→</span></button>
+   <p id="observe" class="feedback" aria-live="polite"></p>
+   <div id="after" hidden>
+    <button class="next" id="explain">Почему так? <span aria-hidden="true">→</span></button>
+   </div>
+   <p class="note" id="tip">Выбери прогноз или передвинь ползунок под чертежом.</p>
+  </section>
+  <section class="copy" id="proof" hidden>
+   <div class="eyebrow">Доказательство</div>
+   <h2 tabindex="-1" id="proofTitle"></h2>
+   <div id="reason"></div>
+   <div class="feedback" role="status" id="explanation"></div>
+   <div class="follow">
+    <button class="text" id="proofBack">← К опыту</button>
+    <button class="text" id="proofNext">Дальше →</button>
+   </div>
+  </section>
+  <section class="copy" id="task" hidden>
+   <div class="eyebrow" id="taskType"></div>
+   <h2 id="taskTitle" tabindex="-1"></h2>
+   <p class="lead" id="question"></p>
+   <form id="answerForm">
+    <label for="entry" id="entryLabel"></label>
+    <div class="formline"><input id="entry" type="text" inputmode="decimal" maxlength="24" autocomplete="off" aria-describedby="checked"><b id="unit"></b><button class="go" type="submit">Проверить</button></div>
+   </form>
+   <p class="feedback" id="checked" role="status"></p>
+   <div class="follow"><button class="text" id="hint" aria-expanded="false" aria-controls="help">Нужна подсказка?</button><button class="text" id="more" hidden>Следующий шаг →</button></div>
+   <div id="help" hidden></div>
+   <p class="proofnote" id="record"></p>
+   <div id="other"></div>
+   <div class="switch-task" role="group" aria-label="Задачи"></div>
+   <p id="returnProof" class="note" hidden></p>
+  </section>
+ </main>
+ <footer class="foot">
+  <span id="saved">Работа сохраняется в этом браузере.</span>
+  <a class="link" href="./grade8-roots-pythagoras.html?practice=pythagoras">Пифагор по таблице · 20 задач →</a>
+ </footer>
+ <noscript>Чтобы двигать треугольники и проверять ответы, включи JavaScript в браузере.</noscript>
+</div>
+<script id="geometry">
+function dissection(a,b,t) {
+  // Сначала скользим вдоль соседних гипотенуз. Только потом сдвигаем боковые детали.
+  const l = a+b, u = Math.min(1,2*t), v = Math.max(0,2*t-1);
+  const triangle = (x,y,w,h) => [[x,y],[x+w,y],[x,y+h]];
+  return [
+    triangle(0,0,a,b),
+    triangle(l,b*v,-b,a),
+    triangle(l-b*u,l-a*u,-a,-b),
+    triangle(a*v,l,b,-a)
+  ];
+}
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const all = selector => [...document.querySelectorAll(selector)];
+const lengths = [[3,4],[2,5],[4,4]];
+const key = 'mx-pythagoras-lab-v1';
+const demo = new URLSearchParams(location.search).get('demo') === '1';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const blank = () => ({value:'', wrong:0, help:0, checked:false, seen:false});
+const state = {step:0, preset:0, guess:-1, pos:0, proof:0, choices:[-1,-1],
+               problem:0, answers:[blank(),blank(),blank()]};
+const valid = (n,min,max) => Number.isInteger(n) && n>=min && n<=max;
+function restore() {
+  if(demo) return;
+  try {
+    const s = JSON.parse(localStorage.getItem(key));
+    if(!s) return;
+    for(const name of ['step','preset','guess','pos','proof','problem']){
+      if(valid(s[name],name==='guess'?-1:0,name==='pos'?100:name==='proof'?1:2)) state[name]=s[name];
+    }
+    state.choices.forEach((_,i)=>{
+      const choice=s.choices?.[i];
+      if(valid(choice,-1,2)) state.choices[i]=choice;
+    });
+    state.answers.forEach((d,i)=>{
+      const r=s.answers?.[i];
+      if(typeof r?.value==='string' && r.value.length<=24 && valid(r.wrong,0,10000) && valid(r.help,0,3)){
+        Object.assign(d,{value:r.value,wrong:r.wrong,help:r.help,checked:r.checked===true,seen:r.seen===true});
+      }
+    });
+  } catch {}
+}
+function save(){
+  if(demo){$('saved').textContent='Режим показа · ответы не сохраняются.';return}
+  try{localStorage.setItem(key,JSON.stringify(state))}
+  catch{
+    $('saved').textContent='Сохранение отключено. Не закрывай эту вкладку до конца занятия. Ссылки на тренажёр откроются в новой.';
+    all('a[href^="./grade8-"]').forEach(a=>{a.target='_blank';a.rel='noopener'});
+  }
+}
+function feedback(id,text,ok=false){
+  $(id).textContent=text;
+  $(id).classList.toggle('good',ok);
+}
+function select(group,field,value){
+  all(group).forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset[field]===value)));
+}
+function textAt(x,y,t,size=25,color='#fff3cf',style='italic'){
+  return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-family="Georgia,serif" font-style="'+style+'" text-anchor="middle" dominant-baseline="central" fill="'+color+'">'+t+'</text>';
+}
+const colors=['#78d8c2','#23afa6','#ff8955','#50c5be'];
+function picture(t,id,symbols=false,mark=false){
+  const [a,b]=lengths[state.preset], unit=360/(a+b), x=a*unit, y=b*unit;
+  const tris=dissection(a,b,t);
+  const first=t===0, last=t===1;
+  const A=symbols?'a':a, B=symbols?'b':b;
+  const ink='#102f3d';
+  const pattern=id+'-pattern';
+  let html='<defs><pattern id="'+pattern+'" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V10" stroke="#c08720" stroke-opacity=".23" stroke-width="2"/></pattern></defs>'+
+   '<rect width="360" height="360" fill="#ffe9aa"/><rect width="360" height="360" fill="url(#'+pattern+')"/>';
+  for(const [i,tri] of tris.entries()){
+    const [[cx,cy],[hx],[,vy]]=tri;
+    const dx=Math.sign(hx-cx), dy=Math.sign(vy-cy);
+    const points=tri.map(([px,py])=>[px*unit,py*unit].join(',')).join(' ');
+    const ox=cx*unit, oy=cy*unit;
+    html+='<polygon data-piece="'+i+'" points="'+points+'" fill="'+colors[i]+'" stroke="'+ink+'" stroke-width="2.5" stroke-linejoin="round"/>';
+    html+='<path d="M'+(ox+dx*15)+' '+oy+'v'+(dy*15)+'h'+(-dx*15)+'" stroke="'+ink+'" stroke-width="2.6" fill="none"/>';
+  }
+  html+='<rect x="0" y="0" width="360" height="360" stroke="#fbf6d9" stroke-width="2" fill="none"/>';
+  if(first||last){
+    // The frame is measured along the unchanged top and left segments.
+    html+='<path d="M0 -5v-8 M'+x+' -5v-8 M360 -5v-8 M-5 0h-8 M-5 '+y+'h-8 M-5 360h-8" stroke="#a7c6c1" stroke-width="2"/>';
+    html+=textAt(x/2,-21,A)+textAt(x+y/2,-21,B)+textAt(-21,y/2,B)+textAt(-21,y+x/2,A);
+    if(first){
+      html+=textAt(180,180,symbols&&mark?'c²':'S',symbols?51:58,ink);
+      if(symbols && id==='one'){
+        const alpha=Math.atan2(y,x), beta=Math.atan2(x,y);
+        for(const [angle,sign,letter] of [[alpha,-1,'α'],[beta,1,'β']]){
+          const ex=x+sign*32*Math.cos(angle), ey=32*Math.sin(angle);
+          html+='<path d="M'+(x+sign*32)+' 0 A32 32 0 0 '+(sign>0?1:0)+' '+ex+' '+ey+'" fill="none" stroke="#102f3d" stroke-width="2.5"/>';
+          html+=textAt(x+sign*58*Math.cos(angle/2),58*Math.sin(angle/2),letter,22,ink);
+        }
+      }
+      html+=textAt(x/2-15,y/2-14,'c',29,ink);
+      if(mark){
+        const angle=Math.atan2(x,y)*180/Math.PI;
+        html+='<path d="M18 0v18h-18" transform="translate('+x+' 0) rotate('+angle+')" stroke="'+ink+'" stroke-width="2.5" fill="none"/>';
+      }
+    }else{
+      html+=textAt(x/2,y+x/2,A+'²',Math.min(47,x*.32),ink)+textAt(x+y/2,y/2,B+'²',Math.min(47,y*.32),ink);
+      html+='<path d="M'+(x+15)+' 0v15h-15 M0 '+(y+15)+'h15v-15" stroke="'+ink+'" stroke-width="2.4" fill="none"/>';
+    }
+  }
+  return html;
+}
+function mini(t,id,cls,mark=false){
+  const desc=t?'Два светлых квадрата со сторонами a и b':'В центре фигура с четырьмя сторонами c';
+  return '<svg viewBox="-38 -38 436 436" class="'+cls+'" role="img" aria-label="'+desc+'">'+picture(t,id,true,mark)+'</svg>';
+}
+let frame=0;
+function stop(){
+  cancelAnimationFrame(frame);
+  frame=0;
+}
+function draw(t){
+  $('drawing').innerHTML=picture(t,'big');
+  const [a,b]=lengths[state.preset];
+  const label=t===0?'Светлый квадрат со стороной c в центре.':t===1?'Два светлых квадрата со сторонами '+a+' и '+b+'.':'Четыре треугольника сдвинулись без поворота.';
+  $('drawing').setAttribute('aria-label','Катеты '+a+' и '+b+'. '+label);
+  $('slider').value=state.pos;
+  $('slider').setAttribute('aria-valuetext',state.pos+' %. '+label);
+}
+const icon = playing => '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffe6a3" d="'+(playing?'M5 3h5v18H5zM14 3h5v18h-5z':'M5 3v18l16-9Z')+'"/></svg>';
+function updateExperiment(){
+  const wasMove=document.activeElement===$('move');
+  const end=state.pos===100, start=state.pos===0, [a,b]=lengths[state.preset];
+  select('[data-preset]','preset',state.preset);
+  select('[data-guess]','guess',state.guess);
+  $('play').innerHTML=icon(frame)+(frame?'Пауза':end?'Обратно':start?'Сдвинуть':'Дальше');
+  $('move').hidden=end;
+  $('move').textContent=frame?'Пауза':!start?'Завершить перестановку →':state.guess===-1?'Проверить опытом →':'Проверить догадку →';
+  $('after').hidden=!end;
+  if(wasMove&&end)$('explain').focus({preventScroll:true});
+  $('tip').hidden=end;
+  $('tip').textContent=start?'Выбери прогноз или передвинь ползунок под чертежом.':'Сравни штриховку до и после сдвига.';
+  if(end){
+    const intro=state.guess===1?'Твоя догадка подтвердилась. ':state.guess===-1?'':'Изменилась только форма. ';
+    feedback('observe',intro+'Площадь та же! Рамка и четыре детали прежние. Два квадрата вместе занимают '+a+'² + '+b+'² = '+(a*a+b*b)+' кв. ед.',state.guess===1||state.guess===-1);
+  }else feedback('observe','');
+  save();
+}
+function setPos(pos){
+  stop();
+  state.pos=pos;
+  draw(pos/100);
+  updateExperiment();
+}
+function play(){
+  if(!frame&&$('drawing').getBoundingClientRect().top<0){
+    document.querySelector('.board').scrollIntoView({block:'start'});
+  }
+  if(frame){setPos(state.pos);return}
+  const start=state.pos, target=start===100?0:100;
+  if(reduced.matches){setPos(target);return}
+  const begin=performance.now(), ms=Math.max(320,Math.abs(target-start)*24);
+  function tick(now){
+    const progress=Math.min(1,(now-begin)/ms);
+    if(progress===1){setPos(target);return}
+    // Ease each leg from the actual slider position. A resumed move must not jump back.
+    const crosses = (start-50)*(target-50)<0;
+    const middle = crosses ? 50 : start;
+    const split = (middle-start)/(target-start);
+    const first = progress < split;
+    const from = first ? start : middle, to = first ? middle : target;
+    const v = first ? progress/split : (progress-split)/(1-split);
+    const position = from+(to-from)*v*v*(3-2*v);
+    state.pos=Math.round(position);
+    draw(position/100);
+    frame=requestAnimationFrame(tick);
+  }
+  frame=requestAnimationFrame(tick);
+  updateExperiment();
+}
+$('slider').oninput=e=>setPos(+e.target.value);
+$('play').onclick=play;
+$('move').onclick=play;
+$('rewind').onclick=()=>setPos(0);
+$('explain').onclick=()=>{state.proof=0;showStep(1)};
+all('[data-guess]').forEach(btn=>btn.onclick=()=>{
+  state.guess=+btn.dataset.guess;
+  if(state.pos||frame)setPos(0);
+  else updateExperiment();
+});
+all('[data-preset]').forEach(btn=>btn.onclick=()=>{
+  state.preset=+btn.dataset.preset;
+  state.guess=-1;
+  setPos(0);
+});
+reduced.addEventListener('change',()=>{if(frame)setPos(state.pos)});
+const reasons=[
+  {
+    title:'Почему в центре квадрат?',
+    question:'Каждая сторона светлой фигуры равна гипотенузе c. Как убедиться, что угол между соседними гипотенузами прямой?',
+    options:['У фигуры все стороны равны','Острые углы треугольника вместе дают 90°','Внешняя рамка квадратная'],
+    reply:['У ромба тоже все стороны равны. Всегда ли его углы прямые?','У верхней вершины α + β = 90° как сумма острых углов прямоугольного треугольника. На светлый угол остаётся 180° − 90° = 90°. Так у всех четырёх вершин. Стороны равны c, значит, в центре квадрат.','Рамка задаёт развёрнутый угол у верхней вершины светлой фигуры. Какие два угла надо вычесть из 180°?'],
+    correct:1
+  },
+  {
+    title:'Что равно площади c²?',
+    question:'Во второй раскладке треугольники сложились в два прямоугольника. Как выразить свободную площадь для любых положительных катетов a и b?',
+    options:['(a + b)²','2ab','a² + b²'],
+    reply:['Это площадь всей рамки. Какие части уже заняты треугольниками?','Это площадь двух прямоугольников из треугольников. При a = b площади и правда совпадают. Сравни 2 · 3 · 4 с суммой площадей квадратов со сторонами 3 и 4.','В обоих случаях из площади одной рамки вычли площадь тех же четырёх треугольников. Поэтому c² = a² + b² при любых положительных катетах a и b.'],
+    correct:2
+  }
+];
+function showProof(){
+  const n=state.proof, r=reasons[n], picked=state.choices[n], right=picked===r.correct;
+  $('proofTitle').textContent=r.title;
+  $('proofFig').innerHTML=n
+    ?mini(0,'left','mini twins',true)+mini(1,'right','mini twins')+'<p class="equation">'+(right?'c² = a² + b²':'c² = ?')+'</p><p>Одна рамка. Четыре равных треугольника.</p>'
+    :mini(0,'one','single',right)+'<p>Катеты <i>a</i> и <i>b</i> · Гипотенуза <i>c</i></p>';
+  $('reason').innerHTML='<p class="lead">'+r.question+'</p><div class="options">'+r.options.map((v,i)=>'<button class="choice" data-reason="'+i+'">'+v+'</button>').join('')+'</div>';
+  select('[data-reason]','reason',picked);
+  feedback('explanation',picked<0?'':r.reply[picked],right);
+  $('proofBack').textContent=n?'← К углам':'← К опыту';
+  $('proofNext').textContent=right?(n?'Решить задачу →':'Сравнить площади →'):'Пропустить →';
+  all('[data-reason]').forEach(b=>b.onclick=()=>{
+    state.choices[n]=+b.dataset.reason;
+    showProof();
+    all('[data-reason]')[state.choices[n]].focus({preventScroll:true});
+    save();
+  });
+}
+$('proofBack').onclick=()=>{if(state.proof){state.proof=0;showStep(1)}else showStep(0)};
+$('proofNext').onclick=()=>{if(!state.proof){state.proof=1;showStep(1)}else showStep(2)};
+</script>
+<script>
+const tasks=[
+  {title:'Ширина экрана',short:'Экран',unit:'дм',legs:[12,5],c:13,unknown:0,label:'Ширина экрана',
+   question:'Диагональ прямоугольного экрана равна 13 дм, высота — 5 дм. Какова ширина экрана?',
+   help:['Какая сторона треугольника лежит напротив прямого угла? Она уже известна.',
+         'Квадрат диагонали равен сумме квадратов ширины и высоты. Как оставить в одной части равенства только квадрат ширины?',
+         'Из 13² вычти 5². Какое положительное число в квадрате даёт полученную разность?']},
+  {title:'Короткий путь',short:'Путь',unit:'м',legs:[8,6],c:10,unknown:2,label:'Расстояние по прямой',
+   question:'От калитки до угла сада 8 м на восток. Потом ещё 6 м на север до беседки. Сколько метров от калитки до беседки по прямой?',
+   help:['Сравни путь вдоль двух дорожек с отрезком по прямой. Где прямой угол?',
+         'Две дорожки — катеты. Как выразить квадрат длины прямого пути через их длины?',
+         'Сложи 8² и 6². Затем найди положительный квадратный корень из этой суммы.']},
+  {title:'Лестница у стены',short:'Лестница',unit:'м',legs:[8,15],c:17,unknown:1,label:'Высота верхнего конца',
+   question:'Лестница длиной 17 м опирается на вертикальную стену. От основания лестницы до стены по горизонтали 8 м. На какой высоте её верхний конец?',
+   help:['Между стеной и землёй прямой угол. Какая сторона лежит напротив него?',
+         'Лестница — гипотенуза. Из квадрата её длины вычти квадрат расстояния от основания до стены.',
+         'Найди разность 17² и 8². Высота — положительный квадратный корень из результата.']}
+];
+const correctValue=q=>[...q.legs,q.c][q.unknown];
+function lineDiagram(q){
+  const [w,h]=q.legs, k=Math.min(295/w,220/h), x=(380-w*k)/2, y=(230-h*k)/2+32;
+  const end=x+w*k, bottom=y+h*k;
+  const label=i=>q.unknown===i?'?':[w,h,q.c][i]+' '+q.unit;
+  let html='<svg class="diagram" role="img" aria-label="'+q.title+'. Горизонтальный катет '+label(0)+', вертикальный '+label(1)+', гипотенуза '+label(2)+'" viewBox="0 0 420 312">';
+  if(state.problem===0) html+='<rect x="'+x+'" y="'+y+'" width="'+w*k+'" height="'+h*k+'" stroke="#80d7c3" fill="#24535f" stroke-width="3"/>';
+  html+='<path d="M'+x+' '+bottom+'H'+end+'V'+y+'Z" fill="#62d7bf" fill-opacity=".17"/>'+
+        '<path d="M'+(end-18)+' '+bottom+'v-18h18" stroke="#fff2ce" stroke-width="2.7" fill="none"/>';
+  const segments=[[x,bottom,end,bottom],[end,bottom,end,y],[x,bottom,end,y]];
+  segments.forEach(([x1,y1,x2,y2],i)=>{
+    const unknown=i===q.unknown;
+    html+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(unknown?'#ff9968':'#7bdcc8')+'" stroke-width="5" '+(unknown?'stroke-dasharray="12 6"':'')+'/>';
+  });
+  const angle=-Math.atan2(h,w)*180/Math.PI;
+  html+='<text text-anchor="middle" x="190" y="'+(bottom+35)+'">'+label(0)+'</text>'+
+        '<text x="'+(end+12)+'" y="'+((bottom+y)/2+7)+'">'+label(1)+'</text>'+
+        '<text text-anchor="middle" transform="translate(190 '+((bottom+y)/2)+') rotate('+angle+')" y="-13">'+label(2)+'</text>';
+  return html+'</svg>';
+}
+function numberValue(value){
+  const str=value.trim().replace(',','.');
+  return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(str)?Number(str):NaN;
+}
+function correct(q,value){
+  // Require an exact length here, including for strings close to a whole number.
+  const str=value.trim().replace(',','.');
+  return /^\+?\d+(?:\.0+)?$/.test(str)&&Number(str)===correctValue(q);
+}
+function response(q,s){
+  const value=numberValue(s.value), answer=correctValue(q);
+  if(!s.value.trim())return 'Запиши длину в пустом поле.';
+  if(!Number.isFinite(value))return 'Введи только число. Единица измерения уже указана рядом.';
+  if(correct(q,s.value))return 'Верно! '+q.label+' — '+answer+' '+q.unit+'. Объясни, как ты выбрал действие с квадратами.';
+  const [w,h]=q.legs;
+  if(value<=0)return 'Здесь нужна положительная длина. Проверь знак и вычисление.';
+  if(value===answer*answer)return 'Получился квадрат длины. Какое положительное число при умножении на себя даёт '+value+'?';
+  if(q.unknown===2){
+    if(value===w+h)return 'Это длина пути по дорожкам. Найди длину третьей стороны треугольника.';
+    if(value<=Math.max(w,h))return 'Гипотенуза длиннее каждого катета. Сравни ответ с большей дорожкой.';
+  }else{
+    const other=q.legs[1-q.unknown];
+    if(value===q.c-other)return 'Так получается разность длин. Вспомни, какие площади ты сравнивал в опыте.';
+    if(value===q.c*q.c+other*other)return 'Ты сложил квадраты. Какая из известных сторон уже является гипотенузой?';
+    if(value>=q.c)return 'Катет короче гипотенузы. Сравни свой ответ с '+q.c+' '+q.unit+'.';
+  }
+  return 'Возведи свой ответ в квадрат. Вместе с данными на чертеже получается равенство Пифагора?';
+}
+let helpOpen=false;
+function renderCheck(){
+  const n=state.problem,q=tasks[n],s=state.answers[n];
+  const ok=s.checked&&correct(q,s.value);
+  feedback('checked',s.checked?response(q,s):'',ok);
+  $('help').hidden=!helpOpen;
+  $('help').innerHTML=q.help.slice(0,s.help).map(p=>'<p>'+p+'</p>').join('');
+  $('hint').hidden=ok&&!s.help;
+  $('hint').textContent=helpOpen?'Скрыть подсказку':s.help?'Вернуть подсказку':'Нужна подсказка?';
+  $('hint').setAttribute('aria-expanded',String(helpOpen));
+  $('more').hidden=!helpOpen||s.help===q.help.length||ok;
+  const history=[];
+  if(s.help)history.push('с подсказкой');
+  if(s.wrong)history.push('неверных попыток — '+s.wrong);
+  if(s.seen&&!s.help&&!s.wrong)history.push('повтор ответа');
+  if(ok&&!history.length)history.push('с первой попытки без подсказки');
+  const summary=history.join(' · ');
+  $('record').textContent=summary?(ok?'Число совпало · '+summary:summary[0].toUpperCase()+summary.slice(1))+'.':'';
+  $('other').innerHTML=ok?(n<tasks.length-1?
+    '<button class="next" id="newTask" style="margin-top:16px">'+(n===0?'Найди другую сторону →':'Задача на повторение →')+'</button>':
+    '<p class="note">Для устной проверки объясни, почему здесь нужно вычитать. Ещё задачи можно решить по таблице квадратов.</p>'):'';
+  if($('newTask'))$('newTask').onclick=()=>switchTask(n+1);
+}
+function showProblem(){
+  const n=state.problem, q=tasks[n], s=state.answers[n];
+  $('taskType').textContent=['Самостоятельная задача','Новая задача','Для повтора через три дня'][n];
+  $('taskTitle').textContent=q.title;
+  const missed=state.choices.findIndex((choice,i)=>choice!==reasons[i].correct);
+  const revisit=$('returnProof');
+  revisit.hidden=missed<0;
+  if(missed>=0){
+    revisit.innerHTML='<button class="text" id="revisit">Вернуться к '+(missed?'сравнению площадей':'проверке углов')+' →</button>';
+    $('revisit').onclick=()=>{state.proof=missed;showStep(1)};
+  }
+  $('question').textContent=q.question;
+  $('entryLabel').textContent=q.label+', '+q.unit;
+  $('entry').value=s.value;
+  $('unit').textContent=q.unit;
+  $('proofFig').innerHTML=lineDiagram(q);
+  const group=document.querySelector('.switch-task');
+  group.innerHTML=tasks.map((item,i)=>'<button data-task="'+i+'">'+(i+1)+'. '+item.short+'</button>').join('');
+  select('[data-task]','task',n);
+  all('[data-task]').forEach(b=>b.onclick=()=>switchTask(+b.dataset.task));
+  renderCheck();
+}
+function switchTask(i){
+  state.problem=i;
+  showStep(2);
+}
+$('entry').oninput=e=>{
+  const s=state.answers[state.problem];
+  if(s.checked&&correct(tasks[state.problem],s.value))s.seen=true;
+  s.value=e.target.value;
+  s.checked=false;
+  renderCheck();
+  save();
+};
+$('answerForm').onsubmit=e=>{
+  e.preventDefault();
+  const s=state.answers[state.problem],q=tasks[state.problem];
+  if(!s.checked&&Number.isFinite(numberValue(s.value))&&!correct(q,s.value))s.wrong=Math.min(10000,s.wrong+1);
+  s.checked=true;
+  renderCheck();
+  save();
+};
+$('hint').onclick=()=>{
+  const s=state.answers[state.problem];
+  helpOpen=!helpOpen;
+  if(helpOpen&&!s.help)s.help=1;
+  renderCheck();
+  save();
+};
+$('more').onclick=()=>{
+  const s=state.answers[state.problem];
+  s.help=Math.min(3,s.help+1);
+  renderCheck();
+  save();
+};
+function showStep(i,moveFocus=true){
+  stop();
+  state.step=i;
+  helpOpen=false;
+  all('[data-step]').forEach(b=>{
+    if(i===+b.dataset.step)b.setAttribute('aria-current','step');
+    else b.removeAttribute('aria-current');
+  });
+  const section=['experiment','proof','task'][i];
+  for(const name of ['experiment','proof','task'])$(name).hidden=name!==section;
+  for(const name of ['presets','drawing','controls'])$(name).toggleAttribute('hidden',i!==0);
+  $('proofFig').hidden=i===0;
+  if(i===0)setPos(state.pos);
+  if(i===1)showProof();
+  if(i===2)showProblem();
+  if(moveFocus){
+    document.querySelector('#'+section+' :is(h1,h2)').focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+  save();
+}
+all('[data-step]').forEach(btn=>btn.onclick=()=>showStep(+btn.dataset.step));
+$('share').onclick=async()=>{
+  const url=new URL(document.querySelector('link[rel=canonical]').href);
+  url.searchParams.set('demo','1');
+  const info=$('shareInfo');
+  info.hidden=false;
+  info.textContent='Ссылка на чистый опыт без ответов и записей.';
+  try{
+    await navigator.clipboard.writeText(url.href);
+    info.textContent='Ссылка скопирована. Откроется начало опыта без ответов и записей.';
+  }catch{
+    const field=document.createElement('input');
+    field.value=url.href;
+    field.readOnly=true;
+    field.setAttribute('aria-label','Скопируй ссылку для показа');
+    info.append(field);
+    field.select();
+  }
+  const close=document.createElement('button');
+  close.className='text';
+  close.style.marginLeft='8px';
+  close.textContent='Закрыть';
+  close.onclick=()=>{info.hidden=true;$('share').focus()};
+  info.append(close);
+};
+window.addEventListener('pagehide',stop);
+window.addEventListener('pageshow',e=>{if(e.persisted){restore();showStep(state.step,false)}});
+restore();
+showStep(state.step,false);
+</script>
+</body>
+</html>
