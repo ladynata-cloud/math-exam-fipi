@@ -95,7 +95,18 @@ body #printcard{display:block!important}#printcard header{padding:0 0 3mm}
 <div class="spread"><label for="question">Ваш вопрос ученику</label><button class="plain" id="original">Вернуть образец</button></div>
 <div class="me-edit"><textarea id="question" autocomplete="off" maxlength="350" rows="3" spellcheck="true"></textarea><div id="hint-typeset" aria-hidden="true"></div></div>
 <div class="small spread"><span>Этот вопрос увидит ученик. Без имён.</span><span id="count"></span></div>
+<details class="drawer" id="localQuestion">
+<summary id="questionSummary">Сохранить вопрос в этом браузере</summary>
+<p>Только на личном устройстве. Любой, кто откроет этот браузер, сможет прочитать вопрос. Не указывайте имён. Мы сохраняем только текст вопроса, без заметок.</p>
+<div class="flex">
+<button type="button" class="alt" id="keepQuestion">Сохранить вопрос</button>
+<button type="button" class="plain" id="loadQuestion" hidden>Открыть сохранённый</button>
+<button type="button" class="plain" id="clearQuestion" hidden>Удалить из браузера</button>
+</div>
+<p class="small" role="status" id="questionStatus"></p>
+</details>
 <details class="drawer"><summary>Что можно уточнить у ребёнка</summary><p id="diagnosis"></p></details>
+<p id="fractionHelp" class="small" hidden><a href="/route/fractions/" target="_blank" rel="noopener">Показать дроби на лентах ↗</a> · В новой вкладке</p>
 </div>
 <div class="read"><div class="spread"><b>Задания ученика</b><button id="try" class="plain">Решить как ученик</button></div>
 <div id="demo"><div class="chip">01 &nbsp; Проверка</div><p id="intro"></p><button class="tipbutton" id="askDemo" aria-expanded="false" aria-controls="draft">Показать мой вопрос</button><p id="draft" hidden></p><div class="line"></div><div class="chip" id="mode">02 &nbsp; Сначала самостоятельно</div><p id="newTask"></p><p class="small" id="opts" hidden></p></div>
@@ -121,7 +132,7 @@ body #printcard{display:block!important}#printcard header{padding:0 0 3mm}
 <label for="comment">Что изменилось после вашего вопроса? Это поле можно оставить пустым.</label><textarea id="comment" autocomplete="off" maxlength="350" rows="2" placeholder="Опишите ход решения без имён детей и названий школ."></textarea>
 <div class="flex"><button id="letter">Сохранить черновик · TXT</button><button class="alt" id="mail">Открыть в своей почте</button><a href="https://vk.com/mathexamspace" rel="noopener noreferrer" target="_blank">ВКонтакте</a></div><p class="small" id="sent" role="status">Ничего не отправляется автоматически.</p>
 </details>
-<details><summary>Как провести эту пятиминутку</summary><p>Покажите спорную фразу. Дайте ученику объяснить, с чем он согласен. Предложите проверить её на числах. Если ученик застрял, откройте свой вопрос. Во второй задаче дайте время на самостоятельную попытку. После ошибки ученик может ещё раз попробовать сам или попросить наводящий вопрос. Если вам нужна полностью самостоятельная проба, снимите галочку перед скачиванием. В конце ученик увидит, когда открывал помощь. Можно ответить на бумаге и обсудить ход вслух.</p><p>Ответ на экране подтверждает результат вычисления. Спросите отдельно, почему выбран именно такой способ. На следующем занятии пригодится задача из учительской вкладки.</p><p>Изменения по каждому классу сохраняются, пока открыта эта страница. Прежде чем закрыть её, скачайте нужный файл. Выберите «Печать», чтобы получить лист без решений. Ваш вопрос печатается внизу, его можно отрезать.</p></details>
+<details><summary>Как провести эту пятиминутку</summary><p>Покажите спорную фразу. Дайте ученику объяснить, с чем он согласен. Предложите проверить её на числах. Если ученик застрял, откройте свой вопрос. Во второй задаче дайте время на самостоятельную попытку. После ошибки ученик может ещё раз попробовать сам или попросить наводящий вопрос. Если вам нужна полностью самостоятельная проба, снимите галочку перед скачиванием. В конце ученик увидит, когда открывал помощь. Можно ответить на бумаге и обсудить ход вслух.</p><p>Ответ на экране подтверждает результат вычисления. Спросите отдельно, почему выбран именно такой способ. На следующем занятии пригодится задача из учительской вкладки.</p><p>Вопрос для каждого класса можно сохранить в этом браузере и открыть при следующем посещении. Остальные изменения останутся только на открытой странице. Выберите «Печать», чтобы получить лист без решений. Ваш вопрос печатается внизу, его можно отрезать.</p></details>
 </div>
 <p class="small">Все семь ситуаций придуманы для MathExam. Реплики учеников приведены для разбора возможных ошибок.</p>
 </div>
@@ -1230,7 +1241,43 @@ let num=1;
 const notes=cards.map(c=>({hint:c.hint,comment:'',offer:true}));
 function clean(t){return t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 function record(t){$('info').textContent=t}
+function questionKey(){return 'mathexam.teacher.question.v1.'+cards[num].g}
+function storedQuestion(){
+ try{return localStorage.getItem(questionKey())}catch{return undefined}
+}
+function showSaved(message=''){
+ const saved=storedQuestion(), exists=saved!=null;
+ const valid=exists&&saved.trim()&&saved.length<=opt.maxLength;
+ $('questionSummary').textContent=(exists?'Сохранённый вопрос':'Сохранить вопрос в этом браузере')+' · '+cards[num].g+' класс';
+ $('loadQuestion').hidden=!valid;
+ $('clearQuestion').hidden=!exists;
+ $('keepQuestion').disabled=saved===undefined;
+ $('keepQuestion').textContent=exists?'Заменить сохранённый':'Сохранить вопрос';
+ $('questionStatus').textContent=message||(saved===undefined?'Память браузера недоступна. Вы можете скачать задание.':
+  exists&&!valid?'Запись повреждена. Удалите её или замените новым вопросом.':
+  exists&&saved!==opt.value?'Текст в поле отличается от сохранённого.':'');
+}
+$('keepQuestion').onclick=()=>{
+ const saved=storedQuestion();
+ if(!opt.value.trim()){opt.focus();showSaved('Сначала впишите вопрос.');return}
+ if(saved!=null&&saved!==opt.value&&!confirm('Заменить сохранённый вопрос для этого класса?'))return;
+ try{localStorage.setItem(questionKey(),opt.value);showSaved('Вопрос сохранён в этом браузере.')}
+ catch{showSaved('Не удалось сохранить вопрос. Вы можете скачать задание.')}
+};
+$('loadQuestion').onclick=()=>{
+ const saved=storedQuestion();
+ if(!saved?.trim()||saved.length>opt.maxLength){showSaved();return}
+ if(opt.value!==cards[num].hint&&opt.value!==saved&&!confirm('Заменить текст в поле сохранённым вопросом?'))return;
+ opt.value=saved;change();opt.focus();
+};
+$('clearQuestion').onclick=()=>{
+ if(!confirm('Удалить сохранённый вопрос для этого класса? Текст в поле останется до закрытия страницы.'))return;
+ try{localStorage.removeItem(questionKey());showSaved('Вопрос удалён из памяти браузера.')}
+ catch{showSaved('Не удалось удалить вопрос. Проверьте настройки браузера.')}
+};
+window.addEventListener('storage',e=>{if(!e.key||e.key===questionKey())showSaved()});
 function change(){
+ showSaved();
  notes[num].hint=opt.value; rootText($('draft'),opt.value.trim()||'Впишите свой вопрос или верните образец.');
  const display=$('hint-typeset');
  rootText(display,opt.value);
@@ -1245,6 +1292,8 @@ function choose(i){
  num=i;const c=cards[i];
  Array.from(gradebox.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
  $('topic').textContent='Пример MathExam · '+c.g+' класс';$('topicTitle').textContent=c.name;rootText($('claim'),c.quote);
+ $('fractionHelp').hidden=c.g!==5;
+ $('localQuestion').open=false;
  $('offer').checked=notes[i].offer;
  $('mode').textContent=notes[i].offer?'02   Сначала самостоятельно':'02   Без подсказки';
  rootText($('stretch'),followUp(c.g)); rootText($('reasoning'),c.extra);
@@ -1328,8 +1377,17 @@ function download(content,name,mime){
  const a=document.createElement('a');a.download=name;a.href=u;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),45000)
 }
 $('take').onclick=()=>{if(!ok())return;download(documentForStudent(),'MathExam_'+cards[num].slug+'_'+cards[num].g+'.html','text/html');record('Файл подготовлен. Перед уроком откройте его в браузере и попробуйте решить оба задания.')};
-$('try').onclick=()=>{if(!ok())return;$('tester').srcdoc=documentForStudent();$('rehearse').showModal()};
-$('shut').onclick=()=>$('rehearse').close();$('rehearse').onclose=()=>{$('tester').srcdoc=''};
+$('try').onclick=()=>{
+ if(!ok())return;
+ // A hidden sandbox may keep the previous exercise after the observation sheet.
+ // Give each preview a fresh, isolated document and keep the original restrictions.
+ const old=$('tester'),frame=old.cloneNode(false);
+ frame.srcdoc=documentForStudent();
+ $('rehearse').showModal();
+ old.replaceWith(frame);
+};
+$('shut').onclick=()=>$('rehearse').close();
+$('rehearse').onclose=()=>{if(!$('rehearse').open)$('tester').removeAttribute('srcdoc')};
 window.addEventListener('beforeprint',()=>{
  if(!document.body.classList.contains('paper')){
   $('printcard').innerHTML=paper(false);

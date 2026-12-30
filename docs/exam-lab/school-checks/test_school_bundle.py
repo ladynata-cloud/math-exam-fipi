@@ -67,6 +67,11 @@ def test(archive,repo,tutor_test,chrome):
             check(page.locator('.route:visible').count()==2,'OGE filter')
             check(page.get_by_role('link',name='Открыть полную карту ОГЭ (на сайте)').get_attribute('href')
                   =='https://mathexam.space/oge/','labelled online map from offline catalogue')
+            gate=page.locator('.route a[href="oge25.html"]')
+            gate.click()
+            page.locator('nav a[href="index.html?exam=oge"]').press('Enter')
+            check(page.url==index+'?exam=oge' and page.locator('#exam').input_value()=='oge'
+                  and gate.is_visible(),'offline OGE №25 returns to OGE routes')
             page.locator('button[type=reset]').click()
             check(page.locator('.route:visible').count()==0 and page.locator('#number').is_disabled(),
                   'return to exam selection')

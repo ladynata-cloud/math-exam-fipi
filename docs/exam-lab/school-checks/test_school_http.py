@@ -169,8 +169,16 @@ def test_in_browser(origin, binary):
                         check(urlparse(page.url).path.endswith('/methods/'+slug+'.html'), 'Strategy lesson '+slug)
                         page.go_back(wait_until='domcontentloaded')
                     page.go_back(wait_until='domcontentloaded')
-                page.locator('a[href="./index.html"]').first.click()
+                back = './index.html?exam=oge' if file == 'oge25.html' else './index.html'
+                page.locator('a[href="'+back+'"]').first.click()
                 check(page.locator('#routes').is_visible(),'Return to map from '+file)
+                if file == 'oge25.html':
+                    check(parse_qs(urlparse(page.url).query)=={'exam':['oge']},'Return with the OGE filter')
+                    if js:
+                        check(page.locator('#exam').input_value()=='oge' and locator.is_visible(),
+                              'OGE №25 remains available after the return')
+                        check(page.locator('article.route:visible').evaluate_all(
+                            '(cards)=>cards.every(card=>card.dataset.exam==="oge")'),'Only OGE routes after return')
             # Native details only expose their links when opened; actually click the published routes.
             atlas=page.locator('details').filter(has_text='Атлас методов профильного ЕГЭ').first
             if width==1280:
