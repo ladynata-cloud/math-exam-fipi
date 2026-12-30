@@ -529,6 +529,7 @@
     ["catalog-trainers-peterson6-workshop","Тренажёры по первой части Петерсон, 6 класс, часть 1","/trainers/peterson6-workshop/","Практика",[]],
     ["catalog-trainers-practice-topics","Практика по темам — счёт, уравнения, геометрия, ОГЭ и ЕГЭ","/trainers/practice-topics/","Практика",[]],
     ["catalog-trainers-procenty-cherez-1","Проценты через 1 % — 15 задач по шагам для 6 класса","/trainers/procenty-cherez-1.html","Практика",[]],
+    ["catalog-trainers-pythagoras-lab","Теорема Пифагора · Один квадрат или два? · 8 класс","/trainers/pythagoras-lab.html","Практика",[]],
     ["catalog-trainers-quadratic-inequalities-lab","Квадратные неравенства — парабола и интервалы","/trainers/quadratic-inequalities-lab.html","Практика",[]],
     ["catalog-trainers-recursion-ladder-paths","Рекурсивная лестница и дерево путей","/trainers/recursion_ladder_paths.html","Информатика",[]],
     ["catalog-trainers-school-workshop-check","Итоговая работа по математике · 5–11 классы","/trainers/school-workshop-check/","Практика",[]],
@@ -1304,6 +1305,10 @@
     if (/линейн.{0,6}уравнен|вес[аы].{0,16}уравнен|уравнен.{0,18}вес[аы]/.test(text) && !/нелинейн/.test(text)) return topic(['linear-lab', 'simple-equations'], 'На модели весов попробуйте изменить обе части равенства одинаково, затем запишите решение.');
     if (/квадратн.{0,12}неравен/.test(text)) return topic(['quadratic-inequality'], 'Посмотрите, где парабола проходит выше или ниже оси абсцисс.');
     if (/линейн.{0,12}неравен|знак неравенства/.test(text)) return topic(['linear-inequality'], 'Потренируйтесь решать линейные неравенства. Когда знак меняется на противоположный?');
+    if (/^(?:куда исчезнет квадрат|один квадрат или два)(?: |$)/.test(text))
+      return topic(['catalog-trainers-pythagoras-lab','pythagoras'], 'Передвиньте четыре треугольника. Что произойдёт со свободной площадью?');
+    if (/теорем[а-я]* пифагор/.test(text) && !/умнож|таблиц.{0,12}пифагор/.test(text))
+      return topic(['pythagoras','catalog-trainers-pythagoras-lab','squares'], 'Повторите теорему, проверьте её на четырёх треугольниках и найдите длины сторон.');
     if (/таблиц.{0,12}квадрат|пифагоров.{0,12}тро|свойств.{0,15}корн|пифагор/.test(text) && !/таблиц.{0,12}пифагор|умнож/.test(text))
       return topic(/теорем/.test(text) ? ['pythagoras','squares'] : ['squares','pythagoras'], 'Можно повторить теорему Пифагора или проверить длины сторон с помощью таблицы квадратов.');
     if (/(?:квадратн|арифметическ|извле[чк]|вычисля).{0,12}кор(?:н|ен)|кор(?:н|ен).{0,12}квадратн|√/.test(text) && !/уравнен|неравен/.test(text)) return topic(['square-roots','squares'], 'Начните со смысла квадратного корня. Если нужно быстро узнавать квадраты, откройте таблицу.');
