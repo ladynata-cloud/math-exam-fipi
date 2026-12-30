@@ -1,0 +1,23 @@
+/* Public reading strip. Existing exam controls and print sheets keep their styles. */
+.mx-oge-week {
+  box-sizing:border-box; width:min(92%,48rem); margin:2rem auto 4rem;
+  padding:clamp(1rem,3vw,2rem); background:var(--mx-paper,#fcfaf5);
+  color:var(--mx-ink,#142e42); border:1px solid #c7d7cf;
+  border-top:4px solid var(--mx-sea,#06665c); border-radius:.5rem;
+  text-align:left; font:normal 1.05rem/1.6 system-ui,sans-serif;
+  overflow-wrap:anywhere; scroll-margin-top:5rem;
+}
+.mx-oge-week h2 { margin:.55rem 0; font:bold clamp(1.45rem,4vw,2rem)/1.2 Georgia,serif; color:inherit }
+.mx-oge-week p { margin:.7rem 0; font:inherit; color:inherit }
+.mx-oge-week .mx-oge-label { margin:0; color:var(--mx-sea,#06665c); font-size:.95rem; font-weight:700 }
+.mx-oge-week .mx-oge-check { padding-left:.8rem; border-left:3px solid #bb8532 }
+.mx-oge-week div { display:flex; gap:.25rem 1rem; flex-wrap:wrap; justify-content:space-between }
+.mx-oge-week [role=navigation] { border-top:1px solid #c7d7cf; padding-top:.6rem; margin-top:1rem }
+.mx-oge-week a { display:inline-flex; min-height:44px; align-items:center; color:var(--mx-sea,#06665c); font-weight:650; text-decoration:underline; text-underline-offset:.2em }
+.mx-oge-week a:focus-visible { outline:3px solid #975506; outline-offset:2px }
+.mx-oge-week ol { margin:1rem 0 0; padding-left:1.6rem; list-style:decimal }
+.mx-oge-week li { border-top:1px solid #c7d7cf; padding:.6rem 0 0 }
+.mx-oge-week li div { justify-content:flex-start }
+.mx-oge-week li::marker { color:var(--mx-sea,#06665c); font-weight:700 }
+@media (max-width:38rem) { .mx-oge-week div { flex-direction:column } }
+@media print { .mx-oge-week, .plots-link[href="#week"] { display:none!important } }
