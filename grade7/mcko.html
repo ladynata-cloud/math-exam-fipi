@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МЦКО по математике · 7 класс — три тренировочных варианта | MathExam</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1010px;padding:18px;color:#152c44;background:#f2f6fa;font:17px/1.5 system-ui,sans-serif}
+header,nav,footer,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a,b,.tag{color:#08665f}a{text-decoration:none;font-weight:750}
+button,select,input,textarea{font:inherit;border:1px solid #c4d1df;border-radius:11px;padding:10px 15px;background:white;color:inherit;max-width:100%}
+button,select{cursor:pointer;font-weight:600;font-size:15px}
+button:hover,button:focus-visible{border-color:#087c73;background:#e3f6f2}
+button:disabled{opacity:.5;cursor:default}
+.primary,.primary:hover{background:#08665f;color:white}
+h1{font-size:clamp(26px,4vw,39px);letter-spacing:-.035em;line-height:1.16;margin:30px 0 8px}
+p{margin:10px 0 18px}
+small,.muted{color:#496078;font-size:15px}
+main{display:grid;grid-template-columns:230px 1fr;gap:18px;margin:22px 0}
+aside,article{background:white;border:1px solid #dce4ef;border-radius:19px;padding:20px;min-width:0}
+article{padding:clamp(16px,3vw,34px);font-size:19px}
+aside{align-self:start}nav{gap:6px;margin:10px 0 18px}nav button{width:42px;height:42px;padding:0}
+#feedback .ok,.ok{background:#d7f6eb;color:#075749}#feedback .bad,.bad{background:#ffe6d9;color:#923214}
+[aria-current]{background:#153556!important;color:white!important}
+.tag{font-size:14px;font-weight:750;letter-spacing:.05em;text-transform:uppercase}
+footer{border-top:1px solid #dee6ee;padding-top:18px;margin-top:26px}
+input{width:165px}textarea{width:100%;font-size:16px;margin-top:8px}
+details,.note{font-size:16px;padding:12px 15px;background:#f0f5fb;border-radius:12px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}details p{margin-bottom:0}
+svg{display:block;margin:12px auto;width:100%;max-width:530px;overflow:visible}
+svg text{fill:#193649;text-anchor:middle;font:14px system-ui}
+svg [data-x]{cursor:crosshair}
+label.choice{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #dde6ec;border-radius:12px;margin:6px 0;font-size:17px}
+.choice input{width:20px;height:20px;flex:none;accent-color:#08665f}
+table{border-collapse:collapse;width:100%;font-size:16px}td{padding:5px;border:1px solid #c7d5df;text-align:center}
+.fr{display:inline-grid;vertical-align:middle;text-align:center;font:1.1em Georgia;margin:0 3px}.fr span:first-child{border-bottom:1px solid}
+#print{display:none}
+@media(max-width:740px){main{display:flex;flex-direction:column}aside{width:100%;padding:12px}nav{gap:4px;margin:5px 0;flex-wrap:nowrap}nav button{width:10%;height:34px;font-size:13px}body{padding:10px}article{font-size:17px}button{padding:10px}svg[viewBox="0 0 524 255"] text{font-size:18px}aside small{font-size:13px}}
+@media print{body{background:white;padding:0;font:11.5pt/1.25 serif;color:black}body>*{display:none!important}#print{display:block!important}section{break-inside:avoid;margin-bottom:9px;border-bottom:1px solid #ced7df;padding-bottom:4px}svg{max-width:390px;max-height:175px}h2{break-before:page}h2:first-child{break-before:auto}.choice input{display:none}label.choice{font:inherit;padding:0;border:0}}
+</style>
+<header><a href="/grade7/">∑ MathExam　/　7 класс</a><button id="paper">Печать варианта</button></header>
+<h1>МЦКО по математике</h1>
+<p class="muted">7 класс · Базовый уровень · По демоверсии 2026 года<br>Три авторских варианта. На каждую часть отведите 45 минут, на перерыв — хотя бы 10 минут. Решайте без калькулятора.</p>
+<div class="row"><select id="variant" aria-label="Вариант"><option>Вариант 1</option><option>Вариант 2</option><option>Вариант 3</option></select><b id="score"></b><button id="result">Итоги</button></div>
+<main><aside id="menu"></aside><article id="task"></article></main>
+<p class="muted">Ответы сохраняются в этом браузере. Проверяются только ответы и построения. Ход решения сравните с разбором. Каждый подпункт учитывается отдельно.</p>
+<div id="print"></div>
+<script>
+const $=id=>document.getElementById(id), F=(a,b)=>'<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>'
+const fmt=x=>String(x).replace('.',','), seq=n=>Array.from({length:n},(_,i)=>i)
+const line=(x,y,u,v,c='#244867',w=2)=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'"/>'
+const txt=(x,y,t)=>'<text x="'+x+'" y="'+y+'">'+t+'</text>'
+const dot=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#c44721"/>'
+const svg=(w,h,s,label)=>'<svg role="img" aria-label="'+label+'" viewBox="0 0 '+w+' '+h+'">'+s+'</svg>'
+const grid=(n,m,x,y,d)=>seq(n+1).map(i=>line(x+i*d,y,x+i*d,y+m*d,'#b9cedd',1)).join('')+seq(m+1).map(i=>line(x,y+i*d,x+n*d,y+i*d,'#b9cedd',1)).join('')
+function tasks(v){
+ const V=(...a)=>a[v],list=[]
+ function add(title,q,a,h,s,extra={}){list.push({title,q,a,h,s,...extra})}
+ const frac=V(F(3,4)+' + '+F(5,8)+' : '+F(5,2),F('3,6 − 7,2','1,5'),F(7,10)+' − '+F(3,5)+' : '+F(6,5))
+ add('Вычисления','Найдите значение выражения　'+frac,V(1,-2.4,.2),V('Замените деление на 5/2 умножением на 2/5.','Вычтите 7,2 из 3,6. Какой знак получится?','Переверните только вторую дробь в частном и умножьте.'),V('5/8 · 2/5 = 1/4. Получаем 3/4 + 1/4 = 1.','−3,6 : 1,5 = −36 : 15 = −2,4.','3/5 · 5/6 = 1/2. Тогда 7/10 − 5/10 = 1/5 = 0,2.'))
+ const p=V(3,2,5),r=V(5,3,2)
+ add('Степени','Вычислите　'+F(p*r+'⁴',p*p+'³ · '+r*r+'²'),1/(p*p),'Разложите '+p*r+' на множители '+p+' и '+r+'. Возведите каждый в четвёртую степень.','В числителе '+p+'⁴ · '+r+'⁴, в знаменателе '+p+'⁶ · '+r+'⁴. Сокращаем общие множители и получаем 1/'+p*p+'.')
+ const k=v+2,z=V(-4,2,-3),b=(2*k+1)*z+3*k
+ add('Линейное уравнение','Найдите корень уравнения '+k+'(3 + 2x) = −x '+(b<0?'− ':'+ ')+Math.abs(b)+'.',z,'Умножьте оба слагаемых в скобках на '+k+'.','После раскрытия скобок прибавляем x к обеим частям и вычитаем '+3*k+'. Тогда '+(2*k+1)+'x = '+(b-3*k)+', откуда x = '+z+'.')
+ const n=V(7,5,6),u=V(5,2,1),base=V(2,1,3)
+ add('Числовая прямая','Отметьте точку A с координатой −'+base+F(u,n)+'. Нажмите на деление.',n-u,'Начните от −'+base+' и двигайтесь влево. На сколько делений нужно сдвинуться?','От −'+base+' отсчитываем влево '+u+' из '+n+' равных частей единицы.',{draw:([x])=>{
+ let s=line(24,48,336,48)+txt(335,52,'›')
+ for(let j=0;j<=n;j++){let X=40+j*280/n;s+=line(X,40,X,56)+(j===0||j===n?txt(X,75,j===0?-base-1:-base):'')+(x===j?dot(X,48)+txt(X,28,'A'):'')+'<rect data-x="'+j+'" x="'+(X-140/n)+'" y="5" width="'+280/n+'" height="60" fill="transparent"/>'}
+ return svg(360,82,s,'Единичный отрезок от '+(-base-1)+' до '+(-base))},points:1,max:n})
+ const t=6+v,d=V(20,15,25),wait=V(2,3,1),end=t+6
+ function graph([a,c]){
+ const X=i=>42+32*i,Y=i=>224-20*i
+ let s=txt(35,15,'км')+txt(510,244,'ч')
+ for(let i=0;i<=14;i++)s+=line(X(i),24,X(i),224,'#b9cedd',1)+txt(X(i),244,t+i)
+ for(let i=0;i<=10;i++)s+=line(42,Y(i),490,Y(i),'#b9cedd',1)+txt(20,Y(i)+5,i*d)
+ const L=(i,j,l,m,color)=>line(X(i),Y(j),X(l),Y(m),color,3)
+ s+=L(0,0,2,2)+L(2,2,3,2)+L(3,2,8,7)+L(8,7,10,7)+L(10,7,12,9)+txt(X(10),73,'1')+L(3,0,6,9,'#c44721')+txt(X(5),49,'2')
+ if(a!=null)s+=L(6,9,a-t,9,'#c44721')+dot(X(a-t),Y(9))
+ if(c!=null)s+=L(a-t,9,c-t,0,'#c44721')+dot(X(c-t),224)
+ return svg(524,255,s,'Графики расстояния от А по часам. Одна клетка по вертикали — '+d+' км.')
+ }
+ const story='Из А в Б ('+9*d+' км) в '+t+':00 выехал велосипедист (1), позже — автомобиль (2). В Б автомобиль стоял '+wait+' ч, затем с прежней скоростью вернулся в А.'
+ add('График движения',story+' На каком расстоянии от А автомобиль догнал велосипедиста? Ответ дайте в километрах.',3*d,'Найдите пересечение линий 1 и 2. Ведите от него горизонталь к шкале километров.','В '+(t+4)+':00 обе линии проходят на высоте трёх клеток. Это 3 · '+d+' = '+3*d+' км.',{draw:graph})
+ add('Построение графика',story+' Достройте график автомобиля. Выберите по очереди время окончания остановки и возвращения в А.',[end+wait,end+wait+3],'Посмотрите, когда линия 2 достигает Б. Прибавьте время стоянки.','В Б автомобиль прибыл в '+end+':00. Горизонтальный участок заканчивается в '+(end+wait)+':00. Обратная дорога тоже длится 3 ч, до '+(end+wait+3)+':00.',{draw:graph,points:2,min:end+1,max:t+14})
+ const m=v+3
+ add('Упрощение выражения','Найдите значение ( '+m+' − y )² − y(y + 1) при y = −'+F(1,2*m+1)+'.',m*m+1,'Раскройте квадрат разности. Не потеряйте удвоенное произведение.','Квадраты y сокращаются. Остаётся '+m*m+' − '+(2*m+1)+'y. При подстановке получаем '+m*m+' + 1 = '+(m*m+1)+'.')
+ const root=V(3,-2,5),R=m*m+2*(m+3)+root*3
+ add('Уравнение со скобками','Решите уравнение '+(m+2)+'x + (x − '+m+')² = '+R+' + (x + 2)(x − '+(m+3)+').',root,'Раскройте скобки с обеих сторон. Сократите x².','Получаем '+m*m+' − '+(m-2)+'x = '+(R-2*(m+3))+' − '+(m+1)+'x. Тогда 3x = '+root*3+', x = '+root+'.')
+ const price=V(3600,4800,2500),off=V(25,15,20),up=V(10,25,15),sale=price*(100-off)/100,total=sale*(100+up)/100
+ add('Проценты','Рюкзак стоил '+price+' ₽. Цену снизили на '+off+'%, затем подняли на '+up+'%. Сколько рублей стоит рюкзак теперь?',total,'Найдите цену после скидки. Именно от неё считают повышение.','После скидки остаётся '+(100-off)+'% от '+price+' ₽, то есть '+sale+' ₽. Умножаем на '+fmt(1+up/100)+' и получаем '+total+' ₽.')
+ const w=V([32,44,38],[45,36,52],[28,39,48]),sum=w[0]*20+w[1]*30+w[2]*50
+ add('Средняя урожайность','С трёх полей площадью 20, 30 и 50 га собрали соответственно '+w.join(', ').replace(/, (\d+)$/,' и $1')+' ц пшеницы с гектара. Сколько центнеров в среднем собрали с гектара на всех полях?',sum/100,'Умножьте урожайность каждого поля на его площадь.','Общий сбор равен '+w[0]+' · 20 + '+w[1]+' · 30 + '+w[2]+' · 50 = '+sum+' ц. Делим на 100 га и получаем '+fmt(sum/100)+' ц/га.')
+ const h=V(4,3,5),ax=100+v*20
+ add('Расстояние до прямой','На сетке со стороной клетки 1 отмечены A, B и C. Найдите расстояние от A до прямой BC.',h,'Проведите из A перпендикуляр к горизонтальной прямой BC.','Считаем промежутки по вертикали от A до BC. Длина перпендикуляра равна '+h+'.',{draw:(_,sol)=>svg(260,180,grid(11,7,20,20,20)+line(20,140,240,140)+dot(60,140)+txt(60,158,'B')+dot(200,140)+txt(200,158,'C')+dot(ax,140-h*20)+txt(ax-12,134-h*20,'A')+(sol?line(ax,140-h*20,ax,140,'#c44721')+line(ax,130,ax+10,130)+line(ax+10,130,ax+10,140):''),'Точки A, B и C на сетке')})
+ const angle=V(35,52,64)
+ add('Внешний угол','В треугольнике ABC стороны AC и BC равны, ∠BAC = '+angle+'°. Найдите внешний угол при C в градусах.',2*angle,'Определите, против каких равных сторон лежат углы A и B.','Углы при основании равны по '+angle+'°. Внешний угол при C равен их сумме, то есть '+2*angle+'°.')
+ const deg=V(32,40,48),dx=72/Math.tan(deg*Math.PI/180),K=190-dx/2,M=190+dx/2
+ add('Параллельные прямые','Секущая EF пересекает параллельные AB и CD в точках K и M. Угол FMD равен '+deg+'°. Найдите угол AKM в градусах.',180-deg,'Найдите соответственный углу FMD угол BKM.','∠BKM = ∠FMD = '+deg+'°. Лучи KA и KB противоположны, поэтому ∠AKM = 180° − '+deg+'° = '+(180-deg)+'°.',{draw:()=>svg(380,176,line(18,52,362,52)+line(18,124,362,124)+line(K-dx/2,16,M+dx/2,160)+txt(18,43,'A')+txt(362,43,'B')+txt(18,115,'C')+txt(362,115,'D')+txt(K+10,42,'K')+txt(M-10,143,'M')+txt(K-dx/2-11,16,'E')+txt(M+dx/2+12,167,'F')+txt(M+46,141,deg+'°'),'AB и CD направлены вправо, E, K, M, F идут сверху вниз')})
+ add('Свойства фигур','Выберите одно верное утверждение.',V('2','3','1'),V('Проверьте первое утверждение на двух углах по 90°.','Вспомните сумму углов треугольника. Могут ли два из них быть тупыми?','Сравните признаки равенства треугольников. Достаточно ли равенства углов?'),V('Вертикальные углы равны. Смежные могут быть прямыми, а медиана в произвольном треугольнике не обязана быть высотой.','В прямоугольном треугольнике два острых угла в сумме дают 90°. Два тупых угла не поместятся в 180°, а равные отрезки могут лежать на разных прямых.','У равнобедренного треугольника углы при основании равны. Треугольники с равными углами могут иметь разный размер. Смежные углы в сумме дают 180°.'),{options:V(['Один из смежных углов всегда тупой.','Вертикальные углы равны.','Каждая медиана треугольника является высотой.'],['У треугольника бывают два тупых угла.','Равные отрезки всегда лежат на одной прямой.','Острые углы прямоугольного треугольника в сумме дают 90°.'],['В равнобедренном треугольнике углы при основании равны.','Любые два треугольника с равными соответствующими углами равны.','Сумма смежных углов равна 90°.'])})
+ const A=V(48,57,38),B=V(68,75,64),C=180-A-B
+ add('Биссектриса','В треугольнике ABC проведена биссектриса CE. Найдите угол BCE в градусах, если ∠BAC = '+A+'°, ∠ABC = '+B+'°.',C/2,'Сначала найдите весь угол при C, используя сумму углов треугольника.','∠ACB = 180° − '+A+'° − '+B+'° = '+C+'°. Биссектриса делит его пополам, поэтому ∠BCE = '+C/2+'°.')
+ const bad=V(1510,1640,1580),low=V(148,150,146),high=V(169,173,170)
+ const heights=[154,high,161,159,156,bad,162,low,160,158,163,152]
+ const table=a=>'<table>'+[0,1,2].map(i=>'<tr>'+a.slice(i*4,i*4+4).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>'
+ const data='Рост двенадцати учеников в сантиметрах.'+table(heights)
+ add('Выброс',data+'Найдите явно ошибочное значение.',bad,'Переведите самое большое значение из сантиметров в метры.',bad+' см — это '+fmt(bad/100)+' м. Такой рост человека невозможен.')
+ add('Размах',data+'Удалите ошибочное значение и найдите размах остальных данных в сантиметрах.',high-low,'После удаления выброса отметьте два крайних значения.','Из наибольшего значения вычитаем наименьшее. Получаем '+high+' − '+low+' = '+(high-low)+' см.')
+ const [a,f,g,j]=V(['Лена','Вера','Ира','Юля'],['Оля','Лиза','Анна','Маша'],['Дина','Соня','Ася','Нина'])
+ const names={Лена:'Лены',Вера:'Веры',Ира:'Иры',Юля:'Юли',Оля:'Оли',Лиза:'Лизы',Анна:'Анны',Маша:'Маши',Дина:'Дины',Соня:'Сони',Ася:'Аси',Нина:'Нины'}
+ const opts=[f+' старше '+names[g]+'.',a+' и '+f+' ровесницы.',g+' не старше ни одной из остальных девочек.',j+' обязательно старше '+names[f]+'.']
+ add('Логические выводы',a+' младше '+names[f]+', но старше '+names[g]+'. '+j+' не младше '+names[g]+'. Выберите все утверждения, которые обязательно верны.',V('13','24','14'),'Расположите первых трёх девочек от старшей к младшей. Может ли '+j+' быть ровесницей '+names[g]+'?',f+' старше '+names[a]+', а '+a+' старше '+names[g]+'. '+j+' может быть ровесницей '+names[g]+'. Значит, никто не младше '+names[g]+', а возраст '+names[j]+' относительно '+names[f]+' неизвестен.',{options:V(opts,[opts[1],opts[0],opts[3],opts[2]],[opts[2],opts[3],opts[1],opts[0]]),multi:true})
+ const arr=V([105,115,110,125,120,115,130,100,135,120],[110,125,130,105,115,100,110,135,120,105],[115,130,110,120,105,125,135,115,140,125]),sorted=arr.slice().sort((a,b)=>a-b),med=(sorted[4]+sorted[5])/2
+ add('Медиана','Верхнее артериальное давление десяти студентов (мм рт. ст.)<p><b>'+arr.join('　')+'</b></p>Найдите медиану этих значений.',''+med,'Расположите все десять значений по возрастанию, сохранив повторы. Выделите пятое и шестое.',sorted.join(', ')+'. Среднее двух центральных чисел равно ('+sorted[4]+' + '+sorted[5]+') : 2 = '+fmt(med)+'.')
+ return list
+}
+const nums='1 2 3 4 5.1 5.2 6 7 8 9 10 11 12 13 14 15.1 15.2 16 17'.split(' ')
+let v=0,i=0,L,S
+function load(){
+ v=$('variant').selectedIndex;L=tasks(v);S=null
+ try{S=JSON.parse(localStorage.getItem('mx-mcko26-'+v))}catch{}
+ if(!Array.isArray(S))S=L.map(()=>({x:[],val:'',work:''}))
+ show(0)
+}
+function save(){try{localStorage.setItem('mx-mcko26-'+v,JSON.stringify(S))}catch{$('score').title='Сохранение недоступно'}}
+function menu(){
+ $('score').textContent='Верно '+S.filter(s=>s.status==='ok').length+' из 19'
+ $('menu').innerHTML=[0,10].map((start,k)=>'<b>Часть '+(k+1)+'</b><nav>'+nums.map((n,j)=>k===(j>=10?1:0)?'<button data-go="'+j+'" class="'+(S[j].status||'')+'" '+(i===j?'aria-current="step"':'')+'>'+n+'</button>':'').join('')+'</nav>').join('')+'<small>Зелёный — верно<br>Оранжевый — исправьте ответ</small>'
+}
+function options(q,s){return (q.options||[]).map((o,j)=>'<label class="choice"><input name="opt" value="'+(j+1)+'" type="'+(q.multi?'checkbox':'radio')+'" '+(s.val.includes(j+1)?'checked':'')+'>'+ (j+1)+') '+o+'</label>').join('')}
+function value(raw){
+ const t=raw.trim().replace('−','-').replace(',','.')
+ if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\/\d+)?$/.test(t))return NaN
+ const [a,b=1]=t.split('/');return +a/+b
+}
+function show(j){
+ i=j;menu()
+ const q=L[i],s=S[i],el=$('task')
+ if(!q){
+ el.innerHTML='<h2>Итоги варианта '+(v+1)+'</h2>'+[[0,10,'Алгебра'],[10,15,'Геометрия'],[15,19,'Вероятность и статистика']].map(([l,r,t])=>'<p>'+t+' · '+S.slice(l,r).filter(a=>a.status==='ok').length+' из '+(r-l)+'</p>').join('')+'<p>Без проверки — '+S.filter(a=>!a.status).length+'. С ошибками — '+S.filter(a=>a.status==='bad').length+'.</p><button data-go="'+Math.max(0,S.findIndex(a=>a.status!=='ok'))+'">К заданиям</button> <button id="reset">Начать заново</button>'
+ $('reset').onclick=()=>{if(confirm('Стереть ответы и записи этого варианта?')){S=L.map(()=>({x:[],val:'',work:''}));save();show(0)}}
+ return
+ }
+ el.innerHTML='<div class="tag">Часть '+(i<10?1:2)+' · № '+nums[i]+' · '+q.title+'</div><p>'+q.q+'</p><div id="figure"></div>'+options(q,s)+(i>=10?'<textarea rows="2" id="work" aria-label="Решение" placeholder="Запишите ход решения"></textarea>':'')+'<div class="row">'+(q.points||q.options?'':'<input id="answer" placeholder="Ответ" aria-label="Ответ" autocomplete="off">')+'<button class="primary" id="check">Проверить</button></div><div role="status" id="feedback"></div><details id="hint"><summary>Подсказка</summary><p>'+q.h+'</p></details><details><summary>Разбор решения</summary><p>'+q.s+'</p>'+(q.draw&&i!==4?q.draw([].concat(q.a),true):'')+'</details><footer><button data-go="'+(i-1)+'" '+(!i?'disabled':'')+'>← Назад</button><button data-go="'+(i+1)+'">'+(i===18?'Итоги':i===9?'К части 2':'Далее')+' →</button></footer>'
+ function feedback(){
+ $('feedback').innerHTML=s.status?'<div class="note '+s.status+'">'+(s.status==='ok'?'Верно!':error())+'</div>':''
+ }
+ function error(){
+ if(i===5)return s.x[0]===q.a[0]?'Стоянка построена верно. Сравните длительность обратного пути с поездкой из А в Б.':q.h
+ if(i===3)return 'От правого конца влево отложено '+(q.max-s.x[0])+' дел. '+q.h
+ if(i===14&&value(s.val)===2*q.a)return 'Вы нашли весь угол C. Какую часть от него отсекает CE?'
+ if(i===8&&value(s.val)===[2700,4080,2000][v])return 'Это цена после скидки. Теперь учтите повышение.'
+ if(i===18&&[115,120,110].includes(value(s.val)))return 'Проверьте оба центральных значения. Нужна их полусумма.'
+ return 'Пока неверно. '+q.h
+ }
+ function change(){delete s.status;save();menu();feedback()}
+ function draw(){
+ if(!q.draw)return
+ $('figure').innerHTML=q.draw(s.x)+(q.points?'<div class="row">'+seq(q.points).map(k=>'<select aria-label="'+(i===3?'Делений от левого конца':k?'Возврат в А':'Конец стоянки')+'" '+(k&&!s.x.length?'disabled':'')+'><option value="">'+(i===3?'Делений от левого конца':k?'Возврат в А':'Конец стоянки')+'</option>'+seq(q.max+1).filter(t=>t>=(q.min||0)&&(k||q.points===1||t<q.max)&&(!k||t>s.x[0])).map(t=>'<option value="'+t+'" '+(s.x[k]===t?'selected':'')+'>'+t+(k||i===5?':00':'')+'</option>').join('')+'</select>').join('')+'</div><br>':'')
+ function set(k,x){s.x=s.x.slice(0,k);if(x!=='')s.x.push(+x);change();draw()}
+ $('figure').querySelectorAll('select').forEach((a,k)=>a.onchange=()=>set(k,a.value))
+ $('figure').querySelectorAll('[data-x]').forEach(a=>a.onclick=()=>set(0,a.dataset.x))
+ }
+ draw();feedback()
+ if($('work')){$('work').value=s.work;$('work').oninput=e=>{s.work=e.target.value;save()}}
+ if($('answer')){$('answer').value=s.val;$('answer').oninput=e=>{s.val=e.target.value;change()};$('answer').onkeydown=e=>{if(e.key==='Enter')$('check').click()}}
+ el.querySelectorAll('[name=opt]').forEach(a=>a.onchange=()=>{s.val=Array.from(el.querySelectorAll(':checked')).map(o=>o.value).join('');change()})
+ $('check').onclick=()=>{
+ if(q.points?s.x.length!==q.points:!s.val.trim()){$('feedback').textContent=q.points?'Завершите построение.':'Укажите ответ.';return}
+ const x=value(s.val)
+ if(!q.points&&!q.options&&!Number.isFinite(x)){$('feedback').textContent='Введите число или дробь, например 3/4.';return}
+ const correct=q.points?s.x.join()===String(q.a):q.options?s.val===q.a:Math.abs(x-Number(q.a))<1e-10
+ s.status=correct?'ok':'bad';save();menu();feedback()
+ }
+}
+document.onclick=e=>{if(e.target.dataset.go!=null){show(+e.target.dataset.go);$('task').scrollIntoView({block:'nearest'})}}
+$('variant').onchange=load
+$('result').onclick=()=>show(19)
+$('paper').onclick=()=>{
+ $('print').innerHTML=L.map((q,j)=>(j===0||j===10?'<h2>МЦКО · 7 класс · Вариант '+(v+1)+' · Часть '+(j?2:1)+'</h2>':'')+'<section><strong>№ '+nums[j]+'</strong> '+q.q.replace(' Нажмите на деление.','').replace('Выберите по очереди','Укажите').replace('Нажмите','Отметьте')+(q.draw?q.draw([]):'')+options(q,{val:''})+'<p style="margin:19px 0 9px">Ответ __________________</p></section>').join('')
+ window.print()
+}
+load()
+</script></html>
