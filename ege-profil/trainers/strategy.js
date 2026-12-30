@@ -48,16 +48,13 @@
   }
 
   const pairs = location.pathname.endsWith('/contrast-pairs.html');
-  const nav = document.createElement('nav');
-  nav.className = 'study-nav no-print';
-  nav.setAttribute('aria-label', 'Учебные материалы');
-  nav.innerHTML = '<a href="/ege-profil/#course-catalog">← Профиль</a>' +
-    (pairs ? '<a href="/ege-baza/">База</a>' : '') +
-    '<button type="button" aria-pressed="false">На доску</button><button type="button">Печать А4</button>';
+  const nav = document.querySelector('.study-nav');
+  nav.insertAdjacentHTML('beforeend',
+    '<button type="button" aria-pressed="false">На доску</button><button type="button">Печать А4</button>');
   const panel = document.createElement('div');
   panel.hidden = true;
   panel.className = 'study-qr no-print';
-  document.body.prepend(nav, panel);
+  nav.after(panel);
   const [show, print] = nav.querySelectorAll('button');
   print.onclick = () => window.print();
   const board = document.createElement('a');

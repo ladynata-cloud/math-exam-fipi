@@ -26,7 +26,7 @@ def test_recon():
         def option(n, message=None):
             tap(f'[data-option="{n}"]')
             if message:
-                assert message in click('[role=status]').inner_text()
+                assert message in click('#recon [role=status]').inner_text()
         def answer(n, value, message=None):
             area = click(f'[data-card="{n}"]')
             area.locator('input').fill(value)
@@ -85,7 +85,7 @@ def test_recon():
                              ('1 2 3 4 30','2 + 3 = 5'),('1 2 4 5 77','больше 40')]:
             answer(19,value,phrase)
         page.reload()
-        assert click('input').input_value()=='1 2 4 5 77'
+        assert click('#recon input').input_value()=='1 2 4 5 77'
         answer(19,'13, 7 11,5,4')
         assert '4 + 5 + 7 + 11 + 13' in click('.success').inner_text()
         task(15)
@@ -98,7 +98,7 @@ def test_recon():
         for n in [2,5,6,7,8,9,12]:
             tap(f'[data-axis="{n}"]')
         action('checkAxis')
-        assert 'точке 2' in click('[role=status]').inner_text()
+        assert 'точке 2' in click('#recon [role=status]').inner_text()
         page.reload()
         tap('[data-axis="7"]')
         action('checkAxis')

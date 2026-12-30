@@ -250,10 +250,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/index.html": {
-      "beforeSha256": "eb833b62b09facaefda4f64a8f8da10c7c42e66b4cce4040b01c2000de6ae4ea",
-      "afterSha256": "e5d3961be47e2f7bdf1553e3b74894b18cab58398fcfcc869e738c5d44d6f60c",
+      "beforeSha256": "28f3d2820143a3ddf5fd96339bc4233e9404aaefacad561278662498be14ddeb",
+      "afterSha256": "75c271fc24e7b0f821a21686003499fafc5845efdf52e04f6a0ca34b0c57c513",
       "placement": "before-head-close",
-      "sourceSha": "808437d33acffeb9e31e16291a89e16cefa59af8"
+      "sourceSha": "ea481fac344dba0a2c3fec748a9f9f4b9501bb62"
     },
     "ege-baza/labs/index.html": {
       "beforeSha256": "736645083dddfef4acae86a6de986faefea95f39b505f8615516ad3b2c5ea2c2",
@@ -344,10 +344,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "92842ffe4fc9f69261d8abb8f9cfa2c4560669291740f01f57813fb9cfd289bd",
-      "afterSha256": "509cde2c547fdb4b66841749ace4921bbf4fd2fff5267812607182425cd084dc",
+      "beforeSha256": "4266c9f1cc5fdbca4e7a864db7036762d5a6742b2a9c501a38785f9c4dd26afd",
+      "afterSha256": "8697fece524cdafec0b6a3bca09b4a3a1ef5167ecee12b3acbfdb64b780fcd9e",
       "placement": "before-head-close",
-      "sourceSha": "66062dbc30a938786965e84049eee0ce32be8907"
+      "sourceSha": "ea481fac344dba0a2c3fec748a9f9f4b9501bb62"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -11434,6 +11434,38 @@
       },
       "reason": "Public school topic summary and verified metadata.",
       "bindingScope": "Only the declared page, bound to the reviewed source commit."
+    },
+    {
+      "previousSourceSha": "808437d33acffeb9e31e16291a89e16cefa59af8",
+      "sourceBaseSha": "ea481fac344dba0a2c3fec748a9f9f4b9501bb62",
+      "task": "docs/tasks/EGE_SHARED_STRATEGY_20261230.md",
+      "changedPaths": [
+        "ege-baza/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "eb833b62b09facaefda4f64a8f8da10c7c42e66b4cce4040b01c2000de6ae4ea",
+        "afterSha256": "e5d3961be47e2f7bdf1553e3b74894b18cab58398fcfcc869e738c5d44d6f60c",
+        "placement": "before-head-close",
+        "sourceSha": "808437d33acffeb9e31e16291a89e16cefa59af8"
+      },
+      "reason": "Shared EGE strategy and classroom navigation for the two existing course entrances.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "66062dbc30a938786965e84049eee0ce32be8907",
+      "sourceBaseSha": "ea481fac344dba0a2c3fec748a9f9f4b9501bb62",
+      "task": "docs/tasks/EGE_SHARED_STRATEGY_20261230.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "92842ffe4fc9f69261d8abb8f9cfa2c4560669291740f01f57813fb9cfd289bd",
+        "afterSha256": "509cde2c547fdb4b66841749ace4921bbf4fd2fff5267812607182425cd084dc",
+        "placement": "before-head-close",
+        "sourceSha": "66062dbc30a938786965e84049eee0ce32be8907"
+      },
+      "reason": "Shared EGE strategy and classroom navigation for the two existing course entrances.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     }
   ],
   "coverageUpdates": [

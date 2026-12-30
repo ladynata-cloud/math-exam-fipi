@@ -61,6 +61,6 @@ html.projecting { font-size: 21px; --ink: #001b16; --green: #003d2f; --line: #22
 @media print {
   :root, html.projecting { background: white; color: black; font-size: 11pt; }
   .print-only { display: block; }
-  .no-print, .study-nav, .study-qr, .study-keys { display: none !important; }
+  #mathexam-home-navigation, #maxexam-public-assistant, .no-print, .study-nav, .study-qr, .study-keys { display: none !important; }
   main { width: 100%; padding: 0; }
 }
