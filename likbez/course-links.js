@@ -87,3 +87,26 @@ export function offer(host, trap, onOpen) {
   });
   host.append(link);
 }
+
+// The public navigator loads this only for task 8. Its native checker runs before
+// the click bubbles here. Leave its scores and the separate quiz untouched.
+export function installPowerPractice() {
+  if (restricted || location.pathname !== '/trainers/oge-task8-powers-roots.html') return;
+  document.addEventListener('click', event => {
+    const row = event.target.closest('#view-mar .ck,#view-step .ck')?.parentElement;
+    const feedback = row?.querySelector('.fb.no');
+    if (!feedback || typeof parseAns !== 'function') return;
+    const values = [...row.querySelectorAll('input.ans')].map(input => parseAns(input.value));
+    if (!values.length || !values.every(Boolean)) return;
+    const expression = row.closest('.mtask')?.querySelector('.expr') || document.getElementById('stepExpr');
+    if (!expression?.querySelector('sup')) return;
+    const trap = values.some(value => value.n < 0n) || expression.textContent.includes('(−') ? 'powers' :
+      [...expression.querySelectorAll('sup')].some(power => power.textContent.includes('−')) ? 'minus-minus' : null;
+    const note = feedback.firstChild;
+    if (trap && note?.isConnected) offer(feedback,trap);
+  });
+  document.addEventListener('input', event => {
+    if (event.target.matches('#view-mar input.ans,#view-step input.ans'))
+      event.target.closest('.mrow,.row')?.querySelector('[data-arithmetic]')?.remove();
+  });
+}

@@ -46,6 +46,10 @@ const origin = 'https://mathexam.space';
       await page.fill(field,value);
       await page.press(field,'Enter');
     }
+    for (const [url, selector] of [['/#schet','#schet .related-reading'],['/trainers/oge-basics/','.map-hero .lead']]) {
+      await go(url);
+      await visible(selector+' a[href^="/likbez/?from="]');
+    }
     const six = '/trainers/oge-task6-fractions.html';
     await go(six+'?irrelevant=do-not-share');
     await page.locator('#task6-credit').waitFor({state:'attached'});
@@ -80,6 +84,7 @@ const origin = 'https://mathexam.space';
     for (const base of ['/oge/', '/trainers/oge-course/']) {
       await go(base);
       await visible('#math-literacy a[href^="/likbez/"]');
+      await visible('#math-literacy a[href="/likbez/oge.html"]');
       await wrong('[data-oge-foundation="division"] .qp-answer','10');
       await open('trial-digit','delenie-ugolkom',base);
       await close();

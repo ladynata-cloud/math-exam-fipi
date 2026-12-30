@@ -11,30 +11,6 @@
   // Keep the six assessed items and their progress intact. The optional primer
   // is outside #map, which the module replaces when marks change.
   const path = (location.pathname || '').replace(/index\.html$/, '');
-  // Keep #8's native checker and scores intact. Only offer sign practice
-  // for a negative input or a signed power in the exercise, outside the quiz.
-  if (path === '/trainers/oge-task8-powers-roots.html' && /^https?:$/.test(location.protocol) &&
-      !window.MathExamBookEdition && !window.OgeCourseSharedMode) {
-    document.addEventListener('click', event => {
-      const row = event.target.closest('#view-mar .ck,#view-step .ck')?.parentElement;
-      const feedback = row?.querySelector('.fb.no');
-      if (!feedback || typeof parseAns !== 'function') return;
-      const values = [...row.querySelectorAll('input.ans')].map(input => parseAns(input.value));
-      if (!values.length || !values.every(Boolean)) return;
-      const expression = row.closest('.mtask')?.querySelector('.expr') || document.getElementById('stepExpr');
-      if (!expression?.querySelector('sup')) return;
-      const trap = values.some(value => value.n < 0n) || expression.textContent.includes('(−') ? 'powers' :
-        [...expression.querySelectorAll('sup')].some(power => power.textContent.includes('−')) ? 'minus-minus' : null;
-      const note = feedback.firstChild;
-      if (trap) import('/likbez/course-links.js').then(({offer}) => {
-        if (note?.isConnected) offer(feedback, trap);
-      }, () => {});
-    });
-    document.addEventListener('input', event => {
-      if (event.target.matches('#view-mar input.ans,#view-step input.ans'))
-        event.target.closest('.mrow,.row')?.querySelector('[data-arithmetic]')?.remove();
-    });
-  }
   const percentStart = {
     '/trainers/oge-basics/': ['#percentages .percent-card .actions', 'oge-basics'],
     '/trainers/oge-basics/percentages/': ['header.card', 'oge-percent'],
