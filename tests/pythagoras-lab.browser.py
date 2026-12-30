@@ -39,6 +39,14 @@ def check(browser, url, width, out):
         expect(get('#checked')).to_contain_text(phrase)
 
     page.goto(url)
+    launcher = get('#maxexam-public-assistant .launcher')
+    expect(launcher).to_be_visible()
+    assert launcher.bounding_box()['y'] < get('main').bounding_box()['y']
+    hit('#maxexam-public-assistant .launcher')
+    expect(get('#maxexam-public-assistant .panel')).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(get('#maxexam-public-assistant .panel')).to_be_hidden()
+    page.evaluate("document.activeElement.blur()")
     shoot('first')
     for preset, area in enumerate([25, 29, 32]):
         hit(f'[data-preset="{preset}"]')

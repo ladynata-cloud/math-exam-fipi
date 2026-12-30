@@ -3,9 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Теорема Пифагора · Один квадрат или два? | MathExam</title>
+<title>Теорема Пифагора · Один квадрат или два? · 8 класс | MathExam</title>
 <meta name="description" content="Опыт по геометрии для 8 класса. Передвинь четыре треугольника, объясни равенство площадей и реши задачу про экран.">
 <link rel="canonical" href="https://mathexam.space/trainers/pythagoras-lab.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mathexam.space/trainers/pythagoras-lab.html">
+<meta property="og:title" content="Куда исчезнет квадрат? Теорема Пифагора · MathExam">
+<meta property="og:description" content="Передвинь треугольники и проверь, что станет с площадью квадрата. Геометрия для 8 класса.">
+<meta property="og:image" content="https://mathexam.space/trainers/pythagoras-social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Четыре прямоугольных треугольника окружают заштрихованный квадрат.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mathexam.space/trainers/pythagoras-social.png">
 <meta name="theme-color" content="#f8f6ed">
 <link rel="icon" href="data:,">
 <style>
@@ -198,6 +208,11 @@ label{font-size:16px;font-weight:650;display:block;margin-top:18px}
  .ratio button{min-width:37px}
  .copy{padding:14px}
 }
+@media(max-width:415px){
+ .navlinks .share{min-height:40px;min-width:40px;justify-content:center;padding:0}
+ .navlinks .share svg{display:block;width:21px;height:21px}
+ .navlinks .share span{display:none}
+}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media print{
  .shell{width:100%}
@@ -212,12 +227,12 @@ label{font-size:16px;font-weight:650;display:block;margin-top:18px}
 <body>
 <div class="shell">
  <header>
-  <a class="brand" href="/" data-mathexam-home-link>
+  <a class="brand" href="/" target="_self" data-mathexam-home-link>
    <svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="8" fill="#102f3d"/><path d="M6 16H12L17 26L25 9H30" stroke="#ffe7a6" stroke-width="3" stroke-linejoin="round" fill="none"/><path d="M18 8H8V13H15Z" fill="#56cabc"/></svg>MathExam
   </a>
   <div class="navlinks">
    <a href="./grade8-roots-pythagoras.html" class="link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7" stroke="currentColor" fill="none" stroke-width="2"/></svg>К тренажёру</a>
-   <button class="share" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M7 11l-2 2a4.25 4.25 0 0 0 6 6l2-2M17 13l2-2a4.25 4.25 0 0 0-6-6l-2 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Поделиться</button>
+   <button class="share" id="share" aria-label="Поделиться" title="Поделиться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M7 11l-2 2a4.25 4.25 0 0 0 6 6l2-2M17 13l2-2a4.25 4.25 0 0 0-6-6l-2 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Поделиться</span></button>
   </div>
  </header>
  <div id="shareInfo" role="status" hidden></div>
@@ -715,8 +730,25 @@ $('share').onclick=async()=>{
 };
 window.addEventListener('pagehide',stop);
 window.addEventListener('pageshow',e=>{if(e.persisted){restore();showStep(state.step,false)}});
+// Keep the shared school navigator reachable without covering an answer or a replay.
+window.addEventListener('DOMContentLoaded',()=>{
+  const host=$('maxexam-public-assistant');
+  if(!host?.shadowRoot)return;
+  const style=document.createElement('style');
+  style.textContent=`
+    .launcher{position:static;display:flex;min-height:42px;height:42px;width:auto;padding:5px 14px;border-radius:24px;box-shadow:none}
+    .launcher-label>span{display:none}
+    .launcher-mark{width:27px;height:27px;font-size:20px;border:none}
+    @media(max-width:730px){.launcher{padding:6px;width:42px;justify-content:center}.launcher-label{display:none}}
+  `;
+  host.shadowRoot.append(style);
+  document.querySelector('.navlinks').append(host);
+},{once:true});
 restore();
 showStep(state.step,false);
 </script>
+<!-- MathExam public navigator -->
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </body>
 </html>
