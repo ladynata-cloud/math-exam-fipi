@@ -46,6 +46,17 @@ assumptions and model suggestions.
 
 - [ ]
 
+### Trainer design and learning (grades 1–11, when applicable)
+
+- [ ] Describe the grade, the first screen and what makes MathExam recognizable
+  without its logo. Specify the action, visible response, discovery and replay.
+  Who would show this to whom, and why?
+- [ ] Plan a short demo from a direct link with no personal data or answer
+  revealed in advance. Capture the first screen and the change. Check the
+  course route where applicable. Follow the [design standard](../TRAINER_PRESENTATION_PRINCIPLES.md).
+- [ ] Specify the new independent task and record a separate
+  [learning assessment](../MATHEXAM_LAB.md).
+
 ## Checks and gates
 
 - Required tests:
