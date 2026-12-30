@@ -78,6 +78,7 @@
   const root=document.getElementById('learning-journey'),m=window.MathExamSchoolJourney,registry=window.LearningPreparation;
   if(!root||!m||!registry)return; // the original static choices remain visible
   const key='mathExam.schoolJourney.selection.v1';
+  const detourKey='mathExam.schoolJourney.detour.v1';
   let choice=m.selection(null),saved=true,probeChecked=false;
   // Exposure is only a transient tab-local UI fact, never mastery or a stored attempt.
   const exposed=new Set();
@@ -108,6 +109,14 @@
   }
   function persist(){
     try{localStorage.setItem(key,JSON.stringify(choice));saved=true;}catch(_){saved=false;}
+    // Keep the original in-plan topic across nested reviews, in this tab only.
+    // Invalidate the old record first in case the new write exceeds the quota.
+    try{
+      sessionStorage.removeItem(detourKey);
+      if(lastStep?.goal===choice.goal&&!m.goal(choice.goal).path.includes(choice.node)){
+        sessionStorage.setItem(detourKey,JSON.stringify({...choice,from:lastStep.node}));
+      }
+    }catch(_){/* The current document still has lastStep. */}
     previous=true;showChoice();showStorageNote();
   }
   function setNode(id){if(!m.find(id))return;choice={goal:choice.goal,node:id};topic.value=id;persist();render();topic.focus();}
@@ -132,9 +141,18 @@
     toggle.setAttribute('aria-controls',check.id);
     check.before(toggle);
   }
-  // The current choice still uses the original key. Remember a detour's
-  // starting point only while this page is open, never as a learning result.
-  let lastStep=null;
+  // The device-wide selection can change in another tab. Never apply a
+  // return point belonging to a different goal or a different review.
+  function restoreDetour(){
+    try{
+      const step=JSON.parse(sessionStorage.getItem(detourKey));
+      if(step?.goal===choice.goal&&step.node===choice.node&&m.goal(choice.goal).path.includes(step.from)){
+        return {goal:choice.goal,node:step.from};
+      }
+    }catch(_){/* Invalid or unavailable session storage. */}
+    return null;
+  }
+  let lastStep=restoreDetour();
   function showPlanPosition(g,n){
     const header=by('sj-target'),position=g.path.indexOf(n.id);
     const line=element('span');
@@ -285,6 +303,7 @@
       if(goal.value===choice.goal&&topic.value===choice.node)return;
       if(!m.goal(goal.value)||!m.find(topic.value))return;
       choice={goal:goal.value,node:topic.value};
+      lastStep=restoreDetour();
       previous=true;
       showChoice();
       if(!details.hidden)render(false);

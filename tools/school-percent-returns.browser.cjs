@@ -79,6 +79,9 @@ async function planRoute(page) {
   const back = page.locator('#mx-school-return a[href="/#learning-journey"]');
   await back.click();
   assert.equal(page.url(), plan);
+  // The static select is empty until the deferred planner builds its options.
+  await page.locator('#sj-topic option[value="percent"]').waitFor({state:'attached'});
+  assert.equal(await page.locator('#sj-goal').inputValue(), 'foundations');
   assert.equal(await page.locator('#sj-topic').inputValue(), 'percent');
 }
 

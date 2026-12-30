@@ -700,6 +700,8 @@ function practice(l,mode){
   setReturn('#practice/'+l.id+'/'+mode);location.hash='practice/'+l.id+'/guided';
  };
  const form=document.getElementById('answer-form'),feed=document.getElementById('feedback'),next=document.getElementById('next'),submit=document.getElementById('submit-answer');next.disabled=!solved;next.hidden=!solved;
+ if(!boardSession&&mode==='guided'&&l.id==='prob-independent'&&t.meta?.kind==='atleast'&&s.step===0)
+  feed.dataset.rehearsalStep='complement';
  function showFeedback(kind){
   boardFeedback=kind;feed.className='feedback'+(kind==='right'?' good':kind==='wrong'?' bad':'');
   if(kind==='right')feed.innerHTML='Верно. '+(mode==='guided'?(q.why||'Можно продолжить.'):'Теперь завершите задачу, чтобы сохранить результат.');
