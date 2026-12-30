@@ -2400,10 +2400,10 @@
       "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
     },
     "topics/procenty/index.html": {
-      "beforeSha256": "483010e2c43f247ffc048a1d46ae5b6da28c9ae156d923f0ae947b765aa63d7d",
-      "afterSha256": "167c69ee39e8485771003428c4ac0a9def6f573a8b1c18d539b7a4c3096d4c83",
+      "beforeSha256": "32d92b87f7edfeeaa2604a0ace3ca8a6974dee1caa9d7cf80b7338ad2e750493",
+      "afterSha256": "eca3dfd7d5505b98aafabe30701b266b3bee9c6cda6e9b792b5d6443e263b839",
       "placement": "before-head-close",
-      "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
+      "sourceSha": "51ac9551d121e80729b9cc1d5ad32ee480d45298"
     },
     "trainers/algebra-7/control-work.html": {
       "beforeSha256": "12462aed566a3b12881d6ae49e4cf8bec6690de4f71c92e04e49dcbee6d9b5c8",
@@ -11331,6 +11331,36 @@
         "placement": "before-head-close"
       },
       "reason": "Link the reviewed topic examples and practice on the existing public pages. Preserve the exact navigator pair.",
+      "bindingScope": "Only the declared page, bound to the reviewed source commit."
+    },
+    {
+      "sourceBaseSha": "2e24b5fbc6fc940eeef88bae34c380f34a97f095",
+      "task": "docs/tasks/PERCENT_ROUTE_20261230.md",
+      "changedPaths": [
+        "topics/procenty/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "483010e2c43f247ffc048a1d46ae5b6da28c9ae156d923f0ae947b765aa63d7d",
+        "afterSha256": "167c69ee39e8485771003428c4ac0a9def6f573a8b1c18d539b7a4c3096d4c83",
+        "placement": "before-head-close",
+        "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
+      },
+      "reason": "Preserve both navigator tags on the reviewed percentage lesson and its return links.",
+      "bindingScope": "Only the declared page, bound to the reviewed source commit."
+    },
+    {
+      "sourceBaseSha": "51ac9551d121e80729b9cc1d5ad32ee480d45298",
+      "task": "docs/tasks/PERCENT_ROUTE_20261230.md",
+      "changedPaths": [
+        "topics/procenty/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "10a11100fa276fc180536abd8ef8c9f06376ed6ffb6b9629452fc2bcb5813089",
+        "afterSha256": "a3f6130e8195854b6f03adcd0496fb334be45b91c0fb3d32114f83b6ca59e7b8",
+        "placement": "before-head-close",
+        "sourceSha": "2e24b5fbc6fc940eeef88bae34c380f34a97f095"
+      },
+      "reason": "Preserve both navigator tags on the reviewed percentage lesson and its return links.",
       "bindingScope": "Only the declared page, bound to the reviewed source commit."
     }
   ],

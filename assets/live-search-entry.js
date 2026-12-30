@@ -259,6 +259,19 @@ if (!root) return;
 const $=name=>root.querySelector('#tp-'+name);
 const qs=JSON.parse($('interactive').dataset.questions);
 const topic=root.dataset.shortLesson;
+if(topic==='percent'){
+ const shops=document.getElementById('repeat-shops');
+ const changes=document.getElementById('repeat-changes');
+ if(shops){shops.hash='two-shops';shops.textContent='Вернуться к двум магазинам';}
+ if(changes) changes.hash='two-changes';
+ const sheet=new URLSearchParams(location.search).get('sheet');
+ const back=document.getElementById('sheet-back');
+ if(back && ['skidki','water','club','week'].includes(sheet)){
+   back.querySelector('a').href='/school-discovery/percent-check.html#'+sheet;
+   back.hidden=false;
+   document.getElementById('discount-start')?.classList.remove('tp-primary');
+ }
+}
 let index=0,mistakes=0,help=0,done=false,solo=0,total=0,review=0,second=0;
 function evaluate(key,n){
  if(typeof key==='number')return key===n?'':qs[index].mistakes?.[n]||qs[index].hint;
