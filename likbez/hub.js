@@ -6,6 +6,12 @@
   const L = window.Likbez;
   let filter = 'all';
   filters.hidden = false;
+  if (L.oge) {
+    document.querySelector('.hero h1').textContent = 'Техника счёта ОГЭ';
+    document.querySelector('.hero .eyebrow').textContent = 'Подготовка к экзамену';
+    document.querySelector('[data-filter="school"]').hidden = true;
+    document.querySelector('.more a[href="/foundations/"]').hidden = true;
+  }
   if (L.source) {
     $('return').hidden = false;
     $('return').href = L.back().url;

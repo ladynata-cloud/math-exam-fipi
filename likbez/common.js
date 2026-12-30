@@ -26,7 +26,13 @@
   }
   const source = sourcePath();
   const lesson = window.parent !== window && window.name === 'likbez-lesson';
-  const hub = () => '/likbez/' + (source ? '?from=' + encodeURIComponent(source) : '');
+  const oge = args.get('context') === 'oge' || /^\/(?:oge\/|trainers\/oge-)/.test(source);
+  const hub = () => {
+    const url = new URL('/likbez/', location.origin);
+    if (source) url.searchParams.set('from',source);
+    if (oge) url.searchParams.set('context','oge');
+    return url.pathname + url.search;
+  };
   function back() {
     if (source) return {url: source, label: source.startsWith('/#') ? 'К выбору темы' : 'Вернуться к заданию'};
     if (from === 'rentgen') return {url:'/likbez/rentgen-scheta.html?results=1', label:'К результатам проверки'};
@@ -35,6 +41,7 @@
   function link(path, fallback = 'likbez') {
     const url = new URL(path, location.origin);
     url.searchParams.set('from', source || fallback);
+    if (oge) url.searchParams.set('context','oge');
     if (lesson) url.searchParams.set('embed', '1');
     return url.pathname + url.search + url.hash;
   }
@@ -48,9 +55,11 @@
     }, true);
   }
   function read() {
-    const data = {version:1, skills:{}};
+    const data = {version:1, schemaVersion:1, skills:{}, traps:{}, diagnosticCompleted:false};
     try {
       const prev = JSON.parse(localStorage.getItem(key));
+      if (prev?.traps && typeof prev.traps === 'object' && !Array.isArray(prev.traps)) data.traps = prev.traps;
+      data.diagnosticCompleted = !!prev?.diagnosticCompleted;
       if (prev?.lastRentgen?.total === 8 && Number.isInteger(prev.lastRentgen.score)) data.lastRentgen = prev.lastRentgen;
       for (const name of Object.keys(labels)) {
         const entry = prev?.skills?.[name];
@@ -66,6 +75,21 @@
       return true;
     } catch { return false; }
   }
+  const aliases = {
+    'lcm-denom':'frac-common-den', cancel:'frac-cancel-mul', 'minus-minus':'neg-add-sub',
+    'same-sign':'neg-add-sub', powers:'sign-even-pow', 'powers-even':'sign-even-pow'
+  };
+  function noteTrap(data,trap,success,source) {
+    const id = aliases[trap] || trap;
+    if (!['decimal-shift','zero-mid','decimal-tail','frac-common-den','frac-cancel-mul',
+        'neg-add-sub','sign-even-pow'].includes(id)) return;
+    const prev = data.traps[id];
+    // An ordinary short check never clears an outstanding OGE practice recommendation.
+    if (prev?.status === 'repaired') return;
+    if (prev?.status === 'needs_work' &&
+        !(source === 'practice' && success && ['rentgen','practice'].includes(prev.source))) return;
+    data.traps[id] = {...prev, status:success?'verified':'needs_work', source, lastTestedAt:new Date().toISOString()};
+  }
   function save(skill, trap, correct, total, errors = []) {
     if (!Object.hasOwn(labels, skill) || !Number.isInteger(correct) || !Number.isInteger(total) ||
         total < 1 || correct < 0 || correct > total) return false;
@@ -74,9 +98,13 @@
       status: total >= 3 && correct / total >= .8 ? 'mastered' : 'practicing',
       trap, correct, total, errors:errors.slice(-2), updatedAt:new Date().toISOString()
     };
+    if (total >= 3) noteTrap(data,trap,correct === total,'practice');
     return store(data);
   }
   function reset() {
+    const data = read();
+    const keep = Object.entries(data.traps).filter(([,entry]) => !['practice','rentgen'].includes(entry?.source));
+    if (keep.length) return store({version:1, schemaVersion:1, skills:{}, traps:Object.fromEntries(keep), diagnosticCompleted:false});
     try { localStorage.removeItem(key); return true; } catch { return false; }
   }
 
@@ -120,5 +148,5 @@
       field.select();
     }
   }
-  window.Likbez = Object.freeze({labels, statuses, copy, read, store, save, reset, share, back, link, hub, source, lesson});
+  window.Likbez = Object.freeze({labels, statuses, noteTrap, oge, copy, read, store, save, reset, share, back, link, hub, source, lesson});
 })();

@@ -86,7 +86,9 @@
     const evaluation = ArithmeticCheck.evaluate(seed,answers);
     const data = L.read();
     const updatedAt = new Date().toISOString();
+    data.diagnosticCompleted = true;
     for (const item of evaluation.items) {
+      L.noteTrap(data,item.trap,item.status !== 'gap','rentgen');
       // One correct check is evidence for this answer only. Keep previous series credit separate.
       if (item.status === 'checked' && data.skills[item.id]?.status === 'mastered') continue;
       data.skills[item.id] = {status:item.status, trap:item.trap, lastAnswer:item.student, updatedAt};

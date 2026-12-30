@@ -48,6 +48,9 @@
     lesson.onclick = () => activate(lesson);
     short.onclick = () => activate(short);
     modes.append(full, lesson, short, note);
+    const strategy = make('a','qp-course-link','Техника счёта · №1–25 →');
+    strategy.href = '/likbez/oge.html';
+    modes.append(strategy);
     grid.before(modes);
     activate(full);
   }
@@ -522,7 +525,9 @@ choose.onclick = () => { showMethods(ways.hidden); save(); };
     const from = encodeURIComponent(location.pathname + '#math-literacy');
     scan.href = '/likbez/rentgen-scheta.html?autostart=1&from=' + from;
     hub.href = '/likbez/?from=' + from;
-    links.append(scan, hub);
+    const route = make('a', '', 'Техника счёта по номерам ОГЭ →');
+    route.href = '/likbez/oge.html';
+    links.append(route, scan, hub);
     lead.after(links);
   }
   document.querySelectorAll('[data-oge-foundation]').forEach(install);
