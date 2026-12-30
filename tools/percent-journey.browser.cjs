@@ -66,6 +66,8 @@ async function journey(browser,width,js=true) {
     await submit('110',/55\s*%/);
     await go('#support a');
     await el('#sheet-back a').waitFor();
+    assert.equal(await el('#repeat-shops').evaluate(link=>link.href),origin+'/#two-shops');
+    assert.equal(await el('#repeat-changes').evaluate(link=>link.href),origin+'/trainers/oge-basics/percentages/percent-change.html#two-changes');
     if(out && width===390)await page.screenshot({path:out+'/change.png'});
     await go('#sheet-back a');
     await check('water');
