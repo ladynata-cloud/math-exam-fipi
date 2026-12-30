@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Разведка второй части ЕГЭ по математике — пять задач | MathExam</title>
+  <meta name="description" content="Выберите три задачи из пяти и проверьте первый ход в №14, 15, 16, 17 и 19 профильного ЕГЭ. Подсказки, рабочий лист и проверка через неделю.">
+  <link rel="canonical" href="https://mathexam.space/ege-profil/trainers/part2-recon.html">
+  <link rel="stylesheet" href="strategy.css">
+  <script defer src="../qr.js"></script>
+  <script defer src="strategy.js"></script>
+  <script defer src="part2-recon.js"></script>
+  <style>
+    .fraction { display:inline-grid; text-align:center; vertical-align:middle; font:1.08em/1.65 Georgia,serif }
+    .fraction span:first-child { border-bottom:1px solid }
+    .bet-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem }
+    [data-bet],[data-option] { display:block; width:100%; text-align:left; font-weight:450; line-height:1.45; color:var(--ink) }
+    [data-bet="16"] { grid-column:1/-1 }
+    [data-bet] b:first-child { display:block; margin:.2em 0 .6em; font-size:1.13em }
+    [data-bet] b:first-child::after { content:'＋'; float:right }
+    [data-bet][aria-pressed=true] b:first-child::after { content:'✓' }
+    [data-option] { margin:.35rem 0 }
+    #recon .row,#recon details,#recon table { margin:1rem 0 }
+    #recon article, #recon { scroll-margin-top:1rem }
+    #recon input { display:block; margin:.4rem 0 .7rem; width:100% }
+    #recon table { width:100%; border-collapse:collapse; text-align:left; font-size:clamp(.8rem,2vw,1rem) }
+    #recon td,#recon th { border-bottom:1px solid var(--line); padding:.5em .15em }
+    #recon svg { width:100%; display:block; max-width:29rem; margin:auto }
+    #recon svg text { fill:currentColor; font:18px Georgia,serif }
+    .recon-grid { display:grid; grid-template-columns:2fr 3fr; align-items:start; gap:1rem }
+    .recon-grid svg { background:#f3f7f4; border-radius:12px; max-height:20rem }
+    .axis { display:flex; flex-wrap:wrap; gap:.3rem; margin-bottom:.8rem }
+    .axis button { min-width:44px; padding:.35em .55em }
+    @media(max-width:680px) {
+      .recon-grid { display:block }
+      .bet-grid { grid-template-columns:1fr }
+      #recon .recon-grid svg { max-height:13rem; margin-bottom:.6rem }
+      [data-task] { padding:.45em; font-size:.88em; flex:auto }
+    }
+    @media print {
+      #recon-paper { font:11pt/1.35 system-ui,sans-serif }
+      #recon-paper h1 { font-size:18pt }
+      #recon-paper section { padding:3mm 0 8mm; border-top:1px solid #555; break-inside:avoid }
+      #recon-paper section p { margin:2mm 0; padding-bottom:6mm; border-bottom:1px solid #999 }
+    }
+  </style>
+</head>
+<body>
+  <main class="no-print">
+    <p class="eyebrow">ЕГЭ · Профиль</p>
+    <h1>Разведка второй части</h1>
+    <div id="recon"><noscript>Включи JavaScript, чтобы выбрать задачи и проверить решения.</noscript></div>
+  </main>
+  <div class="print-only" id="recon-paper"></div>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контрастные пары ЕГЭ по математике · База и профиль | MathExam</title>
+<meta name="description" content="Шесть пар вопросов на масштаб, вероятность, графики и округление. Разбери ошибки и проверь себя через неделю. Рабочий лист для печати.">
+<link rel="canonical" href="https://mathexam.space/ege-profil/trainers/contrast-pairs.html">
+<link rel="stylesheet" href="strategy.css">
+<script defer src="../qr.js"></script>
+<script defer src="strategy.js"></script>
+<script defer src="contrast-pairs.js"></script>
+<style>
+.cp-head {display:flex; flex-wrap:wrap; gap:10px 24px; justify-content:space-between; align-items:center}
+.cp-head h1 {margin:0; font-size:clamp(1.55rem,4vw,2.25rem)}
+#tracks {display:flex; flex-wrap:wrap; gap:4px; align-items:center}
+#tracks a {padding:.5rem .7rem; text-underline-offset:4px}
+#tracks a[aria-current], #dots button[aria-current], #aim button[aria-pressed=true] {color:white; background:#14595c; text-decoration:none; border-radius:10px}
+#dots {display:flex; flex-wrap:wrap; gap:6px; margin:16px 0}
+#dots button {font-size:.9rem; padding:6px 10px; flex:auto}
+#dots [data-solved=true]::after {content:" ✓"}
+#task {display:grid; grid-template-columns:minmax(0, .92fr) minmax(0, 1.25fr); align-items:start; gap:clamp(10px,3vw,30px)}
+#stimulus {background:#f1f6f6; padding:14px; border-radius:14px; color:#183941}
+#stimulus p {margin:4px 0}
+#drawing svg {display:block; margin:8px auto 0; width:100%; max-height:225px}
+#task h2 {font-size:1.14rem; line-height:1.45; margin:6px 0 14px}
+#task mark {color:inherit; background:#e2f2ec}
+#task mark.flip-word {background:#ffeb99}
+#aim {margin:0 0 14px; border-radius:8px}
+#aim[data-review] {outline:3px solid #d59140; outline-offset:4px}
+#aim .row, #check .row {gap:6px}
+#aim button {padding:6px 10px; font-size:.95rem}
+#aim p, #check label {font-size:.92rem; margin:4px 0}
+#answer {min-width:0; width:100px; flex:auto; font-size:1.1rem}
+#check {margin:6px 0}
+#prompt:not(:empty), #help:not(:empty), #explanation {margin:12px 0; padding:12px; border-radius:10px; color:#623500; background:#fff3d8}
+#prompt[data-kind=ok], #explanation {background:#e2f2ec; color:#184f48}
+#help:not(:empty) {background:#edf2fb; color:#193d69}
+#prompt strong {display:block}
+#explanation p {margin:4px 0}
+.cp-foot {display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:8px; margin:14px 0}
+.cp-foot a {text-underline-offset:4px}
+#summary {white-space:pre-line}
+#task[hidden], #task [hidden], #passport[hidden], #tracks[hidden] {display:none}
+@media(max-width:720px){
+ #task {display:block; padding:14px}
+ #stimulus {padding:10px; margin-bottom:10px}
+ #drawing svg {max-height:155px}
+ #dots {margin:10px 0; gap:4px}
+ #dots button {font-size:.8rem; padding:5px; min-height:36px}
+ #tracks a {padding:6px}
+ #task h2 {font-size:1.02rem; margin-bottom:8px}
+}
+@media print {
+ #sheet {font:11pt/1.25 Arial,sans-serif; color:#111}
+ #sheet h1 {font-size:16pt; margin:0}
+ #sheet p {margin:1mm 0}
+ #sheet article {display:flow-root; padding:2mm 0; border-top:1px solid; break-inside:avoid}
+ #sheet svg {width:69mm; max-height:39mm; float:right; margin-left:3mm}
+ #sheet mark {color:#000; background:none}
+}
+</style>
+</head>
+<body>
+<main class="no-print">
+ <div class="cp-head">
+  <h1 id="heading">Контрастные пары ЕГЭ</h1>
+  <nav id="tracks" aria-label="Уровень">
+   <a data-track="baza" href="?track=baza">База</a>
+   <a data-track="profil" href="?track=profil">Профиль</a>
+   <a data-track="mixed" href="?track=mixed">Все пары</a>
+  </nav>
+ </div>
+ <noscript>Для проверки ответов включи JavaScript.</noscript>
+ <nav id="dots" aria-label="Выбор задания"></nav>
+ <section class="card" id="task">
+  <div id="stimulus">
+   <div id="counter" class="eyebrow"></div>
+   <p id="condition"></p>
+   <div id="drawing"></div>
+  </div>
+  <div>
+   <div class="eyebrow" id="step"></div>
+   <h2 id="question" tabindex="-1"></h2>
+   <div id="aim">
+    <p id="aimLabel">На что смотришь в условии?</p>
+    <div class="row" id="chips" role="group" aria-labelledby="aimLabel"></div>
+   </div>
+   <form id="check">
+    <label for="answer">Твой ответ</label>
+    <div class="row">
+     <input type="text" inputmode="decimal" id="answer" maxlength="32" autocomplete="off" placeholder="Число" aria-describedby="prompt">
+     <button class="primary" type="submit">Проверить</button>
+    </div>
+   </form>
+   <div role="status" id="prompt"></div>
+   <div role="status" id="help"></div>
+   <div id="explanation" hidden></div>
+   <div class="row">
+    <button id="hint" type="button">Подсказка</button>
+    <button id="next" class="primary" type="button" hidden></button>
+    <button id="bonus" type="button" hidden>Профиль №9 · Нагрев прибора</button>
+   </div>
+  </div>
+ </section>
+ <section class="card" id="passport" hidden>
+  <h2 tabindex="-1" id="resultHeading">Паспорт попытки</h2>
+  <p id="summary"></p>
+  <p id="due"></p>
+  <div class="row">
+   <button id="copy" type="button">Копировать сводку</button>
+   <button id="print" type="button">Печать листа А4</button>
+  </div>
+  <p id="copyState" role="status"></p>
+ </section>
+ <div class="cp-foot">
+  <span id="count" class="muted"></span>
+  <a id="switchMode" href="?mode=week-check">Проверка через неделю</a>
+  <button id="reset" type="button">Заново</button>
+ </div>
+ <p id="storeStatus" class="muted" role="status"></p>
+</main>
+<section class="print-only" id="sheet"></section>
+</body>
+</html>

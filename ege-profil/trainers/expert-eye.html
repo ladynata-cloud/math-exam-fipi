@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Глазами эксперта ЕГЭ · Чистовик второй части | MathExam</title>
+<meta name="description" content="Найдите первую ошибку и оцените четыре учебные работы по математике ЕГЭ. Тригонометрия, логарифмы, кредит и памятка по оформлению №13–19.">
+<link rel="canonical" href="https://mathexam.space/ege-profil/trainers/expert-eye.html">
+<link rel="stylesheet" href="strategy.css">
+<script defer src="../qr.js"></script>
+<script defer src="strategy.js"></script>
+<script defer src="expert-eye.js"></script>
+<style>
+#cases {margin:1rem 0;display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+#review {display:grid;grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);gap:1.4rem}
+#draft {display:grid;gap:.4em}
+#draft button {text-align:left;display:grid;grid-template-columns:1.7em minmax(0,1fr);padding:.6em;font-weight:500}
+#draft button b {align-self:start;display:grid;place-items:center;border:1px solid;border-radius:50%;width:1.6em;height:1.6em}
+#draft button[aria-pressed=true] {background:#184668}
+#draft svg {display:block;max-height:168px;margin-top:.5rem;background:white;border-radius:8px}
+#score button {min-width:3em}
+#check {margin-top:1em}
+#notes {border-top:1px solid var(--line);margin-top:1.5em;padding-top:.7em}
+#notes h3 {margin:1em 0 .35em}
+#hint:empty {display:none}
+#mode:not(:empty) {margin-bottom:.8em}
+#outcome {scroll-margin-top:.5rem}
+@media (max-width:690px) {
+ #review {grid-template-columns:1fr;gap:.8em}
+ #cases {grid-template-columns:repeat(2,1fr)}
+ #cases button {font-size:.92em}
+}
+@media print {
+ #reminder {color:#151515;font-size:12pt;line-height:1.5}
+ #reminder h1 {font-size:22pt}
+ #reminder h3 {font-size:14pt;margin-bottom:1mm}
+ #reminder article {border-top:1px solid #999;padding:4mm 0 2mm;break-inside:avoid}
+ #reminder p {margin-bottom:2mm}
+}
+</style>
+</head>
+<body>
+<main class="no-print">
+  <p class="eyebrow">ЕГЭ · Профиль · Вторая часть</p>
+  <h1>Глазами эксперта</h1>
+  <p>Отметь первую ошибочную строку, оцени всю работу и сравни свою оценку с разбором.</p>
+  <nav id="cases" aria-label="Учебные работы"></nav>
+  <section class="card" aria-labelledby="heading">
+    <h2 id="heading"></h2>
+    <div id="mode" class="row"></div>
+    <p id="condition"></p>
+    <div id="review">
+      <div>
+        <h3>1. Где первая ошибка?</h3>
+        <div id="draft" role="group" aria-label="Строки чистовика"></div>
+      </div>
+      <div>
+        <h3>2. Сколько баллов из двух?</h3>
+        <div id="score" class="row" role="group" aria-label="Оценка чистовика">
+          <button>0</button><button>1</button><button>2</button>
+        </div>
+        <button id="check" class="primary">Проверить оценку</button>
+        <p id="hint" class="feedback error" role="status"></p>
+        <section id="outcome" hidden tabindex="-1">
+          <p class="success" id="verdict"></p>
+          <h3>Как исправить</h3>
+          <p id="repair"></p>
+          <div class="row"><button id="next" class="primary"></button><a id="full"></a></div>
+        </section>
+      </div>
+    </div>
+  </section>
+  <p class="muted" id="progress"></p>
+  <p class="muted">Оценки относятся к этим учебным работам. На экзамене эксперт сверяет решение с критериями конкретной задачи.</p>
+  <a href="expert.html#fipi-samples-heading">Сравнить с примерами работ из пособия ФИПИ →</a>
+  <details id="notes">
+    <summary>Памятка к чистовику №13–19 · Печать А4</summary>
+    <div id="screenCopy"></div>
+    <button type="button" id="print">Печатать памятку</button>
+  </details>
+</main>
+<section class="print-only" id="reminder">
+  <p>MathExam · Профильный ЕГЭ · Бланк №2</p>
+  <h1>Перед тем как сдать чистовик</h1>
+  <div id="content">
+    <article>
+      <h3>№13 · Уравнение и отбор корней · 2 балла</h3>
+      <p>Перед делением на выражение с переменной проверь, может ли оно обратиться в ноль. Если да, разбери этот случай отдельно или перенеси всё в одну часть и вынеси общий множитель.</p>
+      <p>При отборе на окружности отметь концы отрезка и нужную дугу. Подпиши корни числами из заданного промежутка. Проверь включённые границы.</p>
+    </article>
+    <article>
+      <h3>№14 и №17 · Доказательство и вычисления · По 3 балла</h3>
+      <p>Для признака перпендикулярности прямой и плоскости укажи две пересекающиеся прямые в ней. Для вписанного четырёхугольника проверь порядок вершин и назови противоположные углы.</p>
+      <p>Если доказательство пункта «а» не получилось, попробуй решить пункт «б» с опорой на утверждение из «а». Укажи, где именно оно используется.</p>
+    </article>
+    <article>
+      <h3>№15 · Неравенство · 2 балла</h3>
+      <p>Запиши область допустимых значений до преобразований. Для суммы логарифмов проверь каждый аргумент отдельно. Помни, что log₂(u²) = 2 log₂|u| при u ≠ 0.</p>
+      <p>Проверь нули чётной кратности, изолированные точки и включение границ. Исключи нули знаменателей.</p>
+    </article>
+    <article>
+      <h3>№16 · Экономическая задача · 2 балла</h3>
+      <p>Объясни каждую букву, подпиши единицы. По годам или месяцам покажи долг до начисления, после начисления и после платежа. Сверь последний остаток и ответь именно на вопрос задачи.</p>
+    </article>
+    <article>
+      <h3>№18 и №19 · Параметр и числа · По 4 балла</h3>
+      <p>В №18 отдельно подставь граничные значения параметра и пересчитай корни. В №19 для утвердительного ответа о существовании приведи пример и проверь каждое ограничение. Для наибольшего значения докажи оценку и покажи, что она достигается.</p>
+    </article>
+  </div>
+  <p>Практика · mathexam.space/ege-profil/</p>
+</section>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Параметры ЕГЭ №18 — три задачи с подвижным графиком | MathExam</title>
+<meta name="description" content="Меняйте высоту прямой, радиус окружности и наклон луча. Найдите граничные значения параметра и обоснуйте ответ в трёх строках.">
+<link rel="canonical" href="https://mathexam.space/ege-profil/trainers/parameters-visual-start.html">
+<link rel="stylesheet" href="strategy.css">
+<script defer src="../qr.js"></script>
+<script defer src="strategy.js"></script>
+<script defer src="parameters-visual-start.js"></script>
+<style>
+#plot { display:block; width:100%; background:#f8fbf9; border-radius:12px; }
+#choices { margin-bottom:1rem; }
+#scene { display:grid; grid-template-columns:1.25fr 1fr; align-items:center; gap:1.5rem; }
+#move { display:flex; gap:1rem; align-items:center; font-weight:bold; margin-top:.5rem; white-space:nowrap; }
+#move input { width:100%; min-width:0; }
+#move output { display:inline-block; min-width:3ch; }
+#answer { width:7rem; }
+#result:empty { display:none; }
+#paper section { display:grid; grid-template-columns:1fr 1fr; gap:6mm; padding:5mm 0; border-top:1px solid; }
+#paper svg { width:100%; }
+#paper p { margin-bottom:4mm; }
+#paper .write { border-bottom:1px dotted; height:8mm; }
+@media(max-width:750px) {
+ #scene { grid-template-columns:1fr; gap:.7rem; }
+ #choices button { flex:1; padding:.35rem; font-size:.88rem; }
+ #choices { gap:5px; }
+ #scene h2 { font-size:1.22rem; }
+ #scene p { margin-bottom:.4rem; }
+}
+</style>
+</head>
+<body>
+<main>
+<div class="no-print">
+<p class="eyebrow">ЕГЭ · Профиль · №18</p>
+<h1>Где меняется число решений?</h1>
+<div id="choices" class="row" role="group" aria-label="Сюжет"></div>
+<div class="card">
+<h2 id="question"></h2>
+<div id="scene">
+  <div>
+    <svg id="plot" viewBox="0 0 400 292" role="img" aria-labelledby="question count"></svg>
+    <label id="move">a = <output for="slider" id="a"></output><input type="range" step="0.1" id="slider" aria-label="Параметр a"></label>
+    <p id="count" aria-live="polite"></p>
+  </div>
+  <div>
+    <p id="prompt"></p>
+    <form>
+      <label for="answer">Твой ответ для a</label>
+      <div class="row"><input type="text" id="answer" inputmode="decimal" autocomplete="off" maxlength="16" aria-describedby="result"><button class="primary">Проверить</button></div>
+    </form>
+    <div class="feedback" id="result" role="status"></div>
+    <details id="support"><summary>Подсказка</summary><p></p></details>
+  </div>
+</div>
+<section id="proof" hidden><h2>В чистовик</h2><ol></ol><a class="btn" id="next"></a></section>
+</div>
+<a href="../part-two/index.html#fipi/2027/18">К полному решению №18 →</a>
+</div>
+<div class="print-only" id="paper"><h1>Параметры · №18</h1><p>Построй график. Отметь особое положение, проверь границы и обоснуй ответ.</p></div>
+<noscript>Включи JavaScript, чтобы двигать графики.</noscript>
+</main>
+</body>
+</html>
