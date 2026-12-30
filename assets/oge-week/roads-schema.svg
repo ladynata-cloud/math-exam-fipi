@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Дороги по схеме · ОГЭ №1–5">
+  <rect width="1200" height="630" fill="#fcfaf5"/>
+  <path d="M72 90H1128 M72 516H1128" stroke="#06665c" stroke-width="4"/>
+  <g font-family="Arial,sans-serif" fill="#06665c" font-size="38" font-weight="bold">
+    <text x="72" y="176">МАТЕМАТИКА · ОГЭ №1–5</text>
+    <text x="72" y="577">mathexam.space</text>
+    <text x="1128" y="577" text-anchor="end">05 / 10</text>
+  </g>
+  <text x="70" y="354" fill="#142e42" font-size="78" font-family="Georgia,serif" font-weight="bold">Дороги по схеме</text>
+  <g transform="translate(88 428)">
+    <rect x="0" width="85" height="24" rx="4" fill="#bfdcd2"/>
+    <rect x="104" width="85" height="24" rx="4" fill="#bfdcd2"/>
+    <rect x="208" width="85" height="24" rx="4" fill="#bfdcd2"/>
+    <rect x="312" width="85" height="24" rx="4" fill="#bfdcd2"/>
+    <rect x="416" width="85" height="24" rx="4" fill="#b4761a"/>
+    <rect x="520" width="85" height="24" rx="4" fill="#bfdcd2"/>
+    <rect x="624" width="85" height="24" rx="4" fill="#bfdcd2"/>
+    <rect x="728" width="85" height="24" rx="4" fill="#bfdcd2"/>
+    <rect x="832" width="85" height="24" rx="4" fill="#bfdcd2"/>
+    <rect x="936" width="85" height="24" rx="4" fill="#bfdcd2"/>
+  </g>
+</svg>

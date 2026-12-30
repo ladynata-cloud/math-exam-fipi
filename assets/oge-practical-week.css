@@ -21,3 +21,6 @@
 .mx-oge-week li::marker { color:var(--mx-sea,#06665c); font-weight:700 }
 @media (max-width:38rem) { .mx-oge-week div { flex-direction:column } }
 @media print { .mx-oge-week, .plots-link[href="#week"] { display:none!important } }
+.mx-oge-week details { display:block; padding:0; margin:0; background:none; border:0; border-top:1px solid #c7d7cf }
+.mx-oge-week details summary { min-height:44px; padding:.6rem 0; color:var(--mx-sea,#06665c); cursor:pointer; font:600 1rem/1.5 system-ui,sans-serif }
+.mx-oge-week details summary:focus-visible { outline:3px solid #975506; outline-offset:2px }
