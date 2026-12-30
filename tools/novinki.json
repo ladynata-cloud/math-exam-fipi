@@ -1,8 +1,8 @@
 {
-  "as_of": "2026-12-30",
+  "as_of": "2026-12-31",
   "items": [
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "source": "sitemap",
       "kind": "Новое",
       "tags": "",
@@ -12,7 +12,7 @@
       "url": "/likbez/"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "source": "sitemap",
       "kind": "Новое",
       "tags": "",
@@ -22,7 +22,7 @@
       "url": "/trainers/delenie-ugolkom-trainer.html"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "source": "sitemap",
       "kind": "Новое",
       "tags": "",
@@ -32,7 +32,7 @@
       "url": "/trainers/obyknovennye-drobi-trainer.html"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "source": "sitemap",
       "kind": "Новое",
       "tags": "",
@@ -42,7 +42,7 @@
       "url": "/trainers/otricatelnye-chisla-trainer.html"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "source": "sitemap",
       "kind": "Новое",
       "tags": "",
@@ -52,7 +52,7 @@
       "url": "/trainers/tablica-umnozheniya-trainer.html"
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "source": "sitemap",
       "kind": "Новое",
       "tags": "",
@@ -60,6 +60,16 @@
       "title": "Умножение столбиком — тренажёр с переносом и сдвигом строк",
       "summary": "Пошаговый тренажёр умножения столбиком: как учесть число в уме, контроль сдвига при нуле в середине множителя (132 · 203) и поиск ошибки.",
       "url": "/trainers/umnozhenie-stolbikom-trainer.html"
+    },
+    {
+      "date": "2026-12-30",
+      "source": "sitemap",
+      "kind": "Новое",
+      "tags": "7",
+      "audience": "Тренажёр",
+      "title": "Теорема Пифагора · Один квадрат или два? · 8 класс",
+      "summary": "Опыт по геометрии для 8 класса. Передвинь четыре треугольника, объясни равенство площадей и реши задачу про экран.",
+      "url": "/trainers/pythagoras-lab.html"
     },
     {
       "date": "2026-12-30",

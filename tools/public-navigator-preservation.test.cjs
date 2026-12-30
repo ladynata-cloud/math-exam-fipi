@@ -127,6 +127,18 @@ test('reviewed public search covers the live lesson index, routes and follow-ups
   console.log('SCHOOL_SEARCH_INDEX_OK', stats);
 });
 
+test('the dissection is discoverable by its question, alongside the theorem, apart from multiplication', () => {
+  const api = require('../assets/assistant/navigator-data.js');
+  const urls = text => api.respond({text, pathname:'/'}).links.map(link => link.url);
+  const lab = '/trainers/pythagoras-lab.html';
+  for (const question of ['Куда исчезнет квадрат?', 'Один квадрат или два?'])
+    assert.equal(urls(question)[0], lab);
+  assert.deepEqual(urls('Теорема Пифагора 8 класс'), [
+    '/geometry-course/atlas/pythagoras.html', lab, '/trainers/grade8-roots-pythagoras.html'
+  ]);
+  assert.equal(urls('таблица Пифагора')[0], '/trainers/oge-basics/multiplication-division/multiplication-pythagoras-table.html');
+});
+
 test('textbook search uses published edition coordinates and distinguishes exercise, page and point', async t=>{
   require('./public-navigator-books.cjs').verify();
   const data = require('../assets/assistant/book-index.json');
