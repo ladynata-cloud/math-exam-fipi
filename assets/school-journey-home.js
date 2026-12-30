@@ -61,7 +61,26 @@
     label('.fast-courses a[href="/foundations/"]','Основы математики');
     label('.fast-courses a[href="/oge/variants/2027/"]','Пробники ОГЭ · PDF');
   }
-  if(standard)arrangeHome();
+  // The lesson sets the due date. The home page only reads the reminder.
+  function gridReminder(){
+    const card=by('grid-week'),key='mathexam.grid.reminder.v1';
+    if(!card)return;
+    let timer;
+    function refresh(){
+      clearTimeout(timer);
+      let mark;
+      try{mark=JSON.parse(localStorage.getItem(key));}catch(_){/* No readable reminder. */}
+      const due=mark?.nextCheckDueAt;
+      const pending=mark?.checked===false&&Number.isSafeInteger(due)&&due>0;
+      const now=Date.now();
+      card.hidden=!pending||due>now;
+      if(pending&&due>now)timer=setTimeout(refresh,Math.min(due-now,2147483647));
+    }
+    refresh();
+    window.addEventListener('pageshow',refresh);
+    window.addEventListener('storage',event=>{if(event.key===key||event.key===null)refresh();});
+  }
+  if(standard){arrangeHome();gridReminder();}
   // Reuse the course links when the exam topic is open. The ordinary anchor
   // reaches the same courses without JS and in a cached copy of the page.
   const examLinks=document.querySelector('.exam-pick');
@@ -187,6 +206,12 @@
     if(n.id==='fractions'){
       const li=element('li');
       li.append(link('Проверить сложение дробей','/route/fractions/'));
+      list.append(li);
+    }
+    if(standard&&n.id==='geometry'){
+      const li=element('li'),practice=link('Найти площадь по плану участка','/school-discovery/grid-area.html');
+      practice.style.minHeight='44px';
+      li.append(practice);
       list.append(li);
     }
     add(basic,registry.get?.(n.source)?.title||n.title);

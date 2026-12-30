@@ -452,6 +452,288 @@
           }
         ]
       }
+    },
+    "trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": {
+      "before": "0ad28d91a179c583746e33084c38cef04fc16adb8d3e7acda91489d6ff51d184",
+      "after": "f19089f0c78d7d70bb95b142b2a0baf459bdb68371fac570d795818f7ca8d7dc",
+      "changes": [
+        {
+          "offset": 82824,
+          "length": 1830,
+          "sha256": "4424cb9a15180749d3d97222fed5ae97ff574b803115073e1ebe47459722ab15",
+          "original": ""
+        },
+        {
+          "offset": 22689,
+          "length": 62,
+          "sha256": "2aada4344ceab8ac26a483a78687af4bf0a18b9b640fb323037e0dc154964431",
+          "original": ""
+        },
+        {
+          "offset": 342,
+          "length": 3398,
+          "sha256": "41fb6cd01c8e07362c7ff1dc3fb1162a20f7afac71253817a3dd8c638807b1b2",
+          "original": "<title>Входная диагностика ОГЭ-2027 · задания 1–5</title>"
+        },
+        {
+          "offset": 134,
+          "length": 207,
+          "sha256": "8cbe74fff4b32eb8b3f0d2d0909a58ed0b9f889ff4d530ec5f82190496e7a337",
+          "original": "<meta name=\"description\" content=\"Входная диагностика по заданиям 1–5 ОГЭ по математике сезона 2027 года\">"
+        }
+      ]
+    },
+    "trainers/oge-1-5-trainers/practice-1-5-land-plots.html": {
+      "before": "cf68f7768a215372ae2e40cf2dd05937d3438cec1d7053e80eb411cac33c6583",
+      "after": "60b8b26840a9dd652cb345ff6e0aff742dd266689c18ad47b986b3c153b8d037",
+      "changes": [
+        {
+          "offset": 38787,
+          "length": 1882,
+          "sha256": "2128307f7d196168bbeef9b2bf5c88239c63054513c48ae9f2f69116eb9ea1c6",
+          "original": ""
+        },
+        {
+          "offset": 12604,
+          "length": 62,
+          "sha256": "2aada4344ceab8ac26a483a78687af4bf0a18b9b640fb323037e0dc154964431",
+          "original": ""
+        },
+        {
+          "offset": 134,
+          "length": 3607,
+          "sha256": "993f0896f732dd8af21a28d6eafe477e768d46ade242e5a2022f51917d524603",
+          "original": "<title>Участок · тренажёр 1–5 · ОГЭ</title>"
+        }
+      ]
+    },
+    "trainers/oge-1-5-trainers/practice-1-5-apartments.html": {
+      "before": "0b5511d5f3a3568685e7450f9be603ee6bbc45df2ef70af03907002c073c12d2",
+      "after": "318e458503e8ef2615b60f26d64683ed39f324e477589d46ec11e2c38138c868",
+      "changes": [
+        {
+          "offset": 70683,
+          "length": 1817,
+          "sha256": "1628335831857f8b20146e349a231158c50b54a75788cf2c3aaa1865cdc8cf49",
+          "original": ""
+        },
+        {
+          "offset": 14440,
+          "length": 62,
+          "sha256": "2aada4344ceab8ac26a483a78687af4bf0a18b9b640fb323037e0dc154964431",
+          "original": ""
+        },
+        {
+          "offset": 135,
+          "length": 3544,
+          "sha256": "5ae596b8ab7c95d3e2877676760ffc627954c1315269aad10503eee7e2e8ff3e",
+          "original": "<title>Квартира · план · задания 1–5 ОГЭ · тренажёр</title>"
+        }
+      ]
+    },
+    "trainers/oge-1-5-trainers/practice-1-5-roads-grid.html": {
+      "before": "42f46f4f88161ee26ff09bc9112b3d39cf837163151eb7d767db850fccee7200",
+      "after": "c79b5d4dd8b13467cabfcde5e70f0abec0d1579f9be5626fe92c9a83051476f9",
+      "changes": [
+        {
+          "offset": 112126,
+          "length": 1929,
+          "sha256": "a610632398ad6b61f0a0c2f99ca27893f2def17d7e46f25a393e3f1db7b49af0",
+          "original": ""
+        },
+        {
+          "offset": 24728,
+          "length": 62,
+          "sha256": "2aada4344ceab8ac26a483a78687af4bf0a18b9b640fb323037e0dc154964431",
+          "original": ""
+        },
+        {
+          "offset": 134,
+          "length": 3855,
+          "sha256": "ffdbf76b4f5eb849fb2e332707a4cd21f3541fd7f603ac18838ef129be97fa52",
+          "original": "<title>Дороги по клеткам · тренажёр 1–5 (ОГЭ 2027)</title>"
+        }
+      ]
+    },
+    "trainers/oge-1-5-trainers/practice-1-5-roads-schema.html": {
+      "before": "eadd82216a383704b9de4bb5056453b76705fc6a1218ec54402e8b091f62a39a",
+      "after": "033a433087779ac997b46de43a64a881706631de05fe4a248004a7bfe6bf9d5a",
+      "changes": [
+        {
+          "offset": 66507,
+          "length": 1799,
+          "sha256": "1c7402317ecd4255b6f2cd508e85642697dd99e1c2b749c5ae4c99a627664129",
+          "original": ""
+        },
+        {
+          "offset": 17605,
+          "length": 62,
+          "sha256": "2aada4344ceab8ac26a483a78687af4bf0a18b9b640fb323037e0dc154964431",
+          "original": ""
+        },
+        {
+          "offset": 132,
+          "length": 3798,
+          "sha256": "61ed7874106d9900df033ecd3dd31018e01b7661b924201ac2e386c97f9033bc",
+          "original": "<title>Тренажёр ОГЭ · Задания 1–5 «Дороги» (Антоновка → Богданово)</title>"
+        }
+      ]
+    },
+    "trainers/oge-1-5-trainers/practice-1-5-tires.html": {
+      "before": "5bb7766f917c735d4579970888f7d03a3cd9641db3bfbe44bcd3c419b02b43c1",
+      "after": "683d7de40f723aef372b705f41fb12cafcbcbf4ad5519555c77d4bfc717e4f05",
+      "changes": [
+        {
+          "offset": 169899,
+          "length": 1985,
+          "sha256": "aef6d6e35edf33ca08417bced42b856a0e886b6492fa7cdc37e65b68ee8841d3",
+          "original": ""
+        },
+        {
+          "offset": 34340,
+          "length": 62,
+          "sha256": "2aada4344ceab8ac26a483a78687af4bf0a18b9b640fb323037e0dc154964431",
+          "original": ""
+        },
+        {
+          "offset": 3583,
+          "length": 240,
+          "sha256": "7610ca4e08345a39ba009e52099c592e443066e8738a4f6d95d58fc21577c9df",
+          "original": "<meta name=\"description\" content=\"Задачи 1–5 ОГЭ про шины: разбери маркировку, рассчитай высоту боковины и диаметр колеса. Одна таблица на вариант и проверка шагов решения.\">"
+        },
+        {
+          "offset": 134,
+          "length": 3448,
+          "sha256": "d89571823ec50fb4396cc4ebfe45714e2db8f9abead5d390d0d2904652c840e1",
+          "original": "<title>ОГЭ: задачи 1–5 про шины — тренажёр | MathExam</title>"
+        }
+      ]
+    },
+    "trainers/oge-1-5-trainers/practice-1-5-stoves.html": {
+      "before": "15882d19adf09b56e7f5c5559e26b67e1c3e5e1159c683d9cf188ac8ba4e34e2",
+      "after": "80d3e7498c76b864c43adffc29e503c826515d33bd2afdeb6d38eed9de84cdd0",
+      "changes": [
+        {
+          "offset": 87898,
+          "length": 2028,
+          "sha256": "882ad253fdd7acae896ca514a945453f7687ed80d84f080a9bbce977e25d104d",
+          "original": ""
+        },
+        {
+          "offset": 25874,
+          "length": 62,
+          "sha256": "2aada4344ceab8ac26a483a78687af4bf0a18b9b640fb323037e0dc154964431",
+          "original": ""
+        },
+        {
+          "offset": 134,
+          "length": 4032,
+          "sha256": "cabe26a69a13b14ddee7c8e375cc25c1eba0b97d23a26715fac2e96a92926b72",
+          "original": "<title>Печки · тренажёр 1–5</title>"
+        }
+      ]
+    },
+    "trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html": {
+      "before": "b8eba50aca39768310eb2043d13acb0971d62f760490a66c5b3abd3fe3ecd54e",
+      "after": "d3651bf5d873ed17e8ec858edd9b9d07d6ec12b44317159205a75d721be3b4ac",
+      "changes": [
+        {
+          "offset": 70506,
+          "length": 1970,
+          "sha256": "7477f604657a7bf40a92a673e75a6a5248b43ed0e1cf9ab1f378bfd9f339d9c0",
+          "original": ""
+        },
+        {
+          "offset": 20043,
+          "length": 62,
+          "sha256": "2aada4344ceab8ac26a483a78687af4bf0a18b9b640fb323037e0dc154964431",
+          "original": ""
+        },
+        {
+          "offset": 135,
+          "length": 3934,
+          "sha256": "9e433d54a7c83e390631c3e3215933ae1e179deebb3529a331c6fb857bbaa5fa",
+          "original": "<title>Форматы бумаги А0–А6 · задания 1–5 · ОГЭ</title>"
+        }
+      ]
+    },
+    "trainers/oge-1-5-trainers/practice-1-5-tariffs.html": {
+      "before": "76110ec62fa383a33ed7718c18708411e65570c28ec20cd6cec5475ce0fdcb6c",
+      "after": "adc9840db56184707a306baa9e7aa2c2d0b742b9f8ae8da3febe24f36bdb14fc",
+      "changes": [
+        {
+          "offset": 37533,
+          "length": 1967,
+          "sha256": "06f14dfcabf6d0e9c328a52d2ce8cb4f38060d6d9699d1d9a7e4b5d8a2af2d27",
+          "original": ""
+        },
+        {
+          "offset": 12503,
+          "length": 62,
+          "sha256": "2aada4344ceab8ac26a483a78687af4bf0a18b9b640fb323037e0dc154964431",
+          "original": ""
+        },
+        {
+          "offset": 134,
+          "length": 3771,
+          "sha256": "1d60841d613d677aee622265fb0b790a75778cce9b6a8e64a2384875b7bee35c",
+          "original": "<title>Тарифы · тренажёр 1–5 · ОГЭ</title>"
+        }
+      ]
+    },
+    "trainers/oge-1-5-trainers/practice-1-5-routes-checkpoint-2026.html": {
+      "before": "4c5eaec18c992840422de8aabe8bf559f894da08e645a007c929d8519ac12630",
+      "after": "6eac4928a39020a88fc7a2be7c3bf96e08856108add1371a498fca6ccb0fb187",
+      "changes": [
+        {
+          "offset": 42884,
+          "length": 1932,
+          "sha256": "c037869bbb9aeb2908f93ba204f50ab8669154eb3a81e1907119a26d695c5312",
+          "original": ""
+        },
+        {
+          "offset": 14671,
+          "length": 62,
+          "sha256": "2aada4344ceab8ac26a483a78687af4bf0a18b9b640fb323037e0dc154964431",
+          "original": ""
+        },
+        {
+          "offset": 447,
+          "length": 3750,
+          "sha256": "03d997672dd82f31b5a4493cee7d067844f2f6ee0cf09ec02199c6c041bb6e77",
+          "original": "<title>Проверочная работа: планы и маршруты · ОГЭ-2027</title>"
+        },
+        {
+          "offset": 134,
+          "length": 312,
+          "sha256": "08306ff2922239166d5f6ea6e0218625c4503e972fb225dd0400f2941bf70be4",
+          "original": "<meta name=\"description\" content=\"Проверочная работа по планам и маршрутам для заданий 1–5 ОГЭ по математике 2027\">"
+        }
+      ]
+    },
+    "trainers/oge-1-5-trainers/practice-1-5-map.html": {
+      "before": "90d0e016913c59c72daab2f7a93ad0ed65c8a814e4e7870057f1d0496cff4aa0",
+      "after": "ea7a8f8a49d5c5f17c17d10c278b846c0935ca4824217290e5647a8dcac58cf3",
+      "changes": [
+        {
+          "offset": 30127,
+          "length": 1910,
+          "sha256": "6db154bbb05fa2a384c072a456d7b78d7430d3593fd31d64d588698ebe5670d7",
+          "original": ""
+        },
+        {
+          "offset": 9478,
+          "length": 89,
+          "sha256": "ecc1a384ba39d5d2840ae35baee19d382130842dbdca453253d6a01c51fb68fb",
+          "original": ""
+        },
+        {
+          "offset": 8774,
+          "length": 62,
+          "sha256": "2aada4344ceab8ac26a483a78687af4bf0a18b9b640fb323037e0dc154964431",
+          "original": ""
+        }
+      ]
     }
   },
   "assets": {

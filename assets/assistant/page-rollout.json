@@ -2382,16 +2382,16 @@
       "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
     },
     "topics/lineynye-uravneniya/index.html": {
-      "beforeSha256": "200e8511688507d4bc4d51deb9bf43b8b71ef26c697107d4f643cd46d137221e",
-      "afterSha256": "54f6c8d39592031c4fa6d26abcbc96d62430f1eb466d641f065ae801a76216f2",
+      "beforeSha256": "af97d60e2230298ec52d3863dc1bb237af45177cd22db020a37453c916ec1b9c",
+      "afterSha256": "01e510066d64d886907df1356df462d3f5eead07537b87c83dcee557cf59707f",
       "placement": "before-head-close",
-      "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
+      "sourceSha": "66bc2f4e702f9174dd43f1ccc7dfd27481d4e086"
     },
     "topics/obyknovennye-drobi/index.html": {
-      "beforeSha256": "5f5f7dc745762d8ceb44934c82ed57bcfac84f9e24614824d65f52c3adbc91da",
-      "afterSha256": "c747b485f485cc9861b691303c1e74a33b33972659e89c9fba4f578a24861485",
+      "beforeSha256": "289dfb8b8399dadbae6839d8de8ac3a07537b6963f7b6653d45ed686372e1007",
+      "afterSha256": "32f16c4a11aa67afffd2143501bd707b197d11d6f93ff1df7ae96f2bbefd6c3a",
       "placement": "before-head-close",
-      "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
+      "sourceSha": "66bc2f4e702f9174dd43f1ccc7dfd27481d4e086"
     },
     "topics/oge-geometriya/index.html": {
       "beforeSha256": "a38eb0ef7ca797db7c3117d845c1cb464569c38725b23d88d0fed41c0ec22b81",
@@ -2400,10 +2400,10 @@
       "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
     },
     "topics/procenty/index.html": {
-      "beforeSha256": "32d92b87f7edfeeaa2604a0ace3ca8a6974dee1caa9d7cf80b7338ad2e750493",
-      "afterSha256": "eca3dfd7d5505b98aafabe30701b266b3bee9c6cda6e9b792b5d6443e263b839",
+      "beforeSha256": "e0a853e4902e7e3a7910df6c2311b8edf3305c9d83f888fce8e614b58b93f24b",
+      "afterSha256": "b2c98b676c77f1d916f18bfa647e7c7d6e733a0f6211ceb37c64020e098bec48",
       "placement": "before-head-close",
-      "sourceSha": "51ac9551d121e80729b9cc1d5ad32ee480d45298"
+      "sourceSha": "66bc2f4e702f9174dd43f1ccc7dfd27481d4e086"
     },
     "trainers/algebra-7/control-work.html": {
       "beforeSha256": "12462aed566a3b12881d6ae49e4cf8bec6690de4f71c92e04e49dcbee6d9b5c8",
@@ -2566,9 +2566,10 @@
       "placement": "before-head-close"
     },
     "trainers/formuly-sokrashchennogo-umnozheniya-trainer.html": {
-      "beforeSha256": "9b87640423ee1b5d69294f3f072bc7e7b0be1b371364ee0f417882f187e7d317",
-      "afterSha256": "92e6e18b4dac3902be3ce0e54e6769ba04165d3a84f2bd9962412d74de90ad4b",
-      "placement": "before-head-close"
+      "beforeSha256": "3c78bbf9c193de5d0ec88b9de001483441f759dc4fa7515d6ecd215610c4d3b2",
+      "afterSha256": "9012e2451d7b6dca5c31c7b3fc64619f4137a8bef76f3efa05373206cdaa019e",
+      "placement": "before-head-close",
+      "sourceSha": "66bc2f4e702f9174dd43f1ccc7dfd27481d4e086"
     },
     "trainers/formuly-sokrashchennogo-umnozheniya.html": {
       "beforeSha256": "b491264ef4cbabcc20b7482579e95610b32e8de6d1064517095c745bdfe74d1d",
@@ -2693,33 +2694,34 @@
       "sourceSha": "3066b1052e8bd742f984a20119d358f62c08a584"
     },
     "trainers/oge-1-5-trainers/practice-1-5-apartments.html": {
-      "beforeSha256": "c643cc5d2dc010443ad15c4067a224ed84f11bb6bdf68706a66281ba360fe5ff",
-      "afterSha256": "0b5511d5f3a3568685e7450f9be603ee6bbc45df2ef70af03907002c073c12d2",
-      "placement": "before-head-close"
+      "beforeSha256": "cf6df128d2a8a777bd841c637be03c42325348edbdbcfee48f1a804c26d0a51e",
+      "afterSha256": "318e458503e8ef2615b60f26d64683ed39f324e477589d46ec11e2c38138c868",
+      "placement": "before-head-close",
+      "sourceSha": "1c5bee3c50bee4a48f6193d1cbb567a1236eb9d6"
     },
     "trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": {
-      "beforeSha256": "15f56f23b2af4fa92f4ecb71e78fe93970b7fa222dd95f4dcf39b2aac6e2895f",
-      "afterSha256": "0ad28d91a179c583746e33084c38cef04fc16adb8d3e7acda91489d6ff51d184",
+      "beforeSha256": "cc06130cbaa302ba8115a1cef6ed62988dd5b387ce00068e916af2b3cde5605e",
+      "afterSha256": "f19089f0c78d7d70bb95b142b2a0baf459bdb68371fac570d795818f7ca8d7dc",
       "placement": "before-head-close",
-      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      "sourceSha": "1c5bee3c50bee4a48f6193d1cbb567a1236eb9d6"
     },
     "trainers/oge-1-5-trainers/practice-1-5-land-plots.html": {
-      "beforeSha256": "30273ce712a7ba32b0141d4da639f720f7bfb1358d240cd020cfe02751db011c",
-      "afterSha256": "cf68f7768a215372ae2e40cf2dd05937d3438cec1d7053e80eb411cac33c6583",
+      "beforeSha256": "87097754416c06a675a27c5d087796ed355ff737517f5c943d80c2fa92bb195c",
+      "afterSha256": "60b8b26840a9dd652cb345ff6e0aff742dd266689c18ad47b986b3c153b8d037",
       "placement": "before-head-close",
-      "sourceSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e"
+      "sourceSha": "1c5bee3c50bee4a48f6193d1cbb567a1236eb9d6"
     },
     "trainers/oge-1-5-trainers/practice-1-5-map.html": {
-      "beforeSha256": "d8f59c065e81234198e9fbedd1df421808fce5d146e485909f236b5523a261e9",
-      "afterSha256": "90d0e016913c59c72daab2f7a93ad0ed65c8a814e4e7870057f1d0496cff4aa0",
+      "beforeSha256": "dae05584b26bf8d449f73ba9552ae46e4066ccd580e0921262ff9e19fe456363",
+      "afterSha256": "ea7a8f8a49d5c5f17c17d10c278b846c0935ca4824217290e5647a8dcac58cf3",
       "placement": "before-head-close",
-      "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
+      "sourceSha": "1c5bee3c50bee4a48f6193d1cbb567a1236eb9d6"
     },
     "trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html": {
-      "beforeSha256": "dc4582fa0ae65235b541c209844eb40bc0ef6e217296db14c49cb6ea4db8f8e6",
-      "afterSha256": "b8eba50aca39768310eb2043d13acb0971d62f760490a66c5b3abd3fe3ecd54e",
+      "beforeSha256": "dee63e39a5ff9877c2364ee7b2c078be1e6d56d8d75c812d2a23dcfe46fbbd59",
+      "afterSha256": "d3651bf5d873ed17e8ec858edd9b9d07d6ec12b44317159205a75d721be3b4ac",
       "placement": "before-head-close",
-      "sourceSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e"
+      "sourceSha": "1c5bee3c50bee4a48f6193d1cbb567a1236eb9d6"
     },
     "trainers/oge-1-5-trainers/practice-1-5-plan-reading.html": {
       "beforeSha256": "ae967332fe7166ed7776c734d6e5e66f0bc8bcc1985afa9cc96e3fa7f732964c",
@@ -2727,38 +2729,40 @@
       "placement": "before-head-close"
     },
     "trainers/oge-1-5-trainers/practice-1-5-roads-grid.html": {
-      "beforeSha256": "eca86a6380697bc1edadcb278c8d2efde489d2cdce79047da924324e4a0dbc75",
-      "afterSha256": "42f46f4f88161ee26ff09bc9112b3d39cf837163151eb7d767db850fccee7200",
+      "beforeSha256": "460636c25d3a6fa1c6a8891a9f4874f3c659d314be70d32f584ad445d6d4647e",
+      "afterSha256": "c79b5d4dd8b13467cabfcde5e70f0abec0d1579f9be5626fe92c9a83051476f9",
       "placement": "before-head-close",
-      "sourceSha": "3066b1052e8bd742f984a20119d358f62c08a584"
+      "sourceSha": "1c5bee3c50bee4a48f6193d1cbb567a1236eb9d6"
     },
     "trainers/oge-1-5-trainers/practice-1-5-roads-schema.html": {
-      "beforeSha256": "af8de16e9e45190b0ed3976d32595da38d7d85f13fa32fda8e0c80d2f37f60d4",
-      "afterSha256": "eadd82216a383704b9de4bb5056453b76705fc6a1218ec54402e8b091f62a39a",
-      "placement": "before-head-close"
+      "beforeSha256": "f43ae589159c45b5086d259a4c4f74a8903668f4f9f14301fda84efdc82ca982",
+      "afterSha256": "033a433087779ac997b46de43a64a881706631de05fe4a248004a7bfe6bf9d5a",
+      "placement": "before-head-close",
+      "sourceSha": "1c5bee3c50bee4a48f6193d1cbb567a1236eb9d6"
     },
     "trainers/oge-1-5-trainers/practice-1-5-routes-checkpoint-2026.html": {
-      "beforeSha256": "8655eb3a97411834615beeed407820f296b8288769be9a38434d94a858d9557a",
-      "afterSha256": "4c5eaec18c992840422de8aabe8bf559f894da08e645a007c929d8519ac12630",
-      "placement": "before-head-close"
+      "beforeSha256": "1c8632dad6f39afef1ca91630e628e8cdc89a0b7d36de8d471338d3d4f17287c",
+      "afterSha256": "6eac4928a39020a88fc7a2be7c3bf96e08856108add1371a498fca6ccb0fb187",
+      "placement": "before-head-close",
+      "sourceSha": "1c5bee3c50bee4a48f6193d1cbb567a1236eb9d6"
     },
     "trainers/oge-1-5-trainers/practice-1-5-stoves.html": {
-      "beforeSha256": "cdf76cf8b8629b133debf6d1609756e0d65f9999edeab629690ff3117f84d860",
-      "afterSha256": "15882d19adf09b56e7f5c5559e26b67e1c3e5e1159c683d9cf188ac8ba4e34e2",
+      "beforeSha256": "17f358d16c7562edb15553d7d8c47153ded42e520a036cb82f8fa5c7426953ec",
+      "afterSha256": "80d3e7498c76b864c43adffc29e503c826515d33bd2afdeb6d38eed9de84cdd0",
       "placement": "before-head-close",
-      "sourceSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e"
+      "sourceSha": "1c5bee3c50bee4a48f6193d1cbb567a1236eb9d6"
     },
     "trainers/oge-1-5-trainers/practice-1-5-tariffs.html": {
-      "beforeSha256": "8059f26ca7075be18cf9a8e1165e1679acf17838cf02a1baba31b9b66f4dec71",
-      "afterSha256": "76110ec62fa383a33ed7718c18708411e65570c28ec20cd6cec5475ce0fdcb6c",
+      "beforeSha256": "954f7dd1bc626b4e4a29dbed1202ec181292818f35b423a8d86a158c6128baca",
+      "afterSha256": "adc9840db56184707a306baa9e7aa2c2d0b742b9f8ae8da3febe24f36bdb14fc",
       "placement": "before-head-close",
-      "sourceSha": "e0ef6f31a9effbad7b911be5dc6e1d299d3bc37e"
+      "sourceSha": "1c5bee3c50bee4a48f6193d1cbb567a1236eb9d6"
     },
     "trainers/oge-1-5-trainers/practice-1-5-tires.html": {
-      "beforeSha256": "b331553d6a9a6094215b79f9a15f68ac4ee078122e17f67037a06f5a5f4ced59",
-      "afterSha256": "5bb7766f917c735d4579970888f7d03a3cd9641db3bfbe44bcd3c419b02b43c1",
+      "beforeSha256": "f928c04432b84b055c32e7f94eae6bc6e778982fffd4b949c6279ec301f31d28",
+      "afterSha256": "683d7de40f723aef372b705f41fb12cafcbcbf4ad5519555c77d4bfc717e4f05",
       "placement": "before-head-close",
-      "sourceSha": "b1ff0a9532b1ec2eda3b5b299b90e59b55a6c25d"
+      "sourceSha": "1c5bee3c50bee4a48f6193d1cbb567a1236eb9d6"
     },
     "trainers/oge-2027-analogue-1.html": {
       "beforeSha256": "391306468ebb767fd6bddc6b90099979c9bcc5fe7c00cb99c75ae0a0cd78d68e",
@@ -11361,6 +11365,65 @@
         "sourceSha": "2e24b5fbc6fc940eeef88bae34c380f34a97f095"
       },
       "reason": "Preserve both navigator tags on the reviewed percentage lesson and its return links.",
+      "bindingScope": "Only the declared page, bound to the reviewed source commit."
+    },
+    {
+      "sourceBaseSha": "66bc2f4e702f9174dd43f1ccc7dfd27481d4e086",
+      "task": "docs/tasks/SCHOOL_DESIGN_20261230.md",
+      "changedPaths": [
+        "topics/lineynye-uravneniya/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "200e8511688507d4bc4d51deb9bf43b8b71ef26c697107d4f643cd46d137221e",
+        "afterSha256": "54f6c8d39592031c4fa6d26abcbc96d62430f1eb466d641f065ae801a76216f2",
+        "placement": "before-head-close",
+        "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
+      },
+      "reason": "Public school topic summary and verified metadata.",
+      "bindingScope": "Only the declared page, bound to the reviewed source commit."
+    },
+    {
+      "sourceBaseSha": "66bc2f4e702f9174dd43f1ccc7dfd27481d4e086",
+      "task": "docs/tasks/SCHOOL_DESIGN_20261230.md",
+      "changedPaths": [
+        "topics/obyknovennye-drobi/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "5f5f7dc745762d8ceb44934c82ed57bcfac84f9e24614824d65f52c3adbc91da",
+        "afterSha256": "c747b485f485cc9861b691303c1e74a33b33972659e89c9fba4f578a24861485",
+        "placement": "before-head-close",
+        "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
+      },
+      "reason": "Public school topic summary and verified metadata.",
+      "bindingScope": "Only the declared page, bound to the reviewed source commit."
+    },
+    {
+      "sourceBaseSha": "66bc2f4e702f9174dd43f1ccc7dfd27481d4e086",
+      "task": "docs/tasks/SCHOOL_DESIGN_20261230.md",
+      "changedPaths": [
+        "topics/procenty/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "32d92b87f7edfeeaa2604a0ace3ca8a6974dee1caa9d7cf80b7338ad2e750493",
+        "afterSha256": "eca3dfd7d5505b98aafabe30701b266b3bee9c6cda6e9b792b5d6443e263b839",
+        "placement": "before-head-close",
+        "sourceSha": "51ac9551d121e80729b9cc1d5ad32ee480d45298"
+      },
+      "reason": "Public school topic summary and verified metadata.",
+      "bindingScope": "Only the declared page, bound to the reviewed source commit."
+    },
+    {
+      "sourceBaseSha": "66bc2f4e702f9174dd43f1ccc7dfd27481d4e086",
+      "task": "docs/tasks/SCHOOL_DESIGN_20261230.md",
+      "changedPaths": [
+        "trainers/formuly-sokrashchennogo-umnozheniya-trainer.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "9b87640423ee1b5d69294f3f072bc7e7b0be1b371364ee0f417882f187e7d317",
+        "afterSha256": "92e6e18b4dac3902be3ce0e54e6769ba04165d3a84f2bd9962412d74de90ad4b",
+        "placement": "before-head-close"
+      },
+      "reason": "Public school topic summary and verified metadata.",
       "bindingScope": "Only the declared page, bound to the reviewed source commit."
     }
   ],

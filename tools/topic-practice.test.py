@@ -58,6 +58,52 @@ class Practice(unittest.TestCase):
                 self.assertFalse(any('noindex' in a.get('content', '').lower()
                                      for a in page.tags('meta') if a.get('name') == 'robots'))
 
+    def test_topic_previews_and_visible_answers(self):
+        cases = [
+            ('/topics/procenty/', 'two-shops', '/school-discovery/percent-check.html#skidki'),
+            ('/topics/obyknovennye-drobi/', 'fraction-minute',
+             '/trainers/oge-basics/fraction-common-denominator.html'),
+        ]
+        for route, fragment, follow in cases:
+            with self.subTest(route=route):
+                raw = source(route)
+                page = Scan(raw)
+                url = BASE + route
+                metadata = {a.get('property') or a.get('name'): a.get('content')
+                            for a in page.tags('meta')}
+                self.assertEqual(metadata['og:url'], url)
+                self.assertEqual(metadata['og:title'], re.search(r'<title>([^<]+)</title>', raw)[1])
+                self.assertEqual(metadata['og:description'], metadata['description'])
+                self.assertEqual(metadata['og:image'], url + 'preview.png')
+                self.assertEqual(metadata['twitter:image'], metadata['og:image'])
+                self.assertTrue(metadata['og:image:alt'])
+                image = (ROOT / route[1:] / 'preview.png').read_bytes()
+                self.assertEqual(image[:8], bytes.fromhex('89504e470d0a1a0a'))
+                size = [int.from_bytes(image[i:i+4], 'big') for i in (16, 20)]
+                self.assertEqual(size, [1200, 630])
+                self.assertEqual(size, [int(metadata['og:image:' + k]) for k in ('width', 'height')])
+                graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',
+                                             raw, re.S)[1])['@graph']
+                nodes = {node['@type']: node for node in graph}
+                self.assertEqual(nodes['BreadcrumbList']['itemListElement'][-1]['item'], url)
+                lesson = nodes['LearningResource']
+                self.assertEqual(lesson['url'], url)
+                self.assertEqual(lesson['image'], metadata['og:image'])
+                self.assertIs(lesson['isAccessibleForFree'], True)
+                self.assertEqual(lesson['inLanguage'], 'ru')
+                faq = nodes['FAQPage']
+                self.assertEqual(faq['@id'], url + '#' + fragment)
+                start = raw.index('<section id="' + fragment + '"')
+                self.assertGreater(start, raw.index('class="me-live-work"'))
+                review = raw[start:raw.index('</section>', start)]
+                self.assertIn('href="' + follow + '"', review)
+                self.assertEqual(len(faq['mainEntity']), 2)
+                self.assertEqual(review.count('<summary>'), 2)
+                for question in faq['mainEntity']:
+                    self.assertEqual(question['@type'], 'Question')
+                    self.assertIn('<summary>' + question['name'] + '</summary>', review)
+                    self.assertIn('<p>' + question['acceptedAnswer']['text'] + '</p>', review)
+
     def test_work_and_feedback(self):
         for path, answers in PILOTS.items():
             raw = source(path)

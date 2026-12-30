@@ -449,10 +449,6 @@
   desk.setAttribute('aria-labelledby','md-title');
   desk.innerHTML=layout;
   hero.id='teacher-start';
-  const title=hero.querySelector('h1');
-  if(title)title.textContent='Подготовьте урок математики';
-  const intro=hero.querySelector('.work-intro');
-  if(intro)intro.textContent='Выберите, с чего начать. Материалы бесплатны, регистрация не нужна.';
   const map=hero.querySelector('.work-map');
   const author=document.createElement('div');
   author.className='md-feature';
@@ -461,11 +457,6 @@
     const school = document.getElementById('school-title');
     if (school) school.before(author);
     else map.after(author);
-    const old=map.querySelector('[href="#materialy"]');
-    if(old){
-      old.querySelector('span').textContent='У меня урок завтра';
-      old.querySelector('small').textContent='Контрольные в PDF и Word, листы с ответами и готовые задания';
-    }
   }
   const mainTitle=hero.querySelector('#workshop-title');
   if(mainTitle)mainTitle.textContent='Как создать свой первый тренажёр';

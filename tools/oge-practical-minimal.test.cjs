@@ -1,4 +1,5 @@
 'use strict';
+const {restoreBookSchool}=require('./oge-school-preservation.cjs');
 const {restoreLitresEdits}=require('./oge-litres-preservation.cjs');
 const {restoreTyreHints}=require('./oge-tyre-hints-preservation.cjs');
 const retainedEngine=require('./oge-practical-retained-engine.cjs');
@@ -60,7 +61,9 @@ const ENGINE_HASHES={
 };
 test('all inline engines match their reviewed snapshots outside explicit UI normalizations',()=>{
  for(const name of files){
-  const html=fs.readFileSync(path.join(dir,name),'utf8');
+  const live=fs.readFileSync(path.join(dir,name),'utf8');
+  const html=restoreBookSchool('trainers/oge-1-5-trainers/'+name, live);
+  assert.deepEqual(inline(live.replace(/<script type="application\/ld\+json">[^<]+<\/script>/, '')),inline(html),name+' live teaching engines unchanged');
   inline(html).forEach((s,i)=>new vm.Script(s,{filename:name+':'+i}));
   // Reverse only exact reviewed book corrections; historical hashes stay pinned.
   const file='trainers/oge-1-5-trainers/'+name;
@@ -209,3 +212,55 @@ test('visible labels follow the actual practice mode and relocated stove data',a
 test('single-column road diagram stays in normal flow above task controls',async()=>{const{dom,doc}=await open('practice-1-5-roads-schema.html');try{const map=doc.querySelector('.mapwrap');assert.ok(map);assert.equal(dom.window.getComputedStyle(map).position,'static');click(doc,'.pm-context-hint button');await tick();assert.equal(dom.window.getComputedStyle(map).position,'static');assert.ok(shown(doc.querySelector('#next')));click(doc,'#next');await tick();assert.equal(dom.window.getComputedStyle(doc.querySelector('.mapwrap')).position,'static');}finally{dom.window.close();}});
 
 test('percentage hint preserves the learner draft and keyboard focus instead of scrolling back to the input',async()=>{const{dom,doc}=await open('percent-table-trainer.html');try{const input=doc.querySelector('#practice-input'),hint=doc.querySelector('#hint-btn');input.value='12,5';hint.focus();assert.equal(doc.activeElement,hint);hint.click();await tick();assert.equal(input.value,'12,5');assert.equal(doc.activeElement,hint);assert.equal(doc.querySelector('#hint-stack').children.length,1);hint.click();await tick();assert.equal(input.value,'12,5');assert.equal(doc.activeElement,hint);assert.equal(doc.querySelector('#hint-stack').children.length,2);assert.match(doc.querySelector('#credit-chip').textContent,/подсказкой/);}finally{dom.window.close();}});
+
+test('practice week has seven days, ten unique reading notes and a complete two-way loop without JavaScript',()=>{
+ const map='practice-1-5-map.html',prefix='trainers/oge-1-5-trainers/';
+ function page(name){
+  assert.match(name,/^practice-1-5-[a-z0-9-]+\.html$/);
+  const source=fs.readFileSync(path.join(dir,name),'utf8');
+  const original=restoreBookSchool(prefix+name,source);
+  assert.notEqual(original,source,name+' is bound to its complete reviewed source');
+  assert.equal(restoreBookSchool(prefix+name,source+'!'),source+'!',name+' preserves unknown bytes');
+  assert.doesNotMatch(original,/mx-oge-week|oge-practical-week/);
+  const doc=new JSDOM(source).window.document;
+  assert.equal(doc.querySelector('link[rel="canonical"]').href,'https://mathexam.space/'+prefix+name);
+  assert.equal(doc.querySelectorAll('meta[name="description"]').length,1);
+  assert.equal(doc.querySelectorAll('.mx-oge-week').length,1);
+  return doc;
+ }
+ const doc=page(map);
+ assert.equal(doc.querySelectorAll('#week ol li').length,7);
+ assert.ok(doc.querySelector('a[href="#week"]'));
+ const names=[...doc.querySelectorAll('#week ol a')].map(a=>a.getAttribute('href'));
+ assert.equal(names.length,10);
+ assert.equal(new Set(names).size,10);
+ const notes=new Set(),titles=new Set();
+ for(const [i,name] of names.entries()){
+  const item=page(name),guide=item.getElementById('minute');
+  assert.equal(guide.querySelector('a[rel=prev]').getAttribute('href'),names[(i+9)%10]);
+  assert.equal(guide.querySelector('a[rel=next]').getAttribute('href'),names[(i+1)%10]);
+  assert.ok(guide.querySelector('a[href="'+map+'#week"]'));
+  assert.equal(guide.querySelectorAll('input,button,script').length,0);
+  assert.match(guide.querySelector('.mx-oge-check').textContent,/\?/);
+  const [resource,crumbs,faq]=JSON.parse(item.querySelector('script[type="application/ld+json"]').textContent);
+  assert.equal(resource['@type'],'LearningResource');
+  assert.equal(resource.isAccessibleForFree,true);
+  assert.equal(resource.name,item.title);
+  assert.equal(resource.url,item.querySelector('link[rel="canonical"]').href);
+  assert.equal(crumbs['@type'],'BreadcrumbList');
+  assert.equal(crumbs.itemListElement[3].item,resource.url);
+  assert.equal(faq['@type'],'FAQPage');
+  const questions=[...guide.querySelectorAll('details')];
+  assert.equal(questions.length,2);
+  assert.deepEqual(faq.mainEntity.map(q=>[q.name,q.acceptedAnswer.text]),
+    questions.map(d=>[d.querySelector('summary').textContent,d.querySelector('p').textContent]));
+  for(const [key,value] of Object.entries({title:item.title,type:'website',url:resource.url,image:resource.image,description:resource.description})){
+    assert.equal(item.querySelector('meta[property="og:'+key+'"]').content,value);
+  }
+  assert.match(fs.readFileSync(path.join(root,new URL(resource.image).pathname),'utf8'),/width="1200" height="630"/);
+  notes.add(guide.querySelector('.mx-oge-trap').textContent);
+  titles.add(item.title);item.defaultView.close();
+ }
+ assert.equal(notes.size,10);assert.equal(titles.size,10);
+ doc.defaultView.close();
+});

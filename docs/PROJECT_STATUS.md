@@ -1,3 +1,8 @@
+# 30 декабря 2026 — общая навигация и короткое занятие
+
+- [Выпуск №1375](https://github.com/ladynata-cloud/math-exam-fipi/pull/1375) на `f206afa3` опубликован [GitHub Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52713259474). После выкладки проверены адреса и возврат в учебный план.
+- [Дизайн школы](tasks/SCHOOL_DESIGN_20261230.md) объединяет входы для учеников и учителей, выдачу заданий классу, материалы урока и неделю практики ОГЭ. Результат выпуска фиксируется в PR и журнале Pages.
+
 # 30 декабря 2026 — возврат после подсказки
 
 - [Выпуск №1374](https://github.com/ladynata-cloud/math-exam-fipi/pull/1374) на `16f73c15` опубликован [GitHub Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52710856294). После публикации с проверенной версией совпали файлы по 15 адресам, в том числе [лист с проверкой через неделю](https://mathexam.space/school-discovery/percent-check.html#week) и материалы учителя.

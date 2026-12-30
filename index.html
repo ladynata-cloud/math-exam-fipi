@@ -157,10 +157,12 @@
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/math-home.css?v=20261105">
 <link rel="stylesheet" href="/assets/school-journey-home.css">
+<!-- Build the first task before initial paint, independently of the search catalogue. -->
+<script defer blocking="render" src="/assets/atlas-entrance.js?v=20261230"></script>
 <script defer src="/learning/division-course-map.js?v=multiplication-complete-20261019"></script>
 <script defer src="/learning/preparation-map.js?v=multiplication-complete-20261019"></script>
 <script defer src="/learning/school-journey.js?v=20261124-pilot3"></script>
-<script defer src="/assets/school-journey-home.js?v=20261230return"></script>
+<script defer src="/assets/school-journey-home.js?v=20261230grid"></script>
 <style>
   .actions { display:flex; flex-wrap:wrap; gap:12px; margin:24px 0; }
   #where-to-start { margin-top:36px; }
@@ -193,6 +195,9 @@
 <script defer src="/assets/showcase-events.js"></script>
 <script defer src="/assets/lesson-funnel.js?v=20261227home"></script>
 <link rel="stylesheet" href="/assets/school-entrance.css?v=27d">
+<link rel="stylesheet" href="/assets/atlas-entrance.css?v=20261230">
+<link rel="stylesheet" href="/assets/atlas.css">
+<script defer blocking="render" src="/assets/atlas.js"></script>
 </head>
 <body class="math-home">
 <a class="skip-link" href="#main-content">К содержанию</a>
@@ -218,6 +223,7 @@
 <main id="main-content">
 <div class="container home-picker" id="home-picker">
     <section class="picker-home" id="vybor" aria-labelledby="home-title">
+      <div id="atlas-entrance" hidden></div>
       <div class="picker-introduction">
         <div>
           <p class="picker-kicker">Тренажёры по математике · 5–11 классы · Бесплатно</p>
@@ -279,6 +285,10 @@
         <a href="/widgets/#daily">Задача дня</a>
         <a href="/oge/variants/2027/">Пробники ОГЭ · PDF</a>
       </div>
+      <a id="grid-week" class="route-invite" hidden href="/school-discovery/grid-area.html#week">
+        <strong>Площадь по плану · Пора проверить себя →</strong>
+        <span>Новая задача про каток. Найди длину бортика и площадь льда.</span>
+      </a>
     </section>
 
     <section class="picker-topic" id="drobi" aria-labelledby="fraction-title">
@@ -354,6 +364,8 @@
         <span class="lesson-title">Потренироваться на углах и треугольниках</span>
         <span class="lesson-note">Задания 7 класса с чертежами и подсказками.</span>
       </a>
+      <a class="route-invite" href="/school-discovery/grid-area.html"><strong>Площадь по плану →</strong>
+        <span>Стороне клетки на плане соответствуют 2 м на местности. Сколько плитки нужно для площадки?</span></a>
       <h2>Другие задания</h2>
       <ul class="lesson-list">
         <li><a class="picker-card" href="/geometry-memory/"><span><span class="card-title">Геометрия по памяти</span><span class="card-note">Вспомни теорему, посмотри построение и реши задачу · 7–11 классы</span></span></a></li>
@@ -375,6 +387,7 @@
         <li><a class="picker-card" href="/exam-lab/"><span><span class="card-title">Найти первый ход в сложной задаче</span><span class="card-note">Школа решения сложных задач · ОГЭ и ЕГЭ</span></span></a></li>
         <li><a class="picker-lesson" href="/trainers/oge-task6-fractions.html"><span class="lesson-title">Посчитать выражение с дробями</span><span class="lesson-note">ОГЭ · № 6</span></a></li>
         <li><a class="picker-lesson" href="/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html"><span class="lesson-title">Попробовать задачу с планом или схемой</span><span class="lesson-note">ОГЭ · задания 1–5</span></a></li>
+        <li><a class="picker-card" href="/school-discovery/grid-area.html"><span><span class="card-title">Найти площадь по плану участка</span><span class="card-note">Подготовка к ОГЭ · задания 1–5</span></span></a></li>
         <li><a class="picker-lesson" href="/ege-baza/path/index.html#lesson=practice-chart"><span class="lesson-title">Прочитать диаграмму</span><span class="lesson-note">ЕГЭ база</span></a></li>
         <li><a class="picker-lesson" href="/trainers/ege-profile-vectors-trainer.html"><span class="lesson-title">Решить задачу с векторами</span><span class="lesson-note">ЕГЭ профиль · № 2</span></a></li>
       </ul>
@@ -578,7 +591,7 @@
   </header>
   <div id="home-view-stage"></div>
 </section>
-<script>if (Date.now() < Date.parse('2027-01-04T15:00:00+07:00')) document.getElementById('jan-ege-2027').hidden = false;</script>
+
 <script defer src="/assets/book-continue.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>

@@ -46,7 +46,8 @@ TRAINER_ENTRY_PREFIXES = {
 # trainer links. Retain the exact page, widget, route, and original prefix.
 # #1346 and #1347: course overview and plan return. Exact collection links,
 # prefixes and destination questions rechecked on 320, 390 and 1280 px.
-COLLECTION_WIDGET_SHA = '8c8dc536010c111b512426b24ec4a9faf193dc9aced874176e04c7a0c0ec2b86'
+# School navigation enhancement follows the unchanged home-return module.
+COLLECTION_WIDGET_SHA = '167f4e7335334de4cb9d09e4e3f08a6635f4153872a04bc474ca422f5061018f'
 COLLECTION_ENTRIES = {
     ('58', '/trainers/oge-task16-circle.html'):
         ('Сборник ОГЭ-2026 · 4 типа задач на окружность →',

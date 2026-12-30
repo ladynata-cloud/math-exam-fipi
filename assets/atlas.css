@@ -1,0 +1,74 @@
+/* Public school navigation. No changes to printed sheets, geometry SVG or formula sizing. */
+@media screen {
+  body[data-atlas=hub] {
+    --mx-ink:#122e42;--mx-muted:#485f71;--mx-paper:#fcfaf5;--mx-accent:#086457;
+    --mx-deep:#064f47;--mx-pale:#e6f3ed;--mx-edge:#d2ded9;--mx-rust:#a64710;
+    --mx-display:Georgia,"Times New Roman",serif;--mx-ui:system-ui,-apple-system,"Segoe UI",sans-serif;
+    --paper:var(--mx-paper);--ink:var(--mx-ink);--ink-soft:var(--mx-muted);--pen:#115a9d;
+    --pen-dark:#133f69;--line:var(--mx-edge);--grid:#eaf0ec;--ok:#086457;
+  }
+  body[data-atlas=hub]:is([data-mx-school],.topic-page,.oge-home):not([data-theme=dark]){
+    background:#fcfaf5;color:var(--mx-ink);
+  }
+  body[data-atlas=hub] :where(main,footer) :where(a){text-underline-offset:3px}
+  body[data-atlas=hub] :is(.catalog-header,.book-tools,.picker-home,.topic-page,.section-heading,.hero,.wrap,.container) :is(h1,h2) {
+    text-wrap:balance;
+  }
+  body[data-atlas] .atlas-header{--atlas-ink:#122e42;--atlas-green:#086457;background:#fffefa;
+    border-bottom:1px solid #d2ded9;color:var(--atlas-ink);overflow:visible}
+  body[data-atlas] .atlas-header .container{max-width:1160px;min-height:68px;display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;overflow:visible}
+  body[data-atlas] .atlas-header .logo{font:700 25px/1.05 Georgia,serif;letter-spacing:-1px;color:var(--atlas-ink);display:inline-flex;gap:10px;align-items:center}
+  body[data-atlas] .atlas-header .logo-mark{display:inline-grid;place-items:center;width:35px;height:35px;border-radius:9px;background:var(--atlas-green);color:white;
+    box-shadow:0 3px 0 #e4a456;border:0;transform:rotate(-6deg);font:700 23px/1 Georgia,serif}
+  body[data-atlas] .atlas-header :is(a,button):focus-visible{outline:3px solid #a64710;outline-offset:2px}
+  body[data-atlas] .atlas-header .mx-menu-toggle{display:none}
+  body[data-atlas] .atlas-header .site-nav.atlas-menu{position:relative;display:flex;align-items:center;justify-content:flex-end;
+    flex-wrap:wrap;margin:0 0 0 auto;gap:2px clamp(3px,1vw,16px);overflow:visible;z-index:30;max-width:100%}
+  .atlas-header .atlas-menu .atlas-section{display:flex;align-items:center;position:relative;gap:0;min-width:0}
+  body[data-atlas] .atlas-header .site-nav.atlas-menu .atlas-section a,
+  .atlas-header .atlas-menu .atlas-section button{box-sizing:border-box;display:flex;min-height:44px;align-items:center;
+    padding:9px 4px;margin:0;border:0;border-radius:7px;text-decoration:none;text-align:left;
+    color:#17394a;background:none;font:600 15px/1.28 system-ui,sans-serif;letter-spacing:normal;white-space:normal;box-shadow:none}
+  .atlas-header .atlas-menu .atlas-section button{cursor:pointer;justify-content:center;min-width:34px}
+  .atlas-header .atlas-section button::after{content:"";border:solid #086457;border-width:0 2px 2px 0;width:6px;height:6px;
+    transform:translateY(-2px) rotate(45deg)}
+  .atlas-header .atlas-section button[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+  body[data-atlas] .atlas-header .site-nav.atlas-menu .atlas-section:last-child>a{color:#086457}
+  body[data-atlas] .atlas-header .site-nav.atlas-menu .atlas-section.active>a{box-shadow:inset 0 -3px #086457;border-radius:0}
+  body[data-atlas] .atlas-header .site-nav.atlas-menu .atlas-section :is(a,button):hover,
+  body[data-atlas] .atlas-header .atlas-menu .atlas-section button[aria-expanded=true]{background:#e6f3ed;color:#064f47}
+  .atlas-menu .atlas-panel[hidden]{display:none!important}
+  .atlas-menu .atlas-panel{position:absolute;top:calc(100% + 5px);left:0;background:white;color:#122e42;
+    border:1px solid #c9d9d4;border-radius:12px;box-shadow:0 14px 36px #122e421f;
+    width:272px;max-height:min(68vh,500px);overflow:auto;padding:7px;z-index:5;box-sizing:border-box}
+  .atlas-menu .atlas-section:nth-last-child(-n+2) .atlas-panel{left:auto;right:0}
+  body[data-atlas] .atlas-header .site-nav.atlas-menu .atlas-panel a[href]{padding:10px 12px;font-size:15px}
+  @media(max-width:1090px) and (min-width:761px){
+    body[data-atlas] .atlas-header .container{justify-content:center;padding-block:6px;gap:0 8px}
+    body[data-atlas] .atlas-header .site-nav.atlas-menu{margin-inline:auto;column-gap:3px}
+    body[data-atlas] .atlas-header .site-nav.atlas-menu .atlas-section>a{font-size:14px;padding-inline:2px}
+    .atlas-header .atlas-menu .atlas-section button{min-width:29px}
+  }
+  @media(max-width:760px){
+    body[data-atlas] .atlas-header .container:has(.mx-menu-toggle){display:flex;flex-wrap:wrap;gap:4px 8px;min-height:58px;justify-content:space-between;padding:6px 14px}
+    body[data-atlas] .atlas-header .logo{font-size:21px}
+    body[data-atlas] .atlas-header .logo-mark{width:30px;height:30px;font-size:19px}
+    body[data-atlas] .atlas-header .mx-menu-toggle{display:flex;align-items:center;gap:9px;min-height:44px;padding-inline:12px;
+      background:#fff;border-radius:9px;border:1px solid #bdd3cb;color:#086457;font:600 15px system-ui,sans-serif}
+    body[data-atlas] .atlas-header .mx-menu-toggle+.site-nav.atlas-menu{display:grid;flex:1 0 100%;width:100%;grid-template-columns:100%;margin:0;
+      justify-content:start;gap:0;max-height:70vh;overflow:auto;padding:0}
+    body[data-atlas] .atlas-header .site-nav.atlas-menu .atlas-section{display:grid;grid-template-columns:1fr 46px;border-top:1px solid #d2ded9}
+    .atlas-menu .atlas-section .atlas-panel{position:static!important;width:auto;grid-column:1/-1;box-shadow:none;margin:0 0 8px;max-height:none}
+    body[data-atlas] .atlas-header .mx-menu-toggle[aria-expanded=false]+.site-nav.atlas-menu{display:none}
+    body[data-atlas].math-home .atlas-header .mx-menu-toggle[aria-expanded=false]+.site-nav.atlas-menu{display:flex;justify-content:space-between;max-height:none}
+    body[data-atlas].math-home .atlas-header .mx-menu-toggle[aria-expanded=false]+.atlas-menu .atlas-section{display:flex;border:0}
+    body[data-atlas].math-home .atlas-header .mx-menu-toggle[aria-expanded=false]+.atlas-menu .atlas-section:is(:nth-child(2),:nth-child(n+4)),
+    body[data-atlas].math-home .atlas-header .mx-menu-toggle[aria-expanded=false]+.atlas-menu :is(button,.atlas-panel){display:none}
+  }
+}
+@media print{.atlas-header .atlas-menu,.atlas-header .mx-menu-toggle{display:none!important}}
+@media screen and (min-width:761px) and (max-width:985px) {
+  body[data-atlas] .atlas-header .site-nav.atlas-menu{flex:1 0 100%;justify-content:center}
+  body[data-atlas] .atlas-header .site-nav.atlas-menu .atlas-section>a{font-size:13px}
+  body[data-atlas] .atlas-header .site-nav.atlas-menu .atlas-section button{min-width:26px}
+}

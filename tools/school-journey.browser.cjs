@@ -106,7 +106,10 @@ async function checkDetours(browser,origin,width){
         const compactMenu=href!=='/trainers/' && await menu.isVisible() && await first.evaluate(a=>!!a.closest('#mx-sections'));
         if(topic)await page.locator('.picker-card[href="#uravneniya"]').click();
         if(compactMenu)await menu.click();
+        const panel=await first.evaluate(a=>a.closest('.atlas-panel')?.id);
+        if(panel)await page.locator('[aria-controls="'+panel+'"]').click();
         assert(await first.isVisible(),'first course link '+href);
+        if(panel)await first.press('Escape');
         if(compactMenu)await menu.click();
         if(topic)await page.locator('#uravneniya .picker-back').click();
       }
