@@ -3245,7 +3245,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={link,snapshot,ids
   const list = [
     {
       id: 'random-variables', title: 'Случайные величины', short: 'Случайные величины', numbers: [6],
-      description: 'От исходов и таблицы вероятностей к ожиданию и разбросу.',
+      description: 'От исходов и таблицы вероятностей к ожиданию и разбросу. Курс «Вероятность и статистика» и подготовка к №4–5. Отдельного задания на распределения в ЕГЭ-2027 нет.',
       skills: {
         distribution: { title: 'Собираю распределение', numbers: [6] },
         expectation: { title: 'Нахожу математическое ожидание', numbers: [6] },
@@ -3306,6 +3306,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={link,snapshot,ids
         'line-plane-angle': { title: 'Нахожу угол прямой с плоскостью', numbers: [3, 15] }
       },
       refs: [
+        ['От сечения к доказательству · №14а', '/ege-profil/trainers/geometry-bridges.html?task=14'],
         ['Атанасян 10–11', '/ege-profil/atanasyan-10-11/'],
         ['Сечения с нуля', '/stereo-course/sections/']
       ]
@@ -3319,6 +3320,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={link,snapshot,ids
         radius: { title: 'Провожу радиус к точке касания', numbers: [1, 18] }
       },
       refs: [
+        ['Три коротких доказательства · №17а', '/ege-profil/trainers/geometry-bridges.html?task=17'],
         ['Планиметрия с доказательством', '/ege-profil/trainers/planimetry-t17.html'],
         ['Атанасян 7–9', '/geometry-course/textbook/']
       ]
@@ -3332,6 +3334,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={link,snapshot,ids
         'bound-and-example': { title: 'Доказываю границу и даю пример', numbers: [20] }
       },
       refs: [
+        ['Глазами эксперта · найди ошибку в записи', '/ege-profil/trainers/expert-eye.html?clean=1'],
         ['Оценка плюс пример · 8 уроков', '/trainers/ege-methods.html'],
         ['Тренажёр «Проверь как эксперт»', '/ege-profil/trainers/expert.html']
       ]
@@ -3390,6 +3393,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={link,snapshot,ids
         plane: { title: 'Нахожу параметры по общей области', numbers: [19] }
       },
       refs: [
+        ['Подвижные графики · три первых шага №18', '/ege-profil/trainers/parameters-visual-start.html?clean=1'],
         ['Прежний практикум по задачам с параметром', '/ege-profil/trainers/parameters-18/'],
         ['№18 · дискриминант и положительные корни', '/ege-profil/part-two/index.html#lesson/param-positive-roots'],
         ['№18 · модули и число решений', '/ege-profil/part-two/index.html#lesson/param-modules'],
@@ -10126,6 +10130,9 @@ form > button:not([hidden]) {background:#e8f6f0;border-color:var(--sea);width:10
         if (trigger.isConnected) trigger.focus();
       },{once:true});
       root.addEventListener('hashchange',close);
+      // Loading the practice can outlast the previous dialog’s close event.
+      // Let the browser remember this opener for synchronous keyboard return.
+      if (trigger.isConnected) trigger.focus({preventScroll:true});
       dialog.showModal();
       focusStart(dialog);
     }
@@ -67684,6 +67691,20 @@ function practice(l,mode){
   if(kind==='right')feed.innerHTML='Верно. '+(mode==='guided'?(q.why||'Можно продолжить.'):'Теперь завершите задачу, чтобы сохранить результат.');
   else feed.textContent=kind==='empty'?'Сначала введите или выберите ответ.':kind==='format'?'Не удалось прочитать число. Введите, например, 0,75 или 3/4. Это не считается ошибкой решения.':kind==='wrong'?'Пока не сходится. '+answerFeedback(q,s.draft,l,t,mode,s.step) : '';
   formatDisplay(feed);
+  if(kind==='wrong'&&!boardSession&&!q.choices&&!globalThis.MathExamTrainerOffline&&/^https?:$/.test(location.protocol)){
+   const opposite=Number.isFinite(q.answer)&&q.answer!==0&&ProfileCheck.number(s.draft)===-q.answer;
+   const division=['classical','complement-count','afterdraw','conditional'].includes(t.meta?.kind)&&
+    (mode!=='guided'||s.step===t.steps.length-1);
+   const squared=t.meta?.kind==='root-expression'&&t.meta.operation==='square'&&t.meta.a<0;
+   const trap=squared?'powers':opposite?'minus-minus':division?'decimal-tail':null;
+   const note=feed.firstChild;
+   if(trap)import('/likbez/course-links.js').then(({offer})=>{
+    if(note?.isConnected)offer(feed,trap,()=>{
+     if(!ensureCurrent())return false;
+     markHelp(s,mode);
+    });
+   },()=>{});
+  }
  }
  // A past error affects credit for this attempt, but does not make a later step wrong.
  const submitted=s.submissions;

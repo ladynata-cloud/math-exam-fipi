@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Деление уголком — пошаговый тренажёр с нулями и запятыми | MathExam</title>
+  <meta name="description" content="Интерактивный тренажёр деления столбиком (уголком): выбор первого неполного делимого, нули в частном, переход в десятичную дробь, перенос запятой и поиск ошибки.">
+  <link rel="canonical" href="https://mathexam.space/trainers/delenie-ugolkom-trainer.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "name": "Деление уголком — тренажёр без потери нулей и запятых",
+    "learningResourceType": "PracticeProblem",
+    "educationalLevel": ["4–6 класс", "7–9 класс (ОГЭ)", "10–11 класс (ЕГЭ)"],
+    "inLanguage": "ru",
+    "isAccessibleForFree": true,
+    "url": "https://mathexam.space/trainers/delenie-ugolkom-trainer.html"
+  }
+  </script>
+  <link rel="stylesheet" href="/likbez/written.css">
+  <script defer src="/learning/qr.js"></script>
+  <script defer src="/likbez/common.js"></script>
+  <script defer src="/likbez/written.js"></script>
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body data-operation="div">
+  <main>
+    <header>
+      <a id="back" href="/likbez/">← База счёта</a>
+      <button id="board" aria-pressed="false">На доску</button>
+      <button id="share">QR классу</button>
+    </header>
+    <h1>Деление уголком</h1>
+    <div class="settings">
+      <label>Тема
+        <select id="trap">
+          <option value="zero-mid">Ноль в середине</option>
+          <option value="zero-end">Ноль в конце</option>
+          <option value="decimal-tail">До десятичной дроби</option>
+          <option value="decimal-shift">Перенос запятой</option>
+          <option value="trial-digit">Подбор цифры</option>
+          <option value="base">Без нулей</option>
+        </select>
+      </label>
+      <label>Режим
+        <select id="mode">
+          <option value="solve">По шагам</option>
+          <option value="mix">4 + 1 на поиск ошибки</option>
+          <option value="audit">Найди ошибку</option>
+        </select>
+      </label>
+    </div>
+    <section class="work" aria-label="Тренажёр">
+      <div class="status"><span id="progress"></span><strong id="expression"></strong></div>
+      <div class="prompt"><p id="message" role="status"></p><button id="hint">Подсказка</button></div>
+      <div id="stage"></div>
+      <div id="controls"></div>
+      <div id="keys" aria-label="Экранная клавиатура"></div>
+    </section>
+    <section class="guide">
+      <h2>Как не потерять ноль в частном</h2>
+      <ol>
+        <li>Бери цифры слева, пока число не станет хотя бы равно делителю. Отметь его дугой. Поставь точку для первой цифры частного и по одной для каждой цифры справа от дуги.</li>
+        <li>Умножь выбранную цифру на делитель и вычти. Если остаток не меньше делителя, увеличь цифру частного.</li>
+        <li>Снеси одну цифру. Если получилось меньше делителя, запиши ноль в частном. Только после этого сноси следующую цифру.</li>
+      </ol>
+      <p><strong>Пропуск разряда.</strong> В примере 612 : 6 после вычитания 6 − 6 сносим 1. Она меньше 6, поэтому в десятках пишем 0. Сносим 2, получаем 12. Ответ 102.</p>
+      <p><strong>Забытая запятая.</strong> Если цифры целого делимого кончились, а остаток есть, ставим запятую в частном. В примере 5 : 2 к остатку 1 дописываем 0 и делим 10 на 2. Ответ 2,5.</p>
+      <a href="/trainers/oge-basics/multiplication-division/division-course.html#arithmetic-track-division">Все уроки по делению уголком →</a>
+    </section>
+  </main>
+</body>
+</html>

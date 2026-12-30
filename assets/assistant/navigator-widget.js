@@ -707,6 +707,17 @@
   function mountTrainerEntrances() {
     if (!standaloneTrainer()) return;
     const path = root.location.pathname.replace(/\/index\.html$/, '/');
+    // These links belong to the public site. The same lesson markup is also
+    // used by fixed editions and offline packages with their own navigation.
+    if (path === '/') {
+      document.querySelector('#schet .related-reading')?.prepend(element('a', 'Проверить счёт · 8 примеров',
+        {href:'/likbez/?from=%2F%23schet'}));
+    } else if (path === '/trainers/oge-basics/') {
+      document.querySelector('main > .map-hero .lead')?.append(' ',element('a','Проверить счёт и выбрать тренировку →',
+        {href:'/likbez/?from=%2Ftrainers%2Foge-basics%2F'}));
+    } else if (path === '/trainers/oge-task8-powers-roots.html') {
+      import('/likbez/course-links.js').then(m => m.installPowerPractice()).catch(() => {});
+    }
     const divisionTopic = ['/topics/delenie-ugolkom/', 'Разбор деления'];
     const divisionPath = ['/trainers/oge-basics/multiplication-division/division-path.html', 'Ступени деления'];
     const fractionTopic = ['/topics/obyknovennye-drobi/', 'Разбор дробей'];

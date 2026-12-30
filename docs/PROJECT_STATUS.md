@@ -1,3 +1,8 @@
+# 30 декабря 2026 — счёт без калькулятора
+
+- Перед началом работы сверена [публикация Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52777907779) для основной ветки после [выпуска №1379](https://github.com/ladynata-cloud/math-exam-fipi/pull/1379), коммит `175899ea`.
+- [Проверка счёта и короткие тренировки](tasks/LIKBEZ_ARITHMETIC.md) связывают арифметику с уроками Виленкина, ОГЭ и ЕГЭ. Запись о выпуске и проверке сайта ведётся в PR и журнале Pages.
+
 # 30 декабря 2026 — общая навигация и короткое занятие
 
 - [Выпуск №1375](https://github.com/ladynata-cloud/math-exam-fipi/pull/1375) на `f206afa3` опубликован [GitHub Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52713259474). После выкладки проверены адреса и возврат в учебный план.

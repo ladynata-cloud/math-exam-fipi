@@ -190,6 +190,9 @@
         if (trigger.isConnected) trigger.focus();
       },{once:true});
       root.addEventListener('hashchange',close);
+      // Loading the practice can outlast the previous dialog’s close event.
+      // Let the browser remember this opener for synchronous keyboard return.
+      if (trigger.isConnected) trigger.focus({preventScroll:true});
       dialog.showModal();
       focusStart(dialog);
     }

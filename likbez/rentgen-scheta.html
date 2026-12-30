@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Рентген счёта — 8 примеров без калькулятора | MathExam</title>
+  <meta name="description" content="Бесплатная проверка арифметики для 5–11 классов и подготовки к ОГЭ и ЕГЭ. Реши восемь примеров, посмотри разбор и выбери короткую тренировку.">
+  <link rel="canonical" href="https://mathexam.space/likbez/rentgen-scheta.html">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="check.css">
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"LearningResource","learningResourceType":"Assessment","name":"Рентген счёта","url":"https://mathexam.space/likbez/rentgen-scheta.html","inLanguage":"ru","isAccessibleForFree":true}
+  </script>
+  <script defer src="/learning/qr.js"></script>
+  <script defer src="common.js"></script>
+  <script defer src="questions.js"></script>
+  <script defer src="check.js"></script>
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" data-mathexam-home-link target="_self" aria-label="Главная MathExam" href="/"><b>∑</b>MathExam</a>
+    <nav><a id="back" href="/likbez/">← К базе счёта</a></nav>
+  </div>
+</header>
+<main>
+  <div class="tools">
+    <h1>Рентген счёта</h1>
+    <div><button id="board" aria-pressed="false">На доску</button> <button id="share">QR классу</button></div>
+  </div>
+  <div class="sheet">
+    <section id="intro">
+      <div class="eyebrow">8 примеров · около 2 минут</div>
+      <h2>Где сбивается счёт?</h2>
+      <p>Вводи ответы с экрана или клавиатуры. Можно считать на бумаге и возвращаться к предыдущим примерам. Таймера нет.</p>
+      <p>В конце увидишь все ответы, разбор ошибок и до двух тренировок на сегодня.</p>
+      <div class="actions">
+        <button class="button" id="begin">Начать проверку →</button>
+        <button class="text" id="saved" hidden></button>
+      </div>
+      <noscript>Для проверки ответов включи JavaScript.</noscript>
+    </section>
+    <section id="quiz" hidden aria-label="Проверка">
+      <div class="step"><strong id="number"></strong><button class="text" id="previous">← Назад</button></div>
+      <progress max="8" value="0" aria-label="Решено примеров"></progress>
+      <div id="problem" aria-live="polite" aria-atomic="true">
+        <p id="note"></p>
+        <div class="line">
+          <div id="expression"></div>
+          <button class="field" id="value" aria-label="Ответ"></button>
+          <div id="fraction" hidden>
+            <button class="field" id="top" aria-label="Числитель"></button>
+            <button class="field" id="bottom" aria-label="Знаменатель"></button>
+          </div>
+        </div>
+      </div>
+      <div id="feedback" role="status"></div>
+      <div id="pad">
+        <button>7</button><button>8</button><button>9</button><button aria-label="Стереть цифру" data-key="Backspace">⌫</button>
+        <button>4</button><button>5</button><button>6</button><button aria-label="Очистить" data-key="Delete">С</button>
+        <button>1</button><button>2</button><button>3</button><button aria-label="Сменить знак" data-key="-">±</button>
+        <button>0</button><button id="point">,</button><button id="next" class="button" data-key="Enter">Далее →</button>
+      </div>
+    </section>
+    <section id="result" hidden>
+      <div class="eyebrow">Результат проверки</div>
+      <h2 id="grade" tabindex="-1"></h2>
+      <p id="summary"></p>
+      <div id="routes"></div>
+      <details id="log"><summary>Разбор всех 8 примеров</summary><div></div></details>
+      <div class="actions">
+        <button id="copy">Скопировать отчёт учителю</button>
+        <button id="again">Другой вариант</button>
+        <a id="home" href="/likbez/">К темам</a>
+        <a id="return" href="/" hidden></a>
+      </div>
+      <p role="status" id="status"></p>
+    </section>
+    <div id="variant"></div>
+  </div>
+  <details class="help"><summary>Какие навыки проверяются?</summary>
+    <p>Сначала идут деление по таблице умножения, вычитание из отрицательного числа и раскрытие скобок. Затем — умножение столбиком и ноль в частном. Последние три задания проверяют деление до десятичной дроби, перенос запятой и приведение дробей к общему знаменателю.</p>
+    <p>Проверка сохраняется только в этом браузере. Чтобы дать классу одинаковые примеры, открой «QR классу». Ответы в ссылку не попадают.</p>
+  </details>
+</main>
+</body>
+</html>
