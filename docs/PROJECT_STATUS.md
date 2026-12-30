@@ -1,3 +1,8 @@
+# 30 декабря 2026 — возврат после подсказки
+
+- [Выпуск №1374](https://github.com/ladynata-cloud/math-exam-fipi/pull/1374) на `16f73c15` опубликован [GitHub Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52710856294). После публикации с проверенной версией совпали файлы по 15 адресам, в том числе [лист с проверкой через неделю](https://mathexam.space/school-discovery/percent-check.html#week) и материалы учителя.
+- В [задаче о возврате к своему шагу](tasks/PLAN_RETURN_20261230.md) проверяем учебный план, ленты, скобки, две экзаменационные задачи и мастерскую учителя. Состояние выпуска фиксируется в PR и Pages.
+
 # 30 декабря 2026 — от двух скидок к самостоятельной проверке
 
 - [Выпуск №1373](https://github.com/ladynata-cloud/math-exam-fipi/pull/1373) на `27c23a05` опубликован [GitHub Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52605404829). На сайте проверены тематический разбор процентов, выбор задания и мастерская шестого класса.

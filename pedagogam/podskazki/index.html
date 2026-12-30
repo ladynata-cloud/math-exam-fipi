@@ -26,6 +26,8 @@ body{max-width:1170px}button,a{touch-action:manipulation}header .brand{flex-wrap
 :root{font-family:system-ui,"Segoe UI",sans-serif;font-size:16px}
 #grades button,button.plain,.tipbutton,header nav a{min-height:44px}
 header nav a{display:inline-flex;align-items:center}
+#percentLesson{max-width:760px;margin:1.75rem 0 1.4rem}
+#percentLesson h3{margin-bottom:.55rem}
 #grades button{font-family:inherit}#question,#comment{font-family:inherit}
 :focus-visible{outline:3px solid #ad4924;outline-offset:3px}
 #rehearse[open]{display:flex;flex-direction:column}
@@ -97,7 +99,7 @@ body #printcard{display:block!important}#printcard header{padding:0 0 3mm}
 <div class="small spread"><span>Этот вопрос увидит ученик. Без имён.</span><span id="count"></span></div>
 <details class="drawer" id="localQuestion">
 <summary id="questionSummary">Сохранить вопрос в этом браузере</summary>
-<p>Только на личном устройстве. Любой, кто откроет этот браузер, сможет прочитать вопрос. Не указывайте имён. Мы сохраняем только текст вопроса, без заметок.</p>
+<p>Сохраняйте вопрос только на личном устройстве. Его сможет прочитать любой, кто откроет этот браузер. Не указывайте имён. Заметки в черновик не попадут.</p>
 <div class="flex">
 <button type="button" class="alt" id="keepQuestion">Сохранить вопрос</button>
 <button type="button" class="plain" id="loadQuestion" hidden>Открыть сохранённый</button>
@@ -106,7 +108,7 @@ body #printcard{display:block!important}#printcard header{padding:0 0 3mm}
 <p class="small" role="status" id="questionStatus"></p>
 </details>
 <details class="drawer"><summary>Что можно уточнить у ребёнка</summary><p id="diagnosis"></p></details>
-<p id="fractionHelp" class="small" hidden><a href="/route/fractions/" target="_blank" rel="noopener">Показать дроби на лентах ↗</a> · В новой вкладке</p>
+<p id="fractionHelp" class="small" hidden><a href="/route/fractions/" target="_blank" rel="noopener">Сложение обыкновенных дробей на лентах ↗</a> · В новой вкладке</p>
 </div>
 <div class="read"><div class="spread"><b>Задания ученика</b><button id="try" class="plain">Решить как ученик</button></div>
 <div id="demo"><div class="chip">01 &nbsp; Проверка</div><p id="intro"></p><button class="tipbutton" id="askDemo" aria-expanded="false" aria-controls="draft">Показать мой вопрос</button><p id="draft" hidden></p><div class="line"></div><div class="chip" id="mode">02 &nbsp; Сначала самостоятельно</div><p id="newTask"></p><p class="small" id="opts" hidden></p></div>
@@ -114,8 +116,9 @@ body #printcard{display:block!important}#printcard header{padding:0 0 3mm}
 <div class="flex"><button id="take">Скачать для ученика</button><button id="worksheet" class="alt">Печать</button></div><div id="info" role="status" class="small">В файле HTML два задания. Он работает без интернета.</div></div></div>
 <div id="percentLesson" hidden>
  <h3>Как провести занятие о процентах</h3>
- <p>Попросите сравнить <a href="/#two-shops">две скидки</a> до показа результата. Дайте решить две задачи в окне ученика. Попросите назвать целое перед каждым изменением и объяснить ответ про кружок.</p>
- <p>Для самостоятельной работы подойдёт <a href="/school-discovery/percent-check.html#club">другая группа кружка</a>. Через 5–7 дней дайте <a href="/school-discovery/percent-check.html#week">задачу про рюкзак</a> без подсказки. В листе наблюдения отметьте первый ход и вид помощи.</p>
+ <p>Попросите сравнить <a target="_blank" rel="noopener" href="/#two-shops">две скидки</a> до показа результата. Дайте решить две задачи в окне ученика. Попросите назвать целое перед каждым изменением и объяснить ответ про кружок.</p>
+ <p>Для самостоятельной работы подойдёт <a target="_blank" rel="noopener" href="/school-discovery/percent-check.html#club">другая группа кружка</a>. Через 5–7 дней дайте <a target="_blank" rel="noopener" href="/school-discovery/percent-check.html#week">задачу про рюкзак</a> без подсказки. В листе наблюдения отметьте первый ход и вид помощи.</p>
+ <p class="small">Задания откроются в новой вкладке. Ваш вопрос и лист наблюдения останутся здесь.</p>
 </div>
 <div class="observe-row">
  <div><h3>Как понять, что ученик разобрался?</h3><p>Сравните первое объяснение, новую задачу и решение через несколько дней.</p></div>
@@ -1253,7 +1256,7 @@ function storedQuestion(){
 function showSaved(message=''){
  const saved=storedQuestion(), exists=saved!=null;
  const valid=exists&&saved.trim()&&saved.length<=opt.maxLength;
- $('questionSummary').textContent=(exists?'Сохранённый вопрос':'Сохранить вопрос в этом браузере')+' · '+cards[num].g+' класс';
+ $('questionSummary').textContent=(exists?'Сохранённый вопрос':'Сохранить вопрос')+' · '+cards[num].g+' класс';
  $('loadQuestion').hidden=!valid;
  $('clearQuestion').hidden=!exists;
  $('keepQuestion').disabled=saved===undefined;
@@ -1364,7 +1367,11 @@ $('offer').onchange=()=>{
 
 opt.oninput=change;
 $('comment').oninput=()=>{notes[num].comment=$('comment').value;$('sent').textContent='Ничего не отправляется автоматически.'};
-$('original').onclick=()=>{opt.value=cards[num].hint;change();opt.focus()};
+$('original').onclick=()=>{
+ if(opt.value.trim()&&opt.value!==cards[num].hint&&opt.value!==storedQuestion()&&
+    !confirm('Вернуть образец? Несохранённый вопрос в поле исчезнет.'))return;
+ opt.value=cards[num].hint;change();opt.focus();
+};
 $('askDemo').onclick=()=>preview($('draft').hidden);
 function ok(){if(opt.value.trim())return true;opt.focus();record('Добавьте вопрос или верните образец.');return false}
 function paper(later=false){

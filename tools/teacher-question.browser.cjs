@@ -40,6 +40,7 @@ async function run(browser,width,denied){
   assert.equal(await storage(),saved);
   assert(!await page.evaluate(text=>JSON.stringify(localStorage).includes(text),note));
   await click('#grades button:nth-child(2)');
+  assert.equal(await el('#percentLesson a[target="_blank"][rel~="noopener"]').count(),3);
   assert(!await el('#fractionHelp').isVisible());
   await panel();
   assert(!await el('#loadQuestion').isVisible());
@@ -64,7 +65,7 @@ async function run(browser,width,denied){
   assert.equal(await value(),saved);
   assert.equal(await el('#hint-typeset b').count(),0);
   await el('#question').fill(other);
-  for(const action of ['#keepQuestion','#loadQuestion','#clearQuestion']){
+  for(const action of ['#keepQuestion','#loadQuestion','#clearQuestion','#original']){
    page.once('dialog',d=>d.dismiss());
    await click(action);
    assert.equal(await storage(),saved);
