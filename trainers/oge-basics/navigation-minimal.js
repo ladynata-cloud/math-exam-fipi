@@ -52,6 +52,10 @@
             link.replaceChildren(label,example);
           }
           intro.textContent='Выбери раздел по примеру, затем открой нужное упражнение.';
+          const check=document.createElement('a');
+          check.href='/likbez/?from=%2Ftrainers%2Foge-basics%2F';
+          check.textContent='Проверить счёт и выбрать тренировку →';
+          intro.append(' ',check);
           intro.after(links);
           hero.querySelector('h1').textContent='Математический ликбез';
           hero.closest('main').classList.add('bs-public-hub');

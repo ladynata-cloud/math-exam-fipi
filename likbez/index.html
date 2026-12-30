@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Счёт без калькулятора — проверка и тренажёры по математике | MathExam</title>
+  <meta name="description" content="Проверь вычисления на восьми примерах и выбери, что повторить. Таблица умножения, столбик, деление уголком, отрицательные числа, степени и дроби.">
+  <link rel="canonical" href="https://mathexam.space/likbez/">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="hub.css">
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"CollectionPage","name":"Счёт без калькулятора","url":"https://mathexam.space/likbez/","inLanguage":"ru","isAccessibleForFree":true}
+  </script>
+  <script defer src="common.js"></script>
+  <script defer src="hub.js"></script>
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" data-mathexam-home-link target="_self" aria-label="Главная MathExam" href="/"><b>∑</b>MathExam</a>
+    <nav aria-label="Разделы сайта"><a href="/trainers/">Все тренажёры</a><a href="/courses/">По учебнику</a><a href="/" id="return" hidden></a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Математический ликбез</div>
+      <h1>Счёт без калькулятора</h1>
+      <p>Реши 8 примеров без таймера. За пару минут узнаешь, где сбился и с чего начать тренировку.</p>
+      <div class="actions">
+        <a class="button sun" href="/likbez/rentgen-scheta.html?autostart=1" id="start">Рентген счёта <span>→</span></a>
+        <a class="light" href="#practice">Выбрать тему ↓</a>
+      </div>
+    </div>
+    <svg class="notebook" viewBox="0 0 300 216" role="img" aria-label="При делении 3216 на 8 в частном 402 важно записать ноль между четвёркой и тройкой.">
+      <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+        <path d="M159 15v79M159 54h87M38 91h55m-7 80h60M30 74h9M75 153h9"/>
+        <path d="M48 18Q67 1 87 18" stroke="#8ce2ce"/>
+      </g>
+      <g font-size="32" font-weight="600" fill="currentColor" letter-spacing="5" font-family="monospace">
+        <text x="44" y="46">3216</text><text x="173" y="46">8</text>
+        <text x="44" y="85">32</text><text x="173" y="86">4<tspan fill="#ffe27c">0</tspan>2</text>
+        <text x="92" y="125">16</text><text x="92" y="164">16</text><text x="116" y="204">0</text>
+      </g>
+      <g fill="none" stroke="#ffe27c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M219 64C202 49 185 75 197 89S237 79 217 62L210 59M261 131Q230 135 215 100l-2 11m2-11 9 4"/>
+      </g>
+      <text font-size="17" font-style="italic" x="161" y="161" fill="#ffe27c">ноль в частном</text>
+    </svg>
+  </section>
+  <section id="inline" hidden aria-label="Проверка вычислений">
+    <div class="actions"><a id="full" href="/likbez/rentgen-scheta.html">На отдельной странице ↗</a><button class="text" id="fold">Свернуть ↑</button></div>
+  </section>
+  <div class="summary">
+    <div><strong id="score">Мой результат</strong><span id="latest">Пока нет проверок</span></div>
+    <a id="report" href="#passport">Паспорт навыков ↓</a>
+  </div>
+  <section id="practice" aria-labelledby="choice">
+    <div class="choice-row">
+      <h2 id="choice">Что потренировать?</h2>
+      <div class="filters" role="group" aria-label="Фильтр тем" hidden>
+        <button data-filter="all" aria-pressed="true">Все темы</button>
+        <button data-filter="school" aria-pressed="false">5–6 классы</button>
+        <button data-filter="exam" aria-pressed="false">ОГЭ и ЕГЭ</button>
+        <button data-filter="review" aria-pressed="false">Повторить</button>
+      </div>
+    </div>
+    <p id="empty" hidden>Пока нечего повторять. Пройди проверку или выбери тему во вкладке «Все темы».</p>
+    <div class="topics">
+      <article data-skills="mult_table" data-groups="school exam" id="table">
+        <div class="cap"><span>Таблица умножения</span><small></small></div>
+        <h3>Долго вспоминаю, сколько будет 7 · 8</h3>
+        <p>Умножь два числа, проверь делением и найди пропущенный множитель.</p>
+        <div class="links">
+          <a href="/trainers/tablica-umnozheniya-trainer.html?trap=heavy-nodes&amp;mode=triples&amp;count=5">Три связанных примера</a>
+          <a href="/trainers/tablica-umnozheniya-trainer.html?trap=heavy-nodes&amp;mode=blind&amp;count=8">Вперемешку</a>
+        </div>
+      </article>
+      <article data-skills="col_mult" data-groups="school" id="column">
+        <div class="cap"><span>Умножение столбиком</span><small></small></div>
+        <h3>Не знаю, куда сдвинуть вторую строку</h3>
+        <p>Разберись, как умножить 132 на 203, если в разряде десятков стоит ноль.</p>
+        <div class="links">
+          <a href="/trainers/umnozhenie-stolbikom-trainer.html?trap=zero-multiplier&amp;count=5">Ноль внизу</a>
+          <a href="/trainers/umnozhenie-stolbikom-trainer.html?trap=zero-multiplicand&amp;count=5">Ноль сверху</a>
+          <a href="/trainers/umnozhenie-stolbikom-trainer.html?mode=audit&amp;count=2">Найти ошибку</a>
+        </div>
+      </article>
+      <article data-skills="long_div_zero long_div_trial" data-groups="school exam" id="division">
+        <div class="cap"><span>Деление уголком</span><small></small></div>
+        <h3>При делении теряю ноль в ответе</h3>
+        <p>Определи, сколько цифр будет в частном. Сноси по одной цифре и проверяй остаток.</p>
+        <div class="links">
+          <a href="/trainers/delenie-ugolkom-trainer.html?trap=zero-mid&amp;count=5">Ноль в середине</a>
+          <a href="/trainers/delenie-ugolkom-trainer.html?trap=zero-end&amp;count=5">В конце</a>
+          <a href="/trainers/delenie-ugolkom-trainer.html?trap=trial-digit&amp;count=5">Подбор цифры</a>
+          <a href="/trainers/delenie-ugolkom-trainer.html?mode=audit&amp;count=3">Найти ошибку</a>
+        </div>
+      </article>
+      <article data-skills="neg_shift neg_brackets neg_powers" data-groups="school exam" id="signs">
+        <div class="cap"><span>Отрицательные числа</span><small></small></div>
+        <h3>Путаюсь в минусах и скобках</h3>
+        <p>Сравни −8 − 5 и (−8) · (−5). Выбери знак, затем найди модуль ответа.</p>
+        <div class="links">
+          <a href="/trainers/otricatelnye-chisla-trainer.html?trap=minus-minus&amp;mode=pairs&amp;count=4">Два минуса</a>
+          <a href="/trainers/otricatelnye-chisla-trainer.html?trap=brackets&amp;mode=pairs&amp;count=4">Скобки</a>
+          <a data-exam href="/trainers/otricatelnye-chisla-trainer.html?trap=powers&amp;mode=pairs&amp;count=4">Степени</a>
+          <a data-exam href="/trainers/otricatelnye-chisla-trainer.html?trap=mix&amp;mode=blind&amp;scaffold=off&amp;count=6">Смешанная серия</a>
+        </div>
+      </article>
+      <article data-skills="div_dec_tail dec_shift" data-groups="school exam" id="decimal">
+        <div class="cap"><span>Десятичные дроби</span><small></small></div>
+        <h3>Не понимаю, где поставить запятую</h3>
+        <p>Доведи деление 15 на 4 до конца или посмотри, как меняются оба числа в примере 1,2 : 0,04.</p>
+        <div class="links">
+          <a href="/trainers/delenie-ugolkom-trainer.html?trap=decimal-tail&amp;count=5">Делить до конца</a>
+          <a href="/trainers/delenie-ugolkom-trainer.html?trap=decimal-shift&amp;count=5">Перенести запятую</a>
+        </div>
+      </article>
+      <article data-skills="frac_lcm frac_cancel" data-groups="school exam" id="fractions">
+        <div class="cap"><span>Обыкновенные дроби</span><small></small></div>
+        <h3>Не получается сложить две дроби</h3>
+        <p>Найди наименьший общий знаменатель для 1/4 и 1/6. Проверь, как изменились числители.</p>
+        <div class="links">
+          <a href="/trainers/obyknovennye-drobi-trainer.html?trap=lcm-denom&amp;count=5">Общий знаменатель</a>
+          <a href="/trainers/obyknovennye-drobi-trainer.html?trap=cancel&amp;count=5">Сокращение</a>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section id="passport" hidden>
+    <h2>Паспорт навыков</h2>
+    <p>Результаты хранятся только в этом браузере. Отметка «Серия пройдена» означает, что в серии из трёх или более примеров не менее 80% решено без ошибок и подсказок.</p>
+    <ul></ul>
+    <div class="actions">
+      <a href="/likbez/rentgen-scheta.html?results=1" id="last" hidden>Разбор последней проверки</a>
+      <button class="button" id="copy">Скопировать сводку учителю</button>
+      <button class="text" id="reset">Сбросить</button>
+    </div>
+    <p id="notice" role="status"></p>
+  </section>
+  <nav class="more" aria-label="Другие занятия">
+    <a href="/trainers/oge-basics/">Арифметика с нуля</a><a href="/foundations/">Основы 5–6 классов</a>
+    <a href="/oge/">ОГЭ</a><a href="/ege-baza/">ЕГЭ · база</a><a href="/ege-profil/">ЕГЭ · профиль</a>
+  </nav>
+  <noscript>Включи JavaScript для проверки ответов и сохранения результатов.</noscript>
+</main>
+</body>
+</html>

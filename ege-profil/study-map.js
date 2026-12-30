@@ -3,6 +3,14 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
+  const library = document.querySelector('.exam-library, .exam-books');
+  if (library && window.self === window.top) {
+    const arithmetic = document.createElement('a');
+    arithmetic.textContent = 'Счёт без калькулятора';
+    arithmetic.href = '/likbez/?from=' + encodeURIComponent(location.pathname);
+    if (library.classList.contains('exam-books')) library.append(' · ');
+    library.append(arithmetic);
+  }
   const topics = [
     ['Практика и проценты', 'Составь таблицу «было → изменение → стало». Проверь единицы и округление.', [1,2,3,4,6,15,20], [9,10,16]],
     ['Выражения и уравнения', 'До преобразований выпиши ограничения. Проверь, можно ли делить на выражение.', [14,16,17,18], [6,7,13,15]],

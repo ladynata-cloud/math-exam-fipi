@@ -679,6 +679,33 @@
   });
   container.after(box);
  }
+ function arithmeticPractice(l){
+  if(boardFrame||!/^https?:$/.test(location.protocol)||!['learn','practice'].includes(session.mode)||
+     session.correct||!(l.v5Course||l.v6Course))return;
+  const skill=l.id.slice(4); // Both annual courses use v5f- and v6f- lesson IDs.
+  const routes={
+   'heavy-nodes':['natural-multiply','division-share','division-measure','equation-product'],
+   'zero-multiplier':['multiply-column'],
+   'zero-mid':['division-column','decimal-divide-zero'],
+   'decimal-tail':['decimal-divide-int','rational-finite'],
+   'decimal-shift':['decimal-divide','decimal-portion','decimal-reverse','divide-decimal'],
+   'lcm-denom':['fraction-lcd','fraction-add','fraction-subtract','fraction-compare','fraction-convert','lcm-find','lcm-primes'],
+   cancel:['fraction-multiply','fraction-cancel','mixed-multiply','fraction-divide','mixed-divide'],
+   'minus-minus':['negative-add','negative-decimal-add','mixed-sign-add','mixed-sign-decimal','subtract-rule','subtract-chain','multiply-sign'],
+   brackets:['minus-minus','subtract-negative','brackets-minus'],
+   powers:['properties-order']
+  };
+  const trap=Object.keys(routes).find(key=>routes[key].includes(skill));
+  if(!trap)return;
+  const host=main.querySelector('#task-panel .feedback.error')||document.getElementById('help');
+  import('/likbez/course-links.js').then(({offer})=>{
+   offer(host,trap,()=>{
+    session.assisted=true;
+    session.savedInput=document.getElementById('answer').value;
+    saveLesson();
+   });
+  },()=>{});
+ }
  function lesson(){
   if(!session){var id=location.hash.split('/')[1];return begin(id,'learn');}
   var l=C.byId[session.id],t=session.task,isLearn=session.mode==='learn',parts=steps(),current=isLearn?parts[Math.min(session.step,parts.length-1)]:t,display=l.v6Course||l.edition==='v6'?v6Display:esc;
@@ -734,6 +761,7 @@
   if(t.v6Full&&boardFrame)main.querySelector('.lesson-head').insertAdjacentHTML('beforeend','<p class="tiny">На доске: общий разбор. Личный прогресс в этом окне не читается и не записывается.</p>');
   if(t.m9Full&&window.WorkshopM9Learning)window.WorkshopM9Learning.bind(main,l,session,save,M,answerText);
   if(l.v5Course&&V5Q)V5Q.decorate(main,l,session);else if(V5Q)V5Q.routeRendered(main);
+  arithmeticPractice(l);
   if(/^m9-\d{2}$/.test(l.id)){main.querySelector('.lesson-head').insertAdjacentHTML('beforeend','<p><a href="#m9-unit/'+Number(l.id.slice(-2))+'">Подробный пункт: новые занятия и самостоятельная практика →</a></p>');}
   if(l.m7Course){var mp=Number(l.source?.point);main.querySelector('.lesson-head').insertAdjacentHTML('beforeend','<p><a href="makarychev7/'+(mp>=1&&mp<=46?'#lesson/p'+String(mp).padStart(2,'0'):'')+'">Полный курс Макарычева 7 и тренажёры →</a></p>');}
  }
