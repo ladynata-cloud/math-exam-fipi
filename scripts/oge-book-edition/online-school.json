@@ -734,6 +734,30 @@
           "original": ""
         }
       ]
+    },
+    "trainers/formuly-sokrashchennogo-umnozheniya-trainer.html": {
+      "before": "92e6e18b4dac3902be3ce0e54e6769ba04165d3a84f2bd9962412d74de90ad4b",
+      "after": "9012e2451d7b6dca5c31c7b3fc64619f4137a8bef76f3efa05373206cdaa019e",
+      "changes": [
+        {
+          "offset": 20595,
+          "length": 1172,
+          "sha256": "dc003bea039cf405a04cc53d2d1b7cb63e49a06a1fbf41f890f115c5927bd211",
+          "original": ""
+        },
+        {
+          "offset": 16723,
+          "length": 2255,
+          "sha256": "c2b26d5074d767aa7ceb6521cca02dbe82f493fc49f31e114c0d8b1ea75a406e",
+          "original": ""
+        },
+        {
+          "offset": 134,
+          "length": 1996,
+          "sha256": "1a863c700c371aae01ebac93c5c960f8098d8a5850fdf90a69ac07b780b9fff6",
+          "original": "<title>Тренажёр: формулы сокращённого умножения</title>\n"
+        }
+      ]
     }
   },
   "assets": {

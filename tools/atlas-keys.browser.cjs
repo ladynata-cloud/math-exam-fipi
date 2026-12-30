@@ -26,8 +26,8 @@ const origin = 'https://example.invalid';
     });
     await page.goto(origin+'/school-discovery/class-set.html?c=1q00jkl');
     const field = page.locator('input#answer');
-    const trigger = page.locator('#mx-atlas-keys #trigger');
-    const pad = page.locator('#mx-atlas-keys #panel');
+    const trigger = page.locator('#mx-atlas-keys-trigger');
+    const pad = page.locator('#mx-atlas-keys-panel');
     const button = name => pad.getByRole('button',{name,exact:true});
     await field.tap();
     await pad.waitFor();
@@ -58,11 +58,26 @@ const origin = 'https://example.invalid';
 
     // Exercise a legacy field without altering the trainer's own markup.
     await page.goto('about:blank');
-    await page.setContent('<main><input id="answer" type="text" inputmode="decimal" maxlength="5" data-math-keys="²"><input id="other"></main>');
-    await page.addScriptTag({path:path.join(root,'assets/atlas-keys.js')});
+    await page.setContent('<main><input id="answer" type="text" inputmode="decimal" maxlength="5" data-math-keys="²"><input id="other"><button id="check">Проверить</button></main>');
+    const script = {path:path.join(root,'assets/atlas-keys.js')};
+    await page.evaluate(()=>{window.mediaAPI=window.matchMedia;window.matchMedia=undefined;});
+    await page.addScriptTag(script);
+    assert.equal(await page.evaluate(()=>window.MathExamAtlasKeys),undefined);
+    await page.evaluate(()=>{window.matchMedia=window.mediaAPI;});
+    await page.addScriptTag(script);
     await field.tap();
     assert.equal(await pad.isVisible(),false);
+    async function assertUniqueActions() {
+      assert.equal(await page.locator('#check').count(),1);
+      assert.equal(await page.getByText('Проверить',{exact:true}).count(),1);
+      assert.equal(await page.getByRole('button',{name:'Проверить',exact:true}).count(),1);
+      assert.equal(await page.getByText('Закрыть',{exact:true}).count(),0);
+    }
+    await assertUniqueActions();
     await trigger.tap();
+    assert.equal(await page.locator('#check').count(),1);
+    assert.ok(await page.locator('#mx-atlas-keys [id]').evaluateAll(nodes =>
+      nodes.length >= 5 && nodes.every(n => n.id.startsWith('mx-atlas-keys-'))));
     await field.fill('12345');
     await button('6').tap();
     assert.equal(await field.inputValue(),'12345');
@@ -76,6 +91,7 @@ const origin = 'https://example.invalid';
     await trigger.tap();
     await button('Закрыть').tap();
     assert.equal(await pad.isVisible(),false);
+    await assertUniqueActions();
     await page.locator('#other').focus();
     assert.equal(await trigger.count(),0);
     await page.evaluate(()=>{document.body.appendChild(document.createElement('div')).className='keyboard';});

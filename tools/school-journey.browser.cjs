@@ -197,6 +197,10 @@ async function checkDetours(browser,origin,width){
         const recommendation=page.locator('#sj-resources > li > a');
         assert.equal(await recommendation.count(),1);
         assert.equal(await recommendation.getAttribute('href'),href);
+        const extra=page.locator('#sj-resources details').filter({has:page.locator('a[href="/school-discovery/grid-area.html"]')});
+        await extra.locator('summary').click();
+        assert(await extra.locator('a[href="/school-discovery/grid-area.html"]').isVisible());
+        await extra.locator('summary').click();
         await recommendation.click();
         await page.waitForURL(origin+href);
         await content.waitFor({state:'visible'});

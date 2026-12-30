@@ -212,7 +212,7 @@
       const li=element('li'),practice=link('Найти площадь по плану участка','/school-discovery/grid-area.html');
       practice.style.minHeight='44px';
       li.append(practice);
-      list.append(li);
+      other.append(li);
     }
     add(basic,registry.get?.(n.source)?.title||n.title);
     const alternatives={

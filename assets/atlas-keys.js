@@ -2,8 +2,8 @@
    Existing trainers keep native focus, validation, submit and history. */
 (() => {
   'use strict';
-  if (window.MathExamAtlasKeys || window.self !== window.top || new URLSearchParams(location.search).get('board') === '1') return;
-  const phone = matchMedia('(pointer: coarse) and (max-width: 820px)');
+  if (typeof window.matchMedia !== 'function' || window.MathExamAtlasKeys || window.self !== window.top || new URLSearchParams(location.search).get('board') === '1') return;
+  const phone = window.matchMedia('(pointer: coarse) and (max-width: 820px)');
   const selector = [
     '#answer', '#ans', '#ansInput', '#numAns', '#answer-control', '#number-answer',
     '[name="answer"]', '.answer-input', '.ans-input', '.ans', '[data-mx-answer]'
@@ -50,8 +50,8 @@
     button{font:inherit;font-weight:650;min-height:44px;min-width:44px;touch-action:manipulation;user-select:none;-webkit-user-select:none;border:1px solid #78a49c;border-radius:7px;padding:0 4px;color:#075b53;background:white;cursor:pointer}
     button:focus-visible{outline:3px solid #8f540c;outline-offset:1px}
     button:active{background:#c3dfd7}
-    #trigger{font-size:22px}
-    #panel{position:fixed;box-sizing:border-box;z-index:10010;inset:auto 0 0;width:100%;padding:4px 5px max(4px,env(safe-area-inset-bottom));background:#e8f3ed;box-shadow:0 -2px 10px #1233}
+    #mx-atlas-keys-trigger{font-size:22px}
+    #mx-atlas-keys-panel{position:fixed;box-sizing:border-box;z-index:10010;inset:auto 0 0;width:100%;padding:4px 5px max(4px,env(safe-area-inset-bottom));background:#e8f3ed;box-shadow:0 -2px 10px #1233}
     .keys,.row{display:grid;gap:3px;grid-template-columns:repeat(6,minmax(0,1fr));max-width:460px;margin:auto}
     .keys button{font-size:20px}
     @media(min-width:293px){
@@ -60,26 +60,26 @@
     }
     .row{grid-template-columns:auto auto auto;margin-top:3px}
     .row button{font-size:clamp(12px,3.6vw,15px)}
-    #check{background:#075b53;color:white}
-    #check:disabled{opacity:.6}
+    #mx-atlas-keys-check{background:#075b53;color:white}
+    #mx-atlas-keys-check:disabled{opacity:.6}
     @supports(padding:env(safe-area-inset-bottom)){
-      #panel{padding-top:2px}
+      #mx-atlas-keys-panel{padding-top:2px}
       .keys,.row{gap:1px}
       .row{margin-top:1px}
     }
     @media(max-width:292px){.keys{grid-template-columns:repeat(5,minmax(0,1fr))}}
     @media print{:host{display:none!important}}
   </style>
-  <button id="trigger" type="button" aria-label="Клавиши для ответа" title="Клавиши для ответа" aria-expanded="false" aria-controls="panel">⌨</button>
-  <div id="panel" role="group" aria-label="Математическая клавиатура" hidden>
+  <button id="mx-atlas-keys-trigger" type="button" aria-label="Клавиши для ответа" title="Клавиши для ответа" aria-expanded="false">⌨</button>
+  <div id="mx-atlas-keys-panel" role="group" aria-label="Математическая клавиатура" hidden>
     <div class="keys"></div>
     <div class="row">
-      <button type="button" id="standard">Обычная клавиатура</button>
-      <button type="button" id="close">Закрыть</button>
-      <button type="button" id="check">Проверить</button>
+      <button type="button" id="mx-atlas-keys-standard">Обычная клавиатура</button>
+      <button type="button" id="mx-atlas-keys-close">Закрыть</button>
+      <button type="button" id="mx-atlas-keys-check">Проверить</button>
     </div>
   </div>`;
-  const key = id => shadow.getElementById(id);
+  const key = id => shadow.getElementById('mx-atlas-keys-' + id);
   const trigger = key('trigger'), panel = key('panel'), check = key('check');
   const keys = shadow.querySelector('.keys');
   const spacer = document.createElement('div');
@@ -95,7 +95,9 @@
       else field.setAttribute('inputmode',originalMode);
     }
     trigger.setAttribute('aria-expanded','false');
+    trigger.removeAttribute('aria-controls');
     panel.hidden = true;
+    panel.remove();
   }
   function detach() {
     observer.disconnect();
@@ -180,6 +182,8 @@
     check.hidden = !submit;
     check.textContent = submit?.textContent.trim() === 'Принять ответ' ? 'Принять ответ' : 'Проверить';
     check.disabled = !!submit?.disabled;
+    shadow.append(panel);
+    trigger.setAttribute('aria-controls',panel.id);
     panel.hidden = false;
     trigger.setAttribute('aria-expanded','true');
     document.body.append(spacer);
@@ -232,5 +236,7 @@
   window.addEventListener('resize',fit);
   window.addEventListener('blur',stop);
   if (phone.addEventListener) phone.addEventListener('change', () => { if (!phone.matches && field) hide(); });
+  // Keep the trainer's buttons unique even for text queries piercing the shadow tree.
+  panel.remove();
   attach(document.activeElement);
 })();

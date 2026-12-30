@@ -99,9 +99,12 @@
   function lesson(trigger) {
     const box=panel('Задание классу');
     // Never forward a roster, session, search, or a private fragment.
-    const url=origin+location.pathname+(/^#(?:two-shops|two-changes|week|ribbon-play)$/.test(location.hash)?location.hash:'');
+    const known=/^#(?:two-shops|two-changes|week|ribbon-play)$/.test(location.hash) ||
+      (/^\/ege-profil\/part-two\/(?:index\.html)?$/.test(location.pathname) &&
+        /^#(?:lesson\/[a-z0-9-]{1,64}|task\/[a-z0-9-]{1,64}\/(?:independent|guided|practice|theory|plan))$/.test(location.hash));
+    const url=origin+location.pathname+(known?location.hash:'');
     const set=make('a','Выбрать 3–5 задач для работы');
-    const topic=/percent|procent/.test(location.pathname)?'percent':/fraction|drobi/.test(location.pathname)?'fractions':
+    const topic=location.pathname.startsWith('/ege-profil/')?'profile':/percent|procent/.test(location.pathname)?'percent':/fraction|drobi/.test(location.pathname)?'fractions':
       /oge-1-5|area|geometry/.test(location.pathname)?'grid':'algebra';
     set.href=origin+'/school-discovery/class-set.html?topic='+topic;
     const intro=make('p','Ссылка откроет этот тренажёр. Если числа выбираются случайно, у каждого будет свой вариант.');
@@ -112,6 +115,7 @@
       button('На доску',()=>{box.close();project();}),button('Закрыть',()=>box.close()),info);
     box.showModal();
     function project() {
+      if (document.getElementById('mx-projection')) return;
       const old=document.body.style.zoom;
       const bar=make('div');
       bar.id='mx-projection';

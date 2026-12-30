@@ -875,7 +875,7 @@ PRE_SCHOOL_GRAPH_WAYFINDING = PERCENT_GRAPH_WAYFINDING + PUBLIC_LESSON_ENTRY
 
 # Online-only teaching changes. Pin the reversal data as well as the exact
 # inputs and outputs, independently of the live files being packaged.
-ONLINE_SCHOOL_SHA256 = "53c56e402190fee80066a2e5aacf154fb6a55a14b11a6f62e069ff186db23354"
+ONLINE_SCHOOL_SHA256 = "d88117a389fd76914cd0be3b1ce53c621c33338a9a72ff58038665a38c17cf44"
 ONLINE_SCHOOL_FILE = DATA / "online-school.json"
 online_data = ONLINE_SCHOOL_FILE.read_bytes()
 if sha(online_data) != ONLINE_SCHOOL_SHA256:

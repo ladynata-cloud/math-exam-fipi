@@ -103,7 +103,8 @@ async function verifyDeepSeekCourse(browser,artifactDir){
     for(const entry of ['/pedagogam/','/pedagogam/50-trenazherov/','/pedagogam/kak-skachat-i-adaptirovat-trenazher/']){
       const response=await page.goto(origin+entry,{waitUntil:'domcontentloaded'});
       check(response&&response.ok(),'Entry page '+entry);
-      const link=page.locator('a[href="'+route+'"]').first();
+      // Check the course entry in the page, independently of the collapsed site menu.
+      const link=page.locator('main a[href="'+route+'"]').first();
       check(await link.isVisible(),'Visible course entry '+entry);
       await link.click();
       await page.waitForURL(origin+route);

@@ -51,6 +51,9 @@ async function answer(p,value) {
     await p.keyboard.press('Alt+p');
     assert(await p.locator('body.projecting').isVisible());
     assert.equal(await p.locator('.choice:visible').count(),3);
+    assert(await p.locator('label.choice:visible input').first().isDisabled());
+    await p.locator('label.choice:visible').first().evaluate(label=>label.click());
+    assert.equal(await p.locator('.choice input:checked').count(),3);
     await click(p,'QR на доску');
     await qr(p,url);
     await p.keyboard.press('Escape');
@@ -78,6 +81,9 @@ async function answer(p,value) {
     await s.reload();
     assert.match(await s.innerText('#eyebrow'),/2 из 3/);
     await answer(s,600);assert.match(await s.innerText('#feedback'),/сложил две скидки/);
+    await s.reload();
+    assert.equal(await s.inputValue('#answer'),'600');
+    assert.match(await s.innerText('#feedback'),/сложил две скидки/);
     await answer(s,20);
     await click(s,'Показать разбор');
     await answer(s,640);
@@ -90,6 +96,13 @@ async function answer(p,value) {
     assert.match(report,/Код сверки · [A-Z0-9]{4}/);
     await s.reload();
     assert((await s.innerText('main')).includes(report.match(/Код сверки · [A-Z0-9]{4}/)[0]));
+    await click(s,'Решить ещё раз');
+    await s.reload();
+    assert.match(await s.innerText('#eyebrow'),/1 из 3/);
+    assert.equal(await s.inputValue('#answer'),'');
+    await s.goto(base+'?c=1q00ghi');
+    await answer(s,'0,8333333333');
+    assert(await s.locator('#answer').isVisible());
     await s.goto(base+'?c=1s1bdfe');
     assert.equal(await s.locator('button:text("Подсказка")').count(),0);
     for(const a of [9,0,180])await answer(s,a);

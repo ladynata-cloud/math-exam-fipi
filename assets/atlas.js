@@ -3,7 +3,7 @@
   'use strict';
   const path = location.pathname.replace(/\/index\.html$/, '/');
   const body = document.body;
-  if (!body || self !== top || !/^https?:$/.test(location.protocol) || window.MathExamBookEdition ||
+  if (!body || path.startsWith('/lessons/') || self !== top || !/^https?:$/.test(location.protocol) || window.MathExamBookEdition ||
       window.OgeCourseSharedMode || window.MathExamLearning?.managed || body.dataset.profileBoard ||
       body.dataset.mxShelf || new URLSearchParams(location.search).size && [...new URLSearchParams(location.search).keys()]
         .some(key => /^(?:embed|embedded|board|print|preview|offline|room|teacher|learning|groupLesson|g7-board|exam|private|homework|edition|mode)$/i.test(key))) return;
@@ -19,6 +19,12 @@
     return el;
   };
   const set = '/school-discovery/class-set.html';
+  // Keep the public shortcut in handouts compatible with the old shop anchor.
+  const classroom=new URLSearchParams(location.search).get('c');
+  if (path==='/' && location.hash==='#two-shops' && /^1[qs][01][0-9a-z]abc$/.test(classroom)) {
+    location.replace(set+'?c='+classroom+'#two-shops');
+    return;
+  }
   const route = '/#learning-journey';
   const exam = path === '/' ? '#ekzameny' : '/#ekzameny';
   const parent = '/lessons/diagnostika/';
@@ -40,7 +46,7 @@
     if (!menu || menu.classList.contains('atlas-menu') || !menu.querySelector('a') ||
         menu.querySelector('button, input, select') || menu.querySelector(':scope > :not(a, .mx-hub-more)')) return;
     const saved = new Map([...menu.querySelectorAll('a[href]')].map(a => [a.getAttribute('href'),a]));
-    const cabinet = [...saved.keys()].find(url=>url.includes('/learning/'));
+    const cabinet = 'https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route';
     const groups = [
       [['/trainers/','Темы и классы'],['/courses/','По учебнику и классу'],['/topics/','Разборы по темам'],
         ['/foundations/','Повторить основы'],['/novinki/','Новинки'],['/books/','Книги']],
@@ -48,7 +54,7 @@
         ['/ege-baza/','ЕГЭ · база'],['/ege-profil/','ЕГЭ · профиль'],['/vpr/','ВПР']],
       [[workshop,'Учителям'],[set,'Собрать пятиминутку'],[workshop+'50-trenazherov/','50 тренажёров'],
         [workshop+'deepseek/','Курс веб-кодинга'],[workshop+'#materialy','Материалы и файлы']],
-      [[route,'Мой маршрут'],[parent,'Диагностика из 4 задач'],[cabinet || '/learning/','Мой кабинет']],
+      [[route,'Мой маршрут'],[parent,'Диагностика из 4 задач'],[cabinet,'Мой кабинет']],
       [['/lessons/','Занятия с автором'],[parent+'#parents','Родителям · с чего начать'],
         ['/lessons/#formats','Форматы и цены']]
     ];
@@ -70,6 +76,11 @@
         const a = saved.get(url) || href(url,title);
         a.textContent = title;
         if (url === path) a.setAttribute('aria-current','page');
+        if (url === cabinet) {
+          a.target='_blank';
+          a.rel='noopener noreferrer';
+          a.setAttribute('aria-label','Мой кабинет (в новой вкладке)');
+        }
         if (!j) block.append(a,toggle,panel);
         else panel.append(a);
         if (a.getAttribute('aria-current') === 'page') block.classList.add('active');

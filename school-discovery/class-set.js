@@ -8,8 +8,16 @@
   const params=new URLSearchParams(location.search);
   const byTopic={percent:'abc',grid:'def',fractions:'ghi',algebra:'jkl',profile:'mno'};
   const titles=['Две скидки','План участка','Дроби','Уравнения и скобки','Подготовка к ЕГЭ'];
-  const oral=['Почему для второй скидки берут другую цену?','Если сторону клетки удвоить, во сколько раз изменится её площадь?',
-    'Что показывает знаменатель дроби?','Как проверить найденный корень подстановкой?','Что означает наклон касательной?'];
+  const oral={
+    a:'Как найти 20% цены без калькулятора?',b:'Почему для второй скидки берут другую цену?',
+    c:'Сколько процентов начальной цены стоит мяч после скидки?',d:'Во сколько раз увеличится площадь клетки, если удвоить её сторону?',
+    e:'Какие единицы нужны для площади террасы?',f:'Почему длину и ширину огорода берут по два раза?',
+    g:'Что означает общий знаменатель?',h:'Как убедиться, что после отрезания лента стала короче?',
+    i:'Как найти одну треть всех ребят?',j:'Как проверить найденный корень подстановкой?',
+    k:'Почему знак перед числом 3 изменился?',l:'С какого действия можно начать, чтобы не раскрывать скобки?',
+    m:'Как найти наклон по двум точкам?',n:'Что даёт постоянное слагаемое при нахождении производной?',
+    o:'Как найти точку с заданным наклоном касательной?'
+  };
   const classes=['Без метки',...Array.from({length:7},(_,i)=>['','А','Б','В','Г'].map(s=>(i+5)+s)).flat()];
   function bank(v) {
     const p=v?1500:1000, a=v?4:3, b=v?5:6, d=v?3:2, x=v?6:5, n=v?3:2;
@@ -18,7 +26,7 @@
       b:[`Куртка стоила ${p} ₽. Сначала цену снизили на 20%, затем новую цену ещё на 20%. Сколько рублей стоит куртка теперь?`,p*0.64,'Сначала найди, сколько осталось после первой скидки. От какой цены теперь надо взять 80%?',`${p} · 0,8 = ${p*0.8}. Затем ${p*0.8} · 0,8 = ${p*0.64} ₽.`,[p*0.6,'Ты сложил две скидки. Вторые 20% магазин вычитает из какой суммы?']],
       c:[`После скидки 20% мяч стоит ${p*0.8} ₽. Сколько рублей он стоил до скидки?`,p,'Каким процентам старой цены соответствует ценник после скидки?',`Осталось 80% цены. Делим ${p*0.8} на 0,8 и получаем ${p} ₽.`,[p*0.96,'Ты прибавил 20% новой цены. Где было больше рублей в одном проценте?']],
       d:[`На плане сторона квадратной клетки равна ${d} м на местности. Сколько квадратных метров занимает одна клетка?`,d*d,'Чему равны обе стороны квадрата? Как из них получить площадь?',`${d} · ${d} = ${d*d} м².`,[4*d,'Ты прошёл по границе квадрата. Как посчитать то, что внутри?']],
-      e:[`Терраса на плане занимает прямоугольник ${a} × ${b} клеток. Сторона клетки на местности ${d} м. Найди площадь террасы в м².`,a*b*d*d,'Сколько клеток на плане? Сколько квадратных метров в каждой?',`Стороны равны ${a*d} и ${b*d} м. Площадь равна ${a*b*d*d} м².`,[a*b,'Это число клеток. Сколько квадратных метров закрывает одна клетка?'],[a*b*d,'Ты учёл масштаб для одной стороны. Во сколько раз увеличивается другая?']],
+      e:[`Терраса на плане занимает прямоугольник ${a} × ${b} клеток. Сторона клетки на местности ${d} м. Найди площадь террасы в м².`,a*b*d*d,'Сколько клеток на плане? Сколько квадратных метров в каждой?',`Стороны равны ${a*d} и ${b*d} м. Площадь равна ${a*b*d*d} м².`,[a*b,'Это число клеток. Сколько квадратных метров закрывает одна клетка?'],[a*b*d,'Ты считал длину границы или площадь? Сколько квадратных метров в одной клетке?']],
       f:[`Огород занимает прямоугольник ${a} × ${b} клеток. Сторона клетки ${d} м. Сколько метров забора нужно для всей границы без проёмов?`,2*(a+b)*d,'Найди длину и ширину в метрах. Сколько раз каждая встречается по пути вокруг огорода?',`2 · (${a*d} + ${b*d}) = ${2*(a+b)*d} м.`,[(a+b)*d,'Учтены две стороны. Как пройти обратно по оставшейся границе?']],
       g:[`Найди сумму 1/2 + 1/${v?5:3}. Запиши дробью.`,v?0.7:5/6,'На какие равные части можно разделить обе половины и вторую дробь?',v?'5/10 + 2/10 = 7/10.':'3/6 + 2/6 = 5/6.',[2/(v?7:5),'Слагаемые имеют доли разного размера. На какие одинаковые доли их можно заменить?']],
       h:[`Было 3/4 м ленты, отрезали 1/${v?8:6} м. Сколько метров осталось?`,v?5/8:7/12,'Запиши обе длины с одним знаменателем. Должна ли лента стать длиннее?',v?'6/8 − 1/8 = 5/8.':'9/12 − 2/12 = 7/12.',[v?7/8:11/12,'Ты прибавил отрезанную часть. Какой знак нужен, когда лента укорачивается?']],
@@ -75,6 +83,7 @@
   function project(on) {
     if (on && !ready) return;
     bar.hidden=!on;
+    for (const box of document.querySelectorAll('.choice input')) box.disabled=on;
     board.textContent=on?'Выйти с доски':'На доску';
     board.setAttribute('aria-pressed',String(on));
     document.body.classList.toggle('projecting',on);
@@ -172,7 +181,7 @@
         prev.rows.every(r=>Number.isSafeInteger(r?.tries) && r.tries>=0 &&
           ['hint','worked','solved'].every(key=>typeof r[key]==='boolean'))) state=prev;
     } catch {}
-    let start=performance.now(),running=!document.hidden;
+    let start=performance.now(),running=!document.hidden && state.index<ids.length;
     function save() {
       const now=performance.now();
       if (running) state.ms+=now-start;
@@ -181,8 +190,8 @@
       try {sessionStorage.setItem(store,JSON.stringify(state));} catch {}
     }
     document.addEventListener('visibilitychange',save);
-    window.addEventListener('pagehide',save);
-    window.addEventListener('pageshow',()=>{start=performance.now();});
+    window.addEventListener('pagehide',()=>{save();running=false;});
+    window.addEventListener('pageshow',()=>{start=performance.now();running=!document.hidden && state.index<ids.length;});
     document.body.classList.add('working');
     $('teachers').hidden=$('note').hidden=true;
     heading.textContent=title;
@@ -212,6 +221,12 @@
       input.inputMode='decimal';
       input.dataset.mxAnswer='';
       input.maxLength=36;
+      input.value=typeof current.draft==='string' ? current.draft : '';
+      input.addEventListener('input',()=>{
+        current.draft=/^[0-9.,+−/\s-]{0,36}$/.test(input.value)?input.value:'';
+        current.mistake=null;
+        save();
+      });
       input.placeholder='Число или дробь';
       const submit=make('button',quiet?'Принять ответ':'Проверить','primary');
       submit.type='submit';
@@ -244,7 +259,7 @@
       content.append(steps,form);
       if (current.solved) accepted();
       else if (current.worked) reply.textContent=worked;
-      else if (current.hint) reply.textContent=hint;
+      else if (current.hint) reply.textContent=errors[current.mistake]?.[1]||hint;
       form.onsubmit=e=>{
         e.preventDefault();
         if (current.solved) return;
@@ -255,7 +270,14 @@
           return;
         }
         current.tries++;
-        current.solved=Math.abs(result-key)<1e-10;
+        // Decimal approximations are not exact fractions. Compare ratios of
+        // integers before conversion, even for long equivalent fractions.
+        const [a,b='1']=input.value.replace(/\s/g,'').replace(/−/g,'-').replace(/,/g,'.').split('/');
+        const scale=t=>10n**BigInt((t.split('.')[1]||'').length);
+        const den=ids[idx]==='g'&&!variant?6:ids[idx]==='h'&&!variant?12:1000;
+        current.solved=BigInt(a.replace('.',''))*scale(b)*BigInt(den)===
+          BigInt(b.replace('.',''))*scale(a)*BigInt(Math.round(key*den));
+        if (quiet || current.solved) delete current.draft;
         if (quiet) {
           state.index++;
           save();
@@ -267,6 +289,7 @@
           next.focus();
         } else {
           const specific=errors.find(([n])=>Math.abs(result-n)<1e-10);
+          current.mistake=errors.indexOf(specific);
           reply.textContent=specific?specific[1]:hint;
           current.hint=true;
           solution.hidden=current.tries<2;
@@ -292,16 +315,20 @@
         rows.append(item);
         return (i+1)+'. '+line;
       });
-      const i=Object.values(byTopic).findIndex(keys=>keys.includes(ids[0]));
-      const question='Устно · '+oral[i];
+      const i=state.rows.findIndex(row=>!row.solved || row.worked);
+      const j=state.rows.findIndex(row=>row.hint || row.tries>1);
+      const question='Устно · '+oral[ids[i>=0?i:Math.max(0,j)]];
       const check=[code,...lines,seconds].join('|').split('').reduce((s,c)=>(s*31+c.charCodeAt(0))%1679616,19);
       const stamp='Код сверки · '+check.toString(36).toUpperCase().padStart(4,'0');
       const report=[title,summary,...lines,stamp,question,share].join('\n');
       const info=status(),actions=make('div',null,'actions');
       actions.append(button('Скопировать отчёт учителю',()=>aids.copy(report,info),'primary'),
         button('Печать / Сохранить PDF',()=>window.print()),button('Решить ещё раз',()=>{
-          try {sessionStorage.removeItem(store);} catch {}
-          location.reload();
+          state={index:0,rows:list.map(()=>({tries:0,hint:false,worked:false,solved:false})),ms:0};
+          running=false;
+          save();
+          render();
+          heading.focus();
         }));
       card.append(make('h2',summary),rows,make('p',question),make('strong',stamp),
         make('p','Код помогает сопоставить карточки. Учитель получит результат, только если ты сам отправишь отчёт.','help'),actions,info);
