@@ -1314,6 +1314,9 @@ function practiceRows(id){
     const packs=D.counted(t.answer,'упаковке','упаковках','упаковках');
     const amount=D.counted(t.answer*t.params.pack,'тетрадь','тетради','тетрадей');
     u.feedback=`${lead} В ${packs} ${amount} — этого хватит.`;
+   }else if(t.id==='practice-percent-reverse'){
+    const {p,after}=t.params, remainder=100-p, coefficient=D.F(remainder/100);
+    u.feedback=`${lead} До скидки товар стоил ${D.F(t.answer)} ₽. Осталось 100% − ${p}% = ${remainder}% прежней цены. На 1% приходится ${D.F(after)} : ${remainder} = ${D.F(after/remainder)} ₽. Поскольку ${remainder}% = ${coefficient}, оба способа дают одну цену. ${D.F(after)} : ${remainder} · 100 = ${D.F(after)} : ${coefficient} = ${D.F(t.answer)} ₽.`;
    }else{
     const draft=u.finalDraft.trim();
     const accepted=root.PathPracticeView.answerChoices(t)?.find(choice=>choice.value===draft)?.label

@@ -128,6 +128,20 @@ function multiplicationSupport(){
  const links=window.MultiplicationSupport?.forStep(spec,state)||[];if(!links.length)return '';
  return '<aside class="lm-multiplication-support" aria-label="Потренировать умножение"><strong>Трудно умножить?</strong><p>Открой короткую тренировку, затем вернись к этому примеру.</p><div class="lm-actions">'+links.map(link=>'<a class="button" href="'+esc(link.url)+'" target="_blank" rel="noopener">'+esc(link.title)+' ↗</a>').join('')+'</div></aside>';
 }
+// Read the first result from the canonical task, without changing any saved
+// traps or rebuilding the pupil's task when the answer is restored.
+function secondChangeQuestion(q,answer){
+ if(spec.contentId!=='percentages/percent-change'||q.skill!=='successive')return '';
+ const values=q.prompt?.match(/\d+/g);
+ if(values?.length!==3)return '';
+ const [base,first,percent]=values.map(Number);
+ // Both changes must fit. Adding the rates can also give a number one
+ // first-step distance away, but on the other side of the starting value.
+ const mid=q.traps?.find(({v})=>Math.abs(v-base)*100===base*first&&Math.abs(q.answer-v)*100===v*percent)?.v;
+ if(!Number.isFinite(mid)||!api.equal(answer,mid,false))return '';
+ const verb=q.answer>mid?'прибавить к ':'вычесть из ';
+ return mid+' — верный результат первого изменения. Теперь это 100%. Сколько составляют '+percent+'% от '+mid+'? Какое число получится, если эту часть '+verb+mid+'?';
+}
 function feedback(f=state.feedback){
  if(f.kind==='none')return '';
  const q=f.scope==='lesson'?shownLesson(f.step)?.question:f.scope==='step'?spec.steps[f.step]:(spec.items[f.step]||spec.task);if(!q)return '';
@@ -137,6 +151,7 @@ function feedback(f=state.feedback){
  if(f.kind==='incorrect'){
   let diagnosis=q.error||q.bad||'Проверьте ответ и попробуйте ещё раз.';
   if(q.traps){const n=Number(f.answer.trim().replace(',','.')),trap=q.traps.find(t=>Math.abs(t.v-n)<1e-9);if(trap)diagnosis=trap.msg;}
+  diagnosis=secondChangeQuestion(q,f.answer)||diagnosis;
   if(q.wrong&&q.wrong[f.answer])diagnosis=q.wrong[f.answer];
   if(q.strict&&api.equal(f.answer,q.answer,false))diagnosis='Значение верное. Запишите полностью сокращённую дробь через /.';
   html=(simple?'<strong>Попробуй ещё раз.</strong> ':'<strong>Пока не совпало.</strong> ')+(simple?esc(simple.error):diagnosis);
@@ -146,8 +161,9 @@ function feedback(f=state.feedback){
   // original task, lesson content, scoring and persisted state untouched.
   const hints=spec.contentId==='units-area'&&!spec.generatorVersion&&q===spec.task
    ?api.create(spec.contentId,spec.seed,{generatorVersion:2}).taskSpec.task:q;
-  const first=simple?.hint||hints.hint||hints.hint1||spec.rule||'Вернитесь к короткому объяснению темы.';
-  html='<strong>Подсказка.</strong> '+first+(!simple&&hints.hint2&&hints.hint2!==first?'<p>'+hints.hint2+'</p>':'');
+  const second=secondChangeQuestion(q,raw());
+  const first=second||simple?.hint||hints.hint||hints.hint1||spec.rule||'Вернитесь к короткому объяснению темы.';
+  html='<strong>Подсказка.</strong> '+first+(!second&&!simple&&hints.hint2&&hints.hint2!==first?'<p>'+hints.hint2+'</p>':'');
  }
  if(f.kind==='hint'||f.kind==='solution'){
   const scaffold=window.LearningScaffolds?.render(spec,q,{scope:f.scope,step:f.step,level:f.kind==='solution'?3:2})||'';
