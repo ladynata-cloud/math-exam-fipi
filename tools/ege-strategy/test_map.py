@@ -67,6 +67,11 @@ def test_map():
         el(".study-topics summary").click()
         assert el(".study-topics section:visible").count() == 7
 
+        page.goto(PROFILE + "part-two/index.html#fipi/2027/14")
+        el('#stereo-route-map a[href*="geometry-bridges"]').click()
+        assert "task=14" in page.url and "clean=1" in page.url
+        assert "С1" in el("#heading").inner_text()
+
         page.goto(PROFILE + "trainers/parameters-visual-start.html?c=section-11")
         el(".study-nav button").first.click()
         assert el(".study-qr svg").count() == 1
