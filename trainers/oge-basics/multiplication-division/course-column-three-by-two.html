@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Три цифры умножаем на две · Умножение · MathExam</title>
-  <meta name="description" content="Например, 324 × 27. Одно действие за раз, короткие подсказки и сохранённые строки решения.">
+  <title>Умножение в столбик на двузначное число. Пример 324 × 27 | MathExam</title>
+  <meta name="description" content="Почему вторую строку начинают с десятков? Разбери 324 × 27, проверь себя на 324 × 72 и потренируйся по шагам с подсказками.">
   <link rel="stylesheet" href="division-course.css?v=multiplication-complete-20261019">
   <link rel="stylesheet" href="../learning-managed.css?v=basics-context-20261020">
   <script src="../learning-loader.js?v=arithmetic-robots-20261019"></script>
@@ -28,14 +28,64 @@
 <script defer src="/trainers/oge-basics/skill-support.js?v=20261110"></script>
 
 <link rel="canonical" href="https://mathexam.space/trainers/oge-basics/multiplication-division/course-column-three-by-two.html">
+<style>
+  .place-example{margin:0 0 16px;border:1px solid #bed8c7;border-radius:15px;background:white;font:17px/1.5 system-ui,sans-serif;color:#203c2c}
+  .place-example summary{padding:12px 16px;cursor:pointer;font-weight:700;color:#185738}
+  .place-example summary:focus-visible,.place-example a:focus-visible{outline:3px solid #a35d0f;outline-offset:2px}
+  .place-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:0 20px 20px}
+  .place-grid h2{margin:5px 0;font-size:21px;line-height:1.25}
+  .place-grid p{margin:9px 0}
+  .place-paper{width:100%;margin:14px 0;border-collapse:collapse}
+  .place-paper td{text-align:center;background:#f7faf8;border:1px solid #dce9df;padding:3px 0;width:12%;font-size:21px;line-height:1.25;font-variant-numeric:tabular-nums}
+  .place-paper td:last-child{width:40%;background:#fff;font-size:15px;white-space:nowrap}
+  .place-paper tr:nth-child(2) td:nth-child(4),.place-paper tr:nth-child(4) td:nth-child(4){background:#d3eddf;color:#135338;font-weight:800}
+  .place-paper tr:nth-child(2) td:not(:last-child),.place-paper tr:nth-child(4) td:not(:last-child){border-bottom:2px solid #365446}
+  .place-paper tr:last-child td{font-weight:700}
+  .place-grid details{background:#f3f8f4;margin:7px 0;border-radius:10px}
+  .place-grid details p{margin:0;padding:0 16px 12px}
+  .place-grid details details{background:white;margin:0 10px 12px;border:1px solid #c9ddcf}
+  .place-grid a{display:inline-block;padding:10px 0;font-weight:700;text-underline-offset:3px}
+  @media(max-width:740px){.place-grid{grid-template-columns:minmax(0,1fr);gap:12px;padding:0 13px 14px}}
+</style>
 </head>
 <body class="division-course-public" data-course-id="multiplication-division/course-column-three-by-two">
 <nav class="oge-wayfinding" aria-label="Навигация ОГЭ"><a href="/trainers/oge-course/">← Все темы ОГЭ</a><a href="/">Главная</a></nav>
 
 <header class="division-course-public-nav"><a href="division-course.html">← Умножение и деление</a><a href="https://mathexam-board-ladynata.msk1.amvera.tech/learning/#division-course">Курс в моём кабинете →</a></header>
 <div class="course-public-container">
-  <section class="course-practice-start"><p class="eyebrow">Умножение · шаг 11 из 16</p><h1>Три цифры умножаем на две</h1><p>Например, 324 × 27.</p><p>Считай по одной цифре. Прибавляй число, которое в уме.</p><button id="practice" type="button" class="primary">Начать или продолжить →</button></section>
-  <section id="view-practice" hidden aria-label="Моя тренировка"><main id="course-local-root"></main></section>
+  <section class="course-practice-start"><p class="eyebrow">Умножение · шаг 11 из 16</p><h1>Умножение в столбик на двузначное число</h1><p>Умножь сначала на единицы, затем на десятки. Сложи два неполных произведения.</p><button id="practice" type="button" class="primary">Начать или продолжить →</button></section>
+  <details class="place-example" id="column-example">
+    <summary>324 × 27. Почему вторую строку сдвигают влево?</summary>
+    <div class="place-grid">
+      <div>
+        <h2>В числе 27 два десятка и семь единиц</h2>
+        <p>Умножаем 324 на 7. Получаем 2 268. Последнюю цифру 8 пишем под единицами.</p>
+        <table class="place-paper" aria-label="Умножение в столбик. Вторая строка сдвинута на один разряд влево.">
+          <tbody>
+            <tr><td></td><td></td><td>3</td><td>2</td><td>4</td><td></td></tr>
+            <tr><td>×</td><td></td><td></td><td>2</td><td>7</td><td></td></tr>
+            <tr><td></td><td>2</td><td>2</td><td>6</td><td>8</td><td>324 × 7</td></tr>
+            <tr><td>+</td><td>6</td><td>4</td><td>8</td><td></td><td>324 × 20</td></tr>
+            <tr><td></td><td>8</td><td>7</td><td>4</td><td>8</td><td>Сумма</td></tr>
+          </tbody>
+        </table>
+        <p>Теперь умножаем на 2 десятка. Получаем <strong>648 десятков</strong>, то есть 6 480. Поэтому вторую восьмёрку пишем под десятками. Клетка единиц остаётся пустой.</p>
+        <p><strong>2 268 + 6 480 = 8 748</strong></p>
+      </div>
+      <div>
+        <h2>Теперь реши 324 × 72</h2>
+        <p>Поменяй местами цифры множителя. Запиши два неполных произведения. Какое число даёт вторая строка с учётом сдвига?</p>
+        <details name="column-check"><summary>2 268</summary><p>Ты умножил на 7. В числе 72 семёрка стоит в разряде десятков. Сколько единиц в 2 268 десятках?</p></details>
+        <details name="column-check"><summary>22 680</summary><p>Верно. Теперь 7 обозначает 70. Найди сумму обеих строк и проверь результат.</p>
+          <details><summary>Проверить сумму</summary><p>324 × 2 = 648. К 22 680 прибавляем 648 и получаем <strong>23 328</strong>. Если вышло 2 916, проверь, с какого разряда началась вторая строка.</p></details>
+        </details>
+        <details name="column-check"><summary>6 480</summary><p>Эта строка получилась при умножении на 20. Посмотри на число 72. Какая цифра в нём показывает десятки?</p></details>
+        <p><a href="#view-practice">Решить по шагам в тренажёре ↓</a><br>
+        <a href="column-multiplication-two-digit.html">Потренироваться с двумя строками →</a></p>
+      </div>
+    </div>
+  </details>
+  <section id="view-practice" tabindex="-1" hidden aria-label="Моя тренировка"><main id="course-local-root"></main></section>
 </div>
 <noscript><p>Включи JavaScript, чтобы открыть упражнение.</p></noscript>
 </body>

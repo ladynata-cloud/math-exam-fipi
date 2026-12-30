@@ -949,10 +949,10 @@
       "placement": "before-head-close"
     },
     "geometry-course/textbook/index.html": {
-      "beforeSha256": "3e41d13a1b917b29d4ae21ef53366f1a7f435771304a99d088f960f487b27031",
-      "afterSha256": "aafa76752d084b59c4e142a698d2adfe01322b16b243063943387b775966cef2",
+      "beforeSha256": "fc9d4988029f27db82d5280140b5d9432a5e473bf55ef456ea4db5ec814e92da",
+      "afterSha256": "9e932f6e17f4a33ad5f50b97d9b5bac4b94a4017c8b7f7de3ac0d563c3210361",
       "placement": "before-head-close",
-      "sourceSha": "5b0dfa8d2bd0c9e99fb56c37e0c9b72937cfdac0"
+      "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
     },
     "geometry-course/trainers/ch1-p3-t2-fold-imprint.html": {
       "beforeSha256": "b79e90862fdcfead5543fb6bf42bd031913635f28e3896f7d4951d6004c8bc61",
@@ -2370,40 +2370,40 @@
       "sourceSha": "77bfc2fb6b0ccc223a5cb9db9a485b0ca58c059e"
     },
     "topics/delenie-ugolkom/index.html": {
-      "beforeSha256": "6d6efa004b47c8c587b4cdfbb0b274a5408d09f31bc9b6f59313a79980a3c634",
-      "afterSha256": "e83ab727d96c5d2d3d83181d16429a8dc28ec3b3c3e070860fe8476811ed0545",
+      "beforeSha256": "e54dd579ee4929574f5a5950fe8a1d80b5895e55696be1ab007827daf1d9d7b0",
+      "afterSha256": "605fae7f85cf1f6db5b4e2dd827f148796c24640cdff1945dcb113f8fdd7aaef",
       "placement": "before-head-close",
-      "sourceSha": "4dff684365869f1976a5d9ed99c94e281586157e"
+      "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
     },
     "topics/index.html": {
-      "beforeSha256": "957abda15fc8ee28122d2e6026d6616b47cb78911771b655f8c33067c606b3e9",
-      "afterSha256": "eba5333c80d3773ee830f0738639e5cdd008497bd6bbaf71a516a881f62abe04",
+      "beforeSha256": "019256b842afe3025551499b98998c7592159f81036e8ec7ca46ac40116a6576",
+      "afterSha256": "2b53b3155a026ddf1ab7f28564633b1483f03b895481245dbd1f27a0f01c43e2",
       "placement": "before-head-close",
-      "sourceSha": "4dff684365869f1976a5d9ed99c94e281586157e"
+      "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
     },
     "topics/lineynye-uravneniya/index.html": {
-      "beforeSha256": "db10c962b7113a1c1a4e53e22df09e9833e516a48e040d5e2fd01c878fc4a35d",
-      "afterSha256": "8e4637a7cb9c56ac85c9ed0fa4f041495ea833c7b4b4d0384329c872628ebccf",
+      "beforeSha256": "200e8511688507d4bc4d51deb9bf43b8b71ef26c697107d4f643cd46d137221e",
+      "afterSha256": "54f6c8d39592031c4fa6d26abcbc96d62430f1eb466d641f065ae801a76216f2",
       "placement": "before-head-close",
-      "sourceSha": "d24288ed93b68d1826fead92e2bd7afe3bec098e"
+      "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
     },
     "topics/obyknovennye-drobi/index.html": {
-      "beforeSha256": "0746fefee796474ee80a2a7381770af81dea39d41473922a9df7418549c7fac9",
-      "afterSha256": "f19c11d7604995b5047ac3ab53b99db9eef40220ec09c450c40a5368fd39f807",
+      "beforeSha256": "5f5f7dc745762d8ceb44934c82ed57bcfac84f9e24614824d65f52c3adbc91da",
+      "afterSha256": "c747b485f485cc9861b691303c1e74a33b33972659e89c9fba4f578a24861485",
       "placement": "before-head-close",
-      "sourceSha": "090bdd5b099707853bca304765266c210dceb3db"
+      "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
     },
     "topics/oge-geometriya/index.html": {
-      "beforeSha256": "600faba07a1419b1fceb14576bb1490214aa3a2d043ac01d36f45b5e59c04cc6",
-      "afterSha256": "c2e4243194b9527cbf289cc3db2d25f8fdf7a6cb6a7d4258584dcc2877f43954",
+      "beforeSha256": "a38eb0ef7ca797db7c3117d845c1cb464569c38725b23d88d0fed41c0ec22b81",
+      "afterSha256": "61f62ebc832d681951d18a5fedde014096184a68d0f32f18b3c520454d982751",
       "placement": "before-head-close",
-      "sourceSha": "4a46978fc345584b1f5bd0969317e7599185d954"
+      "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
     },
     "topics/procenty/index.html": {
-      "beforeSha256": "3c5e441882350014f010c797d1dbc0ccc73b5cf7f402609998dae2807d73e22e",
-      "afterSha256": "1dac9068e70a62469400216e44f24c2452039dfff7d523a6d77771fbcfbb81ad",
+      "beforeSha256": "483010e2c43f247ffc048a1d46ae5b6da28c9ae156d923f0ae947b765aa63d7d",
+      "afterSha256": "167c69ee39e8485771003428c4ac0a9def6f573a8b1c18d539b7a4c3096d4c83",
       "placement": "before-head-close",
-      "sourceSha": "090bdd5b099707853bca304765266c210dceb3db"
+      "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
     },
     "trainers/algebra-7/control-work.html": {
       "beforeSha256": "12462aed566a3b12881d6ae49e4cf8bec6690de4f71c92e04e49dcbee6d9b5c8",
@@ -2855,10 +2855,10 @@
       "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
     },
     "trainers/oge-basics/multiplication-division/course-column-three-by-two.html": {
-      "beforeSha256": "cd2897f8f78225835ad825dd67402e76ab0be34462ebf2e8194edfbbebcd26ca",
-      "afterSha256": "d357905f3ab30514e6cad897236a013ef2e37021974b45a7a304e5652367a066",
+      "beforeSha256": "55e93ee0d12b5ba4560e8c94d4414831d48567486a0ec0342670ba44a905d87b",
+      "afterSha256": "c0815c4cedb1483230b35a8f25c8ea177e7e43975cfe31507a402ea94113bff1",
       "placement": "before-head-close",
-      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+      "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
     },
     "trainers/oge-basics/multiplication-division/course-column-two-by-three.html": {
       "beforeSha256": "7abc51f88921aa116b55842a536f42228bd9906997e846512a320420cd8f0ba4",
@@ -3049,9 +3049,10 @@
       "sourceSha": "bbd25126c6fc36793fa4bbeab16dd8267179ae50"
     },
     "trainers/oge-basics/multiplication-division/multiplication-ladder.html": {
-      "beforeSha256": "7642edfd87ce156c05d42cddcc53d9070f407cf9f52968b19896802e0fde02e1",
-      "afterSha256": "c37c085f03e38ed16ea4bc2ee66afcaf923b4b9f7e443c0e0b7380733d9b1302",
-      "placement": "before-head-close"
+      "beforeSha256": "cda18582575d26822ec962aced80b0ae69bd186e10172c86ad51fefac2c76870",
+      "afterSha256": "6d59f3d5e3d664498c41b9b288188f0ac7004fe8df0db3c26bf27c92878a27fe",
+      "placement": "before-head-close",
+      "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
     },
     "trainers/oge-basics/multiplication-division/multiplication-meaning.html": {
       "beforeSha256": "885379b764cade382388997ba04465d928d1384f03bc22144d3cac59cea83352",
@@ -3426,10 +3427,10 @@
       "sourceSha": "020fe70f8687a70f8280dc4872fd7b4b450449ed"
     },
     "trainers/college-stereometry/lessons/index.html": {
-      "beforeSha256": "8b5eab7a58995b900fcd9546efcbab02013393dbd1da2d250df90cd6664cd320",
-      "afterSha256": "0506c3ae08b40d65d7a3b0c870a74e7f5c1e6f291ef8b274d94c404647d004e0",
+      "beforeSha256": "dc53cc7d8e81af15a9ec1d964c523643927b34cfb14ecf4ea2766741f6a873cd",
+      "afterSha256": "839ea0490539d4cee9387e45967fd8ac8a9e082c2ba4e4609c429a2d1a706b62",
       "placement": "before-head-close",
-      "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
     },
     "trainers/college-stereometry/pyramids/index.html": {
       "beforeSha256": "d153fb2822bcba79ef2d04e4d97d258000087f06a57c65dd1356437bab50eef0",
@@ -11182,6 +11183,155 @@
       },
       "reason": "Align percent feedback with the active direction of change. Preserve the exact existing navigator pair.",
       "bindingScope": "Only the declared exercise page, bound to the reviewed source commit."
+    },
+    {
+      "sourceBaseSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5",
+      "task": "docs/tasks/TOPIC_PRACTICE_20261230.md",
+      "changedPaths": [
+        "geometry-course/textbook/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "3e41d13a1b917b29d4ae21ef53366f1a7f435771304a99d088f960f487b27031",
+        "afterSha256": "aafa76752d084b59c4e142a698d2adfe01322b16b243063943387b775966cef2",
+        "placement": "before-head-close",
+        "sourceSha": "5b0dfa8d2bd0c9e99fb56c37e0c9b72937cfdac0"
+      },
+      "reason": "Link the reviewed topic examples and practice on the existing public pages. Preserve the exact navigator pair.",
+      "bindingScope": "Only the declared page, bound to the reviewed source commit."
+    },
+    {
+      "sourceBaseSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5",
+      "task": "docs/tasks/TOPIC_PRACTICE_20261230.md",
+      "changedPaths": [
+        "topics/delenie-ugolkom/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "6d6efa004b47c8c587b4cdfbb0b274a5408d09f31bc9b6f59313a79980a3c634",
+        "afterSha256": "e83ab727d96c5d2d3d83181d16429a8dc28ec3b3c3e070860fe8476811ed0545",
+        "placement": "before-head-close",
+        "sourceSha": "4dff684365869f1976a5d9ed99c94e281586157e"
+      },
+      "reason": "Link the reviewed topic examples and practice on the existing public pages. Preserve the exact navigator pair.",
+      "bindingScope": "Only the declared page, bound to the reviewed source commit."
+    },
+    {
+      "sourceBaseSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5",
+      "task": "docs/tasks/TOPIC_PRACTICE_20261230.md",
+      "changedPaths": [
+        "topics/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "957abda15fc8ee28122d2e6026d6616b47cb78911771b655f8c33067c606b3e9",
+        "afterSha256": "eba5333c80d3773ee830f0738639e5cdd008497bd6bbaf71a516a881f62abe04",
+        "placement": "before-head-close",
+        "sourceSha": "4dff684365869f1976a5d9ed99c94e281586157e"
+      },
+      "reason": "Link the reviewed topic examples and practice on the existing public pages. Preserve the exact navigator pair.",
+      "bindingScope": "Only the declared page, bound to the reviewed source commit."
+    },
+    {
+      "sourceBaseSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5",
+      "task": "docs/tasks/TOPIC_PRACTICE_20261230.md",
+      "changedPaths": [
+        "topics/lineynye-uravneniya/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "db10c962b7113a1c1a4e53e22df09e9833e516a48e040d5e2fd01c878fc4a35d",
+        "afterSha256": "8e4637a7cb9c56ac85c9ed0fa4f041495ea833c7b4b4d0384329c872628ebccf",
+        "placement": "before-head-close",
+        "sourceSha": "d24288ed93b68d1826fead92e2bd7afe3bec098e"
+      },
+      "reason": "Link the reviewed topic examples and practice on the existing public pages. Preserve the exact navigator pair.",
+      "bindingScope": "Only the declared page, bound to the reviewed source commit."
+    },
+    {
+      "sourceBaseSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5",
+      "task": "docs/tasks/TOPIC_PRACTICE_20261230.md",
+      "changedPaths": [
+        "topics/obyknovennye-drobi/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "0746fefee796474ee80a2a7381770af81dea39d41473922a9df7418549c7fac9",
+        "afterSha256": "f19c11d7604995b5047ac3ab53b99db9eef40220ec09c450c40a5368fd39f807",
+        "placement": "before-head-close",
+        "sourceSha": "090bdd5b099707853bca304765266c210dceb3db"
+      },
+      "reason": "Link the reviewed topic examples and practice on the existing public pages. Preserve the exact navigator pair.",
+      "bindingScope": "Only the declared page, bound to the reviewed source commit."
+    },
+    {
+      "sourceBaseSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5",
+      "task": "docs/tasks/TOPIC_PRACTICE_20261230.md",
+      "changedPaths": [
+        "topics/oge-geometriya/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "600faba07a1419b1fceb14576bb1490214aa3a2d043ac01d36f45b5e59c04cc6",
+        "afterSha256": "c2e4243194b9527cbf289cc3db2d25f8fdf7a6cb6a7d4258584dcc2877f43954",
+        "placement": "before-head-close",
+        "sourceSha": "4a46978fc345584b1f5bd0969317e7599185d954"
+      },
+      "reason": "Link the reviewed topic examples and practice on the existing public pages. Preserve the exact navigator pair.",
+      "bindingScope": "Only the declared page, bound to the reviewed source commit."
+    },
+    {
+      "sourceBaseSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5",
+      "task": "docs/tasks/TOPIC_PRACTICE_20261230.md",
+      "changedPaths": [
+        "topics/procenty/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "3c5e441882350014f010c797d1dbc0ccc73b5cf7f402609998dae2807d73e22e",
+        "afterSha256": "1dac9068e70a62469400216e44f24c2452039dfff7d523a6d77771fbcfbb81ad",
+        "placement": "before-head-close",
+        "sourceSha": "090bdd5b099707853bca304765266c210dceb3db"
+      },
+      "reason": "Link the reviewed topic examples and practice on the existing public pages. Preserve the exact navigator pair.",
+      "bindingScope": "Only the declared page, bound to the reviewed source commit."
+    },
+    {
+      "sourceBaseSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5",
+      "task": "docs/tasks/TOPIC_PRACTICE_20261230.md",
+      "changedPaths": [
+        "trainers/college-stereometry/lessons/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "8b5eab7a58995b900fcd9546efcbab02013393dbd1da2d250df90cd6664cd320",
+        "afterSha256": "0506c3ae08b40d65d7a3b0c870a74e7f5c1e6f291ef8b274d94c404647d004e0",
+        "placement": "before-head-close",
+        "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      },
+      "reason": "Link the reviewed topic examples and practice on the existing public pages. Preserve the exact navigator pair.",
+      "bindingScope": "Only the declared page, bound to the reviewed source commit."
+    },
+    {
+      "sourceBaseSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5",
+      "task": "docs/tasks/TOPIC_PRACTICE_20261230.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/course-column-three-by-two.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "cd2897f8f78225835ad825dd67402e76ab0be34462ebf2e8194edfbbebcd26ca",
+        "afterSha256": "d357905f3ab30514e6cad897236a013ef2e37021974b45a7a304e5652367a066",
+        "placement": "before-head-close",
+        "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+      },
+      "reason": "Link the reviewed topic examples and practice on the existing public pages. Preserve the exact navigator pair.",
+      "bindingScope": "Only the declared page, bound to the reviewed source commit."
+    },
+    {
+      "sourceBaseSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5",
+      "task": "docs/tasks/TOPIC_PRACTICE_20261230.md",
+      "changedPaths": [
+        "trainers/oge-basics/multiplication-division/multiplication-ladder.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7642edfd87ce156c05d42cddcc53d9070f407cf9f52968b19896802e0fde02e1",
+        "afterSha256": "c37c085f03e38ed16ea4bc2ee66afcaf923b4b9f7e443c0e0b7380733d9b1302",
+        "placement": "before-head-close"
+      },
+      "reason": "Link the reviewed topic examples and practice on the existing public pages. Preserve the exact navigator pair.",
+      "bindingScope": "Only the declared page, bound to the reviewed source commit."
     }
   ],
   "coverageUpdates": [

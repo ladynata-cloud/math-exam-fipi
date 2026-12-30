@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Как построить контрпример и доказать невозможность · MathExam</title>
-<meta name="description" content="Интерактивная мастерская к ЕГЭ: составляйте числовые ряды, опровергайте гипотезы и доказывайте границы. Десять шагов от опыта с карточками до новой задачи.">
+<title>Что такое контрпример в математике — примеры и тренажёр | MathExam</title>
+<meta name="description" content="Как опровергнуть утверждение со словом «каждый». Пример с нечётными числами, проверка своего контрпримера и задачи на доказательство.">
 <link rel="canonical" href="https://mathexam.space/exam-lab/methods/examples.html">
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<link rel="stylesheet" href="../../assets/topic-practice.css?v=20261230">
+<script defer src="../../assets/live-search-entry.js?v=20261230"></script>
 <style>
 :root{color-scheme:light;--ink:#17393a;--teal:#16554e;--muted:#4b6460;--line:#b8c9bf;--paper:#f5f5ee}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--ink);background:var(--paper);font:18px/1.5 system-ui,sans-serif}
@@ -24,7 +26,47 @@ details{margin:.6em 0}summary{display:list-item;padding:8px 0;color:var(--teal);
 a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 </style></head>
 <body><nav aria-label="Навигация"><a href="./index.html">Карта методов</a><a href="/" target="_self" data-mathexam-home-link>На главную</a></nav>
-<main><header><h1>Когда числа стоят подряд</h1><label for="stage" id="menuTitle">Занятие</label><select id="stage"></select></header>
+<main>
+<!-- web-practice:start -->
+<noscript><style>
+main > header, main > .card, .tp a[href="#discover"], .tp a[href="#recognise"]{display:none}
+</style></noscript>
+<div class="tp" id="topic-lesson" data-short-lesson="counter">
+<div class="tp-intro">
+<div><p class="tp-tag">7–11 классы · Доказательства</p>
+<h1>Что такое контрпример в математике?</h1>
+
+<p class="tp-lead"><b>Контрпример</b> — пример, который подходит под все условия, но опровергает вывод. Чтобы опровергнуть утверждение «для каждого», достаточно одного такого случая.</p>
+<div class="tp-row"><a class="tp-primary" href="#tp-quiz">Решить 4 задачи</a><a href="#discover">Все 10 занятий</a></div></div>
+<figure><p>«Каждое нечётное число больше 1 — простое».</p><div class="counter"><div><b>3</b><span>простое</span></div><div><b>5</b><span>простое</span></div><div><b>9</b><span>3 · 3</span></div></div><figcaption>9 нечётно и больше 1. У девятки есть делитель 3, поэтому она составная. <b>Нашёлся контрпример.</b></figcaption></figure>
+</div>
+<div class="tp-body">
+<section class="tp-panel tp-steps"><h2>Как проверить свой пример</h2>
+<ol><li><h3>Выпиши условия</h3><p>В утверждении про простые числа нужны нечётные натуральные числа больше единицы.</p><p class="tp-formula">4 = 2 · 2</p><p>Четвёрка составная, но она чётная. Она не подходит под условие.</p></li>
+<li><h3>Проверь вывод</h3><p>Число 7 нечётное и больше 1. Оно простое.</p><p class="tp-formula">Делители 7 — только 1 и 7</p><p>Это подходящий пример, который согласуется с выводом. Он ничего не опровергает.</p></li>
+<li><h3>Объясни противоречие</h3><p>Подойдёт и число 15. Оно нечётное, больше 1 и делится на 3.</p><p class="tp-formula">15 = 3 · 5</p><p>Значит, общее утверждение ложно. Перебирать все нечётные числа не нужно.</p></li></ol>
+<p class="tp-note"><b>Слово «существует» меняет задачу.</b> Утверждение «существует нечётное простое число» верно, например 3. Число 9 здесь ничего не опровергает. Чтобы доказать, что нужного числа нет, придётся исключить все возможности.</p></section>
+<section id="tp-quiz" class="tp-panel tp-test" tabindex="-1" aria-label="Четыре задачи для самостоятельной работы">
+<div id="tp-interactive" hidden data-questions='[{"prompt":"«Каждое двузначное нечётное число делится на 3». Придумай двузначное нечётное число, которое опровергает это утверждение.","unit":"","answer":"odd2","hint":"Сначала проверь число цифр и чётность. Затем сложи цифры. Делится ли их сумма на 3?","solution":"Например, 11. Оно двузначное, нечётное, а 11 = 3 · 3 + 2. Остаток отличен от нуля.","mistakes":{}},{"prompt":"«Любое натуральное число от 2 до 50, которое делится на 4, делится и на 8». Введи контрпример.","unit":"","answer":"four","hint":"Запиши несколько кратных 4. Вычеркни те из них, которые делятся и на 8.","solution":"Например, 12 = 4 · 3. При делении 12 на 8 остаётся 4.","mistakes":{}},{"prompt":"«Всякое двузначное число, оканчивающееся на 5, делится на 15». Найди контрпример.","unit":"","answer":"five","hint":"Делимость на 5 есть. Для делимости на 15 нужно ещё одно условие — делимость на 3.","solution":"Например, 25. Оно заканчивается на 5, но 25 = 15 · 1 + 10. Вывод нарушен.","mistakes":{}},{"prompt":"«Каждое натуральное число от 1 до 50, которое делится на 6 и на 4, делится на 24». Введи контрпример.","unit":"","answer":"six","hint":"Перечисли кратные 6, проверь делимость на 4. Какие из оставшихся не делятся на 24?","solution":"Подходят 12 и 36. Оба числа делятся и на 6, и на 4. При делении каждого на 24 остаётся 12.","mistakes":{}}]'>
+<p class="tp-tag" id="tp-questionNo"></p><h2 id="tp-qtitle"></h2>
+<p id="tp-prompt" aria-live="polite"></p>
+<form id="tp-form" autocomplete="off">
+<label for="tp-answer">Твой ответ</label>
+<div class="tp-row"><input id="tp-answer" type="text" maxlength="20" aria-describedby="tp-prompt tp-unit" inputmode="numeric"><span id="tp-unit"></span><button type="submit" class="tp-primary" id="tp-send">Проверить</button></div></form>
+<p id="tp-feedback" aria-live="polite" role="status"></p>
+<div class="tp-row tp-gap"><button id="tp-hint">Подсказка</button><button id="tp-next" hidden>Следующая задача →</button></div>
+<div id="tp-final" hidden><p id="tp-conclusion"></p><button id="tp-restart" hidden>Повторить</button></div>
+<p id="tp-stats"></p>
+<button class="tp-gap" id="tp-print">Распечатать задачи без ответов</button>
+</div>
+<div id="tp-paper"><h2>Проверь себя в тетради</h2><ol><li>«Каждое двузначное нечётное число делится на 3». Придумай двузначное нечётное число, которое опровергает это утверждение.</li><li>«Любое натуральное число от 2 до 50, которое делится на 4, делится и на 8». Введи контрпример.</li><li>«Всякое двузначное число, оканчивающееся на 5, делится на 15». Найди контрпример.</li><li>«Каждое натуральное число от 1 до 50, которое делится на 6 и на 4, делится на 24». Введи контрпример.</li></ol>
+<details><summary>Сверить решения</summary><p>Например, 11. Оно двузначное, нечётное, а 11 = 3 · 3 + 2. Остаток отличен от нуля.</p><p>Например, 12 = 4 · 3. При делении 12 на 8 остаётся 4.</p><p>Например, 25. Оно заканчивается на 5, но 25 = 15 · 1 + 10. Вывод нарушен.</p><p>Подходят 12 и 36. Оба числа делятся и на 6, и на 4. При делении каждого на 24 остаётся 12.</p></details></div>
+<details><summary>Родителям и учителю</summary><p>После проверки числа попроси произнести две отдельные фразы. Почему число подходит под условие? Почему вывод ложен? Для обратного задания замени «каждое» на «хотя бы одно» и обсуди, какое доказательство теперь понадобится. Числа проверяет программа. Полноту объяснения оценивает учитель.</p><p><a href="/exam-lab/methods/ideas-proof.html#counterexample">Упражнения на проверку утверждений</a></p></details>
+<div class="tp-row tp-gap"><a data-full-practice href="#recognise">Найти исключение в ряду чисел →</a></div>
+</section></div></div>
+<p class="tp-nav" id="tp-back" hidden><a href="#topic-lesson">← Что такое контрпример</a></p>
+<!-- web-practice:end -->
+<header><h2>Когда числа стоят подряд</h2><label for="stage" id="menuTitle">Занятие</label><select id="stage"></select></header>
 <noscript>Для проверки решений включите JavaScript. Страницу можно сохранить и проходить без сети.</noscript>
 <section class="card" aria-labelledby="title"><h2 id="title"></h2><p id="question"></p>
 <div id="model" hidden><div id="coins" aria-hidden="true"></div><p id="expression" aria-live="polite"></p>

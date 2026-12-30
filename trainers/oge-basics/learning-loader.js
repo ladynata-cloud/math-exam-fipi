@@ -112,7 +112,28 @@ async function contextualHelp(){
  style('basics-help.css?v=basics-context-20261020');
  await script('basics-help.js?v=basics-context-20261020');
 }
+// Both renderers rebuild their visible lesson on navigation. Only update
+// the two original display strings. Saved tasks, their answers and the
+// fixed editions retain their canonical data.
+function showQuotientPlaces(root) {
+ if(!root || window.MathExamBookEdition || typeof MutationObserver!=='function' ||
+    !/\/multiplication-division\/long-division-(?:zero-in-quotient|mixed-checkpoint|from-simple-to-decimals)\.html$/.test(location.pathname))return;
+ function refresh(){
+  const lead=managed?root.querySelector('.lm-card > h2 + p'):root;
+  if(lead?.textContent!=='Без нуля цифры частного сдвинутся и число станет в 10 раз меньше.')return;
+  const lesson=lead.parentElement;
+  const prompt=lesson.querySelector(managed?'.lm-prompt':'#lessonQuestion > p');
+  if(prompt?.textContent!=='Что произойдёт, если в 201 пропустить 0?')return;
+  lead.textContent='Двойка в числе 201 означает две сотни. Закрой ноль. В каком разряде теперь стоит двойка?';
+  const example=lesson.querySelector(managed?'.lm-lesson .example':'#lessonContent .example');
+  if(example?.textContent==='201 и 21 — разные числа. Ноль держит место десятков.')
+   example.textContent='201 = 200 + 0 + 1. Ноль занимает место десятков.';
+ }
+ new MutationObserver(refresh).observe(root,{childList:true});
+ refresh();
+}
 if(!managed){
+ if(/\/long-division-/.test(location.pathname))ready.then(()=>showQuotientPlaces(document.getElementById('lessonLead')));
  // Keep the original teaching bank and its event handlers. Enhancement failures
  // leave the original working page available, including its native help.
  (async()=>{await ready;try{
@@ -134,6 +155,7 @@ const hide=document.createElement('style');hide.textContent='html.learning-remed
  await ready;
  for(const element of document.body.children)if(!['SCRIPT','STYLE','LINK'].includes(element.tagName))element.setAttribute('data-remediation-standalone','');
  const main=document.createElement('main');main.id='learning-remediation-root';main.textContent='Подключаем сохранённое задание…';document.body.append(main);
+ showQuotientPlaces(main);
  try{
   for(const file of ['../learning-bridge.js','../../learning/division-course-map.js?v=multiplication-complete-20261019','multiplication-division/division-lab-core.js','multiplication-division/multiplication-column-core.js?v=multiplication-complete-20261019','learning-bank.js?v=basics-20261228','multiplication-division/quotient-estimate-core.js?v=arithmetic-robots-20261019','multiplication-division/division-course-core.js?v=arithmetic-robots-20261019','learning-contracts.js?v=basics-20261228'])await script(file);
   // Extra explanations must not prevent an existing saved task from opening.
