@@ -98,9 +98,17 @@ const origin = 'https://example.invalid';
       document.querySelector('main').insertAdjacentHTML('beforeend',
         '<div id="answerArea"><input class="answer-input" inputmode="decimal"><button>Проверить</button></div><div id="actionButtons"></div>');
     });
-    await page.locator('#answerArea input').focus();
-    assert.equal(await page.locator('#answerArea button').count(),1);
-    assert.equal(await trigger.count(),0);
+    await page.evaluate(()=>{
+      const another = document.getElementById('answerArea').cloneNode(true);
+      another.id='checkAnswer';
+      document.querySelector('main').append(another);
+    });
+    for(const row of ['#answerArea','#checkAnswer']) {
+      await page.locator(row+' input').focus();
+      assert.equal(await page.locator(row+' button').count(),1);
+      assert.equal(await trigger.count(),0);
+    }
+    await page.evaluate(()=>document.querySelectorAll('#answerArea,#checkAnswer,#actionButtons').forEach(el=>el.remove()));
     await page.evaluate(()=>{document.body.appendChild(document.createElement('div')).className='keyboard';});
     await field.focus();
     assert.equal(await trigger.count(),0);
