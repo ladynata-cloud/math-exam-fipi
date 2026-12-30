@@ -42,7 +42,7 @@ summary { cursor: pointer; font-weight: 650; padding-block: .5rem; }
 .error, .feedback.error { color: #812a1c; background: #fff0e9; }
 .study-nav { font-size: .88rem; padding-block: .65rem; border-bottom: 1px solid var(--line); }
 .study-nav a:first-child { font-weight: bold; margin-right: auto; }
-.study-nav a { display: inline-flex; align-items: center; min-height: 42px; }
+.study-nav a { display: inline-flex; align-items: center; min-height: 44px; }
 .study-qr { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; text-align: center; margin-top: 1rem; }
 .study-qr a { width: min(38%, 218px); font-weight: bold; }
 .study-qr svg { display: block; width: 100%; height: auto; }
