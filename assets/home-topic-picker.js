@@ -284,7 +284,10 @@
   <button class="plain next" id="mxq-next">Ещё загадка <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div hidden id="mxq-topicsList"></div>
   <div id="mxq-play" aria-live="polite" aria-atomic="true"></div>
-  <div class="between feet"><a id="mxq-practice" target="_blank" rel="noopener"></a><button class="plain" id="mxq-again">Заново</button></div>
+  <div class="between feet">
+    <a id="mxq-schoolPercent" href="/topics/procenty/#change" aria-label="5–6 классы · Задачи на проценты" hidden>5–6 классы</a>
+    <a id="mxq-practice" target="_blank" rel="noopener"></a><button class="plain" id="mxq-again">Заново</button>
+  </div>
   </section>`;
   const workshop=document.createElement('div');
   workshop.className='mx-home-puzzles';
@@ -383,8 +386,12 @@
   percentPractice.className='percent-practice';
   percentPractice.innerHTML=`
    <a href="/school-discovery/percent-check.html#skidki">Две скидки · Разобрать ответ</a>
-   <a href="/school-discovery/percent-check.html">Через неделю · Задача про воду</a>`;
-  extras.querySelector('.mx-puzzle-guide').append(percentPractice);
+   <a href="/school-discovery/percent-check.html">Самостоятельно · Задача про воду</a>`;
+  const percentRepeat=document.createElement('a');
+  percentRepeat.className='mxq-repeat';
+  percentRepeat.href='/school-discovery/percent-check.html#week';
+  percentRepeat.textContent='Через 5–7 дней · Рюкзак';
+  extras.querySelector('.mx-puzzle-guide').append(percentPractice,percentRepeat);
   const fractionLink=original.querySelector('.picker-next-demo');
   if (fractionLink) {
     const next=fold.querySelector('.mx-sixths');
@@ -400,7 +407,7 @@
    {name:'Две шоколадки',href:'/trainers/oge-basics/fraction-meaning.html?from=chocolate',link:'Часть и целое',
     title:'У кого больше шоколада в граммах?',choices:['У Ани','У Вани','Поровну','Мало данных'],right:3,
     teaser:()=>'<p>Каждый взял часть своей плитки.</p>'+chocolates(),show:guess=>portions(guess===p.right)},
-   {name:'Два магазина',href:'/trainers/oge-basics/percentages/percent-change.html',link:'Тренажёр по процентам',
+   {name:'Два магазина',href:'/trainers/oge-basics/percentages/percent-change.html#two-changes',link:'ОГЭ · Тренажёр',hash:'#two-shops',
     title:'Какой магазин выгоднее?',choices:['А','Б','Одинаково'],right:0,
     teaser:shopTeaser,show:wallet},
    {name:'Потерянный корень',href:'/trainers/oge-task9-equations.html',link:'Уравнения · ОГЭ № 9',
@@ -473,6 +480,7 @@
    $('topicsList').innerHTML=puzzles.map((v,j)=>`<button data-index="${j}" aria-current="${j===i}">${j+1}. ${v.name}</button>`).join('');
    $('pick').innerHTML=`Загадка ${i+1} из ${puzzles.length} <span aria-hidden="true">▾</span>`;
    $('practice').href=root+p.href;$('practice').textContent=p.link;
+   $('schoolPercent').hidden=p.hash!=='#two-shops';
    $('again').hidden=true;
    put(bitTitle(p.title)+p.teaser()+opts(p.choices,'try'),focus);
   }
@@ -539,7 +547,13 @@
       ${shop('A','А',0,'#ffda87','#653307')}${shop('B','Б',184,'#e3d5ff','#492f71')}
     </svg><p id="mxq-receipt"></p>
     <div class="mxq-wallet-controls"><button type="button" id="mxq-undo" aria-label="На шаг назад">←</button>
-      <button type="button" id="mxq-cut" class="primary"></button></div>`);
+      <div id="mxq-base" role="group" aria-label="От какой цены берём вторую скидку в магазине Б?">
+        <button type="button" data-base="100">От 100 ₽</button>
+        <button type="button" data-base="80">От 80 ₽</button>
+      </div>
+      <button type="button" id="mxq-cut" class="primary"></button>
+      <a id="mxq-discount" class="primary" href="/school-discovery/percent-check.html#skidki">Решить задачу</a>
+    </div>`);
     const svg=$('coins'),cut=$('cut'),back=$('undo');
     const title=$('play').querySelector('h2');
     let stage=0;
@@ -556,18 +570,41 @@
       $('payB').textContent=b+' ₽';
       $('saveA').textContent=(100-a)+' ₽';
       $('saveB').textContent=(100-b)+' ₽';
-      title.textContent=stage===2?(guess===0?'Верно! ':'')+'В магазине А на 4 ₽ дешевле':'Сколько сдачи получишь?';
-      const clue=['От какой цены считаем вторую скидку?','От какой цены берём вторые 20 %?','Оба раза берём 20 % от 100 ₽?'][guess];
+      title.textContent=stage===2?(guess===0?'Верно! ':'')+'В магазине А на 4 ₽ дешевле':
+        stage===1?'Вторая скидка в магазине Б':'Сколько сдачи получишь?';
+      const clue=guess===2?'Оба раза скидка 20 %.':'Первую скидку в магазине Б уже вычли.';
       $('receipt').textContent=[
         'В каждом магазине начинаем со 100 ₽. Одна монета стоит 1 ₽.',
-        'В магазине А скидка 40 ₽, в магазине Б пока 20 ₽. '+clue,
+        clue+' От какой цены берём вторые 20 %?',
         'Вторая скидка — 20 % от 80 ₽, то есть 16 ₽. Четыре монеты в рамке магазин А вернёт тебе, а магазин Б оставит в кассе.'
       ][stage];
-      cut.textContent=['Применить скидки','Б · Ещё 20 % скидки','↻ Повторить'][stage];
+      $('base').hidden=stage!==1;
+      $('discount').hidden=stage!==2;
+      cut.hidden=stage===1;
+      cut.textContent=stage===0?'Применить скидки':'↻';
+      cut.title=stage===0?'Применить скидки':'Вернуть обе цены к 100 ₽';
+      cut.setAttribute('aria-label',cut.title);
+      cut.classList.toggle('primary',stage===0);
       back.disabled=stage===0;
     }
-    cut.onclick=()=>display((stage+1)%3);
-    back.onclick=()=>display(Math.max(0,stage-1));
+    $('base').onclick=e=>{
+      const choice=e.target.closest('button[data-base]');
+      if(!choice)return;
+      if(choice.dataset.base==='100'){
+        $('receipt').textContent='100 ₽ — цена до первой скидки. Посмотри на ценник Б. От какой суммы теперь нужно взять 20 %?';
+        return;
+      }
+      display(2);
+      title.focus({preventScroll:true});
+    };
+    cut.onclick=()=>{
+      display(stage===0?1:0);
+      if(stage===1)$('base').querySelector('button').focus({preventScroll:true});
+    };
+    back.onclick=()=>{
+      display(Math.max(0,stage-1));
+      if(stage===0)cut.focus({preventScroll:true});
+    };
     display(0);
     svg.getBoundingClientRect();
     display(1);
@@ -682,7 +719,7 @@
    return '<div id="mxq-bars" class="mx-racetrack">'+lane('+10','A','#ffbc49','#ce4d28',1)+lane('×2','B','#57ecdf','#167bce',2)+'</div>';
   }
   function raceTeaser(){
-   return '<p>Обе машины стартуют с 1. На каждом шаге жёлтая прибавляет 10, а синяя удваивает своё число.</p>'+raceLanes();
+   return '<p>Старт с 1. За шаг жёлтая машина прибавляет 10, синяя удваивает своё число.</p>'+raceLanes();
   }
   function raceExperiment(guess){
    const choices=(key,first)=>Array.from({length:5},(_,i)=>{
@@ -1110,7 +1147,16 @@
    p.show(+choice.dataset.try);
   });
 
-  start(0,false);
+  function openPuzzleLink(){
+    const index=puzzles.findIndex(item=>item.hash===location.hash);
+    if(index<0)return false;
+    start(index,false);
+    $('play').querySelector('h2').focus({preventScroll:true});
+    $('riddle').scrollIntoView({block:'start'});
+    return true;
+  }
+  if(!openPuzzleLink())start(0,false);
+  window.addEventListener('hashchange',openPuzzleLink);
 
   function cubeSVG(step) {
     // Вершины и пересечения храним в сотых, чтобы совпадения на рёбрах были точными.

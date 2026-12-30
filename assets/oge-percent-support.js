@@ -96,19 +96,64 @@
     if (/уменьшилось|подешевела|упал/.test(prompt) && /вычтите 100/.test(fb.textContent)) {
       fb.textContent = 'Вы нашли, сколько процентов осталось. Вычтите это значение из 100%, чтобы получить процент снижения.';
     }
-    if (step === '1' && skill === 'successive' && numbers?.length === 3) {
-      const [n, p] = numbers;
-      fb.textContent = 'Подсказка 1. Найдите ' + p + '% от ' + n + '. ' +
-        (prompt.includes('сначала увеличили') ? 'Прибавьте их к ' : 'Вычтите их из ') +
-        n + '. Полученное число станет основой второго изменения.';
+    if (skill === 'successive' && numbers?.length === 3) {
+      const [n, p, q] = numbers.map(Number);
+      const up = prompt.includes('сначала увеличили');
+      const mid = n * (100 + (up ? p : -p)) / 100;
+      // The native checker replaces the second mistake with hint 1. Keep the
+      // pupil's completed step visible even on that automatic hint.
+      // Unlike a checked answer, a draft may still contain thousands separators.
+      const value = $('practice-in').value.trim().replace(/(\d)[ \u00a0\u202f](?=\d{3}(?:[.,]|$))/g, '$1');
+      if (slug === 'percent-change' && (action === 'p-check' || step) && Number(value.replace(',', '.')) === mid) {
+        const verb = prompt.includes('затем результат увеличили') ? 'прибавить к ' : 'вычесть из ';
+        if (action === 'p-check') fb.className = 'fb show bad';
+        fb.textContent = (action === 'p-check' ? '' : 'Подсказка ' + step + '. ') +
+          mid + ' — верный результат первого изменения. Теперь это 100%. Сколько составляют ' +
+          q + '% от ' + mid + '? Какое число получится, если эту часть ' + verb + mid + '?';
+      } else if (step === '1') {
+        fb.textContent = 'Подсказка 1. Найдите ' + p + '% от ' + n + '. ' +
+          (up ? 'Прибавьте их к ' : 'Вычтите их из ') +
+          n + '. Полученное число станет основой второго изменения.';
+      }
     }
     // Automatic help on the second mistake used to disappear in a closed panel.
     if (action === 'p-check' && step && fb.classList.contains('tip')) fb.className = 'fb show bad';
   }
 
+  function changeLesson(chips) {
+    const guide = document.createElement('p');
+    guide.className = 'note';
+    guide.textContent = 'Каждый шаг опирается на предыдущий. Ответьте на вопрос под примером и нажмите «Проверить». После верного ответа можно идти дальше.';
+    $('l-rail').after(guide);
+    if (location.hash !== '#two-changes' || params.has('returnTo')) return;
+
+    // Both the native page and the optional task-first layout can load first.
+    // Use their own controls once, and never replace work started meanwhile.
+    if (!$('view-home').hidden && !chips.children.length) document.querySelector('[data-nav="practice"]').click();
+    if (!$('view-practice').hidden && !$('practice-in')?.value && !$('p-fb').textContent &&
+        chips.firstElementChild?.classList.contains('active')) {
+      [...chips.children].find(button => button.textContent.endsWith('Два изменения подряд'))?.click();
+    }
+    const route = document.createElement('nav');
+    route.className = 'row';
+    route.setAttribute('aria-label', 'Задачи на две скидки');
+    for (const [label, href] of [['К разбору скидок', '/topics/procenty/#change'], ['Проверить себя', '/school-discovery/percent-check.html']]) {
+      const link = document.createElement('a');
+      link.className = 'btn ghost';
+      link.textContent = label;
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.title = 'Откроется в новой вкладке. Ваш пример останется здесь.';
+      route.append(link);
+    }
+    $('p-next').parentElement.after(route);
+  }
+
   function mount() {
     const question = $('p-q'), chips = $('chips');
     if (!question || !chips || !$('p-check').onclick || $('percent-series')) return;
+    if (slug === 'percent-change') changeLesson(chips);
     const series = document.createElement('div');
     series.id = 'percent-series';
     series.setAttribute('role', 'status');
