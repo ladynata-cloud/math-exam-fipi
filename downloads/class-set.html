@@ -2666,6 +2666,8 @@ var qrcode = function() {
   ].join(',');
   function eligible(el) {
     return el instanceof HTMLInputElement && el.type === 'text' &&
+      // Long division recreates its answer row and dispatches phase-specific actions.
+      !(el.closest('#answerArea') && document.getElementById('actionButtons')) &&
       el.matches(selector) && !el.readOnly && !el.matches(':disabled') &&
       !el.closest('[inert],[hidden],[data-mx-keys="off"],[role="search"]') &&
       !/^(email|url|search|tel)$/.test(el.inputMode) && el.getClientRects().length > 0 &&

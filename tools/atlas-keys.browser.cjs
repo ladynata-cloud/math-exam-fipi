@@ -94,6 +94,13 @@ const origin = 'https://example.invalid';
     await assertUniqueActions();
     await page.locator('#other').focus();
     assert.equal(await trigger.count(),0);
+    await page.evaluate(()=>{
+      document.querySelector('main').insertAdjacentHTML('beforeend',
+        '<div id="answerArea"><input class="answer-input" inputmode="decimal"><button>Проверить</button></div><div id="actionButtons"></div>');
+    });
+    await page.locator('#answerArea input').focus();
+    assert.equal(await page.locator('#answerArea button').count(),1);
+    assert.equal(await trigger.count(),0);
     await page.evaluate(()=>{document.body.appendChild(document.createElement('div')).className='keyboard';});
     await field.focus();
     assert.equal(await trigger.count(),0);

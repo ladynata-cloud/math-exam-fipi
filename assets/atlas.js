@@ -157,6 +157,9 @@
   if (!home || document.getElementById('atlas-tools')) return;
   const tools = node('div');
   tools.id = 'atlas-tools';
+  // Reserve the bottom edge for the school navigator on a short screen.
+  const assistant=document.getElementById('maxexam-public-assistant');
+  if (assistant) tools.dataset.launcher='present';
   tools.style.cssText = home.style.cssText;
   const shadow = tools.attachShadow({mode:'open'});
   const nav = node('nav');
@@ -170,6 +173,7 @@
     nav[data-atlas] a{display:inline-flex;align-items:center;text-decoration:none}
     nav[data-atlas]{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;
       background:#fcfaf5;color:#122e42;padding:16px 12px;border-block:1px solid #d5ded9}
+    :host([data-launcher]) nav[data-atlas]{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     nav[data-atlas] :is(a,button){font:600 15px/1.3 system-ui,sans-serif;cursor:pointer;margin:0;border:0;
       background:none;color:#125867;min-height:44px;border-radius:9px;padding:10px;max-width:100%}
     nav[data-atlas] a:first-child,nav[data-atlas] button{background:#e4f1eb;color:#086457}
@@ -183,7 +187,7 @@
   if (body.dataset.atlas === 'lesson' || /^(?:\/oge|\/ege-baza|\/ege-profil|\/foundations|\/pedagogam)\/$/.test(path)) {
     const launch = node('button','Для урока · QR и доска');
     launch.type='button';
-    nav.append(launch);
+    nav.prepend(launch);
     launch.addEventListener('click',async () => {
       launch.disabled = true;
       try {

@@ -75,7 +75,7 @@ async function run(browser,width) {
     assert.equal(await p.locator('.fast-courses .course-row').count(),2);
     assert.equal(await p.locator('#vybor .mx-web-course').count(),0);
     assert.equal(await p.locator('#other-courses a[href="/pedagogam/deepseek/"]').isVisible(),true);
-    assert.match(await p.locator('.site-header a[href="/lessons/"]').innerText(),/Репетитор/);
+    assert.match(await p.locator('.site-header a[href="/lessons/"]').innerText(),/^Занятия с автором$/);
     await planner.press('Enter');
     await p.locator('#sj-details').waitFor();
     assert.equal(await planner.getAttribute('aria-expanded'),'true');
