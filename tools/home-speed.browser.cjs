@@ -93,7 +93,15 @@ async function run(browser, width, mode) {
         await button.press('Enter');
         assert.equal(await button.getAttribute('aria-expanded'), 'true');
         await fits();
-        await page.locator('header nav a[href="/courses/"]').press('Escape');
+        const section = page.locator('header [aria-controls="atlas-section-0"]');
+        if (await section.count()) await section.press('Enter');
+        const booksLink = page.locator('header nav a[href="/courses/"]');
+        await booksLink.waitFor();
+        await booksLink.press('Escape');
+        if (await section.count()) {
+          assert.equal(await section.getAttribute('aria-expanded'), 'false');
+          await section.press('Escape');
+        }
         assert.equal(await button.getAttribute('aria-expanded'), 'false');
         assert(await button.evaluate(el => el === document.activeElement));
       }
@@ -115,7 +123,9 @@ async function run(browser, width, mode) {
       assert.equal(books, 1, 'textbook index must be reused');
     } else {
       const courses = page.locator('header nav a[href="/courses/"]');
-      if (!(await courses.isVisible())) await page.locator('header').getByText('Разделы', {exact:true}).press('Enter');
+      const toggle = page.locator('header .mx-menu-toggle');
+      if (!(await courses.isVisible()) && await toggle.isVisible()) await toggle.press('Enter');
+      if (!(await courses.isVisible())) await page.locator('header [aria-controls="atlas-section-0"]').press('Enter');
       await courses.waitFor();
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), origin + '/');
       const lessons = page.locator('[data-home-view], .picker-lesson, .mx-practice');

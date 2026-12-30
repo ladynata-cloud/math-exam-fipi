@@ -538,9 +538,17 @@ async function homepageEntry(browser, width) {
       await menu.click();
       assert.equal(await menu.getAttribute('aria-expanded'),'true');
     }
-    for(const href of ['/trainers/','/foundations/','/courses/','/oge/','/ege-baza/','/ege-profil/','/geometry-course/']) {
-      assert(await page.locator('a[href="'+href+'"]').first().isVisible(), 'home direction '+href);
+    assert(await page.locator('header a[href="/trainers/"]').isVisible());
+    for (const [index,links] of [[0,['/foundations/','/courses/']],[1,['/oge/','/ege-baza/','/ege-profil/']]]) {
+      const toggle=page.locator('header [aria-controls="atlas-section-'+index+'"]');
+      await toggle.click();
+      for(const href of links){
+        assert(await page.locator('header nav a[href="'+href+'"]').isVisible(),'menu direction '+href);
+      }
+      await toggle.press('Escape');
+      assert.equal(await toggle.getAttribute('aria-expanded'),'false');
     }
+    assert(await page.locator('.home-directions h3 a[href="/geometry-course/"]').isVisible());
     if(width<=760){
       await menu.press('Escape');
       assert.equal(await menu.getAttribute('aria-expanded'),'false');
@@ -551,8 +559,11 @@ async function homepageEntry(browser, width) {
     assert.equal(await vprCard.locator('a.go[href="/vpr/"]').count(), 1);
     assert(await vprCard.locator('a.go[href="/vpr/"]').isVisible(), 'the VPR course catalogue is reachable from its card');
     assert.equal(await page.locator('script[src*="oge-home"],script[src*="three.min.js"]').count(),0);
-    await inViewport(page, '.home-picker .picker-kicker', 'homepage mathematics offer');
-    await inViewport(page, '#home-title', 'homepage heading');
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    await inViewport(page, '#atlas-part-5-6 .at-meta', 'homepage mathematics offer');
+    await inViewport(page, '#atlas-part-5-6 h2', 'homepage task heading');
+    await inViewport(page, '#atlas-part-5-6 .at-main', 'homepage mathematics task');
+    assert(await page.locator('#home-title').isVisible(),'topic picker remains reachable below');
     assert.deepEqual(await page.locator('.lesson-entry .actions a').evaluateAll(links => links.map(a => a.getAttribute('href'))), entries.map(entry => entry.route));
     await screenshot(page, `homepage-${width}-initial`);
     for (const entry of entries) {

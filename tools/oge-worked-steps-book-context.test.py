@@ -199,9 +199,13 @@ class WorkedStepContext(unittest.TestCase):
 
 class PracticalFigureContext(unittest.TestCase):
     def check_screen(self, ident, width):
-        slug, anchor, page_sha, original_sha = math.FIGURE_PAGES[ident]
+        slug, anchor, reviewed_sha, original_sha = math.FIGURE_PAGES[ident]
+        page_sha = math.FIGURE_LIVE[ident]
         folder = '/trainers/oge-1-5-trainers/'
         route = folder + f'practice-1-5-{slug}.html'
+        raw = (ROOT / route[1:]).read_bytes()
+        self.assertEqual(math.digest(raw), page_sha)
+        self.assertEqual(math.digest(math.restore_book_school(route[1:], raw)), reviewed_sha)
         fixture = FIXTURES[ident].get('sourceVariant', FIXTURES[ident])
         original = fixture['visibleText']
         label = 'Показать рисунок целиком '
@@ -220,6 +224,12 @@ class PracticalFigureContext(unittest.TestCase):
         # SVG nodes for every recorded case and compares the original geometry.
         with patch.object(math, 'geom', return_value=fixture['geometrySha256']):
             self.assertTrue(math.exact_reviewed_context(record, oracle, FIXTURES))
+            with patch.object(math, 'restore_book_school', return_value=raw + b' modified'):
+                self.assertFalse(math.exact_reviewed_context(record, oracle, FIXTURES))
+            stale = copy.deepcopy(record)
+            stale['sha256'] = stale['finalHtmlSha256'] = reviewed_sha
+            stale['resources'][route]['sha256'] = stale['publicWayfinding']['servedHtmlSha256'] = reviewed_sha
+            self.assertFalse(math.exact_reviewed_context(stale, oracle, FIXTURES))
             for bad in (original, text + ' 1', text.replace(label, label * 2),
                         text.replace(label, '') + ' ' + label.strip(), text.replace(anchor, '0')):
                 changed = dict(record, initialVisibleText=bad,

@@ -616,7 +616,41 @@ PUBLIC_LAYOUT_HOME_DELTA = (
 )
 
 
+# Undo the public entrance and the #1375 cache tag in order. As for the
+# layout below, line ranges apply only to a byte-for-byte reviewed input.
+PUBLIC_ATLAS_HOME_SHA = "346c835db00ef3607fd80c8de1ae7c879b7420ebfc6b9eef349de16c4a9140ba"
+PUBLIC_RETURN_HOME_SHA = "3284f3495816acf5d20ceadc4e9667cfe27203583dbfe8f2016b09bc5ee324ea"
+PUBLIC_ATLAS_HOME_DELTA = (
+    (159, 161, ""),
+    (164, 165, '<script defer src="/assets/school-journey-home.js?v=20261230return"></script>\n'),
+    (197, 200, ""),
+    (225, 226, ""),
+    (287, 291, ""),
+    (366, 368, ""),
+    (389, 390, ""),
+    (593, 594, "<script>if (Date.now() < Date.parse('2027-01-04T15:00:00+07:00')) "
+               "document.getElementById('jan-ege-2027').hidden = false;</script>\n"),
+)
+
+
+def _undo_home_entrance(text):
+    if sha(text.encode()) == PUBLIC_ATLAS_HOME_SHA:
+        lines = text.splitlines(keepends=True)
+        for start, end, prior in reversed(PUBLIC_ATLAS_HOME_DELTA):
+            lines[start:end] = [prior]
+        text = "".join(lines)
+        if sha(text.encode()) != PUBLIC_RETURN_HOME_SHA:
+            raise ValueError("Public school journey changed; entrance did not restore #1375 home")
+    if sha(text.encode()) == PUBLIC_RETURN_HOME_SHA:
+        text = text.replace("school-journey-home.js?v=20261230return",
+                            "school-journey-home.js?v=20261227route", 1)
+        if sha(text.encode()) != PUBLIC_LAYOUT_HOME_SHA:
+            raise ValueError("Public school journey changed; #1375 did not restore layout home")
+    return text
+
+
 def _undo_home_layout(text):
+    text = _undo_home_entrance(text)
     if 'href="/assets/school-entrance.css' not in text:
         return text
     if sha(text.encode()) != PUBLIC_LAYOUT_HOME_SHA:
@@ -630,6 +664,9 @@ def _undo_home_layout(text):
             '"/?discovery=section3d#school-discovery"',
             '"/school-discovery/"',
             '"/school-discovery/atlas/"',
+            '"/school-discovery/grid-area.html#week"',
+            '"/school-discovery/grid-area.html"',
+            '"/school-discovery/grid-area.html"',
         ):
             text = text.replace(reference, "", 1)
         restore_book_home_hero(text)
@@ -838,7 +875,7 @@ PRE_SCHOOL_GRAPH_WAYFINDING = PERCENT_GRAPH_WAYFINDING + PUBLIC_LESSON_ENTRY
 
 # Online-only teaching changes. Pin the reversal data as well as the exact
 # inputs and outputs, independently of the live files being packaged.
-ONLINE_SCHOOL_SHA256 = "a8c9f0224cd1c459dd74c70e80a60a9f292ec3068a97d7e1905ee0d4594f6ef1"
+ONLINE_SCHOOL_SHA256 = "d88117a389fd76914cd0be3b1ce53c621c33338a9a72ff58038665a38c17cf44"
 ONLINE_SCHOOL_FILE = DATA / "online-school.json"
 online_data = ONLINE_SCHOOL_FILE.read_bytes()
 if sha(online_data) != ONLINE_SCHOOL_SHA256:

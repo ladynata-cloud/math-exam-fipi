@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Recompute numeric answers from published questions and check artifact links."""
 import ast
+import base64
 import fitz
 import html
 from io import BytesIO
@@ -164,4 +165,25 @@ with zipfile.ZipFile(OUT/'mathexam-5-komplektov.zip') as z:
                 expected=restore_public_navigator('pedagogam/materialy/'+rel, published)
                 assert expected != published and b'/assets/assistant/navigator-' not in expected, rel
             assert z.read(rel)==expected, rel
+# Both versions of the workshop must produce the same offline pupil exercise.
+grid = ROOT / 'downloads/pedagogam'
+catalog = 'https://mathexam.space/pedagogam/50-trenazherov/'
+with zipfile.ZipFile(grid / 'MathExam-Web.zip') as z:
+    assert z.testzip() is None
+    assert len(z.namelist()) == len(set(z.namelist()))
+    home = z.read('START.html').decode()
+    for target in re.findall(r'href="([^"#]+)', home):
+        assert target in z.namelist(), target
+    assert 'teacher/masterskaya.html' in home and 'teacher/editor.html' in home
+    assert z.read('class/uchenik.pdf') == (grid / 'grid-sheet.pdf').read_bytes()
+    assert z.read('teacher/editor.html') == (grid / 'grid-editor.html').read_bytes()
+    pupil = z.read('class/trenazher.html')
+    assert catalog.encode() in pupil and b'id="goTeacher"' not in pupil
+    for source in [grid / 'grid-editor.html', ROOT / 'school-discovery/grid-area.html']:
+        template = re.search(r"const studentTemplate='([^']+)'", source.read_text())
+        assert base64.b64decode(template[1], validate=True) == pupil, source
+prompts = list((ROOT / 'downloads/trainer-practice-50').glob('*-deepseek-prompt.md'))
+assert len(prompts) == 50
+for prompt in prompts:
+    assert catalog in prompt.read_text().split('## Запрос', 1)[1], prompt
 print(f'PEDAGOGAM_MATERIALS_OK: {checks} recomputed numeric tasks; SSA counterexample; {link_count} local links; exact ZIP contents.')

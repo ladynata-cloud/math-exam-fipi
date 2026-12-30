@@ -54,7 +54,10 @@ module.exports = async function schoolPaths(browser,origin,out) {
         const rect=el.getBoundingClientRect();
         return rect.left>=0 && rect.right<=innerWidth+1 && rect.top>=0 && rect.bottom<=innerHeight+1 && rect.width>0 && rect.height>0;
       }),true,'Teacher hub on the first screen');
-      assert.equal(await one('#vybor a[href="/pedagogam/deepseek/"]').count(),0);
+      // No web coding link in the pupil choices. The separate teacher tab offers it.
+      assert.equal(await one('#vybor a[href="/pedagogam/deepseek/"]:visible').count(),0);
+      assert.equal(await one('#vybor a[href="/pedagogam/deepseek/"]').count(),1);
+      assert.equal(await one('#atlas-part-teacher[hidden] a[href="/pedagogam/deepseek/"]').count(),1);
       const workshop=one('#other-courses a[href="/pedagogam/deepseek/"]');
       assert.equal(await workshop.isVisible(),true);
       assert.match(await workshop.innerText(),/Создать тренажёр.*веб-кодинг/i);

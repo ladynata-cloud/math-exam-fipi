@@ -448,7 +448,7 @@
     ["catalog-school-peterson6-topics-dvizhenie-po-reke","Задачи на движение по реке — Петерсон, 6 класс","/school/peterson6/topics/dvizhenie-po-reke/","Учебники",[]],
     ["catalog-stereo-course-literacy","Стереометрическая грамота и сечения · Атанасян 10–11","/stereo-course/literacy/","Практика",[]],
     ["catalog-topics-delenie-ugolkom","Деление столбиком с нулём в частном — 824 ÷ 4 по шагам","/topics/delenie-ugolkom/","Разбор",[]],
-    ["catalog-topics-lineynye-uravneniya","Как решать линейные уравнения в 7 классе — тренажёр","/topics/lineynye-uravneniya/","Разбор",[]],
+    ["catalog-topics-lineynye-uravneniya","Линейные уравнения и минус перед скобками · 7 класс","/topics/lineynye-uravneniya/","Разбор",[]],
     ["catalog-trainers-angles-7","Углы и секущие — тренажёр по геометрии для 7 класса","/trainers/angles-7.html","Практика",[]],
     ["catalog-trainers-area-acf","Площадь треугольника ACF в пространстве — тренажёр","/trainers/area-acf.html","Практика",[]],
     ["catalog-trainers-arifmetika","Арифметика 1–5 класс — тренажёр","/trainers/arifmetika.html","Практика",[]],

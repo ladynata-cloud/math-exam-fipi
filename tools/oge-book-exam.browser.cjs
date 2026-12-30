@@ -4,7 +4,9 @@
 // A source answer oracle is explicitly labelled and is NOT independent maths QA.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto');
 const {chromium}=require('playwright');
-const {restorePublicNavigator}=require('./public-navigator-preservation.cjs');
+const {restorePublicNavigator,snippet:navigatorSnippet}=require('./public-navigator-preservation.cjs');
+const {restoreBookSchool}=require('./oge-school-preservation.cjs');
+const {pages:schoolPages}=require('../scripts/oge-book-edition/online-school.json');
 const {restoreTrainerDownload}=require('./trainer-download-preservation.cjs');
 const {restoreFractionMultiplicationStep}=require('./task6-numerator-instruction.cjs');
 const {restoreTask6Page}=require('./task6-assessment-preservation.cjs');
@@ -72,7 +74,34 @@ async function captureInitialVisibleText(page,report){
  assert(file.startsWith(ROOT+path.sep));
  const raw=fs.readFileSync(file,'utf8');
  const relative=path.relative(ROOT,file).split(path.sep).join('/');
- const beforeNavigator=restorePublicNavigator(file,raw).toString('utf8');
+ let beforeNavigator=restorePublicNavigator(file,raw).toString('utf8');
+ if(relative.startsWith('trainers/oge-1-5-trainers/practice-1-5-') && Object.hasOwn(schoolPages,relative)){
+  // Prove both whole-page receipts before separating the public reading
+  // note. Keep the delivered payload and original visible screen as evidence.
+  assert.notEqual(beforeNavigator,raw,'exact public navigator binding');
+  const prior=restoreBookSchool(relative,raw);
+  assert.notEqual(prior,raw,'exact inverse of the reviewed public notes');
+  assert.equal(prior.split(navigatorSnippet).length,2);
+  beforeNavigator=prior.replace(navigatorSnippet,'');
+  report.fullVisibleTextWithStudyNotes=full;
+  const selectors=['section.mx-oge-week'];
+  if(relative.endsWith('/practice-1-5-map.html'))selectors.push('a.plots-link[href="#week"]');
+  for(const selector of selectors){
+   const block=page.locator(selector);
+   assert.equal(await block.count(),1);
+   assert.equal(await block.locator('details[open],svg,input,button,form').count(),0);
+   assert(await block.evaluate((node,{source,selector})=>{
+    const doc=new DOMParser().parseFromString(source,'text/html');
+    const expected=doc.querySelectorAll(selector);
+    return expected.length===1 && node.isEqualNode(expected[0]);
+   },{source:raw,selector}),'unaltered public study note');
+   const note=await text(block);
+   assert(note);
+   const parts=(' '+full+' ').split(' '+note+' ');
+   assert.equal(parts.length,2,'unique and contiguous public note');
+   full=clean(parts.join(' '));
+  }
+ }
  const beforeDownload=restoreTrainerDownload(relative,beforeNavigator);
  if(beforeDownload!==beforeNavigator){
   const panel=page.locator('body > .download-panel[data-trainer-download]');

@@ -201,7 +201,10 @@ async function run() {
         const optionalNavigation = new Map([
           ['https://mathexam.test/assets/assistant/navigator-data.js?v=20261105-site1',{path:'assets/assistant/navigator-data.js',type:'application/javascript'}],
           ['https://mathexam.test/assets/assistant/navigator-widget.js?v=20261105-site1',{path:'assets/assistant/navigator-widget.js',type:'application/javascript'}],
-          ['https://mathexam.test/assets/assistant/widget.css?v=20261227routes',{path:'assets/assistant/widget.css',type:'text/css'}]
+          ['https://mathexam.test/assets/assistant/widget.css?v=20261227routes',{path:'assets/assistant/widget.css',type:'text/css'}],
+          ['https://mathexam.test/assets/atlas.js',{path:'assets/atlas.js',type:'application/javascript'}],
+          ['https://mathexam.test/assets/atlas-keys.js',{path:'assets/atlas-keys.js',type:'application/javascript'}],
+          ['https://mathexam.test/assets/atlas.css',{path:'assets/atlas.css',type:'text/css'}]
         ]);
         await context.addInitScript(values => { for (const [k,v] of Object.entries(values)) localStorage.setItem(k,v); },baseline);
         await context.route('**/*', async route => {
@@ -312,7 +315,7 @@ async function run() {
         assert.equal(block.steps[6].help.length, 1, 'Model viewed after the transfer is exported separately');
         assert.deepEqual(await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),keys),baseline);
         assert.deepEqual(requests,[],'no external or unexpected requests');
-        assert.deepEqual([...localNavigationAssets].sort(),[...optionalNavigation.keys()].sort(),'only the three standard public navigation assets are loaded');
+        assert.deepEqual([...localNavigationAssets].sort(),[...optionalNavigation.keys()].sort(),'only the expected public navigation and input assets are loaded');
         assert.deepEqual(errors,[]);
         console.log('PASS written practice at '+width+'px: six legacy tasks, seven proof stages, independent transfer, drawing, help and export');
       } finally {await context.close();}

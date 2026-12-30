@@ -106,7 +106,10 @@ async function checkDetours(browser,origin,width){
         const compactMenu=href!=='/trainers/' && await menu.isVisible() && await first.evaluate(a=>!!a.closest('#mx-sections'));
         if(topic)await page.locator('.picker-card[href="#uravneniya"]').click();
         if(compactMenu)await menu.click();
+        const panel=await first.evaluate(a=>a.closest('.atlas-panel')?.id);
+        if(panel)await page.locator('[aria-controls="'+panel+'"]').click();
         assert(await first.isVisible(),'first course link '+href);
+        if(panel)await first.press('Escape');
         if(compactMenu)await menu.click();
         if(topic)await page.locator('#uravneniya .picker-back').click();
       }
@@ -194,6 +197,10 @@ async function checkDetours(browser,origin,width){
         const recommendation=page.locator('#sj-resources > li > a');
         assert.equal(await recommendation.count(),1);
         assert.equal(await recommendation.getAttribute('href'),href);
+        const extra=page.locator('#sj-resources details').filter({has:page.locator('a[href="/school-discovery/grid-area.html"]')});
+        await extra.locator('summary').click();
+        assert(await extra.locator('a[href="/school-discovery/grid-area.html"]').isVisible());
+        await extra.locator('summary').click();
         await recommendation.click();
         await page.waitForURL(origin+href);
         await content.waitFor({state:'visible'});

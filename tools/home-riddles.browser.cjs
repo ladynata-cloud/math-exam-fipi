@@ -61,6 +61,45 @@ async function verify(width) {
       await chat.press('Escape');
       assert(!await chat.isVisible());
     }
+    const age = id => page.locator('#atlas-tab-'+id);
+    const panel = id => page.locator('#atlas-part-'+id);
+    await age('5-6').press('ArrowRight');
+    assert(await panel('7-9').isVisible());
+    const area=panel('7-9');
+    const week='a[href="/trainers/oge-1-5-trainers/practice-1-5-map.html#week"]';
+    assert(await area.locator(week).isVisible());
+    await area.locator('.at-toggle').click();
+    assert.match(await area.locator('svg').getAttribute('aria-label'),/12 м на 6 м/);
+    const classGrid=area.locator('a[href="/school-discovery/class-set.html?topic=grid"]');
+    for(const [answer, expected] of [['36',/Как ты получил 36/],['72',/Верно/]]){
+      await area.locator('input').fill(answer);
+      await area.locator('.at-main').click();
+      assert.match(await area.locator('.at-note').innerText(),expected);
+      assert.equal(await classGrid.isVisible(),answer==='72');
+    }
+    await age('10-11').click();
+    const tangent=panel('10-11');
+    for(const name of ['derivative','section3d']){
+      assert(await tangent.locator('.at-aside a[href="/?discovery='+name+'#school-discovery"]').isVisible());
+    }
+    await tangent.locator('[type=range]').press('Home');
+    assert.match(await tangent.locator('svg').getAttribute('aria-label'),/касательная/);
+    await tangent.locator('[name=guess]').fill('2');
+    await tangent.locator('.at-main').click();
+    assert.match(await tangent.locator('.at-note').innerText(),/Верно/);
+    await age('teacher').click();
+    assert(await panel('teacher').locator(week).isVisible());
+    await panel('teacher').locator('.at-toggle').click();
+    assert.match(await panel('teacher').locator('svg').getAttribute('aria-label'),/граница/);
+    assert(await panel('teacher').locator('a[href="/school-discovery/class-set.html"]').isVisible());
+    for (const file of ['grid-sheet.pdf','MathExam-Web.zip']) {
+      assert(await panel('teacher').locator('a[download][href="/downloads/pedagogam/'+file+'"]').isVisible());
+    }
+    assert(!await page.locator('#jan-ege-2027').isVisible());
+    await fits();
+    await page.reload();
+    assert(await panel('teacher').isVisible());
+    await age('5-6').click();
     const visualOnly = async () => {
       assert.equal(await byId('riddle').locator('form,textarea,input:not([type=range])').count(),0);
       assert.doesNotMatch(await byId('riddle').innerText(),/Верни прежнюю цену|Проверить|Нужна подсказка/);

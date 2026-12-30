@@ -48,7 +48,11 @@ async function run(browser,width) {
       await click('.mx-mission-button');
       assert.equal(await p.locator('#mission li:visible').count(),0);
     } else assert.equal(await p.locator('#mission li:visible').count(),4);
-    assert.equal(await p.locator('.site-header .site-nav > a').count(),6);
+    const mainMenu=p.locator('.site-header .site-nav.atlas-menu');
+    assert.equal(await mainMenu.locator('.atlas-section > a').count(),5);
+    for(const href of ['/trainers/','/courses/','#ekzameny','/pedagogam/','/lessons/','https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route']){
+      assert.equal(await mainMenu.locator('a[href="'+href+'"]').count(),1,'Preserve '+href);
+    }
     assert.equal(await p.locator('.choices .picker-card:visible').count(),6);
     const html=fs.readFileSync(path.join(root,'courses/index.html'),'utf8');
     const grades=await p.locator('.find-class a').evaluateAll(a=>a.map(x=>x.hash.slice(1)));
@@ -71,7 +75,7 @@ async function run(browser,width) {
     assert.equal(await p.locator('.fast-courses .course-row').count(),2);
     assert.equal(await p.locator('#vybor .mx-web-course').count(),0);
     assert.equal(await p.locator('#other-courses a[href="/pedagogam/deepseek/"]').isVisible(),true);
-    assert.match(await p.locator('.site-header a[href="/lessons/"]').innerText(),/Репетитор/);
+    assert.match(await p.locator('.site-header a[href="/lessons/"]').innerText(),/^Занятия с автором$/);
     await planner.press('Enter');
     await p.locator('#sj-details').waitFor();
     assert.equal(await planner.getAttribute('aria-expanded'),'true');
