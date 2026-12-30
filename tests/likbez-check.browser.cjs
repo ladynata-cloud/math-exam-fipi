@@ -74,6 +74,10 @@ async function run() {
     };
     await go('/likbez/');
     await fit();
+    const sketch = page.locator('svg.notebook');
+    const [dividend,divisor,,quotient] = await sketch.locator('text').allTextContents();
+    assert.equal(Number(dividend)/Number(divisor),Number(quotient));
+    assert.equal(await sketch.getAttribute('aria-label'),dividend+' разделить на '+divisor+' получится '+quotient+'. В разряде десятков частного обязательно запиши ноль.');
     await page.click('#start');
     const frame = page.frameLocator('#inline iframe');
     await frame.locator('#pad').waitFor();
