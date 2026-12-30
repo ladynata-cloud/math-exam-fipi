@@ -344,10 +344,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "4266c9f1cc5fdbca4e7a864db7036762d5a6742b2a9c501a38785f9c4dd26afd",
-      "afterSha256": "8697fece524cdafec0b6a3bca09b4a3a1ef5167ecee12b3acbfdb64b780fcd9e",
+      "beforeSha256": "3daa5ef30dfc4306a5ddb553fb64d1b94b96b01f7f08f6a06ac48cca282c280f",
+      "afterSha256": "0df1cf3e9255d74b12524d43f546821b168c0dd49190d512cea4344fb1750ae5",
       "placement": "before-head-close",
-      "sourceSha": "ea481fac344dba0a2c3fec748a9f9f4b9501bb62"
+      "sourceSha": "0a7945fa05d02b7eb4616ef403c22f5dd5e613ff"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -11465,6 +11465,22 @@
         "sourceSha": "66062dbc30a938786965e84049eee0ce32be8907"
       },
       "reason": "Shared EGE strategy and classroom navigation for the two existing course entrances.",
+      "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "ea481fac344dba0a2c3fec748a9f9f4b9501bb62",
+      "sourceBaseSha": "0a7945fa05d02b7eb4616ef403c22f5dd5e613ff",
+      "task": "docs/tasks/EGE_SHARED_STRATEGY_20261230.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "4266c9f1cc5fdbca4e7a864db7036762d5a6742b2a9c501a38785f9c4dd26afd",
+        "afterSha256": "8697fece524cdafec0b6a3bca09b4a3a1ef5167ecee12b3acbfdb64b780fcd9e",
+        "placement": "before-head-close",
+        "sourceSha": "ea481fac344dba0a2c3fec748a9f9f4b9501bb62"
+      },
+      "reason": "Restore legacy year in profile course metadata for the EGE strategy update.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
     }
   ],
