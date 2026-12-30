@@ -17,7 +17,7 @@
   body[data-atlas] .atlas-header{--atlas-ink:#122e42;--atlas-green:#086457;background:#fffefa;
     border-bottom:1px solid #d2ded9;color:var(--atlas-ink);overflow:visible}
   body[data-atlas] .atlas-header .container{max-width:1160px;min-height:68px;display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;overflow:visible}
-  body[data-atlas] .atlas-header .logo{font:700 25px/1.05 Georgia,serif;letter-spacing:-1px;color:var(--atlas-ink);display:inline-flex;gap:10px;align-items:center}
+  body[data-atlas] .atlas-header .logo{min-height:44px;font:700 25px/1.05 Georgia,serif;letter-spacing:-1px;color:var(--atlas-ink);display:inline-flex;gap:10px;align-items:center}
   body[data-atlas] .atlas-header .logo-mark{display:inline-grid;place-items:center;width:35px;height:35px;border-radius:9px;background:var(--atlas-green);color:white;
     box-shadow:0 3px 0 #e4a456;border:0;transform:rotate(-6deg);font:700 23px/1 Georgia,serif}
   body[data-atlas] .atlas-header :is(a,button):focus-visible{outline:3px solid #a64710;outline-offset:2px}

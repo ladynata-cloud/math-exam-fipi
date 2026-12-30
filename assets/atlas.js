@@ -45,6 +45,16 @@
     if (path.startsWith('/trainers/') && path !== '/trainers/') return;
     if (!menu || menu.classList.contains('atlas-menu') || !menu.querySelector('a') ||
         menu.querySelector('button, input, select') || menu.querySelector(':scope > :not(a, .mx-hub-more)')) return;
+    // A native return must remain a single, visible link even when the menu closes.
+    const homeLink=menu.querySelector('a[data-mathexam-home-link][href="/"]');
+    if (homeLink) {
+      const logo=menu.parentElement.querySelector(':scope > a.logo[href="/"]');
+      if (!logo) return;
+      homeLink.setAttribute('aria-label','MathExam · '+homeLink.textContent.trim());
+      homeLink.className=logo.className;
+      homeLink.replaceChildren(...logo.childNodes);
+      logo.replaceWith(homeLink);
+    }
     const saved = new Map([...menu.querySelectorAll('a[href]')].map(a => [a.getAttribute('href'),a]));
     const cabinet = 'https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route';
     const groups = [
