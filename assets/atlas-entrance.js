@@ -10,7 +10,7 @@
     ['5-6','5–6 класс','5–6 класс','Дроби','Сколько ленты осталось?'],
     ['7-9','7–9 · ОГЭ','7–9 класс','Площадь по плану','Сколько плитки?'],
     ['10-11','10–11 · ЕГЭ','10–11 класс','Производная','Какой наклон у касательной?'],
-    ['teacher','Учителю','Учителю','Урок на 10 минут','Площадь по плану']
+    ['teacher','Учителю']
   ];
   const week=['7','ОГЭ №1–5 за неделю','Планы, шины и листы бумаги','/trainers/oge-1-5-trainers/practice-1-5-map.html#week'];
   const routes = [
@@ -32,14 +32,7 @@
      ['✎','Тетрадь второй части','№ 13–19 · 30 задач с проверкой шага','/books/ege/profile-notebook.html'],
      ['19','Лаборатория чисел','От опыта с карточками к доказательству','/books/ege/profile-19.html'],
      ['ƒ','Алгебра и начала анализа','10–11 классы · Нелин и Лазарев','/school/nelin/'],
-     ['◇','Стереометрия','Научись читать объёмный чертёж','/stereo-course/guide/']],
-    [['✎','Свой тренажёр без кода','Ввести задания и скачать HTML','/pedagogam/konstruktor/'],
-     ['50','50 тренажёров','Образцы и запросы к ИИ','/pedagogam/50-trenazherov/'],
-     week,
-     ['‹›','Курс веб-кодинга','Создать и изменить тренажёр','/pedagogam/deepseek/'],
-     ['АБ','Самостоятельные работы','Задания для печати по классам','/pedagogam/raboty/'],
-     ['?','Мастерская учителя','Вопрос ученику и лист наблюдения','/pedagogam/podskazki/'],
-     ['↗','Все материалы','Подготовиться к уроку','/pedagogam/']]
+     ['◇','Стереометрия','Научись читать объёмный чертёж','/stereo-course/guide/']]
   ];
   const tasks = [
     ['','','','Ответ в виде дроби','? / ?',
@@ -48,9 +41,7 @@
       '/school-discovery/grid-area.html','Пройти занятие по плану участка'],
     ['На графике y = x² точка A имеет координаты (1, 1). Приблизь B к A. Чему равен угловой коэффициент касательной в точке A?',
       '','','Угловой коэффициент','k',
-      '/?discovery=derivative#school-discovery','Исследовать производную'],
-    ['Сторона клетки — 2 м. Что измерить для заказа плитки? А для бордюра по краю?',
-      'Выделить границу','Показать площадь']
+      '/?discovery=derivative#school-discovery','Исследовать производную']
   ];
   const graph = (description,inside) =>
     `<svg viewBox="0 0 480 142" role="img" aria-label="${description}">${inside}</svg>`;
@@ -131,15 +122,13 @@
     {cols:6,rows:3,unit:2},
     {cols:5,rows:4,unit:3}
   ];
-  function area(plan,changed,teacher=false) {
+  function area(plan,zoom) {
     const {cols,rows,unit}=plan;
-    const edge=teacher&&changed, zoom=!teacher&&changed;
     const cell=rows===3?36:29, width=cols*cell, height=rows*cell;
     const x=252-width, y=38, tileY=y+cell;
     const length=cols*unit, breadth=rows*unit;
     const description=`План террасы. ${cols} на ${rows} клетки. Сторона клетки ${unit} м. `+
-      (teacher ? (edge?'Выделена граница террасы.':'Выделена площадь террасы.') :
-        zoom?`Размеры ${length} м на ${breadth} м. В одной клетке ${unit} ряда по ${unit} квадрата площадью 1 м².` :
+      (zoom?`Размеры ${length} м на ${breadth} м. В одной клетке ${unit} ряда по ${unit} квадрата площадью 1 м².` :
           'Справа одна клетка крупным планом.');
     const grid=(w,h,size)=>{
       let lines='';
@@ -149,30 +138,27 @@
     };
     const corners=(w,h)=>`<path d="M0 9h9V0M${w-9} 0v9h9M0 ${h-9}h9v9M${w-9} ${h}v-9h9"
       fill="none" stroke="#1a4551" stroke-width="1.8"/>`;
-    const scaled=zoom||edge;
-    const horizontal=scaled?length+' м':cols+' клеток';
-    const vertical=scaled?breadth+' м':rows+' клетки';
+    const horizontal=zoom?length+' м':cols+' клеток';
+    const vertical=zoom?breadth+' м':rows+' клетки';
     return `<svg viewBox="0 0 400 178" role="img" aria-label="${description}" class="at-plan">
       <g transform="translate(${x} ${y})">
-        <rect width="${width}" height="${height}" fill="${edge?'#fff':'#b4e2d3'}"/>
+        <rect width="${width}" height="${height}" fill="#b4e2d3"/>
         <path d="${grid(cols,rows,cell)}" fill="none" stroke="#468475" stroke-width="1.5"/>
-        ${teacher?'':`<rect x="${width-cell}" y="${cell}" width="${cell}" height="${cell}" fill="#ffd081" stroke="#ad5318" stroke-width="2"/>`}
-        <rect width="${width}" height="${height}" fill="none" stroke="${edge?'#b24d0d':'#086457'}" stroke-width="${edge?6:2}"/>
+        <rect x="${width-cell}" y="${cell}" width="${cell}" height="${cell}" fill="#ffd081" stroke="#ad5318" stroke-width="2"/>
+        <rect width="${width}" height="${height}" fill="none" stroke="#086457" stroke-width="2"/>
         ${corners(width,height)}
         <path d="M0 -4v-5h${width}v5M-4 0h-5v${height}h5" fill="none" stroke="#477777" stroke-width="1.6"/>
         <text text-anchor="middle" x="${width/2}" y="-15">${horizontal}</text>
         <text text-anchor="middle" transform="translate(-15 ${height/2}) rotate(-90)">${vertical}</text>
       </g>
-      ${teacher ? `<text x="326" y="77">${edge?'Бордюр':'Плитка'}</text>
-        <text x="326" y="108">${edge?'Длина · м':'Площадь · м²'}</text>` :
-        `<path d="M253 ${tileY}L292 42M253 ${tileY+cell}L292 138" stroke="#aa561b" stroke-width="2" stroke-dasharray="4 4"/>
+      <path d="M253 ${tileY}L292 42M253 ${tileY+cell}L292 138" stroke="#aa561b" stroke-width="2" stroke-dasharray="4 4"/>
         <g transform="translate(292 42)">
           <rect width="96" height="96" stroke="#ad5318" stroke-width="2" fill="#ffe1ab"/>
           ${zoom?`<path d="${grid(unit,unit,96/unit)}" stroke="#ad5318" stroke-width="2" fill="none"/>`:''}
           ${corners(96,96)}
         </g>
         <text x="340" y="24">${unit} м</text>
-        <text x="340" y="167">${zoom?'По 1 м²':'1 клетка'}</text>`}
+        <text x="340" y="167">${zoom?'По 1 м²':'1 клетка'}</text>
     </svg>`;
   }
   function checkArea(plan,value,changed) {
@@ -378,10 +364,157 @@
     }
     return `<span class="at-symbol" aria-hidden="true">${symbol}</span>`;
   }
+  function teacherHome() {
+    const cards=[
+      ['Создать свой тренажёр','Введите задания и скачайте HTML','/pedagogam/konstruktor/',
+        'M4 23l2-7L20 2l5 5-14 14zM16 6l5 5M5 17l5 5M15 25h10'],
+      ['Самостоятельные работы','По 4 варианта с ответами · PDF и Word','/pedagogam/raboty/',
+        'M7 6h15v19H7zM11 6V2h15v19h-4M11 12h7M11 16h7M11 20h4'],
+      ['50 готовых тренажёров','Примеры и запросы к ИИ','/pedagogam/50-trenazherov/',
+        'M3 3h9v9H3zM17 3h9v9h-9zM3 17h9v9H3zM17 21h9M21.5 17v9'],
+      ['Подготовка к ОГЭ и ЕГЭ','','','M6 4h16v21H6zM10 4V2h8v2M10 11l3 3 5-6M10 19h8'],
+      ['Интерактивные модели','10 опытов с графиками и фигурами','/?discovery=balance#school-discovery',
+        'M3 8l11-5 11 5v13l-11 5-11-5zM3 8l11 5 11-5M14 13v13'],
+      ['Мастерская учителя','Как разобрать ошибку ученика','/pedagogam/podskazki/',
+        'M3 4h22v16H13l-7 6v-6H3zM8 10h12M8 14h7']
+    ];
+    return `<div class="at-teaching">
+      <div class="at-teaching-head">
+        <h2>Математика для учителя</h2>
+        <a href="/school-discovery/class-set.html">Собрать 3–5 задач для класса →</a>
+      </div>
+      <nav class="at-cards" aria-label="Подготовка к уроку">
+        ${cards.map(([name,caption,href,icon])=>{
+          const tag=href?'a':'div';
+          return `<${tag}${href?' href="'+href+'"':''} class="at-card">
+            <svg aria-hidden="true" viewBox="0 0 29 29" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg>
+            <span><strong>${name}</strong>${href?`<small>${caption}</small>`:
+              `<span class="at-exams"><a href="/oge/">ОГЭ</a><a href="/ege-baza/">База</a><a href="/ege-profil/">Профиль</a></span>`}</span>
+          </${tag}>`;
+        }).join('')}
+      </nav>
+      <nav class="at-works" aria-label="Самостоятельные работы по классам">
+        <strong>Работы для класса</strong>
+        <div>${[5,6,7,8,9,10,11].map(n=>`<a href="/pedagogam/raboty/?grade=${n}#search" aria-label="${n} класс">${n}</a>`).join('')}</div>
+        <a href="/pedagogam/raboty/#search">По теме и учебнику →</a>
+      </nav>
+      <article class="at-lesson" aria-labelledby="at-four-title">
+        <div>
+          <p class="at-meta">Задача для обсуждения · 8–9 классы</p>
+          <h3 id="at-four-title">Чему равна четвёртая площадь?</h3>
+          <p>Точку P внутри прямоугольника соединили с его вершинами. На рисунке указаны площади трёх треугольников в см². Найдите недостающую площадь без измерений.</p>
+          <div class="at-experiment">
+            <button type="button" class="at-toggle" aria-pressed="false">Провести высоты</button>
+            <button type="button" data-shift>Сдвинуть точку</button>
+            <button type="button" data-reset hidden>Вернуть условие</button>
+          </div>
+          <p class="at-clue" hidden>Сложите высоты верхнего и нижнего треугольников. Какую часть прямоугольника занимают эти два треугольника вместе?</p>
+          <details class="at-why">
+            <summary>Разбор для учителя</summary>
+            <p>У верхнего и нижнего треугольников равные основания. Сумма высот равна высоте прямоугольника. Значит, вместе они занимают половину его площади. На левый и правый треугольники остаётся вторая половина.</p>
+            <p><strong class="at-equality"></strong></p>
+            <p>Обсудите с классом, сохранится ли равенство сумм в параллелограмме. Что в доказательстве для этого важно?</p>
+          </details>
+        </div>
+        <div class="at-pad">
+          <div class="at-four" aria-live="polite" aria-atomic="true"></div>
+          <p>Перетащите точку P. Что останется неизменным?</p>
+        </div>
+      </article>
+      <nav class="at-resources" aria-label="Ещё к уроку">
+        <a href="/pedagogam/">Все материалы →</a>
+        <a href="${week[3]}">${week[1]}</a>
+        <a download href="/downloads/pedagogam/grid-sheet.pdf">Площадь по плану · PDF ↓</a>
+        <a href="/pedagogam/deepseek/">Курс веб-кодинга</a>
+        <a download href="/downloads/pedagogam/MathExam-Web.zip">Практикум · ZIP ↓</a>
+      </nav>
+    </div>`;
+  }
+
+  function mountTeacher(page) {
+    const get=selector=>page.querySelector(selector);
+    const drawing=get('.at-four'), hint=get('.at-toggle'), solution=get('details');
+    const reset=get('[data-reset]');
+    // An 8 × 5 rectangle. Coordinates are fractions of the sides in twentieths,
+    // so each step adds one square centimetre to one area and takes it from its opposite.
+    const positions=[[7,8],[7,13],[12,13],[14,6]];
+    let [left,top]=positions[0], step=0;
+    function draw(){
+      const x=16*left, y=10*top, bottom=20-top, right=20-left;
+      const heights=hint.getAttribute('aria-pressed')==='true';
+      const unknown=solution.open?right:'?';
+      // Keep labels inside the triangles, clear of the optional perpendicular.
+      const areaX=heights?(x<160?Math.max(160,x+40):Math.min(160,x-40)):160;
+      const areaY=100+(y-100)*.38;
+      const label=`Площади в см². Сверху ${top}, снизу ${bottom}, слева ${left}, справа ${solution.open?right:'неизвестно'}.`;
+      drawing.innerHTML=`<svg viewBox="-4 -4 328 208" role="img" aria-label="${label}${heights?' Проведены высоты к верхней и нижней сторонам.':''}">
+        <rect width="320" height="200" fill="#ffdfab"/>
+        <path d="M0 0H320L${x} ${y}ZM0 200H320L${x} ${y}Z" fill="#afe4d6"/>
+        <g fill="none" stroke="#19485a" stroke-width="2">
+          <rect width="320" height="200"/>
+          <path d="M0 0L${x} ${y} 320 0M0 200L${x} ${y} 320 200"/>
+          <path d="M0 10h10V0M310 0v10h10M0 190h10v10M310 200v-10h10"/>
+          ${heights?`<path d="M${x} 0V200" stroke-dasharray="5 3"/><path d="M${x} 10h10V0M${x} 190h10v10"/>`:''}
+        </g>
+        <g text-anchor="middle" dominant-baseline="central" fill="#112e42" font-size="21" font-weight="700">
+          <text x="${areaX}" y="${y*.35}">${top}</text>
+          <text x="${areaX}" y="${200-(200-y)*.35}">${bottom}</text>
+          <text x="${x*.38}" y="${areaY}">${left}</text>
+          <text x="${320-(320-x)*.38}" y="${areaY}">${unknown}</text>
+        </g>
+        <circle cx="${x}" cy="${y}" r="13" fill="#123446" stroke="white" stroke-width="2"/>
+        <text text-anchor="middle" x="${x}" y="${y+5}" fill="white">P</text>
+      </svg>`;
+      get('.at-equality').textContent=`${top} + ${bottom} = ${left} + S. Значит, S = ${top} + ${bottom} − ${left} = ${right} см².`;
+      reset.hidden=left===positions[0][0] && top===positions[0][1];
+      get('.at-clue').hidden=!heights || solution.open;
+    }
+    hint.addEventListener('click',()=>{
+      hint.setAttribute('aria-pressed',String(hint.getAttribute('aria-pressed')!=='true'));
+      draw();
+    });
+    solution.addEventListener('toggle',draw);
+    get('[data-shift]').addEventListener('click',()=>{
+      do {step=(step+1)%positions.length;}
+      while (positions[step][0]===left && positions[step][1]===top);
+      [left,top]=positions[step];
+      draw();
+    });
+    reset.addEventListener('click',()=>{
+      step=0;
+      [left,top]=positions[0];
+      hint.setAttribute('aria-pressed','false');
+      solution.open=false;
+      draw();
+      hint.focus({preventScroll:true});
+    });
+    function move(event){
+      const rect=drawing.getBoundingClientRect();
+      const limit=n=>Math.max(5,Math.min(15,Math.round(n)));
+      const nextLeft=limit(((event.clientX-rect.left)*328/rect.width-4)/16);
+      const nextTop=limit(((event.clientY-rect.top)*208/rect.height-4)/10);
+      if(left===nextLeft && top===nextTop)return;
+      left=nextLeft;
+      top=nextTop;
+      draw();
+    }
+    drawing.addEventListener('pointerdown',event=>{
+      if(!event.isPrimary || event.button!==0)return;
+      drawing.setPointerCapture(event.pointerId);
+      move(event);
+    });
+    drawing.addEventListener('pointermove',event=>{
+      if(drawing.hasPointerCapture(event.pointerId))move(event);
+    });
+    draw();
+  }
+
   function activity(row,i) {
+    const start=`<section class="at-page" id="${panel(i)}" role="tabpanel" aria-labelledby="${tab(i)}" hidden>`;
+    if(i===3)return `${start}${teacherHome()}</section>`;
     const [,,grade,subject,title]=row;
     const [prompt,action,,input,example]=tasks[i];
-    return `<section class="at-page" id="${panel(i)}" role="tabpanel" aria-labelledby="${tab(i)}" hidden>
+    return `${start}
       ${i===2 ? '<p class="at-profile-error" hidden>Примеры не загрузились. <a href="/ege-profil/#course-catalog">Открыть задания № 1–19 в курсе</a></p>' : ''}
       <article>
         ${i===0?vignette:''}
@@ -393,12 +526,7 @@
           ${i===2 ? '<label class="at-slide">Приблизить B <input type="range" min="0" max="10" value="10" aria-label="Расстояние между абсциссами A и B"><output>h = 1</output></label>'
             : `<button type="button" class="at-toggle">${action}</button>`}
         </div>
-        ${i===3 ? `<div class="at-files">
-          <a class="at-main" download href="/downloads/pedagogam/grid-sheet.pdf">Лист без ответов ↓</a>
-          <a href="/school-discovery/class-set.html">Выбрать 3–5 задач →</a>
-          <a download href="/downloads/pedagogam/MathExam-Web.zip">Практикум по веб-кодингу · ZIP ↓</a>
-        </div>` :
-        `<form class="at-form" autocomplete="off">
+        <form class="at-form" autocomplete="off">
           <span class="at-expression" aria-hidden="true">${i===0?'':i===1?'S =':'k ='}</span>
           <input name="guess" ${i<2?`aria-describedby="at-note-${i}" class="ym-disable-keys"`:''} aria-label="${input}" maxlength="20" placeholder="${example}" ${i===1?'inputmode="decimal"':''}>
           <button class="at-main">Проверить</button>
@@ -408,11 +536,11 @@
           ${i<2?'<button type="button" class="at-transfer"></button>':''}
           <a class="at-continue" href="${tasks[i][5]}">${tasks[i][6]} →</a>
           ${i===1 ? '<a class="at-continue" href="/school-discovery/class-set.html?topic=grid">Собрать задачи по клеткам →</a>' : ''}
-        </div>`}
+        </div>
         ${i===0?'<details class="at-why" hidden><summary>Почему 12 делений?</summary><p></p></details>':''}
       </article>
       <aside class="at-aside">
-        <h2>${i===3?'Подготовить занятие':i===2?'Курсы и практика':i===1?'Темы и задания ОГЭ':'Темы 5–6 классов'}</h2>
+        <h2>${i===2?'Курсы и практика':i===1?'Темы и задания ОГЭ':'Темы 5–6 классов'}</h2>
         ${routes[i].map(([symbol,name,caption,href])=>`<a class="at-topic" href="${href}">
           ${i===0?topicMark(symbol):`<span aria-hidden="true" class="at-symbol">${symbol==='↗'?'→':symbol}</span>`}
           <span>${name}<small>${caption}</small></span><span aria-hidden="true">→</span>
@@ -563,29 +691,18 @@
   pages.forEach((page,i)=>{
     if(i===0)return mountPair(page,ribbonActivity);
     if(i===1)return mountPair(page,terraceActivity);
+    if(i===3)return mountTeacher(page);
     const graph=page.querySelector('.at-drawing');
-    const toggle=page.querySelector('.at-toggle');
-    if(toggle){
-      let changed=false;
-      function draw(){
-        graph.innerHTML=area(plans[0],changed,true);
-        toggle.textContent=tasks[i][changed?2:1];
-        toggle.setAttribute('aria-pressed',String(changed));
-      }
-      draw();
-      toggle.addEventListener('click',()=>{changed=!changed;draw();});
-    }else{
-      const slider=page.querySelector('[type=range]');
-      const draw=()=>{
-        const value=Number(slider.value);
-        const number=String(value/10).replace('.',',');
-        slider.setAttribute('aria-valuetext',value?'Разность абсцисс '+number:'Точки совпали, показана касательная');
-        graph.innerHTML=tangent(value);
-        page.querySelector('output').textContent='h = '+number;
-      };
-      draw();
-      slider.addEventListener('input',draw);
-    }
+    const slider=page.querySelector('[type=range]');
+    const draw=()=>{
+      const value=Number(slider.value);
+      const number=String(value/10).replace('.',',');
+      slider.setAttribute('aria-valuetext',value?'Разность абсцисс '+number:'Точки совпали, показана касательная');
+      graph.innerHTML=tangent(value);
+      page.querySelector('output').textContent='h = '+number;
+    };
+    draw();
+    slider.addEventListener('input',draw);
     const form=page.querySelector('.at-form');
     if(!form)return;
     const note=page.querySelector('.at-note'),more=page.querySelector('.at-next');

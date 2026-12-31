@@ -431,6 +431,12 @@ class GeneratorTests(unittest.TestCase):
         # Exercise all pre-layout contracts on the exact reviewed predecessor.
         current = (ROOT / "index.html").read_bytes()
         self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "91ef840e668dd2fc205c51651e087c7688d5e05f33e87aadca315e2cbb22e8e3")
+        current = builder._undo_home_teacher(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "863d1116f2aecbec352563052a2b60a7a62aa6fe8d484bdd0be66360856a52b7")
+        current = builder._undo_home_discovery(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
                          "e7e7ccb841e94032451d6117418fb0f18046f47f08e2c8ba9d7f94e53b1d5a2b")
         current = builder._undo_home_ribbon(current.decode("utf-8")).encode()
         self.assertEqual(hashlib.sha256(current).hexdigest(),
@@ -459,7 +465,27 @@ class GeneratorTests(unittest.TestCase):
         return previous
 
     def test_home_public_cache_keys_restore_only_reviewed_versions(self):
-        current = (ROOT / "index.html").read_text(encoding="utf-8")
+        teacher = (ROOT / "index.html").read_text(encoding="utf-8")
+        discovery = builder._undo_home_teacher(teacher)
+        current = builder._undo_home_discovery(discovery)
+        self.assertEqual(builder.strip_public_school_home(discovery), builder.strip_public_school_home(current))
+        for key in ("20270101resume", "20261231focus", "mx-explore-percent", "mx-practice-section"):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                builder.strip_public_school_home(discovery.replace(key, key + "x", 1))
+        with patch.object(builder, "PUBLIC_RIBBON_HOME_SHA", "other"):
+            with self.assertRaisesRegex(ValueError, "discovery did not restore"):
+                builder.strip_public_school_home(discovery)
+        for kind, old in (("js", "20261231ribbon"), ("css", "20261231pairs")):
+            prefix = f"/assets/atlas-entrance.{kind}?v="
+            new = prefix + "20270101teacher"
+            self.assertEqual(teacher.count(new), 1)
+            for change in ("", new * 2, new + "x", prefix + old):
+                with self.subTest(key=new, change=change), self.assertRaisesRegex(ValueError, "Public school journey"):
+                    builder.strip_public_school_home(teacher.replace(new, change, 1))
+        self.assertEqual(builder.strip_public_school_home(teacher), builder.strip_public_school_home(current))
+        with patch.object(builder, "PUBLIC_DISCOVERY_HOME_SHA", "other"):
+            with self.assertRaisesRegex(ValueError, "teacher did not restore"):
+                builder.strip_public_school_home(teacher)
         js = "/assets/atlas-entrance.js?v=20261231ribbon"
         author_js = "/assets/atlas-entrance.js?v=20261231author"
         lesson_js = "/assets/atlas-entrance.js?v=20261231lesson"
@@ -499,12 +525,13 @@ class GeneratorTests(unittest.TestCase):
 
     def test_home_teacher_links_require_the_matching_script_and_order(self):
         live = (ROOT / "index.html").read_text(encoding="utf-8")
-        pairs = builder._undo_home_ribbon(live)
+        ribbon = builder._undo_home_discovery(builder._undo_home_teacher(live))
+        pairs = builder._undo_home_ribbon(ribbon)
         author = builder._undo_home_pairs(pairs)
         editor = '      <a href="/pedagogam/konstruktor/">Конструктор тренажёров без кода</a>\n'
         site = '      <a href="/pedagogam/konstruktor/#site">Собрать сайт для класса</a>\n'
         links = editor + site
-        for version, page in (("ribbon", live), ("pairs", pairs), ("author", author)):
+        for version, page in (("teacher", live), ("ribbon", ribbon), ("pairs", pairs), ("author", author)):
             self.assertEqual(page.count(links), 1)
             # Even the pre-merge ribbon page without either link was never published.
             for change in ("", editor, site, site + editor, links * 2,
@@ -519,7 +546,8 @@ class GeneratorTests(unittest.TestCase):
 
     def test_home_lesson_references_must_match_together(self):
         live = (ROOT / "index.html").read_text(encoding="utf-8")
-        author = builder._undo_home_pairs(builder._undo_home_ribbon(live))
+        ribbon = builder._undo_home_discovery(builder._undo_home_teacher(live))
+        author = builder._undo_home_pairs(builder._undo_home_ribbon(ribbon))
         current = builder._undo_home_proof(builder._undo_home_author(author))
         previous = builder._undo_home_lesson(current)
         self.assertEqual(builder.strip_public_school_home(current),
@@ -657,17 +685,24 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(len(output), 240)
         self.assertEqual(manifest["storageNamespace"], "mathExamBook:oge-2026-10-31-v2:")
 
+    def _picker_versions(self, live):
+        resume = builder.PUBLIC_PICKER_ASSETS.replace("picker.js?v=20261204", "picker.js?v=20270101resume")
+        discovery = builder._undo_home_teacher(live)
+        return ((live, resume), (discovery, resume),
+                (builder._undo_home_discovery(discovery), builder.PUBLIC_PICKER_ASSETS),
+                (self._startup_home(), builder.PUBLIC_PICKER_ASSETS))
+
     def test_picker_boundaries_reject_unreviewed_content_and_duplicate_assets(self):
         raw = (ROOT / "index.html").read_text(encoding="utf-8")
-        for page in (raw, self._startup_home()):
+        for page, assets in self._picker_versions(raw):
             with self.subTest(revision=builder.sha(page.encode())):
-                self._check_picker_boundaries(page)
+                self._check_picker_boundaries(page, assets)
 
-    def _check_picker_boundaries(self, raw):
+    def _check_picker_boundaries(self, raw, assets):
         for broken in (
             raw.replace("Что сейчас трудно?", "Подменённая тема", 1),
             raw.replace(builder.PUBLIC_PICKER_VIEWER, builder.PUBLIC_PICKER_VIEWER + "<div id=\"home-viewer\"></div>", 1),
-            raw.replace(builder.PUBLIC_PICKER_ASSETS, builder.PUBLIC_PICKER_ASSETS * 2, 1),
+            raw.replace(assets, assets * 2, 1),
             raw.replace(builder.PUBLIC_PICKER_MENU, "", 1),
             builder.PUBLIC_PICKER_VIEWER,
         ):
@@ -677,16 +712,16 @@ class GeneratorTests(unittest.TestCase):
     def test_current_picker_version_and_exact_public_deltas_fail_closed(self):
         raw = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertEqual((ROOT / "index.html").read_bytes(), raw.encode("utf-8"))
-        for page in (raw, self._startup_home()):
+        for page, assets in self._picker_versions(raw):
             with self.subTest(revision=builder.sha(page.encode())):
-                self._check_picker_deltas(page)
+                self._check_picker_deltas(page, assets)
 
-    def _check_picker_deltas(self, raw):
-        self.assertEqual(raw.count(builder.PUBLIC_PICKER_ASSETS), 1)
+    def _check_picker_deltas(self, raw, assets):
+        self.assertEqual(raw.count(assets), 1)
         self.assertEqual(hashlib.sha256(builder.strip_public_school_home(raw).encode()).hexdigest(),
                          "761f71864835bbfc13f72bb6c56513043690f2cd0adea4ed9169deafc514689c")
         for broken in (
-            raw.replace(builder.PUBLIC_PICKER_ASSETS, builder.PUBLIC_PICKER_LEGACY_ASSETS, 1),
+            raw.replace(assets, builder.PUBLIC_PICKER_LEGACY_ASSETS, 1),
             raw.replace("Ни один ребёнок не должен считать себя безнадёжным.", "Подмена миссии", 1),
             raw.replace('<script defer src="/assets/study-events.js"></script>', '', 1),
             raw.replace('href="/books/oge-links.html"', 'href="/ege-profil/"', 1),
