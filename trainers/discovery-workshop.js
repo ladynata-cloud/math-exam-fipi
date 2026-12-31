@@ -770,6 +770,13 @@ function app(){
   stage.textContent="Самостоятельная задача";
   independent.show();
  }
+ // An explanation shown before a transfer task is different from a
+ // return to teaching material while that task is still in progress.
+ let stepExplanationVisible=false;
+ function noteStepExplanation(){
+  stepExplanationVisible=true;
+  independent?.noteReview(true);
+ }
  function stepUnit(){
   if(topic==="percent")return si===2?"%":"₽";
   if(topic==="probability"&&si<2)return "шт.";
@@ -777,6 +784,8 @@ function app(){
   return "";
  }
  function renderStep(focusInput=true){
+  stepExplanationVisible=false;
+  if(showModel)independent?.noteReview();
   const unit=$("answer-unit");
   unit.textContent=stepUnit();unit.hidden=!unit.textContent;
   const steps=cfg.steps(first()),step=steps[si];prompt.textContent=cfg.problem(first());q.textContent=step.q;$("step-number").textContent=`Шаг ${si+1} из ${steps.length}`;
@@ -790,9 +799,13 @@ function app(){
   $("retry").onclick=()=>startPractice(mode);
   focusVisible($("summary-title"));
  }
- input.oninput=()=>{if(!passed){feedback.textContent="";feedback.className="feedback"}};
+ input.oninput=()=>{if(!passed){
+  stepExplanationVisible=false;
+  feedback.textContent="";feedback.className="feedback";
+ }};
  form.onsubmit=e=>{
   e.preventDefault();if(passed)return;
+  stepExplanationVisible=false;
   const {value,unitError,formatError}=quantity(input.value,stepUnit(),topic==="probability"&&si>=2),step=cfg.steps(first())[si];
   if(!Number.isFinite(parse(value))){
    feedback.textContent=formatError||(stepUnit()?"Введи число. Единица измерения уже стоит рядом с полем.":"Введи число. Для записи дроби раздели числитель и знаменатель знаком «/».");
@@ -806,17 +819,19 @@ function app(){
     credited.add(key);
     if(mode==="guided"||showModel||helped||attempts>1)assisted++;else clean++;
    }
+   noteStepExplanation();
    feedback.textContent="Верно. "+step.why;feedback.className="feedback ok";
    input.disabled=true;$("check").disabled=true;$("hint").disabled=true;$("next-step").hidden=false;focusPair($("next-step"),feedback,$("next-step"));
   }else{
    const key=Object.keys(step.wrong).find(k=>matchesExact(value,k));
+   if(unitError||key!==undefined||attempts>1)noteStepExplanation();
    feedback.textContent=unitError||step.wrong[key]||"Пока не совпало. "+(attempts>1?step.h:"Проверь вычисление или открой подсказку.");
    feedback.className="feedback error";if(attempts>1)helped=true;
    focusPair(input,input,feedback,q);
   }
  };
- $("hint").onclick=()=>{if(passed)return;helped=true;feedback.textContent=cfg.steps(first())[si].h;feedback.className="feedback hint";focusPair(input,input,feedback,q)};
- $("show-model").onclick=()=>{helped=true;showModel=true;viz.hidden=false;draw();$("show-model").hidden=true;viz.tabIndex=-1;focusVisible(viz)};
+ $("hint").onclick=()=>{if(passed)return;helped=true;noteStepExplanation();feedback.textContent=cfg.steps(first())[si].h;feedback.className="feedback hint";focusPair(input,input,feedback,q)};
+ $("show-model").onclick=()=>{helped=true;independent?.noteReview();showModel=true;viz.hidden=false;draw();$("show-model").hidden=true;viz.tabIndex=-1;focusVisible(viz)};
  $("next-step").onclick=()=>{si++;if(si>=cfg.steps(first()).length){finish();return}attempts=0;helped=mode==="solo"&&showModel;passed=false;renderStep()};
  function chooseStep(initialCase){
   resumeStep(initialCase);
@@ -834,7 +849,10 @@ function app(){
   }
  };
  $("choose-practice").onclick=()=>{
-  if(mode==="transfer")independent.noteReview();
+  // Resuming a score screen or an empty unassisted step gives no help.
+  if(mode==="transfer"&&paused&&!paused.summary&&(showModel||stepExplanationVisible)){
+   independent.noteReview();
+  }
   // The two actions within a workshop refer to the same demonstration.
   chooseStep(0);
  };

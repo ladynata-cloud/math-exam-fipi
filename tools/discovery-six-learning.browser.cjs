@@ -189,6 +189,40 @@ async function run(browser,width,height) {
   assert.match(await $('#summary-text').innerText(),/3 разных шагов.*5 разных шагов/);
   await click('#transfer-after');await click('#choose-practice');
   assert(await $('#summary').isVisible());
+  // A score screen and a blank step without a model contain no new
+  // explanation. Earlier support still belongs in the record.
+  await click('#choose-transfer');
+  await $('#result-0').fill('96');
+  for(const screen of ['score','blank']){
+    await click('#choose-practice');
+    if(screen==='blank')await click('#next-example');
+    assert(await $('#visual').isHidden());
+    assert.equal(await $('#summary').isVisible(),screen==='score');
+    await click('#choose-transfer');
+    assert.equal(await $('#result-0').inputValue(),'96');
+    assert.doesNotMatch(await $('#transfer-0 .note').innerText(),/переход к материалам/);
+  }
+  await enter($('#result-0'),'960');
+  assert.match(await $('#transfer-message-0').innerText(),/^Ранее было пояснение/);
+  await $('.task-switch button').nth(1).press('Enter');
+  await click('#choose-practice');await click('#hint');await click('#choose-transfer');
+  await enter($('#result-1'),'420');
+  assert.match(await $('#transfer-message-1').innerText(),/после возврата/);
+  // Requesting a hint before the next task is different from requesting
+  // it while solving that task. A non-numeric entry only reports format.
+  for(const action of ['hint','format','generic']){
+    await open('percent');await click('#choose-transfer');
+    await $('.task-switch button').nth(2).press('Enter');
+    await enter($('#result-2'),'806');
+    await click('#choose-practice');
+    if(action==='hint')await click('#hint');
+    else await enter($('#answer'),action==='format'?'1/0':'99999');
+    await click('#choose-transfer');await click('#transfer-2 .try-change');
+    await enter($('#result-3'),'266');
+    const prior=action==='hint';
+    assert.match(await $('#transfer-message-3').innerText(),prior?/^Ранее было пояснение/:/без подсказки/);
+    assert.equal((await $('#transfer-3 .note').innerText()).includes('До открытия'),prior);
+  }
   // The answers used to coincide (900); keep testing the same boundary
   // with distinct numbers. Switching alone provides no help. Viewing the
   // worked solution, a targeted explanation or a hint must not earn credit.
@@ -542,7 +576,7 @@ async function run(browser,width,height) {
   }
   await fits();
   assert.deepEqual(problems,[]);
-  console.log((offline?'OFFLINE':'SOURCE'),'PASS',width,count,'new problems,',wrong,'targeted errors, fresh and assisted states, repeated trials, derivatives, sections, return, units, price bases and area proof, slopes and frequency, intact pasted answers, Russian units and hint timing, fast switch, short viewport,',changes,'changed conditions,',changeErrors,'additional error checks');
+  console.log((offline?'OFFLINE':'SOURCE'),'PASS',width,count,'new problems,',wrong,'targeted errors, fresh and assisted states, repeated trials, derivatives, sections, return, units, price bases and area proof, slopes and frequency, intact pasted answers, Russian units and hint timing, fast switch, short viewport,',changes,'changed conditions,',changeErrors,'additional error checks, step support and score-only returns');
   await context.close();
 }
 (async()=>{
