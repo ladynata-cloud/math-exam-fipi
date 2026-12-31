@@ -1,6 +1,7 @@
 """Companion edition for handing out one A5 card at a time."""
 
 import io
+import re
 
 from common import AUTHOR, COURSES, TITLE, row_id
 from package import archive
@@ -17,6 +18,16 @@ right = a5 - left
 w = right - left
 names = {"oge": "ОГЭ", "base": "ЕГЭ-база", "profile": "ЕГЭ-профиль"}
 forms = ("Сначала реши сам", "Меняем условие", "Самостоятельная работа")
+
+
+def condition(raw, size):
+    # The A5 column is narrow. Keep short expressions with their operands.
+    connected = re.sub(r" (?=[=+<>−·≤≥≠±] )", "\u00a0", raw)
+    try:
+        return Paragraph(connected, w, size)
+    except ValueError:
+        # If the entire equality exceeds the line, allow a break at an operator.
+        return Paragraph(raw, w, size)
 
 
 def card(course, row, step, fig):
@@ -46,14 +57,14 @@ def card(course, row, step, fig):
     for sz in (15.4, 15, 14.5, 14, 13.5, 13):
         y = 113
         if step == 2:
-            first = Paragraph(row["start"], w, sz - 2)
+            first = condition(row["start"], sz - 2)
             y += first.height + 12
         if drawing:
             art_w = 285 if step == 2 else 315
             art_h = art_w * DH / DW
         else:
             art_h = 0
-        second = Paragraph(row[STUDENT[step - 1]], w, sz)
+        second = condition(row[STUDENT[step - 1]], sz)
         if y + second.height + art_h + (48 if step == 2 else 10) < 462:
             break
     if step == 2:
@@ -73,7 +84,10 @@ def card(course, row, step, fig):
     if drawing and step == 1:
         drawing.draw_pdf(c, (a5 - art_w) / 2, H - y - 10, art_w)
         y += 10 + art_h
-    label(c, left, y + 22, "Ход решения", 10.1, "Bold", accent)
+    work = (
+        "Первый шаг. Продолжи в тетради" if 536 - (y + 26) < 4 * 19.8 else "Ход решения"
+    )
+    label(c, left, y + 22, work, 10.1, "Bold", accent)
     writing(c, left, y + 26, w, 536, 2)
     rule(c, left, 552, right, 552)
     label(c, left, 570, AUTHOR, 9.6, "Body", MUTED)
