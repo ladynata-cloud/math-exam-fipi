@@ -24,6 +24,9 @@ article.panel{display:flex;flex-direction:column;gap:13px;--dark:#125a4a;--light
 summary{cursor:pointer;font-weight:650}details[open] summary{margin-bottom:10px}.detail{font-size:15px}ol{padding-left:22px;margin:8px 0}li{margin:5px 0}
 .act,button,select{font:inherit;border:0;border-radius:11px;padding:12px 16px;cursor:pointer;min-height:46px}.act,button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;font-weight:650;background:var(--dark,#125a4a);color:white;line-height:1.32}.act:hover,button:hover{filter:brightness(.91)}
 .out{background:#e8f0ed;color:#144742}.tests{font-size:15px}.tests a{display:inline-block;padding-block:5px}a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #c16209;outline-offset:3px}
+#closed{margin-bottom:16px}
+.closed-track{display:none}
+#closed:not([hidden]) ~ .pair article:target .closed-track{display:block}
 #reply h2{margin-bottom:10px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin:17px auto}label{font-size:15px;font-weight:650}select{display:block;width:100%;margin-top:5px;color:#153837;border:1px solid #9aafa6;background:white;font-weight:400;padding-inline:9px}
 blockquote{border-left:3px solid #dcb35b;margin:14px 0;padding:12px 16px;background:#fcfaf1;white-space:pre-line}.actions{display:flex;gap:10px;flex-wrap:wrap}
 .note,footer{font-size:14px;color:#475f5a}.note{margin-top:10px}#status{font-size:15px;color:#144742}#status:not(:empty){padding-top:10px}
@@ -33,6 +36,7 @@ blockquote{border-left:3px solid #dcb35b;margin:14px 0;padding:12px 16px;backgro
 <body>
 <header><a class="brand" href="/" target="_self" data-mathexam-home-link aria-label="На главную MathExam">∑ MathExam</a><span class="tag">Профильный ЕГЭ · 10–11 классы</span></header>
 <main>
+<section class="panel" id="closed" hidden><h2>Набор на интенсивы 4–9 января завершён</h2><p class="alt">Можно <a href="/lessons/#contact">обсудить обычные занятия с преподавателем</a>. Задания и диагностики остаются доступны.</p></section>
 <section class="hero">
 <div><div class="tag">Январь 2027 &nbsp; / &nbsp; Онлайн · 3–4 ученика</div>
 <h1>Два интенсива<br>на каникулах</h1>
@@ -42,6 +46,7 @@ blockquote{border-left:3px solid #dcb35b;margin:14px 0;padding:12px 16px;backgro
 </section>
 <div class="pair">
 <article class="panel" id="a">
+<p class="note closed-track">Набор завершён. <a href="/lessons/#contact">Обсудить обычные занятия</a></p>
 <div class="top"><span class="label">№ 13 и 15</span><span class="time">15:00 Новосибирск · 11:00 мск</span></div>
 <h2>Уравнения и неравенства</h2>
 <p class="short">Если находите корни, но теряете их при отборе или сомневаетесь, какие точки включить в ответ.</p>
@@ -55,6 +60,7 @@ blockquote{border-left:3px solid #dcb35b;margin:14px 0;padding:12px 16px;backgro
 <a class="act choose" hidden href="#reply" data-course="a">Хочу в группу № 13 и 15</a>
 </article>
 <article class="panel" id="b">
+<p class="note closed-track">Набор завершён. <a href="/lessons/#contact">Обсудить обычные занятия</a></p>
 <div class="top"><span class="label">№ 18 и 19</span><span class="time">16:15 Новосибирск · 12:15 мск</span></div>
 <h2>Параметры и свойства чисел</h2>
 <p class="short">Если уверенно решаете уравнения, но пока трудно догадаться, что нарисовать или как доказать максимум.</p>
@@ -84,7 +90,6 @@ blockquote{border-left:3px solid #dcb35b;margin:14px 0;padding:12px 16px;backgro
 <p id="status" role="status"></p><p class="note">Для ВК скопируйте текст и вставьте в чат. Если черновик не открылся, скопируйте его. Нажмите «Отправить» в выбранном приложении. Группа стартует от трёх участников. Место подтвердит преподаватель в переписке. На сайте оплаты нет.</p>
 </section>
 <noscript><p>Для вопросов о занятиях <a href="https://mathexam.space/lessons/#contact">свяжитесь с преподавателем</a>.</p></noscript>
-<section class="panel" id="closed" hidden><h2>Запись на январские встречи завершена</h2><p class="alt">Задания и диагностики остаются доступны. Можно <a href="https://mathexam.space/lessons/#contact">обсудить следующие занятия</a>.</p></section>
 </main><footer><span>MathExam · Наталья Алябьева</span><a href="https://mathexam.space/ege-profil/">Все задания профильного ЕГЭ ↗</a></footer>
 <script>
 (function(){
