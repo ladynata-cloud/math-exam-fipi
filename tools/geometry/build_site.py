@@ -84,7 +84,11 @@ def lesson_heading(unit):
 def lesson_note(entry):
  # Native disclosure keeps the worked example available offline and out of the first prediction.
  return ('<details class="lesson-example"><summary>'+E(entry['question'])+'</summary>'
-         '<p>'+E(entry['rule'])+'</p><p><strong>Пример.</strong> '+E(entry['example'])+'</p>'
+         '<p>'+E(entry['task'])+'</p>'
+         '<details><summary>Сверить рассуждение</summary><p>'+E(entry['rule'])+'</p>'
+         '<p>'+E(entry['example'])+'</p></details>'
+         '<p><strong>А если изменить условие?</strong> '+E(entry['transfer'])+'</p>'
+         '<details><summary>Проверить себя</summary><p>'+E(entry['check'])+'</p></details>'
          '<a href="'+E(entry['link'])+'.html">'+E(entry['label'])+'</a></details>')
 
 

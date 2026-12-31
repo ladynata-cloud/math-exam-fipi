@@ -96,7 +96,13 @@ test('searchable lessons keep their title, example and lesson links after startu
   descriptions.add(entry.description);
   const note=page.q('.lesson-example');
   assert.equal(note.open,false);
-  assert(note.textContent.includes(entry.example));
+  assert.equal(note.querySelector(':scope > p').textContent,entry.task);
+  const steps=note.querySelectorAll('details');
+  assert.equal(steps.length,2);
+  assert([...steps].every(step=>!step.open));
+  assert(steps[0].textContent.includes(entry.example));
+  assert(note.textContent.includes(entry.transfer));
+  assert(steps[1].textContent.includes(entry.check));
   assert.equal(note.querySelector('a').getAttribute('href'),entry.link+'.html');
   assert(C.units.some(u=>u.id===entry.link&&u.id!==id));
   if(unit.chapter===7)assert.equal(page.q('h1 a').getAttribute('href'),'#chapter');
