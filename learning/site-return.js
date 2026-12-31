@@ -54,7 +54,23 @@
        first.getBoundingClientRect().height && first.getBoundingClientRect().top < 80));
     const courseReturn = brand && first.closest('.reader-parent')?.querySelector(':scope > a[href]');
     const cabinetHeader = cabinet && first?.closest('.app-header, .parent-header');
-    if (cabinetHeader && first.matches('.brand')) {
+    const geometryHome = section === 'geometry-course' && first?.matches('header.topbar > a.brand') &&
+      [...first.parentElement.querySelectorAll('.toplinks > a')].find(a => a.origin === location.origin && a.pathname === '/');
+    if (geometryHome) {
+      // The atlas already links to the same course twice. Use its existing two header slots.
+      geometryHome.before(host);
+      first.replaceWith(geometryHome);
+      geometryHome.classList.add('brand');
+      geometryHome.setAttribute('href', '/');
+      geometryHome.target = '_self';
+      const brandLink = shadow.querySelector('.brand');
+      geometryHome.title = geometryHome.ariaLabel = brandLink.title;
+      const badge = brandLink.querySelector('.mark');
+      badge.style.cssText = 'display:inline-grid;place-items:center;width:25px;height:25px;border-radius:6px;background:#086457;color:white;box-shadow:0 2px #e4a456;transform:rotate(-6deg);font:bold 18px/1 Georgia,serif';
+      geometryHome.replaceChildren(badge, ' MathExam');
+      brandLink.remove();
+      host.dataset.compact = '';
+    } else if (cabinetHeader && first.matches('.brand')) {
       // The branded site link and the local cabinet link share the old brand column.
       const group = document.createElement('div');
       group.style.cssText = 'display:flex;align-items:flex-start;flex-direction:column;min-width:0';
@@ -63,14 +79,40 @@
       host.dataset.cabinet = '';
       first.textContent = 'Мой кабинет';
       first.style.cssText = 'display:inline-flex;min-height:0;margin:0;padding:0;font:600 12px/16px system-ui;text-decoration:underline';
+    } else if (examBar) {
+      // Preserve the book's original links, text, markup and keyboard sequence.
+      // The web wordmark decorates its existing home link without changing the reader.
+      const style = document.createElement('style');
+      style.textContent = `
+        body > nav.oge-wayfinding > a[href="/"]{order:-1;gap:4px;font-size:0!important;text-decoration:none!important}
+        body > nav.oge-wayfinding > a[href="/"]::before{content:"∑" / "";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;background:#086457;color:white;box-shadow:0 2px #e4a456;transform:rotate(-6deg);font:bold 16px/1 Georgia,serif}
+        body > nav.oge-wayfinding > a[href="/"]::after{content:"MathExam" / "";color:#122e42;font:bold 15px/1 Georgia,serif}
+        body:has(#mx-site-return[data-exam-back]) > nav.oge-wayfinding::after{content:"";flex:0 0 54px;order:2}
+      `;
+      document.head.append(style);
+      shadow.querySelector('.brand').remove();
+      host.dataset.compact = '';
+      host.style.cssText = 'position:absolute;z-index:2;margin:0;width:max-content';
+      document.body.append(host);
+      function placeBack() {
+        const row = examBar.getBoundingClientRect();
+        const origin = host.offsetParent?.getBoundingClientRect();
+        const anchoredToBody = !host.offsetParent || host.offsetParent === document.body && getComputedStyle(document.body).position === 'static';
+        const x = anchoredToBody ? -scrollX : origin.left;
+        const y = anchoredToBody ? -scrollY : origin.top;
+        host.style.left = (row.right - x - parseFloat(getComputedStyle(examBar).paddingRight) - host.offsetWidth) + 'px';
+        host.style.top = (row.top - y + (row.height - host.offsetHeight) / 2) + 'px';
+      }
+      if (window.ResizeObserver) {
+        const observer = new ResizeObserver(placeBack);
+        observer.observe(examBar);
+        observer.observe(host);
+      }
+      window.addEventListener('resize', placeBack);
+      window.addEventListener('pageshow', placeBack);
     } else if (brand) {
       // Keep the authored link interactive for its existing callers and handlers.
       const label = shadow.querySelector('.brand');
-      if (examBar) {
-        first.setAttribute('aria-label', 'Главная');
-        first.textContent = 'MathExam';
-        first.style.order = '-1';
-      }
       if (!first.querySelector('.logo-mark')) {
         const existingMark = first.querySelector('.brand-mark') ||
           [...first.children].find(child => /^[∑Σ]$/.test(child.textContent.trim()));
@@ -89,16 +131,7 @@
       }
       if (!first.hasAttribute('aria-label')) first.setAttribute('aria-label', 'На главную MathExam');
       first.title = 'На главную MathExam';
-      if (examBar) {
-        examBar.prepend(host);
-        host.style.order = '1';
-        host.dataset.compact = '';
-        first.style.setProperty('font', 'bold 15px/1 Georgia, serif', 'important');
-        first.style.setProperty('text-decoration', 'none', 'important');
-        first.style.gap = '5px';
-        const mark = first.querySelector('[aria-hidden="true"]');
-        mark.style.cssText += ';width:22px;height:22px;font-size:16px';
-      } else if (courseReturn) {
+      if (courseReturn) {
         // Keep the logo, course return and history button on the existing line.
         const row = courseReturn.parentElement;
         row.style.columnGap = '4px';
@@ -107,6 +140,13 @@
         const mark = first.querySelector('[aria-hidden="true"]');
         if (mark) mark.style.cssText += ';width:21px;height:21px;font-size:16px';
         courseReturn.after(host);
+        host.dataset.compact = '';
+      } else if (document.body.classList.contains('oge-home') && first.matches('.site-header .logo')) {
+        // Reserve one brand column so Back cannot wrap the course menu onto another line.
+        const column = document.createElement('div');
+        column.style.cssText = 'display:flex;flex-direction:column;align-items:flex-start;flex:none';
+        first.before(column);
+        column.append(first, host);
         host.dataset.compact = '';
       } else if (first.matches('.logo') && first.closest('.site-header')) {
         first.after(host);
@@ -201,6 +241,7 @@
                  parent.pathname !== location.pathname.replace(/index\.html$/, '')) {
         nav.append(sectionLink);
       }
+      if (examBar) host.toggleAttribute('data-exam-back', Boolean(back.parentNode));
       host.style.display = nav.childElementCount ? 'block' : 'none';
     }
     update();
