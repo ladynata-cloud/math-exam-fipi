@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">В баке с вертикальными стенками между уровнем воды и краем 4 сантиметра. Площадь дна 800 квадратных сантиметров.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="54,101 293,101 293,203 54,203" stroke="none" stroke-width="0" fill="#b6e5d9"/>
+    <polyline points="54,101 293,101" stroke="#34468b" stroke-width="2.5" fill="none"/>
+    <polyline points="54,39 54,203 293,203 293,39" stroke="#123337" stroke-width="3.5" fill="none"/>
+    <polyline points="54,191 66,191 66,203" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="281,203 281,191 293,191" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <text x="173.5" y="162" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">Вода</text>
+    <text x="173.5" y="235" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Дно 800 см²</text>
+    <polyline points="301,39 321,39 321,101 301,101" stroke="#a33c1e" stroke-width="2.6" fill="none"/>
+    <text x="359" y="78" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#a33c1e">4 см</text>
+    <polyline points="415,137 255,101" stroke="#34468b" stroke-width="2.5" fill="none"/>
+    <polyline points="265.63,98.19 255,101 263.4,108.1" stroke="#34468b" stroke-width="2.5" fill="none"/>
+    <text x="473" y="160" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">Начальный</text>
+    <text x="473" y="194" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">уровень</text>
+  </g>
+</svg>

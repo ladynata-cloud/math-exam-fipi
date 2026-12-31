@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Вершина S теперь в центре передней грани куба. Высота SH оканчивается в середине ребра AB. Она равна 6 см.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="44,210 214,210 299,130" stroke="none" stroke-width="0" fill="#b6e5d9"/>
+    <polyline points="44,210 129,130" stroke="#34468b" stroke-width="1.8" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="299,130 129,130" stroke="#34468b" stroke-width="1.8" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="129,16 129,130" stroke="#34468b" stroke-width="1.8" fill="none" stroke-dasharray="7 6"/>
+    <polygon points="44,96 214,96 299,16 129,16" stroke="#123337" stroke-width="2.4" fill="none"/>
+    <polyline points="44,96 44,210 214,210 299,130 299,16" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polyline points="214,96 214,210" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polygon points="44,210 214,210 299,130" stroke="#006456" stroke-width="3" fill="none"/>
+    <polyline points="44,210 129,153" stroke="#a33c1e" stroke-width="2.6" fill="none"/>
+    <polyline points="214,210 129,153" stroke="#a33c1e" stroke-width="2.6" fill="none"/>
+    <polyline points="299,130 129,153" stroke="#a33c1e" stroke-width="2.6" fill="none"/>
+    <polyline points="189,210 201.5,198.24 226.5,198.24" stroke="#006456" stroke-width="2.3" fill="none"/>
+    <text x="29" y="229" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#123337">A</text>
+    <text x="221" y="234" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#123337">B</text>
+    <text x="315" y="136" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#123337">C</text>
+    <text x="145" y="123" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#123337">D</text>
+    <circle cx="129" cy="153" r="4" stroke="#a33c1e" stroke-width="3" fill="#a33c1e"/>
+    <text x="144" y="146" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#a33c1e">S</text>
+    <text x="460" y="53" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">S в центре</text>
+    <text x="460" y="85" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">передней грани</text>
+    <polyline points="129,153 129,210" stroke="#34468b" stroke-width="3" fill="none"/>
+    <polyline points="129,199 145.4,199 145.4,210" stroke="#34468b" stroke-width="2.3" fill="none"/>
+    <text x="129" y="234" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#34468b">H</text>
+    <text x="460" y="148" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">H — середина AB</text>
+    <text x="460" y="198" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#34468b">SH = 12/2 = 6 см</text>
+  </g>
+</svg>

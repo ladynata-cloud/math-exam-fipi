@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">В незаполненной части бака помещается 3,2 литра. Из вытесненных 4,4 литра ещё 1,2 литра уйдут через край.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="54,101 293,101 293,203 54,203" stroke="none" stroke-width="0" fill="#b6e5d9"/>
+    <polygon points="54,39 293,39 293,101 54,101" stroke="none" stroke-width="0" fill="#ffd1ab"/>
+    <text x="173.5" y="79" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123337">3,2 л</text>
+    <polyline points="54,101 293,101" stroke="#34468b" stroke-width="2.5" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="54,39 54,203 293,203 293,39" stroke="#123337" stroke-width="3.5" fill="none"/>
+    <polyline points="54,191 66,191 66,203" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="281,203 281,191 293,191" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <text x="173.5" y="162" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">Вода</text>
+    <text x="173.5" y="235" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Дно 800 см²</text>
+    <polyline points="301,39 321,39 321,101 301,101" stroke="#a33c1e" stroke-width="2.6" fill="none"/>
+    <text x="359" y="78" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#a33c1e">4 см</text>
+    <polyline points="54,39 293,39 323,20 452,20" stroke="#a33c1e" stroke-width="2.7" fill="none"/>
+    <polyline points="452,20 452,58" stroke="#a33c1e" stroke-width="2.7" fill="none"/>
+    <polyline points="446.92,48.24 452,58 457.08,48.24" stroke="#a33c1e" stroke-width="2.7" fill="none"/>
+    <text x="463" y="90" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#a33c1e">1,2 л</text>
+    <text x="466" y="122" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">через край</text>
+    <text x="447" y="175" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123337">4,4 − 3,2 = 1,2</text>
+  </g>
+</svg>

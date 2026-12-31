@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">После перемещения E отношения AD к AB и AE к AC равны одной трети. Треугольники ADE и ABC подобны, отрезки DE и BC параллельны.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="44,200 140,200 76,144.57" stroke="none" stroke-width="3" fill="#b6e5d9"/>
+    <polygon points="44,200 332,200 140,33.72" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="140,200 76,144.57" stroke="#006456" stroke-width="4" fill="none"/>
+    <polyline points="140,33.72 332,200" stroke="#006456" stroke-width="4" fill="none"/>
+    <text x="25" y="214" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">A</text>
+    <text x="354" y="214" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">B</text>
+    <text x="118" y="34" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">C</text>
+    <text x="140" y="231" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">D</text>
+    <text x="54" y="138" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">E</text>
+    <text x="92" y="227" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">6</text>
+    <text x="36" y="168" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">4</text>
+    <text x="453" y="59" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">AD/AB = 6/18</text>
+    <text x="453" y="106" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">AE/AC = 4/12</text>
+    <polyline points="336,134 572,134" stroke="#d1dfdc" stroke-width="2" fill="none"/>
+    <text x="453" y="175" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">DE/BC = 1/3</text>
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Пример с десятью общими снимками. Только вода на восьми снимках, только птицы на семи, ещё на пяти нет ни воды, ни птиц.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="15,49 310,49 310,228 15,228" stroke="#123337" stroke-width="2.3" fill="#ffffff"/>
+    <text x="94" y="35" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">Вода</text>
+    <text x="225" y="35" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#34468b">Птицы</text>
+    <polygon points="165,74.01 167.91,76.24 170.71,78.6 173.4,81.1 175.96,83.72 178.4,86.45 180.71,89.3 182.89,92.25 184.92,95.3 186.8,98.44 188.54,101.67 190.12,104.98 191.55,108.36 192.82,111.8 193.92,115.29 194.86,118.84 195.63,122.42 196.23,126.04 196.66,129.68 196.91,133.34 197,137 196.91,140.66 196.66,144.32 196.23,147.96 195.63,151.58 194.86,155.16 193.92,158.71 192.82,162.2 191.55,165.64 190.12,169.02 188.54,172.33 186.8,175.56 184.92,178.7 182.89,181.75 180.71,184.7 178.4,187.55 175.96,190.28 173.4,192.9 170.71,195.4 167.91,197.76 165,199.99 165,199.99 162.09,197.76 159.29,195.4 156.6,192.9 154.04,190.28 151.6,187.55 149.29,184.7 147.11,181.75 145.08,178.7 143.2,175.56 141.46,172.33 139.88,169.02 138.45,165.64 137.18,162.2 136.08,158.71 135.14,155.16 134.37,151.58 133.77,147.96 133.34,144.32 133.09,140.66 133,137 133.09,133.34 133.34,129.68 133.77,126.04 134.37,122.42 135.14,118.84 136.08,115.29 137.18,111.8 138.45,108.36 139.88,104.98 141.46,101.67 143.2,98.44 145.08,95.3 147.11,92.25 149.29,89.3 151.6,86.45 154.04,83.72 156.6,81.1 159.29,78.6 162.09,76.24 165,74.01" stroke="none" stroke-width="0" fill="#b6e5d9"/>
+    <circle cx="119" cy="137" r="78" stroke="#006456" stroke-width="3" fill="none"/>
+    <circle cx="211" cy="137" r="78" stroke="#34468b" stroke-width="3" fill="none"/>
+    <text x="85" y="146" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123337">8</text>
+    <text x="165" y="146" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123337">10</text>
+    <text x="248" y="146" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123337">7</text>
+    <text x="39" y="214" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#a33c1e">5</text>
+    <text x="452" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123337">Контрпример</text>
+    <text x="452" y="96" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">8 + 10 = 18</text>
+    <text x="452" y="136" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#34468b">10 + 7 = 17</text>
+    <polyline points="344,158 561,158" stroke="#006456" stroke-width="2" fill="none"/>
+    <text x="452" y="194" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">8 + 10 + 7 + 5 = 30</text>
+  </g>
+</svg>

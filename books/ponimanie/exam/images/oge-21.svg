@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Каждая полоска изображает весь бак. К трём заполненным долям за час прибавилось три, из них две ушли. После часа работы заполнено четыре доли из двенадцати.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="300" y="35" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">Бак разделён на 12 равных долей</text>
+    <text x="138" y="91" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">Вначале</text>
+    <polygon points="158,59 193,59 193,107 158,107" stroke="#123337" stroke-width="1.7" fill="#b6e5d9"/>
+    <polygon points="193,59 228,59 228,107 193,107" stroke="#123337" stroke-width="1.7" fill="#b6e5d9"/>
+    <polygon points="228,59 263,59 263,107 228,107" stroke="#123337" stroke-width="1.7" fill="#b6e5d9"/>
+    <polygon points="263,59 298,59 298,107 263,107" stroke="#123337" stroke-width="1.7" fill="#ffffff"/>
+    <polygon points="298,59 333,59 333,107 298,107" stroke="#123337" stroke-width="1.7" fill="#ffffff"/>
+    <polygon points="333,59 368,59 368,107 333,107" stroke="#123337" stroke-width="1.7" fill="#ffffff"/>
+    <polygon points="368,59 403,59 403,107 368,107" stroke="#123337" stroke-width="1.7" fill="#ffffff"/>
+    <polygon points="403,59 438,59 438,107 403,107" stroke="#123337" stroke-width="1.7" fill="#ffffff"/>
+    <polygon points="438,59 473,59 473,107 438,107" stroke="#123337" stroke-width="1.7" fill="#ffffff"/>
+    <polygon points="473,59 508,59 508,107 473,107" stroke="#123337" stroke-width="1.7" fill="#ffffff"/>
+    <polygon points="508,59 543,59 543,107 508,107" stroke="#123337" stroke-width="1.7" fill="#ffffff"/>
+    <polygon points="543,59 578,59 578,107 543,107" stroke="#123337" stroke-width="1.7" fill="#ffffff"/>
+    <text x="138" y="172" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">Через час</text>
+    <polygon points="158,140 193,140 193,188 158,188" stroke="#123337" stroke-width="1.7" fill="#b6e5d9"/>
+    <polygon points="193,140 228,140 228,188 193,188" stroke="#123337" stroke-width="1.7" fill="#b6e5d9"/>
+    <polygon points="228,140 263,140 263,188 228,188" stroke="#123337" stroke-width="1.7" fill="#b6e5d9"/>
+    <polygon points="263,140 298,140 298,188 263,188" stroke="#123337" stroke-width="1.7" fill="#ffd1ab"/>
+    <polygon points="298,140 333,140 333,188 298,188" stroke="#123337" stroke-width="1.7" fill="#ffd1ab"/>
+    <polyline points="305,179 326,149" stroke="#a33c1e" stroke-width="3.2" fill="none"/>
+    <polyline points="305,149 326,179" stroke="#a33c1e" stroke-width="3.2" fill="none"/>
+    <polygon points="333,140 368,140 368,188 333,188" stroke="#123337" stroke-width="1.7" fill="#ffd1ab"/>
+    <polyline points="340,179 361,149" stroke="#a33c1e" stroke-width="3.2" fill="none"/>
+    <polyline points="340,149 361,179" stroke="#a33c1e" stroke-width="3.2" fill="none"/>
+    <polygon points="368,140 403,140 403,188 368,188" stroke="#123337" stroke-width="1.7" fill="#ffffff"/>
+    <polygon points="403,140 438,140 438,188 403,188" stroke="#123337" stroke-width="1.7" fill="#ffffff"/>
+    <polygon points="438,140 473,140 473,188 438,188" stroke="#123337" stroke-width="1.7" fill="#ffffff"/>
+    <polygon points="473,140 508,140 508,188 473,188" stroke="#123337" stroke-width="1.7" fill="#ffffff"/>
+    <polygon points="508,140 543,140 543,188 508,188" stroke="#123337" stroke-width="1.7" fill="#ffffff"/>
+    <polygon points="543,140 578,140 578,188 543,188" stroke="#123337" stroke-width="1.7" fill="#ffffff"/>
+    <text x="300" y="229" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">3 + 3 − 2 = 4 доли воды</text>
+  </g>
+</svg>

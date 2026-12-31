@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Отрезки разбиты на группы по 30 человек. В первом случае разницу сравнивают с четырьмя группами, во втором с пятью.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="28" y="37" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">100 %  —  120 человек</text>
+    <polygon points="28,52 98,52 98,102 28,102" stroke="#006456" stroke-width="2.2" fill="#b6e5d9"/>
+    <text x="63" y="85" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">30</text>
+    <polygon points="98,52 168,52 168,102 98,102" stroke="#006456" stroke-width="2.2" fill="#b6e5d9"/>
+    <text x="133" y="85" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">30</text>
+    <polygon points="168,52 238,52 238,102 168,102" stroke="#006456" stroke-width="2.2" fill="#b6e5d9"/>
+    <text x="203" y="85" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">30</text>
+    <polygon points="238,52 308,52 308,102 238,102" stroke="#006456" stroke-width="2.2" fill="#b6e5d9"/>
+    <text x="273" y="85" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">30</text>
+    <polyline points="28,109 28,116 308,116 308,109" stroke="#006456" stroke-width="2.4" fill="none"/>
+    <text x="476" y="59" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">30/120</text>
+    <text x="476" y="98" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#a33c1e">1/4 = 25 %</text>
+    <text x="28" y="152" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">100 %  —  150 человек</text>
+    <polygon points="28,167 98,167 98,217 28,217" stroke="#006456" stroke-width="2.2" fill="#b6e5d9"/>
+    <text x="63" y="200" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">30</text>
+    <polygon points="98,167 168,167 168,217 98,217" stroke="#006456" stroke-width="2.2" fill="#b6e5d9"/>
+    <text x="133" y="200" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">30</text>
+    <polygon points="168,167 238,167 238,217 168,217" stroke="#006456" stroke-width="2.2" fill="#b6e5d9"/>
+    <text x="203" y="200" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">30</text>
+    <polygon points="238,167 308,167 308,217 238,217" stroke="#006456" stroke-width="2.2" fill="#b6e5d9"/>
+    <text x="273" y="200" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">30</text>
+    <polygon points="308,167 378,167 378,217 308,217" stroke="#006456" stroke-width="2.2" fill="#b6e5d9"/>
+    <text x="343" y="200" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">30</text>
+    <polyline points="28,224 28,231 378,231 378,224" stroke="#006456" stroke-width="2.4" fill="none"/>
+    <text x="476" y="174" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">30/150</text>
+    <text x="476" y="213" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#a33c1e">1/5 = 20 %</text>
+  </g>
+</svg>

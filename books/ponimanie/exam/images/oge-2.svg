@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Маршрут по шоссе в клетках. Участки длиной 11, 11, 5 и 12 последовательно пройдены от почты в музей, обратно к почте, к повороту и в школу.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="300" y="35" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">Путь по шоссе в клетках</text>
+    <polygon points="27,90 181,90 181,140 27,140" stroke="#123337" stroke-width="2" fill="#b6e5d9"/>
+    <text x="104" y="123" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">11</text>
+    <polygon points="181,90 335,90 335,140 181,140" stroke="#123337" stroke-width="2" fill="#b6e5d9"/>
+    <text x="258" y="123" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">11</text>
+    <polygon points="335,90 405,90 405,140 335,140" stroke="#123337" stroke-width="2" fill="#ffd1ab"/>
+    <text x="370" y="123" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">5</text>
+    <polygon points="405,90 573,90 573,140 405,140" stroke="#123337" stroke-width="2" fill="#eef6f3"/>
+    <text x="489" y="123" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">12</text>
+    <text x="27" y="74" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#123337">Почта</text>
+    <polyline points="27,80 27,90" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="181" y="74" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#123337">Музей</text>
+    <polyline points="181,80 181,90" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="335" y="74" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#123337">Почта</text>
+    <polyline points="335,80 335,90" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="573" y="74" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#123337">Школа</text>
+    <polyline points="573,80 573,90" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="405,140 405,151" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="405" y="174" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#123337">Поворот</text>
+    <polyline points="27,151 27,161 335,161 335,151" stroke="#006456" stroke-width="2" fill="none"/>
+    <text x="181" y="188" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#006456">Туда и обратно</text>
+    <text x="300" y="229" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123337">39 · 1,5 = 58,5 км</text>
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Отрезки 5 см и 8 см только в распрямлённом положении соединяют концы отрезка длиной 13 см. Все три точки оказываются на одной прямой.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="300" y="40" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123337">Три точки на одной прямой</text>
+    <polyline points="40,120 240,120" stroke="#006456" stroke-width="7" fill="none"/>
+    <text x="140" y="96" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#006456">5 см</text>
+    <polyline points="240,120 560,120" stroke="#34468b" stroke-width="7" fill="none"/>
+    <text x="400" y="96" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#34468b">8 см</text>
+    <circle cx="40" cy="120" r="6" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <circle cx="240" cy="120" r="6" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <circle cx="560" cy="120" r="6" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <polyline points="40,146 40,171 560,171 560,146" stroke="#a33c1e" stroke-width="3" fill="none"/>
+    <text x="300" y="213" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#a33c1e">13 см</text>
+  </g>
+</svg>

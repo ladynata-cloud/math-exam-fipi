@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Луч CD совпал с лучом CB. Угол ACD в 116° стал внутренним, поэтому угол ABC равен 20°.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="503.48,64.7 129,201 437,201" stroke="#123337" stroke-width="3" fill="#eef6f3"/>
+    <polyline points="129,201 42,201" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="455.55,82.14 456.19,83.81 456.89,85.44 457.64,87.06 458.45,88.64 459.31,90.2 460.23,91.73 461.2,93.22 462.22,94.68 463.29,96.1 464.41,97.48 465.58,98.83 466.79,100.13 468.05,101.39 469.35,102.6 470.7,103.77 472.08,104.89 473.5,105.96 474.96,106.98 476.45,107.95 477.98,108.87 479.53,109.73 481.12,110.54" stroke="#006456" stroke-width="3" fill="none"/>
+    <polyline points="453.66,166.85 452.46,166.29 451.24,165.77 450,165.29 448.74,164.86 447.47,164.47 446.19,164.13 444.9,163.83 443.6,163.58 442.29,163.37 440.97,163.21 439.65,163.09 438.33,163.02 437,163 435.67,163.02 434.35,163.09 433.03,163.21 431.71,163.37 430.4,163.58 429.1,163.83 427.81,164.13 426.53,164.47 425.26,164.86 424,165.29 422.76,165.77 421.54,166.29 420.34,166.85 419.16,167.45 418,168.09 416.86,168.77 415.75,169.5 414.66,170.26 413.6,171.06 412.57,171.89 411.57,172.76 410.6,173.67 409.67,174.6 408.76,175.57 407.89,176.57 407.06,177.6 406.26,178.66 405.5,179.75 404.77,180.86 404.09,182 403.45,183.16 402.85,184.34 402.29,185.54 401.77,186.76 401.29,188 400.86,189.26 400.47,190.53 400.13,191.81 399.83,193.1 399.58,194.4 399.37,195.71 399.21,197.03 399.09,198.35 399.02,199.67 399,201" stroke="#a33c1e" stroke-width="3.5" fill="none"/>
+    <circle cx="129" cy="201" r="3" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="129" y="231" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">B</text>
+    <circle cx="437" cy="201" r="3" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="437" y="231" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">C</text>
+    <circle cx="42" cy="201" r="3" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="42" y="231" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">D</text>
+    <text x="525.48" y="70.7" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">A</text>
+    <polyline points="188,201 187.98,199.28 187.9,197.57 187.78,195.86 187.6,194.15 187.38,192.45 187.1,190.75 186.78,189.07 186.41,187.39 185.99,185.73 185.52,184.08 185.01,182.44 184.44,180.82" stroke="#34468b" stroke-width="3" fill="none"/>
+    <text x="232" y="191" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#34468b">20°</text>
+    <text x="434" y="136" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#006456">44°</text>
+    <text x="375" y="157" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#a33c1e">116°</text>
+    <text x="151" y="56" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">D → B → C</text>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">На отрезке от −2 до 5 горизонталь y = 21 касается графика при x = −1 и встречает его снова при x = 5. Это две точки наибольшего значения.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="23,148 575,148" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="565.24,153.08 575,148 565.24,142.92" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="184,233 184,15" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="189.08,24.76 184,15 178.92,24.76" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <text x="158" y="26" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">y</text>
+    <text x="575" y="176" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">x</text>
+    <text x="167" y="172" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">0</text>
+    <polyline points="40,43 543,43" stroke="#a33c1e" stroke-width="2.5" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="48,78 51.17,74.6 54.35,71.39 57.52,68.37 60.69,65.54 63.87,62.89 67.04,60.42 70.21,58.13 73.39,56.01 76.56,54.07 79.73,52.29 82.91,50.68 86.08,49.23 89.25,47.95 92.43,46.81 95.6,45.84 98.77,45.01 101.95,44.33 105.12,43.79 108.29,43.39 111.47,43.13 114.64,43.01 117.81,43.02 120.99,43.16 124.16,43.42 127.33,43.81 130.51,44.32 133.68,44.94 136.85,45.68 140.03,46.52 143.2,47.48 146.37,48.54 149.55,49.7 152.72,50.96 155.89,52.32 159.07,53.76 162.24,55.3 165.41,56.92 168.59,58.63 171.76,60.42 174.93,62.28 178.11,64.22 181.28,66.22 184.45,68.3 187.63,70.44 190.8,72.64 193.97,74.91 197.15,77.22 200.32,79.59 203.49,82.01 206.67,84.48 209.84,86.99 213.01,89.54 216.19,92.13 219.36,94.75 222.53,97.41 225.71,100.09 228.88,102.8 232.05,105.53 235.23,108.28 238.4,111.04 241.57,113.82 244.75,116.61 247.92,119.4 251.09,122.2 254.27,125 257.44,127.8 260.61,130.59 263.79,133.37 266.96,136.15 270.13,138.91 273.31,141.65 276.48,144.37 279.65,147.06 282.83,149.73 286,152.38 289.17,154.98 292.35,157.56 295.52,160.09 298.69,162.58 301.87,165.03 305.04,167.43 308.21,169.78 311.39,172.07 314.56,174.31 317.73,176.48 320.91,178.6 324.08,180.64 327.25,182.62 330.43,184.53 333.6,186.36 336.77,188.11 339.95,189.78 343.12,191.37 346.29,192.87 349.47,194.28 352.64,195.59 355.81,196.81 358.99,197.93 362.16,198.94 365.33,199.85 368.51,200.65 371.68,201.34 374.85,201.91 378.03,202.37 381.2,202.7 384.37,202.92 387.55,203 390.72,202.95 393.89,202.77 397.07,202.45 400.24,202 403.41,201.4 406.59,200.66 409.76,199.76 412.93,198.72 416.11,197.52 419.28,196.17 422.45,194.65 425.63,192.97 428.8,191.12 431.97,189.1 435.15,186.91 438.32,184.55 441.49,182 444.67,179.27 447.84,176.36 451.01,173.26 454.19,169.97 457.36,166.48 460.53,162.8 463.71,158.91 466.88,154.83 470.05,150.53 473.23,146.03 476.4,141.32 479.57,136.38 482.75,131.23 485.92,125.86 489.09,120.27 492.27,114.44 495.44,108.39 498.61,102.1 501.79,95.57 504.96,88.81 508.13,81.8 511.31,74.54 514.48,67.04 517.65,59.28 520.83,51.27 524,43" stroke="#006456" stroke-width="4" fill="none"/>
+    <polyline points="48,78 48,148" stroke="#006456" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+    <circle cx="48" cy="78" r="5" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <text x="48" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">−2</text>
+    <polyline points="116,43 116,148" stroke="#a33c1e" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+    <circle cx="116" cy="43" r="5" stroke="#a33c1e" stroke-width="3" fill="#a33c1e"/>
+    <text x="116" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">−1</text>
+    <polyline points="388,203 388,148" stroke="#006456" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+    <circle cx="388" cy="203" r="5" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <text x="388" y="132" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">3</text>
+    <polyline points="524,43 524,148" stroke="#a33c1e" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+    <circle cx="524" cy="43" r="5" stroke="#a33c1e" stroke-width="3" fill="#a33c1e"/>
+    <text x="524" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">5</text>
+    <text x="358" y="31" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#a33c1e">f(−1) = f(5) = 21</text>
+  </g>
+</svg>

@@ -185,6 +185,8 @@
     ["web-samples","50 примеров с запросами для адаптации","/pedagogam/50-trenazherov/","Материалы",[]],
     ["web-download","Как скачать и изменить тренажёр","/pedagogam/kak-skachat-i-adaptirovat-trenazher/","Материалы",[]],
     ["web-method","Педагогический веб-кодинг · методика","/articles/pedagogicheskiy-webcoding/","Материалы",[]],
+    ['check-understanding', 'Проверка на понимание · 5–11 классы', '/books/ponimanie/', 'Материалы', []],
+    ['check-exams', 'Проверка на понимание · ОГЭ и ЕГЭ', '/books/ponimanie/exam/', 'Материалы', []],
     ['teachers', 'Педагогам: материалы для уроков', '/pedagogam/', 'Материалы', ['учителю', 'рабочие листы']],
     ['sheet-fractions', 'Рабочий лист «Дроби без путаницы»', '/pedagogam/materialy/obyknovennye-drobi/', 'Материалы', ['5–6 классы']],
     ['sheet-percent', 'Самостоятельная «Проценты и целое»', '/pedagogam/materialy/procenty/', 'Материалы', ['6–9 классы']],
@@ -1832,6 +1834,17 @@
   function teacherDestination(text, state, context, booking, pathname) {
     text = text.replace(/[!?.,…]+/g, ' ').trim().replace(/\s+/g,' ');
     function show(message, ids, actions) { return curated('teacher-materials', message, ids, state, actions); }
+    // The two public editions have the same title. A schoolbook exercise
+    // number on its own must retain the textbook lookup.
+    if (!booking && /^(?:где |открыть |найти |покажи |пособие )?[«"]?проверк[ау] на понимание[»"]?(?: [·—-]?\s*(?:5[–-]11 класс(?:ы|ов)?|по номерам|к экзаменам|(?:огэ|егэ)(?: и егэ)?))?$/.test(text)) {
+      if (/5[–-]11/.test(text))
+        return show('Выберите класс, чтобы открыть три задачи и вопросы учителя.', ['check-understanding']);
+      if (/огэ|егэ|экзамен|номерам/.test(text))
+        return show('Выберите номер из книги или соберите свой лист. Для урока и повтора есть отдельные ссылки.', ['check-exams']);
+      return show('Семь тем по классам или подборка по номерам трёх экзаменационных книг.', ['check-understanding','check-exams']);
+    }
+    if (!booking && /^(?:собрать (?:свой )?лист (?:по номерам |для )?(?:огэ|егэ)(?: и егэ)?|65 (?:тем|номеров)(?: огэ и егэ)?)$/.test(text))
+      return show('Откройте каталог и отметьте нужные номера. Ключи учителя соберутся в том же порядке.', ['check-exams']);
     // The name printed on a workshop link must work when pasted back
     // into the search field, even if the heading mentions a lesson number.
     if (teacherPage(pathname) && pathname.indexOf('/deepseek/')>=0 && /^(?:с чего (?:мне )?начать|как начать работу)$/.test(text))

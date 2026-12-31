@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Два рулона дают по четыре целые ленты. В каждом остаётся по 2 м. Девятую ленту отрезают от третьего рулона.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="18" y="72" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Рулон 1</text>
+    <polygon points="130,42 230,42 230,87 130,87" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="180" y="72" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">4 м</text>
+    <polygon points="230,42 330,42 330,87 230,87" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="280" y="72" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">4 м</text>
+    <polygon points="330,42 430,42 430,87 330,87" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="380" y="72" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">4 м</text>
+    <polygon points="430,42 530,42 530,87 430,87" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="480" y="72" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">4 м</text>
+    <polygon points="530,42 580,42 580,87 530,87" stroke="#a33c1e" stroke-width="2.5" fill="#ffd1ab"/>
+    <text x="555" y="72" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#123337">2 м</text>
+    <text x="18" y="138" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Рулон 2</text>
+    <polygon points="130,108 230,108 230,153 130,153" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="180" y="138" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">4 м</text>
+    <polygon points="230,108 330,108 330,153 230,153" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="280" y="138" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">4 м</text>
+    <polygon points="330,108 430,108 430,153 330,153" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="380" y="138" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">4 м</text>
+    <polygon points="430,108 530,108 530,153 430,153" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="480" y="138" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">4 м</text>
+    <polygon points="530,108 580,108 580,153 530,153" stroke="#a33c1e" stroke-width="2.5" fill="#ffd1ab"/>
+    <text x="555" y="138" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#123337">2 м</text>
+    <text x="18" y="204" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Рулон 3</text>
+    <polygon points="130,174 230,174 230,219 130,219" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="180" y="204" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">4 м</text>
+    <text x="355" y="29" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">18 м</text>
+    <polyline points="130,22 309,22" stroke="#006456" stroke-width="2" fill="none"/>
+    <polyline points="401,22 580,22" stroke="#006456" stroke-width="2" fill="none"/>
+    <polygon points="230,174 580,174 580,219 230,219" stroke="#006456" stroke-width="2" fill="#ffffff"/>
+    <text x="404" y="204" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">осталось 14 м</text>
+  </g>
+</svg>
