@@ -1,4 +1,4 @@
-/* Enhancements for the three existing chapter VII §2 units. Course state,
+/* Enhancements for the six existing chapter VII units. Course state,
    proofs, free constructions, export and guided steps still belong to lesson.js. */
 (function(root){
   'use strict';
@@ -28,17 +28,14 @@
      start:{a:6,b:3,height:4},quick:'Поменять основания'}
   ][i];
   const ranges=GeoInvestigations.controls[id];
-  const exerciseSets=[
-    [[555,4],556,557,558,559,[560,3],561,562,563],
-    [[564,4],565,566,[567,2],568,[569,3],570,571,572,573,[574,2],575,576,[577,2]],
-    [[578,3],579,580]
-  ];
-  const point=57+i;
+  const chapter=AreaChapter(COURSE_CONFIG,demo);
+  const point=chapter.first;
+  let journal;
   const el=(html)=>{const slot=document.createElement('div');slot.innerHTML=html;return slot.firstElementChild};
   const get=(host,sel)=>host.querySelector(sel);
   function openStore(catalog,notify,unit){
     // No reads, writes, legacy events or history checkpoints during a presentation.
-    if(!demo)return GeoStore.open(catalog,message=>{
+    if(!demo)return journal=GeoStore.open(catalog,message=>{
       // A problem updating the legacy journal must not mask a failed save.
       if(message.includes('старый журнал')&&!document.querySelector('#storage-notice').hidden)return;
       notify(message);
@@ -48,23 +45,9 @@
   }
   function protectLinks(){
     if(demo||document.getElementById('storage-notice').hidden)return;
-    for(const a of document.querySelectorAll('.as-topics a,.sidebar a,.as-next,.stage-footer a,.topbar a')){
+    for(const a of document.querySelectorAll('.as-topics a,.sidebar a,.as-next,.stage-footer a,.topbar a,.av-panel a[href*=".html"]')){
       a.target='_blank';a.rel='noopener';
     }
-  }
-  function book(key,part=1){
-    return '../textbook/'+(location.protocol==='file:'?'index.html':'')+'#atanasyan-7-9-'+key+'-part-'+part;
-  }
-  function library(){
-    const links=exerciseSets[i].flatMap(item=>{
-      const [n,count]=Array.isArray(item)?item:[item,1];
-      return Array.from({length:count},(_,j)=>'<a href="'+book('main-'+n,j+1)+'">'+n+(count===1?'':'абвг'[j])+'</a>');
-    }).join('');
-    const checks=[[5],[6,7],[8]][i].map(n=>'<a href="'+book('selfcheck-chapter-7-'+n)+'">Вопрос '+n+'</a>').join('');
-    return '<details class="as-book"><summary>Задачи № '+['555–563','564–577','578–580'][i]+' и вопросы главы</summary>'+
-      '<p>Задачник откроется в соседней вкладке. Здесь останется твой чертёж.</p><div class="as-numbers">'+links+'</div>'+
-      (i===2?'':'<p>В № '+(i===0?'560в':'570')+' проверь, может ли существовать фигура с такими данными.</p>')+
-      '<div class="as-numbers"><a href="'+book('theory-'+point)+'">Теория · п. '+point+'</a>'+checks+'</div></details>';
   }
   let frame=0, stopMotion=()=>{};
   // Keep the shared navigator accessible without obscuring answer buttons.
@@ -173,14 +156,14 @@
     progress.title='Скачать прогресс';
     get(progress,'.progress-compact').innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3V15M7 10l5 5 5-5M4 16v5h16v-5"/></svg>';
     const bar=document.querySelector('.lesson-head');
-    bar.innerHTML='<div class="as-top"><h1>Площади фигур <span>8 класс · VII · § 2</span></h1>'+
+    bar.innerHTML='<div class="as-top"><h1><a class="av-home" href="#chapter">Площадь <span>8 класс · Глава VII ▾</span></a></h1>'+
       '<button class="as-share" type="button"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 7l3-3a5 5 0 017 7l-3 3m-3 3l-3 3a5 5 0 01-7-7l3-3m1 6l8-8"/></svg>Ссылка для показа</button></div><div class="as-copy" role="status" hidden></div>'+
-      '<nav class="as-topics" aria-label="Темы параграфа">'+ids.map((n,j)=>
-        '<a href="'+url(j)+'" '+(i===j?'aria-current="page"':'')+'><svg viewBox="0 0 34 22" aria-hidden="true"><path d="'+icons[j]+'"/></svg><span><b>'+(57+j)+'</b> '+title[j]+'</span></a>').join('')+'</nav>';
-    document.querySelector('.sidebar').insertAdjacentHTML('afterbegin',library());
+      (i<0?chapter.nav():'<nav class="as-topics" aria-label="Темы параграфа">'+ids.map((n,j)=>
+        '<a href="'+url(j)+'" '+(i===j?'aria-current="page"':'')+'><svg viewBox="0 0 34 22" aria-hidden="true"><path d="'+icons[j]+'"/></svg><span><b>'+(57+j)+'</b> '+title[j]+'</span></a>').join('')+'</nav>');
+    document.querySelector('.sidebar').insertAdjacentHTML('afterbegin',chapter.library());
     for(const a of document.querySelectorAll('.as-book a')){a.target='_blank';a.rel='noopener';}
     document.querySelector('.as-share').onclick=async()=>{
-      const clean='https://mathexam.space/geometry-course/atlas/'+id+'.html?demo=1';
+      const clean='https://mathexam.space/geometry-course/atlas/'+id+'.html?demo=1'+chapter.shareHash();
       const box=get(bar,'.as-copy');box.hidden=false;
       box.innerHTML='<label>Показ с начала, без личных ответов<input readonly aria-label="Ссылка на показ"></label><button type="button">Закрыть</button>';
       const input=get(box,'input');input.value=clean;
@@ -191,12 +174,17 @@
     if(demo){
       document.body.classList.add('area-demo');
       document.querySelector('#export-progress').hidden=true;
-      get(bar,'.as-top').insertAdjacentHTML('afterend','<p class="as-demo">Показ без сохранения · <a href="'+id+'.html">В свой урок</a></p>');
+      get(bar,'.as-top').insertAdjacentHTML('afterend','<p class="as-demo">Показ без сохранения · <a class="av-own" href="'+id+'.html">В свой урок</a></p>');
       document.querySelector('.container>footer').textContent='Режим показа. В этом уроке ответы остаются только до перезагрузки.';
     }
     const nav=document.querySelector('.stage-nav');
-    nav.addEventListener('click',()=>stopMotion());
-    window.addEventListener('pagehide',()=>stopMotion());
+    nav.addEventListener('click',pause);
+    window.addEventListener('pagehide',pause);
+    chapter.attach(bar,pause,protectLinks,()=>journal?.all().units);
+  }
+  function pause(){
+    stopMotion();
+    root.AreaChapterLesson?.pause?.();
   }
   function reasoning(m){
     if(id===trap&&m.a===m.b)return 'При равных основаниях получился параллелограмм. К его основанию прибавилась такая же длина. После деления на два получаем S = a · h. Верни разные основания, чтобы снова увидеть трапецию.';
@@ -218,6 +206,7 @@
     return 'Длина AE равна AD + BC. Диагональ AC показывает второй способ — сложить площади двух треугольников.';
   }
   function mount(host,unused,saved,onChange){
+    if(i<0)return AreaChapterLesson.mount(host,id,saved,onChange);
     stopMotion();
     const st=GeoInvestigations.clean(id,saved),v=st.values;
     if(!st.opened)Object.assign(v,data.start);
@@ -341,6 +330,8 @@
   }
   function matchMediaSafe(){return !root.matchMedia||root.matchMedia('(prefers-reduced-motion: reduce)').matches;}
   function proofFigure(step){
+    if(i<0)return AreaChapterLesson.proofFigure?.(step)||
+      GeoProofDiagrams.figure((COURSE_CONFIG.topicProof||COURSE_CONFIG.proof).id,step);
     const v=data.start;
     const caption=id===para?
       ['DH и CK — перпендикуляры к прямой AB. Как заполнить треугольник BCK?',
@@ -352,6 +343,7 @@
     return '<figure class="as-proof"><div>'+svg(id,v,id===para&&step?1:0,{prefix:'proof',proof:true,diagonal:step>=1})+'</div><figcaption>'+caption+'</figcaption></figure>';
   }
   function taskFigure(unit,task,opts){
+    if(i<0)return GeoTaskDiagrams.figure(unit,task,opts);
     const scene=GeoTaskDiagrams.model(unit,task,opts);
     if(id===para){
       // H may lie at or beyond B. The ray HA always exists.
@@ -388,11 +380,15 @@
   }
   function nextLink(){
     const attrs=!demo&&!document.getElementById('storage-notice').hidden?' target="_blank" rel="noopener"':'';
-    return i<2?'<a class="as-next"'+attrs+' href="'+url(i+1)+'">'+(i===0?'Узнать, откуда берётся половина':'Сложить площади двух треугольников')+' · '+(point+1)+' →</a>':
-      '<a class="as-next"'+attrs+' href="../index.html#course">Вернуться к темам курса →</a>';
+    return chapter.next(attrs);
   }
   function render(host,st){
     const n=st.stage;
+    if(id==='pythagoras'){
+      const links=document.querySelectorAll('.av-nav [data-point]');
+      links.forEach(link=>link.removeAttribute('aria-current'));
+      links[n===0?1:0]?.setAttribute('aria-current','page');
+    }
     // Keep sibling lessons available when storage is disabled.
     protectLinks();
     if(demo)host.querySelectorAll('[data-action="download"]').forEach(button=>button.hidden=true);
@@ -404,7 +400,18 @@
       btn.setAttribute('aria-label',(idx+1)+' '+steps[s]+(completed[s]?' · выполнено':''));
       btn.innerHTML='<span>'+(completed[s]?'✓':idx+1)+'</span> '+steps[s];
     });
-    if(n===0){
+    if(n===0&&i<0){
+      const place=el('<div class="av-lesson-idea"></div>');
+      get(host,':scope > .research-svg').replaceWith(place);
+      AreaChapterLesson.idea(place,st);
+      if(get(place,'h2'))get(host,':scope > h2').remove();
+      const extra=get(host,'#extra-model');
+      if(extra?.childElementCount){
+        const more=el('<details><summary>Ещё одна модель из курса</summary></details>');
+        extra.before(more);more.append(extra);
+      }
+    }
+    if(n===0&&i>=0){
       const v=st.research?GeoInvestigations.clean(id,st.research).values:data.start;
       const m=model(id,v,1);
       const law=get(host,'.law');
@@ -430,7 +437,8 @@
       if(task&&figure)task.before(figure);
       const input=get(host,'#answer'),feedback=get(host,'#answer-feedback');
       if(input){
-        input.setAttribute('inputmode','decimal');
+        // Some independent tasks require a yes/no answer or an expression.
+        if(i>=0)input.setAttribute('inputmode','decimal');
         input.oninput=()=>{feedback.textContent='';};
       }
     }
@@ -453,6 +461,6 @@
     }
   }
   header();
-  synthesis();
-  root.AreaStudio={pause:()=>stopMotion(),openStore,mount,proofFigure,taskFigure,render,finish};
+  if(i>=0)synthesis();
+  root.AreaStudio={pause,openStore,mount,proofFigure,taskFigure,render,finish};
 })(window);

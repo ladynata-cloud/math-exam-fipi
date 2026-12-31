@@ -50,10 +50,28 @@ for p in sorted((D/'trainers').glob('*.html')) if not target else []:
 if not target:(D/'data/legacy.json').write_text(json.dumps(legacy,ensure_ascii=False,indent=2)+'\n')
 (D/'atlas').mkdir(exist_ok=True)
 helptext='<details><summary>Нужна помощь с вычислениями?</summary><p><strong>Знаки.</strong> Разность a−(−b)=a+b. Квадрат отрицательного числа положителен: (−3)²=9.</p><p><strong>Дроби.</strong> 2/3+1/4=8/12+3/12=11/12. При делении умножай на обратную дробь: (2/3):(4/5)=5/6.</p><p><strong>Пропорция.</strong> Из a/b=c/d при ненулевых b,d следует ad=bc. Сначала сопоставь одинаковые роли сторон.</p><p><strong>Корни.</strong> √(a²)=модуль a. Длина положительна. √(a+b) обычно не равен √a+√b.</p><p><strong>Формулы.</strong> (a±b)²=a²±2ab+b², a²−b²=(a−b)(a+b).</p><p><strong>Единицы.</strong> 1 м=100 см, но 1 м²=10000 см². Сначала переведи к одним единицам.</p></details>'
-area_units=('area-parallelogram','area-triangle','area-trapezoid')
+area_modules={'area-basics':'area-fundamentals.js','pythagoras':'area-pythagoras.js','heron':'area-heron.js'}
+area_units=('area-parallelogram','area-triangle','area-trapezoid',*area_modules)
+
+def area_cards():
+ # Keep the whole printed numbering (including subparts) with the book.
+ lessons=json.loads((D/'textbook/data/course.json').read_text())['lessons']
+ cards=[]
+ for l in lessons:
+  s=l['source']
+  if s.get('chapter')!='VII':continue
+  n=int(s.get('point') or s['exercise'])
+  key={'theory':'theory-','selfcheck':'selfcheck-chapter-7-','main':'main-'}[s['collection']]
+  part=int(l['id'].rsplit('-',1)[1])
+  if l['id']!=f'atanasyan-7-9-{key}{n}-part-{part}':raise ValueError(l['id'])
+  if key=='main-':cards.append([n,part,s.get('subpart','')])
+ if len(cards)!=169 or len(set((n,p) for n,p,_ in cards))!=169 or {r[0] for r in cards}!=set(range(541,640)):
+  raise ValueError('Review updated chapter VII exercise numbers')
+ return sorted(cards)
+
 
 def area_lesson(lesson):
- # Use the same state machine and proof dependencies. Only these three
+ # Use the same state machine and proof dependencies. Only these six
  # standalone documents need the additional displays and a demo-only store.
  hooks=[
   ('store=GeoStore.open(', 'store=AreaStudio.openStore('),
@@ -110,12 +128,14 @@ for u in units:
  if u['id'] in area_units:
   lesson_assets.extend(['area-model.js','area-transfer.js'])
   if u['id']=='area-triangle': lesson_assets.append('area-triangle-relations.js')
-  lesson_assets.append('area-studio.js')
+  cfg['areaCards']=area_cards()
+  if u['id'] in area_modules: lesson_assets.append(area_modules[u['id']])
+  lesson_assets.extend(['area-park.js','area-chapter.js','area-studio.js'])
   lesson=area_lesson(lesson)
  scripts=data('COURSE_CONFIG',cfg)+''.join(js(f) for f in lesson_assets)+lesson
  page=shell(u['title'],body,scripts,True)
  if u['id'] in area_units:
-  page=page.replace('</style>',(A/'area-studio.css').read_text()+'</style>',1)
+  page=page.replace('</style>',(A/'area-studio.css').read_text()+(A/'area-chapter.css').read_text()+'</style>',1)
  if u['id']=='area-triangle':
   page=page.replace('</style>','@media(max-width:420px){.lesson-head h1{font-size:clamp(25px,7vw,30px);overflow-wrap:anywhere}}</style>',1)
  if u['id']=='angles':
