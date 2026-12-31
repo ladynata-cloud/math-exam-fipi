@@ -594,10 +594,10 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/centers.html": {
-      "beforeSha256": "98bcaf08ac3a3d4f045714082254cf38b3c8a772e941470db58d39a53886e4fa",
-      "afterSha256": "7a5b33c289ed9637ed7ec4d9c50913d55ebc1350f093ba85b222c2dd4338ee8c",
+      "beforeSha256": "b8c634174e4141d599b474ef5cc134f8f3b6f5432ff711075c6930d82d9897d3",
+      "afterSha256": "7ad69cfdffbe97252dbe443666a9b71c95023343b22ea80d53eeea49a4b710a1",
       "placement": "before-head-close",
-      "sourceSha": "c836914689950eb787cd44723d630c82da0faff5"
+      "sourceSha": "ef089d88c9d08359f4dd81c55828fa33df164f95"
     },
     "geometry-course/atlas/central.html": {
       "beforeSha256": "bfc3621220da576bfdbc9c7ff3dcc4a1bea5d71b3e069e2941431302f6fc5705",
@@ -714,10 +714,10 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/midline.html": {
-      "beforeSha256": "3d230bc07845de29f0beb4b031317c5c004abe95b5e84c4fdcf8a93899052d9a",
-      "afterSha256": "ae5d7f1116d7a92b7609c814c330c52439463717cff0459de70daf5183848150",
+      "beforeSha256": "3163a8f82d484eaeb70537342f5149a1d0af1b59d92db95d36423f707a194ebc",
+      "afterSha256": "37704142cbdc1a5c46f8db46ab8b2dc17d2a5b29f30debea770a26ae7de55418",
       "placement": "before-head-close",
-      "sourceSha": "c836914689950eb787cd44723d630c82da0faff5"
+      "sourceSha": "ef089d88c9d08359f4dd81c55828fa33df164f95"
     },
     "geometry-course/atlas/movement.html": {
       "beforeSha256": "b656d2d669b852bf8898e2c20665f713e59f3316553a0e528e2de64d8d625a8b",
@@ -768,10 +768,10 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/projections.html": {
-      "beforeSha256": "cfe80044a8aea6eabb3afb65b55eb11ce1cb3af22315bf9a3bc8121ca372a234",
-      "afterSha256": "e59e70e5bd7d3475fc871333ba252d8212759c9b9dbe8d2c22ac8d92f94447fb",
+      "beforeSha256": "7c5d18bfcbd92d0efe23b168b869000a436b7b2ceea8213f2bec866e11ead00e",
+      "afterSha256": "59e8a24dd9e1419ccf614502f65fc46de95169f8ae7c56f1216372ea15d943d4",
       "placement": "before-head-close",
-      "sourceSha": "c836914689950eb787cd44723d630c82da0faff5"
+      "sourceSha": "ef089d88c9d08359f4dd81c55828fa33df164f95"
     },
     "geometry-course/atlas/pythagoras.html": {
       "beforeSha256": "2f5fd4b3a17c4c95a01dbc57d52e08cafeda3f5c297e451798d2b6336ce4473a",
@@ -810,10 +810,10 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/similarity-measure.html": {
-      "beforeSha256": "d8fe46f8a780d70986c68ef7c37856791457636de6303045e786cf330f551be0",
-      "afterSha256": "c6e156258280a6db7f0c578abe9e4dc5e81a2311e3375ce94093b7bc7de3cc9f",
+      "beforeSha256": "4dccd25c6601bb2b898863acec645aedbbe36fc2ad919da470ce6735f65e064a",
+      "afterSha256": "e626d27796f41b25f6c8990eaf73f744d5d60033cd3ab0c8531ebeadd7260e90",
       "placement": "before-head-close",
-      "sourceSha": "c836914689950eb787cd44723d630c82da0faff5"
+      "sourceSha": "ef089d88c9d08359f4dd81c55828fa33df164f95"
     },
     "geometry-course/atlas/similarity-method.html": {
       "beforeSha256": "b62be6c44d753a916242062011429cb17b1276591ea29b8b7618d68499a6286e",
@@ -822,16 +822,16 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/similarity-signs.html": {
-      "beforeSha256": "7f20ff0fbaf6adf7e96ed8d257f9a43354811b549d4238f0124c715cd56c01ad",
-      "afterSha256": "c3fe1e542e80ce467b58df26c73250c79447467fc3cf39c4f878831787dda6b1",
+      "beforeSha256": "a20a4a800e4a3c1649e72a084fb34fe88b40da9d562e278d12a94bb9aec2ba59",
+      "afterSha256": "4e06ef8adf27dc27137dab18e45764e9f749e5f19e7d30dc0fd463145a66c9f1",
       "placement": "before-head-close",
-      "sourceSha": "c836914689950eb787cd44723d630c82da0faff5"
+      "sourceSha": "ef089d88c9d08359f4dd81c55828fa33df164f95"
     },
     "geometry-course/atlas/similarity.html": {
-      "beforeSha256": "fa1bd8466ac3b41bf21d487885747419e03e8652bd9460724ec6a7b94226a425",
-      "afterSha256": "dea0a13163776e7055b48fbc983d14dc92d900f0f88a529ea73183bed7fd2d91",
+      "beforeSha256": "7ab13c170d9b1fed55bb95d6215e8f950e460289fc91b6042b6c87880e92d05d",
+      "afterSha256": "57f1518cf2688feefdeaa503d02d2b368b9dc226bcc2079c778e544cd8dc0c59",
       "placement": "before-head-close",
-      "sourceSha": "c836914689950eb787cd44723d630c82da0faff5"
+      "sourceSha": "ef089d88c9d08359f4dd81c55828fa33df164f95"
     },
     "geometry-course/atlas/sine-rule.html": {
       "beforeSha256": "5881748feeb52f0afa8d2d2e295dbabcc0505bed108b6f15da69afda1afea248",
@@ -894,10 +894,10 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/trig-right.html": {
-      "beforeSha256": "65ad467441b50d51eadc02cd5628f10d0a2fc00da27ad30396dceaad5ed90814",
-      "afterSha256": "e971b4da3472852015f5409b8f68fb1be52c3cfa1f7d33b36c679a874cf78e0e",
+      "beforeSha256": "d75c9327dc6d74bb675773f1fc1f58dba849550760d2a17e9d3df0bedc14c7c0",
+      "afterSha256": "948a33f459ea014642e45dcee013e73a6d444140d439b4f80a5ead004ccee481",
       "placement": "before-head-close",
-      "sourceSha": "c836914689950eb787cd44723d630c82da0faff5"
+      "sourceSha": "ef089d88c9d08359f4dd81c55828fa33df164f95"
     },
     "geometry-course/atlas/vector-add.html": {
       "beforeSha256": "0b814828bcbcafdcc8fd1ea8ae593a5b42c1190011dc38b461139fafbc459e3c",
@@ -11961,6 +11961,118 @@
         "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
       },
       "reason": "Bind the revised Grade 8 similarity lesson to its committed source and retain the exact navigator pair.",
+      "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "c836914689950eb787cd44723d630c82da0faff5",
+      "sourceBaseSha": "ef089d88c9d08359f4dd81c55828fa33df164f95",
+      "task": "docs/tasks/ATANASYAN_FIELD_CHECK.md",
+      "changedPaths": [
+        "geometry-course/atlas/centers.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "98bcaf08ac3a3d4f045714082254cf38b3c8a772e941470db58d39a53886e4fa",
+        "afterSha256": "7a5b33c289ed9637ed7ec4d9c50913d55ebc1350f093ba85b222c2dd4338ee8c",
+        "placement": "before-head-close",
+        "sourceSha": "c836914689950eb787cd44723d630c82da0faff5"
+      },
+      "reason": "Bind the Grade 8 field survey revision to the committed lesson. Preserve both navigator includes.",
+      "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "c836914689950eb787cd44723d630c82da0faff5",
+      "sourceBaseSha": "ef089d88c9d08359f4dd81c55828fa33df164f95",
+      "task": "docs/tasks/ATANASYAN_FIELD_CHECK.md",
+      "changedPaths": [
+        "geometry-course/atlas/midline.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "3d230bc07845de29f0beb4b031317c5c004abe95b5e84c4fdcf8a93899052d9a",
+        "afterSha256": "ae5d7f1116d7a92b7609c814c330c52439463717cff0459de70daf5183848150",
+        "placement": "before-head-close",
+        "sourceSha": "c836914689950eb787cd44723d630c82da0faff5"
+      },
+      "reason": "Bind the Grade 8 field survey revision to the committed lesson. Preserve both navigator includes.",
+      "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "c836914689950eb787cd44723d630c82da0faff5",
+      "sourceBaseSha": "ef089d88c9d08359f4dd81c55828fa33df164f95",
+      "task": "docs/tasks/ATANASYAN_FIELD_CHECK.md",
+      "changedPaths": [
+        "geometry-course/atlas/projections.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "cfe80044a8aea6eabb3afb65b55eb11ce1cb3af22315bf9a3bc8121ca372a234",
+        "afterSha256": "e59e70e5bd7d3475fc871333ba252d8212759c9b9dbe8d2c22ac8d92f94447fb",
+        "placement": "before-head-close",
+        "sourceSha": "c836914689950eb787cd44723d630c82da0faff5"
+      },
+      "reason": "Bind the Grade 8 field survey revision to the committed lesson. Preserve both navigator includes.",
+      "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "c836914689950eb787cd44723d630c82da0faff5",
+      "sourceBaseSha": "ef089d88c9d08359f4dd81c55828fa33df164f95",
+      "task": "docs/tasks/ATANASYAN_FIELD_CHECK.md",
+      "changedPaths": [
+        "geometry-course/atlas/similarity-measure.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "d8fe46f8a780d70986c68ef7c37856791457636de6303045e786cf330f551be0",
+        "afterSha256": "c6e156258280a6db7f0c578abe9e4dc5e81a2311e3375ce94093b7bc7de3cc9f",
+        "placement": "before-head-close",
+        "sourceSha": "c836914689950eb787cd44723d630c82da0faff5"
+      },
+      "reason": "Bind the Grade 8 field survey revision to the committed lesson. Preserve both navigator includes.",
+      "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "c836914689950eb787cd44723d630c82da0faff5",
+      "sourceBaseSha": "ef089d88c9d08359f4dd81c55828fa33df164f95",
+      "task": "docs/tasks/ATANASYAN_FIELD_CHECK.md",
+      "changedPaths": [
+        "geometry-course/atlas/similarity-signs.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7f20ff0fbaf6adf7e96ed8d257f9a43354811b549d4238f0124c715cd56c01ad",
+        "afterSha256": "c3fe1e542e80ce467b58df26c73250c79447467fc3cf39c4f878831787dda6b1",
+        "placement": "before-head-close",
+        "sourceSha": "c836914689950eb787cd44723d630c82da0faff5"
+      },
+      "reason": "Bind the Grade 8 field survey revision to the committed lesson. Preserve both navigator includes.",
+      "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "c836914689950eb787cd44723d630c82da0faff5",
+      "sourceBaseSha": "ef089d88c9d08359f4dd81c55828fa33df164f95",
+      "task": "docs/tasks/ATANASYAN_FIELD_CHECK.md",
+      "changedPaths": [
+        "geometry-course/atlas/similarity.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "fa1bd8466ac3b41bf21d487885747419e03e8652bd9460724ec6a7b94226a425",
+        "afterSha256": "dea0a13163776e7055b48fbc983d14dc92d900f0f88a529ea73183bed7fd2d91",
+        "placement": "before-head-close",
+        "sourceSha": "c836914689950eb787cd44723d630c82da0faff5"
+      },
+      "reason": "Bind the Grade 8 field survey revision to the committed lesson. Preserve both navigator includes.",
+      "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "c836914689950eb787cd44723d630c82da0faff5",
+      "sourceBaseSha": "ef089d88c9d08359f4dd81c55828fa33df164f95",
+      "task": "docs/tasks/ATANASYAN_FIELD_CHECK.md",
+      "changedPaths": [
+        "geometry-course/atlas/trig-right.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "65ad467441b50d51eadc02cd5628f10d0a2fc00da27ad30396dceaad5ed90814",
+        "afterSha256": "e971b4da3472852015f5409b8f68fb1be52c3cfa1f7d33b36c679a874cf78e0e",
+        "placement": "before-head-close",
+        "sourceSha": "c836914689950eb787cd44723d630c82da0faff5"
+      },
+      "reason": "Bind the Grade 8 field survey revision to the committed lesson. Preserve both navigator includes.",
       "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
     },
     {

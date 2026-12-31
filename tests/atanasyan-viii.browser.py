@@ -328,43 +328,236 @@ def pairs(page, atlas):
     print("AA including permutations and counterexamples")
 
 
+def prediction(page, expected_cd):
+    loc = page.locator
+    expect(loc("input[name=distance]")).to_have_accessible_name(re.compile(r"\bCD\b"))
+    expect(loc(".sm-calculation")).to_have_js_property("open", False)
+    # At AB = BC = 35 the known AL and the unknown CD both equal 36.
+    # At AB = AL = 48 the known BC and the unknown CD both equal 12.
+    leak = re.compile(rf"\bCD\s*=\s*{expected_cd}\b")
+    chart = loc(".sm-chart svg")
+    assert not leak.search(chart.get_attribute("aria-label"))
+    for selector in (".sm-givens",".sm-hint",".sm-feedback"):
+        expect(loc(selector)).not_to_contain_text(leak)
+    visible = chart.locator("text").all_text_contents()
+    assert "D" not in visible
+    assert visible.count(str(expected_cd)) <= (1 if expected_cd in (12,36) else 0)
+
+
+def drag_station_left(page):
+    page.locator(".sm-chart").evaluate("e=>e.scrollIntoView({block:'center'})")
+    x,y = page.locator("[data-station] circle").first.evaluate(
+        "e=>{let r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}")
+    page.mouse.move(x,y)
+    page.mouse.down()
+    page.mouse.move(x-80,y,steps=6)
+    page.mouse.up()
+
+
 def fieldwork(page, atlas):
     loc = page.locator
-    for name, mistake, value, msg in (("final",16,48,""),("bay",36,1260,"высоту")):
+    page.set_viewport_size({"width":360,"height":740})
+    station = loc(".sm-station input")
+    reply = loc("input[name=distance]")
+    for name, mistake, value, start, target, new_ab, lengths in (
+        ("final",16,48,2,1,40,(32,24,16,12)), ("bay",36,1260,1,3,56,(36,24,20,9))
+    ):
         page.goto(atlas+"similarity.html#"+name)
+        expect(loc(".sm-pager [aria-current]")).to_have_attribute("href","#"+name)
         assert page.evaluate("document.activeElement.getBoundingClientRect().bottom<=innerHeight")
+        expect(loc(".sm-question h2")).to_be_in_viewport(ratio=1)
+        expect(reply).to_be_in_viewport(ratio=1)
+        expect(loc(".sm-station")).to_be_hidden()
+        expect(loc("[data-move]")).to_be_hidden()
+        expect(loc(".sm-calculation")).to_be_hidden()
+        drag_station_left(page)
+        expect(loc(".sm-givens")).to_contain_text("CD = "+str(lengths[start]))
         answer(page,mistake,False)
-        if msg:
-            expect(loc(".sm-feedback")).to_contain_text(msg)
+        expect(loc(".sm-feedback")).to_be_in_viewport(ratio=0.99)
+        mistake_text = loc(".sm-feedback").text_content()
         loc("[data-help]").tap()
-        expect(loc(".sm-hint")).to_be_visible()
+        expect(loc(".sm-feedback")).to_be_hidden()
+        expect(loc(".sm-feedback")).to_have_text(mistake_text)
+        expect(reply).to_have_attribute("aria-invalid","true")
+        expect(loc(".sm-calculation summary")).to_be_visible()
+        expect(loc(".sm-hint")).to_be_in_viewport(ratio=0.99)
+        if name=="bay":
+            for term in ("36 м","AC","площадь"):
+                expect(loc(".sm-feedback")).to_contain_text(term,ignore_case=True)
+            expect(loc("[data-base]").first).to_be_visible()
+            reply.fill("1")
+            expect(reply).not_to_have_attribute("aria-invalid","true")
+            expect(loc("[data-base]").first).to_be_visible()
+            expect(loc(".sm-hint")).to_be_visible()
+            expect(loc(".sm-hint")).to_contain_text("42")
         loc(".sm-field textarea").fill(NOTE)
         answer(page,value)
+        expect(loc(".sm-good")).to_be_visible()
         expect(loc(".sm-good")).to_contain_text("Передвинь")
-        loc(".sm-chart").evaluate("e=>e.scrollIntoView({block:'center'})")
-        station = loc(".sm-station input")
-        x,y = loc("[data-station] circle").first.evaluate(
-            "e=>{let r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}")
-        page.mouse.move(x,y)
-        page.mouse.down()
-        page.mouse.move(x-80,y,steps=6)
-        page.mouse.up()
-        expect(station).to_have_value("0")
-        loc(".sm-response [type=submit]").tap()
-        expect(loc(".sm-good")).to_contain_text("другой позиции")
+        expect(loc(".sm-station")).to_be_hidden()
         loc(".sm-calculation summary").press("Enter")
-        for pos in range(4):
+        loc("[data-move]").tap()
+        expect(loc(".sm-station")).to_be_hidden()
+        drag_station_left(page)
+        expect(loc(".sm-givens")).to_contain_text("AB = "+str(new_ab))
+        expect(reply).to_have_value("")
+        expect(loc(".sm-hint")).to_be_hidden()
+        prediction(page,lengths[target])
+        loc(".sm-response [type=submit]").tap()
+        expect(loc(".sm-error")).not_to_be_empty()
+        expect(loc(".sm-calculation")).to_be_hidden()
+        answer(page,value,False)
+        expect(loc(".sm-calculation summary")).to_be_visible()
+        answer(page,lengths[start],False)
+        if name=="final":
+            expect(loc(".sm-chart [data-ray] text")).to_have_text("32 м")
+            miss = loc(".sm-chart [data-ray] text").bounding_box()
+            known = loc(".sm-chart text").filter(has_text=re.compile("^48$")).bounding_box()
+            assert miss["y"]+miss["height"]+2 <= known["y"], (miss,known)
+            impact = loc(".sm-chart [data-ray] circle").bounding_box()
+            assert miss["x"]+miss["width"]+2 <= impact["x"], (miss,impact)
+        expect(loc(".sm-chart [data-trial]")).to_be_visible()
+        expect(loc(".sm-chart [data-ray]")).to_be_visible()
+        expect(loc(".sm-station")).to_be_hidden()
+        prediction(page,lengths[target])
+        loc("[data-help]").tap()
+        expect(loc(".sm-hint")).to_be_in_viewport(ratio=0.99)
+        expect(loc(".sm-feedback")).to_be_hidden()
+        prediction(page,lengths[target])
+        loc("[data-return]").press("Enter")
+        expect(reply).to_have_value(str(value))
+        expect(loc(".sm-hint")).to_be_hidden()
+        loc("[data-move]").press("Enter")
+        expect(reply).to_have_value(str(lengths[start]))
+        page.reload()
+        expect(reply).to_have_value(str(lengths[start]))
+        expect(loc(".sm-error")).not_to_be_empty()
+        expect(loc(".sm-station")).to_be_hidden()
+        prediction(page,lengths[target])
+        answer(page,lengths[target])
+        expect(loc(".sm-good")).to_be_visible()
+        expect(station).to_be_visible()
+        expect(station).to_have_value(str(target))
+        expect(loc(".sm-chart [data-trial]")).to_have_count(0)
+        assert "D" in loc(".sm-chart svg text").all_text_contents()
+        drag_station_left(page)
+        expect(station).to_have_value("0")
+        for pos,cd in enumerate(lengths):
             if pos:
                 station.press("ArrowRight")
             expect(station).to_have_value(str(pos))
-            expect(loc(".sm-calculation div")).to_contain_text(str(value))
+            expect(loc(".sm-calculation div")).to_be_hidden()
+            if pos==start:
+                expect(reply).to_have_value(str(value))
+            elif pos==target:
+                expect(reply).to_have_value(str(cd))
+            else:
+                expect(reply).to_have_value("")
+                prediction(page,cd)
+                answer(page,cd)
+            if pos!=start:
+                expect(loc(".sm-chart svg")).to_contain_text(str(cd))
+            expect(loc(".sm-good")).to_contain_text("Верно")
+            loc(".sm-calculation summary").press("Enter")
+            for number in (value,cd):
+                expect(loc(".sm-calculation div")).to_contain_text(str(number))
         page.reload()
         expect(loc(".sm-field textarea")).to_have_value(NOTE)
-        expect(loc(".sm-good")).to_contain_text("другой позиции")
-        loc("input[name=distance]").fill("0")
+        expect(reply).to_have_value(str(lengths[-1]))
+        expect(loc(".sm-good")).to_contain_text("Верно")
+        reply.fill("0")
         expect(loc(".sm-feedback")).to_be_empty()
+        loc("[data-left]").tap()
+        loc("[data-right]").tap()
+        expect(reply).to_have_value("0")
+        expect(loc(".sm-feedback")).to_be_empty()
+        station.press("Home")
+        expect(reply).to_have_value(str(lengths[0]))
+        expect(loc(".sm-good")).to_contain_text("Верно")
+        for _ in range(start):
+            station.press("ArrowRight")
+        expect(reply).to_have_value(str(value))
+        reply.fill("0")
+        expect(station).to_be_visible()
+        station.press("ArrowLeft")
+        expect(station).to_have_value(str(start-1))
+        expect(reply).not_to_have_accessible_name(re.compile(r"\bCD\b"))
+        expect(loc(".sm-good")).to_have_count(0)
+        if name=="bay":
+            # At this position 36 can simply be read off CD.
+            answer(page,36,False)
+            expect(loc(".sm-feedback")).not_to_contain_text("Ты нашёл")
+            expect(loc(".sm-feedback")).to_contain_text("AC")
         layout(page)
-    print("Both surveys from four positions, draft and verification")
+    loc(".sm-pager a[href='#cape']").tap()
+    expect(loc(".sm-pager [aria-current]")).to_have_attribute("href","#cape")
+    expect(station).to_be_hidden()
+    expect(reply).to_have_value("")
+    for length in (24,36,30):
+        expect(loc(".sm-chart svg")).to_contain_text(str(length))
+    expect(loc(".sm-calculation")).to_be_hidden()
+    answer(page,45,False)
+    loc("[data-help]").tap()
+    expect(reply).to_have_attribute("aria-invalid","true")
+    expect(loc(".sm-calculation summary")).to_be_visible()
+    expect(loc(".sm-hint")).to_be_in_viewport(ratio=0.99)
+    loc(".sm-field textarea").fill(NOTE)
+    answer(page,20)
+    expect(loc(".sm-good")).to_contain_text("Верно")
+    page.reload()
+    expect(reply).to_have_value("20")
+    expect(loc(".sm-field textarea")).to_have_value(NOTE)
+    expect(loc(".sm-good")).to_contain_text("Верно")
+    print("Both surveys, separate predictions at all stations, reverse ratio and notes")
+
+
+def legacy_fieldwork(page, atlas):
+    url=atlas+"similarity.html"
+    page.goto(url+"?demo=1#chapter")
+    old={"station":2,"answer":"48","tried":True,"passed":True,"help":False,
+         "reason":NOTE,"checkedAt":3,"confirmed":True}
+    page.evaluate("d=>localStorage.setItem('MathExam.similarity.v1.coast.0',JSON.stringify(d))", old)
+    page.goto(url+"#final")
+    loc=page.locator
+    expect(loc(".sm-field textarea")).to_have_value(NOTE)
+    expect(loc("input[name=distance]")).to_have_value("48")
+    expect(loc(".sm-good")).to_contain_text("Передвинь")
+    expect(loc(".sm-station")).to_be_hidden()
+    loc("[data-move]").tap()
+    expect(loc("input[name=distance]")).to_have_value("")
+    expect(loc(".sm-good")).to_have_count(0)
+    prediction(page,24)
+    answer(page,48,False)
+    expect(loc(".sm-station")).to_be_hidden()
+    answer(page,24)
+    loc("[data-left]").press("Enter")
+    expect(loc(".sm-station input")).to_be_focused()
+    loc(".sm-station input").press("ArrowRight")
+    expect(loc(".sm-warning")).to_be_empty()
+    assert stored(page,"MathExam.similarity.v1.coast.0")["reason"]==NOTE
+    # Correct number but a missing or invalid anchor. Keep the draft and
+    # note, without telling the pupil to use an unavailable control.
+    page.evaluate("localStorage.removeItem('MathExam.similarity.v1.sighting.0.1')")
+    for anchor in (0, 5):
+        page.evaluate("d=>localStorage.setItem('MathExam.similarity.v1.coast.0',JSON.stringify(d))",
+                      dict(old,checkedAt=anchor))
+        page.reload()
+        expect(loc("input[name=distance]")).to_have_value("48")
+        expect(loc(".sm-field textarea")).to_have_value(NOTE)
+        expect(loc(".sm-good")).to_have_count(0)
+        expect(loc(".sm-station")).to_be_hidden()
+        loc(".sm-response button[type=submit]").tap()
+        expect(loc(".sm-good")).to_contain_text("Верно")
+        expect(loc("[data-move]")).to_be_visible()
+    # For the largest legacy station require a fresh, unequal pair of lengths.
+    page.evaluate("d=>localStorage.setItem('MathExam.similarity.v1.coast.1',JSON.stringify(d))",
+                  dict(old,station=3,answer="1260",checkedAt=4))
+    page.goto(url+"#bay")
+    loc("[data-move]").tap()
+    expect(loc(".sm-givens")).to_contain_text("AB = 45")
+    prediction(page,20)
+    answer(page,20)
+    print("Legacy confirmation retains the measured distance but cannot pass a new prediction")
 
 
 def demo(page,atlas):
@@ -390,13 +583,34 @@ def demo(page,atlas):
         loc("#observation").fill(NOTE)
         assert page.evaluate("journal")==[]
         layout(page)
-    for name in ("chapter","pairs","practice63","repeat63","reserve63","final","bay"):
+    for name in ("chapter","pairs","practice63","repeat63","reserve63","final","bay","cape"):
         page.goto(atlas+"similarity.html?demo=1#"+name)
         if name=="pairs":
             loc("[data-order='1']").tap()
         elif name!="chapter":
             answer(page,999,False)
+        if name in ("final","bay","cape"):
+            loc(".sm-share").tap()
+            assert loc(".sm-sharing input").input_value().endswith("/similarity.html?demo=1#"+name)
+            page.keyboard.press("Escape")
+            answer(page,{"final":48,"bay":1260,"cape":20}[name])
+            if name!="cape":
+                expect(loc(".sm-station")).to_be_hidden()
+                loc("[data-move]").tap()
+                answer(page,24 if name=="final" else 9)
+                expect(loc(".sm-station input")).to_be_visible()
+            loc(".sm-field textarea").fill(NOTE)
         assert page.evaluate("journal")==[]
+    page.goto(atlas+"similarity.html?demo=1&board=1#chapter")
+    loc(".sm-invite").tap()
+    for name in ("final","bay","cape"):
+        expect(loc(".sm-pager [aria-current]")).to_have_attribute("href","#"+name)
+        expect(loc("input[name=distance]")).to_have_value("")
+        loc(".sm-deck [aria-label='Дальше']").press("Enter")
+    expect(loc(".sm-invite")).to_be_visible()
+    loc(".sm-deck [aria-label='Назад']").press("Enter")
+    expect(loc(".sm-pager [aria-current]")).to_have_attribute("href","#cape")
+    assert page.evaluate("journal")==[]
     page.goto(atlas+"similarity.html?demo=1#p63")
     stage(page,5)
     loc("#written").fill(NOTE)
@@ -658,7 +872,7 @@ def main():
         exe=os.environ.get("CHROMIUM_EXECUTABLE_PATH") or shutil.which("chromium")
         browser=w.chromium.launch(executable_path=exe)
         for fn,width in ((small_phone,320),(parallel,390),(damaged,390),(practice_history,390),
-                         (experiments,390),(lessons,1280),(pairs,320),(fieldwork,360),
+                         (experiments,390),(lessons,1280),(pairs,320),(fieldwork,360),(legacy_fieldwork,320),
                          (demo,768),(conflict,414),(cycles,390),(lower_buttons,320),(imported,1280),(cards,1024)):
             with opened(browser,base,width) as page:
                 fn(page,atlas)

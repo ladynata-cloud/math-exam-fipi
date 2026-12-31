@@ -69,9 +69,10 @@ window.SimChapter=function (cfg,demo,records) {
     return `<div class="sm-intro">
       <div><p class="sm-tag">Атанасян · 8 класс · глава VIII</p>
       <h2 tabindex="-1">Подобные треугольники</h2>
-      <p>Как измерить расстояние до маяка, оставаясь на берегу? Начни с пропорции и собери свой способ измерения.</p>
-      <a class="button primary" href="${link(63)}">Начать с опыта →</a></div>
-      <a href="#final" class="sm-invite">${SimLighthouse.preview()}<span>Маяк за проливом <b>Финал главы →</b></span></a>
+      <p>Как измерить расстояние до маяка с берега? Найди его по трём длинам на суше.</p>
+      <div class="sm-starts"><a class="button primary" href="#final">К маяку →</a>
+        <a href="${link(63)}">Сначала опыт со шнурами</a></div></div>
+      <a href="#final" class="sm-invite">${SimLighthouse.preview()}<span>Маяк за проливом <b>Измерить →</b></span></a>
       </div>
       ${demo?'':progress(journal.all().units)}
       <div class="sm-grid">${sections.map(([a,b,title,question],j)=>

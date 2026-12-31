@@ -20,6 +20,11 @@
 - [Четыре прямых входа и короткие задачи](tasks/2026-12-31-profile-first-move.md) вошли в [№1394](https://github.com/ladynata-cloud/math-exam-fipi/pull/1394). Отдельную сборку сменила [публикация 8aae22e2](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52944932935) с теми же файлами занятий. На сайте сверены десять файлов, проверены задачи и 12 переходов в полный курс с возвратом. [Показ и типичные ошибки](reports/profile-first-move/README.md).
 - После [публикации 32b1f51c](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52948354424) повторён вход с телефона. На 320 × 568 кнопка доступна, но при выборе новой грани и сдвиге основания весь рисунок остаётся ниже экрана. [Видимость отклика](tasks/2026-12-31-profile-mobile-feedback.md) проверяется отдельно. [Снимки и измерения](reports/profile-mobile-feedback/README.md).
 
+# 31 декабря 2026 — полевые измерения в главе VIII
+
+- Глава [«Подобные треугольники» №1396](https://github.com/ladynata-cloud/math-exam-fipi/pull/1396) опубликована [сборкой d26a881f](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52971545930). Проверены страницы, упражнения и пакет.
+- [Второе измерение у маяка](tasks/ATANASYAN_FIELD_CHECK.md) проверяется отдельно. [Кадры и расчёты](reports/atanasyan-field-check/README.md). Результат выпуска фиксируется в PR и журнале Pages.
+
 # 31 декабря 2026 — подобные треугольники, 8 класс
 
 - Сверены [выпуск №1388](https://github.com/ladynata-cloud/math-exam-fipi/pull/1388) и успешная [публикация Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52923616135) на `0ec56765`. Для главы VII после выпуска проверены 53 ответа сайта, включая автономный архив.
