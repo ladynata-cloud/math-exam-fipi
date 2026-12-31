@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Сумма двух хорд · Профиль №17 · MathExam</title>
+<title>Задание 17 ЕГЭ 2027. Планиметрия, окружность и сумма двух хорд | MathExam</title>
+<meta name="description" content="Докажите равенство длин хорд через поворот или вписанный четырёхугольник. Измените угол и найдите, когда равенство перестаёт выполняться.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#152f31;font:17px/1.55 system-ui,sans-serif}main,nav{max-width:1060px;margin:auto;padding:0 18px}
 nav{display:flex;gap:22px;margin-block:14px;flex-wrap:wrap}a{color:#125b5c}header{margin:26px 0 16px}header p{margin:4px 0;color:#526466}
@@ -21,13 +22,67 @@ details>summary{cursor:pointer;font-weight:650}details[open]>summary{margin-bott
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
-</head><body>
-<nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа решения сложных задач</a></nav>
+<script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
+<link rel="stylesheet" href="./lab-route.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Задание 17 ЕГЭ 2027. Планиметрия, окружность и сумма двух хорд",
+      "url": "https://mathexam.space/exam-lab/profile17.html",
+      "inLanguage": "ru",
+      "learningResourceType": "Интерактивный практикум",
+      "isAccessibleForFree": true,
+      "isPartOf": {
+        "@type": "Course",
+        "@id": "https://mathexam.space/ege-profil/#course",
+        "name": "ЕГЭ 2027 по математике, профильный уровень",
+        "url": "https://mathexam.space/ege-profil/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Главная",
+          "item": "https://mathexam.space/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ЕГЭ профиль 2027",
+          "item": "https://mathexam.space/ege-profil/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Лаборатории",
+          "item": "https://mathexam.space/exam-lab/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "№17 · Сумма двух хорд",
+          "item": "https://mathexam.space/exam-lab/profile17.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head><body data-class-check>
+<nav class="lab-path" data-class-hide aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>Главная</a><a href="/ege-profil/#number-17">ЕГЭ профиль · №17</a><a href="./index.html">Лаборатории</a><button type="button" data-class-share hidden>Выдать классу / QR</button></nav>
 <main><header><p>ЕГЭ профиль · №17 · Планиметрия</p><h1>Сумма двух хорд</h1></header>
 <div id="tabs" aria-label="Выберите задачу"></div>
+<p class="lab-review" role="status" hidden></p>
 <div class="grid"><section class="card"><h2 id="name"></h2><p id="condition"></p>
 <svg id="stage" viewBox="0 0 400 305" role="img" aria-label="Геометрический чертёж. Точки также доступны кнопками под рисунком."></svg>
-<p id="figNote" class="note muted"></p><div class="bar"><button id="copy">Скопировать карточку для доски</button><button id="print">Печать условия</button></div><p id="copyMsg" role="status"></p><textarea id="copyText" aria-label="Текст для доски" readonly hidden></textarea></section>
+<p id="figNote" class="note muted"></p><div class="bar" data-class-hide><button id="copy">Скопировать карточку для доски</button><button id="print">Печать условия</button></div><p id="copyMsg" role="status"></p><textarea id="copyText" aria-label="Текст для доски" readonly hidden></textarea></section>
 <section class="card"><h2>Первый ход</h2><p id="movePrompt"></p>
 <div class="bar" id="tools"></div>
 <div id="work"><p id="pick" class="prompt"></p><div id="pad" class="pointpad"></div>
@@ -35,9 +90,9 @@ details>summary{cursor:pointer;font-weight:650}details[open]>summary{margin-bott
 <div class="bar"><button id="apply" class="primary">Построить</button><button id="clearSel">Снять выбор</button></div></div>
 <div id="ownBox" hidden><label for="own">Какой факт или построение вы используете?</label><textarea id="own" maxlength="900"></textarea><button id="ownSave" class="primary">Записать первый ход</button></div>
 <p id="moveMsg" class="banner" aria-live="polite">Попробуйте построение или запишите свою идею.</p>
-<button id="hint" disabled>Наводящий вопрос</button><p id="hintText" aria-live="polite"></p></section></div>
+<button id="hint" data-class-hint disabled>Наводящий вопрос</button><p id="hintText" data-class-hint aria-live="polite"></p></section></div>
 <section class="card" id="proofBox" hidden><h2>Доказательство и расчёт</h2><p id="proofAsk"></p>
-<label for="proof">Запишите довод или проговорите его преподавателю.</label><textarea id="proof" maxlength="2200"></textarea>
+<label for="proof">Запишите довод или объясните решение вслух.</label><textarea id="proof" maxlength="2200"></textarea>
 <label><input id="oral" type="checkbox"> Обоснование дано устно</label>
 <div id="answers"></div><button id="check" class="primary">Проверить длины</button><p id="feedback" aria-live="polite"></p></section>
 <section class="card"><h3>Моя попытка</h3><p id="record"></p><button id="retry">Попробовать ещё раз</button></section>
@@ -49,16 +104,33 @@ details>summary{cursor:pointer;font-weight:650}details[open]>summary{margin-bott
 <label>Угол равенства, ° <input id="transferAngle" type="text" inputmode="decimal"></label></div>
 <button id="transferCheck" class="primary">Проверить числа</button>
 <p id="transferResult" role="status"></p>
-<details id="angleModel"><summary>Исследовать на чертеже (помощь)</summary>
+<details id="angleModel" data-class-hint><summary>Исследовать на чертеже (помощь)</summary>
 <label>Угол BMC <input id="theta" type="range" min="1" max="179" value="90" step="1"></label>
 <output id="measure" for="theta"></output>
 <svg id="angleFigure" viewBox="0 0 310 235" class="svgBoard" role="img" aria-label="Два треугольника с общей стороной BC"></svg></details>
-<details id="angleKey"><summary>Сверить доказательство (помощь)</summary>
+<details id="angleKey" data-class-hint><summary>Сверить доказательство (помощь)</summary>
 <p>Обозначим середину BC через O. Точки A, O и M лежат на серединном перпендикуляре, O находится между A и M. При угле 60° оба треугольника равносторонние со стороной 4. Поэтому AM = 4√3 и AM² = 48.</p>
 <p>Пусть x — половина угла BMC. Тогда BO = 4 sin x, OM = 4 cos x, AO = √3 · BO. Складывая высоты, получим AM = 4(cos x + √3 sin x) = 8 cos(x − 60°). На интервале 0° &lt; x &lt; 90° косинус в последней формуле равен единице ровно при x = 60°. Искомый угол BMC равен 120°.</p>
 <p>Только при этом угле противоположные углы BMC и BAC в сумме дают 180° и можно применить теорему Птолемея. При угле 60° четыре точки не лежат на одной окружности.</p></details>
 <p class="note muted" id="transferRecord"></p></details>
-<details id="teacher"><summary>Преподавателю · сценарий и проверка</summary>
+<details class="lab-notes" data-class-hint hidden>
+  <summary>№17 · Как записать решение в бланке</summary>
+  <p>В первой задаче три вершины равностороннего треугольника и точка на дуге лежат на одной окружности. В самостоятельной работе эту связь ещё предстоит доказать. Выберите один способ и доведите его до конца.</p>
+  <div class="lab-write">
+    <div><h3>Сверьте с черновиком</h3>
+      <ol><li>Назовите нужную дугу и вычислите вписанный угол. Если общей окружности нет в условии, обоснуйте своё построение.</li><li>Покажите, как из построения или теоремы следует равенство длин.</li><li>При вычислении стороны укажите угол между известными отрезками и проверьте знак косинуса.</li></ol>
+    </div>
+    <div><h3>Где легко ошибиться</h3>
+      <p>Для теоремы Птолемея важен порядок вершин. При повороте отдельно докажите, что новая точка делит нужный отрезок, а не его продолжение.</p>
+    </div>
+  </div>
+</details>
+<nav class="lab-more" aria-label="Продолжить подготовку" data-class-hide>
+  <a href="/ege-profil/#number-17">← К карте ЕГЭ · №17</a>
+  <a href="/ege-profil/part-two/#fipi/2027/17">Планиметрия с доказательством</a>
+  <a href="./methods/parameters.html">№18 · Как меняется число корней</a>
+</nav>
+<details id="teacher" data-nosnippet data-class-hide><summary>Преподавателю · сценарий и проверка</summary>
 <p>Дайте ученику минуту на собственный первый ход. Попросите показать на рисунке, какие длины он хочет собрать в один отрезок. Выдавайте по одному наводящему вопросу по запросу.</p>
 <p>На переносе уберите предыдущий рисунок. Спросите, какой факт новой задачи заменяет условие о точках одной окружности. Для отложенной проверки отправьте распечатку выбранного дня без ключа.</p>
 <p>Оцените отдельно первый ход, точность чисел и полноту доказательства. Для доказательства поставьте 2 за непрерывную цепочку, 1 за верную идею с пробелом, 0 при отсутствии обоснования. Устное обоснование оценивается так же.</p>
@@ -66,16 +138,17 @@ details>summary{cursor:pointer;font-weight:650}details[open]>summary{margin-bott
 <label>Оценка доказательства преподавателем <select id="grade"><option value="">Ещё не проверено</option><option value="0">0 · обоснование отсутствует</option><option value="1">1 · остался пробел</option><option value="2">2 · полное доказательство</option></select></label>
 </details>
 </main><section id="printCard"></section>
+<script src="./review-timing.js"></script>
 <script>
 'use strict';
 const tasks=[
-{id:'lesson',tab:'Лаборатория',name:'Соберите два отрезка в один',lab:true,n:['A','B','C','M'],u:3,v:5,
+{id:'lesson',tab:'1. Разбор и опыт',name:'Соберите два отрезка в один',lab:true,n:['A','B','C','M'],u:3,v:5,
 q:'Докажите, что AM = BM + CM. Найдите AM и BC.'},
-{id:'transfer',tab:'Перенос',name:'Треугольник снаружи',lab:false,n:['S','P','R','Q'],u:7,v:8,
+{id:'transfer',tab:'2. Сразу сам',name:'Треугольник снаружи',lab:false,n:['S','P','R','Q'],u:7,v:8,
 q:'Докажите, что QS = QP + QR. Найдите QS и PR.'},
-{id:'later',tab:'Через 1–3 дня',name:'Восстановите неизвестную хорду',lab:true,n:['D','K','L','T'],u:8,v:7,reverse:true,
+{id:'later',tab:'3. Через 2 дня',name:'Восстановите неизвестную хорду',lab:true,n:['D','K','L','T'],u:8,v:7,reverse:true,
 q:'Докажите связь между TK, TL и TD. Найдите TL и KL.'},
-{id:'week',tab:'Через неделю',name:'Где заканчивается второй отрезок?',lab:false,n:['F','U','V','W'],u:5,v:16,
+{id:'week',tab:'4. Через неделю',name:'Где заканчивается второй отрезок?',lab:false,n:['F','U','V','W'],u:5,v:16,
 q:'Докажите, что четыре вершины лежат на одной окружности. Найдите WF и UV и обоснуйте оба вычисления.'}];
 const by=id=>document.getElementById(id), ids=['A','B','C','M'];
 const idx=k=>ids.indexOf(k), letter=k=>task.n[idx(k)];
@@ -106,7 +179,7 @@ for(const event of ['click','input','change'])document.addEventListener(event,sy
 function load(){task=tasks.find(t=>t.id===location.hash.slice(1))||tasks[0];s=readSaved()[task.id]||saved[task.id]||blank();saved[task.id]=s;
  if(s.hints)s.usedHint=true;
  if(!Object.hasOwn(s,'initialMove')) s.initialMove=(s.first||s.replays)?{unknown:true}:null;
- by('tabs').replaceChildren(...tasks.map(t=>{const b=document.createElement('button');b.textContent=t.tab;b.setAttribute('aria-current',t===task?'step':'false');b.onclick=()=>{location.hash=t.id};return b}));
+ by('tabs').replaceChildren(...tasks.map(t=>{const b=document.createElement('button');b.textContent=t.tab;b.dataset.phase=t.id;b.setAttribute('aria-current',t===task?'step':'false');b.onclick=()=>{location.hash=t.id};return b}));
  by('name').textContent=task.name;by('condition').textContent=condition(task);
  by('movePrompt').textContent='Поверните точку вокруг выбранного центра'+(task.lab?'':', проведите окружность через три точки')+' или предложите свой способ.';
  by('proofAsk').textContent=task.q;by('proof').value=s.proof;by('oral').checked=s.oral;by('grade').value=s.grade||'';by('own').value=s.own;by('feedback').textContent=s.lastCheck;by('copyMsg').textContent='';by('copyText').hidden=true;
@@ -156,7 +229,7 @@ by('apply').onclick=()=>{if(by('apply').disabled)return;
  if(tool==='circle'){s.construction={type:'circle',points:[...sel]};draw();commitMove('Через выбранные три точки проходит окружность. Из каких двух углов следует, что четвёртая на ней?', 'окружность через '+sel.map(letter).join(', '));}
  else {let [source,center]=sel,deg=Number(by('angle').value);s.construction={type:'rotate',source,center,deg};let m='Проверьте, какие данные отрезки стали смежными. Можно выбрать другие точки или записать своё обоснование.';if(source==='M'&&((center==='B'&&deg===60)||(center==='C'&&deg===-60)))m='Сопоставьте отрезки до и после поворота. Какие три точки лежат на одной прямой и почему?';
  animate();commitMove(m,'поворот '+letter(source)+' вокруг '+letter(center)+' на '+deg+'°');}};
-by('ownSave').onclick=()=>{if(!by('own').value.trim()){by('moveMsg').textContent='Запишите свою идею в поле над кнопкой.';return} s.own=by('own').value.trim();commitMove('Ход записан. Примените его и обоснуйте каждый переход. Ваш довод проверит преподаватель.','собственный записанный ход',s.own);};
+by('ownSave').onclick=()=>{if(!by('own').value.trim()){by('moveMsg').textContent='Запишите свою идею в поле над кнопкой.';return} s.own=by('own').value.trim();commitMove('Ход записан. Примените его и обоснуйте каждый переход. Сверьте запись с памяткой для бланка.','собственный записанный ход',s.own);};
 function hints(){const [a,b,c,m]=task.n;return [task.lab?'Какая фигура на рисунке подсказывает угол, при котором поворот сохраняет длину и совмещает две вершины?':'Сложите угол 120° с углом равностороннего треугольника, противоположным ему. Что следует из суммы?', 'Поверните '+m+' вокруг '+b+' так, чтобы '+c+' перешла в '+a+'. Сравните '+m+'X, X'+a+' и данные отрезки.','Обоснуйте, что X лежит на отрезке '+m+a+'. Для расчёта основания примените теорему косинусов к углу 120°.'];}
 by('hint').onclick=()=>{if(!s.moves||s.hints>=3)return;s.usedHint=true;by('hintText').textContent=hints()[s.hints++];persist();refresh();};
 function buildAnswers(){let a=by('answers');a.replaceChildren();const [x,b,c,m]=task.n;[task.reverse?m+c:m+x,b+c].forEach((label,i)=>{let l=document.createElement('label');l.textContent=label;let input=document.createElement('input');input.type='text';input.inputMode='decimal';input.maxLength=25;input.id='num'+i;input.value=s.numbers[i]||'';input.oninput=()=>{s.numbers[i]=input.value;s.solved=false;s.lastCheck='';by('feedback').textContent='';persist();refresh()};l.append(input);a.append(l)});}
@@ -165,12 +238,15 @@ by('check').onclick=()=>{const expected=[task.reverse?task.v:task.u+task.v,Math.
  if(got.some(v=>!Number.isFinite(v))){by('feedback').textContent='Заполните оба поля положительными числами.';return}
  const needsProof=!s.proof.trim()&&!s.oral;if(needsProof){by('feedback').textContent='Добавьте обоснование или отметьте, что оно дано устно.';return}
  s.tries++;s.solved=got.every((v,i)=>v===expected[i]);
- if(s.solved)s.outcome=(s.key||s.usedHint||s.hints)?'Длины найдены с помощью.':(s.tries>1||s.replays||s.moves>1)?'Длины найдены после повторной попытки.':'Длины найдены без подсказок с первой попытки.';s.lastCheck=s.solved?'Обе длины верны. Обоснование ещё предстоит проверить преподавателю.':got[0]!==expected[0]?'Первая длина требует проверки. Уточните, какой отрезок равен сумме двух других.':'Проверьте вторую длину. Какой знак у косинуса угла между известными сторонами?';
+ if(s.solved&&task.id==='transfer'){s.checkedAt ??= Date.now();window.mxLabReview?.(s.checkedAt);}
+ if(s.solved)s.outcome=(s.key||s.usedHint||s.hints)?'Длины найдены с помощью.':(s.tries>1||s.replays||s.moves>1)?'Длины найдены после повторной попытки.':'Длины найдены без подсказок с первой попытки.';s.lastCheck=s.solved?'Обе длины верны. Проверьте, что обосновали равенство отрезков.':got[0]!==expected[0]?'Первая длина требует проверки. Уточните, какой отрезок равен сумме двух других.':'Проверьте вторую длину. Какой знак у косинуса угла между известными сторонами?';
  by('feedback').textContent=s.lastCheck;persist();refresh();};
 by('oral').onchange=()=>{s.oral=by('oral').checked;s.grade='';by('grade').value='';persist();refresh()};
 by('grade').onchange=()=>{s.grade=by('grade').value;persist();refresh()};
 by('proof').oninput=()=>{s.proof=by('proof').value;s.grade='';by('grade').value='';persist();refresh()};
-function refresh(){by('proofBox').hidden=!s.moves;by('hint').disabled=!s.moves||s.hints===3;by('hint').textContent=s.hints===3?'Все вопросы открыты':'Наводящий вопрос';by('record').textContent=firstMoveReport()+'Построений и версий — '+s.moves+'. Подсказок — '+s.hints+'. Проверок длин — '+s.tries+'. '+(s.key?'Ключ открыт. ':'')+(s.replays?'Повторных прохождений — '+s.replays+'. ':'')+(s.solved?s.outcome:'')+(s.grade?' Оценка доказательства — '+s.grade+' из 2.':'');}
+function refresh(){
+ document.querySelector('.lab-notes').hidden=!s.solved;
+ by('proofBox').hidden=!s.moves;by('hint').disabled=!s.moves||s.hints===3;by('hint').textContent=s.hints===3?'Все вопросы открыты':'Наводящий вопрос';by('record').textContent=firstMoveReport()+'Построений и версий — '+s.moves+'. Подсказок — '+s.hints+'. Проверок длин — '+s.tries+'. '+(s.key?'Ключ открыт. ':'')+(s.replays?'Повторных прохождений — '+s.replays+'. ':'')+(s.solved?s.outcome:'')+(s.grade?' Оценка доказательства — '+s.grade+' из 2.':'');}
 by('retry').onclick=()=>{const n=s.replays+1,wasKey=s.key,initialMove=s.initialMove,usedHint=s.usedHint;Object.assign(s,blank(),{replays:n,key:wasKey,initialMove,usedHint});persist();load()};
 function frac(n,d){return '<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>'}
 function solution(){const [a,b,c,m]=task.n,u=task.u,v=task.v,d=Math.sqrt(u*u+u*v+v*v);
@@ -232,4 +308,5 @@ by('transferCheck').onclick=()=>{
 };
 renderAngle();transferSummary();
 window.addEventListener('hashchange',()=>{arcAnim++;load()});load();
+window.mxLabReview?.(saved.transfer?.checkedAt);
 </script></body></html>

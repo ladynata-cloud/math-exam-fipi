@@ -2,7 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Где измерить двугранный угол? · ЕГЭ профиль №14 · MathExam</title>
+<title>Задание 14 ЕГЭ 2027. Двугранный угол и его линейный угол | MathExam</title>
+<meta name="description" content="В пирамиде найдите точку на ребре и постройте линейный угол. Проверьте выбор лучей на виде сверху, обоснуйте построение и вычислите ответ.">
 <style>
 :root{--ink:#182e39;--teal:#08695c;--paper:#f7f7ef;--muted:#465c60;--line:#cbd5ce;--orange:#a14922;color:var(--ink);font:18px/1.45 system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--paper)}main{max-width:1040px;margin:auto;padding:18px clamp(12px,3vw,36px) 56px}nav{display:flex;flex-wrap:wrap;gap:.6rem 1rem;font-size:.9rem}a{color:var(--teal);text-underline-offset:.15em}
@@ -18,23 +19,94 @@ h1,h2,h3,p{margin:0 0 .6rem}h1{font:700 clamp(1.8rem,5vw,3rem)/1.05 Georgia,seri
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
+<link rel="stylesheet" href="./lab-route.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Задание 14 ЕГЭ 2027. Двугранный угол и его линейный угол",
+      "url": "https://mathexam.space/exam-lab/profile14.html",
+      "inLanguage": "ru",
+      "learningResourceType": "Интерактивный практикум",
+      "isAccessibleForFree": true,
+      "isPartOf": {
+        "@type": "Course",
+        "@id": "https://mathexam.space/ege-profil/#course",
+        "name": "ЕГЭ 2027 по математике, профильный уровень",
+        "url": "https://mathexam.space/ege-profil/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Главная",
+          "item": "https://mathexam.space/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ЕГЭ профиль 2027",
+          "item": "https://mathexam.space/ege-profil/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Лаборатории",
+          "item": "https://mathexam.space/exam-lab/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "№14 · Двугранный угол",
+          "item": "https://mathexam.space/exam-lab/profile14.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
-<body><main>
-<nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа решения сложных задач</a></nav>
+<body data-class-check><main>
+<nav class="lab-path" data-class-hide aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>Главная</a><a href="/ege-profil/#number-14">ЕГЭ профиль · №14</a><a href="./index.html">Лаборатории</a><button type="button" data-class-share hidden>Выдать классу / QR</button></nav>
 <p class="kicker">ЕГЭ профиль · №14</p><h1>Где измерить двугранный угол?</h1>
-<nav id="tabs" aria-label="Задачи лаборатории"><a href="#lesson">На уроке</a><a href="#transfer">Перенос</a><a href="#later">Через 1–3 дня</a><a href="#week">Через неделю</a></nav>
+<nav id="tabs" aria-label="Задачи лаборатории"><a href="#lesson">1. Разбор и опыт</a><a href="#transfer">2. Сразу сам</a><a href="#later">3. Через 2 дня</a><a href="#week">4. Через неделю</a></nav>
+<p class="lab-review" role="status" hidden></p>
 <article class="sheet"><h2 id="caseTitle"></h2><p id="condition" class="condition"></p><p id="question"></p>
 <div class="cols"><figure><div class="figuretop"><span id="viewLabel">Пространственный чертёж</span><button id="view" type="button">Вид сверху</button></div><svg id="drawing" viewBox="0 0 460 278" aria-labelledby="diagramDesc" role="img"></svg><figcaption id="caption" class="sub"></figcaption></figure>
 <section class="side"><h2>Соберите угол</h2><p id="instruction"></p><div class="control"><label id="rangeTitle" for="location"></label><input id="location" type="range"><div class="line"><label id="distanceTitle" for="distance"></label><input id="distance" type="number" step="0.5" inputmode="decimal"></div>
-<div class="steps"><p>Какие два луча выходят из T?</p><div id="rays" class="actions" aria-label="Выбор лучей"></div></div><div class="actions"><button id="check" class="primary">Проверить построение</button><button id="hint" disabled>Подсказка</button></div></div>
+<div class="steps"><p>Какие два луча выходят из T?</p><div id="rays" class="actions" aria-label="Выбор лучей"></div></div><div class="actions"><button id="check" class="primary">Проверить построение</button><button id="hint" data-class-hint disabled>Подсказка</button></div></div>
 <p id="feedback" aria-live="polite"></p></section></div>
 <section id="proofBox" hidden><h2>Обоснуйте построение и найдите ответ</h2><p id="proofPrompt"></p><label for="proof">Моё обоснование</label><textarea id="proof" placeholder="Можно записать словами или формулами. На бумаге — указать «в тетради»."></textarea><p class="sub">Обоснование оценивает преподаватель. Можно использовать координаты, подобие или площади.</p><label id="valueLabel" for="answer"></label><div class="line inputline"><input id="answer" type="text" inputmode="text" autocomplete="off" placeholder="Число или дробь"><button id="checkAnswer" class="primary">Проверить число</button></div><p id="numericFeedback" aria-live="polite"></p></section>
 <section id="result" class="proof" hidden><h2>Итог попытки</h2><p id="score"></p><a id="next">Следующая задача</a></section>
 <div class="printLines" hidden>Построение и доказательство</div></article>
-<details id="board"><summary>Карточка для совместной доски</summary><p id="boardText" class="room"></p><button id="copy">Скопировать условие</button> <button id="print">Распечатать карточку</button><span id="copied" aria-live="polite"></span></details>
-<details id="teacher"><summary>Преподавателю · сценарий, ключ текущей задачи и отметка помощи</summary><div class="key"><p>Дайте 90 секунд на первый ход. Зафиксируйте, где ученик поставил T и какие лучи выбрал. Предложите сравнить вид сверху с объёмным. После построения попросите доказать обе перпендикулярности и назвать прямоугольный треугольник для вычисления.</p><button id="reveal">Открыть ключ текущей задачи</button><p class="sub">Открытие ключа до окончания попытки фиксируется как помощь.</p><div id="teacherKey" class="proof" hidden></div><p><strong>Оценка доказательства.</strong> 0 — выбран угол по рисунку. 1 — доказана одна перпендикулярность. 2 — доказаны обе и установлено, что выбран линейный угол. Число проверяется отдельно. Отметьте в журнале дату, первую попытку, число подсказок и качество обоснования. Проверьте перенос по другой задаче, затем повторите через неделю.</p></div></details>
-<p class="sub">Результаты хранятся в этом браузере. Учитель может открыть исходный профильный курс. <a href="https://mathexam.space/ege-profil/trainers/stereo-t14.html">Стереометрия с доказательством</a></p>
+<details class="lab-notes" data-class-hint hidden>
+  <summary>№14 · Как записать решение в бланке</summary>
+  <p>Угол между плоскостями нельзя измерить по наклону линий на экране. На виде сверху проверьте положение точки T. В тетради обоснуйте, что выбранное сечение позволяет измерить именно этот угол.</p>
+  <div class="lab-write">
+    <div><h3>Сверьте с черновиком</h3>
+      <ol><li>Назовите общее ребро и отметьте на нём точку T.</li><li>Для каждого луча укажите его плоскость и докажите перпендикулярность ребру.</li><li>Объясните, почему получился линейный угол. По сторонам сечения найдите величину из вопроса.</li></ol>
+    </div>
+    <div><h3>Где легко ошибиться</h3>
+      <p>Если опираетесь на теорему о трёх перпендикулярах, назовите наклонную и её проекцию. Одного знака прямого угла на рисунке недостаточно.</p>
+    </div>
+  </div>
+</details>
+<details id="board" data-class-hide data-nosnippet><summary>Карточка для совместной доски</summary><p id="boardText" class="room"></p><button id="copy">Скопировать условие</button> <button id="print">Распечатать карточку</button><span id="copied" aria-live="polite"></span></details>
+<details id="teacher" data-class-hide data-nosnippet><summary>Преподавателю · сценарий, ключ текущей задачи и отметка помощи</summary><div class="key"><p>Дайте 90 секунд на первый ход. Зафиксируйте, где ученик поставил T и какие лучи выбрал. Предложите сравнить вид сверху с объёмным. После построения попросите доказать обе перпендикулярности и назвать прямоугольный треугольник для вычисления.</p><button id="reveal">Открыть ключ текущей задачи</button><p class="sub">Открытие ключа до окончания попытки фиксируется как помощь.</p><div id="teacherKey" class="proof" hidden></div><p><strong>Оценка доказательства.</strong> 0 — выбран угол по рисунку. 1 — доказана одна перпендикулярность. 2 — доказаны обе и установлено, что выбран линейный угол. Число проверяется отдельно. Отметьте в журнале дату, первую попытку, число подсказок и качество обоснования. Проверьте перенос по другой задаче, затем повторите через неделю.</p></div></details>
+<nav class="lab-more" aria-label="Продолжить подготовку" data-class-hide>
+  <a href="/ege-profil/#number-14">← К карте ЕГЭ · №14</a>
+  <a href="/ege-profil/trainers/stereo-t14.html">Стереометрия с доказательством</a>
+  <a href="./profile17.html">№17 · К построению на окружности</a>
+</nav>
 </main>
+<script src="./review-timing.js"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -79,6 +151,7 @@ function setX(raw){if(rec.built||raw==='')return;const val=Number(raw);if(!Numbe
 $('location').oninput=e=>setX(e.target.value);$('distance').onchange=e=>{const old=rec.x;setX(e.target.value);if(old===rec.x)e.target.value=old};
 function toggleRay(n){if(rec.built)return;if(rec.rays.includes(n))rec.rays=rec.rays.filter(p=>p!==n);else if(rec.rays.length<2)rec.rays.push(n);else{rec.feedback='Сначала снимите один из выбранных лучей.';render();return}rec.feedback='';save();render()}
 function check(){
+ rec.hintShown=false;
  const [a,b,c,s]=task.names;
  if(rec.rays.length!==2){rec.feedback='Для угла нужны два луча. Выберите две кнопки.';render();return}
  if(!rec.tries)rec.first={x:rec.x,rays:[...rec.rays]};rec.tries++;
@@ -90,7 +163,7 @@ function check(){
 function hint(){
  if(!rec.tries||rec.built)return;const [a,b,c,s]=task.names;
  const messages=['Как должны идти лучи линейного угла относительно ребра '+a+c+'?',task.foot,'Сначала опустите из '+b+' перпендикуляр на '+a+c+'. Соедините его основание с '+s+'. Почему второй отрезок тоже перпендикулярен ребру?'];
- if(rec.hints<messages.length)rec.hints++;rec.feedback=messages[rec.hints-1];save();render();
+ if(rec.hints<messages.length)rec.hints++;rec.hintShown=true;rec.feedback=messages[rec.hints-1];save();render();
 }
 function readNumber(raw){const t=raw.trim().replaceAll(',','.').replaceAll('−','-');const m=t.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:\s*\/\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)))?$/);if(!m)return null;const d=m[2]===undefined?1:Number(m[2]),n=Number(m[1]);return d&&Number.isFinite(n/d)?n/d:null}
 function checkValue(){
@@ -98,15 +171,19 @@ function checkValue(){
  if(n===null){rec.numeric='Введите число или обыкновенную дробь, например 2/7.';save();render();return}
  if(!rec.proof.trim()){rec.numeric='Запишите довод или укажите, что обоснование оставили в тетради.';save();render();return}
  rec.numTries++;
- if(Math.abs(n-task.ans[0]/task.ans[1])<1e-10){rec.done=true;rec.numeric='Числовой ответ верен. Доказательство проверяет преподаватель.'}
+ if(Math.abs(n-task.ans[0]/task.ans[1])<1e-10){rec.done=true;
+  if(task.id==='transfer'){rec.checkedAt ??= Date.now();window.mxLabReview?.(rec.checkedAt);}
+  rec.numeric='Числовой ответ верен. Проверьте в черновике доказательство перпендикулярности.'}
  else rec.numeric=task.numeric;save();render()
 }
 function render(){
+ document.querySelector('.lab-notes').hidden=!rec.done;
  const [a,b,c,s]=task.names;
  $('check').disabled=rec.built;$('hint').disabled=rec.built||!rec.tries||rec.hints>=3;
  $('location').disabled=$('distance').disabled=rec.built;
  for(const bt of $('rays').children){bt.setAttribute('aria-pressed',String(rec.rays.includes(bt.dataset.ray)));bt.disabled=rec.built}
- $('feedback').textContent=rec.feedback;$('proofBox').hidden=!rec.built;$('result').hidden=!rec.done;$('numericFeedback').textContent=rec.numeric;
+ $('feedback').textContent=rec.feedback;
+ $('feedback').toggleAttribute('data-class-hint',!!rec.hintShown);$('proofBox').hidden=!rec.built;$('result').hidden=!rec.done;$('numericFeedback').textContent=rec.numeric;
  $('proof').readOnly=$('answer').readOnly=rec.done;$('checkAnswer').disabled=rec.done;
  $('view').textContent=topView?'В объёме':'Вид сверху';$('viewLabel').textContent=topView?'Вид на основание сверху':'Пространственный чертёж';
  $('caption').textContent=topView?'Точки '+b+' и '+s+' имеют одну проекцию.':'Пунктир обозначает невидимые отрезки. Чертёж дан в проекции.';
@@ -148,5 +225,6 @@ $('answer').onkeydown=e=>{if(e.key==='Enter')checkValue()};$('proof').oninput=()
 $('reveal').onclick=()=>{const [a,b,c,s]=task.names;if(!rec.done)rec.teacher=true;save();$('teacherKey').hidden=false;$('teacherKey').innerHTML='<p><strong>Доказательство.</strong> Опустим '+b+'T на '+a+c+' перпендикулярно ребру. По условию '+b+s+' перпендикулярна основанию. Проекцией '+s+'T на основание служит '+b+'T. По теореме о трёх перпендикулярах '+s+'T ⟂ '+a+c+'. Лучи T'+b+' и T'+s+' образуют линейный угол. Треугольник '+s+b+'T прямоугольный при '+b+'.</p><p>'+task.calc+'</p>';render()};
 $('copy').onclick=async()=>{try{const el=$('boardText').cloneNode(true);el.querySelectorAll('.frac').forEach(f=>f.replaceWith(f.children[0].textContent+'/'+f.children[1].textContent));await navigator.clipboard.writeText(el.textContent);$('copied').textContent=' Условие скопировано.'}catch{$('copied').textContent=' Выделите и скопируйте условие выше.'}};
 let previousView=false;window.addEventListener('beforeprint',()=>{previousView=topView;topView=false;draw(true)});window.addEventListener('afterprint',()=>{topView=previousView;draw()});$('print').onclick=()=>window.print();window.addEventListener('hashchange',openTask);openTask();
+window.mxLabReview?.(records.transfer?.checkedAt);
 </script>
 </body></html>

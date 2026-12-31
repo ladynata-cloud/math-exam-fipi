@@ -38,6 +38,53 @@
   else mountHomeLink();
 })(window);
 
+/* Frozen course pages share their HTML with printed and offline editions.
+   Mount classroom controls only on the public site, outside those editions. */
+(function () {
+  'use strict';
+  const {pathname, protocol, search} = window.location;
+  if (!/^https?:$/.test(protocol) || window.self !== window.top || window.MathExamBookEdition ||
+      window.OgeCourseSharedMode || window.MathExamLearning?.managed || document.body?.dataset.profileBoard) return;
+  const plots = '/trainers/oge-1-5-trainers/';
+  const map = pathname === plots + 'practice-1-5-map.html';
+  const signs = pathname === '/trainers/oge-basics/negative-add-subtract.html';
+  if (!signs && !/^\/ege-profil\/(?:start|part-two|azbuka-metodov)\/(?:index\.html)?$/.test(pathname) &&
+      !/^\/trainers\/(?:delenie-ugolkom|umnozhenie-stolbikom|obyknovennye-drobi|otricatelnye-chisla|tablica-umnozheniya)-trainer\.html$/.test(pathname) &&
+      !/^\/trainers\/oge-1-5-trainers\/(?:practice-1-5-[a-z0-9-]+|percent-table-trainer)\.html$/.test(pathname)) return;
+  const params = new URLSearchParams(search);
+  // Two practical trainers install ?v=N before this deferred script runs.
+  // Keep the variant and recover only explicit classroom flags on the same page.
+  if (pathname === plots + 'practice-1-5-land-plots.html' || pathname === plots + 'practice-1-5-tariffs.html') {
+    const first = window.performance?.getEntriesByType?.('navigation')?.[0]?.name;
+    const url = first && new URL(first);
+    if (url && url.origin === location.origin && url.pathname === pathname &&
+        (url.searchParams.get('wl') === '1' || url.searchParams.get('mode') === 'class')) {
+      params.set('wl','1');
+      if (url.searchParams.get('projector') === '1') params.set('projector','1');
+      history.replaceState(history.state, '', pathname + '?' + params + location.hash);
+    }
+  }
+  if (['board','learning','embed','embedded','groupLesson','room','exam','teacher'].some(k => params.has(k))) return;
+  const lesson = params.get('wl') === '1' || params.get('mode') === 'class';
+  if (!lesson && !map && !signs) return;
+  if (lesson) document.documentElement.dataset.viewMode = 'class';
+  else {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.classShare = '';
+    button.hidden = true;
+    button.textContent = 'Выдать классу · QR';
+    if (signs) document.querySelector('main.wrap')?.prepend(button);
+    else document.querySelector('header.head h1')?.after(button);
+  }
+  const style = document.createElement('link');
+  style.rel = 'stylesheet';
+  style.href = '/learning/classroom.css';
+  const script = document.createElement('script');
+  script.src = '/learning/classroom.js';
+  document.head.append(style, script);
+})();
+
 /* Shared public tools. No runtime changes to readers, teacher rooms, offline or embedded lessons. */
 (function (root) {
   'use strict';

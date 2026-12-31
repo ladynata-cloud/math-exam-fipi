@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17664f">
   <title>Репетитор по математике онлайн, 5–11 классы, ОГЭ и ЕГЭ | MathExam</title>
-  <meta name="description" content="Занятия с Натальей Алябьевой для 5–11 классов. Школьные темы, ОГЭ, базовый и профильный ЕГЭ. Индивидуально и в мини-группах до 4 человек. Примеры задач, цены и отзывы.">
+  <meta name="description" content="Занятия по математике с Натальей Алябьевой, автором MathExam. 5–11 классы, ОГЭ, базовый и профильный ЕГЭ. Бесплатная диагностика, примеры уроков и цены.">
   <link rel="canonical" href="https://mathexam.space/lessons/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MathExam">
@@ -24,21 +24,98 @@
   <meta name="twitter:image" content="https://mathexam.space/lessons/lessons-social.jpg">
   <meta name="twitter:image:alt" content="Математика онлайн для 5–11 классов. Справа — преподаватель Наталья Алябьева.">
   <link rel="stylesheet" href="/assets/lesson-showcase.css?v=20261231-contact">
+  <link rel="stylesheet" href="/lessons/lesson-examples.css">
+  <script defer src="/lessons/lesson-examples.js"></script>
   <script defer src="/assets/lesson-funnel.js?v=20261026"></script>
 <link rel="stylesheet" href="/assets/trainer-previews.css?v=20261105">
 <script defer src="/assets/trainer-previews.js?v=20261105"></script>
-<script type="application/ld+json">{
+<script type="application/ld+json">
+{
   "@context": "https://schema.org",
-  "@type": "Service",
-  "name": "Онлайн-занятия по математике для 5–11 классов",
-  "url": "https://mathexam.space/lessons/",
-  "provider": {
-    "@type": "Person",
-    "name": "Наталья Михайловна Алябьева"
-  },
-  "serviceType": "Индивидуальные занятия и мини-группы по математике",
-  "description": "Школьная программа, ОГЭ, базовый и профильный ЕГЭ. Занятия по 55 минут на общей доске."
-}</script>
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://mathexam.space/lessons/#webpage",
+      "url": "https://mathexam.space/lessons/",
+      "name": "Репетитор по математике онлайн, 5–11 классы, ОГЭ и ЕГЭ | MathExam",
+      "description": "Занятия по математике с Натальей Алябьевой, автором MathExam. 5–11 классы, ОГЭ, базовый и профильный ЕГЭ. Бесплатная диагностика, примеры уроков и цены.",
+      "inLanguage": "ru",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "MathExam",
+        "url": "https://mathexam.space/"
+      },
+      "mainEntity": {
+        "@id": "https://mathexam.space/lessons/#service"
+      },
+      "hasPart": {
+        "@id": "https://mathexam.space/lessons/#faq"
+      }
+    },
+    {
+      "@type": "Service",
+      "name": "Онлайн-занятия по математике для 5–11 классов",
+      "url": "https://mathexam.space/lessons/",
+      "provider": {
+        "@type": "Person",
+        "name": "Наталья Михайловна Алябьева",
+        "jobTitle": "Преподаватель математики",
+        "url": "https://mathexam.space/lessons/#teacher",
+        "image": "https://mathexam.space/lessons/natalya-alyabeva.webp"
+      },
+      "serviceType": "Индивидуальные занятия и мини-группы по математике",
+      "description": "Школьная программа, ОГЭ, базовый и профильный ЕГЭ. Занятия по 55 минут на общей доске.",
+      "@id": "https://mathexam.space/lessons/#service",
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Индивидуальное занятие для нового ученика, 55 минут",
+          "url": "https://mathexam.space/lessons/#formats",
+          "price": 2500,
+          "priceCurrency": "RUB"
+        },
+        {
+          "@type": "Offer",
+          "name": "Место в мини-группе до 4 человек для нового ученика, 55 минут",
+          "url": "https://mathexam.space/lessons/#formats",
+          "price": 1000,
+          "priceCurrency": "RUB"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://mathexam.space/lessons/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "С чего начать до первого занятия?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Можно прислать задачу, на которой ученик остановился, или пройти бесплатную диагностику из четырёх задач на сайте. Напишите мне, в каком классе учится ребёнок, по какому учебнику занимается и что сейчас вызывает вопросы."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "А если есть большие пробелы?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Начнём с того, что ученик уже умеет. Если новой теме мешают дроби, вычисления или забытое правило, вернёмся к ним и затем продолжим. Темп и задания подбираются индивидуально."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Как вы проверяете домашнюю работу?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Часть заданий ученик выполняет в личном кабинете на MathExam. Другие решает от руки в тетради и присылает мне фотографии на проверку. По записи я вижу, как он рассуждал и что стоит разобрать вместе."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">К содержанию</a>
@@ -50,12 +127,12 @@
         <a href="#directions">Для кого</a>
         <a href="#exam-samples">Примеры</a>
         <a href="#formats">Цены</a>
-        <a class="nav-contact" href="#contact">Записаться <span aria-hidden="true">↗</span></a>
+        <a class="nav-contact" href="#contact">Записаться <span aria-hidden="true">↓</span></a>
       </nav>
     </div>
   </header>
   <main id="main-content">
-    <div class="audience-entries wrap">
+    <div class="audience-entries wrap" data-nosnippet>
       <section class="audience-entry" id="start-school56" aria-labelledby="start-school56-title">
         <p class="eyebrow">Математика в 5–6 классе</p>
         <h2 id="start-school56-title" aria-level="1">Как складывать дроби, если кусочки разного размера?</h2>
@@ -145,19 +222,24 @@
     </div>
     <section class="hero me-lesson-intro wrap" id="top" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="hero-author"><img src="/lessons/natalya-alyabeva.webp" width="64" height="64" alt="Наталья Михайловна Алябьева" decoding="async"><span>Наталья Михайловна Алябьева<br><small>25 лет преподавания</small></span></p>
+        <p class="hero-author"><img src="/lessons/natalya-alyabeva.webp" width="64" height="64" alt="Наталья Михайловна Алябьева" decoding="async"><span>Наталья Михайловна Алябьева<br><small>Автор MathExam · 25 лет преподавания</small></span></p>
         <h1 id="hero-title">Математика онлайн<br> для <em>5–11 классов</em></h1>
-        <p class="hero-subjects">Школьная программа, ОГЭ и ЕГЭ</p>
-        <p class="hero-lead">Вместе находим трудный шаг и разбираем его на общей доске. Затем ребёнок сам решает похожую задачу.</p>
+        <p class="hero-subjects">ОГЭ, базовый и профильный ЕГЭ</p>
+        <p class="hero-lead">На общей доске я вижу, где ученик остановился. Разбираем этот шаг вместе. Затем я меняю условие и прошу решить задачу самостоятельно.</p>
         <p class="hero-prices">Цены для новых учеников за 55 минут<br>Индивидуально — <strong>2 500 ₽</strong>.<br>Мини-группа до 4 человек — <strong>1 000 ₽</strong> с ученика.<br>Прежние договорённости сохраняются.</p>
         <div class="actions">
           <a class="button" href="#contact">Обсудить занятия</a>
-          <a class="button button-light" href="#exam-samples">Выбрать пример по классу</a>
+          <a class="button button-light" href="#exam-samples">Бесплатные примеры</a>
         </div>
+        <a class="text-link" href="#how">Как проходит урок <span aria-hidden="true">↓</span></a>
       </div>
       <section class="exam-samples" id="exam-samples" aria-labelledby="samples-title" tabindex="-1">
         <p class="eyebrow">Бесплатно · без регистрации</p>
         <h2 id="samples-title">Попробуйте вместе</h2>
+        <a class="grade-sample first-check" href="/lessons/diagnostika/" target="_blank" rel="noopener noreferrer">
+          <strong>Бесплатная диагностика</strong>
+          <span>Четыре задачи по классу или экзамену</span>
+        </a>
         <a class="grade-sample" href="#demo-division">
           <strong>5–6 классы</strong>
           <span>Как разделить 48 на 2 по разрядам?</span>
@@ -172,16 +254,16 @@
         </a>
         <div class="profile-samples">
           <h3>Профильный ЕГЭ</h3>
-          <a class="exam-sample" href="/exam-lab/rescue.html?from=lessons" target="_blank" rel="noopener noreferrer">№ 2. Векторы <span aria-hidden="true">↗︎</span></a>
-          <a class="exam-sample" href="/exam-lab/profile13.html?from=lessons" target="_blank" rel="noopener noreferrer">№ 13. Отбор корней <span aria-hidden="true">↗︎</span></a>
+          <a class="exam-sample" href="/exam-lab/rescue.html?from=lessons" target="_blank" rel="noopener noreferrer">№ 2. Векторы <span aria-hidden="true">→</span></a>
+          <a class="exam-sample" href="/exam-lab/profile13.html?from=lessons" target="_blank" rel="noopener noreferrer">№ 13. Отбор корней <span aria-hidden="true">→</span></a>
         </div>
       </section>
     </section>
 
     <section class="section wrap teacher-bio teacher-intro" id="teacher" aria-labelledby="teacher-name">
-      <h2 id="teacher-name">О преподавателе</h2>
-      <p>В вузе я преподавала математический анализ, линейную алгебру и дискретную математику. На школьном уроке мы тоже разбираем, почему работает каждый шаг. Например, при отборе корней ученик отмечает точки на окружности, а затем сам записывает подходящие углы.</p>
-      <p>У меня высшее профильное математическое и дополнительное психологическое образование. Я автор тренажёров MathExam, публикаций в педагогических изданиях и научных статей в журналах из перечня ВАК.</p>
+      <h2 id="teacher-name">Почему я прошу объяснить решение</h2>
+      <p>Иногда ученик находит угол с синусом ½ и останавливается. Я прошу его показать на окружности все точки на той же высоте. Когда он замечает вторую точку, мы обсуждаем, как записать обе серии корней и отобрать нужные углы на отрезке.</p>
+      <p>Я преподавала в вузе математический анализ, линейную алгебру и дискретную математику. У меня высшее математическое и дополнительное психологическое образование. Я автор тренажёров MathExam, публикаций в педагогических изданиях и научных статей в журналах из перечня ВАК.</p>
       <div class="teacher-reviews" aria-label="Отзывы учеников и родителей">
         <a class="text-link" href="https://profi.ru/profile/AlyabevaNM/" target="_blank" rel="noopener noreferrer">Отзывы на Профи.ру <span aria-hidden="true">↗</span></a>
         <a class="text-link" href="https://www.avito.ru/brands/b497d42ca3b63662decb1cf108440ec7" target="_blank" rel="noopener noreferrer">Отзывы на Авито <span aria-hidden="true">↗</span></a>
@@ -189,46 +271,38 @@
       <p class="review-terms">На других площадках условия могут отличаться. При записи через MathExam действуют <a href="#formats">цены на этой странице</a>.</p>
     </section>
 
-    <section class="section wrap" id="formats" aria-labelledby="formats-title">
-      <div class="section-heading"><div><p class="eyebrow">Для новых учеников</p><h2 id="formats-title">Форматы и стоимость</h2></div><p>Если мы уже договорились о стоимости занятий, для вас она остаётся прежней.</p></div>
-      <div class="lesson-formats">
-        <article class="format-card">
-          <h3>Индивидуально</h3>
-          <p class="lesson-rate"><strong>2 500 ₽</strong> за 55 минут</p>
-          <p>Подбираю темп и задания под ученика. На занятии можно задавать вопросы, ошибаться и просить объяснить ещё раз. Мне важно, чтобы ученик понимал ход решения и постепенно мог справляться самостоятельно.</p>
-        </article>
-        <article class="format-card">
-          <h3>Мини-группа до 4 человек</h3>
-          <p class="lesson-rate"><strong>1 000 ₽</strong> с ученика за 55 минут</p>
-          <p>Я подбираю группы так, чтобы ребята учились в одной параллели, были близки по уровню подготовки и шли к общей цели. Присоединиться можно, если в подходящей группе есть свободное место.</p>
-          <p>Вместе решаем задачи на общей доске, работаем с тренажёрами и обсуждаем, у кого что получилось. Иногда один ученик находит способ, который не заметили остальные, а другой задаёт вопрос, который помогает разобраться всем. По моему опыту, некоторым ребятам такие занятия дают даже больше, чем работа один на один.</p>
-        </article>
-      </div>
-    </section>
-
     <section class="section wrap" id="directions" aria-labelledby="directions-title">
-      <div class="section-heading"><div><p class="eyebrow">У каждого своя отправная точка</p><h2 id="directions-title">С какой задачей вы пришли?</h2></div><p>Здесь можно попробовать тренажёры для 5–11 классов. На занятиях выбираем темы с учётом школьной программы, трудностей и цели ученика.</p></div>
+      <div class="section-heading"><div><p class="eyebrow">У каждого своя отправная точка</p><h2 id="directions-title">С какой задачей вы пришли?</h2></div><p>Выберите класс или экзамен. Можно начать с бесплатной проверки и посмотреть разбор каждой задачи без регистрации.</p></div>
       <div class="directions-grid">
         <article class="direction-card" id="school">
-          <span class="tag">5–6 классы · школьная программа</span><h3>Дроби, проценты и вычисления</h3>
-          <p>Вычисления, дроби, проценты и текстовые задачи. Разбираемся в смысле действий и учимся проверять себя.</p>
+          <span class="tag">5–8 классы · школьная программа</span><h3>Найти пропущенный шаг</h3>
+          <p>Если в уравнении мешают дроби, сначала разберём их на полосках. Потом вернёмся к тому же уравнению из школьного учебника и проверим ответ подстановкой.</p>
           <ul>
             <li><a href="/school/peterson5/" target="_blank" rel="noopener noreferrer">Дорофеев и Петерсон, 5 класс</a></li>
             <li><a href="/courses/vilenkin-5/" target="_blank" rel="noopener noreferrer">Виленкин, 5 класс</a></li>
             <li><a href="/school/peterson5/topics/smeshannye-chisla/" target="_blank" rel="noopener noreferrer">Как вычитать смешанные числа</a></li>
           </ul>
+          <a class="check-link" href="/lessons/diagnostika/" target="_blank" rel="noopener noreferrer">Выбрать проверку для 5–8 класса →</a>
           <a class="text-link" href="#demo-division">Попробовать деление <span aria-hidden="true">→</span></a>
         </article>
         <article class="direction-card" id="oge">
-          <span class="tag tag-peach">7–9 классы · ОГЭ</span><h3>От темы к задаче</h3>
-          <p>Алгебра, уравнения, графики и геометрия. Помогаю понять школьный материал и готовиться к ОГЭ.</p>
-          <ul><li>Понять ход решения</li><li>Связать условие с рисунком</li><li>Закрепить экзаменационные навыки</li></ul>
+          <span class="tag tag-peach">9 класс · ОГЭ</span><h3>От рисунка к расчёту</h3>
+          <p>Ученик правильно нашёл скидку и записал её вместо новой цены. Нарисуем, какую часть цены убрали и сколько нужно заплатить. Затем решим задачу с другой скидкой без рисунка.</p>
+          <p>В геометрии начнём с того, что можно отметить на чертеже по условию. Во второй части разберём, как обосновать каждый переход.</p>
+          <a class="check-link" href="/lessons/diagnostika/?track=oge" target="_blank" rel="noopener noreferrer">Проверить дроби и уравнения →</a>
           <a class="text-link" href="#demo-graphs">Попробовать графики <span aria-hidden="true">→</span></a>
         </article>
+        <article class="direction-card" id="ege-base">
+          <span class="tag tag-gold">10–11 классы · базовый ЕГЭ</span><h3>Научиться проверять ответ</h3>
+          <p>Разберём задачи на покупки, единицы измерения и чтение таблиц. До вычислений прикинем, какого размера должен получиться ответ.</p>
+          <p>Если нужно купить краску в банках, что делать с дробной частью? Обсудим, когда округление до ближайшего целого оставит нас без краски.</p>
+          <a class="check-link" href="/lessons/diagnostika/?track=base" target="_blank" rel="noopener noreferrer">Проверить расчёты по таблице →</a>
+          <a class="text-link" href="/lessons/demos/#probability" target="_blank" rel="noopener noreferrer">Провести опыт с вероятностью →</a>
+        </article>
         <article class="direction-card" id="ege">
-          <span class="tag tag-lilac">10–11 классы · ЕГЭ</span><h3>Двигаться к своей цели</h3>
-          <p>Школьная программа, ЕГЭ базового и профильного уровня. От нужных основ к задачам подходящей сложности.</p>
-          <ul><li>Укрепить вычислительные навыки</li><li>Разобрать алгебру и геометрию</li><li>Увидеть пространственный чертёж</li></ul>
+          <span class="tag tag-lilac">10–11 классы · профильный ЕГЭ</span><h3>Попробовать свои силы во второй части</h3>
+          <p>Проверим, где теряются баллы в № 1–12, и попробуем разные задачи второй части. Бывает, что ученик быстрее замечает идею в геометрии № 14 или № 17, чем в неравенстве.</p>
+          <p>В № 19 выясним, когда достаточно привести пример, а когда нужно доказательство. Выберем, с каких задач начать подготовку.</p>
           <p id="winter-profile" hidden><a href="/lessons/january-2027/" target="_blank" rel="noopener noreferrer">Интенсивы 4–9 января 2027 года</a> по профильной математике. На выбор задания № 13 и 15 или № 18 и 19.</p>
           <script>
             (() => {
@@ -246,7 +320,89 @@
               document.addEventListener('visibilitychange', update);
             })();
           </script>
-          <a class="text-link" href="#demo-ege">Посмотреть пример ЕГЭ <span aria-hidden="true">→</span></a>
+          <a class="check-link" href="/lessons/diagnostika/?track=profile" target="_blank" rel="noopener noreferrer">Проверить первый шаг в № 13 и № 15 →</a>
+          <a class="text-link" href="#demo-ege">Решить задачу по геометрии <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section wrap" id="how" aria-labelledby="how-title">
+      <div class="section-heading"><div><p class="eyebrow">Фрагменты урока</p><h2 id="how-title">Как проходят занятия</h2></div><p>Сначала я прошу сделать прогноз. Меняем в задаче одну деталь и проверяем догадку. Попробуйте оба примера вместе с ребёнком.</p></div>
+      <div class="lesson-formats lesson-experiments" data-nosnippet>
+        <article class="experiment" id="lesson-area">
+          <h3>Изменится ли площадь?</h3>
+          <p>Основание AB равно 6. Вершина M движется по прямой, параллельной AB. Высота треугольника равна 4.</p>
+          <svg viewBox="0 0 360 186" role="img" aria-label="Треугольник AMB между параллельными прямыми. Пунктиром показана высота из M к прямой AB.">
+            <path d="M8 32H352M8 152H352" stroke="#7b9185" stroke-width="1.5" />
+            <polygon id="lesson-triangle" points="90,152 180,32 270,152" fill="#ddefe4" stroke="#17664f" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M90 152H270" stroke="#104b3a" stroke-width="4"/>
+            <g id="lesson-vertex" transform="translate(180 0)">
+              <path d="M0 32V152" stroke="#ae4923" stroke-width="2.5" stroke-dasharray="6 3"/>
+              <path id="lesson-right-angles" d="M0 44H-12V32M0 140H12V152" fill="none" stroke="#ae4923" stroke-width="2"/>
+              <circle cy="32" r="5" fill="#ae4923"/>
+              <text text-anchor="middle" y="21">M</text>
+            </g>
+            <g text-anchor="middle">
+              <text x="90" y="175">A</text><text x="180" y="175">6</text><text x="270" y="175">B</text>
+            </g>
+          </svg>
+          <div id="lesson-slide" hidden>
+            <label for="lesson-shift">Сдвиньте вершину M в сторону</label>
+            <input type="range" id="lesson-shift" min="-5" max="5" step="0.5" value="0">
+            <p id="lesson-area-result" role="status">Что будет, если M окажется левее A?</p>
+          </div>
+          <details>
+            <summary>Почему так получается?</summary>
+            <p>Высота равна расстоянию между параллельными прямыми. Даже если она попадает на продолжение AB, площадь равна 6 · 4 ÷ 2 = 12.</p>
+            <p>Для самостоятельной проверки возьмите основание 8 и высоту 3. Изменится ли площадь? Объясните ответ.</p>
+          </details>
+        </article>
+        <article class="experiment" id="lesson-sign">
+          <h3>Куда делся минус?</h3>
+          <p>Чему равно каждое выражение? Объясните, что именно возводится в квадрат.</p>
+          <div class="power-row" role="group" aria-labelledby="power-brackets">
+            <strong id="power-brackets">(−4)²</strong>
+            <button type="button" aria-pressed="false" value="16" hidden>16</button>
+            <button type="button" aria-pressed="false" value="-16" hidden>−16</button>
+          </div>
+          <div class="power-row" role="group" aria-labelledby="power-minus">
+            <strong id="power-minus">−4²</strong>
+            <button type="button" aria-pressed="false" value="16" hidden>16</button>
+            <button type="button" aria-pressed="false" value="-16" hidden>−16</button>
+          </div>
+          <p id="lesson-sign-result" role="status"></p>
+          <details>
+            <summary>Сравнить решения</summary>
+            <p>В первой строке (−4)² = (−4) · (−4) = 16. Во второй сначала возводим в квадрат четвёрку, а потом меняем знак. Получается −4² = −(4 · 4) = −16.</p>
+            <p>Теперь без подсказки сравните (−3)⁴ и −3⁴. Как изменится сравнение, если заменить четвёртую степень третьей?</p>
+          </details>
+        </article>
+      </div>
+      <ol class="lesson-steps">
+        <li><span class="step-number" aria-hidden="true">01</span><h3>На общей доске</h3><p>Мы с учеником пишем на одной доске. Если он запнулся, я прошу показать последнюю понятную строчку. Иногда достаточно вернуться к знаку перед скобками.</p></li>
+        <li><span class="step-number" aria-hidden="true">02</span><h3>В тетради</h3><p>Ученик объясняет, почему сработал его способ, и записывает решение от руки. В задачах второй части ОГЭ и ЕГЭ проверяем, все ли переходы обоснованы и учтены ли ограничения.</p></li>
+        <li><span class="step-number" aria-hidden="true">03</span><h3>Между уроками</h3><p>Я выбираю из своей библиотеки короткую тренировку или даю задачу в игровой форме. Через несколько дней предлагаю новый пример без подсказки. Родителям сообщаю, что уже получается самостоятельно.</p></li>
+      </ol>
+      <div class="practice-note"><div class="training-models">
+        <h3>Зачем я делаю свои тренажёры</h3>
+        <p>Если на рисунке трудно заметить прямоугольный треугольник внутри конуса, мы <a href="#demo-cone">поворачиваем модель</a>. Ученик показывает высоту и радиус, а потом сам находит длину образующей.</p>
+        <p>Если ребёнок остановился на конкретной задаче из учебника, я могу сделать тренажёр специально для неё. Я выбираю задачи, порядок шагов и подсказки. В разработке мне помогает искусственный интеллект.</p>
+      </div></div>
+    </section>
+
+    <section class="section wrap" id="formats" aria-labelledby="formats-title">
+      <div class="section-heading"><div><p class="eyebrow">Для новых учеников</p><h2 id="formats-title">Форматы и стоимость</h2></div><p>Если мы уже договорились о стоимости занятий, для вас она остаётся прежней.</p></div>
+      <div class="lesson-formats">
+        <article class="format-card">
+          <h3>Индивидуально</h3>
+          <p class="lesson-rate"><strong>2 500 ₽</strong> за 55 минут</p>
+          <p>На первом занятии обсудим цель, посмотрим учебник и решим несколько задач на общей доске. Так я увижу, что ученик уже делает сам и где ему нужна помощь. Вместе выберем, с чего начать.</p>
+        </article>
+        <article class="format-card">
+          <h3>Мини-группа до 4 человек</h3>
+          <p class="lesson-rate"><strong>1 000 ₽</strong> с ученика за 55 минут</p>
+          <p>Подбираю ребят из одной параллели с близким уровнем подготовки и общей целью. Присоединиться можно, если в подходящей группе есть свободное место.</p>
+          <p>На общей доске сравниваем разные решения. Иногда один ученик замечает короткий путь, а другой задаёт вопрос, который помогает разобраться всем.</p>
         </article>
       </div>
     </section>
@@ -296,24 +452,10 @@
       </div>
     </section>
 
-    <section class="section wrap" id="how" aria-labelledby="how-title">
-      <div class="section-heading"><div><p class="eyebrow">Внимание преподавателя + самостоятельная практика</p><h2 id="how-title">Как проходят занятия</h2></div><p>Начинаем с того места, где стало непонятно. Если мешает забытое правило, вернёмся к нему. Разбираем задачу вместе, а затем ученик пробует решить похожую самостоятельно.</p></div>
-      <ol class="lesson-steps">
-        <li><span class="step-number" aria-hidden="true">01</span><h3>Находим точку старта</h3><p>Смотрим, что уже получается. Выясняем, какое правило, вычисление или рассуждение вызывает трудности.</p></li>
-        <li><span class="step-number" aria-hidden="true">02</span><h3>Разбираемся вместе</h3><p>Решаем задачу на общей интерактивной доске. Ученик записывает решение в тетради. Если какой-то шаг непонятен, останавливаемся и разбираем его.</p></li>
-        <li><span class="step-number" aria-hidden="true">03</span><h3>Пробуем самостоятельно</h3><p>Я подбираю задания из своей библиотеки учебных материалов. Иногда предлагаю тренажёр, а иногда закрепляем тему в игровой форме.</p></li>
-      </ol>
-      <div class="practice-note"><div class="training-models">
-        <h3>Мои тренажёры и интерактивные модели</h3>
-        <p>Я подбираю задачи и решаю, в каком порядке их разбирать. Создавать тренажёры MathExam мне помогает искусственный интеллект.</p>
-        <p>Например, на уроке мы поворачиваем модель конуса, пока не увидим прямоугольный треугольник. Ученик показывает на нём высоту и радиус, а затем сам находит длину образующей. Дома он может снова открыть модель и повторить решение.</p>
-        <p>Если ребёнку трудно разобраться с конкретной задачей из учебника, я могу сделать для него отдельный тренажёр.</p>
-      </div></div>
-    </section>
-
-    <section class="faq-section wrap" aria-labelledby="faq-title">
+    <section id="faq" class="faq-section wrap" aria-labelledby="faq-title">
       <div><p class="eyebrow">Перед первым занятием</p><h2 id="faq-title">Частые вопросы</h2></div>
       <div class="faq-list">
+        <details><summary>С чего начать до первого занятия?</summary><p>Можно прислать задачу, на которой ученик остановился, или пройти бесплатную диагностику из четырёх задач на сайте. Напишите мне, в каком классе учится ребёнок, по какому учебнику занимается и что сейчас вызывает вопросы.</p></details>
         <details><summary>А если есть большие пробелы?</summary><p>Начнём с того, что ученик уже умеет. Если новой теме мешают дроби, вычисления или забытое правило, вернёмся к ним и затем продолжим. Темп и задания подбираются индивидуально.</p></details>
         <details><summary>Как вы проверяете домашнюю работу?</summary><p>Часть заданий ученик выполняет в личном кабинете на MathExam. Другие решает от руки в тетради и присылает мне фотографии на проверку. По записи я вижу, как он рассуждал и что стоит разобрать вместе.</p></details>
         <details><summary>Как родителям следить за успехами ребёнка?</summary><p>Я присылаю родителям отчёты о том, что у ребёнка уже получается и над чем мы ещё работаем. Если хотите сами следить за его успехами, на MathExam есть родительский кабинет.</p></details>
@@ -335,9 +477,9 @@
         <div class="contact-copy">
           <p class="eyebrow">Наталья Михайловна Алябьева</p>
           <h2 id="contact-title">Как записаться</h2>
-          <p>Напишите, в каком классе ребёнок и с чем нужна помощь. В переписке согласуем формат и время первого занятия.</p>
+          <p>Напишите мне класс, тему и удобное время с часовым поясом. Вместе выберем формат и договоримся о первом занятии.</p>
         </div>
-        <div class="contact-panel">
+        <div class="contact-panel" data-nosnippet>
           <h3>Сообщение преподавателю</h3>
           <p class="sample-message campaign-message" id="contact-start-school56" tabindex="-1"><strong>Дроби в 5–6 классе</strong><br><span>Здравствуйте, Наталья Михайловна! Как на полосках показать, зачем при сложении дробей нужен общий знаменатель? Можно разобрать похожий пример на занятии?</span><br><a class="draft-email" href="mailto:nata4os@bk.ru?subject=%D0%94%D1%80%D0%BE%D0%B1%D0%B8%20%D0%B2%205%E2%80%936%20%D0%BA%D0%BB%D0%B0%D1%81%D1%81%D0%B5&amp;body=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%9D%D0%B0%D1%82%D0%B0%D0%BB%D1%8C%D1%8F%20%D0%9C%D0%B8%D1%85%D0%B0%D0%B9%D0%BB%D0%BE%D0%B2%D0%BD%D0%B0!%20%D0%9A%D0%B0%D0%BA%20%D0%BD%D0%B0%20%D0%BF%D0%BE%D0%BB%D0%BE%D1%81%D0%BA%D0%B0%D1%85%20%D0%BF%D0%BE%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%2C%20%D0%B7%D0%B0%D1%87%D0%B5%D0%BC%20%D0%BF%D1%80%D0%B8%20%D1%81%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B8%20%D0%B4%D1%80%D0%BE%D0%B1%D0%B5%D0%B9%20%D0%BD%D1%83%D0%B6%D0%B5%D0%BD%20%D0%BE%D0%B1%D1%89%D0%B8%D0%B9%20%D0%B7%D0%BD%D0%B0%D0%BC%D0%B5%D0%BD%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%3F%20%D0%9C%D0%BE%D0%B6%D0%BD%D0%BE%20%D1%80%D0%B0%D0%B7%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D1%8C%20%D0%BF%D0%BE%D1%85%D0%BE%D0%B6%D0%B8%D0%B9%20%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80%20%D0%BD%D0%B0%20%D0%B7%D0%B0%D0%BD%D1%8F%D1%82%D0%B8%D0%B8%3F">Открыть письмо с этим текстом</a></p>
           <p class="sample-message campaign-message" id="contact-start-gaps" tabindex="-1"><strong>Пробелы в вычислениях</strong><br><span>Здравствуйте, Наталья Михайловна! Почему при делении 4,8 на 0,6 можно перенести обе запятые? Как вы объясняете это на занятии?</span><br><a class="draft-email" href="mailto:nata4os@bk.ru?subject=%D0%9F%D1%80%D0%BE%D0%B1%D0%B5%D0%BB%D1%8B%20%D0%B2%20%D0%B2%D1%8B%D1%87%D0%B8%D1%81%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%D1%85&amp;body=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%9D%D0%B0%D1%82%D0%B0%D0%BB%D1%8C%D1%8F%20%D0%9C%D0%B8%D1%85%D0%B0%D0%B9%D0%BB%D0%BE%D0%B2%D0%BD%D0%B0!%20%D0%9F%D0%BE%D1%87%D0%B5%D0%BC%D1%83%20%D0%BF%D1%80%D0%B8%20%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B8%204%2C8%20%D0%BD%D0%B0%200%2C6%20%D0%BC%D0%BE%D0%B6%D0%BD%D0%BE%20%D0%BF%D0%B5%D1%80%D0%B5%D0%BD%D0%B5%D1%81%D1%82%D0%B8%20%D0%BE%D0%B1%D0%B5%20%D0%B7%D0%B0%D0%BF%D1%8F%D1%82%D1%8B%D0%B5%3F%20%D0%9A%D0%B0%D0%BA%20%D0%B2%D1%8B%20%D0%BE%D0%B1%D1%8A%D1%8F%D1%81%D0%BD%D1%8F%D0%B5%D1%82%D0%B5%20%D1%8D%D1%82%D0%BE%20%D0%BD%D0%B0%20%D0%B7%D0%B0%D0%BD%D1%8F%D1%82%D0%B8%D0%B8%3F">Открыть письмо с этим текстом</a></p>

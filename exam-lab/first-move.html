@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Первый ход · ЕГЭ №13 и №15 · MathExam</title>
+<title>Задания 13 и 15 ЕГЭ 2027. Первый ход в уравнениях и неравенствах | MathExam</title>
 <meta name="description" content="Шесть задач профильного ЕГЭ. Запишите свой первый ход, соберите все корни или промежутки и проверьте идею через неделю.">
 <link rel="canonical" href="https://mathexam.space/exam-lab/first-move.html">
 <style>
@@ -14,17 +14,70 @@
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
+<link rel="stylesheet" href="./lab-route.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Задания 13 и 15 ЕГЭ 2027. Первый ход в уравнениях и неравенствах",
+      "url": "https://mathexam.space/exam-lab/first-move.html",
+      "inLanguage": "ru",
+      "learningResourceType": "Интерактивный практикум",
+      "isAccessibleForFree": true,
+      "isPartOf": {
+        "@type": "Course",
+        "@id": "https://mathexam.space/ege-profil/#course",
+        "name": "ЕГЭ 2027 по математике, профильный уровень",
+        "url": "https://mathexam.space/ege-profil/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Главная",
+          "item": "https://mathexam.space/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ЕГЭ профиль 2027",
+          "item": "https://mathexam.space/ege-profil/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Лаборатории",
+          "item": "https://mathexam.space/exam-lab/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "№13 и №15 · Первый ход",
+          "item": "https://mathexam.space/exam-lab/first-move.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
-<body>
-<header><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html" data-school-home>Школа решения сложных задач</a></header>
+<body data-class-check>
+<header class="lab-path" data-class-hide><a href="/" target="_self" data-mathexam-home-link>Главная</a><a href="/ege-profil/">ЕГЭ профиль 2027</a><a href="./index.html" data-school-home>Лаборатории</a><button type="button" data-class-share hidden>Выдать классу / QR</button></header>
 <main>
-<div class="top"><p class="kicker">Профильный ЕГЭ · №13 и №15</p><h1>Первый ход</h1></div>
+<div class="top"><p class="kicker">Профильный ЕГЭ · №13 и №15</p><h1>Первый ход в уравнениях и неравенствах</h1></div>
 <nav class="phases" id="phases" aria-label="Задачи маршрута"></nav>
 <noscript><p>Включите JavaScript для проверки. Решите на бумаге sin(2x) = sin x при 0 ≤ x ≤ 2π. Запишите первый ход, найдите все корни и обоснуйте их полноту.</p></noscript>
 <div id="active">
 <article class="card"><p class="kicker" id="phase-label"></p><h2 id="task-title"></h2><div id="formula" class="formula"></div><p id="domain" class="domain"></p>
 <label for="first">С чего начнёте решение?</label><textarea id="first" maxlength="700" placeholder="Запишите действие, равенство или идею."></textarea>
-<div class="row"><button id="commit" class="primary">Записать первый ход</button><button id="stuck">Нужен первый шаг</button></div><p id="first-msg" class="quiet small" role="status"></p>
+<div class="row"><button id="commit" class="primary">Записать первый ход</button><button id="stuck" data-class-hint>Нужен первый шаг</button></div><p id="first-msg" class="quiet small" role="status"></p>
 </article>
 <section id="work" class="card" hidden>
 <h2 id="build-title"></h2>
@@ -34,19 +87,36 @@
 <p class="quiet buttons-note">Прямоугольная скобка включает границу, круглая — исключает. Для объединения можно ввести U. Кнопки вставляют знак в строку.</p>
 <div id="symbols" class="tickrow" aria-label="Знаки для записи ответа"></div><svg id="interval-line" class="model" viewBox="0 0 640 74" role="img" aria-label="Числовая прямая введённого ответа"></svg></div>
 <button id="check" class="primary">Проверить множество</button><p id="feedback" role="status" aria-live="polite"></p>
-<div class="support"><div class="row"><button id="hint">Наводящий вопрос</button><button id="bridge">Короткое упражнение</button></div><p id="hint-text" class="quiet" aria-live="polite"></p>
+<div class="support" data-class-hint><div class="row"><button id="hint">Наводящий вопрос</button><button id="bridge">Короткое упражнение</button></div><p id="hint-text" class="quiet" aria-live="polite"></p>
 <section id="mini" hidden><label id="mini-label" for="mini-input"></label><div class="row"><input type="text" id="mini-input" maxlength="80" autocomplete="off"><button id="mini-check">Проверить шаг</button></div><p id="mini-feedback" role="status"></p></section></div>
-<details id="audit"><summary>Проверить чужое рассуждение</summary><p id="claim"></p><label for="witness" id="witness-label"></label><div class="row"><input id="witness" type="text" maxlength="80" autocomplete="off"><button id="audit-check">Проверить довод</button></div><p id="audit-msg" aria-live="polite"></p></details>
+<details id="audit" data-class-hint><summary>Проверить чужое рассуждение</summary><p id="claim"></p><label for="witness" id="witness-label"></label><div class="row"><input id="witness" type="text" maxlength="80" autocomplete="off"><button id="audit-check">Проверить довод</button></div><p id="audit-msg" aria-live="polite"></p></details>
 <div class="proof-area"><label for="proof">Почему ваше множество содержит все решения?</label><textarea id="proof" maxlength="1500" placeholder="Запишите объяснение или приготовьтесь обосновать его устно."></textarea></div>
 <p id="done" class="result" hidden>Множество решений верно. Объяснение можно обсудить с преподавателем.</p>
 <div class="nav-foot"><a id="next" hidden></a></div>
 </section>
-<section class="card"><h2>Результат попытки</h2><p id="statusline" class="status" aria-live="polite"></p><details id="teacher"><summary>Для преподавателя и печати</summary>
+<section class="card"><h2>Результат попытки</h2><p id="statusline" class="status" aria-live="polite"></p><details id="teacher" data-nosnippet data-class-hide><summary>Для преподавателя и печати</summary>
 <p>Отдельно отметьте, обосновал ли ученик преобразование и проверил ли все границы. Примите и другой строгий способ, изложенный письменно или устно. Для недельной пробы дайте прямую ссылку на последнее условие и запишите первый ход до обсуждения метода.</p>
 <label for="grade">Оценка обоснования преподавателем</label><select id="grade"><option value="">Ещё не оценено</option><option value="part">Нужно дополнение</option><option value="full">Полное обоснование</option></select>
 <p><button id="key">Показать решение текущей задачи</button></p><p id="key-text" hidden></p>
 <p class="small">Ключ, открытый до верного ответа, учитывается как помощь в этой задаче. Карточки ученика печатаются без ответов. Результаты сохраняются в этом браузере.</p>
 <div class="row"><button id="print-student">Напечатать шесть задач</button><button id="print-key">Напечатать решения</button></div></details></section>
+<details class="lab-notes" data-class-hint hidden>
+  <summary>№13 и №15 · Как записать решение в бланке</summary>
+  <p>Сравните исходную и последнюю строки. Объясните, где множитель можно сократить и где придётся рассмотреть его нулевое значение.</p>
+  <div class="lab-write">
+    <div><h3>Сверьте с черновиком</h3>
+      <ol><li>Укажите область допустимых значений.</li><li>При делении на выражение в неравенстве проверьте его знак.</li><li>Проверьте граничные точки по исходной записи.</li></ol>
+    </div>
+    <div><h3>Где легко ошибиться</h3>
+      <p>Если знаменатель исчез при сокращении, его нули всё равно исключены. Проверьте скобки в ответе.</p>
+    </div>
+  </div>
+</details>
+<nav class="lab-more" aria-label="Продолжить подготовку" data-class-hide>
+  <a href="/ege-profil/">← К карте ЕГЭ</a>
+  <a href="./profile13.html">№13 · Отбор корней</a>
+  <a href="./methods/sign-changes.html">№15 · Знак неравенства</a>
+</nav>
 </div><section id="paper" class="print-only"></section>
 </main><script>
 'use strict';
@@ -209,6 +279,7 @@ function angleMistake(){
  return 'Отмеченные углы подходят. Проверьте, охвачены ли все решения, включая концы отрезка.';
 }
 function evidence(){
+ document.querySelector('.lab-notes').hidden=!state.solved;
  const t=[];
  if(state.firstResult)t.push('Первый верный ответ: '+state.firstResult+'.');
  else if(state.started)t.push(state.stuck?'Первый шаг потребовал помощи.':'Свой первый ход записан.');
@@ -354,7 +425,7 @@ for(const sym of ['(','[',';',']',')','−∞','+∞','∪']){
  };$('symbols').append(b);
 }
 $('first').oninput=()=>{if(!state.started){state.first=$('first').value;save();}};
-$('commit').onclick=()=>{if(!$('first').value.trim()){$('first-msg').textContent='Запишите свой ход или откройте первый вопрос.';$('first').focus();return;}
+$('commit').onclick=()=>{if(!$('first').value.trim()){$('first-msg').textContent='Запишите, что хотите преобразовать в исходном выражении.';$('first').focus();return;}
  state.first=$('first').value.trim();state.started=true;save();render();$('work').scrollIntoView({block:'nearest'});};
 $('stuck').onclick=firstHelp;
 $('check').onclick=check;

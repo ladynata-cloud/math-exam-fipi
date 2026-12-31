@@ -1,0 +1,128 @@
+'use strict';
+// Run against a static checkout, e.g. python3 -m http.server 8765 --bind 127.0.0.1
+const {chromium} = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const origin = new URL(process.env.BASE_URL || 'http://127.0.0.1:8765').origin;
+const teacher = origin + '/pedagogam/';
+const counting = '/likbez/rentgen-scheta.html';
+const signs = '/trainers/oge-basics/negative-add-subtract.html';
+const map = '/trainers/oge-1-5-trainers/practice-1-5-map.html';
+const recon = '/ege-profil/trainers/part2-recon.html';
+const out = process.env.ARTIFACT_DIR;
+
+async function fit(page) {
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), page.url());
+}
+async function classroom(page) {
+  await page.locator('html[data-view-mode="class"] .mx-classbar').waitFor();
+  await fit(page);
+  // This also checks links in the book and school navigation shadow roots.
+  const links = await page.locator('a[href]:visible').evaluateAll(nodes => nodes.map(node => node.href));
+  for (const link of links) {
+    const url = new URL(link);
+    assert.equal(url.origin, origin);
+    assert.equal(url.searchParams.get('wl'), '1', link);
+    assert.doesNotMatch(url.pathname, /^\/(?:$|lessons\/|pedagogam\/|books\/|oge\/|learning\/)/);
+  }
+  assert.equal(await page.locator('[data-class-share]:visible, #maxexam-public-assistant .launcher:visible').count(), 0);
+}
+async function check(browser) {
+  const errors = [];
+  const context = await browser.newContext({viewport:{width:390,height:700}, reducedMotion:'reduce'});
+  await context.route('**/*', r => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());
+  context.on('page', tab => tab.on('pageerror', e => errors.push(e.message)));
+  const tab = await context.newPage();
+  // Deliberately unavailable clipboard. The teacher must still be able to copy the selected URL.
+  await tab.addInitScript(() => Object.defineProperty(navigator,'clipboard',{value:undefined}));
+  await tab.goto(teacher + '?utm_source=diary');
+  await tab.locator('a[href="#na-urok"]').click();
+  for (const [grade,count] of [['5-6',2],['7-8',3],['9',3],['10-11',1],['',4]]) {
+    const button = tab.locator('[data-lesson-grade="'+grade+'"]');
+    await button.click();
+    assert.equal(await button.getAttribute('aria-pressed'), 'true');
+    assert.equal(await tab.locator('#na-urok article:visible').count(), count);
+    await fit(tab);
+  }
+  const pupil = await context.newPage();
+  for (const dest of [counting,signs,map,recon]) {
+    const button = tab.locator('[data-class-share="'+dest+'"]');
+    const row = tab.locator('#na-urok article').filter({has:button});
+    assert.equal(await row.locator('h3 a').getAttribute('href'), dest);
+    await button.click();
+    const dialog = tab.locator('dialog.mx-issue[open]');
+    const options = dialog.locator('input[type=checkbox]');
+    const noHints = dest === signs || dest === recon;
+    assert.equal(await options.isVisible(), noHints);
+    if (noHints) await options.check();
+    const url = origin + dest + '?wl=1' + (noHints ? '&hints=0' : '');
+    assert.equal(await dialog.locator('.mx-send a').getAttribute('href'), url);
+    assert.equal(await dialog.locator('input[readonly]').inputValue(), url);
+    const screen = await dialog.locator('.mx-project').getAttribute('href');
+    assert.equal(screen, url + '&projector=1');
+    await dialog.locator('.mx-send button').click();
+    assert.ok(await dialog.locator('input[readonly]').evaluate(el =>
+      document.activeElement===el && el.selectionStart===0 && el.selectionEnd===el.value.length));
+    await dialog.locator('.mx-expand').click();
+    const qr = dialog.locator('.mx-code svg');
+    await qr.waitFor();
+    assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    if (out) await qr.screenshot({path:path.join(out,path.basename(dest,'.html')+'-qr.png')});
+    await tab.keyboard.press('Escape');
+    await dialog.waitFor({state:'detached'});
+    assert.ok(await button.evaluate(el => el === document.activeElement));
+
+    await pupil.goto(dest===counting ? screen : url);
+    await classroom(pupil);
+    if (dest===counting) {
+      await pupil.locator('.mx-projection summary').click();
+      await pupil.locator('.mx-projection svg').waitFor();
+      assert.equal(await pupil.locator('.mx-projection [data-link]').getAttribute('data-link'), url);
+      await pupil.locator('.mx-projection summary').click();
+      await pupil.locator('#begin').click();
+      await pupil.locator('#pad').waitFor();
+    } else if (dest===signs) {
+      await pupil.locator('#checkAnswer input').fill('0');
+      await pupil.locator('#checkNext').click();
+      assert.equal(await pupil.locator('#hint1:visible, .bh-toggle:visible, #solutionBtn:visible').count(),0);
+    } else if (dest===map) {
+      assert.ok(await pupil.locator('a.card:visible').count()>=8);
+      await pupil.locator('a[data-topic="practiceLandPlotsTrainer"]').click();
+      await pupil.locator('.pv-check').first().waitFor();
+      await classroom(pupil);
+      await pupil.locator('a[href*="practice-1-5-map.html"]:visible').first().click();
+      await pupil.waitForURL(u => u.pathname===map && u.searchParams.get('wl')==='1');
+      await classroom(pupil);
+    } else {
+      for (const id of [14,17,19]) await pupil.locator('[data-bet="'+id+'"]').click();
+      await pupil.locator('[data-action=begin]').click();
+      await pupil.locator('[data-card]').first().waitFor();
+      assert.equal(await pupil.locator('details[data-help]').count(),0);
+    }
+    await fit(pupil);
+  }
+  await pupil.goto(origin + counting + '?mode=class');
+  await pupil.locator('html[data-view-mode="class"] #begin').waitFor();
+  await pupil.goto(origin + counting);
+  await pupil.locator('header.bar a[href="/"]').waitFor();
+  assert.equal(await pupil.locator('.mx-classbar').count(),0);
+  await tab.setViewportSize({width:1280,height:900});
+  await fit(tab);
+  assert.equal(await tab.locator('#na-urok [data-class-share]:visible').count(),4);
+  assert.deepEqual(errors,[]);
+  await context.close();
+
+  const plain = await browser.newPage({javaScriptEnabled:false, viewport:{width:320,height:640}});
+  await plain.route('**/*', r => new URL(r.request().url()).origin===origin ? r.continue() : r.abort());
+  await plain.goto(teacher+'#na-urok');
+  assert.equal(await plain.locator('#na-urok h3 a:visible').count(),4);
+  assert.equal(await plain.locator('#na-urok button:visible').count(),0);
+  await fit(plain);
+  console.log('CLASSROOM_LINKS_OK');
+}
+(async() => {
+  if (out) fs.mkdirSync(out,{recursive:true});
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH});
+  try { await check(browser); } finally { await browser.close(); }
+})().catch(error => {console.error(error); process.exitCode=1;});

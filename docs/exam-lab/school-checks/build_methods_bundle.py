@@ -6,7 +6,7 @@ import re
 from urllib.parse import urlsplit,urljoin,urlunsplit
 import zipfile
 
-from build_school import METHOD_PAGES, offline_examples
+from build_school import METHOD_PAGES, offline_examples, offline_lab
 
 SITE='https://mathexam.space'
 BASE='exam-lab/'
@@ -17,7 +17,8 @@ FILES[BASE+'strategies.html']='strategies.html'
 NAV=re.compile(r'<script\s+defer\s+src=["\']/assets/assistant/navigator-(?:data|widget)\.js\?v=20261105-site1["\']\s*>\s*</script>',re.I)
 ELEMENTS=re.compile(r'<(script|style)\b[^>]*>.*?</\1\s*>|<!--.*?-->|(?P<tag><a\b[^>]*>)(?P<label>.*?)</a\s*>',re.S|re.I)
 HREF=re.compile(r'\bhref\s*=\s*(["\'])(.*?)\1',re.S|re.I)
-def pack_page(src,html):
+def pack_page(src,html,repo=Path(__file__).resolve().parents[3]):
+    html = offline_lab(src, html, repo)
     if src == METHODS+'examples.html':
         html = offline_examples(html)
     def link(m):
@@ -46,7 +47,7 @@ def build(repo,out):
     try:
         with zipfile.ZipFile(partial,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
             for src,name in FILES.items():
-                result=pack_page(src,(repo/src).read_text(encoding='utf-8'))
+                result=pack_page(src,(repo/src).read_text(encoding='utf-8'),repo)
                 entry=zipfile.ZipInfo(name,date_time=(1980,1,1,0,0,0))
                 entry.compress_type=zipfile.ZIP_DEFLATED;entry.external_attr=0o100644<<16
                 z.writestr(entry,result.encode('utf-8'),compresslevel=9)

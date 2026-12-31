@@ -1,0 +1,73 @@
+[data-class-share][hidden], .mx-issue [hidden],
+html[data-view-mode="class"] :is([data-class-hide],[data-class-share],[data-class-out],.profile-shell,
+  .profile-role,#teacher-kit,#jan-ege-2027,.oge-wayfinding,.download-panel,.site-header,.atlas-header,
+  .study-qr,.study-nav,.az-header,.footer-note,.mx-school-nav,.mx-school-return,[data-oge-reader-path],[data-oge-school],
+  #mathexam-home-navigation,#maxexam-public-assistant,[data-mathexam-home-link],.profile-clock,
+  a[href="/"],a[href^="/lessons/"],a[href^="/pedagogam/"],a[href*="trainer-board.html"],
+  a[href*="mathexam-board-"],a[href^="mailto:"],a[href^="https://t.me/"]),
+html[data-view-mode="class"] body > :is(header.bar,header.topbar,header:has(> .brand)),
+html[data-view-mode="class"][data-hints="off"] :is([data-class-hint],details[data-help],
+  #hint1,#hint2,#solutionBtn,.bh-toggle,.bs-open,.bs-options,.substep-hint-btn) { display:none!important }
+.mx-classbar {
+  background:#102940; color:white; padding:9px 16px;
+  font:600 15px/1.4 system-ui,sans-serif; text-align:center;
+}
+html[data-projector="on"] { font-size:125%; color-scheme:light; }
+.mx-projection {
+  position:fixed; right:.75rem; top:.4rem; z-index:10000; margin:0; padding:0;
+  max-width:94vw; width:max-content; font:600 1rem/1.5 system-ui,sans-serif;
+  background:white; border:1px solid #b6c4d0; color:#123355; box-shadow:0 3px 16px #002d5622;
+}
+.mx-projection summary { cursor:pointer; padding:.4rem .75rem }
+.mx-projection > div { width:min(42vh,88vw) }
+dialog.mx-issue {
+  box-sizing:border-box; position:fixed; inset:0; margin:auto; font:16px/1.45 system-ui,sans-serif;
+  background:white; color:#173049; padding:clamp(14px,3vw,26px); border:0; border-radius:16px;
+  width:min(96vw,620px); max-width:96vw; max-height:94dvh; overflow:auto;
+  box-shadow:0 16px 80px #08294440;
+}
+.mx-issue::backdrop { background:#03172fc4 }
+.mx-issue form, .mx-issue .mx-send {
+  display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; justify-content:space-between;
+  margin:0; padding:0; border:none; background:none;
+}
+.mx-issue form strong { font-size:1.35rem; color:inherit }
+.mx-issue p { margin:0; padding:0; font:inherit; color:inherit }
+.mx-issue .mx-topic { color:#036057; font-weight:600; padding-block:.4rem .8rem }
+.mx-issue .mx-issue-body { display:grid; grid-template-columns:1fr 1fr; gap:1rem; align-items:center }
+.mx-issue .mx-code { width:100%; margin:auto; line-height:1; text-align:center }
+.mx-issue .mx-options { display:grid; gap:.5rem }
+.mx-issue label { display:flex; gap:.5rem; align-items:center; cursor:pointer; font:inherit; min-height:40px }
+.mx-issue input[type=checkbox] { width:20px; height:20px; margin:0; accent-color:#00665d }
+.mx-issue input[readonly] {
+  display:block; box-sizing:border-box; width:100%; margin:1rem 0 .7rem; padding:.65rem;
+  font:inherit; border:1px solid #9bb3c5; background:#f2f7fa; color:inherit; border-radius:6px;
+}
+dialog.mx-issue :is(button,a) {
+  display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;
+  font:600 .95rem/1.3 system-ui,sans-serif; min-height:44px; padding:.5rem .8rem;
+  cursor:pointer; background:#edf3fa; border:1px solid transparent; color:#183f72;
+  border-radius:7px; text-decoration:none; box-shadow:none; text-align:center;
+}
+dialog.mx-issue .mx-send button { background:#00594f; color:white }
+dialog.mx-issue :is(button,a):hover { border-color:currentColor; text-decoration:underline }
+dialog.mx-issue :focus-visible { outline:3px solid #b75107; outline-offset:2px }
+.mx-issue [role=status] { font-size:.9rem; margin-top:.4rem }
+dialog.mx-issue.mx-big { width:min(96vw,96vh); }
+.mx-issue.mx-big .mx-issue-body { display:block }
+.mx-issue.mx-big .mx-code { max-width:65vh }
+.mx-issue.mx-big :is(.mx-options > :not(.mx-expand),input[readonly],.mx-send) { display:none }
+@media(max-width:530px) {
+  .mx-issue .mx-issue-body { grid-template-columns:1fr; gap:0 }
+  .mx-issue .mx-code { max-width:min(56vw,30vh) }
+  .mx-issue .mx-options { grid-template-columns:1fr 1fr; gap:.3rem }
+  .mx-issue .mx-options :is(p,label) { grid-column:1/-1; font-size:.9rem }
+  .mx-issue .mx-send > * { flex:1 1 7rem }
+  dialog.mx-issue :is(button,a) { font-size:.875rem; padding:.45rem }
+  .mx-issue form strong { font-size:1.1rem }
+}
+@media print { .mx-classbar,.mx-projection,dialog.mx-issue,[data-class-share] {display:none!important} }
+html[data-view-mode="class"][data-hints="off"] #view-check [data-route]:not([data-route=check]),
+html[data-view-mode="class"] :is(#share, #board[aria-pressed], .oge-topbar, .mx-school-footer) { display:none!important }
+button[data-class-share] { min-height:42px; font:600 15px/1.3 system-ui,sans-serif; padding:.6rem 1rem; background:white; border:1px solid #286451; color:#11503b; cursor:pointer; border-radius:6px }
+button[data-class-share]:hover { background:#e1f6ee }

@@ -52,7 +52,7 @@ TRAINER_ENTRY_PREFIXES = {
 # collection links and first tasks at 320, 390 and 1280 px.
 # #1401 also mounts the widget in the constructor header. The three OGE
 # routes still use their original placement. Accept only the served version.
-COLLECTION_WIDGET_SHA = '3d5d0145242e15b56224bceec2ea827019b2f3dd806c417fac31f4d3d6f743f8'
+COLLECTION_WIDGET_SHA = '96e3011a7c841cd19ca903f5073d637a1b3679f3f96effbfc520fe6bafe58df1'
 COLLECTION_ENTRIES = {
     ('58', '/trainers/oge-task16-circle.html'):
         ('Сборник ОГЭ-2026 · 4 типа задач на окружность →',

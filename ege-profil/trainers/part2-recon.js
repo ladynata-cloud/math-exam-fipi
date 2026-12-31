@@ -1,6 +1,7 @@
 (() => {
   'use strict';
-  const key = 'ege_prof_part2_recon_v1';
+  const checkOnly = document.documentElement.dataset.hints === 'off';
+  const key = 'ege_prof_part2_recon_v1' + (checkOnly ? '_check' : '');
   const root = document.getElementById('recon');
   const ids = ['14', '15', '16', '17', '19'];
   const probes = ['p1', 'p2'];
@@ -261,7 +262,7 @@
       <div class="${fig?'recon-grid':''}">${fig}<div>
       ${question()}
       <div role="status" class="feedback error" ${!c.msg?'hidden':''}>${escape(c.msg)}</div>
-      ${!c.done ? `<details data-help="${id}" ${c.help?'open':''}><summary>Опора</summary><p>${hint(id,c)}</p></details>`:''}
+      ${!checkOnly && !c.done ? `<details data-help="${id}" ${c.help?'open':''}><summary>Опора</summary><p>${hint(id,c)}</p></details>`:''}
       </div></div>
       ${ids.includes(id) && c.done ? `<div class="row">
         ${!complete(ids)?'<button data-action="next" class="primary">Следующая задача</button>':''}
@@ -274,7 +275,7 @@
       <div class="row"><strong aria-live="polite">Выбрано ${state.bets.length} из 3</strong>
       <button class="primary" data-action="begin" ${state.bets.length===3?'':'disabled'}>Зафиксировать ставку и начать разведку</button></div>
       ${state.bets.length===3?'<p class="muted">Чтобы изменить выбор, сначала сними одну отметку.</p>':''}
-      <details><summary>План урока на 10 минут для учителя</summary>
+      <details data-class-hide><summary>План урока на 10 минут для учителя</summary>
       <p>Первые 2 минуты отведите на личный выбор. За следующие 3 минуты соберите вместе первые шаги №17а, №14а и №19а. Затем за 3 минуты проверьте подстановку −2 в №15 и сравните изменения долга в №16. За последние 2 минуты дайте одну новую задачу и откройте QR-код на доске.</p>
       <p>Попросите назвать обе пересекающиеся прямые в №14а, обосновать окружность в №17а и изменить пример в №19а за 20 секунд. В №15 проверьте модуль и исключение нуля аргумента.</p></details>`;
   }
@@ -333,9 +334,10 @@
   function respond(id, message, extra=false) {
     const c = card(id);
     tick();
+    if (message && checkOnly) message = 'Пока неверно. Проверь условие и попробуй ещё раз.';
     c.msg = message;
     if (message) {
-      if (!extra) { c.errors++; c.hints++; }
+      if (!extra) { c.errors++; if (!checkOnly) c.hints++; }
       const feedback = root.querySelector(`[data-card="${id}"] [role=status]`);
       feedback.textContent = message;
       feedback.hidden = false;

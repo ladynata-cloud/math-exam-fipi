@@ -12,12 +12,12 @@
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
-<body><header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>MathExam · На главную</a><a href="./tutor.html">Кабинет репетитора для этих задач</a></nav></header>
+<body><header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>MathExam · На главную</a><a href="/ege-profil/">ЕГЭ профиль 2027 · №1–19</a><a href="./tutor.html">Подобрать задачу по затруднению</a></nav></header>
 <main><section class="hero">
 <svg class="hero-mark" viewBox="0 0 210 170" aria-hidden="true" fill="none" stroke="#a8ddc1"><circle cx="110" cy="84" r="74"/><path d="M36 84h148M110 10v148M51 129l118 0L110 10zM51 129l105-94M169 129L76 18" /><circle cx="51" cy="129" r="4" fill="#dff7ac"/><circle cx="169" cy="129" r="4" fill="#dff7ac"/><circle cx="110" cy="10" r="4" fill="#dff7ac"/></svg>
 <div><h1>Школа решения сложных задач</h1><p>С чего начать, когда способ решения не виден? Выбери задачу, попробуй свой ход, затем проверь идею на другом условии.</p><div class="actions"><a href="#routes">Выбрать задачу ↓</a><a href="./methods/">Энциклопедия методов</a><a href="./help.html">Не получается первый ход</a></div></div></section>
 <section id="routes" aria-labelledby="routes-title"><h2 id="routes-title">Карта задач и методов</h2>
-<p>Здесь собраны отдельные сложные задачи. Выберите экзамен, чтобы увидеть доступные номера и перейти к полной карте.</p>
+<p>Выберите экзамен и номер. Для первой части профильного ЕГЭ можно сразу <a href="./methods/profile-diagnosis.html">проверить вероятность, движение и экстремум</a>.</p>
 <form class="filters" id="filters" hidden><label>Маршрут<select id="exam" name="exam"><option value="">Выберите экзамен или стратегию</option><option value="profile">ЕГЭ профиль · часть 2</option><option value="oge">ОГЭ</option><option value="base">ЕГЭ база</option><option value="rescue">ЕГЭ профиль · часть 1</option><option value="ideas">Общие стратегии</option></select></label><label>Номер<select id="number" name="number"><option value="">Все номера</option><option value="2">№ 2</option><option value="5">№ 5</option><option value="6">№ 6</option><option value="13">№ 13</option><option value="14">№ 14</option><option value="15">№ 15</option><option value="16">№ 16</option><option value="17">№ 17</option><option value="18">№ 18</option><option value="19">№ 19</option><option value="21">№ 21</option><option value="25">№ 25</option></select></label><label>Идея<select id="method" name="method"><option value="">Все идеи</option><option value="model">Поменять модель</option><option value="construct">Достроить чертёж</option><option value="bound">Ограничить перебор</option><option value="cases">Разобрать случаи</option><option value="back">Рассуждать с конца</option><option value="check">Проверить допустимость</option><option value="invariant">Найти инвариант</option><option value="estimate">Доказать границу</option></select></label><label>Цель<select id="level" name="level"><option value="">Любая цель</option><option value="bridge">Восстановить основу</option><option value="explore">Освоить метод</option><option value="proof">Доказать самостоятельно</option></select></label><button type="reset">Сбросить</button></form>
 <p id="count" aria-live="polite"></p><div class="grid"><article class="route purple" data-exam="profile" data-number="13" data-method="model cases" data-level="explore">
  <div class="route-meta"><span>ЕГЭ профиль · часть 2 · №13</span></div>
@@ -77,22 +77,25 @@
 <article class="route purple" data-exam="profile" data-number="15" data-method="check cases" data-level="explore">
  <div class="route-meta"><span>ЕГЭ профиль · часть 2 · №15</span></div>
  <h3><a href="/ege-profil/part-two/#fipi/2027/15">Где меняется знак неравенства?</a></h3><p>В действующем курсе выбери переменное основание или выколотую точку. На каждом интервале проверь условия преобразования.</p>
- <details><summary>Что понадобится</summary><p>ОДЗ, знаки произведения и дроби, свойства логарифма.</p></details>
+ <details><summary>Что понадобится</summary><p>ОДЗ, знаки произведения и дроби, свойства логарифма.</p><a href="./methods/sign-changes.html">Разобрать переменное основание</a></details>
  </article>
 <article class="route purple" data-exam="profile" data-number="16" data-method="model estimate" data-level="proof">
  <div class="route-meta"><span>ЕГЭ профиль · часть 2 · №16</span></div>
  <h3><a href="/docs/exam-lab/profile16-repayment-plans.html">Какой график платежей дешевле?</a></h3><p>Сравни остатки долга по годам, найди граничную ставку и обоснуй минимум.</p>
  <details><summary>Что понадобится</summary><p>Процент от остатка, линейная зависимость, таблица платежей.</p></details>
+ <details><summary>№16 · Запись в бланке</summary>
+ <p>Укажите единицы и подпишите в таблице долг до начисления процентов, платёж и остаток. За каждый год из долга с процентами вычтите остаток после платежа. Так вы получите сам платёж.</p>
+ <p>Сравните суммы платежей по двум планам. Если ищете минимум, докажите нижнюю границу и предъявите допустимый график, на котором она достигается.</p></details>
  </article>
 <article class="route purple" data-exam="profile" data-number="18" data-method="model cases" data-level="explore">
  <div class="route-meta"><span>ЕГЭ профиль · часть 2 · №18</span></div>
  <h3><a href="/docs/exam-lab/profile18-critical-levels.html">Когда меняется число корней?</a></h3><p>Двигай горизонталь по графику и найди все критические уровни параметра.</p>
- <details><summary>Что понадобится</summary><p>Модуль, парабола, пересечения графиков.</p></details>
+ <details><summary>Что понадобится</summary><p>Модуль, парабола, пересечения графиков.</p><a href="./methods/parameters.html">Потренироваться на критических значениях</a></details>
  </article>
 <article class="route purple" data-exam="profile" data-number="19" data-method="invariant estimate" data-level="proof">
  <div class="route-meta"><span>ЕГЭ профиль · часть 2 · №19</span></div>
  <h3><a href="/docs/exam-lab/worksheets/profile19-coins/">Можно ли получить такой ряд фишек?</a></h3><p>Подбери ходы для достижимой позиции. Для невозможной найди свойство, которое сохраняется.</p>
- <details><summary>Что понадобится</summary><p>Чётность, изменение состояния за один ход.</p></details>
+ <details><summary>Что понадобится</summary><p>Чётность, изменение состояния за один ход.</p><a href="./methods/remainders.html">Как доказать невозможность по остаткам</a></details>
  </article>
 <article class="route green" data-exam="ideas" data-number="" data-method="back invariant estimate" data-level="explore">
  <div class="route-meta"><span>Общие стратегии</span></div>
@@ -100,8 +103,8 @@
  <details><summary>Что понадобится</summary><p>Для старта достаточно действий с целыми числами.</p></details>
  </article></div></section>
 <details class="atlas"><summary>Атлас методов профильного ЕГЭ · №13–19</summary><ul><li><a href="/ege-profil/part-two/#fipi/2027/13"><b>№13</b> Отбор на окружности, разложение на множители</a><p>Сначала отметь решения простейшего уравнения. После вывода общей серии проверь концы отрезка.</p></li><li><a href="/ege-profil/part-two/#fipi/2027/14"><b>№14</b> Проекция, вспомогательное сечение, координаты</a><p>Начни с перпендикуляра к прямой. Обоснуй построение, затем вычисляй в плоскости.</p></li><li><a href="/ege-profil/part-two/#fipi/2027/15"><b>№15</b> Метод интервалов, равносильные переходы</a><p>Выдели допустимые значения. Составь таблицу знаков и проверь границы.</p></li><li><a href="/ege-profil/start/#fipi/2027/16"><b>№16</b> Таблица остатков, рекуррентное соотношение</a><p>Восстанови один год выплат. Перейди к нескольким периодам и сравни полную стоимость.</p></li><li><a href="/ege-profil/part-two/#fipi/2027/17"><b>№17</b> Подобие, окружность, преобразование плоскости</a><p>Вспомни вписанные углы. Сделай построение и докажи равенство или подобие треугольников.</p></li><li><a href="/ege-profil/part-two/#fipi/2027/18"><b>№18</b> Число пересечений, разбор критических случаев</a><p>Построй график для фиксированного параметра. Выдели особые положения, затем докажи полноту.</p></li><li><a href="/ege-profil/part-two/#fipi/2027/19"><b>№19</b> Остаток, инвариант, оценка и пример</a><p>Проверь один ход. Выдели необходимое условие и отдельно построй пример для достаточности.</p></li></ul><a href="/ege-profil/azbuka-metodov/">Открыть азбуку методов с упражнениями</a></details>
-<details class="atlas"><summary>Материалы для занятия</summary><ul><li><a href="./tutor.html">Собрать индивидуальный маршрут и ученический лист</a></li><li><a href="./rescue.html?probe=1#gapPanel">Диагностика первой части ЕГЭ · №1–12</a></li><li><a href="./transfer-pairs.html">Две сопоставимые задачи по каждому номеру второй части · №13–19</a></li><li><a href="/downloads/exam-lab/MathExam_School_Labs.zip" download>Скачать лаборатории для занятий без интернета · ZIP</a></li><li><a href="/pedagogam/materialy/ege-profil-13-19/uchenik.pdf">Профиль №13–19 · листы ученика</a> · <a href="/pedagogam/materialy/ege-profil-13-19/uchitel.pdf">Ключ преподавателя</a></li></ul></details>
-</main><footer><a href="/oge/">Курс ОГЭ</a> <a href="/ege-baza/">ЕГЭ база</a> <a href="/ege-profil/start/">Первая часть профиля</a> <a href="/trainers/trainer-board.html">Доска MathExam</a></footer>
+<details class="atlas" data-nosnippet><summary>Материалы для занятия</summary><ul><li><a href="./tutor.html">Собрать индивидуальный маршрут и ученический лист</a></li><li><a href="./rescue.html?probe=1#gapPanel">Диагностика первой части ЕГЭ · №1–12</a></li><li><a href="./transfer-pairs.html">Две сопоставимые задачи по каждому номеру второй части · №13–19</a></li><li><a href="/downloads/exam-lab/MathExam_School_Labs.zip" download>Скачать лаборатории для занятий без интернета · ZIP</a></li><li><a href="/pedagogam/materialy/ege-profil-13-19/uchenik.pdf">Профиль №13–19 · листы ученика</a> · <a href="/pedagogam/materialy/ege-profil-13-19/uchitel.pdf">Ключ преподавателя</a></li></ul></details>
+</main><footer><a href="/oge/">Курс ОГЭ</a> <a href="/ege-baza/">ЕГЭ база</a> <a href="/ege-profil/start/">Первая часть профиля</a> <a href="/pedagogam/">Учителям</a></footer>
 <script>
 'use strict';
 const form = document.querySelector('#filters');

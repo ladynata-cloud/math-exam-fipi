@@ -544,6 +544,7 @@ async function keyboardAndNoJs(browser) {
       assert.equal(await page.evaluate(() => document.activeElement.className), 'skip-link');
       await inViewport(page, '.skip-link', 'keyboard skip link');
       await page.keyboard.press('Enter');
+      await page.waitForURL(base + '/lessons/#main-content');
       assert.equal(new URL(page.url()).hash, '#main-content');
       await page.goto(base + '/lessons/');
       await page.locator('.showcase-nav a[href="#contact"]').focus();
