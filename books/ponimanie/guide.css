@@ -38,6 +38,7 @@ a:hover {color:var(--rust); text-decoration-thickness:2px}
 .solid, .screen, .frame [aria-current] {background:var(--pine); color:#fff}
 :is(.solid,.outline,.screen,.frame a):hover {background:#003c35; border-color:#003c35; color:#fff}
 .downloads small {display:block; font-weight:400; margin-top:.12rem}
+.send-tip {font-size:.92rem; margin-top:.85rem; max-width:60ch}
 .example {
   border:1px solid #c6d6d2; border-left:4px solid var(--rust); padding:clamp(1rem,2.6vw,2rem);
   box-shadow:6px 7px 0 #e5ece7; border-radius:3px;

@@ -1,7 +1,9 @@
 """Build two A4 booklets with Python 3, ReportLab and the DejaVu font family."""
 import json
 import re
+from io import BytesIO
 from pathlib import Path
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
@@ -166,7 +168,7 @@ def method():
     text(M, 99, "Как провести проверку", 26, "Head", TEAL)
     paragraph(M, 129, "Верный ответ можно получить и по образцу. О понимании говорит то, что "
               "ученик объясняет, как изменение условия влияет на решение, а через несколько "
-              "дней сам применяет тот же способ в другой задаче.",
+              "дней сам выбирает и обосновывает способ в другой задаче.",
               WIDTH, 12, 17, bottom=169)
     block(M, 183, WIDTH, 60)
     paragraph(M+14, 208, "До урока отрежьте нижнюю часть листа по пунктиру. "
@@ -178,11 +180,12 @@ def method():
          "он услышит вашу подсказку."),
         ("Измените условие",
          "Откройте вторую задачу. Спросите, что изменилось и можно ли "
-         "рассуждать как в первый раз. Предложите рисунок, если ученик "
-         "затрудняется. Отметьте, какая помощь понадобилась."),
+         "рассуждать как в первый раз. Если трудно, задайте один вопрос. "
+         "Отметьте, что изменилось. Схему с ответом оставьте для сверки."),
         ("Вернитесь к теме через несколько дней",
-         "Выдайте отрезанную часть без образца. Попросите объяснить выбор действия "
-         "и проверить результат. Сравните с критерием на странице класса.")
+         "Дайте отрезанную задачу. Если её уже видели, отметьте это как повторение. "
+         "Примите любой обоснованный способ. Уточните, что ученик смог "
+         "объяснить до вашей помощи.")
     ]
     for i, (title, copy) in enumerate(steps):
         y = 279+i*88
@@ -305,7 +308,7 @@ def record():
         line(x+43, 185, x+width, 185)
     block(M, 206, WIDTH, 44, TEAL)
     columns = [M, M+83, M+235, M+352, R]
-    for i, (a, b) in enumerate([("Ученик", "или код"), ("Что заметил", "при изменении"), ("Какая помощь", "понадобилась"), ("Что объяснил сам", "через 3–5 дней")]):
+    for i, (a, b) in enumerate([("Ученик", "или код"), ("Первый довод", "до подсказки"), ("Вопрос", "и поправка"), ("Что объяснил сам", "через 3–5 дней")]):
         for row, label in enumerate((a, b)):
             text(columns[i]+8, 224+row*14, label, 9.65, "Bold", "#FFFFFF")
     for x in columns:
@@ -362,6 +365,7 @@ def worksheet(t):
     block(M+137, 543, 235, 18, "#FFFFFF")
     text(W/2, 555, "Отрезать и выдать отдельно через 3–5 дней", 9.1, "Body", MUTED, "center")
     name_line(590)
+    text(M+230, 625, "Покажи ход решения.", 10.5, "Body", MUTED)
     text(R, 625, f"{grade} класс", 11, "Bold", MUTED, "right")
     text(M, 811, f"MathExam    /    {AUTHOR}    /    {TITLE}", 9, "Body", MUTED)
     text(R, 811, f"{grade} класс", 9.3, "Bold", TEAL, "right")
@@ -369,13 +373,41 @@ def worksheet(t):
 
 
 def document(name, subtitle):
-    canvas = Canvas(str(DEST / name), pagesize=A4, invariant=1,
+    canvas = Canvas(str(DEST / name) if isinstance(name, str) else name, pagesize=A4, invariant=1,
                     pageCompression=1, lang="ru-RU")
     canvas.setTitle(f"{TITLE}. {subtitle} · MathExam")
     canvas.setAuthor(AUTHOR)
     canvas.setSubject("Математика, 5–11 классы")
     canvas.setCreator("MathExam")
     return canvas
+
+
+def separate_cards(topics):
+    """One independent attachment per step, with no access to later questions."""
+    global c
+    with ZipFile(DEST / "cards.zip", "w") as archive:
+        for t in topics:
+            grade = t["grade"]
+            for number, key in enumerate(("start", "change", "later"), 1):
+                buf = BytesIO()
+                c = document(buf, f"{grade} класс · Задание {number}")
+                header(f"{grade} класс    /    Задание {number}")
+                text(M, 98, "Покажи ход решения", 24, "Head", TEAL)
+                name_line(137)
+                if key == "change":
+                    text(M, 181, "Первое условие", 11, "Bold", RUST)
+                    paragraph(M, 207, t["start"], WIDTH, 12, 18, color=MUTED, bottom=291)
+                    line(M, 307, R, 307)
+                    text(M, 342, "Что изменилось?", 12, "Bold", TEAL)
+                last = paragraph(M, 376 if key == "change" else 202, t[key],
+                                 WIDTH, 14, 21, bottom=503)
+                for y in range(754, int(last)+18, -26):
+                    line(M, y, R, y, RULE, .55)
+                text(M, 808, AUTHOR + "   ·   " + TITLE, 9, "Body", MUTED)
+                c.showPage()
+                c.save()
+                info = ZipInfo(f"MathExam-{grade:02}-{number}.pdf")
+                archive.writestr(info, buf.getvalue(), compress_type=ZIP_DEFLATED)
 
 
 def main():
@@ -395,6 +427,7 @@ def main():
     for t in topics:
         worksheet(t)
     c.save()
+    separate_cards(topics)
 
 
 if __name__ == "__main__":

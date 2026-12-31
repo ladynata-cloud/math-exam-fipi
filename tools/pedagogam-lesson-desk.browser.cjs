@@ -155,6 +155,13 @@ module.exports=async function verifyDesk(browser,out,packs) {
             assert.match(await pupil(local,'message').innerText(),/Сначала/);
             await pupil(local,'help').click();
             assert.equal(await pupil(local,'clue').innerText(),literal);
+            if(key==='drobi'||key==='procenty') {
+              assert.ok(await pupil(local,'model').isHidden());
+              await pupil(local,'help').click();
+              assert.ok(await pupil(local,'model').isVisible());
+              await pupil(local,'help').click();
+              assert.ok(await pupil(local,'model').isHidden());
+            }
             await input(local,wrong);
             assert.ok((await pupil(local,'message').innerText()).includes(reason));
             await input(local,right);
@@ -163,7 +170,14 @@ module.exports=async function verifyDesk(browser,out,packs) {
             await input(local,again);
             assert.ok(await pupil(local,'next').isHidden());
             await input(local,last);
-            assert.match(await pupil(local,'summary').innerText(),/подсказки и исправления.+после исправления/);
+            assert.match(await pupil(local,'summary').innerText(),/подсказки и исправления.+после исправления по отзыву/);
+            await pupil(local,'next').click();
+            await input(local,right);
+            await pupil(local,'next').click();
+            await input(local,last);
+            const repeat=await pupil(local,'summary').innerText();
+            assert.match(repeat,/Повтор тех же заданий.+сразу при повторе.+сразу при повторе/);
+            assert.doesNotMatch(repeat,/с первой попытки/);
             await fits(local);
           }
           await desk('reset').click();

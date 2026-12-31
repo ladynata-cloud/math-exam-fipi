@@ -2,6 +2,7 @@
 import json
 from html import escape
 from pathlib import Path
+from zipfile import ZipFile
 
 import fitz
 
@@ -59,4 +60,17 @@ with fitz.open(OUT / 'teacher.pdf') as teachers, fitz.open(OUT / 'pupils.pdf') a
         path, fragment = d['practice'].split('#')
         assert d['practice'] in guide
         assert f'id="{fragment}"' in (ROOT / path.lstrip('/')).read_text(encoding='utf-8')
-print('PONIMANIE_OK: 21 tasks, 7 practice anchors, 10 teacher and 7 pupil pages')
+assert 'href="cards.zip"' in guide
+with ZipFile(OUT / 'cards.zip') as cards:
+    assert len(cards.namelist()) == 21 and cards.testzip() is None
+    for d in topics:
+        for n, key in enumerate(['start', 'change', 'later'], 1):
+            name = f'MathExam-{d["grade"]:02}-{n}.pdf'
+            with fitz.open(stream=cards.read(name), filetype='pdf') as card:
+                assert len(card) == 1 and not card[0].get_links()
+                text = page_text(card[0])
+                wanted = {key, 'start'} if key == 'change' else {key}
+                for other in topics:
+                    for field in ['start', 'change', 'later', 'first', 'second', 'third', 'error', 'focus']:
+                        assert (clean(other[field]) in text) == (d == other and field in wanted), (name, field)
+print('PONIMANIE_OK: 21 tasks, 7 practice anchors, 10 teacher and 7 pupil pages, 21 separate PDFs')
