@@ -1,3 +1,8 @@
+# 31 декабря 2026 — первая задача на главной
+
+- На опубликованной базе `af3c38a7` после [№1392](https://github.com/ladynata-cloud/math-exam-fipi/pull/1392) сверены [новые условия занятий](https://github.com/ladynata-cloud/math-exam-fipi/pull/1390) и [доска и Навигатор](https://github.com/ladynata-cloud/math-exam-fipi/pull/1391). Для обязательного перенаправления HTTP на HTTPS остаётся нужна настройка Pages с правами владельца.
+- [Первый урок и выбор направления](tasks/HOME_FIRST_LESSON.md) проверяются отдельным выпуском. Состояние публикации фиксируется в PR и журнале Pages.
+
 # 31 декабря 2026 — вход в занятия профильного ЕГЭ
 
 - [Исправление №1392](https://github.com/ladynata-cloud/math-exam-fipi/pull/1392) прошло [публикацию af3c38a7](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52934545710). При быстрой смене подсказки ответом в №14 отметка о помощи сохраняется.
