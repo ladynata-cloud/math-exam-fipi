@@ -207,7 +207,7 @@ export const drills = {
     return number('Найди n, если (6 · 10' + power(p) + ') ' + (i % 2 ? ':' : '·') + ' (2 · 10' + power(q) + ') = a · 10ⁿ, где 1 ≤ a < 10.',
       i % 2 ? p-q : p+q+1, 'Сначала вычисли 6 ' + (i % 2 ? ':' : '·') + ' 2. Проверь, нужно ли перенести одну десятку в степень.');
   }),
-  'ineq-div-neg': drill('Деление неравенства на отрицательное число', i => {
+  'ineq-div-neg': drill('Когда менять знак неравенства при делении', i => {
     const k = [3,-3,-5,-4,2,-2][i], x = [-4,-4,3,-2,5,5][i], sign = inequality[i];
     const correct = k < 0 ? opposite[sign] : sign;
     return choice(i, 'Реши неравенство ' + show(k) + 'x ' + sign + ' ' + show(k*x) + '.',

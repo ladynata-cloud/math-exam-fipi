@@ -1,3 +1,8 @@
+# 31 декабря 2026 — вычисления в темах книги ОГЭ
+
+- Перед работой сверены [публикация основной ветки](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52912752732) на `f6a094c5` и действующие страницы книги и ликбеза. Маршрут №1–25 вышел в [№1380](https://github.com/ladynata-cloud/math-exam-fipi/pull/1380).
+- [Связь с 76 темами книги](tasks/OGE_BOOK_LIKBEZ_76.md) проверяется отдельно. Статус выпуска и проверка сайта фиксируются в PR.
+
 # 31 декабря 2026 — площади в 8 классе
 
 - Перед работой проверены выпуски [стандарта для 1–11 классов](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52793600051), [практикума Пифагора](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52801048340) и [счёта без калькулятора](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52805193766). Сборка Pages для базы `6eb5b86c` успешна.
