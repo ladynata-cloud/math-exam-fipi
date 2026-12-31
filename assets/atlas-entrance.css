@@ -39,7 +39,7 @@
 #atlas-entrance .at-slide {display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--at-sea)}
 #atlas-entrance .at-slide input {min-width:40px;flex:1;width:60px;accent-color:var(--at-sea);height:44px;cursor:pointer}
 #atlas-entrance .at-slide output {font-variant-numeric:tabular-nums;min-width:4em}
-#atlas-entrance :is(.at-form,.at-files) {display:flex;align-items:center;flex-wrap:wrap;gap:12px 15px;margin:19px 0 0;padding:0}
+#atlas-entrance .at-form {display:flex;align-items:center;flex-wrap:wrap;gap:12px 15px;margin:19px 0 0;padding:0}
 #atlas-entrance .at-form input {
   flex:1;width:5em;max-width:9em;min-width:0;min-height:52px;font-size:21px;color:inherit;font-weight:550;text-align:center;
   background:white;border:2px solid #7e9e9e;border-radius:11px;padding:4px;
@@ -47,10 +47,10 @@
 #atlas-entrance .at-expression {display:flex;align-items:center;gap:.42em;font:34px/1.13 Georgia,serif}
 #atlas-entrance .at-frac {display:grid;grid-template-rows:1fr 1fr;text-align:center;min-width:1em}
 #atlas-entrance .at-frac span:first-child {border-bottom:2px solid}
-#atlas-entrance :is(.at-files a,.at-continue,.at-shortcuts a) {
+#atlas-entrance :is(.at-continue,.at-shortcuts a) {
   display:inline-flex;align-items:center;color:var(--at-sea);font-weight:650;min-height:44px;text-decoration:none;
 }
-#atlas-entrance :is(.at-form,.at-files) .at-main {
+#atlas-entrance .at-form .at-main {
   display:inline-flex;align-items:center;justify-content:center;background:var(--at-sea);color:white;
   cursor:pointer;font-size:17px;line-height:1.3;font-weight:660;border:none;border-radius:9px;padding:12px 22px;
   min-height:50px;
@@ -72,7 +72,7 @@
 #atlas-entrance .at-topic:nth-child(4) .at-symbol {color:#ac4914;background:#f6e7d7}
 #atlas-entrance .at-topic:hover {color:var(--at-sea);background:#edf3ee}
 #atlas-entrance .at-shortcuts {display:flex;justify-content:space-between;gap:4px 20px;flex-wrap:wrap;border-block:1px solid var(--at-rule);margin-top:22px;padding:13px 0}
-#atlas-entrance :is(.at-shortcuts a,.at-files a,.at-continue):hover {text-decoration:underline;text-underline-offset:4px}
+#atlas-entrance :is(.at-shortcuts a,.at-continue):hover {text-decoration:underline;text-underline-offset:4px}
 
 /* Direct links for the public school. Works alongside the normal site menu. */
 #atlas-entrance .at-tools {
@@ -1049,3 +1049,82 @@
 @media print {#atlas-entrance .pw .ab-entry {display:none}}
 #atlas-entrance .pw .pw-stages + .ab-entry {margin:-6px 0 16px;border-top:0;padding:0 0 10px}
 #atlas-entrance .pw .pw-stages + .ab-entry strong {font:650 17px system-ui}
+
+/* Teacher tab. Keep the lesson below the tools, including on phones. */
+#atlas-entrance #atlas-part-teacher:not([hidden]) {display:block}
+#atlas-part-teacher .at-teaching-head,
+#atlas-part-teacher .at-works,
+#atlas-part-teacher .at-resources {display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap}
+#atlas-entrance .at-teaching-head h2 {font-size:clamp(28px,3.2vw,40px);margin:0}
+#atlas-part-teacher .at-teaching-head {margin:22px 0 18px}
+#atlas-part-teacher a {color:var(--at-sea);font-weight:650;text-decoration:none}
+#atlas-part-teacher a:hover {text-decoration:underline;text-underline-offset:4px}
+#atlas-part-teacher .at-teaching-head a {
+  background:var(--at-sea);color:white;border-radius:11px;padding:11px 18px;
+}
+#atlas-part-teacher .at-teaching-head a:hover {background:#044840}
+#atlas-part-teacher .at-cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#atlas-part-teacher .at-card {
+  display:flex;align-items:center;gap:13px;background:white;border:1px solid #ccdcd6;
+  padding:17px 14px;border-radius:16px;box-shadow:0 3px 0 #e4ebe6;
+  color:var(--at-ink);line-height:1.3;text-decoration:none;
+}
+#atlas-part-teacher .at-card strong {font-size:17px;font-weight:730}
+#atlas-part-teacher .at-card small {display:block;color:#435e72;font-size:14px;font-weight:450;margin-top:5px}
+#atlas-part-teacher .at-card svg {flex:none;width:48px;padding:10px;color:var(--at-sea);background:#def2ea;border-radius:13px}
+#atlas-part-teacher .at-card:nth-child(3n+2) svg {color:#24558b;background:#e6eff8}
+#atlas-part-teacher .at-card:nth-child(3n) svg {color:#974518;background:#fcebd7}
+#atlas-part-teacher a.at-card:hover {border-color:var(--at-sea);background:#f4fbf7}
+#atlas-part-teacher .at-exams {display:flex;flex-wrap:wrap;gap:0 16px;margin-bottom:-9px}
+#atlas-part-teacher .at-exams a {display:flex;align-items:center;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+#atlas-part-teacher .at-works {margin:20px 0;padding:12px 20px;background:#e8f1ec;border-radius:15px}
+#atlas-part-teacher .at-works div {display:flex;flex-wrap:wrap;gap:7px}
+#atlas-part-teacher .at-works div a {
+  display:grid;place-items:center;min-width:44px;min-height:44px;background:white;
+  border:1px solid #a2beb6;border-radius:10px;font-size:18px;
+}
+#atlas-part-teacher .at-works div a:hover {color:white;background:var(--at-sea);text-decoration:none}
+#atlas-part-teacher .at-lesson {
+  display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;
+  border-radius:20px;padding:24px;background:white;border:1px solid #cddbd5;align-items:start;
+}
+#atlas-part-teacher .at-lesson h3 {font:700 clamp(24px,2.5vw,32px)/1.12 Georgia,serif;letter-spacing:-.02em;color:inherit;margin:10px 0}
+#atlas-part-teacher .at-lesson p {margin:0}
+#atlas-part-teacher .at-experiment {display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}
+#atlas-part-teacher .at-experiment button {
+  margin:0;width:auto;min-height:44px;border:1px solid #80aca4;border-radius:10px;background:white;color:var(--at-sea);
+  padding:8px 13px;cursor:pointer;font-size:15px;line-height:1.3;font-weight:650;
+}
+#atlas-part-teacher .at-experiment button:hover {background:#e3f6ef}
+#atlas-part-teacher .at-experiment [aria-pressed=true] {background:var(--at-sea);color:white}
+#atlas-part-teacher .at-lesson .at-clue {border-left:3px solid var(--at-sea);padding-left:12px;margin-top:12px}
+#atlas-part-teacher .at-four {max-width:360px;margin:auto;cursor:grab;touch-action:none;user-select:none}
+#atlas-part-teacher .at-four:active {cursor:grabbing}
+#atlas-part-teacher .at-pad p {text-align:center;font-size:14px;margin:6px 0;color:#324f5e}
+#atlas-part-teacher .at-resources {margin-top:12px;font-size:15px}
+#atlas-part-teacher :is(.at-resources,.at-works)>a {display:flex;align-items:center;min-height:44px}
+@media(max-width:1050px){
+  #atlas-part-teacher .at-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #atlas-part-teacher .at-works {justify-content:center}
+}
+@media(max-width:760px){
+  #atlas-part-teacher .at-teaching-head {margin:14px 0}
+  #atlas-part-teacher .at-lesson {display:flex;flex-direction:column;gap:12px;padding:15px}
+  #atlas-part-teacher .at-lesson>div:first-child {display:contents}
+  #atlas-part-teacher .at-lesson h3 {margin:0}
+  #atlas-part-teacher .at-pad {width:100%;order:1}
+  #atlas-part-teacher :is(.at-experiment,.at-lesson .at-clue,.at-why) {order:2;margin:0}
+  #atlas-part-teacher .at-works {flex-direction:column;padding:10px 6px;gap:4px}
+}
+@media(max-width:610px){
+  #atlas-part-teacher .at-cards {grid-template-columns:1fr;gap:8px}
+  #atlas-part-teacher .at-card {padding:10px;gap:10px;border-radius:12px}
+  #atlas-part-teacher .at-card svg {width:39px;padding:7px}
+  #atlas-part-teacher .at-card strong {font-size:16px}
+  #atlas-part-teacher .at-card small {margin-top:2px}
+  #atlas-part-teacher .at-works div {width:100%;max-width:350px;gap:3px}
+  #atlas-part-teacher .at-works div a {min-width:0;flex:1}
+  #atlas-part-teacher .at-teaching-head a {padding-inline:10px;font-size:15px}
+  #atlas-part-teacher .at-experiment button {width:100%}
+  #atlas-part-teacher .at-resources {display:grid;gap:0}
+}

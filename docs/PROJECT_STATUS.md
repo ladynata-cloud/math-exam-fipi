@@ -1,3 +1,8 @@
+# 1 января 2027 — подготовка к уроку на главной
+
+- После [№1410](https://github.com/ladynata-cloud/math-exam-fipi/pull/1410) с выдачей заданий по QR подтверждена [публикация 9ab8b3a4](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/53025241258).
+- [Вкладка «Учителю»](tasks/HOME_TEACHER_20270101.md) объединяет подготовку к уроку, выбор работ по классам и обсуждение четырёх площадей. Кадры и математическая проверка в карточке. Публикация проверяется в PR.
+
 # 1 января 2027 — самостоятельная работа по дробям
 
 - [Урок с лентой №1403](https://github.com/ladynata-cloud/math-exam-fipi/pull/1403) опубликован [сборкой 7f913ad9](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52966235187). После [выпуска d26a881f](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52971545930) на сайте сверена версия сценария урока.

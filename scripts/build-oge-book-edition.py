@@ -652,6 +652,20 @@ PUBLIC_AUTHOR_LINKS = (
 )
 PUBLIC_PAIRS_HOME_SHA = "2a6791f852f7715f11a532ba19796d357c7795d51736bc09a66f2ba1b51eba84"
 PUBLIC_RIBBON_HOME_SHA = "e7e7ccb841e94032451d6117418fb0f18046f47f08e2c8ba9d7f94e53b1d5a2b"
+PUBLIC_TEACHER_HOME_SHA = "6b6e1fbea501c68ee550911624b475700f12882f8b005ec3655c17e4dc4ba776"
+
+
+def _undo_home_teacher(text):
+    # Only the matching pair of cache keys belongs to this public release.
+    if sha(text.encode()) != PUBLIC_TEACHER_HOME_SHA:
+        return text
+    previous = text.replace("/assets/atlas-entrance.js?v=20270101teacher",
+                            "/assets/atlas-entrance.js?v=20261231ribbon", 1)
+    previous = previous.replace("/assets/atlas-entrance.css?v=20270101teacher",
+                                "/assets/atlas-entrance.css?v=20261231pairs", 1)
+    if sha(previous.encode()) != PUBLIC_RIBBON_HOME_SHA:
+        raise ValueError("Public school journey changed; teacher did not restore ribbon home")
+    return previous
 
 
 def _undo_home_ribbon(text):
@@ -700,6 +714,7 @@ def _undo_home_proof(text):
 
 
 def _undo_home_lesson(text):
+    text = _undo_home_teacher(text)
     text = _undo_home_ribbon(text)
     text = _undo_home_pairs(text)
     text = _undo_home_author(text)

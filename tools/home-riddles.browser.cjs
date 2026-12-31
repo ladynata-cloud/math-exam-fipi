@@ -89,8 +89,27 @@ async function verify(width) {
     assert.match(await tangent.locator('.at-note').innerText(),/Верно/);
     await age('teacher').click();
     assert(await panel('teacher').locator(week).isVisible());
-    await panel('teacher').locator('.at-toggle').click();
-    assert.match(await panel('teacher').locator('svg').getAttribute('aria-label'),/граница/);
+    const teacher=panel('teacher');
+    assert.equal(await teacher.locator('.at-card').count(),6);
+    assert.equal(await teacher.locator('.at-works div a').count(),7);
+    const drawing=teacher.locator('.at-four svg');
+    const values=()=>drawing.locator('text').allTextContents();
+    assert.deepEqual(await values(),['8','12','7','?','P']);
+    await teacher.locator('.at-toggle').click();
+    assert.match(await drawing.getAttribute('aria-label'),/высоты/);
+    assert(await teacher.locator('.at-clue').isVisible());
+    assert.deepEqual(await values(),['8','12','7','?','P']);
+    await teacher.locator('summary').press('Enter');
+    await page.waitForFunction(()=>document.querySelector('.at-four svg').getAttribute('aria-label').includes('справа 13'));
+    assert.match(await teacher.locator('.at-equality').innerText(),/8 . 12 . 7 = 13 см²/);
+    for (const expected of [[13,7,7,13],[13,7,12,8],[6,14,14,6]]) {
+      await teacher.locator('[data-shift]').press('Enter');
+      assert.deepEqual((await values()).slice(0,4).map(Number),expected);
+    }
+    await teacher.locator('[data-reset]').click();
+    assert.deepEqual(await values(),['8','12','7','?','P']);
+    assert(!await teacher.locator('.at-equality').isVisible());
+    assert(!await teacher.locator('.at-clue').isVisible());
     assert(await panel('teacher').locator('a[href="/school-discovery/class-set.html"]').isVisible());
     for (const file of ['grid-sheet.pdf','MathExam-Web.zip']) {
       assert(await panel('teacher').locator('a[download][href="/downloads/pedagogam/'+file+'"]').isVisible());
