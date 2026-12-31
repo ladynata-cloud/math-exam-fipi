@@ -6,7 +6,7 @@ window.SimScreen=function(chapter,unit,demo,here){
   const projection=demo&&new URLSearchParams(location.search).get('board')==='1';
   function active(){
     const hash=location.hash;
-    const special=['#chapter','#final','#bay','#pairs'].includes(hash);
+    const special=['#chapter','#final','#bay','#cape','#pairs'].includes(hash);
     const matched=/^#(p|practice|repeat|reserve)(6[3-9]|7[0-5])$/.exec(hash);
     const n=matched?Number(matched[2]):here();
     const shown=hash.startsWith('#repeat')&&q('.sm-practice')?.dataset.version==='2'?'#reserve'+n:hash;
@@ -26,7 +26,7 @@ window.SimScreen=function(chapter,unit,demo,here){
   }
   function populate(panel){
     const {n,hash}=active(), own=publicLink('#practice'+n,'personal');
-    const hasTask=!['#chapter','#final','#bay','#pairs'].includes(hash);
+    const hasTask=!['#chapter','#final','#bay','#cape','#pairs'].includes(hash);
     const target=publicLink(hash,'demo');
     panel.innerHTML=`<div class="sm-qr"></div><div class="sm-transmit">
       <div class="sm-tag">Поделиться</div>
@@ -85,10 +85,10 @@ window.SimScreen=function(chapter,unit,demo,here){
   q('.lesson-head').prepend(deck);
   function refresh(){
     const {n,hash}=active();
-    const special=['#chapter','#final','#bay','#pairs'].includes(hash);
-    const target=hash==='#pairs'?'#p67':hash==='#chapter'?'#p63':hash==='#final'?'#bay':hash==='#bay'?'#chapter':n===75?'#final':'#p'+(n+1);
-    const back=hash==='#pairs'?'#p66':hash==='#chapter'?'#bay':hash==='#final'?'#p75':hash==='#bay'?'#final':n===63?'#chapter':'#p'+(n-1);
-    const title=!special?'Пункт '+n+' · '+chapter.pointName(n):hash==='#pairs'?'Шесть пар':hash==='#chapter'?'Подобные треугольники':hash==='#final'?'Маяк за проливом':'Площадь акватории';
+    const special=['#chapter','#final','#bay','#cape','#pairs'].includes(hash);
+    const target=hash==='#pairs'?'#p67':hash==='#chapter'?'#p63':hash==='#final'?'#bay':hash==='#bay'?'#cape':hash==='#cape'?'#chapter':n===75?'#final':'#p'+(n+1);
+    const back=hash==='#pairs'?'#p66':hash==='#chapter'?'#cape':hash==='#cape'?'#bay':hash==='#final'?'#p75':hash==='#bay'?'#final':n===63?'#chapter':'#p'+(n-1);
+    const title=!special?'Пункт '+n+' · '+chapter.pointName(n):hash==='#pairs'?'Шесть пар':hash==='#chapter'?'Подобные треугольники':hash==='#final'?'Маяк за проливом':hash==='#cape'?'Маяк у мыса':'Площадь акватории';
     deck.innerHTML=`<a href="${url('#chapter','board')}" class="sm-deck-title">√ MathExam · VIII</a>
       <h1>${title}</h1><div class="sm-buttons">
         <a href="${url(back,'board')}" aria-label="Назад">←</a>
