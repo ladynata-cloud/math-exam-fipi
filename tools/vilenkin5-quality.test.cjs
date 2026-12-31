@@ -1327,10 +1327,43 @@ function printedPointFourAssessmentRegression(){
   let seenLeft=false,seenRight=false;
   for(let seed=0;seed<64;seed++){const t=f.M.generate(id,seed),d=t.data.fig124,p=d.points,cross=n=>Math.abs((p[n][0]-p.T[0])*(p.O[1]-p.M[1])-(p[n][1]-p.T[1])*(p.O[0]-p.M[0]))<1e-8;
     equal([...Object.keys(p)].filter(cross).sort().join(''),'FMNOPT');const ab=(p.T[0]-p.A[0])*(p.B[0]-p.A[0])>=0,truths=[ab,true,true,ab];seenLeft||=ab;seenRight||=!ab;
+    const horizontal=[...'ABCT'].sort((a,b)=>p[a][0]-p[b][0]).join(', ');
+    ok(G.diagram(t).includes('слева направо '+horizontal));
+    equal(!!t.variantPrompt,seed!==0);
+    if(seed){
+      equal(plain(t.table.rows),Array.from(t.steps.slice(-4),(q,i)=>[i+1,q.prompt.slice(4)]));
+      equal(t.prompt,source.prompt,'preserve earlier draft fingerprints');
+    }
     equal(plain(t.answer),truths.flatMap((v,i)=>v?[i+1]:[]));for(const q of t.steps)ok(f.M.accepts(String(q.answer),q));
     for(const mode of [0,1,2])for(let k=0;k<(mode===2?4:6);k++){const m=N.explore(lesson,{mode,pair:k,point:k},t);equal(m.answer,Number(mode===2?k===0:[ab,true,true,ab,ab,false][k]));ok(!m.visual.includes('NaN'));}
   }
   ok(seenLeft&&seenRight);f.route('#lesson/'+id);f.submit('AC');ok(f.snapshot().scene.message.includes('противоположно'));f.submit('AB');f.click('[data-cmd=next]');f.submit('M P N O');ok(f.snapshot().scene.message.includes('продолжениях'));f.submit('T O P N M F');ok(f.snapshot().scene.correct);equal(plain(f.snapshot().scene.hintLevels),{});f.close();
+  const route='#lesson/'+id,learner=boot(route);
+  const question=g=>g.$('#task-panel .question').textContent;
+  equal(question(learner),source.prompt);
+  learner.click('[data-cmd=mode][data-value=practice]');
+  ok(question(learner).includes('Авторский вариант MathExam'));
+  ok(!question(learner).includes('Печатная проверочная'));
+  learner.input('#answer','2;');
+  const saved=learner.saved(),resumed=boot(route,saved);
+  equal(resumed.$('#answer').value,'2;');
+  equal(question(resumed),question(learner));
+  resumed.submit('1');
+  resumed.click('[data-cmd=hint]');
+  ok(resumed.$('#help').textContent.includes('Продли прямые AB и OM'));
+  ok(!resumed.$('#help').textContent.includes('Ответ этого шага'));
+  resumed.click('[data-cmd=hint]');
+  ok(resumed.$('#help').textContent.includes('Начни в A'));
+  resumed.click('[data-cmd=hint]');
+  ok(resumed.$('#help').textContent.includes('Ответ этого шага: 2; 3'));
+  resumed.submit('3;2');
+  ok(resumed.snapshot().scene.correct&&resumed.snapshot().scene.assisted);
+  resumed.click('[data-cmd=mode][data-value=learn]');equal(question(resumed),source.prompt);
+  const board=boot(route,saved,true);
+  board.click('[data-cmd=mode][data-value=check]');
+  ok(question(board).includes('Авторский вариант MathExam'));
+  equal(board.$('#answer').value,'');
+  for(const g of [board,resumed,learner]){equal(g.errors,[]);g.close();}
 }
 
 function closingPlanePointCalculationRegression(){
