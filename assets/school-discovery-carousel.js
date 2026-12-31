@@ -185,6 +185,25 @@ root.addEventListener('keydown',event=>{if(event.target===prev||event.target===n
 const requestedScene = new URLSearchParams(location.search).get('discovery');
 const requestedIndex = panels.findIndex(panel => panel.id === requestedScene);
 show(Math.max(0,requestedIndex),false);
+// Only a return to a specific workshop action should move keyboard focus.
+// This also handles a cold #otkryt-N bookmark, before any scene was selected.
+function returnToWorkshop(){
+  const action=root.querySelector('.mx-paths > a[id]:target');
+  if(!action)return;
+  const slot=panels.indexOf(action.closest('.scene'));
+  if(slot<0)return;
+  if(slot!==index)show(slot,false);
+  requestAnimationFrame(()=>{
+    if(!action.matches(':target')||!action.getClientRects().length)return;
+    // The picker can restore focus synchronously. Do not take it back
+    // if a pupil has already moved to an arrow or another visible control.
+    const current=document.activeElement;
+    if(current!==action && current!==document.body && current?.getClientRects().length)return;
+    action.focus({preventScroll:true});
+    action.scrollIntoView({block:'center',behavior:'instant'});
+  });
+}
+window.addEventListener('hashchange',returnToWorkshop);
 const hero=root.closest('#school-discovery');
 if (requestedIndex >= 0) {
   const overview = hero.querySelector('.gallery-back');
@@ -217,4 +236,5 @@ title.innerHTML='Не заучивай.<br><em>Открой сам.</em>';
 hero.querySelector('.mx-intro').hidden=false;
 root.hidden=false;
 hero.classList.add('mx-carousel-ready');
+returnToWorkshop();
 })();

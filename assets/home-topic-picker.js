@@ -9,6 +9,17 @@
   const stage = document.getElementById('home-view-stage');
   const links = Array.from(document.querySelectorAll('[data-home-view], .picker-lesson, .mx-practice'));
   let displayedLink = null;
+  // Keep at most one live workshop while the pupil looks back at the gallery.
+  // Reopening a different lesson, leaving the gallery or reloading discards it.
+  let parkedWorkshop = null;
+  let requestedPath = null;
+  const isWorkshop = link => link?.matches('#mx-discover .mx-paths > .mx-practice[id]') &&
+    link.pathname === '/trainers/discovery-workshop.html';
+  function sameWorkshop(link) {
+    if (!isWorkshop(link)) return false;
+    try { return stage.firstElementChild?.contentWindow?.location.href === link.href; }
+    catch { return false; }
+  }
   viewerBack.previousElementSibling.textContent = '← Все темы';
   viewerBack.previousElementSibling.setAttribute('aria-label','К выбору тренажёра');
   viewerLink.textContent = 'В новой вкладке ↗';
@@ -19,12 +30,19 @@
     // #otkryt-21 still opens its original viewer and its full-page link.
     if (link.pathname === '/trainers/oge-task6-fractions.html') continue;
     if (link.origin !== location.origin || link.hasAttribute('data-open-page')) continue;
-    link.addEventListener('click', event => {
+    // A first experiment opens its own page. For an existing workshop use
+    // its mode switch so that both drafts and the record of help survive.
+    const explore = isWorkshop(link) ? link.parentElement.querySelector('.mx-explore') : null;
+    function open(event) {
       if (event.defaultPrevented || event.button !== 0 ||
           event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      if (event.currentTarget === explore && (parkedWorkshop !== link || !sameWorkshop(link))) return;
       event.preventDefault();
+      requestedPath = explore ? event.currentTarget : null;
       location.hash = 'otkryt-' + (index + 1);
-    });
+    }
+    link.addEventListener('click', open);
+    explore?.addEventListener('click', open);
   }
 
   // Keep the catalogue in the document while a pupil tries an exercise.
@@ -159,19 +177,38 @@
     else backToCatalogue(true);
   });
 
-  function mount(link) {
+  function mount(link, path) {
     const topic = link.closest('.picker-topic');
     const fromGallery = gallery.contains(link);
     const title = (link.querySelector('.lesson-title') ?? link).textContent.trim();
     viewerTitle.textContent = title;
     viewerBack.hidden = !topic && !fromGallery;
     viewerBack.textContent = fromGallery ? '← К примерам' : '← ' + (topicNames[topic?.id] || 'К теме');
-    viewerBack.href = '#' + (topic?.id ?? gallery.id);
+    viewerBack.href = '#' + (isWorkshop(link) ? link.id : topic?.id ?? gallery.id);
     viewerLink.href = link.href;
     document.body.classList.add('home-view-open');
     viewer.hidden = false;
     if (displayedLink === link) return;
     clearShelf();
+    const resume = parkedWorkshop === link && sameWorkshop(link);
+    parkedWorkshop = null;
+    if (resume) {
+      displayedLink = link;
+      const frame = stage.firstElementChild;
+      viewerTitle.textContent = frame.title;
+      const back = frame.contentDocument.getElementById('home-link');
+      const opener = path || document.getElementById(back?.hash.slice(1));
+      const action = opener?.parentElement === link.parentElement ? opener : link;
+      viewerBack.href = '#' + action.id;
+      viewerLink.href = action.href;
+      if (back) back.href = viewerBack.href;
+      // A history traversal without a fresh choice resumes the visible mode.
+      if (path === action) {
+        const mode = frame.contentDocument.getElementById(action === link ? 'choose-practice' : 'choose-discovery');
+        if (mode?.getAttribute('aria-pressed') === 'false') mode.click();
+      }
+      return;
+    }
     const frame = document.createElement('iframe');
     frame.title = title;
     if (isCatalog(link)) frame.dataset.mxShelf = 'catalog';
@@ -180,6 +217,18 @@
     frame.addEventListener('load', () => {
       try {
         const current = frame.contentWindow.location;
+        if (isWorkshop(link) && displayedLink === link && current.origin === location.origin &&
+            current.pathname === link.pathname) {
+          const title = frame.contentDocument.title.split(' · ')[0];
+          viewerTitle.textContent = frame.title = title;
+          viewerLink.href = current.href;
+          const back = frame.contentDocument.getElementById('home-link');
+          if (back) {
+            back.href = viewerBack.href;
+            back.target = '_top';
+            back.textContent = '← К карточке';
+          }
+        }
         if (isCatalog(link) && current.origin === location.origin && isCatalog(current)) keepCatalogue(frame);
         if (current.origin === location.origin && ['/', '/index.html'].includes(current.pathname)) {
           location.hash = current.hash || 'vybor';
@@ -199,6 +248,8 @@
   }
 
   function update(moveFocus) {
+    const path = requestedPath;
+    requestedPath = null;
     const route = /^#otkryt-(\d+)$/.exec(location.hash);
     const link = route && links[Number(route[1]) - 1];
     if (link && link.origin === location.origin) {
@@ -207,23 +258,28 @@
         location.replace(link.href);
         return;
       }
-      mount(link);
-      if (moveFocus) viewerTitle.focus({ preventScroll: true });
+      mount(link, path);
+      if (moveFocus) {
+        const compact = isWorkshop(link) && viewerTitle.getBoundingClientRect().height < 2;
+        (compact ? viewerBack : viewerTitle).focus({ preventScroll: true });
+      }
       return;
     }
 
     clearShelf();
     viewer.hidden = true;
     document.body.classList.remove('home-view-open');
-    stage.replaceChildren();
+    const target = document.querySelector(':target');
     const previous = displayedLink;
+    parkedWorkshop = gallery.contains(target) && sameWorkshop(previous) ? previous : null;
+    if (!parkedWorkshop) stage.replaceChildren();
     displayedLink = null;
     if (!moveFocus) return;
-    const target = document.querySelector(':target');
     const topic = target?.closest('.picker-topic');
     const section = topic ?? (target && gallery.contains(target) ? gallery : home);
-    if (previous && section.contains(previous) && previous.getClientRects().length) {
-      previous.focus();
+    const opener = isWorkshop(previous) ? document.getElementById(viewerBack.hash.slice(1)) : previous;
+    if (opener && section.contains(opener) && opener.getClientRects().length) {
+      opener.focus();
     } else if (!target || target === home || topic || target === gallery) {
       section.querySelector('[tabindex="-1"]')?.focus({ preventScroll: true });
       if (section !== gallery) window.scrollTo(0, 0);
