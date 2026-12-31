@@ -2436,6 +2436,14 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
     if(id===para){
       // H may lie at or beyond B. The ray HA always exists.
       scene.rightAngles=[{vertex:'H',a:'A',b:'D'},{vertex:'D',a:'C',b:'H'}];
+      const {B,C,D,H}=scene.points,h=D[1],scale=Math.min(296/C[0],110/h);
+      const external=B[0]<H[0];
+      // Reserve a separate row for the base when B and H are very close.
+      scene.pointOffsets={A:[-12,26],B:[external?-12:12,26],H:[external?12:-12,26]};
+      scene.labels[2].at=[D[0]/2-23/scale,h/2+9/scale];
+      scene.labels[0].at=[B[0]/2,-56/scale];
+      scene.labels[1].at=external?[H[0]-29/scale,h*.22]:[H[0]+34/scale,h/2-7/scale];
+      scene.labels[1].text='h='+fmt(h);
     }
     if(id===trap){
       // Drop the perpendicular from B onto the longer base, with marks
