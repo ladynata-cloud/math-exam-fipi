@@ -640,6 +640,27 @@ PUBLIC_RATES_LINE = '      <p>Цены для новых учеников за 5
 PREVIOUS_RATES_LINE = '      <p><b>1\xa0600\xa0₽</b> за 55 минут индивидуально · <b>800\xa0₽</b> за занятие с ученика в группе до четырёх человек.</p>\n'
 
 
+# The public lesson changes the cache keys only. Restore all three references
+# together before applying the independently pinned rates and layout deltas.
+PUBLIC_FIRST_LESSON_SHA = "2bf362eeabe558e1a32273f554826694039c9642a28e5e35658abde17398e05d"
+PUBLIC_FIRST_LESSON_VERSION = "20261231lesson"
+
+
+def _undo_home_lesson(text):
+    if sha(text.encode()) != PUBLIC_FIRST_LESSON_SHA:
+        return text
+    for asset, version in (
+        ("atlas-entrance.js", "20261230"),
+        ("atlas-entrance.css", "20261230"),
+        ("assistant/school-discovery.js", "20261227routes"),
+    ):
+        reference = f"/assets/{asset}?v="
+        text = text.replace(reference + PUBLIC_FIRST_LESSON_VERSION, reference + version, 1)
+    if sha(text.encode()) != PUBLIC_RATES_HOME_SHA:
+        raise ValueError("Public school journey changed; lesson did not restore rates home")
+    return text
+
+
 def _undo_home_rates(text):
     if sha(text.encode()) != PUBLIC_RATES_HOME_SHA:
         return text
@@ -650,6 +671,7 @@ def _undo_home_rates(text):
 
 
 def _undo_home_entrance(text):
+    text = _undo_home_lesson(text)
     text = _undo_home_rates(text)
     if sha(text.encode()) == PUBLIC_ATLAS_HOME_SHA:
         lines = text.splitlines(keepends=True)
@@ -675,6 +697,7 @@ def _undo_home_layout(text):
         # the public search and picker references outside the two boundaries.
         for reference in (
             "'/assets/assistant/school-discovery.js?v=20261227routes'",
+            "'/assets/assistant/school-discovery.js?v=20261231lesson'",
             '"#school-discovery"',
             '"/?discovery=balance#school-discovery"',
             '"/?discovery=pythagoras#school-discovery"',

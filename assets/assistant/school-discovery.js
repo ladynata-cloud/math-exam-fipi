@@ -232,11 +232,14 @@
       const current = ++revision;
       const answer = await resolve(text, follow ? dialog : undefined);
       if (current!==revision) return;
+      // A slow lookup must not close a newly opened class or family menu on the home page.
+      const focusHere = page !== 'home' || area.contains(document.activeElement) ||
+        (document.activeElement === document.body && !document.querySelector('.at-choices details[open]'));
       if (!answer || answer.kind === 'privacy') {
         clear();
         hint.textContent = answer?.kind === 'privacy' ? 'Оставь только тему, без личных данных.' :
           'Открой каталог по ссылке «Все тренажёры».';
-        field.focus();
+        if (focusHere) field.focus();
         return;
       }
       hint.textContent = '';
@@ -276,6 +279,13 @@
         choices.append(b);
       }
       if (choices.childElementCount) live.append(choices);
+      if (!focusHere) {
+        // Keep the exercise in place. The same results are available on return.
+        field.addEventListener('focus', () => {
+          if (current === revision) live.hidden = false;
+        }, {once:true});
+        return;
+      }
       live.hidden = false;
       live.focus({preventScroll:true});
       live.scrollIntoView({block:live.offsetHeight > innerHeight / 2 ? 'start':'nearest'});

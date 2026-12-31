@@ -431,6 +431,9 @@ class GeneratorTests(unittest.TestCase):
         # Exercise all pre-layout contracts on the exact reviewed predecessor.
         current = (ROOT / "index.html").read_bytes()
         self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "2bf362eeabe558e1a32273f554826694039c9642a28e5e35658abde17398e05d")
+        current = builder._undo_home_lesson(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
                          "f463a016447c9eabac481aec017665ef00d74957a83db234f259a0e3d68667f3")
         current = builder._undo_home_rates(current.decode("utf-8")).encode()
         self.assertEqual(hashlib.sha256(current).hexdigest(),
@@ -443,8 +446,37 @@ class GeneratorTests(unittest.TestCase):
                          "2fb30abcddad55791c02fa2d06a0679acb069790cb6c375865f6028a4c5a4b3c")
         return previous
 
-    def test_new_student_rates_are_public_only_and_exact(self):
+    def test_home_lesson_references_must_match_together(self):
         current = (ROOT / "index.html").read_text(encoding="utf-8")
+        previous = builder._undo_home_lesson(current)
+        self.assertEqual(builder.strip_public_school_home(current),
+                         builder.strip_public_school_home(previous))
+        restored = current
+        for asset, version in (
+            ("atlas-entrance.js", "20261230"),
+            ("atlas-entrance.css", "20261230"),
+            ("assistant/school-discovery.js", "20261227routes"),
+        ):
+            prefix = f"/assets/{asset}?v="
+            new = prefix + "20261231lesson"
+            old = prefix + version
+            self.assertEqual(current.count(new), 1)
+            restored = restored.replace(new, old, 1)
+            for change in ("", new * 2, old, new + "x"):
+                # Extra search references are rejected by the workshop boundary first.
+                expected = "Public school journey"
+                if asset == "assistant/school-discovery.js" and change in (new * 2, new + "x"):
+                    expected = "Public school workshop has additional references"
+                with self.subTest(asset=asset, change=change), self.assertRaisesRegex(ValueError, expected):
+                    builder.strip_public_school_home(current.replace(new, change, 1))
+        self.assertEqual(previous, restored)
+        with patch.object(builder, "PUBLIC_FIRST_LESSON_VERSION", "other"):
+            with self.assertRaisesRegex(ValueError, "lesson did not restore rates home"):
+                builder.strip_public_school_home(current)
+
+    def test_new_student_rates_are_public_only_and_exact(self):
+        live = (ROOT / "index.html").read_text(encoding="utf-8")
+        current = builder._undo_home_lesson(live)
         line = builder.PUBLIC_RATES_LINE
         self.assertEqual(current.count(line), 1)
         previous = builder._undo_home_rates(current)
@@ -457,6 +489,8 @@ class GeneratorTests(unittest.TestCase):
             self.assertNotEqual(line, change)
             with self.subTest(change=change), self.assertRaisesRegex(ValueError, "Public school journey"):
                 builder.strip_public_school_home(current.replace(line, change, 1))
+            with self.subTest(live_change=change), self.assertRaisesRegex(ValueError, "Public school journey"):
+                builder.strip_public_school_home(live.replace(line, change, 1))
         with patch.object(builder, "PREVIOUS_RATES_LINE", ""):
             with self.assertRaisesRegex(ValueError, "rates did not restore atlas home"):
                 builder.strip_public_school_home(current)
