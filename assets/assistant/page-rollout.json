@@ -3392,10 +3392,10 @@
       "placement": "before-head-close"
     },
     "trainers/vpr-math/index.html": {
-      "beforeSha256": "9e792186a14c9bd99859a4bb55ab66bd063827636728ade2e4e9c00c03f9ba83",
-      "afterSha256": "de0a6a394864916d4a84853128b8629ea71cf3cf73d5c254137b654401e7cd03",
+      "beforeSha256": "5c7855349d1bc892407a76c9b0a1608086a0aaf18145d1d0f303d94ac2127047",
+      "afterSha256": "0890463678f8b5f9450420408812d09576b5bbfa5ba623afe9081c4f56350341",
       "placement": "before-head-close",
-      "sourceSha": "191389c06cdc471328ea13423d5996ffdaca24b4"
+      "sourceSha": "55db63ccfc451a4dd52caf0dc80cacebe0269942"
     },
     "trainers/who-is-stronger.html": {
       "beforeSha256": "dededad6f3ec28813c639824b2e0fa4f502073c31503b421889d25ef09b82179",
@@ -3408,9 +3408,10 @@
       "placement": "before-head-close"
     },
     "vpr/index.html": {
-      "beforeSha256": "f82ba87a274389caec5dd1aa3675a5f7ceb6ce85f55b879fd5804e6dc915f695",
-      "afterSha256": "6413e920dcea07042764ffee5dac811f81f5f0093860aef7c21094476113f6aa",
-      "placement": "before-body-close"
+      "beforeSha256": "19109c28ce2326f22c1e43699d88445180c7aeb69ce63d4c01bbe3be0f557b00",
+      "afterSha256": "13cb1ea1d387295ed4c10d425fd2e4ecef3d80453be9e8616514491e4321c00c",
+      "placement": "before-body-close",
+      "sourceSha": "55db63ccfc451a4dd52caf0dc80cacebe0269942"
     },
     "ege-profil/azbuka-metodov/index.html": {
       "beforeSha256": "53b7c1305538b0f148d95fb411effe7b5d6f73d0654fd5dfc1ce2992004c1eb1",
@@ -12279,6 +12280,37 @@
       },
       "reason": "Link the profile map and classroom practice with the public navigator pair intact.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "191389c06cdc471328ea13423d5996ffdaca24b4",
+      "sourceBaseSha": "55db63ccfc451a4dd52caf0dc80cacebe0269942",
+      "task": "docs/tasks/VPR_ROUTE_LAB_20270101.md",
+      "changedPaths": [
+        "trainers/vpr-math/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "9e792186a14c9bd99859a4bb55ab66bd063827636728ade2e4e9c00c03f9ba83",
+        "afterSha256": "de0a6a394864916d4a84853128b8629ea71cf3cf73d5c254137b654401e7cd03",
+        "placement": "before-head-close",
+        "sourceSha": "191389c06cdc471328ea13423d5996ffdaca24b4"
+      },
+      "reason": "VPR 2027 course map, quick check and interactive models. Existing public navigator pair preserved.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "55db63ccfc451a4dd52caf0dc80cacebe0269942",
+      "task": "docs/tasks/VPR_ROUTE_LAB_20270101.md",
+      "changedPaths": [
+        "vpr/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "f82ba87a274389caec5dd1aa3675a5f7ceb6ce85f55b879fd5804e6dc915f695",
+        "afterSha256": "6413e920dcea07042764ffee5dac811f81f5f0093860aef7c21094476113f6aa",
+        "placement": "before-body-close"
+      },
+      "reason": "VPR 2027 course map, quick check and interactive models. Existing public navigator pair preserved.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
     }
   ],
   "coverageUpdates": [

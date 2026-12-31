@@ -1,0 +1,48 @@
+.written-check {
+  margin: 1rem 0;
+  padding: clamp(.75rem, 3vw, 1.1rem);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.written-check fieldset { min-width: 0; padding: 0; margin: 0 0 .75rem; border: 0; }
+.written-check legend, .written-check h4 { font-size: 1rem; padding: 0; font-weight: bold; margin: 0; }
+.written-check p { color: var(--text); font-size: .92rem; margin: .4rem 0; }
+.written-check p:empty, .written-check ol:empty { margin: 0; }
+.written-check label {
+  display: flex;
+  gap: .65rem;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: .65rem .35rem;
+  border-bottom: 1px solid var(--line);
+  font-size: .96rem;
+  cursor: pointer;
+}
+.written-check input { flex: 0 0 auto; width: 1.2rem; height: 1.2rem; margin: .13rem 0 0; accent-color: var(--green); }
+.written-check input:checked + span { color: var(--green); }
+.written-check input[aria-invalid] + span { color: #933812; text-decoration: underline wavy; text-underline-offset: .2em; }
+.written-check :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.written-check button { white-space: normal; min-height: 44px; max-width: 100%; }
+.written-check .written-feedback:not(:empty) { margin-top: .8rem; padding: .65rem; border-radius: .5rem; background: var(--soft); }
+.written-check:has([aria-invalid]) .written-feedback { background: var(--sand); }
+.written-solution, .written-peer, .written-proof { margin-top: .85rem; padding-top: .85rem; border-top: 1px solid var(--line); }
+.written-solution summary { color: var(--green); font-weight: bold; cursor: pointer; }
+.written-check ol { padding-inline-start: 1.4em; margin: .6rem 0; }
+.written-check li { padding: .2rem 0; }
+.written-review button {
+  width: 100%;
+  margin: .35rem 0;
+  padding: .6rem .75rem;
+  border: 1px solid #a0bead;
+  border-radius: .65rem;
+  background: white;
+  text-align: left;
+  font-size: .94rem;
+  color: var(--ink);
+}
+.written-review button strong { display: block; }
+.written-review button:hover, .written-review button[data-result="found"] { background: var(--soft); }
+.written-review button[data-result="retry"] { background: var(--sand); }
