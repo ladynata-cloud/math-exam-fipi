@@ -1044,6 +1044,13 @@ async function roadsGridStandaloneAndConformance(browser, siteOrigin) {
     await mobile.goto(`${siteOrigin}${ROADS_TRAINER_PATH}`, { waitUntil: 'domcontentloaded' });
     await waitRoadsSheet(mobile);
     assert.equal(await roadsQuestion(mobile, 5).isVisible(), true, 'question five is present in the continuous roads sheet');
+    const lessonTools = mobile.locator('#atlas-tools');
+    const launch = lessonTools.getByRole('button', {name:'Для урока · QR и доска', exact:true});
+    await launch.waitFor({state:'visible'});
+    assert.equal(await lessonTools.getByRole('link').count(), 6, 'keep all school links below the sheet');
+    assert.ok(await lessonTools.evaluate(tools =>
+      tools.getBoundingClientRect().top >= document.querySelector('main.pv-shell').getBoundingClientRect().bottom
+    ), 'the lesson tools follow the roads sheet');
     const layout = await mobile.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,
       scrollWidth: document.documentElement.scrollWidth,
@@ -1058,6 +1065,11 @@ async function roadsGridStandaloneAndConformance(browser, siteOrigin) {
     assert.ok(layout.topnavBottom > 0 && layout.controlsBottom <= viewport.height, `${viewport.width}px current navigation and variant controls are reachable`);
     assert.ok(layout.taskStreamWidth > 0 && layout.taskStreamWidth <= layout.clientWidth, `${viewport.width}px continuous questions fit viewport`);
     assert.ok(layout.shopScroll >= layout.shopClient, `${viewport.width}px shop table owns its horizontal scroller`);
+    await launch.click();
+    const dialog = mobile.locator('dialog[open]');
+    await dialog.getByRole('button', {name:'На доску', exact:true}).waitFor({state:'visible'});
+    await dialog.getByRole('button', {name:'Закрыть', exact:true}).click();
+    await dialog.waitFor({state:'hidden'});
     assertCleanBrowser(mobileEvidence);
     await mobileContext.close();
   }
