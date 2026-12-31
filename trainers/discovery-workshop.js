@@ -563,7 +563,9 @@ function app(){
    const edge=t<=1?[[0,0,0],[1,0,0]]:t<=2?[[1,0,0],[1,0,1]]:[[1,1,0],[1,1,1]];
    const edgeText=t<=1?"y = 0, z = 0":t<=2?"x = 1, y = 0":"x = 1, y = 1";
    const markEdge=!discover&&si===1;
-   p.setAttribute("aria-label",`Единичный куб. Плоскость ${equation}. ${markEdge?"Выделено ребро "+edgeText+".":"Скрытые линии показаны штрихами."}`);
+   // Keep the model's name stable as the slider changes its description.
+   p.setAttribute("aria-describedby","cube-plane-description");
+   add(p,"desc",{id:"cube-plane-description"},`Единичный куб. Плоскость ${equation}. ${markEdge?"Выделено ребро "+edgeText+".":"Скрытые линии показаны штрихами."}`);
    function drawSegment(a,b,color,width){
     const [x1,y1]=project(a),[x2,y2]=project(b);
     const attrs={x1,y1,x2,y2,stroke:color,"stroke-width":width};

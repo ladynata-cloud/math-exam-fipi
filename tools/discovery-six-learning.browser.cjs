@@ -174,6 +174,11 @@ async function run(browser,width,height) {
   await open('section');
   for (const [v,n] of [['0.5',3],['1',3],['1.05',6],['1.95',6],['2',3],['2.5',3]]) {
     await slider.fill(v);
+    const cube=$('#visual').getByRole('img',{name:'Сечения куба',exact:true});
+    assert(await cube.isVisible());
+    assert.equal(await cube.getAttribute('aria-describedby'),'cube-plane-description');
+    const description=await cube.locator('desc#cube-plane-description').textContent();
+    assert(description.includes('x + y + z = '+v.replace('.',',')+'.'),description);
     assert.equal(await $('#visual svg circle').count(),n);
   }
   await open('percent','&start=practice');
