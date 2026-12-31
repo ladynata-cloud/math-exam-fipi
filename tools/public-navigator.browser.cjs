@@ -63,7 +63,26 @@ for (const item of catalogue) {
     // progress. Use the existing, stricter course-header checks at every size.
     const inAreaLesson=['area-basics','area-parallelogram','area-triangle','area-trapezoid','pythagoras','heron']
       .some(id=>filename==='geometry-course/atlas/'+id+'.html');
-    const flow=inAreaLesson||inTeacherWorkshop||inPartOne||inArzhenikovGuide||filename==='school/peterson5/index.html'||(filename==='school/index.html'&&await page.locator('body.v5-quality-active').count()===1);
+    // The survey lessons use the course header too. A short window opens
+    // at the figure. Check that entry screen before going up to the header.
+    const inSimilarityLesson=['similarity','similarity-signs','midline','centers','projections','similarity-measure','trig-right']
+      .some(id=>filename==='geometry-course/atlas/'+id+'.html');
+    if(inSimilarityLesson){
+      await page.locator('header.topbar > #maxexam-public-assistant .launcher').waitFor({state:'visible'});
+      const entry=await page.evaluate(()=>{
+        const bounds=selector=>document.querySelector(selector).getBoundingClientRect();
+        const diagram=bounds('[data-experience] .research-figure');
+        const prediction=bounds('[data-experience] .research-predict button');
+        const header=bounds('header.topbar');
+        return {diagram:diagram.top>=-1&&diagram.bottom<=innerHeight+1,
+          prediction:prediction.top>=0&&prediction.bottom<=innerHeight+1&&prediction.height>=44,
+          headerAbove:header.top+scrollY>=-1&&header.bottom<=diagram.top,
+          fits:document.documentElement.scrollWidth<=innerWidth+1};
+      });
+      assert.deepEqual(entry,{diagram:true,prediction:true,headerAbove:true,fits:true},filename+' opens at a usable diagram and prediction');
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    }
+    const flow=inSimilarityLesson||inAreaLesson||inTeacherWorkshop||inPartOne||inArzhenikovGuide||filename==='school/peterson5/index.html'||(filename==='school/index.html'&&await page.locator('body.v5-quality-active').count()===1);
     const box=await launcher.boundingBox();
     assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=viewport.width&&box.y+box.height<=viewport.height);
     const book=await host.getAttribute('data-oge-inline');
@@ -143,7 +162,17 @@ for (const item of catalogue) {
           document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el;
       }),true,'The area navigator has its own accessible target in the lesson header');
     }
-    const targets=page.locator(inAreaLesson
+    if(inSimilarityLesson){
+      assert.equal(await host.evaluate(el=>{
+        const r=el.shadowRoot.querySelector('.launcher').getBoundingClientRect();
+        const row=el.parentElement.getBoundingClientRect();
+        return el.parentElement.matches('header.topbar')&&r.top>=row.top&&r.bottom<=row.bottom&&
+          document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el;
+      }),true,'The survey navigator is directly tappable in the header, outside the collapsible menu');
+    }
+    const targets=page.locator(inSimilarityLesson
+      ?'.brand,.toplinks a,.sm-menu,#export-progress,.sm-share,.sm-beacon,.sm-points a,.stage-nav button,.research-figure,.research-predict select,.research-predict button,.sm-bottom a,#answer,#answer-form button'
+      :inAreaLesson
       ?'.toplinks a,.as-menu summary,#export-progress,.as-share,.as-topics a,.stage-nav button,.research-figure,.research-predict select,.research-predict button,.as-play,.as-sliders input,#observation,#answer,#answer-form button,.atx-input,.atx-check,.as-next'
       :inTeacherWorkshop
       ?'.md-head .work-label,.workshop-school h1,.work-search input,.md-feature a,.work-map a,.md-code-link,.md-topics button,.md-example,.md-question,#md-hint,.md-press button'
