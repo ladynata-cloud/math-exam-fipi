@@ -293,6 +293,7 @@ export function mount(page) {
   });
   // Keep the original question and the student's work in memory between stages.
   const views = new Map();
+  const lastStep = new Map();
   const panel = document.createElement('section');
   panel.className = 'pw';
   panel.hidden = true;
@@ -305,18 +306,29 @@ export function mount(page) {
     choose(n, false);
     notice.textContent = '';
     const bridge = stage === 'bridge' && (n === 18 || n === 19);
-    if (workshops.has(n) && (bridge || ['try','steps','solve','again','quick'].includes(stage))) {
+    const pair = stage === 'pair-a' || stage === 'pair-b';
+    if (workshops.has(n) && (pair || bridge || ['try','steps','solve','again','quick'].includes(stage))) {
       try {
-        if (!views.has(n)) {
+        const key = pair ? n + ':' + stage : n;
+        if (!views.has(key)) {
           notice.textContent = 'Загружаем задание № ' + n + '…';
-          const [engine, data] = await Promise.all([
-            import('./profile-workshops/workshop.js'), import(`./profile-workshops/${n}.js`)
-          ]);
-          if (request !== version) return;
-          views.set(n, engine.createWorkshop(data, n, s => practiceURL(n, s), exam.href(n)));
+          const url = s => practiceURL(n,s);
+          if (pair) {
+            const practice = await import('./profile-workshops/pair/view.js');
+            await practice.stylesReady();
+            if (request !== version) return;
+            views.set(key, practice.createPair(n, stage === 'pair-a' ? 0 : 1, url));
+          } else {
+            const [engine, data] = await Promise.all([
+              import('./profile-workshops/workshop.js'), import(`./profile-workshops/${n}.js`)
+            ]);
+            if (request !== version) return;
+            views.set(key, engine.createWorkshop(data, n, url, exam.href(n)));
+          }
         }
-        const view = views.get(n);
-        const title = view.show(stage);
+        const view = views.get(key);
+        if (!pair) lastStep.set(n, stage);
+        const title = view.show(pair ? lastStep.get(n) || 'try' : stage);
         resume.href = practiceURL(n, stage);
         resume.textContent = `Продолжить № ${n} · ${title}\u00a0→`;
         resume.hidden = false;
