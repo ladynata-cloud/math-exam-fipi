@@ -175,7 +175,13 @@
   const nav = node('nav');
   nav.setAttribute('aria-label','По школе и для урока');
   shadow.append(nav);
-  home.after(tools);
+  // The roads sheet mounts after the home link on DOMContentLoaded.
+  // Keep the lesson tools in the footer so variant controls stay in view.
+  if (body.dataset.practicalPage === 'roads-grid' && home.parentElement === body) {
+    body.append(tools);
+  } else {
+    home.after(tools);
+  }
   nav.dataset.atlas = 'school';
   const sheet = node('style',`
     :host{color-scheme:light}*{box-sizing:border-box}

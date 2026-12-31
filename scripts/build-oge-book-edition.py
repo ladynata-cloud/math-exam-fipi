@@ -633,7 +633,24 @@ PUBLIC_ATLAS_HOME_DELTA = (
 )
 
 
+# #1390 changed one public paragraph. Only the exact live homepage can
+# take this path, and the previous whole page must be recovered byte for byte.
+PUBLIC_RATES_HOME_SHA = "f463a016447c9eabac481aec017665ef00d74957a83db234f259a0e3d68667f3"
+PUBLIC_RATES_LINE = '      <p>Цены для новых учеников за 55\xa0минут<br>Индивидуально — <b>2\xa0500\xa0₽</b>.<br>Мини-группа до\xa04\xa0человек — <b>1\xa0000\xa0₽</b> с\xa0ученика.<br>Прежние договорённости сохраняются.</p>\n'
+PREVIOUS_RATES_LINE = '      <p><b>1\xa0600\xa0₽</b> за 55 минут индивидуально · <b>800\xa0₽</b> за занятие с ученика в группе до четырёх человек.</p>\n'
+
+
+def _undo_home_rates(text):
+    if sha(text.encode()) != PUBLIC_RATES_HOME_SHA:
+        return text
+    previous = text.replace(PUBLIC_RATES_LINE, PREVIOUS_RATES_LINE, 1)
+    if sha(previous.encode()) != PUBLIC_ATLAS_HOME_SHA:
+        raise ValueError("Public school journey changed; rates did not restore atlas home")
+    return previous
+
+
 def _undo_home_entrance(text):
+    text = _undo_home_rates(text)
     if sha(text.encode()) == PUBLIC_ATLAS_HOME_SHA:
         lines = text.splitlines(keepends=True)
         for start, end, prior in reversed(PUBLIC_ATLAS_HOME_DELTA):

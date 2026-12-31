@@ -52,6 +52,18 @@ class CanonicalSignalTests(unittest.TestCase):
         for variant in ("?topic=section", "?topic=percent&start=practice", "#practice"):
             self.assertIsNone(self.generator.local_path(url + variant), variant)
 
+    def test_trainer_board_is_accessible_by_link_but_not_indexable(self):
+        root = GENERATOR.parent.parent
+        path = "/trainers/trainer-board.html"
+        text = (root / path.lstrip("/")).read_text(encoding="utf-8")
+        page = self.generator.Page(text)
+        self.assertEqual(self.seo.Page(text).meta.get("robots"), ["noindex,follow"])
+        self.assertTrue(page.noindex)
+        self.assertFalse(page.refresh)
+        self.assertEqual(page.canonicals, [ORIGIN + path])
+        locations = [item.text for item in ET.parse(root / "sitemap.xml").iter(NS + "loc")]
+        self.assertFalse(any(url.split("?")[0] == ORIGIN + path for url in locations))
+
     def test_redirect_self_canonical_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "conflicts with meta refresh"):
             self.check('<link rel="canonical" href="/public/old.html">'
