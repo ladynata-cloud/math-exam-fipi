@@ -54,7 +54,7 @@ function safeSharedInput(el){
  el.setCustomValidity(unsafe?'Запиши обычный текст без HTML-тегов. Математические знаки можно вводить как ≤, ≥ и ≠.':'');
  if(unsafe){el.reportValidity();return false;}return true;
 }
-const emptyStore=()=>({version:1,attempts:{},achievements:{},errorHistory:{},diagnostics:{},pendingSessions:{},last:{},session:null,learning:P.empty()});
+const emptyStore=()=>({version:1,attempts:{},achievements:{},errorHistory:{},diagnostics:{},quick:{},pendingSessions:{},last:{},session:null,learning:P.empty()});
 let store=emptyStore();
 let storageOK=true,feedback=null,routeView={},storedBytes=null;
 function validSession(s){
@@ -82,6 +82,7 @@ function sanitize(raw){
  for(const [key,id]of Object.entries(raw.last||{}))if(ROUTE.has(key)&&TASK.has(id)&&TASK.get(id).lesson.routes.includes(key))clean.last[key]=id;
  for(const [key,v]of Object.entries(raw.pendingSessions||{}))if(ROUTE.has(key)&&validSession(v)&&v.route===key&&!v.finished)clean.pendingSessions[key]=v;
  if(validSession(raw.session)){clean.session=raw.session;if(!raw.session.finished)clean.pendingSessions[raw.session.route]=raw.session;}
+ clean.quick=window.VPRQuick?window.VPRQuick.sanitize(raw.quick,LESSON):(raw.quick||{});
  clean.learning=P.sanitize(raw.learning,ROUTE,TASK);
  const legacyExposure=(id,at)=>{
   if(!clean.learning.exposed[id])P.expose(clean.learning,id,Number.isFinite(at)?Math.max(1,at):1);
@@ -93,6 +94,9 @@ function sanitize(raw){
   if(key.startsWith('learn:'))legacyExposure(key.slice(6),achievement.updated);
  }
  for(const session of Object.values(clean.diagnostics))for(const id of session.ids)legacyExposure(id,session.finishedAt);
+ if(window.VPRQuick)for(const run of Object.values(clean.quick))if(run.index===run.ids.length){
+  for(const id of run.ids)legacyExposure(id,run.started);
+ }
  for(const id of Object.keys(clean.learning.verified))if(!clean.achievements['solo:'+id])delete clean.learning.verified[id];
  P.merge(clean.learning,P.empty());
  return clean;
@@ -124,6 +128,7 @@ function mergeStoredProgress(incoming){
  if(incoming.session&&!incoming.session.finished&&store.pendingSessions[incoming.session.route]===incoming.session&&
   (!store.session||store.session.finished||incoming.session.started>store.session.started))store.session=incoming.session;
  for(const [id,task] of Object.entries(incoming.last))if(!store.last[id])store.last[id]=task;
+ window.VPRQuick?.merge(store.quick,incoming.quick);
  P.merge(store.learning,incoming.learning);
 }
 function markExposure(id,at=Date.now()){
@@ -170,7 +175,7 @@ function parseParams(p){
  const view=requested||(taskId||lesson?'lesson':route?'route':'home');
  const mode=p.get('mode')==='solo'?'solo':'learn';
  if(!BOARD&&['about','progress','errors'].includes(view))return {view,...(view==='errors'&&route?{route}:{})};
- if(['route','lesson',...(!BOARD?['diagnostic']:[])].includes(view)&&ROUTE.has(route)){
+ if(['route','lesson',...(!BOARD?['diagnostic',...(window.VPRQuick?['quick']:[])]:[])].includes(view)&&ROUTE.has(route)){
   if(view==='lesson'){
    const l=LESSON.get(lesson);if(!l||!l.routes.includes(route))return {view:'route',route};
    if(isMotionReview(taskId)){
@@ -197,7 +202,7 @@ function entryPath(v=routeView){
 // authoritative, including an explicit home route; unrelated URL fields stay put.
 if(!location.hash){const initial=parseParams(new URLSearchParams(location.search));history.replaceState(null,'',location.pathname+location.search+href(initial));}
 function updateEntryLinks(){
- const link=$('open-board');if(link){link.hidden=isMotionReview(routeView.task);link.href='../trainer-board.html?trainer='+encodeURIComponent(entryPath());}
+ const link=$('open-board');if(link){link.hidden=isMotionReview(routeView.task);link.closest('.entry-actions')?.toggleAttribute('hidden',['diagnostic','quick'].includes(routeView.view));link.href='../trainer-board.html?trainer='+encodeURIComponent(entryPath());}
  const back=$('return-cabinet');if(!back)return;
  try{if(parent!==window&&parent.location.origin===location.origin&&/^\/learning\/(?:index\.html)?$/.test(parent.location.pathname)){back.href=parent.location.href;back.target='_top';}}
  catch(_){}
@@ -255,6 +260,42 @@ function nextInRoute(id,lessons,topics){
  }
  return taskButton(id,lessons[0].id,lessons[0].tasks[0].id,`Начать · ${esc(lessons[0].title)}`);
 }
+function solutionModel(lesson,task){
+ const items=task.steps.map(step=>'<li>'+lessonText(lesson,step.solution)+'</li>').join('');
+ const extra=task.finalExplanation===task.steps.at(-1).solution?'':'<p>'+lessonText(lesson,task.finalExplanation)+'</p>';
+ return '<ol>'+items+'</ol>'+extra;
+}
+const written=(lesson,task,model)=>!BOARD&&window.VPRWritten?.render(lesson,task,model);
+const quick=!BOARD&&window.VPRQuick?.mount({
+ store,lessons:LESSON,tasks:TASK,routes:ROUTE,esc,taskStatement,taskButton,routeButton,crumb,
+ renderAnswer,save,render,markExposure,written,solutionModel
+});
+function courseOptions(r){
+ if(BOARD)return '';
+ const level=ROUTE.get(r.advanced?r.id.slice(0,-1):r.id+'u');
+ const switcher=level?`<div class="vpr-level">${routeButton(level.id,level.advanced?'Перейти на углублённый уровень':'Перейти на базовый уровень','text-btn')} <span>Прогресс по общим темам сохранится.</span></div>`:'';
+ const embedded=/Telegram|WhatsApp|VKAndroidApp|VKClient|VKApp|; wv\)|Instagram|FBAV/i.test(navigator.userAgent);
+ return switcher+`<div data-nosnippet class="transfer-note${embedded?' notice':''}">${embedded?'Похоже, ссылка открылась внутри приложения. Для постоянных занятий открой её в обычном браузере. ':''}Результаты остаются в этом браузере. ${action('progress','Сохранить или перенести прогресс','','text-btn')}</div>`;
+}
+function lessonDirectory(r,cards) {
+ const topics=`<section class="lesson-grid">${cards}</section>`;
+ if(BOARD||!window.VPRExamMap)return topics;
+ return `<div class="vpr-directory"><div class="segmented" role="group" aria-label="Показать программу">
+ <button type="button" class="selected" aria-pressed="true" data-catalog="topics">По темам</button>
+ <button type="button" aria-pressed="false" data-catalog="numbers">По заданиям ВПР</button>
+ </div><div data-catalog-view="topics">${topics}</div>
+ <div data-catalog-view="numbers" hidden>${window.VPRExamMap.render(r.id,completed)}</div></div>`;
+}
+document.addEventListener('click',event=>{
+ const target=event.target.closest('[data-catalog]');
+ if(BOARD||!target)return;
+ const host=target.closest('.vpr-directory');
+ for(const btn of host.querySelectorAll('[data-catalog]')){
+  btn.setAttribute('aria-pressed',btn===target);
+  btn.classList.toggle('selected',btn===target);
+ }
+ for(const view of host.querySelectorAll('[data-catalog-view]'))view.hidden=view.dataset.catalogView!==target.dataset.catalog;
+});
 function routePage(id){
  const r=ROUTE.get(id),ls=routeLessons(id),s=stats(id),pct=Math.round(100*s.done/s.total);
  const topics=BOARD?[]:ls.map(topicStatus);
@@ -266,7 +307,19 @@ function routePage(id){
   const task=topic?.next?.id||saved?.task||l.tasks[0].id,mode=topic?.next?'solo':saved?.mode||'learn';
   return taskButton(id,l.id,task,`<span class="lesson-num">${String(i+1).padStart(2,'0')}</span><div><h3>${esc(l.title)}</h3><p>${esc(l.section)} · ${count}/${l.tasks.length} заданий</p>${topic?.label?`<span class="topic-status" data-topic-status>${topic.label}</span>`:''}</div><span class="arrow">›</span>`,mode,'lesson-card');
  }).join('');
- return `${crumb(r)}<section class="route-head"><div><div class="eyebrow">${esc(r.level)} · учебный маршрут</div><h1>${esc(r.title)}</h1><p>${esc(r.description)}. ${ls.length} тем: от первых действий до самостоятельного решения.</p></div><div class="route-stats"><b>${pct}%</b><small>${s.done} из ${s.total}<br>заданий пройдено</small><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div></section><div class="route-actions">${nextInRoute(id,ls,topics)}${action('diagnostic','Проверить свои знания',`data-route="${id}"`,'btn secondary')}${action('errors','Мои ошибки',`data-route="${id}"`,'btn tertiary')}</div><div class="section-title"><h2>Программа курса</h2><p>Каждая тема открыта — выбирай свой темп</p></div><section class="lesson-grid">${cards}</section><p class="inline-note">Процент показывает, сколько заданий пройдено. Отметки на темах отдельно показывают самостоятельную работу. Диагностика помогает выбрать, что учить дальше.</p>`;
+ const quickLink=quick?`<a class="btn secondary" href="#view=quick&route=${id}">${quick.label(id)}</a>`:'';
+ const lab=!BOARD&&window.VPRDiscover?.render(r.grade,id,store);
+ return `${crumb(r)}<section class="route-head"><div>
+ <div class="eyebrow">${esc(r.level)} · ${ls.length} тем</div>
+ <h1>${esc(r.title)}</h1><p>${esc(r.description)}.</p></div>
+ <div class="route-stats"><b>${pct}%</b><small>${s.done} из ${s.total}<br>заданий пройдено</small>
+ <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div></section>
+ <div class="route-actions course-actions">${nextInRoute(id,ls,topics)}${quickLink}
+ ${action('diagnostic','Проверить все темы',`data-route="${id}"`,'btn secondary')}
+ ${action('errors','Мои ошибки',`data-route="${id}"`,'btn tertiary')}</div>
+ ${courseOptions(r)}${lab||''}
+ <div class="section-title"><h2>Программа курса</h2><p>Выбирай любую тему</p></div>
+ ${lessonDirectory(r,cards)}<p class="inline-note">Процент показывает, сколько заданий пройдено. Отметки на темах отдельно показывают самостоятельную работу. Диагностика помогает выбрать, что учить дальше.</p>`;
 }
 function getState(task,mode){const k=mode+':'+task.id;return store.attempts[k]||(store.attempts[k]=C.blank(task,mode));}
 function setAchievement(s,t){
@@ -317,9 +370,20 @@ function completeCard(v,l,t,s,nextTask,nextLesson,isReview){
   nextTask?taskButton(route,nextLesson.id,nextTask.id,'Следующее задание →',mode,fresh||short?'btn secondary':'btn'):
   routeButton(route,'Вернуться к программе',fresh||short?'btn secondary':'btn');
  const steps=!learn&&!isReview?action('mode','Посмотреть шаги','data-mode="learn"','btn secondary'):'';
- return '<section class="complete"><h3>'+title+'</h3><p>'+lessonText(l,t.finalExplanation)+'</p>'+note+familiar+
-  '<div class="self-check"><label><input type="checkbox">Я могу объяснить ход решения и записать его в тетради.</label></div>'+
+ const model=solutionModel(l,t);
+ const selfCheck=written(l,t,model)||'<p>'+lessonText(l,t.finalExplanation)+'</p>';
+ return '<section class="complete"><h3>'+title+'</h3>'+note+familiar+selfCheck+
   practice+'<div class="complete-actions">'+(learn?solo:returnButton(v))+next+steps+'</div></section>';
+}
+// A different question from the worked example, one reviewed choice per topic.
+const transferThird = new Set(['g7-motion-work','g7-divisibility','g8-functions','g8-motion-work',
+ 'g8-probability','g8-networks','g7u-polynomials','g8u-probability-cases','g7-process-graphs']);
+function transferLink(route,lesson,task){
+ if(BOARD)return '';
+ const number=transferThird.has(lesson.id)?3:lesson.id==='g10-space-lines'?6:5;
+ const target=lesson.tasks[number-1];
+ if(!target||target===task)return '';
+ return taskButton(route,lesson.id,target.id,'Решить задачу с другим условием','solo','btn small secondary','transfer');
 }
 function taskPage(v){
  const r=ROUTE.get(v.route),l=LESSON.get(v.lesson),t=TASK.get(v.task).task,ls=routeLessons(v.route),li=ls.indexOf(l),ti=l.tasks.indexOf(t);
@@ -334,13 +398,14 @@ function taskPage(v){
  const isReview=isMotionReview(t.id);
  const geometry = isGeometry(l, t);
  const meta = `<div class="task-top"><span class="task-level">${({start:'Первые шаги',practice:'Закрепление',exam:'Применяем способ'})[t.level]}</span><span class="task-index">${isReview?"Проверка после паузы":`Задание ${ti+1} из ${l.tasks.length}`}</span></div>`;
- const theory=`<details class="theory"><summary>Коротко о теме · правило и пример</summary><div class="theory-inside">${l.theory.map(p=>`<p>${lessonText(l,p)}</p>`).join('')}<div class="worked-example"><h3>Разберём пример</h3>${diagram(l.example)}<p>${lessonText(l,l.example.prompt)}</p><ol>${l.example.steps.map(x=>`<li>${lessonText(l,x)}</li>`).join('')}</ol><p><strong>Ответ: ${lessonText(l,l.example.answer)}</strong></p></div></div></details>`;
+ const theory=`<details class="theory"><summary>Коротко о теме · правило и пример</summary><div class="theory-inside">${l.theory.map(p=>`<p>${lessonText(l,p)}</p>`).join('')}<div class="worked-example"><h3>Разберём пример</h3>${diagram(l.example)}<p>${lessonText(l,l.example.prompt)}</p><ol>${l.example.steps.map(x=>`<li>${lessonText(l,x)}</li>`).join('')}</ol><p><strong>Ответ: ${lessonText(l,l.example.answer)}</strong></p>${transferLink(v.route,l,t)}</div></div></details>`;
  const indices=v.mode==='solo'&&!t.assessAllSteps?[t.steps.length-1]:t.steps.map((_,i)=>i).filter(i=>i<=st||isDone);
  const workWithFigure=v.mode==='learn'&&Boolean(t.workWithFigure);
  const showKnownLengths=workWithFigure&&s.solved[0];
  const statement=showKnownLengths?{...t,prompt:t.workWithFigure}:t;
  const fullCondition=showKnownLengths?`<details class="figure-condition"><summary>Полное условие</summary><p>${esc(t.prompt)}</p></details>`:'';
- const stepCards=indices.map(i=>{const p=t.steps[i];if(s.solved[i])return `<section class="step done ${s.shown[i]?'assisted':''}" data-step="${i}"><div class="step-head">${s.shown[i]?'Разобрано с помощью':'✓ Верно'} · ${v.mode==='solo'?(BOARD?'самостоятельный ответ':'ответ'):`шаг ${i+1}`}</div><h3>${lessonText(l,p.prompt)}</h3><div class="correct-answer">${lessonText(l,C.format(p.answer,p.options))}</div><p class="solution-note">${lessonText(l,p.solution)}</p></section>`;
+ const checkWritten=!BOARD&&v.mode==='solo'&&window.VPRWritten?.applies(l,t);
+ const stepCards=indices.map(i=>{const p=t.steps[i];if(s.solved[i])return `<section class="step done ${s.shown[i]?'assisted':''}" data-step="${i}"><div class="step-head">${s.shown[i]?'Разобрано с помощью':'✓ Верно'} · ${v.mode==='solo'?(BOARD?'самостоятельный ответ':'ответ'):`шаг ${i+1}`}</div><h3>${lessonText(l,p.prompt)}</h3><div class="correct-answer">${lessonText(l,C.format(p.answer,p.options))}</div>${checkWritten?'':`<p class="solution-note">${lessonText(l,p.solution)}</p>`}</section>`;
   const hints=v.mode==='learn'?`<div class="hint-area">${s.mistakes[i]>=2?action('hint',s.hints[i]?'Подсказка открыта':'Нужна подсказка',`data-index="${i}" ${s.hints[i]?'disabled':''}`,'btn small secondary'):'<span class="hint-locked">Подсказка появится после двух неверных попыток.</span>'}${s.hints[i]?action('solution','Показать этот шаг',`data-index="${i}"`,'text-btn'):''}</div>${s.hints[i]?`<div class="hint-text">${lessonText(l,p.hint)}</div>`:''}`:'';
   return `<section class="step current" data-step="${i}"><div class="step-head"><span class="number">${v.mode==='solo'?'?':i+1}</span>${v.mode==='solo'?(t.assessAllSteps?`самостоятельный шаг ${i+1} из ${t.steps.length}`:'Самостоятельный ответ'):`шаг ${i+1} из ${t.steps.length}`}</div><h3>${lessonText(l,p.prompt)}</h3><form data-submit="answer" data-index="${i}"><div class="answer-form"><div style="flex:1;min-width:0">${renderAnswer(p,s.answers[i],'task',i,l)}</div>${action('check','Проверить',`data-index="${i}"`,'btn')}</div></form>${feedback&&feedback.task===t.id&&feedback.index===i?`<div class="feedback" role="status">${lessonText(l,feedback.text)}</div>`:''}${hints}${!BOARD&&v.mode==='solo'&&!isReview&&s.mistakes[i]?action('mode','Разобрать по шагам','data-mode="learn"','btn secondary'):''}</section>`;});
  const currentFigureStep=workWithFigure&&!isDone?stepCards.pop():'';
@@ -350,7 +415,10 @@ function taskPage(v){
  const motion=motionAvailable(v)?window.VPRMotionPilot.render(store.learning.motion):'';
  const motionTask=motion&&store.learning.motion?.stop===2?P.freshTask(store,l,null,'exam'):null;
  const experiment=motionTask?motion+`<div class="motion-next">${taskButton(r.id,l.id,motionTask.id,'Проверить себя на новой задаче','solo','btn','fresh')}</div>`:motion;
- return `${crumb(r,l)}<div class="work-grid"><aside class="side"><div class="side-title">${esc(r.title)}</div>${list}</aside><section class="lesson-content"><details class="mobile-lessons"><summary>Все темы курса</summary><label class="visually-hidden" for="lesson-select">Выбери тему</label><select id="lesson-select" data-route="${r.id}">${ls.map((x,i)=>`<option value="${x.id}" ${x.id===l.id?'selected':''}>${i+1}. ${esc(x.title)}</option>`).join('')}</select></details><div class="lesson-heading"><div class="eyebrow">Тема ${li+1} из ${ls.length} · ${esc(l.section)}</div><h1>${esc(l.title)}</h1><p>${esc(l.goal)}</p></div>${v.mode==='learn'&&!geometry?theory:''}<div class="toolbar"><div class="segmented" aria-label="Режим работы"${isReview?" hidden":""}>${action('mode','По шагам',`data-mode="learn" aria-pressed="${v.mode==='learn'}"`,v.mode==='learn'?'selected':'')}${action('mode','Самостоятельно',`data-mode="solo" aria-pressed="${v.mode==='solo'}"`,v.mode==='solo'?'selected':'')}</div><div class="task-tabs" aria-label="Задания темы">${l.tasks.map((x,i)=>action('task',`${i+1}`,`data-route="${r.id}" data-lesson="${l.id}" data-task="${x.id}" data-mode="${v.mode}" aria-label="Задание ${i+1}${completed(x.id)?', пройдено':''}" aria-pressed="${x.id===t.id}"`,`task-tab ${x.id===t.id?'active':''} ${completed(x.id)?'completed':''}`)).join('')}</div></div><article class="task-card${workWithFigure?' figure-work':''}">${taskStatement(l,statement,workWithFigure?'':meta,v.mode==='learn'?s.solved[0]:isDone)}${currentFigureStep}${fullCondition}${workWithFigure?meta:''}</article>${experiment}${v.mode==='learn'?window.VPRPlot.render(t,s):''}<p class="mode-note">${v.mode==='learn'?'Проверяй по одному шагу. Выполненные действия останутся перед глазами.':(t.assessAllSteps?'Пройди всю цепочку обоснований без подсказок. Полное письменное доказательство обсуди с преподавателем.':'Реши в тетради и введи итоговый ответ. Подсказок в этом режиме нет. Развёрнутое решение обсуди с преподавателем.')}</p><div class="steps">${steps}</div>${complete}${!isDone?returnButton(v):''}${v.mode==='learn'&&geometry?theory:''}<details class="notes"><summary>${BOARD?'Общие записи к заданию':'Мои записи к этому заданию'}</summary><label class="visually-hidden" for="task-notes">Черновик решения</label><textarea id="task-notes" maxlength="10000" placeholder="Запиши действия или то, что пока непонятно…">${esc(s.notes)}</textarea><p class="format-help">${BOARD?'Записи видны участникам комнаты.':'Записи сохраняются в этом браузере.'} Они не оцениваются автоматически.</p></details><div class="bottom-actions">${routeButton(r.id,'← К программе курса','btn secondary')}${action('restart','Повторить это задание','','text-btn')}</div><p class="storage-note">${BOARD?'Совместное решение сохраняется в комнате отдельно от личного прогресса.':storageOK?'Прогресс хранится в этом браузере. В разделе «Мой прогресс» можно скачать его копию.':'Сохранение недоступно. Скачай прогресс перед закрытием файла.'}</p></section></div>`;
+ const lessonLab=!BOARD&&v.mode==='learn'&&window.VPRDiscover?.lesson(r.grade)===l.id
+  ? `<details class="vpr-lesson-lab"><summary>Проведи опыт по теме</summary>${window.VPRDiscover.render(r.grade,r.id,store)}</details>`:'';
+ const share=!BOARD&&!isReview&&window.VPRExamMap?window.VPRExamMap.copyButton(entryPath(v)):'';
+ return `<div class="vpr-crumb">${crumb(r,l)}${share}</div><div class="work-grid"><aside class="side"><div class="side-title">${esc(r.title)}</div>${list}</aside><section class="lesson-content"><details class="mobile-lessons"><summary>Все темы курса</summary><label class="visually-hidden" for="lesson-select">Выбери тему</label><select id="lesson-select" data-route="${r.id}">${ls.map((x,i)=>`<option value="${x.id}" ${x.id===l.id?'selected':''}>${i+1}. ${esc(x.title)}</option>`).join('')}</select></details><div class="lesson-heading"><div class="eyebrow">Тема ${li+1} из ${ls.length} · ${esc(l.section)}</div><h1>${esc(l.title)}</h1><p>${esc(l.goal)}</p></div>${lessonLab}${v.mode==='learn'&&!geometry?theory:''}<div class="toolbar"><div class="segmented" aria-label="Режим работы"${isReview?" hidden":""}>${action('mode','По шагам',`data-mode="learn" aria-pressed="${v.mode==='learn'}"`,v.mode==='learn'?'selected':'')}${action('mode','Самостоятельно',`data-mode="solo" aria-pressed="${v.mode==='solo'}"`,v.mode==='solo'?'selected':'')}</div><div class="task-tabs" aria-label="Задания темы">${l.tasks.map((x,i)=>action('task',`${i+1}`,`data-route="${r.id}" data-lesson="${l.id}" data-task="${x.id}" data-mode="${v.mode}" aria-label="Задание ${i+1}${completed(x.id)?', пройдено':''}" aria-pressed="${x.id===t.id}"`,`task-tab ${x.id===t.id?'active':''} ${completed(x.id)?'completed':''}`)).join('')}</div></div><article class="task-card${workWithFigure?' figure-work':''}">${taskStatement(l,statement,workWithFigure?'':meta,v.mode==='learn'?s.solved[0]:isDone)}${currentFigureStep}${fullCondition}${workWithFigure?meta:''}</article>${experiment}${v.mode==='learn'?window.VPRPlot.render(t,s):''}<p class="mode-note">${v.mode==='learn'?'Проверяй по одному шагу. Выполненные действия останутся перед глазами.':(t.assessAllSteps?'Пройди всю цепочку обоснований без подсказок. Запиши в тетради, почему из каждого шага следует следующий.':'Реши в тетради и введи итоговый ответ. Подсказок в этом режиме нет. Для каждого действия укажи, что ты нашёл.')}</p><div class="steps">${steps}</div>${complete}${!isDone?returnButton(v):''}${v.mode==='learn'&&geometry?theory:''}<details class="notes"><summary>${BOARD?'Общие записи к заданию':'Мои записи к этому заданию'}</summary><label class="visually-hidden" for="task-notes">Черновик решения</label><textarea id="task-notes" maxlength="10000" placeholder="Запиши действия или то, что пока непонятно…">${esc(s.notes)}</textarea><p class="format-help">${BOARD?'Записи видны участникам комнаты.':'Записи сохраняются в этом браузере.'} Они не оцениваются автоматически.</p></details><div class="bottom-actions">${routeButton(r.id,'← К программе курса','btn secondary')}${action('restart','Повторить это задание','','text-btn')}</div><p class="storage-note">${BOARD?'Совместное решение сохраняется в комнате отдельно от личного прогресса.':storageOK?'Прогресс хранится в этом браузере. В разделе «Мой прогресс» можно скачать его копию.':'Сохранение недоступно. Скачай прогресс перед закрытием файла.'}</p></section></div>`;
 }
 function startDiagnostic(route){
  const s=store.session?.route===route?store.session:store.pendingSessions[route];
@@ -373,8 +441,12 @@ function diagnosticResult(s){
  const score=items.filter(x=>x.status==='correct').length;
  const next=items.find(x=>x.status==='wrong')||items.find(x=>x.status==='skipped');
  const nextStep=next?`<h2>${esc(next.lesson.title)}</h2><p>${next.status==='wrong'?'В этой теме ответ пока не совпал. Начни с первых шагов.':'Ты пропустил эту тему. Начни с первых шагов, чтобы проверить себя.'}</p><div class="route-actions">${taskButton(r.id,next.lesson.id,next.lesson.tasks[0].id,'Открыть тему','learn')}</div>`:`<h2>Новые задачи курса</h2><p>Выбери тему для самостоятельной практики.</p><div class="route-actions">${routeButton(r.id,'К программе курса')}</div>`;
+ const review=x=>{
+  const model='<ol>'+x.task.steps.map(p=>`<li>${esc(p.prompt)} — <strong>${esc(C.format(p.answer,p.options))}</strong>. ${esc(p.solution)}</li>`).join('')+'</ol>';
+  return written(x.lesson,x.task,model)||model;
+ };
  const labels={correct:'верно',wrong:'неверно',skipped:'пропущено'};
- return `${crumb(r)}<section class="result-hero"><div class="eyebrow" style="color:var(--lime)">Диагностика завершена</div><h1>${esc(r.title)}</h1><div class="result-score">${score} / ${items.length}</div><p>${next?'Верные итоговые ответы. Пропуски отмечены отдельно.':'Все итоговые ответы верны. Проверь письменные решения с преподавателем и переходи к новым заданиям.'}</p></section><section class="result-item diagnostic-next-step"><div class="eyebrow">Следующий шаг</div>${nextStep}</section><p class="inline-note">Считаются итоговые ответы. Полнота доказательств и записи решения здесь автоматически не оценивается.</p><div class="result-list">${items.map(x=>`<article class="result-item"><div class="result-item-head"><div><h3>${esc(x.lesson.title)}</h3>${x.status==='skipped'?'':`<p>Твой ответ: ${esc(typeof x.value==='number'?x.step.options?.[x.value]??x.value:x.value)}</p>`}</div><span class="${x.status==='correct'?'badge-ok':'badge-review'}">${labels[x.status]}</span></div><details><summary>Проверить ответ и ход решения</summary>${taskStatement(x.lesson,x.task,'',true)}<ol>${x.task.steps.map(p=>`<li>${esc(p.prompt)} — <strong>${esc(C.format(p.answer,p.options))}</strong>. ${esc(p.solution)}</li>`).join('')}</ol></details>${x.status!=='correct'?`<div style="margin-top:12px">${taskButton(r.id,x.lesson.id,x.task.id,'Разобрать эту задачу','learn','btn small secondary')}</div>`:''}</article>`).join('')}</div><div class="route-actions">${next?routeButton(r.id,'К программе курса'):''}${action('diagnostic-new','Пройти другой набор',`data-route="${r.id}"`,'btn secondary')}</div>`;
+ return `${crumb(r)}<section class="result-hero"><div class="eyebrow" style="color:var(--lime)">Диагностика завершена</div><h1>${esc(r.title)}</h1><div class="result-score">${score} / ${items.length}</div><p>${next?'Верные итоговые ответы. Пропуски отмечены отдельно.':'Все итоговые ответы верны. Сверь запись в тетради с разбором и переходи к новым заданиям.'}</p></section><section class="result-item diagnostic-next-step"><div class="eyebrow">Следующий шаг</div>${nextStep}</section><p class="inline-note">Считаются итоговые ответы. Полнота доказательств и записи решения здесь автоматически не оценивается.</p><div class="result-list">${items.map(x=>`<article class="result-item"><div class="result-item-head"><div><h3>${esc(x.lesson.title)}</h3>${x.status==='skipped'?'':`<p>Твой ответ: ${esc(typeof x.value==='number'?x.step.options?.[x.value]??x.value:x.value)}</p>`}</div><span class="${x.status==='correct'?'badge-ok':'badge-review'}">${labels[x.status]}</span></div><details><summary>Проверить ответ и ход решения</summary>${taskStatement(x.lesson,x.task,'',false)}${review(x)}</details>${x.status!=='correct'?`<div style="margin-top:12px">${taskButton(r.id,x.lesson.id,x.task.id,'Разобрать эту задачу','learn','btn small secondary')}</div>`:''}</article>`).join('')}</div><div class="route-actions">${next?routeButton(r.id,'К программе курса'):''}${action('diagnostic-new','Пройти другой набор',`data-route="${r.id}"`,'btn secondary')}</div>`;
 }
 function errorItems(){const map=new Map();for(const [id,record]of Object.entries(store.errorHistory)){const x=TASK.get(id);if(x&&record.total)map.set(id,{...x,total:record.total});}for(const [key,s]of Object.entries(store.attempts)){const total=s.mistakes.reduce((a,b)=>a+b,0);if(!total)continue;const x=TASK.get(s.taskId);const old=map.get(s.taskId);map.set(s.taskId,{...x,total:total+(old?.total||0)});}return [...map.values()].sort((a,b)=>b.total-a.total);}
 function errorsPage(route){
@@ -392,7 +464,7 @@ function render(){
  if(!applyingBoard&&(v.view!==previous.view||v.task!==previous.task||v.mode!==previous.mode))panels=emptyPanels();
  rendering=true;
  try{
-  const html=v.view==='route'?routePage(v.route):v.view==='lesson'?taskPage(v):v.view==='diagnostic'?diagnosticPage(v.route):v.view==='progress'?progressPage():v.view==='errors'?errorsPage(v.route):v.view==='about'?aboutPage():home();
+  const html=v.view==='route'?routePage(v.route):v.view==='lesson'?taskPage(v):v.view==='diagnostic'?diagnosticPage(v.route):v.view==='quick'?quick.page(v.route):v.view==='progress'?progressPage():v.view==='errors'?errorsPage(v.route):v.view==='about'?aboutPage():home();
   $('app').innerHTML=html;$('save-warning').classList.toggle('visible',!BOARD&&!storageOK);
   if(!BOARD&&v.view==='lesson'&&v.mode==='learn'){
    window.VPRPractice?.attach(document.querySelector('.short-check'),{
@@ -572,6 +644,7 @@ document.addEventListener('click',e=>{if(!canEdit()){e.preventDefault();return;}
 document.addEventListener('input',e=>{
  if(!canEdit())return;
  const el=e.target;
+ if(el.matches('[data-answer=quick]')){el.closest('form').querySelector('.feedback').hidden=true;return;}
  if(el.matches('[data-answer]')){
   if(!safeSharedInput(el))return;
   feedback=null;
@@ -609,7 +682,7 @@ window.addEventListener('hashchange',()=>{
  feedback=null;render();changed();
  if(!BOARD&&focusAfterLink==='short-check')focusBlock('.short-check h3');
  else if(!BOARD&&focusAfterLink==='return')focusBlock(document.querySelector('.complete')?'.complete h3':'.step.current h3');
- else if(!BOARD&&focusAfterLink==='fresh')focusBlock('.task-card');
+ else if(!BOARD&&['fresh','transfer'].includes(focusAfterLink))focusBlock('.task-card');
  else window.scrollTo(0,0);
  focusAfterLink=null;
 });
