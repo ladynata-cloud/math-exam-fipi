@@ -35,7 +35,7 @@ async function run(browser,width,height) {
   const q = s=>page.locator('#atlas-part-10-11 '+s);
   const fullyVisible = el=>el.evaluate(e=>{
     const r=e.getBoundingClientRect();
-    return r.top>=0 && r.bottom<=innerHeight+1 && e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    return r.top>=0 && r.bottom<=innerHeight+1 && r.left>=0 && r.right<=innerWidth+1 && e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
   });
   const screenshot = async name=>{
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' overflow');
@@ -69,9 +69,51 @@ async function run(browser,width,height) {
       const task = quick[n];
       await q('.ap-lessons a[href*="ege='+n+'&"]').click();
       await q('[data-stage=try]').waitFor();
-      const action = {19:'.pw-deck button',18:'.pw-controls button',14:'[data-face=side]',17:'[data-p17-shift]'}[n];
-      assert(await fullyVisible(q(action).first()),n+' first control at '+width);
+      const action = q(({19:'.pw-deck button',18:'.pw-controls button:nth-child(2)',
+        14:'[data-face=side]',17:'[data-p17-shift]'})[n]).first();
+      assert(await fullyVisible(action),n+' first control at '+width);
       await screenshot(n+'-try');
+      if (width<760) {
+        const figure = q(n===19 ? '.pw-deck' : '.pw-pad svg');
+        const status = q('.pw-pad output');
+        const before = await figure.innerHTML();
+        const caption = await status.innerText();
+        assert(await fullyVisible(figure) && await fullyVisible(status),n+' model before touch at '+width);
+        const pos = await action.boundingBox();
+        const scroll = await page.evaluate(()=>scrollY);
+        // Use viewport coordinates. Locator.tap() would silently scroll a clipped target into view.
+        await page.touchscreen.tap(pos.x+pos.width/2,pos.y+pos.height/2);
+        assert.notEqual(await figure.innerHTML(),before);
+        assert.notEqual(await status.innerText(),caption);
+        assert.deepEqual(await action.boundingBox(),pos);
+        assert.equal(await page.evaluate(()=>scrollY),scroll);
+        assert(await fullyVisible(figure) && await fullyVisible(status),n+' model after touch at '+width);
+        await screenshot(n+'-result');
+        const plan = q('.pw-plan');
+        assert(await q('.pw-stages').isHidden());
+        await plan.press('Enter');
+        assert.equal(await page.evaluate(()=>scrollY),scroll);
+        assert(await fullyVisible(q('.pw-stages [aria-current=step]')));
+        assert(await q('.pw-goal').isVisible());
+        await page.keyboard.press('Tab');
+        assert(await q('.pw-stages [aria-current=step]:focus').count());
+        await page.keyboard.press('Shift+Tab');
+        await page.keyboard.press('Space');
+        assert(await q('.pw-stages').isHidden());
+        assert.notEqual(await status.innerText(),caption);
+        if (width===320 && n===19) {
+          await page.setViewportSize({width:761,height:844});
+          await q('.pw-stages [aria-current=step]:focus').waitFor();
+          await page.keyboard.press('Tab');
+          const steps = q('.pw-stages a[href*="proof=steps"]:focus');
+          await steps.waitFor();
+          await page.setViewportSize({width,height});
+          await steps.waitFor();
+          assert.equal(await plan.getAttribute('aria-expanded'),'true');
+          await plan.press('Enter');
+          assert(await q('.pw-stages').isHidden());
+        }
+      }
       await q('.pq-link').press('Enter');
       await q('[data-stage=quick]').waitFor();
       assert.equal(await q('.pw h2:focus').innerText(),task.title);

@@ -333,10 +333,11 @@ export function mountExperiment(root) {
     buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.face === face)));
     toggle.setAttribute('aria-pressed', String(flat));
     view.innerHTML = flat ? triangle(face) : box(face, true);
+    const foot = face === 'base' ? 'C' : 'D₁';
     status.textContent = (face === 'base'
       ? 'Проекция AC₁ — AC. Длина перпендикуляра CC₁ равна 12.'
       : 'Проекция AC₁ — AD₁. Длина перпендикуляра D₁C₁ равна 4.') +
-      (flat ? ' Дуга при A отмечает угол наклона.' : '');
+      (flat ? ' Дуга при A отмечает угол наклона.' : ` A на месте, C₁ переходит в ${foot}.`);
   }
   buttons.forEach(b => b.addEventListener('click', () => { face = b.dataset.face; draw(); }));
   toggle.addEventListener('click', () => { flat = !flat; draw(); });

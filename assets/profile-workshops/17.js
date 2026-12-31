@@ -318,7 +318,7 @@ export function mountExperiment(root) {
       ratio: .5, left: 100 + 24 * shift, demo,
       description: setup + ' ' + position + '. ' + reading + (demo.common ? ' Общая часть MNO выделена.' : '')
     });
-    root.querySelector('output').textContent = position + '. ' + reading + (demo.show ? ' Для проверки возьми MN = 5, BC = 10 и высоту 6.' : '');
+    root.querySelector('output').textContent = position + '. ' + reading + (demo.show ? ' Проверь при MN = 5, BC = 10 и высоте 6.' : '');
   }
   for (const button of [measure, common]) button.addEventListener('click', () => {
     button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));

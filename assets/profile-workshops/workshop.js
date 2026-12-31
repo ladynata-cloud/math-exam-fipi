@@ -437,6 +437,12 @@ export function createWorkshop(data, n, url, course) {
     plan.setAttribute('aria-expanded', String(plan.getAttribute('aria-expanded') !== 'true'));
   });
   const link = root.querySelector('.pq-link');
+  // Keep the focused stage reachable when rotating a phone or zooming a page.
+  matchMedia('screen and (max-width:760px)').addEventListener('change', ({matches}) => {
+    if (!root.classList.contains('pw-experiment')) return;
+    if (matches && menu.contains(document.activeElement)) plan.setAttribute('aria-expanded', 'true');
+    if (!matches && document.activeElement === plan) tabs[0].focus();
+  });
   let previous = 'try';
   function show(stage) {
     const short = stage === 'quick';
