@@ -70,7 +70,8 @@ with sync_playwright() as p:
         url=html.as_uri()
         page.goto(url+'#lesson')
         expect(page.locator('#audit')).to_be_hidden()
-        click(page,'hint');assert 'цифру десятков' in page.locator('#hmsg').inner_text()
+        if width == 320:
+            click(page,'hint');assert 'цифру десятков' in page.locator('#hmsg').inner_text()
         first(page)
         dial(page,763);click(page,'trial');assert '763 − 367 = 396' in page.locator('#trials').inner_text()
         expect(page.locator('#audit')).to_be_hidden()
@@ -96,7 +97,7 @@ with sync_playwright() as p:
         page.locator('#gapFromDigits').fill('4');expect(page.locator('#repairForm')).to_be_hidden()
         page.locator('#gapFromDigits').fill('2');audit.click();repair.click()
         page.locator('#audit summary').click()
-        expect(page.locator('#progress')).to_contain_text('самостоятельно с первой попытки')
+        expect(page.locator('#progress')).to_contain_text('Числовая часть: с помощью' if width == 320 else 'самостоятельно с первой попытки')
         page.locator('#teacher summary').click()
         expect(page.locator('#progress')).to_contain_text('Ключ открывался')
         page.locator('#assessment').select_option(index=3)
