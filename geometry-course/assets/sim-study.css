@@ -180,6 +180,7 @@ body.sm-lesson{
 .sm-station button:disabled{opacity:.48}
 .sm-field [data-move],.sm-field [data-return]{margin-top:10px;white-space:normal}
 .sm-field .sm-response input.sm-accepted{border-color:var(--teal)}
+.sm-field .sm-response input[aria-invalid=true]{border-color:#b74807;box-shadow:inset 0 0 0 1px #b74807}
 .sm-lesson .sm-field input.sm-accepted:focus-visible{outline-color:var(--teal)}
 .sm-field .sm-chart:has(+[hidden]){touch-action:auto}
 @media(prefers-reduced-motion:no-preference){

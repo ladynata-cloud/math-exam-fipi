@@ -68,10 +68,14 @@
     const start=Math.min(4*guess,h-y),end=Math.min(4*height,y);
     const from=[B[0]+start*bc/guess,y+start],to=[B[0]-end*bc/guess,y-end];
     const hit=height*4<=y-8,mark=y+4*guess<h-10;
+    // Keep the coral reading clear of L, the label for AL, and A.
+    const readable=hit&&Number.isInteger(height)&&height>=8&&
+      Math.abs(height-m.distance)>=8&&Math.abs(height-m.distance/2)>=8;
     return `<g data-ray>
        ${hit?`<path d="M${A}L${B}L${to}Z" fill="${miss}" fill-opacity=".08" stroke="${miss}" stroke-dasharray="5 6" stroke-width="2"/>`:''}
        <path class="sm-sight" d="M${from}L${to}" pathLength="1" stroke="${miss}" stroke-width="3.5" fill="none"/>
        ${hit?pin([x,to[1]],miss,6):''}
+       ${readable?label(x-29,to[1]+6,height+' м',miss,21):''}
        ${mark?`<g data-trial transform="translate(${C[0]},${y+4*guess})"><path d="M-8-8L8 8M8-8L-8 8" stroke="${miss}" stroke-width="5"/></g>`:''}
        </g>`;
   }
@@ -187,8 +191,10 @@
     if(!Object.hasOwn(plan.stations,v.station))v.station=plan.start;
     const model=()=>survey(site,v.station);
     const firstAnswer=area?model().area:plan.distance;
-    v.passed=!!(v.passed&&v.tried&&v.checkedAt>0&&v.checkedAt<=plan.stations.length&&
-      SimRecords.response({answer:firstAnswer},v.answer)?.right);
+    const firstRight=v.tried&&SimRecords.response({answer:firstAnswer},v.answer)?.right;
+    v.passed=!!(v.passed&&firstRight&&v.checkedAt>0&&v.checkedAt<=plan.stations.length);
+    // A correct number without a valid measurement stays editable as a draft.
+    if(firstRight&&!v.passed)v.tried=false;
     v.confirmed=false;
     const sighting=i=>journal.open('sighting.'+site+'.'+i,{answer:'',tried:false,help:false});
     // Exploration follows a checked prediction. Merely seeing the first
@@ -199,7 +205,8 @@
     });
     function target(){
       const normal=area?3:1;
-      return v.checkedAt===normal+1?0:normal;
+      // For a legacy start at AB = 56, reserve AB = BC for free exploration.
+      return v.checkedAt===normal+1?(area?2:0):normal;
     }
     let entry;
     function select(){
@@ -262,6 +269,8 @@
       message.className='sm-feedback '+(ok?'sm-good':'sm-error');
       message.textContent=s;
       answer.classList.toggle('sm-accepted',ok);
+      if(s&&!ok)answer.setAttribute('aria-invalid','true');
+      else answer.removeAttribute('aria-invalid');
     }
     function explain(m){
       q('.sm-calculation div').innerHTML=solution.open?
@@ -315,10 +324,17 @@
         `BC соответствует AB. На что умножить ${m.bc}, чтобы получить ${m.ab}? Примени тот же множитель к длине CD.`;
       return 'Найди два прямых угла и вертикальные углы при B. Какие стороны лежат напротив этих вертикальных углов?';
     }
+    // A separate attempt for each unknown. Keep the worked solution
+    // available while editing a checked answer in this session.
+    const attempted=new Set();
     let lastHint=null;
     function draw(){
       const m=model(),second=predict(),row=entry.state;
       const sub=row.tried?check():null;
+      const question=second?'cd-'+m.step:'first';
+      if(sub)attempted.add(question);
+      solution.hidden=!attempted.has(question);
+      if(solution.hidden)solution.open=false;
       if(hint.hidden||sub)lastHint=sub;
       const base=area&&!second&&!hint.hidden&&lastHint?.value===m.distance;
       const solved=!!sub?.right;

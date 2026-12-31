@@ -135,6 +135,7 @@ test('The miss ray follows the submitted mark through B, not the true D',()=>{
  const m=lighthouse.survey(0,1);
  const svg=lighthouse.chart(m,{predict:true,guess:16});
  assert.match(svg,/data-trial transform="translate\(332,308\)"/);
+ assert.match(svg,/>32 м<\/text>/);
  assert.ok(svg.includes('d="M332,308L92,116"')); // AL would measure 32, not 48.
  assert.ok(!svg.includes('cx="332" cy="340"'));
  assert.doesNotMatch(svg,/>D<|>24<|CD\s*=\s*24/);

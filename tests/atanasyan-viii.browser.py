@@ -369,6 +369,7 @@ def fieldwork(page, atlas):
         expect(reply).to_be_in_viewport(ratio=1)
         expect(loc(".sm-station")).to_be_hidden()
         expect(loc("[data-move]")).to_be_hidden()
+        expect(loc(".sm-calculation")).to_be_hidden()
         drag_station_left(page)
         expect(loc(".sm-givens")).to_contain_text("CD = "+str(lengths[start]))
         answer(page,mistake,False)
@@ -377,12 +378,15 @@ def fieldwork(page, atlas):
         loc("[data-help]").tap()
         expect(loc(".sm-feedback")).to_be_hidden()
         expect(loc(".sm-feedback")).to_have_text(mistake_text)
+        expect(reply).to_have_attribute("aria-invalid","true")
+        expect(loc(".sm-calculation summary")).to_be_visible()
         expect(loc(".sm-hint")).to_be_in_viewport(ratio=0.99)
         if name=="bay":
             for term in ("36 м","AC","площадь"):
                 expect(loc(".sm-feedback")).to_contain_text(term,ignore_case=True)
             expect(loc("[data-base]").first).to_be_visible()
             reply.fill("1")
+            expect(reply).not_to_have_attribute("aria-invalid","true")
             expect(loc("[data-base]").first).to_be_visible()
             expect(loc(".sm-hint")).to_be_visible()
             expect(loc(".sm-hint")).to_contain_text("42")
@@ -401,8 +405,12 @@ def fieldwork(page, atlas):
         prediction(page,lengths[target])
         loc(".sm-response [type=submit]").tap()
         expect(loc(".sm-error")).not_to_be_empty()
+        expect(loc(".sm-calculation")).to_be_hidden()
         answer(page,value,False)
+        expect(loc(".sm-calculation summary")).to_be_visible()
         answer(page,lengths[start],False)
+        if name=="final":
+            expect(loc(".sm-chart [data-ray] text")).to_have_text("32 м")
         expect(loc(".sm-chart [data-trial]")).to_be_visible()
         expect(loc(".sm-chart [data-ray]")).to_be_visible()
         expect(loc(".sm-station")).to_be_hidden()
@@ -482,8 +490,11 @@ def fieldwork(page, atlas):
     expect(reply).to_have_value("")
     for length in (24,36,30):
         expect(loc(".sm-chart svg")).to_contain_text(str(length))
+    expect(loc(".sm-calculation")).to_be_hidden()
     answer(page,45,False)
     loc("[data-help]").tap()
+    expect(reply).to_have_attribute("aria-invalid","true")
+    expect(loc(".sm-calculation summary")).to_be_visible()
     expect(loc(".sm-hint")).to_be_in_viewport(ratio=0.99)
     loc(".sm-field textarea").fill(NOTE)
     answer(page,20)
@@ -519,6 +530,28 @@ def legacy_fieldwork(page, atlas):
     loc(".sm-station input").press("ArrowRight")
     expect(loc(".sm-warning")).to_be_empty()
     assert stored(page,"MathExam.similarity.v1.coast.0")["reason"]==NOTE
+    # Correct number but a missing or invalid anchor. Keep the draft and
+    # note, without telling the pupil to use an unavailable control.
+    page.evaluate("localStorage.removeItem('MathExam.similarity.v1.sighting.0.1')")
+    for anchor in (0, 5):
+        page.evaluate("d=>localStorage.setItem('MathExam.similarity.v1.coast.0',JSON.stringify(d))",
+                      dict(old,checkedAt=anchor))
+        page.reload()
+        expect(loc("input[name=distance]")).to_have_value("48")
+        expect(loc(".sm-field textarea")).to_have_value(NOTE)
+        expect(loc(".sm-good")).to_have_count(0)
+        expect(loc(".sm-station")).to_be_hidden()
+        loc(".sm-response button[type=submit]").tap()
+        expect(loc(".sm-good")).to_contain_text("Верно")
+        expect(loc("[data-move]")).to_be_visible()
+    # For the largest legacy station require a fresh, unequal pair of lengths.
+    page.evaluate("d=>localStorage.setItem('MathExam.similarity.v1.coast.1',JSON.stringify(d))",
+                  dict(old,station=3,answer="1260",checkedAt=4))
+    page.goto(url+"#bay")
+    loc("[data-move]").tap()
+    expect(loc(".sm-givens")).to_contain_text("AB = 45")
+    prediction(page,20)
+    answer(page,20)
     print("Legacy confirmation retains the measured distance but cannot pass a new prediction")
 
 
