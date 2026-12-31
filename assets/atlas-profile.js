@@ -274,7 +274,8 @@ export function mount(page) {
     const stage = params.get('proof');
     choose(n, false);
     notice.textContent = '';
-    if (workshops.has(n) && ['try','steps','solve','again'].includes(stage)) {
+    const bridge = stage === 'bridge' && (n === 18 || n === 19);
+    if (workshops.has(n) && (bridge || ['try','steps','solve','again'].includes(stage))) {
       try {
         if (!views.has(n)) {
           notice.textContent = 'Загружаем задание № ' + n + '…';
@@ -312,8 +313,8 @@ export function mount(page) {
     if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey ||
         event.altKey || event.metaKey) return;
     event.preventDefault();
-    if (panel.hidden) history.pushState(history.state, '', link.href);
-    else history.replaceState(history.state, '', link.href);
+    // Back from the next task must restore the previous draft, even on direct entry.
+    if (link.href !== location.href) history.pushState(history.state, '', link.href);
     fromAddress(true);
   });
   fromAddress();

@@ -1,6 +1,5 @@
-// The only HTML interpolated here comes from the author modules. Drafts stay in form controls.
+// The only HTML interpolated here comes from the author modules. Learner text is copied only via textContent.
 const paragraphs = lines => lines.map(s => `<p>${s}</p>`).join('');
-const stages = [['try','Опыт'], ['steps','По шагам'], ['solve','Самостоятельно'], ['again','Повторение']];
 const model = lines => `<details class="pw-model"><summary>Сравнить с полным решением</summary>
   ${paragraphs(lines)}</details>`;
 
@@ -85,13 +84,23 @@ function guide(column, task) {
 }
 
 // Match exact rational values and the bounded intervals used in these exercises.
+function intervalNotation(value) {
+  // Accept exact square-root notation, without evaluating user expressions.
+  return value.replaceAll('а','a').replace(/^(?:a∈|a=)(?=[[(])/,'')
+    .replaceAll('<=','≤').replaceAll('>=','≥')
+    .replace(/(?:sqrt|√)\s*\((\d+)\)/gi,'√$1')
+    .replace(/√\s+(\d+)/g,'√$1').replace(/\s*\+\s*/g,'+')
+    .replace(/√(\d+)\+(\d+)/g,'$2+√$1');
+}
+
 function interval(value) {
-  const s = value.replaceAll('а','a').replace(/^(a∈|a=)/,'').replaceAll('<=','≤').replaceAll('>=','≥');
-  let m = /^([[(])(-?\d+)[;,](-?\d+)([)\]])$/.exec(s);
+  const s = intervalNotation(value);
+  const bound = String.raw`(-?\d+(?:\+√\d+)?)`;
+  let m = new RegExp(`^([[(])${bound}[;,]${bound}([)\\]])$`).exec(s);
   if (m) return m[1]+m[2]+';'+m[3]+m[4];
-  m = /^(-?\d+)([<≤])a([<≤])(-?\d+)$/.exec(s);
+  m = new RegExp(`^${bound}([<≤])a([<≤])${bound}$`).exec(s);
   if (m) return (m[2]==='≤'?'[':'(')+m[1]+';'+m[4]+(m[3]==='≤'?']':')');
-  m = /^(-?\d+)([>≥])a([>≥])(-?\d+)$/.exec(s);
+  m = new RegExp(`^${bound}([>≥])a([>≥])${bound}$`).exec(s);
   if (m) return (m[3]==='≥'?'[':'(')+m[4]+';'+m[1]+(m[2]==='≥'?']':')');
   return null;
 }
@@ -114,17 +123,48 @@ export function checkAnswer(task, raw) {
   }
   if (matches(task.answer)) return [true, 'Ответ совпал. Проверь по образцу, все ли переходы в твоём решении обоснованы.'];
   for (const [key,help] of Object.entries(task.mistakes)) {
-    if (key === value || matches(key)) return [false, help];
+    if (key === (range ? intervalNotation(value) : value) || matches(key)) return [false, help];
   }
+  if (!x && range && task.answer.includes('√')) return [false,
+    'Введи точные границы промежутка или двойное неравенство. Корень можно записать как √5 или sqrt(5).'];
   if (!x) return [false, range ?
     'Запиши один промежуток, например [0; 3), или неравенство вида 0 ≤ a < 3.' :
     'Введи одно число или дробь со знаком / и ненулевым знаменателем.'];
   return [false, range ? 'Проверь обе границы по отдельности. Сколько решений получается на каждой из них?' :
     'Ответ пока не совпал. Проверь, какую величину нужно найти. Ниже можно открыть подсказку.'];
 }
-function written(column, task) {
+// These prompts contain parts of the answer. Attach them only after a match or a requested model.
+function followUp(root, task) {
+  const {diagnosis, checkpoint} = task;
+  if (diagnosis) {
+    const review = document.createElement('details');
+    review.className = 'pw-notebook';
+    review.innerHTML = `<summary>Где в решении пропущен довод?</summary>
+      <p>Вымышленная запись. Найди первую спорную строку.</p>
+      <ol>${diagnosis.sample.map(line => `<li>${line}</li>`).join('')}</ol>
+      <p><strong>${diagnosis.ask}</strong></p>
+      <details><summary>Сверить объяснение и два возможных ответа</summary>
+        ${paragraphs(diagnosis.explanation)}</details>`;
+    root.append(review);
+  }
+  if (checkpoint) {
+    const practice = document.createElement('details');
+    practice.className = 'pw-extension';
+    practice.innerHTML = `<summary>${task.checkpointTitle}</summary>
+      <p>Сначала объясни свой выбор. Это отдельная проверка рассуждения.</p>`;
+    practice.addEventListener('toggle', () => {
+      if (practice.open && !practice.querySelector('.pw-question'))
+        practice.append(...checkpoint.map(question));
+    });
+    root.append(practice);
+  }
+}
+
+function written(screen, task, data, stage) {
+  const column = screen.querySelector('.pw-action');
+  const isBridge = stage === 'bridge';
   column.innerHTML = `<h3>Запиши решение всех пунктов</h3>
-    <p>Пиши в тетради или здесь. Черновик исчезнет при перезагрузке.</p>
+    <p>Пиши в тетради или здесь. Сайт проверяет только итог. Черновик исчезнет при перезагрузке.</p>
     <form autocomplete="off">
       <textarea rows="4" class="ym-disable-keys" spellcheck="false" aria-label="Черновик решения" placeholder="Моё рассуждение"></textarea>
       <label>${task.label}
@@ -133,6 +173,13 @@ function written(column, task) {
       <button type="submit" class="pw-primary">Проверить ответ</button>
     </form>
     <div class="pw-feedback" role="status"></div>
+    <div class="pw-follow"></div>
+    <details class="pw-first ym-hide-content" hidden><summary>Сравнить с первой записью</summary>
+      <p class="pw-before"></p><p class="pw-draft"></p>
+    </details>
+    <details class="pw-prompt"><summary>Один вопрос без подсказки</summary>
+      <p>${task.prompt}</p>
+    </details>
     <div class="pw-hints">${task.hints.map((hint,i) =>
       `<details class="pw-tip"><summary>Подсказка ${i+1}</summary><p>${hint}</p></details>`).join('')}</div>
     <p class="pw-assisted" role="status"></p>
@@ -143,6 +190,15 @@ function written(column, task) {
       <p class="pw-review" role="status"></p>
     </details>
     <button class="pw-retry" type="button">Закрыть помощь и ввести ответ заново</button>`;
+  const lab = screen.querySelector('.pw-lab');
+  if (isBridge) data.mountBridge(lab.querySelector('.pw-pad'));
+  const solution = column.querySelector('.pw-model');
+  if (stage === 'again' && data.mountContrast) {
+    const compare = document.createElement('div');
+    compare.className = 'at-pad pw-pad pw-contrast';
+    solution.append(compare);
+    data.mountContrast(compare);
+  }
   const form = column.querySelector('form');
   const input = form.querySelector('input');
   const feedback = column.querySelector('.pw-feedback');
@@ -151,6 +207,21 @@ function written(column, task) {
   const checkboxes = [...column.querySelectorAll('[type=checkbox]')];
   const review = column.querySelector('.pw-review');
   const used = new Set();
+  const first = column.querySelector('.pw-first');
+  const draft = form.querySelector('textarea');
+  const follow = column.querySelector('.pw-follow');
+  function preserveFirst() {
+    if (!first.hidden || !(draft.value.trim() || input.value.trim())) return;
+    first.querySelector('.pw-before').textContent = used.size
+      ? 'До записи ты уже открывал помощь — ' + [...used].join(', ') + '.'
+      : 'До этой записи помощь на этом этапе не открывалась.';
+    first.querySelector('.pw-draft').textContent = [draft.value, input.value && 'Итог — ' + input.value]
+      .filter(Boolean).join('\n');
+    first.hidden = false;
+  }
+  function offerPractice() {
+    if (!follow.childElementCount) followUp(follow, task);
+  }
   function clearReview() {
     checkboxes.forEach(b => { b.checked = false; });
     review.textContent = '';
@@ -160,32 +231,49 @@ function written(column, task) {
       ? 'Самопроверка завершена. Закрой образец и объясни самый трудный переход своими словами.'
       : 'Вернись к пропущенным пунктам и дополни решение.';
   }));
-  column.querySelectorAll('details').forEach(section => {
+  function noteHelp(label) {
+    preserveFirst();
+    used.add(label);
+    assisted.textContent = 'Помощь на этом этапе — ' + [...used].join(', ') + '.';
+  }
+  // Optional challenges are attached on demand. Opening a question is not an answer.
+  follow.addEventListener('toggle', event => {
+    if (!event.target.open) return;
+    if (event.target.matches('.pw-tip')) noteHelp('подсказка к дополнительному вопросу');
+    if (event.target.matches('.pw-notebook details')) noteHelp('разбор чужой записи');
+  }, true);
+  function track(section, label) {
     section.addEventListener('toggle', () => {
       if (!section.open) return;
-      used.add(section);
-      const help = [];
-      if (tips.some(t => used.has(t))) help.push('подсказки');
-      if (used.has(column.querySelector('.pw-model'))) help.push('разбор решения');
-      if (used.has(column.querySelector('.pw-check'))) help.push('вопросы для самопроверки');
-      assisted.textContent = 'Помощь при решении — ' + help.join(', ') + '.';
+      noteHelp(label);
+      if (section === solution) offerPractice();
     });
-  });
+  }
+  track(column.querySelector('.pw-prompt'), 'вопрос без подсказки');
+  tips.forEach(tip => track(tip, 'подсказки'));
+  track(solution, 'разбор решения');
+  track(column.querySelector('.pw-check'), 'вопросы для самопроверки');
+  if (lab) track(lab, 'опыт');
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if (input.value.trim()) preserveFirst();
     const [ok, message] = checkAnswer(task, input.value);
+    if (ok) offerPractice();
     feedback.classList.toggle('pw-right', ok);
     feedback.textContent = message;
     if (!ok) input.select();
     feedback.scrollIntoView({block:'nearest'});
   });
-  form.addEventListener('input', () => {
+  draft.addEventListener('input', clearReview);
+  input.addEventListener('input', () => {
     feedback.textContent = '';
     feedback.classList.remove('pw-right');
+    if (!solution.open) follow.replaceChildren();
     clearReview();
   });
   column.querySelector('.pw-retry').addEventListener('click', () => {
-    column.querySelectorAll('details').forEach(d => { d.open = false; });
+    screen.querySelectorAll('details').forEach(d => { d.open = false; });
+    follow.replaceChildren();
     input.value = '';
     input.dispatchEvent(new Event('input',{bubbles:true}));
     input.focus();
@@ -194,6 +282,10 @@ function written(column, task) {
 
 export function createWorkshop(data, n, url, course) {
   const {lesson} = data;
+  const newMethod = n === 17;
+  const stages = [['try','Опыт'], ['steps','По шагам'], ['solve','Самостоятельно']];
+  if (lesson.bridge) stages.push(['bridge', n === 19 ? 'Две суммы' : 'Граница']);
+  stages.push(['again', newMethod ? 'Новый приём' : 'Повторение']);
   const root = document.createElement('div');
   root.innerHTML = `<header class="pw-head">
       <a data-practice href="${url()}">← К заданию № ${n}</a>
@@ -217,27 +309,38 @@ export function createWorkshop(data, n, url, course) {
   function build(stage) {
     const screen = document.createElement('div');
     screen.dataset.stage = stage;
-    const key = {try:'experiment', steps:'guided', solve:'independent', again:'transfer'}[stage];
+    const key = {try:'experiment', steps:'guided', solve:'independent', bridge:'bridge', again:'transfer'}[stage];
     const task = lesson[key];
     const isLab = stage === 'try';
     const drawing = isLab ? '' : data.diagram?.(key);
     const next = {
       try:['steps','Разобрать задачу по шагам'],
       steps:['solve','Решить новую задачу'],
-      solve:['again','Открыть задачу для повторения'],
+      solve:lesson.bridge ? ['bridge','Перейти к задаче «' + lesson.bridge.title + '»'] :
+        ['again',newMethod ? 'Изучить новый приём' : 'Открыть задачу для повторения'],
+      bridge:['again','Открыть задачу для повторения'],
       again:['try','Вернуться к опыту']
     }[stage];
+    const title = isLab ? 'Проведи опыт' : stage === 'bridge' ? task.title :
+      stage !== 'again' ? 'Условие' : newMethod ? 'Новый приём. Сечение через точку O' : 'Задача для повторения';
+    const note = stage === 'solve' && lesson.bridge ? (n === 19
+      ? 'В следующей задаче у числа может быть два запрещённых соседа. Как изменится доказательство?'
+      : 'В следующей задаче уровень фиксирован. Где в новом условии появился параметр?') :
+      stage === 'solve' && newMethod ? 'Дальше пригодится подобие. Предстоит сравнить отрезки, а для площадей будет отдельная проверка.' :
+      stage === 'solve' || stage === 'bridge' ? 'Вернись через три дня. Сначала попробуй без подсказок и отметь, видел ли ты эту задачу раньше.' : '';
     screen.innerHTML = `<div class="pw-columns">
         <div class="pw-source">
-          <h3>${isLab ? 'Проведи опыт' : stage === 'again' ? 'Задача для повторения' : 'Условие'}</h3>
+          <h3>${title}</h3>
           ${isLab ? `<p>${task.intro}</p>` : paragraphs(task.problem)}
           ${drawing || isLab ? `<div class="at-pad pw-pad">${drawing}</div>` : ''}
+          ${stage === 'bridge' ? `<details class="pw-lab"><summary>${task.labLabel}</summary>
+            <div class="at-pad pw-pad"></div></details>` : ''}
           ${task.recall ? `<details class="pw-recall"><summary>${task.recall[0]}</summary>${paragraphs(task.recall.slice(1))}</details>` : ''}
         </div>
         <div class="pw-action"></div>
       </div>
       <div class="pw-bottom">
-        ${stage === 'solve' ? '<p>Через несколько дней вернись к этой теме. В следующей задаче меняется условие.</p>' : ''}
+        ${note ? '<p>' + note + '</p>' : ''}
         <a data-practice class="pw-primary" href="${url(next[0])}">${next[1]} →</a>
       </div>`;
     const column = screen.querySelector('.pw-action');
@@ -245,7 +348,7 @@ export function createWorkshop(data, n, url, course) {
       data.mountExperiment(screen.querySelector('.pw-pad'));
       column.append(question(task), screen.querySelector('.pw-bottom'));
     } else if (stage === 'steps') guide(column, task);
-    else written(column, task);
+    else written(screen, task, data, stage);
     if (drawing) data.bindDiagram?.(screen, key);
     return screen;
   }
