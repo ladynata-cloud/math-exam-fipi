@@ -13,7 +13,7 @@ from urllib.parse import unquote,urlsplit
 import zipfile
 import fitz
 from playwright.sync_api import sync_playwright
-from build_school import WEB_ASSETS, offline_examples, ATTACHMENTS, COINS, LEGACY_HTML, METHOD_PAGES, NAVIGATOR, REFERENCE_PDFS
+from build_school import WEB_ASSETS, offline_examples, ATTACHMENTS, COINS, LEGACY_HTML, METHOD_PAGES, NAVIGATOR, REFERENCE_PDFS, CLASSROOM, LAB_PAGES
 
 def test(archive,repo,tutor_test,chrome):
     checked=0
@@ -27,6 +27,8 @@ def test(archive,repo,tutor_test,chrome):
         check(len(names)==len(set(names)) and z.testzip() is None,'ZIP integrity')
         check(all(not Path(n).is_absolute() and '..' not in Path(n).parts for n in names),'relative entries')
         check(all(name in names for name in METHOD_PAGES), 'all four strategy atlas pages present')
+        check(z.read('review-timing.js') == (repo/'exam-lab/review-timing.js').read_bytes(),
+              'independent review calendar bundled verbatim')
         z.extractall(root)
         for src in [r[0] for r in ATTACHMENTS]+REFERENCE_PDFS:
             data=(root/src).read_bytes()
@@ -90,6 +92,12 @@ def test(archive,repo,tutor_test,chrome):
                 if school_page:
                     check(src.count(NAVIGATOR)==1 and 'navigator-widget.js' not in bundled,name+' offline navigator removal')
                     src=src.replace(NAVIGATOR,'',1)
+                if name in LAB_PAGES:
+                    check(src.count(CLASSROOM) == 1 and '/learning/classroom.' not in bundled,
+                          name+' classroom assets are web-only')
+                    check((repo/'exam-lab/lab-route.css').read_text() in bundled, name+' route styles embedded')
+                    check(scripts(src) == [''] + scripts(bundled), name+' one extra classroom script')
+                    src=src.replace(CLASSROOM,'',1)
                 if name == 'methods/examples.html':
                     # Verify the added resource separately AND keep byte-for-byte
                     # equality of all exercise scripts (including empty scripts).
@@ -144,6 +152,36 @@ def test(archive,repo,tutor_test,chrome):
             page.locator('#moves button').first.click()
             check(bool(page.locator('#history').inner_text()),'coin move recorded')
             check(page.locator('a[href="student.pdf"]').count()==1,'legacy student PDF link')
+            # Complete a real transfer. An early review is optional, and
+            # assigned links and reviews after the interval must open directly.
+            trig=(root/'profile13.html').as_uri()
+            page.goto(trig+'#transfer')
+            check(page.locator('.lab-notes').is_hidden() and page.locator('.lab-review').is_hidden(),
+                  'no answer guide or review schedule before the first attempt')
+            page.fill('#idea','Равные высоты')
+            page.click('#start')
+            page.fill('#proof','Совпадение или симметрия относительно вертикальной оси')
+            page.fill('#angles','-pi/4; pi/12; 5pi/12')
+            page.click('#check')
+            page.reload()
+            check(page.locator('.lab-review').is_visible(), 'saved review dates')
+            page.click('.lab-notes summary')
+            check(page.locator('.lab-write').is_visible(), 'writing guide after a correct answer')
+            page.select_option('#mode','later')
+            page.click('.lab-later [value="wait"]')
+            check(page.url.endswith('#transfer') and page.input_value('#mode')=='transfer',
+                  'keep working when review postponed')
+            page.select_option('#mode','week')
+            page.click('.lab-later [value="open"]')
+            page.wait_for_url(trig+'#week')
+            page.goto(trig+'#later')
+            check(page.input_value('#mode')=='later' and not page.locator('.lab-later').count(),
+                  'direct review link opens immediately')
+            page.goto(trig+'#transfer')
+            page.clock.set_fixed_time(page.evaluate('Date.now()') / 1000 + 8*86400)
+            page.click('#next')
+            page.wait_for_url(trig+'#later')
+            check(not page.locator('.lab-later').count(), 'no prompt after the review date')
             check(not attempted, 'unexpected external requests '+repr(attempted))
             check(not errors,'offline browser errors '+repr(errors))
             browser.close()

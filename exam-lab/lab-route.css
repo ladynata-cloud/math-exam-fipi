@@ -1,0 +1,67 @@
+/* Keep the problem first, with quiet paths back to the same exam task. */
+.lab-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .25rem 1.2rem;
+  padding-block: .5rem;
+  margin-block: 0;
+  font: 600 .88rem/1.35 system-ui, sans-serif;
+}
+.lab-path a {display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .2em}
+.lab-path [data-class-share] {font-size: inherit; margin-left: auto}
+.lab-path [data-class-share][hidden], .lab-review[hidden], .lab-notes[hidden] {display:none}
+.lab-caption {color:#31645e; font-size:.9em; font-weight:650; margin: .7rem 0 .2rem}
+.lab-notes {
+  padding: clamp(14px, 2vw, 24px);
+  margin-block: 1rem;
+  border: 1px solid #bed1c5;
+  border-radius: 12px;
+  background: #f1f7f1;
+  color: #183c35;
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+.lab-notes > summary {font-weight: 700; cursor: pointer; padding: 0; min-height: 0}
+.lab-notes > summary:focus-visible {outline: 3px solid #ab551f; outline-offset: 4px}
+.lab-notes p {margin: .7em 0 0}
+.lab-notes .lab-write {display: grid; gap: 1rem; grid-template-columns: 1.25fr 1fr; margin-top: 1rem}
+.lab-write > div + div {padding-left: 1rem; border-left: 2px solid #bf885a}
+.lab-write h3 {font: 700 1rem/1.35 system-ui, sans-serif; margin: 0 0 .4rem}
+.lab-write ol {padding-left: 1.25em; margin: 0}
+.lab-write li + li {margin-top: .35rem}
+.lab-write > div + div p {margin: 0}
+.lab-more {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  padding: .5rem 0;
+  margin: 1rem 0;
+  border-top: 1px solid #bdcfc6;
+  font-size: .94rem;
+  max-width:none;
+}
+.lab-more a {display: inline-flex; align-items: center; min-height: 44px; color: #17554f; text-underline-offset: .18em}
+.lab-review {color:#27564e; font-size:.94rem; margin:.5rem 0}
+.lab-later {
+  max-width:min(29rem, 93vw);
+  padding:clamp(16px, 4vw, 32px);
+  color:#163a34;
+  background:#fff;
+  border:1px solid #9fbbb1;
+  border-radius:16px;
+}
+.lab-later::backdrop {background:rgb(10 36 35 / .54)}
+.lab-later h2 {font:600 1.65rem/1.1 Georgia, serif; margin:0}
+.lab-later p {margin:1rem 0}
+.lab-later form {display:flex; flex-wrap:wrap; gap:.6rem}
+.lab-later button {min-height:44px}
+@media(max-width:600px) {
+  .lab-path {gap:0 .85rem; font-size:.85rem}
+  .lab-path [data-class-share] {margin-left:0; min-height:42px}
+  .lab-notes .lab-write {grid-template-columns: 1fr}
+  .lab-write > div + div {padding-left:.75rem}
+  #mode {max-width:100%}
+}
+@media print {.lab-path,.lab-more,.lab-notes,.lab-later,.lab-review {display:none!important}}

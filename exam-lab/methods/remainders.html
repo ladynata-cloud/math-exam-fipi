@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Как выбрать модуль и найти инвариант · MathExam</title>
+<title>Задание 19 ЕГЭ 2027. Делимость, остатки и доказательство невозможности | MathExam</title>
 <meta name="description" content="Два хода, лента остатков и десять задач. Выберите модуль, докажите невозможность, проверьте достижимость и перенесите метод на новое правило.">
 <link rel="canonical" href="https://mathexam.space/exam-lab/methods/remainders.html">
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
@@ -20,24 +20,95 @@ button,summary{min-height:44px;cursor:pointer}button{border:1px solid #739184;bo
 details{margin:.6em 0}summary{display:list-item;padding:8px 0;color:var(--teal);font-weight:650}#menuTitle{font-size:16px}noscript{display:block;padding:10px}footer{margin:18px 0 30px}
 
 a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
-</style></head>
-<body><nav aria-label="Навигация"><a href="./index.html">Карта методов</a><a href="/" target="_self" data-mathexam-home-link>На главную</a></nav>
-<main><header><h1>Какой остаток переживёт любой ход?</h1><label for="stage" id="menuTitle">Занятие</label><select id="stage"></select></header>
+</style><script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
+<link rel="stylesheet" href="../lab-route.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Задание 19 ЕГЭ 2027. Делимость, остатки и доказательство невозможности",
+      "url": "https://mathexam.space/exam-lab/methods/remainders.html",
+      "inLanguage": "ru",
+      "learningResourceType": "Интерактивный практикум",
+      "isAccessibleForFree": true,
+      "isPartOf": {
+        "@type": "Course",
+        "@id": "https://mathexam.space/ege-profil/#course",
+        "name": "ЕГЭ 2027 по математике, профильный уровень",
+        "url": "https://mathexam.space/ege-profil/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Главная",
+          "item": "https://mathexam.space/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ЕГЭ профиль 2027",
+          "item": "https://mathexam.space/ege-profil/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Лаборатории",
+          "item": "https://mathexam.space/exam-lab/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "№19 · Остатки и инварианты",
+          "item": "https://mathexam.space/exam-lab/methods/remainders.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-class-check><nav class="lab-path" data-class-hide aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>Главная</a><a href="/ege-profil/#number-19">ЕГЭ профиль · №19</a><a href="../index.html">Лаборатории</a><button type="button" data-class-share hidden>Выдать классу / QR</button></nav>
+<main><header><p class="lab-caption">№19 · Числа и их свойства</p><h1>Какой остаток переживёт любой ход?</h1><label for="stage" id="menuTitle">Занятие</label><select id="stage"></select></header>
 <noscript>Для проверки решений включите JavaScript. Страницу можно сохранить и проходить без сети.</noscript>
 <section class="card" aria-labelledby="title"><h2 id="title"></h2><p id="question"></p>
 <div id="model" hidden><div class="board"><div><span class="sub">Сейчас на табло</span><strong id="display">1</strong></div><div class="row"><button id="moveA" type="button"></button><button id="moveB" type="button"></button><button id="undo" type="button">Шаг назад</button></div></div>
 <label for="modulus">Разложите числа по остаткам</label><select id="modulus"></select><div id="ruler" aria-label="Остатки" aria-live="polite"></div><p id="trail" class="sub"></p>
 </div><div id="firstWrap" hidden><label for="first">Мой первый ход</label><textarea id="first" rows="2" maxlength="1600" placeholder="Что вы попробуете проверить? Можно записать формулой."></textarea></div>
 <form id="answerForm"><div id="fields"></div><div class="row"><button class="primary" type="submit">Проверить</button>
-<button type="button" id="hint">Наводящий вопрос</button></div></form>
-<p id="feedback" role="status" hidden></p><p id="hintText" class="msg" hidden></p>
-<button id="remediate" hidden>Разобрать один шаг</button><div id="clinic" hidden class="card"><h3>Один шаг</h3><label for="micro" id="microLabel"></label><input id="micro" type="text" autocomplete="off">
+<button type="button" id="hint" data-class-hint>Наводящий вопрос</button></div></form>
+<p id="feedback" role="status" hidden></p><p id="hintText" data-class-hint class="msg" hidden></p>
+<button id="remediate" data-class-hint hidden>Разобрать один шаг</button><div id="clinic" data-class-hint hidden class="card"><h3>Один шаг</h3><label for="micro" id="microLabel"></label><input id="micro" type="text" autocomplete="off">
 <div class="row"><button id="microCheck">Проверить шаг</button></div><p id="microMsg" role="status"></p></div>
 <div class="row"><button id="next" class="primary" hidden>Следующее занятие →</button></div><p id="record" class="sub"></p></section>
 <section class="card" id="reasonSection" hidden><h3>Обоснование</h3><label id="whyLabel" for="reason"></label><textarea id="reason" maxlength="3600"></textarea><p class="sub">Доказательство проверяет преподаватель. Запись хранится в этом браузере, если доступно сохранение.</p></section>
-<details class="card" id="board"><summary>Условие для общей доски</summary><label for="boardText">Карточка для учеников</label><textarea id="boardText" readonly rows="5"></textarea><button id="copyBoard">Скопировать условие</button><p id="copyStatus" role="status"></p></details>
-<details class="card" id="teacher"><summary>Вопросы для преподавателя и решение</summary><p id="coach"></p><button id="key">Посмотреть решение этого занятия</button><p id="solution" hidden></p></details>
-<footer class="links"><a href="../../trainers/oge-basics/multiplication-division/division-with-remainder.html">Деление с остатком</a> · <a href="./examples.html">Примеры и невозможность</a> · <a href="../base21.html">База №21</a> · <a href="../../ege-profil/trainers/numbers-t19.html">Профиль №19</a></footer>
+<details class="card" id="board" data-class-hide data-nosnippet><summary>Условие для общей доски</summary><label for="boardText">Карточка для учеников</label><textarea id="boardText" readonly rows="5"></textarea><button id="copyBoard">Скопировать условие</button><p id="copyStatus" role="status"></p></details>
+<details class="card" id="teacher" data-class-hide data-nosnippet><summary>Вопросы для преподавателя и решение</summary><p id="coach"></p><button id="key">Посмотреть решение этого занятия</button><p id="solution" hidden></p></details>
+<details class="lab-notes" data-class-hint hidden>
+  <summary>№19 · Как записать решение в бланке</summary>
+  <p>В задаче с кнопками цепочка ходов даёт пример. Чтобы доказать невозможность, найдите свойство, которое сохраняется при каждом разрешённом действии.</p>
+  <div class="lab-write">
+    <div><h3>Сверьте с черновиком</h3>
+      <ol><li>Запишите начальное значение и сформулируйте ограничение на результат.</li><li>Проверьте ограничение для каждого вида хода и сформулируйте вывод для любой длины цепочки.</li><li>Для достижимого числа предъявите путь. Если требуется максимум, докажите также, что превысить его нельзя.</li></ol>
+    </div>
+    <div><h3>Где легко ошибиться</h3>
+      <p>Совпадение остатков само по себе не гарантирует достижимость. Проверьте, что найденный путь использует только разрешённые действия.</p>
+    </div>
+  </div>
+</details>
+<nav class="lab-more" aria-label="Продолжить подготовку" data-class-hide>
+  <a href="./index.html">Карта методов</a>
+  <a href="/ege-profil/#number-19">← К карте ЕГЭ · №19</a>
+  <a href="./examples.html">Задачи на контрпример</a>
+  <a href="/ege-profil/part-two/#fipi/2027/19">№19 · Решение целиком</a>
+</nav>
+<footer class="links" data-class-hide><a href="../../trainers/oge-basics/multiplication-division/division-with-remainder.html">Деление с остатком</a> · <a href="./examples.html">Примеры и невозможность</a> · <a href="../base21.html">База №21</a> · <a href="../../ege-profil/trainers/numbers-t19.html">Профиль №19</a></footer>
 </main><script>
 'use strict';
 const byId=id=>document.getElementById(id);
@@ -162,6 +233,7 @@ function record(){
  byId('record').textContent=lines.join(' ');
 }
 function showFeedback(){
+ document.querySelector('.lab-notes').hidden=!state.correct;
  const node=byId('feedback');
  node.hidden=!state.feedback;node.textContent=state.feedback;
  node.className=state.correct?'msg':'msg issue';

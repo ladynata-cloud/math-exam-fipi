@@ -1,0 +1,57 @@
+.guide-switch[hidden], #guide-help[hidden], .profile-numbers[hidden], .plan-log[hidden],
+#level-graph[hidden] { display:none!important }
+.guide-switch {
+  display:flex; margin:12px 0; gap:4px; border-bottom:1px solid #c6c6c6;
+}
+.guide-switch button {
+  min-height:44px; flex:1; padding:5px 2px; cursor:pointer;
+  font:400 .95rem/1.3 var(--entry-font); border:0; border-bottom:3px solid transparent;
+  background:white; color:#393939;
+}
+.guide-switch button:hover { background:#edf5ff }
+.guide-switch button[aria-pressed=true] { color:#0043ce; font-weight:600; border-bottom-color:#0f62fe }
+#guide-help { margin-top:1rem; color:#262626 }
+#guide-help p, .number-plan p, #my-repeats p { margin:.5rem 0; font-size:.95rem }
+#guide-help details, .guide-reading { border-top:1px solid #c6c6c6 }
+#guide-help summary, .guide-reading summary, .number-plan summary {
+  cursor:pointer; padding:.75rem 0; font-weight:600; line-height:1.35;
+}
+#guide-help a, .guide-reading a, .number-plan > a { display:block; padding:.5rem 0; text-underline-offset:.2em }
+.course-steps { margin:1.5rem 0 0; display:grid; grid-template-columns:repeat(4,1fr); gap:2px }
+.course-steps a {
+  display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:0 .6rem;
+  background:#edf5ff; padding:1rem; text-decoration:none; font-size:.9rem;
+}
+.course-steps a:hover { background:#d0e2ff }
+.course-steps a span { grid-row:1 / 3; font:600 .9rem/1.5 monospace }
+.course-steps a b { font-size:1rem; font-weight:600 }
+#my-repeats { background:#f4f4f4; padding:.9rem 1rem; scroll-margin-top:1rem }
+#my-repeats p { margin-bottom:0; max-width:76ch }
+#due-numbers { display:flex; flex-wrap:wrap; gap:.3rem 1rem }
+#due-numbers a { padding:.6rem 0 }
+.guide-reading { margin-top:1rem }
+.study-cell[id] { scroll-margin-top:1rem }
+.study-cell:target { outline:3px solid #0f62fe; outline-offset:3px }
+.number-plan { padding:0 1rem; border-top:1px solid #c6d9d4; margin-top:auto; font-size:.95rem; overflow-wrap:anywhere }
+.number-plan > a { color:#055341 }
+.number-plan details { border-top:1px solid #c6d9d4 }
+.plan-log { padding:.8rem; background:#f0f7f3; margin:.5rem 0 }
+.plan-log select { display:block; font:inherit; width:100%; padding:.4rem; min-height:44px; color:#133f38; border:1px solid #677b74; background:white }
+.plan-log p { font-size:.875rem; line-height:1.45; margin-bottom:0 }
+.level-demo { overflow-wrap:anywhere }
+#level-graph { background:#092749; color:white; padding:.7rem; margin-bottom:.6rem }
+#level-graph svg { display:block; width:100% }
+#level-graph input { width:100%; margin:0; min-height:40px; accent-color:#ffbe5c }
+#level-graph p { color:white }
+@media(max-width:940px) { .course-steps { grid-template-columns:repeat(2,1fr) } }
+@media(max-width:530px) {
+  .course-steps a { display:flex; flex-direction:column; padding:.65rem; gap:.2rem; font-size:.8125rem }
+  .course-steps a b { font-size:.9375rem }
+  .guide-switch button { font-size:.875rem }
+}
+@media(max-height:620px) and (max-width:600px) {
+  .guide-switch { margin:.25rem 0 .5rem }
+}
+@media print { .guide-switch,.plan-log,#guide-help { display:none!important } }
+.clean-course .guide-reading,
+html[data-projector] :is(.plan-log,#due-numbers,.study-stage label,#stage-progress,#profile-skill-entry) { display:none!important }

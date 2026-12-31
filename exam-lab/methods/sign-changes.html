@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Как применять рационализацию и монотонность · ЕГЭ №15 · MathExam</title>
+<title>Задание 15 ЕГЭ 2027. Неравенства, рационализация и монотонность | MathExam</title>
 <meta name="description" content="Сравнивайте степени и логарифмы по знаку, учитывайте область определения и смену основания. Десять задач с графиком и переносом на переменное основание.">
 <link rel="canonical" href="https://mathexam.space/exam-lab/methods/sign-changes.html">
 <style>
@@ -25,9 +25,62 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
+<link rel="stylesheet" href="../lab-route.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Задание 15 ЕГЭ 2027. Неравенства, рационализация и монотонность",
+      "url": "https://mathexam.space/exam-lab/methods/sign-changes.html",
+      "inLanguage": "ru",
+      "learningResourceType": "Интерактивный практикум",
+      "isAccessibleForFree": true,
+      "isPartOf": {
+        "@type": "Course",
+        "@id": "https://mathexam.space/ege-profil/#course",
+        "name": "ЕГЭ 2027 по математике, профильный уровень",
+        "url": "https://mathexam.space/ege-profil/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Главная",
+          "item": "https://mathexam.space/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ЕГЭ профиль 2027",
+          "item": "https://mathexam.space/ege-profil/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Лаборатории",
+          "item": "https://mathexam.space/exam-lab/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "№15 · Знак неравенства",
+          "item": "https://mathexam.space/exam-lab/methods/sign-changes.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
-<body><header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Энциклопедия идей</a><a href="../../ege-profil/trainers/inequalities.html">Профиль №15</a></nav></header>
-<main><h1>Когда меняется знак сравнения?</h1>
+<body data-class-check><header><nav class="lab-path" data-class-hide aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>Главная</a><a href="/ege-profil/#number-15">ЕГЭ профиль · №15</a><a href="../index.html">Лаборатории</a><button type="button" data-class-share hidden>Выдать классу / QR</button></nav></header>
+<main><p class="lab-caption">№15 · Неравенства</p><h1>Когда меняется знак сравнения?</h1>
 <div class="row"><label for="stage">Шаг курса</label><select id="stage"></select></div>
 <noscript><p>Для графика и проверки ответов включите JavaScript. <a href="../../ege-profil/trainers/inequalities.html">Открыть тему неравенств</a>.</p></noscript>
 <section class="card" aria-labelledby="workAnchor"><p class="tag" id="phase"></p><h2 id="workAnchor" tabindex="-1"></h2>
@@ -36,19 +89,37 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
 <div id="graphBox" hidden><svg id="plot" class="graph" viewBox="0 0 500 254" role="img"></svg>
 <label for="level">Показатель <span id="levelLabel" class="num"></span></label><input id="level" type="range" min="0" max="6" step=".5">
 <p id="observation" aria-live="polite"></p><button id="sweep" type="button" aria-pressed="false">Провести точку по кривой</button></div>
-<form id="answerForm"><div id="fields"></div><p id="format" class="status"></p><div id="symbols" class="row" aria-label="Символы для интервалов" hidden><button type="button" value="∪" aria-label="Вставить знак объединения">∪</button><button type="button" value="∞" aria-label="Вставить знак бесконечности">∞</button></div><div class="buttons"><button type="submit" class="primary" id="check">Проверить</button><button type="button" id="help">Нужен ориентир</button></div></form>
+<form id="answerForm"><div id="fields"></div><p id="format" class="status"></p><div id="symbols" class="row" aria-label="Символы для интервалов" hidden><button type="button" value="∪" aria-label="Вставить знак объединения">∪</button><button type="button" value="∞" aria-label="Вставить знак бесконечности">∞</button></div><div class="buttons"><button type="submit" class="primary" id="check">Проверить</button><button type="button" id="help" data-class-hint>Нужен ориентир</button></div></form>
 <p id="feedback" aria-live="polite"></p>
-<div id="repair" hidden><h3>Разберём одно место</h3><p id="microQuestion"></p><form id="microForm"><label for="micro">Ваш ответ</label><div class="row"><input id="micro" type="text" autocomplete="off"><button type="submit">Проверить этот шаг</button></div></form><p id="microFeedback" aria-live="polite"></p><button id="back" type="button">Вернуться к задаче</button></div>
+<div id="repair" data-class-hint hidden><h3>Разберём одно место</h3><p id="microQuestion"></p><form id="microForm"><label for="micro">Ваш ответ</label><div class="row"><input id="micro" type="text" autocomplete="off"><button type="submit">Проверить этот шаг</button></div></form><p id="microFeedback" aria-live="polite"></p><button id="back" type="button">Вернуться к задаче</button></div>
 <details id="proofArea" hidden><summary>Мои вычисления и обоснование</summary><label for="proof">Почему получились именно эти ответы?</label><textarea id="proof" rows="3"></textarea><p class="status">Полноту рассуждения проверяет преподаватель.</p></details>
-<div id="after" hidden><details id="reason"><summary>Сверить своё рассуждение</summary><p id="solution"></p></details><button id="next" type="button" class="primary">Следующий шаг</button></div>
+<div id="after" hidden><details id="reason" data-class-hint><summary>Сверить своё рассуждение</summary><p id="solution"></p></details><button id="next" type="button" class="primary">Следующий шаг</button></div>
 </section>
-<section class="card"><details id="teacher"><summary>Вопросы репетитора и запись результата</summary><p id="tutor"></p><p id="record"></p><p class="status">Записи сохраняются в этой вкладке.</p></details>
-<details id="boardCard"><summary>Условие для общей доски</summary>
+<section class="card"><details id="teacher" data-class-hide data-nosnippet><summary>Вопросы репетитора и запись результата</summary><p id="tutor"></p><p id="record"></p><p class="status">Записи сохраняются в этой вкладке.</p></details>
+<details id="boardCard" data-class-hide data-nosnippet><summary>Условие для общей доски</summary>
 <label for="boardPrompt">Карточка текущего шага</label><textarea id="boardPrompt" rows="6" readonly></textarea>
 <div class="row"><button id="copyBoard" type="button">Скопировать условие</button><a href="../../trainers/trainer-board.html" target="_blank" rel="noopener">Открыть доску</a></div>
 <p class="status">На доске выберите инструмент «Текст», нажмите на лист и вставьте условие.</p><p id="boardMessage" role="status"></p></details>
 <details id="stats"><summary>Мои результаты</summary><ol id="results"></ol></details></section>
-</main><footer><nav aria-label="Темы для повторения"><a href="../../ege-profil/trainers/inequalities.html">Профиль №15 · неравенства</a><a href="../../trainers/ege-profile/log-inequalities/index.html">Тренажёр логарифмических неравенств</a><a href="parameters.html">Критические значения параметра</a></nav></footer>
+<details class="lab-notes" data-class-hint hidden>
+  <summary>№15 · Как записать решение в бланке</summary>
+  <p>Для сравнения степеней и логарифмов важны основание и допустимые значения аргументов. Прежде чем переходить к знакам множителей, сформулируйте условие равносильности.</p>
+  <div class="lab-write">
+    <div><h3>Сверьте с черновиком</h3>
+      <ol><li>Выпишите ограничения исходного неравенства.</li><li>Укажите, на каких промежутках функция возрастает и на каких убывает.</li><li>Обоснуйте знак на каждом промежутке и сверьте границы с исходной областью.</li></ol>
+    </div>
+    <div><h3>Где легко ошибиться</h3>
+      <p>Логарифм по основанию 1 не существует. Но если обе сравниваемые степени имеют основание 1 и определены, они равны. Проверьте, допускается ли равенство.</p>
+    </div>
+  </div>
+</details>
+<nav class="lab-more" aria-label="Продолжить подготовку" data-class-hide>
+  <a href="./index.html">Карта методов</a>
+  <a href="/ege-profil/#number-15">← К карте ЕГЭ · №15</a>
+  <a href="../first-move.html#transfer">№15 · Задача на границы</a>
+  <a href="/ege-profil/part-two/#fipi/2027/16">№16 · Финансовые задачи</a>
+</nav>
+</main><footer data-class-hide><nav aria-label="Темы для повторения"><a href="../../ege-profil/trainers/inequalities.html">Профиль №15 · неравенства</a><a href="../../trainers/ege-profile/log-inequalities/index.html">Тренажёр логарифмических неравенств</a><a href="parameters.html">Критические значения параметра</a></nav></footer>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
@@ -283,7 +354,9 @@ function render(){
   byId('format').textContent=l.fields.some(f=>f.type==='union')?'Интервал можно записать как (−2; 5] или −2 < x ≤ 5. Несколько частей соедините знаком ∪ или словом «или».':l.fields.some(f=>f.type==='set')?formatHint:'';
   byId('symbols').hidden=s.done||!l.fields.some(f=>f.type==='union');
   byId('help').hidden=s.done;byId('check').hidden=s.done;
-  byId('feedback').textContent=s.message;byId('feedback').classList.toggle('ok',s.done);
+  document.querySelector('.lab-notes').hidden=!s.done;
+  const testing=document.documentElement.dataset.hints==='off';
+  byId('feedback').textContent=testing&&s.diagnostic?'Ответ пока неверен. Проверьте вычисления и повторите попытку.':s.message;byId('feedback').classList.toggle('ok',s.done);
   byId('repair').hidden=!s.repair;byId('micro').value=s.microValue;byId('microFeedback').textContent=s.microMessage;byId('microQuestion').textContent=l.micro[0];
   byId('proof').value=s.proof;byId('proofArea').hidden=!l.first;byId('proofArea').open=Boolean(s.proof);
   byId('after').hidden=!s.done;byId('solution').textContent=l.solution;byId('reason').open=false;
@@ -327,6 +400,7 @@ byId('symbols').onclick=event=>{
 byId('answerForm').onsubmit=e=>{
   e.preventDefault();stopSweep();const l=L(),s=S();if(s.done)return;
   const values=l.fields.map((field,i)=>decode(field,byId('answer-'+i).value));
+  s.diagnostic=false;
   let i=values.indexOf(null);
   if(i>=0){s.message='Заполните поле «'+l.fields[i].label+'». '+(l.fields[i].type==='set'?formatHint:'Проверьте запись ответа.');byId('answer-'+i).focus()}
   else{
@@ -334,7 +408,9 @@ byId('answerForm').onsubmit=e=>{
     if(i===-1){
       s.done=true;s.repair=false;s.message='Верно. '+(s.helped?'Задача решена с помощью.':s.attempts===1?'Ответ найден с первой попытки.':'Вы исправили ответ.');
     }else{
-      s.helped=true;s.message=diagnostic(idx,i,values[i])+' Для короткой тренировки нажмите «Нужен ориентир».';
+      s.diagnostic=true;
+      if(document.documentElement.dataset.hints!=='off')s.helped=true;
+      s.message=diagnostic(idx,i,values[i])+' Для короткой тренировки нажмите «Нужен ориентир».';
     }
   }
   save();render();if(i>=0)byId('answer-'+i).focus();else byId('next').focus();

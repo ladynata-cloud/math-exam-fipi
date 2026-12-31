@@ -2,40 +2,51 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Маршрут для ученика · Школа решения сложных задач · MathExam</title>
-<meta name="description" content="Подбор лабораторий ЕГЭ по затруднению, карточка для доски и отложенная проверка самостоятельности.">
+<title>Как выбрать задачу для подготовки к ЕГЭ или ОГЭ | MathExam</title>
+<meta name="description" content="Выберите, где застряли в решении. Откройте упражнение по теме, проверьте себя на новой задаче и вернитесь к ней через неделю.">
 <link rel="canonical" href="https://mathexam.space/exam-lab/tutor.html">
 <style>
 :root{color-scheme:light;--ink:#192c34;--soft:#eff4f1;--edge:#c6d5cd;--green:#17654d;--muted:#435e58}*{box-sizing:border-box}body{margin:0;background:#f4f6f2;color:var(--ink);font:17px/1.52 system-ui,sans-serif}main,header{width:min(980px,94%);margin:auto}header{display:flex;gap:1.3rem;flex-wrap:wrap;padding:1.1rem 0;border-bottom:1px solid var(--edge)}a{color:var(--green);text-underline-offset:.2em}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.06;letter-spacing:-.045em;margin:1.9rem 0 .8rem}h2{font-size:1.4rem;line-height:1.25;margin:0 0 .7rem}h3{font-size:1.12rem;line-height:1.25;margin:.1rem 0 .45rem}p{margin:.4rem 0 .9rem}.hint{color:var(--muted)}section{margin:1.2rem 0;padding:clamp(1rem,3vw,1.65rem);border:1px solid var(--edge);border-radius:16px;background:white}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:end}.row>*{min-width:0}.grow{flex:1 1 20rem}label{display:block;font-weight:650}select,button,textarea,input[type=date]{font:inherit;border:1px solid #8ea69a;background:#fff;color:var(--ink);border-radius:8px}button,select,input[type=date]{min-height:44px;max-width:100%;padding:.4rem .75rem}button{cursor:pointer;font-weight:620}button:disabled{opacity:.48;cursor:default}button.primary{background:var(--green);color:white;border-color:var(--green)}button:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #e09118;outline-offset:3px}select{width:100%}textarea{width:100%;min-height:6rem;padding:.6rem}.path{list-style:none;padding:0;margin:.6rem 0 .9rem;counter-reset:steps}.path li{counter-increment:steps;display:grid;grid-template-columns:2rem 1fr;gap:.45rem;margin:.5rem 0;padding:.8rem 0;border-top:1px solid var(--edge)}.path li::before{content:counter(steps);width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--green);font-weight:750}.links{display:flex;gap:.35rem 1rem;flex-wrap:wrap;margin:.3rem 0}.controls{margin-top:.55rem;display:flex;gap:.4rem;flex-wrap:wrap}.controls button{font-size:.9rem}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.9rem}.metrics label{font-size:.96rem}.metrics select{display:block;margin-top:.22rem}details{margin:.8rem 0}summary{font-weight:650;cursor:pointer;padding:.3rem 0}table{border-collapse:collapse;width:100%;text-align:left}td,th{border-bottom:1px solid var(--edge);padding:.55rem .4rem;overflow-wrap:anywhere}th{background:var(--soft)}.tag{font-size:.9rem;color:var(--muted);font-weight:620}#status{position:sticky;bottom:.5rem;max-width:80ch;margin:1rem auto;z-index:2}#status:not(:empty){background:#203f34;color:white;border-radius:.6rem;padding:.6rem .8rem}.printonly,[hidden]{display:none!important}
 @media(max-width:520px){body{font-size:16px}.row>label{flex:1 1 100%}.controls button{padding:.36rem .48rem}td,th{font-size:.86rem}.path li{grid-template-columns:1.8rem 1fr}}
 @media print{body{background:white;font-size:11pt}main{width:100%}body>*:not(main),main>:not(#packet),#packet .controls,.screenonly{display:none!important}.printonly{display:block!important}h2{font-size:18pt}#packet{border:0;padding:0}a{color:black;text-decoration:none}.links{display:block}.links a{display:block}.links a::after{content:" · " attr(data-public);font-size:9pt;overflow-wrap:anywhere}.path li{break-inside:avoid}#packet>.hint{display:none}@page{margin:16mm}}
+#try-now {display:inline-flex;align-items:center;min-height:44px;padding:.4rem .9rem;background:var(--green);color:white;border-radius:8px;text-decoration:none;font-weight:650}
+#recommendation {margin:.8rem 0}
+#builder > :first-child {margin-top:0}
+#journal {background:transparent; border:0; padding:0 1rem}
+#journal:not(:has(details[open])) {color:var(--muted)}
+#board-link,#board-tip {display:none}
+main:has(#log-tools[open],#lesson-plan[open]) :is(#board-link,#board-tip) {display:block}
+@media(max-width:520px){header{font-size:.88rem;gap:8px 16px;padding:.5rem 0}header a{display:inline-flex;align-items:center;min-height:44px}h1{margin:.75rem 0}}
 </style>
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
 <body>
-<header><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа решения сложных задач</a></header>
+<header><a href="/" target="_self" data-mathexam-home-link>Главная</a><a href="/ege-profil/">ЕГЭ профиль · №1–19</a><a href="./index.html">Лаборатории</a></header>
 <main>
-<h1 id="heading">Маршрут для ученика</h1>
+<h1 id="heading">Какой шаг пока не получается?</h1>
 <section id="builder">
-<h2>Какой шаг пока не получается?</h2>
+<p>Выберите знакомое затруднение и попробуйте решить одну задачу. Если хотите вернуться к ней позже, добавьте её в свой маршрут.</p>
 <p><a href="./rescue.html?probe=1#gapPanel">Найти пробел в первой части ЕГЭ · №1–12</a></p>
-<div class="row"><label class="grow" for="gap">Затруднение<select id="gap"></select></label><button type="button" class="primary" id="add">Добавить в маршрут</button></div>
+<label for="gap">Где я остановился</label><select id="gap"></select>
+<p class="hint" id="recommendation" role="status"></p>
+<div class="row"><a id="try-now" href="./profile13.html">Решить сейчас →</a><button type="button" id="add">Добавить в маршрут</button></div>
+<noscript><p>Для подбора включите JavaScript или откройте <a href="./index.html#routes">все задачи</a>.</p></noscript>
 <a id="finance-source" href="../docs/exam-lab/profile16-repayment-plans.html" hidden>Финансовая лаборатория</a>
-<p class="hint" id="recommendation"></p>
-<details id="lesson-plan"><summary>Подготовить занятие на 55 минут</summary>
+
+<details id="lesson-plan" data-nosnippet><summary>Преподавателю · план на 55 минут</summary>
 <label for="plan-method">Как будем разбирать затруднение?</label><select id="plan-method"></select>
 <ol class="path" id="timing"></ol>
 <button type="button" id="observe-plan">Начать пробу по этому плану</button></details>
 </section>
-<section id="packet"><h2>Лист ученика</h2><p class="hint">Открой задачу для сегодняшнего занятия. Запиши свой первый ход, прежде чем просить помощь.</p>
+<section id="packet"><h2>Мои задачи</h2><p class="hint">Сначала запишите свой ход. После разбора решите другую задачу без образца. Оставьте две последние задачи на повторение.</p>
 <p class="printonly">Открой материал нужного дня. Сначала зафиксируй свой ход и объясни, почему он работает.</p>
-<p id="empty">Выбери затруднение и добавь лабораторию.</p><ol class="path" id="path"></ol>
-<div class="row screenonly" id="actions" hidden><button type="button" id="share">Скопировать ссылку ученику</button><button type="button" id="download">Скачать ученический лист HTML</button><button type="button" id="print">Распечатать лист</button><button type="button" id="copy-board">Скопировать карточку доски</button><a href="https://mathexam.space/trainers/trainer-board.html" target="_blank" rel="noopener" id="board-link">Открыть доску MathExam</a></div>
+<p id="empty">Здесь появятся выбранные задачи. Маршрут хранится в этом браузере.</p><ol class="path" id="path"></ol>
+<div class="row screenonly" id="actions" hidden><button type="button" id="share">Скопировать маршрут</button><button type="button" id="download">Скачать лист для работы без сети</button><button type="button" id="print">Распечатать лист</button><button type="button" id="copy-board">Скопировать условия</button><a href="https://mathexam.space/trainers/trainer-board.html" target="_blank" rel="noopener" id="board-link">Открыть доску MathExam</a></div>
 <p class="hint screenonly" id="board-tip" hidden>На доске выберите «Текст», нажмите на лист и вставьте карточку. Скачанный HTML-лист открывается в папке с лабораториями.</p>
 </section>
-<section id="journal"><h2>Проба на уроке</h2><p>На каждый урок заведите отдельную запись. Введите только наблюдаемые результаты. Имена и контакты здесь не нужны.</p>
+<section id="journal" data-nosnippet><details id="log-tools"><summary>Преподавателю · наблюдения на уроке</summary><p>На каждый урок заведите отдельную запись. Введите только наблюдаемые результаты. Имена и контакты здесь не нужны.</p>
 <div class="row"><label class="grow" for="observed">Лаборатория для наблюдения<select id="observed"></select></label><button type="button" id="new-log">Начать запись</button></div>
 <div id="entries" hidden><label for="entry">Наблюдение<select id="entry"></select></label>
 <label for="lesson-date">Дата занятия <input id="lesson-date" type="date"></label><p id="due" class="hint"></p>
@@ -47,11 +58,12 @@
 <li>Сопоставляйте записи одной темы, одинакового входного результата и срока. Доли ниже считаются только по проверенным заданиям. Различия в нескольких занятиях сами по себе не устанавливают причину.</li></ol>
 </details>
 <p><a href="./transfer-pairs.html">Распечатать пары задач для сравнения · №13–19</a></p>
-<details id="report"><summary>Сравнить наблюдения</summary><div class="row"><label class="grow">Тема<select id="report-topic"></select></label><label class="grow">Результат на входе<select id="report-start"></select></label></div>
+</details>
+<details id="report"><summary>Преподавателю · сравнить результаты</summary><div class="row"><label class="grow">Тема<select id="report-topic"></select></label><label class="grow">Результат на входе<select id="report-start"></select></label></div>
 <label for="report-measure">Что сопоставить с результатом через неделю?</label><select id="report-measure"></select>
 <p class="hint">В каждой ячейке указан результат среди проверенных по этому показателю. Записи без оценки в знаменатель не входят.</p>
 <table><caption id="report-caption">Наблюдения по выбранной теме и входной задаче</caption><thead><tr><th>Способ занятия</th><th id="measure-heading">Новая задача</th><th>Через неделю</th></tr></thead><tbody id="report-body"></tbody></table></details>
-<p class="hint" id="storage">Записи сохраняются только в этом браузере. Ссылка и распечатка содержат ученический маршрут.</p></section>
+<p class="hint" id="storage" role="status"></p></section>
 <div id="fallback" hidden><label for="copy-text">Выделенный текст для копирования</label><textarea id="copy-text" readonly></textarea></div>
 <p id="status" role="status" aria-live="polite"></p>
 </main>
@@ -76,7 +88,7 @@ const modules = [
  {"id": "finance", "title": "№16 · Сравнение графиков погашения", "file": "docs/exam-lab/profile16-repayment-plans.html", "gap": "Начисляю проценты на долг после платежа", "ask": "Кредит 1000 тыс. ₽ на три года. В начале каждого года на остаток начисляют 10%, 12%, 15% соответственно, затем делают платёж. Остатки после платежей по плану А — 600, 300, 0, по плану Б — 700, 200, 0 тыс. ₽. На сколько тысяч рублей общая выплата по плану А больше?"}
 ];
 const moduleById = new Map(modules.map(item=>[item.id,item]));
-const stages = [['lesson','Занятие'],['transfer','Самостоятельная задача'],['later','Через 1–3 дня'],['week','Через неделю']];
+const stages = [['lesson','Разбор и опыт'],['transfer','Сразу сам'],['later','Через 2 дня'],['week','Через неделю']];
 const results = [['','Не проверено'],['solo','Самостоятельно'],['hint','С подсказкой'],['no','Пока не получилось']];
 const techniques = [
  ['discovery','Исследование'],['reverseTask','Обратная задача'],['error','Разбор ошибки'],
@@ -285,10 +297,23 @@ function drawPlan(item){
   li.append(cell);list.append(li);
  });
 }
+function writeProblem(p,item){
+  if(item.id==='trig'){
+   const parts=item.ask.split('5π/4');
+   const template=document.createElement('template');
+   template.innerHTML='<math aria-label="пять пи четвертых"><mfrac><mrow><mn>5</mn><mi>π</mi></mrow><mn>4</mn></mfrac></math>';
+   const fraction=template.content.firstElementChild;
+   p.append(parts[0],fraction,parts[1]);
+  }else p.textContent=item.ask;
+}
 function drawChoice(){
  const item=moduleById.get(byId('gap').value);
  drawPlan(item);
- byId('recommendation').textContent='Подходит лаборатория «'+item.title+'».';
+ const prompt=byId('recommendation');
+ prompt.replaceChildren();
+ writeProblem(prompt,item);
+ prompt.prepend(item.title+'. ');
+ byId('try-now').setAttribute('href',taskLink(item,'lesson'));
  const selected=state.route.includes(item.id);
  byId('add').disabled=selected;
  byId('add').textContent=selected?'Уже в маршруте':'Добавить в маршрут';
@@ -298,13 +323,7 @@ function drawRoute(){
  for(const [index,id] of state.route.entries()){
   const item=moduleById.get(id), li=document.createElement('li'), cell=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p'),links=document.createElement('div');
   h.textContent=item.title;
-  if(item.id==='trig'){
-   const parts=item.ask.split('5π/4');
-   const template=document.createElement('template');
-   template.innerHTML='<math aria-label="пять пи четвертых"><mfrac><mrow><mn>5</mn><mi>π</mi></mrow><mn>4</mn></mfrac></math>';
-   const fraction=template.content.firstElementChild;
-   p.append(parts[0],fraction,parts[1]);
-  }else p.textContent=item.ask;
+  writeProblem(p,item);
   links.className='links';
   for(const [stage,label] of stages){
    const a=document.createElement('a');a.href=taskLink(item,stage);a.dataset.public=location.protocol==='file:'?taskLink(item,stage):publicTaskLink(item,stage);a.textContent=label;
@@ -425,6 +444,7 @@ if(shared!==null){
  byId('share').onclick=()=>copyValue(shareAddress(),'Ссылка на ученический лист скопирована.');
  byId('copy-board').onclick=()=>copyValue(boardText(),'Карточка для доски скопирована.');
  function startObservation(topic,method){
+  byId('log-tools').open=true;
   byId('observed').value=topic;
   state.observations.push({topic,day:localDay(new Date()),...Object.fromEntries(fields.map(([key])=>[key,'']))});
   state.active=state.observations.length-1;state.observations[state.active].method=method;
@@ -441,6 +461,8 @@ if(shared!==null){
   state.observations[state.active].day=validDay(value)?value:'';save();drawLog();
  };
  byId('entry').onchange=()=>{state.active=Number(byId('entry').value);save();drawLog();};
+ byId('log-tools').open=state.observations.length>0;
+ byId('report').ontoggle=()=>{if(byId('report').open)byId('log-tools').open=true;};
  byId('report-topic').onchange=fillReport;byId('report-start').onchange=fillReport;drawLog();
 }
 drawRoute();

@@ -115,11 +115,13 @@
     for (const name of ['trap','count','mode','scaffold','timer','autostart']) {
       if (args.has(name)) url.searchParams.set(name, args.get(name).slice(0,40));
     }
+    if (location.pathname.endsWith('/rentgen-scheta.html')) url.searchParams.set('wl','1');
     url.searchParams.set('seed', seed);
     const qr = window.QR?.encode(url.href);
     const dialog = document.createElement('dialog');
     dialog.style.cssText = 'width:min(340px,90vw);padding:20px;box-sizing:border-box;color:#173449;background:white;border:1px solid #b6cfcf;border-radius:18px;text-align:center;margin:auto;box-shadow:0 20px 80px #15324b55';
     dialog.setAttribute('aria-label', 'Вариант для класса');
+    dialog.setAttribute('data-nosnippet','');
     dialog.innerHTML = '<strong>Один вариант для всего класса</strong><div></div><input readonly aria-label="Ссылка на вариант" style="box-sizing:border-box;width:100%;font-size:16px;padding:7px"><form method="dialog" style="display:flex;justify-content:space-between;margin:12px 0 0;gap:8px"><button type="button">Копировать ссылку</button><button>Закрыть</button></form>';
     if (qr) dialog.querySelector('div').innerHTML = QR.svg(qr, {label:'QR-код для класса'});
     const field = dialog.querySelector('input');

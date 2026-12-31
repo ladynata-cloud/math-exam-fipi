@@ -69,6 +69,26 @@ WEB_ASSETS = ('<link rel="stylesheet" href="../../assets/topic-practice.css?v=20
               '<script defer src="../../assets/live-search-entry.js?v=20261230"></script>\n')
 
 
+# The classroom controls use the public site. The local kit includes only
+# the student lessons, the route styles and the self-check calendar.
+CLASSROOM = ('<script src="/learning/classroom.js"></script>\n'
+             '<link rel="stylesheet" href="/learning/classroom.css">\n')
+LAB_PAGES = {'profile13.html', 'profile14.html', 'profile17.html', 'first-move.html',
+             'methods/parameters.html', 'methods/sign-changes.html',
+             'methods/remainders.html', 'methods/profile-diagnosis.html'}
+
+
+def offline_lab(source, html, repo):
+    if source.removeprefix(PUBLIC_PREFIX) not in LAB_PAGES:
+        return html
+    prefix = '../' if source.startswith(PUBLIC_PREFIX + 'methods/') else './'
+    css = f'<link rel="stylesheet" href="{prefix}lab-route.css">'
+    if html.count(CLASSROOM) != 1 or html.count(css) != 1:
+        raise ValueError('Expected classroom controls and route styles on ' + source)
+    styles = (repo / 'exam-lab/lab-route.css').read_text(encoding='utf-8')
+    return html.replace(CLASSROOM, '').replace(css, '<style>\n' + styles + '</style>')
+
+
 def offline_examples(html):
     """Restore the standalone workshop without its site-only interactive introduction."""
     start, end = '<!-- web-practice:start -->', '<!-- web-practice:end -->'
@@ -89,7 +109,7 @@ def offline_examples(html):
             after[1:].replace(heading, '<header><h1>Когда числа стоят подряд</h1>', 1))
 
 
-def rewrite_html(source, target, original, mapping):
+def rewrite_html(source, target, original, mapping, repo=Path(__file__).resolve().parents[3]):
     if source == 'exam-lab/methods/examples.html':
         original = offline_examples(original)
     def replace(match):
@@ -111,7 +131,7 @@ def rewrite_html(source, target, original, mapping):
     if source.startswith(PUBLIC_PREFIX):
         if original.count(NAVIGATOR) != 1:
             raise ValueError('Expected the published navigator on '+source)
-        original=original.replace(NAVIGATOR,'',1)
+        original=offline_lab(source, original.replace(NAVIGATOR,'',1), repo)
     page=MARKUP.sub(replace,original)
     if target=='index.html':
         page=re.sub(r'<li>\s*</li>','',page)
@@ -135,7 +155,7 @@ def build(repo,out,preview=False):
     expected={'index.html','tutor.html','strategies.html','profile13.html','profile14.html','profile17.html','rescue.html','oge25.html','base21.html'}
     if not preview: expected.add('help.html')
     if missing:=expected.difference(pages): raise FileNotFoundError('Missing school pages: '+', '.join(sorted(missing)))
-    mapping={PUBLIC_PREFIX+p:p for p in [*pages,*METHOD_PAGES]}
+    mapping={PUBLIC_PREFIX+p:p for p in [*pages,*METHOD_PAGES, 'review-timing.js']}
     mapping.update({path:path for path in LEGACY_HTML})
     mapping.update({path:path for path,_ in ATTACHMENTS})
     mapping.update({path:path for path in REFERENCE_PDFS})
@@ -146,7 +166,7 @@ def build(repo,out,preview=False):
             for src,target in sorted(mapping.items(),key=lambda x:(x[1]!='index.html',x[1])):
                 raw=(repo/src).read_bytes()
                 if src.endswith('.html'):
-                    raw=rewrite_html(src,target,raw.decode('utf-8'),mapping)
+                    raw=rewrite_html(src,target,raw.decode('utf-8'),mapping,repo)
                 entry=zipfile.ZipInfo(str(PurePosixPath(target)),date_time=(1980,1,1,0,0,0))
                 entry.compress_type=zipfile.ZIP_DEFLATED
                 entry.external_attr=0o100644<<16

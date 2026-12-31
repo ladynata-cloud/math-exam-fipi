@@ -1,6 +1,22 @@
 /* The teacher's three ways of using one topic. No pupil or lesson data is saved. */
 (() => {
   'use strict';
+  const grades=document.querySelector('#na-urok .lesson-grades');
+  if (grades) {
+    const lessons=document.querySelectorAll('#na-urok [data-lesson-grades]');
+    const buttons=grades.querySelectorAll('[data-lesson-grade]');
+    for (const button of buttons) {
+      button.addEventListener('click',()=>{
+        const grade=button.dataset.lessonGrade;
+        for (const item of buttons) item.setAttribute('aria-pressed',String(item===button));
+        for (const lesson of lessons) {
+          lesson.hidden=!!grade && !lesson.dataset.lessonGrades.split(' ').includes(grade);
+        }
+      });
+    }
+    grades.hidden=false;
+  }
+
   const desk=document.querySelector('section.md-desk');
   if(!desk) return;
   const plans={
