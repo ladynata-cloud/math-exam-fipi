@@ -49,6 +49,7 @@
     }
     const plan = card.querySelector('.number-plan');
     plan.open = true;
+    if (match[1] === '17') get('trapezoid-demo').open = true;
     if (match[1] === '18') get('level-demo').open = true;
     card.scrollIntoView({block:'start',behavior:'instant'});
     plan.querySelector('summary').focus({preventScroll:true});
@@ -63,6 +64,10 @@
   // Separate from scored work and from the 14 legacy checkboxes. Each record
   // is independent, so changes in another tab cannot erase the entire map.
   const dates = new Map();
+  const marks = new Set();
+  const loaders = new Map();
+  const maxPoints = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 2, 2, 3, 4, 4];
+  const totals = get('plan-totals');
   const day = (stamp, offset) => {
     const date = new Date(stamp);
     date.setHours(0,0,0,0);
@@ -73,6 +78,11 @@
   function schedule() {
     const box = get('due-numbers');
     box.replaceChildren();
+    const weight = [...dates.keys()].reduce((sum, n) => sum + maxPoints[n - 1], 0);
+    totals.hidden = marks.size === 0;
+    totals.textContent = 'Отмечено номеров — ' + marks.size + ' из 19. К повторению — ' + dates.size + '.';
+    if (weight) totals.textContent += ' Максимум за номера к повторению при полном решении — ' +
+      weight + ' из 32 первичных баллов. Это ориентир для планирования. Решения здесь не оценивались.';
     for (const [n,stamp] of [...dates].sort((a,b) => a[1]-b[1])) {
       const first = day(stamp,2), second = day(stamp,7);
       const a = document.createElement('a');
@@ -85,6 +95,14 @@
   plans.forEach((plan, i) => {
     const n = i + 1;
     const log = plan.querySelector('.plan-log');
+    const share = document.createElement('button');
+    share.type = 'button';
+    share.hidden = true;
+    share.className = 'plan-share';
+    share.dataset.classShare = '/ege-profil/' + links[i];
+    share.dataset.classTitle = numbers[i].getAttribute('aria-label');
+    share.textContent = 'Выдать №' + n + ' классу · QR';
+    log.after(share);
     const key = 'ege_prof_plan_v1_' + n;
     const select = log.querySelector('select');
     const status = log.querySelector('p');
@@ -101,11 +119,21 @@
         if (select.value === 'repeat') select.value = '';
         status.textContent = 'Личная отметка в этом браузере. На результат задачи не влияет.';
       }
+      if (select.value) marks.add(n);
+      else marks.delete(n);
+      numbers[i].dataset.mark = select.value;
+      const topic = share.dataset.classTitle;
+      numbers[i].setAttribute('aria-label', select.value ? topic + '. ' + select.selectedOptions[0].textContent : topic);
       if (!saved) status.textContent += ' Хранилище недоступно. Отметка видна до закрытия страницы.';
     }
-    let initial;
-    try { initial = JSON.parse(localStorage.getItem(key)); } catch { saved = false; }
-    update(initial);
+    function loadMark() {
+      let record;
+      try { record = JSON.parse(localStorage.getItem(key)); saved = true; }
+      catch { saved = false; }
+      update(record);
+    }
+    loaders.set(key, loadMark);
+    loadMark();
     select.onchange = () => {
       const record = {mark:select.value, time:Date.now()};
       try {
@@ -118,7 +146,27 @@
     };
     log.hidden = false;
   });
+  window.addEventListener('storage', event => {
+    if (event.key === null) loaders.forEach(load => load());
+    else if (loaders.has(event.key)) loaders.get(event.key)();
+    else return;
+    schedule();
+  });
   schedule();
+
+  // One unit is 18 SVG units. Both bases stay parallel, 72 units apart.
+  const slider = get('shift-distance');
+  const result = get('shift-result');
+  function slideBase() {
+    const offset = slider.valueAsNumber;
+    const left = 32 + offset * 18;
+    get('shift-outline').setAttribute('d', 'M32 105L' + left + ' 33h108L248 105Z');
+    get('shift-top').setAttribute('transform', 'translate(' + left + ' 0)');
+    result.textContent = result.dataset.format.replace('{x}', offset.toLocaleString('ru-RU')).replace('{area}', 36);
+  }
+  slider.addEventListener('input', slideBase);
+  slideBase();
+  get('shift-graph').hidden = false;
 
   // y = |(x - 5)^2 - 5|. Sample the curve for display only; solve for
   // intersections exactly, including a coincident pair and the tangent.

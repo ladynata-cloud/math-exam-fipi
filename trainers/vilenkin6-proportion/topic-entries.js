@@ -2,11 +2,10 @@
 window.renderBoardTopicEntries = function (host, embedded, selectTask) {
   const catalog = window.RatioBoardTopics;
   const group = document.createElement('details');
-  group.open = !embedded && window.matchMedia('(min-width: 720px)').matches;
   group.id = 'board-topics';
   group.setAttribute('aria-label', 'Темы общей доски');
   const heading = document.createElement('summary');
-  heading.textContent = embedded ? 'Сменить тему на этой доске' : 'Открыть тему на общей доске';
+  heading.textContent = embedded ? 'Сменить тему на этой доске' : 'Учителю · выбрать тему для доски';
   group.append(heading);
   const choices = document.createElement('div');
   choices.className = 'board-topic-list';
