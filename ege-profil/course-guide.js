@@ -17,7 +17,24 @@
   }
   buttons.forEach(button => button.onclick = () => choose(button.dataset.guide));
   // Restore direct links before strategy.js applies the teacher's clean=1.
-  document.addEventListener('ege:teacher', () => choose('solve'), true);
+  // A fragment alone would keep ?c=… in a copied link. Give the return
+  // and the separate finance worksheet the same clean URLs as the course.
+  const extraLinks = [...document.querySelectorAll(
+    '.number-plan a[href="#profile-top"], .number-plan a[href="/docs/exam-lab/profile16-repayment-plans.html"]'
+  )].map(a => [a, a.getAttribute('href')]);
+  const query = new URLSearchParams(location.search);
+  document.addEventListener('ege:teacher', event => {
+    choose('solve');
+    const clean = event.detail || query.has('c') || query.get('clean') === '1';
+    for (const [a, raw] of extraLinks) {
+      if (!clean) a.setAttribute('href', raw);
+      else {
+        const target = new URL(raw, location.href);
+        target.search = '?clean=1';
+        a.setAttribute('href', target.pathname + target.search + target.hash);
+      }
+    }
+  }, true);
   document.querySelector('.guide-switch').hidden = false;
   get('guide-help').hidden = true;
 
@@ -127,8 +144,11 @@
       point.setAttribute('r','4.5');
       return point;
     }));
-    get('level-value').value = b.toLocaleString('ru-RU');
-    get('level-count').textContent = 'Различных корней — ' + roots.size + '.';
+    const result = get('level-count');
+    const locale = document.documentElement.lang || 'ru';
+    const values = {count:roots.size.toLocaleString(locale), height:b.toLocaleString(locale)};
+    get('level-value').value = values.height;
+    result.textContent = result.dataset.template.replace(/\{(count|height)\}/g, (_, key) => values[key]);
   }
   get('level').oninput = plot;
   get('level-graph').hidden = false;

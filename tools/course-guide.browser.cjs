@@ -46,6 +46,40 @@ if (out) fs.mkdirSync(out,{recursive:true});
       assert((await el('#level-count').innerText()).includes(String(n)));
       if (b===5 || b===4.5) await shot('parameter-'+n);
     }
+    // Translation rehearsal during the same attempt, with the explanation open.
+    await page.setViewportSize({width:320,height:700});
+    await el('#level').fill('5');
+    await el('[data-level-text=reasonTitle]').click();
+    const snapshot = () => page.evaluate(() => ({
+      level: document.getElementById('level').value,
+      points: document.getElementById('level-points').innerHTML,
+      hint: document.querySelector('[data-level-text=reasonTitle]').parentElement.open
+    }));
+    const beforeSwap = await snapshot();
+    assert(beforeSwap.hint);
+    const swap = values => page.evaluate(values => {
+      const original = {};
+      for (const [key, text] of Object.entries(values)) {
+        const node = document.querySelector('[data-level-text="' + key + '"]');
+        const attr = {result:'data-template',graph:'aria-label'}[key];
+        original[key] = attr ? node.getAttribute(attr) : node.textContent;
+        if (attr) node.setAttribute(attr,text);
+        else node.textContent = text;
+      }
+      document.getElementById('level').dispatchEvent(new Event('input'));
+      return original;
+    }, values);
+    const ru = await swap({result:'{count} different intersections when the horizontal line has height {height}.',
+      height:'Move the line to choose a new height for the next observation ',
+      graph:'Absolute value of the quadratic function and the horizontal line',
+      reasonTitle:'Explain why two of the intersections have come together.'});
+    assert.equal(await el('#level-count').innerText(),'3 different intersections when the horizontal line has height 5.');
+    assert(await fits());
+    assert.deepEqual(await snapshot(), beforeSwap);
+    await swap(ru);
+    assert.deepEqual(await snapshot(), beforeSwap);
+    assert.equal(await el('#level-count').innerText(),'Различных корней — 3.');
+    await page.setViewportSize({width:390,height:700});
     const select = el('#number-18 select');
     await select.selectOption('repeat');
     const dates = await el('#due-numbers a').innerText();

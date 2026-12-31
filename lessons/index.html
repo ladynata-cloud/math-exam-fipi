@@ -330,9 +330,9 @@
       <div class="section-heading"><div><p class="eyebrow">Фрагменты урока</p><h2 id="how-title">Как проходят занятия</h2></div><p>Сначала я прошу сделать прогноз. Меняем в задаче одну деталь и проверяем догадку. Попробуйте оба примера вместе с ребёнком.</p></div>
       <div class="lesson-formats lesson-experiments" data-nosnippet>
         <article class="experiment" id="lesson-area">
-          <h3>Изменится ли площадь?</h3>
-          <p>Основание AB равно 6. Вершина M движется по прямой, параллельной AB. Высота треугольника равна 4.</p>
-          <svg viewBox="0 0 360 186" role="img" aria-label="Треугольник AMB между параллельными прямыми. Пунктиром показана высота из M к прямой AB.">
+          <h3 data-phrase="area.title">Изменится ли площадь?</h3>
+          <p data-phrase="area.prompt">Основание AB равно 6. Вершина M движется по прямой, параллельной AB. Высота треугольника равна 4.</p>
+          <svg viewBox="0 0 360 186" role="img" aria-label="Треугольник AMB между параллельными прямыми. Пунктиром показана высота из M к прямой AB." data-phrase="area.figure">
             <path d="M8 32H352M8 152H352" stroke="#7b9185" stroke-width="1.5" />
             <polygon id="lesson-triangle" points="90,152 180,32 270,152" fill="#ddefe4" stroke="#17664f" stroke-width="3" stroke-linejoin="round"/>
             <path d="M90 152H270" stroke="#104b3a" stroke-width="4"/>
@@ -340,41 +340,41 @@
               <path d="M0 32V152" stroke="#ae4923" stroke-width="2.5" stroke-dasharray="6 3"/>
               <path id="lesson-right-angles" d="M0 44H-12V32M0 140H12V152" fill="none" stroke="#ae4923" stroke-width="2"/>
               <circle cy="32" r="5" fill="#ae4923"/>
-              <text text-anchor="middle" y="21">M</text>
+              <text text-anchor="middle" y="21" data-phrase="area.vertex">M</text>
             </g>
             <g text-anchor="middle">
-              <text x="90" y="175">A</text><text x="180" y="175">6</text><text x="270" y="175">B</text>
+              <text x="90" y="175" data-phrase="area.left">A</text><text x="180" y="175" data-phrase="area.base">6</text><text x="270" y="175" data-phrase="area.right">B</text>
             </g>
           </svg>
           <div id="lesson-slide" hidden>
-            <label for="lesson-shift">Сдвиньте вершину M в сторону</label>
+            <label for="lesson-shift" data-phrase="area.move">Сдвиньте вершину M в сторону</label>
             <input type="range" id="lesson-shift" min="-5" max="5" step="0.5" value="0">
-            <p id="lesson-area-result" role="status">Что будет, если M окажется левее A?</p>
+            <p id="lesson-area-result" role="status" data-phrase="area.predict">Что будет, если M окажется левее A?</p>
           </div>
           <details>
-            <summary>Почему так получается?</summary>
-            <p>Высота равна расстоянию между параллельными прямыми. Даже если она попадает на продолжение AB, площадь равна 6 · 4 ÷ 2 = 12.</p>
-            <p>Для самостоятельной проверки возьмите основание 8 и высоту 3. Изменится ли площадь? Объясните ответ.</p>
+            <summary data-phrase="area.summary">Почему так получается?</summary>
+            <p data-phrase="area.solution">Высота равна расстоянию между параллельными прямыми. Даже если она попадает на продолжение AB, площадь равна 6 · 4 ÷ 2 = 12.</p>
+            <p data-phrase="area.next">Для самостоятельной проверки возьмите основание 8 и высоту 3. Изменится ли площадь? Объясните ответ.</p>
           </details>
         </article>
         <article class="experiment" id="lesson-sign">
-          <h3>Куда делся минус?</h3>
-          <p>Чему равно каждое выражение? Объясните, что именно возводится в квадрат.</p>
+          <h3 data-phrase="sign.title">Куда делся минус?</h3>
+          <p data-phrase="sign.prompt">Чему равно каждое выражение? Объясните, что именно возводится в квадрат.</p>
           <div class="power-row" role="group" aria-labelledby="power-brackets">
-            <strong id="power-brackets">(−4)²</strong>
-            <button type="button" aria-pressed="false" value="16" hidden>16</button>
-            <button type="button" aria-pressed="false" value="-16" hidden>−16</button>
+            <strong id="power-brackets" data-phrase="sign.brackets">(−4)²</strong>
+            <button type="button" aria-pressed="false" value="16" hidden data-phrase="sign.positive">16</button>
+            <button type="button" aria-pressed="false" value="-16" hidden data-phrase="sign.negative">−16</button>
           </div>
           <div class="power-row" role="group" aria-labelledby="power-minus">
-            <strong id="power-minus">−4²</strong>
-            <button type="button" aria-pressed="false" value="16" hidden>16</button>
-            <button type="button" aria-pressed="false" value="-16" hidden>−16</button>
+            <strong id="power-minus" data-phrase="sign.minus">−4²</strong>
+            <button type="button" aria-pressed="false" value="16" hidden data-phrase="sign.positive">16</button>
+            <button type="button" aria-pressed="false" value="-16" hidden data-phrase="sign.negative">−16</button>
           </div>
           <p id="lesson-sign-result" role="status"></p>
           <details>
-            <summary>Сравнить решения</summary>
-            <p>В первой строке (−4)² = (−4) · (−4) = 16. Во второй сначала возводим в квадрат четвёрку, а потом меняем знак. Получается −4² = −(4 · 4) = −16.</p>
-            <p>Теперь без подсказки сравните (−3)⁴ и −3⁴. Как изменится сравнение, если заменить четвёртую степень третьей?</p>
+            <summary data-phrase="sign.summary">Сравнить решения</summary>
+            <p data-phrase="sign.solution">В первой строке (−4)² = (−4) · (−4) = 16. Во второй сначала возводим в квадрат четвёрку, а потом меняем знак. Получается −4² = −(4 · 4) = −16.</p>
+            <p data-phrase="sign.next">Теперь без подсказки сравните (−3)⁴ и −3⁴. Как изменится сравнение, если заменить четвёртую степень третьей?</p>
           </details>
         </article>
       </div>

@@ -28,7 +28,7 @@
 .power-row { display:flex; align-items:center; gap:10px; padding-block:18px }
 .power-row + .power-row { border-top:1px solid var(--line) }
 .power-row strong { color:var(--green-dark); font: bold 32px/1.4 Georgia,serif; margin-right:auto }
-.power-row button { border:1px solid var(--green); cursor:pointer; background:white; border-radius:10px; color:var(--green-dark); font:inherit; font-size:19px; font-weight:600; min-width:58px; min-height:48px }
+.power-row button { max-width:33%; overflow-wrap:anywhere; border:1px solid var(--green); cursor:pointer; background:white; border-radius:10px; color:var(--green-dark); font:inherit; font-size:19px; font-weight:600; min-width:58px; min-height:48px }
 .power-row button[aria-pressed=false]:hover { background:#eff5eb }
 .power-row [aria-pressed=true] { background:var(--green); color:white }
 .experiment :is(input,button):focus-visible { outline:3px solid #ad4c27; outline-offset:3px }

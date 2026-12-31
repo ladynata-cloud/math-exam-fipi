@@ -38,6 +38,7 @@
 .plan-log { padding:.8rem; background:#f0f7f3; margin:.5rem 0 }
 .plan-log select { display:block; font:inherit; width:100%; padding:.4rem; min-height:44px; color:#133f38; border:1px solid #677b74; background:white }
 .plan-log p { font-size:.875rem; line-height:1.45; margin-bottom:0 }
+.level-demo { overflow-wrap:anywhere }
 #level-graph { background:#092749; color:white; padding:.7rem; margin-bottom:.6rem }
 #level-graph svg { display:block; width:100% }
 #level-graph input { width:100%; margin:0; min-height:40px; accent-color:#ffbe5c }

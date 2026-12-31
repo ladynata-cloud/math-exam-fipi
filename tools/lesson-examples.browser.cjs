@@ -9,6 +9,50 @@ const origin = 'http://mathexam.test';
 const lesson = origin + '/lessons/';
 const out = process.env.LESSON_EXAMPLES_ARTIFACTS;
 
+async function swapPhrases(page, choice) {
+  const box = page.locator('.lesson-experiments');
+  const state = () => box.evaluate(el => ({
+    shift:el.querySelector('input').value,
+    points:el.querySelector('polygon').getAttribute('points'),
+    buttons:[...el.querySelectorAll('button')].map(b => [b.value,b.getAttribute('aria-pressed')]),
+    open:el.querySelector('details').open,
+    code:el.querySelector('#lesson-sign-result').dataset.code
+  }));
+  const change = messages => box.evaluate((el, messages) =>
+    el.dispatchEvent(new CustomEvent('lesson-language',{detail:{messages}})), messages);
+  const summary = box.locator('summary').first();
+  await summary.click();
+  const original = await state();
+  const wording = await box.textContent();
+  assert.equal(original.code, 'error.brackets');
+  assert(original.open);
+  await change({
+    'area.move':'Move the vertex horizontally as far to the left or right as you would like.',
+    'area.figure':'A moving triangle between two parallel lines.',
+    'foot.outside':'Area {area}, height {height}.',
+    'sign.negative':'Negative sixteen',
+    'sign.positive':'Positive sixteen',
+    'error.brackets':'Which number is multiplied by itself in the first expression?'
+  });
+  const verify = async () => {
+    assert.deepEqual(await state(), original);
+    assert.equal(await box.locator('#lesson-area-result').textContent(),'Area 12, height 4.');
+    assert.match(await box.locator('#lesson-sign-result').textContent(),/^Which/);
+    assert.equal(await choice.innerText(),'Negative sixteen');
+    assert(await box.evaluate(el => [...el.querySelectorAll('button,svg,label')].every(node => {
+      const rect = node.getBoundingClientRect();
+      return rect.left >= 0 && rect.right <= innerWidth && rect.width > 0 && node.scrollWidth <= node.clientWidth + 1;
+    })));
+  };
+  await verify();
+  await choice.tap();
+  await verify();
+  await change({});
+  assert.deepEqual(await state(), original);
+  assert.equal(await box.textContent(), wording);
+  await summary.click();
+}
+
 async function test(browser, width, javaScriptEnabled = true) {
   const touch = width < 500;
   const context = await browser.newContext({
@@ -91,6 +135,7 @@ async function test(browser, width, javaScriptEnabled = true) {
       assert.equal(await choice.getAttribute('aria-pressed'), 'true');
       assert.equal(await choices.nth(index ^ 1).getAttribute('aria-pressed'), 'false');
       if (index === 1) await capture('sign-hint');
+      if (index === 1 && width === 320) await swapPhrases(page, choice);
     }
     await capture('sign-done');
   } else {

@@ -1289,10 +1289,10 @@
           <a href="azbuka-metodov/#parameter-methods/level">Основы · Горизонтальная прямая</a>
           <a href="/exam-lab/methods/parameters.html">Лаборатория · Число пересечений</a>
           <details class="level-demo" id="level-demo">
-            <summary>Опыт с модулем</summary>
-            <p>Сколько решений у |x² − 10x + 20| = b, когда прямая проходит через вершину средней дуги?</p>
+            <summary data-level-text="title">Опыт с модулем</summary>
+            <p data-level-text="question">Сколько решений у |x² − 10x + 20| = b, когда прямая проходит через вершину средней дуги?</p>
             <div hidden id="level-graph">
-              <svg viewBox="0 0 280 180" role="img" aria-label="График модуля параболы и прямая y = b">
+              <svg viewBox="0 0 280 180" role="img" data-level-text="graph" aria-label="График модуля параболы и прямая y = b">
                 <path d="M12 136H269 M15 12V165" stroke="#90a9bb" fill="none"/>
                 <path d="M140 12V136" stroke="#90a9bb" stroke-dasharray="3 4"/>
                 <g fill="#d9eafa" font-size="12"><text x="10" y="151">0</text><text x="146" y="151">5</text><text x="260" y="151">x</text><text x="21" y="16">y</text></g>
@@ -1300,16 +1300,16 @@
                 <path id="level-line" fill="none" stroke="#ffbe5c" stroke-width="2"/>
                 <g id="level-points" fill="white" stroke="#0f354a"/>
               </svg>
-              <label>Уровень b = <output id="level-value">4</output>
+              <label><span data-level-text="height">Уровень b = </span><output id="level-value">4</output>
                 <input id="level" type="range" min="-2" max="8" step="0.5" value="4">
               </label>
-              <p id="level-count" role="status"></p>
+              <p id="level-count" role="status" data-level-text="result" data-template="Различных корней — {count}."></p>
             </div>
-            <details data-class-hint><summary>Почему число меняется?</summary><p>Под модулем стоит (x − 5)² − 5. При b &gt; 0 получаем два случая, (x − 5)² = 5 + b и (x − 5)² = 5 − b. При b = 5 второй случай даёт один корень вместо двух. При b = 0 оба уравнения совпадают, а при b &lt; 0 модуль не может равняться b.</p></details>
-            <p>Теперь без рисунка. При каком c у |(x − 3)² − 4| = c ровно три корня?</p>
-            <details data-class-hint><summary>Сверить решение</summary><p>При c = 4 одно уравнение даёт x = 3, а другое даёт ещё два корня. При 0 &lt; c &lt; 4 корней четыре, при c = 0 или c &gt; 4 их два, при c &lt; 0 их нет.</p></details>
+            <details data-class-hint><summary data-level-text="reasonTitle">Почему число меняется?</summary><p data-level-text="reason">Под модулем стоит (x − 5)² − 5. При b &gt; 0 получаем два случая, (x − 5)² = 5 + b и (x − 5)² = 5 − b. При b = 5 второй случай даёт один корень вместо двух. При b = 0 оба уравнения совпадают, а при b &lt; 0 модуль не может равняться b.</p></details>
+            <p data-level-text="transfer">Теперь без рисунка. При каком c у |(x − 3)² − 4| = c ровно три корня?</p>
+            <details data-class-hint><summary data-level-text="checkTitle">Сверить решение</summary><p data-level-text="check">При c = 4 одно уравнение даёт x = 3, а другое даёт ещё два корня. При 0 &lt; c &lt; 4 корней четыре, при c = 0 или c &gt; 4 их два, при c &lt; 0 их нет.</p></details>
           </details>
-          <details data-class-hint><summary>Что проверить в чистовике</summary><p>Перечисли значения, при которых меняется число решений. Проверь каждый промежуток и саму границу. Не считай совпавшие корни дважды.</p></details>
+          <details data-class-hint><summary data-level-text="writingTitle">Что проверить в чистовике</summary><p data-level-text="writing">Перечисли значения, при которых меняется число решений. Проверь каждый промежуток и саму границу. Не считай совпавшие корни дважды.</p></details>
           <div class="plan-log" hidden>
             <label>Моя отметка
               <select aria-label="Моя отметка для №18">
