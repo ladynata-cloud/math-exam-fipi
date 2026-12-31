@@ -431,6 +431,9 @@ class GeneratorTests(unittest.TestCase):
         # Exercise all pre-layout contracts on the exact reviewed predecessor.
         current = (ROOT / "index.html").read_bytes()
         self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "f463a016447c9eabac481aec017665ef00d74957a83db234f259a0e3d68667f3")
+        current = builder._undo_home_rates(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
                          "346c835db00ef3607fd80c8de1ae7c879b7420ebfc6b9eef349de16c4a9140ba")
         current = builder._undo_home_entrance(current.decode("utf-8")).encode()
         self.assertEqual(hashlib.sha256(current).hexdigest(),
@@ -439,6 +442,24 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(previous.encode()).hexdigest(),
                          "2fb30abcddad55791c02fa2d06a0679acb069790cb6c375865f6028a4c5a4b3c")
         return previous
+
+    def test_new_student_rates_are_public_only_and_exact(self):
+        current = (ROOT / "index.html").read_text(encoding="utf-8")
+        line = builder.PUBLIC_RATES_LINE
+        self.assertEqual(current.count(line), 1)
+        previous = builder._undo_home_rates(current)
+        self.assertEqual(previous, current.replace(line, builder.PREVIOUS_RATES_LINE, 1))
+        self.assertEqual(builder.strip_public_school_home(current),
+                         builder.strip_public_school_home(previous))
+        for change in ("", line * 2, line.replace("500", "501"),
+                       line.replace("000", "001"), line.replace("55", "50"),
+                       line.replace("Прежние договорённости сохраняются.", "")):
+            self.assertNotEqual(line, change)
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "Public school journey"):
+                builder.strip_public_school_home(current.replace(line, change, 1))
+        with patch.object(builder, "PREVIOUS_RATES_LINE", ""):
+            with self.assertRaisesRegex(ValueError, "rates did not restore atlas home"):
+                builder.strip_public_school_home(current)
 
     def test_public_layout_restores_exact_startup_and_fixed_home(self):
         current = (ROOT / "index.html").read_text(encoding="utf-8")
