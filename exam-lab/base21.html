@@ -49,8 +49,8 @@ textarea,input{width:100%}textarea{min-height:55px;resize:vertical}select{font:i
 <nav aria-label="Занятия"><a href="#lesson">На уроке</a><a href="#transfer">Перенос</a><a href="#later">Через 1–3 дня</a><a href="#week">Через неделю</a><a href="#rotation">Новая операция</a><a href="#two-starts">Задача со звёздочкой</a></nav>
 <article>
 <h2 id="title"></h2><p class="question" id="problem"></p>
-<label for="first">Ваш первый ход</label><textarea id="first" maxlength="600" placeholder="Какое свойство вы хотите проверить?"></textarea>
-<div class="row"><button id="commit" class="secondary">Сохранить первый ход</button><button id="hint" class="secondary">Нужен наводящий вопрос</button></div>
+<label for="first">Мой первый ход (черновик по желанию)</label><textarea id="first" maxlength="600" placeholder="Числа проверяет тренажёр. Запись можно обсудить с преподавателем."></textarea>
+<div class="row"><button id="commit" class="secondary">Перейти к проверке чисел</button><button id="hint" class="secondary">Нужен наводящий вопрос</button></div>
 <p id="hmsg" class="notice" aria-live="polite"></p>
 <div class="bench" id="bench">
 <strong>Опыт с цифрами</strong><p id="benchLead" class="small"></p>
@@ -267,9 +267,9 @@ function saveFirst() {
     showStage();
   }
 }
-function hasStart() { return state.locked || state.explored; }
+
 function showStage() {
-  const blind = index > 0 && !state.locked;
+  const blind = index > 0 && !state.locked && !state.workOpened;
   for (const id of ['bench','inputLabel','answer','witness','proof','check']) get(id).hidden = blind;
   document.querySelector('label[for=proof]').hidden = blind;
 }
@@ -375,8 +375,7 @@ window.addEventListener('hashchange',openPhase);
 get('first').addEventListener('input',()=>{if(!state.locked){state.first=get('first').value;persist();}});
 get('commit').addEventListener('click',()=>{
   saveFirst();
-  if(!state.locked){setText('feedback','Запишите идею или укажите, с чего пока неясно начать.');return;}
-  persist();progress();setText('feedback','Первый ход сохранён.');
+  state.workOpened=true;showStage();persist();progress();setText('feedback',state.first?'Черновик сохранён.':'Можно проверять числа.');
 });
 get('trial').addEventListener('click',()=>{
   saveFirst();
@@ -388,7 +387,6 @@ get('trial').addEventListener('click',()=>{
 });
 get('hint').addEventListener('click',()=>{
   saveFirst();
-  if(!hasStart()){setText('hmsg','Сначала запишите, какой ход пробовали или где возник вопрос.');return;}
   if(state.hints>=task.hints.length)return;
   setText('hmsg',task.hints[state.hints++]);
   get('hint').disabled=state.hints===task.hints.length;
@@ -409,7 +407,6 @@ get('proof').addEventListener('input',()=>{
 });
 get('check').addEventListener('click',()=>{
   saveFirst();
-  if(!hasStart()){setText('feedback','Сначала сохраните первый ход или испытайте цифры.');return;}
   if(state.current){setText('feedback',state.msg);return;}
   const result=checkData();
   if(result.error){setText('feedback',result.error);return;}

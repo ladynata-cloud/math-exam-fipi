@@ -76,8 +76,10 @@
 <noscript><p>Включите JavaScript для проверки. Решите на бумаге sin(2x) = sin x при 0 ≤ x ≤ 2π. Запишите первый ход, найдите все корни и обоснуйте их полноту.</p></noscript>
 <div id="active">
 <article class="card"><p class="kicker" id="phase-label"></p><h2 id="task-title"></h2><div id="formula" class="formula"></div><p id="domain" class="domain"></p>
-<label for="first">С чего начнёте решение?</label><textarea id="first" maxlength="700" placeholder="Запишите действие, равенство или идею."></textarea>
-<div class="row"><button id="commit" class="primary">Записать первый ход</button><button id="stuck" data-class-hint>Нужен первый шаг</button></div><p id="first-msg" class="quiet small" role="status"></p>
+<button type="button" id="try-move" aria-expanded="false">Проверить первый шаг</button>
+<div id="move-panel" hidden><p>Какое преобразование сохраняет все решения?</p><div class="row" id="move-choices"></div><p role="status" id="move-result"></p></div>
+<div id="draft-area"><label for="first">Мой черновик (по желанию)</label><p class="quiet small" id="draft-note">Эту запись видите вы. Можно показать её преподавателю на своём экране. Тренажёр проверяет выбранный шаг и множество решений.</p><textarea aria-describedby="draft-note" id="first" maxlength="700" placeholder="Ваш способ решения"></textarea></div>
+<div class="row"><button id="commit" class="primary">Перейти к решению</button><button id="stuck" data-class-hint>Нужен первый шаг</button></div><p id="first-msg" class="quiet small" role="status"></p>
 </article>
 <section id="work" class="card" hidden>
 <h2 id="build-title"></h2>
@@ -91,7 +93,8 @@
 <section id="mini" hidden><label id="mini-label" for="mini-input"></label><div class="row"><input type="text" id="mini-input" maxlength="80" autocomplete="off"><button id="mini-check">Проверить шаг</button></div><p id="mini-feedback" role="status"></p></section></div>
 <details id="audit" data-class-hint><summary>Проверить чужое рассуждение</summary><p id="claim"></p><label for="witness" id="witness-label"></label><div class="row"><input id="witness" type="text" maxlength="80" autocomplete="off"><button id="audit-check">Проверить довод</button></div><p id="audit-msg" aria-live="polite"></p></details>
 <div class="proof-area"><label for="proof">Почему ваше множество содержит все решения?</label><textarea id="proof" maxlength="1500" placeholder="Запишите объяснение или приготовьтесь обосновать его устно."></textarea></div>
-<p id="done" class="result" hidden>Множество решений верно. Объяснение можно обсудить с преподавателем.</p>
+<p id="done" class="result" hidden>Множество решений верно.</p>
+<details id="self-review" hidden><summary>Сверить с решением</summary><p id="self-key"></p></details>
 <div class="nav-foot"><a id="next" hidden></a></div>
 </section>
 <section class="card"><h2>Результат попытки</h2><p id="statusline" class="status" aria-live="polite"></p><details id="teacher" data-nosnippet data-class-hide><summary>Для преподавателя и печати</summary>
@@ -152,8 +155,29 @@ const tasks = [
   hints:['Какое выражение повторяется несколько раз? Что запрещает знаменатель?','Обозначьте t = 2ˣ. На допустимых t остаётся (t − 1)(t − 8) ≤ 0. Возвращаясь к x, сохраните исключение.'],
   mini:'Какое значение x даёт 2ˣ = 8?',miniType:'three',miniHelp:'Запишите 8 как степень двойки.',back:'Переведите и остальные границы на ось x. Вспомните, какая из них запрещена в исходном условии.',
   claim:'«При t = 2ˣ получаю промежуток 1 ≤ t ≤ 8, значит, все x из [0; 3] подходят».',witness:'Укажите значение x в этом промежутке, при котором исходное выражение не определено.',wtype:'one',reject:'Проверьте не значение t, а показатель x, при котором 2ˣ − 2 = 0.',
-  key:'t = 2ˣ > 0, t ≠ 2. После сокращения (t − 1)(t − 8) ≤ 0, откуда 1 ≤ t ≤ 8 с исключением 2. Поскольку 2ˣ строго возрастает, получаем [0; 1) ∪ (1; 3]. Точки 0 и 3 допустимы. В первом ходе отметьте, когда ученик сам записал запрет 2ˣ ≠ 2. Обоснование через знаки исходных множителей также принимается.'}
+  teacherNote:'В первом ходе отметьте, когда ученик сам записал запрет 2ˣ ≠ 2. Обоснование через знаки исходных множителей также принимается.',
+  key:'t = 2ˣ > 0, t ≠ 2. После сокращения (t − 1)(t − 8) ≤ 0, откуда 1 ≤ t ≤ 8 с исключением 2. Поскольку 2ˣ строго возрастает, получаем [0; 1) ∪ (1; 3]. Точки 0 и 3 допустимы.'}
 ];
+const moves = {
+ lesson:[
+  ['cancel', 'Разделить обе части на sin x при всех x.', 'Проверьте x = 0: обе части равны нулю. При делении на sin x этот корень потеряется.'],
+  ['expand', 'Заменить sin(2x) на 2sin x · cos x.', 'Верно. Перенесите sin x влево и вынесите общий множитель.', true]],
+ second:[
+  ['positive', 'Учесть, что 2 + sin x ≥ 1, и разделить на этот множитель.', 'Верно. Делитель всегда положителен. Запишите оставшееся уравнение.', true],
+  ['zero', 'Приравнять 2 + sin x к нулю как условие для всех решений.', 'Такое равенство потребовало бы sin x = −2. Рассмотрите допустимые значения синуса.']],
+ transfer:[
+  ['divide', 'Сократить x − 2 с обеих сторон, сохранив знак ≥ для всех x.', 'Проверьте знак делителя при x = 0 и его значение при x = 2.'],
+  ['collect', 'Перенести правую часть влево и вынести x − 2.', 'Верно. Определите знак произведения на получившихся промежутках.', true]],
+ fourth:[
+  ['domain', 'Записать x ≠ 1 и затем сократить x − 1.', 'Верно. Сохраните запрет при отборе решений.', true],
+  ['cancel', 'Сократить x − 1 и решить при всех действительных x.', 'Подставьте x = 1 в исходный знаменатель. Сокращение требует ограничения.']],
+ later:[
+  ['divide', 'Разделить на cos x при всех x.', 'Проверьте x = π/2 в исходном равенстве. Что произойдёт с этим корнем при делении?'],
+  ['expand', 'Раскрыть sin(2x) и перенести −cos x влево.', 'Верно. Вынесите общий множитель и рассмотрите обе ветви.', true]],
+ week:[
+  ['domain', 'Положить t = 2ˣ и записать t > 0, t ≠ 2.', 'Верно. Теперь можно сократить t − 2 и решить неравенство для t.', true],
+  ['cancel', 'Сократить 2ˣ − 2 для любого x.', 'Проверьте знаменатель при x = 1. Какую точку нужно исключить?']]
+};
 const prefix='mathexam.firstmove.v1.';
 const phases=$('phases'), svgNS='http://www.w3.org/2000/svg';
 const angular=['0','π/6','π/3','π/2','2π/3','5π/6','π','7π/6','4π/3','3π/2','5π/3','11π/6','2π'];
@@ -282,7 +306,8 @@ function evidence(){
  document.querySelector('.lab-notes').hidden=!state.solved;
  const t=[];
  if(state.firstResult)t.push('Первый верный ответ: '+state.firstResult+'.');
- else if(state.started)t.push(state.stuck?'Первый шаг потребовал помощи.':'Свой первый ход записан.');
+ else if(state.started)t.push(state.stuck?'Первый шаг потребовал помощи.':state.first?'Свой первый ход записан.':'Начато решение задачи.');
+ if(state.moveChoice)t.push(moves[task.id].some(m=>m[0]===state.moveChoice&&m[3])?'Первый шаг проверен.':'Первый шаг нужно исправить.');
  else t.push('Первый ход ещё не записан.');
  if(state.attempts)t.push('Проверок множества: '+state.attempts+'.');
  if(state.hints)t.push('Наводящих вопросов: '+state.hints+'.');
@@ -293,6 +318,8 @@ function evidence(){
  if(state.grade)t.push(state.grade==='full'?'Преподаватель принял обоснование.':'Обоснование требует дополнения.');
  if(!storageAvailable)t.push('В этой вкладке результат доступен до закрытия.');
  $('statusline').textContent=t.join(' ');
+ $('self-review').hidden=!state.solved;
+ if(!state.solved)$('self-review').open=false;
  $('done').hidden=!state.solved;$('next').hidden=!state.solved;$('grade').disabled=!state.solved;
  $('feedback').textContent=state.feedback;$('feedback').className=state.feedback?'result '+(state.solved?'':'error'):'';
 }
@@ -318,7 +345,7 @@ function check(){
  if(state.solved&&ok){evidence();return;}
  state.attempts++;state.solved=ok;
  if(ok&&!state.firstResult){
-  const help=state.stuck||state.hints||state.bridge||state.audit||state.key;
+  const help=state.moveOpen||state.stuck||state.hints||state.bridge||state.audit||state.key;
   state.firstResult=help?'С помощью':state.attempts===1?'С первой попытки без помощи':'После исправления';
  }
  state.feedback=ok?'Все решения отмечены верно.':error;
@@ -394,6 +421,20 @@ function printContent(keys){
   out.append(s);
  }
 }
+function renderMoves(){
+ const open=!!state.moveOpen;
+ $('try-move').hidden=open;$('try-move').setAttribute('aria-expanded',String(open));$('move-panel').hidden=!open;
+ $('move-choices').replaceChildren();
+ const choices=moves[task.id], selected=choices.find(m=>m[0]===state.moveChoice);
+ $('move-result').textContent=selected?selected[2]:'';
+ if(!open)return;
+ for(const [id,label] of choices){
+  const b=element('button',label);b.type='button';b.setAttribute('aria-pressed',String(id===state.moveChoice));
+  b.onclick=()=>{state.moveChoice=id;save();renderMoves();evidence();$('move-choices').querySelector('[aria-pressed="true"]').focus();};
+  $('move-choices').append(b);
+ }
+}
+$('try-move').onclick=()=>{state.moveOpen=true;save();renderMoves();$('move-choices').firstElementChild.focus();};
 function render(){
  const slot=tasks.findIndex(t=>t.id===location.hash.slice(1));task=tasks[slot<0?0:slot];state=read(task.id);
  for(const a of phases.children){if(a.hash==='#'+task.id)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');}
@@ -401,8 +442,11 @@ function render(){
  if(active&&phases.scrollWidth>phases.clientWidth)phases.scrollLeft+=active.getBoundingClientRect().left-phases.getBoundingClientRect().left-6;
  $('phase-label').textContent=task.label;$('task-title').textContent=task.title;domMath($('formula'),task.formula);
  $('domain').textContent=task.angles?'Решите уравнение. Найдите все значения x на отрезке [0; 2π].':'Решите неравенство в действительных числах. Укажите полное множество решений.';
+ renderMoves();
+ $('self-review').open=false;displayMathText($('self-key'),task.key);
+ $('draft-area').hidden=state.started&&!state.first;
  $('first').value=state.first;$('first').readOnly=state.started;$('commit').hidden=state.started;$('stuck').hidden=state.started;
- $('first-msg').textContent=state.started?(state.stuck?'Начали с наводящего вопроса.':'Первый ход записан. Теперь проверьте его в задаче.'):'';
+ $('first-msg').textContent=state.started?(state.stuck?'Открыт наводящий вопрос.':state.first?'Черновик сохранён в этом браузере.':''):'';
  $('work').hidden=!state.started;$('angles').hidden=!task.angles;$('intervals').hidden=!!task.angles;
  $('build-title').textContent=task.angles?'Соберите корни на окружности':'Постройте множество решений';
  if(task.angles){$('raw-roots').value=state.rawRoots;$('raw-msg').textContent=state.invalidRoots?'Проверьте запись углов и область отбора.':'';$('angle-entry').open=!!state.rawRoots&&!!(state.extraAngles.length||state.invalidRoots);renderCircle();}else{$('interval-answer').value=state.interval;numberLine();}
@@ -410,7 +454,7 @@ function render(){
  $('hint-text').textContent=task.hints.slice(0,state.hints).join(' ');$('hint').disabled=state.hints>=task.hints.length;
  $('mini').hidden=!state.bridge;$('mini-label').textContent=task.mini;$('mini-input').value=state.mini;$('mini-feedback').textContent=state.miniMessage;
  $('audit').open=false;displayMathText($('claim'),task.claim);$('witness-label').textContent=task.witness;$('witness').value=state.witness;$('audit-msg').textContent=state.auditMessage;
- $('teacher').open=false;$('key-text').hidden=true;displayMathText($('key-text'),task.key);
+ $('teacher').open=false;$('key-text').hidden=true;displayMathText($('key-text'),[task.key,task.teacherNote].filter(Boolean).join(' '));
  const next=tasks[tasks.indexOf(task)+1];$('next').href=next?'#'+next.id:document.querySelector('[data-school-home]').getAttribute('href');$('next').textContent=next?'Далее · '+next.label:'Вернуться к карте школы';
  evidence();printContent(false);
 }
@@ -425,7 +469,7 @@ for(const sym of ['(','[',';',']',')','−∞','+∞','∪']){
  };$('symbols').append(b);
 }
 $('first').oninput=()=>{if(!state.started){state.first=$('first').value;save();}};
-$('commit').onclick=()=>{if(!$('first').value.trim()){$('first-msg').textContent='Запишите, что хотите преобразовать в исходном выражении.';$('first').focus();return;}
+$('commit').onclick=()=>{
  state.first=$('first').value.trim();state.started=true;save();render();$('work').scrollIntoView({block:'nearest'});};
 $('stuck').onclick=firstHelp;
 $('check').onclick=check;

@@ -26,8 +26,8 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
 <figure><svg id="figure" viewBox="0 0 400 255" role="img" aria-labelledby="pictureTitle pictureDesc"></svg><figcaption id="caption"></figcaption></figure>
 <div id="lab" hidden><label for="slider" id="sliderLabel"></label><input id="slider" type="range"><output id="measure"></output></div></section>
 <section class="card"><h2>Ваше решение</h2>
-<div id="cold" hidden><label for="opening">Как начнёте? Запишите свою идею до разбора.</label><textarea id="opening" maxlength="450"></textarea>
-<div class="actions"><button id="submitOpening" class="go">Записать замысел</button><button id="guide">Нужен вопрос</button></div><p id="openingMessage" aria-live="polite"></p></div>
+<div id="cold" hidden><label for="opening">Мой замысел (черновик по желанию)</label><textarea id="opening" maxlength="450"></textarea>
+<div class="actions"><button id="submitOpening" class="go">Перейти к проверке</button><button id="guide">Нужен вопрос</button></div><p id="openingMessage" aria-live="polite"></p></div>
 <div id="work"><label for="first" id="firstLabel"></label><input id="first" autocomplete="off" maxlength="24">
 <label for="operation" id="operationLabel" hidden>Как связаны площади?</label><select id="operation" hidden><option value="">Выберите действие</option><option value="sum">Сложить</option><option value="diff">Найти разность</option><option value="equal">Взять одну из них</option></select>
 <p><label for="answer" id="question"></label><input id="answer" inputmode="decimal" autocomplete="off"></p>
@@ -139,7 +139,7 @@ function show(){
   $('tutor').open=false;
   const number=Number(location.hash.slice(1));index=Number.isInteger(number)&&number>0&&number<=tasks.length?number-1:0;
   const t=tasks[index],s=state();$('stage').value=index;$('heading').textContent=t.title;$('condition').textContent=t.given;$('question').textContent=t.question;
-  const cold=t.cold&&!s.opening&&!s.guided;$('cold').hidden=!cold;$('work').hidden=$('proofSection').hidden=!!cold;
+  const cold=t.cold&&!s.opening&&!s.guided&&!s.started;$('cold').hidden=!cold;$('work').hidden=$('proofSection').hidden=!!cold;
   $('firstLabel').textContent=t.idea||'';$('firstLabel').hidden=$('first').hidden=!Object.hasOwn(t,'first');
   $('operationLabel').hidden=$('operation').hidden=!t.operation;
   for(const item of ['first','operation','answer','proof','grade','opening'])$(item).value=s[item]||'';
@@ -185,7 +185,7 @@ tasks.forEach((v,i)=>$('stage').add(new Option((i+1)+' из 10 · '+v.title,Stri
 $('stage').onchange=()=>{location.hash=Number($('stage').value)+1;};window.addEventListener('hashchange',show);
 for(const id of ['first','operation','answer','proof','grade','opening'])$(id).oninput=()=>{let s=state();if(id==='opening'){s.draft=$(id).value;}else{s[id]=$(id).value;}if(['first','operation','answer'].includes(id))$('feedback').textContent='';save();updateRecord();};
 $('slider').oninput=()=>{position=Number($('slider').value);state().position=position;save();draw();};
-$('submitOpening').onclick=()=>{const v=$('opening').value.trim();if(!v){$('openingMessage').textContent='Запишите хотя бы одну связь, которую хотите проверить.';return;}state().opening=v;save();show();$('first').focus();};
+$('submitOpening').onclick=()=>{const v=$('opening').value.trim();state().started=true;state().opening=v;save();show();$('first').focus();};
 $('guide').onclick=()=>{state().guided=true;state().hinted=true;markHelp();show();};
 $('hint').onclick=()=>{state().hinted=true;markHelp();$('helpText').textContent=tasks[index].hint;};
 $('clinic').onclick=()=>{markHelp();$('mini').hidden=false;$('miniAnswer').focus();};

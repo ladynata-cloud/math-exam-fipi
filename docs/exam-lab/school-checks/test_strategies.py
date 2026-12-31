@@ -72,7 +72,8 @@ with sync_playwright() as p:
             if i>0:
                 assert not page.locator('#workbench').is_visible() and not page.locator('#answerbox').is_visible()
             if i==0:
-                click(page,'help');assert 'Сначала' in page.locator('#hintmsg').inner_text()
+                if width == 320:
+                    click(page,'help');assert page.locator('#hintmsg').inner_text() == page.evaluate('t.hints[0]')
                 click(page,'check');assert 'Заполните' in page.locator('#msg').inner_text()
                 bclick(page,'÷2');assert page.locator('.frac').inner_text().split()==['57','2']
                 bclick(page,'Отменить ход')
@@ -81,11 +82,12 @@ with sync_playwright() as p:
             assert page.locator('.trail .chip').last.inner_text()==str(n)
             if i==2:
                 click(page,'help');click(page,'help'); assert page.locator('#help').is_disabled()
-            nfield(page,0,n);submit(page);status(page,'с подсказкой' if i==2 else 'самостоятельно с первой попытки')
+            mode = 'с подсказкой' if i==2 or (i==0 and width==320) else 'самостоятельно с первой попытки'
+            nfield(page,0,n);submit(page);status(page,mode)
             if i==0:
-                page.reload();status(page,'самостоятельно с первой попытки')
+                page.reload();status(page,mode)
                 page.locator('#teacher summary').click()
-                status(page,'Ключ был открыт');status(page,'Решено: самостоятельно с первой попытки')
+                status(page,'Ключ был открыт');status(page,'Решено: '+mode)
                 page.locator('#rating').select_option(index=2)
                 status(page,'Идея верна')
                 page.locator('#boardCard summary').click()

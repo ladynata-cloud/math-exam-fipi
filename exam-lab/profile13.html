@@ -71,11 +71,11 @@
 <p class="lab-review" role="status" hidden></p>
 <noscript>Решите на бумаге sin(3x) = cos x. Отберите корни на отрезке от 0 до 5π/4 включительно. Для проверки включите JavaScript.</noscript>
 <section><h2 id="name"></h2><div class="equation" id="condition"></div><p id="ask"></p>
-<label for="idea"><strong>С какого равенства или построения начнёте?</strong></label><textarea id="idea" maxlength="1800" placeholder="Запишите первый ход или что именно мешает начать."></textarea>
-<button id="start" class="primary">Сохранить первый ход</button><p id="firstNote" class="muted" role="status"></p>
+<label for="idea"><strong>Мой первый ход (черновик по желанию)</strong></label><textarea id="idea" maxlength="1800" placeholder="Запись для себя или обсуждения с преподавателем."></textarea>
+<button id="start" class="primary">Перейти к отбору корней</button><p id="firstNote" class="muted" role="status"></p>
 </section>
 <section id="work" hidden><h2>Соберите решение</h2><p>Запишите общие серии с целым параметром и объясните, почему они охватывают все возможности.</p>
-<label for="proof">Серии и обоснование</label><textarea id="proof" maxlength="4000"></textarea>
+<label for="proof">Серии и обоснование для обсуждения с преподавателем. Тренажёр проверяет отбор корней.</label><textarea id="proof" maxlength="4000"></textarea>
 <label for="angles">Различные корни на отрезке</label><input id="angles" type="text" autocomplete="off" placeholder="Пример записи: −pi/6; 0; 5pi/6">
 <div class="row"><button id="check" class="primary">Проверить отбор</button><button id="hint" data-class-hint>Задать вопрос помощнику</button></div>
 <p id="feedback" class="live" aria-live="polite"></p><div id="clues" data-class-hint hidden class="help" aria-live="polite"></div>
@@ -170,7 +170,7 @@ function rendering(){
  $('condition').textContent=$('paperTask').textContent=t.eq;
  const ask=(id==='week'?'Найдите все абсциссы пересечений. Затем отберите те, которые лежат на отрезке ':'Решите уравнение. Затем отберите корни на отрезке ')+'['+angle(t.lo,t.d,true)+'; '+angle(t.hi,t.d,true)+'].';
  $('ask').innerHTML=$('paperAsk').innerHTML=ask;
- $('work').hidden=!s.first;$('idea').value=s.first;$('idea').readOnly=!!s.first;$('start').hidden=!!s.first;$('firstNote').textContent=s.first?'Первый ход записан. Теперь выведите все серии и отберите корни.':'';
+ const started=!!(s.started||s.first);$('work').hidden=!started;$('idea').value=s.first;$('idea').readOnly=started;$('start').hidden=started;$('firstNote').textContent=s.first?'Первый ход записан. Теперь выведите все серии и отберите корни.':'';
  $('proof').value=s.proof;$('angles').value=s.raw;$('feedback').textContent=s.feedback;
  $('model').open=false;$('probe').min=t.lo;$('probe').max=t.hi;$('probe').value=t.lo;
  const btext=t.b===1?'x':t.b+'x';
@@ -179,7 +179,7 @@ function rendering(){
  $('key').hidden=true;$('showKey').hidden=false;$('copyNote').textContent='';$('copyFallback').hidden=true;clues();status();showModel();
 }
 $('mode').onchange=()=>location.hash=$('mode').value;window.addEventListener('hashchange',rendering);
-$('start').onclick=()=>{const v=$('idea').value.trim();if(!v){$('firstNote').textContent='Запишите свою идею или слова «пока не знаю». Модель откроется после этого.';return}s.first=v;save();rendering();$('proof').focus()};
+$('start').onclick=()=>{const v=$('idea').value.trim();s.started=true;s.first=v;save();rendering();$('angles').focus()};
 $('proof').oninput=()=>{s.proof=$('proof').value;save()};
 $('angles').oninput=()=>{s.raw=$('angles').value;s.feedback='';s.done=false;save();$('feedback').textContent='';status()};
 $('model').ontoggle=()=>{if($('model').open){s.model=true;save();status()}};
@@ -187,7 +187,7 @@ $('probe').oninput=showModel;
 $('add').onclick=()=>{const v=angle(Number($('probe').value),t.d);$('angles').value+=($('angles').value.trim()?'; ':'')+v;$('angles').oninput()};
 $('hint').onclick=()=>{s.tips=Math.min(t.tips.length,s.tips+1);save();clues();status()};
 $('check').onclick=()=>{
- const raw=$('angles').value.trim(),proof=$('proof').value.trim();if(!proof||!raw){$('feedback').textContent=!proof?'Запишите общие серии и свой довод, даже если один из шагов пока вызывает вопрос.':'Перечислите корни через точку с запятой.';return}
+ const raw=$('angles').value.trim();if(!raw){$('feedback').textContent='Перечислите корни через точку с запятой.';return}
  const parts=raw.split(/[;,\n]/).map(x=>readAngle(x,t.d));if(!parts.every(Number.isFinite)){ $('feedback').textContent='Используйте точные углы вида −3π/4, pi/2 или 0. Разделите записи точкой с запятой.';return }
  if(s.done){$('feedback').textContent=s.feedback;return}
  s.tries++;const expected=all(t);let msg;
