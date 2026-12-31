@@ -345,10 +345,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "7c75973728df306e1108167a6fc987889303cc9c5a6ac997af7b4bfd1262948b",
-      "afterSha256": "f910fbf6ed3369ffee31b9e2c3b9a2c9c429155d85aad4e066320196c8307b51",
+      "beforeSha256": "15cfa039ff50926fc6ab597bf2bb69be99ef1580ac56eca75072619e1deedcde",
+      "afterSha256": "dca168b7c1e7552185029ae4fa1d9baf23c351519e773c2a92e5ccc0e2e346f6",
       "placement": "before-head-close",
-      "sourceSha": "f81ab4e835cfa9c7300d64ec77921f18461b3185"
+      "sourceSha": "8c4ac4af3efce6f100a14aff6a9a35bbb3890fe5"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -12199,6 +12199,21 @@
       "previousBinding": {
         "beforeSha256": "505be6225298210b87bf75e140dc5983fc6c89b7f22e328d2027d73a16753988",
         "afterSha256": "bf6a34d0be1ba0455ec567b6fe00b7d79f163a9a51a2fd3d081a71b515695100",
+        "placement": "before-head-close"
+      },
+      "reason": "Connect the profile course, lessons and classroom links while retaining the public navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "f81ab4e835cfa9c7300d64ec77921f18461b3185",
+      "sourceBaseSha": "8c4ac4af3efce6f100a14aff6a9a35bbb3890fe5",
+      "task": "docs/tasks/MATHEXAM_CLASS_AND_PROFILE.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7c75973728df306e1108167a6fc987889303cc9c5a6ac997af7b4bfd1262948b",
+        "afterSha256": "f910fbf6ed3369ffee31b9e2c3b9a2c9c429155d85aad4e066320196c8307b51",
         "placement": "before-head-close"
       },
       "reason": "Connect the profile course, lessons and classroom links while retaining the public navigator pair.",
