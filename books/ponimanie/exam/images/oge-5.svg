@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">При заказе 13 карт экономия на печати составляет 117 рублей. При 14 картах она равна 126 рублям и покрывает доставку за 120 рублей.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="300" y="33" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">Экономия на печати и доставка</text>
+    <polyline points="33,135 574,135" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polyline points="564.24,140.08 574,135 564.24,129.92" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polyline points="50,129 50,141" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="82,129 82,141" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="114,129 114,141" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="146,129 146,141" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="178,129 178,141" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="210,129 210,141" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="242,129 242,141" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="274,129 274,141" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="306,129 306,141" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="338,129 338,141" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="370,129 370,141" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="402,129 402,141" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="434,129 434,141" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="466,129 466,141" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="498,129 498,141" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="530,129 530,141" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="274,62 274,158" stroke="#123337" stroke-width="2.5" fill="none" stroke-dasharray="7 6"/>
+    <text x="274" y="184" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">120 ₽</text>
+    <text x="274" y="213" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#123337">доставка</text>
+    <circle cx="178" cy="135" r="6" stroke="#a33c1e" stroke-width="3" fill="#a33c1e"/>
+    <text x="178" y="82" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">13 карт</text>
+    <text x="178" y="112" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#a33c1e">117 ₽</text>
+    <text x="113" y="184" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#a33c1e">Не хватает 3 ₽</text>
+    <circle cx="466" cy="135" r="6" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <text x="466" y="82" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">14 карт</text>
+    <text x="466" y="112" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#006456">126 ₽</text>
+    <text x="466" y="184" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#006456">Выгода 6 ₽</text>
+  </g>
+</svg>

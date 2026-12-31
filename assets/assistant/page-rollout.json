@@ -222,10 +222,10 @@
       "placement": "before-head-close"
     },
     "books/index.html": {
-      "beforeSha256": "c55b6b7c9fef05d4ee926bbc2e60cbab29883870a699922c995879fe7c71d185",
-      "afterSha256": "3e3ee438a66d3b60f9ad9a40b02e71e03c6e6ba32b6bc1e5a4d5c275eac935bc",
+      "beforeSha256": "2691a4de3c90ca16f417a2d903de3344c38bf63419078a92059b958633269b9d",
+      "afterSha256": "6e2610ab4f45c51368367d2bd785d957168024d788ef0a4a61dbf6f3746ca230",
       "placement": "before-head-close",
-      "sourceSha": "e8f705273f5283f886139720cc243505a55f2387"
+      "sourceSha": "9400a13303dac8b5cd208358ea5c3736e0ce335a"
     },
     "courses/vilenkin-5-part-1/index.html": {
       "beforeSha256": "384cf52aa78492c12001364e49fc891ac8acb18369b79c21ca3f827e8a3ef648",
@@ -11865,6 +11865,22 @@
         "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142"
       },
       "reason": "Add a teacher guide link to the school mathematics library.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "e8f705273f5283f886139720cc243505a55f2387",
+      "sourceBaseSha": "9400a13303dac8b5cd208358ea5c3736e0ce335a",
+      "task": "docs/tasks/EXAM_TRANSFER_65.md",
+      "changedPaths": [
+        "books/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c55b6b7c9fef05d4ee926bbc2e60cbab29883870a699922c995879fe7c71d185",
+        "afterSha256": "3e3ee438a66d3b60f9ad9a40b02e71e03c6e6ba32b6bc1e5a4d5c275eac935bc",
+        "placement": "before-head-close",
+        "sourceSha": "e8f705273f5283f886139720cc243505a55f2387"
+      },
+      "reason": "Add links to the teacher edition for three exam books.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],

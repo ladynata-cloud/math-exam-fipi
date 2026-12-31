@@ -1,6 +1,9 @@
 *.pdf
 !/books/ponimanie/teacher.pdf
 !/books/ponimanie/pupils.pdf
+!/books/ponimanie/exam/*-pupils.pdf
+!/books/ponimanie/exam/*-teacher.pdf
+!/books/ponimanie/exam/discussions.pdf
 !/trainers/Vilenkin_5_35_120.pdf
 !/trainers/lesson-practice/orchard/practice-a.pdf
 !/trainers/lesson-practice/orchard/practice-b.pdf

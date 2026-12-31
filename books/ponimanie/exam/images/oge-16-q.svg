@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Начальное положение точки C на большей дуге AB. Меньшая дуга AB равна 112°.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="159" cy="124" r="99" stroke="#123337" stroke-width="2.5" fill="#ffffff"/>
+    <polyline points="214.36,41.93 67.21,86.91 214.36,206.07" stroke="#006456" stroke-width="3" fill="none"/>
+    <polyline points="214.36,206.07 217.19,204.09 219.95,202.01 222.64,199.84 225.24,197.57 227.77,195.21 230.21,192.77 232.57,190.24 234.84,187.64 237.01,184.95 239.09,182.19 241.07,179.36 242.96,176.46 244.74,173.5 246.41,170.48 247.98,167.4 249.44,164.27 250.79,161.09 252.03,157.86 253.15,154.59 254.16,151.29 255.06,147.95 255.84,144.58 256.5,141.19 257.04,137.78 257.46,134.35 257.76,130.91 257.94,127.46 258,124 257.94,120.54 257.76,117.09 257.46,113.65 257.04,110.22 256.5,106.81 255.84,103.42 255.06,100.05 254.16,96.71 253.15,93.41 252.03,90.14 250.79,86.91 249.44,83.73 247.98,80.6 246.41,77.52 244.74,74.5 242.96,71.54 241.07,68.64 239.09,65.81 237.01,63.05 234.84,60.36 232.57,57.76 230.21,55.23 227.77,52.79 225.24,50.43 222.64,48.16 219.95,45.99 217.19,43.91 214.36,41.93" stroke="#a33c1e" stroke-width="5" fill="none"/>
+    <circle cx="214.36" cy="41.93" r="4" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <circle cx="214.36" cy="206.07" r="4" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <circle cx="67.21" cy="86.91" r="4" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="234" y="35" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">A</text>
+    <text x="234" y="228" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">B</text>
+    <text x="44.21" y="94.91" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">C</text>
+    <text x="303" y="132" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">112°</text>
+    <text x="463" y="84" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Вначале</text>
+    <text x="463" y="128" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">C на большей</text>
+    <text x="463" y="157" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">дуге AB</text>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Первые 45 метров камень прошёл за три секунды. Следующие 80 метров он прошёл за четвёртую и пятую секунды падения.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="50" y="95" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">0 м</text>
+    <polyline points="50,108 50,145" stroke="#123337" stroke-width="3" fill="none"/>
+    <text x="50" y="174" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">0 с</text>
+    <text x="230" y="95" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">45 м</text>
+    <polyline points="230,108 230,145" stroke="#123337" stroke-width="3" fill="none"/>
+    <text x="230" y="174" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">3 с</text>
+    <text x="550" y="95" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">125 м</text>
+    <polyline points="550,108 550,145" stroke="#123337" stroke-width="3" fill="none"/>
+    <text x="550" y="174" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">5 с</text>
+    <polyline points="50,126 230,126" stroke="#34468b" stroke-width="5" fill="none"/>
+    <polyline points="230,126 550,126" stroke="#006456" stroke-width="7" fill="none"/>
+    <polyline points="230,42 230,64" stroke="#006456" stroke-width="2" fill="none"/>
+    <polyline points="230,186 230,211" stroke="#006456" stroke-width="2" fill="none"/>
+    <polyline points="550,42 550,64" stroke="#006456" stroke-width="2" fill="none"/>
+    <polyline points="550,186 550,211" stroke="#006456" stroke-width="2" fill="none"/>
+    <polyline points="230,42 550,42" stroke="#006456" stroke-width="2" fill="none"/>
+    <polygon points="346,18 434,18 434,62 346,62" stroke="none" stroke-width="0" fill="#b6e5d9"/>
+    <text x="390" y="49" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123337">80 м</text>
+    <polyline points="230,211 550,211" stroke="#006456" stroke-width="2" fill="none"/>
+    <polygon points="284,189 496,189 496,233 284,233" stroke="none" stroke-width="0" fill="#b6e5d9"/>
+    <text x="390" y="219" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">5 с − 3 с = 2 с</text>
+    <text x="50" y="47" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#34468b">Путь</text>
+    <text x="70" y="218" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#34468b">На часах</text>
+  </g>
+</svg>

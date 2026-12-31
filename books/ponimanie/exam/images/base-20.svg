@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Первая машина печатает по 1500 листов четыре часа подряд. Вторая начинает позже и печатает по 1000 листов только три часа.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="151" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">0 ч</text>
+    <polyline points="151,47 151,172" stroke="#123337" stroke-width="1.7" fill="none" stroke-dasharray="7 6"/>
+    <text x="252" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">1 ч</text>
+    <polyline points="252,47 252,172" stroke="#123337" stroke-width="1.7" fill="none" stroke-dasharray="7 6"/>
+    <text x="353" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">2 ч</text>
+    <polyline points="353,47 353,172" stroke="#123337" stroke-width="1.7" fill="none" stroke-dasharray="7 6"/>
+    <text x="454" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">3 ч</text>
+    <polyline points="454,47 454,172" stroke="#123337" stroke-width="1.7" fill="none" stroke-dasharray="7 6"/>
+    <text x="555" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">4 ч</text>
+    <polyline points="555,47 555,172" stroke="#123337" stroke-width="1.7" fill="none" stroke-dasharray="7 6"/>
+    <text x="22" y="91" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Первая</text>
+    <polygon points="151,59 252,59 252,108 151,108" stroke="#006456" stroke-width="2" fill="#b6e5d9"/>
+    <text x="201.5" y="92" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">1500</text>
+    <polygon points="252,59 353,59 353,108 252,108" stroke="#006456" stroke-width="2" fill="#b6e5d9"/>
+    <text x="302.5" y="92" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">1500</text>
+    <polygon points="353,59 454,59 454,108 353,108" stroke="#006456" stroke-width="2" fill="#b6e5d9"/>
+    <text x="403.5" y="92" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">1500</text>
+    <polygon points="454,59 555,59 555,108 454,108" stroke="#006456" stroke-width="2" fill="#b6e5d9"/>
+    <text x="504.5" y="92" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">1500</text>
+    <text x="22" y="153" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Вторая</text>
+    <polygon points="252,121 353,121 353,170 252,170" stroke="#34468b" stroke-width="2" fill="#ffffff"/>
+    <text x="302.5" y="154" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">1000</text>
+    <polygon points="353,121 454,121 454,170 353,170" stroke="#34468b" stroke-width="2" fill="#ffffff"/>
+    <text x="403.5" y="154" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">1000</text>
+    <polygon points="454,121 555,121 555,170 454,170" stroke="#34468b" stroke-width="2" fill="#ffffff"/>
+    <text x="504.5" y="154" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">1000</text>
+    <text x="300" y="224" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">4 · 1500 + 3 · 1000 = 9000 листов</text>
+  </g>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">При запасе не менее десяти минут время 8:00 допустимо. Если запас строго больше десяти минут, точка 8:00 исключается.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="104" y="32" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">А</text>
+    <text x="104" y="60" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">7:46</text>
+    <polyline points="104,70 104,105" stroke="#34468b" stroke-width="1.8" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="104,146 104,193" stroke="#34468b" stroke-width="1.8" fill="none" stroke-dasharray="7 6"/>
+    <text x="342" y="32" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">Б</text>
+    <text x="342" y="60" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">8:00</text>
+    <polyline points="342,70 342,105" stroke="#34468b" stroke-width="1.8" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="342,146 342,193" stroke="#34468b" stroke-width="1.8" fill="none" stroke-dasharray="7 6"/>
+    <text x="512" y="32" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">Поезд</text>
+    <text x="512" y="60" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">8:10</text>
+    <polyline points="512,70 512,105" stroke="#34468b" stroke-width="1.8" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="512,146 512,193" stroke="#34468b" stroke-width="1.8" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="37,94 565,94" stroke="#123337" stroke-width="2.6" fill="none"/>
+    <polyline points="555.24,99.08 565,94 555.24,88.92" stroke="#123337" stroke-width="2.6" fill="none"/>
+    <polyline points="37,94 342,94" stroke="#006456" stroke-width="6" fill="none"/>
+    <circle cx="104" cy="94" r="7" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <circle cx="342" cy="94" r="9" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <polyline points="512,84 512,104" stroke="#123337" stroke-width="3" fill="none"/>
+    <text x="181" y="131" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">Запас ≥ 10 мин</text>
+    <text x="458" y="131" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">Б подходит</text>
+    <polyline points="37,193 565,193" stroke="#123337" stroke-width="2.6" fill="none"/>
+    <polyline points="555.24,198.08 565,193 555.24,187.92" stroke="#123337" stroke-width="2.6" fill="none"/>
+    <polyline points="37,193 342,193" stroke="#006456" stroke-width="6" fill="none"/>
+    <circle cx="104" cy="193" r="7" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <circle cx="342" cy="193" r="9" stroke="#a33c1e" stroke-width="3" fill="#ffffff"/>
+    <polyline points="512,183 512,203" stroke="#123337" stroke-width="3" fill="none"/>
+    <text x="181" y="230" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">Запас &gt; 10 мин</text>
+    <text x="458" y="230" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">Б не подходит</text>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Масса всего раствора после долива прежняя. За каждую замену масса соли уменьшается до четырёх пятых. Сначала было 10 килограммов соли, затем 8 и в конце 6,4.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="300" y="34" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123337">Сколько соли в 40 кг раствора</text>
+    <text x="151" y="85" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">Вначале</text>
+    <polygon points="170,59 480,59 480,96 170,96" stroke="#d1dfdc" stroke-width="2" fill="#ffffff"/>
+    <polygon points="170,59 480,59 480,96 170,96" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="534" y="85" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">10 кг</text>
+    <text x="151" y="147" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">1-я замена</text>
+    <polygon points="170,121 480,121 480,158 170,158" stroke="#d1dfdc" stroke-width="2" fill="#ffffff"/>
+    <polygon points="170,121 418,121 418,158 170,158" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="534" y="147" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">8 кг</text>
+    <text x="151" y="209" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">2-я замена</text>
+    <polygon points="170,183 480,183 480,220 170,220" stroke="#d1dfdc" stroke-width="2" fill="#ffffff"/>
+    <polygon points="170,183 368.4,183 368.4,220 170,220" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="534" y="209" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">6,4 кг</text>
+  </g>
+</svg>

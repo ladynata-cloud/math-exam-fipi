@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">На графике производной точка P даёт значение f′(−1) = 4. Наклон касательной равен минус двум.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="94,151 512,151" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="502.24,156.08 512,151 502.24,145.92" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="291,226 291,15" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="296.08,24.76 291,15 285.92,24.76" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <text x="528" y="158" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">x</text>
+    <text x="313" y="34" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">y</text>
+    <polyline points="250.2,21.4 354.6,230.2" stroke="#006456" stroke-width="4" fill="none"/>
+    <circle cx="267" cy="55" r="6" stroke="#a33c1e" stroke-width="3" fill="#a33c1e"/>
+    <circle cx="339" cy="199" r="6" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <polyline points="267,55 267,151" stroke="#a33c1e" stroke-width="2.3" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="267,55 291,55" stroke="#a33c1e" stroke-width="3" fill="none"/>
+    <text x="262" y="180" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#a33c1e">−1</text>
+    <text x="311" y="62" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#a33c1e">4</text>
+    <text x="241" y="52" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">P</text>
+    <text x="136" y="100" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#a33c1e">f′(−1) = 4</text>
+    <text x="442" y="109" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">Наклон −2</text>
+    <text x="365" y="212" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">Q</text>
+  </g>
+</svg>

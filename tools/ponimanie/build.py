@@ -89,6 +89,7 @@ def teacher():
       <a href="#g9">Сравнить два условия ↓</a>
     </aside>
   </section>
+  <p><a href="/books/ponimanie/exam/">Готовите к ОГЭ или ЕГЭ?</a> Выберите номер из одной из трёх книг. Соберите лист на урок и отдельную работу для повторения.</p>
   <h2 id="classes">Выберите класс</h2>
   <nav class="choices" aria-label="Классы и темы">
 {nav}

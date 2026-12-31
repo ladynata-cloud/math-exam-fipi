@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Расписание до вокзала. Автобусы А, Б и В отправляются в 7:10, 7:18 и 7:26 и прибывают в 7:46, 8:00 и 8:12 соответственно.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="26,20 574,20 574,228 26,228" stroke="#006456" stroke-width="2.5" fill="#ffffff"/>
+    <polygon points="26,20 574,20 574,72 26,72" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <polyline points="26,124 574,124" stroke="#d1dfdc" stroke-width="2" fill="none"/>
+    <polyline points="26,176 574,176" stroke="#d1dfdc" stroke-width="2" fill="none"/>
+    <polyline points="132,20 132,228" stroke="#006456" stroke-width="1.6" fill="none"/>
+    <polyline points="372,20 372,228" stroke="#006456" stroke-width="1.6" fill="none"/>
+    <text x="79" y="54" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">Рейс</text>
+    <text x="252" y="54" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">Отправление</text>
+    <text x="473" y="54" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">Прибытие</text>
+    <text x="79" y="106" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#123337">А</text>
+    <text x="252" y="106" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#123337">7:10</text>
+    <text x="473" y="106" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#123337">7:46</text>
+    <text x="79" y="158" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#123337">Б</text>
+    <text x="252" y="158" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#123337">7:18</text>
+    <text x="473" y="158" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#123337">8:00</text>
+    <text x="79" y="210" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#123337">В</text>
+    <text x="252" y="210" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#123337">7:26</text>
+    <text x="473" y="210" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#123337">8:12</text>
+  </g>
+</svg>

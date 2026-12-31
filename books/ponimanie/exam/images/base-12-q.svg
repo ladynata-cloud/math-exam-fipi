@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Первый параллелограмм. Сторона AB равна 16 см, AD равна 10 см. Высота из D к AB равна 8 см.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="109,196 405,196 516,48 220,48" stroke="#006456" stroke-width="3" fill="#b6e5d9"/>
+    <polyline points="220,48 220,196" stroke="#34468b" stroke-width="2.8" fill="none"/>
+    <polyline points="220,181 235,181 235,196" stroke="#34468b" stroke-width="2.3" fill="none"/>
+    <text x="257" y="231" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123337">16 см</text>
+    <text x="103" y="121" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">10 см</text>
+    <text x="272" y="130" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#34468b">8 см</text>
+    <text x="91" y="210" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">A</text>
+    <text x="419" y="215" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">B</text>
+    <text x="534" y="49" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">C</text>
+    <text x="208" y="37" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">D</text>
+  </g>
+</svg>

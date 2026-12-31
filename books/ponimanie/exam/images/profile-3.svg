@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Сечение параллельно основанию. От вершины до сечения осталось две трети каждого бокового ребра и восемь двадцать седьмых объёма.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="164,22 79.33,132.67 172,156 256.67,128" stroke="none" stroke-width="3" fill="#b6e5d9"/>
+    <polygon points="79.33,132.67 172,156 256.67,128" stroke="none" stroke-width="3" fill="#ffd1ab"/>
+    <polyline points="37,188 303,181" stroke="#34468b" stroke-width="2.3" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="79.33,132.67 256.67,128" stroke="#a33c1e" stroke-width="2.5" fill="none" stroke-dasharray="7 6"/>
+    <polygon points="164,22 37,188 176,223 303,181" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="164,22 176,223" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="79.33,132.67 172,156 256.67,128" stroke="#a33c1e" stroke-width="4" fill="none"/>
+    <text x="65" y="75" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">2 доли</text>
+    <text x="37" y="157" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">1</text>
+    <text x="454" y="60" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">Доля ребра</text>
+    <text x="454" y="98" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">2/(2 + 1) = 2/3</text>
+    <polyline points="334,124 573,124" stroke="#d1dfdc" stroke-width="2" fill="none"/>
+    <text x="454" y="163" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">Объём</text>
+    <text x="454" y="201" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">216 · (2/3)³ = 64 см³</text>
+  </g>
+</svg>

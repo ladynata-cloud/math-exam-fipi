@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Над первыми тринадцатью флажками стоят номера от 1 до 13, снизу от 0 до 12. После смены нумерации флажок № 12 оказался на одну позицию дальше.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="48" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">Было</text>
+    <text x="48" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">Стало</text>
+    <polyline points="92,132 550,132" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="569" y="134" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#123337">…</text>
+    <polyline points="114,126 114,70" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polygon points="114,70 136,79 114,88" stroke="#34468b" stroke-width="1.5" fill="#34468b"/>
+    <polyline points="114,122 114,140" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="114" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">1</text>
+    <text x="114" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">0</text>
+    <polyline points="149,126 149,70" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polygon points="149,70 171,79 149,88" stroke="#34468b" stroke-width="1.5" fill="#34468b"/>
+    <polyline points="149,122 149,140" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="149" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">2</text>
+    <text x="149" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">1</text>
+    <polyline points="184,126 184,70" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polygon points="184,70 206,79 184,88" stroke="#34468b" stroke-width="1.5" fill="#34468b"/>
+    <polyline points="184,122 184,140" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="184" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">3</text>
+    <text x="184" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">2</text>
+    <polyline points="219,126 219,70" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polygon points="219,70 241,79 219,88" stroke="#34468b" stroke-width="1.5" fill="#34468b"/>
+    <polyline points="219,122 219,140" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="219" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">4</text>
+    <text x="219" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">3</text>
+    <polyline points="254,126 254,70" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polygon points="254,70 276,79 254,88" stroke="#34468b" stroke-width="1.5" fill="#34468b"/>
+    <polyline points="254,122 254,140" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="254" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">5</text>
+    <text x="254" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">4</text>
+    <polyline points="289,126 289,70" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polygon points="289,70 311,79 289,88" stroke="#34468b" stroke-width="1.5" fill="#34468b"/>
+    <polyline points="289,122 289,140" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="289" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">6</text>
+    <text x="289" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">5</text>
+    <polyline points="324,126 324,70" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polygon points="324,70 346,79 324,88" stroke="#34468b" stroke-width="1.5" fill="#34468b"/>
+    <polyline points="324,122 324,140" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="324" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">7</text>
+    <text x="324" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">6</text>
+    <polyline points="359,126 359,70" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polygon points="359,70 381,79 359,88" stroke="#34468b" stroke-width="1.5" fill="#34468b"/>
+    <polyline points="359,122 359,140" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="359" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">8</text>
+    <text x="359" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">7</text>
+    <polyline points="394,126 394,70" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polygon points="394,70 416,79 394,88" stroke="#34468b" stroke-width="1.5" fill="#34468b"/>
+    <polyline points="394,122 394,140" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="394" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">9</text>
+    <text x="394" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">8</text>
+    <polyline points="429,126 429,70" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polygon points="429,70 451,79 429,88" stroke="#34468b" stroke-width="1.5" fill="#34468b"/>
+    <polyline points="429,122 429,140" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="429" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">10</text>
+    <text x="429" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">9</text>
+    <polyline points="464,126 464,70" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polygon points="464,70 486,79 464,88" stroke="#34468b" stroke-width="1.5" fill="#34468b"/>
+    <polyline points="464,122 464,140" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="464" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">11</text>
+    <text x="464" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">10</text>
+    <polyline points="499,126 499,70" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polygon points="499,70 521,79 499,88" stroke="#006456" stroke-width="1.5" fill="#006456"/>
+    <polyline points="499,122 499,140" stroke="#123337" stroke-width="2" fill="none"/>
+    <circle cx="499" cy="40" r="17" stroke="#006456" stroke-width="2.5" fill="#ffffff"/>
+    <text x="499" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#006456">12</text>
+    <text x="499" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">11</text>
+    <polyline points="534,126 534,70" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polygon points="534,70 556,79 534,88" stroke="#a33c1e" stroke-width="1.5" fill="#a33c1e"/>
+    <polyline points="534,122 534,140" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="534" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">13</text>
+    <circle cx="534" cy="169" r="17" stroke="#a33c1e" stroke-width="2.5" fill="#ffffff"/>
+    <text x="534" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#a33c1e">12</text>
+    <text x="114" y="220" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">7 м</text>
+    <text x="563" y="220" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#a33c1e">55 м</text>
+    <polyline points="149,187 149,198 184,198 184,187" stroke="#006456" stroke-width="2" fill="none"/>
+    <text x="166.5" y="225" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#006456">4 м</text>
+  </g>
+</svg>

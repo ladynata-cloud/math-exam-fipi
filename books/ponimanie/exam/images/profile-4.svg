@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Восемь разных карточек. Подходят пять с числами 1, 2, 3, 4 и 6. Карточек с семёркой две.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="300" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123337">Какие числа делят 24?</text>
+    <polygon points="34,62 90,62 90,141 34,141" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="62" y="112" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" font-weight="700" fill="#006456">1</text>
+    <polyline points="53,160 60,167 72,153" stroke="#006456" stroke-width="4" fill="none"/>
+    <polygon points="102,62 158,62 158,141 102,141" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="130" y="112" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" font-weight="700" fill="#006456">2</text>
+    <polyline points="121,160 128,167 140,153" stroke="#006456" stroke-width="4" fill="none"/>
+    <polygon points="170,62 226,62 226,141 170,141" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="198" y="112" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" font-weight="700" fill="#006456">3</text>
+    <polyline points="189,160 196,167 208,153" stroke="#006456" stroke-width="4" fill="none"/>
+    <polygon points="238,62 294,62 294,141 238,141" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="266" y="112" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" font-weight="700" fill="#006456">4</text>
+    <polyline points="257,160 264,167 276,153" stroke="#006456" stroke-width="4" fill="none"/>
+    <polygon points="306,62 362,62 362,141 306,141" stroke="#123337" stroke-width="2.5" fill="#ffffff"/>
+    <text x="334" y="112" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" font-weight="700" fill="#123337">5</text>
+    <polygon points="374,62 430,62 430,141 374,141" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="402" y="112" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" font-weight="700" fill="#006456">6</text>
+    <polyline points="393,160 400,167 412,153" stroke="#006456" stroke-width="4" fill="none"/>
+    <polygon points="442,62 498,62 498,141 442,141" stroke="#123337" stroke-width="2.5" fill="#ffffff"/>
+    <text x="470" y="112" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" font-weight="700" fill="#123337">7</text>
+    <polygon points="510,62 566,62 566,141 510,141" stroke="#123337" stroke-width="2.5" fill="#ffffff"/>
+    <text x="538" y="112" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" font-weight="700" fill="#123337">7</text>
+    <polyline points="444,153 444,165 564,165 564,153" stroke="#a33c1e" stroke-width="3" fill="none"/>
+    <text x="504" y="203" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#a33c1e">2 карточки</text>
+    <text x="201" y="211" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#006456">5 из 8</text>
+  </g>
+</svg>

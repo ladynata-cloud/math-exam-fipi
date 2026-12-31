@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Основание H высоты лежит за A. Отрезок AB длиной 4 дополняет HA до HB.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="146,199 202,199 76,31" stroke="#006456" stroke-width="3.5" fill="#eef6f3"/>
+    <polyline points="76,199 146,199" stroke="#123337" stroke-width="2.5" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="76,31 76,199" stroke="#a33c1e" stroke-width="2.8" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="76,185 90,185 90,199" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <text x="146" y="229" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">A</text>
+    <text x="202" y="229" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">B</text>
+    <text x="76" y="229" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">H</text>
+    <text x="55" y="39" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">C</text>
+    <text x="52" y="155" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">12</text>
+    <text x="111" y="186" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">5</text>
+    <text x="169" y="186" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#006456">4</text>
+    <text x="411" y="63" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">H → A → B</text>
+    <text x="343" y="113" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">HA = 5</text>
+    <text x="479" y="113" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">HB = 9</text>
+    <polyline points="273,142 549,142" stroke="#d1dfdc" stroke-width="2" fill="none"/>
+    <text x="411" y="188" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#006456">AB = 9 − 5 = 4</text>
+  </g>
+</svg>

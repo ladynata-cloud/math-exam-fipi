@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Обе части уравнения отложены от одного и того же числа 3x. Отступы на 12 и на 9 единиц влево всегда дают точки на расстоянии 3.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="502,42 502,195" stroke="#123337" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+    <text x="502" y="32" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">3x</text>
+    <polyline points="502,77 94,77" stroke="#006456" stroke-width="4" fill="none"/>
+    <polyline points="106.42,70.54 94,77 106.42,83.46" stroke="#006456" stroke-width="4" fill="none"/>
+    <text x="298" y="63" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">−12</text>
+    <circle cx="502" cy="77" r="4" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <circle cx="94" cy="77" r="4" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <text x="94" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">3x − 12</text>
+    <polyline points="502,171 196,171" stroke="#a33c1e" stroke-width="4" fill="none"/>
+    <polyline points="208.42,164.54 196,171 208.42,177.46" stroke="#a33c1e" stroke-width="4" fill="none"/>
+    <text x="349" y="157" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#a33c1e">−9</text>
+    <circle cx="502" cy="171" r="4" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <circle cx="196" cy="171" r="4" stroke="#a33c1e" stroke-width="3" fill="#a33c1e"/>
+    <text x="196" y="215" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">3x − 9</text>
+    <polyline points="94,85 94,134" stroke="#006456" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="196,113 196,162" stroke="#a33c1e" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="94,115 94,123 196,123 196,115" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="145" y="114" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">3</text>
+  </g>
+</svg>

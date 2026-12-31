@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">В строках числа первого списка, в столбцах второго. Нечётные суммы выделены. В нечётных строках их четыре, в чётных шесть.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="87" y="39" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">1</text>
+    <text x="138" y="39" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">2</text>
+    <text x="189" y="39" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">3</text>
+    <text x="240" y="39" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">4</text>
+    <text x="291" y="39" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">5</text>
+    <text x="36" y="80" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">1</text>
+    <polygon points="61.5,50.5 112.5,50.5 112.5,93.5 61.5,93.5" stroke="#006456" stroke-width="1.5" fill="#ffffff"/>
+    <text x="87" y="80" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">2</text>
+    <polygon points="112.5,50.5 163.5,50.5 163.5,93.5 112.5,93.5" stroke="#006456" stroke-width="1.5" fill="#b6e5d9"/>
+    <text x="138" y="80" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">3</text>
+    <polygon points="163.5,50.5 214.5,50.5 214.5,93.5 163.5,93.5" stroke="#006456" stroke-width="1.5" fill="#ffffff"/>
+    <text x="189" y="80" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">4</text>
+    <polygon points="214.5,50.5 265.5,50.5 265.5,93.5 214.5,93.5" stroke="#006456" stroke-width="1.5" fill="#b6e5d9"/>
+    <text x="240" y="80" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">5</text>
+    <polygon points="265.5,50.5 316.5,50.5 316.5,93.5 265.5,93.5" stroke="#006456" stroke-width="1.5" fill="#ffffff"/>
+    <text x="291" y="80" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">6</text>
+    <text x="36" y="123" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">2</text>
+    <polygon points="61.5,93.5 112.5,93.5 112.5,136.5 61.5,136.5" stroke="#006456" stroke-width="1.5" fill="#b6e5d9"/>
+    <text x="87" y="123" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">3</text>
+    <polygon points="112.5,93.5 163.5,93.5 163.5,136.5 112.5,136.5" stroke="#006456" stroke-width="1.5" fill="#ffffff"/>
+    <text x="138" y="123" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">4</text>
+    <polygon points="163.5,93.5 214.5,93.5 214.5,136.5 163.5,136.5" stroke="#006456" stroke-width="1.5" fill="#b6e5d9"/>
+    <text x="189" y="123" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">5</text>
+    <polygon points="214.5,93.5 265.5,93.5 265.5,136.5 214.5,136.5" stroke="#006456" stroke-width="1.5" fill="#ffffff"/>
+    <text x="240" y="123" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">6</text>
+    <polygon points="265.5,93.5 316.5,93.5 316.5,136.5 265.5,136.5" stroke="#006456" stroke-width="1.5" fill="#b6e5d9"/>
+    <text x="291" y="123" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">7</text>
+    <text x="36" y="166" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">3</text>
+    <polygon points="61.5,136.5 112.5,136.5 112.5,179.5 61.5,179.5" stroke="#006456" stroke-width="1.5" fill="#ffffff"/>
+    <text x="87" y="166" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">4</text>
+    <polygon points="112.5,136.5 163.5,136.5 163.5,179.5 112.5,179.5" stroke="#006456" stroke-width="1.5" fill="#b6e5d9"/>
+    <text x="138" y="166" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">5</text>
+    <polygon points="163.5,136.5 214.5,136.5 214.5,179.5 163.5,179.5" stroke="#006456" stroke-width="1.5" fill="#ffffff"/>
+    <text x="189" y="166" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">6</text>
+    <polygon points="214.5,136.5 265.5,136.5 265.5,179.5 214.5,179.5" stroke="#006456" stroke-width="1.5" fill="#b6e5d9"/>
+    <text x="240" y="166" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">7</text>
+    <polygon points="265.5,136.5 316.5,136.5 316.5,179.5 265.5,179.5" stroke="#006456" stroke-width="1.5" fill="#ffffff"/>
+    <text x="291" y="166" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">8</text>
+    <text x="36" y="209" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">4</text>
+    <polygon points="61.5,179.5 112.5,179.5 112.5,222.5 61.5,222.5" stroke="#006456" stroke-width="1.5" fill="#b6e5d9"/>
+    <text x="87" y="209" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">5</text>
+    <polygon points="112.5,179.5 163.5,179.5 163.5,222.5 112.5,222.5" stroke="#006456" stroke-width="1.5" fill="#ffffff"/>
+    <text x="138" y="209" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">6</text>
+    <polygon points="163.5,179.5 214.5,179.5 214.5,222.5 163.5,222.5" stroke="#006456" stroke-width="1.5" fill="#b6e5d9"/>
+    <text x="189" y="209" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">7</text>
+    <polygon points="214.5,179.5 265.5,179.5 265.5,222.5 214.5,222.5" stroke="#006456" stroke-width="1.5" fill="#ffffff"/>
+    <text x="240" y="209" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">8</text>
+    <polygon points="265.5,179.5 316.5,179.5 316.5,222.5 265.5,222.5" stroke="#006456" stroke-width="1.5" fill="#b6e5d9"/>
+    <text x="291" y="209" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">9</text>
+    <text x="36" y="39" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123337">+</text>
+    <text x="455" y="39" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">Нечётные суммы</text>
+    <text x="455" y="84" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">Нечётное + чётное</text>
+    <text x="455" y="117" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123337">2 · 2 = 4</text>
+    <text x="455" y="157" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">Чётное + нечётное</text>
+    <text x="455" y="189" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123337">2 · 3 = 6</text>
+    <text x="455" y="228" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#a33c1e">10 из 20</text>
+  </g>
+</svg>

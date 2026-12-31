@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">От почты до школы катеты равны 5 и 12 клеткам, а прямая дорога занимает 13 клеток.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="209,206 284,206 284,26" stroke="none" stroke-width="0" fill="#b6e5d9"/>
+    <polyline points="44,26 44,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="59,26 59,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="74,26 74,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="89,26 89,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="104,26 104,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="119,26 119,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="134,26 134,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="149,26 149,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="164,26 164,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="179,26 179,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="194,26 194,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="209,26 209,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="224,26 224,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="239,26 239,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="254,26 254,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="269,26 269,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="284,26 284,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="44,26 284,26" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="44,41 284,41" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="44,56 284,56" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="44,71 284,71" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="44,86 284,86" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="44,101 284,101" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="44,116 284,116" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="44,131 284,131" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="44,146 284,146" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="44,161 284,161" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="44,176 284,176" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="44,191 284,191" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="44,206 284,206" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="44,206 209,206" stroke="#34468b" stroke-width="3" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="209,206 284,206 284,26" stroke="#006456" stroke-width="4" fill="none"/>
+    <polyline points="209,206 284,26" stroke="#a33c1e" stroke-width="4" fill="none"/>
+    <polyline points="270,206 270,192 284,192" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <circle cx="44" cy="206" r="4" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <circle cx="209" cy="206" r="4" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <circle cx="284" cy="206" r="4" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <circle cx="284" cy="26" r="4" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="49" y="234" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#123337">Музей</text>
+    <text x="203" y="234" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#123337">Почта</text>
+    <text x="296" y="234" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#123337">Поворот</text>
+    <text x="237" y="22" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#123337">Школа</text>
+    <text x="120" y="192" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#34468b">11</text>
+    <text x="245" y="192" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">5</text>
+    <text x="309" y="124" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">12</text>
+    <text x="211" y="120" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">13</text>
+    <text x="462" y="54" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">В клетках</text>
+    <text x="462" y="96" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">16 − 11 = 5</text>
+    <text x="462" y="137" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">√(5² + 12²) = 13</text>
+    <polyline points="359,158 565,158" stroke="#d1dfdc" stroke-width="2" fill="none"/>
+    <text x="462" y="197" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">13 · 1,5 = 19,5 км</text>
+  </g>
+</svg>

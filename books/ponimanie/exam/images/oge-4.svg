@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">После дождя путь по шоссе длится 42 минуты, по грунтовке 50. Разница в длинах полос соответствует восьми минутам.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="300" y="35" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123337">Время в пути после дождя</text>
+    <text x="145" y="92" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">Шоссе</text>
+    <polygon points="170,62 506,62 506,106 170,106" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <text x="338" y="92" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">42 мин</text>
+    <text x="145" y="162" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">Грунтовка</text>
+    <polygon points="170,132 570,132 570,176 170,176" stroke="#a33c1e" stroke-width="2.5" fill="#ffd1ab"/>
+    <text x="370" y="162" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">50 мин</text>
+    <polyline points="506,106 506,191" stroke="#123337" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="506,188 506,198 570,198 570,188" stroke="#123337" stroke-width="2" fill="none"/>
+    <text x="536" y="229" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">8 мин</text>
+  </g>
+</svg>

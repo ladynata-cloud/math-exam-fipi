@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">В квадрате разности два слагаемых равны минус синус альфа на косинус альфа. Вместе они дают минус синус двойного угла.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="234" y="36" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123337">sin α</text>
+    <text x="448" y="36" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123337">−cos α</text>
+    <text x="69" y="93" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">sin α</text>
+    <text x="69" y="153" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">−cos α</text>
+    <polygon points="127,55 341,55 341,115 127,115" stroke="#123337" stroke-width="2" fill="#ffffff"/>
+    <text x="234" y="93" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">sin² α</text>
+    <polygon points="341,55 555,55 555,115 341,115" stroke="#123337" stroke-width="2" fill="#ffd1ab"/>
+    <text x="448" y="93" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#a33c1e">−sin α cos α</text>
+    <polygon points="127,115 341,115 341,175 127,175" stroke="#123337" stroke-width="2" fill="#ffd1ab"/>
+    <text x="234" y="153" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#a33c1e">−sin α cos α</text>
+    <polygon points="341,115 555,115 555,175 341,175" stroke="#123337" stroke-width="2" fill="#ffffff"/>
+    <text x="448" y="153" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">cos² α</text>
+    <text x="300" y="220" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#a33c1e">−2 sin α cos α = −sin(2α)</text>
+  </g>
+</svg>
