@@ -19,3 +19,30 @@ button[data-numbered-role]:disabled,button[data-numbered-archive]:disabled,butto
 /* Keep the collection title and counts clear of the compact Navigator launcher. */
 @media(max-width:600px){#numbering-note{padding-inline-end:56px}}
 @media print{#numbering-download-status,.numbering-policy,#numbering-selection-link{display:none}}
+
+.work .preview-button, dialog.sheet-preview button {
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+  font:600 15px/1.35 system-ui,sans-serif; padding:9px 13px; border-radius:8px;
+  color:#145640; background:#ebf7f0; border:1px solid #9bbfac; cursor:pointer;
+}
+.work .preview-button { margin-bottom:9px }
+.work .preview-button:hover, dialog.sheet-preview button:hover { background:#cfeee0 }
+dialog.sheet-preview {
+  box-sizing:border-box; width:min(760px,96vw); margin:auto; padding:0 14px;
+  max-height:92dvh; border:none; border-radius:14px; background:#f0f4f1; color:#20382d;
+  font:16px/1.5 system-ui,sans-serif;
+}
+dialog.sheet-preview::backdrop { background:rgb(10 38 28 / .66) }
+dialog.sheet-preview :is(form,div) {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; margin:0;
+}
+dialog.sheet-preview form { position:sticky; top:0; background:#f0f4f1 }
+dialog.sheet-preview strong { font-size:1rem; overflow-wrap:anywhere }
+dialog.sheet-preview div { flex-wrap:wrap }
+dialog.sheet-preview p { margin:0 0 12px; font-size:.92rem }
+dialog.sheet-preview figure { margin:0; overflow:hidden; box-shadow:0 1px 6px #0f282b24 }
+dialog.sheet-preview img { display:block; width:200%; max-width:none; height:auto }
+dialog.sheet-preview img.kr { transform:translateX(-50%) }
+dialog.sheet-preview [hidden] { display:none!important }
+dialog.sheet-preview a { color:#145640 }
+@media print { .work .preview-button, dialog.sheet-preview { display:none } }

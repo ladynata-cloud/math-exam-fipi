@@ -110,6 +110,46 @@ async function check(browser) {
   await tab.setViewportSize({width:1280,height:900});
   await fit(tab);
   assert.equal(await tab.locator('#na-urok [data-class-share]:visible').count(),4);
+  await tab.setViewportSize({width:390,height:720});
+  await tab.goto(teacher+'50-trenazherov/');
+  const entries = tab.locator('a.topic');
+  assert.equal(await entries.count(),50);
+  await tab.fill('#practice-search','шины');
+  assert.equal(await tab.locator('button[data-class-share]:visible').count(),1);
+  await tab.fill('#practice-search','');
+  const topics = await entries.evaluateAll(links => links.map(link => {
+    const button = link.closest('li').querySelector('button[data-class-share]');
+    return [link.pathname,button.dataset.classShare,button.hidden];
+  }));
+  for (const [topic,share,hidden] of topics) {
+    assert.equal(topic,share);
+    assert.equal(hidden,false);
+    await pupil.goto(origin + share + '?wl=1');
+    await classroom(pupil);
+  }
+  await tab.goto(teacher+'raboty/');
+  assert.equal(await tab.locator('.preview-button').count(),290);
+  for (const kind of ['sr','kr']) {
+    const button = tab.locator('[data-work-id*="arith-percent"] .preview-button').filter({hasText:'А4'});
+    await button.evaluateAll((buttons, kind) => {
+      const {works} = window.MathExamTeacherNumbering.registry;
+      buttons.find(btn => {
+        const work = works[btn.closest('[data-work-id]').dataset.workId];
+        return work.bankId === 'arith-percent' && work.kind === kind;
+      }).click();
+    }, kind);
+    const sheet = tab.locator('dialog.sheet-preview[open]');
+    await sheet.locator('img.'+kind).evaluate(img=>img.decode());
+    assert(await sheet.evaluate(dialog=>dialog.scrollWidth <= dialog.clientWidth+1));
+    await sheet.locator('[data-class-share]').click();
+    const link = tab.locator('.mx-issue .mx-send a');
+    assert.equal(await link.getAttribute('href'),origin + '/trainers/oge-basics/percentages/percent-of-number-and-whole.html?wl=1');
+    await tab.locator('.mx-download:visible').waitFor();
+    assert.match(await tab.locator('.mx-download').getAttribute('href'),/^data:image\/svg\+xml/);
+    await tab.keyboard.press('Escape');
+    await tab.keyboard.press('Escape');
+    await sheet.waitFor({state:'detached'});
+  }
   assert.deepEqual(errors,[]);
   await context.close();
 

@@ -11,13 +11,29 @@
 #grid-practice .links a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere}
 #grid-practice{background:#fff;border:1px solid #d7ded4;border-radius:.8rem;margin:1rem 0;padding:0 1rem}
 #grid-practice .links a:first-child{font-weight:700}
+.practice-search { font-weight:600 }
+.practice-search input { display:block; width:100%; font:inherit; padding:.75rem; border:1px solid #74887d; border-radius:.5rem; background:white }
+.practice-search span { font-weight:400; font-size:.9rem }
+.practice-tools { font-size:.95rem }
+main [hidden] { display:none!important }
+.links [data-class-share] { min-height:44px; border:0; border-radius:7px; font:600 1rem/1.3 system-ui; color:white; background:#125646; padding:10px 14px; cursor:pointer }
+.links [data-class-share]:hover { background:#0b4436 }
 </style>
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
+<script defer src="./practice.js"></script>
+<script defer src="/learning/classroom.js"></script>
 </head><body><main>
 <nav aria-label="Навигация"><a href="/">Главная</a><a href="/pedagogam/kak-skachat-i-adaptirovat-trenazher/">Инструкция и первая подборка</a><a href="https://chat.deepseek.com/" rel="noopener noreferrer">Чат DeepSeek</a></nav>
 <h1>50 тренажёров для своей практики</h1>
+<p>Выберите тему и нажмите «Выдать классу». Покажите QR на проекторе или скопируйте ссылку. Ученик увидит упражнение без меню и записи на занятия.</p>
+<label class="practice-search" hidden>Найти упражнение
+  <input type="search" id="practice-search" placeholder="Например, деление или шины" autocomplete="off">
+  <span role="status"></span>
+</label>
+<details class="practice-tools"><summary>Изменить задания или подготовиться без интернета</summary>
 <p><strong>Для своих вопросов с числовым ответом</strong> <a href="/pedagogam/konstruktor/">откройте конструктор</a>. Измените условие, ключ и подсказку, затем проверьте задание. Если уже скачали несколько самостоятельных HTML, <a href="/pedagogam/konstruktor/#site">соберите из них сайт класса</a>.</p>
 <p><a href="/pedagogam/deepseek/"><strong>Бесплатный курс DeepSeek: как создавать и переделывать тренажёры</strong></a> — 10 уроков с практикой.</p>
 <p>Откройте упражнения на сайте или скачайте промпт, чтобы изменить тему под урок, самостоятельную работу или занятия дома. Отдельный HTML доступен у карточек с соответствующей кнопкой.</p>
@@ -34,6 +50,7 @@
 <p><a href="/downloads/trainers/oge-1-5-trainers/oge-1-5-trainers-package.zip" download>Скачать комплект ОГЭ №1–5 (ZIP)</a>. В карточках отмечено, какой HTML открыть после распаковки.</p>
 <h2>Как изменить шаблон</h2>
 <ol class="steps"><li>Укажите, для кого задание, его уровень и что нужно потренировать.</li><li>Выберите одно изменение из шаблона или опишите своё. Если скачали HTML, приложите его к сообщению.</li><li>Откройте результат и проверьте один верный и один ошибочный ответ. Если нужен офлайн-режим, повторите проверку с отключённой сетью.</li></ol>
+</details>
 <details><summary>Основа вычислений · 10</summary><ul><li><a class="topic" href="/trainers/oge-basics/order-of-operations.html">Порядок действий без путаницы</a><div class="links"><a href="/downloads/trainer-practice-50/order-of-operations-deepseek-prompt.md" download>Скачать промпт</a></div></li>
 <li><a class="topic" href="/trainers/oge-basics/decimal-add-subtract.html">Десятичные дроби: сложение и вычитание</a><div class="links"><a href="/downloads/trainer-practice-50/decimal-add-subtract-deepseek-prompt.md" download>Скачать промпт</a></div></li>
 <li><a class="topic" href="/trainers/oge-basics/fraction-meaning.html">Дробь: часть, целое и равные записи</a><div class="links"><a href="/downloads/trainer-practice-50/fraction-meaning-deepseek-prompt.md" download>Скачать промпт</a></div></li>
