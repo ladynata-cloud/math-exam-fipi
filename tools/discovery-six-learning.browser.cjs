@@ -9,7 +9,6 @@ const origin = 'https://mathexam.space';
 const offline = process.env.WORKSHOP_FILE;
 const folder = process.env.ARTIFACT_DIR;
 const pathname = offline ? '/six.html' : '/trainers/discovery-workshop.html';
-const pair = ['#transfer-0','#transfer-1'];
 
 async function run(browser,width,height) {
   const context = await browser.newContext({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block'});
@@ -40,15 +39,15 @@ async function run(browser,width,height) {
     for (const [i,task] of cases.entries()) {
       const tab=$('.task-switch button').nth(i);
       await tab.press('Enter');
-      const box=$(pair[i]),field=box.locator('input'),feedback=box.locator('.feedback');
+      const box=$('#transfer-'+i),field=box.locator('input'),feedback=box.locator('.feedback');
       assert.equal(await box.locator('h2').innerText(),task.prompt);
       assert(await box.locator('.result').isHidden());
       await enter(field,'1/0');
       // Task 2 was opened while testing draft switching. The review during
       // task 1 applies to both seen tasks. A malformed input consumes neither.
-      assert.equal(await box.locator('.note').innerText(),i===0?'':'Был переход к материалам темы.');
+      assert.equal(await box.locator('.note').innerText(),i===1?'Был переход к материалам темы.':'');
       await field.fill('7,5');
-      await $('.task-switch button').nth(1-i).click();
+      await $('.task-switch button').nth(i===0?1:0).click();
       await tab.click();
       assert.equal(await field.inputValue(),'7,5');
       for (const [value,reply] of Object.entries(task.errors)) {
@@ -80,15 +79,17 @@ async function run(browser,width,height) {
     await click('#choose-transfer');
     for(const [i,task] of cases.entries()){
       await $('.task-switch button').nth(i).click();
-      const box=$(pair[i]);
+      const box=$('#transfer-'+i);
       await enter(box.locator('input'),String(task.answer).replace('.',','));
       assert.match(await box.locator('.feedback').innerText(),/с первой попытки без подсказки/);
+      await box.locator('.result button').press('Enter');
+      assert(await $('#transfer-'+((i+1)%cases.length)).isVisible());
     }
   }
   await open('percent');
   await click('#restart');
   await click('#choose-transfer');
-  await enter($('#result-0'),'900');
+  await enter($('#result-0'),'960');
   assert.match(await $('#transfer-message-0').innerText(),/с первой попытки без подсказки/);
   await open('percent');
   await click('#choose-transfer');
@@ -98,7 +99,7 @@ async function run(browser,width,height) {
   await click('#choose-transfer');
   await $('.task-switch button').first().click();
   assert.equal(await $('#result-0').inputValue(),'90');
-  await enter($('#result-0'),'900');
+  await enter($('#result-0'),'960');
   assert.match(await $('#transfer-message-0').innerText(),/после возврата/);
   await open('probability','&start=practice');
   for (const value of [8,2,'1/4']) {
@@ -148,8 +149,8 @@ async function run(browser,width,height) {
   assert.match(await $('#summary-text').innerText(),/3 разных шагов.*5 разных шагов/);
   await click('#transfer-after');await click('#choose-practice');
   assert(await $('#summary').isVisible());
-  // The reference percentage problem and this independent problem both
-  // have answer 900. Switching tabs alone provides no help. Viewing the
+  // The answers used to coincide (900); keep testing the same boundary
+  // with distinct numbers. Switching alone provides no help. Viewing the
   // worked solution, a targeted explanation or a hint must not earn credit.
   for (const action of ['switch','hint','targeted','solution']){
     await open('percent','&start=practice');
@@ -160,9 +161,9 @@ async function run(browser,width,height) {
     await $('#answer').fill('90');
     await click('#choose-transfer');
     if(action==='hint')await $('#transfer-0 button.secondary').first().click();
-    if(action==='targeted')await enter($('#result-0'),'879,75');
+    if(action==='targeted')await enter($('#result-0'),'938,4');
     if(action==='solution'){
-      await enter($('#result-0'),'900');
+      await enter($('#result-0'),'960');
       await page.evaluate(()=>{
         document.querySelector('#transfer-0 summary').click();
         document.getElementById('choose-practice').click();
@@ -185,7 +186,7 @@ async function run(browser,width,height) {
     await $('.task-switch button').first().click();
     await click('#topics [aria-current="page"]');
     assert.equal(await $('#result-0').inputValue(),'90');
-    await enter($('#result-0'),'900');
+    await enter($('#result-0'),'960');
     assert.match(await $('#transfer-message-0').innerText(),
       action==='switch'?/с первой попытки без подсказки/:/после возврата/);
   }
@@ -215,11 +216,106 @@ async function run(browser,width,height) {
     assert.equal(await $('#answer').inputValue(),'');
     await click('#choose-transfer');
     assert.equal(await $('#result-0').inputValue(),'11');
-    await enter($('#result-0'),'900');
+    await enter($('#result-0'),'960');
     assert.match(await $('#transfer-message-0').innerText(),/после подсказки/);
   }
+  // Reporting a prediction is optional and cannot advance a solved step.
+  await open('percent');
+  await $('#controls input').fill('25');
+  assert.equal(await $('#investigation .comparison').innerText(),'');
+  assert(await $('#to-practice').isEnabled());
+  await $('#investigation button').nth(1).press('Enter');
+  const comparison=await $('#investigation .comparison').innerText();
+  assert.match(comparison,/2000 ₽ = 500 ₽[\s\S]*1500 ₽ = 375 ₽[\s\S]*1875 ₽[\s\S]*125 ₽/);
+  await fits();
+  if(folder)await page.screenshot({path:path.join(folder,'percent-'+width+'-bases.png'),fullPage:true});
+  await click('#choose-practice');await click('#choose-discovery');
+  assert.equal(await $('#investigation .comparison').innerText(),comparison);
+  await $('#controls input').press('ArrowRight');
+  assert(await $('#investigation').isHidden());
+  await $('#controls input').press('ArrowLeft');
+  assert.equal(await $('#investigation .comparison').innerText(),'');
+  await open('percent','&start=practice');
+  const solve=async raw=>{await enter($('#answer'),raw);await $('#next-step').press('Enter')};
+  await solve('8 ₽');await solve('120 руб.');
+  assert.equal(await $('#answer-unit').innerText(),'%');
+  assert.doesNotMatch(await $('#visual').innerText(),/85/);
+  assert.doesNotMatch(await $('.hundred').getAttribute('aria-label'),/85/);
+  await enter($('#answer'),'85 ₽');
+  assert.match(await $('#feedback').innerText(),/в процентах/);
+  await solve('85%');
+  await enter($('#answer'),'120,000000000000001');
+  assert.doesNotMatch(await $('#feedback').innerText(),/сумма скидки/);
+  await enter($('#answer'),'240/2 ₽');
+  assert.match(await $('#feedback').innerText(),/сумма скидки/);
+  await enter($('#answer'),'85');
+  assert.match(await $('#feedback').innerText(),/доля оплаты/);
+  await solve('680');
+  await click('#next-example');
+  await enter($('#answer'),'не число');
+  await solve('15');
+  await enter($('#answer'),'600%');
+  assert(await $('#next-step').isHidden());
+  for(const n of ['600 ₽','60 %','900 ₽'])await solve(n);
+  assert.match(await $('#summary-text').innerText(),/3 разных шагов.*5 разных шагов/);
+  await open('pythagoras');
+  assert.equal(await $('#visual rect').count(),25);
+  const rearrange=$('#controls button').first();
+  await rearrange.press('Enter');
+  assert.match(await $('#visual').innerText(),/9 см² \+ 16 см² = 25 см²/);
+  assert.match(await $('#observation').innerText(),/один треугольник/);
+  await $('#investigation summary').press('Enter');
+  assert.equal(await $('#investigation svg').count(),2);
+  assert.equal(await $('#investigation polygon').count(),8);
+  const adjust=$('#investigation input');
+  await adjust.press('End');
+  assert.equal(await adjust.inputValue(),'150');
+  assert.match(await $('#investigation .identity').innerText(),/a² \+ b² = c²/);
+  await fits();
+  if(folder)await page.screenshot({path:path.join(folder,'pythagoras-'+width+'-proof.png'),fullPage:true});
+  await click('#choose-practice');await click('#choose-discovery');
+  assert(await adjust.isVisible());
+  assert.equal(await adjust.inputValue(),'150');
+  await rearrange.press('Enter');
+  assert(await $('#investigation').isHidden());
+  assert.equal(await $('#visual rect').count(),25);
+  await open('pythagoras','&start=practice');
+  await enter($('#answer'),'36 см');
+  assert.match(await $('#feedback').innerText(),/площадь/);
+  for (const n of ['36 см²','64см^2','100см2'])await solve(n);
+  await enter($('#answer'),'100');
+  assert.match(await $('#feedback').innerText(),/площадь/);
+  await enter($('#answer'),'10 см²');
+  assert.match(await $('#feedback').innerText(),/длина/);
+  await solve('10 см');
+  // Check all drafts, not just the first two. A support action for the
+  // third item must not turn into first-try credit after switching tabs.
+  for(const [id,oldKey,newKey,wrongUnit] of [['percent',900,'806 ₽','806%'],['pythagoras',24,'7 м','7 м²']]){
+    await open(id);
+    await click('#choose-transfer');
+    await enter($('#result-0'),oldKey);
+    assert(await $('#transfer-0 .result').isHidden());
+    await $('.task-switch button').nth(2).press('Enter');
+    await enter($('#result-2'),'1/0');
+    assert.equal(await $('#transfer-2 .note').innerText(),'');
+    await enter($('#result-2'),wrongUnit);
+    assert.match(await $('#transfer-message-2').innerText(),/единицу/);
+    assert(await $('#transfer-2 .result').isHidden());
+    await $('.task-switch button').first().press('Enter');
+    await $('.task-switch button').last().press('Enter');
+    assert.equal(await $('#result-2').inputValue(),wrongUnit);
+    await enter($('#result-2'),newKey);
+    assert.match(await $('#transfer-message-2').innerText(),/исправил/);
+    await open(id);
+    await click('#choose-transfer');
+    await $('.task-switch button').last().press('Enter');
+    await $('#transfer-2 button.secondary').first().press('Enter');
+    await enter($('#result-2'),newKey);
+    assert.match(await $('#transfer-message-2').innerText(),/после подсказки/);
+    await fits();
+  }
   assert.deepEqual(problems,[]);
-  console.log((offline?'OFFLINE':'SOURCE'),'PASS',width,count,'new problems,',wrong,'targeted errors, fresh and assisted states, repeated trials, derivatives, sections, return');
+  console.log((offline?'OFFLINE':'SOURCE'),'PASS',width,count,'new problems,',wrong,'targeted errors, fresh and assisted states, repeated trials, derivatives, sections, return, units, price bases and area proof');
   await context.close();
 }
 (async()=>{

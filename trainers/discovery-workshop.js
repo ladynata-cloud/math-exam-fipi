@@ -17,21 +17,35 @@ function core(){
   parallel:{label:"Параллельно грани", equation:"x = 0,5", points:[[.5,0,0],[.5,1,0],[.5,1,1],[.5,0,1]], note:"Квадрат. Его стороны параллельны сторонам грани."}
  };
  const config={
- percent:{title:"Цена со скидкой",level:"6–9 класс",intro:"Закрась нужный процент цены. Различай скидку и сумму, которую платишь.",link:"/trainers/oge-basics/percentages/percent-of-number-and-whole.html",linkLabel:"Три типа задач на проценты",cases:[[2000,25],[800,15],[1500,40],[2400,35],[600,10],[1250,12],[3600,30],[450,20],[2500,8],[1800,45]],problem:([p,d])=>`Товар стоит ${p} ₽. Скидка ${d}%. Сколько заплатим?`,steps:([p,d])=>[
- st("Сколько рублей составляет 1% первоначальной цены?",p/100,`Раздели ${p} на 100.`,"Одна клетка — сотая часть всей цены."),
- st(`Сколько рублей составляет скидка ${d}%?`,p*d/100,`Умножь стоимость одной клетки на ${d}.`,"Это стоимость оранжевой части.",{[p*(100-d)/100]:"Это цена после скидки. Сейчас нужна сумма экономии."}),
- st("Сколько процентов первоначальной цены мы платим?",100-d,`Вычти ${d} из 100.`,"Зелёная часть — то, что осталось после скидки."),
- st("Сколько рублей заплатит покупатель?",p*(100-d)/100,`Из ${p} вычти сумму скидки.`, "Первоначальная цена минус экономия — итоговая цена.",{[p*d/100]:"Это сумма скидки. Вычти её из первоначальной цены.",[p]:"Это цена до скидки. Уменьши её на сумму скидки.",[d]:"Это размер скидки в процентах. Запиши сумму оплаты в рублях."})]},
+ percent:{title:"Цена со скидкой",level:"6–9 класс",intro:"Закрась нужный процент цены. Различай скидку и сумму, которую платишь.",link:"/trainers/oge-basics/percentages/percent-of-number-and-whole.html",linkLabel:"Три типа задач на проценты",cases:[[2000,25],[800,15],[1500,40],[2400,35],[1640,65],[970,50],[600,10],[1250,12],[3600,30],[450,20],[2500,8],[1800,45]],problem:([p,d])=>`Товар стоит ${p} ₽. Скидка ${d}%. Сколько заплатим?`,steps:([p,d])=>{
+  const saved=p*d/100,paid=p*(100-d)/100;
+  return [
+   st("Сколько рублей составляет 1% первоначальной цены?",p/100,`Раздели ${p} на 100.`,"Одна клетка — сотая часть всей цены."),
+   st(`Сколько рублей составляет скидка ${d}%?`,saved,`Умножь стоимость одной клетки на ${d}.`,"Это стоимость оранжевой части.",
+    d===50?{}:{[paid]:"Какая доля цены приходится на экономию? Проверь, сколько рублей составляют именно эти проценты."}),
+   st("Сколько процентов первоначальной цены мы платим?",100-d,`Вычти ${d} из 100.`,"Зелёная часть — то, что осталось после скидки.",
+    d===50?{}:{[d]:"Это доля скидки. Какая часть осталась из ста процентов?"}),
+   st("Сколько рублей заплатит покупатель?",paid,`Из ${p} вычти сумму скидки.`,
+    d===50?"Скидка и оплата равны. Каждая составляет половину первоначальной цены.":`Из ${p} ₽ вычли ${fmt(saved)} ₽. Осталось заплатить ${fmt(paid)} ₽.`,
+    {...(d===50?{}:{[saved]:"Это сумма скидки. Вычти её из первоначальной цены."}),
+     [p]:"Это цена до скидки. Уменьши её на сумму скидки.",
+     [d]:"Это размер скидки в процентах. Запиши сумму оплаты в рублях.",
+     [100-d]:"Это доля оплаты в процентах. Сколько рублей приходится на эту долю?"})];
+ }},
  graph:{title:"Линейная функция",level:"7–9 класс",intro:"Измени наклон и высоту прямой. Найди смысл коэффициентов k и b.",link:"/trainers/oge-task22-functions-graphs.html",linkLabel:"Сложные графики ОГЭ №22",cases:[[-1,2],[2,-1],[-2,1],[1,-3],[3,0],[-3,2],[0,3],[2,2],[-1,-2],[1,0]],problem:([k,b])=>`Прямая проходит через (0; ${fmt(b)}) и (1; ${fmt(k+b)}). Восстанови её наклон и предскажи следующую точку.`,steps:([k,b])=>[
  st("Чему равен y при x = 0?",b,"Подставь x = 0: произведение kx станет нулём.","b — ордината пересечения с вертикальной осью."),
  st("Найди k: на сколько изменится y за один шаг вправо? Сохрани знак.",k,"Вычти ординату первой точки из ординаты второй.","k — изменение y при одном шаге вправо."),
  st("Проверь формулу: чему равен y при x = 1?",k+b,`Умножь ${fmt(k)} на 1 и прибавь ${fmt(b)}.`,`Подставили x = 1 в ${eq(k,b)} и получили ординату второй точки.`),
  st("Чему равен y при x = 2?",2*k+b,`Умножь ${fmt(k)} на 2 и прибавь ${fmt(b)}.`,"Две точки позволяют проверить построение прямой.")]},
- pythagoras:{title:"Теорема Пифагора",level:"8–9 класс",intro:"Сравни площади квадратов, построенных на сторонах прямоугольного треугольника.",link:"/trainers/oge-task15-triangles.html",linkLabel:"Треугольники ОГЭ №15",cases:[[3,4,5,0],[6,8,10,0],[5,12,13,0],[9,12,15,1],[8,15,17,1],[7,24,25,1],[12,16,20,0],[15,20,25,1]],problem:([a,b,c,m])=>m?`Гипотенуза ${c}, один катет ${a}. Найди второй катет.`:`Катеты ${a} и ${b}. Найди гипотенузу.`,steps:([a,b,c,m])=>[
- st(`Найди площадь квадрата на катете ${a}.`,a*a,`Умножь ${a} на ${a}.`,"Площадь квадрата равна квадрату длины стороны."),
- m?st(`Найди площадь квадрата на гипотенузе ${c}.`,c*c,`Умножь ${c} на ${c}.`,"Квадрат на гипотенузе равен сумме двух других площадей."):st(`Найди площадь квадрата на втором катете ${b}.`,b*b,`Умножь ${b} на ${b}.`,"Это вторая площадь."),
- m?st("Найди площадь квадрата на неизвестном катете.",b*b,`Вычти ${a*a} из ${c*c}.`,"При поиске катета площади вычитают."):st("Найди площадь квадрата на гипотенузе.",c*c,`Сложи ${a*a} и ${b*b}.`,"При поиске гипотенузы площади складывают."),
- st("Найди длину неизвестной стороны.",m?b:c,`Какое положительное число при возведении в квадрат даёт ${m?b*b:c*c}?`,"Площадь и длина — разные величины.",{[m?b*b:c*c]:"Это площадь квадрата. Извлеки квадратный корень."})]},
+ pythagoras:{title:"Теорема Пифагора",level:"8–9 класс",intro:"Сравни площади квадратов, построенных на сторонах прямоугольного треугольника.",link:"/trainers/oge-task15-triangles.html",linkLabel:"Треугольники ОГЭ №15",cases:[[3,4,5,0],[6,8,10,0],[5,12,13,0],[9,12,15,1],[8,15,17,1],[7,24,25,1],[12,16,20,0],[16,30,34,1]],problem:([a,b,c,m])=>m?`Гипотенуза равна ${c} см, один катет — ${a} см. Найди второй катет.`:`Катеты прямоугольного треугольника равны ${a} см и ${b} см. Найди гипотенузу.`,steps:([a,b,c,m])=>[
+ st(`Найди площадь квадрата на катете длиной ${a} см.`,a*a,`Умножь ${a} на ${a}.`,"Площадь квадрата равна квадрату длины стороны.",{[a]:"Это длина катета. Сколько квадратных сантиметров в квадрате на нём?"}),
+ m?st(`Найди площадь квадрата на гипотенузе длиной ${c} см.`,c*c,`Умножь ${c} на ${c}.`,"Площадь квадрата на гипотенузе равна сумме площадей квадратов на катетах."):
+   st(`Найди площадь квадрата на втором катете длиной ${b} см.`,b*b,`Умножь ${b} на ${b}.`,"Теперь известны площади обоих квадратов на катетах."),
+ m?st("Найди площадь квадрата на неизвестном катете.",b*b,`Вычти ${a*a} из ${c*c}.`,"Из площади квадрата на гипотенузе вычитаем площадь квадрата на известном катете.",
+    {[c*c+a*a]:"Сумма получилась больше площади квадрата на гипотенузе. Какая сторона самая длинная?"}):
+   st("Найди площадь квадрата на гипотенузе.",c*c,`Сложи ${a*a} и ${b*b}.`,"На гипотенузе получаем сумму обеих площадей.",
+    {[b*b-a*a]:"Разность меньше площади квадрата на большем катете. Какая сторона самая длинная?"}),
+ st("Найди длину неизвестной стороны.",m?b:c,`Какое положительное число при возведении в квадрат даёт ${m?b*b:c*c}?`,`Площадь квадрата равна ${m?b*b:c*c} см², его сторона — ${m?b:c} см.`,{[m?b*b:c*c]:"Это площадь квадрата. Извлеки квадратный корень, чтобы найти длину."})]},
  probability:{title:"Вероятность и случайный опыт",level:"7–11 класс",intro:"Вытягивай шар и возвращай его в мешок. Сравни частоту с теоретической вероятностью.",link:"/trainers/oge-task10-probability.html",linkLabel:"Вероятность ОГЭ №10",cases:[[3,2],[2,6],[4,6],[7,3],[1,4],[6,2],[5,5],[8,2],[3,7],[9,1]],problem:([g,o])=>`В мешке ${g} зелёных и ${o} оранжевых шаров. Случайно достают один шар.`,steps:([g,o])=>[
  st("Сколько всего равновозможных исходов (шаров)?",g+o,`Сложи ${g} и ${o}.`,"Каждый шар — один равновозможный исход."),
  st("Сколько исходов благоприятствуют появлению зелёного шара?",g,"Посчитай только зелёные шары.",`Подходят ${g} из ${g+o} шаров. В исходной дроби запиши эти количества, затем попробуй сократить её.`),
@@ -78,10 +92,20 @@ function core(){
   const a=parseExact(raw),b=parseExact(String(target));
   return !!a&&!!b&&a[0]*b[1]===b[0]*a[1];
  }
- return {fmt,eq,frac,v,edges,section,visibleCubeSegment,sectionExamples,config,parse,matchesExact};
+ // A bare number uses the unit displayed beside the field. When a unit
+ // is explicitly written it must agree, even if the numeric part is right.
+ function quantity(text,unit){
+  const raw=String(text).trim();
+  const suffix=unit && raw.match(/(₽|руб\.?|%|с?м(?:²|\^2|2)?)$/iu);
+  if(!suffix)return {value:raw};
+  const given=suffix[1].toLowerCase().replace(/руб\.?/u,"₽").replace(/\^?2$/u,"²");
+  const measure={"%":"доля в процентах","₽":"сумма в рублях","см":"длина в сантиметрах","см²":"площадь в квадратных сантиметрах","м":"длина в метрах"};
+  return {value:raw.slice(0,suffix.index).trim(),unitError:given!==unit?`Здесь нужна ${measure[unit]}. Проверь единицу измерения.`:""};
+ }
+ return {fmt,eq,frac,v,edges,section,visibleCubeSegment,sectionExamples,config,parse,matchesExact,quantity};
 }
 function app(){
- const M=core(),{fmt,eq,frac,v,edges,section,visibleCubeSegment,sectionExamples,config,parse,matchesExact}=M;
+ const M=core(),{fmt,eq,frac,v,edges,section,visibleCubeSegment,sectionExamples,config,parse,matchesExact,quantity}=M;
  const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
  // On a phone the floating launcher otherwise covers the right end of
  // the section slider and the h = 0 button. Keep the original navigator.
@@ -123,13 +147,109 @@ function app(){
  function msg(t){obs.textContent=t}
  function setReady(ok){$("to-practice").disabled=!ok && !paused}
  function resetState(){state={pct:0,k:1,b:0,move:false,draws:0,green:0,last:"",samples:[],h:1,t:.5,plane:"slanted",hexFound:false,leftSlope:null,rightSlope:null};if(topic==="graph")state.k=0;setReady(false)}
+ // Both investigations are optional. Only the practice form records steps.
+ function priceExperiment(panel,price,discount){
+  const reduced=price*(100-discount)/100;
+  const rise=reduced*discount/100,final=reduced+rise;
+  const question=elem("p","",`Теперь магазин повысит новую цену на те же ${discount} %. Какой станет цена по сравнению с исходной?`);
+  const choices=elem("div","actions"),result=elem("div","comparison");
+  result.setAttribute("role","status");
+  const labels=["Ниже","Такой же","Выше"];
+  function show(index){
+   state.forecast=index;
+   const text=index===0?"Верно, цена останется ниже.":`Прогноз «${labels[index]}» не подтвердился. Цена останется ниже.`;
+   result.replaceChildren(elem("p","",text));
+   for(const [label,base,change] of [["Скидка",price,price-reduced],["Прибавка",reduced,rise]]){
+    const track=elem("div","price-track"),bar=elem("div","price-base"),part=elem("div","price-part");
+    track.setAttribute("aria-hidden","true");
+    bar.style.width=(100*base/price)+"%";part.style.width=discount+"%";
+    bar.append(part);track.append(bar);
+    result.append(elem("p","",`${label} · ${discount} % от ${fmt(base)} ₽ = ${fmt(change)} ₽`),track);
+   }
+   result.append(elem("p","",`${fmt(reduced)} + ${fmt(rise)} = ${fmt(final)} ₽. До исходной цены не хватает ${fmt(price-final)} ₽. Процент тот же, но вторая сумма, от которой его взяли, меньше.`));
+   for(const [i,b] of Array.from(choices.children).entries())b.setAttribute("aria-pressed",String(index===i));
+  }
+  for(const [i,label] of labels.entries()){
+   const b=button(label,()=>show(i),"secondary");
+   b.setAttribute("aria-pressed","false");choices.append(b);
+  }
+  panel.append(question,choices,result);
+  if(state.forecast!==undefined)show(state.forecast);
+ }
+ function proofDrawing(a,centered){
+  const size=210,b=size-a;
+  const label=centered?"По углам четыре одинаковых треугольника, в центре квадрат со стороной c.":
+   "Те же четыре треугольника занимают два прямоугольника. Остались квадраты со сторонами a и b.";
+  const p=s("svg",{viewBox:"-24 -26 246 248",role:"img","aria-label":label});
+  const ink="#245746",outline={stroke:ink,"stroke-width":2,"stroke-linejoin":"round"};
+  const points=arr=>arr.map(pt=>pt.join(",")).join(" ");
+  function marker([x,y],[u,v],[w,z]){
+   add(p,"polyline",{points:points([[x+u,y+v],[x+u+w,y+v+z],[x+w,y+z]]),fill:"none",stroke:"#193d34","stroke-width":1.8});
+  }
+  function triangle(vertex,p1,p2){
+   add(p,"polygon",{points:points([vertex,p1,p2]),fill:"#a8cdb8",...outline});
+   const arm=pt=>pt.map((coord,i)=>Math.sign(coord-vertex[i])*10);
+   marker(vertex,arm(p1),arm(p2));
+  }
+  add(p,"rect",{x:0,y:0,width:size,height:size,fill:"#f9e2cf",...outline});
+  boxtext(p,a/2,-8,"a");boxtext(p,a+b/2,-8,"b");
+  if(centered){
+   const top=[a,0],right=[size,a],bottom=[b,size],left=[0,b];
+   triangle([0,0],top,left);triangle([size,0],top,right);
+   triangle([size,size],right,bottom);triangle([0,size],bottom,left);
+   const k=12/Math.hypot(a,b);
+   marker(top,[k*b,k*a],[-k*a,k*b]);
+   boxtext(p,size/2,size/2+8,"c²","#74391e",26);
+   boxtext(p,-12,b/2+6,"b");boxtext(p,-12,b+a/2+6,"a");
+  }else{
+   triangle([size,0],[a,0],[size,a]);triangle([a,a],[a,0],[size,a]);
+   triangle([0,size],[0,a],[a,size]);triangle([a,a],[0,a],[a,size]);
+   boxtext(p,a/2,a/2+8,"a²","#74391e",25);
+   boxtext(p,a+b/2,a+b/2+8,"b²","#74391e",25);
+   boxtext(p,-12,a/2+6,"a");boxtext(p,-12,a+b/2+6,"b");
+  }
+  return p;
+ }
+ function areaProof(panel){
+  const details=elem("details"),summary=elem("summary","","Почему для любых катетов?");
+  details.open=!!state.proofOpen;
+  details.ontoggle=()=>{state.proofOpen=details.open};
+  const pair=elem("div","proof-pair"),control=elem("label","range");
+  const adjust=elem("input"),ratio=elem("span","range-label");
+  Object.assign(adjust,{type:"range",min:60,max:150,step:5,value:state.leg||90});
+  const render=()=>{
+   const a=Number(adjust.value);
+   state.leg=a;
+   ratio.textContent="Измени катеты · a : b = "+frac(a,210-a).join(" : ");
+   adjust.setAttribute("aria-valuetext",`Отношение катетов ${frac(a,210-a).join(" к ")}`);
+   pair.replaceChildren(proofDrawing(a,true),proofDrawing(a,false));
+  };
+  adjust.oninput=render;render();
+  control.append(ratio,adjust);
+  details.append(summary,
+   elem("p","","Возьмём любой прямоугольный треугольник с катетами a, b и гипотенузой c. В каждый квадрат со стороной a + b положим четыре его копии."),
+   elem("p","","В центре первой укладки четыре равные стороны c. У каждой вершины два острых угла треугольников и угол между ними дают 180°. Острые углы вместе дают 90°. Значит, между ними тоже 90°, а в центре квадрат."),
+   control,pair,
+   elem("p","","Во второй укладке свободны два квадрата со сторонами a и b. Из равных площадей убрали одни и те же четыре треугольника. Оставшиеся площади равны."),
+   elem("p","identity","a² + b² = c²"));
+  panel.append(details);
+ }
+ function investigate(){
+  const panel=$("investigation");
+  panel.replaceChildren();
+  const [price,discount]=first();
+  if(topic==="percent" && state.pct===discount)priceExperiment(panel,price,discount);
+  if(topic==="pythagoras" && state.move)areaProof(panel);
+  panel.hidden=!panel.children.length;
+ }
  function draw(){
   viz.replaceChildren();const [a,b,c,m]=first(),discover=mode==="discover";
+  if(discover)investigate();
   if(topic==="percent"){
-   const d=discover?state.pct:b,grid=elem("div","hundred");grid.setAttribute("role","img");grid.setAttribute("aria-label",`${d} оранжевых клеток скидки, ${100-d} зелёных клеток оплаты`);
+   const d=discover?state.pct:b,grid=elem("div","hundred");grid.setAttribute("role","img");grid.setAttribute("aria-label",discover?`${d} оранжевых клеток скидки, ${100-d} зелёных клеток оплаты`:`Из ста клеток ${d} отведены под скидку, остальные — к оплате.`);
    for(let i=0;i<100;i++)grid.append(elem("span",i>=100-d?"cut":"paid"));viz.append(grid);
    legend(`Исходная цена: ${a} ₽ = 100%.`);
-   legend(`${d}% — скидка (оранжевый); ${100-d}% — платим (зелёный).`);
+   legend(discover?`Скидка ${d}% (оранжевый). Платим ${100-d}% (зелёный).`:"Оранжевым выделена скидка, зелёным — оплата.");
    if(discover){msg(`Скидка ${fmt(a*d/100)} ₽. Платим ${fmt(a*(100-d)/100)} ₽.`);setReady(d===b)}
   }else if(topic==="graph"){
    const k=discover?state.k:a,bb=discover?state.b:b,p=svg("0 0 400 350"),x=n=>200+n*23,y=n=>175-n*23;
@@ -148,8 +268,15 @@ function app(){
    add(p,"polygon",{points:pts([A,B,C]),fill:"white",stroke:"#183d33","stroke-width":2});
    add(p,"path",{d:`M${A[0]} ${A[1]-8}h8v8`,fill:"none",stroke:"#193d34"});
    const center=poly=>poly.reduce((s,p)=>[s[0]+p[0]/4,s[1]+p[1]/4],[0,0]);
-   const labels=discover?[`${a}²`,`${b}²`,state.move?`${a*a} + ${b*b} = ${c*c}`:`${c}²`]:[`${a}²`,m?"?²":`${b}²`,m?`${c}²`:"?²"];
-   for(let i=0;i<3;i++){const [x,y]=center([sq3,sq4,sq5][i]);boxtext(p,x,y,labels[i],"#193d34",i===2&&state.move?12:15)}
+   const labels=discover?[`${a}²`,`${b}²`,`${c}²`]:[`${a}²`,m?"?²":`${b}²`,m?`${c}²`:"?²"];
+   p.setAttribute("aria-label",discover?
+    (state.move?"Все 25 клеток заполнили квадрат на гипотенузе.":"На катетах два квадрата из 9 и 16 клеток. На гипотенузе пустой квадрат со стороной 5 см."):
+    `Квадраты на сторонах прямоугольного треугольника. ${cfg.problem(first())}`);
+   for(let i=0;i<3;i++){
+    if(discover&&(state.move?i===2:i<2))continue;
+    const [x,y]=center([sq3,sq4,sq5][i]);
+    boxtext(p,x,y+5,labels[i],"#193d34",15);
+   }
    if(discover){
     if(a===3&&b===4&&c===5){
       const cell=scale;
@@ -161,8 +288,8 @@ function app(){
       }
     }
     const strip=elem("div","area-strip");const l=elem("div","area-a",`${a*a}`),r=elem("div","area-b",`${b*b}`);l.style.flex=String(a*a);r.style.flex=String(b*b);strip.append(l,r);if(state.move)viz.append(strip);
-    legend("Зелёный и оранжевый квадраты построены на катетах. Светлый — на гипотенузе.");
-    msg(state.move?`Клетки заполнили квадрат. ${a*a} + ${b*b} = ${c*c}. Мы проверили один треугольник. Почему важен прямой угол?`:"Нажми «Сложить площади», чтобы сравнить их с площадью большого квадрата.");setReady(state.move)
+    legend(state.move?`${a*a} см² + ${b*b} см² = ${c*c} см²`:`Стороны ${a}, ${b} и ${c} см. Клетка — 1 см².`);
+    msg(state.move?"Все клетки поместились точно. Мы проверили один треугольник. А если катеты другие?":"Нажми «Сложить площади», чтобы сравнить их с площадью большого квадрата.");setReady(state.move)
    }else legend("Знак ? обозначает неизвестную сторону.");
   }else if(topic==="probability"){
    const bag=elem("div","bag");for(let i=0;i<a+b;i++){const ball=elem("span",i<a?"ball green":"ball orange",String(i+1));bag.append(ball)}viz.append(bag);legend(`${a} зелёных, ${b} оранжевых. Все шары равновозможны.`);
@@ -234,9 +361,13 @@ function app(){
  }
  function buildControls(){
   controls.replaceChildren();
-  if(topic==="percent"){range("Скидка, %",0,100,1,state.pct,n=>{state.pct=n;draw()});}
+  if(topic==="percent"){range("Скидка, %",0,100,1,state.pct,n=>{state.pct=n;state.forecast=undefined;draw()});}
   if(topic==="graph"){range("k =", -3,3,1,state.k,n=>{state.k=n;draw()});range("b =", -3,3,1,state.b,n=>{state.b=n;draw()});}
-  if(topic==="pythagoras")controls.append(button("Сложить площади",()=>{state.move=true;draw()}));
+  if(topic==="pythagoras"){
+   const label=()=>state.move?"Вернуть клетки":"Сложить площади";
+   const move=button(label(),()=>{state.move=!state.move;move.textContent=label();draw()});
+   controls.append(move);
+  }
   if(topic==="probability"){
    const [green,orange]=first();
    const drawGreen=()=>Math.random()*(green+orange)<green;
@@ -273,7 +404,7 @@ function app(){
  // the draft, a locked answer, prior help, or the first-attempt status.
  let paused=null;
  const independent=typeof MathExamTransfer==="function" ?
-   MathExamTransfer({topic,host:$("transfer-list"),matchesExact,parse,onSupport:notePausedHelp}) : null;
+   MathExamTransfer({topic,host:$("transfer-list"),matchesExact,parse,quantity,onSupport:notePausedHelp}) : null;
  function notePausedHelp(){
   if(paused && paused.mode==="solo"&&!passed&&!paused.summary)helped=true;
  }
@@ -339,7 +470,14 @@ function app(){
   independent.show();
   $("transfer-list").querySelector('[aria-pressed="true"]').focus();
  }
+ function stepUnit(){
+  if(topic==="percent")return si===2?"%":"₽";
+  if(topic==="pythagoras")return si===3?"см":"см²";
+  return "";
+ }
  function renderStep(focusInput=true){
+  const unit=$("answer-unit");
+  unit.textContent=stepUnit();unit.hidden=!unit.textContent;
   const steps=cfg.steps(first()),step=steps[si];prompt.textContent=cfg.problem(first());q.textContent=step.q;$("step-number").textContent=`Шаг ${si+1} из ${steps.length}`;
   viz.hidden=!showModel;if(showModel)draw();else viz.replaceChildren();$("show-model").hidden=mode==="guided"||showModel;
   form.hidden=false;input.disabled=false;input.value="";$("check").disabled=false;$("hint").disabled=false;$("next-step").hidden=true;feedback.textContent="";feedback.className="feedback";if(focusInput)focusVisible(input);
@@ -352,8 +490,29 @@ function app(){
   focusVisible($("summary-title"));
  }
  input.oninput=()=>{if(!passed){feedback.textContent="";feedback.className="feedback"}};
- form.onsubmit=e=>{e.preventDefault();if(passed)return;const raw=input.value,n=parse(raw),step=cfg.steps(first())[si];if(!Number.isFinite(n)){feedback.textContent="Введи число. Для дроби можно использовать запись 3/5.";feedback.className="feedback error";return}
- attempts++;if(matchesExact(raw,step.a)){passed=true;const key=`${ci%cfg.cases.length}:${si}`;if(!credited.has(key)){credited.add(key);if(mode==="guided"||showModel||helped||attempts>1)assisted++;else clean++;}feedback.textContent="Верно. "+step.why;feedback.className="feedback ok";input.disabled=true;$("check").disabled=true;$("hint").disabled=true;$("next-step").hidden=false;focusVisible($("next-step"))}else{feedback.textContent=step.wrong[n]||"Пока не совпало. "+(attempts>1?step.h:"Проверь вычисление или открой подсказку.");feedback.className="feedback error";if(attempts>1)helped=true}};
+ form.onsubmit=e=>{
+  e.preventDefault();if(passed)return;
+  const {value,unitError}=quantity(input.value,stepUnit()),step=cfg.steps(first())[si];
+  if(!Number.isFinite(parse(value))){
+   feedback.textContent=stepUnit()?"Введи число. Единица измерения уже стоит рядом с полем.":"Введи число. Для дроби можно использовать запись 3/5.";
+   feedback.className="feedback error";return;
+  }
+  attempts++;
+  if(!unitError&&matchesExact(value,step.a)){
+   passed=true;
+   const key=`${ci%cfg.cases.length}:${si}`;
+   if(!credited.has(key)){
+    credited.add(key);
+    if(mode==="guided"||showModel||helped||attempts>1)assisted++;else clean++;
+   }
+   feedback.textContent="Верно. "+step.why;feedback.className="feedback ok";
+   input.disabled=true;$("check").disabled=true;$("hint").disabled=true;$("next-step").hidden=false;focusVisible($("next-step"));
+  }else{
+   const key=Object.keys(step.wrong).find(k=>matchesExact(value,k));
+   feedback.textContent=unitError||step.wrong[key]||"Пока не совпало. "+(attempts>1?step.h:"Проверь вычисление или открой подсказку.");
+   feedback.className="feedback error";if(attempts>1)helped=true;
+  }
+ };
  $("hint").onclick=()=>{if(passed)return;helped=true;feedback.textContent=cfg.steps(first())[si].h;feedback.className="feedback hint";focusVisible(input)};
  $("show-model").onclick=()=>{helped=true;showModel=true;viz.hidden=false;draw();$("show-model").hidden=true;viz.tabIndex=-1;focusVisible(viz)};
  $("next-step").onclick=()=>{si++;if(si>=cfg.steps(first()).length){finish();return}attempts=0;helped=mode==="solo"&&showModel;passed=false;renderStep()};

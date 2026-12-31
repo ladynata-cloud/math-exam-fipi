@@ -15,15 +15,19 @@ function givens(prompt) {
 const examples = {
   percent: [
     { unit: '₽', solve: ([discount, paid]) => 100 * paid / (100 - discount),
-      errors: [765 * 115 / 100, 765 * 85 / 100, 765 / 85, 765 * 100 / 15] },
+      errors: [816 * 115 / 100, 816 * 85 / 100, 816 / 85, 816 * 100 / 15] },
     { unit: '₽', solve: ([price, d, coupon]) => price - price * (100 - d) * (100 - coupon) / 10000,
-      errors: [1500 * 30 / 100, 1200 * 9 / 10, 1500 / 5, 1200 / 10] }
+      errors: [1500 * 30 / 100, 1200 * 9 / 10, 1500 / 5, 1200 / 10] },
+    { unit: '₽', solve: ([discount, paid]) => paid * 100 / (100 - discount) - paid,
+      errors: [434 * 100 / 35, 434 * 65 / 100, 434 / 35, 434] }
   ],
   pythagoras: [
     { unit: 'м', solve: ([rope, base]) => Math.sqrt((rope - base) * (rope + base)),
-      errors: [26 - 10, 26 ** 2 - 10 ** 2, 26 ** 2 + 10 ** 2, -24] },
+      errors: [29 - 20, 29 ** 2 - 20 ** 2, 29 ** 2 + 20 ** 2, -21] },
     { unit: 'м', solve: ([a, b]) => a + b - Math.sqrt(a * a + b * b),
-      errors: [37, 12 + 35, 12 ** 2 + 35 ** 2, 35 - 12] }
+      errors: [51, 24 + 45, 24 ** 2 + 45 ** 2, 45 - 24] },
+    { unit: 'м', solve: ([a, b, gap]) => Math.sqrt(a ** 2 + b ** 2) - gap,
+      errors: [29, 20 ** 2 + 21 ** 2, 20 + 21 - 22, 20 + 21] }
   ],
   graph: [
     { unit: '', solve: ([x1, y1, x2, y2, x]) => y1 + (x - x1) * (y2 - y1) / (x2 - x1),
@@ -56,18 +60,18 @@ const examples = {
   ]
 };
 
-test('six topics, twelve different prompts and 49 targeted incorrect answers', () => {
+test('six topics, fourteen different prompts and 57 targeted incorrect answers', () => {
   assert.deepEqual(Object.keys(bank).sort(), Object.keys(examples).sort());
   const tasks = Object.values(bank).flat();
-  assert.equal(tasks.length, 12);
-  assert.equal(new Set(tasks.map(t => t.prompt)).size, 12);
-  assert.equal(tasks.reduce((n, t) => n + Object.keys(t.errors).length, 0), 49);
+  assert.equal(tasks.length, 14);
+  assert.equal(new Set(tasks.map(t => t.prompt)).size, 14);
+  assert.equal(tasks.reduce((n, t) => n + Object.keys(t.errors).length, 0), 57);
 });
 
-for (const [topic, pair] of Object.entries(examples)) {
-  test(topic + ' — both transfer answers, exact input and error feedback', () => {
-    assert.equal(bank[topic].length, 2);
-    for (const [i, { solve, unit, errors }] of pair.entries()) {
+for (const [topic, tasks] of Object.entries(examples)) {
+  test(topic + ' — transfer answers, exact input and error feedback', () => {
+    assert.equal(bank[topic].length, tasks.length);
+    for (const [i, { solve, unit, errors }] of tasks.entries()) {
       const task = bank[topic][i];
       const expected = solve(givens(task.prompt));
       assert.equal(task.answer, expected, task.prompt);
@@ -102,6 +106,53 @@ for (const [topic, pair] of Object.entries(examples)) {
   });
 }
 
+function checkSteps(topic, data, answers) {
+  const steps = config[topic].steps(data);
+  const label = topic + ' ' + data.join(', ');
+  assert.deepEqual(steps.map(step => step.a), answers, label);
+  for (const [i, step] of steps.entries()) {
+    for (const key of Object.keys(step.wrong)) {
+      assert.equal(matchesExact(key, step.a), false,
+        label + ' step ' + (i + 1) + ' treats its own answer as an error: ' + key);
+    }
+  }
+  for (const fresh of bank[topic]) {
+    assert.notEqual(fresh.answer, answers.at(-1), 'Repeated final answer: ' + fresh.prompt);
+  }
+}
+
+test('percent — independent step totals below, at and above half price', () => {
+  const cases = config.percent.cases;
+  assert.ok(cases.length >= 12);
+  const comparisons = new Set();
+  for (const [price, discount] of cases) {
+    const saved = price * discount / 100;
+    const paid = price - saved;
+    comparisons.add(Math.sign(saved - paid));
+    assert.equal(Math.sign(saved - paid), Math.sign(discount - 50));
+    checkSteps('percent', [price, discount], [price / 100, saved, 100 - discount, paid]);
+  }
+  assert.deepEqual(comparisons, new Set([-1, 0, 1]));
+});
+
+test('pythagoras — derive the missing side from the two given sides in every case', () => {
+  const cases = config.pythagoras.cases;
+  assert.ok(cases.length >= 8);
+  const branches = new Set();
+  for (const data of cases) {
+    const [a, b, c, missingLeg] = data;
+    branches.add(Boolean(missingLeg));
+    const first = a ** 2;
+    const second = (missingLeg ? c : b) ** 2;
+    const area = missingLeg ? second - first : first + second;
+    assert.ok(area > 0);
+    const length = Math.sqrt(area);
+    assert.equal(length, missingLeg ? b : c);
+    checkSteps('pythagoras', data, [first, second, area, length]);
+  }
+  assert.deepEqual(branches, new Set([true, false]));
+});
+
 test('two favourable outcomes out of eight remain two even when 2/8 reduces to 1/4', () => {
   const { cases, steps } = config.probability;
   const balls = cases.find(([green, orange]) => green === 2 && orange === 6);
@@ -116,4 +167,32 @@ test('two favourable outcomes out of eight remain two even when 2/8 reduces to 1
   for (const raw of ['1/8', '2/4', '6/8', '0,25000000000000000001']) {
     assert.equal(matchesExact(raw, chance.a), false, raw);
   }
+});
+
+test('quantity suffixes never silently change a length to an area or rubles to a percentage', () => {
+  const {quantity} = require('../trainers/discovery-workshop.js');
+  for (const [unit, correct, wrong] of [
+    ['см', ['см', 'СМ'], ['м', 'см2', 'см²', 'см^2']],
+    ['см²', ['см2', 'см²', 'см^2'], ['см', 'м²', 'м']],
+    ['м', ['м'], ['см', 'м²']],
+    ['₽', ['₽', 'руб', 'руб.'], ['%', 'м']],
+    ['%', ['%'], ['руб.', '₽']]
+  ]) {
+    for (const input of ['36', '36,00', '72 / 2']) {
+      for (const suffix of ['', ...correct, ...wrong]) {
+        const {value,unitError} = quantity(input+suffix, unit);
+        assert.ok(matchesExact(value, 36));
+        assert.equal(Boolean(unitError), wrong.includes(suffix), unit+' vs '+input+suffix);
+      }
+    }
+    for (const raw of ['36,000000000000001', '36 '+unit+' '+unit, '1/0', '3 6', '']) {
+      assert.ok(!matchesExact(quantity(raw,unit).value,36),raw);
+    }
+  }
+});
+
+test('the next triangle requires a different final length in either direction', () => {
+  const {cases,steps} = config.pythagoras;
+  const answers = cases.map(data => steps(data).at(-1).a);
+  assert.equal(new Set(answers).size, answers.length);
 });

@@ -106,10 +106,27 @@ main button{max-width:100%;overflow-wrap:anywhere}
  #controls input{margin-block:0}
  .range-label{line-height:1.25}
 }
+#investigation{border-top:1px solid var(--line);margin:2px 0 18px;padding-top:8px}
+#investigation summary{font-weight:650;cursor:pointer;min-height:44px;padding:8px 0}
+#investigation .actions{gap:6px}
+#investigation .actions button{padding:10px;flex:1 1 auto}
+#investigation .actions [aria-pressed=true]{background:#e5edea;color:var(--ink);border-color:var(--ink)}
+#investigation .comparison{font-size:16px}
+.price-track{height:14px;background:#eef1eb}
+.price-base{display:flex;justify-content:flex-end;background:#b2d3bf;height:100%}
+.price-part{background:#b2542b}
+.proof-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,176px),1fr));gap:14px 6px;margin:12px 0}
+.proof-pair svg{width:100%;max-width:275px;justify-self:center}
+#investigation .identity{font:700 24px Georgia,serif;text-align:center;margin:16px auto}
+#answer-unit{font-weight:600}
+@media(max-width:380px){
+ #transfer-list .task-switch button{font-size:15px;padding:8px 3px}
+ #investigation .actions button{font-size:15px;padding:7px}
+}
 </style><noscript><style>#restart,.stage,.work,.nextlinks,.path-picker{display:none!important}</style></noscript></head><body><main><header><a href="/" id="home-link" target="_self" data-mathexam-home-link>← На главную</a><button type="button" class="secondary" id="restart">Сбросить шаги</button></header><p id="level" class="meta"></p><h1 id="title">Учебная мастерская</h1><p id="intro" class="intro"></p><noscript><section aria-labelledby="offline-help"><h2 id="offline-help">Модель требует JavaScript</h2><p>Пока JavaScript выключен, реши один из примеров на бумаге. Проверка здесь ручная.</p><h3>Проценты</h3><p>Товар стоит 800 ₽. Скидка 15%. Сколько заплатим?</p><details><summary>Сверить решение</summary><p>1% — 8 ₽, скидка — 120 ₽, цена после скидки — 680 ₽.</p></details><p><a href="/topics/procenty/">Разборы трёх типов задач на проценты</a></p><h3>Теорема Пифагора</h3><p>Катеты прямоугольного треугольника равны 6 и 8. Найди гипотенузу.</p><details><summary>Сверить решение</summary><p>6² + 8² = 100, гипотенуза равна 10.</p></details><p><a href="/topics/oge-geometriya/">Разборы геометрии ОГЭ</a></p><p><a href="/trainers/">Все тренажёры</a> · Чтобы вернуться к интерактивной модели, включи JavaScript и обнови страницу.</p></section></noscript>
 <dialog id="reset-prompt" aria-labelledby="reset-title" aria-describedby="reset-effect">
   <h2 id="reset-title">Сбросить опыт и шаги?</h2>
-  <p id="reset-effect">Черновик решения по шагам и счётчики шагов исчезнут. Обе задачи в разделе «Самому» сохранятся вместе с ответами и подсказками.</p>
+  <p id="reset-effect">Черновик решения по шагам и счётчики шагов исчезнут. Задачи в разделе «Самому» сохранятся вместе с ответами и подсказками.</p>
   <div class="actions">
     <button type="button" id="keep-work" autofocus>Оставить как есть</button>
     <button type="button" class="secondary" id="reset-steps">Сбросить</button>
@@ -120,8 +137,8 @@ main button{max-width:100%;overflow-wrap:anywhere}
   <button type="button" id="choose-practice" aria-pressed="false">По шагам</button>
   <button type="button" id="choose-transfer" aria-pressed="false" hidden aria-label="Самому — задача без разбора по шагам">Самому</button>
 </div>
-<p id="stage" class="stage" aria-live="polite"></p><div class="work"><div id="visual" class="visual"></div><div class="panel"><section id="discovery"><h2 id="goal"></h2><div id="controls" class="controls"></div><p id="observation" class="observation" role="status"></p><button id="to-practice" type="button" disabled>Теперь решим по шагам →</button></section><section id="practice" hidden><p id="step-number" class="meta"></p><p id="problem" class="problem"></p><form id="answer-form" novalidate><label for="answer" id="question" class="question"></label><div class="answer-row"><input id="answer" autocomplete="off" inputmode="text" maxlength="35" aria-describedby="feedback"><button id="check">Проверить шаг</button></div></form><p id="feedback" class="feedback" role="status"></p><div class="actions"><button type="button" class="secondary" id="hint">Подсказка</button><button id="show-model" type="button" class="secondary" hidden>Вернуть модель</button><button id="next-step" type="button" hidden>Следующий шаг →</button></div></section><section id="transfer-list" hidden></section><section id="summary" hidden><h2 id="summary-title" tabindex="-1">Пример решён!</h2><p id="summary-text"></p><button id="transfer-after" type="button" hidden>Решить задачу без готовых шагов →</button><div class="actions"><button type="button" id="next-example"></button><button type="button" class="secondary" id="retry">Повторить пример</button><button type="button" class="secondary" id="again">К открытию</button></div></section></div></div><div class="nextlinks"><p><b>Готов к следующему уровню?</b> <a id="advanced" href="/">Продолжить курс</a></p><p class="meta">Другие мастерские</p><nav id="topics" class="topics" aria-label="Учебные мастерские"></nav><p><a href="/trainers/">Все тренажёры</a></p></div></main><script src="discovery-workshop-transfer.js?v=20261231return" defer></script>
-<script src="discovery-workshop.js?v=20261231return" defer></script>
+<p id="stage" class="stage" aria-live="polite"></p><div class="work"><div id="visual" class="visual"></div><div class="panel"><section id="discovery"><h2 id="goal"></h2><div id="controls" class="controls"></div><p id="observation" class="observation" role="status"></p><div id="investigation" hidden></div><button id="to-practice" type="button" disabled>Теперь решим по шагам →</button></section><section id="practice" hidden><p id="step-number" class="meta"></p><p id="problem" class="problem"></p><form id="answer-form" novalidate><label for="answer" id="question" class="question"></label><div class="answer-row"><input id="answer" autocomplete="off" inputmode="text" maxlength="35" aria-describedby="answer-unit feedback"><span id="answer-unit" hidden></span><button id="check">Проверить шаг</button></div></form><p id="feedback" class="feedback" role="status"></p><div class="actions"><button type="button" class="secondary" id="hint">Подсказка</button><button id="show-model" type="button" class="secondary" hidden>Вернуть модель</button><button id="next-step" type="button" hidden>Следующий шаг →</button></div></section><section id="transfer-list" hidden></section><section id="summary" hidden><h2 id="summary-title" tabindex="-1">Пример решён!</h2><p id="summary-text"></p><button id="transfer-after" type="button" hidden>Решить задачу без готовых шагов →</button><div class="actions"><button type="button" id="next-example"></button><button type="button" class="secondary" id="retry">Повторить пример</button><button type="button" class="secondary" id="again">К открытию</button></div></section></div></div><div class="nextlinks"><p><b>Готов к следующему уровню?</b> <a id="advanced" href="/">Продолжить курс</a></p><p class="meta">Другие мастерские</p><nav id="topics" class="topics" aria-label="Учебные мастерские"></nav><p><a href="/trainers/">Все тренажёры</a></p></div></main><script src="discovery-workshop-transfer.js?v=20261231measure" defer></script>
+<script src="discovery-workshop.js?v=20261231measure" defer></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </body></html>
