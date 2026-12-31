@@ -22,8 +22,8 @@
     label('.site-header a[href="/lessons/"]','Репетитор');
     label('.meet .actions a[href="/lessons/"]','Платные занятия и цены');
     label('#vybor a[href="/lessons/diagnostika/"]','С чего начать? 4 задачи');
-    label('#vybor a[href="#ekzameny"] .card-title','ОГЭ, ЕГЭ и ВПР');
-    label('#exam-title','ОГЭ, ЕГЭ и ВПР');
+    label('#vybor a[href="#ekzameny"] .card-title','ОГЭ, ЕГЭ, ВПР и МЦКО');
+    label('#exam-title','ОГЭ, ЕГЭ, ВПР и МЦКО');
     label('footer a[href="/books/oge-links.html"]','Курс молодого ОГЭшника · по страницам книги');
     label('#other-courses a[href="/topics/metod-arzhenikova/"]','Как решать задачи по схемам · метод Арженикова');
     label('#other-courses a[href*="arzhenikov-map"]','Задачи по схемам · карта уроков');
@@ -38,7 +38,7 @@
     const pdf=document.querySelector('#vybor a[href="/oge/variants/2027/"]');
     if(!courses||!exam||exam.parentElement!==shortcuts||!vpr||!pdf)return;
     const subjects=document.createElement('div'),exams=document.createElement('div');
-    const rows=[[subjects,'Школьные курсы'],[exams,'Экзамены и ВПР']];
+    const rows=[[subjects,'Школьные курсы'],[exams,'Экзамены, ВПР и МЦКО']];
     for(const [row,title] of rows){
       const h=document.createElement('strong');
       h.textContent=title;
@@ -52,7 +52,10 @@
       if(item===exam)row=exams;
       row.append(item);
     }
-    exams.append(vpr,pdf);
+    exams.append(vpr);
+    const mcko=courses.querySelector('a[href="/mcko/"]')?.closest('article');
+    if(mcko)exams.append(mcko);
+    exams.append(pdf);
     shortcuts.append(subjects,exams);
     courses.classList.add('grouped');
     label('#where-to-start','Курсы и экзамены');
@@ -86,7 +89,7 @@
   const examLinks=document.querySelector('.exam-pick');
   if(examLinks){
     const fallback=examLinks.firstElementChild;
-    const links=['/vpr/','/oge/','/ege-baza/','/ege-profil/'].map(href=>
+    const links=['/vpr/','/mcko/','/oge/','/ege-baza/','/ege-profil/'].map(href=>
       document.querySelector('.fast-courses a[href="'+href+'"]')?.cloneNode(true));
     if(links.every(Boolean)){
       const showExams=()=>examLinks.replaceChildren(...(location.hash==='#ekzameny'?links:[fallback]));

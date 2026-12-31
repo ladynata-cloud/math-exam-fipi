@@ -670,6 +670,8 @@
       <a href="/#learning-journey">Мой маршрут →</a>
       <a href="#mxq-riddle">10 загадок →</a>
       <a href="/?discovery=balance#school-discovery">10 открытий →</a>
+      <a href="/vpr/">ВПР →</a>
+      <a href="/mcko/">МЦКО →</a>
       <a href="/courses/">Учебники →</a>
       <a href="/books/">Книги →</a>
     </nav>`;

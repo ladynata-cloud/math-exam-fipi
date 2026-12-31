@@ -101,10 +101,11 @@ module.exports = async function schoolRoutes(browser, origin, out) {
     await search.press('Escape');
     assert.equal(await search.inputValue(),'');
     const cards=tab.locator('#catalog [data-card]');
-    assert.equal(await cards.count(),67);
+    assert.equal(await cards.count(),68);
     assert.equal(await tab.locator('#college').isVisible(),false);
     const schoolCards=await tab.locator('#catalog [data-card]:visible h3').allTextContents();
-    assert.equal(schoolCards.length,63);
+    assert.equal(schoolCards.length,64);
+    assert.ok(schoolCards.includes('МЦКО по математике · 4–11 классы'));
     assert.equal(schoolCards.some(title=>/колледж/i.test(title)),false);
     await tab.locator('#chips .chip[data-filter="Дополнительно"]').click();
     const extraCards=await tab.locator('#catalog [data-card]:visible h3').allTextContents();
