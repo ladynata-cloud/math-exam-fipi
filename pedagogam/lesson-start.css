@@ -5,7 +5,7 @@
 .atlas-tools .work-map i svg{width:25px;height:25px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65;fill:none}
 .workshop-school .atlas-tools .work-map a:hover{background:#e8f2ec;border-radius:8px}
 .workshop-school p.class-notice{margin:14px 0 4px;font-size:1rem;line-height:1.4;color:#18584c}
-.extra-routes{display:flex;flex-wrap:wrap;gap:0 20px;font-size:1rem}
+.extra-routes{display:flex;flex-wrap:wrap;gap:0 15px;font-size:1rem}
 .extra-routes a{display:inline-flex;align-items:center;min-height:44px;color:#086255;font-weight:700}
 .workshop-school .atlas-plan{padding:12px 4%}
 .workshop-school .atlas-plan figcaption{font-size:clamp(1rem,1.7vw,1.27rem)}
@@ -84,3 +84,29 @@
   .ready-lessons article {padding:16px}
 }
 @media print {#na-urok{display:none}}
+
+/* Teacher copies stay separate from the exercise and projector screens. */
+.teacher-guides,#masterskaya-resheniy{scroll-margin-top:100px}
+.guide-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.guide-pair article{background:#edf5f0;border-top:3px solid #217467;padding:clamp(16px,2vw,26px);min-width:0}
+.guide-pair article+article{background:#f8f3e9;border-color:#ad5828}
+.guide-intro{display:grid;grid-template-columns:minmax(0,1fr) 22%;gap:18px;align-items:start}
+.guide-intro img{grid-area:1/2;width:100%;height:auto;box-shadow:0 3px 12px #31473f29}
+.guide-intro h3{font:700 clamp(1.35rem,2.1vw,1.7rem)/1.2 var(--work-type);margin:6px 0 10px;text-wrap:balance}
+.guide-pair p,.guide-pair li{margin:0 0 10px;line-height:1.45}
+.guide-pair .work-label{margin:0;color:#09675b}
+.guide-pair article+article .work-label{color:#8e431d}
+.guide-links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:8px 0 15px}
+.guide-pair a{font-weight:700;color:#055d52;text-decoration:underline;text-underline-offset:3px}
+.guide-links a{display:inline-flex;min-height:44px;align-items:center}
+.guide-links a:first-child{background:#006558;color:white;text-decoration:none;border-radius:9px;padding:8px 16px}
+.guide-links a:first-child:hover{background:#084c45}
+.guide-pair details{border-top:1px solid #173d3938}
+.guide-choose{display:flex;align-items:center;min-height:46px;border-top:1px solid #173d3938;padding:8px 0;line-height:1.35}
+.guide-pair summary{padding:12px 0;cursor:pointer;line-height:1.35;font-weight:700}
+.guide-pair summary:hover{color:#006558;text-decoration:underline;text-underline-offset:3px}
+.guide-pair ul{padding-left:1.2em}
+.guide-pair :is(summary,a):focus-visible{outline:3px solid #97431f;outline-offset:3px}
+@media(max-width:900px){.guide-pair{grid-template-columns:minmax(0,1fr)}.guide-intro{grid-template-columns:minmax(0,1fr) min(24%,120px)}}
+@media(max-width:520px){.guide-intro{display:block}.guide-intro img{float:right;width:24%;margin:0 0 8px 12px}.guide-links{clear:both}}
+@media print{.teacher-guides{display:none}}
