@@ -1,0 +1,39 @@
+/* Teacher's sharing controls. */
+.class-issue{padding:0 0 6px;margin:0 0 18px;border-bottom:1px solid #b5cdc6}
+.class-issue fieldset{margin:0;border:0;padding:0;min-inline-size:0}
+.class-issue legend{padding:0 0 4px;font-weight:700;color:#115953}
+.class-issue fieldset label{display:inline-flex;gap:7px;align-items:center;min-height:44px;margin-right:8px;cursor:pointer;font-size:1rem}
+.class-issue input[type=radio]{accent-color:#006558;margin:0;width:19px;height:19px;flex-shrink:0}
+.class-share{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;font-size:1rem;min-width:0}
+.class-share>div{min-width:0}
+.class-share.class-link-only{grid-template-columns:minmax(0,1fr)}
+.class-share input[type=text]{box-sizing:border-box;min-width:0;display:block;width:100%;font:1rem/1.35 system-ui,sans-serif;color:#264944;background:#fff;border:1px solid #88a8a2;border-radius:8px;padding:9px;min-height:44px;margin:4px 0 8px}
+.md-desk .class-issue button[data-issue=zoom]{display:grid;width:146px;justify-items:center;padding:4px 4px 8px;font-size:.94rem}
+.class-issue [data-issue=qr],.class-issue svg,.class-qr svg{display:block;width:100%;height:auto}
+.class-share button[data-issue=copy]{display:block;width:100%;padding-inline:8px;font-size:.97rem}
+.class-issue input:focus-visible,.class-qr button:focus-visible{outline:3px solid #995014;outline-offset:3px}
+.class-qr{box-sizing:border-box;width:min(calc(100% - 20px),880px);max-width:none;max-height:calc(100dvh - 18px);padding:14px;overflow:auto;overscroll-behavior:contain;border:0;border-radius:16px;background:white;color:#12373e;text-align:center;font:1.1rem/1.35 system-ui,sans-serif}
+.class-qr::backdrop{background:#09262bf0}
+.class-qr h2{margin:0;font:bold clamp(1.4rem,3vw,2rem)/1.2 Georgia,serif;color:#12373e}
+.class-qr p{margin:6px 0 0}
+.class-qr>div{width:min(100%,max(210px,calc(100dvh - 178px)));margin:auto}
+.class-qr button{font:600 1rem system-ui,sans-serif;background:#006558;color:white;padding:10px 15px;border:0;border-radius:10px;min-height:46px;cursor:pointer}
+@media(max-width:470px),(min-width:901px) and (max-width:1030px){
+  .class-share{grid-template-columns:minmax(0,1fr);gap:8px}
+  .class-share>div{grid-row:1}
+  .class-share button[data-issue=zoom]{justify-self:center}
+}
+/* Standalone pupil document. No navigation, tracking, fonts or external media. */
+.class-page{margin:0;background:#f4f7f3;color:#15363e;font:1rem/1.45 system-ui,sans-serif}
+.class-page main{max-width:38rem;margin:auto;padding:clamp(12px,4vw,40px)}
+.class-page h1{color:#075e53;font:700 1.25rem/1.2 system-ui,sans-serif;margin:0}
+#class-mode{margin:.5rem 0 1rem}
+#class-exercise{background:white;border:1px solid #caded7;border-radius:18px;padding:clamp(14px,3.2vw,30px)}
+#class-exercise h2{text-wrap:balance}
+.class-page .class-privacy{font-size:.95rem;color:#405755}
+.minute-school button[data-pupil=previous]{background:white;color:#075e53}
+.minute-school .class-results section{border-top:1px solid #caded7;padding:14px 0}
+.minute-school .class-results section p{margin:0 0 .5rem}
+.minute-school .class-results section strong{display:block;color:#075e53}
+.minute-school .class-results section p:last-child{margin:.4rem 0 0;font-size:1rem}
+@media print{.class-page button,.class-page .class-privacy{display:none}}

@@ -1,0 +1,58 @@
+.md-desk .sp-card {
+  padding:14px; margin:0 0 18px; background:#f2f8f5;
+  border:1px solid #c4dbd1; border-radius:12px;
+}
+.sp-row {display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+.md-desk button.sp-thumb {
+  padding:0; background:transparent; border:0; font:700 .94rem/1.4 var(--work-text);
+  text-decoration:underline; text-underline-offset:3px; border-radius:3px;
+  cursor:zoom-in; display:grid; justify-items:center; gap:5px;
+}
+.sp-thumb img {
+  width:86px; height:auto; aspect-ratio:210/297; display:block;
+  box-shadow:0 2px 6px #16383728; background:white;
+}
+.sp-tools {display:grid; flex:1 1 150px; gap:3px}
+.sp-title {font:700 1.2rem/1.2 var(--work-type)}
+.sp-size,.workshop-school .md-desk .sp-typo {color:#405d61; font-size:.96rem}
+.sp-buttons {display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+.md-desk .sp-buttons button {font-size:.95rem; padding:8px 11px}
+.md-desk button.sp-copy {background:#006558; border-color:#006558; color:white}
+.md-desk button.sp-copy:hover {background:#00483f}
+.sp-card [role=status],.sp-card .sp-link {font-size:1rem; margin-top:8px}
+.sp-card .sp-link {width:100%; padding:8px; color:#163837; border:1px solid #537e73; border-radius:6px}
+.sp-view,.sp-view * {box-sizing:border-box}
+dialog.sp-view {
+  width:min(900px,96vw); max-width:96vw; max-height:94vh; max-height:94dvh;
+  background:white; padding:0; border:0; border-radius:14px; color:#12343c;
+  font:1rem/1.35 system-ui,sans-serif; overflow:hidden; overscroll-behavior:contain;
+}
+.sp-view[open] {display:flex; flex-direction:column}
+.sp-view::backdrop {background:#092e32db}
+.sp-bar {display:flex; gap:8px; align-items:center; padding:12px; flex-wrap:wrap}
+.sp-bar strong {flex:1 1 230px; overflow-wrap:anywhere}
+.sp-bar button {
+  border:1px solid #85a69b; border-radius:9px; min-height:44px;
+  padding:8px 12px; font:600 .94rem/1.25 system-ui,sans-serif; color:#075e53;
+  background:white; cursor:pointer;
+}
+.sp-bar button.sp-close {color:white; background:#006558}
+.sp-view :focus-visible,.sp-card .sp-link:focus-visible {outline:3px solid #a64b16; outline-offset:1px}
+.sp-pages {overflow:auto; background:#dce9e4; padding:10px; overscroll-behavior:contain}
+.sp-pages img {display:block; width:100%; height:auto; max-width:none; margin:auto}
+.sp-pages.sp-large img {width:1180px}
+.sp-pages img+img {margin-top:12px}
+dialog.sp-code {width:min(600px,96vw)}
+.sp-code .sp-pages {padding:0 14px 16px; text-align:center; background:white}
+.sp-code svg {display:block; margin:auto; max-width:min(100%,64vh)}
+.sp-code a {display:block; overflow-wrap:anywhere; color:#075e53}
+@media(max-width:600px){
+  .md-desk .sp-card {padding:10px}
+  .sp-row {gap:10px}
+  .sp-thumb img {width:70px}
+  .sp-tools {flex-basis:115px; font-size:1rem}
+  .sp-title {font-size:1.09rem}
+  .md-desk .sp-buttons button {flex:1 1 auto}
+  .sp-pages.sp-large img {width:800px}
+}
+@media print {.sp-view[open] {display:none}}
