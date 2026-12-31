@@ -41,7 +41,8 @@ async function fixture(t) {
   w.eval(read('assets/assistant/navigator-widget.js'));
   await new Promise(resolve => w.addEventListener('load', resolve, { once: true }));
   const shadow = d.getElementById('maxexam-public-assistant').shadowRoot;
-  const input = shadow.querySelector('textarea');
+  const getInput = () => shadow.querySelector('textarea');
+  assert.equal(getInput(), null, 'search is mounted on first open');
   const answer = d.getElementById('userAnswer');
   function active() {
     let node = d.activeElement;
@@ -78,10 +79,10 @@ async function fixture(t) {
     assert.equal(shadow.querySelectorAll('.visitor').length, 1, 'the query was submitted exactly once');
     const replies = [...shadow.querySelectorAll('.navigator')];
     assert.equal(replies.at(-1).querySelector('a').getAttribute('href'), '/trainers/long-division-stepwise.html');
-    assert.equal(input.value, '');
+    assert.equal(getInput().value, '');
     assert.equal(answer.value, '', 'the query never enters the mathematics answer');
   }
-  return { w, d, shadow, input, answer, active, advance, insertText, enter, assertNavigatorReply,
+  return { w, d, shadow, get input() { return getInput(); }, answer, active, advance, insertText, enter, assertNavigatorReply,
     open: () => shadow.querySelector('.launcher').click() };
 }
 

@@ -233,8 +233,12 @@ async function metadataAndLinks(page) {
   assert.equal(await page.locator('.demo-link').count(), demos.length);
   assert.match(await page.locator('#examples-note').innerText(), /новой вкладке/);
   assert.match(await page.locator('.examples-after').innerText(), /сохранённую работу/);
-  // Playwright also finds the navigator's Shadow DOM. Booking still has no
-  // form; admit only that exact local search form with no submission endpoint.
+  // The closed navigator must not add a form to the initial document.
+  assert.equal(await page.locator('form').count(), 0);
+  const launcher = page.locator('#maxexam-public-assistant .launcher');
+  await launcher.press('Enter');
+  await page.locator('#maxexam-public-panel').waitFor({state:'visible'});
+  // Once opened, only the isolated, endpoint-free search form is allowed.
   assert.deepEqual(await page.locator('form').evaluateAll(forms => forms.map(form => ({
     host: form.getRootNode().host?.id || null,
     action: form.getAttribute('action'),
@@ -249,6 +253,8 @@ async function metadataAndLinks(page) {
       {tag:'input', type:'checkbox', name:''}
     ], submitters:['button']}],
   'no booking form: only the isolated, endpoint-free navigator search is present');
+  await page.keyboard.press('Escape');
+  assert.equal(await launcher.getAttribute('aria-expanded'), 'false');
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto', 'reduced motion is respected');
 }
 async function nativeDetails(page) {

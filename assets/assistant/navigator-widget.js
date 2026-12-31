@@ -144,7 +144,7 @@
     let pending = null, serverState = null;
     let open = false, greeted = false, difficultyCount = 0, referralShown = false;
     let dialog = null, welcomeCard = null;
-    const host = element('div', undefined, { id: HOST_ID, class: privateClasses });
+    const host = element('div', undefined, { id: HOST_ID, class: privateClasses, 'data-nosnippet': '' });
     if (document.body.classList.contains('math-home') || document.querySelector('header.showcase-header')) {
       host.setAttribute('data-small-launcher','');
     }
@@ -159,12 +159,12 @@
       title: 'Найти тему, тренажёр или учебник на MathExam'
     });
     launcher.append(element('span', '∑', { class: 'launcher-mark', 'aria-hidden': 'true' }));
-    const launcherText = element('span', undefined, { class: 'launcher-label' });
+    const launcherText = element('span', undefined, { class: 'launcher-label', 'data-nosnippet': '' });
     launcherText.append(element('strong', 'Навигатор'), ' ', element('span', 'Найти тему или учебник'));
     launcher.append(launcherText);
     const panel = element('section', undefined, {
       id: 'maxexam-public-panel', class: 'panel ' + privateClasses, role: 'dialog', 'aria-modal': 'false',
-      'aria-labelledby': 'maxexam-public-title', hidden: ''
+      'data-nosnippet': '', hidden: ''
     });
     const header = element('header', undefined, { class: 'header' });
     const title = element('div');
@@ -203,7 +203,6 @@
     const footer = element('footer', undefined, { class: 'footer' });
     const clear = element('button', 'Очистить чат', { type: 'button', class: 'clear' });
     footer.append(element('small', 'История только на этой странице.'), clear);
-    panel.append(header, log, form, footer);
     shadow.append(stylesheet, panel, launcher);
     const courseSlot = /^\/geometry-memory\/(?:index\.html)?$/.test(root.location.pathname)
       ? document.querySelector('[data-geometry-navigation]')
@@ -267,6 +266,11 @@
     }
     function setOpen(value, returnFocus = true) {
       if (value && !permittedPath(root.location.pathname)) return;
+      // Keep dialogue text out of the initial page, including the shadow tree.
+      if (value && !panel.hasChildNodes()) {
+        panel.append(header, log, form, footer);
+        panel.setAttribute('aria-labelledby', 'maxexam-public-title');
+      }
       open = value; panel.hidden = !value; launcher.setAttribute('aria-expanded', String(value));
       launcher.setAttribute('aria-label', value ? 'Закрыть навигатор' : launcherLabel);
       if (value) { updateServiceChoice(); greet(); input.focus(); }
