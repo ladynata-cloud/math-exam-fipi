@@ -1,5 +1,6 @@
 // Data shared by the ОГЭ route and its short arithmetic sessions. Navigation stays with the caller.
 import {drills} from './oge-drills.js';
+import {bookSkills, extraDrills} from './oge-book-skills.js';
 
 const PROFILE = 'mathexam_likbez_v1';
 const COURSE = 'mathexam_oge_course_v1';
@@ -229,22 +230,43 @@ export function startPitstop({trapId, streak:target, draftState, returnPath}) {
   params.set('return', sanitizeReturnPath(returnPath));
   return HOME + '?' + params;
 }
-export function completePitstop(trapId, cleanStreak = 4, ctx = parsePitstopContext()) {
-  const url = new URL(sanitizeReturnPath(ctx.returnUrl), 'https://mathexam.space');
-  if (!validTrap(trapId) || (ctx.trapId && ctx.trapId !== trapId) ||
-      count(cleanStreak) < streak(ctx.targetStreak)) return null;
+// The page stays open behind a book exercise. Never take or replace the
+// independently saved draft from a numbered exam task.
+export function completeBookSeries(topic, slot, cleanStreak) {
+  if (!Object.hasOwn(bookSkills, topic) || !Number.isInteger(slot) || slot < 0 || slot >= 7 ||
+      cleanStreak !== 4) return false;
+  const id = bookSkills[topic][slot];
+  if (!validTrap(id) && !Object.hasOwn(extraDrills, id)) return false;
+  finishSeries(id, cleanStreak, topic);
+  return true;
+}
+function finishSeries(trapId, cleanStreak, topic) {
   const profile = readLikbez();
   const info = trap(profile, trapId);
   Object.assign(info, {
     status:'repaired', source:'oge_pitstop', repairedCount:count(info.repairedCount) + 1,
     cleanStreak, consecutiveErrors:0, lastRepairedAt:now()
   });
+  if (topic) {
+    const topics = object(info.bookTopics);
+    info.bookTopics = {...topics, [topic]:count(topics[topic]) + 1};
+  }
   write(PROFILE, profile);
   const oge = readOge();
+  let changed = false;
   for (const entry of Object.values(oge.clusters)) {
-    if (Array.isArray(entry?.flaggedTraps)) entry.flaggedTraps = entry.flaggedTraps.filter(id => id !== trapId);
+    if (Array.isArray(entry?.flaggedTraps) && entry.flaggedTraps.includes(trapId)) {
+      entry.flaggedTraps = entry.flaggedTraps.filter(id => id !== trapId);
+      changed = true;
+    }
   }
-  write(COURSE, oge);
+  if (changed) write(COURSE, oge);
+}
+export function completePitstop(trapId, cleanStreak = 4, ctx = parsePitstopContext()) {
+  const url = new URL(sanitizeReturnPath(ctx.returnUrl), 'https://mathexam.space');
+  if (!validTrap(trapId) || (ctx.trapId && ctx.trapId !== trapId) ||
+      count(cleanStreak) < streak(ctx.targetStreak)) return null;
+  finishSeries(trapId, cleanStreak);
   url.searchParams.set('resume', '1');
   url.searchParams.set('pitstop_done', trapId);
   return url.pathname + url.search + url.hash;

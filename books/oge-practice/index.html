@@ -132,6 +132,20 @@ button,select{padding:9px 11px;font-size:16px}#overall{width:100%;font-size:14px
 .walkNumber input[readonly]{background:#e2f3e8;color:#14543e;border-color:#116454}
 .walkNumber button[type=submit]{color:white;background:#155e50;border:1px solid #155e50}
 .walkNumber button{font-size:17px}
+.book-practice{display:block;color:var(--green);background:var(--soft);margin:12px 0;line-height:1.35;text-align:left}
+#book-drill{width:min(530px,calc(100% - 20px));max-width:100%;max-height:92dvh;padding:clamp(14px,4vw,26px);border:0;border-radius:20px;color:var(--ink);overflow-wrap:anywhere}
+#book-drill::backdrop{background:#102b36a8}
+#book-drill h2{margin:8px 0;line-height:1.25}
+#book-drill .badge{letter-spacing:.3px}
+#book-drill progress{width:100%;accent-color:var(--green);height:12px;margin:6px 0}
+#book-drill .example{font-size:clamp(19px,4vw,23px);line-height:1.35;margin:12px 0;white-space:pre-line}
+#book-drill .row input{flex:1;min-width:0}
+#book-drill button{line-height:1.3}
+#book-drill [data-choice]{display:block;margin-top:7px;width:100%;text-align:left}
+#book-drill [role=status]:not(:empty){background:#fff1da;color:#733b00;border-radius:12px;padding:12px;margin-top:12px}
+#book-drill .good{color:var(--green);font-weight:700;margin:12px 0}
+#book-drill [data-next],#book-drill [data-return]{width:100%}
+#book-drill [data-close]{border-color:transparent;color:var(--green);padding-inline:0}
 #walkPanel{margin:14px 0;padding:14px clamp(10px,3vw,22px);border:1px solid #b1d5c8;border-radius:16px;background:#f4faf8;overflow-wrap:anywhere}
 #walkPanel h2{font-size:clamp(18px,3.6vw,23px);line-height:1.3;margin:8px 0 12px}
 #walkPanel h2:focus{outline:none}
@@ -414,6 +428,7 @@ header{padding:8px 0;gap:6px}
     <div role="status" aria-live="polite">
       <p id="recallFeedback"></p><p id="recallTip"></p><p id="recallProof"></p>
     </div>
+    <div id="review-drill"></div>
     <p id="recallPaper" hidden></p>
     <p id="recallNote" class="secondary"></p>
     <div class="actions"><button id="recallNext" class="primary" type="button" hidden></button>
@@ -447,6 +462,7 @@ header{padding:8px 0;gap:6px}
       <p id="feedback"></p><p id="tip"></p><p id="proof"></p>
       <p id="summary" hidden></p>
     </div>
+    <div id="lesson-drill"></div>
     <div id="continueLesson" hidden></div>
     <div class="actions">
       <button id="explain" hidden>Показать решение</button>
@@ -470,6 +486,7 @@ header{padding:8px 0;gap:6px}
   <p id="storage" role="status"></p>
   <noscript>Для проверки ответа включи JavaScript. <a href="https://mathexam.space/books/oge-links.html">Все темы по страницам</a></noscript>
 </main>
+<dialog id="book-drill" aria-labelledby="drill-name"></dialog>
 <footer>
   <a id="back" href="https://mathexam.space/books/oge-links.html#find-topic">Указатель книги</a>
   <span> · </span><a id="courseHome" href="https://mathexam.space/oge/">Курс ОГЭ</a>
@@ -1533,6 +1550,33 @@ function drawRecallFigure(v,show,help){
 }
 // A later attempt is separate from the three examples. Tasks shared by both
 // paginations have one history. The root and signed-line activities have distinct IDs.
+// Load the optional practice bank only on request. The downloaded book
+// remains self-contained, including its ordinary hints and review schedule.
+function offerDrill(host,k,slot,show,input){
+  host.replaceChildren();
+  if(!show||location.protocol==='file:')return;
+  const button=document.createElement('button');
+  button.type='button';button.className='book-practice';
+  button.textContent='Потренировать один приём · 4 примера';
+  button.dataset.bookDrill=k+':'+slot;
+  button.setAttribute('aria-haspopup','dialog');
+  host.append(button);
+  button.onclick=async()=>{
+    if(button.disabled)return;
+    button.disabled=true;
+    button.textContent='Открываю примеры…';
+    try{
+      const {openDrill}=await import('/likbez/oge-book.js');
+      if(!button.getClientRects().length||$('book-drill').open)return;
+      openDrill($('book-drill'),k,slot,input,button);
+    }catch{
+      if(button.isConnected)button.textContent='Не удалось загрузить примеры. Попробовать ещё раз';
+    }finally{
+      button.disabled=false;
+      if(button.textContent==='Открываю примеры…')button.textContent='Потренировать один приём · 4 примера';
+    }
+  };
+}
 const recall=(()=>{
   const bank=JSON.parse($('recallBank').textContent);
   const day=86400000,prefix=storage+'review.v1.',cache=new Map();
@@ -1671,6 +1715,7 @@ const recall=(()=>{
       a.mistake?'Попробуй ещё раз.':'');
     $('recallFeedback').className=finished&&a.finish.grade!=='seen'?'good':'';
     formula('recallTip',finished?'':a.hint?q.hint:a.mistake?(a.mistake.target?q.cue:q.hint):'');
+    offerDrill($('review-drill'),v.k,4+v.i,!finished&&(a.hint||a.mistake),$('recallInput'));
     formula('recallProof',show?q.proof:'');
     $('recallPaper').hidden=!(show&&written[v.k]);
     text('recallPaper',show&&written[v.k]?'В тетради. '+q.paper:'');
@@ -1757,7 +1802,7 @@ const recall=(()=>{
   $('recallRetry').onclick=()=>{if(view)open(view.k,view.i,view.p,'none',true);};
   $('recallList').onclick=()=>leave('list');
   $('recallOrigin').onclick=()=>leave('origin');
-  document.addEventListener('keydown',e=>{if(view&&e.key==='Escape')leave('list');});
+  document.addEventListener('keydown',e=>{if(view&&e.key==='Escape'&&!$('book-drill').open)leave('list');});
   function sync(){
     if(view){if(!view.replay)refresh();}
     else if(!$('picker').hidden)home();
@@ -3637,13 +3682,34 @@ const school=(()=>{
       }
     }
   }
+  // The earlier «Повторить» route switches topics in this same document.
+  // Keep only the live field in memory and reject stale attempts from another tab.
+  let returnAnswer=null;
+  function draft(k,view){
+    const check=view==='check',input=$(check?'check-input':'answer');
+    if(!input||!input.getClientRects().length)return null;
+    const r=check?checkData(k):record;
+    if(check && input.dataset.question!==k+':'+r.i+':'+Number(r.known))return null;
+    return {input,signature:JSON.stringify([edition,k,view,r.i,r.known,r.repeat,r.grades,r.misses,r.fail,r.hint,r.help])};
+  }
   function goBack(){
-    const k=returnTo,view=backScreen;returnTo=null;backScreen='lesson';
+    const k=returnTo,view=backScreen,saved=returnAnswer;
+    returnTo=null;backScreen='lesson';returnAnswer=null;
     if(view==='check')open('check',k);else learn(k);
+    const current=draft(k,view);
+    if(saved&&current?.signature===saved.signature){
+      current.input.value=saved.value;
+      current.input.focus();current.input.select();
+    }
   }
   function learn(k,back=null){
     if(!eligible(k))return;
-    if(back&&back!==returnTo)backScreen=page==='check'?'check':'lesson';
+    if(!back)returnAnswer=null;
+    if(back&&back!==returnTo){
+      backScreen=page==='check'?'check':'lesson';
+      const current=draft(back,backScreen);
+      returnAnswer=current?{value:current.input.value,signature:current.signature}:null;
+    }
     returnTo=eligible(back)&&k!==back?back:null;
     writeAddress(null,k,true);clear();
     openCard(k,pages(data.get(k))[0],true);
@@ -3800,7 +3866,9 @@ const school=(()=>{
       state.done=true;state.result=grade;persist();check(k);top();
     }
     if(!state.done){
+      const practice=node('div');
       const show=()=>{
+        offerDrill(practice,k,3+state.i,state.misses||state.hint,input);
         msg.textContent=state.exact?cue+(state.hint?'\n'+hint:''):state.hint||state.misses?hint:'';
         msg.className='msg try';
         reveal.hidden=!(state.hint||state.misses>=2);
@@ -3817,7 +3885,7 @@ const school=(()=>{
       const ask=button('Подсказка',()=>{if(!liveAttempt())return;state.hint=true;persist();show();msg.scrollIntoView({block:'nearest'});});
       const reveal=button('Разобрать решение',()=>finish('seen'));
       input.dataset.question=k+':'+state.i+':'+Number(state.known);
-      buttons.append(ask,reveal);card.append(msg);show();
+      buttons.append(ask,reveal);card.append(msg,practice);show();
       if(state.known)card.append(node('p','Это повтор. Первая отметка сохранится.','secondary'));
       else card.append(node('p','Самостоятельный результат — верный ответ с первой попытки без подсказки.','secondary'));
     }else{
@@ -3906,6 +3974,13 @@ const school=(()=>{
       if(delayed.results.some(Boolean))out.push('Повторение · '+delayed.results.map(g=>({solo:'самостоятельно после перерыва',guided:'с помощью',seen:'с разбором',warmup:'досрочно'}[g?.grade]||'впереди')).join(', '));
       lines.push(out.join(' — '));
     }
+    if(!inFile)try{
+      const profile=JSON.parse(localStorage.getItem('mathexam_likbez_v1'));
+      const topics=new Set(Object.values(profile?.traps||{}).flatMap(t=>Object.keys(t?.bookTopics||{})
+        .filter(k=>eligible(k)&&Number.isSafeInteger(t.bookTopics[k])&&t.bookTopics[k]>0)));
+      if(topics.size)lines.push('Техника счёта · серии по четыре без подсказок за всё время. Отдельно от зачёта по книге.\n'+
+        order.filter(k=>topics.has(k)).map(k=>data.get(k).title).join(' · '));
+    }catch{ /* the book report also works without the arithmetic profile */ }
     const panel=title('Итоги для учителя','Здесь только работа в этом браузере. Проверь текст и передай его учителю самостоятельно.');
     const note=node('p',inFile?'В файле хранятся только попытки из этого курса. На сайте своя история.':'Читаю результаты полных тренажёров…','secondary');
     note.setAttribute('role','status');
@@ -4067,6 +4142,7 @@ function draw(){
     record.fail?'Попробуй ещё раз.':'');
   const hint=record.matched&&!record.help?(record.other&&item().otherCue||item().cue||c.cue):(record.help||record.fail)?(item().hint||c.hint):'';
   text('tip',done()?'':hint);
+  offerDrill($('lesson-drill'),active,record.i,!done()&&(record.fail||record.help),$('answer'));
   $('help').hidden=!!hint && hint===c.hint;
   if(hint && hint===c.hint && !done())$('explain').hidden=false;
   formula('proof',done()?item().proof:'');

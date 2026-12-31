@@ -256,7 +256,7 @@ def diagnosis(browser,w):
     assert not p.locator('.answer-pill').first.is_visible()
     assert '100%' in p.locator('#correction-hint').inner_text()
     p.fill('#correction-answer','123')
-    p.locator('#correction-form button').click()
+    p.locator('#correction-form button[type="submit"]').click()
     assert 'исправ' in p.locator('#correction-status').inner_text().lower()
     p.click('#back-results')
     assert p.inner_text('#score-val')=='9'

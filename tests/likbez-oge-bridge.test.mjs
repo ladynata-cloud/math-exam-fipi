@@ -180,3 +180,34 @@ test('corrupt JSON tolerates new work, unavailable storage keeps a same-page rec
   assert.equal(bridge.takeDraft(taskId).scrollY,draft.scrollY);
   assert.equal(bridge.takeDraft(taskId),null);
 });
+
+test('Book practice accepts only an existing slot and four clean answers', () => {
+  for (const args of [['constructor',0,4],['__proto__',0,4],['01',7,4],['01',-1,4],
+      ['01','0',4],['01',2.5,4],['01',0,3],['01',0,5],['01',0,'4']]) {
+    assert.equal(bridge.completeBookSeries(...args),false);
+  }
+  assert.equal(localStorage.getItem(profile),null);
+  assert.equal(localStorage.getItem(course),null);
+  assert(bridge.completeBookSeries('34',0,4));
+  assert.equal(localStorage.getItem(course),null);
+  const row=bridge.readLikbez().traps['equal-groups'];
+  assert.deepEqual(row.bookTopics,{'34':1});
+  assert.equal(row.ogeHits,0);
+});
+
+test('Book sessions share a skill without changing exam credit, diagnosis or return draft', () => {
+  const first = bridge.updateOge({
+    activePitstopReturn:draft,
+    clusters:{'cluster-c':{flaggedTraps:[trapId,'neg-add-sub'],masteredKimNumbers:[12]}}
+  });
+  assert(bridge.completeBookSeries('56',0,4));
+  assert(bridge.completeBookSeries('56',1,4));
+  const info=bridge.readLikbez().traps[trapId];
+  assert.deepEqual(info.bookTopics,{'56':2});
+  assert.equal(info.repairedCount,2);
+  assert.equal(info.ogeHits,0);
+  const {updatedAt, ...after} = bridge.readOge();
+  delete first.updatedAt;
+  first.clusters['cluster-c'].flaggedTraps=['neg-add-sub'];
+  assert.deepEqual(after,first);
+});
