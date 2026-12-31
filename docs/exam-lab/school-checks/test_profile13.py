@@ -47,12 +47,14 @@ with sync_playwright() as pw:
         page.goto(html.as_uri()+"#"+key)
         check(page.locator("#mode").input_value()==key)
         check(not page.locator("#work").is_visible())
-        page.locator("#start").click()
-        check(not page.locator("#work").is_visible())
-        page.locator("#idea").fill("Использую симметрию окружности")
+        if width == 390:
+            page.locator("#idea").fill("Использую симметрию окружности")
         page.locator("#start").click()
         check(page.locator("#work").is_visible())
-        check(page.locator("#idea").evaluate("el => el.readOnly"))
+        if width == 390:
+            check(page.locator("#idea").evaluate("el => el.readOnly"))
+        else:
+            check(page.locator("#idea").input_value() == "")
         check(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
         check(page.evaluate("all(t)") == expected)
         check(page.evaluate("Number.isNaN(readAngle('1*0pi/8', 8)) && Number.isNaN(readAngle('1 0pi/8',8)) && readAngle(' 2 * pi / 8 ',8)===2"))

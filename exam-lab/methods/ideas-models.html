@@ -52,8 +52,8 @@ summary{cursor:pointer;font-weight:650}[hidden]{display:none!important}
 <nav id="topics" aria-label="Лаборатория"></nav><nav id="phases" aria-label="Этап занятия"></nav>
 <article>
 <h2 id="title"></h2><p class="question" id="question"></p>
-<label for="first">С чего вы начнёте?</label><textarea id="first" maxlength="600" placeholder="Запишите первый ход или укажите, что пока непонятно"></textarea>
-<div class="row"><button class="secondary" id="saveFirst">Сохранить первый ход</button><button class="secondary" id="hint">Наводящий вопрос</button></div>
+<label for="first">Мой первый ход (черновик по желанию)</label><textarea id="first" maxlength="600" placeholder="Запишите первый ход или укажите, что пока непонятно"></textarea>
+<div class="row"><button class="secondary" id="saveFirst">Перейти к проверке модели</button><button class="secondary" id="hint">Наводящий вопрос</button></div>
 <p id="hintMsg" class="notice" aria-live="polite"></p>
 <div class="work" id="experiment"></div>
 <div id="response">
@@ -151,7 +151,7 @@ function progress() {
  txt('progress',[first,help,checked,result,persistent?'':'Запись действует в этой вкладке.'].filter(Boolean).join(' '));
 }
 function reveal() {
- const blind=phase>0 && !state.firstLocked;
+ const blind=phase>0 && !state.firstLocked && !state.workOpened;
  $('experiment').hidden=blind;$('response').hidden=blind;
 }
 function freeze() {
@@ -365,11 +365,10 @@ function checkAnswer() {
 }
 $('first').addEventListener('input',()=>{if(!state.firstLocked){state.first=$('first').value;save();}});
 $('saveFirst').addEventListener('click',()=>{
- freeze();if(!state.firstLocked){txt('msg','Запишите идею или укажите, что вам пока неясно.');return;}
- txt('msg','Первый ход записан.');save();progress();
+ state.workOpened=true;freeze();reveal();txt('msg',state.first?'Черновик сохранён.':'Проверьте модель и ответ.');save();progress();
 });
 $('hint').addEventListener('click',()=>{
- freeze();if(!state.firstLocked&&!state.action){txt('hintMsg','Сначала испытайте идею или запишите своё затруднение.');return;}
+ freeze();
  if(state.hints<task[4].length)txt('hintMsg',task[4][state.hints++]);
  $('hint').disabled=state.hints>=task[4].length;save();progress();
 });
@@ -377,7 +376,7 @@ $('value').addEventListener('input',()=>{state.answer=$('value').value;clearResu
 $('proof').addEventListener('input',()=>{state.proof=$('proof').value;state.grade='';$('grade').value='';save();progress();});
 $('check').addEventListener('click',()=>{
  freeze();
- if(!state.firstLocked&&!state.action){txt('msg','Сначала сохраните первый ход или испытайте действие.');return;}
+
  const res=checkAnswer();if(res.missing){txt('msg',res.missing);return;}
  const support=state.seenKey?'с открытым ключом':state.hints?'с подсказкой':state.checks?'после доработки':'самостоятельно с первой попытки';
  if(!state.checks)state.firstResult=(res.ok?'верно':'потребовалась доработка')+(state.seenKey?' с ключом':state.hints?' с подсказкой':' без подсказки');

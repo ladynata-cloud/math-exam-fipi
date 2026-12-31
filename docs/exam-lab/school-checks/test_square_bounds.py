@@ -90,7 +90,8 @@ with sync_playwright() as pw:
                 page.reload()
                 expect(page.locator('#ans0')).to_have_value('7')
                 page.locator('#check').click()
-                expect(page.locator('#proof')).to_be_focused()
+                expect(page.locator('#finish')).to_be_visible()
+                expect(page.locator('#proof')).to_have_value('')
             if idx==8:
                 page.locator('#ans3').fill('2.00000000000000001')
                 page.locator('#check').click()
@@ -98,7 +99,8 @@ with sync_playwright() as pw:
                 page.locator('#ans3').fill('4/2')
             if idx in (5,8,9):
                 page.locator('#proof').fill({5:'Вершина правее всех точек отрезка, ближе всех x=3.',8:'От левого конца до центра 2, от правого 3. При 4 < a ≤ 8 есть два различных корня.',9:'6 и 7 одинаково удалены от 6,5 и расположены ближе остальных.'}[idx])
-            page.locator('#check').click()
+            if idx != 5:
+                page.locator('#check').click()
             expect(page.locator('#finish')).to_be_visible()
             if idx in (2,7,8):
                 expect(page.locator('#result')).to_contain_text('после подсказки')

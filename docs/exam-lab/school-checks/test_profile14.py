@@ -86,10 +86,9 @@ def check_lab(file):
                 page.locator('#distance').press('Tab')
                 page.locator('#check').click()
                 assert page.locator('#proofBox').is_visible()
-                page.locator('#answer').fill(result)
-                page.locator('#checkAnswer').click()
-                assert page.locator('#result').is_hidden()
-                page.locator('#proof').fill('Обоснование записано в тетради.')
+                assert page.locator('#proof').input_value() == ''
+                if name == 'transfer':
+                    page.locator('#proof').fill('Оба луча перпендикулярны ребру.')
                 if name=='later':
                     page.locator('#answer').fill('1/0')
                     page.locator('#checkAnswer').click()
@@ -97,17 +96,21 @@ def check_lab(file):
                     page.locator('#answer').fill('2')
                     page.locator('#checkAnswer').click()
                     assert 'синуса' in page.locator('#numericFeedback').inner_text()
-                    page.locator('#answer').fill(result)
+                    assert page.locator('#result').is_hidden()
                 if name=='week':
                     page.locator('#teacher summary').click()
                     page.locator('#reveal').click()
                     assert '13²' in page.locator('#teacherKey').inner_text()
+                page.locator('#answer').fill(result)
                 page.locator('#answer').press('Enter')
                 assert page.locator('#result').is_visible()
                 classification={'lesson':'С подсказкой','transfer':'С первой попытки',
                                 'later':'После обратной связи','week':'С открытым ключом'}[name]
                 assert classification in page.locator('#score').inner_text()
+                assert 'Числовой ответ верен' in page.locator('#numericFeedback').inner_text()
                 page.reload()
+                expected_note = 'Оба луча перпендикулярны ребру.' if name == 'transfer' else ''
+                assert page.locator('#proof').input_value() == expected_note
                 assert classification in page.locator('#score').inner_text()
                 page.locator('#board summary').click()
                 assert len(page.locator('#boardText').inner_text()) > 80

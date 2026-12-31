@@ -32,7 +32,7 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
 <figure><svg id="figure" class="svg" viewBox="0 0 400 255" role="img" aria-labelledby="pictureTitle pictureDesc"></svg><figcaption id="caption"></figcaption></figure>
 <div id="experiment" hidden><label for="slider" id="sliderLabel"></label><input id="slider" type="range"><output id="measure" for="slider"></output></div></section>
 <section class="card"><h2>Ваше решение</h2>
-<div id="coldTransfer" hidden><label for="opening">С чего вы начнёте и почему?</label><textarea id="opening" maxlength="400"></textarea><div class="row"><button id="submitOpening" class="primary">Записать первый ход</button><button id="guideOpening">Нужен наводящий вопрос</button></div><p id="openingMessage" aria-live="polite"></p></div>
+<div id="coldTransfer" hidden><label for="opening">Мой замысел (черновик по желанию)</label><textarea id="opening" maxlength="400"></textarea><div class="row"><button id="submitOpening" class="primary">Перейти к проверке</button><button id="guideOpening">Нужен наводящий вопрос</button></div><p id="openingMessage" aria-live="polite"></p></div>
 <div id="structured"><p id="prompt"></p>
 <div id="triangles"><label for="left">Первый треугольник</label><input placeholder="ABC" class="short" id="left" maxlength="12" autocomplete="off" spellcheck="false">
 <label for="right">Второй в соответствующем порядке</label><input placeholder="DEF" class="short" id="right" maxlength="12" autocomplete="off" spellcheck="false"><p class="small">Например, ABC и DEF означают A ↔ D, B ↔ E, C ↔ F. Можно использовать кнопки букв.</p>
@@ -163,7 +163,7 @@ function applyStage(){
   const n=Number(location.hash.slice(1));index=Number.isInteger(n)&&n>=1&&n<=tasks.length?n-1:0;
   const t=tasks[index],s=state();targetBox='left';sliderValue=s.sliderValue||4;
   $('stage').value=index;$('heading').textContent=t.title;$('condition').textContent=t.condition;$('prompt').textContent=t.prompt;$('asking').textContent=t.ask;$('proofQuestion').textContent=t.proof;
-  const cold=index===9&&!s.opening&&!s.guided;
+  const cold=index===9&&!s.opening&&!s.guided&&!s.started;
   $('coldTransfer').hidden=!cold;$('structured').hidden=cold;$('proofCard').hidden=cold;
   $('openingMessage').textContent='';$('opening').value=s.openingDraft||'';
   $('triangles').hidden=!!t.method;$('method').hidden=!t.method;
@@ -210,8 +210,7 @@ for(const key of ['left','right','answer'])$(key).onkeydown=e=>{if(e.key==='Ente
 $('opening').oninput=()=>{state().openingDraft=$('opening').value;save();};
 $('submitOpening').onclick=()=>{
   const text=$('opening').value.trim();
-  if(!text){$('openingMessage').textContent='Назовите хотя бы одну связь, которую хотите проверить.';return;}
-  state().opening=text;save();applyStage();$('left').focus();
+  state().started=true;state().opening=text;save();applyStage();$('left').focus();
 };
 $('guideOpening').onclick=()=>{state().guided=true;state().hinted=true;noteHelp();applyStage();$('left').focus();};
 $('check').onclick=check;

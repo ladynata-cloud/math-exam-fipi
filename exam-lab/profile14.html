@@ -83,7 +83,7 @@ h1,h2,h3,p{margin:0 0 .6rem}h1{font:700 clamp(1.8rem,5vw,3rem)/1.05 Georgia,seri
 <section class="side"><h2>Соберите угол</h2><p id="instruction"></p><div class="control"><label id="rangeTitle" for="location"></label><input id="location" type="range"><div class="line"><label id="distanceTitle" for="distance"></label><input id="distance" type="number" step="0.5" inputmode="decimal"></div>
 <div class="steps"><p>Какие два луча выходят из T?</p><div id="rays" class="actions" aria-label="Выбор лучей"></div></div><div class="actions"><button id="check" class="primary">Проверить построение</button><button id="hint" data-class-hint disabled>Подсказка</button></div></div>
 <p id="feedback" aria-live="polite"></p></section></div>
-<section id="proofBox" hidden><h2>Обоснуйте построение и найдите ответ</h2><p id="proofPrompt"></p><label for="proof">Моё обоснование</label><textarea id="proof" placeholder="Можно записать словами или формулами. На бумаге — указать «в тетради»."></textarea><p class="sub">Обоснование оценивает преподаватель. Можно использовать координаты, подобие или площади.</p><label id="valueLabel" for="answer"></label><div class="line inputline"><input id="answer" type="text" inputmode="text" autocomplete="off" placeholder="Число или дробь"><button id="checkAnswer" class="primary">Проверить число</button></div><p id="numericFeedback" aria-live="polite"></p></section>
+<section id="proofBox" hidden><h2>Обоснуйте построение и найдите ответ</h2><p id="proofPrompt"></p><label for="proof">Черновик обоснования (по желанию)</label><textarea id="proof" placeholder="Почему оба луча перпендикулярны ребру?"></textarea><p class="sub">Тренажёр проверяет построение и число. На занятии доказательство можно обсудить с преподавателем.</p><label id="valueLabel" for="answer"></label><div class="line inputline"><input id="answer" type="text" inputmode="text" autocomplete="off" placeholder="Число или дробь"><button id="checkAnswer" class="primary">Проверить число</button></div><p id="numericFeedback" aria-live="polite"></p></section>
 <section id="result" class="proof" hidden><h2>Итог попытки</h2><p id="score"></p><a id="next">Следующая задача</a></section>
 <div class="printLines" hidden>Построение и доказательство</div></article>
 <details class="lab-notes" data-class-hint hidden>
@@ -169,7 +169,6 @@ function readNumber(raw){const t=raw.trim().replaceAll(',','.').replaceAll('−'
 function checkValue(){
  if(rec.done||!rec.built)return;rec.proof=$('proof').value;rec.answer=$('answer').value;const n=readNumber(rec.answer);
  if(n===null){rec.numeric='Введите число или обыкновенную дробь, например 2/7.';save();render();return}
- if(!rec.proof.trim()){rec.numeric='Запишите довод или укажите, что обоснование оставили в тетради.';save();render();return}
  rec.numTries++;
  if(Math.abs(n-task.ans[0]/task.ans[1])<1e-10){rec.done=true;
   if(task.id==='transfer'){rec.checkedAt ??= Date.now();window.mxLabReview?.(rec.checkedAt);}
@@ -188,7 +187,7 @@ function render(){
  $('view').textContent=topView?'В объёме':'Вид сверху';$('viewLabel').textContent=topView?'Вид на основание сверху':'Пространственный чертёж';
  $('caption').textContent=topView?'Точки '+b+' и '+s+' имеют одну проекцию.':'Пунктир обозначает невидимые отрезки. Чертёж дан в проекции.';
  if(rec.done){const status=rec.teacher?'С открытым ключом':rec.hints?'С подсказкой':(rec.tries>1||rec.numTries>1)?'После обратной связи':'С первой попытки без подсказок';
- $('score').textContent=status+'. Попыток построения — '+rec.tries+', подсказок — '+rec.hints+', числовых попыток — '+rec.numTries+'. Обоснование ожидает оценки.';
+ $('score').textContent=status+'. Попыток построения — '+rec.tries+', подсказок — '+rec.hints+', числовых попыток — '+rec.numTries+'.';
  const next=tasks[tasks.indexOf(task)+1];$('next').href=next?'#'+next.id:'./index.html';$('next').textContent=next?'Перейти к задаче «'+next.title+'»':'Вернуться к карте';}
  draw();
 }

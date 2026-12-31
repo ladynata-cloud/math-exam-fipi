@@ -22,9 +22,9 @@
 <section class="card" id="practice" aria-labelledby="title">
 <p class="small" id="realm"></p><h2 id="title"></h2><p class="prompt" id="premise"></p><p id="goal"></p>
 <div id="workbench" class="visual"></div>
-<label for="first">Какой первый ход вы бы сделали?</label>
+<label for="first">Мой первый ход (черновик по желанию)</label>
 <textarea id="first" maxlength="800" placeholder="Запишите действие или предположение"></textarea>
-<div class="controls row"><button id="firstSave" class="secondary">Запомнить первый ход</button><button id="help" class="secondary">Нужен вопрос-подсказка</button></div>
+<div class="controls row"><button id="firstSave" class="secondary">Перейти к проверке</button><button id="help" class="secondary">Нужен вопрос-подсказка</button></div>
 <div class="notice" id="hintmsg" aria-live="polite"></div>
 <div id="answerbox" class="answerbox answers"></div>
 <label id="reasonLabel" for="reason">Почему ваш ответ подходит? Запишите рассуждение для разбора.</label>
@@ -94,9 +94,9 @@ function question(){
  return ['Найдите задуманное число.','Найдите первоначальную длину плаката.','Сколько стоил один билет до скидки?','Сколько литров воды было в баке сначала?'][phase];
 }
 function firstStage(){
- const blind=phase>0&&!s.firstLocked;
+ const blind=phase>0&&!s.firstLocked&&!s.workOpened;
  for(const id of ['workbench','answerbox','reasonLabel','reason','check'])$(id).hidden=blind;
- text('goal',blind?question()+' Сначала предложите свой путь.':t.goal);
+ text('goal',blind?question()+' Перейдите к проверке, когда будете готовы.':t.goal);
 }
 function drawNav(){
  const nav=$('methods');nav.replaceChildren();
@@ -180,10 +180,10 @@ function evaluate(){
 $('phase').addEventListener('change',()=>{phase=Number($('phase').value);change();});
 $('next').addEventListener('click',()=>{if(phase<3){phase++;change();}});
 $('first').addEventListener('input',()=>{if(!s.firstLocked){s.first=$('first').value;save();}});
-$('firstSave').addEventListener('click',()=>{if(!$('first').value.trim()){text('msg','Опишите хотя бы одну мысль. Если идеи пока нет, так и запишите.');return;}freezeFirst();save();record();text('msg','Первый ход сохранён.');});
-$('help').addEventListener('click',()=>{freezeFirst();if(!s.firstLocked&&!s.firstAction){text('hintmsg',phase>0?'Запишите, что именно мешает начать, и сохраните первый ход. Затем можно открыть вопрос.':'Сначала испытайте действие или запишите, что затрудняет первый ход.');return;}if(s.hints<t.hints.length){s.hints++;text('hintmsg',t.hints[s.hints-1]);$('help').disabled=s.hints>=t.hints.length;save();record();}});
+$('firstSave').addEventListener('click',()=>{s.workOpened=true;freezeFirst();firstStage();save();record();text('msg',s.first?'Черновик сохранён.':'Можно проверять решение.');});
+$('help').addEventListener('click',()=>{freezeFirst();if(s.hints<t.hints.length){s.hints++;text('hintmsg',t.hints[s.hints-1]);$('help').disabled=s.hints>=t.hints.length;save();record();}});
 $('reason').addEventListener('input',()=>{s.reason=$('reason').value;s.rating='';$('rating').value='';save();record();});
-$('check').addEventListener('click',()=>{freezeFirst();const res=evaluate();if(res.missing){text('msg',res.missing);return;}if(!s.firstLocked&&!s.firstAction){text('msg','Перед проверкой сохраните первый ход или испытайте действие.');return;}const mode=s.exposed?'с открытым ключом':s.hints?'с подсказкой':s.attempts?'после повторной попытки':'самостоятельно с первой попытки';s.attempts++;if(s.firstPass===null){s.firstPass=!!res.ok;s.firstMode=s.exposed?'с ключом':s.hints?'с подсказкой':'без подсказки';}s.latest=!!res.ok;if(res.ok)s.resultMode=mode;s.msg=res.msg;save();text('msg',s.msg);$('next').hidden=!(res.ok && phase<3);record();});
+$('check').addEventListener('click',()=>{freezeFirst();const res=evaluate();if(res.missing){text('msg',res.missing);return;}const mode=s.exposed?'с открытым ключом':s.hints?'с подсказкой':s.attempts?'после повторной попытки':'самостоятельно с первой попытки';s.attempts++;if(s.firstPass===null){s.firstPass=!!res.ok;s.firstMode=s.exposed?'с ключом':s.hints?'с подсказкой':'без подсказки';}s.latest=!!res.ok;if(res.ok)s.resultMode=mode;s.msg=res.msg;save();text('msg',s.msg);$('next').hidden=!(res.ok && phase<3);record();});
 $('teacher').addEventListener('toggle',()=>{if($('teacher').open){s.exposed=true;save();record();}});
 $('rating').addEventListener('change',()=>{s.rating=$('rating').value;save();record();});
 $('copy').addEventListener('click',async()=>{const str=t.title+'\n'+t.statement+'\n'+question()+'\nМой первый ход:\nОбоснование:';try{await navigator.clipboard.writeText(str);text('boardStatus','Условие скопировано.');}catch{text('boardStatus','Можно выделить условие выше и скопировать его вручную.');}});
