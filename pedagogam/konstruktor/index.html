@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Создать свой тренажёр и сайт класса бесплатно | MathExam</title>
+  <meta name="description" content="Соберите математический тренажёр без программирования. Измените задания, проверьте подсказки, скачайте HTML или сайт класса с меню. Инструкции для GitHub Pages и Google Sites.">
+  <link rel="canonical" href="https://mathexam.space/pedagogam/konstruktor/">
+  <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="../raboty/vendor/jszip-3.10.1.min.js"></script>
+  <script defer src="player.js"></script>
+  <script defer src="site.js"></script>
+  <script defer src="editor.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="/" class="brand" data-mathexam-home-link target="_self"><span aria-hidden="true">∑</span> MathExam</a>
+    <div data-school-navigator></div>
+    <nav aria-label="Навигация"><a href="/pedagogam/">Педагогам</a><a href="/pedagogam/50-trenazherov/">50 примеров</a><a href="/pedagogam/deepseek/">Курс с ИИ</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <p class="eyebrow">Мастерская учителя</p>
+      <h1>Свой тренажёр</h1>
+    </div>
+    <nav aria-label="Этапы работы"><a href="#edit">1. Задания</a><a href="#test">2. Проверка</a><a href="#site">3. Сайт класса</a></nav>
+  </div>
+  <p class="lead">Измените пример и решите его как ученик. Готовый HTML откроется без интернета. Для работы здесь не нужны регистрация, подписка или чат.</p>
+  <noscript>Включите JavaScript, чтобы редактировать задания. Можно также <a href="/pedagogam/50-trenazherov/">скачать готовый пример</a>.</noscript>
+  <div id="transfer" class="panel" hidden>
+    <strong>Две задачи из раздела «Педагогам»</strong>
+    <p>Открыть их с вашей подсказкой? Перенесутся условия, подсказка, по одной типичной ошибке и разбору. Рисунки останутся в исходных заданиях. Кнопка «Отменить замену» вернёт ваш набор.</p>
+    <button id="acceptTransfer">Открыть две задачи</button>
+    <button id="skipTransfer" class="secondary">Оставить мой набор</button>
+  </div>
+  <div class="workspace ym-hide-content ym-disable-clickmap">
+    <section id="edit" class="panel" aria-labelledby="editing">
+      <div class="row between">
+        <h2 id="editing">Задания</h2>
+        <button class="secondary small" id="openFile">Открыть свой HTML</button>
+        <input id="file" type="file" accept=".html,.htm" hidden>
+      </div>
+      <div class="row templates">
+        <select id="template" aria-label="Выбрать шаблон">
+          <option value="parts">Доли · 5–6 класс</option>
+          <option value="sale">Скидки · 6 класс</option>
+          <option value="linear">Уравнения · 7 класс</option>
+          <option value="blank">Пустое задание</option>
+        </select>
+        <button class="secondary" id="load">Взять шаблон</button>
+      </div>
+      <div id="revert" hidden><button class="plain" id="undo">↶ Отменить замену</button></div>
+      <p class="muted" id="saved" role="status"></p>
+      <p class="error" id="fileError" role="alert"></p>
+      <label>Название тренажёра<input id="title" maxlength="100" autocomplete="off"></label>
+      <div class="row switcher">
+        <div id="numbers" class="row" role="group" aria-label="Перейти к заданию"></div>
+        <button class="secondary" id="add">+ Задание</button>
+      </div>
+      <div class="row between">
+        <h3 id="which">Задание 1</h3>
+        <div class="row">
+          <button class="plain" id="duplicate">Дублировать</button>
+          <button class="plain" id="remove">Удалить</button>
+        </div>
+      </div>
+      <label>Вопрос<textarea id="question" maxlength="600" rows="3" placeholder="Какую часть пути прошли?"></textarea></label>
+      <label>Верный ответ<input id="answer" maxlength="128" autocomplete="off" aria-describedby="format"></label>
+      <p id="format" class="muted">Одно число. Например, 1/2, 0,5 и 0.5 равны. Единицы укажите в вопросе.</p>
+      <label>Подсказка к первому шагу<textarea id="hint" maxlength="400" rows="2" placeholder="Что ученик может сделать без готового ответа?"></textarea></label>
+      <aside id="notice" hidden>
+        <strong>Сверьте подсказку и разбор с новым условием.</strong>
+        <p>В них могли остаться прежние числа. Можно сразу убрать старый разбор, подсказка сохранится.</p>
+        <button class="secondary" id="clear">Убрать ошибку и разбор</button>
+        <button class="plain" id="verified">Всё проверено</button>
+      </aside>
+      <details id="support">
+        <summary>Типичная ошибка и разбор</summary>
+        <label>Ожидаемый неверный ответ<input id="wrong" maxlength="128" autocomplete="off"></label>
+        <label>Что сказать при этом ответе<textarea id="feedback" maxlength="400" rows="2"></textarea></label>
+        <label>Объяснение после решения<textarea id="explanation" maxlength="600" rows="2"></textarea></label>
+        <p class="muted">Это дополнительные поля. Если ошибки нет, оставьте оба первых поля пустыми. При смене чисел проверьте и разбор.</p>
+      </details>
+      <p class="error" id="issue" role="alert"></p>
+      <a class="mobile" href="#test">Проверить как ученик ↓</a>
+      <details id="ai">
+        <summary>Добавить задания из Gemini или другого чата</summary>
+        <p>Опишите навык без имён и работ учеников. Чат нужен только для новых примеров. Вставляйте данные без HTML и кода.</p>
+        <label>Тема и класс<input id="topic" maxlength="160" value="5 класс, найти долю целого"></label>
+        <label>Запрос для чата<textarea id="prompt" rows="5" readonly></textarea></label>
+        <div class="row">
+          <button id="copy">Скопировать запрос</button>
+          <a target="_blank" rel="noopener noreferrer" href="https://gemini.google.com/app">Gemini ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://chat.deepseek.com/">DeepSeek ↗</a>
+        </div>
+        <p class="muted" role="status" id="copied"></p>
+        <p>Вставьте запрос в чат. Скопируйте ответ сюда и проверьте каждую задачу. Ничего не отправляется автоматически.</p>
+        <label>Ответ чата<textarea id="data" rows="5" maxlength="120000" placeholder="Вставьте список в квадратных скобках"></textarea></label>
+        <button id="import">Добавить к моим заданиям</button>
+        <p class="error" id="dataError" role="alert"></p>
+        <p class="muted" id="added" role="status"></p>
+      </details>
+    </section>
+    <section id="test" class="panel" aria-labelledby="testing">
+      <div class="row between">
+        <h2 id="testing">Как у ученика</h2>
+        <button class="plain" id="mode">Пройти весь набор</button>
+      </div>
+      <p class="muted" id="modeNote"></p>
+      <div id="frame">
+        <iframe id="preview" title="Пробное решение" sandbox="allow-scripts"></iframe>
+        <p id="empty" hidden></p>
+      </div>
+      <a href="#edit" class="mobile">↑ Вернуться к заданию</a>
+      <details id="check">
+        <summary>Что проверить перед уроком</summary>
+        <ol>
+          <li>Решите каждую задачу на бумаге. Редактор проверяет запись числа, но не знает, верно ли вы решили задачу.</li>
+          <li>Попробуйте пустой ответ, свою типичную ошибку и верный ответ. Проверьте, что подсказка помогает сделать шаг и не выдаёт решение.</li>
+          <li>Пройдите весь набор. Откройте скачанный файл в браузере. Проверьте опубликованную ссылку на телефоне ученика.</li>
+        </ol>
+      </details>
+      <div class="row export">
+        <button id="download">Скачать HTML для класса</button>
+        <button class="secondary" id="addToSite">Добавить на сайт класса</button>
+      </div>
+      <p id="exported" role="status"></p>
+      <p class="muted">Скачанный HTML можно снова открыть здесь и изменить. Ответы видны в коде файла. Это самопроверка без отправки результатов учителю.</p>
+    </section>
+  </div>
+  <section class="panel ym-hide-content ym-disable-clickmap" id="site" aria-label="Сайт класса"></section>
+  <section class="help">
+    <h2>Когда нужен другой формат</h2>
+    <p>Для чертежа, доказательства или нескольких корней числового поля мало. <a href="/pedagogam/50-trenazherov/">Выберите похожий тренажёр</a> и <a href="/pedagogam/deepseek/#start-b">разберите его адаптацию в курсе</a>. Для работы без сети <a href="/downloads/pedagogam/MathExam-Web.zip" download>скачайте практикумы</a>, распакуйте архив целиком и откройте START.html.</p>
+  </section>
+</main>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</body>
+</html>

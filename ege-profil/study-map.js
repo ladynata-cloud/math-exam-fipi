@@ -87,12 +87,16 @@
   function choose(on) {
     teacher.setAttribute('aria-pressed', String(on));
     self.setAttribute('aria-pressed', String(!on));
+    const student = $('student-kit');
+    if (student) student.hidden = on;
     $('teacher-kit').hidden = !on;
     document.dispatchEvent(new CustomEvent('ege:teacher', {detail:on}));
   }
   choose(url.searchParams.get('teacher') === '1');
   teacher.onclick = () => choose(true);
   self.onclick = () => choose(false);
+  const switcher = self.closest('.profile-role');
+  if (switcher) switcher.hidden = false;
   for (const btn of document.querySelectorAll('[data-copy]')) btn.onclick = async () => {
     const link = location.origin + '/ege-profil/?clean=1';
     const text = btn.dataset.copy === 'link' ? link :
