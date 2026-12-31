@@ -113,6 +113,8 @@
     return null;
   }
   window.topicExperiment = (host,g,n) => {
+    const experiment=g===11 && n && window.MathExamNikolsky[11].topics[n-1]?.experiment;
+    if (experiment) return experiment(host);
     const m=models[pick(g,n)];
     if (!m) {host.hidden=true;return;}
     const [min,max,value]=m.range;
