@@ -1,3 +1,8 @@
+# 31 декабря 2026 — полевые измерения в главе VIII
+
+- Глава [«Подобные треугольники» №1396](https://github.com/ladynata-cloud/math-exam-fipi/pull/1396) опубликована [сборкой d26a881f](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52971545930). Проверены страницы, упражнения и пакет.
+- [Второе измерение у маяка](tasks/ATANASYAN_FIELD_CHECK.md) проверяется отдельно. Результат выпуска фиксируется в PR и журнале Pages.
+
 # 31 декабря 2026 — практикум внутри четырёх занятий
 
 - В [№1399](https://github.com/ladynata-cloud/math-exam-fipi/pull/1399) исправлена видимость отклика опыта. [Pages опубликовал f6f3989c](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52952051873). На сайте сверены одиннадцать файлов, проверены опыты, короткие задачи и двенадцать переходов с возвратом.

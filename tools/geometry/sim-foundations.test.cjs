@@ -87,20 +87,47 @@ test('68 · a third side is reconstructed by two genuine circle distances',()=>{
   assert.equal(Math.abs(l[2]*k-r[2])<1e-7,third===0);
  }
 });
-test('Both coastal surveys: lengths, perpendiculars, collinearity and invariant area at all stations',()=>{
- for(const site of [0,1])for(let j=0;j<4;j++){
+test('Coastal surveys and cape: lengths, perpendiculars, collinearity and invariant area at all stations',()=>{
+ for(const [site,count,height,surface] of [[0,4,48,1440],[1,4,36,1260],[2,1,20,600]])for(let j=0;j<count;j++){
   const m=lighthouse.survey(site,j),{A,B,C,D,L}=m;
   for(const [p,q,d] of [[A,B,m.ab],[B,C,m.bc],[C,D,m.cd],[A,L,m.distance]])close(dist(p,q),4*d);
   close(angle(L,A,C),90);close(angle(B,C,D),90);close(area([L,B,D]),0);
   close(dist(L,B)+dist(B,D),dist(L,D));
-  close(area([A,L,C])/16,site?1260:1440);
-  close(m.ab*m.cd/m.bc,site?36:48);
+  close(area([A,L,C])/16,surface);
+  close(m.ab*m.cd/m.bc,height);
+  close(m.distance,height);
+  close(m.area,surface);
+  if(site===2){
+   assert.deepEqual([m.ab,m.bc,m.cd],[24,36,30]);
+   assert.ok(m.distance<m.cd);
+   close(m.cd*m.bc/m.ab,45);
+  }
   for(const solved of [true,false]){
    const svg=lighthouse.chart(m,{solved});
    assert.doesNotMatch(svg,/NaN|Infinity|undefined/);
    assert.match(svg,/h13v13M[\d.]+ [\d.]+v13h13/);
    assert.equal(svg.includes('>?</text>'),!solved);
+   if(site===2&&!solved)assert.doesNotMatch(svg,/>20<|AL\s*=\s*20\b/);
   }
+ }
+});
+test('A CD prediction hides the reading, places a miss at its true distance and never clips it to a false position',()=>{
+ for(const site of [0,1])for(let j=0;j<4;j++){
+  const m=lighthouse.survey(site,j),[x,y]=m.C;
+  const render=opts=>lighthouse.chart(m,{predict:true,...opts});
+  const readings=svg=>Array.from(svg.matchAll(/<text [^>]*>(\d+)<\/text>/g),match=>+match[1]).sort();
+  const known=[m.ab,m.bc,m.distance];
+  for(const guess of [undefined,m.cd-2,m.cd+2,1260]){
+   const svg=render({guess});
+   assert.deepEqual(readings(svg),[...known].sort());
+   assert.doesNotMatch(svg,/CD\s*=\s*\d/);
+   if(!guess||guess===1260)assert.doesNotMatch(svg,/data-trial/);
+   else assert.ok(svg.includes('data-trial transform="translate('+x+','+(y+4*guess)+')"'));
+  }
+  const solved=render({solved:true,guess:m.cd});
+  assert.doesNotMatch(solved,/data-trial/);
+  assert.deepEqual(readings(solved),[...known,m.cd].sort());
+  assert.ok(solved.includes('CD = '+m.cd+' м'));
  }
 });
 test('Input never treats blanks, non-finite numbers or a missing choice as a valid attempt',()=>{

@@ -11,7 +11,7 @@ window.SimStudy=(function () {
   const valid=n=>points.includes(n);
   const hashPoint=()=>Number(/^#p(\d{2})$/.exec(location.hash)?.[1]);
   const classic=()=>location.hash==='#classic';
-  const extra=()=>/^#(chapter|pairs|final|bay|(?:practice|repeat|reserve)(?:6[3-9]|7[0-5]))$/.test(location.hash);
+  const extra=()=>/^#(chapter|pairs|final|bay|cape|(?:practice|repeat|reserve)(?:6[3-9]|7[0-5]))$/.test(location.hash);
   let presenter,current=points[0],journal=null,requested=valid(hashPoint())?hashPoint():0,ready=false;
   function openStore(allowed,notify,key){
     if(demo)return {get:()=>GeoStore.fresh(),put:(_,s)=>s,checkpoint(){},export:()=>({version:1,units:{}})};
@@ -103,13 +103,14 @@ window.SimStudy=(function () {
       sections.forEach(x=>x.hidden=hidden);
       panel.hidden=!hidden;
       if(demo)q('.sm-own').href=id+'.html'+hash.replace('#reserve','#repeat');
-      q('.sm-beacon').hidden=hash==='#final'||hash==='#bay';
+      const coast=['#final','#bay','#cape'].indexOf(hash);
+      q('.sm-beacon').hidden=coast>=0;
       panel.replaceChildren();
       q('.fin [data-close]')?.click();
       if(hidden){
         if(hash==='#chapter')panel.innerHTML=chapter.map(journal);
         else if(hash==='#pairs')SimOrder.mount(panel,records,chapter);
-        else if(hash==='#final'||hash==='#bay')SimLighthouse.mount(panel,records,Number(hash==='#bay'));
+        else if(coast>=0)SimLighthouse.mount(panel,records,coast);
         else SimRecords.practice(panel,records,Number(hash.slice(-2)),Number(!hash.startsWith('#practice')),chapter.link,demo&&hash.startsWith('#reserve'));
         window.scrollTo(0,0);
         const heading=q('h2',panel);
