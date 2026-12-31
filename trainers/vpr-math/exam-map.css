@@ -1,0 +1,23 @@
+.exam-map {color:#183f35; margin:14px 0 24px; font-size:15px; line-height:1.42}
+.exam-map > p {font-size:14px; margin:0 0 12px}
+.exam-filters {display:flex; flex-wrap:wrap; gap:6px; margin:12px 0}
+.exam-filters button, .exam-copy button {background:#f9fcf7; color:#14553c; border:1px solid #c8dbcd; border-radius:12px; padding:7px 12px; line-height:1.25; font-family:inherit; font-size:13px; font-weight:600; min-height:42px; cursor:pointer}
+.exam-filters button[aria-pressed=true] {color:white; background:#176848; border-color:#176848}
+.exam-map :is(button,summary,a):focus-visible,.exam-copy button:focus-visible {outline:3px solid #d38c22;outline-offset:2px}
+.exam-rows {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:9px}
+.exam-map details {margin:0; padding:0; border-radius:14px; border:1px solid #d8e4d9; background:white; min-width:0}
+.exam-map details[hidden] {display:none}
+.exam-map details[open] {border-color:#7ca087}
+.exam-map details summary {display:flex; align-items:center; cursor:pointer; gap:12px; padding:13px; font-weight:600; font-size:15px; color:#173a30; list-style:none}
+.exam-map summary::-webkit-details-marker {display:none}
+.exam-map details summary::after {content:'+'; margin-left:auto; color:#176848; font-size:20px}
+.exam-map details[open] summary::after {content:'−'}
+.exam-map summary strong {font-size:14px; white-space:nowrap; background:#e7f1df; padding:9px 6px; min-width:50px; text-align:center; border-radius:10px}
+.exam-map summary span,.exam-map details a {overflow-wrap:anywhere}
+.exam-map small {display:block; font-size:12px; font-weight:400; margin-top:4px; color:#54675c; text-decoration:none}
+.exam-map details>div {display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:12px; border-top:1px solid #e2e8df}
+.exam-map details a {flex:1 1 180px; color:#176848; text-decoration:underline; text-underline-offset:3px; font-size:14px}
+.exam-copy {display:inline-flex; flex-direction:column; max-width:100%; color:#285943; font-size:12px; gap:2px}
+.exam-copy input {display:block; width:100%; font-size:16px}
+.exam-copy button:hover, .exam-filters button[aria-pressed=false]:hover {background:#e7f1df}
+@media(max-width:760px){.exam-rows {grid-template-columns:minmax(0,1fr)} .exam-filters button{font-size:12px;padding:6px 8px} .exam-map details summary{padding:10px;gap:9px;font-size:14px}}

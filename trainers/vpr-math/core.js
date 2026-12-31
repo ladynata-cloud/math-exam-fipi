@@ -3,7 +3,8 @@
 const LIMIT=160;
 function number(text){
  if(typeof text!=='string'&&typeof text!=='number')return null;
- let s=String(text).trim().replace(/[−–]/g,'-').replace(/\u00a0/g,' ');
+ let s=String(text).trim().replace(/[−–—﹣－]/g,'-').replace(/[\u00a0\u202f]/g,' ')
+  .replace(/⁄/g,'/').replace(/^([+-])\s+(?=[\d.,])/,'$1');
  if(!s||s.length>LIMIT)return null;
  s=s.replace(/,/g,'.');
  if(/^[-+]?\d+\s+\d+\s*\/\s*\d+$/.test(s)){
@@ -26,10 +27,15 @@ function judge(answer,value){
   return {valid:true,correct:value===answer.value};
  }
  if(answer.kind==='number'){
+  if(typeof value==='string'&&/(?:[а-яёА-ЯЁa-zA-Z%°₽²³]+\.?)[\s]*$/.test(value.trim())&&/\d/.test(value)){
+   return {valid:false,correct:false,message:'Оставь в поле только число. Единицы измерения или знак процента указывать не нужно.'};
+  }
   const v=number(value);return v===null?{valid:false,correct:false,message:'Введи число: например, 2,5, 3/4 или −1 1/2. Единицы уже указаны в вопросе.'}:{valid:true,correct:near(v,answer.value)};
  }
  if(answer.kind==='set'||answer.kind==='tuple'){
   if(typeof value!=='string'||value.length>LIMIT)return {valid:false,correct:false,message:'Запиши все числа через точку с запятой.'};
+  if(answer.kind==='tuple'&&answer.values.length>1&&!value.includes(';')&&value.includes(','))return {valid:false,correct:false,message:'Между значениями поставь точку с запятой. Например, 2; 5. Запятая обозначает десятичную дробь.'};
+  if(/,\s+[-+−–—]?\d/.test(value))return {valid:false,correct:false,message:'Раздели числа точкой с запятой, например 2; 5. Десятичную дробь пиши без пробела: 2,5.'};
   const raw=value.trim().replace(/^\{(.*)\}$/,'$1').split(';').map(x=>x.trim());
   const values=raw.map(number);
   if(values.some(v=>v===null))return {valid:false,correct:false,message:'Запиши числа через точку с запятой: −2; 3. Запятая внутри числа обозначает дробную часть.'};

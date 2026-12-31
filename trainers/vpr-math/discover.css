@@ -1,0 +1,123 @@
+/* The picture and the control stay together even inside the narrow lesson column. */
+.vpr-discover {
+  --vd-ink: #173d34;
+  --vd-teal: #13735f;
+  --vd-fire: #b84620;
+  display: grid;
+  grid-template-columns: minmax(276px, 2fr) minmax(0, 3fr);
+  container-type: inline-size;
+  color: var(--vd-ink);
+  background: var(--paper);
+  margin: 16px 0 24px;
+  border: 1px solid #cadbca;
+  border-radius: 20px;
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.vpr-discover .vd-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 10px;
+  background: radial-gradient(circle, #25674e20 1px, transparent 1px) 0 0 / 14px 14px, #e3f0e3;
+  border-radius: 19px 0 0 19px;
+}
+.vpr-discover .vd-figure { width: 100%; max-width: 392px }
+.vpr-discover svg {
+  display: block;
+  width: 100%;
+  max-width: 392px;
+  font: bold 14px Arial, sans-serif;
+  fill: var(--vd-ink);
+  stroke-linejoin: round;
+}
+.vpr-discover .vd-white { fill: white }
+.vpr-discover .vd-large { font-size: 18px; font-style: italic }
+.vpr-discover .vd-lime { fill: #e1f7a2; stroke: var(--vd-ink); stroke-width: 1.3 }
+.vpr-discover .vd-deep { fill: #184d41 }
+.vpr-discover .vd-green { fill: var(--vd-teal) }
+.vpr-discover .vd-gold { fill: #efac42 }
+.vpr-discover .vd-rail { fill: #c5dccc }
+.vpr-discover .vd-axis { stroke: var(--vd-ink); stroke-width: 1.5 }
+.vpr-discover .vd-guide { stroke: #376658; stroke-width: 1.3; stroke-dasharray: 4 3 }
+.vpr-discover .vd-corner { stroke: white; stroke-width: 1.45; vector-effect: non-scaling-stroke }
+.vpr-discover .vd-face rect,
+.vpr-discover .vd-grid {
+  vector-effect: non-scaling-stroke;
+  stroke: #f5fff9;
+  stroke-width: 1.15;
+}
+.vpr-discover .vd-face .vd-lime,
+.vpr-discover .vd-lime ~ .vd-grid { stroke: #578469 }
+.vpr-discover .vd-split { stroke: var(--vd-ink); stroke-width: 2.5; vector-effect: non-scaling-stroke }
+.vpr-discover .vd-mean { stroke: var(--vd-fire); stroke-width: 3; stroke-dasharray: 6 3 }
+.vpr-discover .vd-median { stroke: #df9c1a; stroke-width: 3 }
+.vpr-discover .vd-trace,
+.vpr-discover .vd-orbit { stroke: var(--vd-teal); stroke-width: 3; fill: none }
+.vpr-discover .vd-radius { stroke: var(--vd-fire); stroke-width: 2.5 }
+.vpr-discover .vd-dot { fill: var(--vd-fire); stroke: white; stroke-width: 1.5 }
+.vpr-discover .vd-ring { fill: none; stroke: var(--vd-ink); stroke-width: 2 }
+.vpr-discover .vd-panel { padding: 10px clamp(16px, 3cqi, 32px) 12px; min-width: 0 }
+.vpr-discover .vd-top,
+.vpr-discover label { display: flex; justify-content: space-between; align-items: center; gap: 4px 12px }
+.vpr-discover .vd-top > span {
+  color: var(--vd-teal);
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+.vpr-discover button,
+.vpr-discover a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  max-width: 100%;
+  background: none;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
+  color: var(--vd-teal);
+  padding: 0;
+}
+.vpr-discover [data-discover-fold] {
+  border: 1px solid #92b7a2;
+  border-radius: 12px;
+  padding: 4px 12px;
+  background: #fffefb;
+}
+.vpr-discover button span, .vpr-discover a span { font-size: 19px }
+.vpr-discover button:hover, .vpr-discover a:hover { text-decoration: underline }
+.vpr-discover h2 { font-size: clamp(20px, 3cqi, 25px); margin: 0 0 6px; line-height: 1.15 }
+.vpr-discover p { font-size: 15px; color: var(--vd-ink); margin: 0; line-height: 1.4 }
+.vpr-discover label { flex-wrap: wrap; font-size: 14px; margin: 12px 0 0; line-height: 1.25 }
+.vpr-discover label b { color: var(--vd-teal); font-size: 16px; font-variant-numeric: tabular-nums }
+.vpr-discover input[type="range"] {
+  margin: 0;
+  height: 44px;
+  flex: 1 0 100%;
+  min-width: 0;
+  accent-color: var(--vd-teal);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.vpr-discover input[type="range"]::-webkit-slider-thumb { transform: scale(1.35) }
+.vpr-discover .vd-insight:not(:empty) { padding: 10px 12px; background: #eff6de; border-radius: 10px }
+@container (max-width: 640px) {
+  .vpr-discover .vd-stage,
+  .vpr-discover .vd-panel { grid-column: 1 / -1 }
+  .vpr-discover .vd-stage { padding: 6px; border-radius: 19px 19px 0 0 }
+  .vpr-discover .vd-figure { max-width: 318px }
+  .vpr-discover .vd-panel { padding-block: 2px 6px }
+}
+@media (max-width: 680px) {
+  .vpr-discover { grid-template-columns: minmax(0, 1fr) }
+}
+@media print {
+  .vpr-discover button, .vpr-discover input[type="range"], .vpr-discover a { display:none }
+  .vpr-discover { break-inside: avoid; print-color-adjust: exact }
+}
