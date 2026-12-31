@@ -42,7 +42,7 @@
   if (window.self !== window.top || !/^https?:$/.test(location.protocol) || window.MathExamBookEdition ||
         window.OgeCourseSharedMode || window.MathExamLearning?.managed ||
         ['embed','embedded','board','print','preview','offline','room','teacher','learning','groupLesson','g7-board','exam'].some(key => params.has(key))) return;
-  const searchURL = '/assets/assistant/school-discovery.js?v=20261227routes';
+  const searchURL = '/assets/assistant/school-discovery.js?v=20261231lesson';
   const style = document.createElement('link');
   style.id = 'mx-school-style';
   style.href = '/assets/assistant/school-navigation.css?v=20261227routes';
@@ -158,7 +158,7 @@
 <link rel="stylesheet" href="/assets/math-home.css?v=20261105">
 <link rel="stylesheet" href="/assets/school-journey-home.css">
 <!-- Build the first task before initial paint, independently of the search catalogue. -->
-<script defer blocking="render" src="/assets/atlas-entrance.js?v=20261230"></script>
+<script defer blocking="render" src="/assets/atlas-entrance.js?v=20261231lesson"></script>
 <script defer src="/learning/division-course-map.js?v=multiplication-complete-20261019"></script>
 <script defer src="/learning/preparation-map.js?v=multiplication-complete-20261019"></script>
 <script defer src="/learning/school-journey.js?v=20261124-pilot3"></script>
@@ -195,7 +195,7 @@
 <script defer src="/assets/showcase-events.js"></script>
 <script defer src="/assets/lesson-funnel.js?v=20261227home"></script>
 <link rel="stylesheet" href="/assets/school-entrance.css?v=27d">
-<link rel="stylesheet" href="/assets/atlas-entrance.css?v=20261230">
+<link rel="stylesheet" href="/assets/atlas-entrance.css?v=20261231proof">
 <link rel="stylesheet" href="/assets/atlas.css">
 <script defer blocking="render" src="/assets/atlas.js"></script>
 </head>

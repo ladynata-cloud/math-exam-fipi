@@ -4,7 +4,7 @@ export const lesson = {
   title: 'Четыре треугольника в трапеции',
   goal: 'Научись отличать два случая. Когда площади относятся как основания, а когда нужно возвести отношение длин в квадрат?',
   experiment: {
-    intro: 'В трапеции MN ∥ BC, диагонали пересекаются в O. Как думаешь, у какого треугольника площадь больше, у MBO или NCO? Сдвигай MN, проверь площади и добавь к обоим треугольник MNO.',
+    intro: 'В трапеции MN ∥ BC, диагонали пересекаются в O. Сравни площади MBO и NCO. Сдвинь MN и проверь.',
     ask: 'Какой факт поможет сравнить площади MBO и NCO при любом сдвиге?',
     options: ['Боковые стороны MB и NC равны', 'У MNB и MNC одно основание и равные высоты', 'Диагонали делятся пополам'],
     correct: 1,
@@ -318,7 +318,7 @@ export function mountExperiment(root) {
       ratio: .5, left: 100 + 24 * shift, demo,
       description: setup + ' ' + position + '. ' + reading + (demo.common ? ' Общая часть MNO выделена.' : '')
     });
-    root.querySelector('output').textContent = position + '. ' + reading + (demo.show ? ' Для проверки возьми MN = 5, BC = 10 и высоту 6.' : '');
+    root.querySelector('output').textContent = position + '. ' + reading + (demo.show ? ' Проверь при MN = 5, BC = 10 и высоте 6.' : '');
   }
   for (const button of [measure, common]) button.addEventListener('click', () => {
     button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
