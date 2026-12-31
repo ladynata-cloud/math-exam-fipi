@@ -1,0 +1,180 @@
+'use strict';
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+const fs = require('node:fs');
+const path = require('node:path');
+const bank = require('../trainers/discovery-workshop-transfer.js');
+const root = path.resolve(__dirname, '..');
+const origin = 'https://mathexam.space';
+const offline = process.env.WORKSHOP_FILE;
+const folder = process.env.ARTIFACT_DIR;
+const pathname = offline ? '/six.html' : '/trainers/discovery-workshop.html';
+const pair = ['#transfer-0','#transfer-1'];
+
+async function run(browser,width,height) {
+  const context = await browser.newContext({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block'});
+  const problems = [];
+  await context.route('**/*', route=>{
+    const req = route.request(), url = new URL(req.url());
+    if (offline && url.pathname!==pathname) problems.push('Offline request '+url.pathname);
+    if (url.origin!==origin || req.method()!=='GET') return route.abort();
+    const file = offline ? offline : path.resolve(root, '.'+url.pathname);
+    if ((!offline && !file.startsWith(root+path.sep)) || !fs.statSync(file,{throwIfNoEntry:false})?.isFile()) return route.abort();
+    return route.fulfill({path:file});
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(4000);
+  page.on('pageerror',e=>problems.push(e.message));
+  const $ = selector=>page.locator(selector);
+  const open=async(topic,mode='')=>{
+    await page.goto(origin+pathname+'?topic='+topic+mode);
+    await $('#choose-transfer').waitFor();
+  };
+  const fits=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal scroll');
+  const enter=async(input,value)=>{await input.fill(String(value));await input.press('Enter')};
+  const click=async selector=>$(selector).click();
+  let count=0,wrong=0;
+  for (const [topic,cases] of Object.entries(bank)) {
+    await open(topic);
+    await click('#choose-transfer');
+    for (const [i,task] of cases.entries()) {
+      const tab=$('.task-switch button').nth(i);
+      await tab.press('Enter');
+      const box=$(pair[i]),field=box.locator('input'),feedback=box.locator('.feedback');
+      assert.equal(await box.locator('h2').innerText(),task.prompt);
+      assert(await box.locator('.result').isHidden());
+      await enter(field,'1/0');
+      // Task 2 was opened while testing draft switching. The review during
+      // task 1 applies to both seen tasks. A malformed input consumes neither.
+      assert.equal(await box.locator('.note').innerText(),i===0?'':'Был переход к материалам темы.');
+      await field.fill('7,5');
+      await $('.task-switch button').nth(1-i).click();
+      await tab.click();
+      assert.equal(await field.inputValue(),'7,5');
+      for (const [value,reply] of Object.entries(task.errors)) {
+        await enter(field,value.replace('.',','));
+        assert.equal(await feedback.innerText(),reply);
+        assert(await box.locator('.result').isHidden());
+        wrong++;
+      }
+      if (i===0) {
+        await box.locator('button.secondary').first().press('Enter');
+        assert.equal(await feedback.innerText(),task.hint);
+        await click('#choose-discovery');
+        await click('#choose-transfer');
+        assert.equal(await feedback.innerText(),task.hint);
+      }
+      await enter(field,(100*task.answer)+'/100');
+      assert.match(await feedback.innerText(),i===0?/после подсказки/:/после возврата/);
+      assert.match(await box.locator('.note').innerText(),/Первый ответ/);
+      assert.equal(await box.locator('.result p').first().innerText(),task.why);
+      assert(await box.locator('.explain').isHidden());
+      await box.locator('summary').press('Enter');
+      assert.equal(await box.locator('.explain').innerText(),task.explain);
+      assert(await field.isEditable()===false);
+      count++;
+      await fits();
+      if (i===0 && folder) await page.screenshot({path:path.join(folder,topic+'-'+width+'-explain.png'),fullPage:true});
+    }
+    await open(topic);
+    await click('#choose-transfer');
+    for(const [i,task] of cases.entries()){
+      await $('.task-switch button').nth(i).click();
+      const box=$(pair[i]);
+      await enter(box.locator('input'),String(task.answer).replace('.',','));
+      assert.match(await box.locator('.feedback').innerText(),/с первой попытки без подсказки/);
+    }
+  }
+  await open('percent');
+  await click('#restart');
+  await click('#choose-transfer');
+  await enter($('#result-0'),'900');
+  assert.match(await $('#transfer-message-0').innerText(),/с первой попытки без подсказки/);
+  await open('percent');
+  await click('#choose-transfer');
+  await $('#result-0').fill('90');
+  await $('.task-switch button').nth(1).click();
+  await click('#choose-discovery');
+  await click('#choose-transfer');
+  await $('.task-switch button').first().click();
+  assert.equal(await $('#result-0').inputValue(),'90');
+  await enter($('#result-0'),'900');
+  assert.match(await $('#transfer-message-0').innerText(),/после возврата/);
+  await open('probability','&start=practice');
+  for (const value of [8,2,'1/4']) {
+    await enter($('#answer'),value);
+    if(value==='1/4')assert.match(await $('#feedback').innerText(),/2\/8 = 1\/4 = 0,25/);
+    await click('#next-step');
+  }
+  await click('#choose-discovery');
+  await $('#controls button').first().click();
+  for (const value of [20,20,200])await page.getByRole('button',{name:value+' опытов',exact:true}).click();
+  const series=await $('.sample-results li').allInnerTexts();
+  assert.equal(series.length,3);
+  for(const row of series){
+    const [n,green,orange]=row.match(/\d+/g).map(Number);
+    assert.equal(green+orange,n);
+  }
+  assert(await $('#to-practice').isEnabled());
+  await click('#to-practice');
+  assert.match(await $('#question').innerText(),/оранжевого/);
+  await open('derivative');
+  const slider=$('#controls input');
+  await slider.fill('0');
+  assert(await $('#to-practice').isDisabled());
+  assert.match(await $('#observation').innerText(),/не определена/);
+  await slider.fill('-0.5');await slider.fill('0.5');await slider.fill('0');
+  assert(await $('#to-practice').isEnabled());
+  assert.match(await $('#observation').innerText(),/стремится к 2/);
+  await open('section');
+  for (const [v,n] of [['0.5',3],['1',3],['1.05',6],['1.95',6],['2',3],['2.5',3]]) {
+    await slider.fill(v);
+    assert.equal(await $('#visual svg circle').count(),n);
+  }
+  await open('percent','&start=practice');
+  await enter($('#answer'),'8');
+  await click('#choose-discovery');await click('#choose-practice');
+  assert(await $('#answer').isDisabled());
+  assert(await $('#next-step').isVisible());
+  for (const v of [120,85,680]) {await click('#next-step');await enter($('#answer'),v)}
+  await click('#next-step');await click('#next-example');
+  await $('#answer').fill('15');
+  await click('#choose-discovery');await click('#choose-practice');
+  for (const v of [15,600,60,900]) {await enter($('#answer'),v);await click('#next-step')}
+  assert.match(await $('#summary-text').innerText(),/3 разных шагов.*5 разных шагов/);
+  await click('#transfer-after');await click('#choose-practice');
+  assert(await $('#summary').isVisible());
+  // The reference percentage problem and this independent problem both
+  // have answer 900. Switching tabs alone provides no help. Viewing the
+  // worked solution, a targeted explanation or a hint must not earn credit.
+  for (const action of ['switch','hint','targeted','solution']){
+    await open('percent','&start=practice');
+    const step=async n=>{await enter($('#answer'),n);await click('#next-step')};
+    for(const n of [8,120,85,680])await step(n);
+    await click('#next-example');
+    for(const n of [15,600,60])await step(n);
+    await $('#answer').fill('90');
+    await click('#choose-transfer');
+    if(action==='hint')await $('#transfer-0 button.secondary').first().click();
+    if(action==='targeted')await enter($('#result-0'),'879,75');
+    if(action==='solution'){
+      await enter($('#result-0'),'900');
+      await page.evaluate(()=>{
+        document.querySelector('#transfer-0 summary').click();
+        document.getElementById('choose-practice').click();
+      });
+    }else await click('#choose-practice');
+    assert.equal(await $('#answer').inputValue(),'90');
+    await step(900);
+    const score=(await $('#summary-text').innerText()).match(/\d+/g).map(Number);
+    assert.deepEqual(score,action==='switch'?[4,4]:[3,5],action);
+  }
+  assert.deepEqual(problems,[]);
+  console.log((offline?'OFFLINE':'SOURCE'),'PASS',width,count,'new problems,',wrong,'targeted errors, fresh and assisted states, repeated trials, derivatives, sections, return');
+  await context.close();
+}
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'});
+  try{for(const [w,h] of [[320,740],[390,844],[1280,900]])await run(browser,w,h)}
+  finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

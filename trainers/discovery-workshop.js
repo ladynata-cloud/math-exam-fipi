@@ -34,8 +34,8 @@ function core(){
  st("Найди длину неизвестной стороны.",m?b:c,`Какое положительное число при возведении в квадрат даёт ${m?b*b:c*c}?`,"Площадь и длина — разные величины.",{[m?b*b:c*c]:"Это площадь квадрата. Извлеки квадратный корень."})]},
  probability:{title:"Вероятность и случайный опыт",level:"7–11 класс",intro:"Вытягивай шар и возвращай его в мешок. Сравни частоту с теоретической вероятностью.",link:"/trainers/oge-task10-probability.html",linkLabel:"Вероятность ОГЭ №10",cases:[[3,2],[2,6],[4,6],[7,3],[1,4],[6,2],[5,5],[8,2],[3,7],[9,1]],problem:([g,o])=>`В мешке ${g} зелёных и ${o} оранжевых шаров. Случайно достают один шар.`,steps:([g,o])=>[
  st("Сколько всего равновозможных исходов (шаров)?",g+o,`Сложи ${g} и ${o}.`,"Каждый шар — один равновозможный исход."),
- st("Сколько исходов благоприятствуют появлению зелёного шара?",g,"Посчитай только зелёные шары.","Числитель вероятности — число благоприятных исходов."),
- st("Запиши вероятность зелёного шара дробью (например 1/2) или десятичным числом.",g/(g+o),`Раздели ${g} на ${g+o}.`,"Вероятность события равна отношению благоприятных исходов ко всем исходам.",{[o/(g+o)]:"Это вероятность оранжевого шара."}),
+ st("Сколько исходов благоприятствуют появлению зелёного шара?",g,"Посчитай только зелёные шары.",`Подходят ${g} из ${g+o} шаров. В исходной дроби запиши эти количества, затем попробуй сократить её.`),
+ st("Запиши вероятность зелёного шара дробью (например 1/2) или десятичным числом.",g/(g+o),`Раздели ${g} на ${g+o}.`,`${g}/${g+o}${frac(g,g+o)[0]===g?"":" = "+frac(g,g+o).join("/")} = ${fmt(g/(g+o))}. При сокращении дроби вероятность не меняется.`,{[o/(g+o)]:"Это вероятность оранжевого шара."}),
  st("Какова вероятность оранжевого шара? Дробь или десятичное число.",o/(g+o),`Вычти вероятность зелёного из 1 или раздели ${o} на ${g+o}.`,"Вероятности двух противоположных событий в сумме равны 1.")]},
  derivative:{title:"От секущей к касательной",level:"10–11 класс",intro:"Приближай вторую точку к первой. Наблюдай, к чему стремится наклон секущей.",link:"/ege-profil/trainers/derivative-t8.html",linkLabel:"Производная, ЕГЭ профиль",cases:[[1],[2],[-1],[-2],[0],[3],[-3],[1.5],[-1.5]],problem:([a])=>`Функция f(x) = x². Точка A имеет абсциссу ${fmt(a)}. Найди f′(${fmt(a)}).`,steps:([a])=>[
  st("Найди ординату A, то есть f(a).",a*a,`Возведи ${fmt(a)} в квадрат.`,"A лежит на параболе."),
@@ -99,8 +99,8 @@ function app(){
  const range=(label,min,max,step,value,fn)=>{const wrap=elem("label","range");const caption=elem("span","range-label",label+" "+fmt(value));const r=elem("input");Object.assign(r,{type:"range",min,max,step,value});r.setAttribute("aria-label",label);r.oninput=()=>{caption.textContent=label+" "+fmt(+r.value);fn(+r.value)};wrap.append(caption,r);controls.append(wrap);return r};
  const boxtext=(p,x,y,t,fill="#193d34",size=18)=>add(p,"text",{x,y,fill,"font-size":size,"font-weight":600,"text-anchor":"middle"},t);
  function msg(t){obs.textContent=t}
- function setReady(ok){$("to-practice").disabled=!ok}
- function resetState(){state={pct:0,k:1,b:0,move:false,draws:0,green:0,last:"",samples:[],h:1,t:.5,plane:"slanted",hexFound:false};if(topic==="graph")state.k=0;passed=false;setReady(false)}
+ function setReady(ok){$("to-practice").disabled=!ok && !paused}
+ function resetState(){state={pct:0,k:1,b:0,move:false,draws:0,green:0,last:"",samples:[],h:1,t:.5,plane:"slanted",hexFound:false,leftSlope:null,rightSlope:null};if(topic==="graph")state.k=0;setReady(false)}
  function draw(){
   viz.replaceChildren();const [a,b,c,m]=first(),discover=mode==="discover";
   if(topic==="percent"){
@@ -140,16 +140,17 @@ function app(){
     }
     const strip=elem("div","area-strip");const l=elem("div","area-a",`${a*a}`),r=elem("div","area-b",`${b*b}`);l.style.flex=String(a*a);r.style.flex=String(b*b);strip.append(l,r);if(state.move)viz.append(strip);
     legend("Зелёный и оранжевый квадраты построены на катетах. Светлый — на гипотенузе.");
-    msg(state.move?`Площади: ${a*a} + ${b*b} = ${c*c}. Для этого треугольника это ${c}².`:"Нажми «Сложить площади», чтобы сравнить их с площадью большого квадрата.");setReady(state.move)
+    msg(state.move?`Клетки заполнили квадрат. ${a*a} + ${b*b} = ${c*c}. Мы проверили один треугольник. Почему важен прямой угол?`:"Нажми «Сложить площади», чтобы сравнить их с площадью большого квадрата.");setReady(state.move)
    }else legend("Знак ? обозначает неизвестную сторону.");
   }else if(topic==="probability"){
    const bag=elem("div","bag");for(let i=0;i<a+b;i++){const ball=elem("span",i<a?"ball green":"ball orange",String(i+1));bag.append(ball)}viz.append(bag);legend(`${a} зелёных, ${b} оранжевых. Все шары равновозможны.`);
-   if(discover){const total=state.draws,green=state.green;const stats=elem("div","stats");stats.append(elem("span","",`Опыты: ${total}`),elem("span","",`Зелёных: ${green}`),elem("span","",`Оранжевых: ${total-green}`));viz.append(stats);if(state.samples.length){
+   if(discover){const total=state.draws,green=state.green;const stats=elem("div","stats");stats.append(elem("span","",`По одному: ${total}`),elem("span","",`Зелёных: ${green}`),elem("span","",`Оранжевых: ${total-green}`));viz.append(stats);if(state.samples.length){
+     viz.append(elem("p","series-title","Отдельные серии с возвращением"));
      const results=elem("ul","sample-results");
-     for(const {n,count} of state.samples)results.append(elem("li","",`${n} опытов: ${count} зелёных (${fmt(Math.round(1000*count/n)/10)}%)`));
+     for(const {n,count} of state.samples)results.append(elem("li","",`${n} опытов: ${count} зелёных, ${n-count} оранжевых (${fmt(Math.round(1000*count/n)/10)}% зелёных)`));
      viz.append(results);
     }
-    if(total){const bar=elem("div","area-strip"),one=elem("div","area-a",`${green}`),two=elem("div","area-b",`${total-green}`);one.style.flex=String(green);two.style.flex=String(total-green);one.hidden=!green;two.hidden=total===green;bar.append(one,two);viz.append(bar);msg(`Последний шар: ${state.last}. Вернули в мешок. Частота: ${green} из ${total} (≈ ${fmt(Math.round(1000*green/total)/10)}%). Вероятность: ${a} из ${a+b} (${fmt(a/(a+b)*100)}%). Частота не обязана совпадать с вероятностью.`)}else msg("Начни опыт: вытягивай по одному шару.");setReady(total>=10||state.samples.length>0)}
+    if(total){const bar=elem("div","area-strip"),one=elem("div","area-a",`${green}`),two=elem("div","area-b",`${total-green}`);one.style.flex=String(green);two.style.flex=String(total-green);one.hidden=!green;two.hidden=total===green;bar.append(one,two);viz.append(bar);msg(`Последний шар: ${state.last}. Вернули в мешок. Частота: ${green} из ${total} (≈ ${fmt(Math.round(1000*green/total)/10)}%). Вероятность: ${a} из ${a+b} (${fmt(a/(a+b)*100)}%). Частота не обязана совпадать с вероятностью.`)}else msg("Начни опыт: вытягивай по одному шару.");setReady(total>0 && state.samples.filter(sample=>sample.n===20).length>=2)}
   }else if(topic==="derivative"){
    const h=discover?state.h:1,bb=a+h;
    const visibleY=Math.max(6,a*a+1,bb*bb+1);
@@ -165,11 +166,25 @@ function app(){
    add(p,"line",{x1:X(0)-3,x2:X(0)+3,y1:Y(1),y2:Y(1),stroke:"#8a9b90"});
    boxtext(p,X(0)-11,Y(1)+4,"1","#52635c",11);
    const g=add(p,"g",{"clip-path":"url(#der-clip)"});let d="";for(let i=0;i<=160;i++){const x=-span+2*span*i/160;d+=(i?"L":"M")+X(x)+" "+Y(x*x)}add(g,"path",{d,fill:"none",stroke:"#24684f","stroke-width":2.7});
-   const k=2*a+h;add(g,"line",{x1:X(-span),x2:X(span),y1:Y(a*a+k*(-span-a)),y2:Y(a*a+k*(span-a)),stroke:h===0?"#24684f":"#b65b39","stroke-width":2.4});add(g,"circle",{cx:X(a),cy:Y(a*a),r:5,fill:"#24684f"});
+   const k=2*a+h;if(!discover || h!==0 || (state.leftSlope && state.rightSlope))add(g,"line",{x1:X(-span),x2:X(span),y1:Y(a*a+k*(-span-a)),y2:Y(a*a+k*(span-a)),stroke:h===0?"#24684f":"#b65b39","stroke-width":2.4});add(g,"circle",{cx:X(a),cy:Y(a*a),r:5,fill:"#24684f"});
    if(h!==0)add(g,"circle",{cx:X(bb),cy:Y(bb*bb),r:5,fill:"#b65b39"});
    boxtext(p,X(a)-10,Y(a*a)-10,"A","#193d34",13);if(h!==0)boxtext(p,X(bb)+10,Y(bb*bb)-10,"B","#b65b39",13);
    legend(`f(x) = x²; a = ${fmt(a)}; h = ${fmt(h)}`);
-   if(discover){msg(h===0?`Точки совпали. Наклон секущей при h = 0 не определён; наклон касательной равен пределу ${fmt(2*a)}.`:`Наклон секущей: (f(a+h) − f(a))/h = 2a + h = ${fmt(k)}.`);setReady(h===0)}
+   if(discover){
+    // Keep a measured secant from each side. At zero the points coincide.
+    if(h<0 && h>=-0.5)state.leftSlope=[h,k];
+    if(h>0 && h<=0.5)state.rightSlope=[h,k];
+    const both=state.leftSlope && state.rightSlope;
+    for(const [side,item] of [["Слева",state.leftSlope],["Справа",state.rightSlope]]){
+     if(item)legend(`${side} при h = ${fmt(item[0])} наклон ${fmt(item[1])}`);
+    }
+    const next=!state.leftSlope?"Попробуй h = −0,5.":!state.rightSlope?"Сравни с h = 0,5.":"Сближай точки с двух сторон, затем выбери h = 0.";
+    if(h===0){
+     msg("Точки совпали. Секущая не определена. "+(both?
+       `Для h ≠ 0 наклон равен 2a + h. С обеих сторон он стремится к ${fmt(2*a)}. Это наклон касательной.`:next));
+    }else msg(`Наклон секущей (f(a+h) − f(a))/h = ${fmt(k)}. ${next}`);
+    setReady(Boolean(both) && h===0);
+   }
   }else{
    const t=discover?state.t:a;
    const example=discover?sectionExamples[state.plane]:null;
@@ -209,9 +224,12 @@ function app(){
    }));
    for(const n of [20,200,2000])controls.append(button(`${n} опытов`,()=>{
     let count=0;for(let i=0;i<n;i++)count+=Number(drawGreen());
-    state.samples=state.samples.filter(sample=>sample.n!==n);
+    const older=state.samples.filter(sample=>sample.n===n);
+    if(older.length>=2)state.samples.splice(state.samples.indexOf(older[0]),1);
     state.samples.push({n,count});state.samples.sort((a,b)=>a.n-b.n);
-    draw();msg(`Серия из ${n}: ${count} зелёных. Для сравнения вероятность зелёного — ${green} из ${green+orange}.`);
+    draw();msg(`В новой серии ${count} зелёных из ${n}. Вероятность зелёного равна ${green}/${green+orange}. `+
+     (!state.draws?"Теперь вытяни один шар.":state.samples.filter(s=>s.n===20).length<2?
+      "Сравни две серии по 20 опытов.":"Обязательно ли более длинная серия даёт частоту ближе к этой дроби?"));
    },"secondary"));
   }
   if(topic==="derivative"){
@@ -222,40 +240,136 @@ function app(){
    },"secondary"));
   }
   if(topic==="section"){
-   range("Высота наклонной плоскости t =",.25,2.75,.05,state.t,n=>{state.t=n;state.plane="slanted";draw()});
+   range("Параметр плоскости t =",.25,2.75,.05,state.t,n=>{state.t=n;state.plane="slanted";draw()});
    for(const [key,example] of Object.entries(sectionExamples))controls.append(button(example.label,()=>{state.plane=key;draw()},"secondary"));
    controls.append(button("Вернуть наклонную плоскость",()=>{state.plane="slanted";draw()},"secondary"));
   }
   controls.append(button("Заново",()=>{resetState();buildControls();draw();controls.querySelector("input,button").focus()},"secondary"));
  }
- function startDiscovery(){mode="discover";ci=0;si=0;clean=assisted=0;credited.clear();resetState();stage.textContent="1. Открытие";$("discovery").hidden=false;$("practice").hidden=true;$("summary").hidden=true;viz.hidden=false;controls.hidden=false;obs.hidden=false;
- $("goal").textContent={percent:`Установи скидку ${first()[1]}%.`,graph:`Получи ${eq(...first())}.`,pythagoras:"Сравни площади квадратов.",probability:"Сравни один опыт и несколько серий.",derivative:"Приблизь B к A с разных сторон. К чему стремится наклон?",section:"Поймай шестиугольник и сравни его с другими срезами."}[topic];buildControls();draw()}
- function startPractice(nextMode){mode=nextMode;si=0;helped=false;attempts=0;passed=false;showModel=mode==="guided";$("discovery").hidden=true;$("practice").hidden=false;$("summary").hidden=true;controls.hidden=true;obs.hidden=true;stage.textContent=mode==="guided"?"2. По шагам":"3. Новый пример";renderStep()}
- function renderStep(){
+ // The step form stays mounted. Leaving it for the model does not erase
+ // the draft, a locked answer, prior help, or the first-attempt status.
+ let paused=null;
+ const independent=typeof MathExamTransfer==="function" ?
+   MathExamTransfer({topic,host:$("transfer-list"),matchesExact,parse,onSupport:notePausedHelp}) : null;
+ function notePausedHelp(){
+  if(paused && paused.mode==="solo"&&!passed&&!paused.summary)helped=true;
+ }
+ function select(view){
+  $("choose-discovery").setAttribute("aria-pressed",String(view==="discovery"));
+  $("choose-practice").setAttribute("aria-pressed",String(view==="practice"));
+  $("choose-transfer").setAttribute("aria-pressed",String(view==="transfer"));
+  $("transfer-list").hidden=view!=="transfer";
+  $("discovery").hidden=view!=="discovery";
+  $("practice").hidden=view!=="practice";
+  $("summary").hidden=true;
+  controls.hidden=obs.hidden=view!=="discovery";
+  viz.hidden=view==="transfer" || (view==="practice"&&!showModel);
+  $("intro").textContent=view==="discovery"?cfg.intro:view==="transfer"?
+   "Выбери способ сам. После ответа объясни свой ход.":
+   "Решай по одному шагу. В опыт можно заглянуть и вернуться к своей записи.";
+ }
+ function pauseStep(){
+  if(mode==="guided"||mode==="solo"){
+   paused={mode,ci,summary:!$("summary").hidden};
+  }
+ }
+ function openDiscovery(){
+  pauseStep();
+  notePausedHelp();
+  mode="discover";ci=0;
+  select("discovery");
+  stage.textContent="1. Открытие";
+  $("to-practice").textContent=paused?"Вернуться к решению →":"Теперь решим по шагам →";
+ $("goal").textContent={percent:`Установи скидку ${first()[1]}%.`,graph:`Получи ${eq(...first())}.`,pythagoras:"Сравни площади квадратов.",probability:"Вытяни шар. Дважды запусти серию из 20 опытов и сравни результаты.",derivative:"Приблизь B к A с разных сторон. К чему стремится наклон?",section:"Поймай шестиугольник и сравни его с другими срезами."}[topic];
+  buildControls();draw();
+  if(paused)$("to-practice").disabled=false;
+ }
+ function startDiscovery(){
+  paused=null;mode="discover";si=0;clean=assisted=0;credited.clear();passed=false;
+  resetState();openDiscovery();
+ }
+ function startPractice(nextMode,focusInput=true){
+  mode=nextMode;si=0;helped=false;attempts=0;passed=false;showModel=mode==="guided";
+  select("practice");stage.textContent=mode==="guided"?"2. По шагам":"3. Новый пример";renderStep(focusInput);
+ }
+ function resumeStep(initialCase){
+  if(mode==="guided"||mode==="solo")return;
+  if(!paused){ci=initialCase;startPractice("guided");return}
+  const prev=paused;paused=null;mode=prev.mode;ci=prev.ci;
+  select("practice");
+  if(prev.summary){finish();return}
+  stage.textContent=mode==="guided"?"2. По шагам":"3. Новый пример";
+  if(showModel)draw();else viz.replaceChildren();
+  (passed?$("next-step"):input).focus({preventScroll:true});
+ }
+ function visitTransfer(){
+  if(mode==="transfer")return;
+  pauseStep();mode="transfer";select("transfer");
+  stage.textContent="Самостоятельная задача";
+  independent.show();
+  $("transfer-list").querySelector('[aria-pressed="true"]').focus();
+ }
+ function renderStep(focusInput=true){
   const steps=cfg.steps(first()),step=steps[si];prompt.textContent=cfg.problem(first());q.textContent=step.q;$("step-number").textContent=`Шаг ${si+1} из ${steps.length}`;
   viz.hidden=!showModel;if(showModel)draw();else viz.replaceChildren();$("show-model").hidden=mode==="guided"||showModel;
-  form.hidden=false;input.disabled=false;input.value="";$("check").disabled=false;$("hint").disabled=false;$("next-step").hidden=true;feedback.textContent="";feedback.className="feedback";input.focus({preventScroll:true});
+  form.hidden=false;input.disabled=false;input.value="";$("check").disabled=false;$("hint").disabled=false;$("next-step").hidden=true;feedback.textContent="";feedback.className="feedback";if(focusInput)input.focus({preventScroll:true});
  }
  function finish(){
-  $("practice").hidden=true;$("summary").hidden=false;viz.hidden=true;controls.hidden=true;stage.textContent="Результат";$("summary-text").textContent=`За этот маршрут: ${clean} разных шагов самостоятельно с первой числовой попытки без модели и подсказок, ${assisted} разных шагов с моделью, подсказкой или исправлением. Повтор уже зачтённого шага не увеличивает счётчики.`;
+  $("practice").hidden=true;$("summary").hidden=false;viz.hidden=true;controls.hidden=true;stage.textContent="Результат";$("summary-text").textContent=`За этот маршрут: ${clean} разных шагов самостоятельно с первой числовой попытки без модели и подсказок, ${assisted} разных шагов с моделью, подсказкой или исправлением. Подсказка или разбор в другой задаче во время шага тоже считаются помощью. Повтор уже зачтённого шага не увеличивает счётчики.`;
   $("next-example").textContent=mode==="guided"?"Новый пример по шагам без модели":"Ещё один пример";
   $("next-example").onclick=()=>{ci=(ci+1)%cfg.cases.length;startPractice("solo")};
   $("retry").onclick=()=>startPractice(mode);
  }
+ input.oninput=()=>{if(!passed){feedback.textContent="";feedback.className="feedback"}};
  form.onsubmit=e=>{e.preventDefault();if(passed)return;const raw=input.value,n=parse(raw),step=cfg.steps(first())[si];if(!Number.isFinite(n)){feedback.textContent="Введи число. Для дроби можно использовать запись 3/5.";feedback.className="feedback error";return}
- attempts++;if(matchesExact(raw,step.a)){passed=true;const key=`${ci%cfg.cases.length}:${si}`;if(!credited.has(key)){credited.add(key);if(mode==="guided"||showModel||helped||attempts>1)assisted++;else clean++;}feedback.textContent="Верно. "+step.why;feedback.className="feedback ok";input.disabled=true;$("check").disabled=true;$("hint").disabled=true;$("next-step").hidden=false;$("next-step").focus({preventScroll:true})}else{feedback.textContent=step.wrong[n]||"Пока не совпало. "+(attempts>1?step.h:"Проверь вычисление или открой подсказку.");feedback.className="feedback error";if(attempts>1)helped=true}};
+ attempts++;if(matchesExact(raw,step.a)){passed=true;const key=`${ci%cfg.cases.length}:${si}`;if(!credited.has(key)){credited.add(key);if(mode==="guided"||showModel||helped||attempts>1)assisted++;else clean++;}feedback.textContent="Верно. "+step.why;feedback.className="feedback ok";input.disabled=true;$("check").disabled=true;$("hint").disabled=true;$("next-step").hidden=false;$("next-step").focus()}else{feedback.textContent=step.wrong[n]||"Пока не совпало. "+(attempts>1?step.h:"Проверь вычисление или открой подсказку.");feedback.className="feedback error";if(attempts>1)helped=true}};
  $("hint").onclick=()=>{if(passed)return;helped=true;feedback.textContent=cfg.steps(first())[si].h;feedback.className="feedback hint";input.focus({preventScroll:true})};
  $("show-model").onclick=()=>{helped=true;showModel=true;viz.hidden=false;draw();$("show-model").hidden=true};
  $("next-step").onclick=()=>{si++;if(si>=cfg.steps(first()).length){finish();return}attempts=0;helped=mode==="solo"&&showModel;passed=false;renderStep()};
- $("to-practice").onclick=()=>startPractice("guided");$("restart").onclick=()=>startDiscovery();$("again").onclick=()=>startDiscovery();
+ function chooseStep(initialCase){
+  resumeStep(initialCase);
+  if(!$("summary").hidden){
+   $("next-example").focus();
+  }else{
+   const target=passed?$("next-step"):input;
+   target.focus();
+   const rect=target.getBoundingClientRect?.();
+   if(rect && (rect.bottom>window.innerHeight || rect.top<0))target.scrollIntoView({block:"center"});
+  }
+ }
+ $("to-practice").onclick=()=>chooseStep(0);
+ $("choose-discovery").onclick=()=>{
+  if(mode!=="discover"){
+   if(mode==="transfer")independent.noteReview();
+   openDiscovery();
+  }
+ };
+ $("choose-practice").onclick=()=>{
+  if(mode==="transfer")independent.noteReview();
+  chooseStep(1);
+ };
+ if(independent){
+  $("choose-transfer").hidden=$("transfer-after").hidden=false;
+  $("choose-transfer").onclick=$("transfer-after").onclick=visitTransfer;
+ }
+ $("restart").onclick=$("again").onclick=()=>{
+  if(mode==="transfer")independent.noteReview();
+  startDiscovery();
+ };
+ if(params.get("from")==="gallery" && Object.hasOwn(config,requestedTopic)){
+  $("home-link").href="/?discovery="+(topic==="section"?"section3d":topic)+"#school-discovery";
+  $("home-link").textContent="← К карточке";
+ }
  if(Object.hasOwn(config,requestedTopic)) document.title=cfg.title+" · MathExam";
  $("title").textContent=cfg.title;$("level").textContent=cfg.level;$("intro").textContent=cfg.intro;$("advanced").href=cfg.link;$("advanced").textContent=cfg.linkLabel+" →";
  const nav=$("topics");for(let [id,c] of Object.entries(config)){const a=elem("a","",c.title);a.href="?topic="+id;if(id===topic)a.setAttribute("aria-current","page");nav.append(a)}
  startDiscovery();
- // A learner arriving from the homepage has already tried this discovery.
+ // A direct practice link is a choice of route. It earns no discovery credit.
  if(params.get("start")==="practice"){
-  ci=1;
-  startPractice("guided");
+  // Keep the heading and model in view on a narrow direct entry.
+  // Never open the keyboard or focus a field below the first screen.
+  ci=1;startPractice("guided",false);
+  $("choose-practice").focus({preventScroll:true});
  }
 }
 if(typeof module==='object'&&module.exports)module.exports=core();else app();
