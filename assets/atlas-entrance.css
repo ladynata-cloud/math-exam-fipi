@@ -291,11 +291,13 @@
   #atlas-entrance .at-form .at-main {font-size:15px;padding-inline:9px}
   #atlas-entrance .at-form input {font-size:17px}
 }
+@media(max-width:419px){
+  #atlas-entrance .at-choices summary {font-size:14px;padding-inline:4px}
+}
 @media(max-width:374px){
   #atlas-entrance .at-separator {display:block;font-size:0}
 
   .math-home #home-picker:has(#atlas-entrance:not([hidden])) {padding-inline:9px}
-  #atlas-entrance .at-choices summary {font-size:14px;padding-inline:4px}
   #atlas-entrance [role=tab] {font-size:13px}
   #atlas-entrance .at-page:not(#atlas-part-10-11)>article {padding:11px}
   #atlas-entrance .at-meta {font-size:11px}

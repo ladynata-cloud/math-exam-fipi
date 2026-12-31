@@ -39,6 +39,24 @@ async function check(browser, width, height) {
   try {
     await open();
     await hits(el('.at-choices summary'),3);
+    if (width === 390) {
+      // Mobile Chromium can widen both innerWidth and scrollWidth to fit a long label.
+      // Compare to the requested device width and keep all three controls inside their row.
+      const face = await p.addStyleTag({content:'.at-choices summary {font-family:"DejaVu Sans",sans-serif}'});
+      for (const w of [320,369,370,374,375,390,414,419,420]) {
+        await p.setViewportSize({width:w,height});
+        await hits(el('.at-choices summary'),3);
+        const metrics = await el('.at-choices').evaluate(menu=>{
+          const row = menu.getBoundingClientRect();
+          const items = Array.from(menu.querySelectorAll('summary'),e=>e.getBoundingClientRect());
+          return {viewport:innerWidth,scroll:document.documentElement.scrollWidth,
+            fits:items.every(r=>r.left>=row.left-1 && r.right<=row.right+1)};
+        });
+        assert(metrics.viewport<=w+1 && metrics.scroll<=w+1 && metrics.fits,w+'px '+JSON.stringify(metrics));
+      }
+      await face.evaluate(el=>el.remove());
+      await p.setViewportSize({width,height});
+    }
     if (touch) {
       const menu = el('.atlas-header .mx-menu-toggle');
       await hits(el('.atlas-header a[href="/trainers/"],.atlas-header .mx-menu-toggle'),2);
