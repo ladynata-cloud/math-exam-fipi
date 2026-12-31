@@ -4,7 +4,7 @@
   const home = location.pathname.startsWith('/learning/') ? 'https://mathexam.space/' : '/';
   const params = new URLSearchParams(location.search);
   if (self !== top || !/^https?:$/.test(location.protocol) ||
-      ['embed', 'embedded', 'print'].some(key => /^(1|true)$/.test(params.get(key)))) return;
+      ['embed', 'embedded', 'print', 'board'].some(key => /^(1|true)$/.test(params.get(key)))) return;
 
   function mount() {
     if (!document.body || document.getElementById('mx-site-return')) return;
@@ -82,7 +82,8 @@
       if (!first.hasAttribute('aria-label')) first.setAttribute('aria-label', 'На главную MathExam');
       first.title = 'На главную MathExam';
       if (examBar) {
-        examBar.append(host);
+        first.before(host);
+        host.style.order = '1';
         host.dataset.compact = '';
         first.style.setProperty('font', 'bold 15px/1 Georgia, serif', 'important');
         first.style.setProperty('text-decoration', 'none', 'important');
@@ -112,6 +113,10 @@
         document.head.append(style);
         first.before(group);
         group.append(first, host);
+        if (first.hasAttribute('data-mathexam-home-link')) {
+          first.style.minHeight = '44px';
+          group.parentElement.style.minHeight = 'max-content';
+        }
         host.dataset.compact = '';
         const mark = first.querySelector('[aria-hidden="true"]');
         if (mark && /^[∑Σ]$/.test(mark.textContent.trim())) {
