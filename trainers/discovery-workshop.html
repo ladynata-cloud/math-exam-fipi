@@ -1,9 +1,163 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Математическая мастерская — интерактивные модели · MathExam</title><meta name="description" content="Исследуйте скидки, график прямой, теорему Пифагора, вероятность, производную и сечения куба. Измените модель, решите задачу по шагам и попробуйте сами."><meta name="robots" content="index,follow"><link rel="canonical" href="https://mathexam.space/trainers/discovery-workshop.html"><style>
 :root{color-scheme:light;--paper:#faf8f1;--green:#1c5844;--ink:#193d34;--muted:#53675e;--orange:#d78e6d;--line:#c8d6cd}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.55 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:18px clamp(14px,4vw,38px) 60px}a{color:var(--green);text-underline-offset:4px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}header a{font-weight:650}.meta{font-size:15px;font-weight:650;color:var(--muted)}h1{font:clamp(30px,5vw,48px)/1.12 Georgia,serif;margin:12px 0}h2{font:700 23px/1.3 system-ui;margin:0 0 12px}p{margin:8px 0}.intro{font-size:20px}.stage{display:inline-block;font-weight:700;color:var(--green);border-bottom:3px solid var(--orange);margin:22px 0 12px}.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:20px}.visual{background:#edf2e9;border:1px solid #d5e2d6;border-radius:16px;padding:18px;min-width:0}.visual svg{display:block;width:100%;max-height:400px}.legend{font-size:16px;text-align:center}.panel{background:#fffef9;border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,26px);min-width:0}.controls,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}button{font:650 16px/1.3 system-ui;padding:12px 17px;min-height:46px;border:1px solid transparent;border-radius:9px;background:var(--green);color:#fff;cursor:pointer}button.secondary{background:transparent;color:var(--ink);border-color:var(--line)}button:disabled{opacity:.46;cursor:not-allowed}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #aa5735;outline-offset:3px}.range{width:100%;display:block;font-weight:600}.range input{display:block;width:100%;accent-color:var(--green);height:40px;cursor:pointer}.range-label{display:block}.hundred{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:330px;margin:0 auto 12px;aspect-ratio:1}.hundred span{border-radius:3px}.paid,.green,.area-a{background:#235d48}.cut,.orange,.area-b{background:var(--orange)}.bag{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;border:2px dashed #91ac9b;border-radius:30px;padding:20px;margin-bottom:12px}.ball{width:45px;height:45px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:white}.orange{color:#542a1c}.stats{display:flex;flex-wrap:wrap;gap:12px;font-size:16px;justify-content:center}.area-strip{display:flex;height:44px;border-radius:8px;overflow:hidden;margin:14px 0}.area-strip div{display:grid;place-items:center;min-width:0;color:white;font-weight:700}.area-strip .area-b{color:#42291f}.problem{font-size:20px;font-weight:650;padding-bottom:14px;border-bottom:1px solid var(--line)}.question{font-size:22px;font-weight:650}.answer-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.answer-row input{width:min(100%,190px);padding:10px 12px;border:1.5px solid #78968a;border-radius:8px;background:white;color:var(--ink);font:22px system-ui;min-height:48px}.feedback{min-height:2em;margin:12px 0}.feedback.ok{color:#195b3a}.feedback.error{color:#943c26}.feedback.hint{color:#685017}.observation{padding:12px 0;min-height:60px}.nextlinks{margin-top:26px;border-top:1px solid var(--line);padding-top:18px}.topics{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:15px}.topics a[aria-current]{font-weight:750;text-decoration-thickness:3px}[hidden]{display:none!important}.work:has(.visual[hidden]){grid-template-columns:minmax(0,640px)}@media(max-width:750px){.work{grid-template-columns:1fr}.visual{padding:12px}.intro{font-size:18px}.question{font-size:20px}}
-.sample-results{margin:8px auto;padding-inline-start:24px;font-size:16px}
+.sample-results{list-style:none;margin:8px auto;padding:0;font-size:16px;font-variant-numeric:tabular-nums}
+.series-key{font-size:16px;color:var(--muted)}
+.series-title{font-size:19px;margin:0}
+.sample-results li{margin-block:14px}
+.sample-results li:last-child{font-weight:640}
+.trial-track,.single-track{position:relative;margin:7px 0;height:12px;border-radius:4px;background:#dfeae1}
+.single-track{background:#d99068;margin:9px auto 2px;max-width:330px}
+.single-green,.trial-fill{height:100%;border-radius:4px;background:#235d48}
+.trial-mark{position:absolute;top:-3px;height:18px;border-left:3px solid #a3421a;outline:1px solid white}
+.trial-question{font-weight:650;margin-top:18px}
+.trial-reply{font-size:16px}
 header [data-mathexam-home-link]{display:inline-flex;min-height:44px;align-items:center}
-</style><noscript><style>#restart,.stage,.work,.nextlinks{display:none!important}</style></noscript></head><body><main><header><a href="/" target="_self" data-mathexam-home-link>← На главную</a><button type="button" class="secondary" id="restart">Начать сначала</button></header><p id="level" class="meta"></p><h1 id="title">Учебная мастерская</h1><p id="intro" class="intro"></p><noscript><section aria-labelledby="offline-help"><h2 id="offline-help">Модель требует JavaScript</h2><p>Пока JavaScript выключен, реши один из примеров на бумаге. Проверка здесь ручная.</p><h3>Проценты</h3><p>Товар стоит 800 ₽. Скидка 15%. Сколько заплатим?</p><details><summary>Сверить решение</summary><p>1% — 8 ₽, скидка — 120 ₽, цена после скидки — 680 ₽.</p></details><p><a href="/topics/procenty/">Разборы трёх типов задач на проценты</a></p><h3>Теорема Пифагора</h3><p>Катеты прямоугольного треугольника равны 6 и 8. Найди гипотенузу.</p><details><summary>Сверить решение</summary><p>6² + 8² = 100, гипотенуза равна 10.</p></details><p><a href="/topics/oge-geometriya/">Разборы геометрии ОГЭ</a></p><p><a href="/trainers/">Все тренажёры</a> · Чтобы вернуться к интерактивной модели, включи JavaScript и обнови страницу.</p></section></noscript><p id="stage" class="stage"></p><div class="work"><div id="visual" class="visual"></div><div class="panel"><section id="discovery"><h2 id="goal"></h2><div id="controls" class="controls"></div><p id="observation" class="observation" role="status"></p><button id="to-practice" type="button" disabled>Теперь решим по шагам →</button></section><section id="practice" hidden><p id="step-number" class="meta"></p><p id="problem" class="problem"></p><form id="answer-form" novalidate><label for="answer" id="question" class="question"></label><div class="answer-row"><input id="answer" autocomplete="off" inputmode="text" maxlength="35" aria-describedby="feedback"><button id="check">Проверить шаг</button></div></form><p id="feedback" class="feedback" role="status"></p><div class="actions"><button type="button" class="secondary" id="hint">Подсказка</button><button id="show-model" type="button" class="secondary" hidden>Вернуть модель</button><button id="next-step" type="button" hidden>Следующий шаг →</button></div></section><section id="summary" hidden><h2>Пример решён!</h2><p id="summary-text"></p><div class="actions"><button type="button" id="next-example"></button><button type="button" class="secondary" id="retry">Повторить пример</button><button type="button" class="secondary" id="again">К открытию</button></div></section></div></div><div class="nextlinks"><p><b>Готов к следующему уровню?</b> <a id="advanced" href="/">Продолжить курс</a></p><p class="meta">Другие мастерские</p><nav id="topics" class="topics" aria-label="Учебные мастерские"></nav><p><a href="/trainers/">Все тренажёры</a></p></div></main><script src="discovery-workshop.js?v=20261203-exact-answer" defer></script>
+
+.path-picker{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 10px}
+.path-picker button{background:transparent;color:var(--ink);border:1px solid #8ca69a;text-align:left;font-size:16px;padding:10px 14px}
+.path-picker button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.path-picker button:not([aria-pressed=true]):hover{background:#e0ecdf}
+.path-picker button[aria-pressed=true]{box-shadow:inset 0 -3px rgba(0,0,0,.12)}
+.stage{margin:6px 0 14px}
+.meta{margin-top:14px}
+#intro{max-width:66ch}
+.work:has(.visual[hidden]){grid-template-columns:minmax(0,720px)}
+#transfer-list h2{margin:0}
+#transfer-list p{max-width:60ch}
+#transfer-list .task-switch{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+#transfer-list .task-switch [aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+#transfer-list .try-change{display:block;margin:12px 0;max-width:100%}
+#transfer-list .result{padding:14px;background:#eef5eb;border-left:4px solid #386349;margin-top:16px}
+#transfer-list .note{overflow-wrap:anywhere}
+#transfer-list .unit{font-weight:600}
+#transfer-list summary{min-height:44px;padding-block:8px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+#transfer-list details{margin-top:10px}
+#transfer-list details[open]{border-top:1px solid var(--line)}
+#transfer-list .explain{margin-top:10px}
+#transfer-list .note{font-size:16px;color:var(--muted)}
+#controls .range input{margin-inline:0}
+#controls .range{min-width:0}
+#controls button,.actions button{max-width:100%;overflow-wrap:anywhere}
+#visual .stats{gap:4px 14px}
+#visual .bag{padding:12px}
+#visual .ball{width:40px;height:40px}
+#visual .legend{overflow-wrap:anywhere}
+@media(max-width:750px){
+ main{padding-top:12px}
+ header{gap:6px;padding-bottom:8px}
+ header button{font-size:15px;padding-inline:10px}
+ h1{margin:8px 0;font-size:clamp(28px,6.5vw,38px)}
+ #level{margin-top:8px}
+ .path-picker{gap:6px;margin:10px 0 4px}
+ .path-picker button{flex:1 1 max-content;text-align:center;font-size:15px;padding:9px 5px}
+ #intro{display:none}
+ .work {gap:8px}
+ .visual{padding:10px}
+ .stage{font-size:16px}
+ .visual svg{max-height:220px}
+ .legend{line-height:1.35}
+ #level{font-size:14px}
+ .range-label{font-size:16px}
+ .panel h2{font-size:18px}
+ .area-strip{margin:6px 0}
+ #visual .legend:last-child{margin-bottom:0}
+ #visual .hundred{max-width:160px;margin-bottom:6px}
+ #visual .stats{font-size:14px}
+ #visual .bag{margin-bottom:6px}
+ .panel #step-number{margin:0}
+ .panel #problem{line-height:1.32;padding-bottom:8px}
+ #transfer-list .task-switch{gap:6px}
+ #transfer-list .task-switch:has(:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}
+ #transfer-list .task-switch button{flex:1;padding:8px}
+ #transfer-list .question{line-height:1.4}
+ .stage{margin-bottom:9px}
+ .panel{padding:14px}
+ .panel h2{margin-bottom:6px}
+ #controls{gap:6px;margin:8px 0}
+ .visual .legend{font-size:15px;margin:5px 0}
+ .problem{margin-top:6px;font-size:18px}
+ .answer-row input{width:min(100%,165px)}
+}
+@media(max-width:380px){header button{font-size:14px}header a{font-size:16px}#visual .ball{width:34px;height:34px}}
+main{overflow-wrap:anywhere}
+main button{max-width:100%;overflow-wrap:anywhere}
+#controls :is(input,button){scroll-margin-block:48px}
+@media(max-width:380px){
+ header:has(#maxexam-public-assistant){gap:4px}
+ header:has(#maxexam-public-assistant) #restart{font-size:14px;padding:6px 7px}
+ header:has(#maxexam-public-assistant) a{font-size:15px}
+}
+#reset-prompt{width:min(92vw,430px);max-height:90dvh;color:var(--ink);background:#fffef9;border:1px solid var(--line);border-radius:15px;padding:20px}
+#reset-prompt::backdrop{background:rgba(13,43,35,.5)}
+#reset-prompt .actions{margin-bottom:0}
+#summary-title:focus-visible,summary:focus-visible{outline:3px solid #aa5735;outline-offset:3px}
+#topics a[aria-current=page]{text-decoration:none;color:var(--muted)}
+#topics a{min-height:44px;display:inline-flex;align-items:center}
+#answer,#next-step,#summary-title,#transfer-list input{scroll-margin-block:68px}
+@media(max-width:750px) and (max-height:710px) {
+ main{padding-top:6px}
+ header{padding-bottom:4px}
+ header a,header button{min-height:44px}
+ h1{font-size:24px;margin:6px 0}
+ #level{margin:4px 0 0;font-size:13px}
+ .path-picker{margin:6px 0}
+ .path-picker button{padding:6px 4px;min-height:44px}
+ main:has(#choose-discovery[aria-pressed=true]) #stage{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .work{gap:6px}
+ .visual{padding:6px 8px}
+ .visual svg{max-height:clamp(154px,calc(100svh - 408px),209px)}
+ .visual .legend{margin:3px 0}
+ #visual .hundred{max-width:135px}
+ .panel{padding:10px}
+ .panel h2{font-size:17px;margin-bottom:5px}
+ #controls{margin:5px 0}
+ #controls .range{padding-right:6px}
+ #controls input{margin-block:0}
+ .range-label{line-height:1.25}
+}
+#investigation{border-top:1px solid var(--line);margin:2px 0 18px;padding-top:8px}
+#investigation summary{font-weight:650;cursor:pointer;min-height:44px;padding:8px 0}
+#investigation .actions{gap:6px}
+#investigation .actions button{padding:10px;flex:1 1 auto}
+#investigation .actions [aria-pressed=true]{background:#e5edea;color:var(--ink);border-color:var(--ink)}
+#investigation .comparison{font-size:16px}
+.price-track{height:14px;background:#eef1eb}
+.price-base{display:flex;justify-content:flex-end;background:#b2d3bf;height:100%}
+.price-part{background:#b2542b}
+.proof-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,176px),1fr));gap:14px 6px;margin:12px 0}
+.proof-pair svg{width:100%;max-width:275px;justify-self:center}
+#investigation .identity{font:700 24px Georgia,serif;text-align:center;margin:16px auto}
+#answer-unit{font-weight:600}
+@media(max-width:380px){
+ #transfer-list .task-switch button{font-size:15px;padding:8px 3px}
+ #investigation .actions button{font-size:15px;padding:7px}
+}
+@media(max-width:750px) and (max-height:710px){
+ .visual svg.slope{max-height:195px}
+}
+@media(max-width:750px){
+ .feedback,#transfer-list .explain,#transfer-list .result p{font-size:16px;line-height:1.38}
+ #transfer-list .result{padding:10px;margin-top:8px}
+ .answer-row{gap:6px}
+ .answer-row input{min-width:0}
+}
+</style><noscript><style>#restart,.stage,.work,.nextlinks,.path-picker{display:none!important}</style></noscript></head><body><main><header><a href="/" id="home-link" target="_self" data-mathexam-home-link>← На главную</a><button type="button" class="secondary" id="restart">Сбросить шаги</button></header><p id="level" class="meta"></p><h1 id="title">Учебная мастерская</h1><p id="intro" class="intro"></p><noscript><section aria-labelledby="offline-help"><h2 id="offline-help">Модель требует JavaScript</h2><p>Пока JavaScript выключен, реши один из примеров на бумаге. Проверка здесь ручная.</p><h3>Проценты</h3><p>Товар стоит 800 ₽. Скидка 15%. Сколько заплатим?</p><details><summary>Сверить решение</summary><p>1% — 8 ₽, скидка — 120 ₽, цена после скидки — 680 ₽.</p></details><p><a href="/topics/procenty/">Разборы трёх типов задач на проценты</a></p><h3>Теорема Пифагора</h3><p>Катеты прямоугольного треугольника равны 6 и 8. Найди гипотенузу.</p><details><summary>Сверить решение</summary><p>6² + 8² = 100, гипотенуза равна 10.</p></details><p><a href="/topics/oge-geometriya/">Разборы геометрии ОГЭ</a></p><p><a href="/trainers/">Все тренажёры</a> · Чтобы вернуться к интерактивной модели, включи JavaScript и обнови страницу.</p></section></noscript>
+<dialog id="reset-prompt" aria-labelledby="reset-title" aria-describedby="reset-effect">
+  <h2 id="reset-title">Сбросить опыт и шаги?</h2>
+  <p id="reset-effect">Черновик решения по шагам и счётчики шагов исчезнут. Задачи в разделе «Самому» сохранятся вместе с ответами и подсказками.</p>
+  <div class="actions">
+    <button type="button" id="keep-work" autofocus>Оставить как есть</button>
+    <button type="button" class="secondary" id="reset-steps">Сбросить</button>
+  </div>
+</dialog>
+<div class="path-picker" role="group" aria-label="Как заниматься">
+  <button type="button" id="choose-discovery" aria-pressed="true">Опыт</button>
+  <button type="button" id="choose-practice" aria-pressed="false">По шагам</button>
+  <button type="button" id="choose-transfer" aria-pressed="false" hidden aria-label="Самому — задача без разбора по шагам">Самому</button>
+</div>
+<p id="stage" class="stage" aria-live="polite"></p><div class="work"><div id="visual" class="visual"></div><div class="panel"><section id="discovery"><h2 id="goal"></h2><div id="controls" class="controls"></div><p id="observation" class="observation" role="status"></p><div id="investigation" hidden></div><button id="to-practice" type="button" disabled>Теперь решим по шагам →</button></section><section id="practice" hidden><p id="step-number" class="meta"></p><p id="problem" class="problem"></p><form id="answer-form" novalidate><label for="answer" id="question" class="question"></label><div class="answer-row"><input id="answer" autocomplete="off" inputmode="text" aria-describedby="answer-unit feedback"><span id="answer-unit" hidden></span><button id="check">Проверить шаг</button></div></form><p id="feedback" class="feedback" role="status"></p><div class="actions"><button type="button" class="secondary" id="hint">Подсказка</button><button id="show-model" type="button" class="secondary" hidden>Вернуть модель</button><button id="next-step" type="button" hidden>Следующий шаг →</button></div></section><section id="transfer-list" hidden></section><section id="summary" hidden><h2 id="summary-title" tabindex="-1">Пример решён!</h2><p id="summary-text"></p><button id="transfer-after" type="button" hidden>Решить задачу без готовых шагов →</button><div class="actions"><button type="button" id="next-example"></button><button type="button" class="secondary" id="retry">Повторить пример</button><button type="button" class="secondary" id="again">К открытию</button></div></section></div></div><div class="nextlinks"><p><b>Готов к следующему уровню?</b> <a id="advanced" href="/">Продолжить курс</a></p><p class="meta">Другие мастерские</p><nav id="topics" class="topics" aria-label="Учебные мастерские"></nav><p><a href="/trainers/">Все тренажёры</a></p></div></main><script src="discovery-workshop-transfer.js?v=20270101help" defer></script>
+<script src="discovery-workshop.js?v=20270101plane" defer></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </body></html>

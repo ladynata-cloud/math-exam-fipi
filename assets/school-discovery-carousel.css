@@ -86,3 +86,10 @@
 #mx-discover .pct-adjust {min-width:46px}
 #mx-discover #numZero {transition:opacity .2s}
 @media(prefers-reduced-motion:reduce){#mx-discover #numZero {transition:none}}
+
+#mx-discover .mx-paths {display:flex;flex-wrap:wrap;gap:8px 12px}
+#mx-discover .mx-paths :is(.mx-explore,.mx-practice) {display:inline-flex;flex:1 1 171px;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:8px 10px;font-size:14px;font-weight:700;background:var(--green);color:#fff;border-radius:8px;text-decoration:none}
+#mx-discover .mx-paths :is(.mx-explore,.mx-practice):hover {background:#144533}
+#mx-discover .mx-paths .mx-ask {margin:0;flex-basis:100%}
+#mx-discover .mx-paths a:focus-visible {outline:3px solid var(--orange);outline-offset:3px}
+#mx-discover .mx-paths a[id]{scroll-margin-block:clamp(75px,25vh,180px)}
