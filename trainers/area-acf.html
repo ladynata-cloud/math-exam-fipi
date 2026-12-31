@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Площадь треугольника ACF в пространстве — тренажёр | MathExam</title>
+<meta name="description" content="10–11 классы. Постройте высоту к диагонали квадрата и прямоугольника. Десять задач на теорему о трёх перпендикулярах с пошаговой проверкой и подсказками.">
+<link rel="canonical" href="https://mathexam.space/trainers/area-acf.html">
+<meta name="theme-color" content="#0a645f">
+<style>
+:root{--ink:#142f46;--sub:#4b6374;--teal:#006b63;--pale:#e6f4ef;--line:#d6e1df;--red:#b44323;--blue:#325dbc;--bg:#f6f7f3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main,header>div{width:min(1140px,94%);margin:auto}header{border-bottom:1px solid var(--line);background:#fff}header>div,nav,.row,.tabs,.status,.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header>div{min-height:60px;justify-content:space-between}
+a{color:var(--teal);text-underline-offset:4px}header a{text-decoration:none;font-size:14px;font-weight:600}header nav{gap:20px}.logo{display:flex;align-items:center;gap:7px;font-weight:780;letter-spacing:-.04em;color:var(--ink);font-size:21px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:11px;background:#fff;font-weight:620;padding:10px 15px;min-height:44px;transition:background .15s,border-color .15s}
+button:enabled:hover,.pick:hover circle{border-color:var(--teal);background:var(--pale)}button:disabled{cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,.pick:focus-visible circle{outline:3px solid #e49332;outline-offset:3px}
+button.primary,.tabs button[aria-pressed=true],button.current{background:var(--teal);color:#fff;border-color:var(--teal)}button.primary:hover,.tabs button[aria-pressed=true]:hover,button.current:hover{background:#07554f}
+button.plain{color:var(--teal);border:0;background:transparent;font-size:14px;padding:7px 10px}
+.intro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:25px 0 18px}.over{color:var(--teal);font-size:12px;letter-spacing:.095em;font-weight:750;text-transform:uppercase}
+h1,h2,h3,p{margin:0}h1{font:600 clamp(29px,3.35vw,42px)/1.17 Georgia,serif;letter-spacing:-.035em;margin-top:4px}h2{font-size:clamp(21px,2vw,26px);line-height:1.24;letter-spacing:-.022em}h3{font-size:17px}p+p{margin-top:10px}
+#taskbar{display:flex;gap:15px;align-items:center;justify-content:space-between;margin:0 0 15px}#taskbar nav{gap:6px}.group{display:flex;gap:5px;align-items:center}.group+.group{border-left:1px solid #c7d3d1;padding-left:9px}.group small{color:var(--sub);font-size:13px;font-weight:600;margin:0 5px}
+#tasks button{padding:4px 8px;min-width:38px;min-height:38px;font-size:15px;position:relative;border-radius:9px}
+#tasks .done:after{content:"✓";background:#075e54;border-radius:50%;position:absolute;color:white;top:-6px;right:-4px;font-size:11px;width:16px;height:16px;line-height:15px;border:1px solid white}
+.status{font-size:14px;color:var(--sub);gap:8px}.status strong{color:var(--teal);font-variant-numeric:tabular-nums}
+#workspace{display:grid;grid-template-columns:1.05fr 1fr;border:1px solid var(--line);background:white;border-radius:21px;box-shadow:0 8px 29px #123c3507;overflow:hidden}
+.scene{min-width:0;background:#fbfdfa;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.figure{background:radial-gradient(#c9ddd8 .75px,transparent .9px) 50% 50% / 17px 17px;padding:12px 14px 0}
+.tabs{gap:5px;justify-content:center}.tabs button{font-size:14px;padding:7px 14px;min-height:39px;border-radius:22px}
+#drawing svg,#sample svg{display:block;width:100%;max-height:364px;margin:0 auto;overflow:visible}
+svg text{font:italic 24px Georgia,serif;fill:var(--ink);stroke:#fcfefa;stroke-width:5;paint-order:stroke;stroke-linejoin:round}
+svg .dim{font:600 18px system-ui,sans-serif}svg .pick{cursor:pointer;outline:none}.pick:hover circle,.pick:focus-visible circle{stroke-width:3;fill:#cff3e1;stroke:#007364}.trace{stroke-dasharray:1;stroke-dashoffset:1;animation:trace .52s ease-out forwards}
+@keyframes trace{to{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){.trace{animation:none;stroke-dashoffset:0}}
+#legend{min-height:34px;text-align:center;font-size:14px;color:var(--sub);margin:0 0 6px}.key{display:inline-flex;align-items:center;margin:2px 7px;gap:6px;font-weight:600}.key:before{content:"";width:19px;height:3px;background:currentColor;border-radius:4px}
+#condition{padding:16px 23px;border-top:1px solid var(--line);font-size:16px;line-height:1.63;margin-top:auto;background:#f0f6f3}#condition b{font-weight:700}#condition small{display:block;color:var(--sub);font-size:14px}
+#panel{padding:clamp(19px,2.5vw,34px);min-width:0}.row{justify-content:space-between}.steps{display:flex;gap:4px;margin:12px 0 20px}.steps span{flex:1;height:5px;border-radius:3px;background:#e0e9e6}.steps .past{background:var(--teal)}.steps .here{background:#65b9a9}
+#prompt p{margin-top:9px;color:var(--sub)}.choices{display:grid;gap:9px;margin:19px 0 11px}.choices.points{grid-template-columns:repeat(3,minmax(0,1fr))}.choices button{text-align:left;display:flex;gap:11px;align-items:center}.choices.points button{justify-content:center;font:italic bold 23px Georgia,serif}
+.letter{display:grid;place-items:center;min-width:27px;height:27px;border-radius:7px;background:#f0f4f5;font-size:14px;color:#546d7e}
+.choices .miss{border-color:#d87e60;background:#fff5ed}.choices .hit{background:#e4f5ec;border-color:#51a98d;color:#055548}
+#answer .num{display:flex;gap:9px;margin-top:17px;align-items:center}label{font-weight:650;white-space:nowrap}input{border:1.5px solid #91aaa9;border-radius:10px;min-width:0;width:100%;padding:10px 12px;font-size:19px;background:white}
+.keys{display:flex;gap:7px;align-items:center;margin:11px 0;flex-wrap:wrap}.keys button{padding:6px 11px;min-width:42px;min-height:42px;font-size:18px}.keys .primary{font-size:16px;padding:8px 16px;margin-left:auto}
+.note{border-radius:10px;padding:12px 14px;background:#eef5fa;margin:11px 0;font-size:15px}.bad{background:#fff0e5;color:#86391d}.good{background:var(--pale);color:#115847}.good strong{display:block;margin-bottom:3px}
+#help{border-left:3px solid #c98b2a;background:#fff6db;color:#664711;font-size:15px;border-radius:0 10px 10px 0}.foot{margin:12px 0 0;justify-content:space-between}.foot button{font-size:15px}
+#record{margin:14px 0 0;border:1px solid var(--line);background:white;border-radius:14px;padding:11px 20px}summary{font-weight:650;cursor:pointer;color:var(--teal)}#record ol,.review{line-height:1.55;margin:12px 0 6px;padding-left:23px}li+li{margin-top:6px}
+footer{padding:12px 0 85px;font-size:13px;color:var(--sub)}dialog{color:var(--ink);max-width:min(550px,94%);max-height:91dvh;padding:23px;border:1px solid var(--line);border-radius:17px}dialog::backdrop{background:#0e293d80}dialog .tabs{margin:12px 0}dialog h2{font-size:21px}#theoryText{min-height:68px}#sample svg{max-height:265px}.review{font-size:15px}
+[hidden]{display:none!important}
+@media(max-width:970px){.group small{display:none}.scene .tabs button{padding:6px 11px}.figure{padding-inline:5px}.choices button{font-size:15px}#condition{padding:14px 17px}.intro{margin:16px 0}.intro>button{max-width:215px}}
+@media(max-width:760px){main,header>div{width:min(96%,580px)}#workspace{display:flex;flex-direction:column;border-radius:15px}.scene{border-right:0;border-bottom:1px solid var(--line)}header>div{min-height:48px}header nav{gap:9px}header nav a{font-size:13px}.logo{font-size:18px}.logo svg{width:26px}
+.intro{margin:12px 0;display:block}.intro .over{font-size:10px}h1{font-size:clamp(24px,6vw,30px);margin-top:2px}#taskbar{margin:0 0 9px;gap:5px;display:block}#tasks{display:grid;grid-template-columns:2fr 4fr 4fr;gap:4px;max-width:100%}.group{gap:3px}.group+.group{padding-left:4px}#tasks button{padding:1px;min-width:0;min-height:35px;flex:1;font-size:14px}#taskbar .status{display:none}
+.figure{padding-top:8px}.tabs button{font-size:13px;min-height:36px;padding:5px 10px}#drawing svg{height:clamp(190px,30svh,288px)}#condition{font-size:14px;padding:10px 15px;line-height:1.48}#condition small{font-size:13px}
+#legend{font-size:12px;min-height:20px;margin-bottom:4px}.key{margin:0 4px;gap:4px}.key:before{width:13px}#panel{padding:14px 16px 18px}.steps{margin:7px 0 11px}h2{font-size:20px}#prompt p{margin-top:5px;font-size:15px}.choices{margin:12px 0 6px;gap:6px}.choices button{padding:8px 10px}.foot{margin-top:8px}.foot button.plain{padding-inline:3px}.note{font-size:14px;padding:10px}#record{font-size:15px}
+.dialog-title{align-items:flex-start}#theoryBtn{font-size:13px;padding:5px;min-height:38px}#theoryBtn span{display:none}#record{padding:11px 12px}footer{padding-left:5px}dialog{padding:16px}
+}
+@media(max-width:375px){.keys{gap:4px}.keys button{min-width:35px;padding:5px 7px}.keys .primary{padding:7px 10px}.tabs button{padding:5px 7px}#panel{padding:12px}.logo{font-size:17px}header nav a{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div>
+<a class="logo" href="/"><svg width="32" height="31" viewBox="0 0 32 31" aria-hidden="true"><path d="M3 27L11 3L29 24Z" fill="#d0eee6" stroke="#006b63" stroke-width="2.4" stroke-linejoin="round"/><path d="M11 3L14 25.7L19 25.15L18.5 20L13.4 20.5" stroke="#b44323" stroke-width="2" fill="none"/></svg>MathExam</a>
+<nav aria-label="Справка"><a href="/trainers/">Тренажёры</a><button class="plain" id="theoryBtn">Теорема<span> о трёх перпендикулярах</span> ↗</button></nav></div></header>
+<main>
+<div class="intro"><div><div class="over">Стереометрия · Теорема о трёх перпендикулярах</div><h1>Площадь треугольника ACF</h1></div></div>
+<div id="taskbar"><nav id="tasks" aria-label="Выбор задачи"></nav><div class="status">Решено <strong id="score"></strong></div></div>
+<div id="workspace">
+<section class="scene" aria-label="Чертёж и условие">
+<div class="figure">
+<div class="tabs" id="views" aria-label="Вид чертежа"></div>
+<div id="drawing"></div><div id="legend"></div>
+</div>
+<div id="condition"></div>
+</section>
+<section id="panel" aria-label="Пошаговое решение">
+<div id="progress"></div>
+<div id="prompt"></div>
+<div id="answer"></div>
+<div id="feedback" role="status" aria-live="polite"></div>
+<div id="help" class="note" hidden></div>
+<div class="foot" id="actions"></div>
+</section>
+</div>
+<details id="record" hidden><summary>Запись решения</summary><ol id="lines"></ol></details>
+<footer class="row"><span id="storage">Результаты сохраняются в этом браузере.</span><button class="plain" id="report">Мои результаты</button></footer>
+<noscript>Для интерактивного чертежа и проверки ответов включите JavaScript.</noscript>
+</main>
+<dialog id="theory" aria-labelledby="theoryTitle">
+<div class="row"><h2 id="theoryTitle">Теорема о трёх перпендикулярах</h2><button class="plain" data-close aria-label="Закрыть">✕</button></div>
+<p>Если прямая в плоскости проходит через основание наклонной и перпендикулярна её проекции, то она перпендикулярна и самой наклонной.</p>
+<div id="sample"></div>
+<div id="demo" class="tabs"></div><p class="note" id="theoryText"></p>
+<button class="primary" data-close>Вернуться к задаче</button>
+</dialog>
+<dialog id="stats" aria-labelledby="statsTitle"><div class="row"><h2 id="statsTitle">Мои результаты</h2><button data-close class="plain" aria-label="Закрыть">✕</button></div><div id="statsBody"></div><button data-close class="primary">Продолжить</button></dialog>
+<script>
+'use strict';
+function checkNumber(raw, expected) {
+  const s = String(raw ?? '').trim().toLowerCase().replace(/,/g,'.')
+    .replace(/sqrt|корень(?:\s+из)?/g,'√').replace(/[×·⋅хx]/g,'*')
+    .replace(/[:÷]/g,'/').replace(/[−–]/g,'-').replace(/(?:\*\*|\^)\s*2(?![\d.])/g,'²');
+  if (!s) return 'empty';
+  if (s.length > 120) return 'format';
+  const t = s.match(/\d+(?:\.\d+)?|\.\d+|\S/g);
+  let i = 0, hasSurd = false;
+  function eat(c) { if (t[i] === c) { i++; return true; } return false; }
+  function atom() {
+    let v;
+    if (eat('(')) {
+      v = sum();
+      if (!eat(')')) throw Error();
+    } else if (eat('√')) {
+      v = Math.sqrt(atom());
+      if (!Number.isInteger(v)) hasSurd = true;
+    } else v = Number(t[i++]);
+    if (eat('²')) v *= v;
+    if (!Number.isFinite(v)) throw Error();
+    return v;
+  }
+  function factor() { return eat('-') ? -atom() : atom(); }
+  function product() {
+    let v = factor();
+    while (i < t.length) {
+      if (eat('*')) v *= factor();
+      else if (eat('/')) v /= factor();
+      else if (t[i] === '√' || t[i] === '(' || (t[i-1] === ')' && /^\d/.test(t[i]))) v *= atom();
+      else break;
+    }
+    return v;
+  }
+  function sum() {
+    let v = product();
+    while (t[i] === '+' || t[i] === '-') v += (t[i++] === '+' ? 1 : -1) * product();
+    return v;
+  }
+  try {
+    const v = sum();
+    if (i !== t.length || !Number.isFinite(v)) return 'format';
+    const d = Math.abs(v - expected), irrational = !Number.isInteger(expected * 1e8);
+    if (d < 1e-11 && (!irrational || hasSurd)) return 'correct';
+    if (irrational && d < 0.05) return 'approx';
+    return 'wrong';
+  } catch { return 'format'; }
+}
+
+const tasks = [
+  [11,90,6,4],[12,30,12,4],
+  [1,90,8,3],[2,30,16,3],[3,90,24,5],[4,30,20,12],
+  [5,90,16,6],[6,30,16,6],[7,90,12,3],[8,60,12,3]
+].map(([id,angle,d,b])=>({id,angle,d,b,sq:angle===90}));
+const $=id=>document.getElementById(id);
+const sqr=n=>n+'²';
+function root(n){
+  let factor=1;
+  for(let i=2;i*i<=n;i++) if(n%(i*i)===0) factor=i;
+  return n===factor*factor?String(factor):(factor===1?'':factor)+'√'+(n/(factor*factor));
+}
+function lesson(t) {
+  const {sq,d,b,angle,id}=t, o=d/2, k=sq?'O':'M', p='B'+k, h='F'+k, base=sq?'квадрата':'прямоугольника';
+  const r2=sq?o*o:o*o*(angle===30?1:3)/4, r=root(r2), h2=r2+b*b, height=root(h2), area=root(o*o*h2);
+  const tilt=angle===30?'половине гипотенузы':'произведению гипотенузы на √3/2';
+  const steps=[];
+  function choose(kind,name,title,sub,options,hint,why,record,view='space'){
+    const correct=options[0][0], n=(id*5+steps.length*2+1)%options.length;
+    steps.push({kind,name,title,sub,options:options.slice(n).concat(options.slice(0,n)),correct,hint,why,record,view});
+  }
+  function calc(name,title,sub,label,num,solution,hint,wrong,why,record,view){
+    steps.push({kind:'num',name,title,sub,label,num,solution,hint,wrong,why,record,view});
+  }
+  choose('point','Проекция точки','Какая точка — проекция F на плоскость ABC?',
+    'Нажмите на точку чертежа или выберите её букву.',
+    [['B'],['O','В O пересекаются диагонали. Найдите на рисунке отрезок из F, перпендикулярный плоскости основания.'],['C','FC — наклонная. Найдите отрезок, перпендикулярный всей плоскости ABC.']],
+    'Прочитайте запись BF ⟂ (ABC). Какой конец этого отрезка находится в плоскости?',
+    'BF ⟂ (ABC), поэтому точка B — ортогональная проекция F.', 'BF ⟂ (ABC). Проекция точки F на плоскость ABC — точка B.');
+  const bo=['Использовать BO', 'Угол между BO и OA равен '+angle+'°. Чтобы получить перпендикуляр к AC, нужен угол 90°.'];
+  const bm=['Провести BM ⟂ AC, где M ≠ O', 'У квадрата диагонали уже пересекаются под прямым углом. Из B к AC можно провести только один перпендикуляр.'];
+  choose('choice','Построение в плоскости','Как провести из B перпендикуляр к AC?',
+    'Рассмотрите диагонали '+base+' сверху.',
+    [sq?bo:bm,sq?bm:bo,['Использовать BA','В точке A прямой угол образуют стороны AB и AD. Диагональ AC проходит внутри этого угла.']],
+    sq?'Вспомните, под каким углом пересекаются диагонали квадрата.':'Сравните данный угол AOB с прямым. Если BO не подходит, проведите новый отрезок из B.',
+    sq?'Диагонали квадрата взаимно перпендикулярны. Поэтому BO ⟂ AC.':'Новая точка M лежит на AO. По построению BM ⟂ AC. Отрезок BO образует с OA угол '+angle+'°.',
+    sq?'Диагонали квадрата перпендикулярны, значит, BO ⟂ AC.':'Проведём BM ⟂ AC, M лежит на отрезке AO.','top');
+  choose('point','Наклонная','С какой точкой на AC соединить F?',
+    'Постройте наклонную, проекцией которой будет '+p+'.',
+    [[k],sq?['A','У FA проекцией будет BA. Проверьте, перпендикулярна ли BA диагонали AC.']:['O','Проекция FO — отрезок BO. Угол AOB равен '+angle+'°, поэтому BO не подходит.'],['C','Если соединить F с C, получится проекция BC. Нам нужен отрезок '+p+'.']],
+    'При проектировании F переходит в B. Второй конец наклонной остаётся на месте. Найдите второй конец отрезка '+p+'.',
+    'F проектируется в B, а точка '+k+' уже лежит в плоскости. Значит, '+p+' — проекция '+h+'.',
+    'Соединим F и '+k+'. Проекция наклонной '+h+' на плоскость ABC — отрезок '+p+'.');
+  choose('choice','Три перпендикуляра','Почему '+h+' ⟂ AC?',
+    'Выберите обоснование по теореме о трёх перпендикулярах.',
+    [['AC перпендикулярна проекции '+p+' наклонной '+h+' и проходит через '+k+'.'],
+     ['Достаточно того, что BF ⟂ (ABC).','Это определяет проекцию точки F. Нужно ещё показать, что AC перпендикулярна проекции наклонной '+h+'.'],
+     ['Диагонали '+base+' равны.','Равенство длин помогает найти AC. Для перпендикулярности '+h+' и AC нужен факт об угле в точке '+k+'.']],
+    'Прямая AC проходит через основание наклонной '+h+'. Как расположена AC по отношению к проекции этой наклонной?',
+    'Прямая AC лежит в плоскости ABC, проходит через '+k+' и перпендикулярна '+p+'. По теореме о трёх перпендикулярах AC ⟂ '+h+'. Мы получили высоту!',
+    'Так как AC ⟂ '+p+', то по теореме о трёх перпендикулярах AC ⟂ '+h+'. Значит, '+h+' — высота треугольника ACF.');
+  calc('Диагонали','Чему равен BO?', 'Найдите длину отрезка от вершины B до точки пересечения диагоналей.', 'BO',o,String(o),
+    (sq?'Сначала сравните диагонали BD и AC квадрата. ':'')+'Точка O делит диагональ BD на два равных отрезка.',
+    [[d,'Это длина всей диагонали BD. Какую её часть составляет BO?']],
+    'AC = BD = '+d+'. Диагонали '+base+' делятся точкой пересечения пополам. Поэтому BO = '+d+' : 2 = '+o+'.',
+    'AC = BD = '+d+',  BO = BD : 2 = '+o+'.','top');
+  if(!sq)calc('Длина проекции','Найдите BM','Так как M лежит на луче OA, ∠BOM = ∠BOA. В прямоугольном треугольнике BMO известны BO = '+o+' и ∠BOM = '+angle+'°.','BM',Math.sqrt(r2),r,
+    angle===30?'Отрезок BM лежит против угла 30°. Как этот катет связан с гипотенузой BO?':'BM лежит против угла 60°. Используйте BM = BO · sin 60°, где sin 60° = √3/2.',
+    [[o,'Это гипотенуза BO. Искомый катет меньше неё.'],[angle===30?o*Math.sqrt(3)/2:o/2,'Это длина OM. Посмотрите, какой катет лежит напротив угла '+angle+'°.']],
+    'Катет BM, лежащий против угла '+angle+'°, равен '+tilt+'. Поэтому BM = '+r+'.',
+    'Точка M лежит на луче OA, поэтому ∠BOM = ∠BOA = '+angle+'°. BM = BO · sin '+angle+'° = '+o+' · '+(angle===30?'½':'√3/2')+' = '+r+'.','top');
+  calc('Длина высоты','Найдите высоту '+h,'BF = '+b+', '+p+' = '+r+'. Угол FB'+k+' прямой, так как BF ⟂ (ABC).',h,Math.sqrt(h2),height,
+    'В треугольнике FB'+k+' отрезок '+h+' — гипотенуза. Сложите квадраты катетов BF и '+p+', затем извлеките корень.',
+    [[h2,'Получен квадрат длины. Извлеките из него квадратный корень.'],[b,'Это длина BF до плоскости. Нужна гипотенуза треугольника FB'+k+'.'],[Math.sqrt(r2),'Это длина проекции '+p+'. Наклонная '+h+' длиннее.'],[b+Math.sqrt(r2),'Вы сложили длины катетов. По теореме Пифагора складывают их квадраты.']],
+    'По теореме Пифагора '+h+'² = '+sqr(b)+' + '+r2+' = '+h2+'. Отсюда '+h+' = '+height+'.',
+    h+'² = BF² + '+p+'² = '+b*b+' + '+r2+' = '+h2+'. Получаем '+h+' = '+height+'.','tri');
+  calc('Площадь','Чему равна площадь треугольника ACF?', 'Основание AC = '+d+', высота '+h+' = '+height+'. Введите точный ответ.','S',o*Math.sqrt(h2),area,
+    'Умножьте длину AC на высоту '+h+' и разделите произведение на 2.',
+    [[d*Math.sqrt(h2),'Получилось произведение основания на высоту. Какую его долю составляет площадь треугольника?'],[o*b,'Здесь использовано расстояние от F до плоскости. Для основания AC нужна высота '+h+'.'],[Math.sqrt(h2),'Это длина высоты. Используйте также основание AC.']],
+    'S = ½ · AC · '+h+' = ½ · '+d+' · '+height+' = '+area+'.',
+    'S = ½ · AC · '+h+' = ½ · '+d+' · '+height+' = '+area+'.','space');
+  return steps;
+}
+
+// The same affine projection is used for the rectangle, diagonals and the foot on AC.
+function diagram(t,view,n,targets=[],demo=false){
+  const {angle,d,b,sq}=t, k=demo?'H':sq?'O':'M', h='F'+k, p='B'+k;
+  const ink='#173b54', green='#00736a', blue='#345db7', red='#b33d21', faded='#708696';
+  const top=view==='top', tri=view==='tri', level=demo?4:lesson(t).length;
+  const u=angle*Math.PI/180, r=d/2*Math.sin(u), foot=(1-Math.cos(u))/2;
+  const ht=Math.hypot(b,r), z=Math.min(212/b,282/r);
+  let out='',P={},coords={},keys=[];
+  function toward(a,b,f){return [a[0]+f*(b[0]-a[0]),a[1]+f*(b[1]-a[1])]}
+  function path(a,b,c=ink,w=2.3,dashed=false,go=false){
+    out+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+c+'" stroke-linecap="round" stroke-width="'+w+'" '+(go?'pathLength="1" class="trace"':dashed?'stroke-dasharray="6 6"':'')+'/>';
+  }
+  function seg(a,b,...args){path(P[a],P[b],...args)}
+  function face(pts,fill){out+='<polygon points="'+pts.map(x=>P[x].join(',')).join(' ')+'" fill="'+fill+'"/>'}
+  function txt(pt,s,x,y,col=ink,num=false){
+    out+='<text x="'+(pt[0]+x)+'" y="'+(pt[1]+y)+'" text-anchor="middle" style="fill:'+col+'" '+(num?'class="dim"':'')+'>'+s+'</text>';
+  }
+  function square(a,o,b,al,bl,col,sz=15){
+    const orig=P[o], l=P[a],m=P[b];
+    const mag=Math.max(Math.hypot(l[0]-orig[0],l[1]-orig[1])/al,Math.hypot(m[0]-orig[0],m[1]-orig[1])/bl);
+    const delta=Math.min(sz/mag,al*.43,bl*.43);
+    const A=toward(orig,l,delta/al),B=toward(orig,m,delta/bl),C=[A[0]+B[0]-orig[0],A[1]+B[1]-orig[1]];
+    path(A,C,col,2);path(C,B,col,2);
+  }
+  function angleMark(){
+    const a=P.A,o=P.O,bp=P.B,dir1=Math.atan2(a[1]-o[1],a[0]-o[0]),dir2=2*Math.PI+Math.atan2(bp[1]-o[1],bp[0]-o[0]);
+    let at=f=>[o[0]+27*Math.cos(f),o[1]+27*Math.sin(f)];
+    out+='<path d="M'+at(dir1)+' A27 27 0 0 1 '+at(dir2)+'" stroke="'+red+'" fill="none" stroke-width="2"/>';
+    txt(o,angle+'°',-56,top?6:4,red,true);
+  }
+  if(tri){
+    const x=240-r*z/2, y=167+b*z/2;
+    P={F:[x,y-b*z],B:[x,y],[k]:[x+r*z,y]};
+    coords={F:[-5,-12],B:[-16,16],[k]:[17,14]};
+    face(['F','B',k],'#fbece3');
+    seg('B','F',blue,4);seg('B',k,green,4);seg('F',k,red,4);
+    square('F','B',k,b,r,blue,17);
+    txt(toward(P.B,P.F,.5),b,-23,6,blue,true);
+    txt(toward(P.B,P[k],.5),n>=level-2?root(Math.round(r*r)):'?',0,26,green,true);
+    txt(toward(P.F,P[k],.5),n>=level-1?root(Math.round(ht*ht)):'?',24,-7,red,true);
+  } else {
+    if(top){
+      const w=sq?246:angle===60?359:390, depth=w*Math.tan(u/2);
+      P={A:[240-w/2,170+depth/2],B:[240-w/2,170-depth/2],C:[240+w/2,170-depth/2],D:[240+w/2,170+depth/2]};
+      coords={A:[-17,17],B:[-18,-7],C:[18,-7],D:[17,19],O:[3,26],M:[10,31]};
+    } else {
+      const vx=sq?102:angle===30?106:43,vy=sq?118:angle===30?95:117;
+      P={A:[47,300],B:[47+vx,300-vy],D:[428-vx,300],C:[428,300-vy],F:[47+vx,35]};
+      coords={A:[-17,18],B:[-20,-6],C:[20,6],D:[7,26],F:[17,-6],O:[2,29],M:[9,angle===60?54:34]};
+      if(angle===60)coords.B=[-34,-7];
+    }
+    P.O=toward(P.A,P.C,.5);
+    if(!sq && n>=2)P.M=toward(P.A,P.C,foot);
+    if(demo){P.H=P.O;delete P.O;coords.H=[2,29]}
+    face(['A','B','C','D'],'#e9f2ef');
+    if(!top)face(['A','F','C'],'#d9eeeb');
+    seg('A','B',ink,2,!top);seg('B','C',ink,2,!top);seg('C','D');seg('A','D');
+    seg('B','D',faded,2,!top);seg('A','C',ink,2.8);
+    if(!top){
+      seg('F','A');seg('F','C');seg('F','D',faded,1.7);
+      seg('B','F',blue,3.5,true);
+      if(!demo)txt(toward(P.B,P.F,.38),b,sq?-22:angle===60?43:25,4,blue,true);
+      if(n<2)square('F','B','C',b,d*Math.cos(u/2),blue,19);
+      if(n>=3)seg('F',k,red,4,false,n===3);
+    }
+    if(!sq)angleMark();
+    if(n>=2){
+      seg('B',k,green,4,false,n===2);
+      if(top||n<4)square('B',k,'C',r,d*(1-foot),green,17);
+      if(!top){
+        square('F','B',k,b,r,blue,18);
+        if(n>=4)square('F',k,'C',ht,d*(1-foot),red,19);
+      }
+    }
+    if(!demo && n>=5 && top){
+      txt(toward(P.B,P.O,sq?.5:.72),d/2,sq?-12:0,sq?11:-7,sq?green:ink,true);
+      if(!sq && n>=6)txt(toward(P.B,P.M,.59),root(Math.round(r*r)),angle===30?-27:-21,angle===30?8:21,green,true);
+    }
+  }
+  for(const name of Object.keys(P)){
+    const point=P[name],isTarget=targets.includes(name);
+    if(isTarget)out+='<g role="button" class="pick" tabindex="0" aria-label="Точка '+name+'" data-point="'+name+'"><circle cx="'+point[0]+'" cy="'+point[1]+'" r="20" fill="#e2f4ed" fill-opacity=".83" stroke="'+green+'" stroke-width="1.6" stroke-dasharray="4 3"/>';
+    out+='<circle cx="'+point[0]+'" cy="'+point[1]+'" r="4.1" fill="'+ink+'"/>';
+    const [dx,dy]=coords[name];
+    txt(point,name,dx,dy);
+    if(isTarget)out+='</g>';
+  }
+  if(!top) keys.push([blue,'BF',tri?'катет':'перпендикуляр']);
+  if(n>=2)keys.push([green,p,n<3?'в плоскости':'проекция']);
+  if(!top && n>=3)keys.push([red,h+(!demo&&n>=level-1?' = '+root(Math.round(ht*ht)):''),n>=4?'высота':'наклонная']);
+  const legend=keys.map(([c,s,l])=>'<span class="key" style="color:'+c+'">'+s+' · '+l+'</span>').join('');
+  const aria=(tri?'Треугольник FB'+k:top?'Вид сверху. '+(sq?'Квадрат':'Прямоугольник')+' ABCD':'Треугольник ACF над плоскостью ABC')+'. '+keys.map(x=>x[1]+' — '+x[2]).join('. ');
+  return {svg:'<svg xmlns="http://www.w3.org/2000/svg" role="'+(targets.length?'group':'img')+'" viewBox="0 0 480 346" aria-label="'+aria+'">'+out+'</svg>',legend};
+}
+
+const storeKey='me.acf.ttp.v1';
+const fresh=()=>({n:0,draft:'',errors:0,hints:[],tries:0});
+let book={};
+try{book=JSON.parse(localStorage.getItem(storeKey)||'{}')||{};if(typeof book!=='object'||Array.isArray(book))book={}}catch{}
+for(const task of tasks){
+  const x=book[task.id];
+  if(!x||!Number.isInteger(x.n)||x.n<0||x.n>lesson(task).length||!Array.isArray(x.hints)||!Number.isInteger(x.errors)||!Number.isInteger(x.tries)||typeof x.draft!=='string')book[task.id]=fresh();
+}
+let index=0, task, steps, state, view, waiting=false, finished=false;
+function save(){
+  try{book.last=task.id;localStorage.setItem(storeKey,JSON.stringify(book))}
+  catch{$('storage').textContent='Хранилище недоступно. Результаты видны до закрытия страницы.'}
+}
+function openTask(i,scroll=false){
+  $('record').open=false;
+  index=i;task=tasks[i];steps=lesson(task);state=book[task.id];waiting=false;
+  finished=state.n===steps.length; view=finished?'space':steps[state.n].view;
+  save();draw();
+  try{const url=new URL(location.href);url.searchParams.set('task',task.id);history.replaceState(null,'',url)}catch{}
+  if(scroll)$('taskbar').scrollIntoView({block:'start'});
+}
+const complete=t=>book[t.id].n===lesson(t).length;
+const count=()=>tasks.filter(complete).length;
+const groupName=i=>i<2?'Разбор':i<6?'Практика':'Самостоятельно';
+function taskBar(){
+  $('tasks').innerHTML=[[0,2],[2,6],[6,10]].map(([a,b])=>'<div class="group"><small>'+groupName(a)+'</small>'+tasks.slice(a,b).map((t,j)=>{
+    const i=a+j, done=complete(t);
+    return '<button data-task="'+i+'" class="'+(i===index?'current ':'')+(done?'done':'')+'" aria-pressed="'+(i===index)+'" aria-label="'+groupName(i)+', задача '+t.id+(done?', решена':'')+'">'+t.id+'</button>';
+  }).join('')+'</div>').join('');
+  $('score').textContent=count()+' из 10';
+}
+function renderScene(){
+  const {sq,d,angle,id,b}=task;
+  const options=[['space','В пространстве'],['top','Сверху']];
+  if(state.n>=4)options.push(['tri',sq?'△ FBO':'△ FBM']);
+  $('views').innerHTML=options.map(([v,s])=>'<button data-view="'+v+'" aria-pressed="'+(view===v)+'">'+s+'</button>').join('');
+  const step=steps[state.n];
+  const targets=(!waiting&&step?.kind==='point')?step.options.map(x=>x[0]):[];
+  const fig=diagram(task,view,state.n,targets);
+  $('drawing').innerHTML=fig.svg;
+  $('legend').innerHTML=fig.legend||(view==='top'?'Плоскость ABC · вид сверху':'');
+  $('condition').innerHTML='<b>№ '+id+'.</b> ABCD — '+(sq?'квадрат, AC = '+d:'прямоугольник, BD = '+d+', ∠AOB = '+angle+'°')+
+    '. BF ⟂ (ABC), BF = '+b+'. Найдите площадь треугольника ACF.<small>O — точка пересечения диагоналей AC и BD.'+(!sq&&state.n>=2?' M лежит на AC, BM ⟂ AC.':'')+'</small>';
+}
+function renderRecord(){
+  $('record').hidden=state.n===0;
+  $('lines').innerHTML=steps.slice(0,state.n).map(q=>'<li>'+q.record+'</li>').join('');
+  if(!state.n)$('record').open=false;
+}
+function action(id,label,cls='plain'){return '<button class="'+cls+'" id="'+id+'">'+label+'</button>'}
+function draw(){
+  taskBar();renderScene();renderRecord();
+  const pos=waiting?state.n-1:state.n;
+  const step=steps[pos], last=state.n===steps.length;
+  $('progress').innerHTML='<div class="row over"><span>'+groupName(index)+' · № '+task.id+'</span><span>'+(last?'Решено':'Шаг '+(pos+1)+' из '+steps.length)+'</span></div><div class="steps" aria-hidden="true">'+steps.map((_,i)=>'<span class="'+(i<state.n?'past':i===pos?'here':'')+'"></span>').join('')+'</div>';
+  $('help').hidden=true;$('feedback').innerHTML='';
+  if(finished){
+    $('prompt').innerHTML='<h2>Площадь равна '+steps.at(-1).solution+'</h2><p>'+(task.sq?'В квадрате BO ⟂ AC. Поэтому высота из F проходит через центр O.':'Здесь ∠AOB = '+task.angle+'°. Проекция высоты FM — отрезок BM, перпендикулярный AC.')+'</p>';
+    const next=tasks.findIndex((t,i)=>i>index&&!complete(t));
+    const j=next<0?tasks.findIndex(t=>!complete(t)):next;
+    $('answer').innerHTML='<p class="note good">'+steps.at(-1).why+'</p><p>Решено '+count()+' из 10. Ошибок в этой задаче — '+state.errors+'. Шагов с подсказкой — '+state.hints.length+'.</p>';
+    $('actions').innerHTML=action('again','Решить ещё раз')+(j<0?action('summaryBtn','Все результаты','primary'):'<button class="primary" data-task="'+j+'">К задаче № '+tasks[j].id+' →</button>');
+    $('record').open=true;
+    return;
+  }
+  $('prompt').innerHTML='<h2 id="question" tabindex="-1">'+step.title+'</h2><p>'+step.sub+'</p>';
+  if(step.kind==='num'){
+    $('answer').innerHTML='<form id="calc"><div class="num"><label for="num">'+step.label+' =</label><input id="num" aria-describedby="question" maxlength="100" autocomplete="off" spellcheck="false" inputmode="text" enterkeyhint="done" placeholder="Введите ответ"></div><div class="keys"><button type="button" data-symbol="√" aria-label="Квадратный корень">√</button><button type="button" data-symbol="(">(</button><button type="button" data-symbol=")">)</button><button type="button" data-symbol="²" aria-label="В квадрате">²</button><button type="submit" class="primary">Проверить</button></div></form>';
+    $('num').value=state.draft;
+    $('num').oninput=()=>{state.draft=$('num').value;save();$('feedback').innerHTML=''};
+    $('calc').onsubmit=e=>{e.preventDefault();answer($('num').value)};
+  }else{
+    $('answer').innerHTML='<div class="choices '+(step.kind==='point'?'points':'')+'">'+step.options.map(([key],i)=>'<button data-opt="'+i+'">'+(step.kind==='point'?'':'<span class="letter" aria-hidden="true">'+'АБВ'[i]+'</span>')+key+'</button>').join('')+'</div>';
+  }
+  if(waiting){
+    $('answer').innerHTML='';
+    $('feedback').innerHTML='<div class="note good"><strong>Верно!</strong>'+step.why+'</div>';
+    $('actions').innerHTML=action('explain','Теорема')+action('next','Дальше →','primary');
+  }else{
+    $('actions').innerHTML=action('hint','Подсказка')+action('explain','Как работает теорема?');
+  }
+}
+function answer(value){
+  if(finished||waiting)return;
+  const q=steps[state.n];
+  let error='',attempt=true;
+  if(q.kind==='num'){
+    const verdict=checkNumber(value,q.num);
+    if(verdict==='empty'){error='Сначала введите ответ.';attempt=false}
+    if(verdict==='format'){error='Проверьте запись. Можно ввести число или выражение, например 3√2 или √(9 + 16).';attempt=false}
+    if(verdict==='approx')error='Близко! Нужен точный ответ. Оставьте корень в записи и воспользуйтесь кнопкой √.';
+    if(verdict==='wrong'){
+      const hit=q.wrong.find(([n])=>checkNumber(value,n)==='correct');
+      error=hit?hit[1]:'Пока не сходится. '+q.hint;
+    }
+  }else{
+    const i=q.options.findIndex(([s])=>s===value);
+    if(i<0)return;
+    if(value!==q.correct){
+      error=q.options[i][1];
+      document.querySelectorAll('[data-opt]').forEach((el,j)=>el.classList.toggle('miss',j===i));
+    }
+  }
+  if(error){
+    if(attempt){state.errors++;state.tries++;save()}
+    $('feedback').innerHTML='<div class="note bad">'+error+'</div>';
+    if(state.tries>=2&&!$('walk'))$('actions').insertAdjacentHTML('beforeend',action('walk','Разобрать этот шаг'));
+    if(q.kind==='num')$('num').select();
+    if(window.innerWidth<761)$('feedback').scrollIntoView({block:'nearest'});
+    return;
+  }
+  state.n++;state.draft='';state.tries=0;finished=state.n===steps.length;waiting=!finished;
+  if(state.n===4||finished)view='space';
+  if(state.n===2)view='top';
+  save();draw();
+  const btn=finished?$('again'):$('next');
+  btn.focus({preventScroll:true});
+  if(window.innerWidth<761)btn.scrollIntoView({block:'nearest'});
+}
+function hint(reveal){
+  if(waiting||finished)return;
+  if(!state.hints.includes(state.n)){state.hints.push(state.n);save()}
+  const q=steps[state.n];
+  $('help').textContent=reveal?q.why+' Повторите этот шаг самостоятельно.':q.hint;
+  $('help').hidden=false;
+  if(!$('walk'))$('actions').insertAdjacentHTML('beforeend',action('walk','Разобрать этот шаг'));
+  $('help').scrollIntoView({block:'nearest'});
+}
+function showTheorem(v){
+  const text=[
+    'Из F опустили перпендикуляр BF на плоскость ABC. Его основание B — проекция точки F.',
+    'В плоскости провели BH ⟂ AC. Точка H на прямой AC. Соединив F с H, получим наклонную FH с проекцией BH.',
+    'Прямая AC проходит через H и перпендикулярна проекции BH. Поэтому AC ⟂ FH. Отрезок FH — высота треугольника ACF.'
+  ];
+  $('sample').innerHTML=diagram(tasks[0],'space',[1,3,4][v],[],true).svg;
+  $('demo').innerHTML=['1. BF','2. BH','3. FH'].map((s,i)=>'<button data-demo="'+i+'" aria-pressed="'+(i===v)+'">'+s+'</button>').join('');
+  $('theoryText').textContent=text[v];
+  if(!$('theory').open)$('theory').showModal();
+  $('demo').children[v].focus({preventScroll:true});
+}
+function showStats(){
+  $('statsBody').innerHTML='<p>Решено '+count()+' из 10. В каждой строке показана последняя попытка.</p><ul class="review">'+tasks.map(t=>{
+    const x=book[t.id];
+    return '<li><b>№ '+t.id+'</b> · '+(complete(t)?'Решено':x.n||x.errors||x.hints.length?'Пройдено '+x.n+' из '+lesson(t).length:'Не начато')+(x.n||x.errors||x.hints.length?' · ошибок '+x.errors+' · шагов с помощью '+x.hints.length:'')+'</li>';
+  }).join('')+'</ul>';
+  $('stats').showModal();
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button,[data-point]');
+  if(!el)return;
+  const a=el.dataset;
+  if(a.task!==undefined){openTask(+a.task,true);return}
+  if(a.view){view=a.view;renderScene();$('views').querySelector('[data-view="'+view+'"]').focus({preventScroll:true});return}
+  if(a.point){answer(a.point);return}
+  if(a.opt!==undefined){answer(steps[state.n].options[+a.opt][0]);return}
+  if(a.symbol){
+    const field=$('num');field.setRangeText(a.symbol,field.selectionStart,field.selectionEnd,'end');field.focus();field.oninput();return;
+  }
+  if(a.close!==undefined){el.closest('dialog').close();return}
+  if(a.demo!==undefined){showTheorem(+a.demo);return}
+  switch(el.id){
+    case 'theoryBtn':case 'explain': showTheorem(0);break;
+    case 'report':case 'summaryBtn':showStats();break;
+    case 'hint':hint(false);break;
+    case 'walk':hint(true);break;
+    case 'again':book[task.id]=fresh();openTask(index,true);break;
+    case 'next':
+      waiting=false;view=steps[state.n].view;draw();
+      $('question').focus({preventScroll:true});
+      if(window.innerWidth<761)$('workspace').scrollIntoView({block:'start'});break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-point]')){
+    e.preventDefault();answer(e.target.closest('[data-point]').dataset.point);
+  }
+});
+const route=new URLSearchParams(location.search).get('task');
+openTask(Math.max(0,tasks.findIndex(t=>t.id===Number(route||book.last||11))));
+</script>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</body>
+</html>

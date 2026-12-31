@@ -114,7 +114,7 @@
         text(210, 211, 'Числа в рублях', MUTED, 14);
       } else {
         const equations = {
-          heat: ['Q = c · m · Δt', 'Масса · теплоёмкость · изменение температуры'],
+          heat: ['Q = c · m · Δt', 'Масса · удельная теплоёмкость · повышение температуры'],
           power: ['P = U² / R', 'Квадрат напряжения разделить на сопротивление'],
           pressure: ['p = p₀ + ρ · g · h', 'К давлению на поверхности прибавляется давление воды'],
           braking: [`S = ${m.speed}t − ${fmt((m.acceleration || 0) / 2)}t²`, 'Формула действует до остановки'],
@@ -131,7 +131,7 @@
       }
       return svg;
     }
-    function helpTable() {
+    function helpTable(complete) {
       const m = task.meta;
       let headings = [], rows = [];
       if (m.kind === 'motion' || m.kind === 'production') {
@@ -139,9 +139,16 @@
         headings = ['Кто', isWork ? 'За час' : 'Скорость', 'Время'];
         rows = [[isWork ? 'Второй' : 'Медленный', 'x', `${quantity}/x`], [isWork ? 'Первый' : 'Быстрый', `x + ${m.difference}`, `${quantity}/(x + ${m.difference})`]];
       } else if (['joint-work', 'missing-worker'].includes(m.kind)) {
-        headings = ['Кто', 'Время, ч', 'За один час'];
-        rows = [['Первый', String(m.first), '1/' + m.first], ['Второй', m.second ? String(m.second) : '?', m.second ? '1/' + m.second : '?']];
-        if (m.joint) rows.push(['Вместе', String(m.joint), '1/' + m.joint]);
+        headings = ['Кто', 'Время, ч', 'Доля за час'];
+        const known = complete ? task.steps.length :
+          context.mode === 'guided' ? Number(context.step || 0) + (context.solved ? 1 : 0) : 0;
+        const rate = (hours, step) => known > step ? '1/' + hours : 'Единица ÷ время';
+        if (m.joint) {
+          rows = [['Первая труба', String(m.first), '1/' + m.first], ['Вторая труба', '?', '?'],
+            ['Вместе', String(m.joint), rate(m.joint, 0)]];
+        } else {
+          rows = [['Первый насос', String(m.first), rate(m.first, 0)], ['Второй насос', String(m.second), rate(m.second, 1)]];
+        }
       } else if (['loan-linear', 'loan-principal'].includes(m.kind)) {
         headings = ['Год', 'Долг перед начислением', 'Действие'];
         rows = Array.from({ length: m.years }, (_, i) => [String(i + 1), m.amount ? fmt(m.amount * (m.years - i) / m.years) + ' руб.' : (i ? `${m.years - i}/${m.years} от x` : 'x'), `Взять ${m.rate}% от остатка`]);
@@ -175,7 +182,7 @@
       explanation.hidden = !options.help; explanation.replaceChildren();
       if (options.help) {
         const p = e('p', s.help); p.style.cssText = 'margin:0 0 10px;'; explanation.append(p);
-        const table = helpTable(); if (table) explanation.append(table);
+        const table = helpTable(s.complete); if (table) explanation.append(table);
       }
       explain.setAttribute('aria-expanded', String(options.help)); explain.textContent = options.help ? 'Скрыть объяснение' : explainLabel;
       highlight.setAttribute('aria-pressed', String(options.highlight)); highlight.textContent = options.highlight ? 'Снять выделение' : 'Выделить данные';

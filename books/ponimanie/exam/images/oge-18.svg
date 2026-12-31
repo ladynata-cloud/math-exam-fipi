@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Вершина C сохраняет первую координату 8. Обе горизонтальные высоты имеют длину 6. Во втором случае высота заканчивается за B.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="64,211 64,106 190,148" stroke="none" stroke-width="0" fill="#b6e5d9"/>
+    <polyline points="22,22 22,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="43,22 43,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="64,22 64,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="85,22 85,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="106,22 106,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="127,22 127,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="148,22 148,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="169,22 169,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="190,22 190,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="211,22 211,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="232,22 232,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="22,22 232,22" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="22,43 232,43" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="22,64 232,64" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="22,85 232,85" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="22,106 232,106" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="22,127 232,127" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="22,148 232,148" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="22,169 232,169" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="22,190 232,190" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="22,211 232,211" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="22,232 232,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polygon points="64,211 64,106 190,148" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="64,148 190,148" stroke="#a33c1e" stroke-width="3" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="74,148 74,138 64,138" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <text x="118.6" y="172" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#a33c1e">6</text>
+    <circle cx="64" cy="211" r="3" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="47" y="222" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">A</text>
+    <circle cx="64" cy="106" r="3" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="47" y="111" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">B</text>
+    <circle cx="190" cy="148" r="3" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="209" y="156" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">C</text>
+    <polygon points="361,211 361,106 487,64" stroke="none" stroke-width="0" fill="#b6e5d9"/>
+    <polyline points="319,22 319,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="340,22 340,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="361,22 361,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="382,22 382,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="403,22 403,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="424,22 424,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="445,22 445,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="466,22 466,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="487,22 487,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="508,22 508,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="529,22 529,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="319,22 529,22" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="319,43 529,43" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="319,64 529,64" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="319,85 529,85" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="319,106 529,106" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="319,127 529,127" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="319,148 529,148" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="319,169 529,169" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="319,190 529,190" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="319,211 529,211" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="319,232 529,232" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polygon points="361,211 361,106 487,64" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="361,106 361,64" stroke="#123337" stroke-width="2.4" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="361,64 487,64" stroke="#a33c1e" stroke-width="3" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="371,64 371,74 361,74" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <text x="424" y="54" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#a33c1e">6</text>
+    <circle cx="361" cy="211" r="3" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="344" y="222" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">A</text>
+    <circle cx="361" cy="106" r="3" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="344" y="111" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">B</text>
+    <circle cx="487" cy="64" r="3" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="506" y="72" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">C</text>
+    <polyline points="273,24 273,224" stroke="#d1dfdc" stroke-width="2" fill="none"/>
+  </g>
+</svg>

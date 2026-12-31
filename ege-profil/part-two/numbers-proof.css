@@ -114,3 +114,23 @@
  .w19 .pf-report .pf-paper-space{min-height:110mm;border-block:1px solid #888}
  .w19 .pf-report .pf-grade{break-inside:avoid;padding-top:12pt}
 }
+.w19 .pf-exams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,385px),1fr));gap:13px;margin:10px 0 24px}
+.w19 .pf-exams>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:13px;background:#fff;border:1px solid #aacdc3}
+.w19 :is(.pf-exams,.pf-papers)>div>strong{grid-column:1/-1;padding:10px 13px;background:#e8f4ec;color:var(--deep);border-radius:12px 12px 0 0}
+.w19 .pf-exams a{display:grid;align-content:start;padding:13px;gap:5px;text-decoration:none;color:var(--deep)}
+.w19 .pf-exams a+a{border-left:1px solid #cbded6}
+.w19 .pf-exams a:hover{background:#fffaea}
+.w19 .pf-exams span{font-size:.94rem;color:#42615c;font-weight:480}
+.w19 .pf-writing .pf-part{display:block;margin-bottom:18px}
+.w19 .pf-writing .pf-part b{font-size:1rem;font-weight:600;line-height:1.45}
+.w19 .pf-writing .pf-part textarea{margin-top:7px;resize:vertical;font-size:1rem;font-weight:400}
+.w19 .pf-writing [hidden]{display:none}
+.w19 .pf-key>div{padding-block:8px;border-top:1px solid #b9d5cb}
+.w19 .pf-key .pf-point{color:#164d43;font-weight:550;margin-block:5px}
+@media print{
+ .w19 .pf-report .pf-key{break-before:page}
+ .w19 .pf-report .pf-key>div{break-inside:avoid}
+ .w19 .pf-report .pf-key :is(h3,p){margin-block:4pt;font-size:11pt;color:#111;line-height:1.37}
+ .w19 .pf-report .pf-saved{overflow-wrap:anywhere;white-space:pre-wrap}
+ .w19 .pf-report .pf-paper-space{min-height:75mm}
+}

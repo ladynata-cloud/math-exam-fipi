@@ -202,7 +202,7 @@
     function permitted() { return !disposed && (typeof options.onHelp !== 'function' || options.onHelp() !== false); }
     function updateNext() {
       next.setAttribute('aria-disabled', String(shown === authored.length));
-      next.textContent = shown < authored.length ? `Следующий шаг: ${shown + 1} из ${authored.length}` : `Все ${authored.length} шагов открыты`;
+      next.textContent = shown < authored.length ? `Следующий шаг: ${shown + 1} из ${authored.length}` : `Разбор завершён. Открыто шагов — ${authored.length} из ${authored.length}`;
     }
     function appendStep() {
       const step = authored[shown], item = document.createElement('li');

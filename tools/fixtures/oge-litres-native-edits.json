@@ -1,0 +1,1608 @@
+{
+  "trainers/oge-1-5-trainers/percent-table-trainer.html": {
+    "beforeSha256": "0cd5ef7d913047069ad84c4e45ad8720626214099186d39e29ac39c192fd0ef4",
+    "afterSha256": "2ee5e0aef8a0f8a33ae9c3085b0d747682ee0d741cd582e99ed723572aafab24",
+    "changes": [
+      {
+        "offset": 91480,
+        "before": "",
+        "after": "diff)&&near(v,after/before*100)\n        ?'Это число подходит и для разницы в рублях, и для доли новой цены в процентах. Сколько процентов от прежней цены составляет сама разница?'\n        :near(v,diff)?`Это разница в рублях. Старая цена ${format(before)} ₽ — это 100%. Какую долю от неё составляют ${format(diff)} ₽? Вырази эту долю в процентах.`\n        :near(v,"
+      },
+      {
+        "offset": 111641,
+        "before": "Верно с первой попытки и без подсказок.",
+        "after": "'+(ts.answered?'Верно с первой попытки и без подсказок.':'Для самостоятельного зачёта реши с первой попытки без подсказок.')+'"
+      }
+    ]
+  },
+  "trainers/oge-1-5-trainers/practical-variant-buildings.js": {
+    "beforeSha256": "b5398736d7cdc3310786d32fa9818aafc348e59d2b77ba110262d6f617fd20ae",
+    "afterSha256": "0fd9ea2e64f285be865c151c4138903570a80370edeff08934d222c2c24bc3c7",
+    "changes": [
+      {
+        "offset": 11171,
+        "before": "",
+        "after": " attemptId: identity,"
+      }
+    ]
+  },
+  "trainers/oge-1-5-trainers/practical-variant-everyday.js": {
+    "beforeSha256": "9a8788fd45d1a270fa8b4c761d8a34c4bde813d3803c83da31d6c6eae313e4de",
+    "afterSha256": "eba9723f7eec880ef80e407d58a685f06ce0225bfbec9cbb69aa61eabf7c4427",
+    "changes": [
+      {
+        "offset": 10149,
+        "before": "){\n  state.g=rec.g;state.t=rec.t;state.current=rec.spec",
+        "after": ",repeat){\n  state.g=rec.g;state.t=rec.t;state.current={...rec.spec,repeat}"
+      },
+      {
+        "offset": 12709,
+        "before": "values=>check(rec,values",
+        "after": "(values,repeat)=>check(rec,values,repeat"
+      },
+      {
+        "offset": 16714,
+        "before": "){state.typeIdx=rec.index;state.inst=rec.spec;state.instSolved=rec.solved",
+        "after": ",repeat){state.typeIdx=rec.index;state.inst=rec.spec;state.instSolved=rec.solved||!!repeat"
+      },
+      {
+        "offset": 18251,
+        "before": "values=>check(rec,values",
+        "after": "(values,repeat)=>check(rec,values,repeat"
+      }
+    ]
+  },
+  "trainers/oge-1-5-trainers/practical-variant.js": {
+    "beforeSha256": "f404a0679444f3ed629fdcffb767d4b30906c19dda828c4935b310f828804ae4",
+    "afterSha256": "532934c5fcc60511f07a451c62f40f1ea5437958a34b14b98f76d47667e8fa2f",
+    "changes": [
+      {
+        "offset": 57270,
+        "before": "// Keep help and unsuccessful attempts attached to a specific problem\n// across subtype changes during this visit. No new storage or board fields.\n",
+        "after": "// Remember only flags for the same exercise. Never copy input values, hints,\n// solutions or board data into the personal history. Render counters change\n// on reload and are not exercise identifiers.\n"
+      },
+      {
+        "offset": 57497,
+        "before": "",
+        "after": "const logKey=page=>'mathExam.practicalVariant.'+page+'.attempts.v1';\n// Opening a hint is read-only. Keep it in memory until a real submission\n// or the student leaves this page (including reload and normal tab close).\nconst pendingHelp=new Map();\nglobal.addEventListener('pagehide',()=>{\n for(const [id,page] of pendingHelp)attemptFlags(page,id,{help:true});\n pendingHelp.clear();\n});\nfunction clearAttempts(page){\n if(global.OgeCourseSharedMode)return;\n visited.clear();\n pendingHelp.clear();\n try{global.PracticalPageStorage.removeItem(logKey(page));}catch(e){}\n}\nfunction attemptId(options,condition){\n const page=options.page;\n if(options.attemptId)return options.attemptId;\n if(page==='land'||page==='tariffs'){\n  const variant=global.PracticalNativeVariant?.get().variant;\n  if(variant)return variant+'-'+options.number;\n }\n if(page==='roads-grid'||page==='roads-schema')return options.id;\n return JSON.stringify([options.number,options.helpType,condition.textContent,\n  options.fields.map(field=>field.label)]);\n}\nfunction attemptFlags(page,id,update){\n if(global.OgeCourseSharedMode)return {};\n try{\n  const key=logKey(page), storage=global.PracticalPageStorage||global.localStorage;\n  const rows=JSON.parse(storage.getItem(key)||'[]');\n  const entries=new Map(Array.isArray(rows)?rows.filter(row=>Array.isArray(row)&&\n   row.length===2&&typeof row[0]==='string'&&Number.isInteger(row[1])&&row[1]>=1&&row[1]<=7):[]);\n  const flags=entries.get(id)||0;\n  if(update){\n   const mask=flags|(update.help?1:0)|(update.missed?2:0)|(update.solved?4:0);\n   if(mask!==flags){\n    entries.delete(id);entries.set(id,mask);\n    storage.setItem(key,JSON.stringify([...entries].slice(-100)));\n   }\n  }\n  return {help:!!(flags&1),missed:!!(flags&2),solved:!!(flags&4)};\n }catch(e){return {};}\n}\n// Land and tariffs allow just one scored check per question in a numbered\n// variant. Replay still runs the native checker, including its full solution.\n// Only a real submission updates the course branch. Each mask has five bits.\nfunction alreadyChecked(topic,variant,index){\n if(global.OgeCourseSharedMode||!global.CourseProgress)return false;\n const progress=global.CourseProgress.get(topic);\n if(!progress)return false;\n const checks=progress.variantChecks, id='v'+variant, bit=1<<index;\n const valid=checks&&typeof checks==='object'&&!Array.isArray(checks);\n const previous=valid&&Number.isInteger(checks[id])?checks[id]:0;\n if(previous&bit)return true;\n global.CourseProgress.write(topic,progress.solved,progress.total,\n  {variantChecks:{...(valid?checks:{}),[id]:previous|bit}});\n return false;\n}\n"
+      },
+      {
+        "offset": 60730,
+        "before": " const identity=key&&JSON.stringify([options.page,options.id,options.helpType,condition.textContent]);\n const history=identity&&visited.get(identity)||{};\n",
+        "after": " const identity=key&&attemptId(options,condition);\n const history=identity?(visited.get(identity)||attemptFlags(options.page,identity)):{};\n function remember(flag){\n  if(!identity)return;\n  history[flag]=true;visited.set(identity,history);\n  if(flag==='help'){pendingHelp.set(identity,options.page);return;}\n  attemptFlags(options.page,identity,history);\n  pendingHelp.delete(identity);\n }\n"
+      },
+      {
+        "offset": 64628,
+        "before": "  if(identity&&!locked){history.help=true;visited.set(identity,history);}\n",
+        "after": "  if(identity&&!locked)remember('help');\n"
+      },
+      {
+        "offset": 66005,
+        "before": "  if(!result.ok){missed=history.missed=true;visited.set(identity,history);}\n",
+        "after": "  if(!result.ok){missed=true;if(!restored)remember('missed');}\n"
+      },
+      {
+        "offset": 66096,
+        "before": "   feedback.append(el('div',helpUsed?'Получилось с помощью.':missed?'Получилось после исправления.':hadDraft?'Удалось завершить задачу.':'В этой карточке получилось с первой проверки без подсказки.','pv-attempt'));\n",
+        "after": "   const repeat=history.solved||single&&missed;\n   const label=helpUsed?'Получилось с помощью.':missed?'Получилось после исправления.':\n    repeat?'Повторное решение.':hadDraft?'Удалось завершить задачу.':\n    'В этой карточке получилось с первой проверки без подсказки.';\n   feedback.append(el('div',label+(single&&repeat?' Для зачёта реши новый вариант.':''),'pv-attempt'));\n   remember('solved');\n"
+      },
+      {
+        "offset": 66657,
+        "before": "  if(!example)example=buildRecovery(card,key,()=>{if(!locked)useHelp();});\n",
+        "after": "  if(!example)example=buildRecovery(card,key,()=>{if(!locked)helpUsed=true;});\n"
+      },
+      {
+        "offset": 68414,
+        "before": "  try{lastCheck=true;const result=await options.check(values());report(result);}\n",
+        "after": "  try{lastCheck=true;const result=await options.check(values(),!!history.solved);report(result);}\n"
+      },
+      {
+        "offset": 70817,
+        "before": "",
+        "after": "const wholeFigurePages = new Set(['roads-grid', 'roads-schema', 'tariffs', 'paper-sheets']);\nfunction addFigureOverview(wrap, zoom, note) {\n const overview = el('button', 'Показать рисунок целиком', 'pv-overview');\n overview.type = 'button';\n overview.setAttribute('aria-pressed', 'false');\n function update(fitted) {\n  wrap.classList.toggle('pv-figure-fit', fitted);\n  overview.setAttribute('aria-pressed', String(fitted));\n  note.hidden = fitted;\n  if (fitted) wrap.scrollLeft = 0;\n }\n overview.addEventListener('click', () => {\n  const fitted = overview.getAttribute('aria-pressed') !== 'true';\n  if (fitted && zoom.getAttribute('aria-pressed') === 'true') zoom.click();\n  update(fitted);\n });\n zoom.addEventListener('click', () => update(false));\n wrap.before(overview);\n}\n\n"
+      },
+      {
+        "offset": 72725,
+        "before": "",
+        "after": "  if (wholeFigurePages.has(doc.body.dataset.practicalPage) && wrap.closest('.pv-primary-visual')) {\n   addFigureOverview(wrap, zoom, note);\n  }\n"
+      },
+      {
+        "offset": 76515,
+        "before": "global.PracticalVariant={el,html,clone,help,question,mount,register,prepareFigures};\n",
+        "after": "global.PracticalVariant={el,html,clone,help,question,mount,register,prepareFigures,alreadyChecked,clearAttempts};\n"
+      }
+    ]
+  },
+  "trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": {
+    "beforeSha256": "b2866a9bc1371e2fe5aca9fbe2fa33d3646f8b743337b50c627c34d94cfb8d4d",
+    "afterSha256": "0ad28d91a179c583746e33084c38cef04fc16adb8d3e7acda91489d6ff51d184",
+    "changes": [
+      {
+        "offset": 17333,
+        "before": "",
+        "after": "  .wrap:has(#intro[hidden]) .title-block { display:none; }\n  .review-box form { margin:12px 0; display:flex; flex-wrap:wrap; gap:10px; }\n  .review-box label, .review-box input, .review-box select { width:100%; }\n  .review-box summary { cursor:pointer; padding:10px 0; font-weight:bold; }\n  .topic-result a { display:inline-block; padding:7px 0; font-size:14px; }\n  .topic-result h4 { font-size:17px; }\n  .topic-result p, .review-box { font-size:16px; }\n  #resume-btn { margin-top:12px; }\n  .review-box, .result-card { overflow-wrap:anywhere; }\n  @media (max-width:600px) {\n    body.pm-minimal .question-card { padding:14px; }\n    body.pm-minimal .question-text { font-size:17px; line-height:1.5; margin-bottom:10px; }\n    .visual { padding:8px; margin:10px 0; }\n    .visual .dimension-boxes { gap:5px; }\n    .visual .dimension-box { min-width:0; padding:6px 8px; }\n    .dimension-box .value { font-size:18px; }\n    .data-table th, .data-table td { padding:6px; }\n    .answer-area { margin-top:12px; padding-top:10px; }\n    .question-nav { margin-top:12px; }\n    .score-circle { width:86px; height:86px; }\n    .score-circle .score-val { font-size:26px; }\n    .score-hero { gap:10px; }\n    .topic-results { grid-template-columns:1fr; }\n  }\n\n"
+      },
+      {
+        "offset": 22160,
+        "before": "",
+        "after": "        <button id=\"resume-btn\" class=\"btn btn-secondary btn-block\" type=\"button\" hidden>Вернуться к последнему результату</button>\n"
+      },
+      {
+        "offset": 24392,
+        "before": "",
+        "after": "            <button type=\"button\" class=\"btn btn-secondary\" id=\"back-results\" hidden>К результату и новому варианту</button>\n"
+      },
+      {
+        "offset": 27237,
+        "before": "    <div id=\"topic-results\" class=\"topic-results\"></div>\n\n",
+        "after": ""
+      },
+      {
+        "offset": 27815,
+        "before": "",
+        "after": "id=\"topic-results\" class=\"topic-results\"></div>\n    <div id=\"result-note\" "
+      },
+      {
+        "offset": 32019,
+        "before": "/\\s/g, '').replace(',', '.');\n    if (!cleaned) return NaN;\n    return Number(cleaned",
+        "after": "',', '.');\n    if (!/^[+-]?(?:\\d+|\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+)(?:\\.\\d+)?$/.test(cleaned)) return NaN;\n    return Number(cleaned.replace(/[ \\u00a0\\u202f]/g, '')"
+      },
+      {
+        "offset": 38043,
+        "before": "",
+        "after": "Схема без масштаба. "
+      },
+      {
+        "offset": 40625,
+        "before": "Горизонтальный участок содержит <b>${v.roadsGrid.horizontal} клеток</b>, вертикальный — <b>${v.roadsGrid.vertical} клетки",
+        "after": "Число клеток по горизонтали — <b>${v.roadsGrid.horizontal}</b>, по вертикали — <b>${v.roadsGrid.vertical}"
+      },
+      {
+        "offset": 44002,
+        "before": "",
+        "after": ", 3"
+      },
+      {
+        "offset": 45720,
+        "before": ": ${fmt(v.apartments.l)} · ${fmt(v.apartments.w)} = ${fmt(v.apartments.l*v.apartments.w)} м². ${fmt(v.apartments.l*v.apartments.w)} / ${fmt(v.apartments.pack)} = ${fmt((v.apartments.l*v.apartments.w)/v.apartments.pack)}. Округляем вверх: ${packsAnswer} упаковок",
+        "after": " равна ${fmt(v.apartments.l * v.apartments.w)} м². Если купить ${packsAnswer - 1} уп., хватит на ${fmt((packsAnswer - 1) * v.apartments.pack)} м². А ${packsAnswer} уп. покроют ${fmt(packsAnswer * v.apartments.pack)} м². Это наименьшая достаточная покупка"
+      },
+      {
+        "offset": 46620,
+        "before": "head><tr><th>Абонентская плата</th><th>Включено минут</th><th>Сверх пакета</th><th>Использовано</th></tr></thead><tbody><tr><td>${fmt(v.tariffs.base)} руб.</td><td>${v.tariffs.included}</td><td>${fmt(v.tariffs.extra)} руб./мин</td><td>${v.tariffs.used}",
+        "after": "body><tr><th>Плата в месяц</th><td>${fmt(v.tariffs.base)} руб.</td></tr><tr><th>Включено</th><td>${v.tariffs.included} мин</td></tr><tr><th>Сверх пакета</th><td>${fmt(v.tariffs.extra)} руб./мин</td></tr><tr><th>Использовано</th><td>${v.tariffs.used} мин"
+      },
+      {
+        "offset": 52699,
+        "before": " && (shared || state.mode !== 'teacher')",
+        "after": ""
+      },
+      {
+        "offset": 53551,
+        "before": "",
+        "after": "maxlength=\"80\" "
+      },
+      {
+        "offset": 54656,
+        "before": "",
+        "after": "    $('back-results').hidden = !state.finished;\n"
+      },
+      {
+        "offset": 54754,
+        "before": "",
+        "after": "    $('answer-area').hidden = state.finished && state.mode === 'review' && !shared;\n"
+      },
+      {
+        "offset": 55706,
+        "before": "",
+        "after": "    if (!shared && !correct) {\n      renderCorrection(q, box);\n      return;\n    }\n"
+      },
+      {
+        "offset": 56385,
+        "before": "",
+        "after": "  }\n\n  function guideFor(index, answer) {\n    const v = VARIANTS[state.variantIndex];\n    const n = parseNumber(answer);\n    switch (index) {\n      case 0: return 'Сложи клетки двух участков пути. Как перевести их в километры по масштабу?';\n      case 1: return 'Найди на схеме сторону напротив прямого угла. Как её квадрат связан с квадратами двух известных сторон?';\n      case 2: return `Какая величина принята за 100%? Найди один процент от ширины ${v.tires.width} мм.`;\n      case 3: return 'Перемножь три размера парной в метрах. В какой диапазон таблицы попал объём?';\n      case 4: return `Сколько раз сторона плитки ${fmt(v.plots.tileL)} м укладывается по длине площадки? Посчитай также число рядов.`;\n      case 5: {\n        const {l, w, pack} = v.apartments;\n        if (!Number.isSafeInteger(n) || n <= 0 || n > 10000) return 'Найди площадь комнаты. Какое целое число упаковок впервые покроет весь пол?';\n        const short = n * pack < l * w;\n        return `${n} уп. хватит на ${fmt(n * pack)} м². Сравни с площадью комнаты ${fmt(l)} × ${fmt(w)}. ${short ? 'Весь ли пол закрыт?' : 'Хватит ли на одну упаковку меньше?'}`;\n      }\n      case 6: return `В абонентскую плату уже вошли ${v.tariffs.included} минут. Сколько минут оплачивают отдельно?`;\n      case 7: return `Сколько переходов от ${v.paper.from} к ${v.paper.to}? Каждый раз разрезают все получившиеся листы.`;\n      case 8: return `Найди сумму изменения цены. Что надо с ней сделать, если товар ${v.percentDirect.action === 'discount' ? 'подешевел' : 'подорожал'}?`;\n      case 9: return `Прежняя цена — 100%. Сколько процентов прежней цены составляют ${fmt(v.percentReverse.final)} рублей после изменения?`;\n    }\n  }\n\n  function renderCorrection(q, box) {\n    const i = state.current;\n    const original = state.answers[i];\n    box.className = 'review-box incorrect show';\n    const answer = isAnswered(original) ? 'Первый ответ — ' + original + '.' : 'Задание пропущено.';\n    box.innerHTML = `<div class=\"review-title\">Попробуйте ещё раз</div>\n      <p id=\"correction-hint\"></p>\n      <form id=\"correction-form\">\n        <label for=\"correction-answer\">Новый ответ ${q.unit ? '(' + q.unit + ')' : ''}</label>\n        <button type=\"submit\" class=\"btn btn-primary\">Проверить исправление</button>\n      </form>\n      <p id=\"correction-status\" role=\"status\"></p>\n      <details><summary>Показать решение</summary>${q.explanation}\n        <div class=\"answer-pill\">Ответ: ${fmtAnswer(q)}</div>\n      </details>`;\n    box.querySelector('.review-title').textContent = answer + ' Попробуйте ещё раз';\n    const control = $('answer-control').cloneNode(true);\n    control.id = 'correction-answer';\n    control.disabled = false;\n    control.value = '';\n    control.removeAttribute('value');\n    control.querySelectorAll('option').forEach(option => option.removeAttribute('selected'));\n    const form = $('correction-form');\n    form.querySelector('label').after(control);\n    $('correction-hint').textContent = guideFor(i, original);\n    const status = $('correction-status');\n    let sawSolution = false;\n    box.querySelector('details').addEventListener('toggle', e => { if (e.target.open) sawSolution = true; });\n    form.addEventListener('submit', event => {\n      event.preventDefault();\n      const value = control.value;\n      if (!isAnswered(value)) { status.textContent = 'Сначала укажите новый ответ.'; return; }\n      if (!checkQuestion(q, value)) {\n        $('correction-hint').textContent = guideFor(i, value);\n        status.textContent = 'Пока не получилось. Проверьте ещё раз.';\n        return;\n      }\n      form.hidden = true;\n      box.className = 'review-box correct show';\n      box.querySelector('.review-title').textContent = answer;\n      status.textContent = `Исправлено ${sawSolution || box.querySelector('details').open ? 'после просмотра решения' : 'с подсказкой'}. Ответ — ${fmtAnswer(q)}. Итог диагностики остаётся прежним.`;\n    });\n    if (isAnswered(original)) appendPracticeLink(box, q.practice);\n"
+      },
+      {
+        "offset": 64848,
+        "before": "",
+        "after": "    calculateResult();\n    if (!boardAssisted) saveResult();\n    showCompleted();\n  }\n\n  function calculateResult() {\n"
+      },
+      {
+        "offset": 65395,
+        "before": "  saveResult();",
+        "after": "}\n\n  function showCompleted() {"
+      },
+      {
+        "offset": 67524,
+        "before": "Object.entries(topicStats)",
+        "after": "const assisted = !shared && boardAssisted;\n    if (assisted) {\n      $('level-title').textContent = 'Решено с помощью';\n      $('level-text').textContent = 'Был открыт режим учителя. Для самостоятельной проверки пройдите другой вариант.';\n    }\n    $('result-note').textContent = assisted || shared ? 'Эта попытка не записана как самостоятельная.' : 'Результат хранится в этом браузере. Используйте его, чтобы выбрать тему для тренировки.';\n    const first = checks.indexOf(false);\n    $('review-btn').textContent = first < 0 ? 'Разобрать ответы' : 'Разобрать задание ' + (first + 1) + ' · ' + TOPICS[state.questions[first].topic].title;\n    Object.entries(topicStats)\n      .sort(([,a], [,b]) => Number(a.correct === a.total) - Number(b.correct === b.total))\n      "
+      },
+      {
+        "offset": 70464,
+        "before": "",
+        "after": "        review: state.answers.map(value => String(value).trim().slice(0,80)),\n"
+      },
+      {
+        "offset": 70863,
+        "before": "",
+        "after": "  }\n\n  function offerReview() {\n    if (shared) return;\n    let saved;\n    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')[TOPIC_ID]; } catch (_) { return; }\n    if (!saved || !Number.isInteger(saved.lastVariant) || !VARIANTS[saved.lastVariant - 1] ||\n        !Array.isArray(saved.review) || saved.review.length !== TOTAL ||\n        !saved.review.every(v => typeof v === 'string' && v.length <= 80)) return;\n    $('resume-btn').hidden = false;\n    $('resume-btn').onclick = () => {\n      state.variantIndex = saved.lastVariant - 1;\n      state.questions = buildQuestions(VARIANTS[state.variantIndex]);\n      state.answers = saved.review.slice();\n      state.current = 0;\n      state.started = state.finished = true;\n      boardAssisted = false;\n      state.elapsedSeconds = Number.isSafeInteger(saved.elapsedSeconds) ? saved.elapsedSeconds : 0;\n      $('side-variant').textContent = saved.lastVariant;\n      $('timer').textContent = formatTime(state.elapsedSeconds);\n      $('intro').hidden = true;\n      buildStepper();\n      calculateResult();\n      showCompleted();\n    };\n"
+      },
+      {
+        "offset": 72730,
+        "before": "",
+        "after": "concat(!shared && boardAssisted ? ['Режим учителя. Выполнено с помощью.'] : [])."
+      },
+      {
+        "offset": 73948,
+        "before": "shared && mode === 'teacher'",
+        "after": "mode === 'teacher' && (shared || (state.started && !state.finished))"
+      },
+      {
+        "offset": 75021,
+        "before": "",
+        "after": "    offerReview();\n"
+      },
+      {
+        "offset": 75517,
+        "before": "",
+        "after": "  $('back-results').addEventListener('click', renderResult);\n"
+      },
+      {
+        "offset": 75639,
+        "before": "",
+        "after": "  offerReview();\n"
+      },
+      {
+        "offset": 76455,
+        "before": "setMode(btn.dataset.mode)",
+        "after": "{\n    if (btn.dataset.mode === 'review' && !$('result').hidden) openReview();\n    else if (btn.dataset.mode === 'diagnostic' && state.finished && !$('diagnostic').hidden) renderResult();\n    else setMode(btn.dataset.mode);\n  }"
+      }
+    ]
+  },
+  "trainers/oge-1-5-trainers/practice-1-5-land-plots.html": {
+    "beforeSha256": "7cee93a4a79c0b8b3cd0eda9ffbd42342cb2bb3b4005f8b48d36f835c7decb11",
+    "afterSha256": "cf68f7768a215372ae2e40cf2dd05937d3438cec1d7053e80eb411cac33c6583",
+    "changes": [
+      {
+        "offset": 17160,
+        "before": "(plot.pathTiles/8).toFixed(2)} → округляем вверх → <b>${n}</b> упаковки",
+        "after": "String(plot.pathTiles/8).replace('.', ',')}. Нужно купить <b>${n}</b> уп. Проверьте, хватит ли плиток в ${n-1} уп.: ${n-1} · 8 = ${(n-1)*8}, а нужно ${plot.pathTiles}"
+      },
+      {
+        "offset": 18023,
+        "before": "} → вверх → <b>${n}</b> упаковок",
+        "after": ".replace('.', ',')}. Из ${n-1} уп. можно покрыть только ${String((n-1)*3.5).replace('.', ',')} м². Нужно купить <b>${n}</b> уп"
+      },
+      {
+        "offset": 32025,
+        "before": "ok){state.perType[q.type]=Math.min(MASTERY,state.perType[q.type]+1);state.streak++;}else state.streak=0;\n  save();",
+        "after": "!window.PracticalVariant?.alreadyChecked?.(TOPIC,state.vcount,state.idx)){\n    if(ok){state.perType[q.type]=Math.min(MASTERY,state.perType[q.type]+1);state.streak++;}\n    else state.streak=0;\n    save();\n  }\n  "
+      },
+      {
+        "offset": 33744,
+        "before": "",
+        "after": "    window.PracticalVariant?.clearAttempts?.('land');\n"
+      }
+    ]
+  },
+  "trainers/oge-1-5-trainers/practice-1-5-map.html": {
+    "beforeSha256": "b999292288ed150c5c04acdae9d88b5d15fa7dc119ffc90da70a020e5a04bd86",
+    "afterSha256": "90d0e016913c59c72daab2f7a93ad0ed65c8a814e4e7870057f1d0496cff4aa0",
+    "changes": [
+      {
+        "offset": 6981,
+        "before": "",
+        "after": "  .plots-link { display:inline-block; padding:12px 0; color:#176747; font-weight:600; }\n  #plots { scroll-margin-top:16px; }\n"
+      },
+      {
+        "offset": 9312,
+        "before": "",
+        "after": "    <a href=\"#plots\" class=\"plots-link\">Выбрать один из восьми сюжетов ↓</a>\n"
+      },
+      {
+        "offset": 14709,
+        "before": "",
+        "after": " id=\"plots\" tabindex=\"-1\""
+      },
+      {
+        "offset": 23100,
+        "before": "(t.lastScore) ||",
+        "after": ".isFinite(t.lastScore) ? t.lastScore :"
+      }
+    ]
+  },
+  "trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html": {
+    "beforeSha256": "9364560b631ea70c58526aa8e02d0518bc553f804ea6482b5940c1d15be3b92a",
+    "afterSha256": "b8eba50aca39768310eb2043d13acb0971d62f760490a66c5b3abd3fe3ecd54e",
+    "changes": [
+      {
+        "offset": 25566,
+        "before": "/[\\u202F\\s]/g,'').replace(',','.');\n  if(s==='') return null;\n  if(/^-?\\d+\\/\\d+$/.test(s)){ const ab=s.split('/').map(Number); return ab[1]?ab[0]/ab[1]:null; }\n  const v = Number(s);\n  return isNaN(v)?null:v",
+        "after": "',', '.').replace(/^−/, '-');\n  // Spaces may group thousands in a decimal, but never concatenate parts of a fraction.\n  const fraction = s.match(/^([+-]?\\d+)\\s*\\/\\s*(\\d+)$/);\n  if (fraction) {\n    const n = Number(fraction[1]), d = Number(fraction[2]);\n    return Number.isSafeInteger(n) && Number.isSafeInteger(d) && d > 0 ? n / d : null;\n  }\n  if (!/^[+-]?(?:(?:\\d+|\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+)(?:\\.\\d+)?|\\.\\d+)$/.test(s)) return null;\n  const v = Number(s.replace(/[ \\u00a0\\u202f]/g, ''));\n  return Number.isFinite(v) ? v : null"
+      },
+      {
+        "offset": 36722,
+        "before": "листов",
+        "after": "'+plural(ans,'лист','листа','листов')+'"
+      },
+      {
+        "offset": 47215,
+        "before": "Пачка '+pack+' лист. — '+ru(totalG)+' г'+(unit==='кг'?' = <b>'+ru(value)+' кг</b>':' = ",
+        "after": "Масса пачки из '+pack+' листов равна '+ru(perG)+' · '+pack+' = '+(unit==='кг'?ru(totalG)+' г = <b>'+ru(value)+' кг</b>':'"
+      },
+      {
+        "offset": 54049,
+        "before": "",
+        "after": "  if (/^[+-]?\\d+\\s+\\d+\\s*\\/\\s*\\d+$/.test(String(raw).trim())) {\n    return {ok:false, msg:'Вижу целую часть и дробь. Для смешанного числа сложи эти части и запиши результат одной дробью или десятичным числом.'};\n  }\n"
+      },
+      {
+        "offset": 54424,
+        "before": "Введите число — можно с запятой (например, 0,7) или дробью (1/8)",
+        "after": "Запиши одно число с запятой или одну дробь с ненулевым знаменателем"
+      }
+    ]
+  },
+  "trainers/oge-1-5-trainers/practice-1-5-roads-grid.html": {
+    "beforeSha256": "942191268f61293fbfc21e5842d91b5d8f35bd7a12994079a61e5936e9f5fe53",
+    "afterSha256": "42f46f4f88161ee26ff09bc9112b3d39cf837163151eb7d767db850fccee7200",
+    "changes": [
+      {
+        "offset": 99371,
+        "before": ".replace(/\\s/g,'');\n    const val=raw===''?NaN:Number(raw)",
+        "after": ";\n    const decimal=/^[+-]?(?:(?:\\d+|\\d{1,3}(?: \\d{3})+)(?:\\.\\d+)?|\\.\\d+)$/.test(raw);\n    const val=decimal?Number(raw.replace(/ /g,'')):NaN"
+      },
+      {
+        "offset": 99809,
+        "before": "const tol=Math.max(Math.abs(answer)*0.005, 0.05);\n    const correct=Math.abs(val-answer)<tol",
+        "after": "// All generated routes have exact distances and terminating travel times.\n    // Never accept the cost of a different basket by relative tolerance.\n    const correct=unit==='руб'?val===answer:Math.abs(val-answer)<1e-9"
+      }
+    ]
+  },
+  "trainers/oge-1-5-trainers/practice-1-5-stoves.html": {
+    "beforeSha256": "75832a50624b375a7d8f9106cba3c4f3f78eea270de07ec20f6b320d9a6afce6",
+    "afterSha256": "15882d19adf09b56e7f5c5559e26b67e1c3e5e1159c683d9cf188ac8ba4e34e2",
+    "changes": [
+      {
+        "offset": 77956,
+        "before": "",
+        "after": "  if (state.current?.repeat) return;\n"
+      }
+    ]
+  },
+  "trainers/oge-1-5-trainers/practice-1-5-tariffs.html": {
+    "beforeSha256": "dbdf4c74009a84961f62d1304c4b014718c26781710e2795e7a4be4145e1e728",
+    "afterSha256": "76110ec62fa383a33ed7718c18708411e65570c28ec20cd6cec5475ce0fdcb6c",
+    "changes": [
+      {
+        "offset": 30571,
+        "before": "ok){ state.perType[q.type]=Math.min(MASTERY,state.perType[q.type]+1); state.streak++; }\n  else state.streak=0;\n  save(); renderProgress(); ",
+        "after": "!window.PracticalVariant?.alreadyChecked?.(TOPIC,state.vcount,state.idx)){\n    if(ok){state.perType[q.type]=Math.min(MASTERY,state.perType[q.type]+1);state.streak++;}\n    else state.streak=0;\n    save();\n  }\n  renderProgress();"
+      },
+      {
+        "offset": 32343,
+        "before": "",
+        "after": "    window.PracticalVariant?.clearAttempts?.('tariffs');\n"
+      }
+    ]
+  },
+  "trainers/oge-1-5-trainers/practice-1-5-tires.html": {
+    "beforeSha256": "248595abc0709bb1f13cac1a9d4fe70d03c57f8aac6fbf20616640a0149df752",
+    "afterSha256": "5bb7766f917c735d4579970888f7d03a3cd9641db3bfbe44bcd3c419b02b43c1",
+    "changes": [
+      {
+        "offset": 34131,
+        "before": "",
+        "after": "        <button class=\"reset-btn\" id=\"reset-btn\">Сбросить этот вариант</button>\n"
+      },
+      {
+        "offset": 36977,
+        "before": "        <button class=\"reset-btn\" id=\"reset-btn\">Сбросить этот вариант</button>\n",
+        "after": ""
+      },
+      {
+        "offset": 99366,
+        "before": "){\n  const s=loadStore();\n  const p = s.byCode && s.byCode[code];\n  if(p) return { solvedSteps:p.solvedSteps||[false,false,false,false,false,false,false], streak:p.streak||0, currentStep:p.currentStep||0 };\n  return { solvedSteps:[false,false,false,false,false,false,false], streak:0, currentStep:",
+        "after": ",reset=false){\n  const saved=reset ? null : loadStore().byCode?.[code];\n  const solvedSteps=Array.from({length:7},(_,i)=>saved?.solvedSteps?.[i]===true);\n  const streak=Number.isInteger(saved?.streak) && saved.streak>=0 ? saved.streak : 0;\n  const step=saved?.currentStep;\n  return { solvedSteps, streak, currentStep:Number.isInteger(step) && step>=0 && step<7 ? step : "
+      },
+      {
+        "offset": 104377,
+        "before": "saveStore(",
+        "after": "goToStep(idx"
+      },
+      {
+        "offset": 135111,
+        "before": "    ${subHTML('t1-final','3',`Выбери ${extreme}`,`Из подходящих ширин <span class=\"math\">{${okW.join(', ')}}</span> выбери <b>${extreme}</b>.`,'мм',`${extN.charAt(0).toUpperCase()+extN.slice(1)} из {${okW.join(', ')}} — это ${ans}.`,true)}\n",
+        "after": "    ${subHTML('t1-final','3',`Выбери ${extreme}`,`Из подходящих ширин <span class=\"math\">{${okW.join(', ')}}</span> выбери <b>${extreme}</b>.`,'мм',`В столбце ${disk}″ пропусти строки с прочерком. Сравни ширины слева у оставшихся строк и выбери ${extreme}.`,true)}\n"
+      },
+      {
+        "offset": 136782,
+        "before": "  CHECKS['t1-final']={correct:ans,tol:0.5,stepIdx:2,isFinal:true,hint:v=>{ const other=mode==='min'?Math.max.apply(null,okW):Math.min.apply(null,okW); if(Math.abs(v-other)<0.5) return `Это ${mode==='min'?'самое большое':'самое маленькое'} значение. А нужно ${extN}: ${ans}.`; if(v<100) return 'Это профиль/диск, а в ответ — ширина шины в мм.'; return `${extN.charAt(0).toUpperCase()+extN.slice(1)} из {${okW.join(', ')}} — это ${ans}.`; }};\n",
+        "after": "  CHECKS['t1-final']={correct:ans,tol:0.5,stepIdx:2,isFinal:true,hint:v=>{\n    if(v===disk) return 'Это диаметр диска в дюймах. Найди его столбец, а ширину в миллиметрах прочитай слева.';\n    const row=compat.rows.find(r=>r.w===v);\n    if(!row) return 'Такой строки в таблице нет. Проверь ширину в первом столбце. Она указана в миллиметрах.';\n    if(!row.cells[disk]) return `В строке ${v} мм под ${disk}″ стоит прочерк. Ищи в этом столбце строки с маркировкой шины.`;\n    return `Эта ширина подходит для диска ${disk}″. Есть ли в этом столбце шина ${mode==='min'?'меньшей':'большей'} ширины?`;\n  }};\n"
+      },
+      {
+        "offset": 163113,
+        "before": "loadVariant(idx",
+        "after": "restoreSolvedCards(){\n  // Each code fixes all five questions. Rebuild only previously accepted\n  // final answers, without submitting checks or increasing the streak.\n  for(const [id,check] of Object.entries(CHECKS)){\n    if(!check.isFinal || !prog.solvedSteps[check.stepIdx]) continue;\n    const sub=document.getElementById(id);\n    const input=sub.querySelector('.substep-input');\n    input.value=fmt(check.correct);\n    input.classList.add('correct');\n    markSubstepDone(sub);\n    showFb(sub.querySelector('.substep-feedback'),'correct','<b>Верно!</b> Ответ сохранён.');\n  }\n}\nfunction loadVariant(idx,reset=false"
+      },
+      {
+        "offset": 163882,
+        "before": "{ solvedSteps:[false,false,false,false,false,false,false], streak:0, currentStep:0 }",
+        "after": "loadProgFor(VARIANTS[state.variantIdx].code,reset)"
+      },
+      {
+        "offset": 163971,
+        "before": "goToStep(0);\n  saveStore(",
+        "after": "restoreSolvedCards();\n  goToStep(prog.currentStep"
+      },
+      {
+        "offset": 166222,
+        "before": "loadVariant(state.variantIdx)",
+        "after": "{\n    if(confirm('Сбросить ответы и прогресс только в этом варианте?')) loadVariant(state.variantIdx,true);\n  }"
+      }
+    ]
+  },
+  "trainers/oge-basics/multiplication-division/decimal-division-natural.html": {
+    "beforeSha256": "d1328a94f0eb0b9ae7c9c902dba3f3ef187837901eb17b1612d70253769b748d",
+    "afterSha256": "ac840b2cd87088ead18545e9b0392695014ca03115af65a6fc4c98c682587c4b",
+    "changes": [
+      {
+        "offset": 30114,
+        "before": "Matches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm",
+        "after": "Number(raw){\n const value=String(raw??'').trim().replace('−','-').replace(',','.');\n if(!/^[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)$/.test(value))return null;\n const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');\n const tail=decimal.replace(/0+$/,'');\n const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');\n return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;\n}\nfunction stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber"
+      },
+      {
+        "offset": 41235,
+        "before": "state.attempts++;let ok=stepMatches(raw,expected);if(!ok){state.clean=false;markHelp();$('#feedback').className='feedback show bad';$('#feedback').textContent='Проверьте шаг и попробуйте ещё раз.';return}const t=state.task,s=currentStep();if(state.phase==='shiftCount'){state.phase='shiftDividend';renderPractice();return}if(state.phase==='shiftDividend'){state.phase='shiftDivisor';renderPractice();return}if(state.phase==='shiftDivisor'){state.phase=(t.commaBefore===0?'comma':'digit');renderPractice();return}if(state.phase==='product'){state.phase='remainder';renderPractice();return}if(state.phase==='remainder'){state.work.push(`${s.partial} : ${t.d} → <strong>${s.qd}</strong>; ${s.qd} · ${t.d} = ${s.prod}; остаток ${s.rem}`);if(state.stepIndex>=t.steps.length-1){finishTask();return}state.phase='bring';renderPractice()}",
+        "after": "\n const value=stepNumber(raw),s=currentStep(),t=state.task;\n const feedback=$('#feedback');\n if(state.phase.startsWith('shift')&&!stepMatches(raw,expected)){\n  if(String(raw).trim()){markHelp();state.attempts++}\n  feedback.className='feedback show bad';\n  feedback.textContent=currentHint(1);\n  return;\n }\n if(value===null){\n  feedback.className='feedback show bad';\n  feedback.textContent=String(raw).trim()\n   ?'Запишите число цифрами. В десятичной дроби используйте одну запятую или точку.'\n   :state.phase==='remainder'\n    ?`Вычтите ${s.prod} из ${s.partial} и запишите получившееся число, даже если ничего не осталось.`\n    :`Введите число, которое получится при умножении ${s.qd} на ${t.d}.`;\n  return;\n }\n state.attempts++;\n if(!stepMatches(raw,expected)){\n  markHelp();\n  feedback.className='feedback show bad';\n  const entered=value.replace('.',',');\n  if(state.phase==='remainder'){\n   feedback.textContent=value.startsWith('-')\n    ?`Остаток не может быть отрицательным. Проверьте порядок вычитания. Из ${s.partial} вычтите ${s.prod}.`\n    :`Если остаток равен ${entered}, сумма ${s.prod} + ${entered} должна равняться ${s.partial}. Проверьте сложением.`;\n  }else{\n   feedback.textContent=`Вы ввели ${entered}. Для проверки разделите это число на ${t.d}. Должна получиться цифра ${s.qd} без остатка.`;\n  }\n  return;\n }\n if(state.phase==='shiftCount'){state.phase='shiftDividend';renderPractice();return}\n if(state.phase==='shiftDividend'){state.phase='shiftDivisor';renderPractice();return}\n if(state.phase==='shiftDivisor'){state.phase=(t.commaBefore===0?'comma':'digit');renderPractice();return}\n if(state.phase==='product'){state.phase='remainder';renderPractice();return}\n if(state.phase==='remainder'){\n  state.work.push(`${s.partial} : ${t.d} → <strong>${s.qd}</strong>; ${s.qd} · ${t.d} = ${s.prod}; остаток ${s.rem}`);\n  if(state.stepIndex>=t.steps.length-1){finishTask();return}\n  state.phase='bring';\n  renderPractice();\n }\n"
+      },
+      {
+        "offset": 44146,
+        "before": "showHint(n){if(!state.task)return;markHelp();const t=state.task,s=currentStep(),stack=$('#hintStack');if(n===1){stack.innerHTML+='<div class=\"hint\">'+(state.phase==='digit'?`Смотрите на ряд кратных ${t.d}. Нужна самая большая цифра, произведение которой не превышает ${s.partial}.`:`Следуйте текущей инструкции: ${phaseText()}`)+'</div>'}else if(n===2){stack.innerHTML+='<div class=\"hint\">'+(state.phase==='digit'?`Правильная граница: ${s.qd} · ${t.d} = ${s.prod}, а ${(s.qd+1)} · ${t.d} = ${(s.qd+1)*t.d}.`:`Ожидаемый результат текущего шага можно получить прямым вычислением.`)+'</div>';if(state.phase==='digit')$$('.multiple').forEach((b,i)=>b.classList.toggle('reveal',i===s.qd))}else{if(!state.task.reviewCounted){state.task.reviewCounted=true;state.reviewed++;save()}$('#solution').disabled=true;stack.innerHTML='<div class=\"solution\"><strong>Полный разбор</strong><br>'+t.steps.map(x=>`${x.partial} : ${t.d} → ${x.qd}; ${x.qd} · ${t.d} = ${x.prod}; остаток ${x.rem}`).join('<br>')+`<br><strong>Ответ: ${t.expected}</strong></div>`;state.phase='done';renderInputForPhase()}",
+        "after": "currentHint(n){\n const t=state.task,s=currentStep();\n switch(state.phase){\n  case 'shiftCount':return `Найдите запятую в делителе ${t.origDivisor}. Сколько цифр справа от неё? На столько знаков нужно сдвинуть обе запятые.`;\n  case 'shiftDividend':return `В числе ${t.origDividend} перенесите запятую вправо на ${t.shift} разр. Если не хватает цифр, допишите нули справа.`;\n  case 'shiftDivisor':return `В числе ${t.origDivisor} передвиньте запятую вправо на столько же знаков. Проверьте, получилось ли целое число.`;\n  case 'digit':\n   if(s.qd===0)return `Сейчас делим ${s.partial} на ${t.d}. Хватит ли хотя бы на одну полную группу? Какую цифру нужно записать, чтобы сохранить разряд?`;\n   if(n===1)return `Найдите в ряду последнее произведение с множителем ${t.d}, которое не больше ${s.partial}.`;\n   return `Вычтите выбранное произведение из ${s.partial}. Проверьте, что остаток меньше ${t.d}. Если он больше или равен ${t.d}, увеличьте цифру.`;\n  case 'product':\n   if(n===1)return `Цифра частного уже выбрана. Вычислите ${s.qd} · ${t.d}. Пока не вычитайте.`;\n   if(s.qd===0)return `Не взяли ни одной группы по ${t.d}. Что нужно вычесть, чтобы число ${s.partial} не изменилось?`;\n   if(s.qd===1)return `Взяли одну группу из ${t.d} единиц. Сколько единиц нужно вычесть?`;\n   return `Вычислите ${s.qd-1} · ${t.d} и прибавьте ещё ${t.d}.`;\n  case 'remainder':\n   if(n===1)return `Произведение уже найдено. Чтобы найти остаток, вычислите ${s.partial} − ${s.prod}.`;\n   return s.partial===s.prod\n    ?`Было ${s.partial} единиц. Убрали столько же. Сколько осталось, если убрали всё?`\n    :`Проверьте сложением. Сколько нужно прибавить к ${s.prod}, чтобы получить ${s.partial}?`;\n  case 'bring':return `К остатку ${s.rem} припишите справа следующую цифру делимого. Нажмите «Снести следующую цифру».`;\n  case 'comma':return 'Целая часть закончилась. Поставьте запятую в частном перед первой цифрой дробной части.';\n  default:return phaseText();\n }\n}\nfunction showHint(n){\n if(!state.task||state.task.reviewCounted||state.phase==='done')return;\n markHelp();\n const t=state.task,stack=$('#hintStack');\n if(n===1||n===2){\n  const hint=document.createElement('div');\n  hint.className='hint';\n  hint.textContent=currentHint(n);\n  stack.replaceChildren(hint);\n  return;\n }\n t.reviewCounted=true;\n state.reviewed++;\n save();\n $('#solution').disabled=true;\n stack.innerHTML='<div class=\"solution\"><strong>Полный разбор</strong><br>'+t.steps.map(x=>`${x.partial} : ${t.d} → ${x.qd}; ${x.qd} · ${t.d} = ${x.prod}; остаток ${x.rem}`).join('<br>')+`<br><strong>Ответ: ${t.expected}</strong></div>`;\n state.phase='done';\n $('#multiplesWrap').hidden=true;\n $('#multiples').replaceChildren();\n $('#answerArea').replaceChildren();\n $('#feedback').className='feedback';\n $('#reviewed').textContent=state.reviewed;\n renderInputForPhase();\n"
+      }
+    ]
+  },
+  "trainers/oge-basics/multiplication-division/decimal-divisor-shift.html": {
+    "beforeSha256": "f937b0829e590c7226b5741efd631f017bbd8c10cf33f78220e2d5506939de43",
+    "afterSha256": "23bfe4b22feef858ac9218de0e0bc247f6a5c9ddf6521162dd3f2c30229fb748",
+    "changes": [
+      {
+        "offset": 31197,
+        "before": "Matches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm",
+        "after": "Number(raw){\n const value=String(raw??'').trim().replace('−','-').replace(',','.');\n if(!/^[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)$/.test(value))return null;\n const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');\n const tail=decimal.replace(/0+$/,'');\n const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');\n return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;\n}\nfunction stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber"
+      },
+      {
+        "offset": 36793,
+        "before": "let q=state.quotient;if(state.commaPlaced&&!q.includes(','))q+=',';return q||'—'",
+        "after": "\n  const digits=state.quotient, boundary=state.task.commaBefore;\n  if(!state.commaPlaced || boundary<0 || digits.includes(','))return digits||'—';\n  return digits.slice(0,boundary)+','+digits.slice(boundary);\n"
+      }
+    ]
+  },
+  "trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html": {
+    "beforeSha256": "5c75dd1ab4c2623d042b5dbabc1c4cb565bbb1a83e06a6e2938af394145a3365",
+    "afterSha256": "0e4e74b40c4de847cd5ffdb735042ea26a3c676513eeaa3fa7acb9615e3c4a00",
+    "changes": [
+      {
+        "offset": 37348,
+        "before": "Matches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm",
+        "after": "Number(raw){\n const value=String(raw??'').trim().replace('−','-').replace(',','.');\n if(!/^[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)$/.test(value))return null;\n const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');\n const tail=decimal.replace(/0+$/,'');\n const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');\n return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;\n}\nfunction stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber"
+      }
+    ]
+  },
+  "trainers/oge-basics/multiplication-division/long-division-mixed-checkpoint.html": {
+    "beforeSha256": "de0ed514ed49f6c1d55d3a333d9f57e6e34921df99748bfbfdf0ed36dcddc01a",
+    "afterSha256": "933663eb356fcfa870cddd5f1ad70712564ae30746ff7e492e08b2a082c0bc54",
+    "changes": [
+      {
+        "offset": 47163,
+        "before": "Matches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm",
+        "after": "Number(raw){\n const value=String(raw??'').trim().replace('−','-').replace(',','.');\n if(!/^[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)$/.test(value))return null;\n const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');\n const tail=decimal.replace(/0+$/,'');\n const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');\n return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;\n}\nfunction stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber"
+      },
+      {
+        "offset": 52759,
+        "before": "let q=state.quotient;if(state.commaPlaced&&!q.includes(','))q+=',';return q||'—'",
+        "after": "\n  const digits=state.quotient, boundary=state.task.commaBefore;\n  if(!state.commaPlaced || boundary<0 || digits.includes(','))return digits||'—';\n  return digits.slice(0,boundary)+','+digits.slice(boundary);\n"
+      },
+      {
+        "offset": 58284,
+        "before": "state.attempts++;let ok=stepMatches(raw,expected);if(!ok){state.clean=false;markHelp();$('#feedback').className='feedback show bad';$('#feedback').textContent='Проверьте шаг и попробуйте ещё раз.';return}const t=state.task,s=currentStep();if(state.phase==='shiftCount'){state.phase='shiftDividend';renderPractice();return}if(state.phase==='shiftDividend'){state.phase='shiftDivisor';renderPractice();return}if(state.phase==='shiftDivisor'){state.phase=(t.commaBefore===0?'comma':'digit');renderPractice();return}if(state.phase==='product'){state.phase='remainder';renderPractice();return}if(state.phase==='remainder'){state.work.push(`${s.partial} : ${t.d} → <strong>${s.qd}</strong>; ${s.qd} · ${t.d} = ${s.prod}; остаток ${s.rem}`);if(state.stepIndex>=t.steps.length-1){finishTask();return}state.phase='bring';renderPractice()}",
+        "after": "\n const value=stepNumber(raw),s=currentStep(),t=state.task;\n const feedback=$('#feedback');\n if(state.phase.startsWith('shift')&&!stepMatches(raw,expected)){\n  if(String(raw).trim()){markHelp();state.attempts++}\n  feedback.className='feedback show bad';\n  feedback.textContent=currentHint(1);\n  return;\n }\n if(value===null){\n  feedback.className='feedback show bad';\n  feedback.textContent=String(raw).trim()\n   ?'Запишите число цифрами. В десятичной дроби используйте одну запятую или точку.'\n   :state.phase==='remainder'\n    ?`Вычтите ${s.prod} из ${s.partial} и запишите получившееся число, даже если ничего не осталось.`\n    :`Введите число, которое получится при умножении ${s.qd} на ${t.d}.`;\n  return;\n }\n state.attempts++;\n if(!stepMatches(raw,expected)){\n  markHelp();\n  feedback.className='feedback show bad';\n  const entered=value.replace('.',',');\n  if(state.phase==='remainder'){\n   feedback.textContent=value.startsWith('-')\n    ?`Остаток не может быть отрицательным. Проверьте порядок вычитания. Из ${s.partial} вычтите ${s.prod}.`\n    :`Если остаток равен ${entered}, сумма ${s.prod} + ${entered} должна равняться ${s.partial}. Проверьте сложением.`;\n  }else{\n   feedback.textContent=`Вы ввели ${entered}. Для проверки разделите это число на ${t.d}. Должна получиться цифра ${s.qd} без остатка.`;\n  }\n  return;\n }\n if(state.phase==='shiftCount'){state.phase='shiftDividend';renderPractice();return}\n if(state.phase==='shiftDividend'){state.phase='shiftDivisor';renderPractice();return}\n if(state.phase==='shiftDivisor'){state.phase=(t.commaBefore===0?'comma':'digit');renderPractice();return}\n if(state.phase==='product'){state.phase='remainder';renderPractice();return}\n if(state.phase==='remainder'){\n  state.work.push(`${s.partial} : ${t.d} → <strong>${s.qd}</strong>; ${s.qd} · ${t.d} = ${s.prod}; остаток ${s.rem}`);\n  if(state.stepIndex>=t.steps.length-1){finishTask();return}\n  state.phase='bring';\n  renderPractice();\n }\n"
+      },
+      {
+        "offset": 61195,
+        "before": "showHint(n){if(!state.task)return;markHelp();const t=state.task,s=currentStep(),stack=$('#hintStack');if(n===1){stack.innerHTML+='<div class=\"hint\">'+(state.phase==='digit'?`Смотрите на ряд кратных ${t.d}. Нужна самая большая цифра, произведение которой не превышает ${s.partial}.`:`Следуйте текущей инструкции: ${phaseText()}`)+'</div>'}else if(n===2){stack.innerHTML+='<div class=\"hint\">'+(state.phase==='digit'?`Правильная граница: ${s.qd} · ${t.d} = ${s.prod}, а ${(s.qd+1)} · ${t.d} = ${(s.qd+1)*t.d}.`:`Ожидаемый результат текущего шага можно получить прямым вычислением.`)+'</div>';if(state.phase==='digit')$$('.multiple').forEach((b,i)=>b.classList.toggle('reveal',i===s.qd))}else{if(!state.task.reviewCounted){state.task.reviewCounted=true;state.reviewed++;save()}$('#solution').disabled=true;stack.innerHTML='<div class=\"solution\"><strong>Полный разбор</strong><br>'+t.steps.map(x=>`${x.partial} : ${t.d} → ${x.qd}; ${x.qd} · ${t.d} = ${x.prod}; остаток ${x.rem}`).join('<br>')+`<br><strong>Ответ: ${t.expected}</strong></div>`;state.phase='done';renderInputForPhase()}",
+        "after": "currentHint(n){\n const t=state.task,s=currentStep();\n switch(state.phase){\n  case 'shiftCount':return `Найдите запятую в делителе ${t.origDivisor}. Сколько цифр справа от неё? На столько знаков нужно сдвинуть обе запятые.`;\n  case 'shiftDividend':return `В числе ${t.origDividend} перенесите запятую вправо на ${t.shift} разр. Если не хватает цифр, допишите нули справа.`;\n  case 'shiftDivisor':return `В числе ${t.origDivisor} передвиньте запятую вправо на столько же знаков. Проверьте, получилось ли целое число.`;\n  case 'digit':\n   if(s.qd===0)return `Сейчас делим ${s.partial} на ${t.d}. Хватит ли хотя бы на одну полную группу? Какую цифру нужно записать, чтобы сохранить разряд?`;\n   if(n===1)return `Найдите в ряду последнее произведение с множителем ${t.d}, которое не больше ${s.partial}.`;\n   return `Вычтите выбранное произведение из ${s.partial}. Проверьте, что остаток меньше ${t.d}. Если он больше или равен ${t.d}, увеличьте цифру.`;\n  case 'product':\n   if(n===1)return `Цифра частного уже выбрана. Вычислите ${s.qd} · ${t.d}. Пока не вычитайте.`;\n   if(s.qd===0)return `Не взяли ни одной группы по ${t.d}. Что нужно вычесть, чтобы число ${s.partial} не изменилось?`;\n   if(s.qd===1)return `Взяли одну группу из ${t.d} единиц. Сколько единиц нужно вычесть?`;\n   return `Вычислите ${s.qd-1} · ${t.d} и прибавьте ещё ${t.d}.`;\n  case 'remainder':\n   if(n===1)return `Произведение уже найдено. Чтобы найти остаток, вычислите ${s.partial} − ${s.prod}.`;\n   return s.partial===s.prod\n    ?`Было ${s.partial} единиц. Убрали столько же. Сколько осталось, если убрали всё?`\n    :`Проверьте сложением. Сколько нужно прибавить к ${s.prod}, чтобы получить ${s.partial}?`;\n  case 'bring':return `К остатку ${s.rem} припишите справа следующую цифру делимого. Нажмите «Снести следующую цифру».`;\n  case 'comma':return 'Целая часть закончилась. Поставьте запятую в частном перед первой цифрой дробной части.';\n  default:return phaseText();\n }\n}\nfunction showHint(n){\n if(!state.task||state.task.reviewCounted||state.phase==='done')return;\n markHelp();\n const t=state.task,stack=$('#hintStack');\n if(n===1||n===2){\n  const hint=document.createElement('div');\n  hint.className='hint';\n  hint.textContent=currentHint(n);\n  stack.replaceChildren(hint);\n  return;\n }\n t.reviewCounted=true;\n state.reviewed++;\n save();\n $('#solution').disabled=true;\n stack.innerHTML='<div class=\"solution\"><strong>Полный разбор</strong><br>'+t.steps.map(x=>`${x.partial} : ${t.d} → ${x.qd}; ${x.qd} · ${t.d} = ${x.prod}; остаток ${x.rem}`).join('<br>')+`<br><strong>Ответ: ${t.expected}</strong></div>`;\n state.phase='done';\n $('#multiplesWrap').hidden=true;\n $('#multiples').replaceChildren();\n $('#answerArea').replaceChildren();\n $('#feedback').className='feedback';\n $('#reviewed').textContent=state.reviewed;\n renderInputForPhase();\n"
+      }
+    ]
+  },
+  "trainers/oge-basics/multiplication-division/long-division-one-digit.html": {
+    "beforeSha256": "1459066f91b9d4cc53495f4160257f91de1bf946ce4d10f764e22d68465c06a3",
+    "afterSha256": "4500cda6a75b68efcf4dcb5387a2109f5eb5cf5fd7428a4c154f6bba7a986858",
+    "changes": [
+      {
+        "offset": 30232,
+        "before": "Matches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm",
+        "after": "Number(raw){\n const value=String(raw??'').trim().replace('−','-').replace(',','.');\n if(!/^[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)$/.test(value))return null;\n const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');\n const tail=decimal.replace(/0+$/,'');\n const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');\n return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;\n}\nfunction stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber"
+      },
+      {
+        "offset": 41224,
+        "before": "state.attempts++;let ok=stepMatches(raw,expected);if(!ok){state.clean=false;markHelp();$('#feedback').className='feedback show bad';$('#feedback').textContent='Проверьте шаг и попробуйте ещё раз.';return}const t=state.task,s=currentStep();if(state.phase==='shiftCount'){state.phase='shiftDividend';renderPractice();return}if(state.phase==='shiftDividend'){state.phase='shiftDivisor';renderPractice();return}if(state.phase==='shiftDivisor'){state.phase=(t.commaBefore===0?'comma':'digit');renderPractice();return}if(state.phase==='product'){state.phase='remainder';renderPractice();return}if(state.phase==='remainder'){state.work.push(`${s.partial} : ${t.d} → <strong>${s.qd}</strong>; ${s.qd} · ${t.d} = ${s.prod}; остаток ${s.rem}`);if(state.stepIndex>=t.steps.length-1){finishTask();return}state.phase='bring';renderPractice()}",
+        "after": "\n const value=stepNumber(raw),s=currentStep(),t=state.task;\n const feedback=$('#feedback');\n if(state.phase.startsWith('shift')&&!stepMatches(raw,expected)){\n  if(String(raw).trim()){markHelp();state.attempts++}\n  feedback.className='feedback show bad';\n  feedback.textContent=currentHint(1);\n  return;\n }\n if(value===null){\n  feedback.className='feedback show bad';\n  feedback.textContent=String(raw).trim()\n   ?'Запишите число цифрами. В десятичной дроби используйте одну запятую или точку.'\n   :state.phase==='remainder'\n    ?`Вычтите ${s.prod} из ${s.partial} и запишите получившееся число, даже если ничего не осталось.`\n    :`Введите число, которое получится при умножении ${s.qd} на ${t.d}.`;\n  return;\n }\n state.attempts++;\n if(!stepMatches(raw,expected)){\n  markHelp();\n  feedback.className='feedback show bad';\n  const entered=value.replace('.',',');\n  if(state.phase==='remainder'){\n   feedback.textContent=value.startsWith('-')\n    ?`Остаток не может быть отрицательным. Проверьте порядок вычитания. Из ${s.partial} вычтите ${s.prod}.`\n    :`Если остаток равен ${entered}, сумма ${s.prod} + ${entered} должна равняться ${s.partial}. Проверьте сложением.`;\n  }else{\n   feedback.textContent=`Вы ввели ${entered}. Для проверки разделите это число на ${t.d}. Должна получиться цифра ${s.qd} без остатка.`;\n  }\n  return;\n }\n if(state.phase==='shiftCount'){state.phase='shiftDividend';renderPractice();return}\n if(state.phase==='shiftDividend'){state.phase='shiftDivisor';renderPractice();return}\n if(state.phase==='shiftDivisor'){state.phase=(t.commaBefore===0?'comma':'digit');renderPractice();return}\n if(state.phase==='product'){state.phase='remainder';renderPractice();return}\n if(state.phase==='remainder'){\n  state.work.push(`${s.partial} : ${t.d} → <strong>${s.qd}</strong>; ${s.qd} · ${t.d} = ${s.prod}; остаток ${s.rem}`);\n  if(state.stepIndex>=t.steps.length-1){finishTask();return}\n  state.phase='bring';\n  renderPractice();\n }\n"
+      },
+      {
+        "offset": 44135,
+        "before": "showHint(n){if(!state.task)return;markHelp();const t=state.task,s=currentStep(),stack=$('#hintStack');if(n===1){stack.innerHTML+='<div class=\"hint\">'+(state.phase==='digit'?`Смотрите на ряд кратных ${t.d}. Нужна самая большая цифра, произведение которой не превышает ${s.partial}.`:`Следуйте текущей инструкции: ${phaseText()}`)+'</div>'}else if(n===2){stack.innerHTML+='<div class=\"hint\">'+(state.phase==='digit'?`Правильная граница: ${s.qd} · ${t.d} = ${s.prod}, а ${(s.qd+1)} · ${t.d} = ${(s.qd+1)*t.d}.`:`Ожидаемый результат текущего шага можно получить прямым вычислением.`)+'</div>';if(state.phase==='digit')$$('.multiple').forEach((b,i)=>b.classList.toggle('reveal',i===s.qd))}else{if(!state.task.reviewCounted){state.task.reviewCounted=true;state.reviewed++;save()}$('#solution').disabled=true;stack.innerHTML='<div class=\"solution\"><strong>Полный разбор</strong><br>'+t.steps.map(x=>`${x.partial} : ${t.d} → ${x.qd}; ${x.qd} · ${t.d} = ${x.prod}; остаток ${x.rem}`).join('<br>')+`<br><strong>Ответ: ${t.expected}</strong></div>`;state.phase='done';renderInputForPhase()}",
+        "after": "currentHint(n){\n const t=state.task,s=currentStep();\n switch(state.phase){\n  case 'shiftCount':return `Найдите запятую в делителе ${t.origDivisor}. Сколько цифр справа от неё? На столько знаков нужно сдвинуть обе запятые.`;\n  case 'shiftDividend':return `В числе ${t.origDividend} перенесите запятую вправо на ${t.shift} разр. Если не хватает цифр, допишите нули справа.`;\n  case 'shiftDivisor':return `В числе ${t.origDivisor} передвиньте запятую вправо на столько же знаков. Проверьте, получилось ли целое число.`;\n  case 'digit':\n   if(s.qd===0)return `Сейчас делим ${s.partial} на ${t.d}. Хватит ли хотя бы на одну полную группу? Какую цифру нужно записать, чтобы сохранить разряд?`;\n   if(n===1)return `Найдите в ряду последнее произведение с множителем ${t.d}, которое не больше ${s.partial}.`;\n   return `Вычтите выбранное произведение из ${s.partial}. Проверьте, что остаток меньше ${t.d}. Если он больше или равен ${t.d}, увеличьте цифру.`;\n  case 'product':\n   if(n===1)return `Цифра частного уже выбрана. Вычислите ${s.qd} · ${t.d}. Пока не вычитайте.`;\n   if(s.qd===0)return `Не взяли ни одной группы по ${t.d}. Что нужно вычесть, чтобы число ${s.partial} не изменилось?`;\n   if(s.qd===1)return `Взяли одну группу из ${t.d} единиц. Сколько единиц нужно вычесть?`;\n   return `Вычислите ${s.qd-1} · ${t.d} и прибавьте ещё ${t.d}.`;\n  case 'remainder':\n   if(n===1)return `Произведение уже найдено. Чтобы найти остаток, вычислите ${s.partial} − ${s.prod}.`;\n   return s.partial===s.prod\n    ?`Было ${s.partial} единиц. Убрали столько же. Сколько осталось, если убрали всё?`\n    :`Проверьте сложением. Сколько нужно прибавить к ${s.prod}, чтобы получить ${s.partial}?`;\n  case 'bring':return `К остатку ${s.rem} припишите справа следующую цифру делимого. Нажмите «Снести следующую цифру».`;\n  case 'comma':return 'Целая часть закончилась. Поставьте запятую в частном перед первой цифрой дробной части.';\n  default:return phaseText();\n }\n}\nfunction showHint(n){\n if(!state.task||state.task.reviewCounted||state.phase==='done')return;\n markHelp();\n const t=state.task,stack=$('#hintStack');\n if(n===1||n===2){\n  const hint=document.createElement('div');\n  hint.className='hint';\n  hint.textContent=currentHint(n);\n  stack.replaceChildren(hint);\n  return;\n }\n t.reviewCounted=true;\n state.reviewed++;\n save();\n $('#solution').disabled=true;\n stack.innerHTML='<div class=\"solution\"><strong>Полный разбор</strong><br>'+t.steps.map(x=>`${x.partial} : ${t.d} → ${x.qd}; ${x.qd} · ${t.d} = ${x.prod}; остаток ${x.rem}`).join('<br>')+`<br><strong>Ответ: ${t.expected}</strong></div>`;\n state.phase='done';\n $('#multiplesWrap').hidden=true;\n $('#multiples').replaceChildren();\n $('#answerArea').replaceChildren();\n $('#feedback').className='feedback';\n $('#reviewed').textContent=state.reviewed;\n renderInputForPhase();\n"
+      }
+    ]
+  },
+  "trainers/oge-basics/multiplication-division/long-division-quotient-digit.html": {
+    "beforeSha256": "259e91e93f3335a5da49a96671b78601f84df7d1ee3e9208ae2d4ed5a4e78b37",
+    "afterSha256": "13662d4474f3a913a09f04c6c19e872ab0aa3db55c3556845dcd9eb4b301dfe6",
+    "changes": [
+      {
+        "offset": 33910,
+        "before": "Matches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm",
+        "after": "Number(raw){\n const value=String(raw??'').trim().replace('−','-').replace(',','.');\n if(!/^[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)$/.test(value))return null;\n const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');\n const tail=decimal.replace(/0+$/,'');\n const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');\n return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;\n}\nfunction stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber"
+      }
+    ]
+  },
+  "trainers/oge-basics/multiplication-division/long-division-two-digit.html": {
+    "beforeSha256": "fd981654dbf8a6653c03cd9e415fd5b59b7f44a12f242200f06e2ad0b92bf3ac",
+    "afterSha256": "358cf0dfe3fec9eaf20bf5495c1f9b6ef665cd8e5bdd3b05987825bdec616def",
+    "changes": [
+      {
+        "offset": 30146,
+        "before": "Matches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm",
+        "after": "Number(raw){\n const value=String(raw??'').trim().replace('−','-').replace(',','.');\n if(!/^[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)$/.test(value))return null;\n const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');\n const tail=decimal.replace(/0+$/,'');\n const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');\n return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;\n}\nfunction stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber"
+      },
+      {
+        "offset": 41138,
+        "before": "state.attempts++;let ok=stepMatches(raw,expected);if(!ok){state.clean=false;markHelp();$('#feedback').className='feedback show bad';$('#feedback').textContent='Проверьте шаг и попробуйте ещё раз.';return}const t=state.task,s=currentStep();if(state.phase==='shiftCount'){state.phase='shiftDividend';renderPractice();return}if(state.phase==='shiftDividend'){state.phase='shiftDivisor';renderPractice();return}if(state.phase==='shiftDivisor'){state.phase=(t.commaBefore===0?'comma':'digit');renderPractice();return}if(state.phase==='product'){state.phase='remainder';renderPractice();return}if(state.phase==='remainder'){state.work.push(`${s.partial} : ${t.d} → <strong>${s.qd}</strong>; ${s.qd} · ${t.d} = ${s.prod}; остаток ${s.rem}`);if(state.stepIndex>=t.steps.length-1){finishTask();return}state.phase='bring';renderPractice()}",
+        "after": "\n const value=stepNumber(raw),s=currentStep(),t=state.task;\n const feedback=$('#feedback');\n if(state.phase.startsWith('shift')&&!stepMatches(raw,expected)){\n  if(String(raw).trim()){markHelp();state.attempts++}\n  feedback.className='feedback show bad';\n  feedback.textContent=currentHint(1);\n  return;\n }\n if(value===null){\n  feedback.className='feedback show bad';\n  feedback.textContent=String(raw).trim()\n   ?'Запишите число цифрами. В десятичной дроби используйте одну запятую или точку.'\n   :state.phase==='remainder'\n    ?`Вычтите ${s.prod} из ${s.partial} и запишите получившееся число, даже если ничего не осталось.`\n    :`Введите число, которое получится при умножении ${s.qd} на ${t.d}.`;\n  return;\n }\n state.attempts++;\n if(!stepMatches(raw,expected)){\n  markHelp();\n  feedback.className='feedback show bad';\n  const entered=value.replace('.',',');\n  if(state.phase==='remainder'){\n   feedback.textContent=value.startsWith('-')\n    ?`Остаток не может быть отрицательным. Проверьте порядок вычитания. Из ${s.partial} вычтите ${s.prod}.`\n    :`Если остаток равен ${entered}, сумма ${s.prod} + ${entered} должна равняться ${s.partial}. Проверьте сложением.`;\n  }else{\n   feedback.textContent=`Вы ввели ${entered}. Для проверки разделите это число на ${t.d}. Должна получиться цифра ${s.qd} без остатка.`;\n  }\n  return;\n }\n if(state.phase==='shiftCount'){state.phase='shiftDividend';renderPractice();return}\n if(state.phase==='shiftDividend'){state.phase='shiftDivisor';renderPractice();return}\n if(state.phase==='shiftDivisor'){state.phase=(t.commaBefore===0?'comma':'digit');renderPractice();return}\n if(state.phase==='product'){state.phase='remainder';renderPractice();return}\n if(state.phase==='remainder'){\n  state.work.push(`${s.partial} : ${t.d} → <strong>${s.qd}</strong>; ${s.qd} · ${t.d} = ${s.prod}; остаток ${s.rem}`);\n  if(state.stepIndex>=t.steps.length-1){finishTask();return}\n  state.phase='bring';\n  renderPractice();\n }\n"
+      },
+      {
+        "offset": 44049,
+        "before": "showHint(n){if(!state.task)return;markHelp();const t=state.task,s=currentStep(),stack=$('#hintStack');if(n===1){stack.innerHTML+='<div class=\"hint\">'+(state.phase==='digit'?`Смотрите на ряд кратных ${t.d}. Нужна самая большая цифра, произведение которой не превышает ${s.partial}.`:`Следуйте текущей инструкции: ${phaseText()}`)+'</div>'}else if(n===2){stack.innerHTML+='<div class=\"hint\">'+(state.phase==='digit'?`Правильная граница: ${s.qd} · ${t.d} = ${s.prod}, а ${(s.qd+1)} · ${t.d} = ${(s.qd+1)*t.d}.`:`Ожидаемый результат текущего шага можно получить прямым вычислением.`)+'</div>';if(state.phase==='digit')$$('.multiple').forEach((b,i)=>b.classList.toggle('reveal',i===s.qd))}else{if(!state.task.reviewCounted){state.task.reviewCounted=true;state.reviewed++;save()}$('#solution').disabled=true;stack.innerHTML='<div class=\"solution\"><strong>Полный разбор</strong><br>'+t.steps.map(x=>`${x.partial} : ${t.d} → ${x.qd}; ${x.qd} · ${t.d} = ${x.prod}; остаток ${x.rem}`).join('<br>')+`<br><strong>Ответ: ${t.expected}</strong></div>`;state.phase='done';renderInputForPhase()}",
+        "after": "currentHint(n){\n const t=state.task,s=currentStep();\n switch(state.phase){\n  case 'shiftCount':return `Найдите запятую в делителе ${t.origDivisor}. Сколько цифр справа от неё? На столько знаков нужно сдвинуть обе запятые.`;\n  case 'shiftDividend':return `В числе ${t.origDividend} перенесите запятую вправо на ${t.shift} разр. Если не хватает цифр, допишите нули справа.`;\n  case 'shiftDivisor':return `В числе ${t.origDivisor} передвиньте запятую вправо на столько же знаков. Проверьте, получилось ли целое число.`;\n  case 'digit':\n   if(s.qd===0)return `Сейчас делим ${s.partial} на ${t.d}. Хватит ли хотя бы на одну полную группу? Какую цифру нужно записать, чтобы сохранить разряд?`;\n   if(n===1)return `Найдите в ряду последнее произведение с множителем ${t.d}, которое не больше ${s.partial}.`;\n   return `Вычтите выбранное произведение из ${s.partial}. Проверьте, что остаток меньше ${t.d}. Если он больше или равен ${t.d}, увеличьте цифру.`;\n  case 'product':\n   if(n===1)return `Цифра частного уже выбрана. Вычислите ${s.qd} · ${t.d}. Пока не вычитайте.`;\n   if(s.qd===0)return `Не взяли ни одной группы по ${t.d}. Что нужно вычесть, чтобы число ${s.partial} не изменилось?`;\n   if(s.qd===1)return `Взяли одну группу из ${t.d} единиц. Сколько единиц нужно вычесть?`;\n   return `Вычислите ${s.qd-1} · ${t.d} и прибавьте ещё ${t.d}.`;\n  case 'remainder':\n   if(n===1)return `Произведение уже найдено. Чтобы найти остаток, вычислите ${s.partial} − ${s.prod}.`;\n   return s.partial===s.prod\n    ?`Было ${s.partial} единиц. Убрали столько же. Сколько осталось, если убрали всё?`\n    :`Проверьте сложением. Сколько нужно прибавить к ${s.prod}, чтобы получить ${s.partial}?`;\n  case 'bring':return `К остатку ${s.rem} припишите справа следующую цифру делимого. Нажмите «Снести следующую цифру».`;\n  case 'comma':return 'Целая часть закончилась. Поставьте запятую в частном перед первой цифрой дробной части.';\n  default:return phaseText();\n }\n}\nfunction showHint(n){\n if(!state.task||state.task.reviewCounted||state.phase==='done')return;\n markHelp();\n const t=state.task,stack=$('#hintStack');\n if(n===1||n===2){\n  const hint=document.createElement('div');\n  hint.className='hint';\n  hint.textContent=currentHint(n);\n  stack.replaceChildren(hint);\n  return;\n }\n t.reviewCounted=true;\n state.reviewed++;\n save();\n $('#solution').disabled=true;\n stack.innerHTML='<div class=\"solution\"><strong>Полный разбор</strong><br>'+t.steps.map(x=>`${x.partial} : ${t.d} → ${x.qd}; ${x.qd} · ${t.d} = ${x.prod}; остаток ${x.rem}`).join('<br>')+`<br><strong>Ответ: ${t.expected}</strong></div>`;\n state.phase='done';\n $('#multiplesWrap').hidden=true;\n $('#multiples').replaceChildren();\n $('#answerArea').replaceChildren();\n $('#feedback').className='feedback';\n $('#reviewed').textContent=state.reviewed;\n renderInputForPhase();\n"
+      }
+    ]
+  },
+  "trainers/oge-basics/multiplication-division/long-division-with-remainder.html": {
+    "beforeSha256": "ce03f69f01b52a0a219aeff8ac2268c02745f993bc9231be32c71386f0a31154",
+    "afterSha256": "13043539f65704e3fb3fc346f9b8dfdd4bc95a79bae5143912d4a2826ec1b749",
+    "changes": [
+      {
+        "offset": 29721,
+        "before": "Matches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm",
+        "after": "Number(raw){\n const value=String(raw??'').trim().replace('−','-').replace(',','.');\n if(!/^[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)$/.test(value))return null;\n const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');\n const tail=decimal.replace(/0+$/,'');\n const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');\n return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;\n}\nfunction stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber"
+      },
+      {
+        "offset": 40713,
+        "before": "state.attempts++;let ok=stepMatches(raw,expected);if(!ok){state.clean=false;markHelp();$('#feedback').className='feedback show bad';$('#feedback').textContent='Проверьте шаг и попробуйте ещё раз.';return}const t=state.task,s=currentStep();if(state.phase==='shiftCount'){state.phase='shiftDividend';renderPractice();return}if(state.phase==='shiftDividend'){state.phase='shiftDivisor';renderPractice();return}if(state.phase==='shiftDivisor'){state.phase=(t.commaBefore===0?'comma':'digit');renderPractice();return}if(state.phase==='product'){state.phase='remainder';renderPractice();return}if(state.phase==='remainder'){state.work.push(`${s.partial} : ${t.d} → <strong>${s.qd}</strong>; ${s.qd} · ${t.d} = ${s.prod}; остаток ${s.rem}`);if(state.stepIndex>=t.steps.length-1){finishTask();return}state.phase='bring';renderPractice()}",
+        "after": "\n const value=stepNumber(raw),s=currentStep(),t=state.task;\n const feedback=$('#feedback');\n if(state.phase.startsWith('shift')&&!stepMatches(raw,expected)){\n  if(String(raw).trim()){markHelp();state.attempts++}\n  feedback.className='feedback show bad';\n  feedback.textContent=currentHint(1);\n  return;\n }\n if(value===null){\n  feedback.className='feedback show bad';\n  feedback.textContent=String(raw).trim()\n   ?'Запишите число цифрами. В десятичной дроби используйте одну запятую или точку.'\n   :state.phase==='remainder'\n    ?`Вычтите ${s.prod} из ${s.partial} и запишите получившееся число, даже если ничего не осталось.`\n    :`Введите число, которое получится при умножении ${s.qd} на ${t.d}.`;\n  return;\n }\n state.attempts++;\n if(!stepMatches(raw,expected)){\n  markHelp();\n  feedback.className='feedback show bad';\n  const entered=value.replace('.',',');\n  if(state.phase==='remainder'){\n   feedback.textContent=value.startsWith('-')\n    ?`Остаток не может быть отрицательным. Проверьте порядок вычитания. Из ${s.partial} вычтите ${s.prod}.`\n    :`Если остаток равен ${entered}, сумма ${s.prod} + ${entered} должна равняться ${s.partial}. Проверьте сложением.`;\n  }else{\n   feedback.textContent=`Вы ввели ${entered}. Для проверки разделите это число на ${t.d}. Должна получиться цифра ${s.qd} без остатка.`;\n  }\n  return;\n }\n if(state.phase==='shiftCount'){state.phase='shiftDividend';renderPractice();return}\n if(state.phase==='shiftDividend'){state.phase='shiftDivisor';renderPractice();return}\n if(state.phase==='shiftDivisor'){state.phase=(t.commaBefore===0?'comma':'digit');renderPractice();return}\n if(state.phase==='product'){state.phase='remainder';renderPractice();return}\n if(state.phase==='remainder'){\n  state.work.push(`${s.partial} : ${t.d} → <strong>${s.qd}</strong>; ${s.qd} · ${t.d} = ${s.prod}; остаток ${s.rem}`);\n  if(state.stepIndex>=t.steps.length-1){finishTask();return}\n  state.phase='bring';\n  renderPractice();\n }\n"
+      },
+      {
+        "offset": 43624,
+        "before": "showHint(n){if(!state.task)return;markHelp();const t=state.task,s=currentStep(),stack=$('#hintStack');if(n===1){stack.innerHTML+='<div class=\"hint\">'+(state.phase==='digit'?`Смотрите на ряд кратных ${t.d}. Нужна самая большая цифра, произведение которой не превышает ${s.partial}.`:`Следуйте текущей инструкции: ${phaseText()}`)+'</div>'}else if(n===2){stack.innerHTML+='<div class=\"hint\">'+(state.phase==='digit'?`Правильная граница: ${s.qd} · ${t.d} = ${s.prod}, а ${(s.qd+1)} · ${t.d} = ${(s.qd+1)*t.d}.`:`Ожидаемый результат текущего шага можно получить прямым вычислением.`)+'</div>';if(state.phase==='digit')$$('.multiple').forEach((b,i)=>b.classList.toggle('reveal',i===s.qd))}else{if(!state.task.reviewCounted){state.task.reviewCounted=true;state.reviewed++;save()}$('#solution').disabled=true;stack.innerHTML='<div class=\"solution\"><strong>Полный разбор</strong><br>'+t.steps.map(x=>`${x.partial} : ${t.d} → ${x.qd}; ${x.qd} · ${t.d} = ${x.prod}; остаток ${x.rem}`).join('<br>')+`<br><strong>Ответ: ${t.expected}</strong></div>`;state.phase='done';renderInputForPhase()}",
+        "after": "currentHint(n){\n const t=state.task,s=currentStep();\n switch(state.phase){\n  case 'shiftCount':return `Найдите запятую в делителе ${t.origDivisor}. Сколько цифр справа от неё? На столько знаков нужно сдвинуть обе запятые.`;\n  case 'shiftDividend':return `В числе ${t.origDividend} перенесите запятую вправо на ${t.shift} разр. Если не хватает цифр, допишите нули справа.`;\n  case 'shiftDivisor':return `В числе ${t.origDivisor} передвиньте запятую вправо на столько же знаков. Проверьте, получилось ли целое число.`;\n  case 'digit':\n   if(s.qd===0)return `Сейчас делим ${s.partial} на ${t.d}. Хватит ли хотя бы на одну полную группу? Какую цифру нужно записать, чтобы сохранить разряд?`;\n   if(n===1)return `Найдите в ряду последнее произведение с множителем ${t.d}, которое не больше ${s.partial}.`;\n   return `Вычтите выбранное произведение из ${s.partial}. Проверьте, что остаток меньше ${t.d}. Если он больше или равен ${t.d}, увеличьте цифру.`;\n  case 'product':\n   if(n===1)return `Цифра частного уже выбрана. Вычислите ${s.qd} · ${t.d}. Пока не вычитайте.`;\n   if(s.qd===0)return `Не взяли ни одной группы по ${t.d}. Что нужно вычесть, чтобы число ${s.partial} не изменилось?`;\n   if(s.qd===1)return `Взяли одну группу из ${t.d} единиц. Сколько единиц нужно вычесть?`;\n   return `Вычислите ${s.qd-1} · ${t.d} и прибавьте ещё ${t.d}.`;\n  case 'remainder':\n   if(n===1)return `Произведение уже найдено. Чтобы найти остаток, вычислите ${s.partial} − ${s.prod}.`;\n   return s.partial===s.prod\n    ?`Было ${s.partial} единиц. Убрали столько же. Сколько осталось, если убрали всё?`\n    :`Проверьте сложением. Сколько нужно прибавить к ${s.prod}, чтобы получить ${s.partial}?`;\n  case 'bring':return `К остатку ${s.rem} припишите справа следующую цифру делимого. Нажмите «Снести следующую цифру».`;\n  case 'comma':return 'Целая часть закончилась. Поставьте запятую в частном перед первой цифрой дробной части.';\n  default:return phaseText();\n }\n}\nfunction showHint(n){\n if(!state.task||state.task.reviewCounted||state.phase==='done')return;\n markHelp();\n const t=state.task,stack=$('#hintStack');\n if(n===1||n===2){\n  const hint=document.createElement('div');\n  hint.className='hint';\n  hint.textContent=currentHint(n);\n  stack.replaceChildren(hint);\n  return;\n }\n t.reviewCounted=true;\n state.reviewed++;\n save();\n $('#solution').disabled=true;\n stack.innerHTML='<div class=\"solution\"><strong>Полный разбор</strong><br>'+t.steps.map(x=>`${x.partial} : ${t.d} → ${x.qd}; ${x.qd} · ${t.d} = ${x.prod}; остаток ${x.rem}`).join('<br>')+`<br><strong>Ответ: ${t.expected}</strong></div>`;\n state.phase='done';\n $('#multiplesWrap').hidden=true;\n $('#multiples').replaceChildren();\n $('#answerArea').replaceChildren();\n $('#feedback').className='feedback';\n $('#reviewed').textContent=state.reviewed;\n renderInputForPhase();\n"
+      }
+    ]
+  },
+  "trainers/oge-basics/multiplication-division/long-division-zero-in-quotient.html": {
+    "beforeSha256": "c0139a1c55a713c35afc2c6b18f103ed478693057432f236ecdb09bc6874ed15",
+    "afterSha256": "d224c5734861fd28f711557e1c67e66ac27b5be282ac54f2b8990d80cd5b51c0",
+    "changes": [
+      {
+        "offset": 29964,
+        "before": "Matches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm",
+        "after": "Number(raw){\n const value=String(raw??'').trim().replace('−','-').replace(',','.');\n if(!/^[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)$/.test(value))return null;\n const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');\n const tail=decimal.replace(/0+$/,'');\n const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');\n return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;\n}\nfunction stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber"
+      },
+      {
+        "offset": 40956,
+        "before": "state.attempts++;let ok=stepMatches(raw,expected);if(!ok){state.clean=false;markHelp();$('#feedback').className='feedback show bad';$('#feedback').textContent='Проверьте шаг и попробуйте ещё раз.';return}const t=state.task,s=currentStep();if(state.phase==='shiftCount'){state.phase='shiftDividend';renderPractice();return}if(state.phase==='shiftDividend'){state.phase='shiftDivisor';renderPractice();return}if(state.phase==='shiftDivisor'){state.phase=(t.commaBefore===0?'comma':'digit');renderPractice();return}if(state.phase==='product'){state.phase='remainder';renderPractice();return}if(state.phase==='remainder'){state.work.push(`${s.partial} : ${t.d} → <strong>${s.qd}</strong>; ${s.qd} · ${t.d} = ${s.prod}; остаток ${s.rem}`);if(state.stepIndex>=t.steps.length-1){finishTask();return}state.phase='bring';renderPractice()}",
+        "after": "\n const value=stepNumber(raw),s=currentStep(),t=state.task;\n const feedback=$('#feedback');\n if(state.phase.startsWith('shift')&&!stepMatches(raw,expected)){\n  if(String(raw).trim()){markHelp();state.attempts++}\n  feedback.className='feedback show bad';\n  feedback.textContent=currentHint(1);\n  return;\n }\n if(value===null){\n  feedback.className='feedback show bad';\n  feedback.textContent=String(raw).trim()\n   ?'Запишите число цифрами. В десятичной дроби используйте одну запятую или точку.'\n   :state.phase==='remainder'\n    ?`Вычтите ${s.prod} из ${s.partial} и запишите получившееся число, даже если ничего не осталось.`\n    :`Введите число, которое получится при умножении ${s.qd} на ${t.d}.`;\n  return;\n }\n state.attempts++;\n if(!stepMatches(raw,expected)){\n  markHelp();\n  feedback.className='feedback show bad';\n  const entered=value.replace('.',',');\n  if(state.phase==='remainder'){\n   feedback.textContent=value.startsWith('-')\n    ?`Остаток не может быть отрицательным. Проверьте порядок вычитания. Из ${s.partial} вычтите ${s.prod}.`\n    :`Если остаток равен ${entered}, сумма ${s.prod} + ${entered} должна равняться ${s.partial}. Проверьте сложением.`;\n  }else{\n   feedback.textContent=`Вы ввели ${entered}. Для проверки разделите это число на ${t.d}. Должна получиться цифра ${s.qd} без остатка.`;\n  }\n  return;\n }\n if(state.phase==='shiftCount'){state.phase='shiftDividend';renderPractice();return}\n if(state.phase==='shiftDividend'){state.phase='shiftDivisor';renderPractice();return}\n if(state.phase==='shiftDivisor'){state.phase=(t.commaBefore===0?'comma':'digit');renderPractice();return}\n if(state.phase==='product'){state.phase='remainder';renderPractice();return}\n if(state.phase==='remainder'){\n  state.work.push(`${s.partial} : ${t.d} → <strong>${s.qd}</strong>; ${s.qd} · ${t.d} = ${s.prod}; остаток ${s.rem}`);\n  if(state.stepIndex>=t.steps.length-1){finishTask();return}\n  state.phase='bring';\n  renderPractice();\n }\n"
+      },
+      {
+        "offset": 43867,
+        "before": "showHint(n){if(!state.task)return;markHelp();const t=state.task,s=currentStep(),stack=$('#hintStack');if(n===1){stack.innerHTML+='<div class=\"hint\">'+(state.phase==='digit'?`Смотрите на ряд кратных ${t.d}. Нужна самая большая цифра, произведение которой не превышает ${s.partial}.`:`Следуйте текущей инструкции: ${phaseText()}`)+'</div>'}else if(n===2){stack.innerHTML+='<div class=\"hint\">'+(state.phase==='digit'?`Правильная граница: ${s.qd} · ${t.d} = ${s.prod}, а ${(s.qd+1)} · ${t.d} = ${(s.qd+1)*t.d}.`:`Ожидаемый результат текущего шага можно получить прямым вычислением.`)+'</div>';if(state.phase==='digit')$$('.multiple').forEach((b,i)=>b.classList.toggle('reveal',i===s.qd))}else{if(!state.task.reviewCounted){state.task.reviewCounted=true;state.reviewed++;save()}$('#solution').disabled=true;stack.innerHTML='<div class=\"solution\"><strong>Полный разбор</strong><br>'+t.steps.map(x=>`${x.partial} : ${t.d} → ${x.qd}; ${x.qd} · ${t.d} = ${x.prod}; остаток ${x.rem}`).join('<br>')+`<br><strong>Ответ: ${t.expected}</strong></div>`;state.phase='done';renderInputForPhase()}",
+        "after": "currentHint(n){\n const t=state.task,s=currentStep();\n switch(state.phase){\n  case 'shiftCount':return `Найдите запятую в делителе ${t.origDivisor}. Сколько цифр справа от неё? На столько знаков нужно сдвинуть обе запятые.`;\n  case 'shiftDividend':return `В числе ${t.origDividend} перенесите запятую вправо на ${t.shift} разр. Если не хватает цифр, допишите нули справа.`;\n  case 'shiftDivisor':return `В числе ${t.origDivisor} передвиньте запятую вправо на столько же знаков. Проверьте, получилось ли целое число.`;\n  case 'digit':\n   if(s.qd===0)return `Сейчас делим ${s.partial} на ${t.d}. Хватит ли хотя бы на одну полную группу? Какую цифру нужно записать, чтобы сохранить разряд?`;\n   if(n===1)return `Найдите в ряду последнее произведение с множителем ${t.d}, которое не больше ${s.partial}.`;\n   return `Вычтите выбранное произведение из ${s.partial}. Проверьте, что остаток меньше ${t.d}. Если он больше или равен ${t.d}, увеличьте цифру.`;\n  case 'product':\n   if(n===1)return `Цифра частного уже выбрана. Вычислите ${s.qd} · ${t.d}. Пока не вычитайте.`;\n   if(s.qd===0)return `Не взяли ни одной группы по ${t.d}. Что нужно вычесть, чтобы число ${s.partial} не изменилось?`;\n   if(s.qd===1)return `Взяли одну группу из ${t.d} единиц. Сколько единиц нужно вычесть?`;\n   return `Вычислите ${s.qd-1} · ${t.d} и прибавьте ещё ${t.d}.`;\n  case 'remainder':\n   if(n===1)return `Произведение уже найдено. Чтобы найти остаток, вычислите ${s.partial} − ${s.prod}.`;\n   return s.partial===s.prod\n    ?`Было ${s.partial} единиц. Убрали столько же. Сколько осталось, если убрали всё?`\n    :`Проверьте сложением. Сколько нужно прибавить к ${s.prod}, чтобы получить ${s.partial}?`;\n  case 'bring':return `К остатку ${s.rem} припишите справа следующую цифру делимого. Нажмите «Снести следующую цифру».`;\n  case 'comma':return 'Целая часть закончилась. Поставьте запятую в частном перед первой цифрой дробной части.';\n  default:return phaseText();\n }\n}\nfunction showHint(n){\n if(!state.task||state.task.reviewCounted||state.phase==='done')return;\n markHelp();\n const t=state.task,stack=$('#hintStack');\n if(n===1||n===2){\n  const hint=document.createElement('div');\n  hint.className='hint';\n  hint.textContent=currentHint(n);\n  stack.replaceChildren(hint);\n  return;\n }\n t.reviewCounted=true;\n state.reviewed++;\n save();\n $('#solution').disabled=true;\n stack.innerHTML='<div class=\"solution\"><strong>Полный разбор</strong><br>'+t.steps.map(x=>`${x.partial} : ${t.d} → ${x.qd}; ${x.qd} · ${t.d} = ${x.prod}; остаток ${x.rem}`).join('<br>')+`<br><strong>Ответ: ${t.expected}</strong></div>`;\n state.phase='done';\n $('#multiplesWrap').hidden=true;\n $('#multiples').replaceChildren();\n $('#answerArea').replaceChildren();\n $('#feedback').className='feedback';\n $('#reviewed').textContent=state.reviewed;\n renderInputForPhase();\n"
+      }
+    ]
+  },
+  "trainers/oge-basics/multiplication-division/multiplication-meaning.html": {
+    "beforeSha256": "51ce0edf915ac56547d029c1e26451221d5e18b55ab692a6cdc6ad720cca07d3",
+    "afterSha256": "668246244f3758e027d98355dbb55c09d4c04722bdb5495ef8032e9c9f6d6c52",
+    "changes": [
+      {
+        "offset": 31375,
+        "before": "b=2+Math.floor(Math.random()*8),type=Math.floor(Math.random()*4)",
+        "after": "draw=2+Math.floor(Math.random()*8),type=Math.floor(Math.random()*4);\n // Distinct factors show the swap and prevent 2 + 2 being another correct answer.\n const b=(type===1||type===3)&&draw===a?a+1:draw"
+      }
+    ]
+  },
+  "trainers/oge-basics/percentages/percent-change.html": {
+    "beforeSha256": "4e533122ee5e00410ea50469096826bbf13b85559d2833aadb99a1e640b06665",
+    "afterSha256": "d3ed38126a7a403c165fb8afa0423343d1ae0a114306010bc6aee9695c4c0e6a",
+    "changes": [
+      {
+        "offset": 33277,
+        "before": "s=>{const t=String(s??'').trim().replace(/\\s/g,'').replace(',','.')\n  .replace(/%|руб(?:\\.|лей|ля)?|₽|км|см|мм|кг|г|л|шт\\.?|человек|мин|ч/gi,'');\n  if(!t||!/^-?\\d+(?:\\.\\d+)?$/.test(t))return NaN;return Number(t)",
+        "after": "(s,unit='')=>{\n  let t=String(s??'').trim().replace('−','-').replace(',','.');\n  // Only a suffix matching the label of this specific answer field is allowed.\n  if(unit==='₽')t=t.replace(/(?:₽|руб(?:\\.|лей|ля|ль)?)$/i,'').trim();\n  else if(unit&&t.toLowerCase().endsWith(unit.toLowerCase()))t=t.slice(0,-unit.length).trim();\n  if(!/^-?(?:\\d+|\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+)(?:\\.\\d+)?$/.test(t))return NaN;\n  const value=Number(t.replace(/[ \\u00a0\\u202f]/g,''));\n  return Number.isFinite(value)?value:NaN;\n"
+      },
+      {
+        "offset": 37862,
+        "before": "",
+        "after": ",t.unit"
+      },
+      {
+        "offset": 39482,
+        "before": "'Сначала введите или выберите ответ",
+        "after": "v===null?'Выберите ответ.':'Проверьте, что требуется найти. Введите только число без единиц. Дробную часть можно отделить запятой"
+      },
+      {
+        "offset": 41415,
+        "before": "'Сначала введите или выберите ответ",
+        "after": "v===null?'Выберите ответ.':'Проверьте, что требуется найти. Введите только число без единиц. Дробную часть можно отделить запятой"
+      },
+      {
+        "offset": 45339,
+        "before": "пусто",
+        "after": "нет ответа в нужном формате"
+      }
+    ]
+  },
+  "trainers/oge-basics/percentages/percent-choose-question.html": {
+    "beforeSha256": "b02f01f24453b9baf431e39bc52d29c7f4c7d43648d9f1d2a95a63a44f21e487",
+    "afterSha256": "8f701a99636a02427cdf12f8860b2f4eaa866c2cd51209b7575c162b82b1ea47",
+    "changes": [
+      {
+        "offset": 34881,
+        "before": "s=>{const t=String(s??'').trim().replace(/\\s/g,'').replace(',','.')\n  .replace(/%|руб(?:\\.|лей|ля)?|₽|км|см|мм|кг|г|л|шт\\.?|человек|мин|ч/gi,'');\n  if(!t||!/^-?\\d+(?:\\.\\d+)?$/.test(t))return NaN;return Number(t)",
+        "after": "(s,unit='')=>{\n  let t=String(s??'').trim().replace('−','-').replace(',','.');\n  // Only a suffix matching the label of this specific answer field is allowed.\n  if(unit==='₽')t=t.replace(/(?:₽|руб(?:\\.|лей|ля|ль)?)$/i,'').trim();\n  else if(unit&&t.toLowerCase().endsWith(unit.toLowerCase()))t=t.slice(0,-unit.length).trim();\n  if(!/^-?(?:\\d+|\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+)(?:\\.\\d+)?$/.test(t))return NaN;\n  const value=Number(t.replace(/[ \\u00a0\\u202f]/g,''));\n  return Number.isFinite(value)?value:NaN;\n"
+      },
+      {
+        "offset": 39466,
+        "before": "",
+        "after": ",t.unit"
+      },
+      {
+        "offset": 41086,
+        "before": "'Сначала введите или выберите ответ",
+        "after": "v===null?'Выберите ответ.':'Проверьте, что требуется найти. Введите только число без единиц. Дробную часть можно отделить запятой"
+      },
+      {
+        "offset": 43019,
+        "before": "'Сначала введите или выберите ответ",
+        "after": "v===null?'Выберите ответ.':'Проверьте, что требуется найти. Введите только число без единиц. Дробную часть можно отделить запятой"
+      },
+      {
+        "offset": 46943,
+        "before": "пусто",
+        "after": "нет ответа в нужном формате"
+      }
+    ]
+  },
+  "trainers/oge-basics/percentages/percent-final-checkpoint.html": {
+    "beforeSha256": "d5d96a127461ebbad51deb5ba9d1a441fec4c20d7f702c8fba50ca314bd13341",
+    "afterSha256": "f2dc96c502b44201e11cf71975436251da4b61970e14a15c5c22bf9f59a6910b",
+    "changes": [
+      {
+        "offset": 29991,
+        "before": "s=>{const t=String(s??'').trim().replace(/\\s/g,'').replace(',','.')\n  .replace(/%|руб(?:\\.|лей|ля)?|₽|км|см|мм|кг|г|л|шт\\.?|человек|мин|ч/gi,'');\n  if(!t||!/^-?\\d+(?:\\.\\d+)?$/.test(t))return NaN;return Number(t)",
+        "after": "(s,unit='')=>{\n  let t=String(s??'').trim().replace('−','-').replace(',','.');\n  // Only a suffix matching the label of this specific answer field is allowed.\n  if(unit==='₽')t=t.replace(/(?:₽|руб(?:\\.|лей|ля|ль)?)$/i,'').trim();\n  else if(unit&&t.toLowerCase().endsWith(unit.toLowerCase()))t=t.slice(0,-unit.length).trim();\n  if(!/^-?(?:\\d+|\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+)(?:\\.\\d+)?$/.test(t))return NaN;\n  const value=Number(t.replace(/[ \\u00a0\\u202f]/g,''));\n  return Number.isFinite(value)?value:NaN;\n"
+      },
+      {
+        "offset": 34576,
+        "before": "",
+        "after": ",t.unit"
+      },
+      {
+        "offset": 36196,
+        "before": "'Сначала введите или выберите ответ",
+        "after": "v===null?'Выберите ответ.':'Проверьте, что требуется найти. Введите только число без единиц. Дробную часть можно отделить запятой"
+      },
+      {
+        "offset": 38129,
+        "before": "'Сначала введите или выберите ответ",
+        "after": "v===null?'Выберите ответ.':'Проверьте, что требуется найти. Введите только число без единиц. Дробную часть можно отделить запятой"
+      },
+      {
+        "offset": 42053,
+        "before": "пусто",
+        "after": "нет ответа в нужном формате"
+      }
+    ]
+  },
+  "trainers/oge-basics/percentages/percent-meaning.html": {
+    "beforeSha256": "e2ec22ad3873df5a2354ce4069ab85ab522dd988dc202bcd6259cd8406c631d6",
+    "afterSha256": "07c4b04ca1a5806955bc6dd5ae4b7311d2e7ccbee54181e7fb4698ad5c0d37ba",
+    "changes": [
+      {
+        "offset": 28976,
+        "before": "s=>{const t=String(s??'').trim().replace(/\\s/g,'').replace(',','.')\n  .replace(/%|руб(?:\\.|лей|ля)?|₽|км|см|мм|кг|г|л|шт\\.?|человек|мин|ч/gi,'');\n  if(!t||!/^-?\\d+(?:\\.\\d+)?$/.test(t))return NaN;return Number(t)",
+        "after": "(s,unit='')=>{\n  let t=String(s??'').trim().replace('−','-').replace(',','.');\n  // Only a suffix matching the label of this specific answer field is allowed.\n  if(unit==='₽')t=t.replace(/(?:₽|руб(?:\\.|лей|ля|ль)?)$/i,'').trim();\n  else if(unit&&t.toLowerCase().endsWith(unit.toLowerCase()))t=t.slice(0,-unit.length).trim();\n  if(!/^-?(?:\\d+|\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+)(?:\\.\\d+)?$/.test(t))return NaN;\n  const value=Number(t.replace(/[ \\u00a0\\u202f]/g,''));\n  return Number.isFinite(value)?value:NaN;\n"
+      },
+      {
+        "offset": 33561,
+        "before": "",
+        "after": ",t.unit"
+      },
+      {
+        "offset": 35181,
+        "before": "'Сначала введите или выберите ответ",
+        "after": "v===null?'Выберите ответ.':'Проверьте, что требуется найти. Введите только число без единиц. Дробную часть можно отделить запятой"
+      },
+      {
+        "offset": 37114,
+        "before": "'Сначала введите или выберите ответ",
+        "after": "v===null?'Выберите ответ.':'Проверьте, что требуется найти. Введите только число без единиц. Дробную часть можно отделить запятой"
+      },
+      {
+        "offset": 41038,
+        "before": "пусто",
+        "after": "нет ответа в нужном формате"
+      }
+    ]
+  },
+  "trainers/oge-basics/percentages/percent-of-number-and-whole.html": {
+    "beforeSha256": "1602d12af8d8f98c5fcfc5d540b87b17951386ff9f1d9c812ba69d4612d3b16b",
+    "afterSha256": "6460229eab3c4e50f5c5a6d105f5771c077489112913dc55b0191fd7caa860f8",
+    "changes": [
+      {
+        "offset": 35396,
+        "before": "s=>{const t=String(s??'').trim().replace(/\\s/g,'').replace(',','.')\n  .replace(/%|руб(?:\\.|лей|ля)?|₽|км|см|мм|кг|г|л|шт\\.?|человек|мин|ч/gi,'');\n  if(!t||!/^-?\\d+(?:\\.\\d+)?$/.test(t))return NaN;return Number(t)",
+        "after": "(s,unit='')=>{\n  let t=String(s??'').trim().replace('−','-').replace(',','.');\n  // Only a suffix matching the label of this specific answer field is allowed.\n  if(unit==='₽')t=t.replace(/(?:₽|руб(?:\\.|лей|ля|ль)?)$/i,'').trim();\n  else if(unit&&t.toLowerCase().endsWith(unit.toLowerCase()))t=t.slice(0,-unit.length).trim();\n  if(!/^-?(?:\\d+|\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+)(?:\\.\\d+)?$/.test(t))return NaN;\n  const value=Number(t.replace(/[ \\u00a0\\u202f]/g,''));\n  return Number.isFinite(value)?value:NaN;\n"
+      },
+      {
+        "offset": 39981,
+        "before": "",
+        "after": ",t.unit"
+      },
+      {
+        "offset": 41601,
+        "before": "'Сначала введите или выберите ответ",
+        "after": "v===null?'Выберите ответ.':'Проверьте, что требуется найти. Введите только число без единиц. Дробную часть можно отделить запятой"
+      },
+      {
+        "offset": 43534,
+        "before": "'Сначала введите или выберите ответ",
+        "after": "v===null?'Выберите ответ.':'Проверьте, что требуется найти. Введите только число без единиц. Дробную часть можно отделить запятой"
+      },
+      {
+        "offset": 47721,
+        "before": "пусто",
+        "after": "нет ответа в нужном формате"
+      }
+    ]
+  },
+  "trainers/oge-basics/percentages/proportion.html": {
+    "beforeSha256": "de584183d970527119d0bcdbe20adf69d20e68bcc11d59955b4d8e2dc5509b96",
+    "afterSha256": "49d4f80af50ff207871220d85021add3986c2b7344a5c9dd7dd85c484042f0dd",
+    "changes": [
+      {
+        "offset": 15926,
+        "before": "Одинаковые величины должны стоять на одинаковых местах: часы к часам, литры к литрам",
+        "after": "Запишите данные парами. Если сравниваете две ситуации, сохраняйте их порядок по обе стороны знака равенства"
+      },
+      {
+        "offset": 18972,
+        "before": "Литры и часы перепутаны местами: слева стоит отношение часов, значит справа должно быть отношение литров в том же порядке.'],\n         [h2+' : '+h+' = '+v+' : x','Порядок нарушен: '+h+' часам отвечает '+v+' литров, поэтому '+h+' должно стоять первым.'],\n         [v+' : '+h2+' = '+h+' : x','В одном отношении смешаны литры и часы. В каждом отношении должна быть одна величина",
+        "after": "Слева сначала '+h+' ч. Какой объём воды насос налил за это время? Поставьте его справа первым.'],\n         [h2+' : '+h+' = '+v+' : x','Слева сначала '+h2+' ч. Им соответствует неизвестный объём. Проверьте порядок чисел справа.'],\n         [v+' : '+h2+' = '+h+' : x','Объём '+v+' л получен за '+h+' ч. Для сравнения скоростей делите каждый объём на его время. Справа тоже должны получиться литры в час"
+      },
+      {
+        "offset": 19706,
+        "before": "<b>'+k+'</b> тетрадей стоят",
+        "after": "За <b>'+k+'</b> '+plural(k,'тетрадь','тетради','тетрадей')+' заплатили"
+      },
+      {
+        "offset": 20345,
+        "before": "В одном отношении смешаны рубли и штуки.",
+        "after": "Слева получилась цена одной тетради в рублях. Справа вы делите количество на стоимость. Как записать цену одной тетради и справа?"
+      },
+      {
+        "offset": 20685,
+        "before": "порции",
+        "after": "'+plural(m,'порцию','порции','порций')+'"
+      },
+      {
+        "offset": 21146,
+        "before": "В одном отношении смешаны граммы и порции",
+        "after": "Для '+m+' порций взяли бы '+d+' г крупы. Чтобы сравнить массу одной порции, разделите каждую массу на соответствующее число порций"
+      },
+      {
+        "offset": 21752,
+        "before": "В левом отношении — одна величина, в правом — другая. Смешивать их внутри одного отношения нельзя.',\n  hint2:'Порядок должен совпадать: если слева первым стоит меньшее, справа тоже первым стоит то, что ему отвечает",
+        "after": "Запишите в первую строку два числа, которые относятся к одной ситуации. Во вторую поместите оставшееся число и x в том же порядке.',\n  hint2:'Сравните первую строку со второй в каждом столбце. Можно также сравнить значения на одну единицу, если обе дроби составлены одинаково"
+      },
+      {
+        "offset": 29106,
+        "before": "Главное правило записи: в одном отношении — только одна величина.',\n html:'<p>«За 4 часа насос налил 240 литров. Сколько за 7 часов",
+        "after": "Сначала определите, какие величины соответствуют друг другу. Затем решите, что будете сравнивать.',\n html:'<p>«За 4 часа насос налил 240 литров. Сколько он нальёт за 7 часов с той же скоростью"
+      },
+      {
+        "offset": 29866,
+        "before": "Запись вида «4 : 240 = 7 : x» тоже верна — важно лишь, чтобы соответствие не нарушалось. А вот «240 : 7 = 4 : x» неверна: внутри одного отношения смешаны литры и часы.</div>',\n question:()=>({type:'choice',prompt:'5 билетов стоят 400 ₽. Какая пропорция для стоимости 8",
+        "after": "Можно сравнить скорости. Из 240 : 4 = x : 7 получаем одинаковое число литров в час. Можно сравнить и время на один литр. Тогда 4 : 240 = 7 : x. В записи 240 : 7 = 4 : x перепутаны и пары чисел, и единицы.</div>',\n question:()=>({type:'choice',prompt:'5 билетов стоят 400 ₽. Какая пропорция для стоимости 8 таких же"
+      },
+      {
+        "offset": 30800,
+        "before": "В левом отношении смешаны рубли и штуки",
+        "after": "За 400 ₽ купили пять билетов. Чтобы сравнить цену одного билета, разделите каждую стоимость на число купленных за неё билетов"
+      },
+      {
+        "offset": 31216,
+        "before": "В каждом отношении должна быть только одна величина, а порядок в обеих частях — совпадать",
+        "after": "Проверьте соответствие. Пяти билетам отвечают 400 ₽, восьми билетам — x ₽"
+      },
+      {
+        "offset": 33003,
+        "before": "Когда пропорция не работает',short:'Ловушка',\n intro:'Пропорция годится не всегда — и это стоит уметь замечать.',\n html:'<p>Пропорция описывает <b>прямую</b> зависимость: больше одного — больше другого во столько же раз. Билеты, литры, граммы — так и работают.</p>'\n  +'<p>Но бывает наоборот. «5 рабочих выполнят заказ за 6 дней. За сколько дней справятся 3 рабочих",
+        "after": "Прямая или обратная зависимость?',short:'Ловушка',\n intro:'Сначала выясните, как связаны величины.',\n html:'<p>При <b>прямой пропорциональности</b> с увеличением одной величины в несколько раз другая возрастает во столько же раз. Например, при постоянной цене за два билета платим вдвое больше, чем за один.</p>'\n  +'<p>Но бывает наоборот. «5 рабочих выполнят заказ за 6 дней. За сколько дней справятся 3 рабочих, если все работают с одинаковой постоянной производительностью"
+      },
+      {
+        "offset": 34302,
+        "before": "Проверяйте направление до вычислений: если одна величина растёт, а вторая должна убывать, обычная пропорция не подходит.</div>',\n question:()=>({type:'choice',prompt:'4 насоса наполняют бассейн за 9 часов. Двум насосам понадобится:",
+        "after": "Это обратная пропорциональность. Произведение числа рабочих и времени постоянно. Запишем второе отношение в обратном порядке. Получим 5 : 3 = x : 6.</div>',\n question:()=>({type:'choice',prompt:'4 одинаковых насоса наполняют бассейн за 9 часов. Сколько времени понадобится двум таким насосам при той же производительности каждого?"
+      },
+      {
+        "offset": 35491,
+        "before": "s=>{const t=String(s??'').trim().replace(/\\s/g,'').replace(',','.')\n  .replace(/%|руб(?:\\.|лей|ля)?|₽|км|см|мм|кг|г|л|шт\\.?|человек|мин|ч/gi,'');\n  if(!t||!/^-?\\d+(?:\\.\\d+)?$/.test(t))return NaN;return Number(t)",
+        "after": "(s,unit='')=>{\n  let t=String(s??'').trim().replace('−','-').replace(',','.');\n  // Only a suffix matching the label of this specific answer field is allowed.\n  if(unit==='₽')t=t.replace(/(?:₽|руб(?:\\.|лей|ля|ль)?)$/i,'').trim();\n  else if(unit&&t.toLowerCase().endsWith(unit.toLowerCase()))t=t.slice(0,-unit.length).trim();\n  if(!/^-?(?:\\d+|\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+)(?:\\.\\d+)?$/.test(t))return NaN;\n  const value=Number(t.replace(/[ \\u00a0\\u202f]/g,''));\n  return Number.isFinite(value)?value:NaN;\n"
+      },
+      {
+        "offset": 40076,
+        "before": "",
+        "after": ",t.unit"
+      },
+      {
+        "offset": 41696,
+        "before": "'Сначала введите или выберите ответ",
+        "after": "v===null?'Выберите ответ.':'Проверьте, что требуется найти. Введите только число без единиц. Дробную часть можно отделить запятой"
+      },
+      {
+        "offset": 43629,
+        "before": "'Сначала введите или выберите ответ",
+        "after": "v===null?'Выберите ответ.':'Проверьте, что требуется найти. Введите только число без единиц. Дробную часть можно отделить запятой"
+      },
+      {
+        "offset": 47553,
+        "before": "пусто",
+        "after": "нет ответа в нужном формате"
+      }
+    ]
+  },
+  "trainers/oge-task10-probability.html": {
+    "beforeSha256": "aa291d84cd73ab55e31d13398d0cce22580c006e4cebe49c90f8a96c3e998388",
+    "afterSha256": "7b44b4815f705941d62cc7f6a16281c5a58ed4520bb42e4c7a4a7f4fbbec0722",
+    "changes": [
+      {
+        "offset": 14252,
+        "before": "(0,25) ",
+        "after": ""
+      },
+      {
+        "offset": 19954,
+        "before": "+/g,'",
+        "after": "*\\/\\s*/g,'/"
+      },
+      {
+        "offset": 73264,
+        "before": "0,25",
+        "after": "ответ"
+      },
+      {
+        "offset": 74904,
+        "before": "ответ: десятичной дробью (например 0,25) или этажной дробью справа",
+        "after": "число или заполни числитель и знаменатель дроби"
+      },
+      {
+        "offset": 85206,
+        "before": "",
+        "after": "<span style=\"flex-basis:100%\">В серию входят завершённые задачи без показа шагов, в том числе после подсказки или исправления ошибки.</span>"
+      }
+    ]
+  },
+  "trainers/oge-task12-formulas-trainer.html": {
+    "beforeSha256": "07f4ae156c07639477fe0051f4bd53258942a28b193853b103763cf6e2c89478",
+    "afterSha256": "0129d7ad2b3b3cb5c01cbb70f0e08fbc8d3d783fe1195f2b13e94882095ad1d5",
+    "changes": [
+      {
+        "offset": 22002,
+        "before": "guard=0;\n  while(unitRe.test(s)&&guard<5){s=s.replace(unitRe,'').trim();hadUnit=true;guard++}\n  s=s.replace(/\\s+/g,'').replace(/,/g,'.').replace(/^\\+/,'');\n  if(s===''||isNaN(Number(s)))return {value:null,hadUnit:hadUnit};\n  return {value:Number(s),hadUnit:hadUnit}",
+        "after": "unit=s.match(unitRe);\n  if(unit){s=s.slice(0,unit.index).trim();hadUnit=true;}\n  // Never concatenate separate digits or turn e-notation into an exam answer.\n  s=s.replace(/,/g,'.');\n  if(!/^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)$/.test(s)||!Number.isFinite(Number(s)))return {value:null,hadUnit:hadUnit};\n  return {value:Number(s),hadUnit:hadUnit,unit:unit?unit[0].trim().replace(/\\.$/,''):''};\n}\nfunction unitFeedback(p,task){\n  if(!p.hadUnit)return '';\n  if(task && task.story && task.story.includes('в ньютонах')){\n    if(p.unit==='н')return '';\n    var info=p.unit==='кг'?'Килограммы измеряют массу. ':'';\n    return info+'Найди в условии единицу силы. Силу измеряют в ньютонах (Н). Введи только число.';\n  }\n  return 'Проверь единицы по вопросу задачи. Как в бланке ОГЭ, запиши только число.'"
+      },
+      {
+        "offset": 107747,
+        "before": "",
+        "after": "  var issue=unitFeedback(p,task);\n  if(issue){showFeedback('warn',issue);return;}\n"
+      },
+      {
+        "offset": 114224,
+        "before": "",
+        "after": "parsed.hadUnit){feedback.textContent='На этом шаге введи только число.';return;}if("
+      },
+      {
+        "offset": 132867,
+        "before": "",
+        "after": "      if(p.hadUnit){showFeedback('info','На этом шаге введи только число.');return;}\n"
+      },
+      {
+        "offset": 139205,
+        "before": "",
+        "after": "    if(p.hadUnit){showFeedback('info','Запиши только число, без единиц. Попытка не потрачена.');return;}\n"
+      }
+    ]
+  },
+  "trainers/oge-task14-progressions.html": {
+    "beforeSha256": "7447e516294d94e7dc1193cbfdff5744990c20d7463ace699c4cf02b9078a54a",
+    "afterSha256": "e31a7a1fe1882e8a1e0aba419ad7328627e1c63b615d212c4740ffc8077692f8",
+    "changes": [
+      {
+        "offset": 30164,
+        "before": "",
+        "after": "// Согласуем слово только в готовом ответе. До проверки поле не подсказывает окончание числа.\nT14.answerUnit=task=>task.unit===\"открыток\"\n  ? plur(task.ans.n,[\"открытка\",\"открытки\",\"открыток\"])\n  : task.unit||\"\";\n"
+      },
+      {
+        "offset": 57670,
+        "before": "открыток. Каждый день она подписывает на одно и то же число открыток больше, чем в предыдущий день. За первый день Саша подписала \"+\n        N(a1)+\" открыток",
+        "after": "\"+W.plur(S,[\"открытку\",\"открытки\",\"открыток\"])+\". Каждый день она подписывает на одно и то же число открыток больше, чем в предыдущий день. За первый день Саша подписала \"+\n        N(a1)+\" \"+W.plur(a1,[\"открытку\",\"открытки\",\"открыток\"])+\""
+      },
+      {
+        "offset": 115331,
+        "before": "task.unit",
+        "after": "T.answerUnit(task)"
+      },
+      {
+        "offset": 155884,
+        "before": "task.unit||\"\"",
+        "after": "T.answerUnit(task)"
+      },
+      {
+        "offset": 172813,
+        "before": "task.unit||\"\"",
+        "after": "T.answerUnit(task)"
+      },
+      {
+        "offset": 176731,
+        "before": "",
+        "after": "    <div class=\"stat\">Ошибка обнуляет серию. Исправленный ответ начинает новую серию, если шаги не были показаны. Подсказки разрешены.</div>\n"
+      },
+      {
+        "offset": 181771,
+        "before": "(task.unit||\"\"",
+        "after": "T.answerUnit(task"
+      },
+      {
+        "offset": 184312,
+        "before": "task.unit||\"\"",
+        "after": "T.answerUnit(task)"
+      },
+      {
+        "offset": 188487,
+        "before": "r.t.unit||\"\"",
+        "after": "T.answerUnit(r.t)"
+      }
+    ]
+  },
+  "trainers/oge-task17-quadrilaterals.html": {
+    "beforeSha256": "fd4172be848c98ecec4c69dd4831da53b9b21f2728745c29855958f74bdb5fba",
+    "afterSha256": "1e632a2117ed556ff8d8cfe564595edb09a9d1af951cb84560a43fe6aa03b39a",
+    "changes": [
+      {
+        "offset": 107377,
+        "before": "+/g,'",
+        "after": "*\\/\\s*/g,'/"
+      },
+      {
+        "offset": 107650,
+        "before": "",
+        "after": "// Старые записи общей доски уже могли получить зачёт за «17,17».\n// Только при проверке и воспроизведении такой записи сохраняем исходный вердикт.\nfunction replayingLengthPair(task){\n  return task.key==='rhombHeightSegments' && task.ansFmt==='concat' &&\n    window.OgeGeometryBoard?.isApplyingState?.()===true;\n}\n"
+      },
+      {
+        "offset": 108147,
+        "before": "u=String(raw||'').replace(/[^\\d,.\\u002c]/g,'').replace(/[.,]/g,',');\n    const e=String(task.ans).replace(/[.,]/g,',');\n    return u===e || u.replace(/,/g,'')===e.replace(/,/g,''",
+        "after": "digits=String(raw??'').trim();\n    if(replayingLengthPair(task))return digits.replace(/\\D/g,'')===String(task.ans);\n    return /^\\d+$/.test(digits)&&digits===String(task.ans"
+      },
+      {
+        "offset": 132977,
+        "before": "",
+        "after": "    if(t.ansFmt==='concat'&&!replayingLengthPair(t)&&!/^\\d+$/.test(raw.trim())){fb.className='msg warn';fb.textContent='Запиши обе длины подряд, только цифрами. Проверь, что сумма отрезков равна стороне ромба.';return;}\n"
+      },
+      {
+        "offset": 139682,
+        "before": "",
+        "after": "    if(t.ansFmt==='concat'&&!/^\\d+$/.test(raw.trim())){fb.className='msg warn';fb.textContent='Запиши обе длины подряд, только цифрами. Проверь, что сумма отрезков равна стороне ромба.';return;}\n"
+      }
+    ]
+  },
+  "trainers/oge-task18-grid.html": {
+    "beforeSha256": "21917c2b3d7b44274d941e0d2c05188dbe897605660260c5512830cb4a7c6a2b",
+    "afterSha256": "244a051d747943f71ab6a2e7567b9a44edb6707ce2275b62d55899b79d2a2e31",
+    "changes": [
+      {
+        "offset": 19944,
+        "before": "+/g,'",
+        "after": "*\\/\\s*/g,'/"
+      },
+      {
+        "offset": 41960,
+        "before": "c",
+        "after": "с"
+      }
+    ]
+  },
+  "trainers/oge-task20-equations.html": {
+    "beforeSha256": "6c089599629810751b434e1ab7b059ba2ccc56f434f8da88ac2388e4099e99f6",
+    "afterSha256": "f653797d44b146b4aabeaf4a9781495ff944fb4126fb2e7f4456fd7c66ce9c7c",
+    "changes": [
+      {
+        "offset": 42161,
+        "before": "d==='') d='1",
+        "after": "!/^[+−-]?\\d+$/.test(n)||!/^[+−-]?\\d+$/.test(d))return '?"
+      },
+      {
+        "offset": 42256,
+        "before": "return dec.value.trim()",
+        "after": "// Не превращаем 1 1/2 в 11/2 при удалении пробелов в ядре.\n    var raw=dec.value.trim().replace(/−/g,'-');\n    var mixed=/^([+-]?)(\\d+)\\s+(\\d+)\\s*\\/\\s*(\\d+)$/.exec(raw);\n    if(mixed){\n      var d=BigInt(mixed[4]), n=BigInt(mixed[3]);\n      if(d===0n||n>=d)return '?';\n      return mixed[1]+(BigInt(mixed[2])*d+n)+'/'+d;\n    }\n    return /\\d\\s+\\d/.test(raw)?'?':raw"
+      },
+      {
+        "offset": 57714,
+        "before": " fb.className='fb no show'; fb.innerHTML=st.reasonText?st.reasonText(r):'Не сходится — попробуй ещё раз.';",
+        "after": "\n          if(cfg.onStepError)cfg.onStepError();\n          fb.className='fb no show';\n          fb.innerHTML=st.reasonText?st.reasonText(r):'Не сходится — попробуй ещё раз.';\n       "
+      },
+      {
+        "offset": 60168,
+        "before": "",
+        "after": "// Keep assistance attached to the displayed condition across new rounds and reloads.\nconst shownPracticeKey='mathExam.oge20.shownConditions.v1';\nconst shownPractice=new Set();\nfunction readShownPractice(){\n  try{\n    const entries=JSON.parse(localStorage.getItem(shownPracticeKey)||'[]');\n    if(Array.isArray(entries))for(const entry of entries.slice(-200)){\n      if(typeof entry==='string'&&entry.length<=4000)shownPractice.add(entry);\n    }\n    while(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);\n  }catch{}\n}\nfunction rememberShownPractice(condition){\n  if(window.OgeCourseSharedMode||condition.length>4000)return;\n  readShownPractice();\n  shownPractice.delete(condition);\n  shownPractice.add(condition);\n  if(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);\n  try{localStorage.setItem(shownPracticeKey,JSON.stringify([...shownPractice]));}catch{}\n}\nfunction wasShownPractice(condition){\n  if(window.OgeCourseSharedMode)return false;\n  readShownPractice();\n  return shownPractice.has(condition);\n}\n\n"
+      },
+      {
+        "offset": 64708,
+        "before": ";\n    function markRevealed(){if(done)return",
+        "after": ",corrected=false;\n    var condition=moduleKey+':'+(R.head||'')+':'+R.problemHTML;\n    function markRevealed(){if(done)return;rememberShownPractice(condition)"
+      },
+      {
+        "offset": 65225,
+        "before": "",
+        "after": "      var badDen=Array.from(wslot.querySelectorAll('.fracin')).find(function(f){\n        var d=f.querySelector('.fdenIn').value.trim();\n        return f.style.display!=='none' && (/^[+−-]?0+$/.test(d)||(!d&&f.querySelector('.fnumIn').value.trim()));\n      });\n      if(badDen){fb.className='fb no show';fb.textContent='Заполни знаменатель. На ноль делить нельзя.';badDen.querySelector('.fdenIn').focus();return;}\n"
+      },
+      {
+        "offset": 65726,
+        "before": "fb.className='fb ok show';fb.innerHTML=peeked?'Верно. Один из шагов был показан — самостоятельный зачёт не начисляется.':'<b>Верно!</b> '+(R.okNote||'');done=true;wslot.querySelectorAll('input,select,button').forEach(function(x){x.disabled=true;});if(!peeked){state.solved++;state.streak++;}refreshTop();ck.disabled=true;sh.disabled=true;nextBtn();}\n      else{ ",
+        "after": "\n        var repeated=!peeked&&wasShownPractice(condition);\n        if(repeated){peeked=true;state.streak=0;}\n        fb.className='fb ok show';fb.innerHTML=repeated?'Верно. Это условие уже разобрано. Попробуй новую задачу самостоятельно.':peeked?'Верно с помощью разбора. Самостоятельный зачёт не начисляется.':(corrected?'<b>Верно после исправления.</b> ':'<b>Верно!</b> ')+(R.okNote||'');done=true;wslot.querySelectorAll('input,select,button').forEach(function(x){x.disabled=true;});if(!peeked){state.solved++;state.streak++;}refreshTop();ck.disabled=true;sh.disabled=true;nextBtn();}\n      else{ corrected=true;"
+      },
+      {
+        "offset": 67315,
+        "before": "",
+        "after": "cfg.onStepError=function(){corrected=true;markRevealed();};"
+      },
+      {
+        "offset": 68112,
+        "before": "return {ok:M.checkInt(read(), Fr.fromInt(d.ans))};",
+        "after": "\n      var raw=read();\n      return {ok:M.checkInt(raw,Fr.fromInt(d.ans)),value:M.parseFrac(raw)};\n    },\n    reasonText:function(result){\n      var value=result.value;\n      if(!value)return 'Введи число. Если пока не знаешь ответ, открой подсказку и начни со знаменателя.';\n      if(value.eq(Fr.fromInt(linVal)))return 'Получена только часть '+lin+'. Сравни с вопросом. Что ещё надо прибавить?';\n      if(value.eq(Fr.fromInt(d.C-linVal)))return 'Проверь знак. Чтобы получить '+lin+', вычти числитель из произведения '+d.k+' на знаменатель. На другой стороне останется '+d.r+' − '+d.k+'·'+d.r+'.';\n      return 'Умножь '+d.k+' на каждое слагаемое знаменателя. Вычти из результата числитель и выдели '+lin+'.';\n    "
+      },
+      {
+        "offset": 69168,
+        "before": "Умножаем на знаменатель: '+num+' = '+d.k+'\\u00b7('+den+').</div>'+\n      '<div class=\"step\">2) Раскрываем и переносим всё влево — линейная часть:",
+        "after": "Дробь определена, значит '+den+' ≠ 0. Умножаем на знаменатель. Получаем '+num+' = '+d.k+'\\u00b7('+den+').</div>'+\n      '<div class=\"step\">2) Из правой части вычтем числитель. Соберём слагаемые с буквами. Получим '+lin+' = '+d.r+' − '+d.k+'·'+d.r+', то есть"
+      },
+      {
+        "offset": 73933,
+        "before": "Перенеси все слагаемые в одну сторону и приведи подобные так, чтобы слева получилось выражение",
+        "after": "Вычти левую часть равенства из правой и приравняй результат к нулю. Перенеси свободные числа направо, оставив слева"
+      },
+      {
+        "offset": 74399,
+        "before": "Собери подобные аккуратно: '+lin+' = '+linVal+'",
+        "after": "Для '+lin+' разность свободных чисел справа равна '+d.r+' − '+d.k+'·'+d.r+'. Сначала выполни умножение"
+      },
+      {
+        "offset": 138248,
+        "before": "Найдены не все корни — есть ещё. Добавь недостающие.';\n  if(r.reason==='extra') return 'Есть лишний корень, которого быть не должно. Проверь",
+        "after": "Проверь каждый множитель по отдельности. Какие ещё значения обращают хотя бы один из них в ноль? Добавь недостающие корни.';\n  if(r.reason==='extra') return 'Подставь каждый корень в исходное уравнение. Удали значение, для которого выражение не определено или равенство не выполняется"
+      },
+      {
+        "offset": 139173,
+        "before": "Решения не совпали. Проверь пары (x; y)",
+        "after": "Подставь каждую пару (x; y) сначала в первое уравнение, затем во второе. Обе части каждого равенства должны совпасть"
+      }
+    ]
+  },
+  "trainers/oge-task21-word-problems.html": {
+    "beforeSha256": "8a4b7abffe1fce7af1d28f125edd139758c25badaa874732636cfdc80dc59a76",
+    "afterSha256": "1c92658c305c8e1c7bf1afdee6b4ccc2b84c1fd8c06eb0050902762371e679d7",
+    "changes": [
+      {
+        "offset": 29324,
+        "before": "d=1n",
+        "after": "throw new RangeError('Знаменатель не может быть нулём')"
+      },
+      {
+        "offset": 35242,
+        "before": "",
+        "after": "fbk.setAttribute('role','status'); "
+      },
+      {
+        "offset": 35661,
+        "before": "\\s+/g,'",
+        "after": "−/g,'-"
+      },
+      {
+        "offset": 35840,
+        "before": "\\s/g,''), b=fd.value.trim().replace(/\\s/g,'');\n      if(!/^-?\\d+$/.test(a)||!/^\\d+$/.test(b)||b==='0'",
+        "after": "−/g,'-'), b=fd.value.trim();\n      if(!/^-?\\d+$/.test(a)||!/^\\d+$/.test(b)||BigInt(b)===0n"
+      },
+      {
+        "offset": 36555,
+        "before": "'впиши число",
+        "after": "fracMode?(/^0+$/.test(fd.value.trim())?'На ноль делить нельзя. Проверь знаменатель.':'Впиши целые числа в числитель и знаменатель. Знаменатель должен быть положительным.'):'Впиши число, например 2,5."
+      },
+      {
+        "offset": 37163,
+        "before": "'ещё раз'",
+        "after": "opts.retryText||'ещё раз';if(opts.onWrong)opts.onWrong()"
+      },
+      {
+        "offset": 168522,
+        "before": "){",
+        "after": ",p){\n  if(p?.viz?.kind==='seg'||p?.viz?.kind==='half'){\n    // Оставляем в модели время на полосках. Числовой ответ доступен в полном решении.\n    const cap=host.querySelector('.vizcard .vcap'),show=host.querySelector('.vizcard .vbtn');\n    if(cap&&show){\n      cap.hidden=true;\n      const clue=el('p','vizsub');clue.hidden=true;\n      clue.textContent='Сложи времена на полосках. На какое число нужно разделить весь путь?';\n      show.addEventListener('click',()=>{clue.hidden=false;});\n      cap.after(clue);\n    }\n  }\n  if(p?.viz?.kind==='seg'){\n    const title=host.querySelector('.vizcard .vt'),sub=host.querySelector('.vizcard .vizsub');\n    if(title)title.textContent='Сколько времени занял каждый участок?';\n    const labels=host.querySelectorAll('svg text[text-anchor=\"end\"]');\n    labels.forEach((label,i)=>{if(p.Ss[i])label.textContent=p.Ss[i]+' км при '+p.Vs[i]+' км/ч';});\n    if(sub)sub.textContent='Раздели длину каждого участка на его скорость. Сравни времена на полосках. Затем раздели весь путь на сумму времён.';\n  }\n  if(p?.viz?.kind==='half'){\n    const sub=host.querySelector('.vizcard .vizsub');\n    if(sub)sub.textContent='Для сравнения возьмём по '+lcm(p.v1,p.v2)+' км на каждую половину. Какой участок займёт больше времени? Нажми «Показать», чтобы проверить.';\n  }"
+      },
+      {
+        "offset": 170886,
+        "before": "",
+        "after": "  if(m.key==='t8'&&p.half){\n    const half=lcm(p.v1,p.v2),t1=half/p.v1,t2=half/p.v2;\n    return [\n      {t:'note',html:'Возьмём по '+half+' км на каждую половину. Если увеличить оба участка в одно и то же число раз, время увеличится во столько же раз, а средняя скорость не изменится.'},\n      {t:'num',q:'Сколько часов заняла первая половина при скорости '+p.v1+' км/ч?',ans:Rn.from(t1),unit:'ч',retry:'Раздели '+half+' км на '+p.v1+' км/ч.'},\n      {t:'num',q:'Сколько часов заняла вторая половина при скорости '+p.v2+' км/ч?',ans:Rn.from(t2),unit:'ч',retry:'Второй участок тоже равен '+half+' км.'},\n      {t:'num',q:'Весь путь равен '+(2*half)+' км. Найди среднюю скорость, используя оба времени.',ans:p.avgR,unit:'км/ч',allowFrac:true,retry:'Сложи '+t1+' ч и '+t2+' ч. Раздели весь путь на полученное время.',revealHTML:'<div class=\"eqline\">'+frac(2*half,t1+' + '+t2)+' = '+fmt(p.avgR)+' км/ч</div>'}\n    ];\n  }\n"
+      },
+      {
+        "offset": 176310,
+        "before": "",
+        "after": ",p"
+      },
+      {
+        "offset": 177689,
+        "before": "",
+        "after": ",curP"
+      },
+      {
+        "offset": 178716,
+        "before": "",
+        "after": "function retryAdvice(key,p,part){\n  switch(key){\n    case 't1':return 'Только первый велосипедист стоял '+p.tau+' мин. Переведи это время в часы. Сумма двух пройденных расстояний должна быть '+p.D+' км.';\n    case 't2':return 'На обратном пути скорость увеличилась на '+p.d+' км/ч. Прибавь остановку ко времени обратного пути. Совпало ли оно со временем поездки туда?';\n    case 't3':return 'Раздели '+p.D+' км на каждую из двух скоростей. Проверь, равна ли разность времён '+p.dt+' ч.';\n    case 't4':return 'Прими длину половины пути за S. Сравни время первого на пути 2S с суммой времён второго на двух участках по S.';\n    case 't5':return 'Первый бежал час, до конца круга осталось '+p.rem+' км. Второй завершил круг за (60 − '+p.tau+') мин. Запиши длину круга двумя способами.';\n    case 't6':return 'Сначала запиши скорость '+p.viz.legs[0].label+'. По течению скорость реки прибавляют к собственной, против течения вычитают. Затем найди время на первом участке длиной '+p.viz.legs[0].dist+' км.';\n    case 't7':return 'Поезд и пешеход движутся '+(p.toward?'навстречу друг другу. Сложи скорости.':'в одну сторону. Вычти из скорости поезда скорость пешехода.')+' Переведи результат из км/ч в м/с перед умножением на '+p.t+' с.';\n    case 't8':return p.half?'Половины пути одинаковые. Сравни время на каждой половине, взяв по '+lcm(p.v1,p.v2)+' км.':'Сначала раздели '+p.Ss[0]+' км на '+p.Vs[0]+' км/ч. Так же найди время на двух других участках.';\n    case 't9':return 'Раздели '+p.viz.amount+(p.viz.kind==='pipes'?' л':' дет.')+' на каждую производительность. Проверь, у кого меньше время и на сколько.';\n    case 't10':return 'При сушке масса сухого вещества сохраняется. Найди его долю до сушки (100% − '+p.pw+'%) и после неё (100% − '+p.qw+'%).';\n    case 't11':return part.unit==='кг'?'Найди массу кислоты в '+p.m1+' кг раствора. Раздели полученное в пункте а) число процентов на 100, затем умножь на массу раствора.':'При равных массах среднее двух концентраций равно '+p.d+'%. Сравни это с результатом смешивания '+p.m1+' кг и '+p.m2+' кг.';\n  }\n}\n// Keep assistance attached to the displayed condition across new rounds and reloads.\nconst shownPracticeKey='mathExam.oge21.shownConditions.v1';\nconst shownPractice=new Set();\nfunction readShownPractice(){\n  try{\n    const entries=JSON.parse(localStorage.getItem(shownPracticeKey)||'[]');\n    if(Array.isArray(entries))for(const entry of entries.slice(-200)){\n      if(typeof entry==='string'&&entry.length<=4000)shownPractice.add(entry);\n    }\n    while(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);\n  }catch{}\n}\nfunction rememberShownPractice(condition){\n  if(window.OgeCourseSharedMode||condition.length>4000)return;\n  readShownPractice();\n  shownPractice.delete(condition);\n  shownPractice.add(condition);\n  if(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);\n  try{localStorage.setItem(shownPracticeKey,JSON.stringify([...shownPractice]));}catch{}\n}\nfunction wasShownPractice(condition){\n  if(window.OgeCourseSharedMode)return false;\n  readShownPractice();\n  return shownPractice.has(condition);\n}\n\n"
+      },
+      {
+        "offset": 184071,
+        "before": "peeked=false,solvedThis=false,hintBuilt",
+        "after": "condition,repeated=false,peeked=false,solvedThis=false,hintBuilt=false,corrected"
+      },
+      {
+        "offset": 184710,
+        "before": "",
+        "after": "rememberShownPractice(condition);"
+      },
+      {
+        "offset": 184854,
+        "before": "peeked=false;solvedThis=false;hintBuilt=false;slot.innerHTML=m.statement(p)",
+        "after": "solvedThis=false;hintBuilt=false;corrected=false;slot.innerHTML=m.statement(p);\n    condition=m.key+':'+slot.textContent.replace(/\\s+/g,' ').trim();\n    repeated=wasShownPractice(condition);peeked=repeated"
+      },
+      {
+        "offset": 185611,
+        "before": "onDone:state=>{if(state==='peek'){scorePeek();nextB.style.display='';}doneCount++;if(doneCount>=parts.length){if(!peeked)scoreOK();nextB.style.display='';nextB.focus();}",
+        "after": "retryText:retryAdvice(m.key,p,part),\n        onWrong:()=>{corrected=true;if(!window.OgeCourseSharedMode){SCORE.streak=0;renderScore();}},\n        onDone:state=>{\n          if(state==='peek'){scorePeek();nextB.style.display='';}\n          else if(peeked||corrected)af.node.querySelector('.fbk').textContent=repeated?'Верно. Это условие уже разобрано. Попробуй новую задачу самостоятельно.':peeked?'Верно с помощью. Попробуй новую задачу самостоятельно.':'Верно после исправления.';\n          doneCount++;if(doneCount>=parts.length){if(!peeked)scoreOK();nextB.style.display='';nextB.focus();}\n        "
+      },
+      {
+        "offset": 186698,
+        "before": ");scorePeek();}",
+        "after": ",p);}scorePeek();"
+      }
+    ]
+  },
+  "trainers/oge-task22-functions-graphs.html": {
+    "beforeSha256": "7299d3766b7f6b475b20306b1653a368011839244d2184f6dea73ab4a220ed64",
+    "afterSha256": "cf86fb713572e59ef12526189a90d0fc3dc2aceb74c72cf14b40c69829453e4d",
+    "changes": [
+      {
+        "offset": 4320,
+        "before": "",
+        "after": ".levels[hidden],.btn[hidden],.mhelp[hidden]{display:none!important}\n"
+      },
+      {
+        "offset": 4562,
+        "before": "",
+        "after": "min-width:0;"
+      },
+      {
+        "offset": 38949,
+        "before": "(x1-x0)>16&&x%2",
+        "after": "x%Math.ceil(22/this.scale)"
+      },
+      {
+        "offset": 39151,
+        "before": "(y1-y0)>16&&y%2",
+        "after": "y%Math.ceil(17/this.scale)"
+      },
+      {
+        "offset": 47788,
+        "before": "",
+        "after": "  // Большие значения на хвостах графика можно отсечь, особые уровни — нельзя.\n  const levels=criticalMs(pieces).map(m=>m.toNum());\n  ymin=Math.min(ymin,-1,Math.floor(Math.min(...levels)-1));\n  ymax=Math.max(ymax,1,Math.ceil(Math.max(...levels)+1));\n"
+      },
+      {
+        "offset": 49554,
+        "before": "const v=dec.value.trim();if(v==='')return null;try{return Frac.fromNum(v.replace(',','.'));}catch(e){return null;}}\n  function readFrac(){const n=num.value.trim(),d=den.value.trim();if(n===''||d==='')return null;try{return new Frac(BigInt(n),BigInt(d));}catch(e){return null;}",
+        "after": "\n    const v=dec.value.trim().replace(/−/g,'-').replace(',','.');\n    if(!/^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+|\\d+\\s*\\/\\s*[+-]?\\d+)$/.test(v))return null;\n    try{return Frac.fromNum(v);}catch(e){return null;}\n  }\n  function readFrac(){\n    const n=num.value.trim().replace(/−/g,'-'),d=den.value.trim().replace(/−/g,'-');\n    if(!/^[+-]?\\d+$/.test(n)||!/^[+-]?\\d+$/.test(d))return null;\n    try{return new Frac(BigInt(n),BigInt(d));}catch(e){return null;}\n  "
+      },
+      {
+        "offset": 54819,
+        "before": "if(hx<xmin+1)xmin=Math.floor(hx-2);if(hx>xmax-1)xmax=Math.ceil(hx+2",
+        "after": "const rx=Math.ceil(Math.abs(hx)+1),ry=Math.ceil(Math.abs(hy)+1);\n  xmin=Math.min(xmin,-rx);xmax=Math.max(xmax,rx);\n  ymin=Math.min(ymin,-ry);ymax=Math.max(ymax,ry"
+      },
+      {
+        "offset": 55215,
+        "before": "let ymin=Math.min(spec.holeY,-2*spec.pN)-1.5; ymin=Math.max(Math.floor(ymin),-12",
+        "after": "const ymin=Math.floor(Math.min(spec.holeY,-2*spec.pN)-1.5"
+      },
+      {
+        "offset": 56678,
+        "before": "curSpec;",
+        "after": "throughHole,status,nav,lower,higher;\n  let stops=[],current=0;\n  function jump(level){\n    if(!level)return;\n    // Сохраняем дробь для подписи и вычислений, даже если она между двумя делениями.\n    slider.step='any';\n    slider.value=level.toNum();\n    redraw(level);\n  }\n  function levelStops(pieces){\n    const levels=criticalMs(pieces);\n    if(!levels.length)return [];\n    const result=[levels[0].sub(Fr(1))];\n    levels.forEach((v,i)=>{\n      if(i)result.push(v.add(levels[i-1]).div(Fr(2)));\n      result.push(v);\n    });\n    result.push(levels.at(-1).add(Fr(1)));\n    return result;\n  }"
+      },
+      {
+        "offset": 57606,
+        "before": "slider.addEventListener('input',()=>redraw()",
+        "after": "// Особую точку можно исследовать и с телефона, даже если наклон периодический.\n    throughHole=el('button','btn btn-step','Провести прямую через выколотую точку');\n    throughHole.type='button';throughHole.hidden=true;\n    status=el('p','mhelp');status.setAttribute('role','status');status.hidden=true;\n    throughHole.classList.add('through-hole');\n    throughHole.onclick=()=>jump(holeLevel());\n    nav=el('div','btn-row levels');nav.hidden=true;\n    lower=btn('btn-step','Уровень ниже',()=>jump(stops.slice().reverse().find(v=>v.toNum()<current-1e-10)));\n    higher=btn('btn-step','Уровень выше',()=>jump(stops.find(v=>v.toNum()>current+1e-10)));\n    nav.append(lower,higher,el('p','mhelp','Проверяй высоты вершин и границ частей графика. Сравни, сколько точек получается на самой границе и между соседними уровнями.'));\n    box.append(throughHole,nav,status);\n    slider.addEventListener('input',()=>{\n      slider.step=problem.kind==='hyperbola'?0.01:0.25;\n      redraw();\n    }"
+      },
+      {
+        "offset": 58832,
+        "before": "redraw(",
+        "after": "holeLevel(){\n    if(problem.kind!=='hyperbola')return null;\n    return problem.sub==='shift_m'?Fr(problem.C).sub(Fr(1).div(problem.xh)):problem.yh.div(problem.xh);\n  }\n  function redraw(exact"
+      },
+      {
+        "offset": 59065,
+        "before": "graphSpec(problem);curSpec=spec;\n    if(!withSlider){drawStatic(g,problem);return;}\n    const v=parseFloat(slider.value);\n    if(spec.type==='pieces'){drawStatic(g,problem);g.addMeasureH(v,spec.pieces);label.innerHTML=(spec.measure==='H'?'y = ':'y = ')+fmtNum(v);}\n    else if(spec.measure==='K'){drawStatic(g,problem);g.addLineK(v,spec.intersectK);label.innerHTML='y = '+fmtNum(v)+'·x';}\n    else{drawStatic(g,problem);g.addMeasureH(v,[],spec.intersectHm(v));label.innerHTML='y = '+fmtNum(v);}",
+        "after": "drawStatic(g,problem);\n    if(!withSlider)return;\n    const v=exact?exact.toNum():Number(slider.value);\n    current=v;\n    lower.disabled=!stops.some(m=>m.toNum()<v-1e-10);\n    higher.disabled=!stops.some(m=>m.toNum()>v+1e-10);\n    const formatted=exact&&100n%exact.d!==0n?exact.toString():String(Math.round(v*100)/100).replace('.',',');\n    const count=spec.type==='pieces'?g.addMeasureH(v,spec.pieces)\n      :spec.measure==='K'?g.addLineK(v,spec.intersectK):g.addMeasureH(v,[],spec.intersectHm(v));\n    label.textContent='y = '+formatted+(spec.measure==='K'?'·x':'');\n    const lineLabel=svg.querySelector('.measure-lab');\n    if(lineLabel)lineLabel.textContent='y='+formatted;\n    slider.setAttribute('aria-valuetext',label.textContent+'. Общих точек — '+count);\n    const hole=holeLevel();\n    const outside=[...svg.querySelectorAll('.xmark')].filter(point=>{\n      const x=Number(point.getAttribute('cx')),y=Number(point.getAttribute('cy'));\n      return x<0||x>g.W||y<0||y>g.H;\n    }).length;\n    status.hidden=false;\n    status.textContent='Общих точек — '+count+'. '\n      +(outside?'За краем рисунка осталось точек — '+outside+'. ':'')\n      +(hole?(Math.abs(hole.toNum()-v)<1e-10\n        ?'Прямая проходит через пустой кружок. Эту точку не считаем.'\n        :'Проследи за пустым кружком. Когда прямая проходит через него?'):'');"
+      },
+      {
+        "offset": 60561,
+        "before": "  function fmtNum(v){return (Math.round(v*100)/100).toString();}\n",
+        "after": ""
+      },
+      {
+        "offset": 60665,
+        "before": "if(spec.type==='pieces'){const r=specRange(spec);slider.min=r.ymin;slider.max=r.ymax;slider.step=0.",
+        "after": "throughHole.hidden=spec.type==='pieces';\n        nav.hidden=spec.type!=='pieces';\n        stops=nav.hidden?[]:levelStops(spec.pieces);\n        if(spec.type==='pieces'){const r=specRange(spec);slider.min=r.ymin;slider.max=r.ymax;slider.step=0.2"
+      },
+      {
+        "offset": 61138,
+        "before": "min(Math.ceil(kmax)+1,12);\n          slider.min=-kmax;slider.max=kmax;slider.step=0.05;slider.value=1;}\n        else{const r=hyperRange(spec.holeX,spec.fn);slider.min=r.ymin;slider.max=r.ymax;slider.step=0.25",
+        "after": "ceil(kmax)+1;\n          slider.min=-kmax;slider.max=kmax;slider.step=0.01;slider.value=1;}\n        else{const r=hyperRange(spec.holeX,spec.fn);slider.min=r.ymin;slider.max=r.ymax;slider.step=0.01"
+      },
+      {
+        "offset": 81501,
+        "before": "ямая y = kx идёт через начало и обычно пересекает",
+        "after": "и k &gt; 0 прямая y = kx пересекает полную"
+      },
+      {
+        "offset": 97928,
+        "before": "",
+        "after": "// Keep assistance attached to the displayed condition across new rounds and reloads.\nconst shownPracticeKey='mathExam.oge22.shownConditions.v1';\nconst shownPractice=new Set();\nfunction readShownPractice(){\n  try{\n    const entries=JSON.parse(localStorage.getItem(shownPracticeKey)||'[]');\n    if(Array.isArray(entries))for(const entry of entries.slice(-200)){\n      if(typeof entry==='string'&&entry.length<=4000)shownPractice.add(entry);\n    }\n    while(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);\n  }catch{}\n}\nfunction rememberShownPractice(condition){\n  if(window.OgeCourseSharedMode||condition.length>4000)return;\n  readShownPractice();\n  shownPractice.delete(condition);\n  shownPractice.add(condition);\n  if(shownPractice.size>200)shownPractice.delete(shownPractice.values().next().value);\n  try{localStorage.setItem(shownPracticeKey,JSON.stringify([...shownPractice]));}catch{}\n}\nfunction wasShownPractice(condition){\n  if(window.OgeCourseSharedMode)return false;\n  readShownPractice();\n  return shownPractice.has(condition);\n}\n\n"
+      },
+      {
+        "offset": 101590,
+        "before": "",
+        "after": "condition,repeated,"
+      },
+      {
+        "offset": 102138,
+        "before": "",
+        "after": "  let corrected=false;\n"
+      },
+      {
+        "offset": 102696,
+        "before": "",
+        "after": "checkedAnswer=false;"
+      },
+      {
+        "offset": 102812,
+        "before": "heckButton.disabled=false;helpBuilt=false;stepsBuilt=false;stmt.innerHTML=statementHtml(problem);makeInput();fb.className='fb';fb.textContent='';retryRow.innerHTML='';helpPanel.hidden=true;hint.setAttribute('aria-expanded','false');solDetails.open=false;stepsHost.innerHTML='';stepsBtn.hidden=false;}\n  hint.onclick=()=>{const opening=helpPanel.hidden;helpPanel.hidden=!opening;hint.setAttribute('aria-expanded',String(opening));if(opening&&!helpBuilt){gv.show(problem);helpBuilt=true;}};\n  stepsBtn.onclick=()=>{if(!stepsBuilt){renderStep(mod,stepsHost,problem,newProblem,()=>{peeked=true;});stepsBuilt=true;stepsBtn.hidden=true;}};\n  const checkButton=btn('btn-check','Проверить',()=>{if(solvedThis)return;const r=grade();if(r===null){feedback(fb,false,'','Собери ответ выше.');return;}score.tries++;if(r){solvedThis=true;ansHost.querySelectorAll('input,select,button').forEach(b=>b.disabled=true);checkButton.disabled=true;if(!peeked)score.solved++;feedback(fb,true,peeked?'Верно (ответ был показан).':'Верно!','');}else if(problem.kind==='piecewise",
+        "after": "orrected=false;checkButton.disabled=false;helpBuilt=false;stepsBuilt=false;stmt.innerHTML=statementHtml(problem);\n    condition=mod.id+':'+stmt.innerHTML;\n    repeated=wasShownPractice(condition);\n    makeInput();fb.className='fb';fb.textContent='';retryRow.innerHTML='';helpPanel.hidden=true;hint.setAttribute('aria-expanded','false');solDetails.open=false;stepsHost.innerHTML='';stepsBtn.hidden=false;}\n  hint.onclick=()=>{const opening=helpPanel.hidden;helpPanel.hidden=!opening;hint.setAttribute('aria-expanded',String(opening));if(opening&&!helpBuilt){gv.show(problem);helpBuilt=true;rememberShownPractice(condition);}};\n  stepsBtn.onclick=()=>{if(!stepsBuilt){renderStep(mod,stepsHost,problem,newProblem,()=>{peeked=true;rememberShownPractice(condition);});stepsBuilt=true;stepsBtn.hidden=true;}};\n  const checkButton=btn('btn-check','Проверить',()=>{\n    if(solvedThis)return;\n    const r=grade();\n    if(r===null){\n      feedback(fb,false,'',mod.answerKind==='atoms'\n        ?'Добавь значение или промежуток. Проверь порядок границ, запись чисел и знаменатели.'\n        :'Запиши каждое значение отдельно. Проверь, что знаменатель не равен нулю.');\n      return;\n    }\n    score.tries++;\n    if(!r)corrected=true;\n    if(r){solvedThis=true;ansHost.querySelectorAll('input,select,button').forEach(b=>b.disabled=true);checkButton.disabled=true;if(!repeated&&!peeked&&!helpBuilt)score.solved++;feedback(fb,true,peeked?'Верно (ответ был показан).':helpBuilt?'Верно с помощью графика. Реши следующую задачу без подсказки.':repeated?'Верно. Это условие уже разобрано. Попробуй новую задачу самостоятельно.':corrected?'Верно после исправления.':'Верно!','');}else if(problem.kind==='piecewise'||problem.kind==='modulus"
+      },
+      {
+        "offset": 105387,
+        "before": " feedback(fb,false,'','Пока не совпадает — проверь значения.');updScore();});row.appendChild(checkButton);\n  solDetails.appendChild(btn('btn-show','Показать ответ',()=>{peeked=true",
+        "after": "{\n      const x=problem.xh.toString();\n      const clue=problem.sub==='inv_kx'?'Подставь x = '+x+' в 1/x. С каким наклоном прямая из начала координат проходит через полученную точку?'\n        :problem.sub==='parab_kx'?'Проверь оба касания. Затем проведи прямую через пустой кружок при x = '+x+'.'\n        :'Сравни два уровня. К какому значению приближается график вдали от оси Oy? Какое значение исключили при x = '+x+'?';\n      feedback(fb,false,'',clue);\n    }updScore();});row.appendChild(checkButton);\n  solDetails.appendChild(btn('btn-show','Показать ответ',()=>{peeked=true;rememberShownPractice(condition)"
+      },
+      {
+        "offset": 106400,
+        "before": "",
+        "after": "  let checkedAnswer=false;\n  if(!window.OgeCourseSharedMode){\n    // Bind once to the persistent answer area, including values added later.\n    ansHost.addEventListener('input',()=>{checkedAnswer=false;});\n    ansHost.addEventListener('click',event=>{if(event.target.closest('button'))checkedAnswer=false;});\n    checkButton.addEventListener('click',()=>{checkedAnswer=true;});\n    ansHost.addEventListener('keydown',event=>{\n      if(event.key!=='Enter'||event.defaultPrevented||event.isComposing||event.keyCode===229||\n         event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||\n         !event.target.matches('input.v-dec,input.v-num,input.v-den'))return;\n      event.preventDefault();\n      if(event.repeat||checkedAnswer||checkButton.disabled||event.target.disabled)return;\n      checkButton.click();\n    });\n  }\n"
+      }
+    ]
+  },
+  "trainers/oge-task23-geometry-calculations.html": {
+    "beforeSha256": "86ecf98b7f79cb036fd3c9d8c4aced12b338e3f618131bcf69129c89b7439b2c",
+    "afterSha256": "d3a308d46699d9308290730ea423960c2372732bdf08569b40d2451326a24db3",
+    "changes": [
+      {
+        "offset": 20125,
+        "before": "",
+        "after": "<style>\n/* В режиме «Показать целиком» оставляем место для ввода под чертежом. */\n@media (max-width:540px){\n  .minimal-course .train-host .card>.q-text{margin-bottom:10px}\n  .minimal-course .train-host .card>.minimal-hint-toggle{margin:10px 0}\n  .minimal-course .train-host .card>.ans-row{margin-top:10px}\n  .minimal-course .train-host .card>.ocp-references details:not([open]){margin:4px 0}\n}\n</style>\n"
+      },
+      {
+        "offset": 28668,
+        "before": "",
+        "after": "−/g,'-');\n  const mixed=/^(-?)(\\d+)\\s+(\\d+)\\s*\\/\\s*(\\d+)$/.exec(s);\n  if(mixed){\n    const [,sign,whole,n,d]=mixed;\n    return +n<+d?(sign?-1:1)*(+whole+n/d):NaN;\n  }\n  if(/\\d\\s+\\d/.test(s))return NaN;\n  s=s.replace(/"
+      },
+      {
+        "offset": 52176,
+        "before": "",
+        "after": "// Выбираем свободную длину BC так, чтобы перпендикуляр из C попадал внутрь AD.\n// В условии и в интерактивном построении используем одну и ту же трапецию.\nfunction trapLegPoints({al,be,CD}){\n  const alpha=al*Math.PI/180,beta=be*Math.PI/180,h=CD*Math.sin(beta);\n  const A={x:h/Math.tan(alpha),y:0},B={x:0,y:h};\n  const C={x:A.x+0.8*h,y:h},D={x:C.x-CD*Math.cos(beta),y:0};\n  return {A,B,C,D};\n}\n"
+      },
+      {
+        "offset": 53776,
+        "before": "al=p.al,be=p.be,CD=p.CD,h=CD*Math.sin(be*Math.PI/180);const AB=h/Math.sin(al*Math.PI/180);\n    const BC=Math.max(h*0.9, (AB*Math.cos(al*Math.PI/180)+CD*Math.cos(be*Math.PI/180))*0.55+h*0.3);\n    const B={x:0,y:h},C={x:BC,y:h};\n    const D={x:C.x-CD*Math.cos(be*Math.PI/180),y:0};\n    const A={x:B.x+AB*Math.cos(al*Math.PI/180),y:0}",
+        "after": "{al,be,CD}=p,{A,B,C,D}=trapLegPoints(p)"
+      },
+      {
+        "offset": 54197,
+        "before": "",
+        "after": "    f.assert('Трапеция выпукла, основание высоты из C внутри AD',B.x<C.x&&A.x<C.x&&C.x<D.x&&B.y>A.y);\n"
+      },
+      {
+        "offset": 54681,
+        "before": "Высота трапеции из вершины C: h = CD·sin C = ${p.CD}·sin ${p.be}° = ${fmt(h)}.`,\n    `Та же высота из вершины B: h = AB·sin B, значит AB = h / sin ",
+        "after": "Опустим из C перпендикуляр на AD. Угол при D равен 180° − ${p.be}° = ${180-p.be}°, а sin D = sin C. Поэтому h = CD·sin C = ${p.CD}·sin ${p.be}° ≈ ${fmt(h)}.`,\n    `Опустим из A перпендикуляр на BC. Он равен той же высоте, ведь основания параллельны. Получаем h = AB·sin B, значит A"
+      },
+      {
+        "offset": 55836,
+        "before": "Проведя высоты из B и C к основанию AD, получаем одну и ту же высоту трапеции: h = CD·sin C = AB·sin B. Отсюда AB = CD·sin C / sin B. Синусы 30°,45°,60°,120°,135°,150° дают ответ в виде корня.",
+        "after": "Опусти из C перпендикуляр на AD. Найди угол при D, вспомнив, что сумма углов C и D равна 180°. Какая сторона в этом прямоугольном треугольнике лежит напротив угла D?"
+      },
+      {
+        "offset": 56687,
+        "before": "углы ромба",
+        "after": "острый угол ромба. Введите одно число в градусах"
+      },
+      {
+        "offset": 57371,
+        "before": "ang(B,A,Cc,{txt:'?',r:17,n:1",
+        "after": "rt(O,B,Cc,{col:CO.red"
+      },
+      {
+        "offset": 58336,
+        "before": "угол A = 2·${phi}° = <b>${2*phi}°</b>. Тогда углы ромба: <b>${2*phi}°, ${180-2*phi}°, ${2*phi}°, ${180-",
+        "after": "искомый острый угол A = 2·${phi}° = <b>${"
+      },
+      {
+        "offset": 58521,
+        "before": "только половина угла (∠OAH). Диагональ делит угол ромба пополам, поэтому сам угол вдвое больше: ${2*phi}°.`",
+        "after": "угол OAH. Диагональ делит угол ромба пополам. Сколько таких углов в угле BAD?`},\n    {v:180-2*phi,m:'Получился тупой угол. Вспомни, чему равна сумма двух соседних углов ромба.'"
+      },
+      {
+        "offset": 59074,
+        "before": "||ansEq(val,180-a)",
+        "after": ""
+      },
+      {
+        "offset": 88975,
+        "before": "Коэффициент применён наоборот. Так как AC больше BC в '+fmt(p.k)+' раз, KP меньше AK: KP = AK / '+fmt(p.k)+'.",
+        "after": "Сравни KP и AK. Им соответствуют CB и AC, причём AC больше CB в '+fmt(p.k)+' раза. Должен ли KP быть больше AK?"
+      },
+      {
+        "offset": 89400,
+        "before": "С общим углом A треугольники AKP и ACB подобны с коэффициентом BC : AC = 1 : k",
+        "after": "Угол A общий. При переходе от △ACB к △AKP коэффициент подобия равен AK / AC = KP / CB. По условию AC = k·BC. Подставь это в пропорцию и вырази KP"
+      },
+      {
+        "offset": 91875,
+        "before": "Коэффициент наоборот: AB больше BC, поэтому KP = AP / '+fmt(p.m)+' (меньше AP).",
+        "after": "Сравни KP и AP. Им соответствуют CB и AB, причём AB больше BC в '+fmt(p.m)+' раза. Должен ли KP быть больше AP?"
+      },
+      {
+        "offset": 92135,
+        "before": "K, B, C, P концикличны, значит ∠APK = ∠ABC. С общим углом A треугольники APK и ABC подобны с коэффициентом BC : AB = 1 : m, поэтому KP = AP / m",
+        "after": "Точки K, B, C, P лежат на одной окружности, значит ∠APK = ∠ABC. Угол A общий. При переходе от △ABC к △APK коэффициент подобия равен AP / AB = KP / CB. Подставь AB = m·BC в пропорцию и вырази KP"
+      },
+      {
+        "offset": 106577,
+        "before": "Проведём высоту из вершины C к нижнему основанию. Высота трапеции <b>h = CD·sin C</b> = '+p.CD+'·sin '+p.be+'°. Чему равна h? (можно десятичной дробью)',\n   tip:'sin '+p.be+'° = '+fmt(S30[p.be])+', умножь на '+p.CD+'.',ok:'Верно: боковая сторона × синус угла при основании даёт высоту.',res:'h = '+fmt(h)},\n  {t:'num',ans:AB,accept:v=>ansEq(v,AB),q:'Та же высота получается из вершины B: <b>h = AB·sin B</b>, значит AB = h / sin B = h / sin '+p.al+'°. Найди AB точно — в виде k√m.',\n   tip:'Раздели '+fmt(h)+' на sin '+p.al+'° = '+fmt(S30[p.al])+'",
+        "after": "В прямоугольном треугольнике CHD высота CH лежит напротив угла D. Так как ∠D = 180° − '+p.be+'°, то sin D = sin C. Высота трапеции <b>h = CD·sin C</b> = '+p.CD+'·sin '+p.be+'°. Чему равна h? (можно десятичной дробью)',\n   tip:'Замени sin '+p.be+'° на sin '+(180-p.be)+'°. Умножь точное значение синуса на '+p.CD+'.',ok:'Верно: боковая сторона × синус угла при основании даёт высоту.',res:'h = '+fmt(h)},\n  {t:'num',ans:AB,accept:v=>ansEq(v,AB),q:'Проведи из A перпендикуляр к BC. Его длина равна той же высоте, так что <b>h = AB·sin B</b>, значит AB = h / sin B = h / sin '+p.al+'°. Найди AB точно — в виде k√m.',\n   tip:'Чтобы не потерять точность, раздели '+p.CD+'·sin '+(180-p.be)+'° на sin '+p.al+'° без округления"
+      },
+      {
+        "offset": 108372,
+        "before": "sin∠OAH = '+fmt(s)+' ⟹ ∠OAH = arcsin('+fmt(s)+').',ok:'Верно: sin∠OAH = d / (D/2).',res:'∠OAH = '+phi+'°'},\n  {t:'num',ans:2*phi,accept:v=>ansEq(v,2*phi)||ansEq(v,180-2*phi),q:'Диагональ ромба — <b>биссектриса</b> его угла. Значит угол вершины A = 2·∠OAH. Чему он равен?',\n   tip:'2 · '+phi+'°.',ok:'Готово! Угол ромба = 2·'+phi+'° = '+(2*phi)+'°, а соседний = '+(180-2*phi)+'°. Итог: '+(2*phi)+'° и '+(180-2*phi)+'°.',res:'углы: '+(2*phi)+'° и '+(180-",
+        "after": "В таблице синусов найди число '+fmt(s)+'. Какому острому углу оно соответствует?',ok:'Верно: sin∠OAH = d / (D/2).',res:'∠OAH = '+phi+'°'},\n  {t:'num',ans:2*phi,accept:v=>ansEq(v,2*phi),q:'Диагональ ромба — <b>биссектриса</b> его угла. Значит угол вершины A = 2·∠OAH. Чему он равен?',\n   tip:'Какой угол получили на предыдущем шаге? Удвой его.',ok:'Острый угол ромба равен 2·'+phi+'° = '+(2*phi)+'°.',res:'∠BAD = '+("
+      },
+      {
+        "offset": 121930,
+        "before": "углы",
+        "after": "острый угол"
+      },
+      {
+        "offset": 134560,
+        "before": "{const a=S.calc(p);return fmt(a)+'° и '+fmt(180-a)+'°';}",
+        "after": "return fmt(S.calc(p))+'°';"
+      },
+      {
+        "offset": 136573,
+        "before": "'decimal');inp.placeholder=",
+        "after": "task.sub==='trapLeg'||!isDec2(S.calc(task.p))?'text':'decimal');inp.placeholder=task.sub==='trapLeg'?'например, 3√2':"
+      },
+      {
+        "offset": 139719,
+        "before": "'');\n      if(mode==='train'&&!shown",
+        "after": "missed?' (после исправления)':'');\n      if(mode==='train'&&!shown&&!gaveHint"
+      },
+      {
+        "offset": 143118,
+        "before": "",
+        "after": ":shown||gaveHint"
+      },
+      {
+        "offset": 146674,
+        "before": "al=p.al,be=p.be,CD=p.CD,h=CD*Math.sin(be*Math.PI/180),AB=h/Math.sin(al*Math.PI/180);\n  const BC=Math.max(h*0.9,(AB*Math.cos(al*Math.PI/180)+CD*Math.cos(be*Math.PI/180))*0.55+h*0.3);\n  const B={x:0,y:h},C={x:BC,y:h},D={x:C.x-CD*Math.cos(be*Math.PI/180),y:0},A={x:B.x+AB*Math.cos(al*Math.PI/180),y:0}",
+        "after": "{A,B,C,D}=trapLegPoints(p)"
+      },
+      {
+        "offset": 148388,
+        "before": "",
+        "after": "  // CH — общий перпендикуляр к основаниям. Нижний знак относится к △CHD.\n  const atC=eln('path',{d:'M'+(SC.x-11)+' '+SC.y+' v11 h11',fill:'none',stroke:CO.red,'stroke-width':1.8,opacity:0});\n  svg.appendChild(atC);\n  const nameH=eln('text',{x:SC.x,y:baseY+19,'font-size':14,'font-weight':700,'text-anchor':'middle',fill:CO.ink,opacity:0});\n  nameH.textContent='H';svg.appendChild(nameH);\n"
+      },
+      {
+        "offset": 149703,
+        "before": "-sq)+' '+(baseY-sq)+' L'+(footX-",
+        "after": "+sq)+' '+(baseY-sq)+' L'+(footX+"
+      },
+      {
+        "offset": 150144,
+        "before": "{ra.setAttribute('d',raPath());ra.setAttribute('opacity',1);}else ra.setAttribute('opacity',0",
+        "after": "ra.setAttribute('d',raPath());\n    [ra,atC,nameH].forEach(mark=>mark.setAttribute('opacity',perp?1:0)"
+      },
+      {
+        "offset": 153214,
+        "before": "О прогрессе: подсказки ничего не отнимают</summary><div>Баллов и «звёздочек» здесь нет. Задача засчитывается как решённая, если ответ получен без показа решения; ошибка, исправленная самостоятельно, этому не мешает. Если показан шаг с готовым числом («🪜 Шаг за шагом», «Показать шаг») или всё решение («Сдаюсь — решение»), задача отмечается «решение показано» — к такому типу стоит вернуться",
+        "after": "Как учитывается решение</summary><div>Если решаешь задачу целиком, можно исправить ошибку самостоятельно. Если открываешь подсказку к формуле, шаг с решением или весь ответ, попробуй затем решить новую задачу без помощи. В режиме «Веду по шагам» засчитываются задачи, в которых все шаги выполнены с первой попытки и без показа результата"
+      },
+      {
+        "offset": 160655,
+        "before": "",
+        "after": "&&!missed"
+      },
+      {
+        "offset": 160706,
+        "before": "/* все числа шагов ввёл ученик, ничего не показано — задача решена (по шагам) */\n    if(clean){CP.solvedOne(task.sub); if(!missed)",
+        "after": "if(clean){CP.solvedOne(task.sub);"
+      },
+      {
+        "offset": 161001,
+        "before": "собрано — метод закреплён",
+        "after": "разобрано с помощью. Попробуй другую задачу сам.':missed?'Ошибки исправлены. Проверь себя на другой задаче"
+      },
+      {
+        "offset": 161408,
+        "before": "'solved",
+        "after": "clean?'solved':'solved_hint"
+      },
+      {
+        "offset": 164350,
+        "before": "",
+        "after": "!isDec2(st.ans)?'text':"
+      }
+    ]
+  },
+  "trainers/oge-task8-powers-roots.html": {
+    "beforeSha256": "5e3aa3774ff199fc590575f9d383dcd9ec6f89f1d607be73bfdc4fcad611071e",
+    "afterSha256": "283d19f96de3054d418d2713cc4c5f21fb23a5d8416f10e66a1bd6032472fe3c",
+    "changes": [
+      {
+        "offset": 126386,
+        "before": "У каждой задачи есть «Решить по шагам» — та же задача, разобранная на проверяемые шаги; решённая по шагам без показа засчитыв",
+        "after": "Кнопка «Хочешь подсказку?» открывает решение по шагам. Если выполнишь все шаги без показа ответа, задача засчит"
+      },
+      {
+        "offset": 129835,
+        "before": "е выходит — «Решить по шагам»: ступени открываются по одной",
+        "after": "ажми «Хочешь подсказку?», чтобы решить задачу по шагам"
+      }
+    ]
+  },
+  "trainers/oge-task9-equations.html": {
+    "beforeSha256": "3edbd3652fbcbf69571066a5a577eb9c170d95981ec13a69449c059795132f12",
+    "afterSha256": "00ca209924a4df56cd99c1021bf3ec1d49790833b681faa4a45ce3cd4b1e92b5",
+    "changes": [
+      {
+        "offset": 205291,
+        "before": "",
+        "after": "explicit=false"
+      },
+      {
+        "offset": 205383,
+        "before": "if(!hintUsed){hintUsed=true;tally.hinted++;onTally();if(tally.onHint)tally.onHint();}",
+        "after": "// Manipulating a model affects this attempt only. An explicit hint\n    // must still be recorded if the learner explored the model first.\n    if(hintUsed&&!explicit)return;\n    if(!hintUsed){hintUsed=true;tally.hinted++;onTally();}\n    if(tally.onHint)tally.onHint(explicit);"
+      },
+      {
+        "offset": 205938,
+        "before": "",
+        "after": "true"
+      },
+      {
+        "offset": 206630,
+        "before": "",
+        "after": "true"
+      },
+      {
+        "offset": 208976,
+        "before": "done.innerHTML=",
+        "after": "const prior=opts.previousHelp&&opts.previousHelp();\n      done.innerHTML=prior==='shown'&&!tally.shown?'Готово. Ранее ты уже открывал шаг этой задачи.':\n        !prior &&"
+      },
+      {
+        "offset": 265428,
+        "before": "filteredTasks().forEach(t=>list.appendChild(makeMaraCard(t, paintProgress",
+        "after": "const previousHelp=marathonHelp();\n    filteredTasks().forEach(t=>list.appendChild(makeMaraCard(t, paintProgress, previousHelp[t.id]"
+      },
+      {
+        "offset": 266206,
+        "before": "function makeMaraCard(t, onProgress",
+        "after": "// Счётчики марафона действуют на открытой странице. При повторе той же\n// карточки учитываем помощь из ветки тренажёра, без хранения самих ответов.\nfunction marathonHelp(){\n  const record=CP.readAll()[TID];\n  return CP.isObj(record)&&CP.isObj(record.maraHelp)?record.maraHelp:{};\n}\n\nfunction makeMaraCard(t, onProgress, previousHelp"
+      },
+      {
+        "offset": 269086,
+        "before": "",
+        "after": "  const note=elt('p','pen-note');\n  note.hidden=true;\n  ansField.before(note);\n  function applyHelp(kind,unsaved=false){\n    if(maraState.solved.has(t.id))return;\n    if(kind==='shown')st.shown=true;\n    if(kind==='hint')st.hinted=true;\n    if(!st.shown&&!st.hinted)return;\n    note.hidden=false;\n    note.textContent=(st.shown\n      ?'Шаг уже показан. Проверь ответ здесь, а для самостоятельного решения выбери другое задание.'\n      :'Подсказка уже была. Правильный ответ пойдёт в счёт решённых с подсказкой.')\n      +(unsaved?' Не удалось сохранить отметку о помощи. Она действует до закрытия или обновления страницы.':'');\n  }\n  applyHelp(previousHelp);\n  function recordHelp(kind){\n    if(maraState.solved.has(t.id))return;\n    const flag=st.shown?'shown':kind;\n    applyHelp(flag);\n    if(CP.RO||window.OgeCourseSharedMode)return;\n    CP.saveRec(rec=>{\n      if(!CP.isObj(rec.maraHelp))rec.maraHelp={};\n      if(rec.maraHelp[t.id]!=='shown')rec.maraHelp[t.id]=flag;\n    });\n    const saved=marathonHelp()[t.id];\n    applyHelp(saved,saved!=='shown'&&saved!==flag);\n  }\n"
+      },
+      {
+        "offset": 270584,
+        "before": "",
+        "after": "    // Ученик мог посмотреть разбор в другой вкладке.\n    const saved=marathonHelp()[t.id];\n    if(saved==='shown'||saved==='hint')applyHelp(saved);\n"
+      },
+      {
+        "offset": 271551,
+        "before": " if(!st.verdict&&!st.shown){ st.verdict='miss'; CP.mlog(t.fam,false); }",
+        "after": "\n    if(!st.verdict&&!st.shown&&marathonHelp()[t.id]!=='shown'){ st.verdict='miss'; CP.mlog(t.fam,false); }\n "
+      },
+      {
+        "offset": 272383,
+        "before": "){ st.hinted=true; helped(); },\n    onShow(){ st.shown=true; helped(); }",
+        "after": "explicit){ if(explicit)recordHelp('hint');else st.hinted=true; helped(); },\n    onShow(explicit){ if(explicit)recordHelp('shown');else st.shown=true; helped(); },\n    previousHelp:()=>st.shown?'shown':st.hinted?'hint':''"
+      }
+    ]
+  },
+  "trainers/oge13-inequalities-series.html": {
+    "beforeSha256": "b3e7d997e9e5b4827440ef468d325f6fca5f28131bcef2602e7d950d9e06d0fa",
+    "afterSha256": "a5e1f2b2239d0ddbe24345678b63139fb5bf67c380dac5511a4cd29b9c1b44f0",
+    "changes": [
+      {
+        "offset": 15975,
+        "before": "",
+        "after": "const assistedKey='mathExam.oge13.assisted.v1';\nconst assistedTasks=new Set();\nfunction readAssistedTasks(){\n if(window.OgeCourseSharedMode)return;\n try{\n  const values=JSON.parse(localStorage.getItem(assistedKey)||'[]');\n  if(Array.isArray(values))for(const value of values){\n   if(typeof value!=='string')continue;\n   const match=/^(linear|quad|graph|special|systems):(\\d+)$/.exec(value);\n   if(match&&Number(match[2])<DATA[match[1]].length)assistedTasks.add(value);\n  }\n }catch{}\n}\nfunction markAssisted(){\n if(window.OgeCourseSharedMode)return;\n readAssistedTasks();\n assistedTasks.add(mod+':'+idx[mod]);\n try{localStorage.setItem(assistedKey,JSON.stringify([...assistedTasks]));}catch{}\n}\n"
+      },
+      {
+        "offset": 28296,
+        "before": "",
+        "after": "function incorrectFeedback(t){\n const fallback='Пока не сходится. Можно изменить ответ или открыть подсказку.';\n if(mod==='linear'){\n  const source=T13L.source(t);\n  if(!source)return fallback;\n  const onLeft=choice=>choice.startsWith('(−∞; ');\n  const edge=choice=>onLeft(choice)?choice.split('; ')[1].slice(0,-1):choice.slice(1,choice.indexOf(';'));\n  if(edge(selectedChoice)!==edge(t.ans)||onLeft(selectedChoice)===onLeft(t.ans))return fallback;\n  const limit=T13L.number(source.boundary);\n  const probe=onLeft(selectedChoice)?Math.ceil(limit)-1:Math.floor(limit)+1;\n  const reason=T13L.number(source.a)<0?'Если после переноса x влево делишь на отрицательное число, знак меняется. ':'';\n  return 'Граница найдена верно, но луч направлен в другую сторону. '+reason+\n    'Подставь x = '+T13L.fmt(probe)+' из выбранного луча в исходное неравенство.';\n }\n if(mod==='quad'){\n  const expected=correctZones(t);\n  const outside=selectedZones[0]&&!selectedZones[1]&&selectedZones[2];\n  const inside=!selectedZones[0]&&selectedZones[1]&&!selectedZones[2];\n  if(outside&&expected[1]){\n   const probe=T13L.div(T13L.add(T13L.q(t.l1),T13L.q(t.l2)),T13L.q(2));\n   return 'Ты выбрал два внешних промежутка. Проверь знак выражения между корнями, например при x = '+T13L.html(probe)+'.';\n  }\n  if(inside&&!expected[1]){\n   const probe=Math.floor(t.r2)+1;\n   return 'Ты выбрал только средний промежуток. Проверь знак выражения за правым корнем при x = '+T13L.fmt(probe)+'.';\n  }\n }\n return fallback;\n}\n"
+      },
+      {
+        "offset": 30442,
+        "before": " checked=ok;if(!ok||!revealedSteps)rec(ok);setMsg(ok?(revealedSteps?'Верно! Решено с пошаговым объяснением. Для самостоятельной проверки выбери другое задание.':'Верно!'):'Пока не сходится. Можно изменить ответ или открыть подсказку.',ok?'ok':'err');renderAll();\n",
+        "after": " readAssistedTasks();\n const assisted=revealedSteps>0||assistedTasks.has(mod+':'+idx[mod]);\n checked=ok;if(!ok||!assisted)rec(ok);setMsg(ok?(assisted?'Верно! Решено с пошаговым объяснением. Для самостоятельной проверки выбери другое задание.':'Верно!'):incorrectFeedback(t),ok?'ok':'err');renderAll();\n"
+      },
+      {
+        "offset": 37316,
+        "before": "function revealWorkedStep(){revealedSteps=Math.min(workedSteps(mod,current(),idx[mod]).length,revealedSteps+1);renderWorkedSteps();}\nfunction showSolution(){const t=current();solution=true;checked=true;hintOpen=true;if(mod==='quad'){selectedZones=correctZones(t).slice();setMsg('Ответ: '+mathHtml(answerText(t)),'warn')}else{selectedChoice=t.ans;setMsg('Ответ: '+mathHtml(t.ans),'warn')}renderAll();}\n",
+        "after": "function revealWorkedStep(){markAssisted();revealedSteps=Math.min(workedSteps(mod,current(),idx[mod]).length,revealedSteps+1);renderWorkedSteps();}\nfunction showSolution(){markAssisted();const t=current();solution=true;checked=true;hintOpen=true;if(mod==='quad'){selectedZones=correctZones(t).slice();setMsg('Ответ: '+mathHtml(answerText(t)),'warn')}else{selectedChoice=t.ans;setMsg('Ответ: '+mathHtml(t.ans),'warn')}renderAll();}\n"
+      }
+    ]
+  },
+  "trainers/rounding-stepwise.html": {
+    "beforeSha256": "e99cdb6569b36a292068795d251396c738d35f262bfda74816557cf5ddd54743",
+    "afterSha256": "adf80fca332630fa2f835a98512e38063ddce02a2ab332aed3da49ad7b7caff7",
+    "changes": [
+      {
+        "offset": 21789,
+        "before": "var s=String(v).replace(/\\s/g,'').replace(',','.');return /^\\d+(?:\\.\\d+)?$/.test(s)?Number(s):NaN",
+        "after": "\n var s=String(v).trim().replace(',','.');\n // Spaces may group thousands but cannot merge unrelated digits.\n if(!/^(?:\\d+|\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+)(?:\\.\\d+)?$/.test(s))return NaN;\n return Number(s.replace(/[ \\u00a0\\u202f]/g,''));\n"
+      },
+      {
+        "offset": 22836,
+        "before": "Введи только число. Для дробной части можно поставить запятую",
+        "after": "Проверь запись числа. Пробелом можно отделить группу из трёх цифр. Дробную часть отдели запятой"
+      }
+    ]
+  }
+}

@@ -141,7 +141,30 @@ test('all seven sections and every lesson/task render with the authored answer f
  const dom=await boot(),w=dom.window,d=w.document;
  assert.equal(d.querySelectorAll('.grid .card').length,8,'seven official entries, including finance, plus optimization');
  for(const lesson of bank){await go(w,'lesson/'+lesson.id);assert.equal(d.querySelectorAll('.task-link').length,lesson.tasks.length);assert(d.querySelector('a[href="'+w.ProfileExamMap.hash(w.ProfileExamMap.fromLegacyPartTwo(lesson.exam))+'"]'));}
- for(const lesson of bank)for(const [index,task] of lesson.tasks.entries()){await go(w,'task/'+task.id+'/independent');assert.equal(d.querySelectorAll('[data-final]').length,equationFields.forTask(lesson,task,'independent',index>=3)?.fields.length??(index>=3?(api.independentSet(task)?.length??(task.independentFinal?1:task.final.length)):task.final.length),task.id);assert(d.querySelector('#proof-draft'),task.id+' proof');assert.match(d.querySelector('.proof-status').textContent,/требует проверки/);}
+ let fullSets=0;
+ for(const lesson of bank)for(const [index,task] of lesson.tasks.entries()){
+  const is15=task.id.startsWith('p16-');
+  // Task 15 retains every authored field in teaching mode. Its blind mode
+  // must not reveal the number of endpoints, even for an introductory item.
+  if(is15){
+   await go(w,'task/'+task.id+'/guided');
+   assert.equal(d.querySelectorAll('[data-final]').length,task.final.length,task.id+' authored fields');
+   assert(d.querySelector('#step-form'),task.id+' steps');
+   assert(d.querySelector('#proof-draft'),task.id+' guided proof');
+  }
+  await go(w,'task/'+task.id+'/independent');
+  if(is15){
+   assert.equal(d.querySelectorAll('[data-final]').length,1,task.id+' entire solution set');
+   assert.equal(api.independentSet(task)[0].answerFormat,'complete-set',task.id);
+   assert(!d.querySelector('#step-form'),task.id+' no guided hints');
+   fullSets++;
+  }else{
+   assert.equal(d.querySelectorAll('[data-final]').length,equationFields.forTask(lesson,task,'independent',index>=3)?.fields.length??(index>=3?(api.independentSet(task)?.length??(task.independentFinal?1:task.final.length)):task.final.length),task.id);
+  }
+  assert(d.querySelector('#proof-draft'),task.id+' proof');
+  assert.match(d.querySelector('.proof-status').textContent,/требует проверки/);
+ }
+ assert.equal(fullSets,36);
  w.close();
 });
 

@@ -25,16 +25,18 @@ module.exports = async function verifyNavigatorDialogue(page, origin) {
   await page.goto(origin + '/', {waitUntil:'load'});
   const host = page.locator('#maxexam-public-assistant');
   const input = host.locator('textarea');
-  const mode = host.getByRole('checkbox', {name:'Отправлять вопросы серверу MathExam'});
+  const mode = host.getByRole('checkbox', {name:'Разрешить отправку вопросов в MathExam для поиска по сайту', exact:true});
   async function ask(message) {
     await input.fill(message);
     await input.press('Enter');
   }
   await host.locator('.launcher').click();
   assert.equal(await mode.isChecked(), false);
+  assert.equal(await host.locator('.role-label').innerText(), 'Поиск по сайту · в браузере');
   await ask('Хочу научиться делить');
   assert.equal(await page.evaluate(() => window.requests.length), 0);
   await mode.check();
+  assert.equal(await host.locator('.role-label').innerText(), 'Поиск по сайту · с отправкой вопросов');
   await ask('Да, именно на двузначное');
   const request = await page.evaluate(() => window.requests[0]);
   assert.equal(request.state.dialog.divisionTopic, 'general');

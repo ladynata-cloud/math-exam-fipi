@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Медиана AD делит основание на две равные части. Площади равны. В разности периметров остаётся только разность двух боковых сторон.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="92,31.64 56,208 164,208" stroke="none" stroke-width="3" fill="#b6e5d9"/>
+    <polygon points="92,31.64 164,208 272,208" stroke="none" stroke-width="3" fill="#ffd1ab"/>
+    <polyline points="92,31.64 164,208" stroke="#006456" stroke-width="4" fill="none"/>
+    <polyline points="107,201 113,215" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="215,201 221,215" stroke="#123337" stroke-width="3" fill="none"/>
+    <text x="164" y="234" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">D</text>
+    <text x="436" y="55" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">Равные площади</text>
+    <text x="436" y="91" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">BD = DC = 6</text>
+    <polyline points="319,119 554,119" stroke="#d1dfdc" stroke-width="2" fill="none"/>
+    <text x="436" y="161" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#a33c1e">Периметры</text>
+    <text x="436" y="199" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="400" fill="#123337">14 − 10 = 4 см</text>
+    <polygon points="92,31.64 56,208 272,208" stroke="#123337" stroke-width="3" fill="none"/>
+    <text x="73" y="35" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">A</text>
+    <text x="37" y="217" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">B</text>
+    <text x="291" y="217" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">C</text>
+    <text x="46" y="123" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">10</text>
+    <text x="203" y="107" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">14</text>
+  </g>
+</svg>

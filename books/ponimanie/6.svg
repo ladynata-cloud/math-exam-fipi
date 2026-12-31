@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="220" viewBox="0 0 480 220" role="img" aria-labelledby="title desc">
+  <title id="title">Как складывать седьмые и четырнадцатые доли</title>
+  <desc id="desc">Две седьмые занимают столько же места, сколько четыре четырнадцатых. Ещё три четырнадцатых доводят сумму до половины полоски.</desc>
+  <g font-family="Arial, DejaVu Sans, sans-serif" font-size="22" text-anchor="middle" fill="#122e32">
+    <text x="90" y="30" fill="#006557" font-weight="bold">2/7</text>
+    <g stroke="#122e32" stroke-width="2" fill="none">
+      <path d="M30 42H150V78H30Z" fill="#79c9b3" stroke="none"/>
+      <path d="M30 42H450V78H30ZM90 42V78M150 42V78M210 42V78M270 42V78M330 42V78M390 42V78"/>
+      <path d="M30 78V104M150 78V104" stroke="#006557" stroke-dasharray="4 4"/>
+      <path d="M30 104H150V140H30Z" fill="#79c9b3" stroke="none"/>
+      <path d="M150 104H240V140H150Z" fill="#ffb194" stroke="none"/>
+      <path d="M30 104H450V140H30ZM60 104V140M90 104V140M120 104V140M150 104V140M180 104V140M210 104V140M240 104V140M270 104V140M300 104V140M330 104V140M360 104V140M390 104V140M420 104V140"/>
+    </g>
+    <text x="90" y="166" fill="#006557" font-weight="bold">4/14</text>
+    <text x="195" y="166" fill="#b53e1e" font-weight="bold">3/14</text>
+    <text x="240" y="204" font-size="25" font-weight="bold">4/14 + 3/14 = 7/14 = 1/2</text>
+  </g>
+</svg>

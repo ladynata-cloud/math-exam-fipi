@@ -47,7 +47,14 @@ test('every authored answer alias is recognized by its declared type without cha
   }
  }
  assert.equal(bank.flatMap(lesson=>lesson.tasks).filter(task=>!task.equationAnswer).length,252,'H04 preserves its complete condition bank');
- assert.equal(fields,1364);assert(aliases>fields);
+ const systems=bank.find(l=>l.id==='param-system').tasks;
+ assert.equal(systems.length,6);
+ for(const t of systems){
+  const r=t.meta.R;
+  assert.deepEqual(t.steps.slice(3).map(s=>s.answers),[[2*r*r],[0],[r*r],[-r-1]]);
+ }
+ assert.equal(fields,1364+6*4,'original fields plus four maximum-proof steps per radius');
+ assert(aliases>fields);
 });
 
 test('recognition accepts meaningful wrong values by field type, independent of the answer key',()=>{

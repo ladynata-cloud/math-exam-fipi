@@ -1,3 +1,85 @@
+# 31 декабря 2026 — практикум внутри четырёх занятий
+
+- В [№1399](https://github.com/ladynata-cloud/math-exam-fipi/pull/1399) исправлена видимость отклика опыта. [Pages опубликовал f6f3989c](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52952051873). На сайте сверены одиннадцать файлов, проверены опыты, короткие задачи и двенадцать переходов с возвратом.
+- [Практикум А и Б](tasks/2026-12-31-profile-pairs.md) подготовлен отдельным выпуском. [Прямые ссылки, действия на моделях, проверка ошибок и материалы для класса](reports/profile-pairs/README.md). Итог публикации фиксируется в PR и журнале Pages.
+
+# 31 декабря 2026 — от ленты к самостоятельной задаче
+
+- [Первая задача на главной №1397](https://github.com/ladynata-cloud/math-exam-fipi/pull/1397) опубликована [сборкой 32b1f51c](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52948354424). Содержимое 14 публичных адресов сверено с коммитом. Проверены оба маршрута с главной и работа на узком экране.
+- Успешны также публикации [пособия №1398](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52950185360) и [мобильных пояснений ЕГЭ №1399](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52952051873). Новую ссылку на стили из №1399 не распознавал генератор фиксированных изданий. В следующей задаче проверено точное восстановление предыдущих версий главной без изменения книг.
+- В [сборку 9d08f4cd](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52959010384) вошли новый вход в ЕГЭ и конструктор для учителей. [Выбор действия в задачах на дроби](tasks/FRACTION_STORIES.md) проходит повторную проверку в [№1403](https://github.com/ladynata-cloud/math-exam-fipi/pull/1403) с учётом конструктора и [практикума №1405](https://github.com/ladynata-cloud/math-exam-fipi/pull/1405).
+
+# 31 декабря 2026 — первая задача на главной
+
+- На опубликованной базе `af3c38a7` после [№1392](https://github.com/ladynata-cloud/math-exam-fipi/pull/1392) сверены [новые условия занятий](https://github.com/ladynata-cloud/math-exam-fipi/pull/1390) и [доска и Навигатор](https://github.com/ladynata-cloud/math-exam-fipi/pull/1391). Для обязательного перенаправления HTTP на HTTPS остаётся нужна настройка Pages с правами владельца.
+- [Первый урок и выбор направления](tasks/HOME_FIRST_LESSON.md) проверяются отдельным выпуском. Состояние публикации фиксируется в PR и журнале Pages.
+
+# 31 декабря 2026 — вход в занятия профильного ЕГЭ
+
+- [Исправление №1392](https://github.com/ladynata-cloud/math-exam-fipi/pull/1392) прошло [публикацию af3c38a7](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52934545710). При быстрой смене подсказки ответом в №14 отметка о помощи сохраняется.
+- [Четыре прямых входа и короткие задачи](tasks/2026-12-31-profile-first-move.md) вошли в [№1394](https://github.com/ladynata-cloud/math-exam-fipi/pull/1394). Отдельную сборку сменила [публикация 8aae22e2](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52944932935) с теми же файлами занятий. На сайте сверены десять файлов, проверены задачи и 12 переходов в полный курс с возвратом. [Показ и типичные ошибки](reports/profile-first-move/README.md).
+- После [публикации 32b1f51c](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52948354424) повторён вход с телефона. На 320 × 568 кнопка доступна, но при выборе новой грани и сдвиге основания весь рисунок остаётся ниже экрана. [Видимость отклика](tasks/2026-12-31-profile-mobile-feedback.md) проверяется отдельно. [Снимки и измерения](reports/profile-mobile-feedback/README.md).
+
+# 31 декабря 2026 — полевые измерения в главе VIII
+
+- Глава [«Подобные треугольники» №1396](https://github.com/ladynata-cloud/math-exam-fipi/pull/1396) опубликована [сборкой d26a881f](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52971545930). Проверены страницы, упражнения и пакет.
+- [Второе измерение у маяка](tasks/ATANASYAN_FIELD_CHECK.md) проверяется отдельно. [Кадры и расчёты](reports/atanasyan-field-check/README.md). Результат выпуска фиксируется в PR и журнале Pages.
+
+# 31 декабря 2026 — подобные треугольники, 8 класс
+
+- Сверены [выпуск №1388](https://github.com/ladynata-cloud/math-exam-fipi/pull/1388) и успешная [публикация Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52923616135) на `0ec56765`. Для главы VII после выпуска проверены 53 ответа сайта, включая автономный архив.
+- [Глава VIII](tasks/ATANASYAN_SIMILARITY_VIII.md) охватывает пункты 63–75 на семи действующих страницах. Результат выпуска фиксируется в PR и журнале Pages.
+
+# 31 декабря 2026 — доказательства в занятиях № 19, 18, 14 и 17
+
+- [Изменения №1389](https://github.com/ladynata-cloud/math-exam-fipi/pull/1389) вошли в [публикацию e3e5f42](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52929377397). На сайте сверены семь файлов, пройдены 18 этапов и 12 переходов в полный курс с возвратом.
+- При быстром открытии и закрытии подсказки в №14 обнаружен пропуск отметки о помощи. [Проверка этой последовательности](tasks/PROFILE_HELP_RECORD_20261231.md) проводится отдельно.
+
+# 31 декабря 2026 — вычисления в темах книги ОГЭ
+
+- Перед работой сверены [публикация основной ветки](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52912752732) на `f6a094c5` и действующие страницы книги и ликбеза. Маршрут №1–25 вышел в [№1380](https://github.com/ladynata-cloud/math-exam-fipi/pull/1380).
+- [Связь с 76 темами книги](tasks/OGE_BOOK_LIKBEZ_76.md) проверяется отдельно. Статус выпуска и проверка сайта фиксируются в PR.
+
+# 31 декабря 2026 — площади в 8 классе
+
+- Перед работой проверены выпуски [стандарта для 1–11 классов](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52793600051), [практикума Пифагора](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52801048340) и [счёта без калькулятора](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52805193766). Сборка Pages для базы `6eb5b86c` успешна.
+- [§ 2, PR №1383](https://github.com/ladynata-cloud/math-exam-fipi/pull/1383) опубликован [Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52912752732). Проверены 24 задания CI и 33 ответа сайта. Для параллельных выпусков [№1384](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52906007386) и [№1385](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52914021549) сборки Pages успешны.
+- [Глава целиком](tasks/ATANASYAN_AREA_VII.md) объединяет шесть уроков и задачи учебника. Состояние выпуска и проверка сайта фиксируются в PR.
+
+# 30 декабря 2026 — счёт без калькулятора
+
+- Перед началом работы сверена [публикация Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52777907779) для основной ветки после [выпуска №1379](https://github.com/ladynata-cloud/math-exam-fipi/pull/1379), коммит `175899ea`.
+- [Проверка счёта и короткие тренировки](tasks/LIKBEZ_ARITHMETIC.md) связывают арифметику с уроками Виленкина, ОГЭ и ЕГЭ. Запись о выпуске и проверке сайта ведётся в PR и журнале Pages.
+
+# 30 декабря 2026 — общая навигация и короткое занятие
+
+- [Выпуск №1375](https://github.com/ladynata-cloud/math-exam-fipi/pull/1375) на `f206afa3` опубликован [GitHub Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52713259474). После выкладки проверены адреса и возврат в учебный план.
+- [Дизайн школы](tasks/SCHOOL_DESIGN_20261230.md) объединяет входы для учеников и учителей, выдачу заданий классу, материалы урока и неделю практики ОГЭ. Результат выпуска фиксируется в PR и журнале Pages.
+
+# 30 декабря 2026 — возврат после подсказки
+
+- [Выпуск №1374](https://github.com/ladynata-cloud/math-exam-fipi/pull/1374) на `16f73c15` опубликован [GitHub Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52710856294). После публикации с проверенной версией совпали файлы по 15 адресам, в том числе [лист с проверкой через неделю](https://mathexam.space/school-discovery/percent-check.html#week) и материалы учителя.
+- В [задаче о возврате к своему шагу](tasks/PLAN_RETURN_20261230.md) проверяем учебный план, ленты, скобки, две экзаменационные задачи и мастерскую учителя. Состояние выпуска фиксируется в PR и Pages.
+
+# 30 декабря 2026 — от двух скидок к самостоятельной проверке
+
+- [Выпуск №1373](https://github.com/ladynata-cloud/math-exam-fipi/pull/1373) на `27c23a05` опубликован [GitHub Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52605404829). На сайте проверены тематический разбор процентов, выбор задания и мастерская шестого класса.
+- [Маршрут по процентам](tasks/PERCENT_ROUTE_20261230.md) связывает школьный разбор, самостоятельные задачи и проверку через несколько дней. Состояние выпуска фиксируется в PR и Pages.
+
+# 30 декабря 2026 — тематические разборы
+
+- Проверена публикация [предыдущего изменения №1372](https://github.com/ladynata-cloud/math-exam-fipi/pull/1372) на основной ветке. [Сборка Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52491525998) для `bd1ecb55` завершилась успешно.
+- [Десять входов в практику](tasks/TOPIC_PRACTICE_20261230.md) собраны на прежних адресах. Состояние выпуска фиксируется в PR и журнале Pages.
+
+# 29 декабря 2026 — занятия для учителей
+
+- Сверена основная ветка после [мастерской №1370](https://github.com/ladynata-cloud/math-exam-fipi/pull/1370)
+  и [оформления корней №1371](https://github.com/ladynata-cloud/math-exam-fipi/pull/1371).
+  На момент начала работы [Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52483949508)
+  успешно опубликовал `70655359eaa34991e50bcd43d7e162e59b383cc7`. Проверены страница и загрузки.
+- В [новой задаче](tasks/TEACHER_FEEDBACK_20261229.md) готовятся вопросы после ошибок
+  и лист наблюдения в семи занятиях. Результат выпуска фиксируется отдельно в PR и Pages.
+
 # 24 ноября 2026 — уточнение экзамена в гостевом навигаторе
 
 - На старте [задачи](tasks/GUEST_NAVIGATOR_INFORMATICS_FOLLOWUP_20261124.md)

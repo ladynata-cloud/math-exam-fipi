@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Таблица произведений слагаемых в квадрате суммы. Обе выделенные клетки дают по 4√17.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="234.5" y="47" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123337">√17</text>
+    <text x="82" y="105" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123337">√17</text>
+    <text x="427.5" y="47" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123337">4</text>
+    <text x="82" y="171" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123337">4</text>
+    <text x="82" y="47" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="400" fill="#006456">×</text>
+    <polygon points="138,63 331,63 331,129 138,129" stroke="#123337" stroke-width="2" fill="#ffffff"/>
+    <text x="234.5" y="105" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="400" fill="#123337">17</text>
+    <polygon points="331,63 524,63 524,129 331,129" stroke="#123337" stroke-width="2" fill="#b6e5d9"/>
+    <text x="427.5" y="105" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="700" fill="#006456">4√17</text>
+    <polygon points="138,129 331,129 331,195 138,195" stroke="#123337" stroke-width="2" fill="#b6e5d9"/>
+    <text x="234.5" y="171" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="700" fill="#006456">4√17</text>
+    <polygon points="331,129 524,129 524,195 331,195" stroke="#123337" stroke-width="2" fill="#ffffff"/>
+    <text x="427.5" y="171" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="400" fill="#123337">16</text>
+    <text x="331" y="231" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">4√17 + 4√17 = 8√17</text>
+  </g>
+</svg>

@@ -2,3 +2,15 @@
 
 .operation,.pan{overflow-wrap:anywhere}.pan button{max-width:100%;white-space:normal}
 label,input[type=file]{max-width:100%;min-width:0}
+.bracket-diagram,#bracket-mini{margin:12px 0;padding:16px;background:#edf4f1;border-radius:12px}
+.bracket-diagram svg{width:min(100%,360px)}
+.bracket-diagram p,#bracket-mini h3{margin:0}
+#bracket-mini,#app .equation{scroll-margin-top:12px}
+.bracket-example{font:clamp(20px,4vw,27px)/1.4 Georgia,serif;text-align:center}
+#bracket-mini .row{margin-top:8px;gap:8px}
+#bracket-mini input{width:7em}
+#bracket-mini button,#bracket-repeat{max-width:100%;overflow-wrap:anywhere;line-height:1.35}
+#bracket-note:empty{margin:0}
+#bracket-mini,#bracket-back{scroll-margin-bottom:72px}
+#bracket-back{margin-top:12px}
+@media(max-width:420px){#bracket-mini{padding:12px}#bracket-mini .row>*{width:100%}}

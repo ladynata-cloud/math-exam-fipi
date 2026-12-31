@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Увеличенные отрезки одной числовой прямой. Справа от нуля корень из 61 правее 7,8. Слева от нуля минус корень из 61 левее числа −7,8.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="27,76 574,76" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polyline points="564.24,81.08 574,76 564.24,70.92" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polyline points="60,70 60,82" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="180,70 180,82" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="300,70 300,82" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="420,70 420,82" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="540,70 540,82" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="27,165 574,165" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polyline points="564.24,170.08 574,165 564.24,159.92" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polyline points="60,159 60,171" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="180,159 180,171" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="300,159 300,171" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="420,159 420,171" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="540,159 540,171" stroke="#123337" stroke-width="2" fill="none"/>
+    <circle cx="300" cy="76" r="5" stroke="#34468b" stroke-width="3" fill="#34468b"/>
+    <circle cx="423" cy="76" r="5" stroke="#a33c1e" stroke-width="3" fill="#a33c1e"/>
+    <text x="300" y="49" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#34468b">7,8</text>
+    <text x="423" y="49" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">√61</text>
+    <circle cx="300" cy="165" r="5" stroke="#34468b" stroke-width="3" fill="#34468b"/>
+    <circle cx="177" cy="165" r="5" stroke="#a33c1e" stroke-width="3" fill="#a33c1e"/>
+    <text x="300" y="207" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#34468b">−7,8</text>
+    <text x="177" y="207" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">−√61</text>
+    <text x="60" y="49" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">7,78</text>
+    <text x="60" y="207" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">−7,82</text>
+    <text x="540" y="49" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">7,82</text>
+    <text x="540" y="207" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="400" fill="#123337">−7,78</text>
+    <text x="300" y="128" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">Отражение относительно нуля</text>
+  </g>
+</svg>

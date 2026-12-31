@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Маршрут из точки A через точку B к точке C. Сторона клетки равна единице.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="84,49 84,193" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="120,49 120,193" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="156,49 156,193" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="192,49 192,193" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="228,49 228,193" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="264,49 264,193" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="300,49 300,193" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="336,49 336,193" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="372,49 372,193" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="408,49 408,193" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="444,49 444,193" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="480,49 480,193" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="516,49 516,193" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="84,49 516,49" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="84,85 516,85" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="84,121 516,121" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="84,157 516,157" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="84,193 516,193" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="264,193 444,193" stroke="#006456" stroke-width="5" fill="none"/>
+    <polyline points="428.92,200.85 444,193 428.92,185.15" stroke="#006456" stroke-width="5" fill="none"/>
+    <polyline points="156,49 264,193" stroke="#a33c1e" stroke-width="5" fill="none"/>
+    <polyline points="248.67,185.65 264,193 261.23,176.23" stroke="#a33c1e" stroke-width="5" fill="none"/>
+    <text x="154" y="32" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">A(−2; 3)</text>
+    <text x="264" y="228" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">B(1; −1)</text>
+    <text x="446" y="228" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">C(6; −1)</text>
+  </g>
+</svg>

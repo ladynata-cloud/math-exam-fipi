@@ -270,6 +270,7 @@ function renderPool(){
     const c=CARDS.find(x=>x.id===id);
     const b=document.createElement('button');
     b.className='pcard'+(dead.includes(id)?' dead':'')+(hintId===id?' pulse':'');
+    b.disabled=dead.includes(id);
     b.textContent=c.txt;
     b.onclick=()=>pick(id,b);
     pool.appendChild(b);
@@ -289,9 +290,10 @@ function pick(id,btn){
   hintId=null;
   if(c.distract){
     mistakes++;dead.push(id);log('distractor',{id});
-    btn.classList.add('shake');
+    // Retire only this card. A delayed pool redraw can erase the next quiz.
+    btn.disabled=true;
+    btn.classList.add('shake','dead');
     setMsg(c.distract,'err');
-    setTimeout(renderPool,420);
     return;
   }
   if(!c.need.every(n=>done.includes(n))){
@@ -354,7 +356,7 @@ function toQuiz(){
     b.onclick=()=>{
       if(o.ok){quizDone=true;log('quiz_ok');
         setMsg('Точно. Слово «между» в признаке — выстраданное.','ok');showFin();}
-      else{mistakes++;log('quiz_wrong');b.classList.add('shake');b.classList.add('dead');
+      else{mistakes++;log('quiz_wrong');b.disabled=true;b.classList.add('shake');b.classList.add('dead');
         setMsg(o.why,'err');}
     };
     w.appendChild(b);

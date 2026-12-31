@@ -437,17 +437,83 @@ function personalSheet(shell,stream,reference,condition){
  new global.MutationObserver(()=>updatePath(shell)).observe(stream,{childList:true});
  updatePath(shell);
 }
-// Keep help and unsuccessful attempts attached to a specific problem
-// across subtype changes during this visit. No new storage or board fields.
+// Remember only flags for the same exercise. Never copy input values, hints,
+// solutions or board data into the personal history. Render counters change
+// on reload and are not exercise identifiers.
 const visited=new Map();
+const logKey=page=>'mathExam.practicalVariant.'+page+'.attempts.v1';
+// Opening a hint is read-only. Keep it in memory until a real submission
+// or the student leaves this page (including reload and normal tab close).
+const pendingHelp=new Map();
+global.addEventListener('pagehide',()=>{
+ for(const [id,page] of pendingHelp)attemptFlags(page,id,{help:true});
+ pendingHelp.clear();
+});
+function clearAttempts(page){
+ if(global.OgeCourseSharedMode)return;
+ visited.clear();
+ pendingHelp.clear();
+ try{global.PracticalPageStorage.removeItem(logKey(page));}catch(e){}
+}
+function attemptId(options,condition){
+ const page=options.page;
+ if(options.attemptId)return options.attemptId;
+ if(page==='land'||page==='tariffs'){
+  const variant=global.PracticalNativeVariant?.get().variant;
+  if(variant)return variant+'-'+options.number;
+ }
+ if(page==='roads-grid'||page==='roads-schema')return options.id;
+ return JSON.stringify([options.number,options.helpType,condition.textContent,
+  options.fields.map(field=>field.label)]);
+}
+function attemptFlags(page,id,update){
+ if(global.OgeCourseSharedMode)return {};
+ try{
+  const key=logKey(page), storage=global.PracticalPageStorage||global.localStorage;
+  const rows=JSON.parse(storage.getItem(key)||'[]');
+  const entries=new Map(Array.isArray(rows)?rows.filter(row=>Array.isArray(row)&&
+   row.length===2&&typeof row[0]==='string'&&Number.isInteger(row[1])&&row[1]>=1&&row[1]<=7):[]);
+  const flags=entries.get(id)||0;
+  if(update){
+   const mask=flags|(update.help?1:0)|(update.missed?2:0)|(update.solved?4:0);
+   if(mask!==flags){
+    entries.delete(id);entries.set(id,mask);
+    storage.setItem(key,JSON.stringify([...entries].slice(-100)));
+   }
+  }
+  return {help:!!(flags&1),missed:!!(flags&2),solved:!!(flags&4)};
+ }catch(e){return {};}
+}
+// Land and tariffs allow just one scored check per question in a numbered
+// variant. Replay still runs the native checker, including its full solution.
+// Only a real submission updates the course branch. Each mask has five bits.
+function alreadyChecked(topic,variant,index){
+ if(global.OgeCourseSharedMode||!global.CourseProgress)return false;
+ const progress=global.CourseProgress.get(topic);
+ if(!progress)return false;
+ const checks=progress.variantChecks, id='v'+variant, bit=1<<index;
+ const valid=checks&&typeof checks==='object'&&!Array.isArray(checks);
+ const previous=valid&&Number.isInteger(checks[id])?checks[id]:0;
+ if(previous&bit)return true;
+ global.CourseProgress.write(topic,progress.solved,progress.total,
+  {variantChecks:{...(valid?checks:{}),[id]:previous|bit}});
+ return false;
+}
 function question(options){
  const card=el('article',null,'pv-question');card.id='pv-question-'+String(options.id||++serial).replace(/[^\w-]/g,'-');card.dataset.question=String(options.number);card.dataset.taskId=String(options.id||'');
  const heading=el('h2',String(options.number)+'. '+(options.title||'Задание'));card.append(heading);
  const condition=el('div',null,'pv-question-condition');append(condition,options.condition);card.append(condition);prepareFigures(condition);
  const key=!global.OgeCourseSharedMode&&recoveryKey(options,condition.textContent);
  const single=key&&(options.page==='land'||options.page==='tariffs');
- const identity=key&&JSON.stringify([options.page,options.id,options.helpType,condition.textContent]);
- const history=identity&&visited.get(identity)||{};
+ const identity=key&&attemptId(options,condition);
+ const history=identity?(visited.get(identity)||attemptFlags(options.page,identity)):{};
+ function remember(flag){
+  if(!identity)return;
+  history[flag]=true;visited.set(identity,history);
+  if(flag==='help'){pendingHelp.set(identity,options.page);return;}
+  attemptFlags(options.page,identity,history);
+  pendingHelp.delete(identity);
+ }
  const form=el('form',null,'pv-answer-form'),fields=new Map(),requiredFields=new Set();
  for(const spec of options.fields||[]){const label=el('label',null,'pv-field');label.append(el('span',spec.label||'Запиши ответ.'));let input;
   if(spec.options){input=el('select');for(const entry of spec.options){const option=el('option',Array.isArray(entry)?entry[1]:typeof entry==='object'?entry.label:entry);option.value=String(Array.isArray(entry)?entry[0]:typeof entry==='object'?entry.value:entry);input.append(option);}}
@@ -483,7 +549,7 @@ function question(options){
  let locked=false,lastCheck=!!options.status,helpUsed=!!history.help;
  function useHelp(){
   helpUsed=true;
-  if(identity&&!locked){history.help=true;visited.set(identity,history);}
+  if(identity&&!locked)remember('help');
  }
  function show(result){if(!result)return;feedback.replaceChildren();result.html?append(feedback,result.html):feedback.append(doc.createTextNode(result.message||''));feedback.classList.toggle('pv-correct',result.ok===true);feedback.classList.toggle('pv-incorrect',result.ok===false);card.dataset.result=result.ok===true?'correct':result.ok===false?'incorrect':'';if(result.locked||result.ok===true){locked=true;for(const input of fields.values())input.disabled=true;check.disabled=true;}}
  const follow=el('div',null,'pv-follow');
@@ -501,11 +567,16 @@ function question(options){
    feedback.textContent='Пока не получилось. '+firstMove(options,key,condition.textContent);
    follow.append(solution);
   }
-  if(!result.ok){missed=history.missed=true;visited.set(identity,history);}
+  if(!result.ok){missed=true;if(!restored)remember('missed');}
   if(result.ok&&!restored){
-   feedback.append(el('div',helpUsed?'Получилось с помощью.':missed?'Получилось после исправления.':hadDraft?'Удалось завершить задачу.':'В этой карточке получилось с первой проверки без подсказки.','pv-attempt'));
+   const repeat=history.solved||single&&missed;
+   const label=helpUsed?'Получилось с помощью.':missed?'Получилось после исправления.':
+    repeat?'Повторное решение.':hadDraft?'Удалось завершить задачу.':
+    'В этой карточке получилось с первой проверки без подсказки.';
+   feedback.append(el('div',label+(single&&repeat?' Для зачёта реши новый вариант.':''),'pv-attempt'));
+   remember('solved');
   }
-  if(!example)example=buildRecovery(card,key,()=>{if(!locked)useHelp();});
+  if(!example)example=buildRecovery(card,key,()=>{if(!locked)helpUsed=true;});
   follow.prepend(example);
   if(locked){const next=el('button',null,'pv-next');next.type='button';follow.append(next);}
   if(!locked)follow.append(action('Исправить ответ','pv-retry',()=>moveTo(Array.from(fields.values())[0])));
@@ -537,7 +608,7 @@ function question(options){
    }
   }
   check.disabled=true;
-  try{lastCheck=true;const result=await options.check(values());report(result);}
+  try{lastCheck=true;const result=await options.check(values(),!!history.solved);report(result);}
   catch(error){feedback.textContent='Не удалось проверить ответ. Попробуй ещё раз.';global.console.error(error);}
   finally{check.disabled=locked;if(key)updatePath(card.closest('.pv-shell'));if(!locked)check.focus();else{feedback.tabIndex=-1;feedback.focus();}}
  });
@@ -554,6 +625,26 @@ function question(options){
  }};
  return card;
 }
+const wholeFigurePages = new Set(['roads-grid', 'roads-schema', 'tariffs', 'paper-sheets']);
+function addFigureOverview(wrap, zoom, note) {
+ const overview = el('button', 'Показать рисунок целиком', 'pv-overview');
+ overview.type = 'button';
+ overview.setAttribute('aria-pressed', 'false');
+ function update(fitted) {
+  wrap.classList.toggle('pv-figure-fit', fitted);
+  overview.setAttribute('aria-pressed', String(fitted));
+  note.hidden = fitted;
+  if (fitted) wrap.scrollLeft = 0;
+ }
+ overview.addEventListener('click', () => {
+  const fitted = overview.getAttribute('aria-pressed') !== 'true';
+  if (fitted && zoom.getAttribute('aria-pressed') === 'true') zoom.click();
+  update(fitted);
+ });
+ zoom.addEventListener('click', () => update(false));
+ wrap.before(overview);
+}
+
 function prepareFigures(host){
  for(const svg of host.querySelectorAll('svg')){
   let wrap=svg.closest('.pv-figure-scroll');
@@ -562,6 +653,9 @@ function prepareFigures(host){
   wrap.dataset.pvFigureReady='1';wrap.tabIndex=0;wrap.setAttribute('role','region');if(!wrap.hasAttribute('aria-label'))wrap.setAttribute('aria-label',svg.getAttribute('aria-label')||'Рисунок к условию');
   const zoom=el('button','Увеличить рисунок','pv-zoom');zoom.type='button';zoom.setAttribute('aria-pressed','false');const note=el('p','Рисунок можно прокручивать вправо и влево.','pv-scroll-note');
   zoom.addEventListener('click',()=>{const large=zoom.getAttribute('aria-pressed')!=='true';wrap.classList.toggle('pv-figure-large',large);zoom.setAttribute('aria-pressed',String(large));zoom.textContent=large?'Уменьшить рисунок':'Увеличить рисунок';});wrap.after(zoom);if(!wrap.parentElement.querySelector('.pv-scroll-note'))zoom.after(note);
+  if (wholeFigurePages.has(doc.body.dataset.practicalPage) && wrap.closest('.pv-primary-visual')) {
+   addFigureOverview(wrap, zoom, note);
+  }
  }
  for(const table of host.querySelectorAll('table')){if(table.closest('.pv-table-scroll'))continue;const wrap=el('div',null,'pv-table-scroll');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Таблица: можно прокручивать по горизонтали');table.before(wrap);wrap.append(table);}
 }
@@ -599,6 +693,6 @@ function mount(options){
 }
 function register(page,init){providers.set(page,init);}
 function start(){const init=providers.get(doc.body.dataset.practicalPage);if(doc.body.dataset.practicalVariant==='1'&&init)init(global.PracticalVariant);}
-global.PracticalVariant={el,html,clone,help,question,mount,register,prepareFigures};
+global.PracticalVariant={el,html,clone,help,question,mount,register,prepareFigures,alreadyChecked,clearAttempts};
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',start);else global.setTimeout(start,0);
 })(window);

@@ -1110,18 +1110,24 @@ function build(k,p,meta){
 }
 /* ---- разбор ответа: целые, десятичные с запятой/точкой, дроби a/b ---- */
 function parseAns(str){
-  str=String(str||'').trim().replace(',','.').replace(/\s+/g,'');
+  str=String(str||'').trim().replace(',','.').replace(/\s*\/\s*/g,'/');
   if(!str)return null;
   const fr=str.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
   if(fr){const d=parseFloat(fr[2]); if(!d)return null; return parseFloat(fr[1])/d;}
   const v=parseFloat(str);
   return (isFinite(v)&&/^-?\d*\.?\d+$/.test(str))?v:null;
 }
+// Старые записи общей доски уже могли получить зачёт за «17,17».
+// Только при проверке и воспроизведении такой записи сохраняем исходный вердикт.
+function replayingLengthPair(task){
+  return task.key==='rhombHeightSegments' && task.ansFmt==='concat' &&
+    window.OgeGeometryBoard?.isApplyingState?.()===true;
+}
 function isRight(task,raw){
   if(task.ansFmt==='concat'){
-    const u=String(raw||'').replace(/[^\d,.\u002c]/g,'').replace(/[.,]/g,',');
-    const e=String(task.ans).replace(/[.,]/g,',');
-    return u===e || u.replace(/,/g,'')===e.replace(/,/g,'');
+    const digits=String(raw??'').trim();
+    if(replayingLengthPair(task))return digits.replace(/\D/g,'')===String(task.ans);
+    return /^\d+$/.test(digits)&&digits===String(task.ans);
   }
   const v=parseAns(raw); if(v==null)return false;
   const a=task.ans;
@@ -1438,6 +1444,7 @@ function renderTrain(newTask){hdr();
   const finish=()=>{done=true;$('ans').disabled=true;$('nxt').style.display='inline-block';$('chk').disabled=true;};
   $('chk').onclick=()=>{if(done)return;const raw=$('ans').value;
     /* пустое или нечисловое поле — не попытка и не промах */
+    if(t.ansFmt==='concat'&&!replayingLengthPair(t)&&!/^\d+$/.test(raw.trim())){fb.className='msg warn';fb.textContent='Запиши обе длины подряд, только цифрами. Проверь, что сумма отрезков равна стороне ромба.';return;}
     if(!raw.trim()||(t.ansFmt!=='concat'&&parseAns(raw)==null)){fb.className='msg warn';fb.textContent='Впишите ответ числом: целое, десятичная дробь или дробь вида 7/2.';return;}
     if(isRight(t,raw)){
       fb.className='msg ok';fb.textContent='Верно! Ответ: '+fnum(t.ans)+'.'+(shown?' Шаги решения были открыты — задача засчитана как разобранная.':'');
@@ -1506,6 +1513,7 @@ function renderQuizTask(){hdr();const t=QUIZ.set[QUIZ.i];CUR=t;
   let mistakes=0,closed=false;const fb=$('fb');
   $('chk').onclick=()=>{if(closed)return;const raw=$('ans').value;
     /* пустое или нечисловое поле — не попытка и не промах */
+    if(t.ansFmt==='concat'&&!/^\d+$/.test(raw.trim())){fb.className='msg warn';fb.textContent='Запиши обе длины подряд, только цифрами. Проверь, что сумма отрезков равна стороне ромба.';return;}
     if(!raw.trim()||(t.ansFmt!=='concat'&&parseAns(raw)==null)){fb.className='msg warn';fb.textContent='Впишите ответ числом.';return;}
     if(isRight(t,raw)){fb.className='msg ok';fb.textContent='Верно!';logE('quiz_ok',{sub:t.key});
       if(mistakes===0)CP.mlog(t.key,true);   // журнал: один вердикт на задачу

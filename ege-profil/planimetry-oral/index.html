@@ -57,6 +57,9 @@ label input[type=range]{display:block;width:100%;min-height:28px;padding:0;accen
 </style></head>
 <body>
 <header class="top"><div class="wrap bar"><button class="logo" onclick="home()"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#007365"/><path d="M7 29L21 7L33 29ZM21 7L21 29L33 29" fill="none" stroke="white" stroke-width="2.1"/><circle cx="21" cy="7" r="3" fill="#ffb782"/></svg>MathExam</button><nav id="nav"></nav></div></header><div id="warn" class="notice" hidden>В этом окне прогресс хранится только до закрытия. Скачай отчёт в разделе «Повторение».</div>
+<div class="wrap" style="padding-block:.6rem"><a style="color:inherit" href="/ege-profil/part-two/index.html#fipi/2027/17">← К маршруту № 17</a></div>
+<div data-practice-anchor></div>
+<script>if(/^https?:$/.test(location.protocol)){const practice=document.createElement('script');practice.src='/ege-profil/rehearsal/entry.js';document.head.append(practice);}</script>
 <main class="wrap" id="main">
 <h1>Планиметрия вслух</h1>
 <p>Повторите теоремы, выберите способ решения и проверьте обоснования для заданий № 1 и № 17 профильного ЕГЭ.</p>
@@ -1153,10 +1156,10 @@ function trOpen(id,queued=false){
  if(queued&&trRetry(tc)&&trRec(tc).due<=day()&&trWork(tc)?.logged){
   db.trLastUnfinished??={};db.trLastUnfinished[id]=db.trWork[id];delete db.trWork[id];
  }
- tw=db.trWork[id]??={date:new Date().toLocaleDateString('ru-RU'),text:'',input:'',checked:'',ok:false,proof:null,hint:false,step:0,logged:false,skip:false,firstWrong:''};
+ tw=db.trWork[id]??={repeat:!!(db.trLast[id]||trRec(tc)),date:new Date().toLocaleDateString('ru-RU'),text:'',input:'',checked:'',ok:false,proof:null,hint:false,step:0,logged:false,skip:false,firstWrong:''};
  db.trRecent=id;save();
  go('transfer',`<div class="reading trpage"><div class="bar eyebrow">${btn('← Перенос метода','transfer(trGrade,trFilter)','ghost')}<small>${trGroup(tc)} · § ${tc.para}</small></div>
- <section class="box trtask"><div class="tag">${tc.grade===11?'Докажи и вычисли':tc.answer?trProof(tc)?'Обоснуй и вычисли':'Найди числовой ответ':'Обоснуй решение'}</div>
+ <section class="box trtask">${tw.repeat?'<p class="muted">Знакомое условие · повтор</p>':''}<div class="tag">${tc.grade===11?'Докажи и вычисли':tc.answer?trProof(tc)?'Обоснуй и вычисли':'Найди числовой ответ':'Обоснуй решение'}</div>
  <div class="question">${esc(tc.problem).replace(/ ([аб])\) /g,'<div class="trbreak"></div><strong>$1)</strong> ')}</div></section>
  <section class="box sp" id="trDesk"></section>
  <section id="trSteps" aria-live="polite"></section>
@@ -1176,11 +1179,19 @@ function trCheckInput(){
  let v=$('trNumber').value.trim(),x=numeric(v);
  if(!Number.isFinite(x)){$('trMsg').textContent='Введи число или дробь с ненулевым знаменателем.';$('trNumber').focus();return}
  tw.checked=tw.input=v;tw.ok=x===Number(tc.answer);
- if(!tw.ok){tw.firstWrong||=v;tw.hint=true;trMark(trProblems().join(' · '))}
+ if(!tw.ok){tw.misses=(tw.misses||0)+1;tw.firstWrong||=v;tw.hint=true;trMark(trProblems().join(' · '))}
  save();trRender('trMsg');
  if(!tw.ok){$('trNumber').focus();$('trNumber').select()}
 }
+function trBoundary(choice){
+ if(tc.sourceId!=='G-7'||tw.step)return;
+ if(choice!==2){
+  tw.hint=true;tw.boundaryMiss=true;trMark('Сравни площадь части и целого');
+ }else tw.boundary=true;
+ save();trRender('trBound');
+}
 function trAdvance(){
+ if(tc.sourceId==='G-7'&&tw.ok&&!tw.step&&!tw.boundary&&!tw.hint){$('trBound')?.focus();return}
  if(tw.step>=tc.steps.length)return;
  if(tc.answer&&!tw.ok)tw.skip=true;
  tw.step++;
@@ -1198,7 +1209,7 @@ function trFinish(pass){
  let problems=trProblems();
  if(!pass)problems.push('Повторить ход решения');
  let success=!problems.length,key=trCode(tc);
- tw.result=success?'Самостоятельно':problems.join(' · ');
+ tw.result=success?(tw.repeat?'Повтор без подсказки':'Самостоятельно'):problems.join(' · ');
  if(!success){db.trMiss??={};db.trMiss[tc.sourceId]={date:tw.date,result:tw.result,firstWrong:tw.firstWrong}}
  db.trLast[tc.sourceId]=tw;delete db.trWork[tc.sourceId];
  if(tw.logged){
@@ -1215,8 +1226,12 @@ function trRender(anchor){
  ${c.answer?`<div class="sp"><b>${pair?'б) ':''}${trTargets[c.sourceId]||'Числовой ответ'}</b></div>
  ${!locked&&!w.ok?`<form class="row sp" onsubmit="event.preventDefault();trCheckInput()"><input id="trNumber" type="text" aria-label="Числовой ответ" maxlength="32" autocomplete="off" placeholder="Число или дробь" value="${esc(w.input)}" oninput="trEdit('input',this.value);$('trMsg').textContent=''"><button class="primary" id="trCheck" type="submit">Проверить</button></form>`:''}
  <div id="trMsg" role="status" class="${w.ok?'green':'trwarn'}">${w.ok?'Верно · '+esc(w.checked):w.checked?'Ответ '+esc(w.checked)+' не подошёл.'+(locked?'':' Проверь ход решения с помощью вопроса ниже.'):locked?'Ответ пропущен.':''}</div>`:''}
+ ${pair&&w.checked&&!w.ok&&!locked?(c.sourceId==='G-7'&&numeric(w.checked)===16?'<p class="trwarn">Площадь всей фигуры должна быть больше площади треугольника LMN.</p>':w.misses>1?'<p class="trwarn">'+esc(c.trap)+'</p>':''):''}
  ${w.hint?'<div id="trHint" class="hint">'+esc(c.hint)+'</div>':''}
- ${!locked?`<div class="row sp">${!w.hint?btn('Наводящий вопрос','trHint()','soft','id="trAsk"'):''}${btn(c.answer&&!w.ok?'Перейти к разбору без ответа':'Сверить решение по шагам','trAdvance()',c.answer&&!w.ok?'ghost':'dark','id="trNext"')}</div><p class="muted sp">При сверке запись фиксируется. Подсказка, пропуск или ошибка добавят задачу в повторение.</p>`:''}`;
+ ${c.sourceId==='G-7'&&w.ok&&!locked&&!w.boundary?`<div class="hint" id="trBound" tabindex="-1"><b>Одно число могло запомниться. Почему корень 16 не подходит?</b>
+ <div class="row">${btn('Площадь не бывает целой','trBoundary(1)','ghost')}${btn('Внутри есть треугольник площади 40','trBoundary(2)','ghost')}${btn('16 не является корнем уравнения','trBoundary(3)','ghost')}</div>
+ ${w.boundaryMiss?'Оба числа удовлетворяют уравнению. Сравни площадь трапеции с площадью LMN.':''}</div>`:''}
+ ${!locked&&!(c.sourceId==='G-7'&&w.ok&&!w.boundary)?`<div class="row sp">${!w.hint?btn('Наводящий вопрос','trHint()','soft','id="trAsk"'):''}${btn(c.answer&&!w.ok?'Перейти к разбору без ответа':'Сверить решение по шагам','trAdvance()',c.answer&&!w.ok?'ghost':'dark','id="trNext"')}</div><p class="muted sp">При сверке запись фиксируется. Подсказка, пропуск или ошибка добавят задачу в повторение.</p>`:''}`;
  let out='';
  if(locked){
   out=`<div class="box sp trsolution"><div class="bar"><div class="tag">Сверка решения</div><small>Шаг ${w.step} из ${c.steps.length}</small></div>
@@ -1272,5 +1287,14 @@ function trDraw(j){
  ${j&&j!==tw.step?'<div class="trprevtext">'+esc(tc.steps[j-1])+'</div>':''}`
 }
 
-home();
+function route17(){
+ const section=location.hash.slice(1);
+ const pages={blind:()=>blind(),facts:()=>facts(),bridge:()=>bridge(),arguments:()=>argumentsList(),gordin:()=>catalog('G'),
+  transfer:()=>transfer(11),mixed:()=>{trGrade=11;trFilter='all';trRandom()},exam:()=>exam(),review:()=>review()};
+ if(Object.hasOwn(pages,section))pages[section]();
+ else if(/^G-(?:[1-9]|1[0-5])$/.test(section))start(section);
+ else home();
+}
+window.addEventListener('hashchange',route17);
+route17();
 </script></body></html>

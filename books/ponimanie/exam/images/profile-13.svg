@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">На отрезке от π/2 до 5π/2 три корня от косинуса и два от синуса. Включённые концы отрезка отличаются на один оборот.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="60,69 60,51 540,51 540,69" stroke="#a33c1e" stroke-width="2.5" fill="none"/>
+    <text x="300" y="36" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#a33c1e">Один оборот · 2π</text>
+    <polyline points="23,124 578,124" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polyline points="568.24,129.08 578,124 568.24,118.92" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polyline points="60,124 540,124" stroke="#123337" stroke-width="4" fill="none"/>
+    <polyline points="60,116 60,132" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="100,116 100,132" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="140,116 140,132" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="180,116 180,132" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="220,116 220,132" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="260,116 260,132" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="300,116 300,132" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="340,116 340,132" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="380,116 380,132" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="420,116 420,132" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="460,116 460,132" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="500,116 500,132" stroke="#123337" stroke-width="2" fill="none"/>
+    <polyline points="540,116 540,132" stroke="#123337" stroke-width="2" fill="none"/>
+    <circle cx="60" cy="124" r="7" stroke="#a33c1e" stroke-width="3" fill="#a33c1e"/>
+    <text x="60" y="102" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#a33c1e">π/2</text>
+    <circle cx="300" cy="124" r="7" stroke="#a33c1e" stroke-width="3" fill="#a33c1e"/>
+    <text x="300" y="102" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#a33c1e">3π/2</text>
+    <circle cx="540" cy="124" r="7" stroke="#a33c1e" stroke-width="3" fill="#a33c1e"/>
+    <text x="540" y="102" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#a33c1e">5π/2</text>
+    <polygon points="130,124 140,114 150,124 140,134" stroke="#006456" stroke-width="2" fill="#006456"/>
+    <text x="140" y="168" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">5π/6</text>
+    <polygon points="450,124 460,114 470,124 460,134" stroke="#006456" stroke-width="2" fill="#006456"/>
+    <text x="460" y="168" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">13π/6</text>
+    <circle cx="100" cy="212" r="7" stroke="#a33c1e" stroke-width="3" fill="#a33c1e"/>
+    <text x="123" y="220" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">cos x = 0</text>
+    <polygon points="309,212 319,202 329,212 319,222" stroke="#006456" stroke-width="2" fill="#006456"/>
+    <text x="342" y="220" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">sin x = 1/2</text>
+  </g>
+</svg>

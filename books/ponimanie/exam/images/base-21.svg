@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Один обмен прибавляет два жетона. После 20 обменов есть 44 жетона, после 21 обмена уже 46. Цель 45 лежит между этими значениями.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="300" y="39" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123337">За ход   −1 + 3 = +2</text>
+    <polyline points="26,128 575,128" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polyline points="565.24,133.08 575,128 565.24,122.92" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polyline points="72,119 72,137" stroke="#123337" stroke-width="2.4" fill="none"/>
+    <circle cx="72" cy="128" r="5" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <text x="72" y="163" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">42</text>
+    <polyline points="148,119 148,137" stroke="#123337" stroke-width="2.4" fill="none"/>
+    <text x="148" y="163" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">43</text>
+    <polyline points="224,119 224,137" stroke="#123337" stroke-width="2.4" fill="none"/>
+    <circle cx="224" cy="128" r="5" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <text x="224" y="163" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">44</text>
+    <polyline points="300,119 300,137" stroke="#123337" stroke-width="2.4" fill="none"/>
+    <circle cx="300" cy="128" r="8" stroke="#a33c1e" stroke-width="3" fill="#ffffff"/>
+    <text x="300" y="163" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">45</text>
+    <polyline points="376,119 376,137" stroke="#123337" stroke-width="2.4" fill="none"/>
+    <circle cx="376" cy="128" r="5" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <text x="376" y="163" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">46</text>
+    <polyline points="452,119 452,137" stroke="#123337" stroke-width="2.4" fill="none"/>
+    <text x="452" y="163" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">47</text>
+    <polyline points="528,119 528,137" stroke="#123337" stroke-width="2.4" fill="none"/>
+    <circle cx="528" cy="128" r="5" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <text x="528" y="163" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">48</text>
+    <polyline points="72,128 76.75,122.71 81.5,117.47 86.25,112.32 91,107.34 95.75,102.54 100.5,98 105.25,93.74 110,89.82 114.75,86.26 119.5,83.1 124.25,80.38 129,78.11 133.75,76.33 138.5,75.04 143.25,74.26 148,74 152.75,74.26 157.5,75.04 162.25,76.33 167,78.11 171.75,80.38 176.5,83.1 181.25,86.26 186,89.82 190.75,93.74 195.5,98 200.25,102.54 205,107.34 209.75,112.32" stroke="#006456" stroke-width="3" fill="none"/>
+    <polyline points="209.75,112.32 219.25,122.71" stroke="#006456" stroke-width="3" fill="none"/>
+    <polyline points="208.92,118.94 219.25,122.71 216.41,112.08" stroke="#006456" stroke-width="3" fill="none"/>
+    <polyline points="224,128 228.75,122.71 233.5,117.47 238.25,112.32 243,107.34 247.75,102.54 252.5,98 257.25,93.74 262,89.82 266.75,86.26 271.5,83.1 276.25,80.38 281,78.11 285.75,76.33 290.5,75.04 295.25,74.26 300,74 304.75,74.26 309.5,75.04 314.25,76.33 319,78.11 323.75,80.38 328.5,83.1 333.25,86.26 338,89.82 342.75,93.74 347.5,98 352.25,102.54 357,107.34 361.75,112.32" stroke="#006456" stroke-width="3" fill="none"/>
+    <polyline points="361.75,112.32 371.25,122.71" stroke="#006456" stroke-width="3" fill="none"/>
+    <polyline points="360.92,118.94 371.25,122.71 368.41,112.08" stroke="#006456" stroke-width="3" fill="none"/>
+    <polyline points="376,128 380.75,122.71 385.5,117.47 390.25,112.32 395,107.34 399.75,102.54 404.5,98 409.25,93.74 414,89.82 418.75,86.26 423.5,83.1 428.25,80.38 433,78.11 437.75,76.33 442.5,75.04 447.25,74.26 452,74 456.75,74.26 461.5,75.04 466.25,76.33 471,78.11 475.75,80.38 480.5,83.1 485.25,86.26 490,89.82 494.75,93.74 499.5,98 504.25,102.54 509,107.34 513.75,112.32" stroke="#006456" stroke-width="3" fill="none"/>
+    <polyline points="513.75,112.32 523.25,122.71" stroke="#006456" stroke-width="3" fill="none"/>
+    <polyline points="512.92,118.94 523.25,122.71 520.41,112.08" stroke="#006456" stroke-width="3" fill="none"/>
+    <text x="224" y="218" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">20 ходов</text>
+    <text x="376" y="218" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">21 ход</text>
+  </g>
+</svg>

@@ -64,7 +64,7 @@
     },
     "after": {
       "report": "docs/reports/arithmetic-robots-after.json",
-      "reportSha256": "ce4c0e34022c46f185d8b2fe51ae8ef209bb40ee13b789378d59811088fd0a17",
+      "reportSha256": "fc7be0001d8f1f418aac2daea227da3506453c86f44aba852b3a048502547384",
       "summary": {
         "scenarios": 22,
         "completed": 22,
@@ -80,7 +80,7 @@
     },
     "current": {
       "report": "docs/reports/arithmetic-robots-current.json",
-      "reportSha256": "813087fd55d0f95418b4999af99a843b3c7d3fe64c4c90421ac967100ad4df0d",
+      "reportSha256": "2e425053c4b7c7faa9d65fc7e3f98528ced19188d15c5d391b0755cf41240eab",
       "summary": {
         "scenarios": 22,
         "completed": 22,

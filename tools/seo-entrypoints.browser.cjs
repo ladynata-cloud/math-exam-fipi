@@ -90,7 +90,15 @@ async function checkWorkshopEntrance(page, origin, javaScriptEnabled) {
   await checkSectionWorkshop(page, origin, path, canonical);
 
   await page.goto(origin + '/');
-  const practice = await page.locator('a[href="' + path + '?topic=section&start=practice"]').getAttribute('href');
+  // The original scene and the switchable home card share one practice URL.
+  const practice = await page.locator('#section3d a.mx-practice').getAttribute('href');
+  assert.equal(practice, path + '?topic=section&start=practice');
+  const cardLink = page.locator('a#mxq-seniorLink');
+  await page.locator('#mxq-toWave').click();
+  assert.equal(await cardLink.evaluate(a => a.href), origin + '/ege-profil/trainers/trigonometry.html#sine-wave');
+  await page.locator('#mxq-toCube').click();
+  assert(await cardLink.isVisible());
+  assert.equal(await cardLink.evaluate(a => a.href), origin + practice);
   await page.goto(origin + practice);
   assert.match(await page.title(), /Сечения куба/);
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), canonical);

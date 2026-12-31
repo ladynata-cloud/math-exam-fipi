@@ -427,9 +427,194 @@ class GeneratorTests(unittest.TestCase):
         self.assertFalse(any(asset in record["dependencies"] for record in manifest["sourceFiles"]))
         self.assertNotIn(asset.encode(), output[edition.prefix + route])
 
+    def _startup_home(self):
+        # Exercise all pre-layout contracts on the exact reviewed predecessor.
+        current = (ROOT / "index.html").read_bytes()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "e7e7ccb841e94032451d6117418fb0f18046f47f08e2c8ba9d7f94e53b1d5a2b")
+        current = builder._undo_home_ribbon(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "2a6791f852f7715f11a532ba19796d357c7795d51736bc09a66f2ba1b51eba84")
+        current = builder._undo_home_pairs(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "b1778b4a9d36e0d6d34641d2e8cc0baf41838eaca0c2bf8e9c6acdb4f5b82221")
+        current = builder._undo_home_author(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "f16b2a4ef52b1b00d2c9e6a99404d19f23f407d99dc302b3e8b21f12d152587c")
+        current = builder._undo_home_proof(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "2bf362eeabe558e1a32273f554826694039c9642a28e5e35658abde17398e05d")
+        current = builder._undo_home_lesson(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "f463a016447c9eabac481aec017665ef00d74957a83db234f259a0e3d68667f3")
+        current = builder._undo_home_rates(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "346c835db00ef3607fd80c8de1ae7c879b7420ebfc6b9eef349de16c4a9140ba")
+        current = builder._undo_home_entrance(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "ff776afd77de718d11880a9dfa5a05fa0e3425bbfefdcf9c570e3e5ecaa4841b")
+        previous = builder._undo_home_layout(current.decode("utf-8"))
+        self.assertEqual(hashlib.sha256(previous.encode()).hexdigest(),
+                         "2fb30abcddad55791c02fa2d06a0679acb069790cb6c375865f6028a4c5a4b3c")
+        return previous
+
+    def test_home_public_cache_keys_restore_only_reviewed_versions(self):
+        current = (ROOT / "index.html").read_text(encoding="utf-8")
+        js = "/assets/atlas-entrance.js?v=20261231ribbon"
+        author_js = "/assets/atlas-entrance.js?v=20261231author"
+        lesson_js = "/assets/atlas-entrance.js?v=20261231lesson"
+        pairs_css = "/assets/atlas-entrance.css?v=20261231pairs"
+        css = "/assets/atlas-entrance.css?v=20261231proof"
+        pairs = current.replace(js, author_js, 1)
+        author = pairs.replace(pairs_css, css, 1)
+        proof = author.replace(author_js, lesson_js, 1).replace(builder.PUBLIC_AUTHOR_LINKS, "", 1)
+        first = proof.replace(css, "/assets/atlas-entrance.css?v=20261231lesson", 1)
+        self.assertEqual(builder._undo_home_ribbon(current), pairs)
+        self.assertEqual(builder._undo_home_pairs(pairs), author)
+        self.assertEqual(builder._undo_home_author(author), proof)
+        self.assertEqual(builder._undo_home_proof(proof), first)
+        for page, reference in ((current, js), (pairs, author_js), (author, author_js), (proof, lesson_js),
+                                (current, pairs_css), (pairs, pairs_css), (author, css), (proof, css)):
+            self.assertEqual(page.count(reference), 1)
+            self.assertEqual(builder.strip_public_school_home(page), builder.strip_public_school_home(first))
+            for changed in ("", reference * 2, reference + "x", reference.split("?")[0]):
+                with self.subTest(reference=reference, change=changed), self.assertRaisesRegex(ValueError, "Public school journey"):
+                    builder.strip_public_school_home(page.replace(reference, changed, 1))
+        # The pre-merge ribbon/proof combination was never published.
+        for stale in (css, "/assets/atlas-entrance.css?v=20261231lesson"):
+            with self.subTest(stale=stale), self.assertRaisesRegex(ValueError, "Public school journey"):
+                builder.strip_public_school_home(current.replace(pairs_css, stale, 1))
+        with patch.object(builder, "PUBLIC_PAIRS_HOME_SHA", "other"):
+            with self.assertRaisesRegex(ValueError, "ribbon did not restore"):
+                builder.strip_public_school_home(current)
+        with patch.object(builder, "PUBLIC_AUTHOR_HOME_SHA", "other"):
+            with self.assertRaisesRegex(ValueError, "pairs did not restore"):
+                builder.strip_public_school_home(pairs)
+        with patch.object(builder, "PUBLIC_PROOF_HOME_SHA", "other"):
+            with self.assertRaisesRegex(ValueError, "author did not restore"):
+                builder.strip_public_school_home(author)
+        with patch.object(builder, "PUBLIC_FIRST_LESSON_SHA", "other"):
+            with self.assertRaisesRegex(ValueError, "proof did not restore"):
+                builder.strip_public_school_home(proof)
+
+    def test_home_teacher_links_require_the_matching_script_and_order(self):
+        live = (ROOT / "index.html").read_text(encoding="utf-8")
+        pairs = builder._undo_home_ribbon(live)
+        author = builder._undo_home_pairs(pairs)
+        editor = '      <a href="/pedagogam/konstruktor/">Конструктор тренажёров без кода</a>\n'
+        site = '      <a href="/pedagogam/konstruktor/#site">Собрать сайт для класса</a>\n'
+        links = editor + site
+        for version, page in (("ribbon", live), ("pairs", pairs), ("author", author)):
+            self.assertEqual(page.count(links), 1)
+            # Even the pre-merge ribbon page without either link was never published.
+            for change in ("", editor, site, site + editor, links * 2,
+                           links.replace("#site", "#other"), links.replace("без кода", "с кодом")):
+                with self.subTest(version=version, change=change), self.assertRaisesRegex(ValueError, "Public school journey"):
+                    builder.strip_public_school_home(page.replace(links, change, 1))
+        with self.assertRaisesRegex(ValueError, "Public school journey"):
+            builder.strip_public_school_home(author.replace("20261231author", "20261231lesson", 1))
+        with patch.object(builder, "PUBLIC_AUTHOR_LINKS", editor):
+            with self.assertRaisesRegex(ValueError, "author did not restore"):
+                builder.strip_public_school_home(live)
+
+    def test_home_lesson_references_must_match_together(self):
+        live = (ROOT / "index.html").read_text(encoding="utf-8")
+        author = builder._undo_home_pairs(builder._undo_home_ribbon(live))
+        current = builder._undo_home_proof(builder._undo_home_author(author))
+        previous = builder._undo_home_lesson(current)
+        self.assertEqual(builder.strip_public_school_home(current),
+                         builder.strip_public_school_home(previous))
+        restored = current
+        for asset, version in (
+            ("atlas-entrance.js", "20261230"),
+            ("atlas-entrance.css", "20261230"),
+            ("assistant/school-discovery.js", "20261227routes"),
+        ):
+            prefix = f"/assets/{asset}?v="
+            new = prefix + "20261231lesson"
+            old = prefix + version
+            self.assertEqual(current.count(new), 1)
+            restored = restored.replace(new, old, 1)
+            for change in ("", new * 2, old, new + "x"):
+                # Extra search references are rejected by the workshop boundary first.
+                expected = "Public school journey"
+                if asset == "assistant/school-discovery.js" and change in (new * 2, new + "x"):
+                    expected = "Public school workshop has additional references"
+                with self.subTest(asset=asset, change=change), self.assertRaisesRegex(ValueError, expected):
+                    builder.strip_public_school_home(current.replace(new, change, 1))
+        self.assertEqual(previous, restored)
+        with patch.object(builder, "PUBLIC_FIRST_LESSON_VERSION", "other"):
+            with self.assertRaisesRegex(ValueError, "lesson did not restore rates home"):
+                builder.strip_public_school_home(current)
+
+    def test_new_student_rates_are_public_only_and_exact(self):
+        live = (ROOT / "index.html").read_text(encoding="utf-8")
+        current = builder._undo_home_lesson(live)
+        line = builder.PUBLIC_RATES_LINE
+        self.assertEqual(current.count(line), 1)
+        previous = builder._undo_home_rates(current)
+        self.assertEqual(previous, current.replace(line, builder.PREVIOUS_RATES_LINE, 1))
+        self.assertEqual(builder.strip_public_school_home(current),
+                         builder.strip_public_school_home(previous))
+        for change in ("", line * 2, line.replace("500", "501"),
+                       line.replace("000", "001"), line.replace("55", "50"),
+                       line.replace("Прежние договорённости сохраняются.", "")):
+            self.assertNotEqual(line, change)
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "Public school journey"):
+                builder.strip_public_school_home(current.replace(line, change, 1))
+            with self.subTest(live_change=change), self.assertRaisesRegex(ValueError, "Public school journey"):
+                builder.strip_public_school_home(live.replace(line, change, 1))
+        with patch.object(builder, "PREVIOUS_RATES_LINE", ""):
+            with self.assertRaisesRegex(ValueError, "rates did not restore atlas home"):
+                builder.strip_public_school_home(current)
+
+    def test_public_layout_restores_exact_startup_and_fixed_home(self):
+        current = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(current.encode(), (ROOT / "index.html").read_bytes())
+        previous = self._startup_home()
+        self.assertNotEqual(current, previous)
+        self.assertEqual(builder._undo_home_layout(previous), previous)
+        self.assertEqual(builder.restore_geometry_home(current), builder.restore_geometry_home(previous))
+        self.assertEqual(builder.strip_public_topic_picker(current), builder.strip_public_topic_picker(previous))
+        fixed = builder.strip_public_school_home(current)
+        self.assertEqual(fixed, builder.strip_public_school_home(previous))
+        self.assertEqual(hashlib.sha256(fixed.encode()).hexdigest(),
+                         "761f71864835bbfc13f72bb6c56513043690f2cd0adea4ed9169deafc514689c")
+        self.assertNotIn('href="/privacy/"', fixed)
+        self.assertNotIn("school-entrance.css", fixed)
+        self.assertEqual(builder.strip_public_school_home(fixed), fixed)
+
+    def test_public_layout_rejects_changed_input_and_incorrect_restoration(self):
+        current = (ROOT / "index.html").read_text(encoding="utf-8")
+        for sample in (
+            'href="/privacy/"',
+            'href="/assets/school-entrance.css',
+            'id="learning-journey"',
+            'id="sj-heading"',
+            'id="home-picker"',
+            'id="home-viewer"',
+            'src="/assets/book-continue.js"',
+            'src="/assets/study-events.js"',
+            'id="mission-title"',
+        ):
+            self.assertEqual(current.count(sample), 1)
+            for replacement in ("", sample * 2, "<!-- changed -->" + sample):
+                changed = current.replace(sample, replacement, 1)
+                with self.subTest(sample=sample[:60], replacement=replacement[:20]), self.assertRaisesRegex(
+                        ValueError, "Public school journey"):
+                    builder.strip_public_school_home(changed)
+        with self.assertRaisesRegex(ValueError, "unreviewed homepage layout"):
+            builder.strip_public_school_home(current + "<!-- unrelated -->")
+        with patch.object(builder, "PUBLIC_ATLAS_HOME_DELTA", ()):
+            with self.assertRaisesRegex(ValueError, "entrance did not restore"):
+                builder.strip_public_school_home(current)
+        with patch.object(builder, "PUBLIC_LAYOUT_HOME_DELTA", ()):
+            with self.assertRaisesRegex(ValueError, "layout did not restore startup home"):
+                builder.strip_public_school_home(current)
+
     def test_live_school_journey_is_excluded_from_fixed_book_home(self):
         edition = builder.Edition("v2", builder.PUBLISHED_V1)
-        raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        raw = self._startup_home()
         current_cta = builder.PUBLIC_SCHOOL_HOME_CTA.replace('href="/trainers/"','href="#vybor"')
         for fragment in (builder.PUBLIC_SCHOOL_HOME_INCLUDES,
                          builder.PUBLIC_SCHOOL_HOME_SECTION,
@@ -474,6 +659,11 @@ class GeneratorTests(unittest.TestCase):
 
     def test_picker_boundaries_reject_unreviewed_content_and_duplicate_assets(self):
         raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        for page in (raw, self._startup_home()):
+            with self.subTest(revision=builder.sha(page.encode())):
+                self._check_picker_boundaries(page)
+
+    def _check_picker_boundaries(self, raw):
         for broken in (
             raw.replace("Что сейчас трудно?", "Подменённая тема", 1),
             raw.replace(builder.PUBLIC_PICKER_VIEWER, builder.PUBLIC_PICKER_VIEWER + "<div id=\"home-viewer\"></div>", 1),
@@ -487,6 +677,11 @@ class GeneratorTests(unittest.TestCase):
     def test_current_picker_version_and_exact_public_deltas_fail_closed(self):
         raw = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertEqual((ROOT / "index.html").read_bytes(), raw.encode("utf-8"))
+        for page in (raw, self._startup_home()):
+            with self.subTest(revision=builder.sha(page.encode())):
+                self._check_picker_deltas(page)
+
+    def _check_picker_deltas(self, raw):
         self.assertEqual(raw.count(builder.PUBLIC_PICKER_ASSETS), 1)
         self.assertEqual(hashlib.sha256(builder.strip_public_school_home(raw).encode()).hexdigest(),
                          "761f71864835bbfc13f72bb6c56513043690f2cd0adea4ed9169deafc514689c")
@@ -504,6 +699,11 @@ class GeneratorTests(unittest.TestCase):
 
     def test_public_bookmark_requires_exact_input_and_position(self):
         raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        for page in (raw, self._startup_home()):
+            with self.subTest(revision=builder.sha(page.encode())):
+                self._check_bookmark(page)
+
+    def _check_bookmark(self, raw):
         loader = '<script defer src="/assets/book-continue.js"></script>\n'
         self.assertEqual(raw.count(loader), 1)
         previous = raw.replace(loader, "", 1)
@@ -518,8 +718,27 @@ class GeneratorTests(unittest.TestCase):
             with self.subTest(), self.assertRaisesRegex(ValueError, "Public school journey"):
                 builder.strip_public_school_home(changed)
 
+    def test_home_startup_keeps_the_exact_bookmark_home(self):
+        current = self._startup_home()
+        self.assertEqual(hashlib.sha256(current.encode()).hexdigest(),
+                         "2fb30abcddad55791c02fa2d06a0679acb069790cb6c375865f6028a4c5a4b3c")
+        previous = builder._undo_home_startup(current)
+        self.assertEqual(builder.strip_public_school_home(current),
+                         builder.strip_public_school_home(previous))
+        start = current.index(builder.PUBLIC_SPEED_START)
+        script = current[start:current.index("</script>\n", start) + len("</script>\n")]
+        self.assertEqual(hashlib.sha256(script.encode()).hexdigest(), builder.PUBLIC_SPEED_BLOCK_SHA)
+        with self.assertRaises(ValueError):
+            builder.strip_public_school_home(current.replace("const searchURL", "let searchURL", 1))
+        for block in [script, *(live for live, _ in builder.PUBLIC_SPEED_HOME_DELTA)]:
+            self.assertEqual(current.count(block), 1)
+            for replacement in ("", block * 2, "<!-- changed -->" + block):
+                with self.subTest(block=block[:60]), self.assertRaises(ValueError):
+                    builder.strip_public_school_home(current.replace(block, replacement, 1))
+
     def test_latest_public_home_restores_the_reviewed_geometry_home(self):
-        latest = (ROOT / "index.html").read_text(encoding="utf-8")
+        live_home = self._startup_home()
+        latest = builder._undo_home_startup(live_home)
         self.assertEqual(hashlib.sha256(latest.encode()).hexdigest(),
                          "97cd22861498fa05f0fbc202e95334f8663318b2902d351b42e84b0134443c98")
         raw = latest.replace(builder.PUBLIC_BOOK_CONTINUE, "", 1)
@@ -528,7 +747,7 @@ class GeneratorTests(unittest.TestCase):
         main = raw.replace(builder.PUBLIC_PRACTICE_LINK, "", 1)
         self.assertEqual(hashlib.sha256(main.encode()).hexdigest(),
                          "acc513aa6bf17a5345901c7501fbec0cc717868137ddb6e2d6b252215e12c7dd")
-        for current in (latest, raw, main):
+        for current in (live_home, latest, raw, main):
             restored = builder.restore_geometry_home(current)
             self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(),
                              "9508e854c1c3bb74077b5e236ce193c96955c5bfc1f3624d981620f12db63ee8")
@@ -587,15 +806,83 @@ class GeneratorTests(unittest.TestCase):
         path = "assets/oge-wayfinding.js"
         current = (ROOT / path).read_text()
         self.assertEqual(current.count(builder.PUBLIC_PERCENT_ENTRY), 1)
-        previous = current.replace(builder.PUBLIC_PERCENT_ENTRY, "", 1)
+        self.assertEqual(current.count(builder.PUBLIC_LESSON_ENTRY), 1)
+        percent_only = current.replace(builder.PUBLIC_LESSON_ENTRY, "", 1)
+        self.assertEqual(percent_only, builder.PERCENT_GRAPH_WAYFINDING)
+        previous = percent_only.replace(builder.PUBLIC_PERCENT_ENTRY, "", 1)
         self.assertEqual(hashlib.sha256(previous.encode()).hexdigest(),
                          "d0c207761fba5c727777c593833d07c5fcca6cd15ffc1a4c574d8f7dde0bb448")
-        for raw in (previous, current):
+        for raw in (previous, percent_only, current):
             self.assertEqual(builder.sanitize(path, raw, edition), builder.BOOK_GRAPH_WAYFINDING)
+        for changed in (current.replace("lesson-practice.js", "other.js", 1),
+                        current + builder.PUBLIC_LESSON_ENTRY):
+            with self.assertRaisesRegex(ValueError, "Public graph wayfinding"):
+                builder.sanitize(path, changed, edition)
         for changed in (current.replace("prosto-procenty-6.html", "other.html", 1),
                         current.replace(builder.PUBLIC_PERCENT_ENTRY, builder.PUBLIC_PERCENT_ENTRY * 2, 1)):
             with self.assertRaisesRegex(ValueError, "Public graph wayfinding"):
                 builder.sanitize(path, changed, edition)
+
+    def test_litres_inverse_precedes_number_input_and_public_navigation(self):
+        pages = builder.litres.LITRES
+        scripts = {'trainers/oge-1-5-trainers/practical-variant.js',
+                   'trainers/oge-1-5-trainers/practical-variant-buildings.js',
+                   'trainers/oge-1-5-trainers/practical-variant-everyday.js'}
+        self.assertEqual(len(pages), 41)
+        self.assertEqual({path for path in pages if not path.endswith('.html')}, scripts)
+        task9 = "trainers/oge-task9-equations.html"
+        self.assertEqual(pages[task9]["beforeSha256"], builder.NUMBER_INPUT[task9]["after"])
+        for source, rule in pages.items():
+            with self.subTest(source=source):
+                live = (ROOT / source).read_bytes()
+                raw = builder.restore_online_school(source, live.decode()).encode()
+                if source in builder.ONLINE_SCHOOL["pages"]:
+                    self.assertEqual(builder.sha(live), builder.ONLINE_SCHOOL["pages"][source]["after"])
+                    self.assertNotEqual(live, raw)
+                    with self.assertRaisesRegex(ValueError, "Public .* changed"):
+                        builder.restore_online_school(source, live.decode() + "!")
+                self.assertEqual(builder.sha(raw), rule["afterSha256"])
+                prior = builder.litres.restore_litres_edits(source, raw)
+                self.assertEqual(builder.sha(prior), rule["beforeSha256"])
+                self.assertNotEqual(raw, prior)
+                if source in scripts:
+                    self.assertNotIn(b"assets/assistant/navigator-", prior)
+                    self.assertNotIn(b"assets/assistant/navigator-", raw)
+                else:
+                    self.assertIn(b"assets/assistant/navigator-", prior)
+                for edition in (builder.Edition(), builder.Edition("v2", builder.PUBLISHED_V1)):
+                    reviewed = builder.sanitize(source, prior.decode(), edition)
+                    self.assertEqual(builder.sanitize(source, raw.decode(), edition), reviewed)
+                    self.assertEqual(builder.sanitize(source, live.decode(), edition), reviewed)
+                    self.assertNotIn("assets/assistant/navigator-", reviewed)
+                    self.assertNotIn("data-trainer-download", reviewed)
+                # One unreviewed byte cannot be hidden by the inverse.
+                changed = raw + b"!"
+                self.assertEqual(builder.litres.restore_litres_edits(source, changed), changed)
+
+    def test_litres_keeps_candidate_bytes_and_records_served_hashes(self):
+        edition = builder.Edition("v2", builder.PUBLISHED_V1)
+        current, manifest = builder.build(edition)
+        pages = builder.litres.LITRES
+        previous = {ROOT / path: builder.litres.restore_litres_edits(
+                        path, builder.restore_online_school(path, (ROOT / path).read_text()).encode())
+                    for path in pages}
+        original = Path.read_bytes
+        with patch.object(Path, "read_bytes", lambda p: previous[p] if p in previous else original(p)):
+            prior, old_manifest = builder.build(edition)
+        # Only the manifest itself tracks the different source page hashes.
+        self.assertEqual(set(current), set(prior))
+        for name in current:
+            if name != edition.prefix + "manifest.json":
+                self.assertEqual(builder.sha(current[name]), builder.sha(prior[name]), name)
+        sources = {item["path"]: item for item in manifest["sourceFiles"]}
+        old_sources = {item["path"]: item for item in old_manifest["sourceFiles"]}
+        self.assertEqual(sources.keys(), old_sources.keys())
+        for path in pages.keys() & sources.keys():
+            school = builder.ONLINE_SCHOOL["pages"].get(path)
+            self.assertEqual(sources[path]["sha256"], school["after"] if school else pages[path]["afterSha256"])
+            self.assertEqual(old_sources[path]["sha256"], pages[path]["beforeSha256"])
+            self.assertEqual(sources[path]["dependencies"], old_sources[path]["dependencies"])
 
     def test_live_number_inputs_preserve_both_origins_and_reject_other_changes(self):
         for path, expected in (
@@ -614,6 +901,34 @@ class GeneratorTests(unittest.TestCase):
                 for changed in (raw + fragment, raw.replace(fragment, "", 1), old + " "):
                     with self.assertRaisesRegex(ValueError, "Public number input"):
                         builder.sanitize(path, changed, edition)
+
+    def test_online_practice_stays_outside_fixed_edition(self):
+        prior = {
+            'trainers/oge-course/index.html':
+                'c6a71e9f66296009aa1dc74da9f4cf3c55afbac132ef06f3d37fb41004814ee6',
+            'trainers/oge-basics/basics-standalone.css':
+                'bc8771ec7ab73b950a6f7d4593cb4063f532ea7702f6abd2d91db32da7f86b3e',
+            'trainers/oge-basics/basics-standalone.js':
+                'c3b34a584637fb1ce227927e7bb2cd23cdf229edf5aaf79bc1469d5771a576ca',
+            'trainers/oge-basics/navigation-minimal.css':
+                '353aebce0ea32f21ac8f9cf8ce214379e8254f86641df1904688a363a143d881',
+            'trainers/oge-basics/navigation-minimal.js':
+                'badc64c740fa892907e44ac23c32a1b1e667af65ee6d06c427da1a69eb36a5be',
+        }
+        for path, digest in prior.items():
+            with self.subTest(path=path):
+                raw = (ROOT / path).read_text()
+                original = builder.strip_live_practice(path, raw)
+                self.assertEqual(hashlib.sha256(original.encode()).hexdigest(), digest)
+                self.assertEqual(builder.strip_live_practice(path, original), original)
+                marker, start, length, _ = builder.PUBLIC_PRACTICE[path]
+                self.assertNotIn(marker, original)
+                pos = raw.index(start)
+                for altered in (raw.replace(marker, "changed", 1),
+                                raw + raw[pos:pos + length],
+                                raw[:pos + 1] + "!" + raw[pos + 2:]):
+                    with self.assertRaisesRegex(ValueError, "Public practice"):
+                        builder.strip_live_practice(path, altered)
 
     def test_live_reader_and_decimal_assets_do_not_change_fixed_controls(self):
         edition = builder.Edition("v2", builder.PUBLISHED_V1)
@@ -643,6 +958,11 @@ class GeneratorTests(unittest.TestCase):
 
     def test_workshop_boundaries_fail_closed(self):
         raw = (ROOT / "index.html").read_text(encoding="utf-8")
+        for page in (raw, self._startup_home()):
+            with self.subTest(revision=builder.sha(page.encode())):
+                self._check_workshop_boundaries(page)
+
+    def _check_workshop_boundaries(self, raw):
         assets_start, assets_end, hero_start, hero_end = builder.WORKSHOP_BOUNDARIES
         for marker in builder.WORKSHOP_BOUNDARIES:
             self.assertEqual(raw.count(marker), 1)

@@ -11,6 +11,7 @@ async function verifyDeepSeekCourse(browser,artifactDir){
   const out=path.join(artifactDir,'deepseek');
   fs.mkdirSync(out,{recursive:true});
   const context=await browser.newContext({acceptDownloads:true});
+  context.setDefaultTimeout(30000);
   const errors=[],external=[],visited=[];
   const page=await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));
@@ -52,7 +53,8 @@ async function verifyDeepSeekCourse(browser,artifactDir){
       for(const id of lessons){
         const lesson=page.locator('#'+id);
         // An actual outline click, not a DOM-forced open.
-        await page.locator('a[href="#'+id+'"]').first().click();
+        await page.locator('nav.lesson-nav a[href="#'+id+'"]').click();
+        await page.waitForURL(origin+route+'#'+id);
         await page.waitForFunction(x=>document.getElementById(x).open,id);
         check(await lesson.locator('textarea').isVisible(),'Prompt exposed '+id);
         check(await lesson.locator('[data-done]').isVisible(),'Progress checkbox '+id);
@@ -103,7 +105,8 @@ async function verifyDeepSeekCourse(browser,artifactDir){
     for(const entry of ['/pedagogam/','/pedagogam/50-trenazherov/','/pedagogam/kak-skachat-i-adaptirovat-trenazher/']){
       const response=await page.goto(origin+entry,{waitUntil:'domcontentloaded'});
       check(response&&response.ok(),'Entry page '+entry);
-      const link=page.locator('a[href="'+route+'"]').first();
+      // Check the course entry in the page, independently of the collapsed site menu.
+      const link=page.locator('main a[href="'+route+'"]').first();
       check(await link.isVisible(),'Visible course entry '+entry);
       await link.click();
       await page.waitForURL(origin+route);

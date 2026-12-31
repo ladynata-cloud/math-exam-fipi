@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Квадрат со стороной 8 состоит из четырёх квадратов со стороной 4. Так при удвоении скорости в четыре раза растёт её квадрат.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="74,109 150,109 150,185 74,185" stroke="none" stroke-width="0" fill="#b6e5d9"/>
+    <polyline points="74,109 74,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="93,109 93,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="112,109 112,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="131,109 131,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="150,109 150,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="74,109 150,109" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="74,128 150,128" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="74,147 150,147" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="74,166 150,166" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="74,185 150,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polygon points="74,109 150,109 150,185 74,185" stroke="#006456" stroke-width="2.5" fill="none"/>
+    <text x="50" y="155" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">4</text>
+    <text x="112" y="226" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123337">4² = 16</text>
+    <polygon points="346,33 422,33 422,109 346,109" stroke="none" stroke-width="0" fill="#b6e5d9"/>
+    <polyline points="346,33 346,109" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="365,33 365,109" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="384,33 384,109" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="403,33 403,109" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="422,33 422,109" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="346,33 422,33" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="346,52 422,52" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="346,71 422,71" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="346,90 422,90" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="346,109 422,109" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polygon points="346,33 422,33 422,109 346,109" stroke="#006456" stroke-width="2.5" fill="none"/>
+    <polygon points="346,109 422,109 422,185 346,185" stroke="none" stroke-width="0" fill="#eef6f3"/>
+    <polyline points="346,109 346,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="365,109 365,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="384,109 384,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="403,109 403,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="422,109 422,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="346,109 422,109" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="346,128 422,128" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="346,147 422,147" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="346,166 422,166" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="346,185 422,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polygon points="346,109 422,109 422,185 346,185" stroke="#006456" stroke-width="2.5" fill="none"/>
+    <polygon points="422,33 498,33 498,109 422,109" stroke="none" stroke-width="0" fill="#eef6f3"/>
+    <polyline points="422,33 422,109" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="441,33 441,109" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="460,33 460,109" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="479,33 479,109" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="498,33 498,109" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="422,33 498,33" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="422,52 498,52" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="422,71 498,71" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="422,90 498,90" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="422,109 498,109" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polygon points="422,33 498,33 498,109 422,109" stroke="#006456" stroke-width="2.5" fill="none"/>
+    <polygon points="422,109 498,109 498,185 422,185" stroke="none" stroke-width="0" fill="#b6e5d9"/>
+    <polyline points="422,109 422,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="441,109 441,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="460,109 460,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="479,109 479,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="498,109 498,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="422,109 498,109" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="422,128 498,128" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="422,147 498,147" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="422,166 498,166" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polyline points="422,185 498,185" stroke="#ffffff" stroke-width="1.2" fill="none"/>
+    <polygon points="422,109 498,109 498,185 422,185" stroke="#006456" stroke-width="2.5" fill="none"/>
+    <text x="322" y="117" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">8</text>
+    <text x="422" y="226" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123337">8² = 64</text>
+    <polyline points="178,140 275,140" stroke="#a33c1e" stroke-width="3.5" fill="none"/>
+    <polyline points="262.58,146.46 275,140 262.58,133.54" stroke="#a33c1e" stroke-width="3.5" fill="none"/>
+    <text x="225" y="118" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">v × 2</text>
+  </g>
+</svg>

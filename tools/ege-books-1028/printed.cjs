@@ -165,6 +165,17 @@ async function check(page, address, revisit=false) {
   } else if (registry.guidedSecond.includes(pathname + hash)) {
     const i = registry.guidedSecond.indexOf(pathname + hash);
     const expected = ['1/6','5','4','240','13','0','1'][i];
+    if (i === 1) {
+      // The book lands on №14. Verify the three arguments before the existing draft and retry checks.
+      for (const [index, name] of ['В точке A', 'AK', 'Применить теорему о трёх перпендикулярах'].entries()) {
+        const proof = page.locator('[data-construction="' + index + '"]');
+        await proof.waitFor();
+        assert.equal(await page.locator('#step-answer').count(), 0);
+        await proof.getByRole('button', {name, exact:true}).click();
+      }
+      await shown('[data-proof-outline]');
+      assert.equal(await page.locator('[data-proof-outline] li').count(), 3);
+    }
     await shown('#step-answer');
     assert((await text('main > .eyebrow')).replace(/\s/g, '').startsWith('№' + (13+i) + '·'));
     assert.match(await text('#step-form .eyebrow'), /^Шаг 1 из [1-9]\d*$/iu);

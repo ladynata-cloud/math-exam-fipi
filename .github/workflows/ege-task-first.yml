@@ -63,7 +63,9 @@ jobs:
       - name: Base simulated learners
         env:
           EGE_TASK_FIRST_SHOTS: artifacts/base-task-first
-        run: node tools/ege-baza-task-first.browser.cjs
+        run: |
+          node tools/ege-baza-task-first.browser.cjs
+          node tools/ege-quality/student.browser.cjs
       - name: Both course entrances
         env:
           EGE_ENTRY_SHOTS: artifacts/course-entries

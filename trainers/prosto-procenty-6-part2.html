@@ -240,6 +240,15 @@ h2{font-size:1.55rem}.explain,.ask{font-size:1.06rem}.topic{font-size:.865rem;ma
  .progress{width:100%}
 }
 .tools{scroll-margin-bottom:78px}
+
+#practice{overflow-wrap:anywhere;line-height:1.55;min-width:0;margin-top:12px}
+#practice p{margin:8px 0}
+#practice .btn{max-width:100%;margin:5px 5px 0 0;white-space:normal}
+#practice .another{padding:14px;background:#f4f2ff;border-radius:14px;margin-top:12px}
+#practice input{display:block;width:100%;max-width:13rem;font:inherit;border:2px solid #7966bc;background:#fff;border-radius:9px;padding:10px}
+#practice .attemptState{font-weight:bold;color:#483087}
+@media(max-width:600px){#practice{padding-right:36px}#practice .btn{width:100%;margin-right:0}#practice :focus{scroll-margin-block:72px}}
+#saveNote{padding:12px;background:#fff2cf;color:#563a08}
 </style>
 </head>
 <body>
@@ -256,6 +265,7 @@ h2{font-size:1.55rem}.explain,.ask{font-size:1.06rem}.topic{font-size:.865rem;ma
 <div class="progress"><div class="barline"><span>Решено</span><strong id="score">0 из 30</strong></div><div id="meter" aria-hidden="true"></div></div>
 </div>
 <noscript><p class="noscript">Открой файл в браузере с включённым JavaScript, чтобы решать задачи и проверять ответы.</p></noscript>
+<p role="status" id="saveNote" hidden></p>
 <section id="lesson" aria-labelledby="question">
 <div class="intro">
 <div class="topic"><span class="tag" id="step"></span><span id="chapter"></span></div>
@@ -279,6 +289,7 @@ h2{font-size:1.55rem}.explain,.ask{font-size:1.06rem}.topic{font-size:.865rem;ma
 <button id="check" class="btn main" type="submit">Проверить</button>
 <button id="next" class="btn main" type="button" hidden>Дальше</button>
 </div>
+<section id="practice" aria-label="Способы и самопроверка" hidden></section>
 </form>
 </section>
 <section class="donebox" id="done" hidden></section>
@@ -1337,12 +1348,229 @@ const amount=(x,u)=>fmt(x)+' '+u;
 $('partOne').href='prosto-procenty-6.html'+(course?location.search:'');
 if(course)$('courseBack').hidden=false;
 function upcoming(){for(let n=1;n<=N;n++){const j=(ix+n)%N;if(!passed.has(j))return j}return ix}
+const moreTasks=[
+ ["Сколько граммов составляет 1% от 600 г муки?", 6, "Раздели массу на сто равных частей.", "600 : 100 = 6 г."],
+ ["Сколько метров составляет 1% дорожки длиной 450 м?", 4.5, "При делении на сто перенеси запятую на два знака влево.", "450 : 100 = 4,5 м."],
+ ["Найди 1% от 68 рублей в рублях.", 0.68, "Одна сотая суммы меньше рубля. Оставь место для нуля перед запятой.", "68 : 100 = 0,68 рубля."],
+ ["Из 310 открыток отправили 10%. Сколько отправили?", 31, "В целом десять равных десятых.", "310 : 10 = 31."],
+ ["Участок занимает 92 м². Сколько квадратных метров составляют 25%?", 23, "Подели площадь на четыре равные части.", "92 : 4 = 23 м²."],
+ ["В зале 900 мест. Сколько мест составляет 1%?", 9, "Найди сотую часть всех мест.", "900 : 100 = 9."],
+ ["Из 900 мест заняли 6%. Сколько мест заняли?", 54, "Найди число мест в одной сотой и умножь на шесть.", "900 : 100 · 6 = 54."],
+ ["От ленты длиной 150 м отрезают часть. Сколько метров составляет 1% всей ленты?", 1.5, "Сотая часть может быть дробной.", "150 : 100 = 1,5 м."],
+ ["От ленты длиной 150 м отрезали 12%. Сколько метров отрезали?", 18, "Возьми одну сотую длины двенадцать раз.", "150 : 100 · 12 = 18 м."],
+ ["Сколько килограммов составляет 1% от 420 кг?", 4.2, "Для одного процента нужны все сто равных долей в знаменателе.", "420 : 100 = 4,2 кг."],
+ ["Сколько килограммов составляют 15% от 420 кг?", 63, "Найди одну сотую массы, затем умножь на число процентов.", "420 : 100 · 15 = 63 кг."],
+ ["Из 180 билетов продано 35%. Сколько билетов продали?", 63, "Можно отдельно найти 30% и 5%, затем сложить.", "180 : 100 · 35 = 63."],
+ ["Из 200 учеников 18% занимаются плаванием. Сколько человек плавают?", 36, "Сколько учеников приходится на каждый процент?", "200 : 100 · 18 = 36."],
+ ["В корзине 80 кг груш. Сколько килограммов составляет 1%?", 0.8, "Раздели массу всей корзины на 100.", "80 : 100 = 0,8 кг."],
+ ["Из 80 кг груш продали 24 кг. Какой процент продали?", 30, "Раздели проданную массу на массу одной сотой всего запаса.", "24 : (80 : 100) = 30%."],
+ ["На карте 48 рублей. Сколько рублей составляет 1%?", 0.48, "Один рубль содержит сто копеек. Не округляй до целых.", "48 : 100 = 0,48 рубля."],
+ ["Потратили 18 рублей из 48. Сколько процентов потратили?", 37.5, "Найди число сотых долей, которое содержится в расходе.", "18 : (48 : 100) = 37,5%."],
+ ["Из 60 м ткани использовали 21 м. Сколько процентов использовали?", 35, "Раздели использованную длину на всю длину и умножь на сто.", "21 : 60 · 100 = 35%."],
+ ["Из 80 задач решено 36. Какой процент решён?", 45, "Сравни количество решённых задач с общим количеством.", "36 : 80 · 100 = 45%."],
+ ["Из 40 пуговиц 9 красных. Сколько процентов красных?", 22.5, "Узнай, сколько процентов приходится на одну пуговицу. Возьми девять таких долей.", "100 : 40 · 9 = 22,5%."],
+ ["За 5% заказа заплатили 35 рублей. Сколько рублей стоит 1%?", 7, "Раздели известную часть на её число процентов.", "35 : 5 = 7."],
+ ["За 5% заказа заплатили 35 рублей. Сколько рублей стоит весь заказ?", 700, "От пяти процентов перейди к одному, затем к ста.", "35 : 5 · 100 = 700."],
+ ["20% массы составляют 24 кг. Сколько килограммов составляет 1%?", 1.2, "Подели известную массу между двадцатью процентами.", "24 : 20 = 1,2 кг."],
+ ["20% массы составляют 24 кг. Найди всю массу в килограммах.", 120, "Сколько пятых частей в целом?", "24 · 5 = 120 кг."],
+ ["25% альбома занимают 18 фотографий. Сколько фотографий помещается в альбоме?", 72, "Четыре четверти заполнят весь альбом.", "18 · 4 = 72."],
+ ["12% маршрута составляют 54 км. Сколько километров во всём маршруте?", 450, "Раздели длину отрезка на 12 и возьми сто таких долей.", "54 : 12 · 100 = 450 км."],
+ ["75% бочки содержат 54 литра. Сколько литров в полной бочке?", 72, "Это три четверти. Найди одну четверть и возьми четыре.", "54 : 3 · 4 = 72 л."],
+ ["Рюкзак стоил 1800 рублей. Сколько рублей составит скидка 20%?", 360, "Нужна только величина скидки. Найди пятую часть цены.", "1800 : 5 = 360."],
+ ["Рюкзак стоил 1800 рублей. Сколько рублей заплатят после скидки 20%?", 1440, "Вычти величину скидки из прежней цены.", "1800 − 360 = 1440."],
+ ["Товар стоил 750 рублей. На сколько рублей он подорожал при увеличении цены на 10%?", 75, "Найди десятую часть начальной цены.", "750 : 10 = 75."],
+ ["Товар стоил 750 рублей, цена выросла на 10%. Найди новую цену в рублях.", 825, "Прибавь к старой цене десятую часть этой цены.", "750 + 75 = 825."],
+ ["Из 120 детей 35% поехали на экскурсию. Сколько детей поехали?", 42, "Раздели число детей на сто и умножь на число процентов.", "120 : 100 · 35 = 42."],
+ ["В баке 300 л воды. Сколько литров израсходовано, если ушло 15%?", 45, "Сложи десятую часть и половину десятой части.", "30 + 15 = 45 л."],
+ ["В баке было 300 л воды. Израсходовано 15%. Сколько литров осталось?", 255, "Проверь, что расход и остаток вместе дают исходный объём.", "300 − 45 = 255 л."],
+ ["Взнос был 1500 рублей и вырос на 8%. На сколько рублей он вырос?", 120, "Найди восемь сотых исходного взноса.", "1500 : 100 · 8 = 120."],
+ ["Взнос был 1500 рублей и вырос на 8%. Сколько рублей платят теперь?", 1620, "Увеличение прибавляют к прежней сумме.", "1500 + 120 = 1620."],
+ ["Было 470 рублей. Потратили 0%. Сколько рублей осталось?", 470, "Уточни, спрашивают о расходе или об остатке.", "Расход нулевой, поэтому остаются все 470 рублей."],
+ ["В коробке 36 карандашей. Достали 100%. Сколько карандашей достали?", 36, "Сравни взятую часть со всем содержимым.", "100% — целое, то есть 36 карандашей."],
+ ["Из 50 вопросов ответили на 39. На сколько процентов вопросов ответили?", 78, "Узнай, сколько процентов даёт один вопрос из пятидесяти.", "100 : 50 · 39 = 78%."],
+ ["Прочитано 40% книги, это 56 страниц. Сколько страниц в книге?", 140, "Найди число страниц на один процент и восстанови целое.", "56 : 40 · 100 = 140."],
+ ["Коньки стоили 960 рублей. Какова скидка 15% в рублях?", 144, "Скидку считают от начальной цены. Сложи 10% и 5%.", "96 + 48 = 144."],
+ ["Коньки стоили 960 рублей. Сколько рублей стоят они со скидкой 15%?", 816, "Вычти из полной цены сумму скидки.", "960 − 144 = 816."]
+];
+const stepIndex=()=>si,stepData=()=>st,isNumber=()=>true;
+const practiceIndex=()=>tasks.slice(0,ix).reduce((n,x)=>n+x.steps.length,si);
+function focusAnswer(){$('number').focus()}
+function restoreSelection(){}
+function restoreFeedbackFlag(){}
+function otherWay(){
+ const m=t.model;
+ if(!si&&t.steps.length>1&&m.kind!=='change'){
+  if(m.kind==='whole')return 'Проверь результат умножением. Стоимость или масса одного процента, взятая '+fmt(m.p)+' раз, должна дать известную часть.';
+  return 'Раздели целое на десять, а потом ещё на десять. Сравни с делением сразу на сто.';
+ }
+ if(m.kind==='rate'&&si===0)return 'Узнай, сколько приходится на один процент. Раздели '+fmt(m.total)+' на сто. Сколько таких долей содержится в '+fmt(m.part)+'?';
+ if(m.kind==='rate')return 'Сначала найди долю. Раздели '+fmt(m.part)+' на '+fmt(m.total)+' и вырази полученное число в процентах.';
+ if(m.kind==='whole')return 'Умножь известную часть на сто, затем раздели на '+fmt(m.p)+'. Проверь результат, взяв от него указанную часть.';
+ if(m.kind==='change'){
+  if(!si)return 'Сначала умножь прежнюю сумму на '+fmt(m.p)+', затем раздели на сто. Сейчас нужна только величина изменения.';
+  const plus=ix===21||ix===24;
+  return 'Прими прежнюю сумму за 100%. '+(plus?'Прибавь к ста':'Вычти из ста')+' число процентов изменения. Найди эту долю прежней суммы.';
+ }
+ if(m.p===0||m.p===100)return 'Сравни с двумя крайними положениями полоски. В одном она пуста, в другом заполнена целиком. Что взяли, а что осталось?';
+ if(m.p===1)return 'Раздели исходное число на десять дважды. Проверь обратным умножением на сто.';
+ if(m.p===25)return 'Раздели целое сначала пополам, затем ещё раз пополам.';
+ if(m.p===10)return 'Сколько книг приходится на один процент? Возьми полученную величину десять раз.';
+ return 'Измени порядок действий. Умножь '+fmt(m.total)+' на '+fmt(m.p)+', затем раздели на сто.';
+}
+// The same engine is inline in both downloads so each works by itself.
+const personal=window.self===window.top&&(()=>{
+ const q=new URLSearchParams(location.search);
+ return !['board','learning','embed','embedded','room','groupLesson','practice','exam','teacher'].some(k=>q.has(k))&&!q.getAll('mode').includes('exam');
+})();
+let previous=null,locked=false,records=Object.create(null),current;
+function rememberBase(raw){
+ previous=raw;
+ if(!personal||raw===null)return;
+ const data=JSON.parse(raw);
+ if(!data||!Number.isInteger(data.ix)||!tasks[data.ix]||!Array.isArray(data.passed))throw Error('saved progress');
+ for(const [id,r] of Object.entries(data.pctSteps||{})){
+  if(/^\d{1,2}:[01]$/.test(id)&&r&&typeof r==='object'&&!Array.isArray(r))records[id]=r;
+ }
+}
+function stopWriting(message){
+ locked=true;
+ $('saveNote').hidden=false;
+ $('saveNote').textContent=message+' Можно продолжать до обновления страницы.';
+}
+function writeProgress(data){
+ if(!personal){try{localStorage.setItem(key,JSON.stringify(data))}catch(e){}return}
+ if(locked)return;
+ try{
+  if(!finished&&solved&&current?.trial?.open){
+   data.ix=ix;data.finished=false;
+   if('si' in data)data.si=stepIndex();else data.second=!!stepIndex();
+  }
+  if(localStorage.getItem(key)!==previous){
+   stopWriting('В другой вкладке есть изменения. Её результаты сохранены.');return;
+  }
+  const raw=JSON.stringify({...data,pctSteps:records});
+  if(previous!==raw)localStorage.setItem(key,raw);
+  previous=raw;
+ }catch(e){stopWriting('Не удалось сохранить работу в браузере.')}
+}
+function exactDecimal(raw){
+ const s=raw.trim().replace(',','.');
+ if(!/^\d+(?:\.\d+)?$/.test(s))return NaN;
+ const [a,b='']=s.split('.'),tail=b.replace(/0+$/,'');
+ const normal=a.replace(/^0+(?=\d)/,'')+(tail?'.'+tail:'');
+ const v=Number(normal);
+ return String(v)===normal?v:NaN;
+}
+function beginStep(){
+ if(!personal)return;
+ const id=ix+':'+stepIndex();
+ const old=records[id]||{};
+ current=records[id]=old.complete?{repeat:true,trial:old.trial}:old;
+ if(passed.has(ix))current.repeat=true;
+ if(stepIndex()&&records[ix+':0']?.help)current.help=true;
+ if(!current.trial||typeof current.trial!=='object'||Array.isArray(current.trial))current.trial={};
+ attempts=Number.isSafeInteger(current.attempts)&&current.attempts>0?current.attempts:0;
+ hints=[1,2].includes(current.hints)?current.hints:0;
+ if(hints){
+  $('tip').innerHTML='<strong>'+ico('hint')+(hints===1?'Подсказка':'Ещё один шаг')+'</strong>'+stepData().hint[hints-1];
+  $('tip').hidden=false;
+  $('hint').innerHTML=ico('hint')+(hints===1?'Ещё подсказка':'Скрыть');
+ }
+ if(isNumber()){
+  const input=$('number');
+  input.value=typeof current.draft==='string'?current.draft.slice(0,24):'';
+  input.addEventListener('input',()=>{current.draft=input.value;current.error='';save()});
+ }else restoreSelection();
+ if(typeof current.error==='string'&&current.error){
+  const message=current.error.slice(0,700).replace(/^Попробуй ещё/,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  feedback(false,message,'Попробуй ещё');
+  if(isNumber())$('number').setAttribute('aria-invalid','true');
+  restoreFeedbackFlag();
+ }
+ paintPractice();
+}
+function updateError(){
+ if(!personal)return;
+ current.attempts=attempts;
+ current.error=$('feedback').textContent;
+ current.hints=hints;
+ if(isNumber())current.draft=$('number').value;
+ save();paintPractice();
+}
+function usedHelp(){
+ if(!personal||solved||finished)return;
+ current.help=true;current.hints=hints;
+ save();paintPractice();
+}
+function completeStep(){
+ if(!personal)return;
+ current.complete=true;current.error='';
+ current.outcome=current.repeat?(current.help?'Знакомое условие · с помощью':'Знакомое условие'):current.help?'С помощью':attempts?'После исправления':'Самостоятельно';
+ paintPractice();
+}
+function startAgain(){
+ if(personal){
+  // An unfinished retry keeps its history of assistance.
+  const id=ix+':0',old=records[id];
+  if(old&&!old.complete)records[id]={help:old.help,attempts:old.attempts,repeat:old.repeat,trial:old.trial};
+ }
+ jump(ix);
+}
+function paintPractice(){
+ if(!personal)return;
+ const panel=$('practice'),r=current.trial;
+ const [prompt,answer,action,solution]=moreTasks[practiceIndex()];
+ const btn=(id,title)=>'<button type="button" class="btn secondary" id="'+id+'">'+title+'</button>';
+ const state=solved?current.outcome:current.repeat?(current.help?'Знакомое условие · с помощью':'Знакомое условие'):current.help?'С помощью':'';
+ let html=state?'<p class="attemptState">'+state+'</p>':'';
+ if(attempts||solved||r.seen){
+  if(attempts&&!solved){
+   html+='<div class="extraWays">'+btn('method','Другой способ')+btn('steps','Разбор шага')+'</div>';
+  }
+  if(current.method&&!solved)html+='<p id="methodText" tabindex="-1">'+otherWay()+'</p>';
+  if(current.solution&&!solved)html+='<p id="stepSolution" tabindex="-1">'+stepData().yes+'</p>';
+  if(!r.open)html+=btn('newTask',r.done?'К знакомой задаче':r.seen?'Продолжить самопроверку':'Другая задача без баллов');
+  else{
+   const status=r.repeat?(r.help?'Знакомый повтор · с помощью':'Знакомый повтор'):r.help?'С помощью':r.wrong?'После исправления':'Самостоятельно';
+   html+='<section class="another"><strong>Самопроверка без баллов</strong><p id="fresh" tabindex="-1">'+prompt+'</p>'+
+    (r.repeat?'<p>Это условие уже встречалось.</p>':'')+
+    (r.done?'':'<label for="freshNumber">Ответ числом</label><input id="freshNumber" inputmode="decimal" maxlength="24" autocomplete="off">'+btn('freshCheck','Проверить ответ'))+
+    '<p role="status" id="freshStatus" tabindex="-1">'+(r.done?'Верно. '+status+'. Ответ — '+String(answer).replace('.',',')+'.':r.error?action:'')+'</p>'+
+    (r.shown?'<p id="freshSolution" tabindex="-1">'+solution+'</p>':r.wrong||r.done?btn('freshReveal','Разобрать задачу'):'')+
+    (r.done?btn('freshRepeat','Повторить знакомую задачу'):'')+btn('backToTask','К исходному заданию')+'</section>';
+  }
+ }
+ panel.hidden=!html;panel.innerHTML=html;
+ // Rebuild solely from course text and flags. Never insert a saved input as markup.
+ const on=(id,fn)=>{const node=$(id);if(node)node.onclick=fn};
+ const show=id=>{save();paintPractice();$(id)?.focus()};
+ on('method',()=>{current.help=current.method=true;show('methodText')});
+ on('steps',()=>{current.help=current.solution=true;show('stepSolution')});
+ on('newTask',()=>{r.open=r.seen=true;show('fresh')});
+ on('freshReveal',()=>{if(!r.done)r.help=true;r.shown=true;show('freshSolution')});
+ on('freshRepeat',()=>{current.trial={repeat:true,seen:true,open:true};show('fresh')});
+ on('backToTask',()=>{r.open=false;show('newTask');if(!solved)focusAnswer()});
+ const input=$('freshNumber');
+ if(input&&r.open&&!r.done){
+  input.value=typeof r.draft==='string'?r.draft.slice(0,24):'';
+  input.oninput=()=>{r.draft=input.value;r.error=false;$('freshStatus').textContent='';save()};
+  const check=()=>{
+   const value=exactDecimal(input.value);
+   if(!Number.isFinite(value)){$('freshStatus').textContent='Сначала запиши свой ответ числом.';input.focus();return}
+   r.draft=input.value;r.done=value===answer;r.error=!r.done;
+   if(!r.done)r.wrong=true;
+   show(r.done?'freshStatus':'freshNumber');
+  };
+  on('freshCheck',check);
+  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};
+ }
+}
 function save(){
  const intermediate=solved&&si<t.steps.length-1;
  const complete=solved&&!intermediate;
- try{localStorage.setItem(key,JSON.stringify({ix:complete?upcoming():ix,si:intermediate?si+1:complete?0:si,passed:[...passed],finished:finished||(complete&&passed.size===N)}))}catch(e){}
+ writeProgress({ix:complete?upcoming():ix,si:intermediate?si+1:complete?0:si,passed:[...passed],finished:finished||(complete&&passed.size===N)})
 }
-try{const d=JSON.parse(localStorage.getItem(key));if(d&&Number.isInteger(d.ix)&&tasks[d.ix]&&Array.isArray(d.passed)){ix=d.ix;si=Number.isInteger(d.si)&&tasks[ix].steps[d.si]?d.si:0;passed=new Set(d.passed.filter(n=>Number.isInteger(n)&&tasks[n]));finished=!!d.finished&&passed.size===N}}catch(e){}
+try{rememberBase(localStorage.getItem(key));const d=JSON.parse(previous);if(d&&Number.isInteger(d.ix)&&tasks[d.ix]&&Array.isArray(d.passed)){ix=d.ix;si=Number.isInteger(d.si)&&tasks[ix].steps[d.si]?d.si:0;passed=new Set(d.passed.filter(n=>Number.isInteger(n)&&tasks[n]));finished=!!d.finished&&passed.size===N}}catch(e){if(personal)stopWriting('Не удалось прочитать запись. Прежние данные не изменены.')}
 function progress(){
  $('score').textContent=passed.size+' из '+N;
  $('meter').innerHTML=tasks.map((v,i)=>'<i class="'+(passed.has(i)?'done':i===ix?'current':'')+'"></i>').join('');
@@ -1361,7 +1589,7 @@ function draw(){
  const part=m.kind==='part'&&!done?'? '+m.u:m.kind==='change'&&si===0&&!solved?'? '+m.u:amount(m.part,m.u);
  const percent=m.kind==='rate'&&!done?'?%':fmt(m.p)+'%';
  $('picture').className='picture blue';
- $('work').innerHTML='<div class="model"><h3>Представим целое как 100%</h3><div class="model-line"><span>Всё целое · 100%</span><strong>'+full+'</strong></div><div class="model-bar" role="img" aria-label="Схема целого и выделенной части"><div class="model-fill'+(m.p===0?' empty':'')+'" style="width:'+m.p+'%"></div></div><div class="model-line"><span>'+(m.word||'Выделенная часть')+' · '+percent+'</span><strong>'+part+'</strong></div><p class="model-note">'+(m.kind==='change'?'Изменение считаем от исходного количества.':'Вся полоска соответствует 100%.')+'</p></div>';
+ $('work').innerHTML='<div class="model"><h3>Представим целое как 100%</h3><div class="model-line"><span>Всё целое · 100%</span><strong>'+full+'</strong></div><div class="model-bar" role="img" aria-label="'+(personal?'Целое — '+full+'. '+(m.word||'Выделенная часть')+' — '+percent+', '+part+'. Вопросительный знак означает неизвестную величину.':'Схема целого и выделенной части')+'"><div class="model-fill'+(m.p===0?' empty':'')+'" style="width:'+m.p+'%"></div></div><div class="model-line"><span>'+(m.word||'Выделенная часть')+' · '+percent+'</span><strong>'+part+'</strong></div><p class="model-note">'+(m.kind==='change'?'Изменение считаем от исходного количества.':'Вся полоска соответствует 100%.')+'</p></div>';
  $('caption').textContent=si===0&&!solved?'Сначала определи, что составляет целое.':'Схема помогает увидеть связь части и целого.';
 }
 function jump(n,step=0,focus=true){
@@ -1375,15 +1603,15 @@ function jump(n,step=0,focus=true){
  $('hint').innerHTML=ico('hint')+'Подсказка';$('tip').hidden=true;
  $('controls').innerHTML='<div class="answer"><input id="number" enterkeyhint="done" inputmode="decimal" autocomplete="off" maxlength="24" placeholder="?" aria-label="Числовой ответ, '+st.u+'" aria-describedby="ask"><span>'+st.u+'</span></div>';
  $('number').addEventListener('input',clearFeedback);
- clearFeedback();draw();progress();save();
+ clearFeedback();beginStep();draw();progress();if(focus||!personal)save();
  if(focus){$('question').focus({preventScroll:true});window.scrollTo(0,0)}
 }
 function showLower(){if($('tools').getBoundingClientRect().bottom>innerHeight-78)$('tools').scrollIntoView({block:'end'})}
 $('hint').onclick=()=>{
- if(hints===2){hints=0;$('tip').hidden=true;$('hint').innerHTML=ico('hint')+'Подсказка';return}
+ if(hints===2){hints=0;$('tip').hidden=true;$('hint').innerHTML=ico('hint')+'Подсказка';usedHelp();return}
  hints++;
  $('tip').innerHTML='<strong>'+ico('hint')+(hints===1?'Подсказка':'Ещё один шаг')+'</strong>'+st.hint[hints-1];
- $('tip').hidden=false;$('hint').innerHTML=ico('hint')+(hints===1?'Ещё подсказка':'Скрыть');showLower();
+ $('tip').hidden=false;$('hint').innerHTML=ico('hint')+(hints===1?'Ещё подсказка':'Скрыть');usedHelp();showLower();
 };
 function readNumber(raw,u){
  raw=raw.trim();
@@ -1406,18 +1634,18 @@ $('action').onsubmit=e=>{
  if(val!==st.a){
   attempts++;let msg=st.errors[val]||st.hint[Math.min(1,attempts-1)];
   if(!$('tip').hidden&&$('tip').textContent.includes(msg))msg=st.hint[1];
-  feedback(false,msg,'Попробуй ещё');$('number').setAttribute('aria-invalid','true');$('number').focus({preventScroll:true});$('number').select();showLower();return;
+  feedback(false,msg,'Попробуй ещё');updateError();$('number').setAttribute('aria-invalid','true');$('number').focus({preventScroll:true});$('number').select();showLower();return;
  }
  solved=true;if(si===t.steps.length-1)passed.add(ix);
  $('tip').hidden=true;$('hint').hidden=$('check').hidden=true;$('next').hidden=false;
  $('next').textContent=si<t.steps.length-1?'К следующему шагу':passed.size===N?'Итоги':'Дальше';
  $('number').value=fmt(st.a);$('number').readOnly=true;$('number').removeAttribute('aria-invalid');
- draw();progress();save();feedback(true,st.yes,'Верно!');$('next').focus({preventScroll:true});showLower();
+ completeStep();draw();progress();save();feedback(true,st.yes,'Верно!');$('next').focus({preventScroll:true});showLower();
 };
 $('next').onclick=()=>{if(!solved)return;if(si<t.steps.length-1){jump(ix,si+1);return}if(passed.size===N){finish();return}jump(upcoming())};
 $('prev').onclick=()=>{if(finished)jump(ix);else if(si>0)jump(ix,si-1);else if(ix>0)jump(ix-1)};
-$('redo').onclick=()=>jump(ix);
-function modal(title,html){$('dialogTitle').textContent=title;$('dialogContent').innerHTML=html;if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0}
+$('redo').onclick=()=>startAgain();
+function modal(title,html){if(title==='Памятка о процентах')usedHelp();$('dialogTitle').textContent=title;$('dialogContent').innerHTML=html;if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0}
 $('close').onclick=()=>$('dialog').close();
 $('dialog').onclick=e=>{if(e.target===$('dialog')){const r=$('dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dialog').close()}};
 function list(){modal('Все задания',chapters.map((c,k)=>'<h3>'+c+'</h3><div class="list">'+tasks.slice(k*5,k*5+5).map((v,j)=>{const i=k*5+j;return '<button class="entry '+(i===ix&&!finished?'here':'')+'" data-index="'+i+'" '+(passed.has(i)?'aria-description="Решено"':'')+'><b>'+(i+1)+'</b><span>'+v.title+'</span>'+(passed.has(i)?ico('ok'):'')+'</button>'}).join('')+'</div>').join(''))}
@@ -1428,7 +1656,7 @@ $('reset').onclick=reset;
 $('dialogContent').onclick=e=>{
  const entry=e.target.closest('[data-index]');if(entry){$('dialog').close();jump(+entry.dataset.index)}
  if(e.target.id==='cancel')$('dialog').close();
- if(e.target.id==='confirm'){$('dialog').close();passed.clear();jump(0)}
+ if(e.target.id==='confirm'){$('dialog').close();passed.clear();if(personal)records=Object.create(null);jump(0)}
 };
 function finish(){
  finished=true;$('lesson').hidden=true;$('done').hidden=false;$('prev').disabled=false;$('redo').hidden=true;

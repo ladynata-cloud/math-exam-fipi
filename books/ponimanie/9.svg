@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="220" viewBox="0 0 480 220" role="img" aria-labelledby="title desc">
+  <title id="title">Двадцать процентов от разных объёмов</title>
+  <desc id="desc">Пятая часть от 200 литров равна 40 литрам. Новая пятая часть от оставшихся 160 литров равна 32 литрам. После долива до исходного объёма не хватает 8 литров.</desc>
+  <g font-family="Arial, DejaVu Sans, sans-serif" font-size="22" text-anchor="middle" fill="#122e32">
+    <g stroke-width="2" stroke="#122e32" fill="#a3daca">
+      <path d="M36 49H336V81H36Z"/>
+      <path d="M336 49H411V81H336Z" stroke="#b53e1e" fill="#ffb194"/>
+      <path d="M111 49V81M186 49V81M261 49V81"/>
+      <path d="M36 133H336V165H36Z"/>
+      <path d="M96 133V165M156 133V165M216 133V165M276 133V165"/>
+      <path d="M336 133H396V165H336Z" stroke="#006557" fill="#56b69c"/>
+      <path d="M411 87V165" stroke-dasharray="4 5" fill="none"/>
+    </g>
+    <text x="150" y="34">100 % = 200 л</text><text x="374" y="34" fill="#b53e1e" font-weight="bold">−40 л</text>
+    <text x="150" y="119">100 % = 160 л</text><text x="366" y="119" fill="#006557" font-weight="bold">+32 л</text>
+    <text x="240" y="204" font-size="25" font-weight="bold">160 л + 32 л = 192 л</text>
+  </g>
+</svg>

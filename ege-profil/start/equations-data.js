@@ -28,6 +28,7 @@
     '<p>5x − 3x = 2x. Чтобы найти неизвестный множитель в 2x = 8, делим 8 на 2.</p>',
     [[5, 2, 2, 4], [7, -3, 3, 5], [2, 6, 5, -3], [9, 4, 5, 2], [3, -7, 7, -2], [6, 5, 2, 1.5]].map(([a, b, c, x], i) => {
       const d = (a - c) * x + b, k = a - c, rhs = d - b;
+      const note = x===k ? ' Корень здесь совпал с коэффициентом при x после переноса. Чтобы найти корень, мы разделили правую часть на этот коэффициент.' : '';
       return { id: 'eq-linear-' + (i + 1), prompt: `Решите уравнение <b>${lin(a,b)} = ${lin(c,d)}</b>.`,
         steps: [
           S(`Вычтем ${n(c)}x из обеих частей. Найдите коэффициент при x слева: ${n(a)} − ${n(c)}.`, k,
@@ -35,8 +36,8 @@
           S(`Вычтем число ${n(b)} из обеих частей. Чему теперь равна правая часть: ${n(d)} − (${n(b)})?`, rhs,
             'Если вычитаем отрицательное число, получается сложение.', `${n(k)}x = ${n(rhs)}.`),
           S(`Разделите обе части на ${n(k)}. Найдите x.`, x,
-            `Вычислите ${n(rhs)} : (${n(k)}).`, `x = ${n(x)}. Подстановка даёт ${n(a*x+b)} = ${n(c*x+d)}.`)
-        ], answer: x, explanation: `${lin(a,b)} = ${lin(c,d)}. Вычитаем ${n(c)}x и ${n(b)} из обеих частей: ${n(k)}x = ${n(rhs)}. x = ${n(x)}. Проверка: обе части равны ${n(a*x+b)}.`,
+            `Вычислите ${n(rhs)} : (${n(k)}).`, `x = ${n(x)}. Подстановка даёт ${n(a*x+b)} = ${n(c*x+d)}.${note}`)
+        ], answer: x, explanation: `${lin(a,b)} = ${lin(c,d)}. Вычитаем ${n(c)}x и ${n(b)} из обеих частей: ${n(k)}x = ${n(rhs)}. x = ${n(x)}. Проверка: обе части равны ${n(a*x+b)}.${note}`,
         meta: { kind: 'linear-equation', a, b, c, d },
         diagram: diagram(lin(a,b), lin(c,d), [[lin(k,b),n(d)], [lin(k,0),n(rhs)], ['x',n(x)]], ['Слагаемые с x: '+lin(a,0)+' и '+lin(c,0), 'Числа без x: '+n(b)+' и '+n(d)]) };
     })));
@@ -48,17 +49,18 @@
     '<p>В записи 12 : 4 = 3 число 4 — делитель. Чтобы найти делитель, делим 12 на 3.</p>',
     [[1,-2,24,6], [2,1,30,5], [-1,7,18,3], [3,-4,28,7], [2,-5,42,6], [-2,9,35,5]].map(([a,b,numerator,rhs],i) => {
       const pole=-b/a, den=numerator/rhs, ax=den-b, answer=ax/a;
+      const note = answer===rhs ? ' Корень случайно совпал с правой частью исходного уравнения. Это подтверждает подстановка.' : '';
       return { id:'eq-rational-'+(i+1), prompt:`Решите уравнение <b>${numerator}/(${lin(a,b)}) = ${rhs}</b>.`,
         steps:[
           S(`Знаменатель ${lin(a,b)} не должен равняться нулю. Какое значение x нужно исключить?`,pole,
-            `Решите ${lin(a,b)} = 0: сначала вычтите ${n(b)}, затем разделите на ${n(a)}.`, `ОДЗ: x ≠ ${n(pole)}. При этом x дробь не определена.`),
+            `Решите ${lin(a,b)} = 0: сначала вычтите ${n(b)}, затем разделите на ${n(a)}.`, `При x = ${n(pole)} знаменатель равен нулю. Поэтому x ≠ ${n(pole)}.`),
           S(`Умножим обе части на ${lin(a,b)}. Получим ${numerator} = ${rhs} · (${lin(a,b)}). Чему равен знаменатель ${lin(a,b)}?`,den,
             `Разделите ${numerator} на ${rhs}.`, `${lin(a,b)} = ${n(den)}.`),
           S(`Вычтем ${n(b)} из обеих частей. Чему равно ${n(a)}x?`,ax,
             `Вычислите ${n(den)} − (${n(b)}).`, `${n(a)}x = ${n(ax)}.`),
           S(`Разделите обе части на ${n(a)}. Найдите x.`,answer,
-            `Вычислите ${n(ax)} : (${n(a)}).`, `x = ${n(answer)}. Он не равен ${n(pole)}; знаменатель равен ${n(den)}, а ${numerator} : ${n(den)} = ${rhs}.`)
-        ],answer,explanation:`ОДЗ: ${lin(a,b)} ≠ 0, то есть x ≠ ${n(pole)}. Умножаем на знаменатель: ${numerator} = ${rhs}(${lin(a,b)}). Тогда ${lin(a,b)} = ${n(den)}, ${n(a)}x = ${n(ax)}, x = ${n(answer)}. Знаменатель равен ${n(den)} ≠ 0: корень подходит.`,
+            `Вычислите ${n(ax)} : (${n(a)}).`, `x = ${n(answer)}. Он не равен ${n(pole)}; знаменатель равен ${n(den)}, а ${numerator} : ${n(den)} = ${rhs}.${note}`)
+        ],answer,explanation:`ОДЗ: ${lin(a,b)} ≠ 0, то есть x ≠ ${n(pole)}. Умножаем на знаменатель: ${numerator} = ${rhs}(${lin(a,b)}). Тогда ${lin(a,b)} = ${n(den)}, ${n(a)}x = ${n(ax)}, x = ${n(answer)}. Знаменатель равен ${n(den)} ≠ 0: корень подходит.${note}`,
         meta:{kind:'rational-equation',a,b,numerator,rhs},
         diagram:diagram(`${numerator}/(${lin(a,b)})`,String(rhs), [[`${numerator}/(${lin(a,b)})`,String(rhs)], [lin(a,b),n(den)], [lin(a,0),n(ax)], ['x',n(answer)]], ['Числитель: '+numerator,'Знаменатель: '+lin(a,b)], [{after:1,boundary:pole,relation:'≠'}]) };
     })));
@@ -92,6 +94,8 @@
     '<p>√25 = 5. При делении неравенства на отрицательное число его знак меняется.</p>',
     [[2,1,3], [3,-2,4], [-2,13,3], [4,-7,5], [-3,19,2], [5,-6,0]].map(([a,b,rhs],i)=>{
       const boundary=-b/a,relation=a>0?'≥':'≤',square=rhs*rhs,ax=square-b,answer=ax/a;
+      const note = rhs===0 ? ' Искомый x совпал с границей ОДЗ. Когда справа ноль, подкоренное выражение тоже должно быть равно нулю.' :
+        rhs===2 ? ' Здесь квадрат числа совпал с его удвоенным значением. Чтобы убрать знак корня, мы умножаем правую часть на себя. Например, 3² = 9, хотя 2 · 3 = 6.' : '';
       return {id:'eq-root-'+(i+1),prompt:`Решите уравнение <b>√(${lin(a,b)}) = ${rhs}</b>.`,
         steps:[
           S(`Для корня нужно ${lin(a,b)} ≥ 0. При каком x выражение ${lin(a,b)} равно нулю?`,boundary,
@@ -103,8 +107,8 @@
           S(`Вычтем ${n(b)} из обеих частей. Чему равно ${n(a)}x?`,ax,
             `Вычислите ${square} − (${n(b)}).`,`${n(a)}x = ${n(ax)}.`),
           S(`Разделите ${n(ax)} на ${n(a)}. Найдите x.`,answer,
-            'После вычисления подставьте x в исходное уравнение.',`x = ${n(answer)}. При подстановке под корнем ${square}, а √${square} = ${rhs}. ОДЗ выполнено.`)
-        ],answer,explanation:`ОДЗ: ${lin(a,b)} ≥ 0, поэтому x ${relation} ${n(boundary)}. Обе части уравнения неотрицательны. После возведения в квадрат: ${lin(a,b)} = ${square}. Получаем x = ${n(answer)}. Проверка: √${square} = ${rhs}; корень подходит.`,
+            'После вычисления подставьте x в исходное уравнение.',`x = ${n(answer)}. При подстановке под корнем ${square}, а √${square} = ${rhs}. ОДЗ выполнено.${note}`)
+        ],answer,explanation:`ОДЗ: ${lin(a,b)} ≥ 0, поэтому x ${relation} ${n(boundary)}. Обе части уравнения неотрицательны. После возведения в квадрат: ${lin(a,b)} = ${square}. Получаем x = ${n(answer)}. Проверка: √${square} = ${rhs}; корень подходит.${note}`,
         meta:{kind:'root-equation',a,b,rhs},
         diagram:diagram('√('+lin(a,b)+')',String(rhs), [['√('+lin(a,b)+')',String(rhs)], ['√('+lin(a,b)+')',String(rhs)], [lin(a,b),String(square)], [lin(a,0),n(ax)], ['x',n(answer)]], ['Выражение под корнем: '+lin(a,b),'Правая часть: '+rhs], [{after:2,boundary,relation}]) };
     })));
@@ -116,6 +120,7 @@
     '<p>В 2³ основание — 2, показатель — 3. Это 2 · 2 · 2.</p>',
     [[2,4,3,5],[3,5,2,7],[5,2,3,6],[4,3,2,3],[2,6,-2,5],[3,-1,4,2]].map(([base,p,q,r],i)=>{
       const combined=p+q,exponent=combined-r,answer=base**exponent;
+      const note=answer===combined?` Показатель в числителе и значение всей дроби совпали. После деления показатель равен ${n(exponent)}. Вычисляем степень ${powerText(base,exponent)} = ${n(answer)}.`:'';
       return {id:'expr-powers-'+(i+1),prompt:`Найдите значение <b>(${base}<sup>${n(p)}</sup> · ${base}<sup>${n(q)}</sup>)/${base}<sup>${n(r)}</sup></b>.`,
         steps:[
           S(`В числителе степени перемножаются. Сложите показатели: ${n(p)} + (${n(q)}).`,combined,
@@ -123,8 +128,8 @@
           S(`Теперь делим на ${base}<sup>${n(r)}</sup>. Найдите показатель: ${n(combined)} − (${n(r)}).`,exponent,
             'При делении степеней с одинаковым ненулевым основанием показатели вычитаются.',`Всё выражение равно ${base}^(${n(exponent)}).`),
           S(`Вычислите ${base}<sup>${n(exponent)}</sup>.`,answer,
-            exponent===0?'Ненулевое число в нулевой степени равно 1.':exponent<0?`Это 1/${base}^${-exponent}. Ответ можно ввести дробью.`:'Возведите основание в найденную степень.',`Значение выражения: ${n(answer)}.`)
-        ],answer,explanation:`(${base}^(${n(p)}) · ${base}^(${n(q)}))/${base}^(${n(r)}) = ${base}^(${n(p)} + (${n(q)}) − (${n(r)})) = ${base}^(${n(exponent)}) = ${n(answer)}.`,
+            exponent===0?'Ненулевое число в нулевой степени равно 1.':exponent<0?`Это 1/${base}^${-exponent}. Ответ можно ввести дробью.`:'Возведите основание в найденную степень.',`Значение выражения: ${n(answer)}.${note}`)
+        ],answer,explanation:`(${base}^(${n(p)}) · ${base}^(${n(q)}))/${base}^(${n(r)}) = ${base}^(${n(p)} + (${n(q)}) − (${n(r)})) = ${base}^(${n(exponent)}) = ${n(answer)}.${note}`,
         meta:{kind:'power-expression',base,p,q,r},
         diagram:diagram(`(${powerText(base,p)} · ${powerText(base,q)}) / ${powerText(base,r)}`,null, [[`${powerText(base,combined)} / ${powerText(base,r)}`,null], [powerText(base,exponent),null], [n(answer),null]], ['Общее основание: '+base,'Показатели: '+[p,q,r].map(n).join('; ')]) };
     })));
@@ -175,6 +180,8 @@
     '<p>3⁴ = 81, поэтому log₃81 = 4. 5⁰ = 1, поэтому log₅1 = 0.</p>',
     [[2,5,3,'sum'],[3,4,2,'difference'],[5,3,2,'quotient'],[3,3,2,'sum'],[2,6,4,'difference'],[2,5,2,'quotient']].map(([base,p,q,operation],i)=>{
       const a=base**p,b=base**q,symbol=operation==='sum'?'+':operation==='difference'?'−':'/',answer=operation==='sum'?p+q:operation==='difference'?p-q:p/q;
+      const note=operation==='difference'&&answer===q
+        ? ` Первый логарифм вдвое больше второго, поэтому их разность равна второму логарифму.${answer===p/q?' Деление здесь дало бы то же число, но знак «−» требует вычитания.':''}` : '';
       return {id:'expr-logarithms-'+(i+1),prompt:`Найдите значение <b>log<sub>${base}</sub>${a} ${symbol} log<sub>${base}</sub>${b}</b>.`,
         steps:[
           S(`В какую степень нужно возвести ${base}, чтобы получить ${a}?`,p,
@@ -182,8 +189,8 @@
           S(`В какую степень нужно возвести ${base}, чтобы получить ${b}?`,q,
             'Точно так же найдите второй логарифм.',`${base}^${q} = ${b}, поэтому второй логарифм равен ${q}.`),
           S(`Вычислите ${p} ${symbol} ${q}.`,answer,
-            operation==='quotient'?'Разделите первое значение на второе. Второе значение не равно нулю.':'Теперь выполните действие, указанное между логарифмами.',`Значение выражения: ${n(answer)}.`)
-        ],answer,explanation:`${base}^${p} = ${a}, значит log${sub(base)}${a} = ${p}. ${base}^${q} = ${b}, значит log${sub(base)}${b} = ${q}. Поэтому ответ ${p} ${symbol} ${q} = ${n(answer)}. Основание ${base} > 0 и не равно 1; оба аргумента положительны.${operation==='quotient'?' Знаменатель равен '+q+' ≠ 0.':''}`,meta:{kind:'log-expression',base,a,b,operation},
+            operation==='quotient'?'Разделите первое значение на второе. Второе значение не равно нулю.':'Теперь выполните действие, указанное между логарифмами.',`Значение выражения: ${n(answer)}.${note}`)
+        ],answer,explanation:`${base}^${p} = ${a}, значит log${sub(base)}${a} = ${p}. ${base}^${q} = ${b}, значит log${sub(base)}${b} = ${q}. Поэтому ответ ${p} ${symbol} ${q} = ${n(answer)}.${note} Основание ${base} > 0 и не равно 1; оба аргумента положительны.${operation==='quotient'?' Знаменатель равен '+q+' ≠ 0.':''}`,meta:{kind:'log-expression',base,a,b,operation},
         diagram:diagram(`log${sub(base)}${a} ${symbol} log${sub(base)}${b}`,null, [[`${p} ${symbol} log${sub(base)}${b}`,null],[`${p} ${symbol} ${q}`,null],[n(answer),null]], ['Основание обоих логарифмов: '+base,'Аргументы: '+a+' и '+b]) };
     })));
   root.ProfileLessons = (root.ProfileLessons || []).concat(lessons);

@@ -1,24 +1,74 @@
 # Fixed OGE book editions
 
-The fixed-edition architecture is **Accepted** in
-[ADR 0012](../../docs/adr/0012-fixed-oge-book-editions.md). Integrity checks,
-learner scenarios and permission to publish are separate requirements.
-Published `v1` bytes and `/b/oge26-1/` addresses remain immutable. The bounded
-[v2 task](../../docs/tasks/OGE_BOOK_EDITION_V2_DALI_20261031.md) adds a new copy
-and `/b/oge26-2/` addresses for the corrected DALI portrait startup.
+<a name="release"></a>
 
-## Build a new candidate
+## Проверка действующей книги перед выпуском
 
-Run from the repository root with the exact owner-approved base:
+Из корня репозитория с полной историей Git (`fetch-depth: 0`) выполните
+следующие команды в одной оболочке. Для PR задайте `BOOK_BASE` равным полному
+SHA базы проверяемого PR (`github.event.pull_request.base.sha`). При ручном
+запуске GitHub Actions использует `github.sha`. Для локальной сверки с текущей
+`main` сначала выполните `git fetch origin main && BOOK_BASE=$(git rev-parse --verify FETCH_HEAD)`.
+Если получение базы не удалось, остановитесь. Не подставляйте SHA вершины
+ветки PR или устаревший `origin/main`.
 
 ```sh
-python3 scripts/build-oge-book-edition.py --version v2 --base 4a90592077934d9a6d8a617b4afa50938798efb2
-python3 scripts/build-oge-book-edition.py --version v2 --base 4a90592077934d9a6d8a617b4afa50938798efb2 --check
-python3 tools/book-edition/verify.py --base 4a90592077934d9a6d8a617b4afa50938798efb2
-python3 tools/book-edition/test_generator.py
+set -eu
+: "${BOOK_BASE:?Укажите полный SHA базы}"
+python3 tools/book-edition/live_entry_preflight.py --contract --base "$BOOK_BASE"
+python3 tools/book-edition/test_division_errata.py
 python3 tools/book-edition/test_package.py
+python3 tools/book-edition/test_generator.py
 python3 tools/book-edition/test_deployed.py
 ```
+
+1. Сначала проверяются реальные файлы и база PR. Для каждой редакции
+   [поправка «3,2»](../../docs/tasks/OGE_DIVISION_RECEIPTS_20261214.md)
+   закреплена отдельно. Оригинал занимает 47 801 байт, действующий HTML —
+   47 930. Для четырёх файлов проверяются четыре разные суммы SHA-256,
+   точные байты Git на `d4266fce…` и `3d9c4724…` и исходные записи манифестов.
+   Совпадения размера или имени недостаточно.
+2. Состояние всех 65 коротких адресов определяет [контракт](../../docs/book-archive/README.md).
+   Проверка репетирует откат и обратный переход на копии. Только во временном
+   каталоге она восстанавливает два оригинала и 65 перенаправлений. Там
+   по очереди запускаются исторический, базовый и текущий `verify.py` с
+   исторической базой. Каждый должен подтвердить обе редакции.
+3. Для браузера и HTTP используются действующие файлы с «3,2».
+   `test_deployed.py` моделирует доставку. После развёртывания из чистой
+   копии опубликованного коммита отдельно проверьте обе редакции на сайте.
+
+```sh
+set -eu
+for version in v1 v2; do
+  python3 tools/book-edition/verify_deployed.py \
+    --manifest "book/oge/2026-10-31/$version/manifest.json" \
+    --output "artifacts/oge-deployed-$version.json"
+done
+```
+
+**Как трактовать результат.** При прямом запуске `verify.py` на рабочем
+дереве возможен `Size mismatch` у `division-append-zeros.html`, как в
+[PR #1237](https://github.com/ladynata-cloud/math-exam-fipi/pull/1237).
+Выполните первый блок команд с точной базой. Отдельный запуск `division_errata.py`
+тоже не проверяет контракт 65 адресов. Для приёмки нужны нулевой код выхода,
+итоговый `status: PASS` полной проверки с базой и успешные тесты. Ошибка
+внутри этой проверки, включая тот же `Size mismatch`, блокирует выпуск.
+Не меняйте манифесты, контрольные суммы, рабочие HTML или QR-коды для
+устранения расхождения.
+
+Сохраните в PR базу, проверяемый коммит и результат. При смене базы
+перепроверьте совмещённое дерево. Фильтры путей могут пропустить оба
+процесса [book-edition](../../.github/workflows/book-edition.yml) и
+[published-book-links](../../.github/workflows/published-book-links.yml).
+Отсутствие запуска не подтверждает целостность книги.
+
+## Building a future, unpublished edition
+
+[ADR 0012](../../docs/adr/0012-fixed-oge-book-editions.md) defines fixed
+editions. [ADR 0017](../../docs/adr/0017-live-oge-book-entry-pilot.md)
+preserves printed URLs and specifies the 65 controlled v2 entries.
+The [v2 build](../../docs/tasks/OGE_BOOK_EDITION_V2_DALI_20261031.md)
+is historical. Never regenerate published v1 or v2 during a release check.
 
 Writing requires an explicit full `--base`. The generator rejects a base older
 than the published-v1 anchor and refuses an edition or alias namespace present
@@ -32,12 +82,12 @@ The historical 71-source inventory is `scripts/oge-book-edition/urls.json`.
 Version selection preserves its IDs and source URLs and mechanically derives
 the new `bookUrl` and `frozenUrl` fields. Each package has its own `url-map.json`:
 
-| Edition | Full prefix | Immutable aliases | Storage namespace |
+| Edition | Full prefix | Permanent addresses | Storage namespace |
 | --- | --- | --- | --- |
 | v1 | `/book/oge/2026-10-31/v1/` | `/b/oge26-1/NN/` | `mathExamBook:oge-2026-10-31-v1:` |
 | v2 | `/book/oge/2026-10-31/v2/` | `/b/oge26-2/NN/` | `mathExamBook:oge-2026-10-31-v2:` |
 
-Canonical content paths preserve the source tree. Short aliases preserve query
+Canonical content paths preserve the source tree. Historical redirects preserve query
 strings and fragments; the legacy inequality redirect preserves them at its
 second hop. New editions receive their own visible version label. The default
 CLI version remains v1, but the published namespace cannot be written.
@@ -75,11 +125,11 @@ resource paths, early startup, exact alias/source mapping and namespace
 registration. The startup configuration must identify the same edition and
 the same closure as its manifest. Versions cannot share storage identities.
 
-The append-only check reads **old manifests and Git blobs from the supplied
-base**. Editing a frozen file together with its checksum cannot pass. Adding or
-removing a file in an old namespace also fails. CI separately executes the
-verifier copied from the exact PR base before the current verifier. Existing
-protection does not depend solely on a proposed change to its implementation.
+On the reconstructed copy, the append-only check reads **old manifests
+and Git blobs from the historical anchor**. Editing a frozen file together
+with its checksum cannot pass. Adding or
+removing a file in an old namespace also fails. The preflight separately
+checks the real candidate and the exact PR base before reconstruction.
 
 Package negative tests retain the original v1 mutations and add v2 identity,
 cross-version resource, startup configuration, short-address and swapped-target
@@ -150,5 +200,5 @@ Each page's correct/wrong answer, help, next task, completion and saved result
 are separate learner evidence. A hash, loaded page or storage probe does not
 substitute for those scenarios. Local Chromium does not establish deployed
 bytes, physical phone/printed-QR behavior, iOS/Safari/Firefox, screen keyboard
-or real-pupil results. New publication requires separate owner permission and
-the repository's authoritative base-drift guard.
+or real-pupil results. Follow the [owner's publication policy](../../docs/OWNER_RELEASE_AUTHORIZATION.md)
+and the repository's authoritative base-drift guard.

@@ -57,7 +57,18 @@ const server = http.createServer((req, res) => {
     async function session(id, mode, target = page) { return (await saved(target)).sessions[id+':'+mode]; }
     async function taskFor(id, mode, target = page) {
       const s = await session(id, mode, target);
-      return lessons.find(l => l.id===id).tasks.find(t => t.id===s.taskId);
+      const original = lessons.find(l => l.id===id).tasks.find(t => t.id===s.taskId);
+      // A fresh personal graph may have different intermediate answers.
+      // Resolve the data independently of the rendered formula and checker.
+      const current = {
+        'calc-graph': globalThis.ProfileSlopePractice,
+        'fn-hyperbola': globalThis.ProfileHyperbolaPractice,
+        'fn-parabola': globalThis.ProfileParabolaPractice
+      }[id]?.find(t => t.id===s.taskId);
+      if (!current?.conditionVersion) return original;
+      assert.equal(current.answer, original.answer, 'The final answer is preserved: '+s.taskId);
+      assert([1, current.conditionVersion].includes(s.conditionVersion), 'Known condition version: '+s.taskId);
+      return s.conditionVersion===current.conditionVersion ? current : original;
     }
     async function fill(q, target, value = String(q.answer)) {
       if (q.choices) {
@@ -237,6 +248,17 @@ const server = http.createServer((req, res) => {
       await go('#lesson/'+lesson.id);
       await page.locator('#guided').click();
       await page.locator('#answer-form').waitFor();
+      if (lesson.id==='fn-parabola') {
+        const first = lesson.tasks[0];
+        const fresh = await taskFor(lesson.id,'guided');
+        assert.equal(fresh.id,first.id);
+        assert.equal(fresh.conditionVersion,2);
+        assert.notDeepEqual(fresh.steps.map(q=>q.answer),first.steps.map(q=>q.answer));
+        // A pre-update draft must still accept every old step.
+        await seed(lesson,first,'guided');
+        assert.equal(await taskFor(lesson.id,'guided',fixture),first);
+        await finish(lesson.id,'guided',fixture);
+      }
       await finish(lesson.id);
       await go('#lesson/'+lesson.id);
       await page.locator('#independent').click();

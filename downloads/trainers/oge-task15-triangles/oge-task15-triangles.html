@@ -287,6 +287,53 @@ nav.oge-wayfinding[hidden]{display:none!important}
 /* Geometry labels remain readable when the 480-unit scene fits a narrow phone. */
 @media(max-width:560px){#oge-video-models .ovm-scene svg.ovm-geometry text{font-size:22px}}
 
+/* Written geometry, tasks 23–25 only. Keep each drawing beside its question. */
+#oge-video-models.ovm-writing{min-height:calc(100svh + 80px)}
+#oge-video-models.ovm-writing>[hidden],#oge-video-models .ovm-written [hidden]{display:none!important}
+#oge-video-models .ovm-written{font-size:18px;line-height:1.5;overflow-wrap:anywhere;scroll-margin-top:12px}
+#oge-video-models .ovm-written h2{margin-bottom:6px;font-size:clamp(20px,3vw,26px)}
+#oge-video-models .ovm-written h3{font-size:20px;margin:0 0 8px}
+#oge-video-models .ovm-phase{color:#1d5b40;margin:0;font-size:16px;font-weight:650}
+#oge-video-models .ovm-stem{margin:8px 0 16px}
+#oge-video-models .ovm-walk-grid{display:grid;gap:20px;align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#oge-video-models .ovm-walk-body{min-width:0}
+#oge-video-models .ovm-walk-body>:first-child{margin-top:0}
+#oge-video-models .ovm-walk-body label{font-weight:650;line-height:1.4}
+#oge-video-models .ovm-written .ovm-scene{border:1px solid #dde8dc;max-width:390px;margin:0 auto}
+#oge-video-models .ovm-written .ovm-scene svg text{font-family:system-ui,sans-serif;font-size:19px}
+#oge-video-models .ovm-written .ovm-guide{stroke:#efaa10;stroke-opacity:.55;stroke-width:11;pointer-events:none}
+#oge-video-models .ovm-written .ovm-feedback{scroll-margin-bottom:90px}
+#oge-video-models .ovm-phase,#oge-video-models .ovm-format{line-height:1.4}
+#oge-video-models .ovm-format{font-size:16px;color:#435647;margin:7px 0}
+#oge-video-models .ovm-given{font-size:17px;border-left:3px solid #75a28a;padding-left:10px;color:#355a44}
+#oge-video-models .ovm-worked{margin-top:16px;padding:16px;background:#f7faf5;border-radius:10px}
+#oge-video-models .ovm-worked p:last-child{margin-bottom:0}
+#oge-video-models .ovm-return{margin-top:14px;border-top:1px solid #dde8dc}
+#oge-video-models .ovm-follow{display:inline-flex;align-items:center;background:#216342;color:white;border-radius:8px;margin:12px 0 0;padding:10px 14px;min-height:46px}
+#oge-video-models .ovm-type{display:flex;gap:6px;align-items:stretch;margin:8px 0 0}
+#oge-video-models .ovm-type input[type=text]{min-width:0;margin:0}
+#oge-video-models .ovm-type button{margin:0;min-width:46px;padding:8px}
+#oge-video-models .ovm-letters{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+#oge-video-models .ovm-letters button{color:#154d73;background:#f3f8fd;border-color:#b1cddd;font-weight:600;padding:6px;margin:0;min-width:44px}
+#oge-video-models [data-ovm-action=written-check],#oge-video-models [data-ovm-action=written-next],#oge-video-models [data-ovm-action=written-open]{background:#216342;color:#fff}
+#oge-video-models [data-ovm-action=written-open]{margin-top:18px}
+#courseHintPanel button[data-ovm-action=written-from-hint]{display:block;width:fit-content;max-width:100%;white-space:normal;padding:10px 14px;min-height:46px;margin:10px 0;background:#f1f6ee;color:#174d31;border:1px solid #b7cbb8;border-radius:8px;font:600 16px/1.4 system-ui,sans-serif;cursor:pointer}
+#courseHintPanel button[data-ovm-action=written-from-hint]:focus-visible{outline:3px solid #397b60;outline-offset:3px}
+#oge-video-models .ovm-frac{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;vertical-align:middle;line-height:1.15;margin:1px .12em}
+#oge-video-models .ovm-frac>span:first-child{border-bottom:1.5px solid currentColor}
+@media(max-width:700px){
+  #oge-video-models .ovm-walk-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+  #oge-video-models .ovm-written{padding:12px 10px}
+  #oge-video-models .ovm-stem{margin-bottom:10px}
+  #oge-video-models .ovm-worked{padding:10px}
+  #oge-video-models .ovm-letters button{flex:1 0 42px;min-width:42px}
+}
+#oge-video-models .ovm-written .ovm-pickable{cursor:pointer}
+#oge-video-models .ovm-written .ovm-point{fill:transparent;stroke:none}
+#oge-video-models .ovm-written .ovm-point.picked{fill:rgba(45,112,179,.14);stroke:#215b9e;stroke-dasharray:4 3;stroke-width:1.6}
+#oge-video-models .ovm-worked .ovm-scene{margin-top:12px}
+#oge-video-models .ovm-frac>span{padding:1px .1em;line-height:1.25}
+
 </style>
 
 
@@ -1806,7 +1853,7 @@ function buildGen(k){return build(k,SUBS[k].gen(),{kind:'gen'});}
 
 /* ================= Ответы ================= */
 function parseAns(s){
-  s=String(s==null?'':s).trim().replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/,/g,'.');
+  s=String(s==null?'':s).trim().replace(/[−–—]/g,'-').replace(/\s*\/\s*/g,'/').replace(/,/g,'.');
   if(!s)return NaN;
   const m=s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
   if(m){const d=parseFloat(m[2]);return d?parseFloat(m[1])/d:NaN;}
@@ -2054,8 +2101,8 @@ function renderRazborDetail(){
 
 /* ---------- Тренировка ---------- */
 /* строка над лестницей до первого нажатия (решение D3, дословно) */
-const LADDER_NOTE='Подсказки помогают учиться: задача будет отмечена «с подсказкой», а не как самостоятельная. «Показать шаг» открывает результат ступени — после этого задача в счёт решённых не пойдёт (промахом это не считается). Ответ задачи — на последней ступени.';
-const PNOTE15='<details class="pnote"><summary>О прогрессе: подсказки ничего не отнимают</summary><div>Баллов и «звёздочек» здесь нет. Задача засчитывается как решённая, если ответ получен без «Показать шаг»; ошибка, исправленная самостоятельно, этому не мешает. В счётчике «Решено» сохраняется учебный результат. Содержательные подсказки и пояснения ошибок отмечаются отдельно: «с подсказкой». Они не считаются самостоятельной серией и не закрывают работу над ошибками. Решение по шагам без подсказок отмечается отдельно от решения сразу. Старые результаты не переклассифицируются. Ошибки попадают в «Работу над ошибками» курса. Каждый способ решения закрывается после трёх задач подряд без промаха; весь тип — когда повторены все способы, в которых были ошибки.</div></details>';
+const LADDER_NOTE='Решение по шагам без ошибок и помощи засчитывается как самостоятельное. После подсказки или исправления это учебный результат. «Показать шаг» открывает ответ шага, и пример остаётся разобранным.';
+const PNOTE15='<details class="pnote"><summary>Как учитываются подсказки и исправления</summary><div>«Решено» включает задачи с подсказкой и после исправления. Самостоятельная серия растёт только при верном ответе с первой попытки без помощи. «Показать шаг» открывает готовый результат. Такой пример остаётся разобранным и в число решённых не входит. Для повторения каждого трудного способа реши три задачи подряд без ошибок и помощи.</div></details>';
 const MSG_NUM='Введите число: целое или десятичную дробь (через запятую или точку).';
 /* ответ задания 15 — целое или конечная десятичная дробь, корни бывают только в условии (поправка 1 делегата) */
 function numMsg(s){return /√|sqrt|корен/i.test(String(s))?'Ответ задания 15 записывается числом без корня — целым или десятичной дробью. Корни бывают только в условии.':MSG_NUM;}
@@ -2081,7 +2128,7 @@ function trHelp(kind){
 function trFinish(){
   if(!tr||tr.done)return;
   tr.done=true;
-  const clean=!tr.shown, independent=clean&&!tr.hinted;
+  const clean=!tr.shown, independent=clean&&!tr.hinted&&!tr.missed;
   // Preserve educational credit; never label assisted work as independent.
   if(clean){CP.solvedOne(tr.t.k);if(independent&&!tr.missed)logTaskVerdict(tr.t,true);}
   streak=independent&&!tr.missed?streak+1:0;
@@ -2147,10 +2194,14 @@ function renderTrain(){
     if(tr.done||tr.ladder||fresh(tr.t0))return;
     const v=parseAns(inp.value);
     if(!isFinite(v)){fb.className='fb show';fb.textContent=numMsg(inp.value);return;}
-    if(eqAns(v,t.ans)){trFinish();doneUi(`Верно! Ответ ${fmtNum(t.ans)}.${tr.hinted?' Решено с подсказкой — учебная задача засчитана.':tr.missed?' Ошибку вы исправили сами — задача засчитана.':''}`,'ok');}
+    if(eqAns(v,t.ans)){trFinish();doneUi(`Верно! Ответ ${fmtNum(t.ans)}.${tr.hinted?(tr.missed?' Исправлено с подсказкой. Это учебный результат.':' Решено с подсказкой — учебная задача засчитана.'):tr.missed?' Ошибку вы исправили сами — задача засчитана.':''}`,'ok');}
     else{
       trMiss();
-      const d=matchDiag(v,t.diag);
+      const first=t.steps[0];
+      const partial=t.steps.slice(0,-1).findIndex(step=>eqAns(step.a,v));
+      const d=matchDiag(v,t.diag)||(v<=0?'Сопоставь знак ответа с чертежом. Может ли искомая величина быть нулевой или отрицательной?':
+        partial>=0?'Это значение одного из промежуточных шагов. Следующий вопрос — '+t.steps[partial+1].q:
+        first.hint||('Начни с первого действия. '+first.q));
       if(d)trHelp('feedback');
       fb.className=d?'fb diag show':'fb bad show';
       fb.innerHTML=(d||'Пока неверно. Сверьтесь с чертежом: что дано и что спрашивают.')+' Можно попробовать ещё раз или открыть «Решить по шагам».'; reveal(fb);
@@ -2180,7 +2231,7 @@ function mountLadder(root,t,h){
     const s=t.steps[idx], last=idx===t.steps.length-1, id='ls'+(++_lid);
     const div=document.createElement('div');div.className='lstep';
     div.innerHTML=`<div class="q"><span class="sn">Шаг ${idx+1}.</span> ${s.q}</div>
-      <div class="row"><input class="ans" id="${id}i" inputmode="decimal" autocomplete="off" aria-label="Ответ шага ${idx+1}">
+      <div class="row"><input class="ans" id="${id}i" inputmode="${isDec(s.a)?'decimal':'text'}" autocomplete="off" aria-label="Ответ шага ${idx+1}">
       <button type="button" id="${id}c">Проверить</button>${s.hint?`<button type="button" class="soft" id="${id}h">Подсказка</button>`:''}
       <button type="button" class="sec" id="${id}s">Показать шаг</button></div>
       <div class="fb" id="${id}f" role="status" aria-live="polite"></div>`;
@@ -2531,10 +2582,602 @@ window.__oge15={SUBS,TYPE_IDS,TOPICS,REFS,PINS,TASK_VARIANTS,build,buildGen,buil
 
 <script data-inline-source="/assets/oge-wayfinding.js">
 /* The board/cabinet owns navigation inside its embedded trainer. */
-(function(){
+(function () {
   'use strict';
-  const nav=document.querySelector('nav.oge-wayfinding');
-  if(nav&&(window.self!==window.top||new URLSearchParams(location.search).get('board')==='1'))nav.hidden=true;
+  const nav = document.querySelector('nav.oge-wayfinding');
+  if (!nav) return;
+  if (window.self !== window.top || new URLSearchParams(location.search).get('board') === '1') {
+    nav.hidden = true;
+    return;
+  }
+
+  // Keep the six assessed items and their progress intact. The optional primer
+  // is outside #map, which the module replaces when marks change.
+  const path = (location.pathname || '').replace(/index\.html$/, '');
+  const percentStart = {
+    '/trainers/oge-basics/': ['#percentages .percent-card .actions', 'oge-basics'],
+    '/trainers/oge-basics/percentages/': ['header.card', 'oge-percent'],
+    '/trainers/oge-basics/percentages/percent-meaning.html': ['#view-home', 'oge-meaning']
+  }[path];
+  if (percentStart && /^https?:$/.test(location.protocol) && !window.MathExamBookEdition) {
+    const params = new URLSearchParams(location.search);
+    const parent = document.querySelector(percentStart[0]);
+    if (parent && !['board','learning','embed','embedded','groupLesson','room','exam','teacher'].some(k => params.has(k))
+        && !params.getAll('mode').includes('exam') && !parent.querySelector('[data-percent-intro]')) {
+      const intro = document.createElement('a');
+      intro.dataset.percentIntro = percentStart[1];
+      intro.href = '/trainers/prosto-procenty-6.html?from=' + percentStart[1];
+      intro.className = 'btn ' + (percentStart[1] === 'oge-basics' ? 'secondary' : 'ghost');
+      intro.textContent = 'Просто проценты с нуля';
+      if (percentStart[1] === 'oge-basics') parent.prepend(intro);
+      else {
+        const lead = document.createElement('p');
+        lead.append('Трудно представить 1%? ', intro);
+        if (percentStart[1] === 'oge-percent') parent.append(lead);
+        else parent.prepend(lead);
+      }
+    }
+  }
+
+  // This route is opened only by the graph example on the teacher's page.
+  if (location.pathname !== '/trainers/oge-task11-graphs-trainer.html' ||
+      location.search !== '?from=lessons' || location.protocol === 'file:') return;
+  const check = document.getElementById('m4-check');
+  const explanation = document.getElementById('m4-show');
+  const success = document.getElementById('m4-good');
+  const next = document.getElementById('m4-next');
+  if (!check || !explanation || !success || !next) return;
+  function showAfterAttempt() {
+    // The exercise reveals its explanation on an accepted wrong attempt and
+    // its success panel on a correct one. Empty or repeated choices do neither.
+    if (explanation.hidden && !success.classList.contains('show')) return;
+    const link = document.createElement('a');
+    link.className = 'btn btn-ghost';
+    link.href = '/lessons/#contact-graphs';
+    link.rel = 'noreferrer';
+    link.textContent = 'Обсудить графики ОГЭ с Натальей Михайловной';
+    next.after(link);
+    // The local-copy button serializes the live document in its click handler.
+    document.getElementById('dl-html').addEventListener('click', () => {
+      link.remove();
+      window.setTimeout(() => next.after(link), 0);
+    }, {capture: true});
+    check.removeEventListener('click', showAfterAttempt);
+  }
+  check.addEventListener('click', showAfterAttempt);
+})();
+
+// Optional practice is entered only by a dedicated link on the public map.
+// Keep the normal trainer usable when modules or styles cannot be loaded.
+(function () {
+  'use strict';
+  const hit = /^[?]lesson=([1-9]|1[0-9]|2[0-5])$/.exec(location.search);
+  if (!hit || !/^https?:$/.test(location.protocol) || location.hash ||
+      window.self !== window.top || window.MathExamBookEdition) return;
+  import('/oge/lesson-practice.js').then(m => m.start(Number(hit[1]))).catch(() => {});
+})();
+
+// Keep the native division model and gradebook in charge of the exercise.
+(() => {
+  if (window.self !== window.top || !/^https?:$/.test(location.protocol) || window.MathExamBookEdition ||
+      (location.pathname!=='/trainers/oge-task6-fractions.html' && !/^\/trainers\/oge-basics\/(?:multiplication-division|percentages)\/(?!index\.)/.test(location.pathname)) ||
+      !location.pathname.endsWith('.html') || window.OgeCourseSharedMode || window.MathExamLearning?.managed ||
+      /[?&](board|learning|teacher|exam|room|embed|embedded|groupLesson|print|offline|preview|g7-board|mode=(exam|teacher))\b/.test(location.search)) return;
+  const s = document.createElement('script');
+  s.src = location.pathname==='/trainers/oge-task6-fractions.html' ? '/assets/oge-task6-support.js' :
+    location.pathname.includes('/percentages/') ? '/assets/oge-percent-support.js' : '/assets/oge-division-support.js';
+  document.head.append(s);
+})();
+
+// Lesson data derived from #bank in books/oge-practice and the five full-length maths modules.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol) || window.self !== window.top) return;
+  const landing = window.performance?.getEntriesByType?.('navigation')?.[0]?.name;
+  const params = new URLSearchParams(location.search);
+  const before = landing ? new URL(landing).searchParams : params;
+  if (window.MathExamBookEdition || window.OgeCourseSharedMode ||
+      window.MathExamLearning?.managed ||
+      [params,before].some(p=>['exam','board','teacher','learning','embed','embedded','room','groupLesson','print','offline','preview','g7-board','skillReturn','skillReturnMode'].some(k=>p.has(k)) ||
+       p.getAll('mode').some(x=>['exam','teacher'].includes(x)))) return;
+  const lessons = {
+  "/oge/": [
+    "d04",
+    5,
+    5
+  ],
+  "/oge/geometry/task-15-external-angle.html": [
+    "02",
+    49,
+    49
+  ],
+  "/trainers/oge-1-5-trainers/percent-table-trainer.html": [
+    "03",
+    12,
+    12
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-apartments.html": [
+    "04",
+    25,
+    25
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": [
+    "05",
+    13,
+    13
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-land-plots.html": [
+    "06",
+    23,
+    23
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-map.html": [
+    "07",
+    14,
+    14
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html": [
+    "08",
+    28,
+    28
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-roads-grid.html": [
+    "09",
+    17,
+    17
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-roads-schema.html": [
+    "10",
+    19,
+    19
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-stoves.html": [
+    "11",
+    22,
+    22
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-tariffs.html": [
+    "12",
+    26,
+    26
+  ],
+  "/trainers/oge-1-5-trainers/practice-1-5-tires.html": [
+    "13",
+    20,
+    20
+  ],
+  "/trainers/oge-basics/": [
+    "14",
+    9,
+    9
+  ],
+  "/trainers/oge-basics/decimal-add-subtract.html": [
+    "15",
+    9,
+    9
+  ],
+  "/trainers/oge-basics/fraction-common-denominator.html": [
+    "16",
+    11,
+    11
+  ],
+  "/trainers/oge-basics/fraction-meaning.html": [
+    "17",
+    11,
+    11
+  ],
+  "/trainers/oge-basics/multiplication-division.html": [
+    "18",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/": [
+    "19",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/column-multiplication-one-digit.html": [
+    "20",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/column-multiplication-two-digit.html": [
+    "21",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/decimal-division-natural.html": [
+    "22",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html": [
+    "23",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/division-append-zeros.html": [
+    "24",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/division-with-remainder.html": [
+    "25",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/long-division-from-simple-to-decimals.html": [
+    "26",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/long-division-mixed-checkpoint.html": [
+    "27",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/long-division-one-digit.html": [
+    "28",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/long-division-quotient-digit.html": [
+    "29",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/long-division-two-digit.html": [
+    "30",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/long-division-with-remainder.html": [
+    "31",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/long-division-zero-in-quotient.html": [
+    "32",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/multiplication-ladder.html": [
+    "33",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/multiplication-meaning.html": [
+    "34",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/multiplication-mixed.html": [
+    "35",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/multiplication-pythagoras-table.html": [
+    "36",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/multiplication-tricks.html": [
+    "37",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/multiplication-division/tabular-division.html": [
+    "38",
+    10,
+    10
+  ],
+  "/trainers/oge-basics/negative-add-subtract.html": [
+    "39",
+    11,
+    11
+  ],
+  "/trainers/oge-basics/negative-number-line.html": [
+    "40",
+    11,
+    11
+  ],
+  "/trainers/oge-basics/order-of-operations.html": [
+    "41",
+    9,
+    9
+  ],
+  "/trainers/oge-basics/percentages/": [
+    "42",
+    12,
+    12
+  ],
+  "/trainers/oge-basics/percentages/percent-change.html": [
+    "43",
+    12,
+    12
+  ],
+  "/trainers/oge-basics/percentages/percent-choose-question.html": [
+    "44",
+    12,
+    12
+  ],
+  "/trainers/oge-basics/percentages/percent-final-checkpoint.html": [
+    "45",
+    12,
+    12
+  ],
+  "/trainers/oge-basics/percentages/percent-meaning.html": [
+    "46",
+    12,
+    12
+  ],
+  "/trainers/oge-basics/percentages/percent-of-number-and-whole.html": [
+    "47",
+    12,
+    12
+  ],
+  "/trainers/oge-basics/percentages/proportion.html": [
+    "48",
+    12,
+    12
+  ],
+  "/trainers/oge-basics/rounding.html": [
+    "49",
+    11,
+    11
+  ],
+  "/trainers/oge-basics/units-area.html": [
+    "50",
+    11,
+    11
+  ],
+  "/trainers/oge-basics/units-length-time.html": [
+    "51",
+    11,
+    11
+  ],
+  "/trainers/oge-course/": [
+    "52",
+    5,
+    5
+  ],
+  "/trainers/oge-task10-probability.html": [
+    "53",
+    36,
+    36
+  ],
+  "/trainers/oge-task12-formulas-trainer.html": [
+    "55",
+    39,
+    39
+  ],
+  "/trainers/oge13-inequalities-series.html": [
+    "56",
+    44,
+    44
+  ],
+  "/trainers/oge-task14-progressions.html": [
+    "57",
+    48,
+    48
+  ],
+  "/trainers/oge-task17-quadrilaterals.html": [
+    "59",
+    52,
+    52
+  ],
+  "/trainers/oge-task18-grid.html": [
+    "60",
+    54,
+    54
+  ],
+  "/trainers/oge-task20-equations.html": [
+    "61",
+    57,
+    57
+  ],
+  "/trainers/oge-task21-word-problems.html": [
+    "62",
+    59,
+    59
+  ],
+  "/trainers/oge-task22-functions-graphs.html": [
+    "63",
+    60,
+    60
+  ],
+  "/trainers/oge-task23-geometry-calculations.html": [
+    "64",
+    62,
+    62
+  ],
+  "/trainers/oge-task6-fractions.html": [
+    "67",
+    30,
+    30
+  ],
+  "/trainers/oge-task8-powers-roots.html": [
+    "69",
+    33,
+    33
+  ],
+  "/trainers/task19-trainer.html": [
+    "71",
+    55,
+    55
+  ],
+  "/geometry-course/atlas/chords-tangent.html": [
+    "d01",
+    65,
+    66
+  ],
+  "/geometry-course/atlas/inscribed.html": [
+    "d02",
+    51,
+    51
+  ],
+  "/geometry-course/trainers/ch2-p1-t3-proof-sas.html": [
+    "d03",
+    63,
+    64
+  ],
+  "/trainers/oge-basics/multiplication-division/quotient-estimate.html": [
+    "d05",
+    11,
+    11
+  ],
+  "/trainers/oge-task11-graphs-trainer.html": [
+    "d06",
+    38,
+    38
+  ],
+  "/trainers/oge-task9-equations.html": [
+    "d07",
+    34,
+    34
+  ],
+  "/trainers/rounding-stepwise.html": [
+    "d08",
+    13,
+    13
+  ],
+  "/trainers/rounding-stepwise.html?place=1": [
+    "d09",
+    11,
+    11
+  ],
+  "/trainers/rounding-stepwise.html?place=2": [
+    "d10",
+    11,
+    11
+  ],
+  "/trainers/oge-task7-number-line.html": [
+    "roots",
+    31,
+    31
+  ],
+  "/trainers/oge-task15-triangles.html": [
+    "02",
+    49,
+    49
+  ],
+  "/trainers/oge-task16-circle.html": [
+    "d02",
+    51,
+    51
+  ],
+  "/trainers/oge-task24-proofs.html": [
+    "d03",
+    63,
+    64
+  ],
+  "/trainers/oge-task25-geometry.html": [
+    "d01",
+    65,
+    66
+  ]
+};
+  const path=location.pathname.replace(/\/index\.html$/,'/');
+  const place=params.get('place')||before.get('place');
+  const lookup=path.endsWith('/rounding-stepwise.html')&&['1','2'].includes(place)?path+'?place='+place:path;
+  if(!Object.hasOwn(lessons,lookup)||document.querySelector('[data-oge-school]'))return;
+  const [code,p75,p79]=lessons[lookup];
+  const id=x=>document.getElementById(x);
+  const create=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el};
+  const home=path==='/oge/'||path==='/trainers/oge-course/';
+  const select=home&&document.querySelector('.oge-reader select[name="edition"],#oge-reader-edition');
+  const storage='mathexam.oge.book.practice.v1.';
+  function read(k){try{return JSON.parse(localStorage.getItem(storage+k))}catch{return null}}
+  let edition=(params.get('edition')||before.get('edition'))==='79'?'79':'75';
+  const last=read('school.2.last');
+  const linkFrom=read('school.2.extra');
+  const originFor={'17':['01'],'41':['14','19'],'47':['42']};
+  const connected=v=>v&&v.edition===edition&&originFor[code]?.includes(v.k);
+  let extra=null;
+  // Only the four deliberate cross-topic detours offer the original check.
+  if(connected(linkFrom)&&Date.now()>=linkFrom.time&&Date.now()-linkFrom.time<90000){
+    extra=linkFrom;
+    try{history.replaceState({...history.state,ogeBookFrom:extra},'');}catch{}
+  }else if(connected(history.state?.ogeBookFrom))extra=history.state.ogeBookFrom;
+  const key=home&&path==='/oge/'&&last?.k==='01'?'01':code;
+  const from=()=>'/books/oge-practice/?edition='+edition;
+  function url(check){
+    const p=key==='01'?(edition==='79'?4:2):edition==='79'?p79:p75;
+    const back=last?.k===key&&/^(?:\d\d|d\d\d|roots)$/.test(last.back)?'&backTo='+last.back+(last.backScreen==='check'?'&backScreen=check':''):'';
+    return from()+'&t='+(key==='roots'?'40':key)+'&p='+p+(check?'&school=check':'')+back;
+  }
+  const host=create('div');host.dataset.ogeSchool=key;
+  const shadow=host.attachShadow({mode:'open'});
+  const style=create('style',`
+    :host{display:block;flex:1 1 100%;width:100%;min-width:0;max-width:100%;box-sizing:border-box;color-scheme:light}
+    *{box-sizing:border-box}
+    nav{font:600 15px/1.22 system-ui,sans-serif;display:flex;gap:5px;align-items:stretch;max-width:920px;margin:4px auto}
+    a{display:flex;justify-content:center;align-items:center;min-height:44px;flex:1 1 auto;text-align:center;color:#155144;border:1px solid #c0dacf;border-radius:9px;padding:5px 9px;text-decoration:none;background:#f4fbf8;min-width:0}
+    a.go{background:#175f51;color:white;border-color:#175f51}
+    a:hover{text-decoration:underline}a:focus-visible{outline:3px solid #b3610d;outline-offset:1px}
+    nav.top a{font-size:16px}
+    @media(max-width:400px){nav{gap:3px}nav a{font-size:13px;padding:4px 3px;overflow-wrap:anywhere}}
+    @media(max-width:470px){nav{font-size:14px}a{padding:5px 6px}nav.top a{font-size:15px}}
+    @media print{:host{display:none}}
+  `);
+  const nav=create('nav');nav.setAttribute('aria-label','Урок по книге');
+  const plan=create('a',home?'Мой курс по книге':'Мой курс');
+  const warm=create('a','Разминка');
+  const check=create('a','Проверка');check.className='go';
+  function update(){
+    if(select)edition=select.value==='79'?'79':'75';
+    const s=read('school.2.check.'+key);
+    const n=Array.isArray(s?.grades)&&s.grades.length===2?s.grades.filter(x=>x==='solo').length:null;
+    plan.href=from()+'&school=plan';warm.href=url(false);check.href=url(true);
+    if(home&&path==='/oge/'){
+      warm.href='/trainers/oge-course/?edition='+edition;
+      warm.textContent='Карта заданий';
+    }
+    check.textContent=n===null?(home?'Проверить себя':'Проверка'):'Без помощи · '+n+'/2';
+    if(extra){
+      check.href=from()+'&school=check&t='+extra.k;
+      if(/^(?:\d\d|d\d\d|roots)$/.test(extra.back))check.href+='&backTo='+extra.back+(extra.backScreen==='check'?'&backScreen=check':'');
+      check.textContent='К проверке по книге';
+    }
+    if(home){
+      const last=read('school.2.last');
+      const entry=Object.values(lessons).find(r=>r[0]===last?.k);
+      if(path!=='/oge/'&&entry&&entry[0]!==key&&last.edition===edition){
+        warm.href=from()+'&t='+(entry[0]==='roots'?'40':entry[0])+'&p='+entry[edition==='79'?2:1]+(last.screen==='check'?'&school=check':'');
+        warm.textContent='Продолжить';
+      }
+    }
+  }
+  update();window.addEventListener('pageshow',update);window.addEventListener('storage',update);
+  if(select)select.addEventListener('change',update);
+  nav.append(plan,warm,check);shadow.append(style,nav);
+  const bar=document.querySelector('nav.oge-wayfinding');
+  if(home){
+    nav.className='top';
+    const target=document.querySelector('.oge-reader,#book-readers');
+    if(target)target.after(host);
+  }else if(bar){
+    // The native exercise and its first input come before supplementary links.
+    const graphSettings = path==='/trainers/oge-task11-graphs-trainer.html' && id('task11-settings');
+    const quotientExercise = path.endsWith('/quotient-estimate.html') && document.querySelector('main.estimate-page');
+    const roundingExercise = path==='/trainers/rounding-stepwise.html' && document.querySelector('main.page');
+    const fractionExercise = path.endsWith('/fraction-common-denominator.html') && document.querySelector('main.wrap');
+    if(graphSettings)graphSettings.before(host);
+    else if(quotientExercise)quotientExercise.after(host);
+    else if(roundingExercise)roundingExercise.after(host);
+    else if(fractionExercise)fractionExercise.after(host);
+    else bar.after(host);
+  }else{
+    const geometry=id('oge-book-step');
+    if(geometry){
+      host.style.gridColumn="1 / -1";geometry.before(host);
+      const selector=document.querySelector('.bk-course select');
+      if(selector)selector.addEventListener('change',()=>{edition=selector.value==='79'?'79':'75';update()});
+    }
+  }
+  if(key==='05'||key==='64'){
+    const src=create('script');src.src='/assets/oge-book-path.js';document.head.append(src);
+  }
 })();
 
 </script>
@@ -2801,7 +3444,290 @@ window.__oge15={SUBS,TYPE_IDS,TOPICS,REFS,PINS,TASK_VARIANTS,build,buildGen,buil
     const M = mid(B, B1), N = mid(C, C1), O = mid(B, C);
     return { A, B, C, B1, C1, M, N, O, radius: 2 };
   }
-  return [
+  // Worked examples for the three written tasks. Their drawings use the same
+  // length unit on both axes. A frame contains only facts already established.
+  function paper(title, vertices) {
+    const xs = vertices.map(p => p.x), ys = vertices.map(p => p.y);
+    const width = Math.max(...xs) - Math.min(...xs), height = Math.max(...ys) - Math.min(...ys);
+    const scale = Math.min(242 / width, 155 / height);
+    const center = point((Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2);
+    const px = p => point(150 + (p.x - center.x) * scale, 110 - (p.y - center.y) * scale);
+    const xy = p => [p.x.toFixed(2), p.y.toFixed(2)].join(',');
+    const unit = (a, b) => mul(sub(b, a), 1 / distance(a, b));
+    const direction = (o, a, n) => mul(unit(px(o), px(a)), n);
+    const path = (pts, color, weight=2, dashed=false) =>
+      '<polyline points="' + pts.map(xy).join(' ') + '" fill="none" stroke="' + color +
+      '" stroke-width="' + weight + '"' + (dashed ? ' stroke-dasharray="5 4"' : '') + '/>';
+    let body = '';
+    return {
+      segment(a, b, color=GREEN, weight=2, dashed=false) { body += path([px(a), px(b)], color, weight, dashed); },
+      polygon(list, color=GREEN, opacity=.045) {
+        body += '<polygon points="' + list.map(p => xy(px(p))).join(' ') + '" fill="' + color +
+          '" fill-opacity="' + opacity + '" stroke="' + color + '" stroke-width="2"/>';
+      },
+      name(p, value, dx=0, dy=0, color=GREEN) {
+        const a = px(p);
+        const vertex = /^[A-Z]$/.test(value) ? ' data-vertex="' + value + '" data-px="' + a.x + '" data-py="' + a.y + '"' : '';
+        body += '<text' + vertex + ' x="' + (a.x+dx) + '" y="' + (a.y+dy) + '" text-anchor="middle" fill="' +
+          color + '" font-size="19" font-weight="650" stroke="#f7faf5" stroke-width="3" paint-order="stroke">' +
+          escape(value) + '</text>';
+      },
+      right(o, a, b) {
+        const v = px(o), r = direction(o, a, 10), s = direction(o, b, 10);
+        body += path([add(v,r), add(add(v,r),s), add(v,s)], ORANGE);
+      },
+      angle(o, a, b, radius=24) {
+        const v = px(o), r = direction(o, a, radius), s = direction(o, b, radius);
+        const sweep = r.x*s.y > r.y*s.x ? 1 : 0;
+        body += '<path d="M' + xy(add(v,r)) + ' A' + radius + ' ' + radius + ' 0 0 ' + sweep + ' ' +
+          xy(add(v,s)) + '" fill="none" stroke="' + ORANGE + '" stroke-width="2.5"/>';
+      },
+      ticks(a, b, n=1, color=ORANGE, fraction=.5) {
+        const v = direction(a,b,5), w = point(-v.y,v.x);
+        for (let i=0;i<n;i++) {
+          const c = add(px(add(a,mul(sub(b,a),fraction))), mul(v, i-(n-1)/2));
+          body += path([sub(c,w),add(c,w)],color);
+        }
+      },
+      svg() {
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220" role="img" aria-label="' +
+          escape(title) + '" stroke-linejoin="round" stroke-linecap="round"><title>' + escape(title) +
+          '</title>' + body + '</svg>';
+      }
+    };
+  }
+  const BLUE = '#215b9e';
+  function rhombus(frame, variant) {
+    const [dh, ch] = [[5,8],[8,9],[9,6]][variant], side = dh+ch;
+    const h = Math.sqrt(side*side - dh*dh);
+    const D = point(0,0), H = point(dh,0), C = point(side,0), A = point(dh,h), B = point(dh+side,h);
+    const d = paper(frame<0 ? 'Ромб ABCD, точка H между D и C.' :
+      'Ромб ABCD. Высота AH перпендикулярна DC, H между D и C.',[A,B,C,D]);
+    d.polygon([A,B,C,D]);
+    if (frame >= 2) d.polygon([A,H,D],BLUE,.1);
+    if (frame >= 1) {
+      d.segment(A,D,BLUE,3); d.segment(D,C,BLUE,3);
+      d.ticks(A,D); d.ticks(D,C,1,ORANGE,.75);
+    }
+    if (frame >= 3) d.segment(D,H,ORANGE,3);
+    if (frame >= 5) d.polygon([A,B,C,D],GREEN,.15);
+    if (frame>=0) {
+      d.segment(A,H,frame>=4 ? ORANGE : GREEN,frame>=4 ? 3 : 2,frame===0);
+      d.right(H,A,D);
+    }
+    d.name(A,'A',-5,-8); d.name(B,'B',7,-7); d.name(C,'C',6,21);
+    d.name(D,'D',-7,21); d.name(H,'H',0,21);
+    if (variant!==2) {
+      d.name(mid(D,H),dh,0,21,BLUE); d.name(mid(H,C),ch,0,21,BLUE);
+    }
+    if (frame>=1 || variant===2) d.name(mid(A,D),side,-19,0,BLUE);
+    if (frame>=4) d.name(mid(A,H),h,16,5,ORANGE);
+    return d.svg();
+  }
+  function trapezoid(frame, variant) {
+    const [small,big,diagonal] = [[4,9,6],[9,16,12],[8,18,12]][variant];
+    const A=point(0,0),D=point(big,0);
+    const B=point(big-.8*diagonal,.6*diagonal), C=point(B.x+small,B.y);
+    const d=paper(frame<0 ? 'Трапеция ABCD с параллельными основаниями BC и AD.' :
+      'Трапеция ABCD с параллельными основаниями BC и AD и диагональю BD.',[A,B,C,D]);
+    d.polygon([A,B,C,D]);
+    if (frame>=5) { d.polygon([C,B,D],BLUE,.14); d.polygon([B,D,A],GREEN,.16); }
+    if (frame>=0) d.segment(B,D,GREY,2.2);
+    if (frame>=1) {
+      d.segment(B,C,BLUE,3); d.segment(D,A,BLUE,3);
+      d.angle(B,C,D); d.angle(D,B,A);
+    }
+    if (frame===2 || frame===3) {
+      const segments = frame===2 ? [[C,B],[B,D]] : [[B,D],[D,A]];
+      segments.forEach(([p,q])=>d.segment(p,q,ORANGE,3));
+    }
+    d.name(A,'A',-8,21); d.name(B,'B',-9,-9); d.name(C,'C',6,-9); d.name(D,'D',8,21);
+    d.name(mid(B,C),small,0,-9,BLUE); d.name(mid(A,D),big,0,21,BLUE);
+    if (frame>=0) d.name(mid(B,D),variant===2 && !frame ? '?' : diagonal,-10,18,ORANGE);
+    return d.svg();
+  }
+  function medianAndBisector(frame, variant, extension=false) {
+    const [ad,be] = [[12,12],[16,16],[12,16]][variant];
+    const P=point(0,0), A=point(-ad/2,0), D=point(ad/2,0), B=point(0,.75*be);
+    const E=point(0,-be/4), C=point(ad,-.75*be), Q=point(ad,0);
+    const d=paper(frame<0 ? 'Треугольник ABC с биссектрисой BE. Точка D — середина BC.' :
+      'Медиана AD и биссектриса BE треугольника ABC пересекаются под прямым углом в точке P.' +
+      (extension ? ' CQ перпендикулярен продолжению AD.' : ''),[A,B,C]);
+    d.polygon([A,B,C]);
+    if (frame===1 || frame===2 || frame===7) d.polygon([A,B,D],BLUE,.14);
+    if (frame===3 || frame===4) {
+      d.polygon([A,B,E],BLUE,.15); d.polygon([E,B,C],GREEN,.11);
+    }
+    if (frame===5) d.polygon([A,B,E],BLUE,.18);
+    if (frame===6) {
+      d.polygon([A,B,C],GREEN,.14);
+      d.polygon([A,B,E],BLUE,.16);
+      d.segment(A,C,ORANGE,3);
+    }
+    if (frame===8) d.polygon([A,B,P],BLUE,.15);
+    if (frame>=9) d.polygon([A,P,E],BLUE,.18);
+    if (extension) {
+      d.segment(D,Q,GREY,2,true); d.segment(Q,C,BLUE,2,true); d.right(Q,A,C);
+      d.name(Q,'Q',5,-8,BLUE);
+    }
+    d.segment(B,E,GREEN,2.4);
+    d.ticks(B,D,2); d.ticks(D,C,2);
+    if (frame>=0) { d.segment(A,D,BLUE,2.4); d.right(P,A,frame>=9 ? E : B); d.name(P,'P',12,-5); }
+    d.angle(B,A,E,20); d.angle(B,E,C,20);
+    if (frame>=2) { d.ticks(A,P,1,BLUE); d.ticks(P,D,1,BLUE); }
+    if (frame===3) { d.segment(A,B,ORANGE,3); d.segment(B,D,ORANGE,3); d.segment(D,C,ORANGE,3); }
+    if (frame===4) { d.segment(A,E,BLUE,3); d.segment(E,C,ORANGE,3); }
+    if (frame===5) { d.segment(A,P,ORANGE,3); d.segment(B,E,ORANGE,3); }
+    if (frame===7) { d.segment(B,P,ORANGE,3); d.segment(A,D,ORANGE,3); }
+    d.name(A,'A',-13,4); d.name(B,'B',0,-9); d.name(C,'C',6,21);
+    d.name(D,'D',13,-2); d.name(E,'E',-8,22);
+    return d.svg();
+  }
+  const writtenCases = {
+    23: {
+      title:'Высота и площадь ромба', diagram:rhombus,
+      problem:'В ромбе ABCD высота AH делит сторону DC на отрезки DH = 5 и HC = 8. Найди AH и площадь ромба.',
+      steps:[
+        { ask:'Проведи высоту из A к DC. Отметь две точки.', answer:'AH', kind:'segment', build:true,
+          focus:'DH HC', hint:'Найди на DC общую точку отрезков длиной 5 и 8. К ней из A и проведи высоту.',
+          traps:{AD:'Отрезок AD — сторона ромба. Найди на DC точку, к которой из A можно провести перпендикуляр.',AC:'Это диагональ ромба. Найди основание высоты между D и C.'},
+          why:'Провели AH. Квадратик у H означает, что угол AHD прямой.' },
+        { ask:'Какой длины сторона AD?', answer:13,
+          focus:'DC', hint:'Все стороны ромба равны. Собери DC из отрезков длиной 5 и 8.',
+          traps:{5:'Это DH. Найди всю сторону, добавив HC.',8:'Это HC. Не забудь прибавить DH.',3:'3 — разность частей DC. Целая сторона должна быть длиннее каждой части. Сложи обе длины.'},
+          why:'Стороны ромба равны. AD = DC = DH + HC = 5 + 8 = 13.' },
+        { ask:'В прямоугольном треугольнике ADH назови гипотенузу.', answer:'AD', kind:'segment',
+          focus:'AH DH', hint:'Найди квадратик у H. Какая сторона треугольника ADH лежит напротив него?',
+          traps:{AH:'AH образует прямой угол с DH. Это катет. Найди сторону, которая не проходит через H.',DH:'DH примыкает к прямому углу. Проверь, у какой стороны оба конца отличны от H.'},
+          why:'Высота AH перпендикулярна DC. Угол AHD прямой, напротив него лежит AD.' },
+        { ask:'По теореме Пифагора найди квадрат высоты AH².', answer:144,
+          focus:'AD DH', hint:'Из равенства 13² = AH² + 5² вырази квадрат неизвестного катета.',
+          traps:{194:'194 — сумма квадратов. AH короче гипотенузы AD, так что AH² должно быть меньше 169. Вычти квадрат DH.',105:'Отрезок HC лежит за пределами треугольника ADH. Возьми DH.',12:'Это длина AH. Возведи её в квадрат.'},
+          why:'AH² = AD² − DH² = 13² − 5² = 144.' },
+        { ask:'Чему равна высота AH?', answer:12,
+          focus:'AH', hint:'Какое положительное число при возведении в квадрат даёт 144?',
+          traps:{144:'Это квадрат высоты. Извлеки корень.', '-12':'Длина отрезка положительна. Выбери положительный корень.'},
+          why:'AH = √144 = 12. Проверка даёт 5² + 12² = 13².' },
+        { ask:'Найди площадь всего ромба.', answer:156,
+          focus:'DC AH', hint:'Для площади параллелограмма умножь всю сторону DC на найденную высоту AH.',
+          traps:{78:'Деление на два нужно для площади треугольника. Для ромба возьми произведение DC и AH целиком.',60:'60 — произведение DH и AH. Замени DH всей стороной DC.',169:'169 — квадрат стороны ромба. Вторым множителем возьми высоту к DC.'},
+          why:'S = DC · AH = 13 · 12 = 156.' }
+      ],
+      solution:'AD = DC = 5 + 8 = 13. Так как AH ⟂ DC, по теореме Пифагора в △ADH получаем AH² = 13² − 5² = 144. Значит, AH = 12. Площадь ромба равна 13 · 12 = 156.',
+      alternative:'Разность квадратов можно разложить на множители. AH² = (DC − DH)(DC + DH) = HC · (DC + DH) = 8 · 18 = 144.',
+      check:'Указаны равенство сторон, прямой угол и основание, к которому проведена высота.',
+      practice:[
+        { prompt:'В ромбе ABCD высота AH делит DC на части DH = 8 и HC = 9. Найди площадь ромба.', ask:'Площадь ромба', answer:255,
+          focus:'DH HC', hint:'Нужна сторона ромба. Как получить длину AD из отрезков DH = 8 и HC = 9?',
+          traps:{15:'15 — высота. Для площади умножь её на DC.', 17:'17 — сторона. Чтобы получить второй множитель, найди AH из △ADH.',225:'225 — квадрат высоты. Извлеки корень перед умножением на основание.'},
+          solution:'AD = DC = 8 + 9 = 17. Из прямоугольного △ADH получаем AH² = 17² − 8² = 225, AH = 15. Тогда S = 17 · 15 = 255.' },
+        { prompt:'Площадь ромба ABCD равна 180, сторона AD равна 15. Основание высоты AH лежит между D и C. Найди HC.', ask:'Длина HC', answer:6,
+          traps:{9:'9 — длина DH. Чтобы найти HC, вычти DH из DC.',12:'12 — высота AH. Получи DH по теореме Пифагора, чтобы найти оставшуюся часть DC.'},
+          solution:'DC = AD = 15. Из равенства 15 · AH = 180 следует AH = 12. По теореме Пифагора DH² = 15² − 12² = 81, DH = 9. Значит, HC = 15 − 9 = 6.' }
+      ]
+    },
+    24: {
+      title:'Подобие в трапеции', diagram:trapezoid,
+      problem:'В трапеции ABCD основания BC = 4 и AD = 9, диагональ BD = 6. Докажи, что △CBD и △BDA подобны.',
+      steps:[
+        { ask:'Построй общую сторону △CBD и △BDA. Отметь две точки.', answer:'BD', kind:'segment', build:true,
+          focus:'BC AD', hint:'Найди две буквы, которые встречаются в названиях обоих треугольников.',
+          traps:{AC:'Эта диагональ даёт другую пару треугольников. Сверь обозначения в условии.'},
+          why:'Диагональ BD делит трапецию на два треугольника и пересекает оба основания.' },
+        { ask:'Какой угол при D равен углу CBD из-за параллельности оснований?', answer:'BDA', kind:'angle',
+          focus:'BD', hint:'Вдоль секущей BD перейди от B к D. Отметь угол с нижним основанием по другую сторону секущей.',
+          traps:{CDA:'Секущая BD делит этот угол на две части. Возьми угол между BD и AD.',CDB:'CD — боковая сторона. Для накрест лежащих углов замени луч DC лучом нижнего основания.'},
+          why:'BC ∥ AD. При секущей BD углы CBD и BDA равны как накрест лежащие.' },
+        { ask:'Сопоставляем короткие стороны у равных углов. Какой стороне △BDA соответствует CB?', answer:'BD', kind:'segment',
+          focus:'BD DA', hint:'Короткая сторона у B равна 4. Выбери более короткую из двух сторон угла при D, где длины 6 и 9.',
+          traps:{AD:'У угла D отрезок AD длиннее BD. Сопоставь короткую CB с более короткой стороной у D.'},
+          why:'Короткие стороны при равных углах — CB и BD. Проверим, что их отношение совпадёт с отношением длинных сторон.' },
+        { ask:'Какой стороне △BDA соответствует длинная сторона BD треугольника CBD?', answer:'AD', kind:'segment',
+          focus:'BD', hint:'BD уже сопоставлена с CB. Назови вторую сторону угла BDA.',
+          traps:{BD:'Диагональ общая. В △BDA она уже в паре с CB. Найди другую сторону угла при D.'},
+          why:'Вторая пара — BD и DA. Диагональ участвует в двух отношениях на разных местах.' },
+        { ask:'Вычисли общее отношение меньшей стороны к соответствующей большей. Введи точную дробь.', answer:'2/3',
+          focus:'CB BD DA', hint:'Сократи дробь 4/6. С тем же результатом должна сократиться дробь 6/9.',
+          traps:{'3/2':'Это отношение от большего треугольника к меньшему. Поменяй числитель и знаменатель местами.',1:'1 получается при делении BD на саму себя. Поставь в числитель соответствующую сторону CB.'},
+          why:'CB/BD = 4/6 = 2/3 и BD/DA = 6/9 = 2/3. Пропорциональны именно стороны, образующие равные углы.' },
+        { ask:'Заверши запись в правильном порядке. Если △DBC ∼ △…, какие три буквы нужны?', answer:'ADB', kind:'ordered',
+          focus:'BD', hint:'Угол при B первого треугольника соответствует углу при D второго. Буква D будет в середине.',
+          traps:{BDA:'BDA подходит к порядку CBD. В условии шага порядок обратный. Начни со стороны, соответствующей DB.'},
+          why:'D соответствует A, B соответствует D, C соответствует B. По двум пропорциональным сторонам и равному углу между ними △DBC ∼ △ADB.' }
+      ],
+      solution:'При BC ∥ AD углы CBD и BDA равны как накрест лежащие. Имеем CB/BD = 4/6 = 2/3 и BD/DA = 6/9 = 2/3. Стороны, заключающие равные углы, пропорциональны. Поэтому △CBD ∼ △BDA по двум сторонам и углу между ними.',
+      alternative:'Можно проверить пропорцию без деления. Равенство CB/BD = BD/DA равносильно BD² = BC · AD, а 6² = 4 · 9. Не забудь обосновать равенство углов.',
+      check:'В записи обосновано равенство углов, проверена пропорция, назван признак подобия и соблюдён порядок вершин.',
+      practice:[
+        { prompt:'В трапеции ABCD основания BC = 9 и AD = 16, диагональ BD = 12. Докажи подобие треугольников, на которые BD делит трапецию.', ask:'Заверши запись △DCB ∼ △…', answer:'ABD', kind:'ordered',
+          focus:'BD', hint:'В записи DCB буква B стоит последней. Найди равный угол у другого конца диагонали длиной 12.',
+          traps:{BDA:'В паре DCB и BDA получилось бы соответствие B и A. Проверь накрест лежащие углы при секущей BD.'},
+          solution:'При BC ∥ AD углы CBD и BDA равны. Так как 12² = 9 · 16, то CB/BD = BD/DA. По двум сторонам и углу между ними △CBD ∼ △BDA, поэтому △DCB ∼ △ABD.' },
+        { prompt:'В трапеции ABCD основания BC = 8 и AD = 18. При какой длине BD верно △CBD ∼ △BDA? Докажи необходимость и достаточность.', ask:'Длина BD', answer:12,
+          traps:{144:'144 — квадрат длины BD. Извлеки положительный корень.',13:'13 — полусумма оснований. Проверь произведение BC · AD.'},
+          solution:'Если △CBD ∼ △BDA, то CB/BD = BD/DA. Поэтому BD² = 8 · 18 = 144, BD = 12. Обратно, при BD = 12 пропорция верна. Углы CBD и BDA равны при BC ∥ AD. По двум сторонам и углу между ними треугольники подобны.' }
+      ]
+    },
+    25: {
+      title:'Медиана и биссектриса', diagram:medianAndBisector,
+      problem:'В △ABC медиана AD и биссектриса BE пересекаются под прямым углом в точке P. AD = BE = 12. Найди все три стороны.',
+      steps:[
+        { ask:'Биссектриса BE уже есть. Построй медиану к BC, отметив две точки.', answer:'AD', kind:'segment', build:true,
+          focus:'BD DC', hint:'Найди на BC середину по одинаковым засечкам. Соедини её с противоположной вершиной.',
+          traps:{AE:'На стороне AC нет отметок равенства. Найди середину стороны BC.'},
+          why:'На BC отмечена середина D. Проводим AD и отмечаем точку P, где AD ⟂ BE по условию.' },
+        { ask:'В каком треугольнике BP одновременно высота и биссектриса?', answer:'ABD', kind:'triangle',
+          focus:'BA BC', hint:'Проследи лучи угла ABC до пересечения с прямой AD. Эти точки вместе с B задают нужный треугольник.',
+          traps:{ABC:'В △ABC высота из B должна быть перпендикулярна AC. Проверь, к какой прямой отмечен прямой угол у P.'},
+          why:'D лежит на BC, поэтому BP делит угол ABD пополам. Так как BP ⟂ AD, это ещё и высота △ABD.' },
+        { ask:'Найди AP, используя равенство прямоугольных треугольников ABP и DBP.', answer:6,
+          focus:'AD', hint:'В равных треугольниках AP = PD. Раздели длину AD = 12 на равные части.',
+          traps:{12:'12 — весь отрезок AD. Если бы AP = 12, какая длина осталась бы для равного ему PD?'},
+          why:'△ABP и △DBP равны по катету BP и прилежащему острому углу. Значит, AB = BD, а AP = PD = 6.' },
+        { ask:'Во сколько раз BC длиннее AB?', answer:2,
+          focus:'BD DC', hint:'Медиана AD делит BC пополам. Подставь вместо BD равную ему сторону AB.',
+          traps:{1:'1 означает, что AB = BC, но AB = BD. Сколько таких частей помещается в BC?'},
+          why:'Из AB = BD и BD = DC получаем BC = 2 · AB.' },
+        { ask:'По теореме о биссектрисе найди отношение EC к AE.', answer:2,
+          focus:'BE', hint:'По теореме о биссектрисе EC/AE = BC/AB. Подставь отношение, найденное на предыдущем шаге.',
+          traps:{'1/2':'Получилось AE/EC. Переверни дробь, чтобы числителем стал EC.'},
+          why:'По теореме о биссектрисе EC/AE = BC/AB = 2. Отсюда AC = 3 · AE.' },
+        { ask:'Найди площадь △ABE. Возьми за основание BE.', answer:36,
+          focus:'BE', hint:'Основание BE равно 12. Найди на AD высоту именно из A к BE.',
+          traps:{72:'Высота к BE равна AP. 72 — произведение BE и AP. Для площади треугольника возьми его половину.'},
+          why:'AP ⟂ BE, поэтому S(ABE) = BE · AP : 2 = 12 · 6 : 2 = 36.' },
+        { ask:'Известно, что AC = 3 · AE. Найди площадь △ABC.', answer:108,
+          focus:'AE EC', hint:'У △ABC и △ABE общая высота из B к прямой AC. Увеличь площадь 36 во столько же раз, во сколько AC длиннее AE.',
+          traps:{72:'72 — площадь △EBC, ведь EC вдвое больше AE. Для всего треугольника прибавь площадь △ABE.',324:'324 получится при умножении на 3². Здесь меняется только основание. Умножь площадь на отношение оснований.'},
+          why:'При общей высоте площади относятся как основания. Значит, S(ABC) = 3 · S(ABE) = 108.' },
+        { ask:'Медиана делит площадь △ABC пополам. Найди BP по площади △ABD.', answer:9,
+          focus:'AD', hint:'Площадь △ABD — половина 108. Вырази высоту BP из равенства S(ABD) = 12 · BP : 2.',
+          traps:{18:'Это высота для всей площади 108 при основании AD. Возьми только площадь △ABD.', '4.5':'4,5 — результат деления площади на AD. Перед делением удвой площадь.'},
+          why:'Поскольку BD = DC и высота к BC общая, S(ABD) = 108 : 2 = 54. Из AD · BP : 2 = 54 получаем BP = 9. Тогда PE = BE − BP = 3.' },
+        { ask:'Найди AB² в прямоугольном △ABP.', answer:117,
+          focus:'AP BP', hint:'AB — гипотенуза. Сложи квадраты катетов AP = 6 и BP = 9.',
+          traps:{45:'45 — разность квадратов. Гипотенуза длиннее BP, поэтому проверь, больше ли AB², чем 81.'},
+          why:'AB² = 6² + 9² = 117. Значит, AB = 3√13 и BC = 2 · AB = 6√13.' },
+        { ask:'В △APE найди AE². Учитывая AC = 3 · AE, введи AC².', answer:405,
+          focus:'AP PE', hint:'Для начала найди квадрат гипотенузы AE по катетам AP = 6 и PE = 3.',
+          traps:{'9':'Это только множитель 3². Умножь его на AE².',45:'Это AE². Умножь на квадрат отношения AC к AE.',135:'135 — произведение AE² и 3. Коэффициент 3 тоже возведи в квадрат.'},
+          why:'AE² = 6² + 3² = 45. Тогда AC² = 9 · 45 = 405 и AC = 9√5.' }
+      ],
+      solution:'BP — биссектриса и высота △ABD, поэтому AB = BD и AP = PD = 6. Так как AD — медиана, BC = 2 · AB. По теореме о биссектрисе AC = 3 · AE. Из общей высоты к AC получаем S(ABC) = 3 · S(ABE) = 3 · 12 · 6 : 2 = 108. Тогда S(ABD) = 54 = 12 · BP : 2. Значит, BP = 9, PE = 3. По теореме Пифагора AB² = 6² + 9², AE² = 6² + 3². Отсюда AB = 3√13, BC = 6√13, AC = 9√5.',
+      alternative:'Можно обойтись без площадей. Продолжи AD за точку D и проведи из C перпендикуляр CQ к этой прямой. Прямоугольные △BPD и △CQD равны по гипотенузам BD = DC и вертикальным углам при D. Тогда DQ = PD, CQ = BP. У △APE и △AQC по прямому углу и общий угол при A. Они подобны, поэтому PE/CQ = AP/AQ = 1/3. Значит, BP = 3 · PE. Их сумма равна 12, поэтому BP = 9.',
+      check:'Обоснованы равенство AB = BD, деление AD пополам и способ найти BP. Каждая сторона записана точно, с корнем.',
+      practice:[
+        { prompt:'В △ABC медиана AD и биссектриса BE перпендикулярны. AD = BE = 16. Найди площадь △ABC.', ask:'Площадь △ABC', answer:192,
+          focus:'AD', hint:'Начни с △ABE. Какую часть AD = 16 надо взять за высоту к BE?',
+          traps:{64:'Это площадь △ABE. Сравни основания AE и AC.',128:'128 получилось бы при умножении AD на BE и делении пополам. Найди высоту △ABE к BE. Весь AD в этот треугольник не входит.'},
+          solution:'Пусть P — точка пересечения. В △ABD биссектриса BP является высотой, поэтому AP = 8 и AB = BD. Медиана даёт BC = 2 · AB. По теореме о биссектрисе AC = 3 · AE. При общей высоте к AC получаем S(ABC) = 3 · S(ABE) = 3 · 16 · 8 : 2 = 192.' },
+        { prompt:'В △ABC медиана AD и биссектриса BE перпендикулярны. Теперь AD = 12, BE = 16. Найди точную длину AC. Введи квадрат этой длины.', ask:'Квадрат длины AC', answer:468,
+          traps:{52:'52 — квадрат длины AE. Умножь его на квадрат отношения AC к AE.',405:'405 было в примере с равными отрезками. Теперь BE = 16. Пересчитай площадь △ABE при прежней высоте AP.'},
+          solution:'Обозначим точку пересечения через P. Из равенства прямоугольных △ABP и △DBP по катету BP и острому углу при B следует AP = 6 и AB = BD. Тогда BC = 2 · AB и по теореме о биссектрисе AC = 3 · AE. Используя общую высоту к AC, получаем S(ABC) = 3 · 16 · 6 : 2 = 144. Из S(ABD) = 72 имеем BP = 12, PE = 4. Поэтому AC² = 9(6² + 4²) = 468, AC = 6√13.' }
+      ]
+    }
+  };
+  const lessons = [
     {
       id: 'median-height', title: 'Медиана и высота: что сохраняется?', tasks: [15, 19],
       goal: 'Различи середину стороны и основание перпендикуляра, в том числе вне треугольника.',
@@ -2924,6 +3850,7 @@ window.__oge15={SUBS,TYPE_IDS,TOPICS,REFS,PINS,TASK_VARIANTS,build,buildGen,buil
       ]
     }
   ];
+  return Object.defineProperty(lessons, 'writtenCases', {value:writtenCases});
 });
 
 </script>
@@ -3139,6 +4066,315 @@ window.__oge15={SUBS,TYPE_IDS,TOPICS,REFS,PINS,TASK_VARIANTS,build,buildGen,buil
   });
   try{const selected=root.localStorage.getItem(PREFIX+'selection.'+task);lesson=lessons.find(l=>l.id===selected)||lesson;}catch(_){}
   load(lesson);
+  // The normal investigation stays intact. Entering this local worked example
+  // never submits or resets the exercise above, or its written solution.
+  function addWrittenExample(data) {
+    const target='oge-geometry-steps', steps=data.steps.length;
+    const items=[...data.steps,...data.practice];
+    const card=e('section',null,'ovm-written');
+    card.id=target;
+    card.hidden=true;
+    const entry=button('По шагам · '+data.title,'written-open',open);
+    shell.insertBefore(entry,intro);
+    shell.insertBefore(card,intro);
+    const key=PREFIX+'written.'+task+'.';
+    // Only idempotent completion / exposure flags. No proof text, no test score.
+    const marks=new Set(), drafts=new Map(), missteps=new Map(), correctedRepeats=new Set();
+    let index=0, unavailable=false, retry=false;
+    function seen(flag,i=index){
+      const name=i+'.'+flag;
+      if(marks.has(name))return true;
+      try{return root.localStorage.getItem(key+name)==='1';}
+      catch(_){unavailable=true;return false;}
+    }
+    function mark(flag){
+      const name=index+'.'+flag;
+      marks.add(name);
+      try{root.localStorage.setItem(key+name,'1');}catch(_){unavailable=true;}
+    }
+    function firstPending(){
+      const i=items.findIndex((_,n)=>!seen('done',n));
+      return i<0 ? items.length-1 : i;
+    }
+    function show(active){
+      card.hidden=!active;
+      for(const el of [entry,intro,label,notice,host])el.hidden=active;
+      shell.classList.toggle('ovm-writing',active);
+      if(!active){
+        card.replaceChildren();
+        // A second visit to the same fragment must work after returning.
+        // Never navigate or discard the native task's parameters.
+        if(root.location.hash==='#'+target){
+          try{root.history.replaceState(root.history.state,'',root.location.pathname+root.location.search);}
+          catch(_){/* A restricted history must still allow a local return. */}
+        }
+      }
+    }
+    function open(){
+      if(!retry)index=firstPending();
+      show(true);
+      shell.open=true;
+      paint();
+    }
+    function returnToTask(){
+      show(false);
+      shell.open=false;
+      const spot=document.querySelector({23:'.train-host .q-text',24:'#view .givens',25:'#panel-train .cond'}[task]);
+      const dest=spot?.getClientRects().length ? spot : document.querySelector('.app h1') || summary;
+      if(!dest.hasAttribute('tabindex'))dest.tabIndex=-1;
+      dest.focus({preventScroll:true});
+      dest.scrollIntoView?.({block:'start'});
+    }
+    const alias={А:'A',В:'B',С:'C',Д:'D',Е:'E',Н:'H',Р:'P'};
+    function token(s,kind){
+      const word=String(s).trim().toUpperCase().replace(/^[∠△Δ]/,'').replace(/\s+/g,'')
+        .replace(/[АВСДЕНР]/g,c=>alias[c]);
+      if(kind==='triangle')return [...word].sort().join('');
+      if(kind==='segment'||kind==='angle')return [word,[...word].reverse().join('')].sort()[0];
+      return word;
+    }
+    const matches=(value,answer,kind)=>kind ? token(value,kind)===token(answer,kind) : correct(value,answer);
+    function math(parent,source){
+      // The slash is retained only in the keyboard-entry example.
+      for(const [i,part] of source.split(/([A-ZА-Я0-9]+\/[A-ZА-Я0-9]+)/g).entries()){
+        if(!(i%2)){parent.append(document.createTextNode(part));continue;}
+        const frac=e('span',null,'ovm-frac');
+        frac.setAttribute('role','math');
+        frac.setAttribute('aria-label',part.replace('/',' делить на '));
+        for(const line of part.split('/'))frac.append(e('span',line));
+        parent.append(frac);
+      }
+      return parent;
+    }
+    const prose=(source,cls)=>math(e('p',null,cls),source);
+    function diagnose(item,value){
+      if(!value)return '';
+      return Object.entries(item.traps||{}).find(([answer])=>matches(value,answer,item.kind))?.[1]||'';
+    }
+    function highlight(graphic,item){
+      const svg=graphic.querySelector('svg');
+      if(svg.querySelector('.ovm-guide'))return;
+      const group=document.createElementNS(svg.namespaceURI,'g');
+      group.classList.add('ovm-guide');
+      // Trace only existing segments, behind point names, squares and ticks.
+      // Construction hints must not draw the requested segment prematurely.
+      for(const pair of item.focus.split(' ')){
+        const trace=document.createElementNS(svg.namespaceURI,'line');
+        [...pair].forEach((vertex,i)=>{
+          const p=svg.querySelector('[data-vertex="'+vertex+'"]').dataset;
+          trace.setAttribute('x'+(i+1),p.px);trace.setAttribute('y'+(i+1),p.py);
+        });
+        group.append(trace);
+      }
+      svg.insertBefore(group,svg.querySelector('polygon'));
+      svg.setAttribute('aria-label',svg.getAttribute('aria-label')+' Подсветка на чертеже показывает '+item.focus+'.');
+    }
+    function addAnswer(body,item,control,graphic){
+      const input=e('input'), field=e('label'), tip=e('p',null,'ovm-format');
+      field.htmlFor=input.id='ovm-written-value';
+      input.type='text';input.autocomplete='off';input.maxLength=30;
+      input.value=drafts.get(index)||'';
+      input.addEventListener('input',()=>drafts.set(index,input.value));
+      tip.id='ovm-written-format';
+      input.setAttribute('aria-describedby',tip.id);
+      math(field,item.ask);
+      body.append(field,input,tip);
+      const letters=[...graphic.querySelectorAll('text[data-vertex]')];
+      if(item.kind){
+        const pad=e('div',null,'ovm-letters');
+        tip.textContent=item.build ? 'Нажми буквы на чертеже или введи их в поле, например XY.' :
+          item.kind==='segment'?'Введи две буквы, например XY.':'Введи три буквы, например XYZ.';
+        const choose=letter=>{
+          const size=item.kind==='segment'?2:3;
+          input.value=(input.value.length>=size?'':input.value)+letter;
+          input.dispatchEvent(new Event('input'));
+        };
+        for(const letter of letters.map(el=>el.dataset.vertex).sort()){
+          pad.append(button(letter,'letter',()=>choose(letter)));
+        }
+        // Pointer hit regions are matched by ordinary keyboard buttons. No
+        // extra SVGs or focus targets are created in the closed investigation.
+        if(item.build){
+          const svg=graphic.querySelector('svg');
+          for(const name of letters){
+            const circle=document.createElementNS(svg.namespaceURI,'circle');
+            circle.setAttribute('cx',name.dataset.px);circle.setAttribute('cy',name.dataset.py);
+            circle.setAttribute('r','17');circle.setAttribute('aria-hidden','true');
+            circle.classList.add('ovm-point');
+            const update=()=>circle.classList.toggle('picked',token(input.value,'segment').includes(name.dataset.vertex));
+            input.addEventListener('input',update);update();
+            for(const el of [circle,name]){
+              el.addEventListener('click',()=>choose(name.dataset.vertex));
+              el.classList.add('ovm-pickable');
+            }
+            svg.append(circle);
+          }
+        }
+        const back=button('⌫','erase',()=>{
+          input.value=input.value.slice(0,-1);input.dispatchEvent(new Event('input'));
+        });
+        back.setAttribute('aria-label','Стереть последнюю букву');
+        const row=e('div',null,'ovm-type');
+        input.before(row);row.append(input,back);body.append(pad);
+      }else{
+        const fraction=String(item.answer).includes('/');
+        input.inputMode=fraction ? 'text':'decimal';
+        tip.textContent=fraction ? 'Запиши через косую черту, например 5/7.' : 'Только число без единиц, например 18.';
+      }
+      const feedback=e('div',null,'ovm-feedback');feedback.setAttribute('role','status');
+      const actions=e('div',null,'ovm-buttons');
+      function explain(message){
+        feedback.replaceChildren(prose(message));
+        feedback.scrollIntoView?.({block:'nearest'});
+      }
+      function rememberMistake(reason){
+        if(reason)missteps.set(index,reason);
+        else missteps.delete(index);
+      }
+      function reveal(){
+        if(control)rememberMistake(diagnose(item,input.value));
+        correctedRepeats.delete(index);
+        mark('revealed');mark('done');retry=false;paint();
+      }
+      function hint(){
+        mark('hint');
+        highlight(graphic,item);
+        if(!actions.querySelector('[data-ovm-action=written-reveal]')){
+          actions.append(button(index<steps?'Показать этот шаг':'Сверить с разбором','written-reveal',reveal));
+        }
+        explain(item.hint);
+      }
+      function submit(){
+        const raw=input.value.trim();
+        if(item.kind){
+          const chars=[...token(raw,item.kind)];
+          if(chars.length!==(item.kind==='segment'?2:3)||new Set(chars).size!==chars.length||
+            chars.some(c=>!letters.some(el=>el.dataset.vertex===c))){
+            explain(item.kind==='segment'?'Нужны две разные точки с чертежа.':'Нужны три разные точки с чертежа.');
+            return;
+          }
+        }else if(!numberParts(raw)){
+          explain('Проверь запись числа. Знаменатель дроби должен отличаться от нуля.');
+          return;
+        }
+        if(matches(raw,item.answer,item.kind)){
+          if(retry&&seen('revealed'))correctedRepeats.add(index);
+          mark('done');retry=false;paint();return;
+        }
+        drafts.set(index,raw);
+        mark('wrong');
+        input.select();
+        // During the unaided check disclose the diagnosis only after submission.
+        const reason=diagnose(item,raw);
+        if(control){
+          rememberMistake(reason);
+          explain('Ответ пока не совпадает. Ещё раз проверь свою запись.');
+        }else if(reason)explain(reason);
+        else{
+          mark('hint');highlight(graphic,item);
+          explain('Пока не совпадает. '+item.hint);
+        }
+      }
+      input.addEventListener('keydown',ev=>{
+        if(ev.key==='Enter'&&!ev.repeat&&!ev.isComposing){ev.preventDefault();submit();}
+      });
+      actions.append(button('Проверить','written-check',submit));
+      if(!control)actions.append(button('Подсказка','written-hint',hint));
+      else actions.append(button('Завершить и сверить','written-skip',reveal));
+      body.append(actions,feedback);
+    }
+    function paint(){
+      const item=items[index], practice=index>=steps, control=index===items.length-1;
+      // Frame -1 is the construction prompt. A new practice starts with
+      // the givens (frame 0), even if the preceding solution was opened.
+      const done=seen('done')&&!retry, frame=practice ? (done ? steps-1 : 0) : index-1+Number(done);
+      const variant=practice ? index-steps+1 : 0;
+      const heading=e('h2','№'+task+' · '+data.title);
+      const status=practice ? (control?'Проверка без подсказок':'Новая задача') : 'Шаг '+(index+1)+' из '+steps;
+      const caption=e('p',(retry?'Повтор · ':'')+status,'ovm-phase');
+      heading.tabIndex=-1;
+      const graphic=e('div',null,'ovm-scene'), body=e('div',null,'ovm-walk-body');
+      graphic.innerHTML=data.diagram(frame,variant);
+      const grid=e('div',null,'ovm-walk-grid');
+      grid.append(graphic,body);
+      card.replaceChildren(heading,caption,prose(item.prompt||data.problem,'ovm-stem'),grid);
+      if(done){
+        const message=correctedRepeats.has(index)?'Верно при повторе после разбора':
+          seen('revealed')?'Ответ из разбора':seen('hint')?'Получилось с подсказкой':seen('wrong')?'Исправлено':'Верно';
+        body.append(prose(message+' · '+item.answer,'ovm-result'));
+        if(control&&missteps.has(index)){
+          const previous=!seen('revealed')||correctedRepeats.has(index);
+          body.append(prose((previous?'Вернёмся к предыдущей попытке. ':'')+missteps.get(index),'ovm-feedback'));
+        }
+        body.append(prose(item.why||item.solution));
+        if(practice){
+          body.append(prose((seen('revealed')?'':'Проверено только поле ответа. ')+'Сравни обоснование в тетради с разбором.','ovm-format'));
+        }
+        if(index===steps-1){
+          const written=e('div',null,'ovm-worked');
+          written.append(e('h3','Как записать решение'),prose(data.solution),prose(data.check,'ovm-format'));
+          const alt=button(task===25?'Другой способ · построение':'Другая проверка','written-alt',()=>{
+            const visible=extra.hidden;
+            extra.hidden=!visible;alt.setAttribute('aria-expanded',String(visible));
+          });
+          const extra=e('div');extra.hidden=true;
+          if(task===25){
+            const construction=e('div',null,'ovm-scene');
+            construction.innerHTML=data.diagram(frame,variant,true);
+            extra.append(construction);
+          }
+          extra.append(prose(data.alternative));
+          alt.setAttribute('aria-expanded','false');
+          written.append(alt,extra);card.append(written);
+        }
+        if(!control){
+          const next=index===steps-1?'Решить новую задачу':practice?'Проверить себя без подсказок':'Следующий шаг';
+          card.append(button(next,'written-next',()=>{index++;retry=false;paint();}));
+        }else{
+          const next={
+            23:['oge-task24-proofs.html#oge-geometry-steps','№24 · Доказать подобие'],
+            24:['oge-task25-geometry.html#oge-geometry-steps','№25 · Найти стороны треугольника'],
+            25:['oge-written-practice.html#area-workshop','Оформить доказательство через площади']
+          }[task];
+          const link=e('a',next[1],'ovm-follow');link.href=next[0];card.append(link);
+        }
+      }else{
+        if(practice)body.append(prose('Сначала запиши решение в тетради. Здесь проверим только ответ.','ovm-format'));
+        else if(index)body.append(prose(items[index-1].why,'ovm-given'));
+        addAnswer(body,item,control,graphic);
+      }
+      const nav=e('div',null,'ovm-return');
+      if(index)nav.append(button('← Назад','written-back',()=>{index--;retry=false;paint();}));
+      if(practice)nav.append(button('К началу разбора','written-start',()=>{index=0;retry=false;paint();}));
+      if(done)nav.append(button('Решить ещё раз','written-retry',()=>{
+        drafts.delete(index);missteps.delete(index);retry=true;paint();
+      }));
+      nav.append(button('К своей задаче №'+task,'written-return',returnToTask),
+        button('К исследованиям','written-close',()=>{show(false);entry.focus();}));
+      card.append(nav);
+      if(unavailable)card.append(prose('Браузер не сохраняет шаги. До закрытия страницы можно продолжать.','ovm-format'));
+      heading.focus({preventScroll:true});
+      card.scrollIntoView?.({block:'start'});
+    }
+    // Native hint panels in 24 and 25 are replaced on every accepted step.
+    // Append only after such an action, without rebuilding the learner's form.
+    function offerExample(event){
+      if(shell.contains(event.target))return;
+      const panel=document.getElementById('courseHintPanel');
+      if(!panel||panel.hidden||panel.querySelector('[data-ovm-action=written-from-hint]'))return;
+      const shortcut=button('Учебный пример по шагам · '+data.title,'written-from-hint',open);
+      const current=panel.querySelector(':scope > button[data-board-action]');
+      if(current)current.after(shortcut);else panel.append(shortcut);
+    }
+    document.addEventListener('click',offerExample);
+    document.addEventListener('keyup',event=>{if(event.key==='Enter')offerExample(event);});
+    shell.addEventListener('toggle',()=>{if(!shell.open)show(false);});
+    function follow(){if(root.location.hash==='#'+target)open();}
+    root.addEventListener('hashchange',follow);
+    follow();
+  }
+  const written=root.OgeVideoGeometryLessons?.writtenCases?.[task];
+  if(written && !new URLSearchParams(root.location.search).has('selftest'))addWrittenExample(written);
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -3152,6 +4388,20 @@ window.__oge15={SUBS,TYPE_IDS,TOPICS,REFS,PINS,TASK_VARIANTS,build,buildGen,buil
   // The shared investigations already exclude boards, exams and embedded pages.
   if (!bank || !investigation || !main) return;
 
+
+// Пробел между цифрами не должен превращать два числа в один ответ.
+function checkNumberFormat(event){
+ const action=event.target.closest?.('#qCheck,#check');
+ if(event.type==='click'&&!action)return;
+ if(event.type==='keydown'&&(event.key!=='Enter'||!event.target.matches('#qAns,#ans')))return;
+ const field=main.querySelector((action||event.target).id.startsWith('q')?'#qAns':'#ans');
+ if(!field||field.disabled||!/\d\s+\d/.test(field.value))return;
+ event.preventDefault();event.stopImmediatePropagation();
+ field.setCustomValidity('Запишите одно число без пробелов между цифрами.');
+ field.reportValidity();field.setCustomValidity('');
+}
+main.addEventListener('click',checkNumberFormat,true);
+main.addEventListener('keydown',checkNumberFormat,true);
   const sideRole = {
     AB: 'AB — гипотенуза. Она лежит напротив прямого угла C.',
     BC: 'BC — катет напротив угла A.',
@@ -3196,6 +4446,9 @@ window.__oge15={SUBS,TYPE_IDS,TOPICS,REFS,PINS,TASK_VARIANTS,build,buildGen,buil
     const identity = task.k === 'rtTrig' && p.fn === 'id';
     const fn = identity ? 'sin' : p.fn || {rtLegSin:'sin', rtLegCos:'cos', rtLegTan:'tg'}[task.k];
     const {top, bottom} = ratios[fn];
+    const given = identity ? ['AB','BC'] : task.k === 'rtTrig' ? p.g.split(',') : [];
+    const missing = identity ? 'AC' : task.k === 'rtTrig' && [top,bottom].find(name => !given.includes(name));
+    const lengths = missing && {AB:p.q*p.k, BC:p.p*p.k, AC:p.r*p.k};
     const panel = element('details');
     panel.className = 'pnote';
     panel.style.fontSize = '1rem';
@@ -3209,14 +4462,23 @@ window.__oge15={SUBS,TYPE_IDS,TOPICS,REFS,PINS,TASK_VARIANTS,build,buildGen,buil
     const work = element('div');
     panel.append(prompt, choices, feedback, work);
     diagram.after(panel);
+    // A 340 px SVG otherwise expands both columns of the mobile task grid.
+    // Only this task's diagram and model should constrain their own width.
+    diagram.parentElement.style.minWidth = '0';
+    const fitDiagram = () => { diagram.querySelector('svg').style.minWidth = '0'; };
+    fitDiagram();
     let used = false, chosen = null, lengthFound = false;
     function draw() {
-      if (identity && chosen === top && panel.open) {
-        // The lengths below belong to the chosen similar triangle, not the givens.
-        const labels = [['A', 'B', String(p.q)], ['B', 'C', String(p.p)], ['A', 'C', lengthFound ? String(p.r) : '?']];
+      if (missing && chosen === top && panel.open) {
+        const labels = [...given,missing].map(side => [side[0],side[1],
+          side===missing && !lengthFound ? '?' : String(lengths[side])]);
         diagram.innerHTML = window.rtLegFig(p, labels).svg;
       } else diagram.innerHTML = task.fig.svg;
-      if (chosen && panel.open) highlight(diagram, chosen);
+      fitDiagram();
+      if (chosen && panel.open) {
+        const focusSide = chosen===top && missing && !lengthFound ? missing : chosen;
+        highlight(diagram, identity && lengthFound ? 'AC' : focusSide);
+      }
     }
     panel.addEventListener('toggle', () => {
       if (panel.open && !used) { used = true; onHelp(); }
@@ -3226,31 +4488,88 @@ window.__oge15={SUBS,TYPE_IDS,TOPICS,REFS,PINS,TASK_VARIANTS,build,buildGen,buil
       const answer = main.querySelector('#lad input:not(:disabled), #ans:not(:disabled)');
       if (answer) work.append(button('Ввести ответ в задаче', () => answer.focus()));
     }
-    function askLength() {
-      work.append(element('p', 'Синус задаёт отношение длин. Для модели возьмём подобный треугольник с AB = ' + p.q + '. Тогда BC = ' + p.p + '.'));
-      const label = element('label', 'Найди AC по теореме Пифагора: AC² = ' + p.q + '² − ' + p.p + '². Чему равен AC? ');
+    // Only request a third length when the desired ratio really needs it.
+    // These trials must not fill in the pupil's answer or advance the ladder.
+    function askMissingSide() {
+      const hypotenuse = missing === 'AB';
+      const u = hypotenuse ? 'AC' : 'AB';
+      const v = missing === 'BC' ? 'AC' : 'BC';
+      const a = lengths[u], b = lengths[v], size = lengths[missing];
+      const squared = size * size;
+      const expression = a + '² ' + (hypotenuse ? '+' : '−') + ' ' + b + '²';
+      const squareHint = hypotenuse
+        ? 'Для гипотенузы AB сложи квадраты катетов AC и BC. Вычисли ' + expression + '.'
+        : 'Для катета ' + missing + ' вычти из квадрата AB квадрат ' + v + '. Вычисли ' + expression + '.';
+      const lengthHint = 'Квадрат длины равен ' + squared + '. Найди положительный квадратный корень из этого числа.';
+      let needSquare = !identity;
+      if (identity) {
+        work.append(element('p', 'Для того же угла A возьмём подобный треугольник с AB = ' + a +
+          ' и BC = ' + b + '. Тогда AC² = ' + expression + '.'));
+      }
+      const form = element('form');
+      const label = element('label');
+      const question = element('span', needSquare ? 'Чтобы найти ' + missing + ', сначала вычисли ' + missing + '².' :
+        'Чему равна длина AC в выбранном треугольнике?');
+      question.style.display = 'block';
       const field = element('input');
       field.className = 'ans';
       field.inputMode = 'decimal';
       field.autocomplete = 'off';
-      label.append(field);
-      const form = element('form');
-      const check = element('button', 'Проверить катет');
+      label.append(question,field);
+      const actions = element('div');
+      actions.className = 'rowbtns';
+      const check = element('button', needSquare ? 'Проверить квадрат' : 'Проверить длину');
       check.type = 'submit';
       const result = element('p');
-      result.setAttribute('role', 'status');
-      form.append(label, check, result);
-      form.addEventListener('submit', e => {
-        e.preventDefault();
+      result.setAttribute('role','status');
+      const stepHint = () => {
+        if (needSquare) return squareHint;
+        if (identity) return 'Извлеки положительный квадратный корень из разности ' + expression + '.';
+        return lengthHint;
+      };
+      const hint = button('Подсказка к шагу', () => {
+        result.textContent = stepHint();
+        field.focus();
+      });
+      actions.append(check,hint);
+      form.append(label,actions,result);
+      form.addEventListener('submit', event => {
+        event.preventDefault();
         if (lengthFound) return;
-        if (!bank.eqAns(bank.parseAns(field.value), p.r)) {
-          result.textContent = 'Сначала вычти квадраты известных сторон. Затем найди положительный квадратный корень.';
+        const value = bank.parseAns(field.value);
+        const equals = n => bank.eqAns(value,n);
+        if (!equals(needSquare ? squared : size)) {
+          if (!Number.isFinite(value)) result.textContent = 'Введи только число, например 12.';
+          else if (value <= 0) result.textContent = 'Сторона треугольника и её квадрат положительны. Проверь знак.';
+          else if (needSquare && equals(size)) result.textContent = 'Это длина ' + missing + '. Для первого шага возведи её в квадрат.';
+          else if (!needSquare && equals(squared)) result.textContent = 'Это ' + missing + '². ' + lengthHint;
+          else if (equals(hypotenuse ? a*a-b*b : a*a+b*b) || (hypotenuse && equals(b*b-a*a))) {
+            result.textContent = (hypotenuse ? 'Получилась разность квадратов. ' : 'Получилась сумма квадратов. ') + squareHint;
+          } else if (equals(hypotenuse ? a+b : a-b)) {
+            result.textContent = (hypotenuse ? 'Это сумма длин. ' : 'Это разность длин. ') + squareHint;
+          } else result.textContent = stepHint();
+          field.focus();
+          field.select();
           return;
         }
-        lengthFound = true; field.disabled = true; check.disabled = true;
+        if (needSquare) {
+          needSquare = false;
+          question.textContent = missing + '² = ' + expression + ' = ' + squared + '. Чему равна длина ' + missing + '?';
+          check.textContent = 'Проверить длину';
+          result.textContent = '';
+          field.value = '';
+          field.focus();
+          return;
+        }
+        lengthFound = true;
+        field.disabled = check.disabled = hint.disabled = true;
         draw();
-        result.textContent = 'AC = ' + p.r + '. Для ответа раздели прилежащий катет AC на гипотенузу AB. Отношение одинаково у подобных треугольников.';
-        result.tabIndex = -1; result.focus(); offerReturn();
+        result.textContent = missing + ' = ' + size + '. ' + (identity
+          ? 'Для косинуса раздели катет AC на гипотенузу AB. Это отношение одинаково у подобных треугольников.'
+          : 'Для ' + fn + ' A раздели длину ' + top + ' на длину ' + bottom + '.');
+        result.tabIndex = -1;
+        result.focus();
+        offerReturn();
       });
       work.append(form);
     }
@@ -3258,15 +4577,17 @@ window.__oge15={SUBS,TYPE_IDS,TOPICS,REFS,PINS,TASK_VARIANTS,build,buildGen,buil
       choices.append(button(side, () => {
         chosen = side;
         feedback.textContent = sideRole[side];
-        if (side === top) {
+        if (side !== top) {
+          feedback.textContent += top === 'BC' ? ' Выбери катет, который не касается вершины A.' :
+            ' Выбери катет, который выходит из A к прямому углу C.';
+        } else {
           choices.querySelectorAll('button').forEach(b => { b.disabled = true; });
           feedback.textContent += ' Поэтому ' + fn + ' A = ' + top + ' / ' + bottom + '.';
-          if (identity) askLength();
+          if (missing) askMissingSide();
           else if (task.k === 'rtTrig') {
-            const missing = [top, bottom].find(name => !p.g.split(',').includes(name));
-            work.textContent = missing ? 'Найди ' + missing + ' по теореме Пифагора. Затем подставь длины в отношение.' : 'Подставь в это отношение длины с чертежа.';
+            work.textContent = 'Обе нужные длины уже известны. Раздели длину ' + top + ' на длину ' + bottom + '.';
           } else work.textContent = 'Подставь известную длину и значение ' + fn + ' A из условия. Вычисли длину стороны, отмеченной вопросом.';
-          if (!identity) offerReturn();
+          if (!missing) offerReturn();
           feedback.tabIndex = -1;
           (work.querySelector('input') || feedback).focus();
         }

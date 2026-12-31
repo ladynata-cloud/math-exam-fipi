@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Прямоугольный параллелепипед ABCDA₁B₁C₁D₁. Выделено сечение через AC и боковое ребро CC₁. В основании проведена BD.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="174,207 411,135 411,34 174,106" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <polyline points="174,207 256,135 411,135" stroke="#123337" stroke-width="2.2" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="256,135 256,34" stroke="#123337" stroke-width="2.2" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="256,135 329,207" stroke="#a33c1e" stroke-width="3" fill="none" stroke-dasharray="7 6"/>
+    <polygon points="174,207 329,207 411,135 411,34 256,34 174,106" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="174,106 329,106 411,34" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="329,207 329,106" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="174,207 411,135" stroke="#006456" stroke-width="3" fill="none"/>
+    <polyline points="174,106 411,34" stroke="#006456" stroke-width="3" fill="none"/>
+    <polyline points="174,119 193,119 193,106" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="309,106 319.52,96.76 339.52,96.76" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <text x="155" y="220" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">A</text>
+    <text x="329" y="235" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">B</text>
+    <text x="431" y="145" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">C</text>
+    <text x="236" y="130" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">D</text>
+    <text x="144" y="110" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">A₁</text>
+    <text x="305" y="128" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">B₁</text>
+    <text x="438" y="40" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">C₁</text>
+    <text x="228" y="35" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">D₁</text>
+  </g>
+</svg>

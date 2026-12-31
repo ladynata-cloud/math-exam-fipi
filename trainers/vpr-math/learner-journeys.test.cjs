@@ -853,3 +853,114 @@ test('grade 6 signed-number coaching follows the entered misconception and prese
   assert.doesNotMatch(solo.find('.feedback').textContent, /знак второго слагаемого/);
   assert.equal(solo.d.querySelectorAll('[data-action=hint],.hint-text').length, 0);
 });
+
+test('all 492 first errors, help paths and practice destinations use a specific skill', {timeout: 300000}, async () => {
+  let paired = 0, short = 0;
+  // One learner per task position, so peers in the same lesson stay fresh.
+  for (let position = 0; position < 6; position++) {
+    const ui = open();
+    try {
+     for (const [index, lesson] of Data.lessons.entries()) {
+      const task = lesson.tasks[position];
+      await ui.task({lesson, task});
+      const drill = ui.w.VPRPractice.group(task.id);
+      assert.ok(drill.title && drill.cue, task.id);
+      const first = task.steps[0];
+      const wrong = first.answer.kind === 'choice' ? (first.answer.value + 1) % first.options.length : '-987654';
+      for (let i = 0; i < 2; i++) {
+        ui.enter(first, 0, 'task', wrong);
+        ui.click('[data-action=check]');
+        assert.ok(ui.find('.step.current .feedback').textContent.includes('Пока не совпало'), task.id);
+      }
+      ui.click('[data-action=hint]');
+      assert.ok(ui.find('.hint-text').textContent.trim(), task.id);
+      ui.click('[data-action=solution]');
+      task.steps.forEach((step, i) => { if (i) ui.check(step, i); });
+      assert.equal(ui.state().achievements['learn:' + task.id].assisted, true);
+      if (drill.prompt) {
+        short++;
+        assert.ok(ui.find('.short-check .retry-question').textContent.trim(), task.id);
+        const value = Array.isArray(drill.answer) ? drill.answer.join('; ') : String(drill.answer);
+        ui.fill('.retry-form input', value.replace(/\./g, ','));
+        ui.click('.retry-form button[type=submit]');
+        assert.ok(ui.find('.retry-result').textContent.includes('Ответ'), task.id);
+        assert.equal(ui.state().learning.practice[task.id].correct, true);
+      } else {
+        paired++;
+        const link = ui.find('.complete [data-purpose=fresh]');
+        const next = BY_ID.get(link.dataset.task);
+        assert.equal(next.lesson, lesson);
+        assert.equal(link.dataset.mode, 'solo');
+        assert.equal(link.dataset.from, task.id);
+        assert.notEqual(next.task.id, task.id);
+        assert.ok(ui.w.VPRLearningProgress.sameSkill(task, next.task));
+        assert.notDeepEqual([task.prompt,task.svg], [next.task.prompt,next.task.svg], task.id);
+        assert.equal(Core.judge(next.task.steps.at(-1).answer, answerValue(task.steps.at(-1))).correct, false, task.id);
+      }
+      assert.equal(ui.w.VPRApp.stats().done, index + 1);
+      assert.deepEqual(ui.state().learning.verified, {});
+      ui.assertClean();
+     }
+    } finally { ui.close(); }
+  }
+  assert.equal(short, 223);
+  assert.equal(paired, 269);
+});
+
+test('the short check keeps a draft, reveals on request, survives reload and cannot verify the task', async t => {
+  const item = BY_ID.get('g6-fractions-1'), task = item.task.id;
+  const ui = openStrategy(t, {task});
+  item.task.steps.forEach((step, i) => ui.check(step, i));
+  ui.fill('.short-check input', '3/0');
+  ui.click('.retry-form [type=submit]');
+  assert.equal(ui.state().learning.practice[task].errors, 0);
+  ui.fill('.short-check input', '19/12');
+  ui.click('.retry-form [type=submit]');
+  assert.match(ui.find('#retry-message').textContent, /разобранной задаче/);
+  assert.ok(ui.find('[data-reveal]').hidden);
+  const again = openStrategy(t, {route:'g6'}, {saved:ui.saved()});
+  again.click('.route-actions [data-purpose=short-check]');
+  await tick();
+  assert.equal(again.find('.short-check input').value, '19/12');
+  again.click('.retry-form [type=submit]');
+  assert.equal(again.find('[data-reveal]').hidden, false);
+  again.click('[data-reveal]');
+  assert.match(again.find('.short-check h3').textContent, /Разбор открыт/);
+  const back = openStrategy(t, {task}, {saved:again.saved()});
+  assert.equal(back.state().learning.practice[task].shown, true);
+  assert.equal(back.state().learning.practice[task].correct, false);
+  assert.equal(back.d.querySelector('.short-check input'), null);
+  assert.deepEqual(back.state().learning.verified, {});
+  assert.equal(back.w.VPRApp.stats().solo, 0);
+  assert.equal(back.w.VPRPractice.judge('1/3', '0,3333333333').correct, false);
+  assert.equal(back.w.VPRPractice.judge('1/3', '2/6').correct, true);
+  assert.equal(back.w.VPRPractice.judge('2 4/7', '18/7').correct, true);
+  assert.equal(back.w.VPRPractice.judge([1, 2], '2;1').correct, false);
+  assert.equal(back.w.VPRPractice.judge([1, 2], '1').valid, false);
+  assert.equal(back.w.VPRPractice.judge(-0.5, '−1/2').correct, true);
+  back.assertClean();
+});
+
+test('a draft or mistake is never advertised as fresh, including after restart and return', async t => {
+  const task = 'g5-parts-1', item = BY_ID.get(task), other = BY_ID.get('g5-parts-2');
+  const ui = openStrategy(t, {task});
+  item.task.steps.forEach((step,i) => ui.check(step,i));
+  ui.click('.complete [data-purpose=fresh]');
+  await tick();
+  assert.equal(ui.find('[data-purpose=return]').dataset.task, task);
+  ui.enter(other.task.steps[1], 1, 'task', '999');
+  ui.click('[data-purpose=return]');
+  await tick();
+  assert.equal(ui.w.VPRApp.getView().task, task);
+  assert.notEqual(ui.d.querySelector('.complete [data-purpose=fresh]')?.dataset.task, other.task.id);
+  await ui.task(other, 'solo');
+  ui.click('[data-action=check]');
+  ui.click('[data-action=restart]');
+  const next = openStrategy(t, {task:other.task.id,mode:'solo'}, {saved:ui.saved()});
+  next.check(other.task.steps[1], 1);
+  assert.equal(next.state().learning.verified[other.task.id], undefined);
+  assert.doesNotMatch(next.find('.complete h3').textContent, /самостоятельно/);
+  await next.navigate({view:'errors',route:'g5'});
+  assert.equal(next.d.querySelector('[data-purpose=fresh][data-task="g5-parts-2"]'), null);
+  next.assertClean();
+});

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Машина едет от школы вниз по плану и поворачивает к почте. Если смотреть по ходу движения, поворот будет направо.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="291,22 291,226" stroke="#d1dfdc" stroke-width="2" fill="none"/>
+    <text x="145" y="37" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">На плане</text>
+    <text x="446" y="37" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">По ходу машины</text>
+    <polyline points="219,70 219,201" stroke="#006456" stroke-width="4" fill="none"/>
+    <polyline points="212.54,188.58 219,201 225.46,188.58" stroke="#006456" stroke-width="4" fill="none"/>
+    <polyline points="219,201 61,201" stroke="#a33c1e" stroke-width="4" fill="none"/>
+    <polyline points="73.42,194.54 61,201 73.42,207.46" stroke="#a33c1e" stroke-width="4" fill="none"/>
+    <polyline points="219,183 201,183 201,201" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <circle cx="219" cy="70" r="5" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <text x="247" y="78" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">1</text>
+    <text x="247" y="209" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">4</text>
+    <text x="35" y="209" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">2</text>
+    <polyline points="373,201 373,70" stroke="#006456" stroke-width="4" fill="none"/>
+    <polyline points="379.46,82.42 373,70 366.54,82.42" stroke="#006456" stroke-width="4" fill="none"/>
+    <polyline points="373,70 531,70" stroke="#a33c1e" stroke-width="4" fill="none"/>
+    <polyline points="518.58,76.46 531,70 518.58,63.54" stroke="#a33c1e" stroke-width="4" fill="none"/>
+    <polyline points="373,88 391,88 391,70" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <circle cx="373" cy="201" r="5" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <text x="344" y="209" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">1</text>
+    <text x="344" y="78" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">4</text>
+    <text x="558" y="78" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">2</text>
+    <text x="138" y="173" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#a33c1e">к почте</text>
+    <text x="479" y="114" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#a33c1e">направо</text>
+  </g>
+</svg>

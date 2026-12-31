@@ -189,10 +189,33 @@
     .studio-return button {min-height:44px;padding:.45rem .65rem;cursor:pointer}
     #studio-storage:empty,#park-status:empty {display:none}
     .studio-return :focus-visible,#ribbon-park :focus-visible,.next-work :focus-visible {outline:3px solid #a64d1d;outline-offset:3px}
+    #answer-support button,#park-support button {min-height:44px;white-space:normal;margin:.25rem 0;font:inherit;color:#154e41;border:1px solid #6c887d;background:white;border-radius:.5rem}
+    #answerInput {font-size:1rem}
+    #feedback-answer,#park-status {font:1rem/1.45 system-ui,sans-serif}
   </style>
 
+  <!-- Keep the shared pair inert in a downloaded copy, including during preload. -->
+  <template id="studio-navigator">
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+  </template>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (location.protocol === 'file:') {
+        // Only the in-page exercises and return links exist in a standalone file.
+        for (const link of document.querySelectorAll('[data-mathexam-home-link], #park-more, #courseReturn')) {
+          link.hidden = true;
+        }
+        return;
+      }
+      if (location.protocol !== 'https:' && location.protocol !== 'http:') return;
+      const template = document.getElementById('studio-navigator');
+      const scripts = document.importNode(template.content, true);
+      // Dynamic classic scripts are async by default. Data must run before the widget.
+      for (const script of scripts.querySelectorAll('script')) script.async = false;
+      template.replaceWith(scripts);
+    }, {once: true});
+  </script>
 </head>
 <body>
   <a data-mathexam-home-link href="/" target="_self">← На главную</a>
@@ -313,6 +336,12 @@
     </div>
     <div class="feedback" role="status" id="feedback-answer"></div>
     <button class="reset-button" id="answerHelp" onclick="showAnswerModel()" hidden>Показать две полосы</button>
+    <div class="next-work" id="answer-support" hidden>
+      <button type="button" id="answer-method">Как привести к общему знаменателю?</button>
+      <p id="answer-step" tabindex="-1" hidden></p>
+      <button type="button" id="answer-reveal">Открыть разбор с ответом</button>
+      <p id="answer-solution" tabindex="-1" hidden></p>
+    </div>
     <button class="action-button" id="nextTransfer" onclick="openTransfer(2)" hidden>Следующая задача</button>
     <div id="transfer-done" class="next-work" hidden>
       <strong>А если меняется вопрос?</strong>
@@ -336,6 +365,12 @@
       </form>
       <p class="feedback" id="park-status" role="status"></p>
       <button class="reset-button" type="button" id="park-help" hidden>Подсказка к рисунку</button>
+      <div class="next-work" id="park-support" hidden>
+        <button type="button" id="park-method">Как привести к общему знаменателю?</button>
+        <p id="park-step" tabindex="-1" hidden></p>
+        <button type="button" id="park-reveal">Открыть разбор с ответом</button>
+        <p id="park-solution" tabindex="-1" hidden></p>
+      </div>
       <div class="next-work" id="park-hint" hidden>
         <strong>Как показать оба участка на одном рисунке?</strong>
         <p>Обе доли относятся к целому парку. Разбей одно целое на столько клеток, чтобы можно было показать и шестую, и девятую часть. Закрась два разных участка. Какие клетки нужно сосчитать для ответа?</p>
@@ -575,7 +610,7 @@
     // Drafts and help stay within this tab. The mounted exercise and a
     // previously submitted answer are separate pieces of information.
     const transferKey='mathExam.foundations.ribbon-tasks.v1';
-    const freshTransfer=()=>({draft:'', first:null, helped:false, submitted:false});
+    const freshTransfer=()=>({draft:'', first:null, helped:false, submitted:false, method:false, revealed:false, solved:false, repeat:false});
     let tasks=[freshTransfer(),freshTransfer(),freshTransfer()],activeTask=0;
     function storageWarning(){
       el('studio-storage').textContent='Сохранение недоступно. Можно продолжать, пока эта страница открыта.';
@@ -587,7 +622,10 @@
         tasks=tasks.map((blank,i)=>{
           const row=v.tasks[i];
           if(!row||typeof row.draft!=='string'||row.draft.length>100)return blank;
-          return {draft:row.draft,first:typeof row.first==='boolean'?row.first:null,helped:row.helped===true,submitted:row.submitted===true};
+          return {draft:row.draft,first:typeof row.first==='boolean'?row.first:null,helped:row.helped===true,submitted:row.submitted===true,
+            method:row.first===false&&row.method===true,revealed:row.first===false&&row.revealed===true,
+            solved:row.solved===true||row.first===true,repeat:row.repeat===true,
+            original:readResult(row.original)};
         });
         if([1,2,3].includes(v.active))activeTask=v.active;
       }catch{storageWarning()}
@@ -604,17 +642,63 @@
         try{history.replaceState(history.state,'','#ribbon-play')}catch{}
       }
     }
+    const guides=[
+      ['Раздели целое на четверти. Во сколько раз знаменатель 2 меньше 4? Умножь числитель и знаменатель первой дроби на этот множитель.',
+       'Половина равна двум четвертям. Поэтому 1/2 + 1/4 = 2/4 + 1/4 = 3/4.'],
+      ['Найди первое число в ряду 4, 8, 12, 16, которое делится и на 3. Раздели его на каждый знаменатель, чтобы найти множители для числителей.',
+       'Разобьём целое на 12 частей. Треть занимает 4 части, четверть занимает 3. Тогда 1/3 + 1/4 = 4/12 + 3/12 = 7/12.'],
+      ['Выпиши кратные 9 до первого числа, которое делится и на 6. Вырази обе доли в этих частях, сложи их и вычти сумму из целого.',
+       'Разделим рисунок парка на 18 равных клеток. За два дня убрали 3/18 + 2/18 = 5/18. Осталось 18/18 − 5/18 = 13/18.']
+    ];
+    function support(index){
+      const row=tasks[index-1],park=index===3,name=park?'park':'answer';
+      const visible=row.first===false&&!row.solved;
+      el(park?'park-help':'answerHelp').hidden=!visible||row.helped;
+      el(name+'-support').hidden=!visible;
+      for(const [key,part,action,n] of [['method','step','method',0],['revealed','solution','reveal',1]]){
+        const text=el(name+'-'+part),button=el(name+'-'+action);
+        text.hidden=!visible||!row[key];
+        text.textContent=text.hidden?'':guides[index-1][n];
+        button.hidden=row[key];
+        button.onclick=()=>{
+          if(row.first!==false||row.solved)return;
+          row[key]=true;
+          storeTasks(index);
+          support(index);
+          text.focus();
+        };
+      }
+    }
+    function readResult(row){
+      if(!row||typeof row.draft!=='string'||row.draft.length>100||typeof row.first!=='boolean')return;
+      return {draft:row.draft,first:row.first,helped:row.helped===true,method:row.method===true,revealed:row.revealed===true};
+    }
     function describe(row){
+      if(row.revealed)return ' Ответ введён после просмотра разбора.';
+      if(row.repeat)return row.method||row.helped?' Знакомая задача с подсказкой.':' Знакомая задача. Первый результат сохранён.';
+      if(row.method)return ' Решено с подсказкой по общему знаменателю.';
       if(row.helped)return ' Решено с подсказкой.';
       if(row.first===true)return ' Первый ответ был верным.';
       if(row.first===false)return ' Получилось после исправления.';
       return '';
     }
-    function openTransfer(index){
+    // A deliberate new round after both answers were accepted must not
+    // display the solutions. Keep the original result and any pending draft.
+    function completedSum(row,i){
+      const f=row.submitted&&parseFraction(row.draft);
+      return f&&f.num*(i===0?4n:12n)===f.den*(i===0?3n:7n);
+    }
+    function openTransfer(index,resume=false){
+      if(index===1&&!resume&&tasks.slice(0,2).every(completedSum)){
+        for(let i=0;i<2;i++){
+          const old=tasks[i];
+          tasks[i]={...freshTransfer(),repeat:true,original:old.original||readResult(old)};
+        }
+      }
       state.currentProblem=index;
       const row=tasks[index-1];
       el('transfer-format').textContent=index===1?'Ответ обыкновенной или десятичной дробью':'Ответ обыкновенной дробью через косую черту';
-      el('answer-instruction').textContent='Самостоятельно сложи '+problems[index].label+'. Какую часть целого получишь?';
+      el('answer-instruction').textContent=(row.repeat?'Знакомая задача. Сложи ':'Самостоятельно сложи ')+problems[index].label+'. Какую часть целого получишь?';
       el('answerInput').value=row.draft;
       el('answer-model').hidden=el('answerHelp').hidden=el('nextTransfer').hidden=el('transfer-done').hidden=true;
       el('answerCanvas').replaceChildren();
@@ -622,6 +706,7 @@
       feedback.textContent='';feedback.className='feedback';
       showScene('answer',false);
       if(row.helped)showAnswerModel();
+      support(index);
       if(row.submitted)checkAnswer();
       storeTasks(index);
       el('answerInput').focus();
@@ -630,9 +715,12 @@
       const row=tasks[state.currentProblem-1];
       if(!row || row.first===null)return;
       row.helped=true;
-      drawProblem(el('answerCanvas'),problems[state.currentProblem]);
+      const canvas=el('answerCanvas'),p=problems[state.currentProblem],grid=state.currentProblem===1?4:12;
+      drawProblem(canvas,p,grid);
+      canvas.setAttribute('aria-label','Две одинаковые полосы по '+grid+' клеток. Сверху отмечена 1/'+p.den1+', снизу 1/'+p.den2+'. Сосчитай отмеченные клетки на каждой полосе.');
       el('answer-model').hidden=false;el('answerHelp').hidden=true;
       storeTasks(state.currentProblem);
+      el('answerInput').focus();
     }
     function backToRibbons(){
       storeTasks(0);
@@ -664,7 +752,8 @@
       else if((f.num-f.den)*f.den>=0n)
         status.textContent='Часть парка уже убрали. Сравни свою дробь с целым парком.';
       else status.textContent='Сравни свой рисунок с вопросом. Сколько одинаковых частей в целом парке? Какие из них ещё свободны?';
-      el('park-help').hidden=!v||correct||row.helped;
+      if(correct)row.solved=true;
+      support(3);
       el('park-explain').hidden=!correct;
       if(correct){
         const grid=el('park-grid');
@@ -684,6 +773,7 @@
       el('park-hint').hidden=!row.helped;
       el('park-status').textContent='';
       showScene('park');
+      support(3);
       if(row.submitted)checkPark();else storeTasks(3);
     }
     el('park-help').addEventListener('click',()=>{
@@ -693,6 +783,7 @@
       el('park-hint').focus();storeTasks(3);
     });
     el('park-value').addEventListener('input',()=>{
+      if(tasks[2].solved)tasks[2].repeat=true;
       tasks[2].draft=el('park-value').value;tasks[2].submitted=false;
       el('park-status').textContent='';el('park-explain').hidden=true;
       storeTasks(3);
@@ -718,6 +809,18 @@
       return { num: BigInt(decimal[1] + decimal[2] + digits), den: 10n ** BigInt(digits.length) };
     }
 
+    function sumCorrection(p,f){
+      const equals=(n,d)=>f.num*BigInt(d)===f.den*BigInt(n);
+      const first=p.den1===2;
+      const step=first?'Вырази половину в четвертях и прибавь ещё одну четверть.':
+        'Раздели каждую полосу на 12 клеток. Сколько клеток займут треть и четверть по отдельности?';
+      if(equals(2,p.den1+p.den2))return 'Так получается, если сложить и числители, и знаменатели. Нужны доли одного размера. '+step;
+      if(equals(1,p.den1)||equals(1,p.den2))return 'Это только одно слагаемое. '+step;
+      if(!first&&equals(3,4))return 'В предыдущем примере была половина. Теперь вместо неё треть. '+step;
+      if(!first&&equals(2,12))return 'Проверь, как изменились числители при переходе к общему знаменателю. '+step;
+      return step;
+    }
+
     function checkAnswer() {
       const value = el('answerInput').value.trim();
       const parsed = parseFraction(value);
@@ -727,13 +830,14 @@
       const correct = parsed !== null && parsed.num * den === num * parsed.den;
       const row=tasks[state.currentProblem-1];
       if(value&&row.first===null)row.first=correct;
+      if(correct)row.solved=true;
       row.draft=el('answerInput').value;row.submitted=!!value;
       storeTasks(state.currentProblem);
       el('transfer-done').hidden=!(correct && state.currentProblem===2);
       const feedback = el('feedback-answer');
       feedback.className = 'feedback ' + (correct ? 'success' : 'error');
       el('nextTransfer').hidden = !(correct && state.currentProblem === 1);
-      el('answerHelp').hidden = !value || correct || !el('answer-model').hidden;
+      support(state.currentProblem);
       if (!value) feedback.textContent = 'Запиши свой ответ.';
       else if (!parsed) feedback.textContent = state.currentProblem===1
         ? 'Введи дробь с ненулевым знаменателем или десятичное число без посторонних знаков.'
@@ -741,7 +845,7 @@
       else if (correct) feedback.textContent = state.currentProblem === 1
         ? 'Верно. Две четверти и ещё четверть дают три четверти целого.'
         : 'Верно. Треть — четыре двенадцатых, четверть — три двенадцатых. Вместе семь двенадцатых целого.';
-      else feedback.textContent = 'Пока не совпало. Сколько одинаковых частей занимает каждая доля? Можно посмотреть на полосы.';
+      else feedback.textContent = sumCorrection(p,parsed);
       if(correct)feedback.textContent+=describe(row);
     }
 
@@ -773,6 +877,7 @@
       el('feedback-answer').textContent = '';
       el('nextTransfer').hidden = el('transfer-done').hidden = true;
       const row=tasks[state.currentProblem-1];
+      if(row?.solved)row.repeat=true;
       if(row){row.draft=el('answerInput').value;row.submitted=false;storeTasks(state.currentProblem)}
     });
     el('answerInput').addEventListener('keydown', event => {
@@ -947,7 +1052,7 @@
       readTasks();
       initialRibbon(location.hash==='#ribbon-play'||reloaded||returned);
       if(location.hash==='#ribbon-park')openPark();
-      else if((reloaded||returned)&&[1,2].includes(activeTask))openTransfer(activeTask);
+      else if((reloaded||returned)&&[1,2].includes(activeTask))openTransfer(activeTask,true);
       // A fresh visit opens the ribbons. Keep all drafts but do not let
       // a task from the previous visit take over on the next reload.
       else if(activeTask)storeTasks(0);

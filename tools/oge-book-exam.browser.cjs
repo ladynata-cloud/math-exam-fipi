@@ -4,9 +4,12 @@
 // A source answer oracle is explicitly labelled and is NOT independent maths QA.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto');
 const {chromium}=require('playwright');
-const {restorePublicNavigator}=require('./public-navigator-preservation.cjs');
+const {restorePublicNavigator,snippet:navigatorSnippet}=require('./public-navigator-preservation.cjs');
+const {restoreBookSchool}=require('./oge-school-preservation.cjs');
+const {pages:schoolPages}=require('../scripts/oge-book-edition/online-school.json');
 const {restoreTrainerDownload}=require('./trainer-download-preservation.cjs');
 const {restoreFractionMultiplicationStep}=require('./task6-numerator-instruction.cjs');
+const {restoreTask6Page}=require('./task6-assessment-preservation.cjs');
 const videoContext=require('./oge-video-models-book-context.cjs');
 const {assets:videoAssets}=require('./oge-video-models-preservation.cjs');
 const ROOT=path.resolve(__dirname,'..'),PREFIX=(process.env.BOOK_PREFIX||'').replace(/\/$/,''),WIDTHS=(process.env.BOOK_EXAM_WIDTHS||'320,390,1280').split(',').map(Number);
@@ -71,7 +74,34 @@ async function captureInitialVisibleText(page,report){
  assert(file.startsWith(ROOT+path.sep));
  const raw=fs.readFileSync(file,'utf8');
  const relative=path.relative(ROOT,file).split(path.sep).join('/');
- const beforeNavigator=restorePublicNavigator(file,raw).toString('utf8');
+ let beforeNavigator=restorePublicNavigator(file,raw).toString('utf8');
+ if(relative.startsWith('trainers/oge-1-5-trainers/practice-1-5-') && Object.hasOwn(schoolPages,relative)){
+  // Prove both whole-page receipts before separating the public reading
+  // note. Keep the delivered payload and original visible screen as evidence.
+  assert.notEqual(beforeNavigator,raw,'exact public navigator binding');
+  const prior=restoreBookSchool(relative,raw);
+  assert.notEqual(prior,raw,'exact inverse of the reviewed public notes');
+  assert.equal(prior.split(navigatorSnippet).length,2);
+  beforeNavigator=prior.replace(navigatorSnippet,'');
+  report.fullVisibleTextWithStudyNotes=full;
+  const selectors=['section.mx-oge-week'];
+  if(relative.endsWith('/practice-1-5-map.html'))selectors.push('a.plots-link[href="#week"]');
+  for(const selector of selectors){
+   const block=page.locator(selector);
+   assert.equal(await block.count(),1);
+   assert.equal(await block.locator('details[open],svg,input,button,form').count(),0);
+   assert(await block.evaluate((node,{source,selector})=>{
+    const doc=new DOMParser().parseFromString(source,'text/html');
+    const expected=doc.querySelectorAll(selector);
+    return expected.length===1 && node.isEqualNode(expected[0]);
+   },{source:raw,selector}),'unaltered public study note');
+   const note=await text(block);
+   assert(note);
+   const parts=(' '+full+' ').split(' '+note+' ');
+   assert.equal(parts.length,2,'unique and contiguous public note');
+   full=clean(parts.join(' '));
+  }
+ }
  const beforeDownload=restoreTrainerDownload(relative,beforeNavigator);
  if(beforeDownload!==beforeNavigator){
   const panel=page.locator('body > .download-panel[data-trainer-download]');
@@ -85,7 +115,7 @@ async function captureInitialVisibleText(page,report){
   full=full.slice(0,offset)+full.slice(offset+summary.length+1);
  }
  const original=originalWayfindingHtml(beforeDownload,report.finalPath);
- const historical=report.finalPath===FRACTIONS_ROUTE?restoreFractionMultiplicationStep(original):original;
+ const historical=report.finalPath===FRACTIONS_ROUTE?restoreFractionMultiplicationStep(restoreTask6Page(original)):original;
  report.unfilteredInitialVisibleText=full;
  report.initialVisibleText=full.slice(label.length+1);
  report.publicWayfinding={kind:'oge-return-v1',visibleText:label,servedHtmlSha256:crypto.createHash('sha256').update(raw).digest('hex'),originalHtmlSha256:crypto.createHash('sha256').update(historical).digest('hex')};
@@ -182,7 +212,57 @@ async function inequalities(p,r){const before=await storage(p),chips=p.locator('
 async function line7(p,r){const before=await storage(p);const data=await source(p,'({task:BANK[marIdx],index:marIdx})');oracle(r,await text(p.locator('#marTask')),data.task.key,'source-derived read-only BANK key',{task:data});const opts=p.locator('#marTask .optbtn');record(r,'start',await opts.count()===4);await opts.nth(data.task.key%4).click();record(r,'wrong-answer',/неверно|проверь|подумай|не так|ошиб/i.test(await text(p.locator('#marTask .msg'))),{feedback:await text(p.locator('#marTask .msg'))});const hint=p.locator('#marTask').getByRole('button',{name:'Хочешь подсказку?',exact:true});await help(p,r,hint,opts);await opts.nth(data.task.key-1).click();record(r,'correct-answer',/верно/i.test(await text(p.locator('#marTask .msg'))),{feedback:await text(p.locator('#marTask .msg'))});record(r,'finish',await opts.nth(data.task.key-1).isDisabled(),{scope:'single number-line question'});await p.getByRole('button',{name:'Следующая →',exact:true}).click();record(r,'next-example',await source(p,'marIdx')!==data.index);await saved(p,r,before,/CourseProgress/);}
 async function graphs11(p,r){const before=await storage(p),data=await source(p,'M4.task');oracle(r,await text(p.locator('#m4'))||await text(p.locator('body')),data.key,'source-derived read-only graph mapping',{task:data});record(r,'start',await p.locator('#m4-answer').isVisible());await p.locator('#m4-answer').fill('111');await p.locator('#m4-check').click();record(r,'wrong-answer',!(await p.locator('#m4-check').isDisabled()),{body:await text(p.locator('#m4-soft'))});await help(p,r,p.locator('#m4-hint'),p.locator('#m4-answer'));await p.locator('#m4-answer').fill(data.key.join(''));await p.locator('#m4-check').click();record(r,'correct-answer',await p.locator('#m4-good').isVisible(),{feedback:await text(p.locator('#m4-good'))});record(r,'finish',await p.locator('#m4-good').isVisible(),{scope:'three-function mapping'});await p.locator('#m4-next').click();record(r,'next-example',(await p.locator('#m4-answer').inputValue())==='');await saved(p,r,before,/CourseProgress/);}
 async function truth19(p,r){const before=await storage(p),statement=await text(p.locator('#statement'));record(r,'start',statement.length>15);oracle(r,statement,false,'independent mathematics: non-square rhombus has unequal diagonals');await p.locator('#hintToggle').click();record(r,'hints',await p.locator('#hintPanel').isVisible()&&await text(p.locator('#statement'))===statement,{statementRetained:true});await p.locator('#hintToggle').click();await p.locator('#btnTrue').click();record(r,'wrong-answer',await p.locator('#answerPanel').getAttribute('data-correct')==='false',{feedback:await text(p.locator('#resultTitle'))});await p.locator('#nextCard').click();const next=await text(p.locator('#statement'));record(r,'next-example',next!==statement);const data=await source(p,'window.Task19Data.cards.find(c=>c.text===document.querySelector("#statement").textContent.trim())');oracle(r,next,data.truth,'source-derived read-only truth bank; first rhombus independently checked');await p.locator(data.truth?'#btnTrue':'#btnFalse').click();record(r,'correct-answer',await p.locator('#answerPanel').getAttribute('data-correct')==='true',{feedback:await text(p.locator('#resultTitle'))});record(r,'finish',await p.locator('#btnTrue').isDisabled()&&await p.locator('#btnFalse').isDisabled(),{scope:'one wrong and one correct assertion'});await saved(p,r,before,/task19/i);}
-async function graph22(p,r){const host=p.locator('.panel:not(.hidden) .mode-host[data-mode="marathon"]'),before=await storage(p);const data=await host.evaluate(e=>JSON.parse(JSON.stringify(e.__problem,(_k,v)=>typeof v==='bigint'?String(v):v)));oracle(r,await text(host),data.atoms||data.vals,'source-derived read-only host.__problem; independent graph analysis pending',{task:data});record(r,'start',await host.isVisible());await host.getByRole('button',{name:'+ отдельное значение',exact:true}).click();await host.locator('.v-dec').fill('-999');await host.locator('.btn-check').click();record(r,'wrong-answer',/Пока не совпадает/.test(await text(host.locator(':scope > .fb'))));await help(p,r,host.locator('.minimal-hint > button'),host.locator('.ans-host input:visible'),host.locator('.minimal-help'));await host.locator('.ab-rm').click();for(const atom of data.atoms){await host.getByRole('button',{name:atom.type==='point'?'+ отдельное значение':'+ промежуток',exact:true}).click();const row=host.locator('.ab-row').last();const vals=atom.type==='point'?[atom.v]:[atom.lo,atom.hi];for(let i=0;i<vals.length;i++){const v=vals[i];if(Number(v.d)===1)await row.locator('.v-dec').nth(i).fill(v.n);else{await row.locator('.v-tog').nth(i).click();await row.locator('.v-num').nth(i).fill(v.n);await row.locator('.v-den').nth(i).fill(v.d);}}if(atom.type==='interval'){await row.locator('select').nth(0).selectOption(atom.loCl?'[':'(');await row.locator('select').nth(1).selectOption(atom.hiCl?']':')');}}await host.locator('.btn-check').click();record(r,'correct-answer',await host.locator('.btn-check').isDisabled(),{feedback:await text(host.locator(':scope > .fb'))});record(r,'finish',await host.locator('.btn-check').isDisabled(),{scope:'one complete parameter set, default piecewise module'});await host.getByRole('button',{name:'Другая задача →',exact:true}).click();record(r,'next-example',await host.locator('.ab-row').count()===0);await saved(p,r,before,/oge22|task22|CourseProgress/);}
+async function graph22(p,r){
+ const host=p.locator('.panel:not(.hidden) .mode-host[data-mode="marathon"]'),before=await storage(p);
+ r.graphCondition=await text(host.locator('.statement'));
+ const data=await host.evaluate(e=>JSON.parse(JSON.stringify(e.__problem,(_k,v)=>typeof v==='bigint'?String(v):v)));
+ oracle(r,await text(host),data.atoms||data.vals,'source-derived read-only host.__problem; independent graph analysis pending',{task:data});
+ record(r,'start',await host.isVisible());
+ await host.getByRole('button',{name:'+ отдельное значение',exact:true}).click();
+ await host.locator('.v-dec').fill('-999');
+ await host.locator('.btn-check').click();
+ record(r,'wrong-answer',/Пока не совпадает/.test(await text(host.locator(':scope > .fb'))));
+ // Both fixed editions keep the original help-before-correction sequence.
+ // On the live trainer a graph-assisted answer earns zero solved tasks.
+ // In the damaged-storage case earn credit by correcting before opening help.
+ const key='mathExam.oge22.practice.v1';
+ const correctBeforeHelp=!PREFIX&&r.fixture?.key===key;
+ const openGraph=()=>help(p,r,host.locator('.minimal-hint > button'),host.locator('.ans-host input:visible'),host.locator('.minimal-help'));
+ if(!correctBeforeHelp)await openGraph();
+ await host.locator('.ab-rm').click();
+ for(const atom of data.atoms){
+  await host.getByRole('button',{name:atom.type==='point'?'+ отдельное значение':'+ промежуток',exact:true}).click();
+  const row=host.locator('.ab-row').last();
+  const vals=atom.type==='point'?[atom.v]:[atom.lo,atom.hi];
+  for(let i=0;i<vals.length;i++){
+   const v=vals[i];
+   if(Number(v.d)===1)await row.locator('.v-dec').nth(i).fill(v.n);
+   else{
+    await row.locator('.v-tog').nth(i).click();
+    await row.locator('.v-num').nth(i).fill(v.n);
+    await row.locator('.v-den').nth(i).fill(v.d);
+   }
+  }
+  if(atom.type==='interval'){
+   await row.locator('select').nth(0).selectOption(atom.loCl?'[':'(');
+   await row.locator('select').nth(1).selectOption(atom.hiCl?']':')');
+  }
+ }
+ await host.locator('.btn-check').click();
+ const feedback=await text(host.locator(':scope > .fb'));
+ record(r,'correct-answer',await host.locator('.btn-check').isDisabled(),{feedback});
+ record(r,'finish',await host.locator('.btn-check').isDisabled(),{scope:'one complete parameter set, default piecewise module'});
+ if(correctBeforeHelp)await openGraph();
+ await host.getByRole('button',{name:'Другая задача →',exact:true}).click();
+ record(r,'next-example',await host.locator('.ab-row').count()===0);
+ await saved(p,r,before,/oge22|task22|CourseProgress/);
+ if(!PREFIX){
+  const expectedFeedback=correctBeforeHelp?'Верно после исправления.':'Верно с помощью графика. Реши следующую задачу без подсказки.';
+  const afterReload=JSON.parse((await storage(p))[key]).m1;
+  record(r,'graph-credit-after-reload',feedback===expectedFeedback&&afterReload.solved===Number(correctBeforeHelp)&&afterReload.tries===2,
+   {mode:correctBeforeHelp?'corrected without opening help':'corrected with graph help',feedback,afterReload});
+ }
+}
 async function geometry23(p,r){const picker=p.locator('.filter-bar select');if(!await picker.isVisible())await p.locator('details').filter({has:picker}).locator('summary').first().click();const options=await picker.locator('option').evaluateAll(a=>a.map(o=>({value:o.value,text:o.textContent})));const o=options.find(o=>o.value==='circR')||options.find(o=>/описан/.test(o.text));if(!o)throw Error('circumradius subtype unavailable');await picker.selectOption(o.value);const prompt=await text(p.locator('.train-host .q-text'));const n=numbers(prompt),R=n[0],angle=180-n[1]-n[2];await numeric(p,r,{host:'.train-host',input:'.ans-inp',feedback:'.fb',hint:'#courseHintToggle',answers:finite(2*R*Math.sin(angle*Math.PI/180)),prompt:'.q-text',next:'.btn',nextRole:'Следующая задача →',mode:'circR, sine rule a=2R sin(180−B−C)'});}
 async function proof24(p,r){const before=await storage(p),data=await source(p,'({id:curTask().id,task:curTask()})');oracle(r,await text(p.locator('#view')),data.task.steps,'source-derived read-only proof ordering; independent proof review pending',{task:data});record(r,'start',await p.locator('#view .pool button').count()>1);const trap=p.locator('#view .pool button[onclick*="type:\'x\'"]').first();if(await trap.count()){await trap.click();record(r,'wrong-answer',await p.locator('#view .pool .dead .dmsg').isVisible(),{feedback:await text(p.locator('#view'))});}else record(r,'wrong-answer','NOT_RUN',{reason:'No distractor matched in selected proof.'});await help(p,r,p.locator('#courseHintToggle'),p.locator('#view textarea'),p.locator('#courseHintPanel'));for(let i=0;i<data.task.steps.length;i++){await p.locator('#view .pool button').filter({hasText:data.task.steps[i].t.replace(/<[^>]+>/g,'')}).first().click().catch(async()=>{await p.locator('#view .pool button[onclick*="type:\'s\',i:'+i+'"]').click();});}const body=await text(p.locator('#view'));record(r,'correct-answer',await p.locator('#view .qed.show').isVisible(),{feedback:body});record(r,'finish',await p.locator('#view .qed.show').isVisible(),{scope:'full selected proof chain'});const next=p.getByRole('button',{name:/Следующ/}).filter({visible:true}).first();await next.click();record(r,'next-example',(await source(p,'curTask().id'))!==data.id);await saved(p,r,before,/CourseProgress/);}
 async function fractions6(p,r){
@@ -290,6 +370,20 @@ async function corruptedStorageRegression(p,r){
  await p.evaluate(key=>localStorage.setItem(key,'{broken'),key);
  await p.reload({waitUntil:'load'});await tick(p);
  const fault={id:r.id,route:r.route,width:r.width,actions:[],oracles:[],fixture:{key,raw:'{broken',purpose:'Corrupted pre-existing browser storage; not learner-result evidence.'}};
+ if(!PREFIX&&number===22&&r.graphCondition){
+  // The preceding scenario opened graph help. Its condition stays assisted
+  // across reload even if the result counters were damaged.
+  const host=p.locator('.panel:not(.hidden) .mode-host[data-mode="marathon"]');
+  const newExample=host.getByRole('button',{name:'Другая задача →',exact:true});
+  const prompt=host.locator('.statement');
+  let current=await text(prompt);
+  for(let i=0;current===r.graphCondition&&i<8;i++){
+   await newExample.click();
+   current=await text(prompt);
+  }
+  record(fault,'fresh-condition-after-corruption',current!==r.graphCondition,
+   {previousCondition:r.graphCondition,currentCondition:current});
+ }
  await scenario(p,fault);
  const raw=await p.evaluate(key=>localStorage.getItem(key),key);
  let parsed=null;try{parsed=JSON.parse(raw);}catch{}
@@ -399,3 +493,4 @@ async function corruptedStorageRegression(p,r){
  }finally{await browser.close();await new Promise(r=>server.close(r));}
  if(reports.some(r=>r.status!=='PASS_SELECTED_CASE'))process.exitCode=1;
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});
+

@@ -59,6 +59,12 @@ const catalogue=process.argv.includes('--merzlyak8-2022')?{
 }:{
   directory:'tyurin-statistics',entries:[[113,67,67],[114,29,29]],search:'Тюрин',match:'вероятность и статистика',lesson:'114-28',chart:'svg[aria-label*="рассеивания"]',storage:'math:tyurin-stats:v1:'
 };
+async function checkAnswer(scope) {
+  // The mobile form can also contain a button that opens the maths keyboard.
+  const check = scope.locator('#work form').getByRole('button', {name:'Проверить ответ', exact:true});
+  assert.equal(await check.evaluate(button => button.type), 'submit', 'Answer check submits the exercise form');
+  await check.click();
+}
 async function run(browser, origin, serverOrigin) {
   const tc=await browser.newContext(),sc=await browser.newContext({viewport:{width:360,height:780}});
   try {
@@ -74,7 +80,7 @@ async function run(browser, origin, serverOrigin) {
         const id=new URL(url).hash.slice(8);
         assert.equal(await student.locator('#lesson').inputValue(),id);
         await student.locator('[data-action=practice]').click();await student.locator('#answer').fill('9999999');
-        await student.locator('#work form button').click();await student.locator('#feedback').filter({hasText:'Проверь ещё раз'}).waitFor();
+        await checkAnswer(student);await student.locator('#feedback').filter({hasText:'Проверь ещё раз'}).waitFor();
       }
     }
     phase='joint room';
@@ -109,7 +115,7 @@ async function run(browser, origin, serverOrigin) {
     await t.locator('#model').focus();await t.locator('#model').press('ArrowRight');await value(student,'model','1');
     assert.equal(await s.locator(catalogue.chart).count(),1);
     await t.locator('[data-action=practice]').click();await t.locator('#answer').fill('1234');await value(student,'answer','1234');
-    await t.locator('#work form button').click();await s.locator('#feedback').filter({hasText:'Проверь ещё раз'}).waitFor();
+    await checkAnswer(t);await s.locator('#feedback').filter({hasText:'Проверь ещё раз'}).waitFor();
     await t.locator('[data-action=hint]').click();await s.locator('#work ol li').first().waitFor();
     await teacher.locator('#openShare').click();await teacher.locator('#controlToggle').click();
     await student.waitForFunction(()=>document.body.classList.contains('control-owner'));await teacher.locator('#sharePanel [data-close-panel]').click();
@@ -142,7 +148,7 @@ async function run(browser, origin, serverOrigin) {
     await t.locator('#answer').waitFor();
     await s.locator('#answer').fill('98765');
     await value(teacher,'answer','98765');
-    await s.locator('#work form button').click();
+    await checkAnswer(s);
     await t.locator('#feedback').filter({hasText:'Проверь ещё раз'}).waitFor();
     console.log(catalogue.directory+' mobile practice entries; real teacher/student model, draft, error, help, transfer and personal storage passed.');
   } finally {await tc.close();await sc.close();}

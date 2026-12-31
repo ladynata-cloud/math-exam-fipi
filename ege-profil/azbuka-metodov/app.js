@@ -312,4 +312,9 @@
   });
   addEventListener('pageshow', event => { if (event.persisted) render(); });
   render();
+  if (window.self === window.top && /^https?:$/.test(location.protocol) && location.pathname.startsWith('/ege-profil/azbuka-metodov/')) {
+    const practice = document.createElement('script');
+    practice.src = '/ege-profil/rehearsal/entry.js';
+    document.head.append(practice);
+  }
 })();

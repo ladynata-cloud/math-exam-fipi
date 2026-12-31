@@ -138,6 +138,20 @@ function lookup(q,{books,units}) {
   const mainSeries = units.filter(u=>(matches(u.author) || q.author==='дорофеев' && u.author==='Петерсон') &&
     (!q.grade || q.grade===u.grade));
   const current = mainSeries.filter(u=>!advanced && (!q.year || u.year===q.year) && (!q.part || u.part===q.part));
+  // Vilenkin 5 indexes points. A missing § can be a request for a point,
+  // never an exact match or a reason to drop another printed coordinate.
+  if(q.author==='виленкин' && q.grade===5 && q.section && !q.point && !q.number && !filtered.length) {
+    const remaining = [q.grade,q.year,q.part,q.section,q.page].filter(Boolean).map(String);
+    const knownNumbers = (q.text.match(/\d+(?:\.\d+)?/g)||[]).every(token=>{
+      const i = remaining.indexOf(token);
+      if(i<0) return false;
+      remaining.splice(i,1);
+      return true;
+    });
+    const candidates = current.filter(u=>String(u.point)===q.section && (!q.page || q.page===u.page));
+    if(knownNumbers && candidates.length===1)
+      return answer('Возможно, вы имели в виду пункт '+q.section+'? Сверьте название, часть и страницу.',[lesson(candidates[0])]);
+  }
   // Do not suggest a point just because its number matches an exercise or page.
   if(hasSpot && current.length) {
     const courses = current.map(u=>({title:u.author+' '+u.grade+' · '+u.year+' · Оглавление',

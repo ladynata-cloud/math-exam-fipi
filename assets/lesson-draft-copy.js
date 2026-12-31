@@ -1,11 +1,12 @@
 // The message stays on the page until the visitor chooses where to paste it.
 (() => {
-  for (const phrase of document.querySelectorAll('.sample-message[id^="contact-"] > span:first-of-type')) {
+  const questions = '.sample-message[id^="contact-"] > span:first-of-type, .general-question > span, .message-template > blockquote';
+  for (const phrase of document.querySelectorAll(questions)) {
     const draft = phrase.parentElement;
     const copy = document.createElement('button');
     copy.type = 'button';
     copy.className = 'button button-light draft-copy';
-    copy.textContent = 'Скопировать вопрос';
+    copy.textContent = draft.matches('.message-template') ? 'Скопировать шаблон' : 'Скопировать вопрос';
     const feedback = document.createElement('output');
     feedback.setAttribute('role', 'status');
     const email = draft.querySelector('.draft-email');
@@ -16,7 +17,7 @@
     copy.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(phrase.textContent.trim());
-        feedback.textContent = 'Скопировано. Теперь вопрос можно вставить в переписку.';
+        feedback.textContent = 'Скопировано. Вставьте текст в чат.';
       } catch {
         const selection = window.getSelection();
         if (selection) {
@@ -25,7 +26,7 @@
           selection.removeAllRanges();
           selection.addRange(range);
         }
-        feedback.textContent = 'Скопируйте текст вопроса вручную.';
+        feedback.textContent = 'Скопируйте текст вручную.';
       }
     });
   }

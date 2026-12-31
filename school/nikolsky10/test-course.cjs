@@ -23,3 +23,4 @@ assert(!C.check('[-2π/12;3π/18)',trigInterval));
 assert(!C.check('(-2π/12;3π/12)',trigInterval));
 const all=JSON.stringify(D.lessons);assert(!all.includes('TODO'));assert(!all.includes('undefined'));assert(!all.includes('Алимов'));assert(!all.includes('Макарычев'));
 console.log(JSON.stringify({gate:'NIKOLSKY10_CONTENT_OK',topics:D.lessons.length,tasks,steps,sourceTasks}));
+require('./test-equivalence.cjs');

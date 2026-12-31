@@ -86,10 +86,10 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
   const esc=s=>String(s).replace(/[&<>\"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[m]));
   const normalize=s=>String(s??'').trim().replace(/\s+/g,'').replace(',','.').replace('−','-');
   function parseValue(raw){
-    const s=normalize(raw);
-    if(!s) return null;
+    const s=String(raw??'').trim().replace(/\s*\/\s*/g,'/').replace(',','.').replace('−','-');
+    if(!s||s.length>32) return null;
     if(/^[-+]?\d+\/[-+]?\d+$/.test(s)){
-      let [n,d]=s.split('/').map(Number);if(!d)return null;return {type:'rat',raw:(d<0?{n:-n,d:-d}:{n,d}),...simplify(n,d)};
+      let [n,d]=s.split('/').map(Number);if(!d||!Number.isSafeInteger(n)||!Number.isSafeInteger(d))return null;return {type:'rat',raw:(d<0?{n:-n,d:-d}:{n,d}),...simplify(n,d)};
     }
     if(!/^[-+]?\d+(?:\.\d+)?$/.test(s))return null;const v=Number(s);return Number.isFinite(v)?{type:'num',v}:null;
   }
@@ -102,7 +102,7 @@ function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length
     }
     if(typeof answer==='number'){
       const p=parseValue(raw);if(!p)return false;
-      const v=p.type==='rat'?p.n/p.d:p.v;return Math.abs(v-answer)<1e-8;
+      return p.type==='rat'?p.d===1&&p.n===answer:p.v===answer;
     }
     return normalize(raw)===normalize(answer);
   }
@@ -366,7 +366,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -399,7 +407,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -524,7 +540,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -557,7 +581,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -590,7 +622,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -623,7 +663,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -656,7 +704,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -689,7 +745,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -722,7 +786,15 @@ function gen(mode){
 }
 function answerNorm(s){return String(s??'').trim().toLowerCase().replace(/\s+/g,'').replace(/\./g,',').replace(/[()]/g,'')}
 function parseRemainderAnswer(raw){const s=String(raw??'').trim().toLowerCase().replace(/−/g,'-');const m=s.match(/^(-?\d+)\s*(?:[,;]\s*|\s+|\(\s*)(?:ост(?:аток)?\.?\s*)?(-?\d+)\s*\)?$/i);return m?[Number(m[1]),Number(m[2])]:null}
-function stepMatches(raw,expected){const a=Number(answerNorm(raw).replace(',','.')),b=Number(answerNorm(expected).replace(',','.'));if(Number.isFinite(a)&&Number.isFinite(b))return Math.abs(a-b)<1e-9;return answerNorm(raw)===answerNorm(expected)}
+function stepNumber(raw){
+ const value=String(raw??'').trim().replace('−','-').replace(',','.');
+ if(!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value))return null;
+ const [whole,decimal='']=value.replace(/^[+-]/,'').split('.');
+ const tail=decimal.replace(/0+$/,'');
+ const magnitude=(whole.replace(/^0+/,'')||'0')+(tail?'.'+tail:'');
+ return value.startsWith('-')&&magnitude!=='0'?'-'+magnitude:magnitude;
+}
+function stepMatches(raw,expected){const value=stepNumber(raw);return value!==null&&value===stepNumber(expected)}
 function finalMatches(raw,t){if(t.mode==='remainder'){const pair=parseRemainderAnswer(raw);return !!pair&&pair[0]===Math.floor(Number(t.display)/t.d)&&pair[1]===t.remainder}return stepMatches(raw,t.expected)}
 function lessonData(level){return CONFIG.lessons[level]}
 
@@ -802,7 +874,9 @@ const SPEC = {"eyebrow": "Математическая база · один на
   const plural=(n,a,b,c)=>{const x=Math.abs(n)%100,y=x%10;return (x>10&&x<20)?c:y===1?a:(y>=2&&y<=4)?b:c};
 
 function makePracticeTask(){
- const a=2+Math.floor(Math.random()*7),b=2+Math.floor(Math.random()*8),type=Math.floor(Math.random()*4),p=a*b;
+ const a=2+Math.floor(Math.random()*7),draw=2+Math.floor(Math.random()*8),type=Math.floor(Math.random()*4);
+ // Distinct factors show the swap and prevent 2 + 2 being another correct answer.
+ const b=(type===1||type===3)&&draw===a?a+1:draw,p=a*b;
  if(type===0)return {kind:'input',skill:'groups',label:'Одинаковые группы',prompt:`${a} ${plural(a,'одинаковая группа','одинаковые группы','одинаковых групп')} по ${b} ${plural(b,'предмету','предмета','предметов')}. Сколько предметов всего?`,answer:p,hint1:`Запишите сложение: ${Array(a).fill(b).join(' + ')}.`,hint2:`Это ${a} · ${b}.`,solution:`${a} · ${b} = <strong>${p}</strong>.`};
  if(type===1)return {kind:'choice',skill:'meaning',label:'Читаем ситуацию',prompt:`Какие записи дают число предметов в ${a} ${plural(a,'группе','группах','группах')} по ${b}?`,options:[{id:'g',html:`${a} · ${b} и ${b} · ${a}`},{id:'s',html:`${a} + ${b}`},{id:'p',html:`${a*b} : ${a}`}],answer:'g',hint1:'Нужно умножение; множители можно переставить.',hint2:`Обе записи дают ${p}.`,solution:`${a} · ${b} = ${b} · ${a} = <strong>${p}</strong>.`};
  if(type===2)return {kind:'input',skill:'rows',label:'Ряды и столбцы',prompt:`В таблице ${a} ${plural(a,'ряд','ряда','рядов')}, в каждом по ${b} ${plural(b,'клетке','клетки','клеток')}. Сколько клеток всего?`,answer:p,hint1:'Число рядов умножьте на число клеток в ряду.',hint2:`${a} · ${b}.`,solution:`${a} · ${b} = <strong>${p}</strong>.`};
@@ -951,7 +1025,7 @@ const SPEC = {"eyebrow": "Математическая база · один на
 
   const OWN = SPEC.storageKey;
   const SHARED = 'mathExamCourseProgress.v1';
-  const SKILL_ERR={};
+  const SKILL_ERR={trick4:'Для умножения на 4 нужно два удвоения. Проверьте, не остановились ли вы после первого.',trick8:'Для умножения на 8 нужно три удвоения. Проверьте, не остановились ли вы после второго.'};
   const qs = s => document.querySelector(s);
   const qsa = s => Array.from(document.querySelectorAll(s));
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -961,7 +1035,7 @@ const SPEC = {"eyebrow": "Математическая база · один на
   const cleanNum=n=>{const v=Math.round(Number(n)*1e10)/1e10;return Math.abs(v-Math.round(v))<1e-10?Math.round(v):v};
   const niceNum=n=>String(cleanNum(n)).replace('.',',');
 
-function trickTask(){const n=3+Math.floor(Math.random()*12),m=[4,5,6,7,8,9][Math.floor(Math.random()*6)],p=n*m;let h1='',h2='',sol='';if(m===4){h1='Удвойте число дважды.';h2=`${n} → ${2*n} → ${4*n}.`;sol=`${n} · 4 = ${2*n} · 2 = <strong>${p}</strong>.`}if(m===5){h1='Умножьте на 10 и возьмите половину.';h2=`${n*10} : 2.`;sol=`${n} · 5 = ${n*10} : 2 = <strong>${p}</strong>.`}if(m===6){h1='Умножьте на 5 и прибавьте ещё одно число.';h2=`${n*5} + ${n}.`;sol=`${n} · 6 = ${n*5} + ${n} = <strong>${p}</strong>.`}if(m===7){h1='Умножьте на 5 и на 2, результаты сложите.';h2=`${n*5} + ${n*2}.`;sol=`${n} · 7 = ${n*5} + ${n*2} = <strong>${p}</strong>.`}if(m===8){h1='Удвойте число три раза.';h2=`${n} → ${2*n} → ${4*n} → ${8*n}.`;sol=`${n} · 8 = <strong>${p}</strong>.`}if(m===9){h1='Умножьте на 10 и вычтите само число.';h2=`${n*10} − ${n}.`;sol=`${n} · 9 = ${n*10} − ${n} = <strong>${p}</strong>.`}return {kind:'input',skill:'trick'+m,label:`Приём ×${m}`,prompt:`Вычислите: <strong>${n} · ${m}</strong>`,answer:p,hint1:h1,hint2:h2,solution:sol}}
+function trickTask(){const n=3+Math.floor(Math.random()*12),m=[4,5,6,7,8,9][Math.floor(Math.random()*6)],p=n*m;let h1='',h2='',sol='';if(m===4){h1='Удвойте число дважды.';h2=`После первого удвоения получилось ${2*n}. Сколько будет ${2*n} + ${2*n}?`;sol=`${n} · 4 = ${2*n} · 2 = <strong>${p}</strong>.`}if(m===5){h1='Умножьте на 10 и возьмите половину.';h2=`${n*10} : 2.`;sol=`${n} · 5 = ${n*10} : 2 = <strong>${p}</strong>.`}if(m===6){h1='Умножьте на 5 и прибавьте ещё одно число.';h2=`${n*5} + ${n}.`;sol=`${n} · 6 = ${n*5} + ${n} = <strong>${p}</strong>.`}if(m===7){h1='Умножьте на 5 и на 2, результаты сложите.';h2=`${n*5} + ${n*2}.`;sol=`${n} · 7 = ${n*5} + ${n*2} = <strong>${p}</strong>.`}if(m===8){h1='Удвойте число три раза.';h2=`${n} → ${2*n} → ${4*n}. Удвойте ${4*n} ещё раз.`;sol=`${n} · 8 = <strong>${p}</strong>.`}if(m===9){h1='Умножьте на 10 и вычтите само число.';h2=`${n*10} − ${n}.`;sol=`${n} · 9 = ${n*10} − ${n} = <strong>${p}</strong>.`}return {kind:'input',skill:'trick'+m,label:`Приём ×${m}`,prompt:`Вычислите: <strong>${n} · ${m}</strong>`,answer:p,hint1:h1,hint2:h2,solution:sol}}
 function makePracticeTask(){return trickTask()}
 function makeCheckSet(){return [4,5,6,7,9].map(m=>{const n=3+Math.floor(Math.random()*12),p=n*m;return {kind:'input',skill:'trick'+m,label:`Приём ×${m}`,prompt:`Вычислите: <strong>${n} · ${m}</strong>`,answer:p,hint1:'Выберите удобный приём.',hint2:`Можно разложить множитель ${m} на знакомые части.`,solution:`${n} · ${m} = <strong>${p}</strong>.`}})}
 
@@ -1273,7 +1347,7 @@ function taskApply(){
  return {type:'input',prompt:prompt,answer:a,
   traps:[{v:r2(n*p/100),msg:'Это сам процент — то, <b>на сколько</b> изменилось число. Его нужно ещё '+(up?'прибавить к':'вычесть из')+' '+n+'.'},
          {v:r2(n*(100-(up?p:-p))/100),msg:'Направление перепутано: в условии величину '+word+', а вы сделали наоборот.'},
-         {v:r2(up?n+p:n-p),msg:'Проценты нельзя прибавлять как рубли. Сначала найдите '+p+'% от '+n+', и уже это число '+(up?'прибавляйте.':'вычитайте.')},
+         {v:r2(up?n+p:n-p),msg:'Проценты нельзя '+(up?'прибавлять':'вычитать')+' как рубли. Сначала найдите '+p+'% от '+n+', и уже это число '+(up?'прибавляйте.':'вычитайте.')},
          {v:n,msg:'Число не изменилось. Но '+p+'% от '+n+' — это '+fmt(n*p/100)+', и на столько оно должно сдвинуться.'}],
   hint1:''+p+'% от '+n+' — это '+n+' · '+p+' : 100 = '+fmt(n*p/100)+'.',
   hint2:'Теперь '+(up?'прибавьте':'вычтите')+': '+n+' '+(up?'+':'−')+' '+fmt(n*p/100)+'.',
@@ -1743,8 +1817,8 @@ function taskApply(){
  return {type:'input',prompt:'Цена <b>'+n+'</b> ₽ '+(up?'выросла':'снизилась')+' на <b>'+p+'%</b>. Какой она стала?',answer:a,
   traps:[{v:r2(n*p/100),msg:'Это размер '+(up?'надбавки':'скидки')+'. Его нужно ещё '+(up?'прибавить к':'вычесть из')+' '+n+'.'},
          {v:r2(n*(100-(up?p:-p))/100),msg:'Направление перепутано.'},
-         {v:r2(up?n+p:n-p),msg:'Проценты нельзя прибавлять как рубли: '+p+'% от '+n+' — это '+fmt(n*p/100)+'.'}],
-  hint1:''+p+'% от '+n+' = '+fmt(n*p/100)+'.',hint2:(up?'Прибавьте':'Вычтите')+' найденное к '+n+'.',
+         {v:r2(up?n+p:n-p),msg:'Проценты нельзя '+(up?'прибавлять':'вычитать')+' как рубли. Сначала найдите '+p+'% от '+n+', затем '+(up?'прибавьте к':'вычтите из')+' исходной цены найденную сумму.'}],
+  hint1:''+p+'% от '+n+' = '+fmt(n*p/100)+'.',hint2:(up?'Прибавьте найденное к':'Вычтите найденное из')+' '+n+'.',
   solution:''+n+' · '+fmt((100+(up?p:-p))/100)+' = <b>'+fmt(a)+'</b>.'};
 }
 function taskChange(){
@@ -2028,6 +2102,205 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const grid=(n,cls)=>'<div class="grid100" aria-hidden="true">'+Array.from({length:100},(_,i)=>
   '<span class="'+(i<n?(cls||'on'):'')+'"></span>').join('')+'</div>';
 const bars=rows=>'<div class="bars">'+rows.map(r=>'<div class="barline"><i>'+r[0]+'</i>'+
+  '<u class="'+(r[1]<25?'short-bar':'')+'" style="width:'+Math.max(4,Math.min(100,r[1]))+'%"><b>'+(r[2]||'')+'</b></u></div>').join('')+'</div>';
+function norm(t){if(t&&Array.isArray(t.traps)){const seen=new Set();
+ t.traps=t.traps.filter(x=>Number.isFinite(x.v)&&Math.abs(x.v-t.answer)>1e-9&&!seen.has(r2(x.v))&&seen.add(r2(x.v)))}
+ return t}
+
+
+const TITLE='Три вопроса о проценте';
+const SUBTITLE='Процент от числа, число по его проценту и «сколько процентов» — одна схема на все три.';
+const TOPIC='ogeBasicsPercentParts';
+const OWN_KEY='ogeBasicsPercentParts.v2';
+const MASTERY=3;
+const CHECK_PLAN=['part','whole','percent','part','whole','percent'];
+const SKILLS={
+ part:{label:'Процент от числа',error:'Найдите 1% (разделите на 100) и умножьте на нужное число процентов.'},
+ whole:{label:'Число по проценту',error:'Какой величине соответствуют 100%? Найдите сначала 1% по данным задачи.'},
+ percent:{label:'Сколько процентов',error:'Разделите часть на целое и умножьте на 100.'}
+};
+
+function taskPart(){
+ let n,p,a;
+ do{n=pick([120,150,200,240,250,300,320,350,400,450,500,600,700,800]);
+    p=pick([4,5,8,10,12,15,20,25,30,35,40,60,75,80]);a=r2(n*p/100)}
+ while(!(Number.isInteger(a*10) && a!==n && a!==p && a>0));
+ const v=rnd(0,2);
+ const prompt=v===0?'Найдите <b>'+p+'%</b> от числа <b>'+n+'</b>.'
+  :v===1?'Товар стоит <b>'+n+'</b> ₽. Скидка <b>'+p+'%</b>. На сколько рублей снизится цена?'
+  :'В городе <b>'+n+'</b> тысяч жителей, <b>'+p+'%</b> из них моложе тридцати. Сколько это тысяч?';
+ return {type:'input',prompt:prompt,answer:a,
+  traps:[{v:r2(n*100/p),msg:'Так получится, если принять '+n+' за '+p+'%. Здесь '+n+' соответствует 100%. Сколько приходится на 1%?'},
+         {v:r2(n-a),msg:['Столько осталось после вычитания '+p+'% из '+n+'. Сколько вы вычли?',
+           'Это цена со скидкой. Вычтите её из первоначальной цены '+n+' ₽, чтобы найти размер скидки.',
+           'Столько тысяч жителей уже достигли 30 лет. Вычтите их численность из общего количества в тысячах.'][v]},
+         {v:p,msg:'Это число процентов из условия. Сначала найдите 1% от '+n+'.'},
+         {v:r2(n/100),msg:'Это только 1%. Умножьте его на '+p+'.'}],
+  hint1:'Сначала найдите 1% от '+n+'. Для этого разделите '+n+' на 100.',
+  hint2:'На 1% приходится '+fmt(n/100)+'. Умножьте это число на '+p+'.',
+  solution:'Один процент от '+n+' равен '+n+' : 100 = '+fmt(n/100)+'. Тогда '+p+'% от '+n+' составляют '+fmt(n/100)+' · '+p+' = <b>'+fmt(a)+['',' ₽',' тыс. человек'][v]+'</b>.'};
+}
+
+function priceBeforeRise(w,delta){
+ const p=100+delta,v=w*p/100;
+ return {type:'input',unit:'₽',answer:w,
+  prompt:'После повышения цены на <b>'+delta+'%</b> товар стоит <b>'+v+' ₽</b>. Сколько рублей он стоил до повышения?',
+  traps:[{v:r2(v*(100-delta)/100),msg:'Так получится, если снизить новую цену на '+delta+'%. Прибавку считали от прежней цены. Проверьте свой ответ, увеличив его на '+delta+'%.'},
+         {v:v,msg:'Это цена после повышения. Сколько процентов прежней цены составляют '+v+' ₽?'},
+         {v:r2(v*p/100),msg:'Так цена вырастет ещё раз. Прежняя цена была меньше '+v+' ₽. Сколько процентов прежней цены теперь платят за товар?'},
+         {v:r2(v*100/delta),msg:'Сумма '+v+' ₽ включает и прежнюю цену, и прибавку. К 100% прибавьте '+delta+'%, чтобы определить, сколько процентов составляют '+v+' ₽.'},
+         {v:v/p,msg:'Вы нашли 1% прежней цены. Сколько рублей составляют 100 таких долей?'},
+         {v:v-w,msg:'Это сумма прибавки в рублях. Вычтите её из новой цены '+v+' ₽.'}],
+  hint1:'Прежняя цена — 100%. К ней прибавили '+delta+'%. Сколько процентов прежней цены составляют теперь '+v+' ₽?',
+  hint2:'После повышения '+v+' ₽ — это 100% + '+delta+'% = '+p+'% прежней цены. Чтобы найти 1%, разделите '+v+' на '+p+'. Как перейти от 1% к 100%?',
+  solution:'После повышения платят 100% + '+delta+'% = '+p+'% прежней цены. Один процент прежней цены равен '+v+' : '+p+' = '+fmt(v/p)+' ₽. Прежняя цена равна '+fmt(v/p)+' · 100 = <b>'+w+' ₽</b>. Проверим прибавку. '+delta+'% от '+w+' ₽ составляют '+(v-w)+' ₽. Получаем '+w+' + '+(v-w)+' = '+v+' ₽.'};
+}
+
+function taskWhole(kind=pick(['part','part','part','same','rise','rise'])){
+ if(kind==='rise')return priceBeforeRise(pick([100,200,300,400,500,600,800,900,1200,1500]),pick([5,10,15,20,25,30,50]));
+ if(kind==='same'){
+  const price=pick([240,350,480,560,750,920,1250]);
+  return {type:'input',unit:'₽',answer:price,
+   prompt:'Сегодня книга стоит <b>'+price+' ₽</b>. Это <b>100%</b> вчерашней цены. Сколько рублей книга стоила вчера?',
+   traps:[{v:price/100,msg:'Это 1% вчерашней цены. Сколько таких долей составляет вся цена?'},
+          {v:price*2,msg:'Удвоение получится при росте на 100%. Здесь сказано, что новая цена составляет ровно 100% прежней. Сравните их.'},
+          {v:100,msg:'100 — это количество процентов. Какую сумму в рублях они обозначают в условии?'},
+          {v:0,msg:'На столько рублей изменилась цена. Сколько рублей стоила сама книга?'}],
+   hint1:'Вчерашняя цена — это 100%. Сколько процентов вчерашней цены составляют сегодняшние '+price+' ₽?',
+   hint2:'Сравните «цена составляет 100% прежней» и «цена выросла на 100%». В каком случае цена остаётся прежней?',
+   solution:'100% вчерашней цены — это вся вчерашняя цена. Сегодня она такая же. Оба дня книга стоила <b>'+price+' ₽</b>.'};
+ }
+ let w,p,v;
+ do{w=pick([200,240,300,320,400,450,500,600,700,750,800,900,1200,1500]);
+    p=pick([5,8,10,12,15,20,25,30,40,50,60,75,80]);v=r2(w*p/100)}
+ while(!(Number.isInteger(v) && v!==w && p!==100 && v>0));
+ const k=rnd(0,2);
+ const prompt=k===0?'<b>'+p+'%</b> некоторого числа равны <b>'+v+'</b>. Найдите это число.'
+  :k===1?'Скидка составила <b>'+p+'%</b>, то есть <b>'+v+'</b> ₽. Какой была цена до скидки?'
+  :'Известно, что <b>'+v+'</b> — это <b>'+p+'%</b> от задуманного числа. Чему равно число?';
+ const unit=k===1?' ₽':'';
+ return {type:'input',prompt:prompt,answer:w,unit:unit.trim(),
+  traps:[{v:r2(v*p/100),msg:'Вы нашли '+p+'% от '+v+'. По условию '+v+unit+' уже соответствуют '+p+'%. На сколько нужно разделить '+v+', чтобы найти 1%?'},
+         {v:v,msg:'Это '+p+'% искомой величины. Нужно найти 100%. Начните с вычисления 1%.'},
+         {v:v*100,msg:'Вы приняли '+v+unit+' за 1%. Перед умножением на 100 разделите '+v+' на '+p+'.'},
+         {v:w-v,msg:(k===1?'Это цена после скидки. Прибавьте к ней сумму скидки ':'Это оставшаяся часть числа. Прибавьте ')+v+unit+', чтобы получить 100%.'},
+         {v:v/p,msg:'Вы нашли 1% искомой величины. Умножьте результат на 100.'}],
+  hint1:(k===1?'Вся цена до скидки — 100%. ':'')+'Известно, что '+p+'% составляют '+v+unit+'. На сколько равных долей нужно разделить '+v+', чтобы найти 1%?',
+  hint2:'Один процент равен '+v+' : '+p+' = '+fmt(v/p)+unit+'. Сколько составляют 100 таких долей?',
+  solution:'Один процент равен '+v+' : '+p+' = '+fmt(v/p)+unit+'. Тогда 100% составляют '+fmt(v/p)+' · 100 = <b>'+w+unit+'</b>. Проверим. '+w+' : 100 · '+p+' = '+v+unit+'.'};
+}
+
+function taskPercent(){
+ let tot,p,part;
+ do{tot=pick([20,25,40,50,60,80,120,150,160,200,240,250,300,400,500]);
+    p=pick([4,5,8,10,12,15,20,24,25,30,36,40,50,60,64,75,80]);part=r2(tot*p/100)}
+ while(!(Number.isInteger(part) && part!==tot && part>0 && p!==100 && p!==part));
+ const k=rnd(0,2);
+ const prompt=k===0?'Сколько процентов составляет <b>'+part+'</b> от <b>'+tot+'</b>?'
+  :k===1?'В зале <b>'+tot+'</b> мест, занято <b>'+part+'</b>. Какой процент мест занят?'
+  :'Число <b>'+part+'</b> — какую часть числа <b>'+tot+'</b> оно составляет в процентах?';
+ return {type:'input',prompt:prompt,answer:p,unit:'%',
+  traps:[{v:r2(100-p),msg:'Это процент оставшихся. Спрашивают про названную часть.'},
+         {v:r2(tot/part*100),msg:'Дробь перевёрнута: сверху часть ('+part+'), снизу целое ('+tot+').'},
+         {v:r2(part/tot),msg:'Это доля, её осталось умножить на 100, чтобы получить проценты.'},
+         {v:r2(tot-part),msg:'Это разность в штуках, а не процент.'}],
+  hint1:'За 100% принимаем '+tot+'. Найдите долю, разделив '+part+' на '+tot+'.',
+  hint2:'Доля равна '+fmt(part/tot)+'. Умножьте её на 100, чтобы получить проценты.',
+  solution:'Доля равна '+part+' : '+tot+' = '+fmt(part/tot)+'. Умножаем на 100 и получаем <b>'+p+'%</b>.'};
+}
+
+function makeTask(skill){return {part:taskPart,whole:taskWhole,percent:taskPercent}[skill]()}
+
+const LESSONS=[
+{title:'Что принимаем за 100%?',short:'Схема',
+ intro:'В простых задачах на проценты сравнивают две величины. Одну из них принимают за 100%.',
+ html:'<p>Возьмём для начала целое и его часть. Возможны три вопроса.</p>'
+  +'<p>1. Известны <b>целое и процент</b> → ищем часть.<br>'
+  +'2. Известны <b>часть и процент</b> → ищем целое.<br>'
+  +'3. Известны <b>целое и часть</b> → ищем процент.</p>'
+  +bars([['целое',100,'100%'],['часть',30,'30%']])
+  +'<p>При изменении цены за 100% берут прежнюю цену. После скидки платят меньше 100%, после повышения — больше.</p>',
+ question:()=>({type:'choice',prompt:'«Скидка 20% составила 300 ₽. Сколько стоил товар до скидки?» Что здесь ищут?',
+  options:['Часть','Целое','Процент'],answer:1,
+  wrong:{0:'Часть уже известна — это 300 ₽, размер скидки. Что принимают за 100%?',
+         2:'Скидка уже указана в процентах. Какую величину нужно найти в рублях?'}}),
+ success:'Известны часть и процент, ищут целое — исходную цену.',
+ error:'Посмотрите, какое из трёх чисел в условии не названо.'},
+
+{title:'Как использовать один процент',short:'Через 1%',
+ intro:'Один процент — это одна сотая исходной величины.',
+ html:'<p>Найдём 35% от 400. На каждый процент приходится 400 : 100 = 4. Тогда 35% от 400 составляют 4 · 35 = <b>140</b>.</p>'
+  +'<p>Теперь пойдём в обратную сторону. Если 35% числа равны 140, то на каждый процент приходится 140 : 35 = 4. Всё число равно 4 · 100 = <b>400</b>.</p>'
+  +'<div class="note">Чтобы найти 1%, разделите известную величину на число процентов, которым она соответствует.</div>',
+ question:()=>({type:'input',prompt:'1% числа равен <b>7</b>. Чему равно всё число?',answer:700,
+  traps:[{v:7,msg:'Это только сотая доля. Сколько таких долей в целом?'},{v:70,msg:'Вы умножили на 10. Сколько процентов во всём числе?'},
+         {v:0.07,msg:'Одна сотая уже известна. Умножьте её на число долей в целом.'}]}),
+ success:'Сотая доля равна 7, значит всё число равно 7 · 100 = 700.',
+ error:'Целое состоит из ста таких долей.'},
+
+{title:'Процент от числа',short:'Часть',
+ intro:'Найдём 15% от 600.',
+ html:'<p>Один процент от 600 равен 600 : 100 = 6. Тогда 15% от 600 составляют 6 · 15 = <b>90</b>.</p>'
+  +bars([['600',100,'100%'],['90',15,'15%']])
+  +'<p>Что произойдёт с результатом, если взять половину исходного числа, а процент оставить тем же?</p>',
+ question:()=>({type:'input',prompt:'Найдите <b>15%</b> от числа <b>300</b>.',answer:45,
+  traps:[{v:90,msg:'Это 15% от 600. Теперь число вдвое меньше. Во сколько раз уменьшится его сотая часть?'},
+         {v:2000,msg:'Такое число получится, если за 15% принять 300. Здесь 300 — это все 100%. Сколько приходится на 1%?'},
+         {v:255,msg:'Столько останется, если вычесть 15% из 300. Сколько вы вычли?'},
+         {v:3,msg:'Это 1% от 300. Умножьте его на 15.'}]}),
+ success:'300 : 100 · 15 = 45. Число уменьшилось вдвое, поэтому и его 15% уменьшились вдвое.',
+ error:'Сначала разделите 300 на 100. Сколько таких долей нужно взять?'},
+
+{title:'Число по его проценту',short:'Целое',
+ intro:'Сравните известный процент со 100%. Что будет больше — исходная величина или известная?',
+ html:'<p><b>Меньше 100%.</b> Если 30% числа равны 180, то на 1% приходится 180 : 30 = 6. Всё число равно 6 · 100 = <b>600</b>.</p>'
+  +bars([['600',100,'100%'],['180',30,'30%']])
+  +'<p><b>Ровно 100%.</b> Если сегодня товар стоит 100% вчерашней цены, цена не изменилась.</p>'
+  +'<p><b>Больше 100%.</b> После повышения на 10% товар стоит 110 ₽. Новая цена составляет 100% + 10% = 110% прежней. На 1% приходится 110 : 110 = 1 ₽. Прежняя цена равна 1 · 100 = <b>100 ₽</b>.</p>'
+  +bars([['Было',100/110*100,'100%'],['Стало',100,'110%']])
+  +'<div class="note">Почему не 99 ₽? Если вычесть 10% из 110 ₽, вычтем 11 ₽. Прибавку считали от прежних 100 ₽, поэтому она составляла всего 10 ₽.</div>',
+ question:()=>({type:'input',unit:'₽',prompt:'После повышения на <b>25%</b> рюкзак стоит <b>500 ₽</b>. Сколько рублей он стоил до повышения?',answer:400,
+  traps:[{v:375,msg:'Вы вычли четверть новой цены. Прибавили четверть прежней. Если повысить цену 375 ₽ на 25%, получится ли 500 ₽?'},
+         {v:625,msg:'Так цена вырастет ещё раз. Прежняя цена была меньше 500 ₽. Сколько процентов прежней цены составляют 500 ₽?'},
+         {v:2000,msg:'За 25% вы взяли 500 ₽. Это вся новая цена вместе с прибавкой. Сложите 100% и 25%.'},
+         {v:125,msg:'Новая цена действительно составляет 125% прежней. Разделите 500 на 125, чтобы найти 1% в рублях.'},
+         {v:4,msg:'Это 1% прежней цены. Сколько рублей составляют 100 таких долей?'}]}),
+ success:'500 ₽ составляют 125% прежней цены. Она равна 500 : 125 · 100 = 400 ₽. Четверть от 400 ₽ равна 100 ₽. Получаем 400 + 100 = 500 ₽.',
+ error:'Прежняя цена — 100%. Прибавьте 25%, чтобы узнать, скольким процентам соответствуют 500 ₽.'},
+
+{title:'Сколько процентов',short:'Процент',
+ intro:'Оба числа известны, ищем процент.',
+ html:'<p>Сколько процентов составляет 32 от 80?</p><p>32 : 80 = 0,4. Умножаем на 100 и получаем <b>40%</b>.</p>'
+  +bars([['80',100,'100%'],['32',40,'40%']])
+  +'<p>Здесь за 100% принимаем 80. Поэтому именно на 80 делим число 32.</p>'
+  +'<p>Если из тех же 80 мест занято меньше 32, то и процент занятых мест будет меньше 40%.</p>',
+ question:()=>({type:'input',prompt:'В зале <b>80</b> мест. Из них <b>24</b> заняты. Какой процент мест занят?',answer:30,unit:'%',
+  traps:[{v:40,msg:'Так было бы при 32 занятых местах. Найдите долю, которую составляют 24 места из 80.'},
+         {v:24,msg:'Это число занятых мест. Какую долю от 80 они составляют?'},
+         {v:56,msg:'Столько мест свободно. Разделите число занятых мест на общее число мест.'},
+         {v:70,msg:'Это процент свободных мест. Сколько процентов остаётся на занятые?'},
+         {v:0.3,msg:'Это доля занятых мест. Умножьте её на 100, чтобы получить проценты.'}]}),
+ success:'Доля занятых мест равна 24 : 80 = 0,3. Умножаем на 100 и получаем 30%.',
+ error:'Разделите 24 на 80 и умножьте результат на 100.'}
+];
+
+
+
+return {family:'percent',title:TITLE,topicId:TOPIC,rule:SUBTITLE,lessons:LESSONS,skills:SKILLS,task:(()=>{const key=pick(Object.keys(SKILLS));const t=norm(makeTask(key));t.skill=key;return t})(),makeCheck:()=>{const seen=new Set(),out=[];CHECK_PLAN.forEach(k=>{let t,g=0;do{t=norm(makeTask(k));t.skill=k;g++}while(seen.has(t.prompt)&&g<60);seen.add(t.prompt);out.push(t)});return out}};
+};
+definitions["percentages/percent-of-number-and-whole"].v1=function(seed){
+const Math=Object.create(globalThis.Math);let randomState=(seed>>>0)||1;Math.random=()=>{randomState=(globalThis.Math.imul(1664525,randomState)+1013904223)>>>0;return randomState/4294967296};
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const r2=x=>Math.round(x*100)/100;
+const plural=(n,a,b,c)=>{const x=Math.abs(n)%100,y=x%10;return (x>10&&x<20)?c:y===1?a:(y>=2&&y<=4)?b:c};
+const fmt=n=>{const v=r2(n);return Number.isInteger(v)?String(v):String(v).replace('.',',')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const grid=(n,cls)=>'<div class="grid100" aria-hidden="true">'+Array.from({length:100},(_,i)=>
+  '<span class="'+(i<n?(cls||'on'):'')+'"></span>').join('')+'</div>';
+const bars=rows=>'<div class="bars">'+rows.map(r=>'<div class="barline"><i>'+r[0]+'</i>'+
   '<u style="width:'+Math.max(4,Math.min(100,r[1]))+'%"><b>'+(r[2]||'')+'</b></u></div>').join('')+'</div>';
 function norm(t){if(t&&Array.isArray(t.traps)){const seen=new Set();
  t.traps=t.traps.filter(x=>Number.isFinite(x.v)&&Math.abs(x.v-t.answer)>1e-9&&!seen.has(r2(x.v))&&seen.add(r2(x.v)))}
@@ -2204,7 +2477,7 @@ const MASTERY=3;
 const CHECK_PLAN=['solve','setup','via','solve','via','setup'];
 const SKILLS={
  solve:{label:'Найти неизвестный член',error:'Перемножьте крайние члены и средние — эти произведения равны. Из полученного равенства найдите неизвестное.'},
- setup:{label:'Составить пропорцию',error:'Одинаковые величины должны стоять на одинаковых местах: часы к часам, литры к литрам.'},
+ setup:{label:'Составить пропорцию',error:'Запишите данные парами. Если сравниваете две ситуации, сохраняйте их порядок по обе стороны знака равенства.'},
  via:{label:'Проценты через пропорцию',error:'Запишите два отношения: целое к ста и часть к её проценту.'}
 };
 
@@ -2237,21 +2510,21 @@ function taskSetup(){
   ()=>{const h=rnd(2,6),v=pick([120,180,240,300,360]),h2=rnd(7,12);
    return {text:'За <b>'+h+'</b> '+plural(h,'час','часа','часов')+' насос налил <b>'+v+'</b> литров. Сколько литров он нальёт за <b>'+h2+'</b> '+plural(h2,'час','часа','часов')+' с той же скоростью?',
     ok:h+' : '+h2+' = '+v+' : x',
-    bad:[[h+' : '+h2+' = x : '+v,'Литры и часы перепутаны местами: слева стоит отношение часов, значит справа должно быть отношение литров в том же порядке.'],
-         [h2+' : '+h+' = '+v+' : x','Порядок нарушен: '+h+' часам отвечает '+v+' литров, поэтому '+h+' должно стоять первым.'],
-         [v+' : '+h2+' = '+h+' : x','В одном отношении смешаны литры и часы. В каждом отношении должна быть одна величина.']]}},
+    bad:[[h+' : '+h2+' = x : '+v,'Слева сначала '+h+' ч. Какой объём воды насос налил за это время? Поставьте его справа первым.'],
+         [h2+' : '+h+' = '+v+' : x','Слева сначала '+h2+' ч. Им соответствует неизвестный объём. Проверьте порядок чисел справа.'],
+         [v+' : '+h2+' = '+h+' : x','Объём '+v+' л получен за '+h+' ч. Для сравнения скоростей делите каждый объём на его время. Справа тоже должны получиться литры в час.']]}},
   ()=>{const k=rnd(3,8),c=pick([150,210,240,270,300]),k2=rnd(9,15);
-   return {text:'<b>'+k+'</b> тетрадей стоят <b>'+c+'</b> ₽. Сколько стоят <b>'+k2+'</b> таких тетрадей?',
+   return {text:'За <b>'+k+'</b> '+plural(k,'тетрадь','тетради','тетрадей')+' заплатили <b>'+c+'</b> ₽. Сколько стоят <b>'+k2+'</b> таких тетрадей?',
     ok:k+' : '+k2+' = '+c+' : x',
     bad:[[k+' : '+k2+' = x : '+c,'Рубли переставлены: '+k+' тетрадям отвечает '+c+' ₽, значит '+c+' идёт первым.'],
          [k2+' : '+k+' = '+c+' : x','Порядок отношений не совпадает: слева сначала '+k2+', справа сначала '+c+', но '+c+' относится к '+k+'.'],
-         [c+' : '+k+' = '+k2+' : x','В одном отношении смешаны рубли и штуки.']]}},
+         [c+' : '+k+' = '+k2+' : x','Слева получилась цена одной тетради в рублях. Справа вы делите количество на стоимость. Как записать цену одной тетради и справа?']]}},
   ()=>{const m=rnd(2,5),d=pick([60,90,120,150]),m2=rnd(6,10);
-   return {text:'На <b>'+m+'</b> порции нужно <b>'+d+'</b> г крупы. Сколько крупы нужно на <b>'+m2+'</b> порций?',
+   return {text:'На <b>'+m+'</b> '+plural(m,'порцию','порции','порций')+' нужно <b>'+d+'</b> г крупы. Сколько крупы нужно на <b>'+m2+'</b> порций?',
     ok:m+' : '+m2+' = '+d+' : x',
     bad:[[m+' : '+m2+' = x : '+d,'Граммы переставлены: '+m+' порциям отвечает '+d+' г.'],
          [m2+' : '+m+' = '+d+' : x','Слева и справа разный порядок.'],
-         [d+' : '+m2+' = '+m+' : x','В одном отношении смешаны граммы и порции.']]}}
+         [d+' : '+m2+' = '+m+' : x','Для '+m+' порций взяли бы '+d+' г крупы. Чтобы сравнить массу одной порции, разделите каждую массу на соответствующее число порций.']]}}
  ];
  const s=pick(S)();
  const opts=[{t:s.ok,w:null}].concat(s.bad.map(b=>({t:b[0],w:b[1]})));
@@ -2259,8 +2532,8 @@ function taskSetup(){
  return {type:'choice',prompt:s.text+'<br><b>Какая пропорция составлена верно?</b>',
   options:mix.map(o=>o.t),answer:mix.findIndex(o=>!o.w),
   wrong:Object.fromEntries(mix.map((o,i)=>[i,o.w]).filter(x=>x[1])),
-  hint1:'В левом отношении — одна величина, в правом — другая. Смешивать их внутри одного отношения нельзя.',
-  hint2:'Порядок должен совпадать: если слева первым стоит меньшее, справа тоже первым стоит то, что ему отвечает.',
+  hint1:'Запишите в первую строку два числа, которые относятся к одной ситуации. Во вторую поместите оставшееся число и x в том же порядке.',
+  hint2:'Сравните первую строку со второй в каждом столбце. Можно также сравнить значения на одну единицу, если обе дроби составлены одинаково.',
   solution:'Верная запись: <b>'+s.ok+'</b>. Слева отношение одной величины, справа — другой, и порядок в обеих частях одинаковый.'};
 }
 
@@ -2339,19 +2612,19 @@ const LESSONS=[
  error:'Перемножьте крайние (3 и 24), результат разделите на известный средний (8).'},
 
 {title:'Как составить пропорцию',short:'Составить',
- intro:'Главное правило записи: в одном отношении — только одна величина.',
- html:'<p>«За 4 часа насос налил 240 литров. Сколько за 7 часов?»</p>'
+ intro:'Сначала определите, какие величины соответствуют друг другу. Затем решите, что будете сравнивать.',
+ html:'<p>«За 4 часа насос налил 240 литров. Сколько он нальёт за 7 часов с той же скоростью?»</p>'
   +'<p>Часы сравниваем с часами, литры с литрами:</p>'
   +'<p><span style="font-size:20px">4 : 7 = 240 : x</span></p>'
   +'<p>Слева отношение времени, справа — отношение объёмов, и порядок в обеих частях один: сначала то, что относится к четырём часам.</p>'
-  +'<div class="note">Запись вида «4 : 240 = 7 : x» тоже верна — важно лишь, чтобы соответствие не нарушалось. А вот «240 : 7 = 4 : x» неверна: внутри одного отношения смешаны литры и часы.</div>',
- question:()=>({type:'choice',prompt:'5 билетов стоят 400 ₽. Какая пропорция для стоимости 8 билетов составлена верно?',
+  +'<div class="note">Можно сравнить скорости. Из 240 : 4 = x : 7 получаем одинаковое число литров в час. Можно сравнить и время на один литр. Тогда 4 : 240 = 7 : x. В записи 240 : 7 = 4 : x перепутаны и пары чисел, и единицы.</div>',
+ question:()=>({type:'choice',prompt:'5 билетов стоят 400 ₽. Какая пропорция для стоимости 8 таких же билетов составлена верно?',
   options:['5 : 8 = 400 : x','5 : 8 = x : 400','8 : 5 = 400 : x','400 : 8 = 5 : x'],answer:0,
   wrong:{1:'Рубли переставлены: пяти билетам отвечает 400 ₽, значит 400 идёт первым.',
          2:'Порядок слева и справа разный: 400 ₽ относится к пяти билетам, а не к восьми.',
-         3:'В левом отношении смешаны рубли и штуки.'}}),
+         3:'За 400 ₽ купили пять билетов. Чтобы сравнить цену одного билета, разделите каждую стоимость на число купленных за неё билетов.'}}),
  success:'Слева отношение количества билетов, справа — отношение стоимостей, порядок одинаковый.',
- error:'В каждом отношении должна быть только одна величина, а порядок в обеих частях — совпадать.'},
+ error:'Проверьте соответствие. Пяти билетам отвечают 400 ₽, восьми билетам — x ₽.'},
 
 {title:'Проценты — это пропорция со ста',short:'Проценты',
  intro:'Теперь три вопроса о процентах сводятся к одной записи.',
@@ -2369,14 +2642,14 @@ const LESSONS=[
  success:'x : 240 = 100 : 40, откуда x = 240 · 100 : 40 = 600.',
  error:'Запишите x : 240 = 100 : 40 и примените правило крест-накрест.'},
 
-{title:'Когда пропорция не работает',short:'Ловушка',
- intro:'Пропорция годится не всегда — и это стоит уметь замечать.',
- html:'<p>Пропорция описывает <b>прямую</b> зависимость: больше одного — больше другого во столько же раз. Билеты, литры, граммы — так и работают.</p>'
-  +'<p>Но бывает наоборот. «5 рабочих выполнят заказ за 6 дней. За сколько дней справятся 3 рабочих?»</p>'
+{title:'Прямая или обратная зависимость?',short:'Ловушка',
+ intro:'Сначала выясните, как связаны величины.',
+ html:'<p>При <b>прямой пропорциональности</b> с увеличением одной величины в несколько раз другая возрастает во столько же раз. Например, при постоянной цене за два билета платим вдвое больше, чем за один.</p>'
+  +'<p>Но бывает наоборот. «5 рабочих выполнят заказ за 6 дней. За сколько дней справятся 3 рабочих, если все работают с одинаковой постоянной производительностью?»</p>'
   +'<p>Рабочих стало меньше — значит дней понадобится <b>больше</b>, а не меньше. Прямая пропорция 5 : 3 = 6 : x дала бы 3,6 дня, то есть быстрее. Это заведомо неверно.</p>'
   +'<p>Здесь постоянна общая работа: 5 · 6 = 30 человеко-дней. Тогда 3 · x = 30 и x = <b>10</b> дней.</p>'
-  +'<div class="note">Проверяйте направление до вычислений: если одна величина растёт, а вторая должна убывать, обычная пропорция не подходит.</div>',
- question:()=>({type:'choice',prompt:'4 насоса наполняют бассейн за 9 часов. Двум насосам понадобится:',
+  +'<div class="note">Это обратная пропорциональность. Произведение числа рабочих и времени постоянно. Запишем второе отношение в обратном порядке. Получим 5 : 3 = x : 6.</div>',
+ question:()=>({type:'choice',prompt:'4 одинаковых насоса наполняют бассейн за 9 часов. Сколько времени понадобится двум таким насосам при той же производительности каждого?',
   options:['Больше 9 часов','Меньше 9 часов','Ровно 9 часов'],answer:0,
   wrong:{1:'Насосов стало меньше, значит работа пойдёт медленнее.',
          2:'Время зависит от числа насосов, поэтому оно изменится.'}}),
@@ -2452,7 +2725,7 @@ const SPEC = {"title": "Квадратные единицы без ловуше�
 
   const OWN = SPEC.storageKey;
   const SHARED = 'mathExamCourseProgress.v1';
-  const SKILL_ERR={"cm2m2": "В одном квадратном метре 10 000 квадратных сантиметров, а не 100.", "area": "Сначала переведите обе стороны в одни единицы, затем перемножьте их.", "m2cm2": "Из крупных единиц в мелкие — умножаем на 10 000."};
+  const SKILL_ERR={"cm2m2": "В одном квадратном метре 10 000 квадратных сантиметров, а не 100.", "area": "Сначала переведите обе стороны в одни единицы, затем перемножьте их.", "m2cm2": "В метре 100 см. Для площади учтите обе стороны квадрата. Сколько в нём рядов по 100 клеток?"};
   const qs = s => document.querySelector(s);
   const qsa = s => Array.from(document.querySelectorAll(s));
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -2463,9 +2736,9 @@ const SPEC = {"title": "Квадратные единицы без ловуше�
   const niceNum=n=>String(cleanNum(n)).replace('.',',');
 
 function makePracticeTask(){const type=Math.floor(Math.random()*3);
- if(type===0){const m=(1+Math.floor(Math.random()*30))/2;return {kind:'input',skill:'m2cm2',label:'м² в см²',prompt:`Переведите <strong>${String(m).replace('.',',')} м²</strong> в см².`,answer:cleanNum(m*10000),unit:'см²',hint1:'1 м² = 10 000 см².',hint2:'Умножьте на 10 000.',solution:`Получаем <strong>${niceNum(m*10000)} см²</strong>.`}}
+ if(type===0){const m=(1+Math.floor(Math.random()*30))/2;return {kind:'input',skill:'m2cm2',label:'м² в см²',prompt:`Переведите <strong>${String(m).replace('.',',')} м²</strong> в см².`,answer:cleanNum(m*10000),unit:'см²',hint1:'Представьте квадрат со стороной 1 м. Сколько клеток со стороной 1 см поместится в одном ряду?',hint2:`В квадратном метре 100 рядов по 100 клеток. Вычислите ${niceNum(m)} · 100 · 100.`,solution:`Получаем <strong>${niceNum(m*10000)} см²</strong>.`}}
  if(type===1){const m=(1+Math.floor(Math.random()*20))/2,cm=m*10000;return {kind:'input',skill:'cm2m2',label:'см² в м²',prompt:`Переведите <strong>${cm} см²</strong> в м².`,answer:cleanNum(m),unit:'м²',hint1:'Из маленьких единиц в большие делим.',hint2:'Разделите на 10 000.',solution:`${cm}:10000=<strong>${String(m).replace('.',',')} м²</strong>.`}}
- const a=1+Math.floor(Math.random()*8),bcm=(1+Math.floor(Math.random()*9))*50,ans=a*(bcm/100);return {kind:'input',skill:'area',label:'Площадь с переводом',prompt:`Стороны прямоугольника: <strong>${a} м</strong> и <strong>${bcm} см</strong>. Найдите площадь в м².`,answer:cleanNum(ans),unit:'м²',hint1:`Сначала переведите ${bcm} см в метры.`,hint2:`${bcm} см = ${String(bcm/100).replace('.',',')} м.`,solution:`${a} · ${String(bcm/100).replace('.',',')} = <strong>${niceNum(ans)} м²</strong>.`}
+ const a=1+Math.floor(Math.random()*8),bcm=(1+Math.floor(Math.random()*9))*50,ans=a*(bcm/100);return {kind:'input',skill:'area',label:'Площадь с переводом',prompt:`Стороны прямоугольника: <strong>${a} м</strong> и <strong>${bcm} см</strong>. Найдите площадь в м².`,answer:cleanNum(ans),unit:'м²',hint1:`Сначала переведите ${bcm} см в метры.`,hint2:`Разделите ${bcm} на 100. Умножьте результат на длину первой стороны в метрах.`,solution:`${a} · ${String(bcm/100).replace('.',',')} = <strong>${niceNum(ans)} м²</strong>.`}
 }
 function makeCheckSet(){const out=[],seen=new Set();let guard=0;while(out.length<5&&guard++<200){const t=makePracticeTask();const k=t.prompt+'|'+(t.options?t.options.map(o=>o.html).join(','):'');if(seen.has(k))continue;seen.add(k);out.push(t)}while(out.length<5)out.push(makePracticeTask());return out}
 

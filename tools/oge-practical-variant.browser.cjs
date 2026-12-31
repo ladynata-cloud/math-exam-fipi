@@ -106,6 +106,41 @@ async function submit(page, number, values, expected) {
   await host.locator('.pv-check').click();
   await page.waitForFunction(({ number, expected }) => document.querySelector('.pv-question[data-question="' + number + '"]')?.dataset.result === expected, { number, expected });
 }
+async function verifyFigureOverview(page, slug, width) {
+  if (!['roads-grid', 'roads-schema', 'tariffs', 'paper-sheets'].includes(slug)) return;
+  const reference = page.locator('.pv-primary-visual');
+  const scroller = reference.locator('.pv-figure-scroll').first();
+  const overview = reference.getByRole('button', {name:'Показать рисунок целиком'});
+  const dimensions = () => scroller.evaluate(node => ({
+    current: node.clientWidth,
+    total: node.scrollWidth,
+    left: node.scrollLeft,
+    document: document.documentElement.scrollWidth
+  }));
+  if (width === 1280) {
+    assert.equal(await overview.isVisible(), false, slug + ': entire figure fits on the desktop');
+    const {current,total} = await dimensions();
+    assert.ok(total <= current + 1, slug + ': right edge fits in the reference column');
+    return;
+  }
+  const draft = page.locator('.pv-answer-form input').first();
+  await draft.fill('12');
+  await overview.focus();
+  await overview.press('Space');
+  assert.equal(await overview.getAttribute('aria-pressed'), 'true');
+  const {current,total,left,document} = await dimensions();
+  assert.ok(total <= current + 1 && left === 0 && document <= width + 1, slug + ': full mobile overview');
+  if (slug === 'tariffs') {
+    const labels = await reference.locator('svg text').allTextContents();
+    for (const label of ['10', '11', '12', 'ГБ']) assert.ok(labels.includes(label), 'missing label ' + label);
+  }
+  await overview.press('Space');
+  assert.equal(await overview.getAttribute('aria-pressed'), 'false');
+  assert.ok((await dimensions()).total > current, slug + ': readable detail restored');
+  assert.equal(await draft.inputValue(), '12', slug + ': drawing controls preserve draft');
+  await draft.fill('');
+}
+
 async function initial(page, slug, width, offlineMode) {
   const prefix = offlineMode ? 'offline-' : '';
   await page.waitForFunction(() => document.documentElement.dataset.practicalVariant === 'ready');
@@ -119,6 +154,7 @@ async function initial(page, slug, width, offlineMode) {
     assert.equal(await card(page, number).locator('.pv-help-panel').isVisible(), false);
   }
   await layout(page, prefix + slug + '@' + width);
+  await verifyFigureOverview(page, slug, width);
   if (!offlineMode) {
     await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
     assert.equal(await page.evaluate(() => scrollY), 0, slug + ': main screenshot starts at the page heading');

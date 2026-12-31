@@ -95,6 +95,14 @@ async function run(browser,width,javaScriptEnabled) {
     assert(await locate('.topic-actions a[href="'+numbered+'"]').isVisible());
     await visit('/trainers/');
     assert.equal(+(await locate('#countLessons').innerText()),await locate('#catalog [data-lesson]').count());
+    assert.equal(+(await locate('#countCards').innerText()),await locate('#catalog [data-card]').count());
+    assert.equal(+(await locate('#countSections').innerText()),await locate('#catalog [data-section]').count());
+    // Static counts must agree with the actual catalogue, even without JavaScript.
+    for(const section of await locate('#catalog [data-section]').all()){
+      const name=await section.getAttribute('id');
+      assert.equal(parseInt(await section.locator('.section-note').innerText(),10),
+        await section.locator('[data-card],[data-lesson]').count(),name+' catalogue count');
+    }
     for(const [section,url] of [['#algebra',squares],['#geometry',parallels]]) {
       assert.equal(parseInt(await locate(section+' .section-note').innerText(),10),
         await locate(section+' [data-card],'+section+' [data-lesson]').count());

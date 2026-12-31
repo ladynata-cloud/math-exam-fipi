@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="220" viewBox="0 0 480 220" role="img" aria-labelledby="title desc">
+  <title id="title">Модуль и расстояние до нуля</title>
+  <desc id="desc">От минус пяти до нуля и от пяти до нуля по пять единиц. Арифметический квадратный корень из двадцати пяти равен пяти.</desc>
+  <g font-family="Arial, DejaVu Sans, sans-serif" font-size="23" text-anchor="middle" fill="#122e32">
+    <text x="240" y="34" font-size="26" font-weight="bold">√((−5)²) = √25 = 5</text>
+    <g stroke-width="2.5" stroke="#122e32" fill="none">
+      <path d="M18 138H462l-11 -6M462 138l-11 6M88 132v12M126 132v12M164 132v12M202 132v12M278 132v12M316 132v12M354 132v12M392 132v12"/>
+      <path d="M50 92v40M240 92v40M430 92v40" stroke-dasharray="4 5" stroke-width="1.5"/>
+    </g>
+    <g fill="none" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M64 85l-12 7 12 7M52 92H238l-12 -7M238 92l-12 7" stroke="#b53e1e"/>
+      <path d="M254 85l-12 7 12 7M242 92H428l-12 -7M428 92l-12 7" stroke="#006557"/>
+    </g>
+    <text x="145" y="75" fill="#b53e1e">|−5| = 5</text><text x="335" y="75" fill="#006557">|5| = 5</text>
+    <circle cx="50" cy="138" r="6" fill="#b53e1e"/><circle cx="240" cy="138" r="6"/><circle cx="430" cy="138" r="6" fill="#006557"/>
+    <text x="50" y="176" fill="#b53e1e" font-weight="bold">−5</text><text x="240" y="176">0</text><text x="430" y="176" fill="#006557" font-weight="bold">5</text>
+  </g>
+</svg>

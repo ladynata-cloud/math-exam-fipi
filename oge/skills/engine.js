@@ -181,6 +181,18 @@
     }
     if(map==="1"||map==="0")state.map=map==="1";
   }
+  // Keep only a same-origin return to the two EGE Base work surfaces. All
+  // other unknown parameters are still removed by the public URL normalizer.
+  var courseReturn=(function(){
+    try{
+      var values=new URL(window.location.href).searchParams.getAll("returnTo");
+      if(values.length!==1||!values[0]||values[0].length>300)return "";
+      var target=new URL(values[0],window.location.origin),separate=target.pathname==="/ege-baza/path/index.html"&&target.search==="?practice=recovery";
+      if(target.origin!==window.location.origin||(target.search&&!separate)||!["/ege-baza/path/index.html","/ege-baza/work-rate/index.html"].includes(target.pathname))return "";
+      if(!/^#(?:lesson=[a-z]+(?:-[a-z]+)*|learn|practice|map)$/.test(target.hash))return "";
+      return target.pathname+target.search+target.hash;
+    }catch(_){return "";}
+  })();
   function syncLocation(){
     try{
       var url=new URL(window.location.href),params=new URLSearchParams();
@@ -190,6 +202,7 @@
       else if(state.mode==="creative")params.set("mode","creative");
       if(state.map)params.set("map","1");
       if(pdfEdition)params.set("edition","79");
+      if(courseReturn)params.set("returnTo",courseReturn);
       url.search=params.toString();url.hash="";
       if(url.href!==window.location.href)window.history.replaceState(window.history.state,"",url.href);
     }catch(_){}
@@ -230,7 +243,7 @@
     }).join("");
   }
   // syncLocation normalizes the URL after the first render.
-  var percentEntryAllowed=(function(){
+  var publicPracticeAllowed=(function(){
     if(window.self!==window.top||!/^https?:$/.test(window.location?.protocol))return false;
     var params=new URLSearchParams(window.location.search);
     return !['board','learning','embed','embedded','room','groupLesson','practice','exam','teacher'].some(function(k){return params.has(k);})
@@ -238,7 +251,7 @@
   })();
   function percentSupport(t){
     if(!['n4-percent-base','n4-discount','n4-successive-percent','n4-original-price','n21-mixture'].includes(t.skillId)
-        || !percentEntryAllowed)return "";
+        || !publicPracticeAllowed)return "";
     var args=new URLSearchParams({from:"oge-skills",topic:state.topic});
     if(routeEntry(state.activeRun))args.set("route",state.activeRun);
     else if(state.mode==="creative")args.set("mode","creative");
@@ -246,6 +259,20 @@
     return '<div class="support-links">'+supportLinksHTML([{
       label:"Просто проценты с нуля · что принять за 100%?",
       href:"/trainers/prosto-procenty-6.html?"+args.toString()
+    }])+'</div>';
+  }
+  // A detour opens separately so the starting task and its draft survive
+  // even when the browser refuses storage. Do not forward the entry query.
+  var baseDivisionAllowed=publicPracticeAllowed&&!window.MathExamBookEdition&&
+    /^\/oge\/skills\/(?:index\.html)?$/.test(window.location.pathname)&&
+    Array.from(new URLSearchParams(window.location.search)).every(function(pair){
+      return pair[0]==="mode"?["quick","creative"].includes(pair[1]):["topic","edition","map","route"].includes(pair[0]);
+    });
+  function baseDivisionHTML(){
+    if(!baseDivisionAllowed||state.topic!=="base"||state.mode!=="quick"||state.activeRun)return "";
+    return '<div class="support-links">'+supportLinksHTML([{
+      label:"Деление десятичных дробей · сдвиг запятой",newTab:true,
+      href:bookHref("/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html?skillReturnMode=tab")
     }])+'</div>';
   }
   function sourceLinksHTML(top){
@@ -375,14 +402,31 @@
   }
   function nextSeed(){state.seedCounter=(state.seedCounter+71)%1000;return state.seedCounter;}
   function seenTasks(){return Object.keys(progress).concat(Object.keys(state.taskStates));}
-  function rememberContext(){
-    state.backStack.push({topic:state.topic,mode:state.mode,activeRun:state.activeRun,map:state.map,skill:state.skill});
+  function rememberContext(saveCurrentRun){
+    var context={topic:state.topic,mode:state.mode,activeRun:state.activeRun,map:state.map,skill:state.skill};
+    // A single-family URL is reused for each new seed. Retain its previous
+    // reference when that same URL will be replaced by a practice example.
+    if(saveCurrentRun&&run())context.savedRun=run();
+    state.backStack.push(context);
     if(state.backStack.length>8)state.backStack.shift();
   }
   function returnContext(){
     var previous=state.backStack.pop();
     if(previous){
       state.topic=previous.topic;state.mode=previous.mode;state.map=previous.map;state.skill=previous.skill;
+      if(previous.savedRun&&previous.activeRun===previous.savedRun.routeId&&previous.savedRun.topicId===previous.topic&&
+        routeEntry(previous.activeRun)?.kind==="family"){
+        try{
+          var saved=series.materialize(previous.savedRun);
+          if(saved.length===1&&saved[0].familyId===previous.activeRun.slice(7)&&previous.savedRun.cursor===0){
+            // The URL is shared. Retain just the new seed's reference, not a
+            // second copy of its answer or a chain of nested histories.
+            if(state.activeRun===previous.activeRun&&run().fresh&&run().cursor===0)
+              previous.savedRun.resumeRef=run().refs[0];
+            state.runs[previous.activeRun]=previous.savedRun;
+          }
+        }catch(_){}
+      }
       state.activeRun=previous.activeRun&&state.runs[previous.activeRun]?previous.activeRun:null;
     }else{state.activeRun=null;state.mode="quick";state.map=false;}
     state.feedback=null;
@@ -393,12 +437,42 @@
     if(state.activeRun!==id)rememberContext();
     state.activeRun=id;state.topic=run().topicId;state.map=false;state.skill=null;state.seriesPicker=false;
   }
-  function openTask(id){
+  function cleanDraft(id){
+    var draft=state.taskStates[id],entry=progress[id];
+    return !!draft&&!draft.helpUsed&&!draft.successFingerprint&&!entry?.guided&&!entry?.successful;
+  }
+  function pendingPractice(key,source){
+    var saved=state.runs[key];
+    return !!source&&!!saved&&saved.followUpFor===source&&saved.cursor===0&&saved.fresh&&
+      saved.refs.length===1&&cleanDraft(saved.refs[0].taskId);
+  }
+  function resumedVariant(t){
+    var ref=run()?.resumeRef;
+    if(!ref||!t?.familyId||ref.familyId!==t.familyId||!Number.isInteger(ref.seed)||!cleanDraft(ref.taskId))return null;
+    var restored=series.single(ref.familyId,ref.seed,[]);
+    return restored.refs[0].taskId===ref.taskId?restored:null;
+  }
+  function openTask(id,origin){
     if(!owns(series.taskIndex,id))return;
     var key="task:"+id;
-    if(state.activeRun!==key)rememberContext();
-    state.runs[key]=series.singleTask(id,seenTasks());
+    if(state.activeRun!==key&&!(origin&&run()?.followUpFor===origin))rememberContext();
+    // A pupil may return to the condition before attempting the new
+    // example. The unfinished attempt keeps both its draft and eligibility.
+    if(!pendingPractice(key,origin))state.runs[key]=series.singleTask(id,seenTasks());
     state.activeRun=key;state.topic=run().topicId;state.map=false;state.skill=null;state.seriesPicker=false;
+  }
+  function similarPractice(t){
+    var source=t.sourceId||t.id,ids=(window.OGE_SIMILAR||{})[source];
+    if(!ids)return null;
+    var resume=ids.find(function(key){return key!==t.id&&pendingPractice("task:"+key,source);});
+    var id=resume||ids.find(function(key){return key!==t.id&&!owns(progress,key)&&!owns(state.taskStates,key);});
+    return {source:source,next:id&&series.taskIndex[id],resume:!!resume};
+  }
+  function similarButton(similar,label){
+    if(!similar.next)return '<span class="status-note">Все похожие примеры уже открывались.</span>';
+    if(similar.resume)label="Продолжить похожий пример";
+    return '<button type="button" class="cursor-interaction" data-action="open-task" data-task="'+esc(similar.next.id)+
+      '" data-follow-up="'+esc(similar.source)+'">'+label+'</button>';
   }
   function variantFamily(t){
     if(!t)return null;
@@ -424,37 +498,54 @@
     if(familyId==="func-substitution"){
       return function(t){return t.prompt!==fixed["n11-q2"].prompt;};
     }
+    var repeat=current&&current.familyId===familyId;
+    // A second attempt after help should ask for the same operation.
+    // Mixed sets and links to a whole family keep their original range.
+    if(repeat&&(familyId==="arith-signed-plain"||familyId==="arith-division-plain"||familyId==="eq-brackets"||familyId==="eq-quadratic-roots")){
+      return function(t){
+        if(current.variant)return t.variant===current.variant;
+        return t.verification.kind===current.verification.kind&&t.verification.request===current.verification.request;
+      };
+    }
     if(familyId==="arith-decimal-plain"){
       return function(t){
-        return (origin!=="n6-q-decimal"||t.variant==="decimal-divide")&&formula(t)!==formula(fixed["n6-q-decimal"]);
+        return (!repeat||t.variant===current.variant)&&
+          (origin!=="n6-q-decimal"||(t.variant==="decimal-divide"&&t.answer!==fixed[origin].answer))&&formula(t)!==formula(fixed["n6-q-decimal"]);
       };
     }
     if(familyId==="arith-fraction-plain"){
       return function(t){
-        return (origin!=="n6-q-subtract"||(t.variant==="subtract-different-denominators"&&t.answer>0))&&
+        return (!repeat||t.variant===current.variant)&&
+          (origin!=="n6-q-subtract"||(t.variant==="subtract-different-denominators"&&t.answer>0&&t.answer!==fixed[origin].answer))&&
           formula(t)!==formula(fixed["n6-q-subtract"]);
       };
     }
     if(familyId==="eq-linear-balance"){
       return function(t){
         if(formula(t)===formula(fixed["n9-q-linear"])||formula(t)===formula(fixed["n9-q-fraction"]))return false;
-        if(origin==="n9-q-linear")return t.verification.kind==="linear-equation"&&t.verification.rightA!==0;
-        if(origin==="n9-q-fraction")return t.verification.kind==="constant-denominator-linear";
+        if(origin==="n9-q-linear")return t.verification.kind==="linear-equation"&&t.verification.rightA!==0&&t.answer!==fixed[origin].answer;
+        if(origin==="n9-q-fraction")return t.verification.kind==="constant-denominator-linear"&&!Number.isInteger(t.answer)&&t.answer!==fixed[origin].answer;
+        if(repeat)return t.verification.kind===current.verification.kind&&!!t.verification.rightA===!!current.verification.rightA;
         return true;
       };
     }
     return null;
   }
-  function singleExample(familyId,seed,seen,accept){
-    if(!accept)return series.single(familyId,seed,seen);
-    var excluded=new Set(seen),firstMatch;
-    // Keep an eligible fallback even when every example has already been seen.
+  function singleExample(familyId,seed,seen,accept,previousAnswer){
+    if(!accept&&!Number.isFinite(previousAnswer))return series.single(familyId,seed,seen);
+    var excluded=new Set(seen),firstMatch,sameAnswer;
+    // Prefer a different answer so copying the preceding result won't work.
+    // Some cases, e.g. subtracting equal fractions, must always give zero.
     for(var i=0;i<series.maxSeeds;i++){
       var t=series.task(familyId,seed+i);
-      if(!accept(t))continue;
-      if(!excluded.has(t.id))return series.single(familyId,t.variantSeed,[]);
+      if(accept&&!accept(t))continue;
+      if(!excluded.has(t.id)){
+        if(!close(t.answer,previousAnswer))return series.single(familyId,t.variantSeed,[]);
+        if(!sameAnswer)sameAnswer=t;
+      }
       if(!firstMatch)firstMatch=t;
     }
+    if(sameAnswer)return series.single(familyId,sameAnswer.variantSeed,[]);
     if(!firstMatch)throw new Error("Missing practice case for "+familyId);
     var repeat=series.single(familyId,firstMatch.variantSeed,[]);
     repeat.fresh=false;
@@ -463,12 +554,27 @@
   function openVariant(familyId,review,sourceId,independent){
     if(!owns(series.familyIndex,familyId))return;
     var current=task(),key="family:"+familyId;
-    if(state.activeRun!==key)rememberContext();
+    if(state.activeRun!==key){
+      rememberContext();
+      if(!review&&pendingPractice(key,sourceId)&&!!state.runs[key].independent===!!independent){
+        state.activeRun=key;state.topic=run().topicId;state.map=false;state.skill=null;state.seriesPicker=false;
+        return;
+      }
+    }else if(current&&sourceId&&!run().followUpFor&&!review){
+      var pending=resumedVariant(current);
+      rememberContext(true);
+      if(pending){
+        if(independent)pending.independent=true;
+        state.runs[key]=pending;state.map=false;state.skill=null;state.seriesPicker=false;
+        return;
+      }
+    }
     // Existing seed 501 is the transfer example y = 2x − 3 at x = −2.
     // Skip it if the learner has already encountered it.
     var seen=seenTasks().concat(current?[current.id]:[]),seed=independent?501:nextSeed();
     var origin=sourceId||(review&&review.anchorTaskId);
-    var next=singleExample(familyId,seed,seen,retryFilter(familyId,origin,current));
+    var previous=sourceId&&current&&current.type==="number"?current:null;
+    var next=singleExample(familyId,seed,seen,retryFilter(familyId,origin,sourceId?current:null),previous?.answer);
     if(independent&&next.fresh)next.independent=true;
     state.runs[key]=next;
     if(review)state.runs[key].reviewContext=Object.assign({},review);
@@ -584,10 +690,23 @@
       var family=variantFamily(first);
       var workshop=top.creative.find(function(q){return q.skillId===first.skillId&&!(progress[q.id]&&progress[q.id].successful);});
       var retry=series.taskIndex["retry-"+first.id];
-      var choice=family||workshop||retry;
-      if(choice){
-        var target=family?'data-action="variant" data-family="'+esc(choice.id)+'"':'data-action="open-task" data-task="'+esc(choice.id)+'"';
-        var label=family?"Другой пример":workshop?"Мастерская":(progress[choice.id]||state.taskStates[choice.id]?"Повторить пример":"Другой пример");
+      var similar=similarPractice(first);
+      // Keep a pending original one-off retry and its saved work available.
+      // Once used with help, advance to fresh numbers instead of disclosing
+      // the same solution again.
+      // Geometry retries are written for the exact operation that was just
+      // helped. A generated family or workshop may share a broad skill while
+      // asking for a different construction or proof, so keep those as the
+      // fallback in topics 15–19 and 23–25. Preserve the accepted order in
+      // the already released foundation and algebra topics.
+      var exactGeometry=/^n(?:1[5-9]|2[3-5])-/.test(first.id);
+      var choice=exactGeometry&&retry?retry:family||retry||workshop;
+      if(similar&&(similar.resume||!retry||state.taskStates[retry.id]?.helpUsed)){
+        action=similarButton(similar,"Проверить себя на новом примере");
+      }else if(choice){
+        var generated=choice===family;
+        var target=generated?'data-action="variant" data-family="'+esc(choice.id)+'"':'data-action="open-task" data-task="'+esc(choice.id)+'"';
+        var label=generated?"Другой пример":choice===workshop?"Мастерская":(progress[choice.id]||state.taskStates[choice.id]?"Повторить пример":"Другой пример");
         action='<button type="button" class="primary cursor-interaction" data-follow-up="'+esc(first.id)+'" '+target+'>'+
           label+' · '+esc(choice.title)+'</button>';
       }
@@ -675,6 +794,43 @@
       if(previous&&!changedView&&previous.selection&&target.setSelectionRange)target.setSelectionRange.apply(target,previous.selection);
     }catch(_){}
   }
+  // Only these fixed cards use the slash for a quotient. A tyre marking
+  // such as 195/60 and unit names must stay literal. Preserve inline text
+  // (including the slash) for copy/paste and accessible names.
+  function overviewMath(t,value){
+    var text=esc(value);
+    if(!t.step&&!["arith-fraction-plain","eq-linear-balance","eq-rational-solve","bridge-algebraic-fraction","func-inverse-coefficient"].includes(t.familyId)&&
+      !/^(?:n6-q-(?:subtract|fraction-division)|n7-q-order|n9-q-(?:fraction|rational)|n10-q[24]|n11-q4|n12-q[124]|n20-q-domain|n21-q-(?:movement|work)|n22-q-hole|n23-q-similarity|n25-q-scale)$/.test(t.id))return text;
+    return text.replace(/(\([x² +−·0-9]+\)|\d+(?:,\d+)?|ah|AD|DE|[a-zA-Zρ])\/(\([x +−0-9]+\)|\d+(?:,\d+)?|AB|BC|[a-zA-Zρ])/g,
+      '<span class="math-ratio"><span>$1</span><span class="ratio-bar">/</span><span>$2</span></span>');
+  }
+  function stepFor(t){
+    if(!t)return null;
+    var row=t.step||(t.familyId?window.OGE_SERIES_HELP?.step(t):window.OGE_FIRST_STEP?.[t.id]);
+    if(!row)return null;
+    // Keep positions stable through feedback, reload and keyboard navigation.
+    var hash=Array.from(t.id).reduce(function(h,c){return (Math.imul(h,31)+c.charCodeAt(0))>>>0;},0);
+    var right=(hash^(hash>>>5))&1;
+    return {question:row[0],choices:right?[row[2],row[1]]:[row[1],row[2]],right:right,error:row[3],next:row[4]};
+  }
+  function helpHTML(t,s,step){
+    var advice=currentHint(t,s);
+    var cue='<div data-current-hint>'+overviewMath(t,advice)+'</div>';
+    if(!step)return '<div class="hint" data-current-hint>'+esc(advice)+'</div>';
+    var chosen=s.stepChoice,answered=chosen===0||chosen===1,correct=chosen===step.right;
+    var correction=s.diagnosedAnswer===answerFingerprint(s)||
+      (geometryTask(t)&&lastGeometryError&&lastGeometryError.id===t.id&&lastGeometryError.fingerprint===answerFingerprint(s));
+    var buttons=step.choices.map(function(choice,i){
+      return '<button type="button" class="cursor-interaction" data-action="try-step" data-index="'+i+'" aria-pressed="'+(chosen===i)+'">'+overviewMath(t,choice)+'</button>';
+    }).join("");
+    return '<section class="hint first-step" aria-labelledby="step-question">'+
+      (correction?cue:"")+
+      '<p id="step-question">'+overviewMath(t,step.question)+'</p><div class="step-choices'+(step.choices.some(function(c){return c.length>13;})?" long-choices":"")+'">'+buttons+'</div>'+
+      '<div class="step-result" role="status" aria-live="polite">'+
+      (answered?'<p class="'+(correct?"step-ok":"step-error")+'">'+(correct?"Верно. "+overviewMath(t,step.next):overviewMath(t,step.error))+'</p>':"")+
+      '</div>'+(correct?'<button type="button" class="cursor-interaction step-return" data-action="step-return">К ответу ↑</button>':
+        (correction?"":'<details><summary>Ещё подсказка</summary>'+cue+'</details>'))+'</section>';
+  }
   function render(showHelp){
     var teacher=root.querySelector("details.teacher");
     // Native open changes before its queued toggle event is delivered.
@@ -699,36 +855,49 @@
     }else{
       var st=ts(t),family=variantFamily(t),ordinary=current||state.mode==="quick",checkedAnswer=hasCheckedAnswer(t,st);
       var sub=substitution(t),alone=sub&&current&&current.independent&&!st.helpUsed;
+      var step=!checkedAnswer&&!sub&&stepFor(t);
       content='<div class="stage-head"><div><span class="stage-count">'+(current?"Шаг "+(index()+1)+" из "+list().length:state.mode==="quick"?"Задание "+(index()+1)+" из "+list().length:"Мастерская по выбору")+'</span>';
       if(ordinary&&total)content+='<div class="progress-dots" aria-label="'+(top.assessment==="written-steps"?"Учебные шаги: проверено ":"Обычная практика: решено ")+count+' из '+total+'">'+ordinaryPractice.map(function(q){
         var done=practiceResult(q),passed=current&&(current.skipped||[]).indexOf(q.id)>=0;
-        return '<span class="'+(done?"done":passed?"passed":"")+'"></span>';
+        return '<span class="'+(done?"done":passed?"passed":q.id===t.id?"current":"")+'"></span>';
       }).join("")+"</div>";
       var single=current&&current.refs.length===1;
-      content+='</div><span class="stage-count'+(top.assessment==="written-steps"?' written-step-label':'')+'">'+(top.assessment==="written-steps"?"Учебные шаги. Полное решение запиши отдельно.":current&&!single?esc(current.refs[index()].label):ordinary?"":"Можно вернуться к практике в любой момент")+'</span></div>';
+      var similar=similarPractice(t);
+      var linked=current&&current.followUpFor;
+      var confirmed=st.followUpDone&&st.helpUsed;
+      var resumeLabel=family&&(resumedVariant(t)||pendingPractice("family:"+family.id,t.id))?"Продолжить похожий пример":"";
+      content+='</div><span class="stage-count'+(top.assessment==="written-steps"?' written-step-label':'')+'">'+(top.assessment==="written-steps"?"Учебные шаги. Полное решение запиши отдельно.":current&&!single?esc(current.refs[index()].label):linked&&current.fresh?(st.helpUsed?"Новый пример · с помощью":checkedAnswer?"Новый пример":"Попробуй без подсказки"):ordinary?"":"Можно вернуться к практике в любой момент")+'</span></div>';
       if(current&&(!single||!current.fresh))content+='<div class="route-current"><strong>'+esc(current.title)+'</strong><p class="status-note">'+esc(current.goal)+'</p>'+(!current.fresh?'<p class="status-note">Некоторые примеры в этой серии уже встречались. Можно повторить их или выбрать другой навык.</p>':"")+"</div>";
       if(!current&&state.mode==="creative")content+='<details class="creative-picker"><summary>Выбрать мастерскую · '+top.creative.length+'</summary><nav class="creative-menu" aria-label="Выбор мастерской">'+top.creative.map(function(q,i){
         return '<button type="button" class="cursor-interaction" data-action="creative" data-index="'+i+'" aria-pressed="'+(i===index())+'">'+esc(q.title)+'</button>';
       }).join("")+"</nav></details>";
-      content+='<section class="task" aria-label="'+esc(t.title)+'"><div class="task-title">'+esc(t.title)+'</div><p class="task-prompt">'+(sub?sub.prompt:esc(t.prompt))+'</p>'+activityHTML(t,st);
+      content+='<section class="task" aria-label="'+esc(t.title)+'"><div class="task-title">'+esc(t.title)+'</div><p class="task-prompt">'+(sub?sub.prompt:overviewMath(t,t.prompt.replace(/ Можно ввести дробь или десятичное число\.$/u,'')))+'</p>'+activityHTML(t,st);
       content+='<div class="task-actions"><button type="button" class="primary cursor-interaction" data-action="check">Проверить</button>';
       if(alone){
         if(!checkedAnswer)content+='<span class="status-note">Самостоятельная проба. Сначала реши без подсказок.</span>';
       }
-      else content+='<button type="button" class="ghost cursor-interaction" data-action="hint" aria-expanded="'+st.hint+'">'+(sub?(st.hint?"Скрыть шаги":"По шагам"):"Подсказка")+'</button><button type="button" class="ghost cursor-interaction" data-action="solution" aria-expanded="'+st.revealed+'">Разобрать</button>';
+      else content+='<button type="button" class="ghost cursor-interaction" data-action="hint" aria-expanded="'+st.hint+'">'+(sub?(st.hint?"Скрыть шаги":"По шагам"):step?(st.hint?"Скрыть шаг":"Первый шаг"):"Подсказка")+'</button><button type="button" class="ghost cursor-interaction" data-action="solution" aria-expanded="'+st.revealed+'">Разобрать</button>';
       content+='</div>';
-      if(!sub&&st.hint&&!(st.revealed&&geometryTask(t)))content+='<div class="hint" data-current-hint>'+esc(currentHint(t,st))+'</div>';
+      if(!sub&&st.hint&&!(st.revealed&&geometryTask(t)))content+=helpHTML(t,st,!st.revealed&&step);
       if((st.hint||st.revealed)&&!checkedAnswer)content+=percentSupport(t);
-      if(st.revealed)content+='<div class="hint"><strong>Разбор.</strong> '+esc(t.explanation)+'<div class="status-note">После разбора можно попробовать другой пример самостоятельно.</div></div>';
-      if(state.feedback)content+='<div class="feedback '+esc(state.feedback.kind)+'" role="'+(state.feedback.kind==="invalid"?"alert":"status")+'" aria-live="polite">'+esc(state.feedback.text)+'</div>';
+      if(st.revealed)content+='<div class="hint"><strong>Разбор.</strong> '+overviewMath(t,t.explanation)+'<div class="status-note">После разбора можно попробовать другой пример самостоятельно.</div></div>';
+      if(state.feedback)content+='<div class="feedback '+esc(state.feedback.kind)+'" role="'+(state.feedback.kind==="invalid"?"alert":"status")+'" aria-live="polite">'+overviewMath(t,state.feedback.text)+'</div>';
       if(sub&&st.hint&&!st.revealed)content+=sub.steps(st);
       if(checkedAnswer){
         if(sub)content+=sub.coordinates(st)+'<div class="after-options"><button type="button" class="cursor-interaction" data-action="sub-independent">Новый пример без подсказок</button></div>';
         var last=index()+1>=list().length,nextLabel=current?(last?"Завершить серию":"Следующий шаг"):last?(state.mode==="quick"?"Завершить практику":"К практике"):"Следующее задание";
-        content+='<div class="after"><button type="button" class="primary cursor-interaction" data-action="next">'+nextLabel+'</button><span class="status-note">'+(st.helpUsed?"Получилось с помощью.":"Получилось без подсказки приложения.")+'</span></div>';
-        if(family)content+='<div class="help-links after-options">'+(sub?"":'<button type="button" class="cursor-interaction" data-action="variant" data-family="'+esc(family.id)+'">Другой вариант</button>')+((state.reviews[family.id]||{}).pending?'<span class="status-note">К этой идее уже запланировано возвращение.</span>':'<button type="button" class="cursor-interaction" data-action="queue-review">Вернуться к этой идее позже</button>')+"</div>";
+        var status=st.helpUsed?"Получилось с помощью.":"Получилось без подсказки приложения.";
+        if(confirmed)status+=" На другом примере уже получилось самостоятельно.";
+        if(single&&linked)nextLabel=t.step&&state.backStack.length?
+          (state.indices[top.id]===overview(top).length?"К результатам практики":"К исходному заданию"):"Завершить пример";
+        content+='<div class="after"><button type="button" class="primary cursor-interaction" data-action="next">'+nextLabel+'</button><span class="status-note">'+status+'</span>'+
+          (similar&&!confirmed?similarButton(similar,st.helpUsed?"Проверить себя на новом примере":"Ещё один похожий пример"):"")+'</div>';
+        if(family)content+='<div class="help-links after-options">'+(sub||similar?"":'<button type="button" class="cursor-interaction" data-action="variant" data-family="'+esc(family.id)+'">'+(resumeLabel||(st.helpUsed?"Проверить себя на новом примере":"Другой вариант"))+'</button>')+((state.reviews[family.id]||{}).pending?'<span class="status-note">К этой идее уже запланировано возвращение.</span>':'<button type="button" class="cursor-interaction" data-action="queue-review">Вернуться к этой идее позже</button>')+"</div>";
+      }else if(st.revealed&&similar){
+        content+=confirmed?'<p class="status-note">Похожий пример уже получился самостоятельно. Здесь ещё нужно ответить.</p>':
+          '<div class="help-links">'+similarButton(similar,"Попробовать похожий пример самостоятельно")+'</div>';
       }else if(st.revealed&&family){
-        content+='<div class="help-links"><button type="button" class="cursor-interaction" data-action="variant" data-family="'+esc(family.id)+'">Попробовать другой пример</button></div>';
+        content+='<div class="help-links"><button type="button" class="cursor-interaction" data-action="variant" data-family="'+esc(family.id)+'">'+(resumeLabel||"Попробовать другой пример")+'</button></div>';
       }
       if(current&&t.learningMode==="creative")content+='<div class="optional-step"><span class="status-note">Это исследовательский шаг по желанию.</span><button type="button" class="ghost cursor-interaction" data-action="skip-workshop">Пропустить мастерскую</button></div>';
       if(top.assessment!=="written-steps"&&(t.learningMode||state.mode)!=="creative"&&answerFormat&&practiceResult(t)){
@@ -741,7 +910,7 @@
       return '<option value="'+esc(q.id)+'"'+(q.id===state.topic?" selected":"")+'>'+esc(q.title)+'</option>';
     }).join("")+'</select></div><div class="heading"><h1>'+esc(top.title)+'</h1></div>'+
     (state.backStack.length?'<button type="button" class="ghost return-link cursor-interaction" data-action="return">Вернуться к прежнему заданию</button>':"")+
-    '<div class="stage">'+content+'</div><details class="topic-about"><summary>Что разберём в этой теме</summary><p class="goal">'+esc(top.goal)+'</p>'+(top.writtenWorkNote?'<p class="written-work-note">'+esc(top.writtenWorkNote)+'</p>':"")+'</details>'+sourceLinksHTML(top)+
+    baseDivisionHTML()+'<div class="stage">'+content+'</div><details class="topic-about"><summary>Что разберём в этой теме</summary><p class="goal">'+esc(top.goal)+'</p>'+(top.writtenWorkNote?'<p class="written-work-note">'+esc(top.writtenWorkNote)+'</p>':"")+'</details>'+sourceLinksHTML(top)+
     '<nav class="modes" aria-label="Как заниматься"><button type="button" class="cursor-interaction" data-action="mode" data-mode="quick" aria-pressed="'+(!current&&state.mode==="quick")+'">Потренироваться</button><button type="button" class="cursor-interaction" data-action="mode" data-mode="creative" aria-pressed="'+(!current&&state.mode==="creative")+'">Разобраться в теме</button></nav>'+
     '<button type="button" class="ghost map-toggle cursor-interaction" data-action="map" aria-expanded="'+state.map+'">'+(state.map?"Свернуть карту навыков":"Открыть карту навыков")+'</button>'+(state.map?mapHTML():"")+seriesPickerHTML()+
     reviewsHTML()+'<footer class="footer"><span>'+(storageAvailable?"Ответы и подсказки сохраняются в этом браузере. В кабинет они не передаются.":"Ответы и подсказки доступны в этой открытой вкладке.")+'</span></footer>'+teacherHTML();
@@ -769,7 +938,13 @@
   }
 
   function answerField(st,label,unit){
-    return '<div class="controls"><div class="field"><label for="skill-answer">'+esc(label||"Ваш ответ")+(unit?" · "+esc(unit):"")+'</label><input id="skill-answer" type="text" inputmode="decimal" autocomplete="off" data-field="answer" value="'+esc(st.answer)+'" aria-describedby="answer-format"><span class="status-note" id="answer-format">Можно ввести дробь через / или десятичное число.</span></div></div>';
+    var field='<input id="skill-answer" type="text" inputmode="decimal" autocomplete="off" data-field="answer" value="'+esc(st.answer)+'" aria-describedby="answer-format">';
+    if(stepFor(task())){
+      field='<div class="step-input">'+field+
+        '<button type="button" class="cursor-interaction" data-action="step-sign" aria-label="Поменять знак числа">±</button>'+
+        '<button type="button" class="cursor-interaction" data-action="step-fraction" aria-label="Вставить дробную черту">/</button></div>';
+    }
+    return '<div class="controls"><div class="field"><label for="skill-answer">'+esc(label||"Ваш ответ")+(unit?" · "+esc(unit):"")+'</label>'+field+'<span class="status-note" id="answer-format">Можно ввести дробь через / или десятичное число.</span></div></div>';
   }
   function examFormatHTML(t,s,spec){
     var html='<details class="exam-format"'+(s.examOpen?" open":"")+'><summary>Потренировать запись ответа</summary><p class="status-note">Это запись уже найденного ответа. Она учитывается отдельно от решения задачи.</p><p>'+esc(spec.instruction)+'</p>';
@@ -800,9 +975,9 @@
         '<button type="button" class="cursor-interaction" data-action="sub-minus" aria-label="Добавить или убрать минус в начале">−</button></div>'+
         '<span class="status-note" id="answer-format">Введи число. Кнопка «−» меняет знак.</span>';
     }
-    if(t.type==="number")return h+answerField(s,"Ваш ответ",t.unit);
-    if(t.type==="choice"||t.type==="multi")return h+(t.type==="multi"?'<span class="status-note">Можно выбрать несколько вариантов.</span>':"")+'<div class="options">'+t.options.map(function(o,i){return '<button type="button" class="cursor-interaction" data-action="option" data-index="'+i+'" aria-pressed="'+(s.selected.indexOf(i)>=0)+'">'+esc(o.text)+'</button>';}).join("")+"</div>";
-    if(t.type==="order")return h+'<div class="order-list">'+s.order.map(function(text,i){return '<div class="order-row"><span class="step">'+esc(text)+'</span><button type="button" class="cursor-interaction" data-action="up" data-index="'+i+'" aria-label="Поднять шаг '+(i+1)+'"'+(i===0?" disabled":"")+'>↑</button><button type="button" class="cursor-interaction" data-action="down" data-index="'+i+'" aria-label="Опустить шаг '+(i+1)+'"'+(i===s.order.length-1?" disabled":"")+'>↓</button></div>';}).join("")+"</div>";
+    if(t.type==="number")return h+answerField(s,"Ответ",t.unit);
+    if(t.type==="choice"||t.type==="multi")return h+(t.type==="multi"?'<span class="status-note">Можно выбрать несколько вариантов.</span>':"")+'<div class="options">'+t.options.map(function(o,i){return '<button type="button" class="cursor-interaction" data-action="option" data-index="'+i+'" aria-pressed="'+(s.selected.indexOf(i)>=0)+'">'+overviewMath(t,o.text)+'</button>';}).join("")+"</div>";
+    if(t.type==="order")return h+'<div class="order-list">'+s.order.map(function(text,i){return '<div class="order-row"><span class="step">'+overviewMath(t,text)+'</span><button type="button" class="cursor-interaction" data-action="up" data-index="'+i+'" aria-label="Поднять шаг '+(i+1)+'"'+(i===0?" disabled":"")+'>↑</button><button type="button" class="cursor-interaction" data-action="down" data-index="'+i+'" aria-label="Опустить шаг '+(i+1)+'"'+(i===s.order.length-1?" disabled":"")+'>↓</button></div>';}).join("")+"</div>";
     if(t.type==="match"){
       var rights=(t.matchOptions||t.pairs.map(function(p){return p.right;})).slice();
       if(!t.matchOptions){var random=0;String(t.id).split("").forEach(function(c){random=(Math.imul(random,31)+c.charCodeAt(0))>>>0;});for(var q=rights.length-1;q>0;q--){random=(Math.imul(random,1664525)+1013904223)>>>0;var j=random%(q+1),temp=rights[q];rights[q]=rights[j];rights[j]=temp;}}
@@ -1646,7 +1821,10 @@
   // difference. An extra selection takes priority over an omitted one.
   function mistakeQuestion(t,s){
     var rows=t.diagnostics||(window.OGE_MISTAKES||{})[t.id];
-    if(!Array.isArray(rows))return "";
+    if(!Array.isArray(rows)){
+      if(t.familyId&&t.type==="choice")return window.OGE_SERIES_HELP?.mistake(t,s.selected[0],evaluate)||"";
+      return "";
+    }
     var row;
     if(t.type==="number"||t.type==="numberline"){
       var value=evaluate(s.answer);
@@ -1683,7 +1861,7 @@
     if(diagnostic)message=diagnostic;
     if(diagnostic&&!sub&&!geometryTask(t))s.diagnosedAnswer=fingerprint;
     else delete s.diagnosedAnswer;
-    if(s.diagnosedAnswer||sub){s.hint=false;s.revealed=false;}
+    if(s.diagnosedAnswer||sub||stepFor(t)){s.hint=false;s.revealed=false;}
     if(sub){
       delete s.subPoint;
       if(!result.ok){
@@ -1720,12 +1898,39 @@
       }
     }
     var linked=run()&&run().followUpFor;
-    if(linked&&owns(state.taskStates,linked)&&run().fresh&&result.ok&&!s.helpUsed)state.taskStates[linked].followUpDone=true;
+    if(linked&&owns(state.taskStates,linked)&&run().fresh&&!alreadySolved&&result.ok&&!s.helpUsed)state.taskStates[linked].followUpDone=true;
     render();
   }
   root.addEventListener("click",function(e){
     var b=e.target.closest("button[data-action]");if(!b)return;var action=b.dataset.action,t=task(),s=t?ts(t):null,i=Number(b.dataset.index);
     if(action==="check"){check();return;}
+    if(action==="step-sign"||action==="step-fraction"){
+      var answer=root.querySelector(".step-input input");
+      if(!answer)return;
+      if(action==="step-sign"){
+        answer.value=/^[−–-]/.test(answer.value)?answer.value.slice(1):"−"+answer.value;
+        answer.setSelectionRange(answer.value.length,answer.value.length);
+      }else{
+        answer.setRangeText("/",answer.selectionStart,answer.selectionEnd,"end");
+      }
+      answer.dispatchEvent(new Event("input",{bubbles:true}));
+      answer.focus();return;
+    }
+    if(action==="step-return"){
+      var field=root.querySelector('#skill-answer, [data-action="option"], .match-row select, .order-row button:not(:disabled)');
+      if(field){
+        field.focus({preventScroll:true});
+        if(field.scrollIntoView)field.scrollIntoView({block:"center"});
+      }
+      return;
+    }
+    if(action==="try-step"){
+      if(!s||!s.hint||s.revealed||!stepFor(t)||(i!==0&&i!==1))return;
+      s.stepChoice=i;
+      // Opening help already recorded the hint. Never submit an intermediate
+      // choice as a main attempt or overwrite the learner's own answer.
+      render(true);return;
+    }
     if(action.startsWith("sub-")&&t){
       var guide=substitution(t);if(!guide)return;
       if(action==="sub-minus"){
@@ -1752,13 +1957,16 @@
     if(action==="route"){openRoute(b.dataset.route,b.dataset.fresh==="true");state.feedback=null;render();return;}
     if(action==="open-task"||action==="variant"){
       var origin=b.dataset.followUp;
-      if(action==="variant"&&!run()&&t&&state.mode==="quick"&&b.closest(".task"))origin=t.id;
+      if(action==="variant"&&t&&b.closest(".task")){
+        if((!run()&&state.mode==="quick")||(state.activeRun==="task:"+t.id&&topic().overviewTaskIds.includes(t.id)))origin=t.id;
+        else if(run()&&run().followUpFor)origin=run().followUpFor;
+      }
       if(origin&&action==="open-task"&&b.dataset.task==="retry-"+origin){
         // A completed replay starts with empty controls. Keep the guidance record in progress.
         var priorRun=state.runs["task:"+b.dataset.task];
         if(priorRun&&priorRun.cursor===1)delete state.taskStates[b.dataset.task];
       }
-      if(action==="open-task")openTask(b.dataset.task);else {
+      if(action==="open-task")openTask(b.dataset.task,origin);else {
         var card=origin||(t&&b.closest(".task")?t.id:null);
         openVariant(b.dataset.family,null,card);
       }
@@ -1793,6 +2001,7 @@
     if(action==="creative"||action==="open-creative"){if(run()||action==="open-creative")rememberContext();state.activeRun=null;state.mode="creative";state.creativeIndices[state.topic]=i;}
     if(action==="restart"){state.activeRun=null;state.indices[state.topic]=0;overview(topic()).forEach(function(q){delete state.taskStates[q.id];});}
     if(action==="next"){
+      if(t&&t.step&&run()?.followUpFor&&state.backStack.length){returnContext();render();return;}
       if(!run()&&state.mode==="quick"&&s)s.overviewResult=s.helpUsed?"guided":"independent";
       if(!run()&&state.mode==="creative" && index()+1>=list().length)state.mode="quick";else setIndex(index()+1);
     }
@@ -1802,13 +2011,14 @@
       if(s.hint){
         noteHelp(t,false);
         var guided=substitution(t);
+        if(stepFor(t))s.revealed=false;
         if(guided){
           if(!s.subStep)guided.begin(s);
           s.revealed=false;
         }
       }
     }
-    if(action==="solution"){s.revealed=!s.revealed;if(s.revealed){noteHelp(t,true);if(substitution(t))s.hint=false;}}
+    if(action==="solution"){s.revealed=!s.revealed;if(s.revealed){noteHelp(t,true);if(substitution(t)||stepFor(t))s.hint=false;}}
     if(["option","probe","model","up","down","sign","cancel","partition","ball"].indexOf(action)>=0){s.examFeedback=null;s.formatSucceeded=false;}
     if(action==="option"){
       if(t.type==="choice")s.selected=[i];

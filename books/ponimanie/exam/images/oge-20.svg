@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Нулевое произведение даёт два случая. Из первого множителя получаем 4, из второго 1. При делении на первый множитель теряется корень 4.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="47,105 265,105 265,218 47,218" stroke="none" stroke-width="0" fill="#ffd1ab"/>
+    <polyline points="228,65 156,97" stroke="#a33c1e" stroke-width="3.2" fill="none"/>
+    <polyline points="164.1,86.83 156,97 168.98,97.8" stroke="#a33c1e" stroke-width="3.2" fill="none"/>
+    <text x="156" y="148" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#123337">x − 4 = 0</text>
+    <text x="156" y="196" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="700" fill="#123337">x = 4</text>
+    <polygon points="335,105 553,105 553,218 335,218" stroke="none" stroke-width="0" fill="#b6e5d9"/>
+    <polyline points="372,65 444,97" stroke="#006456" stroke-width="3.2" fill="none"/>
+    <polyline points="431.02,97.8 444,97 435.9,86.83" stroke="#006456" stroke-width="3.2" fill="none"/>
+    <text x="444" y="148" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#123337">x − 1 = 0</text>
+    <text x="444" y="196" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="700" fill="#123337">x = 1</text>
+    <text x="300" y="47" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" font-weight="700" fill="#123337">(x − 4)(x − 1) = 0</text>
+    <text x="300" y="169" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">или</text>
+  </g>
+</svg>

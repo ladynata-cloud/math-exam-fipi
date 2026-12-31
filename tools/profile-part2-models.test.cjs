@@ -15,7 +15,7 @@ test('18 substantive methods, six unique tasks each, complete proof and help pat
  const ids=new Set();
  for(const l of lessons){assert.equal(l.tasks.length,6);assert.ok(l.theory.length>=3);assert.ok(l.prerequisites.length);
   for(const p of l.prerequisites){const file=p.href.split('#')[0].split('?')[0];assert.ok(fs.existsSync(path.join(__dirname,'..',file)),p.href);}
-  for(const t of l.tasks){assert.ok(!ids.has(t.id));ids.add(t.id);assert.ok(t.prompt.length>80);assert.equal(t.steps.length,3);assert.ok(t.final.length>=2);assert.ok(t.solution.length>=3);assert.equal(t.proof.criteria.length,4);for(const s of t.steps){assert.ok(s.answers.length);assert.ok(s.hint);assert.ok(s.explanation);}for(const f of t.final){assert.ok(f.answers.every(x=>typeof x==='string'||Number.isFinite(x)));}}
+  for(const t of l.tasks){assert.ok(!ids.has(t.id));ids.add(t.id);assert.ok(t.prompt.length>80);assert.equal(t.steps.length,l.id==='param-system'?7:3,t.id);assert.ok(t.final.length>=2);assert.ok(t.solution.length>=3);assert.equal(t.proof.criteria.length,4);for(const s of t.steps){assert.ok(s.answers.length);assert.ok(s.hint);assert.ok(s.explanation);}for(const f of t.final){assert.ok(f.answers.every(x=>typeof x==='string'||Number.isFinite(x)));}}
  }
  assert.equal(ids.size,108);
 });

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">В исходной задаче H между A и B, высота CH равна 12, стороны AC и BC равны 13 и 15.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="169,199 365,199 239,31" stroke="#006456" stroke-width="3.5" fill="#eef6f3"/>
+    <polyline points="239,31 239,199" stroke="#a33c1e" stroke-width="2.8" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="239,185 253,185 253,199" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <text x="169" y="229" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">A</text>
+    <text x="365" y="229" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">B</text>
+    <text x="239" y="229" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">H</text>
+    <text x="213" y="39" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">C</text>
+    <text x="215" y="155" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">12</text>
+    <text x="172" y="116" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">13</text>
+    <text x="335" y="112" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">15</text>
+    <text x="475" y="99" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Вначале</text>
+    <text x="475" y="141" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">A → H → B</text>
+  </g>
+</svg>

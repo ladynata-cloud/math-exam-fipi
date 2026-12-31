@@ -197,55 +197,88 @@ const papers=[
   'Обоснованы ограничения на чётность и проверены все подходящие делители. Для найденных сумм проверены корни.'
  ]
 ];
+const full=root.Profile19Papers||{};
+const fullIds=Object.keys(full).map(Number).sort((a,b)=>a-b);
+const briefTopics=['НОД и НОК','Перестановка цифр','Упаковка','Запрещённые суммы','Ходы и разность','Клетки доски','Разные числа с заданной суммой','Изменение среднего','Произведение цифр','Соседние тройки','Тест с пропусками','Корни уравнения'];
 const paperUrl=id=>paperPath+'/'+id;
 const paperKey=id=>'written.v1.'+id;
 const paperTime=3*86400000;
 const paperRead=(a,id)=>{
  const raw=a.read(paperKey(id));
  const attempts=Array.isArray(raw?.attempts)?raw.attempts.filter(r=>typeof r?.text==='string'&&r.text.trim()&&Number.isFinite(r.time)):[];
- return {attempts,draft:clean(raw?.draft,8000),editing:!attempts.length||raw?.editing===true};
+ const parts=Array.from({length:3},(_,j)=>clean(raw?.parts?.[j],8000));
+ return {attempts,draft:clean(raw?.draft,full[id]?24200:8000),editing:!attempts.length||raw?.editing===true,parts};
 };
-const duePaper=(a,id)=>{
- const last=paperRead(a,id).attempts.at(-1);
- return last&&Date.now()-last.time>=paperTime&&!paperRead(a,id+1).attempts.length;
-};
-function nextPaper(a,first=1){
+function retryDate(a,id){
+ if(id%2||paperRead(a,id).attempts.length)return 0;
+ const prior=paperRead(a,id-1).attempts.at(-1);
+ return prior?prior.time+paperTime:0;
+}
+function nextPaper(a,first){
  const one=paperRead(a,first),two=paperRead(a,first+1);
  if(one.draft)return first;
  if(two.draft)return first+1;
  return one.attempts.length&&!two.attempts.length?first+1:first;
 }
+// Only direct links with a recognisable mathematical connection. For other
+// cases let the learner select a topic instead of inferring it from a letter.
+const relatedPairs={
+ 1:[1,3,6,19,20,46,92,105,112],3:[8,10,11,13,57,99],5:[15,18,53],
+ 7:[26,75],9:[29,30,31,32,35,85,86,89],11:[39,79,81],13:[22,23,25,43,45,59,67,69],
+ 15:[54],17:[12,47,55,56,58,97],19:[14,60],21:[63,64,65,66],23:[48],
+ 25:[16,78,104,109],27:[9,98],29:[28,36,74,77],31:[7,61,91],
+ 33:[51,52],35:[113],37:[4,5,21,24,33,40,50,62,93,95,103,107,108],39:[37,82,83]
+};
 function relatedPaper(p,a){
- const family=p.old?(p.t.id[0]==='G'&&+p.t.id.slice(1)>=5?'L':p.t.id[0]):
-  ({O:'D',P:'D',G:'F',H:'E',N:'L',C:'B',R:'C',S:'G'})[p.t.id[0]];
- return paperUrl(nextPaper(a,1+2*Math.max(0,'ABCDEFGHIJKL'.indexOf(family))));
+ const first=Number(Object.keys(relatedPairs).find(id=>relatedPairs[id].includes(p.n)));
+ if(!first||(!full[first]&&!papers[first-1]))return link(paperPath,'Выбрать письменную задачу','button');
+ const id=nextPaper(a,first),topic=full[id]?.topic||briefTopics[Math.floor((id-1)/2)];
+ return link(paperUrl(id),'Написать решение без подсказок · '+topic,'button');
 }
+const dateLabel=time=>new Date(time).toLocaleDateString('ru-RU');
+const repeatLabel=(a,id)=>{
+ const due=retryDate(a,id);
+ return !due?'Другое условие':Date.now()>=due?'Пора повторить':'Повторить с '+dateLabel(due);
+};
 function paperIndex(el,a){
  let draft=0,due=0,empty=0;
- const cards=papers.map((_,i)=>{
-  const id=i+1,r=paperRead(a,id);
+ function card(id){
+  const r=paperRead(a,id),repeat=retryDate(a,id);
   if(!draft&&r.draft)draft=id;
-  if(!due&&!r.draft&&i%2&&duePaper(a,i))due=id;
-  if(!empty&&!r.attempts.length&&i%2===0)empty=id;
-  const caption=r.draft?'Продолжить запись':r.attempts.length?'Работ для учителя · '+r.attempts.length:duePaperAt(id)?'Пора повторить':i%2?'Другое условие':'Написать решение';
-  function duePaperAt(n){return i%2&&duePaper(a,n-1)}
+  if(!due&&!r.draft&&repeat&&Date.now()>=repeat)due=id;
+  if(!empty&&!r.attempts.length&&id%2)empty=id;
+  const caption=r.draft?'Продолжить запись':r.attempts.length?'Работ для учителя · '+r.attempts.length:id%2?'Написать решение':repeatLabel(a,id);
   return '<a href="'+paperUrl(id)+'"><b>Задача '+id+'</b><span>'+caption+'</span></a>';
- });
+ }
+ function pair(id,topic){
+  return '<div><strong>'+esc(topic)+'</strong>'+card(id)+card(id+1)+'</div>';
+ }
+ const exams=fullIds.filter(id=>id%2).map(id=>pair(id,full[id].topic)).join('');
+ const brief=briefTopics.map((topic,i)=>pair(2*i+1,topic)).join('');
  const id=draft||due||empty;
  el.innerHTML='<div class="path">'+link(base,'← Все доводы')+link('#work19','К практикуму №19')+'</div>'+
   '<div class="pf-heading"><h1>№19 · Письменная работа</h1></div>'+
-  '<p>Реши одну задачу без подсказок. Передай учителю лист с обоснованием. Через три дня реши вторую задачу из той же пары.</p>'+
+  '<p>Реши первую задачу пары без подсказок. Сохрани запись для учителя. Через три дня проверь себя на второй задаче. Открыть её можно и раньше.</p>'+
   (id?link(paperUrl(id),(draft?'Продолжить':due?'Повторить':'Начать')+' · задача '+id+' →','button'):'')+
-  '<p class="mut">В задачах 21 и 22 есть все три пункта. Записанные решения хранятся отдельно от результатов карточек. Проверку проводит учитель.</p>'+
-  '<div class="pf-papers">'+cards.map((s,i)=>i%2?'':'<div>'+s+cards[i+1]+'</div>').join('')+'</div><p class="mut" data-save>'+a.recall()+'</p>';
+  '<p class="mut">Записи хранятся в этом браузере отдельно от карточек. Учитель проверяет доказательства и выставляет баллы.</p>'+
+  (exams?'<h2>Полные работы · а), б), в)</h2><p>В каждой работе три пункта. За обоснованные решения можно получить 1, 1 и 2 балла по учебным критериям.</p><div class="pf-exams">'+exams+'</div>':'')+
+  '<h2>Практика по темам</h2><p>Здесь можно отработать отдельный приём. В задачах 21 и 22 есть все три пункта.</p>'+
+  '<div class="pf-papers">'+brief+'</div><p class="mut" data-save>'+a.recall()+'</p>';
 }
+const partLabel=i=>'абв'[i]+')';
 function written(el,a,id){
- const [task,answer,solution,criteria]=papers[id-1];
+ const exam=full[id];
+ const [task,answer,solution,criteria]=papers[id-1]||[];
  const q=s=>el.querySelector(s),printer=el.parentElement.querySelector('.print-only');
  const k=paperKey(id),read=()=>JSON.stringify(a.read(k));
  let baseline=read(),s=paperRead(a,id),selected=s.attempts.length-1;
  const title='№19 · Письменная работа '+id;
  const attempt=()=>s.attempts[selected];
+ const studentText=()=>s.editing?s.draft:attempt().text;
+ const statement=exam?[exam.story,...exam.questions.map((v,j)=>partLabel(j)+' '+v)]:[task];
+ const stem=statement.map(p=>'<p>'+math(p)+'</p>').join('');
+ const copyText=()=>['MathExam · '+title,s.editing?'Черновик':'Попытка '+(selected+1)+' · '+dateLabel(attempt().time),
+  ...statement,'Моё решение',studentText(),'Доказательство проверяет учитель.'].join('\n\n');
  function save(){
   if(read()!==baseline){
    q('[data-write-warning]').hidden=false;
@@ -254,32 +287,70 @@ function written(el,a,id){
   a.write(k,s);baseline=read();
   return true;
  }
+ function rubric(){
+  if(!exam)return '<section><h2>Критерии</h2><p>'+esc(criteria)+'</p><p>Возможное решение. '+math(solution)+'</p><p>Ответ. '+esc(answer)+'</p><p>Другой верный способ также принимается.</p></section>';
+  return '<section class="pf-key"><h2>Для учителя · учебная шкала 1 + 1 + 2</h2>'+
+   '<p>Каждый критерий даёт один балл за обоснованный вывод. В пункте в) оцениваются два действия. Принимайте и другие верные способы.</p>'+
+   exam.solutions.map((sol,j)=>'<div><h3>'+partLabel(j)+' '+esc(exam.answers[j])+' · '+(j===2?'до 2 баллов':'1 балл')+'</h3>'+
+    '<p>'+math(sol)+'</p>'+exam.criteria.slice(j,j===2?4:j+1).map(c=>'<p class="pf-point">□ 1 балл. '+esc(c)+'</p>').join('')+'</div>').join('')+'</section>';
+ }
  function printView(teacher=false){
-  const text=s.editing?s.draft:attempt().text;
+  const text=studentText();
   const label=teacher?'Лист проверки для учителя':s.editing?(text.trim()?'Черновик':'Лист для решения'):'Работа для проверки';
-  printer.innerHTML='<article class="pf-report"><h1>'+title+'</h1><p><b>'+label+'</b>'+(s.editing?'':' · попытка '+(selected+1)+' · '+new Date(attempt().time).toLocaleDateString('ru-RU'))+'</p>'+
-   '<p>Ученик ________________________________ &nbsp; Дата ____________</p><p>'+math(task)+' Обоснуйте ответ.</p>'+
+  printer.innerHTML='<article class="pf-report"><h1>'+title+'</h1><p><b>'+label+'</b>'+(s.editing?'':' · попытка '+(selected+1)+' · '+dateLabel(attempt().time))+'</p>'+
+   '<p>Ученик ________________________________ &nbsp; Дата ____________</p>'+stem+'<p>Обоснуйте ответ.</p>'+
    (text.trim()?'<div class="pf-saved">'+esc(text)+'</div>':'<div class="pf-paper-space"></div>')+
-   (teacher?'<section><h2>Критерии</h2><p>'+esc(criteria)+'</p><p>Возможное решение. '+math(solution)+'</p><p>Ответ. '+esc(answer)+'</p><p>Другой верный способ также принимается.</p></section>':'')+
-   '<section class="pf-grade"><h2>Заполняет учитель</h2><p>Ответ ____________________ &nbsp; Полнота обоснования ____________________</p>'+
-   '<p>Что доработать ____________________________________________________</p><p>Отметка __________ &nbsp; Подпись __________________ &nbsp; Дата ____________</p></section></article>';
+   (teacher?rubric():'')+
+   '<section class="pf-grade"><h2>Заполняет учитель</h2>'+(exam?'<p>а) ____ из 1 &nbsp; б) ____ из 1 &nbsp; в) ____ из 2 &nbsp; Всего ____ из 4</p>':'<p>Ответ ____________________ &nbsp; Полнота обоснования ____________________</p>')+
+   '<p>Что доработать ____________________________________________________</p><p>Подпись __________________ &nbsp; Дата ____________</p></section></article>';
+ }
+ function bindReport(){
+  const status=q('[data-report-state]');
+  const note=msg=>{status.textContent=msg};
+  const text=copyText(),filename='MathExam-19-'+id+'-'+(selected+1)+'.txt';
+  q('[data-pf="download"]').onclick=()=>{
+   const address=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}));
+   const anchor=document.createElement('a');anchor.href=address;anchor.download=filename;
+   document.body.append(anchor);anchor.click();anchor.remove();
+   root.setTimeout(()=>URL.revokeObjectURL(address),30000);
+   note('Прикрепи файл '+filename+' к сообщению учителю.');
+  };
+  q('[data-pf="copy"]').onclick=async()=>{
+   try{await root.navigator.clipboard.writeText(text);note('Скопировано. Вставь текст в сообщение учителю.')}
+   catch{
+    note('Скопируй выделенный текст и вставь его в сообщение учителю.');
+    const area=q('[data-report-copy]');area.hidden=false;area.value=text;area.focus();area.select();
+   }
+  };
+  const share=q('[data-pf="share"]');
+  if(share)share.onclick=async()=>{
+   try{await root.navigator.share({title,text});note('Проверь отправку в выбранном приложении.')}
+   catch(error){note(error.name==='AbortError'?'Отправка отменена.':'Можно скопировать текст или скачать файл для учителя.')}
+  };
  }
  function paint(){
   const history=s.attempts.length;
+  const inputs=exam?exam.questions.map((question,i)=>'<label class="pf-part"><b>'+partLabel(i)+' '+math(question)+'</b>'+
+    '<textarea rows="'+(i===2?5:3)+'" maxlength="8000" data-paper-part="'+i+'" '+(i===0?'data-write-text':'')+' placeholder="Запиши рассуждение и ответ."></textarea></label>').join(''):
+    '<label>Решение и ответ<textarea data-write-text rows="8" required maxlength="8000" placeholder="Запиши все рассуждения или распечатай лист."></textarea></label>';
   el.innerHTML='<div class="path">'+link(paperPath,'← Все письменные задачи')+link(base,'К карточкам')+'</div>'+
-   '<div class="pf-heading"><h1>'+title+'</h1></div><section class="box pf-stem"><p>'+math(task)+'</p><b>Обоснуй ответ. Можно выбрать любой способ.</b></section>'+
-   '<section class="box pf-writing">'+(history?'<label>Мои записи<select data-write-select>'+s.attempts.map((r,i)=>'<option value="'+i+'">Попытка '+(i+1)+' · '+new Date(r.time).toLocaleDateString('ru-RU')+'</option>').join('')+
+   '<div class="pf-heading"><h1>'+title+'</h1></div><section class="box pf-stem">'+stem+
+   '<b>'+(exam?'Обоснуй каждый ответ.':'Обоснуй ответ.')+' Можно выбрать любой способ.</b></section>'+
+   '<section class="box pf-writing">'+(history?'<label>Мои записи<select data-write-select>'+s.attempts.map((r,i)=>'<option value="'+i+'">Попытка '+(i+1)+' · '+dateLabel(r.time)+'</option>').join('')+
     (s.editing||s.draft?'<option value="draft">Черновик</option>':'')+'</select></label>':'')+
-   (s.editing?'<form><label>Решение и ответ<textarea data-write-text rows="8" required maxlength="8000" placeholder="Запиши все рассуждения или распечатай лист."></textarea></label>'+
-    '<p class="mut">Проверь запись. Сохранённую попытку можно открыть и распечатать. Для исправлений начни новую запись.</p>'+
+   (s.editing?'<form>'+inputs+
+    '<p class="mut">'+(exam?'Можно сдать часть решения. Пустые пункты будут помечены как пропущенные. ':'')+'Для исправлений после сохранения начни новую попытку.</p>'+
     '<button type="submit">Сохранить для учителя</button></form>':
-    '<p class="pf-saved">'+esc(attempt().text)+'</p><p role="status">Запись для проверки готова. Распечатай её или сохрани как PDF и передай учителю. Сайт не отправляет работу и не выставляет оценку.</p>')+
+    '<p class="pf-saved">'+esc(attempt().text)+'</p><p role="status">Запись для проверки готова. Самостоятельно передай её учителю. Сайт не отправляет работу и не выставляет оценку.</p>'+
+    '<div class="pf-actions">'+(root.navigator?.share?button('share','Поделиться','button'):'')+button('copy','Скопировать для учителя')+button('download','Скачать решение · TXT')+'</div>'+
+    '<p role="status" data-report-state></p><textarea data-report-copy hidden readonly rows="6" aria-label="Текст для учителя"></textarea>')+
    '<div class="pf-actions">'+button('paper',s.editing&&!s.draft?'Распечатать условие':'Печать или PDF','button')+
     (s.editing?'':button('again',s.draft?'Продолжить черновик':'Новая попытка'))+'</div>'+
    '<div data-write-warning class="oops" role="alert" hidden>В другой вкладке запись изменилась. Скопируй свой текст или сохрани его в PDF до загрузки другой версии. '+button('refresh','Загрузить сохранённое')+'</div>'+
    '<small data-save>'+a.recall()+'</small></section>'+
-   (s.editing?'':'<div class="pf-actions">'+link(paperUrl(id%2?id+1:id-1),id%2?'Через три дня · задача '+(id+1):'К первой задаче пары')+'</div>'+
-    '<details class="pf-notes"><summary>Для учителя</summary><p>В листе проверки есть ответ и пример доказательства. Отметку учитель ставит на листе.</p>'+button('rubric','Печать с критериями')+'</details>');
+   (s.editing?'':'<div class="pf-actions">'+link(paperUrl(id%2?id+1:id-1),id%2?repeatLabel(a,id+1)+' · задача '+(id+1):'К первой задаче пары')+'</div>'+
+    '<details class="pf-notes"><summary>Для учителя</summary><p>В листе проверки есть ответ и пример доказательства. Отметку ставит учитель.</p>'+button('rubric','Печать с критериями')+
+    (exam?'<details><summary>Посмотреть разбор и критерии</summary>'+rubric()+'</details>':'')+'</details>');
   const select=q('[data-write-select]');
   if(select){
    select.value=s.editing?'draft':String(selected);
@@ -292,23 +363,29 @@ function written(el,a,id){
   q('[data-pf="paper"]').onclick=()=>{printView();root.print()};
   q('[data-pf="refresh"]').onclick=()=>written(el,a,id);
   if(s.editing){
-   const area=q('[data-write-text]');
-   area.value=s.draft;
-   area.oninput=()=>{
-    area.setCustomValidity('');s.draft=area.value;
+   const areas=[...el.querySelectorAll('form textarea')];
+   function update(){
+    areas[0].setCustomValidity('');
+    if(exam){
+     s.parts=areas.map(v=>v.value);
+     s.draft=s.parts.some(v=>v.trim())?s.parts.map((v,j)=>partLabel(j)+' '+(v.trim()||'Пропущено')).join('\n\n'):'';
+    }else s.draft=areas[0].value;
     q('[data-pf="paper"]').textContent=s.draft.trim()?'Печать или PDF':'Распечатать условие';
     if(!save()&&select)select.disabled=true;
     printView();
-   };
+   }
+   areas.forEach((area,j)=>{area.value=exam?s.parts[j]:s.draft;area.oninput=update;});
    q('form').onsubmit=e=>{
     e.preventDefault();
-    if(!area.value.trim()){area.setCustomValidity('Запиши решение перед сохранением.');area.reportValidity();return}
+    update();
+    if(!s.draft.trim()){areas[0].setCustomValidity('Запиши решение перед сохранением.');areas[0].reportValidity();return}
     const prev=s;
-    s={attempts:[...s.attempts,{time:Date.now(),text:area.value}],draft:'',editing:false};
+    s={attempts:[...s.attempts,{time:Date.now(),text:s.draft}],draft:'',editing:false,parts:['','','']};
     if(!save()){s=prev;return}
     selected=s.attempts.length-1;paint();q('[data-pf="paper"]').focus();
    };
   }else{
+   bindReport();
    q('[data-pf="again"]').onclick=()=>{s.editing=true;paint();q('[data-write-text]').focus()};
    q('[data-pf="rubric"]').onclick=()=>{printView(true);try{root.print()}finally{printView()}};
   }
@@ -332,7 +409,7 @@ function home(el,a,all){
   '<section class="hero"><div><small>ПРАКТИКУМ №19 · '+count+' из '+all.length+'</small><h1>Какой довод верен?</h1>'+
   '<p>Найди ошибку, проверь один шаг и примени идею в новой задаче.</p></div>'+
   link(address(first),(due(first)?'Повторить без ответов':started(first)?'Продолжить':'Попробовать')+' '+fmt(first.n)+' →','button')+'</section>'+
-  '<div class="pf-actions">'+link(paperPath,'Написать решение без подсказок →','button')+'<span>12 пар задач · проверяет учитель</span></div>'+
+  '<div class="pf-actions">'+link(paperPath,'Написать решение без подсказок →','button')+'<span>'+((papers.length+fullIds.length)/2)+' пар задач · проверяет учитель</span></div>'+
   '<section class="pf-research"><h2>Четыре опыта с изменёнными условиями</h2><div class="pf-labs">'+
   Object.entries(deep).map(([n,t])=>'<a href="'+lab(n)+'"><small>'+fmt(n)+(accomplished(a.read(key('d'+n)))?' · пройдено':'')+'</small><b>'+esc(t.short)+' →</b></a>').join('')+'</div></section>'+
   '<div class="tools"><label>Номер, тема или метод<input type="search" data-find maxlength="75" placeholder="Например, 22 или остатки"></label>'+
@@ -488,7 +565,7 @@ function lesson(el,a,all,p,from){
     '<div class="pf-checks">'+checks.map((v,j)=>'<label><input type="checkbox" '+(state.check[j]?'checked':'')+'>'+esc(v)+'</label>').join('')+'</div>'+
     '<details class="pf-notes"><summary>Сверить обоснование</summary>'+ (L?math(r.proof):'<p>'+math(r.why)+'</p><p>'+math(r.fix[3])+'</p><p>'+math(r.change[3])+'</p>')+'</details>'+
     (state.first?'<details><summary>Мой предыдущий довод</summary><p class="pf-saved">'+esc(state.first)+'</p></details>':'')+
-    '<div class="pf-actions">'+link(relatedPaper(p,a),'Написать решение без подсказок','button')+(!L&&isDeep(p.n)?link(lab(p.n),deep[p.n].short+' →','button'):'')+link(returnTo,'К исходной задаче')+link(path(next.n),'Следующий довод →','button')+'</div>'+
+    '<div class="pf-actions">'+relatedPaper(p,a)+(!L&&isDeep(p.n)?link(lab(p.n),deep[p.n].short+' →','button'):'')+link(returnTo,'К исходной задаче')+link(path(next.n),'Следующий довод →','button')+'</div>'+
     '<p class="mut">При повторе ответы скроются, предыдущий довод останется для сравнения.</p>'+button('retry','Пройти заново');
    bindNote();qa('.pf-checks input').forEach((b,j)=>b.onchange=()=>{state.check[j]=b.checked;save()});
    q('[data-pf="retry"]').onclick=()=>{
@@ -556,7 +633,7 @@ function render(container,[,n,arg],a){
  container.innerHTML='<div class="pf noprint"></div><div class="print-only"></div>';
  const el=container.firstElementChild;
  if(n==='write'){
-  if(/^[1-9]\d?$/.test(arg)&&papers[Number(arg)-1])written(el,a,Number(arg));else paperIndex(el,a);
+  if(/^[1-9]\d?$/.test(arg)&&(papers[Number(arg)-1]||full[arg]))written(el,a,Number(arg));else paperIndex(el,a);
  }else if(n==='deep'&&/^[1-9]\d{0,2}$/.test(arg)&&isDeep(arg)){
   const orig=all[Number(arg)-1],r=deep[arg];lesson(el,a,all,{...orig,row:r,text:r.story,title:r.title},'');
  }else if(/^[1-9]\d{0,2}$/.test(n)&&all[n-1])lesson(el,a,all,all[n-1],arg);

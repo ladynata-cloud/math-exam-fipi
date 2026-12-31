@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">В исходной задаче центры O и P находятся по одну сторону от общей касательной AB. Радиусы OA и PB перпендикулярны касательной.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="116" cy="117" r="88" stroke="#006456" stroke-width="2.8" fill="#eef6f3"/>
+    <circle cx="308" cy="173" r="32" stroke="#006456" stroke-width="2.8" fill="#eef6f3"/>
+    <polyline points="17,205 371,205" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="116,117 116,205" stroke="#34468b" stroke-width="3" fill="none"/>
+    <polyline points="308,173 308,205" stroke="#34468b" stroke-width="3" fill="none"/>
+    <polyline points="116,117 308,173" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="116,194 127,194 127,205" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="297,205 297,194 308,194" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <circle cx="116" cy="117" r="3.5" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <circle cx="308" cy="173" r="3.5" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="97" y="110" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">O</text>
+    <text x="357" y="181" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">P</text>
+    <text x="116" y="233" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">A</text>
+    <text x="308" y="233" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">B</text>
+    <text x="470" y="61" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Вначале</text>
+    <text x="470" y="110" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="400" fill="#123337">OA = 11</text>
+    <text x="470" y="152" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="400" fill="#123337">PB = 4</text>
+    <text x="470" y="194" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="400" fill="#123337">OP = 25</text>
+  </g>
+</svg>

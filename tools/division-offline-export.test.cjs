@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const {execFileSync} = require('node:child_process');
@@ -14,6 +15,15 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const entry = require('../downloads/trainers-manifest.json').trainers.find(x => x.slug === 'long-division-stepwise');
+
+test('changes to bundled resources and online decimal hints trigger the guided division workflow', () => {
+  const workflow = read('.github/workflows/division-guided-quality.yml');
+  const paths = workflow.split('    paths:')[1].split('  workflow_dispatch:')[0];
+  const patterns = [...paths.matchAll(/^ +- '([^']+)'/gm)].map(match => match[1]);
+  for (const name of [sourceFile, 'assets/oge-division-support.js', ...entry.inlineAssets.map(asset => asset.slice(1))]) {
+    assert.ok(patterns.some(pattern => path.posix.matchesGlob(name, pattern)), 'Missing CI trigger: ' + name);
+  }
+});
 
 test('the sanctioned source update is bound to only its exact navigator pair', () => {
   const raw = read(sourceFile), row = rollout.addedPages[sourceFile];
@@ -33,6 +43,45 @@ test('the exported HTML contains the current teaching and all bundled dependenci
     const encoded = asset.endsWith('.js') ? raw.replace(/<\/script/gi, '<\\/script') : raw.replace(/<\/style/gi, '<\\/style');
     assert.equal(hash(node.textContent), hash('\n' + encoded + '\n'), 'No stale or transformed implementation in the export: ' + asset);
   }
+});
+
+test('targeted rebuild retains the pupil handout and detects stale HTML, CSS, JS and ZIP without writing', t => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'division-export-'));
+  t.after(() => fs.rmSync(cwd, {recursive:true, force:true}));
+  const dir = path.dirname(file);
+  const student = path.join(dir, 'zero-in-quotient-student.zip');
+  const manifest = 'downloads/trainers-manifest.json';
+  const output = path.join(cwd, file);
+  for (const name of [manifest, sourceFile, student, ...entry.inlineAssets.map(asset => asset.slice(1))]) {
+    fs.mkdirSync(path.dirname(path.join(cwd, name)), {recursive:true});
+    fs.copyFileSync(path.join(root, name), path.join(cwd, name));
+  }
+  const unused = path.join(cwd, dir, 'obsolete.txt');
+  fs.writeFileSync(unused, 'old build');
+  const run = mode => execFileSync(process.execPath, [
+    path.join(root, 'scripts/build-trainer-downloads.mjs'), '--only=' + entry.slug, mode
+  ], {cwd, stdio:'pipe', encoding:'utf8'});
+  const build = () => run('--downloads-only');
+  const check = () => run('--check-inline');
+  build();
+  assert.equal(fs.existsSync(unused), false);
+  assert.equal(hash(fs.readFileSync(output)), hash(read(file)));
+  check();
+  const before = fs.readFileSync(path.join(cwd, manifest), 'utf8');
+  const changed = ['trainers/oge-basics/navigation-minimal.css', 'trainers/oge-basics/navigation-minimal.js', 'assets/oge-wayfinding.js'];
+  for (const name of changed) fs.appendFileSync(path.join(cwd, name), '\n/* regression probe */\n');
+  assert.throws(check, error => error.status === 1 && changed.every(name => error.stderr.includes(name)));
+  assert.equal(hash(fs.readFileSync(output)), hash(read(file)));
+  assert.equal(fs.readFileSync(path.join(cwd, manifest), 'utf8'), before);
+  build();
+  check();
+  assert.notEqual(hash(fs.readFileSync(output)), hash(read(file)));
+  fs.copyFileSync(path.join(root, entry.package), path.join(cwd, entry.package));
+  assert.throws(check, /ZIP must contain one byte-identical/);
+  build();
+  check();
+  assert.equal(hash(fs.readFileSync(path.join(cwd, student))), hash(fs.readFileSync(path.join(root, student))));
+  assert.equal(hash(fs.readFileSync(path.join(cwd, sourceFile))), hash(read(sourceFile)));
 });
 
 test('the ZIP includes byte-identical current HTML and its adaptation prompt', () => {

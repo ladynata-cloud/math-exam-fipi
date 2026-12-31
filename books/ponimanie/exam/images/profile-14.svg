@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Вид на основание сверху. Перпендикуляр BH идёт из B к диагонали AC. При сторонах 8 и 6 длина AC равна 10, а BH равно 4,8.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="52,202 276,202 276,34" stroke="none" stroke-width="3" fill="#b6e5d9"/>
+    <polygon points="52,202 276,202 276,34 52,34" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="52,188 66,188 66,202" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="262,202 262,188 276,188" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="276,48 262,48 262,34" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="66,34 66,48 52,48" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="52,202 276,34" stroke="#006456" stroke-width="4" fill="none"/>
+    <polyline points="276,202 195.36,94.48" stroke="#a33c1e" stroke-width="4" fill="none"/>
+    <polyline points="206.56,86.08 214.96,97.28 203.76,105.68" stroke="#a33c1e" stroke-width="2.3" fill="none"/>
+    <text x="32" y="214" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">A</text>
+    <text x="295" y="222" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">B</text>
+    <text x="295" y="36" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">C</text>
+    <text x="32" y="36" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">D</text>
+    <text x="184.36" y="81.48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">H</text>
+    <text x="164" y="231" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">8</text>
+    <text x="298" y="126" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">6</text>
+    <text x="451" y="54" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">Вид сверху</text>
+    <text x="451" y="107" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#123337">AC = 10</text>
+    <text x="451" y="150" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#123337">BH ⊥ AC</text>
+    <text x="451" y="201" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#a33c1e">BH = 48/10 = 4,8</text>
+  </g>
+</svg>

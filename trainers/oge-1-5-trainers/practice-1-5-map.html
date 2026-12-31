@@ -164,6 +164,8 @@
     color: var(--gold); margin-bottom: 4px;
   }
 
+  .plots-link { display:inline-block; padding:12px 0; color:#176747; font-weight:600; }
+  #plots { scroll-margin-top:16px; }
   .foot {
     margin-top: 72px; padding-top: 32px;
     border-top: 1px solid var(--line);
@@ -202,6 +204,7 @@
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="/assets/oge-practical-week.css">
 </head>
 <body data-practical-page="map">
 <nav class="oge-wayfinding" aria-label="Навигация ОГЭ"><a href="/trainers/oge-course/">← Все темы ОГЭ</a><a href="/">Главная</a></nav>
@@ -213,6 +216,8 @@
     <h1>ОГЭ №1–5</h1>
     <p class="lede">Выберите сюжет или начните с диагностики: она подскажет, что потренировать сначала.</p>
 
+    <a href="#plots" class="plots-link">Выбрать один из восьми сюжетов ↓</a>
+    <a class="plots-link" href="#week">План занятий на неделю ↓</a>
     <div class="progress-summary">
       <div>
         <div class="label">Пройдено</div>
@@ -322,7 +327,7 @@
   </section>
 
   <section class="section">
-    <h2 class="section-title">Восемь сюжетов задач 1–5</h2>
+    <h2 class="section-title" id="plots" tabindex="-1">Восемь сюжетов задач 1–5</h2>
     <p class="section-sub">Тренажёры разделены по типам — каждый отрабатывает свой набор приёмов</p>
     <div class="grid">
 
@@ -508,7 +513,7 @@
 
       if (card.dataset.diagnostic === 'true') {
         if (t.completed) {
-          const last = Number(t.lastScore) || solved;
+          const last = Number.isFinite(t.lastScore) ? t.lastScore : solved;
           const best = Number(t.bestScore) || solved;
           statusText.textContent = 'пройдена · ' + last + ' / 10';
           solvedCount.textContent = 'лучший результат ' + best + ' / 10';
@@ -639,5 +644,20 @@
   applyProgress();
 })();
 </script>
+<section class="mx-oge-week" id="week" tabindex="-1" aria-labelledby="week-title" itemscope itemtype="https://schema.org/LearningResource">
+  <p class="mx-oge-label">Математика · 9 класс</p>
+  <h2 id="week-title" itemprop="name">Все типы заданий 1–5 ОГЭ за неделю</h2>
+  <p itemprop="description">Начни с диагностики. За пять дней разбери восемь сюжетов. В конце проверь себя на планах и маршрутах без подсказок.</p>
+  <ol>
+    <li><strong>Определи, с чего начать</strong><div><a href="practice-1-5-entry-diagnostic-2026.html">Входная диагностика</a></div></li>
+    <li><strong>Отличи площадь от длины</strong><div><a href="practice-1-5-land-plots.html">План участка</a> <a href="practice-1-5-apartments.html">План квартиры</a></div></li>
+    <li><strong>Сравни расстояние и время</strong><div><a href="practice-1-5-roads-grid.html">Дороги по клеткам</a> <a href="practice-1-5-roads-schema.html">Дороги по схеме</a></div></li>
+    <li><strong>Переведи единицы длины</strong><div><a href="practice-1-5-tires.html">Шины</a></div></li>
+    <li><strong>Сопоставь объём и площадь</strong><div><a href="practice-1-5-paper-sheets.html">Бумага А0–А6</a> <a href="practice-1-5-stoves.html">Печки</a></div></li>
+    <li><strong>Проверь стоимость услуг</strong><div><a href="practice-1-5-tariffs.html">Тарифы</a></div></li>
+    <li><strong>Реши самостоятельно</strong><div><a href="practice-1-5-routes-checkpoint-2026.html">Проверочная работа</a></div></li>
+  </ol>
+</section>
+<script src="/assets/oge-practical-week.js"></script>
 </body>
 </html>

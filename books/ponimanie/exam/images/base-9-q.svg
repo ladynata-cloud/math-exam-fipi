@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Исходные точки на сетке с шагом 2 метра. От начала координат вправо и вверх отсчитывают число клеток.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="52,17 52,217" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="77,17 77,217" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="102,17 102,217" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="127,17 127,217" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="152,17 152,217" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="177,17 177,217" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="202,17 202,217" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="227,17 227,217" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="252,17 252,217" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="277,17 277,217" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="302,17 302,217" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="52,17 302,17" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="52,42 302,42" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="52,67 302,67" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="52,92 302,92" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="52,117 302,117" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="52,142 302,142" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="52,167 302,167" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="52,192 302,192" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="52,217 302,217" stroke="#d1dfdc" stroke-width="1.2" fill="none"/>
+    <polyline points="52,217 319,217" stroke="#123337" stroke-width="2.2" fill="none"/>
+    <polyline points="311.02,221.16 319,217 311.02,212.84" stroke="#123337" stroke-width="2.2" fill="none"/>
+    <polyline points="52,217 52,12" stroke="#123337" stroke-width="2.2" fill="none"/>
+    <polyline points="56.16,19.98 52,12 47.84,19.98" stroke="#123337" stroke-width="2.2" fill="none"/>
+    <text x="36" y="232" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400" fill="#123337">0</text>
+    <text x="77" y="237" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400" fill="#123337">1</text>
+    <text x="152" y="237" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400" fill="#123337">4</text>
+    <text x="202" y="237" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400" fill="#123337">6</text>
+    <text x="277" y="237" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400" fill="#123337">9</text>
+    <text x="34" y="198" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400" fill="#123337">1</text>
+    <text x="34" y="123" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400" fill="#123337">4</text>
+    <text x="34" y="98" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400" fill="#123337">5</text>
+    <text x="34" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400" fill="#123337">7</text>
+    <text x="454" y="54" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Исходные точки</text>
+    <text x="454" y="89" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">A (1; 4)</text>
+    <text x="454" y="120" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">B (4; 7)</text>
+    <text x="454" y="151" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">C (9; 4)</text>
+    <text x="454" y="182" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">D (6; 1)</text>
+    <text x="454" y="228" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">Шаг сетки 2 м</text>
+    <circle cx="77" cy="117" r="3.5" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="65" y="109" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#123337">A</text>
+    <circle cx="152" cy="42" r="3.5" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="137" y="34" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#123337">B</text>
+    <circle cx="277" cy="117" r="3.5" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="290" y="109" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#123337">C</text>
+    <circle cx="202" cy="192" r="3.5" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="216" y="197" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#123337">D</text>
+  </g>
+</svg>

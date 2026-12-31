@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Для примера m равно половине. Слева направо на прямой отмечены четверть, половина, единица и двойка.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="300" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123337">Пример при m = 1/2</text>
+    <polyline points="25,123 578,123" stroke="#123337" stroke-width="2.8" fill="none"/>
+    <polyline points="568.24,128.08 578,123 568.24,117.92" stroke="#123337" stroke-width="2.8" fill="none"/>
+    <polyline points="43,114 43,132" stroke="#123337" stroke-width="2.2" fill="none"/>
+    <polyline points="104,114 104,132" stroke="#123337" stroke-width="2.2" fill="none"/>
+    <polyline points="165,114 165,132" stroke="#123337" stroke-width="2.2" fill="none"/>
+    <polyline points="226,114 226,132" stroke="#123337" stroke-width="2.2" fill="none"/>
+    <polyline points="287,114 287,132" stroke="#123337" stroke-width="2.2" fill="none"/>
+    <polyline points="348,114 348,132" stroke="#123337" stroke-width="2.2" fill="none"/>
+    <polyline points="409,114 409,132" stroke="#123337" stroke-width="2.2" fill="none"/>
+    <polyline points="470,114 470,132" stroke="#123337" stroke-width="2.2" fill="none"/>
+    <polyline points="531,114 531,132" stroke="#123337" stroke-width="2.2" fill="none"/>
+    <text x="43" y="161" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">0</text>
+    <circle cx="104" cy="123" r="5" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <text x="104" y="99" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">m²</text>
+    <text x="104" y="161" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">1/4</text>
+    <circle cx="165" cy="123" r="5" stroke="#34468b" stroke-width="3" fill="#34468b"/>
+    <text x="165" y="99" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#34468b">m</text>
+    <text x="165" y="161" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">1/2</text>
+    <circle cx="287" cy="123" r="5" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="287" y="99" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">1</text>
+    <text x="287" y="161" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">1</text>
+    <circle cx="531" cy="123" r="5" stroke="#a33c1e" stroke-width="3" fill="#a33c1e"/>
+    <text x="531" y="99" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">1/m</text>
+    <text x="531" y="161" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">2</text>
+    <text x="300" y="221" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#006456">m² &lt; m &lt; 1 &lt; 1/m</text>
+  </g>
+</svg>

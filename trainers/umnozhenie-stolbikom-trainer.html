@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Умножение столбиком — тренажёр с переносом и сдвигом строк | MathExam</title>
+  <meta name="description" content="Пошаговый тренажёр умножения столбиком: как учесть число в уме, контроль сдвига при нуле в середине множителя (132 · 203) и поиск ошибки.">
+  <link rel="canonical" href="https://mathexam.space/trainers/umnozhenie-stolbikom-trainer.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "name": "Умножение столбиком с переносом и контролем сдвига",
+    "learningResourceType": "PracticeProblem",
+    "educationalLevel": ["4–6 класс", "7–9 класс (ОГЭ)", "10–11 класс (ЕГЭ)"],
+    "inLanguage": "ru",
+    "isAccessibleForFree": true,
+    "url": "https://mathexam.space/trainers/umnozhenie-stolbikom-trainer.html"
+  }
+  </script>
+  <link rel="stylesheet" href="/likbez/written.css">
+  <script defer src="/learning/qr.js"></script>
+  <script defer src="/likbez/common.js"></script>
+  <script defer src="/likbez/written.js"></script>
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body data-operation="mul">
+  <main>
+    <header>
+      <a id="back" href="/likbez/">← База счёта</a>
+      <button id="board" aria-pressed="false">На доску</button>
+      <button id="share">QR классу</button>
+    </header>
+    <h1>Умножение столбиком</h1>
+    <div class="settings">
+      <label>Тема
+        <select id="trap">
+          <option value="zero-multiplier">Ноль внизу</option>
+          <option value="zero-multiplicand">Ноль вверху</option>
+          <option value="row-shift">Три строки</option>
+          <option value="base">Две цифры</option>
+        </select>
+      </label>
+      <label>Режим
+        <select id="mode">
+          <option value="solve">По шагам</option>
+          <option value="mix">4 + 1 на поиск ошибки</option>
+          <option value="audit">Найди ошибку</option>
+        </select>
+      </label>
+    </div>
+    <section class="work" aria-label="Тренажёр">
+      <div class="status"><span id="progress"></span><strong id="expression"></strong></div>
+      <div class="prompt"><p id="message" role="status"></p><button id="hint">Подсказка</button></div>
+      <div id="stage"></div>
+      <div id="controls"></div>
+      <div id="keys" aria-label="Экранная клавиатура"></div>
+    </section>
+    <section class="guide">
+      <h2>Как записать неполные произведения</h2>
+      <ol>
+        <li>Умножай справа налево. Для 24 · 3 начни с 4 · 3 = 12. Запиши 2, оставь 1 в уме. Затем 2 · 3 + 1 = 7.</li>
+        <li>Для каждого следующего разряда нижнего числа сдвигай начало строки на одну клетку влево.</li>
+        <li>Сложи цифры по столбцам справа налево, учитывая переносы при сложении.</li>
+      </ol>
+      <p><strong>Ноль внизу.</strong> В числе 203 нет десятков. При умножении на 2 сотни начни строку под сотнями. Между этой цифрой и правым краем останутся две клетки.</p>
+      <p><strong>Лишний перенос.</strong> Если уже прибавил число из памяти, второй раз его не прибавляй. Каждую новую строку начинай с пустой памятью.</p>
+      <a href="/trainers/oge-basics/multiplication-division/division-course.html#arithmetic-track-multiplication">Все уроки по умножению →</a>
+    </section>
+  </main>
+</body>
+</html>

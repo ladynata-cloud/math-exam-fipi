@@ -26,8 +26,9 @@
     let opened = false, disposed = false;
     const shell = document.createElement('div'); shell.className = 'profile-task-model probability-task-model'; shell.dataset.taskId = task.id;
     shell.style.cssText = 'min-width:0;max-width:100%';
-    const title = document.createElement('p'); title.textContent = d.title; title.style.cssText = 'font-weight:700;margin:0 0 10px';
-    const svg = element('svg', { viewBox: '0 0 420 280', role: 'img', class: 'profile-task-svg', 'aria-label': d.title }, shell);
+    const caption = task.meta?.kind === 'afterdraw' ? 'Исходный состав мешка и первое извлечение' : d.title;
+    const title = document.createElement('p'); title.textContent = caption; title.style.cssText = 'font-weight:700;margin:0 0 10px';
+    const svg = element('svg', { viewBox: '0 0 420 280', role: 'img', class: 'profile-task-svg', 'aria-label': caption }, shell);
     svg.style.cssText = 'display:block;width:100%;max-width:100%;height:auto;background:#f6faf8;border:1px solid #d3dfdc;border-radius:12px';
     shell.prepend(title);
     const button = document.createElement('button'); button.type = 'button';
@@ -121,8 +122,7 @@
       text(22, 207, 'П — попадание. М — промах.', { 'font-size': 17 });
     }
     function bernoulli() {
-      const show = opened || (!independent && ['count', 'both'].includes(step.focus));
-      if (!show) { drawRows([{ label: 'Независимых бросков', value: String(d.trials), key: 'all' }, { label: 'Вероятность попадания', value: f(d.p), key: 'event' }, { label: 'Нужно ровно попаданий', value: String(d.hits), key: 'count' }]); return; }
+      if (!opened) { drawRows([{ label: 'Независимых бросков', value: String(d.trials), key: 'all' }, { label: 'Вероятность попадания', value: f(d.p), key: 'event' }, { label: 'Нужно ровно попаданий', value: String(d.hits), key: 'count' }]); return; }
       const patterns = Array.from({ length: 2 ** d.trials }, (_, j) => Array.from({ length: d.trials }, (_, k) => (j >> (d.trials - 1 - k)) & 1)).filter(row => row.reduce((sum, x) => sum + x, 0) === d.hits);
       svg.setAttribute('viewBox', `0 0 420 ${78 + 45 * patterns.length}`);
       note(`Подходящие порядки: ровно ${d.hits} ${d.hits === 1 ? 'попадание' : 'попадания'}`);
@@ -165,7 +165,7 @@
     }
     function draw() {
       svg.replaceChildren(); svg.dataset.focus = opened || !independent ? step.focus : 'neutral';
-      element('title', {}, svg, d.title); element('desc', {}, svg, task.prompt);
+      element('title', {}, svg, caption); element('desc', {}, svg, task.prompt);
       if (d.type === 'tokens') tokens(); else if (d.type === 'distribution') distribution(); else if (d.type === 'lottery') lottery();
       else if (d.type === 'range') range(); else if (d.type === 'sequence') sequence(); else if (d.type === 'bernoulli') bernoulli();
       else if (d.type === 'uniform') uniform(); else if (d.type === 'normal') normal(); else drawRows(d.rows);
@@ -178,11 +178,11 @@
     }
     function toggle() {
       if (disposed) return;
-      if (!opened && independent && !context.solved && typeof context.onHelp === 'function') context.onHelp();
+      if (!opened && independent && !context.solved && typeof context.onHelp === 'function' && context.onHelp() === false) return;
       showOpened(!opened);
     }
     button.addEventListener('click', toggle); draw();
-    const cleanup = () => { disposed = true; button.removeEventListener('click', toggle); };
+    const cleanup = () => { disposed = true; button.removeEventListener('click', toggle); shell.remove(); };
     cleanup.getBoardState = () => ({ taskId: task.id, opened });
     cleanup.applyBoardState = value => {
       if (disposed || !validBoardState(task.id, value)) throw new TypeError('Invalid probability model board state');
