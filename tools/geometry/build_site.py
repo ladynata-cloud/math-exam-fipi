@@ -166,7 +166,7 @@ for u in units:
   page=page.replace('</title>','</title><meta name="description" content="'+E(entry['description'])+'">',1)
  if u['id'] in area_units:
   page=page.replace('</style>',(A/'area-studio.css').read_text()+(A/'area-chapter.css').read_text()+'</style>',1)
- if u['id']=='area-triangle':
+ if u['id'] in ('area-triangle','area-parallelogram'):
   page=page.replace('</style>','@media(max-width:420px){.lesson-head h1{font-size:clamp(25px,7vw,30px);overflow-wrap:anywhere}}</style>',1)
  if u['id']=='angles':
   page=page.replace('</style>',(A/'angle-notation.css').read_text()+'</style>',1)

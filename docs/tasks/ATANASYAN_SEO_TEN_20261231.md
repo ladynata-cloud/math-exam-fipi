@@ -17,7 +17,7 @@ Change only the ten entries in the generator's lesson search data, their existin
 ## Acceptance and review
 
 - Titles, descriptions, one useful h1 and relevant links work in static HTML. Topic remains clear after scripts load. Each card can be found by subject. No first-screen solution.
-- Design — in grades 7–9 the existing movable diagram and prediction remain the first activity. A teacher can share the clean triangle-area demo and change the height to show the resulting change in area. Reload for replay. Check narrow and wide screens, before and after interaction.
+- Design — in grades 7–9 the existing movable diagram and prediction remain the first activity. A teacher can share the clean triangle-area demo and slide the vertex parallel to the base to show that moving the foot of the altitude outside preserves area. Reload for replay. Check narrow and wide screens, before and after interaction.
 - Learning — pupils try the investigation, then may open a separate worked example to check the choice of height, side or angle. Retain existing independent tasks and assessments. Check examples mathematically and check that no progress is awarded for opening a note. Actual learning gains need learner observation.
 - No new trainer or substantial change to pedagogy or interaction. No external consultation or audit performed or required by the [owner policy](../OWNER_RELEASE_AUTHORIZATION.md). Keep any handoff free of private data.
 - Gate `ATANASYAN_TEN_SEARCH_PASS` requires reproducible generation, lesson and curriculum checks, SEO and sitemap checks, browser review, offline and navigator parity and applicable PR checks. Record results, exact commits, remaining limits and release evidence in the PR and handoff.
