@@ -92,3 +92,4 @@
 #mx-discover .mx-explore:hover {background:#144533}
 #mx-discover .mx-paths .mx-ask {margin:0}
 #mx-discover .mx-paths a:focus-visible {outline:3px solid var(--orange);outline-offset:3px}
+#mx-discover .mx-paths a[id]{scroll-margin-block:clamp(75px,25vh,180px)}

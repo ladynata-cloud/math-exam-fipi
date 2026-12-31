@@ -15,6 +15,12 @@ function MathExamTransfer({topic,host,matchesExact,parse,onSupport=()=>{}}){
  switcher.setAttribute("aria-label","Самостоятельные задачи");
  host.append(switcher);
  let active=0;
+ // Assistance is relevant to an already seen, unfinished task. Merely
+ // opening a different question conveys no answer or worked solution.
+ function supportFor(i){
+  onSupport();
+  panels.forEach((item,j)=>{if(i!==j)item.markReview()});
+ }
  const panels=tasks.map((task,i)=>{
   const choose=el("button","Задача "+(i+1),"secondary");
   choose.type="button";
@@ -58,11 +64,11 @@ function MathExamTransfer({topic,host,matchesExact,parse,onSupport=()=>{}}){
   // Opening a solution must be recorded synchronously, even if the learner
   // switches back before the browser dispatches a deferred toggle event.
   details.querySelector("summary").addEventListener("click",()=>{
-   if(!details.open)onSupport();
+   if(!details.open)supportFor(i);
   });
   function notify(text,kind,hasSupport=false){
    supportVisible=hasSupport;
-   if(hasSupport)onSupport();
+   if(hasSupport)supportFor(i);
    message.className="feedback "+kind;
    message.textContent=text;
   }
@@ -94,7 +100,7 @@ function MathExamTransfer({topic,host,matchesExact,parse,onSupport=()=>{}}){
    why.tabIndex=-1;why.focus();
   };
   choose.onclick=()=>select(i,true);
-  return {panel,choose,markSeen(){seen=true;if(supportVisible||details.open)onSupport()},markReview(){if(seen&&!done){reviewed=true;record()}}};
+  return {panel,choose,markSeen(){seen=true;if(supportVisible||details.open)supportFor(i)},markReview(){if(seen&&!done){reviewed=true;record()}}};
  });
  function select(i,focus){
   active=i;

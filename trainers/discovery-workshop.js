@@ -83,6 +83,28 @@ function core(){
 function app(){
  const M=core(),{fmt,eq,frac,v,edges,section,visibleCubeSegment,sectionExamples,config,parse,matchesExact}=M;
  const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
+ // On a phone the floating launcher otherwise covers the right end of
+ // the section slider and the h = 0 button. Keep the original navigator.
+ document.addEventListener?.("DOMContentLoaded",()=>{
+  const host=$("maxexam-public-assistant");
+  if(!host?.shadowRoot?.querySelector(".launcher"))return;
+  const mobile=window.matchMedia("(max-width:750px)");
+  const inline=document.createElement("style");
+  inline.textContent=`@media(max-width:750px){
+   .launcher{position:static;width:44px;height:44px;min-height:44px;border-radius:50%;padding:5px;justify-content:center;box-shadow:none}
+   .launcher-label{display:none}
+   .panel{bottom:10px;max-height:calc(100dvh - 20px)}
+  }`;
+  host.shadowRoot.append(inline);
+  function place(){
+   const focused=host.shadowRoot.activeElement;
+   const container=mobile.matches?$("restart").parentElement:document.body;
+   if(host.parentElement!==container)container.append(host);
+   focused?.focus({preventScroll:true});
+  }
+  mobile.addEventListener?.("change",place);
+  place();
+ },{once:true});
  const requestedTopic=params.get("topic");
  const topic=Object.hasOwn(config,requestedTopic)?requestedTopic:"percent", cfg=config[topic];
  const stage=$("stage"),viz=$("visual"),controls=$("controls"),obs=$("observation"),q=$("question"),input=$("answer"),feedback=$("feedback"),prompt=$("problem"),form=$("answer-form");
@@ -150,7 +172,7 @@ function app(){
      for(const {n,count} of state.samples)results.append(elem("li","",`${n} опытов: ${count} зелёных, ${n-count} оранжевых (${fmt(Math.round(1000*count/n)/10)}% зелёных)`));
      viz.append(results);
     }
-    if(total){const bar=elem("div","area-strip"),one=elem("div","area-a",`${green}`),two=elem("div","area-b",`${total-green}`);one.style.flex=String(green);two.style.flex=String(total-green);one.hidden=!green;two.hidden=total===green;bar.append(one,two);viz.append(bar);msg(`Последний шар: ${state.last}. Вернули в мешок. Частота: ${green} из ${total} (≈ ${fmt(Math.round(1000*green/total)/10)}%). Вероятность: ${a} из ${a+b} (${fmt(a/(a+b)*100)}%). Частота не обязана совпадать с вероятностью.`)}else msg("Начни опыт: вытягивай по одному шару.");setReady(total>0 && state.samples.filter(sample=>sample.n===20).length>=2)}
+    if(total){const bar=elem("div","area-strip"),one=elem("div","area-a",`${green}`),two=elem("div","area-b",`${total-green}`);one.style.flex=String(green);two.style.flex=String(total-green);one.hidden=!green;two.hidden=total===green;bar.append(one,two);viz.append(bar);msg(`Последний шар: ${state.last}. Вернули в мешок. Частота: ${green} из ${total} (≈ ${fmt(Math.round(1000*green/total)/10)}%). Вероятность: ${a} из ${a+b} (${fmt(a/(a+b)*100)}%). Частота не обязана совпадать с вероятностью.`)}else msg("Начни опыт: вытягивай по одному шару.");if(state.seriesMessage)msg(state.seriesMessage);setReady(total>0 && state.samples.filter(sample=>sample.n===20).length>=2)}
   }else if(topic==="derivative"){
    const h=discover?state.h:1,bb=a+h;
    const visibleY=Math.max(6,a*a+1,bb*bb+1);
@@ -220,16 +242,17 @@ function app(){
    const drawGreen=()=>Math.random()*(green+orange)<green;
    controls.append(button("Вытянуть шар",()=>{
     const found=drawGreen();state.green+=Number(found);state.draws++;
-    state.last=found?"зелёный":"оранжевый";draw();
+    state.seriesMessage="";state.last=found?"зелёный":"оранжевый";draw();
    }));
    for(const n of [20,200,2000])controls.append(button(`${n} опытов`,()=>{
     let count=0;for(let i=0;i<n;i++)count+=Number(drawGreen());
     const older=state.samples.filter(sample=>sample.n===n);
     if(older.length>=2)state.samples.splice(state.samples.indexOf(older[0]),1);
     state.samples.push({n,count});state.samples.sort((a,b)=>a.n-b.n);
-    draw();msg(`В новой серии ${count} зелёных из ${n}. Вероятность зелёного равна ${green}/${green+orange}. `+
+    state.seriesMessage=`В новой серии ${count} зелёных из ${n}. Вероятность зелёного равна ${green}/${green+orange}. `+
      (!state.draws?"Теперь вытяни один шар.":state.samples.filter(s=>s.n===20).length<2?
-      "Сравни две серии по 20 опытов.":"Обязательно ли более длинная серия даёт частоту ближе к этой дроби?"));
+      "Сравни две серии по 20 опытов.":"Обязательно ли более длинная серия даёт частоту ближе к этой дроби?");
+    draw();
    },"secondary"));
   }
   if(topic==="derivative"){
@@ -244,7 +267,7 @@ function app(){
    for(const [key,example] of Object.entries(sectionExamples))controls.append(button(example.label,()=>{state.plane=key;draw()},"secondary"));
    controls.append(button("Вернуть наклонную плоскость",()=>{state.plane="slanted";draw()},"secondary"));
   }
-  controls.append(button("Заново",()=>{resetState();buildControls();draw();controls.querySelector("input,button").focus()},"secondary"));
+  controls.append(button(paused?"Повторить только опыт":"Заново",()=>{resetState();buildControls();draw();controls.querySelector("input,button").focus()},"secondary"));
  }
  // The step form stays mounted. Leaving it for the model does not erase
  // the draft, a locked answer, prior help, or the first-attempt status.
@@ -284,6 +307,13 @@ function app(){
   buildControls();draw();
   if(paused)$("to-practice").disabled=false;
  }
+ function focusVisible(target){
+  target.focus({preventScroll:true});
+  const rect=target.getBoundingClientRect?.();
+  if(rect && (rect.top<8 || rect.bottom>window.innerHeight-60)){
+   target.scrollIntoView({block:"center",behavior:"instant"});
+  }
+ }
  function startDiscovery(){
   paused=null;mode="discover";si=0;clean=assisted=0;credited.clear();passed=false;
   resetState();openDiscovery();
@@ -312,57 +342,65 @@ function app(){
  function renderStep(focusInput=true){
   const steps=cfg.steps(first()),step=steps[si];prompt.textContent=cfg.problem(first());q.textContent=step.q;$("step-number").textContent=`Шаг ${si+1} из ${steps.length}`;
   viz.hidden=!showModel;if(showModel)draw();else viz.replaceChildren();$("show-model").hidden=mode==="guided"||showModel;
-  form.hidden=false;input.disabled=false;input.value="";$("check").disabled=false;$("hint").disabled=false;$("next-step").hidden=true;feedback.textContent="";feedback.className="feedback";if(focusInput)input.focus({preventScroll:true});
+  form.hidden=false;input.disabled=false;input.value="";$("check").disabled=false;$("hint").disabled=false;$("next-step").hidden=true;feedback.textContent="";feedback.className="feedback";if(focusInput)focusVisible(input);
  }
  function finish(){
   $("practice").hidden=true;$("summary").hidden=false;viz.hidden=true;controls.hidden=true;stage.textContent="Результат";$("summary-text").textContent=`За этот маршрут: ${clean} разных шагов самостоятельно с первой числовой попытки без модели и подсказок, ${assisted} разных шагов с моделью, подсказкой или исправлением. Подсказка или разбор в другой задаче во время шага тоже считаются помощью. Повтор уже зачтённого шага не увеличивает счётчики.`;
   $("next-example").textContent=mode==="guided"?"Новый пример по шагам без модели":"Ещё один пример";
   $("next-example").onclick=()=>{ci=(ci+1)%cfg.cases.length;startPractice("solo")};
   $("retry").onclick=()=>startPractice(mode);
+  focusVisible($("summary-title"));
  }
  input.oninput=()=>{if(!passed){feedback.textContent="";feedback.className="feedback"}};
  form.onsubmit=e=>{e.preventDefault();if(passed)return;const raw=input.value,n=parse(raw),step=cfg.steps(first())[si];if(!Number.isFinite(n)){feedback.textContent="Введи число. Для дроби можно использовать запись 3/5.";feedback.className="feedback error";return}
- attempts++;if(matchesExact(raw,step.a)){passed=true;const key=`${ci%cfg.cases.length}:${si}`;if(!credited.has(key)){credited.add(key);if(mode==="guided"||showModel||helped||attempts>1)assisted++;else clean++;}feedback.textContent="Верно. "+step.why;feedback.className="feedback ok";input.disabled=true;$("check").disabled=true;$("hint").disabled=true;$("next-step").hidden=false;$("next-step").focus()}else{feedback.textContent=step.wrong[n]||"Пока не совпало. "+(attempts>1?step.h:"Проверь вычисление или открой подсказку.");feedback.className="feedback error";if(attempts>1)helped=true}};
- $("hint").onclick=()=>{if(passed)return;helped=true;feedback.textContent=cfg.steps(first())[si].h;feedback.className="feedback hint";input.focus({preventScroll:true})};
- $("show-model").onclick=()=>{helped=true;showModel=true;viz.hidden=false;draw();$("show-model").hidden=true};
+ attempts++;if(matchesExact(raw,step.a)){passed=true;const key=`${ci%cfg.cases.length}:${si}`;if(!credited.has(key)){credited.add(key);if(mode==="guided"||showModel||helped||attempts>1)assisted++;else clean++;}feedback.textContent="Верно. "+step.why;feedback.className="feedback ok";input.disabled=true;$("check").disabled=true;$("hint").disabled=true;$("next-step").hidden=false;focusVisible($("next-step"))}else{feedback.textContent=step.wrong[n]||"Пока не совпало. "+(attempts>1?step.h:"Проверь вычисление или открой подсказку.");feedback.className="feedback error";if(attempts>1)helped=true}};
+ $("hint").onclick=()=>{if(passed)return;helped=true;feedback.textContent=cfg.steps(first())[si].h;feedback.className="feedback hint";focusVisible(input)};
+ $("show-model").onclick=()=>{helped=true;showModel=true;viz.hidden=false;draw();$("show-model").hidden=true;viz.tabIndex=-1;focusVisible(viz)};
  $("next-step").onclick=()=>{si++;if(si>=cfg.steps(first()).length){finish();return}attempts=0;helped=mode==="solo"&&showModel;passed=false;renderStep()};
  function chooseStep(initialCase){
   resumeStep(initialCase);
-  if(!$("summary").hidden){
-   $("next-example").focus();
-  }else{
-   const target=passed?$("next-step"):input;
-   target.focus();
-   const rect=target.getBoundingClientRect?.();
-   if(rect && (rect.bottom>window.innerHeight || rect.top<0))target.scrollIntoView({block:"center"});
-  }
+  if(!$("summary").hidden)focusVisible($("summary-title"));
+  else focusVisible(passed?$("next-step"):input);
  }
  $("to-practice").onclick=()=>chooseStep(0);
- $("choose-discovery").onclick=()=>{
+ $("again").onclick=$("choose-discovery").onclick=()=>{
   if(mode!=="discover"){
    if(mode==="transfer")independent.noteReview();
    openDiscovery();
+   focusVisible($("choose-discovery"));
   }
  };
  $("choose-practice").onclick=()=>{
   if(mode==="transfer")independent.noteReview();
-  chooseStep(1);
+  // The two actions within a workshop refer to the same demonstration.
+  chooseStep(0);
  };
  if(independent){
   $("choose-transfer").hidden=$("transfer-after").hidden=false;
   $("choose-transfer").onclick=$("transfer-after").onclick=visitTransfer;
  }
- $("restart").onclick=$("again").onclick=()=>{
+ const resetPrompt=$("reset-prompt");
+ function resetSteps(){
   if(mode==="transfer")independent.noteReview();
+  input.value="";helped=false;attempts=0;
   startDiscovery();
+  focusVisible($("choose-discovery"));
+ }
+ $("restart").onclick=()=>{
+  const hasWork=credited.size || attempts || helped || input.value || paused || mode==="transfer";
+  if(!hasWork){resetSteps();return}
+  if(resetPrompt?.showModal){resetPrompt.showModal();return}
+  if(typeof window==="undefined" || window.confirm($("reset-effect").textContent))resetSteps();
  };
+ $("keep-work").onclick=()=>resetPrompt.close();
+ $("reset-steps").onclick=()=>{resetPrompt.close();resetSteps()};
  if(params.get("from")==="gallery" && Object.hasOwn(config,requestedTopic)){
-  $("home-link").href="/?discovery="+(topic==="section"?"section3d":topic)+"#school-discovery";
+  $("home-link").href="/?discovery="+(topic==="section"?"section3d":topic)+"#mx-explore-"+topic;
   $("home-link").textContent="← К карточке";
  }
  if(Object.hasOwn(config,requestedTopic)) document.title=cfg.title+" · MathExam";
  $("title").textContent=cfg.title;$("level").textContent=cfg.level;$("intro").textContent=cfg.intro;$("advanced").href=cfg.link;$("advanced").textContent=cfg.linkLabel+" →";
- const nav=$("topics");for(let [id,c] of Object.entries(config)){const a=elem("a","",c.title);a.href="?topic="+id;if(id===topic)a.setAttribute("aria-current","page");nav.append(a)}
+ const nav=$("topics");for(let [id,c] of Object.entries(config)){const a=elem("a","",c.title);a.href="?topic="+id;if(id===topic){a.setAttribute("aria-current","page");a.onclick=event=>event.preventDefault()}nav.append(a)}
  startDiscovery();
  // A direct practice link is a choice of route. It earns no discovery credit.
  if(params.get("start")==="practice"){

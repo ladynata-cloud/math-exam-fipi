@@ -109,6 +109,10 @@ async function run(browser,width,height) {
   await click('#choose-discovery');
   await $('#controls button').first().click();
   for (const value of [20,20,200])await page.getByRole('button',{name:value+' опытов',exact:true}).click();
+  const lastPrompt=await $('#observation').innerText();
+  await click('#choose-transfer');await click('#choose-discovery');
+  assert.equal(await $('#observation').innerText(),lastPrompt);
+  assert.match(lastPrompt,/Обязательно ли/);
   const series=await $('.sample-results li').allInnerTexts();
   assert.equal(series.length,3);
   for(const row of series){
@@ -168,6 +172,51 @@ async function run(browser,width,height) {
     await step(900);
     const score=(await $('#summary-text').innerText()).match(/\d+/g).map(Number);
     assert.deepEqual(score,action==='switch'?[4,4]:[3,5],action);
+  }
+  for (const action of ['switch','hint','targeted','solution']){
+    await open('percent');await click('#choose-transfer');
+    await $('#result-0').fill('90');
+    await $('.task-switch button').nth(1).click();
+    if(action==='hint')await $('#transfer-1 button.secondary').first().click();
+    if(action==='targeted')await enter($('#result-1'),'450');
+    if(action==='solution'){
+      await enter($('#result-1'),'420');await click('#transfer-1 summary');
+    }
+    await $('.task-switch button').first().click();
+    await click('#topics [aria-current="page"]');
+    assert.equal(await $('#result-0').inputValue(),'90');
+    await enter($('#result-0'),'900');
+    assert.match(await $('#transfer-message-0').innerText(),
+      action==='switch'?/с первой попытки без подсказки/:/после возврата/);
+  }
+  // Both buttons must keep the data from the completed experiment.
+  for (const next of ['#choose-practice','#to-practice']){
+    await open('percent');
+    await $('#controls input').fill('25');
+    await click(next);
+    assert.match(await $('#problem').innerText(),/2000.*25%/);
+    await $('#answer').fill('17,5');
+    await click('#choose-discovery');
+    await $('#controls button').first().press('Enter');
+    assert.equal(await $('#controls input').inputValue(),'0');
+    await click('#restart');
+    assert(await $('#reset-prompt').isVisible());
+    await page.keyboard.press('Escape');
+    await click('#choose-practice');
+    assert.equal(await $('#answer').inputValue(),'17,5');
+    await click('#choose-transfer');
+    await $('#result-0').fill('11');
+    await $('#transfer-0 button.secondary').first().click();
+    await click('#restart');await click('#keep-work');
+    assert.equal(await $('#result-0').inputValue(),'11');
+    await click('#restart');await click('#reset-steps');
+    assert(await $('#discovery').isVisible());
+    await click('#choose-practice');
+    assert.equal(await $('#answer').inputValue(),'');
+    await click('#choose-transfer');
+    assert.equal(await $('#result-0').inputValue(),'11');
+    await enter($('#result-0'),'900');
+    assert.match(await $('#transfer-message-0').innerText(),/после подсказки/);
   }
   assert.deepEqual(problems,[]);
   console.log((offline?'OFFLINE':'SOURCE'),'PASS',width,count,'new problems,',wrong,'targeted errors, fresh and assisted states, repeated trials, derivatives, sections, return');

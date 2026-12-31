@@ -9,6 +9,16 @@
   const stage = document.getElementById('home-view-stage');
   const links = Array.from(document.querySelectorAll('[data-home-view], .picker-lesson, .mx-practice'));
   let displayedLink = null;
+  // Keep at most one live workshop while the pupil looks back at the gallery.
+  // Reopening a different lesson, leaving the gallery or reloading discards it.
+  let parkedWorkshop = null;
+  const isWorkshop = link => link?.matches('#mx-discover .mx-paths > .mx-practice[id]') &&
+    link.pathname === '/trainers/discovery-workshop.html';
+  function sameWorkshop(link) {
+    if (!isWorkshop(link)) return false;
+    try { return stage.firstElementChild?.contentWindow?.location.href === link.href; }
+    catch { return false; }
+  }
   viewerBack.previousElementSibling.textContent = '← Все темы';
   viewerBack.previousElementSibling.setAttribute('aria-label','К выбору тренажёра');
   viewerLink.textContent = 'В новой вкладке ↗';
@@ -166,12 +176,19 @@
     viewerTitle.textContent = title;
     viewerBack.hidden = !topic && !fromGallery;
     viewerBack.textContent = fromGallery ? '← К примерам' : '← ' + (topicNames[topic?.id] || 'К теме');
-    viewerBack.href = '#' + (topic?.id ?? gallery.id);
+    viewerBack.href = '#' + (isWorkshop(link) ? link.id : topic?.id ?? gallery.id);
     viewerLink.href = link.href;
     document.body.classList.add('home-view-open');
     viewer.hidden = false;
     if (displayedLink === link) return;
     clearShelf();
+    const resume = parkedWorkshop === link && sameWorkshop(link);
+    parkedWorkshop = null;
+    if (resume) {
+      displayedLink = link;
+      viewerTitle.textContent = stage.firstElementChild.title;
+      return;
+    }
     const frame = document.createElement('iframe');
     frame.title = title;
     if (isCatalog(link)) frame.dataset.mxShelf = 'catalog';
@@ -180,6 +197,18 @@
     frame.addEventListener('load', () => {
       try {
         const current = frame.contentWindow.location;
+        if (isWorkshop(link) && displayedLink === link && current.origin === location.origin &&
+            current.pathname === link.pathname) {
+          const title = frame.contentDocument.title.split(' · ')[0];
+          viewerTitle.textContent = frame.title = title;
+          viewerLink.href = current.href;
+          const back = frame.contentDocument.getElementById('home-link');
+          if (back) {
+            back.href = viewerBack.href;
+            back.target = '_top';
+            back.textContent = '← К карточке';
+          }
+        }
         if (isCatalog(link) && current.origin === location.origin && isCatalog(current)) keepCatalogue(frame);
         if (current.origin === location.origin && ['/', '/index.html'].includes(current.pathname)) {
           location.hash = current.hash || 'vybor';
@@ -208,18 +237,22 @@
         return;
       }
       mount(link);
-      if (moveFocus) viewerTitle.focus({ preventScroll: true });
+      if (moveFocus) {
+        const compact = isWorkshop(link) && viewerTitle.getBoundingClientRect().height < 2;
+        (compact ? viewerBack : viewerTitle).focus({ preventScroll: true });
+      }
       return;
     }
 
     clearShelf();
     viewer.hidden = true;
     document.body.classList.remove('home-view-open');
-    stage.replaceChildren();
+    const target = document.querySelector(':target');
     const previous = displayedLink;
+    parkedWorkshop = gallery.contains(target) && sameWorkshop(previous) ? previous : null;
+    if (!parkedWorkshop) stage.replaceChildren();
     displayedLink = null;
     if (!moveFocus) return;
-    const target = document.querySelector(':target');
     const topic = target?.closest('.picker-topic');
     const section = topic ?? (target && gallery.contains(target) ? gallery : home);
     if (previous && section.contains(previous) && previous.getClientRects().length) {
