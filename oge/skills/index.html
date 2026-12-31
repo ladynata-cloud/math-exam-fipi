@@ -10565,7 +10565,7 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
     const examBar = examHome?.getBoundingClientRect().height ? examHome.parentElement : null;
     const first = examBar ? examHome : document.querySelector('.reader-parent a.path-home') || document.querySelector('header a[href]');
     const brand = first && first.origin === location.origin && /^\/(index\.html)?$/.test(first.pathname) &&
-      (examBar || /MathExam/i.test(first.textContent) && (first.matches('.path-home') ||
+      (examBar || /MathExam/i.test(first.textContent) && (first.matches('.path-home, .site-header .logo') ||
        first.getBoundingClientRect().height && first.getBoundingClientRect().top < 80));
     const courseReturn = brand && first.closest('.reader-parent')?.querySelector(':scope > a[href]');
     const cabinetHeader = cabinet && first?.closest('.app-header, .parent-header');
