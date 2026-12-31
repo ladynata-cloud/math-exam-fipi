@@ -440,7 +440,7 @@ async function run(browser,width,height) {
     await $('.task-switch button').nth(1).press('Enter');
     assert.equal(await $('#transfer-1 .note').innerText(),'');
     await enter($('#result-1'),'15 шаров');
-    assert.match(await $('#transfer-message-1').innerText(),/В этой задаче.*с первой попытки/);
+    assert.match(await $('#transfer-message-1').innerText(),/^Ранее было пояснение[.] В этой задаче верно с первой попытки[.]$/);
     assert.match(await $('#transfer-1 .note').innerText(),/До открытия этой задачи/);
     // Task one was already open when assistance was provided in task three.
     await $('.task-switch button').first().press('Enter');

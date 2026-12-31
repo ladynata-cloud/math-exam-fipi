@@ -736,7 +736,10 @@ function app(){
    pending=true;
    window.requestAnimationFrame(()=>{
     pending=false;
-    focusedPairs.get(document.activeElement)?.();
+    const target=document.activeElement,restore=focusedPairs.get(target);
+    if(restore)restore();
+    // A button reached by Tab may never have received programmatic focus.
+    else if(target?.matches("button,summary"))revealPair(target,target,target);
    });
   };
   window.addEventListener("resize",resized);

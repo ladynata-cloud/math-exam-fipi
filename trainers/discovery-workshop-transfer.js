@@ -123,7 +123,9 @@ function MathExamTransfer({topic,host,matchesExact,parse,quantity,onSupport=()=>
    done=true;record();
    why.after(status);
    const result=helped?"Число верно после подсказки.":reviewed?"Число верно после возврата к материалу.":
-    retry?"Ты исправил ответ. Теперь число верно.":"В этой задаче число верно с первой попытки без подсказки.";
+    retry?"Ты исправил ответ. Теперь число верно.":
+    priorSupport?"Ранее было пояснение. В этой задаче верно с первой попытки.":
+    "В этой задаче число верно с первой попытки без подсказки.";
    notify(result,"ok");
    input.readOnly=true;submit.disabled=true;help.hidden=true;follow.hidden=false;
    why.tabIndex=-1;focusPair(why,message,why);
