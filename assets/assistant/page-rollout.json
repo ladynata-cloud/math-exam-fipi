@@ -486,9 +486,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/trainers/probability-t45.html": {
-      "beforeSha256": "9485ee2193d3150d9be646f42e90efb72e66501a774aa06eefec45715c79da8e",
-      "afterSha256": "d7bf993eda4735a0ff7412339f211fcb71f1d453f9af43f2337e2ae4551cd7eb",
-      "placement": "before-head-close"
+      "beforeSha256": "e674756d374b2d43711fc473d11f713e831f23d56db8b2cf306c24e676354e40",
+      "afterSha256": "19447c65097bb21287a7e1a203dbe20ea2037d9ab0028a76ed57b35aec55a413",
+      "placement": "before-head-close",
+      "sourceSha": "8248256f8bb2d48a00ed371c7ec3269959bae370"
     },
     "ege-profil/trainers/pryamougolny-treugolnik-trenazher.html": {
       "beforeSha256": "11ec18254eeedf9484be0ded0b76985ef1767d64d28a75b66b140f91434a3ed3",
@@ -12217,6 +12218,21 @@
         "placement": "before-head-close"
       },
       "reason": "Connect the profile course, lessons and classroom links while retaining the public navigator pair.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "8248256f8bb2d48a00ed371c7ec3269959bae370",
+      "task": "docs/tasks/PROBABILITY_EXTREMA_FIRST_MOVE.md",
+      "changedPaths": [
+        "ege-profil/trainers/probability-t45.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "9485ee2193d3150d9be646f42e90efb72e66501a774aa06eefec45715c79da8e",
+        "afterSha256": "d7bf993eda4735a0ff7412339f211fcb71f1d453f9af43f2337e2ae4551cd7eb",
+        "placement": "before-head-close"
+      },
+      "reason": "State independence assumptions and clarify the joint probability in the coffee problem.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],

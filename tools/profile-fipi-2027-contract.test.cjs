@@ -486,6 +486,17 @@ function beforeCourseGuidance() {
   // Check every field of the new edition before restoring the old wording and drawings.
   assert.equal(digest(banks[1]), '47fa4c49b516a4309e286fd01618fecfe0830d42b93bc4e9dbe02bd32117c500');
   restorePlaneEdition(banks[1]);
+  // Check the complete probability edition before restoring the four previous prompts.
+  assert.equal(digest(banks[0]), '696b6ed936a00e5ad8811d3e010d2fd9fc34ec23122348c412e044232d40081c');
+  const previousProbabilityPrompts = new Map([
+    ['prob-both-1', 'Два датчика работают независимо. Вероятность, что первый сработает, равна 0,8, второй — 0,9. Найди вероятность, что сработают оба.'],
+    ['prob-atleast-2', 'Два игрока независимо бросают по одному мячу в корзину. Вероятности попадания равны 0,6 и 0,7. Найди вероятность хотя бы одного попадания.'],
+    ['prob-both-4', 'Два датчика работают независимо. Вероятность, что первый сработает, равна 0,7, второй — 0,95. Найди вероятность, что сработают оба.'],
+    ['prob-atleast-5', 'Два игрока независимо бросают по одному мячу в корзину. Вероятности попадания равны 0,8 и 0,75. Найди вероятность хотя бы одного попадания.'],
+  ]);
+  for (const task of banks[0].filter(l => l.group === 'probability').flatMap(l => l.tasks)) {
+    if (previousProbabilityPrompts.has(task.id)) task.prompt = previousProbabilityPrompts.get(task.id);
+  }
   assert.equal(digest(banks[0]), 'e7689548c5e2651ecb45e433aa7620b69cf3eb2491639af34a54ca8d766bd1e6');
   restoreCalculusWording(banks[0]);
   assert.equal(digest(banks[0]), 'fcbfefc9a774df2f9c12d0af38c7074e11ef014a80621bbb444be7928eb8011f');

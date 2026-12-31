@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="strategy.css">
 <script defer src="../qr.js"></script>
 <script defer src="strategy.js"></script>
-<script defer src="contrast-pairs.js"></script>
+<script defer src="contrast-pairs.js?v=coffee-extrema-2"></script>
 <style>
 .cp-head {display:flex; flex-wrap:wrap; gap:10px 24px; justify-content:space-between; align-items:center}
 .cp-head h1 {margin:0; font-size:clamp(1.55rem,4vw,2.25rem)}
@@ -24,6 +24,10 @@
 #task {display:grid; grid-template-columns:minmax(0, .92fr) minmax(0, 1.25fr); align-items:start; gap:clamp(10px,3vw,30px)}
 #stimulus {background:#f1f6f6; padding:14px; border-radius:14px; color:#183941}
 #stimulus p {margin:4px 0}
+#derivativeWork form {margin-top:12px; border-top:1px solid #c5d6d2; padding-top:10px}
+#derivativeWork .row {flex-wrap:wrap; gap:8px; margin:8px 0}
+#derivativeWork input {width:4em; padding:6px}
+#derivativeWork label {white-space:nowrap}
 #drawing svg {display:block; margin:8px auto 0; width:100%; max-height:225px}
 #task h2 {font-size:1.14rem; line-height:1.45; margin:6px 0 14px}
 #task mark {color:inherit; background:#e2f2ec}
@@ -88,6 +92,29 @@
    <div id="counter" class="eyebrow"></div>
    <p id="condition"></p>
    <div id="drawing"></div>
+   <div id="derivativeWork" hidden>
+    <form id="derive">
+     <strong>Найди производную</strong>
+     <p>Запиши y′ в виде ax² + bx + c. Затем реши уравнение y′ = 0.</p>
+     <div class="row">
+      <label>a <input name="a" aria-label="Коэффициент a при x²" maxlength="12"></label>
+      <label>b <input name="b" aria-label="Коэффициент b при x" maxlength="12"></label>
+      <label>c <input name="c" aria-label="Свободный член c" maxlength="12"></label>
+     </div>
+     <button id="deriveButton">Проверить производную</button>
+     <p id="deriveNote" role="status"></p>
+    </form>
+    <form id="roots" hidden>
+     <strong>Приравняй производную к нулю</strong>
+     <p>3x² − 12x + 9 = 0. Найди оба корня.</p>
+     <div class="row">
+      <label>x₁ <input name="root1" aria-label="Первый корень" maxlength="12"></label>
+      <label>x₂ <input name="root2" aria-label="Второй корень" maxlength="12"></label>
+     </div>
+     <button id="rootsButton">Проверить корни</button>
+     <p id="rootsNote" role="status"></p>
+    </form>
+   </div>
   </div>
   <div>
    <div class="eyebrow" id="step"></div>
@@ -95,6 +122,7 @@
    <div id="aim">
     <p id="aimLabel">На что смотришь в условии?</p>
     <div class="row" id="chips" role="group" aria-labelledby="aimLabel"></div>
+    <div id="aimFeedback" role="status"></div>
    </div>
    <form id="check">
     <label for="answer">Твой ответ</label>
