@@ -411,6 +411,11 @@ def fieldwork(page, atlas):
         answer(page,lengths[start],False)
         if name=="final":
             expect(loc(".sm-chart [data-ray] text")).to_have_text("32 м")
+            miss = loc(".sm-chart [data-ray] text").bounding_box()
+            known = loc(".sm-chart text").filter(has_text=re.compile("^48$")).bounding_box()
+            assert miss["y"]+miss["height"]+2 <= known["y"], (miss,known)
+            impact = loc(".sm-chart [data-ray] circle").bounding_box()
+            assert miss["x"]+miss["width"]+2 <= impact["x"], (miss,impact)
         expect(loc(".sm-chart [data-trial]")).to_be_visible()
         expect(loc(".sm-chart [data-ray]")).to_be_visible()
         expect(loc(".sm-station")).to_be_hidden()

@@ -6256,13 +6256,15 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
     const from=[B[0]+start*bc/guess,y+start],to=[B[0]-end*bc/guess,y-end];
     const hit=height*4<=y-8,mark=y+4*guess<h-10;
     // Keep the coral reading clear of L, the label for AL, and A.
-    const readable=hit&&Number.isInteger(height)&&height>=8&&
+    const readable=hit&&Number.isInteger(height)&&height>=8&&height<m.distance&&
       Math.abs(height-m.distance)>=8&&Math.abs(height-m.distance/2)>=8;
+    const gap=4*(m.distance/2-height);
+    const captionY=y-2*m.distance+6+Math.sign(gap)*Math.max(46,Math.abs(gap));
     return `<g data-ray>
        ${hit?`<path d="M${A}L${B}L${to}Z" fill="${miss}" fill-opacity=".08" stroke="${miss}" stroke-dasharray="5 6" stroke-width="2"/>`:''}
        <path class="sm-sight" d="M${from}L${to}" pathLength="1" stroke="${miss}" stroke-width="3.5" fill="none"/>
        ${hit?pin([x,to[1]],miss,6):''}
-       ${readable?label(x-29,to[1]+6,height+' м',miss,21):''}
+       ${readable?label(x-41,captionY,height+' м',miss,21):''}
        ${mark?`<g data-trial transform="translate(${C[0]},${y+4*guess})"><path d="M-8-8L8 8M8-8L-8 8" stroke="${miss}" stroke-width="5"/></g>`:''}
        </g>`;
   }
