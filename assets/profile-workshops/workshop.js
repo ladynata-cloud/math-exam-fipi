@@ -1,5 +1,5 @@
 import {quick, quickDiagram, mountGeometry} from './quick-data.js';
-import {quickFields, bindQuick, compareSets, moveBoundary} from './quick-form.js';
+import {quickFields, bindQuick, compareSets, moveBoundary} from './quick-form.js?v=20261231-studio';
 import {mountDraft} from './draft.js';
 
 // The only HTML interpolated here comes from the author modules. Learner text is copied only via textContent.
@@ -90,37 +90,106 @@ function guide(column, task) {
 
 // Match exact rational values and the bounded intervals used in these exercises.
 function intervalNotation(value) {
-  // Accept exact square-root notation, without evaluating user expressions.
-  return value.replaceAll('а','a').replace(/^(?:a∈|a=)(?=[[(])/,'')
-    .replaceAll('<=','≤').replaceAll('>=','≥')
-    .replace(/(?:sqrt|√)\s*\((\d+)\)/gi,'√$1')
-    .replace(/√\s+(\d+)/g,'√$1').replace(/\s*\+\s*/g,'+')
-    .replace(/√(\d+)\+(\d+)/g,'$2+√$1');
+  return value.replaceAll('а','a').replace(/^a∈(?=[[(])/,'')
+    .replaceAll('<=','≤').replaceAll('>=','≥');
 }
 
-function interval(value) {
+// Normalize a complete numeric token, never a suffix after a parenthesis.
+function integerToken(value) {
+  const m = /^([+-]?)\s*(\d+)(?:[.,]0+)?$/.exec(value);
+  return m && String(BigInt(m[1]+m[2]));
+}
+
+function endpoint(value) {
+  const integer = integerToken(value);
+  if (integer !== null) return integer;
+  const terms = value.replace(/^\+\s*/, '').split(/\s*\+\s*/);
+  if (terms.length !== 2) return null;
+  if (/^(?:sqrt|√)/i.test(terms[0])) terms.reverse();
+  const k = integerToken(terms[0]);
+  const root = /^(?:√\s*(\d+(?:[.,]0+)?)|(?:sqrt|√)\((\d+(?:[.,]0+)?)\))$/i.exec(terms[1]);
+  return k !== null && root ? k+'+√'+integerToken(root[1]||root[2]) : null;
+}
+
+function bracketed(text, parseBound=endpoint) {
+  if (!/^[[(]/.test(text) || !/[)\]]$/.test(text)) return null;
+  const body = text.slice(1,-1);
+  // Without a semicolon, only one comma is unambiguous and it separates the ends.
+  const bounds = body.split(body.includes(';') ? ';' : ',');
+  if (bounds.length !== 2) return null;
+  const [lo,hi] = bounds.map(v => parseBound(v));
+  if (lo === null || hi === null) return null;
+  return {left:text[0],lo,hi,right:text.at(-1)};
+}
+
+// The two transfer cards allow a second interval. Compare the actual union,
+// including overlaps and singletons, without rounding a fractional split point.
+function rationalBound(value) {
+  const pair = rational(value);
+  if (!pair) return null;
+  const [p,q] = pair;
+  return q < 0n ? [-p,-q] : pair;
+}
+const cmp = ([a,b],[c,d]) => a*d-c*b;
+const spell = ([p,q]) => p%q === 0n ? String(p/q) : p+'/'+q;
+function intervalUnion(text) {
+  const pieces = text.split('∪');
+  if (pieces.length !== 2) return null;
+  let [a,b] = pieces.map(s => bracketed(s,rationalBound));
+  for (const p of [a,b]) {
+    if (!p || cmp(p.lo,p.hi)>0n) return null;
+    if (cmp(p.lo,p.hi)===0n && (p.left!=='[' || p.right!==']')) return null;
+  }
+  if (cmp(a.lo,b.lo)>0n || (cmp(a.lo,b.lo)===0n && b.left==='[')) [a,b] = [b,a];
+  const gap = cmp(b.lo,a.hi);
+  if (gap>0n || (gap===0n && a.right===')' && b.left==='(')) return null;
+  const end = cmp(a.hi,b.hi);
+  const last = end>0n || (end===0n && a.right===']') ? a : b;
+  return a.left+spell(a.lo)+';'+spell(last.hi)+last.right;
+}
+
+function interval(value,allowUnion=false) {
   const s = intervalNotation(value);
-  const bound = String.raw`(-?\d+(?:\+√\d+)?)`;
-  let m = new RegExp(`^([[(])${bound}[;,]${bound}([)\\]])$`).exec(s);
-  if (m) return m[1]+m[2]+';'+m[3]+m[4];
-  m = new RegExp(`^${bound}([<≤])a([<≤])${bound}$`).exec(s);
-  if (m) return (m[2]==='≤'?'[':'(')+m[1]+';'+m[4]+(m[3]==='≤'?']':')');
-  m = new RegExp(`^${bound}([>≥])a([>≥])${bound}$`).exec(s);
-  if (m) return (m[3]==='≥'?'[':'(')+m[4]+';'+m[1]+(m[2]==='≥'?']':')');
+  if (allowUnion && s.includes('∪')) return intervalUnion(s);
+  const parseBound = allowUnion ? value => {
+    const fraction = rationalBound(value);
+    return fraction ? spell(fraction) : endpoint(value);
+  } : endpoint;
+  const p = bracketed(s,parseBound);
+  if (p) return p.left+p.lo+';'+p.hi+p.right;
+  const m = /^([^<>≤≥]+)([<≤>≥])a([<≤>≥])([^<>≤≥]+)$/.exec(s);
+  if (!m) return null;
+  const a = parseBound(m[1]), b = parseBound(m[4]);
+  if (a === null || b === null) return null;
+  if ('<≤'.includes(m[2]) && '<≤'.includes(m[3]))
+    return (m[2]==='≤'?'[':'(')+a+';'+b+(m[3]==='≤'?']':')');
+  if ('>≥'.includes(m[2]) && '>≥'.includes(m[3]))
+    return (m[3]==='≥'?'[':'(')+b+';'+a+(m[2]==='≥'?']':')');
   return null;
 }
 
 function rational(value) {
-  const m = /^([+-]?\d+)(?:\/(\d+)|[.,](\d+))?$/.exec(value);
-  if (!m || (m[2] && BigInt(m[2]) === 0n)) return null;
-  return [BigInt(m[1]+(m[3] || '')), BigInt(m[2] || 1) * 10n**BigInt(m[3]?.length || 0)];
+  if (value.includes('/')) {
+    const terms = value.split('/');
+    if (terms.length !== 2) return null;
+    const [p,q] = terms.map(integerToken);
+    return p === null || q === null || q === '0' ? null : [BigInt(p),BigInt(q)];
+  }
+  const m = /^([+-]?)\s*(\d+)(?:[.,](\d+))?$/.exec(value);
+  if (!m) return null;
+  return [BigInt(m[1]+m[2]+(m[3] || '')), 10n**BigInt(m[3]?.length || 0)];
 }
 
 export function checkAnswer(task, raw) {
-  const value = raw.trim().replaceAll('−','-').replaceAll('⁄','/').replace(/\s*([;,()\[\]<>≥≤=∈/])\s*/g,'$1');
+  const value = raw.trim().replaceAll('⩽','≤').replaceAll('⩾','≥').replaceAll('−','-').replaceAll('⁄','/').replace(/\s*([;,()\[\]<>≥≤=∈/])\s*/g,'$1');
   if (!value) return [false, 'Впиши свой ответ. Можно сначала решить задачу в тетради.'];
+  if (task.code === 'К-72' && /^(?:нет|невозможно|нельзя|не существует)[.!]?$/iu.test(value)) return [false, task.mistakes['нет']];
   const range = !!interval(task.answer);
-  const x = range ? interval(value) : rational(value);
+  if (range && /^[aа]=(?=[[(])/.test(value)) return [false,
+    'Параметр a — число, а промежуток — множество. Напиши a ∈ перед промежутком или оставь только промежуток. Затем проверь границы.'];
+  const allowUnion = task.code === 'К-71' || task.code === 'К-39';
+  const numeric = task === quick[17].step ? value.replace(/\s*[:∶]\s*/g,'/') : value;
+  const x = range ? interval(value,allowUnion) : rational(numeric);
   function matches(key) {
     if (range) return x && x === interval(key);
     const y = rational(key);
@@ -130,8 +199,11 @@ export function checkAnswer(task, raw) {
   for (const [key,help] of Object.entries(task.mistakes)) {
     if (key === (range ? intervalNotation(value) : value) || matches(key)) return [false, help];
   }
+  if (!x && allowUnion && value.includes('∪')) return [false,
+    'Проверь запись обоих промежутков. Не потерялась ли точка или целый промежуток между ними?'];
   if (!x && range && task.answer.includes('√')) return [false,
     'Введи точные границы промежутка или двойное неравенство. Корень можно записать как √5 или sqrt(5).'];
+  if (!x && task.code === 'К-72') return [false, 'Если построение возможно, введи площадь основания. Если невозможно, напиши «нет».'];
   if (!x) return [false, range ?
     'Запиши один промежуток, например [0; 3), или неравенство вида 0 ≤ a < 3.' :
     'Введи одно число или дробь со знаком / и ненулевым знаменателем.'];
@@ -166,7 +238,7 @@ function followUp(root, task) {
   }
 }
 
-function written(screen, task, data, stage, n, url) {
+function written(screen, task, data, stage, n, url, draftScope) {
   const column = screen.querySelector('.pw-action');
   const isBridge = stage === 'bridge';
   const short = stage === 'quick';
@@ -243,11 +315,18 @@ function written(screen, task, data, stage, n, url) {
     if (!first.hidden || !(draft.value.trim() || record)) return;
     first.querySelector('.pw-before').textContent = used.size
       ? 'До записи ты уже открывал помощь — ' + [...used].join(', ') + '.'
+      : draftScope ? 'На этой странице до записи помощь не открывалась.'
       : 'До этой записи помощь на этом этапе не открывалась.';
     first.querySelector('.pw-draft').textContent = [draft.value, record]
       .filter(Boolean).join('\n');
     first.hidden = false;
   }
+  // A student may choose to keep the draft before submitting a final answer.
+  if (draftScope) screen.addEventListener('studio-snapshot', event => {
+    preserveFirst();
+    if (event.detail && short) event.detail.summary = exercise.summary();
+    save();
+  });
   function offerPractice() {
     if (short) return;
     column.querySelector('.pq-after').hidden = false;
@@ -288,7 +367,7 @@ function written(screen, task, data, stage, n, url) {
   if (task.checkpoint) allowed.add(extensionTip);
   if (task.diagnosis) allowed.add(sample);
   const savedParts = [...fields, first.querySelector('.pw-before'), first.querySelector('.pw-draft')];
-  const save = mountDraft(form, n + ':' + stage, () => ({
+  const save = mountDraft(form, draftScope + n + ':' + stage, () => ({
     text:savedParts.map(el => el.value ?? el.textContent),
     cards:short ? exercise.selected() : [], help:[...used]
   }), ({text,cards,help}) => {
@@ -326,7 +405,7 @@ function written(screen, task, data, stage, n, url) {
     if (hasEntry) preserveFirst();
     const [ok, message] = short ? exercise.verify() : checkAnswer(task, input.value);
     if (ok) offerPractice();
-    if (!ok && hasEntry) noteHelp(feedbackTip);
+    if (!ok && hasEntry && (!short || input.value.trim())) noteHelp(feedbackTip);
     else save();
     feedback.classList.toggle('pw-right', ok);
     feedback.textContent = message + (ok && used.size
@@ -352,7 +431,7 @@ function written(screen, task, data, stage, n, url) {
   });
 }
 
-export function createWorkshop(data, n, url, course) {
+export function createWorkshop(data, n, url, course, draftScope = '') {
   const {lesson} = data;
   const newMethod = n === 17;
   const stages = [['try','Опыт'], ['steps','По шагам'], ['solve','Самостоятельно']];
@@ -435,7 +514,7 @@ export function createWorkshop(data, n, url, course) {
       data.mountExperiment(screen.querySelector('.pw-pad'));
       column.append(question(task), screen.querySelector('.pw-bottom'));
     } else if (stage === 'steps') guide(column, task);
-    else written(screen, task, data, stage, n, url);
+    else written(screen, task, data, stage, n, url, draftScope);
     if (drawing && !short) data.bindDiagram?.(screen, key);
     return screen;
   }
@@ -471,7 +550,7 @@ export function createWorkshop(data, n, url, course) {
     if (!short) previous = stage;
     link.href = url(short ? previous : 'quick');
     link.textContent = short ? 'К занятию →' : 'Короткая задача →';
-    root.querySelector('h2').textContent = short ? quick[n].title : lesson.title;
+    root.querySelector(':scope > :is(h1,h2)').textContent = short ? quick[n].title : lesson.title;
     root.querySelector('.pw-goal').hidden = short;
     if (short) body.after(menu);
     else body.before(menu);

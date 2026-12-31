@@ -166,3 +166,20 @@ test('Follow-up reasoning is separate from each written answer', () => {
   assert.deepEqual(selected.slice(0,2), ['1/4','1/9 и 1/3']);
   assert.match(selected[2],/из M к NB/);
 });
+
+test('№18 — a belongs to an interval, not equal to it', () => {
+  const {checkAnswer} = require('../assets/profile-workshops/workshop.js');
+  const {independent, bridge, transfer} = require('../assets/profile-workshops/18.js').lesson;
+  for (const task of [independent, bridge, transfer]) {
+    for (const letter of ['a', 'а']) { // Latin and Cyrillic
+      const [ok, hint] = checkAnswer(task, letter + ' = ' + task.answer);
+      assert.equal(ok, false);
+      assert.match(hint, /∈/);
+      assert.equal(checkAnswer(task, letter + ' ∈ ' + task.answer)[0], true);
+    }
+    assert.equal(checkAnswer(task, task.answer)[0], true);
+  }
+  for (const v of ['1 ≤ a < 2', '2 > а >= 1', '1⩽a<2', '2 > а ⩾ 1', '1,0 ≤ a < 2,00', '[1,0;2.00)', '[1,2)']) assert.equal(checkAnswer(independent, v)[0], true);
+  assert.equal(checkAnswer(independent, 'a ∈ (1; 2)')[0], false);
+  assert.doesNotMatch(checkAnswer(independent, 'a = (1; 2)')[1], /совпал|верно/i);
+});

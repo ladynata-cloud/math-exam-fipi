@@ -236,6 +236,8 @@ export function mount(page) {
   tangent.before(picker, host);
   host.append(tangent);
   const sidebar = page.querySelector('.at-aside');
+  sidebar.querySelector('h2').insertAdjacentHTML('afterend',
+    '<p><a href="/ege-profil/masterskaya/">Мастерская решений. Опыты и разборы →</a></p>');
   tangent.querySelector('.at-meta').innerHTML = '№ 8 <span>/</span> Производная';
   addTools(tangent, 8);
   const related = document.createElement('button');

@@ -1,7 +1,7 @@
 import {tasks} from './content.js';
-import {mountModel, printFigure} from './models.js';
+import {mountModel, printFigure} from './models.js?v=20261231-studio';
 import {mountDraft} from '../draft.js';
-import {checkAnswer} from '../workshop.js';
+import {checkAnswer} from '../workshop.js?v=20261231-studio';
 
 let ready;
 export function stylesReady() {
@@ -40,8 +40,8 @@ function download(name, text) {
 
 // One mounted node per exercise. Only author text goes into HTML.
 // Drafts and restored text are assigned as field values, never used to build markup or URLs.
-export function createPair(n, i, url, offline = false) {
-  const t = tasks[n][i], stage = stages[i], code = n + '-' + stage;
+export function createPair(n, i, url, offline = false, studio = null) {
+  const t = studio?.task ?? tasks[n][i], stage = stages[i], code = n + '-' + stage;
   const title = '№ '+n+' · Вариант '+names[i];
   const root = document.createElement('section');
   root.className = 'ab-root ym-hide-content';
@@ -51,7 +51,7 @@ export function createPair(n, i, url, offline = false) {
   const notation = n===18 ? `<div class="ab-keys">${['(','[',';',']',')'].map(c=>`<button type="button">${c}</button>`).join('')}</div>
     <p class="ab-note">Поставь обе скобки или запиши двойное неравенство с a.</p>` :
     n===14 && i===0 ? '<p class="ab-note">Введи дробь через / или точную десятичную дробь.</p>' : '';
-  const extra = offline ? '' : `<details class="ab-kit">
+  const extra = offline || studio ? '' : `<details class="ab-kit">
     <summary>Для печати и работы без сети</summary>
     <a href="/downloads/profile-pairs/worksheets.pdf" download>8 листов без ответов · PDF</a>
     <a href="/downloads/profile-pairs/MathExam.html" download>Весь практикум без сети · HTML</a>
@@ -107,12 +107,24 @@ export function createPair(n, i, url, offline = false) {
   let step = 0, save = ()=>{}, attempts = 0, first = null;
   const used = new Set(), help = ['подсказка','построение','доказательство','разбор ошибки'];
   const hints = [0,0];
+  // Keep initial writing separate from the first graded pair of values.
+  // Merely dragging a point or trying a card is part of solving.
+  let initial = null;
+  function remember() {
+    if (!studio || initial || !(note.value.trim() || input.some(el=>el.value.trim()))) return;
+    initial = {note:note.value,values:input.map(el=>el.value),assisted:used.size>0};
+  }
+  function firstWriting() {
+    if (!initial) { remember(); save(); }
+    return initial;
+  }
   function status() {
     history.textContent = first ? 'Первая проверка — ' + (first.ok ? 'значения совпали' : 'есть расхождение') +
       (first.assisted ? ', после помощи' : ', без открытия помощи') + '. Всего проверок — ' + attempts + '.' : '';
     q('.ab-used').textContent = used.size ? 'Открытая помощь — '+[...used].join(', ')+'.' : '';
   }
   function helped(kind) {
+    remember();
     used.add(kind);
     status();
     save();
@@ -176,6 +188,7 @@ export function createPair(n, i, url, offline = false) {
       issue(blank,'Впиши значение в поле «'+t.fields[blank].label+'». Пустой ввод не считается попыткой.');
       return;
     }
+    remember();
     const results = input.map((el,j)=>verify(t.fields[j],el.value));
     const wrong = results.findIndex(([ok])=>!ok);
     attempts++;
@@ -188,7 +201,7 @@ export function createPair(n, i, url, offline = false) {
       step = 1;
       displayHints();
       feedback.classList.add('ab-match');
-      feedback.textContent = 'Оба значения совпали. Обоснуй ответ. '+t.teacher;
+      feedback.textContent = 'Оба значения совпали. Обоснуй ответ. '+(studio?.question ?? t.teacher);
       feedback.scrollIntoView({block:'nearest'});
       status();
       save();
@@ -216,22 +229,31 @@ export function createPair(n, i, url, offline = false) {
   });
   q('.ab-print').addEventListener('click',()=>window.print());
   mountModel(q('.ab-model'),n,i,t,()=>helped(help[1]));
-  if (!offline) save = mountDraft(form,n+':'+stage,()=>({
-    values:input.map(el=>el.value),note:note.value,used:[...used],attempts,first
+  if (!offline) save = mountDraft(form,(studio ? 'studio:' : '')+n+':'+stage,()=>({
+    values:input.map(el=>el.value),note:note.value,used:[...used],attempts,first,
+    ...(studio ? {initial} : {})
   }), entry=>{
-    const {values,note:text,used:flags,attempts:count,first:initial} = entry;
+    const {values,note:text,used:flags,attempts:count,first:firstCheck} = entry;
     if (!Array.isArray(values) || values.length!==2 ||
         !values.every(x=>typeof x==='string' && x.length<=48) ||
         typeof text!=='string' || text.length>12000 ||
         !Array.isArray(flags) || !flags.every(f=>help.includes(f)) ||
         !Number.isSafeInteger(count) || count<0 ||
-        (count ? typeof initial?.ok!=='boolean' || typeof initial?.assisted!=='boolean' : initial!==null))
+        (count ? typeof firstCheck?.ok!=='boolean' || typeof firstCheck?.assisted!=='boolean' : firstCheck!==null))
       throw new Error('Некорректная копия');
+    if (studio) {
+      const saved = entry.initial;
+      if (saved && typeof saved.note==='string' && saved.note.length<=12000 &&
+          Array.isArray(saved.values) && saved.values.length===2 &&
+          saved.values.every(v=>typeof v==='string' && v.length<=48) &&
+          typeof saved.assisted==='boolean') initial = saved;
+      else if (saved || (!('initial' in entry) && (count || flags.length))) initial = {missing:true};
+    }
     input.forEach((el,j)=>{ el.value = values[j]; });
     note.value = text;
     flags.forEach(f=>used.add(f));
     attempts = count;
-    first = initial;
+    first = firstCheck;
     status();
   });
   function show(back) {
@@ -243,5 +265,5 @@ export function createPair(n, i, url, offline = false) {
     q('.ab-kit')?.removeAttribute('open');
     return 'Практикум '+names[i];
   }
-  return {root,show};
+  return {root,show,firstWriting};
 }
