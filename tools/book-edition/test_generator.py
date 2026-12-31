@@ -431,6 +431,18 @@ class GeneratorTests(unittest.TestCase):
         # Exercise all pre-layout contracts on the exact reviewed predecessor.
         current = (ROOT / "index.html").read_bytes()
         self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "e7e7ccb841e94032451d6117418fb0f18046f47f08e2c8ba9d7f94e53b1d5a2b")
+        current = builder._undo_home_ribbon(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "2a6791f852f7715f11a532ba19796d357c7795d51736bc09a66f2ba1b51eba84")
+        current = builder._undo_home_pairs(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "b1778b4a9d36e0d6d34641d2e8cc0baf41838eaca0c2bf8e9c6acdb4f5b82221")
+        current = builder._undo_home_author(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "f16b2a4ef52b1b00d2c9e6a99404d19f23f407d99dc302b3e8b21f12d152587c")
+        current = builder._undo_home_proof(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
                          "2bf362eeabe558e1a32273f554826694039c9642a28e5e35658abde17398e05d")
         current = builder._undo_home_lesson(current.decode("utf-8")).encode()
         self.assertEqual(hashlib.sha256(current).hexdigest(),
@@ -446,8 +458,69 @@ class GeneratorTests(unittest.TestCase):
                          "2fb30abcddad55791c02fa2d06a0679acb069790cb6c375865f6028a4c5a4b3c")
         return previous
 
-    def test_home_lesson_references_must_match_together(self):
+    def test_home_public_cache_keys_restore_only_reviewed_versions(self):
         current = (ROOT / "index.html").read_text(encoding="utf-8")
+        js = "/assets/atlas-entrance.js?v=20261231ribbon"
+        author_js = "/assets/atlas-entrance.js?v=20261231author"
+        lesson_js = "/assets/atlas-entrance.js?v=20261231lesson"
+        pairs_css = "/assets/atlas-entrance.css?v=20261231pairs"
+        css = "/assets/atlas-entrance.css?v=20261231proof"
+        pairs = current.replace(js, author_js, 1)
+        author = pairs.replace(pairs_css, css, 1)
+        proof = author.replace(author_js, lesson_js, 1).replace(builder.PUBLIC_AUTHOR_LINKS, "", 1)
+        first = proof.replace(css, "/assets/atlas-entrance.css?v=20261231lesson", 1)
+        self.assertEqual(builder._undo_home_ribbon(current), pairs)
+        self.assertEqual(builder._undo_home_pairs(pairs), author)
+        self.assertEqual(builder._undo_home_author(author), proof)
+        self.assertEqual(builder._undo_home_proof(proof), first)
+        for page, reference in ((current, js), (pairs, author_js), (author, author_js), (proof, lesson_js),
+                                (current, pairs_css), (pairs, pairs_css), (author, css), (proof, css)):
+            self.assertEqual(page.count(reference), 1)
+            self.assertEqual(builder.strip_public_school_home(page), builder.strip_public_school_home(first))
+            for changed in ("", reference * 2, reference + "x", reference.split("?")[0]):
+                with self.subTest(reference=reference, change=changed), self.assertRaisesRegex(ValueError, "Public school journey"):
+                    builder.strip_public_school_home(page.replace(reference, changed, 1))
+        # The pre-merge ribbon/proof combination was never published.
+        for stale in (css, "/assets/atlas-entrance.css?v=20261231lesson"):
+            with self.subTest(stale=stale), self.assertRaisesRegex(ValueError, "Public school journey"):
+                builder.strip_public_school_home(current.replace(pairs_css, stale, 1))
+        with patch.object(builder, "PUBLIC_PAIRS_HOME_SHA", "other"):
+            with self.assertRaisesRegex(ValueError, "ribbon did not restore"):
+                builder.strip_public_school_home(current)
+        with patch.object(builder, "PUBLIC_AUTHOR_HOME_SHA", "other"):
+            with self.assertRaisesRegex(ValueError, "pairs did not restore"):
+                builder.strip_public_school_home(pairs)
+        with patch.object(builder, "PUBLIC_PROOF_HOME_SHA", "other"):
+            with self.assertRaisesRegex(ValueError, "author did not restore"):
+                builder.strip_public_school_home(author)
+        with patch.object(builder, "PUBLIC_FIRST_LESSON_SHA", "other"):
+            with self.assertRaisesRegex(ValueError, "proof did not restore"):
+                builder.strip_public_school_home(proof)
+
+    def test_home_teacher_links_require_the_matching_script_and_order(self):
+        live = (ROOT / "index.html").read_text(encoding="utf-8")
+        pairs = builder._undo_home_ribbon(live)
+        author = builder._undo_home_pairs(pairs)
+        editor = '      <a href="/pedagogam/konstruktor/">Конструктор тренажёров без кода</a>\n'
+        site = '      <a href="/pedagogam/konstruktor/#site">Собрать сайт для класса</a>\n'
+        links = editor + site
+        for version, page in (("ribbon", live), ("pairs", pairs), ("author", author)):
+            self.assertEqual(page.count(links), 1)
+            # Even the pre-merge ribbon page without either link was never published.
+            for change in ("", editor, site, site + editor, links * 2,
+                           links.replace("#site", "#other"), links.replace("без кода", "с кодом")):
+                with self.subTest(version=version, change=change), self.assertRaisesRegex(ValueError, "Public school journey"):
+                    builder.strip_public_school_home(page.replace(links, change, 1))
+        with self.assertRaisesRegex(ValueError, "Public school journey"):
+            builder.strip_public_school_home(author.replace("20261231author", "20261231lesson", 1))
+        with patch.object(builder, "PUBLIC_AUTHOR_LINKS", editor):
+            with self.assertRaisesRegex(ValueError, "author did not restore"):
+                builder.strip_public_school_home(live)
+
+    def test_home_lesson_references_must_match_together(self):
+        live = (ROOT / "index.html").read_text(encoding="utf-8")
+        author = builder._undo_home_pairs(builder._undo_home_ribbon(live))
+        current = builder._undo_home_proof(builder._undo_home_author(author))
         previous = builder._undo_home_lesson(current)
         self.assertEqual(builder.strip_public_school_home(current),
                          builder.strip_public_school_home(previous))

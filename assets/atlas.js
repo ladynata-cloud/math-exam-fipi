@@ -178,7 +178,7 @@
   shadow.append(nav);
   // The roads sheet mounts after the home link on DOMContentLoaded.
   // Keep the lesson tools in the footer so variant controls stay in view.
-  if (body.dataset.practicalPage === 'roads-grid' && home.parentElement === body) {
+  if ((body.dataset.practicalPage === 'roads-grid' || body.dataset.atlasTools === 'footer') && home.parentElement === body) {
     body.append(tools);
   } else {
     home.after(tools);

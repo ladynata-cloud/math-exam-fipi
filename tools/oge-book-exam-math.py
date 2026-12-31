@@ -50,8 +50,9 @@ TRAINER_ENTRY_PREFIXES = {
 # #1380 added links on /, /trainers/oge-basics/ and the powers trainer.
 # #1391 defers dialogue content until first use. Rechecked the three
 # collection links and first tasks at 320, 390 and 1280 px.
-# Only the new served widget is valid for the three collection receipts.
-COLLECTION_WIDGET_SHA = '835299938d884e41abd340e6be62727a49f540f9efe05e600ff4526f3311cd26'
+# #1401 also mounts the widget in the constructor header. The three OGE
+# routes still use their original placement. Accept only the served version.
+COLLECTION_WIDGET_SHA = '3d5d0145242e15b56224bceec2ea827019b2f3dd806c417fac31f4d3d6f743f8'
 COLLECTION_ENTRIES = {
     ('58', '/trainers/oge-task16-circle.html'):
         ('Сборник ОГЭ-2026 · 4 типа задач на окружность →',
@@ -455,6 +456,8 @@ def collection_context_selftest():
             stale['resources'][route]['sha256'] = reviewed_sha
             assert not accepted(stale, visible)
         stale_widget = copy.deepcopy(record)
+        stale_widget['resources'][widget]['sha256'] = '835299938d884e41abd340e6be62727a49f540f9efe05e600ff4526f3311cd26'
+        assert not accepted(stale_widget, visible), 'Reject the widget before the teacher constructor'
         stale_widget['resources'][widget]['sha256'] = 'a938d552f5d30b92b58cfae19a7ad3a1dc81492b19af6c7077f0e3c64bc2665d'
         assert not accepted(stale_widget, visible), 'Do not normalize a previously served widget'
         stale_widget['resources'][widget]['sha256'] = '167f4e7335334de4cb9d09e4e3f08a6635f4153872a04bc474ca422f5061018f'
