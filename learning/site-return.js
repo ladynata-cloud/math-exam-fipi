@@ -82,7 +82,7 @@
       if (!first.hasAttribute('aria-label')) first.setAttribute('aria-label', 'На главную MathExam');
       first.title = 'На главную MathExam';
       if (examBar) {
-        first.before(host);
+        examBar.prepend(host);
         host.style.order = '1';
         host.dataset.compact = '';
         first.style.setProperty('font', 'bold 15px/1 Georgia, serif', 'important');
