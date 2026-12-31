@@ -100,3 +100,7 @@ textarea{width:100%;min-height:100px;resize:vertical;display:block;margin-top:8p
 .scheme text{font:600 15px system-ui,sans-serif;fill:#123747;stroke:white;stroke-width:3px;paint-order:stroke;text-anchor:middle}
 .scheme figcaption{font-size:15px;margin-top:8px}
 @media print{main[hidden]{display:none!important}}
+
+.practice-start{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px 28px;margin-top:20px}
+.practice-start a{display:grid;gap:4px;color:var(--green);text-decoration:none;border-left:3px solid var(--green);padding:4px 12px}
+.practice-start a:hover strong,.practice-start a:focus-visible strong{text-decoration:underline;text-underline-offset:3px}

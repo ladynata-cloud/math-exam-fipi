@@ -24,6 +24,7 @@
      ['x','Уравнения и скобки','Научиться раскрывать скобки','/equations/#brackets'],
      ['ƒ','Функции и графики','ОГЭ №11 · узнать функцию','/trainers/oge-task11-graphs-trainer.html'],
      ['△','Фигуры на сетке','ОГЭ №18 · длины и площади','/trainers/oge-task18-grid.html'],
+     ['19','Геометрия по памяти','К ОГЭ №19 · вспомнить свойство по чертежу','/geometry-memory/?track=p'],
      ['25','Доказательство','ОГЭ №25 · первый ход','/exam-lab/oge25.html'],
      ['↗','Все задания ОГЭ','Выбрать тему или вариант','/oge/']],
     [['Σ','Весь профильный ЕГЭ','Курс, варианты и карта заданий','/ege-profil/'],
@@ -198,6 +199,9 @@
   const offer=document.getElementById('jan-ege-2027');
   if(offer){
     pages[2].querySelector('.at-aside').append(offer);
+    const intensive=offer.querySelector('a');
+    if (intensive) intensive.textContent =
+      '4, 5, 8 и 9 января · ЕГЭ №13 и 15 или №18 и 19. Четыре занятия по 55 минут в группе · 4 400 ₽ за интенсив →';
     const expiry=Date.parse('2027-01-04T15:00:00+07:00');
     function refresh(){
       const wait=expiry-Date.now();
@@ -285,6 +289,31 @@
     try{const choice=localStorage.getItem(key);active=ages.findIndex(([id])=>id===choice);}catch{}
   }
   select(Math.max(0,active));
+  // Keep one ordinary link if the shared daily question is unavailable.
+  const daily=document.querySelector('#vybor .picker-more a[href="/widgets/#daily"]');
+  if (daily) {
+    const css=document.createElement('link');
+    css.rel='stylesheet';
+    css.href='/widgets/daily.css';
+    document.head.append(css);
+    import('../widgets/daily-task.js').then(({watchToday,dailyProgress})=>{
+      daily.className='at-daily ym-hide-content';
+      daily.innerHTML='<span><strong>Задача дня</strong><small></small></span>'+
+        '<span class="at-daily-question"></span><span><span class="at-daily-solve">Решить →</span><small class="at-daily-streak"></small></span>';
+      watchToday(current=>{
+        const progress=dailyProgress(current.day);
+        daily.querySelector('small').textContent=current.dateLabel;
+        daily.querySelector('.at-daily-question').textContent=current.prompt;
+        daily.querySelector('.at-daily-solve').textContent=progress.done ? 'Повторить →' : 'Решить →';
+        daily.querySelector('.at-daily-streak').textContent=progress.length ? 'Серия · '+progress.length : '';
+      });
+      root.querySelector('.at-shortcuts').before(daily);
+    }).catch(()=>{ /* Original link stays in the topic picker. */ });
+  }
+  const family=document.querySelector('.school-foot a[href="/lessons/demos/"]');
+  const partners=document.querySelector('.school-foot a[href="/partners/"]');
+  if (family) family.textContent='Родителям · 12 примеров без регистрации';
+  if (partners) partners.textContent='Партнёрам · как рекомендовать занятия';
   root.hidden=false;
   document.getElementById('home-title').textContent='Темы и загадки';
   window.addEventListener('hashchange',()=>{
