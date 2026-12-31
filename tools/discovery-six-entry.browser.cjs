@@ -73,6 +73,13 @@ async function checkScene(page, scene, width) {
     assert(await link.isVisible() && (await link.innerText()).trim(), 'Visible link: ' + url);
     assert.equal(await link.evaluate(a => a.href), url);
   }
+  const [left, right] = await card.locator('.mx-paths a[id]').evaluateAll(links=>links.map(link=>{
+    const box=link.getBoundingClientRect(), css=getComputedStyle(link);
+    return {width:box.width,height:box.height,background:css.backgroundColor,color:css.color,
+      font:css.fontWeight,underline:css.textDecorationLine};
+  }));
+  assert(left.height>=44 && Math.abs(left.width-right.width)<=1,topic+' equal choice sizes');
+  assert.deepEqual({...left,width:right.width},right,topic+' equal visual emphasis');
   await fits(page);
   await shot('card', card);
   await activate(explore);
@@ -112,6 +119,47 @@ async function checkScene(page, scene, width) {
   await card.waitFor();
   assert(await page.locator(iframe).isHidden());
   assert.equal(page.context().pages().length, 1);
+
+  if (width === 390 || (width === 320 && page.viewportSize().height === 568)) {
+    // Observe modified clicks without letting the browser launch an external tab.
+    assert.equal(await explore.evaluate(a=>{
+      let intercepted;
+      a.addEventListener('click',event=>{
+        intercepted=event.defaultPrevented;
+        event.preventDefault();
+      },{once:true});
+      a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,ctrlKey:true}));
+      return intercepted;
+    }),false);
+    await activate(explore);
+    await checkMode(view,topic,'discovery');
+    assert.equal(await page.locator('#home-view-link').evaluate(a=>a.href),exploreURL);
+    assert.equal(await view.locator('#home-link').evaluate(a=>a.href),returnURL);
+    await activate(view.locator('#choose-transfer'));
+    await view.locator('#result-0').fill('19,5');
+    await activate(view.locator('#home-link'));
+    await card.waitFor();
+    await page.waitForFunction(id=>document.activeElement.id===id,'mx-explore-'+topic);
+    await activate(practice);
+    await checkMode(view,topic,'practice');
+    assert.equal(await view.locator('#answer').inputValue(),'17,25');
+    assert.equal(await page.locator('#home-view-link').evaluate(a=>a.href),practiceURL);
+    await activate(page.locator('#home-view-back'));
+    await activate(explore);
+    await checkMode(view,topic,'discovery');
+    if(width===320){
+      await page.goBack();
+      await page.waitForFunction(id=>document.activeElement.id===id,'mx-explore-'+topic);
+      await page.goForward();
+      await checkMode(view,topic,'discovery');
+      assert.equal(await page.locator('#home-view-back').evaluate(a=>a.href),returnURL);
+    }
+    await activate(view.locator('#choose-transfer'));
+    assert.equal(await view.locator('#result-0').inputValue(),'19,5');
+    await activate(page.locator('#home-view-back'));
+    await card.waitFor();
+    await page.waitForFunction(id=>document.activeElement.id===id,'mx-explore-'+topic);
+  }
 
   await page.goto(practiceURL);
   await checkMode(page, topic, 'practice');
