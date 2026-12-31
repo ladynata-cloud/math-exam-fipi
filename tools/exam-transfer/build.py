@@ -3,6 +3,7 @@
 import argparse
 from importlib import import_module
 
+import cards
 import guide
 import web
 from common import AUTHOR, COURSES, OUT, PUBLIC, ROOT, TITLE, row_id
@@ -33,6 +34,9 @@ README = f"""{TITLE} · ОГЭ и ЕГЭ по математике
 6. discussions.pdf — шесть разговоров с примерами вопросов для трёх экзаменов.
    Названия в содержании и ссылки под каждым разговором можно нажать.
    Не пересылайте весь архив ученикам, в нём есть решения.
+7. Для отправки по одной задаче отдельно доступны 195 PDF A5 без ключей.
+   Их можно скачать с сайта, когда есть интернет.
+   {PUBLIC}{cards.FILE}
 
 oge — ОГЭ, 25 номеров
 base — базовый ЕГЭ, 21 номер
@@ -92,7 +96,12 @@ def files():
     }
     kit["qr.js"] = (ROOT / "ege-profil/qr.js").read_bytes()
     kit.update({name: (OUT / name).read_bytes() for name in STATIC})
-    return {**shared, **pages(data, figures, False), DOWNLOAD: archive(kit)}
+    return {
+        **shared,
+        **pages(data, figures, False),
+        DOWNLOAD: archive(kit),
+        cards.FILE: cards.build_cards(data, figures),
+    }
 
 
 def main():

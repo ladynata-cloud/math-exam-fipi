@@ -2,6 +2,7 @@
 
 from html import escape as esc
 
+import cards
 from bookmap import pages
 from common import (
     AUTHOR,
@@ -89,11 +90,12 @@ def files(offline):
       <a href="{c.key}-pupils.docx" download>Изменить условия <span>Word · DOCX</span><span class="sr"> · {c.name}</span></a>
     </section>''')
     kit = (
-        """<p class="kit"><a class="primary" href="MathExam-exam.zip" download>Весь комплект · ZIP ↓</a>
-    <span>Распакуйте архив и откройте <b>index.html</b>. Показ, выбор заданий и печать работают без интернета. Ссылки на книги и курсы ведут на сайт.</span></p>"""
+        """<p class="kit"><a class="primary" href="MathExam-exam.zip" download>Комплект учителя · ZIP ↓</a>
+    <span>Распакуйте архив и откройте <b>index.html</b>. Выбор заданий, показ и печать работают без сети. Внутри есть решения. <b>2,3 МБ.</b></span></p>"""
         if not offline
         else """<p class="kit">Этот комплект работает без интернета. Печатные листы и пособия лежат рядом с файлом index.html. Внешние ссылки на книги и курсы открываются при подключении к сети.</p>"""
     )
+    address = (PUBLIC if offline else "") + cards.FILE
     return f"""<section id="files" class="downloads" aria-labelledby="files-title">
   <h2 id="files-title">Пособия и листы для печати</h2>
   <p>В пособии каждому номеру отведён разворот. Слева задания, справа решения и вопросы учителя. В ученическом PDF номер страницы совпадает с номером задания. Отрежьте по пунктиру задачу для повторения.</p>
@@ -101,6 +103,8 @@ def files(offline):
   <div class="discussion-download"><a href="discussions.pdf">Один вопрос, три книги · PDF, 8 с.</a>
     <p>Шесть разговоров для учителя. Как связать одну идею в задачах ОГЭ, базового и профильного ЕГЭ. В конце есть лист наблюдений.</p></div>
   {kit}
+  <p class="kit"><a class="secondary" href="{address}" download>195 карточек А5 · ZIP ↓</a>
+    <span>Отправляйте ученику по одному PDF. Первый шаг, сравнение условий и повтор лежат в разных папках. Ответов нет. <b>12,8 МБ.</b>{" Для скачивания нужен интернет." if offline else ""}</span></p>
 </section>"""
 
 

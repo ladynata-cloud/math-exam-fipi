@@ -7,6 +7,7 @@ from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 from zipfile import ZipFile
 
+import cards
 import fitz
 import guide
 from bookmap import pages
@@ -120,6 +121,7 @@ def check_site(files, offline, data, figures):
                         ), (name, url, anchor)
     raw_boards = [flat(files[n].decode()) for n in ("class.html", "repeat.html")]
     assert guide.FILE in hrefs(catalogue)
+    assert (PUBLIC + cards.FILE if offline else cards.FILE) in hrefs(catalogue)
     for i in range(2, 8):
         name = guide.FILE + "#page=" + str(i)
         assert hrefs(catalogue).count(name) == 2
@@ -358,6 +360,43 @@ def check_docx(c, rows, figures):
                 assert flat(expected) in actual, (key, field)
 
 
+def validate_card(payload, course, row, step):
+    k = row_id(course, row)
+    a5, b5 = cards.A5
+    with fitz.open(stream=payload, filetype="pdf") as doc:
+        assert len(doc) == 1 and doc.metadata["author"] == AUTHOR
+        page = doc[0]
+        assert abs(page.rect.height - b5) < 1 and abs(page.rect.width - a5) < 1
+        assert (
+            not page.get_links() and not doc.embfile_count() and not list(page.annots())
+        )
+        text = flat(page.get_text())
+        assert all(
+            (flat(row[s]) in text)
+            == (s in (("start",), ("start", "change"), ("later",))[step - 1])
+            for s in STUDENT
+        ), (k, step)
+        assert all(flat(row[s]) not in text for s in TEACHER), (k, step)
+        assert "�" not in text and "\x00" not in text
+        for x, y, x2, y2, *_ in page.get_text("words"):
+            assert min(x, y, a5 - x2, b5 - y2) > 18, (k, x, y, x2, y2)
+
+
+def check_cards(files, data):
+    with ZipFile(BytesIO(files[cards.FILE])) as z:
+        assert len(z.namelist()) == 196 and not z.testzip()
+        assert "Как выдать карточки.txt" in z.namelist()
+        assert all(
+            not PurePosixPath(n).is_absolute() and ".." not in PurePosixPath(n).parts
+            for n in z.namelist()
+        )
+        for course in COURSES:
+            for row in data[course.key]:
+                for step in (1, 2, 3):
+                    data_pdf = z.read(cards.filename(course, row["n"], step))
+                    validate_card(data_pdf, course, row, step)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -415,6 +454,7 @@ def main():
         check_docx(c, data[c.key], figures)
         print(c.key, "OK", c.count * 3, "questions,", pairs, "book references")
     check_guide(data, opts.qr)
+    check_cards(files, data)
     check_site(files, False, data, figures)
     with ZipFile(BytesIO(files[DOWNLOAD])) as z:
         assert not z.testzip()
@@ -423,7 +463,10 @@ def main():
             for n in z.namelist()
         )
         kit = {n: z.read(n) for n in z.namelist()}
-        assert set(kit) == (set(files) - {DOWNLOAD}) | {"qr.js", "README.txt"}
+        assert set(kit) == (set(files) - {DOWNLOAD, cards.FILE}) | {
+            "qr.js",
+            "README.txt",
+        }
         assert all(
             blob == kit[n]
             for n, blob in files.items()
@@ -434,7 +477,7 @@ def main():
     for f in ("books", "books/ponimanie", "pedagogam", "kollegam"):
         assert 'href="/books/ponimanie/exam/"' in (ROOT / f / "index.html").read_text()
     print(
-        "EXAM_TRANSFER_OK: 195 tasks, 215 A4 PDF pages, 65 editable sheets, 88 figures, "
+        "EXAM_TRANSFER_OK: 195 tasks, 215 A4 PDF pages, 195 separate A5 cards, 65 editable sheets, 88 figures, "
         "630 source pages, web + offline" + (", 69 printed QR codes" if opts.qr else "")
     )
 
