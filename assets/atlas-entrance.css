@@ -412,6 +412,27 @@
   #atlas-entrance .pw-deck {gap:6px;margin:12px 0}
   #atlas-entrance .pw-deck button {min-height:48px}
 }
+/* Keep the stage marker, prediction, model and response together on phones. */
+#atlas-entrance .pw .pw-plan {display:none}
+@media screen and (max-width:760px){
+  #atlas-entrance .pw .pw-experiment h2 {font-size:clamp(20px,5.7vw,26px);margin-bottom:0}
+  #atlas-entrance .pw .pw-experiment .pw-plan {
+    display:flex;width:100%;justify-content:space-between;align-items:center;flex-wrap:wrap;
+    font-size:15px;color:var(--at-sea);padding:6px 0;border:none;background:none
+  }
+  #atlas-entrance .pw-plan span:last-child::after {content:"";display:inline-block;
+    width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;
+    transform:rotate(45deg);margin:0 5px 3px 9px}
+  #atlas-entrance .pw-plan[aria-expanded=true] span:last-child::after {transform:rotate(225deg);margin-bottom:0}
+  #atlas-entrance .pw-experiment .pw-plan[aria-expanded=false] ~ :is(.pw-stages,.pw-goal),
+  #atlas-entrance .pw-experiment .pw-source > h3 {display:none}
+  #atlas-entrance .pw-experiment .pw-source p {line-height:1.35;margin-bottom:8px}
+  #atlas-entrance .pw-experiment .pw-pad output {padding:6px 8px;font-size:15px;line-height:1.35;margin-top:6px}
+  #atlas-entrance .pw-experiment [data-p17-figure] ~ .pw-controls button {flex:1;font-size:15px;padding:4px}
+}
+@media screen and (max-width:760px) and (max-height:680px){
+  #atlas-entrance .pw [data-stage=try] :is([data-box],.pw-level-plot) svg {max-height:clamp(190px,calc(100vh - 380px),248px)}
+}
 /* Keep the first experiment control in view on short screens. The order of focusable elements stays the same. */
 @media(max-height:780px){
   #atlas-entrance .pw-pad:has(> :is([data-box],[data-p17-figure])) {display:grid}

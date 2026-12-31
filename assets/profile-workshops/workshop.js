@@ -363,8 +363,11 @@ export function createWorkshop(data, n, url, course) {
       <a data-practice class="pq-link" href="${url('quick')}">Короткая задача →</a>
     </header>
     <h2 tabindex="-1">${lesson.title}</h2>
-    <p class="pw-goal">${lesson.goal}</p>
-    <nav class="pw-stages" aria-label="Этапы занятия">
+    <button type="button" class="pw-plan" aria-expanded="false" aria-controls="pw-goal-${n} pw-stages-${n}">
+      <span>Опыт · 1 из ${stages.length}</span><span>Этапы занятия</span>
+    </button>
+    <p class="pw-goal" id="pw-goal-${n}">${lesson.goal}</p>
+    <nav class="pw-stages" id="pw-stages-${n}" aria-label="Этапы занятия">
       ${stages.map(([id,label],i) =>
         `<a data-practice href="${url(id)}"><span>${i+1}</span> ${label}</a>`).join('')}
     </nav>
@@ -429,10 +432,16 @@ export function createWorkshop(data, n, url, course) {
     return screen;
   }
   const menu = root.querySelector('.pw-stages');
+  const plan = root.querySelector('.pw-plan');
+  plan.addEventListener('click', () => {
+    plan.setAttribute('aria-expanded', String(plan.getAttribute('aria-expanded') !== 'true'));
+  });
   const link = root.querySelector('.pq-link');
   let previous = 'try';
   function show(stage) {
     const short = stage === 'quick';
+    root.classList.toggle('pw-experiment', stage === 'try');
+    plan.setAttribute('aria-expanded', 'false');
     if (!short) previous = stage;
     link.href = url(short ? previous : 'quick');
     link.textContent = short ? 'К занятию →' : 'Короткая задача →';
