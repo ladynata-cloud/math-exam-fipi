@@ -243,6 +243,10 @@
   }
   function decorate(host,lesson,session){
     if(pendingWarning)warn(pendingWarning);
+    if(lesson.number==='check-4'&&session.task.variantPrompt){
+      host.querySelector('.lesson-head h1').textContent='Прямые и лучи · авторский вариант';
+      host.querySelector('#task-panel .question').textContent=session.task.variantPrompt;
+    }
     if(!MODES.includes(session.mode)){host.dataset.v5Quality='diagnostic';root.document.body.classList.add('v5-quality-active');return;}
     if(isLegacy(session)){host.dataset.v5Quality='legacy';root.document.body.classList.add('v5-quality-active');host.querySelector('.lesson-head')?.insertAdjacentHTML('beforeend','<p class="panel" data-v5-legacy>Продолжаем сохранённый разбор. В старой записи нет текста некоторых выполненных шагов, поэтому ответы за тебя не подставляются. Можно закончить этот разбор; новое условие или режим откроет исследования с полным сохранением.</p>');return;}
     active=session;host.dataset.v5Quality='lesson';root.document.body.classList.add('v5-quality-active');
