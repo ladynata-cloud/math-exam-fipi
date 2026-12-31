@@ -1,7 +1,7 @@
 import {tasks} from './content.js';
 import {mountModel, printFigure} from './models.js';
 import {mountDraft} from '../draft.js';
-import {checkAnswer} from '../workshop.js';
+import {checkAnswer} from '../answer.js';
 
 let ready;
 export function stylesReady() {

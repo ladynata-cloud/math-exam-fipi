@@ -141,6 +141,16 @@ async function check(browser,width,height) {
     assert(!await id('next').isVisible());
     await id('x0').fill('');
     await id('y0').fill('');
+    // The first slash moves focus. The denominator must not replace both fields.
+    await id('x0').pressSequentially('99/11/12');
+    assert.deepEqual(await fields(),['99','11/12']);
+    await hit('check');
+    assert(!await id('next').isVisible());
+    assert.match(await id('note').innerText(),/целые числа/);
+    await focused('y0');
+    assert.equal(await id('y0').getAttribute('aria-invalid'),'true');
+    await id('x0').fill('');
+    await id('y0').fill('');
     await id('x0').pressSequentially('11/12');
     assert.deepEqual(await fields(),['11','12']);
     await hit('check');
@@ -230,8 +240,38 @@ async function check(browser,width,height) {
       assert(!(await note.textContent()).includes(value));
       await hit('explainSolo');
     } else {
+      // No clue about the operation until both parts of the fraction are valid.
+      const format='Заполни оба окошка целыми числами.';
+      for (const [x,y,target,message] of [
+        ['','','x2',format], ['2x','5','x2',format], ['3','x','y2',format],
+        ['3','0','y2','Знаменатель не может быть нулём.']
+      ]) {
+        for (const choice of [0,1]) {
+          await sign(2,choice);
+          await id('x2').fill(x);
+          await id('y2').fill(y);
+          await hit('checkSolo');
+          assert.equal(await note.textContent(),message);
+          await focused(target);
+          assert.deepEqual(await el('#solo [aria-invalid="true"]').evaluateAll(nodes=>nodes.map(e=>e.id)),[target]);
+          assert(!await id('explainSolo').isVisible());
+        }
+      }
       await sign(2,op);
+      if(n===1){
+        await id('x2').fill('');
+        await id('y2').fill('');
+        await id('x2').pressSequentially('99/11/18');
+        assert.deepEqual(await fields(),['99','11/18']);
+        await hit('checkSolo');
+        assert.equal(await note.textContent(),format);
+        await focused('y2');
+        assert.equal(await id('y2').getAttribute('aria-invalid'),'true');
+        assert(!await id('explainSolo').isVisible());
+      }
       await answer(2,value);
+      assert.deepEqual(await fields(),value.split('/'));
+      assert.equal(await el('#solo [aria-invalid="true"]').count(),0);
       await hit('checkSolo');
       assert.match(await note.textContent(),/^Верно!/i);
       assert(!await id('explainSolo').isVisible());

@@ -34,11 +34,15 @@ const workshops = new Map([
     </g>`}]
 ]);
 
-function practiceURL(n, stage) {
+function practiceURL(n, stage, {method,card,sheet} = {}) {
   const url = new URL(location.href);
   url.searchParams.set('ege', n);
   if (stage) url.searchParams.set('proof', stage);
   else url.searchParams.delete('proof');
+  for (const [k,v] of Object.entries({method,card,sheet})) {
+    if (v) url.searchParams.set(k, v);
+    else url.searchParams.delete(k);
+  }
   return url.pathname + url.search + '#10-11';
 }
 
@@ -188,7 +192,8 @@ function addTools(el, n) {
   if (workshops.has(n)) {
     el.insertAdjacentHTML('beforeend', `<a class="ap-workshop" data-practice href="${practiceURL(n,'try')}">
       <strong>От опыта до самостоятельного решения →</strong>${workshops.get(n).name} · № ${n}
-    </a>`);
+    </a>
+    <a class="ap-all-topics" data-practice href="${practiceURL(n,'topics')}">Все пять тем № ${n} и практика вперемешку →</a>`);
   }
 }
 
@@ -214,6 +219,7 @@ export function mount(page) {
           <span><b>№ ${n} →</b><span>${name}</span><small>${short}</small></span>
         </a>`).join('')}
     </nav>
+    <a class="ap-all-topics" data-practice href="${practiceURL(14,'topics')}">Выбрать из 20 тем →</a>
     <div class="ap-numbers" role="group" aria-label="Номер задания">
       ${exam.entries.map(t => `<button type="button" title="${t.title}" aria-label="№ ${t.number} · ${t.title}">${t.number}</button>`).join('')}
     </div>`;
@@ -292,55 +298,72 @@ export function mount(page) {
     });
   });
   // Keep the original question and the student's work in memory between stages.
-  const views = new Map();
-  const lastStep = new Map();
+  let library, routes;
+  // Only the validated route belongs in the continue link and help history.
+  // Ordinary navigation keeps unrelated query parameters from the original URL.
+  function rememberView(n, params, root) {
+    const {kind,stage,method,card,sheet} = routes.readRoute(n, params);
+    const saved = new URLSearchParams({ege:n, proof:kind === 'lesson' ? stage : kind});
+    let title;
+    if (kind === 'pair') {
+      saved.set('proof',stage);
+      title = stage === 'pair-a' ? 'Практикум А' : 'Практикум Б';
+    } else if (kind === 'mix') {
+      saved.set('card',card);
+      title = 'Задача ' + card + ' из 15';
+    } else if (kind === 'sheet') {
+      saved.set('sheet',sheet);
+      title = 'Лист ' + sheet;
+    } else if (kind === 'topics') {
+      title = 'Все пять тем';
+    } else {
+      if (method) saved.set('method',method);
+      const name = stage === 'quick' ? 'Короткая задача' :
+        routes.lessonStages(n,method).find(([id]) => id === stage)?.[1];
+      title = method ? root.querySelector('h2').textContent + ' · ' + name : name;
+    }
+    resume.href = location.pathname + '?' + saved + '#10-11';
+    resume.textContent = `Продолжить № ${n} · ${title}\u00a0→`;
+    resume.hidden = false;
+  }
   const panel = document.createElement('section');
   panel.className = 'pw';
   panel.hidden = true;
   page.prepend(notice, panel);
   async function fromAddress(focus = false) {
     const request = ++version;
+    panel.querySelector('.pw-reference-box[open]')?.close();
     const params = new URLSearchParams(location.search);
     const n = exam.get(params.get('ege'))?.number || 8;
     const stage = params.get('proof');
     choose(n, false);
     notice.textContent = '';
-    const bridge = stage === 'bridge' && (n === 18 || n === 19);
-    const pair = stage === 'pair-a' || stage === 'pair-b';
-    if (workshops.has(n) && (pair || bridge || ['try','steps','solve','again','quick'].includes(stage))) {
+    if (workshops.has(n) && stage) {
       try {
-        const key = pair ? n + ':' + stage : n;
-        if (!views.has(key)) {
-          notice.textContent = 'Загружаем задание № ' + n + '…';
-          const url = s => practiceURL(n,s);
-          if (pair) {
-            const practice = await import('./profile-workshops/pair/view.js');
-            await practice.stylesReady();
-            if (request !== version) return;
-            views.set(key, practice.createPair(n, stage === 'pair-a' ? 0 : 1, url));
-          } else {
-            const [engine, data] = await Promise.all([
-              import('./profile-workshops/workshop.js'), import(`./profile-workshops/${n}.js`)
-            ]);
-            if (request !== version) return;
-            views.set(key, engine.createWorkshop(data, n, url, exam.href(n)));
-          }
+        notice.textContent = 'Загружаем задание № ' + n + '…';
+        if (!library) {
+          const [{createLibrary}, catalogue] = await Promise.all([
+            import('./profile-workshops/library.js'), import('./profile-workshops/catalog.js')
+          ]);
+          if (request !== version) return;
+          routes = catalogue;
+          library = createLibrary(practiceURL, exam);
         }
-        const view = views.get(key);
-        if (!pair) lastStep.set(n, stage);
-        const title = view.show(pair ? lastStep.get(n) || 'try' : stage);
-        resume.href = practiceURL(n, stage);
-        resume.textContent = `Продолжить № ${n} · ${title}\u00a0→`;
-        resume.hidden = false;
-        if (panel.firstChild !== view.root) panel.replaceChildren(view.root);
+        const loadView = await library.prepare(n, params, history.state?.proofReturn);
+        if (request !== version) return;
         notice.textContent = '';
-        picker.hidden = host.hidden = sidebar.hidden = true;
-        panel.hidden = false;
-        if (location.hash === '#10-11' && !page.hidden) {
-          if (focus) view.root.querySelector('h2').focus({preventScroll:true});
-          panel.scrollIntoView({block:'start'});
+        if (loadView) {
+          const root = loadView();
+          rememberView(n, params, root);
+          if (panel.firstChild !== root) panel.replaceChildren(root);
+          picker.hidden = host.hidden = sidebar.hidden = true;
+          panel.hidden = false;
+          if (location.hash === '#10-11' && !page.hidden) {
+            if (focus) root.querySelector('h2').focus({preventScroll:true});
+            panel.scrollIntoView({block:'start'});
+          }
+          return;
         }
-        return;
       } catch {
         if (request !== version) return;
         notice.textContent = 'Не удалось открыть занятие. Обнови страницу или продолжи в курсе ниже.';
@@ -360,10 +383,32 @@ export function mount(page) {
     if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey ||
         event.altKey || event.metaKey) return;
     event.preventDefault();
-    // Back from the next task must restore the previous draft, even on direct entry.
-    if (link.href !== location.href) history.pushState(history.state, '', link.href);
+    if (link.matches('.pw-resume') && history.state?.proofReturn && history.length > 1) {
+      history.back();
+      return;
+    }
+    // Keep each stage in history so Back returns to the previous draft.
+    // During a help detour, Back and the resume link both lead to its source.
+    if (link.href !== location.href) {
+      if (history.state?.proofReturn && link.closest('.pw-stages,.pw-bottom'))
+        history.replaceState(history.state, '', link.href);
+      else {
+        const state = {...history.state};
+        delete state.proofReturn;
+        if (link.closest('.pw-signal')) {
+          // Back and Forward restore the origin of this particular help request.
+          // Never store form values, unrelated query parameters or any user text.
+          state.proofReturn = new URL(resume.href).searchParams.toString();
+        }
+        history.pushState(state, '', link.href);
+      }
+    }
     fromAddress(true);
   });
   fromAddress();
-  window.addEventListener('popstate', () => fromAddress());
+  window.addEventListener('popstate', () => {
+    // Restoring a task removes the focused control. Treat browser history
+    // like an in-workshop link without stealing focus from other grade tabs.
+    fromAddress(!panel.hidden && location.hash === '#10-11');
+  });
 }
