@@ -3,9 +3,35 @@ import '../ege-profil/exam-map.js';
 import {steps} from './atlas-profile-steps.js';
 
 const exam = window.ProfileExamMap;
+// These small illustrations belong to the links. Load the interactive models on demand.
 const workshops = new Map([
-  [14, 'Угол с плоскостью'], [17, 'Площади в трапеции'],
-  [18, 'Параметр на отрезке'], [19, 'Как доказать максимум']
+  [14, {name:'Угол с плоскостью', short:'Угол', sketch:
+    `<path d="M4 51H56L76 21H24Z" fill="#bce5db"/>
+    <path d="M18 43L58 37V5" stroke="#142e42" stroke-dasharray="4 3"/>
+    <path d="M50 38.2V30.2L58 29" stroke="#142e42"/>
+    <path d="M18 43L58 5" stroke="#b85219" stroke-width="3"/>
+    <path d="M29 32.55Q34 36 33 40.75" stroke="#b85219"/>`}],
+  [17, {name:'Площади в трапеции', short:'Площади', sketch:
+    `<path d="M26 8H54L40 20Z" fill="#f4be83" stroke="none"/>
+    <path d="M5 50H75L40 20Z" fill="#bce5db" stroke="none"/>
+    <path d="M5 50L26 8H54L75 50Z"/>
+    <path d="M5 50L54 8M26 8L75 50" stroke="#142e42"/>
+    <circle cx="40" cy="20" r="3.5" fill="#b85219" stroke="#fff" stroke-width="1"/>`}],
+  [18, {name:'Параметр на отрезке', short:'Параметр', sketch:
+    `<path d="M10 8Q40 88 70 8" stroke-width="3"/>
+    <path d="M5 38H75" stroke="#b85219" stroke-width="2.5"/>
+    <g fill="#142e42" stroke="#fff" stroke-width="1.5">
+      <circle cx="25" cy="38" r="4.5"/><circle cx="55" cy="38" r="4.5"/>
+    </g>`}],
+  [19, {name:'Как доказать максимум', short:'Максимум', sketch:
+    `<g transform="rotate(-12 24 29)">
+      <rect x="9" y="8" width="30" height="42" rx="5" fill="#fff"/>
+      <text x="24" y="38" stroke="none" fill="#06665c">5</text>
+    </g>
+    <g transform="rotate(10 56 27)">
+      <rect x="41" y="6" width="30" height="42" rx="5" fill="#fff0d8" stroke="#b85219"/>
+      <text x="56" y="36" stroke="none" fill="#923a0b">6</text>
+    </g>`}]
 ]);
 
 function practiceURL(n, stage) {
@@ -161,7 +187,7 @@ function addTools(el, n) {
   </div>`);
   if (workshops.has(n)) {
     el.insertAdjacentHTML('beforeend', `<a class="ap-workshop" data-practice href="${practiceURL(n,'try')}">
-      <strong>От опыта до самостоятельного решения →</strong>${workshops.get(n)} · № ${n}
+      <strong>От опыта до самостоятельного решения →</strong>${workshops.get(n).name} · № ${n}
     </a>`);
   }
 }
@@ -172,17 +198,27 @@ export function mount(page) {
   picker.className = 'ap-picker';
   picker.innerHTML = `<div class="ap-heading">
       <h2>Профильный ЕГЭ</h2>
-      <span>Начни с любого номера</span>
+      <span>От опыта до доказательства</span>
       <label class="ap-by-topic">По теме
         <select aria-label="Выбрать задание по теме">
           ${exam.entries.map(t => `<option value="${t.number}">№ ${t.number} · ${t.title}</option>`).join('')}
         </select>
       </label>
     </div>
+    <a class="ap-resume" data-practice hidden></a>
+    <nav class="ap-lessons" aria-label="От опыта до доказательства">
+      ${[...workshops].map(([n, {name,short,sketch}]) =>
+        `<a data-practice href="${practiceURL(n,'try')}" aria-label="№ ${n} · ${name}">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 80 56" fill="none" stroke="#06665c"
+            stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" text-anchor="middle">${sketch}</svg>
+          <span><b>№ ${n} →</b><span>${name}</span><small>${short}</small></span>
+        </a>`).join('')}
+    </nav>
     <div class="ap-numbers" role="group" aria-label="Номер задания">
       ${exam.entries.map(t => `<button type="button" title="${t.title}" aria-label="№ ${t.number} · ${t.title}">${t.number}</button>`).join('')}
     </div>`;
   const menu = picker.querySelector('select');
+  const resume = picker.querySelector('.ap-resume');
   const numbers = [...picker.querySelectorAll('button')];
   const examples = new Map([[8, tangent]]);
   const pairs = {
@@ -200,12 +236,6 @@ export function mount(page) {
   tangent.before(picker, host);
   host.append(tangent);
   const sidebar = page.querySelector('.at-aside');
-  sidebar.querySelector('h2').insertAdjacentHTML('afterend',
-    `<nav class="ap-lessons" aria-label="От опыта до доказательства">
-      <strong>От опыта до доказательства</strong>
-      ${[...workshops].map(([n, name]) =>
-        `<a data-practice href="${practiceURL(n,'try')}"><b>№ ${n}</b> ${name}</a>`).join('')}
-    </nav>`);
   tangent.querySelector('.at-meta').innerHTML = '№ 8 <span>/</span> Производная';
   addTools(tangent, 8);
   const related = document.createElement('button');
@@ -275,7 +305,7 @@ export function mount(page) {
     choose(n, false);
     notice.textContent = '';
     const bridge = stage === 'bridge' && (n === 18 || n === 19);
-    if (workshops.has(n) && (bridge || ['try','steps','solve','again'].includes(stage))) {
+    if (workshops.has(n) && (bridge || ['try','steps','solve','again','quick'].includes(stage))) {
       try {
         if (!views.has(n)) {
           notice.textContent = 'Загружаем задание № ' + n + '…';
@@ -286,7 +316,10 @@ export function mount(page) {
           views.set(n, engine.createWorkshop(data, n, s => practiceURL(n, s), exam.href(n)));
         }
         const view = views.get(n);
-        view.show(stage);
+        const title = view.show(stage);
+        resume.href = practiceURL(n, stage);
+        resume.textContent = `Продолжить № ${n} · ${title}\u00a0→`;
+        resume.hidden = false;
         if (panel.firstChild !== view.root) panel.replaceChildren(view.root);
         notice.textContent = '';
         picker.hidden = host.hidden = sidebar.hidden = true;
@@ -301,10 +334,12 @@ export function mount(page) {
         notice.textContent = 'Не удалось открыть занятие. Обнови страницу или продолжи в курсе ниже.';
       }
     }
+    const returning = !panel.hidden;
     panel.hidden = true;
     picker.hidden = host.hidden = sidebar.hidden = false;
-    if (focus && !page.hidden) {
-      host.querySelector('.ap-workshop')?.focus({preventScroll:true});
+    if ((focus || returning) && !page.hidden) {
+      const target = returning ? resume : numbers[n-1];
+      target.focus({preventScroll:true});
       picker.scrollIntoView({block:'start'});
     }
   }
