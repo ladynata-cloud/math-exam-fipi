@@ -1,3 +1,8 @@
+# 1 января 2027 — самостоятельная работа по дробям
+
+- [Урок с лентой №1403](https://github.com/ladynata-cloud/math-exam-fipi/pull/1403) опубликован [сборкой 7f913ad9](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52966235187). После [выпуска d26a881f](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52971545930) на сайте сверена версия сценария урока.
+- [Шесть задач без подсказки и одна на сравнение](tasks/FRACTION_INDEPENDENT_CHECK.md) подготовлены к отдельной проверке. Ссылки, кадры и ограничения проверки приведены в карточке. Факт публикации фиксируется в PR и журнале Pages.
+
 # 31 декабря 2026 — практикум внутри четырёх занятий
 
 - В [№1399](https://github.com/ladynata-cloud/math-exam-fipi/pull/1399) исправлена видимость отклика опыта. [Pages опубликовал f6f3989c](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52952051873). На сайте сверены одиннадцать файлов, проверены опыты, короткие задачи и двенадцать переходов с возвратом.
