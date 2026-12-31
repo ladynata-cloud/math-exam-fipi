@@ -233,7 +233,7 @@ function bindEntry(i,edit) {
         a.value=slash[1];
         b.value='';
         b.focus();
-      }else if(m){a.value=m[1];b.value=m[2];}
+      }else if(input===a && m){a.value=m[1];b.value=m[2];}
       for(const field of [a,b])field.classList.toggle('compact',field.value.length>4);
       for (const field of [a,b])field.removeAttribute('aria-invalid');
       edit();
@@ -547,14 +547,22 @@ function mountSolo(p){
   $('explainSolo').onclick=()=>note(p.why+' '+scaled(p));
   $('soloForm').onsubmit=e=>{
     e.preventDefault();
+    // Do not reveal whether the sign is correct until the fraction is complete.
+    const bad=['x2','y2'].find(id=>!/^\d{1,6}$/.test($(id).value.trim()));
+    if(!sign||bad||Number($('y2').value)===0){
+      const field=!sign?$('sign-2-0'):$(bad||'y2');
+      if(sign)field.setAttribute('aria-invalid','true');
+      note(!sign?'Выбери действие.':bad?'Заполни оба окошка целыми числами.':'Знаменатель не может быть нулём.','warn');
+      focusNear(field);
+      return;
+    }
     const r=read(p,2,sign);
     if(r.kind==='ok'){
       $('explainSolo').hidden=true;
       note('Верно! '+p.why+' '+scaled(p),'good');
       return;
     }
-    if(sign&&/^\d{1,6}$/.test($('x2').value.trim())&&/^\d{1,6}$/.test($('y2').value.trim())&&Number($('y2').value)>0)
-      $('explainSolo').hidden=false;
+    $('explainSolo').hidden=false;
     note(explainError(r),'warn');
     focusNear(wrongTarget(2,r));
   };
@@ -573,7 +581,8 @@ function finish(){
       <p class="equation">${typeset(scaled(p))}</p><p>${typeset(p.why)}</p>
     </section>`).join('')}</div>
     <details id="solo" class="contrast"></details>
-    <div class="submit">${button('another','Ещё две задачи →','primary')}<a href="/route/fractions/">Сложение по шагам</a></div>
+    <div class="submit"><a class="primary" href="/route/fractions/check/">Решить 6 задач самостоятельно →</a>
+      ${button('another','Ещё две задачи →','primary')}<a href="/route/fractions/">Сложение по шагам</a></div>
     <section class="later"><h3>Попробуй через пару дней</h3>
       <p>По ссылке откроется следующий набор без твоих ответов. Можно отправить её другу.</p>
       <div class="share"><a id="repeat" href="${nextURL}">Набор ${nextIndex()+1}</a>${button('copy','Скопировать ссылку','tool')}</div>
