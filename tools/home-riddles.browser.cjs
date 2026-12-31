@@ -83,7 +83,7 @@ async function verify(width) {
       assert(await tangent.locator('.at-aside a[href="/?discovery='+name+'#school-discovery"]').isVisible());
     }
     await tangent.locator('[type=range]').press('Home');
-    assert.match(await tangent.locator('svg').getAttribute('aria-label'),/касательная/);
+    assert.match(await tangent.locator('.ap-work svg[role=img]').getAttribute('aria-label'),/касательная/);
     await tangent.locator('[name=guess]').fill('2');
     await tangent.locator('.at-main').click();
     assert.match(await tangent.locator('.at-note').innerText(),/Верно/);

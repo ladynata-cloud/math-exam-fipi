@@ -455,6 +455,52 @@ async function mobileCampaignDrafts(browser, javaScriptEnabled) {
     report.cases.push({page:'campaign messages',width:320,height:568,javaScriptEnabled,drafts:campaignDrafts.length});
   } finally { await context.close(); }
 }
+// Reproduce the first day of the January campaign without sending any messages.
+async function januaryContact(browser) {
+  const context = await createContext(browser, 320, true, 568);
+  try {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'], {origin:new URL(base).origin});
+    const page = await context.newPage();
+    await page.clock.setFixedTime(new Date('2027-01-08T09:00:00Z'));
+    const lesson = base + '/lessons/';
+    await page.goto(lesson + 'january-2027/');
+    assert(await page.locator('#reply').isHidden());
+    assert.equal(await page.locator('.choose:visible').count(), 0);
+    const alternative = page.locator('#closed a');
+    await inViewport(page, '#closed a', 'ordinary lessons after intake closes');
+    assert.equal(await alternative.getAttribute('href'), '/lessons/#contact');
+    for (const hash of ['#a', '#b']) {
+      await page.goto(lesson + 'january-2027/' + hash);
+      await inViewport(page, hash + ' .closed-track a', 'old partner link ' + hash);
+    }
+    await page.locator('#b .closed-track a').click();
+    await page.waitForURL(lesson + '#contact');
+    assert(await page.locator('#winter-profile').isHidden());
+    const verifyCopy = async (box, textSelector) => {
+      const expected = (await box.locator(textSelector).innerText()).trim();
+      assert.match(expected, /^Здравствуйте/);
+      await box.locator('.draft-copy').press('Enter');
+      await box.getByRole('status').getByText(/Скопировано/).waitFor();
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expected);
+    };
+    for (const id of ['contact', 'contact-graphs', 'contact-vectors', 'contact-roots']) {
+      await page.goto(lesson + '#' + id);
+      const general = id === 'contact';
+      assert.equal(await page.locator('.general-question').isVisible(), general);
+      const draft = page.locator(general ? '.general-question' : '#' + id);
+      for (const link of await page.locator('.contact-buttons a, .email-link').all()) {
+        const box = await link.boundingBox();
+        assert(box && box.y >= 0 && box.y + box.height <= 569, id + ': all channels in the first viewport');
+      }
+      await verifyCopy(draft, 'span');
+      await fits(page, id);
+    }
+    await page.locator('.nav-contact').click();
+    await page.locator('.message-template summary').click();
+    await verifyCopy(page.locator('.message-template'), 'blockquote');
+    console.log('PASS January 8: closed intake, two referral links, mobile contacts and five clipboard paths');
+  } finally { await context.close(); }
+}
 async function mobileDemoQuestions(browser) {
   const context = await createContext(browser, 390);
   try {
@@ -637,6 +683,7 @@ async function homepageEntry(browser, width) {
     for (const width of report.homepageWidths) await homepageEntry(browser, width);
     if (!homepageOnly) {
       for (const width of widths) await responsiveCase(browser, width);
+      await januaryContact(browser);
       await mobileDemoQuestions(browser);
       await keyboardAndNoJs(browser);
     }

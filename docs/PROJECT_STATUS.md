@@ -1,3 +1,8 @@
+# 31 декабря 2026 — вход в занятия профильного ЕГЭ
+
+- [Исправление №1392](https://github.com/ladynata-cloud/math-exam-fipi/pull/1392) прошло [публикацию af3c38a7](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52934545710). При быстрой смене подсказки ответом в №14 отметка о помощи сохраняется.
+- [Четыре прямых входа и короткие задачи](tasks/2026-12-31-profile-first-move.md) проверяются отдельным выпуском. [Показ, типичные ошибки и проверка решений](reports/profile-first-move/README.md).
+
 # 31 декабря 2026 — подобные треугольники, 8 класс
 
 - Сверены [выпуск №1388](https://github.com/ladynata-cloud/math-exam-fipi/pull/1388) и успешная [публикация Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52923616135) на `0ec56765`. Для главы VII после выпуска проверены 53 ответа сайта, включая автономный архив.

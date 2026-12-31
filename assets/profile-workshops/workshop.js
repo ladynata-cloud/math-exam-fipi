@@ -1,3 +1,7 @@
+import {quick, quickDiagram, mountGeometry} from './quick-data.js';
+import {quickFields, bindQuick, compareSets, moveBoundary} from './quick-form.js';
+import {mountDraft} from './draft.js';
+
 // The only HTML interpolated here comes from the author modules. Learner text is copied only via textContent.
 const paragraphs = lines => lines.map(s => `<p>${s}</p>`).join('');
 const model = lines => `<details class="pw-model"><summary>Сравнить с полным решением</summary>
@@ -16,6 +20,7 @@ function question(task) {
   buttons.forEach((b, i) => b.addEventListener('click', () => {
     buttons.forEach(btn => btn.setAttribute('aria-pressed', btn === b));
     const ok = i === task.correct;
+    buttons.forEach(btn => btn.classList.toggle('pw-wrong', btn === b && !ok));
     feedback.classList.toggle('pw-right', ok);
     feedback.textContent = (ok ? 'Верно. ' : 'Проверь ещё раз. ') + task.feedback[i];
     const hint = box.querySelector('details');
@@ -160,17 +165,24 @@ function followUp(root, task) {
   }
 }
 
-function written(screen, task, data, stage) {
+function written(screen, task, data, stage, n, url) {
   const column = screen.querySelector('.pw-action');
   const isBridge = stage === 'bridge';
-  column.innerHTML = `<h3>Запиши решение всех пунктов</h3>
-    <p>Пиши в тетради или здесь. Сайт проверяет только итог. Черновик исчезнет при перезагрузке.</p>
-    <form autocomplete="off">
-      <textarea rows="4" class="ym-disable-keys" spellcheck="false" aria-label="Черновик решения" placeholder="Моё рассуждение"></textarea>
-      <label>${task.label}
-        <input class="ym-disable-keys" type="text" maxlength="40" autocapitalize="off" spellcheck="false">
-      </label>
-      <button type="submit" class="pw-primary">Проверить ответ</button>
+  const short = stage === 'quick';
+  const notebook = `<textarea rows="3" class="ym-disable-keys" spellcheck="false"
+      aria-label="Черновик решения" placeholder="Моё рассуждение"></textarea>
+    <div class="pq-save"><button type="button">Сохранять в этой вкладке</button>
+      <small role="status">Без сохранения запись исчезнет при перезагрузке.</small></div>`;
+  const answer = `<label>${task.label}
+    <input class="ym-disable-keys" type="text" maxlength="40" autocapitalize="off" spellcheck="false">
+    </label>`;
+  column.innerHTML = `<h3>${short ? 'Шаг и ответ' : 'Запиши решение всех пунктов'}</h3>
+    <p class="pq-explain">${short ? 'Обоснуй оба ответа в тетради или в черновике. Сайт проверит только значения.' :
+      'Пиши в тетради или здесь. Сайт проверяет только итог.'}</p>
+    <form class="ym-hide-content" autocomplete="off">
+      ${short ? quickFields(task,n) + '<details class="pq-note"><summary>Черновик и сохранение</summary>' + notebook + '</details>' :
+        notebook + answer}
+      <button type="submit" class="pw-primary">${short ? 'Проверить шаг и ответ' : 'Проверить ответ'}</button>
     </form>
     <div class="pw-feedback" role="status"></div>
     <div class="pw-follow"></div>
@@ -184,6 +196,7 @@ function written(screen, task, data, stage) {
       `<details class="pw-tip"><summary>Подсказка ${i+1}</summary><p>${hint}</p></details>`).join('')}</div>
     <p class="pw-assisted" role="status"></p>
     ${model(task.solution)}
+    ${short ? '' : `<a class="pq-after" data-practice href="${url('quick')}" hidden>Попробовать короткую задачу с другим условием →</a>`}
     <details class="pw-check"><summary>Проверить своё доказательство</summary>
       <p>Сравни с образцом или объясни свой способ учителю. Отметь то, что можешь обосновать.</p>
       ${task.checklist.map(item => `<label><input type="checkbox">${item}</label>`).join('')}
@@ -192,6 +205,12 @@ function written(screen, task, data, stage) {
     <button class="pw-retry" type="button">Закрыть помощь и ввести ответ заново</button>`;
   const lab = screen.querySelector('.pw-lab');
   if (isBridge) data.mountBridge(lab.querySelector('.pw-pad'));
+  if (short) {
+    const pad = lab.querySelector('.pw-pad');
+    if (n === 19) compareSets(pad);
+    else if (n === 18) moveBoundary(pad);
+    else mountGeometry(pad,n);
+  }
   const solution = column.querySelector('.pw-model');
   if (stage === 'again' && data.mountContrast) {
     const compare = document.createElement('div');
@@ -199,8 +218,16 @@ function written(screen, task, data, stage) {
     solution.append(compare);
     data.mountContrast(compare);
   }
+  if (short) {
+    const figure = document.createElement('div');
+    figure.className = 'at-pad pw-pad';
+    figure.innerHTML = quickDiagram(n,true);
+    solution.querySelector('summary').after(figure);
+  }
   const form = column.querySelector('form');
+  const exercise = short && bindQuick(form,task,checkAnswer);
   const input = form.querySelector('input');
+  const fields = [...form.querySelectorAll('input, textarea')];
   const feedback = column.querySelector('.pw-feedback');
   const tips = [...column.querySelectorAll('.pw-tip')];
   const assisted = column.querySelector('.pw-assisted');
@@ -211,15 +238,18 @@ function written(screen, task, data, stage) {
   const draft = form.querySelector('textarea');
   const follow = column.querySelector('.pw-follow');
   function preserveFirst() {
-    if (!first.hidden || !(draft.value.trim() || input.value.trim())) return;
+    const record = short ? exercise.summary() : input.value.trim() && 'Итог — ' + input.value;
+    if (!first.hidden || !(draft.value.trim() || record)) return;
     first.querySelector('.pw-before').textContent = used.size
       ? 'До записи ты уже открывал помощь — ' + [...used].join(', ') + '.'
       : 'До этой записи помощь на этом этапе не открывалась.';
-    first.querySelector('.pw-draft').textContent = [draft.value, input.value && 'Итог — ' + input.value]
+    first.querySelector('.pw-draft').textContent = [draft.value, record]
       .filter(Boolean).join('\n');
     first.hidden = false;
   }
   function offerPractice() {
+    if (short) return;
+    column.querySelector('.pq-after').hidden = false;
     if (!follow.childElementCount) followUp(follow, task);
   }
   function clearReview() {
@@ -234,7 +264,12 @@ function written(screen, task, data, stage) {
   function noteHelp(label) {
     preserveFirst();
     used.add(label);
-    assisted.textContent = 'Помощь на этом этапе — ' + [...used].join(', ') + '.';
+    updateHelp();
+    save();
+  }
+  function updateHelp() {
+    assisted.textContent = used.size ? 'Помощь на этом этапе — ' + [...used].join(', ') + '.' : '';
+    if (!short && used.size) column.querySelector('.pq-after').hidden = false;
   }
   // A second answer may close a hint in the same turn. Native toggle events
   // coalesce, but the insertion of the open attribute is still recorded.
@@ -245,28 +280,62 @@ function written(screen, task, data, stage) {
     [column.querySelector('.pw-check'), 'вопросы для самопроверки']
   ]);
   if (lab) labels.set(lab, 'опыт');
+  const extensionTip = 'подсказка к дополнительному вопросу';
+  const sample = 'разбор чужой записи';
+  const feedbackTip = 'разбор ошибки';
+  const allowed = new Set([...labels.values(), feedbackTip]);
+  if (task.checkpoint) allowed.add(extensionTip);
+  if (task.diagnosis) allowed.add(sample);
+  const savedParts = [...fields, first.querySelector('.pw-before'), first.querySelector('.pw-draft')];
+  const save = mountDraft(form, n + ':' + stage, () => ({
+    text:savedParts.map(el => el.value ?? el.textContent),
+    cards:short ? exercise.selected() : [], help:[...used]
+  }), ({text,cards,help}) => {
+    if (!Array.isArray(text) || text.length !== savedParts.length ||
+        !text.every((v,i) => typeof v === 'string' && (!savedParts[i].matches('input') || v.length <= 40)) ||
+        !Array.isArray(cards) || new Set(cards).size !== cards.length ||
+        (cards.length && (!task.choices || !cards.every(v => v === 0 || task.choices.includes(v)))) ||
+        (cards.includes(0) && cards.length !== 1) ||
+        !Array.isArray(help) || !help.every(v => allowed.has(v))) throw new Error('Invalid draft');
+    savedParts.forEach((el,i) => {
+      if (el.matches('textarea,input')) el.value = text[i];
+      else el.textContent = text[i];
+    });
+    first.hidden = !first.querySelector('.pw-draft').textContent;
+    if (short) {
+      exercise.restore(cards);
+      form.querySelector('.pq-note').open = true;
+    }
+    help.forEach(v => used.add(v));
+    updateHelp();
+  });
   const openings = new MutationObserver(records => {
     for (const {target, oldValue} of records) {
       if (oldValue !== null || !target.matches('details')) continue;
       if (labels.has(target)) noteHelp(labels.get(target));
-      else if (target.matches('.pw-extension .pw-tip')) noteHelp('подсказка к дополнительному вопросу');
-      else if (target.matches('.pw-notebook details')) noteHelp('разбор чужой записи');
+      else if (target.matches('.pw-extension .pw-tip')) noteHelp(extensionTip);
+      else if (target.matches('.pw-notebook details')) noteHelp(sample);
       if (target === solution && solution.open) offerPractice();
     }
   });
   openings.observe(screen, {subtree:true, attributeFilter:['open'], attributeOldValue:true});
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (input.value.trim()) preserveFirst();
-    const [ok, message] = checkAnswer(task, input.value);
+    const hasEntry = short ? exercise.summary() : input.value.trim();
+    if (hasEntry) preserveFirst();
+    const [ok, message] = short ? exercise.verify() : checkAnswer(task, input.value);
     if (ok) offerPractice();
+    if (!ok && hasEntry) noteHelp(feedbackTip);
+    else save();
     feedback.classList.toggle('pw-right', ok);
-    feedback.textContent = message;
-    if (!ok) input.select();
+    feedback.textContent = message + (ok && used.size
+      ? ' До этой проверки была помощь. Сравни с первой записью.' : '');
+    if (!ok && !short) input.select();
     feedback.scrollIntoView({block:'nearest'});
   });
   draft.addEventListener('input', clearReview);
-  input.addEventListener('input', () => {
+  form.addEventListener('input', event => {
+    if (event.target === draft) return;
     feedback.textContent = '';
     feedback.classList.remove('pw-right');
     if (!solution.open) follow.replaceChildren();
@@ -275,7 +344,8 @@ function written(screen, task, data, stage) {
   column.querySelector('.pw-retry').addEventListener('click', () => {
     screen.querySelectorAll('details').forEach(d => { d.open = false; });
     follow.replaceChildren();
-    input.value = '';
+    if (short) exercise.clear();
+    else input.value = '';
     input.dispatchEvent(new Event('input',{bubbles:true}));
     input.focus();
   });
@@ -290,7 +360,7 @@ export function createWorkshop(data, n, url, course) {
   const root = document.createElement('div');
   root.innerHTML = `<header class="pw-head">
       <a data-practice href="${url()}">← К заданию № ${n}</a>
-      <span>Профильный ЕГЭ · Авторские задачи</span>
+      <a data-practice class="pq-link" href="${url('quick')}">Короткая задача →</a>
     </header>
     <h2 tabindex="-1">${lesson.title}</h2>
     <p class="pw-goal">${lesson.goal}</p>
@@ -299,6 +369,7 @@ export function createWorkshop(data, n, url, course) {
         `<a data-practice href="${url(id)}"><span>${i+1}</span> ${label}</a>`).join('')}
     </nav>
     <div class="pw-body"></div>
+    <small class="pq-credit">Профильный ЕГЭ · Авторские задачи MathExam</small>
     <nav class="pw-links" aria-label="Продолжить в курсе">
       <h3>Ещё задачи № ${n}</h3>
       ${lesson.links.map(link => `<a href="${link.href}">${link.label} →</a>`).join('')}
@@ -311,17 +382,21 @@ export function createWorkshop(data, n, url, course) {
     const screen = document.createElement('div');
     screen.dataset.stage = stage;
     const key = {try:'experiment', steps:'guided', solve:'independent', bridge:'bridge', again:'transfer'}[stage];
-    const task = lesson[key];
+    const short = stage === 'quick';
+    const task = short ? quick[n] : lesson[key];
     const isLab = stage === 'try';
-    const drawing = isLab ? '' : data.diagram?.(key);
+    const drawing = short ? quickDiagram(n) : isLab ? '' : data.diagram?.(key);
     const next = {
       try:['steps','Разобрать задачу по шагам'],
       steps:['solve','Решить новую задачу'],
       solve:lesson.bridge ? ['bridge','Перейти к задаче «' + lesson.bridge.title + '»'] :
         ['again',newMethod ? 'Изучить новый приём' : 'Открыть задачу для повторения'],
       bridge:['again','Открыть задачу для повторения'],
-      again:['try','Вернуться к опыту']
+      again:['try','Вернуться к опыту'],
+      quick:['try','Вернуться к опыту']
     }[stage];
+    const labLabel = short ? {19:'Сравнить два набора',18:'Подвигать границу',14:'Проверить на чертеже',17:'Проверить на чертеже'}[n] :
+      stage === 'bridge' ? task.labLabel : '';
     const title = isLab ? 'Проведи опыт' : stage === 'bridge' ? task.title :
       stage !== 'again' ? 'Условие' : newMethod ? 'Новый приём. Сечение через точку O' : 'Задача для повторения';
     const note = stage === 'solve' && lesson.bridge ? (n === 19
@@ -331,16 +406,16 @@ export function createWorkshop(data, n, url, course) {
       stage === 'solve' || stage === 'bridge' ? 'Вернись через три дня. Сначала попробуй без подсказок и отметь, видел ли ты эту задачу раньше.' : '';
     screen.innerHTML = `<div class="pw-columns">
         <div class="pw-source">
-          <h3>${title}</h3>
+          ${short ? '<p class="pq-kicker">№ ' + n + ' · Короткая задача</p>' : '<h3>' + title + '</h3>'}
           ${isLab ? `<p>${task.intro}</p>` : paragraphs(task.problem)}
           ${drawing || isLab ? `<div class="at-pad pw-pad">${drawing}</div>` : ''}
-          ${stage === 'bridge' ? `<details class="pw-lab"><summary>${task.labLabel}</summary>
+          ${labLabel ? `<details class="pw-lab"><summary>${labLabel}</summary>
             <div class="at-pad pw-pad"></div></details>` : ''}
           ${task.recall ? `<details class="pw-recall"><summary>${task.recall[0]}</summary>${paragraphs(task.recall.slice(1))}</details>` : ''}
         </div>
         <div class="pw-action"></div>
       </div>
-      <div class="pw-bottom">
+      <div class="pw-bottom" ${short ? 'hidden' : ''}>
         ${note ? '<p>' + note + '</p>' : ''}
         <a data-practice class="pw-primary" href="${url(next[0])}">${next[1]} →</a>
       </div>`;
@@ -349,14 +424,26 @@ export function createWorkshop(data, n, url, course) {
       data.mountExperiment(screen.querySelector('.pw-pad'));
       column.append(question(task), screen.querySelector('.pw-bottom'));
     } else if (stage === 'steps') guide(column, task);
-    else written(screen, task, data, stage);
-    if (drawing) data.bindDiagram?.(screen, key);
+    else written(screen, task, data, stage, n, url);
+    if (drawing && !short) data.bindDiagram?.(screen, key);
     return screen;
   }
+  const menu = root.querySelector('.pw-stages');
+  const link = root.querySelector('.pq-link');
+  let previous = 'try';
   function show(stage) {
+    const short = stage === 'quick';
+    if (!short) previous = stage;
+    link.href = url(short ? previous : 'quick');
+    link.textContent = short ? 'К занятию →' : 'Короткая задача →';
+    root.querySelector('h2').textContent = short ? quick[n].title : lesson.title;
+    root.querySelector('.pw-goal').hidden = short;
+    if (short) body.after(menu);
+    else body.before(menu);
     if (!screens.has(stage)) screens.set(stage, build(stage));
     tabs.forEach((tab,i) => tab.setAttribute('aria-current', stages[i][0] === stage ? 'step' : 'false'));
     body.replaceChildren(screens.get(stage));
+    return short ? 'Короткая задача' : stages.find(([id]) => id === stage)[1];
   }
   return {root, show};
 }
