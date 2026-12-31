@@ -158,6 +158,8 @@ function show(context){
    note.textContent='Вернись кнопкой в тренажёре. Твоя запись останется в задаче.';
   }
   box.append(link,note);
+  const trap={signs:'minus-minus',fractions:'lcm-denom',fractionDivide:'cancel',decimalDivide:'decimal-shift'}[hint.key];
+  if(trap&&!offline)import('/likbez/course-links.js').then(({offer})=>offer(box,trap),()=>{});
  }else if(context.openSteps){
   const button=document.createElement('button');
   button.type='button';

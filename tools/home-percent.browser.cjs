@@ -38,7 +38,36 @@ async function check(browser,width,height,js=true){
     if(js){
       await page.goto(origin+'/');
       const query=await item('#mx-school-query').boundingBox();
+      const opening=item('#atlas-part-5-6');
+      const firstControls=opening.locator('.at-toggle,.at-form input,.at-main');
+      assert.equal(await firstControls.count(),3);
+      const firstScreen=async()=>{
+        for(const control of await firstControls.all()){
+          const c=await control.boundingBox();
+          assert(c && c.y>=0 && c.height>=44 && c.y+c.height<=height,'Opening clipped at '+width+'×'+height);
+          assert(await control.evaluate(el=>{
+            const b=el.getBoundingClientRect();
+            return el.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2));
+          }), 'Opening control covered');
+        }
+      };
+      await firstScreen();
+      if(width<=375){
+        const serif=await page.addStyleTag({content:
+          '#atlas-entrance h2 {font-family:Georgia,"DejaVu Serif",serif!important}'});
+        await firstScreen();
+        await serif.evaluate(el=>el.remove());
+      }
+      await opening.locator('.at-toggle').click();
+      assert.equal(await opening.locator('svg rect').count(),24);
+      await opening.locator('input').fill('11/12');
+      await opening.locator('.at-main').click();
+      assert.match(await opening.locator('.at-note').innerText(),/сумму/);
+      await opening.locator('input').fill('7/12');
+      await opening.locator('input').press('Enter');
+      assert.match(await opening.locator('.at-note').innerText(),/Верно/);
       const row=item('#mxq-play [data-try]');
+      await row.first().evaluate(el=>el.scrollIntoView({block:'center'}));
       await row.first().waitFor();
       assert.equal(await row.count(),3);
       for(const choice of await row.all()){

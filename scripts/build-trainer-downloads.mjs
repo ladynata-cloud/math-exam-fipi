@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { restoreBookSchool } from "../tools/oge-school-preservation.cjs";
 import navigatorPreservation from "../tools/public-navigator-preservation.cjs";
 import { standaloneLinks, geometryCatalog } from "./trainer-download-links.mjs";
 import { exportStandalone } from "./trainer-download-offline.mjs";
@@ -55,9 +56,19 @@ function copyFile(src, dest) {
 // stop the build rather than be removed from a lesson or shipped offline.
 function offlineHtml(file) {
   const name = path.relative(root, file).split(path.sep).join("/");
-  const clean = navigatorPreservation.restorePublicNavigator(name, fs.readFileSync(file));
+  const raw = fs.readFileSync(file);
+  const clean = navigatorPreservation.restorePublicNavigator(name, raw);
   if (/navigator-(?:widget|data)\.js\b/i.test(clean.toString("utf8"))) {
     throw new Error(`Unbound public navigator dependency in offline source: ${name}`);
+  }
+  // The OGE practice reading notes are for the public site only. The live
+  // navigator pair above and the full teaching source are independently pinned.
+  if (name.startsWith("trainers/oge-1-5-trainers/practice-1-5-") && raw.includes('class="mx-oge-week"')) {
+    const lesson = restoreBookSchool(name, raw.toString("utf8"));
+    if (lesson.includes('class="mx-oge-week"') || lesson.split(navigatorPreservation.snippet).length !== 2) {
+      throw new Error("Unreviewed OGE practice page: " + name);
+    }
+    return Buffer.from(lesson.replace(navigatorPreservation.snippet, ""));
   }
   return clean;
 }

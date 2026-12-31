@@ -120,6 +120,18 @@ const tasks = [
 ];
 const get = id => document.getElementById(id);
 const key = 'mathexam.route.fractions.v1';
+// Keep only the exercise number in this tab. The saved draft owns the numbers.
+const comparisonKey = key+'.comparison';
+function rememberComparison(active) {
+  try {
+    if (active) sessionStorage.setItem(comparisonKey,String(state.i));
+    else sessionStorage.removeItem(comparisonKey);
+  } catch {} // The current page still shows feedback if storage is blocked.
+}
+function hasComparison() {
+  try {return sessionStorage.getItem(comparisonKey)===String(state.i);}
+  catch {return false;}
+}
 const phases = ['solve','lcm','times','change','retry','done'];
 const initial = i => ({i,phase:'solve',solo:false,help:false,table:false,row:0,fields:[],accepted:false});
 const fresh = i => (i+1)%tasks.length;
@@ -179,6 +191,7 @@ function rows(p) {
 }
 const fields = () => [...document.querySelectorAll('#work input')];
 function go(phase) {
+  rememberComparison(false);
   state.phase=phase;
   state.accepted=false;
   state.fields=[];
@@ -258,6 +271,7 @@ function render(focus=false) {
   fields().forEach((el,i)=>{
     el.value=state.fields[i]||'';
     el.oninput=()=>{
+      rememberComparison(false);
       const pasted=el.value.match(/^\s*(\d{1,6})\s*[\/⁄]\s*(\d{1,6})\s*$/);
       if (pasted && ['solve','retry'].includes(phase)) {
         fields()[0].value=pasted[1]; fields()[1].value=pasted[2];
@@ -358,7 +372,6 @@ function render(focus=false) {
       next('Верно! Теперь попробуй с другими числами.','Решить самостоятельно',transfer);
       return;
     }
-    const common=y%b===0 && y%d===0;
     if (phase==='retry') {
       if (y!==n) tell('Доли уже одинаковые. Для проверки оставь в знаменателе '+n+' и запиши сумму числителей сверху.',1);
       else tell('Знаменатель верный. Проверь, сколько получится, если к '+left+' прибавить '+right+'.',0);
@@ -368,6 +381,11 @@ function render(focus=false) {
     state.solo=false;
     state.help=true;
     save();
+    rememberComparison(x===a+c && y===b+d);
+    showMistake(x,y);
+  };
+  function showMistake(x,y,restored=false) {
+    const common=y%b===0 && y%d===0;
     get('task').textContent='Проверь свой ответ';
     document.querySelector('.lead').textContent='Исправь ответ или разбери этот пример по шагам. Затем реши ещё один самостоятельно.';
     const stages=document.querySelectorAll('#work li');
@@ -377,15 +395,30 @@ function render(focus=false) {
     const why=y===b+d?'Число '+y+' — сумма знаменателей. Чтобы сделать доли одинаковыми, найди число, которое делится и на '+b+', и на '+d+'.'
       :common?'Число '+y+' делится на оба знаменателя. Проверь, во сколько раз увеличился знаменатель каждой дроби, и во столько же раз увеличь её числитель.'
       :'Проверь размер долей. Найди число, которое делится и на '+b+', и на '+d+' без остатка.';
-    tell(why,common?0:1);
+    const index=common?0:1;
+    tell(why,restored?undefined:index);
     if(y===b+d&&x===a+c){
       get('notice').insertAdjacentHTML('beforeend',' <a href="/route/fractions/lesson/">Сравнить длины на лентах →</a>');
     }
     get('guide').textContent=common?'Проверить числители':'Найти общий знаменатель';
     get('guide').onclick=()=>guided(common?'change':'lcm');
     get('check').textContent='Проверить ещё раз';
-  };
+    if (restored) {
+      // Bring the explanation into view without opening a phone keyboard.
+      fields()[index].setAttribute('aria-invalid','true');
+      const note=get('notice');
+      note.tabIndex=-1;
+      note.focus({preventScroll:true});
+      note.scrollIntoView({block:'center'});
+    }
+  }
   if (focus) get('task').focus();
+  // An unsubmitted draft, a changed exercise or a new solo check must not
+  // inherit the previous message. Rendering is not another submission.
+  if (phase==='solve' && state.help && !state.solo && !state.accepted && hasComparison()
+      && +state.fields[0]===a+c && +state.fields[1]===b+d) {
+    showMistake(a+c,b+d,true);
+  }
   if (state.accepted && (phase==='solve'||phase==='retry') && !state.solo
       && +state.fields[1]>0 && +state.fields[0]*n===p.sum*Number(state.fields[1])) {
     get('check').click();

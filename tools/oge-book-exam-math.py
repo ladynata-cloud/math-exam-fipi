@@ -46,7 +46,8 @@ TRAINER_ENTRY_PREFIXES = {
 # trainer links. Retain the exact page, widget, route, and original prefix.
 # #1346 and #1347: course overview and plan return. Exact collection links,
 # prefixes and destination questions rechecked on 320, 390 and 1280 px.
-COLLECTION_WIDGET_SHA = '8c8dc536010c111b512426b24ec4a9faf193dc9aced874176e04c7a0c0ec2b86'
+# School navigation enhancement follows the unchanged home-return module.
+COLLECTION_WIDGET_SHA = '167f4e7335334de4cb9d09e4e3f08a6635f4153872a04bc474ca422f5061018f'
 COLLECTION_ENTRIES = {
     ('58', '/trainers/oge-task16-circle.html'):
         ('Сборник ОГЭ-2026 · 4 типа задач на окружность →',
@@ -265,6 +266,14 @@ FIGURE_PAGES = {
            '76110ec62fa383a33ed7718c18708411e65570c28ec20cd6cec5475ce0fdcb6c',
            'e3887f196da7ac8fb60efd524e7f3b13bf623bffe93ee922c98d4cb7e59eca9d'),
 }
+# Source-page receipts after the public study notes. FIGURE_PAGES retains
+# the complete reviewed predecessor (and the version without the return bar).
+FIGURE_LIVE = {
+    '08': 'd3651bf5d873ed17e8ec858edd9b9d07d6ec12b44317159205a75d721be3b4ac',
+    '09': 'c79b5d4dd8b13467cabfcde5e70f0abec0d1579f9be5626fe92c9a83051476f9',
+    '10': '033a433087779ac997b46de43a64a881706631de05fe4a248004a7bfe6bf9d5a',
+    '12': 'adc9840db56184707a306baa9e7aa2c2d0b742b9f8ae8da3febe24f36bdb14fc',
+}
 FIGURE_ASSETS = {
     'practical-variant.css': 'ac7f159e385a17aea03717779fbe9ae1d69f06ed1073b6cf801c6ba3cf21b41e',
     'practical-variant.js': '532934c5fcc60511f07a451c62f40f1ea5437958a34b14b98f76d47667e8fa2f',
@@ -276,10 +285,15 @@ def matches_figure_overview(record, text, original):
     pin = FIGURE_PAGES.get(record.get('id'))
     if not pin or record.get('prefix') != '' or record.get('width') not in (320, 390):
         return False
-    slug, anchor, html_sha, original_sha = pin
+    slug, anchor, reviewed_sha, original_sha = pin
+    html_sha = FIGURE_LIVE[record['id']]
     folder = '/trainers/oge-1-5-trainers/'
     name = f'practice-1-5-{slug}.html'
     if record.get('route') != folder + name or record.get('finalPath') != folder + name:
+        return False
+    relative = folder[1:] + name
+    raw = (ROOT / relative).read_bytes()
+    if digest(raw) != html_sha or digest(restore_book_school(relative, raw)) != reviewed_sha:
         return False
     navigation = record.get('publicWayfinding') or {}
     if navigation.get('originalHtmlSha256') != original_sha:

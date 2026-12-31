@@ -98,6 +98,21 @@ ok(QR.encode('z'.repeat(QR.CAPACITY_L_BYTES + 1)) === null, 'слишком дл
 ok(QR.encode('Ж'.repeat(1500)) === null, 'кириллица считается в байтах UTF-8, а не в символах');
 
 /* ---------- 5. Коррекция ошибок работает ---------- */
+// Контрольные байты независимого кодировщика python-qrcode, режим 8 бит,
+// уровень L, без оптимизации. Проверяем также чередование двух блоков 6-L.
+for (const [text, version, parity] of [
+  ['A', 1, [82,75,181,59,175,141,241]],
+  ['https://mathexam.space/ege-profil/trainers/contrast-pairs.html?track=baza&pair=coffee-prob&clean=1', 5,
+    [174,5,68,220,249,16,206,248,198,84,239,173,88,227,250,12,84,136,175,84,209,203,66,157,213,113]],
+  ['https://mathexam.space/ege-profil/trainers/contrast-pairs.html?track=profil&pair=rounding-and-threshold&clean=1', 6,
+    [225,111,122,51,112,104,166,39,87,60,49,32,31,132,94,136,61,160,5,113,87,61,47,143,84,8,202,219,233,91,243,99,39,176,189,155]]
+]){
+  const qr = QR.encode(text);
+  const words = QR.readCodewords(qr);
+  const start = QR._internal.dataCodewords(version);
+  ok(qr.version === version && parity.every((byte, i) => words[start + i] === byte),
+    'Контрольные байты QR ' + version + '-L совпадают с эталоном');
+}
 {
   const qr = QR.encode('MEP1.test-payload');
   const svg = QR.svg(qr);

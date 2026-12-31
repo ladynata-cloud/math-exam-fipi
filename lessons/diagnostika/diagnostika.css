@@ -98,3 +98,10 @@ button, .primary, summary { max-width: 100%; overflow-wrap: anywhere }
   #retry-title { font-size: 1.43rem }
   .teacher, .next { padding: .9rem }
 }
+
+#parents {margin-top:2rem;border-top:1px solid var(--line);padding-top:1.5rem;scroll-margin-top:1rem}
+#parents h2 {margin-top:.6rem}
+#parents ol {padding-left:1.4em}
+#parents li {margin-bottom:.6em}
+#parents .actions {align-items:center;column-gap:1.2rem}
+#parents .actions a {display:inline-flex;align-items:center;min-height:44px}

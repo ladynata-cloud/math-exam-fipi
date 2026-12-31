@@ -431,6 +431,9 @@ class GeneratorTests(unittest.TestCase):
         # Exercise all pre-layout contracts on the exact reviewed predecessor.
         current = (ROOT / "index.html").read_bytes()
         self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "346c835db00ef3607fd80c8de1ae7c879b7420ebfc6b9eef349de16c4a9140ba")
+        current = builder._undo_home_entrance(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
                          "ff776afd77de718d11880a9dfa5a05fa0e3425bbfefdcf9c570e3e5ecaa4841b")
         previous = builder._undo_home_layout(current.decode("utf-8"))
         self.assertEqual(hashlib.sha256(previous.encode()).hexdigest(),
@@ -474,6 +477,9 @@ class GeneratorTests(unittest.TestCase):
                     builder.strip_public_school_home(changed)
         with self.assertRaisesRegex(ValueError, "unreviewed homepage layout"):
             builder.strip_public_school_home(current + "<!-- unrelated -->")
+        with patch.object(builder, "PUBLIC_ATLAS_HOME_DELTA", ()):
+            with self.assertRaisesRegex(ValueError, "entrance did not restore"):
+                builder.strip_public_school_home(current)
         with patch.object(builder, "PUBLIC_LAYOUT_HOME_DELTA", ()):
             with self.assertRaisesRegex(ValueError, "layout did not restore startup home"):
                 builder.strip_public_school_home(current)

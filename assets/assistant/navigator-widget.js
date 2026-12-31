@@ -38,6 +38,30 @@
   else mountHomeLink();
 })(window);
 
+/* Shared public tools. No runtime changes to readers, teacher rooms, offline or embedded lessons. */
+(function (root) {
+  'use strict';
+  function start() {
+    const {pathname,search,protocol} = root.location;
+    if (root.self !== root.top || !/^https?:$/.test(protocol) || root.MathExamBookEdition ||
+        root.OgeCourseSharedMode || root.MathExamLearning?.managed || document.body.dataset.profileBoard ||
+        /^\/(?:book|b|learning|board-server|assistant-service|downloads|docs|tools|assets|lessons\/diagnostika)\//.test(pathname) ||
+        !document.getElementById('mathexam-home-navigation') || search ||
+        document.querySelector('script[src="/assets/atlas.js"]')) return;
+    function add(name) {
+      const script = document.createElement('script');
+      script.src = '/assets/atlas' + name + '.js';
+      document.head.append(script);
+    }
+    add('');
+    if (/^\/(?:trainers|ege-(?:profil|baza)\/trainers)\//.test(pathname)) add('-keys');
+    if (/^\/trainers\/oge-task(?:20-equations|21-word-problems|22-functions-graphs|23-geometry-calculations|24-proofs|25-geometry)\.html$/.test(pathname) ||
+        /^\/ege-profil\/part-two\/(?:index\.html)?$/.test(pathname)) add('-family');
+  }
+  if (document.readyState === 'complete') start();
+  else root.addEventListener('DOMContentLoaded',start,{once:true});
+})(window);
+
 /* Public navigation, worked examples and lesson contacts. */
 (function (root) {
   'use strict';
@@ -683,6 +707,17 @@
   function mountTrainerEntrances() {
     if (!standaloneTrainer()) return;
     const path = root.location.pathname.replace(/\/index\.html$/, '/');
+    // These links belong to the public site. The same lesson markup is also
+    // used by fixed editions and offline packages with their own navigation.
+    if (path === '/') {
+      document.querySelector('#schet .related-reading')?.prepend(element('a', 'Проверить счёт · 8 примеров',
+        {href:'/likbez/?from=%2F%23schet'}));
+    } else if (path === '/trainers/oge-basics/') {
+      document.querySelector('main > .map-hero .lead')?.append(' ',element('a','Проверить счёт и выбрать тренировку →',
+        {href:'/likbez/?from=%2Ftrainers%2Foge-basics%2F'}));
+    } else if (path === '/trainers/oge-task8-powers-roots.html') {
+      import('/likbez/course-links.js').then(m => m.installPowerPractice()).catch(() => {});
+    }
     const divisionTopic = ['/topics/delenie-ugolkom/', 'Разбор деления'];
     const divisionPath = ['/trainers/oge-basics/multiplication-division/division-path.html', 'Ступени деления'];
     const fractionTopic = ['/topics/obyknovennye-drobi/', 'Разбор дробей'];

@@ -190,6 +190,9 @@
         if (trigger.isConnected) trigger.focus();
       },{once:true});
       root.addEventListener('hashchange',close);
+      // Loading the practice can outlast the previous dialog’s close event.
+      // Let the browser remember this opener for synchronous keyboard return.
+      if (trigger.isConnected) trigger.focus({preventScroll:true});
       dialog.showModal();
       focusStart(dialog);
     }
@@ -218,7 +221,7 @@
     }[key];
     return related && new URL(related,location.origin+'/ege-profil/').href;
   }
-  function run(dialog, {ids, key, fill, last, change, fromHub, guardSwitch, resumeFailed}) {
+  function run(dialog, {ids, key, fill, last, change, fromHub, guardSwitch, resumeFailed, complement}) {
     const bar = tag('header');
     const select = tag('select');
     select.setAttribute('aria-label','Навык');
@@ -406,7 +409,7 @@
         focus.scrollIntoView({block:'nearest'});
       }
     }
-    function answer(guided) {
+    function answer(guided, singleStep) {
       const k = guided ? 'work' : 'draft';
       const lastStep = guided && s.step === q.steps.length-1;
       const form = tag('form');
@@ -419,7 +422,7 @@
       input.maxLength = 60;
       input.value = s[k];
       input.placeholder = 'Число или дробь';
-      input.setAttribute('aria-describedby','message');
+      input.setAttribute('aria-describedby',singleStep ? 'step message' : 'message');
       label.htmlFor = 'value';
       const line = tag('div','entry');
       const check = tag('button','primary',guided && !lastStep ? 'Проверить шаг' : 'Проверить');
@@ -446,7 +449,7 @@
           msg.replaceChildren(tag('strong','','Число подходит к этому шагу'),tag('div','',error.part),
             ...(error.context ? [tag('div','',error.context)] : []),
             tag('strong','','Дальше'),tag('div','',error.message));
-        } else msg.textContent = error.message;
+        } else msg.textContent = singleStep && !error.format ? singleStep.hint : error.message;
         if (error.probe) {
           const row = tag('div','row');
           const reason = tag('p');
@@ -459,7 +462,7 @@
         }
         input.setAttribute('aria-invalid','true');
         resume.hidden = !error.first;
-        body.querySelector('.eyebrow').textContent = progress();
+        if (!singleStep) body.querySelector('.eyebrow').textContent = progress();
       }
       if (s.wrong) {
         const previous = explain();
@@ -471,7 +474,7 @@
         resume.hidden = true;
         msg.replaceChildren();
         input.removeAttribute('aria-invalid');
-        save();
+        if (!singleStep) save();
       };
       form.onsubmit = event => {
         event.preventDefault();
@@ -492,7 +495,7 @@
             s.wrong = true;
             if (error.help) s.help = true;
           }
-          if (!save()) return;
+          if (!singleStep && !save()) return;
           show(error);
           input.focus();
           input.select();
@@ -500,6 +503,12 @@
           return;
         }
         s.wrong = false;
+        if (singleStep) {
+          const success = heading('Верно. ' + singleStep.why, 'status');
+          form.replaceWith(success,action('Вернуться к уроку',()=>dialog.close(),'primary'));
+          success.focus();
+          return;
+        }
         if (!guided || lastStep) {
           done(s.help ? 'help' : s.round >= 3 ? 'repeat' : s.mistake ? 'corrected' : 'alone',raw);
         } else {
@@ -610,7 +619,19 @@
       } else row.append(action(fromHub ? 'К курсу' : 'Вернуться к уроку',()=>dialog.close()));
       body.append(row);
     }
-    start();
+    // A one-step detour must not load or replace a separate, possibly
+    // unfinished full exercise. The menu and the full exercise still use start().
+    if (complement) q = root.ProfileRehearsals[key](0);
+    if (q?.complementStep) {
+      const step = q.complementStep;
+      s = {...fresh(0), help:true};
+      const title = tag('h2','',step.title);
+      title.id = 'title';
+      title.tabIndex = -1;
+      body.append(tag('div','eyebrow','Один шаг · с помощью'),title,heading(step.prompt,'step'));
+      answer(true,step);
+      body.append(action('Открыть полную тренировку',start,'plain'));
+    } else start();
   }
   if (typeof module !== 'undefined') module.exports = {read,matches,feedback};
   else root.ProfilePractice = {prepare, canResume(key) {

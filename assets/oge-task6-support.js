@@ -47,8 +47,7 @@
       default:return step.note||step.prompt;
     }
   }
-  function fractionAdvice(task,value){
-    const plan=Task6Hints.plan(task);
+  function fractionAdvice(task,value,plan){
     const [n,d]=value,[a,b]=plan.final;
     if(task.mode==='numerator'){
       if(eqFrac(value,a,b))return 'Дробь найдена. В ответ запиши только её числитель.';
@@ -91,15 +90,14 @@
     const id = step ? 'task6-step-advice' : 'task6-advice';
     const field = byId(step ? 'stepAnswer' : 'ans');
     const parsed = field && parseInput(field.value);
-    let text = '';
+    let text = '', task, plan, item;
     if (!step && feedback.classList.contains('ok')) byId('task6-step-advice')?.remove();
     if (feedback.textContent && feedback.classList.contains('bad') && !field?.readOnly && parsed?.ok) {
-      const task = TASKS[order[pos]];
-      if (step) {
-        const session = hintSessions[order[pos]];
-        const item = session?.plan.steps[session.index];
-        if (item) text = stepAdvice(item, parsed.value);
-      } else if (task) text = fractionAdvice(task, parsed.value);
+      task = TASKS[order[pos]];
+      const session = hintSessions[order[pos]];
+      plan = step ? session?.plan : task && Task6Hints.plan(task);
+      item = plan?.steps[step ? session.index : 0];
+      if (item) text = step ? stepAdvice(item, parsed.value) : fractionAdvice(task, parsed.value, plan);
     }
     const tip = byId(id) || document.createElement('p');
     if (!text) {
@@ -111,12 +109,26 @@
     tip.setAttribute('role', 'status');
     if (!tip.isConnected) feedback.after(tip);
     tip.textContent = text;
+    const [n,d] = step ? item.expected : plan.answer;
+    const opposite = n !== 0n && eqFrac(parsed.value, -n, d);
+    const family = Task6Labs.family(item);
+    const trap = opposite ? 'minus-minus' :
+      family === 'lcm' ? 'lcm-denom' :
+      family === 'gcd' || family === 'reciprocal' ? 'cancel' :
+      family === 'decimal' && /делимое|делитель/.test(item.prompt) ? 'decimal-shift' :
+      family === 'div' && item.expected[1] !== 1n && task.term ? 'decimal-tail' :
+      family === 'mul' && item.audit.args.every(([num,den]) => den === 1n && num >= 2n && num <= 9n) ? 'heavy-nodes' : null;
+    const advice = tip.firstChild;
+    if (trap) import('/likbez/course-links.js').then(({offer}) => {
+      if (!advice?.isConnected) return;
+      offer(tip, trap, rememberGuidance);
+      keepVisible();
+    }, () => {});
     // Keep the learner's caret. Only a check from this field or its button
     // should move the page, never a restored draft or a background update.
     const button = byId(step ? 'stepCheck' : 'check');
-    if (document.activeElement !== field && document.activeElement !== button) return;
-    requestAnimationFrame(() => {
-      if (!tip.isConnected || tip.textContent !== text || !tip.getClientRects().length ||
+    function keepVisible() {
+      if (!tip.isConnected || tip.firstChild?.textContent !== text || !tip.getClientRects().length ||
           (document.activeElement !== field && document.activeElement !== button)) return;
       const viewport = window.visualViewport;
       const top = viewport?.offsetTop || 0;
@@ -124,7 +136,8 @@
       const bounds = tip.getBoundingClientRect();
       if (bounds.bottom > bottom || bounds.top < top)
         tip.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
-    });
+    }
+    if (document.activeElement === field || document.activeElement === button) requestAnimationFrame(keepVisible);
   }
 
   // Both keyboard and button submissions change these two live regions.

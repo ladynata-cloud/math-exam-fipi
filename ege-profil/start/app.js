@@ -700,11 +700,27 @@ function practice(l,mode){
   setReturn('#practice/'+l.id+'/'+mode);location.hash='practice/'+l.id+'/guided';
  };
  const form=document.getElementById('answer-form'),feed=document.getElementById('feedback'),next=document.getElementById('next'),submit=document.getElementById('submit-answer');next.disabled=!solved;next.hidden=!solved;
+ if(!boardSession&&mode==='guided'&&l.id==='prob-independent'&&t.meta?.kind==='atleast'&&s.step===0)
+  feed.dataset.rehearsalStep='complement';
  function showFeedback(kind){
   boardFeedback=kind;feed.className='feedback'+(kind==='right'?' good':kind==='wrong'?' bad':'');
   if(kind==='right')feed.innerHTML='Верно. '+(mode==='guided'?(q.why||'Можно продолжить.'):'Теперь завершите задачу, чтобы сохранить результат.');
   else feed.textContent=kind==='empty'?'Сначала введите или выберите ответ.':kind==='format'?'Не удалось прочитать число. Введите, например, 0,75 или 3/4. Это не считается ошибкой решения.':kind==='wrong'?'Пока не сходится. '+answerFeedback(q,s.draft,l,t,mode,s.step) : '';
   formatDisplay(feed);
+  if(kind==='wrong'&&!boardSession&&!q.choices&&!globalThis.MathExamTrainerOffline&&/^https?:$/.test(location.protocol)){
+   const opposite=Number.isFinite(q.answer)&&q.answer!==0&&ProfileCheck.number(s.draft)===-q.answer;
+   const division=['classical','complement-count','afterdraw','conditional'].includes(t.meta?.kind)&&
+    (mode!=='guided'||s.step===t.steps.length-1);
+   const squared=t.meta?.kind==='root-expression'&&t.meta.operation==='square'&&t.meta.a<0;
+   const trap=squared?'powers':opposite?'minus-minus':division?'decimal-tail':null;
+   const note=feed.firstChild;
+   if(trap)import('/likbez/course-links.js').then(({offer})=>{
+    if(note?.isConnected)offer(feed,trap,()=>{
+     if(!ensureCurrent())return false;
+     markHelp(s,mode);
+    });
+   },()=>{});
+  }
  }
  // A past error affects credit for this attempt, but does not make a later step wrong.
  const submitted=s.submissions;

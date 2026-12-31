@@ -1,3 +1,23 @@
+# 30 декабря 2026 — счёт без калькулятора
+
+- Перед началом работы сверена [публикация Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52777907779) для основной ветки после [выпуска №1379](https://github.com/ladynata-cloud/math-exam-fipi/pull/1379), коммит `175899ea`.
+- [Проверка счёта и короткие тренировки](tasks/LIKBEZ_ARITHMETIC.md) связывают арифметику с уроками Виленкина, ОГЭ и ЕГЭ. Запись о выпуске и проверке сайта ведётся в PR и журнале Pages.
+
+# 30 декабря 2026 — общая навигация и короткое занятие
+
+- [Выпуск №1375](https://github.com/ladynata-cloud/math-exam-fipi/pull/1375) на `f206afa3` опубликован [GitHub Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52713259474). После выкладки проверены адреса и возврат в учебный план.
+- [Дизайн школы](tasks/SCHOOL_DESIGN_20261230.md) объединяет входы для учеников и учителей, выдачу заданий классу, материалы урока и неделю практики ОГЭ. Результат выпуска фиксируется в PR и журнале Pages.
+
+# 30 декабря 2026 — возврат после подсказки
+
+- [Выпуск №1374](https://github.com/ladynata-cloud/math-exam-fipi/pull/1374) на `16f73c15` опубликован [GitHub Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52710856294). После публикации с проверенной версией совпали файлы по 15 адресам, в том числе [лист с проверкой через неделю](https://mathexam.space/school-discovery/percent-check.html#week) и материалы учителя.
+- В [задаче о возврате к своему шагу](tasks/PLAN_RETURN_20261230.md) проверяем учебный план, ленты, скобки, две экзаменационные задачи и мастерскую учителя. Состояние выпуска фиксируется в PR и Pages.
+
+# 30 декабря 2026 — от двух скидок к самостоятельной проверке
+
+- [Выпуск №1373](https://github.com/ladynata-cloud/math-exam-fipi/pull/1373) на `27c23a05` опубликован [GitHub Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52605404829). На сайте проверены тематический разбор процентов, выбор задания и мастерская шестого класса.
+- [Маршрут по процентам](tasks/PERCENT_ROUTE_20261230.md) связывает школьный разбор, самостоятельные задачи и проверку через несколько дней. Состояние выпуска фиксируется в PR и Pages.
+
 # 30 декабря 2026 — тематические разборы
 
 - Проверена публикация [предыдущего изменения №1372](https://github.com/ladynata-cloud/math-exam-fipi/pull/1372) на основной ветке. [Сборка Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52491525998) для `bd1ecb55` завершилась успешно.

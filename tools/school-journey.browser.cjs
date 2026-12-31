@@ -1,6 +1,79 @@
 'use strict';
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
+const journey=require('../learning/school-journey.js');
+const detourKey='mathExam.schoolJourney.detour.v1';
+async function checkDetours(browser,origin,width){
+  const context=await browser.newContext({viewport:{width,height:820},reducedMotion:'reduce',serviceWorkers:'block'});
+  await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+  try{
+    const page=await context.newPage(),errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    const plan=origin+'/#learning-journey';
+    const goal=page.locator('#sj-goal'),topic=page.locator('#sj-topic');
+    const primary=page.locator('#sj-resources > li:first-child > a'),back=page.locator('#sj-target button');
+    const record=()=>page.evaluate(k=>JSON.parse(sessionStorage.getItem(k)),detourKey);
+    await page.goto(plan);
+    const cases=journey.goals.flatMap(g=>g.path.flatMap(from=>journey.find(from).before
+      .filter(id=>!g.path.includes(id)).map(id=>[g.id,from,id])));
+    assert.equal(cases.length,6);
+    for(const [area,from,id] of cases){
+      await goal.selectOption(area);
+      await topic.selectOption(from);
+      const lesson=await primary.getAttribute('href');
+      await page.locator('#sj-before').getByRole('button',{name:journey.find(id).title,exact:true}).click();
+      const label='Вернуться к теме «'+journey.find(from).title+'»';
+      assert.equal(await back.innerText(),label);
+      assert.deepEqual(await record(),{goal:area,node:id,from});
+      const practice=await primary.getAttribute('href');
+      await primary.click();
+      await page.waitForURL(origin+practice);
+      await page.locator('#mx-school-return').getByRole('link',{name:/К плану занятий/}).click();
+      await page.waitForURL(plan);
+      assert.equal(await back.innerText(),label);
+      await page.reload();
+      assert.equal(await back.innerText(),label);
+      assert.equal(await topic.inputValue(),id);
+      assert.equal(await primary.getAttribute('href'),practice);
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await back.press('Enter');
+      assert.equal(await goal.inputValue(),area);
+      assert.equal(await topic.inputValue(),from);
+      assert.equal(await primary.getAttribute('href'),lesson);
+      assert.equal(await record(),null);
+    }
+    // Review another prerequisite without losing the last in-plan lesson.
+    await goal.selectOption('algebra');
+    await topic.selectOption('fractions');
+    await topic.selectOption('divisibility');
+    await page.reload();
+    await topic.selectOption('multiply');
+    assert.deepEqual(await record(),{goal:'algebra',node:'multiply',from:'fractions'});
+    const second=await context.newPage();
+    await second.goto(plan);
+    assert.equal(await second.locator('#sj-topic').inputValue(),'multiply');
+    assert.match(await second.locator('#sj-target button').innerText(),/К началу плана/);
+    await second.close();
+    await goal.selectOption('geometry');
+    assert.equal(await record(),null);
+    await topic.selectOption('ratio');
+    for(const bad of ['{','{"goal":"algebra","node":"ratio","from":"fractions"}',
+        '{"goal":"geometry","node":"place","from":"proof"}','{"goal":"geometry","node":"ratio","from":"fractions"}']){
+      await page.evaluate(([k,v])=>sessionStorage.setItem(k,v),[detourKey,bad]);
+      await page.reload();
+      assert.match(await back.innerText(),/К началу плана/);
+    }
+    await page.addInitScript(()=>Object.defineProperty(window,'sessionStorage',{get(){throw new DOMException('blocked','SecurityError')}}));
+    await page.reload();
+    assert.match(await back.innerText(),/К началу плана/);
+    await topic.selectOption('proof');
+    await topic.selectOption('ratio');
+    await back.click();
+    assert.equal(await topic.inputValue(),'proof');
+    assert.deepEqual(errors,[]);
+    console.log('SCHOOL_PLAN_DETOURS_PASS',width,cases.length);
+  }finally{await context.close();}
+}
 (async()=>{
   const server=http.createServer((req,res)=>{
     try{
@@ -14,6 +87,7 @@ const root=path.resolve(__dirname,'..');
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let browser;
   try{
     browser=await chromium.launch({headless:true});const origin='http://127.0.0.1:'+server.address().port;
+    for(const width of [320,1280])await checkDetours(browser,origin,width);
     for(const width of [320,390,1280]){
       const context=await browser.newContext({viewport:{width,height:900}});
       await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
@@ -32,7 +106,10 @@ const root=path.resolve(__dirname,'..');
         const compactMenu=href!=='/trainers/' && await menu.isVisible() && await first.evaluate(a=>!!a.closest('#mx-sections'));
         if(topic)await page.locator('.picker-card[href="#uravneniya"]').click();
         if(compactMenu)await menu.click();
+        const panel=await first.evaluate(a=>a.closest('.atlas-panel')?.id);
+        if(panel)await page.locator('[aria-controls="'+panel+'"]').click();
         assert(await first.isVisible(),'first course link '+href);
+        if(panel)await first.press('Escape');
         if(compactMenu)await menu.click();
         if(topic)await page.locator('#uravneniya .picker-back').click();
       }
@@ -120,6 +197,10 @@ const root=path.resolve(__dirname,'..');
         const recommendation=page.locator('#sj-resources > li > a');
         assert.equal(await recommendation.count(),1);
         assert.equal(await recommendation.getAttribute('href'),href);
+        const extra=page.locator('#sj-resources details').filter({has:page.locator('a[href="/school-discovery/grid-area.html"]')});
+        await extra.locator('summary').click();
+        assert(await extra.locator('a[href="/school-discovery/grid-area.html"]').isVisible());
+        await extra.locator('summary').click();
         await recommendation.click();
         await page.waitForURL(origin+href);
         await content.waitFor({state:'visible'});

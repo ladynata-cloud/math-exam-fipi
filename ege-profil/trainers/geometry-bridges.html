@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>От чертежа к доказательству в №14а и №17а | MathExam</title>
+<meta name="description" content="Шесть задач по стереометрии и планиметрии ЕГЭ. Постройте сечение, найдите проекцию или сравните углы и запишите доказательство на бумаге.">
+<link rel="canonical" href="https://mathexam.space/ege-profil/trainers/geometry-bridges.html">
+<link rel="stylesheet" href="strategy.css">
+<script defer src="../qr.js"></script>
+<script defer src="strategy.js"></script>
+<script defer src="geometry-bridges.js"></script>
+<style>
+#bridges, #choices {display:grid; gap:.5rem}
+#bridges {grid-template-columns:repeat(3,1fr);margin:1em 0}
+#bridges button {text-align:left;font-size:.94em}
+#bridges [aria-pressed=true] {background:#174665;color:white}
+#problem {display:grid;grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);gap:1rem;align-items:start}
+#problem h2 {margin-top:0}
+#drawing {background:#f5fafc;border-radius:12px}
+.sketch {display:block;width:100%;max-height:340px;color:#204463;stroke-linejoin:round;stroke-linecap:round}
+.sketch text {font:italic 600 15px Georgia,serif;stroke:white;stroke-width:4;paint-order:stroke;fill:currentColor}
+.sketch .given {color:#a03f13}
+.sketch .found {color:#007260}
+.sketch .light {color:#728696}
+.sketch .hidden-edge {stroke-dasharray:5 5;stroke-width:1.4}
+#step {scroll-margin-top:5em}
+#choices button {text-align:left}
+#reason:empty {display:none}
+#record li {margin-bottom:.6em}
+@media (max-width:690px) {
+ #problem {grid-template-columns:1fr}
+ #bridges button {font-size:.8em;padding:.5em .35em;text-align:center}
+ #drawing svg {max-height:205px}
+}
+@media print {
+ #sheet {color:#111;font:11pt/1.3 system-ui,sans-serif}
+ #sheet h1 {font-size:16pt;margin:0 0 3mm}
+ #tasks {display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+ #tasks article {border:1px solid #aaa;border-radius:3mm;padding:2mm 3mm;height:83mm;break-inside:avoid}
+ #tasks svg {height:45mm}
+ #tasks p {margin:1mm 0;font-size:10pt}
+}
+</style>
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+<nav class="study-nav no-print" aria-label="Учебные материалы">
+  <a href="/" target="_self" data-mathexam-home-link>MathExam</a>
+  <a href="/ege-profil/#course-catalog">Профиль</a>
+</nav>
+<main class="no-print">
+  <p class="eyebrow">ЕГЭ · Профиль · Геометрия</p>
+  <h1>От чертежа к доказательству</h1>
+  <p>Выбери задачу. На каждом шаге найди один факт, затем запиши доказательство целиком.</p>
+  <nav id="bridges" aria-label="Задачи к №14а и №17а"></nav>
+  <section id="problem" class="card" aria-labelledby="heading">
+    <div>
+      <h2 id="heading"></h2>
+      <p id="condition"></p>
+      <div id="drawing"></div>
+    </div>
+    <div>
+      <div id="step" tabindex="-1"></div>
+      <p id="reason" class="feedback error" role="status"></p>
+    </div>
+  </section>
+  <p class="muted" id="progress"></p>
+  <p><a href="expert-eye.html">Проверить чужой чистовик</a> · <a href="part2-recon.html">Разведка второй части</a></p>
+</main>
+<section class="print-only" id="sheet">
+  <h1>№14а и №17а · Сделай построения и запиши доказательства</h1>
+  <div id="tasks"></div>
+</section>
+</body>
+</html>

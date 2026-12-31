@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Обыкновенные дроби — пошаговый тренажёр | MathExam</title>
+  <meta name="description" content="Тренажёр обыкновенных дробей. Найди общий делитель, подбери наименьший общий знаменатель или сократи дроби перед умножением.">
+  <link rel="canonical" href="https://mathexam.space/trainers/obyknovennye-drobi-trainer.html">
+  <link rel="stylesheet" href="/likbez/practice.css">
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org", "@type":"LearningResource", "name":"Обыкновенные дроби",
+    "learningResourceType":"PracticeProblem", "inLanguage":"ru", "isAccessibleForFree":true,
+    "url":"https://mathexam.space/trainers/obyknovennye-drobi-trainer.html"
+  }
+  </script>
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body data-topic="fractions">
+  <main>
+    <header>
+      <a id="back" href="/likbez/">← К базе счёта</a>
+      <button type="button" id="board" aria-pressed="false">На доску</button>
+      <button type="button" id="share">QR классу</button>
+    </header>
+    <h1>Обыкновенные дроби</h1>
+    <div class="settings">
+      <select id="preset" aria-label="Действие с дробями">
+        <option value="lcm-denom">Общий знаменатель</option>
+        <option value="cancel">Сокращение перед умножением</option>
+      </select>
+    </div>
+    <noscript>Для проверки ответов включи JavaScript. Ниже можно прочитать правило.</noscript>
+    <div id="session"></div>
+    <details>
+      <summary>Когда искать общий знаменатель</summary>
+      <p>При сложении и вычитании нужны равные доли. Например, 12 = 6 · 2 и 18 = 6 · 3. Их наибольший общий делитель (НОД) равен 6. В наименьшее общее кратное (НОК) он входит один раз. Получаем 6 · 2 · 3 = 36.</p>
+      <p>Чтобы получить знаменатель 36, умножь числитель и знаменатель первой дроби на 3, а второй на 2. Теперь можно складывать или вычитать числители.</p>
+      <p>При умножении можно сразу сократить числитель одной дроби и знаменатель другой на их общий делитель. После сокращения перемножь оставшиеся числители и отдельно знаменатели.</p>
+      <a href="/trainers/oge-basics/fraction-common-denominator.html">Посмотреть, как меняются доли на полоске →</a>
+    </details>
+  </main>
+  <script src="/learning/qr.js"></script>
+  <script src="/likbez/common.js"></script>
+  <script src="/likbez/practice.js"></script>
+</body>
+</html>

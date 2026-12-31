@@ -113,6 +113,8 @@ async function download(page,selector){
     await checkRoots(p,['solution','again']);
     await p.click('#pro > summary');
    }
+   assert.equal(await p.locator('#percentLesson').isVisible(),grade===6);
+   if(grade===6)assert.equal(await p.locator('#percentLesson a').last().getAttribute('href'),'/school-discovery/percent-check.html#week');
    await p.locator('#exchange summary').click(); await p.fill('#comment','PRIVATE_TEST');
    await p.click('#try');
    const frame=p.frameLocator('#tester');
@@ -137,6 +139,7 @@ async function download(page,selector){
    if(grade===8)await checkRoots(pupil,['prompt']);
    await enter(pupil,second);await pupil.click('#next');
    assert.equal((await pupil.innerText('#status')).match(/с первой попытки/g).length,2);
+   if(grade===6)assert.match(await pupil.innerText('#talk'),/24 или 30/);
    // A missing or malformed input is not a mathematical attempt.
    await pupil.click('#restart');
    await pupil.click('button[type=submit]');

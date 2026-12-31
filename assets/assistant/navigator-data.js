@@ -245,6 +245,9 @@
     ['decimal-place', 'Касса разрядов: десятичные дроби', '/trainers/decimal-cash-trainer.html', 'Основы', ['разряды', 'десятые', 'сотые']],
     ['simple-equations', 'Простые уравнения', '/trainers/simple-equations-stepwise.html', 'Алгебра', ['простые уравнения', 'обратное действие']],
     ['linear-systems', 'Системы линейных уравнений', '/trainers/linear-systems-trainer.html', 'Алгебра', ['системы', 'подстановка', 'сложение']],
+    ['likbez', 'Счёт без калькулятора', '/likbez/', 'Основы', ['математический ликбез', 'тренировка счёта', 'повторить арифметику']],
+    ['likbez-oge', 'Техника счёта ОГЭ по заданиям 1–25', '/likbez/oge.html', 'ОГЭ', ['пит-стоп огэ', 'техника счёта огэ', 'ошибки в заданиях огэ']],
+    ['likbez-check', 'Рентген счёта', '/likbez/rentgen-scheta.html', 'Основы', ['проверить счёт', 'диагностика вычислений', 'ошибки в вычислениях']],
     ['division-stepwise', 'Деление столбиком (уголком) по шагам', '/trainers/long-division-stepwise.html', 'Письменные алгоритмы', ['деление уголком']],
     ['division-two-digit', 'Деление на двузначное число', '/trainers/long-division-stepwise.html#twoDigit', 'Письменные алгоритмы', ['делить на двузначный делитель']],
     ['division-remainder', 'Деление с остатком по шагам', '/trainers/long-division-stepwise.html#remainder', 'Письменные алгоритмы', ['делить с остатком']],
@@ -431,6 +434,7 @@
     ["catalog-geometry-course-trainers-ch4-p4-t2-distance-parallels","Расстояние между параллельными","/geometry-course/trainers/ch4-p4-t2-distance-parallels.html","Геометрия",["геометрия","Атанасян"]],
     ["catalog-geometry-course-trainers-ch4-p4-t3-construct-sss","Построение треугольника по трём сторонам","/geometry-course/trainers/ch4-p4-t3-construct-sss.html","Геометрия",["геометрия","Атанасян"]],
     ["catalog-geometry-course-trainers-ch4-p4-t4-construct-two-sides-angle","Треугольник по двум сторонам и углу","/geometry-course/trainers/ch4-p4-t4-construct-two-sides-angle.html","Геометрия",["геометрия","Атанасян"]],
+    ["catalog-grade7-mcko","МЦКО по математике · 7 класс — три тренировочных варианта","/grade7/mcko.html","Практика",[]],
     ["catalog-school-atanasyan9","Геометрия 9 класс по Атанасяну — задачи № 926–1431","/school/atanasyan9/","Учебники",[]],
     ["catalog-school-m9-exercises","Макарычев 9 · Задачи по номерам","/school/m9-exercises/","Учебники",[]],
     ["catalog-school-makarychev-deep","Макарычев · Углублённая алгебра 7–9 классов","/school/makarychev-deep/","Учебники",[]],
@@ -447,12 +451,13 @@
     ["catalog-school-peterson6-topics-dvizhenie-po-reke","Задачи на движение по реке — Петерсон, 6 класс","/school/peterson6/topics/dvizhenie-po-reke/","Учебники",[]],
     ["catalog-stereo-course-literacy","Стереометрическая грамота и сечения · Атанасян 10–11","/stereo-course/literacy/","Практика",[]],
     ["catalog-topics-delenie-ugolkom","Деление столбиком с нулём в частном — 824 ÷ 4 по шагам","/topics/delenie-ugolkom/","Разбор",[]],
-    ["catalog-topics-lineynye-uravneniya","Как решать линейные уравнения в 7 классе — тренажёр","/topics/lineynye-uravneniya/","Разбор",[]],
+    ["catalog-topics-lineynye-uravneniya","Линейные уравнения и минус перед скобками · 7 класс","/topics/lineynye-uravneniya/","Разбор",[]],
     ["catalog-trainers-angles-7","Углы и секущие — тренажёр по геометрии для 7 класса","/trainers/angles-7.html","Практика",[]],
     ["catalog-trainers-area-acf","Площадь треугольника ACF в пространстве — тренажёр","/trainers/area-acf.html","Практика",[]],
     ["catalog-trainers-arifmetika","Арифметика 1–5 класс — тренажёр","/trainers/arifmetika.html","Практика",[]],
     ["catalog-trainers-central-symmetry-6","Центральная симметрия по клеткам · 6 класс","/trainers/central-symmetry-6.html","Практика",[]],
     ["catalog-trainers-credit-differential-payment-trainer","Дифференцированные платежи — табличный тренажёр","/trainers/credit-differential-payment-trainer.html","Практика",[]],
+    ["catalog-trainers-delenie-ugolkom-trainer","Деление уголком — пошаговый тренажёр с нулями и запятыми","/trainers/delenie-ugolkom-trainer.html","Практика",[]],
     ["catalog-trainers-desyatichnye-drobi-level-1","Действия с десятичными дробями: 12 заданий","/trainers/desyatichnye-drobi-level-1.html","Практика",[]],
     ["catalog-trainers-drobi-oge-trainer","Дроби · тренажёр ОГЭ · задание 6","/trainers/drobi-oge-trainer.html","Практика",[]],
     ["catalog-trainers-ege-baza-data-course","Данные, графики и логика · Базовый ЕГЭ","/trainers/ege-baza/data-course/","Практика",[]],
@@ -475,6 +480,7 @@
     ["catalog-trainers-long-division-claude","Деление уголком · дополнительная тренировка","/trainers/long-division-claude.html","Практика",[]],
     ["catalog-trainers-motion-782","№ 782 · Два мотоциклиста после встречи","/trainers/motion-782/","Практика",[]],
     ["catalog-trainers-negative-numbers","Отрицательные числа — тренажёр","/trainers/negative-numbers.html","Практика",[]],
+    ["catalog-trainers-obyknovennye-drobi-trainer","Обыкновенные дроби — пошаговый тренажёр","/trainers/obyknovennye-drobi-trainer.html","Практика",[]],
     ["catalog-trainers-oge-1-5-trainers-practice-1-5-map","ОГЭ, задания 1–5: практические задачи и диагностика","/trainers/oge-1-5-trainers/practice-1-5-map.html","Практика",[]],
     ["catalog-trainers-oge-2027-analogue-1","Авторский аналог демоверсии ОГЭ-2027 по математике. Вариант 1","/trainers/oge-2027-analogue-1.html","Практика",[]],
     ["catalog-trainers-oge-basics-multiplication-division","Умножение и деление: одна семья действий","/trainers/oge-basics/multiplication-division.html","Основы",[]],
@@ -525,9 +531,11 @@
     ["catalog-trainers-oge-basics-percentages-percent-final-checkpoint","Итоговая проверка по процентам · Математический ликбез","/trainers/oge-basics/percentages/percent-final-checkpoint.html","Основы",[]],
     ["catalog-trainers-oge-basics-percentages-percent-meaning","100%, 1% и доля · Математический ликбез","/trainers/oge-basics/percentages/percent-meaning.html","Основы",[]],
     ["catalog-trainers-oge-written-practice","Геометрические доказательства · Письменная мастерская","/trainers/oge-written-practice.html","Практика",[]],
+    ["catalog-trainers-otricatelnye-chisla-trainer","Минусы, скобки и степени — пошаговый тренажёр","/trainers/otricatelnye-chisla-trainer.html","Практика",[]],
     ["catalog-trainers-peterson6-workshop","Тренажёры по первой части Петерсон, 6 класс, часть 1","/trainers/peterson6-workshop/","Практика",[]],
     ["catalog-trainers-practice-topics","Практика по темам — счёт, уравнения, геометрия, ОГЭ и ЕГЭ","/trainers/practice-topics/","Практика",[]],
     ["catalog-trainers-procenty-cherez-1","Проценты через 1 % — 15 задач по шагам для 6 класса","/trainers/procenty-cherez-1.html","Практика",[]],
+    ["catalog-trainers-pythagoras-lab","Теорема Пифагора · Один квадрат или два? · 8 класс","/trainers/pythagoras-lab.html","Практика",[]],
     ["catalog-trainers-quadratic-inequalities-lab","Квадратные неравенства — парабола и интервалы","/trainers/quadratic-inequalities-lab.html","Практика",[]],
     ["catalog-trainers-recursion-ladder-paths","Рекурсивная лестница и дерево путей","/trainers/recursion_ladder_paths.html","Информатика",[]],
     ["catalog-trainers-school-workshop-check","Итоговая работа по математике · 5–11 классы","/trainers/school-workshop-check/","Практика",[]],
@@ -535,11 +543,13 @@
     ["catalog-trainers-skobki-7","Раскрываем скобки — тренажёр по алгебре для 7 класса","/trainers/skobki-7.html","Практика",[]],
     ["catalog-trainers-summa-raznost-759","Сумма и разность двух чисел · Задача № 759 и тренажёр","/trainers/summa-raznost-759.html","Практика",[]],
     ["catalog-trainers-symmetry-6","Осевая и центральная симметрия — тренажёр для 6 класса","/trainers/symmetry-6.html","Практика",[]],
+    ["catalog-trainers-tablica-umnozheniya-trainer","Умножение и деление — пошаговый тренажёр","/trainers/tablica-umnozheniya-trainer.html","Практика",[]],
     ["catalog-trainers-task14-progressions-trainer","ОГЭ №14 — прогрессии (пошаговый тренажёр)","/trainers/task14-progressions-trainer.html","Практика",[]],
     ["catalog-trainers-turing-trainer-modular-v3","Машина Тьюринга · модули","/trainers/turing-trainer-modular-v3.html","Информатика",[]],
     ["catalog-trainers-turing-trainer-universal","Машина Тьюринга · универсальный тренажёр","/trainers/turing-trainer-universal.html","Информатика",[]],
     ["catalog-trainers-turing-trainer-upgrade","Машина Тьюринга · дополнительные задачи","/trainers/turing-trainer-upgrade.html","Информатика",[]],
     ["catalog-trainers-tyurin-statistics-sum-dependence-lab","Ожидание и дисперсия суммы","/trainers/tyurin-statistics/sum-dependence-lab.html","Практика",[]],
+    ["catalog-trainers-umnozhenie-stolbikom-trainer","Умножение столбиком — тренажёр с переносом и сдвигом строк","/trainers/umnozhenie-stolbikom-trainer.html","Практика",[]],
     ["catalog-trainers-vilenkin5-35","Приведение дробей к общему знаменателю · Виленкин, 5 класс, п. 35","/trainers/vilenkin5-35.html","Практика",[]],
     ["catalog-trainers-who-is-stronger","Сравнить модули чисел","/trainers/who-is-stronger.html","Практика",[]],
     // END public lesson index
@@ -1303,6 +1313,10 @@
     if (/линейн.{0,6}уравнен|вес[аы].{0,16}уравнен|уравнен.{0,18}вес[аы]/.test(text) && !/нелинейн/.test(text)) return topic(['linear-lab', 'simple-equations'], 'На модели весов попробуйте изменить обе части равенства одинаково, затем запишите решение.');
     if (/квадратн.{0,12}неравен/.test(text)) return topic(['quadratic-inequality'], 'Посмотрите, где парабола проходит выше или ниже оси абсцисс.');
     if (/линейн.{0,12}неравен|знак неравенства/.test(text)) return topic(['linear-inequality'], 'Потренируйтесь решать линейные неравенства. Когда знак меняется на противоположный?');
+    if (/^(?:куда исчезнет квадрат|один квадрат или два)(?: |$)/.test(text))
+      return topic(['catalog-trainers-pythagoras-lab','pythagoras'], 'Передвиньте четыре треугольника. Что произойдёт со свободной площадью?');
+    if (/теорем[а-я]* пифагор/.test(text) && !/умнож|таблиц.{0,12}пифагор/.test(text))
+      return topic(['pythagoras','catalog-trainers-pythagoras-lab','squares'], 'Повторите теорему, проверьте её на четырёх треугольниках и найдите длины сторон.');
     if (/таблиц.{0,12}квадрат|пифагоров.{0,12}тро|свойств.{0,15}корн|пифагор/.test(text) && !/таблиц.{0,12}пифагор|умнож/.test(text))
       return topic(/теорем/.test(text) ? ['pythagoras','squares'] : ['squares','pythagoras'], 'Можно повторить теорему Пифагора или проверить длины сторон с помощью таблицы квадратов.');
     if (/(?:квадратн|арифметическ|извле[чк]|вычисля).{0,12}кор(?:н|ен)|кор(?:н|ен).{0,12}квадратн|√/.test(text) && !/уравнен|неравен/.test(text)) return topic(['square-roots','squares'], 'Начните со смысла квадратного корня. Если нужно быстро узнавать квадраты, откройте таблицу.');

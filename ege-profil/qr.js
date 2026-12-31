@@ -34,12 +34,14 @@ var QR = (function(){
   function rsGenerator(deg){
     var res = [1], i, j, root = 1;
     for (i = 0; i < deg; i++){
+      // Коэффициенты идут от старшей степени к младшей. При умножении
+      // на (x + root) старший коэффициент остаётся равным единице.
       res.push(0);
       for (j = res.length - 1; j > 0; j--) res[j] = res[j] ^ gmul(res[j - 1], root);
-      res[0] = gmul(res[0], root);
       root = gmul(root, 2);
     }
-    return res.reverse();
+    // Старший член уже учтён сдвигом регистра в rsRemainder.
+    return res.slice(1);
   }
   /* Остаток от деления данных на генератор — это и есть проверочные байты. */
   function rsRemainder(data, gen){

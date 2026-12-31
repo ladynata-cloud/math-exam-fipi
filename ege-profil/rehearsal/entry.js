@@ -444,6 +444,7 @@
           if (!el.isConnected || target !== location.href) return;
         }
         open({ids:available, key, fill, last, fromHub:main, guardSwitch:firstNumber(available), resumeFailed,
+          complement: error && key === 'evAny' && el.closest('#feedback')?.dataset.rehearsalStep === 'complement',
           change: async next => {
             await load(bankFor(next));
             if (select) select.value = next;

@@ -32,7 +32,7 @@ async function verify(width) {
     const choose = (key, index) => byId('play').locator('[data-' + key + '="' + index + '"]').click();
     const fits = async () => {
       const issues = await page.evaluate(() => {
-        const bad = [...document.querySelectorAll('.mx-home-puzzles button, .mx-home-puzzles input, .mx-home-puzzles p')]
+        const bad = [...document.querySelectorAll('.mx-home-puzzles button, .mx-home-puzzles input, .mx-home-puzzles p, .mx-home-puzzles a')]
           .filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 2)
           .map(el => el.outerHTML.slice(0,90));
         if (document.documentElement.scrollWidth > innerWidth + 1) bad.push('page overflow');
@@ -61,6 +61,45 @@ async function verify(width) {
       await chat.press('Escape');
       assert(!await chat.isVisible());
     }
+    const age = id => page.locator('#atlas-tab-'+id);
+    const panel = id => page.locator('#atlas-part-'+id);
+    await age('5-6').press('ArrowRight');
+    assert(await panel('7-9').isVisible());
+    const area=panel('7-9');
+    const week='a[href="/trainers/oge-1-5-trainers/practice-1-5-map.html#week"]';
+    assert(await area.locator(week).isVisible());
+    await area.locator('.at-toggle').click();
+    assert.match(await area.locator('svg').getAttribute('aria-label'),/12 м на 6 м/);
+    const classGrid=area.locator('a[href="/school-discovery/class-set.html?topic=grid"]');
+    for(const [answer, expected] of [['36',/Как ты получил 36/],['72',/Верно/]]){
+      await area.locator('input').fill(answer);
+      await area.locator('.at-main').click();
+      assert.match(await area.locator('.at-note').innerText(),expected);
+      assert.equal(await classGrid.isVisible(),answer==='72');
+    }
+    await age('10-11').click();
+    const tangent=panel('10-11');
+    for(const name of ['derivative','section3d']){
+      assert(await tangent.locator('.at-aside a[href="/?discovery='+name+'#school-discovery"]').isVisible());
+    }
+    await tangent.locator('[type=range]').press('Home');
+    assert.match(await tangent.locator('svg').getAttribute('aria-label'),/касательная/);
+    await tangent.locator('[name=guess]').fill('2');
+    await tangent.locator('.at-main').click();
+    assert.match(await tangent.locator('.at-note').innerText(),/Верно/);
+    await age('teacher').click();
+    assert(await panel('teacher').locator(week).isVisible());
+    await panel('teacher').locator('.at-toggle').click();
+    assert.match(await panel('teacher').locator('svg').getAttribute('aria-label'),/граница/);
+    assert(await panel('teacher').locator('a[href="/school-discovery/class-set.html"]').isVisible());
+    for (const file of ['grid-sheet.pdf','MathExam-Web.zip']) {
+      assert(await panel('teacher').locator('a[download][href="/downloads/pedagogam/'+file+'"]').isVisible());
+    }
+    assert(!await page.locator('#jan-ege-2027').isVisible());
+    await fits();
+    await page.reload();
+    assert(await panel('teacher').isVisible());
+    await age('5-6').click();
     const visualOnly = async () => {
       assert.equal(await byId('riddle').locator('form,textarea,input:not([type=range])').count(),0);
       assert.doesNotMatch(await byId('riddle').innerText(),/Верни прежнюю цену|Проверить|Нужна подсказка/);
@@ -83,6 +122,7 @@ async function verify(width) {
     };
     for(const [i,guess] of [0,2,2,0,1,2,1,2,0,0].entries()){
       assert.match(await byId('pick').innerText(),new RegExp('Загадка '+(i+1)+' из 10'));
+      assert.equal(await byId('schoolPercent').isVisible(),i===2);
       await visualOnly();
       await choose('try',guess);
       await visualOnly();
@@ -114,17 +154,29 @@ async function verify(width) {
         assert.match(await byId('portions').innerText(),/У Ани на 10/);
         assert.equal(await byId('practice').getAttribute('href'),origin+'/trainers/oge-basics/fraction-meaning.html?from=chocolate');
       } else if(i===2){
-        assert.equal(await byId('practice').getAttribute('href'),origin+'/trainers/oge-basics/percentages/percent-change.html');
+        assert.equal(await byId('practice').getAttribute('href'),origin+'/trainers/oge-basics/percentages/percent-change.html#two-changes');
+        assert.match(await byId('practice').innerText(),/ОГЭ/);
+        assert.equal(await byId('schoolPercent').getAttribute('href'),'/topics/procenty/#change');
         assert.match(await byId('receipt').innerText(),/Оба раза/);
         await money(60,80);
-        await click('cut');
+        assert(!await byId('discount').isVisible());
+        await choose('base',100);
+        await money(60,80);
+        assert.match(await byId('receipt').innerText(),/до первой скидки.*ценник Б/);
+        assert.doesNotMatch(await byId('play').innerText(),/64|16\s₽/);
+        await visualOnly();
+        await choose('base',80);
         await money(60,64);
+        assert(await byId('discount').isVisible());
+        assert.equal(await byId('discount').getAttribute('href'),'/school-discovery/percent-check.html#skidki');
         assert.match(await byId('receipt').innerText(),/20\s% от 80\s₽.*16\s₽/);
         assert.equal(await byId('coins').locator('[data-shop="A"] .mxq-four.mxq-stash').count(),4);
         assert.equal(await byId('coins').locator('[data-shop="B"] .mxq-four:not(.mxq-stash)').count(),4);
         await visualOnly();
         await click('undo');
         await money(60,80);
+        assert(await byId('base').isVisible());
+        assert(!await byId('discount').isVisible());
         await click('undo');
         await money(100,100);
         await click('cut');
@@ -132,9 +184,11 @@ async function verify(width) {
         for(const choice of [1,0]){
           await click('again');
           await choose('try',choice);
-          await click('cut');
+          await choose('base',80);
           await money(60,64);
           if(choice===0)assert.match(await byId('play').innerText(),/Верно!.*4\s₽/);
+          await click('cut');
+          await money(100,100);
         }
       } else if(i===4){
         const power=n=>byId('powers').locator('[data-power="'+n+'"]').click();
@@ -269,12 +323,31 @@ async function verify(width) {
     assert.equal(await page.locator('.mx-revisit').count(),0);
     const sheet=await page.locator('.mx-puzzle-guide a.mxq-sheet').getAttribute('href');
     assert.equal(sheet,'/school-discovery/riddles-practice.html');
+    const later=page.locator('.mx-puzzle-guide .percent-practice + a');
+    assert.equal(await later.getAttribute('href'),'/school-discovery/percent-check.html#week');
+    assert.match(await later.textContent(),/Через 5–7 дней/);
     await page.locator('#mx-school-query').fill('ОГЭ 9 уравнения');
     await page.locator('#mx-school-query').press('Enter');
     await page.locator('.mx-find a[href*="oge-task9-equations"]').first().waitFor();
     assert.match(await byId('play').innerText(),/Кто впереди после шести шагов/);
     await checkChocolate(page,width);
     await checkPractice(page,sheet);
+    await page.emulateMedia({media:'screen'});
+    await page.goto(origin+'/#two-shops');
+    assert.match(await byId('play').innerText(),/Какой магазин выгоднее/);
+    await page.waitForFunction(()=> {
+      const box=document.getElementById('mxq-riddle').getBoundingClientRect();
+      return box.top>=0 && box.bottom<=innerHeight;
+    });
+    await byId('play').locator('[data-try="2"]').press('Enter');
+    await byId('play').locator('[data-base="80"]').press('Enter');
+    await money(60,64);
+    await click('next');
+    await page.goto(origin+'/#vybor');
+    assert.match(await byId('play').innerText(),/корн/);
+    await page.goto(origin+'/#two-shops');
+    await byId('play').locator('[data-try="2"]').waitFor();
+    assert.match(await byId('play').innerText(),/Какой магазин выгоднее/);
     assert.deepEqual(errors, []);
     console.log('PASS puzzles, transfer, discoveries, old fractions', width);
   } finally {

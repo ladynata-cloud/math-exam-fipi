@@ -33,7 +33,7 @@ async function check(browser, width, scripts){
       }
       if(url==='/courses/')assert.equal(await one('.book-tools a[href$="#books"]').count(),1);
       if(scripts){
-        const active=one('.mx-hub-nav > a[aria-current=page]');
+        const active=one('.mx-hub-nav a[aria-current=page]');
         await active.waitFor({state:'attached'});
         assert.equal(await active.getAttribute('href'),url);
       }

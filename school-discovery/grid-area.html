@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>Площадь на плане со стороной клетки 2 м — тренажёр для 5–9 классов и ОГЭ | MathExam</title>
+<meta name="description" content="Прямоугольник занимает 3 × 6 клеток, сторона клетки на местности 2 м. Научитесь различать периметр и площадь и проверьте себя. Для урока есть лист А4.">
+<link rel="canonical" href="https://mathexam.space/school-discovery/grid-area.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MathExam">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://mathexam.space/school-discovery/grid-area.html">
+<meta property="og:title" content="Что означает число 36 на плане площадки?">
+<meta property="og:description" content="Прямоугольник занимает 3 × 6 клеток, сторона клетки на местности 2 м. Научитесь различать периметр и площадь и проверьте себя. Для урока есть лист А4.">
+<meta property="og:image" content="https://mathexam.space/assets/grid-area-og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="План площадки из трёх рядов по шесть квадратных клеток. Сторона одной клетки на местности равна 2 м.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Что означает число 36 на плане площадки?">
+<meta name="twitter:description" content="Прямоугольник занимает 3 × 6 клеток, сторона клетки на местности 2 м. Научитесь различать периметр и площадь и проверьте себя. Для урока есть лист А4.">
+<meta name="twitter:image" content="https://mathexam.space/assets/grid-area-og.png">
+<meta name="twitter:image:alt" content="План площадки из трёх рядов по шесть квадратных клеток. Сторона одной клетки на местности равна 2 м.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Площадь по плану",
+      "description": "Прямоугольник занимает 3 × 6 клеток, сторона клетки на местности 2 м. Научитесь различать периметр и площадь и проверьте себя. Для урока есть лист А4.",
+      "url": "https://mathexam.space/school-discovery/grid-area.html",
+      "image": "https://mathexam.space/assets/grid-area-og.png",
+      "inLanguage": "ru",
+      "educationalLevel": "5–9 классы",
+      "learningResourceType": "Interactive simulation",
+      "isAccessibleForFree": true,
+      "author": {
+        "@type": "Person",
+        "name": "Наталья Алябьева"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Главная",
+          "item": "https://mathexam.space/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Тренажёры",
+          "item": "https://mathexam.space/trainers/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Площадь по плану",
+          "item": "https://mathexam.space/school-discovery/grid-area.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Как узнать площадь одной клетки на местности?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Умножьте длину стороны клетки на неё же. Если сторона измерена в метрах, площадь получится в квадратных метрах."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Когда нужно находить периметр?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Когда нужна длина границы, например длина бордюра вдоль всех четырёх сторон площадки. Для покрытия всей площадки плиткой нужна площадь."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+/* Оформление. Для своего варианта можно заменить цвет --sea. */
+:root{--sea:#00655f;--ink:#142e42;--line:#b7cdc9;--milk:#fbfaf5;--soft:#e3f2ec;--ochre:#955015;font:18px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--milk)}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1010px;padding:0 24px 24px}
+header,footer,.row,nav{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+header,footer{justify-content:space-between;border-bottom:1px solid var(--line);padding:12px 0}
+footer{border-block:1px solid var(--line) 0;margin-top:18px;color:#405862;font-size:.84rem}
+.logo{font:bold 1.35rem Georgia,serif;letter-spacing:-.05em}
+.logo i{color:var(--sea)}
+small,.tiny{font-size:.82rem;color:#425b66}
+button,a.btn,input,textarea{font:inherit;color:inherit;background:white;border:1px solid #91aaa6;border-radius:9px;padding:.52em .78em;max-width:100%;min-height:44px}
+button,a.btn{cursor:pointer;font-weight:630;font-size:.91rem;text-decoration:none}
+button:hover,a.btn:hover{background:#e8f3ee;border-color:var(--sea)}
+.main,button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:white}
+.main:hover,button[aria-pressed=true]:hover{background:#034c47}
+:focus-visible{outline:3px solid #b36113;outline-offset:3px}
+main:focus{outline:0}button:disabled{cursor:default;opacity:.65}
+a{color:var(--sea);text-underline-offset:4px}
+nav{margin:.8rem 0}
+nav button,footer button,header button{font-size:.8rem}
+h1,h2,h3,p{margin:.45em 0}
+h1{font:700 clamp(1.72rem,4vw,2.55rem)/1.07 Georgia,serif;letter-spacing:-.035em;margin:.36em 0}
+h2{font-size:1.28rem}h3{font-size:1.02rem}
+.kicker{color:var(--sea);font-size:.8rem;font-weight:bold;letter-spacing:.1em;text-transform:uppercase}
+.layout{display:grid;grid-template-columns:1.12fr 1fr;gap:1.4rem;align-items:center}
+.art{border:1px solid var(--line);background:white;border-radius:14px;padding:.4rem;display:grid;place-items:center}
+svg{display:block;max-width:100%;height:auto}
+.answer{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:.52rem 0}
+.answer input{width:7.6em;border:2px solid var(--sea);font-size:1.15em;font-weight:650}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:1rem;margin:.75rem 0}
+.feedback:not(:empty),.tip{border-left:4px solid var(--ochre);padding:.75rem 1rem;background:#fff0d9;margin:.8rem 0}
+.good:not(:empty){border-color:var(--sea);background:var(--soft)}
+summary{cursor:pointer;color:var(--sea);font-weight:650;padding:.55rem 0}
+details+details{border-top:1px solid var(--line)}
+textarea{width:100%;resize:vertical;min-height:7em}
+#due{background:var(--soft);padding:10px}
+#visual:empty,#sheet,[hidden]{display:none!important}
+#tools input{width:4.2em} #tools label{display:grid;font-size:.9rem}
+.board{font-size:1.24rem}.board footer .tiny{display:none}
+#history{padding-left:1.35rem}
+#basis svg{width:min(100%,330px);margin:auto}
+@media(max-width:720px){
+:root{font-size:16px}body{padding:0 14px 12px}.layout{display:flex;flex-direction:column;gap:.4rem;align-items:stretch}
+.art svg{max-height:153px}.art{padding:0}.logo{font-size:1.15rem}
+nav{gap:5px;margin:.5rem 0}nav button,header button,footer button{padding:.43em .55em;font-size:.81rem}
+header{padding:7px 0}.panel{padding:.8rem}
+.board{font-size:1.09rem}
+}
+@page{size:A4;margin:15mm 17mm}
+@media print{
+:root,body{background:white;color:black;font:11.6pt/1.27 Arial,sans-serif}
+body{max-width:none;padding:0}
+body>*{display:none!important}
+body #sheet{display:block!important}
+#sheet .kicker{font-size:10pt}
+#sheet h1{font-size:23pt}
+#sheet h2{margin-top:4mm;margin-bottom:1.5mm;font-size:13pt}
+#sheet .ruled{border-bottom:1px solid #758385;height:8.35mm}
+#sheet svg{margin:1mm auto;width:87mm;height:36mm}
+#sheet .last{font-size:9.5pt;margin-top:4mm}
+#sheet p{margin:1mm 0}
+}
+#quick-review{margin:1.2rem 0 0;padding:1rem 0;border-top:1px solid var(--line);max-width:43rem}
+#quick-review summary{cursor:pointer;font-weight:700;min-height:44px;padding:.5rem 0;color:var(--sea)}
+#quick-review h2{margin:0}
+#quick-review p{margin:.45rem 0}
+#quick-review details+details{border-top:1px solid var(--line)}
+#quick-review a{display:inline-flex;align-items:center;min-height:44px}
+.board #quick-review{display:none}
+</style>
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+<header><span class="logo">Math<i>Exam</i></span><div class="row"><button id="board" aria-pressed="false">Крупно на доску</button><button id="print">Лист А4</button></div></header>
+<aside id="due" hidden></aside>
+<nav aria-label="Разделы занятия">
+<button id="goLesson">Занятие</button><button id="goWeek">Через неделю</button><button id="goLog">Мои попытки</button>
+<button id="goTeacher">Учителю</button></nav>
+<main id="main" tabindex="-1"></main>
+
+<section id="quick-review" aria-labelledby="review-heading">
+  <h2 id="review-heading">Разбор за 1 минуту</h2>
+  <p class="tiny">Для самопроверки и родителей</p>
+  <details>
+    <summary>Как проверить площадь на другом плане?</summary>
+    <p>Длина стороны клетки и площадь клетки — разные величины. Представьте прямоугольник из 3 рядов по 4 клетки. Сторона клетки на местности равна 3 м.</p>
+    <p><strong>По клеткам.</strong> В одной клетке 3 × 3 = 9 м². Всего клеток 3 × 4 = 12. Значит, площадь равна 12 × 9 = 108 м².</p>
+    <p><strong>По сторонам.</strong> Длины сторон равны 3 × 3 = 9 м и 4 × 3 = 12 м. Произведение 9 × 12 = 108 м² подтверждает ответ.</p>
+  </details>
+  <details><summary>Как узнать площадь одной клетки на местности?</summary><p>Умножьте длину стороны клетки на неё же. Если сторона измерена в метрах, площадь получится в квадратных метрах.</p></details>
+  <details><summary>Когда нужно находить периметр?</summary><p>Когда нужна длина границы, например длина бордюра вдоль всех четырёх сторон площадки. Для покрытия всей площадки плиткой нужна площадь.</p></details>
+  <a href="/downloads/pedagogam/grid-sheet.pdf" download>Лист для печати без ответов · PDF, А4</a>
+</section>
+<footer><span class="tiny" id="saved"></span><button id="reset">Начать заново</button><span id="links"></span></footer>
+<section id="sheet"></section>
+<noscript>Для автоматической проверки включите JavaScript. Можно <a href="/downloads/pedagogam/grid-sheet.pdf" download>скачать задания без ответов в PDF</a>.</noscript>
+<script>
+'use strict';
+// НАСТРОЙКИ УЧИТЕЛЯ. Скопируйте файл. Меняйте только три целых числа в строке ниже.
+// Ряды и столбцы от 2 до 9. Сторона клетки на местности от 2 до 6 метров.
+const PLAN = { rows: 3, cols: 6, metres: 2 };
+// КОНЕЦ НАСТРОЕК. Площадь и контур пересчитываются автоматически.
+const $=id=>document.getElementById(id);
+const valid=([a,b,d])=>[a,b,d].every(Number.isInteger)&&a>=2&&a<=9&&b>=2&&b<=9&&d>=2&&d<=6;
+const initial=[PLAN.rows,PLAN.cols,PLAN.metres];
+const editor=!!$('goTeacher'),web=/^https?:$/.test(location.protocol);
+const teacherPart=editor?'teacher':'class';
+const whole=(n)=>String(n).replace('.',',');
+const gridArea=([a,b,d])=>a*b*d*d;
+const perimeter=([a,b,d])=>2*(a+b)*d;
+const num=x=>typeof x==='string'&&/^\d{1,7}([.,]\d{1,6})?$/.test(x.trim())?Number(x.trim().replace(',','.')):null;
+const small=(x)=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pick=()=>location.hash==='#week'?'week':location.hash==='#log'?'log':editor&&location.hash==='#teacher'?'teacher':'lesson';
+if(editor&&location.search.includes('teacher=1')&&!location.hash)location.hash='teacher';
+let mode=pick(), data, key, plan, activeAt=0, picture='', memo=true, day=86400000;
+const remind='mathexam.grid.reminder.v1';
+const stamp=t=>new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+function fresh(){return {version:1,routeId:'grid-area',stepId:0,initialAttempt:null,helpUsedLevel:0,selfCorrected:false,transferSolved:false,completedAt:null,nextCheckDueAt:null,activeMs:0,weekOpened:null,weekDone:null,steps:Array.from({length:4},()=>({draft:['',''],first:null,n:0,h:0,ok:false,last:null,way:'',mini:''}))}}
+function openPlan(p){
+ plan=p;key='mathexam.grid.v1.'+teacherPart+'.'+plan.join('x');data=fresh();
+ try{const o=JSON.parse(sessionStorage.getItem(key));if(o&&o.version===1&&o.routeId==='grid-area'&&[0,1,2,3].includes(o.stepId)&&o.steps?.length===4&&o.steps.every(x=>Array.isArray(x.draft)&&x.draft.length===2&&x.draft.every(v=>typeof v==='string')&&Number.isInteger(x.n)&&Number.isInteger(x.h)))data=o}catch(e){memo=false}
+}
+function save(){
+ try{sessionStorage.setItem(key,JSON.stringify(data))}catch(e){memo=false}
+ $('saved').textContent=memo?'Черновик хранится в этой вкладке. Имя не нужно.':'Хранилище недоступно. Черновик живёт до закрытия страницы.';
+}
+function clock(){
+ let now=Date.now();
+ if(activeAt&&document.visibilityState==='visible'&&['lesson','week'].includes(mode))
+ data.activeMs+=Math.max(0,Math.min(now-activeAt,15000));
+ activeAt=now
+}
+function renewCheck(){
+ if(!data.nextCheckDueAt||Date.now()<data.nextCheckDueAt||!data.weekOpened||data.weekOpened>=data.nextCheckDueAt||data.repeatStart>=data.nextCheckDueAt)return;
+ data.earlyCheck={opened:data.weekOpened,finished:data.weekDone,count:data.steps[3].n};
+ data.weekDone=null;data.repeatStart=Date.now();data.steps[3]=fresh().steps[3];
+}
+function writeDue(){
+ if(!web&&editor||plan.join()!=='3,6,2'||!data.nextCheckDueAt)return;
+ try{localStorage.setItem(remind,JSON.stringify({nextCheckDueAt:data.nextCheckDueAt,checked:!!data.weekDone&&data.weekDone>=data.nextCheckDueAt}))}catch(e){}
+}
+function banner(){
+ let r;try{r=JSON.parse(localStorage.getItem(remind))}catch(e){}
+ $('due').hidden=true;
+ if((web||!editor)&&r&&mode==='lesson'&&plan.join()==='3,6,2'&&!r.checked&&Number.isFinite(r.nextCheckDueAt)&&Date.now()>=r.nextCheckDueAt){
+ $('due').innerHTML='Пора решить новую задачу про каток. <a href="#week">Открыть проверку</a>';$('due').hidden=false}
+}
+function drawing([a,b,d],mark=''){
+ const u=Math.min(50,300/b,159/a),w=b*u,h=a*u,l=(360-w)/2,t=40;
+ let lines='',extra='';
+ for(let n=1;n<b;n++)lines+='<path d="M'+(l+u*n)+' '+t+'v'+h+'"/>';
+ for(let n=1;n<a;n++)lines+='<path d="M'+l+' '+(t+n*u)+'h'+w+'"/>';
+ if(mark==='cell'){
+ extra='<rect x="'+l+'" y="'+t+'" width="'+u+'" height="'+u+'" fill="#ffdc8c"/>';
+ for(let z=1;z<d;z++)extra+='<path d="M'+(l+z*u/d)+' '+t+'v'+u+'M'+l+' '+(t+z*u/d)+'h'+u+'" fill="none" stroke="#633e16" stroke-dasharray="3 2"/>'}
+ return '<svg viewBox="0 0 360 '+(t+h+15)+'" width="440" role="img" aria-label="Прямоугольник. Рядов '+a+', столбцов '+b+'. Сторона клетки '+d+' м.'+(mark==='edge'?' Выделена граница.':mark==='cell'?' Первая клетка разделена на метровые квадраты.':'')+'"><rect x="'+l+'" y="'+t+'" width="'+w+'" height="'+h+'" fill="#e0f2ef"/><g fill="none" stroke="#63988e">'+lines+'</g>'+extra+'<rect x="'+l+'" y="'+t+'" width="'+w+'" height="'+h+'" stroke="'+(mark==='edge'?'#b65d12':'#174c50')+'" stroke-width="'+(mark==='edge'?5:2)+'" fill="none"/><path d="M'+(l+w-8)+' '+(t+h)+'v-8h8" stroke="#0b4848" stroke-width="1.6" fill="none"/><path d="M'+l+' 34v-7h'+u+'v7" fill="none" stroke="#864819" stroke-width="2"/><text x="'+(l+u/2)+'" y="20" text-anchor="middle" fill="#784115" font-size="16" font-weight="bold">'+d+' м</text></svg>'
+}
+const title=['Площадка во дворе','Теплица на плане','Краска для вывески','Школьный каток'];
+const mini=[2,5,3],rink=[4,6,5];
+function ask(j){
+ const [a,b,d]=plan;
+ return ['На плане прямоугольная площадка занимает '+a+' × '+b+' клеток. Сторона клетки на местности равна '+d+' м. Какова площадь площадки?',
+ 'Теплица на плане занимает прямоугольник 2 × 5 клеток. Сторона клетки на местности равна 3 м. Какова площадь теплицы?',
+ 'На одну сторону вывески размером 2 × 3 м ушло 120 г краски. У новой вывески удвоили и длину, и ширину. Расход на квадратный метр тот же. Сколько граммов нужно на одну сторону новой вывески?',
+ 'На плане каток занимает прямоугольник 4 × 6 клеток. Сторона клетки на местности равна 5 м. Вдоль всей границы поставили бортик. Найди его длину и площадь льда.'][j]
+}
+function checkGrid(g){
+ const [a,b,d]=g;
+ return 'По сторонам получаем '+a*d+' м × '+b*d+' м = '+gridArea(g)+' м². По клеткам получаем '+a*b+' × '+d*d+' м² = '+gridArea(g)+' м².'
+}
+function feed(txt,ok=false){$('feed').className='feedback'+(ok?' good':'');$('feed').textContent=txt}
+function hint(n,st){st.h=Math.max(st.h,n);data.helpUsedLevel=Math.max(data.helpUsedLevel,n);save()}
+const current=()=>mode==='week'?3:data.stepId;
+function exercise(j){
+ const st=data.steps[j],u=j===2?'г':'м²',g=[plan,mini,null,rink][j];
+ $('main').innerHTML='<div class="kicker">'+(j===3?'Новый сюжет через 5–7 дней':'Площадь по плану · '+(j+1)+' из 3')+'</div><h1>'+title[j]+'</h1><div class="layout"><div><p>'+ask(j)+'</p><p class="tiny">Сначала запиши вычисление в тетради. Введи только число'+(j===3?' в каждое поле':'')+'.</p></div><div class="art" id="visual">'+(g?drawing(g):'')+'</div></div><form id="solve" novalidate>'+(j===3?'<label class="answer">Бортик <input id="x" aria-label="Бортик в метрах" inputmode="decimal" maxlength="20"> м</label>':'')+'<div class="answer"><label for="y">'+(j===3?'Лёд':'Ответ')+'</label><input id="y" aria-label="'+(j===3?'Площадь льда':'Ответ')+'" inputmode="decimal" maxlength="20">'+u+' <button class="main" id="send">Проверить</button></div></form><div id="feed" aria-live="polite" class="feedback"></div><div id="more"></div><div id="helpbar" class="row">'+(j===0?'<button id="hint">Нужен вопрос</button><button id="learn">Вспомнить основу</button>':'')+'</div>';
+ ['y','x'].forEach((id,i)=>{if($(id)){$(id).value=st.draft[i];$(id).readOnly=st.ok;$(id).oninput=()=>{st.draft[i]=$(id).value;feed('');$('more').innerHTML='';if(g)$('visual').innerHTML=drawing(g);save()}}});
+ $('solve').onsubmit=e=>{e.preventDefault();if(!st.ok)judge(j)};
+ if(j===0){
+ $('hint').onclick=()=>{hint(1,st);feed('Покажи на плане, что измеряешь. Что покрывает один квадрат со стороной '+plan[2]+' м?')};
+ $('learn').onclick=()=>{hint(2,st);basis()};
+ }
+ if(st.ok)success(j);else if(st.last!==null&&(j===3?Array.isArray(st.last)&&num(st.draft[1])===st.last[0]&&num(st.draft[0])===st.last[1]:num(st.draft[0])===st.last))feedback(j,st.last);
+}
+function basis(){
+ $('main').innerHTML='<section class="panel" id="basis"><div class="kicker">Короткая опора</div><h1>Вдоль края или внутри</h1><p>Проведи пальцем по границе. Так можно узнать длину ограды в метрах.</p>'+drawing(plan,'edge')+'<p>Теперь рассмотри одну клетку. Разделим её на квадраты со стороной 1 м. Сколько таких квадратов в ряду? Сколько рядов?</p>'+drawing(plan,'cell')+'<p>Для площади прямоугольника можно перемножить длины двух соседних сторон или пересчитать клетки и умножить их число на площадь одной.</p><button id="back" class="main">Вернуться к моей попытке</button></section>';
+ $('back').onclick=()=>{exercise(0);$('y').focus();$('y').select();feed('Черновик на месте. Проверь своё вычисление и попробуй ещё раз.')};focusMain()
+}
+function fork(){
+ const [a,b,d]=plan,st=data.steps[0];
+ $('more').innerHTML='<div class="panel"><h2>Что ты делал?</h2><div class="row"><button id="cell">Умножил число клеток на '+d+'</button><button id="edge">Сложил длины всех сторон</button><button id="other">Считал иначе</button></div><p id="which" aria-live="polite"></p><form id="one" class="answer"><label for="mini">Сколько м² в одной клетке?</label><input id="mini" inputmode="decimal" maxlength="16"><button>Проверить клетку</button></form><p id="oneMsg" aria-live="polite"></p></div>';
+ function select(w){st.way=w;$('visual').innerHTML=drawing(plan,w);$('which').textContent=w==='cell'?'Вглядись в выделенную клетку. Сколько метровых квадратов в каждом ряду и сколько рядов?':w==='edge'?'Обведённый край измеряют в метрах. Что нужно посчитать, чтобы покрыть всю середину?':'Запиши, что означает каждый множитель, и подпиши единицы.';save()}
+ for(const w of ['cell','edge','other'])$(w).onclick=()=>select(w);
+ if(st.way)select(st.way);
+ $('mini').value=st.mini;$('mini').oninput=()=>{st.mini=$('mini').value;save()};
+ $('one').onsubmit=e=>{e.preventDefault();let v=num(st.mini);
+ $('oneMsg').textContent=v===null?'Введи число.':v===d*d?'Да, в клетке '+d*d+' м². Сколько таких клеток занимает площадка? Исправь первый ответ.':v===4*d?'Это число подходит для длины контура клетки. Сколько квадратов внутри?':'Мысленно уложи метровые квадраты рядами. Пересчитай ряды и квадраты в каждом.';
+ $('visual').innerHTML=drawing(plan,v===4*d&&v!==d*d?'edge':'cell')};
+}
+
+function judge(j){
+ if(j===3&&data.weekOpened<data.nextCheckDueAt&&Date.now()>=data.nextCheckDueAt&&!data.repeatStart){render();feed('Подошёл срок повтора. Введи оба ответа снова.');return}
+ const st=data.steps[j],v=num(st.draft[0]),x=num(st.draft[1]);
+ if(v===null||j===3&&x===null){feed('Введи число в каждое поле без единиц. Можно использовать точку или запятую. Попытка не засчитана.');return}
+ if(!st.n)st.first=j===3?[x,v]:v;
+ if(j===0&&data.initialAttempt===null)data.initialAttempt=v;
+ st.n++;st.last=j===3?[x,v]:v;
+ if([gridArea(plan),90,480,600][j]===v&&(j!==3||x===100)){
+ st.ok=true;
+ if(j===0)data.selfCorrected=st.n>1;
+ if(j===2){data.transferSolved=true;data.completedAt=Date.now();data.nextCheckDueAt=data.completedAt+5*day;writeDue()}
+ if(j===3){data.weekDone=Date.now();if((web||!editor)&&plan.join()==='3,6,2')try{const r=JSON.parse(localStorage.getItem(remind));if(r&&Number.isFinite(r.nextCheckDueAt)){r.checked=Date.now()>=r.nextCheckDueAt;localStorage.setItem(remind,JSON.stringify(r))}}catch(e){}}
+ success(j)
+ }else{hint(1,st);feedback(j,st.last)}
+ save();
+}
+function feedback(j,v){
+ $('more').innerHTML='';
+ const [a,b,d]=plan;
+ let msg='Проверь, что ты измеряешь и в каких единицах.';
+ if(j===0){
+ $('visual').innerHTML=drawing(plan);
+ if(v===a*b*d&&v===perimeter(plan)){msg='Число '+v+' можно получить разными способами. Посмотри на свою запись.';fork()}
+ else if(v===a*b||v===2*(a+b))msg='Это может быть счёт в клетках или по их краям. Что показывает твоя запись? Как перейти к квадратным метрам?';
+ else if(v===perimeter(plan)){msg='Такое число подходит для длины границы. Покажи, что должна закрыть плитка.';$('visual').innerHTML=drawing(plan,'edge')}
+ else if(v===a*b*d){msg='Чему равна площадь одной клетки, если известна длина её стороны?';$('visual').innerHTML=drawing(plan,'cell')}
+ else if(v===gridArea(plan)*d)msg='Проверь, сколько раз ты учёл размер клетки. Запиши обе стороны в метрах один раз.';
+ else msg='Сверь длину и ширину по рисунку. Если трудно начать, выбери вопрос или вспомни основу.'
+ }else if(j===1)msg=({10:'Похоже на число клеток. Сколько квадратных метров приходится на одну?',14:'Проверь, считал ли ты шаги вдоль края или клетки внутри.',30:'Три метра — длина стороны. Какова площадь одной клетки?',42:'Такой может быть длина ограды. Что покрывает пол теплицы?'})[v]||'Сначала запиши размеры теплицы в метрах.';
+ else if(j===2)msg=({240:'Удвоены обе стороны. Сколько старых вывесок закроют новую без наложения?',24:'Это число подходит для площади. Как найти массу краски на один квадратный метр?'})[v]||'Сравни площади старой и новой вывесок. Что остаётся одинаковым на каждом квадратном метре?';
+ else{
+ const [x,y]=v;
+ if(x===600&&y===100)msg='Проверь порядок величин. Где метры, а где квадратные метры?';
+ else msg=(x===100?'Длина бортика верна. ':x===20?'Что измеряет 20? Обойди четыре стороны и учти метры. ':'Как измерить всю границу в метрах? ')+(y===600?'Площадь льда верна.':y===120?'Пять метров — сторона клетки. Какова её площадь?':y===24?'Если это число клеток, сколько квадратных метров в каждой?':'Какая часть плана покрыта льдом?');
+ }
+ feed(msg);
+}
+function success(j){
+ $('more').innerHTML='';$('helpbar').innerHTML='';$('send').hidden=true;$('y').readOnly=true;if($('x'))$('x').readOnly=true;
+ feed((j===0&&gridArea(plan)===perimeter(plan)?'Число совпало. ':'Верно. ')+[checkGrid(plan),checkGrid(mini),'Теперь площадь 4 × 6 = 24 м². Это вчетверо больше прежних 6 м². Нужно 120 × 4 = 480 г.','Размеры катка 20 м и 30 м. Бортик занимает 2 × (20 + 30) = 100 м. Площадь льда 20 × 30 = 600 м².'][j],true);
+ if(j===0&&gridArea(plan)===perimeter(plan))$('feed').textContent+=' Длина границы в метрах даёт то же число. Покажи вычисление и объясни, почему у площади единицы м².';
+ if(j<2){$('more').innerHTML='<button id="next" class="main">'+(j===0?'Проверить себя на теплице':'Перейти к вывеске')+' →</button>';$('next').onclick=()=>{data.stepId++;save();render()}}
+ else{$('more').innerHTML='<button id="summary" class="main">Посмотреть свои попытки</button>';$('summary').onclick=()=>jump('log')}
+}
+function later(){
+ const start=data.nextCheckDueAt;
+ if(!start||!data.completedAt)return '';
+ return '<p>Попробуй новую задачу с '+stamp(start)+' по '+stamp(start+2*day)+'. Дата сохраняется в этом браузере при доступном хранилище.</p><div class="row"><button id="cal">В календарь (.ics)</button>'+(web?'<button id="url">Скопировать ссылку на проверку</button>':'<span>Снова открой этот файл и выбери «Через неделю».</span>')+'</div>'
+}
+function dl(name,txt,kind){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:kind}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function ics(){
+ const t=new Date(data.nextCheckDueAt),pad=x=>('0'+x).slice(-2),ymd=x=>''+x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate());
+ let evt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MathExam//Grid//RU','BEGIN:VEVENT','UID:grid-'+data.completedAt+'@mathexam.space','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;VALUE=DATE:'+ymd(t),'SUMMARY:MathExam — школьный каток','DESCRIPTION:Откройте раздел «Через неделю»'];
+ if(web)evt.push('URL:'+location.origin+location.pathname+'#week');
+ dl('mathexam.ics',evt.concat(['END:VEVENT','END:VCALENDAR','']).join('\r\n'),'text/calendar;charset=utf-8')
+}
+async function copy(txt){
+ try{await navigator.clipboard.writeText(txt);$('status').textContent='Скопировано.'}
+ catch(e){$('manual').hidden=false;$('manual').value=txt;$('manual').select();$('status').textContent='Скопируй выделенный текст вручную.'}
+}
+function log(){
+ const d=data,dd=3+(plan[0]+plan[1]+plan[2])%5;
+ const rows=d.steps.map((s,i)=>{
+ let r=title[i]+' — ';
+ if(!s.n)return r+(s.h?'открыта помощь, ввода ещё нет.':'нет ответа.');
+ r+='первый ввод '+(Array.isArray(s.first)?s.first.join(' и '):s.first)+'. '+(s.ok?'Верно с попытки '+s.n+'.':'Пока без верного ответа. Попыток '+s.n+'.');
+ if(s.h)r+=s.h===2?' Открыта основа.':' Был уточняющий вопрос.';
+ if(i===0&&s.way)r+=' Выбрано «'+({cell:'Умножил число клеток на сторону',edge:'Сложил стороны',other:'Считал иначе'}[s.way]||'другой ход')+'».';
+ return r
+ });
+ if(d.weekOpened){rows.push('Каток впервые открыт '+stamp(d.weekOpened)+'. '+(!d.nextCheckDueAt?'Начальное занятие ещё не завершено.':d.weekOpened<d.nextCheckDueAt?'Условие было открыто до срока.':'Открыто после перерыва.'))}
+ if(d.earlyCheck)rows.push('До срока было попыток — '+d.earlyCheck.count+'. С '+stamp(d.repeatStart)+' начата новая проверка по знакомому условию.');
+ rows.push('Оценка времени у задания по действиям в этой вкладке — '+Math.round(d.activeMs/1000)+' с. Внешняя помощь неизвестна.');
+ let question='Сторона клетки на местности равна '+dd+' м. Сколько квадратных метров приходится на клетку? Почему?';
+ const head='Площадь по плану · '+plan.join(' / ')+' (ряды, столбцы, метры)';
+ $('main').innerHTML='<h1>Мои попытки</h1><p>'+head+'</p><ol id="history">'+rows.map(x=>'<li>'+small(x)+'</li>').join('')+'</ol><div class="panel"><b>Объясни за 20 секунд</b><p>'+question+'</p></div><div class="row"><button id="copy">Скопировать отчёт для учителя</button><button id="report">Печать отчёта</button></div>'+later()+'<p id="status" role="status"></p><textarea aria-label="Для копирования" id="manual" hidden readonly></textarea>';
+ $('copy').onclick=()=>copy([head,...rows,question].join('\n'));
+ $('report').onclick=()=>{$('sheet').innerHTML='<h1>Мои попытки</h1><p>'+head+'</p>'+rows.map(x=>'<p>'+small(x)+'</p>').join('')+'<h2>Объясни свой ход</h2><p>'+question+'</p>';window.print()};
+ if($('cal'))$('cal').onclick=ics;
+ if($('url'))$('url').onclick=()=>copy(location.origin+location.pathname+'#week');
+}
+function paper(week=false){
+ const lines=n=>'<div class="ruled"></div>'.repeat(n);
+ $('sheet').innerHTML='<div class="kicker">MathExam · Наталья Алябьева · Площадь по плану</div>'+(week?'<h1>Школьный каток</h1><p>'+ask(3)+'</p>'+drawing(rink)+'<h2>Бортик</h2>'+lines(3)+'<h2>Лёд</h2>'+lines(3)+'<h2>Почему единицы различаются?</h2>'+lines(2):
+ '<h1>Площадь по плану</h1><p>Сохрани первое вычисление, даже если изменишь решение.</p><h2>1. Площадка во дворе</h2><p>'+ask(0)+'</p>'+drawing(plan)+'<p>Первое решение</p>'+lines(2)+'<p>Проверка другим способом</p>'+lines(1)+'<h2>2. Теплица на плане</h2><p>'+ask(1)+'</p>'+lines(2)+'<h2>3. Краска для вывески</h2><p>'+ask(2)+'</p>'+lines(2)+'<h2>Как объяснить, где легко ошибиться?</h2>'+lines(1)+'<p class="last">Через 5–7 дней открой раздел «Через неделю» в этом же файле.'+(web?' '+small(location.pathname)+'#week':'')+'</p>')
+}
+function focusMain(){$('main').focus({preventScroll:true});window.scrollTo(0,0)}
+function jump(page){if(pick()===page)render();else location.hash=page}
+function render(){
+ mode=pick();picture='';banner();for(const [el,m] of [['goLesson','lesson'],['goWeek','week'],['goLog','log'],['goTeacher','teacher']])if($(el))$(el).setAttribute('aria-pressed',mode===m);
+ if(mode==='week'&&!data.weekOpened)data.weekOpened=Date.now();
+ if((web||!editor)&&plan.join()==='3,6,2'&&!data.nextCheckDueAt)try{const r=JSON.parse(localStorage.getItem(remind));if(r&&Number.isFinite(r.nextCheckDueAt)){data.nextCheckDueAt=r.nextCheckDueAt}}catch(e){}
+ if(mode==='week')renewCheck();
+ if(mode==='teacher')teacher();else if(mode==='log')log();else exercise(current());
+ paper(mode==='week');save();focusMain()
+}
+$('print').onclick=()=>{paper(mode==='week');window.print()};
+window.onafterprint=()=>paper(mode==='week');
+$('board').onclick=()=>$('board').setAttribute('aria-pressed',document.body.classList.toggle('board'));
+$('reset').onclick=()=>{if(!confirm('Очистить попытки этого варианта и начать заново?'))return;data=fresh();if((web||!editor)&&plan.join()==='3,6,2')try{localStorage.removeItem(remind)}catch(e){}save();jump('lesson')};
+$('goLesson').onclick=()=>jump('lesson');$('goWeek').onclick=()=>jump('week');$('goLog').onclick=()=>jump('log');
+window.onhashchange=render;
+for(const t of ['pointerdown','keydown','input'])document.addEventListener(t,clock,true);
+document.addEventListener('visibilitychange',()=>{activeAt=0});
+
+if(web&&location.pathname==='/school-discovery/grid-area.html')$('links').innerHTML='<a href="/#learning-journey">К карте занятий</a> · <a href="/trainers/oge-1-5-trainers/practice-1-5-land-plots.html" target="_blank" rel="noopener">ОГЭ · план</a> · <a href="/ege-baza/path/index.html?guide=steps#lesson=practice-grid-cut" target="_blank" rel="noopener">ЕГЭ · сетка</a> · <a href="/pedagogam/">Учителю</a>';
+// Мастерская. Работает без подключения к сети.
+const studentTemplate='PCFkb2N0eXBlIGh0bWw+CjxodG1sIGxhbmc9InJ1Ij4KPG1ldGEgY2hhcnNldD0idXRmLTgiPgo8bWV0YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLGluaXRpYWwtc2NhbGU9MSI+CjxtZXRhIGh0dHAtZXF1aXY9IkNvbnRlbnQtU2VjdXJpdHktUG9saWN5IiBjb250ZW50PSJkZWZhdWx0LXNyYyAnbm9uZSc7IHN0eWxlLXNyYyAndW5zYWZlLWlubGluZSc7IHNjcmlwdC1zcmMgJ3Vuc2FmZS1pbmxpbmUnOyBpbWctc3JjIGRhdGE6OyBmb3JtLWFjdGlvbiAnbm9uZSc7IGJhc2UtdXJpICdub25lJyI+Cjx0aXRsZT7Qn9C70L7RidCw0LTRjCDQv9C+INC/0LvQsNC90YMgwrcgTWF0aEV4YW08L3RpdGxlPgo8c3R5bGU+Ci8qINCe0YTQvtGA0LzQu9C10L3QuNC1LiDQlNC70Y8g0YHQstC+0LXQs9C+INCy0LDRgNC40LDQvdGC0LAg0LzQvtC20L3QviDQt9Cw0LzQtdC90LjRgtGMINGG0LLQtdGCIC0tc2VhLiAqLwo6cm9vdHstLXNlYTojMDA2NTVmOy0taW5rOiMxNDJlNDI7LS1saW5lOiNiN2NkYzk7LS1taWxrOiNmYmZhZjU7LS1zb2Z0OiNlM2YyZWM7LS1vY2hyZTojOTU1MDE1O2ZvbnQ6MThweC8xLjUgc3lzdGVtLXVpLHNhbnMtc2VyaWY7Y29sb3I6dmFyKC0taW5rKTtiYWNrZ3JvdW5kOnZhcigtLW1pbGspfQoqe2JveC1zaXppbmc6Ym9yZGVyLWJveH0KYm9keXttYXJnaW46YXV0bzttYXgtd2lkdGg6MTAxMHB4O3BhZGRpbmc6MCAyNHB4IDI0cHh9CmhlYWRlcixmb290ZXIsLnJvdyxuYXZ7ZGlzcGxheTpmbGV4O2FsaWduLWl0ZW1zOmNlbnRlcjtmbGV4LXdyYXA6d3JhcDtnYXA6LjU1cmVtfQpoZWFkZXIsZm9vdGVye2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO2JvcmRlci1ib3R0b206MXB4IHNvbGlkIHZhcigtLWxpbmUpO3BhZGRpbmc6MTJweCAwfQpmb290ZXJ7Ym9yZGVyLWJsb2NrOjFweCBzb2xpZCB2YXIoLS1saW5lKSAwO21hcmdpbi10b3A6MThweDtjb2xvcjojNDA1ODYyO2ZvbnQtc2l6ZTouODRyZW19Ci5sb2dve2ZvbnQ6Ym9sZCAxLjM1cmVtIEdlb3JnaWEsc2VyaWY7bGV0dGVyLXNwYWNpbmc6LS4wNWVtfQoubG9nbyBpe2NvbG9yOnZhcigtLXNlYSl9CnNtYWxsLC50aW55e2ZvbnQtc2l6ZTouODJyZW07Y29sb3I6IzQyNWI2Nn0KYnV0dG9uLGEuYnRuLGlucHV0LHRleHRhcmVhe2ZvbnQ6aW5oZXJpdDtjb2xvcjppbmhlcml0O2JhY2tncm91bmQ6d2hpdGU7Ym9yZGVyOjFweCBzb2xpZCAjOTFhYWE2O2JvcmRlci1yYWRpdXM6OXB4O3BhZGRpbmc6LjUyZW0gLjc4ZW07bWF4LXdpZHRoOjEwMCU7bWluLWhlaWdodDo0NHB4fQpidXR0b24sYS5idG57Y3Vyc29yOnBvaW50ZXI7Zm9udC13ZWlnaHQ6NjMwO2ZvbnQtc2l6ZTouOTFyZW07dGV4dC1kZWNvcmF0aW9uOm5vbmV9CmJ1dHRvbjpob3ZlcixhLmJ0bjpob3ZlcntiYWNrZ3JvdW5kOiNlOGYzZWU7Ym9yZGVyLWNvbG9yOnZhcigtLXNlYSl9Ci5tYWluLGJ1dHRvblthcmlhLXByZXNzZWQ9dHJ1ZV17YmFja2dyb3VuZDp2YXIoLS1zZWEpO2JvcmRlci1jb2xvcjp2YXIoLS1zZWEpO2NvbG9yOndoaXRlfQoubWFpbjpob3ZlcixidXR0b25bYXJpYS1wcmVzc2VkPXRydWVdOmhvdmVye2JhY2tncm91bmQ6IzAzNGM0N30KOmZvY3VzLXZpc2libGV7b3V0bGluZTozcHggc29saWQgI2IzNjExMztvdXRsaW5lLW9mZnNldDozcHh9Cm1haW46Zm9jdXN7b3V0bGluZTowfWJ1dHRvbjpkaXNhYmxlZHtjdXJzb3I6ZGVmYXVsdDtvcGFjaXR5Oi42NX0KYXtjb2xvcjp2YXIoLS1zZWEpO3RleHQtdW5kZXJsaW5lLW9mZnNldDo0cHh9Cm5hdnttYXJnaW46LjhyZW0gMH0KbmF2IGJ1dHRvbixmb290ZXIgYnV0dG9uLGhlYWRlciBidXR0b257Zm9udC1zaXplOi44cmVtfQpoMSxoMixoMyxwe21hcmdpbjouNDVlbSAwfQpoMXtmb250OjcwMCBjbGFtcCgxLjcycmVtLDR2dywyLjU1cmVtKS8xLjA3IEdlb3JnaWEsc2VyaWY7bGV0dGVyLXNwYWNpbmc6LS4wMzVlbTttYXJnaW46LjM2ZW0gMH0KaDJ7Zm9udC1zaXplOjEuMjhyZW19aDN7Zm9udC1zaXplOjEuMDJyZW19Ci5raWNrZXJ7Y29sb3I6dmFyKC0tc2VhKTtmb250LXNpemU6LjhyZW07Zm9udC13ZWlnaHQ6Ym9sZDtsZXR0ZXItc3BhY2luZzouMWVtO3RleHQtdHJhbnNmb3JtOnVwcGVyY2FzZX0KLmxheW91dHtkaXNwbGF5OmdyaWQ7Z3JpZC10ZW1wbGF0ZS1jb2x1bW5zOjEuMTJmciAxZnI7Z2FwOjEuNHJlbTthbGlnbi1pdGVtczpjZW50ZXJ9Ci5hcnR7Ym9yZGVyOjFweCBzb2xpZCB2YXIoLS1saW5lKTtiYWNrZ3JvdW5kOndoaXRlO2JvcmRlci1yYWRpdXM6MTRweDtwYWRkaW5nOi40cmVtO2Rpc3BsYXk6Z3JpZDtwbGFjZS1pdGVtczpjZW50ZXJ9CnN2Z3tkaXNwbGF5OmJsb2NrO21heC13aWR0aDoxMDAlO2hlaWdodDphdXRvfQouYW5zd2Vye2Rpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7Z2FwOi40NXJlbTtmbGV4LXdyYXA6d3JhcDttYXJnaW46LjUycmVtIDB9Ci5hbnN3ZXIgaW5wdXR7d2lkdGg6Ny42ZW07Ym9yZGVyOjJweCBzb2xpZCB2YXIoLS1zZWEpO2ZvbnQtc2l6ZToxLjE1ZW07Zm9udC13ZWlnaHQ6NjUwfQoucGFuZWx7YmFja2dyb3VuZDp3aGl0ZTtib3JkZXI6MXB4IHNvbGlkIHZhcigtLWxpbmUpO2JvcmRlci1yYWRpdXM6MTJweDtwYWRkaW5nOjFyZW07bWFyZ2luOi43NXJlbSAwfQouZmVlZGJhY2s6bm90KDplbXB0eSksLnRpcHtib3JkZXItbGVmdDo0cHggc29saWQgdmFyKC0tb2NocmUpO3BhZGRpbmc6Ljc1cmVtIDFyZW07YmFja2dyb3VuZDojZmZmMGQ5O21hcmdpbjouOHJlbSAwfQouZ29vZDpub3QoOmVtcHR5KXtib3JkZXItY29sb3I6dmFyKC0tc2VhKTtiYWNrZ3JvdW5kOnZhcigtLXNvZnQpfQpzdW1tYXJ5e2N1cnNvcjpwb2ludGVyO2NvbG9yOnZhcigtLXNlYSk7Zm9udC13ZWlnaHQ6NjUwO3BhZGRpbmc6LjU1cmVtIDB9CmRldGFpbHMrZGV0YWlsc3tib3JkZXItdG9wOjFweCBzb2xpZCB2YXIoLS1saW5lKX0KdGV4dGFyZWF7d2lkdGg6MTAwJTtyZXNpemU6dmVydGljYWw7bWluLWhlaWdodDo3ZW19CiNkdWV7YmFja2dyb3VuZDp2YXIoLS1zb2Z0KTtwYWRkaW5nOjEwcHh9CiN2aXN1YWw6ZW1wdHksI3NoZWV0LFtoaWRkZW5de2Rpc3BsYXk6bm9uZSFpbXBvcnRhbnR9CiN0b29scyBpbnB1dHt3aWR0aDo0LjJlbX0gI3Rvb2xzIGxhYmVse2Rpc3BsYXk6Z3JpZDtmb250LXNpemU6LjlyZW19Ci5ib2FyZHtmb250LXNpemU6MS4yNHJlbX0uYm9hcmQgZm9vdGVyIC50aW55e2Rpc3BsYXk6bm9uZX0KI2hpc3Rvcnl7cGFkZGluZy1sZWZ0OjEuMzVyZW19CiNiYXNpcyBzdmd7d2lkdGg6bWluKDEwMCUsMzMwcHgpO21hcmdpbjphdXRvfQpAbWVkaWEobWF4LXdpZHRoOjcyMHB4KXsKOnJvb3R7Zm9udC1zaXplOjE2cHh9Ym9keXtwYWRkaW5nOjAgMTRweCAxMnB4fS5sYXlvdXR7ZGlzcGxheTpmbGV4O2ZsZXgtZGlyZWN0aW9uOmNvbHVtbjtnYXA6LjRyZW07YWxpZ24taXRlbXM6c3RyZXRjaH0KLmFydCBzdmd7bWF4LWhlaWdodDoxNTNweH0uYXJ0e3BhZGRpbmc6MH0ubG9nb3tmb250LXNpemU6MS4xNXJlbX0KbmF2e2dhcDo1cHg7bWFyZ2luOi41cmVtIDB9bmF2IGJ1dHRvbixoZWFkZXIgYnV0dG9uLGZvb3RlciBidXR0b257cGFkZGluZzouNDNlbSAuNTVlbTtmb250LXNpemU6LjgxcmVtfQpoZWFkZXJ7cGFkZGluZzo3cHggMH0ucGFuZWx7cGFkZGluZzouOHJlbX0KLmJvYXJke2ZvbnQtc2l6ZToxLjA5cmVtfQp9CkBwYWdle3NpemU6QTQ7bWFyZ2luOjE1bW0gMTdtbX0KQG1lZGlhIHByaW50ewo6cm9vdCxib2R5e2JhY2tncm91bmQ6d2hpdGU7Y29sb3I6YmxhY2s7Zm9udDoxMS42cHQvMS4yNyBBcmlhbCxzYW5zLXNlcmlmfQpib2R5e21heC13aWR0aDpub25lO3BhZGRpbmc6MH0KYm9keT4qe2Rpc3BsYXk6bm9uZSFpbXBvcnRhbnR9CmJvZHkgI3NoZWV0e2Rpc3BsYXk6YmxvY2shaW1wb3J0YW50fQojc2hlZXQgLmtpY2tlcntmb250LXNpemU6MTBwdH0KI3NoZWV0IGgxe2ZvbnQtc2l6ZToyM3B0fQojc2hlZXQgaDJ7bWFyZ2luLXRvcDo0bW07bWFyZ2luLWJvdHRvbToxLjVtbTtmb250LXNpemU6MTNwdH0KI3NoZWV0IC5ydWxlZHtib3JkZXItYm90dG9tOjFweCBzb2xpZCAjNzU4Mzg1O2hlaWdodDo4LjM1bW19CiNzaGVldCBzdmd7bWFyZ2luOjFtbSBhdXRvO3dpZHRoOjg3bW07aGVpZ2h0OjM2bW19CiNzaGVldCAubGFzdHtmb250LXNpemU6OS41cHQ7bWFyZ2luLXRvcDo0bW19CiNzaGVldCBwe21hcmdpbjoxbW0gMH0KfQo8L3N0eWxlPgo8aGVhZGVyPjxzcGFuIGNsYXNzPSJsb2dvIj5NYXRoPGk+RXhhbTwvaT48L3NwYW4+PGRpdiBjbGFzcz0icm93Ij48YnV0dG9uIGlkPSJib2FyZCIgYXJpYS1wcmVzc2VkPSJmYWxzZSI+0JrRgNGD0L/QvdC+INC90LAg0LTQvtGB0LrRgzwvYnV0dG9uPjxidXR0b24gaWQ9InByaW50Ij7Qm9C40YHRgiDQkDQ8L2J1dHRvbj48L2Rpdj48L2hlYWRlcj4KPGFzaWRlIGlkPSJkdWUiIGhpZGRlbj48L2FzaWRlPgo8bmF2IGFyaWEtbGFiZWw9ItCg0LDQt9C00LXQu9GLINC30LDQvdGP0YLQuNGPIj4KPGJ1dHRvbiBpZD0iZ29MZXNzb24iPtCX0LDQvdGP0YLQuNC1PC9idXR0b24+PGJ1dHRvbiBpZD0iZ29XZWVrIj7Qp9C10YDQtdC3INC90LXQtNC10LvRjjwvYnV0dG9uPjxidXR0b24gaWQ9ImdvTG9nIj7QnNC+0Lgg0L/QvtC/0YvRgtC60Lg8L2J1dHRvbj4KPC9uYXY+CjxtYWluIGlkPSJtYWluIiB0YWJpbmRleD0iLTEiPjwvbWFpbj4KCjxmb290ZXI+PHNwYW4gY2xhc3M9InRpbnkiIGlkPSJzYXZlZCI+PC9zcGFuPjxidXR0b24gaWQ9InJlc2V0Ij7QndCw0YfQsNGC0Ywg0LfQsNC90L7QstC+PC9idXR0b24+PHNwYW4gaWQ9ImxpbmtzIj48YSBocmVmPSJodHRwczovL21hdGhleGFtLnNwYWNlL3BlZGFnb2dhbS81MC10cmVuYXpoZXJvdi8iIHRhcmdldD0iX2JsYW5rIiByZWw9Im5vb3BlbmVyIG5vcmVmZXJyZXIiPk1hdGhFeGFtIMK3IDUwINGC0YDQtdC90LDQttGR0YDQvtCyINC00LvRjyDRg9GH0LjRgtC10LvRjzwvYT48L3NwYW4+PC9mb290ZXI+CjxzZWN0aW9uIGlkPSJzaGVldCI+PC9zZWN0aW9uPgo8bm9zY3JpcHQ+0JTQu9GPINCw0LLRgtC+0LzQsNGC0LjRh9C10YHQutC+0Lkg0L/RgNC+0LLQtdGA0LrQuCDQstC60LvRjtGH0LjRgtC1IEphdmFTY3JpcHQg0LjQu9C4INCy0L7Qt9GM0LzQuNGC0LUg0L/QtdGH0LDRgtC90YvQuSDQu9C40YHRgiDQuNC3INC60L7QvNC/0LvQtdC60YLQsC48L25vc2NyaXB0Pgo8c2NyaXB0PgondXNlIHN0cmljdCc7Ci8vINCd0JDQodCi0KDQntCZ0JrQmCDQo9Cn0JjQotCV0JvQry4g0KHQutC+0L/QuNGA0YPQudGC0LUg0YTQsNC50LsuINCc0LXQvdGP0LnRgtC1INGC0L7Qu9GM0LrQviDRgtGA0Lgg0YbQtdC70YvRhSDRh9C40YHQu9CwINCyINGB0YLRgNC+0LrQtSDQvdC40LbQtS4KLy8g0KDRj9C00Ysg0Lgg0YHRgtC+0LvQsdGG0Ysg0L7RgiAyINC00L4gOS4g0KHRgtC+0YDQvtC90LAg0LrQu9C10YLQutC4INC90LAg0LzQtdGB0YLQvdC+0YHRgtC4INC+0YIgMiDQtNC+IDYg0LzQtdGC0YDQvtCyLgpjb25zdCBQTEFOID0geyByb3dzOiAzLCBjb2xzOiA2LCBtZXRyZXM6IDIgfTsKLy8g0JrQntCd0JXQpiDQndCQ0KHQotCg0J7QldCaLiDQn9C70L7RidCw0LTRjCDQuCDQutC+0L3RgtGD0YAg0L/QtdGA0LXRgdGH0LjRgtGL0LLQsNGO0YLRgdGPINCw0LLRgtC+0LzQsNGC0LjRh9C10YHQutC4Lgpjb25zdCAkPWlkPT5kb2N1bWVudC5nZXRFbGVtZW50QnlJZChpZCk7CmNvbnN0IHZhbGlkPShbYSxiLGRdKT0+W2EsYixkXS5ldmVyeShOdW1iZXIuaXNJbnRlZ2VyKSYmYT49MiYmYTw9OSYmYj49MiYmYjw9OSYmZD49MiYmZDw9NjsKY29uc3QgaW5pdGlhbD1bUExBTi5yb3dzLFBMQU4uY29scyxQTEFOLm1ldHJlc107CmNvbnN0IGVkaXRvcj0hISQoJ2dvVGVhY2hlcicpLHdlYj0vXmh0dHBzPzokLy50ZXN0KGxvY2F0aW9uLnByb3RvY29sKTsKY29uc3QgdGVhY2hlclBhcnQ9ZWRpdG9yPyd0ZWFjaGVyJzonY2xhc3MnOwpjb25zdCB3aG9sZT0obik9PlN0cmluZyhuKS5yZXBsYWNlKCcuJywnLCcpOwpjb25zdCBncmlkQXJlYT0oW2EsYixkXSk9PmEqYipkKmQ7CmNvbnN0IHBlcmltZXRlcj0oW2EsYixkXSk9PjIqKGErYikqZDsKY29uc3QgbnVtPXg9PnR5cGVvZiB4PT09J3N0cmluZycmJi9eXGR7MSw3fShbLixdXGR7MSw2fSk/JC8udGVzdCh4LnRyaW0oKSk/TnVtYmVyKHgudHJpbSgpLnJlcGxhY2UoJywnLCcuJykpOm51bGw7CmNvbnN0IHNtYWxsPSh4KT0+U3RyaW5nKHgpLnJlcGxhY2UoL1smPD4iJ10vZyxjPT4oeycmJzonJmFtcDsnLCc8JzonJmx0OycsJz4nOicmZ3Q7JywnIic6JyZxdW90OycsIiciOicmIzM5Oyd9KVtjXSk7CmNvbnN0IHBpY2s9KCk9PmxvY2F0aW9uLmhhc2g9PT0nI3dlZWsnPyd3ZWVrJzpsb2NhdGlvbi5oYXNoPT09JyNsb2cnPydsb2cnOmVkaXRvciYmbG9jYXRpb24uaGFzaD09PScjdGVhY2hlcic/J3RlYWNoZXInOidsZXNzb24nOwppZihlZGl0b3ImJmxvY2F0aW9uLnNlYXJjaC5pbmNsdWRlcygndGVhY2hlcj0xJykmJiFsb2NhdGlvbi5oYXNoKWxvY2F0aW9uLmhhc2g9J3RlYWNoZXInOwpsZXQgbW9kZT1waWNrKCksIGRhdGEsIGtleSwgcGxhbiwgYWN0aXZlQXQ9MCwgcGljdHVyZT0nJywgbWVtbz10cnVlLCBkYXk9ODY0MDAwMDA7CmNvbnN0IHJlbWluZD0nbWF0aGV4YW0uZ3JpZC5yZW1pbmRlci52MSc7CmNvbnN0IHN0YW1wPXQ9Pm5ldyBEYXRlKHQpLnRvTG9jYWxlRGF0ZVN0cmluZygncnUtUlUnLHtkYXk6J251bWVyaWMnLG1vbnRoOidsb25nJyx5ZWFyOidudW1lcmljJ30pOwpmdW5jdGlvbiBmcmVzaCgpe3JldHVybiB7dmVyc2lvbjoxLHJvdXRlSWQ6J2dyaWQtYXJlYScsc3RlcElkOjAsaW5pdGlhbEF0dGVtcHQ6bnVsbCxoZWxwVXNlZExldmVsOjAsc2VsZkNvcnJlY3RlZDpmYWxzZSx0cmFuc2ZlclNvbHZlZDpmYWxzZSxjb21wbGV0ZWRBdDpudWxsLG5leHRDaGVja0R1ZUF0Om51bGwsYWN0aXZlTXM6MCx3ZWVrT3BlbmVkOm51bGwsd2Vla0RvbmU6bnVsbCxzdGVwczpBcnJheS5mcm9tKHtsZW5ndGg6NH0sKCk9Pih7ZHJhZnQ6WycnLCcnXSxmaXJzdDpudWxsLG46MCxoOjAsb2s6ZmFsc2UsbGFzdDpudWxsLHdheTonJyxtaW5pOicnfSkpfX0KZnVuY3Rpb24gb3BlblBsYW4ocCl7CiBwbGFuPXA7a2V5PSdtYXRoZXhhbS5ncmlkLnYxLicrdGVhY2hlclBhcnQrJy4nK3BsYW4uam9pbigneCcpO2RhdGE9ZnJlc2goKTsKIHRyeXtjb25zdCBvPUpTT04ucGFyc2Uoc2Vzc2lvblN0b3JhZ2UuZ2V0SXRlbShrZXkpKTtpZihvJiZvLnZlcnNpb249PT0xJiZvLnJvdXRlSWQ9PT0nZ3JpZC1hcmVhJyYmWzAsMSwyLDNdLmluY2x1ZGVzKG8uc3RlcElkKSYmby5zdGVwcz8ubGVuZ3RoPT09NCYmby5zdGVwcy5ldmVyeSh4PT5BcnJheS5pc0FycmF5KHguZHJhZnQpJiZ4LmRyYWZ0Lmxlbmd0aD09PTImJnguZHJhZnQuZXZlcnkodj0+dHlwZW9mIHY9PT0nc3RyaW5nJykmJk51bWJlci5pc0ludGVnZXIoeC5uKSYmTnVtYmVyLmlzSW50ZWdlcih4LmgpKSlkYXRhPW99Y2F0Y2goZSl7bWVtbz1mYWxzZX0KfQpmdW5jdGlvbiBzYXZlKCl7CiB0cnl7c2Vzc2lvblN0b3JhZ2Uuc2V0SXRlbShrZXksSlNPTi5zdHJpbmdpZnkoZGF0YSkpfWNhdGNoKGUpe21lbW89ZmFsc2V9CiAkKCdzYXZlZCcpLnRleHRDb250ZW50PW1lbW8/J9Cn0LXRgNC90L7QstC40Log0YXRgNCw0L3QuNGC0YHRjyDQsiDRjdGC0L7QuSDQstC60LvQsNC00LrQtS4g0JjQvNGPINC90LUg0L3Rg9C20L3Qvi4nOifQpdGA0LDQvdC40LvQuNGJ0LUg0L3QtdC00L7RgdGC0YPQv9C90L4uINCn0LXRgNC90L7QstC40Log0LbQuNCy0ZHRgiDQtNC+INC30LDQutGA0YvRgtC40Y8g0YHRgtGA0LDQvdC40YbRiy4nOwp9CmZ1bmN0aW9uIGNsb2NrKCl7CiBsZXQgbm93PURhdGUubm93KCk7CiBpZihhY3RpdmVBdCYmZG9jdW1lbnQudmlzaWJpbGl0eVN0YXRlPT09J3Zpc2libGUnJiZbJ2xlc3NvbicsJ3dlZWsnXS5pbmNsdWRlcyhtb2RlKSkKIGRhdGEuYWN0aXZlTXMrPU1hdGgubWF4KDAsTWF0aC5taW4obm93LWFjdGl2ZUF0LDE1MDAwKSk7CiBhY3RpdmVBdD1ub3cKfQpmdW5jdGlvbiByZW5ld0NoZWNrKCl7CiBpZighZGF0YS5uZXh0Q2hlY2tEdWVBdHx8RGF0ZS5ub3coKTxkYXRhLm5leHRDaGVja0R1ZUF0fHwhZGF0YS53ZWVrT3BlbmVkfHxkYXRhLndlZWtPcGVuZWQ+PWRhdGEubmV4dENoZWNrRHVlQXR8fGRhdGEucmVwZWF0U3RhcnQ+PWRhdGEubmV4dENoZWNrRHVlQXQpcmV0dXJuOwogZGF0YS5lYXJseUNoZWNrPXtvcGVuZWQ6ZGF0YS53ZWVrT3BlbmVkLGZpbmlzaGVkOmRhdGEud2Vla0RvbmUsY291bnQ6ZGF0YS5zdGVwc1szXS5ufTsKIGRhdGEud2Vla0RvbmU9bnVsbDtkYXRhLnJlcGVhdFN0YXJ0PURhdGUubm93KCk7ZGF0YS5zdGVwc1szXT1mcmVzaCgpLnN0ZXBzWzNdOwp9CmZ1bmN0aW9uIHdyaXRlRHVlKCl7CiBpZihlZGl0b3J8fHBsYW4uam9pbigpIT09JzMsNiwyJ3x8IWRhdGEubmV4dENoZWNrRHVlQXQpcmV0dXJuOwogdHJ5e2xvY2FsU3RvcmFnZS5zZXRJdGVtKHJlbWluZCxKU09OLnN0cmluZ2lmeSh7bmV4dENoZWNrRHVlQXQ6ZGF0YS5uZXh0Q2hlY2tEdWVBdCxjaGVja2VkOiEhZGF0YS53ZWVrRG9uZSYmZGF0YS53ZWVrRG9uZT49ZGF0YS5uZXh0Q2hlY2tEdWVBdH0pKX1jYXRjaChlKXt9Cn0KZnVuY3Rpb24gYmFubmVyKCl7CiBsZXQgcjt0cnl7cj1KU09OLnBhcnNlKGxvY2FsU3RvcmFnZS5nZXRJdGVtKHJlbWluZCkpfWNhdGNoKGUpe30KICQoJ2R1ZScpLmhpZGRlbj10cnVlOwogaWYoIWVkaXRvciYmciYmbW9kZT09PSdsZXNzb24nJiZwbGFuLmpvaW4oKT09PSczLDYsMicmJiFyLmNoZWNrZWQmJk51bWJlci5pc0Zpbml0ZShyLm5leHRDaGVja0R1ZUF0KSYmRGF0ZS5ub3coKT49ci5uZXh0Q2hlY2tEdWVBdCl7CiAkKCdkdWUnKS5pbm5lckhUTUw9J9Cf0L7RgNCwINGA0LXRiNC40YLRjCDQvdC+0LLRg9GOINC30LDQtNCw0YfRgyDQv9GA0L4g0LrQsNGC0L7Qui4gPGEgaHJlZj0iI3dlZWsiPtCe0YLQutGA0YvRgtGMINC/0YDQvtCy0LXRgNC60YM8L2E+JzskKCdkdWUnKS5oaWRkZW49ZmFsc2V9Cn0KZnVuY3Rpb24gZHJhd2luZyhbYSxiLGRdLG1hcms9JycpewogY29uc3QgdT1NYXRoLm1pbig1MCwzMDAvYiwxNTkvYSksdz1iKnUsaD1hKnUsbD0oMzYwLXcpLzIsdD00MDsKIGxldCBsaW5lcz0nJyxleHRyYT0nJzsKIGZvcihsZXQgbj0xO248YjtuKyspbGluZXMrPSc8cGF0aCBkPSJNJysobCt1Km4pKycgJyt0Kyd2JytoKyciLz4nOwogZm9yKGxldCBuPTE7bjxhO24rKylsaW5lcys9JzxwYXRoIGQ9Ik0nK2wrJyAnKyh0K24qdSkrJ2gnK3crJyIvPic7CiBpZihtYXJrPT09J2NlbGwnKXsKIGV4dHJhPSc8cmVjdCB4PSInK2wrJyIgeT0iJyt0KyciIHdpZHRoPSInK3UrJyIgaGVpZ2h0PSInK3UrJyIgZmlsbD0iI2ZmZGM4YyIvPic7CiBmb3IobGV0IHo9MTt6PGQ7eisrKWV4dHJhKz0nPHBhdGggZD0iTScrKGwreip1L2QpKycgJyt0Kyd2Jyt1KydNJytsKycgJysodCt6KnUvZCkrJ2gnK3UrJyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjMzZTE2IiBzdHJva2UtZGFzaGFycmF5PSIzIDIiLz4nfQogcmV0dXJuICc8c3ZnIHZpZXdCb3g9IjAgMCAzNjAgJysodCtoKzE1KSsnIiB3aWR0aD0iNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9ItCf0YDRj9C80L7Rg9Cz0L7Qu9GM0L3QuNC6LiDQoNGP0LTQvtCyICcrYSsnLCDRgdGC0L7Qu9Cx0YbQvtCyICcrYisnLiDQodGC0L7RgNC+0L3QsCDQutC70LXRgtC60LggJytkKycg0LwuJysobWFyaz09PSdlZGdlJz8nINCS0YvQtNC10LvQtdC90LAg0LPRgNCw0L3QuNGG0LAuJzptYXJrPT09J2NlbGwnPycg0J/QtdGA0LLQsNGPINC60LvQtdGC0LrQsCDRgNCw0LfQtNC10LvQtdC90LAg0L3QsCDQvNC10YLRgNC+0LLRi9C1INC60LLQsNC00YDQsNGC0YsuJzonJykrJyI+PHJlY3QgeD0iJytsKyciIHk9IicrdCsnIiB3aWR0aD0iJyt3KyciIGhlaWdodD0iJytoKyciIGZpbGw9IiNlMGYyZWYiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM2Mzk4OGUiPicrbGluZXMrJzwvZz4nK2V4dHJhKyc8cmVjdCB4PSInK2wrJyIgeT0iJyt0KyciIHdpZHRoPSInK3crJyIgaGVpZ2h0PSInK2grJyIgc3Ryb2tlPSInKyhtYXJrPT09J2VkZ2UnPycjYjY1ZDEyJzonIzE3NGM1MCcpKyciIHN0cm9rZS13aWR0aD0iJysobWFyaz09PSdlZGdlJz81OjIpKyciIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNJysobCt3LTgpKycgJysodCtoKSsndi04aDgiIHN0cm9rZT0iIzBiNDg0OCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNJytsKycgMzR2LTdoJyt1Kyd2NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODY0ODE5IiBzdHJva2Utd2lkdGg9IjIiLz48dGV4dCB4PSInKyhsK3UvMikrJyIgeT0iMjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM3ODQxMTUiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSJib2xkIj4nK2QrJyDQvDwvdGV4dD48L3N2Zz4nCn0KY29uc3QgdGl0bGU9WyfQn9C70L7RidCw0LTQutCwINCy0L4g0LTQstC+0YDQtScsJ9Ci0LXQv9C70LjRhtCwINC90LAg0L/Qu9Cw0L3QtScsJ9Ca0YDQsNGB0LrQsCDQtNC70Y8g0LLRi9Cy0LXRgdC60LgnLCfQqNC60L7Qu9GM0L3Ri9C5INC60LDRgtC+0LonXTsKY29uc3QgbWluaT1bMiw1LDNdLHJpbms9WzQsNiw1XTsKZnVuY3Rpb24gYXNrKGopewogY29uc3QgW2EsYixkXT1wbGFuOwogcmV0dXJuIFsn0J3QsCDQv9C70LDQvdC1INC/0YDRj9C80L7Rg9Cz0L7Qu9GM0L3QsNGPINC/0LvQvtGJ0LDQtNC60LAg0LfQsNC90LjQvNCw0LXRgiAnK2ErJyDDlyAnK2IrJyDQutC70LXRgtC+0LouINCh0YLQvtGA0L7QvdCwINC60LvQtdGC0LrQuCDQvdCwINC80LXRgdGC0L3QvtGB0YLQuCDRgNCw0LLQvdCwICcrZCsnINC8LiDQmtCw0LrQvtCy0LAg0L/Qu9C+0YnQsNC00Ywg0L/Qu9C+0YnQsNC00LrQuD8nLAogJ9Ci0LXQv9C70LjRhtCwINC90LAg0L/Qu9Cw0L3QtSDQt9Cw0L3QuNC80LDQtdGCINC/0YDRj9C80L7Rg9Cz0L7Qu9GM0L3QuNC6IDIgw5cgNSDQutC70LXRgtC+0LouINCh0YLQvtGA0L7QvdCwINC60LvQtdGC0LrQuCDQvdCwINC80LXRgdGC0L3QvtGB0YLQuCDRgNCw0LLQvdCwIDMg0LwuINCa0LDQutC+0LLQsCDQv9C70L7RidCw0LTRjCDRgtC10L/Qu9C40YbRiz8nLAogJ9Cd0LAg0L7QtNC90YMg0YHRgtC+0YDQvtC90YMg0LLRi9Cy0LXRgdC60Lgg0YDQsNC30LzQtdGA0L7QvCAyIMOXIDMg0Lwg0YPRiNC70L4gMTIwINCzINC60YDQsNGB0LrQuC4g0KMg0L3QvtCy0L7QuSDQstGL0LLQtdGB0LrQuCDRg9C00LLQvtC40LvQuCDQuCDQtNC70LjQvdGDLCDQuCDRiNC40YDQuNC90YMuINCg0LDRgdGF0L7QtCDQvdCwINC60LLQsNC00YDQsNGC0L3Ri9C5INC80LXRgtGAINGC0L7RgiDQttC1LiDQodC60L7Qu9GM0LrQviDQs9GA0LDQvNC80L7QsiDQvdGD0LbQvdC+INC90LAg0L7QtNC90YMg0YHRgtC+0YDQvtC90YMg0L3QvtCy0L7QuSDQstGL0LLQtdGB0LrQuD8nLAogJ9Cd0LAg0L/Qu9Cw0L3QtSDQutCw0YLQvtC6INC30LDQvdC40LzQsNC10YIg0L/RgNGP0LzQvtGD0LPQvtC70YzQvdC40LogNCDDlyA2INC60LvQtdGC0L7Qui4g0KHRgtC+0YDQvtC90LAg0LrQu9C10YLQutC4INC90LAg0LzQtdGB0YLQvdC+0YHRgtC4INGA0LDQstC90LAgNSDQvC4g0JLQtNC+0LvRjCDQstGB0LXQuSDQs9GA0LDQvdC40YbRiyDQv9C+0YHRgtCw0LLQuNC70Lgg0LHQvtGA0YLQuNC6LiDQndCw0LnQtNC4INC10LPQviDQtNC70LjQvdGDINC4INC/0LvQvtGJ0LDQtNGMINC70YzQtNCwLiddW2pdCn0KZnVuY3Rpb24gY2hlY2tHcmlkKGcpewogY29uc3QgW2EsYixkXT1nOwogcmV0dXJuICfQn9C+INGB0YLQvtGA0L7QvdCw0Lwg0L/QvtC70YPRh9Cw0LXQvCAnK2EqZCsnINC8IMOXICcrYipkKycg0LwgPSAnK2dyaWRBcmVhKGcpKycg0LzCsi4g0J/QviDQutC70LXRgtC60LDQvCDQv9C+0LvRg9GH0LDQtdC8ICcrYSpiKycgw5cgJytkKmQrJyDQvMKyID0gJytncmlkQXJlYShnKSsnINC8wrIuJwp9CmZ1bmN0aW9uIGZlZWQodHh0LG9rPWZhbHNlKXskKCdmZWVkJykuY2xhc3NOYW1lPSdmZWVkYmFjaycrKG9rPycgZ29vZCc6JycpOyQoJ2ZlZWQnKS50ZXh0Q29udGVudD10eHR9CmZ1bmN0aW9uIGhpbnQobixzdCl7c3QuaD1NYXRoLm1heChzdC5oLG4pO2RhdGEuaGVscFVzZWRMZXZlbD1NYXRoLm1heChkYXRhLmhlbHBVc2VkTGV2ZWwsbik7c2F2ZSgpfQpjb25zdCBjdXJyZW50PSgpPT5tb2RlPT09J3dlZWsnPzM6ZGF0YS5zdGVwSWQ7CmZ1bmN0aW9uIGV4ZXJjaXNlKGopewogY29uc3Qgc3Q9ZGF0YS5zdGVwc1tqXSx1PWo9PT0yPyfQsyc6J9C8wrInLGc9W3BsYW4sbWluaSxudWxsLHJpbmtdW2pdOwogJCgnbWFpbicpLmlubmVySFRNTD0nPGRpdiBjbGFzcz0ia2lja2VyIj4nKyhqPT09Mz8n0J3QvtCy0YvQuSDRgdGO0LbQtdGCINGH0LXRgNC10LcgNeKAkzcg0LTQvdC10LknOifQn9C70L7RidCw0LTRjCDQv9C+INC/0LvQsNC90YMgwrcgJysoaisxKSsnINC40LcgMycpKyc8L2Rpdj48aDE+Jyt0aXRsZVtqXSsnPC9oMT48ZGl2IGNsYXNzPSJsYXlvdXQiPjxkaXY+PHA+Jythc2soaikrJzwvcD48cCBjbGFzcz0idGlueSI+0KHQvdCw0YfQsNC70LAg0LfQsNC/0LjRiNC4INCy0YvRh9C40YHQu9C10L3QuNC1INCyINGC0LXRgtGA0LDQtNC4LiDQktCy0LXQtNC4INGC0L7Qu9GM0LrQviDRh9C40YHQu9C+Jysoaj09PTM/JyDQsiDQutCw0LbQtNC+0LUg0L/QvtC70LUnOicnKSsnLjwvcD48L2Rpdj48ZGl2IGNsYXNzPSJhcnQiIGlkPSJ2aXN1YWwiPicrKGc/ZHJhd2luZyhnKTonJykrJzwvZGl2PjwvZGl2Pjxmb3JtIGlkPSJzb2x2ZSIgbm92YWxpZGF0ZT4nKyhqPT09Mz8nPGxhYmVsIGNsYXNzPSJhbnN3ZXIiPtCR0L7RgNGC0LjQuiA8aW5wdXQgaWQ9IngiIGFyaWEtbGFiZWw9ItCR0L7RgNGC0LjQuiDQsiDQvNC10YLRgNCw0YUiIGlucHV0bW9kZT0iZGVjaW1hbCIgbWF4bGVuZ3RoPSIyMCI+INC8PC9sYWJlbD4nOicnKSsnPGRpdiBjbGFzcz0iYW5zd2VyIj48bGFiZWwgZm9yPSJ5Ij4nKyhqPT09Mz8n0JvRkdC0Jzon0J7RgtCy0LXRgicpKyc8L2xhYmVsPjxpbnB1dCBpZD0ieSIgYXJpYS1sYWJlbD0iJysoaj09PTM/J9Cf0LvQvtGJ0LDQtNGMINC70YzQtNCwJzon0J7RgtCy0LXRgicpKyciIGlucHV0bW9kZT0iZGVjaW1hbCIgbWF4bGVuZ3RoPSIyMCI+Jyt1KycgPGJ1dHRvbiBjbGFzcz0ibWFpbiIgaWQ9InNlbmQiPtCf0YDQvtCy0LXRgNC40YLRjDwvYnV0dG9uPjwvZGl2PjwvZm9ybT48ZGl2IGlkPSJmZWVkIiBhcmlhLWxpdmU9InBvbGl0ZSIgY2xhc3M9ImZlZWRiYWNrIj48L2Rpdj48ZGl2IGlkPSJtb3JlIj48L2Rpdj48ZGl2IGlkPSJoZWxwYmFyIiBjbGFzcz0icm93Ij4nKyhqPT09MD8nPGJ1dHRvbiBpZD0iaGludCI+0J3Rg9C20LXQvSDQstC+0L/RgNC+0YE8L2J1dHRvbj48YnV0dG9uIGlkPSJsZWFybiI+0JLRgdC/0L7QvNC90LjRgtGMINC+0YHQvdC+0LLRgzwvYnV0dG9uPic6JycpKyc8L2Rpdj4nOwogWyd5JywneCddLmZvckVhY2goKGlkLGkpPT57aWYoJChpZCkpeyQoaWQpLnZhbHVlPXN0LmRyYWZ0W2ldOyQoaWQpLnJlYWRPbmx5PXN0Lm9rOyQoaWQpLm9uaW5wdXQ9KCk9PntzdC5kcmFmdFtpXT0kKGlkKS52YWx1ZTtmZWVkKCcnKTskKCdtb3JlJykuaW5uZXJIVE1MPScnO2lmKGcpJCgndmlzdWFsJykuaW5uZXJIVE1MPWRyYXdpbmcoZyk7c2F2ZSgpfX19KTsKICQoJ3NvbHZlJykub25zdWJtaXQ9ZT0+e2UucHJldmVudERlZmF1bHQoKTtpZighc3Qub2spanVkZ2Uoail9OwogaWYoaj09PTApewogJCgnaGludCcpLm9uY2xpY2s9KCk9PntoaW50KDEsc3QpO2ZlZWQoJ9Cf0L7QutCw0LbQuCDQvdCwINC/0LvQsNC90LUsINGH0YLQviDQuNC30LzQtdGA0Y/QtdGI0YwuINCn0YLQviDQv9C+0LrRgNGL0LLQsNC10YIg0L7QtNC40L0g0LrQstCw0LTRgNCw0YIg0YHQviDRgdGC0L7RgNC+0L3QvtC5ICcrcGxhblsyXSsnINC8PycpfTsKICQoJ2xlYXJuJykub25jbGljaz0oKT0+e2hpbnQoMixzdCk7YmFzaXMoKX07CiB9CiBpZihzdC5vaylzdWNjZXNzKGopO2Vsc2UgaWYoc3QubGFzdCE9PW51bGwmJihqPT09Mz9BcnJheS5pc0FycmF5KHN0Lmxhc3QpJiZudW0oc3QuZHJhZnRbMV0pPT09c3QubGFzdFswXSYmbnVtKHN0LmRyYWZ0WzBdKT09PXN0Lmxhc3RbMV06bnVtKHN0LmRyYWZ0WzBdKT09PXN0Lmxhc3QpKWZlZWRiYWNrKGosc3QubGFzdCk7Cn0KZnVuY3Rpb24gYmFzaXMoKXsKICQoJ21haW4nKS5pbm5lckhUTUw9JzxzZWN0aW9uIGNsYXNzPSJwYW5lbCIgaWQ9ImJhc2lzIj48ZGl2IGNsYXNzPSJraWNrZXIiPtCa0L7RgNC+0YLQutCw0Y8g0L7Qv9C+0YDQsDwvZGl2PjxoMT7QktC00L7Qu9GMINC60YDQsNGPINC40LvQuCDQstC90YPRgtGA0Lg8L2gxPjxwPtCf0YDQvtCy0LXQtNC4INC/0LDQu9GM0YbQtdC8INC/0L4g0LPRgNCw0L3QuNGG0LUuINCi0LDQuiDQvNC+0LbQvdC+INGD0LfQvdCw0YLRjCDQtNC70LjQvdGDINC+0LPRgNCw0LTRiyDQsiDQvNC10YLRgNCw0YUuPC9wPicrZHJhd2luZyhwbGFuLCdlZGdlJykrJzxwPtCi0LXQv9C10YDRjCDRgNCw0YHRgdC80L7RgtGA0Lgg0L7QtNC90YMg0LrQu9C10YLQutGDLiDQoNCw0LfQtNC10LvQuNC8INC10ZEg0L3QsCDQutCy0LDQtNGA0LDRgtGLINGB0L4g0YHRgtC+0YDQvtC90L7QuSAxINC8LiDQodC60L7Qu9GM0LrQviDRgtCw0LrQuNGFINC60LLQsNC00YDQsNGC0L7QsiDQsiDRgNGP0LTRgz8g0KHQutC+0LvRjNC60L4g0YDRj9C00L7Qsj88L3A+JytkcmF3aW5nKHBsYW4sJ2NlbGwnKSsnPHA+0JTQu9GPINC/0LvQvtGJ0LDQtNC4INC/0YDRj9C80L7Rg9Cz0L7Qu9GM0L3QuNC60LAg0LzQvtC20L3QviDQv9C10YDQtdC80L3QvtC20LjRgtGMINC00LvQuNC90Ysg0LTQstGD0YUg0YHQvtGB0LXQtNC90LjRhSDRgdGC0L7RgNC+0L0g0LjQu9C4INC/0LXRgNC10YHRh9C40YLQsNGC0Ywg0LrQu9C10YLQutC4INC4INGD0LzQvdC+0LbQuNGC0Ywg0LjRhSDRh9C40YHQu9C+INC90LAg0L/Qu9C+0YnQsNC00Ywg0L7QtNC90L7QuS48L3A+PGJ1dHRvbiBpZD0iYmFjayIgY2xhc3M9Im1haW4iPtCS0LXRgNC90YPRgtGM0YHRjyDQuiDQvNC+0LXQuSDQv9C+0L/Ri9GC0LrQtTwvYnV0dG9uPjwvc2VjdGlvbj4nOwogJCgnYmFjaycpLm9uY2xpY2s9KCk9PntleGVyY2lzZSgwKTskKCd5JykuZm9jdXMoKTskKCd5Jykuc2VsZWN0KCk7ZmVlZCgn0KfQtdGA0L3QvtCy0LjQuiDQvdCwINC80LXRgdGC0LUuINCf0YDQvtCy0LXRgNGMINGB0LLQvtGRINCy0YvRh9C40YHQu9C10L3QuNC1INC4INC/0L7Qv9GA0L7QsdGD0Lkg0LXRidGRINGA0LDQty4nKX07Zm9jdXNNYWluKCkKfQpmdW5jdGlvbiBmb3JrKCl7CiBjb25zdCBbYSxiLGRdPXBsYW4sc3Q9ZGF0YS5zdGVwc1swXTsKICQoJ21vcmUnKS5pbm5lckhUTUw9JzxkaXYgY2xhc3M9InBhbmVsIj48aDI+0KfRgtC+INGC0Ysg0LTQtdC70LDQuz88L2gyPjxkaXYgY2xhc3M9InJvdyI+PGJ1dHRvbiBpZD0iY2VsbCI+0KPQvNC90L7QttC40Lsg0YfQuNGB0LvQviDQutC70LXRgtC+0Log0L3QsCAnK2QrJzwvYnV0dG9uPjxidXR0b24gaWQ9ImVkZ2UiPtCh0LvQvtC20LjQuyDQtNC70LjQvdGLINCy0YHQtdGFINGB0YLQvtGA0L7QvTwvYnV0dG9uPjxidXR0b24gaWQ9Im90aGVyIj7QodGH0LjRgtCw0Lsg0LjQvdCw0YfQtTwvYnV0dG9uPjwvZGl2PjxwIGlkPSJ3aGljaCIgYXJpYS1saXZlPSJwb2xpdGUiPjwvcD48Zm9ybSBpZD0ib25lIiBjbGFzcz0iYW5zd2VyIj48bGFiZWwgZm9yPSJtaW5pIj7QodC60L7Qu9GM0LrQviDQvMKyINCyINC+0LTQvdC+0Lkg0LrQu9C10YLQutC1PzwvbGFiZWw+PGlucHV0IGlkPSJtaW5pIiBpbnB1dG1vZGU9ImRlY2ltYWwiIG1heGxlbmd0aD0iMTYiPjxidXR0b24+0J/RgNC+0LLQtdGA0LjRgtGMINC60LvQtdGC0LrRgzwvYnV0dG9uPjwvZm9ybT48cCBpZD0ib25lTXNnIiBhcmlhLWxpdmU9InBvbGl0ZSI+PC9wPjwvZGl2Pic7CiBmdW5jdGlvbiBzZWxlY3Qodyl7c3Qud2F5PXc7JCgndmlzdWFsJykuaW5uZXJIVE1MPWRyYXdpbmcocGxhbix3KTskKCd3aGljaCcpLnRleHRDb250ZW50PXc9PT0nY2VsbCc/J9CS0LPQu9GP0LTQuNGB0Ywg0LIg0LLRi9C00LXQu9C10L3QvdGD0Y4g0LrQu9C10YLQutGDLiDQodC60L7Qu9GM0LrQviDQvNC10YLRgNC+0LLRi9GFINC60LLQsNC00YDQsNGC0L7QsiDQsiDQutCw0LbQtNC+0Lwg0YDRj9C00YMg0Lgg0YHQutC+0LvRjNC60L4g0YDRj9C00L7Qsj8nOnc9PT0nZWRnZSc/J9Ce0LHQstC10LTRkdC90L3Ri9C5INC60YDQsNC5INC40LfQvNC10YDRj9GO0YIg0LIg0LzQtdGC0YDQsNGFLiDQp9GC0L4g0L3Rg9C20L3QviDQv9C+0YHRh9C40YLQsNGC0YwsINGH0YLQvtCx0Ysg0L/QvtC60YDRi9GC0Ywg0LLRgdGOINGB0LXRgNC10LTQuNC90YM/Jzon0JfQsNC/0LjRiNC4LCDRh9GC0L4g0L7Qt9C90LDRh9Cw0LXRgiDQutCw0LbQtNGL0Lkg0LzQvdC+0LbQuNGC0LXQu9GMLCDQuCDQv9C+0LTQv9C40YjQuCDQtdC00LjQvdC40YbRiy4nO3NhdmUoKX0KIGZvcihjb25zdCB3IG9mIFsnY2VsbCcsJ2VkZ2UnLCdvdGhlciddKSQodykub25jbGljaz0oKT0+c2VsZWN0KHcpOwogaWYoc3Qud2F5KXNlbGVjdChzdC53YXkpOwogJCgnbWluaScpLnZhbHVlPXN0Lm1pbmk7JCgnbWluaScpLm9uaW5wdXQ9KCk9PntzdC5taW5pPSQoJ21pbmknKS52YWx1ZTtzYXZlKCl9OwogJCgnb25lJykub25zdWJtaXQ9ZT0+e2UucHJldmVudERlZmF1bHQoKTtsZXQgdj1udW0oc3QubWluaSk7CiAkKCdvbmVNc2cnKS50ZXh0Q29udGVudD12PT09bnVsbD8n0JLQstC10LTQuCDRh9C40YHQu9C+Lic6dj09PWQqZD8n0JTQsCwg0LIg0LrQu9C10YLQutC1ICcrZCpkKycg0LzCsi4g0KHQutC+0LvRjNC60L4g0YLQsNC60LjRhSDQutC70LXRgtC+0Log0LfQsNC90LjQvNCw0LXRgiDQv9C70L7RidCw0LTQutCwPyDQmNGB0L/RgNCw0LLRjCDQv9C10YDQstGL0Lkg0L7RgtCy0LXRgi4nOnY9PT00KmQ/J9Ct0YLQviDRh9C40YHQu9C+INC/0L7QtNGF0L7QtNC40YIg0LTQu9GPINC00LvQuNC90Ysg0LrQvtC90YLRg9GA0LAg0LrQu9C10YLQutC4LiDQodC60L7Qu9GM0LrQviDQutCy0LDQtNGA0LDRgtC+0LIg0LLQvdGD0YLRgNC4Pyc6J9Cc0YvRgdC70LXQvdC90L4g0YPQu9C+0LbQuCDQvNC10YLRgNC+0LLRi9C1INC60LLQsNC00YDQsNGC0Ysg0YDRj9C00LDQvNC4LiDQn9C10YDQtdGB0YfQuNGC0LDQuSDRgNGP0LTRiyDQuCDQutCy0LDQtNGA0LDRgtGLINCyINC60LDQttC00L7QvC4nOwogJCgndmlzdWFsJykuaW5uZXJIVE1MPWRyYXdpbmcocGxhbix2PT09NCpkJiZ2IT09ZCpkPydlZGdlJzonY2VsbCcpfTsKfQoKZnVuY3Rpb24ganVkZ2Uoail7CiBpZihqPT09MyYmZGF0YS53ZWVrT3BlbmVkPGRhdGEubmV4dENoZWNrRHVlQXQmJkRhdGUubm93KCk+PWRhdGEubmV4dENoZWNrRHVlQXQmJiFkYXRhLnJlcGVhdFN0YXJ0KXtyZW5kZXIoKTtmZWVkKCfQn9C+0LTQvtGI0ZHQuyDRgdGA0L7QuiDQv9C+0LLRgtC+0YDQsC4g0JLQstC10LTQuCDQvtCx0LAg0L7RgtCy0LXRgtCwINGB0L3QvtCy0LAuJyk7cmV0dXJufQogY29uc3Qgc3Q9ZGF0YS5zdGVwc1tqXSx2PW51bShzdC5kcmFmdFswXSkseD1udW0oc3QuZHJhZnRbMV0pOwogaWYodj09PW51bGx8fGo9PT0zJiZ4PT09bnVsbCl7ZmVlZCgn0JLQstC10LTQuCDRh9C40YHQu9C+INCyINC60LDQttC00L7QtSDQv9C+0LvQtSDQsdC10Lcg0LXQtNC40L3QuNGGLiDQnNC+0LbQvdC+INC40YHQv9C+0LvRjNC30L7QstCw0YLRjCDRgtC+0YfQutGDINC40LvQuCDQt9Cw0L/Rj9GC0YPRji4g0J/QvtC/0YvRgtC60LAg0L3QtSDQt9Cw0YHRh9C40YLQsNC90LAuJyk7cmV0dXJufQogaWYoIXN0Lm4pc3QuZmlyc3Q9aj09PTM/W3gsdl06djsKIGlmKGo9PT0wJiZkYXRhLmluaXRpYWxBdHRlbXB0PT09bnVsbClkYXRhLmluaXRpYWxBdHRlbXB0PXY7CiBzdC5uKys7c3QubGFzdD1qPT09Mz9beCx2XTp2OwogaWYoW2dyaWRBcmVhKHBsYW4pLDkwLDQ4MCw2MDBdW2pdPT09diYmKGohPT0zfHx4PT09MTAwKSl7CiBzdC5vaz10cnVlOwogaWYoaj09PTApZGF0YS5zZWxmQ29ycmVjdGVkPXN0Lm4+MTsKIGlmKGo9PT0yKXtkYXRhLnRyYW5zZmVyU29sdmVkPXRydWU7ZGF0YS5jb21wbGV0ZWRBdD1EYXRlLm5vdygpO2RhdGEubmV4dENoZWNrRHVlQXQ9ZGF0YS5jb21wbGV0ZWRBdCs1KmRheTt3cml0ZUR1ZSgpfQogaWYoaj09PTMpe2RhdGEud2Vla0RvbmU9RGF0ZS5ub3coKTtpZighZWRpdG9yJiZwbGFuLmpvaW4oKT09PSczLDYsMicpdHJ5e2NvbnN0IHI9SlNPTi5wYXJzZShsb2NhbFN0b3JhZ2UuZ2V0SXRlbShyZW1pbmQpKTtpZihyJiZOdW1iZXIuaXNGaW5pdGUoci5uZXh0Q2hlY2tEdWVBdCkpe3IuY2hlY2tlZD1EYXRlLm5vdygpPj1yLm5leHRDaGVja0R1ZUF0O2xvY2FsU3RvcmFnZS5zZXRJdGVtKHJlbWluZCxKU09OLnN0cmluZ2lmeShyKSl9fWNhdGNoKGUpe319CiBzdWNjZXNzKGopCiB9ZWxzZXtoaW50KDEsc3QpO2ZlZWRiYWNrKGosc3QubGFzdCl9CiBzYXZlKCk7Cn0KZnVuY3Rpb24gZmVlZGJhY2soaix2KXsKICQoJ21vcmUnKS5pbm5lckhUTUw9Jyc7CiBjb25zdCBbYSxiLGRdPXBsYW47CiBsZXQgbXNnPSfQn9GA0L7QstC10YDRjCwg0YfRgtC+INGC0Ysg0LjQt9C80LXRgNGP0LXRiNGMINC4INCyINC60LDQutC40YUg0LXQtNC40L3QuNGG0LDRhS4nOwogaWYoaj09PTApewogJCgndmlzdWFsJykuaW5uZXJIVE1MPWRyYXdpbmcocGxhbik7CiBpZih2PT09YSpiKmQmJnY9PT1wZXJpbWV0ZXIocGxhbikpe21zZz0n0KfQuNGB0LvQviAnK3YrJyDQvNC+0LbQvdC+INC/0L7Qu9GD0YfQuNGC0Ywg0YDQsNC30L3Ri9C80Lgg0YHQv9C+0YHQvtCx0LDQvNC4LiDQn9C+0YHQvNC+0YLRgNC4INC90LAg0YHQstC+0Y4g0LfQsNC/0LjRgdGMLic7Zm9yaygpfQogZWxzZSBpZih2PT09YSpifHx2PT09MiooYStiKSltc2c9J9Ct0YLQviDQvNC+0LbQtdGCINCx0YvRgtGMINGB0YfRkdGCINCyINC60LvQtdGC0LrQsNGFINC40LvQuCDQv9C+INC40YUg0LrRgNCw0Y/QvC4g0KfRgtC+INC/0L7QutCw0LfRi9Cy0LDQtdGCINGC0LLQvtGPINC30LDQv9C40YHRjD8g0JrQsNC6INC/0LXRgNC10LnRgtC4INC6INC60LLQsNC00YDQsNGC0L3Ri9C8INC80LXRgtGA0LDQvD8nOwogZWxzZSBpZih2PT09cGVyaW1ldGVyKHBsYW4pKXttc2c9J9Ci0LDQutC+0LUg0YfQuNGB0LvQviDQv9C+0LTRhdC+0LTQuNGCINC00LvRjyDQtNC70LjQvdGLINCz0YDQsNC90LjRhtGLLiDQn9C+0LrQsNC20LgsINGH0YLQviDQtNC+0LvQttC90LAg0LfQsNC60YDRi9GC0Ywg0L/Qu9C40YLQutCwLic7JCgndmlzdWFsJykuaW5uZXJIVE1MPWRyYXdpbmcocGxhbiwnZWRnZScpfQogZWxzZSBpZih2PT09YSpiKmQpe21zZz0n0KfQtdC80YMg0YDQsNCy0L3QsCDQv9C70L7RidCw0LTRjCDQvtC00L3QvtC5INC60LvQtdGC0LrQuCwg0LXRgdC70Lgg0LjQt9Cy0LXRgdGC0L3QsCDQtNC70LjQvdCwINC10ZEg0YHRgtC+0YDQvtC90Ys/JzskKCd2aXN1YWwnKS5pbm5lckhUTUw9ZHJhd2luZyhwbGFuLCdjZWxsJyl9CiBlbHNlIGlmKHY9PT1ncmlkQXJlYShwbGFuKSpkKW1zZz0n0J/RgNC+0LLQtdGA0YwsINGB0LrQvtC70YzQutC+INGA0LDQtyDRgtGLINGD0YfRkdC7INGA0LDQt9C80LXRgCDQutC70LXRgtC60LguINCX0LDQv9C40YjQuCDQvtCx0LUg0YHRgtC+0YDQvtC90Ysg0LIg0LzQtdGC0YDQsNGFINC+0LTQuNC9INGA0LDQty4nOwogZWxzZSBtc2c9J9Ch0LLQtdGA0Ywg0LTQu9C40L3RgyDQuCDRiNC40YDQuNC90YMg0L/QviDRgNC40YHRg9C90LrRgy4g0JXRgdC70Lgg0YLRgNGD0LTQvdC+INC90LDRh9Cw0YLRjCwg0LLRi9Cx0LXRgNC4INCy0L7Qv9GA0L7RgSDQuNC70Lgg0LLRgdC/0L7QvNC90Lgg0L7RgdC90L7QstGDLicKIH1lbHNlIGlmKGo9PT0xKW1zZz0oezEwOifQn9C+0YXQvtC20LUg0L3QsCDRh9C40YHQu9C+INC60LvQtdGC0L7Qui4g0KHQutC+0LvRjNC60L4g0LrQstCw0LTRgNCw0YLQvdGL0YUg0LzQtdGC0YDQvtCyINC/0YDQuNGF0L7QtNC40YLRgdGPINC90LAg0L7QtNC90YM/JywxNDon0J/RgNC+0LLQtdGA0YwsINGB0YfQuNGC0LDQuyDQu9C4INGC0Ysg0YjQsNCz0Lgg0LLQtNC+0LvRjCDQutGA0LDRjyDQuNC70Lgg0LrQu9C10YLQutC4INCy0L3Rg9GC0YDQuC4nLDMwOifQotGA0Lgg0LzQtdGC0YDQsCDigJQg0LTQu9C40L3QsCDRgdGC0L7RgNC+0L3Riy4g0JrQsNC60L7QstCwINC/0LvQvtGJ0LDQtNGMINC+0LTQvdC+0Lkg0LrQu9C10YLQutC4PycsNDI6J9Ci0LDQutC+0Lkg0LzQvtC20LXRgiDQsdGL0YLRjCDQtNC70LjQvdCwINC+0LPRgNCw0LTRiy4g0KfRgtC+INC/0L7QutGA0YvQstCw0LXRgiDQv9C+0Lsg0YLQtdC/0LvQuNGG0Ys/J30pW3ZdfHwn0KHQvdCw0YfQsNC70LAg0LfQsNC/0LjRiNC4INGA0LDQt9C80LXRgNGLINGC0LXQv9C70LjRhtGLINCyINC80LXRgtGA0LDRhS4nOwogZWxzZSBpZihqPT09Miltc2c9KHsyNDA6J9Cj0LTQstC+0LXQvdGLINC+0LHQtSDRgdGC0L7RgNC+0L3Riy4g0KHQutC+0LvRjNC60L4g0YHRgtCw0YDRi9GFINCy0YvQstC10YHQvtC6INC30LDQutGA0L7RjtGCINC90L7QstGD0Y4g0LHQtdC3INC90LDQu9C+0LbQtdC90LjRjz8nLDI0OifQrdGC0L4g0YfQuNGB0LvQviDQv9C+0LTRhdC+0LTQuNGCINC00LvRjyDQv9C70L7RidCw0LTQuC4g0JrQsNC6INC90LDQudGC0Lgg0LzQsNGB0YHRgyDQutGA0LDRgdC60Lgg0L3QsCDQvtC00LjQvSDQutCy0LDQtNGA0LDRgtC90YvQuSDQvNC10YLRgD8nfSlbdl18fCfQodGA0LDQstC90Lgg0L/Qu9C+0YnQsNC00Lgg0YHRgtCw0YDQvtC5INC4INC90L7QstC+0Lkg0LLRi9Cy0LXRgdC+0LouINCn0YLQviDQvtGB0YLQsNGR0YLRgdGPINC+0LTQuNC90LDQutC+0LLRi9C8INC90LAg0LrQsNC20LTQvtC8INC60LLQsNC00YDQsNGC0L3QvtC8INC80LXRgtGA0LU/JzsKIGVsc2V7CiBjb25zdCBbeCx5XT12OwogaWYoeD09PTYwMCYmeT09PTEwMCltc2c9J9Cf0YDQvtCy0LXRgNGMINC/0L7RgNGP0LTQvtC6INCy0LXQu9C40YfQuNC9LiDQk9C00LUg0LzQtdGC0YDRiywg0LAg0LPQtNC1INC60LLQsNC00YDQsNGC0L3Ri9C1INC80LXRgtGA0Ys/JzsKIGVsc2UgbXNnPSh4PT09MTAwPyfQlNC70LjQvdCwINCx0L7RgNGC0LjQutCwINCy0LXRgNC90LAuICc6eD09PTIwPyfQp9GC0L4g0LjQt9C80LXRgNGP0LXRgiAyMD8g0J7QsdC+0LnQtNC4INGH0LXRgtGL0YDQtSDRgdGC0L7RgNC+0L3RiyDQuCDRg9GH0YLQuCDQvNC10YLRgNGLLiAnOifQmtCw0Log0LjQt9C80LXRgNC40YLRjCDQstGB0Y4g0LPRgNCw0L3QuNGG0YMg0LIg0LzQtdGC0YDQsNGFPyAnKSsoeT09PTYwMD8n0J/Qu9C+0YnQsNC00Ywg0LvRjNC00LAg0LLQtdGA0L3QsC4nOnk9PT0xMjA/J9Cf0Y/RgtGMINC80LXRgtGA0L7QsiDigJQg0YHRgtC+0YDQvtC90LAg0LrQu9C10YLQutC4LiDQmtCw0LrQvtCy0LAg0LXRkSDQv9C70L7RidCw0LTRjD8nOnk9PT0yND8n0JXRgdC70Lgg0Y3RgtC+INGH0LjRgdC70L4g0LrQu9C10YLQvtC6LCDRgdC60L7Qu9GM0LrQviDQutCy0LDQtNGA0LDRgtC90YvRhSDQvNC10YLRgNC+0LIg0LIg0LrQsNC20LTQvtC5Pyc6J9Ca0LDQutCw0Y8g0YfQsNGB0YLRjCDQv9C70LDQvdCwINC/0L7QutGA0YvRgtCwINC70YzQtNC+0Lw/Jyk7CiB9CiBmZWVkKG1zZyk7Cn0KZnVuY3Rpb24gc3VjY2VzcyhqKXsKICQoJ21vcmUnKS5pbm5lckhUTUw9Jyc7JCgnaGVscGJhcicpLmlubmVySFRNTD0nJzskKCdzZW5kJykuaGlkZGVuPXRydWU7JCgneScpLnJlYWRPbmx5PXRydWU7aWYoJCgneCcpKSQoJ3gnKS5yZWFkT25seT10cnVlOwogZmVlZCgoaj09PTAmJmdyaWRBcmVhKHBsYW4pPT09cGVyaW1ldGVyKHBsYW4pPyfQp9C40YHQu9C+INGB0L7QstC/0LDQu9C+LiAnOifQktC10YDQvdC+LiAnKStbY2hlY2tHcmlkKHBsYW4pLGNoZWNrR3JpZChtaW5pKSwn0KLQtdC/0LXRgNGMINC/0LvQvtGJ0LDQtNGMIDQgw5cgNiA9IDI0INC8wrIuINCt0YLQviDQstGH0LXRgtCy0LXRgNC+INCx0L7Qu9GM0YjQtSDQv9GA0LXQttC90LjRhSA2INC8wrIuINCd0YPQttC90L4gMTIwIMOXIDQgPSA0ODAg0LMuJywn0KDQsNC30LzQtdGA0Ysg0LrQsNGC0LrQsCAyMCDQvCDQuCAzMCDQvC4g0JHQvtGA0YLQuNC6INC30LDQvdC40LzQsNC10YIgMiDDlyAoMjAgKyAzMCkgPSAxMDAg0LwuINCf0LvQvtGJ0LDQtNGMINC70YzQtNCwIDIwIMOXIDMwID0gNjAwINC8wrIuJ11bal0sdHJ1ZSk7CiBpZihqPT09MCYmZ3JpZEFyZWEocGxhbik9PT1wZXJpbWV0ZXIocGxhbikpJCgnZmVlZCcpLnRleHRDb250ZW50Kz0nINCU0LvQuNC90LAg0LPRgNCw0L3QuNGG0Ysg0LIg0LzQtdGC0YDQsNGFINC00LDRkdGCINGC0L4g0LbQtSDRh9C40YHQu9C+LiDQn9C+0LrQsNC20Lgg0LLRi9GH0LjRgdC70LXQvdC40LUg0Lgg0L7QsdGK0Y/RgdC90LgsINC/0L7Rh9C10LzRgyDRgyDQv9C70L7RidCw0LTQuCDQtdC00LjQvdC40YbRiyDQvMKyLic7CiBpZihqPDIpeyQoJ21vcmUnKS5pbm5lckhUTUw9JzxidXR0b24gaWQ9Im5leHQiIGNsYXNzPSJtYWluIj4nKyhqPT09MD8n0J/RgNC+0LLQtdGA0LjRgtGMINGB0LXQsdGPINC90LAg0YLQtdC/0LvQuNGG0LUnOifQn9C10YDQtdC50YLQuCDQuiDQstGL0LLQtdGB0LrQtScpKycg4oaSPC9idXR0b24+JzskKCduZXh0Jykub25jbGljaz0oKT0+e2RhdGEuc3RlcElkKys7c2F2ZSgpO3JlbmRlcigpfX0KIGVsc2V7JCgnbW9yZScpLmlubmVySFRNTD0nPGJ1dHRvbiBpZD0ic3VtbWFyeSIgY2xhc3M9Im1haW4iPtCf0L7RgdC80L7RgtGA0LXRgtGMINGB0LLQvtC4INC/0L7Qv9GL0YLQutC4PC9idXR0b24+JzskKCdzdW1tYXJ5Jykub25jbGljaz0oKT0+anVtcCgnbG9nJyl9Cn0KZnVuY3Rpb24gbGF0ZXIoKXsKIGNvbnN0IHN0YXJ0PWRhdGEubmV4dENoZWNrRHVlQXQ7CiBpZighc3RhcnR8fCFkYXRhLmNvbXBsZXRlZEF0KXJldHVybiAnJzsKIHJldHVybiAnPHA+0J/QvtC/0YDQvtCx0YPQuSDQvdC+0LLRg9GOINC30LDQtNCw0YfRgyDRgSAnK3N0YW1wKHN0YXJ0KSsnINC/0L4gJytzdGFtcChzdGFydCsyKmRheSkrJy4g0JTQsNGC0LAg0YHQvtGF0YDQsNC90Y/QtdGC0YHRjyDQsiDRjdGC0L7QvCDQsdGA0LDRg9C30LXRgNC1INC/0YDQuCDQtNC+0YHRgtGD0L/QvdC+0Lwg0YXRgNCw0L3QuNC70LjRidC1LjwvcD48ZGl2IGNsYXNzPSJyb3ciPjxidXR0b24gaWQ9ImNhbCI+0JIg0LrQsNC70LXQvdC00LDRgNGMICguaWNzKTwvYnV0dG9uPicrKHdlYj8nPGJ1dHRvbiBpZD0idXJsIj7QodC60L7Qv9C40YDQvtCy0LDRgtGMINGB0YHRi9C70LrRgyDQvdCwINC/0YDQvtCy0LXRgNC60YM8L2J1dHRvbj4nOic8c3Bhbj7QodC90L7QstCwINC+0YLQutGA0L7QuSDRjdGC0L7RgiDRhNCw0LnQuyDQuCDQstGL0LHQtdGA0LggwqvQp9C10YDQtdC3INC90LXQtNC10LvRjsK7Ljwvc3Bhbj4nKSsnPC9kaXY+Jwp9CmZ1bmN0aW9uIGRsKG5hbWUsdHh0LGtpbmQpewogY29uc3QgYT1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCdhJyk7YS5ocmVmPVVSTC5jcmVhdGVPYmplY3RVUkwobmV3IEJsb2IoW3R4dF0se3R5cGU6a2luZH0pKTthLmRvd25sb2FkPW5hbWU7ZG9jdW1lbnQuYm9keS5hcHBlbmRDaGlsZChhKTthLmNsaWNrKCk7YS5yZW1vdmUoKTtzZXRUaW1lb3V0KCgpPT5VUkwucmV2b2tlT2JqZWN0VVJMKGEuaHJlZiksMjAwMCkKfQpmdW5jdGlvbiBpY3MoKXsKIGNvbnN0IHQ9bmV3IERhdGUoZGF0YS5uZXh0Q2hlY2tEdWVBdCkscGFkPXg9PignMCcreCkuc2xpY2UoLTIpLHltZD14PT4nJyt4LmdldEZ1bGxZZWFyKCkrcGFkKHguZ2V0TW9udGgoKSsxKStwYWQoeC5nZXREYXRlKCkpOwogbGV0IGV2dD1bJ0JFR0lOOlZDQUxFTkRBUicsJ1ZFUlNJT046Mi4wJywnUFJPRElEOi0vL01hdGhFeGFtLy9HcmlkLy9SVScsJ0JFR0lOOlZFVkVOVCcsJ1VJRDpncmlkLScrZGF0YS5jb21wbGV0ZWRBdCsnQG1hdGhleGFtLnNwYWNlJywnRFRTVEFNUDonK25ldyBEYXRlKCkudG9JU09TdHJpbmcoKS5yZXBsYWNlKC9bLTpdL2csJycpLnNsaWNlKDAsMTUpKydaJywnRFRTVEFSVDtWQUxVRT1EQVRFOicreW1kKHQpLCdTVU1NQVJZOk1hdGhFeGFtIOKAlCDRiNC60L7Qu9GM0L3Ri9C5INC60LDRgtC+0LonLCdERVNDUklQVElPTjrQntGC0LrRgNC+0LnRgtC1INGA0LDQt9C00LXQuyDCq9Cn0LXRgNC10Lcg0L3QtdC00LXQu9GOwrsnXTsKIGlmKHdlYilldnQucHVzaCgnVVJMOicrbG9jYXRpb24ub3JpZ2luK2xvY2F0aW9uLnBhdGhuYW1lKycjd2VlaycpOwogZGwoJ21hdGhleGFtLmljcycsZXZ0LmNvbmNhdChbJ0VORDpWRVZFTlQnLCdFTkQ6VkNBTEVOREFSJywnJ10pLmpvaW4oJ1xyXG4nKSwndGV4dC9jYWxlbmRhcjtjaGFyc2V0PXV0Zi04JykKfQphc3luYyBmdW5jdGlvbiBjb3B5KHR4dCl7CiB0cnl7YXdhaXQgbmF2aWdhdG9yLmNsaXBib2FyZC53cml0ZVRleHQodHh0KTskKCdzdGF0dXMnKS50ZXh0Q29udGVudD0n0KHQutC+0L/QuNGA0L7QstCw0L3Qvi4nfQogY2F0Y2goZSl7JCgnbWFudWFsJykuaGlkZGVuPWZhbHNlOyQoJ21hbnVhbCcpLnZhbHVlPXR4dDskKCdtYW51YWwnKS5zZWxlY3QoKTskKCdzdGF0dXMnKS50ZXh0Q29udGVudD0n0KHQutC+0L/QuNGA0YPQuSDQstGL0LTQtdC70LXQvdC90YvQuSDRgtC10LrRgdGCINCy0YDRg9GH0L3Rg9GOLid9Cn0KZnVuY3Rpb24gbG9nKCl7CiBjb25zdCBkPWRhdGEsZGQ9MysocGxhblswXStwbGFuWzFdK3BsYW5bMl0pJTU7CiBjb25zdCByb3dzPWQuc3RlcHMubWFwKChzLGkpPT57CiBsZXQgcj10aXRsZVtpXSsnIOKAlCAnOwogaWYoIXMubilyZXR1cm4gcisocy5oPyfQvtGC0LrRgNGL0YLQsCDQv9C+0LzQvtGJ0YwsINCy0LLQvtC00LAg0LXRidGRINC90LXRgi4nOifQvdC10YIg0L7RgtCy0LXRgtCwLicpOwogcis9J9C/0LXRgNCy0YvQuSDQstCy0L7QtCAnKyhBcnJheS5pc0FycmF5KHMuZmlyc3QpP3MuZmlyc3Quam9pbignINC4ICcpOnMuZmlyc3QpKycuICcrKHMub2s/J9CS0LXRgNC90L4g0YEg0L/QvtC/0YvRgtC60LggJytzLm4rJy4nOifQn9C+0LrQsCDQsdC10Lcg0LLQtdGA0L3QvtCz0L4g0L7RgtCy0LXRgtCwLiDQn9C+0L/Ri9GC0L7QuiAnK3MubisnLicpOwogaWYocy5oKXIrPXMuaD09PTI/JyDQntGC0LrRgNGL0YLQsCDQvtGB0L3QvtCy0LAuJzonINCR0YvQuyDRg9GC0L7Rh9C90Y/RjtGJ0LjQuSDQstC+0L/RgNC+0YEuJzsKIGlmKGk9PT0wJiZzLndheSlyKz0nINCS0YvQsdGA0LDQvdC+IMKrJysoe2NlbGw6J9Cj0LzQvdC+0LbQuNC7INGH0LjRgdC70L4g0LrQu9C10YLQvtC6INC90LAg0YHRgtC+0YDQvtC90YMnLGVkZ2U6J9Ch0LvQvtC20LjQuyDRgdGC0L7RgNC+0L3Riycsb3RoZXI6J9Ch0YfQuNGC0LDQuyDQuNC90LDRh9C1J31bcy53YXldfHwn0LTRgNGD0LPQvtC5INGF0L7QtCcpKyfCuy4nOwogcmV0dXJuIHIKIH0pOwogaWYoZC53ZWVrT3BlbmVkKXtyb3dzLnB1c2goJ9Ca0LDRgtC+0Log0LLQv9C10YDQstGL0LUg0L7RgtC60YDRi9GCICcrc3RhbXAoZC53ZWVrT3BlbmVkKSsnLiAnKyghZC5uZXh0Q2hlY2tEdWVBdD8n0J3QsNGH0LDQu9GM0L3QvtC1INC30LDQvdGP0YLQuNC1INC10YnRkSDQvdC1INC30LDQstC10YDRiNC10L3Qvi4nOmQud2Vla09wZW5lZDxkLm5leHRDaGVja0R1ZUF0PyfQo9GB0LvQvtCy0LjQtSDQsdGL0LvQviDQvtGC0LrRgNGL0YLQviDQtNC+INGB0YDQvtC60LAuJzon0J7RgtC60YDRi9GC0L4g0L/QvtGB0LvQtSDQv9C10YDQtdGA0YvQstCwLicpKX0KIGlmKGQuZWFybHlDaGVjaylyb3dzLnB1c2goJ9CU0L4g0YHRgNC+0LrQsCDQsdGL0LvQviDQv9C+0L/Ri9GC0L7QuiDigJQgJytkLmVhcmx5Q2hlY2suY291bnQrJy4g0KEgJytzdGFtcChkLnJlcGVhdFN0YXJ0KSsnINC90LDRh9Cw0YLQsCDQvdC+0LLQsNGPINC/0YDQvtCy0LXRgNC60LAg0L/QviDQt9C90LDQutC+0LzQvtC80YMg0YPRgdC70L7QstC40Y4uJyk7CiByb3dzLnB1c2goJ9Ce0YbQtdC90LrQsCDQstGA0LXQvNC10L3QuCDRgyDQt9Cw0LTQsNC90LjRjyDQv9C+INC00LXQudGB0YLQstC40Y/QvCDQsiDRjdGC0L7QuSDQstC60LvQsNC00LrQtSDigJQgJytNYXRoLnJvdW5kKGQuYWN0aXZlTXMvMTAwMCkrJyDRgS4g0JLQvdC10YjQvdGP0Y8g0L/QvtC80L7RidGMINC90LXQuNC30LLQtdGB0YLQvdCwLicpOwogbGV0IHF1ZXN0aW9uPSfQodGC0L7RgNC+0L3QsCDQutC70LXRgtC60Lgg0L3QsCDQvNC10YHRgtC90L7RgdGC0Lgg0YDQsNCy0L3QsCAnK2RkKycg0LwuINCh0LrQvtC70YzQutC+INC60LLQsNC00YDQsNGC0L3Ri9GFINC80LXRgtGA0L7QsiDQv9GA0LjRhdC+0LTQuNGC0YHRjyDQvdCwINC60LvQtdGC0LrRgz8g0J/QvtGH0LXQvNGDPyc7CiBjb25zdCBoZWFkPSfQn9C70L7RidCw0LTRjCDQv9C+INC/0LvQsNC90YMgwrcgJytwbGFuLmpvaW4oJyAvICcpKycgKNGA0Y/QtNGLLCDRgdGC0L7Qu9Cx0YbRiywg0LzQtdGC0YDRiyknOwogJCgnbWFpbicpLmlubmVySFRNTD0nPGgxPtCc0L7QuCDQv9C+0L/Ri9GC0LrQuDwvaDE+PHA+JytoZWFkKyc8L3A+PG9sIGlkPSJoaXN0b3J5Ij4nK3Jvd3MubWFwKHg9Pic8bGk+JytzbWFsbCh4KSsnPC9saT4nKS5qb2luKCcnKSsnPC9vbD48ZGl2IGNsYXNzPSJwYW5lbCI+PGI+0J7QsdGK0Y/RgdC90Lgg0LfQsCAyMCDRgdC10LrRg9C90LQ8L2I+PHA+JytxdWVzdGlvbisnPC9wPjwvZGl2PjxkaXYgY2xhc3M9InJvdyI+PGJ1dHRvbiBpZD0iY29weSI+0KHQutC+0L/QuNGA0L7QstCw0YLRjCDQvtGC0YfRkdGCINC00LvRjyDRg9GH0LjRgtC10LvRjzwvYnV0dG9uPjxidXR0b24gaWQ9InJlcG9ydCI+0J/QtdGH0LDRgtGMINC+0YLRh9GR0YLQsDwvYnV0dG9uPjwvZGl2PicrbGF0ZXIoKSsnPHAgaWQ9InN0YXR1cyIgcm9sZT0ic3RhdHVzIj48L3A+PHRleHRhcmVhIGFyaWEtbGFiZWw9ItCU0LvRjyDQutC+0L/QuNGA0L7QstCw0L3QuNGPIiBpZD0ibWFudWFsIiBoaWRkZW4gcmVhZG9ubHk+PC90ZXh0YXJlYT4nOwogJCgnY29weScpLm9uY2xpY2s9KCk9PmNvcHkoW2hlYWQsLi4ucm93cyxxdWVzdGlvbl0uam9pbignXG4nKSk7CiAkKCdyZXBvcnQnKS5vbmNsaWNrPSgpPT57JCgnc2hlZXQnKS5pbm5lckhUTUw9JzxoMT7QnNC+0Lgg0L/QvtC/0YvRgtC60Lg8L2gxPjxwPicraGVhZCsnPC9wPicrcm93cy5tYXAoeD0+JzxwPicrc21hbGwoeCkrJzwvcD4nKS5qb2luKCcnKSsnPGgyPtCe0LHRitGP0YHQvdC4INGB0LLQvtC5INGF0L7QtDwvaDI+PHA+JytxdWVzdGlvbisnPC9wPic7d2luZG93LnByaW50KCl9OwogaWYoJCgnY2FsJykpJCgnY2FsJykub25jbGljaz1pY3M7CiBpZigkKCd1cmwnKSkkKCd1cmwnKS5vbmNsaWNrPSgpPT5jb3B5KGxvY2F0aW9uLm9yaWdpbitsb2NhdGlvbi5wYXRobmFtZSsnI3dlZWsnKTsKfQpmdW5jdGlvbiBwYXBlcih3ZWVrPWZhbHNlKXsKIGNvbnN0IGxpbmVzPW49Pic8ZGl2IGNsYXNzPSJydWxlZCI+PC9kaXY+Jy5yZXBlYXQobik7CiAkKCdzaGVldCcpLmlubmVySFRNTD0nPGRpdiBjbGFzcz0ia2lja2VyIj5NYXRoRXhhbSDCtyDQndCw0YLQsNC70YzRjyDQkNC70Y/QsdGM0LXQstCwIMK3INCf0LvQvtGJ0LDQtNGMINC/0L4g0L/Qu9Cw0L3RgzwvZGl2PicrKHdlZWs/JzxoMT7QqNC60L7Qu9GM0L3Ri9C5INC60LDRgtC+0Lo8L2gxPjxwPicrYXNrKDMpKyc8L3A+JytkcmF3aW5nKHJpbmspKyc8aDI+0JHQvtGA0YLQuNC6PC9oMj4nK2xpbmVzKDMpKyc8aDI+0JvRkdC0PC9oMj4nK2xpbmVzKDMpKyc8aDI+0J/QvtGH0LXQvNGDINC10LTQuNC90LjRhtGLINGA0LDQt9C70LjRh9Cw0Y7RgtGB0Y8/PC9oMj4nK2xpbmVzKDIpOgogJzxoMT7Qn9C70L7RidCw0LTRjCDQv9C+INC/0LvQsNC90YM8L2gxPjxwPtCh0L7RhdGA0LDQvdC4INC/0LXRgNCy0L7QtSDQstGL0YfQuNGB0LvQtdC90LjQtSwg0LTQsNC20LUg0LXRgdC70Lgg0LjQt9C80LXQvdC40YjRjCDRgNC10YjQtdC90LjQtS48L3A+PGgyPjEuINCf0LvQvtGJ0LDQtNC60LAg0LLQviDQtNCy0L7RgNC1PC9oMj48cD4nK2FzaygwKSsnPC9wPicrZHJhd2luZyhwbGFuKSsnPHA+0J/QtdGA0LLQvtC1INGA0LXRiNC10L3QuNC1PC9wPicrbGluZXMoMikrJzxwPtCf0YDQvtCy0LXRgNC60LAg0LTRgNGD0LPQuNC8INGB0L/QvtGB0L7QsdC+0Lw8L3A+JytsaW5lcygxKSsnPGgyPjIuINCi0LXQv9C70LjRhtCwINC90LAg0L/Qu9Cw0L3QtTwvaDI+PHA+Jythc2soMSkrJzwvcD4nK2xpbmVzKDIpKyc8aDI+My4g0JrRgNCw0YHQutCwINC00LvRjyDQstGL0LLQtdGB0LrQuDwvaDI+PHA+Jythc2soMikrJzwvcD4nK2xpbmVzKDIpKyc8aDI+0JrQsNC6INC+0LHRitGP0YHQvdC40YLRjCwg0LPQtNC1INC70LXQs9C60L4g0L7RiNC40LHQuNGC0YzRgdGPPzwvaDI+JytsaW5lcygxKSsnPHAgY2xhc3M9Imxhc3QiPtCn0LXRgNC10LcgNeKAkzcg0LTQvdC10Lkg0L7RgtC60YDQvtC5INGA0LDQt9C00LXQuyDCq9Cn0LXRgNC10Lcg0L3QtdC00LXQu9GOwrsg0LIg0Y3RgtC+0Lwg0LbQtSDRhNCw0LnQu9C1LicrKHdlYj8nICcrc21hbGwobG9jYXRpb24ucGF0aG5hbWUpKycjd2Vlayc6JycpKyc8L3A+JykKfQpmdW5jdGlvbiBmb2N1c01haW4oKXskKCdtYWluJykuZm9jdXMoe3ByZXZlbnRTY3JvbGw6dHJ1ZX0pO3dpbmRvdy5zY3JvbGxUbygwLDApfQpmdW5jdGlvbiBqdW1wKHBhZ2Upe2lmKHBpY2soKT09PXBhZ2UpcmVuZGVyKCk7ZWxzZSBsb2NhdGlvbi5oYXNoPXBhZ2V9CmZ1bmN0aW9uIHJlbmRlcigpewogbW9kZT1waWNrKCk7cGljdHVyZT0nJztiYW5uZXIoKTtmb3IoY29uc3QgW2VsLG1dIG9mIFtbJ2dvTGVzc29uJywnbGVzc29uJ10sWydnb1dlZWsnLCd3ZWVrJ10sWydnb0xvZycsJ2xvZyddLFsnZ29UZWFjaGVyJywndGVhY2hlciddXSlpZigkKGVsKSkkKGVsKS5zZXRBdHRyaWJ1dGUoJ2FyaWEtcHJlc3NlZCcsbW9kZT09PW0pOwogaWYobW9kZT09PSd3ZWVrJyYmIWRhdGEud2Vla09wZW5lZClkYXRhLndlZWtPcGVuZWQ9RGF0ZS5ub3coKTsKIGlmKCFlZGl0b3ImJnBsYW4uam9pbigpPT09JzMsNiwyJyYmIWRhdGEubmV4dENoZWNrRHVlQXQpdHJ5e2NvbnN0IHI9SlNPTi5wYXJzZShsb2NhbFN0b3JhZ2UuZ2V0SXRlbShyZW1pbmQpKTtpZihyJiZOdW1iZXIuaXNGaW5pdGUoci5uZXh0Q2hlY2tEdWVBdCkpe2RhdGEubmV4dENoZWNrRHVlQXQ9ci5uZXh0Q2hlY2tEdWVBdH19Y2F0Y2goZSl7fQogaWYobW9kZT09PSd3ZWVrJylyZW5ld0NoZWNrKCk7CiBpZihtb2RlPT09J3RlYWNoZXInKXRlYWNoZXIoKTtlbHNlIGlmKG1vZGU9PT0nbG9nJylsb2coKTtlbHNlIGV4ZXJjaXNlKGN1cnJlbnQoKSk7CiBwYXBlcihtb2RlPT09J3dlZWsnKTtzYXZlKCk7Zm9jdXNNYWluKCkKfQokKCdwcmludCcpLm9uY2xpY2s9KCk9PntwYXBlcihtb2RlPT09J3dlZWsnKTt3aW5kb3cucHJpbnQoKX07CndpbmRvdy5vbmFmdGVycHJpbnQ9KCk9PnBhcGVyKG1vZGU9PT0nd2VlaycpOwokKCdib2FyZCcpLm9uY2xpY2s9KCk9PiQoJ2JvYXJkJykuc2V0QXR0cmlidXRlKCdhcmlhLXByZXNzZWQnLGRvY3VtZW50LmJvZHkuY2xhc3NMaXN0LnRvZ2dsZSgnYm9hcmQnKSk7CiQoJ3Jlc2V0Jykub25jbGljaz0oKT0+e2lmKCFjb25maXJtKCfQntGH0LjRgdGC0LjRgtGMINC/0L7Qv9GL0YLQutC4INGN0YLQvtCz0L4g0LLQsNGA0LjQsNC90YLQsCDQuCDQvdCw0YfQsNGC0Ywg0LfQsNC90L7QstC+PycpKXJldHVybjtkYXRhPWZyZXNoKCk7aWYoIWVkaXRvciYmcGxhbi5qb2luKCk9PT0nMyw2LDInKXRyeXtsb2NhbFN0b3JhZ2UucmVtb3ZlSXRlbShyZW1pbmQpfWNhdGNoKGUpe31zYXZlKCk7anVtcCgnbGVzc29uJyl9OwokKCdnb0xlc3NvbicpLm9uY2xpY2s9KCk9Pmp1bXAoJ2xlc3NvbicpOyQoJ2dvV2VlaycpLm9uY2xpY2s9KCk9Pmp1bXAoJ3dlZWsnKTskKCdnb0xvZycpLm9uY2xpY2s9KCk9Pmp1bXAoJ2xvZycpOwp3aW5kb3cub25oYXNoY2hhbmdlPXJlbmRlcjsKZm9yKGNvbnN0IHQgb2YgWydwb2ludGVyZG93bicsJ2tleWRvd24nLCdpbnB1dCddKWRvY3VtZW50LmFkZEV2ZW50TGlzdGVuZXIodCxjbG9jayx0cnVlKTsKZG9jdW1lbnQuYWRkRXZlbnRMaXN0ZW5lcigndmlzaWJpbGl0eWNoYW5nZScsKCk9PnthY3RpdmVBdD0wfSk7CgppZih3ZWImJmxvY2F0aW9uLnBhdGhuYW1lPT09Jy9zY2hvb2wtZGlzY292ZXJ5L2dyaWQtYXJlYS5odG1sJykkKCdsaW5rcycpLmlubmVySFRNTD0nPGEgaHJlZj0iLyNsZWFybmluZy1qb3VybmV5Ij7QmiDQutCw0YDRgtC1INC30LDQvdGP0YLQuNC5PC9hPiDCtyA8YSBocmVmPSIvdHJhaW5lcnMvb2dlLTEtNS10cmFpbmVycy9wcmFjdGljZS0xLTUtbGFuZC1wbG90cy5odG1sIiB0YXJnZXQ9Il9ibGFuayIgcmVsPSJub29wZW5lciI+0J7Qk9CtIMK3INC/0LvQsNC9PC9hPiDCtyA8YSBocmVmPSIvZWdlLWJhemEvcGF0aC9pbmRleC5odG1sP2d1aWRlPXN0ZXBzI2xlc3Nvbj1wcmFjdGljZS1ncmlkLWN1dCIgdGFyZ2V0PSJfYmxhbmsiIHJlbD0ibm9vcGVuZXIiPtCV0JPQrSDCtyDRgdC10YLQutCwPC9hPic7CgppZih2YWxpZChpbml0aWFsKSl7b3BlblBsYW4oaW5pdGlhbCk7cmVuZGVyKCl9ZWxzZSAkKCdtYWluJykudGV4dENvbnRlbnQ9J9Cf0YDQvtCy0LXRgNGMINGC0YDQuCDRh9C40YHQu9CwINCyINGB0YLRgNC+0LrQtSBQTEFOLiDQndGD0LbQvdGLINGG0LXQu9GL0LUg0YfQuNGB0LvQsCDQvtGCIDIg0LTQviA5INC00LvRjyDRgdC10YLQutC4INC4INC+0YIgMiDQtNC+IDYg0LTQu9GPINGB0YLQvtGA0L7QvdGLLic7Cjwvc2NyaXB0Pgo8L2h0bWw+Cg==';
+const rawLesson=()=>new TextDecoder().decode(Uint8Array.from(atob(studentTemplate),c=>c.charCodeAt(0)));
+$('goTeacher').onclick=()=>jump('teacher');
+const readForm=()=>['rows','cols','metres'].map(k=>Number($(k).value));
+function put(p){['rows','cols','metres'].forEach((k,i)=>$(k).value=p[i]);preview()}
+function config(p){return 'const PLAN = { rows: '+p[0]+', cols: '+p[1]+', metres: '+p[2]+' };'}
+function coincidences([a,b,d]){
+ const values=[[a*b*d*d,'площадь, м²'],[2*(a+b)*d,'периметр, м'],[a*b*d,'число клеток × сторона'],[a*b,'число клеток'],[2*(a+b),'число отрезков на границе']];
+ const map={};
+ for(const [n,name] of values)(map[n]??=[]).push(name);
+ return Object.entries(map).filter(([n,labels])=>labels.length>1).map(([n,labels])=>n+' — '+labels.join(' и ')+'.').join(' ')
+}
+function preview(){
+ const p=readForm(),ok=valid(p)&&p.join()!=='2,5,3'&&p.join()!=='5,2,3';$('build').disabled=$('try').disabled=$('myprint').disabled=!ok;
+ $('code').textContent=ok?config(p):p.join()==='2,5,3'||p.join()==='5,2,3'?'Такой план уже будет у теплицы. Измените один параметр.':'Нужны целые числа. Ряды и столбцы от 2 до 9, сторона от 2 до 6.';
+ $('preview').textContent=ok?'Сначала вычислите ответ на бумаге. Затем откройте сверку.':'';
+ const cross=ok?coincidences(p):'';
+ $('warn').hidden=!cross;
+ $('warn').textContent=cross?'Совпадают разные вычисления. '+cross+' Попросите записать действие и единицу.':'';
+ $('verify').hidden=!ok;$('verify').open=false;
+ if(ok&&gridArea(p)===perimeter(p))$('key').textContent=checkGrid(p)+' Площадь в м² и длина границы в метрах численно совпали. Попросите два вычисления с единицами. Для ошибочного ввода попробуйте '+(p[0]*p[1]*p[2])+'.';
+ else if(ok)$('key').textContent=checkGrid(p)+' Для проверки разных ходов попробуйте числа '+p[0]*p[1]*p[2]+' и '+perimeter(p)+'. '+(p[0]*p[1]*p[2]===perimeter(p)?'Они совпали. Спросите, как получен результат.':'Проверьте, как изменится вопрос после каждого ввода.')
+}
+function teacher(){
+ $('main').innerHTML='<div class="kicker">Веб-кодинг для учителей · Практикум 1</div><h1>Сделайте свой тренажёр</h1><p>Откройте «Занятие», введите 36 и сравните две записи одного ответа. Вернитесь сюда, чтобы изменить задачу. Готовое занятие рассчитано на 5–6 классы и повторение в 7–9 классах.</p><section class="panel" id="tools"><h2>Измените план площадки</h2><p>Остальные три задачи останутся прежними. Каждому набору чисел соответствует отдельный черновик.</p><div class="row"><label>Ряды<input id="rows" type="number" min="2" max="9"></label><label>Столбцы<input id="cols" type="number" min="2" max="9"></label><label>Сторона, м<input id="metres" type="number" min="2" max="6"></label><button id="example">Пример 4 × 5</button><button id="base">Исходный план</button></div><p><code id="code"></code></p><p id="preview" role="status"></p><details id="verify"><summary>Сверить мой расчёт</summary><div class="tip" id="warn"></div><p id="key"></p></details><div class="row"><button id="try">Испытать вариант</button><button id="myprint">Печать варианта</button><button class="main" id="build">Скачать HTML для класса</button></div><p id="exported" role="status"></p></section><details class="panel"><summary>Как поменять код вручную</summary><p>Скачайте ученический HTML. Откройте копию в текстовом редакторе и найдите «НАСТРОЙКИ УЧИТЕЛЯ». Скопируйте строку с PLAN выше на место прежней. Сохраните в UTF-8 с расширением .html, затем откройте в браузере. Проверьте пустой ввод, правдоподобную ошибку и верный ответ. Отключите сеть и откройте файл заново.</p><p>Текст задания создаёт функция ask, картинку строит drawing, ответ вычисляет gridArea. Цвет кнопок задаёт переменная --sea. Когда меняете числа через форму, сверяйте код с результатом на экране.</p></details><details class="panel"><summary>План на 10 минут и ответы для педагога</summary><p><b>0–2 минуты.</b> Каждый записывает вычисление без подсказки. Не просите озвучить ответ до того, как соседи запишут свой ход.</p><p><b>2–5 минут.</b> Попросите показать на схеме, что измерено. В исходной задаче 18 × 2 и 2 × (6 + 12) дают 36. Во втором случае это метры бордюра. В первом способе проверьте, сколько метровых квадратов в клетке. Возможны и другие способы.</p><p><b>5–8 минут.</b> Дайте теплицу без подсказок. При 10 или 14 спросите, что считали. При 30 уточните площадь клетки, при 42 попросите показать границу.</p><p><b>8–10 минут.</b> Попросите объяснить, почему площадь клетки зависит от обеих сторон. Дайте задачу о вывеске отдельно, если не осталось времени.</p><h3>Два способа проверки</h3><p>Площадка исходного варианта. '+checkGrid(initial)+'</p><p>Теплица. '+checkGrid(mini)+'</p><p>Вывеска. Расход 120 ÷ 6 = 20 г/м². Получаем 24 × 20 = 480 г. Иначе можно разместить четыре старых вывески и взять 4 × 120 г. При 240 спросите, сколько сторон изменили. При 24 уточните единицы.</p><p>Каток. Бортик 2 × (20 + 30) = 100 м, или 20 отрезков по 5 м. Лёд занимает 20 × 30 = 600 м², или 24 клетки по 25 м². Сначала получите обе записи.</p><h3>Что наблюдать</h3><ol><li>Различает край и покрытие, выбирает единицы.</li><li>Объясняет множитель двумя измерениями клетки.</li><li>Сам применяет идею в другом сюжете и спустя несколько дней.</li></ol><p>История на экране отражает ввод в этой вкладке. Самостоятельность подтверждает разговор с учеником.</p></details>';
+ for(const k of ['rows','cols','metres'])$(k).oninput=preview;
+ $('example').onclick=()=>put([4,5,3]);$('base').onclick=()=>put(initial);put(plan);
+ $('try').onclick=()=>{const p=readForm();if(valid(p)){openPlan(p);jump('lesson')}};
+ $('myprint').onclick=()=>{const p=readForm();if(!valid(p))return;const prev=plan;plan=p;paper();plan=prev;window.print()};
+ $('build').onclick=()=>{const p=readForm();if(!valid(p))return;dl('trenazher.html',rawLesson().replace(/const PLAN = [^;]+;/,config(p)),'text/html;charset=utf-8');$('exported').textContent='Откройте скачанный файл. Проверьте сетку и свои вычисления. Для библиотеки сохраните его под именем trenazher.html в копии папки class. Сохраните печать нового варианта в uchenik.pdf рядом с ним.'};
+}
+
+
+if(valid(initial)){openPlan(initial);render()}else $('main').textContent='Проверь три числа в строке PLAN. Нужны целые числа от 2 до 9 для сетки и от 2 до 6 для стороны.';
+</script>
+</body>
+</html>

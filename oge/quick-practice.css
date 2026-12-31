@@ -184,3 +184,4 @@
   .qp-modes {gap:4px}
   .qp-modes .qp-mode {font-size:14px;padding-inline:6px;flex:1 1 auto;white-space:nowrap}
 }
+.qp-modes .qp-course-link {padding:9px 6px;color:var(--qp-accent);font-weight:650;text-underline-offset:3px}
