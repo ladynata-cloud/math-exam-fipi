@@ -344,10 +344,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "3daa5ef30dfc4306a5ddb553fb64d1b94b96b01f7f08f6a06ac48cca282c280f",
-      "afterSha256": "0df1cf3e9255d74b12524d43f546821b168c0dd49190d512cea4344fb1750ae5",
+      "beforeSha256": "505be6225298210b87bf75e140dc5983fc6c89b7f22e328d2027d73a16753988",
+      "afterSha256": "bf6a34d0be1ba0455ec567b6fe00b7d79f163a9a51a2fd3d081a71b515695100",
       "placement": "before-head-close",
-      "sourceSha": "0a7945fa05d02b7eb4616ef403c22f5dd5e613ff"
+      "sourceSha": "d3fb0dafb0674c8e411b75a44c91a03dd209815d"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -11852,22 +11852,6 @@
       "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
     },
     {
-      "previousSourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142",
-      "sourceBaseSha": "e8f705273f5283f886139720cc243505a55f2387",
-      "task": "docs/tasks/teacher-understanding-20261231.md",
-      "changedPaths": [
-        "books/index.html"
-      ],
-      "previousBinding": {
-        "beforeSha256": "1a3e200be4afa4a53b98e6bac5f3b603731986f832c3ff5a7391b465d55b097a",
-        "afterSha256": "4dc108b6d3ed20b2a739ae50535f17b9abdbd6edad1ba0846d4584f8a658fc18",
-        "placement": "before-head-close",
-        "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142"
-      },
-      "reason": "Add a teacher guide link to the school mathematics library.",
-      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
-    },
-    {
       "previousSourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55",
       "sourceBaseSha": "c836914689950eb787cd44723d630c82da0faff5",
       "task": "docs/tasks/ATANASYAN_SIMILARITY_VIII.md",
@@ -11978,6 +11962,38 @@
       },
       "reason": "Bind the revised Grade 8 similarity lesson to its committed source and retain the exact navigator pair.",
       "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142",
+      "sourceBaseSha": "e8f705273f5283f886139720cc243505a55f2387",
+      "task": "docs/tasks/teacher-understanding-20261231.md",
+      "changedPaths": [
+        "books/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "1a3e200be4afa4a53b98e6bac5f3b603731986f832c3ff5a7391b465d55b097a",
+        "afterSha256": "4dc108b6d3ed20b2a739ae50535f17b9abdbd6edad1ba0846d4584f8a658fc18",
+        "placement": "before-head-close",
+        "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142"
+      },
+      "reason": "Add a teacher guide link to the school mathematics library.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "0a7945fa05d02b7eb4616ef403c22f5dd5e613ff",
+      "sourceBaseSha": "d3fb0dafb0674c8e411b75a44c91a03dd209815d",
+      "task": "docs/tasks/PROFILE_CARBON_ENTRY.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "3daa5ef30dfc4306a5ddb553fb64d1b94b96b01f7f08f6a06ac48cca282c280f",
+        "afterSha256": "0df1cf3e9255d74b12524d43f546821b168c0dd49190d512cea4344fb1750ae5",
+        "placement": "before-head-close",
+        "sourceSha": "0a7945fa05d02b7eb4616ef403c22f5dd5e613ff"
+      },
+      "reason": "Bind the profile course entrance with direct task links and the teacher switcher to its reviewed HTML.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],
   "coverageUpdates": [

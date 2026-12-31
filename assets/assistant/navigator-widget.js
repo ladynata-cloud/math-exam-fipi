@@ -206,7 +206,7 @@
     shadow.append(stylesheet, panel, launcher);
     const courseSlot = /^\/geometry-memory\/(?:index\.html)?$/.test(root.location.pathname)
       ? document.querySelector('[data-geometry-navigation]')
-      : /^(?:\/route\/fractions|\/privacy)\/(?:index\.html)?$/.test(root.location.pathname)
+      : /^(?:\/route\/fractions|\/privacy|\/pedagogam\/konstruktor)\/(?:index\.html)?$/.test(root.location.pathname)
         ? document.querySelector('header [data-school-navigator]') : null;
     if (courseSlot) {
       const local = document.createElement('style');
