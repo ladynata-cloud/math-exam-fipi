@@ -5,9 +5,6 @@
   try {
   const data = document.getElementById('work-numbering-data');
   if (!data) throw new Error('Не удалось загрузить номера работ. Обновите страницу.');
-  if (!window.MathExamNumberedDownloads) {
-    throw new Error('Скачивание с номерами пока недоступно. Проверьте соединение и обновите страницу.');
-  }
   const registry = JSON.parse(data.textContent);
   const grade = document.getElementById('grade');
   const book = document.getElementById('book');
@@ -32,6 +29,101 @@
         position.set(id, existing);
       });
     }
+  }
+
+  const subject = document.createElement('select');
+  const kindFilter = document.createElement('select');
+  const subjectByBank = new Map(cards.map(card => [card.id, card.dataset.subject]));
+  const subjectOf = id => subjectByBank.get(registry.works[id].bankId);
+  const subjects = collection => new Set([...collection.sr, ...collection.kr].map(subjectOf));
+  const choices = (isCatalog ? registry.collections : []).map(collection => ({ ...collection, subjects: subjects(collection) }));
+
+  function addFilter(control, id, title, options, before) {
+    control.id = id;
+    const label = document.createElement('label');
+    label.append(title, control);
+    for (const [value, text] of options) control.add(new Option(text, value));
+    before.closest('label').before(label);
+  }
+
+  function syncFilters() {
+    const level = Number.parseInt(grade.value, 10);
+    const available = choices.filter(item => !level || item.grade === level);
+    const allowed = new Set(available.flatMap(item => [...item.subjects]));
+    const previous = subject.value;
+    subject.replaceChildren(new Option('Все предметы', ''));
+    for (const title of allowed) subject.add(new Option(title, title));
+    if (allowed.has(previous)) subject.value = previous;
+    const titles = new Set(available.filter(item => !subject.value || item.subjects.has(subject.value))
+      .map(item => item.bookTitle));
+    const current = book.value;
+    book.replaceChildren(new Option('Все учебники', ''));
+    for (const item of registry.books) {
+      if (titles.has(item.title)) book.add(new Option(item.title, item.title));
+    }
+    if (titles.has(current)) book.value = current;
+  }
+
+  const banks = new Map();
+  function loadBank(format) {
+    if (!banks.has(format)) {
+      const file = format === 'pdf' ? 'bank' : 'word-packs';
+      const request = fetch('/pedagogam/raboty/' + file + '.json')
+        .then(response => {
+          if (!response.ok) throw new Error(response.status);
+          return response.json();
+        })
+        .then(data => new Map((data.packs || data).map(pack => [pack.id, pack])))
+        .catch(error => { banks.delete(format); throw error; });
+      banks.set(format, request);
+    }
+    return banks.get(format);
+  }
+
+  function addPreview(section) {
+    const work = registry.works[section.dataset.workId];
+    const details = document.createElement('details');
+    details.className = 'work-preview';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Посмотреть задания · 4 варианта';
+    const body = document.createElement('div');
+    details.append(summary, body);
+    section.querySelector('.work-number-label').after(details);
+    details.addEventListener('toggle', async () => {
+      if (!details.open || body.childElementCount) return;
+      body.textContent = 'Загружаем задания…';
+      try {
+        const bank = await loadBank(work.format);
+        const word = work.format === 'docx';
+        const pack = bank.get(word ? work.id.slice(5) : work.bankId);
+        const variants = document.createElement('select');
+        variants.setAttribute('aria-label', 'Вариант работы');
+        pack.variants.forEach((item, i) => variants.add(new Option('Вариант ' + item.name, i)));
+        const list = document.createElement('ol');
+        const render = () => {
+          const variant = pack.variants[variants.selectedIndex];
+          list.replaceChildren();
+          for (const task of word ? variant.tasks : variant[work.kind]) {
+            const item = document.createElement('li');
+            item.textContent = word ? task.prompt.replace(/\[\[|\]\]/g, '') : task.q;
+            if (task.pie) {
+              const diagram = document.createElement('div');
+              diagram.setAttribute('role', 'img');
+              diagram.setAttribute('aria-label', 'Закрашена четверть круга');
+              diagram.className = 'work-sector';
+              item.append(diagram);
+            }
+            list.append(item);
+          }
+        };
+        variants.addEventListener('change', render);
+        render();
+        body.replaceChildren(variants, list);
+        summary.textContent = 'Задания · ' + (word ? pack.minutes : pack[work.kind + '_minutes']) + ' мин';
+      } catch {
+        body.textContent = 'Не удалось открыть задания. Закройте и раскройте блок ещё раз или скачайте файл ниже.';
+      }
+    });
   }
 
   function selection() {
@@ -140,6 +232,7 @@
       collection[kind].forEach((id, index) => {
         const work = registry.works[id];
         if (!work) return;
+        if (subject.value && subjectOf(id) !== subject.value) return;
         const item = document.createElement('li');
         item.value = index + 1;
         const link = document.createElement('a');
@@ -148,7 +241,7 @@
         link.textContent = work.title + (work.format === 'docx' ? ' · Word' : '');
         item.append(link); list.append(item);
       });
-      body.append(title, list);
+      if (list.children.length && (!kindFilter.value || kindFilter.value === kind)) body.append(title, list);
     }
     const note = document.createElement('p');
     note.className = 'numbering-small';
@@ -168,7 +261,11 @@
     else url.searchParams.delete('book');
     if (search.value.trim()) url.searchParams.set('q', search.value.trim());
     else url.searchParams.delete('q');
-    history.replaceState(null, '', url);
+    for (const control of [subject, kindFilter]) {
+      if (control.value) url.searchParams.set(control.id, control.value);
+      else url.searchParams.delete(control.id);
+    }
+    if (url.href !== location.href) history.replaceState(null, '', url);
     const link = document.getElementById('numbering-selection-link');
     if (link) link.href = url.pathname + url.search;
   }
@@ -207,21 +304,29 @@
     }
     const query = queryParts(search.value);
     let count = 0;
+    const totals = { sr: 0, kr: 0 };
+    const shown = new Set();
     for (const card of cards) {
-      const eligible = [...card.querySelectorAll('[data-work-id]')].filter(item => !item.hidden);
+      const matchesSubject = !subject.value || subject.value === card.dataset.subject;
+      const eligible = [...card.querySelectorAll('[data-work-id]')].filter(item => {
+        const work = registry.works[item.dataset.workId];
+        item.hidden = item.hidden || !matchesSubject || Boolean(kindFilter.value && kindFilter.value !== work.kind)
+          || Boolean(query.kind && query.kind !== work.kind)
+          || (query.number !== null && !getContexts(work.id).some(context => context.number === query.number));
+        return !item.hidden;
+      });
       const contexts = eligible.flatMap(item => getContexts(item.dataset.workId));
       const grades = [...new Set(contexts.map(item => item.grade))].sort((a, b) => a - b);
       const kicker = card.querySelector('.kicker');
       if (kicker && grades.length) kicker.textContent = grades.join(', ')
         + (grades.length === 1 ? ' класс' : ' классы') + ' · ' + card.dataset.subject;
       const haystack = norm(card.dataset.search + ' ' + contexts.map(item => `${item.grade} класс`).join(' '));
-      const numberMatches = query.number === null || eligible.some(item => {
-        const work = registry.works[item.dataset.workId];
-        return (!query.kind || work.kind === query.kind)
-          && getContexts(work.id).some(context => context.number === query.number);
-      });
-      card.hidden = !eligible.length || !numberMatches || !query.tokens.every(token => haystack.includes(token));
-      if (!card.hidden) count++;
+      card.hidden = !eligible.length || !query.tokens.every(token => haystack.includes(token));
+      if (!card.hidden) {
+        count++;
+        shown.add(card.id);
+        for (const item of eligible) totals[registry.works[item.dataset.workId].kind]++;
+      }
       updateReferences(card);
       for (const link of card.querySelectorAll('[data-numbered-topic]')) topicLink(link, contexts);
       for (const link of card.querySelectorAll('[data-numbered-pack]')) link.hidden = !eligible
@@ -242,7 +347,8 @@
     if (navigation) {
       let visible = 0;
       for (const link of navigation.querySelectorAll('[data-numbered-bank-id]')) {
-        const contexts = getContexts(link.dataset.numberedBankId + ':sr');
+        const contexts = shown.has(link.dataset.numberedBankId)
+          ? [...getContexts(link.dataset.numberedBankId + ':sr'), ...getContexts(link.dataset.numberedBankId + ':kr')] : [];
         link.closest('li').hidden = contexts.length === 0;
         if (contexts.length) { topicLink(link, contexts); visible++; }
       }
@@ -250,9 +356,12 @@
     }
     const selected = activeCollections();
     const note = document.getElementById('numbering-note');
-    note.textContent = selected.length === 1
-      ? `${selected[0].title}. Самостоятельных: ${selected[0].sr.length}; контрольных: ${selected[0].kr.length}.`
-      : 'Выберите класс и учебник: у каждой подборки свои постоянные номера. В общем списке показаны номера по классам.';
+    const heading = selected.length === 1 ? selected[0].title : (subject.value || 'Все предметы');
+    note.textContent = `${heading}. Самостоятельных: ${totals.sr}. Контрольных: ${totals.kr}.`;
+    const filtered = grade.value || book.value || subject.value || kindFilter.value || search.value.trim();
+    document.querySelector('.all-works').hidden = Boolean(filtered);
+    const extra = document.querySelector('a[href="/pedagogam/materialy/procenty/zadaniya.pdf"]')?.closest('details');
+    if (extra) extra.hidden = Boolean(filtered);
     updateContents();
     if (updateAddress) updateURL();
   }
@@ -263,7 +372,13 @@
     const selectedGrade = params.get('grade') || params.get('class');
     if (/^[5-9]$|^1[01]$/u.test(selectedGrade || '')) grade.value = `${selectedGrade} класс`;
     const selectedBook = registry.books.find(item => item.id === params.get('book'));
-    if (selectedBook) book.value = selectedBook.title;
+    subject.value = '';
+    syncFilters();
+    subject.value = params.get('subject') || '';
+    kindFilter.value = names[params.get('kind')] ? params.get('kind') : '';
+    syncFilters();
+    book.value = selectedBook?.title || '';
+    if (!book.value) book.selectedIndex = 0;
     if (params.has('q')) search.value = params.get('q');
   }
 
@@ -339,14 +454,28 @@
   });
 
   if (isCatalog) {
+    addFilter(subject, 'subject', 'Предмет', [], book);
+    addFilter(kindFilter, 'kind', 'Вид работы', [
+      ['', 'Все работы'], ['sr', 'Самостоятельные'], ['kr', 'Контрольные']
+    ], search);
+    document.getElementById('empty').textContent = 'Работ не найдено. Измените запрос или сбросьте фильтры.';
+    sections.forEach(addPreview);
     restoreURL();
-    for (const element of [grade, book, search]) element.addEventListener('input', () => refresh());
+    for (const element of [grade, subject, book, kindFilter, search]) {
+      element.addEventListener('input', () => {
+        if (element === grade || element === subject) syncFilters();
+        refresh();
+      });
+    }
     document.querySelector('.filters').addEventListener('reset', event => {
-      event.preventDefault(); grade.value = ''; book.value = ''; search.value = ''; refresh();
+      event.preventDefault(); grade.value = book.value = subject.value = kindFilter.value = search.value = ''; syncFilters(); refresh();
     });
-    addEventListener('popstate', () => { grade.value = ''; book.value = ''; search.value = ''; restoreURL(); refresh(false); });
+    addEventListener('popstate', () => { grade.value = book.value = subject.value = kindFilter.value = search.value = ''; restoreURL(); refresh(); });
   }
   refresh();
+  if (!window.MathExamNumberedDownloads) {
+    throw new Error('Скачивание с номерами пока недоступно. Проверьте соединение и обновите страницу.');
+  }
   window.MathExamTeacherNumbering = Object.freeze({ registry, getContexts, refresh });
   for (const action of document.querySelectorAll('button[data-numbered-role],button[data-numbered-archive],button[data-numbered-pack]')) {
     action.disabled = false;
