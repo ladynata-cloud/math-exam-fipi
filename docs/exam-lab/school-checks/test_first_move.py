@@ -142,6 +142,26 @@ def check_wrong_answers(page, url):
         check_answer(page, 'после исправления', accepted=True)
 
 
+def checked_moves(page, url):
+    correct = dict(lesson=1, second=0, transfer=1, fourth=0, later=1, week=0)
+    for stage, index in correct.items():
+        page.goto(url + '#' + stage)
+        expect(page.locator('#self-review')).to_be_hidden()
+        page.locator('#try-move').click()
+        options = page.locator('#move-choices button')
+        options.nth(1 - index).click()
+        expect(page.locator('#move-result')).not_to_have_text(re.compile('^Верно'))
+        options.nth(index).click()
+        expect(page.locator('#move-result')).to_contain_text('Верно')
+        page.reload()
+        expect(options.nth(index)).to_have_attribute('aria-pressed', 'true')
+        page.locator('#commit').click()
+        supply_answer(page, stage)
+        check_answer(page, 'с помощью', accepted=True)
+        page.locator('#self-review summary').click()
+        expect(page.locator('#self-key')).to_be_visible()
+
+
 def help_paths(page, url):
     page.goto(url + '#lesson')
     page.locator('#stuck').click()
@@ -351,7 +371,7 @@ def browser_checks(path):
                 independent_paths(page, url)
                 assert not errors, errors
                 context.close()
-            for scenario in (check_wrong_answers, help_paths, revised_work, witnesses,
+            for scenario in (check_wrong_answers, checked_moves, help_paths, revised_work, witnesses,
                              equivalent_answers, interval_oracle, free_angles, paper_and_keys):
                 context, page, errors = clean_context(browser, 390)
                 scenario(page, url)

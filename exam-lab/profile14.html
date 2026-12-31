@@ -169,7 +169,6 @@ function readNumber(raw){const t=raw.trim().replaceAll(',','.').replaceAll('−'
 function checkValue(){
  if(rec.done||!rec.built)return;rec.proof=$('proof').value;rec.answer=$('answer').value;const n=readNumber(rec.answer);
  if(n===null){rec.numeric='Введите число или обыкновенную дробь, например 2/7.';save();render();return}
- if(!rec.proof.trim()){rec.numeric='Запишите довод или укажите, что обоснование оставили в тетради.';save();render();return}
  rec.numTries++;
  if(Math.abs(n-task.ans[0]/task.ans[1])<1e-10){rec.done=true;
   if(task.id==='transfer'){rec.checkedAt ??= Date.now();window.mxLabReview?.(rec.checkedAt);}

@@ -841,6 +841,7 @@ function firstField() {
     });
   } else {
     const inp = inputLabel(box, f.label, 'move', f.kind === 'note' ? 'textarea' : 'input');
+    if (f.kind === 'note') inp.placeholder = 'Черновик по желанию. Далее тренажёр проверит вычисления.';
     inp.value = record.move || '';
     inp.readOnly = !!record.firstOK;
     inp.addEventListener('input', () => {
@@ -856,7 +857,7 @@ function reveal() {
   $('check').hidden = done;
   $('hint').hidden = done || !task.hint;
   $('repair').hidden = done || !record.wrong;
-  $('check').textContent = task.first && !record.firstOK ? 'Зафиксировать первый ход' : 'Проверить';
+  $('check').textContent = task.first?.kind === 'note' && !record.firstOK ? 'Перейти к вычислениям' : task.first && !record.firstOK ? 'Проверить первый ход' : 'Проверить';
   $('next').hidden = i === stages.length - 1;
   $('newTransfer').hidden = i !== stages.length - 1;
   if (done) {
@@ -871,7 +872,7 @@ function reveal() {
       'Ответ принят ' +
       mode +
       '.' +
-      (task.first?.kind === 'note' ? ' Первый ход сохранён для обсуждения.' : '') +
+      (task.first?.kind === 'note' && record.move?.trim() ? ' Черновик первого хода доступен для обсуждения.' : '') +
       proof;
   }
 }
@@ -966,7 +967,7 @@ $('work').addEventListener('submit', (e) => {
         : f.kind === 'pair'
           ? record.pair.length === 0
           : !String(record.move || '').trim();
-    if (empty) {
+    if (empty && f.kind !== 'note') {
       notice('Сначала сделайте свой первый ход.', true);
       return;
     }
@@ -991,7 +992,7 @@ $('work').addEventListener('submit', (e) => {
     reveal();
     notice(
       f.kind === 'note'
-        ? 'Первый ход сохранён. Теперь завершите решение.'
+        ? 'Теперь введите значения. Тренажёр проверит каждый шаг вычисления.'
         : f.kind === 'choice' && record.choice === 2
           ? 'Раскрытие скобок тоже возможно. Сравните его с группировкой по двум квадратным выражениям.'
           : 'Верно. Продолжите решение.',
@@ -1020,11 +1021,6 @@ $('work').addEventListener('submit', (e) => {
       el.focus();
       return;
     }
-  }
-  if (task.proof && !String(record.proof || '').trim()) {
-    notice('Числа верны. Сохраните краткое обоснование для обсуждения с преподавателем.');
-    $('proof').focus();
-    return;
   }
   record.done = true;
   save();

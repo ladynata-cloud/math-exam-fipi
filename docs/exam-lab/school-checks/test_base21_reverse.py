@@ -70,7 +70,7 @@ with sync_playwright() as p:
         url=html.as_uri()
         page.goto(url+'#lesson')
         expect(page.locator('#audit')).to_be_hidden()
-        click(page,'hint');assert 'Сначала' in page.locator('#hmsg').inner_text()
+        click(page,'hint');assert 'цифру десятков' in page.locator('#hmsg').inner_text()
         first(page)
         dial(page,763);click(page,'trial');assert '763 − 367 = 396' in page.locator('#trials').inner_text()
         expect(page.locator('#audit')).to_be_hidden()

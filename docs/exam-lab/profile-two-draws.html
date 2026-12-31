@@ -44,9 +44,9 @@ function renderCase(){
  if(['bag','replace'].includes(c.id)){
   by('startModel').innerHTML='<div class="rack" aria-hidden="true">'+Array.from({length:c.n},(_,i)=>'<span class="chip '+(i<c.g?'':'b')+'">'+(i<c.g?c.good:c.bad)+'</span>').join('')+'</div><p class="legend">'+c.labels+'</p>';
  }
- by('work').innerHTML='<form id="ans"><label for="idea">С чего начнёшь?</label><textarea id="idea" maxlength="300" placeholder="Запиши первый шаг своими словами"></textarea><h2>Вероятность</h2><div class="bar"><div class="slots" id="fraction-fields"><input id="num" inputmode="numeric" aria-label="Числитель" placeholder="числитель"><i></i><input id="den" inputmode="numeric" aria-label="Знаменатель" placeholder="знаменатель"></div><input id="dec" aria-label="Десятичная вероятность" inputmode="decimal" hidden><button type="button" id="notation"></button><button class="primary">Проверить</button></div><button class="choice" id="stuck" type="button">Пока не знаю, как считать</button></form>';
+ by('work').innerHTML='<form id="ans"><label for="idea">Мой первый ход (черновик по желанию)</label><textarea id="idea" maxlength="300" placeholder="Тренажёр проверит вероятность и состав после извлечения"></textarea><h2>Вероятность</h2><div class="bar"><div class="slots" id="fraction-fields"><input id="num" inputmode="numeric" aria-label="Числитель" placeholder="числитель"><i></i><input id="den" inputmode="numeric" aria-label="Знаменатель" placeholder="знаменатель"></div><input id="dec" aria-label="Десятичная вероятность" inputmode="decimal" hidden><button type="button" id="notation"></button><button class="primary">Проверить</button></div><button class="choice" id="stuck" type="button">Пока не знаю, как считать</button></form>';
  switchMode('fraction');by('notation').onclick=()=>{switchMode(mode==='fraction'?'decimal':'fraction');by(mode==='fraction'?'num':'dec').focus()};
- by('stuck').onclick=()=>{const idea=by('idea').value.trim();if(!idea){showFeedback('Запиши, что ты уже знаешь или где возник вопрос.');by('idea').focus();return}
+ by('stuck').onclick=()=>{const idea=by('idea').value.trim();
   turns.answer++;if(turns.answer===1){firstAnswer='Пока не знаю';firstIdea=idea}
   assistance('Какое сочетание двух предметов точно не подходит по условию? Проверь, осталось ли хотя бы что-то ещё за пределами события.');
  };
@@ -69,7 +69,7 @@ function assistance(text){
  by('model').onclick=()=>{helps=2;simulation=0;showModel()};
 }
 function checkAnswer(){
- const idea=by('idea').value.trim(),v=readValue();if(!idea){showFeedback('Сначала запиши свой первый шаг. Можно написать «пока не знаю».');by('idea').focus();return}
+ const idea=by('idea').value.trim(),v=readValue();
  if(!v){showFeedback(mode==='fraction'?'Впиши целые числа в оба поля. Знаменатель должен быть больше нуля.':'Впиши число, например 0,5.');return}
  const [a,b,shown]=v;turns.answer++;if(turns.answer===1){firstAnswer=shown;firstIdea=idea}
  const {num,den}=lens();if(!equal(a,b,num,den)){assistance(correction(a,b));return}
@@ -103,7 +103,7 @@ function finish(){
 }
 function summary(){
  by('stage').textContent='Итог';card.innerHTML='<h1>Запись работы</h1><p>Покажи учителю свой первый ход. Его обоснование проверяется на занятии.</p><div id="rows"></div>';
- results.forEach(r=>{const s=document.createElement('section');s.innerHTML='<hr><h2></h2><p class="idea wrap"></p><p class="evidence"></p><p class="muted"></p>';s.querySelector('h2').textContent=r.title;s.querySelector('.idea').textContent='Первый ход: '+r.idea;const ev=s.querySelector('.evidence');ev.append('Первый ответ: ');
+ results.forEach(r=>{const s=document.createElement('section');s.innerHTML='<hr><h2></h2><p class="idea wrap"></p><p class="evidence"></p><p class="muted"></p>';s.querySelector('h2').textContent=r.title;s.querySelector('.idea').textContent=r.idea?'Мой первый ход: '+r.idea:'';const ev=s.querySelector('.evidence');ev.append('Первый ответ: ');
  const pair=r.answer.match(/^(\d+) \/ (\d+)$/);if(pair){const display=document.createElement('span');display.innerHTML=frac(pair[1],pair[2]);ev.append(display)}else ev.append(r.answer);
  ev.append('. Первый состав: '+r.reason+'.');s.querySelector('.muted').textContent='Попытки: ответ — '+r.answers+', состав — '+r.models+'. Помощь: '+['без подсказки','вопрос','наглядная модель'][r.help]+'.';by('rows').append(s)});
 }
