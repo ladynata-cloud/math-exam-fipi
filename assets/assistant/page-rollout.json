@@ -594,10 +594,10 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/centers.html": {
-      "beforeSha256": "0dcedfc69b228179808bf24bdd6e5e4f7ce00e46bede93968309a91ea1197244",
-      "afterSha256": "40ab86bfc17fb9474197d5732a2dda4c410a8ae4659c3913bd014df148aa22d3",
+      "beforeSha256": "1147bc5d5ab170d380848dada474bd6df6d8a60b7115813488c06ab976f4eb10",
+      "afterSha256": "95f00d76440f715e777fa525224cf1c7cc9c9d85928db67edcb5b7347249f329",
       "placement": "before-head-close",
-      "sourceSha": "da5ae54b7ccd0a73b6a463446086ffbeee3bba14"
+      "sourceSha": "af434c10ec7fef980ed9a0646a78a1a946b0e7f9"
     },
     "geometry-course/atlas/central.html": {
       "beforeSha256": "bfc3621220da576bfdbc9c7ff3dcc4a1bea5d71b3e069e2941431302f6fc5705",
@@ -714,10 +714,10 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/midline.html": {
-      "beforeSha256": "2ce942c0f1fae6f0e609a10b058629563239433c299b8ee9ae588abfaedcac38",
-      "afterSha256": "9bca3e64e3da27f39ccf2348e1d369143e0b9f7e8567572a01af810620966554",
+      "beforeSha256": "d2f095807a9d9cb10829cf4b1dc2a81d24eceb43d39c55d43b71f486de28950f",
+      "afterSha256": "3209bbd8ea578329ad41a43bb85b7dd1b008c6dfff7bd52c323fbef3ac855808",
       "placement": "before-head-close",
-      "sourceSha": "da5ae54b7ccd0a73b6a463446086ffbeee3bba14"
+      "sourceSha": "af434c10ec7fef980ed9a0646a78a1a946b0e7f9"
     },
     "geometry-course/atlas/movement.html": {
       "beforeSha256": "b656d2d669b852bf8898e2c20665f713e59f3316553a0e528e2de64d8d625a8b",
@@ -768,10 +768,10 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/projections.html": {
-      "beforeSha256": "f5729145ebb5c4bc7cd8df89ae8850a95b1d999aa68e101971db8b8bfa675c59",
-      "afterSha256": "09cd6f495321ab8c25cd8256707fdbd3b47d828bcef7f36b7c4711bfbae30e18",
+      "beforeSha256": "dce7571a597313b0be25c7b1f823a771a653c4b9ba5e049c437f1cd401474b17",
+      "afterSha256": "3114243131649534125acf0e8868cfdb630e9c6b9eb1bfcee3178a32416fd148",
       "placement": "before-head-close",
-      "sourceSha": "da5ae54b7ccd0a73b6a463446086ffbeee3bba14"
+      "sourceSha": "af434c10ec7fef980ed9a0646a78a1a946b0e7f9"
     },
     "geometry-course/atlas/pythagoras.html": {
       "beforeSha256": "2f5fd4b3a17c4c95a01dbc57d52e08cafeda3f5c297e451798d2b6336ce4473a",
@@ -810,10 +810,10 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/similarity-measure.html": {
-      "beforeSha256": "bcdd75e654b73ab55961ebabc5e19cbec4ac60c20750d1c4ab8d8411b7f16e6b",
-      "afterSha256": "f3b92381e0ec35d89f7f0e393c17a6aebc840998db411bd0cbde717e3d16a8b2",
+      "beforeSha256": "3cfa81dbbd350bc7f9e0b7c78809a26702c60c61b101cc777b27b12a1017c636",
+      "afterSha256": "b5c92fc6ce3e987906d2540db2db50a59d5d52e9cd0a028d4a8a6cfcb24c74b7",
       "placement": "before-head-close",
-      "sourceSha": "da5ae54b7ccd0a73b6a463446086ffbeee3bba14"
+      "sourceSha": "af434c10ec7fef980ed9a0646a78a1a946b0e7f9"
     },
     "geometry-course/atlas/similarity-method.html": {
       "beforeSha256": "b62be6c44d753a916242062011429cb17b1276591ea29b8b7618d68499a6286e",
@@ -822,16 +822,16 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/similarity-signs.html": {
-      "beforeSha256": "e4be4ce8d3e58a3e93ca9d5e0788c0fce1300851ec7d8e73767a06c56dbc1058",
-      "afterSha256": "0ade698a201e531f71b251b52e326d1ebc1fc98d5dcc2a799d50ba9f8aea843c",
+      "beforeSha256": "f0a47f0e384b257044a0dfdb904ec8123bb60a481129c00e4b44b8493c049802",
+      "afterSha256": "5521396ace9b721e81fe89adc220c7e427aeecab7d5cb8c60f128d4d29187be4",
       "placement": "before-head-close",
-      "sourceSha": "da5ae54b7ccd0a73b6a463446086ffbeee3bba14"
+      "sourceSha": "af434c10ec7fef980ed9a0646a78a1a946b0e7f9"
     },
     "geometry-course/atlas/similarity.html": {
-      "beforeSha256": "432f86f1788756737835a379f9506f380de2d85e583af9542262f9d4526e42e3",
-      "afterSha256": "56d77b53de2837ad54d96f3340ac054131fc1554021fbcee807b4b6661e3acaf",
+      "beforeSha256": "b0edffb7b6483026b975c30a6ca5954263852d30569b2486ebcdee1abc9dc9c2",
+      "afterSha256": "fc53af67afe104634fed07db7761d6fbba3d96bd40d2e61ac2ae5e59823c1b56",
       "placement": "before-head-close",
-      "sourceSha": "da5ae54b7ccd0a73b6a463446086ffbeee3bba14"
+      "sourceSha": "af434c10ec7fef980ed9a0646a78a1a946b0e7f9"
     },
     "geometry-course/atlas/sine-rule.html": {
       "beforeSha256": "5881748feeb52f0afa8d2d2e295dbabcc0505bed108b6f15da69afda1afea248",
@@ -894,10 +894,10 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/trig-right.html": {
-      "beforeSha256": "8675732d3d9600a423c9f189b7ed86d2164fcc682807358340627c311eef1a4e",
-      "afterSha256": "f675fb15cd0a7f20fd63b32da47e417480d690ea5afcbc47f195d834cdb2a1fb",
+      "beforeSha256": "1332811bc8f87b77f6f630e3113f32007f5a5fc1561c5d8cdadca897e8006b34",
+      "afterSha256": "2c2f4bf344f36d22e4e3a525977cc2b1d4268f23924972c0052217de27aefa2f",
       "placement": "before-head-close",
-      "sourceSha": "da5ae54b7ccd0a73b6a463446086ffbeee3bba14"
+      "sourceSha": "af434c10ec7fef980ed9a0646a78a1a946b0e7f9"
     },
     "geometry-course/atlas/vector-add.html": {
       "beforeSha256": "0b814828bcbcafdcc8fd1ea8ae593a5b42c1190011dc38b461139fafbc459e3c",
@@ -11965,7 +11965,7 @@
     },
     {
       "previousSourceSha": "c836914689950eb787cd44723d630c82da0faff5",
-      "sourceBaseSha": "da5ae54b7ccd0a73b6a463446086ffbeee3bba14",
+      "sourceBaseSha": "af434c10ec7fef980ed9a0646a78a1a946b0e7f9",
       "task": "docs/tasks/ATANASYAN_FIELD_CHECK.md",
       "changedPaths": [
         "geometry-course/atlas/centers.html"
@@ -11981,7 +11981,7 @@
     },
     {
       "previousSourceSha": "c836914689950eb787cd44723d630c82da0faff5",
-      "sourceBaseSha": "da5ae54b7ccd0a73b6a463446086ffbeee3bba14",
+      "sourceBaseSha": "af434c10ec7fef980ed9a0646a78a1a946b0e7f9",
       "task": "docs/tasks/ATANASYAN_FIELD_CHECK.md",
       "changedPaths": [
         "geometry-course/atlas/midline.html"
@@ -11997,7 +11997,7 @@
     },
     {
       "previousSourceSha": "c836914689950eb787cd44723d630c82da0faff5",
-      "sourceBaseSha": "da5ae54b7ccd0a73b6a463446086ffbeee3bba14",
+      "sourceBaseSha": "af434c10ec7fef980ed9a0646a78a1a946b0e7f9",
       "task": "docs/tasks/ATANASYAN_FIELD_CHECK.md",
       "changedPaths": [
         "geometry-course/atlas/projections.html"
@@ -12013,7 +12013,7 @@
     },
     {
       "previousSourceSha": "c836914689950eb787cd44723d630c82da0faff5",
-      "sourceBaseSha": "da5ae54b7ccd0a73b6a463446086ffbeee3bba14",
+      "sourceBaseSha": "af434c10ec7fef980ed9a0646a78a1a946b0e7f9",
       "task": "docs/tasks/ATANASYAN_FIELD_CHECK.md",
       "changedPaths": [
         "geometry-course/atlas/similarity-measure.html"
@@ -12029,7 +12029,7 @@
     },
     {
       "previousSourceSha": "c836914689950eb787cd44723d630c82da0faff5",
-      "sourceBaseSha": "da5ae54b7ccd0a73b6a463446086ffbeee3bba14",
+      "sourceBaseSha": "af434c10ec7fef980ed9a0646a78a1a946b0e7f9",
       "task": "docs/tasks/ATANASYAN_FIELD_CHECK.md",
       "changedPaths": [
         "geometry-course/atlas/similarity-signs.html"
@@ -12045,7 +12045,7 @@
     },
     {
       "previousSourceSha": "c836914689950eb787cd44723d630c82da0faff5",
-      "sourceBaseSha": "da5ae54b7ccd0a73b6a463446086ffbeee3bba14",
+      "sourceBaseSha": "af434c10ec7fef980ed9a0646a78a1a946b0e7f9",
       "task": "docs/tasks/ATANASYAN_FIELD_CHECK.md",
       "changedPaths": [
         "geometry-course/atlas/similarity.html"
@@ -12061,7 +12061,7 @@
     },
     {
       "previousSourceSha": "c836914689950eb787cd44723d630c82da0faff5",
-      "sourceBaseSha": "da5ae54b7ccd0a73b6a463446086ffbeee3bba14",
+      "sourceBaseSha": "af434c10ec7fef980ed9a0646a78a1a946b0e7f9",
       "task": "docs/tasks/ATANASYAN_FIELD_CHECK.md",
       "changedPaths": [
         "geometry-course/atlas/trig-right.html"
