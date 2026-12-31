@@ -3,6 +3,18 @@ import '../ege-profil/exam-map.js';
 import {steps} from './atlas-profile-steps.js';
 
 const exam = window.ProfileExamMap;
+const workshops = new Map([
+  [14, 'Угол с плоскостью'], [17, 'Площади в трапеции'],
+  [18, 'Параметр на отрезке'], [19, 'Как доказать максимум']
+]);
+
+function practiceURL(n, stage) {
+  const url = new URL(location.href);
+  url.searchParams.set('ege', n);
+  if (stage) url.searchParams.set('proof', stage);
+  else url.searchParams.delete('proof');
+  return url.pathname + url.search + '#10-11';
+}
 
 function diagram(n) {
   const ink = '#142e42', sea = '#06665c', rust = '#b85219';
@@ -147,6 +159,11 @@ function addTools(el, n) {
     <details><summary>Разбор</summary><p>${steps[n].solution}</p></details>
     <a href="${exam.href(n)}">Тренировать № ${n} →</a>
   </div>`);
+  if (workshops.has(n)) {
+    el.insertAdjacentHTML('beforeend', `<a class="ap-workshop" data-practice href="${practiceURL(n,'try')}">
+      <strong>От опыта до самостоятельного решения →</strong>${workshops.get(n)} · № ${n}
+    </a>`);
+  }
 }
 
 export function mount(page) {
@@ -182,6 +199,13 @@ export function mount(page) {
   host.className = 'ap-work';
   tangent.before(picker, host);
   host.append(tangent);
+  const sidebar = page.querySelector('.at-aside');
+  sidebar.querySelector('h2').insertAdjacentHTML('afterend',
+    `<nav class="ap-lessons" aria-label="От опыта до доказательства">
+      <strong>От опыта до доказательства</strong>
+      ${[...workshops].map(([n, name]) =>
+        `<a data-practice href="${practiceURL(n,'try')}"><b>№ ${n}</b> ${name}</a>`).join('')}
+    </nav>`);
   tangent.querySelector('.at-meta').innerHTML = '№ 8 <span>/</span> Производная';
   addTools(tangent, 8);
   const related = document.createElement('button');
@@ -192,8 +216,16 @@ export function mount(page) {
     numbers[active-1].focus({preventScroll:true});
     picker.scrollIntoView({block:'start'});
   });
-  let active;
+  const notice = document.createElement('p');
+  notice.className = 'ap-notice';
+  notice.setAttribute('role','status');
+  let active, version = 0;
   function choose(n, remember = true) {
+    if (remember) {
+      version++;
+      notice.textContent = '';
+      history.replaceState(history.state, '', practiceURL(n));
+    }
     menu.value = String(n);
     if (active === n) return;
     const item = exam.get(n);
@@ -213,14 +245,8 @@ export function mount(page) {
       b.tabIndex = i+1 === n ? 0 : -1;
     });
     active = n;
-    if (remember) {
-      const url = new URL(location.href);
-      url.searchParams.set('ege', n);
-      url.hash = '10-11';
-      history.replaceState(history.state, '', url);
-      if (innerWidth <= 760 && picker.getBoundingClientRect().top > 100)
-        picker.scrollIntoView({block:'start'});
-    }
+    if (remember && innerWidth <= 760 && picker.getBoundingClientRect().top > 100)
+      picker.scrollIntoView({block:'start'});
   }
   menu.addEventListener('change', () => choose(Number(menu.value)));
   numbers.forEach((button, i) => {
@@ -235,10 +261,61 @@ export function mount(page) {
       numbers[j].focus();
     });
   });
-  function fromAddress() {
-    const requested = new URLSearchParams(location.search).get('ege');
-    choose(exam.get(requested)?.number || 8, false);
+  // Keep the original question and the student's work in memory between stages.
+  const views = new Map();
+  const panel = document.createElement('section');
+  panel.className = 'pw';
+  panel.hidden = true;
+  page.prepend(notice, panel);
+  async function fromAddress(focus = false) {
+    const request = ++version;
+    const params = new URLSearchParams(location.search);
+    const n = exam.get(params.get('ege'))?.number || 8;
+    const stage = params.get('proof');
+    choose(n, false);
+    notice.textContent = '';
+    if (workshops.has(n) && ['try','steps','solve','again'].includes(stage)) {
+      try {
+        if (!views.has(n)) {
+          notice.textContent = 'Загружаем задание № ' + n + '…';
+          const [engine, data] = await Promise.all([
+            import('./profile-workshops/workshop.js'), import(`./profile-workshops/${n}.js`)
+          ]);
+          if (request !== version) return;
+          views.set(n, engine.createWorkshop(data, n, s => practiceURL(n, s), exam.href(n)));
+        }
+        const view = views.get(n);
+        view.show(stage);
+        if (panel.firstChild !== view.root) panel.replaceChildren(view.root);
+        notice.textContent = '';
+        picker.hidden = host.hidden = sidebar.hidden = true;
+        panel.hidden = false;
+        if (location.hash === '#10-11' && !page.hidden) {
+          if (focus) view.root.querySelector('h2').focus({preventScroll:true});
+          panel.scrollIntoView({block:'start'});
+        }
+        return;
+      } catch {
+        if (request !== version) return;
+        notice.textContent = 'Не удалось открыть занятие. Обнови страницу или продолжи в курсе ниже.';
+      }
+    }
+    panel.hidden = true;
+    picker.hidden = host.hidden = sidebar.hidden = false;
+    if (focus && !page.hidden) {
+      host.querySelector('.ap-workshop')?.focus({preventScroll:true});
+      picker.scrollIntoView({block:'start'});
+    }
   }
+  page.addEventListener('click', event => {
+    const link = event.target.closest('a[data-practice]');
+    if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey ||
+        event.altKey || event.metaKey) return;
+    event.preventDefault();
+    if (panel.hidden) history.pushState(history.state, '', link.href);
+    else history.replaceState(history.state, '', link.href);
+    fromAddress(true);
+  });
   fromAddress();
-  window.addEventListener('popstate', fromAddress);
+  window.addEventListener('popstate', () => fromAddress());
 }
