@@ -289,9 +289,15 @@ html{color-scheme:light dark}body{margin:0;padding:16px 10px;background:light-da
       [...first.parentElement.querySelectorAll('.toplinks > a')].find(a => a.origin === location.origin && a.pathname === '/');
     if (geometryHome) {
       // The atlas already links to the same course twice. Use its existing two header slots.
-      geometryHome.before(host);
-      first.replaceWith(geometryHome);
+      const column = document.createElement('div');
+      column.style.cssText = 'display:flex;flex-direction:column;align-items:flex-start;flex:none';
+      first.replaceWith(column);
+      column.append(geometryHome, host);
       geometryHome.classList.add('brand');
+      geometryHome.style.font = 'bold 16px/1 Georgia, serif';
+      const style = document.createElement('style');
+      style.textContent = 'header.topbar .brand:has(>.mark)::before{content:none!important}';
+      document.head.append(style);
       geometryHome.setAttribute('href', '/');
       geometryHome.target = '_self';
       const brandLink = shadow.querySelector('.brand');
