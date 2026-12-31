@@ -38,9 +38,12 @@
     const nav = shadow.querySelector('nav');
     shadow.querySelector('.brand').setAttribute('href', home);
     // Reuse the position of the existing masthead when its first link leads home.
-    const first = document.querySelector('header a[href]');
+    const examHome = document.querySelector('body > nav.oge-wayfinding:not([hidden]) > a[href="/"]');
+    const examBar = examHome?.getBoundingClientRect().height ? examHome.parentElement : null;
+    const first = examBar ? examHome : document.querySelector('.reader-parent a.path-home') || document.querySelector('header a[href]');
     const brand = first && first.origin === location.origin && /^\/(index\.html)?$/.test(first.pathname) &&
-      /MathExam/i.test(first.textContent) && first.getBoundingClientRect().height && first.getBoundingClientRect().top < 80;
+      (examBar || /MathExam/i.test(first.textContent) && (first.matches('.path-home') ||
+       first.getBoundingClientRect().height && first.getBoundingClientRect().top < 80));
     const courseReturn = brand && first.closest('.reader-parent')?.querySelector(':scope > a[href]');
     const cabinetHeader = cabinet && first?.closest('.app-header, .parent-header');
     if (cabinetHeader && first.matches('.brand')) {
@@ -55,6 +58,11 @@
     } else if (brand) {
       // Keep the authored link interactive for its existing callers and handlers.
       const label = shadow.querySelector('.brand');
+      if (examBar) {
+        first.setAttribute('aria-label', 'Главная');
+        first.textContent = 'MathExam';
+        first.style.order = '-1';
+      }
       if (!first.querySelector('.logo-mark')) {
         const existingMark = first.querySelector('.brand-mark') ||
           [...first.children].find(child => /^[∑Σ]$/.test(child.textContent.trim()));
@@ -73,10 +81,19 @@
       }
       if (!first.hasAttribute('aria-label')) first.setAttribute('aria-label', 'На главную MathExam');
       first.title = 'На главную MathExam';
-      if (courseReturn) {
+      if (examBar) {
+        examBar.append(host);
+        host.dataset.compact = '';
+        first.style.setProperty('font', 'bold 15px/1 Georgia, serif', 'important');
+        first.style.setProperty('text-decoration', 'none', 'important');
+        first.style.gap = '5px';
+        const mark = first.querySelector('[aria-hidden="true"]');
+        mark.style.cssText += ';width:22px;height:22px;font-size:16px';
+      } else if (courseReturn) {
         // Keep the logo, course return and history button on the existing line.
         const row = courseReturn.parentElement;
-        row.style.columnGap = '6px';
+        row.style.columnGap = '4px';
+        row.style.flexWrap = 'nowrap';
         first.style.cssText += ';display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:16px';
         const mark = first.querySelector('[aria-hidden="true"]');
         if (mark) mark.style.cssText += ';width:21px;height:21px;font-size:16px';
@@ -89,6 +106,7 @@
         // squeeze the board controls and the topic menu on small screens.
         const group = document.createElement('span');
         group.className = 'mx-return-brand-group';
+        group.style.display = 'inline-flex';
         const style = document.createElement('style');
         style.textContent = '.mx-return-brand-group{display:inline-flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:100%}@media(min-width:760px){.mx-return-brand-group{flex-direction:row;align-items:center;gap:10px}}';
         document.head.append(style);
@@ -163,7 +181,7 @@
           else location.assign(url.href);
         };
         nav.append(back);
-      } else if (!isHome && !courseReturn && parent.pathname !== '/' &&
+      } else if (!isHome && !courseReturn && !examBar && parent.pathname !== '/' &&
                  parent.pathname !== location.pathname.replace(/index\.html$/, '')) {
         nav.append(sectionLink);
       }

@@ -989,7 +989,7 @@
     if (!row) return;
     const narrow = root.matchMedia('(max-width:600px)');
     const styles = element('style', `
-      #maxexam-public-assistant[data-oge-inline] + nav.oge-wayfinding{flex-wrap:nowrap!important;column-gap:4px!important;padding-inline:54px 6px!important}
+      #maxexam-public-assistant[data-oge-inline] + nav.oge-wayfinding{flex-wrap:nowrap!important;column-gap:4px!important;padding-inline:6px 54px!important}
       #maxexam-public-assistant[data-oge-inline] + nav.oge-wayfinding > a{padding:0 2px!important;line-height:1.2!important;min-width:0}
       #oge-book-step+.bk-course .bk-return:has(>#maxexam-public-assistant[data-oge-inline]) a{width:auto}
     `);

@@ -42,7 +42,7 @@ const ok=(value,label)=>{assert.ok(value,label);checks++;};
    ok(await page.evaluate(()=>localStorage.length)===0,'browsing root routes is read-only '+width);
    await page.goto(lesson+'#lesson=box');await page.locator('#answer').waitFor();await fits(width+' box');
    const bounds=await page.locator('#answerForm button[type=submit]').boundingBox();
-   ok(bounds&&bounds.y>=0&&bounds.y+bounds.height<=900,'box answer and check button fit first viewport '+width);
+   ok(bounds&&bounds.y>=0&&bounds.y+bounds.height<=900,'box answer and check button fit first viewport '+width+' '+JSON.stringify(bounds));
    ok(await page.locator('.task-support svg').isVisible(),'box givens remain visible '+width);
    ok(await page.locator('a[href*="oge-course"]').count()===0,'EGE lesson has no unrelated OGE return '+width);
    if(shots)await page.screenshot({path:path.join(shots,'journey-'+width+'-box.png'),fullPage:false});
