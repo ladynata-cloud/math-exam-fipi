@@ -222,10 +222,10 @@
       "placement": "before-head-close"
     },
     "books/index.html": {
-      "beforeSha256": "1a3e200be4afa4a53b98e6bac5f3b603731986f832c3ff5a7391b465d55b097a",
-      "afterSha256": "4dc108b6d3ed20b2a739ae50535f17b9abdbd6edad1ba0846d4584f8a658fc18",
+      "beforeSha256": "c55b6b7c9fef05d4ee926bbc2e60cbab29883870a699922c995879fe7c71d185",
+      "afterSha256": "3e3ee438a66d3b60f9ad9a40b02e71e03c6e6ba32b6bc1e5a4d5c275eac935bc",
       "placement": "before-head-close",
-      "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142"
+      "sourceSha": "e8f705273f5283f886139720cc243505a55f2387"
     },
     "courses/vilenkin-5-part-1/index.html": {
       "beforeSha256": "384cf52aa78492c12001364e49fc891ac8acb18369b79c21ca3f827e8a3ef648",
@@ -11850,6 +11850,22 @@
       },
       "reason": "Bind revised search copy to the reviewed Atanasyan course source with the exact navigator pair.",
       "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142",
+      "sourceBaseSha": "e8f705273f5283f886139720cc243505a55f2387",
+      "task": "docs/tasks/teacher-understanding-20261231.md",
+      "changedPaths": [
+        "books/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "1a3e200be4afa4a53b98e6bac5f3b603731986f832c3ff5a7391b465d55b097a",
+        "afterSha256": "4dc108b6d3ed20b2a739ae50535f17b9abdbd6edad1ba0846d4584f8a658fc18",
+        "placement": "before-head-close",
+        "sourceSha": "ccccf3fc4b5f21c3f3004bc8cdd4a88a90e23142"
+      },
+      "reason": "Add a teacher guide link to the school mathematics library.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],
   "coverageUpdates": [
