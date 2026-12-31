@@ -1,8 +1,13 @@
+# 31 декабря 2026 — практикум внутри четырёх занятий
+
+- В [№1399](https://github.com/ladynata-cloud/math-exam-fipi/pull/1399) исправлена видимость отклика опыта. [Pages опубликовал f6f3989c](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52952051873). На сайте сверены одиннадцать файлов, проверены опыты, короткие задачи и двенадцать переходов с возвратом.
+- [Практикум А и Б](tasks/2026-12-31-profile-pairs.md) подготовлен отдельным выпуском. [Прямые ссылки, действия на моделях, проверка ошибок и материалы для класса](reports/profile-pairs/README.md). Итог публикации фиксируется в PR и журнале Pages.
+
 # 31 декабря 2026 — от ленты к самостоятельной задаче
 
 - [Первая задача на главной №1397](https://github.com/ladynata-cloud/math-exam-fipi/pull/1397) опубликована [сборкой 32b1f51c](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52948354424). Содержимое 14 публичных адресов сверено с коммитом. Проверены оба маршрута с главной и работа на узком экране.
 - Успешны также публикации [пособия №1398](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52950185360) и [мобильных пояснений ЕГЭ №1399](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52952051873). Новую ссылку на стили из №1399 не распознавал генератор фиксированных изданий. В следующей задаче проверено точное восстановление предыдущих версий главной без изменения книг.
-- В [сборку 9d08f4cd](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52959010384) вошли новый вход в ЕГЭ и конструктор для учителей. [Выбор действия в задачах на дроби](tasks/FRACTION_STORIES.md) проходит повторную проверку на этой базе в [№1403](https://github.com/ladynata-cloud/math-exam-fipi/pull/1403).
+- В [сборку 9d08f4cd](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52959010384) вошли новый вход в ЕГЭ и конструктор для учителей. [Выбор действия в задачах на дроби](tasks/FRACTION_STORIES.md) проходит повторную проверку в [№1403](https://github.com/ladynata-cloud/math-exam-fipi/pull/1403) с учётом конструктора и [практикума №1405](https://github.com/ladynata-cloud/math-exam-fipi/pull/1405).
 
 # 31 декабря 2026 — первая задача на главной
 

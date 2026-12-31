@@ -650,17 +650,29 @@ PUBLIC_AUTHOR_LINKS = (
     '      <a href="/pedagogam/konstruktor/">Конструктор тренажёров без кода</a>\n'
     '      <a href="/pedagogam/konstruktor/#site">Собрать сайт для класса</a>\n'
 )
-PUBLIC_RIBBON_HOME_SHA = "51844d5aeed30ce13bd590868efc333185c0da2743b49f6755f67c09c5e5c920"
+PUBLIC_PAIRS_HOME_SHA = "2a6791f852f7715f11a532ba19796d357c7795d51736bc09a66f2ba1b51eba84"
+PUBLIC_RIBBON_HOME_SHA = "e7e7ccb841e94032451d6117418fb0f18046f47f08e2c8ba9d7f94e53b1d5a2b"
 
 
 def _undo_home_ribbon(text):
-    # Only the public JS cache key changed since #1401. Authenticate both pages.
+    # Only the public JS cache key changed since #1405. Authenticate both pages.
     if sha(text.encode()) != PUBLIC_RIBBON_HOME_SHA:
         return text
     previous = text.replace("/assets/atlas-entrance.js?v=20261231ribbon",
                             "/assets/atlas-entrance.js?v=20261231author", 1)
+    if sha(previous.encode()) != PUBLIC_PAIRS_HOME_SHA:
+        raise ValueError("Public school journey changed; ribbon did not restore #1405 home")
+    return previous
+
+
+def _undo_home_pairs(text):
+    # #1405 changed the stylesheet key while retaining both #1401 teacher links.
+    if sha(text.encode()) != PUBLIC_PAIRS_HOME_SHA:
+        return text
+    previous = text.replace("/assets/atlas-entrance.css?v=20261231pairs",
+                            "/assets/atlas-entrance.css?v=20261231proof", 1)
     if sha(previous.encode()) != PUBLIC_AUTHOR_HOME_SHA:
-        raise ValueError("Public school journey changed; ribbon did not restore #1401 home")
+        raise ValueError("Public school journey changed; pairs did not restore #1401 home")
     return previous
 
 
@@ -689,6 +701,7 @@ def _undo_home_proof(text):
 
 def _undo_home_lesson(text):
     text = _undo_home_ribbon(text)
+    text = _undo_home_pairs(text)
     text = _undo_home_author(text)
     text = _undo_home_proof(text)
     if sha(text.encode()) != PUBLIC_FIRST_LESSON_SHA:
