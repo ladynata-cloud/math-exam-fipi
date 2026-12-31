@@ -49,7 +49,13 @@ const examples = {
     { unit: '', solve: ([a, b]) => (b ** 2 - a ** 2) / (b - a),
       errors: [2 * 3, 2 * 2.5, -5.5, 2.5 ** 2 - 3 ** 2] },
     { unit: '', solve: ([slope]) => slope / 2,
-      errors: [-5, 2.5, 4, 2.5 ** 2] }
+      errors: [-5, 2.5, 4, 2.5 ** 2] },
+    { unit: '', solve: ([m, a]) => {
+        // For a quadratic the symmetric secant gives the exact tangent slope.
+        const f = x => x ** 2 + m * x;
+        const h = 0.25;
+        return (f(a + h) - f(a - h)) / (2 * h);
+      }, errors: [2 * 2, 2 ** 2 + 2.5 * 2, 2.5, (3 ** 2 + 2.5 * 3) - (2 ** 2 + 2.5 * 2)] }
   ],
   section: [
     { unit: '', solve: ([, , x1, y1, z1, x2, y2, z2]) =>
@@ -60,16 +66,29 @@ const examples = {
         const y10 = t * 10 - x * 10 - z * 10;
         assert.ok(y10 >= 0 && y10 <= 10);
         return Math.hypot(10 * (vx - x), vy * 10 - y10, 10 * (vz - z)) / 10;
-      }, errors: [0.6, 1, 1.6, -0.4] }
+      }, errors: [0.6, 1, 1.6, -0.4] },
+    { unit: '', solve: ([low, high, t]) => {
+        // Fix two coordinates and vary the third along each of the three axes.
+        // A shared endpoint still disqualifies the whole edge.
+        let length = 0, touched = 0;
+        for (let axis = 0; axis < 3; axis++) {
+          for (const u of [low, high]) for (const v of [low, high]) {
+            if (t < u + v + low || t > u + v + high) length += high - low;
+            else touched++;
+          }
+        }
+        assert.equal(touched, 9);
+        return length;
+      }, errors: [12 - 9, 9 * 2.5, 12 * 2.5, 6 * 2.5] }
   ]
 };
 
-test('six topics, sixteen different prompts and 65 targeted incorrect answers', () => {
+test('six topics, eighteen different prompts and 73 targeted incorrect answers', () => {
   assert.deepEqual(Object.keys(bank).sort(), Object.keys(examples).sort());
   const tasks = Object.values(bank).flat();
-  assert.equal(tasks.length, 16);
-  assert.equal(new Set(tasks.map(t => t.prompt)).size, 16);
-  assert.equal(tasks.reduce((n, t) => n + Object.keys(t.errors).length, 0), 65);
+  assert.equal(tasks.length, 18);
+  assert.equal(new Set(tasks.map(t => t.prompt)).size, 18);
+  assert.equal(tasks.reduce((n, t) => n + Object.keys(t.errors).length, 0), 73);
 });
 
 for (const [topic, tasks] of Object.entries(examples)) {
@@ -266,4 +285,46 @@ test('only probabilities accept percent notation as a fraction, with no rounding
   assert.ok(quantity('8,5 шт.','мин').unitError);
   assert.ok(matchesExact(probability('45,'+'0'.repeat(41)+'%'),0.45));
   assert.ok(quantity('45,'+'0'.repeat(42)+'%','',true).formatError);
+});
+
+test('secant slopes use a signed nonzero run, final slope uses the limit', () => {
+  const cases=config.derivative.cases;
+  const answers=new Set();
+  for (const [a,h] of cases){
+    assert.notEqual(h,0);
+    const f=x=>x*x;
+    const derivative=(f(a+0.25)-f(a-0.25))/0.5;
+    const row=[f(a),f(a+h),(f(a+h)-f(a))/h,derivative];
+    checkSteps('derivative',[a,h],row);
+    assert.notEqual(row[2],row[3]);
+    answers.add(row.join('/'));
+  }
+  assert.equal(answers.size,cases.length);
+  assert.ok(cases.some(([,h])=>h<0&&h>-1)&&cases.some(([,h])=>h>1));
+  const [a,h]=cases[1];
+  assert.ok(h!==1&&a*a!==2*a&&h!==-2*a,'first direct problem must distinguish height, rise and slope');
+});
+
+test('plane through three cube corners touches nine edges, never count a shared endpoint twice', () => {
+  const corners=Array.from({length:8},(_,i)=>[i&1,(i>>1)&1,(i>>2)&1]);
+  const sum=p=>p[0]+p[1]+p[2];
+  const signatures=new Set();
+  for(const [t] of config.section.cases){
+    let untouched=0;
+    const points=new Set();
+    for(const a of corners)for(const b of corners){
+      const delta=b.map((value,i)=>value-a[i]);
+      if(sum(delta)!==1||delta.some(v=>v<0))continue;
+      const run=t-sum(a);
+      if(run<0||run>1){untouched++;continue}
+      points.add(a.map((value,i)=>value+delta[i]*run).join(','));
+    }
+    const edgePoint=[...points].map(row=>row.split(',').map(Number)).find(
+      ([x,y,z])=>t<=1?y===0&&z===0:x===1&&y===(t>2?1:0));
+    const row=[points.size,edgePoint[t<=1?0:2],corners.filter(p=>sum(p)<t).length,untouched];
+    checkSteps('section',[t],row);
+    signatures.add(row.join('/'));
+    if(t===1||t===2)assert.deepEqual([points.size,12-untouched],[3,9]);
+  }
+  assert.equal(signatures.size,config.section.cases.length);
 });

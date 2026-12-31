@@ -77,16 +77,55 @@ function core(){
   st("Какова вероятность оранжевого шара? Можно записать в процентах или дробью.",o/(g+o),`Сравни число оранжевых шаров с общим количеством ${g+o}.`,
    g===o?"Оба цвета представлены поровну, шансы одинаковы.":"Шар может быть только одного из двух цветов. Вероятности этих событий в сумме равны 1.",
    g===o?{}:{[g/(g+o)]:"Это доля зелёных шаров. Какая часть приходится на оставшиеся шары?"})]},
- derivative:{title:"От секущей к касательной",level:"10–11 класс",intro:"Приближай вторую точку к первой. Наблюдай, к чему стремится наклон секущей.",link:"/ege-profil/trainers/derivative-t8.html",linkLabel:"Производная, ЕГЭ профиль",cases:[[1],[2],[-1],[-2],[0],[3],[-3],[1.5],[-1.5]],problem:([a])=>`Функция f(x) = x². Точка A имеет абсциссу ${fmt(a)}. Найди f′(${fmt(a)}).`,steps:([a])=>[
- st("Найди ординату A, то есть f(a).",a*a,`Возведи ${fmt(a)} в квадрат.`,"A лежит на параболе."),
- st("Возьмём B при x = a + 1. Найди её ординату.",(a+1)**2,`Возведи ${fmt(a+1)} в квадрат.`,"B тоже лежит на параболе."),
- st("Найди угловой коэффициент секущей AB (при h = 1).",2*a+1,`Вычти ${fmt(a*a)} из ${fmt((a+1)**2)}; разность абсцисс равна 1.`,"Наклон секущей — отношение приращения y к приращению x."),
- st("К чему стремится наклон 2a + h при h → 0? Это f′(a).",2*a,`Подставь a = ${fmt(a)} в 2a.`, "Для x² производная равна 2x. При h = 0 секущая не определена; касательная имеет предельный наклон.",{[2*a+1]:"Это наклон секущей при h = 1, а нужен предел при h → 0."})]},
- section:{title:"Сечения куба",level:"10–11 класс",intro:"Перемещай плоскость x + y + z = t. Следи за тем, какие рёбра она пересекает.",link:"/stereo-course/sections/",linkLabel:"Курс построения сечений",cases:[[1.5],[0.5],[2.5],[1.25],[2.75],[0.25],[1.75],[2],[1]],problem:([t])=>`Единичный куб 0 ≤ x,y,z ≤ 1. Секущая плоскость x + y + z = ${fmt(t)}.`,steps:([t])=>[
- st("Сколько различных точек пересечения с рёбрами имеет эта плоскость?",section(t).length,"Проследи пересечённые рёбра. Общую вершину куба считай только один раз.","Вершины сечения лежат на рёбрах куба."),
- t<=1?st("На ребре y = 0, z = 0 найди координату x точки пересечения.",t,"Подставь y = 0 и z = 0 в уравнение плоскости.","Точка должна одновременно лежать на ребре и в секущей плоскости."):t<=2?st("На ребре x = 1, y = 0 найди координату z точки пересечения.",t-1,"Подставь x = 1 и y = 0 в уравнение плоскости.","Точку сечения определяет пересечение ребра и плоскости."):st("На ребре x = 1, y = 1 найди координату z точки пересечения.",t-2,"Подставь x = 1 и y = 1 в уравнение плоскости.","Координата должна принадлежать отрезку от 0 до 1."),
- st("Сколько сторон у полученного многоугольника?",section(t).length,"Соедини соседние точки в общих гранях. Число сторон равно числу вершин.","Сторона сечения лежит в плоскости грани куба."),
- st("Каково наибольшее возможное число сторон у сечения куба плоскостью?",6,"У куба шесть граней. Одна плоскость пересекает каждую грань не более чем по одному отрезку.","Шестиугольник возможен. Сечение не может иметь больше шести сторон.")]},
+ derivative:{title:"От секущей к касательной",level:"10–11 класс",intro:"Приближай вторую точку к первой. Наблюдай, к чему стремится наклон секущей.",link:"/ege-profil/trainers/derivative-t8.html",linkLabel:"Производная, ЕГЭ профиль",cases:[[1,1],[1.5,-.5],[-1,.5],[-2,-.5],[0,-1],[3,-1],[-3,1.5],[2,-.5],[-1.5,-.5]],
+ problem:([a,h])=>`Функция f(x) = x². У точки A абсцисса a = ${fmt(a)}, у B она равна a + h, где h = ${fmt(h)}. Найди f′(${fmt(a)}).`,
+ steps:([a,h])=>{
+  const x=a+h,ya=a*a,yb=x*x,k=2*a+h,dy=yb-ya;
+  const n=u=>u<0?`(${fmt(u)})`:fmt(u);
+  return [
+   st("Найди ординату A, то есть f(a).",ya,`Возведи ${n(a)} в квадрат.`,`Ордината A равна ${n(a)}² = ${fmt(ya)}.`),
+   st("Какова ордината B?",yb,`Найди абсциссу B. К ${fmt(a)} прибавь ${n(h)}. Теперь возведи результат в квадрат.`,
+    `Абсцисса B равна ${fmt(x)}, поэтому f(${fmt(x)}) = ${fmt(yb)}.`,
+    x===yb?{}:{[x]:"Это абсцисса точки B. Что нужно сделать с ней, чтобы получить ординату?"}),
+   st("Чему равен угловой коэффициент секущей AB?",k,
+    `Из ${fmt(yb)} вычти ${n(ya)}. Раздели разность на изменение x, сохрани знак h.`,
+    `От A к B изменение y равно ${fmt(dy)}. Наклон равен ${fmt(dy)} / ${n(h)} = ${fmt(k)}. Для любого h ≠ 0 получаем ((a + h)² − a²) / h = 2a + h.`,
+    {...(dy===k?{}:{[dy]:"Это изменение y. На сколько изменился x при переходе от A к B?"}),
+     ...(dy===-k?{}:{[-k]:"Проверь знак. Вычитай обе координаты в одном порядке, от A к B."}),
+     [2*a]:"Это наклон касательной в A. Точки A и B пока разные."}),
+   st("B приближается к A. К чему стремится наклон секущей? Это значение производной в A.",2*a,
+    `Для h ≠ 0 наклон равен 2a + h. Что останется при h → 0, если a = ${fmt(a)}?`,
+    `В исходной дроби при h = 0 получилось бы 0/0. При h ≠ 0 можно сократить h. С обеих сторон 2a + h стремится к ${fmt(2*a)}. Таков наклон касательной в A.`,
+    {[k]:`Это наклон секущей при h = ${fmt(h)}. Что произойдёт при сближении точек?`,
+     ...(ya===2*a?{}:{[ya]:"Это высота A. Как быстро меняется функция в этой точке?"})})
+  ];
+ }},
+ section:{title:"Сечения куба",level:"10–11 класс",intro:"Перемещай плоскость x + y + z = t. Следи за тем, какие рёбра она пересекает.",link:"/stereo-course/sections/",linkLabel:"Курс построения сечений",cases:[[1.5],[0.5],[2.5],[1.25],[2.75],[0.25],[1.75],[2],[1]],
+ problem:([t])=>`Единичный куб 0 ≤ x, y, z ≤ 1. Секущая плоскость x + y + z = ${fmt(t)}.`,
+ steps:([t])=>{
+  const count=section(t).length,throughCorners=t===1||t===2;
+  const below=t<=1?1:t<=2?4:7;
+  const touched=throughCorners?9:count;
+  const sums=t<=1?"только 0":t<=2?"0 и 1":"0, 1 и 2";
+  return [
+   st("Сколько разных точек пересечения плоскости с рёбрами куба?",
+    count,"Проследи пересечённые рёбра. Общую вершину куба считай только один раз.",
+    throughCorners?"Плоскость проходит через три вершины куба. В каждой из них встречаются сразу три ребра.":`Вершины сечения лежат на рёбрах куба. Число разных точек равно ${count}.`,
+    throughCorners?{9:"Несколько рёбер могут встречаться в одной точке. Считай каждую точку один раз."}:{}),
+   t<=1?st("На ребре y = 0, z = 0 найди координату x точки пересечения.",t,"Подставь y = 0 и z = 0 в уравнение плоскости.",`На этом ребре x + 0 + 0 = ${fmt(t)}.`):
+    t<=2?st("На ребре x = 1, y = 0 найди координату z точки пересечения.",t-1,"Подставь x = 1 и y = 0 в уравнение плоскости.",`Получаем 1 + z = ${fmt(t)}, значит z = ${fmt(t-1)}.`):
+    st("На ребре x = 1, y = 1 найди координату z точки пересечения.",t-2,"Подставь x = 1 и y = 1 в уравнение плоскости.",`Получаем 2 + z = ${fmt(t)}, значит z = ${fmt(t-2)}.`),
+   st(`У скольких вершин самого куба сумма координат строго меньше ${fmt(t)}?`,below,
+    "Каждая координата вершины равна 0 или 1. Сгруппируй вершины по числу единиц. Вершины на плоскости не учитывай.",
+    `Суммы 0, 1, 2, 3 встречаются у 1, 3, 3, 1 вершин соответственно. Подходят суммы ${sums}. Всего ${below}.`,
+    throughCorners?{[below+3]:"Проверь строгое неравенство. Должны ли войти вершины на самой плоскости?"}:{}),
+   st("Сколько рёбер куба не имеют ни одной общей точки с плоскостью?",12-touched,
+    "У куба 12 рёбер. Подсчитай все рёбра, имеющие хоть одну общую точку с плоскостью, включая концы. Сколько останется?",
+    throughCorners?"Три вершины дают по три ребра. Ни одно ребро не соединяет две из этих вершин. Осталось 12 − 9 = 3 ребра.":
+     `Все точки сечения на рёбрах находятся внутри них. Каждая даёт ровно одно ребро. Осталось 12 − ${count} = ${12-touched}.`,
+    touched===6?{}:{[touched]:"Проверь, какие рёбра нужно считать. Исключи все, у которых на плоскости есть хотя бы одна точка."})
+  ];
+ }}
  };
  function parseExact(s){
   const raw=String(s).trim();
@@ -373,6 +412,13 @@ function app(){
   if(topic==="percent" && state.pct===discount)priceExperiment(panel,price,discount);
   if(topic==="pythagoras" && state.move)areaProof(panel);
   if(topic==="probability")chanceResults(panel);
+  if(topic==="section"){
+   const note=elem("details"),summary=elem("summary","","Почему не больше шести сторон?");
+   note.open=!!state.maxOpen;
+   note.ontoggle=()=>{state.maxOpen=note.open};
+   note.append(summary,elem("p","","Если плоскость совпадает с гранью, сечение — квадрат. Иначе на каждой грани она может дать не более одного отрезка. У куба шесть граней. При t = 1,5 плоскость даёт по стороне на каждой из шести граней."));
+   panel.append(note);
+  }
   panel.hidden=!panel.children.length;
  }
  function draw(){
@@ -437,31 +483,48 @@ function app(){
     setReady(draws>0&&state.samples.filter(s=>s.n===20).length>=2);
    }
   }else if(topic==="derivative"){
-   const h=discover?state.h:1,bb=a+h;
+   const h=discover?state.h:si===3?0:b,bb=a+h;
    const visibleY=Math.max(6,a*a+1,bb*bb+1);
    const unit=Math.min(42,260/visibleY);
    const span=172/unit, X=x=>200+x*unit, Y=y=>306-y*unit;
    const p=svg("0 0 400 340"),defs=add(p,"defs"),cp=add(defs,"clipPath",{id:"der-clip"});add(cp,"rect",{x:20,y:15,width:360,height:310});
    add(p,"line",{x1:20,x2:380,y1:Y(0),y2:Y(0),stroke:"#8a9b90"});
    add(p,"line",{x1:X(0),x2:X(0),y1:15,y2:325,stroke:"#8a9b90"});
+   const lineType=h!==0?"Секущая AB":!discover||state.leftSlope&&state.rightSlope?"Касательная в A":"Секущая не определена";
+   p.setAttribute("aria-label",`${lineType}. Парабола y = x², a = ${fmt(a)}, h = ${fmt(h)}. ${h===0?"Точки совпали.":`B ${h<0?"левее":"правее"} A.`}`);
+   const label=(x,y,text,color,size)=>{
+    const node=boxtext(p,x,y,text,color,size);
+    node.setAttribute("stroke","#edf2e9");node.setAttribute("stroke-width",4);node.setAttribute("paint-order","stroke");
+   };
    for(const tick of [-1,1]){
-    add(p,"line",{x1:X(tick),x2:X(tick),y1:Y(0)-3,y2:Y(0)+3,stroke:"#8a9b90"});
-    boxtext(p,X(tick),Y(0)+15,String(tick),"#52635c",11);
+    add(p,"line",{x1:X(tick),x2:X(tick),y1:Y(0)-4,y2:Y(0)+4,stroke:"#8a9b90"});
+    label(X(tick),335,fmt(tick),"#435853",21);
    }
-   add(p,"line",{x1:X(0)-3,x2:X(0)+3,y1:Y(1),y2:Y(1),stroke:"#8a9b90"});
-   boxtext(p,X(0)-11,Y(1)+4,"1","#52635c",11);
-   const g=add(p,"g",{"clip-path":"url(#der-clip)"});let d="";for(let i=0;i<=160;i++){const x=-span+2*span*i/160;d+=(i?"L":"M")+X(x)+" "+Y(x*x)}add(g,"path",{d,fill:"none",stroke:"#24684f","stroke-width":2.7});
-   const k=2*a+h;if(!discover || h!==0 || (state.leftSlope && state.rightSlope))add(g,"line",{x1:X(-span),x2:X(span),y1:Y(a*a+k*(-span-a)),y2:Y(a*a+k*(span-a)),stroke:h===0?"#24684f":"#b65b39","stroke-width":2.4});add(g,"circle",{cx:X(a),cy:Y(a*a),r:5,fill:"#24684f"});
-   if(h!==0)add(g,"circle",{cx:X(bb),cy:Y(bb*bb),r:5,fill:"#b65b39"});
-   boxtext(p,X(a)-10,Y(a*a)-10,"A","#193d34",13);if(h!==0)boxtext(p,X(bb)+10,Y(bb*bb)-10,"B","#b65b39",13);
-   legend(`f(x) = x²; a = ${fmt(a)}; h = ${fmt(h)}`);
+   add(p,"line",{x1:X(0)-4,x2:X(0)+4,y1:Y(1),y2:Y(1),stroke:"#8a9b90"});
+   label(X(0)+(a>=0?-20:20),Y(1)+6,"1","#435853",21);
+   const g=add(p,"g",{"clip-path":"url(#der-clip)"});
+   // A quadratic Bézier with the endpoint tangents draws y = x² exactly.
+   add(g,"path",{d:`M ${X(-span)} ${Y(span*span)} Q ${X(0)} ${Y(-span*span)} ${X(span)} ${Y(span*span)}`,fill:"none",stroke:"#24684f","stroke-width":3});
+   const k=2*a+h;
+   if(!discover || h!==0 || (state.leftSlope && state.rightSlope)){
+    add(g,"line",{x1:X(-span),x2:X(span),y1:Y(a*a+k*(-span-a)),y2:Y(a*a+k*(span-a)),stroke:h===0?"#574899":"#b65528","stroke-width":3});
+   }
+   const near=h!==0&&Math.hypot(X(bb)-X(a),Y(bb*bb)-Y(a*a))<13;
+   add(g,"circle",{cx:X(a),cy:Y(a*a),r:near?9:6,fill:near?"none":"#154837",stroke:near?"#154837":"white","stroke-width":near?3:1.5});
+   if(h!==0)add(g,"circle",{cx:X(bb),cy:Y(bb*bb),r:near?4:6,fill:"#ad411d",stroke:"white","stroke-width":1.5});
+   const sign=h<0?-1:1;
+   label(X(a)-sign*18,Y(a*a)-11,"A","#193d34",23);
+   if(h!==0)label(X(bb)+sign*18,Y(bb*bb)-11,"B","#9c391b",23);
+   if(!discover)legend(h===0?`${lineType} · a = ${fmt(a)}`:`Секущая AB · a = ${fmt(a)} · h = ${fmt(h)}`);
    if(discover){
+    legend(`y = x² · a = ${fmt(a)} · h = ${fmt(h)}`);
+    legend(h===0?lineType:`Секущая AB · наклон ${fmt(k)}`);
     // Keep a measured secant from each side. At zero the points coincide.
     if(h<0 && h>=-0.5)state.leftSlope=[h,k];
     if(h>0 && h<=0.5)state.rightSlope=[h,k];
     const both=state.leftSlope && state.rightSlope;
     for(const [side,item] of [["Слева",state.leftSlope],["Справа",state.rightSlope]]){
-     if(item)legend(`${side} при h = ${fmt(item[0])} наклон ${fmt(item[1])}`);
+     if(item&&item[0]!==h)legend(`Замер ${side.toLowerCase()} при h = ${fmt(item[0])} · наклон ${fmt(item[1])}`);
     }
     const next=!state.leftSlope?"Попробуй h = −0,5.":!state.rightSlope?"Сравни с h = 0,5.":"Сближай точки с двух сторон, затем выбери h = 0.";
     if(h===0){
@@ -474,7 +537,12 @@ function app(){
    const t=discover?state.t:a;
    const example=discover?sectionExamples[state.plane]:null;
    const p=svg("0 0 400 300");
-   const project=([x,y,z])=>[170+105*x-55*y,155+33*x+55*y-105*z];
+   const project=([x,y,z])=>[168.5+168*x-105*y,149+53*x+86*y-137*z];
+   const equation=example?example.equation:`x + y + z = ${fmt(t)}`;
+   const edge=t<=1?[[0,0,0],[1,0,0]]:t<=2?[[1,0,0],[1,0,1]]:[[1,1,0],[1,1,1]];
+   const edgeText=t<=1?"y = 0, z = 0":t<=2?"x = 1, y = 0":"x = 1, y = 1";
+   const markEdge=!discover&&si===1;
+   p.setAttribute("aria-label",`Единичный куб. Плоскость ${equation}. ${markEdge?"Выделено ребро "+edgeText+".":"Скрытые линии показаны штрихами."}`);
    function drawSegment(a,b,color,width){
     const [x1,y1]=project(a),[x2,y2]=project(b);
     const attrs={x1,y1,x2,y2,stroke:color,"stroke-width":width};
@@ -485,12 +553,18 @@ function app(){
    for(const [i,j] of edges)if(!visibleCubeSegment(v[i],v[j]))drawSegment(v[i],v[j],"#87998f",1.7);
    add(p,"polygon",{points:pts.map(z=>project(z).join(",")).join(" "),fill:"#eab095","fill-opacity":.55});
    for(const [i,j] of edges)if(visibleCubeSegment(v[i],v[j]))drawSegment(v[i],v[j],"#577266",1.9);
+   if(markEdge){
+    const [[x1,y1],[x2,y2]]=edge.map(project);
+    add(p,"line",{class:"chosen-edge",x1,y1,x2,y2,stroke:"#574899","stroke-width":6,
+     "stroke-dasharray":visibleCubeSegment(...edge)?"none":"9 5"});
+   }
    pts.forEach((point,i)=>drawSegment(point,pts[(i+1)%pts.length],"#a24627",2.7));
-   for(const z of pts){const [x,y]=project(z);add(p,"circle",{cx:x,cy:y,r:4,fill:"#934322"})}
-   legend(`Плоскость ${example?example.equation:`x + y + z = ${fmt(t)}`}.`);
+   for(const z of pts){const [x,y]=project(z);add(p,"circle",{cx:x,cy:y,r:[.35,.4,2.6,2.65].includes(t)?3:4,fill:"#934322"})}
+   legend(`Плоскость ${equation}.`);
+   if(markEdge)legend(`Выделено ребро ${edgeText}.`);
    if(discover){
     if(!example&&pts.length===6)state.hexFound=true;
-    msg(example?example.note:`Вершин: ${pts.length}. ${pts.length===6?"Шестиугольник найден!":"Ищи шесть точек между t = 1 и t = 2."}`);
+    msg(example?example.note:t===1||t===2?"Треугольник. В каждой из трёх вершин встречаются три ребра куба. Одна точка может принадлежать сразу нескольким рёбрам.":`Вершин: ${pts.length}. ${pts.length===6?"Шестиугольник найден!":"Ищи шесть точек между t = 1 и t = 2."}`);
     setReady(state.hexFound);
    }
   }

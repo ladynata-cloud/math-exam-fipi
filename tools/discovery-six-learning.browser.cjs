@@ -398,6 +398,29 @@ async function run(browser,width,height) {
     await enter(field,correct);
     assert.match(await $('#transfer-message-'+i).innerText(),/исправил/);
   }
+  await open('derivative','&start=practice');
+  await solve('2,25');await solve('1');
+  for(const raw of ['-1,25','-2,5','3']){
+    await enter($('#answer'),raw);
+    assert(await $('#next-step').isHidden());
+  }
+  await solve('5/2');
+  assert.equal(await $('#visual svg circle').count(),1);
+  assert.match(await $('#visual svg').getAttribute('aria-label'),/Касательная/);
+  await solve('3');
+  await open('section','&start=practice');
+  for(const [i,row] of [[0,[3,'1/2',1,9]],[1,[3,'1/2',7,9]]]){
+    if(i){await click('#next-example');await click('#show-model')}
+    await solve(row[0]);
+    assert(await $('#visual .chosen-edge').isVisible());
+    await solve(row[1]);
+    if(i){
+      await enter($('#answer'),1);
+      assert(await $('#next-step').isHidden());
+    }
+    await solve(row[2]);await solve(row[3]);
+  }
+  await fits();
   assert.deepEqual(problems,[]);
   console.log((offline?'OFFLINE':'SOURCE'),'PASS',width,count,'new problems,',wrong,'targeted errors, fresh and assisted states, repeated trials, derivatives, sections, return, units, price bases and area proof, slopes and frequency, intact pasted answers');
   await context.close();
