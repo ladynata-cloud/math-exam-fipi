@@ -2087,9 +2087,7 @@
         "hint": "Раздели обе части на 5.",
         "explanation": "x = {{frac:−60:5}} = −12.",
         "skills": [
-          "decimal-divide",
-          "order-operations",
-          "fraction-divide"
+          "signed-divide"
         ],
         "source": {
           "type": "textbook",
@@ -2130,9 +2128,7 @@
         "hint": "Собери слагаемые с x слева, числовые — справа.",
         "explanation": "3x − x = 6 + 8, откуда 2x = 14 и x = 7.",
         "skills": [
-          "decimal-divide",
-          "order-operations",
-          "fraction-divide"
+          "like-terms"
         ],
         "source": {
           "type": "textbook",
@@ -2173,9 +2169,7 @@
         "hint": "Выполняй одно одинаковое действие с обеими частями за раз.",
         "explanation": "5x − 2x = 19 − 4 → 3x = 15 → x = 5.",
         "skills": [
-          "decimal-divide",
-          "order-operations",
-          "fraction-divide"
+          "linear-equation"
         ],
         "source": {
           "type": "authored",
@@ -2215,9 +2209,7 @@
         "hint": "Распредели множитель 2 на оба слагаемых в скобках.",
         "explanation": "2x − 6 = x + 4 → x = 10. Проверка: 2 · 7 = 14.",
         "skills": [
-          "decimal-divide",
-          "order-operations",
-          "fraction-divide"
+          "signed-multiply"
         ],
         "source": {
           "type": "authored",
@@ -2250,9 +2242,7 @@
         "hint": "Не дели на нуль: оцени равенство после удаления одинаковых слагаемых.",
         "explanation": "Левая и правая части отличаются на 3 при любом x, поэтому корней нет.",
         "skills": [
-          "decimal-divide",
-          "order-operations",
-          "fraction-divide"
+          "like-terms"
         ],
         "source": {
           "type": "authored",
@@ -2291,9 +2281,7 @@
         "hint": "После раскрытия скобок обе стороны совпадают.",
         "explanation": "Исходное равенство является тождеством: подходит любое число.",
         "skills": [
-          "decimal-divide",
-          "order-operations",
-          "fraction-divide"
+          "like-terms"
         ],
         "source": {
           "type": "authored",
@@ -2336,9 +2324,7 @@
         },
         "id": "p08-t07",
         "skills": [
-          "decimal-divide",
-          "order-operations",
-          "fraction-divide"
+          "linear-equation"
         ],
         "semesterPractice": true
       }

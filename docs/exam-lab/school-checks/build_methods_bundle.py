@@ -6,7 +6,7 @@ import re
 from urllib.parse import urlsplit,urljoin,urlunsplit
 import zipfile
 
-from build_school import METHOD_PAGES
+from build_school import METHOD_PAGES, offline_examples
 
 SITE='https://mathexam.space'
 BASE='exam-lab/'
@@ -18,6 +18,8 @@ NAV=re.compile(r'<script\s+defer\s+src=["\']/assets/assistant/navigator-(?:data|
 ELEMENTS=re.compile(r'<(script|style)\b[^>]*>.*?</\1\s*>|<!--.*?-->|(?P<tag><a\b[^>]*>)(?P<label>.*?)</a\s*>',re.S|re.I)
 HREF=re.compile(r'\bhref\s*=\s*(["\'])(.*?)\1',re.S|re.I)
 def pack_page(src,html):
+    if src == METHODS+'examples.html':
+        html = offline_examples(html)
     def link(m):
         if not m.group('tag'): return m[0]
         attr=HREF.search(m['tag'])

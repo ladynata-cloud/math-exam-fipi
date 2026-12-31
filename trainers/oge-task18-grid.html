@@ -241,7 +241,7 @@ const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 function parseAns(s){
-  s=String(s==null?'':s).trim().replace(/\s+/g,'');
+  s=String(s==null?'':s).trim().replace(/\s*\/\s*/g,'/');
   if(!s)return NaN;
   s=s.replace(',','.');
   const m=s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
@@ -478,7 +478,7 @@ SUBS.midTrap={topic:'mid',name:'Средняя линия трапеции',ref:
     'Средняя линия равна полусумме оснований: m = '+frac('a + b','2')+'.',
     'm = '+frac(a+' + '+b,'2')+' = '+frac(String(a+b),'2')+' = '+fmt((a+b)/2)+'.'];},
   diag(p){const[a,b]=p;return[
-    {v:a+b,m:'Это СУММА оснований. Средняя линия — их полуcумма: разделите на 2.'},
+    {v:a+b,m:'Это СУММА оснований. Средняя линия — их полусумма: разделите на 2.'},
     {v:(a-b)/2,m:'Это полуразность оснований. В формуле средней линии основания складываются: (a + b)/2.'},
     {v:a,m:'Это нижнее основание. Средняя линия лежит между основаниями и равна их полусумме.'}];}
 };

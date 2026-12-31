@@ -28,6 +28,13 @@ for (const file of files(base).filter(f=>f.endsWith('.html')).sort()) {
  } else continue;
  if (!body || /localStorage|document\.title\s*=/.test(body)) throw Error('Unsafe extraction: '+id);
  out.push('definitions['+JSON.stringify(id)+']=function(seed){\nconst Math=Object.create(globalThis.Math);let randomState=(seed>>>0)||1;Math.random=()=>{randomState=(globalThis.Math.imul(1664525,randomState)+1013904223)>>>0;return randomState/4294967296};\n'+body+'\nreturn '+result+';\n};');
+ // Existing attempts store the original seed and refer to generator v1.
+ // Keep that published definition available without listing a second trainer.
+ if(id==='percentages/percent-of-number-and-whole') {
+  const legacy=fs.readFileSync(path.join(__dirname,'fixtures/diagnostic-percent-v1.txt'),'utf8');
+  if(require('node:crypto').createHash('sha256').update(legacy).digest('hex')!=='3a9a49180b6d192aae31f75c2d98df16484e54a73ed04a0166ad2a4468b945b0') throw Error('Invalid original percent generator');
+  out.push(legacy.replace(']=function(seed){','].v1=function(seed){').trimEnd());
+ }
  count++;
 }
 if(count!==35)throw Error('Expected 35 source trainers, got '+count);

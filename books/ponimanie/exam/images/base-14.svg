@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Со скобками от 1,4 берём три четверти, без скобок все четыре. Вычитаем одно и то же. Разница равна четверти от 1,4.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="264" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#006456">Доля от 1,4</text>
+    <text x="484" y="38" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">Вычитаем</text>
+    <text x="17" y="86" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">Со скобками</text>
+    <polygon points="172,57 218,57 218,101 172,101" stroke="#006456" stroke-width="2.4" fill="#b6e5d9"/>
+    <polygon points="218,57 264,57 264,101 218,101" stroke="#006456" stroke-width="2.4" fill="#b6e5d9"/>
+    <polygon points="264,57 310,57 310,101 264,101" stroke="#006456" stroke-width="2.4" fill="#b6e5d9"/>
+    <polygon points="310,57 356,57 356,101 310,101" stroke="#006456" stroke-width="2.4" fill="#ffffff"/>
+    <text x="484" y="87" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123337">5/6 · 3/4</text>
+    <text x="17" y="151" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">Без скобок</text>
+    <polygon points="172,122 218,122 218,166 172,166" stroke="#006456" stroke-width="2.4" fill="#b6e5d9"/>
+    <polygon points="218,122 264,122 264,166 218,166" stroke="#006456" stroke-width="2.4" fill="#b6e5d9"/>
+    <polygon points="264,122 310,122 310,166 264,166" stroke="#006456" stroke-width="2.4" fill="#b6e5d9"/>
+    <polygon points="310,122 356,122 356,166 310,166" stroke="#006456" stroke-width="2.4" fill="#ffd1ab"/>
+    <polyline points="313,133 321,125" stroke="#a33c1e" stroke-width="1.7" fill="none"/>
+    <polyline points="313,143 331,125" stroke="#a33c1e" stroke-width="1.7" fill="none"/>
+    <polyline points="313,153 341,125" stroke="#a33c1e" stroke-width="1.7" fill="none"/>
+    <polyline points="313,163 351,125" stroke="#a33c1e" stroke-width="1.7" fill="none"/>
+    <polyline points="323,163 351,135" stroke="#a33c1e" stroke-width="1.7" fill="none"/>
+    <polyline points="333,163 351,145" stroke="#a33c1e" stroke-width="1.7" fill="none"/>
+    <polyline points="343,163 351,155" stroke="#a33c1e" stroke-width="1.7" fill="none"/>
+    <text x="484" y="152" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#123337">5/6 · 3/4</text>
+    <polyline points="30,189 570,189" stroke="#d1dfdc" stroke-width="2" fill="none"/>
+    <text x="300" y="226" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#a33c1e">Разница равна 1/4 · 1,4 = 0,35</text>
+  </g>
+</svg>

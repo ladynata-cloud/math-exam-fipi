@@ -54,10 +54,102 @@ function historicalAreaEnvelope(entry) {
   return [contentId, seed, legacy];
 }
 
+// The LitRes review changed only eight instructional strings in lessons 3 and 5.
+// Revert those fields on a copy. Answer options, scoring, seeds and saved state still
+// have to reproduce the entire prior 180-entry digest, including property order.
+function historicalProportionEnvelope(entry) {
+  const [contentId, seed, current] = entry;
+  if (contentId !== 'percentages/proportion') return entry;
+  const old = clone(current);
+  const tickets = old.taskSpec.lessons[2];
+  const pumps = old.taskSpec.lessons[4];
+  assert.match(tickets.html, /240 : 4 = x : 7/);
+  assert.match(tickets.question.prompt, /8 таких же билетов/);
+  assert.match(pumps.html, /5 : 3 = x : 6/);
+  assert.match(pumps.question.prompt, /при той же производительности каждого/);
+  tickets.lead = "Главное правило записи: в одном отношении — только одна величина.";
+  tickets.html = "<p>«За 4 часа насос налил 240 литров. Сколько за 7 часов?»</p><p>Часы сравниваем с часами, литры с литрами:</p><p><span style=\"font-size:20px\">4 : 7 = 240 : x</span></p><p>Слева отношение времени, справа — отношение объёмов, и порядок в обеих частях один: сначала то, что относится к четырём часам.</p><div class=\"note\">Запись вида «4 : 240 = 7 : x» тоже верна — важно лишь, чтобы соответствие не нарушалось. А вот «240 : 7 = 4 : x» неверна: внутри одного отношения смешаны литры и часы.</div>";
+  tickets.question.prompt = "5 билетов стоят 400 ₽. Какая пропорция для стоимости 8 билетов составлена верно?";
+  tickets.question.wrong['3'] = "В левом отношении смешаны рубли и штуки.";
+  pumps.title = "Когда пропорция не работает";
+  pumps.lead = "Пропорция годится не всегда — и это стоит уметь замечать.";
+  pumps.html = "<p>Пропорция описывает <b>прямую</b> зависимость: больше одного — больше другого во столько же раз. Билеты, литры, граммы — так и работают.</p><p>Но бывает наоборот. «5 рабочих выполнят заказ за 6 дней. За сколько дней справятся 3 рабочих?»</p><p>Рабочих стало меньше — значит дней понадобится <b>больше</b>, а не меньше. Прямая пропорция 5 : 3 = 6 : x дала бы 3,6 дня, то есть быстрее. Это заведомо неверно.</p><p>Здесь постоянна общая работа: 5 · 6 = 30 человеко-дней. Тогда 3 · x = 30 и x = <b>10</b> дней.</p><div class=\"note\">Проверяйте направление до вычислений: если одна величина растёт, а вторая должна убывать, обычная пропорция не подходит.</div>";
+  pumps.question.prompt = "4 насоса наполняют бассейн за 9 часов. Двум насосам понадобится:";
+  return [contentId, seed, old];
+}
+
+// Only messages for applying a percentage changed. Keep the historical
+// envelope digest independently pinned, including all conditions and keys.
+function beforeDirectionalPercentFeedback(entry) {
+  const [id, seed, current] = entry;
+  if (!['percentages/percent-change', 'percentages/percent-final-checkpoint'].includes(id)) return entry;
+  const old = clone(current);
+  const tasks = id === 'percentages/percent-change' ? [old.taskSpec.task] : old.taskSpec.items;
+  for (const task of tasks.filter(item => item.skill === 'apply')) restoreDirectionalTask(id, task);
+  return [id, seed, old];
+}
+
+function restoreDirectionalTask(id, task) {
+  const match = /<b>(\d+)<\/b>.*<b>(\d+)%<\/b>/.exec(task.prompt);
+  assert(match, task.prompt);
+  const [, base, rate] = match;
+  const up = task.answer > Number(base);
+  const error = task.traps.find(trap => trap.v === Number(base) + (up ? 1 : -1) * Number(rate));
+  assert(error, task.prompt);
+  const operation = up ? 'прибавлять' : 'вычитать';
+  if (id === 'percentages/percent-change') {
+    assert.equal(error.msg, `Проценты нельзя ${operation} как рубли. Сначала найдите ${rate}% от ${base}, и уже это число ${up ? 'прибавляйте.' : 'вычитайте.'}`);
+    error.msg = error.msg.replace(operation + ' как рубли', 'прибавлять как рубли');
+  } else {
+    assert.equal(error.msg, `Проценты нельзя ${operation} как рубли. Сначала найдите ${rate}% от ${base}, затем ${up ? 'прибавьте к' : 'вычтите из'} исходной цены найденную сумму.`);
+    assert.equal(task.hint2, `${up ? 'Прибавьте найденное к' : 'Вычтите найденное из'} ${base}.`);
+    const amount = String(Number(base) * Number(rate) / 100).replace('.', ',');
+    error.msg = `Проценты нельзя прибавлять как рубли: ${rate}% от ${base} — это ${amount}.`;
+    task.hint2 = `${up ? 'Прибавьте' : 'Вычтите'} найденное к ${base}.`;
+  }
+}
+
 const hashTasks = tasks => crypto.createHash('sha256').update(JSON.stringify(tasks)).digest('hex');
 assert.equal(currentTasks.filter(([id]) => id === 'units-area').length, 5);
-assert.equal(hashTasks(currentTasks), '7e8a941ffc0d8ec25fcf57332c3b456c6bd4430018134364fee78f5010ea2cdf', 'reviewed current output for all 180 tasks');
-const beforeArea = currentTasks.map(historicalAreaEnvelope);
+assert.equal(currentTasks.filter(([id]) => id === 'percentages/proportion').length, 5);
+const beforeDirection = currentTasks.map(beforeDirectionalPercentFeedback);
+assert.equal(hashTasks(beforeDirection), '944ece636669292df500636ab98896c4a8442e89506e8cc2b58ffd05cdbb8dde', 'all 180 tasks with the reviewed practice hints');
+// Only seven sampled tasks changed. Restore just their earlier hint text on
+// copies, retaining the full historical digests of conditions, answers and state.
+const beforeHints = beforeDirection.map(entry => {
+  const [id, seed, current] = entry;
+  if (id === 'units-area') {
+    const old = clone(current);
+    assert.equal(old.taskSpec.task.skill, 'm2cm2');
+    old.taskSpec.task.hint1 = '1 м² = 10 000 см².';
+    old.taskSpec.task.hint2 = 'Умножьте на 10 000.';
+    return [id, seed, old];
+  }
+  if (id !== 'multiplication-division/multiplication-tricks' || ![17, 12345].includes(seed)) return entry;
+  const old = clone(current);
+  old.taskSpec.task.hint2 = seed === 17 ? '5 → 10 → 20 → 40.' : '3 → 6 → 12.';
+  return [id, seed, old];
+});
+assert.equal(hashTasks(beforeHints), '4394271548b73b9c542be945173f689c9ff9e78a1b00b3bbc8a73e66d14b540b', 'reviewed output for all 180 tasks after the proportion revision');
+const beforeProportion = beforeHints.map(historicalProportionEnvelope);
+assert.equal(hashTasks(beforeProportion), '1d2b8fcb6bed8bedca4909e02ec86b81d81055b4e8061294a35a792525ecd367', 'all 180 entries before the proportion revision');
+// Restore only the five percent samples via the public, versioned factory.
+// The previous digest still binds every original field and every unrelated topic.
+const percentId = 'percentages/percent-of-number-and-whole';
+assert.equal(currentTasks.filter(([id]) => id === percentId).length, 5);
+const beforePercent = beforeProportion.map(entry => {
+  const [id, seed, current] = entry;
+  if (id !== percentId) return entry;
+  assert.equal(current.taskSpec.generatorVersion, 2);
+  assert.deepEqual(current, remediation.create(id, seed, {generatorVersion:2}));
+  const legacy = remediation.create(id, seed, {generatorVersion:1});
+  assert.equal(Object.hasOwn(legacy.taskSpec, 'generatorVersion'), false);
+  assert.deepEqual(current.state, legacy.state);
+  assert.deepEqual(remediation.normalize(legacy.taskSpec, legacy.state), legacy.state);
+  return [id, seed, legacy];
+});
+assert.equal(hashTasks(beforePercent), '7e8a941ffc0d8ec25fcf57332c3b456c6bd4430018134364fee78f5010ea2cdf', 'all 180 entries before the percent revision');
+const beforeArea = beforePercent.map(historicalAreaEnvelope);
 assert.equal(currentTasks.filter(([id]) => id === 'fraction-meaning').length, 5);
 assert.equal(hashTasks(beforeArea), 'f76318f48e29c4bca8ade70eeeecc2b0f0e513b6ff7930b3ab710a50a90985ee', 'Only the reviewed new fraction lessons may differ');
 const oldTasks = beforeArea.map(historicalFractionEnvelope);

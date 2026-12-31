@@ -319,6 +319,7 @@ async function iframeIsolation(page, surface, record) {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   origin = 'http://127.0.0.1:' + server.address().port;
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH, headless: true, args: ['--no-sandbox'] });
+  await require('./makarychev-deep.test.cjs')(browser, origin, artifacts);
   for (const width of evidence.viewports) for (const surface of ['m7', 'm8', 'm9', 'numbered']) {
     const record = { surface, width, status: 'running', screenshots: [] };
     evidence.cases.push(record);

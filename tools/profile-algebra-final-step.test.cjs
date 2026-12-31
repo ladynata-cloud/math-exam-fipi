@@ -74,7 +74,17 @@ for (const lesson of lessons) {
     }
 
     if (task.meta.kind === 'special') {
-      const table = task.steps.at(-2), m = task.meta;
+      const [, reference, sign, table] = task.steps, m = task.meta;
+      const original = `${m.fn}(${m.degrees}°)`;
+      assert(sign.prompt.includes(original), `${label}: ask for the sign at the original angle`);
+      assert(table.prompt.includes(`${m.fn} ${reference.answer}°`), `${label}: use the acute angle for magnitude`);
+      assert.doesNotMatch(table.hint, /(?:√\s*\d|sqrt\(\d|\d\s*\/\s*\d)/, `${label}: no worked table value in the input hint`);
+      assert.match(table.why, /знак функции/i);
+      assert.doesNotMatch(table.why, /знак (исходного )?угла/i);
+      if (sign.answer === task.answer) {
+        assert.match(final.why, /модуль.*1.*совпал/i);
+        assert.doesNotMatch(final.retry, /одного знака.*недостаточно/i);
+      } else assert.doesNotMatch(final.why, /совпал/i);
       const a = Math.abs(Math[m.fn](rad(m.degrees)));
       const exactEntry = Math.abs(a - 0.5) < 1e-9 ? '1/2' : Math.abs(a - Math.SQRT1_2) < 1e-9 ? '√2/2' : 'sqrt(3)/2';
       assert.match(table.prompt, /по таблице/, `${label}: table lookup is practised before multiplication`);
@@ -83,6 +93,19 @@ for (const lesson of lessons) {
     }
     if (task.meta.kind === 'logarithmic') {
       const domain = task.steps.at(-2), m = task.meta;
+      const [boundary, side, power, , candidate] = task.steps;
+      assert.doesNotMatch(boundary.retry, /1x\s*=|x\s*=\s*[−-]?\d/, label);
+      assert.match(side.retry, /Подставьте.*границы/u, label);
+      assert.doesNotMatch(side.retry, /[<>]/, label);
+      if (m.power === 0) for (const text of [power.hint, power.retry]) {
+        assert.match(text, /разделив|частно/u, label);
+        assert.doesNotMatch(text, /\b1\b|единиц/u, label);
+      }
+      if (m.a === 1) {
+        assert.doesNotMatch([candidate.prompt, candidate.hint, candidate.retry, final.hint, final.retry].join(' '), /1x/u, label);
+        assert.match(candidate.retry, /единицу/u, label);
+      }
+      if (m.a < 0) assert.match(candidate.retry, /знаки делимого и делителя/u, label);
       assert.match(domain.prompt, /Проверка ОДЗ.*аргумент/s, `${label}: domain is checked before the answer`);
       assert(oracle.solution * m.a + m.b > 0, `${label}: independent root in log domain`);
       assert(checker.check(domain.answer, String(oracle.solution * m.a + m.b)), `${label}: actual substituted argument is checked`);
@@ -90,11 +113,41 @@ for (const lesson of lessons) {
     }
     if (task.meta.kind === 'recover-cosine') {
       const magnitude = task.steps.at(-2);
+      if (magnitude.answer === task.answer) assert.match(final.why, /положителен.*модулю/i);
       assert.match(magnitude.prompt, /квадратный корень.*\|cos α\|/s, `${label}: square root is a separate operation`);
       assert(checker.check(magnitude.answer, `sqrt(1-(${task.meta.sinNum}/${task.meta.den})^2)`), `${label}: positive square root before sign`);
     }
     finalChecks++;
   }
+}
+// Coincidences are explained after the operation is complete.
+const expressions = require('../ege-profil/start/equations-data.js').flatMap(l => l.tasks);
+for (const [id, pattern] of [
+  ['expr-powers-6', /показатель.*совпали.*после деления/i],
+  ['expr-logarithms-2', /разность равна второму логарифму.*деление.*вычитания/i]
+]) {
+  const task = expressions.find(t => t.id === id);
+  assert(task.steps.slice(0, -1).some(step => step.answer === task.answer), id);
+  assert.match(task.steps.at(-1).why, pattern);
+  assert.match(task.explanation, pattern);
+  for (const step of task.steps) assert.doesNotMatch(step.hint, pattern);
+}
+for (const task of expressions.filter(t => t.meta.kind === 'rational-equation')) {
+  const match = task.steps[0].why.match(/При x = (.+?) знаменатель равен нулю.*x ≠ (.+)\.$/u);
+  assert(match && match[1] === match[2], task.id);
+  assert(checker.check(-task.meta.b / task.meta.a, match[1]), task.id);
+  assert(!checker.check(task.answer, match[1]), task.id);
+}
+for (const [id, pattern] of [
+  ['eq-linear-3', /совпал с коэффициентом/u],
+  ['eq-rational-1', /совпал с правой частью/u],
+  ['eq-rational-5', /совпал с правой частью/u],
+  ['eq-root-5', /квадрат.*удвоенным.*3²/u],
+  ['eq-root-6', /совпал с границей ОДЗ.*нол/u]
+]) {
+  const task = expressions.find(t => t.id === id);
+  for (const text of [task.explanation, task.steps.at(-1).why]) assert.match(text, pattern, id);
+  for (const step of task.steps) assert.doesNotMatch(step.prompt + step.hint, pattern, id);
 }
 assert.equal(counts.size, 8, 'All eight lesson families covered');
 for (const [kind, count] of counts) assert.equal(count, 6, `${kind}: all six authored variants`);

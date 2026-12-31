@@ -1,0 +1,263 @@
+{
+  "bank.js": {
+    "current": "360f3e390a763b504354155b28861c85acd8e59bf464955c516916bcbbc4237f",
+    "edits": [
+      [
+        23,
+        189,
+        "ba327fc28843f179b5849e7073ebfeeb9c694814995c5a3caa0e7a9d3b3732e3",
+        []
+      ],
+      [
+        308,
+        317,
+        "e1153582da3394f7a4faf0cc018494143da43d594ab9381393ec8f9f5dbf18ff",
+        [
+          "          theory: \"ОДЗ выписывается до любых преобразований. Приведите неравенство к сравнению с нулём и примените метод интервалов; у логарифма с основанием меньше единицы знак переворачивается. Отдельно решите судьбу концов: строгое неравенство выкалывает точки, границы ОДЗ не включаются никогда.\",\n",
+          "          prototypes: \"Прототипы: рациональные, показательные, логарифмические и комбинированные неравенства.\",\n",
+          "          make() {\n"
+        ]
+      ],
+      [
+        536,
+        545,
+        "c96ae2af7c7db4775199f1b2cbd0c4a7498528ee1ef243552aece54e7b476868",
+        [
+          "      const copyStat = (to, from) => { to.attempts = from.attempts; to.correct = from.correct; to.points = from.points; return to; };\n"
+        ]
+      ]
+    ]
+  },
+  "variant.html": {
+    "current": "94167f88ffe3cb1e01b0c459708823ee94b538415fde74424d356ff21c3ef8b6",
+    "edits": [
+      [
+        153,
+        169,
+        "20fbbf53ffd4fa53b407bf839282cd40642a173714d4fe73cfb7b232adc35870",
+        [
+          "    .hidden { display: none; }\n"
+        ]
+      ],
+      [
+        177,
+        179,
+        "777b8b508c83d7af821af36c65484bc97a43bca990fd5c3dd790ff40e15e3811",
+        []
+      ],
+      [
+        185,
+        189,
+        "e3c9f1e1e4ed86d5873d382ec77ea7398f422d79aa06e10ff15dcdb8fcd0d3d2",
+        []
+      ],
+      [
+        218,
+        219,
+        "a399e5977777209018e11d3b9fd7209cc594322d5794f3a0bfdc02c10299b107",
+        [
+          "        <div class=\"progress-label\"><span>Освоено линий без №17</span><strong id=\"mastered-label\">0 из 18</strong></div>\n"
+        ]
+      ],
+      [
+        221,
+        222,
+        "dbb712612e4a63bd976a96bc3db03bbc8533ad95ca7094fe6b36aaeaea6278cb",
+        []
+      ],
+      [
+        281,
+        282,
+        "8b9a1321e5b83b8b772d036a4715b64c3abcc525094b778193e7413040f52fb1",
+        []
+      ],
+      [
+        283,
+        284,
+        "85ebae1b88b8dbafe7fefd1a6c2700802f553f50a682f5c307ea407cce374ad0",
+        []
+      ],
+      [
+        290,
+        298,
+        "9464febfd4d73457f5b28933a19b0fbc96132adc0995a0e97c3e946aad8a3a18",
+        []
+      ],
+      [
+        299,
+        300,
+        "e4a485468eb49d8562b65071bf744b37fab8706c532f82064d0b32cbd940e07f",
+        []
+      ],
+      [
+        306,
+        307,
+        "b74f6f06bf3b51f48154c1a7457ed023b0567f52309e75ed1ed055f5fd00111e",
+        [
+          "  <script src=\"bank.js?v=20261227-17\"></script>\n"
+        ]
+      ],
+      [
+        328,
+        329,
+        "f62fa2a865f6943d43ca73801f500cbba3d453c99baf47ec099183450f69c9bc",
+        [
+          "      const mastered = (id) => {\n"
+        ]
+      ],
+      [
+        332,
+        333,
+        "5f3dc302fc02fc0a0b08f64878927870ffb2f00846feabf958fbfc1c2ce26fc3",
+        []
+      ],
+      [
+        360,
+        364,
+        "7d63750ac76d03ae5ed34742fb92402d19be2e0924d382b2133adc5d5f8724b4",
+        [
+          "          button.innerHTML = `<span class=\"module-number\">${module.id}</span><span class=\"module-title\">${module.title}</span><span class=\"module-state ${mastered(module.id) ? \"done\" : \"\"}\">${mastered(module.id) ? (module.id === 19 ? \"фрагмент освоен\" : \"освоено\") : module.detailed ? `${s.points}/${s.attempts*2 || 0} б.` : `${s.correct}/${s.attempts}`}</span>`;\n",
+          "          if (module.id === 17) button.querySelector(\".module-state\").textContent = \"разминка\";\n"
+        ]
+      ],
+      [
+        373,
+        375,
+        "59d59d8b616b670fb9c74613b7d51262d13f7534eb8c0494b4e325171a06d065",
+        [
+          "        const count = modules.filter(module => mastered(module.id)).length;\n"
+        ]
+      ],
+      [
+        386,
+        521,
+        "3b2ad4dced1621f04286d0422ba97b8aa06eafd29293528ef903409295fb5d58",
+        []
+      ],
+      [
+        536,
+        536,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        [
+          "        $(\"#hint\").disabled = false;\n",
+          "        $(\"#show-model\").textContent = warmup ? \"Сверить решение\" : \"Показать эталон и оценить\";\n"
+        ]
+      ],
+      [
+        552,
+        560,
+        "4cf847f733dafc833f2b4534cbe81360ade6e435e9a770de53052f64c47565b9",
+        []
+      ],
+      [
+        561,
+        568,
+        "0cab2a857fb720587cef9de828c85ad6a26eec87d919cdaa73e5adc3ab0d9978",
+        []
+      ],
+      [
+        586,
+        592,
+        "6efa55ac3f0ea3f6d6956319b637deec158372c31d3af9cea7c5531edecffa22",
+        []
+      ],
+      [
+        600,
+        604,
+        "322b8d1517095b2a3bd67458880b11e37e7c5ea318751af41fe2f855ea4187c0",
+        []
+      ],
+      [
+        605,
+        606,
+        "e4e365f24eb3e9d2fd2d8b2fbf4efdfa27d4e7f3ca24889f3bdcd7e69e8abdfa",
+        [
+          "          const pool = modules.filter(module => module.id === 17 ? !stat(17).correct : !mastered(module.id));\n"
+        ]
+      ],
+      [
+        610,
+        611,
+        "4fde7e8337d28239207a85fa115b0c7428d21954a4119476888e39fd298fb56f",
+        [
+          "          $(\"#variant-score\").textContent = `Решено: ${variantSolved}`;\n"
+        ]
+      ],
+      [
+        612,
+        613,
+        "612bece4d2c09d5312cc233d9e996f3bc39807c33a49ec115e286e498f4dd2ae",
+        [
+          "        currentTask = currentModule().make();\n",
+          "        showTask();\n"
+        ]
+      ],
+      [
+        615,
+        622,
+        "f10aca5e34980a51f01cb67914c6e856db549a82ca4acbc361582a6e403ce596",
+        [
+          "      const scoreText = (module, s) => module.id === 17 ? `Разминок — ${s.attempts}`\n",
+          "        : module.detailed ? `${s.points} баллов за ${s.attempts} попыток` : `${s.correct} верных из ${s.attempts}`;\n"
+        ]
+      ],
+      [
+        626,
+        627,
+        "999500f719c803a7c75322a18b490b95db731da2cd9dbe5245b0591c8721d5c7",
+        [
+          "        const full = points === (module.detailed ? 2 : 1);\n"
+        ]
+      ],
+      [
+        630,
+        637,
+        "dad16b2bcf9683a00b59ea44c7481d2b4100ba0602f05eb1e4f01eba369f07cb",
+        [
+          "          if (full) r.correct++;\n"
+        ]
+      ],
+      [
+        681,
+        682,
+        "59b73a231caaeed69e8b4ec7479fdb69bb2575baf223c2cec4e21a4e0fa174d0",
+        []
+      ],
+      [
+        713,
+        718,
+        "d24c0af5913e27b55cf923aa8090287c850a55f34f2e4934a5f5f6c51193f12e",
+        []
+      ],
+      [
+        729,
+        730,
+        "b73c333ba0e83a382ec99c1b6cc193542bad5a00348dbb01df1eb89399c3bac9",
+        [
+          "            $(\"#feedback\").innerHTML = `<strong>Выполнено тренировок — ${variantSolved} из 19.</strong> В №17 засчитана только разминка при самостоятельном решении. №19 здесь представлен фрагментом. Для нового варианта нажмите кнопку режима ещё раз.`;\n"
+        ]
+      ],
+      [
+        757,
+        763,
+        "f0941754f1ce3f9c93031b03bdac590d1ad4c55fc1360e187ac2231dea7ce8c0",
+        []
+      ],
+      [
+        765,
+        774,
+        "0c3b1046a050470fa1a4091a75b582edca6be83e989f48ae5161e96cfad81580",
+        []
+      ],
+      [
+        801,
+        802,
+        "2c276e69c26d29c5a77522a5310f7dde513fd4ed3a428fa0067f3eb87e7375cb",
+        [
+          "      currentTask = currentModule().make();\n",
+          "      showTask(true);\n"
+        ]
+      ]
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Исходный график объёма воды. В начале 12 литров, через 2 минуты 24 литра, через 6 минут 40 литров. Точки соединены отрезками.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="49" y="160.2" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">12</text>
+    <polyline points="66,106.4 204,106.4" stroke="#34468b" stroke-width="1.6" fill="none" stroke-dasharray="7 6"/>
+    <text x="49" y="113.4" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">24</text>
+    <polyline points="66,44 480,44" stroke="#34468b" stroke-width="1.6" fill="none" stroke-dasharray="7 6"/>
+    <text x="49" y="51" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">40</text>
+    <polyline points="204,200 204,106.4" stroke="#34468b" stroke-width="1.6" fill="none" stroke-dasharray="7 6"/>
+    <text x="204" y="228" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">2</text>
+    <text x="342" y="228" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">4</text>
+    <polyline points="480,200 480,44" stroke="#34468b" stroke-width="1.6" fill="none" stroke-dasharray="7 6"/>
+    <text x="480" y="228" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">6</text>
+    <polyline points="66,200 514,200" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polyline points="504.24,205.08 514,200 504.24,194.92" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polyline points="66,200 66,14" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polyline points="71.08,23.76 66,14 60.92,23.76" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <text x="49" y="225" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#123337">0</text>
+    <text x="88" y="29" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">л</text>
+    <text x="527" y="209" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">мин</text>
+    <polyline points="66,153.2 204,106.4 480,44" stroke="#006456" stroke-width="4" fill="none"/>
+    <circle cx="66" cy="153.2" r="5.5" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <circle cx="204" cy="106.4" r="5.5" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <circle cx="480" cy="44" r="5.5" stroke="#006456" stroke-width="3" fill="#006456"/>
+  </g>
+</svg>

@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'pedagogam/raboty/**'
+      - 'pedagogam/compact/**'
       - 'tools/teacher-work-*'
       - 'tools/teacher-numbered-downloads.test.cjs'
       - 'tools/teacher-textbook-coverage.json'

@@ -48,7 +48,7 @@ function fixture(role = 'teacher') {
     bridgeSession: { trainerId: 'vpr-math', trainerVersion: '1.0.0', protocolVersion: 1, stateSchemaVersion: 1,
       bridgeInstanceId: 'actual-synthetic-bridge', generation: 4, source: child, origin: ORIGIN, canonicalFile: FILE, hydrated: true, timedOut: false },
     document: { activeElement: null, body: { classList: { toggle() {} } } },
-    controlBadge: {}, controlToggle: {}, releaseControl: {},
+    controlBadge: {}, controlToggle: {}, releaseControl: {}, pendingHistory: null, drawing: false, finishText() {},
     $: id => elements[id], buttons() {}, refreshRoomNotice() {}, setMirrorStatus() {}, handleTrainerReady() {},
     boardMessage: value => notices.push(value),
     addEventListener: (name, fn) => { assert.equal(name, 'message'); listeners.add(fn); },
@@ -113,6 +113,7 @@ for (const role of ['teacher', 'student']) test(role + ': latest typed work leav
   const expected = clone(f.selected), pending = f.transfer();
   assert.deepEqual(f.sent, [], 'Control cannot overtake the outstanding state request');
   assert.equal(p.frame.inert, true, 'Course input pauses while its snapshot is captured');
+  assert.equal(p.canWrite(), false, 'the drawing tools pause even while the SDK is flushing');
   assert.equal(p.controlToggle.disabled, true);
   assert.equal(p.releaseControl.disabled, true);
   assert.equal(f.requests[0].data.type, 'mathexam:request-trainer-state');
@@ -120,6 +121,7 @@ for (const role of ['teacher', 'student']) test(role + ': latest typed work leav
   assert.deepEqual(f.sent.map(item => item.name), ['board:trainer-state-change', role === 'teacher' ? 'control:grant' : 'control:release']);
   assert.deepEqual(f.sent[0].value.state, expected, 'Full current work is sent, including the final draft');
   assert.equal(p.frame.inert, true, 'Input stays locked after emission until the server acknowledges ownership');
+  assert.equal(p.canWrite(), false, 'the pen also locks as soon as the handoff leaves');
   f.server('control:changed', { control: role === 'teacher' ? 'student' : 'teacher', controlVersion: 12 });
   assert.equal(p.vprControlTransfer, null, 'The temporary lock is released on authoritative acknowledgement');
   assert.equal(p.frame.inert, true, 'The former writer remains an observer under the acknowledged controller');
@@ -226,6 +228,19 @@ test('a timeout after control emission refreshes authority without reopening edi
   assert.equal(f.context.frame.inert, true, 'Authoritative new ownership keeps the old writer locked');
 });
 
+test('a quick return after a delayed grant waits for the outstanding full sheet', async () => {
+  const f = fixture(), pending = f.transfer(); f.respond(); await pending;
+  f.timeout();
+  f.server('control:changed', { control: 'student', controlVersion: 12 });
+  f.server('control:changed', { control: 'teacher', controlVersion: 13 });
+  assert.equal(f.context.canWrite(), false);
+  assert.equal(f.context.frame.inert, true);
+  f.server('room:state', { state: { roomId: 'synthetic-room', control: 'teacher', controlVersion: 13 } });
+  assert.equal(f.context.canWrite(), true);
+  assert.equal(f.context.frame.inert, false);
+  assert.equal(f.timers.size, 0);
+});
+
 test('a rejected grant waits for a fresh room response before restoring the teacher turn', async () => {
   const f = fixture(), pending = f.transfer(); f.respond(); await pending;
   f.server('room:error', { message: 'Ученик не найден' });
@@ -261,6 +276,9 @@ test('unrelated trainers and teacher revocation keep their established control p
     f.child.VPRBoard.getState = () => assert.fail('Unrelated trainers must not read VPR');
     await f.transfer();
     assert.deepEqual(f.sent.map(item => item.name), [role === 'teacher' ? 'control:grant' : 'control:release']);
+    assert.equal(f.context.canWrite(), false);
+    await f.transfer();
+    assert.equal(f.sent.length, 1, 'one request until the server answers');
     assert.equal(f.requests.length, 0);
   }
   const f = fixture(); f.context.shared.control = 'student';

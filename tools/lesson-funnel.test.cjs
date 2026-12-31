@@ -21,12 +21,17 @@ function boot(options = {}) {
     }
   };
   const cards = [false, true].map(channel => ({classList: {contains: () => channel}}));
-  const document = {referrer: options.referrer ?? 'https://search.example/', visibilityState: 'visible',
+  const document = {readyState: options.readyState || 'interactive', referrer: options.referrer ?? 'https://search.example/', visibilityState: 'visible',
     head: {appendChild: tag => tags.push(tag)}, createElement: () => ({}),
     addEventListener: (event, fn) => { listeners[event] = fn; }, querySelectorAll: () => cards,
     getElementById: id => id === 'cube-first-step' ? step : anchors?.has(id) ? {} : null};
   let observed;
   const window = {location: url,
+    addEventListener: (event, fn, opts) => {
+      assert.equal(event, 'load');
+      assert.equal(opts.once, true);
+      listeners.load = fn;
+    },
     navigator: options.navigator || {}, ym: (...args) => calls.push(args),
     IntersectionObserver: function (fn) { observed = fn; this.observe = () => {}; }};
   window.self = window; window.top = options.frame ? {} : window;
@@ -300,4 +305,17 @@ test('unsafe campaign entry never loads the real tag, including configuration be
     assert.deepEqual(Object.entries(run.calls.find(c=>c[1]==='params')[2]),
       [['placement_source','vk_services'], ['placement_variant','oge_graph']]);
   }
+});
+
+test('home queues a single page hit and early activity before the tag loads', () => {
+  const b = boot({url: 'https://mathexam.space/', queue: true});
+  b.rerun();
+  assert.equal(b.tags.length, 0);
+  b.click('https://mathexam.space/lessons/');
+  assert.deepEqual(Array.from(b.window.ym.a, row => row[1]), ['init','hit','reachGoal']);
+  b.listeners.load();
+  assert.equal(b.tags.length, 1);
+  assert.equal(b.tags[0].src, 'https://mc.yandex.ru/metrika/tag.js?id=113810914');
+  assert.equal(boot({url:'https://mathexam.space/index.html',readyState:'complete'}).tags.length, 1);
+  assert.equal(boot({url:'https://mathexam.space/',navigator:{doNotTrack:'1'}}).listeners.load, undefined);
 });

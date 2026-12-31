@@ -1,9 +1,22 @@
 /* MathExam homepage: the ten approved interactive discoveries; independent of the legacy workshop. */
-(function(){
+(function openExamples(){
+'use strict';
 const root=document.getElementById('mx-discover');
 if(!root)return;
 
-'use strict'; const $=id=>root.querySelector('#'+id), NS='http://www.w3.org/2000/svg';
+// The topic picker hides the gallery until a visitor opens it. Keep direct
+// links and the standalone gallery working, and build the SVG scenes once.
+const gallery = root.closest('#school-discovery');
+// During the first deferred script :target may not be set yet.
+let fragment = location.hash.slice(1);
+try { fragment = decodeURIComponent(fragment); } catch { /* use a literal fragment */ }
+const target = fragment ? document.getElementById(fragment) : null;
+if (gallery && document.getElementById('vybor') && !gallery.contains(target) &&
+    !new URLSearchParams(location.search).has('discovery')) {
+  window.addEventListener('hashchange', openExamples, {once:true});
+  return;
+}
+const $=id=>root.querySelector('#'+id), NS='http://www.w3.org/2000/svg';
 function S(tag,attrs={},txt){const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(txt!==undefined)el.textContent=txt;return el}function add(parent,tag,attrs,txt){const el=S(tag,attrs,txt);parent.append(el);return el}function attr(id,a){const el=typeof id==='string'?$(id):id;for(const [k,v] of Object.entries(a))el.setAttribute(k,v)}function out(id,text,done=false){$(id).textContent=text;$(id).classList.toggle('done',done)}function f(n,d=0){return n.toFixed(d).replace('.',',').replace('-', '−')}function money(n){return n.toLocaleString('ru-RU')+' ₽'}function tap(id,fn){$(id).addEventListener('click',fn)}function slide(id,fn){$(id).addEventListener('input',fn)}
 function bindChoices(id, choose) {
   for (const button of $(id).querySelectorAll('button')) {

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="220" viewBox="0 0 480 220" role="img" aria-labelledby="title desc">
+  <title id="title">Вычитание суммы за два шага</title>
+  <desc id="desc">При x, равном двум, от восьми идём на две единицы влево до шести, затем ещё на три единицы влево до трёх.</desc>
+  <g font-family="Arial, DejaVu Sans, sans-serif" font-size="22" text-anchor="middle" fill="#122e32">
+    <text x="240" y="30" font-size="25" font-weight="bold">8 − (2 + 3) = 8 − 2 − 3</text>
+    <g stroke="#122e32" fill="none" stroke-width="2.5">
+      <path d="M22 139H458l-11 -6M458 139l-11 6M48 132v14M96 132v14M144 132v14M192 132v14M240 132v14M288 132v14M336 132v14M384 132v14M432 132v14"/>
+    </g>
+    <g stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M432 125C432 73 336 73 336 125l-7 -12M336 125l9 -11" stroke="#006557"/>
+      <path d="M336 139C309 68 192 69 192 125l-7 -12M192 125l9 -11" stroke="#b53e1e"/>
+    </g>
+    <text x="384" y="74" fill="#006557" font-weight="bold">−2</text>
+    <text x="264" y="74" fill="#b53e1e" font-weight="bold">−3</text>
+    <circle cx="432" cy="139" r="6"/><circle cx="336" cy="139" r="6" fill="#006557"/><circle cx="192" cy="139" r="6" fill="#b53e1e"/>
+    <g transform="translate(48 178)">
+      <text>0</text><text x="48">1</text><text x="96">2</text><text x="144" fill="#b53e1e" font-weight="bold">3</text>
+      <text x="192">4</text><text x="240">5</text><text x="288" fill="#006557" font-weight="bold">6</text>
+      <text x="336">7</text><text x="384" font-weight="bold">8</text>
+    </g>
+  </g>
+</svg>

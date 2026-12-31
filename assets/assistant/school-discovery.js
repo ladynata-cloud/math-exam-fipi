@@ -1,8 +1,9 @@
-/* One search engine, several entrances. All destinations come from the public
-   catalogue. This optional layer never modifies grades, attempts or book state. */
+/* One search engine, several entrances. Catalogue matches can be accompanied by
+   fixed local teaching tools. Never modify grades, attempts or book state. */
 (function () {
   'use strict';
   const page = document.body.dataset.mxSchool;
+  const pending = page === 'home' && document.querySelector('#vybor .mx-find-pending');
   const api = window.MathExamPublicAssistantData;
   if (!page || !api || !Array.isArray(api.catalogue) || typeof api.respond !== 'function') return;
   const one = selector => document.querySelector(selector);
@@ -17,10 +18,77 @@
     b.type = 'button';
     return b;
   }
-  // Only enhance the standard school header. Keep the real links and their order.
-  const menu = one('header.site-header .container > nav.site-nav');
-  if (menu && ['home','catalog','courses','topics','teacher','vpr','basics','percent'].includes(page)
+  // The loader also runs the search in the embedded catalogue. Its parent
+  // already has navigation. Do not add header controls to that catalogue.
+  const hub = ['catalog','courses','topics','teacher','vpr'].includes(page);
+  const menu = one(page === 'vpr' ? 'header.vpr-header .vpr-wrap > nav'
+    : 'header.site-header .container > nav.site-nav');
+  function publicHeader() {
+    if (window.self !== window.top || document.body.dataset.mxShelf ||
+        window.MathExamBookEdition || window.OgeCourseSharedMode ||
+        window.MathExamLearning?.managed || document.body.dataset.profileBoard) return false;
+    const params = new URLSearchParams(location.search);
+    return !['embed','embedded','board','print','preview','offline','room','teacher',
+      'learning','groupLesson','g7-board','exam','private','homework'].some(key => params.has(key));
+  }
+  function schoolSections(nav) {
+    const existing = new Map([...nav.querySelectorAll(':scope > a[href]')].map(a => [a.getAttribute('href'), a]));
+    const account = existing.has('/learning/') ? '/learning/' : api.catalogue.find(cabinet)?.url;
+    if (!account) return;
+    const sections = [
+      ['/trainers/', 'Все тренажёры'], ['/courses/', 'По учебнику'], ['/#ekzameny', 'Экзамены'],
+      ['/pedagogam/', 'Учителям'], [account, 'Мой кабинет'], ['/lessons/', 'Репетитор']
+    ];
+    const main = sections.map(([url, title]) => {
+      const a = existing.get(url) || node('a');
+      existing.delete(url);
+      a.href = url;
+      a.textContent = title;
+      if (url === location.pathname.replace(/\/index\.html$/, '/')) a.setAttribute('aria-current','page');
+      if (url === account && url !== '/learning/') {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.setAttribute('aria-label', 'Мой кабинет (откроется в новой вкладке)');
+      }
+      return a;
+    });
+    // Keep the original local routes, including the board and the individual
+    // exam courses. The native disclosure is part of the same navigation.
+    const more = node('details', 'mx-hub-more');
+    const summary = node('summary', '', 'Ещё');
+    const group = node('div', 'mx-hub-links');
+    for (const [url, title] of [['/topics/', 'Разборы тем'], ['/vpr/', 'ВПР']]) {
+      if (existing.has(url)) continue;
+      const a = node('a','',title);
+      a.href = url;
+      existing.set(url,a);
+    }
+    group.append(...existing.values());
+    more.append(summary,group);
+    if (page === 'vpr') {
+      nav.closest('header').classList.add('site-header');
+      nav.parentElement.classList.add('container');
+      nav.classList.add('site-nav');
+    }
+    nav.classList.add('mx-hub-nav');
+    nav.replaceChildren(...main,more);
+    more.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !more.open) return;
+      event.preventDefault();
+      event.stopPropagation();
+      more.open = false;
+      summary.focus();
+    });
+    document.addEventListener('click', event => {
+      if (more.open && !more.contains(event.target)) more.open = false;
+    });
+    more.addEventListener('focusout', event => {
+      if (event.relatedTarget && !more.contains(event.relatedTarget)) more.open = false;
+    });
+  }
+  if (menu && (hub ? publicHeader() : ['home','basics','percent'].includes(page))
       && !menu.parentElement.querySelector('button, [aria-controls]')) {
+    if (hub) schoolSections(menu);
     const toggle = button('mx-menu-toggle','Разделы');
     menu.id ||= 'mx-sections';
     toggle.setAttribute('aria-controls',menu.id);
@@ -54,6 +122,7 @@
   function link(entry, title) {
     const a = node('a', 'mx-route ym-disable-tracklink ym-disable-clickmap');
     a.href = entry.url;
+    if (entry.ref) a.dataset.bookRef = JSON.stringify(entry.ref);
     if (cabinet(entry)) {
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
@@ -70,6 +139,51 @@
     if (!text || text.length > 400) return;
     try { return api.respond({ text, pathname: location.pathname, dialog }); }
     catch (_) { return; }
+  }
+  // Keep the shared assistant's safety and exam decisions. Load the public
+  // textbook index only on demand. A failed request leaves the usual links.
+  async function resolve(text, dialog) {
+    const answer = getAnswer(text, dialog);
+    if (!answer || dialog || !['home','catalog','courses'].includes(page) ||
+        ['privacy','cabinet','teacher-materials','tutor','progress','parent-progress'].includes(answer.kind)) return answer;
+    if (!['textbook','textbooks','unknown','clarify'].includes(answer.kind) &&
+        !/мерзляк|виленкин|петерс[ое]н|дорофеев|макарычев|никольск|симметри|§|№|номер|пункт|п\.|стр\.|с\./i.test(text))
+      return answer;
+    try {
+      const {searchBooks} = await import('./book-search.js?v=20261226');
+      return await searchBooks(text) || answer;
+    } catch { return answer; }
+  }
+  function entryFor(row,answer) {
+    if (answer.kind==='book-match') return safe(row) && row;
+    return entries.get(row.url);
+  }
+  // The school return helper records the selected filter on document.click.
+  // At window level enrich that entry only with fixed public index positions.
+  function backToBook(restore) {
+    const nav = window.navigation;
+    const state = () => nav?.currentEntry?.getState?.() || (!nav && history.state);
+    window.addEventListener('click',event=>{
+      const clicked=event.target.closest?.('a');
+      // A filtered catalogue card can be the same destination as a suggestion.
+      const a=clicked?.hasAttribute('data-book-ref') ? clicked :
+        clicked?.closest('#catalog,#library') && [...document.querySelectorAll('.mx-picks:not([hidden]) a[data-book-ref],.mx-match:not([hidden]) a[data-book-ref]')].find(row=>row.href===clicked.href);
+      if (!a || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      try {
+        const previous=state();
+        if (previous && !previous.mathExamReturn) return;
+        const book=JSON.parse(a.dataset.bookRef);
+        if (!Array.isArray(book) || book.length>41 || !book.every(Number.isSafeInteger)) return;
+        const next={...previous,mathExamReturn:{...previous?.mathExamReturn,book}};
+        if(nav?.updateCurrentEntry) nav.updateCurrentEntry({state:next});
+        else if(!nav) history.replaceState(next,'');
+      } catch { /* The link works with restricted history. */ }
+    });
+    try {
+      const ref=state()?.mathExamReturn?.book;
+      if(ref && performance.getEntriesByType('navigation')[0]?.type==='back_forward')
+        import('./book-search.js?v=20261226').then(m=>m.bookLabel(ref)).then(text=>{if(text)restore(text);}).catch(()=>{});
+    } catch { /* No restoration on this browser. */ }
   }
   function inputBox(label, example) {
     const area = node('div', 'mx-find ym-hide-content ym-disable-clickmap');
@@ -98,15 +212,16 @@
     hint.setAttribute('role','status');
     bar.append(field,send);
     area.append(labelNode,bar,hint,live);
-    let dialog;
+    let dialog, revision = 0;
     function clear() {
+      revision++;
       live.hidden = true;
       live.replaceChildren();
       field.value = '';
       dialog = undefined;
       hint.textContent = '';
     }
-    function submit(value, follow) {
+    async function submit(value, follow) {
       const text = value.trim();
       if (!text) {
         clear();
@@ -114,12 +229,17 @@
         field.focus();
         return;
       }
-      const answer = getAnswer(text, follow ? dialog : undefined);
+      const current = ++revision;
+      const answer = await resolve(text, follow ? dialog : undefined);
+      if (current!==revision) return;
+      // A slow lookup must not close a newly opened class or family menu on the home page.
+      const focusHere = page !== 'home' || area.contains(document.activeElement) ||
+        (document.activeElement === document.body && !document.querySelector('.at-choices details[open]'));
       if (!answer || answer.kind === 'privacy') {
         clear();
         hint.textContent = answer?.kind === 'privacy' ? 'Оставь только тему, без личных данных.' :
           'Открой каталог по ссылке «Все тренажёры».';
-        field.focus();
+        if (focusHere) field.focus();
         return;
       }
       hint.textContent = '';
@@ -133,10 +253,21 @@
       live.append(top);
       const seen = new Set();
       for (const row of answer.links || []) {
-        const entry = entries.get(row.url);
+        const entry = entryFor(row,answer);
         if (!entry || seen.has(entry.url) || entry.url === location.pathname) continue;
         seen.add(entry.url);
         live.append(link(entry, row.title));
+      }
+      // Attach only to this reviewed result in the teacher's search. Never
+      // infer a URL from a free-form query or override privacy/exam decisions.
+      if (page === 'teacher' && seen.has(destination('fraction-common')?.url)) {
+        const resources = [
+          {url:'/praktika/domashka/#fraction-common',title:'Общий знаменатель · готовая домашняя работа'},
+          {url:'/trainers/fractions-to-equations.html#teacher',title:'От дробей до уравнений · лист и ответы для учителя'}
+        ];
+        for (const resource of resources) {
+          if (safe(resource) && !seen.has(resource.url)) live.append(link(resource));
+        }
       }
       if (!seen.size && !(answer.actions || []).length && entries.has('/trainers/')) {
         live.append(link(entries.get('/trainers/')));
@@ -148,9 +279,16 @@
         choices.append(b);
       }
       if (choices.childElementCount) live.append(choices);
+      if (!focusHere) {
+        // Keep the exercise in place. The same results are available on return.
+        field.addEventListener('focus', () => {
+          if (current === revision) live.hidden = false;
+        }, {once:true});
+        return;
+      }
       live.hidden = false;
       live.focus({preventScroll:true});
-      live.scrollIntoView({block:'nearest'});
+      live.scrollIntoView({block:live.offsetHeight > innerHeight / 2 ? 'start':'nearest'});
     }
     send.addEventListener('click', () => submit(field.value, false));
     field.addEventListener('keydown', event => {
@@ -168,11 +306,16 @@
       }
     });
     field.addEventListener('input', () => {
+      revision++;
       live.hidden = true;
       hint.textContent = '';
       if (!field.value) clear();
     });
-    window.addEventListener('pagehide', clear);
+    if (page==='home' || page==='courses') backToBook(text=>{if (!revision && !field.value) submit(text,false);});
+    window.addEventListener('pagehide', event=>{
+      if(!event.persisted || live.hidden || !live.querySelector('a[data-book-ref]')) clear();
+      else if (!live.querySelector('a[data-book-ref^="[-2,"]')) field.value='';
+    });
     return area;
   }
 
@@ -186,8 +329,15 @@
     picks.setAttribute('aria-live','polite');
     picks.hidden = true;
     (search.closest('.search-box') || search).after(picks);
-    let timer;
+    backToBook(text=>{
+      if(!search.value) {
+        search.value=text;
+        search.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+    });
+    let timer, revision = 0;
     function update(section) {
+      const current = ++revision;
       // The catalogue already filters individual materials for named
       // searches. Keep the same distinction when a search is cleared.
       const extra = one('#college');
@@ -197,17 +347,19 @@
       picks.hidden = true;
       picks.replaceChildren();
       const q = search.value.trim();
-      const bookQuery = section === 'По учебникам' && /мерзляк|никольск|тюрин(?!г)/i.test(q);
+      const bookQuery = section === 'По учебникам';
       if (q.length < 3 || (section !== 'Все' && !bookQuery)) return;
-      timer = setTimeout(() => {
-        const r = getAnswer(q);
+      timer = setTimeout(async () => {
+        const r = await resolve(q);
+        if (current!==revision) return;
         if (!r || ['unknown','privacy','navigation-only','cabinet','difficulty'].includes(r.kind)) return;
-        const targets = (r.links || []).map(row => entries.get(row.url)).filter(row => row && row.url !== '/trainers/' && (!bookQuery || /^(?:edition-(?:mz|n11|list|t7|t10)|merzlyak|nikolsky|stats-)/.test(row.id)));
+        const books = r.kind === 'book-match';
+        const targets = (r.links || []).map(row => entryFor(row,r)).filter(row => row && row.url !== '/trainers/' && (books || !bookQuery || /^(?:edition-(?:mz|n11|list|t7|t10)|merzlyak|nikolsky|stats-)/.test(row.id)));
         if (!targets.length) return;
         // Keep the filtered list as the source of course cards. Add a direct
         // lesson or edition lookup when the list itself has no such link.
-        if (bookQuery && one('#empty')?.hidden && !/^(?:edition-(?:mz[5-9]|n11)p\d+|stats-11[34]-\d+)$/.test(targets[0].id)) return;
-        picks.append(node('strong','mx-picks-title','С чего начать'));
+        if (!books && bookQuery && one('#empty')?.hidden && !/^(?:edition-(?:mz[5-9]|n11)p\d+|stats-11[34]-\d+)$/.test(targets[0].id)) return;
+        picks.append(node('strong','mx-picks-title',books?r.text:'С чего начать'));
         for (const entry of targets) picks.append(link(entry));
         picks.hidden = false;
         document.body.dataset.mxMatches = 'true';
@@ -293,15 +445,14 @@
     }
     fold.append(task);
   }
-  function schoolFront() {
-    const choices = one('#vybor .choices');
-    if (!choices) return;
+  // A cached copy of the previous home has no early header or reserved search row.
+  function legacyHeader(choices) {
     const front = one('#vybor .picker-intro');
     if (front) front.textContent = 'Разберись на примере. Затем реши похожую задачу без подсказки.';
     const access = node('nav','mx-school-roles');
     access.setAttribute('aria-label','Как будете заниматься');
     for (const [url,label] of [
-      ['/courses/','По классам'],['/pedagogam/','Для учителя'],
+      ['/courses/','По учебнику'],['/topics/','По теме'],['/#ekzameny','ОГЭ и ЕГЭ'],['/pedagogam/','Учителю'],
       ['/pedagogam/deepseek/','Создать тренажёр']
     ]) {
       const a = node('a','',label);
@@ -311,6 +462,12 @@
       }
       a.href = url;
       access.append(a);
+    }
+    const account = menu?.querySelector('a[href$="/learning/#route"]');
+    if(account) {
+      const shortcut = account.cloneNode(true);
+      shortcut.className='mx-account';
+      access.querySelector('.mx-web-course')?.before(shortcut);
     }
     one('#vybor .picker-introduction')?.before(access);
 
@@ -324,36 +481,6 @@
     }
     placement.addEventListener?.('change',placeTopics);
     placeTopics();
-    const topics = {
-      drobi:['Дроби','Доли, общий знаменатель, десятичные дроби','Сравни части целого на рисунке. Попробуй показать одну и ту же долю двумя способами.'],
-      schet:['Вычисления','Таблица умножения, столбик, деление уголком','Можно повторить одно действие. Если в столбике потерялся разряд, вернись к шагу, на котором остановился.'],
-      uravneniya:['Уравнения','Найти неизвестное, раскрыть скобки','Начни с одного действия или проверь на весах, как сохранить равенство.'],
-      procenty:['Проценты','От долек шоколадки до задач с пропорциями','Впервые видишь проценты? Начни с шоколадки. Если уже знаешь, что такое 1%, переходи к задачам.'],
-      geometriya:['Геометрия','Первые чертежи, углы и доказательства','Сначала найди на рисунке то, что дано. Какое свойство позволяет сделать первый вывод?'],
-      ekzameny:['ОГЭ и ЕГЭ','Задания по номерам, разборы и варианты','Выбери экзамен. Если споткнёшься о вычисление, его можно повторить отдельно.']
-    };
-    for (const [id,[name,note,step]] of Object.entries(topics)) {
-      const card = choices.querySelector('a[href="#'+id+'"]');
-      const pane = document.getElementById(id);
-      const title = pane?.querySelector('.picker-title');
-      if (!card || !title) continue;
-      card.querySelector('.card-title').textContent = name;
-      card.querySelector('.card-note').textContent = note;
-      const back = pane.querySelector('.picker-back');
-      back.textContent = '← Все темы';
-      back.setAttribute('aria-label','К выбору тренажёра, все темы');
-      title.textContent = name;
-      title.after(node('p','mx-topic-step',step));
-    }
-    const practice = [
-      ['drobi','Собрать дробь на ленте',['fraction-studio']],
-      ['uravneniya','Продолжить по шагам',['linear-lab','equation-both','equation-brackets','equation-fractions']],
-      ['geometriya','С первых понятий',['first-point','geometry-angles','triangle-sum']]
-    ];
-    for (const [id,label,keys] of practice) {
-      const topic = document.getElementById(id);
-      recommendations(topic?.querySelector('.picker-primary'),label,keys,topic);
-    }
     const fold = one('#mission .mission-principles');
     const heading = one('#mission-title');
     if (fold && heading && window.matchMedia) {
@@ -377,10 +504,45 @@
       refresh();
     }
   }
+  function schoolFront() {
+    const choices = one('#vybor .choices');
+    if (!choices) return;
+    if (!pending) legacyHeader(choices);
+    const topics = {
+      drobi:['Дроби','Доли, общий знаменатель, десятичные дроби','Сравни части целого на рисунке. Попробуй показать одну и ту же долю двумя способами.'],
+      schet:['Вычисления','Таблица умножения, столбик, деление уголком','Можно повторить одно действие. Если в столбике потерялся разряд, вернись к шагу, на котором остановился.'],
+      uravneniya:['Уравнения','Найти неизвестное, раскрыть скобки','Начни с одного действия или проверь на весах, как сохранить равенство.'],
+      procenty:['Проценты','От долек шоколадки до задач с пропорциями','Впервые видишь проценты? Начни с шоколадки. Если уже знаешь, что такое 1%, переходи к задачам.'],
+      geometriya:['Геометрия','Первые чертежи, углы и доказательства','Сначала найди на рисунке то, что дано. Какое свойство позволяет сделать первый вывод?'],
+      ekzameny:['ОГЭ, ЕГЭ и ВПР','Задания по номерам, разборы и варианты','Выбери экзамен. Если споткнёшься о вычисление, его можно повторить отдельно.']
+    };
+    for (const [id,[name,note,step]] of Object.entries(topics)) {
+      const card = choices.querySelector('a[href="#'+id+'"]');
+      const pane = document.getElementById(id);
+      const title = pane?.querySelector('.picker-title');
+      if (!card || !title) continue;
+      card.querySelector('.card-title').textContent = name;
+      card.querySelector('.card-note').textContent = note;
+      const back = pane.querySelector('.picker-back');
+      back.textContent = '← Все темы';
+      back.setAttribute('aria-label','К выбору тренажёра, все темы');
+      title.textContent = name;
+      title.after(node('p','mx-topic-step',step));
+    }
+    const practice = [
+      ['drobi','Собрать дробь на ленте',['fraction-studio']],
+      ['uravneniya','Продолжить по шагам',['linear-lab','equation-both','equation-brackets','equation-fractions']],
+      ['geometriya','С первых понятий',['first-point','geometry-angles','triangle-sum']]
+    ];
+    for (const [id,label,keys] of practice) {
+      const topic = document.getElementById(id);
+      recommendations(topic?.querySelector('.picker-primary'),label,keys,topic);
+    }
+  }
   const options = {
     '5':['edition-mz5','/courses/vilenkin-5/','peterson5','vilenkin5-part1','foundations','vpr-g5'],
     '6':['edition-mz6','/courses/vilenkin-6/','peterson6','percent-intro','/trainers/motion-grade6/','vpr-g6'],
-    '7':['edition-mz7','grade7','first-point','linear-lab','makarychev7','/trainers/muravin7/','atanasyan','merzlyak','pogorelov','vpr-g7','vpr-g7u'],
+    '7':['edition-mz7','edition-p7-1','edition-p7-2','edition-p7-3','grade7','first-point','linear-lab','makarychev7','/trainers/muravin7/','atanasyan','merzlyak','pogorelov','vpr-g7','vpr-g7u'],
     '8':['edition-mz8','makarychev8','/trainers/merzlyak8-2022/','atanasyan','merzlyak','pogorelov','vpr-g8','vpr-g8u'],
     '9':['edition-mz9','makarychev9','/trainers/makarychev9-2017/','/trainers/merzlyak9-2014/','atanasyan','merzlyak','pogorelov','oge'],
     '10–11':['alimov','nikolsky','edition-n11','/school/nelin/','stereo','merzlyak10','vpr-g10','/ege-baza/','ege-profile']
@@ -559,7 +721,9 @@
   const percentages = ['percent-intro','percent-guided','percent-words','percent-solo'];
   if (page === 'catalog') catalog();
   if (page === 'home') {
-    one('#vybor .picker-intro')?.after(inputBox('Поиск по всей школе','Например, проценты'));
+    const box = inputBox('Поиск по всей школе','Мерзляк 8 § 20');
+    if (pending) pending.replaceWith(box);
+    else one('#vybor .picker-intro')?.after(box);
     schoolFront();
     mountPinned();
     sixths();

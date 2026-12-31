@@ -65,7 +65,33 @@ def translated(href, source, target, mapping):
     relative = posixpath.relpath(mapping[public], start=posixpath.dirname(target) or '.')
     return urlunsplit(('', '', relative, absolute.query, absolute.fragment)), False
 
+WEB_ASSETS = ('<link rel="stylesheet" href="../../assets/topic-practice.css?v=20261230">\n'
+              '<script defer src="../../assets/live-search-entry.js?v=20261230"></script>\n')
+
+
+def offline_examples(html):
+    """Restore the standalone workshop without its site-only interactive introduction."""
+    start, end = '<!-- web-practice:start -->', '<!-- web-practice:end -->'
+    if any(html.count(token) != 1 for token in (WEB_ASSETS, start, end)):
+        raise ValueError('Missing or ambiguous web introduction in examples.html')
+    before, tail = html.split(start)
+    intro, after = tail.split(end)
+    if '<script' in intro.lower() or 'data-short-lesson="counter"' not in intro:
+        raise ValueError('Expected only the static markup for the counterexample practice')
+    heading = '<header><h2>Когда числа стоят подряд</h2>'
+    if not after.startswith('\n'+heading):
+        raise ValueError('Expected the original sequence workshop')
+    online_meta = '<title>Что такое контрпример в математике — примеры и тренажёр | MathExam</title>\n<meta name="description" content="Как опровергнуть утверждение со словом «каждый». Пример с нечётными числами, проверка своего контрпримера и задачи на доказательство.">\n'
+    offline_meta = '<title>Как построить контрпример и доказать невозможность · MathExam</title>\n<meta name="description" content="Интерактивная мастерская к ЕГЭ: составляйте числовые ряды, опровергайте гипотезы и доказывайте границы. Десять шагов от опыта с карточками до новой задачи.">\n'
+    if before.count(online_meta) != 1 or not before.endswith('<main>\n'):
+        raise ValueError('Review the metadata and placement of the web introduction')
+    return (before[:-1].replace(WEB_ASSETS, '').replace(online_meta, offline_meta) +
+            after[1:].replace(heading, '<header><h1>Когда числа стоят подряд</h1>', 1))
+
+
 def rewrite_html(source, target, original, mapping):
+    if source == 'exam-lab/methods/examples.html':
+        original = offline_examples(original)
     def replace(match):
         anchor=match.group('anchor')
         if not anchor:

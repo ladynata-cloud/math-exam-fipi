@@ -208,8 +208,7 @@
   if(!a)return 'Запиши ответ в поле.';
   if(b==='да'||b==='нет')return /^(да|нет)$/.test(a)?a===b?'':'Проверь вывод.':'Введи «да» или «нет».';
   if(course===18){
-   if(!step&&/[xytbkх]/i.test(a.replace(/infinity|inf|бесконечность|sqrt/gi,'')))return 'Нужны значения параметра a. Можно записать ответ без буквы.';
-   return root.formatFeedback(a,b);
+   return root.formatFeedback(a,b,step?root.parameterVariable(t,state.n):'a');
   }
   if(b==='1 3'){
    const moves=a.split(/(?:\s*[,;]\s*|\s+и\s+|\s+)/);
@@ -219,6 +218,29 @@
   const m=a.replace(/−/g,'-').match(/^([+-]?\d+)(?:[.,]0+)?$/);
   if(!m)return 'Здесь нужно целое число.';
   return BigInt(m[1])===BigInt(b)?'':'Число не совпало.';
+ }
+ function retry18(step,input,row,expected,error,msg){
+  const name=step?root.parameterVariable(t,state.n):'a';
+  const raw=input.value.trim();
+  if(!raw||root.parameterFormatError(raw,expected,name)){
+   msg.textContent=error;
+   return;
+  }
+  const key=step?'stepWrong':'finalWrong';
+  const repeated=state[key]&&root.sameAnswer(raw,state[key],name);
+  state[key]=raw;
+  const attempts=step?'stepErrors':'errors';
+  state[attempts]=(Number(state[attempts])||0)+1;
+  msg.textContent=(repeated?'Получился тот же ответ. ':'')+error;
+  if(step)msg.textContent+=' '+row[2];
+  if(state[attempts]>=2){
+   msg.textContent+=' '+root.parameterRetry(t,step?state.n:undefined);
+   const actions=document.createElement('div');
+   actions.className='row';
+   actions.innerHTML=button('note'+(step?'Part':'Result'),'Проверить в черновике');
+   actions.firstElementChild.onclick=()=>focus('plan');
+   msg.appendChild(actions);
+  }else if(!step)msg.textContent+=state.level||state.steps?' Сверь последний переход с условием.':' Можно открыть один вопрос к первому ходу.';
  }
  function wire(step){
   const id=step?'part':'result',input=get('#'+id);
@@ -236,10 +258,16 @@
    const expected=step?row[1]:t.answer;
    const error=check(input.value,expected,step);
    if(error){
-    if(!step){state.matched=false;get('#confirmed')?.remove();if(input.value.trim()&&!(course===18&&root.parameterFormatError(input.value,expected)))state.errors++}
+    if(course===18){
+     if(!step){state.matched=false;get('#confirmed')?.remove()}
+     retry18(step,input,row,expected,error,msg);
+     save();return;
+    }
+    if(!step){state.matched=false;get('#confirmed')?.remove();if(input.value.trim())state.errors++}
     msg.textContent=error+(input.value.trim()?(step?' '+row[2]:state.level||state.steps?' Сверь последний переход с условием.':' Можно открыть один вопрос к первому ходу.'):'');
     save();return;
    }
+   if(course===18&&step){state.stepErrors=0;state.stepWrong=''}
    if(step){state.n++;state.step=''}else{state.matched=true;if(t.id==='N09')state.moves=true}
    save();render(step?'last':'confirmed');
   };
@@ -402,11 +430,13 @@
    t.steps.slice(0,s.n).map((row,i)=>'<div class="good" '+(i===s.n-1?'id="last" tabindex="-1"':'')+'><b>'+escape(row[0])+' '+escape(row[1])+'</b><br>'+escape(row[3])+'</div>').join('')+
    (s.n<t.steps.length?answerBox(true,t.steps[s.n][0],s.step):'<p>Теперь собери доводы и запиши итог ниже.</p>')+'</section>':'';
   const proof=s.shown||s.matched;
+  const visible=s.level&&(course!==18||!s.hideClue);
+  const aid18=course===18&&!proof&&(s.level||s.steps||s.byMethod)?'<small>В этой попытке уже была опора. После решения проверь себя на родственной задаче.</small>':'';
   get('main').innerHTML='<section><p id="task" tabindex="-1" class="prompt">'+escape(t.problem)+'</p>'+
    '<label for="plan">Что заметил? Как проверишь свою идею?</label><textarea id="plan" rows="3" placeholder="Мой первый ход…">'+escape(s.notes)+'</textarea>'+
-   '<div class="row">'+(s.level<2&&!proof?button('hint',s.level?'Ещё подсказка':'Вопрос к первому ходу'):'')+(!s.steps&&!proof?button('walk','По шагам'):'')+'</div>'+
-   (s.level?'<div id="clue" tabindex="-1" class="hint">'+escape(t.hint)+(s.level>1?'<br><br>'+escape(t.deeper):'')+'</div>':'')+'</section>'+
-   (course===18&&(s.steps||proof||s.level===2)?'<section id="experiment"></section>':'')+
+   aid18+'<div class="row">'+(course===18&&s.level?button('toggleClue',visible?'Скрыть подсказку':'Вернуть подсказку'):'')+(s.level<2&&!proof?button('hint',s.level?'Ещё подсказка':'Вопрос к первому ходу'):'')+(!s.steps&&!proof?button('walk','По шагам'):'')+'</div>'+
+   (visible?'<div id="clue" tabindex="-1" class="hint">'+escape(t.hint)+(s.level>1?'<br><br>'+escape(t.deeper):'')+'</div>':'')+'</section>'+
+   (course===18&&(s.steps||proof||visible&&s.level===2)?'<section id="experiment"></section>':'')+
    progress+'<section>'+answerBox(false,t.ask,s.final)+
    (s.matched?'<div id="confirmed" class="good" tabindex="-1"><b>Ответ верен · '+label(s).toLowerCase()+'.</b> Проверь письменное обоснование по пунктам ниже.</div>':'')+
    '<small>Проверяется только ответ. '+(course===18?'Для объединения используй ∪ или слово «или».':'Построение и доказательство запиши на бумаге.')+'</small></section>'+
@@ -426,7 +456,8 @@
    }
    s.notes=e.target.value;save();
   };
-  on('hint',()=>{s.level++;save();render('clue')});
+  on('hint',()=>{s.level++;if(course===18)s.hideClue=false;save();render('clue')});
+  if(course===18)on('toggleClue',()=>{s.hideClue=!s.hideClue;save();render(s.hideClue?'toggleClue':'clue')});
   on('walk',()=>{s.steps=true;save();render('guided')});
   on('show',()=>{s.shown=true;save();render('sample')});
   on('again',()=>{

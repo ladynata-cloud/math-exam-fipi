@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="220" viewBox="0 0 480 220" role="img" aria-labelledby="title desc">
+  <title id="title">Корни на окружности и числовой прямой</title>
+  <desc id="desc">На отрезке от π/3 до 7π/3 три корня. Оба конца на окружности дают одну верхнюю точку, угол 5π/3 даёт нижнюю точку. Абсцисса обеих точек равна одной второй.</desc>
+  <g font-family="Arial, DejaVu Sans, sans-serif" font-size="22" text-anchor="middle" fill="#122e32">
+    <text x="105" y="29" font-weight="bold">2 точки</text>
+    <text x="346" y="29" font-weight="bold">3 числа</text>
+    <g fill="none" stroke="#122e32" stroke-width="2.5">
+      <circle cx="100" cy="125" r="74"/>
+      <path d="M12 125H197l-10 -6M197 125l-10 6"/>
+      <path d="M137 60.914V132M137 161V189.086" stroke-dasharray="5 4"/>
+      <path d="M127 125V115H137" stroke-width="2"/>
+      <path d="M215 125H464l-10 -6M464 125l-10 6"/>
+      <path d="M232 125H436" stroke-width="5"/>
+    </g>
+    <circle cx="100" cy="125" r="4"/>
+    <text x="92" y="152">0</text>
+    <text x="137" y="154" font-size="20">1/2</text>
+    <path d="M232 97V81H436V97" stroke="#b53e1e" stroke-width="2.5" fill="none"/>
+    <text x="334" y="71" fill="#b53e1e">+2π</text>
+    <g fill="#b53e1e">
+      <circle cx="137" cy="60.914" r="8"/><circle cx="232" cy="125" r="8"/><circle cx="436" cy="125" r="8"/>
+      <text x="232" y="164">π/3</text><text x="436" y="164">7π/3</text>
+    </g>
+    <g fill="#006557">
+      <path d="M137 179.086l10 10-10 10-10 -10ZM368 115l10 10-10 10-10 -10Z"/>
+      <text x="368" y="164">5π/3</text>
+    </g>
+  </g>
+</svg>

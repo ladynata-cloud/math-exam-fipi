@@ -2,6 +2,7 @@
 // Synthetic learners on local HTTP assets; never use a real pupil's cabinet.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {chromium}=require('playwright');
+const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'artifacts/foundations-grade56');
 fs.mkdirSync(out,{recursive:true});
 const report={scenarios:[],errors:[]};
@@ -9,6 +10,10 @@ const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','
 const server=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://local').pathname));assert(f.startsWith(root+path.sep));if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');res.setHeader('Content-Type',types[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f));}catch{res.writeHead(404).end();}});
 let browser;
 (async()=>{try{
+ // A successful HTTP visit cannot detect accidental dependencies in a saved file.
+ for(const suite of ['foundations-fraction-studio.browser.cjs','foundations-studio-method.browser.cjs']){
+  execFileSync(process.execPath,[path.join(__dirname,suite)],{stdio:'inherit'});
+ }
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{})});
  for(const width of [320,1280]){
@@ -28,6 +33,23 @@ let browser;
    if(layout.width>layout.viewport+1)(report.layoutIssues??=[]).push({name,...layout});
    assert(layout.width<=layout.viewport+1,name+': page fits');const fit=await locator.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1;});assert(fit,name+': inquiry fits');report.scenarios.push({name,width,status:'PASS'});
   };
+  const navScripts=[];
+  const trackScript=response=>{
+   const url=new URL(response.url());
+   if(/^\/assets\/assistant\/navigator-(data|widget)\.js$/.test(url.pathname))
+    navScripts.push([url.origin,url.pathname,response.status()]);
+  };
+  page.on('response',trackScript);
+  await go('/foundations/fraction-studio.html#ribbon-play');
+  const studioNav=page.locator('#maxexam-public-assistant');
+  await studioNav.locator('.launcher').click();
+  await studioNav.locator('.panel').waitFor();
+  page.off('response',trackScript);
+  assert.deepEqual(navScripts.sort(),['data','widget'].map(name=>[origin,'/assets/assistant/navigator-'+name+'.js',200]));
+  await studioNav.locator('textarea').press('Escape');
+  assert(await studioNav.locator('.panel').isHidden());
+  assert(await page.locator('[data-mathexam-home-link]').isVisible());
+  await capture('fraction-studio-navigator',page.locator('#ribbon-handle'));
   await go('/school/#lesson/fraction');const inquiry=page.locator('[data-model-inquiry]');await inquiry.waitFor();
   const saved=await page.evaluate(()=>localStorage.getItem('mathexam.workshop.v1'));
   await inquiry.locator('[data-model-check]').click();assert.equal(await inquiry.locator('[data-model-prediction]').isDisabled(),false);

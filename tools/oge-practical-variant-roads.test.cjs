@@ -231,3 +231,34 @@ test('schema help and variant navigation preserve drafts without awarding credit
     assert.deepEqual(c.errors, []);
   } finally { c.dom.window.close(); }
 });
+
+test('roads-grid shares format errors without changing the attempt, draft or score', async () => {
+  const c = await open('roads-grid');
+  try {
+    const probe = () => c.w.getRoadsGridTestProbe();
+    const before = probe();
+    const distance = c.w.eval('computeAnswers(currentScenario(),currentVariant()).t2');
+    const questions = cards(c);
+    for (const [i, answer] of ['+', distance + ' км', '1.2.3', '−'].entries()) {
+      const index = 1 + i;
+      const question = questions[index];
+      const field = question.querySelector('[data-pv-field="answer"]');
+      await check(c, question, { answer });
+      const result = probe(), record = result.state.tasks[index];
+      assert.equal(record.feedback, 'invalid-number');
+      assert.equal(record.checked, true);
+      assert.equal(record.completed, false);
+      assert.equal(field.value, answer);
+      assert.equal(field.getAttribute('aria-invalid'), 'true');
+      assert.equal(field.disabled, false);
+      assert.deepEqual(result.progress, before.progress);
+      assert.equal(result.localStorage, before.localStorage);
+      fill(c, question, { answer: '42' });
+      assert.equal(probe().state.tasks[index].feedback, 'none');
+      assert.equal(field.getAttribute('aria-invalid'), null);
+    }
+    assert.equal(await check(c, questions[1], { answer: distance }), 'correct');
+    assert.equal(probe().progress.solved, before.progress.solved + 1);
+    assert.deepEqual(c.errors, []);
+  } finally { c.dom.window.close(); }
+});

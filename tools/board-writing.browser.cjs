@@ -529,6 +529,77 @@ async function handoff(teacher, student, studentControls) {
   assert.equal(await frameState(next), beforeFrame, 'handoff preserves the trainer task after bridge settlement');
   await sameBoard(next, previous, 'control handoff preserves the board');
 }
+
+async function restrictedStorageWriting(browser, siteOrigin, boardOrigin) {
+  for (const mode of ['blocked-local', 'full-local', 'blocked-session']) {
+    phase = 'writing with ' + mode + ' storage';
+    const owner = await newSession(browser, siteOrigin, boardOrigin, mode + '-teacher');
+    const pupil = await newSession(browser, siteOrigin, boardOrigin, mode + '-student');
+    const teacher = owner.page, student = pupil.page;
+    for (const page of [teacher, student]) {
+      await page.addInitScript(failure => {
+        if (window !== window.top) return;
+        if (failure === 'full-local') {
+          const original = Storage.prototype.setItem;
+          Storage.prototype.setItem = function (key, value) {
+            if (this === window.localStorage) throw new DOMException('No space', 'QuotaExceededError');
+            return original.call(this, key, value);
+          };
+        } else {
+          // Some browsers throw when obtaining the storage object itself.
+          Object.defineProperty(window, failure === 'blocked-session' ? 'sessionStorage' : 'localStorage', {
+            get() { throw new DOMException('Storage disabled', 'SecurityError'); }
+          });
+        }
+      }, mode);
+    }
+    // Opening the teacher page without ?server exercises the saved-address
+    // lookup. Answer its initial registry request entirely on loopback.
+    if (mode === 'blocked-local') {
+      const registry = await (await fetch(boardOrigin + '/api/trainer-registry')).json();
+      await teacher.route('https://*/api/trainer-registry', route => route.fulfill({
+        json: registry, headers: { 'Access-Control-Allow-Origin': siteOrigin }
+      }));
+      await teacher.goto(siteOrigin + '/trainers/trainer-board.html', { waitUntil: 'domcontentloaded' });
+      await trainerFrame(teacher);
+    } else await openBoard(owner, siteOrigin, boardOrigin);
+    await teacher.locator('#openShare').click();
+    await teacher.getByText('Настройки подключения', { exact: true }).click();
+    await teacher.locator('#serverUrl').fill(boardOrigin);
+    await teacher.locator('#checkServer').click();
+    await teacher.locator('#shareStatus.ok').filter({ hasText: 'Сервер доступен' }).waitFor();
+    await teacher.locator('#createRoom').click();
+    await connected(teacher);
+    const invite = new URL(await teacher.locator('#studentLink').inputValue());
+    assert.equal(invite.origin, siteOrigin);
+    assert.equal(invite.searchParams.get('server'), boardOrigin);
+    assert(!new URL(teacher.url()).searchParams.has('token'), 'teacher credentials stay out of the address bar');
+    await teacher.locator('#sharePanel [data-close-panel]').click();
+    await student.goto(invite.href, { waitUntil: 'domcontentloaded' });
+    await connected(student);
+    assert(await student.locator('#guestEntry').isHidden(), 'the pupil has left the waiting screen');
+    await sameBoard(teacher, student, 'initial room is shared');
+    const first = await drawStroke(teacher, 'pen', { x: 110, y: 110 }, { x: 180, y: 140 });
+    await sameBoard(teacher, student, 'pupil receives the teacher mark');
+    await handoff(teacher, student, true);
+    const second = await drawStroke(student, 'pen', { x: 200, y: 180 }, { x: 270, y: 210 });
+    const sheet = await sameBoard(student, teacher, 'teacher receives the pupil mark');
+    assert.deepEqual(sheet.pages[0].strokes.map(s => [s.objectId, s.authorRole]),
+      [[first.objectId, 'teacher'], [second.objectId, 'student']]);
+    await handoff(teacher, student, false);
+    if (mode === 'blocked-session') {
+      await teacher.locator('#roomRecoveryText').filter({ hasText: 'не сохранил вход учителя' }).waitFor();
+      await teacher.reload({ waitUntil: 'domcontentloaded' });
+      await teacher.waitForFunction(() => typeof shared === 'object' && missingTeacherRoomSession && !shared.roomId);
+      assert(await teacher.evaluate(() => !shared.socket && !shared.token && !shared.studentLink),
+        'without the private session, reload cannot rejoin as teacher or recover an invitation');
+      assert.deepEqual(semantic(await snapshot(student)), sheet, 'the original room retains its two marks');
+    }
+    await Promise.all([owner.context.close(), pupil.context.close()]);
+    console.log('PASS ' + mode + ' storage: two-way writing and pen handoff');
+  }
+}
+
 async function undoOrRedo(source, observer, command) {
   const beforeSource = await eventCount(source, 'board:page-state'), beforeObserver = await eventCount(observer, 'board:page-state');
   assert.equal(await source.locator('#' + command).isEnabled(), true, command + ' is accessible after the previous acknowledgement');
@@ -615,6 +686,192 @@ async function lowerLineWriting(teacher, student) {
   teacher.once('dialog', dialog => dialog.accept());
   await boardSettings(teacher, () => teacher.locator('#deleteSheet').click());
   await sameBoard(teacher, student, 'original page restored');
+}
+
+async function delayedFirstSheet(browser, siteOrigin, boardOrigin) {
+  phase = 'new room waits for the first server sheet';
+  const owner = await newSession(browser, siteOrigin, boardOrigin, 'delayed-sheet-teacher');
+  const pupil = await newSession(browser, siteOrigin, boardOrigin, 'delayed-sheet-pupil');
+  const teacher = owner.page, student = pupil.page;
+  await openBoard(owner, siteOrigin, boardOrigin);
+  await teacher.evaluate(async () => {
+    // Let the real server accept the teacher and the initial board. Delay
+    // delivery of its sheet and all subsequent events, preserving wire order.
+    await loadSocketClient(shared.server);
+    const original = window.io;
+    window.io = (...args) => {
+      const socket = original(...args), deliver = socket.emitEvent.bind(socket), held = [];
+      socket.emitEvent = event => {
+        if (held.length || (event[0] === 'room:state' && event[1]?.state?.pages)) {
+          held.push(event);
+          window.__releaseSheet = () => {
+            socket.emitEvent = deliver;
+            for (const item of held) deliver(item);
+          };
+        } else deliver(event);
+      };
+      return socket;
+    };
+  });
+  await teacher.locator('#openShare').click();
+  await teacher.locator('#createRoom').click();
+  await teacher.waitForFunction(() => typeof window.__releaseSheet === 'function');
+  const invite = await teacher.locator('#studentLink').inputValue();
+  await teacher.locator('#sharePanel [data-close-panel]').click();
+  await student.goto(invite, { waitUntil: 'domcontentloaded' });
+  await student.waitForFunction(() => typeof roomReady === 'function' && roomReady());
+  assert.equal(await teacher.evaluate(() => roomReady() || canWrite()), false,
+    'membership alone cannot enable local writing before an authoritative sheet arrives');
+  for (const id of ['addSheet', 'boardControlToggle', 'controlToggle']) {
+    assert(await teacher.locator('#' + id).isDisabled(), id + ' stays locked during initialization');
+  }
+  assert(await teacher.locator('#trainerFrame').evaluate(frame => frame.inert));
+  await mouseGesture(teacher, { x: 75, y: 90 }, { x: 145, y: 110 });
+  assert.deepEqual((await snapshot(teacher)).pages.map(sheet => sheet.strokes), [[]]);
+  await teacher.evaluate(() => window.__releaseSheet());
+  await teacher.waitForFunction(() => canWrite());
+  const first = await drawStroke(teacher, 'pen', { x: 95, y: 120 }, { x: 180, y: 155 });
+  await teacher.locator('#addSheet').click();
+  const second = await drawStroke(teacher, 'pen', { x: 110, y: 170 }, { x: 185, y: 210 });
+  await Promise.all([connected(teacher), connected(student)]);
+  const expected = await sameBoard(teacher, student, 'first writing and page change reach the pupil');
+  assert.deepEqual(expected.pages.map(sheet => sheet.strokes.map(stroke => stroke.objectId)),
+    [[first.objectId], [second.objectId]]);
+  await teacher.reload({ waitUntil: 'domcontentloaded' });
+  await connected(teacher);
+  assert.deepEqual(semantic(await snapshot(teacher)), expected, 'the server retained both first strokes exactly once');
+  await Promise.all([owner.context.close(), pupil.context.close()]);
+  console.log('PASS delayed first sheet: teacher waits, two sheets agree with pupil and server after reload');
+}
+
+async function holdBoardReplies(page) {
+  // Keep sending real input, but queue delivery of Socket.IO events to this
+  // window only. The other participant sees each server decision immediately.
+  await page.evaluate(() => {
+    const socket = shared.socket, held = [];
+    const deliver = socket.emitEvent.bind(socket), acknowledge = socket.onack.bind(socket);
+    // An acknowledgement for a later check cannot overtake a turn change
+    // already on the same ordered connection.
+    socket.emitEvent = event => held.push(() => deliver(event));
+    socket.onack = packet => held.push(() => acknowledge(packet));
+    window.__resumeDelivery = () => {
+      socket.emitEvent = deliver;
+      socket.onack = acknowledge;
+      delete window.__resumeDelivery;
+      for (const run of held) run();
+    };
+  });
+  return () => page.evaluate(() => window.__resumeDelivery());
+}
+
+async function delayedHandoff(previous, next, button, command, y) {
+  phase = 'drawing and clearing while waiting for ' + command;
+  await chooseTool(previous, 'pen');
+  const before = await sameBoard(previous, next, 'both windows start with the same sheet');
+  const sent = await writingCommands(previous);
+  const transfers = await previous.evaluate(event => window.__writingOutgoing[event] || 0, command);
+  const resume = await holdBoardReplies(previous);
+  await previous.locator(button).click();
+  await next.waitForFunction(() => canWrite());
+  await mouseGesture(previous, { x: 100, y: 90 }, { x: 170, y: 110 });
+  assert.deepEqual(semantic(await snapshot(previous)), before, 'no local-only ink while waiting for the turn');
+  for (const selector of [button, '#clear', '#undo', '[data-tool="pen"]']) {
+    assert(await previous.locator(selector).isDisabled(), selector + ' is locked until the reply');
+  }
+  await previous.evaluate(selector => {
+    document.querySelector(selector).click();
+    document.querySelector('#clear').click();
+  }, button);
+  assert.equal(await previous.evaluate(event => window.__writingOutgoing[event], command), transfers + 1);
+  assert.deepEqual(await writingCommands(previous), sent, 'no writing or clearing command leaves the former writer');
+  const stroke = await drawStroke(next, 'pen', { x: 110, y }, { x: 205, y: y + 15 });
+  await resume();
+  await previous.waitForFunction(() => roomReady() && shared.me.participantId !== shared.control);
+  const after = await sameBoard(next, previous, 'the former writer sees exactly the accepted strokes');
+  assert.deepEqual(after.pages[0].strokes.map(item => item.objectId),
+    [...before.pages[0].strokes.map(item => item.objectId), stroke.objectId]);
+}
+
+async function delayedRevocation(teacher, student) {
+  for (const regrant of [false, true]) {
+    phase = regrant ? 'the pupil gets a new turn before learning the old one ended'
+      : 'teacher takes the turn while the pupil is still working';
+    await handoff(teacher, student, true);
+    const expected = await sameBoard(teacher, student, 'both participants see the same writing before revocation');
+    const teacherUpdates = await eventCount(teacher, 'board:page-state');
+    const studentUpdates = await eventCount(student, 'board:page-state');
+    const oldTurn = await student.evaluate(() => shared.controlVersion);
+    const resume = await holdBoardReplies(student);
+    await teacher.locator('#boardControlToggle').click();
+    await teacher.waitForFunction(() => canWrite());
+    expected.pages[0].strokes.push(await drawStroke(teacher, 'pen', { x: 140, y: 205 }, { x: 180, y: 220 }));
+    if (regrant) {
+      await teacher.locator('#boardControlToggle').click();
+      await teacher.waitForFunction(() => controlHolder()?.role === 'student' && !canWrite());
+    }
+    const turn = await teacher.evaluate(() => shared.controlVersion);
+    assert.equal(turn, oldTurn + (regrant ? 2 : 1));
+    // The pupil has no indication yet that the teacher took the turn. Even
+    // if they own the pen again, these commands belong to the earlier turn.
+    assert.equal(await student.evaluate(() => shared.controlVersion), oldTurn);
+    student.once('dialog', dialog => dialog.accept());
+    await student.locator('#clear').click();
+    assert.deepEqual((await snapshot(student)).pages[0].strokes, []);
+    await drawStroke(student, 'pen', { x: 105, y: 120 }, { x: 225, y: 155 });
+    await resume();
+    await acknowledged(student, 'board:page-state', studentUpdates);
+    await student.waitForFunction(version => shared.controlVersion === version, turn);
+    assert.equal(await student.evaluate(() => canWrite()), regrant);
+    assert.equal(await teacher.evaluate(() => canWrite()), !regrant);
+    if (regrant) {
+      expected.pages[0].strokes.push(await drawStroke(student, 'pen', { x: 110, y: 240 }, { x: 175, y: 245 }));
+      await student.locator('#releaseControl').click();
+      await teacher.waitForFunction(() => canWrite());
+      await student.waitForFunction(() => !canWrite() && controlHolder()?.role === 'teacher');
+    }
+    assert.deepEqual(await sameBoard(teacher, student, 'the pupil receives the restored sheet and the new writing'),
+      semantic(expected), 'the late clear and stroke disappear without undoing the teacher’s next mark');
+    assert.equal(await eventCount(student, 'board:page-state'), studentUpdates + 1, 'one correction per revocation');
+    assert.equal(await eventCount(teacher, 'board:page-state'), teacherUpdates, 'the correction only goes to the pupil');
+  }
+}
+
+async function sharedSheetHistory(browser, siteOrigin, boardOrigin) {
+  phase = 'shared sheet handoff and history';
+  const owner = await newSession(browser, siteOrigin, boardOrigin, 'history-teacher');
+  const pupil = await newSession(browser, siteOrigin, boardOrigin, 'history-student');
+  const teacher = owner.page, student = pupil.page;
+  await openBoard(owner, siteOrigin, boardOrigin);
+  await teacher.locator('#openShare').click();
+  await teacher.locator('#createRoom').click();
+  await connected(teacher);
+  const invite = await teacher.locator('#studentLink').inputValue();
+  await teacher.locator('#sharePanel [data-close-panel]').click();
+  await student.goto(invite, { waitUntil: 'domcontentloaded' });
+  await connected(student);
+  await drawStroke(teacher, 'pen', { x: 85, y: 70 }, { x: 155, y: 85 });
+  await delayedHandoff(teacher, student, '#boardControlToggle', 'control:grant', 145);
+  await delayedHandoff(student, teacher, '#releaseControl', 'control:release', 185);
+  await delayedRevocation(teacher, student);
+
+  phase = 'undo and redo on a replacement for the only sheet';
+  const original = (await snapshot(teacher)).pages[0].id;
+  const deletes = await eventCount(student, 'board:page-delete');
+  teacher.once('dialog', dialog => dialog.accept());
+  await boardSettings(teacher, () => teacher.locator('#deleteSheet').click());
+  await acknowledged(student, 'board:page-delete', deletes);
+  const blank = await sameBoard(teacher, student, 'both participants see the same new sheet');
+  assert.notEqual(blank.pages[0].id, original);
+  assert.deepEqual(blank.pages.map(sheet => sheet.strokes), [[]]);
+  await drawStroke(teacher, 'pen', { x: 115, y: 95 }, { x: 210, y: 120 });
+  const written = await sameBoard(teacher, student, 'the first stroke belongs to the replacement sheet');
+  assert.deepEqual(await undoOrRedo(teacher, student, 'undo'), blank);
+  assert.deepEqual(await undoOrRedo(teacher, student, 'redo'), written);
+  await teacher.reload({ waitUntil: 'domcontentloaded' });
+  await connected(teacher);
+  assert.deepEqual(await sameBoard(teacher, student, 'redo survives reload'), written);
+  await Promise.all([owner.context.close(), pupil.context.close()]);
+  console.log('PASS delayed grant, release and revoke, replacement sheet identity and first undo/redo');
 }
 
 async function automaticTeacherReconnect(browser, siteOrigin, boardOrigin) {
@@ -724,7 +981,28 @@ async function sharedWriting(browser, siteOrigin, boardOrigin) {
   await teacher.locator('#sharePanel [data-close-panel]').click();
   const studentSession = await newSession(browser, siteOrigin, boardOrigin, 'student'), student = studentSession.page;
   await student.goto(studentLink, { waitUntil: 'domcontentloaded' }); await connected(student);
-  await sameBoard(teacher, student, 'initial room hydration');
+  const beforeProbe = await sameBoard(teacher, student, 'initial room hydration');
+  phase = 'teacher checks the connection with a live pupil on a narrow screen';
+  const desktop = teacher.viewportSize();
+  await teacher.setViewportSize({ width: 375, height: 667 });
+  await teacher.locator('#openShare').click();
+  await teacher.waitForFunction(() => ['teacher', 'student'].every(role =>
+    shared.participants.some(person => person.role === role && (person.connected === true || person.onlineCount > 0))));
+  const previousProbes = await eventCount(student, 'room:peer-check');
+  await teacher.locator('#checkPeer').click();
+  await acknowledged(student, 'room:peer-check', previousProbes);
+  await teacher.locator('#peerResult[data-status="ok"]').waitFor({ state: 'visible' });
+  // Playwright visibility alone also matches text clipped by the dialog.
+  await teacher.waitForFunction(() => {
+    const result = document.querySelector('#peerResult'), box = result.getBoundingClientRect();
+    return document.elementFromPoint(box.left + box.width / 2, box.bottom - 2) === result;
+  });
+  await teacher.locator('#sharePanel [data-close-panel]').click();
+  await teacher.setViewportSize(desktop);
+  await framesSettled(teacher);
+  assert.deepEqual(await sameBoard(teacher, student, 'clients agree after the connection check'), beforeProbe);
+  assert(await teacher.evaluate(() => canWrite()));
+  assert(await student.evaluate(() => !canWrite()));
   await lowerLineWriting(teacher, student);
   const teacherStroke = await drawStroke(teacher, 'pen', { x: 100, y: 120 }, { x: 220, y: 160 });
   await sameBoard(teacher, student, 'teacher handwriting appears on the observer');
@@ -1170,7 +1448,15 @@ async function diagnostics() {
         child.stderr.on('data', chunk => { serverErrors = (serverErrors + String(chunk)).slice(-4000); });
         await waitForHealth(boardOrigin, child, () => serverErrors);
         browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || process.env.BROWSER_EXECUTABLE_PATH, headless: true, args: ['--no-sandbox'], timeout: 15000 });
+        await restrictedStorageWriting(browser, siteOrigin, boardOrigin);
+        if (process.argv.includes('--storage-only')) {
+          assert.deepEqual(failures, [], 'no browser errors, failed local assets or external requests');
+          console.log('BOARD_STORAGE_BROWSER_OK');
+          return;
+        }
         await localWriting(browser, siteOrigin, boardOrigin); await sharedWriting(browser, siteOrigin, boardOrigin);
+        await delayedFirstSheet(browser, siteOrigin, boardOrigin);
+        await sharedSheetHistory(browser, siteOrigin, boardOrigin);
         await automaticTeacherReconnect(browser, siteOrigin, boardOrigin);
         await terminalRoomErrors(browser, siteOrigin, boardOrigin);
         await roomIsolation(browser, siteOrigin, boardOrigin);

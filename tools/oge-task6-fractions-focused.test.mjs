@@ -7,6 +7,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import bookCorrections from './oge-book-exam-corrections.cjs';
+import { restoreTask6Page, restoreTask6Scoring } from './task6-assessment-preservation.cjs';
 import taskScope from './task6-scope.cjs';
 import { restoreFractionMultiplicationStep } from './task6-numerator-instruction.cjs';
 
@@ -433,6 +434,12 @@ function play(events) {
 }
 
 const stateCases = [
+  ['guided answer', ['guided-correct'], 'supported', 0, false, 0],
+  ['mistake then guided answer', ['wrong','guided-correct'], 'supported', 1, false, 0],
+  ['guided answer then ordinary replay', ['guided-correct','correct'], 'supported', 0, false, 0],
+  ['guided answer then skip', ['guided-correct','skip'], 'supported', 0, false, 0],
+  ['guided answer after reveal', ['reveal','guided-correct'], 'revealed', 0, true, 0],
+  ['previous independent result', ['correct','guided-correct'], 'solved-first', 0, false, 1],
   ['first answer', ['correct'], 'solved-first', 0, false, 1],
   ['one wrong then correct', ['wrong', 'correct'], 'solved-retry', 1, false, 1],
   ['several wrong then correct', ['wrong', 'wrong', 'correct'], 'solved-retry', 2, false, 1],
@@ -445,7 +452,7 @@ const stateCases = [
   ['wrong, skip, solve', ['wrong', 'skip', 'correct'], 'solved-retry', 1, false, 1],
   ['skip then reveal', ['skip', 'reveal'], 'revealed', 0, true, 0],
 ];
-test('11 answer-history transitions preserve attempts, assistance and single credit', () => {
+test('17 answer-history transitions preserve attempts, assistance and single credit', () => {
   assert.deepEqual(plain(api.createRecord()),
     { wrongAttempts: 0, answerWasRevealed: false, status: null });
   for (const [name, events, status, wrongAttempts, answerWasRevealed, streak] of stateCases) {
@@ -500,19 +507,29 @@ test('summary gives disjoint counts for current order and all-skipped truth', ()
     4: api.createRecord(),
     6: play(['correct']).record,
   };
-  const expected = { first: 1, retry: 1, revealed: 1, skipped: 1, unseen: 2, independent: 2, total: 6 };
+  const expected = { first: 1, retry: 1, supported: 0, revealed: 1, skipped: 1, unseen: 2, independent: 2, total: 6 };
   assert.deepEqual(plain(api.summarizeRecords([0, 1, 2, 3, 4, 5], records)), expected);
   const before = plain(api.summarizeRecords([0, 1, 2, 3, 4, 5], records));
   records[0] = transition(records[0], 'correct').record;
   records[1] = transition(records[1], 'correct').record;
   records[2] = transition(records[2], 'correct').record;
   assert.deepEqual(plain(api.summarizeRecords([0, 1, 2, 3, 4, 5], records)), before);
-  assert.equal(before.first + before.retry + before.revealed + before.skipped + before.unseen, before.total);
+  assert.equal(before.first + before.retry + before.supported + before.revealed + before.skipped + before.unseen, before.total);
   assert.deepEqual(plain(api.summarizeRecords([0, 1], {
     0: play(['skip']).record, 1: play(['skip']).record,
-  })), { first: 0, retry: 0, revealed: 0, skipped: 2, unseen: 0, independent: 0, total: 2 });
+  })), { first: 0, retry: 0, supported: 0, revealed: 0, skipped: 2, unseen: 0, independent: 0, total: 2 });
   assert.deepEqual(plain(api.summarizeRecords([], records)),
-    { first: 0, retry: 0, revealed: 0, skipped: 0, unseen: 0, independent: 0, total: 0 });
+    { first: 0, retry: 0, supported: 0, revealed: 0, skipped: 0, unseen: 0, independent: 0, total: 0 });
+});
+
+test('assisted answers do not overlap independent, revealed, or unattempted counts', () => {
+  const records = {
+    0: play(['correct']).record, 1: play(['guided-correct']).record,
+    2: play(['reveal']).record, 3: play(['wrong','correct']).record,
+    4: play(['skip']).record, 5: play(['wrong','guided-correct','correct']).record,
+  };
+  assert.deepEqual(plain(api.summarizeRecords([0,1,2,3,4,5,6], records)),
+    { first:1, retry:1, supported:2, revealed:1, skipped:1, unseen:1, independent:2, total:7 });
 });
 
 test('native trainer remains offline with only the reviewed local board integration', () => {
@@ -531,7 +548,8 @@ test('native trainer remains offline with only the reviewed local board integrat
   }
   sourceRejects(/@import\b|url\(\s*["']?(?:https?:)?\/\//i);
   scriptRejects(/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|sessionStorage|indexedDB)\b/);
-  const historical=bookCorrections.restoreHistoricalBytes(trainerPath,html.replace('  if(window.OgeCourseSharedMode)return;\n','').replace('  if(window.OgeCourseSharedMode)return false;\n',''));
+  assert.equal(script.match(/\blocalStorage\b/g)?.length, 2, 'One save and one restore in the pinned live adapter');
+  const historical=bookCorrections.restoreHistoricalBytes(trainerPath,restoreTask6Page(html).replace('  if(window.OgeCourseSharedMode)return;\n','').replace('  if(window.OgeCourseSharedMode)return false;\n',''));
   assert.doesNotMatch(historical,/\blocalStorage\b/,'Only the exact reviewed adapter may use localStorage');
   scriptRejects(/\beval\s*\(|\bnew\s+Function\b|\bimport\s*(?:\(|["'{*])/);
   scriptRejects(/document\.cookie|navigator\.serviceWorker/);
@@ -569,13 +587,13 @@ test('two scoped relative help links resolve to existing offline files', () => {
   sourceMatches(/Потренировать общий знаменатель/);
 });
 
-test('only the explicit numerator instruction differs from the reviewed native engine and progress adapter', () => {
+test('only exact assessment and numerator changes differ from the preserved native engine', () => {
   // A whole-repository diff against the historical interactive-help release
   // misclassified later published courses and integrations as task-6 changes.
   // Pin the actual native engine instead; retain the frozen TASKS comparison,
   // independent arithmetic, local-script allowlist and offline/API checks.
   assert.equal(taskScope.auditHistoricalTask6(root).status, 'PASS');
-  const historicalScript = restoreFractionMultiplicationStep(script);
+  const historicalScript = restoreFractionMultiplicationStep(restoreTask6Scoring(script));
   assert.equal(createHash('sha256').update(historicalScript, 'utf8').digest('hex'), nativeScriptSha256,
-    'The reviewed native task-6 engine must match outside the exact instruction');
+    'The reviewed native task-6 engine must match outside the two exact inverses');
 });

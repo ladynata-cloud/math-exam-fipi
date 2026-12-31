@@ -18,13 +18,14 @@ from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Inches, Pt, RGBColor
+from docx.shared import Inches, Mm, Pt, RGBColor
+from teacher_word_bank import packs, update
 from lxml import etree
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'pedagogam/raboty'
 SOURCE = OUT / 'word-packs.json'
-STAMP = (2026, 11, 6, 0, 0, 0)
+STAMP = (2026, 12, 20, 0, 0, 0)
 NS = {'v': 'urn:schemas-microsoft-com:vml',
       'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
 
@@ -63,7 +64,7 @@ def add_text(paragraph, text, bold=False):
 def document(title):
     doc = Document()
     sec = doc.sections[0]
-    sec.page_width, sec.page_height = Inches(8.5), Inches(11)
+    sec.page_width, sec.page_height = Mm(210), Mm(297)
     sec.top_margin = sec.bottom_margin = Inches(.6)
     sec.left_margin = sec.right_margin = Inches(.7)
     sec.header_distance = sec.footer_distance = Inches(.25)
@@ -100,7 +101,7 @@ def document(title):
     cp.author = cp.last_modified_by = 'MathExam'
     cp.comments = ''
     cp.keywords = 'MathExam, математика, четыре варианта'
-    cp.created = cp.modified = datetime(2026, 11, 6, tzinfo=timezone.utc)
+    cp.created = cp.modified = datetime(2026, 12, 20, tzinfo=timezone.utc)
     cp.revision = 1
     return doc
 
@@ -116,8 +117,8 @@ def paragraph(doc, text, *, style=None, after=6, before=0, keep=False):
 
 def writing_lines(doc, count=2):
     for _ in range(count):
-        p = doc.add_paragraph('_______________________________________________________________________')
-        p.paragraph_format.space_after = Pt(5)
+        p = doc.add_paragraph('_' * 103)
+        p.paragraph_format.space_after = Pt(7)
         p.paragraph_format.line_spacing = 1
         p.runs[0].font.size = Pt(9)
         p.runs[0].font.color.rgb = RGBColor.from_string('9A9A9A')
@@ -130,10 +131,10 @@ def coordinate_graph(doc, graph, teacher, uid):
     p.paragraph_format.space_after = Pt(3)
     p.paragraph_format.space_before = Pt(1)
     pict = OxmlElement('w:pict')
-    size = 174 if teacher else 216
+    size = 184 if teacher else 224
     group = element('v:group', {'id':uid, 'style':f'width:{size}pt;height:{size}pt',
         'coordorigin':'0,0', 'coordsize':'480,480',
-        'alt':'Координатная сетка от минус 6 до 6'+('; прямая y = x + '+str(graph['b']) if teacher else '')})
+        'alt':'Координатная сетка от минус 6 до 6'+(f", прямая y = {graph['k']}x {graph['b']:+d}" if teacher else '')})
     sequence = 0
     def line(x1,y1,x2,y2,color='#D9D9D9',width='.45pt',arrow=False):
         nonlocal sequence
@@ -171,19 +172,27 @@ def coordinate_graph(doc, graph, teacher, uid):
         candidates=[(-6,k*-6+b),(6,k*6+b),((-6-b)/k,-6),((6-b)/k,6)]
         inside=[point for point in candidates if all(-6<=v<=6 for v in point)]
         start=inside[0];end=next(point for point in inside if point!=start)
+        # LibreOffice skips a VML line when both dimensions are negative.
+        if start[0] > end[0]:
+            start, end = end, start
         line(*xy(*start),*xy(*end),'#000000','1.5pt')
         for x,y in graph['points']:
             px,py=xy(x,y)
             circle=element('v:oval',{'id':f'{uid}-point-{x}', 'style':f'position:absolute;left:{px-4};top:{py-4};width:8;height:8',
                 'fillcolor':'#000000','strokecolor':'#000000'})
             group.append(circle)
-    # Labels sit above the plotted line with a white background. Otherwise
-    # the y=x+5 example crosses the minus-six glyph and obscures its value.
+    # Keep the labels opposite the plotted line at each tick.
     for n in [-6,-4,-2,2,4,6]:
         x,y=xy(n,n)
-        label(str(n).replace('-','−'),x-25,246)
-        label(str(n).replace('-','−'),185,y-12)
-    label('0',240,245);label('x',435,225);label('y',235,16)
+        below = not teacher or graph['k']*n+graph['b']>0
+        left = not teacher or (n-graph['b'])/graph['k']>0
+        label(str(n).replace('-','−'), x-25, 246 if below else 211)
+        label(str(n).replace('-','−'), 185 if left else 245, y-12)
+    if teacher:
+        label('0', 235 if graph['k']*graph['b']>0 else 195, 245 if graph['b']>0 else 211)
+    else:
+        label('0', 235, 245)
+    label('x',435,225);label('y',235,16)
     # Draw axes last so the axis-letter backgrounds cannot hide arrowheads.
     line(40,240,448,240,'#000000','1pt',True)
     # Positive VML dimensions keep the vertical line visible in Word and LO.
@@ -212,7 +221,8 @@ def pack_document(pack, teacher):
         heading(doc,pack,variant,teacher)
         for number,task in enumerate(variant['tasks'],1):
             if teacher:
-                paragraph(doc,f'Задание {number}',style='Heading 2',keep=True)
+                unit = 'балл' if task['points']==1 else 'балла'
+                paragraph(doc,f'Задание {number} · {task["points"]} {unit}',style='Heading 2',keep=True)
                 paragraph(doc,'Ответ: '+task['answer'],after=3)
                 for step in task['solution']:paragraph(doc,step,after=3)
                 if task.get('graph'):coordinate_graph(doc,task['graph'],True,f'answer-{pack["id"]}-{vi}')
@@ -226,7 +236,13 @@ def pack_document(pack, teacher):
                     coordinate_graph(doc,task['graph'],False,f'work-{pack["id"]}-{vi}')
                     paragraph(doc,'Точки: __________________________ и __________________________',after=5)
                 else:
-                    writing_lines(doc,1 if pack['id']=='lineynye-grafiki-oge' else 3)
+                    if pack['id']=='summa-uglov-treugolnika' and number>=3:
+                        # Leave a blank band above the calculation lines for a sketch.
+                        doc.add_paragraph().paragraph_format.line_spacing = Pt(64)
+                    rows = {'lineynye-grafiki-oge': (2, 2, 0, 4),
+                            'summa-uglov-treugolnika': (2, 3, 3, 3),
+                            'minus-pered-skobkami': (3, 3, 5, 6)}
+                    writing_lines(doc,rows[pack['id']][number-1])
     return doc
 
 
@@ -293,6 +309,11 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check',action='store_true')
     args=parser.parse_args()
+    if args.check:
+        if json.loads(SOURCE.read_text())['packs']!=packs():
+            raise SystemExit('Stale Word questions, run build-pedagogam-docx.py')
+    else:
+        update(SOURCE)
     generated=outputs()
     for path,content in generated.items():
         target=OUT/path

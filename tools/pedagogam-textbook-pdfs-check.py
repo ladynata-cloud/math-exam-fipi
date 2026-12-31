@@ -79,7 +79,7 @@ def main():
     assert packs == builder.load_packs(), 'Bank is stale: rebuild from modules and textbook coverage'
     assert (OUT/'index.html').read_text() == builder.page_html(packs), 'Catalog is stale: rebuild HTML'
     by_id = {p['id']: p for p in packs}
-    normalize = lambda value: re.sub(r'\s+', '', re.sub(r'\^([23456789])\b', r'\1', value))
+    normalize = lambda value: re.sub(r'\s+', '', value)
     manifest = json.loads((OUT/'manifest.json').read_text())
     assert len({p['id'] for p in packs}) == len(packs)
     assert {p['id'] for p in packs} == {p['id'] for p in manifest}
@@ -104,6 +104,20 @@ def main():
         for kind in ('sr','kr'):
             signatures = [tuple(t['q'] for t in v[kind]) for v in pack['variants']]
             assert len(set(signatures)) == 4, ('Duplicate complete variant',pack['id'],kind)
+        if pack['id'] == 'alg-roots':
+            # Multi-part tasks, exact arithmetic, solution sets and proofs.
+            # The dedicated checker reads the actual typeset formula strings.
+            from teacher_roots_check import check
+            check(pack['variants'])
+            for variant in pack['variants']:
+                for kind, points in [('sr', [2]*4), ('kr', [2]*4 + [3, 3])]:
+                    assert [t['points'] for t in variant[kind]] == points
+                    for task in variant[kind]:
+                        assert all(task[key].strip() for key in ('q', 'solution', 'a', 'rubric'))
+                        seen_questions.add(task['q'])
+                        counts['root_tasks'] += 1
+            counts['packs'] += 1
+            continue
         for variant in pack['variants']:
             assert len(variant['sr']) == 4 and len(variant['kr']) == 5
             assert [t['points'] for t in variant['sr']] == [1,1,2,2]
@@ -147,18 +161,28 @@ def main():
                 assert abs(page.rect.width-595.276)<.1
                 text=page.get_text()
                 assert f'Вариант {n}' in text, (path,n)
-                assert 'MathExam' in text and 'Всего' in text if 'otvety' in path.name else 'Максимум' in text
+                assert 'MathExam' in text, (path, n)
                 assert '\ufffd' not in text and '\x00' not in text, (path,n)
                 pack = by_id[item['id']]
                 kind = 'sr' if path.name.startswith('samostoyatelnaya') else 'kr'
                 teacher = 'otvety' in path.name
                 if pack['id'] == 'arith-fraction-add-subtract':
                     check_fraction_layout(page, pack['variants'][n-1][kind], teacher)
-                assert normalize(pack['grade']) in normalize(text), (path,n,'stale grade')
-                for task_index, task in enumerate(pack['variants'][n-1][kind], 1):
-                    for key in (('a','solution') if teacher else ('q',)):
-                        expected_text = f'{task_index}. {task[key]}' if key in ('q','a') else task[key]
-                        assert normalize(expected_text) in normalize(text), (path,n,key,'PDF content differs from bank')
+                grade = pack.get('print_grade', pack['grade'])
+                assert normalize(grade) in normalize(text), (path,n,'stale grade')
+                if pack['id'] == 'alg-roots':
+                    # The roots checker verifies the exact 8 or 11+3 point
+                    # policy, including time, optional task and grading scale.
+                    from teacher_roots_check import check_page
+                    check_page(page, pack['variants'][n-1][kind], teacher, n)
+                else:
+                    caption = 'Всего' if teacher else 'Максимум'
+                    total = sum(t['points'] for t in pack['variants'][n-1][kind])
+                    assert re.search(rf'{caption}:?\s*{total}\s*баллов', text), (path,n,'score')
+                    for task_index, task in enumerate(pack['variants'][n-1][kind], 1):
+                        for key in (('a','solution') if teacher else ('q',)):
+                            expected_text = f'{task_index}. {task[key]}' if key in ('q','a') else task[key]
+                            assert normalize(expected_text) in normalize(text), (path,n,key,'PDF content differs from bank')
                 for block in page.get_text('dict')['blocks']:
                     for line in block.get('lines',[]):
                         for span in line['spans']:
@@ -177,6 +201,21 @@ def main():
         for item in manifest:
             for f in item['files']:
                 assert z.read(f['path'])==(OUT/f['path']).read_bytes()
+    from teacher_print_check import check_pairs
+    check_pairs(packs)
+    from check_teacher_steps import check as check_steps
+    check_steps()
+    prompts = [t['q'] for pack in packs for variant in pack['variants']
+               for role in ('sr', 'kr') for t in variant[role]]
+    for extra in json.loads((OUT/'word-packs.json').read_text())['packs']:
+        prompts.extend(t['prompt'].replace('[[','').replace(']]','')
+                       for v in extra['variants'] for t in v['tasks'])
+    percent, = [p for p in json.loads((OUT.parent/'materialy/materials.json').read_text())
+                if p['slug']=='procenty']
+    prompts.extend(q for v in percent['variants'] for q, _ in v['tasks'])
+    duplicates = [q for q,n in Counter(' '.join(q.split()) for q in prompts).items() if n>1]
+    assert not duplicates, ('Repeated assignment', duplicates[:3])
+    print(f'ALL_WORKS_OK {len(prompts)} distinct prompts including supplements')
     print('TEACHER_TEXTBOOK_PDFS_OK ' + json.dumps(dict(counts),ensure_ascii=False))
     print(f'Unique question texts: {len(seen_questions)}. Reading review required for {len(manual)} claims.')
 

@@ -57,6 +57,56 @@ function boot(t, file, entries = {}, type = 0, shared) {
 }
 
 for (const file of files) {
+  test(file + ' leaves an unreadable answer editable and keeps the attempt available', t => {
+    const a = boot(t, file, {[key]: original});
+    const [op, answer] = a.equation();
+    a.click(ops[op]);
+    for (const raw of [
+      '0x' + answer.toString(16), '0 ' + answer, answer + 'e0', '2/0',
+      '0, 5', '1  200', '− 2', '1//2', 'NaN', 'ответ', '9'.repeat(220)
+    ]) {
+      a.id('ans').value = raw;
+      a.click('check');
+      assert.deepEqual(a.state(), original, raw + ' must not record a scored attempt');
+      assert.equal(a.id('ans').value, raw);
+      assert.equal(a.id('ans').disabled, false);
+      assert.match(a.id('fb').textContent, /запись числа/i);
+    }
+    a.id('ans').value = '−' + (answer * 2) + ' / −2';
+    a.click('check');
+    assert.equal(a.evidence().independent, 1);
+    assert.equal(a.evidence().errors, 0);
+  });
+
+  test(file + ' compares decimals and fractions exactly with the generated integer', t => {
+    for (const [form, correct] of [
+      [n => ' +' + n + ',00 ', true],
+      [n => n + '.0', true],
+      [n => n * 1000 + ' / 1\u202f000', true],
+      [n => (n * 1000).toLocaleString('en-US').replace(/,/g, '\u00a0') + ' / 1000', true],
+      [n => n / 2 + ' / .5', true],
+      [n => n + ' / ,50', false]
+    ]) {
+      const a = boot(t, file, {}, 0);
+      const [op, answer] = a.equation();
+      const raw = form(answer);
+      a.click(ops[op]);
+      a.id('ans').value = raw;
+      a.click('check');
+      assert.equal(a.evidence().independent, correct ? 1 : 0, raw);
+      assert.equal(a.evidence().errors, correct ? 0 : 1, raw);
+    }
+    const a = boot(t, file);
+    const [op, answer] = a.equation();
+    a.click(ops[op]);
+    a.id('ans').value = answer + '.00000000000000000000001';
+    a.click('check');
+    assert.equal(a.evidence().errors, 1);
+    assert.equal(a.evidence().independent, 0);
+  });
+}
+
+for (const file of files) {
   for (const level of ['easy','med']) {
     for (let type=0; type<4; type++) {
       test(file+' '+level+' '+ops[type]+' tracks help and checks a fresh equation', t => {

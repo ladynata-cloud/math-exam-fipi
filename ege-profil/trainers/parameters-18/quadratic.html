@@ -72,6 +72,11 @@
   .flip{border:1px dashed var(--line);border-radius:8px;padding:12px;background:rgba(255,255,255,.6)}
   .flip .ans{display:none;margin-top:8px;font-weight:700;color:var(--ink-strong)}
   .flip.on .ans{display:block}
+  .path18{display:flex;flex-wrap:wrap;gap:8px 18px;margin:6px 0 16px;padding:12px 16px;background:#edf3ff;border-radius:12px}
+  .path18 a{color:#16307f;font-weight:700;text-underline-offset:3px}
+  .wrap{overflow-wrap:anywhere}
+  .transfer{margin-top:12px;padding:12px;border-left:3px solid #16307f;background:#edf3ff}
+  @media(max-width:540px){.cases,.methods,.plist{grid-template-columns:1fr}.row>*{max-width:100%}}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -83,6 +88,10 @@
 <body>
 <div class="wrap">
   <a class="back" href="index.html">← Оглавление</a>
+  <nav class="path18" aria-label="Маршрут по заданию 18">
+    <a href="school.html">Мой маршрут №18</a>
+    <a href="fractional.html">Дальше · дроби и ограничения →</a>
+  </nav>
   <p class="eyebrow">задание 18 · глава 2 · квадратные уравнения</p>
   <h1>Квадратные уравнения с параметром</h1>
   <p class="lede">Три инструмента решают почти всё: <b>разложение на множители</b> (корни вида a и a + 1 экономят полстраницы), <b>дискриминант</b> (число корней) и <b>Виета</b> (сумма и произведение — но только если корни существуют). Здесь каждый инструмент — с живым графиком.</p>
@@ -97,7 +106,14 @@
   <!-- ============ ИДЕЯ ============ -->
   <section class="view on" id="view-idea">
     <div class="card">
+      <h2>Сколько корней у квадратного уравнения</h2>
+      <p>Приведи уравнение к виду <span class="fx">Ax² + Bx + C = 0</span>. Здесь A, B и C могут зависеть от параметра. Для тех значений, где A = 0, реши линейное уравнение <span class="fx">Bx = −C</span> отдельно.</p>
+      <p>При A ≠ 0 вычисли <b>дискриминант</b> D = B² − 4AC. Если D &lt; 0, действительных корней нет. Если D = 0, корень один, x = −B/(2A). Если D &gt; 0, корней два, x = (−B ± √D)/(2A).</p>
+      <p><b>Пример.</b> Когда у (a − 1)x² + 2x + 1 = 0 ровно один корень? При a = 1 получается 2x + 1 = 0 и x = −1/2. При a ≠ 1 имеем D = 4 − 4(a − 1) = 8 − 4a. Равенство D = 0 даёт a = 2, тогда (x + 1)² = 0. Оба случая подходят. Ответ — 1 и 2.</p>
+    </div>
+    <div class="card">
       <h2>Сначала попробуй разложить</h2>
+      <p>Если корни существуют, теорема Виета даёт x₁ + x₂ = −B/A и x₁x₂ = C/A. Эти формулы получаются, если раскрыть скобки в A(x − x₁)(x − x₂) и сравнить коэффициенты. При D = 0 один корень учитываем в формулах дважды, а при подсчёте различных решений — один раз.</p>
       <p>Прежде чем считать дискриминант с параметром, поищи разложение подбором по Виете: сумма и произведение часто подсказывают корни-выражения. Проверь себя на трёх карточках:</p>
       <div class="cases">
         <div class="flip" data-flip>
@@ -116,13 +132,13 @@
           <p class="ans fx">x² − x + a(1 − a) = 0  →  x₁ = a, x₂ = 1 − a</p>
         </div>
       </div>
-      <p class="small muted" style="margin-top:10px">Проверка всегда одна: сумма корней = −(коэффициент при x), произведение = свободный член.</p>
+      <p class="small muted" style="margin-top:10px">Здесь A = 1. Поэтому сумма корней равна коэффициенту при x с обратным знаком, а произведение — свободному члену.</p>
     </div>
 
     <div class="card">
       <h2>Три ловушки главы</h2>
       <div class="cases">
-        <div class="rule"><b>Виета без проверки.</b> Нашёл параметр из суммы или произведения корней — подставь обратно и проверь, что корни вообще существуют (D ≥ 0). Половина «красивых» значений отсеивается.</div>
+        <div class="rule"><b>Виета без проверки.</b> Нашёл параметр из суммы или произведения корней — подставь обратно и проверь, что корни вообще существуют (D ≥ 0). Проверяй также, нужны ли по условию два различных корня.</div>
         <div class="rule"><b>Старший коэффициент с параметром.</b> Уравнение (a − 1)x² + … при a = 1 — вовсе не квадратное. Этот случай разбирается отдельно, как k = 0 в первой главе.</div>
         <div class="rule"><b>Расположение корней.</b> «Корни по разные стороны от числа M» — это не про дискриминант, а про знак: при старшем коэффициенте &gt; 0 достаточно f(M) &lt; 0.</div>
       </div>
@@ -137,9 +153,9 @@
       <p>Перед тобой график <span class="fx">y = ax² + bx + c</span>. Отмечены вершина и две симметричные точки. Восстанови коэффициенты. Дробный a пиши как 0.5 или 1/2.</p>
       <div class="figure" id="parFig"></div>
       <div class="row" style="margin-top:6px">
-        <label class="mono small" for="qa">a =</label><input type="text" id="qa" inputmode="decimal" autocomplete="off">
-        <label class="mono small" for="qb">b =</label><input type="text" id="qb" inputmode="decimal" autocomplete="off">
-        <label class="mono small" for="qc">c =</label><input type="text" id="qc" inputmode="decimal" autocomplete="off">
+        <label class="mono small" for="qa">a =</label><input type="text" id="qa" inputmode="text" autocomplete="off">
+        <label class="mono small" for="qb">b =</label><input type="text" id="qb" inputmode="text" autocomplete="off">
+        <label class="mono small" for="qc">c =</label><input type="text" id="qc" inputmode="text" autocomplete="off">
         <button class="btn" id="qCheck">Проверить</button>
         <button class="btn ghost" id="qNew">Новый график</button>
       </div>
@@ -154,12 +170,15 @@
       <div class="row" style="margin:10px 0 2px">
         <label class="mono small" for="ka">a =</label><input type="range" id="ka" min="-2.5" max="3.5" step="0.05" value="0.5"><span class="mono" id="kav" style="min-width:44px;display:inline-block"></span>
       </div>
+      <p class="small">Ползунок показывает приближения. Для точного касания выбери одно из двух значений.</p>
+      <div class="row"><button class="btn ghost" id="kaMinus" aria-pressed="false">a = (1 − √13)/2</button>
+        <button class="btn ghost" id="kaPlus" aria-pressed="false">a = (1 + √13)/2</button></div>
       <div class="figure" id="kasFig"></div>
       <p class="liveinfo" id="kasInfo"></p>
       <p>Ровно один корень — при D = 0, то есть когда <span class="fx">a² − a − 3 = 0</span>. Корни этого уравнения по параметру иррациональны: <span class="fx">a = (1 ± √13)/2</span>. Но Виета работает и для параметра — проверь себя:</p>
       <div class="row">
-        <label class="mono small" for="ksum">a₁ + a₂ =</label><input type="text" id="ksum" inputmode="decimal" autocomplete="off" style="width:80px">
-        <label class="mono small" for="kprod">a₁ · a₂ =</label><input type="text" id="kprod" inputmode="decimal" autocomplete="off" style="width:80px">
+        <label class="mono small" for="ksum">a₁ + a₂ =</label><input type="text" id="ksum" inputmode="text" autocomplete="off" style="width:80px">
+        <label class="mono small" for="kprod">a₁ · a₂ =</label><input type="text" id="kprod" inputmode="text" autocomplete="off" style="width:80px">
         <button class="btn" id="kCheck">Проверить</button>
       </div>
       <div class="feedback" id="kFb"></div>
@@ -176,8 +195,8 @@
       <p class="liveinfo" id="rocInfo"></p>
       <p>f(2) = 4p² + 9p − 13 = (p − 1)(4p + 13). Реши неравенство f(2) &lt; 0 и впиши границы интервала:</p>
       <div class="row">
-        <label class="mono small" for="rl">от</label><input type="text" id="rl" inputmode="decimal" autocomplete="off" style="width:90px">
-        <label class="mono small" for="rr">до</label><input type="text" id="rr" inputmode="decimal" autocomplete="off" style="width:90px">
+        <label class="mono small" for="rl">от</label><input type="text" id="rl" inputmode="text" autocomplete="off" style="width:90px">
+        <label class="mono small" for="rr">до</label><input type="text" id="rr" inputmode="text" autocomplete="off" style="width:90px">
         <button class="btn" id="rCheck">Проверить</button>
       </div>
       <div class="feedback" id="rFb"></div>
@@ -210,7 +229,7 @@
   <section class="view" id="view-test">
     <div class="card red">
       <h2>Виета с ловушкой</h2>
-      <p class="small muted">Три задачи, где параметр находится из Виеты — а потом проверяется существование корней. Если подходящих значений несколько, перечисли их через точку с запятой (например: 0; -1).</p>
+      <p class="small muted">Три задачи, где параметр находится из Виеты — а потом проверяется существование корней. Если подходящих значений несколько, перечисли их через точку с запятой (например, 7; −5).</p>
       <div class="dots" id="quizDots"></div>
       <div id="quizList"></div>
       <div class="row" style="margin-top:6px">
@@ -228,7 +247,7 @@
   </section>
 </div>
 
-<script src="number-input.js"></script>
+<script src="number-input.js?v=20261227-1"></script>
 <script>
 (function(){
   "use strict";
@@ -349,7 +368,7 @@
       var a=parseParameterNumber($("#qa").value), b=parseParameterNumber($("#qb").value), c=parseParameterNumber($("#qc").value);
       if(a===null||b===null||c===null){ fb.className="feedback warn on"; fb.textContent="Впиши все три коэффициента."; return; }
       if(isNaN(a)||isNaN(b)||isNaN(c)){ fb.className="feedback bad on"; fb.textContent="Не разобрал число. Дробь пиши как 0.5 или 1/2."; return; }
-      var ok=Math.abs(a-cur.a)<1e-9&&Math.abs(b-cur.b)<1e-9&&Math.abs(c-cur.c)<1e-9;
+      var ok=parameterEquals($("#qa").value,cur.a)&&parameterEquals($("#qb").value,cur.b)&&parameterEquals($("#qc").value,cur.c);
       if(ok){
         streak++; if(streak>best){best=streak; save({drillBest:best});}
         $("#qStreak").textContent=streak; $("#qBest").textContent=best;
@@ -382,11 +401,16 @@
       }
       return d;
     }
+    var exact=0;
     function render(){
-      var a=+ka.value;
-      $("#kav").textContent=a.toFixed(2);
+      var a=exact ? (1+exact*Math.sqrt(13))/2 : +ka.value;
+      var label=exact ? (exact<0 ? "(1 − √13)/2" : "(1 + √13)/2") : a.toFixed(2).replace(".",",");
+      $("#kav").textContent=label;
+      ka.setAttribute("aria-valuetext",label);
+      $("#kaMinus").setAttribute("aria-pressed",String(exact===-1));
+      $("#kaPlus").setAttribute("aria-pressed",String(exact===1));
       var f=function(x){return x*x-2*a*x+a+3;};
-      var D=4*(a*a-a-3);
+      var D=exact ? 0 : 4*(a*a-a-3);
       var grid="";
       for(var i=xmin;i<=xmax;i++)
         grid+='<line x1="'+PX(i)+'" y1="'+PY(ymin)+'" x2="'+PX(i)+'" y2="'+PY(ymax)+'" stroke="rgba(88,140,190,.14)"/>';
@@ -394,13 +418,13 @@
         grid+='<line x1="'+PX(xmin)+'" y1="'+PY(j)+'" x2="'+PX(xmax)+'" y2="'+PY(j)+'" stroke="rgba(88,140,190,.14)"/>';
       var roots="";
       if(D>=0){
-        var s=Math.sqrt(a*a-a-3);
+        var s=Math.sqrt(D)/2;
         [a-s,a+s].forEach(function(r){
           if(r>=xmin&&r<=xmax)
             roots+='<circle cx="'+PX(r)+'" cy="'+PY(0)+'" r="4.5" fill="#C22F2A"/>';
         });
       }
-      var vx=a, vy=3+a-a*a;
+      var vx=a, vy=-D/4;
       var vertex=(vx>=xmin&&vx<=xmax&&vy>=ymin&&vy<=ymax)
         ? '<circle cx="'+PX(vx)+'" cy="'+PY(vy)+'" r="4" fill="#16307F"/>' : "";
       fig.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" role="img" aria-label="парабола и ось">'
@@ -411,17 +435,25 @@
         +'<path d="'+fnP(f)+'" fill="none" stroke="#C77B48" stroke-width="2.5" clip-path="url(#clipKas)"/>'
         +vertex+roots+'</svg>';
       var st, col;
-      if(Math.abs(a*a-a-3)<0.03){ st="почти касание: D ≈ 0 — один корень"; col="#B5720E"; }
+      if(D===0){ st="Касание, D = 0 — один корень"; col="#B5720E"; }
       else if(D>0){ st="D = "+D.toFixed(2)+" > 0 — два корня"; col="#16307F"; }
       else { st="D = "+D.toFixed(2)+" < 0 — корней нет"; col="#C22F2A"; }
-      info.textContent="a = "+a.toFixed(2)+" · "+st;
+      info.textContent="a = "+label+" · "+st;
       info.style.color=col;
     }
-    ka.addEventListener("input",render); render();
+    ka.addEventListener("input",function(){ exact=0; render(); });
+    function tangent(sign){
+      exact=sign;
+      ka.value=(1+sign*Math.sqrt(13))/2;
+      render();
+    }
+    $("#kaMinus").addEventListener("click",function(){ tangent(-1); });
+    $("#kaPlus").addEventListener("click",function(){ tangent(1); });
+    render();
     $("#kCheck").addEventListener("click",function(){
       var s=parseParameterNumber($("#ksum").value), p=parseParameterNumber($("#kprod").value), fb=$("#kFb");
       if(s===null||p===null){ fb.className="feedback warn on"; fb.textContent="Впиши оба значения."; return; }
-      var ok=Math.abs(s-1)<1e-9&&Math.abs(p+3)<1e-9;
+      var ok=parameterEquals($("#ksum").value,1)&&parameterEquals($("#kprod").value,-3);
       if(ok){ fb.className="feedback ok on"; fb.textContent="Верно: для a² − a − 3 = 0 сумма корней 1, произведение −3 — Виета работает и по параметру."; save({key:"kasanie"}); }
       else { fb.className="feedback bad on"; fb.textContent="Не сходится. Виета для a² − a − 3 = 0: сумма = −(−1), произведение = −3."; }
     });
@@ -476,7 +508,7 @@
     $("#rCheck").addEventListener("click",function(){
       var l=parseParameterNumber($("#rl").value), r=parseParameterNumber($("#rr").value), fb=$("#rFb");
       if(l===null||r===null){ fb.className="feedback warn on"; fb.textContent="Впиши обе границы."; return; }
-      var ok=Math.abs(l+3.25)<1e-9&&Math.abs(r-1)<1e-9;
+      var ok=parameterEquals($("#rl").value,-3.25)&&parameterEquals($("#rr").value,1);
       if(ok){ fb.className="feedback ok on"; fb.textContent="Верно: (p − 1)(4p + 13) < 0 при −3,25 < p < 1. В тесте это и были ответы: а) −3,25; б) 1."; save({key:"rootsloc"}); }
       else { fb.className="feedback bad on"; fb.textContent="Не сходится. Корни выражения f(2): p = 1 и p = −13/4; между ними произведение отрицательно."; }
     });
@@ -542,55 +574,11 @@
       { t:"3. x² + 2a·x + 6a = 0. При каких a сумма квадратов корней равна 40?", a:[-2],
         s:"x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂ = 4a² − 12a = 40 → a² − 3a − 10 = 0 → a = 5 или a = −2.\nПроверка: a = 5 → x² + 10x + 30, D = 100 − 120 < 0 — корней нет.\na = −2 → x² − 4x − 12, D = 64 — корни есть.\nОтвет: −2." }
     ];
-    var list=$("#quizList"), dots=$("#quizDots");
-    quiz.forEach(function(q,i){
-      var wrap=document.createElement("div");
-      wrap.className="card"; wrap.style.background="rgba(255,255,255,.55)"; wrap.style.borderColor="var(--line)"; wrap.style.marginBottom="12px";
-      wrap.innerHTML='<p class="qtask fx">'+q.t+'</p>'
-        +'<div class="row"><label class="mono small">Ответ:</label>'
-        +'<input type="text" inputmode="decimal" autocomplete="off" data-i="'+i+'" style="width:150px" aria-label="ответ на вопрос '+(i+1)+'">'
-        +'<button class="btn ghost" data-sol="'+i+'">Разбор</button></div>'
-        +'<div class="sol qsol" id="qsol'+i+'">'+q.s+'</div>';
-      list.appendChild(wrap);
-      dots.appendChild(document.createElement("span"));
-    });
-    $$("[data-sol]",list).forEach(function(btn){
-      btn.addEventListener("click",function(){ $("#qsol"+btn.dataset.sol).classList.toggle("on"); });
-    });
-    function pset(v){
-      v=(v||"").trim();
-      if(!v) return null;
-      var parts=v.replace(/\s*\/\s*/g,"/").split(/[;\s]+/).filter(Boolean).map(parseParameterNumber);
-      if(parts.some(function(x){return x==null||isNaN(x);})) return NaN;
-      parts.sort(function(a,b){return a-b;});
-      return parts.filter(function(x,i){return i===0||Math.abs(x-parts[i-1])>1e-9;});
-    }
-    function sameSet(u,a){
-      if(!u||typeof u==="number"||u.length!==a.length) return false;
-      for(var i=0;i<a.length;i++) if(Math.abs(u[i]-a[i])>1e-9) return false;
-      return true;
-    }
-    $("#quizCheck").addEventListener("click",function(){
-      var right=0, filled=0;
-      $$("input[data-i]",list).forEach(function(inp,i){
-        var u=pset(inp.value); var d=dots.children[i];
-        d.className="";
-        if(u===null) return;
-        filled++;
-        if(sameSet(u,quiz[i].a)){ right++; d.className="ok"; }
-        else d.className="bad";
-      });
-      var fb=$("#quizFb");
-      if(filled<quiz.length){ fb.className="feedback warn on"; fb.textContent="Заполнены не все поля: "+filled+" из "+quiz.length+"."; }
-      else if(right===quiz.length){ fb.className="feedback ok on"; fb.textContent="3 из 3 — глава закрыта. Виета с проверкой корней — твоя."; save({passed:true,key:"vieta"}); }
-      else { fb.className="feedback bad on"; fb.textContent="Верно "+right+" из "+quiz.length+". Помни: значение из Виеты подставляется обратно, и корни должны существовать."; }
-    });
-    $("#quizReset").addEventListener("click",function(){
-      $$("input[data-i]",list).forEach(function(inp){inp.value="";});
-      Array.prototype.forEach.call(dots.children,function(d){d.className="";});
-      $("#quizFb").className="feedback";
-      $$(".qsol",list).forEach(function(s){s.classList.remove("on");});
-    });
+    parameterQuiz(quiz,TID,save,"vieta",[
+      ["Произведение корней равно свободному члену. Разложи его на множители.", "При каком ненулевом a произведение корней x² + x + a² − 8a = 0 равно нулю?", 8, "Выведи a за скобки в a² − 8a. Отбрось нулевое значение параметра.", "Реши a(a + 1) = 0. Для каждого a убедись, что у x² + x = 0 имеются действительные корни."],
+      ["Сравни коэффициент при x с нулём. Каждый вариант проверь подстановкой в исходное уравнение.", "При каком a сумма действительных корней x² + (a² − 16)x + a = 0 равна нулю?", -4, "При a² = 16 уравнение имеет вид x² = −a. Какой знак a допустим?", "После 9 − a² = 0 проверь оба знака a в уравнении x² = −a."],
+      ["Вырази сумму квадратов через квадрат суммы и произведение. Затем проверь D.", "Для x² + 2ax + 6a = 0 найди отрицательное a, если сумма квадратов корней равна 16.", -1, "По Виету 4a² − 12a = 16. Разложи a² − 3a − 4 на множители.", "Реши 4a² − 12a = 40. Для каждого кандидата сравни 4a² − 24a с нулём."]
+    ]);
   })();
 
   /* ===== ДЗ ===== */
@@ -617,7 +605,6 @@
       btn.addEventListener("click",function(){
         var el=$("#hsol"+btn.dataset.h); el.classList.toggle("on");
         btn.textContent=el.classList.contains("on")?"Скрыть разбор":"Показать разбор";
-        if(el.classList.contains("on")) save({key:"hw"+btn.dataset.h});
       });
     });
   })();

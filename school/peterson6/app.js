@@ -31,6 +31,7 @@
     });
   const boardAdapter=window.PetersonBoard;
   const boardSession=boardAdapter&&location.pathname===boardAdapter.path&&document.body?.dataset.petersonBoard===boardAdapter.marker?boardAdapter.create({lessons:D.lessons,math:M,models:window.PetersonModels}):null;
+  const privateStorage=!boardSession&&(window.self===window.top||new URLSearchParams(location.search).get('cabinet')==='peterson-helper')&&!['board','room','embed','embedded','groupLesson'].some(k=>new URLSearchParams(location.search).has(k));
   let state=blank(), writable=true, cleanup=null, active=null, helpOpen={};
   const HELP_KEY = KEY + '.help';
   const taskHelp=!boardSession&&(window.self===window.top||new URLSearchParams(location.search).get('cabinet')==='peterson-helper')
@@ -266,7 +267,7 @@ function firstErrorsHTML(t,s){
     if (!panels.length) return;
     const taskId = active.task.id;
     if (panels.some(panel => panel.open && exposesLessonHelp(panel))) markAssisted(ts(taskId));
-    if (boardSession) return;
+    if (!privateStorage) return;
     const value = Object.fromEntries(panels.map(panel => [panel.dataset.lessonHelp, panel.open]));
     if (JSON.stringify(helpOpen[taskId]) === JSON.stringify(value)) return;
     helpOpen[taskId] = value;
@@ -279,9 +280,9 @@ function firstErrorsHTML(t,s){
   function displayValue(value,form){if(form==='decimal'){try{return M.decimal(value);}catch(_){return String(value);}}const str=String(value??'').trim().replace(/−/g,'-');const mixed=/^([+-]?\d+)\s+(\d+)\s*\/\s*(\d+)$/.exec(str);if(mixed)return '{{mix:'+mixed[1]+':'+mixed[2]+':'+mixed[3]+'}}';const fraction=/^([+-]?\d+)\s*\/\s*(\d+)$/.exec(str);if(fraction)return '{{frac:'+fraction[1]+':'+fraction[2]+'}}';return str;}
 
   function warn(msg){const el=document.getElementById('storage-warning');el.hidden=false;el.textContent=msg;}
-  if(!boardSession)try{const raw=localStorage.getItem(KEY);if(raw)state=sanitizeState(JSON.parse(raw));}catch(err){writable=false;warn('Не удалось прочитать сохранение. Оно не перезаписано. Текущую работу можно скачать в разделе результатов.');}
-  if(!boardSession)try{const stored=JSON.parse(localStorage.getItem(HELP_KEY)||'{}');if(record(stored))for(const [id,value]of Object.entries(stored))if(taskById[id]&&record(value)&&typeof value.model==='boolean'&&typeof value.theory==='boolean')helpOpen[id]={model:value.model,theory:value.theory};}catch(_){}
-  function save(){if(boardSession||!writable)return;try{localStorage.setItem(KEY,JSON.stringify(state));}catch(err){writable=false;warn('Браузер не смог сохранить работу. Продолжайте занятие и скачайте результаты перед закрытием.');}}
+  if(privateStorage)try{const raw=localStorage.getItem(KEY);if(raw)state=sanitizeState(JSON.parse(raw));}catch(err){writable=false;warn('Не удалось прочитать сохранение. Оно не перезаписано. Текущую работу можно скачать в разделе результатов.');}
+  if(privateStorage)try{const stored=JSON.parse(localStorage.getItem(HELP_KEY)||'{}');if(record(stored))for(const [id,value]of Object.entries(stored))if(taskById[id]&&record(value)&&typeof value.model==='boolean'&&typeof value.theory==='boolean')helpOpen[id]={model:value.model,theory:value.theory};}catch(_){}
+  function save(){if(!privateStorage||!writable)return;try{localStorage.setItem(KEY,JSON.stringify(state));}catch(err){writable=false;warn('Браузер не смог сохранить работу. Продолжайте занятие и скачайте результаты перед закрытием.');}}
   function fresh(methodVersion=1){return {...(!boardSession?{methodVersion,firstErrors:{steps:{}}}:{}),value:'',values:[],step:0,guided:false,assisted:false,hint:false,stepHints:{},reveals:{},attempts:0,correct:false,independent:false,note:'',feedback:'',signature:'',repeated:false,completion:null};}
   function ts(id){if(!state.tasks[id]||typeof state.tasks[id]!=='object')state.tasks[id]=fresh(resolveTask(id)?.methodVersion||1);const s=state.tasks[id];for(const [k,v] of Object.entries(fresh(resolveTask(id)?.methodVersion||1)))if(s[k]===undefined)s[k]=v;return s;}
   function button(text,action,extra='',quiet=false){return '<button type="button" data-action="'+action+'" '+extra+(quiet?' class="quiet"':'')+'>'+text+'</button>';}
@@ -450,6 +451,11 @@ ${[1, 2, 3]
     state.last={hash:'#lesson/'+id+'/'+index};
     save();
     main.innerHTML='<div class="breadcrumb"><a href="#home">← Все темы</a><span>Часть '+partOf(l)+' / '+e(l.chapter)+'</span></div><p class="eyebrow">Тема '+l.order+' · с. '+l.page+' · № '+e(l.sourceRange)+'</p><h1 class="lesson-title">'+e(l.title)+'</h1><div class="lesson-layout"><aside class="side"><details'+(boardSession||(window.matchMedia&&window.matchMedia('(min-width: 901px)').matches)?' open':'')+'><summary>Задачи этой темы</summary><div class="side-list">'+l.tasks.map((q,i)=>'<button type="button" data-action="task" data-index="'+i+'" class="'+(i===index?'current':'')+'" '+(i===index?'aria-current="step"':'')+'><span class="status">'+(ts(q.id).correct?'✓':q.kind==='manual'&&ts(q.id).value==='recorded'?'•':'')+'</span>'+(i+1)+'. '+e(q.title)+'</button>').join('')+'</div></details></aside><div class="content-column"><div id="problem"></div><details class="panel lesson-help inquiry-model" data-lesson-help="model" '+(!boardSession&&helpOpen[t.id]?.model?'open':'')+'><summary>Предсказать и исследовать модель</summary><div id="model" class="model"></div></details><details class="panel lesson-help" data-lesson-help="theory" '+(!boardSession&&helpOpen[t.id]?.theory?'open':'')+'><summary>Коротко о главном · помощь</summary>'+l.theory.map(p=>'<div class="theory-block"><h3>'+e(p.title)+'</h3><p>'+fmt(p.text)+'</p>'+(p.example?'<div class="theory-example">'+fmt(p.example)+'</div>':'')+'</div>').join('')+'</details><div class="navigation">'+(index?button('← Предыдущая','task','data-index="'+(index-1)+'"',true):'<span></span>')+(index<l.tasks.length-1?button('Следующая задача →','task','data-index="'+(index+1)+'"',true):next?'<a class="button quiet" href="#lesson/'+next.id+'">Следующая тема →</a>':'<a class="button" href="#progress">Мои результаты →</a>')+'</div></div></div>';
+    if(id==='p55'&&privateStorage&&window.self===window.top){
+      const base=(location.protocol==='file:'?'https://mathexam.space':'')+'/trainers/symmetry-6.html?book=peterson&amp;item='+index+'#task-';
+      main.querySelector('.lesson-title').insertAdjacentHTML('afterend',
+        '<p data-symmetry-lesson>Ещё практика на сетке · <a href="'+base+'2">Отразить фигуру</a> · <a href="'+base+'33">Найти ошибку в отражении</a> · <a href="'+base+'5">Точка и центр</a> · <a href="'+base+'6">Фигура и центр</a></p>');
+    }
     renderProblem();
     cleanup=window.PetersonModels?.mount(document.getElementById('model'),l,boardSession?{task:t}:{
       task:t,inquiry:true,state:ts(t.id).inquiry,onChange(value){

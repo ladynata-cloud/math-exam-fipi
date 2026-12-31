@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),test=require('node:test'),fs=require(
 const {JSDOM}=require('jsdom');
 const H=require('../trainers/oge-basics/basics-help.js');
 const expected={
- 'percent-meaning':40,'percent-part':120*25/100,'percent-change':90*20/100,proportion:280/4,
+ 'percent-meaning':40,'percent-part':120*25/100,'percent-change':90*20/100,'percent-decrease':90-90*20/100,proportion:280/4,
  'fraction-parts':[5,8],'fraction-equivalent':12/3,'fraction-add':[5,6],decimal:[7,100],
  'decimal-add':[7,10],rounding:4,'decimal-shift':8,negative:-4+2,units:5*100,'area-units':4*4,
  order:5+3*4,'first-part':1,compare:9-5,bring:2*10+3,divide:20/4,quotient:Math.floor(38/7),
@@ -15,7 +15,8 @@ function mount(t,id){
  const dom=new JSDOM('<main><p id="main-question">Исходное условие</p><input id="main-answer" value="черновик"><div id="host"></div></main>',{url:'https://example.test/'});t.after(()=>dom.window.close());
  const d=dom.window.document,events=[],helper=H.create();
  const context={kind:({'first-part':'start',bring:'bring',divide:'answer',quotient:'digit','write-digit':'digit','in-mind':'carry',multiply:'product',subtract:'subtract',add:'add'})[id]};
- const contentId=({'fraction-parts':'fraction-meaning','fraction-equivalent':'fraction-common-denominator','fraction-add':'fraction-addition','percent-part':'percentages/percent-of-number-and-whole','percent-change':'percent-change','percent-meaning':'percent-meaning','area-units':'units-area',decimal:'decimal-place','decimal-add':'decimal-add-subtract','decimal-shift':'decimal-shift','in-mind':'column-multiplication','write-digit':'column-multiplication',count:'count',compare:'compare'})[id]||id;
+ const contentId=({'fraction-parts':'fraction-meaning','fraction-equivalent':'fraction-common-denominator','fraction-add':'fraction-addition','percent-part':'percentages/percent-of-number-and-whole','percent-change':'percent-change','percent-decrease':'percent-change','percent-meaning':'percent-meaning','area-units':'units-area',decimal:'decimal-place','decimal-add':'decimal-add-subtract','decimal-shift':'decimal-shift','in-mind':'column-multiplication','write-digit':'column-multiplication',count:'count',compare:'compare'})[id]||id;
+ if(id==='percent-decrease')context.prompt='Цена снизилась на 10%. Какой она стала?';
  if(id==='in-mind')context.question={multiplication:{event:'carry',phase:'multiply'}};
  const options={host:d.getElementById('host'),identity:'support-'+id,contentId,context,onUse:()=>events.push('hint')};helper.update(options);helper.open();
  // A test follows the real prerequisite graph if this node isn't the root skill.
@@ -33,7 +34,7 @@ function mount(t,id){
  return {dom,d,helper,frame,$,options,events,start(){this.$('.bh-start-transfer').click();},submit(value){this.$('.bh-transfer-answer').value=value;this.$('.bh-transfer-check').click();}};
 }
 test('every support skill has a distinct new example with an independently computed exact answer',()=>{
- assert.equal(Object.keys(expected).length,26);
+ assert.equal(Object.keys(expected).length,27);
  for(const [id,answer]of Object.entries(expected)){
   const next=H.transferFor(id);assert(next,id);assert.notEqual(next.question,H.curriculum[id].question,id);
   assert(H.acceptsAnswer(next.answer,raw(answer)),id);
@@ -45,7 +46,7 @@ test('every support skill has a distinct new example with an independently compu
  assert(!H.acceptsAnswer([5,6],'0.8333333333'));assert(!H.accepts('fraction-parts','0.7499999999'));
  assert(H.acceptsAnswer([7,100],'0,07'));assert(H.acceptsAnswer([7,100],'0.0700'));
 });
-test('all 26 transfer journeys leave the parent untouched and do not emit check/progress events',t=>{
+test('all 27 transfer journeys leave the parent untouched and do not emit check/progress events',t=>{
  for(const id of Object.keys(expected)){
   const f=mount(t,id);assert(f.$('.bh-transfer').hidden);f.start();
   assert.equal(f.d.activeElement,f.$('.bh-transfer-answer'));
@@ -108,7 +109,7 @@ test('managed renderer keeps transfer history through server echoes without alte
  const next=contracts.create('oge-basics','percentages/percent-of-number-and-whole',19);
  bridge.applyState({...JSON.parse(JSON.stringify(next)),readOnly:false});assert(!input.isConnected);assert.equal($('.bh-transfer-history'),null);
 });
-const understandingExpected={'percent-part':18/30*100,'percent-change':24/20*100,'fraction-parts':3*4,'fraction-equivalent':'no','fraction-add':[1,2],proportion:'unit'};
+const understandingExpected={'percent-part':18/30*100,'percent-change':24/20*100,'percent-decrease':24/20*100,'fraction-parts':3*4,'fraction-equivalent':'no','fraction-add':[1,2],proportion:'unit'};
 function openUnderstanding(f,id){
  f.start();f.submit(raw(expected[id]));assert.equal(f.$('.bh-transfer').dataset.bhTransferSolved,'true');
  assert(f.$('.bh-start-understanding'));assert(f.$('.bh-understanding').hidden);f.$('.bh-start-understanding').click();assert(!f.$('.bh-understanding').hidden);
@@ -116,7 +117,7 @@ function openUnderstanding(f,id){
 function answerUnderstanding(f,value){
  const input=f.$('.bh-understanding-answer');if(input)input.value=raw(value);else f.$('[data-understanding-choice="'+value+'"]').click();f.$('.bh-understanding-check').click();
 }
-test('six optional understanding questions change the structure while preserving the completed transfer',t=>{
+test('seven optional understanding questions change the structure while preserving the completed transfer',t=>{
  assert.equal(H.understandingFor('count'),null);
  for(const [id,answer]of Object.entries(understandingExpected)){
   const data=H.understandingFor(id);assert(data,id);assert.notEqual(data.question,H.transferFor(id).question);

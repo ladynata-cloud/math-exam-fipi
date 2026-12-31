@@ -29,6 +29,9 @@
     new Path2D("M 0 0 H 88 V 56 H 64 L 61 71 L 61 92 L 70 100 H 88 V 136 H 0 Z"),
     new Path2D("M 0 0 H 88 V 66 H 66 L 62 72 L 69 85 L 73 93 H 88 V 136 H 0 Z")
   ];
+  // Retain the painted coats and bags. Each boot is posed on the actual
+  // bridge slope below the hem, independently of the body above it.
+  const coat = new Path2D("M0 0 H88 V100 Q66 112 44 108 Q17 114 0 102 Z");
 
   function ease(from, to, time) {
     const part = Math.max(0, Math.min(1, (time - from) / (to - from)));
@@ -60,6 +63,18 @@
     ctx.ellipse(x, y, width, height, 0, 0, tau);
     ctx.fillStyle = color;
     ctx.fill();
+  }
+
+  function glow(ctx, x, y, radius, color, opacity) {
+    ctx.save();
+    ctx.globalAlpha *= opacity;
+    const light = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    light.addColorStop(0, color);
+    light.addColorStop(.35, color + "74");
+    light.addColorStop(1, color + "00");
+    ctx.fillStyle = light;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    ctx.restore();
   }
 
   function gem(ctx, x, y, size, palette) {
@@ -131,18 +146,58 @@
     };
   }
 
-  function figure(ctx, sheet, worker, [x, y], facing, step, lean, working) {
-    const { index, size } = worker;
+  function boot(ctx, side, x, y, lift) {
+    const hip = side * 2.6;
+    const knee = (hip + x) * .5 + 1.8 + lift * .48;
+    const leg = [[hip, -12], [knee, -7 - lift], [x, y - 3]];
+    line(ctx, leg, "#211812", 5.8);
+    line(ctx, leg, side === 1 ? "#845338" : "#61422f", 3.8);
+    oval(ctx, x + 1, y - 2.2, 4.5, 2.4, "#221612");
+    oval(ctx, x + 1, y - 2.9, 3.8, 1.6, "#583020");
+    oval(ctx, x + 2.3, y - 3.8, 1.8, .6, "#c9925e");
+    line(ctx, [[x - 2, y - 5], [x + 1, y - 5.5]], "#ab754a", 1.2);
+  }
+
+  function figure(ctx, sheet, worker, distance, facing, pace, lean, working, time) {
+    const { index, path, size } = worker;
+    const [x, y] = path.at(distance);
+    const stride = 17;
+    const step = distance * facing / (size * stride) + index * .33;
     oval(ctx, x, y + 1, size * 11, size * 2.5, "#090f14ae");
     ctx.save();
-    ctx.translate(x, y - Math.abs(step) * 2 * size);
-    ctx.rotate(lean * facing + step * .029);
-    const scale = size * 48 / cellHeight;
-    ctx.scale(facing * scale, scale);
+    ctx.translate(x, y);
+    ctx.scale(facing * size, size);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (const side of [-1, 1]) {
+      const phase = (step + (side === 1 ? .5 : 0)) % 1 + 1;
+      const part = phase % 1;
+      // Linear travel in stance keeps the foot planted while the other
+      // swings forward. Use arc length on both the steps and level spans.
+      const swing = part < .5 ? 1 - part * 4 : ease(.5, 1, part) * 2 - 1;
+      const lift = Math.max(0, -Math.sin(part * tau)) * 3.1 * pace;
+      const offset = mix(side * 3.6, side * 1.2 + swing * stride / 4, pace);
+      const [footX, footY] = path.at(distance + offset * facing * size);
+      boot(ctx, side, (footX - x) * facing / size, (footY - y) / size - lift, lift);
+    }
+    const sway = Math.sin(step * tau) * pace;
+    const breath = Math.sin(time * 2.4 + index) * .34;
+    ctx.translate(0, -10 + breath - Math.abs(sway) * 1.3);
+    ctx.rotate(lean + sway * .032);
+    ctx.translate(0, 10);
+    ctx.save();
+    ctx.scale(48 / cellHeight, 48 / cellHeight);
     ctx.translate(-cellWidth / 2, -cellHeight);
     const sprite = index % poses.length;
+    ctx.clip(coat);
     if (working) ctx.clip(poses[sprite]);
     ctx.drawImage(sheet, sprite * cellWidth, 0, cellWidth, cellHeight, 0, 0, cellWidth, cellHeight);
+    ctx.restore();
+    if (sprite === 1 && !working) {
+      const flicker = Math.sin(time * 6 + index) * .08 + Math.sin(time * 11) * .035;
+      glow(ctx, 10, -18, 21, "#ffab38", .53 + flicker);
+      oval(ctx, 10, -18, 1.3, 2.2, "#fff4ae");
+    }
     ctx.restore();
   }
 
@@ -187,11 +242,12 @@
 
   function chips(ctx, time, palette) {
     ctx.save();
-    ctx.globalAlpha = (1 - time) * .9;
-    for (let index = 0; index < 5; index++) {
-      const x = 27 - (6 + index * 3) * time;
-      const y = -26 - (12 - index) * time + time ** 2 * (9 + index);
-      polygon(ctx, [[x, y - 2], [x + 2.4, y], [x - 1, y + 1.3]], palette[index % palette.length]);
+    glow(ctx, 27, -25, 17, "#ffc061", .6 * (1 - time) ** 2);
+    ctx.globalAlpha = 1 - time ** 2;
+    for (let i = 0; i < 6; i++) {
+      const x = 27 + (i * 6 - 17) * time;
+      const y = -25 - (15 + i * 13 % 19) * time + 37 * time ** 2;
+      polygon(ctx, [[x, y - 2], [x + 1.7, y], [x - 1, y + 1]], palette[i % palette.length]);
     }
     ctx.restore();
   }
@@ -234,7 +290,17 @@
     const handY = chisel ? -25 : -25 - 10 * lift;
     arm(ctx, handX, handY, 10, handY + 4);
     tool(ctx, kind, handX, handY, chisel ? .04 : -1.1 * lift);
-    if (beat >= .87) chips(ctx, (beat - .87) / .13, palette);
+    const afterStrike = (time - .66) % .76;
+    if (afterStrike >= 0 && afterStrike < .38) chips(ctx, afterStrike / .38, palette);
+  }
+
+  function travelFraction(t) {
+    // Ease in and out at the ends of a patrol, with an even stride between.
+    if (t >= 1) return 1;
+    const slow = .12;
+    const ramp = Math.min(t, 1 - t, slow);
+    const part = (ramp ** 2 / (2 * slow) + Math.max(0, Math.min(t, 1 - t) - slow)) / (1 - slow);
+    return t < .5 ? part : 1 - part;
   }
 
   function drawPatrol(ctx, sheet, worker, elapsed) {
@@ -246,18 +312,21 @@
     const kind = jobs[index][Math.floor(offset / duration) % jobs[index].length];
     const working = phase >= travel && phase < travel + workingTime;
     const returning = phase >= travel + workingTime;
-    const distance = path.length * Math.min(1, (returning ? duration - phase : phase) / travel);
+    const distance = path.length * travelFraction((returning ? duration - phase : phase) / travel);
     const [x, y] = path.at(distance);
     const moment = phase - travel;
-    const step = working ? 0 : Math.sin(elapsed * 12 + index * 2);
+    const pace = ease(0, 9 * size, Math.min(distance, path.length - distance));
     const lean = working ? (kind === "mine" ? .07 + .13 * ease(3.15, 3.85, moment) : .08) : 0;
-    figure(ctx, sheet, worker, [x, y], returning ? -1 : 1, step, lean, working);
+    figure(ctx, sheet, worker, distance, returning ? -1 : 1, pace, lean, working, elapsed);
     if (!working && !palette) return;
     ctx.save();
     const [endX, endY] = path.at(path.length);
     ctx.translate(working ? x : endX, working ? y : endY);
     ctx.scale(size, size);
-    if (palette && (kind !== "mine" || moment < 2.28)) gem(ctx, 27, -25, 5.5, palette);
+    if (palette && (kind !== "mine" || moment < 2.28)) {
+      glow(ctx, 27, -25, 17, palette[1], .52 + .15 * Math.sin(elapsed * 2 + index));
+      gem(ctx, 27, -25, 5.5, palette);
+    }
     if (working) work(ctx, kind, moment, palette ?? metalChips);
     ctx.restore();
   }
@@ -270,19 +339,19 @@
     const approach = ease(1.25, 6.2, visit) * (1 - ease(9.4, 14.1, visit));
     const gap = (17 - (hug ? 5 * greeting : 0)) * size;
     const distance = approach * (path.length / 2 - gap);
-    const places = [path.at(distance), path.at(path.length - distance)];
-    const step = approach > 0 && approach < 1 ? Math.sin(elapsed * 12) : 0;
+    const places = [distance, path.length - distance];
+    const pace = ease(0, .1, Math.min(approach, 1 - approach));
     const leaving = visit > 9.4 && visit < 14.1;
     const pair = [worker, { ...worker, index: 7 }];
     for (let side = 0; side < pair.length; side++) {
       const face = (side ? -1 : 1) * (leaving ? -1 : 1);
       const lean = (hug ? .12 : .03) * greeting;
-      figure(ctx, sheet, pair[side], places[side], face, side ? -step : step, lean, greeting > 0);
+      figure(ctx, sheet, pair[side], places[side], face, pace, lean, greeting > 0, elapsed);
     }
     if (!greeting) return;
     for (let side = 0; side < pair.length; side++) {
       ctx.save();
-      ctx.translate(...places[side]);
+      ctx.translate(...path.at(places[side]));
       ctx.scale(side ? -size : size, size);
       if (hug) {
         arm(ctx, mix(13, 27, greeting), mix(-22, side ? -20 : -25, greeting), 15, side ? -16 : -19);

@@ -5,6 +5,14 @@ const fs = require('fs'), path = require('path');
 const api = require(path.resolve(process.argv[2] || 'assets/assistant/navigator-data.js'));
 const cabinet = 'https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route';
 const cases = [
+ {id:'understanding-grade', turns:['Проверка на понимание'], first:'/books/ponimanie/'},
+ {id:'understanding-exams', turns:['Проверка на понимание · ОГЭ и ЕГЭ'], first:'/books/ponimanie/exam/'},
+ {id:'understanding-sheet', turns:['Собрать лист по номерам ОГЭ и ЕГЭ'], first:'/books/ponimanie/exam/'},
+ {id:'understanding-catalogue', turns:['65 номеров'], first:'/books/ponimanie/exam/'},
+ {id:'ordinary-number-65', turns:['Атанасян 7 класс № 65'], notKind:'teacher-materials'},
+ {id:'binomial-product', turns:['Как перемножить два двучлена?'], first:'/school/makarychev7/topics/umnozhenie-dvuchlenov/'},
+ {id:'binomial-brackets', turns:['Как раскрыть две скобки?'], first:'/school/makarychev7/topics/umnozhenie-dvuchlenov/'},
+ {id:'general-multiplication', turns:['Умножение'], first:'/trainers/oge-basics/arithmetic-route.html?skill=multiply'},
  {id:'exam-discovery-school', turns:['Где школа решения сложных задач?'], first:'/exam-lab/'},
  {id:'informatics-short-oge', turns:['Информатика','ОГЭ'], kind:'informatics', first:'/trainers/oge-informatics-1-10-tutor.html'},
  {id:'informatics-short-ege', turns:['Информатика','ЕГЭ'], kind:'informatics', first:'/trainers/ege-informatics-task1-graphs-trainer.html'},

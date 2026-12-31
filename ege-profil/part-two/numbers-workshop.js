@@ -2,7 +2,7 @@
 'use strict';
 const tasks=root.Profile19Examples;
 if(!Array.isArray(tasks)||!tasks.length)return;
-const explore=root.Profile19Explore;
+const explore=root.Profile19Explore,coach=root.Profile19Coach,bounds=root.Profile19Bounds;
 const byId=new Map(tasks.map(t=>[t.id,t]));
 const prefix='mathExam.nineteen.notebook.v1.';
 const groups={
@@ -135,20 +135,34 @@ function record(t,i){
 }
 const save=(t,i,r)=>write(keyFor(t,i),r);
 function progress(t){
- const all=[0,1,2,3].map(i=>record(t,i)),main=all.slice(0,3),n=main.filter(a=>a.solved).length;
+ const all=[0,1,2,3].map(i=>record(t,i)),main=all.slice(0,3);
+ const valid=(r,i)=>!!r.solved&&normalize(r.answer,item(t,i).answer)===item(t,i).answer;
+ const correct=main.filter(valid),n=correct.length;
  const began=all.some(a=>a.step||a.help||a.solved||a.answer||a.value||a.draft||a.miss);
  const at=Math.max(...main.map(a=>a.stamp))+waitPeriod,late=record(t,againKey);
  const delayed=n===3&&Date.now()>=at;
  const due=delayed&&!late.solved;
  const reviewed=main.reduce((s,r,i)=>s+checkpointCount(t,i,r),0);
- const pending=main.findIndex((r,i)=>r.solved&&!checkpointCount(t,i,r));
- return {n,began,due,pending,teacher:main.filter(a=>a.teacher).length,delayed,late:late.solved,reviewed,example:constructed(t),repeat:!!all[3].solved||!!late.solved,retry:main.filter(a=>a.solved==='retry').length,solo:main.filter(a=>a.solved==='solo').length,
-  next:n===3?3:main.findIndex(a=>!a.solved)};
+ const pending=main.findIndex((r,i)=>valid(r,i)&&!checkpointCount(t,i,r));
+ return {n,began,due,pending,help:main.some(r=>r.help),teacher:correct.filter(a=>a.teacher).length,delayed,late:late.solved,reviewed,example:constructed(t),repeat:!!all[3].solved||!!late.solved,retry:correct.filter(a=>a.solved==='retry').length,solo:correct.filter(a=>a.solved==='solo').length,
+  next:n===3?3:main.findIndex((a,i)=>!valid(a,i))};
+}
+// Prefer a new problem at the lowest unfinished level. A filter can always
+// select a harder level explicitly. No prior result is required to open it.
+function startingSet(pool){
+ const incomplete=pool.filter(x=>!x.complete);
+ const eligible=incomplete.length?incomplete:pool;
+ const level=Math.min(...eligible.map(x=>x.t.level));
+ const peers=eligible.filter(x=>x.t.level===level);
+ const fresh=peers.filter(x=>!x.began);
+ return fresh.length?fresh:peers;
 }
 function choose(pool){
  const fresh=[],open=[];
  for(const t of pool){const p=progress(t);if(!p.began)fresh.push(t);if(p.n<3)open.push(t);}
- const list=fresh.length?fresh:open.length?open:pool;
+ const eligible=fresh.length?fresh:open.length?open:pool;
+ const easiest=Math.min(...eligible.map(u=>u.level));
+ const list=eligible.filter(x=>x.level===easiest);
  return list[Math.floor(Math.random()*list.length)];
 }
 function entry(main){
@@ -167,11 +181,11 @@ function markHelp(t,i){
  const r=record(t,i);
  if(!r.help){r.help=true;save(t,i,r)}
 }
-function entryPoints(){
+function entryPoints(info){
  if(!explore)return '';
  const last=byId.get(read('recentTrial'));
- const fresh=tasks.filter(t=>explore.has(t)&&!progress(t).began);
- const challenge=explore.pick(fresh.length>1?fresh:tasks,read);
+ const options=tasks.filter(t=>explore.has(t)).map(t=>({t,began:info.get(t.id).began,complete:info.get(t.id).n===3}));
+ const challenge=explore.pick(startingSet(options).map(x=>x.t),read);
  const start=explore.has(last)?last:byId.get('D1');
  const n=tasks.filter(t=>read(explore.key(t))?.done).length;
  return '<div class="x-start noprint"><div><b>Проверить идею на модели</b><small>Догадок проверено верно · '+n+' из '+tasks.length+'</small></div><div class="line">'+
@@ -182,65 +196,98 @@ function catalogue(el){
  const info=new Map(tasks.map(t=>[t.id,progress(t)]));
  const sum=key=>[...info.values()].reduce((s,r)=>s+Number(r[key]),0);
  const finished=sum('n'),solo=sum('solo'),due=sum('due');
- const last=read('last'),recent=byId.get(last?.id);
- const next=recent&&Number.isInteger(last.i)&&last.i>=0&&last.i<=3?url(recent,last.mode==='learn'?'learn':last.mode==='recall'?'recall':'solo',last.i):'';
- el.innerHTML=`<div class="path">${basics}<a href="#work19/lab/0">Как найти первый ход →</a></div>
+ const extras=bounds?.cards(read,tasks.length)||[];
+ const last=read('last'),recent=byId.get(last?.id),latest=extras.find(x=>x.t.id===last?.more);
+ const extraCount=extras.reduce((s,x)=>s+x.n,0);
+ const total=tasks.length+extras.length;
+ const next=latest?bounds.addr(latest.t,last.blind):recent&&Number.isInteger(last.i)&&last.i>=0&&last.i<=3?url(recent,last.mode==='learn'?'learn':last.mode==='recall'?'recall':'solo',last.i):'';
+ el.innerHTML=`<div class="path">${basics}<a href="#work19/first">Первый балл</a><a href="#work19/bridge">Учимся выбирать метод</a><a href="#work19/lab/0">Как найти первый ход →</a></div>
  <section class="hero"><div><small>ЕГЭ · ПРОФИЛЬ · №19</small><h1>От догадки к доказательству</h1>
- <p>${tasks.length} основных задач, ${root.Profile19Extensions?.length||0} дополнительных и ${tasks.length} задач для повторения.</p></div>
+ <p>${total} задач с тремя пунктами и ещё ${tasks.length} задач для повторения.</p>
+ <p>${next?pill(next,'Продолжить №'+(latest?latest.number:number(recent))):'<a class="button" href="#work19/first">Начать с пункта а) →</a>'}</p></div>
  <div class="pf-launch"><a class="button" data-draw href="#work19">Задача без подсказок →</a>
  ${root.Profile19Proof?.start(read)||''}</div></section>
  ${root.Profile19Bounds?.intro()||''}
- ${entryPoints()}
+ ${entryPoints(info)}
  ${transferButton()}
- <div class="line">${next?pill(next,'Продолжить №'+number(recent)):pill('#work19/lab/0','Попробовать на малых числах')}
+ <div class="line">${pill('#work19/lab/0','Попробовать на малых числах')}
  ${pill('#work19/repeat','Повторение'+(due?' · пора решить '+due:''))}<button class="chip" data-sheet>Печать подборки</button></div>
- <p class="tagline noprint">Верные ответы по пунктам · ${finished} из ${tasks.length*3} &nbsp; Самостоятельно · ${solo} &nbsp; После исправления · ${sum('retry')} &nbsp; С опорой · ${finished-solo-sum('retry')}<br>Проверены построения · ${sum('example')} из 3 &nbsp; Самопроверка доводов · ${sum('reviewed')} из ${tasks.length*3}<br>Повторение · ${sum('repeat')} из ${tasks.length} &nbsp; Через три дня · ${[...info.values()].filter(r=>r.late).length}</p>
- <div class="tools"><label>Сюжет или метод<input type="search" maxlength="100" placeholder="Например, НОД, сумма цифр, среднее" value="${esc(filters.search)}"></label>
+ <details class="tagline noprint"><summary>Верные ответы по пунктам · ${finished+extraCount} из ${total*3}</summary>
+ <p><b>№ 01–${tasks.length}</b> · ${finished} из ${tasks.length*3} ответов. Самостоятельно · ${solo}. После исправления · ${sum('retry')}. С опорой · ${finished-solo-sum('retry')}. Самопроверка доводов · ${sum('reviewed')} из ${tasks.length*3}.</p>
+ <p>Проверены построения на моделях · ${sum('example')} из 3. Повторение · ${sum('repeat')} из ${tasks.length}. Через три дня · ${[...info.values()].filter(r=>r.late).length}.</p>
+ ${extras.length?'<p><b>№ '+(tasks.length+1)+'–'+total+'</b> · '+extraCount+' из '+extras.length*3+' ответов. Три ответа и свой пример · '+extras.filter(x=>x.complete).length+' из '+extras.length+'. Для каждой задачи учитываем лучший результат одного режима.</p>':''}
+ <p>Ответ и пример можно проверить автоматически. Письменное доказательство сверь с учителем.</p></details>
+ <div class="tools"><label>Номер, сюжет или метод<input type="search" maxlength="100" placeholder="№ 22, остатки, графы" value="${esc(filters.search)}"></label>
  <label>Метод<select data-method-filter><option value="">Все приёмы</option>${filterOptions()}</select></label>
  <label>Сложность<select data-level>${levels.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')}</select></label>
  <label>Моя работа<select data-status><option value="all">Все задачи</option><option value="fresh">Ещё не начинал</option><option value="started">В процессе</option><option value="help">Была помощь</option><option value="ok">Три ответа готовы</option><option value="proof">Осталось сверить доводы</option><option value="model">Есть модель</option></select></label></div>
  <div class="line"><strong data-count role="status"></strong><button class="chip" data-clear>Все темы</button><button class="chip" data-open>Раскрыть темы</button></div>
- <div data-extra-match class="noprint"></div>
+
  <details class="contrast noprint"><summary>Сравнение методов · похожие условия</summary>
  ${pairs.map(([a,b,idea])=>'<div class="pair"><p>'+esc(idea)+'</p><div class="line">'+[a,b].map(id=>byId.get(id)).filter(Boolean).map(t=>pill(url(t,'solo'),'№'+number(t)+' · '+esc(t.title))).join('')+'</div></div>').join('')}</details>
- <div class="decks"></div><p class="mut noprint">Условия авторские. Каждая задача допускает свой способ решения. Ответы проверяются автоматически, письменные доводы обсуждай с преподавателем.</p>
+ <div class="decks"></div><div class="extra-decks" data-extra-match></div><p class="mut noprint">Условия авторские. Каждая задача допускает свой способ решения. Ответы проверяются автоматически, письменные доводы обсуждай с преподавателем.</p>
  <p class="mut noprint" data-save>${recall()}</p><div class="print-only"></div>`;
  const method=el.querySelector('[data-method-filter]'),search=el.querySelector('input'),level=el.querySelector('[data-level]'),status=el.querySelector('[data-status]');
  const drawer=el.querySelector('[data-draw]'),print=el.querySelector('[data-sheet]'),open=el.querySelector('[data-open]');
- let pool=[];
+ const themes=[...new Set(extras.map(x=>x.group))];
+ const mainCards=tasks.map(t=>{
+  const r=info.get(t.id);
+  return {t,...r,tags:methods(t),number:number(t),complete:r.n===3};
+ });
+ const all=[...mainCards,...extras];
+ for(const c of all){
+  const {t,tags}=c;
+  const fields=c.group?[t.story,t.method,t.ask,c.group,...t.parts.map(p=>p[0])]:[t.signal,t.intro,...t.parts.map(p=>p.q),...t.methods,...groups[group(t)]];
+  c.label=norm([c.number,t.id,t.title,...fields,...tags,...tags.map(m=>familyOf.get(m))].join(' '));
+ }
  function apply(){
   filters={method:method.value,search:search.value,level:level.value,status:status.value};
-  const words=norm(search.value).split(/\s+/).filter(Boolean);
-  pool=tasks.filter(t=>{
-   const r=info.get(t.id);
-   const include={all:true,fresh:!r.began,started:r.began&&r.n!==3,ok:r.n===3,proof:r.n>r.reviewed,model:!!designs[t.id],help:[0,1,2].some(i=>record(t,i).help)};
-   const label=norm([number(t),t.title,t.signal,t.intro,...t.parts.map(p=>p.q),...t.methods,...methods(t),t.id,...groups[group(t)]].join(' '));
-   return (!method.value||methods(t).some(m=>m===method.value||'family:'+familyOf.get(m)===method.value))&&include[status.value]&&(!+level.value||t.level===+level.value)&&words.every(w=>label.includes(w));
+  const query=norm(search.value),numeric=/^№?\s*0*(\d{1,3})$/.exec(query);
+  const words=query.split(/\s+/).filter(Boolean);
+  const selected=all.filter(c=>{
+   const {t,tags}=c;
+   const include={all:true,fresh:!c.began,started:c.began&&!c.complete,ok:c.n===3,
+    proof:c.group?c.n>0&&!c.reviewed:c.n>c.reviewed,
+    model:c.group?!!t.view:!!explore?.has(t),help:c.help};
+   return (!method.value||tags.some(m=>m===method.value||'family:'+familyOf.get(m)===method.value))&&include[status.value]&&
+    (!+level.value||t.level===+level.value)&&(numeric?+c.number===+numeric[1]:words.every(w=>c.label.includes(w)));
   });
+  const pool=selected.filter(x=>!x.group).map(x=>x.t);
+  const ext=selected.filter(x=>x.group);
   const count=el.querySelector('[data-count]');
-  count.textContent=pool.length?'Задач в подборке · '+pool.length:'Совпадений нет. Попробуй часть слова или сними фильтр.';
-  print.hidden=drawer.hidden=open.hidden=!pool.length;
+  count.textContent=selected.length?'Задач в подборке · '+selected.length+' из '+total+' (основных '+pool.length+', дополнительных '+ext.length+')':'Совпадений нет. Попробуй часть слова или сними фильтр.';
+  print.hidden=drawer.hidden=open.hidden=!selected.length;
+  if(selected.length){
+   const options=startingSet(selected),rnd=options[Math.floor(Math.random()*options.length)];
+   drawer.href=rnd.group?bounds.addr(rnd.t,true):url(rnd.t,'solo',rnd.next%3);
+   drawer.textContent='Задача без подсказок · '+levels[rnd.t.level]+' →';
+  }
+  const expanded=words.length>0||selected.length<all.length;
   const extra=el.querySelector('[data-extra-match]');
-  if(extra)extra.innerHTML=root.Profile19Bounds?.matches(search.value,method.value,level.value)||'';
-  if(pool.length){const rnd=choose(pool);drawer.href=url(rnd,'solo',info.get(rnd.id).next%3);}
+  extra.innerHTML=themes.map((name,k)=>{
+   const list=ext.filter(x=>x.group===name).sort((a,b)=>a.t.level-b.t.level);
+   if(!list.length)return '';
+   return `<details class="extra-tile" ${expanded?'open':''}><summary><span class="num"><b>${Object.keys(groups).length+k+1}</b> ${list.filter(c=>c.complete).length} из ${list.length} <i aria-hidden="true">＋</i></span><strong>${esc(name)}</strong><small>Проверка ответов и своего примера</small></summary>`+
+    list.map(c=>`<div class="extra-row"><a href="${bounds.addr(c.t,c.blind)}">№${c.number} · ${esc(c.t.title)}<small>${levels[c.t.level]} · ответы ${c.n}/3 · ${c.complete?'с примером ✓':c.example?'есть пример':'нужен пример'}${c.reviewed?' · доводы сверены':''}</small></a><div class="line">${pill(bounds.addr(c.t),'По шагам')}${pill(bounds.addr(c.t,true),'Самостоятельно')}</div></div>`).join('')+'</details>';
+  }).join('');
   el.querySelector('.decks').innerHTML=Object.entries(groups).map(([g,[title,desc]],k)=>{
    const ts=pool.filter(t=>group(t)===g);
    if(!ts.length)return '';
    const num=ts.filter(t=>info.get(t.id).n===3).length;
-   return `<details class="tile" ${words.length||pool.length<tasks.length?'open':''}><summary><span class="num"><b>${String(k+1).padStart(2,'0')}</b> ${num} из ${ts.length} <i aria-hidden="true">＋</i></span><strong>${title}</strong><small>${desc}</small></summary>
+   return `<details class="tile" ${expanded?'open':''}><summary><span class="num"><b>${String(k+1).padStart(2,'0')}</b> ${num} из ${ts.length} <i aria-hidden="true">＋</i></span><strong>${title}</strong><small>${desc}</small></summary>
    ${ts.sort((a,b)=>a.level-b.level).map(t=>{
-    const r=info.get(t.id),part=status.value==='model'?2:status.value==='proof'?r.pending:r.n===3?0:r.next;
+    const r=info.get(t.id),part=status.value==='model'&&designs[t.id]?2:status.value==='proof'?r.pending:r.n===3?0:r.next;
     return `<div class="row"><a href="${url(t,'learn',part)}">№${number(t)} · ${esc(t.title)}<small>${levels[t.level]} · ответы ${r.n}/3 · сверка ${r.reviewed}/3${r.teacher?" · с учителем "+r.teacher+"/3":""}</small></a><div class="line">${explore?.has(t)?pill(explore.route(t,'explore',methods(t).includes(filters.method)?filters.method:''),read(explore.key(t))?.done?'Опыт ✓':'Опыт'):''}${pill(url(t,'learn',part),'По шагам')}${pill(url(t,'solo',part),'Самостоятельно')}</div></div>`;
    }).join('')}</details>`;
   }).join('');
-  el.querySelector('.print-only').innerHTML=pool.map(t=>printQuestion(t,0)).join('');
-  open.textContent=el.querySelector('.tile:not([open])')?'Раскрыть темы':'Свернуть темы';
+  el.querySelector('.print-only').innerHTML=pool.map(t=>printQuestion(t,0)).join('')+ext.map(c=>bounds.printItem(c.t,{tasks,letters,number})).join('');
+  open.textContent=el.querySelector('.tile:not([open]),.extra-tile:not([open])')?'Раскрыть темы':'Свернуть темы';
  }
  method.value=filters.method;level.value=filters.level;status.value=filters.status;
  search.oninput=method.onchange=level.onchange=status.onchange=apply;
  el.querySelector('[data-clear]').onclick=()=>{search.value='';method.value='';level.value='0';status.value='all';apply();search.focus();};
- open.onclick=()=>{const show=!!el.querySelector('.tile:not([open])');el.querySelectorAll('.tile').forEach(d=>d.open=show);open.textContent=show?'Свернуть темы':'Раскрыть темы';};
- el.querySelector('.decks').addEventListener('toggle',()=>{open.textContent=el.querySelector('.tile:not([open])')?'Раскрыть темы':'Свернуть темы';},true);
+ open.onclick=()=>{const show=!!el.querySelector('.tile:not([open]),.extra-tile:not([open])');el.querySelectorAll('.tile,.extra-tile').forEach(d=>d.open=show);open.textContent=show?'Свернуть темы':'Раскрыть темы';};
+ el.addEventListener('toggle',()=>{open.textContent=el.querySelector('.tile:not([open]),.extra-tile:not([open])')?'Раскрыть темы':'Свернуть темы';},true);
  bindTransfer(el);print.onclick=()=>root.print();apply();
 }
 function review(el){
@@ -256,6 +303,7 @@ function review(el){
 function normalize(raw,answer){
  const s=raw.trim().replace(/^[−–]/,'-').toLowerCase();
  if(answer==='да'||answer==='нет')return ['да','нет'].includes(s)?s:null;
+ if(coach)return coach.integer(s);
  if(!/^[+-]?\d+$/.test(s))return null;
  return String(BigInt(s));
 }
@@ -420,6 +468,8 @@ function diagnose(t,i,v){
   'J1.2.21':'Какие суммы исключаются из-за чередования чётных и нечётных чисел?'
  };
  if(specific[key+'.'+v])return specific[key+'.'+v];
+ const targeted=coach?.reason(t.id,i,v);
+ if(targeted)return targeted;
  const first=item(t,i).steps?.[0];
  return first?'Проверь начало решения. '+first[0]+' '+first[2]:'';
 }
@@ -429,7 +479,7 @@ function exercise(el,t,mode,i,resume=false){
  const slot=delayed?againKey:i;
  const r=record(t,slot);
  const oldDraft=revised.has(t.id+'.'+i)?read(t.id+'.'+i)?.draft:null;
- const otherTask=i>=2?choose(tasks.filter(a=>a!==t)):null;
+ const otherTask=i>=2?choose(tasks.filter(a=>a!==t&&a.level===t.level)):null;
  const design=typeof root.MathConstruct?.open==='function'&&((designs[t.id]&&i===2)||(t.id==='E7'&&i===1));
  let previous=JSON.stringify(r),conflict=false;
  function stash(){
@@ -486,7 +536,7 @@ function exercise(el,t,mode,i,resume=false){
  ${repeat?'<p class="mut noprint">'+(delayed?'Здесь повторяется то же условие. Попробуй восстановить решение без первой записи.':'Реши задачу без подсказок. Сравни свой первый ход с тем, что помог в исходной задаче.')+'</p>':''}
  ${another?'<button type="button" class="transfer19 noprint" data-near>Другая задача на близкую тему</button>':''}
  <button class="chip jump" data-jump-answer>К текущему шагу ↓</button><div class="workbench"><div><section class="box"><h2>${delayed?'Условие для повторения':repeat?'Новое условие':'Условие'}</h2><p class="condition-text">${esc(repeat?p.q:t.intro)}</p>
- ${repeat?'':t.parts.map((part,k)=>`<a class="sub" href="${url(t,mode,k)}" ${i===k?'aria-current="step"':''}><b>${letters[k]})</b> <span>${esc(part.q)}</span><b data-mark="${k}">${record(t,k).solved?'Ответ ✓':''}</b></a>`).join('')}</section>
+ ${repeat?'':t.parts.map((part,k)=>`<a class="sub" href="${url(t,mode,k)}" ${i===k?'aria-current="step"':''}><b>${letters[k]})</b> <span>${esc(part.q)}</span><b data-mark="${k}">${record(t,k).solved&&normalize(record(t,k).answer,part.answer)===part.answer?'Ответ ✓':''}</b></a>`).join('')}</section>
  ${repeat?'':'<div class="box" data-method></div>'}</div>
  <section class="box" data-body></section></div>
  ${repeat?'':root.Profile19Proof?.action(tasks.indexOf(t)+1,'from'+i+(solo?'s':''))||''}
@@ -539,11 +589,12 @@ function exercise(el,t,mode,i,resume=false){
    ${!repeat&&root.Profile19Witness?.[t.id+i]?'<div class="line"><a class="chip" href="#work19/more/'+t.id+i+(solo?'/solo':'')+'">Проверить свой пример →</a></div>':''}
    ${first&&support?'<div class="line">'+support+'</div>':''}
    ${guided&&r.step?'<p class="ok" data-prev>'+esc(seq[r.step-1][4])+'</p>':''}
+   ${coach&&learning&&t.id==='D1'&&i===2&&r.step===0?'<section class="capacity" data-capacity></section>':''}
    <form autocomplete="off"><label class="question" for="w19-answer">${esc(prompt)}</label>
    <div class="answer"><input id="w19-answer" name="answer" maxlength="100" ${boolean?'':'inputmode="'+(answer.startsWith('-')?'text':'numeric')+'"'} placeholder="${boolean?'Да или нет':'Целое число'}" value="${esc(r[field])}"><button type="submit">${learning?'Проверить шаг':'Проверить ответ'}</button></div>
    ${boolean?'<div class="line"><button type="button" class="chip" data-set="да">Да</button><button type="button" class="chip" data-set="нет">Нет</button></div>':''}</form>
    <div role="status" data-note class="${notice?ok?'ok':'oops':''}">${esc(notice)}</div>
-   ${diagnosis?'<button type="button" class="quiet" data-reason>Разобрать мой ответ</button><p class="note" data-reason-text hidden>'+esc(diagnosis)+'</p>':''}
+   ${diagnosis?'<button type="button" class="quiet" data-reason>Разобрать мой ответ</button><div class="note" data-reason-text role="status" hidden>'+esc(diagnosis)+(seq.length?'<div class="line"><button type="button" class="chip" data-more-help>Ещё подсказка</button></div><p data-followup hidden></p>':'')+'</div>':''}
    ${isDone&&!notice?'<p class="ok" data-confirmed>Ответ верный. Проверь обоснование.</p>':''}
    ${hint&&step?'<div class="note">'+esc(step[2])+(hint>1?'<p>'+esc(step[3])+'</p>':'')+'</div>':''}
    ${hint>=3&&step?'<p class="ok">Получаем '+esc(step[1])+'. '+esc(step[4])+' Введи результат, чтобы продолжить.</p>':''}
@@ -564,6 +615,8 @@ function exercise(el,t,mode,i,resume=false){
    ${i>=2?transferButton():''}
    <div class="line">${i<2?'<a class="button" href="'+url(t,mode,i+1)+'">К пункту '+letters[i+1]+') →</a>':i===2?'<a class="button" href="'+repeatLink(t)+'">Повторить эту идею →</a>':''}
     ${i>=2?'<a class="chip" href="'+url(otherTask,'solo',0)+'">Другая задача</a>':''}${back}</div>`;
+  const bridge=body.querySelector('[data-capacity]');
+  if(bridge)coach.bridge(bridge,read,write);
   showStatus();
   bindTransfer(body,t);
   const prior=el.querySelector('[data-prior]');
@@ -577,6 +630,13 @@ function exercise(el,t,mode,i,resume=false){
   if(build)build.onclick=()=>{helped();showStatus();root.MathConstruct.open(t.id,i);};
   const why=body.querySelector('[data-reason]');
   if(why)why.onclick=()=>{helped();showStatus();body.querySelector('[data-reason-text]').hidden=false;why.hidden=true;};
+  const more=body.querySelector('[data-more-help]');
+  if(more)more.onclick=()=>{
+   const action=body.querySelector('[data-followup]');
+   const relevant=seq[Math.min(r.step,seq.length-1)];
+   action.textContent=coach?coach.further(t.id,i,normalize(r.answer,p.answer),relevant):relevant[0]+' '+relevant[2];
+   action.hidden=false;more.hidden=true;
+  };
   function showReview(){
    const note=body.querySelector('[data-reviewed]');
    const date=body.querySelector('[data-date]');
@@ -592,6 +652,7 @@ function exercise(el,t,mode,i,resume=false){
   const update=()=>{
    r[field]=input.value;
    if(!learning&&r.solved&&normalize(input.value,p.answer)!==p.answer){
+    const checked=el.querySelector('[data-mark="'+i+'"]');if(checked)checked.textContent='';
     r.teacher=0;r.paper=false;r.checks=[];body.querySelector('.rubric')?.remove();
    }
    diagnosis='';body.querySelector('[data-reason]')?.remove();body.querySelector('[data-reason-text]')?.remove();stash();showStatus();feedback.textContent='';feedback.className='';body.querySelector('[data-confirmed]')?.remove();
@@ -632,14 +693,18 @@ function exercise(el,t,mode,i,resume=false){
    wrong++;r.miss=true;stash();
    if(learning){
     hint=Math.max(hint,Math.min(wrong,2));
-    notice=wrong===1?'Пока не сходится. Проверь этот шаг.':'Сравни вычисление с подсказкой. Можно разобрать этот шаг отдельно.';
+    const specific=coach?.stepReason(t.id,i,r.step,value);
+    notice=specific||(wrong===1?'Пока не сходится. Проверь этот шаг.':'Сравни вычисление с подсказкой. Можно разобрать этот шаг отдельно.');
    }else{
     diagnosis=diagnose(t,i,value);
     notice=diagnosis?'Ответ пока не совпал. Можешь открыть подсказку к своему ответу.':repeat?'Пока не сходится. Проверь ограничения нового условия.':guided?'Проверь переход от последнего шага к ответу.':'Ответ пока не совпал. Проверь свой довод или открой шаги.';
    }
    paint(true);body.querySelector('input[name="answer"]').select();
   };
-  if(focus){input.focus({preventScroll:true});body.querySelector('form').scrollIntoView({block:'center'});}
+  if(focus){
+   const destination=bridge&&!wrong&&!hint&&!bridge.querySelector('#capacity-0').value?bridge.querySelector('#capacity-0'):input;
+   destination.focus({preventScroll:true});destination.scrollIntoView({block:'center'});
+  }
  }
  renderSide();paint();
 }

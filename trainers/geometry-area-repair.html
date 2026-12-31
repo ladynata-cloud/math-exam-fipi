@@ -4,6 +4,13 @@
 <link rel="canonical" href="https://mathexam.space/trainers/geometry-area-repair.html">
 <style>
 *{box-sizing:border-box}body{margin:0;font:18px/1.5 system-ui,Arial,sans-serif;background:#f1f6f7;color:#183344}header{background:white;border-bottom:1px solid #cedde2;padding:16px max(16px,calc((100vw - 1080px)/2));}h1{font-size:clamp(22px,4vw,31px);margin:6px 0}h2{font-size:24px;line-height:1.25;margin:8px 0}p{margin:8px 0}.brand,small{font-size:14px;color:#456476}.layout{max-width:1080px;margin:auto;padding:15px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px}aside,main{background:white;border:1px solid #cedde2;border-radius:14px;padding:14px;align-self:start}button,input{font:inherit}button{cursor:pointer;border:1px solid #a3bdc5;border-radius:9px;background:white;color:#173344;padding:11px 12px;min-height:44px;font-weight:650}button:focus-visible,input:focus-visible{outline:3px solid #6bbab4;outline-offset:2px}button.active,button.primary{background:#096b68;color:white;border-color:#096b68}button.selected{background:#e0f3ef;border:2px solid #096b68}button:disabled{opacity:.62;cursor:default}nav{display:grid;gap:7px}nav button{text-align:left;font-size:15px}nav small{display:block;font-size:12px;color:inherit}.condition{background:#f0f6f8;padding:12px;border-radius:10px}.drawing{padding:8px;border:1px solid #d8e3e7;border-radius:10px;margin:12px 0;text-align:center}.drawing svg,.options svg{width:100%;max-width:400px;height:auto;display:block;margin:auto}.question{font-size:21px;font-weight:700;margin:16px 0}.answer{display:flex;gap:9px;align-items:center;flex-wrap:wrap}input{border:2px solid #87a8b2;border-radius:8px;padding:10px;width:150px;font-size:24px}.options{display:grid;gap:8px}.options button{text-align:left}.options.drawings{grid-template-columns:1fr 1fr}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.hint,.feedback,.summary{padding:12px;border-radius:9px;margin:10px 0}.hint{background:#fff3da;color:#734b0b}.good,.summary{background:#e6f5ec;color:#185e3c}.bad{background:#fbe9e6;color:#962f30}.fraction{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 3px}.fraction span:first-child{border-bottom:1px solid;padding:2px 5px}.fraction span:last-child{padding:2px 5px}.progress{height:9px;background:#dce7e9;border-radius:7px;overflow:hidden;margin:8px 0}.progress span{display:block;height:100%;background:#096b68}a{color:#096b68;font-size:14px}#notice{font-size:14px;color:#456476}.meta{font-size:14px;color:#096b68;font-weight:700}.board-label{display:none}body.embedded .board-label{display:block}body.embedded .personal{display:none!important}@media(max-width:730px){.layout{grid-template-columns:1fr;padding:8px}nav{grid-template-columns:repeat(2,minmax(0,1fr))}main,aside{padding:12px}.options.drawings{grid-template-columns:1fr 1fr}}@media(max-width:380px){.options.drawings{grid-template-columns:1fr}} 
+body:not(.embedded) .drawing text,body:not(.embedded) .drawings text{font-size:16px}
+body:not(.embedded) #main{min-width:0;overflow-wrap:anywhere}
+body:not(.embedded) #main button{max-width:100%}
+body:not(.embedded) #new-data{border-top:2px solid #096b68;margin-top:18px}
+body:not(.embedded) #new-data ol{padding-left:34px}
+body:not(.embedded) .options.drawings button{min-width:0}
+@media(max-width:620px){body:not(.embedded) .options.drawings{grid-template-columns:1fr}}
 </style></head><body><header><a href="/" target="_self" data-mathexam-home-link class="personal" aria-label="На главную MathExam" style="min-height:44px;display:inline-flex;align-items:center;font-weight:700">← На главную MathExam</a> <a class="personal" href="/trainers/trainer-board.html?trainer=geometry-area-repair.html" style="min-height:44px;display:inline-flex;align-items:center;margin-left:12px">На интерактивную доску →</a><div class="brand">Геометрия · Индивидуальный маршрут</div><h1>Площади фигур: работа над ошибками</h1><div class="board-label"><small>Совместная работа на доске. Личный зачёт не изменяется.</small></div><p class="personal"><small>20 задач · подсказки · самостоятельная работа</small></p></header>
 <div class="layout"><aside><nav id="nav"></nav><p id="progressText"></p><div class="progress"><span id="bar"></span></div><div class="personal"><p id="stats"></p><button id="report">Скопировать отчёт</button><p id="notice" role="status"></p></div></aside><main id="main"></main></div>
 <script src="board-bridge.js"></script><script>
@@ -52,18 +59,281 @@ function validate(v){
  });
 }
 function matches(q,r){if(q.o)return r.choice===q.a;let raw=r.value.trim().replace(/ /g,'').replace(',','.');return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)&&Math.abs(Number(raw)-q.a)<1e-7;}
-if(!embedded){try{let z=JSON.parse(localStorage.getItem(KEY)||'null');if(z&&validate(z.state)&&Array.isArray(z.stats)&&z.stats.length===5&&z.stats.every((x,i)=>x&&typeof x.assisted==='boolean'&&Array.isArray(x.results)&&x.results.length===z.state.positions[i].p&&x.results.every(y=>typeof y==='boolean'))){state=z.state;stats=z.stats}}catch(_){}}
+let lastRead=null;
+function readProgress(raw){
+ const saved=JSON.parse(raw||'null');
+ if(!saved||!validate(saved.state)||!Array.isArray(saved.stats)||saved.stats.length!==5)return null;
+ return saved.stats.every((row,i)=>row&&typeof row.assisted==='boolean'&&Array.isArray(row.results)&&
+  row.results.length===saved.state.positions[i].p&&row.results.every(value=>typeof value==='boolean'))?saved:null;
+}
+if(!embedded){
+ try{
+  lastRead=localStorage.getItem(KEY);
+  const old=readProgress(lastRead);
+  if(old){state=old.state;stats=old.stats}
+ }catch{}
+}
 function getState(){return JSON.parse(JSON.stringify(state))}
 function applyState(v){if(!validate(v))throw new TypeError('Invalid area trainer state');state=JSON.parse(JSON.stringify(v));render()}
 window.AreaRepairBoard=Object.freeze({getState,applyState,validateState:validate});
-function changed(){if(!embedded){try{localStorage.setItem(KEY,JSON.stringify({state,stats}))}catch(_){}}else if(bridge)bridge.notifyStateChanged()}
+function changed(){
+ if(embedded){if(bridge)bridge.notifyStateChanged();return}
+ try{
+  const current=localStorage.getItem(KEY);
+  if(current!==lastRead){
+   const newer=readProgress(current);
+   if(newer){
+    state=newer.state;stats=newer.stats;lastRead=current;
+    $('notice').textContent='В другой вкладке решение изменилось. Открыта сохранённая работа. Проверь текущий шаг.';
+    render();return;
+   }
+   $('notice').textContent='Запись изменилась вне страницы. Обнови страницу перед сохранением.';
+   return;
+  }
+  const raw=JSON.stringify({state,stats});
+  localStorage.setItem(KEY,raw);
+  lastRead=raw;
+ }catch{$('notice').textContent='Работа доступна только до перезагрузки. Сохранение отключено.'}
+}
+// Only the standalone page calls this section. The mirror keeps the original steps and schema.
+function transferTask(i,p){
+ const variants=[
+  [radius,[[17,25,6,204,26],[25,29,8,360,36],[26,28,8,336,30],[15,34,6,252,35]]],
+  [equal,[[11,8],[6,7],[14,5],[9,8]]],
+  [quadr,[[6,8,3,7],[3,6,5,6],[5,11,4,9],[7,10,6,8]]],
+  [ratio,[[12,15,8,5,72,false],[10,12,4,9,50,true],[14,10,7,5,56,false],[16,12,6,8,80,true]]],
+  [trapez,[[7,15,10,false],[8,18,9,true],[13,19,14,false],[9,19,7,true]]]
+ ];
+ const [make,data]=variants[i];
+ return make(...data[p]);
+}
+const actions=[
+ [
+  'Соедини центр вписанной окружности с вершинами. У трёх треугольников высота равна радиусу. Где при сложении площадей появляется половина?',
+  'Сначала получи половину периметра. Подумай, на что надо разделить площадь, чтобы из квадратных сантиметров получить сантиметры.',
+  'Сравни обозначения p и P. Сколько равных половин составляют весь периметр?',
+  'Запиши сумму трёх сторон. Вычти из полного периметра обе известные стороны по очереди.'
+ ],
+ [
+  'Назови две вершины, встречающиеся в названиях обоих треугольников. Соедини их.',
+  'Проследи за пунктиром от каждой верхней вершины. Между какими прямыми заключены оба отрезка?',
+  'Запиши формулу площади для каждого треугольника. Сравни основания и соответствующие им высоты.',
+  'Умножь длину общего основания на расстояние между прямыми. Какую часть такого прямоугольника занимает треугольник?'
+ ],
+ [
+  'Найди область AOB у вершины A. Для двух катетов читай только отрезки от O до A и от O до B.',
+  'Перейди к области BOC. Один катет остался прежним, второй теперь идёт от O к C.',
+  'Для COD возьми нижнюю часть вертикали и правую часть горизонтали. Нужна половина их произведения.',
+  'Для DOA проведи пальцем от D к O и от O к A. Перемножь эти длины и учти, что это треугольник.',
+  'Сложи площади верхних двух областей, затем нижних двух. Проверь, что каждая учтена один раз.',
+  'Раскрой скобки в произведении сумм частей диагоналей. Какой множитель нужен у каждого из четырёх слагаемых?'
+ ],
+ [
+  'Проследи за точкой E. По какой стороне надо идти от A, чтобы встретить её до вершины C?',
+  'Сравни лучи, вдоль которых идут AD и AE, со сторонами большого треугольника. Где их общее начало?',
+  'Уменьши сначала одну сторону, потом другую. На какую дробь умножается площадь на каждом шаге?',
+  'Запиши два отношения отрезков от одной вершины. Умножь площадь большого треугольника на первое отношение, затем на второе.'
+ ],
+ [
+  'Отметь перпендикуляр между основаниями. Совпадает ли он с данной стороной или это катет прямоугольного треугольника?',
+  'Проверь, какой отрезок подписан на рисунке. При наклонной стороне найди катет напротив указанного угла.',
+  'Сложи только длины параллельных сторон. Найди среднее арифметическое этих двух длин.',
+  'Проверь два множителя. Первый — средняя линия, второй — расстояние между основаниями.'
+ ]
+];
+const approaches=[
+ ['Разбиение на треугольники','Каждая сторона служит основанием, а радиус — высотой. Сложи три половины произведений.'],
+ ['Перенос вершины','Мысленно перемещай верхнюю вершину по прямой m. Следи за расстоянием до прямой AB.'],
+ ['Два больших треугольника','Проведи одну диагональ как общее основание. Высотами будут части второй диагонали.'],
+ ['Через промежуточный треугольник','Сравни сначала ADC с ABC по основаниям AD и AB, затем ADE с ADC по основаниям AE и AC.'],
+ ['Две одинаковые трапеции','Разверни копию на пол-оборота и приставь сбоку. Получится параллелограмм. Какую часть его площади нужно взять?']
+];
+function describeFigure(svg,i,done){
+ const text=svg.querySelectorAll('text');
+ const marker=(x,y,dx=9,dy=9)=>{
+  const path=document.createElementNS(svg.namespaceURI,'path');
+  path.setAttribute('d','M'+(x+dx)+' '+y+' v'+dy+' h'+(-dx));
+  path.setAttribute('fill','none');path.setAttribute('stroke','#173344');
+  path.setAttribute('stroke-width','1.8');path.setAttribute('class','angle-mark');
+  svg.append(path);
+ };
+ let description;
+ if(i===0){
+  const circle=svg.querySelector('circle');
+  const x=Number(circle.getAttribute('cx'));
+  marker(x,172,8,-8);
+  text[2].setAttribute('text-anchor','end');
+  text[2].setAttribute('x',Number(text[2].getAttribute('x'))+11);
+  text[3].setAttribute('text-anchor','start');
+  text[3].setAttribute('x',Number(text[3].getAttribute('x'))-16);
+  description='Треугольник со сторонами b внизу, c слева и a справа. Радиус вписанной окружности перпендикулярен стороне b в точке касания.';
+  const pts=svg.querySelector('polygon').points;
+  if(done&&Math.abs(pts[1].x-pts[2].x)<0.01){
+   marker(pts[2].x,172,-9,-9);
+   description+=' Стороны a и b перпендикулярны.';
+  }
+ }else if(i===1){
+  for(const x of [115,286]){marker(x,28);marker(x,166,9,-9)}
+  text[5].setAttribute('x',139);text[5].setAttribute('y',84);
+  description='A и B на нижней прямой. C и D на верхней прямой m. Из C проведена высота к AB, из D — к продолжению AB за B.';
+ }else if(i===2){
+  // Keep the measurements off the edges even for a very short upper diagonal.
+  svg.setAttribute('viewBox','0 0 360 232');
+  ['AO','OC','BO','OD'].forEach((part,k)=>{
+   const label=text[k+5];
+   label.textContent=part+' = '+label.textContent;
+   label.setAttribute('x',45+90*k);
+   label.setAttribute('y',220);
+  });
+  description='A слева, B вверху, C справа, D внизу. Диагонали AC и BD пересекаются под прямым углом в O. Отрезки подписаны от точки O.';
+ }else if(i===3){
+  const points=svg.querySelectorAll('circle');
+  const edge=points[4].getAttribute('cy')===points[0].getAttribute('cy')?'AC':'BC';
+  description='В треугольнике ABC точка D находится на AB, точка E на '+edge+'. Выделен треугольник ADE.';
+ }else{
+  const pts=svg.querySelector('polygon').points;
+  marker(pts[3].x,pts[3].y);
+  const right=pts[3].x===pts[0].x;
+  description='Основания трапеции горизонтальны. '+(right?'Левая сторона перпендикулярна обоим основаниям.':'Из верхней левой вершины опущена высота. Угол между левой стороной и нижним основанием равен 30 градусам.');
+  if(right){
+   svg.setAttribute('viewBox','-20 0 380 205');
+   text[2].setAttribute('x',29);text[2].setAttribute('text-anchor','end');
+  }else{
+   text[2].setAttribute('y',Number(text[2].getAttribute('y'))-10);
+   text[3].setAttribute('x',pts[0].x+55);
+  }
+ }
+ svg.setAttribute('aria-label',description);
+}
+const practiceCache=new Map(),practiceSnapshot=new Map();
+function practiceFor(i,p){
+ const key=KEY+'-practice-'+i+'-'+p;
+ if(!practiceCache.has(key)){
+  const rec={error:-1,method:-1,worked:-1,open:false,draft:'',checked:false,help:false,solution:false,seen:false};
+  try{
+   const snapshot=localStorage.getItem(key);
+   practiceSnapshot.set(key,snapshot);
+   const raw=JSON.parse(snapshot);
+   if(raw&&typeof raw.draft==='string'&&/^[0-9.,+ -]{0,32}$/.test(raw.draft)){
+    for(const k of Object.keys(rec)){
+     if(typeof rec[k]==='boolean')rec[k]=raw[k]===true;
+     else if(k==='draft')rec[k]=raw[k];
+     else if(int(raw[k],-1,5))rec[k]=raw[k];
+    }
+    rec.help=rec.help||rec.solution;
+   }
+  }catch{}
+  practiceCache.set(key,rec);
+ }
+ const rec=practiceCache.get(key);
+ function save(){
+  try{
+   if(localStorage.getItem(key)!==practiceSnapshot.get(key)){
+    $('notice').textContent='Проба изменилась в другой вкладке. Здесь можно потренироваться без сохранения. Обнови страницу для возврата.';
+    return;
+   }
+   const snapshot=JSON.stringify(rec);
+   localStorage.setItem(key,snapshot);
+   practiceSnapshot.set(key,snapshot);
+  }
+  catch{$('notice').textContent='Дополнительная проба сохранится только до перезагрузки.'}
+ }
+ return {rec,save};
+}
+function bindPractice(i,r,t,q){
+ const host=$('main'),s=r.s;
+ const {rec,save}=practiceFor(i,r.p);
+ const final=s===t.steps.length-1&&r.feedback===1;
+ if(i===0)host.querySelector('.condition').append(' Здесь r — радиус вписанной окружности, S — площадь треугольника.');
+ host.querySelectorAll('svg').forEach(svg=>describeFigure(svg,i,final));
+ host.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.choice)===r.choice)));
+ if(r.feedback===2){
+  $('feedback').textContent=actions[i][s];
+  if(rec.error!==s){rec.error=s;save()}
+ }
+ const eligible=rec.error===s||r.hint;
+ const panel=document.createElement('section');
+ panel.id='area-practice';
+ host.append(panel);
+ function draw(focus){
+  const [method,reason]=approaches[i];
+  panel.innerHTML=(eligible&&r.feedback!==1?
+   '<div class="actions"><button id="method" aria-expanded="'+(rec.method===s)+'">'+method+'</button>'+
+   (rec.error===s?'<button id="worked" aria-expanded="'+(rec.worked===s)+'">Разбор шага</button>':'')+'</div>'+
+   (rec.method===s?'<p class="hint">'+reason+'</p>':'')+
+   (rec.worked===s&&rec.error===s?'<div class="hint">'+q.e+'</div>':''):'')+
+   (final||eligible||stats[i].assisted||rec.open?
+   '<div class="actions"><button id="alternate" aria-expanded="'+rec.open+'">'+(rec.open?'Вернуться к шагу':rec.seen?'Повторить знакомую задачу':rec.draft?'Продолжить пробу':'Проверить себя на других данных')+'</button></div>':'');
+  if($('method'))$('method').onclick=()=>{rec.method=rec.method===s?-1:s;save();draw('method')};
+  if($('worked'))$('worked').onclick=()=>{rec.worked=rec.worked===s?-1:s;save();draw('worked')};
+  if($('alternate'))$('alternate').onclick=()=>{
+   if(rec.open&&rec.checked&&matches(transferTask(i,r.p).steps.filter(step=>!step.o).at(-1),{value:rec.draft}))rec.seen=true;
+   rec.open=!rec.open;save();draw(rec.open?'try-value':'alternate');
+   if(!rec.open)(document.querySelector('#entry:enabled,#main [data-choice]:enabled,#next')||$('alternate')).focus();
+  };
+  if(rec.open)drawTransfer();
+  if(focus&&$(focus))$(focus).focus();
+ }
+ function drawTransfer(){
+  const extra=transferTask(i,r.p);
+  const number=extra.steps.filter(step=>!step.o).at(-1);
+  const valid=rec.checked&&/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(rec.draft.trim())&&matches(number,{value:rec.draft});
+  const prompt=['Найди сторону a. Радиус вписанной окружности обозначен r.','Найди площадь ABD.','Найди площадь ABCD.','Найди площадь ADE.','Найди площадь трапеции.'][i];
+  const unit=i===0?'см':'см²';
+  const form=document.createElement('form');
+  form.id='new-data';
+  form.innerHTML='<h3>Тот же способ на других данных</h3><div class="condition">'+extra.text+'</div>'+
+   '<div class="drawing">'+extra.fig+'</div><label for="try-value">'+prompt+' Ответ в '+unit+'</label>'+
+   '<div class="actions"><input id="try-value" inputmode="decimal" maxlength="32" autocomplete="off"><button type="submit" class="primary">Проверить себя</button></div>'+
+   '<p role="status" id="try-status"></p><small>Проба не меняет зачёт за 20 основных задач.</small>';
+  panel.append(form);
+  describeFigure(form.querySelector('svg'),i,valid||rec.solution);
+  const input=$('try-value'),status=$('try-status');
+  input.value=rec.draft;
+  if(rec.checked){
+   status.className='feedback '+(valid?'good':'bad');
+   status.textContent=valid?(rec.help?'Верно с помощью.':rec.seen?'Знакомое условие решено повторно.':'Верно без подсказки.'):
+    [actions[0][1],actions[1][3],'Найди длины обеих диагоналей по частям. Сравни площадь четырёх треугольников с половиной произведения диагоналей.',actions[3][3],actions[4][3]][i];
+  }
+  if(rec.help||(rec.checked&&!valid)){
+   const b=document.createElement('button');b.type='button';b.id='try-explain';
+   b.textContent=rec.solution?'Скрыть разбор пробы':'Разобрать эту пробу';
+   b.setAttribute('aria-expanded',String(rec.solution));form.append(b);
+   b.onclick=()=>{rec.solution=!rec.solution;rec.help=true;save();draw('try-explain')};
+   if(rec.solution){
+    const steps=document.createElement('ol');steps.className='hint';
+    steps.innerHTML=extra.steps.map(step=>'<li>'+step.e+'</li>').join('');
+    form.append(steps);
+   }
+  }
+  input.oninput=()=>{
+   if(valid)rec.seen=true;
+   rec.checked=false;status.textContent='';status.className='';
+   rec.draft=/^[0-9.,+ -]*$/.test(input.value)?input.value:'';
+   save();
+  };
+  form.onsubmit=event=>{
+   event.preventDefault();
+   if(valid&&rec.checked)rec.seen=true;
+   const raw=input.value.trim().replace(',','.');
+   if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)){
+    status.textContent='Впиши одно число без единиц измерения.';input.focus();return;
+   }
+   rec.draft=input.value;rec.checked=true;save();draw('try-value');
+  };
+ }
+ draw();
+}
+
 function render(){
+ const oldFocus=!embedded&&document.activeElement;
+ const anchor=oldFocus&&(oldFocus.id||oldFocus.dataset.choice!==undefined&&'[data-choice="'+oldFocus.dataset.choice+'"]'||oldFocus.dataset.nav!==undefined&&'[data-nav="'+oldFocus.dataset.nav+'"]');
  const i=state.active,m=modules[i],r=state.positions[i],n=state.positions.reduce((s,r)=>s+r.p,0);
  $('nav').innerHTML=modules.map((x,j)=>'<button data-nav="'+j+'" class="'+(j===i?'active':'')+'">№ '+x.num+' · '+x.title+'<small>'+state.positions[j].p+'/4 задач</small></button>').join('');
  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.active=Number(b.dataset.nav);changed();render()});
  $('progressText').textContent='Решено: '+n+' из 20';$('bar').style.width=n*5+'%';
  $('stats').textContent='Самостоятельно: '+stats.flatMap(x=>x.results).filter(x=>!x).length;
- if(r.p===4){$('main').innerHTML='<h2>'+m.title+'</h2><div class="summary">Все 4 задачи выполнены.</div><button id="nextModule" class="primary">Следующий тренажёр</button>'; $('nextModule').onclick=()=>{state.active=(i+1)%5;changed();render()};return}
+ if(r.p===4){$('main').innerHTML='<h2>'+m.title+'</h2><div class="summary">Все 4 задачи выполнены.</div><button id="nextModule" class="primary">Следующий тренажёр</button>'; $('nextModule').onclick=()=>{state.active=(i+1)%5;changed();render()};if(anchor)$('nextModule').focus();return}
  const t=m.tasks[r.p],q=t.steps[r.s];
  $('main').innerHTML='<div class="meta">Тренажёр '+(i+1)+' из 5 · Задача '+(r.p+1)+' из 4 · Шаг '+(r.s+1)+' из '+t.steps.length+'</div><h2>'+m.title+'</h2><div class="condition">'+t.text+'</div>'+(q.draw?'':'<div class="drawing">'+t.fig+'</div>')+'<div class="question">'+q.q+'</div>'+
  (q.o?'<div class="options '+(q.draw?'drawings':'')+'">'+q.o.map((o,j)=>'<button data-choice="'+j+'" class="'+(r.choice===j?'selected':'')+'" '+(r.feedback===1?'disabled':'')+'>'+o+'</button>').join('')+'</div>':'<div class="answer"><label for="entry">Ответ:</label><input id="entry" inputmode="decimal" maxlength="32" autocomplete="off" '+(r.feedback===1?'disabled':'')+'><span>'+q.u+'</span></div>')+
@@ -75,6 +345,14 @@ function render(){
  if($('check'))$('check').onclick=()=>{if(q.o?r.choice===null:r.value.trim()===''){let f=$('feedback');f.hidden=false;f.className='feedback bad';f.textContent=q.o?'Выбери ответ.':'Введи число.';return}r.feedback=matches(q,r)?1:2;if(r.feedback===2&&!embedded)stats[i].assisted=true;changed();render()};
  if($('hintBtn'))$('hintBtn').onclick=()=>{r.hint=!r.hint;if(r.hint&&!embedded)stats[i].assisted=true;changed();render()};
  if($('next'))$('next').onclick=()=>{if(r.feedback!==1)return;let last=r.s===t.steps.length-1;if(last&&!embedded){stats[i].results.push(stats[i].assisted);stats[i].assisted=false}Object.assign(r,{p:r.p+(last?1:0),s:last?0:r.s+1,value:'',choice:null,feedback:0,hint:false});changed();render()};
+ if(!embedded){
+  bindPractice(i,r,t,q);
+  if(anchor){
+   const target=anchor.startsWith('[')?document.querySelector(anchor):$(anchor);
+   const next=target&&!target.disabled?target:document.querySelector('#next,#entry,#main [data-choice]');
+   if(next)next.focus();
+  }
+ }
 }
 $('report').onclick=async()=>{if(embedded)return;let rows=modules.map((m,i)=>m.title+': '+stats[i].results.length+'/4, самостоятельно '+stats[i].results.filter(x=>!x).length);let report='Площади фигур\n'+rows.join('\n');try{await navigator.clipboard.writeText(report);$('notice').textContent='Отчёт скопирован.'}catch(_){window.prompt('Скопируй отчёт',report)}};
 render();if(embedded&&window.MathExamBoard)bridge=window.MathExamBoard.register({id:'geometry-area-repair',version:'1.0.0',stateSchemaVersion:1,parentOrigin:location.origin,getState,applyState});

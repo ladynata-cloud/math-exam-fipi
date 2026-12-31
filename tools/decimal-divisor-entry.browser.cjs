@@ -23,9 +23,11 @@ async function check(page, value) {
   await page.locator('#answerArea input').fill(value);
   await page.locator('#answerArea input').press('Enter');
 }
-async function help(page, expected) {
+async function help(page, expected, hidden) {
   await page.locator('.bh-toggle').click();
   const hint = await page.locator('[data-bh-node="root"] #hintStack').innerText();
+  assert.equal(await page.locator('#hintStack .hint').count(), 1, 'show only the current step');
+  if (hidden) assert.doesNotMatch(hint, hidden, 'do not reveal an unearned result');
   for (const text of expected) assert(hint.includes(text), 'Current hint should include ' + text + ': ' + hint);
   assert.doesNotMatch(hint, /4,8|0,6|прямым вычислением/);
   await page.locator('.bh-close').click();
@@ -38,6 +40,36 @@ async function shot(page, name) {
   fs.mkdirSync(process.env.DIVISION_SCREENSHOTS, {recursive:true});
   await page.screenshot({path:path.join(process.env.DIVISION_SCREENSHOTS, 'decimal-entry-' + name + '.png'), fullPage:true, animations:'disabled'});
 }
+async function markPlaces(page, divisor) {
+  const before=await state(page);
+  const draft=await page.locator('#answerArea input').inputValue();
+  await page.locator('.bh-toggle').click();
+  await page.locator('#hint2').click();
+  const marks=page.locator('#hintStack button[aria-pressed]');
+  const digits=divisor.split(',')[1];
+  assert.equal(await marks.count(),digits.length,'Mark only the digits of the fractional part');
+  for(let i=0;i<digits.length;i++){
+    const marker=marks.nth(i);
+    assert.equal(await marker.getAttribute('aria-pressed'),'false');
+    assert.equal(await marker.innerText(),digits[i]);
+    await marker.press('Space');
+    assert.equal(await marker.getAttribute('aria-pressed'),'true');
+    assert.ok(await marker.evaluate(e=>document.activeElement===e));
+    await marker.click();
+    assert.equal(await marker.getAttribute('aria-pressed'),'false');
+    await marker.click();
+  }
+  assert.equal(await page.locator('#answerArea input').inputValue(),draft);
+  assert.equal(await page.locator('#normalizeDivisor').innerText(),divisor+' × ? = ?');
+  assert.equal(await page.locator('#divisionBoard').isVisible(),false);
+  const after=await state(page);
+  assert.equal(after.phase,'shiftCount');
+  assert.equal(after.independent,before.independent);
+  assert.equal(after.supported,before.supported);
+  assert.equal(after.reviewed,before.reviewed);
+  await reflow(page,page.viewportSize().width);
+  await page.locator('.bh-close').click();
+}
 async function prepare(page) {
   assert.equal(await page.locator('#taskTitle').innerText(), '21,44 : 6,7');
   assert.equal(await page.locator('#divisionBoard').isVisible(), false);
@@ -47,7 +79,8 @@ async function prepare(page) {
   assert.equal(await page.locator('#normalizeEquation').isVisible(), false);
   await check(page, '2');
   assert.equal((await state(page)).phase, 'shiftCount', 'Wrong shift cannot reveal the converted board');
-  await help(page, ['6,7','21,44','цифры справа']);
+  await help(page, ['6,7','21,44','цифры справа'], /\b(?:1|10|67)\b|214[.,]4|3[.,]2/);
+  await markPlaces(page,'6,7');
   await check(page, '1');
   assert.equal((await state(page)).phase, 'shiftDividend');
   assert.equal(await page.locator('#normalizeDividend').innerText(), '21,44 × 10 = ?');
@@ -55,13 +88,13 @@ async function prepare(page) {
   await check(page,'21.440');
   assert.match(await page.locator('#feedback').innerText(),/оба|обоих/);
   assert.equal((await state(page)).phase, 'shiftDividend');
-  await help(page, ['21,44','10','вправо']);
+  await help(page, ['21,44','10','вправо'], /\b67\b|214[.,]4|3[.,]2/);
   await check(page, '214.4');
   assert.equal((await state(page)).phase, 'shiftDivisor');
   assert.equal(await page.locator('#normalizeDividend').innerText(), '21,44 × 10 = 214,4');
   assert.equal(await page.locator('#normalizeDivisor').innerText(), '6,7 × 10 = ?');
   assert.equal(await page.locator('#divisionBoard').isVisible(), false);
-  await help(page, ['214,4','6,7','10']);
+  await help(page, ['214,4','6,7','10'], /\b67\b|3[.,]2/);
   await check(page, '6,7');
   assert.equal((await state(page)).phase, 'shiftDivisor');
   assert.equal(await page.locator('#divisionBoard').isVisible(), false);
@@ -95,6 +128,7 @@ async function prepare(page) {
         if (!localStorage.getItem('mathExamCourseProgress.v1')) localStorage.setItem('mathExamCourseProgress.v1',JSON.stringify(shared));
       }, {key,legacy,shared});
       await page.goto(origin + route);
+      await page.locator('html[data-division-support="ready"]').waitFor({state: 'attached'});
       await page.locator('body[data-basics-standalone="division"]').waitFor();
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://mathexam.space' + route);
       assert.match(await page.locator('meta[name="description"]').getAttribute('content'), /обоих числах/);
@@ -103,6 +137,7 @@ async function prepare(page) {
       await reflow(page,width); await shot(page,width + '-converted');
       assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)),key),legacy, 'Preparing the display does not change persisted progress');
       if (width === 1280) {
+        await help(page, ['67', '214'], /\b(?:3|201)\b|3[.,]2/);
         await page.locator('.multiple').nth(3).click();
         assert.equal((await state(page)).phase,'product');
         await help(page,['3','67','умножаем']);
@@ -136,6 +171,23 @@ async function prepare(page) {
       }
       await context.close();
     }
+    // Exercise an interior zero. The production generator picks 1,05 as divisor.
+    const second=await browser.newPage({viewport:{width:320,height:740}});
+    second.on('pageerror',e=>failures.push(e.message));
+    await second.addInitScript(()=>{
+      const values=[0.9,4.5/299,0,0.4];
+      Math.random=()=>values.length ? values.shift() : 0.5;
+    });
+    await second.goto(origin+route);
+    await second.waitForSelector('html[data-division-support="ready"]',{state:'attached'});
+    await second.locator('body[data-basics-standalone="division"]').waitFor();
+    await second.locator('#answerArea input').fill('1');
+    await markPlaces(second,'1,05');
+    await check(second,'2');
+    assert.equal((await state(second)).phase,'shiftDividend');
+    assert.equal(await second.locator('#normalizeDivisor').innerText(),'1,05 × 100 = ?');
+    assert.equal(await second.locator('#hintStack button[aria-pressed]').count(),0);
+    await second.close();
     // The page-local rendering stays inactive in saved teacher/learner tasks.
     const managed = await browser.newPage();
     managed.on('pageerror', e => failures.push(e.message));

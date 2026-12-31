@@ -50,7 +50,11 @@ class LayoutAmendment(unittest.TestCase):
   html=restore_public_navigator('geometry-course/textbook/index.html',(COURSE/'index.html').read_bytes())
   self.assertEqual(hashlib.sha256(html).hexdigest(),WEB)
   self.assertEqual(hashlib.sha256(before_search_entry(html)).hexdigest(),BOOK)
-  for marker in (b'angle-solution',b'../../ggb/15/',b'48',b'description',b'GeometryTextbook.createApp'):
+  for marker in (b'angle-solution',b'../../ggb/15/',b'48',b'description',b'GeometryTextbook.createApp',
+                 b'triangle-topics',b'../atlas/triangle-signs.html',b'../atlas/pythagoras.html',
+                 b'../atlas/cosine-rule.html',b'book-number-ranges',b'catalog-search',
+                 b'/school/atanasyan9/',b'grade9-last-number',b'grade9-last-point',
+                 b'findGrade9',b'926, 997',b'1368, 1431',b'atanasyan-7-9-'):
    self.assertIn(marker,html)
    mutation=html.replace(marker,b'changed',1)
    self.assertEqual(before_search_entry(mutation),mutation)

@@ -681,14 +681,57 @@
 
 
 
+<style data-inline-source="/ege-profil/trainers/course-catalog.css">
+/* Keep the catalogue in the reading flow, outside sticky toolbars and tab lists. */
+.trainer-breadcrumbs {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:4px 12px;
+  margin:0 0 10px;
+}
+.trainer-breadcrumbs a[href="../index.html"] {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  margin:0;
+  padding:0;
+  background:transparent;
+  color:#426359;
+  font:600 15px/1.35 system-ui,sans-serif;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+a.trainer-catalog {
+  display:inline-flex;
+  align-items:center;
+  box-sizing:border-box;
+  min-height:44px;
+  max-width:100%;
+  padding:8px 12px;
+  border:1px solid #97cabb;
+  border-radius:10px;
+  background:#e2f4ed;
+  color:#075545;
+  font:700 15px/1.35 system-ui,sans-serif;
+  letter-spacing:normal;
+  text-decoration:none;
+  overflow-wrap:anywhere;
+}
+a.trainer-catalog:hover { background:#ceecdf; text-decoration:underline; }
+a.trainer-catalog:focus-visible { outline:3px solid #12599d; outline-offset:3px; }
+#view-home > .trainer-catalog { margin-bottom:14px; }
+@media print { a.trainer-catalog {display:none} }
+
+</style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <p style="margin:0 0 10px"><a href="../index.html" style="font:600 13px/1 var(--mono);text-decoration:none;color:var(--muted)">← Курс</a></p>
+    <div class="trainer-breadcrumbs"><a class="trainer-catalog" href="/ege-profil/#course-catalog">Каталог курса · №1–19</a> <a href="https://mathexam.space/ege-profil/index.html">Обзор</a></div>
     <p class="eyebrow">ЕГЭ · математика, профиль · задание 2</p>
     <h1>Тренажёр по векторам</h1>
-    <p><a href="../start/index.html#calm/2">Векторы с нуля →</a></p>
+    <p><a href="https://mathexam.space/ege-profil/start/index.html#calm/2">Векторы с нуля →</a></p>
     <details class="trainer-reference"><summary>О тренажёре</summary><p class="sub">Каждая задача создаётся заново — решайте сколько угодно, проверяйте ответ и разбирайте решение по шагам. Ответы всегда целые числа или конечные десятичные дроби, как в первой части экзамена.</p></details>
   </header>
 
@@ -3480,6 +3523,23 @@ newProblem();
   let nextDialogId = 0;
   let directOpenUsed = false;
   let canSave = true;
+  // Practice needs a native modal to isolate keyboard input and focus.
+  // Keep the original map and its single request in non-modal clients.
+  let rehearsal;
+  if (root.MathExamTrainerOffline && root.ProfileRehearsal) {
+    rehearsal = Promise.resolve(root.ProfileRehearsal);
+  } else if (typeof document !== 'undefined' && document.currentScript?.src &&
+      typeof root.HTMLDialogElement?.prototype.showModal === 'function' &&
+      root.self === root.top && /^https?:$/.test(location.protocol) &&
+      /^\/(?:ege-profil\/(?!exam\/|homework\/)|trainers\/ege-profile\/)/.test(location.pathname)) {
+    const script = document.createElement('script');
+    script.src = new URL('rehearsal/entry.js', document.currentScript.src).href;
+    rehearsal = new Promise(resolve => {
+      script.onload = () => resolve(root.ProfileRehearsal);
+      script.onerror = () => resolve(null);
+    });
+    document.head.append(script);
+  }
 
   function normalized(value) {
     return String(value).normalize('NFKC').toLowerCase().trim()
@@ -3782,6 +3842,9 @@ newProblem();
     dialog.append(body);
     entry.append(open, dialog);
     container.append(entry);
+    rehearsal?.then(api => {
+      if (entry.isConnected) api?.attach(entry, options.beforeLeave);
+    });
 
     function show() {
       const current = options.preferred?.();

@@ -3,7 +3,88 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Форматы бумаги А0–А6 · задания 1–5 · ОГЭ</title>
+<title>Форматы бумаги А0–А6 в ОГЭ №1–5 · Размер и площадь</title>
+<meta property="og:title" content="Форматы бумаги А0–А6 в ОГЭ №1–5 · Размер и площадь">
+<meta property="og:description" content="Бумага А0–А6 в заданиях 1–5 ОГЭ. При переходе к следующему номеру вдвое уменьшается площадь. Обе стороны сразу вдвое короче не становятся.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html">
+<meta property="og:image" content="https://mathexam.space/assets/oge-week/paper-sheets.svg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Бумага А0–А6 · ОГЭ №1–5">
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "name": "Форматы бумаги А0–А6 в ОГЭ №1–5 · Размер и площадь",
+    "description": "Бумага А0–А6 в заданиях 1–5 ОГЭ. При переходе к следующему номеру вдвое уменьшается площадь. Обе стороны сразу вдвое короче не становятся.",
+    "url": "https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html",
+    "image": "https://mathexam.space/assets/oge-week/paper-sheets.svg",
+    "educationalLevel": "9 класс",
+    "learningResourceType": "Interactive simulation",
+    "isAccessibleForFree": true,
+    "inLanguage": "ru",
+    "author": {
+      "@type": "Person",
+      "name": "Наталья Алябьева"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Главная",
+        "item": "https://mathexam.space/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "ОГЭ",
+        "item": "https://mathexam.space/oge/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Задания 1–5",
+        "item": "https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-map.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "name": "Бумага А0–А6",
+        "item": "https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html"
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Какой лист больше — А3 или А5?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "А3 больше. Между этими форматами два деления пополам, поэтому площади различаются в четыре раза."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Как меняется высота букв при увеличении А4 до А3?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Если изображение увеличивают пропорционально, высота букв возрастает примерно в 1,41 раза. Это квадратный корень из отношения площадей."
+        }
+      }
+    ]
+  }
+]
+</script>
+<meta name="description" content="Бумага А0–А6 в заданиях 1–5 ОГЭ. При переходе к следующему номеру вдвое уменьшается площадь. Обе стороны сразу вдвое короче не становятся.">
 <link rel="canonical" href="https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html">
 <style>
 :root{
@@ -217,6 +298,7 @@ details.sq summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--acc
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="/assets/oge-practical-week.css">
 </head>
 <body data-practical-page="paper-sheets" data-practical-variant="1">
 <nav class="oge-wayfinding" aria-label="Навигация ОГЭ"><a href="/trainers/oge-course/">← Все темы ОГЭ</a><a href="/">Главная</a></nav>
@@ -380,11 +462,16 @@ function plural(n,one,few,many){
 }
 function parseNum(s){
   if(s==null) return null;
-  s = String(s).trim().replace(/[\u202F\s]/g,'').replace(',','.');
-  if(s==='') return null;
-  if(/^-?\d+\/\d+$/.test(s)){ const ab=s.split('/').map(Number); return ab[1]?ab[0]/ab[1]:null; }
-  const v = Number(s);
-  return isNaN(v)?null:v;
+  s = String(s).trim().replace(',', '.').replace(/^−/, '-');
+  // Spaces may group thousands in a decimal, but never concatenate parts of a fraction.
+  const fraction = s.match(/^([+-]?\d+)\s*\/\s*(\d+)$/);
+  if (fraction) {
+    const n = Number(fraction[1]), d = Number(fraction[2]);
+    return Number.isSafeInteger(n) && Number.isSafeInteger(d) && d > 0 ? n / d : null;
+  }
+  if (!/^[+-]?(?:(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:\.\d+)?|\.\d+)$/.test(s)) return null;
+  const v = Number(s.replace(/[ \u00a0\u202f]/g, ''));
+  return Number.isFinite(v) ? v : null;
 }
 function steps(arr){ return arr.map(function(s,i){ return '<div><span class="step-num-box">'+(i+1)+'</span>'+s+'</div>'; }).join(''); }
 function ansLine(a){ return '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed #aec3df">Ответ: <b>'+a+'</b></div>'; }
@@ -539,7 +626,7 @@ function makeCount(){
     promptHTML:'Сколько листов формата <b>'+An+'</b> получится из одного листа формата <b>'+Am+'</b>?',
     auxHTML:'Каждое разрезание удваивает число листов. От '+Am+' до '+An+' — <b>'+k+'</b> '+plural(k,'разрезание','разрезания','разрезаний')+'.',
     spec:{value:ans, tol:0.5}, distractors:dist,
-    okMsg:'Верно! '+Am+' даёт 2<sup>'+k+'</sup> = <b>'+ans+'</b> листов '+An+'.',
+    okMsg:'Верно! '+Am+' даёт 2<sup>'+k+'</sup> = <b>'+ans+'</b> '+plural(ans,'лист','листа','листов')+' '+An+'.',
     genericMsg:'Не совпало. Удваиваем '+k+' '+plural(k,'раз','раза','раз')+': 2<sup>'+k+'</sup> = '+ans+'.',
     hintHTML:'Каждый разрез удваивает число листов. Показатель степени равен разности номеров форматов (больший минус меньший):<div class="formula-big">2<sup>'+n+' − '+m+'</sup> = 2<sup>'+k+'</sup> = '+ans+'</div>Первый разрез: '+Am+' → 2·А'+(m+1)+', дальше каждый раз ×2.',
     solveHTML:'<h4>Деление пополам</h4>'+steps(ss)+ansLine(ans),
@@ -646,7 +733,7 @@ function makeMass(){
     promptHTML:'Бумагу формата <b>'+An+'</b> упаковали в пачки по <b>'+pack+' листов</b>. Масса 1 м² бумаги — <b>'+density+' г</b>. Найдите массу одной пачки. Ответ дайте в <b>'+(unit==='кг'?'килограммах':'граммах')+'</b>.',
     auxHTML:'Порядок: площадь листа '+An+' (доля от 1 м²) → масса листа (площадь · плотность) → масса пачки (× число листов)'+(unit==='кг'?' → перевод г в кг (÷1000)':'')+'.',
     spec:{value:value, tol: unit==='кг'?0.005:0.5}, distractors:dedupe(dist,value),
-    okMsg:'Верно! '+An+' = '+idealFrac(n)+', масса листа = '+density+' : '+fracDen+' = '+ru(perG)+' г. Пачка '+pack+' лист. — '+ru(totalG)+' г'+(unit==='кг'?' = <b>'+ru(value)+' кг</b>':' = <b>'+ru(value)+' г</b>')+'.',
+    okMsg:'Верно! '+An+' = '+idealFrac(n)+', масса листа = '+density+' : '+fracDen+' = '+ru(perG)+' г. Масса пачки из '+pack+' листов равна '+ru(perG)+' · '+pack+' = '+(unit==='кг'?ru(totalG)+' г = <b>'+ru(value)+' кг</b>':'<b>'+ru(value)+' г</b>')+'.',
     genericMsg:'Не совпало. По шагам: 1) '+An+' = '+idealFrac(n)+'; 2) масса листа = '+density+' : '+fracDen+' = '+ru(perG)+' г; 3) пачка = '+ru(perG)+' · '+pack+' = '+ru(totalG)+' г'+(unit==='кг'?' = '+ru(value)+' кг':'')+'.',
     hintHTML:'Лист '+An+' — это '+idealFrac(n)+' от квадратного метра. Если 1 м² весит '+density+' г, лист весит '+density+' : '+fracDen+' = '+ru(perG)+' г. Пачка — × '+pack+(unit==='кг'?', потом г → кг':'')+'.'+bigMass,
     solveHTML:'<h4>Масса пачки '+An+'</h4>'+steps(ss)+bigMass+ansLine(ru(value)+' '+unit),
@@ -714,8 +801,11 @@ function numOk(x, spec){
   return Number.isFinite(x) && Math.abs(x-spec.value) < 1e-9;
 }
 function checkNumber(raw, inst){
+  if (/^[+-]?\d+\s+\d+\s*\/\s*\d+$/.test(String(raw).trim())) {
+    return {ok:false, msg:'Вижу целую часть и дробь. Для смешанного числа сложи эти части и запиши результат одной дробью или десятичным числом.'};
+  }
   const x=parseNum(raw);
-  if(x==null) return {ok:false, msg:'Введите число — можно с запятой (например, 0,7) или дробью (1/8).'};
+  if(x==null) return {ok:false, msg:'Запиши одно число с запятой или одну дробь с ненулевым знаменателем.'};
   if(numOk(x, inst.spec)) return {ok:true, msg:inst.okMsg};
   for(const d of inst.distractors){
     const tol=d.tol!=null?d.tol:0.5;
@@ -916,5 +1006,16 @@ selectType(0);
 </script>
 <script src="practical-variant.js?v=20261025-oge-course-mirror"></script>
 <script src="practical-variant-everyday.js?v=20261025-oge-course-mirror"></script>
+<section class="mx-oge-week" id="minute" aria-labelledby="minute-title">
+  <p class="mx-oge-label">ОГЭ №1–5 · Бумага А0–А6 · Разбор за 1 минуту</p>
+  <h2 id="minute-title">Как найти массу листа А4?</h2>
+  <p class="mx-oge-trap"><strong>Где легко ошибиться.</strong> При переходе к следующему номеру вдвое уменьшается площадь. Обе стороны сразу вдвое короче не становятся.</p>
+  <p>По модели задачи А0 занимает 1 м². После четырёх делений получаем 16 листов А4. При плотности 96 г/м² лист А4 весит 96 : 16 = 6 г. Проверь общую массу всех 16 листов.</p>
+  <p class="mx-oge-check"><strong>Проверь себя.</strong> Сколько весит стопка из 200 таких листов?</p>
+  <details><summary>Какой лист больше — А3 или А5?</summary><p>А3 больше. Между этими форматами два деления пополам, поэтому площади различаются в четыре раза.</p></details>
+  <details><summary>Как меняется высота букв при увеличении А4 до А3?</summary><p>Если изображение увеличивают пропорционально, высота букв возрастает примерно в 1,41 раза. Это квадратный корень из отношения площадей.</p></details>
+  <div role="navigation" aria-label="Другие задания ОГЭ №1–5"><a href="practice-1-5-tires.html" rel="prev">← Шины</a><a href="practice-1-5-map.html#week">План на неделю</a><a href="practice-1-5-stoves.html" rel="next">Печки →</a></div>
+</section>
+<script src="/assets/oge-practical-week.js"></script>
 </body>
 </html>

@@ -62,6 +62,11 @@ Remove unused provenance fields when external review is not required.
 
 - [ ] The diff matches one task specification, one branch, and one PR.
 - [ ] Code and tests/gates agree with the approved scope and accepted ADRs.
+- [ ] For trainers, follow the [design standard](https://github.com/ladynata-cloud/math-exam-fipi/blob/main/docs/TRAINER_PRESENTATION_PRINCIPLES.md).
+      Link the demo and show the first screen, action and result in screenshots
+      or a short recording. State the discovery, who might share it with whom and why.
+- [ ] For trainers, record separate design and [learning](https://github.com/ladynata-cloud/math-exam-fipi/blob/main/docs/MATHEXAM_LAB.md)
+      verdicts with evidence. Check the course route where applicable.
 - [ ] For trainer changes, open hints in context, including a typical wrong answer. Record the task, step, learner input and useful next action. Fix irrelevant prompts before release.
 - [ ] Relevant checks and `git diff --check` pass.
 - [ ] Failures and not-run checks are reported explicitly.

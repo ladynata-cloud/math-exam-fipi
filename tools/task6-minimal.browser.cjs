@@ -157,15 +157,46 @@ async function run() {
 
       await page.locator('#ans').fill('-0,62');
       await page.locator('#ans').press('Enter');
-      assert.equal(await state(page, 'currentRecord().status'), 'solved-first');
+      assert.equal(await state(page, 'currentRecord().status'), 'supported');
+      assert.equal(await state(page, 'streak'), 0);
+      assert.match(await page.locator('#mark').innerText(), /с помощью/);
       assert.equal(await state(page, 'pos'), 0);
       assert.equal(await page.locator('#ans').evaluate(element => element.readOnly), true);
       await page.locator('#ans').press('Enter');
       assert.equal(await state(page, 'pos'), 1);
       assert.equal(await page.locator('#hintPanel').isVisible(), false);
       assert.equal((await page.locator('#hintSteps').textContent()).trim(), '');
-      assert.equal(await state(page, 'records[order[0]].status'), 'solved-first');
+      assert.equal(await state(page, 'records[order[0]].status'), 'supported');
+      await page.reload();
+      await page.locator('#previous').click();
+      assert.equal(await state(page, 'pos'), 0);
+      assert.equal(await state(page, 'currentRecord().status'), 'supported');
+      assert.equal(await page.locator('#ans').inputValue(), '-0,62');
+      await page.locator('#settings > summary').click();
+      assert.match(await page.locator('#counter').innerText(), /самостоятельно 0 · с помощью 1/);
+      await page.locator('#settings > summary').click();
+      await page.locator('#check').click();
+      assert.equal(await state(page, 'streak'), 0);
+      assert.equal(await state(page, 'summarizeRecords(order,records).independent'), 0);
+      assert.equal(await state(page, 'summarizeRecords(order,records).supported'), 1);
       console.log('PASS minimal screen, guided step and keyboard at ' + width + 'px');
+
+      // Keep every positive independent-credit and retention check in a clean context.
+      await context.close();
+      context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'ru-RU', reducedMotion: 'reduce' });
+      page = await context.newPage();
+      watch(page);
+      await page.goto(origin + trainerPath);
+      await initialScreen(page);
+      await page.locator('#ans').fill('-0,62');
+      await page.locator('#ans').press('Enter');
+      assert.equal(await state(page, 'currentRecord().status'), 'solved-first');
+      assert.equal(await state(page, 'pos'), 0);
+      assert.equal(await page.locator('#ans').evaluate(element => element.readOnly), true);
+      await page.locator('#ans').press('Enter');
+      assert.equal(await state(page, 'pos'), 1);
+      assert.equal(await state(page, 'records[order[0]].status'), 'solved-first');
+      assert.equal(await state(page, 'summarizeRecords(order,records).supported'), 0);
       await retainedProgress(page, width);
     }
 
@@ -300,6 +331,16 @@ async function run() {
     await framePage.reload();
     await embedded.locator('#ans').waitFor();
     assert.equal(await embedded.locator('#ans').inputValue(), '-31/50');
+    assert.equal(await embedded.locator('#ans').evaluate(() => eval('currentRecord().status')), 'supported');
+    assert.equal(await embedded.locator('#ans').evaluate(() => eval('summarizeRecords(order,records).independent')), 0);
+    assert.equal(await embedded.locator('#ans').evaluate(() => eval('summarizeRecords(order,records).supported')), 1);
+    await embedded.locator('#settings > summary').click();
+    await embedded.locator('#restart').click();
+    await embedded.locator('#ans').fill('-31/50');
+    await embedded.locator('#check').click();
+    await framePage.reload();
+    await embedded.locator('#ans').waitFor();
+    assert.equal(await embedded.locator('#ans').inputValue(), '-31/50');
     assert.equal(await embedded.locator('#ans').evaluate(() => eval('currentRecord().status')), 'solved-first');
     assert.equal(await embedded.locator('#ans').evaluate(() => eval('summarizeRecords(order,records).independent')), 1);
     await frameContext.close();
@@ -317,9 +358,16 @@ async function run() {
     assert.ok((await offline.locator('#hintSteps').innerText()).trim());
     await offline.locator('#ans').fill('-0.62');
     await offline.locator('#ans').press('Enter');
-    assert.equal(await state(offline, 'currentRecord().status'), 'solved-first');
+    assert.equal(await state(offline, 'currentRecord().status'), 'supported');
+    assert.equal(await state(offline, 'summarizeRecords(order,records).independent'), 0);
     await noOverflow(offline, 'offline file');
     await screenshot(offline, '360-offline-file');
+    await offline.locator('#settings > summary').click();
+    await offline.locator('#restart').click();
+    await offline.locator('#ans').fill('-0.62');
+    await offline.locator('#ans').press('Enter');
+    assert.equal(await state(offline, 'currentRecord().status'), 'solved-first');
+    assert.equal(await state(offline, 'streak'), 1);
     await offlineContext.close();
     console.log('PASS standalone HTML with the network disabled');
 

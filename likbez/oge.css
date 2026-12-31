@@ -1,0 +1,83 @@
+.wrap {max-width:1000px}
+main {padding:32px 0 86px}
+h1 {font-size:clamp(28px,4.2vw,46px);margin-bottom:14px}
+h2 {font-size:clamp(22px,3vw,28px)}
+h3 {font-size:20px}
+p {margin:8px 0}
+.bar .wrap {justify-content:start}
+#teacher {margin-left:auto;font-size:14px}
+.intro {max-width:700px;font-size:17px}
+.stages,.layout,.modules {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+.stages button,.modules a,.box,dialog {background:#fff;color:var(--ink);padding:20px;border:1px solid var(--line);border-radius:16px;text-align:left}
+.stages button {position:relative;display:grid;align-content:start;gap:5px}
+.stages strong {font-size:21px;letter-spacing:-.03em}
+.stages span,.eyebrow {color:var(--teal)}
+.stages button[aria-pressed=true] {background:#123f48;color:white;border-color:#123f48}
+.stages button[aria-pressed=true] span {color:#a8efda}
+.layout {grid-template-columns:1.65fr 1fr;align-items:start}
+.modules {margin:14px 0 0;grid-template-columns:1fr;gap:9px}
+.modules a {display:grid;grid-template-columns:42px 1fr 24px;gap:10px;align-items:center;padding:14px}
+.modules a:hover,.numbers a:hover,.stages button:hover {border-color:var(--teal);text-decoration:none}
+.modules b,.numbers a {display:grid;place-items:center;min-height:42px;text-align:center;border-radius:11px;color:var(--teal);background:var(--mint);font-size:20px}
+.modules small {display:block;font-size:14px;font-weight:500;color:var(--muted);margin-top:4px}
+.modules .recommended b {background:#ffe69c;color:#624409}
+.numbers {display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0}
+.numbers a {background:var(--paper);color:var(--ink);border:1px solid var(--line);font-size:16px}
+.numbers a.done {background:var(--mint);border-color:#63ae96;color:#095945}
+.note {font-size:14px;color:var(--muted)}
+.box {margin:15px 0;padding:clamp(16px,3vw,28px)}
+.layout .box {margin:0}
+.box>*:first-child {margin-top:0}
+#app .actions {margin-top:16px;gap:10px 16px}
+ul {list-style:none;margin:16px 0 0;padding:0}
+li {padding:14px 0;border-top:1px solid var(--line)}
+li:last-child {padding-bottom:0}
+li p {margin-bottom:4px}
+li a+ a {margin-left:12px}
+.pills {display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pills a {margin:0;color:var(--teal);background:var(--mint);border-radius:8px;padding:8px 10px;font-size:14px}
+.pills .pending {background:#ffefd5;color:#824411}
+.session .wrap {max-width:760px}
+.session h1 {font-size:26px;margin-bottom:16px}
+.row {display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin-bottom:14px}
+.row .text {padding-block:0}
+.statement {font-size:clamp(18px,2.2vw,22px);color:var(--ink);font-weight:600;line-height:1.45;margin:14px 0;white-space:pre-line}
+label {display:block;font-size:16px;font-weight:620;margin:12px 0}
+form {margin-top:14px}
+input {border:2px solid #9ebcb6;border-radius:12px;padding:10px 12px;font:600 21px/1.4 system-ui;width:100%;color:var(--ink);min-height:48px}
+form button {min-height:46px}
+.choices {display:grid;gap:8px;margin:10px 0}
+.choices button {text-align:left;color:var(--ink);font-weight:530}
+.choices [aria-pressed=true] {background:var(--mint);border-color:var(--teal)}
+.info,.success,.warning {padding:14px 16px;border-radius:12px;margin:14px 0;background:#edf4f9;color:var(--ink);overflow-wrap:anywhere}
+.success {background:var(--mint);color:#0e5145}
+.warning {background:#fff3dd;color:#6b4000}
+.success p,.warning p {color:inherit}
+#response:empty {display:none}
+progress {width:100%;height:10px;accent-color:var(--teal)}
+details {margin-top:16px}
+summary {color:var(--teal);font-weight:650;cursor:pointer}
+#report {width:min(570px,94%);margin:auto}
+#report p {overflow-wrap:anywhere}
+.jump {display:none}
+.pitstop .row {position:sticky;top:0;z-index:2;background:var(--paper);padding-block:6px}
+@media(max-width:760px) {
+  .jump {display:inline-block;padding-block:8px}
+  main {padding-top:18px}
+  .layout {grid-template-columns:1fr}
+  .stages {gap:6px;margin:14px 0}
+  .stages button {padding:10px;line-height:1.35;font-size:14px;gap:4px}
+  .stages strong {font-size:17px}
+  .stages span {font-size:12px;letter-spacing:0}
+  .stages small {display:none}
+  .bar nav {margin-left:auto}
+  .bar:has(#teacher:not([hidden])) nav {display:none}
+  .bar:has(#teacher:not([hidden])) #teacher {font-size:13px;padding:7px}
+  .intro {font-size:15px}
+  .modules a {padding:12px;grid-template-columns:36px 1fr 14px;font-size:15px}
+  .modules small {font-size:13px}
+  .session h1 {font-size:21px}
+  .row {font-size:14px}
+  .box {padding:14px}
+  .button {font-size:15px}
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">В исходной задаче A на высоте 4 метра, B на второй вертикали. По горизонтали между ними 24 метра. Трос имеет длину 25 метров.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="230" y="37" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Длина троса AB равна 25 м</text>
+    <polyline points="73,194 485,194" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="125,194 125,142" stroke="#006456" stroke-width="3.5" fill="none"/>
+    <polyline points="437,194 437,19" stroke="#006456" stroke-width="2.5" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="125,181 138,181 138,194" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="437,181 424,181 424,194" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <circle cx="125" cy="142" r="5" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <text x="125" y="127" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">A</text>
+    <text x="85" y="181" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">4 м</text>
+    <text x="510" y="92" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">Точка B</text>
+    <text x="510" y="132" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">? м</text>
+    <text x="281" y="229" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#123337">24 м</text>
+  </g>
+</svg>

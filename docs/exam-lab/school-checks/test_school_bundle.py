@@ -13,7 +13,7 @@ from urllib.parse import unquote,urlsplit
 import zipfile
 import fitz
 from playwright.sync_api import sync_playwright
-from build_school import ATTACHMENTS, COINS, LEGACY_HTML, METHOD_PAGES, NAVIGATOR, REFERENCE_PDFS
+from build_school import WEB_ASSETS, offline_examples, ATTACHMENTS, COINS, LEGACY_HTML, METHOD_PAGES, NAVIGATOR, REFERENCE_PDFS
 
 def test(archive,repo,tutor_test,chrome):
     checked=0
@@ -67,6 +67,11 @@ def test(archive,repo,tutor_test,chrome):
             check(page.locator('.route:visible').count()==2,'OGE filter')
             check(page.get_by_role('link',name='Открыть полную карту ОГЭ (на сайте)').get_attribute('href')
                   =='https://mathexam.space/oge/','labelled online map from offline catalogue')
+            gate=page.locator('.route a[href="oge25.html"]')
+            gate.click()
+            page.locator('nav a[href="index.html?exam=oge"]').press('Enter')
+            check(page.url==index+'?exam=oge' and page.locator('#exam').input_value()=='oge'
+                  and gate.is_visible(),'offline OGE №25 returns to OGE routes')
             page.locator('button[type=reset]').click()
             check(page.locator('.route:visible').count()==0 and page.locator('#number').is_disabled(),
                   'return to exam selection')
@@ -85,6 +90,13 @@ def test(archive,repo,tutor_test,chrome):
                 if school_page:
                     check(src.count(NAVIGATOR)==1 and 'navigator-widget.js' not in bundled,name+' offline navigator removal')
                     src=src.replace(NAVIGATOR,'',1)
+                if name == 'methods/examples.html':
+                    # Verify the added resource separately AND keep byte-for-byte
+                    # equality of all exercise scripts (including empty scripts).
+                    check(src.count(WEB_ASSETS)==1 and WEB_ASSETS not in bundled,
+                          name+' web-only practice assets')
+                    check(scripts(src)==['']+scripts(bundled),name+' one extra web script')
+                    src=offline_examples(src)
                 check(scripts(src)==scripts(bundled),name+' original exercise scripts')
                 addr=(root/name).as_uri()
                 page.goto(addr)

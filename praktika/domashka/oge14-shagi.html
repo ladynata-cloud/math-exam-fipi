@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex,nofollow">
+<title>ОГЭ № 14 · Последовательности по шагам — MathExam</title>
+<meta name="description" content="Десять задач на последовательности с наглядными схемами, пошаговой проверкой и самостоятельным вариантом.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect fill='%23214bbb' rx='10' width='40' height='40'/%3E%3Ctext x='8' y='30' fill='white' font-size='29'%3E%E2%88%91%3C/text%3E%3C/svg%3E">
+<style>
+:root{--ink:#172d4e;--faint:#526683;--blue:#254fbf;--dblue:#193f9e;--line:#d7e1ef;--pale:#edf3ff;--green:#06715c;--mint:#e6f7f1;--clay:#aa412d;--orange:#c85c32;--peach:#fff1e6;--paper:#fff;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.47 'Segoe UI',system-ui,Arial,sans-serif;background:#f4f7fc}
+button,input,select{font:inherit;color:inherit}
+button,select,summary{cursor:pointer;touch-action:manipulation}
+button{background:transparent;border:0;padding:0;font-weight:600;line-height:1.35}
+button,a,summary,input,select{-webkit-tap-highlight-color:transparent}
+button{transition:background .17s,color .17s,border-color .17s}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #e29129;outline-offset:3px}
+a{color:var(--blue);text-underline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--serif);line-height:1.12}
+h1{font-size:clamp(31px,4.1vw,45px);letter-spacing:-.025em}
+h2{font-size:clamp(26px,3.1vw,33px);letter-spacing:-.02em}
+h3{font-size:1.18em;line-height:1.34;letter-spacing:-.015em}
+svg{display:block;flex-shrink:0}
+.flex,.row,.brand,.btn,.light,.option,.toc button,.tag,.subhead,.tool,.previous,.answerbar,.linebreak,.modes,.stepdots,.mini,.scorecard,.smallbtn{display:flex;align-items:center;gap:10px}
+.row{justify-content:space-between}
+h2[tabindex]:focus,h3[tabindex]:focus,#success:focus{outline:none}
+.wrap{max-width:1140px;width:calc(100% - 64px);margin:0 auto}
+header{background:white;border-bottom:1px solid var(--line)}
+header>.row{min-height:68px}
+.brand{font:700 23px var(--serif);text-decoration:none;color:var(--ink);letter-spacing:-.03em;gap:9px}
+.brand b{background:var(--blue);color:white;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;font-size:24px}
+.breadcrumb{font-weight:600;font-size:15px;color:var(--faint);border-left:1px solid var(--line);margin-left:10px;padding-left:20px}
+.light,.smallbtn{font-size:15px;color:var(--blue);border-radius:10px;padding:9px 12px;min-height:42px;justify-content:center;gap:7px}
+.light:hover,.smallbtn:hover{background:var(--pale)}
+.headline{margin:28px 0 23px;gap:20px}
+.subhead,.tag{color:var(--blue);font-size:13px;letter-spacing:.075em;font-weight:750;text-transform:uppercase;gap:7px}
+.subhead{margin-bottom:6px}
+.modes{border:1px solid var(--line);padding:4px;gap:3px;background:#e6edf8;border-radius:14px}
+.modes button{display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;min-height:41px;border-radius:10px;padding:9px 15px;color:var(--faint)}
+.modes button[aria-pressed=true]{background:#fff;color:var(--blue);box-shadow:0 2px 5px #273c6d1a}
+.layout{display:grid;grid-template-columns:268px minmax(0,1fr);align-items:start;gap:22px}
+.panel{background:white;border:1px solid var(--line);border-radius:19px;box-shadow:0 4px 14px #193d7810}
+aside{padding:20px 11px 12px}
+aside .row{padding:0 10px;font-size:16px}
+aside .row span{color:var(--faint);font-weight:600;font-size:14px}
+.track{background:#e6ecf6;margin:14px 10px 16px;height:6px;border-radius:6px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--green);border-radius:6px}
+.toc button{width:100%;font-size:14.5px;gap:10px;padding:8px 10px;min-height:46px;margin:1px 0;border-radius:11px;text-align:left;font-weight:550}
+.toc button:hover,.option:hover{background:#f5f8ff;border-color:#84a6e8}
+.toc button[aria-current=true]{background:var(--pale);color:var(--dblue);font-weight:700}
+.toc b,.letter,.counter{width:27px;height:27px;display:grid;place-items:center;flex:none;border-radius:50%;font-size:13px;font-weight:700;color:var(--faint);background:#f0f3f9}
+.toc [aria-current=true] b,.counter{background:var(--blue);color:white}
+.toc .done b,.done .counter{background:var(--mint);color:var(--green)}
+.toc .seen b{background:var(--peach);color:var(--clay)}
+.toc .progress b{box-shadow:inset 0 0 0 1.5px #688bda}
+article{min-width:0;padding:26px 30px;position:relative}
+article>.row:first-child{margin-bottom:12px}
+.prompt{margin-top:11px;line-height:1.52}
+.prompt b{font-weight:650}
+.caption{color:var(--faint);font-size:14px}
+.muted{color:var(--faint)}
+.figure{background-color:#f8fbff;background-image:linear-gradient(#e6eef9 1px,transparent 1px),linear-gradient(90deg,#e6eef9 1px,transparent 1px);background-size:20px 20px;background-position:center;border-radius:14px;padding:11px 16px;margin:18px 0 16px;border:1px solid #dce6f4;text-align:center;overflow:hidden;font-variant-numeric:tabular-nums}
+.figure svg:not(.ico){width:100%;max-width:530px;margin:auto;height:auto}
+.figure .compact{max-height:138px}
+.figure .tool{justify-content:center;gap:9px;flex-wrap:wrap;margin:4px 0 0}
+.figure .smallbtn{font-size:14px;border:1px solid #c6d7f7;background:white;padding:6px 12px;min-height:36px}
+.figure button:hover{background:var(--pale)}
+.series{display:grid;gap:4px;font-size:clamp(14px,3.9vw,20px);font-weight:650}
+.series span{padding-block:4px;color:var(--dblue)}
+.series span+span{border-top:1px solid var(--line);color:var(--green)}
+.records{display:grid;gap:7px;text-align:left}
+.record{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;column-gap:10px;
+ background:#fff;border:1px solid #cbd8ea;border-radius:10px;padding:10px 13px;font-size:clamp(17px,1.6vw,21px);font-weight:600;line-height:1.55}
+.record b{color:var(--faint);font-weight:750}
+.record.reading{border-color:#4f78d1;box-shadow:inset 3px 0 #295bc6;background:#f1f6ff}
+.reading b{color:var(--dblue)}
+.record.fixed{color:#065f50;border-color:#afdecb;background:#effbf6}
+.fixed b{color:inherit}
+.mathline{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.28em}
+.mathline span{white-space:nowrap}
+.mathline small{font-size:.79em;color:var(--faint);font-weight:500}
+.records+.tool{margin-top:9px}
+.figure .records+svg:not(.ico){margin-top:8px;max-width:390px}
+.figure .tool .smallbtn:disabled{color:#6b7b93;background:#eff3fa;border-color:#d6dfed}
+.figure .tool .smallbtn:disabled:hover{background:#eff3fa}
+@media(max-width:700px){
+ .record{padding:7px 9px;column-gap:7px;font-size:17px}
+ .mathline{column-gap:.25em}
+}
+@media(max-width:400px){
+ .record{font-size:clamp(14px,4.35vw,17px);padding:6px 7px;column-gap:5px}
+}
+.figure .note{color:var(--faint);font-size:14px;margin-top:5px;font-weight:550}
+.figure table{width:100%;max-width:560px;margin:8px auto 4px;border-collapse:separate;border-spacing:3px;font-size:17px;table-layout:fixed}
+.figure td,.figure th{padding:6px 1px;background:white;border-radius:6px}
+.figure th{font-size:14px;color:var(--faint);font-weight:600}
+.figure th:first-child{width:14%}
+.figure td{background:#e2ecff;font-weight:650;color:var(--dblue)}
+.figure td.wait{background:#edf1f7;color:#8592a9}
+.figure td.active,.figure th.active{color:white;background:var(--blue)}
+.anim{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .52s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
+.pop{animation:fade .25s ease-out}
+.previous,.notice{border-radius:10px;background:var(--mint);color:#075f4f;font-size:15px;padding:10px 13px;margin:12px 0;gap:9px}
+.previous{align-items:baseline}
+.previous svg{align-self:flex-start;margin-top:2px}
+.stepheader{margin:18px 0 10px}
+.stepdots{gap:4px}
+.stepdots i{height:5px;width:17px;background:#e4e9f2;border-radius:20px}
+.stepdots i.filled{background:var(--green)}
+.stepdots i.active{background:var(--blue)}
+#answer{margin-top:14px}
+.options{display:grid;gap:8px}
+.option{border:1.4px solid #cedaed;border-radius:12px;padding:11px 14px;font-size:16px;text-align:left;font-weight:550;min-height:50px;gap:13px}
+.letter{border-radius:8px;font-size:14px;color:var(--blue);background:var(--pale);font-weight:700}
+.option:hover .letter{background:#dce8ff}
+.option[aria-invalid=true],input[aria-invalid=true]{background:#fff7f3;border-color:#d57c5e}
+.option[aria-invalid=true] .letter{background:var(--peach);color:var(--clay)}
+.answerbar{flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:15px}
+.fields{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.fields label{display:block;max-width:100%;font-size:15px;font-weight:600}
+.inputgroup{display:flex;align-items:center;gap:8px}
+input{min-width:0;width:145px;height:49px;background:white;border:1.5px solid #97afd6;border-radius:11px;font-size:21px;font-weight:600;padding:6px 13px;font-variant-numeric:tabular-nums}
+input::placeholder{color:#8595ac;font-weight:400;font-size:17px}
+input:focus{border-color:var(--blue);outline:3px solid #c5d8ff;outline-offset:0}
+input.good{border-color:var(--green);background:var(--mint)}
+label .inputgroup{margin-top:5px}
+.btn{background:var(--blue);color:white;padding:12px 22px;min-height:49px;border-radius:11px;font-size:16px;justify-content:center}
+.btn:hover{background:var(--dblue)}
+.secondary{background:white;border:1px solid #c3d2e9;color:var(--blue)}
+.secondary:hover{background:var(--pale)}
+#hint{padding-left:7px}
+#help,.help{background:#fff7de;color:#654a16;border-radius:11px;padding:12px 15px;font-size:16px}
+#feedback{background:#fff1e9;color:#8b361c;font-size:16px;border-radius:11px;padding:12px 15px;margin:12px 0 0}
+.actions{margin-top:10px;flex-wrap:wrap}
+#hint[aria-expanded=true]{background:#fff7de;color:#69480b}
+.mini{border-bottom:1px solid var(--line);padding:10px 0;align-items:flex-start;font-size:16px;line-height:1.42}
+.mini b{flex:none;font-size:13px;border-radius:7px;padding:2px 7px;background:var(--pale);color:var(--dblue)}
+details{margin:10px 0}
+summary{font-size:15px;font-weight:600;color:var(--blue);padding:8px 0}
+.success{background:var(--mint);border:1px solid #bfeade;padding:16px 18px;color:#075f4f;border-radius:14px;margin:18px 0;font-size:17px}
+.success strong{font-size:21px;display:block;margin:3px 0 6px;line-height:1.35}
+.success p{font-size:16px}
+.success .tag{color:var(--green)}
+.endbuttons{flex-wrap:wrap;margin-top:16px}
+.finishline{margin-top:14px;font-size:15px}
+.finishline .light{padding:9px 5px}
+.print{display:none}
+footer{font-size:14px;color:var(--faint);text-align:center;margin:23px 0 36px}
+footer .flex{justify-content:center;gap:6px}
+dialog{border:none;border-radius:20px;color:var(--ink);width:min(94%,570px);padding:22px 25px;max-height:90dvh;box-shadow:0 20px 70px #10274655}
+dialog::backdrop{background:#11264577;backdrop-filter:blur(3px)}
+dialog p{margin:11px 0;font-size:16px}
+dialog .btn{min-height:44px;font-size:15px;padding:10px 15px}
+dialog .row:first-child{margin-bottom:13px}
+dialog .row+.row{margin:10px 0}
+dialog .row h2{font-size:27px}
+dialog .light{padding:7px 9px}
+dialog .danger{color:var(--clay)}
+.scorecard{font-size:14px;padding:9px 0;min-height:43px;gap:7px;width:100%;text-align:left;justify-content:space-between;border-bottom:1px solid var(--line)}
+.scorecard small{font-size:13px;font-weight:500;color:var(--faint);text-align:right}
+.scorecard:hover{color:var(--blue)}
+.scorecard.done small{color:var(--green)}
+.scorecard.seen small{color:var(--clay)}
+.totals{background:var(--pale);border-radius:12px;padding:14px 16px;margin:8px 0;font-size:16px}
+.totals b{font-size:22px;color:var(--blue)}
+.mobile{display:none}
+[hidden]{display:none!important}
+@media(max-width:1000px){.wrap{width:calc(100% - 36px)}.layout{grid-template-columns:235px minmax(0,1fr);gap:15px}.toc button{font-size:14px;padding:7px;gap:8px}article{padding:22px}.modes button{padding:8px 11px}}
+@media(max-width:820px){
+ .layout{display:block}aside{display:none}.mobile{display:flex}
+ .headline{gap:10px;margin:16px 0 15px}
+ .subhead{display:none}
+ .jump{background:#fff;border:1px solid var(--line);border-radius:11px;min-height:43px;padding:8px 14px;margin-bottom:11px;font-size:15px;font-weight:600;width:100%;justify-content:space-between}
+ .jump .flex{gap:7px}
+ header>.row{min-height:58px}
+ .figure{margin:13px 0}
+ .stepheader{margin:14px 0 8px}
+}
+@media(max-width:700px){
+ .headline{display:block}.modes{margin-top:12px}.modes button{flex:1;min-height:36px}
+ .breadcrumb{font-size:14px;margin-left:1px;padding-left:11px}
+ .brand{font-size:21px}.brand b{width:31px;height:31px;font-size:21px}
+ body{font-size:16px}.wrap{width:calc(100% - 24px)}
+ article{padding:18px 16px;border-radius:16px}
+ .prompt{margin-top:8px;line-height:1.45}
+ .option{font-size:16px;padding:10px;gap:10px}
+ .figure{padding:8px 6px}
+ .figure table{font-size:15px;border-spacing:2px}
+ .figure th{font-size:12px}
+ .figure td{padding:5px 0;font-size:14px}
+ .figure .note{font-size:13px}
+ .figure .cafe{gap:6px;font-size:14px}
+ .figure .cafe .smallbtn{gap:4px;padding:6px;font-size:13px;min-height:40px}
+ .tag{font-size:12px;letter-spacing:.055em}
+ .stepdots{gap:3px}.stepdots i{width:12px}
+ .inputgroup{gap:6px}
+ input{width:125px}
+ .answerbar{gap:10px}
+ .answerbar .btn{padding:11px 15px}
+ .fields{gap:10px}
+ .light{padding:8px;font-size:14px}
+ .smallbtn{padding:7px}
+ .endbuttons{flex-direction:column;align-items:stretch}
+ .finishline,.actions{gap:6px}
+ dialog{padding:18px}
+}
+@media(max-width:460px){
+ .brand{font-size:19px;gap:6px}
+ header .light{padding:6px 2px}
+ .breadcrumb{font-size:13px;border:0;margin:0;padding:0}
+ .modes button{font-size:14px;padding:7px 4px;gap:5px}
+ .jump{font-size:14px}
+ .answerbar .btn{flex-grow:1}
+ .fields.multi{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ .multi input{width:100%}
+ .multi label{font-size:14px}
+ .btn{font-size:15px}.stepdots i{width:10px}
+ h3{font-size:18px}
+}
+@media(max-width:374px){
+ .wrap{width:calc(100% - 16px)}
+ .breadcrumb{font-size:12px}header .light svg{display:none}
+ .brand b{width:28px;height:28px}.brand{font-size:18px}
+ article{padding:14px 12px}.figure td{font-size:13px}
+ .figure .smallbtn{font-size:13px}
+ .actions{gap:2px}.actions .light{font-size:13px;padding:6px 4px}
+ .previous{font-size:14px;padding:8px 9px;margin:8px 0}
+ .answerbar:not(:has(.multi,.smallbtn)) input{width:101px}
+ .answerbar:not(:has(.multi,.smallbtn)) .btn{padding-inline:10px;gap:6px}
+ .cafe .smallbtn svg{display:none}.modes svg{display:none}.modes button{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.anim{stroke-dashoffset:0}}
+@media(min-width:821px) and (max-height:820px){
+ header>.row{min-height:58px}.subhead{display:none}
+ .headline{margin:15px 0}.headline h1{font-size:37px}
+ article{padding-top:19px;padding-bottom:18px}
+ .figure svg:not(.ico){max-width:450px}
+ .figure{padding-block:6px;margin:11px 0}
+ .option{min-height:45px;padding-block:8px}
+ .stepheader{margin:13px 0 8px}
+ article>.row:first-child{margin-bottom:6px}
+ .actions{margin-top:5px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+ <div class="flex"><a class="brand" href="/" aria-label="MathExam, главная"><b>∑</b> MathExam</a><span class="breadcrumb">ОГЭ № 14</span></div>
+ <button class="light" id="results" data-act="results">Результаты</button>
+</div></header>
+<main class="wrap">
+ <div class="row headline">
+  <div><div class="subhead">9 класс · Тренажёр</div><h1>Последовательности</h1></div>
+  <div class="modes" role="group" aria-label="Режим тренировки">
+   <button data-mode="0">По шагам</button><button data-mode="1">Самопроверка</button>
+  </div>
+ </div>
+ <div class="layout">
+  <aside id="side" class="panel" aria-label="Задачи"></aside>
+  <div>
+   <button class="mobile jump" id="jump" data-act="list"></button>
+   <article class="panel" id="task" aria-labelledby="title"><noscript>Для проверки ответов включи JavaScript в браузере.</noscript></article>
+   <div class="row finishline" id="bottom"></div>
+  </div>
+ </div>
+ <footer id="storage"></footer>
+</main>
+<dialog id="modal" aria-labelledby="dialogtitle"></dialog>
+<script>
+'use strict';
+const pick=(q,options,a,hint,why,errors)=>({q,options,a,hint,why,errors});
+const num=(q,a,unit,hint,why,errors={})=>({q,a,unit,hint,why,errors});
+const test=(q,fields,why)=>({q,fields,why});
+const fmt=n=>String(n).replace('-','−').replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const lessons=[
+{
+ title:'Две ошибки',
+ prompt:'Найди первую ошибку в каждой записи и исправь вычисления.',
+ result:'а) 329 б) 14 520',
+ rule:'Проверка для а) даёт 11 + 83 = 23 + 71 = 35 + 59 = 94. Число 47 учитываем один раз. В записи б) удвоение было верным, но удвоили ошибочное число.',
+ steps:[
+  pick('Запись а) — где первая ошибка?',
+   ['При сложении 11 и 83','При подсчёте пар','При вычислении 94 · 4 + 47'],1,
+   'Соединяй крайние числа кнопкой под записями. Хватит ли чисел для четырёх пар и ещё одного слагаемого?',
+   'Четыре пары и число без пары — это 9 чисел. В записи их 7.',
+   ['Сложи 11 и 83. Получится именно 94. Проверь, сколько раз эту сумму можно взять.',null,'94 · 4 = 376, а 376 + 47 = 423. Посмотри, верно ли сгруппированы исходные числа.']),
+  num('Сколько полных пар получится из семи чисел?',3,'',
+   'Отложи среднее число 47. Раздели остальные числа на группы по два.',
+   'Три пары по 94. В середине осталось 47.',
+   {4:'Для четырёх пар нужны восемь чисел. Не соединяй 47 с самим собой.',6:'Шесть чисел участвуют в парах. Сколько в каждой паре чисел?'}),
+  num('Запись а) — чему равна сумма семи чисел?',329,'',
+   'Умножь сумму одной пары на число пар. Прибавь число, оставшееся в центре.',
+   '3 · 94 + 47 = 282 + 47 = 329.',
+   {282:'Это сумма трёх пар. В середине ещё осталось 47.',423:'В этом результате одна пара лишняя. Сколько раз нужно взять 94?',376:'Это четыре раза по 94. В строке три пары и одно число без пары. Сколько надо прибавить к 282?'}),
+  pick('Запись б) — какое действие исправишь первым?',
+   ['Умножение 60 · 121','Удвоение 8 260','Оба действия верны'],0,
+   'Проверь равенства по отдельности. Для первого умножь 121 на 6, а результат увеличь в 10 раз.',
+   'Ошибка в первом действии. Удвоение выполнено верно, но удвоили неверное число. Проверим 60 · 121.',
+   [null,'8 000 · 2 + 260 · 2 = 16 520. Проверь, откуда взялось число 8 260.','Оцени первое произведение. Даже 60 · 130 даёт только 7 800.']),
+  num('Сколько получится, если 121 умножить на 6?',726,'',
+   'Умножь на 6 отдельно сотню, два десятка и единицу. Сложи результаты.',
+   '121 · 6 = 600 + 120 + 6 = 726.',
+   {826:'6 сотен и 12 десятков дают 720. Добавь ещё 6 единиц.',7260:'Так получается при умножении на 60. Сейчас нужен результат в 10 раз меньше.'}),
+  num('Теперь вычисли 60 · 121.',7260,'',
+   '60 в десять раз больше 6. Увеличь найденное произведение в десять раз.',
+   '60 · 121 = 10 · 726 = 7 260.',
+   {726:'Это произведение на 6. Осталось умножить на 10.',8260:'Проверь цифру тысяч. До умножения на 10 в числе 726 семь сотен.'}),
+  num('Запись б) — какое число получится, если удвоить 7 260?',14520,'',
+   'Сложи 7 260 с таким же числом. Можно отдельно удвоить 7 000 и 260.',
+   '7 260 · 2 = 14 000 + 520 = 14 520.',
+   {16520:'Это удвоенное 8 260. Возьми исправленное произведение.',7260:'Это первое произведение. Второе действие ещё впереди.'})
+ ],
+ test:test('Исправь каждую запись. Введи верную сумму в а), а в б) — окончательный результат после второго умножения.',
+  [['а) Сумма',259],['б) Итог после удвоения',8960]],'а) Забыли середину. К трём парам по 74 прибавляем 37 и получаем 259. В записи б) вместо 40 взяли 4. Верно будет 40 · 112 = 4 480, затем 4 480 · 2 = 8 960.')
+},
+{
+ title:'Путь камня',
+ prompt:'За первую секунду камень пролетел 8 м, а за каждую следующую — на 10 м больше, чем за предыдущую. Какой путь он пролетел <b>за девятую секунду</b> и <b>за все девять секунд</b>?',
+ result:'За девятую секунду — 88 м. За все девять — 432 м.',
+ rule:'Когда дано первое значение, до девятого остаётся восемь переходов. Для всего пути сложи расстояния за каждую секунду.',
+ steps:[
+  pick('Что значит найти путь за девятую секунду?',['Сложить расстояния за все девять секунд','Найти путь от конца восьмой до конца девятой секунды','Вычислить разность путей за девятую и восьмую секунды'],1,
+   'Прочитай отдельно слова «за девятую секунду». Сколько промежутков по одной секунде они обозначают?',
+   'Первый вопрос относится к одной секунде. Второй — ко всему полёту за девять секунд.',
+   ['Сумма нужна для второго ответа. Сначала выбери один промежуток.',null,'Разность уже известна — 10 м. Нужно найти расстояние, пройденное за одну определённую секунду.']),
+  num('Сколько прибавлений по 10 м от первой до девятой секунды?',8,'',
+   'От первой секунды до второй один переход. Посчитай переходы от первой до девятой.',
+   'От 1-й до 9-й секунды ровно 9 − 1 = 8 переходов.',
+   {9:'Первые 8 м уже известны. Прибавлять начинаем со второй секунды.'}),
+  num('Какой путь камень пролетел за девятую секунду?',88,'м',
+   'К первым 8 м прибавь 10 м за каждый из восьми переходов.',
+   '8 + 8 · 10 = 88 м за девятую секунду.',
+   {98:'Получился путь за десятую секунду. От первой до девятой всего восемь прибавлений.',80:'Это только прирост. С какого значения начинали?',432:'Это весь путь. Сейчас нужна только последняя секунда.'}),
+  num('Сколько метров пролетел камень за первую и девятую секунды вместе?',96,'м',
+   'Сложи первое известное расстояние с только что найденным последним.',
+   '8 + 88 = 96 м. Столько же дают 18 + 78, 28 + 68 и 38 + 58.',
+   {80:'Получилась разность. Для пути за две секунды расстояния складывают.',88:'Это только девятая секунда. Прибавь путь за первую.'}),
+  num('Сколько метров пролетел камень за пятую секунду, оставшуюся без пары?',48,'м',
+   'В центре девяти значений стоит пятое. От первого до него четыре прибавления.',
+   'За пятую секунду камень пролетел 8 + 4 · 10 = 48 м.',
+   {5:'5 — номер секунды. Найди расстояние за неё.',58:'От первого до пятого значения четыре промежутка.'}),
+  num('Какой путь пройден за все девять секунд?',432,'м',
+   'Сложи попарно пути за первую и девятую секунды, вторую и восьмую и так далее. К четырём суммам по 96 м прибавь путь за пятую секунду.',
+   '4 · 96 + 48 = 384 + 48 = 432 м.',
+   {88:'Это путь только за девятую секунду. Сложи все девять расстояний.',384:'Сложены четыре пары. Учти также пятую секунду.',792:'В каждую секунду камень пролетал разное расстояние. Только за последнюю он пролетел 88 м.'})
+ ],
+ test:test('За первую секунду тело прошло 6 м, а за каждую следующую — на 4 м больше. Сколько метров оно прошло за седьмую секунду и за первые семь секунд вместе?',
+  [['За седьмую секунду, м',30],['За семь секунд, м',126]],'Шесть прибавлений дают 6 + 6 · 4 = 30 м. Три пары по 36 м и середина 18 м дают 126 м.')
+},
+{
+ title:'Поленница',
+ prompt:'В нижнем ряду 17 брёвен. В каждом следующем ряду на одно бревно меньше, чем в ряду под ним. В верхнем ряду одно бревно. Сколько всего брёвен в поленнице?',
+ result:'Всего 153 бревна.',
+ rule:'Можно сложить ряды снизу вверх или сверху вниз. В каждой следующей паре один ряд на бревно короче, другой на бревно длиннее. Поэтому сумма не меняется.',
+ steps:[
+  pick('Какое выражение учитывает все ряды?',['17 · 17','17 + 16 + … + 2 + 1','17 + 1'],1,
+   'Перечисли длины трёх нижних рядов. Продолжай, пока наверху не останется одно бревно.',
+   'Всего 17 рядов. Соединим самый длинный с самым коротким.',
+   ['Так выглядела бы прямоугольная укладка. Здесь каждый следующий ряд короче.',null,'Это только верхний и нижний ряды. Между ними есть ещё ряды.']),
+  num('Сколько брёвен в одной паре крайних рядов?',18,'',
+   'Сложи число брёвен в нижнем и в верхнем рядах.',
+   '17 + 1 = 16 + 2 = 15 + 3 = 18.',
+   {17:'Внизу 17 брёвен. Сколько нужно прибавить сверху?'}),
+  num('Сколько полных пар получится из 17 рядов?',8,'',
+   'Оставь один ряд в середине. Раздели остальные ряды на пары.',
+   'Восемь пар занимают 16 рядов. Остался один ряд.',
+   {9:'На девять пар нужно 18 рядов. Здесь их 17.'}),
+  num('Сколько брёвен в среднем ряду, оставшемся без пары?',9,'',
+   'Начни с нижних 17 брёвен и поднимись на восемь рядов.',
+   '17 − 8 = 9 брёвен в среднем ряду.',
+   {0:'У 17 рядов не может быть 8 полных пар без остатка. Найди длину оранжевого ряда.',1:'Один — это количество оставшихся рядов. Сколько брёвен в этом ряду?'}),
+  num('Сколько всего брёвен в поленнице?',153,'',
+   'К восьми парам по 18 брёвен добавь средний ряд один раз.',
+   '8 · 18 + 9 = 144 + 9 = 153.',
+   {144:'Остался средний ряд. Его нужно прибавить.',162:'Средний ряд учтён дважды. У него нет пары.'})
+ ],
+ test:test('Внизу 14 брёвен, выше с каждым рядом на одно меньше. Вверху одно бревно. Сколько всего брёвен в поленнице?',
+  [['Брёвен',105]],'Число рядов чётное. Семь пар по 14 + 1 = 15 брёвен дают 7 · 15 = 105. Середины без пары нет.')
+},
+{
+ title:'Клетчатая спираль',
+ prompt:'Длины звеньев ломаной в клетках равны 1, 1, 2, 2, 3, 3, …, 80, 80. После каждого звена линия поворачивает на 90° в одну и ту же сторону. Чему равна длина всей ломаной в клетках?',
+ result:'Длина ломаной — 6 480 клеток.',
+ rule:'Поворот меняет направление, но длина звена остаётся прежней. Повторяющийся ряд удобно посчитать один раз, а затем умножить на число повторений.',
+ steps:[
+  pick('Как учесть каждое звено спирали?',['Сложить числа от 1 до 80','Умножить 80 на 2','Удвоить сумму от 1 до 80'],2,
+   'Посмотри на первые шесть звеньев. Сколько раз встречается каждая длина?',
+   'Каждая длина встречается дважды. Сначала сложим 1 + 2 + … + 80.',
+   ['Тогда у каждой длины останется ещё одно неучтённое звено.','Так можно узнать число звеньев. Их длины различны.',null]),
+  num('Сколько пар получится, если в ряду от 1 до 80 соединять крайние числа?',40,'',
+   'Здесь 80 разных длин. На каждую пару нужны две.',
+   '80 : 2 = 40 пар. Лишнего числа в центре нет.',
+   {80:'Сейчас считаем один ряд. В нём 80 чисел, по два в паре.'}),
+  num('Чему равна сумма крайних чисел в одном ряду?',81,'',
+   'К длине 80 прибавь самую маленькую длину.',
+   '1 + 80 = 2 + 79 = 81.',
+   {80:'Ряд начинается с 1. Прибавь её к 80.'}),
+  num('Сколько клеток получится, если сложить длины от 1 до 80 по одному разу?',3240,'',
+   'Найди произведение числа пар и суммы одной пары.',
+   '40 · 81 = 40 · 80 + 40 = 3 240 клеток.',
+   {6480:'Оба ряда пока не нужны. Запиши сумму для одного ряда.',3200:'В каждой паре 81 клетка. Учитывай дополнительную клетку во всех 40 парах.'}),
+  num('Чему равна длина всей спирали?',6480,'',
+   'Каждое число от 1 до 80 встречается дважды. Сколько таких сумм нужно взять?',
+   '2 · 3 240 = 6 480 клеток.',
+   {3240:'Это только по одному звену каждой длины. Вспомни о повторениях.',160:'Это число звеньев. Для длины складывают именно длины звеньев.'})
+ ],
+ test:test('Спираль состоит из звеньев длиной 1, 1, 2, 2, …, 30, 30 клеток. Найди длину всей спирали.',
+  [['Длина, в клетках',930]],'В одном ряду 15 пар по 31. Каждая длина встречается дважды. Получится 2 · 15 · 31 = 930 клеток.')
+},
+{
+ title:'Столики в кафе',
+ prompt:'Квадратные столики сдвигают в один ряд. У каждой свободной стороны каждого столика ставят один стул. Сколько мест получится у 18 столиков? Сколько столиков нужно ровно для 46 мест?',
+ result:'38 мест у 18 столиков. Для 46 мест нужно 22 столика.',
+ rule:'У ряда два торца при любом числе столиков. Остальные стулья стоят попарно вдоль ряда.',
+ steps:[
+  pick('Приставим ещё один столик. На сколько увеличится число мест?',['На 4','На 2','На 3'],1,
+   'Сравни на схеме один столик и два. На сколько больше стало стульев после соединения?',
+   'Новый столик добавляет три свободные стороны, но закрывает одну прежнюю. Прирост равен двум.',
+   ['У стыка нельзя поставить стул. Посмотри, какие две стороны соприкасаются.',null,'У нового столика три свободные стороны. Одно прежнее место у стыка исчезло.']),
+  pick('В ряду n столиков. По какой формуле найдёшь число мест?',['2 · n + 2','4 · n','2 · n'],0,
+   'Посчитай стулья сверху и снизу на схеме. Отдельно посмотри на левый и правый торцы.',
+   'С каждой длинной стороны по n мест. На двух торцах ещё по одному.',
+   [null,'При двух столиках не получится поставить восемь стульев. Посмотри на стык.','Два места на концах ряда ещё не учтены.']),
+  num('Сколько мест у 18 столиков?',38,'',
+   'Найди удвоенное число столиков и прибавь два места на торцах.',
+   '2 · 18 + 2 = 38 мест.',
+   {36:'Вдоль ряда 36 мест. Какие два стула остались по краям?',72:'Так можно рассадить людей за отдельно стоящими столиками. Общие стороны заняты.'}),
+  num('Теперь в ряду 46 мест. Сколько из них расположено вдоль двух длинных сторон вместе?',44,'',
+   'Убери по одному стулу с левого и правого торца.',
+   '46 − 2 = 44 места вдоль ряда.',
+   {46:'В эти 46 мест включены ещё два стула на торцах. Пересчитай без них.',23:'Ты сразу делишь все места пополам. Сначала убери торцевые стулья.',22:'Столько стульев вдоль одной стороны. Сколько их вдоль двух сторон вместе?'}),
+  num('Сколько столиков нужно для 46 мест?',22,'',
+   'Каждому столику соответствуют два боковых места. Сколько таких пар в 44 местах?',
+   '44 : 2 = 22 столика. Проверка даёт 2 · 22 + 2 = 46.',
+   {23:'Из всех 46 мест два стоят на торцах. Перед делением вычти их.',44:'Каждому столику соответствуют два боковых стула.'})
+ ],
+ test:test('Квадратные столики соединены в ряд. У каждой свободной стороны каждого столика один стул. Сколько мест у 12 столиков? Сколько столиков нужно для 34 мест?',
+  [['Мест',26],['Столиков',16]],'У 12 столиков 2 · 12 + 2 = 26 мест. Для 34 мест убираем два торцевых стула и делим остаток пополам. (34 − 2) : 2 = 16.')
+},
+{
+ title:'Охлаждение',
+ prompt:'В начале опыта температура жидкости была 9 °C. Каждую минуту она снижалась на 4 °C. Заполни таблицу и найди температуру через 6 минут.',
+ result:'Через 6 минут температура равна −15 °C.',
+ rule:'Начальное значение записываем в столбце 0. За шесть минут происходит шесть изменений. При охлаждении движемся по числовой прямой влево.',
+ steps:[
+  pick('В какой момент температура была 9 °C?',['Конец первой минуты','Начало опыта, 0 минут','Конец девятой минуты'],1,
+   'В таблице верхняя строка показывает, сколько минут прошло. Сколько полных минут прошло к началу опыта?',
+   '9 °C ставим под отметкой 0. Снижение на 4 °C впервые учитываем через минуту.',
+   ['К концу первой минуты температура уже успела измениться.',null,'9 — это температура. Нужно найти время в начале опыта.']),
+  ...[5,1,-3,-7,-11,-15].map((v,i)=>num(
+    ['Какой станет температура через минуту?','Какой стала температура через две минуты?','Какой стала температура через три минуты?','Чему равна температура через четыре минуты?','Какой стала температура через пять минут?','Опыт завершён. Какова температура через шесть минут?'][i],
+    v,'°C',[
+    'Начни с 9 °C. Передвинься по шкале на четыре деления влево.',
+    'Возьми температуру через минуту и вычти ещё 4.',
+    'От 1 °C сделай один шаг до нуля. Затем ещё три шага влево. С какой стороны от нуля ты окажешься?',
+    'Начни с −3 °C. При охлаждении на 4 градуса двигайся ещё левее.',
+    'Через четыре минуты было −7 °C. Снижение продолжается. Увеличь расстояние до нуля на 4.',
+    'От −11 °C отступи ещё на 4 градуса влево. Можно сверить с вычислением 9 − 6 · 4.'
+    ][i],`${fmt(v+4)} − 4 = ${fmt(v)} °C.${i===5?' Проверка даёт 9 − 6 · 4 = −15.':''}`,
+    {[v+4]:'Это температура минутой раньше. Выполни ещё одно снижение на 4 °C.',[v+8]:'Температура снижается. На числовой прямой двигайся влево.',[-v]:v<0?'Температура уже ниже нуля. Проверь знак.':'Проверь, хватило ли снижения, чтобы пройти через ноль.',[v-4]:'Здесь учтена лишняя минута. Начни с последнего заполненного столбца.'}))
+ ],
+ test:test('Утром термометр показывал 7 °C. Каждый час температура снижалась на 3 °C. Сколько градусов показывал термометр через 5 часов?',
+  [['Температура, °C',-8]],'Было 7 °C в момент 0. За пять часов температура снизилась на 5 · 3 = 15 градусов. Получаем 7 − 15 = −8 °C.')
+},
+{
+ title:'Отскоки мяча',
+ prompt:'После первого отскока мяч поднялся на 640 см. С каждым следующим отскоком высота уменьшалась вдвое. После какого по счёту отскока высота впервые станет <b>меньше 20 см</b>? Какой она будет?',
+ result:'После 7-го отскока высота равна 10 см.',
+ rule:'Первый отскок уже дан. Каждое деление пополам увеличивает номер на один. Строгое неравенство исключает равенство.',
+ steps:[
+  pick('Как получить высоту второго отскока?',['640 − 2','640 · 2','640 : 2'],2,
+   'Вдвое меньше — это половина прежней высоты. Каким действием её находят?',
+   'Для второго отскока 640 : 2 = 320 см.',
+   ['Вычитание уменьшает высоту на два сантиметра. Здесь нужна половина.','Умножение сделает высоту вдвое больше. Мяч поднимается всё ниже.',null]),
+  ...[160,80,40,20].map((v,i)=>num(`Какова высота после ${i+3}-го отскока?`,v,'см',
+   `На предыдущем отскоке было ${v*2} см. Раздели это число пополам.`,
+   `${v*2} : 2 = ${v} см. Это ${i+3}-й отскок.`,
+   {[v*2]:'Это предыдущая высота. Найди её половину.',[v/2]:'Пропущен один отскок. Раздели предыдущую высоту на 2 только один раз.'})),
+  pick('На шестом отскоке высота 20 см. Условие выполнено?',['Нет, нужно продолжить','Да, пора остановиться'],0,
+   'Прочитай слово «меньше». Верно ли неравенство 20 < 20?',
+   'Равенство 20 = 20 не подходит. Нужен ещё один отскок.',
+   [null,'20 равно границе. В условии сказано «меньше 20 см». Проверь строгое неравенство.']),
+  num('После какого по счёту отскока высота впервые станет меньше 20 см?',7,'',
+   'На шестом отскоке мяч точно на границе. Найди номер следующего.',
+   'Следующий за шестым — седьмой. От первого отскока до седьмого высоту разделили пополам шесть раз.',
+   {6:'На шестом отскоке ровно 20 см. Равенство не подходит.',10:'Сейчас нужен номер отскока. Отсчитай один отскок после шестого.',8:'Первое подходящее значение идёт сразу после равенства.'}),
+  num('На какую высоту мяч поднялся после седьмого отскока?',10,'см',
+   'Половина от высоты на границе уже будет строго меньше 20 см.',
+   '20 : 2 = 10 см. Проверка границы даёт 10 < 20.',
+   {20:'Это высота на границе. Найди её половину.',5:'Это высота уже следующего отскока.'})
+ ],
+ test:test('После первого отскока мяч поднялся на 384 см. Каждый следующий отскок вдвое ниже. Когда высота впервые станет меньше 30 см? Укажи номер и высоту.',
+  [['Номер отскока',5],['Высота, см',24]],'Высоты по порядку равны 384, 192, 96, 48 и 24 см. Впервые ниже 30 см мяч поднялся после пятого отскока.')
+},
+{
+ title:'Две коробки',
+ prompt:'В коробке А было 192 фишки. Коробка Б была пуста. За каждый ход из А в Б перекладывают половину оставшихся в А фишек. Заполни таблицу. Сколько фишек в каждой коробке после пяти ходов?',
+ result:'В коробке А осталось 6 фишек, в Б стало 186.',
+ rule:'В А каждый раз остаётся половина прежнего количества. В Б фишки накапливаются. В каждом столбце сумма по-прежнему равна 192.',
+ steps:[
+  pick('Что останется неизменным после хода?',['Число фишек в А','Общее число фишек','Число фишек за один перенос'],1,
+   'Фишки только перекладывают. Подумай, сколько фишек было и сколько останется сразу в двух коробках.',
+   'Сумма в каждом столбце равна 192. Используем это для проверки.',
+   ['С каждым ходом в коробке А остаётся вдвое меньше фишек.',null,'В первый ход берут половину от 192. После этого в А фишек меньше, поэтому во второй ход возьмут половину уже меньшего числа. Подумай, меняется ли общее число фишек при перекладывании.']),
+  ...[96,48,24,12,6].flatMap((v,i)=>[
+   num(`Ход ${i+1}. Сколько фишек осталось в А?`,v,'',
+    `Перед этим ходом в А было ${2*v}. Переложили ровно половину. Сколько составляет вторая половина?`,
+    `В А осталось ${2*v} : 2 = ${v}.`,
+    {[v*2]:'Это количество до хода. Половину нужно отдать.',[v/2]:'Похоже, выполнено два деления. За ход делим пополам один раз.',0:'Отдают половину имеющихся фишек. Вторая половина остаётся в А.'}),
+   num(`Ход ${i+1}. Сколько фишек теперь в Б?`,192-v,'',
+    `В обеих коробках вместе 192 фишки. Вычти те ${v}, что остались в А.`,
+    `В Б теперь 192 − ${v} = ${192-v}. Проверка даёт ${v} + ${192-v} = 192.`,
+    {...(i>0?{[v]:'Столько переложили за этот ход. Прибавь фишки, которые уже были в Б.'}:{}),[192-2*v]:'Это содержимое Б до хода. Фишки из А ещё не добавлены.',192:'Часть фишек по-прежнему в А. Вычти их из общего числа.'})
+  ])
+ ],
+ test:test('В коробке А было 160 фишек. Коробка Б была пуста. За ход из А в Б перекладывают половину оставшихся в А фишек. Сколько фишек в каждой коробке после четырёх ходов?',
+  [['В коробке А',10],['В коробке Б',150]],'В А было 160, осталось последовательно 80, 40, 20 и 10. В Б теперь 160 − 10 = 150 фишек.')
+},
+{
+ title:'Обратная задача',
+ prompt:'После каждого раунда число жетонов игрока удваивалось. После шести раундов у него оказалось 448 жетонов. Сколько жетонов было перед первым раундом?',
+ result:'До начала игры было 7 жетонов.',
+ rule:'Восстановить число до удвоения можно делением на два. Иди назад от результата до момента 0. Для проверки пройди путь вперёд.',
+ steps:[
+  pick('Как отменить одно удвоение?',['Разделить на 2','Вычесть 2','Умножить на 2'],0,
+   'После удвоения из 5 получается 10. Как вернуть 5 одним действием?',
+   'Идём назад. Каждый переход к предыдущему раунду делит число жетонов на 2.',
+   [null,'Вычитанием двух можно отменить прибавление двух. Здесь число удваивали.','Это переход к следующему раунду. Нам нужен предыдущий.']),
+  num('Сколько обратных действий нужно выполнить?',6,'',
+   'От конца шестого раунда дойди до старта. В начале ещё не сыграно ни одного раунда.',
+   'От 6 до 0 ровно шесть переходов.',
+   {5:'Пять делений вернут к концу первого раунда. Нужно дойти до начала игры.',7:'Состояний семь вместе со стартом. Сосчитай промежутки.'}),
+  ...[224,112,56,28,14,7].map((v,i)=>num(i===5?'Сколько жетонов было до первого раунда?':`Сколько жетонов было после ${5-i}-го раунда?`,
+   v,'',`Вернись на один раунд назад. Найди половину числа ${v*2}.`,
+   `${v*2} : 2 = ${v}. ${i===5?'Проверка даёт 7 · 2 · 2 · 2 · 2 · 2 · 2 = 448.':'Осталось делений — '+(5-i)+'.'}`,
+   {[2*v]:i===5?'14 жетонов было после первого раунда. Отмени ещё одно удвоение, чтобы вернуться к старту.':'Это число в следующем раунде. Отмени удвоение.',[4*v]:'Так число увеличивается. Иди в обратном направлении.'}))
+ ],
+ test:test('После каждого раунда число жетонов удваивалось. После пяти раундов их стало 288. Сколько жетонов было до игры?',
+  [['До начала игры',9]],'Отменяем пять удвоений. 288 → 144 → 72 → 36 → 18 → 9. Значит, в начале было 9 жетонов.')
+},
+{
+ title:'Наклейки для турнира',
+ prompt:'В первый день раздали 8 наклеек. Каждый день выдавали на 8 больше, пока не дошли до 40. По 40 наклеек выдавали <b>ровно четыре дня</b>, включая первый такой день. Затем каждый день выдавали на 8 меньше, до 8 включительно. Сколько наклеек раздали? Сколько пачек по 75 наклеек нужно как минимум?',
+ result:'Всего 320 наклеек. Нужно 5 пачек.',
+ rule:'Раздели дни на три непересекающиеся группы. При покупке целых пачек проверь, хватит ли их на всё нужное количество.',
+ steps:[
+  pick('К какой группе отнести первый день с 40 наклейками?',['И к росту, и к четырём дням по 40','Только к четырём дням по 40','К росту, затем взять ещё четыре дня по 40'],1,
+   'Найди в условии слова «включая первый такой день». Сосчитай дни, когда выдавали по 40 наклеек. Входит ли первый из них в эту четвёрку?',
+   'Все четыре дня с 40 наклейками составляют среднюю часть. До неё выдавали 8, 16, 24 и 32 наклейки.',
+   ['Один и тот же день попадёт сразу в две суммы. Оставь его в одной группе.',null,'Получится пять дней по 40. В условии уже учтён первый из этих дней.']),
+  num('Сколько наклеек раздали за первые четыре дня?',80,'',
+   'Составь пары из 8, 16, 24 и 32. Первый день с 40 наклейками сюда не входит.',
+   '8 + 32 = 16 + 24 = 40. Две пары дают 80 наклеек.',
+   {120:'В эту сумму попал первый день с 40 наклейками. Он уже в середине.',40:'Это сумма одной пары. Проверь другую пару.'}),
+  num('Сколько наклеек раздали за четыре дня по 40?',160,'',
+   'Одинаковое количество выдавали четыре раза. Замени сложение умножением.',
+   '4 · 40 = 160 наклеек.',
+   {200:'Это пять дней по 40. Перечитай, входит ли первый день в четвёрку.',120:'Посчитаны три дня. Сколько дней с 40 указано?'}),
+  num('Сколько наклеек раздали за все дни снижения, от 32 до 8 включительно?',80,'',
+   'Сравни 32, 24, 16, 8 с началом. Меняется ли сумма от обратного порядка?',
+   '32 + 24 + 16 + 8 = 80. Столько же, сколько в начале.',
+   {120:'Начни снижение с 32. Последний день с 40 наклейками уже учтён.',72:'В последний день тоже раздавали наклейки. Включи 8.'}),
+  num('Сколько всего наклеек раздали?',320,'',
+   'Сложи три результата — за дни роста, за четыре дня по 40 и за дни снижения.',
+   '80 + 160 + 80 = 320 наклеек.',
+   {360:'Один день с 40 учтён лишний раз. Таких дней ровно четыре.',240:'Это только две части. Учитывай и рост, и снижение.'}),
+  num('Сколько наклеек в четырёх пачках по 75?',300,'',
+   'Сложи 75 и 75, затем удвой результат.',
+   'В четырёх пачках 4 · 75 = 300 наклеек. Не хватает 20.',
+   {301:'Четыре раза по 75 — это две одинаковые пары. Их сумма должна быть чётной.',320:'Столько нужно для турнира. Сейчас посчитай, сколько есть в четырёх пачках.'}),
+  num('Сколько всего пачек по 75 наклеек нужно как минимум?',5,'',
+   'В четырёх пачках не хватает 20 наклеек. Прибавь к четырём столько пачек, сколько нужно для этих 20. Запиши общее число пачек.',
+   '4 · 75 < 320 ≤ 5 · 75. Пятая пачка необходима. Останется 375 − 320 = 55 наклеек.',
+   {4:'В четырёх пачках 300 наклеек. Не хватает 20. Увеличь число пачек и проверь, хватит ли теперь.',6:'Проверь, хватит ли на одну пачку меньше.',1:'Это число дополнительных пачек. Сколько пачек нужно всего?',20:'Это число недостающих наклеек. Учти и четыре пачки, и те, что нужно добавить.'})
+ ],
+ test:test('Сначала раздали 6 наклеек. В каждый следующий день давали на 6 больше, пока не дошли до 30. По 30 выдавали ровно три дня, включая первый такой день. Затем уменьшали выдачу на 6 в день до 6 включительно. Сколько всего наклеек раздали? Сколько пачек по 50 наклеек нужно как минимум?',
+  [['Всего наклеек',210],['Пачек',5]],'В начале 6 + 12 + 18 + 24 = 60, в середине 3 · 30 = 90, в конце ещё 60. Всего 210. Четыре пачки дают 200, поэтому нужна пятая.')
+}
+];
+const icons={
+ stats:'M4 19V11M11 19V5M18 19V8',
+ menu:'M8 6H21M8 12H21M8 18H21M3 6H3.2M3 12H3.2M3 18H3.2',
+ pencil:'M4 16L16 4Q17 3 18 4L20 6Q21 7 20 8L8 20L3 21ZM14 6L18 10',
+ check:'M4 12L9 17L20 6',
+ test:'M5 5H19Q20 5 20 7V20H4V7Q4 5 5 5ZM9 3H15V7H9ZM8 13L11 16L16 11',
+ bulb:'M9.5 17Q9.5 15 7 12.7A6.8 6.8 0 1 1 17 12.7Q14.5 15 14.5 17ZM10 20H14M11.5 22H12.5',
+ right:'M4 12H20M13 5L20 12L13 19',left:'M20 12H4M11 5L4 12L11 19',down:'M6 9L12 15L18 9',close:'M5 5L19 19M5 19L19 5',
+ again:'M4 10A8 8 0 1 1 5 17M4 4V10H10',
+ disk:'M5 3H16L21 8V21H3V3ZM8 3V9H16V3M8 21V14H16V21',
+ play:'M6 4L19 12L6 20Z',copy:'M9 9H20V21H9ZM15 5V3H3V15H5',
+ plus:'M4 12H20M12 4V20',minus:'M4 12H20'
+};
+const icon=(id,n=19)=>`<svg aria-hidden="true" class="ico" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[id]}"/></svg>`;
+const ink='#152e54',blue='#2b59c6',sea='#087e72',amber='#c4552b',grey='#56708d';
+const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const diagram=(w,h,desc,body,cls='')=>`<svg class="${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${desc}" font-family="Segoe UI,Arial,sans-serif">${body}</svg>`;
+const label=(x,y,t,size=17,c=ink,weight=650)=>`<text x="${x}" y="${y}" font-size="${size}" fill="${c}" font-weight="${weight}" text-anchor="middle">${t}</text>`;
+const box=(x,y,w,h,color,r=6,border='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color}" stroke="${border}" stroke-width="1.5"/>`;
+const path=(d,c=grey,w=2,other='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none" ${other}/>`;
+const circle=(x,y,r,c,st='none',w=1.4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${st}" stroke-width="${w}"/>`;
+const note=t=>`<div class="note">${t}</div>`;
+const tool=(t,act='draw',ic='play',blocked=false)=>`<button class="smallbtn" data-act="${act}" ${blocked?'disabled':''}>${icon(ic,16)}${t}</button>`;
+const motion='pathLength="1" class="anim"';
+const table=(cols,rows,desc)=>`<table aria-label="${desc}"><thead><tr>${cols.map(c=>`<th scope="col" class="${c==='?'?'active':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr><th scope="row">${row[0]}</th>${row.slice(1).map(v=>`<td class="${v==null?'wait':v==='?'?'active':''}">${v==null?'·':fmt(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+let explore=0;
+function twoRecords(s,independent=false){
+ const checkedA=independent?s===1:s>=3,checkedB=independent?s===1:s===7;
+ const left=independent?'13 + 21 + 29 + 37 + 45 + 53 + 61':'11 + 23 + 35 + 47 + 59 + 71 + 83';
+ const right=independent?(checkedA?'74 · 3 + 37 = 259':'74 · 3 = 222')
+   :checkedA?'94 · 3 + 47 = 329':s===2?'94 · 3 + 47 = ?':'94 · 4 + 47 = 423';
+ const first=independent?(checkedB?'40 · 112 = 4 480':'40 · 112 = 448')
+   :s>=6?'60 · 121 = 7 260':s>=4?'60 · 121 = ?':'60 · 121 = 8 260';
+ const second=independent?(checkedB?'4 480 · 2 = 8 960':'448 · 2 = 896')
+   :checkedB?'7 260 · 2 = 14 520':s===6?'7 260 · 2 = ?':s>=4?'удвоить результат':'8 260 · 2 = 16 520';
+ const line=(letter,done,active,parts)=>{
+  const state=done?'fixed':active&&!independent?'reading':'';
+  return `<div class="record ${state}" role="group" aria-label="Запись ${letter}${done?', исправлено':state?', текущая':''}">
+   <b>${letter})</b><div class="mathline">${parts.map(t=>`<span>${t}</span>`).join('')}</div></div>`;
+ };
+ return '<div class="records">'+line('а',checkedA,!checkedA,[left,'= '+right])+
+  line('б',checkedB,checkedA,[first,'<small>затем</small> '+second])+'</div>';
+}
+function picture(s){
+ switch(idx){
+ case 0:{
+  const records=twoRecords(s);
+  if(s>=3){
+   if(s===3)return records;
+   if(s===4||s===5)return records+diagram(380,70,'Разложи 121 на 100, 20 и 1. Умножь каждое слагаемое на 6.',
+    ['100','20','1'].map((u,i)=>box(i*128+3,7,116,56,'#e1ebff',9)+label(i*128+61,30,u+' · 6',18,blue)+label(i*128+61,52,s===5?[600,120,6][i]:'?',18)).join(''));
+   return records;
+  }
+  const n=s===2?3:explore,colors=[blue,sea,amber];
+  const row=seq(7,i=>{
+   const k=Math.min(i,6-i),x=32+64*i;
+   const c=k<n?colors[k]:i===3&&n===3?ink:null;
+   return (i?label(x-32,90,'+',20,grey,500):'')+
+    box(x-23,63,46,42,c||'white',11,c||'#bdceed')+label(x,91,11+12*i,23,c?'white':ink,700);
+  });
+  const arcs=seq(n,i=>{
+   const x=32+i*64,y=9+18*i,end=448-x;
+   const d=`M${x} 63 Q${x} ${y} ${x+38} ${y} H${end-38} Q${end} ${y} ${end} 63`;
+   return path(d,colors[i],3,i===n-1?motion:'');
+  });
+  const connection=n?diagram(448,111,'Пары в записи а). Соединено пар — '+n,arcs+row):'';
+  return records+connection+(s===2?'':`<div class="tool">${tool(n===0?'Соединить крайние':n===3?'Снять выделение':'Ещё одна пара','draw',n===3?'again':'plus')}${n?`<span class="caption" role="status">${11+12*(n-1)} + ${83-12*(n-1)} = 94</span>`:''}</div>`);
+ }
+ case 1:{
+  let chart=path('M9 114H477','#9eafc9',1.5);
+  chart+=seq(9,i=>{
+   const v=8+i*10,x=30+53*i,h=v*.88,focus=s===0?false:s<3?i===8:s===3?i===8||i===0:s===4?i===4:true;
+   let c=s===3&&focus||s>=4&&i!==4?blue:focus?amber:'#9bb7e5';
+   return box(x-16,114-h,32,h,c,3)+label(x,106-h,i===0||s>=5||(s>=3?i!==4:i<=explore&&i!==8)?v:'?',17,focus?amber:ink)+label(x,136,i+1,16,grey)+
+     (i?path(`M${x-43} 130h31m-5 -4l5 4 -5 4`,i<=explore||s>=3?blue:'#8da5c4',i<=explore||s>=3?2.4:1.4):'');
+  });
+  return diagram(486,144,'Путь по секундам. Номер секунды внизу, расстояние в метрах над столбцом.',chart)+
+    note('Внизу — номер секунды, вверху — путь за эту секунду в метрах.')+
+    (s<3?`<div class="tool">${tool(explore===8?'Сначала':'Шаг +10 м','draw',explore===8?'again':'plus')}
+      <span class="caption" role="status">${explore===8?'9-я секунда · путь неизвестен':'Сейчас '+(1+explore)+'-я секунда'}</span></div>`:'');
+ }
+ case 2:{
+  const n=s>=3?8:explore;
+  let body=seq(17,i=>{
+   const d=Math.min(i,16-i),lit=d<n,c=lit?(i<8?sea:blue):i===8&&n===8?amber:'#a6b9d4';
+   const y=9+i*9.3;
+   return seq(i+1,j=>circle(141-i*5.45+j*10.9,y,4.7,lit||n===8?c:'#f8fbff',c,1.2))+
+    (lit||i===0||i===16||i===8&&s>=4?label(141+(i%2?1:-1)*112,y+5,i+1,14,c==='#a6b9d4'?ink:c):'');
+  });
+  const k=n===0?0:n-1;
+  if(s<3)body+=label(320,62,'Ряды в паре',17,grey)+label(320,92,`${17-k} + ${k+1}`,24,ink)
+   +label(320,121,s>=2?'= 18':'= ?',22,blue);
+  else body+=label(320,62,'8 пар по 18',17,blue)+label(320,91,'Средний ряд',16,grey)+label(320,120,s===3?'?':'9',23,amber);
+  return diagram(391,170,'Поленница из семнадцати рядов. Выделено пар рядов — '+n,body,'compact')+
+   (s<3?`<div class="tool">${tool(n===8?'Сначала':n?'Следующая пара':'Выделить пару','draw',n===8?'again':'plus')}</div>`:note(s===3?'Посчитай брёвна в оранжевом ряду.':s===4?'Прибавь средний ряд один раз.':'Все 17 рядов учтены.'));
+ }
+ case 3:{
+  if(s>0){
+   const row=s<4?'1 + 2 + 3 + … + 78 + 79 + 80':'1 + 2 + … + 80 = 3 240';
+   const step=['','В одном ряду каждое число встречается один раз.','Сложи крайние числа одного ряда.','В одном ряду 40 пар по 81 клетке.','Сложи длины двух рядов.','Учли оба звена каждой длины.'][s];
+   return `<div class="series"><span>${row}</span><span>${row}</span></div>`+note(step);
+  }
+  const n=explore+2,dir=[[1,0],[0,1],[-1,0],[0,-1]];
+  let x=90,y=82,pic='';
+  for(let i=0;i<12;i++){
+   const [dx,dy]=dir[i%4],k=1+Math.floor(i/2);
+   const nx=x+dx*k*20,ny=y+dy*k*20;
+   pic+=path(`M${x} ${y}L${nx} ${ny}`,i<n?(i%2?sea:blue):'#bdcfe9',i<n?3.6:1.8,i==n-1?motion:'');
+   if(i<n-1){
+    const [u,v]=dir[(i+1)%4];
+    pic+=path(`M${nx-dx*6} ${ny-dy*6}l${u*6} ${v*6}l${dx*6} ${dy*6}`,ink,1.1);
+   }
+   x=nx;y=ny;
+  }
+  const from=Math.max(0,2*Math.ceil(n/2)-6);
+  const list=seq(6,i=>box(210+(i%2)*58,17+Math.floor(i/2)*43,49,35,i+from<n?(i%2?'#d6f3eb':'#dfe9ff'):'#edf1f8')+label(234+(i%2)*58,41+Math.floor(i/2)*43,1+Math.floor((i+from)/2),19,i+from<n?(i%2?sea:blue):grey));
+  return diagram(372,160,'Первые двенадцать звеньев. Начало в центре. Две единицы, две двойки, две тройки.',
+   seq(8,i=>path(`M${10+i*20} 2V142M10 ${2+20*i}H150`,'#d5e2f3',1))+pic+circle(90,82,4,amber)+list+label(263,153,'… 80, 80',18,ink),'compact')+
+   `<div class="tool">${tool(n===12?'Сначала':'Добавить звено','draw',n===12?'again':'plus')}<span class="caption">Звено ${n} из первых 12</span></div>`;
+ }
+ case 4:{
+  const n=1+explore,w=54*n,left=208-w/2;
+  let body=seq(n,i=>{
+   const x=left+54*i;
+   return box(x+1,36,52,52,'#e1ebff',4,blue)+circle(x+27,62,12,'white','#9ab4e8')+
+     circle(x+27,62,8,'#f3f7ff')+box(x+11,9,32,19,sea,6)+box(x+11,96,32,19,sea,6);
+  })+box(left-27,46,19,32,amber,6)+box(left+w+8,46,19,32,amber,6);
+  return diagram(416,124,'Пример ряда. Столиков — '+n+'. На торцах стулья выделены оранжевым.',body)+
+   `<div class="tool cafe">${tool('Убрать','remove','minus',n===1)}<b>Столиков — ${n}</b>${tool('Добавить','draw','plus',n===6)}</div>`+
+   note(s<2?'На схеме можно сравнить ряды от 1 до 6 столиков.':s===2?'Это пример. Подставь в формулу 18 столиков.':s===3?'На схеме торцевые стулья оранжевые. Всего по условию 46 мест.':s===4?'Пара зелёных стульев приходится на один столик.':'У каждого ряда два торца.');
+ }
+ case 5:{
+  const temps=[9,5,1,-3,-7,-11,-15];
+  const row=temps.map((v,i)=>i<s?v:i===s&&s!==0?'?':null);
+  if(s===0)return table(['Мин',0,1,2,3,4,5,6],[['°C',...row]],'Температура по минутам')+note('Выбери, под какой отметкой времени записать 9 °C.');
+  const pos=v=>24+(v+15)*16;
+  let axis=path('M12 46H444m-6 -5l6 5 -6 5',grey);
+  axis+=seq(27,i=>{
+   let v=i-15,x=pos(v);
+   return path(`M${x} 41V51`,grey,1.5)+((v%5===0||v===9)&&v!==10?label(x,73,fmt(v),17,grey):'');
+  });
+  {
+   const x=pos(temps[s-1]);
+   axis+=circle(x,46,6,blue)+label(x,18,fmt(temps[s-1]),18,blue);
+   if(s<=6)axis+=path(`M${x} 31h-64l7 -5m-7 5l7 5`,amber,2.5,motion);
+  }
+  return diagram(456,80,'Шкала температуры. Одно деление — один градус.',axis)+table(['Мин',0,1,2,3,4,5,6],[['°C',...row]],'Температура по минутам')+
+   (s<7?note('Одно деление — 1 °C. Стрелка показывает снижение на 4 °C.'):'');
+ }
+ case 6:{
+  const vs=[640,320,160,80,40,20,10],n=Math.min(s+1,6)+(s>=8?1:0);
+  const bars=seq(n,i=>{
+   const x=14+62*i,h=vs[i]*.141;
+   return path(`M${x} 125q30 ${(-2*h).toFixed(2)} 60 0`,i===n-1?blue:'#82a7de',2.4,i===n-1?motion:'')+circle(x+30,125-h,5,amber,'#ffffff',1)+label(x+30,112-h,vs[i],17,ink);
+  });
+  const heights=vs.map((v,i)=>i<n?v:i===n&&(s<5||s===7)?'?':null);
+  const columns=['№',1,2,3,4,5,6,s>=7?7:s===6?'?':'…'];
+  const tip=s<5?'Каждая дуга — один отскок.':s===5?'Сравни 20 см с условием «меньше 20 см».':s===6?'Найди номер следующего отскока.':s===7?'Теперь найди высоту в сантиметрах.':'На шестом отскоке — 20 см, на седьмом — уже меньше 20 см.';
+  return diagram(460,137,'Высота каждого отскока в сантиметрах',path('M6 125H454',grey,1.5)+bars,'compact')+
+    table(columns,[['см',...heights]],'Отскоки по порядку')+note(tip);
+ }
+ case 7:{
+  const a=[192,96,48,24,12,6],last=Math.floor(s/2);
+  const needB=s>0&&s%2===0;
+  const when=s===0?'Начало':s===11?'После хода 5':needB?'После хода '+last:'До хода '+(last+1);
+  const width=a[last]*2;
+  const bars=box(12,29,384,23,'#dce8f4',4)+box(12,29,width,23,blue,3)+box(12+width,29,384-width,23,sea,3)
+    +label(65,20,'А — '+a[last],19,blue)+label(204,20,when,17,grey)+label(343,20,'Б — '+(needB?'?':192-a[last]),19,sea);
+  const cells=j=>a.map((v,i)=>i===0||2*i-1+j<s?(j?192-v:v):2*i-1+j===s?'?':null);
+  return diagram(408,59,when+'. В А '+a[last]+', в Б '+(needB?'нужно найти':192-a[last]),bars)+
+    table(['Ход',0,1,2,3,4,5],[['А',...cells(0)],['Б',...cells(1)]],'Фишки в коробках А и Б');
+ }
+ case 8:{
+  const row=[7,14,28,56,112,224,448];
+  const body=seq(7,i=>{
+   const x=35+i*72,known=i===6||s>=8-i,active=i<6&&7-i===s;
+   return box(x-27,40,54,43,known?'#e0ecff':active?blue:'#fff',9,known?'#a1bdec':'#becfe8')+
+    label(x,68,known?row[i]:'?',21,active?'white':ink)+label(x,27,i===0?'Старт':i,17,grey)+
+    (i?path(s===8?`M${x-42} 61h13l-5 -5m5 5l-5 5`:`M${x-29} 61h-13l5 -5m-5 5l5 5`,active||known?blue:grey,2):'');
+  });
+  return diagram(502,94,s===8?'Проверка от старта до шестого раунда':'Восстановление количества жетонов от шестого раунда к старту',body)+note(s===8?'Проверь слева направо. Удваивай число жетонов после каждого раунда.':s?'Номер раунда указан вверху. Читай справа налево, каждый раз дели на 2.':'Справа — конец шестого раунда. Слева — начало игры.');
+ }
+ case 9:{
+  if(s>=5){
+   const steps=s>=7?5:4;
+   return diagram(400,95,steps+' пачек по 75 наклеек',seq(steps,i=>{
+    const x=12+(5-steps)*39+i*78;
+    return box(x,10,64,73,i===4?'#ffead7':'#e0eafe',8,i===4?amber:blue)+
+     path(`M${x+5} 20h54m-54 53h54`,'#9ab3dd',1.6)+label(x+32,54,'75',23,i===4?amber:ink);
+   }))+note(s===5?'Проверяем, хватит ли четырёх пачек на 320 наклеек.':s===6?'Взяли 4 пачки. Нужно 320 наклеек.':'В пяти пачках 375 наклеек. Этого хватит.');
+  }
+  let bars=seq(12,i=>{
+   let v=[8,16,24,32,40,40,40,40,32,24,16,8][i],x=24+36*i,y=134-v*2.65;
+   const c=s===0||i<4?blue:i<8?amber:sea,focus=s===0||s>=4||Math.floor(i/4)===s-1;
+   return box(x-13,y,26,134-y,focus?c:'#c2d2e9',4)+label(x,y-6,v,15,focus?ink:grey)+label(x,154,i+1,14,grey);
+  });
+  return diagram(446,162,'Наклеек по дням: 8, 16, 24, 32, 40, 40, 40, 40, 32, 24, 16, 8.',bars,'compact')+note('Вверху — наклейки, внизу — номер дня.');
+ }
+ }
+}
+const $=id=>document.getElementById(id);
+const key='mathexam.oge14.shagi.v1';
+const blank=()=>({s:0,wrong:[],help:[],shown:[],tries:0,draft:[]});
+// IDs also select the diagram and the saved row. Only their display order changes.
+const order=[1,2,3,4,5,6,7,8,9,0];
+const taskNumber=id=>order.indexOf(id)+1;
+const nextId=(id,offset=1)=>order[(order.indexOf(id)+offset)%order.length];
+const fresh=()=>({orderVersion:2,mode:0,loc:[order[0],order[0]],rows:[0,1].map(()=>lessons.map(blank))});
+let data=fresh(),canSave=true;
+function valid(z){
+ const validIndex=i=>Number.isInteger(i)&&i>=0&&i<lessons.length;
+ return z&&[0,1].includes(z.mode)&&[0,1].every(m=>validIndex(z.loc[m])&&z.rows[m].length===10&&z.rows[m].every((v,i)=>
+   Number.isInteger(v.s)&&v.s>=0&&v.s<=(m?1:lessons[i].steps.length)&&Number.isInteger(v.tries)&&v.tries>=0&&
+   [v.wrong,v.help,v.shown].every(a=>Array.isArray(a)&&a.every(n=>Number.isInteger(n)&&n>=0&&n<lessons[i].steps.length))&&
+   Array.isArray(v.draft)&&v.draft.every(t=>typeof t==='string'&&t.length<=18)));
+}
+try{const saved=JSON.parse(localStorage.getItem(key));if(valid(saved))data=saved;}catch{}
+// On the first visit after the reorder, leave the former opening exercise
+// for the end. Keep every answer, draft and hint under its original ID.
+if(!data.orderVersion){
+ const previousId=data.loc[data.mode];
+ data.loc=data.loc.map((id,m)=>id!==0?id:
+   order.find(i=>data.rows[m][i].s<(m?1:lessons[i].steps.length))??order[0]);
+ data.orderVersion=2;
+ if(data.loc[data.mode]!==previousId){
+  // Do not restore the scroll position of a different exercise on reload.
+  const restore=history.scrollRestoration;
+  history.scrollRestoration='manual';
+  window.addEventListener('pageshow',()=>requestAnimationFrame(()=>{
+   window.scrollTo(0,0);
+   history.scrollRestoration=restore;
+  }),{once:true});
+ }
+}
+let mode=data.mode,idx=data.loc[mode];
+const record=()=>data.rows[mode][idx];
+const count=(i=idx,m=mode)=>m?1:lessons[i].steps.length;
+const complete=(i=idx,m=mode)=>data.rows[m][i].s===count(i,m);
+const current=()=>complete()?null:mode?lessons[idx].test:lessons[idx].steps[record().s];
+const total=(m=mode)=>lessons.filter((_,i)=>complete(i,m)).length;
+const touched=v=>v.s>0||v.wrong.length>0||v.help.length>0||v.draft.some(Boolean);
+const assisted=v=>!!(v.help.length+v.shown.length);
+const firstTry=(i,m)=>complete(i,m)&&!assisted(data.rows[m][i])&&!data.rows[m][i].wrong.length;
+const status=(i,m=mode)=>{
+ const v=data.rows[m][i];
+ return !complete(i,m)?(touched(v)?'progress':''):assisted(v)?'seen':'done';
+};
+function storageNote(){
+ $('storage').innerHTML=canSave?`<span class="flex">${icon('disk',16)}Прогресс сохраняется в этом браузере</span>`:'Хранилище недоступно. Прогресс сохранится только до закрытия или обновления страницы.';
+}
+function save(){
+ data.mode=mode;data.loc[mode]=idx;
+ try{localStorage.setItem(key,JSON.stringify(data));}catch{if(canSave){canSave=false;storageNote();}}
+}
+function toc(){
+ return `<nav class="toc" aria-label="Перейти к задаче">${order.map(i=>{
+   const l=lessons[i],state=status(i);
+   return `<button class="${state}" data-go="${i}" aria-current="${idx===i}" aria-label="${taskNumber(i)}. ${l.title}${complete(i)?', решено':''}"><b>${state==='done'?icon('check',17):state==='seen'?icon('bulb',16):taskNumber(i)}</b>${i===9?'Наклейки ★':l.title}</button>`;
+ }).join('')}</nav>`;
+}
+function nav(){
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.mode)===mode));
+ $('side').innerHTML=`<div class="row"><b>${mode?'Самопроверка':'Задачи'}</b><span>${total()} из 10</span></div><div class="track"><i style="width:${total()*10}%"></i></div>`+toc();
+ $('jump').innerHTML=`<span class="flex">${icon('menu',18)}Список задач</span><span class="flex">Решено ${total()} из 10 ${icon('down',16)}</span>`;
+ $('bottom').innerHTML=`<button class="light" data-act="again">${icon('again',17)}Заново</button>`+
+ (complete()?'':`<button class="light" data-go="${nextId(idx)}">К другой задаче ${icon('right',17)}</button>`);
+}
+function solutionLog(n){
+ return lessons[idx].steps.slice(0,n).map((x,i)=>`<div class="mini"><b>${i+1}</b><span>${x.why}</span></div>`).join('');
+}
+function exercises(q){
+ if(q.options)return `<div class="options">${q.options.map((v,i)=>`<button type="button" class="option" data-opt="${i}"><span class="letter" aria-hidden="true">${idx===0||idx===7?i+1:'АБВ'[i]}</span>${v}</button>`).join('')}</div>`;
+ const fields=q.fields||[['',q.a]];
+ return `<div class="answerbar"><div class="fields ${fields.length>1?'multi':''}">${fields.map(([name],j)=>{
+  const negative=idx===5;
+  return `<label>${name}<span class="inputgroup">${negative?'<button class="smallbtn secondary" data-act="sign" type="button" aria-label="Поменять знак">±</button>':''}<input type="text" aria-label="${name||'Ответ'}" autocomplete="off" autocapitalize="off" maxlength="18" inputmode="numeric" placeholder="Ответ" aria-describedby="question">${q.unit||''}</span></label>`;
+ }).join('')}</div><button type="submit" class="btn">Проверить ${icon('check')}</button></div>`;
+}
+function render(scroll=false,stepChange=false){
+ nav();
+ const l=lessons[idx],r=record(),s=r.s,q=current(),n=count(),done=complete();
+ const dots=seq(n,i=>`<i class="${i<s?'filled':i===s?'active':''}"></i>`);
+ const last=!mode&&s>0&&!done?`<div class="previous pop" role="status">${icon('check',18)}<span>${l.steps[s-1].why}</span></div>`:'';
+ const exp=!mode&&s>0?`<details><summary>Шаги решения (${s})</summary>${solutionLog(s)}</details>`:'';
+ const header=`<div class="row"><div class="tag">${mode?'Новый вариант':'Задача'} ${taskNumber(idx)} из 10${idx===9?' ★':''}</div><span class="caption">${mode?'Без подсказок':idx!==0?'':done?'Готово':s<3?'Проверяем а)':'Проверяем б)'}</span></div>
+ <h2 id="title" tabindex="-1">${l.title}</h2>
+ <p class="prompt">${done&&idx===0?'Обе записи исправлены. Сверь свои вычисления.':mode?l.test.q:l.prompt}</p>
+ ${mode&&idx!==0?'':`<div class="figure" id="figure">${mode?twoRecords(s,true):picture(s)}</div>`}`;
+ const next=seqNext();
+ let body;
+ if(done){
+  const result=mode?l.test.fields.map(([label,a])=>`<span>${label} — <b>${fmt(a)}</b></span>`).join('<br>'):l.result;
+  body=`<section class="success pop" role="status" tabindex="-1" id="success"><div class="tag">${icon('check')}${firstTry(idx,mode)?'Верно с первой попытки':assisted(r)?'Решено с помощью':'Верно после исправления'}</div>
+   <strong>${result}</strong><p>${mode?l.test.why:l.rule}</p></section>${exp}
+   <div class="flex endbuttons">${next===null?`<button class="btn" data-act="results">Итоги ${icon('stats')}</button>`:`<button class="btn" data-go="${next}">${taskNumber(next)===taskNumber(idx)+1?'Следующая задача':'К задаче '+taskNumber(next)} ${icon('right')}</button>`}
+   <button class="btn secondary" data-act="switch">${mode?'Разобрать способ':complete(idx,1)?'К самопроверке':'Решить похожую'}</button></div>`;
+ }else{
+  body=last+`<div class="stepheader row"><span class="tag">${mode?'Твой ответ':`Шаг ${s+1} из ${n}`}</span><span class="stepdots" aria-hidden="true">${mode?'':dots}</span></div>
+   <h3 id="question" class="pop" tabindex="-1">${mode?(q.fields.length>1?'Запиши оба числа.':'Запиши ответ числом.'):q.q}</h3>
+   <form id="answer" aria-labelledby="question" novalidate>${exercises(q)}</form>
+   <div id="feedback" role="alert" hidden></div>
+   <div class="row actions">
+   ${mode?`<button class="light" data-act="switch">${icon('pencil',17)}Разобрать способ на другом примере</button>`:`<button class="light" id="hint" data-act="hint" aria-expanded="false" aria-controls="help">${icon('bulb')}Подсказка</button><button class="light" id="show" data-act="show" ${r.tries>=2?'':'hidden'}>Разбор шага</button>`}
+   </div><div id="help" role="status" hidden></div>${exp}`;
+ }
+ $('task').innerHTML=header+body;
+ if(!done){
+  $('answer').addEventListener('submit',e=>{e.preventDefault();if(!q.options)check();});
+  inputs().forEach((el,j)=>{
+   el.value=r.draft[j]||'';
+   el.addEventListener('input',edited);
+  });
+ }
+ save();
+ if(scroll){
+  if(innerWidth<=820)$('jump').scrollIntoView({block:'start'});
+  else window.scrollTo({top:0,behavior:'instant'});
+  $('title').focus({preventScroll:true});
+ }else if(stepChange){
+  const target=done?$('success'):$('question');
+  const input=inputs()[0];
+  const fieldTarget=input&&matchMedia('(pointer:fine)').matches?input:target;
+  fieldTarget.focus({preventScroll:true});
+  const start=($('figure')||target).getBoundingClientRect().top;
+  const end=(done?$('success'):$('answer')).getBoundingClientRect().bottom;
+  if(end-start<=innerHeight-28){
+   if(start<12||end>innerHeight-16)window.scrollBy(0,start<12?start-12:end-innerHeight+16);
+  }else if(target.getBoundingClientRect().top<72||end>innerHeight-12){
+   target.scrollIntoView({block:'center'});
+  }
+ }
+}
+function seqNext(){
+ for(let i=1;i<=order.length;i++){const j=nextId(idx,i);if(!complete(j))return j;}
+ return null;
+}
+const inputs=()=>Array.from(document.querySelectorAll('#answer input'));
+function edited(){
+ record().draft=inputs().map(el=>el.value);
+ inputs().forEach(el=>{el.removeAttribute('aria-invalid');el.classList.remove('good');});
+ $('feedback').hidden=true;
+ save();
+}
+function msg(t){
+ const el=$('feedback');
+ el.textContent=t;el.hidden=false;
+ if(el.getBoundingClientRect().bottom>innerHeight)el.scrollIntoView({block:'nearest'});
+}
+const add=(a,i)=>{if(!a.includes(i))a.push(i);};
+function advance(){
+ const r=record();
+ r.s++;r.draft=[];r.tries=0;
+ const keepDiagram=idx===4||(idx===0&&r.s===1)||(idx===1&&r.s<3);
+ if(!keepDiagram)explore=0;
+ render(false,true);
+}
+function wrong(message){
+ const r=record();
+ r.tries++;add(r.wrong,r.s);save();
+ if($('show')&&r.tries>=2)$('show').hidden=false;
+ msg(message);
+}
+function choose(i){
+ const q=current();
+ if(!q||!q.options)return;
+ if(i===q.a)return advance();
+ document.querySelectorAll('[data-opt]').forEach(b=>b.setAttribute('aria-invalid',Number(b.dataset.opt)===i));
+ wrong(q.errors[i]||q.hint);
+}
+function parse(raw){
+ const v=raw.trim().replace(/[−–—]/g,'-');
+ if(!/^[+-]?(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:[,.]0+)?$/.test(v))return null;
+ const x=Number(v.replace(/\s/g,'').replace(',','.'));
+ return Number.isSafeInteger(x)?x:null;
+}
+function check(){
+ const q=current(),fields=inputs(),answers=fields.map(el=>parse(el.value));
+ const invalid=answers.findIndex(v=>v===null);
+ if(invalid!==-1){
+  fields[invalid].focus();fields[invalid].setAttribute('aria-invalid','true');
+  return msg(fields[invalid].value.trim()?'Введи целое число без единиц измерения.':'Заполни поле ответа.');
+ }
+ const expected=q.fields?q.fields.map(f=>f[1]):[q.a];
+ const bad=answers.findIndex((v,i)=>v!==expected[i]);
+ if(bad<0)return advance();
+ fields.forEach((el,i)=>{el.setAttribute('aria-invalid',answers[i]!==expected[i]);el.classList.toggle('good',answers[i]===expected[i]);});
+ fields[bad].focus({preventScroll:true});fields[bad].select();
+ let message;
+ if(!mode){
+  const v=answers[bad];
+  message=q.errors[v]||(v<0&&idx!==5?'Здесь нужна неотрицательная величина. Проверь знак.':`Получилось ${fmt(v)}. ${q.hint}`);
+ }else{
+  const countBad=answers.filter((v,i)=>v!==expected[i]).length;
+  message=fields.length===1?'Пока не сходится. Проверь свои вычисления.':countBad===2?'Проверь оба ответа.':`Один ответ верный. Проверь поле «${q.fields[bad][0]}».`;
+ }
+ wrong(message);
+}
+function help(show=false){
+ const q=current(),r=record();
+ if(!q||mode)return;
+ const pane=$('help');
+ if(!show&&!pane.hidden){pane.hidden=true;$('hint').setAttribute('aria-expanded','false');return;}
+ add(r.help,r.s);
+ if(show)add(r.shown,r.s);
+ save();
+ pane.hidden=false;$('hint').setAttribute('aria-expanded','true');
+ const repeated=!$('feedback').hidden&&$('feedback').textContent.includes(q.hint);
+ if(show||repeated)$('feedback').hidden=true;
+ pane.textContent=show?q.why+' '+(q.options?'Теперь выбери подходящий вариант.':'Введи результат этого шага.'):q.hint;
+ if(pane.getBoundingClientRect().bottom>innerHeight)pane.scrollIntoView({block:'nearest'});
+}
+function go(i,m=mode){
+ if($('modal').open)$('modal').close();
+ idx=i;mode=m;explore=0;render(true);
+}
+function dialog(title,content){
+ const el=$('modal');
+ el.innerHTML=`<div class="row"><h2 id="dialogtitle">${title}</h2><button class="light" data-act="close" aria-label="Закрыть">${icon('close',22)}</button></div>`+content;
+ if(!el.open)el.showModal();el.scrollTop=0;
+}
+function desc(i,m=mode){
+ const r=data.rows[m][i];
+ if(!complete(i,m))return touched(r)?(m?'В работе':`Шаг ${r.s+1} из ${count(i,m)}`):'Не начато';
+ if(r.shown.length)return 'С разбором';
+ if(assisted(r))return 'С подсказкой';
+ return r.wrong.length?'С исправлением':'Сразу верно';
+}
+const perfect=m=>lessons.filter((_,i)=>firstTry(i,m)).length;
+function report(){
+ const review=order.filter(i=>data.rows[mode][i].wrong.length||assisted(data.rows[mode][i]));
+ const content=`<div class="totals"><strong>${mode?'Самопроверка':'По шагам'}</strong><br>Решено <b>${total()} из 10</b> · Сразу верно <b>${perfect(mode)}</b></div>
+  <p>${review.length?'Стоит повторить № '+review.map(taskNumber).join(', ')+'.':total()===10?'Все десять задач решены с первой попытки.':'Выбери задачу, чтобы продолжить.'}</p>
+  ${order.map(i=>`<button class="scorecard ${status(i)}" data-go="${i}"><span>${taskNumber(i)}. ${lessons[i].title}</span><small>${desc(i)}</small></button>`).join('')}
+  <p class="caption">Оба варианта сохраняются отдельно. Кнопка ниже скопирует текст результатов. Ты можешь отправить его учителю.</p>
+  <div class="row actions"><button class="btn" data-act="copy">${icon('copy',17)}Скопировать итог</button><button class="light" data-act="all">Начать заново</button></div><div id="copied" role="status"></div>`;
+ dialog('Результаты',content);
+}
+async function copy(){
+ const lines=['MathExam · ОГЭ № 14 · Последовательности'];
+ for(const m of [0,1]){
+  lines.push((m?'Самопроверка':'По шагам')+` — ${total(m)}/10, сразу верно ${perfect(m)}/10.`);
+  order.forEach(i=>{
+   const l=lessons[i],v=data.rows[m][i];if(!touched(v))return;
+   let line=`${taskNumber(i)}. ${l.title} — ${desc(i,m).toLowerCase()}.`;
+   if(!m)for(const [label,list] of [['Ошибки',v.wrong],['Подсказки',v.help],['Разбор',v.shown]])if(list.length)line+=` ${label} на шагах ${list.map(s=>s+1).join(', ')}.`;
+   lines.push(line);
+   if(!m&&v.wrong.length)for(const s of v.wrong)lines.push('  • '+l.steps[s].q);
+  });
+ }
+ const t=lines.join('\n'),out=$('copied');
+ try{await navigator.clipboard.writeText(t);out.textContent='Итог скопирован.';}
+ catch{const el=document.createElement('textarea');el.readOnly=true;el.style.width='100%';el.rows=6;el.value=t;out.textContent='Выдели текст и скопируй его вручную.';out.append(el);el.select();}
+}
+function confirmAgain(all){
+ const target=all?'все десять задач':'задачу № '+taskNumber(idx);
+ dialog('Решить заново?',`<p>В режиме «${mode?'Самопроверка':'По шагам'}» будут сброшены результаты за ${target}. В другом режиме всё сохранится.</p>
+ <div class="row"><button class="btn secondary" data-act="close">Отмена</button><button class="btn" data-act="${all?'clearMode':'clearOne'}">Начать заново</button></div>`);
+}
+function draw(act){
+ explore=act==='remove'?Math.max(0,explore-1):(explore+1)%([4,9,9,11,6][idx]);
+ const el=$('figure');
+ const oldButton=el.querySelector(`[data-act="${act}"]`);
+ const oldTop=oldButton?.getBoundingClientRect().top;
+ el.innerHTML=picture(record().s);
+ const b=el.querySelector(`[data-act="${act}"]:not(:disabled)`)||el.querySelector('button:not(:disabled)');
+ if(b){
+  b.focus({preventScroll:true});
+  if(idx===0&&oldTop!==undefined){
+   const move=b.getBoundingClientRect().top-oldTop;
+   if(move)window.scrollBy(0,Math.min(move,el.getBoundingClientRect().top-12));
+  }
+ }
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ const d=b.dataset;
+ if(d.go!==undefined)return go(Number(d.go));
+ if(d.mode!==undefined){let m=Number(d.mode);if(m!==mode)go(data.loc[m],m);return;}
+ if(d.opt!==undefined)return choose(Number(d.opt));
+ switch(d.act){
+ case 'draw':case 'remove':return draw(d.act);
+ case 'hint':return help();
+ case 'show':return help(true);
+ case 'sign':{
+  let el=inputs()[0],t=el.value.trim();
+  el.value=/^[−–—-]/.test(t)?t.slice(1):('-'+t.replace(/^\+/,'' )).slice(0,18);
+  edited();el.focus({preventScroll:true});return;
+ }
+ case 'switch':return go(idx,1-mode);
+ case 'list':return dialog(mode?'Новый вариант':'Список задач',toc());
+ case 'results':return report();
+ case 'copy':return copy();
+ case 'close':return $('modal').close();
+ case 'all':return confirmAgain(true);
+ case 'again':return confirmAgain(false);
+ case 'clearOne':data.rows[mode][idx]=blank();return go(idx);
+ case 'clearMode':data.rows[mode]=lessons.map(blank);return go(order[0]);
+ }
+});
+$('results').insertAdjacentHTML('afterbegin',icon('stats',20));
+document.querySelectorAll('[data-mode]').forEach((b,m)=>b.insertAdjacentHTML('afterbegin',icon(m?'test':'pencil',18)));
+storageNote();render();
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
   const list = [
     {
       id: 'random-variables', title: 'Случайные величины', short: 'Случайные величины', numbers: [6],
-      description: 'От исходов и таблицы вероятностей к ожиданию и разбросу.',
+      description: 'От исходов и таблицы вероятностей к ожиданию и разбросу. Курс «Вероятность и статистика» и подготовка к №4–5. Отдельного задания на распределения в ЕГЭ-2027 нет.',
       skills: {
         distribution: { title: 'Собираю распределение', numbers: [6] },
         expectation: { title: 'Нахожу математическое ожидание', numbers: [6] },
@@ -65,6 +65,7 @@
         'line-plane-angle': { title: 'Нахожу угол прямой с плоскостью', numbers: [3, 15] }
       },
       refs: [
+        ['От сечения к доказательству · №14а', '/ege-profil/trainers/geometry-bridges.html?task=14'],
         ['Атанасян 10–11', '/ege-profil/atanasyan-10-11/'],
         ['Сечения с нуля', '/stereo-course/sections/']
       ]
@@ -78,6 +79,7 @@
         radius: { title: 'Провожу радиус к точке касания', numbers: [1, 18] }
       },
       refs: [
+        ['Три коротких доказательства · №17а', '/ege-profil/trainers/geometry-bridges.html?task=17'],
         ['Планиметрия с доказательством', '/ege-profil/trainers/planimetry-t17.html'],
         ['Атанасян 7–9', '/geometry-course/textbook/']
       ]
@@ -91,6 +93,7 @@
         'bound-and-example': { title: 'Доказываю границу и даю пример', numbers: [20] }
       },
       refs: [
+        ['Глазами эксперта · найди ошибку в записи', '/ege-profil/trainers/expert-eye.html?clean=1'],
         ['Оценка плюс пример · 8 уроков', '/trainers/ege-methods.html'],
         ['Тренажёр «Проверь как эксперт»', '/ege-profil/trainers/expert.html']
       ]
@@ -149,6 +152,7 @@
         plane: { title: 'Нахожу параметры по общей области', numbers: [19] }
       },
       refs: [
+        ['Подвижные графики · три первых шага №18', '/ege-profil/trainers/parameters-visual-start.html?clean=1'],
         ['Прежний практикум по задачам с параметром', '/ege-profil/trainers/parameters-18/'],
         ['№18 · дискриминант и положительные корни', '/ege-profil/part-two/index.html#lesson/param-positive-roots'],
         ['№18 · модули и число решений', '/ege-profil/part-two/index.html#lesson/param-modules'],

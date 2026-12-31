@@ -37,6 +37,25 @@ class ReleaseCheck(unittest.TestCase):
         self.assertEqual(result["counts"], {"file": 225, "alias": 71, "target": 71})
         self.assertEqual(result["status"], "PASS")
 
+    def test_200_with_archived_division_is_not_the_published_correction(self):
+        errata = deployed.division_errata
+        old_hash, live_hash = errata.PAIRS[self.version]
+        original = (ROOT / errata.STORE / self.version / (errata.NAME + ".txt")).read_bytes()
+
+        def stale(url, size, timeout):
+            if urlsplit(url).path.endswith("/" + errata.NAME):
+                return 200, url, original, None
+            return self.fetch(url, size, timeout)
+
+        result = self.run_check(stale)
+        self.assertEqual(result["status"], "FAIL")
+        self.assertFalse(result["productionVerified"])
+        failures = [row for row in result["results"] if row["status"] == "FAIL"]
+        self.assertTrue(failures)
+        for row in failures:
+            self.assertTrue(row["path"].endswith("/" + errata.NAME))
+            self.assertEqual((row["sha256"], row["observedSha256"]), (live_hash, old_hash))
+
     def test_200_error_page_is_rejected(self):
         result = self.run_check(lambda url, size, timeout: (200, url, b"Not found", None))
         self.assertEqual(result["failedChecks"], 367)

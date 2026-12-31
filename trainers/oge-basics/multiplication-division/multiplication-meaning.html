@@ -78,7 +78,9 @@ const SPEC = {"eyebrow": "Математическая база · один на
   const plural=(n,a,b,c)=>{const x=Math.abs(n)%100,y=x%10;return (x>10&&x<20)?c:y===1?a:(y>=2&&y<=4)?b:c};
 
 function makePracticeTask(){
- const a=2+Math.floor(Math.random()*7),b=2+Math.floor(Math.random()*8),type=Math.floor(Math.random()*4),p=a*b;
+ const a=2+Math.floor(Math.random()*7),draw=2+Math.floor(Math.random()*8),type=Math.floor(Math.random()*4);
+ // Distinct factors show the swap and prevent 2 + 2 being another correct answer.
+ const b=(type===1||type===3)&&draw===a?a+1:draw,p=a*b;
  if(type===0)return {kind:'input',skill:'groups',label:'Одинаковые группы',prompt:`${a} ${plural(a,'одинаковая группа','одинаковые группы','одинаковых групп')} по ${b} ${plural(b,'предмету','предмета','предметов')}. Сколько предметов всего?`,answer:p,hint1:`Запишите сложение: ${Array(a).fill(b).join(' + ')}.`,hint2:`Это ${a} · ${b}.`,solution:`${a} · ${b} = <strong>${p}</strong>.`};
  if(type===1)return {kind:'choice',skill:'meaning',label:'Читаем ситуацию',prompt:`Какие записи дают число предметов в ${a} ${plural(a,'группе','группах','группах')} по ${b}?`,options:[{id:'g',html:`${a} · ${b} и ${b} · ${a}`},{id:'s',html:`${a} + ${b}`},{id:'p',html:`${a*b} : ${a}`}],answer:'g',hint1:'Нужно умножение; множители можно переставить.',hint2:`Обе записи дают ${p}.`,solution:`${a} · ${b} = ${b} · ${a} = <strong>${p}</strong>.`};
  if(type===2)return {kind:'input',skill:'rows',label:'Ряды и столбцы',prompt:`В таблице ${a} ${plural(a,'ряд','ряда','рядов')}, в каждом по ${b} ${plural(b,'клетке','клетки','клеток')}. Сколько клеток всего?`,answer:p,hint1:'Число рядов умножьте на число клеток в ряду.',hint2:`${a} · ${b}.`,solution:`${a} · ${b} = <strong>${p}</strong>.`};

@@ -87,6 +87,40 @@ async function check(browser,width){
     }
     assert((await panel.locator('.bk-feedback').innerText()).includes(final));
     if(number===25)assert.equal(await panel.locator('svg .angle').count(),2);
+    if(number===24||number===25){
+      const panel2=panel.locator('.bk-transfer');
+      assert(await panel2.isVisible());
+      assert(await panel2.locator('ol').isHidden());
+      const draft=panel2.locator('textarea'), note=number===24?'AD = AE':'Сумма равна 26';
+      await draft.fill(note);
+      await panel2.getByRole('button',{name:'С чего начать?'}).click();
+      assert(await panel2.locator('ol').isHidden());
+      await panel2.getByRole('button',{name:'Сравнить с образцом'}).click();
+      assert.match(await panel2.locator('ol').innerText(),number===24?/BE = CD/:/156/);
+      assert.equal(await draft.inputValue(),note);
+      await page.reload();
+      await panel.waitFor();
+      await panel.locator('summary').press('Enter');
+      assert(await panel2.isVisible(), 'Recorded draft must open without replaying the worked example');
+      assert.equal(await draft.inputValue(),note);
+      assert(await panel2.locator('ol').isHidden());
+      await draft.fill('');
+      await page.reload();
+      await panel.waitFor();
+      await panel.locator('summary').press('Enter');
+      assert(await panel2.isHidden());
+      assert.equal(await draft.inputValue(),'');
+      // Replay to check that clearing the text leaves the regular lesson path intact.
+      for (const [step,value] of answers.entries()){
+        if(typeof value==='number')await panel.locator('form button').nth(value).click();
+        else{
+          await panel.locator('input').fill(value);
+          await panel.locator('input').press('Enter');
+        }
+        if(step<answers.length-1)await panel.locator('.bk-row .bk-go').press('Enter');
+      }
+      await noOverflow();
+    }
     const links=panel.locator('a');
     assert.equal(await links.nth(1).getAttribute('href'),'/trainers/'+full+'.html');
     assert.match(await links.nth(2).getAttribute('href'),new RegExp('p='+p+'#find-topic$'));

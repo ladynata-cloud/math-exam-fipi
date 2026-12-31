@@ -246,7 +246,7 @@ test("a-new-pass-gets-empty-dots-but-preserves-skill-history",()=>fixture({},con
   assert.equal(h.api.progress["n11-q2"].independent,1);
   assert.equal(h.api.progress["n11-q2"].helped,1);
 }));
-test("practical-and-written-follow-ups-preserve-the-skill-and-optional-exit",()=>fixture({storageBlocked:true},({h})=>{
+test("practical-and-written-follow-ups-preserve-the-skill-and-exact-repeat",()=>fixture({storageBlocked:true},({h})=>{
   h.select("#skill-topic","n1");finishOverview(h,1);
   const tires=h.query(".study-next a");
   assert(tires.pathname.endsWith("/practice-1-5-tires.html"));
@@ -255,17 +255,19 @@ test("practical-and-written-follow-ups-preserve-the-skill-and-optional-exit",()=
   assert.match(h.query(".completed .written-work-note").textContent,/Полное письменное решение/);
   h.click(".study-next button");
   assert.equal(h.api.task().skillId,"n24-congruence");
-  h.click('[data-action="skip-workshop"]');h.click('.completed [data-action="return"]');
-  assert(h.query(".study-next button"));
+  assert.equal(h.api.task().id,"retry-n24-q-congruence");
+  assert(!h.document.querySelector('[data-action="skip-workshop"]'));
+  h.solve();h.click('.task [data-action="next"]');h.click('.completed [data-action="return"]');
+  assert(!h.document.querySelector(".study-next button"));
 }));
 test("storage-unavailable-still-allows-new-activity",()=>fixture({storageBlocked:true},({h})=>{
   h.openStatic("exp-n11-probe-creative");h.solve();assert.equal(h.api.state.feedback.ok,true);
   assert(h.document.body.textContent.includes("Ответы и подсказки доступны в этой открытой вкладке."));
 }));
-const retryCards=require("./series-retry");
+const retryCards=require("./series-retry").concat(require("./geometry-retry"));
 test("retry-bank-covers-distinct-overview-actions",()=>{
-  assert.equal(retryCards.length,38);
-  assert.equal(new Set(retryCards.map(q=>q.sourceId)).size,38);
+  assert.equal(retryCards.length,60);
+  assert.equal(new Set(retryCards.map(q=>q.sourceId)).size,60);
   for(const q of retryCards){
     const t=data.topics.find(top=>top.id===q.topicId);
     assert(t.overviewTaskIds.includes(q.sourceId));

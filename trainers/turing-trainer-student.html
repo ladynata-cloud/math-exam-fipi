@@ -403,6 +403,11 @@
     .cell { width: 30px; height: 38px; font-size: 15px; }
     .guide-nav { grid-template-columns: 1fr; }
   }
+  @media (max-width: 520px) {
+    .card, .guide-panel { min-width: 0; }
+    .form-row label, .form-row input, .form-row select { min-width: 0; max-width: 100%; }
+    .guide-shell { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>
 </head>
 <body>

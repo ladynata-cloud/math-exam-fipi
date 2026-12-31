@@ -4,14 +4,18 @@ const assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
 const fs=require('node:fs');
 const path=require('node:path');
-const {restoreHistoricalBytes}=require('./oge-book-corrections.cjs');
+const {restoreLitresBank,restoreHistoricalBytes}=require('./oge-book-corrections.cjs');
 const manifest=require('../docs/tasks/OGE_BASICS_CONTEXTUAL_ROUTES.json');
 const bank=require('../trainers/oge-basics/learning-bank.js');
 const file='trainers/oge-basics/learning-bank.js';
-const src=fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+// Restore the nine later copies before mutating the original route 24 parser.
+const live=fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+const src=restoreLitresBank(live);
 const digest=s=>createHash('sha256').update(restoreHistoricalBytes(file,s)).digest('hex');
 test('only the exact numeric parser restores the original book bank digest',()=>{
   assert.equal(digest(src),manifest.unchangedContent[file]);
+  assert.equal(src.split('function stepNumber(raw)').length,2);
+  assert.throws(()=>restoreLitresBank(live.replace('function stepNumber(raw)','function obsolete(raw)')));
   assert.throws(()=>digest(src.replace('value!==null&&value===stepNumber(expected)','true')));
   assert.throws(()=>digest(src.replace('function stepNumber(raw)','function obsolete(raw)')));
   assert.notEqual(digest(src+'\n'),manifest.unchangedContent[file]);

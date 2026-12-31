@@ -302,8 +302,8 @@ function taskApply(){
  return {type:'input',prompt:'Цена <b>'+n+'</b> ₽ '+(up?'выросла':'снизилась')+' на <b>'+p+'%</b>. Какой она стала?',answer:a,
   traps:[{v:r2(n*p/100),msg:'Это размер '+(up?'надбавки':'скидки')+'. Его нужно ещё '+(up?'прибавить к':'вычесть из')+' '+n+'.'},
          {v:r2(n*(100-(up?p:-p))/100),msg:'Направление перепутано.'},
-         {v:r2(up?n+p:n-p),msg:'Проценты нельзя прибавлять как рубли: '+p+'% от '+n+' — это '+fmt(n*p/100)+'.'}],
-  hint1:''+p+'% от '+n+' = '+fmt(n*p/100)+'.',hint2:(up?'Прибавьте':'Вычтите')+' найденное к '+n+'.',
+         {v:r2(up?n+p:n-p),msg:'Проценты нельзя '+(up?'прибавлять':'вычитать')+' как рубли. Сначала найдите '+p+'% от '+n+', затем '+(up?'прибавьте к':'вычтите из')+' исходной цены найденную сумму.'}],
+  hint1:''+p+'% от '+n+' = '+fmt(n*p/100)+'.',hint2:(up?'Прибавьте найденное к':'Вычтите найденное из')+' '+n+'.',
   solution:''+n+' · '+fmt((100+(up?p:-p))/100)+' = <b>'+fmt(a)+'</b>.'};
 }
 function taskChange(){
@@ -402,9 +402,15 @@ const LESSONS=[
 
 
 const MAP_KEY='mathExamCourseProgress.v1';
-const parseNum=s=>{const t=String(s??'').trim().replace(/\s/g,'').replace(',','.')
-  .replace(/%|руб(?:\.|лей|ля)?|₽|км|см|мм|кг|г|л|шт\.?|человек|мин|ч/gi,'');
-  if(!t||!/^-?\d+(?:\.\d+)?$/.test(t))return NaN;return Number(t)};
+const parseNum=(s,unit='')=>{
+  let t=String(s??'').trim().replace('−','-').replace(',','.');
+  // Only a suffix matching the label of this specific answer field is allowed.
+  if(unit==='₽')t=t.replace(/(?:₽|руб(?:\.|лей|ля|ль)?)$/i,'').trim();
+  else if(unit&&t.toLowerCase().endsWith(unit.toLowerCase()))t=t.slice(0,-unit.length).trim();
+  if(!/^-?(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:\.\d+)?$/.test(t))return NaN;
+  const value=Number(t.replace(/[ \u00a0\u202f]/g,''));
+  return Number.isFinite(value)?value:NaN;
+};
 const eq=(a,b)=>Number.isFinite(a)&&Math.abs(a-b)<1e-9;
 
 function blank(){const s={lessonDone:Array(LESSONS.length).fill(false),streak:{},independent:{},supported:{},
@@ -459,7 +465,7 @@ function renderTask(t,host,name){host.innerHTML='';
       (view==='learn'?checkLesson:practiceCheck)()}})}}
 function readAns(t,host,name){if(t.type==='choice'){const x=host.querySelector('input[name="'+name+'"]:checked');
     return x?Number(x.value):null}
-  const x=host.querySelector('#'+name+'-in');return x?parseNum(x.value):NaN}
+  const x=host.querySelector('#'+name+'-in');return x?parseNum(x.value,t.unit):NaN}
 const right=(t,v)=>t.type==='choice'?v===t.answer:eq(v,t.answer);
 const shown=t=>t.type==='choice'?String(t.options[t.answer]).replace(/<[^>]+>/g,''):fmt(t.answer)+(t.unit?' '+t.unit:'');
 function diagnose(t,v){if(t.type==='choice'){const o=(t.wrong||{})[v];return o||null}
@@ -483,7 +489,7 @@ function renderRail(){const rail=$('l-rail');rail.innerHTML='';
     b.disabled=i>lessonIndex&&!state.lessonDone[i-1];
     b.onclick=()=>{lessonIndex=i;renderLesson()};rail.appendChild(b)})}
 function checkLesson(){const v=readAns(lessonTask,$('l-q'),'lesson'),fb=$('l-fb');
-  if(v===null||Number.isNaN(v)){fb.className='fb show tip';fb.textContent='Сначала введите или выберите ответ.';return}
+  if(v===null||Number.isNaN(v)){fb.className='fb show tip';fb.textContent=v===null?'Выберите ответ.':'Проверьте, что требуется найти. Введите только число без единиц. Дробную часть можно отделить запятой.';return}
   if(right(lessonTask,v)){state.lessonDone[lessonIndex]=true;save();
     fb.className='fb show good';fb.innerHTML='<b>Верно.</b> '+LESSONS[lessonIndex].success;
     $('l-next').disabled=false;renderRail()}
@@ -509,7 +515,7 @@ function renderStats(){const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
   $('s-ind').textContent=sum(state.independent);$('s-sup').textContent=sum(state.supported);
   $('s-rev').textContent=state.reviewed||0}
 function practiceCheck(){if(done)return;const v=readAns(task,$('p-q'),'practice'),fb=$('p-fb');
-  if(v===null||Number.isNaN(v)){fb.className='fb show tip';fb.textContent='Сначала введите или выберите ответ.';return}
+  if(v===null||Number.isNaN(v)){fb.className='fb show tip';fb.textContent=v===null?'Выберите ответ.':'Проверьте, что требуется найти. Введите только число без единиц. Дробную часть можно отделить запятой.';return}
   tries++;
   if(right(task,v)){done=true;const solo=tries===1&&!hint&&!solved;
     if(solo){state.independent[task.skill]++;state.streak[task.skill]=(state.streak[task.skill]||0)+1}
@@ -554,7 +560,7 @@ function finishCheck(){let ok=0;const per={};
   check.forEach((t,i)=>{const d=document.createElement('div');d.className='qitem '+(t._ok?'ok':'no-ok');
     d.innerHTML='<div class="no">Задание '+(i+1)+' · '+esc(SKILLS[t.skill].label)+'</div>'+
       '<div style="margin:5px 0 7px">'+t.prompt+'</div>'+
-      (t._ok?'<b>Верно.</b>':'<b>Ваш ответ: '+(t._v===null||Number.isNaN(t._v)?'пусто':esc(t.type==='choice'?String(t.options[t._v]).replace(/<[^>]+>/g,''):fmt(t._v)))+
+      (t._ok?'<b>Верно.</b>':'<b>Ваш ответ: '+(t._v===null||Number.isNaN(t._v)?'нет ответа в нужном формате':esc(t.type==='choice'?String(t.options[t._v]).replace(/<[^>]+>/g,''):fmt(t._v)))+
         '. Верно: '+esc(shown(t))+'</b><div class="why">'+t.solution+'</div>');
     box.appendChild(d)});
   const weak=Object.entries(per).filter(([k,v])=>v.ok<v.n).map(([k])=>SKILLS[k].label);

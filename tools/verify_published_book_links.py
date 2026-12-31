@@ -109,6 +109,48 @@ def static():
     return expected
 
 
+
+def book_downloads():
+    """The single-file map leads to the web. Its ZIP must work off the network."""
+    from io import BytesIO
+    from zipfile import ZipFile
+    catalog = json.loads(safe_read(ROOT, "downloads/trainers-manifest.json"))["trainers"]
+    trainers = {item["slug"]: item for item in catalog if item["public"]}
+    items = [trainers[key] for key in ("long-division-stepwise", "rounding-stepwise",
+                                      "oge-1-5-trainers", "task19-trainer")]
+    for number in (6, 8, 9, 10, 11, 12, 13, 14, 17, 18, 20, 21, 22, 23):
+        [entry] = [item for item in trainers.values() if item.get("ogeTask") == number]
+        items.append(entry)
+    targets = {}
+    for item in items:
+        name = item["slug"]
+        html_url, zip_url = (ORIGIN + item[key] for key in ("downloadHtml", "package"))
+        html = safe_read(ROOT, path_for(html_url))
+        data = safe_read(ROOT, path_for(zip_url))
+        with ZipFile(BytesIO(data)) as archive:
+            assert archive.testzip() is None, name
+            assert len(archive.namelist()) == len(set(archive.namelist())), name
+            packed = archive.read(name + ".html")
+            if name == "oge-1-5-trainers":
+                assert packed == archive.read("practice-1-5-map.html")
+                assert b'oge-1-5-trainers-package.zip' not in packed
+                assert b'oge-1-5-trainers-package.zip' in html
+                assert archive.read("practical-variant.js") == safe_read(ROOT, "trainers/oge-1-5-trainers/practical-variant.js")
+                assert b"oge-basics/rounding.html?practice=packages" in archive.read("practice-1-5-entry-diagnostic-2026.html")
+                assert b"practicePrompt" in archive.read("oge-basics/rounding.html")
+                links = Links()
+                links.feed(packed.decode())
+                lessons = {href for href in links.hrefs if href.endswith(".html")}
+                assert len(lessons) == 12 and lessons <= set(archive.namelist()), lessons
+            else:
+                assert packed == html, name
+        targets[html_url] = sha(html)
+        targets[zip_url] = sha(data)
+    assert len(targets) == 36
+    print(json.dumps({"stage": "OGE downloads", "packages": len(items), "files": len(targets)}))
+    return targets
+
+
 def production_baseline(expected, commit):
     """A PR is not deployed yet: check its existing entry URLs against its exact base."""
     assert re.fullmatch(r"[0-9a-f]{40}", commit), "Expected a complete base commit SHA"
@@ -143,5 +185,6 @@ if __name__ == "__main__":
     parser.add_argument("--production-base", help="Exact merged base for a pre-deploy PR HTTP audit")
     args = parser.parse_args()
     expected = static()
+    expected.update(book_downloads())
     if args.live:
         live(production_baseline(expected, args.production_base) if args.production_base else expected, args.production_base)
