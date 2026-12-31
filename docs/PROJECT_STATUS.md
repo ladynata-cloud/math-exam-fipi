@@ -1,3 +1,8 @@
+# 31 декабря 2026 — вход в занятия профильного ЕГЭ
+
+- [Исправление №1392](https://github.com/ladynata-cloud/math-exam-fipi/pull/1392) прошло [публикацию af3c38a7](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52934545710). При быстрой смене подсказки ответом в №14 отметка о помощи сохраняется.
+- [Четыре прямых входа и короткие задачи](tasks/2026-12-31-profile-first-move.md) проверяются отдельным выпуском. [Показ, типичные ошибки и проверка решений](reports/profile-first-move/README.md).
+
 # 31 декабря 2026 — доказательства в занятиях № 19, 18, 14 и 17
 
 - [Изменения №1389](https://github.com/ladynata-cloud/math-exam-fipi/pull/1389) вошли в [публикацию e3e5f42](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52929377397). На сайте сверены семь файлов, пройдены 18 этапов и 12 переходов в полный курс с возвратом.

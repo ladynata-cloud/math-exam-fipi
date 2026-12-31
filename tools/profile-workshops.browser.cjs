@@ -200,7 +200,7 @@ async function run(browser, width) {
       await page.emulateMedia({media:'print'});
       assert(await q('.pw-action').isHidden() && await q('.pw-source').isVisible());
       await page.emulateMedia({media:'screen'});
-      await click('.pw-head a');
+      await click('.pw-head a[href$="?ege=' + n + '#10-11"]');
       assert(await q('.ap-numbers').isVisible());
       assert.equal(await q('.ap-numbers [aria-pressed=true]').innerText(),String(n));
     }

@@ -206,23 +206,21 @@
   #atlas-part-10-11 .ap-numbers {grid-template-columns:repeat(10,minmax(0,1fr))}
   #atlas-part-10-11 .ap-cards {grid-template-columns:repeat(5,minmax(0,1fr))}
   #atlas-part-10-11 .ap-cards button {min-height:46px}
-  #atlas-part-10-11 .ap-heading span {display:none}
 }
 @media(max-width:760px){
+  #atlas-part-10-11 .ap-heading {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 4px}
+  #atlas-part-10-11 .ap-heading span {font-size:14px}
   #atlas-part-10-11 .ap-picker {margin-bottom:16px;scroll-margin-top:8px}
   #atlas-part-10-11 .ap-choices {grid-template-columns:1fr}
-  #atlas-part-10-11 .ap-by-topic {max-width:50%}
+  #atlas-part-10-11 .ap-by-topic {grid-area:1/2/3/3}
 }
 @media(max-width:530px){
-  #atlas-part-10-11 .ap-heading {gap:4px}
   #atlas-part-10-11 .ap-heading h2 {font-size:clamp(20px,6.1vw,25px)}
+  #atlas-part-10-11 .ap-heading span {font-size:clamp(12px,3.7vw,14px)}
   #atlas-part-10-11 .ap-by-topic {width:112px;padding:6px 8px;white-space:nowrap}
   #atlas-part-10-11 .ap-numbers {grid-template-columns:repeat(7,minmax(0,1fr));margin-top:9px;gap:5px}
   #atlas-part-10-11 .ap-tools {gap:5px 16px}
   #atlas-part-10-11 .ap-tools a {width:100%;text-align:center}
-}
-@media(max-width:359px){
-  #atlas-part-10-11 .ap-numbers {grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 @media print{
   #atlas-part-10-11 :is(.ap-picker,.ap-tools,.ap-pair,.ap-feedback,.at-aside,.at-form,.at-note,.at-next,.at-slide,.at-pad:has(.ap-cards,.ap-line)) {display:none!important}
@@ -231,12 +229,50 @@
 /* From the short question to a written solution. */
 #atlas-part-10-11 [hidden], #atlas-part-10-11 .ap-notice:empty {display:none!important}
 #atlas-part-10-11 .ap-notice {grid-column:1/-1;color:#90370a}
-#atlas-part-10-11 .ap-lessons {border-block:1px solid var(--at-rule);padding:14px 0 6px}
-#atlas-part-10-11 .ap-lessons a {
-  display:flex;align-items:center;gap:12px;min-height:44px;text-decoration:none;color:var(--at-ink);line-height:1.3
+#atlas-part-10-11 .ap-resume {
+  display:flex;align-items:center;width:fit-content;min-height:44px;padding:8px 14px;margin-top:10px;
+  background:var(--at-sea);border-radius:8px;color:white;text-decoration:none;font-weight:650;line-height:1.35;text-wrap:balance
 }
-#atlas-part-10-11 .ap-lessons b {white-space:nowrap;color:var(--at-sea)}
-#atlas-part-10-11 .ap-lessons a:hover {text-decoration:underline}
+#atlas-part-10-11 .ap-resume:hover {background:#034b42}
+#atlas-part-10-11 .ap-lessons {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;margin-top:10px
+}
+#atlas-part-10-11 .ap-lessons a {
+  display:flex;align-items:center;gap:12px;min-height:44px;padding:10px;text-decoration:none;
+  color:var(--at-ink);font-size:15px;line-height:1.3;font-weight:550;
+  background-color:#edf5f2;background-size:12px 12px;border:1px solid #b6d1ca;border-radius:10px;
+  background-image:linear-gradient(90deg,#17437909 1px,transparent 1px),linear-gradient(#17437909 1px,transparent 1px)
+}
+#atlas-part-10-11 .ap-lessons b {display:block;white-space:nowrap;color:var(--at-sea);font-size:16px}
+#atlas-part-10-11 .ap-lessons span span {display:block;max-width:15ch;text-wrap:balance}
+#atlas-part-10-11 .ap-lessons small {display:none}
+#atlas-part-10-11 .ap-lessons svg {width:30%;max-width:76px;flex:none}
+#atlas-part-10-11 .ap-lessons text {font:700 28px Georgia,serif}
+#atlas-part-10-11 .ap-lessons a:is(:hover,:focus-visible) {background-color:#dcefe6;border-color:var(--at-sea)}
+#atlas-part-10-11 .ap-lessons a:hover b {text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1000px){
+  #atlas-part-10-11 .ap-lessons {gap:6px}
+  #atlas-part-10-11 .ap-lessons a {gap:6px;padding:8px 4px;font-size:14px}
+}
+@media(max-width:740px){
+  #atlas-part-10-11 .ap-lessons {gap:5px;margin-top:6px}
+  #atlas-part-10-11 .ap-lessons a {flex-direction:column;justify-content:center;text-align:center;gap:3px;padding:5px 1px}
+  #atlas-part-10-11 .ap-lessons svg {width:60px;max-width:100%}
+  #atlas-part-10-11 .ap-lessons b {font-size:14px}
+}
+@media(max-width:530px){
+  #atlas-part-10-11 .ap-resume {font-size:15px;padding-inline:10px}
+  #atlas-part-10-11 .ap-lessons span span {display:none}
+  #atlas-part-10-11 .ap-lessons small {display:block;font-size:clamp(11px,3.45vw,14px)}
+}
+@media(max-width:530px) and (max-height:630px){
+  #atlas-part-10-11 .ap-lessons a {padding-block:3px;gap:1px}
+  #atlas-part-10-11 .ap-lessons svg {width:54px}
+  #atlas-part-10-11 .ap-lessons small {display:none}
+  #atlas-part-10-11 .ap-numbers {gap:4px;margin-top:6px}
+  #atlas-part-10-11 .ap-picker {margin-bottom:8px}
+  #atlas-part-10-11 .ap-work h2 {font-size:23px;margin-top:3px}
+}
 #atlas-part-10-11 .ap-workshop {
   display:block;margin-top:12px;background:#edf4ee;border-left:4px solid var(--at-sea);padding:12px 16px;
   color:var(--at-ink);text-decoration:none
@@ -253,16 +289,17 @@
 #atlas-entrance .pw .pw-head {
   display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px;color:#465f70;font-size:15px
 }
-#atlas-entrance .pw .pw-head a {padding-block:10px}
-#atlas-entrance .pw h2 {margin:8px 0}
+#atlas-entrance .pw .pw-head a {display:inline-flex;align-items:center;min-height:44px}
+#atlas-entrance .pw h2 {font-size:clamp(26px,3.2vw,40px);margin:2px 0 6px;text-wrap:balance}
 #atlas-entrance .pw h3 {
   font:700 21px/1.35 system-ui,sans-serif;letter-spacing:-.02em;color:inherit;margin:0 0 12px;padding:0
 }
 #atlas-entrance .pw p {font:inherit;margin:0 0 12px;color:inherit}
-#atlas-entrance .pw .pw-goal {color:#465f70;max-width:76ch}
-#atlas-entrance .pw-stages {display:flex;margin:20px 0 26px;gap:5px;border-bottom:1px solid var(--at-rule)}
+#atlas-entrance .pw .pw-goal {color:#465f70;margin-bottom:10px}
+#atlas-entrance .pw .pw-source h3 {margin-bottom:6px}
+#atlas-entrance .pw-stages {display:flex;margin:10px 0 16px;gap:5px;border-bottom:1px solid var(--at-rule)}
 #atlas-entrance .pw-stages a {
-  flex:auto;padding:12px 6px;min-height:48px;color:inherit;text-decoration:none;text-align:center;
+  flex:auto;padding:8px 6px;min-height:44px;color:inherit;text-decoration:none;text-align:center;
   border-bottom:3px solid transparent
 }
 #atlas-entrance .pw-stages a span {font:italic 600 19px Georgia,serif;color:#934215;margin-right:5px}
@@ -285,8 +322,11 @@
   display:inline-block;padding:11px 17px;border-radius:9px;text-decoration:none
 }
 #atlas-entrance .pw .pw-primary:hover {background:#045248}
-#atlas-entrance .pw .pw-pad {padding:14px}
+#atlas-entrance .pw .pw-pad {padding:12px}
 #atlas-entrance .pw-pad svg {width:100%;max-height:300px;display:block}
+#atlas-entrance .pw [data-stage=try] :is([data-box],[data-p17-figure]) svg {max-height:248px}
+#atlas-entrance .pw-level-plot svg {max-height:272px}
+#atlas-entrance .pw [data-p17-figure] + label {display:flex;flex-wrap:wrap;gap:0 8px;align-items:center}
 #atlas-entrance .pw-pad output {
   display:block;background:#ffffffd9;border-radius:6px;padding:9px 12px;margin-top:10px;font-size:16px
 }
@@ -320,7 +360,12 @@
 #atlas-entrance .pw-steps button {padding:6px}
 #atlas-entrance .pw-steps button.pw-done::after {content:"✓"}
 #atlas-entrance .pw-choices {display:grid;gap:9px}
-#atlas-entrance .pw-choices button {text-align:left;padding:13px 15px}
+#atlas-entrance .pw-choices button {position:relative;text-align:left;padding:13px 36px 13px 15px}
+#atlas-entrance .pw-choices button[aria-pressed=true]::after {
+  content:"✓" / "";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:19px
+}
+#atlas-entrance .pw-choices button.pw-wrong[aria-pressed=true] {color:white;background:#9e4211;border-color:#833008}
+#atlas-entrance .pw-choices button.pw-wrong[aria-pressed=true]::after {content:"×" / ""}
 #atlas-entrance .pw-feedback:not(:empty) {padding:12px 14px;border-left:4px solid #a64710;background:#fdefdf;margin-top:12px;scroll-margin:100px 0 14px}
 #atlas-entrance .pw-feedback.pw-right {background:#e2f0e8;border-color:var(--at-sea)}
 #atlas-entrance .pw details {margin:6px 0}
@@ -347,21 +392,88 @@
 @media(max-width:760px){
   #atlas-entrance .pw-columns {display:block}
   #atlas-entrance .pw-action {margin-top:22px;scroll-margin-top:12px}
-  #atlas-entrance .pw-stages {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:12px 0 19px}
-  #atlas-entrance .pw-stages a:nth-child(5) {grid-column:1/-1}
-  #atlas-entrance .pw-stages a {font-size:15px;padding:10px 0}
+  #atlas-entrance .pw-stages {flex-wrap:wrap;gap:2px 4px;margin:8px 0 12px}
+  #atlas-entrance .pw-stages a {font-size:15px;padding:9px 0}
+  #atlas-entrance .pw-stages a span {font-size:16px;margin-right:1px}
   #atlas-entrance .pw :is(.pw-feedback,.pw-steps) {scroll-margin-top:12px}
   #atlas-part-10-11 .pw {scroll-margin-top:6px}
   #atlas-entrance .pw h3 {font-size:19px}
 }
+@media(max-width:560px){
+  #atlas-entrance .pw-stages:has(a:nth-child(5)) a:nth-child(n+4) {flex-basis:40%}
+  #atlas-entrance .pw-stages:has(a:nth-child(4):last-child) {display:grid;grid-template-columns:auto auto}
+}
 @media(max-width:420px){
-  #atlas-entrance .pw-stages {grid-template-columns:auto auto}
-  #atlas-entrance .pw-stages a span {font-size:15px;margin-right:0}
-  #atlas-entrance .pw-deck {gap:6px}
+  #atlas-entrance .pw-stages a {font-size:14px}
+  #atlas-entrance .pw .pw-goal {font-size:15px;line-height:1.4;margin-bottom:8px}
+  #atlas-entrance .pw .pw-source p {line-height:1.46;margin-bottom:10px}
+  #atlas-entrance .pw .pw-controls button {padding-inline:6px}
+  #atlas-entrance .pw [data-box] + .pw-controls button {font-size:15px}
+  #atlas-entrance .pw-deck {gap:6px;margin:12px 0}
   #atlas-entrance .pw-deck button {min-height:48px}
+}
+/* Keep the first experiment control in view on short screens. The order of focusable elements stays the same. */
+@media(max-height:780px){
+  #atlas-entrance .pw-pad:has(> :is([data-box],[data-p17-figure])) {display:grid}
+  #atlas-entrance .pw-pad :is([data-box],[data-p17-figure]) {grid-row:3}
 }
 @media print{
   #atlas-part-10-11 :is(.ap-lessons,.ap-workshop,.pw-head,.pw-links,.pw-stages,.pw-bottom,.pw-action,.pw-lab,.pw-recall,.pw [data-stage="try"] .pw-pad) {display:none!important}
   #atlas-entrance .pw-columns {display:block}
   #atlas-entrance .pw-source {break-inside:avoid}
 }
+
+/* Short practice inside a proof lesson. */
+#atlas-entrance .pw .pw-head {column-gap:6px}
+#atlas-entrance .pw .pq-link {text-decoration:none;font-weight:670}
+#atlas-entrance .pw .pq-link:hover {text-decoration:underline}
+#atlas-entrance .pw .pq-after {
+  display:block;padding:11px 14px;background:#e6f1ed;border-radius:9px;margin:10px 0 16px
+}
+#atlas-entrance .pw .pq-save {margin:2px 0 10px}
+#atlas-entrance .pw .pq-save button {
+  padding:6px 0;background:transparent;border:0;color:var(--at-sea);text-decoration:underline;
+  text-underline-offset:4px;font-size:15px;text-align:left
+}
+#atlas-entrance .pw :is(.pq-save small,.pq-explain) {display:block;color:#465f70;font-size:15px}
+#atlas-entrance .pw .pq-kicker {
+  color:var(--at-sea);font-size:13px;font-weight:750;letter-spacing:.09em;text-transform:uppercase
+}
+#atlas-entrance .pw [data-stage=quick] .pw-columns {
+  border-top:1px solid var(--at-rule);margin-top:18px;padding:24px 0 15px
+}
+#atlas-entrance .pw [data-stage=quick] .pw-source p:last-of-type {font-weight:610}
+#atlas-entrance .pw [data-stage=quick] .pw-model .pw-pad {margin-bottom:14px}
+#atlas-entrance .pw .pq-field label {margin-bottom:6px}
+#atlas-entrance .pq-keys {display:flex;flex-wrap:wrap;gap:7px}
+#atlas-entrance .pq-keys button {font-size:19px;padding:7px 0}
+#atlas-entrance .pq-cards {border:0;padding:0;margin:12px 0 0;min-width:0}
+#atlas-entrance .pq-cards legend {font-weight:600;padding:0}
+#atlas-entrance .pq-cards div {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:9px 0 11px}
+#atlas-entrance .pq-cards div button {
+  position:relative;min-height:60px;font:700 25px Georgia,serif;box-shadow:0 3px #c1d9d3
+}
+#atlas-entrance .pw .pq-cards button[aria-pressed=true] {box-shadow:none}
+#atlas-entrance .pq-cards div button[aria-pressed=true]::after {
+  content:"✓";position:absolute;right:5px;top:3px;font:600 14px system-ui
+}
+#atlas-entrance .pw .pq-cards > button {width:100%}
+#atlas-entrance .pw .pq-note {margin:4px 0 10px}
+#atlas-entrance .pw [data-stage=quick] .pw-retry {text-align:left}
+@media(max-width:760px) {
+  #atlas-entrance .pw [data-stage=quick] .pw-columns {margin-top:12px;padding:12px 0}
+  #atlas-entrance .pw [data-stage=quick] .pw-pad svg {max-height:212px}
+  #atlas-entrance .pw [data-stage=quick] .pw-action {margin-top:14px}
+  #atlas-entrance .pw [data-stage=quick] h3 {margin-bottom:4px}
+  #atlas-entrance .pw [data-stage=quick] .pw-primary {width:100%}
+}
+@media(max-width:369px) {
+  #atlas-entrance .pw .pw-head {font-size:14px;column-gap:4px}
+  #atlas-entrance .pq-cards div button {min-height:52px}
+}
+#atlas-entrance .pw .pw-lab .pq-cards div button {min-height:44px;padding:3px;font-size:21px}
+#atlas-entrance .pw .pq-cards .pq-conflict[aria-pressed=true] {background:#9e4211;border-color:#833008}
+@media screen {
+  #atlas-entrance .pw [data-stage=quick] .pw-source:has(.pw-lab[open]) > .pw-pad {display:none}
+}
+#atlas-entrance .pw .pq-credit {display:block;margin-top:18px;color:#465f70}
