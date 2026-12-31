@@ -1,3 +1,8 @@
+# 31 декабря 2026 — подобные треугольники, 8 класс
+
+- Сверены [выпуск №1388](https://github.com/ladynata-cloud/math-exam-fipi/pull/1388) и успешная [публикация Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52923616135) на `0ec56765`. Для главы VII после выпуска проверены 53 ответа сайта, включая автономный архив.
+- [Глава VIII](tasks/ATANASYAN_SIMILARITY_VIII.md) охватывает пункты 63–75 на семи действующих страницах. Результат выпуска фиксируется в PR и журнале Pages.
+
 # 31 декабря 2026 — доказательства в занятиях № 19, 18, 14 и 17
 
 - [Изменения №1389](https://github.com/ladynata-cloud/math-exam-fipi/pull/1389) вошли в [публикацию e3e5f42](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52929377397). На сайте сверены семь файлов, пройдены 18 этапов и 12 переходов в полный курс с возвратом.

@@ -53,6 +53,77 @@ helptext='<details><summary>Нужна помощь с вычислениями?
 area_modules={'area-basics':'area-fundamentals.js','pythagoras':'area-pythagoras.js','heron':'area-heron.js'}
 area_units=('area-parallelogram','area-triangle','area-trapezoid',*area_modules)
 
+
+# Chapter VIII is rendered in the seven existing documents, including file://.
+similarity_units=[unit['id'] for unit in units if unit['chapter']==8]
+def similarity_cards():
+ lessons=json.loads((D/'textbook/data/course.json').read_text())['lessons']
+ expected={'main':set(range(640,737)), 'theory':set(range(63,76)), 'selfcheck':set(range(1,19))}
+ found={key:set() for key in expected}
+ cards=[]
+ for row in lessons:
+  src=row['source']
+  if src.get('chapter')!='VIII':continue
+  kind=src['collection']
+  n=int(src.get('point') or src['exercise'])
+  part=int(row['id'].rsplit('-',1)[1])
+  key='selfcheck-chapter-8' if kind=='selfcheck' else kind
+  if row['id']!=f'atanasyan-7-9-{key}-{n}-part-{part}':raise ValueError(row['id'])
+  if kind=='main':cards.append([n,part,src.get('subpart','')])
+  elif part!=1:raise ValueError(row['id'])
+  found[kind].add(n)
+ if found!=expected or len(cards)!=133 or len({(n,p) for n,p,_ in cards})!=133:
+  raise ValueError('Review updated chapter VIII numbering')
+ return sorted(cards)
+
+def similarity_lesson(lesson):
+ hooks=[
+  ('store=GeoStore.open(', 'store=SimStudy.openStore('),
+  ('window.GeoProofDiagrams?.figure(P.id,step)', 'SimStudy.proof(P.id,step)'),
+  # Keep the independent task in the atlas. After its first opening the
+  # earlier guided problem has its own cursor, never a second score.
+  ('function task(){return state.practiceVersion===1&&window.GeoPractice?.supports(U.id)?GeoPractice.task(U.id,state.seed):T.task(U.calc,state.seed);}',
+   'function task(source=state){return SimStudy.prepareTask(source.practiceVersion===1&&window.GeoPractice?.supports(U.id)?GeoPractice.task(U.id,source.seed):T.task(U.calc,source.seed));}'),
+  ('function newTask(redraw=true){state.seed++;','function newTask(redraw=true){SimStudy.park(state);state.seed++;'),
+  ('function rememberTask(){const key=T.fingerprint(task());','function rememberTask(source=state){const key=T.fingerprint(task(source));'),
+  ('if(state.stage===3)rememberTask();','if(state.stage===3)rememberTask(SimStudy.guided(state));'),
+  ('if(n===3){rememberTask();if(state.currentTaskKey===T.fingerprint(task()))','if(n===3){if(state.currentTaskKey===rememberTask(SimStudy.guided(state)))'),
+  ("if(a==='independent-start'){newTask(false);stage(4);}", "if(a==='independent-start'){if(!state.currentTaskKey)newTask(false);stage(4);}"),
+  ('const t=task(),i=state.taskStep;', 'const w=SimStudy.guided(state),t=task(w),i=w.taskStep;'),
+  ("taskFigure(t,state.stage===3?state.taskStep:0)+'<ol", "taskFigure(t,i)+'<ol"),
+  ('if(a)a.value=state.draft;', 'if(a)a.value=(state.stage===3?SimStudy.guided(state):state).draft;'),
+  ("if(e.target.id==='answer')state.draft=e.target.value;", "if(e.target.id==='answer')SimStudy.draft(state,e.target.value);"),
+  ("const t=task(),mode=e.target.dataset.mode,", "const mode=e.target.dataset.mode,w=mode==='guided'?SimStudy.guided(state):state,t=task(w),"),
+  ("root.querySelector('h2')?.focus({preventScroll:true});", "SimStudy.focusStage(root);"),
+  ('const result=T.check(a,expected);','const result=SimStudy.check(a,expected);'),
+  ("?t.steps[state.taskStep]?.answer", "?t.steps[w.taskStep]?.answer"),
+  ("state.taskStep++;state.draft='';state.errors=0;if(state.taskStep===t.steps.length)", "w.taskStep++;w.draft='';w.errors=0;SimStudy.flush(w);if(w.taskStep===t.steps.length)"),
+  ("state.errors++;feedback.className='feedback error';feedback.textContent='Проверь смысл шага: '+t.steps[state.taskStep].reason+(state.errors",
+   "w.errors++;SimStudy.flush(w);feedback.className='feedback error';feedback.textContent='Проверь смысл шага. '+t.steps[w.taskStep].reason+(w.errors"),
+  ("state.hints++;state.assisted=true;const s=task().steps[state.taskStep];", "state.hints++;const w=SimStudy.guided(state);if(w===state)state.assisted=true;const s=task(w).steps[w.taskStep];"),
+  ("state.proofDone=[];save();render();", "state.proofDone=[];state.proof=false;save();render();"),
+  ("save('proof_step');render();", "save('proof_step');render();SimStudy.focusStep(root);"),
+  ("save('solved');render();","save('solved');render();SimStudy.focusStep(root);"),
+  ("save('solved');}", "save('solved');SimStudy.scored(root,state);}"),
+  ('data-action="next">Проверить на модели', 'data-action="prev">Проверить на модели'),
+  ('!!state.research?.opened&&state.research.changed&&state.research.observation.trim().length>=10',
+   'SimStudy.observed(state.research)'),
+  ('GeoInvestigations.mount(', 'SimStudy.mount('),
+  ("root.querySelector('h2')?.setAttribute", "SimStudy.render(root,state);root.querySelector('h2')?.setAttribute"),
+  ('const first=!state.checked;state.checked=true;if(first)state.attempts++;',
+   'const submitted=!state.checked,first=submitted&&SimStudy.freshAttempt(state);state.checked=true;if(submitted)state.attempts++;'),
+  ("if(first&&!state.assisted&&!state.repeatedTask)state.independent++;", "if(!SimStudy.demo&&first&&!state.assisted&&!state.repeatedTask)state.independent++;"),
+  ('Верно. Этот вариант решён с помощью или после исправления; для самостоятельной проверки возьми другой.',
+   'Верно. Этот ответ уже проверен. Для новой самостоятельной попытки возьми другую задачу.'),
+  ("f.querySelector('[data-close]').focus();", "f.querySelector('#sm-result').focus({preventScroll:true});"),
+  ("document.body.appendChild(f);","SimStudy.finish(f);document.body.appendChild(f);"),
+  ("U.bridge+(state.errors", "SimStudy.feedback(t,result.value,U.bridge)+(state.errors"),
+ ]
+ for old,new in hooks:
+  if lesson.count(old)!=1:raise ValueError('Similarity lesson hook changed: '+old)
+  lesson=lesson.replace(old,new)
+ return lesson
+
 def area_cards():
  # Keep the whole printed numbering (including subparts) with the book.
  lessons=json.loads((D/'textbook/data/course.json').read_text())['lessons']
@@ -132,8 +203,34 @@ for u in units:
   if u['id'] in area_modules: lesson_assets.append(area_modules[u['id']])
   lesson_assets.extend(['area-park.js','area-chapter.js','area-studio.js'])
   lesson=area_lesson(lesson)
+ if u['id'] in similarity_units:
+  cfg['simCards']=similarity_cards()
+  cfg['simUnits']=[row for row in catalog if row['chapter']==8]
+  # Use the local MathExam QR encoder so class links work without a network call.
+  lesson_assets.extend(['sim-foundations.js','sim-applications.js','sim-trig.js',
+                        'sim-practice.js','sim-reserve.js','sim-records.js','sim-lighthouse.js','sim-chapter.js','sim-screen.js','sim-order.js','sim-motion.js','sim-study.js'])
+  lesson=similarity_lesson(lesson)
  scripts=data('COURSE_CONFIG',cfg)+''.join(js(f) for f in lesson_assets)+lesson
+ if u['id'] in similarity_units:
+  # A failed read of the shared journal must never turn the first start
+  # event into a write of an empty journal over all the other lessons.
+  hook='function persist(){try{localStorage.setItem(KEY,JSON.stringify(memory));'
+  if scripts.count(hook)!=1:raise ValueError('Review the chapter VIII journal write guard')
+  scripts=scripts.replace(hook,hook.replace('try{','if(readWarning)return false;try{'))
+  hook='try{const raw=localStorage.getItem(LEGACY),old='
+  if scripts.count(hook)!=1:raise ValueError('Review the chapter VIII legacy progress mirror')
+  scripts=scripts.replace(hook,'if(persisted)'+hook)
+  # A concurrent tab can submit between the lesson's check and the merge.
+  hook="if(['independent','attempts','hints'].includes(k)){"
+  if scripts.count(hook)!=1:raise ValueError('Review the chapter VIII simultaneous attempt guard')
+  scripts=scripts.replace(hook,hook+"if(k==='independent'&&local.currentTaskKey===remote.currentTaskKey&&(remote.assisted||remote.checked||remote.repeatedTask))continue;")
  page=shell(u['title'],body,scripts,True)
+ if u['id'] in similarity_units:
+  licence=(ROOT/'learning/vendor/qrcode-generator.LICENSE.txt').read_text().replace('*/','* /')
+  qr_source=(ROOT/'learning/qr.js').read_text().replace('</script','<\\/script')
+  qr='<script>/*'+licence+'*/\n'+qr_source+'</script>'
+  page=page.replace('<script>window.COURSE_CONFIG=',qr+'<script>window.COURSE_CONFIG=',1)
+  page=page.replace('</style>',(A/'sim-study.css').read_text()+'</style>',1)
  if u['id'] in area_units:
   page=page.replace('</style>',(A/'area-studio.css').read_text()+(A/'area-chapter.css').read_text()+'</style>',1)
  if u['id']=='area-triangle':
