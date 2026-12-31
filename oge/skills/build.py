@@ -81,6 +81,7 @@ layout = (ROOT / "app-fragment.html").read_text(encoding="utf-8")
 scripts = "\n".join((ROOT / name).read_text(encoding="utf-8") for name in MODULES)
 scripts += "\n" + (ROOT.parents[1] / "ege-baza" / "return-to-course.js").read_text(encoding="utf-8")
 scripts += "\n" + (ROOT / "book-return.js").read_text(encoding="utf-8")
+scripts += "\n" + (ROOT.parents[1] / "learning" / "site-return.js").read_text(encoding="utf-8")
 serialized = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 head = """<!doctype html>
 <html lang="ru">

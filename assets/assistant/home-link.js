@@ -64,7 +64,9 @@
 
 // Load the same masthead used by standalone pages.
 (function () {
-  if (self !== top || document.querySelector('script[data-mx-site-return]')) return;
+  if (self !== top || !/^https?:$/.test(location.protocol) ||
+      /(?:^|[?&])(?:embed|embedded|print)=(?:1|true)(?:&|$)/.test(location.search) ||
+      document.querySelector('script[src="/learning/site-return.js"]')) return;
   const script = document.createElement('script');
   script.dataset.mxSiteReturn = '';
   script.src = '/learning/site-return.js';

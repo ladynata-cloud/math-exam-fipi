@@ -40,10 +40,12 @@ details{margin:8px 0;background:#f3f7f6;border-radius:9px;padding:10px 12px}summ
 
 @media print{.diagTags{display:none}}
 header a.logo,header a.back{color:white;display:inline-flex;align-items:center;min-height:44px}header a.logo{text-decoration:none}
+
+@media print{[data-mx-return]{display:none!important}}
 </style>
 </head>
 <body>
-<nav aria-label="Навигация по сайту" style="display:flex;align-items:center;flex-wrap:wrap;gap:16px;padding:2px 12px;background:#fffefa"><a href="https://mathexam.space/" aria-label="На главную MathExam" title="На главную MathExam" style="display:inline-flex;align-items:center;gap:9px;min-height:44px;font:bold 25px Georgia,serif;color:#122e42;text-decoration:none"><span aria-hidden="true" style="display:inline-grid;place-items:center;width:33px;height:33px;background:#086457;color:white;border-radius:8px;box-shadow:0 3px #e4a456;transform:rotate(-6deg)">∑</span>MathExam</a><a href="/ege-profil/">← В раздел</a></nav>
+<nav data-mx-return aria-label="Навигация по сайту" style="display:flex;align-items:center;flex-wrap:wrap;gap:16px;padding:2px 12px;background:#fffefa"><a href="https://mathexam.space/" aria-label="На главную MathExam" title="На главную MathExam" style="display:inline-flex;align-items:center;gap:9px;min-height:44px;font:bold 25px Georgia,serif;color:#122e42;text-decoration:none"><span aria-hidden="true" style="display:inline-grid;place-items:center;width:33px;height:33px;background:#086457;color:white;border-radius:8px;box-shadow:0 3px #e4a456;transform:rotate(-6deg)">∑</span>MathExam</a><a href="/ege-profil/">← В раздел</a></nav>
 <header><div class="top"><div class="wrap between"><a class="logo" data-mathexam-home-link target="_self" href="/" aria-label="На главную MathExam">MathExam</a><a class="back no-print" href="method.html">К практикуму</a><span class="cap">Профильный ЕГЭ · №13–19 · Сводка для преподавателя</span></div><h1>Что разобрать на уроке?</h1><p>Сравните первые попытки и последние повторы. Счётчик Б учитывает способ и три числа. Полноту доказательства проверяет учитель. Отдельно видны полный ответ №13, 15 и проверка обоснования №14, 16, 17. Отсутствующие в старом отчёте сведения не считаются ошибками.</p></div></header>
 <main>
 <section id="tools"><div class="wrap"><label class="add">Добавить отчёты TXT<input id="pick" type="file" accept=".txt,text/plain" multiple aria-label="Добавить отчёты TXT"></label><button id="demo">Открыть пример</button><button id="print" hidden>Печать</button><button id="clear" hidden>Очистить</button></div><p class="hint">Один файл на ученика. Файлы читаются в этой вкладке и никуда не отправляются. После обновления страницы сводка очистится.</p><div id="status" role="status"></div></section>
