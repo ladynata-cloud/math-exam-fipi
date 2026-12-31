@@ -139,7 +139,7 @@
     back.textContent = '← Назад';
 
     // Older browsers expose only the total history length (including Forward).
-    // Remember same-tab link arrivals without recording a browsing history.
+    // Isolate the fallback from history.state, which also stores lesson drafts and grade selections.
     const initialHash = location.hash;
     let knownArrival = false;
     if (!window.navigation) {
@@ -147,12 +147,15 @@
       try {
         const pending = sessionStorage.getItem(key);
         sessionStorage.removeItem(key);
-        knownArrival = history.state?.mxReturnArrival === true;
-        if (pending === location.pathname) {
+        const arrivalKey = key + ':' + location.pathname;
+        const visit = performance.getEntriesByType('navigation')[0]?.type;
+        if (pending === location.pathname && !document.referrer) {
           knownArrival = true;
-          if (history.state === null || Object.getPrototypeOf(history.state) === Object.prototype) {
-            history.replaceState({...history.state, mxReturnArrival: true}, '');
-          }
+          sessionStorage.setItem(arrivalKey, '1');
+        } else if (visit === 'back_forward' || visit === 'reload') {
+          knownArrival = sessionStorage.getItem(arrivalKey) === '1';
+        } else {
+          sessionStorage.removeItem(arrivalKey);
         }
         document.addEventListener('click', event => {
           const a = event.composedPath().find(node => node instanceof HTMLAnchorElement);
